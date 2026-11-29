@@ -4,6 +4,7 @@ import { ErrorState, Loader } from '../../components/ui'
 import { fetchHome, type HomeBoard, type HomeSection } from '../../features/home/api'
 import { PICK_ICONS, PickCard } from '../../features/home/components/CompanyCard'
 import { CompanyPanel } from '../../features/home/components/CompanyPanel'
+import { GemsSection } from '../../features/home/components/GemsSection'
 import { HeroRow } from '../../features/home/components/HeroBanner'
 import { RankRule } from '../../features/home/components/RankRule'
 import { RankSection } from '../../features/home/components/RankSection'
@@ -21,11 +22,12 @@ const FETCH_MIN = 48
 const LEAD = ['entry', 'experienced', 'today']
 const KIND = ['intern', 'midsmall', 'overseas']
 /** 회사 카드가 놓인 구역 — 펼친 칸이 어느 구역 아래에 들어가나 */
-type Where = 'cos' | 'trend' | 'picks'
+type Where = 'cos' | 'gems' | 'trend' | 'picks'
 
 /**
  * `/` — 회사별 메인(Penpot「JD Viewer」01 캐치형 1920). 위에서 아래로:
  *   ① 바로가기 넷 + 남색 배너   ② 가장 주목받는 회사 카드(4열, 누르면 그 줄 아래로 공고가 펼쳐진다)
+ *   ②-1 숨은 알짜 — 덜 알려진 중소·중견 중 개발 문화·요즘 기술·급여가 갖춰진 곳(backend home/gems.py)
  *   ③ 오늘의 트렌드 Pick(회색 띠)   ④ 카테고리별 인기 TOP 50(3열 × 2줄)
  *   ⑤ 추천공고 — 주목 회사 다음 순위에서 이번 주 새 공고가 많은 곳(회색 띠)   ⑥ 바닥 띠
  * 공고 하나하나를 거르는 화면은 `/jobs`.
@@ -150,6 +152,9 @@ export function HomePage() {
             </div>
           )}
         </section>
+
+        {/* ②-1 숨은 알짜 — 이름보다 문화와 기술로 고른 회사 */}
+        <GemsSection open={where === 'gems' ? open : null} onOpen={(slug) => openCompany(slug, 'gems')} unfold={() => unfold('gems')} />
       </div>
 
       {/* ③ 오늘의 트렌드 Pick */}

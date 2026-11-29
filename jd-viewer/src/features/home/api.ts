@@ -176,3 +176,29 @@ export async function fetchSection(key: string, init?: RequestInit): Promise<Hom
     return sec
   }
 }
+
+/** 숨은 알짜 회사 — backend `/api/home/gems`(home/gems.py). 정적 사본이 없다: API 가 안 되면 이 칸은 숨는다. */
+export interface HomeGem {
+  name: string
+  slug: string
+  logo: string | null
+  size: HomeSize
+  employees: number | null
+  active: number
+  soonest_dday: number | null
+  title: string | null
+  /** 개발 문화 신호 — 그 문구가 적힌 모집중 공고 수가 많은 순 */
+  culture: { name: string; jobs: number }[]
+  trend: string[]
+  /** 회사 평균 연봉(만원, 전 직원) vs 같은 인원 규모 평균(전 직종·대졸 이상) */
+  pay: { avg: number; source: string; band: string; band_avg: number; ratio: number }
+  score: number
+}
+export interface HomeGems {
+  wage_year: number | null
+  rule: { culture: number; trend: number; pay_ratio: number; employees: number }
+  total: number
+  companies: HomeGem[]
+}
+
+export const fetchGems = (limit: number, init?: RequestInit) => apiGet<HomeGems>(`/api/home/gems?limit=${limit}`, init)
