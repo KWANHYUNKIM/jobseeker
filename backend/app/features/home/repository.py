@@ -94,3 +94,21 @@ def wage_by_size() -> list[dict]:
         cur.execute("""SELECT year, size, annual_pay FROM market_wage_size
                         WHERE age = '전체' AND year = (SELECT max(year) FROM market_wage_size)""")
         return cur.fetchall()
+
+
+# ── 회사 유형(sectors) — 하는 일로 도메인 가르기 ─────────────────────────────
+def task_texts() -> list[dict]:
+    """모집중 IT 공고마다 '하는 일' 글 — 제목 + 주요업무(없으면 본문 앞부분). 회사 이름별로 sectors 가 묶는다."""
+    with cursor() as cur:
+        cur.execute("""
+            SELECT co.display_name AS company,
+                   concat_ws(' ', j.title, coalesce(nullif(j.main_tasks, ''), left(j.full_jd, 3000))) AS t
+              FROM job j
+              JOIN job_state s ON s.job_id = j.id AND s.status = 'active'
+              JOIN job_facet f ON f.job_id = j.id
+              JOIN company co  ON co.id = j.company_id
+              LEFT JOIN mv_job_dup d ON d.job_id = j.id
+             WHERE d.job_id IS NULL
+               AND NOT j.overseas
+               AND NOT (f.roles <@ ARRAY['기타']::text[])""")
+        return cur.fetchall()

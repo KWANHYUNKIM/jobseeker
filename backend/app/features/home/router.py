@@ -4,6 +4,7 @@
         ?size=대기업&industry=금융&sort=popular|new|count&limit=48&offset=0&always=exclude|only
     GET /api/home/company/{slug}       회사 하나의 모집중 IT 공고 — 오른쪽 패널
     GET /api/home/gems                 숨은 알짜 회사 — 덜 알려진 중소·중견 중 문화·트렌드·급여가 갖춰진 곳
+    GET /api/home/sectors?limit=12     회사 유형별 구역 — 방산·회계법인·은행·증권보험·SI·SM·공기업
     GET /api/home/section/{key}        구역 하나의 TOP 50(신입·경력·오늘 뜬·인턴·업종…) — 더보기
 
 모집중인 IT 공고만 센다(직군이 '기타' 뿐인 공고 제외). 해외 근무 위주 회사는 규모 대신 '해외 기업'.
@@ -15,6 +16,7 @@ from typing import Literal
 from fastapi import APIRouter, Path, Query
 
 from app.features.home import gems as gems_service
+from app.features.home import sectors as sectors_service
 from app.features.home import service
 from app.features.home.industry import INDUSTRIES
 
@@ -39,6 +41,11 @@ def home(size: Size = "", industry: Industry = "", sort: Sort = "popular",
 @router.get("/gems")
 def gems(limit: int = Query(8, ge=1, le=40)) -> dict:
     return gems_service.gems(limit=limit)
+
+
+@router.get("/sectors")
+def sectors(limit: int = Query(12, ge=1, le=60)) -> dict:
+    return sectors_service.sectors(limit=limit)
 
 
 @router.get("/company/{slug}")
