@@ -202,3 +202,25 @@ export interface HomeGems {
 }
 
 export const fetchGems = (limit: number, init?: RequestInit) => apiGet<HomeGems>(`/api/home/gems?limit=${limit}`, init)
+
+/** 회사 유형별 구역 — backend `/api/home/sectors`(home/sectors.py). 방산·회계법인·은행·증권보험·SI·SM·공기업.
+ *  정적 사본이 없다: API 가 안 되면 이 칸은 숨는다. */
+export interface HomeSectorGroup {
+  key: string
+  /** kind = 취업 갈래(방산·은행·SI…, 이름으로 가름) · industry = 그 밖의 회사를 업종으로 · domain = 남은 중소·스타트업을 공고의 하는 일 키워드로 */
+  band: 'kind' | 'industry' | 'domain'
+  title: string
+  lead: string
+  /** 그 유형의 회사 수·모집중 공고 수(companies 는 앞 limit 곳만) */
+  total: number
+  jobs: number
+  companies: HomeCompany[]
+}
+export interface HomeSectors {
+  generated_at: string
+  totals: { companies: number; jobs: number }
+  groups: HomeSectorGroup[]
+}
+
+export const fetchSectors = (limit: number, init?: RequestInit) =>
+  apiGet<HomeSectors>(`/api/home/sectors?limit=${limit}`, init)
