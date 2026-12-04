@@ -270,8 +270,6 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                   key={s.url}
                   company={s.company}
                   title={s.title || s.url}
-                  chip={`유사도 ${Math.round(s.score * 100)}%`}
-                  hot
                   onClick={() => {
                     // 어느 공고에서 어느 공고로 넘어갔는지. score.py 의 'next' 가 이 한 줄에서 만들어진다.
                     track('click', s.url, job.url)
