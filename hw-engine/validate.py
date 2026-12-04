@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 HW = ROOT / "jd-viewer" / "public" / "hardware"
-VIEWER_LIB = ROOT / "jd-viewer" / "src" / "lib" / "hardware.ts"
+VIEWER_LIB = ROOT / "jd-viewer" / "src" / "features" / "hardware" / "utils" / "hardware.ts"
 
 CATS = {"gpu", "cpu", "ram", "ssd", "hdd", "mainboard", "psu", "cooler", "case"}
 ID_PREFIX = {"mainboard": "mb"}
@@ -290,6 +290,7 @@ def check() -> tuple[list[str], list[dict], dict, dict, dict]:
     errs.extend(check_guide(ids))
     errs.extend(check_datacenter())
     errs.extend(check_notes(ids))
+    errs.extend(check_shapes(ids))
     merrs, todo = check_models(ids, {p["id"]: p.get("category") for p in parts}, prices)
     errs.extend(merrs)
     prices["_model_todo"] = todo
@@ -389,6 +390,8 @@ def gaps(parts: list[dict], bench: dict, prices: dict) -> None:
           + f" · 메모리 한도 없는 소켓 {len(sockets)}: {', '.join(sockets) or '-'}")
     dc_gaps()
     notes_gaps(parts)
+    shapes_gaps(prices)
+    image_gaps(prices)
 
 
 # ── AI 데이터센터 (public/hardware/datacenter.json) ─────────────────────
@@ -551,6 +554,144 @@ def dc_gaps() -> None:
     print(f"10. AI 데이터센터 — 확인 {DC_STALE_DAYS}일 넘은 섹션 {len(old_sections)}: {', '.join(old_sections) or '-'}"
           f" · 1년 넘은 가동 데이터센터 {len(old)}: {', '.join(f'{c['company']}/{c['name']}' for c in old[:6]) or '-'}"
           f" · H100 환산이 빠진 회사 {len(no_eq)}: {', '.join(no_eq[:8]) or '-'}")
+
+
+# ── 3D 모양 사양 (public/hardware/shapes/<부품 id>.json) ────────────────────
+#
+# 제품의 2D 공식 자료(치수 도면·정면/측면/윗면 사진·설명서 그림)를 읽고 '숫자'로 옮긴 것 — 팬 개수·지름,
+# 슬롯 두께, 보조전원 종류·자리, 백플레이트, 앞판 종류… 렌더러(jd-viewer/src/features/hardware/utils/three/)가
+# 이 숫자로 부품을 깎는다. 이미지·메시는 싣지 않는다(남의 사진에서 만든 모델은 2차 저작물). 절차는 hw-engine/3D.md.
+
+SHAPES_DIR = HW / "shapes"
+SHAPE_KINDS = {"gpu", "case", "cooler", "psu", "ram", "mainboard"}
+SHAPE_KEYS = {
+    "gpu": {"fans", "fan_count", "light", "slots", "backplate", "power", "flow_through"},
+    "case": {"front", "glass_side", "panoramic", "shroud", "grommets", "drive_cage", "expansion_slots", "grommet_style", "shroud_side", "feet", "cpu_cutout"},
+    "cooler": {"heatpipes", "stacks", "fans", "fan_mm", "pump_mm", "tube_mm", "base", "fin_edge"},
+    "psu": {"modular", "fan_mm"},
+    "ram": {"height_mm", "rgb"},
+    "mainboard": {"vrm_mm", "angled_24pin", "m2_heatsinks", "io_cover", "m2_position", "eps", "pcb"},
+}
+SHAPE_COMMON = {"kind", "color", "accent", "sources", "confidence", "checked_at", "note", "fan_blades", "fan_light", "marks"}
+MARK_WHERE = {"edge", "backplate", "cover", "io", "chipset", "front", "shroud", "side"}
+HEX_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+# 모양을 먼저 채울 분류 — 3D 에서 크게 보이는 순서
+SHAPE_ORDER = ["gpu", "case", "cooler", "psu", "mainboard", "ram"]
+
+
+def check_shapes(ids: set[str]) -> list[str]:
+    errs: list[str] = []
+    if not SHAPES_DIR.exists():
+        return errs
+    for f in sorted(SHAPES_DIR.glob("*.json")):
+        pid = f.stem
+        w = f"shapes/{pid}"
+        try:
+            d = json.loads(f.read_text(encoding="utf-8"))
+        except ValueError as e:
+            errs.append(f"{w}: JSON 이 깨졌다 — {e}")
+            continue
+        if pid not in ids:
+            errs.append(f"{w}: parts.json 에 없는 부품")
+        if d.get("part") != pid:
+            errs.append(f"{w}: part 가 파일 이름과 다르다")
+        mpath = HW / "models" / f"{pid}.json"
+        mids = {m["id"] for m in json.loads(mpath.read_text(encoding="utf-8")).get("models", [])} if mpath.exists() else set()
+        for mid, sh in (d.get("shapes") or {}).items():
+            ww = f"{w}/{mid}"
+            if mid not in mids:
+                errs.append(f"{ww}: models/{pid}.json 에 없는 제품 — 모양은 제품 스펙이 있는 제품에만 단다")
+            kind = sh.get("kind")
+            if kind not in SHAPE_KINDS:
+                errs.append(f"{ww}: 모르는 kind {kind!r}")
+                continue
+            extra = set(sh) - SHAPE_COMMON - SHAPE_KEYS[kind]
+            if extra:
+                errs.append(f"{ww}: 모르는 칸 {sorted(extra)} — 크기(mm)는 models/ 에 적는다")
+            if sh.get("confidence") not in {"low", "medium", "high"}:
+                errs.append(f"{ww}: confidence 는 low/medium/high")
+            if not DATE_RE.match(str(sh.get("checked_at", ""))):
+                errs.append(f"{ww}: checked_at 날짜 형식")
+            srcs = sh.get("sources") or []
+            if not srcs or not all(str(x.get("url", "")).startswith("http") for x in srcs):
+                errs.append(f"{ww}: 출처(공식 자료 url)가 없다")
+            for k in ("color", "accent"):
+                if k in sh and not HEX_RE.match(str(sh[k])):
+                    errs.append(f"{ww}: {k} 는 #rrggbb")
+            if kind == "gpu":
+                fans = sh.get("fans")
+                if fans is not None and (not isinstance(fans, list) or not all(isinstance(x, (int, float)) and 40 <= x <= 140 for x in fans)):
+                    errs.append(f"{ww}: fans 는 팬 지름(mm) 목록 — [90, 100, 90]")
+                fc = sh.get("fan_count")
+                if fc is not None and (not isinstance(fc, int) or not 1 <= fc <= 4):
+                    errs.append(f"{ww}: fan_count 는 1~4")
+                if sh.get("light") not in (None, "side", "front", "both"):
+                    errs.append(f"{ww}: light 는 side/front/both")
+                pw = sh.get("power")
+                if pw is not None and (pw.get("type") not in {"12v-2x6", "8pin", "6pin"} or not 0 <= float(pw.get("at", -1)) <= 1):
+                    errs.append(f"{ww}: power 는 {{type: 12v-2x6|8pin|6pin, n, at: 0~1}}")
+            for mk in sh.get("marks") or []:
+                t = str(mk.get("text", ""))
+                if not t or len(t) > 24:
+                    errs.append(f"{ww}: marks 글자는 1~24자 — 제품에 찍힌 글자만(설명문 아님)")
+                if mk.get("where") not in MARK_WHERE:
+                    errs.append(f"{ww}: marks 자리 {mk.get('where')!r} — {sorted(MARK_WHERE)}")
+                if "color" in mk and not HEX_RE.match(str(mk["color"])):
+                    errs.append(f"{ww}: marks 색은 #rrggbb")
+            if kind == "case" and sh.get("front") not in (None, "mesh", "glass", "solid"):
+                errs.append(f"{ww}: front 는 mesh/glass/solid")
+            if kind == "psu" and sh.get("modular") not in (None, "full", "semi", "none"):
+                errs.append(f"{ww}: modular 는 full/semi/none")
+    return errs
+
+
+def shapes_gaps(prices: dict) -> None:
+    """12번 — 3D 모양이 없는 제품. 다나와 인기순(rank)이 앞인 제품부터 — 조립 화면이 그리는 대표 제품이 그것이다."""
+    have: set[tuple[str, str]] = set()
+    low: list[str] = []  # confidence low — 사진을 못 봐 색·문구만 적은 것. 새 제품이 다 끝나면 다시 본다
+    if SHAPES_DIR.exists():
+        for f in SHAPES_DIR.glob("*.json"):
+            for mid, sh in (json.loads(f.read_text(encoding="utf-8")).get("shapes") or {}).items():
+                have.add((f.stem, mid))
+                if sh.get("confidence") == "low":
+                    low.append(f"{f.stem}/{mid}")
+    todo: list[tuple[int, int, str]] = []
+    total = 0
+    for mf in sorted((HW / "models").glob("*.json")):
+        pid = mf.stem
+        cat = next((c for c in SHAPE_ORDER if pid.startswith("mb-" if c == "mainboard" else c + "-")), None)
+        if cat is None:
+            continue
+        offers = (prices.get("parts", {}).get(pid) or {}).get("offers", [])
+        for m in json.loads(mf.read_text(encoding="utf-8")).get("models", []):
+            total += 1
+            if (pid, m["id"]) in have:
+                continue
+            rank = min((o.get("rank") or 999 for o in offers if _hit(_norm(o.get("name", "")), m.get("match") or {})), default=999)
+            todo.append((SHAPE_ORDER.index(cat), rank, f"{pid}/{m['id']}"))
+    todo.sort()
+    print(f"12. 3D 모양 없는 제품 {len(todo)}/{total} (분류 순서 {'→'.join(SHAPE_ORDER)}, 인기순): "
+          + (", ".join(t[2] for t in todo[:8]) or "-")
+          + f" · 다시 볼 것(confidence low) {len(low)}: {', '.join(sorted(low)[:6]) or '-'}")
+
+
+def image_gaps(prices: dict) -> None:
+    """13번 — 공식 대표 사진(image)이 없는 제품. 조립 화면 부품 칸이 사진과 3D 를 나란히 보여 주므로 3D 순서대로, 인기순."""
+    todo: list[tuple[int, int, str]] = []
+    total = 0
+    for mf in sorted((HW / "models").glob("*.json")):
+        pid = mf.stem
+        cat = next((c for c in SHAPE_ORDER if pid.startswith("mb-" if c == "mainboard" else c + "-")), None)
+        order = SHAPE_ORDER.index(cat) if cat else len(SHAPE_ORDER)
+        offers = (prices.get("parts", {}).get(pid) or {}).get("offers", [])
+        for m in json.loads(mf.read_text(encoding="utf-8")).get("models", []):
+            total += 1
+            if m.get("image"):
+                continue
+            rank = min((o.get("rank") or 999 for o in offers if _hit(_norm(o.get("name", "")), m.get("match") or {})), default=999)
+            todo.append((order, rank, f"{pid}/{m['id']}"))
+    todo.sort()
+    print(f"13. 공식 대표 사진 없는 제품 {len(todo)}/{total} (og:image 만, 인기순): " + (", ".join(t[2] for t in todo[:8]) or "-"))
 
 
 def main(argv: list[str]) -> int:

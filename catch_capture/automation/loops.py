@@ -76,6 +76,7 @@ HW_PARTS_OWNS = ["jd-viewer/public/hardware/parts.json", "jd-viewer/public/hardw
 HW_REQUESTS = "hw-engine/state/REQUESTS.md"  # 두 레인이 형식 변경 요청을 한 줄씩 덧붙인다
 HW_PARTS_OWNS.append(HW_REQUESTS)
 HW_MODELS_OWNS = ["jd-viewer/public/hardware/models/", "hw-engine/state/models/", HW_REQUESTS]
+HW_SHAPES_OWNS = ["jd-viewer/public/hardware/shapes/", "hw-engine/state/shapes/", HW_REQUESTS]
 HW_DC_OWNS = ["jd-viewer/public/hardware/datacenter.json", "jd-viewer/public/hardware/notes.json", "hw-engine/state/datacenter/", HW_REQUESTS]
 
 REGISTRY: list[Loop] = [
@@ -232,7 +233,7 @@ REGISTRY: list[Loop] = [
          prompt=(
              "하드웨어 제품 스펙 레인 한 사이클: hw-engine/PROMPT.md 의 규칙 6·7 과 '케이스 제품' 형식을 따른다. "
              "상태는 hw-engine/state/models/STATE.md 에서 읽는다. 일감은 validate.py --gaps 의 6번(스펙 조사 전 매물)과 "
-             "9번(메모리 슬롯 모르는 보드 제품)이다 — 매물이 많이 남은 부품부터, 그 부품의 다나와 인기순(prices.json 의 rank) "
+             "9번(메모리 슬롯 모르는 보드 제품), 그리고 13번(공식 대표 사진 없는 제품 — 조립 화면이 사진과 3D 를 나란히 보인다. 규칙 7 대로 제조사 공식 페이지의 og:image 만 image 에 적고 파일로 받지 않는다)이다 — 매물이 많이 남은 부품부터, 그 부품의 다나와 인기순(prices.json 의 rank) "
              "위 제품부터 models/<부품 id>.json 에 한 사이클 5~8개를 더한다. 순서는 그래픽카드 → 케이스 → 메인보드 → 파워 → 쿨러. "
              "스펙은 제조사 공식 페이지만(봇 차단은 우회하지 않고 국내 공식 유통사 → medium), 모르는 값은 null, "
              "상품명의 말('세븐팬' 등)로 스펙을 짐작하지 않는다. 한 매물이 두 제품에 걸리면 안 된다. "
@@ -259,6 +260,38 @@ REGISTRY: list[Loop] = [
          prompt=(
              "인스타 키우기 조사 한 사이클: design-lab/GROWTH.md 를 읽고, 지난 조사 뒤에 나온 인스타그램 공식 발표"
              "(about.instagram.com·creators.instagram.com·Adam Mosseri)와 데이터 리포트(Buffer·Later·Hootsuite·Sprout)를 "
+    # 3D 모양 — 제품의 2D 공식 자료(치수 도면·사양표·정면/측면 사진)를 읽고 숫자로 옮긴다. 조립 화면 3D 가 그 숫자로
+    # 제품 모양을 깎는다(hw-engine/3D.md). 이미지·메시는 싣지 않는다. 렌더러가 못 그리는 모양은 REQUESTS 로 되먹인다.
+    Loop("hw-3d", "PC 하드웨어 — 3D 모양", "claude-loop", "any", "30분마다(repeat)", 72,
+         "python -m automation.loops repeat hw-3d --every 30m", ["jd-viewer/public/hardware/shapes"],
+         check="python -X utf8 hw-engine/validate.py --gaps", owns=HW_SHAPES_OWNS, backlog="hw_shapes",
+         prompt=(
+             "하드웨어 3D 모양 레인 한 사이클: hw-engine/3D.md 를 읽고 6절 절차를 그대로 따른다. 상태는 hw-engine/state/shapes/STATE.md. "
+             "일감은 `python -X utf8 hw-engine/validate.py --gaps` 의 12번 맨 앞 제품 3~5개다(그래픽카드 → 케이스 → 쿨러 → 파워 → 보드 → 메모리, 인기순). "
+             "제품마다 제조사 공식 제품 페이지·사양표·설명서 PDF(치수 도면)를 열고 사진(정면·측면·빈 케이스·보드 정면)을 화면으로 보며 팬 개수·지름·날개 수·불빛, 슬롯 두께, 보조전원 종류·개수·자리, "
+             "다나와는 가격·상품명·링크만 쓰는 규칙이라 모양 근거로 쓰지 않는다(콘진법 DB 보호 문구). 1회차 기록(state/shapes/LOG.md)을 먼저 읽는다. "
+             "백플레이트, 앞판·옆판 종류, 색을 읽고 jd-viewer/public/hardware/shapes/<부품 id>.json 에 숫자로 적는다(형식은 "
+             "jd-viewer/src/features/hardware/utils/shapes.ts). 사진은 보기만 하고 받아 두지 않는다, 이미지→3D 로 만든 메시는 싣지 않는다, "
+             "봇 차단은 우회하지 않는다, 모르는 칸은 적지 않는다, 크기(mm)는 models/ 가 원본이라 여기 적지 않는다. "
+             "렌더러가 그 모양을 못 그리면 hw-engine/state/REQUESTS.md 에 '[3D 렌더러]' 한 줄, 치수가 틀리거나 비면 '[hw-models]' 한 줄. "
+             "validate.py 가 통과하면 hw-engine/state/shapes/LOG.md 에 한 단락(무엇을 어떤 자료로, 실물과 아직 다른 점)·STATE.md 를 고치고 "
+             "docs(hardware) 로 커밋한다. 푸시는 하지 않는다. 무엇을 했는지 한두 줄로 보고한다."
+             + _lane(HW_SHAPES_OWNS, HW_REQUESTS))),
+    # 제품 사진 모으기 — 추측 대신 실제 사진을 계속 쌓아 AI 3D(사진 → 3D)·비교의 재료로. 방향(앞·뒤·옆…)별로 빈 곳을 채운다.
+    # 사진은 내부 재료(catch_capture/var/ai3d/) — 커밋·공개하지 않는다. 새 방향이 채워지면 hw-engine/ai3d/run.py 로 3D 를 다시 만든다.
+    Loop("hw-photos", "PC 하드웨어 — 제품 사진 모으기(AI 3D 재료)", "claude-loop", "any", "20분마다(repeat)", 48,
+         "python -m automation.loops repeat hw-photos --every 20m", ["catch_capture/var/ai3d"],
+         check="python -X utf8 hw-engine/ai3d/collect.py status",
+         prompt=(
+             "제품 사진 모으기 한 회차: hw-engine/3D.md 의 '사진 모으기' 절과 hw-engine/ai3d/collect.py 머리말을 읽는다. "
+             "`python -X utf8 hw-engine/ai3d/collect.py status` 로 빈 방향(특히 left·right 옆모습)이 있는 제품을 보고, 없으면 "
+             "`python -X utf8 hw-engine/validate.py --gaps` 12번 맨 앞(인기순) 제품을 새로 연다. 한 회차에 제품 2~3개. "
+             "찾는 순서: 제조사 공식 제품 페이지·갤러리·보도자료·설명서 PDF → 같은 공식 이미지를 쓰는 판매처 상품 페이지(다나와 제외 — 가격·링크만 쓰는 규칙) → "
+             "실물을 찍은 리뷰 기사(옆·브래킷·윗면 사진이 많다). **모델 번호가 같은 제품만** 넣는다(같은 브랜드 다른 모델·다른 색은 넣지 않는다 — 모양이 다르다). "
+             "사진마다 `collect.py add <제품 id> <url> --source <출처> --page <글 주소>`, `sheet` 로 보고 `angle` 로 방향을 정한다(뒤집혀 찍혔으면 회전). "
+             "받기를 막은 곳(403·봇 차단)은 우회하지 않는다. 사진이 없는 방향을 지어내거나 AI 로 만든 그림을 사진으로 넣지 않는다. "
+             "새 방향이 채워진 제품은 `collect.py pick` 뒤 `python -X utf8 hw-engine/ai3d/run.py <제품 id> --fit <가장 긴 공식 치수 mm>` 를 돌린다(ComfyUI 가 바쁘면 다음 회차로). "
+             "사진·3D·렌더는 catch_capture/var/ 에만 두고 커밋하지 않는다 — 커밋할 것이 없으면 커밋하지 않는다. 무엇을 모았는지(제품·방향·출처) 한두 줄로 보고한다.")),
              "웹에서 찾는다. 경쟁 계정(@catch.job·@wantedjobs.kr·@codeit_kr 등) 프로필에서 새 시리즈·하이라이트·형식을 본다. "
              "모든 주장에 출처 URL, 추측 금지. 규칙이 바뀌었으면 본문을 고치고 '바뀐 것' 맨 위에 날짜와 한 단락을 더한다. "
              "다음 주에 만들 콘텐츠 후보 3개(데이터 출처와 사진 사용권까지)를 같은 단락에 적는다. "
@@ -477,7 +510,22 @@ def _roles_backlog() -> str | None:
     return p["text"] if p else None
 
 
-BACKLOG = {"hw_models": _hw_models_backlog, "hw_datacenter": _hw_datacenter_backlog, "roles": _roles_backlog}
+def _hw_shapes_backlog() -> str | None:
+    """3D 모양이 없는 제품 수 — models/ 의 제품 중 shapes/ 에 없는 것"""
+    hw = PUBLIC / "hardware"
+    have, total = 0, 0
+    for mf in (hw / "models").glob("*.json"):
+        if mf.stem.startswith(("cpu-", "ssd-", "hdd-")):
+            continue
+        mids = {m["id"] for m in json.loads(mf.read_text(encoding="utf-8")).get("models", [])}
+        sf = hw / "shapes" / mf.name
+        done = set(json.loads(sf.read_text(encoding="utf-8")).get("shapes", {})) if sf.exists() else set()
+        total += len(mids)
+        have += len(mids & done)
+    return f"3D 모양 {have}/{total} 제품" if total else None
+
+
+BACKLOG = {"hw_models": _hw_models_backlog, "hw_shapes": _hw_shapes_backlog, "hw_datacenter": _hw_datacenter_backlog, "roles": _roles_backlog}
 PROGRESS = {"roles": _roles_progress}
 
 

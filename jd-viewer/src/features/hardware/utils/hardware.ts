@@ -911,6 +911,7 @@ const modelCache = new Map<string, Promise<Model[]>>()
 export function useModels(partId: string): Model[] | null {
   const [models, setModels] = useState<{ id: string; list: Model[] } | null>(null)
   useEffect(() => {
+    if (!partId) return // 빈 칸 — 받을 파일이 없다
     let p = modelCache.get(partId)
     if (!p) {
       // 아직 조사 안 한 부품은 파일이 없다 — 빈 목록으로 본다.
@@ -926,8 +927,10 @@ export function useModels(partId: string): Model[] | null {
       alive = false
     }
   }, [partId])
+  if (!partId) return EMPTY_MODELS
   return models?.id === partId ? models.list : null
 }
+const EMPTY_MODELS: Model[] = []
 
 const norm = (s: string) => s.replace(/\s+/g, '').toLowerCase()
 const has = (name: string, token: string) => token.split('|').some((t) => name.includes(norm(t)))

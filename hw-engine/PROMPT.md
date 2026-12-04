@@ -37,6 +37,7 @@
 | 부품·벤치 | `hw-engine` | 1~5 · 7 · 8 | `parts.json` · `bench.json` · `index.json` · `guide.json` · `state/{LOG,STATE,QUEUE}.md` |
 | 제품 스펙 | `hw-models` | 6 · 9 | `models/*.json` · `state/models/` |
 | AI 데이터센터·실무자 이야기 | `hw-datacenter` | 10 · 11 | `datacenter.json` · `notes.json` · `state/datacenter/` |
+| 3D 모양(절차는 `3D.md`) | `hw-3d` | 12 | `shapes/*.json` · `state/shapes/` |
 | 형식 | (루프 아님) | `state/REQUESTS.md` | `schema.json` · `validate.py` · 이 문서 · 뷰어 코드 |
 
 - 루프는 **제 레인 파일만** 고치고, 커밋할 때도 그 경로만 `git add` 한다(`git add -A`·`commit -a` 금지).

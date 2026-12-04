@@ -5,14 +5,12 @@ import {
   planBuild,
   buildTotal,
   checkBuild,
-  conflictsOf,
   estimateBuildMin,
   estimateFps,
   estimateImageSec,
   estimateLlm,
   fpsWord,
   priceOf,
-  tierOf,
   tpsWord,
   useHardware,
   won,
@@ -36,7 +34,7 @@ import { ErrorState, Loader } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { AiUses, DevUses, VideoSim } from './HardwareWorkloads'
 import { MemorySlots } from './HardwareMemory'
-import { BuyRow } from './HardwareBuy'
+import { Assembly } from './HardwareAssembly'
 import { UseSection } from './HardwareUse'
 
 // PC 부품 — 기술 역설계가 "그 회사가 무엇으로 만들어졌나"라면 여기는 "내 책상 위 기계가 무엇으로
@@ -225,10 +223,8 @@ function Builder({ data }: { data: HwData }) {
     storeSaved(next)
   }
 
-  const llm8 = data.bench.llm.models.find((m) => m.key === '8b') ?? data.bench.llm.models[0]
-  const ramBw = ram ? Number(ram.specs.dual_bandwidth_gbs) : null
-  const tileGames = ['pubg', 'cyberpunk', 'valorant'].map((k) => data.bench.games.find((g) => g.key === k)).filter(Boolean) as HwData['bench']['games']
   const over = total - budget
+  const pickedCount = Object.values(picked).reduce((n, v) => n + v.length, 0)
 
   return (
     <div className="flex flex-col">
@@ -284,38 +280,45 @@ function Builder({ data }: { data: HwData }) {
         <span className="w-[72px] text-right text-base font-bold text-(--color-accent) tabular-nums">{won(budget)}</span>
       </div>
 
-      <div className="mt-[30px] grid gap-6 lg:grid-cols-[380px_minmax(0,1fr)] items-start">
-        <FacetPanel facets={facets} picked={picked} states={states} onToggle={toggle} onReset={() => replan(useKey, budget, {})} />
-        <section className="flex flex-col gap-4 min-w-0">
-          {/* 부품 조합 합계 — 검은 띠 */}
-          <div className="rounded-[30px] bg-[#272727] px-[34px] py-[30px] flex flex-col lg:flex-row gap-5" data-nosnippet>
-            <div className="shrink-0">
-              <div className="text-sm text-[#bbb]">부품 조합 합계</div>
-              <div className="text-white">
-                <span className="text-[48px] font-bold leading-[70px] tracking-[-1px] tabular-nums">{Math.round(total / 10_000).toLocaleString()}</span>
-                <span className="ml-0.5 text-xl font-medium">만원</span>
-              </div>
-              <div className="text-[15px] text-[#ddd]">
+      <details className="mt-[22px] rounded-[18px] border border-[#e2e8ec] bg-white px-5 py-3 group">
+        <summary className="cursor-pointer text-[15px] font-bold text-[#272727]">
+          조건으로 거르기
+          {pickedCount > 0 && <span className="ml-2 text-(--color-accent)">{pickedCount}개 골랐어요</span>}
+          <span className="ml-2 text-[13px] font-normal text-[#888]">제조사·소켓·메모리 같은 조건 안에서만 조합을 짜요</span>
+        </summary>
+        <div className="mt-3 max-w-[420px]">
+          <FacetPanel facets={facets} picked={picked} states={states} onToggle={toggle} onReset={() => replan(useKey, budget, {})} />
+        </div>
+      </details>
+
+      <div className="mt-[26px]">
+        <Assembly
+          data={data}
+          use={use}
+          build={build}
+          required={REQUIRED}
+          onBuild={setBuild}
+          totalExtra={
+            <>
+              <div className="text-[13px] text-[#ddd]">
                 {over > 0 ? (
                   <>
-                    예산보다 <b className="font-bold text-[#ff9a9a]">{won(over)}</b> 많아요
+                    예산 {won(budget)}보다 <b className="font-bold text-[#ff9a9a]">{won(over)}</b> 많아요
                   </>
                 ) : (
                   <>
-                    예산 안 · <b className="font-bold text-[#9fe3be]">{won(-over)}</b> 남아요
+                    예산 {won(budget)} 안 · <b className="font-bold text-[#9fe3be]">{won(-over)}</b> 남아요
                   </>
                 )}
                 {missing.length > 0 && ` · 가격 모름 ${missing.length}개 제외`}
               </div>
-            </div>
-            <div className="min-w-0 flex-1 flex flex-col gap-3 lg:pl-6">
               {build === plan.build && plan.stretched && (
-                <p className="text-sm leading-[22px] text-[#ccc]">
+                <p className="text-[12px] leading-[18px] text-[#ccc]">
                   예산 안에서는 {won(plan.stretched.within)}짜리까지만 짜져요(부품 급이 띄엄띄엄이에요) — {won(budget)}대로 보고 한 급 위를 넣었어요.
                 </p>
               )}
               {build === plan.build && !plan.stretched && total < budget * 0.9 && (
-                <p className="text-sm leading-[22px] text-[#ccc]">
+                <p className="text-[12px] leading-[18px] text-[#ccc]">
                   {plan.next
                     ? `${won(budget - total)} 남겼어요 — 이 용도에서 더 빨라지는 다음 급은 ${won(plan.next.cost)}부터예요.`
                     : '이 용도에서는 이보다 돈을 더 써도 빨라지지 않아요 — 가장 빠른 부품까지 다 넣었어요.'}
@@ -325,48 +328,24 @@ function Builder({ data }: { data: HwData }) {
                 <button
                   type="button"
                   onClick={() => choose(useKey, Math.ceil(plan.next!.cost / 100_000) * 100_000)}
-                  className="self-start text-left rounded-[20px] bg-white/10 hover:bg-white/15 px-4 py-2.5 text-sm font-medium text-white"
+                  className="self-start text-left rounded-[14px] bg-white/10 hover:bg-white/15 px-3 py-2 text-[12px] font-medium text-white"
                 >
                   한 단계 위 ↑ {won(plan.next.cost)} — {[plan.next.gpu, plan.next.cpu].filter(Boolean).join(' + ')} · {use.key.startsWith('game') ? '예상 fps' : '성능'} +
                   {Math.round(plan.next.gainPct)}% ›
                 </button>
               )}
-            </div>
-          </div>
-          {/* 그래서 무엇이 얼마나 — 게임 셋 + 로컬 LLM */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-[10px]" data-nosnippet>
-            {gpu &&
-              tileGames.map((g) => {
-                const e = estimateFps(g, use.res, gpu, cpu ?? null)
-                return <Tile key={g.key} title={g.name} sub={`${RES_LABEL[use.res]} · ${g.preset}`} value={String(e.fps)} unit="fps" />
-              })}
-            {gpu && llm8 && (
-              <Tile
-                title={`로컬 LLM ${llm8.key.toUpperCase()}`}
-                sub="4비트 양자화"
-                value={(() => {
-                  const e = estimateLlm(data.bench, llm8, gpu, ramBw)
-                  return String(e.tps >= 10 ? Math.round(e.tps) : e.tps.toFixed(1))
-                })()}
-                unit="tok/s"
-              />
-            )}
-          </div>
+            </>
+          }
+        />
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-2 items-start">
+        <section className="flex flex-col gap-4 min-w-0">
           {empty.length > 0 && (
             <div role="alert" className="rounded-md border border-(--color-red-400) bg-(--color-red-400)/8 px-3 py-2 text-sm text-(--color-red-400)">
-              <b>{empty.join(' · ')} 을(를) 못 골랐다</b> — 왼쪽에서 고른 조건에 맞는 부품이 없다. 빨갛게 표시된 조건을 풀면 다시 짠다.
+              <b>{empty.join(' · ')} 을(를) 못 골랐다</b> — 고른 조건에 맞는 부품이 없다. '조건으로 거르기'에서 빨갛게 표시된 조건을 풀면 다시 짠다.
             </div>
           )}
-          {errors > 0 && (
-            <div role="alert" className="rounded-md border border-(--color-red-400) bg-(--color-red-400)/8 px-3 py-2 text-sm text-(--color-red-400)">
-              <b>호환 안 됨 {errors}건</b> — 이대로는 조립이 안 된다. 빨간 칸을 바꾸면 풀린다.
-            </div>
-          )}
-          <div className="flex flex-col divide-y divide-[#eef1f3] border-y border-[#e2e2e2]">
-            {CATEGORY_ORDER.map((cat) => (
-              <PartPicker key={cat} cat={cat} data={data} build={build} onChange={(id) => setBuild({ ...build, [cat]: id || undefined })} />
-            ))}
-          </div>
           <MemorySlots data={data} build={build} />
           <ul className="flex flex-col gap-1 text-sm">
             {checks.map((c, i) => (
@@ -375,6 +354,8 @@ function Builder({ data }: { data: HwData }) {
               </li>
             ))}
           </ul>
+        </section>
+        <section className="flex flex-col gap-4 min-w-0">
           <BuyList
             data={data}
             build={build}
@@ -472,19 +453,6 @@ const USE_SHORT: Record<string, string> = {
   video: '4K 편집·인코딩',
 }
 
-function Tile({ title, sub, value, unit }: { title: string; sub: string; value: string; unit: string }) {
-  return (
-    <div className="h-[123px] rounded-[18px] bg-[#f7f9fa] px-5 pt-[18px]">
-      <div className="text-[15px] font-bold leading-[21px] text-[#272727] truncate">{title}</div>
-      <div className="mt-0.5 text-[13px] text-[#888] truncate">{sub}</div>
-      <div className="mt-2">
-        <span className="text-[26px] font-bold leading-[37px] text-(--color-accent) tabular-nums">{value}</span>
-        <span className="ml-1 text-sm font-medium text-[#474747]">{unit}</span>
-      </div>
-    </div>
-  )
-}
-
 // 구입 목록 — 조합을 그대로 사러 간다. 각 줄은 가격을 매긴 그 매물(다나와)로 바로 간다.
 // 복사하면 '분류 · 부품 · 가격 · 링크' 가 탭으로 나뉘어 붙는다(스프레드시트·메신저에 그대로 붙는다).
 function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: Build; total: number; copied: boolean; onCopy: () => void }) {
@@ -523,72 +491,6 @@ function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: 
         </span>
       </div>
     </details>
-  )
-}
-
-// 고르는 목록 — 지금 조합에 넣었을 때 '안 된다'가 생기는 후보는 이유를 달고 아래로 내린다.
-// 고를 수는 있게 둔다(무엇이 왜 안 되는지 직접 보는 것도 배우는 일이다). 골랐으면 그 칸이 빨개진다.
-function PartPicker({ cat, data, build, onChange }: { cat: Category; data: HwData; build: Build; onChange: (id: string) => void }) {
-  const def = data.categories.find((c) => c.key === cat)
-  const value = build[cat]
-  const opts = data.parts
-    .filter((p) => p.category === cat)
-    .map((p) => ({ p, why: conflictsOf(cat, p.id, build, data.parts) }))
-  const okOpts = opts.filter((o) => !o.why.length)
-  const badOpts = opts.filter((o) => o.why.length)
-  const cur = opts.find((o) => o.p.id === value)
-  const tier = cur ? tierOf(cur.p, data.categories) : null
-  const price = cur ? priceOf(cur.p, data.prices) : null
-  const bad = !!cur?.why.length
-  const label = (p: Part) => {
-    const pr = priceOf(p, data.prices)
-    return `${p.name} ${pr != null ? `· ${won(pr)}` : '· 가격 모름'}`
-  }
-  return (
-    <div className={`py-[14px] px-2 grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 ${bad ? 'bg-(--color-red-400)/6 rounded' : ''}`}>
-      <div className="text-[15px] font-bold text-[#272727]" title={def?.why}>
-        {def?.name ?? cat}
-      </div>
-      <div className="min-w-0 flex items-center gap-2">
-        {tier && <TierBadge tier={tier.tier} />}
-        <select
-          value={value ?? ''}
-          onChange={(e) => onChange(e.target.value)}
-          aria-invalid={bad}
-          className={`min-w-0 flex-1 bg-transparent text-[15px] font-medium text-[#272727] border rounded-md px-2 py-1.5 ${
-            bad ? 'border-(--color-red-400)' : 'border-transparent hover:border-[#e2e2e2]'
-          }`}
-        >
-          <option value="">{cat === 'hdd' ? '없음' : '고르기'}</option>
-          {okOpts.map(({ p }) => (
-            <option key={p.id} value={p.id}>
-              {label(p)}
-            </option>
-          ))}
-          {badOpts.length > 0 && (
-            <optgroup label="✕ 지금 조합과 호환 안 됨">
-              {badOpts.map(({ p, why }) => (
-                <option key={p.id} value={p.id}>
-                  ✕ {p.name} — {why[0].split(' — ')[0]}
-                </option>
-              ))}
-            </optgroup>
-          )}
-        </select>
-      </div>
-      <div className="text-[17px] font-bold text-[#272727] tabular-nums text-right w-24" data-nosnippet>
-        {price != null ? won(price * (cat === 'ram' ? 2 : 1)) : '—'}
-        {cat === 'ram' && price != null && <div className="text-[10px] text-(--color-faint)">두 장</div>}
-      </div>
-      {cur && !bad && <BuyRow data={data} part={cur.p} />}
-      {bad && (
-        <div className="col-start-2 col-span-2 text-xs text-(--color-red-400)">
-          {cur!.why.map((w) => (
-            <div key={w}>✕ {w}</div>
-          ))}
-        </div>
-      )}
-    </div>
   )
 }
 

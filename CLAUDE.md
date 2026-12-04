@@ -219,7 +219,7 @@
   **케이스**도 같은 방식이다 — 미니·미들·빅타워 급의 다나와 인기순 위부터 `models/case-*.json` 에 크기·기본 팬
   배치·팬 자리·흡기면(메시·틈새·막힘)을 공식 사양으로 적고, 뷰어가 부피와 '이 조합의 열을 빼나'(CPU 최대 + GPU TDP
   대 흡기·배기 팬 수 — 경험 규칙 `fansNeeded`, 측정값 아님)를 계산한다. 조립 점검에도 같은 규칙이 뜬다.
-  **레인이 셋이다**(`loops.py` 의 `hw-engine` = 부품·벤치, `hw-models` = 제품 스펙 models/, `hw-datacenter` = AI 데이터센터). 루프는 제 레인 파일만
+  **레인이 넷이다**(`loops.py` 의 `hw-engine` = 부품·벤치, `hw-models` = 제품 스펙 models/, `hw-datacenter` = AI 데이터센터, `hw-3d` = 3D 모양 shapes/). 루프는 제 레인 파일만
   고치고 커밋하며, 형식(schema·validate·PROMPT·뷰어 코드)은 `hw-engine/state/REQUESTS.md` 에 요청만 남긴다 —
   동시에 돈 세션들이 같은 파일을 고쳐 커밋이 섞이던 것을 막는다. 레인 표는 `hw-engine/PROMPT.md` 맨 앞.
   Ti·XT·X3D·F·OC·2X 같은 이름 읽는 법은 `guide.json` 의 `names`(출처 필수, validate 가 본다).
@@ -228,6 +228,12 @@
   수(models/ 의 `dimm_slots`, 모르면 규격으로 짐작)와 소켓별 최대 용량·꽂은 개수별 공식 속도(`guide.json`
   `memory_platforms`, 4장이면 느려진다). AI·개발 칸에는 '할 수 있는 일'과 VRAM 급·CPU 급별 선택 안내(같은 추정식).
   **AI 데이터센터**(`/hardware/datacenter`, noindex): 회사·기관 74곳의 칩 수 → H100 환산(출처 환산 → 칩 수 × 공식
+  **조립 화면의 3D**(`/hardware`, 2026-11-23): three.js(WebGL, 조립 화면에서만 늦게 받는다)로 부품을 **공식 치수 + 부착 규격**(ATX 슬롯
+  20.32mm·PCIe·DIMM·M.2·팬 나사 간격)대로 깎고, 선을 **정리 함/안 함** 두 가지로 그린다(`features/hardware/utils/three/`). 크기는 대표 제품
+  (다나와 인기순 1위)의 models/ 치수, 모양(팬 개수·지름·보조전원 자리·백플레이트·앞판)은 `shapes/<부품 id>.json` — 제품의 2D 공식 자료를
+  읽고 숫자만 옮긴 것(이미지·메시는 싣지 않는다, 이미지→3D 로 만든 메시도 공개하지 않는다). 채우는 건 `hw-3d` 레인(`hw-engine/3D.md`,
+  `--gaps` 12번), 렌더러가 못 그리는 모양은 REQUESTS 의 `[3D 렌더러]` 로 되먹인다. 담기 전 충돌(그래픽카드 길이·쿨러 높이·라디에이터·
+  파워 길이)은 그 치수로 잰다(`utils/assembly.ts`). WebGL 이 없으면 CSS 상자 모형으로 물러선다.
   사양비(FP8 밀집, 없으면 BF16) → 공시 FP16 연산) → 연산·초당 토큰(H100 = MLPerf 70B 3,913)·동시 응대 인원.
   탭 셋: 보유 칩·성능 / 금액(Epoch 건설비 → 전력 × GW 당 비용 → 칩 수 × 단가, 공시 설비투자·약정, ECB 환율로 원화) /
   시장 조사(수익 구조·임대가·회수 계산기·감가상각·고장률). 원본은 `datacenter.json` — 숫자마다 출처와 공식·추정·계획,
