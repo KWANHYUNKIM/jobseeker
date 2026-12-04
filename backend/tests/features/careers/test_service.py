@@ -64,3 +64,36 @@ def test_body_needs_key(monkeypatch):
         assert service.story("velog-1", "x")["body"] is None
     finally:
         object.__setattr__(settings, "careers_key", "")
+
+
+def test_prep_counts_stages_from_selection(monkeypatch):
+    sel = lambda **kw: {"summary": "", "selection": kw, "advice": []}  # noqa: E731
+    rows = [
+        _row(10, data=sel(coding_test="있음(구현·알고리즘, 3시간)", interviews=["2차 컬쳐핏 인터뷰"],
+                          notable_questions=["지원 동기"]) | {"advice": ["코딩테스트는 기출로 시간 재고 연습"]}),
+        _row(11, data=sel(coding_test="없음", assignment="언급 없음", interviews=["1차 기술 면접", "레퍼런스 체크"],
+                          notable_questions=["지원동기"])),
+        _row(12, data=sel(coding_test="있음(라이브 코딩)", interviews=[])),
+    ]
+    monkeypatch.setattr(repository, "stories", lambda: rows)
+    p = service._prep()["stages"]
+    assert p["coding"]["n"] == 1 and p["coding"]["formats"][0][0] == "구현·알고리즘, 3시간"   # '있음(…)' 벗김
+    assert p["live"]["n"] == 1                                                       # 라이브는 라이브로
+    assert p["assignment"]["n"] == 0                                                 # '언급 없음' 은 없음
+    assert p["culture"]["n"] == 1 and p["tech"]["n"] == 1 and p["reference"]["n"] == 1
+    assert p["coding"]["advice"][0]["t"].startswith("코딩테스트")
+    assert p["tech"]["questions"][0] == ["지원동기", 1]                                # 띄어쓰기만 다른 질문은 하나로
+
+
+def test_prep_counts_failures_and_reasons(monkeypatch):
+    rows = [
+        _row(20, data={"summary": "", "selection": {}, "other_companies": [
+            {"company": "카카오", "result": "불합격", "stage": "코테"},
+            {"company": "네이버", "result": "합격", "stage": "코테"}]}),
+        _row(21, kind="불합격", data={"summary": "토스 컬처핏 인터뷰에서 탈락한 경험", "selection": {},
+                                       "key_factors": ["답변이 추상적이고 사례가 부족", "컬처핏 면접 합격"]}),
+    ]
+    monkeypatch.setattr(repository, "stories", lambda: rows)
+    p = service._prep()["stages"]
+    assert p["coding"]["fails"] == 1                                  # 합격은 세지 않는다
+    assert [v["t"] for v in p["culture"]["fail_reasons"]] == ["답변이 추상적이고 사례가 부족"]   # 요약의 단계로, '합격' 줄은 뺀다

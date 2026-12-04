@@ -1,0 +1,1907 @@
+{
+  "updated": "2026-11-27",
+  "note": "전형 갈래별 준비 원고. 열쇠는 backend/app/features/jobs/hiring_tests.py 의 STAGES 와 같다. 숫자·후기 목소리(탈락 기록·떨어진 이유·형식·질문·조언)는 /api/careers/prep 이 붙인다. teachers·resources 는 공개 활동·자료를 직접 열어 확인한 것만, 요약은 우리 말.",
+  "order": [
+    "coding",
+    "live",
+    "assignment",
+    "aptitude",
+    "written",
+    "presentation",
+    "english",
+    "screen",
+    "tech",
+    "culture",
+    "exec",
+    "reference",
+    "offer",
+    "trial"
+  ],
+  "stages": {
+    "coding": {
+      "name": "코딩테스트",
+      "aka": [
+        "코테",
+        "온라인 코딩테스트",
+        "알고리즘 테스트",
+        "SW 역량테스트",
+        "CT"
+      ],
+      "what": "정해진 시간 안에 알고리즘 문제를 풀어 제출하는 시험이에요. 집에서 온라인으로 보는 경우가 많고, 채점은 테스트 케이스를 몇 개 통과했는지로 해요.",
+      "how": [
+        "문제 2~7개, 시간 2~5시간이 흔해요. 프로그래머스·백준·HackerRank·Codility 같은 플랫폼에서 봐요.",
+        "웹캠·화면 공유로 감독하는 곳이 있어요. 시작 전 환경 점검 안내 메일이 오면 꼭 미리 해 보세요.",
+        "언어는 대부분 고를 수 있어요. 쓰는 언어의 표준 라이브러리만 쓸 수 있고 외부 패키지는 안 돼요."
+      ],
+      "pitfalls": [
+        {
+          "point": "한 문제도 다 못 풀면 거의 끝이에요",
+          "detail": "코테는 점수 줄 세우기라 커트라인이 있어요. 후기에서 가장 많이 떨어진 단계가 코딩테스트였고, 이유는 대부분 '연습 부족'이었어요.",
+          "source": null
+        },
+        {
+          "point": "시간이 생각보다 훨씬 빠듯해요",
+          "detail": "한 문제에 매달리다 나머지를 못 보는 경우가 많아요. 문제를 고르는 순서도 실력이에요.",
+          "source": null
+        },
+        {
+          "point": "효율성 테스트에서 시간 초과가 나요",
+          "detail": "정답은 맞는데 입력이 커지면 시간 초과로 0점이 되는 문제가 있어요. 시간 복잡도를 먼저 계산하지 않으면 여기서 깎여요.",
+          "source": null
+        },
+        {
+          "point": "부정행위 규정이 엄격해요",
+          "detail": "검색·다른 창·외부 IDE를 막는 곳이 있고, 걸리면 바로 탈락이에요. 안내 메일의 규정을 꼭 읽으세요.",
+          "source": null
+        },
+        {
+          "point": "기초 없이 문제만 풀면 새 유형에서 무너져요",
+          "detail": "자료구조·알고리즘 개념을 먼저 잡지 않고 문제 수만 늘리면, 처음 보는 유형이 나왔을 때 손을 못 대요.",
+          "source": "https://www.wanted.co.kr/events/22_11_s01_b15"
+        },
+        {
+          "point": "작은 조건 하나를 놓치면 접근이 틀어져요",
+          "detail": "'입력이 정렬되어 있다' 같은 조건 하나를 못 보면 풀이 방향 자체가 달라져요. 문제를 끝까지 읽고 조건에 밑줄을 그어 두세요.",
+          "source": "https://www.techinterviewhandbook.org/coding-interview-techniques/"
+        }
+      ],
+      "plan": [
+        {
+          "when": "8~12주 전",
+          "do": "언어 하나를 정하고 입출력·정렬·자료구조(리스트·딕셔너리·힙·큐) 쓰는 법을 손에 익혀요."
+        },
+        {
+          "when": "4~8주 전",
+          "do": "유형별로 하루 2~3문제: 구현 → 완전탐색 → BFS/DFS → 그리디 → 이분탐색 → DP 순서로요."
+        },
+        {
+          "when": "2주 전",
+          "do": "지원하는 회사 기출과 같은 플랫폼에서 실전처럼 시간을 재고 풀어요."
+        },
+        {
+          "when": "당일",
+          "do": "쉬운 문제부터, 막히면 부분 점수라도. 제출 전에 예외 입력(빈 값·최대값)을 한 번 더 넣어 봐요."
+        }
+      ],
+      "tips": [
+        "유형부터 익히세요. 구현·문자열, 완전탐색, BFS/DFS, 그리디, 정렬·이분탐색, DP 순서로 자주 나와요.",
+        "프로그래머스 '코딩테스트 고득점 Kit'나 지원하는 회사의 기출부터 시간을 재고 풀어 보세요.",
+        "시험 날에는 쉬운 문제부터 풀고, 막히면 부분 점수라도 받게 돌아가는 코드를 먼저 내세요.",
+        "입력 크기를 보고 시간 복잡도를 먼저 어림하세요. N이 10만이면 O(N²)은 시간 초과예요.",
+        "본 뒤에는 문제와 내 풀이를 복기해 두세요. 면접에서 코테 풀이를 설명하라는 경우가 있어요."
+      ],
+      "resources": [
+        {
+          "title": "2026 카카오그룹 신입크루 공채 코딩테스트 1차 문제해설",
+          "url": "https://tech.kakao.com/posts/813",
+          "source": "카카오 테크 블로그",
+          "type": "official",
+          "date": "2026-03",
+          "summary": "카카오 공채 코테 실제 문제와 출제 의도·풀이를 직접 해설"
+        },
+        {
+          "title": "삼성 채용 프로세스 (SW 역량테스트)",
+          "url": "https://www.samsungcareers.com/guide/process",
+          "source": "삼성 커리어스",
+          "type": "official",
+          "date": null,
+          "summary": "SW직군은 GSAT 대신 2문제·240분 실기 코딩, SWEA로 연습 가능"
+        },
+        {
+          "title": "코딩테스트 고득점 Kit",
+          "url": "https://school.programmers.co.kr/learn/challenges?tab=algorithm_practice_kit",
+          "source": "프로그래머스 스쿨",
+          "type": "official",
+          "date": null,
+          "summary": "해시·정렬·DP 등 자주 나오는 유형별 연습문제 모음"
+        },
+        {
+          "title": "독학으로 코딩 테스트를 준비한다면",
+          "url": "https://www.youtube.com/watch?v=jDjs1NsCPo4",
+          "source": "개발자 강민철",
+          "type": "youtube",
+          "date": "2023-08",
+          "summary": "입출력부터 자료구조·복잡도까지 독학 순서를 정리"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "나동빈(동빈나)",
+          "known_for": "『이것이 취업을 위한 코딩 테스트다 with 파이썬』 저자, 유튜브 '동빈나' 알고리즘 강의",
+          "why": "카카오·라인·삼성 기출을 담은 대표 코테 교재. 공식 소스 저장소 GitHub 스타 2.4k, 패스트캠퍼스 코테 강사",
+          "free": [
+            {
+              "title": "ndb796/python-for-coding-test (교재 전체 소스코드)",
+              "url": "https://github.com/ndb796/python-for-coding-test"
+            },
+            {
+              "title": "동빈나 - YouTube",
+              "url": "https://www.youtube.com/c/dongbinna"
+            }
+          ],
+          "paid": "교재 『이것이 취업을 위한 코딩 테스트다 with 파이썬』(한빛미디어), 패스트캠퍼스 유료 강의",
+          "active": null,
+          "type": "book"
+        },
+        {
+          "name": "바킹독(BaaaaaaaarkingDog)",
+          "known_for": "블로그+유튜브 '실전 알고리즘' 강좌(0x00~0x1F, C++ 중심) 무료 공개",
+          "why": "강좌 60편을 무료로 공개했고 2025년에 부록(DP 심화)도 추가. 수강생 정리글이 많아 독학 표준 코스로 통함",
+          "free": [
+            {
+              "title": "BaaaaaaaarkingDog 블로그 - 강좌/실전 알고리즘",
+              "url": "https://blog.encrypted.gg/category/강좌/실전%20알고리즘"
+            }
+          ],
+          "paid": null,
+          "active": "2026-04",
+          "type": "youtube"
+        },
+        {
+          "name": "큰돌",
+          "known_for": "인프런 '10주완성 C++ 코딩테스트', 160개 추천문제 해설",
+          "why": "전 네이버 개발자, 5년차 알고리즘 강사. 수강생 5,096명·평점 4.8(수강평 360개), 2026-09 업데이트",
+          "free": [
+            {
+              "title": "큰돌 YouTube 채널(인프런 강사 프로필 안내)",
+              "url": "https://www.youtube.com/c/kundol"
+            }
+          ],
+          "paid": "인프런 유료 강의 '10주완성 C++ 코딩테스트'",
+          "active": "2026-09",
+          "type": "course"
+        },
+        {
+          "name": "박상길",
+          "known_for": "『파이썬 알고리즘 인터뷰』 — 95문제 풀이로 코테·코딩 인터뷰 대비",
+          "why": "코딩 인터뷰 준비와 파이썬 자료구조를 함께 다루는 널리 쓰이는 교재. 예제 저장소 스타 1.3k",
+          "free": [
+            {
+              "title": "onlybooks/python-algorithm-interview (예제 코드)",
+              "url": "https://github.com/onlybooks/python-algorithm-interview"
+            }
+          ],
+          "paid": "교재 『파이썬 알고리즘 인터뷰』",
+          "active": null,
+          "type": "book"
+        }
+      ]
+    },
+    "live": {
+      "name": "라이브 코딩",
+      "aka": [
+        "라이브 코딩 테스트",
+        "페어 프로그래밍",
+        "화이트보드 면접",
+        "손코딩"
+      ],
+      "what": "면접관이 보는 앞에서(화상 화면 공유나 대면) 문제를 풀거나 기능을 고치는 면접이에요. 정답보다 어떻게 생각하고 말하는지를 봐요.",
+      "how": [
+        "30분~1시간 동안 1~2문제를 풀거나, 미리 준 코드에 기능을 더하거나 리팩토링해요.",
+        "검색을 허용하는 곳도, 막는 곳도 있어요. 시작할 때 물어봐도 괜찮아요.",
+        "화이트보드·손코딩은 실행 없이 손으로 써요. 문법보다 흐름을 봐요."
+      ],
+      "pitfalls": [
+        {
+          "point": "말없이 치기만 하면 떨어져요",
+          "detail": "면접관은 결과보다 생각하는 과정을 봐요. 후기에서 떨어진 이유로 '커뮤니케이션 부족'이 가장 많았어요.",
+          "source": null
+        },
+        {
+          "point": "긴장해서 아는 것도 못 해요",
+          "detail": "사람이 보는 앞에서 처음 해 보면 평소 실력이 안 나와요. 연습 없이 가면 여기서 막혀요.",
+          "source": null
+        },
+        {
+          "point": "바로 코드부터 치면 방향이 틀려요",
+          "detail": "요구사항을 확인하지 않고 시작했다가 중간에 다 지우는 경우가 많아요.",
+          "source": null
+        },
+        {
+          "point": "직접 돌려 보지 않으면 면접관이 버그를 먼저 찾아요",
+          "detail": "예시 입력으로 한 번 돌려 보고 경계값(빈 입력·최대값)까지 확인하고 끝내세요.",
+          "source": "https://www.techinterviewhandbook.org/coding-interview-techniques/"
+        }
+      ],
+      "plan": [
+        {
+          "when": "3~4주 전",
+          "do": "평소 문제를 풀 때 소리 내서 설명하며 푸는 습관을 들여요."
+        },
+        {
+          "when": "2주 전",
+          "do": "친구나 스터디와 화면 공유를 켜고 서로 면접관을 해 줘요. 30~45분에 한 문제."
+        },
+        {
+          "when": "1주 전",
+          "do": "내가 쓰는 언어의 기본 문법을 검색 없이 쓸 수 있는지 점검해요."
+        },
+        {
+          "when": "당일",
+          "do": "요구사항과 예외부터 묻고, 단순한 풀이 → 개선 순서로 말하면서 진행해요."
+        }
+      ],
+      "tips": [
+        "생각을 소리 내서 말하세요. 말없이 치기만 하면 면접관은 판단할 재료가 없어요.",
+        "바로 치지 말고 요구사항과 예외(빈 입력, 큰 수, 중복)를 먼저 확인하세요.",
+        "먼저 단순하게 돌아가는 풀이를 만들고, 그다음 개선하겠다고 말하세요.",
+        "평소에 화면 공유를 켜고 말하면서 푸는 연습을 해 두세요. 친구와 서로 면접관을 해 주면 좋아요.",
+        "막히면 힌트를 달라고 해도 돼요. 힌트를 받아 이어 가는 것도 평가 대상이에요."
+      ],
+      "resources": [
+        {
+          "title": "뱅크샐러드 채용 여정 함께하기",
+          "url": "https://blog.banksalad.com/pnc/recruiting-process/",
+          "source": "뱅크샐러드 블로그",
+          "type": "official",
+          "date": "2022-03",
+          "summary": "1시간 라이브 코딩에서 접근 과정과 소통을 본다는 평가 기준 공개"
+        },
+        {
+          "title": "Interviewing at Google: Best practices, advice, and tips",
+          "url": "https://www.google.com/about/careers/applications/interview-tips/",
+          "source": "Google Careers",
+          "type": "official",
+          "date": null,
+          "summary": "구글 공식 면접 준비 가이드, 실시간 코딩 면접 대비에 참고"
+        },
+        {
+          "title": "Interview prep for technical roles",
+          "url": "https://amazon.jobs/content/en/how-we-hire/university/additional-tech",
+          "source": "Amazon Jobs",
+          "type": "official",
+          "date": null,
+          "summary": "아마존 기술직 면접의 코딩 진행 방식과 준비 팁 안내(영문)"
+        },
+        {
+          "title": "Live Coding Interview Preparation - Types of Technical Interviews",
+          "url": "https://www.youtube.com/watch?v=8ftRiPafAjk",
+          "source": "A Dev' Story",
+          "type": "youtube",
+          "date": "2021-11",
+          "summary": "라이브 코딩 등 기술 면접 형태별 준비법(영어 영상)"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "NeetCode (Navdeep Singh)",
+          "known_for": "NeetCode 150 로드맵과 문제별 풀이 영상, neetcode.io",
+          "why": "전 아마존·구글 엔지니어(2차 출처). 구독자 수는 출처별 45만~100만+로 엇갈림. 2026-06 Pragmatic Engineer 출연",
+          "free": [
+            {
+              "title": "NeetCode - YouTube",
+              "url": "https://www.youtube.com/@NeetCode"
+            },
+            {
+              "title": "NeetCode | Coding Interview Prep",
+              "url": "https://neetcode.io/"
+            }
+          ],
+          "paid": "NeetCode Pro 유료 구독",
+          "active": "2026-06",
+          "type": "youtube"
+        },
+        {
+          "name": "Gayle Laakmann McDowell",
+          "known_for": "『Cracking the Coding Interview』(6판, 189문제) 저자",
+          "why": "구글 채용위원회 출신, 구글·MS·애플 근무 경력. 코딩 인터뷰 교재의 고전",
+          "free": [
+            {
+              "title": "Cracking the Coding Interview 공식 사이트",
+              "url": "https://www.crackingthecodinginterview.com/"
+            }
+          ],
+          "paid": "교재 『Cracking the Coding Interview』(번역서 있음)",
+          "active": null,
+          "type": "book"
+        },
+        {
+          "name": "Yangshun Tay (Tech Interview Handbook)",
+          "known_for": "Tech Interview Handbook·Blind 75 — 코딩 인터뷰 진행 요령 무료 정리",
+          "why": "전 Meta 스태프 엔지니어. 질문 확인→접근 설명→테스트까지 라이브 코딩 흐름을 무료로 공개",
+          "free": [
+            {
+              "title": "Coding interview techniques",
+              "url": "https://www.techinterviewhandbook.org/coding-interview-techniques/"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "book"
+        }
+      ]
+    },
+    "assignment": {
+      "name": "과제 전형",
+      "aka": [
+        "사전 과제",
+        "실무 과제",
+        "과제 테스트",
+        "take-home",
+        "과제 발표"
+      ],
+      "what": "며칠 동안 집에서 작은 기능이나 서비스를 만들어 제출하는 전형이에요. 실제 업무에 가까운 코드를 어떻게 짜는지를 봐요.",
+      "how": [
+        "기간은 짧게는 24시간, 길게는 1~2주예요. 요구사항 문서와 제출 방법(저장소 링크 등)을 줘요.",
+        "제출 뒤 면접에서 과제 코드를 같이 보며 '왜 이렇게 했나요'를 묻는 경우가 많아요.",
+        "과제를 발표(5~20분)하게 하는 곳도 있어요."
+      ],
+      "pitfalls": [
+        {
+          "point": "요구사항 하나를 빠뜨리면 감점이 커요",
+          "detail": "필수 기능을 다 했는지가 첫 기준이에요. 후기에는 '제출 양식 실수', '요구사항 구현 시간 부족'으로 떨어진 사례가 있어요.",
+          "source": null
+        },
+        {
+          "point": "돌아가기만 하는 코드는 차이가 안 나요",
+          "detail": "모두 기능은 만들어 와요. 구조·테스트·README가 점수를 가르는 경우가 많아요.",
+          "source": null
+        },
+        {
+          "point": "면접에서 내 코드를 설명 못 하면 끝이에요",
+          "detail": "과제는 면접의 재료예요. 왜 이렇게 짰는지 말하지 못하면 과제가 좋아도 떨어져요.",
+          "source": null
+        },
+        {
+          "point": "테스트 코드가 없으면 신뢰를 잃어요",
+          "detail": "리뷰어는 테스트 코드를 비중 있게 봐요. 경계값을 검증하지 않은 코드는 돌아가도 믿기 어려워요.",
+          "source": "https://www.wanted.co.kr/events/22_12_s01_b01"
+        }
+      ],
+      "plan": [
+        {
+          "when": "받은 날",
+          "do": "요구사항을 체크리스트로 바꾸고, 애매한 건 바로 질문해요. 기간을 필수 기능 / 다듬기 / 문서로 나눠요."
+        },
+        {
+          "when": "기간 절반",
+          "do": "필수 기능을 전부 돌아가게 끝내요. 핵심 로직 테스트를 붙여요."
+        },
+        {
+          "when": "제출 전날",
+          "do": "README(실행 방법·설계 이유·못 한 것)를 쓰고, 처음 받은 사람처럼 새로 내려받아 실행해 봐요."
+        },
+        {
+          "when": "면접 전",
+          "do": "내 과제를 다시 읽고 아쉬운 점과 고치고 싶은 점을 정리해 가요."
+        }
+      ],
+      "tips": [
+        "요구사항을 한 줄씩 체크리스트로 바꾸고, 필수 기능부터 끝내세요. 추가 기능은 그다음이에요.",
+        "README에 실행 방법, 설계 이유, 못 한 것과 이유를 적으세요. 읽는 사람이 바로 돌려 볼 수 있어야 해요.",
+        "테스트 코드를 핵심 로직만이라도 넣으세요. 과제 평가에서 자주 보는 부분이에요.",
+        "커밋을 작은 단위로 나눠 메시지를 남기세요. 작업 흐름이 그대로 보여요.",
+        "면접 전에 내 과제를 다시 읽고, 고치고 싶은 점을 미리 정리해 가세요."
+      ],
+      "resources": [
+        {
+          "title": "2024 토스 NEXT 개발자 챌린지",
+          "url": "https://toss.im/career/next-developer-2024",
+          "source": "토스 채용",
+          "type": "official",
+          "date": null,
+          "summary": "코딩테스트 뒤 사전 과제→인터뷰로 이어지는 실제 일정 예시"
+        },
+        {
+          "title": "[취업을 위한 백엔드 개발] 46강. 백엔드 기술 면접 TIP: 과제테스트 예상 질문 9가지",
+          "url": "https://www.youtube.com/watch?v=iNjb_T_yveg",
+          "source": "한빛미디어",
+          "type": "youtube",
+          "date": "2024-04",
+          "summary": "API 서버 과제 제출 후 면접에서 받을 질문을 미리 점검"
+        },
+        {
+          "title": "변별력을 200% 더 높인 개발자 채용 방법: 코드 리뷰 테스트 | 인프콘2023",
+          "url": "https://www.youtube.com/watch?v=JEJmDSSwkfU",
+          "source": "인프런 inflearn",
+          "type": "youtube",
+          "date": "2023-10",
+          "summary": "채용 담당 개발자가 과제·코드리뷰로 무엇을 보는지 설명"
+        },
+        {
+          "title": "개발자 면접 완전 정복하기 (2) - 코딩 과제 & 이론적 기술 면접 편",
+          "url": "https://www.wanted.co.kr/events/22_12_s01_b01",
+          "source": "원티드",
+          "type": "blog",
+          "date": "2022-12",
+          "summary": "과제 유형과 협업하기 좋은 코드가 평가 핵심이라는 점 설명"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "박우빈",
+          "known_for": "인프런 『Readable Code: 읽기 좋은 코드를 작성하는 사고법』, 테스트 코드 강의",
+          "why": "전 우아한형제들 엔지니어, 우아한테크코스 3·4기 리뷰어. 워밍업 클럽에서 코드 리뷰 진행(수강 후기 다수)",
+          "free": [
+            {
+              "title": "Readable Code 강의 소개 페이지(인프런)",
+              "url": "https://inflearn.com/course/readable-code-읽기좋은코드-작성사고법"
+            }
+          ],
+          "paid": "인프런 유료 강의(Readable Code, 테스트 코드)",
+          "active": null,
+          "type": "course"
+        },
+        {
+          "name": "J Tech(개발자 J)",
+          "known_for": "인프런 '서버개발자 과제전형 완벽가이드 1편'(Java/Spring 과제 구현)",
+          "why": "네카라쿠배 현직이라고 소개(익명). 수강생 391명·평점 5.0(35개), 2026-08 업데이트. 신원 근거는 약함",
+          "free": [
+            {
+              "title": "서버개발자 과제전형 완벽가이드 1편(인프런 소개)",
+              "url": "https://www.inflearn.com/course/서버개발자-과제전형-완벽가이드-1편"
+            }
+          ],
+          "paid": "인프런 유료 강의",
+          "active": "2026-08",
+          "type": "course"
+        },
+        {
+          "name": "incu(인큐)",
+          "known_for": "인프런 '백엔드 과제 전형 대비' 4주 챌린지 — 과제 실습과 코드 리뷰",
+          "why": "인프런 2022 연말 슈퍼멘토. 카카오뱅크 과제전형 합격, 4년 멘토링은 본인 소개 기준이라 근거가 약함",
+          "free": [
+            {
+              "title": "[과제 전형 합격자는 머가 다를까?] 백엔드 과제 전형 대비 과정",
+              "url": "https://www.inflearn.com/challenge/4-week-completion-fo?cid=341311"
+            }
+          ],
+          "paid": "인프런 유료 챌린지",
+          "active": "2026-04",
+          "type": "coach"
+        }
+      ]
+    },
+    "aptitude": {
+      "name": "인적성·AI역량검사",
+      "aka": [
+        "인적성검사",
+        "인성검사",
+        "GSAT",
+        "SKCT",
+        "LG Way Fit Test",
+        "HMAT",
+        "CJAT",
+        "AI 역량검사(역검)",
+        "AI 면접"
+      ],
+      "what": "대기업·금융권에서 많이 보는 시험이에요. 언어·수리·추리 같은 적성 문제와, 성향을 묻는 인성 문항으로 나뉘어요. AI역량검사는 게임형 과제와 영상 답변을 녹화해요.",
+      "how": [
+        "적성 영역은 시간이 빠듯해요. 다 푸는 것보다 아는 문제를 정확히 푸는 게 점수에 좋아요.",
+        "요즘은 온라인으로 집에서 보는 곳이 많아요. 그룹마다 영역·문항 수·시간이 다르고 해마다 바뀌어요.",
+        "인성검사는 비슷한 질문이 여러 번 나와 답이 일관된지를 봐요."
+      ],
+      "pitfalls": [
+        {
+          "point": "커트라인이 높고 시간이 매우 빠듯해요",
+          "detail": "대기업 적성검사는 다 풀기 어렵게 나와요. 처음 보면 시간 배분에서 무너져요.",
+          "source": null
+        },
+        {
+          "point": "인성검사에서 답이 앞뒤가 안 맞으면 걸러져요",
+          "detail": "비슷한 질문을 여러 번 물어 일관성을 봐요. 잘 보이려고 꾸미면 오히려 신뢰도가 떨어져요.",
+          "source": null
+        },
+        {
+          "point": "AI 역량검사는 처음이면 당황해요",
+          "detail": "게임형 과제와 영상 답변이 익숙하지 않아요. 후기에 'AI 역량평가 실패'로 떨어진 사례가 있어요.",
+          "source": null
+        },
+        {
+          "point": "온라인 감독 규정을 어기면 바로 탈락이에요",
+          "detail": "책상 위 물건, 휴대폰 위치, 자리 비움까지 봐요.",
+          "source": null
+        },
+        {
+          "point": "한 영역만 너무 낮아도 떨어질 수 있어요",
+          "detail": "총점이 괜찮아도 한 영역이 과락이면 탈락이라는 강사 설명이 있어요. 약한 영역을 버리지 마세요.",
+          "source": "https://www.youtube.com/watch?v=IdNFP_DQqJg"
+        },
+        {
+          "point": "역검 게임은 정답보다 푸는 방식을 봐요",
+          "detail": "역검 운영사(잡다)는 전략게임에서 정답 자체보다 어떻게 풀어 가는지를 본다고 설명해요. 공식 튜토리얼로 미리 익혀 두세요.",
+          "source": "https://www.youtube.com/watch?v=GgfCxC59o4c"
+        }
+      ],
+      "plan": [
+        {
+          "when": "공채 시작 전",
+          "do": "지원할 그룹의 시험 이름(GSAT·SKCT 등)을 확인하고 문제집 한 권이나 무료 강의로 유형을 익혀요."
+        },
+        {
+          "when": "서류 발표 후 1~2주",
+          "do": "하루 한 세트 실전 모의고사를 시간을 재고 풀어요. 틀린 유형만 다시 봐요."
+        },
+        {
+          "when": "시험 2~3일 전",
+          "do": "온라인 응시 환경(카메라·마이크·책상)을 맞추고 예비 점검에 꼭 참여해요."
+        },
+        {
+          "when": "AI 역량검사",
+          "do": "잡다 튜토리얼로 게임과 영상 답변을 한 번 해 봐요."
+        }
+      ],
+      "tips": [
+        "지원한 그룹의 시험 이름부터 확인하고 그 시험 문제집이나 무료 강의로 유형을 익히세요. 그룹마다 문제 모양이 달라요.",
+        "서류 합격 뒤 시험까지 1~2주인 경우가 많아요. 대기업 공채를 노리면 서류 쓰는 동안 미리 한 권 풀어 두세요.",
+        "실전처럼 시간을 재고 풀어 보세요. 시간 배분이 점수의 절반이에요.",
+        "인성검사는 꾸미지 말고 솔직하게, 같은 질문에 같은 방향으로 답하세요.",
+        "AI 면접은 미리 안내 영상과 연습 모드를 해 보세요. 카메라를 사람 눈이라 생각하고 말하면 덜 어색해요."
+      ],
+      "tests": [
+        {
+          "name": "GSAT",
+          "group": "삼성",
+          "areas": "종합적 사고·문제해결 능력(공식 안내). 세부 영역 구성은 공식 확인 못 함",
+          "format": "온라인(2020년~), 독립된 공간·PC·스마트폰 필요, 사전 예비소집. SW직군은 GSAT 대신 SW 역량테스트(2문제·240분)",
+          "source": "https://www.samsungcareers.com/guide/process"
+        },
+        {
+          "name": "SKCT",
+          "group": "SK",
+          "areas": "인지(언어·수리·추리) + 심층(가치관·성격·태도). IT·SW 직무는 인지 대신 코딩테스트",
+          "format": "정해진 날 집에서 온라인. 2026 하반기 SK하이닉스는 심층·인지를 다른 달에 따로 시행, 4개월 안 응시 기록이 있으면 그 점수로 대체",
+          "source": "https://www.skcareers.com/Recruit/Detail/R261762"
+        },
+        {
+          "name": "CAT · CJAT",
+          "group": "CJ",
+          "areas": "신입은 CAT(적성) + CJAT(인성), 경력은 CJAT만",
+          "format": "계열사 공고에 'CJAT(온라인 인성검사)'로 적힘. 문항 수·시간은 공식 확인 못 함",
+          "source": "http://recruit.cj.net/recruit/ko/recruit/process/process_info.fo"
+        },
+        {
+          "name": "LG Way Fit Test",
+          "group": "LG",
+          "areas": "인성(LG Way Fit) + 적성. 현재 영역 구성은 공식 확인 못 함",
+          "format": "공식으로 확인된 건 2016년 발표(인성 342문항·50분, 적성 125문항·140분, 고사장)뿐 — 지금과 다를 수 있음",
+          "source": "https://www.lg.co.kr/media/release/5534"
+        },
+        {
+          "name": "AI 역량검사(역검)",
+          "group": "잡다(JOBDA) — 여러 회사가 씀",
+          "areas": "성향 파악 · 전략 게임(9종) · 영상 면접",
+          "format": "온라인, 데스크톱·노트북 + 웹캠·마이크. 튜토리얼로 미리 연습 가능",
+          "source": "https://www.jobda.im/acca/introduce"
+        }
+      ],
+      "resources": [
+        {
+          "title": "삼성, 2026년 하반기 삼성직무적성검사(GSAT) 실시",
+          "url": "https://news.samsung.com/kr/%EC%82%BC%EC%84%B1-2026%EB%85%84-%ED%95%98%EB%B0%98%EA%B8%B0-%EC%82%BC%EC%84%B1%EC%A7%81%EB%AC%B4%EC%A0%81%EC%84%B1%EA%B2%80%EC%82%ACgsat-%EC%8B%A4%EC%8B%9C",
+          "source": "삼성전자 뉴스룸",
+          "type": "official",
+          "date": "2026-10",
+          "summary": "GSAT 온라인 실시 방식·예비소집과 SW·디자인 예외 전형 안내"
+        },
+        {
+          "title": "SK하이닉스 2026년 하반기 공식 채용공고 (SKCT 안내)",
+          "url": "https://www.skcareers.com/Recruit/Detail/R261762",
+          "source": "SK Careers",
+          "type": "official",
+          "date": null,
+          "summary": "SKCT 심층·인지 분리 시행, 자택 온라인 응시, 재응시 규정"
+        },
+        {
+          "title": "[역검 게임 파헤치기] 전략게임, 무엇을 측정하고, 어떻게 응시해야 하나요?",
+          "url": "https://www.jobda.im/info/406",
+          "source": "잡다(JOBDA)",
+          "type": "official",
+          "date": "2023-11",
+          "summary": "역검 전략게임 9종이 재는 역량과 응시 요령을 운영사가 설명"
+        },
+        {
+          "title": "인성검사 Q&A (채용담당자가 답변하는 인성검사 트렌드와 주요 질문)",
+          "url": "https://www.youtube.com/watch?v=7HZ4IdGU1jo",
+          "source": "인사팀 찐대리",
+          "type": "youtube",
+          "date": "2022-04",
+          "summary": "인사 담당자 관점의 인성검사 오해와 응답 태도 정리"
+        },
+        {
+          "title": "2025 삼성 GSAT 수리 응용계산 출제 경향 완벽 분석｜해커스잡 김소원",
+          "url": "https://www.youtube.com/watch?v=kmvVeEyxw_U",
+          "source": "해커스잡",
+          "type": "academy",
+          "date": "2025-03",
+          "summary": "GSAT 수리 응용계산 유형 경향을 학원 강사가 분석"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "이완(잡플랫)",
+          "known_for": "잡플랫 GSAT·SKCT·인성검사 강의, 'GSAT 과락의 특징' 특강",
+          "why": "잡플랫 GSAT 특강과 SK 적성 강의를 맡은 강사. 잡코리아TV에도 특강이 있지만 경력 수치는 확인 못 함",
+          "free": [
+            {
+              "title": "[GSAT/인적성] 삼성 GSAT 과락의 특징!",
+              "url": "https://www.youtube.com/watch?v=IdNFP_DQqJg"
+            },
+            {
+              "title": "인적성 GSAT 수리 농도문제 공식 안 쓰고 푼다?! (잡플랫 이완)",
+              "url": "https://www.youtube.com/watch?v=L4OdLHuAbp0"
+            }
+          ],
+          "paid": "잡플랫 유료 특강(일부 판매 종료)",
+          "active": null,
+          "type": "academy"
+        },
+        {
+          "name": "김소원(해커스잡)",
+          "known_for": "해커스잡 GSAT 수리 강의 — 응용계산 출제 경향 분석",
+          "why": "해커스잡 공식 채널의 GSAT 수리 강의를 맡은 강사. 경력 수치는 확인 못 함",
+          "free": [
+            {
+              "title": "2025 삼성 GSAT 수리 응용계산 출제 경향 완벽 분석｜해커스잡 김소원",
+              "url": "https://www.youtube.com/watch?v=kmvVeEyxw_U"
+            }
+          ],
+          "paid": "해커스잡 유료 강의·교재",
+          "active": "2025-03",
+          "type": "academy"
+        }
+      ]
+    },
+    "written": {
+      "name": "필기시험",
+      "aka": [
+        "필기",
+        "전공 시험",
+        "직무 테스트",
+        "NCS"
+      ],
+      "what": "전공 지식이나 직무 지식을 객관식·서술형으로 보는 시험이에요. 공기업은 NCS 직업기초능력과 전공을 함께 봐요.",
+      "how": [
+        "자료구조·운영체제·네트워크·데이터베이스 같은 CS 기초가 많이 나와요.",
+        "회사에 따라 SQL 작성, 코드 결과 맞히기, 짧은 서술형이 섞여요."
+      ],
+      "pitfalls": [
+        {
+          "point": "범위가 넓어 손을 못 대요",
+          "detail": "자료구조·OS·네트워크·DB가 한꺼번에 나와서 계획 없이 시작하면 끝까지 못 봐요. 후기에는 '이론 공부 부족'이 가장 많았어요.",
+          "source": null
+        },
+        {
+          "point": "공기업은 NCS와 전공을 둘 다 봐요",
+          "detail": "전공만 하고 NCS 자료해석을 안 하면 떨어져요.",
+          "source": null
+        },
+        {
+          "point": "NCS만 하다 전공을 놓쳐요",
+          "detail": "전산직은 컴퓨터일반·정보보호론 같은 전공 필기가 따로 있어요. NCS만 준비하다 전공에서 떨어지는 경우가 많아요.",
+          "source": "https://m.go.seoul.co.kr/news/2020/11/04/20201104023001"
+        }
+      ],
+      "plan": [
+        {
+          "when": "6~8주 전",
+          "do": "CS 네 과목을 한 번 훑어요. 정보처리기사 범위가 기준이 되기 좋아요."
+        },
+        {
+          "when": "3~4주 전",
+          "do": "공기업이면 NCS 모의고사로 자료해석·의사소통 유형을 익혀요."
+        },
+        {
+          "when": "1주 전",
+          "do": "자주 나오는 개념을 말로 설명해 보며 정리해요. 같은 내용이 면접에도 나와요."
+        }
+      ],
+      "tips": [
+        "CS 기초 네 과목(자료구조·OS·네트워크·DB)을 한 번 훑고, 자주 나오는 개념은 직접 말로 설명해 보세요.",
+        "공기업은 NCS 문제집으로 유형을 익히고, 전공은 기사 시험(정보처리기사) 범위가 도움이 돼요.",
+        "본 뒤 기억나는 문제를 적어 두세요. 같은 내용을 기술 면접에서 다시 물어보기도 해요."
+      ],
+      "resources": [
+        {
+          "title": "NCS 필기문항 예시문항 (직업기초능력 모의평가)",
+          "url": "https://ncs.go.kr/blind/blp/bbs_lib_list.do?libDstinCd=55",
+          "source": "NCS 국가직무능력표준",
+          "type": "official",
+          "date": "2020-02",
+          "summary": "공기업 필기 대비 직업기초능력 모의평가·직무수행 예시 문항"
+        },
+        {
+          "title": "NCS 공정채용 채용모델 필기문항",
+          "url": "https://m.ncs.go.kr/blind/rh13/bbs_lib_list.do?libDstinCd=48",
+          "source": "NCS 국가직무능력표준",
+          "type": "official",
+          "date": null,
+          "summary": "직업기초능력 10개 영역별 공식 채용모델 문항 자료실"
+        },
+        {
+          "title": "2025년 모듈형 NCS, 이것까지 출제된다고? (윤진원 선생님)",
+          "url": "https://www.youtube.com/watch?v=CWNvoCnsXj4",
+          "source": "위포트",
+          "type": "academy",
+          "date": "2025-01",
+          "summary": "모듈형 NCS 출제 범위와 대비 포인트를 강사가 설명"
+        },
+        {
+          "title": "[취업 및 컨설팅] 전산, IT직무 공기업 전공필기 공부 제발 이렇게 하세요",
+          "url": "https://www.youtube.com/watch?v=nttywTY1ucU",
+          "source": "취업폭격기",
+          "type": "academy",
+          "date": "2023-07",
+          "summary": "공기업 전산·IT직 전공 필기 준비 순서와 흔한 실수"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "김소원(해커스공기업)",
+          "known_for": "해커스공기업 NCS 강사 — 공부법·출제유형·과목별 팁 강의",
+          "why": "해커스공기업 공식 채널에 NCS 총정리 영상을 올리는 대표 강사. 경력 수치는 확인하지 못함",
+          "free": [
+            {
+              "title": "공기업 NCS 이 영상 하나로 정리합니다｜해커스공기업 김소원",
+              "url": "https://youtube.com/watch?v=xNZQkFNHMkM"
+            }
+          ],
+          "paid": "해커스공기업 유료 강의·교재",
+          "active": null,
+          "type": "academy"
+        },
+        {
+          "name": "닥치고공기업",
+          "known_for": "유튜브 '닥치고공기업' — 공기업 필기·취업 노하우",
+          "why": "운영자가 공기업 4곳 필기 합격, 부산교통공사·한국전력공사 근무 경력이라고 소개(채널 소개 기준)",
+          "free": [
+            {
+              "title": "닥치고공기업 - YouTube",
+              "url": "https://www.youtube.com/channel/UChNXgmO-XL3GJDr_QlAxYjg/videos"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "박미진(공단기)",
+          "known_for": "공단기 컴퓨터일반·정보보호론·자료구조론 등 전산직 전공 강의",
+          "why": "공단기 컴퓨터일반 담당 강사로 무료강좌 페이지를 운영. 전산직 전공 기초서로 수험생 Q&A에 자주 거론됨",
+          "free": [
+            {
+              "title": "박미진 선생님 무료강좌(공단기)",
+              "url": "https://gong.conects.com/teacher/free_lecture?teacher_id=pmj01"
+            }
+          ],
+          "paid": "공단기 유료 강의, 교재 『박미진 컴퓨터일반』",
+          "active": null,
+          "type": "academy"
+        },
+        {
+          "name": "취업폭격기(제로미니)",
+          "known_for": "인프런 '공공기관 전산직 취업 치트키' — NCS·전공·코테·PT 한 번에",
+          "why": "수강생 634명·평점 5.0(13개), 2026-10 업데이트. 합격자 187명은 강사 주장이며 본인 이력은 비공개",
+          "free": [
+            {
+              "title": "[취업폭격기] 공공기관 전산직 취업 치트키(강의 소개)",
+              "url": "https://www.inflearn.com/course/%EC%B7%A8%EC%97%85%ED%8F%AD%EA%B2%A9%EA%B8%B0-%EC%A0%84%EC%82%B0%EC%A7%81-%EC%B7%A8%EC%97%85%EC%A4%80%EB%B9%84?cid=331696"
+            }
+          ],
+          "paid": "인프런 유료 강의(77,000원)",
+          "active": "2026-10",
+          "type": "course"
+        }
+      ]
+    },
+    "presentation": {
+      "name": "PT 면접",
+      "aka": [
+        "발표 면접",
+        "프레젠테이션 면접",
+        "포트폴리오 발표",
+        "과제 발표"
+      ],
+      "what": "주제를 받아 짧게 준비한 뒤 발표하거나, 내 프로젝트·과제를 발표하고 질문을 받는 면접이에요. 내용만큼 구조와 전달을 봐요.",
+      "how": [
+        "현장에서 주제를 받아 20~40분 준비하고 5~10분 발표하는 방식, 미리 만든 자료로 발표하는 방식이 있어요.",
+        "발표가 끝나면 그 내용으로 질문이 이어져요. 질문 시간이 발표보다 긴 경우가 많아요."
+      ],
+      "pitfalls": [
+        {
+          "point": "준비 시간 안에 구조를 못 잡아요",
+          "detail": "주제를 받고 바로 쓰기 시작하면 시간 안에 끝을 못 내요.",
+          "source": null
+        },
+        {
+          "point": "발표보다 질문에서 떨어져요",
+          "detail": "발표 자료의 단어 하나하나가 질문이 돼요. 후기에는 '직무 PT 대답 부족'이 꼽혔어요.",
+          "source": null
+        },
+        {
+          "point": "시간을 넘기면 감점이에요",
+          "detail": "5분 발표를 8분 하면 마무리를 못 하고 인상도 나빠져요.",
+          "source": null
+        }
+      ],
+      "plan": [
+        {
+          "when": "2~3주 전",
+          "do": "'문제 → 원인 → 해결 → 기대 효과' 같은 틀 하나를 정해요."
+        },
+        {
+          "when": "1~2주 전",
+          "do": "직무 관련 주제 서너 개로 실제 시간을 재고 발표해 봐요. 녹화해서 다시 보면 좋아요."
+        },
+        {
+          "when": "당일",
+          "do": "결론을 먼저, 설명 못 할 용어는 빼고, 남는 시간에 예상 질문을 적어 둬요."
+        }
+      ],
+      "tips": [
+        "'문제 → 원인 → 해결 → 결과' 같은 틀 하나를 정해 두고, 어떤 주제든 그 틀에 넣는 연습을 하세요.",
+        "결론을 먼저 말하세요. 시간이 모자라도 핵심은 전달돼요.",
+        "포트폴리오 발표는 프로젝트 나열보다 하나를 깊게. 내가 한 일과 고민한 점이 보여야 해요.",
+        "시간을 재고 소리 내서 리허설하세요. 눈으로만 본 발표는 실제로 하면 길어져요."
+      ],
+      "resources": [
+        {
+          "title": "채용 절차 (면접전형: 문제해결 PT)",
+          "url": "https://talent.skhynix.com/hub/ko/apply/process",
+          "source": "SK hynix Talent Hub",
+          "type": "official",
+          "date": null,
+          "summary": "AI 에디터로 과제를 풀고 발표하는 문제해결 PT 면접 소개"
+        },
+        {
+          "title": "토론면접 PT면접 현실적인 준비방법 (공기업, 공공기관, 사무직, 기술직)",
+          "url": "https://www.youtube.com/watch?v=wA-TKp6g4oo",
+          "source": "평화 [취준생 일기장]",
+          "type": "youtube",
+          "date": "2025-06",
+          "summary": "PT·토론 면접을 실제로 어떻게 연습했는지 경험 공유"
+        },
+        {
+          "title": "PT면접 합격 전략(연구개발 R&D직군 필수템)",
+          "url": "https://www.youtube.com/watch?v=-JiIZgvFJ0Q",
+          "source": "박상무와 무브업",
+          "type": "youtube",
+          "date": "2025-07",
+          "summary": "기술·연구직 PT 면접 구성과 발표 전략"
+        },
+        {
+          "title": "[취업 및 컨설팅] 공사 전산직 PT면접 준비 방법 (기초편)",
+          "url": "https://www.youtube.com/watch?v=UYgELhtMcGc",
+          "source": "취업폭격기",
+          "type": "academy",
+          "date": "2020-12",
+          "summary": "전산·IT 직무 PT 면접 주제 접근과 발표 틀 잡기"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "홍기찬",
+          "known_for": "'삼성 실무에서 사용! 면접관에게 칭찬받는 PT면접 발표방법' 영상",
+          "why": "대기업 실무식 PT 구성법을 무료로 보여 줌. 경력은 영상 설명 기준이고 채널 정보가 부족해 근거가 약함",
+          "free": [
+            {
+              "title": "면접관에게 칭찬받는 PT면접 발표방법은? (홍기찬 선생님)",
+              "url": "https://www.youtube.com/watch?v=14IUHpUQAw4"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "정건화",
+          "known_for": "'前삼성/SK 반도체 엔지니어가 공개하는 PT면접 준비방법 2가지' 영상",
+          "why": "삼성·SK·외국계 반도체 회사를 거친 현직자라고 소개(영상 설명). 이공계 직무 PT에 맞지만 검증은 약함",
+          "free": [
+            {
+              "title": "PT면접 처음이라면 필수 - PT면접 준비방법 2가지",
+              "url": "https://www.youtube.com/watch?v=i21XGGSKAng"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "youtube"
+        }
+      ]
+    },
+    "english": {
+      "name": "영어 면접",
+      "aka": [
+        "영어 인터뷰",
+        "English interview",
+        "영어 테스트"
+      ],
+      "what": "면접 일부나 전체를 영어로 보는 거예요. 외국계·해외 협업이 많은 팀에서 봐요. 원어민 수준보다 업무 소통이 되는지를 봐요.",
+      "how": [
+        "자기소개, 지원 동기, 프로젝트 설명을 영어로 하게 하고 짧은 꼬리 질문이 붙어요.",
+        "기술 질문까지 영어로 묻는 곳도 있어요."
+      ],
+      "pitfalls": [
+        {
+          "point": "질문을 못 알아들어 엉뚱한 답을 해요",
+          "detail": "후기에서 영어 면접으로 떨어진 이유 대부분이 '질문 이해 부족'이었어요.",
+          "source": null
+        },
+        {
+          "point": "외운 티가 나면 꼬리 질문에서 무너져요",
+          "detail": "자기소개만 외우고 가면 다음 질문에 답을 못 해요.",
+          "source": null
+        }
+      ],
+      "plan": [
+        {
+          "when": "3~4주 전",
+          "do": "자기소개·지원 동기·대표 프로젝트를 영어로 써서 1~2분 분량으로 말해 봐요."
+        },
+        {
+          "when": "1~2주 전",
+          "do": "내 기술 스택과 프로젝트를 설명하는 표현을 정리하고, 녹음해서 들어 봐요."
+        },
+        {
+          "when": "당일",
+          "do": "못 알아들었으면 다시 묻고, 짧고 정확하게 답해요."
+        }
+      ],
+      "tips": [
+        "자기소개·지원 동기·대표 프로젝트 하나를 영어로 1~2분 분량으로 써서 소리 내 연습하세요.",
+        "내 기술 스택과 프로젝트에서 쓰는 영어 표현(설계, 성능, 장애 대응)을 따로 정리하세요.",
+        "못 알아들었으면 다시 물어보세요. 'Could you rephrase that?'은 감점이 아니에요."
+      ],
+      "resources": [
+        {
+          "title": "CJ 채용프로세스",
+          "url": "http://recruit.cj.net/recruit/ko/recruit/process/process_info.fo",
+          "source": "CJ RECRUIT",
+          "type": "official",
+          "date": null,
+          "summary": "실무진 면접에 어학 평가가 포함됨을 명시한 공식 전형 안내"
+        },
+        {
+          "title": "Interview prep for technical roles (STAR method)",
+          "url": "https://amazon.jobs/content/en/how-we-hire/university/additional-tech",
+          "source": "Amazon Jobs",
+          "type": "official",
+          "date": null,
+          "summary": "영어 행동 질문에 STAR 구조로 답하는 법을 공식 안내"
+        },
+        {
+          "title": "영어 면접 전에 꼭 보세요! 면접관이 알려주는 베스트 답변, STAR 기법, 곤란한 질문들",
+          "url": "https://www.youtube.com/watch?v=FKDrTVGflrs",
+          "source": "회사영어 제인",
+          "type": "youtube",
+          "date": "2022-12",
+          "summary": "현직 개발자·면접관 예시로 영어 답변 구조와 대처법"
+        },
+        {
+          "title": "[영어면접] 외국계 출신 강사가 알려주는 영어 자기소개 방법, 필수표현 총 정리",
+          "url": "https://www.youtube.com/watch?v=lN_UZcmeKY0",
+          "source": "시원스쿨랩",
+          "type": "academy",
+          "date": "2021-08",
+          "summary": "영어 자기소개 흐름과 자주 쓰는 표현 정리"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "그루스키짱",
+          "known_for": "유튜브 '외국계면접 영어면접 가이드' — 면접·이직 전략, 영어 면접 팁",
+          "why": "14년차 회사원이라고 소개한 외국계 면접 특화 채널. 구독자와 경력은 확인하지 못함",
+          "free": [
+            {
+              "title": "외국계면접 영어면접 가이드, 그루스키짱 - YouTube",
+              "url": "https://www.youtube.com/channel/UCmE7NG6tspzHAMPyX_YWmww"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "사노님",
+          "known_for": "뉴스레터 '하루 5분 영어면접 함께 준비하기'(73회), 무료 배포본",
+          "why": "73회분을 175쪽 PDF로 무료 배포(2025). 영어 초보자에게 맞지만 운영자 경력은 비공개",
+          "free": [
+            {
+              "title": "영어면접 더 이상의 노쇼는 없다 2차 배포본에 대해",
+              "url": "https://sanonim.substack.com/p/2-9b7"
+            }
+          ],
+          "paid": null,
+          "active": "2025-11",
+          "type": "book"
+        },
+        {
+          "name": "Linda Raynier",
+          "known_for": "영어 유튜브 커리어 코치 — 영어 면접 답변 구성, 리크루터 관점",
+          "why": "회계사에서 리크루터를 거쳐 코치가 됨(해외). 2018년 구독자 17.5만이라는 오래된 수치뿐",
+          "free": [
+            {
+              "title": "Linda Raynier - YouTube",
+              "url": "https://www.youtube.com/@LindaRaynier"
+            }
+          ],
+          "paid": "유료 코칭·프로그램 있음",
+          "active": null,
+          "type": "youtube"
+        }
+      ]
+    },
+    "screen": {
+      "name": "전화·스크리닝 인터뷰",
+      "aka": [
+        "전화 인터뷰",
+        "폰 스크리닝",
+        "HR 인터뷰",
+        "리크루터 콜",
+        "커피챗",
+        "사전 인터뷰"
+      ],
+      "what": "본 면접 전에 20~30분 짧게 통화하거나 화상으로 이야기하는 단계예요. 기본 조건(경력, 이직 사유, 희망 처우, 입사 가능일)과 대략적인 핏을 확인해요.",
+      "how": [
+        "리크루터나 팀장이 연락해요. 간단한 기술 질문이 섞이기도 해요.",
+        "커피챗은 회사 소개와 서로 궁금한 것을 나누는 자리지만, 사실상 첫인상 평가예요."
+      ],
+      "pitfalls": [
+        {
+          "point": "가벼운 통화라고 생각했다가 떨어져요",
+          "detail": "기본 조건과 핏을 보는 첫 관문이에요. 후기에는 '기본기 부족', '특장점이 안 느껴짐'으로 떨어진 사례가 있어요.",
+          "source": null
+        },
+        {
+          "point": "희망 연봉을 물었을 때 당황해요",
+          "detail": "처음부터 처우를 묻는 경우가 있어요. 범위를 정해 두지 않으면 불리하게 말하게 돼요.",
+          "source": null
+        },
+        {
+          "point": "말이 길거나 날카로우면 다음 단계로 못 가요",
+          "detail": "추임새가 많고 횡설수설하거나, 반박에 날카롭게 반응하면 짧은 통화에서도 바로 걸러져요.",
+          "source": "https://www.hubspot.com/careers-blog/recruiter-phone-interview"
+        },
+        {
+          "point": "리크루터는 예고 없이 전화하기도 해요",
+          "detail": "외국계는 특히 갑자기 연락이 와요. 경력 요약을 언제든 말할 수 있게 준비해 두세요.",
+          "source": "https://www.itdaa.net/mentor_posts/6584"
+        }
+      ],
+      "plan": [
+        {
+          "when": "연락 오기 전",
+          "do": "1분 자기소개·지원 동기·이직 사유를 짧게 정리해요."
+        },
+        {
+          "when": "통화 전날",
+          "do": "희망 연봉 범위와 입사 가능일을 정하고, 물어볼 것 2~3개를 적어요."
+        },
+        {
+          "when": "당일",
+          "do": "조용한 곳에서 이력서를 옆에 두고 받아요."
+        }
+      ],
+      "tips": [
+        "1분 자기소개, 지원 동기, 이직 사유를 짧게 정리해 두세요. 전화는 길게 말하면 잘 안 들려요.",
+        "희망 연봉·입사 가능일을 물을 수 있어요. 미리 범위를 정해 두세요.",
+        "궁금한 것(팀 구성, 업무, 전형 일정)을 2~3개 준비해 가세요."
+      ],
+      "resources": [
+        {
+          "title": "토스 채용 관련 FAQ Best 10",
+          "url": "https://toss.im/tossfeed/article/career-faq-best10",
+          "source": "토스피드",
+          "type": "official",
+          "date": null,
+          "summary": "포지션에 따라 직무 인터뷰 전 전화 인터뷰가 있을 수 있음"
+        },
+        {
+          "title": "뱅크샐러드 채용 여정 함께하기",
+          "url": "https://blog.banksalad.com/pnc/recruiting-process/",
+          "source": "뱅크샐러드 블로그",
+          "type": "official",
+          "date": "2022-03",
+          "summary": "리크루터 유선 인터뷰에서 보는 점과 준비 팁 공개"
+        },
+        {
+          "title": "Call Me, Maybe? Nailing the Recruiter Phone Interview",
+          "url": "https://www.hubspot.com/careers-blog/recruiter-phone-interview",
+          "source": "HubSpot Careers Blog",
+          "type": "blog",
+          "date": "2022-11",
+          "summary": "리크루터 콜 전 질문 예상·답변 메모·환경 준비법(영문)"
+        },
+        {
+          "title": "외국계기업 면접 1단계, 스크리닝면접 합격 Tip",
+          "url": "https://www.youtube.com/watch?v=_gBNRlw6jJI",
+          "source": "레쥬메이크 취업컨설팅",
+          "type": "academy",
+          "date": "2024-07",
+          "summary": "외국계 첫 관문 스크리닝 면접의 목적과 통과 요령"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "Linda Raynier",
+          "known_for": "리크루터 출신 커리어 코치 — 전화·1차 인터뷰 답변법 영상",
+          "why": "리크루터 경력이 있는 해외 코치. 한국어로 리크루터 콜을 다루는 검증된 강사가 부족해 대안으로 넣음",
+          "free": [
+            {
+              "title": "Linda Raynier - YouTube",
+              "url": "https://www.youtube.com/@LindaRaynier"
+            }
+          ],
+          "paid": "유료 코칭·프로그램 있음",
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "Austin Belcak (Cultivated Culture)",
+          "known_for": "freeCodeCamp 기고 '14 phone interview tips…' 전화 인터뷰 팁",
+          "why": "전화 인터뷰 팁 글이 freeCodeCamp에 실려 널리 읽힘(해외). 그 밖의 근거는 확인 못 함",
+          "free": [
+            {
+              "title": "14 phone interview tips that will actually win you the job offer",
+              "url": "https://www.freecodecamp.org/news/14-phone-interview-tips-that-will-actually-win-you-the-job-offer-6a171e75ac94/"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "coach"
+        },
+        {
+          "name": "Sena Suh(잇다 멘토)",
+          "known_for": "잇다 멘토 글 '영어인터뷰 각 단계별 주의사항' — 리크루터 콜부터 최종까지",
+          "why": "시스코 호주 세일즈 재직, 싱가포르·국내·외국계 경력. 한국어로 외국계 단계를 설명한 드문 자료",
+          "free": [
+            {
+              "title": "영어인터뷰 각 단계별 주의사항 - 해외취업, 외국계취업 - 잇다",
+              "url": "https://www.itdaa.net/mentor_posts/6584"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "coach"
+        }
+      ]
+    },
+    "tech": {
+      "name": "기술(직무) 면접",
+      "aka": [
+        "기술 면접",
+        "직무 인터뷰",
+        "실무진 면접",
+        "1차 면접",
+        "Technical interview"
+      ],
+      "what": "함께 일할 팀원·팀장이 내 기술 역량을 확인하는 면접이에요. 이력서와 프로젝트를 바탕으로 깊게 파고들어요.",
+      "how": [
+        "1시간 안팎이에요. 프로젝트 설명 → 꼬리 질문 → CS·언어·프레임워크 기초 순서가 흔해요.",
+        "회사가 쓰는 기술(공고의 기술 스택)에 대한 질문이 많아요."
+      ],
+      "pitfalls": [
+        {
+          "point": "겉핥기 답변은 꼬리 질문에서 드러나요",
+          "detail": "후기에서 기술 면접 탈락 이유로 '피상적인 답변', 'CS 기초 부족'이 가장 많았어요.",
+          "source": null
+        },
+        {
+          "point": "이력서에 쓴 기술을 설명 못 해요",
+          "detail": "적어 둔 기술은 다 질문이 돼요. 써 놓고 깊게 모르면 감점이에요.",
+          "source": null
+        },
+        {
+          "point": "프로젝트 설명이 면접관에게 전달이 안 돼요",
+          "detail": "무엇을 왜 했는지 정리가 안 되면 좋은 경험도 묻혀요.",
+          "source": null
+        },
+        {
+          "point": "회사 스택과 상관없는 공부는 점수가 안 나와요",
+          "detail": "지원한 직무(백엔드·프론트엔드)와 회사가 쓰는 기술에 맞춰 준비해야 공부한 만큼 답할 수 있어요.",
+          "source": "https://www.wanted.co.kr/events/22_12_s01_b01"
+        },
+        {
+          "point": "기술을 고른 이유를 말 못 하면 깎여요",
+          "detail": "토스 서버 챕터는 이력서 속 문제를 어떻게 풀었는지, 유지보수·장애 대응·설계와 기술 선택의 근거를 본다고 밝혔어요.",
+          "source": "https://toss.im/tossfeed/article/toss-serverchapter-faq10"
+        }
+      ],
+      "plan": [
+        {
+          "when": "3~4주 전",
+          "do": "CS 기초(자료구조·OS·네트워크·DB)와 쓰는 언어·프레임워크 핵심을 질문-답 형태로 정리해요."
+        },
+        {
+          "when": "2주 전",
+          "do": "이력서 줄마다 '왜 썼나·대안·어려웠던 점'을 적고, 대표 프로젝트를 2분 안에 말하게 다듬어요."
+        },
+        {
+          "when": "1주 전",
+          "do": "공고의 자격요건·우대사항에서 예상 질문을 뽑아 소리 내 답해 봐요. 모의 면접이면 더 좋아요."
+        },
+        {
+          "when": "면접 후",
+          "do": "받은 질문을 복기해요. 다음 면접에서 비슷하게 나와요."
+        }
+      ],
+      "tips": [
+        "이력서의 모든 줄을 질문이라고 생각하세요. 적은 기술마다 '왜 썼나, 대안은, 어려웠던 점은'에 답할 수 있어야 해요.",
+        "대표 프로젝트 하나는 구조, 내가 맡은 부분, 문제와 해결, 숫자로 된 결과까지 2분 안에 말할 수 있게 하세요.",
+        "공고의 자격요건·우대사항을 보고 나올 법한 질문을 뽑아 답을 미리 말해 보세요.",
+        "모르는 건 아는 척하지 말고 '모르지만 이렇게 생각해 본다'로 답하세요.",
+        "면접 뒤에 받은 질문을 복기하세요. 같은 직무 면접은 질문이 비슷하게 반복돼요."
+      ],
+      "resources": [
+        {
+          "title": "토스 서버 개발자들이 가장 많이 받는 질문 10가지, 직접 답해드립니다",
+          "url": "https://blog.toss.im/article/toss-serverchapter-faq10",
+          "source": "토스피드",
+          "type": "official",
+          "date": null,
+          "summary": "직무 인터뷰에서 프로젝트·설계·기초지식을 어떻게 묻는지 설명"
+        },
+        {
+          "title": "교육생이 묻고 기업이 답하다. 3강.개발자 면접 준비(네이버, 당근마켓, 라인, 우아한형제들)",
+          "url": "https://www.youtube.com/watch?v=-XsoKbIJzdU",
+          "source": "이노베이션아카데미",
+          "type": "youtube",
+          "date": "2021-03",
+          "summary": "여러 IT기업 실무자가 직접 기술 면접 준비 질문에 답변"
+        },
+        {
+          "title": "면접관은 도대체 무슨 생각을 할까? | 신입 개발자 면접 질문 & 질문 의도 & 답변 예시",
+          "url": "https://www.youtube.com/watch?v=7ye03TMi5SU",
+          "source": "테헤란밸리",
+          "type": "youtube",
+          "date": "2021-02",
+          "summary": "신입 기술 면접 단골 질문의 의도와 답변 예시"
+        },
+        {
+          "title": "개발자 코딩 기술면접팁 (기술면접에서 탈락하지 말자)",
+          "url": "https://www.youtube.com/watch?v=yA4d5ZydVVQ",
+          "source": "드림코딩",
+          "type": "youtube",
+          "date": "2022-05",
+          "summary": "기술면접 탈락 유형을 바탕으로 한 준비 팁"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "코드빌런(이남희)",
+          "known_for": "『개발자 기술 면접 노트』(한빛미디어), 인프런 '시니어 면접관이 알려주는 개발자 취업과 이직'",
+          "why": "20년차 백엔드, 쿠팡·카카오(팀장) 경력, 면접관 10년 이상. 강의 평점 5.0(44개), 2026-11 업데이트",
+          "free": [
+            {
+              "title": "개발자 기술 면접 노트(개정판) - 한빛+ 도서 소개",
+              "url": "https://m.hanbit.co.kr/store/books/book_view.html?p_code=B6812484331"
+            }
+          ],
+          "paid": "교재 『개발자 기술 면접 노트』, 인프런 유료 강의",
+          "active": "2026-11",
+          "type": "book"
+        },
+        {
+          "name": "널널한 개발자(최호성)",
+          "known_for": "유튜브 '널널한 개발자 TV' — OS·네트워크 CS 강의, 이직 면접 질문 영상",
+          "why": "C/C++ 경력 30년 가까이, 강의 15년 이상. 구독자는 집계별 3.6만~8.8만. OS 강의 무료 공개",
+          "free": [
+            {
+              "title": "널널한 개발자 TV - YouTube",
+              "url": "https://www.youtube.com/channel/UCdGTtaI-ERLjzZNLuBj3X6A"
+            },
+            {
+              "title": "널널한 개발자의 주관적 의견과 답변 시리즈 정리 및 운영안내",
+              "url": "https://www.youtube.com/watch?v=rLfiyn95HXU"
+            }
+          ],
+          "paid": "인프런 유료 강의(운영체제·네트워크)",
+          "active": "2026-09",
+          "type": "youtube"
+        },
+        {
+          "name": "딩코딩코(박현준)",
+          "known_for": "유튜브 '딩코딩코', 인프런 '3일 완성 네카라쿠배당토 백엔드 면접'(답변 구조화)",
+          "why": "포스텍 졸업, 전 토스 백엔드 개발자. 인프런 누적 수강생 2만 명 이상, 강사 평점 4.9",
+          "free": [
+            {
+              "title": "예시와 함께 보는 컬쳐핏 면접 실수 3가지 (딩코딩코)",
+              "url": "https://www.youtube.com/watch?v=H2FwDFdD230"
+            }
+          ],
+          "paid": "인프런 유료 강의·라이브 챌린지",
+          "active": "2025-11",
+          "type": "course"
+        },
+        {
+          "name": "한재엽(JaeYeopHan)",
+          "known_for": "GitHub 'Interview_Question_for_Beginner' — 신입 기술면접 CS 질문 정리",
+          "why": "GitHub 스타 21.8k인 대표 기술면접 저장소. 네트워크·OS·DB·언어별 질문과 역질문까지 무료",
+          "free": [
+            {
+              "title": "JaeYeopHan/Interview_Question_for_Beginner",
+              "url": "https://github.com/JaeYeopHan/Interview_Question_for_Beginner"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "book"
+        }
+      ]
+    },
+    "culture": {
+      "name": "컬처핏·인성 면접",
+      "aka": [
+        "컬처핏 인터뷰",
+        "문화적합성 인터뷰",
+        "인성 면접",
+        "Culture Fit"
+      ],
+      "what": "회사가 일하는 방식과 내가 잘 맞는지를 보는 면접이에요. 협업, 갈등, 실패, 피드백 같은 경험을 묻고, 그때 어떻게 생각하고 행동했는지를 봐요.",
+      "how": [
+        "기술 질문보다 '그때 어떻게 했나요' 같은 경험 질문이 많아요. 30분~1시간이에요.",
+        "회사가 공개한 핵심 가치(일하는 방식)와 연결해 묻는 경우가 많아요."
+      ],
+      "pitfalls": [
+        {
+          "point": "'인성 면접이니 괜찮겠지' 하다 떨어져요",
+          "detail": "기술 면접을 붙고 여기서 떨어진 후기가 꽤 있어요. 이유는 '컬처핏 미달', '답변 부족'이었어요.",
+          "source": null
+        },
+        {
+          "point": "답이 추상적이면 믿지 않아요",
+          "detail": "'소통을 잘해요' 같은 말보다 실제 있었던 일과 내 행동을 봐요.",
+          "source": null
+        },
+        {
+          "point": "회사가 원하는 방식과 어긋나요",
+          "detail": "회사마다 핵심 가치가 달라요. 모르고 가면 엉뚱한 강점을 말하게 돼요.",
+          "source": null
+        },
+        {
+          "point": "꾸민 정답은 오히려 감점이에요",
+          "detail": "토스·당근 같은 곳은 전통 기업과 다른 환경에 적응할 사람인지를 봐요. 정답을 맞히려 꾸민 답은 감점 요인이 돼요.",
+          "source": "https://v.daum.net/v/20250219060115271"
+        }
+      ],
+      "plan": [
+        {
+          "when": "2주 전",
+          "do": "회사 채용 페이지·블로그에서 핵심 가치와 일하는 방식을 읽어요."
+        },
+        {
+          "when": "1주 전",
+          "do": "협업·갈등·실패·피드백 경험을 상황 → 내 행동 → 결과 → 배운 점으로 하나씩 정리하고 핵심 가치와 짝지어요."
+        },
+        {
+          "when": "당일",
+          "do": "결론부터 짧게, 꼬리 질문에는 실제로 한 일로 답해요."
+        }
+      ],
+      "tips": [
+        "결론부터 짧게 말하고, 질문이 오면 자세히 풀어 가세요.",
+        "좋은 사람처럼 꾸미기보다 실제로 한 일을 말하세요. 꼬리 질문에서 꾸민 답은 금방 흔들려요."
+      ],
+      "resources": [
+        {
+          "title": "토스 인터뷰, 어려운 게 아니라 낯선 것일지도",
+          "url": "https://toss.im/career/article/39023",
+          "source": "토스 채용",
+          "type": "official",
+          "date": null,
+          "summary": "직무·문화적합성 2단계 인터뷰에서 보는 태도·판단 기준 설명"
+        },
+        {
+          "title": "토스 채용 관련 FAQ Best 10",
+          "url": "https://toss.im/tossfeed/article/career-faq-best10",
+          "source": "토스피드",
+          "type": "official",
+          "date": null,
+          "summary": "문화적합성 인터뷰는 핵심가치 적합성을 리더·HR과 확인"
+        },
+        {
+          "title": "뱅크샐러드 채용 여정 함께하기",
+          "url": "https://blog.banksalad.com/pnc/recruiting-process/",
+          "source": "뱅크샐러드 블로그",
+          "type": "official",
+          "date": "2022-03",
+          "summary": "핵심가치 기반 컬쳐 인터뷰 구성과 답변 팁 공개"
+        },
+        {
+          "title": "예시와 함께 보는 컬쳐핏 면접 실수 3가지",
+          "url": "https://www.youtube.com/watch?v=H2FwDFdD230",
+          "source": "딩코딩코",
+          "type": "youtube",
+          "date": "2024-10",
+          "summary": "개발자 이직 경험으로 본 컬처핏 면접 실수 사례"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "면접왕 이형(이준희)",
+          "known_for": "유튜브 '면접왕 이형' — 인성·컬처핏 면접, 『면접 바이블』 『자소서 바이블』",
+          "why": "그룹 인재개발팀장·대기업 인사총괄 출신, 직무·임원 면접관. 구독자 약 61.8만(vidIQ, 2026-10)",
+          "free": [
+            {
+              "title": "면접왕 이형 - YouTube",
+              "url": "https://www.youtube.com/@leebro_interview"
+            }
+          ],
+          "paid": "교재 『면접 바이블 2.0』, 『이직 바이블』",
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "AND STUDIO(인싸담당자 제이콥)",
+          "known_for": "유튜브 'AND(ft. 인싸담당자)' — 현직 인사담당자 블라인드 면접 시리즈",
+          "why": "대기업 채용팀장 출신이 운영. 구독자 약 39.4만(2026-05 기사). 실제 HR 담당자가 면접관으로 나옴",
+          "free": [
+            {
+              "title": "삼성 인사담당자와 블라인드 면접을 본다면? (feat.인싸담당자)",
+              "url": "https://www.youtube.com/watch?v=nqV1cazX13c"
+            }
+          ],
+          "paid": null,
+          "active": "2026-05",
+          "type": "youtube"
+        },
+        {
+          "name": "코드빌런(이남희)",
+          "known_for": "『개발자 기술 면접 노트』 인성면접 파트, 인프런 취업·이직 강의",
+          "why": "카카오 팀장 출신, 면접관 10년 이상. 개발자 인성·컬처핏 질문을 개발 조직 관점에서 다룸",
+          "free": [
+            {
+              "title": "시니어 면접관이 알려주는 개발자 취업과 이직 [이론편](강의 소개)",
+              "url": "https://www.inflearn.com/course/시니어-면접관-알려주는-취업-이직-이론"
+            }
+          ],
+          "paid": "교재·인프런 유료 강의",
+          "active": "2026-11",
+          "type": "book"
+        }
+      ]
+    },
+    "exec": {
+      "name": "임원·최종 면접",
+      "aka": [
+        "임원 면접",
+        "최종 면접",
+        "대표 면접",
+        "CEO·CTO 면접"
+      ],
+      "what": "마지막 단계에서 임원이나 대표가 보는 면접이에요. 회사와 오래 함께할 사람인지, 태도와 방향을 봐요.",
+      "how": [
+        "자기소개, 지원 동기, 자기소개서 기반 질문이 중심이에요. 30분 안팎으로 짧은 경우가 많아요.",
+        "회사 사업과 업계 이슈를 묻기도 해요."
+      ],
+      "pitfalls": [
+        {
+          "point": "형식적이라고 생각하면 떨어져요",
+          "detail": "후기에는 최종 면접에서 떨어진 사례가 꾸준히 있어요. 이유로는 '직무 연관성 부족', '지원 동기·열정 부족', '긴장'이 꼽혔어요.",
+          "source": null
+        },
+        {
+          "point": "왜 이 회사·이 산업인지 답을 못 해요",
+          "detail": "임원은 기술보다 오래 함께할 사람인지를 봐요.",
+          "source": null
+        },
+        {
+          "point": "동기와 주도성을 여러 각도로 물어요",
+          "detail": "최종 면접관은 주도성·문제 해결·협업·동기를 돌려 가며 물어요. 꾸민 답은 금방 드러나요.",
+          "source": "https://www.itdaa.net/mentor_posts/6584"
+        }
+      ],
+      "plan": [
+        {
+          "when": "1주 전",
+          "do": "자기소개서·이력서를 다시 읽고 내 경험을 말로 정리해요."
+        },
+        {
+          "when": "3~4일 전",
+          "do": "회사의 최근 사업·서비스·뉴스를 확인하고, 내가 그 안에서 할 일을 한 문장으로 만들어요."
+        },
+        {
+          "when": "당일",
+          "do": "1분 자기소개와 '마지막 할 말'을 준비해 가요."
+        }
+      ],
+      "tips": [
+        "회사의 최근 사업·서비스·뉴스를 확인하고, 내가 그 안에서 할 수 있는 일을 한 문장으로 준비하세요.",
+        "5년 뒤 모습, 회사에서 이루고 싶은 것을 구체적으로 말할 수 있게 하세요."
+      ],
+      "resources": [
+        {
+          "title": "CJ 채용프로세스",
+          "url": "http://recruit.cj.net/recruit/ko/recruit/process/process_info.fo",
+          "source": "CJ RECRUIT",
+          "type": "official",
+          "date": null,
+          "summary": "실무진 면접 뒤 임원 면접으로 이어지는 공식 순서 확인"
+        },
+        {
+          "title": "임원 면접에서 합격하려면 뭘 준비해야 할까?",
+          "url": "https://www.youtube.com/watch?v=VMD2QszeNZM",
+          "source": "리얼버프",
+          "type": "youtube",
+          "date": "2024-04",
+          "summary": "임원 면접에서 보는 포인트와 신입·경력별 준비"
+        },
+        {
+          "title": "임원 면접에 자주 나오는 질문 3가지, 1분 자기소개, 마지막 할 말, 질문 사항",
+          "url": "https://www.youtube.com/watch?v=Yys2f2KS13I",
+          "source": "잡코리아x알바몬",
+          "type": "youtube",
+          "date": "2019-06",
+          "summary": "1분 자기소개·마지막 할 말 등 단골 질문 대비"
+        },
+        {
+          "title": "임원 면접과 실무진 면접은 다르다! 최종 면접에 임하는 3가지 자세!",
+          "url": "https://www.youtube.com/watch?v=g-t5yp0NAco",
+          "source": "완판면접",
+          "type": "academy",
+          "date": "2021-11",
+          "summary": "실무 면접과 다른 최종 면접의 관점과 태도"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "면접왕 이형(이준희)",
+          "known_for": "임원·최종 면접 대비 영상, 『면접 바이블 2.0』",
+          "why": "임원 면접관으로 매년 수천 명을 만났다고 소개(교보 저자 정보). 국내 최대급 면접 채널",
+          "free": [
+            {
+              "title": "면접왕 이형 - YouTube",
+              "url": "https://www.youtube.com/@leebro_interview"
+            }
+          ],
+          "paid": "교재 『면접 바이블 2.0』",
+          "active": null,
+          "type": "youtube"
+        },
+        {
+          "name": "AND STUDIO(인싸담당자 제이콥)",
+          "known_for": "'현직 면접관 피셜' 등 인사담당자 관점의 면접 영상",
+          "why": "채용팀장 출신, 구독자 약 39.4만. 다만 임원면접만 따로 다룬 콘텐츠는 확인하지 못함",
+          "free": [
+            {
+              "title": "면접 시사상식 질문에 답변을 못한다면?(feat.인싸담당자)",
+              "url": "https://www.youtube.com/watch?v=hdgyLoWOqrA"
+            }
+          ],
+          "paid": null,
+          "active": "2026-05",
+          "type": "youtube"
+        },
+        {
+          "name": "코드빌런(이남희)",
+          "known_for": "인프런 취업·이직 강의 중 최종면접 준비 파트",
+          "why": "카카오·쿠팡 리더 출신 시니어 면접관. 개발자 최종면접을 직접 다룬 강의는 드묾",
+          "free": [
+            {
+              "title": "시니어 면접관이 알려주는 개발자 취업과 이직 [이론편](강의 소개)",
+              "url": "https://www.inflearn.com/course/시니어-면접관-알려주는-취업-이직-이론"
+            }
+          ],
+          "paid": "인프런 유료 강의",
+          "active": "2026-11",
+          "type": "course"
+        }
+      ]
+    },
+    "reference": {
+      "name": "레퍼런스 체크",
+      "aka": [
+        "평판 조회",
+        "Reference check"
+      ],
+      "what": "전 직장 동료나 상사에게 나와 함께 일한 경험을 묻는 단계예요. 경력직 채용에서 최종 면접 전후에 많이 해요.",
+      "how": [
+        "보통 2~3명의 추천인을 내가 정해서 알려 줘요. 설문이나 짧은 통화로 진행해요.",
+        "내 동의 없이 하지 않는 게 원칙이에요. 동의서를 받는 곳이 많아요."
+      ],
+      "pitfalls": [
+        {
+          "point": "면접에서 한 말과 다르면 문제가 돼요",
+          "detail": "역할이나 성과를 부풀렸다면 추천인의 말과 어긋나 신뢰를 잃어요.",
+          "source": null
+        },
+        {
+          "point": "추천인이 준비가 안 돼 있으면 답이 흐려요",
+          "detail": "갑자기 연락받은 추천인은 구체적으로 말해 주기 어려워요.",
+          "source": null
+        },
+        {
+          "point": "평판 결과만으로 떨어지기도 해요",
+          "detail": "평판조회를 하는 기업의 64.2%가 결과만으로 불합격시킨 적이 있다는 조사가 있어요(사람인). 가장 큰 이유는 인성 평가가 나빠서(68.2%)였어요.",
+          "source": "https://www.wanted.co.kr/events/22_01_s02_b01"
+        },
+        {
+          "point": "동의를 거부하면 사실상 탈락이 되기 쉬워요",
+          "detail": "평판조회는 본인 동의가 있어야 하지만, 거부하면 탈락으로 이어지기 쉽다는 노무사 견해가 있어요. 현 직장 조회만 거절하는 건 관례상 괜찮다는 의견도 있어요.",
+          "source": "https://weekly.khan.co.kr/article/202405031600011"
+        }
+      ],
+      "plan": [
+        {
+          "when": "최종 면접 즈음",
+          "do": "추천인 2~3명에게 미리 부탁하고, 어떤 포지션에 지원했는지 알려 둬요."
+        },
+        {
+          "when": "요청이 오면",
+          "do": "현 직장에 알리기 어렵다면 그렇다고 말하고 이전 직장 동료로 대신해요."
+        }
+      ],
+      "tips": [
+        "추천인에게 미리 연락해 부탁하고, 어떤 포지션에 지원했는지 알려 두세요.",
+        "함께 일한 기간이 길고 내 일을 구체적으로 아는 사람을 고르세요.",
+        "현 직장에 알리기 어렵다면 그렇다고 말하고 이전 직장 동료로 대신해도 돼요."
+      ],
+      "resources": [
+        {
+          "title": "2024 토스 NEXT 개발자 챌린지",
+          "url": "https://toss.im/career/next-developer-2024",
+          "source": "토스 채용",
+          "type": "official",
+          "date": null,
+          "summary": "인터뷰와 함께 레퍼런스 체크가 진행되는 실제 전형 일정"
+        },
+        {
+          "title": "채용 절차",
+          "url": "https://talent.skhynix.com/hub/ko/apply/process",
+          "source": "SK hynix Talent Hub",
+          "type": "official",
+          "date": null,
+          "summary": "경력 채용은 최종 단계에 레퍼런스 체크·처우 협상 진행"
+        },
+        {
+          "title": "개발자 레퍼런스 체크 어디까지 알고 있니?",
+          "url": "https://www.youtube.com/watch?v=rEQwl7eKv7g",
+          "source": "코딩새우",
+          "type": "youtube",
+          "date": "2024-05",
+          "summary": "개발자 채용에서 레퍼런스 체크가 진행되는 방식"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "이호석(공인노무사)",
+          "known_for": "원티드 칼럼 '미디어 속 노동법' — 레퍼런스 체크 실태와 동의 절차",
+          "why": "SK에코플랜트 HR 담당, 공인노무사·PHR. 강사라기보다 칼럼 필자라 근거가 약함",
+          "free": [
+            {
+              "title": "면접과 레퍼런스 체크만으로 후보자를 파악하긴 어렵다",
+              "url": "https://www.wanted.co.kr/events/22_01_s02_b01"
+            }
+          ],
+          "paid": null,
+          "active": "2022-01",
+          "type": "coach"
+        }
+      ]
+    },
+    "offer": {
+      "name": "처우 협의",
+      "aka": [
+        "연봉 협상",
+        "오퍼",
+        "처우 협의"
+      ],
+      "what": "합격 뒤 연봉·직급·입사일 같은 조건을 정하는 단계예요. 여기서 정한 조건이 오퍼레터(처우 안내서)로 와요.",
+      "how": [
+        "현재 연봉, 희망 연봉, 입사 가능일을 물어요. 원천징수영수증 같은 증빙을 요청하기도 해요.",
+        "회사가 제안하면 받아들이거나 다시 조정을 요청할 수 있어요."
+      ],
+      "pitfalls": [
+        {
+          "point": "숫자를 먼저 너무 낮게 말해요",
+          "detail": "한 번 말한 희망 연봉은 되돌리기 어려워요. 후기에는 '연봉 협상 실패'로 합격을 포기한 사례도 있어요.",
+          "source": null
+        },
+        {
+          "point": "구두 약속만 믿었다가 달라져요",
+          "detail": "말로 합의한 조건이 오퍼레터에 없으면 나중에 주장하기 어려워요.",
+          "source": null
+        },
+        {
+          "point": "현재 연봉을 먼저 말하면 협상력을 잃어요",
+          "detail": "오퍼 내용을 보기 전에 지금 연봉이나 희망 숫자를 먼저 말하면 그 숫자가 기준이 돼요.",
+          "source": "https://www.techinterviewhandbook.org/negotiation-rules/"
+        },
+        {
+          "point": "근거 없이 더 달라고만 하면 안 통해요",
+          "detail": "다른 선택지나 근거 없이 올려 달라고만 하면 설득력이 없어요. 기본급 말고 교육·팀 같은 조건도 같이 보세요.",
+          "source": "https://www.techinterviewhandbook.org/negotiation-rules/"
+        }
+      ],
+      "plan": [
+        {
+          "when": "면접 단계부터",
+          "do": "같은 직무·연차의 시세를 찾아 희망 범위를 정해 둬요."
+        },
+        {
+          "when": "오퍼를 받으면",
+          "do": "연봉 외에 사이닝 보너스·스톡옵션·직급·입사일까지 같이 보고, 필요하면 근거를 들어 조정을 요청해요."
+        },
+        {
+          "when": "결정 전",
+          "do": "모든 조건을 오퍼레터로 받고, 그 전에는 지금 회사에 퇴사를 말하지 않아요."
+        }
+      ],
+      "tips": [
+        "같은 직무·연차의 시세를 미리 찾아 두세요. 이 사이트 공고 상세의 '연차별 시세'도 참고가 돼요.",
+        "희망 연봉은 숫자 하나보다 범위와 이유(경력, 맡을 일)로 말하세요.",
+        "연봉 말고도 사이닝 보너스, 스톡옵션, 입사일, 직급을 함께 볼 수 있어요.",
+        "오퍼레터를 받기 전에는 지금 회사에 퇴사를 말하지 마세요."
+      ],
+      "resources": [
+        {
+          "title": "표준 근로계약서 및 표준 취업규칙 게시(2025년 개정)",
+          "url": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250300356",
+          "source": "고용노동부",
+          "type": "official",
+          "date": "2025-03",
+          "summary": "계약서에 들어가야 할 임금·근로시간 항목을 표준안으로 확인"
+        },
+        {
+          "title": "연봉협상 미팅 실제는 이렇습니다",
+          "url": "https://www.youtube.com/watch?v=xEKHqsjQBwM",
+          "source": "이직 연봉협상 by 채담",
+          "type": "youtube",
+          "date": "2024-12",
+          "summary": "처우 협의 미팅이 실제로 어떻게 흘러가는지 소개"
+        },
+        {
+          "title": "연봉 협상의 전제와 원칙 그리고 가이드라인",
+          "url": "https://www.wanted.co.kr/events/article_250102",
+          "source": "원티드",
+          "type": "blog",
+          "date": "2025-01",
+          "summary": "오퍼를 받은 뒤 근거·마지노선을 정해 협상하는 원칙"
+        },
+        {
+          "title": "개발 / 웹 개발자 / 신입 - 직군·연차별 연봉",
+          "url": "https://www.wanted.co.kr/salary/873",
+          "source": "원티드 연봉 정보",
+          "type": "blog",
+          "date": null,
+          "summary": "공고 데이터 기반 신입 웹 개발자 예상 연봉 참고"
+        }
+      ],
+      "teachers": [
+        {
+          "name": "Haseeb Qureshi",
+          "known_for": "'Ten Rules for Negotiating a Job Offer' — 개발자 오퍼 협상 10원칙",
+          "why": "에어비앤비 입사 때 25만 달러 패키지를 협상한 사례로 보도됨. 개발자 협상 글로 가장 널리 인용됨(해외)",
+          "free": [
+            {
+              "title": "Ten Rules for Negotiating a Job Offer (freeCodeCamp)",
+              "url": "https://www.freecodecamp.org/news/ten-rules-for-negotiating-a-job-offer-ee17cccbdab6"
+            },
+            {
+              "title": "How not to bomb your offer negotiation",
+              "url": "https://www.freecodecamp.org/news/how-not-to-bomb-your-offer-negotiation-c46bb9bc7dea/"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "book"
+        },
+        {
+          "name": "Yangshun Tay (Tech Interview Handbook)",
+          "known_for": "Tech Interview Handbook 'Negotiation rules' — 오퍼 협상 체크리스트",
+          "why": "전 Meta 스태프 엔지니어. 대안 오퍼, 현 연봉 공개 시점 등 실무 규칙을 무료로 정리",
+          "free": [
+            {
+              "title": "Negotiation rules - Tech Interview Handbook",
+              "url": "https://www.techinterviewhandbook.org/negotiation-rules/"
+            }
+          ],
+          "paid": null,
+          "active": null,
+          "type": "book"
+        },
+        {
+          "name": "채담",
+          "known_for": "유튜브 '중소·중견→대기업 이직 시 연봉협상 팁(경력인정 처우협의 노하우)'",
+          "why": "연봉협상 코칭 300회 이상이라고 소개(영상 설명). 국내 처우협의를 다루지만 검증은 약함",
+          "free": [
+            {
+              "title": "연봉협상 미팅 실제는 이렇습니다 (이직 연봉협상 by 채담)",
+              "url": "https://www.youtube.com/watch?v=xEKHqsjQBwM"
+            }
+          ],
+          "paid": "유료 코칭 있음(영상 설명 기준)",
+          "active": null,
+          "type": "coach"
+        }
+      ]
+    },
+    "trial": {
+      "name": "체험·전환형 근무",
+      "aka": [
+        "채용전환형 인턴",
+        "체험형 근무",
+        "트라이얼",
+        "work trial"
+      ],
+      "what": "짧게는 며칠, 길게는 몇 달 실제로 일해 본 뒤 정규직 전환을 정하는 전형이에요. 함께 일하는 모습을 직접 봐요.",
+      "how": [
+        "트라이얼은 1일~2주, 전환형 인턴은 2~6개월이 흔해요. 기간 동안 급여를 줘요.",
+        "끝날 때 결과물 발표나 면담으로 전환 여부를 정해요."
+      ],
+      "pitfalls": [
+        {
+          "point": "'체험형'은 정규직 전환이 없을 수 있어요",
+          "detail": "공고에 '전환형'인지 꼭 확인하세요.",
+          "source": null
+        },
+        {
+          "point": "기간 내내 평가받고 있어요",
+          "detail": "후기에는 전환 면접에서 떨어진 사례가 있어요. 결과물만큼 일하는 방식이 보여요.",
+          "source": null
+        },
+        {
+          "point": "전환은 마지막 몇 주에 갈리기 쉬워요",
+          "detail": "한 일과 기여를 문서로 정리하고, 끝나기 전에 피드백을 먼저 요청하세요.",
+          "source": "https://daglo.ai/d/ko/blog/intern-tips-fulltime-conversion-work-well"
+        }
+      ],
+      "plan": [
+        {
+          "when": "첫 주",
+          "do": "기대하는 결과물과 평가 기준을 멘토와 정해요."
+        },
+        {
+          "when": "기간 중",
+          "do": "매일 한 일과 막힌 점을 짧게 공유하고, 묻기 전에 찾아본 것을 같이 말해요."
+        },
+        {
+          "when": "끝나기 전",
+          "do": "한 일을 정리해 전환 면접이나 발표를 준비해요."
+        }
+      ],
+      "tips": [
+        "첫 주에 기대하는 결과물과 평가 기준을 멘토에게 물어 정해 두세요.",
+        "매일 한 일과 막힌 점을 짧게 공유하세요. 보이는 게 평가예요.",
+        "모르는 건 빨리 묻되, 묻기 전에 찾아본 내용을 함께 말하세요."
+      ],
+      "resources": [
+        {
+          "title": "카카오, ‘2024 카카오 채용 연계형 겨울 인턴십’ 모집",
+          "url": "https://www.kakaocorp.com/page/detail/10677",
+          "source": "카카오",
+          "type": "official",
+          "date": "2023-11",
+          "summary": "코테·과제·인터뷰 후 2개월 인턴, 전환 인터뷰로 정규직 결정"
+        },
+        {
+          "title": "현대자동차, 채용전환형 ‘서비스 엔지니어 인턴’ 모집",
+          "url": "https://www.hyundaimotorgroup.com/ko/news/CONT0000000000120980",
+          "source": "현대자동차그룹 뉴스",
+          "type": "official",
+          "date": "2023-11",
+          "summary": "인턴 수료자 중 우수자를 이듬해 정규 채용하는 구조"
+        },
+        {
+          "title": "채용 전환형 인턴 진짜 정규직 되는 걸까?",
+          "url": "https://www.youtube.com/watch?v=3j3ot0GGpAE",
+          "source": "리얼버프",
+          "type": "youtube",
+          "date": "2025-07",
+          "summary": "전환형 인턴의 현실과 전환율을 높이는 준비"
+        }
+      ],
+      "teachers": []
+    }
+  }
+}

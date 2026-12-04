@@ -253,6 +253,109 @@ def _docs(rs: list[dict]) -> dict:
             for k in ("resume_points", "portfolio_points", "portfolio_projects", "cover_letter_points", "cover_letter_questions")}
 
 
+# ── 전형별 준비(prep) ───────────────────────────────────────────────────
+# 공고의 전형 단계(코딩테스트·과제·컬처핏 인터뷰…)마다 "후기에서는 어땠나" 를 센다. 갈래 규칙은 공고
+# 쪽과 한 벌이다(jobs.hiring_tests.STAGES). 준비 팁 원고는 public/prep/stages.json — 여기는 숫자와
+# 후기의 목소리(형식·받은 질문·조언)만 낸다.
+
+_NONE = re.compile(r"\s*(없음|언급\s*없음|모름|해당\s*없음|null|none|-)?\s*(\(|$)", re.I)
+_YES = re.compile(r"^\s*있음\s*[(:：]?\s*|\)\s*$")
+_REASON = re.compile(r"부족|미흡|실수|못\s?|긴장|당황|어려|아쉬|않|없|약하|낮|차이|의심|실패|미달|애매|표상|피상|막혔|헤맸|놓쳤")
+_ASK_STAGES = {"live", "presentation", "english", "culture", "screen", "tech", "exec"}   # 받은 질문을 보여 줄 면접 갈래
+
+
+def _said(v) -> list[str]:
+    """'없음'·'언급 없음'·'모름' 은 빈 값. '있음(구현 3시간)' → '구현 3시간', 그냥 '있음' 은 ''."""
+    out = []
+    for x in _strs(v):
+        if _NONE.match(x):
+            continue
+        out.append(_YES.sub("", x).strip())
+    return out
+
+
+def _story_stages(r: dict) -> dict[str, list[str]]:
+    """경험담 하나 → {갈래: [그 갈래를 말한 짧은 글(형식)]}"""
+    from app.features.jobs.hiring_tests import stages_in
+    got: dict[str, list[str]] = defaultdict(list)
+    for x in _said(_d(r, "selection", "coding_test")):
+        got["live" if re.search(r"라이브|live", x, re.I) else "coding"].append(x)
+    for x in _said(_d(r, "selection", "assignment")):
+        got["assignment"].append(x)
+    for x in _strs(_d(r, "selection", "interviews")):
+        for k in stages_in(x):
+            got[k].append(x)
+    return got
+
+
+def prep() -> dict:
+    return cached(("careers", "prep"), _prep)
+
+
+def _prep() -> dict:
+    from app.features.jobs.hiring_tests import STAGE_KEYS, STAGES
+    rx = dict(STAGES)
+    rs = _rows()
+    per: dict[str, dict] = {k: {"n": 0, "types": Counter(), "formats": Counter(), "questions": Counter(),
+                                "q_show": {}, "advice": []}
+                            for k in STAGE_KEYS}
+    for r in rs:
+        for k, said in _story_stages(r).items():
+            p = per[k]
+            p["n"] += 1
+            p["types"][r.get("company_type") or "미분류"] += 1
+            # 형식은 이름만 적힌 것('코테', '인성면접')이 아니라 어떻게 봤는지 적힌 것만 —
+            # '구현·알고리즘, 2차는 BFS/DFS', '1차 면접(라이브 코딩 포함)'.
+            for x in said:
+                if 6 <= len(x) <= 60 and (re.search(r"[(,·/]|\d", x) or len(x) >= 14):
+                    p["formats"][x] += 1
+            if k in _ASK_STAGES:
+                for q in _strs(_d(r, "selection", "notable_questions")):
+                    if len(q) <= 60:
+                        qk = re.sub(r"\s+", "", q)          # '지원동기' = '지원 동기'
+                        p["questions"][qk] += 1
+                        p["q_show"].setdefault(qk, q)
+            # 그 갈래를 말한 조언만 — 한 글에서 하나씩.
+            for a in _strs(_d(r, "advice")):
+                if rx[k].search(a) and len(a) <= 90 and len(p["advice"]) < 40:
+                    p["advice"].append({"t": a, "id": r["id"], "company": r.get("company"), "year": r.get("year")})
+                    break
+    # 왜 조심해야 하나 — 두 가지 근거.
+    #  fails: 경험담의 '같이 지원한 회사'(other_companies)에서 그 단계에서 떨어졌다고 적은 건수.
+    #  fail_reasons: 불합격 경험담이 꼽은 떨어진 이유(key_factors). 이유 문장이 단계를 말하면 그 단계로,
+    #                아니면 글 요약이 말한 단계가 하나뿐일 때 그 단계로 센다.
+    from app.features.jobs.hiring_tests import stages_in
+    fails: Counter = Counter()
+    reasons: dict[str, list[dict]] = defaultdict(list)
+    for r in rs:
+        for o in _d(r, "other_companies") or []:
+            if isinstance(o, dict) and re.search(r"불|탈락", str(o.get("result") or "")):
+                for k in stages_in(str(o.get("stage") or "")):
+                    fails[k] += 1
+        if (r.get("kind") or "") != "불합격":
+            continue
+        ctx = stages_in(" ".join([str(_d(r, "summary") or "")] +
+                                 [str(s.get("step")) for s in (_d(r, "path") or []) if isinstance(s, dict)]))
+        for t in _strs(_d(r, "key_factors")):
+            # 이유를 말하는 문장만 — '과제 전형 합격'·'코딩테스트에서 떨어짐'·'인턴 기간' 은 이유가 아니다.
+            # '~하지 않기'·'~하라' 같은 다짐·조언 문장도 뺀다(이유가 아니다).
+            if (len(t) > 60 or not _REASON.search(t) or re.search(r"합격|통과|수령", t)
+                    or re.search(r"(않기|하기|하라|하세요|할 것|말자|하자)\s*$", t)):
+                continue
+            own = stages_in(t)
+            for k in (own or (ctx if len(ctx) == 1 else [])):
+                if len(reasons[k]) < 12 and not any(v["id"] == r["id"] or v["t"] == t for v in reasons[k]):
+                    reasons[k].append({"t": t, "id": r["id"], "company": r.get("company"), "year": r.get("year")})
+    return {
+        "total": len(rs),
+        "stages": {k: {"n": p["n"], "fails": fails[k], "fail_reasons": reasons[k],
+                       "types": _top(p["types"], 6), "formats": _top(p["formats"], 12),
+                       "questions": [[p["q_show"][q], c] for q, c in p["questions"].most_common(12)],
+                       "advice": p["advice"][:12]}
+                   for k, p in per.items()},
+    }
+
+
 # ── 응답 ───────────────────────────────────────────────────────────────
 
 def overview(f: dict) -> dict:

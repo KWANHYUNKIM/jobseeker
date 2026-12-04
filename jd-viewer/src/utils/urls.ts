@@ -44,7 +44,11 @@ export const paths = {
   bookPage: (id: string, pageId: string) => `/wiki/${encodeURIComponent(id)}/${encodeURIComponent(pageId)}`,
   /** 학습 › 취업후기 — 합격·이직 후기(정본 DB career_*). 예전 주소 `/wiki/careers` 는 여기로 넘어온다. */
   careers: () => '/careers',
+  /** 학습 › 이력서 첨삭 — 개발 직군 이력서·포트폴리오 조언 영상·게시물 모음과 연도판(catch_capture/resume_clinic). */
+  resumeClinic: () => '/resume-clinic',
   careersStory: (id: string) => `/careers/${encodeURIComponent(id)}`,
+  /** 취업후기 › 전형별 준비 — 갈래(coding·culture…)를 주면 그 갈래가 열린 채로 */
+  careersPrep: (stage?: string) => `/careers?tab=prep${stage ? `&stage=${encodeURIComponent(stage)}` : ''}`,
   reveng: () => '/reveng',
   revengCompany: (slug: string) => `/reveng/${encodeURIComponent(slug)}`,
   /** 회사 개요의 '기능별 상세' 카드가 여는 한 기능 — `/reveng/jxpress/f/cloud-cost-program` */
@@ -120,6 +124,10 @@ export const TAB_SEO: Record<string, { title: string; desc: string }> = {
   alba: {
     title: '컴퓨터 알바 모음',
     desc: '당근·알바천국·알바몬·사람인·잡코리아에 올라온 컴퓨터 일 알바 — 웹·앱 제작, 개발, 코딩 강사, 디자인·영상 편집, 엑셀·데이터 작업, PC 설치를 출처·분류·지역·급여로 모아 봅니다.',
+  },
+  resumeClinic: {
+    title: '이력서 첨삭 — 회사가 찾은 개발자',
+    desc: '개발 직군 이력서·포트폴리오·자소서 조언 영상과 게시물을 직군별로 모으고, 그해 회사가 찾은 개발자를 취업후기·공고와 함께 정리합니다.',
   },
   contests: {
     title: 'IT·디자인 공모전',

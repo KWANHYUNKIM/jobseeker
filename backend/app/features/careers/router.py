@@ -3,6 +3,7 @@
     GET /api/careers                    연도·회사 유형·스펙·이직·경로 집계 (?year=&company=&type=&level=&kind=&role=&origin=&q=)
     GET /api/careers/stories            경험담 목록(같은 거르기, &offset=&limit=)
     GET /api/careers/stories/{id}       한 건 — 구조화한 값 전부 + 원문(X-Careers-Key 가 맞을 때만)
+    GET /api/careers/prep               전형 갈래별(코딩테스트·과제·컬처핏…) 후기 수·형식·질문·조언
     GET /api/careers/roster             인스타 '합격자 명단'(이름 없음) — 합격처별 학교·전공
 """
 from __future__ import annotations
@@ -32,6 +33,12 @@ def stories(year: int | None = None, company: str | None = None, type: str | Non
             origin: str | None = None, q: str | None = None,
             offset: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=200)) -> dict:
     return service.stories(_f(year, company, type, level, kind, role, origin, q), offset, limit)
+
+
+@router.get("/prep")
+def prep() -> dict:
+    """전형 갈래별(코딩테스트·과제·컬처핏…) 후기 수·형식·받은 질문·조언. 준비 팁 원고는 /prep/stages.json."""
+    return service.prep()
 
 
 @router.get("/roster")
