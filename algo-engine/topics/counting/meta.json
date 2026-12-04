@@ -1,0 +1,100 @@
+{
+ "kind": "array",
+ "algo": "counting",
+ "title": "계수 정렬 — 값마다 몇 개인지 세기",
+ "kicker": "코테 알고리즘 9/9 · Java",
+ "scene": {
+  "type": "array"
+ },
+ "meta": {
+  "opLabels": {
+   "pop": "비교",
+   "check": "쓰기"
+  }
+ },
+ "inputs": [
+  {
+   "key": "random",
+   "tab": "무작위",
+   "array": [
+    3,
+    1,
+    4,
+    1,
+    5,
+    2,
+    3,
+    0,
+    2,
+    4
+   ],
+   "cmp": 0,
+   "swap": 20,
+   "note": "바구니 [1 2 2 2 2 1]이 돼요. 비교 0번, 쓰기 20번(바구니에 +1 10번 + 결과 적기 10번)."
+  },
+  {
+   "key": "sorted",
+   "tab": "이미 정렬",
+   "array": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5
+   ],
+   "cmp": 0,
+   "swap": 20,
+   "note": "이미 정렬돼 있어도 바구니는 똑같이 [1 2 2 2 2 1]이에요. 계수 정렬은 순서를 신경 쓰지 않아요."
+  },
+  {
+   "key": "reversed",
+   "tab": "거꾸로",
+   "array": [
+    5,
+    4,
+    4,
+    3,
+    3,
+    2,
+    2,
+    1,
+    1,
+    0
+   ],
+   "cmp": 0,
+   "swap": 20,
+   "note": "거꾸로여도 결과·횟수가 모두 같아요. 비교 정렬의 \"최악 입력\"이 계수 정렬에는 없어요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "random",
+   "sorted": null,
+   "file": "CountingRandom.java",
+   "label": "무작위"
+  },
+  {
+   "struct": "sorted",
+   "sorted": null,
+   "file": "CountingSorted.java",
+   "label": "이미 정렬"
+  },
+  {
+   "struct": "reversed",
+   "sorted": null,
+   "file": "CountingReversed.java",
+   "label": "거꾸로"
+  }
+ ],
+ "index": {
+  "name": "계수 정렬",
+  "line": "비교 없이 개수만 세기",
+  "group": "sort"
+ },
+ "legacySolutions": "legacy/sol_sort2/run.sh"
+}

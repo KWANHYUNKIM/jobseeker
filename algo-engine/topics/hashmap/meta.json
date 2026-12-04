@@ -1,0 +1,109 @@
+{
+ "kind": "array",
+ "algo": "hashmap",
+ "title": "해시맵 — 이름표로 바로 찾는 서랍장",
+ "kicker": "코테 알고리즘 · Java",
+ "scene": {
+  "type": "hash"
+ },
+ "meta": {
+  "opLabels": {
+   "probe": "사슬 노드 비교",
+   "get": "찾기(get)",
+   "put": "넣기(put)",
+   "compare": "나무 비교",
+   "cells": "배열 칸"
+  },
+  "legend": [
+   [
+    "now",
+    "지금 보는 것"
+   ],
+   [
+    "wait",
+    "들어 있는 키"
+   ],
+   [
+    "done",
+    "찾은 답"
+   ],
+   [
+    "idle",
+    "빈 칸"
+   ]
+  ],
+  "problemLabels": [
+   "해시맵으로 보면",
+   "키와 값"
+  ]
+ },
+ "options": [
+  {
+   "key": "chain",
+   "tab": "직접 만든 해시",
+   "decl": "int[] head = new int[8]; // + key·cnt·nxt",
+   "find": "칸 = 값 % 8 로 버킷을 바로 골라요. 같은 버킷에 먼저 온 키가 있으면(충돌) 사슬을 따라가며 비교해요",
+   "total": "평균 O(n)",
+   "mem": "버킷 8칸 + 키마다 노드 하나(key·cnt·nxt)",
+   "trait": "HashMap 의 속을 그대로 보여 줘요. 10·18·26 이 모두 2번 버킷이라 사슬이 길어져요(probe 13). 모두 한 버킷에 몰리면 최악 O(n²)이에요."
+  },
+  {
+   "key": "hashmap",
+   "tab": "HashMap",
+   "decl": "Map<Integer, Integer> map = new HashMap<>();",
+   "find": "속은 table 16칸이에요. 칸 = (h ^ h >>> 16) & 15, 작은 정수는 h % 16 과 같아요",
+   "total": "평균 O(n)",
+   "mem": "Integer 상자 + 키마다 Node(해시·키·값·다음) + table",
+   "trait": "코테 해시맵의 기본값이에요. 버킷이 16칸이라 사슬이 짧아요(10 과 26 만 같은 칸). 키 순서는 보장하지 않아요."
+  },
+  {
+   "key": "tree",
+   "tab": "TreeMap",
+   "decl": "TreeMap<Integer, Integer> map = new TreeMap<>();",
+   "find": "뿌리부터 '작으면 왼쪽, 크면 오른쪽'으로 한 층씩 내려가요. 속은 레드-블랙 나무예요",
+   "total": "O(n log n)",
+   "mem": "Integer 상자 + 키마다 Entry(키·값·왼·오·부모·색)",
+   "trait": "해시보다 느리지만(compare 33) 키가 늘 작은 것부터 정렬돼 있어요. 가장 작은·큰 키, 'x 보다 큰 첫 키'가 필요할 때 써요."
+  },
+  {
+   "key": "array",
+   "tab": "배열 카운팅",
+   "decl": "int[] cnt = new int[max + 1];",
+   "find": "값이 곧 칸 번호예요. cnt[x]++ 한 번이면 끝, 비교가 없어요",
+   "total": "O(n + max)",
+   "mem": "int (max + 1)칸 — 값이 크면 못 써요",
+   "trait": "가장 빨라요. 하지만 값 26 하나 때문에 27칸을 잡았어요. 값이 10억이거나 음수·글자면 못 써요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "chain",
+   "sorted": null,
+   "file": "HashChain.java",
+   "label": "직접 만든 해시(체이닝)"
+  },
+  {
+   "struct": "hashmap",
+   "sorted": null,
+   "file": "HashMapJava.java",
+   "label": "HashMap"
+  },
+  {
+   "struct": "tree",
+   "sorted": null,
+   "file": "TreeMapJava.java",
+   "label": "TreeMap"
+  },
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "CountArray.java",
+   "label": "배열 카운팅"
+  }
+ ],
+ "index": {
+  "name": "해시맵",
+  "line": "버킷·충돌 · HashMap vs TreeMap vs 배열 카운팅",
+  "group": "ds"
+ }
+}

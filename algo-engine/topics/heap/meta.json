@@ -1,0 +1,108 @@
+{
+ "kind": "array",
+ "algo": "heap",
+ "title": "힙·우선순위 큐 — 가장 작은 것이 늘 맨 위",
+ "kicker": "코테 알고리즘 · Java",
+ "scene": {
+  "type": "heap"
+ },
+ "meta": {
+  "opLabels": {
+   "cmp": "비교",
+   "swap": "자리 바꿈",
+   "compare": "비교(compare)",
+   "shift": "당겨진 칸"
+  },
+  "legend": [
+   [
+    "now",
+    "지금 움직이는 값"
+   ],
+   [
+    "wait",
+    "힙에 든 값"
+   ],
+   [
+    "done",
+    "꺼낸 값"
+   ],
+   [
+    "idle",
+    "빈 칸"
+   ]
+  ],
+  "problemLabels": [
+   "힙으로 보면",
+   "힙에 담을 것"
+  ]
+ },
+ "options": [
+  {
+   "key": "array",
+   "tab": "직접 만든 힙",
+   "decl": "int[] h = new int[16]; int size;",
+   "find": "부모 칸 = (k − 1) / 2, 자식 칸 = 2k + 1 · 2k + 2. 넣으면 끝 칸에서 부모와 비교하며 위로, 꺼내면 끝 값을 뿌리에 두고 더 작은 자식과 비교하며 아래로 가요",
+   "total": "O(log n)",
+   "mem": "int 배열 하나 — 나무를 배열 칸 번호로만 표현해요",
+   "trait": "힙의 속을 그대로 보여 줘요. 비교 cmp 와 자리 바꿈 swap 을 세요. PriorityQueue 와 비교 횟수가 똑같아요."
+  },
+  {
+   "key": "pq",
+   "tab": "PQ 최소 힙",
+   "decl": "PriorityQueue<Integer> pq = new PriorityQueue<>();",
+   "find": "속은 Object[] queue 배열 힙이에요. offer 는 위로(siftUp), poll 은 아래로(siftDown) — 직접 만든 힙과 같은 길로 가요",
+   "total": "O(log n)",
+   "mem": "Integer 상자 + Object 배열(처음 11칸, 차면 늘어나요)",
+   "trait": "코테 힙의 기본값이에요. 비교 횟수가 직접 만든 힙과 같아요. 출력의 heap [...] 은 속 배열 순서라 정렬돼 있지 않아요."
+  },
+  {
+   "key": "max",
+   "tab": "PQ 최대 힙",
+   "decl": "new PriorityQueue<>(Collections.reverseOrder());",
+   "find": "비교를 거꾸로(Integer.compare(y, x)) 주면 '큰 값이 위'인 최대 힙이 돼요. 위로·아래로 가는 코드는 최소 힙과 똑같아요",
+   "total": "O(log n)",
+   "mem": "최소 힙과 같아요",
+   "trait": "같은 수를 넣어도 꺼내는 순서가 9 8 7 로 바뀌어요. 비교 함수(Comparator) 한 줄만 다르고 속 코드는 같아요."
+  },
+  {
+   "key": "list",
+   "tab": "ArrayList 훑기",
+   "decl": "List<Integer> list = new ArrayList<>();",
+   "find": "넣을 때는 끝에 붙이기만 해요. 꺼낼 때마다 처음부터 끝까지 훑어 가장 작은 칸을 찾고, 뒤 칸들을 당겨요",
+   "total": "꺼내기 O(n)",
+   "mem": "Integer 상자 + Object 배열",
+   "trait": "힙 없이 하면 꺼낼 때마다 다 훑어요. 지금은 7개라 비슷해 보여도, n 이 10만이면 꺼내기 한 번에 10만 번이에요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "HeapArray.java",
+   "label": "직접 만든 최소 힙(int 배열)"
+  },
+  {
+   "struct": "pq",
+   "sorted": null,
+   "file": "PqMin.java",
+   "label": "PriorityQueue 최소 힙"
+  },
+  {
+   "struct": "max",
+   "sorted": null,
+   "file": "PqMax.java",
+   "label": "PriorityQueue 최대 힙"
+  },
+  {
+   "struct": "list",
+   "sorted": null,
+   "file": "ListScan.java",
+   "label": "ArrayList 에서 매번 훑기"
+  }
+ ],
+ "index": {
+  "name": "힙·우선순위 큐",
+  "line": "배열 속 나무 · 위로·아래로 · 최소 힙 vs 최대 힙",
+  "group": "ds"
+ }
+}

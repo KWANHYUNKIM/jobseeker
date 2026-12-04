@@ -1,0 +1,197 @@
+{
+ "kind": "graph",
+ "algo": "dfs",
+ "title": "DFS — 한 길로 끝까지",
+ "kicker": "코테 알고리즘 2/9 · Java",
+ "scene": {
+  "type": "graph",
+  "directed": false,
+  "viewBox": [
+   0,
+   -4,
+   340,
+   210
+  ],
+  "r": 17,
+  "levels": 4,
+  "levelLabels": [
+   "",
+   "",
+   "",
+   ""
+  ],
+  "nodes": [
+   {
+    "id": 1,
+    "x": 215,
+    "y": 26,
+    "level": 0
+   },
+   {
+    "id": 3,
+    "x": 125,
+    "y": 78,
+    "level": 1
+   },
+   {
+    "id": 2,
+    "x": 215,
+    "y": 78,
+    "level": 1
+   },
+   {
+    "id": 8,
+    "x": 305,
+    "y": 78,
+    "level": 1
+   },
+   {
+    "id": 4,
+    "x": 80,
+    "y": 130,
+    "level": 2
+   },
+   {
+    "id": 5,
+    "x": 170,
+    "y": 130,
+    "level": 2
+   },
+   {
+    "id": 7,
+    "x": 260,
+    "y": 130,
+    "level": 2
+   },
+   {
+    "id": 6,
+    "x": 260,
+    "y": 182,
+    "level": 3
+   }
+  ],
+  "edges": [
+   [
+    1,
+    2
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1,
+    8
+   ],
+   [
+    2,
+    7
+   ],
+   [
+    3,
+    4
+   ],
+   [
+    3,
+    5
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    6,
+    7
+   ],
+   [
+    7,
+    8
+   ]
+  ]
+ },
+ "meta": {
+  "V": 8,
+  "E": 9,
+  "opLabels": {
+   "pop": "방문",
+   "check": "살펴본 선"
+  },
+  "listLabel": "스택(호출 중)"
+ },
+ "options": [
+  {
+   "key": "array",
+   "tab": "int[][]",
+   "decl": "static int[][] graph = {{}, {2, 3, 8}, …};",
+   "find": "이웃 수만큼만",
+   "total": "O(V + E)",
+   "mem": "O(V + E)",
+   "trait": "적어 둔 이웃 순서대로 깊이 들어가요. {2, 3, 8} 이면 2 쪽을 끝까지 다 본 다음에야 3으로 가요 → 1 2 7 6 8 3 4 5."
+  },
+  {
+   "key": "arraylist",
+   "tab": "ArrayList",
+   "decl": "List<List<Integer>> graph = new ArrayList<>();",
+   "find": "이웃 수만큼만 (칸이 붙어 있어 빠름)",
+   "total": "O(V + E)",
+   "mem": "O(V + E)",
+   "trait": "add() 한 순서대로 먼저 들어가요. 입력 순서 그대로면 1 3 5 4 2 7 8 6, 정렬하면 1 2 7 6 8 3 4 5."
+  },
+  {
+   "key": "linkedlist",
+   "tab": "LinkedList",
+   "decl": "List<Integer>[] graph = new LinkedList[9];",
+   "find": "이웃 수만큼, 화살표를 따라가며",
+   "total": "O(V + E)",
+   "mem": "O(V + E) + 상자마다 주소",
+   "trait": "들어가는 순서는 ArrayList와 똑같아요(정렬 전 1 3 5 4 2 7 8 6). for-each 로 돌면 느려지지 않아요."
+  },
+  {
+   "key": "matrix",
+   "tab": "boolean[][]",
+   "decl": "boolean[][] graph = new boolean[9][9];",
+   "find": "노드 수만큼 (줄 전체를 훑음)",
+   "total": "O(V²)",
+   "mem": "O(V²) — 노드 1만 개면 약 100MB",
+   "trait": "1번부터 훑으니 늘 작은 번호로 먼저 깊이 들어가요 → 1 2 7 6 8 3 4 5. 대신 노드마다 V칸을 다 봐서 O(V²)예요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "Dfs.java"
+  },
+  {
+   "struct": "arraylist",
+   "sorted": false,
+   "file": "DfsArrayList.java"
+  },
+  {
+   "struct": "arraylist",
+   "sorted": true,
+   "file": "DfsArrayListSorted.java"
+  },
+  {
+   "struct": "linkedlist",
+   "sorted": false,
+   "file": "DfsLinkedList.java"
+  },
+  {
+   "struct": "linkedlist",
+   "sorted": true,
+   "file": "DfsLinkedListSorted.java"
+  },
+  {
+   "struct": "matrix",
+   "sorted": null,
+   "file": "DfsMatrix.java"
+  }
+ ],
+ "index": {
+  "name": "DFS",
+  "line": "한 길로 끝까지 갔다가 돌아오기",
+  "group": "graph"
+ },
+ "legacySolutions": "legacy/sol_dfs/run.sh"
+}

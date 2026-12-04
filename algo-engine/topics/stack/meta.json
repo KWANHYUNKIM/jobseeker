@@ -1,0 +1,92 @@
+{
+ "kind": "array",
+ "algo": "stack",
+ "title": "스택 — 맨 위에서만 넣고 빼기",
+ "kicker": "코테 알고리즘 · Java",
+ "scene": {
+  "type": "stack"
+ },
+ "meta": {
+  "opLabels": {
+   "push": "넣기",
+   "pop": "꺼내기",
+   "compare": "비교"
+  },
+  "legend": [
+   ["now", "지금 i · 견주는 칸"],
+   ["wait", "스택에서 기다림"],
+   ["done", "오큰수 찾음"],
+   ["idle", "아직(-1)"]
+  ],
+  "problemLabels": ["스택으로 보면", "스택에 넣는 것"]
+ },
+ "options": [
+  {
+   "key": "array",
+   "tab": "배열 + top",
+   "decl": "int[] st = new int[n]; int top = 0;",
+   "find": "st[top++] = x 로 넣고 st[--top] 으로 꺼내요. 칸 번호 계산 한 번",
+   "total": "O(n)",
+   "mem": "int n칸 — 최대 크기를 미리 알아야 해요",
+   "trait": "가장 빨라요. 숫자를 상자(Integer)에 담지 않아요. 꺼내도 값은 칸에 남고 top 만 내려가요."
+  },
+  {
+   "key": "deque",
+   "tab": "ArrayDeque",
+   "decl": "Deque<Integer> st = new ArrayDeque<>();",
+   "find": "push · pop · peek 모두 맨 앞(head)에서 해요",
+   "total": "O(n)",
+   "mem": "Integer 상자 + 늘어나는 배열(꽉 차면 두 배)",
+   "trait": "Java 공식 문서가 스택으로 권하는 것이에요. 크기를 몰라도 돼요. 그대로 찍으면 맨 위부터 나와요."
+  },
+  {
+   "key": "legacy",
+   "tab": "java.util.Stack",
+   "decl": "Stack<Integer> st = new Stack<>();",
+   "find": "push · pop · peek 모두 맨 뒤에서 해요(Vector 를 물려받음)",
+   "total": "O(n)",
+   "mem": "Integer 상자 + Vector 배열",
+   "trait": "결과는 같지만 메서드마다 잠금(synchronized)이 걸린 옛 클래스예요. 가운데 칸도 고칠 수 있어서 스택 약속이 깨져요. 새 코드엔 ArrayDeque 를 써요."
+  },
+  {
+   "key": "naive",
+   "tab": "스택 없이 이중 for",
+   "decl": "for (i) for (j = i + 1 …) if (a[j] > a[i]) break;",
+   "find": "칸마다 오른쪽을 처음부터 다시 훑어요",
+   "total": "O(n²)",
+   "mem": "추가 칸 없음",
+   "trait": "짧고 쉬워요. 하지만 줄어드는 수열이면 n²/2 번 견줘요. n = 100만(백준 17298)이면 시간 초과예요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "StackArray.java",
+   "label": "배열 + top"
+  },
+  {
+   "struct": "deque",
+   "sorted": null,
+   "file": "StackDeque.java",
+   "label": "ArrayDeque"
+  },
+  {
+   "struct": "legacy",
+   "sorted": null,
+   "file": "StackLegacy.java",
+   "label": "java.util.Stack"
+  },
+  {
+   "struct": "naive",
+   "sorted": null,
+   "file": "StackNaive.java",
+   "label": "스택 없이 이중 for"
+  }
+ ],
+ "index": {
+  "name": "스택",
+  "line": "맨 위에서만 넣고 빼기 · 단조 스택(오큰수)",
+  "group": "ds"
+ }
+}

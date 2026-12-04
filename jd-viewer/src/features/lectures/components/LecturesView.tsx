@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useLectureIndex, useLecture, hms, at, type LectureCard, type Lecture, type Chapter, type Series, type Track } from '../hooks/useLectures'
+import { useAlgoReel, useLectureIndex, useLecture, hms, at, type LectureCard, type Lecture, type Chapter, type Series, type Track } from '../hooks/useLectures'
 import { ArchitectureDiagram } from '../../../components/ArchitectureDiagram'
 import { goBack, onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
@@ -7,6 +7,8 @@ import { absUrl, clip, useSeo } from '../../../utils/seo'
 import { Loader, ErrorState, EmptyState, hits } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { TrackRoadmap } from './TrackRoadmap'
+import { AlgoReelPage } from './AlgoReel'
+import { algoPath } from '../utils/algo'
 import { roadmapRank } from '../utils/roadmap'
 
 // 강의 노트 — 공개 강의 영상(Stanford CS229·CS336·CS25 …)을 자막(말)과 장면(판서·슬라이드)으로
@@ -22,7 +24,8 @@ const LEVEL_TONE: Record<string, string> = {
 
 export function LecturesView({ seg = [] }: { seg?: string[] }) {
   const seriesKey = seg[0] === 'course' ? (seg[1] ?? null) : null
-  const id = seg[0] === 'course' ? null : (seg[0] ?? null)
+  const algo = seg[0] === 'algo' ? (seg[1] ?? null) : null
+  const id = seg[0] === 'course' || seg[0] === 'algo' ? null : (seg[0] ?? null)
   const { data, loading, error } = useLectureIndex()
   const [topic, setTopic] = useState<string | null>(null)
   const [level, setLevel] = useState<string | null>(null)
@@ -99,6 +102,7 @@ export function LecturesView({ seg = [] }: { seg?: string[] }) {
       : null,
   )
 
+  if (algo) return <AlgoReelPage algo={algo} />
   if (id) return <LectureDetail id={id} series={data?.series ?? []} tracks={tracks} />
   if (seriesKey) {
     const sr = data?.series?.find((x) => x.key === seriesKey)
@@ -138,6 +142,7 @@ export function LecturesView({ seg = [] }: { seg?: string[] }) {
             ))}
           </div>
         )}
+        {track?.key === 'coding-test' && <AlgoReels />}
         {track && <TrackRoadmap t={track} items={items} />}
         {track && subjects.length > 1 && (
           <section className="mt-[28px]">
@@ -256,6 +261,42 @@ export function LecturesView({ seg = [] }: { seg?: string[] }) {
       </div>
       <SiteFooter />
     </div>
+  )
+}
+
+// 움직이는 코테 풀이 — 목록은 public/lectures/algo/index.json(algo-engine 루프가 새 주제를 더한다). 갈래(groups)별로 묶어 보인다.
+interface AlgoIndex { groups: { key: string; label: string }[]; items: { key: string; name: string; line: string; group: string }[] }
+
+function AlgoReels() {
+  const { data } = useAlgoReel<AlgoIndex>('index')
+  if (!data) return null
+  const groups = data.groups.filter((g) => data.items.some((x) => x.group === g.key))
+  // 편 번호 = 갈래 순서대로 이어 센 번호
+  const order = groups.flatMap((g) => data.items.filter((x) => x.group === g.key).map((x) => x.key))
+  return (
+    <section className="mt-[28px]" aria-label="움직이는 코테 풀이">
+      <h2 className="text-[22px] font-bold text-[#272727]">움직이는 코테 풀이</h2>
+      <p className="mt-1 text-sm text-[#888]">
+        그림이 진짜 Java 코드를 한 줄씩 따라 움직이며, 무엇을 왜 하는지 쉬운 말로 설명해요. 알고리즘 {data.items.length}편 · 갈래 {groups.length}개.
+      </p>
+      {groups.map((g) => (
+        <div key={g.key} className="mt-4">
+          <h3 className="text-[15px] font-bold text-[#272727]">{g.label}</h3>
+          <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {data.items.filter((x) => x.group === g.key).map((a) => {
+              const n = order.indexOf(a.key) + 1
+              return (
+                <a key={a.key} href={algoPath(a.key)} onClick={onLinkClick(algoPath(a.key))} className="home-press rounded-2xl border border-[#d8d8d8] bg-white px-4 py-3 hover:border-[#272727]">
+                  <span className="text-xs font-medium text-(--color-accent)">{n}편 · Java</span>
+                  <span className="mt-0.5 block text-[17px] font-bold text-[#272727]">{a.name}</span>
+                  <span className="block text-sm text-[#666]">{a.line}</span>
+                </a>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </section>
   )
 }
 

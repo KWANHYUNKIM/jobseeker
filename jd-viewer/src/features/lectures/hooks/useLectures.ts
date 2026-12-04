@@ -168,6 +168,8 @@ function useJson<T>(path: string | null) {
 
 export const useLectureIndex = () => useJson<LectureIndex>('/lectures/index.json')
 export const useLecture = (id: string | null) => useJson<Lecture>(id ? `/lectures/items/${id}.json` : null)
+/** 움직이는 코테 풀이 한 편 — `/lectures/algo/<key>.json`(IT_Company algo-reel 이 만든 장면 목록, Java 실행과 대조 검사를 통과한 것) */
+export const useAlgoReel = <T,>(key: string | null) => useJson<T>(key ? `/lectures/algo/${key}.json` : null)
 
 /** 3725 → '1:02:05' */
 export function hms(sec?: number): string {

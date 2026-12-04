@@ -1,0 +1,93 @@
+{
+ "kind": "array",
+ "algo": "deque",
+ "title": "덱 — 앞뒤 양쪽에서 넣고 빼기",
+ "kicker": "코테 알고리즘 · Java",
+ "scene": {
+  "type": "deque"
+ },
+ "meta": {
+  "opLabels": {
+   "popFront": "앞에서 빼기",
+   "popBack": "뒤에서 빼기",
+   "push": "뒤에 넣기",
+   "compare": "비교"
+  },
+  "legend": [
+   ["now", "지금 보는 칸"],
+   ["wait", "덱에서 기다림(창 안)"],
+   ["done", "확정된 창 최솟값"],
+   ["idle", "빈 칸 · 창 밖"]
+  ],
+  "problemLabels": ["덱으로 보면", "덱에 넣는 것"]
+ },
+ "options": [
+  {
+   "key": "array",
+   "tab": "배열 + 두 바늘",
+   "decl": "int[] dq = new int[n]; int head, tail;",
+   "find": "앞은 dq[head], 뒤는 dq[tail - 1]. 앞에서 빼면 head++, 뒤에서 빼면 tail--",
+   "total": "O(n)",
+   "mem": "int n칸 — 번호마다 한 번만 들어가서 n칸이면 돼요",
+   "trait": "가장 가벼워요. 번호를 상자(Integer)에 담지 않아요. 칸을 되돌려 쓰지 않아 % n 도 필요 없어요."
+  },
+  {
+   "key": "deque",
+   "tab": "ArrayDeque",
+   "decl": "Deque<Integer> dq = new ArrayDeque<>();",
+   "find": "peekFirst·pollFirst 는 앞, peekLast·pollLast·offerLast 는 뒤예요. 속은 원형 배열이에요",
+   "total": "O(n)",
+   "mem": "Integer 상자 + 늘어나는 원형 배열",
+   "trait": "코테 덱의 기본값이에요. 크기를 몰라도 되고 양쪽 끝이 모두 O(1) 이에요."
+  },
+  {
+   "key": "linked",
+   "tab": "LinkedList",
+   "decl": "Deque<Integer> dq = new LinkedList<>();",
+   "find": "넣을 때마다 노드를 새로 만들어 뒤에 잇고, 앞이나 뒤 노드를 떼어 내요",
+   "total": "O(n)",
+   "mem": "Integer 상자 + 칸마다 노드(앞뒤 연결 두 개)",
+   "trait": "결과·횟수는 같지만 넣을 때마다 노드를 하나씩 만들어요(node 10). ArrayDeque 보다 무거워요."
+  },
+  {
+   "key": "naive",
+   "tab": "덱 없이 다시 훑기",
+   "decl": "for (창마다) for (j: 창 안 k칸) 비교",
+   "find": "창이 한 칸 갈 때마다 k칸을 처음부터 다시 비교해요",
+   "total": "O(n·k)",
+   "mem": "덱 없음",
+   "trait": "생각하기 가장 쉬워요. 하지만 창마다 k − 1번 비교해서, k 가 크면 n·k 번이 돼요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "DequeArray.java",
+   "label": "배열 + 두 바늘"
+  },
+  {
+   "struct": "deque",
+   "sorted": null,
+   "file": "DequeArrayDeque.java",
+   "label": "ArrayDeque"
+  },
+  {
+   "struct": "linked",
+   "sorted": null,
+   "file": "DequeLinked.java",
+   "label": "LinkedList"
+  },
+  {
+   "struct": "naive",
+   "sorted": null,
+   "file": "DequeNaive.java",
+   "label": "덱 없이 다시 훑기"
+  }
+ ],
+ "index": {
+  "name": "덱",
+  "line": "앞뒤로 넣고 빼기 · 단조 덱(구간 최솟값)",
+  "group": "ds"
+ }
+}

@@ -1,0 +1,24 @@
+public class DfsMatrix {
+  // 선(간선)을 이 순서로 입력받았다
+  static int[][] edges = {{1, 3}, {3, 5}, {1, 2}, {7, 8}, {4, 5}, {1, 8}, {2, 7}, {6, 7}, {3, 4}};
+  static boolean[][] graph = new boolean[9][9];
+  static boolean[] visited = new boolean[9];
+
+  static void dfs(int v) {
+    visited[v] = true;
+    System.out.print(v + " ");
+    for (int next = 1; next <= 8; next++) {
+      if (graph[v][next] && !visited[next]) {
+        dfs(next);
+      }
+    }
+  }
+
+  public static void main(String[] args) {
+    for (int[] e : edges) {
+      graph[e[0]][e[1]] = true;
+      graph[e[1]][e[0]] = true;
+    }
+    dfs(1);
+  }
+}

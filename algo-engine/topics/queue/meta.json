@@ -1,0 +1,92 @@
+{
+ "kind": "array",
+ "algo": "queue",
+ "title": "큐 — 뒤에서 넣고 앞에서 빼기",
+ "kicker": "코테 알고리즘 · Java",
+ "scene": {
+  "type": "queue"
+ },
+ "meta": {
+  "opLabels": {
+   "offer": "넣기",
+   "poll": "빼기",
+   "rotate": "뒤로 보내기"
+  },
+  "legend": [
+   ["now", "지금 빼거나 넣는 칸"],
+   ["wait", "큐에서 기다림"],
+   ["done", "나간 사람"],
+   ["idle", "빈 칸"]
+  ],
+  "problemLabels": ["큐로 보면", "큐에 넣는 것"]
+ },
+ "options": [
+  {
+   "key": "circle",
+   "tab": "원형 배열 큐",
+   "decl": "int[] q = new int[n]; int head, tail, size;",
+   "find": "q[tail] 에 넣고 q[head] 에서 빼요. 끝에 닿으면 % n 으로 0번 칸으로 돌아와요",
+   "total": "O(n·k)",
+   "mem": "int n칸 — 동시에 들어갈 최대 개수를 미리 알아야 해요",
+   "trait": "가장 가벼워요. 숫자를 상자(Integer)에 담지 않고, 칸을 옮기지도 않아요. head·tail 두 바늘만 돌아요."
+  },
+  {
+   "key": "deque",
+   "tab": "ArrayDeque",
+   "decl": "Queue<Integer> q = new ArrayDeque<>();",
+   "find": "offer 는 뒤에, poll 은 앞에서 해요. 속은 원형 배열이에요",
+   "total": "O(n·k)",
+   "mem": "Integer 상자 + 늘어나는 원형 배열(꽉 차면 커져요)",
+   "trait": "코테 큐의 기본값이에요. 크기를 몰라도 되고 빨라요. null 은 넣을 수 없어요."
+  },
+  {
+   "key": "linked",
+   "tab": "LinkedList",
+   "decl": "Queue<Integer> q = new LinkedList<>();",
+   "find": "넣을 때마다 노드를 새로 만들어 뒤에 잇고, 앞 노드를 떼어 내요",
+   "total": "O(n·k)",
+   "mem": "Integer 상자 + 칸마다 노드(앞뒤 연결 두 개)",
+   "trait": "결과는 같지만 넣을 때마다 노드를 새로 만들어요. 같은 O(1) 이어도 ArrayDeque 보다 무거워요."
+  },
+  {
+   "key": "shift",
+   "tab": "배열 앞으로 당기기",
+   "decl": "int[] q; 뺄 때마다 for (j) q[j - 1] = q[j];",
+   "find": "맨 앞이 늘 q[0] 이라 뺄 때마다 나머지를 한 칸씩 당겨요",
+   "total": "O(n²·k)",
+   "mem": "int n칸",
+   "trait": "생각하기 쉬워요. 하지만 빼기 한 번이 O(n) 이에요. ArrayList.remove(0) 도 속에서 똑같이 당겨요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "circle",
+   "sorted": null,
+   "file": "QueueCircle.java",
+   "label": "원형 배열 큐"
+  },
+  {
+   "struct": "deque",
+   "sorted": null,
+   "file": "QueueDeque.java",
+   "label": "ArrayDeque"
+  },
+  {
+   "struct": "linked",
+   "sorted": null,
+   "file": "QueueLinked.java",
+   "label": "LinkedList"
+  },
+  {
+   "struct": "shift",
+   "sorted": null,
+   "file": "QueueShift.java",
+   "label": "배열 앞으로 당기기"
+  }
+ ],
+ "index": {
+  "name": "큐",
+  "line": "먼저 온 사람이 먼저 · 원형 큐(요세푸스)",
+  "group": "ds"
+ }
+}

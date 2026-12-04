@@ -1,0 +1,94 @@
+{
+ "kind": "array",
+ "algo": "quick",
+ "title": "퀵 정렬 — 기준보다 작은 쪽·큰 쪽으로",
+ "kicker": "코테 알고리즘 7/9 · Java",
+ "scene": {
+  "type": "array"
+ },
+ "meta": {
+  "opLabels": {
+   "pop": "비교",
+   "check": "자리 바꿈"
+  }
+ },
+ "inputs": [
+  {
+   "key": "random",
+   "tab": "무작위",
+   "array": [
+    7,
+    4,
+    2,
+    1,
+    8,
+    3,
+    6,
+    5
+   ],
+   "cmp": 29,
+   "swap": 7,
+   "note": "기준 7이 가운데쯤이라 [6 4 2 1 5 3]과 [8]로 잘 나뉘어요. 5번 나누면 끝나요."
+  },
+  {
+   "key": "sorted",
+   "tab": "이미 정렬",
+   "array": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "cmp": 35,
+   "swap": 7,
+   "note": "최악이에요! 맨 앞 기준이 늘 가장 작은 수라 한 칸씩만 줄어서 7번 나눠요. 바꾸기 7번은 모두 기준이 제자리와 바꾼 거예요."
+  },
+  {
+   "key": "reversed",
+   "tab": "거꾸로",
+   "array": [
+    8,
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1
+   ],
+   "cmp": 35,
+   "swap": 7,
+   "note": "이것도 최악이에요. 기준이 가장 크거나 가장 작은 수가 번갈아 와서 한 칸씩만 줄어요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "random",
+   "sorted": null,
+   "file": "QuickRandom.java",
+   "label": "무작위"
+  },
+  {
+   "struct": "sorted",
+   "sorted": null,
+   "file": "QuickSorted.java",
+   "label": "이미 정렬"
+  },
+  {
+   "struct": "reversed",
+   "sorted": null,
+   "file": "QuickReversed.java",
+   "label": "거꾸로"
+  }
+ ],
+ "index": {
+  "name": "퀵 정렬",
+  "line": "기준보다 작은 쪽 · 큰 쪽으로 나누기",
+  "group": "sort"
+ },
+ "legacySolutions": "legacy/sol_sort2/run.sh"
+}

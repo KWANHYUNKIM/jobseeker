@@ -191,6 +191,22 @@ REGISTRY: list[Loop] = [
     Loop("role-engine", "직무 역설계(공고 풀이)", "claude-loop", "any", "일꾼 3개 · 1분 쉬고 바로(repeat)", 72,
          "python -m automation.loops repeat role-engine --every 1m --workers 3",
          ["engine/roles/state/LOG.md", "jd-viewer/public/roles/index.json"],
+    # 움직이는 코테 풀이 — 자료구조·알고리즘 한 주제씩(Java 가 한 줄씩 실행되며 그림이 바뀌는 화면 + 유형·대표 문제 분석).
+    # 2026-12-03 사용자: "분석해서 loop로 돌려서 계속 넣어주라". 커밋은 하지 않는다(사용자가 말할 때만).
+    Loop("algo-engine", "움직이는 코테 풀이", "claude-loop", "any", "1분 쉬고 바로(repeat)", 24,
+         "python -m automation.loops repeat algo-engine --every 1m",
+         ["algo-engine/state/LOG.md", "jd-viewer/public/lectures/algo/index.json"],
+         check="python algo-engine/validate.py --gaps",
+         owns=["algo-engine/", "jd-viewer/public/lectures/algo/", "jd-viewer/src/features/lectures/"],
+         prompt=(
+             "움직이는 코테 풀이 한 사이클: algo-engine/PROMPT.md 절차를 그대로 따른다(CEO 형식 7가지를 하나도 빼지 않는다). "
+             "일감은 `python algo-engine/validate.py --gaps` 맨 위 주제 하나 — 자료구조 먼저, 그다음 알고리즘. 대기열이 비면 PROMPT 0단계로 "
+             "백준 분류·프로그래머스 카테고리를 보고 새 주제를 더한다. 본보기 algo-engine/topics/bfs·dijkstra·quick 을 먼저 읽는다. "
+             "Java 버전(자료구조·입력별)을 실제로 돌린 출력만 싣고, 장면 생성기(utils/gen/<key>.ts + reels.ts 등록)와 필요하면 새 그림"
+             "(components/stages/ + stageRegistry.ts)을 만든다. 대표 문제 4~6개는 `python algo-engine/fetch_problem.py` 로 사실만 읽고 "
+             "분석은 직접 쓰며, 풀이는 solutions/<id>/ + examples.json 으로 예제를 통과시킨다. `python algo-engine/build.py <key>` → "
+             "`python algo-engine/validate.py --only <key>` PASS → 전 주제 validate·tsc·eslint 새 오류 없음 → 뷰어가 떠 있으면 Playwright 로 "
+             "1512×812·390×844 화면을 직접 본다. 끝나면 QUEUE.md [x]·LOG.md 한 줄. 커밋·푸시하지 않는다. 무엇을 했는지 한두 줄로 보고한다.")),
          check="python engine/roles/validate.py --gaps",
          owns=["jd-viewer/public/roles/", "engine/roles/state/"],
          # 회차 뒤: 줄이 전부 기존 풀이에 있는 새 공고를 Claude 없이 이어 붙이고(relink) → DB 로 옮긴다.

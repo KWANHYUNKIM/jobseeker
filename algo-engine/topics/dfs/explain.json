@@ -1,0 +1,797 @@
+{
+ "explain": {
+  "title": "DFS가 뭔가요?",
+  "oneLine": "DFS(깊이 우선 탐색)는 한 길을 골라 막힐 때까지 끝까지 들어갔다가, 막히면 바로 앞 갈림길로 돌아와 다른 길로 가는 방법이에요.",
+  "analogy": "미로에 실타래를 들고 들어간다고 생각해 보세요. 한 길로 쭉 가다가 막다른 곳이 나오면, 실을 감으며 마지막 갈림길까지 되돌아와요. 그리고 아직 안 가 본 길로 다시 쭉 들어가요. DFS에서 이 실타래 역할을 하는 게 재귀예요. 재귀는 함수가 자기 자신을 다시 부르는 거예요.",
+  "steps": [
+   {
+    "text": "지금 노드(v)에 '방문함' 도장을 찍고, 번호를 적어요.",
+    "lines": "6–7"
+   },
+   {
+    "text": "v의 이웃을 앞에서부터 하나씩 봐요.",
+    "lines": "8"
+   },
+   {
+    "text": "도장이 없는 이웃을 만나면 그 자리에서 바로 그 이웃으로 들어가요(dfs를 다시 불러요). 남은 이웃은 잠깐 미뤄 둬요.",
+    "lines": "9–10"
+   },
+   {
+    "text": "들어간 곳에서 더 갈 데가 없으면 그 함수가 끝나요. 그러면 바로 앞 노드로 돌아와서 미뤄 둔 다음 이웃을 봐요. 이걸 되돌아가기(백트래킹)라고 해요. 이 그림에선 1 → 2 → 7 → 6 까지 들어갔다가, 6에서 막혀 7로 돌아와 8로 가요.",
+    "lines": "8–12"
+   },
+   {
+    "text": "맨 처음 부른 dfs(1)이 끝나면, 1번에서 갈 수 있는 곳을 전부 본 거예요.",
+    "lines": "16"
+   }
+  ],
+  "why": "함수를 부르면 컴퓨터는 '어디까지 하다 왔는지'를 접시 더미(스택)에 한 장 올려 둬요. 스택은 나중에 올린 접시를 먼저 치우는 더미예요. 그래서 가장 최근에 들어간 노드, 즉 가장 깊은 노드부터 마무리하고 돌아와요. BFS의 줄(큐)을 이 스택으로 바꾸면 DFS가 돼요.",
+  "when": [
+   "갈 수 있는 곳을 모두 칠하기 — 바이러스가 퍼진 컴퓨터 수, 연결된 덩어리(연결 요소) 세기",
+   "모든 경우를 하나씩 다 해 보기 — 숫자마다 +/−를 붙이는 모든 방법(백트래킹)",
+   "길이 있나만 확인하기 — A에서 B로 갈 수 있나, 제자리로 돌아오는 고리(사이클)가 있나"
+  ],
+  "problems": [
+   "백준 1260 DFS와 BFS",
+   "백준 2606 바이러스",
+   "백준 11724 연결 요소의 개수",
+   "프로그래머스 타겟 넘버"
+  ],
+  "pitfalls": [
+   "도장은 함수에 들어오자마자 찍어요. 안 찍으면 1 → 2 → 1 → 2 … 처럼 끝없이 돌아요.",
+   "재귀가 너무 깊으면 StackOverflowError가 나요. Java 기본 설정에선 1만~2만 단계쯤이 한계예요(이 PC 실험: 1만 단계 통과, 2만 단계 오류). 노드 10만 개가 일자로 이어질 수 있으면 ArrayDeque 스택으로 직접 돌려요.",
+   "DFS가 처음 찾은 길이 가장 짧은 길은 아니에요. 최단 거리는 BFS예요.",
+   "'작은 번호부터 방문' 조건이 있으면 이웃 목록을 먼저 정렬해요."
+  ],
+  "keywords": [
+   {
+    "kw": "모든 경우의 수 · 가능한 방법의 수 · 모든 조합·순서",
+    "then": "하나 골라 끝까지 가 보고, 돌아와서 다른 걸 고르는 백트래킹이에요. 선택지가 2개씩 n번이면 2^n가지라, n이 작을 때(보통 20 안팎)만 통해요."
+   },
+   {
+    "kw": "연결 요소 · 네트워크의 개수 · 덩어리 · 구역(영역)의 수",
+    "then": "안 칠한 노드에서 DFS를 시작할 때마다 덩어리가 하나 늘어요. BFS로도 되지만 DFS 코드가 더 짧아요."
+   },
+   {
+    "kw": "~에서 ~로 갈 수 있나 · 경로가 있나 · ~를 통해 감염되는 수",
+    "then": "시작점에서 DFS 한 번으로 닿는 노드를 모두 칠하고, 칠해졌는지 보거나 개수를 세요."
+   },
+   {
+    "kw": "백트래킹 · 조건에 맞게 고르기·놓기",
+    "then": "가는 도중에 이미 틀린 게 보이면 끝까지 가지 않고 바로 돌아와요(가지치기). 이게 시간을 크게 줄여요."
+   },
+   {
+    "kw": "사이클 · 순환 · 다시 제자리로",
+    "then": "방향 그래프면 '지금 들어가 있는 중' 도장을 따로 두고, 그런 노드를 다시 만나면 사이클이에요. 방향 없는 그래프면 바로 전 노드(부모)가 아닌 칠한 노드를 만나면 사이클이에요."
+   },
+   {
+    "kw": "트리 · 부모·자식 · 서브트리 크기",
+    "then": "트리는 고리가 없어서 DFS와 잘 맞아요. 함수가 끝나 돌아올 때 자식 값을 모아 부모 값을 만들어요."
+   },
+   {
+    "kw": "주의 — 최단 거리 · 최소 횟수 · 경우가 너무 많다",
+    "then": "DFS가 먼저 찾은 길이 가장 짧다는 보장은 없어요. 비용이 모두 같으면 BFS, 다르면 다익스트라예요. 또 '모든 경우'라도 n이 커서 2^n이 터지면 같은 상태를 표에 적어 두는 DP(메모이제이션)로 바꿔요."
+   }
+  ],
+  "types": [
+   {
+    "name": "방문 순서 출력",
+    "how": "이웃 목록을 정렬하고 재귀 DFS 그대로",
+    "problems": [
+     "백준 1260 DFS와 BFS"
+    ]
+   },
+   {
+    "name": "한 점에서 닿는 곳 세기",
+    "how": "시작점에서 DFS 한 번, 칠한 노드 수를 센다",
+    "problems": [
+     "백준 2606 바이러스"
+    ]
+   },
+   {
+    "name": "연결 요소(덩어리) 개수",
+    "how": "모든 노드를 훑으며 안 칠한 곳에서 DFS 시작 — 시작한 횟수가 답",
+    "problems": [
+     "백준 11724 연결 요소의 개수",
+     "프로그래머스 네트워크"
+    ]
+   },
+   {
+    "name": "격자 구역 세기",
+    "how": "칸 = 노드, 상하좌우로 붙은 같은 색 = 선. 조건만 바꿔 여러 번 센다",
+    "problems": [
+     "백준 10026 적록색약"
+    ]
+   },
+   {
+    "name": "모든 경우 다 해 보기(백트래킹)",
+    "how": "단계마다 고를 수 있는 걸 하나씩 골라 끝까지 → 끝에서 조건 확인",
+    "problems": [
+     "프로그래머스 타겟 넘버"
+    ]
+   }
+  ],
+  "combos": [
+   {
+    "name": "백트래킹 가지치기",
+    "when": "모든 경우를 만드는 도중에 '이미 답이 될 수 없다'가 보일 때",
+    "effect": "끝까지 다 만들면 O(2^n) → 틀린 가지를 일찍 잘라 실제로 보는 경우가 크게 줄어요(최악 표기는 같지만 실제 횟수가 줄어요). 예: 모든 수가 양수인데 합이 이미 목표를 넘었으면 더 들어가지 않기"
+   },
+   {
+    "name": "메모이제이션(DP)",
+    "when": "같은 상태(같은 위치·같은 합)로 다시 들어오는 일이 많을 때",
+    "effect": "매번 새로 계산하면 O(2^n) → 상태별 답을 표에 적어 두면 O(상태 수 × 선택지). 예: 타겟 넘버를 (몇 번째 숫자, 지금 합) 상태로 보면 21 × 2,001 ≈ 4.2만 상태 × 2 = 약 8.4만 번 (그냥 DFS는 2^21 ≈ 210만 번)"
+   },
+   {
+    "name": "스택으로 재귀 대신",
+    "when": "노드가 10만 개 넘게 일자로 이어질 수 있을 때",
+    "effect": "복잡도는 O(V+E) 그대로 — 대신 재귀 깊이 한계(기본 스택 약 1만~2만 단계)가 없어져 StackOverflowError가 안 나요. 이웃을 넣는 순서에 따라 방문 순서가 재귀와 조금 달라질 수 있어요"
+   },
+   {
+    "name": "유니온 파인드",
+    "when": "선이 하나씩 추가되면서 '지금 덩어리가 몇 개?'를 Q번 물을 때",
+    "effect": "물을 때마다 DFS를 다시 하면 O(Q·(V+E)) → 선을 합칠 때마다 거의 O(1)(정확히는 α(V), 4 이하) — 전체 O((V+E)·α(V))"
+   },
+   {
+    "name": "트리에서 돌아오며 계산(트리 DP)",
+    "when": "모든 노드의 서브트리 크기·합을 구할 때",
+    "effect": "노드마다 따로 DFS 하면 O(V²) → DFS 한 번, 돌아오면서 자식 값을 더해 O(V)"
+   }
+  ],
+  "problemSet": [
+   {
+    "id": "boj1260",
+    "site": "백준",
+    "num": "1260",
+    "title": "DFS와 BFS",
+    "url": "https://www.acmicpc.net/problem/1260",
+    "type": "방문 순서 출력",
+    "limit": "2초 · 128MB",
+    "stat": "정답 비율 39.6%",
+    "source": "",
+    "summary": "정점·간선과 시작 정점이 주어진다. DFS로 방문한 순서와 BFS로 방문한 순서를 한 줄씩 출력한다. 갈 수 있는 정점이 여럿이면 번호가 작은 것부터 간다.",
+    "signal": "\"DFS로 탐색한 결과\" + \"번호가 작은 것을 먼저\" → 이웃 목록을 정렬한 재귀 DFS 그대로.",
+    "graph": "정점 = 노드, 간선 = 양방향 선. 입력 그대로 그래프.",
+    "state": "boolean visited[N+1] — DFS가 끝나면 BFS 전에 새로 만든다.",
+    "size": "정점 ≤ 1,000 · 간선 ≤ 10,000 → DFS 약 2만 번(V + 2E) + 이웃 정렬. 2초에 넉넉. 재귀 깊이는 많아야 1,000단계라 기본 스택으로 충분해요(1만 단계까지 실험으로 확인).",
+    "changes": "위 DFS 코드에서 graph 를 입력으로 채우고(양쪽 add), 리스트마다 Collections.sort 한 뒤 dfs(start). 출력은 System.out.print 대신 StringBuilder 에 모아요.",
+    "traps": [
+     "정렬을 빼먹으면 입력 순서대로 깊이 들어가서 순서가 달라져요(위 \"자료구조·정렬 비교\" 표의 1 3 5 4 2 7 8 6 처럼).",
+     "같은 두 정점 사이 간선이 여러 번 와도 도장 덕분에 두 번 들어가지 않아요.",
+     "DFS 도장 배열을 BFS에 그대로 쓰면 이미 다 칠해져 있어서 BFS가 바로 끝나요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N + M log M) · 메모리 O(N + M)\npublic class Main {\n  static List<Integer>[] graph;\n  static boolean[] visited;\n  static StringBuilder sb = new StringBuilder();\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n    int start = Integer.parseInt(st.nextToken());\n\n    graph = new ArrayList[n + 1];\n    for (int i = 1; i <= n; i++) graph[i] = new ArrayList<>();\n    for (int i = 0; i < m; i++) {\n      st = new StringTokenizer(br.readLine());\n      int a = Integer.parseInt(st.nextToken());\n      int b = Integer.parseInt(st.nextToken());\n      graph[a].add(b); // 양방향 간선\n      graph[b].add(a);\n    }\n    for (int i = 1; i <= n; i++) Collections.sort(graph[i]); // 작은 번호부터 방문하도록 정렬\n\n    visited = new boolean[n + 1];\n    dfs(start);\n    sb.append('\\n');\n\n    visited = new boolean[n + 1]; // BFS 용으로 방문 기록 초기화\n    bfs(start);\n    System.out.println(sb);\n  }\n\n  static void dfs(int v) {\n    visited[v] = true;\n    sb.append(v).append(' ');\n    for (int next : graph[v]) {\n      if (!visited[next]) dfs(next); // 갈 수 있는 곳이면 바로 깊게 들어간다\n    }\n  }\n\n  static void bfs(int start) {\n    Queue<Integer> q = new ArrayDeque<>();\n    q.add(start);\n    visited[start] = true;\n    while (!q.isEmpty()) {\n      int v = q.poll();\n      sb.append(v).append(' ');\n      for (int next : graph[v]) {\n        if (!visited[next]) {\n          q.add(next);\n          visited[next] = true; // 줄에 세울 때 방문 표시 (중복 추가 방지)\n        }\n      }\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "DFS로 탐색한 결과",
+       "means": "탐색 방법을 문제가 직접 정해 줬어요. 갈 수 있는 곳이 보이면 바로 깊이 들어가는 순서로 찍어야 해요."
+      },
+      {
+       "said": "정점 번호가 작은 것을 먼저 방문",
+       "means": "이웃이 여럿이면 작은 번호부터 가요. 이웃 목록을 먼저 정렬해 두면 돼요."
+      },
+      {
+       "said": "여러 개의 간선이 있을 수 있다",
+       "means": "같은 이웃이 목록에 두 번 들어갈 수 있어요. 방문 도장(visited)이 두 번째를 걸러 줘요."
+      },
+      {
+       "said": "입력으로 주어지는 간선은 양방향",
+       "means": "a–b 를 받으면 a 의 목록에도, b 의 목록에도 넣어요."
+      },
+      {
+       "said": "N(1 ≤ N ≤ 1,000)",
+       "means": "정점이 1,000개뿐이라 재귀가 가장 깊어도 1,000층이에요. 재귀 DFS 로 충분해요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "방문 도장 없이 탐색",
+       "why": "양방향이라 1→2→1→2… 끝없이 돌아요. 한 번 간 곳은 꼭 표시해야 해요."
+      },
+      {
+       "algo": "스택으로 바꾼 반복 DFS",
+       "why": "되긴 하지만 '작은 번호 먼저'를 맞추려면 큰 번호부터 넣고, 꺼낼 때 도장을 찍어야 해요. 넣을 때 찍으면 순서가 재귀와 달라져요."
+      }
+     ],
+     "so": "문제가 DFS 순서를 그대로 찍으라고 했고, '작은 번호 먼저'와 '간선 여러 개'가 붙었어요. 그래서 이웃 목록을 정렬한 뒤 방문 도장을 찍는 재귀 DFS 로 풀었어요.",
+     "map": [
+      {
+       "clue": "양방향 → 두 목록에 다 넣기",
+       "lines": [
+        23,
+        24
+       ]
+      },
+      {
+       "clue": "작은 번호 먼저 → 이웃 목록 정렬",
+       "lines": [
+        26,
+        26
+       ]
+      },
+      {
+       "clue": "도착하면 도장 찍고 순서 적기",
+       "lines": [
+        38,
+        39
+       ]
+      },
+      {
+       "clue": "안 간 이웃이면 바로 깊게 (겹친 간선은 도장이 거른다)",
+       "lines": [
+        41,
+        41
+       ]
+      },
+      {
+       "clue": "BFS 전에 도장 새로",
+       "lines": [
+        32,
+        32
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj2606",
+    "site": "백준",
+    "num": "2606",
+    "title": "바이러스",
+    "url": "https://www.acmicpc.net/problem/2606",
+    "type": "한 점에서 닿는 곳 세기",
+    "limit": "1초 · 128MB",
+    "stat": "맞힌 사람 76,877 · 정답 비율 47.1%",
+    "source": "KOI 2004 지역본선 초등부",
+    "summary": "컴퓨터들이 쌍으로 연결되어 있고, 1번 컴퓨터가 바이러스에 걸렸다. 연결을 타고 퍼질 때 1번 때문에 걸리는 컴퓨터가 몇 대인지(1번 자신은 빼고) 구한다.",
+    "signal": "\"1번 컴퓨터를 통해\" + \"걸리게 되는 컴퓨터의 수\" → 1번에서 DFS 한 번, 칠한 개수 − 1.",
+    "graph": "컴퓨터 = 노드, 연결된 쌍 = 양방향 선.",
+    "state": "boolean visited[N+1] + 칠한 개수 count.",
+    "size": "컴퓨터 ≤ 100 → 서로 다른 연결은 많아야 100×99/2 = 4,950개. DFS 약 1만 번(V + 2E). 아주 넉넉. 재귀 깊이 ≤ 100.",
+    "changes": "dfs(1) 한 번 그대로. 번호를 출력하는 대신 count++ 하고, 마지막에 count − 1 을 출력해요.",
+    "traps": [
+     "1번 자신은 빼야 해요. 예제에서 칠한 건 5대지만 답은 4예요.",
+     "연결은 양방향이라 graph[a]·graph[b] 둘 다 add 해요.",
+     "컴퓨터 수와 쌍의 개수가 한 줄씩 따로 와요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N + M) · 메모리 O(N + M)\npublic class Main {\n  static List<Integer>[] graph;\n  static boolean[] visited;\n  static int count = 0;\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int n = Integer.parseInt(br.readLine().trim());\n    int m = Integer.parseInt(br.readLine().trim());\n\n    graph = new ArrayList[n + 1];\n    for (int i = 1; i <= n; i++) graph[i] = new ArrayList<>();\n    for (int i = 0; i < m; i++) {\n      StringTokenizer st = new StringTokenizer(br.readLine());\n      int a = Integer.parseInt(st.nextToken());\n      int b = Integer.parseInt(st.nextToken());\n      graph[a].add(b); // 연결은 양쪽 방향\n      graph[b].add(a);\n    }\n\n    visited = new boolean[n + 1];\n    dfs(1);\n    System.out.println(count - 1); // 1번 컴퓨터 자신은 빼고 센다\n  }\n\n  static void dfs(int v) {\n    visited[v] = true;\n    count++; // 감염된 컴퓨터 한 대 추가\n    for (int next : graph[v]) {\n      if (!visited[next]) dfs(next);\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "연결되어 있는 모든 컴퓨터는",
+       "means": "걸린 컴퓨터와 이어진 곳은 다 걸리고, 거기서 또 퍼져요. 이어진 길을 끝까지 따라가는 그래프 탐색이에요."
+      },
+      {
+       "said": "1번 컴퓨터를 통해",
+       "means": "출발점이 1번 하나예요. 1번에서 한 번만 탐색하면 닿는 곳이 다 나와요."
+      },
+      {
+       "said": "걸리게 되는 컴퓨터의 수",
+       "means": "몇 번 만에 걸리는지가 아니라 '몇 대'만 물어요. 거리는 필요 없고 방문한 수만 세면 돼요(1번 자신은 빼고)."
+      },
+      {
+       "said": "100 이하인 양의 정수",
+       "means": "컴퓨터가 100대 이하라 재귀가 가장 깊어도 100층이에요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "1번과 직접 이어진 것만 세기",
+       "why": "1–2, 2–3 이면 3도 2를 거쳐 걸려요. 건너서 퍼지는 걸 놓쳐요."
+      },
+      {
+       "algo": "최단 거리(다익스트라·BFS 거리)",
+       "why": "몇 단계 만에 걸리는지는 안 물어요. 거리 계산은 필요 없는 일이에요."
+      }
+     ],
+     "so": "1번에서 출발해 이어진 곳을 끝까지 따라가 닿은 수만 세면 돼요. 그래서 방문할 때마다 하나씩 세는 DFS 를 한 번 돌리고 1번 자신을 뺐어요.",
+     "map": [
+      {
+       "clue": "연결은 양쪽 방향",
+       "lines": [
+        21,
+        22
+       ]
+      },
+      {
+       "clue": "출발점은 1번 하나",
+       "lines": [
+        26,
+        26
+       ]
+      },
+      {
+       "clue": "닿을 때마다 한 대 세기",
+       "lines": [
+        32,
+        32
+       ]
+      },
+      {
+       "clue": "1번 자신은 빼고 출력",
+       "lines": [
+        27,
+        27
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj11724",
+    "site": "백준",
+    "num": "11724",
+    "title": "연결 요소의 개수",
+    "url": "https://www.acmicpc.net/problem/11724",
+    "type": "연결 요소(덩어리) 개수",
+    "limit": "3초 · 512MB",
+    "stat": "맞힌 사람 55,061 · 정답 비율 42.9%",
+    "source": "",
+    "summary": "방향 없는 그래프에서 서로 이어진 덩어리(연결 요소)가 몇 개인지 센다.",
+    "signal": "\"연결 요소의 개수\" → 안 칠한 정점마다 DFS 시작, 시작한 횟수가 답.",
+    "graph": "정점 = 노드, 간선 = 양방향 선. 간선이 하나도 없는 정점도 혼자서 덩어리 1개.",
+    "state": "boolean visited[N+1] 하나를 모든 DFS가 같이 써요.",
+    "size": "N ≤ 1,000 · M ≤ N(N−1)/2 ≈ 50만 → V + 2E ≈ 100만 번. 3초에 넉넉. 입력이 최대 50만 줄이라 BufferedReader 가 필요해요. 재귀 깊이는 최대 1,000단계 — 1,000개 일자 사슬로 기본 스택에서 통과 확인.",
+    "changes": "dfs(1) 한 번 대신 for (i = 1..N) if (!visited[i]) { dfs(i); count++; } 로 감싸요. 번호 출력은 빼요.",
+    "traps": [
+     "M = 0 이면 답은 N 이에요(정점 하나하나가 덩어리).",
+     "1번에서만 DFS 하면 다른 덩어리를 놓쳐요.",
+     "50만 줄을 Scanner 로 읽으면 느려요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N + M) · 메모리 O(N + M)\npublic class Main {\n  static List<Integer>[] graph;\n  static boolean[] visited;\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n\n    graph = new ArrayList[n + 1];\n    for (int i = 1; i <= n; i++) graph[i] = new ArrayList<>();\n    for (int i = 0; i < m; i++) {\n      st = new StringTokenizer(br.readLine());\n      int u = Integer.parseInt(st.nextToken());\n      int v = Integer.parseInt(st.nextToken());\n      graph[u].add(v);\n      graph[v].add(u);\n    }\n\n    visited = new boolean[n + 1];\n    int components = 0;\n    for (int i = 1; i <= n; i++) {\n      if (!visited[i]) { // 아직 안 칠한 정점 = 새 덩어리의 시작\n        dfs(i);\n        components++;\n      }\n    }\n    System.out.println(components);\n  }\n\n  static void dfs(int v) {\n    visited[v] = true;\n    for (int next : graph[v]) {\n      if (!visited[next]) dfs(next); // 깊이는 최대 N(1,000)이라 재귀로 충분\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "방향 없는 그래프",
+       "means": "간선을 양쪽 목록에 다 넣어요."
+      },
+      {
+       "said": "연결 요소 (Connected Component)의 개수",
+       "means": "서로 이어진 덩어리 수를 세요. 아직 안 간 정점에서 탐색을 새로 시작할 때마다 덩어리가 하나 늘어요."
+      },
+      {
+       "said": "0 ≤ M ≤ N×(N-1)/2",
+       "means": "간선이 하나도 없을 수 있어요. 혼자 있는 정점도 덩어리 하나라서, 모든 정점을 차례로 확인해야 해요. 간선은 많으면 약 50만 개예요."
+      },
+      {
+       "said": "1 ≤ N ≤ 1,000",
+       "means": "정점이 1,000개라 재귀가 가장 깊어도 1,000층이에요. 도장을 한 번만 만들면 전체 일은 N + M 이에요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "정점마다 도장을 새로 만들어 탐색",
+       "why": "1,000 × (1,000 + 50만) ≈ 5억 번이라 3초도 아슬아슬하거나 넘어요. 도장은 한 번만 만들고 같이 써요."
+      },
+      {
+       "algo": "N − M 으로 계산",
+       "why": "고리(사이클)가 있으면 간선이 남아서 틀려요. 덩어리는 직접 세야 해요."
+      }
+     ],
+     "so": "덩어리 수 = 새로 탐색을 시작한 횟수예요. 그래서 1번부터 N번까지 돌며 도장이 없는 정점에서만 DFS 를 시작하고 그때마다 하나씩 셌어요.",
+     "map": [
+      {
+       "clue": "방향 없음 → 양쪽 목록에 넣기",
+       "lines": [
+        21,
+        22
+       ]
+      },
+      {
+       "clue": "도장 없는 정점 = 새 덩어리의 시작",
+       "lines": [
+        28,
+        30
+       ]
+      },
+      {
+       "clue": "덩어리 끝까지 칠하기",
+       "lines": [
+        37,
+        39
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj10026",
+    "site": "백준",
+    "num": "10026",
+    "title": "적록색약",
+    "url": "https://www.acmicpc.net/problem/10026",
+    "type": "격자 구역 세기",
+    "limit": "1초 · 128MB",
+    "stat": "맞힌 사람 40,734 · 정답 비율 57.8%",
+    "source": "USACO 2014 March Bronze",
+    "summary": "N×N 그림의 칸이 R·G·B 중 하나다. 상하좌우로 붙은 같은 색 칸은 한 구역이다. 보통 사람이 보는 구역 수와, 빨강·초록을 구별하지 못하는 사람이 보는 구역 수를 출력한다.",
+    "signal": "\"구역의 수\" + 상하좌우로 붙은 같은 색 → 격자 연결 요소 세기. 색 규칙만 바꿔 두 번.",
+    "graph": "칸 = 노드, 상하좌우로 붙은 같은 색 칸끼리 = 선.",
+    "state": "boolean visited[N][N] — 두 번째 셀 때 새로 만든다. G를 R로 바꿔 적록색약 그림을 만든다.",
+    "size": "칸 ≤ 100×100 = 1만, 4방향 → 한 번에 약 5만 번, 두 번 세서 약 10만 번. 넉넉. 한 색이 전부 이어지면 재귀 깊이가 최대 1만 — 100×100 전부 R 로 기본 스택에서 통과 확인.",
+    "changes": "graph[v] 대신 dx·dy 4방향을 보고, '같은 색인가'를 선 조건으로 써요. 바깥에 이중 for 로 덩어리 세기를 감싸고, G → R 로 바꾼 뒤 한 번 더 세요.",
+    "traps": [
+     "두 번째로 세기 전에 visited 를 새로 만들어야 해요.",
+     "G 를 R 로 바꾸는 건 첫 번째 세기가 끝난 뒤예요.",
+     "1만 단계 재귀는 통과했지만, 격자가 1000×1000 처럼 커지면 스택이나 BFS로 바꿔야 해요."
+    ],
+    "java": "import java.io.*;\n\n// 시간 O(N²) · 메모리 O(N²)\npublic class Main {\n  static int n;\n  static char[][] map;\n  static boolean[][] visited;\n  static int[] dx = {-1, 1, 0, 0};\n  static int[] dy = {0, 0, -1, 1};\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    n = Integer.parseInt(br.readLine().trim());\n    map = new char[n][];\n    for (int i = 0; i < n; i++) map[i] = br.readLine().trim().toCharArray();\n\n    int normal = countRegions();\n    for (int i = 0; i < n; i++) {\n      for (int j = 0; j < n; j++) {\n        if (map[i][j] == 'G') map[i][j] = 'R'; // 적록색약: 초록을 빨강으로 바꿔 같은 색으로 본다\n      }\n    }\n    int weak = countRegions();\n    System.out.println(normal + \" \" + weak);\n  }\n\n  static int countRegions() {\n    visited = new boolean[n][n]; // 두 번째 셀 때는 도장을 새로\n    int regions = 0;\n    for (int i = 0; i < n; i++) {\n      for (int j = 0; j < n; j++) {\n        if (!visited[i][j]) {\n          dfs(i, j);\n          regions++;\n        }\n      }\n    }\n    return regions;\n  }\n\n  static void dfs(int x, int y) {\n    visited[x][y] = true;\n    for (int d = 0; d < 4; d++) {\n      int nx = x + dx[d], ny = y + dy[d];\n      if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;\n      if (visited[nx][ny] || map[nx][ny] != map[x][y]) continue; // 같은 색만 이어서 간다\n      dfs(nx, ny);\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "N×N인 그리드",
+       "means": "격자는 칸 하나가 정점, 붙은 칸이 간선인 그래프예요."
+      },
+      {
+       "said": "상하좌우로 인접해",
+       "means": "이웃은 네 방향이에요. dx·dy 두 배열로 네 칸을 돌아요."
+      },
+      {
+       "said": "구역은 같은 색으로 이루어져",
+       "means": "같은 색 칸만 따라가요. 구역 수 = 새로 탐색을 시작한 횟수예요."
+      },
+      {
+       "said": "빨간색과 초록색의 차이를 거의 느끼지 못한다",
+       "means": "적록색약이 보는 그림은 G 를 R 로 바꾼 그림이에요. 같은 세기를 그림만 바꿔 한 번 더 해요."
+      },
+      {
+       "said": "1 ≤ N ≤ 100",
+       "means": "칸이 1만 개라 두 번 세도 약 2만 칸이에요. 재귀가 가장 깊어도 1만 층이에요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "색마다 칸 수만 세기",
+       "why": "떨어져 있는 빨강 두 덩어리를 하나로 세요. 구역은 '붙어 있는' 같은 색이라 탐색이 필요해요."
+      },
+      {
+       "algo": "칸마다 도장을 새로 만들어 퍼지기",
+       "why": "1만 칸 × 1만 칸 = 1억 번, 두 번이면 2억 번이라 1초를 넘어요. 도장은 한 번 세기에 한 번만 만들어요."
+      }
+     ],
+     "so": "붙어 있는 같은 색 덩어리를 세는 문제이고, 색약 버전은 G 를 R 로 바꾸면 같은 문제가 돼요. 그래서 격자 DFS 로 구역을 세고, 그림을 바꾼 뒤 도장을 새로 해서 한 번 더 셌어요.",
+     "map": [
+      {
+       "clue": "격자를 글자 표로 받기",
+       "lines": [
+        15,
+        15
+       ]
+      },
+      {
+       "clue": "상하좌우 네 방향",
+       "lines": [
+        8,
+        9
+       ]
+      },
+      {
+       "clue": "적록색약 → G 를 R 로 바꿔 한 번 더",
+       "lines": [
+        20,
+        23
+       ]
+      },
+      {
+       "clue": "도장 없는 칸 = 새 구역",
+       "lines": [
+        28,
+        34
+       ]
+      },
+      {
+       "clue": "격자 밖·다른 색은 건너뛰기",
+       "lines": [
+        45,
+        46
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pg43165",
+    "site": "프로그래머스",
+    "num": "43165",
+    "title": "타겟 넘버",
+    "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43165",
+    "type": "모든 경우 다 해 보기(백트래킹)",
+    "limit": "함수 구현",
+    "stat": "분류: 깊이/너비 우선 탐색(DFS/BFS)",
+    "source": "",
+    "summary": "숫자 목록의 각 숫자 앞에 + 또는 − 를 붙여 모두 더한다. 그 결과가 target 이 되는 방법이 몇 가지인지 센다.",
+    "signal": "\"방법의 수\" + 숫자마다 두 갈래(+, −) → 끝까지 가 보는 DFS(백트래킹).",
+    "graph": "(몇 번째 숫자인가, 지금까지의 합) = 노드. 노드마다 + 갈래와 − 갈래 두 선. 높이가 숫자 개수인 이진 트리예요.",
+    "state": "도장 없음 — 숫자 위치 i 와 합 sum 만 넘겨요.",
+    "size": "숫자 ≤ 20개 → 끝까지 간 경우 2^20 = 1,048,576개, 함수 호출은 약 2^21 ≈ 210만 번. 넉넉. 재귀 깊이는 21.",
+    "changes": "graph 대신 '다음 숫자에 + 붙이기 / − 붙이기' 두 갈래. visited 가 없고, 끝(i == N)에 닿으면 합이 target 인지 보고 1 또는 0 을 돌려줘요.",
+    "traps": [
+     "도장을 찍으면 안 돼요 — 합이 같아도 부호를 붙인 방법이 다르면 따로 세야 해요.",
+     "숫자가 20개면 2^20 ≈ 100만이라 괜찮아요. 40개였다면 약 1조라 메모이제이션(DP)이 필요해요."
+    ],
+    "java": "// 시간 O(2^N) · 메모리 O(N)   (N = 숫자 개수)\nclass Solution {\n  int[] nums;\n  int target;\n\n  public int solution(int[] numbers, int target) {\n    this.nums = numbers;\n    this.target = target;\n    return dfs(0, 0);\n  }\n\n  // i 번째 숫자에 + 또는 - 를 붙일 차례, 지금까지 합은 sum\n  int dfs(int i, int sum) {\n    if (i == nums.length) return sum == target ? 1 : 0; // 끝까지 왔으면 답인지 확인\n    return dfs(i + 1, sum + nums[i]) + dfs(i + 1, sum - nums[i]); // 두 갈래를 모두 가 본다\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "더하거나 빼서",
+       "means": "숫자마다 갈림길이 두 개(+, −)예요. 갈림길을 끝까지 따라가 보는 나무 모양 탐색이에요."
+      },
+      {
+       "said": "순서를 바꾸지 않고",
+       "means": "앞에서부터 하나씩 정하면 돼요. 'i번째 숫자, 지금까지 합' 두 값이면 내 위치가 정해져요."
+      },
+      {
+       "said": "2개 이상 20개 이하",
+       "means": "끝까지 가는 길은 2^20 ≈ 105만 개예요. 전부 가 봐도 1초에 넉넉해요."
+      },
+      {
+       "said": "방법의 수를 return",
+       "means": "하나만 찾고 멈추는 게 아니라 다 세요. 끝에 닿았을 때 합이 타겟이면 1, 아니면 0 을 돌려 더해요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "BFS",
+       "why": "되지만 마지막 층에 상태 105만 개를 줄에 한꺼번에 담아요. DFS 는 깊이 20만큼만 기억해요."
+      },
+      {
+       "algo": "그리디(큰 수부터 더하기)",
+       "why": "만드는 방법 하나를 찾을 수는 있어도, 방법의 '수'를 셀 수는 없어요."
+      }
+     ],
+     "so": "숫자마다 +/− 두 갈래이고 숫자가 20개 이하라 105만 갈래를 다 가 볼 수 있어요. 그래서 '몇 번째 숫자, 지금까지 합'을 들고 두 갈래로 내려가는 재귀 DFS 로 맞는 끝을 셌어요.",
+     "map": [
+      {
+       "clue": "첫 숫자, 합 0 에서 출발",
+       "lines": [
+        9,
+        9
+       ]
+      },
+      {
+       "clue": "끝까지 오면 타겟인지 확인해 1 또는 0",
+       "lines": [
+        14,
+        14
+       ]
+      },
+      {
+       "clue": "+ 갈래와 − 갈래를 모두 가 보기",
+       "lines": [
+        15,
+        15
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pg43162",
+    "site": "프로그래머스",
+    "num": "43162",
+    "title": "네트워크",
+    "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43162",
+    "type": "연결 요소(덩어리) 개수",
+    "limit": "함수 구현",
+    "stat": "분류: 깊이/너비 우선 탐색(DFS/BFS)",
+    "source": "",
+    "summary": "컴퓨터 n대의 연결 상태가 n×n 표(1 = 연결)로 주어진다. 직접 또는 다른 컴퓨터를 거쳐 이어진 묶음(네트워크)이 몇 개인지 센다.",
+    "signal": "\"네트워크의 개수\" → 연결 요소 세기. 입력이 표(인접 행렬)로 온다.",
+    "graph": "컴퓨터 = 노드, computers[i][j] = 1 이면 선. 자기 자신 칸은 늘 1.",
+    "state": "boolean visited[n].",
+    "size": "n ≤ 200 → 표를 다 훑어도 200×200 = 4만 번. 아주 넉넉. 재귀 깊이 ≤ 200.",
+    "changes": "위 'boolean[][]' 버전 DFS 그대로 — for (next = 0..n−1) if (computers[v][next] == 1). 바깥에 덩어리 세기 for 를 감싸요.",
+    "traps": [
+     "computers[i][i] = 1 이라 자기 자신으로 가는 선이 있지만, 이미 도장이 있어서 괜찮아요.",
+     "번호가 1이 아니라 0부터예요."
+    ],
+    "java": "// 시간 O(n²) · 메모리 O(n)   (인접 행렬을 한 줄씩 다 훑는다)\nclass Solution {\n  int[][] computers;\n  boolean[] visited;\n\n  public int solution(int n, int[][] computers) {\n    this.computers = computers;\n    visited = new boolean[n];\n    int networks = 0;\n    for (int i = 0; i < n; i++) {\n      if (!visited[i]) { // 아직 안 간 컴퓨터 = 새 네트워크\n        dfs(i);\n        networks++;\n      }\n    }\n    return networks;\n  }\n\n  void dfs(int v) {\n    visited[v] = true;\n    for (int next = 0; next < computers.length; next++) {\n      if (computers[v][next] == 1 && !visited[next]) dfs(next); // 행렬에서 1 이면 연결\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "간접적으로 연결되어",
+       "means": "다른 컴퓨터를 거쳐 이어져도 같은 묶음이에요. 이어진 길을 끝까지 따라가는 탐색이 필요해요."
+      },
+      {
+       "said": "네트워크의 개수를 return",
+       "means": "묶음 수 = 연결 요소 수예요. 안 간 컴퓨터에서 탐색을 새로 시작할 때마다 하나씩 세요."
+      },
+      {
+       "said": "computers[i][j]를 1로 표현",
+       "means": "연결이 n×n 표(인접 행렬)로 와요. 한 줄을 훑으면 그 컴퓨터의 이웃이 다 나와요."
+      },
+      {
+       "said": "n은 1 이상 200 이하",
+       "means": "표가 200×200 = 4만 칸이라 줄마다 다 훑어도 4만 번이에요. 리스트로 바꿀 필요가 없어요."
+      },
+      {
+       "said": "computer[i][i]는 항상 1",
+       "means": "자기 자신과도 1 이에요. 이미 도장을 찍은 자신은 건너뛰니 문제없어요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "직접 연결된 쌍만 세기",
+       "why": "A–B, B–C 면 A 와 C 도 한 묶음인데, 직접 연결만 보면 놓쳐요."
+      },
+      {
+       "algo": "인접 리스트로 바꿔 탐색",
+       "why": "되지만 200대뿐이라 필요 없어요. 행렬을 그대로 훑어도 4만 번이에요."
+      }
+     ],
+     "so": "건너서 이어진 것까지 한 묶음이고 묶음 수를 물어요. 그래서 도장 없는 컴퓨터에서만 DFS 를 시작해 그 횟수를 세고, 이웃은 행렬 한 줄을 훑어 찾았어요.",
+     "map": [
+      {
+       "clue": "도장 없는 컴퓨터 = 새 네트워크",
+       "lines": [
+        11,
+        13
+       ]
+      },
+      {
+       "clue": "도착하면 도장",
+       "lines": [
+        20,
+        20
+       ]
+      },
+      {
+       "clue": "행렬 한 줄 훑기 — 1 이고 안 갔으면 이어서",
+       "lines": [
+        21,
+        22
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "problemSetAsOf": "2026-12-03 문제 페이지 기준 (제한·통계)"
+ },
+ "complexity": {
+  "best": "O(V+E)",
+  "avg": "O(V+E)",
+  "worst": "O(V+E)",
+  "mem": "O(V)",
+  "chip": "O(V+E) · 메모리 O(V)",
+  "work": {
+   "expr": "V+2E",
+   "value": 26
+  },
+  "story": [
+   "이 그림에는 노드 8개, 선 9개가 있어요. BFS와 같은 그림이에요.",
+   "dfs 함수는 노드마다 딱 한 번 불려요. 도장 때문에 같은 노드로 두 번 들어가지 않거든요. 그래서 8번이에요.",
+   "들어간 노드마다 이웃을 전부 살펴봐요. 선 하나는 양 끝에서 한 번씩 보니까 9 × 2 = 18번이에요.",
+   "모두 합치면 26번이에요. BFS와 똑같아요. 도는 순서만 다르고, 보는 양은 같아요.",
+   "노드와 선이 2배가 되면, 할 일도 약 2배가 돼요.",
+   "이걸 O(V+E)라고 써요. V는 노드 수, E는 선(간선) 수예요.",
+   "운이 좋든 나쁘든 똑같아요.",
+   "메모리는 도장 8칸과, 아직 안 끝난 함수가 쌓인 높이(재귀 깊이)예요. 이 그림에선 1 → 2 → 7 → 6 처럼 가장 깊을 때 4층이에요.",
+   "노드가 일자로 이어진 최악에는 V층까지 쌓여요. 그래서 메모리는 O(V)예요."
+  ],
+  "ntable": {
+   "expr": "V + 2E",
+   "sparse": {
+    "head": [
+     "노드 수",
+     "선이 적은 그래프 (선 = 노드 × 2): 할 일",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "V": 1000,
+      "E": 2000,
+      "work": 5000,
+      "n": "천 개",
+      "text": "약 5천 번",
+      "time": "0.00005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 5e-05,
+      "stack": "재귀 깊이 ≤ 1천 ✓"
+     },
+     {
+      "V": 10000,
+      "E": 20000,
+      "work": 50000,
+      "n": "1만 개",
+      "text": "약 5만 번",
+      "time": "0.0005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.0005,
+      "stack": "재귀 깊이 ≤ 1만 △ (기본 스택 한계 근처)"
+     },
+     {
+      "V": 100000,
+      "E": 200000,
+      "work": 500000,
+      "n": "10만 개",
+      "text": "약 50만 번",
+      "time": "0.005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.005,
+      "stack": "재귀 깊이 ≤ 10만 ✕ (일자면 StackOverflowError)"
+     },
+     {
+      "V": 1000000,
+      "E": 2000000,
+      "work": 5000000,
+      "n": "100만 개",
+      "text": "약 500만 번",
+      "time": "0.05초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.05,
+      "stack": "재귀 깊이 ≤ 100만 ✕ (스택으로 바꿔야 함)"
+     }
+    ],
+    "formulas": [
+     "할 일 = V + 2E",
+     "E = 2V → 5V",
+     "시간 = 할 일 ÷ 10^8",
+     "재귀 깊이 ≤ V — 기본 스택은 약 1만~2만 단계"
+    ]
+   },
+   "dense": {
+    "head": [
+     "노드 수",
+     "선이 꽉 찬 그래프 (모든 노드끼리 선): 할 일",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "V": 1000,
+      "E": 499500,
+      "work": 1000000,
+      "n": "천 개",
+      "text": "약 100만 번",
+      "time": "0.01초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.01
+     },
+     {
+      "V": 10000,
+      "E": 49995000,
+      "work": 100000000,
+      "n": "1만 개",
+      "text": "약 1억 번",
+      "time": "1초",
+      "icon": "△",
+      "word": "아슬아슬",
+      "sec": 1.0
+     },
+     {
+      "V": 100000,
+      "E": 4999950000,
+      "work": 10000000000,
+      "n": "10만 개",
+      "text": "약 100억 번",
+      "time": "100초",
+      "icon": "✕",
+      "word": "초과",
+      "sec": 100.0
+     }
+    ],
+    "formulas": [
+     "할 일 = V + 2E",
+     "E = V(V−1)/2 → V²",
+     "시간 = 할 일 ÷ 10^8",
+     "boolean[10^4][10^4] ≈ 100 MB"
+    ]
+   },
+   "memo": "시간은 BFS와 똑같아요. 다른 건 재귀 깊이예요. Java 기본 스택은 1만~2만 단계쯤에서 넘쳐요(이 PC 실험: 1만 단계 통과, 2만 단계 StackOverflowError). 노드 10만 개가 일자로 이어지면 시간은 0.005초면 되는데 스택이 먼저 터져요. 그럴 땐 ArrayDeque 스택으로 바꾸거나, 큰 스택을 준 스레드(new Thread(null, 작업, \"\", 1 << 26))에서 돌려요."
+  }
+ }
+}

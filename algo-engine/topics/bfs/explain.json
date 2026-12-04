@@ -1,0 +1,593 @@
+{
+ "explain": {
+  "title": "BFS가 뭔가요?",
+  "oneLine": "BFS(너비 우선 탐색)는 시작 노드에서 가까운 노드부터 차례대로 하나도 빠짐없이 방문하는 방법이에요.",
+  "analogy": "물웅덩이에 돌을 던지면 물결이 가까운 곳부터 동그랗게 퍼지죠. BFS도 똑같아요. 1걸음 거리 노드를 모두 본 다음에야 2걸음 거리 노드로 넘어가요.",
+  "steps": [
+   {
+    "text": "시작 노드를 줄(큐)에 세우고, 바로 '찾음' 도장을 찍어요.",
+    "lines": "9–10"
+   },
+   {
+    "text": "줄 맨 앞 노드를 꺼내요. 이 노드가 지금 차례(v)예요.",
+    "lines": "12"
+   },
+   {
+    "text": "v의 이웃을 하나씩 봐요. 도장이 없는 이웃만 줄 맨 뒤에 세우고 도장을 찍어요.",
+    "lines": "14–17"
+   },
+   {
+    "text": "줄이 빌 때까지 2~3을 반복해요. 줄이 비면 끝이에요.",
+    "lines": "11"
+   }
+  ],
+  "why": "줄은 먼저 선 사람이 먼저 나가요. 가까운 노드가 먼저 줄에 서니까, 꺼내는 순서도 가까운 순서가 돼요. 줄 대신 '나중에 넣은 것을 먼저 꺼내는' 스택을 쓰면 DFS가 돼요(다음 편).",
+  "when": [
+   "선 길이가 모두 같은 그래프에서 최단 거리 구하기 — 미로를 가장 적은 칸으로 빠져나가기",
+   "몇 단계 만에 닿나 세기 — 친구의 친구는 몇 다리 건너인지",
+   "격자에서 퍼져 나가기 — 하루마다 옆 칸으로 익어 가는 토마토, 번지는 바이러스"
+  ],
+  "problems": [
+   "백준 1260 DFS와 BFS",
+   "백준 2178 미로 탐색",
+   "백준 7576 토마토",
+   "프로그래머스 게임 맵 최단거리"
+  ],
+  "pitfalls": [
+   "도장은 줄에 세울 때 찍어요. 꺼낼 때 찍으면 같은 노드가 줄에 여러 번 들어가서 느려지고 틀릴 수 있어요.",
+   "Java에서 줄(큐)은 ArrayDeque를 쓰면 돼요. q.add()로 세우고 q.poll()로 꺼내요.",
+   "격자 문제는 칸이 지도 밖인지 먼저 확인한 다음 도장을 봐요."
+  ],
+  "keywords": [
+   {
+    "kw": "최소 몇 번 · 최소 이동 횟수 · 최단 거리 · 가장 빠른 시간",
+    "then": "한 번 움직일 때 드는 비용이 모두 같으면 BFS예요. 줄에서 먼저 나온 칸이 곧 가장 가까운 칸이라, 처음 도착한 순간이 정답이에요."
+   },
+   {
+    "kw": "상하좌우로 이동 · 인접한 칸 · 지도(N×M 격자)",
+    "then": "칸 하나가 노드, 붙은 칸끼리가 선이에요. 그래프를 따로 만들지 않고 dx·dy 배열로 바로 이웃을 봐요."
+   },
+   {
+    "kw": "하루마다 · 1초마다 퍼진다 · 동시에 번진다",
+    "then": "시작점이 여러 개인 BFS예요. 시작점을 처음에 전부 줄에 세우면 '며칠째'가 곧 거리예요."
+   },
+   {
+    "kw": "몇 단계 만에 · 몇 다리 건너 · 몇 촌",
+    "then": "단계 수 = 거리예요. 시작에서 몇 걸음째에 닿는지 세면 돼요."
+   },
+   {
+    "kw": "+1, −1, ×2 처럼 정해진 연산으로 N을 K로 만드는 최소 횟수",
+    "then": "숫자 하나하나를 노드로 보는 BFS예요. 연산 하나가 선 하나예요."
+   },
+   {
+    "kw": "연결된 영역의 개수 · 덩어리 크기",
+    "then": "BFS(또는 DFS)로 한 덩어리를 다 칠하고, 안 칠한 칸에서 다시 시작한 횟수를 세요."
+   },
+   {
+    "kw": "주의 — 비용이 서로 다르다 · 모든 경로 · 경우의 수",
+    "then": "비용이 다르면 BFS가 아니라 다익스트라예요(0과 1뿐이면 0-1 BFS). 모든 경로를 다 세야 하면 DFS·백트래킹이에요."
+   }
+  ],
+  "types": [
+   {
+    "name": "격자 최단 거리",
+    "how": "출발 칸에서 BFS, 도착 칸에 처음 닿은 거리가 답",
+    "problems": [
+     "백준 2178 미로 탐색",
+     "프로그래머스 게임 맵 최단거리"
+    ]
+   },
+   {
+    "name": "여러 곳에서 동시에 퍼지기",
+    "how": "시작점을 전부 처음에 줄에 세우는 멀티소스 BFS",
+    "problems": [
+     "백준 7576 토마토",
+     "백준 7569 토마토(3차원)"
+    ]
+   },
+   {
+    "name": "영역 세기 · 크기 재기",
+    "how": "안 칠한 칸마다 BFS를 한 번 시작하고 그 횟수와 칸 수를 센다",
+    "problems": [
+     "백준 2667 단지번호붙이기",
+     "백준 1012 유기농 배추"
+    ]
+   },
+   {
+    "name": "숫자·상태 바꾸기 최소 횟수",
+    "how": "값(상태) 하나를 노드로, 가능한 연산을 선으로",
+    "problems": [
+     "백준 1697 숨바꼭질",
+     "프로그래머스 단어 변환"
+    ]
+   },
+   {
+    "name": "상태를 더한 BFS",
+    "how": "도장을 [x][y][상태]로 늘린다 — 벽을 부쉈나, 열쇠를 가졌나",
+    "problems": [
+     "백준 2206 벽 부수고 이동하기",
+     "백준 1194 달이 차오른다, 가자."
+    ]
+   },
+   {
+    "name": "비용이 0 또는 1",
+    "how": "덱을 써서 비용 0은 앞에, 1은 뒤에 넣는 0-1 BFS",
+    "problems": [
+     "백준 13549 숨바꼭질 3"
+    ]
+   }
+  ],
+  "combos": [
+   {
+    "name": "멀티소스 BFS",
+    "when": "시작점이 K개일 때",
+    "effect": "시작점마다 BFS를 K번 돌리면 O(K·(V+E)) → 전부 한 줄에 세우고 한 번에 O(V+E)"
+   },
+   {
+    "name": "0-1 BFS (덱)",
+    "when": "선 비용이 0 또는 1뿐일 때",
+    "effect": "다익스트라 O(E log V) → 덱 앞·뒤에 넣어 O(V+E)"
+   },
+   {
+    "name": "이분 탐색 + BFS",
+    "when": "'최대 얼마까지 가능한가'를 물을 때 — 예: 다리가 버티는 최대 무게",
+    "effect": "모든 값을 다 시험하면 O(C·(V+E)) → 답을 반씩 줄여 O(log C·(V+E))  (C = 답의 범위) · 예: 백준 1939 중량제한"
+   },
+   {
+    "name": "양방향 BFS",
+    "when": "출발과 도착이 하나씩 정해져 있고 갈래가 많을 때",
+    "effect": "한쪽에서 d걸음 = b^d 칸 → 양쪽에서 d/2걸음씩 = 2·b^(d/2) 칸 (b = 한 칸의 이웃 수)"
+   },
+   {
+    "name": "거리 배열을 도장으로 같이 쓰기",
+    "when": "최단 거리를 구할 때 항상",
+    "effect": "dist[x] = −1 이면 아직 못 찾음 — visited 배열을 따로 안 둬서 메모리·코드가 줄어요(복잡도는 같음)"
+   },
+   {
+    "name": "비트마스크 상태",
+    "when": "열쇠·스위치처럼 켜고 끄는 상태가 몇 개 있을 때",
+    "effect": "상태를 정수 하나로 묶어 도장을 [x][y][mask]로 — 상태 수 2^k 만큼만 늘어요"
+   }
+  ],
+  "problemSet": [
+   {
+    "id": "boj1260",
+    "site": "백준",
+    "num": "1260",
+    "title": "DFS와 BFS",
+    "url": "https://www.acmicpc.net/problem/1260",
+    "type": "기본 그래프 탐색",
+    "limit": "2초 · 128MB",
+    "stat": "정답 비율 39.6%",
+    "source": "",
+    "summary": "정점·간선이 주어지면 시작 정점에서 DFS 순서와 BFS 순서를 각각 출력한다. 갈 수 있는 정점이 여럿이면 번호가 작은 것부터.",
+    "signal": "\"방문 순서를 출력\" + \"번호가 작은 것을 먼저\" → 이웃 목록을 정렬한 BFS·DFS 그대로.",
+    "graph": "정점 = 노드, 간선 = 양방향 선. 입력 그대로 그래프.",
+    "state": "boolean visited[N+1] — BFS용·DFS용을 따로 둔다.",
+    "size": "정점 ≤ 1,000 · 간선 ≤ 10,000 → BFS 약 2만 번(V + 2E) + 이웃 목록 정렬 약 30만 번(양쪽 목록 2만 칸 × log). 2초 안에 넉넉. 행렬(1,000×1,000 = 100만 칸)로 저장해도 통과해요.",
+    "changes": "위 BFS 코드 그대로. 입력받아 ArrayList 에 양쪽으로 add → 리스트마다 Collections.sort → BFS 한 번, DFS 한 번.",
+    "traps": [
+     "정렬을 빼먹으면 입력 순서대로 돌아서 오답이에요(위 \"자료구조·정렬 비교\" 표의 1 3 2 8… 처럼).",
+     "같은 두 정점 사이에 간선이 여러 개 올 수 있어요. 리스트에 두 번 들어가도 도장 덕분에 두 번 방문하진 않아요.",
+     "BFS 와 DFS 는 도장 배열을 따로 써야 해요(하나를 같이 쓰면 두 번째 탐색이 바로 끝나요)."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N + M log M) · 메모리 O(N + M)\npublic class Main {\n  static List<Integer>[] graph;\n  static boolean[] visited;\n  static StringBuilder sb = new StringBuilder();\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n    int start = Integer.parseInt(st.nextToken());\n\n    graph = new ArrayList[n + 1];\n    for (int i = 1; i <= n; i++) graph[i] = new ArrayList<>();\n    for (int i = 0; i < m; i++) {\n      st = new StringTokenizer(br.readLine());\n      int a = Integer.parseInt(st.nextToken());\n      int b = Integer.parseInt(st.nextToken());\n      graph[a].add(b); // 양방향 간선\n      graph[b].add(a);\n    }\n    for (int i = 1; i <= n; i++) Collections.sort(graph[i]); // 작은 번호부터 방문하도록 정렬\n\n    visited = new boolean[n + 1];\n    dfs(start);\n    sb.append('\\n');\n\n    visited = new boolean[n + 1]; // BFS 용으로 방문 기록 초기화\n    bfs(start);\n    System.out.println(sb);\n  }\n\n  static void dfs(int v) {\n    visited[v] = true;\n    sb.append(v).append(' ');\n    for (int next : graph[v]) {\n      if (!visited[next]) dfs(next); // 갈 수 있는 곳이면 바로 깊게 들어간다\n    }\n  }\n\n  static void bfs(int start) {\n    Queue<Integer> q = new ArrayDeque<>();\n    q.add(start);\n    visited[start] = true;\n    while (!q.isEmpty()) {\n      int v = q.poll();\n      sb.append(v).append(' ');\n      for (int next : graph[v]) {\n        if (!visited[next]) {\n          q.add(next);\n          visited[next] = true; // 줄에 세울 때 방문 표시 (중복 추가 방지)\n        }\n      }\n    }\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj2178",
+    "site": "백준",
+    "num": "2178",
+    "title": "미로 탐색",
+    "url": "https://www.acmicpc.net/problem/2178",
+    "type": "격자 최단 거리",
+    "limit": "1초 · 192MB",
+    "stat": "맞힌 사람 79,166 · 정답 비율 46.4%",
+    "source": "",
+    "summary": "0(벽)과 1(길)로 된 N×M 미로에서 왼쪽 위 칸에서 오른쪽 아래 칸까지 지나는 칸 수의 최솟값. 시작·도착 칸도 센다.",
+    "signal": "\"최소의 칸 수\" + \"인접한 칸으로만 이동\" → 한 칸 이동 비용이 모두 1 → BFS.",
+    "graph": "칸 하나 = 노드, 상하좌우로 붙은 길 칸끼리 = 선. 그래프를 따로 만들지 않고 dx·dy 로 바로 이웃을 본다.",
+    "state": "int dist[N][M] — 0이면 아직 못 찾음(도장 겸 거리). 시작 칸 dist = 1.",
+    "size": "칸 ≤ 100×100 = 1만, 칸마다 4방향 → 약 4만 번. 1초 안에 넉넉.",
+    "changes": "노드 번호 대신 (x, y) 를 큐에 넣고(int[]{x, y}), for (int next : graph[v]) 대신 for (k = 0..3) nx = x + dx[k] 로 바꿔요. 도장은 dist[nx][ny] = dist[x][y] + 1.",
+    "traps": [
+     "미로 숫자가 붙어서 들어와요(\"101111\"). 한 줄을 문자열로 받아 charAt 으로 읽어요.",
+     "시작 칸도 세니까 dist 시작값이 1이에요(0으로 두면 답이 1 작아요).",
+     "DFS 로 모든 길을 다 보면 경로 수가 폭발해서 시간 초과가 나요. 처음 닿는 순간이 최소인 BFS 를 써요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N·M) · 메모리 O(N·M)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n\n    char[][] map = new char[n][];\n    for (int i = 0; i < n; i++) map[i] = br.readLine().trim().toCharArray(); // 붙어 있는 숫자는 한 줄을 통째로\n\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    int[][] dist = new int[n][m]; // 0 이면 아직 안 간 칸\n\n    Queue<int[]> q = new ArrayDeque<>();\n    q.add(new int[]{0, 0});\n    dist[0][0] = 1; // 시작 칸도 센다\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int x = cur[0], y = cur[1];\n      for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue; // 지도 밖\n        if (map[nx][ny] == '0' || dist[nx][ny] != 0) continue; // 벽이거나 이미 방문\n        dist[nx][ny] = dist[x][y] + 1; // 한 칸 더 왔다\n        q.add(new int[]{nx, ny});\n      }\n    }\n    System.out.println(dist[n - 1][m - 1]);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj7576",
+    "site": "백준",
+    "num": "7576",
+    "title": "토마토",
+    "url": "https://www.acmicpc.net/problem/7576",
+    "type": "여러 곳에서 동시에 퍼지기",
+    "limit": "1초 · 256MB",
+    "stat": "맞힌 사람 63,561 · 정답 비율 39.0%",
+    "source": "KOI 2013 지역본선 고등부",
+    "summary": "상자 속 익은 토마토가 하루마다 상하좌우의 안 익은 토마토를 익힌다. 모두 익는 최소 일수, 다 익을 수 없으면 -1, 처음부터 다 익었으면 0.",
+    "signal": "\"하루가 지나면 인접한 곳이 익는다\" + \"최소 일수\" → 동시에 퍼지는 멀티소스 BFS.",
+    "graph": "칸 = 노드, 상하좌우 = 선. 익은 토마토가 시작점 여러 개.",
+    "state": "상자 배열 box[N][M] 에 익은 날을 바로 적어요(처음 익은 칸 1, 하루 뒤 2 …). 0 이 남았나가 곧 도장이고, 답은 가장 큰 값 - 1.",
+    "size": "칸 ≤ 1,000×1,000 = 100만, 4방향 → 약 500만 번. 1초 안에 들어와요. 시작점마다 BFS 를 따로 돌리면 100만 × 100만이라 절대 안 돼요.",
+    "changes": "q.add(1) 한 줄 대신, 처음 익은 토마토를 전부 줄에 세우고 시작해요. 나머지는 격자 BFS 와 같고, 마지막에 0 이 남았나 훑어요.",
+    "traps": [
+     "첫 줄이 M(가로) N(세로) 순서예요. 배열은 [N][M] 로 만들어요.",
+     "다 끝난 뒤 안 익은 0 이 하나라도 남으면 -1, 아니면 가장 큰 날짜가 답이에요.",
+     "입력이 최대 100만 개라 Scanner 는 느려요. BufferedReader + StringTokenizer 를 써요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N·M) · 메모리 O(N·M)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int m = Integer.parseInt(st.nextToken()); // 가로\n    int n = Integer.parseInt(st.nextToken()); // 세로\n\n    int[][] box = new int[n][m];\n    Queue<int[]> q = new ArrayDeque<>();\n    for (int i = 0; i < n; i++) {\n      st = new StringTokenizer(br.readLine());\n      for (int j = 0; j < m; j++) {\n        box[i][j] = Integer.parseInt(st.nextToken());\n        if (box[i][j] == 1) q.add(new int[]{i, j}); // 익은 토마토를 전부 처음에 줄에 세운다\n      }\n    }\n\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int x = cur[0], y = cur[1];\n      for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n        if (box[nx][ny] != 0) continue; // 안 익은 토마토(0)만 익힌다\n        box[nx][ny] = box[x][y] + 1; // 칸 값 = 익은 날짜 + 1 (방문 표시 겸용)\n        q.add(new int[]{nx, ny});\n      }\n    }\n\n    int max = 0;\n    for (int i = 0; i < n; i++) {\n      for (int j = 0; j < m; j++) {\n        if (box[i][j] == 0) { // 끝까지 안 익은 토마토가 있다\n          System.out.println(-1);\n          return;\n        }\n        max = Math.max(max, box[i][j]);\n      }\n    }\n    System.out.println(max - 1); // 처음 값이 1 이었으니 1을 뺀다\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj7569",
+    "site": "백준",
+    "num": "7569",
+    "title": "토마토 (3차원)",
+    "url": "https://www.acmicpc.net/problem/7569",
+    "type": "여러 곳에서 동시에 퍼지기",
+    "limit": "1초 · 256MB",
+    "stat": "맞힌 사람 40,488 · 정답 비율 44.6%",
+    "source": "KOI 2013 지역본선 초등부",
+    "summary": "7576 과 같은데 상자가 H 층으로 쌓여 있어서 위·아래까지 6방향으로 익는다.",
+    "signal": "7576 과 같은 신호 + \"상자를 쌓아\" → 3차원 격자 BFS.",
+    "graph": "(층, 세로, 가로) 칸 = 노드, 6방향 = 선.",
+    "state": "box[H][N][M] 에 익은 날을 바로 적어요(7576 과 같은 방식).",
+    "size": "칸 ≤ 100×100×100 = 100만, 6방향 → 약 700만 번. 1초 안에 들어와요.",
+    "changes": "dx·dy 에 dz 를 더해 6방향으로 늘리고, 큐에 (z, x, y) 를 넣어요. 나머지는 7576 그대로.",
+    "traps": [
+     "입력이 가장 아래 상자부터 한 층씩 N줄씩 와요. 3중 for 로 [h][i][j] 순서로 읽어요.",
+     "위·아래 방향(dz = ±1)을 빼먹기 쉬워요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(M·N·H) · 메모리 O(M·N·H)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int m = Integer.parseInt(st.nextToken()); // 가로\n    int n = Integer.parseInt(st.nextToken()); // 세로\n    int h = Integer.parseInt(st.nextToken()); // 높이(층)\n\n    int[][][] box = new int[h][n][m];\n    Queue<int[]> q = new ArrayDeque<>();\n    for (int z = 0; z < h; z++) {\n      for (int i = 0; i < n; i++) {\n        st = new StringTokenizer(br.readLine());\n        for (int j = 0; j < m; j++) {\n          box[z][i][j] = Integer.parseInt(st.nextToken());\n          if (box[z][i][j] == 1) q.add(new int[]{z, i, j}); // 익은 토마토 전부 출발점\n        }\n      }\n    }\n\n    int[] dz = {0, 0, 0, 0, -1, 1}; // 위·아래 층까지 6방향\n    int[] dx = {-1, 1, 0, 0, 0, 0};\n    int[] dy = {0, 0, -1, 1, 0, 0};\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int z = cur[0], x = cur[1], y = cur[2];\n      for (int d = 0; d < 6; d++) {\n        int nz = z + dz[d], nx = x + dx[d], ny = y + dy[d];\n        if (nz < 0 || nx < 0 || ny < 0 || nz >= h || nx >= n || ny >= m) continue;\n        if (box[nz][nx][ny] != 0) continue;\n        box[nz][nx][ny] = box[z][x][y] + 1; // 익은 날짜 기록 = 방문 표시\n        q.add(new int[]{nz, nx, ny});\n      }\n    }\n\n    int max = 0;\n    for (int[][] floor : box) {\n      for (int[] row : floor) {\n        for (int v : row) {\n          if (v == 0) { // 못 익은 토마토가 남았다\n            System.out.println(-1);\n            return;\n          }\n          max = Math.max(max, v);\n        }\n      }\n    }\n    System.out.println(max - 1);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj2667",
+    "site": "백준",
+    "num": "2667",
+    "title": "단지번호붙이기",
+    "url": "https://www.acmicpc.net/problem/2667",
+    "type": "영역 세기 · 크기 재기",
+    "limit": "1초 · 128MB",
+    "stat": "맞힌 사람 70,073 · 정답 비율 44.4%",
+    "source": "KOI 1996 초등부",
+    "summary": "N×N 지도에서 상하좌우로 붙은 집(1)끼리를 한 단지로 보고, 단지 수와 단지마다 집 수를 오름차순으로 출력.",
+    "signal": "\"연결된 집의 모임\" + \"몇 개, 각각 몇 칸\" → 영역마다 BFS 한 번씩.",
+    "graph": "집 칸 = 노드, 상하좌우로 붙은 집끼리 = 선. 그래프가 여러 조각으로 나뉘어 있어요.",
+    "state": "boolean visited[N][N] 하나를 모든 단지가 같이 써요.",
+    "size": "칸 ≤ 25×25 = 625. 모든 칸에서 BFS 를 시작해도 각 칸은 한 번만 방문해서 전체 O(N²).",
+    "changes": "\"1번에서 한 번\" 대신 \"도장 없는 집마다 BFS 시작\". BFS 가 꺼낸 칸 수를 세서 단지 크기로 돌려줘요.",
+    "traps": [
+     "단지 크기를 정렬해서 출력해야 해요.",
+     "지도 숫자가 붙어서 와요(charAt)."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N² + K log K) · 메모리 O(N²)   (K = 단지 수)\npublic class Main {\n  static int n;\n  static char[][] map;\n  static boolean[][] visited;\n  static int[] dx = {-1, 1, 0, 0};\n  static int[] dy = {0, 0, -1, 1};\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    n = Integer.parseInt(br.readLine().trim());\n    map = new char[n][];\n    for (int i = 0; i < n; i++) map[i] = br.readLine().trim().toCharArray();\n\n    visited = new boolean[n][n];\n    List<Integer> sizes = new ArrayList<>();\n    for (int i = 0; i < n; i++) {\n      for (int j = 0; j < n; j++) {\n        if (map[i][j] == '1' && !visited[i][j]) sizes.add(bfs(i, j)); // 새 단지 발견\n      }\n    }\n    Collections.sort(sizes); // 오름차순 출력\n\n    StringBuilder sb = new StringBuilder();\n    sb.append(sizes.size()).append('\\n');\n    for (int s : sizes) sb.append(s).append('\\n');\n    System.out.print(sb);\n  }\n\n  static int bfs(int sx, int sy) {\n    Queue<int[]> q = new ArrayDeque<>();\n    q.add(new int[]{sx, sy});\n    visited[sx][sy] = true;\n    int count = 1; // 이 단지의 집 수\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      for (int d = 0; d < 4; d++) {\n        int nx = cur[0] + dx[d], ny = cur[1] + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;\n        if (map[nx][ny] != '1' || visited[nx][ny]) continue;\n        visited[nx][ny] = true;\n        q.add(new int[]{nx, ny});\n        count++; // 줄에 세울 때 한 집씩 센다\n      }\n    }\n    return count;\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj1012",
+    "site": "백준",
+    "num": "1012",
+    "title": "유기농 배추",
+    "url": "https://www.acmicpc.net/problem/1012",
+    "type": "영역 세기 · 크기 재기",
+    "limit": "1초 · 512MB",
+    "stat": "맞힌 사람 69,680 · 정답 비율 40.5%",
+    "source": "",
+    "summary": "배추 위치들이 주어지면 상하좌우로 붙은 배추 무리가 몇 개인지(지렁이 수) 테스트 케이스마다 출력.",
+    "signal": "\"인접한 배추로 이동\" + \"몇 군데에 퍼져 있는지\" → 연결 요소 개수.",
+    "graph": "배추 칸 = 노드, 상하좌우 = 선.",
+    "state": "boolean visited[N][M] — 테스트 케이스마다 새로 만든다.",
+    "size": "칸 ≤ 50×50 = 2,500. 케이스마다 O(MN).",
+    "changes": "2667 과 같아요. 단지 크기는 필요 없고 BFS 를 시작한 횟수만 세요.",
+    "traps": [
+     "좌표가 X(가로)·Y(세로) 로 와요. 배열은 field[Y][X] 로 넣어요.",
+     "테스트 케이스가 여러 개라 밭·도장 배열을 매번 새로 만들어야 해요(안 하면 앞 케이스가 남아요)."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(T·M·N) · 메모리 O(M·N)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int t = Integer.parseInt(br.readLine().trim());\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    StringBuilder sb = new StringBuilder();\n\n    while (t-- > 0) {\n      StringTokenizer st = new StringTokenizer(br.readLine());\n      int m = Integer.parseInt(st.nextToken()); // 가로\n      int n = Integer.parseInt(st.nextToken()); // 세로\n      int k = Integer.parseInt(st.nextToken());\n      boolean[][] field = new boolean[m][n];\n      for (int i = 0; i < k; i++) {\n        st = new StringTokenizer(br.readLine());\n        field[Integer.parseInt(st.nextToken())][Integer.parseInt(st.nextToken())] = true; // 배추 위치\n      }\n\n      boolean[][] visited = new boolean[m][n];\n      int worms = 0;\n      for (int x = 0; x < m; x++) {\n        for (int y = 0; y < n; y++) {\n          if (!field[x][y] || visited[x][y]) continue;\n          worms++; // 새 배추 덩어리 = 지렁이 한 마리\n          Queue<int[]> q = new ArrayDeque<>();\n          q.add(new int[]{x, y});\n          visited[x][y] = true;\n          while (!q.isEmpty()) {\n            int[] cur = q.poll();\n            for (int d = 0; d < 4; d++) {\n              int nx = cur[0] + dx[d], ny = cur[1] + dy[d];\n              if (nx < 0 || ny < 0 || nx >= m || ny >= n) continue;\n              if (!field[nx][ny] || visited[nx][ny]) continue;\n              visited[nx][ny] = true; // 붙어 있는 배추는 같은 덩어리\n              q.add(new int[]{nx, ny});\n            }\n          }\n        }\n      }\n      sb.append(worms).append('\\n');\n    }\n    System.out.print(sb);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj1697",
+    "site": "백준",
+    "num": "1697",
+    "title": "숨바꼭질",
+    "url": "https://www.acmicpc.net/problem/1697",
+    "type": "숫자·상태 바꾸기 최소 횟수",
+    "limit": "2초 · 128MB",
+    "stat": "맞힌 사람 62,178 · 정답 비율 27.4%",
+    "source": "USACO 2007 US Open Silver",
+    "summary": "수직선 위 N 에서 K 로. 1초에 X-1, X+1, 2X 중 하나로 갈 수 있을 때 가장 빠른 시간.",
+    "signal": "\"가장 빠른 시간\" + 모든 이동이 1초 → 숫자 하나를 노드로 보는 BFS.",
+    "graph": "위치 0 ~ 100,000 = 노드, X → X-1, X+1, 2X = 선 3개.",
+    "state": "int time[100001] (-1 = 아직 못 찾음).",
+    "size": "노드 10만 1개, 선 3개씩 → 약 30만 번. 넉넉.",
+    "changes": "for (int next : graph[v]) 대신 int[] nexts = {x - 1, x + 1, x * 2} 를 돌아요. 범위 밖이면 건너뛰어요.",
+    "traps": [
+     "0 ≤ next ≤ 100,000 범위 검사를 꼭 해요. 2X 가 범위를 넘으면 배열 밖이에요.",
+     "N > K 이면 뒤로 걷기만 해야 해요(BFS 가 알아서 N-K 를 찾아요).",
+     "X-1 이 음수가 되는 경우(N = 0)도 범위 검사로 막아요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(L) · 메모리 O(L)   (L = 100,001 칸)\npublic class Main {\n  static final int MAX = 100000;\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int k = Integer.parseInt(st.nextToken());\n\n    int[] dist = new int[MAX + 1];\n    Arrays.fill(dist, -1); // -1 = 아직 안 간 위치\n\n    Queue<Integer> q = new ArrayDeque<>();\n    q.add(n);\n    dist[n] = 0;\n    while (!q.isEmpty()) {\n      int x = q.poll();\n      if (x == k) break; // 처음 꺼낸 순간이 최단 시간\n      int[] nexts = {x - 1, x + 1, x * 2}; // 걷기 두 가지 + 순간이동\n      for (int next : nexts) {\n        if (next < 0 || next > MAX) continue; // 범위 밖은 갈 필요 없다\n        if (dist[next] != -1) continue;\n        dist[next] = dist[x] + 1;\n        q.add(next);\n      }\n    }\n    System.out.println(dist[k]);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj13549",
+    "site": "백준",
+    "num": "13549",
+    "title": "숨바꼭질 3",
+    "url": "https://www.acmicpc.net/problem/13549",
+    "type": "비용이 0 또는 1",
+    "limit": "2초 · 512MB",
+    "stat": "맞힌 사람 28,649 · 정답 비율 24.9%",
+    "source": "",
+    "summary": "1697 과 같은데 순간이동(2X)은 0초가 걸린다. 가장 빠른 시간.",
+    "signal": "\"0초 후에 이동\" → 비용이 0 과 1 두 가지 → 보통 BFS 로는 틀려요. 0-1 BFS.",
+    "graph": "1697 과 같은 노드·선. 단 2X 선은 비용 0, ±1 선은 비용 1.",
+    "state": "int time[100001] — 더 짧은 시간을 찾으면 고쳐 써요(한 번 찍고 끝이 아님).",
+    "size": "노드 10만, 선 30만 → 0-1 BFS O(V+E) 약 40만 번. 다익스트라로 풀면 O(E log V) 약 500만 번.",
+    "changes": "Queue 대신 ArrayDeque 를 덱으로 써요. 비용 0 인 2X 는 offerFirst(앞), 비용 1 인 ±1 은 offerLast(뒤). 꺼낼 때 시간이 확정돼요.",
+    "traps": [
+     "그냥 BFS 에 넣으면 2X 가 늦게 처리돼서 더 큰 시간이 먼저 찍혀 오답이에요.",
+     "도장을 넣을 때 찍으면 안 돼요. time[next] > time[x] + 비용 일 때 고쳐 쓰는 방식으로 해요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(L) · 메모리 O(L)   (L = 100,001 칸, 0-1 BFS)\npublic class Main {\n  static final int MAX = 100000;\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int k = Integer.parseInt(st.nextToken());\n\n    int[] dist = new int[MAX + 1];\n    Arrays.fill(dist, Integer.MAX_VALUE); // 아직 모르는 시간 = 무한대\n\n    ArrayDeque<Integer> dq = new ArrayDeque<>();\n    dq.add(n);\n    dist[n] = 0;\n    while (!dq.isEmpty()) {\n      int x = dq.pollFirst();\n      // 비용이 0/1 로 섞여서 \"줄 세울 때 방문 표시\" 대신 더 짧으면 갱신한다\n      if (x * 2 <= MAX && dist[x * 2] > dist[x]) {\n        dist[x * 2] = dist[x];\n        dq.offerFirst(x * 2); // 0초 이동은 줄 맨 앞에\n      }\n      int[] walks = {x - 1, x + 1};\n      for (int next : walks) {\n        if (next < 0 || next > MAX) continue;\n        if (dist[next] > dist[x] + 1) {\n          dist[next] = dist[x] + 1;\n          dq.offerLast(next); // 1초 이동은 줄 맨 뒤에\n        }\n      }\n    }\n    System.out.println(dist[k]);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj2206",
+    "site": "백준",
+    "num": "2206",
+    "title": "벽 부수고 이동하기",
+    "url": "https://www.acmicpc.net/problem/2206",
+    "type": "상태를 더한 BFS",
+    "limit": "2초 · 192MB",
+    "stat": "맞힌 사람 33,073 · 정답 비율 25.1%",
+    "source": "",
+    "summary": "N×M 맵에서 벽을 최대 한 개 부수고 지나갈 수 있을 때, 시작에서 도착까지 지나는 칸 수의 최솟값. 불가능하면 -1.",
+    "signal": "\"최단 경로\" + \"벽을 한 개까지 부수고\" → 위치에 \"벽을 부쉈나\"를 더한 상태 BFS.",
+    "graph": "(x, y, 부숨 0/1) = 노드. 길 칸으로는 같은 층, 벽 칸으로는 0층 → 1층으로만 갈 수 있어요.",
+    "state": "int dist[N][M][2] — 같은 칸이라도 부순 뒤와 안 부순 뒤를 따로 찍어요.",
+    "size": "상태 ≤ 1,000×1,000×2 = 200만, 4방향 → 약 800만 번. 2초 안에 들어와요. 메모리 int 200만 개 = 8MB.",
+    "changes": "큐에 (x, y, broken) 를 넣고, 도장을 [x][y][broken] 으로 늘려요. 벽 칸은 broken == 0 일 때만 broken = 1 로 들어가요.",
+    "traps": [
+     "도장을 [N][M] 하나로 쓰면, 벽을 부수고 먼저 도착한 경로가 칸을 막아서 오답이 나요. 이 문제에서 가장 흔한 실수예요.",
+     "벽을 하나씩 다 부숴 보고 BFS 를 돌리면 벽 100만 개 × BFS 100만 번이라 시간 초과예요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N·M·2) · 메모리 O(N·M·2)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n    char[][] map = new char[n][];\n    for (int i = 0; i < n; i++) map[i] = br.readLine().trim().toCharArray();\n\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    // visited[x][y][0] = 벽 안 부수고 도착, [1] = 이미 하나 부수고 도착\n    boolean[][][] visited = new boolean[n][m][2];\n\n    Queue<int[]> q = new ArrayDeque<>(); // {x, y, 부순 횟수, 지나온 칸 수}\n    q.add(new int[]{0, 0, 0, 1});\n    visited[0][0][0] = true;\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int x = cur[0], y = cur[1], broken = cur[2], dist = cur[3];\n      if (x == n - 1 && y == m - 1) { // 처음 도착한 순간이 최단\n        System.out.println(dist);\n        return;\n      }\n      for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n        if (map[nx][ny] == '0' && !visited[nx][ny][broken]) {\n          visited[nx][ny][broken] = true; // 빈 칸: 상태 그대로 이동\n          q.add(new int[]{nx, ny, broken, dist + 1});\n        } else if (map[nx][ny] == '1' && broken == 0 && !visited[nx][ny][1]) {\n          visited[nx][ny][1] = true; // 벽: 아직 안 부쉈을 때만 부수고 이동\n          q.add(new int[]{nx, ny, 1, dist + 1});\n        }\n      }\n    }\n    System.out.println(-1);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj1194",
+    "site": "백준",
+    "num": "1194",
+    "title": "달이 차오른다, 가자.",
+    "url": "https://www.acmicpc.net/problem/1194",
+    "type": "상태를 더한 BFS (비트마스크)",
+    "limit": "2초 · 128MB",
+    "stat": "맞힌 사람 6,455 · 정답 비율 40.9%",
+    "source": "",
+    "summary": "열쇠(a~f)를 주우면 같은 글자의 문(A~F)을 지날 수 있는 미로에서 출구까지 최소 이동 횟수. 불가능하면 -1.",
+    "signal": "\"이동 횟수의 최솟값\" + 가진 열쇠에 따라 갈 수 있는 곳이 바뀜 → 상태에 열쇠 묶음을 더한 BFS.",
+    "graph": "(x, y, 가진 열쇠 6개의 묶음) = 노드. 열쇠 6개 → 묶음 2⁶ = 64가지.",
+    "state": "boolean visited[N][M][64] — 열쇠를 비트 6개짜리 정수 하나로(a = 1, b = 2, c = 4 …).",
+    "size": "상태 ≤ 50×50×64 = 16만, 4방향 → 약 64만 번. 넉넉.",
+    "changes": "큐에 (x, y, keys) 를 넣어요. 열쇠 칸이면 keys | (1 << (c - 'a')), 문 칸이면 (keys & (1 << (c - 'A'))) != 0 일 때만 지나가요.",
+    "traps": [
+     "열쇠를 주운 뒤에는 같은 칸이라도 새 상태예요. 도장이 [x][y] 뿐이면 열쇠를 주우러 갔다 오는 길이 막혀요.",
+     "출구가 여러 개일 수 있어요. 처음 닿는 출구에서 바로 끝내요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N·M·64) · 메모리 O(N·M·64)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    int n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n    char[][] map = new char[n][];\n    int sx = 0, sy = 0;\n    for (int i = 0; i < n; i++) {\n      map[i] = br.readLine().trim().toCharArray();\n      for (int j = 0; j < m; j++) {\n        if (map[i][j] == '0') { sx = i; sy = j; } // 민식이 출발 위치\n      }\n    }\n\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    // 열쇠 6개를 비트로: keys 의 i번째 비트가 1 이면 'a'+i 열쇠 보유\n    boolean[][][] visited = new boolean[n][m][64];\n\n    Queue<int[]> q = new ArrayDeque<>(); // {x, y, 열쇠 비트, 이동 횟수}\n    q.add(new int[]{sx, sy, 0, 0});\n    visited[sx][sy][0] = true;\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int x = cur[0], y = cur[1], keys = cur[2], dist = cur[3];\n      if (map[x][y] == '1') { // 출구에 처음 닿은 순간이 최소 이동\n        System.out.println(dist);\n        return;\n      }\n      for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n        char c = map[nx][ny];\n        if (c == '#') continue;\n        if (c >= 'A' && c <= 'F' && (keys & (1 << (c - 'A'))) == 0) continue; // 맞는 열쇠가 없는 문\n        int nkeys = keys;\n        if (c >= 'a' && c <= 'f') nkeys = keys | (1 << (c - 'a')); // 열쇠 줍기\n        if (visited[nx][ny][nkeys]) continue;\n        visited[nx][ny][nkeys] = true;\n        q.add(new int[]{nx, ny, nkeys, dist + 1});\n      }\n    }\n    System.out.println(-1);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "boj1939",
+    "site": "백준",
+    "num": "1939",
+    "title": "중량제한",
+    "url": "https://www.acmicpc.net/problem/1939",
+    "type": "이분 탐색 + BFS",
+    "limit": "1초 · 128MB",
+    "stat": "맞힌 사람 8,501 · 정답 비율 27.3%",
+    "source": "",
+    "summary": "다리마다 견딜 수 있는 무게가 있을 때, 두 공장 사이를 한 번에 옮길 수 있는 최대 무게.",
+    "signal": "\"옮길 수 있는 최댓값\" + 무게 W 가 정해지면 \"갈 수 있나?\"는 BFS 로 바로 확인 → 답을 이분 탐색.",
+    "graph": "섬 = 노드, 다리 = 무게가 달린 선. W 를 정하면 무게 ≥ W 인 다리만 쓰는 그래프.",
+    "state": "boolean visited[N+1] — 이분 탐색 한 번마다 새로.",
+    "size": "무게 범위 1 ~ 10억 → 이분 탐색 약 30번 × BFS (섬 1만 + 다리 10만 × 2) → 약 600만 번. 1초 안에 들어와요. 무게를 하나씩 다 시험하면 10억 번 × BFS 라 불가능.",
+    "changes": "BFS 를 boolean canGo(W) 함수로 감싸고, if (!visited[next]) 에 \"그 다리 무게 ≥ W\" 조건을 더해요. 바깥에서 lo/hi 로 W 를 반씩 줄여요.",
+    "traps": [
+     "같은 두 섬 사이에 다리가 여러 개 있을 수 있어요(리스트에 다 넣으면 괜찮아요).",
+     "이분 탐색 경계: 가능하면 lo = mid + 1, 불가능하면 hi = mid - 1, 답은 마지막으로 가능했던 mid.",
+     "다른 풀이: 무게가 큰 다리부터 이어 붙이는 유니온 파인드, 최대 병목 다익스트라."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O((N + M) · log C) · 메모리 O(N + M)   (C = 최대 중량 1e9)\npublic class Main {\n  static int n;\n  static List<int[]>[] graph; // graph[a] 안에 {b, 중량제한}\n\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    StringTokenizer st = new StringTokenizer(br.readLine());\n    n = Integer.parseInt(st.nextToken());\n    int m = Integer.parseInt(st.nextToken());\n    graph = new ArrayList[n + 1];\n    for (int i = 1; i <= n; i++) graph[i] = new ArrayList<>();\n    int maxC = 0;\n    for (int i = 0; i < m; i++) {\n      st = new StringTokenizer(br.readLine());\n      int a = Integer.parseInt(st.nextToken());\n      int b = Integer.parseInt(st.nextToken());\n      int c = Integer.parseInt(st.nextToken());\n      graph[a].add(new int[]{b, c});\n      graph[b].add(new int[]{a, c});\n      maxC = Math.max(maxC, c);\n    }\n    st = new StringTokenizer(br.readLine());\n    int from = Integer.parseInt(st.nextToken());\n    int to = Integer.parseInt(st.nextToken());\n    int lo = 1, hi = maxC, answer = 0;\n    while (lo <= hi) {\n      int mid = lo + (hi - lo) / 2; // 이 무게를 실어도 갈 수 있을까?\n      if (canGo(from, to, mid)) {\n        answer = mid; // 된다 → 더 무겁게 시도\n        lo = mid + 1;\n      } else {\n        hi = mid - 1; // 안 된다 → 더 가볍게\n      }\n    }\n    System.out.println(answer);\n  }\n\n  // 중량제한 >= w 인 다리만 써서 from 에서 to 로 갈 수 있는지 BFS\n  static boolean canGo(int from, int to, int w) {\n    boolean[] visited = new boolean[n + 1];\n    Queue<Integer> q = new ArrayDeque<>();\n    q.add(from);\n    visited[from] = true;\n    while (!q.isEmpty()) {\n      int v = q.poll();\n      if (v == to) return true;\n      for (int[] e : graph[v]) {\n        if (e[1] >= w && !visited[e[0]]) { // 버틸 수 있는 다리만 건넌다\n          q.add(e[0]);\n          visited[e[0]] = true;\n        }\n      }\n    }\n    return false;\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "pg1844",
+    "site": "프로그래머스",
+    "num": "1844",
+    "title": "게임 맵 최단거리",
+    "url": "https://school.programmers.co.kr/learn/courses/30/lessons/1844",
+    "type": "격자 최단 거리",
+    "limit": "함수 구현",
+    "stat": "분류: 깊이/너비 우선 탐색(DFS/BFS)",
+    "source": "",
+    "summary": "n×m 게임 맵(1 길, 0 벽)에서 왼쪽 위에서 오른쪽 아래까지 지나는 칸 수의 최솟값. 못 가면 -1.",
+    "signal": "백준 2178 과 같은 신호 — \"가장 빠르게 도착\" + 동서남북 한 칸.",
+    "graph": "칸 = 노드, 동서남북 = 선.",
+    "state": "int dist[n][m].",
+    "size": "칸 ≤ 100×100 = 1만 → 약 4만 번.",
+    "changes": "2178 과 같아요. 입력 대신 maps 배열을 받고, 도착 dist 가 0 이면 -1 을 돌려줘요.",
+    "traps": [
+     "도착하지 못하는 경우 -1 을 꼭 돌려줘요(2178 은 항상 도착 가능, 여기는 아님).",
+     "효율성 테스트가 있어서 DFS 로 모든 길을 보면 시간 초과가 나요."
+    ],
+    "java": "import java.util.*;\n\n// 시간 O(n·m) · 메모리 O(n·m)\nclass Solution {\n  public int solution(int[][] maps) {\n    int n = maps.length, m = maps[0].length;\n    int[] dx = {-1, 1, 0, 0};\n    int[] dy = {0, 0, -1, 1};\n    int[][] dist = new int[n][m]; // 0 이면 아직 안 간 칸\n\n    Queue<int[]> q = new ArrayDeque<>();\n    q.add(new int[]{0, 0});\n    dist[0][0] = 1; // 시작 칸도 센다\n    while (!q.isEmpty()) {\n      int[] cur = q.poll();\n      int x = cur[0], y = cur[1];\n      for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n        if (maps[nx][ny] == 0 || dist[nx][ny] != 0) continue; // 벽이거나 이미 방문\n        dist[nx][ny] = dist[x][y] + 1;\n        q.add(new int[]{nx, ny});\n      }\n    }\n    return dist[n - 1][m - 1] == 0 ? -1 : dist[n - 1][m - 1]; // 못 갔으면 -1\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   },
+   {
+    "id": "pg43163",
+    "site": "프로그래머스",
+    "num": "43163",
+    "title": "단어 변환",
+    "url": "https://school.programmers.co.kr/learn/courses/30/lessons/43163",
+    "type": "숫자·상태 바꾸기 최소 횟수",
+    "limit": "함수 구현",
+    "stat": "분류: 깊이/너비 우선 탐색(DFS/BFS)",
+    "source": "",
+    "summary": "한 번에 한 글자만 바꿔 단어 목록 안의 단어로만 갈 수 있을 때, begin 에서 target 까지 최소 몇 번 만에 가나. 못 가면 0.",
+    "signal": "\"가장 짧은 변환 과정\" + 한 번에 한 글자 → 단어를 노드로 보는 BFS.",
+    "graph": "단어 = 노드, 한 글자만 다른 단어끼리 = 선.",
+    "state": "int step[words.length] (-1 = 아직).",
+    "size": "단어 ≤ 50개, 길이 ≤ 10 → 모든 쌍 비교 50×50×10 = 2.5만 번.",
+    "changes": "노드 번호 대신 단어 인덱스를 큐에 넣고, 이웃은 \"한 글자만 다른 단어\"로 그때그때 찾아요.",
+    "traps": [
+     "target 이 words 에 없으면 바로 0 이에요.",
+     "DFS 로 모든 경로를 다 보는 풀이도 통과하지만, 최소 횟수는 처음 닿는 순간이 답인 BFS 가 정석이에요."
+    ],
+    "java": "import java.util.*;\n\n// 시간 O(W² · L) · 메모리 O(W)   (W = 단어 수, L = 단어 길이)\nclass Solution {\n  public int solution(String begin, String target, String[] words) {\n    int w = words.length;\n    String[] all = Arrays.copyOf(words, w + 1);\n    all[w] = begin; // begin 을 마지막 번호(w)의 정점으로 추가\n\n    int[] dist = new int[w + 1];\n    Arrays.fill(dist, -1); // -1 = 아직 안 간 단어\n\n    Queue<Integer> q = new ArrayDeque<>();\n    q.add(w);\n    dist[w] = 0;\n    while (!q.isEmpty()) {\n      int v = q.poll();\n      if (all[v].equals(target)) return dist[v]; // 처음 만난 순간이 최소 단계\n      for (int next = 0; next < w; next++) {\n        if (dist[next] == -1 && oneDiff(all[v], all[next])) { // 한 글자만 다르면 간선\n          dist[next] = dist[v] + 1;\n          q.add(next);\n        }\n      }\n    }\n    return 0; // 변환할 수 없음\n  }\n\n  static boolean oneDiff(String a, String b) {\n    int diff = 0;\n    for (int i = 0; i < a.length(); i++) {\n      if (a.charAt(i) != b.charAt(i)) diff++;\n    }\n    return diff == 1;\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)"
+   }
+  ],
+  "problemSetAsOf": "2026-12-03 문제 페이지 기준 (제한·통계)"
+ },
+ "complexity": {
+  "best": "O(V+E)",
+  "avg": "O(V+E)",
+  "worst": "O(V+E)",
+  "mem": "O(V)",
+  "chip": "O(V+E) · 메모리 O(V)",
+  "work": {
+   "expr": "V+2E",
+   "value": 26
+  },
+  "story": [
+   "이 그림에는 노드 8개, 선 9개가 있어요.",
+   "1번에서 8개 모두에 갈 수 있고, 노드는 줄에서 딱 한 번씩 나와요. 그래서 8번이에요.",
+   "선은 양 끝 노드에서 한 번씩 살펴봐요. 그래서 9 × 2 = 18번이에요.",
+   "모두 합치면 26번이에요.",
+   "노드와 선이 2배가 되면, 할 일도 약 2배가 돼요.",
+   "이걸 O(V+E)라고 써요. V는 노드 수, E는 선(간선) 수예요.",
+   "운이 좋든 나쁘든 똑같아요.",
+   "기억할 것은 노드마다 도장 하나뿐이라 메모리는 O(V)예요."
+  ],
+  "ntable": {
+   "expr": "V + 2E",
+   "sparse": {
+    "head": [
+     "노드 수",
+     "선이 적은 그래프 (선 = 노드 × 2): 할 일",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "V": 1000,
+      "E": 2000,
+      "work": 5000,
+      "n": "천 개",
+      "text": "약 5천 번",
+      "time": "0.00005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 5e-05
+     },
+     {
+      "V": 10000,
+      "E": 20000,
+      "work": 50000,
+      "n": "1만 개",
+      "text": "약 5만 번",
+      "time": "0.0005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.0005
+     },
+     {
+      "V": 100000,
+      "E": 200000,
+      "work": 500000,
+      "n": "10만 개",
+      "text": "약 50만 번",
+      "time": "0.005초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.005
+     },
+     {
+      "V": 1000000,
+      "E": 2000000,
+      "work": 5000000,
+      "n": "100만 개",
+      "text": "약 500만 번",
+      "time": "0.05초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.05
+     }
+    ],
+    "formulas": [
+     "할 일 = V + 2E",
+     "E = 2V → 5V",
+     "시간 = 할 일 ÷ 10^8"
+    ]
+   },
+   "dense": {
+    "head": [
+     "노드 수",
+     "선이 꽉 찬 그래프 (모든 노드끼리 선): 할 일",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "V": 1000,
+      "E": 499500,
+      "work": 1000000,
+      "n": "천 개",
+      "text": "약 100만 번",
+      "time": "0.01초",
+      "icon": "✓",
+      "word": "넉넉",
+      "sec": 0.01
+     },
+     {
+      "V": 10000,
+      "E": 49995000,
+      "work": 100000000,
+      "n": "1만 개",
+      "text": "약 1억 번",
+      "time": "1초",
+      "icon": "△",
+      "word": "아슬아슬",
+      "sec": 1
+     },
+     {
+      "V": 100000,
+      "E": 4999950000,
+      "work": 10000000000,
+      "n": "10만 개",
+      "text": "약 100억 번",
+      "time": "100초",
+      "icon": "✕",
+      "word": "초과",
+      "sec": 100
+     }
+    ],
+    "formulas": [
+     "할 일 = V + 2E",
+     "E = V(V−1)/2 → V²",
+     "시간 = 할 일 ÷ 10^8",
+     "boolean[10^4][10^4] ≈ 100 MB"
+    ]
+   },
+   "memo": "선이 꽉 찬 그래프를 표(2차원 배열)로 저장하면, 노드 1만 개일 때 약 100MB가 필요해요."
+  }
+ }
+}

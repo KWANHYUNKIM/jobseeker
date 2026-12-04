@@ -1,0 +1,160 @@
+{
+ "kind": "graph",
+ "algo": "dijkstra",
+ "title": "다익스트라 — 가까운 곳부터 확정",
+ "kicker": "코테 알고리즘 3/9 · Java",
+ "scene": {
+  "type": "graph",
+  "directed": true,
+  "viewBox": [
+   0,
+   -12,
+   340,
+   270
+  ],
+  "r": 18,
+  "levelLabels": [],
+  "nodes": [
+   {
+    "id": 1,
+    "x": 30,
+    "y": 130,
+    "level": 0
+   },
+   {
+    "id": 2,
+    "x": 125,
+    "y": 40,
+    "level": 0
+   },
+   {
+    "id": 3,
+    "x": 190,
+    "y": 130,
+    "level": 0
+   },
+   {
+    "id": 4,
+    "x": 125,
+    "y": 220,
+    "level": 0
+   },
+   {
+    "id": 5,
+    "x": 245,
+    "y": 220,
+    "level": 0
+   },
+   {
+    "id": 6,
+    "x": 305,
+    "y": 85,
+    "level": 0
+   }
+  ],
+  "edges": [
+   [
+    1,
+    2,
+    2
+   ],
+   [
+    1,
+    3,
+    5
+   ],
+   [
+    1,
+    4,
+    1
+   ],
+   [
+    2,
+    3,
+    3
+   ],
+   [
+    2,
+    4,
+    2
+   ],
+   [
+    3,
+    2,
+    3
+   ],
+   [
+    3,
+    6,
+    5
+   ],
+   [
+    4,
+    3,
+    3
+   ],
+   [
+    4,
+    5,
+    1
+   ],
+   [
+    5,
+    3,
+    1
+   ],
+   [
+    5,
+    6,
+    2
+   ]
+  ]
+ },
+ "meta": {
+  "V": 6,
+  "E": 11,
+  "opLabels": {
+   "pop": "꺼낸 횟수",
+   "check": "살펴본 칸·선"
+  },
+  "listLabel": "우선순위 큐 (거리,노드)"
+ },
+ "options": [
+  {
+   "key": "pq",
+   "tab": "우선순위 큐 + 리스트",
+   "decl": "PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]);",
+   "find": "큐에서 한 번 꺼내기 — log(큐 크기)",
+   "total": "O(E log V)",
+   "mem": "O(V + E) — 리스트에 선 E개, 큐에 쪽지 최대 E장",
+   "trait": "선이 적은 그래프(대부분의 코테)에서 빨라요. 같은 노드 쪽지가 여러 장 들어가니 낡은 쪽지 건너뛰기가 꼭 필요해요."
+  },
+  {
+   "key": "array",
+   "tab": "배열 + 행렬",
+   "decl": "int[][] g = new int[n + 1][n + 1]; boolean[] done = new boolean[n + 1];",
+   "find": "라운드마다 V칸을 다 훑어 가장 가까운 노드 찾기",
+   "total": "O(V²)",
+   "mem": "O(V²) — 노드 1만 개면 int 약 400MB",
+   "trait": "큐가 없어 코드가 단순하고, 선이 꽉 찬 그래프(E ≈ V²)에선 오히려 빨라요. 노드가 수천 개를 넘으면 시간·메모리가 모두 부족해요."
+  }
+ ],
+ "variants": [
+  {
+   "struct": "pq",
+   "sorted": null,
+   "file": "Dijkstra.java"
+  },
+  {
+   "struct": "array",
+   "sorted": null,
+   "file": "DijkstraArray.java"
+  }
+ ],
+ "index": {
+  "name": "다익스트라",
+  "line": "가장 가까운 곳부터 거리 확정",
+  "group": "shortest"
+ },
+ "legacySolutions": "legacy/sol_dijkstra/run.sh"
+}

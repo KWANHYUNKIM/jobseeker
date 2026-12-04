@@ -1,0 +1,59 @@
+{
+ "_note": "어떻게 나왔나 — 갈래(group)마다 '앞 방법의 불편 → 떠올린 생각 → 남은 불편(다음으로)'. order = 배우는 순서(생각의 흐름), year = 처음 기록된 해(출처가 그 해를 말할 때만). 사실(누가·언제)은 src 링크가 그렇게 말하는 것만 쓴다. algo-engine 이 갈래에 새 주제를 더할 때 여기에도 한 칸을 더한다(PROMPT.md 6-2).",
+ "groups": {
+  "sort": {
+   "title": "정렬은 이렇게 나왔어요",
+   "lead": "배우는 순서(쉬운 것 → 빠른 것)와 실제로 나온 해는 달라요. 병합 정렬(1945)이 버블 정렬(1956 기록)보다 먼저예요. 아래는 '앞 방법의 어떤 불편을 고치려다 다음 생각이 나왔나'를 이어 본 흐름이에요.",
+   "items": [
+    {
+     "key": "bubble", "name": "버블 정렬", "year": 1956,
+     "who": "에드워드 H. 프렌드의 1956년 논문에 '교환 정렬'로 실렸어요. '버블'이라는 이름은 뒤에 케네스 아이버슨이 붙였어요.",
+     "problem": "초기 컴퓨터는 기억할 수 있는 칸이 아주 적었어요. 따로 칸을 더 쓰지 않고 정렬해야 했어요.",
+     "idea": "옆 칸끼리만 비교해서 큰 쪽을 뒤로 보내요. 한 바퀴 돌면 가장 큰 수가 거품처럼 맨 끝으로 떠올라요.",
+     "limit": "뒤집힌 쌍 하나마다 한 번씩 바꿔야 해요. 바꾸기가 n²/4 번쯤으로 너무 많아요.",
+     "src": [{"label": "Wikipedia — Bubble sort (History)", "url": "https://en.wikipedia.org/wiki/Bubble_sort"}]
+    },
+    {
+     "key": "selection", "name": "선택 정렬", "year": null,
+     "who": "처음 만든 사람이나 해는 분명한 기록이 없어요.",
+     "problem": "버블은 바꾸기가 너무 많아요. 값을 옮겨 쓰는 일이 비교보다 비쌀 때가 많아요.",
+     "idea": "한 바퀴에 가장 작은 수를 '찾기만' 하고, 끝에서 딱 한 번만 바꿔요. 바꾸기가 n−1 번으로 줄어요.",
+     "limit": "이미 정렬된 입력이 와도 비교는 n²/2 번 그대로예요. 입력이 좋든 나쁘든 똑같이 느려요.",
+     "src": [{"label": "Wikipedia — Selection sort", "url": "https://en.wikipedia.org/wiki/Selection_sort"}]
+    },
+    {
+     "key": "insertion", "name": "삽입 정렬", "year": null,
+     "who": "처음 만든 사람이나 해는 분명한 기록이 없어요. 손에 든 카드를 정리하는 방법과 같아요.",
+     "problem": "선택 정렬은 거의 정렬된 입력에서도 처음부터 다 비교해요.",
+     "idea": "앞쪽은 늘 정렬된 상태로 두고, 새 수를 알맞은 자리에 끼워 넣어요. 거의 정렬된 입력이면 거의 n 번 만에 끝나요.",
+     "limit": "무작위 입력이면 여전히 n² 이에요. 수가 10배 많아지면 일이 100배가 돼요(n² 의 벽).",
+     "src": [{"label": "Wikipedia — Insertion sort", "url": "https://en.wikipedia.org/wiki/Insertion_sort"}]
+    },
+    {
+     "key": "merge", "name": "병합 정렬", "year": 1945,
+     "who": "존 폰 노이만이 1945년에 만들었어요.",
+     "problem": "n² 정렬은 수가 많아지면 감당이 안 돼요.",
+     "idea": "반으로 나누고, 반쪽을 각각 정렬한 뒤, 정렬된 두 줄을 앞에서부터 합쳐요. 나누기가 log n 층이라 전체가 n log n 이에요.",
+     "limit": "합칠 때 n 칸짜리 임시 배열이 더 필요해요.",
+     "src": [{"label": "Wikipedia — Merge sort", "url": "https://en.wikipedia.org/wiki/Merge_sort"}]
+    },
+    {
+     "key": "quick", "name": "퀵 정렬", "year": 1959,
+     "who": "토니 호어가 1959년에 만들고 1961년에 발표했어요. 모스크바에서 기계 번역을 하다가, 러시아어 문장의 낱말을 사전에서 찾기 전에 정렬해야 해서 떠올렸어요.",
+     "problem": "병합 정렬은 빠르지만 n 칸이 더 필요해요.",
+     "idea": "기준값 하나를 골라 작은 수는 왼쪽, 큰 수는 오른쪽으로 제자리에서 나눠요. 나뉜 두 쪽에 같은 일을 되풀이해요. 칸을 거의 더 쓰지 않고 평균 n log n 이에요.",
+     "limit": "기준값을 잘못 고르면(정렬된 입력에서 맨 앞을 기준으로) 한쪽만 남아 n² 이 돼요. 그리고 '비교'로 정렬하는 한 n log n 보다 빠를 수는 없어요.",
+     "src": [{"label": "Wikipedia — Quicksort (History)", "url": "https://en.wikipedia.org/wiki/Quicksort"}]
+    },
+    {
+     "key": "counting", "name": "계수 정렬", "year": 1954,
+     "who": "해럴드 H. 수어드가 1954년 MIT 석사 논문에서 만들었어요.",
+     "problem": "두 수를 비교해서 정렬하면 평균적으로 n log n 번보다 적게 비교할 수 없어요(비교 정렬의 하한).",
+     "idea": "아예 비교하지 않아요. 값마다 몇 번 나왔는지 세어 두고, 작은 값부터 센 만큼 적어요. n + (값의 범위) 번이면 끝나요.",
+     "limit": "값의 범위가 작아야 해요. 범위가 10억이면 10억 칸이 필요해요.",
+     "src": [{"label": "Wikipedia — Counting sort", "url": "https://en.wikipedia.org/wiki/Counting_sort"}, {"label": "Wikipedia — Comparison sort (하한)", "url": "https://en.wikipedia.org/wiki/Comparison_sort"}]
+    }
+   ]
+  }
+ }
+}

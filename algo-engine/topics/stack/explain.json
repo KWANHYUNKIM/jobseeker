@@ -1,0 +1,776 @@
+{
+ "explain": {
+  "title": "스택이 뭔가요?",
+  "oneLine": "스택은 맨 위에서만 넣고(push) 맨 위에서만 빼는(pop) 통이에요. 나중에 넣은 것이 먼저 나와요(LIFO, Last In First Out).",
+  "analogy": "식판을 쌓아 둔 통을 떠올려 봐요. 새 식판은 맨 위에 올리고, 가져갈 때도 맨 위에서 집어요. 맨 밑 식판을 꺼내려면 위의 것을 다 치워야 해요. 그래서 '가장 최근에 놓은 것'만 바로 만질 수 있어요. 이 화면은 그 통으로 '오큰수'를 구해요. 오큰수는 내 오른쪽에서 처음 만나는, 나보다 큰 수예요. 아직 짝을 못 찾은 수를 통에 쌓아 두고, 더 큰 수가 오면 위에서부터 꺼내며 답을 적어요.",
+  "steps": [
+   {
+    "text": "답 칸 ans 를 모두 -1(못 찾음)로 채우고, 스택으로 쓸 int 배열 st 와 top(든 개수)을 준비해요. top 은 '다음에 넣을 자리'이기도 해요.",
+    "lines": "7–10"
+   },
+   {
+    "text": "왼쪽부터 한 칸씩 i 를 봐요.",
+    "lines": "12"
+   },
+   {
+    "text": "스택 맨 위 칸의 수가 a[i] 보다 작으면, 그 칸의 오큰수는 a[i] 예요. 꺼내서(pop) 답을 적어요. 맨 위가 a[i] 이상이 될 때까지(또는 빌 때까지) 되풀이해요.",
+    "lines": "13–16"
+   },
+   {
+    "text": "멈추면 i 를 맨 위에 넣어요(push). 그래서 스택은 늘 위로 갈수록 작은 수가 쌓여요. 이런 스택을 '단조 스택'이라고 불러요(한쪽으로만 커지거나 작아진다는 뜻).",
+    "lines": "17"
+   },
+   {
+    "text": "끝까지 남은 번호는 오른쪽에 더 큰 수가 없던 칸이라 -1 그대로예요. 답과 남은 스택을 출력해요.",
+    "lines": "20–23"
+   }
+  ],
+  "why": "스택에는 '아직 더 큰 수를 못 만난 칸'만 남아요. 어떤 수 x 가 들어오면, x 보다 작은 칸들은 x 가 바로 첫 번째 큰 수예요. 그 칸들은 모두 맨 위에 모여 있어요. 위로 갈수록 작게 쌓여 있으니까요. 그래서 위에서부터 꺼내다가 x 이상인 칸을 만나면 그 밑은 볼 필요가 없어요. 번호마다 딱 한 번 들어가고 많아야 한 번 나오니, 전체 일이 n 에 비례해요.",
+  "pitfalls": [
+   "빈 스택에서 pop·peek 하면 터져요. 배열은 top > 0, ArrayDeque 는 !isEmpty() 를 꼭 먼저 봐요(ArrayDeque.pop 은 비었으면 NoSuchElementException, Stack.pop 은 EmptyStackException).",
+   "값 대신 번호(i)를 넣어야 답 칸을 찾아 적을 수 있어요. 값만 넣으면 '어느 칸의 답인지'를 잃어요.",
+   "ArrayDeque 를 그대로 출력하면 맨 위부터 찍혀요([7, 6]). 배열·Stack 은 바닥부터예요([6, 7]). 순서가 필요한 답이면 직접 꺼내며 찍어요.",
+   "Deque<Integer> 의 peek() 끼리 == 로 비교하면 128 이상에서 틀려요(Integer 상자 비교). int 로 꺼내서 비교하거나 equals 를 써요.",
+   "배열 스택의 크기는 '동시에 들어갈 수 있는 최대 개수'로 잡아요. 오큰수는 n, 괄호는 문자열 길이예요.",
+   "'같으면 꺼내나?'를 문제대로 정해요. 오큰수는 '큰 수'라서 < 일 때만 꺼내요. <= 로 쓰면 같은 수가 답이 돼요."
+  ],
+  "keywords": [
+   {
+    "kw": "괄호 · 짝이 맞는지 · 올바른 괄호 문자열",
+    "then": "여는 것은 넣고, 닫는 것이 오면 맨 위와 짝을 맞춰 빼요. 괄호가 한 종류뿐이면 스택 대신 개수 하나로 세도 돼요."
+   },
+   {
+    "kw": "가장 최근 · 마지막에 넣은 것부터 · 되돌리기",
+    "then": "나중에 들어온 것이 먼저 나가는 LIFO 예요. 스택이에요."
+   },
+   {
+    "kw": "오른쪽(왼쪽)에서 처음 만나는 더 큰(작은) 수",
+    "then": "단조 스택이에요. 짝을 못 찾은 번호를 쌓고, 더 큰 수가 오면 위에서부터 꺼내 답을 적어요. O(n)."
+   },
+   {
+    "kw": "보이는 건물 · 신호를 받는 탑 · 가격이 떨어지지 않은 기간",
+    "then": "'나보다 큰(작은) 첫 상대'를 찾는 말이에요. 단조 스택으로 이중 for 를 O(n)으로 바꿔요."
+   },
+   {
+    "kw": "후위 표기식 · 계산기 · 연산자 우선순위",
+    "then": "수는 쌓고, 연산자가 오면 두 개를 꺼내 계산해 다시 쌓아요. 중위식은 연산자 스택으로 후위식으로 먼저 바꿔요."
+   },
+   {
+    "kw": "push · pop · top · size · empty 명령",
+    "then": "스택 구현 문제예요. 배열과 top 하나로 충분해요."
+   },
+   {
+    "kw": "1부터 차례로 넣으며 만들 수 있나 · 넣고 빼는 순서",
+    "then": "스택을 실제로 흉내 내요(시뮬레이션). 맨 위가 원하는 수가 아니면 불가능이에요."
+   },
+   {
+    "kw": "주의 — 먼저 온 순서대로 · 줄 서기 · 양쪽 끝 · 가장 작은 것부터",
+    "then": "먼저 온 것이 먼저 나가면 큐(FIFO), 앞뒤 양쪽에서 넣고 빼면 덱, '가장 작은(큰) 것부터 꺼내기'는 우선순위 큐(힙)예요. 스택이 아니에요."
+   }
+  ],
+  "types": [
+   {
+    "name": "스택 명령 구현",
+    "how": "배열 + top, 빈 스택이면 -1",
+    "problems": [
+     "백준 10828 스택"
+    ]
+   },
+   {
+    "name": "괄호 짝 맞추기",
+    "how": "여는 괄호 push, 닫는 괄호 pop. 한 종류면 개수로 세기",
+    "problems": [
+     "백준 9012 괄호",
+     "프로그래머스 올바른 괄호",
+     "백준 4949 균형잡힌 세상"
+    ]
+   },
+   {
+    "name": "넣고 빼는 순서 흉내",
+    "how": "규칙대로 실제로 넣고 빼 보며 막히는지 확인",
+    "problems": [
+     "백준 1874 스택 수열"
+    ]
+   },
+   {
+    "name": "단조 스택(다음 큰 수)",
+    "how": "짝 못 찾은 번호를 쌓고, 큰 수가 오면 꺼내며 답 적기",
+    "problems": [
+     "백준 17298 오큰수",
+     "백준 2493 탑",
+     "프로그래머스 주식가격"
+    ]
+   },
+   {
+    "name": "수식 계산",
+    "how": "수는 push, 연산자는 두 개 pop → 계산 → push",
+    "problems": [
+     "백준 1935 후위 표기식2",
+     "백준 1918 후위 표기식"
+    ]
+   },
+   {
+    "name": "히스토그램 넓이",
+    "how": "높이가 오름차순인 단조 스택, 꺼낼 때 그 막대가 만드는 넓이 계산",
+    "problems": [
+     "백준 6549 히스토그램에서 가장 큰 직사각형"
+    ]
+   }
+  ],
+  "combos": [
+   {
+    "name": "단조 스택",
+    "when": "'오른쪽(왼쪽)에서 처음 만나는 더 큰(작은) 수'를 칸마다 구할 때",
+    "effect": "칸마다 오른쪽을 다시 훑는 이중 for O(n²) → 번호를 쌓고 꺼내기 O(n). 백준 17298(n = 100만, 줄어드는 수열): 약 5,000억 번 → 약 400만 번"
+   },
+   {
+    "name": "번호(index)를 쌓기",
+    "when": "답이 '거리·기간·몇 칸 뒤'일 때",
+    "effect": "값만 쌓으면 위치를 다시 찾느라 O(n) 씩 더 들어 O(n²) → 번호를 쌓으면 꺼낼 때 i − j 로 바로 O(1). 전체 O(n)"
+   },
+   {
+    "name": "히스토그램 + 단조 스택",
+    "when": "막대 그래프에서 가장 큰 직사각형",
+    "effect": "막대마다 양옆으로 넓혀 보면 O(n²) → 꺼내는 순간 넓이를 재면 O(n). n = 10만이면 약 50억 번 → 약 40만 번"
+   },
+   {
+    "name": "후위 표기 + 스택",
+    "when": "괄호·우선순위가 있는 식 계산",
+    "effect": "가장 먼저 할 연산을 매번 식 전체에서 찾으면 O(L²) → 스택으로 후위식으로 바꾸고 한 번 훑어 계산 O(L)"
+   },
+   {
+    "name": "괄호 한 종류 → 개수 세기",
+    "when": "괄호가 '(' ')' 한 종류뿐일 때",
+    "effect": "시간은 O(n) 그대로, 메모리가 스택 O(n) → 정수 하나 O(1)"
+   }
+  ],
+  "problemSet": [
+   {
+    "id": "boj10828",
+    "site": "백준",
+    "num": "10828",
+    "title": "스택",
+    "url": "https://www.acmicpc.net/problem/10828",
+    "type": "스택 명령 구현",
+    "limit": "0.5초(추가 시간 없음) · 256MB",
+    "stat": "맞힌 사람 90,787 · 정답 비율 39.3%",
+    "source": "",
+    "summary": "push·pop·size·empty·top 다섯 가지 명령을 차례로 처리하는 정수 스택을 만든다. 비어 있을 때 pop·top 은 -1 을 낸다.",
+    "signal": "명령 이름이 그대로 스택 연산이에요. '가장 위에 있는 정수' → 맨 위에서만 넣고 빼요.",
+    "graph": "명령 한 줄 = 스택 연산 한 번. 맨 위 하나만 보면 돼요.",
+    "state": "int st[N] + top. 넣는 값은 1 ~ 10만이라 int 로 충분해요.",
+    "size": "명령 ≤ 1만 → 연산 1만 번. 아주 넉넉해요. 다만 시간 제한이 0.5초라 출력 1만 줄을 println 으로 하나씩 하기보다 StringBuilder 에 모아 한 번에 내요.",
+    "changes": "오큰수 대신 명령을 읽어 switch 로 나눠요. pop·top 앞에 top == 0 이면 -1.",
+    "traps": [
+     "빈 스택에서 pop·top 이 -1 인 걸 빼먹으면 배열 밖(st[-1])을 읽어 터져요.",
+     "top 명령은 보기만 하고 빼지 않아요. pop 과 헷갈리지 않게 해요.",
+     "명령이 N개라 스택 칸도 N개면 넘치지 않아요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N) · 메모리 O(N)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int n = Integer.parseInt(br.readLine().trim());\n    int[] st = new int[n]; // 명령이 N개라 많아야 N개 들어간다\n    int top = 0;\n    StringBuilder sb = new StringBuilder();\n    for (int k = 0; k < n; k++) {\n      StringTokenizer tk = new StringTokenizer(br.readLine());\n      String cmd = tk.nextToken();\n      switch (cmd) {\n        case \"push\" -> st[top++] = Integer.parseInt(tk.nextToken());\n        case \"pop\" -> sb.append(top == 0 ? -1 : st[--top]).append('\\n'); // 비었으면 -1\n        case \"size\" -> sb.append(top).append('\\n');\n        case \"empty\" -> sb.append(top == 0 ? 1 : 0).append('\\n');\n        default -> sb.append(top == 0 ? -1 : st[top - 1]).append('\\n'); // top: 보기만, 빼지 않는다\n      }\n    }\n    System.out.print(sb);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "스택을 구현한 다음",
+       "means": "스택을 직접 만들라는 말이 문제에 그대로 있어요. 접시 더미처럼 위에만 올리고 위에서만 빼는 통이에요."
+      },
+      {
+       "said": "가장 위에 있는 정수를 빼고",
+       "means": "빼는 건 늘 맨 위 하나예요. 마지막에 넣은 것이 먼저 나오니 배열 끝 칸(top)만 보면 돼요."
+      },
+      {
+       "said": "정수가 없는 경우에는 -1",
+       "means": "빈 통에서 빼라는 명령도 와요. top 이 0 인지 먼저 봐야 배열 밖을 안 읽어요."
+      },
+      {
+       "said": "N (1 ≤ N ≤ 10,000)",
+       "means": "명령이 많아야 1만 개라 배열 칸도 1만 개면 절대 안 넘쳐요. 명령마다 O(1) 이면 1만 번이에요."
+      },
+      {
+       "said": "0.5 초 (추가 시간 없음)",
+       "means": "시간이 보통의 절반이에요. 계산은 가볍지만 출력 1만 줄은 StringBuilder 에 모아 한 번에 내요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "큐(ArrayDeque.poll)",
+       "why": "큐는 먼저 넣은 것이 먼저 나와요. 예제 1 에서 push 1, push 2 뒤의 top 은 2 인데 큐는 1 을 내서 틀려요."
+      },
+      {
+       "algo": "java.util.Stack",
+       "why": "답은 맞아요. 하지만 수 1만 개를 상자(Integer)에 담고 명령마다 잠금(동기화)을 거쳐요. 0.5초 문제에선 int 배열 + top 이 가볍고 확실해요."
+      }
+     ],
+     "so": "명령 이름이 그대로 스택 연산이고(위에서만 넣고 빼기), 명령이 1만 개뿐이라 칸 1만 개 int 배열 + top 하나로 충분해요. 빈 통 확인만 빼먹지 않으면 돼요.",
+     "map": [
+      {
+       "clue": "명령이 N개라 칸도 N개면 안 넘친다",
+       "lines": [
+        9,
+        9
+       ]
+      },
+      {
+       "clue": "push = 맨 위에 올리고 top 한 칸 위로",
+       "lines": [
+        16,
+        16
+       ]
+      },
+      {
+       "clue": "pop = 비었으면 -1, 아니면 맨 위를 뺀다",
+       "lines": [
+        17,
+        17
+       ]
+      },
+      {
+       "clue": "top = 보기만, 빼지 않는다",
+       "lines": [
+        20,
+        20
+       ]
+      },
+      {
+       "clue": "0.5초 — 출력을 모아 한 번에",
+       "lines": [
+        23,
+        23
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj9012",
+    "site": "백준",
+    "num": "9012",
+    "title": "괄호",
+    "url": "https://www.acmicpc.net/problem/9012",
+    "type": "괄호 짝 맞추기",
+    "limit": "1초 · 128MB",
+    "stat": "맞힌 사람 95,749 · 정답 비율 47.4%",
+    "source": "",
+    "summary": "'(' 와 ')' 로만 된 문자열 여러 개가 온다. 괄호가 바르게 짝지어졌으면 YES, 아니면 NO 를 줄마다 낸다.",
+    "signal": "'괄호 문자열' + '바르게 구성된' → 스택. 괄호가 한 종류라 개수만 세도 돼요.",
+    "graph": "'(' = push, ')' = pop. 빈 스택에서 pop 하거나, 끝났는데 남아 있으면 틀린 괄호예요.",
+    "state": "괄호가 한 종류뿐이라 스택에는 늘 '(' 만 쌓여요. 그래서 높이(depth) 정수 하나로 대신해요.",
+    "size": "문자열 길이 ≤ 50, 테스트 T 개 → T × 50 번. 아주 넉넉해요.",
+    "changes": "수 대신 글자를 한 칸씩 읽어요. 꺼낼 때 비교할 값이 없으니 st 배열을 depth 하나로 바꿔요.",
+    "traps": [
+     "중간에 depth 가 음수가 되는 순간 실패예요(예: '())(()'). 끝에 0 인지만 보면 이걸 놓쳐요.",
+     "끝났는데 depth > 0 이면 닫히지 않은 '(' 가 남은 거예요. 이것도 NO 예요.",
+     "줄 끝 공백이 섞여 올 수 있어 trim() 해 두면 안전해요."
+    ],
+    "java": "import java.io.*;\n\n// 시간 O(T × L) · 메모리 O(1)   (L = 문자열 길이)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int t = Integer.parseInt(br.readLine().trim());\n    StringBuilder sb = new StringBuilder();\n    while (t-- > 0) {\n      String s = br.readLine().trim();\n      int depth = 0; // 괄호 한 종류뿐이라 스택 대신 '쌓인 개수'만 센다\n      boolean ok = true;\n      for (char c : s.toCharArray()) {\n        if (c == '(') depth++;\n        else if (--depth < 0) { // 짝이 없는 ')' — 빈 스택에서 pop\n          ok = false;\n          break;\n        }\n      }\n      sb.append(ok && depth == 0 ? \"YES\" : \"NO\").append('\\n'); // 끝에 남은 '(' 도 실패\n    }\n    System.out.print(sb);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "‘(’ 와 ‘)’ 만으로 구성",
+       "means": "글자가 두 종류뿐이에요. 여는 것과 닫는 것이 짝을 이뤄야 하는 문제예요."
+      },
+      {
+       "said": "“(x)”도 VPS 가 된다",
+       "means": "괄호 안에 괄호가 겹쳐 들어가요. 가장 나중에 연 것을 가장 먼저 닫아야 하니 '나중에 넣은 게 먼저 나오는' 스택 모양이에요."
+      },
+      {
+       "said": "올바른 괄호 문자열(VPS)",
+       "means": "끝까지 읽는 동안 한 번도 짝 없는 ')' 가 나오면 안 되고, 끝났을 때 남은 '(' 도 없어야 해요."
+      },
+      {
+       "said": "길이는 2 이상 50 이하",
+       "means": "한 줄이 많아야 50글자예요. 글자마다 한 번씩만 보면 되니 아주 넉넉해요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "'(' 개수와 ')' 개수만 비교",
+       "why": "예제 2 의 \"())(()\" 는 3개 대 3개라 YES 로 잘못 내요. 중간에 ')' 가 먼저 나온 순간을 잡아야 해요."
+      },
+      {
+       "algo": "앞뒤 끝에서 짝 맞추기",
+       "why": "첫 글자와 끝 글자부터 안쪽으로 맞춰 보면 \"(()())((()))\" 의 세 번째 짝이 ')' 와 ')' 라 NO 가 나와요. 답은 YES 예요."
+      }
+     ],
+     "so": "괄호가 겹쳐 들어가니(나중에 연 것이 먼저 닫힘) 스택 문제예요. 그런데 괄호가 한 종류라 스택에는 늘 '(' 만 쌓이니 높이(depth) 정수 하나로 대신했어요.",
+     "map": [
+      {
+       "clue": "'(' = 하나 쌓기",
+       "lines": [
+        14,
+        14
+       ]
+      },
+      {
+       "clue": "')' = 하나 빼기, 뺄 게 없으면 실패",
+       "lines": [
+        15,
+        15
+       ]
+      },
+      {
+       "clue": "끝에 남은 '(' 가 없어야 YES",
+       "lines": [
+        20,
+        20
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "pg12909",
+    "site": "프로그래머스",
+    "num": "12909",
+    "title": "올바른 괄호",
+    "url": "https://school.programmers.co.kr/learn/courses/30/lessons/12909",
+    "type": "괄호 짝 맞추기",
+    "limit": "함수 구현",
+    "stat": "분류: 스택/큐",
+    "source": "",
+    "summary": "'(' 와 ')' 로만 된 문자열 s 가 바르게 짝지어졌으면 true, 아니면 false 를 돌려준다.",
+    "signal": "'열렸으면 반드시 짝지어 닫혀야' → 스택(여기선 개수 세기).",
+    "graph": "백준 9012 와 같은 구조예요. '(' 는 쌓고 ')' 는 하나 치워요.",
+    "state": "depth 정수 하나. 스택 객체를 만들 필요가 없어요.",
+    "size": "s 길이 ≤ 10만 → 10만 번. 넉넉해요. 다만 Stack<Character> 로 글자마다 상자를 만들면 같은 O(n) 이어도 효율성 테스트에서 느려질 수 있어요(일반적으로 알려진 이야기).",
+    "changes": "9012 의 반복문을 함수로 옮기고 YES/NO 대신 true/false 를 돌려줘요.",
+    "traps": [
+     "')' 로 시작하면 바로 false 예요. 개수만 마지막에 비교하면 ')(' 를 true 로 잘못 내요.",
+     "s.charAt(i) 를 쓰면 문자열을 복사하지 않아요(toCharArray 는 한 벌 복사).",
+     "끝에 depth == 0 을 꼭 확인해요('((' 는 false)."
+    ],
+    "java": "// 시간 O(n) · 메모리 O(1)\nclass Solution {\n  boolean solution(String s) {\n    int depth = 0; // 아직 안 닫힌 '(' 개수 = 스택 높이\n    for (int i = 0; i < s.length(); i++) {\n      if (s.charAt(i) == '(') depth++;\n      else if (--depth < 0) return false; // 닫을 '(' 가 없다\n    }\n    return depth == 0; // 다 닫혔어야 한다\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "열렸으면 반드시 짝지어서",
+       "means": "여는 괄호마다 닫는 짝이 있어야 해요. 가장 최근에 연 것과 짝을 지으니 스택 생각이에요."
+      },
+      {
+       "said": "\")()(\" 또는 \"(()(\"",
+       "means": "올바르지 않은 예예요. 첫 번째는 ')' 로 시작하고, 두 번째는 '(' 가 남아요. 두 가지 실패를 모두 잡아야 해요."
+      },
+      {
+       "said": "100,000 이하의 자연수",
+       "means": "글자가 10만 개예요. 한 번 훑는 O(n) 이면 10만 번이라 넉넉하고, 효율성 테스트도 이걸 봐요."
+      },
+      {
+       "said": "'(' 또는 ')' 로만 이루어져",
+       "means": "괄호가 한 종류라 스택에 늘 '(' 만 쌓여요. 개수 정수 하나로 스택을 대신할 수 있어요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "개수만 끝에서 비교",
+       "why": "\")()(\" 는 '(' 2개, ')' 2개라 true 를 내요. 답은 false 예요."
+      },
+      {
+       "algo": "\"()\" 를 지우기 반복(replace)",
+       "why": "\"(((…)))\" 처럼 5만 겹이면 5만 번 지우고 매번 문자열을 새로 만들어요. 10만 + 99,998 + … ≈ 25억 글자를 옮겨서 효율성에서 시간 초과예요."
+      }
+     ],
+     "so": "열면 반드시 닫아야(짝) + 겹친 괄호는 나중에 연 것부터 닫힘 = 스택이에요. 괄호가 한 종류뿐이라 depth 정수 하나로 10만 글자를 한 번에 훑었어요.",
+     "map": [
+      {
+       "clue": "'(' = 쌓기",
+       "lines": [
+        6,
+        6
+       ]
+      },
+      {
+       "clue": "닫을 '(' 가 없으면 바로 false",
+       "lines": [
+        7,
+        7
+       ]
+      },
+      {
+       "clue": "끝에 남은 게 없어야 true",
+       "lines": [
+        9,
+        9
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj1874",
+    "site": "백준",
+    "num": "1874",
+    "title": "스택 수열",
+    "url": "https://www.acmicpc.net/problem/1874",
+    "type": "넣고 빼는 순서 흉내",
+    "limit": "2초 · 128MB",
+    "stat": "맞힌 사람 59,337 · 정답 비율 40.1%",
+    "source": "",
+    "summary": "1 부터 n 까지 차례대로만 넣을 수 있는 스택으로 주어진 수열을 꺼내 만들 수 있는지 본다. 되면 넣기(+)·빼기(-) 순서를, 안 되면 NO 를 낸다.",
+    "signal": "'push 하는 순서는 오름차순' + '수열을 만들 수 있나' → 스택을 그대로 흉내 내요.",
+    "graph": "원하는 수가 나올 때까지 다음 수를 넣고, 맨 위가 원하는 수면 빼요. 맨 위가 아니면 그 수는 밑에 깔려서 영영 못 꺼내요.",
+    "state": "int st[n] + top + next(다음에 넣을 수). 출력할 +/- 는 StringBuilder 에 모아요.",
+    "size": "n ≤ 10만 → 수마다 넣기 한 번·빼기 한 번 = 20만 번. 넉넉해요. 출력이 최대 20만 줄이라 모아서 한 번에 내요.",
+    "changes": "a[i] 를 읽는 자리에 '원하는 수'를 읽고, while 조건을 next <= want 로 바꿔요. 맨 위 != want 면 NO.",
+    "traps": [
+     "NO 일 때는 그때까지 모은 +/- 를 찍으면 안 돼요. 그래서 다 성공한 뒤에 출력해요.",
+     "want 가 이미 넣은 수인데 맨 위가 아니면 NO 예요. 다시 넣을 수 없어요(같은 수는 한 번만).",
+     "System.out.println 을 20만 번 부르면 느려요."
+    ],
+    "java": "import java.io.*;\n\n// 시간 O(n) · 메모리 O(n)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int n = Integer.parseInt(br.readLine().trim());\n    int[] st = new int[n];\n    int top = 0;\n    int next = 1; // 다음에 push 할 수(오름차순으로만 넣는다)\n    StringBuilder sb = new StringBuilder();\n    for (int k = 0; k < n; k++) {\n      int want = Integer.parseInt(br.readLine().trim());\n      while (next <= want) { // want 가 맨 위에 올 때까지 넣는다\n        st[top++] = next++;\n        sb.append(\"+\\n\");\n      }\n      if (st[top - 1] != want) { // 맨 위가 아니면 그 밑에 깔린 것 — 꺼낼 수 없다\n        System.out.println(\"NO\");\n        return;\n      }\n      top--;\n      sb.append(\"-\\n\");\n    }\n    System.out.print(sb); // 다 성공한 뒤에 한 번에 출력\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "LIFO, Last in First out",
+       "means": "문제가 스택이라고 대놓고 말해요. 나중에 넣은 수가 먼저 나와요."
+      },
+      {
+       "said": "push하는 순서는 반드시 오름차순",
+       "means": "넣는 순서는 1, 2, 3 … 으로 정해져 있어요. 우리가 고르는 건 '언제 빼나' 하나뿐이라 그대로 흉내 내면 돼요."
+      },
+      {
+       "said": "같은 정수가 두 번 나오는 일은 없다",
+       "means": "한 번 넣은 수는 다시 못 넣어요. 원하는 수가 맨 위가 아니고 밑에 깔렸으면 영영 못 꺼내니 바로 NO 예요."
+      },
+      {
+       "said": "n (1 ≤ n ≤ 100,000)",
+       "means": "수마다 넣기 한 번, 빼기 한 번 = 20만 번이에요. 넉넉해요. 다만 출력도 20만 줄이에요."
+      },
+      {
+       "said": "불가능한 경우 NO를 출력",
+       "means": "중간에 실패하면 그때까지 모은 +, - 를 찍으면 안 돼요. 다 성공한 뒤에 한 번에 출력해요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "+/- 순서를 모두 해 보기",
+       "why": "넣고 빼는 순서의 가짓수가 n = 20 만 돼도 약 65억 가지(카탈란 수)예요. n = 10만은 셀 수도 없어요. 넣는 순서가 정해져 있으니 고를 필요가 없어요."
+      },
+      {
+       "algo": "큐로 흉내",
+       "why": "큐는 먼저 넣은 게 먼저 나와서 1, 2, 3 … 순서로만 꺼내져요. 예제 1 의 첫 수 4 를 맨 먼저 꺼낼 수 없어요."
+      }
+     ],
+     "so": "LIFO 라고 대놓고 말하고, 넣는 순서가 정해져 있어 '원하는 수가 맨 위에 올 때까지 넣고 뺀다'를 그대로 흉내 내면 돼요. 맨 위가 아니면 NO 예요.",
+     "map": [
+      {
+       "clue": "원하는 수가 맨 위에 올 때까지 오름차순으로 넣기",
+       "lines": [
+        14,
+        16
+       ]
+      },
+      {
+       "clue": "맨 위가 아니면 밑에 깔린 것 — NO",
+       "lines": [
+        18,
+        20
+       ]
+      },
+      {
+       "clue": "맨 위가 원하는 수면 빼기",
+       "lines": [
+        22,
+        23
+       ]
+      },
+      {
+       "clue": "다 성공한 뒤에 한 번에 출력",
+       "lines": [
+        25,
+        25
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj17298",
+    "site": "백준",
+    "num": "17298",
+    "title": "오큰수",
+    "url": "https://www.acmicpc.net/problem/17298",
+    "type": "단조 스택(다음 큰 수)",
+    "limit": "1초 · 512MB",
+    "stat": "맞힌 사람 30,690 · 정답 비율 36.4%",
+    "source": "",
+    "summary": "수열의 칸마다 '오른쪽에 있으면서 더 큰 수 중 가장 왼쪽 수'를 구한다. 없으면 -1.",
+    "signal": "'오른쪽에 있으면서 큰 수 중에서 가장 왼쪽' = 다음 큰 수 → 단조 스택. N 이 100만이라 이중 for 는 안 돼요.",
+    "graph": "위 화면의 코드 그대로예요. 짝을 못 찾은 번호를 쌓고, 더 큰 수가 오면 위에서부터 꺼내 답을 적어요.",
+    "state": "int st[N](번호) + top, 답 int ans[N] 를 -1 로 채워 둬요.",
+    "size": "N ≤ 100만 → 넣기 100만 + 꺼내기 ≤ 100만 + 비교 ≤ 200만 = 약 400만 번. 넉넉해요(이 PC 에서 100만 개 무작위·줄어드는 수열 모두 JVM 시작 포함 약 0.2초). 이중 for 는 줄어드는 수열에서 약 5,000억 번이라 시간 초과예요.",
+    "changes": "a 를 입력으로 읽고, 출력에서 '/ left …' 를 빼요. 답 100만 개는 StringBuilder 로 한 번에.",
+    "traps": [
+     "같은 수는 오큰수가 아니에요. 꺼내는 조건은 a[top] < a[i] (<= 가 아니에요).",
+     "Scanner 로 100만 개를 읽으면 느려요. BufferedReader + StringTokenizer 를 써요.",
+     "Stack<Integer> 를 쓰면 100만 개를 상자에 담아요. 통과는 되지만 배열이 더 가볍고 빨라요."
+    ],
+    "java": "import java.io.*;\nimport java.util.*;\n\n// 시간 O(N) · 메모리 O(N)   (번호마다 push 한 번, pop 많아야 한 번)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int n = Integer.parseInt(br.readLine().trim());\n    int[] a = new int[n];\n    StringTokenizer tk = new StringTokenizer(br.readLine());\n    for (int i = 0; i < n; i++) a[i] = Integer.parseInt(tk.nextToken());\n\n    int[] ans = new int[n];\n    Arrays.fill(ans, -1);\n    int[] st = new int[n]; // 오큰수를 아직 못 찾은 '번호'를 쌓는다\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n      while (top > 0 && a[st[top - 1]] < a[i]) ans[st[--top]] = a[i];\n      st[top++] = i;\n    }\n\n    StringBuilder sb = new StringBuilder(); // 100만 개 — 한 번에 출력\n    for (int x : ans) sb.append(x).append(' ');\n    System.out.println(sb.toString().trim());\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "오른쪽에 있으면서",
+       "means": "왼쪽에서 오른쪽으로 읽으면서, 아직 답을 못 찾은 칸들이 나중에 오는 수를 기다려요."
+      },
+      {
+       "said": "큰 수 중에서 가장 왼쪽에 있는 수",
+       "means": "기다리던 칸보다 큰 수가 처음 나타나는 순간이 답이에요. 가장 최근에 기다리기 시작한 칸부터 확인하니 스택이에요."
+      },
+      {
+       "said": "그러한 수가 없는 경우에 오큰수는 -1",
+       "means": "끝까지 스택에 남은 칸은 답이 -1 이에요. 답 배열을 처음부터 -1 로 채워 두면 돼요."
+      },
+      {
+       "said": "N (1 ≤ N ≤ 1,000,000)",
+       "means": "칸이 100만 개예요. 칸마다 오른쪽을 다 훑으면 N² 이라 안 되고, 칸마다 넣기·빼기 한 번씩인 O(N) 이 필요해요."
+      },
+      {
+       "said": "1 초",
+       "means": "100만 개를 읽고 쓰는 것만도 무거워요. BufferedReader 로 읽고 StringBuilder 로 모아서 내요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "이중 for",
+       "why": "칸마다 오른쪽을 훑으면 줄어드는 수열에서 약 100만 × 100만 ÷ 2 = 5,000억 번이에요. 1초에 1억 번이니 시간 초과예요."
+      },
+      {
+       "algo": "정렬",
+       "why": "답은 '값 순서'가 아니라 '자리 순서'로 정해져요. 정렬하면 누가 오른쪽에 있었는지가 사라져요."
+      }
+     ],
+     "so": "오른쪽에서 처음 나오는 더 큰 수 = 기다리는 칸을 쌓아 두고 큰 수가 오면 위에서부터 답을 주는 단조 스택이에요. N = 100만이라 이중 for(5,000억)는 안 되고 O(N) 이어야 해요.",
+     "map": [
+      {
+       "clue": "못 찾으면 -1 — 미리 채워 두기",
+       "lines": [
+        14,
+        14
+       ]
+      },
+      {
+       "clue": "더 큰 수가 오면 기다리던 칸의 답을 위에서부터",
+       "lines": [
+        18,
+        18
+       ]
+      },
+      {
+       "clue": "나도 오른쪽을 기다리며 쌓인다",
+       "lines": [
+        19,
+        19
+       ]
+      },
+      {
+       "clue": "100만 개 — 모아서 한 번에",
+       "lines": [
+        22,
+        24
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "id": "boj1935",
+    "site": "백준",
+    "num": "1935",
+    "title": "후위 표기식2",
+    "url": "https://www.acmicpc.net/problem/1935",
+    "type": "수식 계산",
+    "limit": "2초 · 128MB",
+    "stat": "맞힌 사람 12,960 · 정답 비율 49.4%",
+    "source": "",
+    "summary": "A~Z 로 된 후위 표기식과 글자마다의 값이 주어진다. 식을 계산해 소수점 둘째 자리까지 낸다.",
+    "signal": "'후위 표기식' → 수는 쌓고 연산자가 오면 두 개를 꺼내 계산해요.",
+    "graph": "글자 = 수 push. 연산자 = 두 번 pop → 계산 → 결과 push. 끝나면 스택에 하나 남아요.",
+    "state": "double st[식 길이] + top. 나눗셈 결과를 그대로 이어 쓰려고 실수로 쌓아요.",
+    "size": "식 길이 ≤ 100 → 100 번. 아주 넉넉해요.",
+    "changes": "번호 대신 수(값)를 쌓아요. while 로 꺼내는 대신, 연산자일 때 정확히 두 번 꺼내요.",
+    "traps": [
+     "먼저 꺼낸 것이 오른쪽 수예요. A B - 는 A − B 라서 b = pop, a = pop 순서로 꺼내요.",
+     "int 로 나누면 소수점이 잘려요. double 로 쌓아요.",
+     "같은 글자는 같은 값이에요(AA+A+ 처럼 여러 번 나와요). val[c - 'A'] 로 찾아요."
+    ],
+    "java": "import java.io.*;\n\n// 시간 O(L) · 메모리 O(L)   (L = 식 길이 ≤ 100)\npublic class Main {\n  public static void main(String[] args) throws IOException {\n    BufferedReader br = new BufferedReader(new InputStreamReader(System.in));\n    int n = Integer.parseInt(br.readLine().trim());\n    String expr = br.readLine().trim();\n    int[] val = new int[n];\n    for (int i = 0; i < n; i++) val[i] = Integer.parseInt(br.readLine().trim());\n\n    double[] st = new double[expr.length()]; // 나눗셈이 있어 실수로 쌓는다\n    int top = 0;\n    for (char c : expr.toCharArray()) {\n      if (c >= 'A' && c <= 'Z') {\n        st[top++] = val[c - 'A']; // 피연산자는 그냥 쌓는다\n        continue;\n      }\n      double b = st[--top]; // 먼저 꺼낸 것이 '오른쪽' 수\n      double a = st[--top];\n      st[top++] = switch (c) {\n        case '+' -> a + b;\n        case '-' -> a - b;\n        case '*' -> a * b;\n        default -> a / b;\n      };\n    }\n    System.out.printf(\"%.2f%n\", st[0]);\n  }\n}",
+    "javaCheck": "예제 모두 통과 (JDK 21 실행)",
+    "reason": {
+     "clues": [
+      {
+       "said": "후위 표기식",
+       "means": "연산자가 두 수 뒤에 와요(A B + = A + B). 수를 쌓아 두다가 연산자가 오면 위의 두 개를 꺼내 계산하는 스택 문제예요."
+      },
+      {
+       "said": "피연산자는 A~Z의 영대문자",
+       "means": "식에는 글자만 있고 값은 따로 와요. 글자를 만나면 그 글자의 값을 찾아 쌓아요."
+      },
+      {
+       "said": "A에 해당하는 값",
+       "means": "A, B, C … 순서로 값이 와요. val[c - 'A'] 로 바로 찾을 수 있어요."
+      },
+      {
+       "said": "길이는 100을 넘지 않는다",
+       "means": "식이 많아야 100글자라 스택도 100칸이면 충분해요. 한 번 훑으면 끝나요."
+      },
+      {
+       "said": "소숫점 둘째 자리까지",
+       "means": "나눗셈 결과가 소수예요. 정수로 쌓으면 잘리니 double 로 쌓아요."
+      }
+     ],
+     "notThis": [
+      {
+       "algo": "왼쪽부터 바로 계산(보통 식처럼)",
+       "why": "\"ABC*+\" 에서 A 와 B 를 먼저 더하면 틀려요. 연산자가 뒤에 오니 수를 기다려 둬야 해서 스택이 필요해요."
+      },
+      {
+       "algo": "int 스택",
+       "why": "예제 1 의 D/E = 4/5 가 0 이 돼서 7.00 이 나와요. 답은 6.20 이에요."
+      }
+     ],
+     "so": "후위 표기식 = 수는 쌓고 연산자가 오면 위 두 개를 꺼내 계산해 다시 쌓기(스택)예요. 소수점 둘째 자리를 내야 하니 double 로 쌓았어요.",
+     "map": [
+      {
+       "clue": "글자 = 그 값을 쌓기",
+       "lines": [
+        16,
+        16
+       ]
+      },
+      {
+       "clue": "연산자 = 두 개 꺼내기(먼저 꺼낸 게 오른쪽)",
+       "lines": [
+        19,
+        20
+       ]
+      },
+      {
+       "clue": "계산한 결과를 다시 쌓기",
+       "lines": [
+        21,
+        21
+       ]
+      },
+      {
+       "clue": "소수점 둘째 자리",
+       "lines": [
+        28,
+        28
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "problemSetAsOf": "2026-12-03 문제 페이지 기준 (제한·통계)"
+ },
+ "complexity": {
+  "best": "O(n)",
+  "avg": "O(n)",
+  "worst": "O(n)",
+  "mem": "O(n)",
+  "chip": "O(n) · 메모리 O(n)",
+  "story": [
+   "이 그림의 수는 8개예요: 6 3 5 2 1 4 7 2.",
+   "배열 스택은 넣기 8번, 꺼내기 6번, 비교 12번 했어요. 번호마다 딱 한 번 들어가고, 많아야 한 번 나와요.",
+   "비교는 두 가지뿐이에요. 꺼내기 직전의 비교(6번)와, 멈추는 비교(i 마다 많아야 1번, 6번)예요. 그래서 비교는 2n 을 넘지 않아요.",
+   "넣기 n + 꺼내기 ≤ n + 비교 ≤ 2n, 모두 더해도 4n 이하예요. 이걸 O(n)이라고 써요.",
+   "while 이 for 안에 있어서 n² 처럼 보이지만 아니에요. while 은 전체를 통틀어 꺼낼 게 있을 때만 돌고, 꺼낼 것은 모두 n 개뿐이에요.",
+   "스택 없는 이중 for 는 16번 견줬어요. 이 입력에선 차이가 작지만, 8 7 6 5 4 3 2 1 처럼 줄어드는 수열이면 7+6+…+1 = 28번, n 개면 n(n−1)/2 번이에요. 이게 O(n²)이에요.",
+   "ArrayDeque·Stack 도 횟수는 배열과 똑같아요. 차이는 한 번의 무게예요. 번호를 Integer 상자에 담아요. 이 PC(JDK 21)에서 100만 개 무작위로 재 보니 배열 약 7ms, ArrayDeque 약 11ms, Stack 약 11ms 였어요.",
+   "Stack 의 잠금(synchronized)은 혼자 쓸 때 JVM 이 거의 지워서 속도 차이는 작아요. Stack 을 피하는 진짜 이유는 설계예요. Vector 를 물려받아 가운데 칸(get·insertElementAt)까지 건드릴 수 있어요.",
+   "메모리는 스택 칸 n 개 + 답 n 개라 O(n)이에요."
+  ],
+  "ntable": {
+   "expr": "4n",
+   "sparse": {
+    "head": [
+     "수의 개수 n",
+     "단조 스택: 할 일 (≤ 4n)",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "n": "천 개",
+      "text": "약 4천 번",
+      "time": "0.00004초",
+      "icon": "✓",
+      "word": "넉넉"
+     },
+     {
+      "n": "10만 개",
+      "text": "약 40만 번",
+      "time": "0.004초",
+      "icon": "✓",
+      "word": "넉넉"
+     },
+     {
+      "n": "100만 개",
+      "text": "약 400만 번",
+      "time": "0.04초",
+      "icon": "✓",
+      "word": "넉넉"
+     },
+     {
+      "n": "1,000만 개",
+      "text": "약 4,000만 번",
+      "time": "0.4초",
+      "icon": "△",
+      "word": "아슬아슬"
+     }
+    ],
+    "formulas": [
+     "할 일 ≤ 넣기 n + 꺼내기 n + 비교 2n = 4n",
+     "시간 = 할 일 ÷ 10^8"
+    ]
+   },
+   "dense": {
+    "head": [
+     "수의 개수 n",
+     "이중 for, 줄어드는 수열: 할 일 n(n−1)/2",
+     "걸리는 시간",
+     "판정"
+    ],
+    "rows": [
+     {
+      "n": "천 개",
+      "text": "약 50만 번",
+      "time": "0.005초",
+      "icon": "✓",
+      "word": "넉넉"
+     },
+     {
+      "n": "1만 개",
+      "text": "약 5,000만 번",
+      "time": "0.5초",
+      "icon": "△",
+      "word": "아슬아슬"
+     },
+     {
+      "n": "10만 개",
+      "text": "약 50억 번",
+      "time": "50초",
+      "icon": "✕",
+      "word": "초과"
+     },
+     {
+      "n": "100만 개",
+      "text": "약 5,000억 번",
+      "time": "5,000초",
+      "icon": "✕",
+      "word": "초과"
+     }
+    ],
+    "formulas": [
+     "할 일 = (n−1) + (n−2) + … + 1 = n(n−1)/2",
+     "시간 = 할 일 ÷ 10^8"
+    ]
+   },
+   "memo": "이중 for 는 1만 개만 돼도 아슬아슬하고, 백준 17298(100만 개)에서는 시간 초과예요. 단조 스택은 1,000만 개까지 1초 안이에요. 1,000만 개면 int 배열 두 개(스택·답)만 약 80MB 예요."
+  }
+ }
+}
