@@ -29,7 +29,6 @@ export function SectorSection({ open, onOpen, unfold }: { open: string | null; o
   const setQueries = useSetQueries()
   const [d, setD] = useState<HomeSectors | null>(null)
   const [failed, setFailed] = useState(false)
-  const [rule, setRule] = useState(false)
   const [more, setMore] = useState<More | null>(null)
 
   useEffect(() => {
@@ -110,25 +109,7 @@ export function SectorSection({ open, onOpen, unfold }: { open: string | null; o
               : '지금 개발자를 뽑는 회사를 회사 유형으로 나눴어요.'}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => setRule((v) => !v)}
-          aria-expanded={rule}
-          className="shrink-0 text-[13px] text-[#666] underline underline-offset-4 hover:text-[#272727]"
-        >
-          나눈 기준 {rule ? '접기' : '보기'}
-        </button>
       </div>
-      {rule && d && (
-        <ul className="mt-3 ml-[10px] rounded-xl bg-[#f7f9fa] px-5 py-4 text-[13px] leading-6 text-[#474747]">
-          <li>· 회사 하나는 한 유형에만 들어가요. 회사 이름(방산·은행·SI·공기업…)을 먼저 보고, 다음에 공고 제목, 그다음 업종으로 갈랐어요.</li>
-          <li>
-            · 숫자는 {d.totals.scope === 'all' ? '모집중인 개발 공고를 낸 회사 수예요(상시 채용만 하는 회사 포함).' : '마감일이 있는 개발 공고를 하나 이상 낸 회사 수예요. 상시 채용만 하는 회사는 세지 않았어요.'}
-          </li>
-          <li>· 'IT 스타트업' 안의 하는 일은 공고 제목과 주요업무에 적힌 낱말로 나눴어요. 어느 하나로 가를 수 없는 곳은 '기타' 예요.</li>
-          <li>· 회사가 8곳이 안 되는 유형은 칩으로 세우지 않아요. 외국계는 위 '해외 기업' 순위에, 헤드헌팅·채용대행은 넣지 않았어요.</li>
-        </ul>
-      )}
 
       {!d || !top || !g ? (
         <Skeleton />
