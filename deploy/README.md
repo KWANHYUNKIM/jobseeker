@@ -148,6 +148,7 @@ rsync -av <계정>@<옛서버>:jobseeker/catch_capture/screenshots/ \
 | 8765 | stats (`servers.stats.server`) | 공고 분류·집계 통계 대시보드(정본 DB) |
 | 8771 | search (`backend/` — `python -m app.main`) | 뷰어 API(공고·회사·글·외주·가격·검색). 뷰어 `/api/` |
 | 8772 | collect (`servers.collect.server`) | 방문 기록 수집. 뷰어 `/collect` |
+| 8773 | recsys (`servers.recsys.server`) | 추천 품질 콘솔 — 비슷한 공고의 회차별 품질·사람 판정. 127.0.0.1 만(터널 없음) |
 
 소셜 자동 발행 데몬(인스타·페이스북 페이지, `com.jobseeker.publisher`, 포트 없음)은 `./deploy/setup-publisher.sh` 로
 launchd 에 5분 주기로 등록한다. 결과는 8770 의 '인스타 발행' 칸이 읽고, 발행 이미지는 뷰어

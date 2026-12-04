@@ -5,6 +5,7 @@
 #   stats(8765)  : 통계 대시보드 — 공고 분류·집계
 #   search(8771) : 뷰어 API(backend/) — 공고·회사·검색… 뷰어가 /api/ 로 부른다
 #   collect(8772): 행동 기록 수집 — 뷰어가 /collect 로 부른다
+#   recsys(8773) : 추천 품질 콘솔 — 비슷한 공고가 한 바퀴 돈 결과(ML·데이터 담당용, 비공개)
 #
 # ops·stats 는 dashboards 프로필의 터널로 외부에 직접 노출된다. search 는 다르다.
 # 뷰어 nginx 가 /api/ 를 이 포트로 프록시하므로 뷰어 주소만 열려 있으면 되고,
@@ -51,6 +52,8 @@ SERVICES=(
   "com.jobseeker.stats:catch_capture:servers.stats.server|--port|8765:DASH_HOST:8765:"
   "com.jobseeker.search:backend:app.main|--port|8771:SEARCH_HOST:8771:JOBSEEKER_DSN=$API_DSN"
   "com.jobseeker.collect:catch_capture:servers.collect.server|--port|8772:COLLECT_HOST:8772:"
+  # 추천 품질 콘솔 — 판정을 쓰는 화면이라 터널에 올리지 않는다(127.0.0.1).
+  "com.jobseeker.recsys:catch_capture:servers.recsys.server|--port|8773:RECSYS_HOST:8773:"
 )
 
 # entry 를 여섯 칸으로 가른다. read 는 마지막 변수에 나머지를 통째로 넣으므로

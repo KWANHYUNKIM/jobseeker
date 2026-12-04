@@ -341,6 +341,7 @@
 
 ## 로컬 서버 포트
 8765 stats(통계) / 8770 ops(크롤 운영) / 8771 뷰어 API(backend — 공고·회사·글·외주·가격·검색, `/api/docs`) / 8910 admin(개인 이력, LAN 전용)
+/ 8773 recsys(추천 품질 콘솔 — '비슷한 공고' 가 회차마다 잘 돌았나: 커버리지·점수 분포·규칙 위반·쏠림·직군 일치·CTR·사람 판정 precision. `store/vectors/quality.py` 가 재고 `auto_crawl.refresh_vectors` 가 similar 직후 `var/recsys/history.jsonl` 에 기록, 판정은 `var/recsys/labels.jsonl`. 127.0.0.1 만)
 / 8780 design-lab(레퍼런스·포스터 렌더·소셜 발행, 파이프라인과 분리된 실험용)
 / 8790 agent-mcp(사용자의 에이전트에 채용 데이터·절차를 붙이는 MCP 서버, `catch_capture/servers/agent_mcp/`).
 뷰어 API 는 뷰어 nginx 가 `/api/` 로 프록시하므로 별도 터널이 필요 없다.

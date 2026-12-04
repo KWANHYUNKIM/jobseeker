@@ -349,6 +349,8 @@ def refresh_vectors() -> None:
         (["-m", "store.vectors.embed"], "임베딩(공고·글)", False),
         # --dump: API 가 없는 배포용 similar_*.json 도 같은 표에서 쓴다.
         (["-m", "store.vectors.similar", "--dump"], "추천 재계산", True),
+        # 이번 바퀴의 추천 품질을 남긴다 — 8773 추천 품질 콘솔의 '회차 추이'.
+        (["-m", "store.vectors.quality", "--record"], "추천 품질 기록", True),
     ):
         t0 = time.time()
         rc = subprocess.call([py, *args], cwd=str(BASE_DIR),
