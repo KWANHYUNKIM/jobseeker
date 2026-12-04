@@ -129,6 +129,11 @@ def once(a) -> None:
     done_ids = {r["id"] for r in store.read_paths()}
     backlog = sum(1 for f in store.RAW.glob("*.json") if f.stem not in done_ids)
     _instagram()
+    try:                                   # 이력서 첨삭(유튜브·인스타 캡션) — 하루 한 번, 깨져도 회차는 돈다
+        from resume_clinic import run as resume_clinic
+        resume_clinic.maybe()
+    except Exception as e:  # noqa: BLE001
+        print(f"이력서 첨삭 건너뜀: {e}")
     collect.run_inbox()
     if backlog <= BACKLOG_MAX:            # 밀린 추출이 적을 때만 새로 모은다 — 회차가 한없이 길어지지 않게
         _fill(q)

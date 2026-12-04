@@ -321,6 +321,16 @@
   원본은 덴마크 사이트를 긁는데, 이걸 우리 MCP 서버(`catch_capture/servers/agent_mcp`, 8790)의 국내 공고·회사
   브리핑·단가 데이터로 바꿔 쓰려고 파일째 들였다(고칠 수 있게). 원본 갱신:
   `git subtree pull --prefix=ai-job-search https://github.com/MadsLorentzen/ai-job-search master --squash`.
+- `catch_capture/resume_clinic/` : **이력서 첨삭**(2026-12-04, 뷰어 `학습 › 이력서 첨삭` `/resume-clinic`, noindex). 개발 직군 이력서·포트폴리오 조언
+  영상·게시물을 사람 손 없이 모으고 거른다 — 설계는 IT_Company 회의(Desktop/IT_Company/_meetings/resume-clinic-content, 11_plan_v2·20_build_contract).
+  유튜브는 robots 가 `/results` 를 막아서 **검색 결과를 읽지 않는다** — 시드 채널(`var/resume_clinic/channels.json`)의 영상 탭을 따라가고,
+  `YOUTUBE_API_KEY` 가 있으면 Data API 로 찾는다. 인스타는 `ig_caption.py` 가 careers 의 전용 크롬(9333)에서 **캡션·날짜·코드만** 읽는다
+  (`careers.instagram.run` 은 카드 이미지를 받으므로 부르지 않는다 — 테스트가 막는다). 규칙(`rules.py`, 고정 id) → 직군(facets 감싸기)
+  → 로컬 qwen3:14b(`judge.py`, 실패 = 보류, 바깥 모델로 넘어가지 않는다) → 공개 관문(`decide.py` G1~G8). 결정마다 이유를
+  `var/resume_clinic/decisions/<연도>.jsonl` 에 남긴다. **출처마다 시험 관문**: `python -m resume_clinic eval` 이 정답셋(gold.json — 12-04 사람이 고른 것)에
+  정밀도 ≥ 0.95·광고 0 을 넘겨야 자동 공개, 그 전엔 shadow(판정만). 연도판 `edition.py`("그해 회사가 찾은 개발자")은 카드·공고 자격요건/우대사항·
+  취업후기를 따로 세어 둘 이상일 때만 문장을 싣고(취업후기 숫자는 10건 이상만), 지난해 판과 견줘 새로·유지·빠짐을 단다. 공개 파일은
+  `jd-viewer/public/resume_clinic/`(docs 적재 DIRS 에 있다). `careers.cycle` 이 하루 한 번 `resume_clinic.run.maybe()` 를 부른다.
   이 폴더 안의 CLAUDE.md·AGENTS.md·.claude/ 는 원본 것이다 — 그 폴더에서 작업할 때만 적용된다.
   원본 테스트: `cd ai-job-search && python -m pytest tests` (들인 시점 488개 통과).
 - `design-lab/` : 공고 한 건을 한 장의 이미지로 접어 소셜에 올리는 실험실(8780).
@@ -351,8 +361,10 @@
 / 8780 design-lab(레퍼런스·포스터 렌더·소셜 발행, 파이프라인과 분리된 실험용)
 / 8790 agent-mcp(사용자의 에이전트에 채용 데이터·절차를 붙이는 MCP 서버, `catch_capture/servers/agent_mcp/`).
 뷰어 API 는 뷰어 nginx 가 `/api/` 로 프록시하므로 별도 터널이 필요 없다.
+포트별 흐름·공개 범위·합칠지 따로 둘지 판단은 `deploy/PORTS.md` — 포트를 새로 만들 때 거기 줄을 먼저 쓴다.
 agent-mcp 는 뷰어 API 와 일부러 뗐다 — 외부 에이전트의 호출량이 뷰어 검색을 느리게 하면 안 된다.
 **LLM 을 부르지 않는다** — 생각은 연결한 사람의 에이전트가 하고(토큰도 그쪽), 이 서버는 읽기 전용 도구
+/ 8774 resume-clinic(이력서 첨삭 관리 — 수집·판정이 잘 도나, 왜 그렇게 정했나: 상태·흐름·연도판·주간 감사·항목별 결정 기록. `servers/resume_clinic/`, 127.0.0.1 만)
 (공고·회사 브리핑·기술·외주 단가·직군별 현실 점검·연봉 시세)와 절차 프롬프트(현실 점검·적합도·지원서 작성→검토→ATS·면접·단가 협상)만 준다.
 현실 점검(`market_check`)은 지원서를 쓰기 전에 "이 학력·지역·연차로 그 직군 문이 얼마나 열려 있나"를 직군끼리 견준다 —
 ai-job-search 쪽 `/reality` 와 평가 관문이 이걸 부른다.

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>이력서 첨삭 콘솔</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>이력서 첨삭 콘솔<small>127.0.0.1:8774 · ML·데이터 분석·운영</small></h1>
+  <div class="asof" id="asof">불러오는 중…</div>
+  <div class="hold" id="hold"></div>
+</div></header>
+<nav class="tabs"><div class="wrap" id="tabs">
+  <button class="t on" data-tab="ov">지금 상태</button>
+  <button class="t" data-tab="ed" id="ed-tab">연도판</button>
+  <button class="t" data-tab="au">주간 감사 <span class="cnt" id="au-cnt">—</span></button>
+  <button class="t" data-tab="it">항목 찾기</button>
+  <button class="refresh" id="refresh" title="모든 API 를 다시 읽습니다">새로 읽기</button>
+</div></nav>
+
+<main class="wrap" id="main">
+  <!-- 지금 상태 (시안 A) -->
+  <section class="tab on" id="tab-ov">
+    <div class="card" id="band"></div>
+    <div class="sec"><h2>출처별 실행 <small>GET /api/status · /api/eval</small></h2><div class="health" id="health"></div></div>
+    <div class="sec"><h2>전체 항목 <small>숫자를 누르면 항목 찾기에서 그 목록</small></h2><div class="tiles" id="tiles"></div></div>
+    <div class="sec two">
+      <div><h2 class="h2">확인할 것 <small>무엇이 바뀌었나 먼저 · 이번 주 vs 지난주</small></h2><ul class="card alerts" id="alerts"></ul></div>
+      <div><h2 class="h2">흐름 <small>수집 → 규칙 → 판정 → 결과 · 7일 · GET /api/funnel</small></h2><div class="card" id="funnel"></div></div>
+    </div>
+    <div class="sec"><h2>직군 분포 <small>공개 카드 · 이번 주(굵은 막대) vs 지난주(얇은 막대) · 처음 본 날 기준 · 한 카드가 여러 직군이면 각각 셈 — 합계 ≠ 총계</small></h2><div class="card"><table class="tbl dist" id="dist"></table></div></div>
+  </section>
+
+  <!-- 연도판 -->
+  <section class="tab" id="tab-ed">
+    <div class="card ed-head" id="ed-head"></div>
+    <div id="ed-grid" class="ed-grid"></div>
+  </section>
+
+  <!-- 주간 감사 -->
+  <section class="tab" id="tab-au">
+    <div class="card audit-head" id="au-head"></div>
+    <p class="hint" style="margin:12px 0 0">블라인드 — 시스템 결정·모델 이유는 저장 후에만 보입니다. 질문: 개발 직군 × 이력서·포트폴리오 × 2026 한국어 콘텐츠가 맞나? 직군 표시는 맞나?
+      · 키보드: <code>1</code> 맞음 · <code>2</code> 틀림(이유 입력 후 Enter) · <code>↓</code>/<code>↑</code> 다음·이전</p>
+    <div id="au-list"></div>
+  </section>
+
+  <!-- 항목 찾기 (시안 C 3단) -->
+  <section class="tab" id="tab-it">
+    <aside class="rail" id="rail"></aside>
+    <section class="list" id="list"></section>
+    <section class="why" id="why" aria-live="polite"></section>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="결정 기록"><button class="close" id="close">닫기 (Esc)</button><h2>왜 이렇게 했지 — 결정 기록 <span class="mute">GET /api/item</span></h2><div id="trace"></div></aside>
+<script src="app.js"></script>
+</body>
+</html>
