@@ -741,6 +741,8 @@ def build(jobs: list[dict], min_count: int) -> list[dict]:
         tech_counter: Counter = Counter()
         cat_counter: dict[str, Counter] = {c: Counter() for c in CATEGORIES}
         role_counter: Counter = Counter()
+        test_counter: Counter = Counter()
+        test_maybe_counter: Counter = Counter()
         sites: set[str] = set()
         titles: list[str] = []
         urls: list[dict] = []
@@ -763,8 +765,20 @@ def build(jobs: list[dict], min_count: int) -> list[dict]:
                 rev_max = rev
             if j.get("title"):
                 titles.append(j["title"])
+            # 전형에 있는 테스트 — mapping.row_to_job 이 공고마다 단 값(예전 파일에는 없다).
+            # 있다고 적힌 것(tests)과 '직무에 따라 있을 수 있다' 고만 적힌 것(tests_maybe)을 따로 센다 —
+            # 회사 공통 안내 문구가 모든 공고에 붙어 기획·디자인 공고까지 코딩테스트로 보이지 않게.
+            sure = [t["kind"] for t in j.get("hiring_tests") or [] if not t.get("maybe")]
+            maybe = [t["kind"] for t in j.get("hiring_tests") or [] if t.get("maybe")]
+            test_counter.update(sure)
+            test_maybe_counter.update(maybe)
             if j.get("url"):
-                urls.append({"title": j.get("title") or "", "url": j["url"], "site": j.get("site") or ""})
+                p = {"title": j.get("title") or "", "url": j["url"], "site": j.get("site") or ""}
+                if sure:
+                    p["tests"] = sure
+                if maybe:
+                    p["tests_maybe"] = maybe
+                urls.append(p)
             roles = classify_dev_roles(
                 title=j.get("title") or "",
                 tech_stack=j.get("tech_stack") or [],
@@ -820,6 +834,9 @@ def build(jobs: list[dict], min_count: int) -> list[dict]:
             "titles": titles[:8],
             # 전부 싣는다 — 화면이 쪽으로 나눠 보여 준다. 12건에서 자르면 큰 회사 공고가 안 보였다.
             "postings": urls,
+            # 전형 테스트 종류별 공고 수 — {"coding": 12, "assignment": 3}. 회사 페이지가 아이콘으로 센다.
+            "hiring_tests": dict(test_counter.most_common()),
+            "hiring_tests_maybe": dict(test_maybe_counter.most_common()),
         }
         # 2차 보강 병합
         prof = profiles.get(nk)

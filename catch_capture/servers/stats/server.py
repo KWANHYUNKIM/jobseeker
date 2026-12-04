@@ -112,6 +112,10 @@ def enrich_jobs(jobs: list[dict], facets: dict[tuple[str, str], dict] | None = N
             "tech_stack": j.get("tech_stack") or [],
             "tech_tags": j.get("tech_tags") or [],
             "roles": roles,
+            # 전형에 있는 테스트 종류(coding·assignment…) — 정본 DB 에서 읽은 공고에만 있다
+            # (backend mapping.row_to_job 이 단다). 크롤 스냅샷으로 물러섰을 땐 빈 칸.
+            "hiring_tests": [{"kind": t["kind"], "maybe": bool(t.get("maybe"))}
+                             for t in j.get("hiring_tests") or []],
             "competencies": competencies,
             "qualifications": j.get("qualifications") or "",
             "preferences": j.get("preferences") or "",

@@ -9,6 +9,7 @@ import { EmptyState } from '../../../components/ui'
 import { Pager } from '../../../components/Pager'
 import { plainCompany } from '../../../utils/companyName'
 import { daysUntil } from '../utils/recruit'
+import { HiringTestLine } from '../../../components/HiringTests'
 
 interface Props {
   jobs: Job[]
@@ -97,6 +98,7 @@ export function JobList({ jobs, server, noData }: Props) {
                   <span className="text-[#474747]">{roles.length ? roles.join(' · ') : '기타'}</span>
                   {j.tech_stack?.length > 0 && <span className="text-[#999]"> | {j.tech_stack.slice(0, 5).join(', ')}</span>}
                 </div>
+                <HiringTestLine tests={j.hiring_tests} className="mt-1.5" />
               </div>
               <ul className="md:w-[200px] md:shrink-0 md:pl-5 flex md:flex-col gap-x-4 gap-y-[3px] text-sm leading-[21px] tracking-[-0.16px] text-[#474747]">
                 <Meta icon="career">{j.career || '경력 무관'}</Meta>

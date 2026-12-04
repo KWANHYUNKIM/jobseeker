@@ -19,4 +19,4 @@ SEMANTIC_HITS = 100          # 의미 검색으로 먼저 뽑아 올 후보 수(
 
 # 목록에는 본문을 싣지 않는다. 184MB 중 90% 가 이 다섯 필드다(full_jd 만 115MB) —
 # 상세 화면에서 한 건씩 받는다.
-HEAVY_FIELDS = ("full_jd", "main_tasks", "qualifications", "preferences", "benefits")
+HEAVY_FIELDS = ("full_jd", "main_tasks", "qualifications", "preferences", "benefits", "hiring_process")

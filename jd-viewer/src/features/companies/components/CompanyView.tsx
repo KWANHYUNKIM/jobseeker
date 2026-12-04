@@ -3,6 +3,7 @@ import { useCompanies, useCompanyDetail } from '../../../hooks/useCompanies'
 import { useLearning, type LearningVideo } from '../../../hooks/useLearning'
 import { Loader, ErrorState, EmptyState, CompanyMark } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
+import { HiringTestCounts, HiringTestLine } from '../../../components/HiringTests'
 import { classifyRoles } from '../../../utils/classify'
 import { navigate } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
@@ -455,6 +456,7 @@ function CompanyProfile({ c, onStudyTech }: { c: CompanyStack; onStudyTech?: (te
 
       {/* 채용 공고 */}
       <Section refKey="jobs" refs={refs} title="채용중인 공고" note={`${c.name} ${c.posting_count}건 중 ${Math.min(8, c.postings.length)}건`}>
+        <HiringTestCounts sure={c.hiring_tests} maybe={c.hiring_tests_maybe} className="mt-4" />
         <PostingList c={c} />
       </Section>
     </div>
@@ -516,6 +518,10 @@ function PostingList({ c }: { c: CompanyStack }) {
                   <span className="block text-base font-medium leading-6 tracking-[-0.16px] text-[#272727] truncate group-hover:underline underline-offset-2">
                     {p.title || p.url}
                   </span>
+                  <HiringTestLine
+                    tests={[...(p.tests ?? []).map((kind) => ({ kind })), ...(p.tests_maybe ?? []).map((kind) => ({ kind, maybe: true }))]}
+                    className="mt-0.5"
+                  />
                 </span>
                 {roles.length > 0 && (
                   <span className="hidden sm:inline shrink-0 rounded bg-[#f4f4f4] px-[7px] text-[13px] leading-[22px] tracking-[-0.13px] text-[#474747]">

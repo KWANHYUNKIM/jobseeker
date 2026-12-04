@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+from app.features.jobs.hiring_tests import detect_job, process_job
+
 # 뷰어 Job 한 건을 만드는 데 필요한 v_job 컬럼.
 JOB_SELECT = """
             SELECT site, pid, company, company_slug, title, url,
@@ -59,6 +61,14 @@ def row_to_job(r: dict, idx: int) -> dict:
         job["source_board"] = r["source_board"]
     if r["overseas"]:
         job["overseas"] = True
+    # 전형에 있는 테스트(코딩테스트·과제·인적성…). 본문에서 찾으므로 목록이 본문을 빼기 전에 단다.
+    tests = detect_job(job)
+    if tests:
+        job["hiring_tests"] = tests
+    # 공고가 적은 전형 순서 — 상세 화면이 단계로 그린다(목록 응답에서는 무거운 칸과 함께 빠진다).
+    steps = process_job(job)
+    if steps:
+        job["hiring_process"] = steps
     return job
 
 

@@ -43,6 +43,27 @@ export interface Job {
   // 그때는 화면이 classifyRoles·placeOf 로 계산한다(규칙은 같다: store/jobs/facets.py).
   roles?: string[]
   place?: { region: string; district: string | null }
+  // 전형에 있는 테스트(코딩테스트·과제·인적성…). 본문의 전형 절차에서 찾은 것이라 목록 응답에도
+  // 실린다(backend/app/features/jobs/hiring_tests.py). 없으면 본문에 그런 말이 없던 공고다.
+  hiring_tests?: HiringTest[]
+  // 공고가 적은 전형 순서(상세 응답에만 — 목록에서는 본문과 함께 빠진다).
+  hiring_process?: HiringStep[]
+}
+
+export interface HiringStep {
+  name: string // 원문 그대로의 단계 이름('서류전형', '코딩테스트(온라인)')
+  tests: HiringTestKind[] // 이 단계가 어떤 테스트인가(없으면 빈 배열)
+  optional?: boolean // '필요 시'·'직무에 따라' 붙은 단계
+  stages?: string[] // 준비 팁을 붙일 갈래(coding·culture·reference…) — public/prep/stages.json 의 열쇠
+}
+
+export type HiringTestKind =
+  | 'coding' | 'assignment' | 'live' | 'aptitude' | 'written' | 'presentation' | 'english' | 'trial'
+
+export interface HiringTest {
+  kind: HiringTestKind
+  evidence: string // 근거가 된 원문 한 토막
+  maybe?: boolean // "직무에 따라 추가될 수 있습니다" 처럼 있을 수 있다고만 적힌 것
 }
 
 export type CompanySize = '대기업' | '중견기업' | '중소기업'
@@ -70,6 +91,8 @@ export interface CompanyPosting {
   title: string
   url: string
   site: string
+  tests?: HiringTestKind[] // 전형에 있다고 적힌 테스트
+  tests_maybe?: HiringTestKind[] // 있을 수 있다고만 적힌 테스트
 }
 
 export interface CareerRoadmapStage {
@@ -108,6 +131,8 @@ export interface CompanyStack {
   architecture: CompanyArch[]
   titles: string[]
   postings: CompanyPosting[]
+  hiring_tests?: Partial<Record<HiringTestKind, number>> // 전형 테스트 종류별 공고 수(있다고 적힌 것)
+  hiring_tests_maybe?: Partial<Record<HiringTestKind, number>> // 있을 수 있다고만 적힌 공고 수
   summary: string
   career_guide?: CareerGuide
   homepage?: string | null

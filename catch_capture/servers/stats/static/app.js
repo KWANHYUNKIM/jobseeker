@@ -461,8 +461,47 @@ function renderSizeTechGrid(jobs) {
   }
 }
 
+// 전형에 있는 테스트 — 종류(kind)는 backend/app/features/jobs/hiring_tests.py 가 정한다.
+// 이름은 뷰어 src/features/jobs/utils/hiringTests.ts 와 같게 둔다. 색·아이콘 없이 글자로만 —
+// 표의 직군·기술 칸과 같은 무게로 둔다.
+const HIRING_TESTS = {
+  coding: ['코딩테스트', '알고리즘·코딩 시험'],
+  assignment: ['과제', '사전 과제·실무 과제 제출'],
+  live: ['라이브 코딩', '면접관과 함께 코딩·페어 프로그래밍'],
+  aptitude: ['인적성검사', '인적성·인성 검사, AI 역량검사·AI 면접'],
+  written: ['필기시험', '필기·전공·직무 시험'],
+  presentation: ['PT 면접', '발표·프레젠테이션 면접'],
+  english: ['영어 면접', '영어 인터뷰·영어 테스트'],
+  trial: ['체험·전환형', '체험 근무·트라이얼, 인턴으로 일한 뒤 평가해 정규직 전환'],
+};
+
+// 있다고 적힌 것은 진하게, "직무에 따라 있을 수 있다" 고만 적힌 것은 연하게 + "가능".
+function testBadges(tests) {
+  const ok = (tests || []).filter(t => HIRING_TESTS[t.kind]);
+  const sure = ok.filter(t => !t.maybe).map(t => t.kind);
+  const maybe = ok.filter(t => t.maybe && !sure.includes(t.kind)).map(t => t.kind);
+  const name = k => escapeHtml(HIRING_TESTS[k][0]);
+  const tip = k => escapeHtml(HIRING_TESTS[k][1]);
+  return [
+    ...sure.map(k => `<span class="test-name" title="${tip(k)}">${name(k)}</span>`),
+    ...maybe.map(k => `<span class="test-name maybe" title="${tip(k)} (직무·상황에 따라)">${name(k)} 가능</span>`),
+  ].join('<span class="test-sep"> · </span>');
+}
+
+function renderTestLegend(jobs) {
+  const el = document.getElementById('test-legend');
+  if (!el) return;
+  const n = countBy(jobs, j => (j.hiring_tests || []).filter(t => !t.maybe).map(t => t.kind));
+  const parts = Object.entries(HIRING_TESTS).filter(([k]) => n[k])
+    .map(([k, [name]]) => `${escapeHtml(name)} <b>${n[k]}</b>`);
+  el.innerHTML = parts.length
+    ? '전형 테스트가 있는 공고 — ' + parts.join(' · ')
+    : '전형 테스트가 적힌 공고가 없습니다';
+}
+
 function renderTable(jobs) {
   document.getElementById('jobs-title').textContent = `공고 목록 (${jobs.length}건)`;
+  renderTestLegend(jobs);
   const tbody = document.querySelector('#jobs-table tbody');
   const MAX_ROWS = 500;
   const slice = jobs.slice(0, MAX_ROWS);
@@ -471,6 +510,7 @@ function renderTable(jobs) {
       <td class="company">${escapeHtml(j.company)}</td>
       <td><span class="size-pill ${escapeHtml(j.company_size)}">${escapeHtml(j.company_size)}</span></td>
       <td>${j.url ? `<a href="${escapeHtml(j.url)}" target="_blank" rel="noopener">${escapeHtml(j.title)}</a>` : escapeHtml(j.title)}</td>
+      <td>${testBadges(j.hiring_tests)}</td>
       <td>${(j.roles || []).map(r => `<span class="role-tag">${escapeHtml(r)}</span>`).join('')}</td>
       <td>${(j.tech_stack || []).slice(0, 8).map(t => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('')}</td>
       <td>${escapeHtml(j.career || '')}</td>
@@ -480,7 +520,7 @@ function renderTable(jobs) {
   `).join('');
   if (jobs.length > MAX_ROWS) {
     tbody.insertAdjacentHTML('beforeend',
-      `<tr><td colspan="8" style="text-align:center;color:var(--muted);">… 상위 ${MAX_ROWS}건만 표시 (필터로 좁히세요)</td></tr>`);
+      `<tr><td colspan="9" style="text-align:center;color:var(--muted);">… 상위 ${MAX_ROWS}건만 표시 (필터로 좁히세요)</td></tr>`);
   }
 }
 
