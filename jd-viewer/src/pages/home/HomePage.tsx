@@ -12,7 +12,7 @@ import { SectorSection } from '../../features/home/components/SectorSection'
 import { TrendPick } from '../../features/home/components/TrendPick'
 import { SIZE_SHORT } from '../../features/home/utils'
 import { useJobBoardContext } from '../../features/jobs/hooks/useJobBoard'
-import { onLinkClick, useRoute, useSetQuery } from '../../utils/navigation'
+import { onLinkClick, useRoute, useSetQueries } from '../../utils/navigation'
 import { absUrl, useSeo } from '../../utils/seo'
 import { paths, TAB_SEO } from '../../utils/urls'
 
@@ -28,7 +28,7 @@ type Where = 'cos' | 'sectors' | 'gems' | 'trend' | 'picks'
 /**
  * `/` — 회사별 메인(Penpot「JD Viewer」01 캐치형 1920). 위에서 아래로:
  *   ① 바로가기 넷 + 남색 배너   ② 가장 주목받는 회사 카드(4열, 누르면 그 줄 아래로 공고가 펼쳐진다)
- *   ②-0 회사 유형별 — 방산·회계법인·은행·증권보험·SI·SM·공기업 탭(backend home/sectors.py)
+ *   ②-0 회사 유형별 — SI·컨설팅·금융·방산·공공… 유형 10개 + IT 스타트업 안의 하는 일(backend home/sectors.py)
  *   ②-1 숨은 알짜 — 덜 알려진 중소·중견 중 개발 문화·요즘 기술·급여가 갖춰진 곳(backend home/gems.py)
  *   ③ 오늘의 트렌드 Pick(회색 띠)   ④ 카테고리별 인기 TOP 50(3열 × 2줄)
  *   ⑤ 추천공고 — 주목 회사 다음 순위에서 이번 주 새 공고가 많은 곳(회색 띠)   ⑥ 바닥 띠
@@ -36,7 +36,7 @@ type Where = 'cos' | 'sectors' | 'gems' | 'trend' | 'picks'
  */
 export function HomePage() {
   const route = useRoute()
-  const setQuery = useSetQuery()
+  const setQueries = useSetQueries()
   const [limit, setLimit] = useState(PAGE)
   const [allCats, setAllCats] = useState(false)
   const [d, setD] = useState<HomeBoard | null>(null)
@@ -62,9 +62,11 @@ export function HomePage() {
 
   const openCompany = (slug: string, where: Where) => {
     setOpenIn(where)
-    setQuery('company', open === slug && openIn === where ? null : slug, { push: true })
+    const close = open === slug && openIn === where
+    // 회사 유형별에서 연 회사는 from=sectors 를 같이 남긴다 — 새로고침·뒤로가기에도 그 구역 아래에 다시 펼친다
+    setQueries({ company: close ? null : slug, from: !close && where === 'sectors' ? 'sectors' : null }, { push: true })
   }
-  const closePanel = useCallback(() => setQuery('company', null, { push: true }), [setQuery])
+  const closePanel = useCallback(() => setQueries({ company: null, from: null }, { push: true }), [setQueries])
 
   if (err && !d) {
     return (
@@ -91,7 +93,7 @@ export function HomePage() {
   // 주소(?company=)로 바로 들어왔으면 누른 구역을 모른다 — 카드가 있는 구역, 없으면 주목 회사 아래.
   const where: Where | null = !open
     ? null
-    : (openIn ?? (shownCos.some((c) => c.slug === open) ? 'cos' : picks.some((c) => c.slug === open) ? 'picks' : 'cos'))
+    : (openIn ?? (route.query.get('from') === 'sectors' ? 'sectors' : shownCos.some((c) => c.slug === open) ? 'cos' : picks.some((c) => c.slug === open) ? 'picks' : 'cos'))
   const unfold = (w: Where) => (open && where === w ? <CompanyPanel key={open} slug={open} onClose={closePanel} /> : null)
   const orphan = where === 'cos' && !shownCos.some((c) => c.slug === open)
 
@@ -155,7 +157,7 @@ export function HomePage() {
           )}
         </section>
 
-        {/* ②-1 숨은 알짜 — 이름보다 문화와 기술로 고른 회사 */}
+        {/* ②-0 회사 유형별 — 유형 하나를 고르면 그 유형의 회사 칸(backend home/sectors.py) */}
         <SectorSection open={where === 'sectors' ? open : null} onOpen={(slug) => openCompany(slug, 'sectors')} unfold={() => unfold('sectors')} />
 
         <GemsSection open={where === 'gems' ? open : null} onOpen={(slug) => openCompany(slug, 'gems')} unfold={() => unfold('gems')} />
@@ -163,6 +165,7 @@ export function HomePage() {
 
       {/* ③ 오늘의 트렌드 Pick */}
       <section aria-label="트렌드 Pick" className="mt-[70px] bg-[#f3f6f8] pt-[51px] pb-[61px]">
+        {/* ②-1 숨은 알짜 — 이름보다 문화와 기술로 고른 회사 */}
         <div className="jd-container">
           <h2 className="text-[22px] font-bold leading-8 tracking-[-0.22px] text-[#272727]">회원님을 위한 오늘의 트렌드 Pick!</h2>
           <p className="text-base leading-6 tracking-[-0.16px] text-[#666]">이번 주 새로 뜬 공고를 기반으로 채용정보를 큐레이션 해드려요.</p>

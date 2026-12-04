@@ -3,6 +3,8 @@ import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { CompanyMark } from '../../../components/ui'
 import { onLinkClick } from '../../../utils/navigation'
 import type { HomeBoard, HomeCompany, HomeJob } from '../api'
+import { ChipStrip } from './ChipStrip'
+import { MiniCompanyCard } from './MiniCompanyCard'
 import { ddayLabel, shortTitle } from '../utils'
 
 /**
@@ -149,40 +151,21 @@ function RoleBoard({ cos, onOpen }: { cos: HomeCompany[]; onOpen: (slug: string)
           {pref.prefs && (pref.prefs.roles.length || pref.prefs.stacks.length) ? '관심 분야 바꾸기' : '+ 관심 분야 설정하기'}
         </a>
       </div>
-      <div role="tablist" className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">
-        {TABS.map((x) => (
-          <button
-            key={x.key}
-            type="button"
-            role="tab"
-            aria-selected={x.key === tab}
-            onClick={() => {
-              setTab(x.key)
-              setPage(0)
-            }}
-            className={
-              'shrink-0 h-[30px] px-[15px] rounded-[15px] border text-[13px] leading-[19px] tracking-[-0.3px] ' +
-              (x.key === tab ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#d8d8d8] text-[#272727]')
-            }
-          >
-            {x.label}
-            <span className="ml-[5px] text-xs text-[#999]">{x.note}</span>
-          </button>
-        ))}
-      </div>
-      <div className="mt-[18px] grid grid-cols-2 md:grid-cols-3 gap-2">
+      <ChipStrip
+        className="mt-4"
+        label="직무·규모별 인기공고"
+        idBase="trend-role"
+        controls="trend-role-panel"
+        items={TABS.map((x) => ({ key: x.key, label: x.label, count: x.note }))}
+        value={tab}
+        onChange={(k) => {
+          setTab(k)
+          setPage(0)
+        }}
+      />
+      <div id="trend-role-panel" role="tabpanel" aria-labelledby={`trend-role-tab-${tab}`} className="mt-[18px] grid grid-cols-2 md:grid-cols-3 gap-2">
         {shown.map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            onClick={() => onOpen(c.slug)}
-            className="home-press relative text-left h-[130px] rounded-2xl border border-[#e2e8ec] px-[17px] pt-[15px] hover:border-[#272727]"
-          >
-            <span className="absolute right-[17px] top-3 text-[13px] text-[#999] tabular-nums">{ddayLabel(c.soonest_dday)}</span>
-            <CompanyMark name={c.name} logo={c.logo} size={32} />
-            <span className="mt-[6px] block text-base font-medium leading-6 tracking-[-0.16px] text-[#272727] truncate">{c.name}</span>
-            <span className="mt-px line-clamp-2 text-[13px] leading-[19px] tracking-[-0.13px] text-[#474747]">{shortTitle(c.titles[0].title)}</span>
-          </button>
+          <MiniCompanyCard key={c.slug} name={c.name} logo={c.logo} dday={c.soonest_dday} title={c.titles[0].title} onOpen={() => onOpen(c.slug)} />
         ))}
         {shown.length === 0 && <p className="col-span-full py-10 text-center text-sm text-[#999]">지금 이 직무의 인기 공고가 없어요.</p>}
       </div>

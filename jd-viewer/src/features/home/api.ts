@@ -203,24 +203,50 @@ export interface HomeGems {
 
 export const fetchGems = (limit: number, init?: RequestInit) => apiGet<HomeGems>(`/api/home/gems?limit=${limit}`, init)
 
-/** 회사 유형별 구역 — backend `/api/home/sectors`(home/sectors.py). 방산·회계법인·은행·증권보험·SI·SM·공기업.
- *  정적 사본이 없다: API 가 안 되면 이 칸은 숨는다. */
+/** 회사 유형별 — backend `/api/home/sectors`(home/sectors.py). 회사 유형 10개(SI·컨설팅·금융·방산·공공…)가 한 줄,
+ *  하는 일(AI·데이터·핀테크…)은 'IT 스타트업' 안에만(parent). 정적 사본이 없다: API 가 안 되면 이 칸은 숨는다. */
+export interface SectorCompany {
+  name: string
+  slug: string
+  logo: string | null
+  size: HomeSize
+  active: number
+  new_7d: number
+  soonest_dday: number | null
+  /** 지금 공고 하나(마감 있는 것 먼저) */
+  title: string
+}
 export interface HomeSectorGroup {
+  /** 주소(?sector= · ?sub=)에 남는 영구 key */
   key: string
-  /** kind = 취업 갈래(방산·은행·SI…, 이름으로 가름) · industry = 그 밖의 회사를 업종으로 · domain = 남은 중소·스타트업을 공고의 하는 일 키워드로 */
-  band: 'kind' | 'industry' | 'domain'
+  /** 하는 일 칸이면 그 칸이 든 유형('startup'), 줄의 유형이면 null. 배열 순서 = 화면 순서, 자식은 부모 바로 뒤 */
+  parent: string | null
   title: string
   lead: string
-  /** 그 유형의 회사 수·모집중 공고 수(companies 는 앞 limit 곳만) */
+  /** 회사 수·공고 수 — scope 규칙대로 센다(companies 는 앞 limit 곳만) */
   total: number
   jobs: number
-  companies: HomeCompany[]
+  companies: SectorCompany[]
 }
+/** dated = 마감일 있는 공고가 하나라도 있는 회사만 센다(메인 카드와 같은 모집단) · all = 상시만 있는 회사까지 */
+export type SectorScope = 'dated' | 'all'
 export interface HomeSectors {
   generated_at: string
-  totals: { companies: number; jobs: number }
+  /** 기본 칩 — 'IT 스타트업' 을 뺀 가장 큰 유형(null 이면 첫 칩) */
+  default_key: string | null
+  scope: SectorScope
+  totals: { companies: number; jobs: number; scope: SectorScope }
   groups: HomeSectorGroup[]
+  /** 예전 key(북마크된 ?sector=si) → 지금 key */
+  aliases?: Record<string, string>
+}
+export interface HomeSectorPage extends HomeSectorGroup {
+  offset: number
 }
 
 export const fetchSectors = (limit: number, init?: RequestInit) =>
   apiGet<HomeSectors>(`/api/home/sectors?limit=${limit}`, init)
+
+/** 유형 하나의 회사 목록 — '모두 보기' 가 쪽마다 받는다 */
+export const fetchSector = (key: string, offset: number, limit: number, init?: RequestInit) =>
+  apiGet<HomeSectorPage>(`/api/home/sectors/${encodeURIComponent(key)}?offset=${offset}&limit=${limit}`, init)

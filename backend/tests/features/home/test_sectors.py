@@ -42,10 +42,51 @@ def test_si_by_titles_and_agency_excluded():
 @pytest.mark.db
 def test_sectors_api(client):
     d = client.get("/api/home/sectors?limit=4").json()
-    assert d["groups"]
+    assert d["groups"] and d["totals"]["scope"] in ("dated", "all")
+    tops = [g for g in d["groups"] if g["parent"] is None]
+    assert d["default_key"] in {g["key"] for g in tops} and d["default_key"] != "startup"
+    assert d["totals"]["companies"] == sum(g["total"] for g in tops)          # 머리말 합계 = 칩 숫자의 합
     for g in d["groups"]:
-        assert {"key", "band", "title", "lead", "total", "jobs", "companies"} <= set(g)
+        assert {"key", "parent", "title", "lead", "total", "jobs", "companies"} <= set(g)
         assert len(g["companies"]) <= 4 and g["total"] >= len(g["companies"])
+        for c in g["companies"]:                                                # 카드에 쓰는 것만
+            assert set(c) == {"name", "slug", "logo", "size", "active", "new_7d", "soonest_dday", "title"}
+    one = client.get(f"/api/home/sectors/{d['default_key']}?offset=0&limit=30").json()
+    assert one["key"] == d["default_key"] and len(one["companies"]) <= 30
+    assert client.get("/api/home/sectors/si").json()["key"] == "si-consulting"   # 예전 key 도 받는다
+    assert client.get("/api/home/sectors/nope").status_code == 404
+
+
+def test_sector_keys_are_stable():
+    """key 는 주소(?sector=)에 남는다 — 바꾸지 않는다(바꾸려면 새 key + KEY_ALIASES)."""
+    from app.features.home.sectors import DOMAINS, OFF_ROW, SECTORS, SUBS, TYPES, _SUB_OF, _TYPE_OF
+    assert [k for k, *_ in TYPES] == ["si-consulting", "maker", "game-media", "health", "platform-commerce", "edu",
+                                      "finance", "defense-public", "mobility", "foreign", "startup"]
+    assert [k for k, *_ in SUBS][-1] == "d-etc"
+    assert {k for k, *_ in SECTORS if not k.startswith("d-")} <= set(_TYPE_OF)     # 잘게 가른 구역은 모두 어딘가에
+    assert set(DOMAINS) | {"etc"} <= set(_SUB_OF)
+    assert not {k for k, *_ in TYPES} & {k for k, *_ in SUBS} and OFF_ROW
+
+
+def test_universities_go_public_but_private_labs_do_not():
+    assert sector_of("서울대학교산학협력단", "공공·기관", []) == "public"
+    assert sector_of("한국항공대학교", "공공·기관", []) == "public"
+    assert sector_of("모두의연구소", "공공·기관", []) == "etc"
+
+
+def test_company_key_merges():
+    from app.features.home.service import _bracket_aliases, company_key
+    assert company_key("한화시스템/방산") == company_key("한화시스템/ICT") == company_key("한화시스템")   # M1
+    got = _bracket_aliases({"오픈에이아이(OpenAI)", "OpenAI", "비바리퍼블리카(토스)", "토스", "에스케이그룹 (SK)", "SK(주)"})
+    assert got == {"오픈에이아이": "openai"}                                       # M2 — 그룹·브랜드 괄호는 안 합친다
+    assert company_key("넷마블컴퍼니") != company_key("넷마블")                        # M3 은 손으로 적은 것만
+
+
+def test_acronyms_match_on_latin_boundaries():
+    from app.features.home.sectors import domain_of
+    assert domain_of(["PG 결제 연동 백엔드", "PG사 정산 시스템"]) == "d-fintech"
+    assert domain_of(["MMORPG 서버 개발", "FPGA 로직 설계"]) != "d-fintech"
+    assert domain_of(["ERP 개발자", "사내 ERP 운영"]) == "d-biz"
 
 
 def test_domain_from_tasks():

@@ -4,7 +4,8 @@
         ?size=대기업&industry=금융&sort=popular|new|count&limit=48&offset=0&always=exclude|only
     GET /api/home/company/{slug}       회사 하나의 모집중 IT 공고 — 오른쪽 패널
     GET /api/home/gems                 숨은 알짜 회사 — 덜 알려진 중소·중견 중 문화·트렌드·급여가 갖춰진 곳
-    GET /api/home/sectors?limit=12     회사 유형별 구역 — 방산·회계법인·은행·증권보험·SI·SM·공기업
+    GET /api/home/sectors?limit=9      회사 유형별 — 유형 10개(SI·컨설팅·금융·방산·공공…) + IT 스타트업 안의 하는 일, 카드 앞 limit 곳
+    GET /api/home/sectors/{key}?offset=0&limit=24   유형 하나의 회사 목록(모두 보기). 예전 key(si·bank…)도 받는다
     GET /api/home/section/{key}        구역 하나의 TOP 50(신입·경력·오늘 뜬·인턴·업종…) — 더보기
 
 모집중인 IT 공고만 센다(직군이 '기타' 뿐인 공고 제외). 해외 근무 위주 회사는 규모 대신 '해외 기업'.
@@ -27,6 +28,7 @@ Size = Literal["", "대기업", "중견기업", "중소기업", "해외 기업"]
 Sort = Literal["popular", "new", "count"]
 Industry = Literal[("",) + INDUSTRIES]  # type: ignore[valid-type]
 SLUG = r"^[a-z0-9][a-z0-9-]{0,79}$"                       # store/db/slug.py 가 만드는 ASCII 슬러그
+SECTOR = r"^[a-z][a-z-]{0,39}$"                           # sectors.TYPES·SUBS key(예전 key 포함)
 SECTION = r"^(entry|experienced|today|intern|midsmall|overseas|always|ind:[^/]{1,20})$"
 Always = Literal["", "exclude", "only"]
 
@@ -44,8 +46,14 @@ def gems(limit: int = Query(8, ge=1, le=40)) -> dict:
 
 
 @router.get("/sectors")
-def sectors(limit: int = Query(12, ge=1, le=60)) -> dict:
+def sectors(limit: int = Query(9, ge=1, le=16)) -> dict:
     return sectors_service.sectors(limit=limit)
+
+
+@router.get("/sectors/{key}")
+def sector(key: str = Path(pattern=SECTOR), offset: int = Query(0, ge=0, le=5000),
+           limit: int = Query(24, ge=1, le=60)) -> dict:
+    return sectors_service.sector(key, offset=offset, limit=limit)
 
 
 @router.get("/company/{slug}")

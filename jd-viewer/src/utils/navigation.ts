@@ -101,6 +101,20 @@ export function useSetQuery(): (key: string, value: string | null, opts?: { push
   }, [])
 }
 
+/** 쿼리 여러 개를 한 번에 바꾼다(값이 falsy 면 제거) — navigate 한 번이라 히스토리도 한 칸. 기본은 replace. */
+export function useSetQueries(): (values: Record<string, string | null | undefined>, opts?: { push?: boolean }) => void {
+  return useCallback((values, opts = {}) => {
+    const url = new URL(window.location.href)
+    for (const [key, value] of Object.entries(values)) {
+      if (value) url.searchParams.set(key, value)
+      else url.searchParams.delete(key)
+    }
+    navigate(url.pathname + (url.searchParams.toString() ? `?${url.searchParams}` : ''), {
+      replace: !opts.push,
+    })
+  }, [])
+}
+
 /** 링크 클릭 가로채기 — 새 탭(⌘/Ctrl·가운데 버튼)이나 수정자 키는 브라우저에 맡긴다. */
 export function onLinkClick(to: string) {
   return (e: React.MouseEvent) => {

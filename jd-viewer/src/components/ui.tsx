@@ -357,12 +357,28 @@ export function TechTag({
 // 공고에 나오는 회사는 2천 곳 가까이 되는데 크롤 데이터에 로고가 없다.
 // 아는 회사는 로고를, 나머지는 이름에서 뽑은 색의 글자 마크를 쓴다 — 로고가
 // 없다고 자리를 비워 두면 목록이 들쭉날쭉해져서 오히려 읽기 어려워진다.
-export function CompanyMark({ name, size = 18, logo }: { name: string; size?: number; logo?: string | null }) {
+export function CompanyMark({ name, size = 18, logo, wide = false }: { name: string; size?: number; logo?: string | null; wide?: boolean }) {
   // DB 의 로고(수집기가 우리 서버에 둔 /logos/c/…) → 도메인 표의 파비콘(/logos/d/…) → 글자 마크.
   // 둘 다 우리 서버 파일이라 방문자 브라우저가 바깥 이미지 서버에 가지 않는다.
   const url = safeLogoUrl(logo) || companyLogoUrl(name)
   const [failed, setFailed] = useState(false)
   const box = { width: size, height: size }
+
+  // wide — 로고 둘레의 흰 여백을 잘라 내고 높이 size · 너비 최대 2.5배 안에 맞춘다(회사 유형별 카드).
+  // 받아 둔 로고는 120×120 정사각 안에 워드마크가 가운데 띠로 들어간 것이 많아, 그대로 32px 로 줄이면 글씨가 10px 가 된다.
+  // 글자 마크는 무채색.
+  if (wide) {
+    if (url && !failed) return <WideLogo url={url} size={size} onFail={() => setFailed(true)} />
+    return (
+      <span
+        style={{ ...box, fontSize: size * 0.47 }}
+        className="shrink-0 grid place-items-center rounded-sm bg-[#f4f4f4] font-medium text-[#474747] leading-none"
+        aria-hidden
+      >
+        {companyInitial(name)}
+      </span>
+    )
+  }
 
   if (url && !failed) {
     return (
@@ -389,6 +405,64 @@ export function CompanyMark({ name, size = 18, logo }: { name: string; size?: nu
       aria-hidden
     >
       {companyInitial(name)}
+    </span>
+  )
+}
+
+/** 흰 여백을 잘라 낸 로고 — 우리 서버 파일(/logos/…)이라 캔버스로 읽을 수 있다. 못 읽으면 통째로 맞춘다. */
+function WideLogo({ url, size, onFail }: { url: string; size: number; onFail: () => void }) {
+  const [crop, setCrop] = useState<{ x: number; y: number; w: number; h: number; nw: number; nh: number } | null>(null)
+  const maxW = size * 2.5
+  const onLoad = (img: HTMLImageElement) => {
+    const nw = img.naturalWidth
+    const nh = img.naturalHeight
+    if (nw <= 16) return onFail()
+    let box = { x: 0, y: 0, w: nw, h: nh }
+    try {
+      const c = document.createElement('canvas')
+      c.width = nw
+      c.height = nh
+      const ctx = c.getContext('2d', { willReadFrequently: true })
+      if (ctx) {
+        ctx.drawImage(img, 0, 0)
+        const px = ctx.getImageData(0, 0, nw, nh).data
+        let x0 = nw, y0 = nh, x1 = -1, y1 = -1
+        for (let y = 0; y < nh; y++)
+          for (let x = 0; x < nw; x++) {
+            const i = (y * nw + x) * 4
+            // 투명하거나 거의 흰 점은 여백
+            if (px[i + 3] < 24 || (px[i] > 242 && px[i + 1] > 242 && px[i + 2] > 242)) continue
+            if (x < x0) x0 = x
+            if (x > x1) x1 = x
+            if (y < y0) y0 = y
+            if (y > y1) y1 = y
+          }
+        if (x1 >= x0 && y1 >= y0) box = { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+      }
+    } catch {
+      // 다른 출처 이미지 — 자르지 않는다
+    }
+    setCrop({ ...box, nw, nh })
+  }
+  const k = crop ? Math.min(size / crop.h, maxW / crop.w) : 1
+  return (
+    <span
+      className="relative inline-block shrink-0 overflow-hidden"
+      style={crop ? { width: crop.w * k, height: crop.h * k } : { width: size, height: size }}
+    >
+      <img
+        src={url}
+        alt=""
+        loading="lazy"
+        referrerPolicy="no-referrer"
+        onError={onFail}
+        onLoad={(e) => onLoad(e.currentTarget)}
+        style={
+          crop
+            ? { position: 'absolute', left: -crop.x * k, top: -crop.y * k, width: crop.nw * k, height: crop.nh * k, maxWidth: 'none' }
+            : { width: size, height: size, opacity: 0 }
+        }
+      />
     </span>
   )
 }

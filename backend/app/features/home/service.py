@@ -59,14 +59,48 @@ _ALIASES = {
     "씨제이이엔엠": "cjenm", "cj포디플렉스": "cj4dplex", "신세계아이앤씨": "신세계ic",
     "컬리채용": "컬리", "naverwebtoon": "네이버웹툰", "naverlabs": "네이버랩스",
     "넥슨": "넥슨코리아", "nexon": "넥슨코리아", "엔씨": "엔씨소프트", "ncsoft": "엔씨소프트",
+    # 회사 유형별 구역 점검(2026-12-04, IT_Company home-sector-picker R2 analyst M3·M4)에서 손으로 확인한 같은 법인의
+    # 다른 표기 — 법인 접미(코리아·그룹·컴퍼니)와 영문·한글 표기. 같은 공고 제목이 3건 넘게 겹친 쌍만 넣었다.
+    # 넷마블컴퍼니(≠ 넷마블)·비바리퍼블리카(토스)·에스케이그룹(SK)은 법인이 다를 수 있어 넣지 않는다.
+    "빗썸코리아": "빗썸", "pfct": "피에프씨테크놀로지스", "mangoboost": "망고부스트", "망고부스트코리아": "망고부스트",
+    "sionicai": "사이오닉에이아이", "씨메스로보틱스": "씨메스", "씨제이올리브네트웍스": "cj올리브네트웍스",
+    "에스케이쉴더스": "sk쉴더스", "여기어때컴퍼니": "여기어때", "현대자동차그룹": "현대자동차",
+    "에누마코리아": "에누마", "키스템프그룹": "키스템프", "아마존코리아": "아마존",
+    "빅링크": "빅링크에이아이", "유한회사넥스트씨아이코리아": "넥스트씨아이코리아",
+    # 확인하고 나눠 둔 것: LINE Plus ≠ 라인넥스트(같은 공고를 함께 내지만 법인이 다르다), 넷마블컴퍼니 ≠ 넷마블
 }
+# 괄호 병기 'X(Y)' 의 Y 가 다른 회사 줄의 키와 같으면 같은 회사로 합친다(_board, M2) — 다만 Y 가 그룹·브랜드
+# 이름이면 법인이 다를 수 있어 합치지 않는다(비바리퍼블리카(토스) ≠ 토스 채용 브랜드, 에스케이그룹 (SK) ≠ SK(주)).
+_BRACKET_NOT = {"토스", "sk"}
 
 
 def company_key(name: str) -> str:
     """같은 회사 판정 키 — 법인 표기·괄호 병기·공백·기호를 뗀 소문자, 그리고 같은 법인의 다른 표기."""
     n = re.sub(r"\(.*?\)", "", display_name(name))
+    # '한화시스템/방산' · '한화시스템/ICT' — 사업부를 '/' 뒤에 붙여 낸 것도 한 회사(M1)
+    n = re.sub(r"\s*/[^/]*$", "", n) or n
     k = re.sub(r"\W+", "", n).lower() or (name or "")
     return _ALIASES.get(k, k)
+
+
+def _bracket_aliases(names) -> dict[str, str]:
+    """괄호 병기로 드러나는 같은 회사(M2) — {X(Y) 의 키: Y 의 키}. Y 의 키가 다른 회사 줄에 있을 때만."""
+    keys = {company_key(n) for n in names}
+    out: dict[str, str] = {}
+    for n in names:
+        m = re.search(r"\(([^()]+)\)", display_name(n))
+        if not m:
+            continue
+        own, alias = company_key(n), company_key(m.group(1))
+        if alias in keys and alias != own and alias not in _BRACKET_NOT and len(alias) >= 2:
+            out[own] = alias
+    return out
+
+
+def board_key(b: dict, name: str) -> str:
+    """_board 가 쓴 회사 id — company_key 에 괄호 병기 합치기(M2)까지."""
+    k = company_key(name)
+    return b["merged"].get(k, k)
 
 
 def _title(t: str) -> str:
@@ -108,8 +142,10 @@ def _board() -> dict:
     # 회사 id 가 아니라 이름으로 묶는다 — 같은 회사가 표기만 달리해 두 줄로 갈라져 있다
     # ('(주)스마일게이트' / '스마일게이트', '쿠팡' / '쿠팡 (Coupang)').
     by_co: dict[str, list[dict]] = defaultdict(list)
+    merged = _bracket_aliases({r["company"] for r in rows})
     for r in rows:
-        r["company_id"] = company_key(r["company"])
+        k = company_key(r["company"])
+        r["company_id"] = merged.get(k, k)
         by_co[r["company_id"]].append(r)
 
     companies, jobs = [], []
@@ -117,8 +153,14 @@ def _board() -> dict:
         rs.sort(key=lambda r: r["first_seen_at"], reverse=True)
         # 같은 공고가 사이트만 달리해 두 번 실린 것(쿠팡 채용페이지 + 사람인)을 하나로 — 새 것을 남긴다.
         # 회사 단위로 묶을 때 처음 드러나는 중복이라(job_dup 은 같은 사이트 안·같은 제목을 본다) 여기서 거른다.
-        seen_t: set[str] = set()
-        rs[:] = [r for r in rs if not (_tkey(r["title"]) in seen_t or seen_t.add(_tkey(r["title"])))]
+        # 합친 회사(한화시스템 ×3)의 같은 공고는 마감일이 있는 쪽(채용페이지 D-9)이 상시(공고 사이트)보다 낫다.
+        best: dict[str, dict] = {}
+        for r in rs:
+            t = _tkey(r["title"])
+            if t not in best or (is_always(best[t]["dday"]) and not is_always(r["dday"])):
+                best[t] = r
+        keep = {id(r) for r in best.values()}
+        rs[:] = [r for r in rs if id(r) in keep]
         # 대표 표기·슬러그는 공고가 가장 많은 쪽
         top = Counter((r["company"], r["company_slug"], r["logo_url"]) for r in rs).most_common()
         name = display_name(top[0][0][0])
@@ -166,7 +208,7 @@ def _board() -> dict:
             r["_score"] = _score(r, size, new_7d, industry)
             jobs.append(r)
     return {"companies": companies, "jobs": jobs, "by_slug": {c["slug"]: c for c in companies},
-            "rows_by_co": by_co,
+            "rows_by_co": by_co, "merged": merged,
             "by_any_slug": {sl: c for c in companies for sl in c["slugs"]}, "generated_at": datetime.now().isoformat(timespec="seconds")}
 
 
