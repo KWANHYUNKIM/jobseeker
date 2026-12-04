@@ -13,7 +13,7 @@ export function FreelanceNav({ current }: { current: 'list' | 'rates' }) {
         'relative shrink-0 px-[22px] pb-[13px] text-[17px] leading-[25px] tracking-[-0.16px] ' +
         (current === key
           ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)'
-          : 'font-medium text-[#777] hover:text-[#272727]')
+          : 'font-medium text-[#777] hover:text-text')
       }
     >
       {label}

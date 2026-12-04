@@ -165,7 +165,7 @@ export function HardwarePrices({ data }: { data: HwData }) {
             onClick={() => setCat(c)}
             className={
               'h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-              (c === cat ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]')
+              (c === cat ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line')
             }
           >
             {data.categories.find((d) => d.key === c)?.name ?? c}
@@ -197,7 +197,7 @@ export function HardwarePrices({ data }: { data: HwData }) {
           </thead>
           <tbody>
             {rows.map(({ p, price, rec, tier }) => (
-              <tr key={p.id} className="h-[53px] border-b border-[#e2e2e2] hover:bg-[#fafbfc]">
+              <tr key={p.id} className="h-[53px] border-b border-[#e2e2e2] hover:bg-hover-bg">
                 <td className="px-3">{tier && <TierBadge tier={tier.tier} size={26} />}</td>
                 <td className="px-3">
                   <a href={paths.hardwarePart(p.id)} onClick={onLinkClick(paths.hardwarePart(p.id))} className="text-[15px] font-medium text-[#272727] hover:underline underline-offset-2">

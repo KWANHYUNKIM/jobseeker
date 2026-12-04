@@ -147,7 +147,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
               className="flex-1 min-w-0 bg-transparent text-[15px] tracking-[-0.16px] text-[#272727] placeholder:text-[#999] outline-none"
             />
           </label>
-          <button type="submit" className="shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak)">
+          <button type="submit" className="ix-btn shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak) hover:border-(--color-accent-deep) hover:text-(--color-accent-deep)">
             검색
           </button>
         </form>
@@ -164,7 +164,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
                 onClick={() => setCompany(on ? null : c.name)}
                 className={
                   'inline-flex items-center gap-2 h-[52px] pl-[7px] pr-4 rounded-[26px] border ' +
-                  (on ? 'bg-(--color-accent-weak) border-(--color-accent)' : 'bg-white border-[#e2e8ec] hover:border-[#999]')
+                  (on ? 'bg-(--color-accent-weak) border-(--color-accent)' : 'bg-white border-[#e2e8ec] hover:border-faint')
                 }
               >
                 <span className="grid place-items-center w-10 h-10 rounded-xl overflow-hidden">
@@ -176,7 +176,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
             )
           })}
           {companies.length > CHIP_COUNT && (
-            <button type="button" onClick={() => setAllChips((v) => !v)} className="h-[52px] px-4 text-sm text-[#777] hover:text-[#272727]">
+            <button type="button" onClick={() => setAllChips((v) => !v)} className="h-[52px] px-4 text-sm text-[#777] hover:text-text">
               {allChips ? '접기' : `+${companies.length - CHIP_COUNT}곳 더`}
             </button>
           )}
@@ -193,7 +193,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
               onClick={() => setCat(c)}
               className={
                 'relative shrink-0 px-4 pb-[13px] text-base leading-6 tracking-[-0.16px] ' +
-                (cat === c ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)' : 'font-medium text-[#777] hover:text-[#272727]')
+                (cat === c ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)' : 'font-medium text-[#777] hover:text-text')
               }
             >
               {c ?? '전체'}
@@ -217,7 +217,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
                     e.preventDefault()
                     openPost(p)
                   }}
-                  className="home-press block h-[300px] rounded-3xl px-7 pt-[27px] overflow-hidden"
+                  className="ix-card block h-[300px] rounded-3xl px-7 pt-[27px] overflow-hidden"
                   style={{ background: PICK_BG[i % 3] }}
                 >
                   <span className="flex items-center gap-3">
@@ -305,7 +305,7 @@ export function BlogView({ postId }: { postId?: string | null }) {
                     type="button"
                     aria-pressed={cat === c}
                     onClick={() => setCat(cat === c ? null : c)}
-                    className={'rounded px-[7px] text-[13px] leading-[22px] tracking-[-0.13px] ' + (cat === c ? 'bg-(--color-accent) text-white' : 'bg-[#f4f4f4] text-[#474747] hover:bg-[#eaeaea]')}
+                    className={'rounded px-[7px] text-[13px] leading-[22px] tracking-[-0.13px] ' + (cat === c ? 'bg-(--color-accent) text-white' : 'bg-[#f4f4f4] text-[#474747] hover:bg-press-bg')}
                   >
                     {c}
                   </button>
@@ -364,7 +364,7 @@ function StackBox({
       <button
         type="button"
         onClick={() => (open && stacks.size ? onClear() : setOpen((v) => !v))}
-        className="mt-[15px] w-full h-11 rounded-md bg-(--color-accent) text-[15px] font-bold text-white hover:bg-(--color-accent-deep)"
+        className="ix-btn ix-btn-primary mt-[15px] w-full h-11 rounded-md bg-(--color-accent) text-[15px] font-bold text-white"
       >
         {!open ? '관심 기술 설정하기' : stacks.size ? `선택 풀기 (${stacks.size})` : '닫기'}
       </button>
@@ -409,7 +409,7 @@ function PostRow({ post, onOpen }: { post: BlogPost; onOpen: (p: BlogPost) => vo
           )}
         </div>
       </div>
-      <a href={post.url} target="_blank" rel="noreferrer" aria-label="원문 새 창으로 열기" className="absolute right-[6px] top-[37px] text-[#bbb] hover:text-[#272727]">
+      <a href={post.url} target="_blank" rel="noreferrer" aria-label="원문 새 창으로 열기" className="absolute right-[6px] top-[37px] text-[#bbb] hover:text-text">
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
           <path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" />
         </svg>

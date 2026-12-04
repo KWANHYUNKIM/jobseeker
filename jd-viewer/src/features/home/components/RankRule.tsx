@@ -6,7 +6,7 @@
 export function RankRule({ kind }: { kind: 'companies' | 'jobs' }) {
   return (
     <details className="group text-[13px] text-[#777]">
-      <summary className="cursor-pointer list-none select-none hover:text-[#272727] [&::-webkit-details-marker]:hidden">
+      <summary className="cursor-pointer list-none select-none hover:text-text [&::-webkit-details-marker]:hidden">
         왜 이 순서인가요? <span className="inline-block transition group-open:rotate-90">›</span>
       </summary>
       <div className="mt-2 rounded-xl border border-[#e2e8ec] bg-[#f7f9fa] px-4 py-3 leading-[1.7] text-[#474747]">

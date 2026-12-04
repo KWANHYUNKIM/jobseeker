@@ -115,7 +115,7 @@ export function CurrentRateTable({ cur, projects }: { cur: Cur; projects: Projec
                         <button
                           type="button"
                           onClick={() => setPick({ grade: g, col: c })}
-                          className={'w-full rounded-lg px-4 py-3 text-left transition ' + (on ? 'shadow-[inset_0_0_0_2px_#f45757] bg-(--color-accent-weak)' : 'hover:bg-[#f7f9fa]')}
+                          className={'w-full rounded-lg px-4 py-3 text-left transition ' + (on ? 'shadow-[inset_0_0_0_2px_#f45757] bg-(--color-accent-weak)' : 'hover:bg-hover-bg')}
                           title="눌러서 이 숫자를 만든 프로젝트 보기"
                         >
                           <div className={'tabular-nums ' + (on ? 'text-(--color-accent)' : weak ? 'text-[#999]' : 'text-[#272727]')}>
@@ -153,7 +153,7 @@ export function CurrentRateTable({ cur, projects }: { cur: Cur; projects: Projec
             </h2>
             <button
               type="button"
-              className="ml-auto h-9 px-4 rounded-[18px] border border-[#d8d8d8] text-sm text-[#272727] hover:border-[#272727]"
+              className="ml-auto h-9 px-4 rounded-[18px] border border-[#d8d8d8] text-sm text-[#272727] hover:border-hover-line"
               onClick={() => download(`외주단가_${pick.grade}_${pick.col}_${cur.until}.csv`, toCsv(evidence, () => pick.grade))}
             >
               이 칸 CSV

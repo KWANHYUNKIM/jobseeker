@@ -212,7 +212,7 @@ function AlgoReel({ spec }: { spec: Spec }) {
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white pb-24 lg:pb-0">
       <div className="jd-container pt-3 pb-12">
         <div className="flex min-h-12 flex-wrap items-baseline gap-x-3">
-          <a href={`${paths.lectures()}?track=coding-test`} onClick={onLinkClick(`${paths.lectures()}?track=coding-test`)} className="text-[13px] text-[#666] hover:text-[#272727]">
+          <a href={`${paths.lectures()}?track=coding-test`} onClick={onLinkClick(`${paths.lectures()}?track=coding-test`)} className="text-[13px] text-[#666] hover:text-text">
             ← 강의 노트 · 코딩테스트
           </a>
           <h1 className="text-[22px] font-semibold text-[#272727]">{spec.title}</h1>
@@ -323,7 +323,7 @@ function AlgoReel({ spec }: { spec: Spec }) {
             </div>
             {produced !== stdout && <p className="mt-1 text-[13px] text-[#c01a10]">그림의 결과({produced})가 Java 실행 결과({stdout})와 달라요.</p>}
             <div className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-2 border-t border-[#eeeeee] bg-white px-4 py-2 lg:static lg:mt-3 lg:border-0 lg:p-0">
-              <button type="button" aria-label="이전 단계" disabled={idx === 0} onClick={() => go(idx - 1)} className={btn + ' flex-1 border border-[#d4d4d4] text-[#272727] hover:border-[#3c377a] disabled:opacity-40'}>◀ 이전</button>
+              <button type="button" aria-label="이전 단계" disabled={idx === 0} onClick={() => go(idx - 1)} className={btn + ' flex-1 border border-[#d4d4d4] text-[#272727] hover:border-navy disabled:opacity-40'}>◀ 이전</button>
               <span className="w-20 text-center font-mono text-[13px] text-[#666]">{idx + 1} / {N}</span>
               <button type="button" aria-label="다음 단계" disabled={idx >= N - 1} onClick={() => go(idx + 1)} className={btn + ' flex-1 bg-[#3c377a] text-white hover:bg-[#2f2b63] disabled:opacity-40'}>다음 ▶</button>
             </div>
@@ -365,7 +365,7 @@ function AlgoNav({ current }: { current: string }) {
           <div className="mt-2 flex flex-wrap gap-2">
             {data.items.filter((x) => x.group === g.key).map((x) => (
               <a key={x.key} href={algoPath(x.key)} onClick={onLinkClick(algoPath(x.key))} aria-current={x.key === current ? 'page' : undefined}
-                className={'h-9 rounded-md px-3 text-[15px] leading-9 ' + (x.key === current ? 'bg-[#3c377a] text-white' : 'border border-[#d4d4d4] text-[#272727] hover:border-[#3c377a]')}>
+                className={'h-9 rounded-md px-3 text-[15px] leading-9 ' + (x.key === current ? 'bg-[#3c377a] text-white' : 'border border-[#d4d4d4] text-[#272727] hover:border-navy')}>
                 {x.name}
               </a>
             ))}
@@ -398,7 +398,7 @@ function Explanation({ spec, isSort, algo }: { spec: Spec; isSort: boolean; algo
           {toc.map(([id, t]) => (
             <li key={id}>
               {/* 주소의 #… 는 이 사이트가 옛 해시 경로로 읽어서(utils/navigation) 바꾸지 않고, 그 자리로 스크롤만 한다 */}
-              <button type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="text-left hover:text-[#272727]">{t}</button>
+              <button type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="text-left hover:text-text">{t}</button>
             </li>
           ))}
         </ul>

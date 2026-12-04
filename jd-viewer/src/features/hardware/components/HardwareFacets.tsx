@@ -69,7 +69,7 @@ export function FacetPanel({
                   <button
                     type="button"
                     onClick={() => setOpen({ ...open, [f.key]: !expanded })}
-                    className="ml-auto text-xs text-[#999] hover:text-[#272727] whitespace-nowrap"
+                    className="ml-auto text-xs text-[#999] hover:text-text whitespace-nowrap"
                   >
                     {expanded ? '접기 −' : `${f.options.length - SHOW}개 +`}
                   </button>
@@ -94,7 +94,7 @@ export function FacetPanel({
                               : 'bg-(--color-accent) border-(--color-accent) text-white font-medium'
                             : off
                               ? 'border-[#eee] text-[#bbb] line-through'
-                              : 'border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+                              : 'border-[#d8d8d8] text-[#272727] hover:border-hover-line')
                         }
                       >
                         <input

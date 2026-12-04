@@ -266,7 +266,7 @@ export function AssemblyStage({
               type="button"
               aria-pressed={viewKey === key}
               onClick={() => setView({ yaw: VIEWS[key].yaw, pitch: VIEWS[key].pitch })}
-              className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (viewKey === key ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-[#272727]')}
+              className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (viewKey === key ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-text')}
             >
               {VIEWS[key].label}
             </button>
@@ -286,11 +286,11 @@ export function AssemblyStage({
           360° 한 바퀴 보기
         </button>
         <div className="pointer-events-auto ml-auto inline-flex items-center gap-2 rounded-full bg-white/90 px-2 h-7 shadow-sm tabular-nums">
-          <button type="button" aria-label="축소" onClick={() => setZoom((z) => Math.max(0.5, z / 1.15))} className="w-5 font-bold">
+          <button type="button" aria-label="축소" onClick={() => setZoom((z) => Math.max(0.5, z / 1.15))} className="ix-icon w-5 h-5 rounded-full font-bold">
             −
           </button>
           <span className="w-10 text-center font-bold">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label="확대" onClick={() => setZoom((z) => Math.min(2.2, z * 1.15))} className="w-5 font-bold">
+          <button type="button" aria-label="확대" onClick={() => setZoom((z) => Math.min(2.2, z * 1.15))} className="ix-icon w-5 h-5 rounded-full font-bold">
             +
           </button>
         </div>

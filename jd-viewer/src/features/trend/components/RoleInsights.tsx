@@ -46,8 +46,8 @@ export function RoleInsights({ data, loading, error }: { data: RoleInsightsFile 
               aria-pressed={on}
               onClick={() => setRole(r.role)}
               className={
-                'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-                (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+                'ix-chip ix-chip-fill inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+                (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
               }
             >
               {r.role}

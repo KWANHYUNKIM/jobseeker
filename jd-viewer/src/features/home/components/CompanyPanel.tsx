@@ -71,7 +71,7 @@ export function CompanyPanel({ slug, onClose }: { slug: string; onClose: () => v
             <a
               href={paths.company(slug)}
               onClick={onLinkClick(paths.company(slug))}
-              className="hidden sm:inline-flex items-center h-8 px-3.5 rounded-2xl border border-[#d8d8d8] text-[13px] text-[#474747] hover:border-[#272727]"
+              className="hidden sm:inline-flex items-center h-8 px-3.5 rounded-2xl border border-[#d8d8d8] text-[13px] text-[#474747] hover:border-hover-line"
             >
               회사 정보
             </a>
@@ -80,7 +80,7 @@ export function CompanyPanel({ slug, onClose }: { slug: string; onClose: () => v
             type="button"
             onClick={onClose}
             aria-label="접기"
-            className="inline-flex items-center gap-1 h-8 px-3 rounded-2xl text-[13px] text-[#666] hover:bg-[#f4f4f4]"
+            className="inline-flex items-center gap-1 h-8 px-3 rounded-2xl text-[13px] text-[#666] hover:bg-hover-bg"
           >
             접기
             <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
@@ -126,8 +126,8 @@ export function CompanyPanel({ slug, onClose }: { slug: string; onClose: () => v
           ) : (
             <span />
           )}
-          <a href={listTo} onClick={onLinkClick(listTo)} className="text-[13px] text-(--color-accent) hover:underline">
-            잡 리스트에서 이 회사만 보기 ›
+          <a href={listTo} onClick={onLinkClick(listTo)} className="text-[13px] text-(--color-accent)">
+            <span className="ix-link">잡 리스트에서 이 회사만 보기</span> <span className="ix-arrow">›</span>
           </a>
         </div>
       )}
@@ -148,9 +148,10 @@ function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; chi
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={on}
       className={
-        'shrink-0 h-8 px-3.5 rounded-2xl text-[13px] border transition ' +
-        (on ? 'border-[#272727] bg-[#272727] text-white' : 'border-[#d8d8d8] text-[#474747] hover:border-[#272727]')
+        'ix-chip ix-chip-dark shrink-0 h-8 px-3.5 rounded-2xl text-[13px] border ' +
+        (on ? 'border-[#272727] bg-[#272727] text-white' : 'border-[#d8d8d8] text-[#474747]')
       }
     >
       {children}

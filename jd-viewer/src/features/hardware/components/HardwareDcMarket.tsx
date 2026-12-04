@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { pressable } from '../../../utils/pressable'
 
 // AI 데이터센터 — 시장 조사. 회사가 무엇으로 돈을 벌고, 어떻게 투자금을 회수하나, GPU 는 얼마나 버티나.
 // 숫자는 모두 public/hardware/datacenter.json 의 market 에 출처와 함께 있다(공시·공식 발표·보도 구분).
@@ -234,7 +235,7 @@ export function MarketView({ m }: { m: Market }) {
       <Card title="누가 무엇으로 돈을 버나" sub="회사가 파는 것(도메인)과 최근 숫자, 투자금을 되찾는 방식. 줄을 누르면 출처.">
         <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
           {m.business.map((b) => (
-            <div key={b.company} className="rounded-md border border-(--color-border-soft) p-3 text-xs flex flex-col gap-1.5 cursor-pointer" onClick={() => setOpen(open === b.company ? null : b.company)}>
+            <div key={b.company} className="rounded-md border border-(--color-border-soft) p-3 text-xs flex flex-col gap-1.5 cursor-pointer" onClick={() => setOpen(open === b.company ? null : b.company)} {...pressable(() => setOpen(open === b.company ? null : b.company))} aria-expanded={open === b.company}>
               <div className="flex items-baseline gap-2">
                 <b className="text-sm">{b.company}</b>
                 <span className="text-(--color-muted)">{b.model}</span>

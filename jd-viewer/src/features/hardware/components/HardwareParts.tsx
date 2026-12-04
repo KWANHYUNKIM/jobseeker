@@ -107,7 +107,7 @@ function PartTable({ data }: { data: HwData }) {
             }}
             className={
               'h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-              (c === cat ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]')
+              (c === cat ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line')
             }
           >
             {data.categories.find((d) => d.key === c)?.name ?? c}
@@ -315,7 +315,7 @@ function PartDetail({ data, part }: { data: HwData; part: Part }) {
   return (
     <div className="flex flex-col">
       <nav aria-label="경로" className="text-sm text-[#777]">
-        <a href={paths.hardware()} onClick={onLinkClick(paths.hardware())} className="hover:text-[#272727]">
+        <a href={paths.hardware()} onClick={onLinkClick(paths.hardware())} className="hover:text-text">
           PC 하드웨어
         </a>
         {' › '}
@@ -325,7 +325,7 @@ function PartDetail({ data, part }: { data: HwData; part: Part }) {
             e.preventDefault()
             navigate(listTo)
           }}
-          className="hover:text-[#272727]"
+          className="hover:text-text"
         >
           부품 비교
         </a>
@@ -471,7 +471,7 @@ function TierLadder({ data, cat, measure = 'index' }: { data: HwData; cat: Categ
           const check = priceSuspect(p, price)
           return (
             <li key={p.id} className="border-b border-[#f1f3f5]">
-              <a href={to} onClick={onLinkClick(to)} className="group flex items-center h-[51px] hover:bg-[#fafbfc]">
+              <a href={to} onClick={onLinkClick(to)} className="group flex items-center h-[51px] hover:bg-hover-bg">
                 {t ? <TierBadge tier={t} size={26} /> : <span className="w-[26px] shrink-0" />}
                 <span className="ml-3.5 w-[184px] shrink-0 truncate text-base font-bold text-[#272727] group-hover:underline underline-offset-2">
                   {p.name.replace('GeForce ', '').replace('Radeon ', '')}
@@ -509,7 +509,7 @@ function TierLadder({ data, cat, measure = 'index' }: { data: HwData; cat: Categ
           type="button"
           onClick={() => setAll((x) => !x)}
           aria-expanded={all}
-          className="mt-[22px] w-full h-11 rounded-[22px] bg-[#272727] text-base font-medium text-white hover:bg-black inline-flex items-center justify-center gap-2"
+          className="ix-btn ix-btn-dark mt-[22px] w-full h-11 rounded-[22px] bg-[#272727] text-base font-medium text-white inline-flex items-center justify-center gap-2"
         >
           {all ? '접기' : `${def?.name} 전체 보기 (${rows.length}종)`}
           <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden className={all ? 'rotate-180' : ''}>

@@ -17,6 +17,7 @@ import {
 import { CaseMore } from './HardwareCase'
 import { CardDrawing } from './HardwareCharts'
 import { OfficialImage } from './OfficialImage'
+import { pressable } from '../../../utils/pressable'
 
 // 제품별 스펙 — 같은 칩을 얹은 제조사 제품들(ASUS ROG Astral · TUF · GIGABYTE GAMING OC …).
 //
@@ -66,7 +67,7 @@ export function ModelTable({ data, part }: { data: HwData; part: Part }) {
           <tbody>
             {rows.map(({ m, os }) => (
               <Fragment key={m.id}>
-                <tr className="border-t border-(--color-border-soft) hover:bg-(--color-band) cursor-pointer" onClick={() => setOpen(open === m.id ? null : m.id)}>
+                <tr className="border-t border-(--color-border-soft) hover:bg-(--color-band) cursor-pointer" onClick={() => setOpen(open === m.id ? null : m.id)} {...pressable(() => setOpen(open === m.id ? null : m.id), { row: true })} aria-expanded={open === m.id}>
                   <td className="px-2 py-1.5 min-w-52">
                     <div className="flex items-center gap-2">
                       {m.image ? (

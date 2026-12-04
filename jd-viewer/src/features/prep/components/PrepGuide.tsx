@@ -116,7 +116,7 @@ function StageBody({ g, s, statsError }: { g: StageGuide; s: StageStats | undefi
                 <p className="mt-0.5 text-[15px] leading-6 text-[#474747]">
                   {p.detail}
                   {p.source && (
-                    <a href={p.source} target="_blank" rel="noopener noreferrer" className="ml-1.5 text-sm text-[#767676] underline underline-offset-2 hover:text-[#272727]">
+                    <a href={p.source} target="_blank" rel="noopener noreferrer" className="ml-1.5 text-sm text-[#767676] underline underline-offset-2 hover:text-text">
                       출처
                     </a>
                   )}

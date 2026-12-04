@@ -56,7 +56,7 @@ export function HardwareNav({ current }: { current: Sub }) {
         'relative shrink-0 px-[22px] pb-[13px] text-[17px] leading-[25px] tracking-[-0.16px] ' +
         (current === key
           ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)'
-          : 'font-medium text-[#777] hover:text-[#272727]')
+          : 'font-medium text-[#777] hover:text-text')
       }
     >
       {label}
@@ -238,7 +238,7 @@ function Builder({ data }: { data: HwData }) {
               type="button"
               aria-pressed={on}
               onClick={() => choose(u.key, u.budget ?? budget)}
-              className={'h-[132px] rounded-[20px] px-[17px] pt-[15px] text-left transition ' + (on ? 'bg-[#fff7f7] border-2 border-(--color-accent)' : 'bg-white border border-[#e2e8ec] hover:border-[#999]')}
+              className={'ix-card h-[132px] rounded-[20px] px-[17px] pt-[15px] text-left ' + (on ? 'bg-[#fff7f7] border-2 border-(--color-accent)' : 'bg-white border border-[#e2e8ec]')}
             >
               <span className="block text-[28px] leading-[41px]" aria-hidden>
                 {USE_EMOJI[u.key] ?? '🖥'}
@@ -260,8 +260,8 @@ function Builder({ data }: { data: HwData }) {
             aria-pressed={b === budget}
             onClick={() => choose(useKey, b)}
             className={
-              'h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] tabular-nums ' +
-              (b === budget ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+              'ix-chip ix-chip-fill h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] tabular-nums ' +
+              (b === budget ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
             }
           >
             {won(b)}
@@ -282,7 +282,7 @@ function Builder({ data }: { data: HwData }) {
 
       <details className="mt-[22px] rounded-[18px] border border-[#e2e8ec] bg-white px-5 py-3 group">
         <summary className="cursor-pointer text-[15px] font-bold text-[#272727]">
-          조건으로 거르기
+          <span className="ix-link">조건으로 거르기</span>
           {pickedCount > 0 && <span className="ml-2 text-(--color-accent)">{pickedCount}개 골랐어요</span>}
           <span className="ml-2 text-[13px] font-normal text-[#888]">제조사·소켓·메모리 같은 조건 안에서만 조합을 짜요</span>
         </summary>
@@ -328,7 +328,8 @@ function Builder({ data }: { data: HwData }) {
                 <button
                   type="button"
                   onClick={() => choose(useKey, Math.ceil(plan.next!.cost / 100_000) * 100_000)}
-                  className="self-start text-left rounded-[14px] bg-white/10 hover:bg-white/15 px-3 py-2 text-[12px] font-medium text-white"
+                  // 어두운 칸 위 — 흰 링(ix-on-dark), hover 는 흰 테두리 선이 같이 선다
+                  className="ix-btn ix-on-dark self-start text-left rounded-[14px] bg-white/10 hover:bg-white/20 hover:ring-1 hover:ring-white/50 px-3 py-2 text-[12px] font-medium text-white"
                 >
                   한 단계 위 ↑ {won(plan.next.cost)} — {[plan.next.gpu, plan.next.cpu].filter(Boolean).join(' + ')} · {use.key.startsWith('game') ? '예상 fps' : '성능'} +
                   {Math.round(plan.next.gainPct)}% ›
@@ -377,7 +378,7 @@ function Builder({ data }: { data: HwData }) {
             }}
           />
           <div className="flex flex-wrap gap-2 items-center">
-            <button onClick={save} className="px-3 py-1.5 text-sm rounded-md bg-(--color-accent) text-(--color-on-accent) font-semibold disabled:opacity-50" disabled={errors > 0 || empty.length > 0}>
+            <button onClick={save} className="ix-btn ix-btn-primary px-3 py-1.5 text-sm rounded-md bg-(--color-accent) text-(--color-on-accent) font-semibold disabled:opacity-50" disabled={errors > 0 || empty.length > 0}>
               이 조합 저장
             </button>
             <span className="text-[11px] text-(--color-muted)">이 브라우저에만 저장된다</span>
@@ -462,7 +463,7 @@ function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: 
   return (
     <details className="rounded-md border border-(--color-border-soft)" open>
       <summary className="cursor-pointer px-3 py-2 text-sm font-semibold flex items-baseline gap-2">
-        이 조합 사러 가기
+        <span className="ix-link">이 조합 사러 가기</span>
         <span className="text-[11px] font-normal text-(--color-muted)">부품마다 오늘 최저가 매물로 연결</span>
       </summary>
       <ul className="px-3 pb-2 flex flex-col gap-1 text-xs">
@@ -483,7 +484,7 @@ function BuyList({ data, build, total, copied, onCopy }: { data: HwData; build: 
         })}
       </ul>
       <div className="px-3 pb-2 flex items-center gap-2">
-        <button onClick={onCopy} className="px-2.5 py-1 text-xs rounded-md bg-(--color-band) hover:bg-(--color-border-soft)">
+        <button onClick={onCopy} className="ix-btn px-2.5 py-1 text-xs rounded-md bg-(--color-band) hover:bg-press-bg hover:ring-1 hover:ring-hover-line">
           {copied ? '복사했다 ✓' : '목록 복사'}
         </button>
         <span className="text-[11px] text-(--color-muted)" data-nosnippet>
@@ -537,7 +538,7 @@ function GameSim({ data, gpu, cpu, defaultRes }: { data: HwData; gpu: Part; cpu:
               type="button"
               aria-pressed={r === res}
               onClick={() => setRes(r)}
-              className={'h-8 px-4 rounded-[9px] text-sm font-medium ' + (r === res ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-[#272727]')}
+              className={'h-8 px-4 rounded-[9px] text-sm font-medium ' + (r === res ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-text')}
             >
               {RES_LABEL[r]}
             </button>

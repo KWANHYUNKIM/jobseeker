@@ -78,7 +78,7 @@ export function MobileBar({
     <div className="md:hidden sticky top-0 z-20 flex items-center gap-2 px-3 py-2 border-b border-(--color-border) bg-(--color-panel)/95 backdrop-blur supports-[backdrop-filter]:bg-(--color-panel)/80">
       <button
         onClick={onMenu}
-        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-(--color-border) text-sm text-(--color-text) hover:border-(--color-accent)"
+        className="ix-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-(--color-border) text-sm text-(--color-text) hover:border-(--color-accent)"
       >
         <span className="text-base leading-none">☰</span>
         {label}
@@ -296,7 +296,7 @@ function PgBtn({
       onClick={onClick}
       disabled={disabled}
       className={
-        'min-w-[2rem] px-2 py-1 text-xs rounded border transition ' +
+        'ix-btn min-w-[2rem] px-2 py-1 text-xs rounded border ' +
         (active
           ? 'bg-(--color-accent) text-(--color-on-accent) border-(--color-accent) font-medium'
           : disabled

@@ -85,7 +85,7 @@ export function HiringProcess({ steps, tests, url }: { steps: HiringStep[] | und
                         type="button"
                         aria-expanded={!!isOpen}
                         onClick={() => setOpen(isOpen ? null : i)}
-                        className="shrink-0 inline-flex items-center gap-1 text-sm text-[#474747] hover:text-[#272727]"
+                        className="shrink-0 inline-flex items-center gap-1 text-sm text-[#474747] hover:text-text"
                       >
                         준비 팁
                         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden className={isOpen ? 'rotate-180' : ''}>
@@ -105,7 +105,7 @@ export function HiringProcess({ steps, tests, url }: { steps: HiringStep[] | und
       <p className="mt-3 text-sm text-[#767676]">
         공고 본문에 적힌 전형을 옮겨 온 것이에요. 실제 일정과 순서는{' '}
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#474747] underline underline-offset-2 hover:text-[#272727]">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="text-[#474747] underline underline-offset-2 hover:text-text">
             원본 공고
           </a>
         ) : (

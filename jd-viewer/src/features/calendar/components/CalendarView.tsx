@@ -213,7 +213,7 @@ export function CalendarView() {
                     ))}
                   </ul>
                   {rows.length > 3 && (
-                    <button type="button" onClick={() => pickDay(ds)} className="mt-[3px] text-xs text-[#999] hover:text-[#272727]">
+                    <button type="button" onClick={() => pickDay(ds)} className="mt-[3px] text-xs text-[#999] hover:text-text">
                       +{rows.length - 3}건 더보기
                     </button>
                   )}
@@ -260,10 +260,10 @@ export function CalendarView() {
               <button
                 type="button"
                 onClick={() => setShown((n) => (n >= dayList.length ? LIST_STEP : dayList.length))}
-                className="mt-[19px] w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium text-white hover:bg-black"
+                className="ix-btn ix-btn-dark mt-[19px] w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium text-white"
               >
                 {shown >= dayList.length ? '접기' : `${selected === todayIso ? '오늘' : md(selected)} 마감 전체 보기`}
-                <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                <svg className="ix-arrow" width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
                   <path d="M2.5 1.5 6 5l-3.5 3.5" />
                 </svg>
               </button>
@@ -293,7 +293,7 @@ export function CalendarView() {
             <p className="mt-[23px] rounded-[14px] bg-[#f7f9fa] px-[18px] py-4 text-sm leading-[21px] text-[#666]">
               <b className="mr-[5px] font-bold text-(--color-accent)">TIP</b>
               마감 표기가 없는 공고 {Math.max(0, (data?.total ?? 0) - extracted).toLocaleString()}건은{' '}
-              <a href={paths.jobs()} onClick={onLinkClick(paths.jobs())} className="underline underline-offset-2 hover:text-[#272727]">
+              <a href={paths.jobs()} onClick={onLinkClick(paths.jobs())} className="underline underline-offset-2 hover:text-text">
                 잡 리스트
               </a>
               에서 확인할 수 있어요.
@@ -308,7 +308,7 @@ export function CalendarView() {
 
 function RoundBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} onClick={onClick} className="w-[34px] h-[34px] rounded-full border border-[#d8d8d8] text-lg leading-none text-[#474747] hover:border-[#272727]">
+    <button type="button" aria-label={label} onClick={onClick} className="w-[34px] h-[34px] rounded-full border border-[#d8d8d8] text-lg leading-none text-[#474747] hover:border-hover-line">
       {children}
     </button>
   )
@@ -322,7 +322,7 @@ function Pill({ on, onClick, className = '', children }: { on: boolean; onClick:
       onClick={onClick}
       className={
         'h-[34px] px-[14px] rounded-[18px] border text-[13px] font-medium tracking-[-0.3px] ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]') +
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line') +
         ' ' +
         className
       }

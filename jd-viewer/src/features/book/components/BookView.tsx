@@ -165,7 +165,7 @@ function ShelfTab({ on, label, count, onClick }: { on: boolean; label: string; c
       onClick={onClick}
       className={
         'relative shrink-0 px-[18px] pb-[13px] text-base leading-6 tracking-[-0.16px] ' +
-        (on ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)' : 'font-medium text-[#777] hover:text-[#272727]')
+        (on ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)' : 'font-medium text-[#777] hover:text-text')
       }
     >
       {label}
@@ -217,7 +217,7 @@ function BookCard({ book, tone, track }: { book: ShelfBook; tone: { bg: string; 
   const pct = pctOf(book.written, book.sections)
 
   return (
-    <div className="rounded-3xl border border-[#e2e8ec] bg-white p-[15px] flex flex-col hover:border-[#999] transition">
+    <div className="rounded-3xl border border-[#e2e8ec] bg-white p-[15px] flex flex-col hover:border-faint transition">
       <a href={to} onClick={onLinkClick(to)} className="group flex flex-col">
         <span className="h-[150px] rounded-2xl px-5 pt-3 flex flex-col" style={{ background: tone.bg }}>
           <span className="text-[54px] leading-[79px]" aria-hidden>
@@ -312,7 +312,7 @@ function Cover({ bookId }: { bookId: string }) {
     <div data-scroll className="flex-1 min-h-0 overflow-y-auto bg-white">
       <div className="jd-container pt-11 pb-[90px]">
         <nav aria-label="경로" className="text-sm text-[#777]">
-          <a href={paths.wiki()} onClick={onLinkClick(paths.wiki())} className="hover:text-[#272727]">
+          <a href={paths.wiki()} onClick={onLinkClick(paths.wiki())} className="hover:text-text">
             기술도서
           </a>
           {group && ` › ${group.label}`}
@@ -348,10 +348,10 @@ function Cover({ bookId }: { bookId: string }) {
                 <a
                   href={paths.bookPage(bookId, firstWritten.id)}
                   onClick={onLinkClick(paths.bookPage(bookId, firstWritten.id))}
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-(--color-accent) text-base font-medium text-white hover:bg-(--color-accent-deep)"
+                  className="ix-btn ix-btn-primary inline-flex items-center gap-2 h-11 px-6 rounded-md bg-(--color-accent) text-base font-medium text-white"
                 >
                   처음부터 읽기
-                  <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                  <svg className="ix-arrow" width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
                     <path d="M2.5 1.5 6 5l-3.5 3.5" />
                   </svg>
                 </a>
@@ -360,7 +360,7 @@ function Cover({ bookId }: { bookId: string }) {
                 <a
                   href={paths.bookPage(bookId, last)}
                   onClick={onLinkClick(paths.bookPage(bookId, last))}
-                  className="inline-flex items-center h-11 px-[17px] rounded-[18px] border border-[#d8d8d8] bg-white text-sm font-medium text-[#272727] hover:border-[#272727]"
+                  className="inline-flex items-center h-11 px-[17px] rounded-[18px] border border-[#d8d8d8] bg-white text-sm font-medium text-[#272727] hover:border-hover-line"
                 >
                   이어 읽기{lastNo ? ` · ${lastNo}` : ''}
                 </a>
@@ -505,7 +505,7 @@ function ChapterBlock({
             return (
               <li key={s.id}>
                 {done ? (
-                  <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-0 h-12 rounded-lg hover:bg-[#f7f9fa] [&>span:nth-child(2)]:group-hover:underline">
+                  <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-0 h-12 rounded-lg hover:bg-hover-bg [&>span:nth-child(2)]:group-hover:underline">
                     {inner}
                   </a>
                 ) : (
@@ -595,7 +595,7 @@ function Reader({ bookId, pageId }: { bookId: string; pageId: string }) {
                   aria-pressed={read.has(pageId)}
                   className={
                     'mx-auto h-11 px-5 rounded-[22px] border text-sm font-medium ' +
-                    (read.has(pageId) ? 'border-(--color-accent) bg-(--color-accent-weak) text-(--color-accent)' : 'border-[#d8d8d8] text-[#666] hover:border-[#272727]')
+                    (read.has(pageId) ? 'border-(--color-accent) bg-(--color-accent-weak) text-(--color-accent)' : 'border-[#d8d8d8] text-[#666] hover:border-hover-line')
                   }
                 >
                   {read.has(pageId) ? '✓ 읽음' : '읽음으로 표시'}
@@ -620,7 +620,7 @@ function NavLink({ book, to, dir, no, title }: { book: string; to: string; dir: 
       title={title}
       className={
         'inline-flex items-center gap-1.5 h-11 max-w-[320px] px-5 rounded-[22px] text-[15px] font-medium ' +
-        (dir === 'next' ? 'bg-[#272727] text-white hover:bg-black' : 'border border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        (dir === 'next' ? 'bg-[#272727] text-white hover:bg-black' : 'border border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {dir === 'prev' && <span aria-hidden>‹</span>}
@@ -677,7 +677,7 @@ function TocSidebar({
                 <a
                   href={paths.bookPage(bookId, c.sections.find((s) => s.status !== 'todo')?.id ?? c.sections[0]?.id ?? '')}
                   onClick={onLinkClick(paths.bookPage(bookId, c.sections.find((s) => s.status !== 'todo')?.id ?? c.sections[0]?.id ?? ''))}
-                  className="block py-2.5 text-sm font-medium text-[#666] hover:text-[#272727] truncate"
+                  className="block py-2.5 text-sm font-medium text-[#666] hover:text-text truncate"
                 >
                   {c.no}장 {c.title}
                 </a>
@@ -697,7 +697,7 @@ function TocSidebar({
                       )
                     return (
                       <li key={s.id}>
-                        <a href={to} onClick={onLinkClick(to)} className={cls + (on ? '' : ' hover:bg-[#f7f9fa]')}>
+                        <a href={to} onClick={onLinkClick(to)} className={cls + (on ? '' : ' hover:bg-hover-bg')}>
                           <span className="w-7 shrink-0 tabular-nums text-[#999]">{s.no}</span>
                           <span className="min-w-0 flex-1 truncate">{s.title}</span>
                           {read.has(s.id) && <span className="shrink-0 text-xs text-(--color-accent)">✓</span>}
@@ -732,11 +732,11 @@ function PageBody({ page, bookId, bookTitle }: { page: Page; bookId: string; boo
   return (
     <>
       <nav aria-label="경로" className="text-sm text-[#777]">
-        <a href={paths.wiki()} onClick={onLinkClick(paths.wiki())} className="hover:text-[#272727]">
+        <a href={paths.wiki()} onClick={onLinkClick(paths.wiki())} className="hover:text-text">
           기술도서
         </a>
         {' › '}
-        <a href={paths.book(bookId)} onClick={onLinkClick(paths.book(bookId))} className="hover:text-[#272727]">
+        <a href={paths.book(bookId)} onClick={onLinkClick(paths.book(bookId))} className="hover:text-text">
           {bookTitle ?? '차례'}
         </a>
         {' › '}

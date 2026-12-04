@@ -125,6 +125,41 @@ export function onLinkClick(to: string) {
 }
 
 /**
+ * 링크가 아닌 줄(<li>·<tr>) 전체를 누르는 자리 — onClick 과 onAuxClick 에 같이 단다.
+ * · 글자를 끌어 고르던 중이면 이동하지 않는다(회사 이름을 복사하려다 공고가 열리던 것)
+ * · Ctrl/⌘/Shift·가운데 클릭은 새 탭으로 연다 — 줄에는 href 가 없어 브라우저에 맡기면 아무 일도 없었다
+ * · 안쪽의 진짜 링크·단추를 누른 것은 그쪽이 처리한다(제목 <a> 의 Ctrl+클릭이 탭을 두 개 열지 않게)
+ */
+export function onRowClick(to: string) {
+  return (e: React.MouseEvent) => {
+    if (e.defaultPrevented) return
+    if (e.button !== 0 && e.button !== 1) return
+    const t = e.target as Element | null
+    if (t?.closest?.('a[href], button, input, select, textarea, label')) return
+    if ((window.getSelection?.()?.toString() ?? '').trim()) return
+    if (e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey) {
+      e.preventDefault()
+      window.open(to, '_blank', 'noopener')
+      return
+    }
+    if (e.altKey) return
+    e.preventDefault()
+    navigate(to)
+  }
+}
+
+/** 줄 전체가 링크인 자리의 키보드 길 — Enter·Space 로 onRowClick 과 같은 곳에 간다. */
+export function onRowKey(to: string) {
+  return (e: React.KeyboardEvent) => {
+    if (e.target !== e.currentTarget) return
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    if (e.ctrlKey || e.metaKey) window.open(to, '_blank', 'noopener')
+    else navigate(to)
+  }
+}
+
+/**
  * 예전 해시 주소(#radar/netflix)를 새 경로(/radar/netflix)로 넘긴다.
  * 북마크·공유된 링크가 이미 돌아다니므로 조용히 리다이렉트한다.
  */

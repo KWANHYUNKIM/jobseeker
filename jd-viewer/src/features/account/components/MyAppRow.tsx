@@ -62,7 +62,7 @@ export function MyAppRow({
           type="button"
           aria-expanded={open}
           onClick={onToggle}
-          className="h-9 w-[60px] rounded-[18px] border border-[#d8d8d8] text-sm text-[#272727] hover:border-[#272727]"
+          className="h-9 w-[60px] rounded-[18px] border border-[#d8d8d8] text-sm text-[#272727] hover:border-hover-line"
         >
           {open ? '닫기' : '수정'}
         </button>

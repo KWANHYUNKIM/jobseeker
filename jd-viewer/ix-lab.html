@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- 개발 전용 — 커서 반응(hover·press·focus) 세기를 A/B/C 로 바꿔 보는 실험실.
+         vite.config.ts 에 rollupOptions.input 이 없어 vite build 는 index.html 만 묶고,
+         scripts/prerender.mjs 는 dist/index.html 만 읽는다 → 이 파일은 dist·sitemap 에 안 들어간다.
+         dev 서버(npm run dev)에서만 http://localhost:5173/ix-lab.html 로 열린다. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.1/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.1/500.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5.1.1/700.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ix-lab · 커서 반응 실험실 (개발 전용)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/dev/ix-lab/main.tsx"></script>
+  </body>
+</html>

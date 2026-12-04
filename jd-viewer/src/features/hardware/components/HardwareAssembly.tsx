@@ -49,6 +49,7 @@ function useRenders(): RenderIndex | null {
 const VIEW_LABEL: Record<string, string> = { hero: '대표', side: '옆', detail: '가까이', top: '위' }
 import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
+import { pressable } from '../../../utils/pressable'
 
 // 조립 화면의 위쪽 — 3D 미리보기 + 오른쪽 칸 + '내 조합' 표(Penpot 「PC 조립 · 3D 개선안」).
 //
@@ -143,7 +144,7 @@ export function Assembly({
       <span className="inline-flex items-center h-7 rounded-full bg-(--color-accent) px-3 text-[12px] font-bold text-white">
         {previewBad ? '✕ 호환 불가' : `${catName(focus)} 선택됨`}
       </span>
-      <button type="button" onClick={close} className="inline-flex items-center h-7 rounded-full bg-white/90 px-3 text-[12px] font-bold text-[#474747] shadow-sm hover:text-[#272727]">
+      <button type="button" onClick={close} className="inline-flex items-center h-7 rounded-full bg-white/90 px-3 text-[12px] font-bold text-[#474747] shadow-sm hover:text-text">
         ← 전체 조립 보기
       </button>
     </>
@@ -268,7 +269,7 @@ export function Assembly({
     const caseNote = c === 'case' && p ? (isPreview ? candFits : fits).map((f) => `${f.title.replace(/ .*/, '')} 허용 ${f.limit} mm`)[0] : null
     const tone = !p ? (req ? 'bg-[#fff5f5]' : '') : isPreview ? (rowErr.length ? 'bg-[#fff5f5]' : 'bg-[#effaf3]') : rowErr.length ? 'bg-[#fff5f5]' : focus === c ? 'bg-[#f7f9fa]' : ''
     return (
-      <tr key={c} onClick={() => pick(c)} className={'cursor-pointer border-b border-[#eef1f3] last:border-0 hover:bg-[#f7f9fa] ' + tone}>
+      <tr key={c} onClick={() => pick(c)} {...pressable(() => pick(c), { row: true })} className={'ix-row cursor-pointer border-b border-[#eef1f3] last:border-0 ' + tone}>
         <td className="py-2.5 pr-3">
           <div className="flex items-center gap-3 min-w-0">
             <span
@@ -621,7 +622,7 @@ function PartPanel({
           <ul className="mt-2">
             {alts.map((o) => (
               <li key={o.p.id}>
-                <button type="button" onClick={() => onPreview(o.p.id)} className="w-full flex items-center gap-2 h-11 border-b border-[#eef1f3] last:border-0 text-left hover:bg-[#f7f9fa]">
+                <button type="button" onClick={() => onPreview(o.p.id)} className="w-full flex items-center gap-2 h-11 border-b border-[#eef1f3] last:border-0 text-left hover:bg-hover-bg">
                   <span className="min-w-0 flex-1 text-[13px] font-bold text-[#272727] truncate">{o.p.name}</span>
                   <span className="text-[13px] font-bold tabular-nums">{o.price != null ? won(o.price) : '—'}</span>
                   <span className="text-[11px] font-bold text-[#1e8a3c]">✓ 호환</span>
@@ -700,7 +701,7 @@ function PartPanel({
                 <button
                   type="button"
                   onClick={() => onPreview(o.p.id)}
-                  className={'w-full flex items-center gap-2 min-h-10 py-1.5 border-b border-[#eef1f3] last:border-0 text-left hover:bg-[#f7f9fa] ' + (on ? 'bg-[#f7f9fa]' : '')}
+                  className={'w-full flex items-center gap-2 min-h-10 py-1.5 border-b border-[#eef1f3] last:border-0 text-left hover:bg-hover-bg ' + (on ? 'bg-[#f7f9fa]' : '')}
                 >
                   <span className={'min-w-0 flex-1 text-[13px] truncate ' + (o.why.length ? 'text-[#aaa]' : on ? 'font-bold text-(--color-accent)' : 'text-[#272727]')} title={o.why[0]}>
                     {o.why.length ? '✕ ' : ''}
@@ -742,7 +743,7 @@ function PhotoAnd3D({ scene, cat, image, name, page }: { scene: Scene; cat: Cate
       type="button"
       aria-pressed={view === v}
       onClick={() => setView(v)}
-      className={'h-6 px-2.5 rounded-md text-[11px] font-bold ' + (view === v ? 'bg-[#272727] text-white' : 'text-[#666] hover:text-[#272727]')}
+      className={'h-6 px-2.5 rounded-md text-[11px] font-bold ' + (view === v ? 'bg-[#272727] text-white' : 'text-[#666] hover:text-text')}
     >
       {label}
     </button>
@@ -802,7 +803,7 @@ function RenderGallery({ base, views, alt, dark = false }: { base: string; views
             type="button"
             aria-pressed={cur === v}
             onClick={() => setCur(v)}
-            className={'h-6 px-2 rounded-md text-[11px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-[#272727]')}
+            className={'h-6 px-2 rounded-md text-[11px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-text')}
           >
             {v.endsWith('-rgb') ? 'RGB 켬' : (VIEW_LABEL[v] ?? v)}
           </button>
@@ -862,7 +863,7 @@ function BuildGallery({ views }: { views: string[] }) {
             type="button"
             aria-pressed={cur === v}
             onClick={() => setCur(v)}
-            className={'h-7 px-2.5 rounded-md text-[12px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-[#272727]')}
+            className={'h-7 px-2.5 rounded-md text-[12px] font-bold ' + (cur === v ? 'bg-[#272727] text-white' : 'bg-[#f1f4f8] text-[#666] hover:text-text')}
           >
             {label(v)}
           </button>

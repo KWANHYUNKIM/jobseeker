@@ -130,7 +130,7 @@ function Banner({ d }: { d: HomeBoard }) {
     <section
       aria-roledescription="carousel"
       aria-label="오늘의 채용"
-      className="relative flex-1 min-w-0 h-[281px] overflow-hidden rounded-[30px] bg-[#000b4b] bg-cover bg-right"
+      className={`relative flex-1 min-w-0 h-[281px] overflow-hidden rounded-[30px] bg-[#000b4b] bg-cover bg-right ${dark ? '' : 'ix-on-dark'}`}
       style={{ backgroundImage: `url(${art.img})`, color: art.fg }}
     >
       {/* 판 전체가 링크다 — 화살표·쪽수는 뒤에 그려져 그 위에 얹힌다 */}
@@ -138,7 +138,8 @@ function Banner({ d }: { d: HomeBoard }) {
         href={s.to}
         onClick={open(s)}
         aria-label={`${s.kicker} — ${s.head.join(' ')}`}
-        className="absolute inset-0 group"
+        // peer — 판을 가리키면 뒤에 그려진 '바로가기' 알약이 밝아지고 › 가 3px 밀린다
+        className="peer absolute inset-0 group"
       >
         <span className="sr-only">{s.kicker}</span>
       </a>
@@ -150,8 +151,12 @@ function Banner({ d }: { d: HomeBoard }) {
           {s.head[1]}
         </h2>
         <p className="mt-2.5 text-sm sm:text-base font-medium leading-6 tracking-[-0.16px] opacity-90">{s.tag}</p>
-        <span className={`mt-4 inline-flex items-center gap-1 h-[30px] px-4 rounded-full text-sm font-medium ${dark ? 'bg-black/10' : 'bg-white/18'}`}>
-          {s.cta} ›
+        <span
+          className={`mt-4 inline-flex items-center gap-1 h-[30px] px-4 rounded-full text-sm font-medium transition-colors ${
+            dark ? 'bg-black/10 [.peer:hover~*_&]:bg-black/20' : 'bg-white/18 [.peer:hover~*_&]:bg-white/30'
+          }`}
+        >
+          {s.cta} <span className="ix-arrow">›</span>
         </span>
       </div>
       <Arrow side="left" dark={dark} onClick={() => go(-1)} />

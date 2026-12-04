@@ -422,7 +422,7 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
               data-y={p.y}
               data-z={p.z}
               onClick={() => onPick(a.cat)}
-              className={'pointer-events-auto absolute left-0 top-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 h-7 text-[12px] font-bold shadow-sm ' + LABEL_TONE[a.tone]}
+              className={'ix-btn pointer-events-auto absolute left-0 top-0 z-10 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 h-7 text-[12px] font-bold shadow-sm hover:shadow-md hover:border-hover-line ' + LABEL_TONE[a.tone]}
             >
               <span className={'inline-block w-2 h-2 rounded-full ' + (a.tone === 'preview' || a.tone === 'bad' ? 'bg-white' : 'bg-(--color-accent)')} aria-hidden />
               {a.label}
@@ -446,7 +446,7 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
                 type="button"
                 aria-pressed={cables === k}
                 onClick={() => setCables(k)}
-                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (cables === k ? (k === 'tidy' ? 'bg-[#1e8a3c] text-white' : 'bg-(--color-accent) text-white') : 'text-[#555] hover:text-[#272727]')}
+                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (cables === k ? (k === 'tidy' ? 'bg-[#1e8a3c] text-white' : 'bg-(--color-accent) text-white') : 'text-[#555] hover:text-text')}
               >
                 {label}
               </button>
@@ -464,7 +464,7 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
                 type="button"
                 aria-pressed={mood === k}
                 onClick={() => setMood(k)}
-                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (mood === k ? (k === 'rgb' ? 'bg-[linear-gradient(90deg,#ff5fa2,#a25bff,#4fc3ff)] text-white' : 'bg-[#272727] text-white') : 'text-[#555] hover:text-[#272727]')}
+                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (mood === k ? (k === 'rgb' ? 'bg-[linear-gradient(90deg,#ff5fa2,#a25bff,#4fc3ff)] text-white' : 'bg-[#272727] text-white') : 'text-[#555] hover:text-text')}
               >
                 {label}
               </button>
@@ -477,7 +477,7 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
                 type="button"
                 aria-pressed={view === k}
                 onClick={() => go(k)}
-                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (view === k ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-[#272727]')}
+                className={'h-7 px-3 rounded-lg text-[12px] font-bold ' + (view === k ? 'bg-[#272727] text-white' : 'text-[#555] hover:text-text')}
               >
                 {VIEWS[k].label}
               </button>
@@ -506,11 +506,11 @@ function Stage3D({ scene, onPick, topLeft, banner, height = 560 }: { scene: Scen
           360° 한 바퀴 보기
         </button>
         <div className={'pointer-events-auto ml-auto gap-2 tabular-nums ' + chip}>
-          <button type="button" aria-label="축소" onClick={() => setZoom((z) => Math.max(0.55, z / 1.15))} className="w-5 font-bold">
+          <button type="button" aria-label="축소" onClick={() => setZoom((z) => Math.max(0.55, z / 1.15))} className="ix-icon w-5 h-5 rounded-full font-bold">
             −
           </button>
           <span className="w-10 text-center font-bold">{Math.round(zoom * 100)}%</span>
-          <button type="button" aria-label="확대" onClick={() => setZoom((z) => Math.min(2.6, z * 1.15))} className="w-5 font-bold">
+          <button type="button" aria-label="확대" onClick={() => setZoom((z) => Math.min(2.6, z * 1.15))} className="ix-icon w-5 h-5 rounded-full font-bold">
             +
           </button>
         </div>

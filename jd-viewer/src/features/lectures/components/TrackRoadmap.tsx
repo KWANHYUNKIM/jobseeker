@@ -71,7 +71,7 @@ export function TrackRoadmap({ t, items }: { t: Track; items: LectureCard[] }) {
                       key={s.key}
                       href={href}
                       onClick={onLinkClick(href)}
-                      className="rounded-lg border border-[#d8d8d8] px-3 py-1.5 text-[13px] text-[#272727] hover:border-[#272727]"
+                      className="rounded-lg border border-[#d8d8d8] px-3 py-1.5 text-[13px] text-[#272727] hover:border-hover-line"
                     >
                       {s.title}{' '}
                       {s.stack && s.stack !== '—' && <span className="font-bold text-[#3b4fc4]">{s.stack} </span>}

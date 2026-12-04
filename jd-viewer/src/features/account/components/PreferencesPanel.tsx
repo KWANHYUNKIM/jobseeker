@@ -70,7 +70,7 @@ export function PreferencesPanel() {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggle(a.key, o)}
-                  className={`h-9 rounded-full border px-3.5 text-sm ${on ? 'border-[#272727] font-bold text-[#272727]' : 'border-[#e2e2e2] text-[#444] hover:border-[#272727]'}`}
+                  className={`h-9 rounded-full border px-3.5 text-sm ${on ? 'border-[#272727] font-bold text-[#272727]' : 'border-[#e2e2e2] text-[#444] hover:border-hover-line'}`}
                 >
                   {on && <span aria-hidden="true">✓ </span>}
                   {o}

@@ -135,7 +135,7 @@ function JobListView() {
           </label>
           <button
             type="submit"
-            className="shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak)"
+            className="ix-btn shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak) hover:border-(--color-accent-deep) hover:text-(--color-accent-deep)"
           >
             검색
           </button>
@@ -171,9 +171,9 @@ function JobListView() {
               type="button"
               onClick={() => setMore((v) => !v)}
               aria-expanded={more}
-              className="ml-2 inline-flex items-center gap-1.5 text-[17px] font-bold tracking-[-0.16px] text-[#494949]"
+              className="ml-2 inline-flex items-center gap-1.5 text-[17px] font-bold tracking-[-0.16px] text-[#494949] hover:text-text"
             >
-              상세조건
+              <span className="ix-link">상세조건</span>
               <Caret up={more} color="#494949" />
             </button>
             {b.searchAvailable && (
@@ -190,8 +190,26 @@ function JobListView() {
                   aria-checked={b.semantic}
                   onClick={() => b.setSemantic(!b.semantic)}
                   title="키워드와 의미를 함께 보는 검색 (문장으로 물어도 됩니다)"
-                  className={'text-base font-medium tracking-[-0.16px] ' + (b.semantic ? 'text-(--color-accent)' : 'text-[#999]')}
+                  // 켜짐을 색만으로 말하지 않는다(WCAG 1.4.1) — 28×16 스위치 모양을 같이 그린다
+                  className={
+                    'group/sw inline-flex items-center gap-[7px] text-base font-medium tracking-[-0.16px] ' +
+                    (b.semantic ? 'text-(--color-accent) hover:text-(--color-accent-deep)' : 'text-[#999] hover:text-text')
+                  }
                 >
+                  <span
+                    aria-hidden
+                    className={
+                      'relative inline-block w-7 h-4 shrink-0 rounded-full transition-colors duration-(--dur-fast) ' +
+                      (b.semantic ? 'bg-(--color-accent) group-hover/sw:bg-(--color-accent-deep)' : 'bg-[#c4c4c4] group-hover/sw:bg-[#999]')
+                    }
+                  >
+                    <span
+                      className={
+                        'absolute left-[2px] top-[2px] w-3 h-3 rounded-full bg-white transition-[translate] duration-(--dur-fast) motion-reduce:transition-none ' +
+                        (b.semantic ? 'translate-x-3' : 'translate-x-0')
+                      }
+                    />
+                  </span>
                   의미 검색
                 </button>
               </span>
@@ -257,12 +275,12 @@ function Select({
   options: [string, string][]
 }) {
   return (
-    <label className="relative inline-flex items-center h-10 rounded-md border border-[#d8d8d8] bg-white">
+    <label className="ix-input relative inline-flex items-center h-10 rounded-md border border-[#d8d8d8] bg-white">
       <select
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="appearance-none h-full bg-transparent pl-[17px] pr-[36px] text-sm font-medium tracking-[-0.16px] text-[#272727] outline-none cursor-pointer"
+        className="appearance-none h-full bg-transparent pl-[17px] pr-[36px] text-sm font-medium tracking-[-0.16px] text-[#272727] cursor-pointer"
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
@@ -292,8 +310,8 @@ function Pill({ on, onClick, children }: { on: boolean; onClick: () => void; chi
       onClick={onClick}
       aria-pressed={on}
       className={
-        'h-[30px] px-3 rounded-[15px] border bg-white ' +
-        (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#e2e2e2] text-[#474747] hover:border-[#999]')
+        'ix-chip h-[30px] px-3 rounded-[15px] border bg-white ' +
+        (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#e2e2e2] text-[#474747]')
       }
     >
       {children}

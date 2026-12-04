@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react'
+import { pressable } from '../../../utils/pressable'
 
 // AI 데이터센터 — 금액. 회사별로 가진 데이터센터가 얼마짜리인가(추정)와, 실제로 공시한 설비투자·약정.
 //
@@ -132,7 +133,7 @@ export function MoneyView({ clusters, m, fx }: { clusters: MCluster[]; m: Money;
               const shown = open === r.name
               return (
                 <Fragment key={r.name}>
-                  <tr className={`border-t border-(--color-border-soft) cursor-pointer ${shown ? 'bg-(--color-accent)/6' : 'hover:bg-(--color-band)'}`} onClick={() => setOpen(shown ? null : r.name)}>
+                  <tr className={`border-t border-(--color-border-soft) cursor-pointer ${shown ? 'bg-(--color-accent)/6' : 'hover:bg-(--color-band)'}`} onClick={() => setOpen(shown ? null : r.name)} {...pressable(() => setOpen(shown ? null : r.name), { row: true })} aria-expanded={shown}>
                     <td className="px-4 py-1.5 font-semibold">
                       <span className="text-(--color-muted) mr-1">{shown ? '▾' : '▸'}</span>
                       {r.name}

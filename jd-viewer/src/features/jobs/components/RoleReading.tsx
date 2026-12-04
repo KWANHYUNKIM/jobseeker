@@ -70,7 +70,7 @@ export function RoleSummary({ r, allOpen, onToggleAll }: { r: RoleReading; allOp
         <button
           type="button"
           onClick={onToggleAll}
-          className="ml-auto h-8 rounded-lg border border-[#c9d6f5] bg-white px-3 text-[13px] font-medium text-[#272727] hover:border-[#272727]"
+          className="ml-auto h-8 rounded-lg border border-[#c9d6f5] bg-white px-3 text-[13px] font-medium text-[#272727] hover:border-hover-line"
         >
           {allOpen ? '풀이 모두 접기' : '풀이 모두 펼치기'}
         </button>
@@ -228,7 +228,7 @@ function Example({ ex, sources }: { ex: NonNullable<RoleLine['examples']>[number
   const [open, setOpen] = useState(false)
   return (
     <div className="rounded-lg border border-[#e2e8ec]">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] font-semibold text-[#272727] hover:bg-[#f7f9fa]">
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center gap-2 px-3 py-2 text-left text-[14px] font-semibold text-[#272727] hover:bg-hover-bg">
         {ex.code && <span className="rounded bg-[#272727] px-1.5 text-[10.5px] font-bold leading-[17px] text-white">{ex.lang}</span>}
         <span className="flex-1">{ex.title}</span>
         <span className={'text-[12px] text-[#999] ' + (open ? 'rotate-180' : '')} aria-hidden>

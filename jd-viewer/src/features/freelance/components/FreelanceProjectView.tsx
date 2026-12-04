@@ -90,7 +90,7 @@ function Detail({ p, fromApi }: { p: ProjectDetail; fromApi: boolean }) {
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
       <div className="jd-container pt-[38px] pb-16">
         <nav aria-label="경로" className="text-sm text-[#777]">
-          <a href={paths.freelance()} onClick={onLinkClick(paths.freelance())} className="hover:text-[#272727]">
+          <a href={paths.freelance()} onClick={onLinkClick(paths.freelance())} className="hover:text-text">
             외주·프리
           </a>
           {` › ${site}`}

@@ -22,6 +22,7 @@ import { Chip, CountList, Items, Kpi, KpiRow, Section, Steps, Table } from './pa
 import { med, pctText } from '../utils/format'
 import { StoryView } from './StoryView'
 import { PrepGuide } from '../../prep/components/PrepGuide'
+import { pressable } from '../../../utils/pressable'
 
 // 학습 › 취업후기 — 합격·이직·전환 후기를 연도·회사·회사 유형으로 잘라 본다.
 // 원본 글은 DB(career_post)에 있고, 이 화면은 그 글에서 뽑은 구조화 값(스펙·경로·전형·서류)을 센다.
@@ -168,7 +169,7 @@ function Dashboard() {
                     'relative shrink-0 px-4 pb-3 pt-1 text-[16px] first:pl-0 ' +
                     (tab === id
                       ? 'font-bold text-[#272727] after:absolute after:inset-x-4 after:-bottom-px after:h-[2px] after:bg-[#272727] first:after:left-0'
-                      : 'font-medium text-[#666] hover:text-[#272727]')
+                      : 'font-medium text-[#666] hover:text-text')
                   }
                 >
                   {label}
@@ -194,7 +195,7 @@ function LoadError({ detail, onRetry }: { detail: string; onRetry: () => void })
       <h2 className="text-[16px] font-bold text-[#272727]">취업후기를 불러오지 못했다</h2>
       <p className="mt-1 text-sm text-[#666]">뷰어 API 가 응답하지 않는다. 잠시 뒤 다시 시도한다.</p>
       <div className="mt-4 flex items-center gap-4">
-        <button type="button" onClick={onRetry} className="h-9 rounded-full border border-[#D8D8D8] px-4 text-sm font-medium text-[#272727] hover:border-[#272727]">
+        <button type="button" onClick={onRetry} className="h-9 rounded-full border border-[#D8D8D8] px-4 text-sm font-medium text-[#272727] hover:border-hover-line">
           다시 시도
         </button>
         <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="text-sm text-[#666] underline">
@@ -261,7 +262,7 @@ function FilterBar({
         const items = (o?.facets[facet] ?? []) as (Count | [number, number])[]
         return (
           <div key={k} className="relative">
-            <div className={pill + (v ? ' border-[#272727] font-bold' : ' border-[#D8D8D8] hover:border-[#272727]')}>
+            <div className={pill + (v ? ' border-[#272727] font-bold' : ' border-[#D8D8D8] hover:border-hover-line')}>
               <button type="button" aria-haspopup="listbox" aria-expanded={open === k} onClick={() => setOpen(open === k ? null : k)} className="flex items-center gap-1.5">
                 {v ? `${label} · ${v}` : `${label} 전체`}
                 {!v && <Caret />}
@@ -287,7 +288,7 @@ function FilterBar({
                           else toggle(k, x)
                           setOpen(null)
                         }}
-                        className={'flex w-full items-center gap-2 px-4 py-1.5 text-left text-sm text-[#272727] hover:bg-[#FAFAFA] ' + (on ? 'font-bold' : '')}
+                        className={'flex w-full items-center gap-2 px-4 py-1.5 text-left text-sm text-[#272727] hover:bg-hover-bg ' + (on ? 'font-bold' : '')}
                       >
                         <span className="w-3 shrink-0">{on ? '✓' : ''}</span>
                         <span className="flex-1 break-keep">{x}</span>
@@ -381,7 +382,7 @@ function ByYear({ o, pick }: { o: Overview; pick: (y: number) => void }) {
       <div className="mt-6">
         <Table head={['연도', '경험담', '신입', '경력', '자격증', '어학', '알고리즘', '학점', '나이', '그 전 경력(년)', '간 곳']} minWidth={1180}>
           {o.by_year.map((y) => (
-            <tr key={y.year} onClick={() => pick(y.year)} className="cursor-pointer border-b border-[#EEEEEE] align-top hover:bg-[#FAFAFA]">
+            <tr key={y.year} onClick={() => pick(y.year)} {...pressable(() => pick(y.year), { row: true })} className="cursor-pointer border-b border-[#EEEEEE] align-top hover:bg-hover-bg">
               <td className="py-3 pr-4 font-medium tabular-nums">{y.year}</td>
               <td className="py-3 pr-4 tabular-nums">{y.n.toLocaleString()}</td>
               <td className="whitespace-nowrap py-3 pr-4 tabular-nums">{countPct(y.levels, '신입')}</td>
@@ -483,7 +484,7 @@ function ByType({ o, pickType, pickCompany }: { o: Overview; pickType: (t: strin
 
 function ByCompany({ o, f, pick }: { o: Overview; f: Filters; pick: (key: string) => void }) {
   const cell = (on: boolean) =>
-    'flex items-baseline justify-between gap-2 border-b border-[#EEEEEE] py-2.5 text-left text-sm text-[#272727] hover:bg-[#FAFAFA] ' + (on ? 'font-bold' : '')
+    'flex items-baseline justify-between gap-2 border-b border-[#EEEEEE] py-2.5 text-left text-sm text-[#272727] hover:bg-hover-bg ' + (on ? 'font-bold' : '')
   return (
     <div className="flex flex-col gap-16">
       {f.company && <SpecPanel s={o.spec} />}
@@ -621,7 +622,7 @@ function Moves({ o, pickOrigin, pickType }: { o: Overview; pickOrigin: (v: strin
                 <th />
                 {types.map((t) => (
                   <th key={t} className="px-1 pb-2 font-medium text-[#666]">
-                    <button type="button" onClick={() => pickType(t)} className="hover:text-[#272727] hover:underline">
+                    <button type="button" onClick={() => pickType(t)} className="hover:text-text hover:underline">
                       {t}
                     </button>
                   </th>
@@ -668,7 +669,7 @@ function Moves({ o, pickOrigin, pickType }: { o: Overview; pickOrigin: (v: strin
           ))}
         </ul>
         {m.examples.length > 10 && (
-          <button type="button" onClick={() => setMore((v) => !v)} className="mt-6 h-9 rounded-full border border-[#D8D8D8] px-4 text-sm font-medium text-[#272727] hover:border-[#272727]">
+          <button type="button" onClick={() => setMore((v) => !v)} className="mt-6 h-9 rounded-full border border-[#D8D8D8] px-4 text-sm font-medium text-[#272727] hover:border-hover-line">
             {more ? '접기' : `이직 경로 ${m.examples.length - 10}건 더 보기`}
           </button>
         )}
@@ -694,7 +695,7 @@ function StoryRow({ s }: { s: StoryBrief }) {
     .join(' · ')
   return (
     <li className="border-b border-[#EEEEEE]">
-      <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-6 py-5 hover:bg-[#FAFAFA]">
+      <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-6 py-5 hover:bg-hover-bg">
         <div className="min-w-0 flex-1">
           <p className="break-keep text-[16px] font-medium leading-6 text-[#272727] group-hover:underline">{s.summary ?? s.title ?? meta}</p>
           <p className="mt-1 break-keep text-sm text-[#666]">{meta}</p>

@@ -111,7 +111,7 @@ function TechSidebar({
                     onClick={() => onSelect(t.name)}
                     className={
                       'inline-flex items-center gap-1.5 h-8 px-[13px] rounded-[18px] border text-[13px] font-medium tracking-[-0.3px] ' +
-                      (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+                      (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
                     }
                   >
                     {t.name}
@@ -128,7 +128,7 @@ function TechSidebar({
                     else n.add(cat)
                     return n
                   })}
-                  className="h-8 px-2 text-[13px] text-[#999] hover:text-[#272727]"
+                  className="h-8 px-2 text-[13px] text-[#999] hover:text-text"
                 >
                   {open ? '접기' : `+${all.length - CHIP_CAP}`}
                 </button>
@@ -186,7 +186,7 @@ function TechPanel({
                 key={c.name}
                 type="button"
                 onClick={() => onSelectTech(c.name)}
-                className="text-left min-h-[119px] rounded-[18px] border border-[#e2e8ec] bg-white px-[19px] pt-[17px] pb-3.5 hover:border-[#999]"
+                className="text-left min-h-[119px] rounded-[18px] border border-[#e2e8ec] bg-white px-[19px] pt-[17px] pb-3.5 hover:border-faint"
               >
                 <div className="text-[17px] font-bold leading-[25px] text-[#272727] truncate">{c.name}</div>
                 <div className="text-[13px] text-[#888] tabular-nums">{c.coCount}곳</div>
@@ -301,7 +301,7 @@ function TechPanel({
                   key={c.norm}
                   type="button"
                   onClick={() => onOpenCompany?.(c.norm)}
-                  className="flex items-center gap-2.5 rounded-[14px] border border-[#e2e8ec] bg-white px-3 py-2.5 text-left hover:border-[#999]"
+                  className="flex items-center gap-2.5 rounded-[14px] border border-[#e2e8ec] bg-white px-3 py-2.5 text-left hover:border-faint"
                 >
                   <span className="grid place-items-center w-7 h-7 rounded-lg overflow-hidden shrink-0">
                     <CompanyMark name={c.name} size={28} />
@@ -335,7 +335,7 @@ const STAGES: { key: LearningStage; color: string; desc: string }[] = [
 
 function VideoCard({ v }: { v: LearningVideo }) {
   return (
-    <a href={v.url} target="_blank" rel="noreferrer" className="group rounded-[14px] border border-[#e2e8ec] bg-white overflow-hidden hover:border-[#999]">
+    <a href={v.url} target="_blank" rel="noreferrer" className="group rounded-[14px] border border-[#e2e8ec] bg-white overflow-hidden hover:border-faint">
       <div className="relative aspect-video bg-[#3a3a3a]">
         <img src={v.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover" />
         {v.length && <span className="absolute bottom-1 right-1 rounded-[3px] bg-black/70 px-1 text-[10px] text-white">{v.length}</span>}

@@ -128,7 +128,7 @@ export function FreelanceView() {
             등급별 <span className="font-black text-(--color-accent)">월 단가</span>
           </h2>
           <span className="text-sm text-[#999]">상주 · 단위 만원 · 공고 {(a?.meta.graded ?? 0).toLocaleString()}건 기준</span>
-          <a href={paths.freelanceRates()} onClick={onLinkClick(paths.freelanceRates())} className="ml-auto text-sm text-[#777] hover:text-[#272727]">
+          <a href={paths.freelanceRates()} onClick={onLinkClick(paths.freelanceRates())} className="ml-auto text-sm text-[#777] hover:text-text">
             단가 분석 자세히 ›
           </a>
         </div>
@@ -159,8 +159,8 @@ export function FreelanceView() {
                     paged.setPage(0)
                   }}
                   className={
-                    'h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-                    (kind === k.key ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+                    'ix-chip ix-chip-fill h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+                    (kind === k.key ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
                   }
                 >
                   {k.label}

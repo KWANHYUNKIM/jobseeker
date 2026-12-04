@@ -149,7 +149,7 @@ export function BlogDetail({
               e.preventDefault()
               onClose()
             }}
-            className="hover:text-[#272727]"
+            className="hover:text-text"
             title="목록으로 (ESC)"
           >
             기술 블로그
@@ -256,10 +256,10 @@ export function BlogDetail({
                   onClick={() => track('click', 'outbound', post.url)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 h-11 px-6 rounded-md bg-(--color-accent) text-base font-bold text-white hover:bg-(--color-accent-deep)"
+                  className="ix-btn ix-btn-primary inline-flex items-center gap-2 h-11 px-6 rounded-md bg-(--color-accent) text-base font-bold text-white"
                 >
                   원본 페이지에서 보기
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.4" aria-hidden>
+                  <svg className="ix-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.4" aria-hidden>
                     <path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" />
                   </svg>
                 </a>
@@ -290,7 +290,7 @@ export function BlogDetail({
                           setTocOn(h.id)
                           document.getElementById(h.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                         }}
-                        className={'block py-1.5 text-sm truncate ' + (h.depth > 2 ? 'pl-5 ' : 'pl-2 ') + ((tocOn ?? toc[0].id) === h.id ? 'text-(--color-accent)' : 'text-[#666] hover:text-[#272727]')}
+                        className={'block py-1.5 text-sm truncate ' + (h.depth > 2 ? 'pl-5 ' : 'pl-2 ') + ((tocOn ?? toc[0].id) === h.id ? 'text-(--color-accent)' : 'text-[#666] hover:text-text')}
                       >
                         {h.text}
                       </a>
@@ -335,10 +335,10 @@ export function BlogDetail({
               <a
                 href={companyTo}
                 onClick={onLinkClick(companyTo)}
-                className="mt-4 w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-[15px] font-medium text-white hover:bg-black"
+                className="ix-btn ix-btn-dark mt-4 w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-[15px] font-medium text-white"
               >
                 {post.company} 글 전체 보기
-                <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+                <svg className="ix-arrow" width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
                   <path d="M2.5 1.5 6 5l-3.5 3.5" />
                 </svg>
               </a>

@@ -54,7 +54,7 @@ export function RelationsView({ data, rel }: { data: TrendsFile; rel: TechRelati
                   type="button"
                   onClick={() => setPick(r.tech)}
                   aria-pressed={on}
-                  className={'w-full flex items-center gap-2 h-[38px] rounded-xl px-4 text-left ' + (on ? 'bg-(--color-accent-weak) shadow-[inset_0_0_0_1.5px_#f45757]' : 'hover:bg-[#f7f9fa]')}
+                  className={'w-full flex items-center gap-2 h-[38px] rounded-xl px-4 text-left ' + (on ? 'bg-(--color-accent-weak) shadow-[inset_0_0_0_1.5px_#f45757]' : 'hover:bg-hover-bg')}
                 >
                   <span className={'w-4 text-sm font-bold tabular-nums ' + (i < 3 ? 'text-(--color-accent)' : 'text-[#999]')}>{i + 1}</span>
                   <span className="w-[100px] truncate text-sm font-medium text-[#272727]">{r.tech}</span>

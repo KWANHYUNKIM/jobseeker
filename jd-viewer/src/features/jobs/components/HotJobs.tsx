@@ -61,7 +61,8 @@ export function HotJobs({ companies }: { companies: HomeCompany[] | null }) {
                 aria-label={`${k + 1}쪽`}
                 aria-current={k === page}
                 onClick={() => setPage(k)}
-                className={'w-2 h-2 rounded-full ' + (k === page ? 'bg-black' : 'bg-[#f0f0f0]')}
+                // 점은 8px 이라 누름 자리를 ::before 로 사방 8px 넓힌다
+                className={'relative w-2 h-2 rounded-full before:absolute before:-inset-2 ' + (k === page ? 'bg-black' : 'bg-[#f0f0f0] hover:bg-faint')}
               />
             ))}
           </div>
@@ -77,7 +78,7 @@ export function HotJobs({ companies }: { companies: HomeCompany[] | null }) {
               href={to}
               onClick={onLinkClick(to)}
               className={
-                'group relative h-[200px] px-[25px] pt-[25px] bg-white hover:bg-[#fafafa] ' +
+                'group relative h-[200px] px-[25px] pt-[25px] bg-white hover:bg-hover-bg ' +
                 (i < shown.length - (shown.length % 4 || 4) ? 'border-b border-[#ddd]' : '')
               }
             >
@@ -91,7 +92,7 @@ export function HotJobs({ companies }: { companies: HomeCompany[] | null }) {
                 {chipOf(c, i)}
               </span>
               <span className="mt-2 block text-lg font-bold leading-[26px] tracking-[-0.3px] text-[#272727] truncate">{c.name}</span>
-              <span className="mt-0.5 block text-[15px] leading-[21px] tracking-[-0.16px] text-[#666] truncate group-hover:text-[#272727]">
+              <span className="mt-0.5 block text-[15px] leading-[21px] tracking-[-0.16px] text-[#666] truncate group-hover:text-text">
                 {shortTitle(t.title)}
               </span>
             </a>

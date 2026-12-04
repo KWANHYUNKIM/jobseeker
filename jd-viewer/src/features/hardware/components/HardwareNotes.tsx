@@ -83,7 +83,7 @@ export function FieldNotes({ gpus, limit, title = '실무자 이야기' }: { gpu
               type="button"
               aria-pressed={use === u}
               onClick={() => setUse(u)}
-              className={'h-8 px-[14px] rounded-2xl text-sm ' + (use === u ? 'bg-[#272727] text-white' : 'border border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]')}
+              className={'h-8 px-[14px] rounded-2xl text-sm ' + (use === u ? 'bg-[#272727] text-white' : 'border border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line')}
             >
               {u ? (USE[u] ?? u) : '전체'}
             </button>
@@ -118,7 +118,7 @@ export function FieldNotes({ gpus, limit, title = '실무자 이야기' }: { gpu
         <button
           type="button"
           onClick={() => setMore(!more)}
-          className="mt-[13px] h-[46px] rounded-xl border border-[#e2e8ec] bg-white text-sm font-bold text-[#272727] hover:border-[#999]"
+          className="mt-[13px] h-[46px] rounded-xl border border-[#e2e8ec] bg-white text-sm font-bold text-[#272727] hover:border-faint"
         >
           {more ? '접기' : `${xs.length - limit}개 더 보기`}
         </button>

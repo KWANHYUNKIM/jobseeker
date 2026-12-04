@@ -52,7 +52,7 @@ export function GemsSection({ open, onOpen, unfold }: { open: string | null; onO
           type="button"
           onClick={() => setRule((v) => !v)}
           aria-expanded={rule}
-          className="shrink-0 text-[13px] text-[#666] underline underline-offset-4 hover:text-[#272727]"
+          className="shrink-0 text-[13px] text-[#666] underline underline-offset-4 hover:text-text"
         >
           고른 기준 {rule ? '접기' : '보기'}
         </button>
@@ -77,7 +77,7 @@ export function GemsSection({ open, onOpen, unfold }: { open: string | null; onO
               onClick={() => onOpen(c.slug)}
               aria-expanded={open === c.slug}
               className={
-                'home-press flex min-h-[318px] flex-col rounded-[18px] border bg-white p-[21px] text-left hover:border-[#272727] focus-visible:outline-2 focus-visible:outline-(--color-accent) ' +
+                'ix-card flex min-h-[318px] flex-col rounded-[18px] border bg-white p-[21px] text-left ' +
                 (open === c.slug ? 'border-(--color-accent)' : 'border-[#d8d8d8]')
               }
             >

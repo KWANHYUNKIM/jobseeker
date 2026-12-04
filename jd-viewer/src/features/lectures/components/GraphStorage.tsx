@@ -6,7 +6,7 @@ import { STRUCT_INFO, STRUCTS } from '../utils/structs'
 // 디자인: IT_Company R4_uiux_jobseeker_design.md — 글자 22/17/15/13, 코랄은 '지금' 만, 조작은 남색.
 
 
-const seg = (on: boolean) => 'h-9 rounded-md px-3 text-left text-[15px] ' + (on ? 'bg-[#3c377a] text-white' : 'text-[#272727] hover:bg-[#f5f5f5]')
+const seg = (on: boolean) => 'h-9 rounded-md px-3 text-left text-[15px] ' + (on ? 'bg-[#3c377a] text-white' : 'text-[#272727] hover:bg-hover-bg')
 const cell = (row: boolean, now: boolean) =>
   'grid h-6 min-w-6 place-items-center rounded-md border px-0.5 ' + (now ? 'border-(--color-accent) bg-(--color-accent) text-white' : row ? 'border-[#0a58a8] text-[#272727]' : 'border-[#d4d4d4] text-[#272727]')
 

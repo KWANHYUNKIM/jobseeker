@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import * as d3 from 'd3'
 import { docFetch } from '../../../api/client'
 import { CompanyMark, ErrorState, Loader } from '../../../components/ui'
+import { pressable } from '../../../utils/pressable'
 
 // mindmap_tree.json — 루트 → 도메인 → 회사 → 직군(value = 공고 수). bin/build_mindmap_tree.py 가 만든다.
 export interface TreeNode {
@@ -150,7 +151,7 @@ export function DomainMap({ query, onSummary }: { query: string; onSummary?: (s:
             const total = lines.length * fs * 1.4 + 18 + (big ? 22 : 0)
             let ty = y - total / 2 + fs
             return (
-              <g key={d.name} onClick={() => setPicked(d.name)} className="cursor-pointer" role="button" aria-label={`${d.name} ${d.companies.length}곳`}>
+              <g key={d.name} onClick={() => setPicked(d.name)} {...pressable(() => setPicked(d.name))} className="cursor-pointer" aria-label={`${d.name} ${d.companies.length}곳`}>
                 {on && <circle cx={x} cy={y} r={r + 6.5} fill="none" stroke="#272727" strokeWidth={3} />}
                 <circle cx={x} cy={y} r={r} fill={d.color} fillOpacity={0.12} stroke={d.color} strokeWidth={on ? 3 : 2} />
                 {lines.map((ln, i) => (
@@ -183,7 +184,7 @@ export function DomainMap({ query, onSummary }: { query: string; onSummary?: (s:
         <ul className="mt-6 flex flex-wrap gap-x-[30px] gap-y-[6px]">
           {domains.map((d) => (
             <li key={d.name}>
-              <button type="button" onClick={() => setPicked(d.name)} className="flex items-center gap-[5px] text-[13px] leading-[19px] tracking-[-0.16px] text-[#474747] hover:text-[#272727]">
+              <button type="button" onClick={() => setPicked(d.name)} className="flex items-center gap-[5px] text-[13px] leading-[19px] tracking-[-0.16px] text-[#474747] hover:text-text">
                 <span className="w-2.5 h-2.5 rounded-full" style={{ background: d.color }} />
                 {d.name} {d.companies.length}
               </button>

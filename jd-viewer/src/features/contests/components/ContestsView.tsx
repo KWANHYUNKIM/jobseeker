@@ -84,7 +84,7 @@ export function ContestsView() {
                   onClick={() => set({ status: s })}
                   className={
                     'px-[14px] rounded-[15px] text-sm font-medium tracking-[-0.3px] ' +
-                    (f.status === s ? 'bg-[#272727] text-white' : 'text-[#474747] hover:text-[#272727]')
+                    (f.status === s ? 'bg-[#272727] text-white' : 'text-[#474747] hover:text-text')
                   }
                 >
                   {s === 'all' ? '전체' : s === 'open' ? '접수중' : '마감'}
@@ -138,7 +138,7 @@ function Chip({ on, onClick, label, n, small }: { on: boolean; onClick: () => vo
       className={
         (small ? 'h-8 px-[12px] rounded-[16px] text-[13px] ' : 'h-9 px-[15px] rounded-[18px] text-sm ') +
         'border font-medium tracking-[-0.3px] ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {label} {n !== undefined && <span className={'tabular-nums ' + (on ? 'text-white/80' : 'text-[#999]')}>{n}</span>}

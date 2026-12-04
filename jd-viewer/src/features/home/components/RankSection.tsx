@@ -92,10 +92,10 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
           type="button"
           onClick={more}
           disabled={loading}
-          className="home-press mt-auto flex items-center justify-center gap-1.5 h-[38px] rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white disabled:opacity-60"
+          className="ix-btn ix-btn-dark mt-auto flex items-center justify-center gap-1.5 h-[38px] rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white disabled:opacity-60"
         >
           {loading ? '불러오는 중…' : done && shown > FIRST ? '접기' : '더보기'}
-          <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round">
+          <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" className="ix-arrow">
             <path d={done && shown > FIRST ? 'M1 7l3-3 3 3' : 'M2.5 1.5 6 5l-3.5 3.5'} />
           </svg>
         </button>
@@ -112,9 +112,9 @@ function Featured({ j }: { j: HomeJob }) {
       href={to}
       onClick={onLinkClick(to)}
       title={scoreText(j.score, j.score_parts) || undefined}
-      className="home-press group mt-[29px] flex gap-10 min-h-[130px] rounded-[30px] border border-[#e2e8ec] pl-[25px] pr-[19px] pt-[15px] pb-3 hover:border-[#272727]"
+      className="ix-card group mt-[29px] flex gap-10 min-h-[130px] rounded-[30px] border border-[#e2e8ec] pl-[25px] pr-[19px] pt-[15px] pb-3"
     >
-      <span className="mt-[19px] grid place-items-center w-16 h-16 shrink-0">
+      <span className="ix-thumb mt-[19px] grid place-items-center w-16 h-16 shrink-0 rounded-sm">
         <CompanyMark name={j.company} logo={j.logo} size={64} />
       </span>
       <span className="min-w-0 flex-1">
@@ -144,7 +144,7 @@ function RankRow({ j, rank }: { j: HomeJob; rank: number }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-lg font-medium leading-[26px] tracking-[-0.09px] text-[#272727] truncate">{j.company}</span>
-          <span className="block text-base leading-6 tracking-[-0.16px] text-[#666] truncate group-hover:text-[#272727]">{j.title}</span>
+          <span className="block text-base leading-6 tracking-[-0.16px] text-[#666] truncate group-hover:text-text">{j.title}</span>
         </span>
         <Dday d={j.dday} className="w-[50px] text-right" />
       </a>

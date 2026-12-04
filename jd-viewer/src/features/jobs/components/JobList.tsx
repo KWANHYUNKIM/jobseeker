@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Job } from '../../../types'
 import { classifyRoles } from '../../../utils/classify'
 import { OVERSEAS, placeOf, UNKNOWN_REGION } from '../utils/region'
 import { usePaged, PAGE_SIZE_DENSE as PAGE_SIZE } from '../../../hooks/usePaged'
-import { onLinkClick } from '../../../utils/navigation'
+import { onLinkClick, onRowClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
 import { EmptyState } from '../../../components/ui'
 import { Pager } from '../../../components/Pager'
@@ -41,6 +41,8 @@ export function JobList({ jobs, server, noData }: Props) {
   const slice = server ? jobs : local.slice
   const stars = useStars()
   const wage = useWage()
+  // 별을 누른 뒤 화면 읽기 프로그램에 한 줄 알린다(토스트 없음 — 줄을 훑는 눈을 가리지 않게)
+  const [said, setSaid] = useState('')
 
   const rows = useMemo(
     () =>
@@ -73,14 +75,18 @@ export function JobList({ jobs, server, noData }: Props) {
           return (
             <li
               key={`${key}-${j.idx}`}
-              onClick={onLinkClick(to)}
+              onClick={onRowClick(to)}
+              onAuxClick={onRowClick(to)}
+              // 가운데 버튼을 누르는 순간 크롬의 자동 스크롤(↕ 표시)이 켜지면 auxclick 이 안 온다 — 줄 위에서만 끈다
+              onMouseDown={(e) => e.button === 1 && e.preventDefault()}
+              data-hurry={hurry || undefined}
               className={
-                'group cursor-pointer flex flex-col md:flex-row md:items-center gap-2 md:gap-0 border-b px-4 md:px-0 py-4 md:py-0 ' +
-                (hurry ? 'bg-[#feecec]/93 border-(--color-accent) md:min-h-[130px]' : 'border-[#e2e2e2] hover:bg-[#fafafa] md:min-h-[117px]') +
+                'ix-row group cursor-pointer flex flex-col md:flex-row md:items-center gap-2 md:gap-0 border-b px-4 md:px-0 py-4 md:py-0 ' +
+                (hurry ? 'border-(--color-accent) md:min-h-[130px]' : 'border-[#e2e2e2] md:min-h-[117px]') +
                 (j.status === 'closed' ? ' opacity-60' : '')
               }
             >
-              <div className="md:w-[226px] md:shrink-0 md:pl-5 min-w-0">
+              <div className="md:w-[226px] md:shrink-0 md:pl-5 min-w-0 pr-12 md:pr-0">
                 <div className="text-lg leading-[26px] tracking-[-0.16px] text-[#272727] truncate">{plainCompany(j.company)}</div>
                 <div className="text-sm leading-[21px] tracking-[-0.16px] text-[#666]">{j.company_size ?? ''}</div>
                 {hurry && <div className="mt-[5px] text-[11px] leading-4 text-[#f89a9a]">마감 임박</div>}
@@ -94,9 +100,9 @@ export function JobList({ jobs, server, noData }: Props) {
                 <a
                   href={to}
                   onClick={onLinkClick(to)}
-                  className="block text-lg font-medium leading-[26px] tracking-[-0.16px] text-[#272727] line-clamp-1 group-hover:underline underline-offset-2"
+                  className="block text-lg font-medium leading-[26px] tracking-[-0.16px] text-[#272727] line-clamp-1"
                 >
-                  {j.title}
+                  <span className="ix-link">{j.title}</span>
                 </a>
                 <div className="mt-1.5 text-[15px] leading-[21px] tracking-[-0.16px] truncate">
                   <span className="text-[#474747]">{roles.length ? roles.join(' · ') : '기타'}</span>
@@ -120,13 +126,28 @@ export function JobList({ jobs, server, noData }: Props) {
                 )}
               </ul>
               <Deadline job={j} left={left} hurry={hurry} />
-              <div className="hidden md:flex md:w-[50px] md:shrink-0">
-                <StarButton on={stars.has(key)} onClick={() => stars.toggle(key)} />
+              {/* 별 — 데스크톱은 맨 오른쪽 칸, 휴대폰은 줄 오른쪽 위(44×44). 회사 줄이 pr-12 로 자리를 비워 둔다 */}
+              <div className="absolute right-1 top-2 md:static md:flex md:w-[50px] md:shrink-0 md:items-center">
+                <StarButton
+                  on={stars.has(key)}
+                  onClick={() => {
+                    setSaid(stars.has(key) ? '관심 공고에서 뺐어요' : '관심 공고에 담았어요')
+                    stars.toggle(key)
+                  }}
+                />
               </div>
+              <span aria-hidden className="ix-chev hidden xl:grid left-[1188px]">
+                <svg width="8" height="14" viewBox="0 0 8 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M1.5 1.5 6.5 7l-5 5.5" />
+                </svg>
+              </span>
             </li>
           )
         })}
       </ul>
+      <div aria-live="polite" className="sr-only">
+        {said}
+      </div>
       <Pager page={page} totalPages={totalPages} onChange={setPage} scrollTo="[data-jobs-top]" />
     </div>
   )
@@ -186,20 +207,37 @@ function Deadline({ job, left, hurry }: { job: Job; left: number | null; hurry: 
   )
 }
 
+/**
+ * 관심 별 — 누름 자리 40×40(휴대폰 44×44), 그림은 24 그대로. 담는 순간(꺼짐→켜짐)에만 한 번 튀어오르고
+ * 코랄 점 네 개가 퍼진다(.ix-star.is-just-on). 뺄 때는 조용히. 줄 클릭으로 번지지 않는다.
+ */
 function StarButton({ on, onClick }: { on: boolean; onClick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null)
   return (
     <button
+      ref={ref}
       type="button"
       aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'}
       aria-pressed={on}
+      data-ix-nested=""
       onClick={(e) => {
         e.stopPropagation()
         e.preventDefault()
+        const b = ref.current
+        if (b && !on) {
+          b.classList.remove('is-just-on')
+          void b.offsetWidth // 다시 담으면 애니메이션을 처음부터
+          b.classList.add('is-just-on')
+        }
         onClick()
       }}
-      className="w-6 h-6 grid place-items-center"
+      onAuxClick={(e) => e.stopPropagation()}
+      onAnimationEnd={(e) => {
+        if (e.animationName === 'ix-burst') ref.current?.classList.remove('is-just-on')
+      }}
+      className="ix-star w-11 h-11 p-1.5 md:w-10 md:h-10 md:p-1 grid place-items-center"
     >
-      <svg width="24" height="24" viewBox="0 0 24 24" fill={on ? '#f45757' : 'none'} stroke={on ? '#f45757' : '#c4c4c4'} strokeWidth="1.5" strokeLinejoin="round">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill={on ? '#f45757' : 'none'} stroke={on ? '#f45757' : '#767676'} strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
         <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
       </svg>
     </button>

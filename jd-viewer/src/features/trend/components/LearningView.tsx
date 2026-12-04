@@ -75,7 +75,7 @@ export function LearningView() {
               type="button"
               aria-pressed={axis === k}
               onClick={() => switchAxis(k)}
-              className={'h-9 rounded-[9px] text-sm font-medium ' + (axis === k ? 'bg-white text-[#272727] shadow-[0_1px_4px_rgba(0,0,0,0.08)]' : 'text-[#777] hover:text-[#272727]')}
+              className={'h-9 rounded-[9px] text-sm font-medium ' + (axis === k ? 'bg-white text-[#272727] shadow-[0_1px_4px_rgba(0,0,0,0.08)]' : 'text-[#777] hover:text-text')}
             >
               {label}
             </button>
@@ -95,7 +95,7 @@ export function LearningView() {
                   type="button"
                   onClick={() => setPicked(it.name)}
                   aria-pressed={on}
-                  className={'w-full flex items-center gap-2 h-[38px] rounded-xl px-2.5 text-left ' + (on ? 'bg-(--color-accent-weak) shadow-[inset_0_0_0_1.5px_#f45757]' : 'hover:bg-[#f7f9fa]')}
+                  className={'w-full flex items-center gap-2 h-[38px] rounded-xl px-2.5 text-left ' + (on ? 'bg-(--color-accent-weak) shadow-[inset_0_0_0_1.5px_#f45757]' : 'hover:bg-hover-bg')}
                 >
                   {axis === 'tech' && <TechIcon tech={it.name} size={14} />}
                   <span className="flex-1 truncate text-sm text-[#272727]">{it.name}</span>
@@ -151,7 +151,7 @@ export function LearningView() {
             <ul className="grid lg:grid-cols-2 gap-2.5">
               {posts.slice(0, 6).map((p) => (
                 <li key={p.url}>
-                  <a href={p.url} target="_blank" rel="noreferrer" className="group flex gap-3 h-full rounded-[18px] border border-[#e2e8ec] bg-white px-[17px] py-[17px] hover:border-[#999]">
+                  <a href={p.url} target="_blank" rel="noreferrer" className="group flex gap-3 h-full rounded-[18px] border border-[#e2e8ec] bg-white px-[17px] py-[17px] hover:border-faint">
                     <span className="grid place-items-center w-10 h-10 rounded-[10px] overflow-hidden shrink-0">
                       <CompanyMark name={p.company} size={40} />
                     </span>
@@ -223,7 +223,7 @@ function CourseCard({ c }: { c: Course }) {
   const price = c.is_free ? '무료' : c.price_pay ? `${c.price_pay.toLocaleString()}원` : '가격 미상'
   const discounted = !c.is_free && c.price_regular && c.price_pay && c.price_regular > c.price_pay
   return (
-    <a href={c.url} target="_blank" rel="noreferrer" className="group block rounded-[18px] border border-[#e2e8ec] bg-white px-[19px] py-[17px] hover:border-[#999]">
+    <a href={c.url} target="_blank" rel="noreferrer" className="group block rounded-[18px] border border-[#e2e8ec] bg-white px-[19px] py-[17px] hover:border-faint">
       <div className="flex items-start gap-2">
         {c.level_ko && <span className="shrink-0 rounded bg-[#f1efff] px-[7px] text-xs leading-[22px] text-[#5b4fd6]">{c.level_ko}</span>}
         <span className="flex-1 min-w-0 text-[15px] font-medium leading-[22px] text-[#272727] group-hover:underline underline-offset-2">{c.title}</span>

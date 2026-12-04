@@ -52,7 +52,7 @@ export function StoryView({ id }: { id: string }) {
     return (
       <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
         <div className="jd-container pt-[43px] pb-[120px]">
-          <a href={back} onClick={onLinkClick(back)} className="text-sm text-[#666] hover:text-[#272727]">
+          <a href={back} onClick={onLinkClick(back)} className="text-sm text-[#666] hover:text-text">
             ‹ 취업후기
           </a>
           <h1 className="mt-2 text-[28px] font-bold leading-10 tracking-[-0.6px] text-[#272727]">후기를 불러오지 못했다</h1>
@@ -69,7 +69,7 @@ export function StoryView({ id }: { id: string }) {
   return (
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
       <div className="jd-container pt-[43px] pb-[120px]">
-        <a href={back} onClick={onLinkClick(back)} className="text-sm text-[#666] hover:text-[#272727]">
+        <a href={back} onClick={onLinkClick(back)} className="text-sm text-[#666] hover:text-text">
           ‹ 취업후기
         </a>
         <h1 className="mt-2 break-keep text-[28px] font-bold leading-10 tracking-[-0.6px] text-[#272727]">{s.title ?? '(제목 없음)'}</h1>

@@ -88,19 +88,20 @@ export function ChipStrip({
   const cls = (on: boolean) => {
     if (variant === 'list')
       return (
-        'relative flex w-full items-center justify-between h-[44px] pl-4 pr-3 border-b border-[#eeeeee] text-left text-[15px] leading-[22px] tracking-[-0.3px] text-[#272727] hover:bg-[#fafafa] ' +
-        (on ? 'font-bold before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-(--color-accent)' : 'font-normal')
+        'relative flex w-full items-center justify-between h-[44px] pl-4 pr-3 border-b border-[#eeeeee] text-left text-[15px] leading-[22px] tracking-[-0.3px] text-[#272727] ' +
+        // 안 고른 줄은 목록 줄 조리법(띠 + 자라는 막대). 고른 줄은 제 코랄 막대(before:)를 그대로 쓴다
+        (on ? 'font-bold before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-(--color-accent)' : 'ix-row font-normal')
       )
     if (variant === 'text')
       return (
         'relative shrink-0 snap-start h-[28px] text-[13px] leading-[19px] tracking-[-0.3px] ' +
         (on
           ? 'font-medium text-[#272727] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-(--color-accent)'
-          : 'text-[#666] hover:text-[#272727]')
+          : 'text-[#666] hover:text-text')
       )
     return (
-      'shrink-0 snap-start h-[30px] px-[15px] rounded-[15px] border bg-white text-[13px] leading-[19px] tracking-[-0.3px] ' +
-      (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+      'ix-chip shrink-0 snap-start h-[30px] px-[15px] rounded-[15px] border bg-white text-[13px] leading-[19px] tracking-[-0.3px] ' +
+      (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#d8d8d8] text-[#272727]')
     )
   }
 

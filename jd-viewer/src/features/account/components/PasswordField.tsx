@@ -34,7 +34,7 @@ export function PasswordField({
           type="button"
           onClick={() => setShow((v) => !v)}
           aria-label={show ? '비밀번호 숨기기' : '비밀번호 보기'}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[12px] text-[#666] hover:bg-[#f4f4f4]"
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-[12px] text-[#666] hover:bg-hover-bg"
         >
           {show ? '숨기기' : '보기'}
         </button>

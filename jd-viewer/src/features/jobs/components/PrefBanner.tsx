@@ -14,7 +14,7 @@ export function PrefBanner({ className = '' }: { className?: string }) {
   const { prefs, loaded, active, setActive } = usePreferences()
   if (!ready || !loaded) return null
   const box = `flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border px-4 py-3 text-[15px] ${className}`
-  const link = 'font-bold text-[#272727] underline underline-offset-2'
+  const link = 'font-bold text-[#272727] underline underline-offset-2 hover:text-(--color-accent-deep) active:text-(--color-accent-deep)'
 
   if (!user) {
     return (

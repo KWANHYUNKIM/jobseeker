@@ -174,7 +174,7 @@ export function LecturesView({ seg = [] }: { seg?: string[] }) {
                   key={t.key}
                   type="button"
                   onClick={() => pickTrack(t.key)}
-                  className="text-left rounded-xl border border-[#e5e5e5] px-4 py-3 hover:border-[#272727] transition"
+                  className="text-left rounded-xl border border-[#e5e5e5] px-4 py-3 hover:border-hover-line transition"
                 >
                   <div className="text-[16px] font-bold text-[#272727]">{t.label}</div>
                   <div className="mt-0.5 text-[13px] leading-5 text-[#666] line-clamp-2">{t.for}</div>
@@ -286,7 +286,7 @@ function AlgoReels() {
             {data.items.filter((x) => x.group === g.key).map((a) => {
               const n = order.indexOf(a.key) + 1
               return (
-                <a key={a.key} href={algoPath(a.key)} onClick={onLinkClick(algoPath(a.key))} className="home-press rounded-2xl border border-[#d8d8d8] bg-white px-4 py-3 hover:border-[#272727]">
+                <a key={a.key} href={algoPath(a.key)} onClick={onLinkClick(algoPath(a.key))} className="ix-card rounded-2xl border border-[#d8d8d8] bg-white px-4 py-3">
                   <span className="text-xs font-medium text-(--color-accent)">{n}편 · Java</span>
                   <span className="mt-0.5 block text-[17px] font-bold text-[#272727]">{a.name}</span>
                   <span className="block text-sm text-[#666]">{a.line}</span>
@@ -314,8 +314,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      className={`h-9 px-4 rounded-full border text-sm transition ${
-        active ? 'border-(--color-accent) bg-(--color-accent-weak) text-(--color-accent) font-bold' : 'border-[#d8d8d8] text-[#444] hover:border-[#272727]'
+      aria-pressed={active}
+      className={`ix-chip h-9 px-4 rounded-full border text-sm ${
+        active ? 'border-(--color-accent) bg-(--color-accent-weak) text-(--color-accent) font-bold' : 'border-[#d8d8d8] text-[#444]'
       }`}
     >
       {children}
@@ -326,7 +327,7 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 function Card({ c }: { c: LectureCard }) {
   const href = paths.lecture(c.id)
   return (
-    <a href={href} onClick={onLinkClick(href)} className="group flex flex-col rounded-xl border border-[#e5e5e5] overflow-hidden hover:border-[#272727] transition">
+    <a href={href} onClick={onLinkClick(href)} className="group flex flex-col rounded-xl border border-[#e5e5e5] overflow-hidden hover:border-hover-line transition">
       <div className="relative aspect-video bg-[#f2f2f2]">
         {c.thumbnail && <img src={c.thumbnail} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />}
         {c.duration_sec != null && (
@@ -367,7 +368,7 @@ function LectureDetail({ id, series, tracks }: { id: string; series: Series[]; t
       <div className="jd-container pt-[34px] pb-[90px]">
       {/* jd-container 가 폭을 넓게 잡는다 — 읽는 글이라 안쪽에서 한 줄 길이를 다시 줄인다 */}
       <article className="max-w-[860px] mx-auto">
-        <button type="button" onClick={() => goBack(paths.lectures())} className="text-sm text-[#666] hover:text-[#272727]">
+        <button type="button" onClick={() => goBack(paths.lectures())} className="text-sm text-[#666] hover:text-text">
           ← 강의 노트
         </button>
         <Head d={d} />
@@ -523,7 +524,7 @@ function Head({ d }: { d: Lecture }) {
       <p className="text-[15px] text-[#888]">{d.title}</p>
       <p className="mt-3 text-[16px] leading-7 text-[#333]">{d.one_line}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#666]">
-        <a href={d.source.url} target="_blank" rel="noreferrer" className="h-9 px-4 rounded-full bg-[#272727] text-white leading-9 font-bold hover:bg-black">
+        <a href={d.source.url} target="_blank" rel="noreferrer" className="ix-btn ix-btn-dark h-9 px-4 rounded-full bg-[#272727] text-white leading-9 font-bold">
           원본 영상 보기 ↗
         </a>
         <span>{d.source.channel}</span>
@@ -656,7 +657,7 @@ function ChapterView({ c, n, url, id }: { c: Chapter; n: number; url: string; id
             <details key={j} className="group rounded-xl border border-[#e5e5e5] px-4 py-3">
               <summary className="cursor-pointer list-none text-[14.5px] font-bold text-[#272727]">
                 <span className="text-(--color-accent) mr-1.5">Q.</span>
-                {q.q}
+                <span className="ix-link">{q.q}</span>
                 <span className="ml-2 text-xs font-normal text-[#999] group-open:hidden">답 보기</span>
               </summary>
               <p className="mt-2 text-[14.5px] leading-7 text-[#444]">{q.a}</p>
@@ -672,7 +673,7 @@ function SeriesCard({ s }: { s: Series }) {
   const href = paths.lectureSeries(s.key)
   const pct = s.total ? Math.round((s.done / s.total) * 100) : 0
   return (
-    <a href={href} onClick={onLinkClick(href)} className="group rounded-xl border border-[#e5e5e5] px-5 py-4 hover:border-[#272727] transition">
+    <a href={href} onClick={onLinkClick(href)} className="group rounded-xl border border-[#e5e5e5] px-5 py-4 hover:border-hover-line transition">
       <div className="text-xs font-bold text-[#888]">{[s.school, s.code, s.term].filter(Boolean).join(' · ')}</div>
       <div className="mt-1 text-[16px] font-bold leading-6 text-[#272727] group-hover:text-(--color-accent)">{s.title}</div>
       {(s.subject || s.stack) && <StackLine subject={s.subject} stack={s.stack} />}
@@ -737,7 +738,7 @@ function SeriesView({ s }: { s: Series }) {
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
       <div className="jd-container pt-[34px] pb-[90px]">
         <div className="max-w-[860px] mx-auto">
-          <button type="button" onClick={() => goBack(paths.lectures())} className="text-sm text-[#666] hover:text-[#272727]">
+          <button type="button" onClick={() => goBack(paths.lectures())} className="text-sm text-[#666] hover:text-text">
             ← 강의 노트
           </button>
           <div className="mt-4 text-sm font-bold text-[#888]">{[s.school, s.code, s.term].filter(Boolean).join(' · ')}</div>

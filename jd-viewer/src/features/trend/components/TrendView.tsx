@@ -121,7 +121,7 @@ function ModeBtn({ active, onClick, children }: { active: boolean; onClick: () =
         'relative shrink-0 px-[22px] pb-[13px] text-[17px] leading-[25px] tracking-[-0.16px] ' +
         (active
           ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)'
-          : 'font-medium text-[#777] hover:text-[#272727]')
+          : 'font-medium text-[#777] hover:text-text')
       }
     >
       {children}

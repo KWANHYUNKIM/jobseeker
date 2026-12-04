@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { UiElement, UiPin, UiSketchData } from '../hooks/useReveng'
 import { Md } from '../../../components/Md'
 import { ConfBadge, SourceLinks } from './RevengBits'
+import { pressable } from '../../../utils/pressable'
 
 // 사용자가 보는 화면을 왼쪽에 놓고, 그 위의 번호에 설명을 차곡차곡 건다.
 //
@@ -260,6 +261,8 @@ function PinStep({
   return (
     <li
       onClick={onPick}
+      {...pressable(onPick, { row: true })}
+      aria-current={active || undefined}
       className={
         'cursor-pointer rounded border p-2.5 transition-colors ' +
         (active

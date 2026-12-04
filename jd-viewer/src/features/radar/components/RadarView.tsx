@@ -189,7 +189,7 @@ export function RadarView({ companyKey }: { companyKey?: string | null }) {
 
         {/* 블로그 글 ↔ 기업 100 — 기술 블로그 화면과 오가는 탭 */}
         <nav className="mt-[34px] flex border-b border-[#e2e2e2]">
-          <a href={paths.blog()} onClick={onLinkClick(paths.blog())} className="shrink-0 px-[22px] pb-[13px] text-[17px] font-medium text-[#777] hover:text-[#272727]">
+          <a href={paths.blog()} onClick={onLinkClick(paths.blog())} className="shrink-0 px-[22px] pb-[13px] text-[17px] font-medium text-[#777] hover:text-text">
             블로그 글
           </a>
           <span aria-current="page" className="relative shrink-0 px-[22px] pb-[13px] text-[17px] font-bold text-(--color-accent) after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-(--color-accent)">
@@ -248,7 +248,7 @@ export function RadarView({ companyKey }: { companyKey?: string | null }) {
             {query.trim() && (
               <span className="rounded bg-[#f4f4f4] px-2 leading-[26px]">
                 검색: {query}
-                <button type="button" onClick={() => setQuery('')} aria-label="검색어 지우기" className="ml-1.5 text-[#999] hover:text-[#272727]">
+                <button type="button" onClick={() => setQuery('')} aria-label="검색어 지우기" className="ml-1.5 text-[#999] hover:text-text">
                   ✕
                 </button>
               </span>
@@ -357,7 +357,7 @@ function CompanyCard({
   if (company.debate) pills.push('토론')
   if (company.github?.repos?.length) pills.push(`⌥ 코드 ${company.github.repos.length}`)
   return (
-    <div className="flex flex-col min-h-[268px] rounded-3xl border border-[#e2e8ec] bg-white px-[25px] pt-[25px] pb-[21px] hover:border-[#999] transition-colors">
+    <div className="flex flex-col min-h-[268px] rounded-3xl border border-[#e2e8ec] bg-white px-[25px] pt-[25px] pb-[21px] hover:border-faint transition-colors">
       <a
         href={to}
         onClick={(e) => {
@@ -618,7 +618,7 @@ function RadarDetail({
           e.preventDefault()
           onClose()
         }}
-        className="self-start text-sm text-[#777] hover:text-[#272727]"
+        className="self-start text-sm text-[#777] hover:text-text"
       >
         ← 기업 100 목록
       </a>
@@ -1028,12 +1028,12 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={
-        'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+        'ix-chip ' + (active && !outline ? 'ix-chip-fill ' : '') + 'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
         (active
           ? outline
             ? 'bg-white border-(--color-accent) text-(--color-accent)'
             : 'bg-(--color-accent) border-(--color-accent) text-white'
-          : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+          : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {children}

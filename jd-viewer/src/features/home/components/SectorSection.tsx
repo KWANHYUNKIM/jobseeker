@@ -85,12 +85,12 @@ export function SectorSection({ open, onOpen, unfold }: { open: string | null; o
         aria-expanded={expanded}
         aria-controls={PANEL}
         className={
-          'home-press items-center gap-[7px] h-[26px] pl-[15px] pr-[11px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727] hover:border-[#272727] ' +
+          'ix-chip items-center gap-[7px] h-[26px] pl-[15px] pr-[11px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727] ' +
           cls
         }
       >
         {expanded ? '접기' : `${g.total.toLocaleString()}곳 모두 보기`}
-        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="ix-arrow">
           <circle cx="7" cy="7" r="7" fill="#272727" />
           <path d="M5.5 4l3 3-3 3" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" transform={expanded ? 'rotate(-90 7 7)' : undefined} />
         </svg>
@@ -187,7 +187,7 @@ export function SectorSection({ open, onOpen, unfold }: { open: string | null; o
                   type="button"
                   disabled={more!.loading}
                   onClick={() => loadMore(g.key, more!.items.length)}
-                  className="home-press inline-flex items-center h-[26px] px-[15px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727] hover:border-[#272727] disabled:opacity-50"
+                  className="ix-chip inline-flex items-center h-[26px] px-[15px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727] disabled:opacity-50"
                 >
                   {more!.loading ? '불러오는 중…' : `더 보기 (${more!.items.length.toLocaleString()} / ${more!.total.toLocaleString()}곳)`}
                 </button>

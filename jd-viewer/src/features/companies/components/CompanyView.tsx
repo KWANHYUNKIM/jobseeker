@@ -148,7 +148,7 @@ export function CompanyView({
           </label>
           <button
             type="submit"
-            className="shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak)"
+            className="ix-btn shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak) hover:border-(--color-accent-deep) hover:text-(--color-accent-deep)"
           >
             검색
           </button>
@@ -201,7 +201,7 @@ export function CompanyView({
                   aria-current={active ? 'true' : undefined}
                   className={
                     'flex items-center gap-3 h-[81px] rounded-[18px] px-[17px] transition ' +
-                    (active ? 'bg-[#fff9f9] border-2 border-(--color-accent)' : 'bg-white border border-[#e2e8ec] hover:border-[#999]')
+                    (active ? 'bg-[#fff9f9] border-2 border-(--color-accent)' : 'bg-white border border-[#e2e8ec] hover:border-faint')
                   }
                 >
                   <span className="grid place-items-center w-11 h-11 rounded-[11px] overflow-hidden shrink-0">
@@ -225,7 +225,7 @@ export function CompanyView({
               <button
                 type="button"
                 onClick={() => setShown((n) => n + LIST_STEP)}
-                className="mt-[22px] inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white hover:bg-black"
+                className="ix-btn ix-btn-dark mt-[22px] inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white"
               >
                 회사 더보기 {Math.min(shown, filtered.length)} / {filtered.length.toLocaleString()}
                 <svg width="10" height="8" viewBox="0 0 10 8" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
@@ -259,8 +259,8 @@ function Chip({ on, count, onClick, children }: { on: boolean; count: number; on
       onClick={onClick}
       aria-pressed={on}
       className={
-        'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        'ix-chip ix-chip-fill inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {children}
@@ -334,7 +334,8 @@ function CompanyProfile({ c, onStudyTech }: { c: CompanyStack; onStudyTech?: (te
           onClick={() => setLiked((v) => !v)}
           aria-pressed={liked}
           aria-label="관심 기업"
-          className="absolute right-[31px] top-[31px]"
+          // 36px 원(hover)·누름 자리 — 하트 가운데는 예전 자리(오른쪽·위 42px) 그대로
+          className="ix-icon absolute right-[24px] top-[24px] w-9 h-9 grid place-items-center rounded-full"
         >
           <svg width="22" height="22" viewBox="0 0 22 22" fill={liked ? '#f45757' : 'none'} stroke={liked ? '#f45757' : '#b7b7b7'} strokeWidth="1.6" aria-hidden>
             <path d="M11 18s-6.5-4-6.5-8.5A3.5 3.5 0 0 1 11 7.2a3.5 3.5 0 0 1 6.5 2.3C17.5 14 11 18 11 18Z" />
@@ -387,7 +388,7 @@ function CompanyProfile({ c, onStudyTech }: { c: CompanyStack; onStudyTech?: (te
             onClick={() => go(key)}
             className={
               'relative shrink-0 min-w-[106px] px-[22px] pb-[13px] text-left text-[17px] leading-[25px] tracking-[-0.16px] ' +
-              (tab === key ? 'font-bold text-[#272727] after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-[#272727]' : 'font-medium text-[#777] hover:text-[#272727]')
+              (tab === key ? 'font-bold text-[#272727] after:absolute after:inset-x-0 after:-bottom-px after:h-[3px] after:bg-[#272727]' : 'font-medium text-[#777] hover:text-text')
             }
           >
             {label}
@@ -414,8 +415,8 @@ function CompanyProfile({ c, onStudyTech }: { c: CompanyStack; onStudyTech?: (te
                       onClick={() => studiable && onStudyTech?.(t.name)}
                       title={studiable ? `${t.name} 학습 ${hasCurr ? '커리큘럼' : '영상'} 보기` : `${t.name} (공고 ${t.count}건)`}
                       className={
-                        'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border border-[#d8d8d8] bg-white text-sm font-medium tracking-[-0.3px] text-[#272727] ' +
-                        (studiable ? 'hover:border-[#272727] cursor-pointer' : 'cursor-default')
+                        'ix-chip ix-chip-fill inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border border-[#d8d8d8] bg-white text-sm font-medium tracking-[-0.3px] text-[#272727] ' +
+                        (studiable ? 'hover:border-hover-line cursor-pointer' : 'cursor-default')
                       }
                     >
                       {t.name}
@@ -489,7 +490,7 @@ function ArchGrid({ items }: { items: CompanyStack['architecture'] }) {
         ))}
       </div>
       {items.length > 4 && (
-        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-[13px] text-[#777] hover:text-[#272727]">
+        <button type="button" onClick={() => setAll((v) => !v)} className="mt-3 text-[13px] text-[#777] hover:text-text">
           {all ? '접기' : `아키텍처 ${items.length - 4}개 더 보기`}
         </button>
       )}
@@ -538,10 +539,10 @@ function PostingList({ c }: { c: CompanyStack }) {
         <button
           type="button"
           onClick={() => setShown((n) => (n >= c.postings.length ? POST_STEP : n + 20))}
-          className="mt-5 w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white hover:bg-black"
+          className="ix-btn ix-btn-dark mt-5 w-full inline-flex items-center justify-center gap-2 h-11 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white"
         >
           {shown >= c.postings.length ? '접기' : `${c.name} 공고 전체 보기`}
-          <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+          <svg className="ix-arrow" width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
             <path d="M2.5 1.5 6 5l-3.5 3.5" />
           </svg>
         </button>
@@ -597,7 +598,7 @@ function CareerGuideBlock({
         )}
         {(g.tasks.length > 0 || g.study_blogs.length > 0) && (
           <div className="mt-3">
-            <button type="button" onClick={() => setExtra((v) => !v)} aria-expanded={extra} className="text-[13px] text-[#777] hover:text-[#272727]">
+            <button type="button" onClick={() => setExtra((v) => !v)} aria-expanded={extra} className="text-[13px] text-[#777] hover:text-text">
               {extra ? '입사 후 업무·추천 블로그 접기' : '입사 후 업무·추천 블로그 더 보기'}
             </button>
             {extra && (
@@ -651,9 +652,9 @@ function CareerGuideBlock({
                           type="button"
                           onClick={() => setOpenStage(open ? null : i)}
                           aria-expanded={open}
-                          className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[13px] tracking-[-0.16px] text-(--color-accent)"
+                          className="ml-auto shrink-0 inline-flex items-center gap-1.5 text-[13px] tracking-[-0.16px] text-(--color-accent) hover:text-(--color-accent-deep)"
                         >
-                          {open ? '접기' : vids.length > 0 ? `추천 강의 ${vids.length}개` : '공부 팁 보기'}
+                          <span className="ix-link">{open ? '접기' : vids.length > 0 ? `추천 강의 ${vids.length}개` : '공부 팁 보기'}</span>
                           <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden className={open ? 'rotate-90' : ''}>
                             <path d="M2.5 1.5 6 5l-3.5 3.5" />
                           </svg>
@@ -681,7 +682,7 @@ function CareerGuideBlock({
                       {vids.length > 0 && (
                         <div className="grid sm:grid-cols-2 gap-2">
                           {vids.map((v) => (
-                            <a key={v.url} href={v.url} target="_blank" rel="noreferrer" className="flex gap-2 rounded-xl border border-[#e2e8ec] p-1.5 hover:border-[#999]">
+                            <a key={v.url} href={v.url} target="_blank" rel="noreferrer" className="flex gap-2 rounded-xl border border-[#e2e8ec] p-1.5 hover:border-faint">
                               <img src={v.thumbnail} alt="" loading="lazy" className="w-20 h-12 object-cover rounded shrink-0" />
                               <div className="min-w-0">
                                 <div className="text-[12px] leading-snug text-[#272727] line-clamp-2">{v.title}</div>

@@ -64,7 +64,7 @@ function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (v: 
       onClick={() => onChange(!on)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${on ? 'bg-(--color-navy)' : 'bg-[#cfcfcf]'}`}
     >
-      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow left-0.5 transition-[translate] ${on ? 'translate-x-5' : 'translate-x-0'}`} />
     </button>
   )
 }

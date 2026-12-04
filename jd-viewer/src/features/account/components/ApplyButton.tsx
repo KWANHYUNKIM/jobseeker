@@ -56,7 +56,8 @@ export function ApplyButton({
         onClick={onClick}
         disabled={state === 'busy' || state === 'done'}
         title="지원했다면 내 정보에 담아 단계(서류·면접·합격)와 이력서를 기록해요"
-        className={`h-[30px] shrink-0 rounded-2xl border px-[12px] text-[13px] font-medium whitespace-nowrap transition ${
+        // min-w — '내 지원에 담기 → 담는 중… → ✓ 담았어요' 로 글자가 바뀌어도 폭이 안 흔들리게
+        className={`ix-btn h-[30px] min-w-[112px] shrink-0 rounded-2xl border px-[12px] text-[13px] font-medium whitespace-nowrap ${
           state === 'done'
             ? 'border-[#dcdcdc] bg-[#f4f4f4] text-[#666]'
             : 'border-(--color-navy) text-(--color-navy) hover:bg-(--color-navy) hover:text-white'

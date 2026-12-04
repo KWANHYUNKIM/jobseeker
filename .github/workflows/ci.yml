@@ -36,6 +36,10 @@ jobs:
       - name: 빌드
         run: npm run build
 
+      # 커서 반응 래칫 — hex hover·transition-all·키보드 없는 클릭 칸이 늘면 막는다(scripts/ix-baseline.json)
+      - name: 커서 반응 래칫
+        run: npm run check:ix
+
       # 참고용. 기존 코드에 에러 13건(no-explicit-any 7, set-state-in-effect 6)이
       # 남아 있어 차단 게이트로 두면 모든 PR 이 막힌다. 정리가 끝나면
       # continue-on-error 를 지운다.

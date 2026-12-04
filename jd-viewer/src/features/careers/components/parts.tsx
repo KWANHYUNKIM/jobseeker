@@ -36,7 +36,7 @@ export function CountList({
         return (
           <li key={label}>
             {onPick ? (
-              <button type="button" onClick={() => onPick(label)} aria-pressed={on} className={cls + ' hover:bg-[#FAFAFA]'}>
+              <button type="button" onClick={() => onPick(label)} aria-pressed={on} className={cls + ' hover:bg-hover-bg'}>
                 {body}
               </button>
             ) : (
@@ -87,7 +87,7 @@ export function Chip({ on, children, onClick }: { on?: boolean; children: ReactN
       aria-pressed={on}
       className={
         'h-9 shrink-0 rounded-full border px-4 text-sm text-[#272727] ' +
-        (on ? 'border-[#272727] font-bold' : 'border-[#E2E2E2] hover:border-[#272727]')
+        (on ? 'border-[#272727] font-bold' : 'border-[#E2E2E2] hover:border-hover-line')
       }
     >
       {children}

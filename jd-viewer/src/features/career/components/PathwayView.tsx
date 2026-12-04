@@ -73,7 +73,7 @@ export function PathwayView({ query = '' }: { query?: string }) {
                   type="button"
                   onClick={() => setSelected(c.id)}
                   aria-pressed={on}
-                  className={'w-full flex items-baseline gap-2 rounded-[10px] px-3 py-2 text-left ' + (on ? 'bg-(--color-accent) text-white' : 'text-[#474747] hover:bg-[#f7f9fa]')}
+                  className={'w-full flex items-baseline gap-2 rounded-[10px] px-3 py-2 text-left ' + (on ? 'bg-(--color-accent) text-white' : 'text-[#474747] hover:bg-hover-bg')}
                 >
                   <span className={'flex-1 truncate text-sm ' + (on ? 'font-bold' : '')}>{c.label}</span>
                   <span className={'shrink-0 text-xs tabular-nums ' + (on ? 'text-[#ffd9d9]' : 'text-[#999]')}>{c.size}</span>

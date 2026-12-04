@@ -30,7 +30,7 @@ export function MySummaryLine({ data, filter, onFilter }: { data: MyPage; filter
             type="button"
             aria-pressed={pressed}
             onClick={() => onFilter(pressed ? 'all' : c.key!)}
-            className={`${cls} hover:bg-[#f7f7f7] ${pressed ? 'shadow-[inset_0_-2px_0_var(--color-navy)]' : ''}`}
+            className={`${cls} hover:bg-hover-bg ${pressed ? 'shadow-[inset_0_-2px_0_var(--color-navy)]' : ''}`}
           >
             {body}
           </button>
@@ -79,7 +79,7 @@ export function ResumeResults({
                   type="button"
                   aria-pressed={pressed}
                   onClick={() => onResume(pressed ? 'all' : key)}
-                  className={`block w-full py-3 text-left hover:bg-[#f7f7f7] ${pressed ? 'border-l-2 border-(--color-navy) pl-3' : 'pl-0'}`}
+                  className={`block w-full py-3 text-left hover:bg-hover-bg ${pressed ? 'border-l-2 border-(--color-navy) pl-3' : 'pl-0'}`}
                 >
                   <span className="block text-base font-medium text-[#272727] break-keep">
                     {r.title}

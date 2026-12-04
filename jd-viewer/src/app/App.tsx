@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useJobBoardContext } from '../features/jobs/hooks/useJobBoard'
 import { navigate, onLinkClick, useRoute } from '../utils/navigation'
 import { paths } from '../utils/urls'
@@ -113,7 +113,8 @@ function TopNav() {
             aria-label="전체 메뉴"
             aria-expanded={menu}
             onClick={() => setMenu((v) => !v)}
-            className="shrink-0 lg:ml-[29px] w-[18px] h-[14px] flex flex-col justify-between"
+            // 누름 자리·hover 원은 9px 패딩으로 넓히고 같은 만큼 음수 여백 — 자리는 그대로(18×14)
+            className="ix-icon box-content p-[9px] -m-[9px] rounded-md shrink-0 lg:ml-[20px] w-[18px] h-[14px] flex flex-col justify-between"
           >
             <span className="block h-[2px] w-[18px] bg-[#272727]" />
             <span className="block h-[2px] w-[18px] bg-[#272727]" />
@@ -121,20 +122,7 @@ function TopNav() {
           </button>
           {/* 묶음 메뉴는 1024 이상에서만 — 그보다 좁으면 다 안 들어가 잘린다(햄버거가 전체 메뉴를 연다).
               위 막대 오른쪽(검색·건수·로그인)이 늘어서 간격을 39 → 28 로 줄였다 — 줄이지 않으면 1280~1920 에서 'PC 하드웨어'가 잘린다. */}
-          <div className="hidden lg:flex items-center gap-[28px] lg:ml-[34px] min-w-0 overflow-x-auto no-scrollbar">
-            {GROUPS.map((g) => (
-              <a
-                key={g.label}
-                href={g.items[0].to()}
-                onClick={onLinkClick(g.items[0].to())}
-                className={`shrink-0 whitespace-nowrap text-base font-medium leading-6 transition ${
-                  g === group ? 'text-(--color-accent)' : 'text-[#272727] hover:text-(--color-accent)'
-                }`}
-              >
-                {g.label}
-              </a>
-            ))}
-          </div>
+          <NavGroups active={group} />
           <form
             onSubmit={onSearch}
             className="hidden xl:flex ml-auto shrink-0 items-center w-[190px] h-[30px] rounded-full border border-[#474747] pl-[15px] pr-[10px]"
@@ -146,7 +134,7 @@ function TopNav() {
               aria-label="회사·직무·기술 검색"
               className="flex-1 min-w-0 bg-transparent text-xs text-[#272727] placeholder:text-[#999] outline-none"
             />
-            <button type="submit" aria-label="검색" className="shrink-0">
+            <button type="submit" aria-label="검색" className="ix-icon box-content p-1 -m-1 rounded-full shrink-0">
               <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#272727" strokeWidth="2">
                 <circle cx="8.5" cy="8.5" r="5.5" />
                 <path d="M12.5 12.5 16 16" strokeLinecap="round" />
@@ -184,6 +172,62 @@ function TopNav() {
   )
 }
 
+/**
+ * 위 막대의 묶음 메뉴(1024 이상). 글자 아래 2px 코랄 선이 가리킨 메뉴로 미끄러지고(12_references I-9),
+ * 마우스가 떠나면 지금 묶음으로 돌아온다. 선은 transform 만 움직여 줄이 안 밀린다.
+ * 위아래 6px 패딩은 선이 들어갈 자리 — 위아래가 같아서 글자의 세로 가운데는 그대로다.
+ */
+function NavGroups({ active }: { active: (typeof GROUPS)[number] }) {
+  const box = useRef<HTMLDivElement>(null)
+  const bar = useRef<HTMLSpanElement>(null)
+  const place = useCallback((el: HTMLElement | null | undefined) => {
+    const b = bar.current
+    if (!b) return
+    if (!el) {
+      b.style.setProperty('--o', '0')
+      return
+    }
+    b.style.setProperty('--x', `${el.offsetLeft}px`)
+    b.style.setProperty('--w', `${el.offsetWidth}`)
+    b.style.setProperty('--o', '1')
+  }, [])
+  const home = useCallback(() => place(box.current?.querySelector<HTMLElement>('[data-on]')), [place])
+  useLayoutEffect(() => {
+    home()
+  }, [active, home])
+  useEffect(() => {
+    // 글꼴이 늦게 들어오면 글자 폭이 바뀐다 — 그때와 창 크기가 바뀔 때 다시 잰다
+    window.addEventListener('resize', home)
+    document.fonts?.ready.then(home).catch(() => {})
+    return () => window.removeEventListener('resize', home)
+  }, [home])
+  return (
+    <div
+      ref={box}
+      onMouseLeave={home}
+      onBlur={home}
+      className="relative hidden lg:flex items-center gap-[28px] lg:ml-[34px] py-[6px] min-w-0 overflow-x-auto no-scrollbar"
+    >
+      {GROUPS.map((g) => (
+        <a
+          key={g.label}
+          href={g.items[0].to()}
+          onClick={onLinkClick(g.items[0].to())}
+          onMouseEnter={(e) => place(e.currentTarget)}
+          onFocus={(e) => place(e.currentTarget)}
+          data-on={g === active || undefined}
+          className={`shrink-0 whitespace-nowrap text-base font-medium leading-6 ${
+            g === active ? 'text-(--color-accent)' : 'text-[#272727] hover:text-(--color-accent)'
+          }`}
+        >
+          {g.label}
+        </a>
+      ))}
+      <span ref={bar} aria-hidden className="ix-nav-bar" />
+    </div>
+  )
+}
+
 /** 햄버거를 누르면 펼쳐지는 전체 메뉴 — 묶음별로 모든 화면을 한 번에 보인다(좁은 화면의 메뉴이기도 하다). */
 function AllMenu({ tab, onClose }: { tab: Tab; onClose: () => void }) {
   return (
@@ -201,7 +245,7 @@ function AllMenu({ tab, onClose }: { tab: Tab; onClose: () => void }) {
                       onClose()
                       onLinkClick(it.to())(e)
                     }}
-                    className={`text-sm ${isOn(it, tab) ? 'text-(--color-accent) font-medium' : 'text-[#666] hover:text-[#272727]'}`}
+                    className={`text-sm ${isOn(it, tab) ? 'text-(--color-accent) font-medium' : 'text-[#666] hover:text-text'}`}
                   >
                     {it.label}
                   </a>
@@ -260,7 +304,7 @@ function AccountLink() {
       </a>
     )
   }
-  const item = 'flex w-full items-center px-4 h-10 text-sm text-[#272727] hover:bg-[#f7f9fa] text-left'
+  const item = 'flex w-full items-center px-4 h-10 text-sm text-[#272727] hover:bg-hover-bg active:bg-press-bg text-left'
   return (
     <div ref={ref} className="relative shrink-0 ml-[6px] sm:ml-[14px]">
       <button
@@ -320,8 +364,9 @@ function SubLink({ active, to, children }: { active: boolean; to: string; childr
     <a
       href={to}
       onClick={onLinkClick(to)}
+      aria-current={active ? 'page' : undefined}
       className={`whitespace-nowrap text-sm font-medium leading-[21px] transition ${
-        active ? 'text-(--color-accent)' : 'text-[#666] hover:text-[#272727]'
+        active ? 'text-(--color-accent)' : 'text-[#666] hover:text-text'
       }`}
     >
       {children}

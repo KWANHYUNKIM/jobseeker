@@ -6,6 +6,7 @@ import { NOINDEX } from './HardwarePrices'
 import { MarketView, type Market } from './HardwareDcMarket'
 import { MoneyView, type Fx, type Money } from './HardwareDcMoney'
 import { docFetch } from '../../../api/client'
+import { pressable } from '../../../utils/pressable'
 
 // AI 데이터센터 — 회사별로 가진 칩과 거기서 나오는 성능 추정.
 //
@@ -292,7 +293,7 @@ export function HardwareDatacenter({ data }: { data: HwData }) {
       ? accentOutline
         ? 'border-(--color-accent) bg-white text-(--color-accent)'
         : 'border-(--color-accent) bg-(--color-accent) text-white'
-      : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]')
+      : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line')
   const card = 'rounded-[22px] border border-[#e2e8ec] bg-white px-6 pt-[22px] pb-5'
   const h2 = 'text-[17px] font-bold text-[#272727]'
 
@@ -339,7 +340,7 @@ export function HardwareDatacenter({ data }: { data: HwData }) {
                 key={r.company}
                 type="button"
                 onClick={() => setOpen(open === r.company ? null : r.company)}
-                className={'text-left rounded-[24px] border px-[25px] pt-[23px] pb-6 ' + (dark ? 'border-[#272727] bg-[#272727]' : 'border-[#e2e8ec] bg-white hover:border-[#999]')}
+                className={'text-left rounded-[24px] border px-[25px] pt-[23px] pb-6 ' + (dark ? 'border-[#272727] bg-[#272727]' : 'border-[#e2e8ec] bg-white hover:border-faint')}
               >
                 <div className="flex items-center gap-3">
                   <Mark name={r.company} size={48} />
@@ -405,8 +406,9 @@ export function HardwareDatacenter({ data }: { data: HwData }) {
               return (
                 <Fragment key={r.company}>
                   <tr
-                    className={'border-b border-[#e2e2e2] cursor-pointer [&>td]:px-3 [&>td]:py-3 ' + (shown ? 'bg-(--color-accent-weak)' : 'hover:bg-[#fafbfc]')}
+                    className={'border-b border-[#e2e2e2] cursor-pointer [&>td]:px-3 [&>td]:py-3 ' + (shown ? 'bg-(--color-accent-weak)' : 'hover:bg-hover-bg')}
                     onClick={() => setOpen(shown ? null : r.company)}
+                    {...pressable(() => setOpen(shown ? null : r.company), { row: true })}
                     aria-expanded={shown}
                   >
                     <td>
@@ -524,7 +526,7 @@ export function HardwareDatacenter({ data }: { data: HwData }) {
           type="button"
           onClick={() => setAll((x) => !x)}
           aria-expanded={all}
-          className="mt-5 w-full h-11 rounded-[22px] bg-[#272727] text-base font-medium text-white hover:bg-black"
+          className="ix-btn ix-btn-dark mt-5 w-full h-11 rounded-[22px] bg-[#272727] text-base font-medium text-white"
         >
           {all ? '접기' : `전체 보기 (${rs.length}곳)`}
         </button>

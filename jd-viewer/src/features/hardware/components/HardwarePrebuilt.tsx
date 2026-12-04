@@ -77,7 +77,7 @@ function List({ data, items, day }: { data: HwData; items: Prebuilt[]; day: stri
               role="tab"
               aria-selected={mode === k}
               onClick={() => setMode(k)}
-              className={`h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ${mode === k ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]'}`}
+              className={`h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ${mode === k ? 'border-(--color-accent) bg-(--color-accent) text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line'}`}
             >
               {label}
             </button>
@@ -89,7 +89,7 @@ function List({ data, items, day }: { data: HwData; items: Prebuilt[]; day: stri
             <button
               key={u.key}
               onClick={() => setUse(u.key)}
-              className={`h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ${u.key === use ? 'border-[#272727] bg-[#272727] text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-[#272727]'}`}
+              className={`h-9 px-4 rounded-[18px] border text-sm font-medium tracking-[-0.3px] ${u.key === use ? 'border-[#272727] bg-[#272727] text-white' : 'border-[#d8d8d8] bg-white text-[#272727] hover:border-hover-line'}`}
             >
               {u.label}
             </button>
@@ -131,7 +131,7 @@ function List({ data, items, day }: { data: HwData; items: Prebuilt[]; day: stri
           </thead>
           <tbody>
             {rows.map(({ it, a, r }) => (
-              <tr key={it.key} className="border-b border-[#e2e2e2] hover:bg-[#fafbfc] [&>td]:py-3.5">
+              <tr key={it.key} className="border-b border-[#e2e2e2] hover:bg-hover-bg [&>td]:py-3.5">
                 <td className="px-3 py-2 tabular-nums">{r ? <b>{r.rank}</b> : <span className="text-(--color-faint)">—</span>}{r && <span className="text-[10px] text-(--color-faint)"> / {r.of}</span>}</td>
                 <td className="px-3 py-2 max-w-80">
                   <a href={paths.hardwarePrebuiltItem(it.key)} onClick={onLinkClick(paths.hardwarePrebuiltItem(it.key))} className="text-[15px] font-medium text-[#272727] hover:underline underline-offset-2">
@@ -208,7 +208,7 @@ function Detail({ data, item, all }: { data: HwData; item: Prebuilt; all: Prebui
   const hist = item.history.map((h) => ({ d: h.d, min: h.price, median: h.price, n: 1 }))
   return (
     <div className="flex flex-col gap-5">
-      <a href={paths.hardwarePrebuilt()} onClick={onLinkClick(paths.hardwarePrebuilt())} className="text-sm text-[#777] hover:text-[#272727]">
+      <a href={paths.hardwarePrebuilt()} onClick={onLinkClick(paths.hardwarePrebuilt())} className="text-sm text-[#777] hover:text-text">
         ← 완제품 목록
       </a>
       <header className="flex flex-wrap items-baseline gap-3">
@@ -438,7 +438,7 @@ function PerfTable({ rows, data, useDef }: { rows: PerfRow[]; data: HwData; useD
         </thead>
         <tbody>
           {rows.map(({ it, p }) => (
-            <tr key={it.key} className="border-b border-[#e2e2e2] hover:bg-[#fafbfc] align-top [&>td]:py-3.5">
+            <tr key={it.key} className="border-b border-[#e2e2e2] hover:bg-hover-bg align-top [&>td]:py-3.5">
               <td className="px-3 py-2 tabular-nums">
                 <b>{p.rank}</b>
                 <span className="text-[10px] text-(--color-faint)"> / {p.of}</span>

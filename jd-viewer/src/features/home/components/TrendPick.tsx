@@ -92,7 +92,7 @@ function HotCompany({ c, job, family, onOpen }: { c: HomeCompany; job?: HomeJob;
         <button
           type="button"
           onClick={() => onOpen(c.slug)}
-          className="mt-[15px] w-full h-[38px] rounded bg-[#272727] text-sm text-white hover:bg-black"
+          className="ix-btn ix-btn-dark mt-[15px] w-full h-[38px] rounded bg-[#272727] text-sm text-white"
         >
           공고 보러가기
         </button>
@@ -105,8 +105,8 @@ function HotCompany({ c, job, family, onOpen }: { c: HomeCompany; job?: HomeJob;
           {c.roles.length > 0 ? `${c.roles.slice(0, 3).join('·')} 직무가 가장 많아요.` : `지금 ${c.active}건을 모집 중이에요.`}
         </p>
         <div className="mt-[18px] text-right">
-          <button type="button" onClick={() => onOpen(c.slug)} className="text-[13px] font-medium text-[#474747] hover:text-[#272727]">
-            더보기 ›
+          <button type="button" onClick={() => onOpen(c.slug)} className="text-[13px] font-medium text-[#474747] hover:text-text">
+            더보기 <span className="ix-arrow">›</span>
           </button>
         </div>
       </div>
@@ -146,7 +146,7 @@ function RoleBoard({ cos, onOpen }: { cos: HomeCompany[]; onOpen: (slug: string)
         <a
           href="/me?tab=prefs"
           onClick={onLinkClick('/me?tab=prefs')}
-          className="shrink-0 h-[30px] px-[14px] rounded bg-(--color-accent) text-[13px] font-medium leading-[30px] text-white hover:bg-(--color-accent-deep)"
+          className="ix-btn ix-btn-primary shrink-0 h-[30px] px-[14px] rounded bg-(--color-accent) text-[13px] font-medium leading-[30px] text-white"
         >
           {pref.prefs && (pref.prefs.roles.length || pref.prefs.stacks.length) ? '관심 분야 바꾸기' : '+ 관심 분야 설정하기'}
         </a>
@@ -174,7 +174,7 @@ function RoleBoard({ cos, onOpen }: { cos: HomeCompany[]; onOpen: (slug: string)
           type="button"
           onClick={() => setPage((p) => p + 1)}
           aria-label="다음 공고"
-          className="absolute -right-4 top-[237px] w-8 h-8 rounded-full border border-[#d8d8d8] bg-white shadow-[2px_4px_15px_rgba(0,0,0,0.07)] grid place-items-center"
+          className="ix-btn ix-btn-secondary absolute -right-4 top-[237px] w-8 h-8 rounded-full border border-[#d8d8d8] bg-white shadow-[2px_4px_15px_rgba(0,0,0,0.07)] grid place-items-center"
         >
           <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#272727" strokeWidth="1.5" strokeLinecap="round">
             <path d="M2.5 1.5 6 5l-3.5 3.5" />
@@ -199,7 +199,7 @@ function IndustryTop({ industry, c, second, onOpen }: { industry: string; c: Hom
     <button
       type="button"
       onClick={() => onOpen(c.slug)}
-      className="home-press text-left rounded-2xl border border-[#485071] bg-white shadow-[2px_4px_15px_rgba(0,0,0,0.07)] px-[21px] pt-[17px] h-[132px] hover:border-[#272727]"
+      className="ix-card text-left rounded-2xl border border-[#485071] bg-white shadow-[2px_4px_15px_rgba(0,0,0,0.07)] px-[21px] pt-[17px] h-[132px]"
     >
       <p className="text-base leading-6 tracking-[-0.16px] text-[#272727]">
         <span className="font-bold text-(--color-accent)">#{industry.split('·')[0]}</span> 채용중인 공고 1위 기업

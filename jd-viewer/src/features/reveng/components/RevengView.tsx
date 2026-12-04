@@ -153,7 +153,7 @@ export function RevengView({ seg = [] }: { seg?: string[] }) {
                   className="flex-1 min-w-0 bg-transparent text-[15px] tracking-[-0.16px] text-[#272727] placeholder:text-[#999] outline-none"
                 />
               </label>
-              <button type="submit" className="shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak)">
+              <button type="submit" className="ix-btn shrink-0 w-[110px] h-[52px] rounded-[26px] border-2 border-(--color-accent) text-base font-bold text-(--color-accent) hover:bg-(--color-accent-weak) hover:border-(--color-accent-deep) hover:text-(--color-accent-deep)">
                 검색
               </button>
             </form>
@@ -264,7 +264,7 @@ export function RevengView({ seg = [] }: { seg?: string[] }) {
                       key={doc.slug}
                       href={paths.revengDoc(doc.slug)}
                       onClick={onLinkClick(paths.revengDoc(doc.slug))}
-                      className="block rounded-[24px] border border-[#e2e8ec] px-6 py-5 hover:border-[#999]"
+                      className="block rounded-[24px] border border-[#e2e8ec] px-6 py-5 hover:border-faint"
                     >
                       <div className="text-[17px] font-bold text-[#272727]">{doc.title}</div>
                       {doc.question && <p className="mt-1.5 text-sm leading-relaxed text-[#666]">{doc.question}</p>}
@@ -327,7 +327,7 @@ function DomainDocView({ doc, docs, companies }: { doc: DomainDoc; docs: DomainD
     <div data-scroll className="flex-1 min-h-0 overflow-y-auto bg-white">
       <div className="jd-container pt-11 pb-[90px]">
         <nav aria-label="경로" className="text-sm text-[#777]">
-          <a href={paths.reveng()} onClick={onLinkClick(paths.reveng())} className="hover:text-[#272727]">
+          <a href={paths.reveng()} onClick={onLinkClick(paths.reveng())} className="hover:text-text">
             기술 역설계
           </a>
           {' › 도메인 비교'}
@@ -404,7 +404,7 @@ function DomainDocView({ doc, docs, companies }: { doc: DomainDoc; docs: DomainD
                       <button
                         type="button"
                         onClick={() => jump(i)}
-                        className={'w-full text-left pl-3.5 py-1.5 text-sm ' + (i === 0 ? 'font-medium text-(--color-accent)' : 'text-[#666] hover:text-[#272727]')}
+                        className={'w-full text-left pl-3.5 py-1.5 text-sm ' + (i === 0 ? 'font-medium text-(--color-accent)' : 'text-[#666] hover:text-text')}
                       >
                         {h}
                       </button>
@@ -521,9 +521,9 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
 function FeatureCard({ c, bg, countryLabel }: { c: IndexEntry; bg: string; countryLabel: string }) {
   const to = paths.revengCompany(c.slug)
   return (
-    <a href={to} onClick={onLinkClick(to)} className="home-press flex flex-col h-[280px] rounded-[26px] px-7 pt-7 pb-6" style={{ background: bg }}>
+    <a href={to} onClick={onLinkClick(to)} className="ix-card flex flex-col h-[280px] rounded-[26px] px-7 pt-7 pb-6" style={{ background: bg }}>
       <span className="flex items-start gap-[14px]">
-        <span className="grid place-items-center w-14 h-14 rounded-[14px] bg-white overflow-hidden shrink-0">
+        <span className="ix-thumb grid place-items-center w-14 h-14 rounded-[14px] bg-white overflow-hidden shrink-0">
           <CompanyLogo domain={c.domain} name={c.name} size={56} />
         </span>
         <span className="min-w-0 flex-1 pt-[3px]">
@@ -549,7 +549,7 @@ function FeatureCard({ c, bg, countryLabel }: { c: IndexEntry; bg: string; count
 function CompanyCard({ c, countryLabel }: { c: IndexEntry; countryLabel: string }) {
   const to = paths.revengCompany(c.slug)
   return (
-    <a href={to} onClick={onLinkClick(to)} className="block h-[210px] rounded-3xl border border-[#e2e8ec] bg-white px-[25px] pt-[23px] hover:border-[#999] transition-colors">
+    <a href={to} onClick={onLinkClick(to)} className="block h-[210px] rounded-3xl border border-[#e2e8ec] bg-white px-[25px] pt-[23px] hover:border-faint transition-colors">
       <div className="flex items-start gap-3">
         <span className="grid place-items-center w-12 h-12 rounded-xl overflow-hidden shrink-0">
           <CompanyLogo domain={c.domain} name={c.name} size={48} />
@@ -579,8 +579,8 @@ function FilterChip({ active, count, onClick, children }: { active: boolean; cou
       aria-pressed={active}
       onClick={onClick}
       className={
-        'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-        (active ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        'ix-chip ix-chip-fill inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+        (active ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {children}

@@ -86,8 +86,8 @@ function ViewButton({ on, onClick, children }: { on: boolean; onClick: () => voi
       onClick={onClick}
       aria-pressed={on}
       className={
-        'h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        'ix-chip ix-chip-fill h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {children}

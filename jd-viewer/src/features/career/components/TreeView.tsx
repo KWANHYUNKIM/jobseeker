@@ -179,7 +179,7 @@ export function TreeView({ query }: { query: string }) {
                 key={d.name + '+more'}
                 type="button"
                 onClick={() => setMore((s) => new Set(s).add(d.name))}
-                className="absolute h-9 rounded-[18px] border border-dashed border-[#c4c4c4] bg-white px-4 text-left text-[13px] text-[#777] hover:border-[#272727] hover:text-[#272727]"
+                className="absolute h-9 rounded-[18px] border border-dashed border-[#c4c4c4] bg-white px-4 text-left text-[13px] text-[#777] hover:border-hover-line hover:text-text"
                 style={{ left: X_CO, top: coY(j) - 18, width: W_CO }}
               >
                 {d.name} +{rest}곳 더 보기
@@ -190,7 +190,7 @@ export function TreeView({ query }: { query: string }) {
               type="button"
               onClick={() => setPicked(picked === c.name ? null : c.name)}
               aria-pressed={picked === c.name}
-              className={'absolute flex items-center gap-2.5 h-9 rounded-[18px] border bg-white px-3 text-left hover:border-[#999] ' + (picked === c.name ? 'border-[#272727]' : 'border-[#e2e8ec]')}
+              className={'absolute flex items-center gap-2.5 h-9 rounded-[18px] border bg-white px-3 text-left hover:border-faint ' + (picked === c.name ? 'border-[#272727]' : 'border-[#e2e8ec]')}
               style={{ left: X_CO, top: coY(j) - 18, width: W_CO }}
             >
               <span className="grid place-items-center w-6 h-6 rounded-md overflow-hidden shrink-0">
@@ -241,7 +241,7 @@ function FoldBtn({ on, onClick, children }: { on: boolean; onClick: () => void; 
       onClick={onClick}
       className={
         'h-8 px-4 rounded-2xl border text-[13px] font-medium ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]')
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-hover-line')
       }
     >
       {children}

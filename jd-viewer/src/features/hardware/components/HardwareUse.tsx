@@ -70,7 +70,7 @@ export function UseSection({ data, useName, budget, res, gpu, cpu, ram, sections
                 aria-current={active ? 'true' : undefined}
                 className={
                   'h-[76px] rounded-2xl bg-white px-5 flex items-center gap-[13px] text-left ' +
-                  (active ? 'border-2 border-(--color-accent)' : 'border border-[#e2e8ec] hover:border-[#999]')
+                  (active ? 'border-2 border-(--color-accent)' : 'border border-[#e2e8ec] hover:border-faint')
                 }
               >
                 <span className={'text-[20px] font-bold leading-[29px] tabular-nums ' + (active ? 'text-(--color-accent)' : 'text-[#c9d1d8]')}>

@@ -1,0 +1,81 @@
+/* ix-lab — 커서 반응 전후 비교. 개발 전용, 배포 안 됨.
+ *
+ * 2026-12-04 CEO 가 B 를 골랐고(+ 12_references 의 다른 회사 참조 임팩트), 그 모습이 이제 진짜 global.css 의
+ * .ix-* 클래스로 사이트 전체에 들어갔다. 그래서 이 실험실은:
+ *   · '적용(B+)' 칸([data-ix]) — 아무것도 덮어쓰지 않는다. 진짜 컴포넌트 + 진짜 global.css = 배포 모습 그대로.
+ *   · '이전(today)' 칸(.ixl-pane-today) — 아래 규칙으로 바꾸기 전 모습을 되살린다(커서 화살표·0s·코랄 네모 링·
+ *     #fafafa 줄·막대/›/뜸/확대/팝 없음…). 레이어 밖 규칙이라 global.css 의 층(base·components·ix-state)을 이긴다.
+ *     되살린 것이라 1px·몇 ms 까지 같지는 않다 — 진짜 이전 모습은 hover-feedback/before/*.png.
+ * A·C 는 결정이 끝나 뺐다(?ix=a|c 로 열면 적용 칸이 열린다).
+ */
+
+/* ── 움직임 줄이기 토글 — OS 설정(prefers-reduced-motion)과 같은 값을 칸 안에서만 ── */
+[data-ix][data-motion='reduce'] { --dur-base: 120ms; --dur-move: 0ms; --dur-enter: 120ms; }
+[data-ix][data-motion='reduce'] :is(.ix-btn, .ix-chip, .ix-card, .ix-icon, .ix-star, .ix-thumb img, .ix-arrow, .ix-chev) {
+  scale: none !important;
+  translate: none !important;
+}
+[data-ix][data-motion='reduce'] .ix-card::after { display: none; }
+[data-ix][data-motion='reduce'] :is(.ix-star.is-just-on svg, .ix-star.is-just-on::after) { animation: none; }
+[data-ix][data-motion='reduce'] .ix-row::before { transition: none !important; }
+
+/* ══ 이전(today) — 바꾸기 전 사이트 ═════════════════════════════════════════ */
+/* 단추 커서는 화살표(Tailwind 4 preflight), 변화는 0s */
+.ixl-pane-today :is(button, [role='button'], [role='tab'], [role='switch'], select, label) { cursor: default; }
+.ixl-pane-today li.ix-row { cursor: pointer; }
+.ixl-pane-today :is(*, *::before, *::after) { transition-duration: 0s !important; }
+/* 포커스 — 코랄 링, 모서리 4px(알약·동그라미가 네모가 되던 것) */
+.ixl-pane-today :focus-visible { outline: 2px solid #f45757; outline-offset: 2px; border-radius: 4px; }
+
+/* 목록 줄 — 흰 줄만 #fafafa, 분홍(마감 임박) 줄은 변화 없음, 막대·›·누름 없음, 제목은 밑줄이 툭 */
+.ixl-pane-today .ix-row::before, .ixl-pane-today .ix-chev { display: none; }
+.ixl-pane-today .ix-row:not([data-hurry]):is(:hover, :active, :has(:focus-visible)) { background-color: #fafafa; }
+.ixl-pane-today .ix-row[data-hurry]:is(:hover, :active, :has(:focus-visible)) { background-color: rgb(254 236 236 / .93); }
+.ixl-pane-today .ix-row .ix-link { background-size: 0 1px !important; }
+.ixl-pane-today .ix-row:hover .ix-link { text-decoration: underline; text-underline-offset: 2px; }
+/* 별 — 24×24, 옅은 #c4c4c4, 원·누름·팝 없음, 휴대폰에서는 숨김 */
+.ixl-pane-today .ix-star { width: 24px; height: 24px; padding: 0; background: none !important; scale: none !important; }
+.ixl-pane-today .ix-star[aria-pressed='false'] svg { stroke: #c4c4c4 !important; }
+.ixl-pane-today .ix-star.is-just-on svg, .ixl-pane-today .ix-star.is-just-on::after { animation: none; content: none; }
+@media (max-width: 767px) {
+  .ixl-pane-today li.ix-row div:has(> .ix-star) { display: none; }
+}
+
+/* 쪽 번호 — 원 없음, 글자만 */
+.ixl-pane-today .ix-icon { background: none !important; scale: none !important; }
+
+/* 칩 — 안 고른 칩 테두리만, 고른 칩은 hover 변화 없음, 누름 없음, 건수 0 은 흐림 .4 */
+.ixl-pane-today .ix-chip { scale: none !important; }
+.ixl-pane-today .ix-chip:is([aria-pressed='true'], [aria-selected='true']):not(.ix-chip-fill, .ix-chip-dark):hover { border-color: #f45757; color: #f45757; }
+.ixl-pane-today .ix-chip-fill:is([aria-pressed='true'], [aria-selected='true']):hover { border-color: #f45757; background-color: #f45757; }
+.ixl-pane-today .ix-chip[data-empty] { opacity: .4; color: #272727; border-color: #d8d8d8; }
+
+/* 카드 — 테두리만 #272727, 누름 ×.985 는 있었다. 뜸·그림자·로고 확대 없음 */
+.ixl-pane-today .ix-card:hover { translate: none; }
+.ixl-pane-today .ix-card::after { display: none; }
+.ixl-pane-today .ix-thumb img { scale: none !important; }
+
+/* 단추 — 누름 없음, 검은 단추 hover 는 #000(1.41:1, 안 보임), 화살표 안 움직임 */
+.ixl-pane-today .ix-btn { scale: none !important; }
+.ixl-pane-today .ix-btn-dark:hover { background-color: #000; }
+.ixl-pane-today .ix-arrow { translate: none !important; }
+.ixl-pane-today .ix-link:not(.ix-row .ix-link) { background-size: 0 1px !important; }
+.ixl-pane-today .ix-link:not(.ix-row .ix-link):hover { text-decoration: underline; text-underline-offset: 2px; }
+
+/* 입력 — 변화 없음 */
+.ixl-pane-today .ix-input { border-color: #d8d8d8 !important; }
+
+/* ── 실험실 자체 화면(제안과 무관) ────────────────────────────── */
+.ixl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ixl-main { max-width: 1340px; } /* 목록 줄 1256px + 칸 테두리·여백 34px */
+.ixl-pane-new { border-color: rgba(60, 55, 122, .4); }
+.ixl-pane-today { border-color: #e2e2e2; background: #fcfcfc; }
+.ixl-seg-off:hover { background: #f1f3f5; }
+.ixl-frame { box-sizing: content-box; width: 390px; height: calc(100vh - 150px); background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
+.ixl-log {
+  position: sticky; bottom: 12px; z-index: 30; width: fit-content; max-width: 100%; margin: -8px auto 0;
+  border-radius: 8px; background: #272727; padding: 8px 16px; font-size: 12px; line-height: 20px; color: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+}
+.ixl-log-old { color: rgba(255, 255, 255, .5); }
+.ixl-pager nav { margin-top: 0; margin-bottom: 0; }

@@ -167,7 +167,7 @@ export function PopularPick({ data, part }: { data: HwData; part: Part }) {
               href={l.url}
               target="_blank"
               rel="noreferrer noopener"
-              className="inline-flex items-center h-8 px-[15px] rounded-2xl border border-[#ddd] bg-white text-[13px] text-[#474747] hover:border-[#272727]"
+              className="inline-flex items-center h-8 px-[15px] rounded-2xl border border-[#ddd] bg-white text-[13px] text-[#474747] hover:border-hover-line"
             >
               {l.label}
             </a>

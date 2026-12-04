@@ -51,7 +51,7 @@ export function SiteFooter({
           type="button"
           onClick={toTop}
           aria-label="맨 위로"
-          className="absolute right-4 -top-5 min-[1400px]:-right-[42px] min-[1400px]:top-px w-10 h-10 rounded-full bg-[#272727] grid place-items-center"
+          className="ix-btn ix-btn-dark absolute right-4 -top-5 min-[1400px]:-right-[42px] min-[1400px]:top-px w-10 h-10 rounded-full bg-[#272727] grid place-items-center"
         >
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 10l4-4 4 4" />

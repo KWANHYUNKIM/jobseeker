@@ -99,7 +99,7 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
             <a
               href={paths.jobs()}
               onClick={onLinkClick(paths.jobs())}
-              className="home-press inline-flex items-center h-[38px] px-6 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white"
+              className="ix-btn ix-btn-dark inline-flex items-center h-[38px] px-6 rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white"
             >
               잡 리스트에서 {s.total.toLocaleString()}건 전부 거르기
             </a>
@@ -115,7 +115,7 @@ function TopRow({ j, rank }: { j: HomeJob; rank: number }) {
   const place = [j.region, j.district].filter(Boolean).join(' ')
   return (
     <li className="border-b border-[#e2e8ec]">
-      <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-4 py-4 px-2 hover:bg-[#f7f9fa]">
+      <a href={to} onClick={onLinkClick(to)} className="group flex items-center gap-4 py-4 px-2 hover:bg-hover-bg">
         <span
           className={`w-7 shrink-0 text-center text-lg font-bold tabular-nums ${rank <= 3 ? 'text-(--color-accent)' : 'text-[#272727]'}`}
         >
@@ -126,7 +126,7 @@ function TopRow({ j, rank }: { j: HomeJob; rank: number }) {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-base font-medium leading-6 tracking-[-0.09px] text-[#272727] truncate">{j.company}</span>
-          <span className="block text-[15px] leading-[22px] tracking-[-0.16px] text-[#666] truncate group-hover:text-[#272727] group-hover:underline underline-offset-2">
+          <span className="block text-[15px] leading-[22px] tracking-[-0.16px] text-[#666] truncate group-hover:text-text group-hover:underline underline-offset-2">
             {j.title}
           </span>
           <span className="mt-1 flex flex-wrap gap-x-2 text-xs text-[#999]">

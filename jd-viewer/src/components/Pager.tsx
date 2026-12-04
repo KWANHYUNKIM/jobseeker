@@ -52,7 +52,8 @@ function PageBtn({ on, onClick, label, children }: { on?: boolean; onClick: () =
       onClick={onClick}
       aria-label={label}
       aria-current={on ? 'page' : undefined}
-      className={'w-[34px] h-[34px] rounded-full ' + (on ? 'bg-[#272727] font-bold text-white' : 'hover:text-[#272727]')}
+      // 지금 쪽만 검은 원. 나머지는 아이콘 단추처럼 hover 때 옅은 원 + 진한 글자, 누르면 살짝 눌린다
+      className={'w-[34px] h-[34px] rounded-full ' + (on ? 'bg-[#272727] font-bold text-white' : 'ix-icon')}
     >
       {children}
     </button>

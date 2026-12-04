@@ -112,9 +112,9 @@ export function HomePage() {
               <a
                 href={paths.top('always')}
                 onClick={onLinkClick(paths.top('always'))}
-                className="text-[13px] text-[#777] hover:text-[#272727]"
+                className="text-[13px] text-[#777] hover:text-text"
               >
-                마감 없는 상시 채용 {always.total.toLocaleString()}건은 따로 모았어요 ›
+                <span className="ix-link">마감 없는 상시 채용 {always.total.toLocaleString()}건은 따로 모았어요</span> <span className="ix-arrow">›</span>
               </a>
             )}
           </div>
@@ -145,10 +145,10 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => setLimit((n) => n + PAGE)}
-                className="home-press inline-flex items-center gap-[7px] h-[26px] pl-[15px] pr-[11px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727] hover:border-[#272727]"
+                className="ix-chip inline-flex items-center gap-[7px] h-[26px] pl-[15px] pr-[11px] rounded-[13px] border border-[#d8d8d8] bg-white text-xs font-medium tracking-[-0.3px] text-[#272727]"
               >
                 회사 {d.totals.companies.toLocaleString()}곳 전체 보기
-                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden className="ix-arrow">
                   <circle cx="7" cy="7" r="7" fill="#272727" />
                   <path d="M5.5 4l3 3-3 3" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" transform="rotate(90 7 7)" />
                 </svg>

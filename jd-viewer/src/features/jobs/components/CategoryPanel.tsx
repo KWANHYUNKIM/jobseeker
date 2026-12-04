@@ -87,7 +87,7 @@ export function CategoryPanel({
         <button
           type="button"
           onClick={() => setFilter({ ...emptyFilter(), query: filter.query })}
-          className="text-sm tracking-[-0.16px] text-[#474747] hover:text-[#272727]"
+          className="text-sm tracking-[-0.16px] text-[#474747] hover:text-text"
         >
           전체 초기화 ↻
         </button>
@@ -105,7 +105,7 @@ export function CategoryPanel({
               onClick={() => setTab(t.key)}
               className={
                 'relative h-[38px] text-base tracking-[-0.16px] ' +
-                (on ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--color-accent)' : 'font-medium text-[#474747] hover:text-[#272727]')
+                (on ? 'font-bold text-(--color-accent) after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-(--color-accent)' : 'font-medium text-[#474747] hover:text-text')
               }
             >
               {t.label}
@@ -151,10 +151,11 @@ function BigChip({ on, count, onClick, children }: { on: boolean; count: number;
       type="button"
       onClick={onClick}
       aria-pressed={on}
+      // 건수 0 은 흐리게(opacity) 대신 또렷한 회색 글자·테두리(.ix-chip[data-empty])
+      data-empty={empty || undefined}
       className={
-        'inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] transition ' +
-        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727] hover:border-[#272727]') +
-        (empty ? ' opacity-40' : '')
+        'ix-chip ix-chip-fill inline-flex items-center gap-1.5 h-9 px-[17px] rounded-[18px] border text-sm font-medium tracking-[-0.3px] ' +
+        (on ? 'bg-(--color-accent) border-(--color-accent) text-white' : 'bg-white border-[#d8d8d8] text-[#272727]')
       }
     >
       {children}
@@ -170,12 +171,12 @@ function SmallChip({ on, count, onClick, children }: { on: boolean; count: numbe
       onClick={onClick}
       aria-pressed={on}
       className={
-        'shrink-0 inline-flex items-center gap-1.5 h-[30px] px-[13px] rounded-[15px] border text-[13px] tracking-[-0.16px] whitespace-nowrap ' +
-        (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#e2e2e2] text-[#474747] hover:border-[#999]')
+        'ix-chip shrink-0 inline-flex items-center gap-1.5 h-[30px] px-[13px] rounded-[15px] border text-[13px] tracking-[-0.16px] whitespace-nowrap ' +
+        (on ? 'border-(--color-accent) text-(--color-accent)' : 'border-[#e2e2e2] text-[#474747]')
       }
     >
       {children}
-      <span className={'tabular-nums ' + (on ? 'text-(--color-accent)' : 'text-[#999]')}>{count.toLocaleString()}</span>
+      <span className={'tabular-nums ' + (on ? '' : 'text-[#999]')}>{count.toLocaleString()}</span>
     </button>
   )
 }

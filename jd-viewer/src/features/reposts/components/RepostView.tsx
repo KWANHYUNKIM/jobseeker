@@ -379,10 +379,10 @@ function EmptyCard({ tracked }: { tracked: number }) {
         <a
           href={paths.jobs()}
           onClick={onLinkClick(paths.jobs())}
-          className="inline-flex items-center gap-2 h-11 px-[50px] rounded-[30px] bg-[#272727] text-base font-medium text-white hover:bg-black"
+          className="ix-btn ix-btn-dark inline-flex items-center gap-2 h-11 px-[50px] rounded-[30px] bg-[#272727] text-base font-medium text-white"
         >
           잡 리스트 보러가기
-          <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
+          <svg className="ix-arrow" width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" aria-hidden>
             <path d="M2.5 1.5 6 5l-3.5 3.5" />
           </svg>
         </a>

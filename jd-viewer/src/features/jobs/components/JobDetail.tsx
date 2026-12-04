@@ -158,7 +158,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                 <a
                   href={paths.company(co.slug)}
                   onClick={onLinkClick(paths.company(co.slug))}
-                  className="h-6 px-2 rounded-xl border border-[#d8d8d8] text-xs leading-[22px] text-[#474747] hover:border-[#272727]"
+                  className="h-6 px-2 rounded-xl border border-[#d8d8d8] text-xs leading-[22px] text-[#474747] hover:border-hover-line"
                 >
                   기업정보
                 </a>
@@ -180,10 +180,10 @@ export function JobDetail({ job, onOpenUrl }: Props) {
                   onClick={() => track('click', 'outbound', job.url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="ml-auto inline-flex items-center gap-2 h-[46px] px-6 rounded-md bg-(--color-accent) text-base font-bold text-white hover:bg-(--color-accent-deep)"
+                  className="ix-btn ix-btn-primary ml-auto inline-flex items-center gap-2 h-[46px] px-6 rounded-md bg-(--color-accent) text-base font-bold text-white"
                 >
                   원본 공고 바로가기
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.4" aria-hidden>
+                  <svg className="ix-arrow" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.4" aria-hidden>
                     <path d="M5 2H2v8h8V7M7 1.5h3.5V5M10.5 1.5 5.5 6.5" />
                   </svg>
                 </a>
@@ -384,9 +384,9 @@ function FieldOrPlaceholder({
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-(--color-accent) hover:underline"
+            className="text-(--color-accent)"
           >
-            원본 공고에서 확인하기 ↗
+            <span className="ix-link">원본 공고에서 확인하기</span> <span className="ix-arrow">↗</span>
           </a>
         )}
       </div>
@@ -700,7 +700,8 @@ function StarToggle({ id }: { id: string }) {
     setOn(cur.has(id))
   }
   return (
-    <button type="button" onClick={flip} aria-pressed={on} aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'}>
+    // 9px 패딩 + 같은 만큼 음수 여백 — 자리는 그대로, hover 원·누름 자리만 넓다
+    <button type="button" onClick={flip} aria-pressed={on} aria-label={on ? '관심 공고에서 빼기' : '관심 공고로 담기'} className="ix-icon box-content p-[7px] -m-[7px] rounded-full grid place-items-center">
       <svg width="22" height="22" viewBox="0 0 24 24" fill={on ? '#f45757' : 'none'} stroke={on ? '#f45757' : '#999'} strokeWidth="1.5" strokeLinejoin="round" aria-hidden>
         <path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z" />
       </svg>
@@ -716,6 +717,7 @@ function ShareButton() {
       type="button"
       aria-label="주소 복사"
       title={done ? '주소를 복사했어요' : '주소 복사'}
+      className="ix-icon box-content p-[7px] -m-[7px] rounded-full grid place-items-center"
       onClick={() =>
         navigator.clipboard?.writeText(window.location.href).then(
           () => {
@@ -755,9 +757,9 @@ function CompanyInfo({ co, location }: { co: { c: CompanyListItem; slug: string 
         <a
           href={paths.company(slug)}
           onClick={onLinkClick(paths.company(slug))}
-          className="h-9 px-4 rounded-[18px] border border-(--color-accent) text-sm font-medium leading-[34px] text-(--color-accent) hover:bg-(--color-accent-weak)"
+          className="ix-btn h-9 px-4 rounded-[18px] border border-(--color-accent) text-sm font-medium leading-[34px] text-(--color-accent) hover:bg-(--color-accent-weak) hover:border-(--color-accent-deep) hover:text-(--color-accent-deep)"
         >
-          기업 기술스택 보기 ›
+          기업 기술스택 보기 <span className="ix-arrow">›</span>
         </a>
       </div>
       <div className="mt-5 grid sm:grid-cols-3 gap-[10px]">
@@ -839,7 +841,7 @@ function SideCard({
       </span>
     </>
   )
-  const cls = 'w-full text-left flex gap-3 rounded-[18px] border border-[#e2e8ec] bg-white px-[18px] py-4 hover:border-[#999]'
+  const cls = 'w-full text-left flex gap-3 rounded-[18px] border border-[#e2e8ec] bg-white px-[18px] py-4 hover:border-faint'
   return href ? (
     <a href={href} onClick={onLinkClick(href)} className={cls}>
       {body}

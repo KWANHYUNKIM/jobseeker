@@ -81,7 +81,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
       <header className="relative pb-[30px] after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-screen after:-translate-x-1/2 after:bg-[#e2e8ec]">
         <div className="jd-container pt-[16px]">
           <nav aria-label="경로" className="text-[13px] leading-[19px] text-[#777]">
-            <button type="button" onClick={onBack} className="hover:text-[#272727]">
+            <button type="button" onClick={onBack} className="hover:text-text">
               기술 역설계
             </button>
             {' › '}
@@ -127,7 +127,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
                     aria-current={on ? 'step' : undefined}
                     className={
                       'flex-1 min-w-0 h-[60px] rounded-[14px] bg-white px-5 flex items-center gap-3 text-left ' +
-                      (on ? 'border border-(--color-accent)' : 'border border-[#e2e8ec] hover:border-[#999]')
+                      (on ? 'border border-(--color-accent)' : 'border border-[#e2e8ec] hover:border-faint')
                     }
                   >
                     <span
@@ -385,7 +385,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
         {feature && (
           <>
             <nav aria-label="기능" className="flex flex-wrap items-center gap-2 text-sm">
-              <a href={paths.revengCompany(c.slug)} onClick={onLinkClick(paths.revengCompany(c.slug))} className="text-[#777] hover:text-[#272727]">
+              <a href={paths.revengCompany(c.slug)} onClick={onLinkClick(paths.revengCompany(c.slug))} className="text-[#777] hover:text-text">
                 ← {c.name} 개요
               </a>
               {(c.features ?? []).map((f, i) => {
@@ -397,7 +397,7 @@ export function CompanyTeardown({ slug, featureKey = null, onBack }: { slug: str
                     href={to}
                     onClick={onLinkClick(to)}
                     aria-current={on ? 'page' : undefined}
-                    className={'h-8 px-[14px] rounded-2xl inline-flex items-center ' + (on ? 'bg-[#272727] text-white' : 'border border-[#d8d8d8] text-[#272727] hover:border-[#272727]')}
+                    className={'h-8 px-[14px] rounded-2xl inline-flex items-center ' + (on ? 'bg-[#272727] text-white' : 'border border-[#d8d8d8] text-[#272727] hover:border-hover-line')}
                   >
                     기능 {i + 1}
                   </a>

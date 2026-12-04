@@ -32,7 +32,7 @@ export function PickCard({
   const body = (
     <>
       <div className="flex items-start justify-between pl-[17px]">
-        <span className="grid place-items-center w-[58px] h-[58px]">
+        <span className="ix-thumb grid place-items-center w-[58px] h-[58px] rounded-sm">
           <CompanyMark name={name} logo={logo} size={58} />
         </span>
         <span
@@ -52,8 +52,8 @@ export function PickCard({
     </>
   )
   const cls =
-    'home-press flex flex-col text-left h-[242px] rounded-[18px] border bg-white pt-[29px] pl-[21px] pr-[21px] ' +
-    'shadow-[8px_8px_1px_rgba(0,0,0,0.1)] hover:border-[#272727] focus-visible:outline-2 focus-visible:outline-(--color-accent) ' +
+    'ix-card flex flex-col text-left h-[242px] rounded-[18px] border bg-white pt-[29px] pl-[21px] pr-[21px] ' +
+    'shadow-[8px_8px_1px_rgba(0,0,0,0.1)] ' +
     (active ? 'border-(--color-accent)' : 'border-[#b7b7b7]')
   if (href) {
     return (

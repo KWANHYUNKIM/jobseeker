@@ -65,7 +65,7 @@ export function MarketWage({ title, employees }: { title: string; employees?: nu
       )}
       <p className="mt-3 text-[13px] leading-[21px] text-[#888]">
         {doc.note} 직종은 공고 제목으로 골랐고{employees ? `, 회사 규모는 인원 ${employees.toLocaleString()}명 기준` : ''}입니다. 보정값(≈)은 두 통계를 이어 셈한 추정입니다.{' '}
-        <a href={doc.source.url} target="_blank" rel="noopener noreferrer" className="text-[#3657c8]">
+        <a href={doc.source.url} target="_blank" rel="noopener noreferrer" className="ix-link text-[#3657c8]">
           {doc.source.title}
         </a>
       </p>
