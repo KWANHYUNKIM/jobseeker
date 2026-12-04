@@ -22,6 +22,12 @@ backend/
 
 - 기능: jobs(쪽 단위 목록·상세 + 전량 `/api/jobs/all` — agent-mcp·admin 용, ETag) · search · similar · companies · posts · freelance · hardware · careers(`/api/careers` — 합격·이직 후기 집계·목록·한 건, 원문은 `CAREERS_KEY` 열쇠) · docs(`/api/docs/<경로>` — 그 밖의
   화면 문서 전부, 파이프라인 `store.ingest.docs` 가 DB 에 옮긴 것) · health.
+- **account 만 쓴다** — 회원 가입·로그인 세션·간편로그인(카카오·네이버·구글)·내 지원 기록·이력서(`/api/account/*`,
+  표 `app_*` = `db/migrations/021`·`022`). 규칙의 원본은 AppSec 명세(`IT_Company/09_Security_Center/02_AppSec_Secure_Coding/
+  11_Authentication_Session_Login/spec_v1.md`): 쿠키 `dg_session`(운영 `__Host-dg_session`, HttpOnly·SameSite=Lax, DB 에는
+  토큰의 sha256 만), 절대 30일·유휴 7일·민감 작업 10분 재인증, 비밀번호 scrypt(2^15·8·3)·15자 이상, 실패 제한은 DB 표
+  (이메일·진짜 IP), 쓰기는 Origin 정확 일치 + JSON 만(미들웨어 `AccountGuard`, 403). 간편로그인은 Code+PKCE+state+nonce,
+  신원은 userinfo, 이메일로 자동 병합하지 않는다. 설정은 `.env.example` 의 `AUTH_*`. 정본 표(job·project…)는 여기서도 읽기만 한다.
 - 새 엔드포인트는 `features/<기능>/` 하나를 만들고 `main.py` 의 `ROUTERS` 에 더한다.
 - SQL 은 `repository.py` 에만 둔다. `router.py` 는 파라미터 검증과 호출만 한다.
 - ORM 은 쓰지 않는다(`models.py`·`db/base.py` 가 없는 이유). 스키마의 원본은 저장소 루트의

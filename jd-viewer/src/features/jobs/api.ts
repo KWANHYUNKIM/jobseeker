@@ -85,8 +85,23 @@ export function toParams(f: FilterState, semantic: boolean, page: number): URLSe
   return p
 }
 
-export async function fetchJobPage(qs: string, signal?: AbortSignal): Promise<JobPage> {
-  const d = await apiGet<JobsResponse>(`/api/jobs?${qs}`, { signal })
+/** 맞춤순 — 로그인 쿠키가 필요해 회원 API 처럼 상대 주소로 부른다(개발은 vite 프록시, 운영은 nginx). 실패하면 평소 순서. */
+async function fetchFitPage(qs: string, signal?: AbortSignal): Promise<JobsResponse> {
+  const r = await fetch(`/api/account/fit/jobs?${qs}`, { signal, credentials: 'same-origin', headers: { Accept: 'application/json' } })
+  if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) throw new HttpError(r.status, `fit ${r.status}`)
+  return (await r.json()) as JobsResponse
+}
+
+export async function fetchJobPage(qs: string, signal?: AbortSignal, fit = false): Promise<JobPage> {
+  let d: JobsResponse | null = null
+  if (fit) {
+    try {
+      d = await fetchFitPage(qs, signal)
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') throw e
+    }
+  }
+  d ??= await apiGet<JobsResponse>(`/api/jobs?${qs}`, { signal })
   return {
     items: d.items,
     total: d.total,

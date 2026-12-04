@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { CompanyMark } from '../../../components/ui'
 import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
@@ -17,7 +18,19 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
   const [all, setAll] = useState<HomeJob[] | null>(null)
   const [shown, setShown] = useState(FIRST)
   const [loading, setLoading] = useState(false)
-  const jobs = all ?? s.jobs
+  const pref = usePreferences()
+  // 맞춤순이 켜져 있으면 50건을 미리 받아 그 안에서 나에게 맞는 순으로 세운다(첫 화면 10건만으로는 고를 게 모자라다).
+  useEffect(() => {
+    if (!pref.active || all) return
+    let live = true
+    void fetchSection(s.key).then((r) => live && setAll(r.jobs)).catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [pref.active, all, s.key])
+  const base = all ?? s.jobs
+  const fitted = pref.active && all ? byFit(base, (j) => pref.rankOfKey(`${j.site}-${j.pid}`)) : null
+  const jobs = fitted ?? base
   const max = Math.min(50, s.total)
 
   const more = async () => {
@@ -56,7 +69,9 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
             s.title
           )}
         </h3>
-        <span className="shrink-0 text-[13px] tracking-[-0.13px] text-[#999] tabular-nums">{s.total.toLocaleString()}건 중</span>
+        <span className="shrink-0 text-[13px] tracking-[-0.13px] text-[#666] tabular-nums">
+          {fitted ? `${s.total.toLocaleString()}건 중 · 나에게 맞는 순` : `${s.total.toLocaleString()}건 중`}
+        </span>
       </header>
       {ranked && (
         <div className="mt-1 px-3">

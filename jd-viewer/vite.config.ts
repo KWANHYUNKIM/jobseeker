@@ -27,6 +27,23 @@ function dataReloadPlugin(): PluginOption {
 export default defineConfig({
   plugins: [react(), tailwindcss(), dataReloadPlugin()],
   server: {
+    // 회원 API 만은 같은 오리진으로 부른다(로그인 쿠키) — 운영은 nginx 가 /api/ 를 넘긴다.
+    // Host 를 바꾸지 않는다(changeOrigin: false) — backend 가 Origin 과 Host 를 견준다(CSRF).
+    // X-Real-IP 는 브라우저가 보낸 값을 버리고 실제 연결 주소로 덮는다(backend 는 127.0.0.1 에서 온 이 값을 믿는다).
+    proxy: {
+      '/api/account': {
+        target: 'http://127.0.0.1:8771',
+        changeOrigin: false,
+        configure: (proxy) => {
+          proxy.on('proxyReq', (proxyReq, req) => {
+            proxyReq.setHeader('X-Real-IP', req.socket.remoteAddress ?? '')
+            // 브라우저가 보낸 값은 버리고, 셸에 AUTH_PROXY_SECRET 이 있으면 그것만 붙인다(backend 의 같은 이름과 짝).
+            proxyReq.removeHeader('X-Proxy-Secret')
+            if (process.env.AUTH_PROXY_SECRET) proxyReq.setHeader('X-Proxy-Secret', process.env.AUTH_PROXY_SECRET)
+          })
+        },
+      },
+    },
     fs: {
       allow: [path.resolve(__dirname, '..')],
     },

@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { AccountPage } from '../pages/account/AccountPage'
 import { AlbaPage } from '../pages/alba/AlbaPage'
 import { BlogPage } from '../pages/blog/BlogPage'
 import { BookPage } from '../pages/book/BookPage'
@@ -14,6 +15,7 @@ import { MindmapPage } from '../pages/mindmap/MindmapPage'
 import { RepostsPage } from '../pages/reposts/RepostsPage'
 import { RevengPage } from '../pages/reveng/RevengPage'
 import { LecturesPage } from '../pages/lectures/LecturesPage'
+import { ResumeClinicPage } from '../pages/resume-clinic/ResumeClinicPage'
 import { TopPage } from '../pages/top/TopPage'
 import { TrendPage } from '../pages/trend/TrendPage'
 import { navigate, useRoute, type Route } from '../utils/navigation'
@@ -23,7 +25,8 @@ import { paths, TAB_SEO } from '../utils/urls'
 /** 페이지 경로 설정 — 경로 첫 세그먼트 → 탭 → 페이지. 루트(`/`)는 회사별 메인, `/jobs` 가 잡 리스트다. */
 export type Tab =
   | 'home' | 'jobs' | 'companies' | 'mindmap' | 'blog' | 'radar' | 'calendar' | 'trend'
-  | 'book' | 'careers' | 'reveng' | 'lectures' | 'reposts' | 'freelance' | 'alba' | 'contests' | 'hardware' | 'top'
+  | 'book' | 'careers' | 'resumeClinic' | 'reveng' | 'lectures' | 'reposts' | 'freelance' | 'alba' | 'contests' | 'hardware' | 'top'
+  | 'account'
 
 const TAB_BY_SEG: Record<string, Tab> = {
   '': 'home',
@@ -39,6 +42,8 @@ const TAB_BY_SEG: Record<string, Tab> = {
   wiki: 'book',
   // 학습 › 취업후기 — 합격·이직 후기(정본 DB career_*)
   careers: 'careers',
+  // 학습 › 이력서 첨삭 — 남의 글을 옮기지 않는 링크 카드라도 처음엔 noindex(ResumeClinicView 가 단다)
+  'resume-clinic': 'resumeClinic',
   reveng: 'reveng',
   lectures: 'lectures',
   reposts: 'reposts',
@@ -48,6 +53,10 @@ const TAB_BY_SEG: Record<string, Tab> = {
   hardware: 'hardware',
   // 메인 배너 한 장이 여는 구역 TOP 50 — `/top/entry`
   top: 'top',
+  // 회원 — 로그인·가입·내 정보(지원 기록). 혼자 보는 화면이라 색인하지 않는다.
+  login: 'account',
+  signup: 'account',
+  me: 'account',
 }
 
 export function tabOf(route: Route): Tab {
@@ -84,10 +93,13 @@ function useTabSeo(route: Route, tab: Tab) {
     tab === 'book' ||
     // 취업후기는 혼자 보는 화면이라 CareersView 가 noindex 를 단다.
     tab === 'careers' ||
+    tab === 'resumeClinic' ||
     tab === 'hardware' ||
     tab === 'home' ||
     // 구역 TOP 50 은 구역 이름이 제목에 들어간다 — TopBoard 가 단다.
     tab === 'top' ||
+    // 회원 화면은 AuthView·MyView 가 noindex 를 단다.
+    tab === 'account' ||
     // 외주 프로젝트 한 건은 상세 화면이 제 제목·noindex 를 단다(남의 글을 옮긴 화면이다).
     (tab === 'freelance' && !!detail && detail !== 'rates') ||
     // 당근알바 IT 공고는 남의 목록을 다시 보여 주는 화면이라 AlbaView 가 noindex 를 단다.
@@ -129,6 +141,8 @@ export function RouteView() {
       return <BookPage seg={route.seg.slice(1)} />
     case 'careers':
       return <CareersPage seg={route.seg.slice(1)} />
+    case 'resumeClinic':
+      return <ResumeClinicPage />
     case 'reveng':
       return <RevengPage seg={route.seg.slice(1)} />
     case 'lectures':
@@ -141,6 +155,8 @@ export function RouteView() {
       return <JobsPage />
     case 'top':
       return <TopPage sectionKey={detail} />
+    case 'account':
+      return <AccountPage seg={route.seg[0] ?? ''} />
     case 'home':
       return <HomePage />
   }

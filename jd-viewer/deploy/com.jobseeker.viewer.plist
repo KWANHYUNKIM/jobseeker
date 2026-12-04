@@ -15,6 +15,10 @@
     <string>8137</string>
     <key>VIEWER_HOST</key>
     <string>0.0.0.0</string>
+    <!-- ngrok 이 127.0.0.1 로 붙어 진짜 IP 를 X-Forwarded-For 끝에 붙인다 — 이 주소에서 온 연결만 XFF 를 믿는다.
+         LAN(0.0.0.0)으로 바로 붙은 방문자는 연결 주소 그대로 센다. -->
+    <key>VIEWER_TRUSTED_UPSTREAMS</key>
+    <string>127.0.0.1</string>
   </dict>
   <key>WorkingDirectory</key>
   <string>/Users/kwanhyun/jobseeker/jd-viewer</string>

@@ -1,15 +1,23 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useJobBoardContext } from '../features/jobs/hooks/useJobBoard'
 import { navigate, onLinkClick, useRoute } from '../utils/navigation'
 import { paths } from '../utils/urls'
 import { Providers } from './providers'
 import { RouteView, tabOf, type Tab } from './router'
 import { BrandLogo } from '../components/BrandLogo'
+import { useAccount } from '../features/account/hooks/useAccount'
+import { MessageToaster } from '../features/account/components/MessageToaster'
+import { ReturnPrompt } from '../features/account/components/ApplyConfirm'
 
 /** 앱 껍데기 — 위쪽 메뉴(두 단)와, 주소에 맞는 페이지(app/router.tsx). */
 function App() {
   return (
     <Providers>
+      {/* 오른쪽 아래 — 원문 지원 확인 · 새 메시지 팝업 */}
+      <div className="pointer-events-none fixed right-4 bottom-[84px] z-[100] flex w-[min(360px,calc(100vw-32px))] flex-col gap-2">
+        <ReturnPrompt />
+        <MessageToaster />
+      </div>
       <div className="flex flex-col h-screen">
         <TopNav />
         <RouteView />
@@ -55,6 +63,7 @@ const GROUPS: { label: string; items: Item[] }[] = [
       { tab: 'blog', label: '기술 블로그', to: paths.blog },
       { tab: 'book', label: '기술도서', to: paths.wiki },
       { tab: 'careers', label: '취업후기', to: paths.careers },
+      { tab: 'resumeClinic', label: '이력서 첨삭', to: paths.resumeClinic },
     ],
   },
   {
@@ -90,7 +99,7 @@ function TopNav() {
   return (
     <header className="sticky top-0 z-30 bg-white">
       <nav className="relative z-10 h-[70px] border-b border-[#dcdcdc] shadow-[0_2px_8px_rgba(0,0,0,0.06)]">
-        <div className="jd-container h-full flex items-center gap-5 lg:gap-0">
+        <div className="jd-container h-full flex items-center gap-2 min-[360px]:gap-3 sm:gap-5 lg:gap-0">
           <a
             href="/"
             onClick={onLinkClick('/')}
@@ -110,7 +119,9 @@ function TopNav() {
             <span className="block h-[2px] w-[18px] bg-[#272727]" />
             <span className="block h-[2px] w-[13px] bg-[#272727]" />
           </button>
-          <div className="hidden md:flex items-center gap-[39px] lg:ml-[34px] min-w-0 overflow-x-auto no-scrollbar">
+          {/* 묶음 메뉴는 1024 이상에서만 — 그보다 좁으면 다 안 들어가 잘린다(햄버거가 전체 메뉴를 연다).
+              위 막대 오른쪽(검색·건수·로그인)이 늘어서 간격을 39 → 28 로 줄였다 — 줄이지 않으면 1280~1920 에서 'PC 하드웨어'가 잘린다. */}
+          <div className="hidden lg:flex items-center gap-[28px] lg:ml-[34px] min-w-0 overflow-x-auto no-scrollbar">
             {GROUPS.map((g) => (
               <a
                 key={g.label}
@@ -126,7 +137,7 @@ function TopNav() {
           </div>
           <form
             onSubmit={onSearch}
-            className="hidden xl:flex ml-auto shrink-0 items-center w-[220px] h-[30px] rounded-full border border-[#474747] pl-[15px] pr-[10px]"
+            className="hidden xl:flex ml-auto shrink-0 items-center w-[190px] h-[30px] rounded-full border border-[#474747] pl-[15px] pr-[10px]"
           >
             <input
               value={q}
@@ -143,12 +154,14 @@ function TopNav() {
             </button>
           </form>
           {/* 첫 응답 전에는 0 이 아니라 '…' — 0건은 "공고가 없다" 로 읽힌다. */}
-          <span className="hidden sm:inline-flex ml-auto xl:ml-[10px] shrink-0 items-center h-[30px] px-[13px] rounded-2xl border border-[#272727] text-[13px] text-[#272727] tabular-nums whitespace-nowrap">
+          <span className="hidden xl:inline-flex xl:ml-[10px] shrink-0 items-center h-[30px] px-[13px] rounded-2xl border border-[#272727] text-[13px] text-[#272727] tabular-nums whitespace-nowrap">
             공고 {countsReady ? totalCount.toLocaleString() : '…'}건
           </span>
-          <span className="ml-auto sm:ml-[9px] shrink-0 inline-flex items-center h-[30px] px-[13px] rounded-2xl bg-(--color-navy) border border-(--color-navy) text-[13px] text-white tabular-nums whitespace-nowrap">
-            필터 {countsReady ? filteredCount.toLocaleString() : '…'}건
+          <span className="ml-auto xl:ml-[9px] shrink-0 inline-flex items-center h-[30px] px-[8px] min-[360px]:px-[10px] sm:px-[13px] rounded-2xl bg-(--color-navy) border border-(--color-navy) text-[13px] text-white tabular-nums whitespace-nowrap">
+            <span className="max-[359px]:hidden">필터&nbsp;</span>{countsReady ? filteredCount.toLocaleString() : '…'}건
           </span>
+          {/* 회원 링크는 위 막대 맨 오른쪽 — 사람들이 로그인을 찾는 자리. 좁은 화면은 아이콘만 그려 메뉴를 밀지 않는다. */}
+          <AccountLink />
         </div>
         {menu && <AllMenu tab={tab} onClose={() => setMenu(false)} />}
       </nav>
@@ -198,6 +211,105 @@ function AllMenu({ tab, onClose }: { tab: Tab; onClose: () => void }) {
           </div>
         ))}
       </div>
+    </div>
+  )
+}
+
+const PersonIcon = () => (
+  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
+    <circle cx="7" cy="4.5" r="2.6" />
+    <path d="M1.8 13c.6-2.7 2.7-4.2 5.2-4.2s4.6 1.5 5.2 4.2" strokeLinecap="round" />
+  </svg>
+)
+
+/**
+ * 위 막대 맨 오른쪽 — 로그인 전엔 '로그인' 링크, 뒤엔 이름 단추. 단추를 누르면 그 아래로 계정 메뉴가 펼쳐진다
+ * (내 지원 기록 · 계정 설정 · 로그아웃). 위 막대에는 이름 첫 글자 동그라미만 둔다 — '○○ 님 · 내 정보' 처럼
+ * 이름을 쓰면 묶음 메뉴를 밀어내 1280~1920 에서 'PC 하드웨어'가 잘린다. 확인 전엔 그리지 않는다(깜박임).
+ */
+function AccountLink() {
+  const { ready, user, logout } = useAccount()
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const { path } = useRoute()
+  // 다른 화면으로 가면 닫는다
+  const [lastPath, setLastPath] = useState(path)
+  if (lastPath !== path) {
+    setLastPath(path)
+    setOpen(false)
+  }
+  useEffect(() => {
+    if (!open) return
+    const off = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', off)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', off)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [open])
+  if (!ready) return null
+  const base = 'ml-[8px] sm:ml-[14px] shrink-0 inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium leading-[21px] text-[#272727] hover:text-(--color-accent) transition'
+  if (!user) {
+    return (
+      <a href="/login" onClick={onLinkClick('/login')} aria-label="로그인" className={base}>
+        <PersonIcon />
+        {/* 좁은 화면은 아이콘만 — 위 막대가 넘치지 않게 */}
+        <span className="hidden sm:inline">로그인</span>
+      </a>
+    )
+  }
+  const item = 'flex w-full items-center px-4 h-10 text-sm text-[#272727] hover:bg-[#f7f9fa] text-left'
+  return (
+    <div ref={ref} className="relative shrink-0 ml-[6px] sm:ml-[14px]">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={`${user.name} 님 계정 메뉴`}
+        className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-medium leading-[21px] text-[#272727] hover:text-(--color-accent) transition"
+      >
+        {/* 위 막대에는 이름 첫 글자 동그라미만 — 이름을 쓰면 묶음 메뉴가 잘린다. 이름·이메일은 펼친 메뉴 맨 위에. */}
+        <span aria-hidden className="hidden sm:grid place-items-center w-[26px] h-[26px] rounded-full bg-(--color-navy) text-white text-xs font-bold">
+          {user.name.slice(0, 1)}
+        </span>
+        {/* 폰은 로그인 전과 같은 크기의 아이콘 + 로그인 표시 점 */}
+        <span aria-hidden className="relative sm:hidden">
+          <PersonIcon />
+          <span className="absolute -right-[3px] -top-[2px] w-[6px] h-[6px] rounded-full bg-(--color-navy)" />
+        </span>
+        <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden className={'hidden sm:block transition-transform ' + (open ? 'rotate-180' : '')}>
+          <path d="M1 1l4 4 4-4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-[calc(100%+14px)] z-50 w-[232px] overflow-hidden rounded-xl border border-[#e2e2e2] bg-white py-1 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+          <div className="px-4 pt-3 pb-2 border-b border-[#eeeeee]">
+            <p className="truncate text-sm font-bold text-[#272727]">{user.name} 님</p>
+            {user.email && <p className="truncate text-xs text-[#666]">{user.email}</p>}
+          </div>
+          <a role="menuitem" href="/me" onClick={onLinkClick('/me')} className={item}>
+            내 지원 기록
+          </a>
+          <a role="menuitem" href="/me?tab=account" onClick={onLinkClick('/me?tab=account')} className={item}>
+            계정 설정
+          </a>
+          <div className="my-1 border-t border-[#eeeeee]" />
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setOpen(false)
+              void logout().then(() => navigate('/'))
+            }}
+            className={item + ' text-[#666]'}
+          >
+            로그아웃
+          </button>
+        </div>
+      )}
     </div>
   )
 }

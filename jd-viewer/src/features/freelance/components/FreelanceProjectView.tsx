@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
+import { ApplyButton } from '../../account/components/ApplyButton'
 import { ErrorState, Loader } from '../../../components/ui'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { onLinkClick } from '../../../utils/navigation'
@@ -125,6 +126,7 @@ function Detail({ p, fromApi }: { p: ProjectDetail; fromApi: boolean }) {
             >
               {closed ? `${site}에서 원문 보기` : `${site}에서 지원하기`} ↗
             </a>
+            <ApplyButton kind="freelance" refId={`${p.site}-${p.pid}`} title={p.title} url={p.url} />
           </div>
         </header>
 

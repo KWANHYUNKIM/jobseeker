@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { ApplyButton } from '../../account/components/ApplyButton'
 import type { Job } from '../../../types'
 import { classifyRoles } from '../../../utils/classify'
 import { daysUntil, postedOf } from '../utils/recruit'
@@ -20,6 +21,7 @@ import { useCompanies, type CompanyListItem } from '../../../hooks/useCompanies'
 import { fetchHome, type HomeCompany } from '../../home/api'
 import { careerOf, ddayLabel } from '../../home/utils'
 import { JobGuide } from './JobGuide'
+import { HiringProcess } from './HiringProcess'
 import { parseJdText, type JdBlock } from '../utils/jdText'
 import { factsAsReading, useCompanyFacts, useRoleReading } from '../hooks/useRoleReading'
 import { matchRoleLine } from '../utils/roleText'
@@ -170,6 +172,7 @@ export function JobDetail({ job, onOpenUrl }: Props) {
             <div className="mt-[22px] flex flex-wrap items-center gap-4">
               <StarToggle id={`${job.site}-${job.pid}`} />
               <ShareButton />
+              <ApplyButton kind="job" refId={`${job.site}-${job.pid}`} title={job.title} company={job.company} url={job.url || null} />
               <span className="text-base font-medium text-[#272727] tabular-nums">{ddayText}</span>
               {job.url && (
                 <a
@@ -238,6 +241,12 @@ export function JobDetail({ job, onOpenUrl }: Props) {
               <Section title="우대 사항" marks={marksBySection.preference.length}>
                 <FieldOrPlaceholder text={job.preferences} url={job.url} noteFor={noteFor} marks={marksBySection.preference} activeQuote={activeQuote} onQuote={jumpToGuide} />
               </Section>
+
+              {(job.hiring_process?.length || job.hiring_tests?.length) ? (
+                <Section title="채용 전형">
+                  <HiringProcess steps={job.hiring_process} tests={job.hiring_tests} url={job.url} />
+                </Section>
+              ) : null}
 
               {reading && <RoleStudyPath r={reading} />}
 

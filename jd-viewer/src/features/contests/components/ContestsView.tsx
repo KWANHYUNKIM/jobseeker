@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { ApplyButton } from '../../account/components/ApplyButton'
 import { usePaged, PAGE_SIZE_DENSE as PAGE_SIZE } from '../../../hooks/usePaged'
 import { EmptyState, ErrorState, Loader } from '../../../components/ui'
 import { Pager } from '../../../components/Pager'
@@ -185,14 +186,17 @@ function ContestRow({ c, today, sources, also }: { c: Contest; today: string; so
         {dday && <div className="text-base font-bold leading-6 text-(--color-accent) tabular-nums">{dday}</div>}
         <div className={'text-[13px] leading-5 ' + (c.prize ? 'text-[#272727]' : 'text-[#999]')}>{c.prize || '상금 표기 없음'}</div>
       </div>
-      <a
-        href={c.url}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        className="md:w-[120px] md:shrink-0 text-sm font-medium text-[#272727] underline-offset-2 hover:underline md:text-right"
-      >
-        원문에서 보기 ↗
-      </a>
+      <div className="flex items-center gap-3 md:w-[120px] md:shrink-0 md:flex-col md:items-end md:gap-2">
+        <a
+          href={c.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="text-sm font-medium text-[#272727] underline-offset-2 hover:underline md:text-right"
+        >
+          원문에서 보기 ↗
+        </a>
+        <ApplyButton kind="contest" refId={c.id} title={c.title} company={c.host || null} url={c.url} />
+      </div>
     </li>
   )
 }

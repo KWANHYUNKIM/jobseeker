@@ -8,6 +8,7 @@ import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
 import { plainCompany } from '../../../utils/companyName'
 import type { CalendarItem } from '../../../types'
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 const LIST_STEP = 7
@@ -54,18 +55,21 @@ export function CalendarView() {
   const todayIso = iso(today)
   const [cursor, setCursor] = useState({ y: today.getFullYear(), m: today.getMonth() }) // m: 0-indexed
   const [selected, setSelected] = useState<string>(todayIso)
+  const pref = usePreferences()
   const [filter, setFilter] = useState<FilterKey>('all')
   const [shown, setShown] = useState(LIST_STEP)
 
   const items = useMemo(() => {
     const role = ROLE_OF[filter]
-    return (data?.items ?? []).filter((it) => {
+    const list = (data?.items ?? []).filter((it) => {
       if (filter === 'big') return sizes[it.company] === '대기업'
       if (filter === 'entry') return /신입|무관/.test(it.career ?? '')
       if (role) return classifyRoles(it.title, it.tech_stack ?? [], '').includes(role)
       return true
     })
-  }, [data, filter, sizes])
+    // 맞춤순 — 날짜 칸 안의 공고와 아래 목록이 나에게 맞는 것부터(숨기지 않는다)
+    return pref.active ? byFit(list, (it) => pref.rankOfUrl(it.url)) : list
+  }, [data, filter, sizes, pref])
 
   // 날짜 → 그날 마감 / 그날 시작
   const { ends, starts } = useMemo(() => {

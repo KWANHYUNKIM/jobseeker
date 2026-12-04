@@ -1,3 +1,4 @@
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { useState } from 'react'
 import { CompanyMark } from '../../../components/ui'
 import { onLinkClick } from '../../../utils/navigation'
@@ -40,8 +41,9 @@ function oneEach(all: HomeCompany[]): HomeCompany[] {
  */
 export function HotJobs({ companies }: { companies: HomeCompany[] | null }) {
   const [page, setPage] = useState(0)
+  const pref = usePreferences()
   if (!companies) return null
-  const cos = oneEach(companies)
+  const cos = pref.active ? byFit(oneEach(companies), (c) => pref.rankOfCompany(c.slug)) : oneEach(companies)
   if (cos.length === 0) return null
   const pages = Math.min(PAGES, Math.ceil(cos.length / PER))
   const shown = cos.slice(page * PER, page * PER + PER)

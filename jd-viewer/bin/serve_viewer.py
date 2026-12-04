@@ -6,10 +6,13 @@
   없으면 index.html 을 줘서 브라우저에서 라우터가 이어받게 한다.
 - 데이터(.json)는 항상 live public/ 에서 읽어 자동 크롤 갱신을 재빌드 없이 반영.
 - /api/ 는 뷰어 API(backend, 8771)로 넘긴다. 뷰어와 같은 오리진으로 묶어 CORS 를 없앤다.
+  /api/account/(회원)만은 GET·POST·PUT·PATCH·DELETE 와 쿠키·리다이렉트(303)를 그대로 넘긴다
+  (AppSec spec_v1 §7.3 — 예전엔 GET 만 넘겨 운영에서 로그인이 안 됐다).
 - launchd 서비스로 상시 구동(부팅/크래시 시 자동 재시작).
 
 실행: python3 serve_viewer.py   (포트: 환경변수 VIEWER_PORT, 기본 8137)
 """
+import http.client
 import http.server
 import os
 import re
@@ -60,13 +63,23 @@ _buckets: dict[str, tuple[float, float]] = {}
 _bucket_lock = threading.Lock()
 
 
+# 바로 앞 홉으로 믿을 주소(쉼표 구분). 이 주소에서 온 연결만 X-Forwarded-For 를 본다 — 운영 맥은 ngrok 이
+# 127.0.0.1 로 붙으므로 plist 에 VIEWER_TRUSTED_UPSTREAMS=127.0.0.1 을 둔다. 비우면(기본) 늘 연결 주소만 쓴다
+# (상류를 건너뛰고 붙은 방문자가 XFF 로 키를 바꾸지 못하게, 펜테스트 P1-P4).
+TRUSTED_UPSTREAMS = {x.strip() for x in os.environ.get("VIEWER_TRUSTED_UPSTREAMS", "").split(",") if x.strip()}
+# backend(features/account)와 나눠 갖는 비밀 — 있으면 X-Proxy-Secret 으로 붙인다(AUTH_PROXY_SECRET 과 같은 값).
+PROXY_SECRET = os.environ.get("AUTH_PROXY_SECRET", "").strip()
+
+
 def _client_key(handler) -> str:
-    """방문자 구분 키. ngrok 은 로컬(127.0.0.1)에서 들어오고 진짜 IP 를 X-Forwarded-For **끝에** 붙인다 —
-    앞쪽은 방문자가 마음대로 적을 수 있으니 마지막 값만 믿는다. 로컬이 아닌 연결은 그 주소 그대로."""
+    """방문자 구분 키. 기본은 연결 주소(소켓 peer). 신뢰 상류(TRUSTED_UPSTREAMS)에서 온 연결일 때만
+    X-Forwarded-For 의 **마지막** 값 — 그 상류가 덧붙인 진짜 IP — 을 쓴다(앞쪽은 방문자가 적을 수 있다)."""
     peer = handler.client_address[0]
-    xff = handler.headers.get("X-Forwarded-For", "")
-    if peer in ("127.0.0.1", "::1") and xff:
-        return xff.split(",")[-1].strip()[:64]
+    if peer in TRUSTED_UPSTREAMS:
+        xff = handler.headers.get("X-Forwarded-For", "")
+        last = xff.split(",")[-1].strip()[:64] if xff else ""
+        if last and re.fullmatch(r"[0-9A-Fa-f:.]+", last):
+            return last
     return peer
 
 
@@ -84,6 +97,21 @@ def _allow(key: str) -> bool:
     return ok
 
 
+# ── 회원 API 프록시(/api/account/) ─────────────────────────────────────
+ACCOUNT_PREFIX = "/api/account/"
+ACCOUNT_MAX_BODY = 64 * 1024
+# 넘기는 요청 헤더 — 이 밖의 것(특히 방문자가 보낸 X-Real-IP·X-Forwarded-*)은 버린다.
+ACCOUNT_REQ_HEADERS = ("Cookie", "Content-Type", "Origin", "Sec-Fetch-Site", "User-Agent")
+# 돌려주는 응답 헤더 — Set-Cookie 는 여러 줄 모두.
+ACCOUNT_RESP_HEADERS = ("Set-Cookie", "Location", "Cache-Control", "Clear-Site-Data", "Referrer-Policy",
+                        "Content-Type", "Pragma", "Retry-After")
+_API = urllib.parse.urlsplit(SEARCH_API)
+
+
+def _is_account(path: str) -> bool:
+    return path.split("?", 1)[0].startswith(ACCOUNT_PREFIX)
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     # 응답에 서버 종류·파이썬 버전을 싣지 않는다(기본은 'SimpleHTTP/0.6 Python/3.x')
     server_version = "jd-viewer"
@@ -95,17 +123,83 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 self.send_error(404)
                 return
             if not _allow(_client_key(self)):
-                body = b'{"error":"too many requests"}'
-                self.send_response(429)
-                self.send_header("Retry-After", "2")
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
+                self._too_many()
+                return
+            if _is_account(self.path):
+                self._proxy_account()
                 return
             self._proxy_search()
             return
         super().do_GET()
+
+    def _too_many(self) -> None:
+        body = b'{"error":"too many requests"}'
+        self.send_response(429)
+        self.send_header("Retry-After", "2")
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _write_method(self) -> None:
+        """POST·PUT·PATCH·DELETE 는 회원 API 만 받는다(그 밖은 405)."""
+        if not _is_account(self.path):
+            self.send_error(405)
+            return
+        if not _allow(_client_key(self)):
+            self._too_many()
+            return
+        self._proxy_account()
+
+    do_POST = do_PUT = do_PATCH = do_DELETE = _write_method  # noqa: N815
+
+    def _proxy_account(self) -> None:
+        """회원 API 를 그대로 넘긴다 — 쿠키·본문·303 리다이렉트(OAuth 콜백)를 지킨다.
+
+        http.client 를 쓴다: urllib 는 리다이렉트를 따라가 콜백의 303 과 Set-Cookie 를 삼킨다.
+        X-Real-IP 는 우리가 정한 값(_client_key)만 보낸다 — 방문자가 보낸 것은 버린다.
+        """
+        if re.search(r"[\x00-\x20\x7f]", self.path) or len(self.path) > 2048:
+            self.send_error(400)
+            return
+        if self.headers.get("Transfer-Encoding"):
+            self.send_error(411)            # 길이를 모르는 본문은 받지 않는다(요청 분할 방지)
+            return
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            self.send_error(400)
+            return
+        if length < 0 or length > ACCOUNT_MAX_BODY:
+            self.send_error(413)
+            return
+        body = self.rfile.read(length) if length else None
+        headers = {h: self.headers[h] for h in ACCOUNT_REQ_HEADERS if self.headers.get(h)}
+        headers["X-Real-IP"] = _client_key(self)          # 덧붙이지 않고 새로 정한다
+        if PROXY_SECRET:
+            headers["X-Proxy-Secret"] = PROXY_SECRET
+        if body is not None:
+            headers["Content-Length"] = str(len(body))
+        conn = http.client.HTTPConnection(_API.hostname, _API.port or 80, timeout=SEARCH_TIMEOUT)
+        try:
+            conn.request(self.command, self.path, body=body, headers=headers)
+            r = conn.getresponse()
+            data = r.read(2 * 1024 * 1024)
+            status, out = r.status, [(k, v) for k in ACCOUNT_RESP_HEADERS for v in (r.msg.get_all(k) or [])]
+        except Exception:
+            status, data = 502, b'{"error":"account api unavailable"}'
+            out = [("Content-Type", "application/json; charset=utf-8"), ("Cache-Control", "no-store")]
+        finally:
+            conn.close()
+        self.send_response(status)
+        self._proxied = {k.lower() for k, _ in out}
+        for k, v in out:
+            if re.search(r"[\r\n]", v):  # 응답 헤더 주입 방지(backend 가 그럴 일은 없지만)
+                continue
+            self.send_header(k, v)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
 
     def do_HEAD(self) -> None:  # noqa: N802
         if self.path.startswith("/api/"):
@@ -171,9 +265,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         return str(DIST / "index.html")
 
     def end_headers(self) -> None:
+        proxied, self._proxied = getattr(self, "_proxied", set()), set()
         for name, value in SECURITY_HEADERS:
-            self.send_header(name, value)
+            if name.lower() not in proxied:      # 회원 API 가 정한 값(예: 콜백 Referrer-Policy: no-referrer)이 이긴다
+                self.send_header(name, value)
         path = self.path.split("?", 1)[0]
+        if _is_account(path):                    # 캐시 정책은 backend 가 정한다(no-store)
+            super().end_headers()
+            return
         # 데이터와 HTML 은 캐시하지 않는다. 해시가 박힌 /assets/ 만 오래 캐시해도 안전하다
         # (프리렌더된 HTML 을 브라우저가 오래 들고 있으면 공고가 갱신돼도 옛 내용이 보인다).
         if path.endswith(".json") or path.endswith(".html") or not os.path.splitext(path)[1]:
@@ -185,7 +284,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Cache-Control", "public, max-age=604800")
         super().end_headers()
 
-    def log_message(self, *args) -> None:  # 조용히
+    def log_message(self, *args) -> None:  # 조용히 — OAuth 콜백의 code·state 가 로그에 남을 일이 없다
         pass
 
 

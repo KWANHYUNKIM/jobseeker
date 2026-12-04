@@ -1,3 +1,4 @@
+import { PrefBanner } from '../../features/jobs/components/PrefBanner'
 import { useEffect, useMemo, useState } from 'react'
 import { SiteFooter } from '../../components/SiteFooter'
 import { ErrorState, Loader } from '../../components/ui'
@@ -139,6 +140,8 @@ function JobListView() {
             검색
           </button>
         </form>
+
+        <PrefBanner className="mt-6" />
 
         <div className="mt-[30px]">
           <CategoryPanel filter={filter} setFilter={setFilter} facets={b.facets} />

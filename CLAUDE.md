@@ -173,6 +173,11 @@
   ORM 없음(SQL 은 repository 에만), 스키마 원본은 루트 `db/`(파이프라인과 같이 쓴다).
   DB 에 못 붙어도 죽지 않고 503 — 뷰어는 정적 파일로 물러선다. 크롤러와 같은 venv, launchd 작업
   폴더 `backend/`. 자세한 건 `backend/README.md`.
+  **예외 하나 — 회원(`features/account`, 021)**: 가입·로그인 세션(HttpOnly 쿠키, scrypt 해시)과 '내 정보'
+  (`/me` — 내가 지원한 공고·IT 알바·공모전·외주, 단계 이력 지원→서류→과제·코테→면접→최종, 이력서별 성과)는
+  backend 가 `app_*` 표에만 **쓴다**. 뷰어는 `/api/account` 를 상대 주소로 부른다(개발 땐 vite 프록시) — 화면마다
+  '내 지원에 담기' 가 붙는다. **관심 분야(025 `app_preference`, `/api/account/preferences`)** — `/me?tab=prefs` 에 직군·경력·지역·규모·기술을
+  적으면 잡 리스트(필터 처음 값)·홈(인기 TOP·직무별 탭)·모집 캘린더('내 관심 분야')가 그쪽으로 보인다(`PreferencesContext`, '전체 보기'로 이번 방문만 끈다). 다른 사이트의 지원 내역을 로그인해서 긁어 오지는 않는다(약관·비밀번호).
 - `jd-viewer/` : React/Vite 기반 JD 뷰어 (5173). 화면 데이터는 **API 먼저, 안 되면 정적 파일**
   (`src/api/client.ts` 의 `apiOrFile`·`docFetch` — 정적 문서는 `fetch` 대신 `docFetch` 를 쓴다). 화면마다 진짜 경로를 쓴다(`/jobs/<사이트>-<번호>` 등) —
   `src/utils/navigation.ts`(pushState) + `src/utils/seo.ts`(라우트별 head) +
@@ -223,17 +228,17 @@
   고치고 커밋하며, 형식(schema·validate·PROMPT·뷰어 코드)은 `hw-engine/state/REQUESTS.md` 에 요청만 남긴다 —
   동시에 돈 세션들이 같은 파일을 고쳐 커밋이 섞이던 것을 막는다. 레인 표는 `hw-engine/PROMPT.md` 맨 앞.
   Ti·XT·X3D·F·OC·2X 같은 이름 읽는 법은 `guide.json` 의 `names`(출처 필수, validate 가 본다).
-  **조립 화면의 구매 안내**: 부품 줄마다 오늘 최저가·인기 1위 매물과 다나와·네이버쇼핑·쿠팡 링크(아이콘은 각 사이트가
-  공개한 파비콘 `public/brands/`, 링크 표시에만 쓴다). 메인보드를 고르면 **메모리 슬롯** 칸 — 최저가 보드의 실제 슬롯
-  수(models/ 의 `dimm_slots`, 모르면 규격으로 짐작)와 소켓별 최대 용량·꽂은 개수별 공식 속도(`guide.json`
-  `memory_platforms`, 4장이면 느려진다). AI·개발 칸에는 '할 수 있는 일'과 VRAM 급·CPU 급별 선택 안내(같은 추정식).
-  **AI 데이터센터**(`/hardware/datacenter`, noindex): 회사·기관 74곳의 칩 수 → H100 환산(출처 환산 → 칩 수 × 공식
   **조립 화면의 3D**(`/hardware`, 2026-11-23): three.js(WebGL, 조립 화면에서만 늦게 받는다)로 부품을 **공식 치수 + 부착 규격**(ATX 슬롯
   20.32mm·PCIe·DIMM·M.2·팬 나사 간격)대로 깎고, 선을 **정리 함/안 함** 두 가지로 그린다(`features/hardware/utils/three/`). 크기는 대표 제품
   (다나와 인기순 1위)의 models/ 치수, 모양(팬 개수·지름·보조전원 자리·백플레이트·앞판)은 `shapes/<부품 id>.json` — 제품의 2D 공식 자료를
   읽고 숫자만 옮긴 것(이미지·메시는 싣지 않는다, 이미지→3D 로 만든 메시도 공개하지 않는다). 채우는 건 `hw-3d` 레인(`hw-engine/3D.md`,
   `--gaps` 12번), 렌더러가 못 그리는 모양은 REQUESTS 의 `[3D 렌더러]` 로 되먹인다. 담기 전 충돌(그래픽카드 길이·쿨러 높이·라디에이터·
   파워 길이)은 그 치수로 잰다(`utils/assembly.ts`). WebGL 이 없으면 CSS 상자 모형으로 물러선다.
+  **조립 화면의 구매 안내**: 부품 줄마다 오늘 최저가·인기 1위 매물과 다나와·네이버쇼핑·쿠팡 링크(아이콘은 각 사이트가
+  공개한 파비콘 `public/brands/`, 링크 표시에만 쓴다). 메인보드를 고르면 **메모리 슬롯** 칸 — 최저가 보드의 실제 슬롯
+  수(models/ 의 `dimm_slots`, 모르면 규격으로 짐작)와 소켓별 최대 용량·꽂은 개수별 공식 속도(`guide.json`
+  `memory_platforms`, 4장이면 느려진다). AI·개발 칸에는 '할 수 있는 일'과 VRAM 급·CPU 급별 선택 안내(같은 추정식).
+  **AI 데이터센터**(`/hardware/datacenter`, noindex): 회사·기관 74곳의 칩 수 → H100 환산(출처 환산 → 칩 수 × 공식
   사양비(FP8 밀집, 없으면 BF16) → 공시 FP16 연산) → 연산·초당 토큰(H100 = MLPerf 70B 3,913)·동시 응대 인원.
   탭 셋: 보유 칩·성능 / 금액(Epoch 건설비 → 전력 × GW 당 비용 → 칩 수 × 단가, 공시 설비투자·약정, ECB 환율로 원화) /
   시장 조사(수익 구조·임대가·회수 계산기·감가상각·고장률). 원본은 `datacenter.json` — 숫자마다 출처와 공식·추정·계획,
@@ -316,11 +321,6 @@
   **혼자 읽는 책이라 색인하지 않는다** — noindex + sitemap/prerender 제외 + robots
   Disallow. 형식과 집필 규칙(특히 ASCII 그림에서 한글을 테두리 왼쪽에 두지 않는 규칙)은
   `jd-viewer/public/book/README.md`.
-- `ai-job-search/` : [MadsLorentzen/ai-job-search](https://github.com/MadsLorentzen/ai-job-search)(MIT)를
-  **git subtree 로 들인 것**. Claude Code 위의 구직 워크플로(`/scrape`·`/apply` 작성→검토→ATS·`/interview`).
-  원본은 덴마크 사이트를 긁는데, 이걸 우리 MCP 서버(`catch_capture/servers/agent_mcp`, 8790)의 국내 공고·회사
-  브리핑·단가 데이터로 바꿔 쓰려고 파일째 들였다(고칠 수 있게). 원본 갱신:
-  `git subtree pull --prefix=ai-job-search https://github.com/MadsLorentzen/ai-job-search master --squash`.
 - `catch_capture/resume_clinic/` : **이력서 첨삭**(2026-12-04, 뷰어 `학습 › 이력서 첨삭` `/resume-clinic`, noindex). 개발 직군 이력서·포트폴리오 조언
   영상·게시물을 사람 손 없이 모으고 거른다 — 설계는 IT_Company 회의(Desktop/IT_Company/_meetings/resume-clinic-content, 11_plan_v2·20_build_contract).
   유튜브는 robots 가 `/results` 를 막아서 **검색 결과를 읽지 않는다** — 시드 채널(`var/resume_clinic/channels.json`)의 영상 탭을 따라가고,
@@ -331,6 +331,11 @@
   정밀도 ≥ 0.95·광고 0 을 넘겨야 자동 공개, 그 전엔 shadow(판정만). 연도판 `edition.py`("그해 회사가 찾은 개발자")은 카드·공고 자격요건/우대사항·
   취업후기를 따로 세어 둘 이상일 때만 문장을 싣고(취업후기 숫자는 10건 이상만), 지난해 판과 견줘 새로·유지·빠짐을 단다. 공개 파일은
   `jd-viewer/public/resume_clinic/`(docs 적재 DIRS 에 있다). `careers.cycle` 이 하루 한 번 `resume_clinic.run.maybe()` 를 부른다.
+- `ai-job-search/` : [MadsLorentzen/ai-job-search](https://github.com/MadsLorentzen/ai-job-search)(MIT)를
+  **git subtree 로 들인 것**. Claude Code 위의 구직 워크플로(`/scrape`·`/apply` 작성→검토→ATS·`/interview`).
+  원본은 덴마크 사이트를 긁는데, 이걸 우리 MCP 서버(`catch_capture/servers/agent_mcp`, 8790)의 국내 공고·회사
+  브리핑·단가 데이터로 바꿔 쓰려고 파일째 들였다(고칠 수 있게). 원본 갱신:
+  `git subtree pull --prefix=ai-job-search https://github.com/MadsLorentzen/ai-job-search master --squash`.
   이 폴더 안의 CLAUDE.md·AGENTS.md·.claude/ 는 원본 것이다 — 그 폴더에서 작업할 때만 적용된다.
   원본 테스트: `cd ai-job-search && python -m pytest tests` (들인 시점 488개 통과).
 - `design-lab/` : 공고 한 건을 한 장의 이미지로 접어 소셜에 올리는 실험실(8780).
@@ -356,15 +361,15 @@
 `python -m store.vectors.search "재택 되는 백엔드"`, `cd backend && python -m app.main`
 
 ## 로컬 서버 포트
+포트별 흐름·공개 범위·합칠지 따로 둘지 판단은 `deploy/PORTS.md` — 포트를 새로 만들 때 거기 줄을 먼저 쓴다.
 8765 stats(통계) / 8770 ops(크롤 운영) / 8771 뷰어 API(backend — 공고·회사·글·외주·가격·검색, `/api/docs`) / 8910 admin(개인 이력, LAN 전용)
 / 8773 recsys(추천 품질 콘솔 — '비슷한 공고' 가 회차마다 잘 돌았나: 커버리지·점수 분포·규칙 위반·쏠림·직군 일치·CTR·사람 판정 precision. `store/vectors/quality.py` 가 재고 `auto_crawl.refresh_vectors` 가 similar 직후 `var/recsys/history.jsonl` 에 기록, 판정은 `var/recsys/labels.jsonl`. 127.0.0.1 만)
+/ 8774 resume-clinic(이력서 첨삭 관리 — 수집·판정이 잘 도나, 왜 그렇게 정했나: 상태·흐름·연도판·주간 감사·항목별 결정 기록. `servers/resume_clinic/`, 127.0.0.1 만)
 / 8780 design-lab(레퍼런스·포스터 렌더·소셜 발행, 파이프라인과 분리된 실험용)
 / 8790 agent-mcp(사용자의 에이전트에 채용 데이터·절차를 붙이는 MCP 서버, `catch_capture/servers/agent_mcp/`).
 뷰어 API 는 뷰어 nginx 가 `/api/` 로 프록시하므로 별도 터널이 필요 없다.
-포트별 흐름·공개 범위·합칠지 따로 둘지 판단은 `deploy/PORTS.md` — 포트를 새로 만들 때 거기 줄을 먼저 쓴다.
 agent-mcp 는 뷰어 API 와 일부러 뗐다 — 외부 에이전트의 호출량이 뷰어 검색을 느리게 하면 안 된다.
 **LLM 을 부르지 않는다** — 생각은 연결한 사람의 에이전트가 하고(토큰도 그쪽), 이 서버는 읽기 전용 도구
-/ 8774 resume-clinic(이력서 첨삭 관리 — 수집·판정이 잘 도나, 왜 그렇게 정했나: 상태·흐름·연도판·주간 감사·항목별 결정 기록. `servers/resume_clinic/`, 127.0.0.1 만)
 (공고·회사 브리핑·기술·외주 단가·직군별 현실 점검·연봉 시세)와 절차 프롬프트(현실 점검·적합도·지원서 작성→검토→ATS·면접·단가 협상)만 준다.
 현실 점검(`market_check`)은 지원서를 쓰기 전에 "이 학력·지역·연차로 그 직군 문이 얼마나 열려 있나"를 직군끼리 견준다 —
 ai-job-search 쪽 `/reality` 와 평가 관문이 이걸 부른다.

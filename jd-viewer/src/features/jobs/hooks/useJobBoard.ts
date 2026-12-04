@@ -14,7 +14,13 @@ import { useJob, useJobPage, useJobsApiAvailable } from './useJobsApi'
  * 화면 위 헤더가 어느 탭에서든 '전체 N건 · 필터 M건' 을 보여주므로 잡 리스트 페이지
  * 안에 둘 수 없다. app/providers.tsx 가 한 번 만들어 헤더와 JobsPage 가 같이 읽는다.
  */
-export function useJobBoard() {
+export interface JobBoardOptions {
+  /** 맞춤순(관심 분야+이력서) — API 모드에서는 서버가, 파일 모드에서는 rankOf 로 화면이 줄 세운다 */
+  fit?: boolean
+  rankOf?: (key: string) => number | undefined
+}
+
+export function useJobBoard(opts: JobBoardOptions = {}) {
   // 공고 API 가 있으면 목록·칩 건수·상세를 DB 에서 받는다. 없는 배포에서만
   // 예전처럼 공고 전량 파일(184MB)을 받아 화면에서 거른다.
   const api = useJobsApiAvailable()
@@ -80,9 +86,18 @@ export function useJobBoard() {
   }
   // 목록 탭이 아니어도 받는다 — 헤더의 전체·필터 건수가 이 응답에서 온다(한 쪽 20건,
   // gzip 8KB 남짓. 예전에는 어느 탭에서든 184MB 를 받았다).
-  const remote = useJobPage(view, semanticOn, apiPage, apiMode)
+  // 검색어가 있으면 검색 관련도 순서가 이긴다 — 맞춤순은 검색어 없이 볼 때만
+  const fitOn = !!opts.fit && !view.query && view.closed === 'hide'
+  const remote = useJobPage(view, semanticOn, apiPage, apiMode, fitOn)
 
-  const localFiltered = useMemo(() => (apiMode ? [] : applyFilter(jobs, view)), [apiMode, jobs, view])
+  const rankOf = opts.rankOf
+  const localFiltered = useMemo(() => {
+    if (apiMode) return []
+    const list = applyFilter(jobs, view)
+    if (!fitOn || !rankOf) return list
+    const r = (j: Job) => rankOf(jobKey(j)) ?? Number.MAX_SAFE_INTEGER
+    return [...list].sort((a, b) => r(a) - r(b))
+  }, [apiMode, jobs, view, fitOn, rankOf])
 
   // 의미 검색이 돌 때는 API 가 매긴 관련도 순서가 결과의 핵심이라 그대로 따른다.
   // API 는 url 만 돌려주므로 여기서 실제 Job 으로 되돌린다.
@@ -103,6 +118,7 @@ export function useJobBoard() {
     apiMode,
     detail,
     isJobList,
+    fitOn,
     filter,
     setFilter,
     semantic,

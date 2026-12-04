@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 import { CompanyMark } from '../../../components/ui'
 import { onLinkClick } from '../../../utils/navigation'
-import { paths } from '../../../utils/urls'
 import type { HomeBoard, HomeCompany, HomeJob } from '../api'
 import { ddayLabel, shortTitle } from '../utils'
 
@@ -113,7 +113,7 @@ function HotCompany({ c, job, family, onOpen }: { c: HomeCompany; job?: HomeJob;
 }
 
 // 직무 탭은 회사의 직무 묶음(roles)으로, 규모 탭은 회사 규모로 가른다 — 주목순 회사 목록 그대로.
-const TABS: { key: string; label: string; note: string; test: (c: HomeCompany) => boolean }[] = [
+const BASE_TABS: { key: string; label: string; note: string; test: (c: HomeCompany) => boolean }[] = [
   { key: 'be', label: '서버·백엔드', note: '추천직무', test: (c) => c.roles.includes('백엔드') },
   { key: 'ai', label: 'AI·ML', note: '추천직무', test: (c) => c.roles.includes('AI/ML') },
   { key: 'sec', label: '보안', note: '추천직무', test: (c) => c.roles.includes('보안') },
@@ -122,10 +122,19 @@ const TABS: { key: string; label: string; note: string; test: (c: HomeCompany) =
 const PER = 6
 
 function RoleBoard({ cos, onOpen }: { cos: HomeCompany[]; onOpen: (slug: string) => void }) {
-  const [tab, setTab] = useState(TABS[0].key)
+  const pref = usePreferences()
+  // 관심 직군이 있으면 그 직군 탭을 앞에 세운다(기본 탭과 겹치는 것은 '내 관심'으로 바꿔 단다).
+  const mine = pref.active && pref.prefs ? pref.prefs.roles : []
+  const TABS = [
+    ...mine.map((r) => ({ key: `my-${r}`, label: r, note: '내 관심', test: (c: HomeCompany) => c.roles.includes(r) })),
+    ...BASE_TABS.filter((t) => !mine.some((r) => t.test({ roles: [r] } as HomeCompany) && t.note === '추천직무')),
+  ]
+  const [picked, setTab] = useState<string | null>(null)
+  const tab = picked && TABS.some((x) => x.key === picked) ? picked : TABS[0].key
   const [page, setPage] = useState(0)
   const t = TABS.find((x) => x.key === tab) ?? TABS[0]
-  const list = cos.filter((c) => c.titles.length > 0 && t.test(c))
+  const inTab = cos.filter((c) => c.titles.length > 0 && t.test(c))
+  const list = pref.active ? byFit(inTab, (c) => pref.rankOfCompany(c.slug)) : inTab
   const pages = Math.max(1, Math.ceil(list.length / PER))
   const shown = list.slice((page % pages) * PER, (page % pages) * PER + PER)
   return (
@@ -133,11 +142,11 @@ function RoleBoard({ cos, onOpen }: { cos: HomeCompany[]; onOpen: (slug: string)
       <div className="flex items-center justify-between gap-3">
         <h3 className="mt-1 text-lg font-medium leading-[26px] tracking-[-0.18px] text-[#272727]">실시간 직무별 인기공고</h3>
         <a
-          href={paths.jobs()}
-          onClick={onLinkClick(paths.jobs())}
+          href="/me?tab=prefs"
+          onClick={onLinkClick('/me?tab=prefs')}
           className="shrink-0 h-[30px] px-[14px] rounded bg-(--color-accent) text-[13px] font-medium leading-[30px] text-white hover:bg-(--color-accent-deep)"
         >
-          + 관심 기술 설정하기
+          {pref.prefs && (pref.prefs.roles.length || pref.prefs.stacks.length) ? '관심 분야 바꾸기' : '+ 관심 분야 설정하기'}
         </a>
       </div>
       <div role="tablist" className="mt-4 flex gap-2 overflow-x-auto no-scrollbar">

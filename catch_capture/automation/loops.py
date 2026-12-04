@@ -93,6 +93,10 @@ REGISTRY: list[Loop] = [
          ["jd-viewer/public/alba.json"],
          note="새 공고는 회차(cycle-alba)가 받고 여기는 마감만 본다. 목록은 당근 사이트맵만 다시 받는다. "
               "alba.lock 을 못 잡으면 건너뛴다."),
+    Loop("alba-alert", "새 컴퓨터 알바 웹 푸시", "task", "windows", "30분마다(albacheck 뒤) — 아직 미등록", 1,
+         "cd backend && python -m app.features.integrations.alba_alert",
+         note="회원이 고른 지역·분야의 새 알바를 웹 푸시로 보낸다(기본 꺼짐, 회원이 켠다). 기준 시각은 "
+              "app_integration.last_sync_at — 처음 회차는 기준만 잡는다. --dry-run 으로 대상만 본다. 023 마이그레이션 필요."),
     Loop("publisher", "소셜 자동 발행", "launchd", "mac", "5분마다 tick(12:30·19:30 슬롯)", 24,
          "com.jobseeker.publisher → python -m publish.daemon tick", [],
          note="design-lab/SOCIAL.md. autopublish.live 가 꺼져 있으면 연습 발행만."),
@@ -100,13 +104,13 @@ REGISTRY: list[Loop] = [
     Loop("stats", "통계 대시보드 8765", "launchd", "mac", "상주(KeepAlive)", 0, "com.jobseeker.stats → servers.stats.server"),
     Loop("search", "뷰어 API 8771", "launchd", "mac", "상주(KeepAlive)", 0, "com.jobseeker.search → backend: python -m app.main"),
     Loop("collect", "방문 수집 8772", "launchd", "mac", "상주(KeepAlive)", 0, "com.jobseeker.collect → servers.collect.server"),
+    Loop("recsys", "추천 품질 콘솔 8773", "launchd", "mac", "상주(KeepAlive)", 0, "com.jobseeker.recsys → servers.recsys.server",
+         note="ML·데이터 담당용. 판정(labels.jsonl)을 쓰므로 127.0.0.1 바인드, 터널로 공개하지 않는다."),
 
     # ── 크롤 한 회차 안의 단계(차례대로) ──────────────────────────────
     Loop("cycle-jobs", "채용 공고 수집·통합", "cycle", "mac", "회차마다", 3,
          "automation.crawl_all run_foreground → pipeline.aggregate", ["jd-viewer/public/all_jobs_enriched.json"]),
     Loop("cycle-blog", "기술 블로그", "cycle", "mac", "회차마다(마지막 키워드)", 6,
-    Loop("recsys", "추천 품질 콘솔 8773", "launchd", "mac", "상주(KeepAlive)", 0, "com.jobseeker.recsys → servers.recsys.server",
-         note="ML·데이터 담당용. 판정(labels.jsonl)을 쓰므로 127.0.0.1 바인드, 터널로 공개하지 않는다."),
          "crawlers.crawl_techblog_graph", ["jd-viewer/public/tech_blogs.json"], note="--no-blog 로 끈다."),
     Loop("cycle-freelance", "외주·프리 프로젝트", "cycle", "mac", "회차마다(마지막 키워드)", 6,
          "crawlers.crawl_freelance", ["jd-viewer/public/freelance.json"], note="--no-freelance 로 끈다."),
@@ -187,10 +191,6 @@ REGISTRY: list[Loop] = [
              "jd-viewer/public/lectures lecture-engine/state lecture-engine/series.json lecture-engine/paths.json 만, git add -A 금지). 커밋한 뒤 "
              "`python lecture-engine/clean.py --apply` 로 노트를 DB 에 저장하고 끝난 강의의 영상·장면 이미지를 지운다(빼먹지 않는다). 푸시하지 않는다. "
              "무엇을 했는지 한두 줄로 보고한다.")),
-    # 직무 역설계 — 공고 한 줄 한 줄이 왜 필요하고 실제로 무슨 일인지. 회사 발표 영상은 강의 노트의 fetch.py 로 자막을 읽는다.
-    Loop("role-engine", "직무 역설계(공고 풀이)", "claude-loop", "any", "일꾼 3개 · 1분 쉬고 바로(repeat)", 72,
-         "python -m automation.loops repeat role-engine --every 1m --workers 3",
-         ["engine/roles/state/LOG.md", "jd-viewer/public/roles/index.json"],
     # 움직이는 코테 풀이 — 자료구조·알고리즘 한 주제씩(Java 가 한 줄씩 실행되며 그림이 바뀌는 화면 + 유형·대표 문제 분석).
     # 2026-12-03 사용자: "분석해서 loop로 돌려서 계속 넣어주라". 커밋은 하지 않는다(사용자가 말할 때만).
     Loop("algo-engine", "움직이는 코테 풀이", "claude-loop", "any", "1분 쉬고 바로(repeat)", 24,
@@ -207,6 +207,10 @@ REGISTRY: list[Loop] = [
              "분석은 직접 쓰며, 풀이는 solutions/<id>/ + examples.json 으로 예제를 통과시킨다. `python algo-engine/build.py <key>` → "
              "`python algo-engine/validate.py --only <key>` PASS → 전 주제 validate·tsc·eslint 새 오류 없음 → 뷰어가 떠 있으면 Playwright 로 "
              "1512×812·390×844 화면을 직접 본다. 끝나면 QUEUE.md [x]·LOG.md 한 줄. 커밋·푸시하지 않는다. 무엇을 했는지 한두 줄로 보고한다.")),
+    # 직무 역설계 — 공고 한 줄 한 줄이 왜 필요하고 실제로 무슨 일인지. 회사 발표 영상은 강의 노트의 fetch.py 로 자막을 읽는다.
+    Loop("role-engine", "직무 역설계(공고 풀이)", "claude-loop", "any", "일꾼 3개 · 1분 쉬고 바로(repeat)", 72,
+         "python -m automation.loops repeat role-engine --every 1m --workers 3",
+         ["engine/roles/state/LOG.md", "jd-viewer/public/roles/index.json"],
          check="python engine/roles/validate.py --gaps",
          owns=["jd-viewer/public/roles/", "engine/roles/state/"],
          # 회차 뒤: 줄이 전부 기존 풀이에 있는 새 공고를 Claude 없이 이어 붙이고(relink) → DB 로 옮긴다.
@@ -256,26 +260,6 @@ REGISTRY: list[Loop] = [
              "validate.py 가 통과하면 hw-engine/state/models/LOG.md 에 한 단락, STATE.md 를 갱신하고 "
              "docs(hardware) 로 커밋한다. 푸시는 하지 않는다. 무엇을 했는지 한두 줄로 보고한다."
              + _lane(HW_MODELS_OWNS, HW_REQUESTS))),
-    # AI 데이터센터 — 회사별 칩 수·금액·시장 조사. 매출·설비투자는 분기마다 바뀌어 90일이면 다시 본다.
-    Loop("hw-datacenter", "AI 데이터센터·실무자 이야기", "claude-loop", "any", "분기 실적 뒤(주 1회면 충분)", 24 * 90,
-         "/loop <prompt>", ["jd-viewer/public/hardware/datacenter.json", "jd-viewer/public/hardware/notes.json"],
-         check="python -X utf8 hw-engine/validate.py --gaps", owns=HW_DC_OWNS, backlog="hw_datacenter",
-         prompt=(
-             "AI 데이터센터 레인 한 사이클: hw-engine/PROMPT.md 의 'AI 데이터센터 레인' 규칙 1~6 을 따른다. "
-             "상태는 hw-engine/state/datacenter/STATE.md 에서 읽는다. 일감은 validate.py --gaps 의 10번이다 — "
-             "확인 90일 넘은 섹션 → 1년 넘은 가동 데이터센터 → H100 환산이 빠진 회사 순으로 한 사이클 3~5개를 새 공시·보도로 바꾼다. 10번이 비면 11번(실무자 이야기 notes.json — 이야기가 없는 고성능 카드, 반년 넘은 이야기)을 한다: GitHub 토론·Puget·Hugging Face·제조사 문서처럼 읽고 링크할 수 있는 곳만, Reddit 은 robots.txt 가 막아 쓰지 않는다, 원문은 옮기지 말고 요약하며 핵심 숫자는 원문과 대조한다. "
-             "숫자마다 출처 URL 과 공식·추정·계획 구분, 원문을 못 연 숫자는 넣지 않는다, 겹치는 행은 in_total:false, "
-             "공식 사양이 없는 칩은 ratios 에 넣지 않는다. 고친 섹션의 checked 날짜를 오늘로. validate.py 가 통과하면 "
-             "state/datacenter/LOG.md 에 한 단락, STATE.md 를 갱신하고 docs(hardware) 로 커밋한다. 푸시는 하지 않는다. "
-             "무엇을 했는지 한두 줄로 보고한다."
-             + _lane(HW_DC_OWNS, HW_REQUESTS))),
-    # 인스타 키우기 — 알고리즘·경쟁 계정을 주마다 다시 보고 design-lab/GROWTH.md 를 고친다. 발행은 하지 않는다.
-    Loop("insta-growth", "인스타 키우기 조사", "claude-loop", "any", "주 1회", 24 * 8,
-         "/loop <prompt>", ["design-lab/GROWTH.md", "design-lab/planning/01-research/README.md"],
-         owns=["design-lab/GROWTH.md", "design-lab/planning/01-research/"],
-         prompt=(
-             "인스타 키우기 조사 한 사이클: design-lab/GROWTH.md 를 읽고, 지난 조사 뒤에 나온 인스타그램 공식 발표"
-             "(about.instagram.com·creators.instagram.com·Adam Mosseri)와 데이터 리포트(Buffer·Later·Hootsuite·Sprout)를 "
     # 3D 모양 — 제품의 2D 공식 자료(치수 도면·사양표·정면/측면 사진)를 읽고 숫자로 옮긴다. 조립 화면 3D 가 그 숫자로
     # 제품 모양을 깎는다(hw-engine/3D.md). 이미지·메시는 싣지 않는다. 렌더러가 못 그리는 모양은 REQUESTS 로 되먹인다.
     Loop("hw-3d", "PC 하드웨어 — 3D 모양", "claude-loop", "any", "30분마다(repeat)", 72,
@@ -308,6 +292,26 @@ REGISTRY: list[Loop] = [
              "받기를 막은 곳(403·봇 차단)은 우회하지 않는다. 사진이 없는 방향을 지어내거나 AI 로 만든 그림을 사진으로 넣지 않는다. "
              "새 방향이 채워진 제품은 `collect.py pick` 뒤 `python -X utf8 hw-engine/ai3d/run.py <제품 id> --fit <가장 긴 공식 치수 mm>` 를 돌린다(ComfyUI 가 바쁘면 다음 회차로). "
              "사진·3D·렌더는 catch_capture/var/ 에만 두고 커밋하지 않는다 — 커밋할 것이 없으면 커밋하지 않는다. 무엇을 모았는지(제품·방향·출처) 한두 줄로 보고한다.")),
+    # AI 데이터센터 — 회사별 칩 수·금액·시장 조사. 매출·설비투자는 분기마다 바뀌어 90일이면 다시 본다.
+    Loop("hw-datacenter", "AI 데이터센터·실무자 이야기", "claude-loop", "any", "분기 실적 뒤(주 1회면 충분)", 24 * 90,
+         "/loop <prompt>", ["jd-viewer/public/hardware/datacenter.json", "jd-viewer/public/hardware/notes.json"],
+         check="python -X utf8 hw-engine/validate.py --gaps", owns=HW_DC_OWNS, backlog="hw_datacenter",
+         prompt=(
+             "AI 데이터센터 레인 한 사이클: hw-engine/PROMPT.md 의 'AI 데이터센터 레인' 규칙 1~6 을 따른다. "
+             "상태는 hw-engine/state/datacenter/STATE.md 에서 읽는다. 일감은 validate.py --gaps 의 10번이다 — "
+             "확인 90일 넘은 섹션 → 1년 넘은 가동 데이터센터 → H100 환산이 빠진 회사 순으로 한 사이클 3~5개를 새 공시·보도로 바꾼다. 10번이 비면 11번(실무자 이야기 notes.json — 이야기가 없는 고성능 카드, 반년 넘은 이야기)을 한다: GitHub 토론·Puget·Hugging Face·제조사 문서처럼 읽고 링크할 수 있는 곳만, Reddit 은 robots.txt 가 막아 쓰지 않는다, 원문은 옮기지 말고 요약하며 핵심 숫자는 원문과 대조한다. "
+             "숫자마다 출처 URL 과 공식·추정·계획 구분, 원문을 못 연 숫자는 넣지 않는다, 겹치는 행은 in_total:false, "
+             "공식 사양이 없는 칩은 ratios 에 넣지 않는다. 고친 섹션의 checked 날짜를 오늘로. validate.py 가 통과하면 "
+             "state/datacenter/LOG.md 에 한 단락, STATE.md 를 갱신하고 docs(hardware) 로 커밋한다. 푸시는 하지 않는다. "
+             "무엇을 했는지 한두 줄로 보고한다."
+             + _lane(HW_DC_OWNS, HW_REQUESTS))),
+    # 인스타 키우기 — 알고리즘·경쟁 계정을 주마다 다시 보고 design-lab/GROWTH.md 를 고친다. 발행은 하지 않는다.
+    Loop("insta-growth", "인스타 키우기 조사", "claude-loop", "any", "주 1회", 24 * 8,
+         "/loop <prompt>", ["design-lab/GROWTH.md", "design-lab/planning/01-research/README.md"],
+         owns=["design-lab/GROWTH.md", "design-lab/planning/01-research/"],
+         prompt=(
+             "인스타 키우기 조사 한 사이클: design-lab/GROWTH.md 를 읽고, 지난 조사 뒤에 나온 인스타그램 공식 발표"
+             "(about.instagram.com·creators.instagram.com·Adam Mosseri)와 데이터 리포트(Buffer·Later·Hootsuite·Sprout)를 "
              "웹에서 찾는다. 경쟁 계정(@catch.job·@wantedjobs.kr·@codeit_kr 등) 프로필에서 새 시리즈·하이라이트·형식을 본다. "
              "모든 주장에 출처 URL, 추측 금지. 규칙이 바뀌었으면 본문을 고치고 '바뀐 것' 맨 위에 날짜와 한 단락을 더한다. "
              "다음 주에 만들 콘텐츠 후보 3개(데이터 출처와 사진 사용권까지)를 같은 단락에 적는다. "

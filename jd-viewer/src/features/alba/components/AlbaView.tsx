@@ -1,9 +1,12 @@
 import { useMemo, useState } from 'react'
+import { ApplyButton } from '../../account/components/ApplyButton'
+import { rememberLeave } from '../../account/utils/pendingApply'
 import { usePaged, PAGE_SIZE_DENSE as PAGE_SIZE } from '../../../hooks/usePaged'
 import { EmptyState, ErrorState, Loader } from '../../../components/ui'
 import { Pager } from '../../../components/Pager'
 import { SiteFooter } from '../../../components/SiteFooter'
 import { absUrl, useSeo } from '../../../utils/seo'
+import { useRoute, useSetQuery } from '../../../utils/navigation'
 import { paths, TAB_SEO } from '../../../utils/urls'
 import { useAlba } from '../hooks/useAlba'
 import {
@@ -44,6 +47,11 @@ export function AlbaView() {
   const srcCount = useMemo(() => countBy(posts, 'source', f), [posts, f])
   const openN = useMemo(() => posts.filter((p) => p.status === 'open').length, [posts])
   const paged = usePaged(shown, PAGE_SIZE)
+  // `/alba?id=<공고 id>` — 그 공고를 맨 위에 고정해 보여 준다(새 알바 알림·메시지함·직접 링크가 쓴다).
+  const route = useRoute()
+  const setQuery = useSetQuery()
+  const pinId = route.query.get('id')
+  const pinned = useMemo(() => (pinId ? (posts.find((p) => p.id === pinId) ?? null) : null), [posts, pinId])
 
   if (loading) return <Loader label="컴퓨터 알바 불러오는 중…" />
   if (error)
@@ -124,6 +132,22 @@ export function AlbaView() {
             ))}
           </div>
 
+          {pinId && (
+            <div className="mt-[23px] rounded-xl border-2 border-(--color-navy) px-3">
+              <div className="flex items-center justify-between gap-3 pt-3 text-sm">
+                <span className="font-bold text-(--color-navy)">{pinned ? '찾는 공고' : '공고를 찾지 못했어요(내려갔거나 주소가 달라요)'}</span>
+                <button type="button" onClick={() => setQuery('id', null)} className="text-[#666] underline underline-offset-2">
+                  전체 목록 보기
+                </button>
+              </div>
+              {pinned && (
+                <ul>
+                  <AlbaRow p={pinned} labels={data.source_labels} />
+                </ul>
+              )}
+            </div>
+          )}
+
           {shown.length === 0 ? (
             <EmptyState title="조건에 맞는 공고가 없습니다" hint="다른 분류나 지역을 골라 보세요." />
           ) : (
@@ -196,14 +220,19 @@ function AlbaRow({ p, labels }: { p: AlbaPost; labels?: AlbaData['source_labels'
       <div className="md:w-[170px] md:shrink-0 md:text-right">
         <div className={'text-base font-bold leading-6 ' + (p.pay?.amount ? 'text-(--color-accent)' : 'text-[#999] font-medium')}>{payLabel(p.pay, src)}</div>
       </div>
-      <a
-        href={p.url}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        className="md:w-[120px] md:shrink-0 text-sm font-medium text-[#272727] underline-offset-2 hover:underline md:text-right"
-      >
-        원문에서 보기 ↗
-      </a>
+      <div className="flex items-center gap-3 md:w-[120px] md:shrink-0 md:flex-col md:items-end md:gap-2">
+        <a
+          href={p.url}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          onClick={() => rememberLeave({ kind: 'alba', refId: p.id, title: p.title, url: p.url })}
+          className="text-sm font-medium text-[#272727] underline-offset-2 hover:underline md:text-right"
+        >
+          원문에서 지원 ↗
+        </a>
+        {/* 원문에서 지원했다면 내 정보에 담아 단계·이력서를 기록한다. */}
+        <ApplyButton kind="alba" refId={p.id} title={p.title} url={p.url} />
+      </div>
     </li>
   )
 }

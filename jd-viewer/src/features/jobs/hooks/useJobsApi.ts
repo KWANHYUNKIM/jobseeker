@@ -41,15 +41,16 @@ const DEBOUNCE_MS = 200
  * "지금 로딩 중인가" 는 상태로 따로 두지 않고, 마지막 응답이 **어느 질의의 답인가**
  * 로 계산한다. effect 안에서 곧바로 loading 을 켜면 렌더가 한 번 더 돈다.
  */
-export function useJobPage(filter: FilterState, semantic: boolean, page: number, enabled: boolean): PageState {
-  const qs = toParams(filter, semantic, page).toString()
+export function useJobPage(filter: FilterState, semantic: boolean, page: number, enabled: boolean, fit = false): PageState {
+  // 맞춤순이면 같은 질의라도 다른 응답이다 — 키에 표시를 붙여 캐시·로딩 판정이 섞이지 않게
+  const qs = toParams(filter, semantic, page).toString() + (fit ? '#fit' : '')
   const [done, setDone] = useState<{ qs: string; data: JobPage; error: string | null } | null>(null)
 
   useEffect(() => {
     if (!enabled) return
     const ac = new AbortController()
     const timer = setTimeout(() => {
-      fetchJobPage(qs, ac.signal)
+      fetchJobPage(qs.replace(/#fit$/, ''), ac.signal, fit)
         .then((data) => setDone({ qs, data, error: null }))
         .catch((e) => {
           if (e.name === 'AbortError') return // 뒤 요청이 이어받는다
@@ -60,7 +61,7 @@ export function useJobPage(filter: FilterState, semantic: boolean, page: number,
       clearTimeout(timer)
       ac.abort()
     }
-  }, [qs, enabled])
+  }, [qs, enabled, fit])
 
   return {
     ...(done?.data ?? EMPTY_PAGE),

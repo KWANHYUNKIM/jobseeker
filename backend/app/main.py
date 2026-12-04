@@ -19,6 +19,9 @@ from fastapi.middleware.gzip import GZipMiddleware
 
 from app.core import exceptions
 from app.core.config import settings
+from app.features.account import router as account
+from app.features.messages import router as messages   # 메시지함 — 받은 연락·알림 모음
+from app.features.integrations import router as integrations   # 회원 연동(Gmail·카카오톡 알림) — 켜기/끄기/해제
 from app.features.careers.router import router as careers_router
 from app.features.companies.router import router as companies_router
 from app.features.company_facts.router import router as company_facts_router
@@ -34,7 +37,7 @@ from app.features.similar.router import router as similar_router
 
 ROUTERS = [health_router, jobs_router, search_router, similar_router, companies_router,
            posts_router, freelance_router, hardware_router, docs_router, home_router, careers_router,
-           company_facts_router]
+           company_facts_router, account.router, integrations.router, messages.router]
 
 
 def create_app() -> FastAPI:
@@ -51,6 +54,8 @@ def create_app() -> FastAPI:
                        allow_headers=["X-Careers-Key"])   # 커리어 후기 원문 열쇠(features/careers)
     app.add_middleware(GZipMiddleware, minimum_size=2048)
     exceptions.install(app)
+    account.install(app)        # 401/403/429 + /api/account/* CSRF·no-store 미들웨어 — 회원 기능만 쓴다
+    integrations.install(app)   # 키가 없는 연동을 열면 503
     for r in ROUTERS:
         app.include_router(r)
 
@@ -94,6 +99,15 @@ def run() -> int:
     except Exception as e:                                          # noqa: BLE001
         # 죽지 않는다 — DB 가 살아나면 그대로 답한다. 그동안 뷰어는 정적 파일로 물러선다.
         print(f"[!] 정본 DB 에 못 붙음({e}). 떠 있되 /api/* 는 503 을 돌려준다.", file=sys.stderr, flush=True)
+    # 간편로그인은 켜짐/꺼짐만 찍는다 — 키·비밀값은 로그에 남기지 않는다(AppSec spec §7.1).
+    from app.features.account import oauth
+    on = set(oauth.enabled())
+    print("[*] 간편로그인: " + " · ".join(f"{oauth.LABELS[p]}: {'켜짐' if p in on else '꺼짐'}"
+                                       for p in oauth.PROVIDERS), flush=True)
+    if args.host not in ("127.0.0.1", "localhost", "::1") and not settings.auth_proxy_secret:
+        # 0.0.0.0 이면 같은 호스트의 아무 프로세스나 127.0.0.1 로 붙어 X-Real-IP 를 꾸밀 수 있다(펜테스트 P1-P2).
+        print("[!] 회원 실패 제한: 8771 이 루프백 밖에도 열려 있다. nginx·serve_viewer 말고는 닿지 않게 하거나 "
+              "AUTH_PROXY_SECRET 을 둘 것", flush=True)
     print(f"[*] 뷰어 API: http://{args.host}:{args.port}/api/jobs  (문서 /api/docs)", flush=True)
     uvicorn.run("app.main:app", host=args.host, port=args.port, workers=args.workers,
                 log_level="warning", access_log=False)
