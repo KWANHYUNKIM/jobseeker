@@ -1,0 +1,498 @@
+{
+  "id": "coupang-catalog-taxonomy-pm",
+  "company": "쿠팡",
+  "role": "카탈로그 Taxonomy 및 데이터 분석 PM",
+  "team": "카탈로그 조직 · Taxonomy 팀",
+  "jobs": ["wanted-396324"],
+  "researched_at": "2026-11-23",
+  "tldr": {
+    "what": "쿠팡의 상품을 어느 칸에 넣을지 정하는 **분류 체계(택소노미 — 카테고리 나무와 속성 목록)**를 고칩니다. 고객이 무엇을 검색하고 어디서 헤매는지 데이터로 보고, 칸을 새로 만들거나 합치고, AI가 상품을 칸에 넣은 결과가 맞는지 검수합니다.[1]",
+    "env": "수십억 개 상품, 하루 수억 건 수정이 오가는 카탈로그 위에서 검색·추천·프로덕트·데이터 사이언스·운영 팀 사이에 섭니다. 분류는 이미 **LLM 분류기 하나**가 대부분 하고, 사람은 기준을 정하고 결과를 검증합니다.[3][4]",
+    "oneline": "코드를 짜는 자리가 아니라 **분류 기준을 정하고 숫자로 설득하는 PM**입니다. 경력 5년 이상·SQL·Python·영어가 문턱입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "고객 행동 데이터를 바탕으로 가설을 도출하고 프로세스를 개선하여, 카탈로그 품질 향상을 위한 아이디어 추진",
+      "short": "검색·클릭·구매 기록에서 '어느 칸이 고객을 헤매게 하나'를 찾아 고칠 거리를 만드는 일.",
+      "why": "카탈로그(상품명·이미지·카테고리·브랜드·사이즈·색상 전부)의 품질은 고객이 검색하고 사기로 마음먹는 데 바로 이어진다고 공고 스스로 설명합니다.[1] 그런데 수십만 셀러가 직접 올리는 3P 상품은 품질이 고르지 않습니다.[1] 어디가 나쁜지 하나하나 볼 수 없으니 **고객이 남긴 행동**으로 먼저 의심 가는 곳을 찾습니다.",
+      "actually": {
+        "intro": "보통 이런 가설이 나옵니다 — 쿠팡이 공개한 내부 지표는 없어서 일반적인 이커머스 분석 방식으로 보였습니다 {추론}.",
+        "items": [
+          "**검색어와 클릭한 카테고리가 어긋난다** — '캠핑의자'를 찾은 사람이 '가구 > 의자'에서 더 많이 산다면 상품이 엉뚱한 칸에 있거나 칸이 둘로 갈려 있다.",
+          "**검색 결과 0건·클릭 없음이 많은 검색어** — 칸이나 속성(예: '접이식')이 없어서 걸러 낼 수 없다.",
+          "**필터를 눌렀다가 바로 푸는 비율** — 속성 값이 비었거나 표기가 제각각('블랙'·'검정'·'BK')이라 필터가 상품을 놓친다.",
+          "**같은 상품이 여러 칸에 흩어짐** — 쿠팡은 중복 상품을 찾아 묶는 일을 카탈로그 품질 과제로 따로 다뤘다.[19]",
+          "가설마다 '고치면 어떤 숫자가 움직이나'(검색 후 클릭률, 구매 전환율)를 먼저 정해 두고, 고친 뒤 비교한다.[18]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "검색어별 '다른 칸 클릭' 비율 (가상 로그 8건, 직접 실행)",
+          "body": "'캠핑의자' 검색 6번 중 클릭 5번, 그중 3번이 '가구' 칸 상품 → 어긋남 0.6. 이런 검색어가 줄 세워지면 칸 구조를 의심할 첫 후보가 됩니다. 출력: ('캠핑의자', 6, 1, 3, 0.6, 2) / ('접이식의자', 2, 0, 1, 0.5, 1)",
+          "lang": "sql",
+          "code": "select query, count(*) searches,\n  sum(clicked_cat is null) no_click,\n  sum(clicked_cat is not null and clicked_cat<>query_cat) other_cat_click,\n  round(1.0*sum(clicked_cat is not null and clicked_cat<>query_cat)\n        /sum(clicked_cat is not null),2) mismatch_rate,\n  sum(bought) orders\nfrom search_log group by query order by searches desc;"
+        }
+      ],
+      "how_far": "로그를 직접 뽑아 가설을 세우고, 바꿀 칸과 기대 효과를 문서로 내는 데까지가 이 자리입니다. 실제 반영(검색 랭킹·화면)은 검색·프로덕트 팀이 합니다.[1] 최소선은 **로그에서 SQL로 이런 표를 혼자 만드는 것** {추론}.",
+      "refs": [1, 18, 19],
+      "study": ["sql-recipe", "kohavi-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "이커머스 업계의 Taxonomy 모범 및 혁신 사례 연구 및 적용",
+      "short": "구글·쇼피파이처럼 분류 체계를 공개한 곳이 칸을 어떻게 나누고 바꾸는지 보고 가져오는 일.",
+      "why": "분류 체계는 처음부터 새로 만들 필요가 없습니다. 공개된 표준이 있고, 다른 회사가 '칸을 어떻게 늘리고 합쳤나'를 글로 남겼습니다. 쿠팡 감독급 공고도 업계 흐름에 맞춰 카탈로그 전략을 세우라고 요구합니다.[3]",
+      "actually": {
+        "intro": "공개된 대표 사례들입니다.",
+        "items": [
+          "**구글 상품 카테고리** — 숫자 ID와 '전자제품 > 통신 > 전화 > 휴대전화'(267) 같은 경로. 상품 하나에 칸 하나, 가장 구체적인 칸을 고르라는 규칙.[13]",
+          "**쇼피파이 표준 택소노미** — 1만 개가 넘는 카테고리와 칸마다 다른 속성 목록, 다른 분류와 잇는 대응표(크로스워크)를 공개 저장소(MIT)로 낸다.[10][12]",
+          "**칸 대신 속성으로 표현하기** — '여성 골프화'를 새 칸으로 두지 않고 '운동화 + 종목=골프 + 성별=여성'으로 본다.[9]",
+          "**나무에서 그물로** — 한 상품이 여러 경로에 놓일 수 있게 트리를 DAG(갈래가 합쳐질 수 있는 구조)로 바꾸려 한다.[10]",
+          "**버전 관리** — 쇼피파이는 분류 체계를 날짜 버전(예: 2024-07)으로 석 달에 한 번까지 낸다. 바꾼 이력이 남아야 다른 시스템이 따라온다.[12]"
+        ]
+      },
+      "how_far": "사례를 요약하는 데서 끝나지 않고 '우리 카탈로그의 어느 칸에 적용하면 무엇이 좋아지나'로 바꿔 제안하는 것이 '적용'입니다 {추론}.",
+      "refs": [3, 9, 10, 12, 13],
+      "study": ["shopify-taxonomy", "google-category", "hedden"]
+    },
+    {
+      "section": "task",
+      "quote": "Taxonomy 관련 의사결정 기준 수립, 구현 및 지속적인 유지 관리",
+      "short": "'이 상품은 어느 칸? 칸을 언제 새로 만드나?'를 누구나 같은 답을 내게 규칙으로 적는 일.",
+      "why": "공고 FAQ의 설명처럼 택소노미는 카테고리 구조를 짜고 데이터 사이의 관계를 정하는 일입니다.[1] 셀러·검수자·AI가 같은 상품을 서로 다른 칸에 넣으면 검색과 필터가 깨집니다. 그래서 **판단을 사람 머리가 아니라 문서와 데이터에** 둡니다.",
+      "actually": {
+        "items": [
+          "**칸 배정 규칙** — '주된 용도 하나로, 가장 구체적인 칸에'(구글 규칙과 같은 방식).[13] 애매한 상품(캠핑·가구 겸용 의자)의 예시를 함께 적는다.",
+          "**칸 신설·통합 기준** — 예: 한 칸에 상품이 너무 많아 필터로도 못 좁히면 나누고, 너무 적으면 합친다 {추론}.",
+          "**속성 사전** — 칸마다 필수 속성, 허용 값 목록('블랙/화이트/…'), 단위. 쇼피파이는 칸마다 다른 속성과 표준 값을 둔다.[10]",
+          "**변경 절차** — 바꾸려면 근거(검색 로그·상품 수)를 내고 검토받는다. 쇼피파이는 변경 요청을 공개 이슈로 받는다.[12]",
+          "**유지 관리** — 새 상품 유형(예: 새 충전 규격)이 생기면 칸·속성을 더한다. 쇼피파이는 'MagSafe 호환' 속성을 추가 후보로 검토한 예를 공개했다.[9]"
+        ]
+      },
+      "how_far": "기준을 정하고 문서·데이터 표로 만드는 책임자입니다. '구현'은 분류 표를 시스템에 넣는 일을 개발 팀과 함께 요구사항으로 내는 데까지로 보입니다 {추론}.",
+      "refs": [1, 9, 10, 12, 13],
+      "study": ["hedden", "rosenfeld-ia", "shopify-taxonomy"]
+    },
+    {
+      "section": "task",
+      "quote": "검색/추천 등 유관 부서와의 협업을 통해 고객 행동 이해도를 증진하고 Taxonomy 개선",
+      "short": "검색·추천 팀이 가진 로그와 모델을 같이 보며 '칸이 검색 결과를 어떻게 망치나'를 찾는 일.",
+      "why": "이 팀의 목표가 고객의 상품 검색 경험을 바꾸는 것이고, 정량 피드백 루프로 검색 편의성을 높인다고 공고가 밝힙니다.[1] 카테고리는 검색 모델이 쓰는 입력이기도 해서, 칸이 틀리면 검색이 아무리 좋아도 엉뚱한 상품이 섞입니다 {추론}.",
+      "actually": {
+        "items": [
+          "검색어를 카테고리로 예측하는 모델(질의 분류)과 상품의 칸이 맞는지 대조한다. 쿠팡은 검색어 이해에 자체 언어 모델(Ko-BERT)을 쓴다고 밝혔다.[5]",
+          "추천에서 '같이 본 상품'이 다른 칸으로 자주 넘어가면, 고객 머릿속에서는 한 칸이라는 신호로 본다 {추론}.",
+          "검색 팀이 실험(A/B)을 돌릴 때 칸 변경을 실험군에 넣어 클릭·구매 차이를 잰다.[18]"
+        ]
+      },
+      "how_far": "모델을 직접 고치지 않습니다. 대신 **칸 변경의 효과를 검색 팀 지표로 증명**할 수 있어야 합니다 {추론}.",
+      "refs": [1, 5, 18],
+      "study": ["kohavi-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "프로덕트 팀과 긴밀히 협업하여 개선 사항 서비스 구현",
+      "short": "정한 분류 변경이 실제 앱·셀러 도구에 들어가도록 요구사항을 쓰고 출시까지 챙기는 일.",
+      "why": "분류 체계는 고객 화면(카테고리 메뉴·필터)과 셀러 등록 화면, 내부 검수 도구 모두에 쓰입니다. 바꿔도 화면에 안 들어가면 소용이 없어서 프로덕트 팀과 붙습니다.[1][6]",
+      "actually": {
+        "items": [
+          "요구사항 문서 — 바뀌는 칸·속성, 옛 칸에 있던 상품을 옮기는 대응표, 화면에서 바뀌는 것.",
+          "옮기기 계획 — 수백만 상품을 한 번에 옮기면 검색이 흔들리니 칸 단위로 나눠 출시한다 {추론}.",
+          "출시 뒤 지표 확인 — 바뀐 칸의 검색 클릭률·필터 사용률을 전후로 비교한다.[18]",
+          "비슷한 쿠팡 카탈로그 운영 공고도 운영 도구의 시스템 요건을 정의하는 일을 PM에게 맡긴다.[6]"
+        ]
+      },
+      "how_far": "코드는 개발자가 씁니다. PM은 '무엇을 왜 바꾸고, 다 됐는지 어떻게 아나'를 정합니다 {추론}.",
+      "refs": [1, 6, 18],
+      "study": ["kohavi-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "다양한 Taxonomy 이니셔티브를 효율적으로 멀티태스킹하고, 엄격한 QA 프로세스를 통해 AI 결과물 검증",
+      "short": "AI가 상품을 칸에 넣고 속성을 뽑은 결과를 표본으로 뽑아 맞는지 재고, 기준 아래면 막는 일.",
+      "why": "쿠팡은 카테고리마다 따로 두던 분류 모델을 **LLM 분류기 하나**로 바꿨고 대부분의 카테고리에서 정밀도가 올랐다고 밝혔습니다.[4] 감독급 공고는 LLM으로 속성 추출·택소노미 자동 분류를 하고 정밀도를 자동으로 추적하라고 요구합니다.[3] 사람이 다 볼 수 없는 규모라 **표본으로 재고 기준을 넘는지 판정**하는 일이 사람 몫으로 남습니다.",
+      "actually": {
+        "intro": "쿠팡은 검수 방법을 공개하지 않았습니다. 같은 일을 하는 다른 회사가 공개한 방식입니다.",
+        "items": [
+          "**문턱으로 나누기** — 월마트는 정확도가 속성별 문턱(보통 90~95% 이상)을 넘는 속성만 바로 카탈로그에 넣고, 나머지는 검증 모델로 한 번 더 본다.[14]",
+          "**자신 없는 것만 사람에게** — 인스타카트는 LLM에게 '이 값이 맞나'를 다시 물어 확신 점수를 매기고, 낮은 것을 사람 검수로 보낸다.[15]",
+          "**정기 표본 검사** — 새로 뽑은 결과 일부를 주기적으로 사람이나 LLM이 확인해 품질이 떨어지는지 본다.[15]",
+          "**계층별로 재기** — 1단계(대분류)는 맞고 3단계(세분류)에서 틀리는 일이 흔하다. 쇼피파이는 단계마다 정밀도·재현율과 '예측을 낸 비율(커버리지)'을 따로 잰다.[11]",
+          "**검수자끼리도 맞추기** — 두 사람이 같은 표본을 보고 얼마나 일치하나(코헨 카파)를 재야 '정답'이 믿을 만하다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "단계별 정확도 · 표본 크기 · 검수자 일치도 (직접 실행)",
+          "body": "가상 5건: 1단계 80% · 2단계 80% · 3단계 40% — 대분류만 보면 좋아 보여도 세분류는 반이 틀린다. 정확도 95% 근처를 ±2%p로 재려면 표본 457건, ±1%p면 1,825건(신뢰 95%, n = 1.96²·p(1−p)/e²).[16] 두 검수자 20건: 일치율 90%인데 우연 일치가 68%라 카파 0.69.",
+          "lang": "python",
+          "code": "import math\nfor p,e in [(0.95,0.02),(0.95,0.01)]:\n    print(p, e, math.ceil(1.96**2*p*(1-p)/e**2))\n# 0.95 0.02 457\n# 0.95 0.01 1825\npo=0.90; pe=0.68\nprint(round((po-pe)/(1-pe),2))  # 0.69"
+        }
+      ],
+      "how_far": "모델을 학습시키지는 않습니다. **정답 기준(무엇이 맞는 칸인가)·표본 설계·통과 문턱**을 정하고, 숫자가 떨어지면 출시를 멈추자고 말할 수 있어야 합니다 {추론}.",
+      "refs": [3, 4, 11, 14, 15, 16, 17],
+      "study": ["nist-sample", "sklearn-kappa", "walmart-llm", "instacart-parse"]
+    },
+    {
+      "section": "task",
+      "quote": "Tech 및 Non-tech 조직 간의 명확하고 효과적인 커뮤니케이션을 주도하여 실행 가능한 인사이트 도출",
+      "short": "엔지니어에게는 정밀도·재현율로, 운영·사업 쪽에는 '고객이 얼마나 덜 헤매나'로 같은 결론을 전하는 일.",
+      "why": "이 팀은 프로덕트·데이터 사이언스·운영을 가로질러 일한다고 공고가 밝힙니다.[1] 감독급 공고에는 한국·중국·미국의 리테일·가격·3P 마켓플레이스·검색·재무 조직이 이해관계자로 나옵니다.[3]",
+      "actually": {
+        "items": [
+          "같은 결과를 두 말로 — '3단계 정밀도 40→70%'를 운영 팀에는 '세분류 검수가 하루 몇 건 줄어드나'로 바꿔 말한다 {추론}.",
+          "'실행 가능한' — 숫자 보고에서 끝내지 않고 '이 칸 두 개를 합치자, 이번 주에'처럼 누가 무엇을 할지로 끝낸다 {추론}.",
+          "대부분 영어로 — 해외 조직과 일해서 문서·회의가 영어다(영문 이력서 요구).[1][3]"
+        ]
+      },
+      "how_far": "기술 용어를 쓰는 사람과 안 쓰는 사람 모두가 같은 결정을 내리게 만드는 게 목표입니다 {추론}.",
+      "refs": [1, 3],
+      "study": []
+    },
+    {
+      "section": "task",
+      "quote": "주니어 팀원 멘토링 및 소규모 프로젝트/워크플로우 조율",
+      "short": "검수·분석을 하는 후배의 일을 나누고 기준을 가르쳐 같은 품질로 돌아가게 하는 일.",
+      "why": "검수 기준은 사람이 바뀌어도 같은 판정이 나와야 합니다. 그래서 기준을 정한 사람이 가르치고 일의 흐름을 조율합니다.[1]",
+      "actually": {
+        "items": [
+          "검수 지침서와 애매한 예시 모음을 만들어 새 팀원이 같은 답을 내게 한다 {추론}.",
+          "검수자 일치도(카파)를 정기적으로 재서 낮은 사람·낮은 칸을 다시 교육한다.[17]",
+          "이니셔티브 여럿을 우선순위로 줄 세워 주니어에게 작은 단위로 나눠 준다 {추론}."
+        ]
+      },
+      "how_far": "팀장 자리가 아니라 '소규모' 조율입니다. 공고 자격요건에도 같은 경험이 따로 적혀 있습니다.[1]",
+      "refs": [1, 17],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "수백만 명 규모의 사용자 기반 프로덕트 조직에서 변화를 주도하고 가치를 창출한 경험이 있으신 분",
+      "short": "사용자가 아주 많은 서비스에서, 내가 바꾼 것이 숫자로 남은 경험이 있어야 한다.",
+      "why": "쿠팡의 상품 커머스 활성 고객은 2025년 4분기 2,460만 명입니다.[8] 칸 하나를 바꿔도 수백만 명의 검색이 달라지므로, 작은 변화도 실험·단계 출시로 다뤄 본 사람을 찾습니다 {추론}.",
+      "actually": {
+        "items": [
+          "이력서에 '무엇을 바꿨고 어떤 지표가 얼마나 움직였나'가 숫자로 있어야 한다 {추론}.",
+          "대규모에서는 작은 차이(전환율 0.1%p)도 돈이 크다 — 그래서 실험으로 확인하는 문화가 생긴다.[18]"
+        ]
+      },
+      "how_far": "개발자라면 대규모 서비스에서 지표를 움직인 프로젝트를 '내가 주도한 부분'으로 설명할 수 있어야 합니다 {추론}.",
+      "refs": [8, 18],
+      "study": ["kohavi-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "정량 분야 학사 학위 (예: 통계, 데이터 과학) 또는 이에 상응하는 경력을 보유하신 분",
+      "short": "통계·데이터 전공이거나, 그만큼 숫자를 다뤄 온 경력이면 된다.",
+      "why": "표본 크기·신뢰구간·실험 해석을 매일 쓰기 때문입니다(업무 6번 예시).[16][18]",
+      "actually": {
+        "items": [
+          "학위가 없어도 '상응하는 경력'으로 대신할 수 있다고 공고가 적었다.[1]",
+          "실제로 쓰는 통계: 비율의 신뢰구간, 표본 크기, 두 집단 비교(A/B), 일치도.[16][17][18]"
+        ]
+      },
+      "level": {
+        "basic": "평균·비율·신뢰구간을 계산하고 말로 설명한다.",
+        "work": "실험 결과의 유의성과 표본 크기를 직접 정한다.",
+        "team": "AI 검수 표본과 통과 문턱을 설계한다 {추론}."
+      },
+      "refs": [1, 16, 17, 18],
+      "study": ["nist-sample", "kohavi-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "이커머스/ 상품 및 분석/ 데이터 과학 분야에서 최소 5년 이상 업무 경력이 있으신 분",
+      "short": "이커머스·상품 분석·데이터 과학 중 하나에서 5년 넘게 일한 사람이어야 한다.",
+      "why": "같은 제목의 이전 공고는 경력 7~18년이었고, 이번 공고는 5~12년입니다.[1][2] 문턱이 조금 내려갔지만 신입 자리는 아닙니다.",
+      "actually": {
+        "items": [
+          "개발자 경력도 '데이터 과학'이나 '상품' 쪽 일을 했다면 셀 수 있다 — 예: 검색·추천 데이터 파이프라인, 상품 데이터 정제 {추론}.",
+          "순수 백엔드 경력만이라면 다음 줄(상품 분석 3년)이 걸린다 {추론}."
+        ]
+      },
+      "how_far": "5년은 최소선입니다. 공고 경력 표기는 5~12년입니다.[1]",
+      "refs": [1, 2],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "상품 분석 분야 경력 최소 3년 이상 및 데이터 기반 인사이트 도출, 가설 수립, 실제 구현을 통해 고위 이해관계자를 설득하고 의사결정을 이끈 경험",
+      "short": "상품 분석 3년 이상, 그리고 분석으로 윗선의 결정을 바꾼 사례가 있어야 한다.",
+      "why": "이 자리는 칸을 바꾸자고 여러 조직을 설득해야 합니다. 분석만 하고 결정이 안 나면 일이 끝나지 않습니다.[1][3]",
+      "actually": {
+        "items": [
+          "'가설 → 분석 → 실제 구현 → 결정' 네 단계가 한 사례 안에 다 있어야 한다는 뜻이다 {추론}.",
+          "면접에서 '그 결정에 반대한 사람은 누구였고 무엇으로 설득했나'를 물을 가능성이 크다 {추론}."
+        ]
+      },
+      "how_far": "상품 분석 3년이 따로 적혀 있어 개발 경력만으로는 채우기 어렵습니다 {추론}.",
+      "refs": [1, 3],
+      "study": ["sql-recipe"]
+    },
+    {
+      "section": "qualification",
+      "quote": "데이터 분석 및 AI 툴 활용을 위한 SQL 및 Python 역량을 보유하신 분",
+      "short": "로그를 SQL로 직접 뽑고, Python으로 표본 계산·AI 결과 비교를 할 수 있어야 한다.",
+      "why": "팀이 최신 AI 툴로 택소노미와 AI 모델에 대한 인사이트를 낸다고 공고가 밝힙니다.[1] 남에게 데이터를 부탁하면 가설 하나에 며칠이 걸립니다 {추론}.",
+      "actually": {
+        "items": [
+          "SQL — 검색·클릭·주문 로그를 검색어·칸별로 묶고(group by), 단계별 전환율을 낸다(업무 1번 예시).",
+          "Python — AI 예측 칸과 정답 칸을 맞춰 단계별 정확도·표본 크기·카파를 계산한다(업무 6번 예시).",
+          "AI 툴 — LLM에게 상품명을 주고 칸·속성을 뽑게 해 보는 시험(프롬프트 바꿔 가며 정확도 비교). 인스타카트는 첫 프롬프트로 '유기농' 속성 정확도 약 95%를 하루 만에 냈다.[15]"
+        ]
+      },
+      "level": {
+        "basic": "group by·join·case when 으로 집계표를 만든다.",
+        "work": "윈도 함수로 기간 비교·순위, Python pandas 로 표본 검수 결과를 정리한다.",
+        "team": "수억 건 로그에서 칸별 지표를 정기적으로 뽑고 LLM 결과 검증을 스크립트로 돌린다 {추론}."
+      },
+      "refs": [1, 15],
+      "study": ["sql-recipe", "pandas-book", "instacart-parse"]
+    },
+    {
+      "section": "qualification",
+      "quote": "원활한 커뮤니케이션 및 타 부서와의 협업 능력을 갖추고, 철저한 QA 테스트에 대한 안목이 있으신 분",
+      "short": "다른 팀과 잘 일하고, 검수에서 '어디를 봐야 틀린 게 나오나'를 아는 사람.",
+      "why": "업무 6번(AI 결과 검증)을 맡을 사람이라서입니다.[1]",
+      "actually": {
+        "items": [
+          "'안목' — 전체 정확도만 보지 않고 민감한 칸(종교·의약품 등)을 따로 본다. 쇼피파이는 전체 지표가 가리는 문제 때문에 민감한 칸의 문턱을 손으로 맞췄다.[11]",
+          "쉬운 상품만 표본에 들어가지 않게 칸별로 나눠 뽑는다(층화 표본) {추론}.",
+          "정답을 만드는 기준 문서가 먼저 있어야 검수 결과가 사람마다 같다.[14]"
+        ]
+      },
+      "how_far": "QA 엔지니어처럼 자동화 테스트를 짜는 게 아니라 **데이터 검수의 설계**입니다 {추론}.",
+      "refs": [1, 11, 14],
+      "study": ["walmart-llm", "instacart-parse"]
+    },
+    {
+      "section": "qualification",
+      "quote": "비즈니스 영어가 가능하신 분",
+      "short": "영어로 문서를 쓰고 회의를 이끌 수 있어야 한다 — 이력서도 영문이다.",
+      "why": "카탈로그 조직의 이해관계자가 한국·중국·미국에 걸쳐 있습니다.[3] 이 공고도 영문 이력서를 요구합니다.[1]",
+      "actually": {
+        "items": [
+          "칸 변경 제안서·실험 결과 보고를 영어로 쓴다 {추론}.",
+          "해외 엔지니어와 정밀도·재현율 같은 지표로 논의한다 {추론}."
+        ]
+      },
+      "how_far": "원어민 수준이 아니라 '업무가 막히지 않는' 수준. 영문 이력서를 직접 쓸 수 있는 정도가 출발점입니다 {추론}.",
+      "refs": [1, 3],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "여러 Cross-functional 팀과의 협업하고, tech / non-tech 조직 간의 간극을 해소할 수 있는 뛰어난 커뮤니케이션 역량을 보유하신 분",
+      "short": "엔지니어와 운영·사업 쪽 사이에서 통역하듯 일해 본 경험이 있어야 한다.",
+      "why": "업무 7번과 같은 요구입니다. 카탈로그는 리테일·3P·검색·재무가 함께 쓰는 데이터입니다.[3]",
+      "actually": {
+        "items": [
+          "운영 팀의 불만('필터가 안 먹어요')을 데이터 문제('속성 값 표기 12가지')로 바꿔 엔지니어에게 전한다 {추론}.",
+          "반대로 모델 지표를 운영 언어(검수 건수·처리 시간)로 바꿔 전한다 {추론}."
+        ]
+      },
+      "how_far": "사례 하나를 '양쪽이 무엇을 다르게 이해했고 무엇으로 맞췄나'로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [3],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "주니어 팀원 멘토링 또는 소규모 팀 내 업무 흐름(Workflow) 조율/관리 경험이 있으신 분",
+      "short": "후배를 가르치거나 작은 팀의 일 흐름을 맡아 본 적이 있어야 한다.",
+      "why": "업무 8번(멘토링·조율)을 맡기 때문입니다.[1]",
+      "actually": {
+        "items": [
+          "공식 직책이 없어도 '신입 온보딩 담당', '검수 지침 작성' 같은 경험을 셀 수 있다 {추론}."
+        ]
+      },
+      "how_far": "'또는'이라 둘 중 하나면 됩니다.[1]",
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "정량 분야(통계학, 데이터 과학 등) 석사 또는 박사 학위를 소지하신 분",
+      "short": "통계·데이터 석박사면 더 좋다 — 실험 설계와 검수 표본을 깊게 다루기 때문.",
+      "why": "자격요건의 학사보다 한 단계 위입니다. 표본 설계·실험 해석을 더 엄격하게 할 수 있는 사람을 반깁니다 {추론}.",
+      "actually": {
+        "items": [
+          "학위 대신 실험 설계·분석을 직접 한 결과물(보고서·발표)로 보여 줄 수도 있다 {추론}."
+        ]
+      },
+      "refs": [1],
+      "study": ["kohavi-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "카탈로그 분야 경험이 있으신 분",
+      "short": "상품 정보(이름·이미지·칸·속성)를 관리·정제해 본 경험이 있으면 좋다.",
+      "why": "카탈로그는 규모가 크고 규칙이 많습니다 — 쿠팡 카탈로그는 수십억 상품과 하루 수억 건 수정을 다룹니다.[3]",
+      "actually": {
+        "items": [
+          "상품 데이터 정제(중복 묶기·속성 표기 맞추기), 셀러 등록 화면, 검수 도구 같은 일이 '카탈로그 경험'이다.[6][19]",
+          "개발자라면 상품 데이터 파이프라인·검색 색인을 만든 경험이 가깝다 {추론}."
+        ]
+      },
+      "refs": [3, 6, 19],
+      "study": ["shopify-taxonomy"]
+    },
+    {
+      "section": "preference",
+      "quote": "이커머스, 온라인 마켓플레이스 또는 수백만 명의 고객에게 디지털 프로덕트를 제공하는 비즈니스 경험이 있으신 분",
+      "short": "오픈마켓처럼 판매자가 많은 곳이나 대규모 서비스에서 일해 봤으면 좋다.",
+      "why": "쿠팡 3P(외부 판매자가 직접 올리는 상품)는 수십만 셀러가 따로 등록해 품질이 고르지 않다고 공고가 설명합니다.[1] 판매자와 고객 양쪽을 모두 생각해 본 경험이 바로 쓰입니다 {추론}.",
+      "actually": {
+        "items": [
+          "칸을 바꾸면 셀러 등록 화면도 바뀐다 — 셀러 쪽 혼란까지 계산해야 한다 {추론}."
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Q- 카탈로그가 정확히 무엇인가요?",
+      "short": "고객이 화면에서 보는 상품 정보 전부 — 이름·대표 이미지·카테고리·브랜드·사이즈·색상.",
+      "why": "공고 FAQ가 직접 답합니다. 고객이 검색하고 구매를 정하는 데 결정적이라 품질이 구매 전환율과 바로 이어진다는 설명입니다.[1]",
+      "actually": {
+        "items": [
+          "같은 쿠팡의 로켓배송 카탈로그 운영 공고도 상품명·대표 이미지·상세 속성·브랜드·카테고리를 카탈로그 품질 범위로 적었다.[6]",
+          "최근에는 상세 페이지의 AI 상품 비교·요약 같은 기능도 이 정보 위에서 만들어진다.[7]"
+        ]
+      },
+      "refs": [1, 6, 7],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Q- Taxonomy가 정확히 무엇인가요?",
+      "short": "상품을 찾기 쉽게 나누는 표준 분류 체계 — 마트의 '식품 > 과일 > 사과' 같은 구역 표.",
+      "why": "FAQ는 이 팀을 카탈로그 데이터의 '도로망과 내비게이션'을 만드는 팀이라고 설명합니다.[1]",
+      "actually": {
+        "items": [
+          "칸(카테고리 나무)과 칸마다의 속성(사이즈·소재…), 그리고 칸 사이의 관계(이 칸 = 저 칸 + 속성)를 함께 정한다.[9][10]",
+          "구글의 공개 분류는 숫자 ID와 '>'로 이은 경로로 칸을 나타낸다.[13]"
+        ]
+      },
+      "refs": [1, 9, 10, 13],
+      "study": ["google-category", "hedden"]
+    },
+    {
+      "section": "preference",
+      "quote": "Q- 쿠팡에서의 마켓플레이스/3P는 무엇인가요?",
+      "short": "외부 판매자가 직접 올려 파는 오픈마켓 — 쿠팡이 사서 파는 1P와 달리 상품 정보가 들쭉날쭉하다.",
+      "why": "FAQ는 3P 비중이 거래액에서 매우 높아서 3P 카탈로그 검수가 플랫폼 신뢰도를 좌우한다고 설명합니다.[1]",
+      "actually": {
+        "items": [
+          "FAQ의 '인스펙터(검수자)' 설명은 3P 상품을 기준에 맞게 고치는 역할이다 — 이 PM은 그 기준을 정하는 쪽이다 {추론}.",
+          "쿠팡 재무 공시는 3P 판매자 서비스를 매출 항목으로 따로 보고한다.[8]"
+        ]
+      },
+      "refs": [1, 8],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "물건 정리·분류 규칙 만드는 걸 좋아하는 사람",
+      "분석 결과로 사람을 설득하는 일이 즐거운 사람[1]",
+      "AI 결과를 그대로 믿지 않고 표본으로 확인하는 습관이 있는 사람[4]",
+      "영어로 일하는 데 거리낌이 없는 사람[1]"
+    ],
+    "hard": [
+      "코드를 짜는 시간이 적다 — 개발 일을 계속하고 싶다면 맞지 않는다 {추론}",
+      "경력 5년·상품 분석 3년 문턱이 있다[1]",
+      "결정이 여러 조직의 합의로 나서 속도가 느릴 수 있다[3]"
+    ]
+  },
+  "interview": [
+    { "q": "'캠핑의자'를 찾은 사람이 가구 칸 상품을 더 많이 산다면, 무엇을 의심하고 무엇으로 확인하겠어요?", "a": "업무 1번 — 행동 데이터에서 가설 세우기.[1]" },
+    { "q": "AI 분류 정확도가 95%라는데, 몇 건을 어떻게 뽑아 확인하겠어요? 대분류만 맞는 경우는요?", "a": "업무 6번 — 표본 크기와 계층별 측정.[11][16]" },
+    { "q": "새 칸을 만들지, 기존 칸에 속성을 더할지 어떻게 정하나요?", "a": "의사결정 기준 — 칸 대신 속성으로 표현하는 사례.[9]" },
+    { "q": "칸 변경이 고객에게 좋았는지 어떻게 증명하나요?", "a": "실험으로 효과 재기.[18]" },
+    { "q": "엔지니어는 정밀도가 올랐다는데 운영 팀은 일이 더 많아졌다고 해요. 어떻게 하겠어요?", "a": "Tech/Non-tech 간극 — 커버리지와 정밀도의 맞바꿈.[11]" }
+  ],
+  "resources": [
+    { "id": "shopify-taxonomy", "title": "Shopify Standard Product Taxonomy (GitHub)", "by": "Shopify · MIT 라이선스", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://github.com/Shopify/product-taxonomy", "why": "실제로 쓰이는 분류 체계의 칸·속성·값·다른 분류 대응표가 파일로 있다. '의사결정 기준'과 '사례 연구' 줄을 위해 직접 열어 보는 본보기." },
+    { "id": "google-category", "title": "Google product category [google_product_category]", "by": "Google Merchant Center 고객센터", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://support.google.com/merchants/answer/6324436", "why": "칸 하나·가장 구체적인 칸이라는 배정 규칙과 숫자 ID 방식. 분류표 전체를 내려받아 볼 수 있다." },
+    { "id": "hedden", "title": "The Accidental Taxonomist, Third Edition", "by": "Heather Hedden · Information Today · 2022", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://books.infotoday.com/Ebooks/489_The-Accidental-Taxonomist-Third-Edition.htm", "why": "택소노미를 처음 맡은 사람을 위한 실무서. 칸 나누기·용어 통제·유지 관리 — '기준 수립과 유지 관리' 줄의 바탕." },
+    { "id": "rosenfeld-ia", "title": "Information Architecture: For the Web and Beyond (4th Edition)", "by": "Louis Rosenfeld · Peter Morville · Jorge Arango · O'Reilly · 2015", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/information-architecture-4th/9781491913529/", "why": "사람이 정보를 찾는 방식에 맞춰 분류·이름 붙이기·탐색을 설계하는 법. 고객 행동으로 칸을 고치는 시각을 준다." },
+    { "id": "kohavi-ko", "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험 (Trustworthy Online Controlled Experiments 한국어판)", "by": "론 코하비 · 다이앤 탕 · 야 쉬 지음, 이기홍 · 김기영 옮김", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf", "why": "칸 변경의 효과를 실험으로 증명하는 법과 지표 고르기. 1장은 저자 사이트에서 무료로 읽을 수 있다." },
+    { "id": "sql-recipe", "title": "데이터 분석을 위한 SQL 레시피", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942290", "why": "사용자 행동 분석·검색 기능 평가·이상 수치 찾기를 SQL로 하는 예제 모음. '고객 행동 데이터' 줄과 SQL 요건을 위해." },
+    { "id": "pandas-book", "title": "파이썬 라이브러리를 활용한 데이터 분석", "by": "웨스 매키니", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EB%A5%BC%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B6%84%EC%84%9D", "why": "pandas 를 만든 사람이 쓴 책. 검수 결과·로그를 Python 으로 정리하는 Python 요건의 기본기." },
+    { "id": "nist-sample", "title": "NIST/SEMATECH e-Handbook — Sample sizes required (비율)", "by": "미국 국립표준기술연구소(NIST)", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://itl.nist.gov/div898/handbook/prc/section2/prc242.htm", "why": "검수 표본을 몇 건 뽑아야 하는지 비율의 표본 크기 계산. AI 결과 QA 설계의 출발점." },
+    { "id": "sklearn-kappa", "title": "scikit-learn · cohen_kappa_score", "by": "scikit-learn 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html", "why": "검수자 둘의 판정이 우연 이상으로 일치하는지 재는 함수. 정답 데이터를 믿을 수 있는지 확인할 때." },
+    { "id": "walmart-llm", "title": "How Walmart uses LLMs to manage its massive product catalogs", "by": "Walmart Global Tech · 2025-05", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html", "why": "속성 추출 LLM과 검증 모델을 나누고 문턱으로 바로 넣을지 가르는 구조. 'AI 결과물 검증' 줄의 실제 예." },
+    { "id": "instacart-parse", "title": "Scaling Catalog Attribute Extraction with Multi-modal LLMs", "by": "Instacart · 2025-08", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://company.instacart.com/tech-innovation/scaling-catalog-attribute-extraction-with-multi-modal-llms", "why": "확신 점수로 사람 검수를 고르고 정기 표본으로 품질을 지키는 방법, 프롬프트별 정확도 비교." }
+  ],
+  "study_path": [
+    { "title": "분류 체계 읽기", "time": "1~2주", "goal": "칸·속성·값·대응표가 무엇이고 칸 배정 규칙을 왜 두는지 설명할 수 있다.", "task": "쇼피파이 분류에서 한 갈래(예: 신발)를 골라 칸 나무와 칸별 속성을 표로 옮기고, 쿠팡에서 같은 갈래를 눌러 보며 다른 점 5가지를 적는다.", "resources": ["shopify-taxonomy", "google-category", "hedden"] },
+    { "title": "행동 로그로 가설 세우기", "time": "2주", "goal": "검색·클릭·구매 로그에서 '칸이 고객을 헤매게 하는' 후보를 SQL로 줄 세울 수 있다.", "task": "가상 검색 로그 1,000건을 만들어 검색어별 무클릭률·다른 칸 클릭 비율을 내고, 상위 3개에 대한 칸 변경 제안서를 한 쪽으로 쓴다.", "resources": ["sql-recipe", "rosenfeld-ia"] },
+    { "title": "AI 결과 검수 설계", "time": "2주", "goal": "표본 크기·계층별 정확도·검수자 일치도로 'AI 분류를 내보내도 되나'를 판정할 수 있다.", "task": "LLM에 상품명 100개를 주고 칸을 고르게 한 뒤, 직접 만든 정답과 비교해 단계별 정확도와 친구 한 명과의 카파를 계산한다.", "resources": ["nist-sample", "sklearn-kappa", "pandas-book", "instacart-parse", "walmart-llm"] },
+    { "title": "효과 증명과 설득", "time": "1~2주", "goal": "칸 변경의 효과를 실험으로 재고, 엔지니어용·운영용 두 가지 말로 보고할 수 있다.", "task": "2단계 제안서에 실험 계획(지표·기간·표본)을 붙이고, 같은 결과를 영어 한 쪽 요약과 운영 팀용 한 쪽 요약으로 나눠 쓴다.", "resources": ["kohavi-ko"] }
+  ],
+  "pay": {
+    "summary": "공고에 연봉 표기는 없다. 집계 사이트 기준 쿠팡(주) 초봉 **약 3,531만원**·평균 **약 5,175만원** — 물류·운영 인력이 섞인 회사 전체 값이라 이 자리(경력 5~12년 PM)와는 거리가 크다",
+    "rows": [
+      { "label": "신입 초봉", "value": "약 3,531만원", "amount": 3531, "basis": "공공데이터 집계", "note": "자소설닷컴 쿠팡 회사 페이지. 기업이 공공데이터에 낸 정보로 계산한 값이고 기준 연도·직군 구분이 없다(사원수 11,657명 기준) [20]" },
+      { "label": "직원 평균 연봉", "value": "약 5,175만원", "amount": 5175, "basis": "공공데이터 집계", "note": "같은 페이지의 평균. 경력직·전 직군이 섞인 값 [20]" },
+      { "label": "직원 평균 연봉 (원티드)", "value": "5,856만원", "amount": 5856, "basis": "공공데이터 집계", "note": "원티드 회사 페이지 표기, 기준일 표기 없음(고용보험 가입 12,261명) [22]" },
+      { "label": "네이버 평균", "value": "약 7,602만원", "amount": 7602, "peer": true, "basis": "공공데이터 집계", "note": "자소설닷컴 같은 방식의 값(초봉 약 5,188만원) [21]" },
+      { "label": "지마켓 평균", "value": "6,032만원", "amount": 6032, "peer": true, "basis": "공공데이터 집계", "note": "원티드 같은 방식의 값 [23]" }
+    ],
+    "how": "쿠팡(주)은 미국 상장사 쿠팡 Inc.의 국내 자회사라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **공시 숫자 없음**. 위 값은 집계 사이트 것이고, 운영·물류 직군이 섞여 개발·PM 경력직 연봉보다 낮게 나올 가능성이 크다 {추론}. 직급과 업무 범위는 후보자 경력으로 정하고 최종 합격 전에 알려 준다고 공고에 적혀 있다 [1]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "근무", "detail": "주 5일 유연근무제" },
+      { "name": "휴가", "detail": "사유 없이 연차 사용" },
+      { "name": "보험", "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원" },
+      { "name": "쇼핑", "detail": "쿠팡 구매금액 5% 캐시백(연 최대 400만원)" },
+      { "name": "건강", "detail": "연 1회 건강검진" },
+      { "name": "상여·경조", "detail": "명절 상여금, 경조금·경조휴가" },
+      { "name": "동호회", "detail": "사내 동호회와 동호회비 지원" },
+      { "name": "배움", "detail": "사내 기술 공유 스터디, 외국어·직무 교육 프로그램" },
+      { "name": "사내 시설", "detail": "휴게 공간, 커피·차·간식, 사내 식당" }
+    ],
+    "note": "이 공고의 '혜택 및 복지' 칸(2026-11) [1]과 쿠팡 채용 사이트의 'Why Coupang' 소개 [24]. 금액이 적힌 것은 공고 칸의 것이고, 채용 사이트는 금액·조건을 적지 않았다. 수습 12주가 있다 [1]."
+  },
+  "location": {
+    "name": "쿠팡 본사 (이스트폴 타워)",
+    "address": "서울특별시 광진구 아차산로 412, 이스트폴 타워 A",
+    "postal": "05050",
+    "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+    "near": "2호선 구의역 [25]",
+    "note": "공고 근무지 표기는 '서울 광진구' [1]. 쿠팡 채용 사이트 서울 근무지에 광진구 구의 사무실(이스트폴 타워)이 있고 [24], 도로명 주소는 같은 회사 다른 공고의 근무지 표기다 [26]. 이 팀 자리가 이 건물인지는 공고에 적혀 있지 않다 {추론}. 이전 같은 제목 공고는 송파구였다 [2]."
+  },
+  "sources": [
+    { "n": 1, "title": "원티드 · [쿠팡] 카탈로그 Taxonomy 및 데이터 분석 PM", "url": "https://www.wanted.co.kr/wd/396324", "kind": "posting", "date": "2026-11", "note": "직무 소개·업무·요건·우대·FAQ·복지·전형" },
+    { "n": 2, "title": "원티드 · [쿠팡] 카탈로그 Taxonomy 및 데이터 분석 PM (이전 공고, 마감)", "url": "https://www.wanted.co.kr/wd/374868", "kind": "posting", "date": "2026-08", "note": "같은 팀·같은 업무, 경력 7~18년, 근무지 송파구" },
+    { "n": 3, "title": "Coupang Careers · Director, Product Management (Catalog)", "url": "https://www.coupang.jobs/kr/jobs/8178960/director-product-management-catalog/", "kind": "posting", "date": "2026-11", "note": "수십억 상품·하루 수억 건 갱신, LLM 속성 추출·자동 택소노미 분류, 정밀도 추적, 한·중·미 이해관계자" },
+    { "n": 4, "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/", "kind": "company", "date": "2024-10", "note": "ML 플랫폼 팀. 카테고리별 모델 → LLM 분류기 하나, 대부분 카테고리에서 정밀도 개선(숫자 미공개), LLM 라벨을 약지도로" },
+    { "n": 5, "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/", "kind": "company", "date": "2023-09", "note": "카탈로그·검색에 ML, 검색어 이해에 Ko-BERT" },
+    { "n": 6, "title": "리멤버 · [쿠팡] 로켓배송 카탈로그 운영 및 프로세스 개선 PM", "url": "https://career.rememberapp.co.kr/job/posting/346276", "kind": "posting", "note": "1P 카탈로그 품질 범위(상품명·대표 이미지·속성·브랜드·카테고리), 운영 도구 요건 정의, 생성형 AI 자동화" },
+    { "n": 7, "title": "바이라인네트워크 · 쿠팡, 상품 탐색·비교 돕는 AI 기능 도입", "url": "https://byline.network/2026/08/07_2928173/", "kind": "news", "date": "2026-08-07" },
+    { "n": 8, "title": "Coupang Announces Results for Fourth Quarter 2025", "url": "https://ir.aboutcoupang.com/news-events/news/news-details/2026/Coupang-Announces-Results-for-Fourth-Quarter-2025/default.aspx", "kind": "company", "date": "2026-02", "note": "상품 커머스 활성 고객 2,460만 명. 3P 판매자 서비스 매출 항목" },
+    { "n": 9, "title": "Shopify Engineering · Beyond classification: How AI agents are evolving Shopify's product taxonomy at scale", "url": "https://shopify.engineering/product-taxonomy-at-scale", "kind": "reference", "date": "2025-10", "note": "칸 = 다른 칸 + 속성(동등성), AI 심사로 후보 거르기, MagSafe 속성 예" },
+    { "n": 10, "title": "Shopify Engineering · Evolution of Product Classification at Shopify", "url": "https://shopify.engineering/evolution-product-classification", "kind": "reference", "date": "2025-05", "note": "1만+ 카테고리, 칸별 속성·표준 값·크로스워크, 트리 → DAG" },
+    { "n": 11, "title": "Shopify Engineering · Using Rich Image and Text Data to Categorize Products at Scale", "url": "https://shopify.engineering/using-rich-image-text-data-categorize-products", "kind": "reference", "date": "2021-09", "note": "단계별 정밀도·재현율·커버리지, 민감 칸 문턱 수동 조정" },
+    { "n": 12, "title": "GitHub · Shopify/product-taxonomy", "url": "https://github.com/Shopify/product-taxonomy", "kind": "reference", "note": "MIT, 날짜 버전·변경 요청 절차" },
+    { "n": 13, "title": "Google Merchant Center · Google product category", "url": "https://support.google.com/merchants/answer/6324436", "kind": "reference", "note": "숫자 ID·경로, 칸 하나·가장 구체적인 칸" },
+    { "n": 14, "title": "Walmart Global Tech · How Walmart uses LLMs to manage its massive product catalogs", "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html", "kind": "reference", "date": "2025-05", "note": "추출·검증 두 모델, 속성별 문턱 90~95%+, 속성별 판정 지침" },
+    { "n": 15, "title": "Instacart · Scaling Catalog Attribute Extraction with Multi-modal LLMs", "url": "https://company.instacart.com/tech-innovation/scaling-catalog-attribute-extraction-with-multi-modal-llms", "kind": "reference", "date": "2025-08", "note": "확신 점수·사람 검수·정기 표본, 첫 프롬프트 약 95%" },
+    { "n": 16, "title": "NIST/SEMATECH e-Handbook · Sample sizes required", "url": "https://itl.nist.gov/div898/handbook/prc/section2/prc242.htm", "kind": "reference", "note": "비율의 표본 크기" },
+    { "n": 17, "title": "scikit-learn · cohen_kappa_score", "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html", "kind": "reference", "note": "평가자 간 일치도" },
+    { "n": 18, "title": "Trustworthy Online Controlled Experiments 한국어판 1장", "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf", "kind": "reference", "note": "온라인 대조 실험으로 변화의 효과 재기" },
+    { "n": 19, "title": "Coupang Engineering · Matching duplicate items to improve catalog quality", "url": "https://medium.com/coupang-engineering/matching-duplicate-items-to-improve-catalog-quality-ca4abc827f94", "kind": "company", "note": "본문은 접근이 막혀(403) 제목·주제만 확인" },
+    { "n": 20, "title": "자소설닷컴 · 쿠팡", "url": "https://jasoseol.com/companies/192", "kind": "reference", "note": "공공데이터 기반 초봉·평균, 기준 연도 없음(검색 결과로 확인)" },
+    { "n": 21, "title": "자소설닷컴 · 네이버", "url": "https://jasoseol.com/companies/511", "kind": "reference", "note": "같은 방식의 비교 값(검색 결과로 확인)" },
+    { "n": 22, "title": "원티드 · 쿠팡 회사 정보", "url": "https://www.wanted.co.kr/company/53", "kind": "reference", "note": "평균연봉·고용보험 가입 인원" },
+    { "n": 23, "title": "원티드 · 지마켓 회사 정보", "url": "https://www.wanted.co.kr/company/373", "kind": "reference", "note": "같은 방식의 비교 값" },
+    { "n": 24, "title": "Coupang Careers · Why Coupang / 서울 근무지", "url": "https://www.coupang.jobs/kr/why-coupang/", "kind": "company", "note": "복지 항목(금액 없음). 서울 근무지 페이지 https://www.coupang.jobs/kr/locations/seoul/ — 광진구 구의 사무실(이스트폴 타워)" },
+    { "n": 25, "title": "아시아경제 · 이스트폴(구의역 KT 부지 개발)과 쿠팡 입주", "url": "https://www.asiae.co.kr/en/article/2025081219080020350", "kind": "news", "date": "2025-08", "note": "구의역 인근, 2025-01 준공, 쿠팡 직원 약 7,000명 입주" },
+    { "n": 26, "title": "원티드 · 쿠팡 공고(근무지 주소 표기)", "url": "https://www.wanted.co.kr/wd/395969", "kind": "posting", "note": "근무지 서울 광진구 아차산로 412, 이스트폴 타워 A" }
+  ],
+  "caveat": "쿠팡은 택소노미 팀의 분류 기준·검수 방법·지표를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 조직의 다른 공고, ML 플랫폼 팀 블로그 두 편뿐이고 팀 발표 영상은 찾지 못했습니다. 검수·분류 방식은 쇼피파이·월마트·인스타카트·구글의 공개 자료로 '보통 이런 것'을 보였습니다. 연봉은 공시 숫자가 없어 집계 사이트 값이고, 자소설닷컴 값은 페이지를 직접 열지 못해 검색 결과에 나온 숫자입니다."
+}
