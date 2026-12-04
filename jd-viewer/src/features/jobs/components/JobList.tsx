@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Job } from '../../../types'
 import { classifyRoles } from '../../../utils/classify'
-import { placeOf, UNKNOWN_REGION } from '../utils/region'
+import { OVERSEAS, placeOf, UNKNOWN_REGION } from '../utils/region'
 import { usePaged, PAGE_SIZE_DENSE as PAGE_SIZE } from '../../../hooks/usePaged'
 import { onLinkClick } from '../../../utils/navigation'
 import { paths } from '../../../utils/urls'
@@ -10,6 +10,7 @@ import { Pager } from '../../../components/Pager'
 import { plainCompany } from '../../../utils/companyName'
 import { daysUntil } from '../utils/recruit'
 import { HiringTestLine } from '../../../components/HiringTests'
+import { estimateWage, man, useWage } from '../utils/wage'
 
 interface Props {
   jobs: Job[]
@@ -39,6 +40,7 @@ export function JobList({ jobs, server, noData }: Props) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const slice = server ? jobs : local.slice
   const stars = useStars()
+  const wage = useWage()
 
   const rows = useMemo(
     () =>
@@ -48,8 +50,10 @@ export function JobList({ jobs, server, noData }: Props) {
         roles: j.roles ?? classifyRoles(j.title, j.tech_stack, j.qualifications || ''),
         place: placeText(j),
         left: j.status === 'closed' ? null : daysUntil(j.deadline_date),
+        // 연봉 추정 — 직종(제목) × 이 공고의 경력 구간 전국 시세, 대기업·중견이면 규모 보정(utils/wage.ts)
+        pay: wage ? estimateWage(wage, { ...j, overseas: j.overseas || (j.place ?? placeOf(j)).region === OVERSEAS }) : null,
       })),
-    [slice],
+    [slice, wage],
   )
 
   if (total === 0 && noData) {
@@ -62,7 +66,7 @@ export function JobList({ jobs, server, noData }: Props) {
   return (
     <div className="flex flex-col">
       <ul>
-        {rows.map(({ job: j, roles, place, left }) => {
+        {rows.map(({ job: j, roles, place, left, pay }) => {
           const to = paths.job(j)
           const hurry = left != null && left >= 0 && left <= HURRY_DAYS
           const key = `${j.site}-${j.pid}`
@@ -100,10 +104,20 @@ export function JobList({ jobs, server, noData }: Props) {
                 </div>
                 <HiringTestLine tests={j.hiring_tests} className="mt-1.5" />
               </div>
-              <ul className="md:w-[200px] md:shrink-0 md:pl-5 flex md:flex-col gap-x-4 gap-y-[3px] text-sm leading-[21px] tracking-[-0.16px] text-[#474747]">
+              <ul className="md:w-[200px] md:shrink-0 md:pl-5 flex flex-wrap md:flex-nowrap md:flex-col gap-x-4 gap-y-[3px] text-sm leading-[21px] tracking-[-0.16px] text-[#474747]">
                 <Meta icon="career">{j.career || '경력 무관'}</Meta>
                 <Meta icon="place">{place || '지역 미표기'}</Meta>
                 <Meta icon="site">{sourceText(j)}</Meta>
+                {pay && (
+                  <Meta
+                    icon="won"
+                    title={`연봉 추정 — 고용노동부 ${pay.year}년 실태조사의 ${pay.occName} · ${pay.careerLabel} 전국 평균${pay.sizeLabel ? `, ${pay.sizeLabel} 규모 보정` : ''}. 이 회사의 실제 연봉이 아닙니다.`}
+                  >
+                    <span className="text-[#999]">추정 </span>
+                    <span className="tabular-nums text-[#272727]">{man(pay.annual)}</span>
+                    <span className="text-[13px] text-[#999]"> · {pay.careerShort}</span>
+                  </Meta>
+                )}
               </ul>
               <Deadline job={j} left={left} hurry={hurry} />
               <div className="hidden md:flex md:w-[50px] md:shrink-0">
@@ -118,9 +132,9 @@ export function JobList({ jobs, server, noData }: Props) {
   )
 }
 
-function Meta({ icon, children }: { icon: 'career' | 'place' | 'site'; children: React.ReactNode }) {
+function Meta({ icon, children, title }: { icon: 'career' | 'place' | 'site' | 'won'; children: React.ReactNode; title?: string }) {
   return (
-    <li className="flex items-center gap-[7px] min-w-0">
+    <li className="flex items-center gap-[7px] min-w-0" title={title}>
       <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#474747" strokeWidth="1.3" aria-hidden className="shrink-0">
         {icon === 'career' && (
           <>
@@ -132,6 +146,12 @@ function Meta({ icon, children }: { icon: 'career' | 'place' | 'site'; children:
           <>
             <path d="M7 12.5s4-3.6 4-6.6a4 4 0 0 0-8 0c0 3 4 6.6 4 6.6Z" />
             <circle cx="7" cy="5.8" r="1.5" />
+          </>
+        )}
+        {icon === 'won' && (
+          <>
+            <circle cx="7" cy="7" r="5.5" />
+            <path d="M4.3 5.2l1.2 4 1.5-3.4 1.5 3.4 1.2-4M4 7h6" strokeLinecap="round" strokeLinejoin="round" />
           </>
         )}
         {icon === 'site' && (
