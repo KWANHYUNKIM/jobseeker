@@ -38,7 +38,12 @@ def list_jobs(q: JobsQuery) -> dict:
     return cached(("jobs", *q.cache_key()), lambda: _list_jobs(q))
 
 
-def _list_jobs(q: JobsQuery) -> dict:
+def list_jobs_ordered(q: JobsQuery, order_ids: list[int]) -> dict:
+    """맞춤순(features/fit) — 사람마다 다른 순서라 캐시하지 않는다. 검색어가 있으면 검색 순서가 이긴다."""
+    return _list_jobs(q, order_ids)
+
+
+def _list_jobs(q: JobsQuery, order_ids: list[int] | None = None) -> dict:
     query = js_trim(q.q)[:MAX_QUERY_CHARS].lower()
     regions = split_multi(q.region)
     params = {
@@ -60,6 +65,9 @@ def _list_jobs(q: JobsQuery) -> dict:
                                      include_closed=q.closed != "hide")
         params.update(sem=True, sem_ids=[int(h["id"]) for h in hits["results"]])
         engines = hits["engines"]
+    elif order_ids and not query:
+        # 맞춤순: 모집중 공고 전부를 순서대로 넘긴다(빠지는 공고 없음 — 순서만 바뀐다)
+        params.update(sem=True, sem_ids=order_ids)
 
     facet_rows, ids, rows, present = repository.list_page(params)
 
