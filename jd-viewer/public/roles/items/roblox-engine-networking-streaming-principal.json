@@ -1,0 +1,831 @@
+{
+  "id": "roblox-engine-networking-streaming-principal",
+  "company": "Roblox",
+  "role": "수석 소프트웨어 엔지니어, 스트리밍(엔진 네트워킹)",
+  "team": "Engine Networking 팀",
+  "jobs": [
+    "ats-greenhouse:roblox:8247322"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Roblox 의 **게임 상태를 모든 플레이어에게 나르는 엔진 네트워크**를 C++ 로 설계하는 수석 자리입니다. 공고는 상태 동기화·예측·대역폭, 클라이언트 예측과 서버 보정·델타 압축·지연 보상, 스레드 안전한 네트워크를 요건으로 적었습니다.[1]",
+    "env": "회사는 2026-07 '클라이언트가 먼저 움직이고 어긋나면 되감아 다시 시뮬레이션하는' Server Authority 를 정식으로 냈고[3][4], 이 기능은 인스턴스 스트리밍(가까운 것만 보내는 구조)과 새 복제 구조 위에 서 있습니다.[3][7] 서버 쪽 되감기 명중 판정은 아직 검토 중입니다.[2][3] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "'수많은 제작자의 게임이 폰에서도 동시에 움직이는 것처럼' 보이게 하는 사람. 게임 엔진·스튜디오에서 8년 이상, 예측·보정·델타·지연 보상을 실제로 만들어 본 경험을 요구합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "qualification",
+      "quote": "A leading engineer with 8+ years of industry experience",
+      "short": "업계 경력 8년 이상, 팀 기술 방향을 이끄는 수석 자리라서.",
+      "why": "공고 제목이 Principal(수석)이고, 같은 회사 엔진 쪽 수석 공고와 기본급 범위가 같습니다.[1][23] 같은 엔진 조직 시니어 C++ 공고는 범위의 위 끝이 이 공고의 아래 끝과 맞닿습니다.[24] 수석은 한 기능보다 여러 팀이 걸친 방향을 정하는 자리로 흔히 설명됩니다.[25]",
+      "actually": {
+        "intro": "이 팀에서 '이끄는 엔지니어'가 실제로 맞닥뜨리는 결정의 예입니다.",
+        "items": [
+          "**구조 바꾸기** — 회사는 Server Authority 의 바탕을 '몇 해 동안 만든 새 복제(replication) 구조'라고 소개했습니다.[7] 옛 구조에서 새 구조로 넘기는 일은 여러 해짜리 과제입니다.",
+          "**공개 순서 정하기** — Server Authority 는 Studio 베타(2025-12) → 클라이언트 베타 → 정식(2026-07, 선택 참여)으로 나왔습니다.[6][2][3]",
+          "**무엇을 아직 안 할지 정하기** — 서버 쪽 되감기 명중 판정은 '아직 없음·검토 중'으로 밝혔습니다.[2][3]",
+          "**제작자에게 설명하기** — 엔지니어가 직접 DevForum 에 설계 글을 쓰고 질문에 답합니다.[2][7]"
+        ]
+      },
+      "how_far": "8년은 최소선입니다.[1] 수석이라면 '왜 이 구조인가, 무엇을 포기했나'를 글로 설득할 수 있어야 하는 것으로 보입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        23,
+        24,
+        25
+      ],
+      "study": [
+        "staffeng",
+        "rbx-sa-deepdive"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experienced with Game networking coming from a Game Engine/Studio.",
+      "short": "게임 엔진이나 게임 스튜디오에서 멀티플레이 네트워크를 직접 만들어 본 사람이어야 해서.",
+      "why": "팀 이름이 Engine Networking Team 이고, 게임 상태를 모든 사람에게 전하는 일을 맡는다고 공고가 밝혔습니다.[1] 회사 엔지니어도 설계 글에서 Quake 3·Overwatch 발표 같은 게임 업계 선례를 바탕으로 꼽았습니다.[2] 웹 서버의 요청·응답과 달리 게임은 1초에 수십 번 상태를 주고받고, 늦은 것은 버립니다.[13][15]",
+      "actually": {
+        "intro": "'게임 네트워킹'에 흔히 들어가는 일입니다(아래는 공개된 다른 회사 사례가 섞여 있습니다).",
+        "items": [
+          "**고정 시간 단위 시뮬레이션** — Overwatch 는 16ms(대회 설정 7ms) 단위 '명령 프레임'으로 서버·클라이언트가 같은 시계를 씁니다.[13] Roblox 도 Server Authority 에서 고정 단계 시뮬레이션을 켭니다(UseFixedSimulation).[3][5]",
+          "**UDP 와 자체 신뢰성 층** — Overwatch 는 모든 게임 데이터를 UDP 로 보내고 필요한 것만 자체 신뢰성 층을 씌웠습니다.[13]",
+          "**누가 주인인가(소유권)** — Roblox 는 원래 서버가 모든 부품을 갖되, 캐릭터 근처의 움직이는 부품은 그 클라이언트에 맡깁니다. 그래서 서버가 클라이언트 물리를 검증할 수 없다고 문서가 밝혔습니다.[11]",
+          "**복제 우선순위** — 새 복제 구조는 플레이어와의 거리로 구역을 나눠 가까운 것을 더 자주 보냅니다.[7]"
+        ]
+      },
+      "how_far": "엔진·스튜디오에서 **멀티플레이를 출시해 본 경험**이 요건입니다.[1] 웹·앱 서버만 해 봤다면 이 줄이 막힙니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        5,
+        7,
+        11,
+        13,
+        15
+      ],
+      "study": [
+        "mp-game-prog-ko",
+        "ow-netcode",
+        "gambetta"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Amazing at systems-level C++ programming and are fascinated by the actual work the CPU does when you use smart pointers, templates, virtual functions, and blocks of memory, both structured and raw",
+      "short": "C++ 의 스마트 포인터·템플릿·가상 함수가 CPU 에서 실제로 무슨 일을 하는지까지 알아야 해서.",
+      "why": "공고의 기술 태그가 C++ 이고 Roblox 엔진은 C++ 로 짜여 같은 빌드가 폰·PC·콘솔에서 돕니다.[1][17] 네트워크 코드는 매 프레임, 물체마다 돌기 때문에 작은 낭비가 곱해집니다.{추론} Server Authority 는 어긋나면 지난 프레임들을 다시 시뮬레이션해서, 지연 100ms 면 평소의 6.25배 일을 할 수 있다고 회사가 밝혔습니다.[2]",
+      "actually": {
+        "intro": "공고가 꼽은 네 가지가 CPU 에서 무엇이 되는지입니다.",
+        "items": [
+          "**스마트 포인터** — shared_ptr 은 복사·소멸 때마다 참조 수를 원자적으로 바꿉니다. 여러 스레드가 같이 쓰면 그 캐시 줄을 서로 빼앗습니다.[26]",
+          "**템플릿** — 형마다 코드가 따로 생깁니다. 빠르지만 실행 파일이 커지고 컴파일이 느려집니다.",
+          "**가상 함수** — 함수 표를 한 번 더 거쳐 부릅니다. 물체 수만 개에 매 프레임 부르면 캐시 실패가 쌓입니다.",
+          "**메모리 덩어리** — Overwatch 는 같은 종류 부품을 주소 순으로 정렬한 배열로 돌려 캐시를 잘 쓰게 했고, 새로 생긴 것은 뒤에 따로 붙였다가 프레임 끝에 합쳤습니다.[13]"
+        ]
+      },
+      "how_far": "**코드 한 줄이 만드는 메모리 접근·원자 연산·분기를 설명하고 프로파일러로 확인할 수 있는 것**까지로 보입니다.{추론} 시니어 C++ 면접 수준의 이동 의미론·스마트 포인터는 기본입니다.",
+      "level": "이 팀",
+      "refs": [
+        1,
+        2,
+        13,
+        17
+      ],
+      "study": [
+        "effective-modern-cpp",
+        "game-engine-arch",
+        "cpp-concurrency"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Keen on each millisecond of the network exchanges: You know where the time goes and how to reduce the waste.",
+      "short": "주고받는 1ms 마다 어디서 시간이 새는지 재고 줄일 줄 알아야 해서.",
+      "why": "회사는 서버 권한 방식을 그대로 하면 움직임이 왕복 시간(50·100·200ms)만큼 늦는다는 것부터 설명했습니다.[2] 그래서 클라이언트가 몇 프레임 앞서 달리는데, 이 '앞섬'과 서버의 입력 대기열이 작을수록 반응이 빠릅니다.[5][13]",
+      "actually": {
+        "intro": "시간이 새는 자리와 줄이는 방법의 예입니다.",
+        "items": [
+          "**앞섬 크기** — Overwatch 클라이언트는 서버보다 '왕복의 절반 + 입력 1프레임'만큼 앞서 돕니다.[13] Roblox 문서도 지연에 따라 앞서는 프레임 수가 정해진다고 적었습니다.[5]",
+          "**입력이 늦거나 잃을 때** — Overwatch 서버는 입력이 바닥나면 직전 입력을 복제하고, 클라이언트는 한 프레임을 16ms 대신 15.2ms 로 잠시 빨리 돌려 대기열을 채웁니다.[13]",
+          "**보낼 때마다 지난 입력도 같이** — 마지막으로 확인받은 프레임부터의 입력을 묶어 보내 잃어버린 칸을 메웁니다.[13]",
+          "**이벤트 시각 어긋남** — Roblox 는 RemoteEvent 가 공유 타임라인과 약 40~50ms 어긋나 명중이 틀릴 수 있다는 신고를 인정하고 시각을 고정한 이벤트 API 를 검토한다고 했습니다.[3]",
+          "**저가 기기에서는 일부러 늦추기** — 입력 지연을 조금 늘려 다시 시뮬레이션할 양을 줄이는 시제품이 있다고 밝혔습니다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "지연 보상 시각과 다시 돌릴 프레임 수 (가상 숫자)",
+          "lang": "python",
+          "code": "t_server, rtt, interp = 1000, 120, 50     # 서버 시각·왕복 지연·보간 지연(ms, 가상)\nprint(\"되감을 시각(ms):\", t_server - rtt // 2 - interp)\nprint(\"다시 돌릴 프레임 수:\", -(-100 // 16))  # 지연 100ms, 한 프레임 16ms",
+          "body": "출력:\n되감을 시각(ms): 890\n다시 돌릴 프레임 수: 7\n\n쏜 사람 화면은 '편도 지연 + 보간 지연'만큼 과거입니다.[13] 한 프레임 16ms 에 지연 100ms 면 어긋날 때마다 약 7프레임을 다시 돌립니다 — 회사가 말한 6.25배 부담과 같은 계산입니다.[2]"
+        }
+      ],
+      "how_far": "**Studio 의 네트워크 시뮬레이션(지연·패킷 손실)과 프로파일러로 '어느 단계에서 몇 ms'를 재고 줄인 숫자로 말하는 것**이 이 줄의 뜻으로 보입니다.[3]{추론}",
+      "refs": [
+        2,
+        3,
+        5,
+        13
+      ],
+      "study": [
+        "ow-netcode",
+        "rbx-sa-deepdive",
+        "gaffer-statesync"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep understanding of how high-performance and low-latency networking solutions for a variety of game genres, e.g., high-fidelity first-person shooters, massive multiplayer online games, are architected and designed.\nThis includes architecting state synchronization, predictive mechanisms, and bandwidth optimization.",
+      "short": "FPS·MMO 처럼 장르마다 다른 네트워크 구조를 알고, 상태 동기화·예측·대역폭을 설계해야 해서.",
+      "why": "Roblox 는 한 엔진 위에 제작자들이 온갖 장르를 만듭니다.[1] 그래서 회사는 Server Authority 를 모든 게임에 맞는 답이 아니라 '선택'으로 두고, WoW·Destiny 2 처럼 클라이언트가 움직임을 정하는 게임도 있다고 밝혔습니다.[3] 한 서버에 사람이 많을수록 비용이 커져 20명 넘는 게임의 서버 성능은 '할 일이 많다'고 했습니다.[7]",
+      "actually": {
+        "intro": "장르마다 다른 선택과 Roblox 가 공개한 설계입니다.",
+        "items": [
+          "**FPS** — 반응이 생명이라 예측·되감기·지연 보상을 씁니다. Overwatch 는 이동·능력·명중까지 예측했습니다.[13]",
+          "**MMO·큰 세계** — 다 보낼 수 없어 '관심 영역'만 보냅니다. Roblox 인스턴스 스트리밍은 기본 최소 반경 64·목표 반경 1024 스터드 안을 보내고, 먼 곳부터 내립니다.[8] 따라갈 초점을 더 붙일 수 있지만 초점마다 서버 CPU·대역폭이 들어, 초점 9개면 10명 몫 부하라고 문서가 경고합니다.[8][9]",
+          "**상태 동기화** — 물체마다 우선순위 점수를 매 프레임 더해 높은 것부터 예산만큼 보내는 방식이 공개돼 있습니다.[15] Roblox 새 복제도 거리 구역으로 우선순위를 줍니다.[7]",
+          "**예측 범위** — Roblox 는 용접·제약으로 이어진 물리 덩어리 전체를 예측 단위로 삼고, 떨어진 모델은 시뮬레이션 반경 안이거나 강제할 때만 예측합니다.[5]",
+          "**스트리밍과 묶임** — 예측이 스트리밍의 '원자적 묶음'에 기대서 Server Authority 는 StreamingEnabled 를 강제로 켭니다.[3][7] 모델은 같은 네트워크 소유 단위일 때 한 번에(원자적으로) 오고[10], 부품이 아주 많은 원자 모델은 한꺼번에 복제돼 병목이 될 수 있다고 직원이 답했습니다.[12]",
+          "**대역폭** — 속성 값을 한 패킷(MTU)에 넣으려고 인스턴스당 속성 64개·문자열 50자로 제한했습니다.[5][7]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "플레이어 입력이 모두의 화면에 닿기까지 (Roblox 공개 문서·글을 이어 붙인 것)",
+          "steps": [
+            "입력 · 클라이언트는 InputAction 만 서버로 보낸다[2]",
+            "예측 · 클라이언트가 몇 프레임 앞서 결과를 먼저 그린다[5]",
+            "서버 시뮬레이션 · 서버가 같은 프레임 번호로 입력을 받아 확정한다[5]",
+            "복제 · 거리 구역 우선순위로 바뀐 상태를 보낸다[7]",
+            "스트리밍 · 반경 안의 물체만 보내고 먼 것은 내린다[8]",
+            "보정 · 어긋나면 마지막 확정 상태로 되감아 다시 돌린다[4][5]"
+          ],
+          "mine_from": 3
+        }
+      ],
+      "how_far": "**장르별로 '무엇을 예측하고 무엇을 서버에 맡기며 대역폭을 어디에 쓰나'를 표로 비교하고 고를 수 있는 것**이 요건입니다.[1] 한 장르만 해 봤어도 다른 장르의 공개 사례를 들어 설명할 수 있어야 하는 것으로 보입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15
+      ],
+      "study": [
+        "rbx-sa-docs",
+        "rbx-streaming-docs",
+        "gaffer-statesync",
+        "mp-game-prog-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Practical experience with core game networking paradigms, such as client-side prediction and server reconciliation, data serialization and compression (e.g., delta encoding), lag compensation.",
+      "short": "클라이언트 예측·서버 보정·직렬화와 델타 압축·지연 보상을 실제로 구현해 봤어야 해서.",
+      "why": "Roblox 가 2026-07 정식으로 낸 Server Authority 가 바로 '클라이언트 예측 + 되감기 + 다시 시뮬레이션'입니다.[3][4] 반면 서버 쪽 되감기 명중 판정(지연 보상)은 아직 없고 검토 중이라고 밝혔습니다.[2][3] 이 팀이 지금 만들고 있는 것과 다음에 만들 것이 이 한 줄에 다 들어 있습니다.{추론}",
+      "actually": {
+        "intro": "네 낱말이 실제로 하는 일입니다.",
+        "items": [
+          "**클라이언트 예측** — 서버 답을 기다리지 않고 입력 결과를 먼저 그립니다. 입력마다 순서 번호를 붙입니다.[16]",
+          "**서버 보정(reconciliation)** — 서버가 '몇 번 입력까지 처리했고 위치는 여기'라고 보내면, 클라이언트는 그 상태로 돌아가 남은 입력을 다시 적용합니다.[16][13] Roblox 문서의 예: 2프레임 앞선 클라이언트가 프레임 7에 서버의 프레임 3 결과를 받아 4·5·6 을 다시 돌립니다.[5]",
+          "**어긋남 판단** — Roblox 는 양자화 뒤 0.1 스터드 넘게 차이 날 때만 어긋났다고 봅니다. 엔진이 완전히 결정적이지 않아서입니다.[2]",
+          "**직렬화·델타** — 위치를 1m 당 512칸 정수로 바꾸고 회전은 가장 큰 성분을 빼고 보내(128비트→29비트), 상대가 받았다고 답한 기준과의 차이만 보내는 방법이 공개돼 있습니다.[14]",
+          "**지연 보상** — 서버가 쏜 사람의 화면 시각으로 상대를 되감아 명중을 봅니다. Overwatch 는 최근 약 0.5초 이동 범위와 탄도가 겹치는 상대만 되감고, 왕복 약 220ms 를 넘으면 예측을 멈추고 되감기에 한계를 둡니다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "예측 → 서버 확정 → 되감아 다시 돌리기 (가상 숫자)",
+          "lang": "python",
+          "code": "inputs = [1, 1, 1, 1, 1]                  # 프레임마다 오른쪽으로 1칸\npred, x = [], 0\nfor i in inputs:\n    x += i; pred.append(x)\nprint(\"예측 위치:\", pred)\nstunned = {1, 2}                          # 서버만 아는 사실: 프레임 1~2 에 기절\nsrv_f = 1                                 # 서버가 확정해 보낸 프레임\nsrv_x = sum(inputs[f] for f in range(srv_f + 1) if f not in stunned)\nx = srv_x                                 # 되감기: 서버 확정 상태로 돌아가서\nfor f in range(srv_f + 1, len(inputs)):   # 그 뒤 입력을 다시 돌린다\n    if f not in stunned:\n        x += inputs[f]\nprint(f\"서버 확정 프레임{srv_f} 위치={srv_x} 받고 입력 다시 돌린 현재 위치: {x} (예측은 {pred[-1]})\")",
+          "body": "출력:\n예측 위치: [1, 2, 3, 4, 5]\n서버 확정 프레임1 위치=1 받고 입력 다시 돌린 현재 위치: 3 (예측은 5)\n\nOverwatch 발표의 '기절당한 트레이서' 예와 같은 흐름입니다 — 서버 상태로 돌아가 이후 입력을 다시 돌립니다.[13] 실제로는 화면이 확 튀지 않게 보정을 부드럽게 섞습니다.[15]"
+        },
+        {
+          "title": "양자화 + 델타: 바뀐 것만 보내기 (가상 장면)",
+          "lang": "python",
+          "code": "import random\nrandom.seed(1)\nN = 100                                   # 물체 100개(가상)\nbase = [(random.uniform(-100, 100), 0.0, random.uniform(-100, 100)) for _ in range(N)]\ncur = [p if i % 10 else (p[0] + 0.5, p[1], p[2]) for i, p in enumerate(base)]  # 10개만 움직임\nq = lambda v: round(v * 512)              # 1/512m(약 2mm) 단위 정수로 양자화\nfull = N * 3 * 4                          # float32 x,y,z 를 전부 보내면\nchanged = [i for i in range(N) if tuple(map(q, cur[i])) != tuple(map(q, base[i]))]\ndelta = len(changed) * (1 + 3 * 2)        # 인덱스 1바이트 + 축마다 차이 2바이트\nprint(f\"전체 float 전송 {full}B -> 바뀐 {len(changed)}개만 델타 {delta}B\")",
+          "body": "출력:\n전체 float 전송 1200B -> 바뀐 10개만 델타 70B\n\n숫자는 가상입니다. 공개 사례에서는 큐브 901개·60Hz 를 그대로 보내면 약 17.4Mbps 였고 양자화·델타로 크게 줄였습니다.[14]"
+        }
+      ],
+      "how_far": "**네 가지 중 셋 이상을 직접 구현·출시해 보고, 각각의 비용(다시 시뮬레이션 CPU·대역폭·공정성)을 숫자로 말할 수 있는 것**이 최소선으로 보입니다.[1]{추론} Roblox 에서는 이것을 수많은 제작자 게임에 '자동으로' 맞게 해야 한다는 점이 다릅니다.[3][5]",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        13,
+        14,
+        15,
+        16
+      ],
+      "study": [
+        "gambetta",
+        "gaffer-snapshot",
+        "ow-netcode",
+        "rbx-sa-deepdive"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Extensive experience with multi-threaded programming, synchronization primitives, and designing thread-safe networking systems",
+      "short": "여러 스레드가 네트워크 데이터를 동시에 만져도 안 깨지게 설계해 봤어야 해서.",
+      "why": "복제·스트리밍은 서버 CPU 를 많이 써서, 회사는 Server Authority 를 켜면 서버 사용률이 오르고 사람이 많은 게임의 서버 성능은 더 손봐야 한다고 밝혔습니다.[3][7] 일을 여러 코어로 나누는 것이 자연스러운 다음 수입니다.{추론}",
+      "actually": {
+        "intro": "게임 엔진에서 공개된 멀티스레드 방식의 예입니다.",
+        "items": [
+          "**읽기·쓰기 미리 밝히기** — Overwatch 는 시스템마다 어떤 부품을 읽고 쓰는지 정해 두면, 읽기만 하는 시스템끼리는 동시에 돌릴 수 있다고 설명했습니다.[13]",
+          "**나눠 돌리고 모으기(fork-join)** — 발사체·충돌 효과가 많은 프레임에는 작업 스레드 몇 개로 나눴다가 모았습니다.[13]",
+          "**미루기** — 큰 부작용(효과 만들기·피해 적용)은 바로 하지 않고 기록해 두었다가 프레임의 한 자리에서 처리했습니다.[13]",
+          "**순서 보장 없음** — Roblox 새 복제는 속성 갱신 순서를 보장하지 않고, RemoteEvent 와 속성의 순서도 보장하지 않습니다.[5][7] 순서를 가정한 코드는 깨집니다.",
+          "**동기화 도구** — 뮤텍스·원자 변수·조건 변수·잠금 없는 대기열이 C++ 표준에 있습니다.[26]"
+        ]
+      },
+      "how_far": "**데이터 경쟁을 도구(스레드 새니타이저 등)로 찾고, 잠금을 줄이는 구조(분할·복사본·대기열)를 고를 수 있는 것**까지로 보입니다.{추론}",
+      "level": "실무",
+      "refs": [
+        3,
+        5,
+        7,
+        13,
+        26
+      ],
+      "study": [
+        "cpp-concurrency",
+        "game-engine-arch",
+        "game-server-textbook"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Worked on some or all the devices Roblox supports - from desktop clients to mobile phone clients to console clients.",
+      "short": "PC·폰·콘솔 중 일부라도 직접 다뤄 봤어야 해서 — 같은 네트워크 코드가 모든 기기에서 돈다.",
+      "why": "Roblox 클라이언트는 iOS·안드로이드·윈도우·맥·엑스박스·플레이스테이션·크롬북·일부 VR 에서 돌고[18], 같은 빌드로 2GB 램 안드로이드까지 지원합니다.[17] Server Authority 정식판도 저가 기기 프레임을 개선했고, 모바일·콘솔은 데스크톱보다 갱신이 며칠 늦어 그동안 접속하지 못한다고 적었습니다.[3]",
+      "actually": {
+        "intro": "기기가 네트워크 코드에 주는 차이입니다.",
+        "items": [
+          "**CPU 여유** — 어긋날 때 다시 시뮬레이션하는 양은 지연과 함께 늘어, 저가 기기에 가장 부담입니다.[2]",
+          "**메모리** — 스트리밍은 메모리가 적은 기기에서도 돌게 하려고 쓰며, 기본값을 유지하면 엔진이 저가 기기에 맞춰 반경을 줄입니다.[8]",
+          "**배포 시차** — 콘솔·모바일 앱은 스토어 심사를 거쳐 데스크톱보다 늦게 깔립니다. 서버와 클라이언트 판이 어긋나는 때가 생깁니다.[3]",
+          "**망 품질** — 모바일 망은 지연과 손실이 크게 흔들립니다.{추론} Studio 에 지연·패킷 손실을 흉내 내는 기능을 넣었습니다.[3]"
+        ]
+      },
+      "how_far": "모든 기기가 아니라 **'일부'** 라고 적었습니다.[1] 한 기기라도 그 기기의 성능·메모리 한계 안에서 네트워크 기능을 맞춰 본 경험이면 되는 것으로 보입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        8,
+        17,
+        18
+      ],
+      "study": [
+        "rbx-techtalk26",
+        "rbx-streaming-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+      "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있으며 정규직은 주식 보상과 복지를 따로 받는다고 적었습니다.[1][19] 캘리포니아는 공고에 급여 범위를 적게 합니다.[22] 위 '연봉' 칸에 정리했습니다.",
+      "refs": [
+        1,
+        19,
+        22
+      ],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "FPS·대전 게임에서 클라이언트 예측과 되감기 명중 판정을 출시해 본 사람[1][13]",
+      "큰 세계·MMO 에서 관심 영역 복제와 대역폭 예산을 설계해 본 사람[1][8][15]",
+      "모바일·콘솔에서 네트워크 코드의 CPU·메모리를 재고 줄여 본 사람[1][3]",
+      "자체 엔진의 직렬화·양자화·델타 압축을 직접 짜 본 사람[1][14]"
+    ],
+    "hard": [
+      "업계 8년 이상, 그리고 게임 엔진·스튜디오 출신이라는 조건이 있다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "웹·백엔드 네트워크만 해 봤다면 게임 네트워킹 요건이 막힌다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "지연 100ms 인 플레이어가 차를 몰다 다른 차와 부딪혔는데 서버 결과가 다릅니다. 무엇이 일어나야 하나요?",
+      "a": "마지막 확정 상태로 되감고 입력을 다시 돌림 — 약 7프레임 재시뮬레이션, 화면 보정은 부드럽게.[2][5][13]"
+    },
+    {
+      "q": "엔진이 완전히 결정적이지 않으면 예측이 늘 틀리지 않나요?",
+      "a": "양자화와 허용 오차 — Roblox 는 양자화 뒤 0.1 스터드 넘을 때만 어긋남으로 본다.[2][13]"
+    },
+    {
+      "q": "저가 안드로이드에서 재시뮬레이션 때문에 프레임이 떨어집니다. 무엇을 바꾸겠어요?",
+      "a": "입력 지연을 조금 늘리기·부분 예측·낮은 정밀도 재시뮬레이션 — 회사가 꼽은 방향.[2]"
+    },
+    {
+      "q": "총알 명중을 서버가 판정할 때 쏜 사람 화면과 어떻게 맞추나요?",
+      "a": "쏜 사람 시각으로 상대를 되감기, 되감을 대상 줄이기, 지연이 크면 한계 두기.[13] Roblox 는 아직 검토 중.[2][3]"
+    },
+    {
+      "q": "한 서버에 50명이 들어오면 대역폭과 서버 CPU 를 어떻게 나누겠어요?",
+      "a": "거리 구역 우선순위·스트리밍 반경·우선순위 누적기, 초점 수 제한.[7][8][15]"
+    },
+    {
+      "q": "RemoteEvent 가 속성 변경보다 먼저 도착해 클라이언트가 nil 을 봅니다. 원인과 대책은?",
+      "a": "새 복제는 순서를 보장하지 않음 — 속성·같은 타임라인으로 옮기거나 도착을 기다리기.[3][5][7]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer - Streaming",
+      "url": "https://careers.roblox.com/jobs/8247322",
+      "kind": "posting",
+      "date": "2026-12-02 수집",
+      "note": "Engine Networking Team, 8년 이상, 게임 엔진·스튜디오 네트워킹, 요건 4줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 비자 안내"
+    },
+    {
+      "n": 2,
+      "title": "DevForum · Server Authority - Tech Deep Dive + Engineering Insights",
+      "url": "https://devforum.roblox.com/t/server-authority-tech-deep-dive-engineering-insights/4624565",
+      "kind": "company",
+      "date": "2026-05-08",
+      "note": "Roblox 엔지니어 글 — 왕복 지연만큼 늦는 문제, 몇 프레임 앞선 예측, 지연 100ms 면 재시뮬레이션 6.25배, 0.1 스터드 어긋남 기준, 차량 양자화, 입력 지연 주입 시제품, 서버 되감기 명중 판정 미구현, 선례 Quake 3·Overwatch·Chickynoid"
+    },
+    {
+      "n": 3,
+      "title": "DevForum · [Full Release] Ship Fair And Competitive Games with Server Authority",
+      "url": "https://devforum.roblox.com/t/full-release-ship-fair-and-competitive-games-with-server-authority/4727993",
+      "kind": "company",
+      "date": "2026-07-09",
+      "note": "Server Authority Team — 선택 참여, AuthorityMode 가 켜는 다섯 속성(NextGenerationReplication·StreamingEnabled·UseFixedSimulation 등), 서버 사용률 증가, 저가 기기 프레임 개선, 모바일·콘솔 갱신 지연, RemoteEvent 40~50ms 어긋남, Studio 네트워크 시뮬레이션, 모든 게임의 답은 아님"
+    },
+    {
+      "n": 4,
+      "title": "Roblox Newsroom · Creating Responsive, Cheat-Resistant Games With Server Authority",
+      "url": "https://about.roblox.com/newsroom/2026/07/creating-responsive-cheat-resistant-games-roblox-server-authority",
+      "kind": "company",
+      "date": "2026-07-09",
+      "note": "Bryan Nealer — 클라이언트가 먼저 움직이고 어긋나면 마지막 확정 상태로 되감아 다시 시뮬레이션, 날리기·벽 통과·속도 핵 방지"
+    },
+    {
+      "n": 5,
+      "title": "Roblox Creator Docs · Server authority model",
+      "url": "https://create.roblox.com/docs/projects/server-authority",
+      "kind": "company",
+      "date": "2026 확인",
+      "note": "지연에 따른 앞섬, 2프레임 앞선 예(프레임 7에 프레임 3 결과 → 4·5·6 재시뮬레이션), 물리 덩어리 단위 예측, time() 동기화, 속성 64개·50자, RemoteEvent 순서 보장 없음"
+    },
+    {
+      "n": 6,
+      "title": "DevForum · [Studio Beta] Build Fair, Responsive Games with Server Authority",
+      "url": "https://devforum.roblox.com/t/studio-beta-build-fair-responsive-games-with-server-authority/4139157",
+      "kind": "company",
+      "date": "2025-12-09",
+      "note": "Studio 베타, BindToSimulation, 서버 비용 증가, 알려진 한계"
+    },
+    {
+      "n": 7,
+      "title": "DevForum · Server Authority Studio Beta - Insights from Engineers",
+      "url": "https://devforum.roblox.com/t/server-authority-studio-beta-insights-from-engineers/4139321",
+      "kind": "company",
+      "date": "2025-12-09",
+      "note": "몇 해 만든 새 복제 구조, 옛 복제는 대체로 선입선출·신뢰 전송, 새 복제는 거리 구역 우선순위, 속성은 한 MTU 안에, 속성 갱신 순서 보장 없음, 스트리밍 원자성에 기댄 예측, 20명 넘는 게임 서버 성능 과제"
+    },
+    {
+      "n": 8,
+      "title": "Roblox Creator Docs · Instance streaming",
+      "url": "https://create.roblox.com/docs/workspace/streaming",
+      "kind": "company",
+      "date": "2026 확인",
+      "note": "StreamingMinRadius 64·TargetRadius 1024 기본, 먼 곳부터 내림, 원자 모델·Persistent, 초점 9개면 10명 몫 서버 부하, 저가 기기 메모리"
+    },
+    {
+      "n": 9,
+      "title": "DevForum · New Instance Streaming Feature: Multiple Replication Foci",
+      "url": "https://devforum.roblox.com/t/new-instance-streaming-feature-multiple-replication-foci/3848736",
+      "kind": "company",
+      "date": "2025-07-29",
+      "note": "AddReplicationFocus — 초점마다 서버 CPU·대역폭, 서버 전용 API(정보 숨기기)"
+    },
+    {
+      "n": 10,
+      "title": "DevForum · Upgrades to Model Streaming",
+      "url": "https://devforum.roblox.com/t/upgrades-to-model-streaming/2699921",
+      "kind": "company",
+      "date": "2023-11-13",
+      "note": "ModelStreamingBehavior Improved — 모델을 필요할 때 보냄, 같은 네트워크 소유 단위면 원자적, 하위가 다 온 뒤 부모 연결"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Creator Docs · Network ownership",
+      "url": "https://create.roblox.com/docs/physics/network-ownership",
+      "kind": "company",
+      "note": "기본은 서버 소유, 근처 움직이는 부품은 클라이언트에 자동 위임, 클라이언트 물리는 검증 불가"
+    },
+    {
+      "n": 12,
+      "title": "DevForum · Instance streaming best practices and techniques",
+      "url": "https://devforum.roblox.com/t/instance-streaming-best-practices-and-techniques/4563685",
+      "kind": "company",
+      "date": "2026-04-07",
+      "note": "큰 원자 모델은 한 번에 복제돼 병목이 될 수 있음(직원 답변)"
+    },
+    {
+      "n": 13,
+      "title": "Tim Ford · 'Overwatch' Gameplay Architecture and Netcode (GDC 2017)",
+      "url": "https://www.youtube.com/watch?v=W3aieHjyNvw",
+      "kind": "reference",
+      "date": "2017",
+      "note": "Roblox 자료 아님(Roblox 엔지니어가 선례로 꼽은 발표) · 자막 전체 읽음 — 16ms(대회 7ms) 명령 프레임, 클라이언트가 왕복 절반+1프레임 앞섬, 이동·입력 고리 버퍼와 재생, UDP+자체 신뢰성, 입력 복제와 시간 늘이기(15.2ms), 입력 묶음 전송, 되감기 명중 판정과 220ms 넘으면 예측 중단, 1m/1024 양자화, 읽기·쓰기 기반 병렬화·fork-join"
+    },
+    {
+      "n": 14,
+      "title": "Glenn Fiedler · Snapshot Compression (Gaffer On Games)",
+      "url": "https://gafferongames.com/post/snapshot_compression/",
+      "kind": "reference",
+      "date": "2015-01-04",
+      "note": "큐브 901개·60Hz 약 17.4Mbps, 회전 128→29비트, 위치 1m 당 512칸, 확인받은 기준과의 델타"
+    },
+    {
+      "n": 15,
+      "title": "Glenn Fiedler · State Synchronization (Gaffer On Games)",
+      "url": "https://gafferongames.com/post/state_synchronization/",
+      "kind": "reference",
+      "date": "2015-01-05",
+      "note": "우선순위 누적기, 패킷당 상태 64개, 지터 버퍼 4~5프레임, 보정 부드럽게 섞기"
+    },
+    {
+      "n": 16,
+      "title": "Gabriel Gambetta · Client-Side Prediction and Server Reconciliation",
+      "url": "https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html",
+      "kind": "reference",
+      "note": "입력 순서 번호와 '마지막 처리 번호'로 보정하는 그림 설명(한국어 번역 링크 있음)"
+    },
+    {
+      "n": 17,
+      "title": "Roblox Tech Talks EP26: The Roblox Engine",
+      "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+      "kind": "company",
+      "date": "2025-05",
+      "note": "같은 회사 다른 풀이에서 자막 전체 읽음 · 같은 빌드로 모든 기기, 2GB 램 안드로이드"
+    },
+    {
+      "n": 18,
+      "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "reference",
+      "date": "2026-02",
+      "note": "지원 기기(iOS·안드로이드·윈도우·맥·엑스박스·플레이스테이션·크롬북·일부 VR)와 본사 주소 — 같은 회사 다른 풀이에서 확인"
+    },
+    {
+      "n": 19,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준(같은 회사 다른 풀이가 확인)"
+    },
+    {
+      "n": 20,
+      "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "보상·복지 부사장 — 분기 주식, 복지"
+    },
+    {
+      "n": 21,
+      "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+      "kind": "reference",
+      "date": "2026-04",
+      "note": "2025년 직원 총보상 중간값 $394,921"
+    },
+    {
+      "n": 22,
+      "title": "California Labor Commissioner · Pay Transparency",
+      "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+      "kind": "reference",
+      "note": "공고 급여 범위 표기 의무(2023~)"
+    },
+    {
+      "n": 23,
+      "title": "Roblox Careers · Principal Rendering Engineer",
+      "url": "https://careers.roblox.com/jobs/8036287",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "같은 엔진 조직 수석 자리 · 기본급 $295,250~$345,040"
+    },
+    {
+      "n": 24,
+      "title": "Roblox Careers · Senior C++ Engineer, Real-time Engine",
+      "url": "https://careers.roblox.com/jobs/8204785",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "같은 엔진 조직 시니어 · 기본급 $243,290~$295,250"
+    },
+    {
+      "n": 25,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "권한 없이 여러 팀의 방향을 정하는 일 — Roblox 자료 아님"
+    },
+    {
+      "n": 26,
+      "title": "cppreference · Concurrency support library",
+      "url": "https://en.cppreference.com/w/cpp/thread",
+      "kind": "reference",
+      "note": "C++ 표준의 스레드·뮤텍스·원자 변수·조건 변수"
+    }
+  ],
+  "caveat": "업무 줄이 없는 공고라 요건 줄(You Are·You Have)을 모두 풀었습니다. 회사 근거는 Server Authority 와 인스턴스 스트리밍 공지·문서이고, 이 둘이 이 팀 일이라는 것은 공고의 팀 설명과 제목에서 미룬 것입니다{추론}. 게임 네트워킹 일반론(Overwatch 발표·Gaffer On Games·Gambetta)은 Roblox 자료가 아니며, Roblox 엔지니어가 선례로 꼽은 Overwatch 발표는 자막을 전부 읽었습니다.[2][13] Server Authority 는 2026-07 정식판 기준이라 지금(2026-12) 한계는 달라졌을 수 있습니다. 공고 페이지는 이번에 직접 열리지 않아 2026-12-02 수집본을 썼습니다. 코드 예시는 모두 가상 숫자로 직접 돌린 출력입니다(이 기기에 C++ 컴파일러가 없어 파이썬으로 썼습니다).",
+  "resources": [
+    {
+      "id": "rbx-sa-deepdive",
+      "title": "Server Authority - Tech Deep Dive + Engineering Insights",
+      "by": "Roblox 엔지니어 · DevForum · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://devforum.roblox.com/t/server-authority-tech-deep-dive-engineering-insights/4624565",
+      "why": "이 팀이 푼 문제(왕복 지연·재시뮬레이션 비용·어긋남 기준)를 회사 엔지니어가 직접 설명한 글. 요건 '예측·보정' 줄의 회사 쪽 답안."
+    },
+    {
+      "id": "rbx-sa-docs",
+      "title": "Server authority model (Creator Docs)",
+      "by": "Roblox Creator Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://create.roblox.com/docs/projects/server-authority",
+      "why": "앞섬 프레임·재시뮬레이션·예측 단위·제한을 제작자 눈높이로. 첫 주에 읽는다."
+    },
+    {
+      "id": "rbx-streaming-docs",
+      "title": "Instance streaming (Creator Docs)",
+      "by": "Roblox Creator Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://create.roblox.com/docs/workspace/streaming",
+      "why": "제목의 'Streaming' — 반경·초점·원자 모델·내리기 규칙. 관심 영역과 대역폭 줄의 바탕."
+    },
+    {
+      "id": "rbx-techtalk26",
+      "title": "Roblox Tech Talks EP26: The Roblox Engine",
+      "by": "Roblox · 2025",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+      "why": "같은 빌드로 모든 기기를 돌리는 엔진 원칙 — '기기' 줄."
+    },
+    {
+      "id": "ow-netcode",
+      "title": "'Overwatch' Gameplay Architecture and Netcode (GDC 2017)",
+      "by": "Tim Ford · Blizzard · 약 64분",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.youtube.com/watch?v=W3aieHjyNvw",
+      "why": "Roblox 엔지니어가 선례로 꼽은 발표. 명령 프레임·입력 재생·되감기 명중 판정을 실제 출시 게임 숫자로 본다."
+    },
+    {
+      "id": "gambetta",
+      "title": "Fast-Paced Multiplayer (Client-Side Prediction and Server Reconciliation 외)",
+      "by": "Gabriel Gambetta",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html",
+      "why": "예측·보정·보간·지연 보상을 그림과 데모로. 한국어 번역 링크가 글에 있다."
+    },
+    {
+      "id": "gaffer-snapshot",
+      "title": "Snapshot Compression",
+      "by": "Glenn Fiedler · Gaffer On Games · 2015",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://gafferongames.com/post/snapshot_compression/",
+      "why": "양자화·회전 압축·델타를 비트 단위로 — 요건 '직렬화·델타 압축'."
+    },
+    {
+      "id": "gaffer-statesync",
+      "title": "State Synchronization",
+      "by": "Glenn Fiedler · Gaffer On Games · 2015",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://gafferongames.com/post/state_synchronization/",
+      "why": "우선순위 누적기와 대역폭 예산 — 요건 '상태 동기화·대역폭 최적화'."
+    },
+    {
+      "id": "mp-game-prog-ko",
+      "title": "멀티플레이어 게임 프로그래밍 — 네트워크 게임의 아키텍처를 만드는 기술",
+      "by": "조슈아 글레이저 · 산제이 마드하브 · 길벗 · 2017",
+      "kind": "book",
+      "lang": "ko",
+      "level": "실무",
+      "url": "https://product.kyobobook.co.kr/detail/S000001792473",
+      "why": "직렬화·복제·지연 대응·확장을 한국어로 한 권에. 게임 네트워킹이 처음이면 여기부터."
+    },
+    {
+      "id": "game-server-textbook",
+      "title": "게임 서버 프로그래밍 교과서",
+      "by": "배현직 · 길벗 · 2019",
+      "kind": "book",
+      "lang": "ko",
+      "level": "실무",
+      "url": "https://www.yes24.com/product/goods/71768958",
+      "why": "멀티스레드·임계 영역·소켓 입출력을 서버 쪽에서. '스레드 안전한 네트워크' 줄."
+    },
+    {
+      "id": "cpp-concurrency",
+      "title": "C++ Concurrency in Action, 2nd Edition",
+      "by": "Anthony Williams · Manning · 2019",
+      "kind": "book",
+      "lang": "en",
+      "level": "심화",
+      "url": "https://www.manning.com/books/c-plus-plus-concurrency-in-action-second-edition",
+      "why": "뮤텍스·원자 변수·메모리 순서·잠금 없는 자료구조를 C++ 표준으로. 한국어판은 확인하지 못했다."
+    },
+    {
+      "id": "effective-modern-cpp",
+      "title": "이펙티브 모던 C++",
+      "by": "스콧 마이어스",
+      "kind": "book",
+      "lang": "ko",
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+      "why": "스마트 포인터·이동 의미론·람다의 비용 — 'CPU 가 실제로 하는 일' 줄."
+    },
+    {
+      "id": "game-engine-arch",
+      "title": "Game Engine Architecture",
+      "by": "Jason Gregory · CRC Press",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://www.gameenginebook.com/",
+      "why": "게임 루프·메모리 할당·멀티코어 엔진 구조를 한 그림 안에서."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://staffeng.com/book",
+      "why": "여러 팀이 걸친 방향을 글로 정하는 수석 이상의 일."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사가 이미 한 말 읽기",
+      "time": "1주",
+      "goal": "Server Authority 와 인스턴스 스트리밍이 각각 무엇을 맡고 어떻게 묶였는지 남에게 설명할 수 있다.",
+      "resources": [
+        "rbx-sa-docs",
+        "rbx-sa-deepdive",
+        "rbx-streaming-docs"
+      ],
+      "task": "공개된 숫자(앞섬 프레임 예·0.1 스터드·속성 64개·반경 64/1024)와 알려진 한계를 한 장 표로 정리하고, '이 게임엔 안 맞는다'는 장르 하나를 이유와 함께 적는다."
+    },
+    {
+      "title": "예측과 보정 손으로",
+      "time": "2~3주",
+      "goal": "입력 순서 번호·고리 버퍼·재생으로 클라이언트 예측과 서버 보정을 직접 만들 수 있다.",
+      "resources": [
+        "gambetta",
+        "ow-netcode",
+        "mp-game-prog-ko"
+      ],
+      "task": "C++ 로 서버 하나·클라이언트 둘(같은 프로세스 안에서 가상 지연 100ms·손실 5%)을 만들고, 예측을 켰을 때와 껐을 때의 반응 시간과 보정 횟수를 표로 남긴다."
+    },
+    {
+      "title": "대역폭 줄이기",
+      "time": "2주",
+      "goal": "양자화·델타·우선순위로 같은 장면의 전송량을 숫자로 줄일 수 있다.",
+      "resources": [
+        "gaffer-snapshot",
+        "gaffer-statesync"
+      ],
+      "task": "가상 물체 1,000개 장면에서 float 그대로 → 양자화 → 델타 → 우선순위 예산(초당 256kbps) 순으로 단계마다 초당 바이트와 화면 오차를 기록한다."
+    },
+    {
+      "title": "스레드와 지연 보상",
+      "time": "2~3주",
+      "goal": "네트워크 수신·시뮬레이션을 스레드로 나누고 되감기 명중 판정을 넣을 수 있다.",
+      "resources": [
+        "cpp-concurrency",
+        "game-server-textbook",
+        "ow-netcode"
+      ],
+      "task": "2단계 프로그램에 수신 스레드와 잠금 없는 대기열을 넣어 스레드 새니타이저를 통과시키고, 서버가 쏜 사람의 시각으로 상대를 되감는 명중 판정을 더해 지연 50·150·300ms 에서 결과를 비교한다."
+    },
+    {
+      "title": "설계를 글로",
+      "time": "1주",
+      "goal": "자기 과제를 제작자용 안내와 엔지니어용 설계 문서로 쓸 수 있다.",
+      "resources": [
+        "staffeng",
+        "rbx-sa-deepdive"
+      ],
+      "task": "① 제작자용 '켜는 법·알려진 한계' 한 쪽 ② 설계 문서(목표·대안·비용 숫자·단계적 공개·되돌리기) 두 쪽을 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(시작 범위)",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026-12",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+      },
+      {
+        "label": "직원 총보상 중간값(회사 전체)",
+        "value": "$394,921",
+        "basis": "공시 · 2025년",
+        "note": "주주총회 위임장 설명서의 직원 총보상 중간값 — 주식 포함, 전 직군·전 지역이라 이 자리의 기본급과 견줄 값이 아니다.[21]"
+      },
+      {
+        "label": "같은 회사 · 수석 렌더링 엔지니어",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026",
+        "peer": true,
+        "note": "같은 엔진 조직의 수석 자리 — 범위가 같다.[23]"
+      },
+      {
+        "label": "같은 회사 · 시니어 C++ 엔지니어(실시간 엔진)",
+        "value": "연 $243,290 ~ $295,250",
+        "basis": "공고 · 2026",
+        "peer": true,
+        "note": "한 단계 아래 — 위 끝이 이 공고의 아래 끝이다.[24]"
+      }
+    ],
+    "how": "공고 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고[1][20], 범위가 적힌 것은 캘리포니아 급여 공개 의무 때문입니다.[22] 같은 엔진 조직 수석 공고와 범위가 같아 같은 등급으로 매겨진 자리로 보입니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "재무",
+        "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+      },
+      {
+        "name": "근무",
+        "detail": "1년에 최대 8주 어디서나 근무"
+      },
+      {
+        "name": "수당",
+        "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(같은 회사 다른 풀이가 2026-12 확인한 내용).[19][20] 지역·고용 형태에 따라 다르다."
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[19]",
+    "note": "주소는 2025 회계연도 10-K 표지[18], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}
