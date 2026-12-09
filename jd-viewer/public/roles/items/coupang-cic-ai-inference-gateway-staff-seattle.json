@@ -1,0 +1,1889 @@
+{
+ "id": "coupang-cic-ai-inference-gateway-staff-seattle",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff Software Engineer — AI 추론 게이트웨이",
+ "team": "Coupang Intelligent Cloud(CIC) · AI Inference Gateway (시애틀)",
+ "jobs": [
+  "ats-greenhouse:coupang:8376965"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 사내의 검색·광고·추천 같은 서비스가 AI 모델을 부를 때 **반드시 지나가는 정문(추론 게이트웨이)** — 누가 얼마나 쓰나 세고, 어느 GPU 서버로 보낼지 고르고, 넘치거나 죽으면 돌리는 층 — 을 차세대로 설계하고 핵심 부품을 직접 만드는 자리입니다.[1]",
+  "env": "소속은 쿠팡의 AI 클라우드 **CIC**(2025년 GPU 클라우드에 붙인 이름, 사내와 외부 고객에게 GPU 를 빌려줌)이고 근무지는 시애틀, 직급은 Lv. 6-I 입니다.[1][9] 쿠팡은 AWS 와 사내 GPU 를 섞어 쓰고, 실시간 추론은 EKS 위 Triton, 대량 처리는 Ray + vLLM 으로 돌린다고 밝혔습니다.[5][6] 팀은 Java·AWS·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC 를 씁니다.[1]",
+  "oneline": "모델을 만드는 사람이 아니라 **모델 앞의 길**을 짓는 사람. API 게이트웨이·서비스 메시를 설계해 본 분산 시스템 엔지니어가 LLM 특유의 토큰·KV 캐시·스트리밍을 얹는 자리입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Architect and build Coupang's next-generation AI Inference Gateway platform that serves mission-critical machine learning and generative AI workloads at scale.",
+   "short": "사내 모든 AI 요청이 지나가는 정문(추론 게이트웨이)을 처음부터 설계하고 직접 만든다.",
+   "why": "쿠팡은 검색·광고·카탈로그·추천에 LLM 을 쓰고, 실시간 추론은 Triton, 대량 처리는 Ray + vLLM 으로 따로 돌린다고 밝혔습니다.[6] 2025년에는 이 GPU 기반을 **쿠팡 인텔리전트 클라우드(CIC)**로 묶어 사내 서비스와 외부 기관에 빌려주기 시작했고[9], 2026년에는 개발자가 CLI·API·화면으로 모델을 만들고 배포하는 셀프서비스 'AI 팩토리'로 소개됐습니다.[7][8] 모델 서버가 여러 종류·여러 곳에 흩어지면, 호출하는 쪽이 하나의 주소로 부르고 인증·한도·장애 처리를 한곳에서 하는 **정문**이 필요해집니다.[24] 이 공고가 그 정문을 '차세대'로 짓는 자리입니다.[1]",
+   "actually": {
+    "items": [
+     "**보통의 API 게이트웨이와 다른 점** — LLM 요청은 길게 돌고 무겁고, 서버가 앞서 계산한 값(KV 캐시 — 이미 읽은 글자의 중간 계산을 담아 둔 GPU 메모리)을 들고 있어 '아무 서버로나' 보내면 손해다.[18]",
+     "**두 가지 결정** — 이 요청을 받을지(인증·토큰 한도·안전 검사)와, 받은 요청을 어느 GPU 서버로 보낼지(대기열·캐시 상태)를 나눠 생각한다.[24]",
+     "**공개 표준이 생기는 중** — 쿠버네티스 Gateway API 에 추론 확장이 붙어 'InferencePool(같은 모델을 띄운 서버 묶음)'과 '엔드포인트 고르는 확장'이 정의됐다.[18][19] 구글은 이를 관리형(GKE Inference Gateway)으로 내놓았고, 오픈소스 llm-d 는 그 위에 KV 캐시를 보는 라우팅을 얹었다.[25][53]",
+     "**쿠팡이 이미 가진 것** — 모델마다 자동 확장되는 서비스와 검증 → 카나리 → 점진 배포.[5] 게이트웨이는 그 앞에 서서 여러 모델·여러 서빙 엔진을 한 얼굴로 보이게 한다 {추론}."
+    ]
+   },
+   "how_far": "Staff(Lv. 6-I) 자리라 '컴포넌트 하나'가 아니라 **플랫폼 전체의 모양**을 정하고 핵심 부품은 직접 짭니다.[1] 쿠팡이 이 게이트웨이를 어떤 오픈소스 위에 짓는지는 공개되지 않았습니다 — 면접에서 '직접 만들기 vs Envoy·추론 확장 위에 얹기'를 논할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    8,
+    9,
+    18,
+    19,
+    24,
+    25,
+    53
+   ],
+   "study": [
+    "k8s-inference-ext",
+    "sds-gateway",
+    "lec-cs25-serving"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and develop high-performance request routing, model endpoint abstraction, traffic shaping, load balancing, failover, caching, and policy enforcement mechanisms for inference services.",
+   "short": "요청을 어느 모델·어느 서버로 보낼지, 넘치면 어떻게 줄일지, 죽으면 어디로 돌릴지를 코드로 만든다.",
+   "why": "LLM 서버는 같은 모델이라도 대기열 길이와 KV 캐시 사용률이 서버마다 크게 다르고, 라운드로빈(차례로 나눠 주기)은 이를 모릅니다.[18] 쿠버네티스 추론 확장 실험에서는 서버 상태를 보고 고르는 방식이 초당 500 요청을 넘자 토큰당 p90 지연을 눈에 띄게 낮췄습니다.[18]",
+   "actually": {
+    "items": [
+     "**라우팅** — 요청에 적힌 모델 이름(예: 'search-rerank-v3')을 실제 서버 묶음으로 바꾼다. 같은 이름 아래 새 버전에 5%만 보내는 나눠 보내기도 여기서.[18][20]",
+     "**모델 엔드포인트 추상화** — 호출하는 팀은 OpenAI 호환 같은 한 가지 형식으로 부르고, 뒤의 Triton·vLLM·외부 모델 API 차이는 게이트웨이가 감춘다.[28][29][34]",
+     "**트래픽 다듬기** — 중요한 실시간 요청(검색)과 밀려도 되는 대량 작업을 구분해 넘칠 때 뒤쪽부터 미룬다.[18][45]",
+     "**부하 분산** — 대기열·KV 캐시 사용률·같은 앞부분(시스템 프롬프트)을 이미 들고 있는지를 점수로 매겨 고른다.[18][27]",
+     "**장애 전환** — 한 서버 묶음·한 지역이 죽으면 다른 곳이나 작은 대체 모델로.[38][46]",
+     "**캐싱** — 똑같은 요청의 답을 저장해 두거나, 서버 안의 앞부분 캐시를 살리도록 같은 앞부분을 같은 서버로 보낸다.[27][28]",
+     "**정책 강제** — 팀별 권한·한도·안전 검사를 요청이 모델에 닿기 전에 건다.[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 상태를 보고 고르기 vs 라운드로빈 (가상 서버 4대)",
+     "body": "대기열·KV 캐시 사용률·앞부분 일치로 점수를 매겨 가장 낮은 곳을 고릅니다. 라운드로빈은 꽉 찬 pod-a·pod-d 에도 보내지만, 점수 방식은 같은 앞부분을 든 pod-c 와 한가한 pod-b 로 보냅니다(직접 돌린 출력 — 요청0 라운드로빈 pod-a / 고르기 pod-c, 요청3 라운드로빈 pod-d / 고르기 pod-b). 가중치는 가상입니다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\n\n# 가상 GPU 서버 4대: 대기열 길이, KV 캐시 사용률, 캐시에 들고 있는 프롬프트 앞부분\npods = {\n    \"pod-a\": {\"queue\": 9, \"kv\": 0.92, \"prefixes\": {\"sys-search\"}},\n    \"pod-b\": {\"queue\": 2, \"kv\": 0.40, \"prefixes\": {\"sys-ads\"}},\n    \"pod-c\": {\"queue\": 3, \"kv\": 0.55, \"prefixes\": {\"sys-search\"}},\n    \"pod-d\": {\"queue\": 1, \"kv\": 0.97, \"prefixes\": set()},\n}\n\ndef score(p, prefix):\n    s = p[\"queue\"] * 1.0 + p[\"kv\"] * 10      # 줄이 길고 메모리가 찰수록 나쁨\n    if p[\"kv\"] > 0.95:\n        s += 100                             # 거의 꽉 찼으면 사실상 제외\n    if prefix in p[\"prefixes\"]:\n        s -= 4                               # 같은 앞부분을 들고 있으면 계산을 아낀다\n    return s\n\ndef pick(prefix):\n    return min(pods, key=lambda n: score(pods[n], prefix))\n\nrr = [\"pod-a\", \"pod-b\", \"pod-c\", \"pod-d\"]\nfor i, prefix in enumerate([\"sys-search\", \"sys-ads\", \"sys-search\", \"none\"]):\n    print(f\"요청{i} 앞부분={prefix:10s} 라운드로빈 → {rr[i % 4]} | 상태 보고 고르기 → {pick(prefix)}\")"
+    }
+   ],
+   "how_far": "모든 기능을 다 새로 짜는 게 아니라, Envoy 같은 프록시의 부하 분산·차단기·외부 처리 필터 위에 **추론에 맞는 판단(점수 매기기·우선순위)**을 얹는 설계가 흔합니다.[21][22][37] 어느 쪽으로 갈지 근거를 숫자로 대는 것이 이 자리의 일입니다 {추론}.",
+   "refs": [
+    18,
+    20,
+    21,
+    22,
+    27,
+    28,
+    29,
+    34,
+    37,
+    38,
+    45,
+    46
+   ],
+   "study": [
+    "k8s-inference-ext",
+    "envoy-docs",
+    "sglang-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive the technical vision and roadmap for scalable, secure, and reliable AI inference infrastructure across cloud and on-prem environments.",
+   "short": "AWS 와 사내 GPU 데이터센터에 걸친 추론 기반을 1~2년 동안 어떤 순서로 키울지 정한다.",
+   "why": "쿠팡은 2017년에 인프라를 AWS 로 옮겼지만[75] 지금은 사내 GPU(A100·H100) 클러스터와 AWS 를 섞어 쓰고, 클라우드와 사내 사이에서 저장소·네트워크를 맞추는 것을 어려움으로 꼽았습니다.[5][6] CIC 는 사내 서비스뿐 아니라 외부 고객에게도 GPU 를 빌려줍니다.[9] 그래서 '어느 요청을 사내 GPU 에서, 어느 것을 클라우드에서' 돌릴지가 비용과 안정성을 함께 좌우합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**로드맵 문서** — 지금 구조의 문제(예: 팀마다 따로 붙은 모델 호출), 목표 구조, 단계별 이전 계획, 버릴 것을 적는다.[57]",
+     "**하이브리드 라우팅** — 사내 GPU 가 꽉 차면 클라우드 쪽 같은 모델로 넘기는 규칙, 데이터가 나가면 안 되는 요청은 사내에만 {추론}.",
+     "**보안** — 외부 고객과 사내 팀이 같은 기반을 쓰면 고객 사이 격리가 첫 번째 설계 조건이 된다 {추론}.[9]"
+    ]
+   },
+   "how_far": "방향을 혼자 정하는 게 아니라 Model Serving·ML Platform 팀과 합의하고 문서로 남기는 일입니다.[1] Staff 엔지니어의 '방향 잡기'는 관리자 없이 여러 팀을 같은 쪽으로 움직이는 일로 설명됩니다.[56]",
+   "refs": [
+    1,
+    5,
+    6,
+    9,
+    56,
+    57,
+    75
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop critical infrastructure components in Go, Java, or Python with a strong focus on performance, resiliency, and operational excellence.",
+   "short": "게이트웨이 핵심 부품을 Go·Java·Python 중 하나로 직접 짠다 — 느려지지 않고, 죽지 않고, 운영하기 쉽게.",
+   "why": "공고 역할 소개는 이 팀이 Java·AWS·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC 를 쓴다고 적었습니다(같은 CIC 부서 공고와 같은 문단).[1][10] 게이트웨이는 모든 AI 요청이 지나가는 길이라 여기서 1ms 가 늘면 모든 서비스가 1ms 느려집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Go** — Envoy 제어부·쿠버네티스 컨트롤러·추론 확장의 엔드포인트 고르는 부품이 Go 로 많이 짜인다.[19][63]",
+     "**Java** — 쿠팡 백엔드의 기본 언어이고, 이 팀의 역할 소개에도 들어 있다.[1][12]",
+     "**Python** — 모델 서빙 쪽(vLLM·Ray Serve)과 맞닿는 부분.[28][31]",
+     "**운영하기 쉬움** — 설정을 바꿔도 재시작 없이, 지표·추적이 기본으로 나오게, 기능마다 끄는 스위치.[44]"
+    ]
+   },
+   "how_far": "셋 다 잘할 필요는 없고 '하나를 깊게'입니다.[1] 다만 고루틴·스레드·이벤트 루프로 동시 요청을 다루는 방식과 메모리·GC 가 지연에 주는 영향을 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    12,
+    19,
+    28,
+    31,
+    44,
+    63
+   ],
+   "study": [
+    "effective-go",
+    "java-thread"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design multi-tenant platform capabilities including authentication, authorization, quota management, cost attribution, rate limiting, and governance controls.",
+   "short": "여러 팀(그리고 외부 고객)이 한 게이트웨이를 같이 쓰도록 — 누가 부르나, 얼마나 쓰나, 돈은 누가 내나를 나눈다.",
+   "why": "CIC 는 사내 서비스와 외부 연구기관·스타트업에 GPU 를 빌려줍니다.[9] GPU 는 부족하고 비싸서[6], 한 팀이 긴 프롬프트를 쏟아부으면 다른 팀의 검색 요청이 밀립니다. 요청 수로 한도를 걸면 2,000 토큰짜리와 200 토큰짜리가 같은 1건이 돼 독점을 못 막습니다.[24]",
+   "actually": {
+    "items": [
+     "**인증** — 팀·서비스마다 키나 서비스 신원으로 '누가 불렀나'를 확인.[34]",
+     "**인가** — 이 팀이 이 모델을 불러도 되나(예: 개인정보를 다루는 모델은 정해진 팀만). 정책을 코드로 두는 도구도 쓴다.[55]",
+     "**할당량** — 팀별 월 토큰 예산·초당 토큰 한도. 넘으면 429(요청이 너무 많음)를 돌려준다.[34][39]",
+     "**비용 나누기** — 요청마다 팀·모델·입력/출력 토큰을 남겨 월말에 팀별로 매긴다.[35][54]",
+     "**공정성** — 한 고객이 다른 고객을 굶기지 않게 고객마다 따로 한도를 둔다.[51]",
+     "**거버넌스** — 어떤 모델을 누가 언제 썼나 기록, 안전 검사(프롬프트 주입 차단)를 정문에서.[24][69]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "토큰으로 깎는 한도(분당 6,000 토큰)",
+     "body": "같은 한도·같은 요청 횟수인데 긴 프롬프트(2,000 토큰)를 보내는 팀 A 는 4초째부터 429, 짧은 프롬프트(200 토큰)의 팀 B 는 계속 통과합니다(직접 돌린 출력: '3 A 429 | B 허용 | A 남음 300 B 남음 5500'). 출력 토큰은 생성이 끝나야 알 수 있어 실제로는 응답 뒤에 마저 깎습니다.[24]",
+     "lang": "python",
+     "code": "class TokenBucket:\n    \"\"\"팀마다 '분당 토큰' 한도. 요청 수가 아니라 쓴 토큰으로 깎는다.\"\"\"\n    def __init__(self, per_min):\n        self.cap = per_min\n        self.left = per_min\n        self.rate = per_min / 60.0   # 초당 채워지는 양\n        self.t = 0.0\n\n    def allow(self, now, est_tokens):\n        self.left = min(self.cap, self.left + (now - self.t) * self.rate)\n        self.t = now\n        if est_tokens > self.left:\n            return False\n        self.left -= est_tokens\n        return True\n\nteam_a = TokenBucket(per_min=6000)\nteam_b = TokenBucket(per_min=6000)\nfor sec in range(5):                          # 5초 동안 매초 한 번씩\n    a = team_a.allow(sec, est_tokens=2000)    # 긴 프롬프트\n    b = team_b.allow(sec, est_tokens=200)     # 짧은 프롬프트\n    print(sec, \"A\", \"허용\" if a else \"429\", \"| B\", \"허용\" if b else \"429\",\n          \"| A 남음\", int(team_a.left), \"B 남음\", int(team_b.left))"
+    },
+    {
+     "title": "팀별 비용 매기기(가상 단가)",
+     "body": "접근 기록을 모델 단가로 곱해 팀별로 합칩니다. 직접 돌린 출력 — catalog 9,200 토큰 $0.010440, ads 3,950 토큰 $0.004110, search 2,240 토큰 $0.000266. 돈 계산이라 float 대신 Decimal 을 씁니다.",
+     "lang": "python",
+     "code": "from collections import defaultdict\nfrom decimal import Decimal as D\n\n# 모델별 단가(100만 토큰당 달러) — 가상 숫자\nprice = {\"small-8b\": (D(\"0.10\"), D(\"0.40\")), \"large-70b\": (D(\"0.90\"), D(\"2.70\"))}\n\n# 게이트웨이 접근 기록: 팀, 모델, 입력 토큰, 출력 토큰, 지연(ms)\nlogs = [\n    (\"search\", \"small-8b\", 1200, 80, 140),\n    (\"search\", \"small-8b\", 900, 60, 120),\n    (\"ads\", \"large-70b\", 3000, 500, 2100),\n    (\"ads\", \"small-8b\", 400, 50, 90),\n    (\"catalog\", \"large-70b\", 8000, 1200, 5200),\n]\n\ncost = defaultdict(D)\ntoks = defaultdict(int)\nfor team, model, tin, tout, _ in logs:\n    pin, pout = price[model]\n    cost[team] += (pin * tin + pout * tout) / D(1_000_000)\n    toks[team] += tin + tout\n\nfor team in sorted(cost, key=cost.get, reverse=True):\n    print(f\"{team:8s} 토큰 {toks[team]:>6,}  비용 ${cost[team]:.6f}\")"
+    }
+   ],
+   "how_far": "한도 숫자와 예산은 플랫폼·재무·각 팀이 정합니다. 개발자는 **요청마다 빠짐없이 세고, 여러 게이트웨이 복제본이 같은 한도를 공유하게**(Redis 같은 공유 저장소나 바깥 한도 서비스) 만듭니다.[36][65] 사내 GPU 비용을 토큰당으로 바꾸는 규칙은 공개되지 않았습니다 {추론}.",
+   "refs": [
+    6,
+    9,
+    24,
+    34,
+    35,
+    36,
+    39,
+    51,
+    54,
+    55,
+    65,
+    69
+   ],
+   "study": [
+    "litellm-docs",
+    "builders-fair",
+    "sysdesign"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with ML Platform, Model Serving, Data, and Product Engineering teams to enable seamless deployment and operation of AI workloads",
+   "short": "모델을 만드는 팀·띄우는 팀·쓰는 팀 사이에서, 새 모델이 게이트웨이 뒤에 손쉽게 붙게 한다.",
+   "why": "같은 CIC 부서에는 자원 관리·작업 흐름·모델 수명주기 도구를 만드는 Resource Fabric 팀[3], GPU·CPU 작업을 서버리스로 돌리는 제품[2], GPU 클라우드의 신뢰성을 맡는 SRE[4]가 따로 있습니다. 게이트웨이는 이들 사이의 이음매입니다.",
+   "actually": {
+    "items": [
+     "**모델 등록 흐름** — 서빙 팀이 새 모델을 띄우면 게이트웨이 경로·한도·대시보드가 자동으로 생기게.[18][30]",
+     "**배포 맞물리기** — 쿠팡 ML 플랫폼의 검증 → 카나리 → 점진 배포를 게이트웨이의 나눠 보내기와 잇는다.[5][18]",
+     "**쓰는 팀 입장** — 검색·광고 팀이 모델 이름만 바꿔 새 버전으로 옮길 수 있게.[6]"
+    ]
+   },
+   "how_far": "모델 서버 자체(vLLM 설정·GPU 배치)는 Model Serving 팀 몫일 가능성이 큽니다 — 공고가 그 팀을 협업 대상으로 따로 적었습니다.[1] 이 자리는 **그 서버들 앞**을 맡습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    18,
+    30
+   ],
+   "study": [
+    "kserve-docs",
+    "k8s-inference-ext"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead architecture and design reviews, raise engineering standards, and mentor senior engineers across multiple teams.",
+   "short": "여러 팀의 설계를 검토하고 기준을 올리며, 시니어 엔지니어를 키운다.",
+   "why": "Staff 는 코드만큼 **다른 사람의 설계를 낫게 만드는 일**로 평가받습니다.[56] 쿠팡은 펠로급이 설계·장애 리뷰에 들어가 '왜'를 거듭 묻는 문화를 소개한 적이 있습니다.[76]",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 문제·대안·맞바꾸기·실패하면 어떻게 되나를 적은 문서를 놓고 검토.[57]",
+     "**기준** — 모든 서비스가 데드라인·재시도 예산·지표를 같은 방식으로 갖게.[42][45]",
+     "**멘토링** — 시니어 엔지니어가 다음 단계(Staff)로 가도록 큰 설계를 맡기고 검토.[56]"
+    ]
+   },
+   "how_far": "관리자 자리는 아닙니다. 사람을 평가하지 않고 **기술 판단과 본보기**로 이끕니다.[56]",
+   "refs": [
+    42,
+    45,
+    56,
+    57,
+    76
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Optimize system performance, latency, throughput, and infrastructure efficiency for large-scale inference workloads.",
+   "short": "같은 GPU 로 더 많은 요청을, 더 빨리 — 첫 토큰 시간·초당 토큰·GPU 사용률을 숫자로 올린다.",
+   "why": "쿠팡은 vLLM 으로 몇몇 작업의 처리량을 약 20배 올렸고, GPU 부족과 비용을 큰 문제로, 사용률 관찰을 앞으로 할 일로 꼽았습니다.[6] AI 팩토리 발표에서는 GPU 활용률을 65%에서 95%로 올렸다고 보도됐습니다.[7]",
+   "actually": {
+    "items": [
+     "**재는 숫자** — 첫 토큰까지 시간(TTFT), 토큰 사이 간격, 초당 출력 토큰, GPU 사용률, 요청당 비용.[52]",
+     "**게이트웨이가 할 수 있는 최적화** — 덜 바쁜 서버로 보내기, 같은 앞부분을 같은 서버로(캐시 재사용), 대량 작업은 한가할 때로 미루기.[18][27]",
+     "**서버 쪽 최적화** — KV 캐시를 쪽 단위로 관리하는 vLLM, 요청을 모아 한 번에 돌리는 동적 배치.[26][29]",
+     "**규모 맞추기** — 대기열 길이 같은 추론 지표로 서버 수를 늘리고 줄인다.[59][60]",
+     "**다른 회사 예** — Databricks 는 고객별 자원 단위와 비용을 보는 분산·확장으로 고정 배치보다 GPU 비용을 80% 넘게 줄였다고 밝혔다.[52]"
+    ]
+   },
+   "how_far": "게이트웨이 자체가 더하는 지연(보통 몇 ms)을 재고 줄이는 것은 이 팀 몫이고, 엔진 내부 커널 최적화는 아닙니다 {추론}. 다만 엔진이 무엇에 민감한지(앞부분 캐시·배치 크기)를 알아야 라우팅으로 도울 수 있습니다.[26][27]",
+   "refs": [
+    6,
+    7,
+    18,
+    26,
+    27,
+    29,
+    52,
+    59,
+    60
+   ],
+   "study": [
+    "vllm-paper",
+    "lec-cs336-inference",
+    "tail-at-scale"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define observability standards through metrics, tracing, logging, and SLO-based operations for business-critical AI services.",
+   "short": "AI 요청이 어디서 느려지고 실패하는지 보이게 하고, '얼마나 잘 돌아야 하나'를 SLO 숫자로 정해 운영한다.",
+   "why": "쿠팡 LLM 글은 앞으로 할 일로 관찰·프로파일링을 꼽았고[6], 같은 CIC 부서의 SRE 공고는 SLO·SLI 정의를 첫 업무로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**지표** — 모델·팀별 요청 수, 오류율, TTFT·전체 지연 분위수(p50·p99), 입력/출력 토큰 수.[44][61]",
+     "**추적** — 한 요청이 게이트웨이 → 엔드포인트 고르기 → 모델 서버를 지나며 어디서 시간을 썼나. LLM 호출에는 공통 속성 이름(gen_ai.*)이 정해져 있다.[44]",
+     "**SLO** — 예: '첫 토큰 1초 안' 비율 99.5%. 남은 오류 예산으로 배포 속도를 조절.[47]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류 예산 소진 속도",
+     "body": "한 달 4,200만 요청에 99.5% 목표면 실패해도 되는 요청은 21만 건입니다. 10일 만에 15만 건을 쓰면 소진 속도 2.14배 — 남은 20일 안에 바닥나니 배포를 멈추고 원인부터 봅니다(직접 돌린 출력). 숫자는 가상입니다.[47]",
+     "lang": "python",
+     "code": "# 30일 SLO: '첫 토큰이 1초 안에 나온 요청' 비율 99.5%\ntotal = 42_000_000          # 한 달 요청 수(가상)\nslo = 0.995\nbudget = total * (1 - slo)  # 실패해도 되는 요청 수\nbad_so_far = 150_000        # 지금까지 1초를 넘긴 요청\ndays_passed = 10\n\nburn = (bad_so_far / days_passed) / (budget / 30)\nprint(f\"한 달 오류 예산: {budget:,.0f}건\")\nprint(f\"10일 동안 쓴 비율: {bad_so_far / budget:.1%}\")\nprint(f\"소진 속도: {burn:.2f}배 (1배면 딱 30일에 다 씀)\")\nprint(\"남은 날 안에 바닥남\" if burn > 1 else \"예산 안\")"
+    }
+   ],
+   "how_far": "'표준을 정한다'는 대시보드 하나가 아니라 **모든 AI 서비스가 같은 이름·같은 SLO 꼴을 쓰게** 만드는 일입니다.[1][44]",
+   "refs": [
+    1,
+    4,
+    6,
+    44,
+    47,
+    61
+   ],
+   "study": [
+    "otel-genai",
+    "sre-book",
+    "observability-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate complex production issues, drive root-cause analysis, and implement long-term architectural solutions.",
+   "short": "운영 중 터진 문제의 진짜 원인을 찾고, 같은 일이 다시 안 나게 구조를 고친다.",
+   "why": "GPU 서버는 일반 서버보다 고장이 잦고 '조용히' 망가지기도 해서(응답은 오는데 느리거나 틀림), 다른 회사는 실제 요청을 보내 보는 겉 검사로 이를 잡는다고 밝혔습니다.[52] 게이트웨이는 모든 요청이 지나가는 곳이라 원인을 찾을 단서가 가장 많이 모입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**자주 보는 꼴** — 재시도가 층마다 겹쳐 부하가 몇 배로 불어나는 연쇄 장애.[46][49]",
+     "**한 서버만 느림** — 평균은 멀쩡한데 p99 만 튄다. 느린 서버 하나가 전체 꼬리를 끈다.[68]",
+     "**사후 검토** — 탓하지 않고 타임라인·원인·재발 방지 조치를 문서로.[48]"
+    ]
+   },
+   "how_far": "불 끄기에서 멈추지 않고 '구조로 막기'까지가 업무 문장입니다.[1] 예: 재시도 예산·차단기를 표준에 넣기 {추론}.",
+   "refs": [
+    1,
+    46,
+    48,
+    49,
+    52,
+    68
+   ],
+   "study": [
+    "sre-book",
+    "builders-retry"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineering leaders across Coupang to establish common platform standards and unlock AI innovation across the organization.",
+   "short": "회사 전체가 AI 모델을 같은 방식으로 부르고 운영하도록 공통 기준을 만든다.",
+   "why": "쿠팡은 검색·광고·카탈로그·추천 등 여러 조직이 LLM 을 쓰고[6], 사내 에이전트 플랫폼·AI 거버넌스 공고도 따로 나옵니다(같은 회사 다른 풀이). 조직마다 다른 방식으로 모델을 부르면 비용·보안·장애 대응이 제각각이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**공통 호출 형식** — 모든 팀이 같은 API 꼴·같은 인증으로.[28][34]",
+     "**공통 운영 기준** — 같은 지표 이름, 같은 SLO 꼴, 같은 한도 정책.[44][47]"
+    ]
+   },
+   "how_far": "기준을 강제하기보다 **쓰기 쉬운 길을 깔아 자연스럽게 모이게** 하는 것이 플랫폼 팀의 일반적 방식입니다 {추론}.",
+   "refs": [
+    6,
+    28,
+    34,
+    44,
+    47
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "6+ years of professional software development experience.",
+   "short": "소프트웨어 개발 경력 6년 이상.",
+   "why": "Lv. 6-I(Staff) 자리의 최소선입니다.[1] 같은 부서의 Sr. Staff·GPM 공고는 Lv. 6-II 입니다.[2][3]",
+   "how_far": "연수는 문턱일 뿐이고, 면접은 '큰 시스템을 직접 설계하고 운영해 본 이야기'를 봅니다 {추론}. 전형은 서류 → 직무 적합 면접 → 포커스 면접 → 제안입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years of experience designing and operating large-scale distributed systems in production.",
+   "short": "대규모 분산 시스템을 운영 환경에서 4년 이상 설계·운영해 본 경험.",
+   "why": "게이트웨이는 여러 복제본이 같은 한도·같은 라우팅 상태를 나눠 가져야 하는 분산 시스템입니다 {추론}. 복제본 하나가 늦게 알면 한도를 넘기거나 죽은 서버로 보냅니다.",
+   "actually": {
+    "items": [
+     "**공유 상태** — 팀별 남은 토큰을 여러 게이트웨이가 함께 깎는다(중앙 저장소 vs 로컬 근사).[36][65]",
+     "**부분 장애** — 한 지역·한 서버 묶음만 죽었을 때.[46]",
+     "**꼬리 지연** — 많은 서버를 거칠수록 드문 느린 응답이 전체를 좌우한다.[68]"
+    ]
+   },
+   "how_far": "'설계와 운영' 둘 다입니다 — 만든 시스템의 장애를 직접 받아 본 경험을 묻습니다.[1]",
+   "refs": [
+    1,
+    36,
+    46,
+    65,
+    68
+   ],
+   "study": [
+    "ddia",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong hands-on programming expertise in one or more of Go, Java, or Python.",
+   "short": "Go·Java·Python 중 하나 이상을 손으로 깊게 다룰 수 있어야 한다.",
+   "why": "업무 넷째 줄과 같은 요건입니다 — 핵심 부품을 직접 짭니다.[1]",
+   "level": {
+    "basic": "언어 문법·표준 라이브러리·테스트",
+    "work": "동시성(고루틴·스레드·이벤트 루프)·프로파일링·메모리",
+    "team": "지연 수 ms 를 다투는 프록시·컨트롤러 코드, 부하 시험"
+   },
+   "how_far": "코딩 면접보다 '이 부품을 왜 이렇게 짰나'를 설명하는 깊이가 중요하다고 보는 편이 안전합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "effective-go",
+    "java-thread"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven track record of building highly available, mission-critical platform or infrastructure services.",
+   "short": "멈추면 회사가 멈추는 플랫폼·인프라 서비스를 고가용성으로 만들어 본 실적.",
+   "why": "게이트웨이가 멈추면 그 뒤의 모든 AI 기능(검색 순위·광고·추천)이 같이 멈춥니다 {추론}.[6] 쿠팡은 과거 마이크로서비스 전환 때 장애가 번지지 않게 자체 차단기(Valve)를 만든 회사입니다.[12]",
+   "actually": {
+    "items": [
+     "**게이트웨이 자체의 가용성** — 여러 영역에 복제, 설정 실수 하나로 전부 죽지 않게 조금씩 배포.[58]",
+     "**뒤가 죽어도 앞은 산다** — 차단기·대체 모델·부하 차단.[38][50]"
+    ]
+   },
+   "how_far": "'실적'이라 지표(가용성 몇 %, 장애 수 감소)로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    6,
+    12,
+    38,
+    50,
+    58
+   ],
+   "study": [
+    "sre-book",
+    "builders-shed"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing API platforms, service gateways, service mesh, or large-scale networking infrastructure.",
+   "short": "API 플랫폼·서비스 게이트웨이·서비스 메시·대규모 네트워크 인프라 중 하나를 설계해 본 경험.",
+   "why": "추론 게이트웨이는 일반 API 게이트웨이를 AI 에 맞게 넓힌 것입니다 — 인증·한도·라우팅이라는 뼈대는 같습니다.[24] 쿠팡에는 회사 전체 서비스 메시를 맡는 Gateway Services 조직도 따로 있습니다.[11]",
+   "actually": {
+    "items": [
+     "**API 게이트웨이** — 인증·한도·라우팅·변환.[24]",
+     "**서비스 메시** — 서비스마다 옆에 붙은 프록시가 통신(재시도·암호화)을 대신.[67]",
+     "**공통 바닥** — 대부분 Envoy 같은 프록시 위에 선다.[72]"
+    ]
+   },
+   "how_far": "넷 중 하나면 됩니다.[1] AI 경험이 없어도 게이트웨이를 설계해 봤다면 문 앞까지는 온 셈이고, 추론 특유의 부분(토큰·KV 캐시)은 우대 요건입니다.[1]",
+   "refs": [
+    1,
+    11,
+    24,
+    67,
+    72
+   ],
+   "study": [
+    "envoy-docs",
+    "istio-docs-traffic"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep understanding of microservices architecture, distributed systems design, and cloud-native technologies.",
+   "short": "마이크로서비스·분산 시스템 설계·클라우드 네이티브 기술을 깊이 이해해야 한다.",
+   "why": "쿠팡은 하나의 큰 프로그램을 수많은 마이크로서비스로 쪼갠 회사이고[12], 게이트웨이는 그 서비스들 사이·앞에 섭니다.",
+   "actually": {
+    "items": [
+     "**서비스 경계·독립 배포**.[12]",
+     "**타임아웃·재시도·멱등성**(같은 요청을 두 번 보내도 결과가 같게).[49]",
+     "**컨테이너·선언형 배포**(쿠버네티스·Argo CD).[1][10]"
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    12,
+    49
+   ],
+   "study": [
+    "newman-msa",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Kubernetes and containerized workloads in production environments.",
+   "short": "쿠버네티스와 컨테이너 작업을 운영 환경에서 다뤄 본 경험.",
+   "why": "쿠팡 실시간 추론은 AWS EKS(관리형 쿠버네티스) 위 Triton 이고[6], 추론 게이트웨이 표준도 쿠버네티스 Gateway API 의 확장입니다.[18] 같은 CIC 부서 GPM 공고도 쿠버네티스 기반 스케줄링을 제품의 중심으로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**배포·서비스·자동 확장**.[59]",
+     "**사용자 정의 자원(CRD)** — InferencePool 같은 새 자원을 읽고 쓰는 컨트롤러.[19]",
+     "**GPU 노드 위 파드** — 자리가 없어 Pending 인 파드를 읽는 법."
+    ]
+   },
+   "how_far": "'운영 환경에서'라 클러스터를 쓰는 수준을 넘어, 문제가 났을 때 이벤트·로그로 원인을 찾을 줄 아는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    18,
+    19,
+    59
+   ],
+   "study": [
+    "book-k8s",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience operating services on AWS, Azure, or GCP.",
+   "short": "AWS·Azure·GCP 중 하나에서 서비스를 운영해 본 경험.",
+   "why": "쿠팡은 2017년에 인프라 전부를 AWS 로 옮겼고[75], 지금은 AWS 와 사내 GPU 를 함께 씁니다.[5][6]",
+   "how_far": "셋 중 하나면 됩니다.[1] 쿠팡 쪽은 AWS(EKS)가 중심입니다.[6][58]",
+   "refs": [
+    1,
+    5,
+    6,
+    58,
+    75
+   ],
+   "study": [
+    "eks-bp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of observability, reliability engineering, capacity planning, and production operations.",
+   "short": "관측·신뢰성 공학·용량 계획·운영을 깊이 이해해야 한다.",
+   "why": "GPU 는 부족하고 비싸서 '얼마나 더 사야 하나'가 큰돈이 걸린 결정입니다.[6] 관문에 쌓이는 토큰 사용량과 서버별 부하는 GPU 를 늘려야 하는지, 분배만 고치면 되는지를 가르는 근거가 됩니다.[24]",
+   "actually": {
+    "items": [
+     "**용량 계획** — 팀별 토큰 사용 추세로 다음 분기 GPU 수요를 어림.[4][24]",
+     "**신뢰성** — SLO·오류 예산·장애 대응.[47]",
+     "**운영** — 당번 체계·런북·사후 검토.[48]"
+    ]
+   },
+   "refs": [
+    4,
+    6,
+    24,
+    47,
+    48
+   ],
+   "study": [
+    "sre-book",
+    "observability-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building AI/ML inference platforms, LLM gateways, model serving infrastructure, or GPU-accelerated workloads.",
+   "short": "AI 추론 플랫폼·LLM 게이트웨이·모델 서빙·GPU 작업을 만들어 본 경험이 있으면 좋다.",
+   "why": "이 자리의 본업과 가장 가까운 경험입니다.[1] LLM 게이트웨이는 오픈소스로도 많이 나와 있어(LiteLLM·Envoy AI Gateway) 개인이 써 보고 한계를 말할 수 있습니다.[23][34]",
+   "actually": {
+    "items": [
+     "**LLM 게이트웨이** — 여러 모델을 한 형식으로, 키별 예산·대체 모델.[34][35]",
+     "**모델 서빙** — Triton·vLLM·KServe 로 모델을 띄우고 자동 확장.[28][29][30]",
+     "**GPU 작업** — GPU 메모리·배치 크기·사용률을 다뤄 봄.[26]"
+    ]
+   },
+   "refs": [
+    1,
+    23,
+    26,
+    28,
+    29,
+    30,
+    34,
+    35
+   ],
+   "study": [
+    "litellm-docs",
+    "lec-cs25-serving"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in Kubernetes ecosystem technologies such as Gateway API, Ingress Controllers, Service Mesh (Istio, Linkerd, Envoy), and platform networking.",
+   "short": "쿠버네티스 Gateway API·인그레스 컨트롤러·서비스 메시(Istio·Linkerd·Envoy)를 깊이 알면 좋다.",
+   "why": "추론 게이트웨이 표준이 바로 Gateway API 위의 확장이고[18], Istio 는 Envoy 의 외부 처리 필터로 아무 게이트웨이나 추론 게이트웨이로 바꾸는 방법을 문서로 냈습니다.[21][22]",
+   "actually": {
+    "items": [
+     "**Gateway API** — Ingress 의 뒤를 잇는 API. 인프라 담당·앱 담당의 역할을 Gateway·HTTPRoute 로 나눈다.[20][70]",
+     "**인그레스 컨트롤러** — 클러스터 밖 요청을 안으로 들이는 프록시(NGINX·Envoy 기반 등).[71]",
+     "**서비스 메시** — Istio(Envoy 기반)·Linkerd(자체 경량 프록시).[66][67]"
+    ]
+   },
+   "refs": [
+    18,
+    20,
+    21,
+    22,
+    66,
+    67,
+    70,
+    71
+   ],
+   "study": [
+    "k8s-inference-ext",
+    "istio-docs-traffic",
+    "envoy-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with inference serving frameworks such as vLLM, Triton Inference Server, TensorRT-LLM, Ray Serve, KServe, SGLang, or similar technologies.",
+   "short": "vLLM·Triton·TensorRT-LLM·Ray Serve·KServe·SGLang 같은 추론 서빙 도구 경험이 있으면 좋다.",
+   "why": "쿠팡은 실시간은 Triton, 대량은 Ray + vLLM 으로 돌린다고 밝혔고[6], ML 플랫폼은 Seldon 위에서 Triton 과 이었습니다.[5] 게이트웨이 뒤에 이 엔진들이 섞여 서 있습니다.",
+   "actually": {
+    "items": [
+     "**vLLM** — KV 캐시를 쪽 단위로 관리(PagedAttention)해 처리량을 올린 엔진.[26][28]",
+     "**SGLang** — 요청 사이에 같은 앞부분의 캐시를 나무 구조로 재사용(RadixAttention).[27][33]",
+     "**Triton** — 여러 프레임워크 모델을 한 서버에서, 동적 배치.[29]",
+     "**TensorRT-LLM** — NVIDIA GPU 용 최적화 라이브러리.[32]",
+     "**Ray Serve·KServe** — 파이썬·쿠버네티스 쪽 서빙 틀.[30][31]"
+    ]
+   },
+   "how_far": "엔진을 고치는 자리는 아니지만, 엔진마다 내보내는 지표(대기열·KV 캐시 사용률)와 API 차이를 알아야 게이트웨이가 감출 수 있습니다 {추론}.[18]",
+   "refs": [
+    5,
+    6,
+    18,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33
+   ],
+   "study": [
+    "vllm-paper",
+    "sglang-paper",
+    "lec-cs336-inference"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of high-performance networking, gRPC, HTTP/2, streaming protocols, API gateways, and service proxy architectures.",
+   "short": "고성능 네트워킹·gRPC·HTTP/2·스트리밍·API 게이트웨이·프록시 구조를 잘 알면 좋다.",
+   "why": "LLM 응답은 토큰을 하나씩 흘려보내는 **스트리밍**이 기본이라, 게이트웨이는 연결을 오래 붙잡고 조각을 그대로 중계해야 합니다.[41][43] 이 팀의 역할 소개에도 gRPC 가 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**HTTP/2** — 연결 하나에 여러 요청(스트림)을 섞어 보낸다.[40]",
+     "**gRPC 스트리밍** — 서버 스트리밍·양방향.[41]",
+     "**SSE** — 브라우저·클라이언트에 토큰을 흘리는 흔한 꼴(text/event-stream).[43]",
+     "**데드라인** — 마감 시간을 아래 호출로 물려줘 이미 포기한 요청에 GPU 를 쓰지 않게.[42]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스트림 중계 + 요청별 마감 시간 (asyncio)",
+     "body": "세 요청을 한 스레드에서 동시에 중계합니다. 1초 마감 안에 끝난 둘은 다 보내고, 너무 긴 셋째는 9개 보내고 끊습니다. 전체 1.0초(차례로 했으면 3초) — 직접 돌린 출력, Python 3.12.",
+     "lang": "python",
+     "code": "import asyncio, time\n\nasync def model_stream(name, n_tokens, delay):\n    \"\"\"모델 서버가 토큰을 하나씩 흘려보낸다고 치자(가상).\"\"\"\n    for i in range(n_tokens):\n        await asyncio.sleep(delay)      # 기다리는 동안 다른 요청을 처리한다\n        yield f\"{name}-t{i}\"\n\nasync def relay(name, n, delay, timeout):\n    got = []\n    try:\n        async with asyncio.timeout(timeout):     # 요청마다 마감 시간\n            async for tok in model_stream(name, n, delay):\n                got.append(tok)                  # 실제로는 여기서 클라이언트에 바로 흘려보냄\n        return f\"{name}: {len(got)}개 다 보냄\"\n    except TimeoutError:\n        return f\"{name}: {len(got)}개 보내고 마감 초과 → 끊음\"\n\nasync def main():\n    t = time.perf_counter()\n    results = await asyncio.gather(\n        relay(\"req1\", 5, 0.1, 1.0),\n        relay(\"req2\", 5, 0.1, 1.0),\n        relay(\"req3\", 20, 0.1, 1.0),   # 너무 긴 응답\n    )\n    for r in results:\n        print(r)\n    print(f\"걸린 시간 {time.perf_counter() - t:.1f}초 (차례로 했으면 3초)\")\n\nasyncio.run(main())"
+    }
+   ],
+   "refs": [
+    1,
+    40,
+    41,
+    42,
+    43
+   ],
+   "study": [
+    "book-http",
+    "grpc-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing large-scale traffic management systems including routing, retries, circuit breaking, rate limiting, and request prioritization.",
+   "short": "라우팅·재시도·차단기·처리율 제한·우선순위를 갖춘 대규모 트래픽 관리 경험이 있으면 좋다.",
+   "why": "GPU 는 갑자기 늘릴 수 없어서, 넘칠 때 무엇을 먼저 받고 무엇을 거절할지가 곧 서비스 품질입니다.[6][45] 쿠버네티스 추론 확장도 요청마다 중요도(실시간 대화 vs 대량 작업)를 다루는 것을 목표로 적었습니다.[18]",
+   "actually": {
+    "items": [
+     "**재시도** — 층마다 3번씩 재시도하면 3층에서 27배가 된다. 재시도 예산·지터(무작위 대기)를 둔다.[49]",
+     "**차단기** — 계속 실패하는 서버로는 잠시 안 보낸다.[38]",
+     "**처리율 제한** — 바깥 한도 서비스로 전역 한도.[36]",
+     "**우선순위** — 넘치면 중요도 낮은 요청부터 거절.[45][50]"
+    ]
+   },
+   "refs": [
+    6,
+    18,
+    36,
+    38,
+    45,
+    49,
+    50
+   ],
+   "study": [
+    "builders-retry",
+    "builders-shed",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience optimizing latency, throughput, and resource utilization for CPU and GPU workloads.",
+   "short": "CPU·GPU 작업의 지연·처리량·자원 사용률을 최적화해 본 경험이 있으면 좋다.",
+   "why": "업무 여덟째 줄과 같은 축입니다.[1] 쿠팡은 GPU 사용률 관찰을 앞으로 할 일로 꼽았습니다.[6]",
+   "actually": {
+    "items": [
+     "**GPU** — 배치를 크게 하면 처리량↑ 지연↑. 맞바꾸기를 SLO 안에서 고른다.[26][29]",
+     "**CPU** — 게이트웨이 자체(토큰 세기·JSON 파싱·TLS)가 CPU 를 먹는다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    6,
+    26,
+    29
+   ],
+   "study": [
+    "lec-cs336-inference",
+    "tail-at-scale"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with GenAI and LLM ecosystems including model deployment, prompt routing, RAG systems, model observability, and AI governance.",
+   "short": "모델 배포·프롬프트 라우팅·RAG·모델 관측·AI 거버넌스 같은 LLM 생태계를 알면 좋다.",
+   "why": "게이트웨이를 쓰는 사람들이 LLM 앱을 만드는 팀이라, 그들의 언어를 알아야 쓰기 좋은 정문을 만듭니다 {추론}.",
+   "actually": {
+    "items": [
+     "**프롬프트 라우팅** — 쉬운 질문은 작은 모델로, 어려운 것만 큰 모델로 보내 비용을 줄이는 것.[24]",
+     "**RAG** — 검색한 문서를 프롬프트에 붙여 답하게 하는 구조.",
+     "**AI 거버넌스** — 프롬프트 주입 막기·민감 정보 노출·무제한 소비(비용 폭주)가 LLM 앱의 대표 위험.[69]"
+    ]
+   },
+   "refs": [
+    24,
+    69
+   ],
+   "study": [
+    "owasp-llm",
+    "book-ai-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with distributed data systems such as Kafka, Cassandra, Redis, MongoDB, or similar technologies.",
+   "short": "Kafka·Cassandra·Redis·MongoDB 같은 분산 데이터 시스템 경험이 있으면 좋다.",
+   "why": "게이트웨이는 요청마다 사용량·비용 기록을 남기고, 한도 상태를 여러 복제본이 나눠 봐야 합니다 {추론}. 이 팀의 역할 소개에 Kafka 가 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**Kafka** — 요청 기록(토큰·비용)을 흘려 정산·분석으로. 중복·유실 없이 보내는 의미를 안다.[64]",
+     "**Redis** — 팀별 남은 토큰 같은 빠른 공유 상태.[65]",
+     "**Cassandra·MongoDB** — 대량 기록·설정 저장.[73][74]"
+    ]
+   },
+   "refs": [
+    1,
+    64,
+    65,
+    73,
+    74
+   ],
+   "study": [
+    "kafka-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of concurrency, synchronization, asynchronous programming, and non-blocking I/O.",
+   "short": "동시성·동기화·비동기·논블로킹 I/O 를 잘 알면 좋다.",
+   "why": "LLM 요청은 몇 초씩 연결을 붙잡고 토큰을 흘리므로, 요청 하나에 스레드 하나를 묶으면 금방 바닥납니다.[18] 기다리는 동안 다른 요청을 처리하는 비동기 방식이 기본입니다.[62][63]",
+   "actually": {
+    "items": [
+     "**비동기** — 이벤트 루프(파이썬 asyncio)·고루틴(Go)·가상 스레드(Java).[62][63]",
+     "**동기화** — 공유 카운터(남은 토큰)를 여러 요청이 동시에 깎을 때의 경쟁 조건."
+    ]
+   },
+   "how_far": "위 스트리밍 예시처럼 '많은 느린 연결을 적은 자원으로' 다루는 이유와 방법을 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    18,
+    62,
+    63
+   ],
+   "study": [
+    "java-thread",
+    "effective-go"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "게이트웨이·프록시·서비스 메시를 직접 설계·운영해 본 사람[1]",
+   "p99 지연과 GPU 비용을 숫자로 줄이는 데서 재미를 느끼는 사람",
+   "여러 팀 사이에서 기준을 만들고 설득하는 일을 즐기는 사람[56]",
+   "LLM 서빙(vLLM·Triton)과 쿠버네티스 네트워킹을 둘 다 파고 싶은 사람[18]"
+  ],
+  "hard": [
+   "업무 11줄이 설계·방향·멘토링·협업까지 넓다 — 코드만 짜고 싶다면 맞지 않다[1]",
+   "모든 AI 요청이 지나가는 길이라 장애의 무게가 크다 {추론}",
+   "쿠팡이 이 게이트웨이를 무엇 위에 짓는지 공개 자료가 없어, 들어가기 전에는 그림이 흐리다",
+   "미국 근무 자리다 — 공고 근무지가 시애틀이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "LLM 요청을 라운드로빈으로 나누면 왜 안 되나요? 대신 무엇을 보겠어요?",
+   "a": "대기열·KV 캐시·앞부분 일치 — 추론 확장이 실제로 보는 신호.[18][27]"
+  },
+  {
+   "q": "팀별 한도를 요청 수가 아니라 토큰으로 걸려면, 출력 토큰은 생성이 끝나야 아는데 어떻게 하겠어요?",
+   "a": "먼저 입력·추정치로 깎고 응답 뒤에 마저 정산하는 방식.[24][34]"
+  },
+  {
+   "q": "게이트웨이 복제본 20개가 같은 팀 한도를 정확히 지키려면? 정확도와 지연 중 무엇을 양보하겠어요?",
+   "a": "중앙 한도 서비스 vs 로컬 근사의 맞바꾸기.[36][65]"
+  },
+  {
+   "q": "모델 서버 한 묶음이 느려지기 시작했습니다. 재시도가 상황을 어떻게 악화시키고, 무엇으로 막겠어요?",
+   "a": "재시도 예산·차단기·데드라인 전파.[42][46][49]"
+  },
+  {
+   "q": "스트리밍 중인 응답에서 첫 토큰 SLO 를 어떻게 재고, 오류 예산이 빨리 줄면 무엇을 하겠어요?",
+   "a": "SLI 정의와 소진 속도 알림.[47]"
+  },
+  {
+   "q": "사내 GPU 와 AWS 에 같은 모델이 떠 있을 때 어느 쪽으로 보낼지 정하는 규칙을 설계해 보세요.",
+   "a": "쿠팡이 하이브리드 환경을 어려움으로 꼽은 부분.[5][6]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Software Engineer (AI Inference Gateway)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8376965",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "이 공고(채용 번호 R0069606). 그린하우스 공고 정보로 부서 Coupang Intelligent Cloud(CIC), 직급 Lv. 6-I, 근무지 Seattle, 첫 게시 2026-11-20 · 갱신 2026-11-25. 역할 소개(Java·AWS·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC 를 쓰는 팀에 기술 방향)·업무·요건·우대·기본급 범위·복리후생·전형(서류 → 직무 적합 면접 → 포커스 면접 → 제안)"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Group Product Manager (CIC Serverless Compute)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8168817",
+   "kind": "posting",
+   "date": "2026-12-03",
+   "note": "같은 부서(CIC) 공고 — GPU·CPU 작업을 인프라를 몰라도 돌리게 하는 서버리스 컴퓨트 제품, 쿠버네티스 기반 스케줄링·대기열·자원 배분. 직급 Lv. 6-II, 기본급 $155,000~$267,000"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Sr. Staff Software Engineer (CIC Resource Fabric Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8070738",
+   "kind": "posting",
+   "date": "2026-11-25",
+   "note": "같은 부서 공고 — Resource Fabric 팀이 자원 관리·작업 흐름 편성·모델 수명주기 도구·관측을 만든다고 소개. 직급 Lv. 6-II, 기본급 $186,000~$258,000"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Senior Staff Site Reliability Engineer (CIC, GPU Cloud)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8436644",
+   "kind": "posting",
+   "date": "2026-12-03",
+   "note": "같은 부서 공고(벵갈루루) — AI/ML 작업을 받치는 대규모 GPU 클라우드의 SLO·SLI 정의, 장애 대응·원인 분석, GPU·연산·저장·네트워크 용량 계획"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "사내 GPU + AWS, 서빙은 Seldon 위 TFServing·Triton, 모델마다 자동 확장 서비스, 검증 → 카나리 → 점진 배포. 사이트가 자동 접속을 막아(403) 같은 회사 다른 풀이에서 읽은 요지를 다시 씀"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "ML 플랫폼 팀 — 검색·광고·카탈로그·추천에 LLM, 실시간은 AWS EKS 위 Triton, 대량은 Ray + vLLM(처리량 약 20배), GPU 부족·비용, 앞으로 할 일로 관찰·프로파일링·사용률. 403 이라 같은 회사 다른 풀이의 요지를 다시 씀"
+  },
+  {
+   "n": 7,
+   "title": "바이라인네트워크 · 엔비디아 풀 스택 장착한 쿠팡, AI 팩토리 구축한다",
+   "url": "https://byline.network/2026/03/18_291774/",
+   "kind": "news",
+   "date": "2026-03-18",
+   "note": "GTC 2026 발표 보도 — CIC 위 셀프서비스 AI 팩토리, CLI·API·화면, GPU 활용률 65% → 95%(같은 회사 CIC 풀이에서 읽은 기사)"
+  },
+  {
+   "n": 8,
+   "title": "About Coupang · Coupang NVIDIA collaboration on AI Factory",
+   "url": "https://www.aboutcoupang.com/coupang-nvidia-ai-logistics-collaboration/",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "회사 보도자료 — 셀프서비스 AI 팩토리, 시애틀·마운틴뷰 엔지니어링 팀이 쓰는 환경"
+  },
+  {
+   "n": 9,
+   "title": "디지털데일리 · 클라우드 사업 공식 진출 나선 쿠팡, '쿠팡 인텔리전트 클라우드' 리브랜딩",
+   "url": "https://www.ddaily.co.kr/page/view/2025070214145140229",
+   "kind": "news",
+   "date": "2025-07-02",
+   "note": "GPU 클라우드를 CIC 로, 사내 서비스·외부 연구기관·스타트업에 제공"
+  },
+  {
+   "n": 10,
+   "title": "Coupang Careers · Senior Staff Backend Engineer - (K8) (CIC, 벵갈루루)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7912287",
+   "kind": "posting",
+   "date": "2026-10-30",
+   "note": "같은 부서 공고 — 역할 소개 문단이 이 공고와 같다(Java·AWS·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC)"
+  },
+  {
+   "n": 11,
+   "title": "Coupang Careers · Senior Staff Backend Engineer (Service Mesh)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7496873",
+   "kind": "posting",
+   "date": "2026-10-01",
+   "note": "다른 조직(Gateway Services) 공고 — 회사 전체 서비스 메시·관리 평면·mTLS, Istio·Envoy 우대"
+  },
+  {
+   "n": 12,
+   "title": "Coupang Engineering · 행복을 찾기 위한 우리의 여정 (마이크로서비스 전환)",
+   "url": "https://medium.com/coupang-engineering/%ED%96%89%EB%B3%B5%EC%9D%84-%EC%B0%BE%EA%B8%B0-%EC%9C%84%ED%95%9C-%EC%9A%B0%EB%A6%AC%EC%9D%98-%EC%97%AC%EC%A0%95-a31fc2d5a572",
+   "kind": "company",
+   "note": "하나의 큰 프로그램을 마이크로서비스로 쪼개며 API Gateway 와 장애 차단기 Valve 를 직접 만든 이야기(같은 회사 게이트웨이 풀이에서 읽음)"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "시애틀 사무실 주소"
+  },
+  {
+   "n": 14,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company",
+   "date": "2022-12-28",
+   "note": "시애틀 사무실 역사(2015 WeWork → 2018 자체 사무실)"
+  },
+  {
+   "n": 15,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사는 공고에 급여 범위·복리후생 개요를 적는다(2023년부터)"
+  },
+  {
+   "n": 16,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값(CEO 보수 배율 항목)"
+  },
+  {
+   "n": 17,
+   "title": "Coupang Careers · Senior Staff Backend Engineer - Cloud Infrastructure (Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7438944",
+   "kind": "posting",
+   "note": "다른 조직·한 단계 위 직급 이름 — 기본급 $174,000~$299,000, 연 보너스 0~20%"
+  },
+  {
+   "n": 18,
+   "title": "Kubernetes Blog · Introducing Gateway API Inference Extension",
+   "url": "https://kubernetes.io/blog/2025/06/05/introducing-gateway-api-inference-extension/",
+   "kind": "reference",
+   "date": "2025-06-05",
+   "note": "LLM 요청은 길고 무겁고 상태가 있어 라운드로빈이 안 맞는다, InferencePool·InferenceModel, 엔드포인트 고르는 확장이 대기열·메모리·올린 어댑터를 본다, H100·vLLM 10개 복제에서 500 QPS 넘어 p90 지연이 낮았다"
+  },
+  {
+   "n": 19,
+   "title": "Gateway API Inference Extension 문서",
+   "url": "https://gateway-api-inference-extension.sigs.k8s.io/",
+   "kind": "reference",
+   "note": "쿠버네티스 SIG 프로젝트 공식 문서"
+  },
+  {
+   "n": 20,
+   "title": "Kubernetes Gateway API 문서",
+   "url": "https://gateway-api.sigs.k8s.io/",
+   "kind": "reference",
+   "note": "Gateway·HTTPRoute·GRPCRoute — 역할을 나눈 트래픽 API"
+  },
+  {
+   "n": 21,
+   "title": "Istio 문서 · Kubernetes Gateway API Inference Extension",
+   "url": "https://istio.io/latest/docs/tasks/traffic-management/ingress/gateway-api-inference-extension/",
+   "kind": "reference",
+   "note": "Envoy 의 외부 처리(ext_proc) 필터로 아무 게이트웨이나 추론 게이트웨이로 만든다"
+  },
+  {
+   "n": 22,
+   "title": "Envoy 문서 · External Processing 필터",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/ext_proc_filter",
+   "kind": "reference",
+   "note": "요청·응답을 바깥 gRPC 서비스에 보여 주고 고치게 하는 필터"
+  },
+  {
+   "n": 23,
+   "title": "Envoy AI Gateway 문서",
+   "url": "https://aigateway.envoyproxy.io/docs/",
+   "kind": "reference",
+   "note": "Envoy 위 오픈소스 AI 게이트웨이 — 여러 모델 공급자 묶기·토큰 기반 한도"
+  },
+  {
+   "n": 24,
+   "title": "삼성SDS 인사이트 · 클라우드 AI 추론 서비스의 새로운 관문, Inference Gateway",
+   "url": "https://www.samsungsds.com/kr/insights/inference-gateway-llm-serving.html",
+   "kind": "reference",
+   "date": "2026-09-11",
+   "note": "다른 회사의 공개 글 — 요청 건수가 아니라 토큰으로 한도, 프롬프트 가드를 관문에서, 받을지(AI 게이트웨이)와 어디로 보낼지(추론 스케줄링)를 나눔, 라운드로빈이 부하 기반 분배보다 지연이 약 세 배 나쁘다는 연구 인용"
+  },
+  {
+   "n": 25,
+   "title": "Google Cloud 문서 · About GKE Inference Gateway",
+   "url": "https://cloud.google.com/kubernetes-engine/docs/concepts/about-gke-inference-gateway",
+   "kind": "reference",
+   "note": "관리형 추론 게이트웨이 — 모델 인식 라우팅·우선순위·LoRA"
+  },
+  {
+   "n": 26,
+   "title": "Kwon 외 · Efficient Memory Management for LLM Serving with PagedAttention (vLLM, SOSP 2023)",
+   "url": "https://arxiv.org/abs/2309.06180",
+   "kind": "reference",
+   "date": "2023-09",
+   "note": "KV 캐시를 쪽 단위로 나눠 메모리 낭비를 줄임"
+  },
+  {
+   "n": 27,
+   "title": "Zheng 외 · SGLang: Efficient Execution of Structured Language Model Programs",
+   "url": "https://arxiv.org/abs/2312.07104",
+   "kind": "reference",
+   "date": "2023-12",
+   "note": "RadixAttention — 요청 사이에 같은 앞부분의 KV 캐시를 재사용"
+  },
+  {
+   "n": 28,
+   "title": "vLLM 문서",
+   "url": "https://docs.vllm.ai/en/latest/",
+   "kind": "reference",
+   "note": "OpenAI 호환 서버·자동 앞부분 캐시·지표"
+  },
+  {
+   "n": 29,
+   "title": "NVIDIA Triton Inference Server 사용자 안내",
+   "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/index.html",
+   "kind": "reference",
+   "note": "여러 프레임워크 백엔드·동적 배치·HTTP/gRPC"
+  },
+  {
+   "n": 30,
+   "title": "KServe 문서",
+   "url": "https://kserve.github.io/website/",
+   "kind": "reference",
+   "note": "쿠버네티스 위 모델 서빙 표준 자원(InferenceService)"
+  },
+  {
+   "n": 31,
+   "title": "Ray Serve 문서",
+   "url": "https://docs.ray.io/en/latest/serve/index.html",
+   "kind": "reference",
+   "note": "파이썬으로 모델 서빙·묶기·자동 확장"
+  },
+  {
+   "n": 32,
+   "title": "TensorRT-LLM 문서",
+   "url": "https://nvidia.github.io/TensorRT-LLM/",
+   "kind": "reference",
+   "note": "NVIDIA GPU 용 LLM 추론 최적화 라이브러리"
+  },
+  {
+   "n": 33,
+   "title": "SGLang 문서",
+   "url": "https://docs.sglang.ai/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "LiteLLM 문서 · Virtual Keys",
+   "url": "https://docs.litellm.ai/docs/proxy/virtual_keys",
+   "kind": "reference",
+   "note": "키별 예산·기간·tpm/rpm 한도"
+  },
+  {
+   "n": 35,
+   "title": "LiteLLM 문서 · Spend Tracking",
+   "url": "https://docs.litellm.ai/docs/proxy/cost_tracking",
+   "kind": "reference",
+   "note": "키·사용자·팀별 비용, 태그로 비용 나누기"
+  },
+  {
+   "n": 36,
+   "title": "Envoy 문서 · Rate limit 필터",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/rate_limit_filter",
+   "kind": "reference",
+   "note": "바깥 한도 서비스에 묻는 전역 처리율 제한"
+  },
+  {
+   "n": 37,
+   "title": "Envoy 문서 · Supported load balancers",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers",
+   "kind": "reference",
+   "note": "라운드로빈·최소 요청(둘 중 덜 바쁜 쪽)·링 해시·Maglev"
+  },
+  {
+   "n": 38,
+   "title": "Envoy 문서 · Circuit breaking",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/circuit_breaking",
+   "kind": "reference",
+   "note": "연결·대기 요청·재시도 수 상한"
+  },
+  {
+   "n": 39,
+   "title": "RFC 6585 · Additional HTTP Status Codes",
+   "url": "https://www.rfc-editor.org/rfc/rfc6585",
+   "kind": "reference",
+   "note": "429 Too Many Requests"
+  },
+  {
+   "n": 40,
+   "title": "RFC 9113 · HTTP/2",
+   "url": "https://www.rfc-editor.org/rfc/rfc9113",
+   "kind": "reference",
+   "note": "한 연결 위 여러 스트림·흐름 제어"
+  },
+  {
+   "n": 41,
+   "title": "gRPC 문서 · Core concepts",
+   "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
+   "kind": "reference",
+   "note": "단항·서버 스트리밍·클라이언트 스트리밍·양방향"
+  },
+  {
+   "n": 42,
+   "title": "gRPC 문서 · Deadlines",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "kind": "reference",
+   "note": "마감 시간을 아래 호출로 물려준다"
+  },
+  {
+   "n": 43,
+   "title": "WHATWG HTML 표준 · Server-sent events",
+   "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+   "kind": "reference",
+   "note": "text/event-stream — 토큰을 흘려보낼 때 흔히 쓰는 꼴"
+  },
+  {
+   "n": 44,
+   "title": "OpenTelemetry · 생성형 AI 의미 규약",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "kind": "reference",
+   "note": "gen_ai.* — 모델·토큰 수를 추적·지표에 남기는 공통 이름"
+  },
+  {
+   "n": 45,
+   "title": "Google SRE Book · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference",
+   "note": "고객별 한도, 중요도에 따른 거절, 재시도 예산"
+  },
+  {
+   "n": 46,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference",
+   "note": "재시도 폭증·데드라인 전파·부하 차단"
+  },
+  {
+   "n": 47,
+   "title": "Google SRE Workbook · Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference",
+   "note": "SLI 고르기·오류 예산 정책"
+  },
+  {
+   "n": 48,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "탓하지 않는 사후 검토"
+  },
+  {
+   "n": 49,
+   "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference",
+   "note": "층마다 재시도하면 부하가 곱해진다"
+  },
+  {
+   "n": 50,
+   "title": "Amazon Builders' Library · Using load shedding to avoid overload",
+   "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "Amazon Builders' Library · Fairness in multi-tenant systems",
+   "url": "https://aws.amazon.com/builders-library/fairness-in-multi-tenant-systems/",
+   "kind": "reference",
+   "note": "고객마다 한도를 두고 한 고객이 다른 고객을 굶기지 않게"
+  },
+  {
+   "n": 52,
+   "title": "Databricks Blog · Reliable LLM Inference at Scale",
+   "url": "https://www.databricks.com/blog/reliable-llm-inference-scale",
+   "kind": "reference",
+   "note": "다른 회사 — 고객별 '모델 단위'로 자원을 나누고 비용을 보는 부하 분산·자동 확장으로 고정 배치 대비 GPU 비용 80% 넘게 절감, 겉에서 실제 요청을 보내 보는 상태 검사로 조용한 고장 잡기, p95 첫 토큰 시간·초당 출력 토큰"
+  },
+  {
+   "n": 53,
+   "title": "llm-d 문서",
+   "url": "https://llm-d.ai/docs",
+   "kind": "reference",
+   "note": "쿠버네티스 위 분산 LLM 추론 — 추론 게이트웨이 위 KV 캐시 인식 라우팅"
+  },
+  {
+   "n": 54,
+   "title": "FinOps Foundation · Allocation",
+   "url": "https://www.finops.org/framework/capabilities/allocation/",
+   "kind": "reference",
+   "note": "공유 비용을 팀·제품에 나눠 매기는 일"
+  },
+  {
+   "n": 55,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "정책을 코드로 쓰고 요청마다 판정"
+  },
+  {
+   "n": 56,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "date": "2021",
+   "note": "Staff 이상 엔지니어의 역할 — 일반론"
+  },
+  {
+   "n": 57,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "다른 회사의 설계 문서 관례"
+  },
+  {
+   "n": 58,
+   "title": "Amazon EKS Best Practices Guide",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html",
+   "kind": "reference"
+  },
+  {
+   "n": 59,
+   "title": "Kubernetes 문서 · Horizontal Pod Autoscaling",
+   "url": "https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/",
+   "kind": "reference"
+  },
+  {
+   "n": 60,
+   "title": "KEDA 문서",
+   "url": "https://keda.sh/docs/latest/",
+   "kind": "reference",
+   "note": "대기열 길이 같은 바깥 지표로 자동 확장"
+  },
+  {
+   "n": 61,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 62,
+   "title": "Python 문서 · asyncio",
+   "url": "https://docs.python.org/3/library/asyncio.html",
+   "kind": "reference"
+  },
+  {
+   "n": 63,
+   "title": "Effective Go",
+   "url": "https://go.dev/doc/effective_go",
+   "kind": "reference",
+   "note": "고루틴·채널 — 동시성 장"
+  },
+  {
+   "n": 64,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference"
+  },
+  {
+   "n": 65,
+   "title": "Redis 문서",
+   "url": "https://redis.io/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 66,
+   "title": "Linkerd · Overview",
+   "url": "https://linkerd.io/2/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 67,
+   "title": "Istio 문서 · Traffic Management",
+   "url": "https://istio.io/latest/docs/concepts/traffic-management/",
+   "kind": "reference",
+   "note": "가중치 경로·타임아웃·재시도·이상 서버 빼기"
+  },
+  {
+   "n": 68,
+   "title": "Dean · Barroso · The Tail at Scale (CACM)",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "kind": "reference",
+   "date": "2013-02"
+  },
+  {
+   "n": 69,
+   "title": "OWASP · Top 10 for LLM Applications 2025",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference",
+   "note": "프롬프트 주입 1위·민감 정보 노출·무제한 소비"
+  },
+  {
+   "n": 70,
+   "title": "Kubernetes 문서 · Gateway API",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/gateway/",
+   "kind": "reference",
+   "note": "Ingress 의 뒤를 잇는 트래픽 API"
+  },
+  {
+   "n": 71,
+   "title": "Kubernetes 문서 · Ingress Controllers",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/ingress-controllers/",
+   "kind": "reference"
+  },
+  {
+   "n": 72,
+   "title": "Envoy 문서 · What is Envoy",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/what_is_envoy",
+   "kind": "reference"
+  },
+  {
+   "n": 73,
+   "title": "Apache Cassandra 문서",
+   "url": "https://cassandra.apache.org/doc/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 74,
+   "title": "MongoDB 문서 · Replication",
+   "url": "https://www.mongodb.com/docs/manual/replication/",
+   "kind": "reference"
+  },
+  {
+   "n": 75,
+   "title": "바이라인네트워크 · 쿠팡, IT인프라 전체를 AWS 클라우드로 이전했다",
+   "url": "https://byline.network/2017/08/10-6",
+   "kind": "news",
+   "date": "2017-08-10",
+   "note": "AWS 100% 이전(같은 회사 플랫폼 풀이에서 읽은 기사)"
+  },
+  {
+   "n": 76,
+   "title": "Coupang Careers · The way engineers work at Coupang",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/the-way-engineers-work-at-coupang/",
+   "kind": "company",
+   "date": "2021",
+   "note": "펠로급의 설계·장애 리뷰 참여, '왜'를 다섯 번(같은 회사 CIC 풀이에서 읽은 글)"
+  }
+ ],
+ "caveat": "쿠팡이 이 추론 게이트웨이를 어떻게 짓는지(어떤 프록시·어떤 라우팅 규칙·한도 방식)는 공개된 글이나 발표가 없습니다(받은 영상 없음). 회사 근거는 이 공고, 같은 CIC 부서의 다른 공고 셋, 2023년 ML 플랫폼 글·2024년 LLM 글, CIC·AI 팩토리 보도와 보도자료입니다. 쿠팡 기술 블로그는 자동 접속을 막아(403) 같은 회사 다른 풀이에서 읽은 요지를 다시 썼습니다. 게이트웨이의 모양은 쿠버네티스 추론 확장·Envoy·삼성SDS·Databricks 같은 다른 곳의 공개 문서로 '보통 이런 것'을 보였고, 쿠팡이 그 도구를 쓴다는 뜻은 아닙니다. 예제의 숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "k8s-inference-ext",
+   "title": "Gateway API Inference Extension 문서",
+   "by": "Kubernetes SIG Network",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://gateway-api-inference-extension.sigs.k8s.io/",
+   "why": "InferencePool·엔드포인트 고르는 확장의 정확한 정의. 업무 첫·둘째 줄의 공개 표준."
+  },
+  {
+   "id": "sds-gateway",
+   "title": "클라우드 AI 추론 서비스의 새로운 관문, Inference Gateway",
+   "by": "삼성SDS 인사이트 · 2026",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.samsungsds.com/kr/insights/inference-gateway-llm-serving.html",
+   "why": "토큰 한도·프롬프트 가드·추론 스케줄링을 한국어로 한 번에. 추론 게이트웨이가 왜 일반 게이트웨이와 다른지 처음 잡기 좋다."
+  },
+  {
+   "id": "lec-cs25-serving",
+   "title": "Stanford CS25 V6: Serving Transformers — Lessons from the Trenches 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/ZUdIsRZhWXI",
+   "why": "워크로드·SLO·엔진·배포·관측까지 서빙 현장의 숫자. 이 자리의 업무 전체 지도."
+  },
+  {
+   "id": "lec-cs336-inference",
+   "title": "Stanford CS336 Lecture 10: Inference 강의 노트",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/lectures/EfM546A79aM",
+   "why": "TTFT·지연·처리량·KV 캐시가 무엇인지. 성능 최적화 줄의 바탕."
+  },
+  {
+   "id": "vllm-paper",
+   "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+   "by": "Kwon 외 · SOSP 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2309.06180",
+   "why": "쿠팡이 처리량 20배를 얻었다는 vLLM 의 원리. 게이트웨이가 왜 KV 캐시 상태를 봐야 하는지."
+  },
+  {
+   "id": "sglang-paper",
+   "title": "SGLang: Efficient Execution of Structured Language Model Programs",
+   "by": "Zheng 외 · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2312.07104",
+   "why": "같은 앞부분 캐시 재사용 — '같은 앞부분을 같은 서버로' 라우팅의 근거."
+  },
+  {
+   "id": "envoy-docs",
+   "title": "Envoy Proxy 문서 · Architecture overview",
+   "by": "Envoy 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/arch_overview",
+   "why": "필터 사슬·부하 분산·차단기·외부 처리 — 게이트웨이 바닥이 되는 프록시의 동작 원리."
+  },
+  {
+   "id": "istio-docs-traffic",
+   "title": "Istio · Traffic Management",
+   "by": "Istio 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://istio.io/latest/docs/concepts/traffic-management/",
+   "why": "가중치 경로·타임아웃·재시도·이상 서버 빼기의 정확한 정의. 트래픽 관리 우대 줄의 공통어."
+  },
+  {
+   "id": "litellm-docs",
+   "title": "LiteLLM AI Gateway 문서",
+   "by": "BerriAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.litellm.ai/docs/simple_proxy",
+   "why": "가상 키·예산·대체 모델·비용 추적을 직접 띄워 보는 가장 빠른 길. 멀티 테넌트 업무 줄."
+  },
+  {
+   "id": "kserve-docs",
+   "title": "KServe 문서",
+   "by": "KServe",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kserve.github.io/website/",
+   "why": "쿠버네티스에서 모델을 띄우는 표준 자원. 서빙 팀과 맞물리는 지점."
+  },
+  {
+   "id": "otel-genai",
+   "title": "OpenTelemetry 생성형 AI 의미 규약",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "why": "LLM 호출을 추적·지표에 남기는 공통 이름. 관측 표준 업무 줄."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications 2025",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "why": "프롬프트 주입·무제한 소비 — 정문에서 막을 위험의 점검표. 거버넌스 줄."
+  },
+  {
+   "id": "sre-book",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "Betsy Beyer 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+   "why": "SLO·과부하 처리·연쇄 장애·사후 검토. 운영·신뢰성 요건 전체."
+  },
+  {
+   "id": "observability-book",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "Charity Majors 외 · 노승헌 옮김 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=340536001",
+   "why": "추적·이벤트로 '왜 느렸나'를 묻는 법. 관측 표준 줄."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·일관성 — 여러 게이트웨이가 한도 상태를 나눠 가질 때의 맞바꾸기."
+  },
+  {
+   "id": "newman-msa",
+   "title": "마이크로서비스 도입, 이렇게 한다",
+   "by": "샘 뉴먼 · 박재호 옮김 · 책만 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=260639815",
+   "why": "서비스 경계와 조금씩 옮기기. 마이크로서비스 자격요건."
+  },
+  {
+   "id": "sysdesign",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "처리율 제한기 설계 장이 토큰 한도 설계와 바로 이어진다."
+  },
+  {
+   "id": "builders-retry",
+   "title": "Timeouts, retries, and backoff with jitter",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "why": "재시도가 장애를 키우는 구조와 막는 법. 트래픽 관리·장애 분석 줄."
+  },
+  {
+   "id": "builders-shed",
+   "title": "Using load shedding to avoid overload",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/",
+   "why": "넘칠 때 무엇을 버려 나머지를 살리나. 우선순위·고가용성 줄."
+  },
+  {
+   "id": "builders-fair",
+   "title": "Fairness in multi-tenant systems",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/builders-library/fairness-in-multi-tenant-systems/",
+   "why": "고객마다 한도를 둬 한 고객이 다른 고객을 굶기지 않게. 멀티 테넌트 업무 줄."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "why": "드문 느린 응답이 전체를 좌우하는 이유. p99 지연 최적화 줄."
+  },
+  {
+   "id": "grpc-docs",
+   "title": "gRPC Guides (Deadlines · Retry)",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "why": "데드라인 전파와 재시도 정책을 정확히. gRPC·스트리밍 우대 줄."
+  },
+  {
+   "id": "book-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/http-basic",
+   "why": "요청·응답·헤더·상태 코드(429 포함)가 실제로 오가는 모습. 프로토콜 줄의 바닥."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending·CrashLoopBackOff 를 읽는 법부터. 쿠버네티스 운영 자격요건의 바닥."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "쿠버네티스 공식 문서(한국어)",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "why": "서비스·자동 확장·Gateway API 개념. 쿠버네티스 줄."
+  },
+  {
+   "id": "java-thread",
+   "title": "실전 자바 — 멀티스레드와 동시성 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/java-thread",
+   "why": "스레드·동기화·경쟁 조건을 실행 결과로. 동시성 우대 줄과 Java 자격요건."
+  },
+  {
+   "id": "effective-go",
+   "title": "Effective Go",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://go.dev/doc/effective_go",
+   "why": "고루틴·채널로 동시 요청을 다루는 Go 의 기본 꼴. 인프라 부품 언어 줄."
+  },
+  {
+   "id": "eks-bp",
+   "title": "Amazon EKS Best Practices Guide",
+   "by": "AWS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html",
+   "why": "쿠팡 실시간 추론이 서 있는 EKS 의 신뢰성·확장·보안 관행. 클라우드 운영 줄."
+  },
+  {
+   "id": "kafka-book",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kafka",
+   "why": "사용량 기록을 중복·유실 없이 흘리는 법을 직접 돌려 본 결과로. 분산 데이터 우대 줄."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "로드맵·설계 리뷰·멘토링 — 관리자 없이 여러 팀의 방향을 맞추는 법."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "설계 문서에 무엇을 적나(맞바꾸기·대안). 설계 리뷰 줄."
+  },
+  {
+   "id": "book-ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 · 한빛미디어 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000217939673",
+   "why": "모델 라우팅·게이트웨이·RAG·평가·비용 — 게이트웨이를 쓰는 팀의 언어를 한 권에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "추론이 무엇이 다른가",
+   "time": "1~2주",
+   "goal": "LLM 요청이 일반 웹 요청과 왜 다르게 분배돼야 하는지(KV 캐시·스트리밍·토큰) 설명할 수 있다.",
+   "task": "작은 공개 모델을 vLLM 으로 띄워 동시 요청 수를 1·8·32 로 바꿔 가며 TTFT·초당 토큰을 표로 만든다.",
+   "resources": [
+    "lec-cs336-inference",
+    "lec-cs25-serving",
+    "vllm-paper",
+    "sds-gateway"
+   ]
+  },
+  {
+   "title": "게이트웨이 바닥 다지기",
+   "time": "2~3주",
+   "goal": "프록시로 라우팅·가중치 배포·재시도·차단기·429 를 설정하고 그 동작을 로그로 확인한다.",
+   "task": "Envoy(또는 Istio) 앞에 가짜 모델 서버 둘을 두고 95:5 나눠 보내기·한쪽 죽이기·재시도 폭증을 재현해 본다.",
+   "resources": [
+    "envoy-docs",
+    "istio-docs-traffic",
+    "book-http",
+    "grpc-docs",
+    "builders-retry"
+   ]
+  },
+  {
+   "title": "멀티 테넌트 정문 만들기",
+   "time": "2~3주",
+   "goal": "팀별 키·토큰 한도·비용 기록을 갖춘 작은 LLM 게이트웨이를 직접 짠다.",
+   "task": "Go 나 Python(asyncio)으로 OpenAI 호환 형식을 받아 스트리밍을 중계하는 게이트웨이를 만들고, Redis 로 팀별 분당 토큰 한도와 Decimal 비용 장부를 붙인다. 위 토큰 한도·비용 예시를 출발점으로.",
+   "resources": [
+    "litellm-docs",
+    "builders-fair",
+    "sysdesign",
+    "effective-go",
+    "java-thread"
+   ]
+  },
+  {
+   "title": "모델 상태를 보는 라우팅",
+   "time": "2주",
+   "goal": "대기열·KV 캐시·앞부분 일치로 서버를 고르는 방식이 라운드로빈보다 꼬리 지연을 줄이는지 숫자로 보인다.",
+   "task": "kind 클러스터에 Gateway API 추론 확장을 깔거나, 3단계 게이트웨이에 점수 기반 고르기를 넣고 같은 부하에서 p50·p99 를 라운드로빈과 비교한다.",
+   "resources": [
+    "k8s-inference-ext",
+    "sglang-paper",
+    "book-k8s",
+    "k8s-docs",
+    "tail-at-scale"
+   ]
+  },
+  {
+   "title": "운영 기준 세우기",
+   "time": "계속",
+   "goal": "AI 서비스 SLO·오류 예산·관측 표준을 문서로 제안할 수 있다.",
+   "task": "4단계 게이트웨이에 OpenTelemetry gen_ai 속성으로 추적을 달고, 'TTFT 1초 99.5%' SLO 와 소진 속도 알림을 정의한 한 쪽짜리 설계 문서를 쓴다.",
+   "resources": [
+    "otel-genai",
+    "sre-book",
+    "observability-book",
+    "design-docs",
+    "staffeng"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 15만 2천 ~ 26만 1천 달러**가 적혀 있다 — 미국 근무 지역의 생활비에 따라 달라지는 범위이고, 보너스·주식 같은 그 밖의 보상은 금액이 없다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $152,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 낮은 지역 시장 기준. 지역·직무 지식·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $261,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 높은 지역 시장 기준 [1]"
+   },
+   {
+    "label": "같은 부서 비교 — CIC Sr. Staff Software Engineer 기본급",
+    "value": "연 $186,000 ~ $258,000",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국 마운틴뷰·시애틀)",
+    "note": "같은 CIC 의 Resource Fabric 자리, 직급 Lv. 6-II. 기본급만 [3]"
+   },
+   {
+    "label": "같은 부서 비교 — CIC Group Product Manager 기본급",
+    "value": "연 $155,000 ~ $267,000",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국 마운틴뷰·시애틀)",
+    "note": "같은 CIC 의 서버리스 컴퓨트 제품 자리, 직급 Lv. 6-II [2]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 한국 물류·현장 직원이 많이 섞여 이 자리 연봉으로 읽으면 안 된다 [16]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복리후생 개요를 적게 한다(2023년부터) — 그래서 숫자가 있다 [15]. 공고는 기본급이 전체 보상의 한 부분이고 보너스·주식 등 '그 밖의 보상'이 더해질 수 있다고만 적었다 [1]. 다른 조직의 시애틀 공고는 연 보너스 0~20% 를 적었지만[17] 이 공고에는 그 줄이 없다 — 제안 단계에서 확인한다 {추론}. 전 직원 중간값은 회사 전체 가운데 값이라 Staff 엔지니어 보수와 견주지 않는다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "유급 육아휴직(기간은 공고에 없음)"
+   },
+   {
+    "name": "통근",
+    "detail": "세전 통근비 혜택(Pre-tax commuter benefits)"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 전기차 충전은 공고에 'MTV'로 적혀 있어 마운틴뷰 사무실 것으로 읽었다 [14] {추론}. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 시애틀 오피스",
+  "address": "720 Olive Way, Suite 600, Seattle, WA 98101, USA",
+  "postal": "98101",
+  "map_url": "https://map.naver.com/p/search/720%20Olive%20Way%20Seattle",
+  "near": "시애틀 도심 파이크 플레이스 마켓 근처 [13]",
+  "note": "공고 근무지는 'Seattle, USA'이고[1], 주소는 쿠팡 채용 사이트의 시애틀 안내다 [13]. 출근·재택 방식은 공고에 적혀 있지 않다. 시애틀 사무실은 2015년 WeWork 에서 시작해 2018년 자체 사무실을 열었다 [14]."
+ }
+}
