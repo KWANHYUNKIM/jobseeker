@@ -1,0 +1,664 @@
+{
+ "id": "mongodb-application-engineer-bengaluru",
+ "company": "MongoDB",
+ "role": "Application Engineer (Application Delivery Consultant)",
+ "team": "Professional Services · 애플리케이션 현대화 (벵갈루루)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8143980"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객사의 **오래된 Java + 관계형 DB(오라클·SQL Server) 애플리케이션을 MongoDB 위의 클라우드 구조로 옮기는** 컨설팅 프로젝트에 개발자로 들어갑니다. 회사가 만든 이관 절차(플레이북)·도구를 쓰고, 생성형 AI 로 이관을 빠르게 할 새 방법도 만듭니다.[1]",
+  "env": "MongoDB 프로페셔널 서비스(PS)의 작은 애자일 팀, 고객 현장 배치. 2025-09 에 공개된 **AI 현대화 플랫폼(AMP)** — 분석 → 테스트 생성 → 코드 변환 → 데이터 이관 → 검증 — 이 이 일의 틀입니다.[1][2]",
+  "oneline": "SQL·저장 프로시저로 짠 옛 Java 앱을 문서 모델로 다시 짜는 개발자. **Java·SQL 기초가 필수**, MongoDB·생성형 AI 는 들어와서 배워도 됩니다."
+ },
+ "fit": {
+  "good": [
+   "남이 10년 전에 짠 SQL·코드를 읽고 '이게 정확히 뭘 하나'를 밝혀내는 게 재밌는 사람 {추론}",
+   "프로젝트마다 고객·업종이 바뀌는 컨설팅 일이 맞는 사람[1]",
+   "MongoDB·생성형 AI 를 회사 교육으로 새로 배우고 싶은 4~7년 차 Java 개발자[1]",
+   "벵갈루루에 살고 하이브리드 근무가 괜찮은 사람[1]"
+  ],
+  "hard": [
+   "규제 산업 고객이 많아 강화된 신원 조회를 거칠 수 있다[1]",
+   "제품을 내 것으로 키우는 일이 아니라 고객 프로젝트가 끝나면 다음 고객으로 옮긴다 {추론}",
+   "AI 가 바꾼 코드도 결국 사람이 테스트로 맞는지 확인해야 해서, 검증 일이 크다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "주문·주문상품 두 표를 MongoDB 로 옮긴다면 한 컬렉션에 넣겠어요, 나누겠어요?",
+   "a": "같이 읽는 데이터는 같이 둔다 — 접근 패턴부터 묻는다.[6]"
+  },
+  {
+   "q": "저장 프로시저 300개짜리 앱을 옮기면 그 로직은 어디로 가나요?",
+   "a": "애플리케이션 코드·집계 파이프라인·Atlas 함수 중 하나로.[4]"
+  },
+  {
+   "q": "AI 가 변환한 코드가 원래와 같은 결과를 내는지 어떻게 확인하나요?",
+   "a": "변환 전에 옛 앱의 테스트부터 만들고, 두 앱의 결과를 견준다.[2]"
+  },
+  {
+   "q": "JPA 로 주문 100건을 화면에 띄웠더니 쿼리가 101번 나갔어요. 왜죠?",
+   "a": "지연 로딩의 N+1 — 페치 조인 또는 문서에 넣기.[11]"
+  },
+  {
+   "q": "여러 문서를 한꺼번에 바꿔야 하는 이체 같은 일은 MongoDB 에서 어떻게 하나요?",
+   "a": "다중 문서 트랜잭션 — 되도록 한 문서 설계로 피한다.[8]"
+  },
+  {
+   "q": "고객사 비개발자 담당에게 '왜 표를 합쳤는지' 2분 안에 설명해 보세요.",
+   "a": "역량 줄의 '비기술 청중에게 설명' 그대로.[1]"
+  }
+ ],
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Collaborate with project teams to deliver solutions for modernizing legacy SQL-based applications and migrating them to MongoDB",
+   "short": "고객사의 옛 SQL 기반 앱을 MongoDB 로 옮기는 프로젝트 팀에서 개발을 맡는다.",
+   "why": "MongoDB PS 는 고객의 새 서비스 구축부터 **옛 애플리케이션 현대화·클라우드 이관**까지 돕는 조직이고, 이 자리는 그중 관계형 DB 위에서 돌던 Java 앱을 MongoDB 기반 클라우드 구조로 옮기는 일을 한다고 공고가 밝힙니다.[1] 회사는 2025-09 에 이 일을 **AMP(애플리케이션 현대화 플랫폼)** 라는 서비스로 묶어 발표했고, 단순히 DB 만 옮기는(lift and shift) 대신 앱 전체를 다시 짜는 것을 내세웁니다.[2][3]",
+   "actually": {
+    "intro": "MongoDB 가 공개한 이관 방법론의 다섯 단계입니다. 회사는 정해진 순서라기보다 흔한 패턴이라고 적었습니다.[4]",
+    "items": [
+     "**분석** — 표 구조·저장 프로시저 로직·서비스 경계를 보고 복잡도를 매긴다.",
+     "**설계** — 앱이 데이터를 읽는 방식(접근 패턴)에 맞춰 문서 모델을 짠다. Relational Migrator 로 표 → 컬렉션 대응을 만든다.",
+     "**리팩터링** — 저장 프로시저 로직을 애플리케이션 코드·집계 파이프라인·Atlas 함수로 옮긴다.",
+     "**이관** — 낮은 환경에서 미리 옮겨 보고(dry run) 실제 전환(cutover)한다.",
+     "**운영** — 이관 뒤 점검·백업·보안·모니터링·고객 팀 교육."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "AMP 가 한 프로젝트를 도는 순서 — 이 자리는 개발자로 전 단계에 들어간다 {추론}[2]",
+     "steps": [
+      "분석 · 옛 코드와 SQL 을 읽고 지도 만들기",
+      "테스트 생성 · 바꾸기 전에 옛 앱의 동작을 테스트로 고정",
+      "코드 변환 · AI 가 바꾸고 자동으로 고치기",
+      "데이터 이관 · 데이터 층을 MongoDB 에 맞게 다시 설계하고 옮기기",
+      "검증 · 새 앱과 옛 앱의 결과를 견주기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "어떤 순서·도구로 옮길지는 회사의 방법론과 선임 컨설턴트가 정하고, 이 자리는 팀 안에서 **코드를 실제로 바꾸고 테스트로 같은 결과를 증명하는** 몫을 맡습니다 {추론}. 직급이 4~7년 차라 설계를 혼자 결정하기보다 선임의 지도를 받는 자리로 공고가 그립니다.[1]",
+   "refs": [1, 2, 3, 4],
+   "study": ["amp-blog", "rm-docs", "mdb-data-modeling"]
+  },
+  {
+   "section": "task",
+   "quote": "Apply your knowledge of Java (or similar programming languages) and relational databases to support customer projects",
+   "short": "옮길 대상이 Java 와 관계형 DB 라서, 둘을 읽고 고칠 줄 알아야 한다.",
+   "why": "고객이 옮기려는 것이 **관계형 DB 위의 레거시 Java 애플리케이션**입니다.[1] 새 구조를 짜려면 옛 코드가 어떤 SQL 을 언제 부르는지부터 알아야 하기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "DAO·리포지토리 계층에서 나가는 SQL 을 찾아 목록으로 만든다 {추론}.",
+     "여러 표를 조인해 화면 하나를 만드는 쿼리를 찾아, 그 화면이 한 문서로 읽힐 수 있는지 본다.[6]",
+     "관계형 행을 문서로 묶는 변환 코드를 짠다(아래 예시).",
+     "옮긴 뒤에도 Java 쪽 코드는 남는다 — 저장소 접근 부분을 Spring Data MongoDB 같은 드라이버 위로 바꾼다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "주문 2행 + 주문상품 3행 → 문서 2개 (직접 돌린 결과)",
+     "lang": "python",
+     "code": "orders = [(1, \"kim\", \"2026-12-01\"), (2, \"lee\", \"2026-12-02\")]\nitems = [(1, \"pen\", 2, 1500), (1, \"note\", 1, 3000), (2, \"cup\", 3, 4000)]\ndocs = []\nfor oid, cust, day in orders:\n    lines = [{\"sku\": s, \"qty\": q, \"price\": p} for o, s, q, p in items if o == oid]\n    docs.append({\"_id\": oid, \"customer\": cust, \"orderedAt\": day,\n                 \"items\": lines, \"total\": sum(l[\"qty\"] * l[\"price\"] for l in lines)})\nprint(docs[0])",
+     "output": "{\"_id\": 1, \"customer\": \"kim\", \"orderedAt\": \"2026-12-01\", \"items\": [{\"sku\": \"pen\", \"qty\": 2, \"price\": 1500}, {\"sku\": \"note\", \"qty\": 1, \"price\": 3000}], \"total\": 6000}"
+    }
+   ],
+   "how_far": "공고는 'Java 또는 비슷한 언어'라고 적었지만 자격요건에서 **Java 핵심 개념**을 따로 요구합니다.[1] 최소선은 남의 Spring 코드를 읽고 쿼리가 어디서 나가는지 따라갈 수 있는 정도입니다 {추론}.",
+   "level": "실무",
+   "refs": [1, 6, 10],
+   "study": ["book-spring-db-1", "spring-data-mongo"]
+  },
+  {
+   "section": "task",
+   "quote": "Follow and contribute to best practice playbooks for migrations and modern application development",
+   "short": "회사가 정리해 둔 이관 절차서를 따르고, 프로젝트에서 배운 것을 거기에 보탠다.",
+   "why": "공고는 프로젝트마다 **기존 플레이북과 도구**를 적용하라고 적었습니다.[1] AMP 도 회사의 방법론·재사용 도구·컨설턴트 경험을 묶은 것이라고 회사가 설명합니다 — 절차서가 곧 제품의 일부입니다.[2]",
+   "actually": {
+    "items": [
+     "방법론의 분석 단계 점검표(복잡도 점수, 팀의 기술 공백)를 고객 시스템에 그대로 적용한다.[4]",
+     "같은 업종 프로젝트에서 반복된 변환 패턴(예: 날짜·금액 형 변환, 코드표 처리)을 절차서에 남긴다 {추론}.",
+     "AI 변환이 자주 틀리는 유형을 기록해 다음 프로젝트의 검증 항목으로 만든다 {추론}."
+    ]
+   },
+   "how_far": "절차서의 큰 틀은 회사가 정하고, 이 자리는 **현장에서 본 예외와 해결법을 문서로 되돌려 주는** 정도입니다 {추론}.",
+   "refs": [1, 2, 4],
+   "study": ["amp-blog"]
+  },
+  {
+   "section": "task",
+   "quote": "Continuously learn and adopt new technologies, especially MongoDB, GenAI tools, and cloud architectures, as projects demand",
+   "short": "MongoDB·생성형 AI·클라우드를 프로젝트가 요구하는 만큼 계속 새로 배운다.",
+   "why": "공고는 이 자리가 MongoDB·생성형 AI·클라우드 네이티브 구조에 대한 **폭넓은 교육과 경험**을 준다고 적었습니다 — 들어와서 배우는 것을 전제로 뽑습니다.[1] 도구 자체도 빠르게 바뀝니다. 예컨대 Relational Migrator 의 AI 쿼리 변환은 2025-10 판부터 데스크톱 도구에서 빠져 AMP 프로젝트 안으로 옮겨졌습니다.[5]",
+   "actually": {
+    "items": [
+     "MongoDB University 의 무료 과정으로 문서 모델·집계·인덱스를 익힌다.[23]",
+     "고객이 쓰는 클라우드(AWS·Azure·GCP)마다 Atlas 배치 방식을 확인한다 — Atlas 는 세 클라우드 모두에서 돈다.[1]",
+     "프로젝트에 들어가는 AI 도구(코드 변환·테스트 생성)의 사용법과 한계를 익힌다.[2]"
+    ]
+   },
+   "how_far": "모든 걸 미리 알 필요는 없고, **다음 프로젝트에 필요한 것을 몇 주 안에 쓸 수 있게 되는 속도**가 요건입니다 {추론}.",
+   "refs": [1, 2, 5, 23],
+   "study": ["mdb-univ"]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in sprint planning, grooming, and retrospectives to improve team processes and outputs",
+   "short": "스프린트 계획·백로그 다듬기·회고 같은 애자일 회의에 들어가 팀 일하는 법을 고친다.",
+   "why": "이 일은 **작은 애자일 팀** 단위로 고객 현장에서 납품됩니다.[1] 스크럼에서 계획·회고는 팀이 짧은 주기로 결과를 내고 방법을 고치는 정해진 자리입니다.[12]",
+   "actually": {
+    "items": [
+     "**스프린트 계획** — 이번 주기(보통 1~4주)에 옮길 모듈·화면을 고른다.[12]",
+     "**그루밍(백로그 다듬기)** — '주문 조회 이관' 같은 큰 일을 쪼개고 완료 기준(같은 결과가 나오는 테스트)을 붙인다 {추론}.",
+     "**회고** — 무엇이 막혔는지(예: 고객 DB 접근 권한 대기)를 꺼내 다음 주기에 바꾼다.[12]"
+    ]
+   },
+   "how_far": "진행은 선임이나 스크럼 마스터가 하고, 이 자리는 **자기 일의 크기를 추정하고 막힌 것을 회의에서 말하는** 정도면 됩니다 {추론}.",
+   "refs": [1, 12],
+   "study": ["scrum-guide"]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate progress, challenges, and ideas effectively within the team and to stakeholders",
+   "short": "진행 상황·막힌 점·아이디어를 팀과 고객 담당자에게 분명하게 전한다.",
+   "why": "컨설팅이라 듣는 사람에 **고객사 담당자**가 들어갑니다. 공고 역량 줄도 기술 해법을 비기술 청중에게 설명하는 능력을 듭니다.[1]",
+   "actually": {
+    "items": [
+     "매일 짧은 진행 보고 — 옮긴 것·남은 것·막힌 것 {추론}.",
+     "'이 저장 프로시저는 숨은 업무 규칙이 있어 고객 확인이 필요하다'처럼 위험을 일찍 알린다 {추론}.",
+     "AI 변환으로 시간을 아낀 사례를 팀에 공유한다 — 공고가 새 활용법을 기대한다.[1]"
+    ]
+   },
+   "how_far": "영어로 일합니다(공고·회사 공용어) {추론}. 최소선은 **진행·위험을 숫자와 예로 짧게 말하기**입니다.",
+   "refs": [1]
+  },
+  {
+   "section": "task",
+   "quote": "Support debugging and performance optimization tasks during projects",
+   "short": "옮긴 앱이 틀리거나 느릴 때 원인을 찾고 고치는 일을 돕는다.",
+   "why": "옮긴 뒤에 옛 앱과 결과가 다르거나 느려지면 이관이 끝난 게 아닙니다. AMP 의 마지막 단계가 **새 앱과 옛 앱을 견주는 검증**인 이유입니다.[2]",
+   "actually": {
+    "items": [
+     "쿼리 실행 계획(explain)을 보고 컬렉션 전체를 훑는지(COLLSCAN) 인덱스를 타는지 확인한다.[9]",
+     "자주 쓰는 조회 조건에 맞춰 인덱스를 만든다.[9]",
+     "Java 쪽에서 반복문 안에 조회를 넣어 쿼리가 수백 번 나가는 문제(N+1)를 찾는다.[11]",
+     "같은 입력에 옛 앱과 새 앱의 결과가 다르면 변환된 로직부터 의심한다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "주문 100건 화면 — 쿼리 수가 시간을 정한다 (직접 돌린 계산)",
+     "lang": "python",
+     "code": "orders = 100\nlazy_queries = 1 + orders   # 주문 1번 + 주문마다 상품 1번\njoin_fetch = 1               # 페치 조인 또는 문서에 넣기\nfor ms in (2, 5):\n    print(f\"latency {ms}ms/query: lazy={lazy_queries*ms}ms  join_fetch/embedded={join_fetch*ms}ms\")",
+     "output": "latency 2ms/query: lazy=202ms  join_fetch/embedded=2ms\nlatency 5ms/query: lazy=505ms  join_fetch/embedded=5ms"
+    }
+   ],
+   "how_far": "'지원(support)'이라고 적혀 있어 큰 성능 설계는 선임 몫이고, 이 자리는 **느린 쿼리를 찾아 실행 계획으로 원인을 보이는** 데까지입니다 {추론}.",
+   "refs": [2, 9, 11],
+   "study": ["book-jvm", "mdb-guide-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Be open to mentoring and guidance from senior team members while contributing to team discussions with a fresh perspective",
+   "short": "선임의 지도를 받되, 토론에서는 새 눈으로 의견을 낸다.",
+   "why": "같은 PS 조직의 다른 공고를 보면 선임(Senior) 자리는 7~10년, 수석(Principal) 자리는 10년 이상과 기술 리드 경험을 요구합니다.[7] 이 자리는 그 아래 단계라 배우는 자리로 그려집니다.[1]",
+   "actually": {
+    "items": [
+     "선임의 코드 리뷰를 받으며 회사 방식(문서 모델 설계 습관)을 익힌다 {추론}.",
+     "생성형 AI 활용처럼 새로 생긴 영역에서는 연차와 상관없이 아이디어를 낸다 — 공고가 그걸 기대한다.[1]"
+    ]
+   },
+   "how_far": "지도를 받는 자리이지만 **의견 없이 따르기만 하는 사람**은 공고가 원하는 그림이 아닙니다.[1]",
+   "refs": [1, 7]
+  },
+  {
+   "section": "qualification",
+   "quote": "4–7 years of experience in software development, with a strong foundation in",
+   "short": "개발 경력 4~7년, 그리고 아래 네 가지의 탄탄한 기초가 필요하다.",
+   "why": "이 문장은 바로 아래 네 줄(Java·SQL·디버깅·엔터프라이즈 구조)의 머리말입니다.[1] 같은 조직의 Associate 자리는 더 낮은 연차, Senior 는 7~10년이라, 이 자리는 **중간 단계**입니다.[7]",
+   "actually": {
+    "items": [
+     "실무 개발 4년 이상 — 운영 중인 시스템을 고쳐 본 경험이 핵심 {추론}.",
+     "7년을 넘으면 Senior 공고 쪽이 맞을 수 있다.[7]"
+    ]
+   },
+   "how_far": "숫자는 기준선이고, 면접에서는 **옛 시스템을 직접 고쳐 본 이야기**가 연차보다 중요할 것입니다 {추론}.",
+   "refs": [1, 7]
+  },
+  {
+   "section": "qualification",
+   "quote": "Core programming concepts specific to JAVA",
+   "short": "Java 의 핵심 — 객체·컬렉션·예외·동시성 — 을 제대로 안다.",
+   "why": "옮길 대상이 Java 앱이고, 옮긴 뒤의 앱도 대개 Java 로 남습니다.[1] 같은 조직의 선임 공고는 멀티스레딩·AOP 까지 요구해, 이 자리의 기준은 그 바로 아래입니다.[7]",
+   "actually": {
+    "items": [
+     "클래스·인터페이스·제네릭 — 리포지토리 인터페이스를 갈아 끼우는 데 쓴다.[25]",
+     "컬렉션과 스트림 — 행 목록을 문서로 묶는 변환 코드.",
+     "예외 처리와 트랜잭션 경계 — 옛 코드가 어디서 롤백되는지 읽는다.",
+     "스레드·동시성 기초 — 대량 이관 작업을 나눠 돌릴 때 {추론}."
+    ]
+   },
+   "how_far": "면접에서 자주 나오는 기초(equals/hashCode, 컬렉션 선택, 예외 종류)를 **설명하고 코드로 쓸 수 있는** 수준 {추론}.",
+   "level": "실무",
+   "refs": [1, 7, 25],
+   "study": ["dev-java"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Relational databases and SQL, including basic stored procedures",
+   "short": "SQL 과 기본 저장 프로시저를 읽고 쓸 줄 알아야 옛 로직을 옮길 수 있다.",
+   "why": "레거시 앱의 업무 규칙이 Java 가 아니라 **DB 안의 저장 프로시저**에 들어 있는 경우가 많습니다. MongoDB 에는 저장 프로시저가 없어서, 방법론은 그 로직을 애플리케이션 코드·집계 파이프라인·Atlas 함수로 옮기라고 합니다.[4]",
+   "actually": {
+    "items": [
+     "PL/SQL·T-SQL 프로시저가 어떤 표를 읽고 무엇을 고치는지 정리한다.[4]",
+     "Relational Migrator 의 쿼리 변환기는 저장 프로시저를 Java·C#·JavaScript 코드로 바꿔 주지만, 길고 복잡한 것은 AI 가 못 바꿀 수 있다고 문서가 경고한다.[5]",
+     "그래서 변환 결과를 원래 결과와 견주는 테스트가 꼭 붙는다.[5]",
+     "AMP 사례로 회사는 PL/SQL 프로시저를 Java 같은 애플리케이션 코드로 바꾸는 도구를 든다.[3]"
+    ]
+   },
+   "how_far": "'basic' 이라고 적혀 있습니다 — 커서·변수·조건문이 든 프로시저를 **읽고 같은 일을 하는 Java 로 다시 쓸 수 있으면** 충분합니다 {추론}.",
+   "level": "실무",
+   "refs": [3, 4, 5],
+   "study": ["book-spring-db-1", "rm-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Application debugging and performance tuning",
+   "short": "앱이 틀리거나 느릴 때 원인을 찾아 고친 경험이 있어야 한다.",
+   "why": "업무 일곱째 줄(디버깅·성능 최적화 지원)의 바탕입니다.[1] 옮긴 뒤의 성능 문제는 쿼리·인덱스·애플리케이션 세 군데에서 나옵니다 {추론}.",
+   "actually": {
+    "items": [
+     "IDE 디버거로 중단점을 걸어 값이 어디서 바뀌는지 본다.",
+     "로그와 실행 계획으로 느린 쿼리를 찾는다.[9]",
+     "JVM 쪽은 GC 로그·힙 사용량으로 메모리 문제를 본다 {추론}."
+    ]
+   },
+   "how_far": "자기가 겪은 장애·느림을 **원인 → 증거 → 고친 방법** 순서로 말할 수 있으면 된다 {추론}.",
+   "level": "실무",
+   "refs": [1, 9],
+   "study": ["book-jvm"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exposure to one or more enterprise application architectures, such as Spring Boot or Hibernate",
+   "short": "Spring Boot 나 Hibernate 로 만든 기업용 앱을 다뤄 본 적이 있다.",
+   "why": "고객의 레거시 Java 앱이 대개 이런 프레임워크 위에 있습니다 {추론}. 같은 조직의 다른 공고들도 Spring Boot 앱 개발·REST API·Hibernate/JPA 를 공통으로 요구합니다.[7]",
+   "actually": {
+    "items": [
+     "Spring Boot — 설정·의존성 주입·리포지토리 구조를 읽는다.",
+     "Hibernate — 엔티티와 표의 대응, 어떤 SQL 이 언제 나가는지 이해한다.[11]",
+     "옮길 때는 JPA 리포지토리를 Spring Data MongoDB 리포지토리로 바꾸는 일이 생긴다.[10]"
+    ]
+   },
+   "how_far": "'exposure(다뤄 봄)' 수준입니다 — 설계자가 아니어도 **구조를 따라 읽을 수 있으면** 됩니다.[1]",
+   "level": "기본",
+   "refs": [1, 7, 10, 11],
+   "study": ["book-jpa-basic", "spring-data-mongo"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience working in Agile teams, with a familiarity with CI/CD pipelines and Git for version control",
+   "short": "애자일 팀 경험, 그리고 CI/CD 와 Git 을 일상적으로 써 봤어야 한다.",
+   "why": "작은 애자일 팀으로 납품하고[1], 변환한 코드를 매번 테스트·배포해야 하기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "브랜치를 나눠 작업하고 풀 리퀘스트로 리뷰받는다.[16]",
+     "커밋마다 빌드·테스트가 자동으로 도는 파이프라인 — 변환된 코드가 옛 테스트를 통과하는지 여기서 본다 {추론}.",
+     "스프린트 단위로 계획·회고하는 팀 경험.[12]"
+    ]
+   },
+   "how_far": "파이프라인을 처음부터 짤 필요는 없고 **있는 파이프라인에서 실패 원인을 읽고 고칠 수 있는** 정도 {추론}.",
+   "level": "기본",
+   "refs": [1, 12, 16],
+   "study": ["pro-git", "scrum-guide"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated curiosity and ability to learn new tools, frameworks, and best practices quickly",
+   "short": "새 도구·프레임워크를 빨리 배운 '증거'를 보여 줄 수 있어야 한다.",
+   "why": "공고가 이 자리를 교육과 새 기술 경험을 주는 자리로 소개합니다 — 배우는 속도가 곧 생산성입니다.[1] 'Demonstrated(증명된)'라는 단어가 붙어 있어 말이 아니라 사례를 봅니다.",
+   "actually": {
+    "items": [
+     "짧은 기간에 새 기술을 익혀 실제로 쓴 사례(예: 몇 주 만에 새 프레임워크로 기능 출시) {추론}.",
+     "개인 프로젝트로 MongoDB·생성형 AI API 를 써 본 기록 {추론}."
+    ]
+   },
+   "how_far": "이력서에 **언제·무엇을·얼마 만에** 배웠는지 한 줄씩 적어 두면 면접 질문에 답이 된다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent problem-solving skills and a collaborative mindset",
+   "short": "어려운 문제를 풀어내고, 그걸 혼자가 아니라 팀과 같이 하는 사람.",
+   "why": "고객마다 시스템이 달라 절차서로 안 풀리는 문제가 꼭 나오고, 작은 팀이라 혼자 붙잡고 있으면 일정이 밀립니다 {추론}. 공고 역량 줄에도 같은 말이 다시 나옵니다.[1]",
+   "actually": {
+    "items": [
+     "막히면 일정 시간 안에 팀에 공유하고 같이 푼다 {추론}.",
+     "같은 문제를 다시 만나지 않게 절차서에 남긴다.[1]"
+    ]
+   },
+   "how_far": "면접에서 **혼자 풀 때와 도움을 청할 때를 어떻게 가르는지** 말할 수 있으면 된다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong communication skills to engage effectively with team members and stakeholders",
+   "short": "팀원과 고객 담당자 모두와 말이 통해야 한다.",
+   "why": "업무 여섯째 줄(진행·위험 공유)과 같은 요건입니다. 고객 현장에서 일하므로 상대에 고객사 사람이 들어갑니다.[1]",
+   "actually": {
+    "items": [
+     "고객 담당자와 요구사항·업무 규칙을 확인한다 {추론}.",
+     "기술 결정(표를 합친 이유 등)을 비개발자 눈높이로 설명한다.[1]"
+    ]
+   },
+   "how_far": "영어 회의에서 **질문하고 확인할 수 있는** 수준이 최소선 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with MongoDB or similar NoSQL databases",
+   "short": "MongoDB 나 비슷한 NoSQL 을 써 봤으면 좋다 — 필수는 아니다.",
+   "why": "우대 사항입니다. 들어와서 교육으로 배울 수 있다고 공고가 적었습니다.[1] 다만 이 일의 핵심이 문서 모델 설계라서, 미리 알면 첫 프로젝트가 수월합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**같이 읽는 데이터는 같이 둔다** — MongoDB 데이터 모델링의 첫 원칙.[6]",
+     "넣을 것인가(embedding) 가리킬 것인가(reference) — 자주 같이 읽으면 넣고, 따로 자주 바뀌거나 커지면 나눈다.[6]",
+     "여러 문서를 함께 바꿔야 하면 다중 문서 트랜잭션을 쓸 수 있지만, 한 문서로 설계하는 것이 우선이다.[8]"
+    ]
+   },
+   "how_far": "문서 모델과 관계형 모델의 차이를 **한 예(주문·상품)로 설명할 수 있는** 정도면 우대에 맞는다 {추론}.",
+   "refs": [1, 6, 8],
+   "study": ["mdb-univ", "mdb-data-modeling", "mdb-guide-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Basic knowledge of GenAI tools and APIs (e.g., OpenAI GPT models)",
+   "short": "GPT 같은 생성형 AI API 를 불러 본 기초가 있으면 좋다.",
+   "why": "이 일 자체가 생성형 AI 로 이관을 빠르게 하는 일입니다.[1] 회사는 AMP 로 코드 변환이 10배 이상, 프로젝트 전체가 2~3배 빨라졌다고 밝혔습니다(회사 발표 숫자).[2]",
+   "actually": {
+    "items": [
+     "API 로 모델을 부르고 응답을 받아 쓰는 기본 흐름.[13]",
+     "SQL·코드 조각을 주고 다른 언어로 바꾸게 하는 지시문(프롬프트) 쓰기 {추론}.",
+     "AI 결과를 그대로 믿지 않고 테스트로 확인하는 습관.[2]"
+    ]
+   },
+   "how_far": "'basic' 입니다 — **API 를 한 번 불러 결과를 코드로 다뤄 본** 정도면 된다 {추론}.",
+   "refs": [1, 2, 13],
+   "study": ["openai-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to Python and its application in scripting or data processing",
+   "short": "Python 으로 간단한 스크립트·데이터 처리를 해 봤으면 좋다.",
+   "why": "이관 작업에는 데이터를 뽑고 바꾸고 견주는 일회성 스크립트가 많이 필요합니다 {추론}. 생성형 AI 도구도 Python 으로 엮는 경우가 흔합니다 {추론}.",
+   "actually": {
+    "items": [
+     "옛 DB 와 새 DB 의 건수·합계를 견주는 검증 스크립트 {추론}.",
+     "CSV·덤프를 문서 형태로 바꾸는 변환(업무 둘째 줄의 예시처럼).",
+     "AI 변환 결과를 모아 정리하는 보조 도구 {추론}."
+    ]
+   },
+   "how_far": "자료형·반복문·파일 입출력·JSON 을 다룰 줄 알면 충분합니다 {추론}. 공식 자습서의 앞부분이 이 범위입니다.[24]",
+   "level": "기본",
+   "refs": [24],
+   "study": ["python-tutorial"]
+  },
+  {
+   "section": "preference",
+   "quote": "Basic understanding of cloud-native development concepts (e.g., Docker, Kubernetes, or microservices)",
+   "short": "도커·쿠버네티스·마이크로서비스가 무엇인지 기초 개념을 알면 좋다.",
+   "why": "이관의 목적지가 **클라우드 기반 구조**이고[1], 큰 레거시 앱을 옮기며 서비스 단위로 쪼개는 경우가 있습니다 — 방법론의 분석 단계도 서비스 경계를 봅니다.[4]",
+   "actually": {
+    "items": [
+     "컨테이너 — 앱과 실행 환경을 한 묶음으로 만든다.[15]",
+     "쿠버네티스 — 여러 컨테이너를 띄우고 죽으면 다시 살린다.[14]",
+     "마이크로서비스 — 큰 앱을 기능별 작은 서비스로 나눈다. 서비스마다 자기 데이터를 가진다 {추론}."
+    ]
+   },
+   "how_far": "'basic understanding' — 개념을 설명하고 **도커로 앱 하나를 띄워 본** 정도 {추론}.",
+   "level": "기본",
+   "refs": [1, 4, 14, 15],
+   "study": ["book-docker"]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with ORMs like Hibernate or JPA",
+   "short": "Hibernate·JPA 로 직접 개발해 봤으면 좋다.",
+   "why": "옮길 Java 앱의 DB 접근이 ORM 으로 짜여 있으면, 어떤 SQL 이 언제 나가는지 알아야 그 화면을 문서 하나로 바꿀 수 있습니다 {추론}. 자격요건 다섯째 줄(Spring Boot·Hibernate)보다 한 단계 깊은 '직접 써 봄'입니다.[1]",
+   "actually": {
+    "items": [
+     "엔티티 연관관계(일대다·다대일)가 MongoDB 에서는 넣기·가리키기 중 무엇이 되는지 정한다.[6]",
+     "지연 로딩·N+1 문제를 알아보고 고친다(업무 일곱째 줄 예시).[11]",
+     "JPA 리포지토리 → Spring Data MongoDB 리포지토리로 바꾼다 — 메서드 이름 규칙은 비슷하다.[10]"
+    ]
+   },
+   "how_far": "연관관계 매핑과 영속성 컨텍스트를 **나가는 SQL 로 설명할 수 있는** 정도 {추론}.",
+   "level": "실무",
+   "refs": [1, 6, 10, 11],
+   "study": ["book-jpa-basic", "jpa-book-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior experience with MongoDB and cloud platforms such as AWS, Azure, or GCP",
+   "short": "MongoDB 와 AWS·Azure·GCP 를 실제로 써 본 경험은 가산점이다.",
+   "why": "MongoDB 의 클라우드 서비스 Atlas 는 AWS·구글 클라우드·애저 세 곳에서 모두 돕니다.[1] 고객이 어느 클라우드를 쓰든 그 위에 Atlas 를 놓게 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "Atlas 클러스터를 만들고 접속 권한(IP·사용자)을 설정한다 {추론}.",
+     "고객 클라우드의 네트워크(사설 연결)와 Atlas 를 잇는다 {추론}.",
+     "이관 뒤 백업·모니터링을 켠다 — 방법론의 운영 단계.[4]"
+    ]
+   },
+   "how_far": "보너스 항목입니다. **무료 Atlas 클러스터를 하나 만들어 앱을 붙여 본** 경험이면 이야기할 거리가 된다 {추론}.",
+   "refs": [1, 4],
+   "study": ["mdb-univ"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of containerization and orchestration tools like Docker and Kubernetes",
+   "short": "도커·쿠버네티스를 개념을 넘어 실제로 다룰 줄 알면 가산점이다.",
+   "why": "우대 넷째 줄의 '기초 개념'보다 한 단계 위인 보너스 항목입니다.[1] 옮긴 앱을 고객의 컨테이너 환경에 올리는 일이 생길 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "Dockerfile 로 Spring Boot 앱 이미지를 만든다.[15]",
+     "쿠버네티스 배포(Deployment)·서비스(Service)로 앱을 띄우고, 접속 정보는 시크릿으로 넣는다.[14]",
+     "파드가 안 뜰 때(Pending·CrashLoopBackOff) 원인을 읽는다 {추론}."
+    ]
+   },
+   "how_far": "직접 이미지를 만들고 **작은 클러스터에 배포해 본** 정도 {추론}.",
+   "level": "실무",
+   "refs": [1, 14, 15],
+   "study": ["book-docker", "book-k8s"]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with GenAI technologies (e.g., OpenAI API, GPT models) and the ability to innovate new use cases within migration projects",
+   "short": "생성형 AI 를 직접 써 봤고, 이관 프로젝트에서 새 쓰임새를 만들어 낼 수 있으면 가산점.",
+   "why": "공고 첫머리가 프로젝트마다 **생성형 AI 기반의 새 해법을 고안하라**고 요구합니다.[1] AMP 에서 AI 는 분석 결과를 받아 코드를 바꾸고, 추가 테스트 사례를 만들고, 틀린 변환을 자동으로 고치는 데 쓰입니다.[2]",
+   "actually": {
+    "intro": "회사가 공개한 AMP 의 AI 쓰임새와 성과입니다(회사 발표 숫자).[2]",
+    "items": [
+     "**테스트 먼저** — 옛 앱의 테스트 범위를 바꾸기 전에 만들고, AI 로 테스트 사례를 더 만든다.",
+     "**코드 변환 + 자동 수정** — 분석 결과를 받아 AI 가 바꾸고, 실패하면 고친다.",
+     "**검증** — 새 앱과 옛 앱의 결과를 견준다.",
+     "고객 사례: Bendigo and Adelaide Bank 는 이관 개발 시간을 최대 90% 줄였고, Lombard Odier 는 회귀 테스트가 사흘에서 세 시간으로 줄었다고 했다."
+    ]
+   },
+   "how_far": "보너스 항목입니다. 면접에서 **'이관의 어느 단계에 AI 를 어떻게 넣고, 틀린 결과를 어떻게 걸러내겠다'**를 구체적으로 말할 수 있으면 강점이 된다 {추론}.",
+   "refs": [1, 2],
+   "study": ["amp-blog", "openai-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Key Competencies",
+   "short": "아래 세 줄은 기술이 아니라 일하는 방식에 대한 요구다.",
+   "why": "공고가 기술 요건과 따로 묶은 '핵심 역량' 제목입니다.[1]",
+   "how_far": "아래 세 줄을 각각 경험 사례 하나로 준비한다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong team leadership and stakeholder engagement skills, with the ability to articulate technical solutions to non-technical audiences",
+   "short": "팀을 이끌고 고객과 관계를 맺으며, 기술 해법을 비개발자에게 설명할 수 있어야 한다.",
+   "why": "고객 현장 컨설팅이라 고객사 결정권자에게 '왜 이렇게 옮기는지'를 설명해야 합니다.[1] 방법론의 운영 단계에는 고객 팀 교육도 있습니다.[4]",
+   "actually": {
+    "items": [
+     "표를 합친 이유를 '화면 하나 = 문서 하나' 같은 비유로 설명한다 {추론}.",
+     "이관 위험(데이터 불일치·전환 시간)을 고객이 결정할 수 있게 선택지로 내놓는다 {추론}.",
+     "이관 뒤 고객 개발자에게 새 구조를 가르친다.[4]"
+    ]
+   },
+   "how_far": "이 연차에서 '리더십'은 팀장 역할보다 **작은 작업 묶음을 맡아 끝까지 끌고 가는 것**에 가깝다 {추론}.",
+   "refs": [1, 4]
+  },
+  {
+   "section": "preference",
+   "quote": "Exceptional problem-solving and debugging skills, applying creativity to complex challenges and GenAI innovations",
+   "short": "복잡한 문제와 생성형 AI 활용에 창의적으로 덤비는 문제 해결·디버깅 능력.",
+   "why": "자격요건의 문제 해결·디버깅 줄을 생성형 AI 쪽으로 넓힌 말입니다.[1] AI 변환이 길고 복잡한 프로시저에서는 실패할 수 있어서, 그 빈칸을 사람이 메워야 합니다.[5]",
+   "actually": {
+    "items": [
+     "AI 가 못 바꾼 프로시저를 작은 조각으로 나눠 다시 시도한다 {추론}.",
+     "변환 결과가 다르면 입력·출력을 줄여 가며 차이가 생기는 지점을 찾는다 {추론}."
+    ]
+   },
+   "how_far": "자신이 푼 어려운 버그 하나를 **가설 → 검증 → 결론**으로 이야기할 수 있게 준비 {추론}.",
+   "refs": [1, 5]
+  },
+  {
+   "section": "preference",
+   "quote": "Adaptability and openness to evolving project needs, aligning with the latest industry trends and best practices",
+   "short": "프로젝트 요구가 바뀌어도 맞춰 가고, 업계 흐름을 따라간다.",
+   "why": "고객·업종이 프로젝트마다 바뀌고[1], 도구도 바뀝니다 — AI 쿼리 변환이 데스크톱 도구에서 AMP 프로젝트 안으로 옮겨간 것이 한 예입니다.[5]",
+   "actually": {
+    "items": [
+     "프로젝트 중간에 범위·우선순위가 바뀌면 백로그를 다시 짠다.[12]",
+     "MongoDB 새 판·새 도구 소식을 챙긴다 {추론}."
+    ]
+   },
+   "how_far": "바뀐 요구에 맞춰 일한 경험 하나를 사례로 준비 {추론}.",
+   "refs": [1, 5, 12]
+  },
+  {
+   "section": "preference",
+   "quote": "Additional Considerations",
+   "short": "아래는 지원 자격보다 채용 절차에 관한 안내다.",
+   "why": "공고의 '추가 고려 사항' 제목입니다.[1]",
+   "how_far": "아래 줄의 신원 조회만 미리 알아 두면 된다.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Due to the highly regulated nature of our industry, successful candidates may undergo enhanced background checks and security screenings.",
+   "short": "규제가 센 고객이 많아, 합격자는 강화된 신원 조회를 받을 수 있다.",
+   "why": "PS 고객에는 1군 은행 같은 규제 산업이 들어 있습니다.[1] 회사가 든 AMP 고객 사례도 은행(Bendigo and Adelaide Bank)·자산운용사(Lombard Odier)입니다.[2]",
+   "actually": {
+    "items": [
+     "경력·학력 확인, 범죄 경력 조회 같은 절차가 붙을 수 있다 {추론}.",
+     "고객 현장에 들어가려면 고객사 보안 교육·서약이 따로 있을 수 있다 {추론}."
+    ]
+   },
+   "how_far": "이력서의 날짜·직함을 **증빙과 맞게** 적어 두는 것이 준비의 전부다 {추론}.",
+   "refs": [1, 2]
+  },
+  {
+   "section": "preference",
+   "quote": "Why MongoDB?",
+   "short": "아래는 회사가 내세우는 복지·문화 소개다.",
+   "why": "공고 끝의 회사 소개 제목입니다.[1]",
+   "how_far": "자세한 복지는 이 페이지의 '복지' 칸을 본다.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Join us in transforming the way enterprises manage and scale data.",
+   "short": "직원 모임·난임 지원·넉넉한 육아휴직을 내세운다.",
+   "why": "공고는 직원 모임(affinity groups)·난임 지원·육아휴직 제도를 회사 문화로 듭니다.[1] 회사 블로그는 육아휴직 최대 20주 유급, 난임 지원 업체(Carrot)를 통한 비용 환급 등을 소개합니다.[20]",
+   "how_far": "인도 법인에 적용되는 조건·금액은 처우 협의 때 확인한다 {추론}.",
+   "refs": [1, 20]
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "MongoDB 채용 · Application Engineer (Bengaluru)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8143980", "kind": "posting", "date": "2026-11", "note": "PS 소개·업무·요건·우대·역량·회사 소개. 연봉 표기 없음 (Req ID 3273524386)"},
+  {"n": 2, "title": "MongoDB 블로그 · MongoDB AMP: An AI-Driven Approach to Modernization", "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization", "kind": "company", "date": "2025-09-16", "note": "분석·테스트 생성·코드 변환·데이터 이관·검증, 회사 발표 성과 숫자"},
+  {"n": 3, "title": "MongoDB 보도자료 · AI-Powered Application Modernization Platform 출시", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-ai-powered-application-modernization-platform-to-reduce-technical-debt-and-speed-innovation", "kind": "company", "date": "2025-09", "note": "PL/SQL 프로시저를 Java 같은 앱 코드로 바꾸는 도구 — 검색 요약으로 확인"},
+  {"n": 4, "title": "MongoDB 컨설팅 · Relational Migration Methodology", "url": "https://www.mongodb.com/services/consulting/relational-migration-methodology", "kind": "company", "note": "분석·설계·리팩터링·이관·운영 다섯 단계"},
+  {"n": 5, "title": "MongoDB 문서 · Relational Migrator — Convert Stored Procedures (및 릴리스 노트)", "url": "https://www.mongodb.com/docs/relational-migrator/code-generation/query-converter/convert-stored-procedures", "kind": "company", "note": "Java·C#·JavaScript 로 변환, 길고 복잡한 것은 실패 가능. 1.15(2025-10) 에 AI 쿼리 변환이 AMP 로 옮겨감 — 검색 요약과 릴리스 노트로 확인"},
+  {"n": 6, "title": "MongoDB 매뉴얼 · Data Modeling", "url": "https://www.mongodb.com/docs/manual/data-modeling/", "kind": "company", "note": "같이 읽는 데이터는 같이 둔다, 넣기·가리키기"},
+  {"n": 7, "title": "Built In · MongoDB Application Delivery Consultant 계열 공고", "url": "https://builtin.com/job/application-delivery-consultant/9114280", "kind": "reference", "note": "같은 조직의 Associate·Senior(7~10년)·Principal(10년+, 리드 3년+) 공고 요건 — 제3자 목록, 검색 요약으로 확인"},
+  {"n": 8, "title": "MongoDB 매뉴얼 · Transactions", "url": "https://www.mongodb.com/docs/manual/core/transactions/", "kind": "company"},
+  {"n": 9, "title": "MongoDB 매뉴얼 · Explain Results", "url": "https://www.mongodb.com/docs/manual/reference/explain-results/", "kind": "company", "note": "COLLSCAN·IXSCAN"},
+  {"n": 10, "title": "Spring Data MongoDB Reference", "url": "https://docs.spring.io/spring-data/mongodb/reference/", "kind": "reference"},
+  {"n": 11, "title": "Hibernate ORM Documentation", "url": "https://hibernate.org/orm/documentation/", "kind": "reference", "note": "페치 전략·지연 로딩"},
+  {"n": 12, "title": "The Scrum Guide", "url": "https://scrumguides.org/scrum-guide.html", "kind": "reference", "note": "스프린트 계획·회고"},
+  {"n": 13, "title": "OpenAI API 문서", "url": "https://platform.openai.com/docs", "kind": "reference"},
+  {"n": 14, "title": "Kubernetes 문서 · Overview", "url": "https://kubernetes.io/docs/concepts/overview/", "kind": "reference"},
+  {"n": 15, "title": "Docker 문서 · Get started", "url": "https://docs.docker.com/get-started/", "kind": "reference"},
+  {"n": 16, "title": "Pro Git (한국어)", "url": "https://git-scm.com/book/ko/v2", "kind": "reference"},
+  {"n": 17, "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05-19", "note": "기준일 2025-12-01"},
+  {"n": 18, "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm", "kind": "company", "date": "2026-03-11", "note": "직원 5,636명 중 미국 밖 2,927명"},
+  {"n": 19, "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm", "kind": "company", "date": "2025-05", "note": "기준일 2024-12-01"},
+  {"n": 20, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10-04", "note": "2023-02 글, 2025-10 갱신"},
+  {"n": 21, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "벵갈루루: Unit No. 201, 2nd Floor, Vaswani Centropolis — 검색 요약으로 확인"},
+  {"n": 22, "title": "MongoDB 사용자 모임 · Bengaluru", "url": "https://www.mongodb.com/community/user-groups/bengaluru", "kind": "company", "note": "모임 장소로 같은 건물의 전체 주소(21 Langford Road, 560027)"},
+  {"n": 23, "title": "MongoDB University", "url": "https://learn.mongodb.com/", "kind": "company"},
+  {"n": 24, "title": "Python 자습서 (한국어)", "url": "https://docs.python.org/ko/3/tutorial/", "kind": "reference"},
+  {"n": 25, "title": "dev.java · Learn Java", "url": "https://dev.java/learn/", "kind": "reference"}
+ ],
+ "caveat": "MongoDB 가 벵갈루루 PS 팀의 규모·고객·프로젝트 내용을 공개하지 않아, 이 자리의 일은 공고와 회사의 현대화 플랫폼(AMP)·이관 방법론 자료로 그렸습니다. 같은 조직의 다른 직급 요건은 제3자 채용 목록에서 가져왔고, 일부 MongoDB 문서·보도자료는 검색 요약으로 확인했습니다. AMP 성과 숫자는 회사 발표입니다.",
+ "resources": [
+  {"id": "amp-blog", "title": "MongoDB AMP: An AI-Driven Approach to Modernization", "by": "MongoDB 블로그", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization", "why": "이 자리가 들어갈 프로젝트의 틀(테스트 먼저 → AI 변환 → 검증)을 회사 말로 읽는다."},
+  {"id": "rm-docs", "title": "MongoDB Relational Migrator 문서", "by": "MongoDB", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.mongodb.com/docs/relational-migrator/", "why": "표 → 컬렉션 대응, 저장 프로시저 변환과 그 한계 — 업무 첫 줄과 SQL·프로시저 요건."},
+  {"id": "mdb-data-modeling", "title": "MongoDB 매뉴얼 · Data Modeling", "by": "MongoDB", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/manual/data-modeling/", "why": "넣기·가리키기를 고르는 기준 — 관계형 표를 문서로 바꿀 때 매번 쓰는 판단."},
+  {"id": "mdb-univ", "title": "MongoDB University (무료 과정)", "by": "MongoDB", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://learn.mongodb.com/", "why": "MongoDB 우대 줄 — CRUD·집계·인덱스·Atlas 를 무료로 손으로 익힌다."},
+  {"id": "mdb-guide-ko", "title": "몽고DB 완벽 가이드 (3판)", "by": "크리스티나 초도로우·섀넌 브래드쇼·오언 브라질 · 한빛미디어 · 2021", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ridibooks.com/books/6071000462", "why": "한국어로 문서 모델·인덱스·집계·트랜잭션을 한 권에. 성능 줄의 실행 계획 읽기까지."},
+  {"id": "spring-data-mongo", "title": "Spring Data MongoDB Reference", "by": "Spring", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.spring.io/spring-data/mongodb/reference/", "why": "JPA 리포지토리를 MongoDB 리포지토리로 바꿀 때 — 옮긴 뒤 Java 코드가 사는 곳."},
+  {"id": "jpa-book-ko", "title": "자바 ORM 표준 JPA 프로그래밍", "by": "김영한 · 에이콘출판 · 2015", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.yes24.com/Product/Search?query=%EC%9E%90%EB%B0%94%20ORM%20%ED%91%9C%EC%A4%80%20JPA%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D", "why": "Hibernate·JPA 우대 줄 — 연관관계·지연 로딩·N+1 을 깊게."},
+  {"id": "book-jpa-basic", "title": "자바 ORM 표준 JPA 프로그래밍 — 기본편", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/jpa-basic", "why": "실제로 나가는 SQL 로 엔티티 매핑을 본다 — 옛 앱의 쿼리를 따라 읽는 연습."},
+  {"id": "book-spring-db-1", "title": "스프링 DB 1편", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-db-1", "why": "JDBC·커넥션·트랜잭션 — 레거시 Java 앱의 DB 접근 계층을 읽는 바탕."},
+  {"id": "book-jvm", "title": "자바 성능 튜닝 — JVM 과 GC", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "심화", "url": "/wiki/jvm-tuning", "why": "디버깅·성능 튜닝 요건의 JVM 쪽 — GC 로그와 힙 읽기."},
+  {"id": "book-docker", "title": "개발자를 위한 도커", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/docker", "why": "클라우드 네이티브·컨테이너 우대 줄 — 앱을 이미지로 만들어 띄운다."},
+  {"id": "book-k8s", "title": "쿠버네티스 입문", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/kubernetes", "why": "오케스트레이션 우대 줄 — 배포·서비스와 파드가 안 뜰 때 읽는 법."},
+  {"id": "dev-java", "title": "dev.java · Learn Java", "by": "Oracle", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://dev.java/learn/", "why": "Java 핵심 개념 요건 — 언어 기초를 공식 자료로 다시 훑는다."},
+  {"id": "openai-docs", "title": "OpenAI API 문서", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://platform.openai.com/docs", "why": "생성형 AI API 우대 줄 — 모델을 부르고 응답을 코드로 다루는 기본."},
+  {"id": "python-tutorial", "title": "Python 자습서", "by": "Python 공식 문서", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://docs.python.org/ko/3/tutorial/", "why": "Python 스크립트 우대 줄 — 검증·변환 스크립트를 쓸 만큼."},
+  {"id": "pro-git", "title": "Pro Git (한국어판)", "by": "Scott Chacon·Ben Straub", "kind": "book", "lang": "ko", "free": true, "level": "입문", "url": "https://git-scm.com/book/ko/v2", "why": "Git 요건 — 브랜치·병합·리베이스를 제대로."},
+  {"id": "scrum-guide", "title": "The Scrum Guide", "by": "Ken Schwaber·Jeff Sutherland", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://scrumguides.org/scrum-guide.html", "why": "스프린트 계획·회고 업무 줄과 애자일 요건 — 짧은 공식 안내서."}
+ ],
+ "study_path": [
+  {"title": "옛 Java 앱 읽기", "time": "2~3주", "goal": "Spring + JPA 앱에서 화면 하나가 어떤 SQL 을 몇 번 부르는지 찾아낼 수 있다.", "resources": ["book-spring-db-1", "book-jpa-basic", "jpa-book-ko", "dev-java"], "task": "주문·주문상품·고객 세 표로 된 작은 Spring Boot + JPA 앱을 만들고, 주문 목록 화면의 SQL 로그를 켜서 N+1 을 일부러 만든 뒤 페치 조인으로 고친다."},
+  {"title": "문서 모델로 다시 짜기", "time": "2~3주", "goal": "같은 앱의 표를 컬렉션으로 설계하고, 넣기·가리키기 선택을 이유와 함께 설명한다.", "resources": ["mdb-univ", "mdb-data-modeling", "mdb-guide-ko", "spring-data-mongo"], "task": "무료 Atlas 클러스터에 주문 문서(상품을 넣은 형태)를 만들고, JPA 리포지토리를 Spring Data MongoDB 리포지토리로 바꿔 같은 화면이 같은 결과를 내는지 테스트로 확인한다."},
+  {"title": "저장 프로시저 옮기기", "time": "2주", "goal": "간단한 프로시저의 로직을 Java 로 옮기고, 결과가 같음을 테스트로 증명한다.", "resources": ["rm-docs", "book-spring-db-1"], "task": "'월별 고객 등급 갱신' 같은 가상 프로시저를 SQL 로 짜고, 같은 일을 하는 Java 서비스를 만든 뒤 같은 가상 데이터로 두 결과를 견주는 테스트를 쓴다."},
+  {"title": "AI 로 이관 거들기", "time": "2주", "goal": "생성형 AI 로 코드 변환·테스트 생성을 시키고, 틀린 결과를 걸러낼 수 있다.", "resources": ["amp-blog", "openai-docs", "python-tutorial"], "task": "Python 스크립트로 SQL 쿼리 10개를 모델에 보내 MongoDB 쿼리로 바꾸게 하고, 옛 DB·새 DB 에 각각 돌린 결과를 자동으로 견줘 몇 개가 맞았는지 표로 남긴다."},
+  {"title": "올리고 협업하기", "time": "1~2주", "goal": "옮긴 앱을 컨테이너로 띄우고 Git·CI 로 팀처럼 일한다.", "resources": ["book-docker", "book-k8s", "pro-git", "scrum-guide"], "task": "앱을 Docker 이미지로 만들고, 커밋마다 테스트가 도는 CI 를 붙인 뒤 작은 쿠버네티스 클러스터(kind 등)에 배포한다. 2주를 한 스프린트로 계획·회고 메모를 남긴다."}
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 인도 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(회계연도 2026 기준 29만 954달러)** 뿐이다 — 이 자리 연봉이 아니다",
+  "rows": [
+   {"label": "MongoDB 전 직원 보수 중간값", "value": "$290,954 / 년", "basis": "공시(미국 위임장) · 회계연도 2026", "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·목표 보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 이다 [17]. 직원 5,636명 중 2,927명이 미국 밖에 있다 [18]"},
+   {"label": "MongoDB 전 직원 보수 중간값 (전년)", "value": "$216,544 / 년", "basis": "공시(미국 위임장) · 회계연도 2025", "note": "기준일 2024-12-01 [19]"}
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고, 인도 법인 보수 공시도 없다 — **인도 숫자 없음**. 중간값은 미국 직원과 주식 보상이 섞인 회사 전체 가운데 값이라 벵갈루루 4~7년 차 개발자 연봉으로 읽으면 안 된다 {추론}. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "근무 방식", "detail": "하이브리드 — 벵갈루루에 사는 지원자를 찾는다"},
+   {"name": "교육", "detail": "MongoDB·생성형 AI·클라우드 네이티브 구조에 대한 폭넓은 교육(공고 문구)"},
+   {"name": "육아 휴직", "detail": "최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"},
+   {"name": "난임·입양 지원", "detail": "Carrot — 비용 환급, 미국 밖 직원은 나라마다 한도가 다름"},
+   {"name": "휴가", "detail": "전 세계 공통 유연 휴가(Flexible PTO)"},
+   {"name": "마음 건강", "detail": "지역별 직원 지원 프로그램 무료 상담, Headspace 무료"},
+   {"name": "주식", "detail": "직원 주식 구매 제도(ESPP)"},
+   {"name": "기타", "detail": "직원 모임(affinity groups)"}
+  ],
+  "note": "근무 방식·교육·난임·육아 휴직·직원 모임은 이 공고 [1], 나머지는 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [20]. 인도에만 해당하는 조건·금액은 글에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 벵갈루루 사무실 (Vaswani Centropolis)",
+  "address": "Unit No. 201, 2nd Floor, Vaswani Centropolis, 21 Langford Road, Akkithimana Halli, Bengaluru, Karnataka 560027, India",
+  "postal": "560027",
+  "map_url": "https://map.naver.com/p/search/Vaswani%20Centropolis%20Langford%20Road%20Bengaluru",
+  "note": "공고 근무지는 'Bengaluru', 하이브리드 근무 [1]. 회사 사무실 목록이 벵갈루루 사무실을 Vaswani Centropolis 2층 201호로 적었고 [21], 거리·우편번호는 같은 곳에서 열린 MongoDB 벵갈루루 사용자 모임 안내의 주소다 [22]. 고객 현장 근무가 섞이므로 실제 출근지는 프로젝트마다 다를 수 있다 {추론}."
+ }
+}
