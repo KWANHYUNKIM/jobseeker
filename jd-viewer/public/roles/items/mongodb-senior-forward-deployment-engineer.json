@@ -1,0 +1,657 @@
+{
+  "id": "mongodb-senior-forward-deployment-engineer",
+  "company": "MongoDB",
+  "role": "Senior Forward Deployment Engineer",
+  "team": "App Modernization ENG · 애플리케이션 현대화(AMP) 조직의 Forward Deployed 엔지니어링 (미국 원격·북미 사무실)",
+  "jobs": [
+    "ats-greenhouse:mongodb:8304146"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "고객사 안으로 들어가 **오래된 관계형 DB 위의 앱을 MongoDB 위로 다시 짜고**, 그 일을 빠르게 하는 **생성형 AI 도구를 직접 시제품으로 만들어** 써 보는 시니어 개발자입니다.[1] 현장에서 배운 것을 MongoDB 의 제품·AI 로드맵으로 되돌려 보내는 것도 일입니다.[1][2]",
+    "env": "회사가 2025-09 에 낸 **AI 현대화 플랫폼(AMP)** — 분석 → 테스트 만들기 → AI 코드 변환·자동 수정 → 데이터 이관 → 옛 앱과 견주기 — 이 일의 틀입니다.[4][5] 언어는 Java·SQL·Python, 고객 DB 는 오라클·SQL Server·Sybase·PostgreSQL 같은 것들입니다.[1][3] 같은 조직의 다른 공고는 이 팀을 '제품·엔지니어링과 현장을 잇는 연구개발의 연장'으로 소개합니다.[2]",
+    "oneline": "레거시 이관 컨설턴트 + AI 도구 제작자 + 제품 피드백 창구를 한 사람이 — 8년 차 이상 엔터프라이즈 개발자 자리."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Work with enterprise customers to refactor applications, migrate legacy databases, and optimize performance using MongoDB",
+      "short": "고객 앱의 데이터 계층을 관계형 DB 에서 MongoDB 로 옮기고, 옮긴 뒤 느려지지 않게 다듬는 일.",
+      "why": "MongoDB 는 큰 회사들이 쌓아 둔 옛 앱이 확장·복원력·개발 속도·운영비·클라우드 문제를 안고 있고, 그걸 마이크로서비스 + MongoDB 로 옮기는 수요가 계속된다고 이 조직의 공고에 적었습니다.[2] 회사는 단순히 DB 만 옮기는 것(lift and shift)이 아니라 **앱 전체를 다시 짜는** 서비스로 AMP 를 내놓았습니다.[5] 이 자리는 그 프로젝트에 직접 들어가는 엔지니어입니다.[1]",
+      "actually": {
+        "intro": "MongoDB 가 공개한 관계형 → MongoDB 이관 방법론의 다섯 단계와, 각 단계에서 엔지니어가 손대는 것입니다.[8]",
+        "items": [
+          "**분석** — 표 구조·저장 프로시저·서비스 경계를 읽고 옮길 순서를 정한다. AMP 블로그는 '한꺼번에 옮기지 말고 의존성을 보고 순서를 정하라'고 적었다.[4]",
+          "**설계** — 앱이 데이터를 읽는 방식에 맞춰 문서 모델을 짠다. 같이 읽는 데이터는 한 문서에 넣고(embedding), 따로 자주 바뀌거나 커지면 나눈다(reference).[10]",
+          "**리팩터링** — 저장 프로시저 안의 업무 규칙을 애플리케이션 코드로 옮긴다. MongoDB 에는 저장 프로시저가 없어서다.[8] Relational Migrator 의 변환기는 프로시저를 Java·C#·JavaScript 로 바꿔 주지만 길고 복잡한 것은 실패할 수 있다고 문서가 경고한다.[9]",
+          "**이관·전환** — 데이터를 옮기고 검증한 뒤 실제 트래픽을 넘긴다(cutover). 같은 회사 다른 FDE 공고는 동기화·변경 데이터 캡처(CDC)·이중 쓰기·통제된 전환을 업무로 든다.[11]",
+          "**성능 다듬기** — 실행 계획(explain)으로 컬렉션 전체를 훑는지(COLLSCAN) 인덱스를 타는지(IXSCAN) 보고 인덱스·문서 모양을 고친다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "두 표 → 문서 하나",
+          "body": "주문 표와 주문 항목 표를 '주문 화면 하나 = 문서 하나'로 묶었다. 조인이 사라지고 합계를 미리 넣어 둔다. 실행 결과: {\"_id\": 1, \"customer\": \"kim\", \"date\": \"2026-12-01\", \"items\": [{\"sku\": \"pen\", \"qty\": 2, \"price\": 1500}, {\"sku\": \"note\", \"qty\": 1, \"price\": 3000}], \"total\": 6000}",
+          "lang": "python",
+          "code": "orders = [(1, 'kim', '2026-12-01'), (2, 'lee', '2026-12-02')]\nitems = [(1, 'pen', 2, 1500), (1, 'note', 1, 3000), (2, 'cup', 1, 8000)]\ndocs = []\nfor oid, cust, day in orders:\n    lines = [{'sku': s, 'qty': q, 'price': p} for o, s, q, p in items if o == oid]\n    docs.append({'_id': oid, 'customer': cust, 'date': day, 'items': lines,\n                 'total': sum(l['qty'] * l['price'] for l in lines)})"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "MongoDB 이관 방법론의 단계 — 이 자리는 처음부터 끝까지 다 닿는다[8][2]",
+          "steps": [
+            "분석 · 표·프로시저·서비스 경계, 옮길 순서",
+            "설계 · 접근 패턴 → 문서 모델",
+            "리팩터링 · 프로시저 로직을 앱 코드로",
+            "이관 · 데이터 이동·검증·전환",
+            "운영 · 성능·백업·고객 팀 교육"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "같은 조직의 아일랜드 FDE 공고는 기대 업무를 평가·분석부터 설계·데이터 모델링·코드 변환·테스트·출시·운영·최적화까지 '어느 단계든, 또는 전부'라고 적었습니다.[2] 시니어 자리라 한 단계 전문가보다 **처음부터 끝까지 한 앱을 옮겨 본 경험**이 최소선입니다 {추론}. 데이터 모델·전환 순서처럼 사람이 판단해야 하는 결정은 엔지니어 몫으로 남는다고 회사가 밝혔습니다.[7]",
+      "refs": [2, 4, 5, 7, 8, 9, 10, 11, 17],
+      "study": ["rm-methodology", "mdb-data-modeling", "mdb-guide-ko", "refactoring-db"]
+    },
+    {
+      "section": "task",
+      "quote": "Prototype and build AI-powered features, leveraging LLMs and Generative AI frameworks to improve software development workflows and application functionality",
+      "short": "LLM 으로 '이관 작업 자체를 빠르게 하는 도구'와 '고객 앱에 들어갈 AI 기능' 둘 다 시제품으로 만든다.",
+      "why": "공고 문장에 두 갈래가 들어 있습니다 — **개발 흐름**(옛 코드를 읽고 바꾸는 일)과 **앱 기능**(고객 앱에 들어갈 AI 기능).[1] 앞쪽은 AMP 의 핵심입니다. 회사는 AI 에이전트로 코드 변환이 10배 이상, 프로젝트 전체가 평균 2~3배 빨라졌다고 발표했습니다(회사 발표 숫자).[4][5] 이 조직을 이끈 제품 책임자는 LLM 이 문서 없는 옛 코드에 설명을 붙이고, 없던 단위 테스트를 쓰고, 큰 코드베이스를 지도로 그리고, 언어·프레임워크·ORM·DB 를 바꾸는 데 쓰인다고 소개했습니다.[6]",
+      "actually": {
+        "intro": "회사 자료에 나온 AI 쓰임새와, 시제품을 만들 때 쓰는 일반적인 부품입니다.",
+        "items": [
+          "**옛 코드 읽기** — 백만 줄짜리 코드베이스를 쪼개 지도로 만들고 문서를 붙인다.[6]",
+          "**코드 변환 + 자동 수정** — 분석 결과를 받아 AI 가 코드를 바꾸고, 테스트가 실패하면 다시 고친다.[4]",
+          "**테스트 늘리기** — 옛 앱과 새 앱을 견줄 테스트 사례를 AI 로 더 만든다.[4]",
+          "**에이전트 엮기** — 2026-09 에는 Cognition 의 코딩 에이전트 Devin 이 AMP 도구에 붙어, Devin 이 업무 로직·데이터 접근 계층을 다시 쓰고 AMP 의 결정적(매번 같은 결과를 내는) 도구가 레코드를 옮기고 검증하게 했다.[7]",
+          "**앱 기능 쪽** — 고객 앱에 검색·추천 같은 AI 기능을 넣을 때는 벡터 검색(문장을 숫자 벡터로 바꿔 뜻이 가까운 것을 찾는 것)을 MongoDB 안에서 쓰고, LangChain 같은 프레임워크로 엮는다.[18][19]",
+          "**도구 연결** — MongoDB 는 AI 에이전트가 DB 를 읽고 다룰 수 있게 MCP 서버를 낸다.[20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "생성 → 테스트 → 고치기 고리",
+          "body": "모델 대신 시도별 코드를 넣고 같은 테스트로 걸렀다. 첫 시도는 부동소수점 때문에 0.29 → 28 처럼 전부 1씩 모자라 0/3, 둘째 시도(round)가 3/3 이다. 실행 결과: try 1: pass 0/3 [(0.29, 29, 28), (1.15, 115, 114), (19.99, 1999, 1998)] / try 2: pass 3/3 []. AI 가 '그럴듯한' 코드를 내도 테스트가 없으면 이 차이를 못 잡는다.",
+          "lang": "python",
+          "code": "attempts = {\n    1: \"def to_cents(x): return int(x*100)\",\n    2: \"def to_cents(x): return round(x*100)\",\n}\ntests = [(0.29, 29), (1.15, 115), (19.99, 1999)]\nfor n, src in attempts.items():\n    ns = {}\n    exec(src, ns)\n    fails = [(x, e, ns['to_cents'](x)) for x, e in tests if ns['to_cents'](x) != e]\n    print(f'try {n}: pass {len(tests) - len(fails)}/{len(tests)}', fails)\n    if not fails:\n        break"
+        }
+      ],
+      "how_far": "같은 조직 공고는 '고객 성공에 필요하면 도구를 직접 만들거나 늘리되, 나중에 제품에 넣을 수 있게 재사용을 염두에 두라'고 적었습니다.[2] 즉 **한 번 쓰고 버리는 스크립트가 아니라 다른 프로젝트 팀도 쓸 수 있는 시제품**이 기준입니다.[2] 모델을 직접 학습시키는 연구보다, 모델 API·에이전트·평가를 엮어 실제 코드에 돌리는 쪽입니다 {추론}. 에이전트를 만들 때는 단순한 고정 흐름부터 시작하고 필요할 때만 자율성을 늘리라는 것이 널리 쓰이는 원칙입니다.[21]",
+      "refs": [1, 2, 4, 5, 6, 7, 18, 19, 20, 21],
+      "study": ["amp-blog", "ai-eng-ko", "building-agents", "mdb-vector-search"]
+    },
+    {
+      "section": "task",
+      "quote": "Apply modern software engineering practices to accelerate customers’ AI adoption, helping them implement microservices-based architectures, intelligent automation, and AI-enhanced applications",
+      "short": "큰 한 덩어리 앱을 서비스 단위로 쪼개는 설계와 자동화를 고객 팀과 같이 깔아, AI 를 붙일 바탕을 만든다.",
+      "why": "고객들이 옛 앱에서 **마이크로서비스 기반의 새 플랫폼**으로 옮기는 중이라고 이 조직 공고가 적었습니다.[2] 옛 구조에 AI 를 바로 얹기 어려운 이유는, 업무 규칙이 DB 프로시저 안에 갇혀 있고 데이터가 화면 단위로 흩어져 있기 때문입니다 {추론}. 회사가 든 AMP 고객 사례도 수백 개의 SQL 저장 프로시저에 핵심 로직이 갇혀 배치가 최대 8시간 늦던 자산관리 플랫폼이었습니다.[4]",
+      "actually": {
+        "intro": "'현대 소프트웨어 공학 관행'으로 흔히 쓰는 것들입니다. MongoDB 가 프로젝트마다 무엇을 쓰는지는 공개되지 않아 공개된 일반 원칙으로 보입니다.",
+        "items": [
+          "**조금씩 갈아 끼우기(스트랭글러 피그)** — 옛 시스템을 한 번에 갈아엎지 않고 가장자리부터 새 서비스로 대체해 위험을 줄이고 가치를 일찍 낸다.[12]",
+          "**서비스마다 자기 데이터** — 마이크로서비스는 서비스마다 자기 DB 를 갖는 것이 원칙이라, 공유 DB 를 쪼개는 일이 함께 따라온다.[13]",
+          "**쪼개기 전에 경계부터** — 처음부터 잘게 나누면 경계를 잘못 긋기 쉬워, 먼저 모놀리스로 경계를 확인하라는 의견도 있다.[14]",
+          "**자동화** — 커밋마다 빌드·테스트가 돌고, 변환된 코드가 옛 테스트를 통과해야 다음으로 간다 {추론}.",
+          "**AI 기능을 붙일 자리** — 문서 모델로 옮긴 데이터 옆에 벡터를 같이 두면 별도 벡터 DB 없이 의미 검색을 붙일 수 있다.[18]"
+        ]
+      },
+      "how_far": "고객 팀이 끝나고도 스스로 유지할 수 있게 하는 것이 목표입니다 — 같은 회사 다른 FDE 공고는 '유지 가능한 코드와 지식을 남기라'고 적었습니다.[11] 모든 앱을 마이크로서비스로 만들 필요는 없고, 왜 쪼개는지·어디서 쪼개는지 설명할 수 있어야 합니다 {추론}.",
+      "refs": [2, 4, 11, 12, 13, 14, 18],
+      "study": ["msa-ko", "strangler-fig", "fowler-microservices"]
+    },
+    {
+      "section": "task",
+      "quote": "Influence MongoDB’s AI and software development roadmap by sharing insights from real-world implementations and customer needs",
+      "short": "현장에서 막힌 곳·고객이 원하는 것을 정리해 MongoDB 제품 팀에 넘기고, 로드맵에 반영되게 한다.",
+      "why": "이 조직은 스스로를 '확장된 연구개발 조직'으로 소개하고, 고객 현대화 프로젝트와 제품·엔지니어링 팀을 잇는 것이 존재 이유라고 적었습니다.[2] 부서 이름도 'App Modernization ENG' 이고[1], 같은 조직 다른 공고들은 'App Modernization PM'(제품 관리) 아래에 있습니다.[2][3] 제품 책임자는 이 역할을 엔지니어링·컨설팅·제품 개발 사이의 다리라고 설명했습니다.[6]",
+      "actually": {
+        "intro": "같은 조직 공고에 적힌 '피드백' 일의 모양입니다.[2]",
+        "items": [
+          "**마이그레이션 제품 시험 운전** — 고객 사례에 회사 이관 제품을 써 보고, 짧고 분명한 피드백을 개발 조직에 전한다.",
+          "**제3자 도구 고르기** — 어떤 외부 도구를 프로젝트에 들일지 평가한다.",
+          "**플레이북 만들기** — 다른 엔지니어·제품 관리자와 함께 현대화 프로젝트 절차서를 만든다.",
+          "**성공 기준** — 현장 경험으로 고객 요구·제품 요건·전략 기회에 대한 '남다른 통찰'을 내는 것이 평가 항목에 들어 있다.",
+          "예: '저장 프로시저 중 커서를 여러 겹 쓰는 유형은 변환 실패율이 높다 → 변환기에 이 유형 전처리 필요'처럼 숫자와 사례를 붙인 요청 {추론}."
+        ]
+      },
+      "how_far": "회의에서 의견을 말하는 수준이 아니라, **재현 가능한 사례·측정값·제안**을 문서로 남기는 것이 기대치입니다 {추론}. 제품 책임자는 이 자리에서 백서를 쓰게 될 수도 있다고 했습니다.[6]",
+      "refs": [1, 2, 3, 6],
+      "study": ["amp-blog", "palmer-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate across engineering, product, and customer teams to create scalable, resilient software solutions",
+      "short": "고객 개발팀·MongoDB 컨설턴트·제품팀 사이에서 한 팀처럼 일하며, 커져도 안 무너지는 해법을 만든다.",
+      "why": "이 일은 혼자 하는 일이 아닙니다. 같은 조직 공고는 MongoDB 프로페셔널 서비스 컨설턴트·프로젝트 관리자·영업 계정 팀과 한 납품 팀으로 일하고, 영업 팀이 고객 기회를 평가하는 것도 돕는다고 적었습니다.[2] 고객 현장에 **한 달에 7일** 나가는 조건이 붙은 공고도 있습니다(아일랜드 자리).[2] 제품 책임자는 엔지니어가 고객 팀 안에 들어가 옆자리에서 같이 푼다고 설명했습니다.[6]",
+      "actually": {
+        "items": [
+          "고객 개발자와 같은 저장소·같은 리뷰 절차로 일한다 — 같은 회사 다른 FDE 공고는 '고객의 코드베이스·관행·배포 주기에 맞추라'고 적었다.[11]",
+          "제품팀에는 현장 요구를, 고객에게는 제품의 한계와 대안을 설명한다.[2]",
+          "'확장 가능·복원력' — 옮긴 앱이 트래픽이 늘어도 버티고, 서버 하나가 죽어도 계속 돌게 설계한다. Atlas 는 AWS·구글 클라우드·애저 세 곳에서 돈다.[1]",
+          "어려운 기술 제안을 다양한 청중에게 짧고 설득력 있게 전달하는 것이 성공 기준에 들어 있다.[2]"
+        ]
+      },
+      "how_far": "이 공고는 미국 어디서든 원격, 또는 북미 사무실 근무가 가능하다고 적었습니다.[1] 출장·현장 일수는 이 공고에 없어 면접에서 확인해야 합니다 {추론}.",
+      "refs": [1, 2, 6, 11],
+      "study": ["msa-ko", "palmer-blog"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of experience in software engineering, with a proven track record of delivering impactful technical solutions for enterprise clients, preferably using Java, SQL, and Python",
+      "short": "엔터프라이즈 고객에게 실제로 납품한 8년 이상 개발 경력 — Java·SQL·Python 이 중심 언어.",
+      "why": "고객의 옛 앱이 대개 Java + 관계형 DB 이고, 이관·검증 스크립트와 AI 도구는 Python 으로 엮는 일이 많기 때문입니다 {추론}. 같은 조직 다른 자리의 요건과 견주면 단계가 보입니다 — 아일랜드 시니어는 4년 이상·Java 또는 C#, 벵갈루루 스태프는 10년 이상·Python 과 Java 또는 C#.[2][3] 이 자리는 그 사이(8년)이고 세 언어를 다 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**Java** — Spring·Hibernate 위의 옛 앱을 읽고, 데이터 접근 계층을 MongoDB 드라이버·Spring Data 로 바꾼다 {추론}.",
+          "**SQL** — 오라클·SQL Server·Sybase·PostgreSQL 의 SQL 과 저장 프로시저를 읽고 그 업무 규칙을 옮긴다.[3]",
+          "**Python** — 옛 DB 와 새 DB 의 건수·합계를 견주는 검증 스크립트, LLM 을 부르는 도구·평가 코드 {추론}.",
+          "'엔터프라이즈 고객에게 납품' — 보안 심사·변경 승인·여러 팀 일정이 얽힌 환경에서 끝까지 낸 경험 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "세 언어 중 둘은 실무로 쓰고, 나머지 하나는 읽을 수 있다.",
+        "work": "Java 앱의 SQL 이 어디서 언제 나가는지 따라가고, 저장 프로시저 하나를 Java·Python 코드로 옮겨 같은 결과를 낸다.",
+        "team": "고객 코드베이스에 처음 들어가 며칠 안에 구조를 파악하고, 옮길 순서와 위험을 설명할 수 있다 {추론}."
+      },
+      "how_far": "연차 자체보다 **'impactful(성과가 보이는)'** 과 **'proven(증명된)'** 이 강조돼 있어, 무엇을 옮겼고 무엇이 얼마나 좋아졌는지 숫자로 말할 사례가 필요합니다 {추론}.",
+      "refs": [1, 2, 3],
+      "study": ["book-jpa-basic", "book-spring-db-1", "refactoring-db"]
+    },
+    {
+      "section": "qualification",
+      "quote": "An engineering degree in Computer Science, Machine Learning, Mathematics, Network Engineering, or Electrical Engineering",
+      "short": "컴퓨터·머신러닝·수학·네트워크·전기 공학 계열 학위.",
+      "why": "공고가 학위 분야를 다섯 개로 넓게 적었습니다.[1] 같은 조직의 아일랜드·벵갈루루 공고에는 학위 요건이 없어서[2][3], 미국 자리에만 붙은 조건입니다.",
+      "actually": {
+        "items": [
+          "컴퓨터 공학이 아니어도 수학·전기 공학이면 된다.[1]",
+          "머신러닝 학위가 따로 적힌 것은 AI 도구를 만드는 비중을 보여 준다 {추론}.",
+          "학위가 없거나 다른 분야면 이 줄은 맞추기 어렵다 — 경력으로 대신되는지는 공고에 적혀 있지 않다 {추론}."
+        ]
+      },
+      "how_far": "분야만 맞으면 학사로 충분해 보입니다 — 석·박사는 우대 줄의 '연구 경험'에서 따로 봅니다.[1] {추론}",
+      "refs": [1, 2, 3],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "In-depth knowledge of AI/ML concepts, tools, and open-source development; experience designing and implementing AI-powered applications is highly preferred",
+      "short": "LLM·임베딩·평가 같은 AI 개념과 오픈소스 도구를 깊이 알고, AI 앱을 직접 설계·구현해 봤으면 좋다.",
+      "why": "업무 둘째 줄(AI 시제품)을 하려면 모델이 무엇을 잘하고 어디서 틀리는지 알아야 합니다.[1] 같은 조직 공고는 Cursor·Claude Code·Gemini·OpenAI API 같은 도구로 새 앱이나 도구를 만든 경험을 큰 가산점으로 적었습니다.[2] AMP 에서 AI 는 코드를 바꾸고, 테스트 사례를 늘리고, 틀린 변환을 고치는 데 쓰입니다.[4]",
+      "actually": {
+        "intro": "이 자리에서 '깊이 안다'가 가리키는 개념들입니다 {추론 — 업무 줄에서 거꾸로 정리}.",
+        "items": [
+          "**프롬프트·문맥 설계** — 코드 조각·스키마·업무 규칙을 모델에 어떻게 넣을지. 긴 코드베이스는 잘라 넣고 요약해 넘긴다.[22]",
+          "**검색 증강(RAG)·임베딩** — 문서·코드를 벡터로 바꿔 관련 조각만 찾아 넣는다.[18][22]",
+          "**에이전트와 도구 호출** — 모델이 테스트 실행·파일 수정 같은 도구를 부르며 여러 단계를 스스로 진행한다. 고정 흐름(체인·라우팅)과 자율 에이전트를 구분해 고른다.[21]",
+          "**평가** — 모델 출력이 맞았는지 숫자로 잰다. 코드라면 테스트 통과율이 가장 직접적인 기준이다. 실제 깃허브 이슈를 고치게 하고 테스트로 채점하는 SWE-bench 같은 공개 기준이 있다.[23]",
+          "**오픈소스 개발** — LangChain 같은 오픈소스 프레임워크에 기여하거나 그 위에서 만든 경험. MongoDB 도 LangChain 연동을 공식 문서로 낸다.[19]"
+        ]
+      },
+      "level": {
+        "basic": "LLM API 를 불러 결과를 코드로 다루고, 임베딩·벡터 검색이 무엇인지 설명한다.",
+        "work": "작은 RAG 나 에이전트를 만들고, 테스트 세트로 정확도를 재서 고쳐 본다.",
+        "team": "옛 코드 변환처럼 '맞았나'가 분명한 일에 AI 를 붙이고, 실패 유형을 모아 도구와 프롬프트를 개선한다 {추론}."
+      },
+      "how_far": "모델을 처음부터 학습시키는 능력보다 **이미 있는 모델을 실제 업무 흐름에 엮고 결과를 검증하는 능력**이 중심입니다 {추론}. 'highly preferred' 라 AI 앱을 실제로 만들어 본 사례가 없으면 불리합니다.[1]",
+      "refs": [1, 2, 4, 18, 19, 21, 22, 23],
+      "study": ["ai-eng-ko", "building-agents", "mdb-vector-search", "mdb-langchain"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficient in test-driven development methodologies and familiar with monolithic vs. microservices architectures, including database migration and refactoring",
+      "short": "테스트를 먼저 쓰는 습관이 몸에 배어 있고, 모놀리스·마이크로서비스 차이와 DB 이관·리팩터링을 안다.",
+      "why": "AMP 의 첫 원칙이 **테스트 먼저**입니다. 무엇이든 바꾸기 전에 옛 앱이 운영에서 어떻게 동작하는지 테스트로 묶어 두고, 바꾼 코드가 똑같이 동작하는지 그 테스트로 확인합니다.[4] 회사가 든 고객 사례도 테스트 숫자입니다 — Lombard Odier 는 회귀 테스트가 사흘에서 세 시간으로, Bendigo 은행은 테스트 실행이 80시간 넘게에서 5분으로 줄었다고 했습니다(회사 발표 숫자).[4][5]",
+      "actually": {
+        "items": [
+          "**테스트 주도 개발(TDD)** — 실패하는 테스트를 먼저 쓰고, 통과할 만큼만 코드를 쓰고, 정리(리팩터링)하는 짧은 고리.[24]",
+          "**특성화 테스트** — 옛 코드는 '맞는 동작'이 문서로 없으니, 지금 실제로 하는 동작을 그대로 기록해 테스트로 만든다. 바꾼 뒤 그 기록과 다르면 멈춘다.[15]",
+          "**모놀리스 vs 마이크로서비스** — 하나로 배포되는 앱과 독립 배포되는 작은 서비스들. 서비스마다 자기 데이터를 갖는다.[13][14]",
+          "**DB 리팩터링** — 스키마를 바꿀 때 옛 모양과 새 모양을 한동안 같이 두는 전환 기간을 둬서, 앱을 하나씩 옮길 수 있게 한다.[16]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "특성화(골든 마스터) 테스트로 AI 변환 실수 잡기",
+          "body": "옛 수수료 로직과 AI 가 바꾼 새 로직에 무작위 입력 200개를 넣어 견줬다. 새 코드는 '최저 수수료 1,000원'을 골드 할인 **전에** 적용해 83건이 달랐다. 실행 결과: cases 200 mismatch 83 / [(10000, 'GOLD', 1000, 500), (50000, 'GOLD', 1000, 500), (100000, 'GOLD', 1000, 750)] — 코드만 읽어서는 놓치기 쉬운 순서 차이다.",
+          "lang": "python",
+          "code": "import random\ndef legacy_fee(amount, tier):\n    fee = amount * 0.015\n    if tier == 'GOLD': fee = fee * 0.5\n    if fee < 1000: fee = 1000\n    return round(fee)\ndef new_fee(amount, tier):\n    fee = max(amount * 0.015, 1000)\n    if tier == 'GOLD': fee *= 0.5\n    return round(fee)\nrandom.seed(7)\ncases = [(random.choice([10_000, 50_000, 100_000, 2_000_000]), random.choice(['GOLD', 'BASIC'])) for _ in range(200)]\ndiff = [(a, t, legacy_fee(a, t), new_fee(a, t)) for a, t in cases if legacy_fee(a, t) != new_fee(a, t)]\nprint('cases', len(cases), 'mismatch', len(diff))\nprint(sorted(set(diff)))"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "AMP 의 테스트 먼저 흐름[4]",
+          "steps": [
+            "분석 · 큰 앱을 작고 시험 가능한 조각으로",
+            "테스트 만들기 · 조각마다 옛 동작을 테스트로 묶기",
+            "코드 변환 · AI 변환 + 실패하면 자동 수정",
+            "데이터 이관 · 데이터 계층을 MongoDB 에 맞게",
+            "검증 · 새 앱을 옛 앱과 견주기"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "level": {
+        "basic": "단위 테스트를 먼저 쓰고 리팩터링하는 고리를 돌릴 줄 안다.",
+        "work": "테스트 없는 옛 코드에 특성화 테스트를 붙이고, 그 안전망 아래서 구조를 바꾼다.",
+        "team": "AI 가 바꾼 코드 수천 줄을 사람이 다 읽지 않고도 '똑같이 동작한다'를 테스트로 보증한다 {추론}."
+      },
+      "how_far": "'Proficient(능숙)'는 TDD 를 말로 아는 게 아니라 **테스트가 먼저 있는 저장소에서 일해 온 습관**을 뜻합니다 {추론}. 아키텍처 쪽은 'familiar(익숙)'라 한 단계 낮습니다.[1]",
+      "refs": [1, 4, 5, 13, 14, 15, 16, 24],
+      "study": ["tdd-ko", "welc", "book-practical-testing", "refactoring-db", "msa-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong problem-solving skills and a passion for tackling complex, “un-Googleable” challenges while driving innovation through software development",
+      "short": "검색해도 답이 안 나오는 문제 — 처음 보는 옛 시스템·새 AI 도구 — 를 스스로 쪼개 푸는 힘.",
+      "why": "고객마다 옛 시스템이 다르고 지원이 끝난 희귀 언어·프레임워크도 나옵니다.[6] AI 로 옛 코드를 옮기는 방법 자체도 회사가 2년 넘게 다듬어 온 새 영역이라[4], 정답 문서가 없는 일이 많습니다 {추론}. 제품 책임자는 이 자리에 맞는 사람으로 모호함을 견디고, 스스로 판단해 문제를 푸는 걸 즐기는 사람을 들었습니다.[6]",
+      "actually": {
+        "items": [
+          "백만 줄짜리 코드베이스에서 어디부터 손댈지 정한다.[6]",
+          "AI 변환이 계속 실패하는 유형을 모아 원인을 찾고 도구를 고친다 {추론}.",
+          "고객 현장에서 문서 없는 업무 규칙을 코드와 데이터로 거꾸로 알아낸다 {추론}.",
+          "같은 조직 공고 표현으로는 '복잡한 영역에 뛰어들어 맞는 질문을 하고 새 도구를 가져오는' 일.[2]"
+        ]
+      },
+      "how_far": "면접에서는 결과보다 **어떻게 쪼갰고 무엇으로 확인했는지**를 말할 수 있는 사례가 필요합니다 {추론}.",
+      "refs": [2, 4, 6],
+      "study": ["welc", "palmer-blog"]
+    },
+    {
+      "section": "preference",
+      "quote": "Preferred qualifications: Academic research experience in parsing, AI/ML, or programming languages",
+      "short": "구문 분석(파싱)·AI/ML·프로그래밍 언어 이론 쪽 연구 경험이 있으면 우대.",
+      "why": "옛 코드를 다른 언어로 옮기려면 코드를 글자가 아니라 **구조(구문 트리)** 로 읽어야 합니다 {추론}. Relational Migrator 의 프로시저 변환이 길고 복잡한 것에서 실패할 수 있다는 경고[9], Devin 연동이 'AMP 의 언어 범위를 넓힌다'는 발표[7]는 언어마다 읽고 바꾸는 장치가 따로 필요하다는 뜻으로 읽힙니다 {추론}. AMP 는 AI 와 결정적(매번 같은 결과) 도구를 섞어 씁니다.[7]",
+      "actually": {
+        "intro": "파싱·언어 연구가 이 일에 닿는 자리입니다. MongoDB 가 어떤 파서를 쓰는지는 공개되지 않아 공개 도구로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**구문 트리로 읽기** — Tree-sitter 같은 파서 생성기는 소스 코드를 구체 구문 트리로 만들고, 고칠 때마다 빠르게 다시 파싱한다.[25]",
+          "**문법 정의** — ANTLR 은 문법 파일 하나로 파서를 만들어 준다. PL/SQL·COBOL 같은 옛 언어 문법도 이런 도구로 다룬다.[26]",
+          "**LLM 앞뒤의 결정적 단계** — 파서로 함수·프로시저 경계와 호출 관계를 먼저 뽑아 모델에 작은 조각만 넘기고, 결과도 파서로 문법 검사한다 {추론}.",
+          "**AI/ML 연구** — 코드 생성·평가 방법(예: 테스트로 채점하는 벤치마크)을 설계해 본 경험.[23]"
+        ]
+      },
+      "how_far": "우대 사항이라 없어도 지원할 수 있습니다.[1] 연구 경력이 없다면 파서로 옛 코드에서 호출 그래프를 뽑아 본 작은 도구가 대신 보여 줄 수 있는 것입니다 {추론}.",
+      "refs": [1, 7, 9, 23, 25, 26],
+      "study": ["tree-sitter", "antlr"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "남의 오래된 코드를 읽고 고치는 게 싫지 않은 사람[6]",
+      "AI 코딩 도구를 '써 보는' 데서 그치지 않고 도구를 만들어 본 사람[2]",
+      "테스트로 '똑같이 동작한다'를 증명하는 데서 안심하는 사람[4]",
+      "고객 앞에서 설명하고 제품팀에 요청하는 일을 즐기는 개발자 — 회사 안의 스타트업 같은 자리라고 소개된다[6]"
+    ],
+    "hard": [
+      "고객 현장·출장이 따른다(다른 지역 같은 직무 공고는 한 달 7일)[2]",
+      "회사 발표 속도 숫자(10배·2~3배)가 기대치가 될 수 있다 — 독립 검증된 숫자가 아니다[4][5]",
+      "컨설팅·개발·제품 셋이 섞여 한 가지에 깊이 몰입하기 어렵다 {추론}",
+      "미국 근무·학위 요건이 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "테스트가 하나도 없는 5만 줄짜리 저장 프로시저 묶음을 Java 로 옮겨야 합니다. 첫 2주를 어떻게 쓰겠어요?",
+      "a": "AMP 의 분석 → 테스트 먼저 순서와 특성화 테스트.[4][15]"
+    },
+    {
+      "q": "AI 가 바꾼 코드가 테스트는 통과했는데 운영 데이터에서 다른 값이 나왔습니다. 무엇을 의심하나요?",
+      "a": "테스트 입력의 범위, 날짜·금액·NULL 처리, 옛 앱과 새 앱 비교 검증.[4]"
+    },
+    {
+      "q": "주문·주문항목·고객 세 표를 MongoDB 로 옮길 때 무엇을 한 문서에 넣고 무엇을 나누나요?",
+      "a": "같이 읽는 데이터는 같이 둔다, 커지거나 따로 바뀌면 나눈다.[10]"
+    },
+    {
+      "q": "옛 DB 와 새 DB 를 한동안 같이 운영하며 전환하려면 어떤 방법이 있고 각각 위험은?",
+      "a": "CDC·이중 쓰기·통제된 전환, 스트랭글러 피그.[11][12]"
+    },
+    {
+      "q": "코드 변환 에이전트를 만든다면 고정 흐름과 자율 에이전트 중 무엇으로 시작하고, 정확도를 어떻게 재나요?",
+      "a": "단순한 흐름부터, 테스트 통과율로 평가.[21][23]"
+    },
+    {
+      "q": "현장에서 본 문제를 제품팀이 로드맵에 넣게 하려면 무엇을 들고 가나요?",
+      "a": "이 조직의 존재 이유 — 현장과 R&D 잇기.[2]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "amp-blog",
+      "title": "MongoDB AMP: An AI-Driven Approach to Modernization",
+      "by": "Alex Block·Paul Done · MongoDB 블로그 · 2025",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "이 자리가 들어갈 프로젝트의 틀(분석 → 테스트 → AI 변환 → 이관 → 검증)을 회사 말로 읽는다. 한국어판도 있다."
+    },
+    {
+      "id": "palmer-blog",
+      "title": "Reimagining Legacy Systems with AI: Why We're Building the Future",
+      "by": "Rachelle Palmer · MongoDB 블로그 · 2025",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/company/blog/culture/reimagining-legacy-systems-with-ai-why-were-building-future",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Forward Deployed AI 엔지니어가 어떤 사람이고 하루에 무엇을 하는지 — 회사가 직접 쓴 직무 소개."
+    },
+    {
+      "id": "rm-methodology",
+      "title": "Relational Migration Methodology",
+      "by": "MongoDB 컨설팅",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/services/consulting/relational-migration-methodology",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "업무 첫 줄 — 분석·설계·리팩터링·이관·운영 다섯 단계의 회사 방법론."
+    },
+    {
+      "id": "mdb-data-modeling",
+      "title": "MongoDB 매뉴얼 · Data Modeling",
+      "by": "MongoDB",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/docs/manual/data-modeling/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "넣기·가리키기를 고르는 기준 — 관계형 표를 문서로 바꿀 때 매번 쓰는 판단."
+    },
+    {
+      "id": "mdb-guide-ko",
+      "title": "몽고DB 완벽 가이드 (3판)",
+      "by": "크리스티나 초도로우·섀넌 브래드쇼·오언 브라질 · 한빛미디어 · 2021",
+      "kind": "book",
+      "url": "https://ridibooks.com/books/6071000462",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "문서 모델·인덱스·집계·실행 계획을 한국어로 — 이관 뒤 성능 다듬기까지."
+    },
+    {
+      "id": "refactoring-db",
+      "title": "Refactoring Databases: Evolutionary Database Design",
+      "by": "Scott Ambler·Pramod Sadalage · Addison-Wesley · 2006",
+      "kind": "book",
+      "url": "https://martinfowler.com/books/refactoringDatabases.html",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "자격 넷째 줄의 'database migration and refactoring' — 옛 스키마와 새 스키마를 같이 두고 조금씩 옮기는 기법 목록."
+    },
+    {
+      "id": "tdd-ko",
+      "title": "테스트 주도 개발",
+      "by": "켄트 벡 · 인사이트 · 2014",
+      "kind": "book",
+      "url": "https://www.yes24.com/Product/Search?query=%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%A3%BC%EB%8F%84%20%EA%B0%9C%EB%B0%9C%20%EC%BC%84%ED%8A%B8%20%EB%B2%A1",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "TDD 요건 — 실패하는 테스트 → 통과 → 정리 고리를 예제(다중 화폐)로 손에 익힌다."
+    },
+    {
+      "id": "welc",
+      "title": "Working Effectively with Legacy Code",
+      "by": "Michael Feathers · Pearson · 2004",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/working-effectively-with/0131177052/",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "테스트 없는 옛 코드에 안전망을 거는 법(특성화 테스트·의존성 끊기) — AMP 의 '테스트 먼저'를 사람 손으로 하는 원형."
+    },
+    {
+      "id": "book-practical-testing",
+      "title": "Practical Testing — 실용적인 테스트 가이드",
+      "by": "우리 사이트의 책",
+      "kind": "internal",
+      "url": "/wiki/practical-testing",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "TDD 요건 — 실제로 돌린 테스트 결과(절반이 빨간 막대)로 테스트 작성 습관을 잡는다."
+    },
+    {
+      "id": "book-jpa-basic",
+      "title": "자바 ORM 표준 JPA 프로그래밍 — 기본편",
+      "by": "우리 사이트의 책",
+      "kind": "internal",
+      "url": "/wiki/jpa-basic",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "Java·SQL 요건 — 옛 Java 앱에서 실제로 나가는 SQL 을 따라 읽는 연습."
+    },
+    {
+      "id": "book-spring-db-1",
+      "title": "스프링 DB 1편",
+      "by": "우리 사이트의 책",
+      "kind": "internal",
+      "url": "/wiki/spring-db-1",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "JDBC·커넥션·트랜잭션 — 옮길 앱의 데이터 접근 계층을 읽는 바탕."
+    },
+    {
+      "id": "msa-ko",
+      "title": "마이크로서비스 아키텍처 구축 (전면 개정판)",
+      "by": "샘 뉴먼 · 정성권 옮김 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/maikeuroseobiseu-akitegceo-gucug-jeonmyeon/9791169211192/",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "모놀리스 vs 마이크로서비스 요건 — 모놀리스를 하나씩 떼어 내는 법과 언제 쪼개지 말아야 하는지."
+    },
+    {
+      "id": "strangler-fig",
+      "title": "Strangler Fig",
+      "by": "Martin Fowler · bliki",
+      "kind": "doc",
+      "url": "https://martinfowler.com/bliki/StranglerFigApplication.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "업무 셋째 줄 — 옛 시스템을 한 번에 갈지 않고 가장자리부터 대체하는 이유."
+    },
+    {
+      "id": "fowler-microservices",
+      "title": "Microservices",
+      "by": "James Lewis·Martin Fowler · 2014",
+      "kind": "doc",
+      "url": "https://martinfowler.com/articles/microservices.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "마이크로서비스의 특징(서비스마다 자기 데이터)을 정의한 글 — DB 를 쪼개는 이유."
+    },
+    {
+      "id": "ai-eng-ko",
+      "title": "AI 엔지니어링",
+      "by": "칩 후옌 · 변성윤 옮김 · 한빛미디어 · 2025",
+      "kind": "book",
+      "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "AI/ML 요건 — 프롬프트·RAG·에이전트·평가를 '모델 위에 앱을 만드는 사람' 눈으로 한 권에."
+    },
+    {
+      "id": "building-agents",
+      "title": "Building effective agents",
+      "by": "Anthropic · 2024",
+      "kind": "doc",
+      "url": "https://www.anthropic.com/engineering/building-effective-agents",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "업무 둘째 줄 — 고정 흐름과 자율 에이전트를 언제 고르나, 평가자-개선자 같은 패턴."
+    },
+    {
+      "id": "mdb-vector-search",
+      "title": "MongoDB Vector Search Overview",
+      "by": "MongoDB",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "고객 앱에 AI 기능(의미 검색·RAG)을 넣을 때 — 데이터 옆에 벡터를 두고 찾는 법."
+    },
+    {
+      "id": "mdb-langchain",
+      "title": "Integrate MongoDB with LangChain",
+      "by": "MongoDB",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/docs/atlas/ai-integrations/langchain/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "'생성형 AI 프레임워크' 줄 — 오픈소스 프레임워크와 MongoDB 를 엮는 공식 예제."
+    },
+    {
+      "id": "tree-sitter",
+      "title": "Tree-sitter",
+      "by": "Tree-sitter 공식 문서",
+      "kind": "doc",
+      "url": "https://tree-sitter.github.io/tree-sitter/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "우대 줄의 파싱 — 코드를 구문 트리로 읽어 함수·호출 관계를 뽑는 도구."
+    },
+    {
+      "id": "antlr",
+      "title": "ANTLR",
+      "by": "Terence Parr",
+      "kind": "doc",
+      "url": "https://www.antlr.org/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "우대 줄의 파싱·프로그래밍 언어 — 문법 파일로 옛 언어의 파서를 만든다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사의 일 읽기",
+      "time": "3~5일",
+      "goal": "AMP 의 다섯 단계와 Forward Deployed 엔지니어의 역할을 회사 말로 설명할 수 있다.",
+      "resources": ["amp-blog", "palmer-blog", "rm-methodology"],
+      "task": "AMP 다섯 단계마다 '내가 할 일 · 쓰는 도구 · 완료 기준'을 한 줄씩 적은 표를 만든다."
+    },
+    {
+      "title": "테스트로 옛 동작 묶기",
+      "time": "2~3주",
+      "goal": "테스트 없는 코드에 특성화 테스트를 붙이고 그 아래서 구조를 바꿀 수 있다.",
+      "resources": ["tdd-ko", "welc", "book-practical-testing"],
+      "task": "가상 수수료·이자 계산 SQL 프로시저 5개를 짜고, 같은 일을 하는 Java 또는 Python 코드로 옮긴다. 무작위 입력 1,000개로 두 결과를 견주는 하네스를 만들어 차이가 0 이 될 때까지 고친다."
+    },
+    {
+      "title": "관계형 → 문서 모델",
+      "time": "2~3주",
+      "goal": "접근 패턴을 보고 표를 문서로 묶고, 옮긴 뒤 실행 계획으로 성능을 확인한다.",
+      "resources": ["mdb-data-modeling", "mdb-guide-ko", "refactoring-db", "book-jpa-basic"],
+      "task": "가상 쇼핑몰(고객·주문·항목·상품 4표, 10만 행)을 PostgreSQL 에 만들고 MongoDB 로 옮긴다. 자주 쓰는 화면 세 개의 쿼리를 explain 으로 COLLSCAN 없이 만들고, 건수·합계 대조 스크립트를 붙인다."
+    },
+    {
+      "title": "AI 변환 도구 시제품",
+      "time": "3~4주",
+      "goal": "LLM 으로 코드를 바꾸고 테스트로 채점·자동 수정하는 작은 고리를 만든다.",
+      "resources": ["ai-eng-ko", "building-agents", "tree-sitter"],
+      "task": "2단계의 프로시저 5개를 파서로 잘라 LLM 에 넘겨 Python 으로 바꾸게 하고, 2단계 하네스로 채점한다. 실패하면 실패 사례를 다시 넘겨 고치게 하고, 시도 횟수별 통과율 표를 만든다."
+    },
+    {
+      "title": "앱에 AI 기능 붙이기와 전환 설계",
+      "time": "2주",
+      "goal": "옮긴 데이터 위에 의미 검색을 붙이고, 옛 DB 와 새 DB 를 같이 두는 전환 계획을 설명한다.",
+      "resources": ["mdb-vector-search", "mdb-langchain", "strangler-fig", "msa-ko"],
+      "task": "3단계 상품 설명에 임베딩을 붙여 '비슷한 상품 찾기'를 만들고, 주문 기능만 먼저 새 서비스로 떼어 내는 스트랭글러 전환 계획(순서·되돌리기·검증)을 한 장으로 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $126,000 ~ $248,000**이 적혀 있고 주식·직원 주식 구매 등이 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $126,000",
+        "basis": "공고 · 2026년",
+        "note": "미국 근무자 기준. 오퍼 금액은 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $248,000",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"
+      },
+      {
+        "label": "MongoDB 직원 중간값 총보상",
+        "value": "연 $290,954",
+        "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+        "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 포함 총액, 전 세계 직원 중 가운데 사람이다. 이 직무 기본급과 같은 기준이 아니다 [27]"
+      }
+    ],
+    "how": "뉴욕주·캘리포니아주는 공고에 급여 범위를 적게 해서 범위가 공개됐다 [30][31]. 같은 조직의 아일랜드·인도 공고에는 금액이 없다 [2][3]. 범위가 두 배 가까이 넓은 것은 경력·근무 도시에 따라 다른 수준을 한 공고로 받기 때문으로 보인다 {추론}. 중간값 총보상은 주식을 포함한 회사 전체 값이라 이 자리 기본급과 바로 견주면 안 된다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식", "detail": "자격이 되는 직원에게 주식(equity) 보상" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 사는 제도" },
+      { "name": "휴가", "detail": "유연 유급 휴가(flexible paid time off)" },
+      { "name": "육아휴직", "detail": "성별 구분 없이 20주 전액 유급" },
+      { "name": "난임·입양", "detail": "난임 치료·입양 지원" },
+      { "name": "퇴직연금", "detail": "401(k)" },
+      { "name": "마음 건강", "detail": "정신 건강 상담" },
+      { "name": "의료", "detail": "건강 보험(트랜스젠더 포괄 보장 포함)" }
+    ],
+    "note": "공고 끝의 복지 문단이 미국 근무자에게만 해당한다고 밝힌 목록이다 [1]. 회사 블로그도 20주 유급 육아휴직과 난임 지원을 소개한다 [29]. 금액·한도는 공식 자료에서 확인하지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "MongoDB 뉴욕 본사 (미국 원격 또는 북미 사무실 중 선택)",
+    "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+    "postal": "10019",
+    "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+    "note": "공고는 미국 어디서든 원격, 또는 시애틀·덴버·롤리·샌프란시스코·팰로앨토·뉴욕·워싱턴 DC 등 북미 사무실 근무가 된다고 적었다 [1]. 채용 시스템에 등록된 사무실은 덴버다 [1]. 주소는 회사 사무실 안내의 뉴욕 본사 주소다 [28]."
+  },
+  "sources": [
+    { "n": 1, "title": "MongoDB 채용 · Senior Forward Deployment Engineer", "url": "https://www.mongodb.com/careers/job/?gh_jid=8304146", "kind": "posting", "date": "2026-10-22 게시 · 12-08 갱신", "note": "그린하우스 API 로 확인 — 부서 App Modernization ENG, 등록 사무실 덴버. 업무 5·요건 6(마지막은 우대), 미국 원격 또는 북미 사무실, 미국 기본급 $126,000~$248,000, 복지 문단" },
+    { "n": 2, "title": "MongoDB 채용 · Senior Software Engineer, Forward Deployed AI Engineer (아일랜드)", "url": "https://www.mongodb.com/careers/job/?gh_jid=7590735", "kind": "posting", "date": "2026-02", "note": "같은 조직(App Modernization PM) — 새로 만든 FDE 팀, 확장된 R&D, 4년+, Java 또는 C#, 오라클·SQL Server·Sybase·PostgreSQL, Cursor·Claude Code·Gemini·OpenAI API, 기대 업무(전 단계·제품 시험·POC·로드맵), 한 달 7일 현장, 성공 기준" },
+    { "n": 3, "title": "MongoDB 채용 · Staff Forward Deployed AI Engineer (벵갈루루)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8304154", "kind": "posting", "date": "2026-11", "note": "같은 조직 — 10년+, Python 과 Java 또는 C#, 같은 업무 설명" },
+    { "n": 4, "title": "MongoDB 블로그 · MongoDB AMP: An AI-Driven Approach to Modernization", "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization", "kind": "company", "date": "2025-09-16", "note": "Alex Block·Paul Done(Field CTO, Modernization Factory). 분석·테스트·AI 변환+자동 수정·데이터 이관·검증, 테스트 먼저, 10배·2~3배(회사 발표), 2년 넘는 작업, Bendigo·Lombard Odier·Intellect 사례" },
+    { "n": 5, "title": "MongoDB 보도자료 · AI-Powered Application Modernization Platform 출시", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-ai-powered-application-modernization-platform-to-reduce-technical-debt-and-speed-innovation", "kind": "company", "date": "2025-09-16", "note": "소프트웨어·전달 방법론·AMP 전담 엔지니어 세 가지, lift and shift 를 넘어선 전체 재구성, Bendigo 테스트 80시간+ → 5분" },
+    { "n": 6, "title": "MongoDB 블로그 · Reimagining Legacy Systems with AI: Why We're Building the Future", "url": "https://www.mongodb.com/company/blog/culture/reimagining-legacy-systems-with-ai-why-were-building-future", "kind": "company", "date": "2025-04-23", "note": "Rachelle Palmer(제품 관리 디렉터), Galileo 팟캐스트 인터뷰를 옮긴 글. Forward Deployed AI 엔지니어 = 엔지니어링·컨설팅·제품 사이의 다리, 고객 팀에 들어감, LLM 쓰임새, 맞는 사람, 회사 안의 스타트업" },
+    { "n": 7, "title": "MongoDB 보도자료 · Cognition and MongoDB Partner to Modernize Enterprise Infrastructure", "url": "https://www.mongodb.com/company/newsroom/press-releases/cognition-and-mongodb-partner-to-modernize-enterprise-infrastructure-in-months-not-years", "kind": "company", "date": "2026-09-29", "note": "Devin for MongoDB Modernizations — Devin 은 코드·업무 로직·데이터 접근 계층, AMP 결정적 도구는 레코드 이동·검증, 데이터 모델·전환 순서는 엔지니어 판단, 언어 범위 확장" },
+    { "n": 8, "title": "MongoDB 컨설팅 · Relational Migration Methodology", "url": "https://www.mongodb.com/services/consulting/relational-migration-methodology", "kind": "company", "note": "분석·설계·리팩터링·이관·운영 다섯 단계 — 같은 회사 앞선 풀이에서 확인" },
+    { "n": 9, "title": "MongoDB 문서 · Relational Migrator — Convert Stored Procedures", "url": "https://www.mongodb.com/docs/relational-migrator/code-generation/query-converter/convert-stored-procedures", "kind": "company", "note": "Java·C#·JavaScript 로 변환, 길고 복잡한 것은 실패 가능 — 같은 회사 앞선 풀이에서 확인" },
+    { "n": 10, "title": "MongoDB 매뉴얼 · Data Modeling", "url": "https://www.mongodb.com/docs/manual/data-modeling/", "kind": "company", "note": "같이 읽는 데이터는 같이 둔다, 넣기·가리키기" },
+    { "n": 11, "title": "MongoDB 채용 · Forward Deployed Engineer, Industry Solutions (토론토)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8153137", "kind": "posting", "date": "2026-09", "note": "다른 조직(Industry Solutions)의 FDE — 파트너 코드베이스에 맞추기, CDC·이중 쓰기·통제된 전환, 유지 가능한 코드와 지식 남기기" },
+    { "n": 12, "title": "Martin Fowler · Strangler Fig", "url": "https://martinfowler.com/bliki/StranglerFigApplication.html", "kind": "reference", "note": "한 번에 갈아엎기보다 위험이 낮고 가치를 꾸준히 낸다" },
+    { "n": 13, "title": "James Lewis·Martin Fowler · Microservices", "url": "https://martinfowler.com/articles/microservices.html", "kind": "reference", "date": "2014", "note": "분산 데이터 관리 — 서비스마다 자기 데이터베이스" },
+    { "n": 14, "title": "Martin Fowler · Monolith First", "url": "https://martinfowler.com/bliki/MonolithFirst.html", "kind": "reference", "note": "경계를 모를 때는 모놀리스로 시작" },
+    { "n": 15, "title": "Wikipedia · Characterization test", "url": "https://en.wikipedia.org/wiki/Characterization_test", "kind": "reference", "note": "기존 소프트웨어의 실제 동작을 기록하는 테스트, Michael Feathers 가 이름 붙임" },
+    { "n": 16, "title": "Scott Ambler·Pramod Sadalage · Refactoring Databases", "url": "https://martinfowler.com/books/refactoringDatabases.html", "kind": "reference", "date": "2006", "note": "옛 스키마와 새 스키마를 같이 두는 전환 기간" },
+    { "n": 17, "title": "MongoDB 매뉴얼 · Explain Results", "url": "https://www.mongodb.com/docs/manual/reference/explain-results/", "kind": "company", "note": "COLLSCAN·IXSCAN" },
+    { "n": 18, "title": "MongoDB 문서 · Vector Search Overview", "url": "https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/", "kind": "company", "note": "데이터와 벡터를 같이 두고 의미 검색·RAG" },
+    { "n": 19, "title": "MongoDB 문서 · Integrate MongoDB with LangChain", "url": "https://www.mongodb.com/docs/atlas/ai-integrations/langchain/", "kind": "company", "note": "오픈소스 프레임워크 연동" },
+    { "n": 20, "title": "MongoDB 문서 · What is the MongoDB MCP Server?", "url": "https://www.mongodb.com/docs/mcp-server/", "kind": "company", "note": "AI 에이전트·도구가 MongoDB 를 다루게 하는 MCP 서버" },
+    { "n": 21, "title": "Anthropic · Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "kind": "reference", "date": "2024-12", "note": "워크플로(정해진 흐름)와 에이전트 구분, 단순하게 시작, 평가자-개선자 패턴" },
+    { "n": 22, "title": "칩 후옌 · AI 엔지니어링 (한빛미디어)", "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "kind": "reference", "date": "2025-09", "note": "프롬프트·RAG·에이전트·평가 — 원서 AI Engineering(O'Reilly)" },
+    { "n": 23, "title": "SWE-bench", "url": "https://www.swebench.com/", "kind": "reference", "note": "실제 깃허브 이슈를 고치게 하고 테스트로 채점하는 공개 기준" },
+    { "n": 24, "title": "Martin Fowler · Test Driven Development", "url": "https://martinfowler.com/bliki/TestDrivenDevelopment.html", "kind": "reference", "note": "테스트 먼저 → 통과 → 리팩터링 고리" },
+    { "n": 25, "title": "Tree-sitter", "url": "https://tree-sitter.github.io/tree-sitter/", "kind": "reference", "note": "파서 생성기, 구체 구문 트리, 증분 파싱" },
+    { "n": 26, "title": "ANTLR", "url": "https://www.antlr.org/", "kind": "reference", "note": "문법 파일에서 파서 생성" },
+    { "n": 27, "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/0001441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인" },
+    { "n": 28, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "뉴욕 본사 1633 Broadway 38층" },
+    { "n": 29, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10", "note": "육아휴직 20주 유급, 난임 지원 — 같은 회사 앞선 풀이에서 확인" },
+    { "n": 30, "title": "New York State DOL · Pay Transparency", "url": "https://dol.ny.gov/pay-transparency", "kind": "reference", "note": "뉴욕주 공고는 급여 범위를 적는다" },
+    { "n": 31, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다" }
+  ],
+  "caveat": "이 팀이 직접 한 발표 영상은 찾지 못했다(받은 영상 없음). 제품 책임자가 나온 Galileo 'Chain of Thought' 팟캐스트(2025-03)는 유튜브 판을 찾지 못해 대본 대신 회사가 옮겨 쓴 블로그 글[6]로 읽었다. 회사 근거는 이 공고·같은 조직의 아일랜드·벵갈루루 공고·다른 조직 FDE 공고·AMP 블로그와 보도자료·Cognition 보도자료이고, AMP 내부 도구(파서·에이전트 구성)는 공개되지 않아 공개 문서로 '보통 이런 것'을 보였다. 속도 숫자(10배·2~3배·90%)는 회사 발표 값이다. 예시 코드의 숫자는 설명용 가짜 값이다. 연봉·복지·위치는 같은 회사 앞선 풀이의 출처를 다시 썼다. 2026-12-10 기준."
+}
