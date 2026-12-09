@@ -1,0 +1,988 @@
+{
+ "id": "mongodb-enterprise-advanced-senior-swe",
+ "company": "MongoDB",
+ "role": "Senior Software Engineer — Enterprise Advanced (Ops Manager · Automation)",
+ "team": "Enterprise Advanced 팀 (유럽·인도에 걸친 팀) · 구르가온",
+ "jobs": [
+  "ats-greenhouse:mongodb:8358101"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객이 **자기 데이터센터·사설 클라우드**에서 MongoDB 클러스터를 몇 분 만에 띄우고, 고치고, 올리고, 백업하게 해 주는 관리 소프트웨어 — **Ops Manager 와 Automation(에이전트)** — 를 만듭니다.[1] 고객 한 곳이 샤드(데이터를 나눠 담는 조각) 수백 개짜리 클러스터를 이 소프트웨어 하나로 돌립니다.[1]",
+  "env": "서버 쪽은 Java, 각 호스트에 깔리는 에이전트는 Go, 화면은 JavaScript/React 이고 Python 도 씁니다.[1][5][8] 고객 장비 위에서 도는 소프트웨어라 **고객 환경에서 난 문제를 재현하고 고치는 일**이 업무에 들어 있습니다.[1]",
+  "oneline": "데이터베이스를 '만드는' 자리가 아니라 **수많은 데이터베이스를 안전하게 '굴리는' 분산 시스템**을 만드는 시니어 백엔드 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, implement, test, and release features for Enterprise Advanced Product",
+   "short": "자체 설치형 MongoDB 의 관리 도구(Ops Manager·에이전트)에 기능을 설계부터 출시까지 넣는다.",
+   "why": "Enterprise Advanced(EA)는 MongoDB 를 고객이 직접 설치해 쓰는 유료 제품이고, 회계연도 2026 기준 구독 매출의 약 21% 를 차지합니다.[14] 이 팀은 그중 클러스터를 배포·관리하는 Ops Manager 와 Automation 을 주로 맡습니다.[1][2]",
+   "actually": {
+    "intro": "Ops Manager 가 어떻게 생겼는지는 공식 문서에 공개돼 있습니다.[3]",
+    "items": [
+     "**Ops Manager 애플리케이션** — 화면과 에이전트가 쓰는 HTTP 서비스. 상태를 갖지 않아(stateless) 여러 대를 띄워 같은 설정·DB 를 나눠 쓴다.[3]",
+     "**애플리케이션 DB** — Ops Manager 자신의 데이터(모니터링 수치·사용자·프로젝트·백업 상태)를 담는 전용 MongoDB 복제 세트.[3]",
+     "**백업 데몬** — 스냅숏·정리(groom)·조회 가능한 복원 같은 백업 작업을 돈다. 일감 대기열을 애플리케이션 DB 에서 읽고, 여러 대로 늘릴 수 있다.[3]",
+     "**MongoDB 에이전트(Go)** — 고객의 모든 호스트에 하나씩 깔려 '목표 상태'를 받아 와 맞춘다.[4][5]",
+     "**쿠버네티스 연산자** — 같은 일을 쿠버네티스 위에서 하는 오픈소스(Apache 2.0) Go 프로젝트. Ops Manager 자체도 쿠버네티스 위에 띄울 수 있다.[7][9]",
+     "새 기능은 서버 버전과 함께 정기 출시된다 — 예를 들어 9.0.2(2026-11-12)는 EA 주문용 라이선스 키를 넣었다.[8]"
+    ]
+   },
+   "how_far": "제품 방향은 PM·매니저가 정합니다. 시니어는 **한 기능을 쪼개 설계 문서를 쓰고, 테스트까지 붙여 출시**하는 단위로 일합니다 {추론}. 같은 팀의 더블린 공고도 첫 줄이 \"Ops Manager 기능을 설계·구현·테스트·출시\"입니다.[2]",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    8,
+    9,
+    14
+   ],
+   "study": [
+    "om-arch",
+    "om-automation-faq",
+    "k8s-operator-repo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own end-to-end delivery of complex projects, from design through incremental shipping",
+   "short": "큰 일을 설계부터 맡고, 한 번에 터뜨리지 않고 작게 나눠 여러 번 내보낸다.",
+   "why": "고객 클러스터를 다루는 소프트웨어라 큰 변경을 한 번에 내면 되돌리기 어렵습니다 {추론}. 같은 팀 더블린 공고는 이걸 \"복잡한 프로젝트의 일부를 테스트하며 조금씩 출시\"라고 적었습니다.[2] 출시는 Ops Manager 서버 버전과 에이전트 버전이 짝을 이뤄 나갑니다(9.0.3 = 에이전트 109.0.3).[8]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 무엇을 바꾸고, 기존 고객 설정(옛 버전 에이전트·옛 MongoDB 버전)과 어떻게 함께 사나를 먼저 적는다 {추론}.",
+     "**조각 내기** — 데이터 모델 → API → 에이전트 동작 → 화면 순으로 나눠 각각 테스트를 붙여 합친다 {추론}.",
+     "**CI 에서 검증** — MongoDB 는 여러 플랫폼·병렬 실행·변경 전 시험(patch build)을 다 하려고 자체 CI 'Evergreen' 을 Go 로 만들었다. 직렬 17시간 걸리던 테스트 묶음을 3시간 안으로 줄였다.[6]",
+     "**범인 커밋 찾기** — Evergreen 은 건너뛴 커밋 구간에서 실패가 나면 거꾸로 훑어 원인 커밋을 찾는다.[6]",
+     "**버전 짝** — 서버·에이전트·함께 묶이는 도구(mongosh·JDK)의 버전이 릴리스 노트에 함께 적힌다.[8]"
+    ]
+   },
+   "how_far": "'Own' 은 남이 쪼개 준 일을 받는 게 아니라 **일정·위험·나눌 단위를 스스로 정하고 끝까지 책임진다**는 뜻입니다. 7년 이상을 요구하는 이유입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    8
+   ],
+   "study": [
+    "evergreen-blog",
+    "om-release-notes"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot and resolve issues surfaced in customer deployments running at scale",
+   "short": "고객 데이터센터의 큰 클러스터에서 '배포가 멈췄다' 같은 문제가 오면 원인을 찾아 고친다.",
+   "why": "이 소프트웨어는 우리 서버가 아니라 **고객 장비**에서 돕니다. 고객 한 곳이 샤드 수백 개·노드 수백 개를 한 배포로 관리하므로[1] 작은 버그도 큰 장애가 됩니다 {추론}.",
+   "actually": {
+    "intro": "공식 문제 해결 문서에 실린, 고객이 실제로 자주 겪는 일입니다.[5]",
+    "items": [
+     "**에이전트가 연락 끊김** — Ops Manager 화면에 경고 띠가 뜬다.",
+     "**배포가 몇 분째 '진행 중'** — 진단 보기·상태 보기·에이전트 로그·설정 강제 수정 중에서 고른다.",
+     "**권한** — 에이전트 사용자가 데이터 폴더를 못 열어 `permission denied`.",
+     "**노드끼리 못 봄** — 이름 풀이·방화벽 때문에 순차 업데이트 중 상태를 못 모은다. 에이전트는 10초마다 각 멤버 상태를 모은다.",
+     "**연결 시간 초과** — 기본 40초.",
+     "**인증서** — Go 버전이 바뀌며 에이전트가 SAN(인증서의 대체 이름) 없는 TLS 인증서를 거부하게 됐다."
+    ]
+   },
+   "how_far": "1차 응대는 기술 지원 조직이 하고, 개발자에게는 **재현이 어렵거나 코드 버그로 보이는 것**이 올라온다고 보는 게 보통입니다 {추론}. 개발자는 로그와 설정만 보고 고객 환경을 머릿속에 다시 그리는 능력이 필요합니다.",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "om-troubleshoot",
+    "om-automation-faq"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply engineering judgment and MongoDB's core values across planning, design, and code review",
+   "short": "계획·설계·코드 리뷰에서 기술적 판단을 내리고, 회사 가치(크게 생각·솔직함·책임)를 지킨다.",
+   "why": "MongoDB 는 가치 여섯 개를 공개하고 이것이 '리더십 약속'을 지키는 방식이라고 적었습니다.[13] 공고도 리더십 약속을 결정의 기준(compass)이라고 부릅니다.[1]",
+   "actually": {
+    "intro": "회사 가치 여섯 개를 개발 일로 옮기면 이렇습니다(가치는 회사 페이지[13], 개발 일과의 연결은 {추론}).",
+    "items": [
+     "**Think Big, Go Far** — 지금 고객 하나가 아니라 수백 샤드 고객까지 버티는 설계를 고른다.",
+     "**Build Together** — 팀 하나의 편의보다 회사 전체 성공이 먼저. 유럽·인도 팀이 함께 쓰는 코드를 고친다.",
+     "**Be Intellectually Honest** — 사실에 근거해 말하고 생각을 그대로 말한다. 리뷰에서 '모르겠다'·'이건 위험하다'를 말한다.",
+     "**Own What You Do** — 실수를 인정하고 배운다. 내가 낸 기능의 장애는 내가 끝까지 본다.",
+     "**Make it Matter** — 영향이 큰 일에 집중하고 약속을 지킨다."
+    ]
+   },
+   "how_far": "면접에서는 보통 '의견이 갈렸을 때 어떻게 정했나', '실수를 어떻게 처리했나' 같은 경험 질문으로 확인합니다 {추론}.",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "mdb-values"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "A great fit for this role will be\nYou enjoy distributed-systems problems; consistency, fault tolerance, and scale are the daily reality, not edge cases",
+   "short": "'노드가 죽으면? 네트워크가 끊기면?'이 가끔이 아니라 매일 하는 고민인 걸 즐기는 사람.",
+   "why": "관리 대상이 복제 세트·샤드 클러스터라 Ops Manager 가 하는 거의 모든 동작(재시작·업그레이드·설정 변경)이 **선거·과반·롤백** 규칙 위에서 일어납니다.[4][11][12]",
+   "actually": {
+    "items": [
+     "**일관성** — `w: \"majority\"` 쓰기는 투표권 있는 데이터 노드 과반이 기록해야 확인된다. `w: 1` 쓰기는 주 노드가 복제 전에 물러나면 **되돌려질(rollback) 수 있다**.[12]",
+     "**장애 견디기** — 주 노드와 10초(기본) 넘게 연락이 끊기면 선거. 새 주 노드가 뽑히기까지 보통 12초 안이고, 그동안 쓰기가 안 된다.[11]",
+     "**운영 동작이 곧 분산 시스템 문제** — 업그레이드는 보조 노드를 하나씩 재시작하고, 주 노드는 `rs.stepDown()` 으로 선거를 일으켜 물러나게 한 뒤 고친다.[4]",
+     "**규모** — 수백 샤드 클러스터에서는 '한 번에 하나씩' 이 너무 느리고 '한꺼번에' 는 위험하다. 이 균형이 일이다 {추론}.",
+     "MongoDB 는 복제 프로토콜을 TLA+(수학적 명세 언어)로 적고 코드와 맞는지 시험해 본 경험을 공개했다 — 명세와 코드가 처음부터 닮아야 한다는 교훈.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "과반 계산 — 몇 대까지 죽어도 되나",
+     "body": "투표 멤버 수에 따라 주 노드를 다시 뽑을 수 있는 한계가 정해집니다(직접 돌린 출력).[11]",
+     "lang": "python",
+     "code": "def majority(voting):\n    return voting // 2 + 1\n\nfor n in (3, 5, 7):\n    m = majority(n)\n    print(f\"voting {n}: majority {m}, can lose {n - m}\")\n\n# voting 3: majority 2, can lose 1\n# voting 5: majority 3, can lose 2\n# voting 7: majority 4, can lose 3"
+    }
+   ],
+   "how_far": "Raft 같은 합의 알고리즘을 직접 구현할 일은 드뭅니다 — 그건 서버 팀 몫입니다 {추론}. 이 자리는 **선거·과반·롤백이 언제 일어나는지 알고, 운영 동작이 그걸 깨지 않게 순서를 짜는** 수준이 필요합니다. 원리를 손으로 익히려면 MIT 공개 강의가 Go 로 Raft 선거를 직접 짜게 합니다.[21]",
+   "refs": [
+    4,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "mdb-elections",
+    "mdb-write-concern",
+    "ddia",
+    "mit-65840"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "People who like ambiguity and are comfortable defining their own approach with guidance, not step-by-step instruction",
+   "short": "할 일이 다 정해져 오지 않는다. 방향만 받고 방법은 스스로 정하는 게 편한 사람.",
+   "why": "팀이 유럽·인도에 흩어져 있고[1], 같은 팀 더블린 자리는 폴란드에 있는 매니저에게 보고합니다.[2] 시간대가 다르니 하나하나 물어보며 일하기 어렵습니다 {추론}.",
+   "actually": {
+    "items": [
+     "고객 문제는 '배포가 안 끝나요' 처럼 막연하게 온다 — 무엇을 확인할지부터 스스로 정한다.[5] {추론}",
+     "설계에서 선택지 두셋을 견주고 이유를 문서로 남겨, 다른 시간대 동료가 읽고 의견을 줄 수 있게 한다 {추론}.",
+     "공고는 '단계별 지시가 아니라 안내(guidance)' 라고 적어, 방향은 선배가 주되 방법은 맡긴다는 뜻을 밝혔다.[1]"
+    ]
+   },
+   "how_far": "면접에서는 '정해진 답이 없던 일을 어떻게 풀었나'를 묻는다고 보면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You're flexible! You're willing to take on a wide variety of responsibilities, learning as you go\nYou're a self-starter! You're comfortable organizing your own time, acting on feedback and prioritizing with guidance from senior members of your team",
+   "short": "서버·에이전트·화면·고객 문제까지 여러 일을 배우며 맡고, 시간과 우선순위를 스스로 관리하는 사람.",
+   "why": "이 팀은 Java·JavaScript/React·Go·Python 을 함께 쓰고[1], 일이 서버·에이전트·쿠버네티스 연산자·화면에 걸쳐 있습니다.[3][7] 한 언어·한 층만 맡기 어렵습니다 {추론}.",
+   "actually": {
+    "items": [
+     "이번 분기는 Java 서버 API, 다음 분기는 Go 에이전트의 업그레이드 순서 — 이런 식으로 맡는 곳이 바뀐다 {추론}.",
+     "같은 문장이 신입급 더블린 공고에도 그대로 있다 — 팀 전체의 일하는 방식이다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    3,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years experience with a language such as Java or GO",
+   "short": "서버(Java)나 에이전트(Go) 중 하나를 7년 넘게 실무로 써 본 경험.",
+   "why": "Ops Manager 서버는 JDK 와 함께 배포되고(9.0.3 은 JDK 25)[8], 에이전트는 Go 로 만들었다고 공식 문서가 밝힙니다.[5] 쿠버네티스 연산자도 Go 입니다.[7]",
+   "level": {
+    "basic": "언어 문법·표준 라이브러리·테스트·빌드 도구",
+    "work": "Java: 동시성 도구(java.util.concurrent)·GC 감각·REST 서버 / Go: 고루틴·채널·context 로 시간 제한·취소",
+    "team": "한 언어를 깊게 + 다른 하나를 읽고 고칠 수 있음 — 서버와 에이전트를 오가는 기능이 많다 {추론}"
+   },
+   "how_far": "'such as' 라서 Java·Go 가 아니어도 비슷한 언어(C#·C++ 등) 경력이면 지원은 됩니다 {추론}. 다만 입사 뒤 이 둘을 바로 읽어야 합니다.",
+   "refs": [
+    5,
+    7,
+    8
+   ],
+   "study": [
+    "learning-go",
+    "go-tour",
+    "jcip"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building multi-threaded, asynchronous, distributed systems",
+   "short": "여러 스레드가 같은 상태를 건드리고, 네트워크 너머 여러 기계가 늦게·틀리게 답하는 시스템을 만든 경험.",
+   "why": "에이전트는 호스트마다 하나씩, 수백 대가 Ops Manager 에 동시에 목표를 묻고 상태를 보고합니다.[4] 에이전트 자신도 10초마다 각 멤버 상태를 모으며[5] 그동안 계획을 실행합니다.",
+   "actually": {
+    "items": [
+     "**멀티스레드** — 상태 수집·계획 실행·보고가 동시에 돈다. 공유 상태를 잠금 없이 고치면 값이 사라진다(아래 예).",
+     "**비동기** — 다운로드·프로세스 시작·'건강한 과반을 기다림' 은 끝날 때까지 몇 분이 걸린다. 기다리는 동안 막히지 않고 시간 제한·취소가 필요하다.[4]",
+     "**분산** — 네트워크가 끊기거나 Ops Manager 가 내려가도 에이전트는 일을 조정해 목표 상태에 안전하게 도착하도록 설계됐다. 다만 문서도 '모든 장애를 다 고려하지는 않는다' 고 적었다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "잠금 없이 같은 숫자를 고치면 — 직접 돌린 출력",
+     "body": "스레드 넷이 2만 번씩 '완료 수' 를 1 올립니다. 읽고 쓰는 사이에 끼어들 틈이 있으면 8만이 아니라 약 2만이 남습니다(실행마다 다름).",
+     "lang": "python",
+     "code": "import threading, time\n\ndone = 0\nlock = threading.Lock()\n\ndef report_unsafe(n):\n    global done\n    for _ in range(n):\n        v = done\n        time.sleep(0)  # 읽고 쓰는 사이 틈\n        done = v + 1\n\ndef report_safe(n):\n    global done\n    for _ in range(n):\n        with lock:\n            done += 1\n\nfor f in (report_unsafe, report_safe):\n    done = 0\n    ts = [threading.Thread(target=f, args=(20_000,)) for _ in range(4)]\n    for t in ts: t.start()\n    for t in ts: t.join()\n    print(f.__name__, done, \"expected\", 80_000)\n\n# report_unsafe 20181 expected 80000\n# report_safe 80000 expected 80000"
+    }
+   ],
+   "how_far": "자격요건은 '경험'이라 직접 만든 사례를 말할 수 있어야 합니다 — 무엇이 동시에 돌았고, 어떤 경쟁 조건·시간 초과·재시도를 어떻게 처리했나 {추론}.",
+   "refs": [
+    4,
+    5
+   ],
+   "study": [
+    "jcip",
+    "learning-go",
+    "ddia",
+    "mit-65840"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good knowledge of Computer Science fundamentals (data structures and algorithms)",
+   "short": "자료구조·알고리즘 기본기 — 수백 노드의 순서·의존을 계산하려면 그래프·큐가 손에 익어야 해서.",
+   "why": "에이전트는 현재 상태에서 목표 상태로 가는 **계획을 단계로** 만듭니다.[4] '어느 노드부터, 무엇을 먼저' 는 순서·의존 문제입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**차이 계산** — 목표 설정과 현재 상태를 견줘 바꿀 것만 뽑는다(맵·집합).[4] {추론}",
+     "**순서** — 보조 노드부터 하나씩, 주 노드는 맨 끝(정렬·큐).[4]",
+     "**의존** — 설정 서버 → 샤드 → 라우터 같은 선후 관계(그래프·위상 정렬) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "목표 상태로 가는 계획 만들기 (흉내)",
+     "body": "버전 7.0 노드 셋(하나는 꺼짐)을 8.0 으로 올리는 계획입니다. 문서의 순차 재시작 순서를 따랐습니다(직접 돌린 출력).[4]",
+     "lang": "python",
+     "code": "current = {\"a\": {\"version\": \"7.0\", \"up\": True},\n           \"b\": {\"version\": \"7.0\", \"up\": True},\n           \"c\": {\"version\": \"7.0\", \"up\": False}}\ngoal = {\"version\": \"8.0\"}\nprimary = \"a\"\n\ndef plan(current, goal, primary):\n    steps = []\n    for name, p in current.items():\n        if not p[\"up\"]:\n            steps.append(f\"start {name}\")\n    for name in sorted(n for n in current if n != primary):\n        if current[name][\"version\"] != goal[\"version\"]:\n            steps.append(f\"upgrade {name} -> {goal['version']} (wait healthy)\")\n    if current[primary][\"version\"] != goal[\"version\"]:\n        steps += [f\"stepDown {primary}\",\n                  f\"upgrade {primary} -> {goal['version']} (wait healthy)\"]\n    return steps\n\nfor s in plan(current, goal, primary):\n    print(s)\n\n# start c\n# upgrade b -> 8.0 (wait healthy)\n# upgrade c -> 8.0 (wait healthy)\n# stepDown a\n# upgrade a -> 8.0 (wait healthy)"
+    }
+   ],
+   "how_far": "코딩 테스트 수준의 기본(해시·트리·그래프·정렬·복잡도)이면 충분하고, 그걸 **실제 운영 순서 문제에 옮길 수 있나**가 핵심입니다 {추론}.",
+   "refs": [
+    4
+   ],
+   "study": [
+    "om-automation-faq"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good understanding of Object Orientation concepts",
+   "short": "역할·책임·인터페이스로 코드를 나눠, 큰 Java 서버를 고쳐도 다른 곳이 안 깨지게 하는 감각.",
+   "why": "Ops Manager 서버는 Java 이고[8], 백업·자동화·모니터링·화면 API 가 한 애플리케이션 안에 함께 있습니다.[3] 여러 팀이 같은 코드를 고치므로 경계가 분명해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "같은 '배포 작업' 이라도 복제 세트·단독 노드·샤드 클러스터마다 다르게 동작한다 — 공통 인터페이스 + 종류별 구현(다형성)이 자연스럽다.[4] {추론}",
+     "백업 저장소가 블록 저장소·S3·파일 시스템 셋이다 — 저장소 인터페이스 뒤에 갈아 끼우는 구조가 필요하다.[3] {추론}"
+    ]
+   },
+   "how_far": "용어 암기보다 **'이 책임은 누구 것인가'를 설명하며 클래스를 나눌 수 있는가**입니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    8
+   ],
+   "study": [
+    "object-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to think conceptually and design modular, complex systems",
+   "short": "서버·DB·백업 데몬·에이전트·연산자로 나뉜 큰 시스템을 머릿속에 그리고, 갈아 끼울 수 있게 설계하는 능력.",
+   "why": "Ops Manager 는 애플리케이션·애플리케이션 DB·백업 데몬·스냅숏 저장소·oplog 저장소·에이전트로 나뉘고[3], 쿠버네티스 연산자는 이 조각들을 정해진 순서로 세웁니다.[9]",
+   "flows": [
+    {
+     "caption": "쿠버네티스 연산자가 Ops Manager 를 세우는 순서[9]",
+     "steps": [
+      "애플리케이션 DB 설정(Secret)",
+      "애플리케이션 DB 복제 세트(최소 3개 파드)",
+      "Ops Manager 애플리케이션",
+      "관리자 계정 만들기(처음만)",
+      "모니터링 켜기(처음만)",
+      "백업 데몬(켰을 때)",
+      "백업 설정을 API 로 맞추기"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "앞 단계가 'Running' 이 돼야 다음 단계를 세운다 — 각 조각이 자기 상태를 분명히 알려야 순서가 선다.[9]",
+     "백업 데몬은 클라이언트와 직접 말하지 않고, 상태·일감을 애플리케이션 DB 로만 주고받는다 — 조각 사이 경계를 좁게 둔 설계.[3]"
+    ]
+   },
+   "how_far": "설계 면접에서 '여러 호스트의 DB 를 원격으로 관리하는 시스템을 설계하라' 같은 문제에 **조각·경계·장애 시 동작**을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    9
+   ],
+   "study": [
+    "om-arch",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity running services on Cloud Infrastructure (Amazon AWS, Google Cloud Platform, Microsoft Azure), using containers and/or container orchestration platforms (Docker, Kubernetes, Openshift)",
+   "short": "고객이 사설 클라우드·쿠버네티스에 MongoDB 를 깔기 때문에, 그 환경을 직접 다뤄 본 경험이 도움된다.",
+   "why": "팀의 주 대상이 데이터센터와 **사설 클라우드 플랫폼**이고[1], 회사는 EA 를 쿠버네티스에서 돌리는 연산자를 따로 만듭니다(OpenShift 도 대상).[7][9]",
+   "actually": {
+    "items": [
+     "연산자는 쿠버네티스의 사용자 정의 자원(CRD)을 보고 실제 상태를 맞춘다 — 에이전트의 '목표 상태' 와 같은 생각법이다.[7][9]",
+     "Ops Manager 를 쿠버네티스에 올리면 애플리케이션 DB 파드마다 mongod·에이전트·모니터링 에이전트가 함께 뜬다.[9]",
+     "백업 스냅숏을 S3 호환 저장소에 둘 수 있다 — 클라우드 저장소 감각이 필요하다.[3]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    7,
+    9
+   ],
+   "study": [
+    "k8s-operator-pattern",
+    "k8s-operator-repo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working directly with production systems",
+   "short": "실제 고객이 쓰는 운영 시스템을 만지고 장애를 겪어 본 경험 — 고객 배포 문제를 고치는 업무와 이어진다.",
+   "why": "주요업무에 '고객 배포의 문제 해결'이 들어 있고[1], 공식 문서의 문제 목록(권한·방화벽·인증서·시간 초과)은 모두 운영 환경에서만 나오는 종류입니다.[5]",
+   "how_far": "직접 온콜(장애 대응 당번)을 서 봤거나, 로그만 보고 원인을 좁혀 본 사례를 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "om-troubleshoot"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with multiple programming languages",
+   "short": "이 팀은 Java·Go·JavaScript/React·Python 을 같이 쓰니 여러 언어를 오간 경험이 도움된다.",
+   "why": "공고가 팀에서 쓰는 언어로 넷을 꼽았습니다.[1] 에이전트·연산자는 Go[5][7], 서버는 Java[8], 연산자 저장소에는 Python 스크립트도 있습니다.[7]",
+   "refs": [
+    1,
+    5,
+    7,
+    8
+   ],
+   "study": [
+    "learning-go",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with the MongoDB Server (specialized, in-depth training will be provided upon joining)",
+   "short": "MongoDB 를 깊게 몰라도 된다 — 입사 뒤 따로 가르친다. 알고 오면 적응이 빠르다.",
+   "why": "관리하는 대상이 MongoDB 라서 복제 세트·샤딩·선거·oplog 를 모르면 자동화 순서를 이해할 수 없지만, 회사가 입사 후 교육을 약속했습니다.[1]",
+   "actually": {
+    "items": [
+     "복제 세트 만들기·순차 재시작·버전 올리기를 손으로 한 번 해 보면 Ops Manager 가 대신하는 일이 보인다.[4]",
+     "MongoDB University 에 복제·샤딩 무료 강의가 있다."
+    ]
+   },
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "mdb-replication-course",
+    "mdb-sharding-course"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience or interest in full-stack web application development",
+   "short": "Ops Manager 는 고객이 쓰는 웹 화면이 있는 제품이라, 화면(React)까지 손댈 수 있으면 좋다.",
+   "why": "Ops Manager 애플리케이션은 화면과 HTTP 서비스를 함께 제공하고[3], 팀이 쓰는 언어에 JavaScript/React 가 들어 있습니다.[1] 배포가 막혔을 때 고객이 누르는 '진단 보기·설정 강제 수정' 도 화면 기능입니다.[5]",
+   "refs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "What is in it for you\nGenerous compensation package (top-range salary, equity, comprehensive benefits)\nHybrid working model (3 days in office, 2 days working from home)",
+   "short": "연봉·주식·복지를 넉넉히 주고, 주 3일 사무실·2일 재택으로 일한다.",
+   "why": "요건이 아니라 회사가 주는 조건입니다.[1] 구체 금액은 공고에 없고, 아래 '연봉' 칸에 공시로 확인되는 숫자만 모았습니다.[15][17]",
+   "how_far": "구르가온 거주자만 찾는다고 적혀 있어 원격 근무 자리는 아닙니다.[1]",
+   "refs": [
+    1,
+    15,
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Opportunities to learn on the job (time to upskill in new technologies)\nTeam budget for attending industry-specific conferences and training",
+   "short": "일하면서 새 기술을 배울 시간을 주고, 팀 예산으로 콘퍼런스·교육에 보내 준다.",
+   "why": "회사가 주는 조건입니다.[1] MongoDB 서버 교육을 입사 후에 해 준다는 우대사항 줄과 같은 흐름입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "High level of independence in your day to day work\nEngineers in our team have the chance to work with multiple programming languages (JAVA, Javascript/React, Golang, Python)\nYou'll be joining a good-humored supportive team that works well together!",
+   "short": "일의 방식을 스스로 정할 자유가 크고, 여러 언어를 쓸 기회가 있으며, 서로 돕는 팀이다.",
+   "why": "팀이 스스로 밝힌 일하는 환경입니다.[1] 같은 문장이 같은 팀 더블린 공고에도 있습니다(그쪽은 Python 이 빠짐).[2]",
+   "refs": [
+    1,
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "'노드가 죽으면?'을 먼저 묻는 사람 — 공고가 이걸 매일의 일이라고 적었다[1]",
+   "Java·Go 를 오가며 서버와 에이전트를 같이 보는 게 즐거운 사람[1]",
+   "로그와 설정만 보고 남의 환경을 추리하는 걸 좋아하는 사람[5]",
+   "시간대가 다른 동료와 문서로 일하는 데 익숙한 사람[1][2]"
+  ],
+  "hard": [
+   "고객 장비에서 도는 소프트웨어라 내가 직접 재현 못 하는 버그가 온다[1][5]",
+   "옛 버전 고객을 오래 지원해야 해서 새 기술을 마음대로 들이기 어렵다 {추론}",
+   "7년 이상 경력 요구 — 신입·주니어 자리가 아니다[1]",
+   "구르가온 사무실에 주 3일 나가야 한다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "복제 세트 세 노드를 7.0 → 8.0 으로 중단 없이 올리는 순서를 말해 보세요. 중간에 한 노드가 안 올라오면요?",
+   "a": "보조 하나씩 → 주는 stepDown 뒤. 에이전트의 계획·단계 개념.[4]"
+  },
+  {
+   "q": "수백 대의 에이전트가 같은 서버에 목표를 묻는다면, 서버가 내려갔다 올라올 때 무엇이 문제가 되나요?",
+   "a": "폴링 몰림·재시도·상태 없는 서버 여러 대.[3][4]"
+  },
+  {
+   "q": "w:1 로 쓴 데이터가 사라질 수 있는 상황은? w:majority 면?",
+   "a": "주 노드가 복제 전에 물러나면 롤백.[12]"
+  },
+  {
+   "q": "고객이 '배포가 30분째 진행 중' 이라고 합니다. 무엇부터 보나요?",
+   "a": "에이전트 연결·권한·노드 간 연결·시간 초과·인증서.[5]"
+  },
+  {
+   "q": "공유 상태를 여러 고루틴(스레드)이 고칠 때 생기는 버그와 막는 법은?",
+   "a": "경쟁 조건 — 잠금·채널·원자 연산."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Software Engineer (Enterprise Advanced) — Gurugram",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8358101",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(유럽·인도, Ops Manager·Automation, 수백 샤드 고객)·업무·요건·우대·복지 문단. 연봉 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Software Engineer 3, Enterprise Advanced — Dublin",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8349256",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 팀의 한 단계 아래 자리 — Ops Manager·Cloud Manager·Automation, 폴란드 매니저 보고, CI/CD·Bazel"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 문서 · Ops Manager Architecture",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/core/system-overview/",
+   "kind": "company",
+   "note": "애플리케이션·애플리케이션 DB·백업 데몬·스냅숏/oplog 저장소"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 문서 · Ops Manager FAQ: Automation",
+   "url": "https://www.mongodb.com/docs/ops-manager/upcoming/reference/faq/faq-automation/",
+   "kind": "company",
+   "note": "목표 상태·계획·단계, 순차 재시작 순서, 장애 시 동작"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 문서 · Troubleshoot Automation Issues",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/troubleshooting/automation/",
+   "kind": "company",
+   "note": "흔한 고객 문제·10초 상태 수집·40초 시간 초과·에이전트는 Go"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 엔지니어링 블로그 · Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "url": "https://www.mongodb.com/company/blog/engineering/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "kind": "company",
+   "date": "2016-07-27",
+   "note": "2025-06 갱신. 자체 CI, patch build·bisect·탄력 호스트, Go"
+  },
+  {
+   "n": 7,
+   "title": "GitHub · mongodb/mongodb-kubernetes (MongoDB Controllers for Kubernetes)",
+   "url": "https://github.com/mongodb/mongodb-kubernetes",
+   "kind": "company",
+   "note": "Community·EA 를 쿠버네티스에서 돌리는 연산자, Apache 2.0, Go(+Python 도구)"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 문서 · Ops Manager Server Changelog",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/release-notes/application/",
+   "kind": "company",
+   "note": "9.0.3(2026-12-03, 에이전트 109.0.3, JDK 25)·9.0.2(2026-11-12, EA 라이선스 키)만 직접 확인"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 문서 · Ops Manager Resource (Kubernetes) — 구성과 조정 순서",
+   "url": "https://www.mongodb.com/docs/kubernetes/upcoming/tutorial/om-resource-crd-parts/",
+   "kind": "company",
+   "note": "MongoDBOpsManager 자원, 조정 7단계는 연결된 om-arch-reconciliation 페이지"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 엔지니어링 블로그 · Conformance Checking at MongoDB: Testing That Our Code Matches Our TLA+ Specs",
+   "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs",
+   "kind": "company",
+   "date": "2025-06-02",
+   "note": "복제 명세 대조 실패·테스트 생성 성공(VLDB 2020)"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB 문서 · Replica Set Elections",
+   "url": "https://www.mongodb.com/docs/manual/core/replica-set-elections/",
+   "kind": "reference",
+   "note": "선거 조건·기본 10초·보통 12초 안·선거 중 쓰기 불가"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 문서 · Write Concern",
+   "url": "https://www.mongodb.com/docs/manual/reference/write-concern/",
+   "kind": "reference",
+   "note": "majority 의 뜻·w:1 롤백 가능성"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company",
+   "note": "가치 여섯 개, 리더십 약속과의 관계"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "EA 가 구독 매출의 약 21%, 직원 5,636명 중 미국 밖 2,927명 — 같은 회사의 다른 풀이에서 확인한 값"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "기준일 2025-12-01"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "기준일 2024-12-01"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB 채용 · Senior Software Engineer, Deployments (미국)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7727910",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 직급 미국 공고 — 기본급 범위 공개"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 채용 · Gurugram",
+   "url": "https://www.mongodb.com/company/careers/locations/gurugram",
+   "kind": "company",
+   "note": "DLF Cyber City 사무실"
+  },
+  {
+   "n": 20,
+   "title": "Built In Delhi · MongoDB Offices",
+   "url": "https://builtindelhi.in/company/mongodb/offices",
+   "kind": "reference",
+   "note": "구르가온 사무실 상세 주소 — 제3자 목록"
+  },
+  {
+   "n": 21,
+   "title": "MIT 6.5840 Distributed Systems",
+   "url": "https://pdos.csail.mit.edu/6.824/index.html",
+   "kind": "reference",
+   "note": "Raft·장애 견디는 키값 저장소 실습"
+  }
+ ],
+ "caveat": "Ops Manager·에이전트 내부 코드 구조, 팀 규모, 구르가온 쪽이 맡는 부분은 공개되지 않았습니다. 회사 자신의 자료(공고 둘·공식 문서·엔지니어링 블로그·오픈소스 연산자)로 제품이 어떻게 생겼는지를 보였고, 개발 일과의 연결은 {추론}으로 표시했습니다. 회사 발표 영상은 찾지 못했습니다. 코드 예시는 개념을 흉내 낸 Python 이고 실제 에이전트 코드가 아닙니다. 릴리스 노트는 앞부분(9.0.2·9.0.3)만 직접 확인했습니다.",
+ "resources": [
+  {
+   "id": "om-arch",
+   "title": "Ops Manager Architecture",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/core/system-overview/",
+   "why": "업무①의 제품이 어떤 조각(애플리케이션·애플리케이션 DB·백업 데몬·저장소)으로 되어 있는지 한 장으로 본다."
+  },
+  {
+   "id": "om-automation-faq",
+   "title": "Ops Manager FAQ: Automation",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/ops-manager/upcoming/reference/faq/faq-automation/",
+   "why": "목표 상태·계획·단계와 순차 재시작 순서 — 이 팀이 만드는 Automation 의 생각법 그대로."
+  },
+  {
+   "id": "om-troubleshoot",
+   "title": "Troubleshoot Automation Issues",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/troubleshooting/automation/",
+   "why": "업무③ '고객 배포 문제 해결' 에서 실제로 오는 문제 목록. 면접 전 꼭 읽는다."
+  },
+  {
+   "id": "om-release-notes",
+   "title": "Ops Manager Server Changelog",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/release-notes/application/",
+   "why": "최근 어떤 기능이 어떤 단위로 나갔는지 — '조금씩 출시' 가 어떤 모습인지 본다."
+  },
+  {
+   "id": "evergreen-blog",
+   "title": "Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "by": "MongoDB 엔지니어링 블로그 · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/blog/engineering/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "why": "이 회사가 테스트·출시를 어떻게 하는지(변경 전 시험·원인 커밋 찾기·병렬 실행)."
+  },
+  {
+   "id": "k8s-operator-repo",
+   "title": "mongodb/mongodb-kubernetes",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/mongodb/mongodb-kubernetes",
+   "why": "이 팀 제품과 맞닿은 공개 Go 코드. Ops Manager 와 어떻게 연동하는지 직접 읽을 수 있다."
+  },
+  {
+   "id": "k8s-operator-pattern",
+   "title": "Operator pattern",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "why": "우대사항의 쿠버네티스 경험 — '원하는 상태를 적으면 컨트롤러가 맞춘다' 는 연산자 개념."
+  },
+  {
+   "id": "mdb-elections",
+   "title": "Replica Set Elections",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/manual/core/replica-set-elections/",
+   "why": "언제 선거가 나고 얼마나 걸리며 그동안 무엇이 멈추나 — 자동화 순서를 짤 때의 바닥 규칙."
+  },
+  {
+   "id": "mdb-write-concern",
+   "title": "Write Concern",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/manual/reference/write-concern/",
+   "why": "'일관성' 이 MongoDB 에서 구체적으로 무엇인지 — majority 와 롤백."
+  },
+  {
+   "id": "mdb-replication-course",
+   "title": "Replication in MongoDB",
+   "by": "MongoDB University",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.mongodb.com/courses/replication-in-mongodb",
+   "why": "복제 세트를 직접 띄워 보는 실습이 있다. 'MongoDB 서버 경험' 우대사항의 첫걸음."
+  },
+  {
+   "id": "mdb-sharding-course",
+   "title": "Sharding Strategies",
+   "by": "MongoDB University",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.mongodb.com/courses/sharding-strategies",
+   "why": "샤드·라우터(mongos)·설정 서버가 어떻게 함께 도는지와 샤드 클러스터 배포 실습."
+  },
+  {
+   "id": "ddia",
+   "title": "Designing Data-Intensive Applications",
+   "by": "Martin Kleppmann · O'Reilly · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "why": "복제·파티셔닝·합의 장이 '일관성·장애 견디기·규모' 줄의 바탕. 한국어판도 있다고 알려져 있으나 서지는 확인하지 못했다."
+  },
+  {
+   "id": "mit-65840",
+   "title": "MIT 6.5840 Distributed Systems",
+   "by": "MIT PDOS",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://pdos.csail.mit.edu/6.824/index.html",
+   "why": "Go 로 Raft 와 장애를 견디는 키값 저장소를 직접 만든다 — Go 와 분산 시스템 요건을 한 번에."
+  },
+  {
+   "id": "jcip",
+   "title": "Java Concurrency in Practice",
+   "by": "Brian Goetz 외 · Addison-Wesley · 2006",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://jcip.net/",
+   "why": "스레드 안전성·java.util.concurrent·동시성 테스트. Java 서버 쪽 멀티스레드 요건의 교과서."
+  },
+  {
+   "id": "learning-go",
+   "title": "러닝 Go",
+   "by": "존 보드너 · 윤대석 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/reoning-go/9791162245309/",
+   "why": "Go 다운 코드와 고루틴·채널·context — 에이전트·연산자 코드를 읽기 위한 준비. 원서 2판(2024)은 제네릭을 더 다룬다."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Java 개발자가 Go 문법·동시성을 하루 이틀에 훑는 공식 실습."
+  },
+  {
+   "id": "object-book",
+   "title": "오브젝트 — 코드로 이해하는 객체지향 설계",
+   "by": "조영호",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%98%A4%EB%B8%8C%EC%A0%9D%ED%8A%B8%20%EC%A1%B0%EC%98%81%ED%98%B8",
+   "why": "역할·책임·협력으로 클래스를 나누고 의존성을 관리하는 법 — 객체지향 요건을 말로 설명할 수 있게."
+  },
+  {
+   "id": "mdb-values",
+   "title": "Our Values",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/values",
+   "why": "업무④ '핵심 가치' 가 무엇인지. 경험 면접 답을 이 여섯 개에 맞춰 준비한다."
+  },
+  {
+   "id": "tla-blog",
+   "title": "Conformance Checking at MongoDB",
+   "by": "MongoDB 엔지니어링 블로그 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs",
+   "why": "이 회사가 분산 시스템의 정확성을 어떻게 시험하려 했는지 — 실패와 성공을 함께 적은 글."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "제품 감 잡기",
+   "time": "1주",
+   "goal": "Ops Manager 가 무엇으로 되어 있고 에이전트가 '목표 상태' 로 어떻게 일하는지 말로 설명할 수 있다.",
+   "resources": [
+    "om-arch",
+    "om-automation-faq",
+    "om-troubleshoot",
+    "mdb-values"
+   ],
+   "task": "Ops Manager 구성도를 직접 그리고, 업그레이드 한 번이 어떤 단계로 쪼개지는지 순서도로 적는다. 문제 해결 문서의 문제 여섯 개마다 '나라면 무엇부터 보나' 를 한 줄씩 쓴다."
+  },
+  {
+   "title": "MongoDB 를 손으로 굴리기",
+   "time": "1~2주",
+   "goal": "복제 세트·샤드 클러스터를 직접 띄우고 순차 재시작·선거를 눈으로 본다.",
+   "resources": [
+    "mdb-replication-course",
+    "mdb-sharding-course",
+    "mdb-elections",
+    "mdb-write-concern"
+   ],
+   "task": "도커로 3노드 복제 세트를 띄워 보조부터 하나씩 재시작하고, 주 노드에 rs.stepDown() 을 걸어 선거 시간을 잰다. w:1 쓰기 직후 주 노드를 죽여 롤백이 나는지 본다."
+  },
+  {
+   "title": "Go 와 동시성",
+   "time": "2~3주",
+   "goal": "고루틴·채널·context 로 시간 제한·취소가 있는 작업을 짜고, Java 쪽 동시성 도구와 견줄 수 있다.",
+   "resources": [
+    "go-tour",
+    "learning-go",
+    "jcip"
+   ],
+   "task": "가짜 노드 10개의 상태를 10초마다 동시에 모으는 작은 Go 프로그램을 만든다. 한 노드는 일부러 40초 늦게 답하게 하고 시간 초과로 끊는다."
+  },
+  {
+   "title": "나만의 작은 '에이전트'",
+   "time": "2~4주",
+   "goal": "목표 상태 → 계획 → 단계 실행 → 보고의 고리를 직접 만들어 본다.",
+   "resources": [
+    "k8s-operator-pattern",
+    "k8s-operator-repo",
+    "object-book"
+   ],
+   "task": "JSON 목표 설정(버전·노드 수)을 HTTP 로 받아 가는 에이전트를 만든다. 2단계 복제 세트를 대상으로 버전 바꾸기를 '보조 먼저, 주는 stepDown 뒤' 순서로 자동 실행하고, 중간에 서버가 내려가도 다시 이어 가게 한다."
+  },
+  {
+   "title": "분산 시스템 깊이 (선택)",
+   "time": "계속",
+   "goal": "합의·복제·파티셔닝의 원리를 설명하고, 장애 상황을 시험하는 법을 안다.",
+   "resources": [
+    "ddia",
+    "mit-65840",
+    "tla-blog",
+    "evergreen-blog"
+   ],
+   "task": "MIT 6.5840 의 Raft 실습(선거 부분)을 끝내고, 4단계 에이전트에 '네트워크 끊김·지연' 을 일부러 넣는 테스트를 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 인도 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(회계연도 2026 기준 29만 954달러, 주식 포함)** 뿐이고, 비교로 같은 직급 **미국 Senior Software Engineer 기본급**을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 이다 [15]. 직원 5,636명 중 2,927명이 미국 밖에 있다 [14]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값 (전년)",
+    "value": "$216,544 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2025",
+    "note": "기준일 2024-12-01 [16]"
+   },
+   {
+    "label": "다른 자리 비교 — 미국 Senior Software Engineer, Deployments 기본급",
+    "value": "$127,000 ~ $249,000 / 년",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국)",
+    "note": "같은 직급의 미국 공고. 미국 지원자에게만 적용되는 기본급 범위이고 주식은 따로다 [17]"
+   }
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고, 인도 법인 보수 공시도 없다 — **인도 숫자 없음**. 중간값은 미국 직원과 주식 보상이 섞인 회사 전체 가운데 값이라 구르가온 7년 차 엔지니어 연봉으로 읽으면 안 된다 {추론}. 공고는 '최상위 범위 연봉·주식' 이라고만 적었다 [1]. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 주 3일 사무실, 2일 재택(공고)"
+   },
+   {
+    "name": "교육·콘퍼런스",
+    "detail": "업무 중 새 기술 학습 시간, 팀 예산으로 업계 콘퍼런스·교육 참가(공고)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "넉넉한 육아 휴직 제도(공고). 공식 블로그 기준 최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"
+   },
+   {
+    "name": "난임·입양 지원",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "휴가",
+    "detail": "전 세계 공통 유연 휴가(Flexible PTO)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 직원 지원 프로그램 무료 상담 3회, Headspace 무료"
+   },
+   {
+    "name": "의료",
+    "detail": "의료·치과·안과 보장 패키지"
+   },
+   {
+    "name": "주식",
+    "detail": "주식 보상(공고), 직원 주식 구매 제도(ESPP)"
+   }
+  ],
+  "note": "근무 방식·교육·주식·육아 휴직·난임 지원은 이 공고의 문단 [1], 조건·금액은 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [18]. 인도에만 해당하는 조건은 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 구르가온 사무실 (DLF Cyber City)",
+  "address": "Building 10, Tower C, DLF Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India",
+  "postal": "122002",
+  "map_url": "https://map.naver.com/p/search/DLF%20Cyber%20City%20Building%2010%20Tower%20C%20Gurugram",
+  "note": "공고 근무지는 'Gurugram' 이고 구르가온 거주자 대상 하이브리드 근무다 [1]. MongoDB 채용 사이트는 사무실이 DLF Cyber City 에 있다고 적었다 [19]. 건물·동 번호는 제3자 목록의 주소라 [20] 방문 전에 채용 담당에게 확인한다 {추론}."
+ }
+}
