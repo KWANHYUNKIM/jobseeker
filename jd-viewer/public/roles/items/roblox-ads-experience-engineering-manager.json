@@ -1,0 +1,946 @@
+{
+ "id": "roblox-ads-experience-engineering-manager",
+ "company": "Roblox",
+ "role": "Engineering Manager — Ads Experience(광고 경험 팀장)",
+ "team": "Ads Experience — 광고주 화면(Ads Manager)·브랜드 광고·크리에이터 광고 수익을 맡는 엔지니어링 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:7655813"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스에서 **광고를 사는 사람(광고주·브랜드·개발자)과 광고로 버는 사람(게임 크리에이터)이 쓰는 화면과 그 뒤 시스템**을 만드는 팀의 팀장입니다.[1] 캠페인 만들기·대상 고르기·예산·실시간 보고(Ads Manager)와, 게임 안 광고 수입을 정확히 세어 제때 지급하는 일까지 한 팀이 맡습니다.[1][2][3]",
+  "env": "로블록스 광고는 2025~2026년에 빠르게 넓어졌습니다 — 보상형 동영상(2025)·홈 화면 광고(2026 CES)·아마존 DSP 같은 자동 거래 파트너[6][12], Ads Manager 의 생성형 AI 광고 소재(2026-07)와 공개 API 시험판(2026-07)[7][8]. 13세 미만 광고는 자동 거래로 내보내지 않는 정책도 2026년에 생겼습니다.[9] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**사람 관리(채용·평가) + 광고 캠페인 시스템을 끝까지 만든 경험**이 둘 다 필요한 자리. 개발 8년 이상 중 관리 2년 이상, Go·C# 백엔드와 React/TypeScript 를 읽을 줄 알아야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and lead a team of high-caliber software engineers. You'll be responsible for hiring, performance management, career development, and fostering an inclusive, high-output team culture.",
+   "short": "뛰어난 엔지니어를 뽑아 팀을 꾸리고, 평가·성장·팀 문화까지 책임지는 사람 관리.",
+   "why": "공고는 이 팀이 광고주 화면·브랜드 광고·크리에이터 수익 세 갈래를 다 맡는다고 적었습니다[1] — 갈래마다 아는 사람이 있어야 해서 팀을 키우는 일이 먼저입니다.{추론} 같은 시기에 광고 쪽 수석 엔지니어(광고 사용자 경험·광고 ML 인프라) 공고도 열려 있어[21][22], 광고 조직 전체가 사람을 늘리는 중으로 보입니다.{추론}",
+   "actually": {
+    "items": [
+     "**채용** — 직무 정의서 쓰기, 면접 질문·평가 기준 맞추기, 면접관 교육. 팀장이 채용 결정의 책임자입니다.[24]",
+     "**성과 관리** — 기대치를 글로 정하고, 정기 1:1 로 진행을 보고, 부족하면 개선 계획을 세웁니다.[24]",
+     "**경력 개발** — 시니어가 되려면 무엇이 필요한지 사람마다 다음 단계를 정해 줍니다.[24]",
+     "**'high-output' 문화** — 회의·인계·장애 대응의 낭비를 줄여 팀이 내는 결과를 늘리는 쪽.{추론}"
+    ]
+   },
+   "how_far": "공고는 이 줄을 맨 앞에 두었습니다[1] — 코드를 쓰는 비중보다 사람을 통해 결과를 내는 비중이 큰 자리입니다.{추론} 최소선은 직접 채용 결정을 내려 보고, 저성과자 개선 계획을 끝까지 다뤄 본 경험입니다(요건 첫 줄의 관리 2년).[1]",
+   "refs": [
+    1,
+    21,
+    22,
+    24
+   ],
+   "study": [
+    "fournier-ko",
+    "managers-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own product and engineering for Roblox Ads Manager, setting the roadmap and owning the full stack from campaign setup and targeting to budget controls and real-time reporting across self-serve, programmatic, and agency.",
+   "short": "광고주가 쓰는 Ads Manager 의 로드맵과 전체 스택 — 캠페인 설정·대상·예산·실시간 보고를 맡는다.",
+   "why": "Ads Manager 는 개발자·브랜드가 직접 광고를 사는 로블록스 자체 도구입니다.[2][5] 2025년 11월에 홈·검색 광고를 한 캠페인으로 합치고 옛 화면을 내렸고[10], 2026년엔 AI 소재·자산 보관함·공개 API 가 붙었습니다.[7][8] 같은 시기 자동 거래(programmatic) 파트너도 늘어[6] 사는 길이 셋(직접·자동 거래·대행사)으로 갈라졌습니다.",
+   "actually": {
+    "intro": "회사 문서에 적힌 Ads Manager 의 칸들입니다. 화면 하나하나가 이 팀의 기능입니다.",
+    "items": [
+     "**캠페인 설정** — 목표(플레이·수입·어린이용 인증 통과) 고르기, 목표는 발행 뒤 못 바꿉니다.[2]",
+     "**대상** — 전체·새 사용자·최근 사용자·떠난 사용자, 그리고 지역·나이·성별·장르·기기. 새·최근·떠난 대상은 개인화 광고 동의자에게만 갑니다.[2]",
+     "**예산 통제** — 일 예산·전체 예산, 자동 충전, 남은 크레딧 환불. 로벅스를 광고 크레딧으로 바꿔 낼 수도 있습니다.[2]",
+     "**실시간 보고** — 노출·클릭은 실시간, 플레이·수입은 최대 48시간 늦고 서빙 뒤 30일까지 계속 들어옵니다.[2]",
+     "**세 갈래 판매** — 직접(Ads Manager 셀프 서비스), 자동 거래(아마존 DSP·Liftoff, Index Exchange·Magnite·PubMatic), 대행사.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "하루 예산 소진 속도 점검(가상, 일 예산 50달러)",
+     "body": "API 는 금액을 micros(1달러 = 1,000,000) 정수로 받습니다.[8] 12시에 계획의 1.24배를 썼으면 남은 시간 경매 참여를 줄여야 저녁에 광고가 꺼지지 않습니다.",
+     "lang": "python",
+     "code": "budget = 50_000_000  # micros\nfor hour, spent in [(6, 9_000_000), (12, 31_000_000), (18, 49_500_000)]:\n    plan = budget * hour // 24\n    ratio = spent / plan\n    action = \"slow\" if ratio > 1.1 else (\"speed\" if ratio < 0.9 else \"keep\")\n    print(hour, \"h spent\", spent / 1e6, \"plan\", plan / 1e6, \"ratio\", round(ratio, 2), action)\n# 6 h spent 9.0 plan 12.5 ratio 0.72 speed\n# 12 h spent 31.0 plan 25.0 ratio 1.24 slow\n# 18 h spent 49.5 plan 37.5 ratio 1.32 slow"
+    }
+   ],
+   "how_far": "'로드맵을 정한다'고 적혔으니 제품 관리자와 같이 우선순위를 결정하는 쪽입니다.[1] 경매·광고 순위 자체는 다른 팀(광고 플랫폼·ML 인프라)이 맡는 것으로 보입니다 — 이 팀은 광고주가 만지는 입력과 보는 숫자를 맡습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "rbx-ads-manager",
+    "rbx-ads-api"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and own the creator ad monetization experience: the tools creators use to run ads in their experiences, and the systems that track and pay out their earnings correctly and on time.",
+   "short": "게임 크리에이터가 자기 게임에 광고를 다는 도구와, 그 수입을 정확히 세어 제때 주는 시스템.",
+   "why": "광고는 크리에이터의 수입원입니다 — 보상형 동영상을 단 게임 중 20% 넘게가 게임 수입의 10% 이상을 광고에서 벌었다고 회사가 2026년 3분기에 밝혔습니다.[13] 돈이 걸린 숫자라 '정확히, 제때'가 공고에 그대로 적혔습니다.[1]",
+   "actually": {
+    "items": [
+     "**광고 다는 도구** — 게임 안 광고판(영상·이미지)·포털은 스튜디오에서 부품을 놓고 설정하고[3], 보상형 동영상은 AdService 함수로 버튼 → 광고 → 보상을 잇습니다.[4]",
+     "**수입을 세는 규칙** — 영상 광고는 15초 시청, 이미지·자동재생은 0.5~1초·화면 1.5%·각도 55도·픽셀 50% 이상이어야 노출로 칩니다.[3] 보상형은 EPM(노출 1,000회당 수입) × 노출입니다.[4]",
+     "**지급** — 이번 달 수입을 다음 달 25일에 줍니다.[3] 부정 트래픽이면 깎거나 회수합니다.[3]",
+     "**자격** — 공개 게임, 월 순방문 2,000명 이상, 소유자 13세 이상·신분 인증·2단계 인증.[3][4]",
+     "**보고 화면** — 요청·채움·노출·보상·채움률·EPM 같은 깔때기 지표.[4]",
+     "**광고 연동 계약(2026)** — 게임 안 브랜드 연동은 Ads Manager 에 등록하고, 2027-03-01 부터 노출 추적 API 로 수익을 나눕니다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "보상형 광고 수입과 지급일(가상 EPM)",
+     "body": "11월 노출 48,500회 × EPM 120 로벅스 → 5,820 로벅스, 지급은 12월 25일.[3][4]",
+     "lang": "python",
+     "code": "import datetime as dt\nepm, impressions = 120, 48_500\nearned = epm * impressions / 1000\nmonth = dt.date(2026, 11, 1)\npay_day = dt.date(month.year + (month.month // 12), month.month % 12 + 1, 25)\nprint(\"robux\", earned, \"pay_day\", pay_day)\n# robux 5820.0 pay_day 2026-12-25"
+    }
+   ],
+   "how_far": "지급액을 정하는 정책(EPM·분배율)은 사업 쪽이 정하고, 이 팀은 그 정책대로 틀림없이 세고 늦지 않게 넘기는 시스템을 책임집니다.{추론} 최소선은 돈이 오가는 시스템에서 중복·누락 없이 세는 법(멱등 처리·대사)을 알아 두는 것입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    9,
+    13
+   ],
+   "study": [
+    "rbx-immersive",
+    "rbx-rewarded",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the full software development lifecycle for your team. Balance rapid product iteration with long-term technical health, ensuring high-quality features ship on schedule.",
+   "short": "기획부터 출시·운영까지 팀의 개발 전 과정을 맡고, 빠른 출시와 기술 건강을 저울질하는 일.",
+   "why": "Ads Manager 는 짧은 간격으로 바뀝니다 — 2025년 11월 홈·검색 통합과 옛 화면 종료[10], 2026년 7월 AI 소재·자산 보관함·일별 플레이 보고[7], 같은 달 API 시험판[8]. 기능을 빨리 내면서 옛 흐름을 걷어내는 일이 반복됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**옛 것 걷어내기** — 새 흐름을 내고 6~8주 옮겨 갈 기간을 둔 뒤 옛 화면을 내린 것이 회사 공지에 있습니다.[10]",
+     "**시험판으로 내기** — 공개 API 를 '실험용, 모양이 바뀔 수 있음'으로 먼저 냈습니다.[8] 빨리 내되 약속 범위를 좁히는 방식입니다.{추론}",
+     "**기술 부채 시간** — 분기마다 일정 비율을 정리·테스트·관측에 따로 떼어 두는 방식이 흔합니다.{추론}"
+    ]
+   },
+   "how_far": "일정 약속은 팀장이 하고, 지키지 못할 때 범위를 줄일지 미룰지 정하는 것도 팀장입니다.{추론} 최소선은 출시 계획·위험 목록·롤백 계획을 한 문서에 쓰고 지켜 본 경험입니다.{추론}",
+   "refs": [
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "managers-path",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide technical guidance on system design and frontend/backend architecture, ensuring the products handle complex forecasting, campaign management, and real-time reporting at scale.",
+   "short": "광고 예측·캠페인 관리·실시간 보고가 큰 규모에서도 버티도록 설계 방향을 잡아 주는 일.",
+   "why": "로블록스 하루 사용자는 1억 5,100만 명(2025년 3분기 기준)이고[6], 광고 하나가 수십억 노출을 냅니다(한 영화 캠페인 약 80억).[6] 보고는 실시간 숫자와 48시간·30일 늦는 숫자가 섞입니다.[2]",
+   "actually": {
+    "intro": "로블록스의 광고 보고·예측 구조는 공개되지 않았습니다. 같은 일을 하는 구글 애드 매니저 문서로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**예측(forecasting)** — 캠페인을 걸기 전에 '이 대상·기간에 노출이 얼마나 나올지'를 지난 기록 표본으로 추정하고, 다른 예약 캠페인과 겹치는 몫을 뺍니다.[15]",
+     "**예측과 실제의 차이** — 예측은 추정이라 실제 보고와 다를 수 있고, 빈도 제한이 있으면 시작 뒤 과대 추정하기 쉽습니다.[15]",
+     "**실시간 보고** — 노출·클릭은 스트림으로 바로 더하고, 플레이·수입은 늦게 붙여 다시 계산합니다.[2] 같은 사건이 두 번 세지지 않게 하는 처리가 필요합니다.[25]",
+     "**추정 ROAS** — 30일 귀속 기간이 끝나기 전엔 '추정 ROAS'를 보여 줍니다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "늦게 들어오는 수입으로 추정 ROAS(가상)",
+     "body": "광고비 200달러, 3일째까지 들어온 수입 126달러. 지난 기록상 3일째엔 30일 수입의 70% 가 들어온다면, 지금 ROAS 0.63 이지만 30일 추정은 0.9 입니다.",
+     "lang": "python",
+     "code": "spend = 200.0\nday_share = {1: 0.45, 3: 0.70, 7: 0.85, 30: 1.0}\nseen_day3 = 126.0\nest_30 = seen_day3 / day_share[3]\nprint(\"roas_now\", round(seen_day3 / spend, 2), \"est_roas_30d\", round(est_30 / spend, 2))\n# roas_now 0.63 est_roas_30d 0.9"
+    }
+   ],
+   "how_far": "설계를 직접 다 하기보다 수석·시니어 엔지니어의 설계를 검토하고 맞바꿈(정확도 대 지연, 비용 대 신선도)을 결정하는 쪽입니다.{추론} 최소선은 스트림 집계·늦게 오는 데이터·중복 제거를 설명할 수 있는 수준입니다.{추론}",
+   "refs": [
+    2,
+    6,
+    15,
+    25
+   ],
+   "study": [
+    "gam-forecast",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply AI across the ecosystem, from Gen AI for multi-modal creatives to intelligent assistants that help advertisers and creators set up, optimize, and troubleshoot their campaigns and monetization.",
+   "short": "광고 소재를 AI 로 만들고, 광고주·크리에이터의 설정·최적화·문제 해결을 돕는 AI 도우미를 붙인다.",
+   "why": "회사는 2026년 7월 Ads Manager 에 생성형 AI 광고 소재를 넣었습니다 — 문장으로 설명하면 한 번에 세 가지 안을 만들고, 출시 때 하루 100회 무료, 게임 자산을 올리면 그림체를 맞춥니다.[7] 같은 공지 댓글에는 AI 소재의 품질을 걱정하는 개발자 반응이 많았습니다.[7]",
+   "actually": {
+    "items": [
+     "**지금 있는 것** — 이미지 소재 생성(텍스트 → 16:9 썸네일 후보 셋).[2][7]",
+     "**공고가 말한 다음 단계** — 이미지 외 여러 형식(multi-modal) 소재, 그리고 캠페인 설정·최적화·문제 해결 도우미.[1]",
+     "**도우미가 할 법한 일** — '왜 내 캠페인이 안 나가나'(심사 중·차단 사유는 API 가 이미 돌려줍니다[8]), 대상이 너무 좁은지, 예산이 일찍 바닥나는지 알려 주기.{추론}",
+     "**안전** — 광고는 심사를 거치고(보통 24시간)[2], 13세 미만 광고는 업종 제한이 있습니다.[9] AI 가 만든 소재도 같은 관문을 지나야 합니다.{추론}"
+    ]
+   },
+   "how_far": "모델 자체는 회사의 AI 조직이 만들고, 이 팀은 그것을 광고 흐름에 붙여 '쓸 만한지'를 숫자(채택률·클릭률)로 재는 쪽으로 보입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "rbx-ads-manager",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate deeply with Product Management, Design, and Data Science to define the product vision, and bridge the gap between business requirements and technical implementation.",
+   "short": "제품·디자인·데이터 과학과 같이 제품 방향을 정하고, 사업 요구를 기술 구현으로 옮기는 다리 역할.",
+   "why": "광고는 사업(매출)·사용자 경험·크리에이터 수입이 서로 맞바뀝니다.{추론} 같은 광고 조직에 광고 과학 팀이 따로 있고, 무작위 대조 시험으로 광고 효과를 재 개발자에게 공개했습니다.[11]",
+   "actually": {
+    "items": [
+     "**사업 요구 → 기능** — '대행사가 여러 광고주를 한 계정에서 관리하고 싶다' 같은 요구를 권한 모델·청구 구조로 바꿉니다.{추론}",
+     "**데이터 과학과** — 새 기능의 성공 기준(플레이·잔존·ROAS)을 출시 전에 같이 정합니다.[11]",
+     "**정책과** — 13세 미만 광고 규칙이 바뀌면 화면·서빙 규칙이 같이 바뀝니다.[9]"
+    ]
+   },
+   "how_far": "제품 방향의 최종 결정은 제품 관리자가 하고, 팀장은 '그건 이만큼 걸린다·이렇게 하면 더 싸다'를 근거로 댑니다.{추론}",
+   "refs": [
+    9,
+    11
+   ],
+   "study": [
+    "rbx-rdc-2026",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of software development experience, with 2+ years of experience in people management (hiring and performance management).",
+   "short": "개발 8년 이상, 그중 채용·평가를 직접 한 사람 관리 2년 이상.",
+   "why": "공고 첫 업무 줄이 채용·평가입니다[1] — 괄호 안에 '채용과 성과 관리'를 굳이 적어, 이름만 리드가 아니라 실제 인사 권한을 가져 본 경험을 묻습니다.{추론}",
+   "level": {
+    "basic": "테크 리드로 코드 리뷰·업무 배분을 해 봤다",
+    "work": "팀원 평가를 직접 쓰고 채용 결정을 내려 봤다",
+    "team": "광고처럼 여러 갈래 제품을 가진 팀을 키우며 채용·평가를 2년 이상 해 왔다[1]"
+   },
+   "how_far": "같은 급여 범위의 광고 쪽 수석 엔지니어 공고가 있어[21][22], 이 자리는 수석 엔지니어와 같은 높이의 관리 트랙으로 보입니다.{추론}",
+   "refs": [
+    1,
+    21,
+    22
+   ],
+   "study": [
+    "fournier-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience delivering customer-facing web products end to end, with a solid understanding of the Ad Tech stack, campaign management, reporting, creative, ad serving, measurement, and ad delivery.",
+   "short": "고객용 웹 제품을 끝까지 내 본 경험과, 광고 기술 전체(캠페인·보고·소재·서빙·측정·전달)의 이해.",
+   "why": "이 팀의 제품은 광고주가 쓰는 웹 화면이고[1][2], 그 뒤로 서빙·측정 시스템이 이어집니다.[6] 측정은 외부 측정사(닐슨·칸타 등)와도 엮입니다.[12]",
+   "actually": {
+    "items": [
+     "**캠페인 관리** — 광고주가 무엇을 얼마나 언제 누구에게 보일지 적는 곳.[2]",
+     "**소재(creative)** — 이미지·영상, 크기 규격과 심사.[2][10]",
+     "**서빙·전달** — 광고 요청이 오면 경매로 고르고 보내는 쪽. 자동 거래는 업계 표준 OpenRTB 형식으로 입찰을 주고받습니다.[17]",
+     "**측정·보고** — 노출의 정의(시간·면적·각도)부터 정합니다.[3]"
+    ]
+   },
+   "level": {
+    "basic": "노출·클릭·CPM·CPC·ROAS 를 계산하고 광고 요청의 흐름을 그린다",
+    "work": "광고 회사·플랫폼에서 광고주용 웹 제품을 출시해 봤다",
+    "team": "셀프 서비스와 자동 거래·대행사를 한 제품에서 같이 다뤄 봤다[1][6]"
+   },
+   "how_far": "광고 기술 회사(구글·메타·아마존·더 트레이드 데스크 등) 출신이 사실상 전제로 읽힙니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    6,
+    10,
+    12,
+    17
+   ],
+   "study": [
+    "openrtb",
+    "rbx-ads-manager"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building campaign management systems used by ad ops teams, advertisers, and agencies. This includes campaign setup, trafficking, and lifecycle management across direct, programmatic, and self-serve channels.",
+   "short": "광고 운영팀·광고주·대행사가 쓰는 캠페인 관리 시스템(설정·송출·수명 관리)을 만들어 본 경험.",
+   "why": "로블록스 광고는 사는 길이 셋입니다 — 직접 판매(브랜드), 자동 거래(구글·아마존 DSP 등), 셀프 서비스(Ads Manager).[6][12] 공고 소개도 광고주·브랜드·퍼블리셔 경험을 한 팀이 맡는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**트래피킹(trafficking)** — 계약된 캠페인을 시스템에 실제로 걸어 소재·기간·대상을 붙이는 운영 작업.{추론}",
+     "**수명 관리** — 초안 → 심사 → 게재 → 일시정지·재개 → 종료·취소. API 도 만들기·고치기·멈추기·재개·취소를 제공합니다.[8]",
+     "**상태 사유** — 게재 중·심사 중·차단과 그 이유를 돌려줍니다.[8]",
+     "**정책 등록** — 게임 안 브랜드 연동도 게재 5영업일 전까지 등록·심사.[9]"
+    ]
+   },
+   "level": {
+    "basic": "캠페인 상태 전이를 설계하고 각 상태에서 허용되는 수정을 정한다",
+    "work": "광고 운영팀이 매일 쓰는 캠페인 관리 도구를 만들어 봤다",
+    "team": "직접·자동 거래·셀프 서비스 세 경로의 캠페인을 한 모델로 묶어 봤다[1]"
+   },
+   "how_far": "'누가 무엇을 언제 바꿀 수 있나'를 상태와 권한으로 정리하는 능력이 핵심입니다.{추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    9,
+    12
+   ],
+   "study": [
+    "rbx-ads-api",
+    "gam-forecast"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven ability to deliver APIs and UIs for campaign creation, editing, flighting, targeting, and budget management across simple and complex campaign structures.",
+   "short": "캠페인 만들기·수정·기간(플라이트)·대상·예산을 다루는 API 와 화면을 실제로 낸 경험.",
+   "why": "로블록스는 2026년 7월 Ads Manager API 시험판을 냈습니다 — 만들기, 이름·예산·일정 수정, 멈추기·재개·취소, 금액은 micros 단위입니다.[8] 첫 판에 성과 보고·모든 목표·세밀한 대상은 빠져 있다고 적었습니다[8] — 남은 일이 이 줄입니다.{추론}",
+   "actually": {
+    "items": [
+     "**수정 규칙** — 예산·일정·소재는 발행 뒤 바꿀 수 있고 목표·대상은 못 바꿉니다.[2] 시작 6시간 전까지 취소할 수 있습니다.[2]",
+     "**플라이트(flighting)** — 캠페인을 기간 묶음으로 나눠 켜고 끄는 것. 기간이 겹치면 예산이 둘로 나뉩니다.{추론}",
+     "**단순·복잡 구조** — 캠페인 하나에 광고 하나부터, 여러 광고 그룹·여러 소재(최대 10개)까지.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "플라이트 기간 겹침 검사(가상 셋)",
+     "body": "A(12/1~14)와 B(12/10~20)가 5일 겹칩니다. 같은 대상이면 두 캠페인이 서로 경쟁합니다.",
+     "lang": "python",
+     "code": "import datetime as dt\nflights = [(\"A\", dt.date(2026, 12, 1), dt.date(2026, 12, 14)),\n           (\"B\", dt.date(2026, 12, 10), dt.date(2026, 12, 20)),\n           (\"C\", dt.date(2026, 12, 21), dt.date(2026, 12, 31))]\nfor i in range(len(flights)):\n    for j in range(i + 1, len(flights)):\n        a, b = flights[i], flights[j]\n        if a[1] <= b[2] and b[1] <= a[2]:\n            print(\"overlap\", a[0], b[0], (min(a[2], b[2]) - max(a[1], b[1])).days + 1, \"days\")\n# overlap A B 5 days"
+    }
+   ],
+   "level": {
+    "basic": "캠페인 CRUD API 와 화면 폼을 설계한다",
+    "work": "외부 공개 API(인증·권한 범위·호출 제한·버전)를 내 봤다",
+    "team": "같은 캠페인 모델을 웹 화면·공개 API·자동 거래가 같이 쓰게 만든다[2][8]"
+   },
+   "how_far": "API 와 화면이 같은 규칙을 지키게 하는 것(화면에서 막힌 수정이 API 로는 되면 안 됨)이 최소선입니다.{추론}",
+   "refs": [
+    2,
+    8
+   ],
+   "study": [
+    "rbx-ads-api",
+    "rbx-ads-manager"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong background in distributed systems and high-availability backend services (Go, C#, or similar), and an understanding of modern frontend architectures (React/TypeScript).",
+   "short": "분산 시스템·고가용성 백엔드(Go·C# 등)에 강하고, React/TypeScript 프론트엔드 구조를 이해한다.",
+   "why": "광고주 화면은 웹(React/TypeScript)이고, 뒤의 예산·보고 서비스는 멈추면 광고가 과소·과다 집행됩니다.{추론} 공고가 백엔드 언어로 Go·C# 을 적었습니다.[1]",
+   "level": {
+    "basic": "Go 나 C# 으로 서비스를 짜고 React 화면 구조를 읽는다",
+    "work": "다중 지역 배포·재시도·멱등 처리가 들어간 백엔드를 운영해 봤다",
+    "team": "예산 집계처럼 돈이 걸린 분산 상태를 정확히 맞추는 설계를 검토한다{추론}"
+   },
+   "how_far": "팀장이라 코드를 매일 쓰지는 않아도, 설계 검토에서 '이건 재시도하면 두 번 청구된다'를 짚을 수준은 요구됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A passion for mentoring engineers and a proven ability to manage performance, navigate complex organizational challenges, and build a cohesive team.",
+   "short": "엔지니어를 키우는 걸 좋아하고, 성과 관리·조직 간 갈등 조율·한 팀 만들기를 해낸 사람.",
+   "why": "광고는 여러 조직(광고 플랫폼·ML·안전·정책·영업)과 맞물립니다[9][14] — 한 팀만 잘해서는 기능이 안 나갑니다.{추론}",
+   "how_far": "어려운 성과 대화를 직접 해 보고, 다른 팀과 우선순위가 부딪혔을 때 결론을 끌어낸 예를 면접에서 구체적으로 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    9,
+    14
+   ],
+   "study": [
+    "fournier-ko",
+    "managers-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience driving engineering best practices, including code reviews, testing strategies, and incident management for high-scale systems.",
+   "short": "큰 시스템에서 코드 리뷰·테스트 전략·장애 대응 같은 좋은 개발 관행을 이끈 경험.",
+   "why": "광고 시스템의 장애는 곧 돈 문제입니다 — 예산 과다 집행, 크리에이터 지급 오류.{추론} 회사는 부정 트래픽 환불을 캠페인 종료 14~16일 뒤에 처리한다고 적었습니다[2] — 나중에 고치는 절차까지 제품의 일부입니다.",
+   "actually": {
+    "items": [
+     "**장애 대응** — 지휘자·소통 담당·작업자 역할을 나누고, 상태를 한 곳에 기록하고, 끝나면 비난 없는 회고를 씁니다.[16]",
+     "**테스트 전략** — 금액 계산(micros·환율·환불)은 경계값 단위 테스트, 캠페인 상태 전이는 통합 테스트.{추론}",
+     "**코드 리뷰** — 돈·개인정보(13세 미만 대상 규칙)를 건드리는 변경은 두 사람 검토를 거치게 하는 식.{추론}"
+    ]
+   },
+   "how_far": "팀장은 관행을 '정하고 지키게 하는' 쪽입니다 — 당번 순번, 회고 문화, 리뷰 기준을 팀에 심어 본 경험.{추론}",
+   "refs": [
+    2,
+    16
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "The ability to think like a product owner while maintaining strong technical rigor.",
+   "short": "제품 주인처럼 생각하면서도 기술적 엄밀함을 놓지 않는 사람.",
+   "why": "이 자리는 '제품과 엔지니어링을 같이 소유'한다고 적혔습니다[1] — 무엇을 만들지까지 같이 정합니다.",
+   "how_far": "기능을 낸 뒤 그 기능이 지표(예: 검색 광고 통합 뒤 플레이 비율 271% 증가처럼 회사가 공지한 숫자[10])를 움직였는지까지 보는 습관.{추론}",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "BS, MS in Computer Science, Engineering, or equivalent experience.",
+   "short": "컴퓨터공학·공학 학사·석사, 또는 그에 맞먹는 경험.",
+   "why": "'or equivalent experience' 가 붙어 학위가 절대 조건은 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[20] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식은 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    20
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "광고 기술 회사에서 광고주용 캠페인 관리 제품을 만든 팀을 2년 이상 이끈 사람[1]",
+   "셀프 서비스와 자동 거래·대행사 경로를 같이 다뤄 본 사람[1][6]",
+   "돈이 오가는 시스템(청구·정산·지급)의 정확성을 책임져 본 사람[3]",
+   "공개 API 를 시험판으로 내고 정식판까지 키워 본 사람[8]"
+  ],
+  "hard": [
+   "개발 8년 + 사람 관리 2년(채용·평가 권한 포함)이 요건이다[1]",
+   "광고 기술 전반(서빙·측정까지)의 이해가 요건이다[1]",
+   "미국 샌머테이오 근무, 화·수·목 출근이고 일부 비자는 지원이 어렵다고 적었다[1]",
+   "로블록스 광고 시스템의 내부 구조는 공개되지 않아 입사 전엔 공개 문서로만 짐작할 수 있다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "광고주가 일 예산 50달러를 걸었는데 정오에 이미 31달러를 썼습니다. 시스템은 무엇을 해야 하나요?",
+   "a": "예산 소진 속도 조절(페이싱) — Ads Manager 업무 줄의 예시.[2][8]"
+  },
+  {
+   "q": "크리에이터 수입 집계 작업이 하루 늦게 돌아 일부 노출이 두 번 세어졌습니다. 어떻게 찾고 바로잡나요?",
+   "a": "멱등 처리·대사와 지급일(다음 달 25일) 전 보정 — 크리에이터 수익 업무 줄.[3][25]"
+  },
+  {
+   "q": "캠페인 수정 API 를 공개합니다. 화면에서는 막힌 '목표 바꾸기'를 API 로 요청하면?",
+   "a": "발행 뒤 고칠 수 있는 칸과 없는 칸 — API·화면 요건 줄.[2][8]"
+  },
+  {
+   "q": "AI 소재 생성 기능을 냈더니 개발자 반응이 나쁩니다. 다음 분기에 무엇을 재고 무엇을 바꾸겠어요?",
+   "a": "AI 업무 줄 — 회사 공지와 댓글 반응, 채택률·클릭률로 재기.[7]"
+  },
+  {
+   "q": "팀원 중 한 명이 두 분기 연속 기대에 못 미칩니다. 첫 대화부터 결론까지 어떻게 하겠어요?",
+   "a": "성과 관리 — 첫 업무 줄과 요건 첫 줄.[1][24]"
+  },
+  {
+   "q": "13세 미만 사용자에게 자동 거래 광고를 내보내지 않는 정책이 생겼습니다. 이 팀의 어느 부분이 바뀌나요?",
+   "a": "대상·서빙 규칙과 광고 연동 등록 — 2026년 광고 정책 공지.[9]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Engineering Manager, Ads Experience",
+   "url": "https://careers.roblox.com/jobs/7655813",
+   "kind": "posting",
+   "date": "2026-03-03",
+   "note": "그린하우스 원문(영문, 2026-12-01 갱신) — 광고주·브랜드·퍼블리셔 경험 세 갈래, 업무 7줄·요건 9줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Creator Docs · Ads Manager",
+   "url": "https://create.roblox.com/docs/production/promotion/ads-manager",
+   "kind": "company",
+   "note": "목표(발행 뒤 못 바꿈)·일/전체 예산·자동 충전·광고 크레딧, 대상(새·최근·떠난, 개인화 동의자), 고급 대상, 시작 6시간 전 취소, 심사 24시간, 귀속 기간, 노출·클릭 실시간·플레이 48시간·30일, 추정 ROAS, 부정 트래픽 환불 14~16일, AI 소재·Open Cloud API"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Creator Docs · Immersive ads",
+   "url": "https://create.roblox.com/docs/production/monetization/immersive-ads",
+   "kind": "company",
+   "note": "광고판·포털, 15초 시청 입찰, 노출 기준(0.5/1초·화면 1.5%·55도·픽셀 50%), 다음 달 25일 지급, 월 순방문 2,000, 부정 시 회수"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Creator Docs · Rewarded video ads",
+   "url": "https://create.roblox.com/docs/production/promotion/rewarded-video-ads",
+   "kind": "company",
+   "note": "6~30초, 수입 = EPM × 노출, AdService 함수, 요청·채움·노출·보상 지표, 자격 조건"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Creator Docs · Advertising for creators",
+   "url": "https://create.roblox.com/docs/production/promotion/advertise",
+   "kind": "company",
+   "note": "Ads Manager(홈·검색)와 게임 안 광고(보상형·광고판·포털) 개요"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Expands Advertising Platform as Essential Channel for the Next Generations",
+   "url": "https://about.roblox.com/newsroom/2026/01/roblox-expands-advertising-platform",
+   "kind": "company",
+   "date": "2026-01-06",
+   "note": "CES — 홈 화면 광고(CPM, 비공개 시험), 보상형 동영상 400개 게임·1,000개 브랜드·완료율 90%↑, DSP 아마존·Liftoff, SSP Index Exchange·Magnite·PubMatic, DAU 1억 5,100만(2025 3분기), 위키드 약 80억 노출"
+  },
+  {
+   "n": 7,
+   "title": "Leveling Up Ads Manager With New Features (DevForum)",
+   "url": "https://devforum.roblox.com/t/leveling-up-ads-manager-with-new-features/4755120",
+   "kind": "company",
+   "date": "2026-07-24",
+   "note": "생성형 AI 소재(하루 100회 무료, 한 번에 3안, 게임 자산을 기준 그림으로), 자산 보관함, 캠페인 일별 플레이 보고 — 댓글은 AI 소재에 부정적 반응 다수"
+  },
+  {
+   "n": 8,
+   "title": "[Test] Ads Manager API Now on Open Cloud (DevForum)",
+   "url": "https://devforum.roblox.com/t/test-ads-manager-api-now-on-open-cloud/4766543",
+   "kind": "company",
+   "date": "2026-07-30",
+   "note": "캠페인 만들기·이름/예산/일정 수정·멈춤/재개/취소, 게재 상태와 차단 사유, 금액 micros(1달러 = 1,000,000), API 키·OAuth2, 첫 판엔 성과 보고·모든 목표·세밀한 대상 없음, 실험용"
+  },
+  {
+   "n": 9,
+   "title": "New Advertising Policies & Standards (DevForum)",
+   "url": "https://devforum.roblox.com/t/new-advertising-policies-standards/4527365",
+   "kind": "company",
+   "date": "2026-03-20",
+   "note": "2026-05-04 광고 연동 정책, 13세 미만 보상형 금지·업종 제한·자동 거래 미사용(맥락 광고만), 게재 5영업일 전 등록, 노출 추적 API, 수익 배분 2027-03-01(12-04 갱신)"
+  },
+  {
+   "n": 10,
+   "title": "Ads Manager Updates: Home + Search Combined, New Benchmarks and Sunsetting the Classic Flow (DevForum)",
+   "url": "https://devforum.roblox.com/t/ads-manager-updates-home-search-combined-new-benchmarks-and-sunsetting-the-classic-flow/4084863",
+   "kind": "company",
+   "date": "2025-11-20",
+   "note": "홈·검색 한 캠페인, 검색 캠페인 플레이 비율 271% 증가(초기 시험), 옛 화면 2026-01 종료·6~8주 이전 기간, 크레딧 최소 구매 1, 모바일 생성·CTR 보고"
+  },
+  {
+   "n": 11,
+   "title": "Ads Manager RDC Recap: Earnings, ROAS Reporting, & Incrementality (DevForum)",
+   "url": "https://devforum.roblox.com/t/ads-manager-rdc-recap-earnings-roas-reporting-incrementality/4909790",
+   "kind": "company",
+   "date": "2026-10-02",
+   "note": "수입 목표·ROAS 보고, 무작위 대조 시험 21개 캠페인"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Scales Video Ads, Partners with Google",
+   "url": "https://about.roblox.com/newsroom/2025/04/roblox-scales-video-ads-partners-with-google",
+   "kind": "company",
+   "date": "2025-04-01",
+   "note": "보상형 동영상, 구글 애드 매니저로 자동 거래·직접 판매, 측정 협력사(닐슨·칸타 등)"
+  },
+  {
+   "n": 13,
+   "title": "Q3: Roblox Boosts Revenue, Bets On AI Game Creation (MediaPost)",
+   "url": "https://www.mediapost.com/publications/article/419134/",
+   "kind": "news",
+   "date": "2026-11",
+   "note": "2026년 3분기 — 보상형 동영상 게임 20% 이상이 수입 10% 이상을 광고에서, 상위 100 게임 70% 이상 스폰서 광고"
+  },
+  {
+   "n": 14,
+   "title": "The Team Behind the Tech: Economy Group",
+   "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group",
+   "kind": "company",
+   "date": "2023-04-04",
+   "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"
+  },
+  {
+   "n": 15,
+   "title": "Google Ad Manager Help · How forecasting works",
+   "url": "https://support.google.com/admanager/answer/7649125",
+   "kind": "reference",
+   "note": "지난 기록 표본으로 가용 노출을 추정, 경쟁 예약과 겹치는 몫, 예측은 보장 아님·빈도 제한 시 과대 추정"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "장애 지휘 역할 분리, 상태 문서, 회고"
+  },
+  {
+   "n": 17,
+   "title": "IAB Tech Lab · OpenRTB",
+   "url": "https://iabtechlab.com/standards/openrtb/",
+   "kind": "reference",
+   "note": "자동 거래 입찰 요청·응답 업계 표준"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 20,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Careers · Principal Software Engineer, Ads User Experience",
+   "url": "https://careers.roblox.com/jobs/8201883",
+   "kind": "posting",
+   "date": "2026-09-29",
+   "note": "광고 사용자 경험 수석 엔지니어 — 기본급 $295,250~$345,040(이 공고와 같은 범위)"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Careers · Principal Machine Learning Infrastructure Engineer, Ads",
+   "url": "https://careers.roblox.com/jobs/8090079",
+   "kind": "posting",
+   "date": "2026-07-28",
+   "note": "광고 ML 인프라 수석 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 24,
+   "title": "개발 7년차, 매니저 1일차 (카미유 푸르니에, 한빛미디어 2020)",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "kind": "reference",
+   "note": "원서 The Manager's Path — 1:1·채용·성과 관리·팀장 역할"
+  },
+  {
+   "n": 25,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://dataintensive.net/",
+   "kind": "reference",
+   "note": "스트림 처리·정확히 한 번 처리·멱등성·늦게 도착하는 사건"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-ads-manager",
+   "title": "Roblox Creator Docs · Ads Manager",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/promotion/ads-manager",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 만드는 제품의 설명서 — 목표·예산·대상·보고·청구의 실제 규칙을 Ads Manager 업무 줄과 API 요건 줄에 맞춰 읽는다."
+  },
+  {
+   "id": "rbx-ads-api",
+   "title": "[Test] Ads Manager API Now on Open Cloud",
+   "by": "Roblox · DevForum · 2026",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/t/test-ads-manager-api-now-on-open-cloud/4766543",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "캠페인 수명 관리 API 의 실제 모양(micros·상태·차단 사유)과 첫 판에 빠진 것 — 캠페인 API 요건 줄."
+  },
+  {
+   "id": "rbx-immersive",
+   "title": "Roblox Creator Docs · Immersive ads",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/monetization/immersive-ads",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "크리에이터 광고 수입을 세는 규칙(노출 기준)과 지급일 — 크리에이터 수익 업무 줄."
+  },
+  {
+   "id": "rbx-rewarded",
+   "title": "Roblox Creator Docs · Rewarded video ads",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/promotion/rewarded-video-ads",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "크리에이터가 광고를 다는 코드와 수입 깔때기 지표 — 크리에이터 도구 쪽."
+  },
+  {
+   "id": "rbx-rdc-2026",
+   "title": "Ads Manager RDC Recap: Earnings, ROAS Reporting, & Incrementality",
+   "by": "Roblox · DevForum · 2026",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/t/ads-manager-rdc-recap-earnings-roas-reporting-incrementality/4909790",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "데이터 과학 팀과 같이 낸 보고·효과 측정 — 협업 업무 줄."
+  },
+  {
+   "id": "fournier-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "level": "입문",
+   "why": "1:1·채용·성과 관리·팀장의 역할을 한국어로 — 첫 업무 줄과 관리 경력 요건."
+  },
+  {
+   "id": "managers-path",
+   "title": "The Manager's Path",
+   "by": "Camille Fournier · O'Reilly · 2017",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/the-managers-path/9781491973882/",
+   "lang": "en",
+   "level": "실무",
+   "why": "같은 책 원서 — 팀장에서 여러 팀 관리로 넘어가는 장이 조직 조율 요건에 맞는다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "장애 대응·회고·출시 관리 장 — 개발 관행 요건과 개발 주기 업무 줄."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "심화",
+   "why": "스트림 집계·멱등성·늦게 오는 데이터 — 실시간 보고 설계와 크리에이터 지급 정확성."
+  },
+  {
+   "id": "gam-forecast",
+   "title": "Google Ad Manager Help · How forecasting works",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://support.google.com/admanager/answer/7649125",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "광고 노출 예측이 무엇을 입력으로 어떻게 추정하는지 — 예측 설계 업무 줄의 '보통 이런 것'."
+  },
+  {
+   "id": "openrtb",
+   "title": "IAB Tech Lab · OpenRTB",
+   "by": "IAB Tech Lab",
+   "kind": "doc",
+   "url": "https://iabtechlab.com/standards/openrtb/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자동 거래에서 오가는 입찰 요청·응답의 표준 — 광고 기술 스택 이해 요건."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "새 기능(AI 소재 등)을 냈을 때 무엇으로 성공을 재나 — 제품 주인처럼 생각하기 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스 광고 제품 지도 그리기",
+   "time": "1주",
+   "goal": "광고를 사는 길 셋과 크리에이터가 버는 길을 한 장으로 설명할 수 있다.",
+   "task": "Ads Manager·광고판·보상형·광고 정책 문서를 읽고 '광고주 → 캠페인 → 서빙 → 노출 → 크리에이터 지급' 흐름도와, 단계마다 누가 무엇을 바꿀 수 있는지 표를 만든다.",
+   "resources": [
+    "rbx-ads-manager",
+    "rbx-immersive",
+    "rbx-rewarded"
+   ]
+  },
+  {
+   "title": "캠페인 관리 API 직접 짜 보기",
+   "time": "2주",
+   "goal": "캠페인 수명(초안·심사·게재·멈춤·종료)과 수정 규칙을 지키는 API 를 만든다.",
+   "task": "가상 캠페인 서비스(Go 또는 C#)를 만들어 micros 예산·플라이트 겹침 검사·발행 뒤 목표 수정 금지를 구현하고, React 화면 하나가 같은 규칙을 쓰게 한다.",
+   "resources": [
+    "rbx-ads-api",
+    "openrtb"
+   ]
+  },
+  {
+   "title": "실시간 보고와 지급 정확성",
+   "time": "2주",
+   "goal": "늦게 오는 사건과 중복을 견디는 집계를 설계한다.",
+   "task": "가상 노출·플레이 사건 100만 건(일부 중복·일부 3일 지연)을 만들어 캠페인별 실시간 집계와 월말 크리에이터 지급액을 계산하고, 두 결과를 대사하는 검사를 짠다.",
+   "resources": [
+    "ddia-ko",
+    "gam-forecast"
+   ]
+  },
+  {
+   "title": "팀장 연습",
+   "time": "2주",
+   "goal": "채용·성과 관리·장애 대응을 문서로 설명할 수 있다.",
+   "task": "이 팀을 가정해 첫 90일 계획(채용할 자리, 1:1 주기, 당번 순번, 장애 회고 양식)을 한 쪽으로 쓰고, 성과 개선 계획 예시 하나를 만든다.",
+   "resources": [
+    "fournier-ko",
+    "managers-path",
+    "sre-book"
+   ]
+  },
+  {
+   "title": "AI 기능을 제품으로 재기",
+   "time": "1주",
+   "goal": "AI 소재·도우미 기능의 성공 기준을 정한다.",
+   "task": "'캠페인 문제 해결 도우미'를 가정해 성공 지표(문제 해결률·지원 문의 감소·클릭률)와 가드레일, 시험 설계를 한 쪽 제안서로 쓴다.",
+   "resources": [
+    "kohavi-ko",
+    "rbx-rdc-2026"
+   ]
+  }
+ ],
+ "caveat": "이 팀(Ads Experience) 자체의 기술 발표·블로그는 찾지 못했습니다. 회사의 광고 공지(DevForum 2025~2026, 뉴스룸 2025~2026)와 크리에이터 문서로 이 팀이 만드는 화면과 규칙을 보였고, 예측·실시간 보고·장애 대응의 내부 구조는 공개되지 않아 구글 애드 매니저 도움말·구글 SRE 책·클레프만 책으로 '보통 이런 것'을 보였습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 광고 조직의 수석(Principal) 엔지니어 공고 둘과 같은 범위이고, 신입 엔지니어(15만 3천)의 약 1.9~2.3배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [18]"
+   },
+   {
+    "label": "같은 회사 광고 사용자 경험 수석 엔지니어",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직 개인 기여자(IC) 수석 [21]"
+   },
+   {
+    "label": "같은 회사 광고 ML 인프라 수석 엔지니어",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직 [22]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [23]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [20]. 수석 엔지니어와 범위가 같다는 것은 이 팀장 자리가 회사 안에서 수석과 같은 높이로 매겨졌다는 뜻으로 읽힌다 {추론}. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [18]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [18]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [19]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}
