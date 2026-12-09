@@ -1,0 +1,984 @@
+{
+  "id": "roblox-economy-recommendations-principal-ds",
+  "company": "Roblox",
+  "role": "Principal Data Scientist, Economy Recommendations(경제 추천 수석 데이터 과학자)",
+  "team": "Data Science & Engineering · Economy Recommendations — 아바타 마켓플레이스·게임 안 상점 추천",
+  "jobs": [
+    "ats-greenhouse:roblox:8351343"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 안에서 물건이 팔리는 화면 — 아바타 아이템을 사고파는 **마켓플레이스**와 개발자가 게임 안에서 파는 상품 — 에서 **누구에게 어떤 아이템을 어떤 순서로 보여 줄지(후보 뽑기·순위)**를 정하고, 그 추천이 당장의 구매가 아니라 **오래가는 생태계 건강**을 올리는지를 재는 수석 데이터 과학자 자리입니다.[1]",
+    "env": "회사는 2025-12 개발자 상품을 사람마다 다른 순서로 돌려주는 API(Product Intelligence)를, 2026-06 그 API 로 도는 개인화 상점(Shop)을 냈고[2][3], 마켓플레이스의 편집자 추천 칸도 2025-11 개인화 추천으로 바꾸는 중입니다.[4] 2025년 Robux 판매(예약 매출)는 67억 9천만 달러입니다.[21] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "추천 모델을 만드는 사람이 아니라 **'무엇을 잘했다고 셀 것인가'를 정하고 재는 사람**에 가깝습니다. 인과 추론·실험 설계·두 면 시장 감각이 중심이고, 순위 시제품까지는 직접 만듭니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Set the Technical Direction: Lead the development of retrieval and ranking solutions that power the Economy recommendation engine and surfaces.",
+      "short": "마켓플레이스·게임 안 상점에서 아이템 후보를 뽑고(retrieval) 순서를 매기는(ranking) 방법의 기술 방향을 이끈다.",
+      "why": "공고는 이 자리가 아바타 마켓플레이스와 개발자가 만든 게임 안 경제, 여러 개의 **두 면 시장**(사는 사람과 만드는 사람이 만나는 시장)의 순위를 맡는다고 적었습니다.[1] 회사는 마켓플레이스의 매일 고르는 칸(Today's Picks)을 줄이고 그 자리를 아바타·아이템·감정 표현의 **개인화 추천**으로 바꾸겠다고 2025-11 에 밝혔고[4], 게임 안 상품을 사람마다 순위 매기는 API 와 개인화 상점도 냈습니다.[2][3] 이 '경제 추천 엔진과 화면들'이 바로 그것입니다.{추론}",
+      "actually": {
+        "intro": "회사가 공개한 경제 쪽 추천 화면입니다.",
+        "items": [
+          "**마켓플레이스 개인화** — 편집자가 고르던 칸을 개인화 추천으로 돌린다(미국·캐나다에서 먼저 시험).[4][5] 쇼핑객의 60% 가 한 번에 둘 이상을 사서 '옷 한 벌' 묶음 추천이 중요하다고 회사가 밝혔다.[6]",
+          "**게임 안 상품 순위** — `RankProductsAsync` 는 개발자가 넘긴 상품 목록을 그 사람에게 맞는 순서로, `RecommendTopProductsAsync` 는 그 사람이 살 가능성이 큰 상품을 50개까지 돌려준다. 가격·구매 기록·그 게임에서의 행동을 신호로 쓴다.[2]",
+          "**Shop** — 모든 게임에 붙는 개인화 상점(Top Picks·카테고리·검색·Robux 묶음). 플랫폼 전체 신호와 그 게임의 신호를 합친다고 적었다.[3]",
+          "**두 단계** — 수백만 개에서 수백 개로 줄이는 후보 뽑기, 그 위에 무거운 모델로 확률을 매기는 순위. 홈 게임 추천도 이 두 단계라고 회사가 공개했다.[12][19]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "경제 추천 한 번이 지나는 단계(보통의 구조 — 홈 추천은 앞 두 단계를 공개했다[12])",
+          "steps": [
+            "후보 뽑기 · 아이템 수백만 → 수백",
+            "순위 · 구매·착용·재방문 확률",
+            "목적 함수 · 단기 구매와 장기 건강을 한 점수로",
+            "재정렬 · 새 제작자·다양성·가격대",
+            "측정 · A/B·장기 효과 추정 → 다시 목적 함수로"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "모델을 실서비스에 올리는 일은 ML 엔지니어가 맡는다고 공고 넷째 줄이 적었습니다.[1] 이 자리는 **어떤 후보·순위 방식이 맞는지 근거와 시제품으로 방향을 정하는** 데까지입니다. 최소선은 두 단계 추천을 직접 짜 보고 각 단계를 어떤 오프라인 지표(재현율·NDCG)와 온라인 지표로 판정할지 설명하는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        12,
+        19
+      ],
+      "study": [
+        "rbx-product-intelligence",
+        "google-recsys",
+        "youtube-dnn"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Measure Long-Term Impact: Build rigorous measurement and causal inference solutions to enable ranking models to optimize for long-term ecosystem\nhealth, creator growth, and platform economics rather than just short-term conversion.",
+      "short": "순위 모델이 당장의 구매가 아니라 생태계 건강·제작자 성장·플랫폼 경제를 올리게, 장기 효과를 재는 인과 추론 방법을 만든다.",
+      "why": "구매 전환만 올리면 이미 잘 팔리는 싼 아이템만 위로 가고, 새 제작자는 노출을 못 받습니다.{추론} 회사 홈 추천도 2026-06 에 7일 대리 지표에서 **28일 재방문**으로 목표를 바꿨다고 밝혔습니다.[11] 경제 담당 부사장은 회사 경제를 'GDP(연간 예약 매출)'와 제작자 수입·중앙값으로 본다고 적었고[7], 이것이 공고의 '플랫폼 경제·제작자 성장'의 숫자입니다.{추론}",
+      "actually": {
+        "items": [
+          "**장기 결과를 못 기다리는 문제** — 실험은 2~4주인데 알고 싶은 건 몇 달 뒤 지출·재방문이다. 단기 지표 여럿으로 장기 결과를 예측해 그 예측값으로 실험을 판정하는 **대리 지수(surrogate index)**가 표준 방법이다.[17]",
+          "**두 면 시장의 간섭** — 사는 사람을 반으로 나눠 A/B 를 하면 두 쪽이 같은 재고·같은 제작자를 나눠 써서 효과가 부풀거나 줄어든다. 수요가 빠듯한지 공급이 빠듯한지에 따라 어느 쪽을 나눌지 달라진다.[16]",
+          "**잡음 줄이기** — 지출은 소수가 많이 쓰는 꼴이라 분산이 크다. 실험 전 지출로 보정하는 CUPED 로 같은 기간에 더 작은 효과를 잡는다.[18]",
+          "**장기 대조군(holdout)** — 새 순위를 받지 않는 작은 무리를 몇 달 남겨 두어 누적 효과를 잰다.[15]",
+          "**지표 위계** — 하나의 종합 목표(OEC)와, 넘으면 안 되는 가드레일(예: 제작자 수입 중앙값·환불률)을 나눈다.[15] 회사 실험 도구도 플레이 시간 -10%·ARPU -20% 같은 '초기 피해' 문턱을 둔다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 세 아이템, 무엇을 세느냐로 순서가 뒤집힌다(가상 숫자)",
+          "body": "구매 전환만 보면 네온 모자가 1등이지만, '산 뒤 28일에도 입고 있나'를 곱하면 기본 의상 묶음이 1등이 됩니다. 어느 쪽이 생태계에 좋은지 재는 것이 이 줄의 일입니다.{추론}",
+          "lang": "python",
+          "code": "items = {\"neon_hat\": (0.20, 0.10), \"starter_outfit\": (0.12, 0.45), \"limited_ugc\": (0.08, 0.30)}\n# (구매 전환율, 산 사람이 28일 뒤에도 그 아이템을 입고 있는 비율)\nshort = {k: cv for k, (cv, keep) in items.items()}\nlong = {k: round(cv * keep, 3) for k, (cv, keep) in items.items()}\nprint(\"conversion_only\", sorted(short, key=short.get, reverse=True), short)\nprint(\"still_wearing_28d\", sorted(long, key=long.get, reverse=True), long)\n# conversion_only ['neon_hat', 'starter_outfit', 'limited_ugc'] {'neon_hat': 0.2, 'starter_outfit': 0.12, 'limited_ugc': 0.08}\n# still_wearing_28d ['starter_outfit', 'limited_ugc', 'neon_hat'] {'neon_hat': 0.02, 'starter_outfit': 0.054, 'limited_ugc': 0.024}"
+        },
+        {
+          "title": "대리 지수 — 7일 결과로 90일 지출을 미리 본다(가상 데이터)",
+          "body": "과거 사용자로 '7일 구매 횟수·7일 접속 일수 → 90일 지출' 회귀를 맞춘 뒤, 7일만 지난 실험의 두 안에 적용합니다. A 는 구매를 늘렸지만 접속을 줄여 90일 예측은 B 가 높습니다. 실제로는 이 예측이 맞으려면 '단기 지표가 장기 결과를 다 설명한다'는 가정이 필요합니다.[17]",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(1)\nn = 50000\nbuy7 = rng.poisson(1.0, n); days7 = rng.integers(0, 8, n)\nspend90 = 20 * buy7 + 15 * days7 + rng.normal(0, 30, n)\nX = np.c_[np.ones(n), buy7, days7]\ncoef, *_ = np.linalg.lstsq(X, spend90, rcond=None)\nprint(\"surrogate_model\", np.round(coef, 1))\na = np.array([1.0, 1.3, 3.6]); b = np.array([1.0, 1.0, 4.4])\nprint(\"pred_90d_A\", round(float(a @ coef), 1), \"pred_90d_B\", round(float(b @ coef), 1))\n# surrogate_model [-0.2 20.  15. ]\n# pred_90d_A 79.9 pred_90d_B 85.9"
+        }
+      ],
+      "how_far": "무엇을 '건강'으로 볼지(목표 지표)는 제품·경제 리더와 같이 정하고, 이 자리는 **그 목표를 계산 가능한 숫자로 만들고 순위 모델이 그 숫자를 따라가게** 합니다.[1] 최소선은 대리 지수·장기 대조군·두 면 시장 실험 중 언제 무엇을 쓸지와 각각의 가정을 설명하는 것입니다.{추론}",
+      "refs": [
+        1,
+        7,
+        11,
+        13,
+        15,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "surrogate-index",
+        "johari",
+        "kohavi-ko",
+        "ms-variance",
+        "rbx-optimizing"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive Strategy: Partner with product and engineering leaders as a primary scientific advocate, providing unbiased measurement and insights to accelerate innovation and strategic prioritization.",
+      "short": "제품·엔지니어링 리더 옆에서 '치우치지 않은 측정'으로 무엇을 먼저 할지 정하게 돕는 과학 쪽 대표가 된다.",
+      "why": "경제 조직은 마켓플레이스·광고·개발자 수익화·결제와 사기 네 갈래로 나뉘어 있고[8], 한 화면의 추천 변경이 다른 갈래의 숫자를 움직입니다.{추론} 회사 Shop 공지는 한 게임의 사용자당 지출이 5% 넘게 늘었다는 사례 하나만 실었는데[3], 이런 숫자를 대조군·기간·표본과 함께 다시 재 주는 사람이 'unbiased measurement' 입니다.{추론}",
+      "actually": {
+        "items": [
+          "**우선순위 근거** — '묶음 추천 vs 가격대 다양화 vs 새 제작자 노출' 중 어디에 먼저 투자할지 효과 크기·불확실성으로 비교한다.{추론}",
+          "**사후 검증** — 출시 사례 숫자가 선택 편향(잘 되는 게임만 먼저 켬)에 기대고 있지 않은지 본다.[15]",
+          "**과학 쪽 대표** — 실험 판정 기준(유의성·최소 검출 효과)을 미리 정해 두고 결과가 마음에 안 들어도 그대로 보고한다. 회사 실험 도구도 신뢰 구간이 0 을 지나면 판정하지 말라고 적었다.[13][15]"
+        ]
+      },
+      "how_far": "결정은 제품 리더가 합니다. 이 자리는 **결정에 쓸 숫자의 신뢰도를 책임지는** 사람입니다.{추론}",
+      "refs": [
+        3,
+        8,
+        13,
+        15
+      ],
+      "study": [
+        "kohavi-ko",
+        "facure-ko",
+        "rbx-vision"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Prototype & Productize: Develop ranking prototypes to demonstrate what is possible, and partner closely with ML Engineering (MLE) to productize these solutions at scale.",
+      "short": "순위 시제품을 직접 만들어 가능성을 보이고, ML 엔지니어와 함께 대규모 실서비스로 옮긴다.",
+      "why": "같은 경제 영역에 ML 엔지니어 쪽 최상위 자리(Distinguished Engineer, ML - Economy)가 따로 있어 학습·서빙 인프라는 그쪽이 맡습니다.[29] 회사 ML 인프라는 추론 파이프라인 약 250개, 하루 700억 건을 내주는 피처 스토어 위에서 돕니다.[10] 데이터 과학자의 시제품이 이 위로 옮겨질 수 있게 처음부터 같은 피처·같은 지표로 만드는 것이 관건입니다.{추론}",
+      "actually": {
+        "items": [
+          "**시제품** — 과거 로그로 새 순위(예: 구매 확률 × 장기 착용 확률)를 오프라인에서 재생해 NDCG·예상 수입을 기존 순위와 견준다.{추론}",
+          "**반사실 평가** — 기록에 없는 순서를 보여 줬다면 어땠을지 로그만으로 추정한다. 회사 개인화 팀이 이 방법을 쓴다고 밝혔다.[9]",
+          "**LLM 특성** — 회사 연구진은 LLM 으로 게임 특성을 만들어 재정렬해 NDCG@10 을 4.90% 올린 논문을 냈다.[20] 제목·설명이 들쭉날쭉한 아바타 아이템에도 같은 생각을 시제품으로 시험해 볼 수 있다.{추론}",
+          "**넘겨주기** — 시제품 코드·피처 정의·온라인 실험 계획을 묶어 MLE 에 넘기고 같이 A/B 를 설계한다.{추론}"
+        ]
+      },
+      "how_far": "파이썬으로 데이터 → 모델 → 오프라인 평가까지 혼자 끝내는 수준이 최소선이고, 실서비스 지연·비용 맞추기는 MLE 몫입니다.[1]",
+      "refs": [
+        1,
+        9,
+        10,
+        20,
+        29
+      ],
+      "study": [
+        "rbx-personalization",
+        "rbx-llm-rerank",
+        "huyen-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Elevate the Team: Mentor and grow other data scientists on the team, create a culture of scientific excellence, and drive alignment on the long-term technical direction of the Economy space.",
+      "short": "팀의 다른 데이터 과학자를 키우고, 엄밀한 과학 문화를 만들고, 경제 영역의 장기 기술 방향을 맞춘다.",
+      "why": "수석(Principal)은 관리자 대신 기술로 팀을 이끄는 개인 기여자 급입니다 — 같은 회사 Creator 수석 데이터 과학자 공고도 옆 데이터 과학 일의 수준을 끌어올리는 것을 기대했습니다.[25] 관리자 아닌 리더의 일(방향 문서·검토·사람 키우기)은 스태프 엔지니어 안내서가 다룹니다.[28]",
+      "actually": {
+        "items": [
+          "분석·실험 설계 검토 — 대조군·검정력·간섭을 실험 전에 같이 본다.[15]",
+          "재사용할 측정 도구(대리 지수 모델·장기 대조군 대시보드)를 팀 공용으로 만든다.{추론}",
+          "경제 영역 1~2년 측정·순위 로드맵 문서를 쓰고 여러 팀의 동의를 받는다.[28]"
+        ]
+      },
+      "refs": [
+        15,
+        25,
+        28
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of industry or research experience in Data Science, Economics, or ML Engineering, specifically within large-scale recommendation systems, pricing, or UGC content platforms.",
+      "short": "대규모 추천·가격·사용자 제작 콘텐츠(UGC) 플랫폼에서 데이터 과학·경제학·ML 엔지니어링 8년 이상.",
+      "why": "업무가 추천(순위)·경제(가격·제작자 수입)·UGC(로블록스 아이템은 대부분 제작자가 만든다)의 교차점이라 셋 중 하나 이상의 실전 경력을 요구합니다.[1] 회사 개발자 상점에는 이미 사용자 무리마다 다른 가격을 시험해 매출이 늘 때만 적용하는 가격 시험이 있습니다.[14]",
+      "level": {
+        "basic": "추천 또는 가격 실험을 직접 설계·분석해 결과를 제품에 반영해 봤다.",
+        "work": "수백만 사용자 규모에서 추천 목적 함수나 가격 정책을 바꾸고 그 효과를 인과적으로 재 봤다.",
+        "team": "두 면 시장(구매자·판매자)에서 양쪽 지표를 함께 놓고 여러 해 동안 순위·가격 결정을 이끈 기록."
+      },
+      "how_far": "가장 가까운 경력은 커머스 마켓플레이스·광고·콘텐츠 플랫폼의 추천 또는 가격팀입니다.{추론} 셋 다 필요하진 않고 'or' 입니다.[1]",
+      "refs": [
+        1,
+        14
+      ],
+      "study": [
+        "google-recsys",
+        "rbx-price-opt",
+        "johari"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep Methodological Expertise in quantitative methodologies, causal inference (observational and experimental), and modern data stack tools (Python,\nR, SQL, Hive, Spark, Airflow), along with a deep theoretical and practical understanding of Deep Learning.",
+      "short": "실험·관찰 데이터 인과 추론, 파이썬·R·SQL·Hive·Spark·Airflow, 그리고 딥러닝의 이론과 실무를 깊이.",
+      "why": "추천 효과를 재려면 실험(A/B)이 기본이지만 마켓플레이스처럼 실험이 간섭으로 치우치거나 아예 못 나누는 경우(정책 변경 등)가 있어 관찰 데이터 인과 추론(이중차분·합성 대조 등)도 필요합니다.[16] 같은 회사 데이터 플랫폼은 Spark·Hive·Airflow 위에서 돕니다.[25] 딥러닝은 순위 모델 자체가 신경망이라 시제품을 만들려면 필요합니다.[9]",
+      "level": {
+        "basic": "A/B 결과를 신뢰 구간으로 판정하고, SQL·파이썬(pandas)으로 사용자 단위 지표를 만든다.",
+        "work": "CUPED·이중차분·합성 대조·도구변수 중 맞는 것을 골라 쓰고, Spark 로 수억 행 로그를 집계해 Airflow 로 매일 돌린다.",
+        "team": "두 면 시장 간섭·장기 대리 지수·반사실 순위 평가까지 다루고, PyTorch 로 순위 모델 시제품을 만든다."
+      },
+      "examples": [
+        {
+          "title": "CUPED — 실험 전 지출로 잡음을 줄인다(가상 데이터)",
+          "body": "실제 효과 +3 Robux 를 심은 실험입니다. 실험 전 4주 지출로 보정하면 표준오차가 0.97 → 0.57 로 줄어 분산이 66% 줄었습니다.[18]",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(7)\nn = 20000\npre = rng.gamma(2.0, 50, n)\ntreat = rng.integers(0, 2, n)\npost = 0.8 * pre + rng.normal(0, 40, n) + 3 * treat\nnaive = post[treat == 1].mean() - post[treat == 0].mean()\ntheta = np.cov(post, pre)[0, 1] / pre.var(ddof=1)\nadj = post - theta * (pre - pre.mean())\ncuped = adj[treat == 1].mean() - adj[treat == 0].mean()\nse = lambda y: np.sqrt(y[treat == 1].var() / (treat == 1).sum() + y[treat == 0].var() / (treat == 0).sum())\nprint(\"naive\", round(naive, 2), \"se\", round(se(post), 2))\nprint(\"cuped\", round(cuped, 2), \"se\", round(se(adj), 2))\nprint(\"variance_reduction\", f\"{1 - se(adj)**2 / se(post)**2:.0%}\")\n# naive 2.72 se 0.97\n# cuped 2.91 se 0.57\n# variance_reduction 66%"
+        }
+      ],
+      "refs": [
+        9,
+        16,
+        18,
+        25
+      ],
+      "study": [
+        "facure-ko",
+        "mixtape",
+        "ms-variance",
+        "learning-spark-ko",
+        "airflow-book",
+        "d2l-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Marketplace Intuition with a proven track record of working with large-scale transactional or platform data to analyze micro-level user behavior and isolate its impact on long-term outcomes and platform health.",
+      "short": "대규모 거래·플랫폼 데이터에서 개인 행동 하나하나를 보고, 그것이 장기 결과와 플랫폼 건강에 주는 영향만 떼어 내 본 실적.",
+      "why": "로블록스 경제는 2022년 가상 거래 32억 건, 제작자 수입 중앙값 50 Robux 대 평균 1만 3,500 Robux 처럼 소수에 쏠린 시장입니다.[7] 평균만 보면 큰 제작자 몇이 숫자를 정하므로, 개인 단위 행동에서 효과를 떼어 내야 '건강'이 보입니다.{추론}",
+      "actually": {
+        "items": [
+          "**미시 행동** — 아이템 상세를 본 뒤 입어 보기 → 구매 → 착용 유지까지 한 사람의 흐름을 잇는다.{추론}",
+          "**효과 떼어 내기** — '추천으로 산 사람은 오래 남는다'는 상관을, 원래 오래 남을 사람이 추천을 더 받았을 가능성과 분리한다(성향 점수·도구변수 등).[17]",
+          "**건강 지표** — 지출의 몇 %가 상위 1% 제작자에게 가나, 신규 제작자 첫 판매까지 걸린 날, 가격 하한 근처 아이템 비율.{추론} 마켓플레이스는 가격 하한 위의 아이템과 3D 레이어드 옷을 편집 추천에서 우선한다고 적었다.[5]",
+          "**네트워크 효과** — 친구가 입은 아이템을 사는 일처럼 효과가 사람 사이로 번지면 일반 A/B 가 치우친다.[30]"
+        ]
+      },
+      "refs": [
+        5,
+        7,
+        17,
+        30
+      ],
+      "study": [
+        "rbx-vision",
+        "the-effect",
+        "ugander"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Executive Communication & Leadership skills to distill high-dimensional problems into succinct, actionable narratives for non-technical executive\naudiences. You are a systems thinker and a deep collaborator who can initiate and facilitate challenging technical decisions across multiple teams.",
+      "short": "변수 많은 문제를 비기술 임원이 바로 결정할 짧은 이야기로 줄이고, 여러 팀에 걸친 어려운 결정을 먼저 꺼내 이끄는 능력.",
+      "why": "'구매 전환 2% 를 내주고 제작자 다양성을 얼마 얻나' 같은 맞바꿈은 결국 임원이 정합니다.{추론} 공고 소개도 모호한 사업·정책 질문을 정량 틀로 바꿔 '큰 결정'에 직접 영향을 주는 자리라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "결론 한 줄 → 근거 숫자 셋 → 선택지와 대가 → 권고 순으로 한 쪽에 쓴다.[31]",
+          "여러 팀이 걸린 결정은 선택지·비용·위험을 적은 결정 문서를 돌려 반대 의견을 받는다.[28]"
+        ]
+      },
+      "refs": [
+        1,
+        28,
+        31
+      ],
+      "study": [
+        "swd",
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "An Advanced Degree (Master’s or PhD) in Economics, Econometrics, Quantitative Finance, Statistics, Operations Research, Physics, Computer Science, or a related quantitative field.",
+      "short": "경제학·계량경제·금융공학·통계·OR·물리·컴퓨터과학 등 정량 분야 석사 또는 박사.",
+      "why": "인과 추론·실험 설계·두 면 시장 이론은 석·박사 과정(계량경제·통계)에서 깊이 다루는 내용이라 학위를 요건으로 둔 것으로 보입니다.{추론} 같은 회사 Creator 수석 데이터 과학자 공고는 학사부터 받았는데[25], 이 자리는 석사 이상을 적었습니다.[1]",
+      "how_far": "공고 머리에 'at least some of'(일부만 있어도)라고 적어, 학위가 없더라도 다른 요건이 강하면 지원할 여지는 있습니다.[1]",
+      "refs": [
+        1,
+        25
+      ],
+      "study": [
+        "mhe"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below. The actual base pay is\ndependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market\ndemand. Therefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be\nmodified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[24] 범위는 연 32만 2,820 ~ 37만 3,680달러입니다.[1]",
+      "how_far": "실제 기본급은 이 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        24
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "추천·가격 실험의 효과를 '정말 그것 때문인가'까지 파고드는 사람[1]",
+      "구매자와 판매자 양쪽 숫자를 같이 놓고 맞바꿈을 설명하는 걸 즐기는 사람[16]",
+      "모델을 직접 짜서 시제품을 보이되 실서비스는 MLE 와 나눠 맡는 방식이 편한 사람[1]",
+      "계량경제·통계 석·박사 배경으로 산업 데이터를 다뤄 온 사람[1]"
+    ],
+    "hard": [
+      "8년 이상·석사 이상·수석급 리더십 — 문턱이 높다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "경제 추천의 실제 모델·목적 함수는 공개되지 않아, 회사 공지와 다른 곳의 공개 논문으로 짐작할 수밖에 없다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "마켓플레이스 순위를 바꾼 실험이 4주 만에 끝납니다. 6개월 뒤 제작자 생태계에 좋은지 어떻게 판단하겠어요?",
+      "a": "대리 지수와 그 가정, 장기 대조군.[15][17]"
+    },
+    {
+      "q": "구매자를 반으로 나눠 새 순위를 시험했더니 매출 +4% 입니다. 전체에 켜도 +4% 일까요?",
+      "a": "두 면 시장 간섭 — 같은 재고·같은 제작자를 두 무리가 나눠 썼다.[16]"
+    },
+    {
+      "q": "한 게임에서 Shop 을 켰더니 사용자당 지출이 5% 늘었습니다. 이 숫자를 어떻게 검증하겠어요?",
+      "a": "회사 공지의 사례[3] — 대조군·켠 시점·선택 편향, 실험 도구의 판정 기준.[13][15]"
+    },
+    {
+      "q": "구매 전환과 제작자 다양성이 맞부딪칩니다. 목적 함수에 어떻게 넣고 임원에게 어떻게 설명하겠어요?",
+      "a": "가드레일 지표와 맞바꿈 곡선, 한 쪽 요약.[15][31]"
+    },
+    {
+      "q": "지출 지표의 분산이 너무 커서 실험이 끝나지 않습니다. 무엇을 하겠어요?",
+      "a": "CUPED·비율 지표·이상값 처리.[18]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Data Scientist, Economy Recommendations",
+      "url": "https://careers.roblox.com/jobs/8351343",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Data Science & Engineering 소개, 아바타 마켓플레이스·게임 안 경제의 순위, 일일 사용자 1억 명 이상·제작자 수백만, 업무 5줄·요건 5줄('at least some of'), 샌머테이오 기본급 $322,820~$373,680, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "Personalize Recommended Passes and Developer Products In Your Experience With Product Intelligence APIs (DevForum)",
+      "url": "https://devforum.roblox.com/t/4115619",
+      "kind": "company",
+      "date": "2025-12-04",
+      "note": "회사 공지 — RankProductsAsync(넘긴 상품을 개인화 순서로)·RecommendTopProductsAsync(살 가능성 큰 상품 최대 50개), 신호는 가격·구매 기록·게임 안 행동, 효과 측정은 실험 도구로, 사람마다 다른 가격은 아님"
+    },
+    {
+      "n": 3,
+      "title": "Introducing Shop: A Personalized In-Game Storefront (DevForum)",
+      "url": "https://devforum.roblox.com/t/4701505",
+      "kind": "company",
+      "date": "2026-06-24",
+      "note": "회사 공지 — Product Intelligence API 로 도는 개인화 상점(Top Picks·카테고리·검색·Robux), 플랫폼 신호 + 게임 신호, 2026-07-07 배포 시작, 한 게임 사용자당 Robux 지출 5% 넘게 증가(방법·대조군 표기 없음)"
+    },
+    {
+      "n": 4,
+      "title": "Evolving Today's Picks in Marketplace (DevForum)",
+      "url": "https://devforum.roblox.com/t/evolving-today%E2%80%99s-picks-in-marketplace/4063692",
+      "kind": "company",
+      "date": "2025-11-11",
+      "note": "편집자 추천 칸을 줄이고 아바타·아이템·감정 표현 개인화 추천으로 바꿈, 미국·캐나다에서 시험, 수치 없음"
+    },
+    {
+      "n": 5,
+      "title": "Introducing Today's Picks on Marketplace (DevForum)",
+      "url": "https://devforum.roblox.com/t/introducing-today%E2%80%99s-picks-on-marketplace/3042725",
+      "kind": "company",
+      "date": "2024-06-27",
+      "note": "편집자 + 마켓플레이스 추천 시스템, 가격 하한 위 아이템·3D 레이어드 옷 우선, 시험 중엔 모두 같은 아이템"
+    },
+    {
+      "n": 6,
+      "title": "Making Creation and Expression Easier for Anyone In Marketplace",
+      "url": "https://about.roblox.com/newsroom/2024/04/making-creation-and-expression-easier-for-anyone-on-marketplace",
+      "kind": "company",
+      "date": "2024-04-15",
+      "note": "경제 담당 부사장 글 — AI 로 쇼핑객마다 다른 아이템(계획), 옷 묶음, 60% 가 둘 이상 구매"
+    },
+    {
+      "n": 7,
+      "title": "Our Vision for the Roblox Economy",
+      "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy",
+      "kind": "company",
+      "date": "2023-07",
+      "note": "경제 담당 부사장 글 — GDP=연간 예약 매출, 2022년 가상 거래 32억 건, 제작자 수입 중앙값 50 Robux·평균 13,500"
+    },
+    {
+      "n": 8,
+      "title": "The Team Behind the Tech: Economy Group",
+      "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group",
+      "kind": "company",
+      "date": "2023-04-04",
+      "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"
+    },
+    {
+      "n": 9,
+      "title": "Inside the Tech – Solving for Personalization on Roblox",
+      "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+      "kind": "company",
+      "date": "2023-09-26",
+      "note": "개인화 팀 인터뷰 — 시퀀스 모델링·자기지도 학습·반사실 평가, LLM 서빙 비용 때문에 자체 모델"
+    },
+    {
+      "n": 10,
+      "title": "Running AI Inference at Scale in the Hybrid Cloud",
+      "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+      "kind": "company",
+      "date": "2024-09-17",
+      "note": "추론 파이프라인 약 250개, Feast 기반 피처 스토어 하루 700억 건 제공 P99 50ms"
+    },
+    {
+      "n": 11,
+      "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+      "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+      "kind": "company",
+      "date": "2026-06-15",
+      "note": "홈 추천 목표를 7일 대리 지표에서 28일 장기 유지로"
+    },
+    {
+      "n": 12,
+      "title": "Roblox Creator Docs · Discovery",
+      "url": "https://create.roblox.com/docs/discovery",
+      "kind": "company",
+      "note": "홈 추천 2단계(후보 → 순위)와 신호"
+    },
+    {
+      "n": 13,
+      "title": "Roblox Creator Docs · Experiments",
+      "url": "https://create.roblox.com/docs/production/experiments",
+      "kind": "company",
+      "note": "개발자용 A/B 도구 — 14~60일, D1·D7 잔존·ARPU·ARPPU·결제 전환, 초기 피해 문턱(플레이 시간 -10%·ARPU -20%·결제 전환 -20%), 신뢰 구간이 0 을 지나면 판정 보류, 새로움 효과 주의"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Creator Docs · Price optimization",
+      "url": "https://create.roblox.com/docs/production/monetization/price-optimization",
+      "kind": "company",
+      "note": "군마다 다른 가격·전환율 측정, 매출이 늘 때만 적용"
+    },
+    {
+      "n": 15,
+      "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+      "url": "https://experimentguide.com/",
+      "kind": "reference",
+      "note": "OEC·가드레일 지표·장기 효과·대조군 유지·실험 신뢰도"
+    },
+    {
+      "n": 16,
+      "title": "Johari, Li, Liskovich, Weintraub · Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+      "url": "https://arxiv.org/abs/2002.05670",
+      "kind": "reference",
+      "note": "양면 시장 실험의 간섭 편향 — 수요·공급 어느 쪽이 빠듯한지에 따라 배정 쪽 선택"
+    },
+    {
+      "n": 17,
+      "title": "Athey, Chetty, Imbens, Kang · The Surrogate Index",
+      "url": "https://arxiv.org/abs/1603.09326",
+      "kind": "reference",
+      "note": "여러 단기 지표로 장기 결과를 예측해 효과를 빨리 재는 방법과 그 가정"
+    },
+    {
+      "n": 18,
+      "title": "Microsoft Experimentation Platform · Deep Dive Into Variance Reduction",
+      "url": "https://www.microsoft.com/en-us/research/articles/deep-dive-into-variance-reduction/",
+      "kind": "reference",
+      "note": "실험 전 데이터로 분산을 줄이는 CUPED — 치우침 없이 분산만 줄인다"
+    },
+    {
+      "n": 19,
+      "title": "Covington, Adams, Sargin · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "kind": "reference",
+      "note": "후보 생성 + 순위 두 단계 구조의 대표 논문"
+    },
+    {
+      "n": 20,
+      "title": "Solving the Content Gap in Roblox Game Recommendations: LLM-Based Profile Generation and Reranking (arXiv 2502.06802)",
+      "url": "https://arxiv.org/abs/2502.06802",
+      "kind": "company",
+      "date": "2025-02-01",
+      "note": "로블록스 연구진 — LLM 으로 게임 특성 생성·재정렬, NDCG@10 +4.90%"
+    },
+    {
+      "n": 21,
+      "title": "Roblox Corporation Form 10-K (2025 회계연도)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "company",
+      "date": "2026-02-11",
+      "note": "예약 매출 67억 9천만 달러, 거의 모든 예약 매출이 가상 화폐 판매"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인, 같은 회사 다른 풀이에서 확인한 내용)"
+    },
+    {
+      "n": 23,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 24,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Principal Data Scientist, Creator",
+      "url": "https://careers.roblox.com/jobs/8301234",
+      "kind": "posting",
+      "note": "같은 회사 수석 데이터 과학자 — 기본급 $322,820~$373,680, 학사부터, 옆 데이터 과학 일의 수준을 끌어올리는 기술 리더십, Spark·Hive·Airflow"
+    },
+    {
+      "n": 26,
+      "title": "Roblox Careers · Senior Data Scientist, Monetary Policy",
+      "url": "https://careers.roblox.com/jobs/8240745",
+      "kind": "posting",
+      "note": "같은 경제 영역 시니어 데이터 과학자 — 기본급 $263,670~$322,820"
+    },
+    {
+      "n": 27,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    },
+    {
+      "n": 28,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track (2021)",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "관리자가 아닌 IC 리더의 일 — 기술 방향 문서·설계 검토·사람 키우기"
+    },
+    {
+      "n": 29,
+      "title": "Roblox Careers · Distinguished Engineer, Machine Learning - Economy",
+      "url": "https://careers.roblox.com/jobs/7332473",
+      "kind": "posting",
+      "note": "같은 경제 영역의 ML 엔지니어링 최상위 자리 — 개인화·순위·생성 모델과 학습·서빙 인프라"
+    },
+    {
+      "n": 30,
+      "title": "Ugander, Karrer, Backstrom, Kleinberg · Graph cluster randomization: network exposure to multiple universes (KDD 2013)",
+      "url": "https://arxiv.org/abs/1305.6979",
+      "kind": "reference",
+      "note": "친구 관계로 처치가 번지면 A/B 가 치우친다 — 그래프 묶음 배정"
+    },
+    {
+      "n": 31,
+      "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+      "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+      "kind": "reference",
+      "note": "숫자를 결론 먼저의 짧은 이야기와 그림 하나로 줄이는 법"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-product-intelligence",
+      "title": "Personalize Recommended Passes and Developer Products With Product Intelligence APIs",
+      "by": "Roblox · DevForum · 2025",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/4115619",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "이 팀이 맡는 '경제 추천'이 개발자에게 어떤 모습(순위 API·Top Picks)으로 나가는지 — 첫 업무 줄의 실제 화면."
+    },
+    {
+      "id": "rbx-optimizing",
+      "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "같은 회사가 7일 지표에서 28일 장기 유지로 목표를 바꾼 이유 — '단기 전환이 아니라 장기 건강' 줄의 가장 가까운 회사 사례."
+    },
+    {
+      "id": "rbx-personalization",
+      "title": "Inside the Tech – Solving for Personalization on Roblox",
+      "by": "Roblox · 2023",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사 개인화 팀의 모델·반사실 평가 방식 — 순위 시제품을 회사 방식에 맞추는 출발점."
+    },
+    {
+      "id": "rbx-vision",
+      "title": "Our Vision for the Roblox Economy",
+      "by": "Roblox · 2023",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 자기 경제를 어떤 숫자(GDP·제작자 몫·중앙값)로 보는지 — '생태계 건강' 지표를 정할 때의 출발점."
+    },
+    {
+      "id": "rbx-price-opt",
+      "title": "Roblox Creator Docs · Price optimization",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/production/monetization/price-optimization",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 이미 돌리는 가격 시험의 규칙 — 경력 요건의 'pricing' 이 이 회사에서 어떤 모습인지."
+    },
+    {
+      "id": "rbx-llm-rerank",
+      "title": "Solving the Content Gap in Roblox Game Recommendations (arXiv 2502.06802)",
+      "by": "Chen Wang 외 · Roblox · 2025",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2502.06802",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "회사 연구진의 재정렬 실험 설계·지표 — 순위 시제품을 어떻게 평가해 보이는지의 회사 쪽 예."
+    },
+    {
+      "id": "kohavi-ko",
+      "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+      "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+      "lang": "ko",
+      "level": "실무",
+      "why": "OEC·가드레일·장기 효과·대조군 유지를 한국어로 — 장기 측정과 '치우치지 않은 측정' 줄의 기본서."
+    },
+    {
+      "id": "facure-ko",
+      "title": "실무로 통하는 인과추론 with 파이썬",
+      "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+      "kind": "book",
+      "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+      "lang": "ko",
+      "level": "실무",
+      "why": "실험·관찰 데이터 인과 추론(성향 점수·이중차분·합성 대조)을 파이썬으로 — 방법론 요건의 'observational' 쪽."
+    },
+    {
+      "id": "mixtape",
+      "title": "Causal Inference: The Mixtape",
+      "by": "Scott Cunningham · Yale University Press · 2021",
+      "kind": "book",
+      "url": "https://mixtape.scunning.com/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이중차분·합성 대조·도구변수를 코드와 함께(웹판 무료) — 실험이 안 되는 정책 변경 효과 재기."
+    },
+    {
+      "id": "the-effect",
+      "title": "The Effect: An Introduction to Research Design and Causality",
+      "by": "Nick Huntington-Klein",
+      "kind": "book",
+      "url": "https://theeffectbook.net/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "개인 행동에서 효과만 떼어 내는 연구 설계를 가정부터 차근차근 — 마켓플레이스 직관 요건."
+    },
+    {
+      "id": "surrogate-index",
+      "title": "The Surrogate Index: Combining Short-Term Proxies to Estimate Long-Term Treatment Effects",
+      "by": "Susan Athey · Raj Chetty · Guido Imbens · Hyunseung Kang",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/1603.09326",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "짧은 실험으로 장기 효과를 재는 방법의 원전 — 'Measure Long-Term Impact' 줄의 핵심 도구."
+    },
+    {
+      "id": "johari",
+      "title": "Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+      "by": "Ramesh Johari · Hannah Li · Inessa Liskovich · Gabriel Y. Weintraub",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2002.05670",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "구매자·제작자 두 면 시장에서 A/B 가 왜 치우치나 — 이 팀 실험 설계의 가장 큰 함정."
+    },
+    {
+      "id": "ugander",
+      "title": "Graph cluster randomization: network exposure to multiple universes",
+      "by": "Johan Ugander 외 · KDD 2013",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/1305.6979",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "친구를 따라 사는 효과처럼 사람 사이로 번지는 실험을 묶음 배정으로 재는 법."
+    },
+    {
+      "id": "ms-variance",
+      "title": "Deep Dive Into Variance Reduction",
+      "by": "Microsoft Experimentation Platform",
+      "kind": "doc",
+      "url": "https://www.microsoft.com/en-us/research/articles/deep-dive-into-variance-reduction/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "CUPED 의 원리와 실무 주의점 — 분산 큰 지출 지표로 실험을 빨리 끝내는 법."
+    },
+    {
+      "id": "mhe",
+      "title": "Mostly Harmless Econometrics",
+      "by": "Joshua Angrist · Jörn-Steffen Pischke · Princeton University Press · 2009",
+      "kind": "book",
+      "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics",
+      "lang": "en",
+      "level": "심화",
+      "why": "계량경제 식별 전략의 표준서 — 석·박사 과정에서 다루는 인과 추론의 깊이를 가늠한다."
+    },
+    {
+      "id": "google-recsys",
+      "title": "Recommendation Systems (Google Machine Learning 과정)",
+      "by": "Google for Developers",
+      "kind": "course",
+      "url": "https://developers.google.com/machine-learning/recommendation",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "후보 생성·점수 매기기·재정렬 3단계와 임베딩 — retrieval·ranking 업무 줄의 출발점."
+    },
+    {
+      "id": "youtube-dnn",
+      "title": "Deep Neural Networks for YouTube Recommendations",
+      "by": "Paul Covington 외 · RecSys 2016",
+      "kind": "doc",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "후보 생성 → 순위 2단계 구조의 원전 — 기술 방향 줄의 뼈대."
+    },
+    {
+      "id": "huyen-ko",
+      "title": "머신러닝 시스템 설계",
+      "by": "칩 후옌 지음, 김대근·김영민 옮김 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "피처·평가·배포·모니터링을 한국어로 — 시제품을 MLE 에 넘길 때 같은 말을 쓰게 된다."
+    },
+    {
+      "id": "d2l-ko",
+      "title": "Dive into Deep Learning (D2L)",
+      "by": "Aston Zhang 외 · 무료 웹 교재",
+      "kind": "book",
+      "url": "https://d2l.ai/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "신경망 이론과 코드를 같이 — 요건의 '딥러닝 이론·실무'와 추천 시스템 장(행렬 분해·순서 모델)."
+    },
+    {
+      "id": "learning-spark-ko",
+      "title": "러닝 스파크 (개정판)",
+      "by": "쥘 S. 담지 외 · 박종영·이성수 옮김 · 제이펍",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20%EC%8A%A4%ED%8C%8C%ED%81%AC",
+      "lang": "ko",
+      "level": "실무",
+      "why": "Spark SQL·DataFrame 으로 수억 행 거래 로그를 사용자 단위 지표로 묶는 법 — 데이터 스택 요건."
+    },
+    {
+      "id": "airflow-book",
+      "title": "Apache Airflow 기반의 데이터 파이프라인",
+      "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+      "lang": "ko",
+      "level": "실무",
+      "why": "매일 도는 실험 지표·장기 대조군 집계를 DAG 로 — 데이터 스택 요건."
+    },
+    {
+      "id": "swd",
+      "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+      "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+      "kind": "book",
+      "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+      "lang": "en",
+      "level": "입문",
+      "why": "차원 많은 실험 결과를 임원용 한 줄·그림 하나로 줄이는 법 — 임원 소통 요건."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "심화",
+      "why": "권한 없이 여러 팀을 이끄는 수석의 일 — 팀 키우기·장기 방향 맞추기 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 경제 추천이 공개한 것 읽기",
+      "time": "1주",
+      "goal": "경제 추천 화면(마켓플레이스·게임 안 상점·Shop)과 회사가 쓰는 경제 지표를 한 장으로 설명할 수 있다.",
+      "task": "회사 공지·글 다섯 개에서 화면·신호·숫자(60% 묶음 구매·중앙값 50 Robux·5% 사례·28일 목표)를 모아 '경제 추천의 목표 지표 후보와 가드레일' 표를 만든다.",
+      "resources": [
+        "rbx-product-intelligence",
+        "rbx-vision",
+        "rbx-optimizing",
+        "rbx-price-opt"
+      ]
+    },
+    {
+      "title": "실험과 분산 줄이기",
+      "time": "2~3주",
+      "goal": "A/B 를 설계·판정하고 CUPED 로 검정력을 올릴 수 있다.",
+      "task": "가상 구매자 10만 명의 지출 데이터를 만들어 최소 검출 효과·표본 크기를 계산하고, CUPED 전후 표준오차를 비교해 '몇 주 만에 판정 가능한가' 표를 낸다.",
+      "resources": [
+        "kohavi-ko",
+        "ms-variance"
+      ]
+    },
+    {
+      "title": "관찰 데이터 인과 추론과 장기 효과",
+      "time": "3~4주",
+      "goal": "실험이 안 되는 변경을 이중차분·합성 대조로 재고, 대리 지수로 장기 효과를 미리 본다.",
+      "task": "가상 마켓플레이스에서 한 지역에만 새 순위를 켠 상황을 만들어 이중차분으로 효과를 재고, 7일 지표 → 90일 지출 대리 지수를 맞춰 실제 90일 효과와 얼마나 어긋나는지 확인한다.",
+      "resources": [
+        "facure-ko",
+        "mixtape",
+        "the-effect",
+        "surrogate-index"
+      ]
+    },
+    {
+      "title": "두 면 시장 순위 시제품",
+      "time": "3~4주",
+      "goal": "후보 뽑기 + 순위 시제품을 만들고, 구매자·제작자 양쪽 지표로 맞바꿈을 보인다.",
+      "task": "가상 아이템 2만 개·제작자 2천 명·구매 기록으로 두 탑 후보 + 순위 모델을 PyTorch 로 짜고, 목적 함수에 '신규 제작자 노출' 항을 넣었을 때 NDCG·예상 매출·제작자 수입 지니 계수가 어떻게 바뀌는지 곡선으로 그린다. 구매자만 나눈 모의 A/B 가 얼마나 치우치는지도 잰다.",
+      "resources": [
+        "google-recsys",
+        "youtube-dnn",
+        "d2l-ko",
+        "johari",
+        "rbx-llm-rerank"
+      ]
+    },
+    {
+      "title": "임원 보고와 방향 문서",
+      "time": "계속",
+      "goal": "위 결과를 비기술 임원이 결정할 한 쪽 문서와 1년 측정 로드맵으로 쓴다.",
+      "task": "4단계 곡선을 '결론 한 줄 · 숫자 셋 · 선택지와 대가 · 권고' 한 쪽으로 줄이고, 장기 대조군·대리 지수를 팀 공용 도구로 만드는 1년 계획을 쓴다.",
+      "resources": [
+        "swd",
+        "staffeng",
+        "huyen-ko"
+      ]
+    }
+  ],
+  "caveat": "Economy Recommendations 팀 자체의 발표·글은 찾지 못했습니다. 회사의 Product Intelligence API·Shop·마켓플레이스 추천 공지(2024~2026)·경제 비전 글·개인화 인터뷰·홈 추천 목표 변경 글로 이 자리가 맡을 화면과 목표를 보였고, 장기 효과 측정·두 면 시장 실험·분산 줄이기는 회사가 방법을 공개하지 않아 다른 곳의 공개 논문(대리 지수·양면 시장 실험·CUPED)으로 '보통 이런 것'을 보였습니다. Shop 공지의 5% 숫자는 방법·대조군이 적혀 있지 않은 사례 하나입니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 32만 2,820 ~ 37만 3,680달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 Creator 수석 데이터 과학자와 같은 범위, 경제 쪽 시니어 데이터 과학자의 상한이 이 자리의 하한이다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $322,820",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $373,680",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [22]"
+      },
+      {
+        "label": "같은 회사 Creator 수석 데이터 과학자",
+        "value": "연 $322,820 ~ $373,680",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 직급·같은 범위 [25]"
+      },
+      {
+        "label": "같은 회사 Monetary Policy 시니어 데이터 과학자",
+        "value": "연 $263,670 ~ $322,820",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 경제 영역, 한 단계 아래 직급 [26]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [27]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [24]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [22]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [22]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [23]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
