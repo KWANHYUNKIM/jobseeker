@@ -1,0 +1,956 @@
+{
+ "id": "spacex-ai-tutor-writing",
+ "company": "SpaceX",
+ "role": "AI 튜터 · 글쓰기 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946337002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Grok 이 쓴 글을 전문 작가의 눈으로 **읽고, 표시하고, 고쳐 쓰는** 자리입니다. 그렇게 만든 '좋은 글 / 덜 좋은 글' 판정과 고쳐 쓴 본보기가 Grok 을 다시 학습시키는 데이터가 됩니다.[1][10]",
+  "env": "SpaceX 의 AI 조직 SpaceXSI(옛 xAI) — Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 곳 — 의 Human Data 쪽입니다.[1][3] xAI 는 2025년 9월 범용 튜터 500명 이상을 줄이고 **전문 분야 튜터를 10배로** 늘리겠다고 했고[8], Grok 4.1(2025-11)에서 창작 글쓰기·감정 표현을 강화했다고 발표했습니다.[7]",
+  "oneline": "코드를 짜는 자리가 아니라 **글을 판정하는 원격 임시직(6개월, 시급 $35~$75)** 입니다. 개발자에게 닿는 문은 '기술 문서 작가' 전공 칸과, 이 데이터를 쓰는 Human Data 엔지니어 자리입니다.[1][3]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Use proprietary software to label, annotate, and refine AI-generated text for clarity, structure, engagement, and domain-specific accuracy",
+   "short": "회사 전용 화면에서 Grok 의 글에 점수·표시를 달고, 직접 고쳐 써서 '더 나은 답'을 만든다.",
+   "why": "언어 모델을 사람이 쓰기 좋게 만드는 표준 방법은 두 가지 데이터를 모으는 것입니다 — 사람이 직접 쓴 **본보기 답**(시연)과, 모델 답 여러 개를 **좋은 순서로 줄 세운 판정**(비교)입니다.[10] Grok 4.1 발표도 문체·성격·도움됨 같은 '정답이 하나로 정해지지 않는' 신호를 강화학습으로 최적화했다고 밝혔습니다.[7] 정답 채점기가 없는 글쓰기에서는 사람 전문가의 판정이 그 신호의 출발점입니다 {추론}.",
+   "actually": {
+    "intro": "공고 문장의 네 기준(명료함·구조·몰입·분야 정확성)을 일반적인 주석 작업으로 옮기면 이렇습니다. SpaceXSI 의 화면과 지침은 공개되지 않았습니다.",
+    "items": [
+     "**비교 판정** — 같은 요청에 대한 답 2개 이상을 나란히 보고 어느 쪽이 나은지, 얼마나 나은지 고른다. Meta 의 Llama 2 는 '훨씬 낫다·낫다·조금 낫다·거의 같다/모르겠다' 네 단계로 받았다.[11]",
+     "**순위 매기기** — InstructGPT 는 답 4~9개를 한 번에 줄 세우게 했다.[10]",
+     "**구간 표시** — 문장 단위로 '사실 오류·장황함·어색한 어조' 같은 꼬리표를 단다 {추론}.",
+     "**고쳐 쓰기** — 판정만 하지 않고, 기준에 맞는 본보기 답을 직접 써서 넘긴다. 이 본보기가 지도 학습(SFT) 데이터가 된다.[10]",
+     "**이유 적기** — 왜 그렇게 판정했는지 짧게 남긴다. 검수자(QA)가 되돌려 보낼지 정하는 근거가 된다.[5] {추론}"
+    ]
+   },
+   "how_far": "무엇을 '좋은 글'로 볼지는 지침(guideline)이 정하고, 튜터는 그 지침을 **일관되게** 적용하는 사람입니다. 같은 팀 관리자 공고는 '되돌려 보낸 비율(send-back rate)'을 핵심 지표로 적었습니다 — 튜터의 판정이 검수에서 얼마나 자주 반려되는지로 일을 잰다는 뜻입니다.[5]",
+   "refs": [
+    5,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "instructgpt",
+    "hf-rlhf",
+    "llama2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply your writing specialty (e.g., creative fiction, game writing, technical writing) to deliver high-quality curated data that improves Grok's writing, both generally and for specific audiences and use cases",
+   "short": "내 전공 분야(소설·게임·기술 문서 등)의 기준으로 '이 독자·이 용도에 맞는 글'의 본보기를 만든다.",
+   "why": "xAI 는 범용 튜터를 줄이면서 전문 튜터를 늘리겠다고 했습니다.[8] 같은 일을 xAI 시절에는 'Writing Specialist' 로 뽑았고, 분야를 소설·각본·의학·법률·기자 글 등 열 개 넘게 나눠 분야마다 다른 경력 문턱을 두었다는 보도가 있습니다.[9] 글은 독자에 따라 정답이 달라서 — 설치 안내서와 판타지 단편의 '좋음'은 다르다 — 분야 전문가의 판단이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**창작** — 요청한 분위기·시점·분량을 지켰나, 장면이 상투적이지 않나. Grok 4.1 발표는 'X 게시물을 써 달라'는 창작 요청의 전후 답을 견줘 보였다.[7]",
+     "**기술 문서** — 절차가 순서대로 따라 할 수 있나, 용어가 한 가지로 쓰였나, 독자가 개발자인지 일반 사용자인지에 맞췄나.[14]",
+     "**독자 맞추기** — 같은 내용을 초등학생용·전문가용으로 다시 쓰게 하는 과제 {추론}.",
+     "**바깥 점수판** — xAI 는 Creative Writing v3(글쓰기 요청 32개 × 3회, 루브릭 + 쌍대 비교)에서 Grok 4.1 Thinking 이 1721.9 점이라고 발표했다. 이 점수는 사람이 아니라 다른 언어 모델이 채점한다.[7][12]"
+    ]
+   },
+   "how_far": "'일반적으로'와 '특정 독자·용도' 둘 다라고 적었습니다 — 내 분야의 본보기를 만들되, 분야 밖 일반 글도 판정할 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    12,
+    14
+   ],
+   "study": [
+    "grok41",
+    "eqbench-cw",
+    "google-style"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with technical staff and other specialists to refine annotation guidelines, tools, and workflows",
+   "short": "판정 기준서·주석 화면·작업 순서가 헷갈리거나 틀린 곳을 엔지니어와 함께 고친다.",
+   "why": "같은 회사의 Human Data 엔지니어 공고는 주석 작업 흐름과 라벨링 화면을 설계·개선하고 튜터 팀과 엔지니어 사이를 잇는 일을 적었습니다.[3] 관리자 공고도 주석 지침·분류 체계·품질 검수 절차를 계속 다듬는 일을 맡깁니다.[5] 튜터는 그 지침을 매일 쓰는 사람이라 모호한 곳을 가장 먼저 봅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**애매한 사례 올리기** — 지침대로 하면 두 튜터가 다르게 판정할 사례를 모아 올린다 {추론}.",
+     "**일치도 재기** — 같은 답을 두 사람이 따로 판정해 얼마나 같은지 본다. InstructGPT 의 주석자끼리는 약 73% 일치했다.[10]",
+     "**기준 문장 고치기** — '간결하게'처럼 사람마다 달리 읽는 낱말을 '세 문장 안'처럼 바꾸는 제안 {추론}.",
+     "**도구 피드백** — 화면에서 반복되는 수고(복사·붙여넣기, 표시 단위)를 엔지니어에게 알린다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 튜터가 얼마나 같게 판정했나 — 코언 카파",
+     "body": "두 튜터가 같은 답 10개에 '통과·고침·버림'을 매겼습니다(가상). 7개가 같아도, 우연히 같을 몫(0.38)을 빼면 카파는 **0.52** 입니다 — 지침에 모호한 곳이 있다는 신호로 읽습니다. 같은 계산이 scikit-learn 에도 있습니다(직접 돌린 출력).[22]",
+     "lang": "python",
+     "code": "from collections import Counter\n\ndef cohen_kappa(a, b):\n    n = len(a)\n    po = sum(x == y for x, y in zip(a, b)) / n               # 실제로 같은 판정 비율\n    ca, cb = Counter(a), Counter(b)\n    pe = sum(ca[k] * cb[k] for k in set(a) | set(b)) / n**2  # 우연히 같을 비율\n    return po, pe, (po - pe) / (1 - pe)\n\nt1 = [\"통과\",\"통과\",\"고침\",\"고침\",\"버림\",\"통과\",\"고침\",\"통과\",\"버림\",\"고침\"]\nt2 = [\"통과\",\"고침\",\"고침\",\"고침\",\"버림\",\"통과\",\"통과\",\"통과\",\"고침\",\"고침\"]\npo, pe, k = cohen_kappa(t1, t2)\nprint(f\"일치율 {po:.2f}, 우연 일치 {pe:.2f}, kappa {k:.2f}\")\n# 일치율 0.70, 우연 일치 0.38, kappa 0.52"
+    }
+   ],
+   "how_far": "지침을 쓰고 정하는 것은 Human Data 엔지니어·매니저 몫이고[3][4], 튜터는 **구체적인 사례와 고칠 문장**을 들고 오는 쪽입니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    5,
+    10,
+    22
+   ],
+   "study": [
+    "sk-kappa",
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support other writing and non-writing projects as priorities shift",
+   "short": "우선순위가 바뀌면 글쓰기 밖의 데이터 작업에도 투입된다.",
+   "why": "xAI 는 2025년 9월 튜터 팀을 하룻밤 사이에 재편했고, 전문 튜터에게 글뿐 아니라 음성 녹음·영상 세션으로도 데이터를 받겠다고 했습니다.[8] 모델 팀의 필요가 바뀌면 데이터 일감도 바뀝니다.[3]",
+   "how_far": "공고는 어떤 '글쓰기 밖' 일인지 적지 않았습니다.[1] 다른 분야 튜터 공고의 일(사실 확인·근거 평가 등)로 옮겨 갈 수 있다고 보고 준비하는 편이 안전합니다.[2] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+   "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고'는 문구만이 아닙니다 — 2025년 9월 감원 때 통보 당일 시스템 접근이 끊겼고 급여는 계약 끝(11월 30일)까지 준다고 했다는 보도가 있습니다.[8]",
+   "how_far": "6개월 계약으로 계획하고, 지금 일을 그만두기 전에 연장 조건을 확인하는 편이 안전합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+   "short": "기간은 6개월. 연장·정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 시기에 올라온 인문학·의학 등 다른 AI 튜터 공고도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][25]",
+   "refs": [
+    2,
+    25
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+   "short": "원격 근무, 미국·영국·캐나다·호주에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "인문학 튜터 공고와 근무 국가가 같습니다.[2] 두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Native or CEFR C2 proficiency in English",
+   "short": "영어가 모국어이거나, 유럽 언어 기준(CEFR) 최상위 C2 — 원어민 작가 수준이어야 한다.",
+   "why": "판정 대상이 영어 글이고, 미묘한 어조·관용 표현의 차이를 가려야 하기 때문입니다 {추론}. CEFR 은 여섯 단계(A1~C2)이고 C2 는 듣고 읽는 거의 모든 것을 쉽게 이해하고, 복잡한 상황에서도 미세한 뜻 차이를 정확히 구별해 표현하는 단계입니다.[13]",
+   "how_far": "C2 증명은 보통 공인 시험(예: Cambridge C2 Proficiency) 점수로 하지만, 공고는 어떤 증빙을 받는지 적지 않았습니다.[1] {추론}",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of relevant professional writing experience in at least one specialty\n(creative fiction, game writing, technical writing, nonfiction, journalistic writing, copywriting, web writing, grant writing, academic writing, or poetry),\nor equivalent demonstrated impact through an externally verifiable portfolio, published work, professional credits, or measurable results.",
+   "short": "열 개 분야 중 하나에서 글로 돈 받은 경력 5년, 아니면 남이 확인할 수 있는 출판·크레디트·성과.",
+   "why": "튜터의 판정이 곧 '좋은 글'의 기준이 되므로, 회사는 판정하는 사람의 실력을 바깥에서 확인하려 합니다 {추론}. xAI 시절 같은 자리 공고는 소설 분야에 '대형 출판사 계약·5만 부 판매·주요 잡지 단편 10편·휴고/네뷸러 후보' 중 둘 이상을 요구했다고 보도됐습니다 — 이번 공고는 '5년 경력 또는 동등한 성과'로 문턱을 낮췄습니다.[9][1]",
+   "how_far": "개발자라면 **기술 문서(technical writing)** 칸이 현실적입니다. 회사 블로그·공식 문서·오픈소스 문서처럼 이름이 남고 남이 확인할 수 있는 글이 '포트폴리오'가 됩니다 {추론}. 미국 노동통계국은 기술 문서 작가를 별도 직업으로 집계합니다.[17]",
+   "refs": [
+    1,
+    9,
+    17
+   ],
+   "study": [
+    "dev-writing-ko",
+    "google-style",
+    "ms-style"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 시기의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2] 관리자 공고와 운영 분석가 공고가 '튜터 가동률(utilization)'을 핵심 지표로 든 것과 맞물립니다.[5][24]",
+   "how_far": "본업(작가·문서 담당)을 이어 가며 시간제로 하는 길이 열려 있다는 뜻입니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [
+    1,
+    2,
+    5,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 튜터 공고도 같습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 2025년 xAI 는 전문 튜터에게 음성 녹음·영상 세션으로도 데이터를 받겠다고 했습니다 — 대면 교육·녹화 같은 일정이 있을 수 있습니다.[8] {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR(국제 무기 거래 규정)는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[18]",
+   "how_far": "영국·캐나다·호주 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [
+    2,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[19]",
+   "refs": [
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[20] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong, publicly verifiable track record (e.g., published books or substantial short-form work, notable game credits,\nhigh-impact technical documentation, bylines in reputable outlets, successful grant awards, peer-reviewed publications, or recognized poetry collections)",
+   "short": "이름이 박힌 결과물 — 책·게임 크레디트·영향 큰 기술 문서·기명 기사·논문 — 이 공개돼 있으면 유리하다.",
+   "why": "자격요건의 '5년'을 넘어, 실력을 회사가 직접 찾아 확인할 수 있는 사람을 먼저 봅니다.[1] xAI 시절 같은 자리 공고가 분야마다 구체적인 경력 문턱을 둔 것과 같은 결입니다.[9]",
+   "how_far": "개발자는 '영향 큰 기술 문서'로 증명합니다 — 내가 쓴 문서 덕에 문의가 줄었다·설치 실패가 줄었다 같은 숫자가 붙으면 아래 '기술 문서' 우대 줄과 함께 채워집니다.[1] {추론}",
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exceptional grammar, spelling, and editorial skills, with experience using reference materials and style guides",
+   "short": "문법·맞춤법·교정 실력, 그리고 시카고 매뉴얼 같은 문체 지침을 찾아 가며 고쳐 본 경험.",
+   "why": "모델이 만든 글의 작은 오류를 수천 건 일관되게 잡으려면 '감'이 아니라 **근거 있는 기준**이 필요합니다 {추론}. 출판에는 시카고 매뉴얼(CMOS)[15], 기술 문서에는 Google 개발자 문서 지침[14] 같은 공개 문체 지침이 그 기준입니다.",
+   "actually": {
+    "items": [
+     "**규칙 찾아 적용하기** — 숫자를 글자로 쓸지, 목록 끝에 마침표를 찍을지처럼 지침마다 다른 규칙을 찾아 맞춘다.[14][15]",
+     "**일관성** — 한 글 안에서 같은 대상을 같은 낱말로 부른다(기술 문서 지침의 기본).[14]",
+     "**고친 이유 말하기** — '어색하다'가 아니라 '능동태로, 주어를 사람으로'처럼 고칠 규칙을 댄다 {추론}."
+    ]
+   },
+   "refs": [
+    14,
+    15
+   ],
+   "study": [
+    "chicago",
+    "google-style",
+    "ms-style"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to teach or critique writing in a collaborative environment on both technical and non-technical levels",
+   "short": "글을 '왜 고쳐야 하는지' 작가에게도, 엔지니어에게도 알아듣게 설명할 수 있는 능력.",
+   "why": "튜터의 비평은 두 독자에게 갑니다 — 다른 튜터(동료 검토)와, 그 판정을 데이터로 바꾸는 엔지니어입니다.[3][5] 같은 팀 인문학 튜터 공고도 평가 지침·루브릭·본보기를 엔지니어와 함께 만드는 일을 적었습니다.[2]",
+   "how_far": "'기술적 수준'은 코드를 짜는 것이 아니라, 판정을 **루브릭(채점 기준표) 항목**으로 쪼개 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with AI tools or prompt engineering",
+   "short": "AI 도구를 써 봤고, 요청문(프롬프트)을 어떻게 쓰면 답이 바뀌는지 아는 사람.",
+   "why": "튜터는 모델의 약점을 드러내는 요청을 만들고, 답이 왜 그렇게 나왔는지 짐작해야 합니다 {추론}. 같은 회사 사후학습(post-training) 엔지니어 공고는 보상 모델·선호 최적화(RLHF/DPO)와 '보상 해킹'(채점 기준의 빈틈을 노린 답) 막기를 핵심 일로 적었습니다 — 튜터의 판정이 이 보상의 원료입니다.[6]",
+   "actually": {
+    "items": [
+     "**선호 → 보상** — 튜터가 A 를 B 보다 낫다고 고르면, 보상 모델은 A 점수를 B 보다 높이도록 학습한다(브래들리-테리 모형).[10][11]",
+     "**선호 → 바로 학습(DPO)** — 보상 모델 없이 선호 쌍으로 언어 모델을 직접 조정하는 방법도 있다.[23]",
+     "**프롬프트 쓰기** — 역할·예시·출력 형식을 주면 답이 어떻게 달라지는지 공개 안내서로 익힌다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "튜터의 '이쪽이 낫다'가 보상 모델에 들어가는 모양",
+     "body": "보상 점수 차이가 클수록 'A 가 낫다'는 확률이 커지고, 튜터가 A 를 골랐을 때 모델이 받는 벌점(loss)은 작아집니다. InstructGPT·Llama 2 의 보상 모델이 이 꼴의 식으로 학습합니다(직접 돌린 출력).[10][11]",
+     "lang": "python",
+     "code": "import math\n\ndef p_prefer(ra, rb):\n    return 1 / (1 + math.exp(-(ra - rb)))\n\nfor ra, rb in [(1.0, 1.0), (1.5, 1.0), (3.0, 1.0)]:\n    p = p_prefer(ra, rb)\n    loss = -math.log(p)   # 튜터가 A 를 골랐을 때 보상 모델의 벌점\n    print(f\"A={ra} B={rb}  P(A>B)={p:.3f}  loss={loss:.3f}\")\n# A=1.0 B=1.0  P(A>B)=0.500  loss=0.693\n# A=1.5 B=1.0  P(A>B)=0.622  loss=0.474\n# A=3.0 B=1.0  P(A>B)=0.881  loss=0.127"
+    }
+   ],
+   "how_far": "코드를 쓸 일은 없습니다. 다만 '내 판정이 어떻게 학습 신호가 되는지'를 알면 왜 일관성이 중요한지, 왜 '거의 같다'를 남발하면 안 되는지 이해됩니다 {추론}.",
+   "refs": [
+    6,
+    10,
+    11,
+    16,
+    23
+   ],
+   "study": [
+    "anthropic-prompt",
+    "hf-rlhf",
+    "cme295-5",
+    "cs336-15",
+    "rlhf-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfort with Google Workspace, Slack, Notion, and other remote work and collaboration tools",
+   "short": "원격 팀이라 문서·메신저·위키 도구로 혼자 일하고 함께 맞추는 데 익숙해야 한다.",
+   "why": "튜터 팀은 여러 나라·시간대에 흩어져 있고, 관리자 공고는 Notion·JIRA·Linear 같은 도구를 쓰는 경험을 요구합니다.[5]",
+   "refs": [
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Specialty-specific strengths, such as:\nCreative fiction: Novel deals, substantial sales, awards (Hugo/Nebula or comparable), or critical recognition",
+   "short": "소설이라면 출판 계약·판매량·휴고/네뷸러 같은 상·평단 인정이 강점이다.",
+   "why": "xAI 시절 공고는 소설가에게 Big Five 출판 계약·5만 부 이상 판매·주요 잡지 단편 10편 이상·휴고/네뷸러 후보·주요 서평지 별점 중 둘 이상을 요구했다고 보도됐습니다 — 이번 공고에서는 '우대'로 내려왔습니다.[9][1]",
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Game writing: Published credits in notable games with strong narrative design",
+   "short": "게임 글이라면 서사가 좋은 출시작에 이름이 올라간 크레디트.",
+   "why": "xAI 시절 공고도 게임 글쓰기에 5년 이상 경력과 이름 있는 게임 크레디트를 요구했다고 보도됐습니다.[9] 게임 글은 갈래가 나뉘는 대화·선택지라서 일반 산문과 다른 판정이 필요합니다 {추론}.",
+   "refs": [
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Technical writing: High-impact documentation with measurable outcomes",
+   "short": "기술 문서라면 '이 문서로 무엇이 얼마나 나아졌나'를 숫자로 보일 수 있는 문서.",
+   "why": "기술 문서의 가치는 독자가 일을 끝냈느냐로 재므로, 회사는 결과 숫자를 봅니다 {추론}. 미국 노동통계국은 기술 문서 작가의 일을 설명서·사용 안내·방법 문서를 만들고 복잡한 정보를 알기 쉽게 옮기는 것으로 정리합니다.[17]",
+   "actually": {
+    "items": [
+     "**문의 줄이기** — 설치 안내를 고친 뒤 같은 질문의 고객 문의 건수가 줄었다 {추론}.",
+     "**성공률** — 따라 하기(튜토리얼) 끝까지 간 사람 비율이 올랐다 {추론}.",
+     "**검색·체류** — 문서 검색 실패(결과 없음) 비율이 줄었다 {추론}."
+    ]
+   },
+   "how_far": "개발자가 가장 쉽게 채울 수 있는 칸입니다. 지금 쓰는 README·API 문서를 지침[14]에 맞춰 고치고 전후 숫자를 남기면 포트폴리오가 됩니다 {추론}.",
+   "refs": [
+    14,
+    17
+   ],
+   "study": [
+    "google-style",
+    "dev-writing-ko",
+    "dev-writing-ko2"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Journalistic/copy/web: Bylines or campaigns with quantifiable results",
+   "short": "기사·광고·웹 글이라면 이름 박힌 기사나 숫자로 성과가 나온 캠페인.",
+   "why": "xAI 시절 공고는 기자 글에 뉴욕타임스·BBC 같은 매체 경력을 요구했다고 보도됐습니다.[9] 광고·웹 글은 클릭·전환 같은 결과 숫자로 실력을 보입니다 {추론}.",
+   "refs": [
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Academic/grant: Peer-reviewed work, citations, or successful funding track record",
+   "short": "학술·연구비 글이라면 심사를 통과한 논문·인용 수·연구비를 따낸 기록.",
+   "why": "학술 글은 동료 심사와 인용이, 연구비 제안서는 선정 여부가 바깥에서 확인되는 실력 지표입니다 {추론}. 같은 팀 인문학 튜터 공고도 동료 심사 논문을 우대합니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Poetry: Publications in reputable journals or collections demonstrating formal range",
+   "short": "시라면 이름 있는 문예지·시집 발표, 그리고 여러 형식(정형·자유시 등)을 다룬 폭.",
+   "why": "'형식의 폭'을 따로 적은 것은 운율·행 나눔 같은 형식 제약을 모델이 지켰는지 판정할 눈이 필요하기 때문으로 보입니다 {추론}. xAI 시절 공고에도 시 분야가 따로 있었습니다.[9]",
+   "refs": [
+    9
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "이미 이름이 남은 글(문서·책·기사·게임 크레디트)이 있고, 남의 글을 고쳐 주는 일이 즐거운 사람[1]",
+   "같은 기준을 수백 번 똑같이 적용하는 꼼꼼함이 있는 사람[5]",
+   "AI 가 어떻게 학습하는지 안에서 보고 싶은 사람 — 나중에 Human Data 엔지니어·매니저 쪽으로 옮길 발판이 될 수 있다[3][4] {추론}",
+   "미국·영국·캐나다·호주에서 이미 일할 자격이 있는 사람[1]"
+  ],
+  "hard": [
+   "6개월 임시직이고 '짧은 예고로 바뀔 수 있다' — 2025년에 실제로 하룻밤 감원이 있었다[1][8]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "코드를 짜는 자리가 아니다 — 개발 경력은 '기술 문서' 실적으로만 인정된다[1]",
+   "내 판정이 나를 대신할 모델을 키운다는 불편함을 지적한 보도도 있다[9]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 요청에 대한 두 답 중 하나를 고르세요. 왜 그쪽인지 루브릭 항목으로 설명해 보세요.",
+   "a": "비교 판정이 이 일의 기본 단위다.[10][11]"
+  },
+  {
+   "q": "지침이 '간결하게'라고만 되어 있어 동료와 판정이 자주 갈립니다. 어떻게 하겠어요?",
+   "a": "지침 다듬기 업무와 일치도 재기.[3][5][22]"
+  },
+  {
+   "q": "이 기술 문서 문단을 비개발자 독자용으로 고쳐 쓰세요. 무엇을 바꿨나요?",
+   "a": "'특정 독자·용도' 업무와 문체 지침.[1][14]"
+  },
+  {
+   "q": "모델 답이 매끄럽지만 사실 하나가 틀렸습니다. 문체 점수와 정확성 중 무엇을 우선하나요?",
+   "a": "공고의 '분야 정확성' 기준과 xAI 의 환각 줄이기 목표.[1][7]"
+  },
+  {
+   "q": "당신의 글이 독자에게 준 결과를 숫자로 말해 주세요.",
+   "a": "'측정 가능한 결과'를 요구하는 기술 문서 우대 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Writing - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946337002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $35~$75·복리후생). 2026-12-10 공개 API 에서는 내려가 있었다"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "2026-12-10 공개 API 로 확인 — 평가 지침·루브릭·본보기 설계, 같은 근무 조건(6개월·원격 4개국·와이오밍/일리노이 제외)·시급 $35~$75·복리후생"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Human Data Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946162002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "주석 작업 흐름·라벨링 화면 설계, 데이터 효과(data yield·eval lift) 측정, 튜터 팀과 엔지니어 사이 연결 · 기본급 $144,000~$220,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Human Data Manager",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946164002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "모델 팀 요구를 데이터 프로젝트로, 튜터링/Human Data 팀과 연결 · 기본급 $100,000~$186,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Manager, Human Data Operations",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967738002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "전 세계 팀 리드·AI 튜터(정규·계약) 관리, 주석 지침·분류 체계·품질 검수, KPI(send-back rate·tutor utilization·lead time), Notion·JIRA·Linear · 기본급 $162,000~$210,000"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Model Engineer, Post-Training & RL",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946304002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "보상 모델링·선호 최적화(RLHF/DPO)·채점기 설계·보상 해킹 막기 · 기본급 $160,000~$250,000"
+  },
+  {
+   "n": 7,
+   "title": "SpaceXSI(xAI) · Grok 4.1",
+   "url": "https://x.ai/news/grok-4-1",
+   "kind": "company",
+   "date": "2025-11-17",
+   "note": "창작·감정·협업 대화 강화, 문체·성격·도움됨을 강화학습으로 최적화(검증 불가 보상에 에이전트형 모델을 보상 모델로), 블라인드 쌍대 비교 64.78%, EQ-Bench3·Creative Writing v3 점수(언어 모델 채점), 환각률 12.09%→4.22%"
+  },
+  {
+   "n": 8,
+   "title": "Engadget · xAI reportedly laid off at least 500 AI tutors working on Grok",
+   "url": "https://www.engadget.com/ai/xai-reportedly-laid-off-at-least-500-ai-tutors-working-on-grok-130059624.html",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 9월 12일 저녁 이메일 통보, 계약 끝(11-30)까지 급여·당일 접근 차단, xAI X 게시물 '전문 튜터 10배', 음성·영상 세션 데이터"
+  },
+  {
+   "n": 9,
+   "title": "Gizmodo · xAI Wants to Hire Award-Winning Writers to Train Grok",
+   "url": "https://gizmodo.com/xai-wants-to-hire-award-winning-writers-to-train-elon-musks-stupid-ai-chatbot-2000716233",
+   "kind": "news",
+   "date": "2026-01-31",
+   "note": "xAI 'Writing Specialist' 공고 보도 — 시급 $40~$125, 의학·법률·기자 글 등 10여 분야, 소설가·각본가·게임·기자 분야별 경력 문턱. 비판적 논조의 기사"
+  },
+  {
+   "n": 10,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "다른 회사(OpenAI) 공개 연구 — 시연 데이터 → SFT, 답 4~9개 순위 → 보상 모델 → RLHF, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 11,
+   "title": "Touvron et al. · Llama 2: Open Foundation and Fine-Tuned Chat Models",
+   "url": "https://arxiv.org/abs/2307.09288",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "다른 회사(Meta) 공개 연구 — 두 답 비교 + 네 단계 선호 정도, 도움됨·안전 보상 모델 따로"
+  },
+  {
+   "n": 12,
+   "title": "EQ-Bench · Creative Writing v3",
+   "url": "https://eqbench.com/creative_writing.html",
+   "kind": "reference",
+   "note": "언어 모델이 채점하는 창작 글쓰기 점수판 — 루브릭 + 쌍대 비교 Elo"
+  },
+  {
+   "n": 13,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference",
+   "note": "A1~C2 여섯 단계 정의"
+  },
+  {
+   "n": 14,
+   "title": "Google developer documentation style guide",
+   "url": "https://developers.google.com/style",
+   "kind": "reference",
+   "note": "기술 문서 문체 지침 — 다른 회사의 공개 문서"
+  },
+  {
+   "n": 15,
+   "title": "The Chicago Manual of Style Online",
+   "url": "https://www.chicagomanualofstyle.org/",
+   "kind": "reference",
+   "note": "미국 출판·편집 문체 지침(18판, 2024)"
+  },
+  {
+   "n": 16,
+   "title": "Anthropic · Prompt engineering overview",
+   "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+   "kind": "reference",
+   "note": "다른 회사의 공개 프롬프트 작성 안내"
+  },
+  {
+   "n": 17,
+   "title": "BLS Occupational Outlook Handbook · Technical Writers",
+   "url": "https://www.bls.gov/ooh/media-and-communication/technical-writers.htm",
+   "kind": "reference",
+   "date": "2024-05 임금 기준",
+   "note": "미국 노동통계국 — 기술 문서 작가 중위 임금 연 $91,670(시간당 $44.07), 하는 일"
+  },
+  {
+   "n": 18,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 21,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 22,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  },
+  {
+   "n": 23,
+   "title": "Rafailov et al. · Direct Preference Optimization (DPO)",
+   "url": "https://arxiv.org/abs/2305.18290",
+   "kind": "reference",
+   "date": "2023-05",
+   "note": "보상 모델 없이 선호 쌍으로 직접 조정"
+  },
+  {
+   "n": 24,
+   "title": "SpaceX 채용 · Business Operations Analyst (Human Data)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967351002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "Human Data 운영 지표(가동률·품질·처리량·주기 시간·비용) · 기본급 $122,000~$180,000"
+  },
+  {
+   "n": 25,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary (같은 회차의 다른 AI 튜터 공고)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "우리가 수집한 원문 — 의학 $45~$100, 과학·수학 $45~$75, 언어 $35~$45, 모두 6개월 임시직. 2026-12-10 공개 API 에서는 내려가 있었다"
+  }
+ ],
+ "caveat": "이 공고는 2026-12-01 에 수집한 원문으로 썼고, 2026-12-10 공개 API 에서는 내려가 있었다(같은 회차 인문학 튜터 공고는 남아 있음). SpaceXSI 의 주석 화면·지침·검수 기준은 공개되지 않아, 같은 회사 Human Data 공고 다섯 건과 xAI 의 Grok 4.1 발표, 다른 회사의 공개 연구(InstructGPT·Llama 2)로 '보통 이런 일'을 보였다. xAI 시절 공고 내용(시급 $40~$125, 분야별 문턱)은 그 공고가 내려가 보도(Gizmodo)로 인용했다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 연 환산·원화 막대(1달러 1,375원)는 우리가 계산한 값이다. 예시 데이터는 모두 가상이다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "grok41",
+   "title": "Grok 4.1",
+   "by": "SpaceXSI(xAI) · 2025-11",
+   "kind": "doc",
+   "url": "https://x.ai/news/grok-4-1",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 Grok 의 글쓰기·감정 표현을 무엇으로 재고 어떻게 바꿨는지 직접 쓴 글. 창작 요청의 전후 답 비교가 이 자리가 만들 '더 나은 글'의 감을 준다."
+  },
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang et al. · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "본보기 쓰기·순위 매기기가 어떻게 모델 학습으로 이어지는지의 원전. 주석자 선발·지침·일치도 부록이 이 자리의 하루와 가장 가깝다."
+  },
+  {
+   "id": "llama2",
+   "title": "Llama 2: Open Foundation and Fine-Tuned Chat Models",
+   "by": "Touvron et al. · Meta · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2307.09288",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "사람 선호 데이터를 어떤 단계(훨씬 낫다~거의 같다)로 받고, 도움됨과 안전을 왜 따로 판정하는지. 비교 판정 업무의 설계를 본다."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사람 판정 → 보상 모델 → 강화학습 세 단계를 그림으로. 프롬프트·AI 도구 우대 줄을 위해 '내 판정이 어디로 가나'를 처음 잡기 좋다."
+  },
+  {
+   "id": "rlhf-book",
+   "title": "Reinforcement Learning from Human Feedback (RLHF Book)",
+   "by": "Nathan Lambert",
+   "kind": "book",
+   "url": "https://rlhfbook.com/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "선호 데이터 모으기·보상 모델·DPO 를 한 권으로. 선호 데이터 장만 먼저 읽어도 주석 지침이 왜 그렇게 생겼는지 보인다."
+  },
+  {
+   "id": "cs336-15",
+   "title": "Stanford CS336 15강 — Mid/Post-Training 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "InstructGPT 두 단계(SFT·RLHF)와 '알고리즘보다 데이터가 지렛대'라는 관점 — 튜터 데이터가 사후학습에서 차지하는 자리."
+  },
+  {
+   "id": "cme295-5",
+   "title": "Stanford CME295 5강 — 선호 조정(LLM tuning) 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/PmW_TMQ3l0I",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "선호 데이터·보상 모델·RLHF·DPO 를 한 회에. 위 예시의 브래들리-테리 식이 어디서 나오는지."
+  },
+  {
+   "id": "google-style",
+   "title": "Google developer documentation style guide",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://developers.google.com/style",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기술 문서 전공 칸과 '문체 지침을 써 본 경험' 우대를 함께 채우는 무료 지침. 내 README 를 이 지침으로 고쳐 보는 것이 첫 포트폴리오."
+  },
+  {
+   "id": "ms-style",
+   "title": "Microsoft Writing Style Guide",
+   "by": "Microsoft",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/style-guide/welcome/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Google 지침과 견줘 보면 지침마다 규칙이 다르다는 것과 '지침을 찾아 맞추는' 습관이 생긴다."
+  },
+  {
+   "id": "chicago",
+   "title": "The Chicago Manual of Style (18판)",
+   "by": "University of Chicago Press · 2024",
+   "kind": "book",
+   "url": "https://www.chicagomanualofstyle.org/",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "출판·편집 문체의 표준 참고서. 문법·교정 우대 줄에서 말하는 'reference materials' 의 대표."
+  },
+  {
+   "id": "dev-writing-ko",
+   "title": "개발자를 위한 글쓰기 가이드",
+   "by": "로드북 · 2021",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/4281000026",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "네이버 기술문서팀장 출신 테크니컬 라이터가 쓴 개발자용 글쓰기 안내서. 기술 문서 전공 칸을 한국어로 처음 잡는다."
+  },
+  {
+   "id": "dev-writing-ko2",
+   "title": "개발자의 글쓰기",
+   "by": "김철수 · 위키북스",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%9C%EB%B0%9C%EC%9E%90%EC%9D%98%20%EA%B8%80%EC%93%B0%EA%B8%B0",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "변수 이름부터 릴리스 노트·장애 보고서·기술 블로그까지 — 개발자가 이미 쓰는 글을 '측정 가능한 결과'가 있는 문서로 바꾸는 연습."
+  },
+  {
+   "id": "llm-scratch",
+   "title": "밑바닥부터 만들면서 배우는 LLM",
+   "by": "세바스찬 라시카 · 박해선 옮김 · 길벗 · 2025",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754046318",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "why": "지시 따르기 미세조정 장까지 직접 코드로. 튜터 일에서 Human Data 엔지니어 쪽으로 옮기고 싶을 때 볼 책."
+  },
+  {
+   "id": "anthropic-prompt",
+   "title": "Prompt engineering overview",
+   "by": "Anthropic 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "역할·예시·형식 지정으로 답이 어떻게 달라지는지. 'AI 도구·프롬프트에 익숙함' 우대 줄을 채운다."
+  },
+  {
+   "id": "eqbench-cw",
+   "title": "EQ-Bench Creative Writing v3",
+   "by": "EQ-Bench",
+   "kind": "doc",
+   "url": "https://eqbench.com/creative_writing.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "창작 글을 루브릭과 쌍대 비교로 채점하는 공개 점수판. 채점 항목과 예시 글을 보며 '좋은 창작 답'의 기준을 내 말로 정리해 본다."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격요건 첫 줄의 C2 가 어떤 수준인지 원문 정의로 확인한다."
+  },
+  {
+   "id": "sk-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "두 판정자의 일치도를 우연 몫을 빼고 재는 법. 지침 다듬기 업무에서 '어디가 모호한가'를 숫자로 보인다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 일이 학습의 어디에 들어가나",
+   "time": "1주",
+   "goal": "본보기 답·비교 판정이 SFT·보상 모델·RLHF 로 이어지는 흐름을 그림 한 장으로 설명할 수 있다.",
+   "task": "Grok 4.1 글과 RLHF 그림 글을 읽고, '튜터 판정 → 보상 모델 → 모델 답 변화' 흐름도를 그린 뒤 위 브래들리-테리 예시를 점수만 바꿔 돌려 본다.",
+   "resources": [
+    "grok41",
+    "hf-rlhf",
+    "cs336-15",
+    "cme295-5"
+   ]
+  },
+  {
+   "title": "문체 지침으로 고쳐 쓰기",
+   "time": "2~3주",
+   "goal": "고친 곳마다 지침의 규칙을 근거로 댈 수 있다.",
+   "task": "내 프로젝트 README 와 API 문서 한 쪽을 Google 지침으로 고치고, 바꾼 곳 20개를 '원문 → 고친 글 → 지침 규칙' 표로 만든다. 같은 표를 Microsoft 지침으로 다시 보고 다른 규칙을 찾는다.",
+   "resources": [
+    "google-style",
+    "ms-style",
+    "dev-writing-ko",
+    "dev-writing-ko2"
+   ]
+  },
+  {
+   "title": "루브릭 만들고 판정해 보기",
+   "time": "2주",
+   "goal": "글쓰기 요청 하나에 루브릭(4~5항목)을 세우고, 답 여러 개를 판정·순위 매기고, 동료와 일치도를 잴 수 있다.",
+   "task": "AI 도구로 같은 요청(예: '초보자용 Git 설치 안내')에 답 6개를 받아, 내 루브릭으로 순위를 매기고 가장 나은 답을 고쳐 쓴 본보기를 만든다. 친구 한 명과 따로 판정해 코언 카파를 계산하고, 카파를 낮춘 항목의 문장을 고친다.",
+   "resources": [
+    "instructgpt",
+    "llama2",
+    "eqbench-cw",
+    "sk-kappa",
+    "anthropic-prompt"
+   ]
+  },
+  {
+   "title": "성과가 보이는 포트폴리오",
+   "time": "계속",
+   "goal": "'이 문서로 무엇이 얼마나 나아졌나'를 숫자로 보이는 기술 문서 실적을 공개해 둔다.",
+   "task": "오픈소스 프로젝트 하나의 설치·시작 문서를 고쳐 기여하고, 기여 전후로 같은 질문 이슈 수를 세어 한 쪽짜리 사례로 정리한다. 더 깊이 가고 싶으면 지시 따르기 미세조정 장을 직접 돌려 본다.",
+   "resources": [
+    "google-style",
+    "chicago",
+    "rlhf-book",
+    "llm-scratch"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$35~$75**(기본급) — 전일(주 40시간) 연 환산 약 **$72,800~$156,000**. 같은 회차 의학 튜터($45~$100)보다 낮고, 같은 팀 Human Data 엔지니어(연 $144,000~)보다 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$35/시간 (연 환산 $72,800)",
+    "amount": 10010,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 연 환산은 주 40시간 × 52주로 우리가 계산했고, 막대는 1달러 1,375원으로 바꾼 길이(약 1억 10만원)"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$75/시간 (연 환산 $156,000)",
+    "amount": 21450,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식(약 2억 1,450만원)"
+   },
+   {
+    "label": "같은 회차 의학 AI 튜터",
+    "value": "$45~$100/시간",
+    "amount": 28600,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 6개월 임시직. 막대는 상한의 연 환산 [25]"
+   },
+   {
+    "label": "같은 팀 Human Data Engineer",
+    "value": "연 $144,000~$220,000",
+    "amount": 19800,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "주석 도구·데이터 품질을 만드는 정규직 엔지니어. 막대는 하한 [3]"
+   },
+   {
+    "label": "미국 기술 문서 작가 중위 임금",
+    "value": "연 $91,670 (시간당 $44.07)",
+    "amount": 12605,
+    "basis": "미국 노동통계국 · 2024-05",
+    "note": "미국 전체 기술 문서 작가의 가운데 값 — 공고 금액과 기준이 다르니 견주기만 한다. 막대는 1달러 1,375원 [17]"
+   }
+  ],
+  "how": "공고 금액은 시급 기본급이고, 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. xAI 시절 같은 일을 뽑던 'Writing Specialist' 공고는 시급 $40~$125 였다는 보도가 있다 [9]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 회차 인문학 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·호주, 미국 와이오밍·일리노이 제외)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [21], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}
