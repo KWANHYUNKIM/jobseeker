@@ -1,0 +1,556 @@
+{
+  "id": "spacex-application-software-applied-ai",
+  "company": "SpaceX",
+  "role": "Application Software Engineer, Applied AI",
+  "team": "Application Software · Applied AI (Starbase, TX)",
+  "jobs": [
+    "ats-greenhouse:spacex:8658738002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "회사 전체가 쓰는 사내 앱을 만드는 Application Software 팀에서 **LLM·에이전트를 넣은 업무 앱**을 만들고, 시제품부터 운영까지 **평가·감시·개선**을 맡는 자리입니다.[1] 대상은 로켓 생산·비행·스타링크 운영입니다.[1]",
+    "env": "텍사스 스타베이스 상주 근무입니다.[1] 같은 팀은 C#·.NET·Angular·PostgreSQL 로 사내 앱(ERP·MES)을 만들어 왔고 Kafka·Docker·Kubernetes 를 쓴다고 말했습니다.[2][7] 공고 우대사항도 Python·C#.NET·Go·Scala·Java, Docker·Kubernetes·Kafka, Angular·React, PostgreSQL·SQL Server 를 적었습니다.[1] 회사는 2026년 2월 xAI 와 합쳤습니다.[8]",
+    "oneline": "모델 연구자가 아니라 **AI 를 넣은 풀스택 앱 개발자**. 앱을 짓는 힘이 바탕이고, 그 위에 '이 AI 가 운영에서 정말 맞게 도나'를 재는 힘을 얹는다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop highly reliable software solutions used across SpaceX, including AI-powered applications that accelerate production, flight, and Starlink operations",
+      "short": "공장·발사·스타링크 운영 현장이 매일 쓰는 사내 앱을 만들고, 그 안에 AI 기능을 넣는 일.",
+      "why": "공고는 이 팀을 'SpaceX 의 중추 신경계'라 부르며, 로켓 생산·비행을 빠르게 하고 스타링크를 키우는 핵심 앱을 만든다고 소개합니다.[1] 같은 팀 매니저들은 회사 전체가 쓰는 자체 ERP(자원 관리 시스템) 'Warp Drive' 와 스타링크 공장의 MES(제조 실행 시스템)를 직접 만든다고 말했습니다.[2]",
+      "actually": {
+        "intro": "팀이 원래 만드는 것과, 거기에 AI 가 붙는 보통의 자리입니다.",
+        "items": [
+          "**원래 일** — 부품·작업 지시·검사 기록을 다루는 사내 앱(ERP·MES). 조립 라인 옆에서 쓰는 사람과 같이 고친다.[2]",
+          "**AI 가 붙는 자리 예** — 비행·시험 데이터 자동 검토, 이상 조사를 돕는 에이전트, 사내 문서 검색. 같은 회사 AI 데이터 엔지니어링 공고가 든 예다.[5]",
+          "**'매우 믿을 만한'** — 생산 라인이 멈추면 손해가 바로 생기므로 AI 기능도 실패할 때 앱 전체가 멈추지 않게, 사람이 확인하는 길을 남겨 짓는다. {추론}",
+          "**테스트 문화** — 회사 엔지니어는 소프트웨어를 맡은 사람이 끝까지 책임지고 자동 시험을 붙이는 방식을 설명했다.[3]"
+        ]
+      },
+      "how_far": "AI 기능 하나를 **앱 안의 한 단계**로 넣되, 모델이 틀리거나 느릴 때 앱이 어떻게 버티는지(시간 제한·대체 경로·사람 확인)까지 설계하면 됩니다. {추론}",
+      "refs": [1, 2, 3, 5],
+      "study": ["so-blog-build", "ai-eng", "cs329z-agents-intro"]
+    },
+    {
+      "section": "task",
+      "quote": "Create new applications that improve how SpaceX operates by incorporating modern large language models, agentic systems, and other AI capabilities",
+      "short": "LLM 과 에이전트(스스로 도구를 골라 쓰며 여러 단계를 도는 AI)로 일하는 방식을 바꾸는 새 앱을 만드는 일.",
+      "why": "공고 소개 문단은 이 자리가 LLM·에이전트 시스템을 설계·평가·배포·통합한다고 적었습니다.[1] 2026년 xAI 합병 뒤 회사는 상장 신고서에서 AI 투자를 크게 다뤘습니다.[8]",
+      "actually": {
+        "intro": "에이전트를 만드는 회사들이 공개한 보통의 원칙입니다.",
+        "items": [
+          "**가장 단순한 것부터** — 한 번 부르는 LLM → 정해진 순서의 워크플로 → 스스로 판단하는 에이전트 순으로, 필요할 때만 복잡하게 한다.[10]",
+          "**워크플로와 에이전트의 차이** — 워크플로는 코드가 순서를 정하고, 에이전트는 모델이 다음 행동을 정한다.[10]",
+          "**도구가 반** — 모델은 도구 이름과 인자를 글로 적을 뿐 실행은 앱이 한다. 그래서 도구 설계와 검사가 앱 개발자의 몫이다.[35]",
+          "**예** — 부품 번호로 재고·작업 상태를 묻는 도구, 부적합 보고서를 요약하는 단계, 결과를 사람이 승인하는 화면. {추론}"
+        ]
+      },
+      "how_far": "모델을 만드는 것이 아니라 **API 로 부르는 모델을 앱에 엮는 것**이 기본입니다. 같은 문제를 워크플로로 풀 수 있는데 에이전트를 쓰지 않는 판단이 오히려 중요합니다.[10]",
+      "refs": [1, 8, 10, 35],
+      "study": ["anth-agents", "cs329z-agents-intro", "cs329z-tools"]
+    },
+    {
+      "section": "task",
+      "quote": "Own the full lifecycle of Applied AI systems: design, evaluation, deployment, monitoring, and iteration from prototype to production",
+      "short": "AI 기능을 설계부터 평가·배포·감시·고치기까지 한 사람이 끝까지 맡는 일.",
+      "why": "공고는 '시제품에서 운영까지 전체 수명 주기를 소유한다'고 두 번 적었습니다.[1] 회사 엔지니어들은 기능을 맡은 사람이 끝까지 책임지는 방식을 설명했습니다.[3]",
+      "flows": [
+        {
+          "caption": "AI 기능 하나의 수명 주기(보통의 순서)",
+          "steps": [
+            "문제 정하기 · 사용자와 '성공'을 숫자로 정한다",
+            "시제품 · 프롬프트·도구·검색을 붙여 손으로 돌려 본다",
+            "평가 세트 · 실제 사례로 문제·정답·채점 규칙을 만든다",
+            "배포 · 앱에 넣고 시간 제한·대체 경로를 건다",
+            "감시 · 실행 기록으로 품질·지연·비용·실패를 본다",
+            "되풀이 · 틀린 사례를 평가 세트에 더하고 고친다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "actually": {
+        "items": [
+          "평가가 없으면 운영에서 터진 뒤에야 문제를 알게 된다 — 평가 세트를 시제품 단계에서 만드는 이유다.[11][14]",
+          "운영에서 본 틀린 답을 평가 세트에 다시 넣어, 다음 판이 같은 실수를 하지 않는지 확인한다(회귀 평가).[11]"
+        ]
+      },
+      "how_far": "모든 단계를 혼자 깊게 하라는 뜻이 아니라, **어느 단계도 남에게 넘기고 손을 떼지 않는다**는 뜻입니다. 최소선은 평가 세트 하나·감시 화면 하나·고친 이력입니다. {추론}",
+      "refs": [1, 3, 11, 14],
+      "study": ["hamel-evals", "anth-evals", "ai-eng"]
+    },
+    {
+      "section": "task",
+      "quote": "Deep dive into users’ problems to uncover high-leverage AI opportunities and deliver efficient, production-grade solutions",
+      "short": "현장 사람의 일을 깊이 들여다보고 'AI 로 가장 크게 줄일 곳'을 골라 실제로 쓰이게 만드는 일.",
+      "why": "팀 매니저들은 개발자가 조립 라인 옆에 앉아 쓰는 사람과 직접 이야기하며 만든다고 말했습니다.[2] 같은 회사 AI 데이터 엔지니어링 공고는 줄여 준 시간을 재는 것까지 개발자 몫이라고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**어디로 시간이 새나** — 반복되는 문서 작성·조회·분류 작업을 찾는다. 하루 몇 번, 한 번에 몇 분인지 센다. {추론}",
+          "**레버리지 계산** — '하루 200건 × 건당 6분 절약 = 하루 20시간'처럼 효과를 먼저 어림한다. {추론}",
+          "**AI 가 아닌 답** — 규칙 하나·화면 하나로 풀리면 그게 더 싸고 믿을 만하다.[10]",
+          "**성공 기준** — '좋아 보인다'가 아니라 '검토 1건 40분 → 10분, 놓친 건 0건'처럼 잴 수 있게 적는다.[14]"
+        ]
+      },
+      "how_far": "사용자 인터뷰 몇 번으로 **문제·효과 어림·성공 기준**을 한 장에 적을 수 있으면 됩니다. 무엇이 맞는 답인지는 그 분야 사람이 정하고 개발자는 그것을 시험 문제로 옮깁니다.[11]",
+      "refs": [2, 5, 10, 11, 14],
+      "study": ["so-blog-build", "hamel-evals"]
+    },
+    {
+      "section": "task",
+      "quote": "Architect production systems for agentic workflows, tool-use, multi-agent orchestration, advanced retrieval, and long-context applications that prioritize reliability, safety, and responsible deployment",
+      "short": "에이전트·도구 호출·여러 에이전트 조율·검색(RAG)·긴 문맥을 쓰는 앱을 운영에서 안 깨지게 설계하는 일.",
+      "why": "공고가 다섯 기술을 한 줄에 묶고 '믿을 만함·안전·책임 있는 배포'를 앞세웠습니다.[1] 회사 자료는 구체 구조를 공개하지 않아 아래는 공개 문서의 '보통 이런 것'입니다.",
+      "actually": {
+        "intro": "다섯 낱말이 실제로 뜻하는 것입니다.",
+        "items": [
+          "**도구 호출** — 모델이 낸 호출(JSON)을 실행 전에 형식·허용 값으로 검사하고, 틀리면 이유를 돌려주며 다시 묻는다.[35][37]",
+          "**여러 에이전트 조율** — 오케스트레이터가 일을 나눠 주는 구조 등이 있지만, 강한 단일 에이전트가 이기는 과제도 많아서 '먼저 하나로, 재 보고 나눈다'가 원칙이다.[34]",
+          "**고급 검색(RAG — 문서를 찾아 붙여 답하게 하는 방식)** — 키워드 검색과 벡터(의미) 검색을 같이 돌리고 순위를 합친다(RRF — 역순위 합).[17][18]",
+          "**긴 문맥** — 많이 넣을수록 좋지 않다. 정답이 문맥 가운데 있으면 모델이 잘 못 본다는 실험이 있다.[19]",
+          "**안전** — 문서에 숨은 지시(프롬프트 주입)·과한 권한·민감 정보 유출을 막는다. 도구 권한은 읽기부터 준다.[20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "도구 호출을 실행 전에 검사하기",
+          "body": "모델이 낸 호출 다섯 개 중 하나만 통과합니다. 틀린 이유를 그대로 모델에 돌려주면 다시 고쳐 냅니다(직접 돌린 출력: OK / 빠진 인자: line / 허용 안 된 값: line=Z / 모르는 도구: delete_part / JSON 아님: Expecting value). 부품 번호·라인 이름은 가상입니다.",
+          "lang": "python",
+          "code": "import json\nSCHEMA = {\"tool\": \"get_part_status\", \"required\": {\"part_no\": str, \"line\": str}, \"enum\": {\"line\": {\"A\", \"B\", \"C\"}}}\n\ndef check(raw):\n    try:\n        call = json.loads(raw)\n    except json.JSONDecodeError as e:\n        return f\"JSON 아님: {e.msg}\"\n    if call.get(\"tool\") != SCHEMA[\"tool\"]:\n        return f\"모르는 도구: {call.get('tool')}\"\n    args = call.get(\"args\", {})\n    for k, t in SCHEMA[\"required\"].items():\n        if k not in args: return f\"빠진 인자: {k}\"\n        if not isinstance(args[k], t): return f\"형식 틀림: {k}\"\n    for k, ok in SCHEMA[\"enum\"].items():\n        if args[k] not in ok: return f\"허용 안 된 값: {k}={args[k]}\"\n    return \"OK\"\n\nfor raw in ['{\"tool\":\"get_part_status\",\"args\":{\"part_no\":\"RV-2231\",\"line\":\"B\"}}',\n            '{\"tool\":\"get_part_status\",\"args\":{\"part_no\":\"RV-2231\"}}',\n            '{\"tool\":\"get_part_status\",\"args\":{\"part_no\":\"RV-2231\",\"line\":\"Z\"}}',\n            '{\"tool\":\"delete_part\",\"args\":{}}',\n            \"part RV-2231 is fine\"]:\n    print(check(raw))"
+        },
+        {
+          "title": "키워드 검색 + 벡터 검색을 RRF 로 합치기",
+          "body": "두 검색의 점수는 단위가 달라 더할 수 없으니 순위만 씁니다(k=60). 양쪽 모두 위에 있던 WI-204 가 1등, 한쪽에만 나온 문서는 아래로 갑니다(직접 돌린 출력: WI-204 0.0325 · NCR-118 0.0323 · SOP-7 0.0318 · NCR-090 0.0159 · MEMO-3 0.0156).[18] 문서 이름은 가상입니다.",
+          "lang": "python",
+          "code": "kw  = [\"NCR-118\", \"WI-204\", \"NCR-090\", \"SOP-7\"]   # 키워드(BM25) 순위\nvec = [\"WI-204\", \"SOP-7\", \"NCR-118\", \"MEMO-3\"]    # 벡터(의미) 순위\nk = 60\nscore = {}\nfor ranking in (kw, vec):\n    for r, doc in enumerate(ranking, start=1):\n        score[doc] = score.get(doc, 0) + 1 / (k + r)\nfor doc, s in sorted(score.items(), key=lambda x: -x[1]):\n    print(f\"{doc:8s} {s:.4f}\")"
+        }
+      ],
+      "how_far": "다섯 가지를 다 깊게 할 필요는 없습니다. **도구 호출 검사·검색 품질 재기·권한 최소화** 셋을 직접 만들어 봤으면 나머지는 설계 면접에서 설명할 수 있는 정도면 됩니다. {추론}",
+      "refs": [1, 17, 18, 19, 20, 34, 35, 37],
+      "study": ["cs329z-tools", "cs329z-rag", "cs329z-mas", "cs329z-context", "owasp-llm"]
+    },
+    {
+      "section": "task",
+      "quote": "Build and maintain rigorous evaluation frameworks (LLM-as-judge, automated benchmarks, online evaluation) and production observability/monitoring for AI quality, safety, latency, and cost",
+      "short": "AI 가 맞게 답하는지 재는 시험 장치와, 운영 중 품질·안전·속도·비용을 지켜보는 감시 장치를 만드는 일.",
+      "why": "공고가 평가 방법 셋(LLM 채점기·자동 벤치마크·운영 중 평가)과 감시 대상 넷(품질·안전·지연·비용)을 적었습니다.[1] 같은 회사의 다른 AI 공고도 평가·채점기를 업무의 큰 몫으로 둡니다.[4]",
+      "actually": {
+        "items": [
+          "**LLM 채점기(LLM-as-judge)** — 다른 모델이 답을 채점한다. 답의 순서·길이·자기 편을 좋아하는 편향이 있어 순서를 바꿔 다시 묻는 식으로 점검한다.[12]",
+          "**자동 벤치마크** — 실제 사례로 만든 문제와 정답·검증 규칙을 판(version)으로 관리하고, 바꿀 때마다 돌린다.[11][33]",
+          "**운영 중 평가** — 실제 요청 일부를 표본으로 채점하고, 사용자의 수정·거절을 신호로 쓴다. {추론}",
+          "**점수 차이 읽기** — 같은 문제에서 두 판을 짝지어 비교하고 신뢰구간으로 '나아졌나'를 판단한다.[13]",
+          "**감시** — 모델·도구 호출마다 실행 기록(trace)을 남겨 지연 백분위·토큰 비용·실패율을 센다. 이름표는 공통 규격을 따른다.[16]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "실행 기록 20건으로 p50·p95·비용·실패율 세기",
+          "body": "중앙값(p50)은 1초 안인데 느린 꼬리(p95)는 5초입니다 — 평균만 보면 놓치는 숫자입니다. 긴 문맥을 넣은 요청이 가장 비싸고 실패도 거기서 났습니다(직접 돌린 출력: p50 920ms p95 5055ms · 요청당 평균 비용 $0.0115 · 가장 비싼 요청 $0.0435 · 실패율 10%). 기록·단가는 가정이고 백분위는 파이썬 statistics.quantiles 기본 방식입니다.[32]",
+          "lang": "python",
+          "code": "import statistics as st\n# (지연 ms, 입력 토큰, 출력 토큰, 성공?) — 가상 기록 20건\ntraces = [(820,1200,180,1),(910,1500,200,1),(760,900,150,1),(1300,4000,220,1),(880,1100,170,1),\n          (950,1300,210,1),(4200,9000,400,0),(870,1000,160,1),(990,1600,230,1),(1020,1700,240,1),\n          (800,950,140,1),(3900,8800,380,1),(930,1400,190,1),(860,1050,165,1),(1100,2100,260,1),\n          (780,980,150,1),(5100,12000,500,0),(900,1250,185,1),(840,1150,175,1),(960,1450,205,1)]\nIN, OUT = 3.0/1e6, 15.0/1e6          # 가정 단가: 100만 토큰당 입력 $3, 출력 $15\nlat = sorted(t[0] for t in traces)\nq = st.quantiles(lat, n=100)\ncost = [t[1]*IN + t[2]*OUT for t in traces]\nprint(f\"p50 {q[49]:.0f}ms  p95 {q[94]:.0f}ms\")\nprint(f\"요청당 평균 비용 ${st.mean(cost):.4f}  가장 비싼 요청 ${max(cost):.4f}\")\nprint(f\"실패율 {1-sum(t[3] for t in traces)/len(traces):.0%}\")"
+        },
+        {
+          "title": "LLM 채점기의 위치 편향 점검",
+          "body": "같은 두 답을 순서만 바꿔 다시 물었더니 10쌍 중 4쌍에서 판정이 바뀌었습니다 — 그 채점기는 답 내용보다 순서를 보고 있다는 뜻입니다(직접 돌린 출력: 4/10 = 40%, 일관된 판정 6쌍). 판정 기록은 가상입니다.[12]",
+          "lang": "python",
+          "code": "# 같은 쌍을 (A먼저, B먼저)로 물었을 때 고른 쪽 — 가상 판정 기록\npairs = [(\"A\",\"A\"),(\"A\",\"B\"),(\"B\",\"B\"),(\"A\",\"A\"),(\"A\",\"B\"),(\"B\",\"B\"),(\"A\",\"B\"),(\"A\",\"A\"),(\"B\",\"B\"),(\"A\",\"B\")]\nflip = sum(1 for x, y in pairs if x != y)\nprint(f\"순서를 바꾸자 판정이 바뀐 쌍 {flip}/{len(pairs)} = {flip/len(pairs):.0%}\")\nprint(\"일관된 판정만 쓰면\", len(pairs)-flip, \"쌍\")"
+        }
+      ],
+      "how_far": "최소선은 **실제 사례 50~200개짜리 평가 세트 + 자동 채점 + 운영 실행 기록으로 p95·비용·실패율 보기**입니다. 채점기는 사람 판정과 맞는지 먼저 확인합니다. {추론}",
+      "refs": [1, 4, 11, 12, 13, 16, 32, 33],
+      "study": ["anth-evals", "hamel-evals", "llm-judge", "errorbars", "otel-genai", "cs329z-tbench", "cme295-eval"]
+    },
+    {
+      "section": "task",
+      "quote": "Stay at the frontier of LLM techniques and rapidly incorporate emerging best practices into production systems across SpaceX programs",
+      "short": "새 LLM 기법을 계속 따라가고, 쓸 만한 것을 빠르게 운영 앱에 넣는 일.",
+      "why": "LLM 기법은 몇 달 단위로 바뀌어서, 새 기법을 '평가 세트로 재 보고 넣는' 습관이 곧 이 일입니다. {추론} 공고는 우대사항에도 같은 능력을 한 번 더 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "새 모델·기법이 나오면 **같은 평가 세트로** 기존 판과 비교하고, 나아졌을 때만 바꾼다.[13]",
+          "따라갈 곳은 모델 회사의 공개 엔지니어링 글, 대학 강의, 논문 — 예: 에이전트 설계·평가 글, Stanford 에이전트 강의.[10][11][36]"
+        ]
+      },
+      "how_far": "최근 6개월 사이 새 기법 하나를 **자기 평가 세트로 재 보고 넣거나 버린 이야기**를 할 수 있으면 됩니다. {추론}",
+      "refs": [1, 10, 11, 13, 36],
+      "study": ["cs329z-context", "anth-agents"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience building software in lieu of a degree",
+      "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 소프트웨어 개발 실무 2년 이상.",
+      "why": "SpaceX 공고는 학위와 실무 경력을 서로 대신할 수 있게 적는 경우가 많습니다.[1][4] 이 공고는 학위 대신 **2년** 실무를 받습니다.[1]",
+      "how_far": "둘 중 하나면 됩니다. 학위가 없으면 2년 동안 **운영에 나간 소프트웨어**를 만든 이력을 보여 줘야 합니다.[1]",
+      "refs": [1, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience in full stack development",
+      "short": "화면(프런트엔드)부터 서버·DB(백엔드)까지 혼자 만들어 본 경력 1년 이상.",
+      "why": "이 팀은 사내 앱을 화면부터 DB 까지 만드는 팀이라, AI 자리도 결국 그 앱 안에 기능을 넣습니다.[2] 같은 팀 제조 시스템 공고는 PostgreSQL·SQL Server·Kafka·Docker·Kubernetes 를 적었습니다.[7]",
+      "level": {
+        "basic": "웹 화면 하나 + API 서버 + DB 표로 CRUD(만들기·읽기·고치기·지우기) 앱을 혼자 배포해 봤다.",
+        "work": "로그인·권한·입력 검증·테스트·배포 자동화까지 붙인 앱을 실제 사용자에게 1년 운영했다.",
+        "team": "공장·운영 현장이 쓰는 업무 앱 — 표가 많고 상태가 복잡한 화면, 다른 시스템과 메시지로 주고받는 백엔드.[2][7]"
+      },
+      "how_far": "언어는 무엇이든 괜찮지만, 이 팀 주력은 C#·.NET·Angular 쪽입니다.[2] **1년**이라 신입~주니어도 대상입니다.[1]",
+      "refs": [1, 2, 7],
+      "study": ["book-http", "react-docs", "angular-docs", "pg-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "You may be asked to work extended hours/weekends dependent on launch cadence",
+      "short": "발사 일정에 따라 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+      "why": "스타베이스는 Starship 을 만들고 쏘는 곳이라 발사 주기에 일이 몰립니다. {추론} 공고는 '발사 주기에 따라'라고 이유를 적었습니다.[1]",
+      "how_far": "늘 그렇다는 뜻이 아니라 **요청받을 수 있다**는 조건입니다. 면접에서 실제 빈도를 물어보는 것이 좋습니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "This role requires you to be onsite. Remote and/or hybrid work will not be considered",
+      "short": "회사에 나와서 일하는 자리 — 재택·혼합 근무는 안 된다는 조건.",
+      "why": "팀은 개발자가 현장 사용자 옆에서 일하는 방식을 강조합니다.[2] 공고 근무지는 텍사스 스타베이스입니다.[1]",
+      "how_far": "스타베이스(텍사스 남쪽 끝)로 이사해야 합니다. 다른 지역 근무는 받지 않는다고 못 박았습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "ITAR 은 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 '수출'로 봅니다.[29] 로켓 기술을 다루는 회사라 사내 앱 개발자도 해당됩니다.[1]",
+      "how_far": "국무부 허가를 받을 수 있으면 예외지만, 한국 국적만 있는 지원자에게는 사실상 넘기 어려운 조건입니다. {추론}",
+      "refs": [1, 29]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력으로만 뽑는다는 미국 법정 고지.",
+      "why": "미국 연방법은 고용에서 이런 특성에 따른 차별을 금지하고, 회사들은 공고에 이 문구를 싣습니다.[30]",
+      "refs": [30]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 적극 고용 계획을 보거나, 면접 편의(통역 등)가 필요하면 메일로 요청하라는 안내.",
+      "why": "연방 정부와 계약하는 회사는 장애인·보훈자 적극 고용 계획을 두어야 합니다.[31] SpaceX 는 정부 발사 계약이 있어 대상입니다. {추론}",
+      "how_far": "지원 요건이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청하면 됩니다.[1]",
+      "refs": [1, 31]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience evaluating, deploying, and integrating AI models into production systems",
+      "short": "AI 모델을 직접 평가해 고르고, 운영 시스템에 넣어 돌려 본 경험.",
+      "why": "공고 소개 문단이 '실제 운영 시스템에 평가·배포·통합한 경험'을 가진 엔지니어를 찾는다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**평가해 고르기** — 후보 모델 여럿을 같은 평가 세트로 돌려 정확도·지연·비용을 한 표에 놓는다.[11][13]",
+          "**배포** — 모델 호출에 시간 제한·재시도·대체 모델을 걸고, 모델 판을 설정으로 바꿀 수 있게 한다. {추론}",
+          "**통합** — 기존 앱의 인증·권한·데이터와 엮는다. 사내 데이터·도구를 붙이는 공개 규격으로 MCP 가 있다.[15]"
+        ]
+      },
+      "how_far": "**모델 두셋을 같은 평가로 비교해 하나를 고르고 앱에 넣은 경험** 하나면 이야기가 됩니다. {추론}",
+      "refs": [1, 11, 13, 15],
+      "study": ["ai-eng", "anth-evals", "mcp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proven track record of delivering (or significantly contributing to) end-to-end AI products or production AI-powered features",
+      "short": "AI 제품이나 AI 기능을 처음부터 끝까지 내놓은(또는 크게 기여한) 실적.",
+      "why": "공고는 같은 뜻을 소개 문단과 우대사항에 여러 번 적었습니다 — '해 봤다'가 가장 큰 신호라는 뜻입니다.[1]",
+      "how_far": "회사 일이 아니어도, **실제 사용자가 쓰는 AI 기능 하나**를 만들고 쓰임·실패·고친 숫자를 말할 수 있으면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["hamel-evals"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proven track record of shipping real-world AI products from prototype through production deployment and iteration",
+      "short": "AI 제품을 시제품에서 운영 배포, 그 뒤 개선까지 실제로 끌고 간 실적.",
+      "why": "업무 줄의 '시제품에서 운영까지 수명 주기 소유'와 짝입니다.[1] 시제품은 잘 돌아도 운영에서 생기는 문제(느린 꼬리·비용·이상한 입력)는 배포 뒤에야 보입니다. {추론}",
+      "how_far": "**배포 뒤 무엇을 보고 무엇을 고쳤나**(예: p95 지연을 줄였다, 틀린 유형을 평가 세트에 넣었다)를 말할 수 있어야 합니다.[11]",
+      "refs": [1, 11],
+      "study": ["hamel-evals", "mlsd-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep hands-on experience with modern LLM techniques: agentic systems, tool-use / function calling, multi-agent orchestration, advanced retrieval architectures, fine-tuning, and structured outputs",
+      "short": "에이전트·도구 호출·다중 에이전트·고급 검색·미세조정·구조화 출력을 직접 깊게 써 본 경험.",
+      "why": "업무 줄의 설계 대상과 거의 같은 목록에 미세조정·구조화 출력이 더해졌습니다.[1]",
+      "actually": {
+        "items": [
+          "**구조화 출력** — 모델이 정해진 JSON 형식으로만 답하게 하는 기능. 앱이 답을 바로 읽어 쓸 수 있다.[37]",
+          "**미세조정(fine-tuning)** — 공개·사내 모델을 사내 예시로 더 학습시킨다. LoRA(작은 행렬만 학습해 비용을 줄이는 방법)가 흔하다.[22]",
+          "**다중 에이전트** — 일이 독립적으로 나뉠 때만 득이고, 조율 비용·오류 전파가 생긴다.[34]",
+          "**고급 검색** — 문서 자르기·하이브리드 검색·재순위·검색기 채점(Recall@k 등).[17][35]"
+        ]
+      },
+      "how_far": "여섯 가지 모두보다 **둘셋을 깊게**(예: 도구 호출 + 구조화 출력 + RAG) 하고, 나머지는 언제 쓰고 언제 안 쓰는지 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 17, 22, 34, 35, 37],
+      "study": ["cs329z-tools", "cs329z-rag", "cs329z-mas", "cme295-tuning", "hf-llm-course"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building production evaluation systems (LLM-as-judge, automated eval harnesses, A/B testing, red-teaming) and AI observability/monitoring (tracing, quality metrics, safety, cost)",
+      "short": "운영용 평가(LLM 채점기·자동 평가·A/B 시험·레드팀)와 AI 감시(추적·품질·안전·비용)를 만들어 본 경험.",
+      "why": "업무 줄의 평가·감시에 A/B 시험과 레드팀이 더해졌습니다.[1]",
+      "actually": {
+        "items": [
+          "**A/B 시험** — 사용자를 나눠 두 판을 동시에 쓰게 하고 지표 차이를 신뢰구간으로 본다.[13]",
+          "**레드팀** — 일부러 나쁜 입력(주입·탈옥·민감 정보 요청)을 만들어 깨 본다. 모델로 공격 입력을 대량 생성하는 방법도 있다.[38][20]",
+          "**추적(tracing)** — 요청 하나가 지나간 모델·도구 호출을 한 줄로 이어 본다. 공통 이름표 규격이 있다.[16]"
+        ]
+      },
+      "how_far": "업무 줄의 최소선(평가 세트·채점·실행 기록)에 **레드팀 입력 목록 하나**를 더하면 충분한 이야기가 됩니다. {추론}",
+      "refs": [1, 13, 16, 20, 38],
+      "study": ["anth-evals", "llm-judge", "errorbars", "otel-genai", "owasp-llm"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing and implementing production architecture for AI-powered applications with strong emphasis on reliability, safety, and responsible deployment",
+      "short": "AI 앱을 운영 구조로 설계·구현하되, 안정성·안전·책임 있는 배포를 앞에 둔 경험.",
+      "why": "공고는 '믿을 만함·안전·책임 있는 배포'를 업무와 우대에 두 번 적었습니다.[1] 높은 신뢰가 필요한 환경이라고도 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**안정성** — 모델 호출 실패·지연에 대비한 시간 제한·재시도·대체 경로, 결과를 바로 쓰지 않고 사람이 승인하는 단계. {추론}",
+          "**안전** — 프롬프트 주입·과한 권한·민감 정보 유출 같은 LLM 앱 위험 목록을 기준으로 막는다.[20]",
+          "**책임 있는 배포** — 위험을 찾고(Map)·재고(Measure)·관리(Manage)하는 틀을 조직 규칙으로 둔다.[21]"
+        ]
+      },
+      "how_far": "설계 면접에서 **'모델이 틀리면 무슨 일이 생기고, 그걸 어디서 막나'**를 그림 하나로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 20, 21],
+      "study": ["owasp-llm", "nist-rmf", "anth-agents"]
+    },
+    {
+      "section": "preference",
+      "quote": "Previous experience in AI product design, development, integration, testing, and productionization",
+      "short": "AI 제품을 설계·개발·통합·시험·운영화까지 해 본 경험.",
+      "why": "앞 줄들을 한 줄로 묶은 것입니다.[1] 시험(testing)이 따로 적혀 있어, 일반 소프트웨어 테스트와 AI 평가를 둘 다 본다는 뜻으로 읽힙니다. {추론}",
+      "how_far": "AI 부분은 평가 세트, 나머지 코드는 단위·통합 테스트로 — **두 종류의 시험을 다 붙인 프로젝트** 하나면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["book-testing", "hamel-evals"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong software engineering foundation with expertise in designing production systems (including AI-powered and system-to-system architectures) and a track record of writing clean, maintainable code",
+      "short": "운영 시스템(AI 포함, 시스템끼리 주고받는 구조)을 설계하고 읽기 쉬운 코드를 쓰는 탄탄한 기본기.",
+      "why": "이 자리는 AI 연구보다 앱 개발 쪽입니다 — 공고는 '강한 소프트웨어 엔지니어'를 찾는다고 적었습니다.[1] 팀 앱들은 메시지 큐로 서로 이어집니다.[2][7]",
+      "actually": {
+        "items": [
+          "**시스템 간 구조** — 앱끼리 직접 부르지 않고 메시지(Kafka·RabbitMQ·ActiveMQ)로 주고받아 한쪽이 멈춰도 다른 쪽이 버티게 한다.[2][7]",
+          "**유지보수 가능한 코드** — 맡은 사람이 바뀌어도 읽히는 코드, 자동 시험이 붙은 코드.[3]"
+        ]
+      },
+      "how_far": "시스템 설계 면접(큐·캐시·DB 선택·장애 시 동작)을 일반 백엔드 수준으로 볼 수 있으면 됩니다. {추론}",
+      "refs": [1, 2, 3, 7],
+      "study": ["ddia", "book-kafka"]
+    },
+    {
+      "section": "preference",
+      "quote": "Programming experience in Python, C#.NET, Go, Scala, Java, or similar",
+      "short": "Python·C#.NET·Go·Scala·Java 중 하나 이상(비슷한 언어도 됨)으로 개발한 경험.",
+      "why": "AI 쪽 라이브러리는 Python 이 많고, 팀의 기존 앱은 C#·.NET 으로 만들어졌습니다.[2] 'or similar' 라서 하나면 됩니다.[1]",
+      "level": {
+        "basic": "한 언어로 HTTP API 와 DB 조회를 짜고 테스트를 붙인다.",
+        "work": "Python 으로 모델 호출·평가 스크립트를, 다른 한 언어로 운영 서비스를 짠다.",
+        "team": "Python(AI 쪽) + C#·.NET(기존 사내 앱) 을 오가는 것이 자연스럽다.[2] {추론}"
+      },
+      "how_far": "Python 하나 + 정적 타입 언어 하나(C#·Java·Go)를 쓸 수 있으면 가장 잘 맞습니다. {추론}",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Production experience with Docker, Kubernetes, and modern data streaming (Kafka or similar)",
+      "short": "Docker·Kubernetes 로 서비스를 운영하고 Kafka 같은 스트리밍으로 데이터를 주고받아 본 경험.",
+      "why": "팀은 텔레메트리 저장소를 Kafka·Docker·Kubernetes 위에 지었다고 말했습니다.[2] 같은 팀 제조 시스템 공고도 같은 도구를 적었습니다.[7]",
+      "actually": {
+        "items": [
+          "**Docker** — 앱과 실행 환경을 이미지로 묶어 어디서나 같게 돌린다.[25]",
+          "**Kubernetes** — 컨테이너 여러 개를 띄우고 자원(CPU·메모리) 한도를 건다. 한도를 넘은 메모리는 컨테이너가 종료된다.[24]",
+          "**Kafka** — 생산 장비·앱이 낸 사건을 토픽에 쌓고 여러 소비자가 각자 읽는다. AI 기능이 새 사건에 반응하는 길이 된다.[23]"
+        ]
+      },
+      "how_far": "자기 서비스를 이미지로 만들어 Kubernetes 에 올리고, Kafka 토픽을 읽어 처리하는 소비자 하나를 운영해 봤으면 됩니다. {추론}",
+      "refs": [2, 7, 23, 24, 25],
+      "study": ["book-docker", "book-k8s", "book-kafka"]
+    },
+    {
+      "section": "preference",
+      "quote": "Front-end experience (Angular, React, or similar) and database experience (PostgreSQL, SQL Server, or similar)",
+      "short": "Angular·React 같은 화면 기술과 PostgreSQL·SQL Server 같은 DB 를 써 본 경험.",
+      "why": "팀 매니저들은 사내 앱에 Angular·PostgreSQL 을 쓴다고 말했고[2], 같은 팀 공고는 SQL Server 도 적었습니다.[7] AI 기능의 결과도 결국 사람이 이 화면에서 확인합니다. {추론}",
+      "level": {
+        "basic": "목록·상세·입력 화면을 컴포넌트로 만들고 API 로 데이터를 받는다. SQL 로 조인·집계를 쓴다.",
+        "work": "상태가 복잡한 화면(검토·승인 흐름), 색인·트랜잭션을 고려한 표 설계.",
+        "team": "AI 가 낸 답과 근거를 보여 주고 사람이 고치거나 승인하는 화면. {추론}"
+      },
+      "how_far": "React 나 Angular 중 하나, PostgreSQL 이나 SQL Server 중 하나면 됩니다.[1][26][27][28]",
+      "refs": [1, 2, 7, 26, 27, 28],
+      "study": ["react-docs", "angular-docs", "pg-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to stay current with rapidly evolving AI technologies and best practices",
+      "short": "빠르게 바뀌는 AI 기술과 모범 사례를 계속 따라잡는 능력.",
+      "why": "업무 줄의 '최전선을 따라간다'와 짝입니다.[1]",
+      "how_far": "최근에 읽고 **직접 재 본** 기법(예: 하이브리드 검색, 구조화 출력, 새 모델 비교)과 그 결과를 말할 수 있으면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["cs329z-context"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work under pressure and deliver results across multiple parallel priorities in a fast-paced, high-reliability environment",
+      "short": "빠르고 실수가 용납되지 않는 환경에서, 여러 일을 동시에 끌고 결과를 내는 능력.",
+      "why": "팀은 스타트업처럼 엔지니어가 문제를 처음부터 끝까지 맡는다고 설명했습니다.[2] 발사 주기에 따라 일이 몰린다는 조건도 있습니다.[1]",
+      "how_far": "면접에서 **마감이 겹쳤을 때 무엇을 먼저 하고 무엇을 미뤘나**를 구체 사례로 말할 수 있으면 됩니다. {추론}",
+      "refs": [1, 2]
+    }
+  ],
+  "fit": {
+    "good": [
+      "모델 자체보다 **모델을 넣은 앱이 현장에서 쓰이는 것**에 재미를 느끼는 풀스택 개발자[1][2]",
+      "'좋아 보인다' 대신 평가 세트와 실행 기록으로 확인해야 직성이 풀리는 사람[11][13]",
+      "로켓을 몰라도 공장·발사 현장 사람 옆에서 그 일을 배우는 게 즐거운 사람 — 항공우주 경험은 필요 없다[1]",
+      "C#·.NET 같은 기존 사내 앱 코드와 Python AI 코드를 같이 만지는 것이 괜찮은 사람[2]"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][29]",
+      "텍사스 스타베이스 상주 근무만 된다 — 재택·혼합 근무 불가[1]",
+      "발사 주기에 따라 늦게까지·주말에도 일할 수 있다는 조건이 있다[1]",
+      "Applied AI 팀 자체의 발표·기술 블로그가 없어 실제 일감은 면접에서 확인해야 한다"
+    ]
+  },
+  "interview": [
+    {
+      "q": "현장 문서 검색 기능을 만든다면, 에이전트로 할지 정해진 워크플로로 할지 어떻게 정하나요?",
+      "a": "단순한 구조부터, 필요할 때만 에이전트로 — 업무 ②⑤.[10]"
+    },
+    {
+      "q": "모델이 낸 도구 호출이 가끔 형식이 틀립니다. 어떻게 막나요?",
+      "a": "구조화 출력 + 실행 전 검사 + 이유를 돌려준 재시도 — 업무 ⑤.[35][37]"
+    },
+    {
+      "q": "LLM 채점기 점수가 올랐습니다. 믿어도 되나요?",
+      "a": "사람 판정과의 일치·위치 편향 점검·짝지은 비교 — 업무 ⑥.[12][13]"
+    },
+    {
+      "q": "운영 중 AI 기능의 평균 지연은 괜찮은데 불만이 많습니다. 무엇을 보나요?",
+      "a": "p95 꼬리·긴 문맥 요청·실패율을 실행 기록으로 — 업무 ⑥.[16]"
+    },
+    {
+      "q": "사내 문서에 숨은 지시가 에이전트를 움직이면 어떻게 하나요?",
+      "a": "프롬프트 주입 — 권한 최소화·사람 승인·레드팀 — 우대 '안전'.[20][38]"
+    },
+    {
+      "q": "검색 결과는 맞는데 답이 틀립니다. 어디를 의심하나요?",
+      "a": "문맥 가운데 묻힌 정답·너무 많은 문서 — 업무 ⑤ 긴 문맥.[19][35]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Application Software Engineer, Applied AI (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8658738002?gh_jid=8658738002", "kind": "posting", "date": "2026-11-24 수집", "note": "우리 수집본으로 읽음 — 12-10 공개 API 는 404(내려간 것으로 보임). 팀 소개·업무 7·자격·우대 13·추가 요건. 급여·복지 칸 없음"},
+    {"n": 2, "title": "Stack Overflow Blog · Building the software that helps build SpaceX", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "kind": "company", "date": "2021-05-13", "note": "Application Software 매니저 세 명 인터뷰 — Warp Drive ERP, 스타링크 MES, C#·.NET·Angular·PostgreSQL, Kafka·Docker·Kubernetes, 조립 라인 옆 자리"},
+    {"n": 3, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "SpaceX 엔지니어 인터뷰 — 책임 엔지니어 방식, 자동 시험"},
+    {"n": 4, "title": "SpaceX 채용 · AI Software Engineer (Vehicle Engineering) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8910071002", "kind": "posting", "date": "2026-10-23 게시", "note": "같은 회사 다른 AI 자리 — 평가·채점기·환경. 급여 L1 $125,000~$160,000 · L2 $145,000~$195,000, 복리후생 문단"},
+    {"n": 5, "title": "SpaceX 채용 · Software Engineer (AI Data Engineering) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8880868002", "kind": "posting", "date": "2026-10-08 게시", "note": "비행·시험 데이터 자동 검토, 이상 조사 에이전트, 줄인 시간 재기"},
+    {"n": 6, "title": "SpaceX 채용 · Application Software Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8675909002", "kind": "posting", "note": "같은 Application Software 조직 — L1 $125,000~$160,000 · L2 $145,000~$195,000"},
+    {"n": 7, "title": "SpaceX 채용 · Application Software Engineer, Manufacturing Systems (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8861910002", "kind": "posting", "note": "같은 팀 소개 문단 — Kafka·RabbitMQ·ActiveMQ, Docker·Kubernetes, PostgreSQL·SQL Server, 상주 근무"},
+    {"n": 8, "title": "TechCrunch · The SpaceX IPO filing has arrived", "url": "https://techcrunch.com/2026/05/20/the-spacex-ipo-filing-has-arrived/", "kind": "news", "date": "2026-05-20", "note": "2026년 2월 xAI 합병, 상장 신고서의 AI 투자"},
+    {"n": 9, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "date": "2026-06", "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"},
+    {"n": 10, "title": "Anthropic Engineering · Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "kind": "reference", "date": "2024-12", "note": "워크플로와 에이전트의 구분, 가장 단순한 것부터 — 다른 회사의 공개 글"},
+    {"n": 11, "title": "Anthropic Engineering · Demystifying evals for AI agents", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "kind": "reference", "date": "2026-01", "note": "평가·채점기 종류·능력/회귀 평가"},
+    {"n": 12, "title": "Zheng 외 · Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)", "url": "https://arxiv.org/abs/2306.05685", "kind": "reference", "date": "2023", "note": "위치·장황함·자기 강화 편향"},
+    {"n": 13, "title": "Evan Miller · Adding Error Bars to Evals (arXiv:2411.00640)", "url": "https://arxiv.org/abs/2411.00640", "kind": "reference", "date": "2024-11", "note": "표준오차·짝지은 비교"},
+    {"n": 14, "title": "Hamel Husain · Your AI Product Needs Evals", "url": "https://hamel.dev/blog/posts/evals/", "kind": "reference", "date": "2024", "note": "평가 단계·실행 기록 읽기·오류 분석"},
+    {"n": 15, "title": "Model Context Protocol · Specification", "url": "https://modelcontextprotocol.io/specification", "kind": "reference", "note": "도구·자료를 모델 앱에 붙이는 공개 규격"},
+    {"n": 16, "title": "OpenTelemetry · Semantic conventions for generative AI systems", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "kind": "reference", "note": "모델·에이전트·도구 호출 기록의 공통 속성"},
+    {"n": 17, "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (arXiv:2005.11401)", "url": "https://arxiv.org/abs/2005.11401", "kind": "reference", "date": "2020"},
+    {"n": 18, "title": "Cormack · Clarke · Büttcher · Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009)", "url": "https://plg.uwaterloo.ca/~gvcormac/cormacksigir09-rrf.pdf", "kind": "reference", "date": "2009", "note": "1/(k+순위) 합, k=60"},
+    {"n": 19, "title": "Liu 외 · Lost in the Middle: How Language Models Use Long Contexts (arXiv:2307.03172)", "url": "https://arxiv.org/abs/2307.03172", "kind": "reference", "date": "2023", "note": "정답이 문맥 가운데 있으면 성능이 떨어진다"},
+    {"n": 20, "title": "OWASP · Top 10 for LLM Applications", "url": "https://genai.owasp.org/llm-top-10/", "kind": "reference", "note": "프롬프트 주입·과한 권한·민감 정보 노출 등"},
+    {"n": 21, "title": "NIST · AI Risk Management Framework (AI RMF 1.0)", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "kind": "reference", "date": "2023-01", "note": "Govern · Map · Measure · Manage"},
+    {"n": 22, "title": "Hu 외 · LoRA: Low-Rank Adaptation of Large Language Models (arXiv:2106.09685)", "url": "https://arxiv.org/abs/2106.09685", "kind": "reference", "date": "2021"},
+    {"n": 23, "title": "Apache Kafka · Documentation", "url": "https://kafka.apache.org/documentation/", "kind": "reference", "note": "토픽·소비자 그룹"},
+    {"n": 24, "title": "Kubernetes · Resource Management for Pods and Containers", "url": "https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/", "kind": "reference", "note": "requests·limits, 메모리 한도 초과 시 종료"},
+    {"n": 25, "title": "Docker Docs · Docker overview", "url": "https://docs.docker.com/get-started/docker-overview/", "kind": "reference"},
+    {"n": 26, "title": "React · Learn", "url": "https://react.dev/learn", "kind": "reference"},
+    {"n": 27, "title": "Angular · Overview", "url": "https://angular.dev/overview", "kind": "reference"},
+    {"n": 28, "title": "PostgreSQL · Documentation", "url": "https://www.postgresql.org/docs/current/", "kind": "reference"},
+    {"n": 29, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+    {"n": 30, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 31, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 32, "title": "Python 문서 · statistics — quantiles", "url": "https://docs.python.org/3/library/statistics.html#statistics.quantiles", "kind": "reference"},
+    {"n": 33, "title": "Stanford CS329Z 초청 강의 · Terminal-Bench: Evaluating AI Agents", "url": "https://www.youtube.com/watch?v=7GW-9ug2nvw", "kind": "reference", "date": "2026 가을", "note": "과제·검증기·평가 판 관리 — 우리 강의 노트(/lectures/7GW-9ug2nvw)로 읽음"},
+    {"n": 34, "title": "Stanford CS329Z Lecture 8 · Multi-Agent Systems: When More Agents Help or Hurt", "url": "https://www.youtube.com/watch?v=TlX_ft_PQIM", "kind": "reference", "date": "2026 가을", "note": "오케스트레이션 네 구조, 단일 에이전트가 이기는 과제, '먼저 하나로 재 보고' — 우리 강의 노트로 읽음"},
+    {"n": 35, "title": "Stanford CS329Z Lecture 3·4 · RAG Explained / How AI Agents Use Tools", "url": "https://www.youtube.com/watch?v=s0S38lz6O7M", "kind": "reference", "date": "2026 가을", "note": "하이브리드 검색·RRF·검색기 채점, function calling 하네스의 검증·재시도, MCP — 우리 강의 노트(/lectures/psLc-46GqY0, /lectures/s0S38lz6O7M)로 읽음"},
+    {"n": 36, "title": "Stanford CS329Z Lecture 2 · LLMs for Agent Builders: Context Engineering", "url": "https://www.youtube.com/watch?v=Vr1NzH8bT44", "kind": "reference", "date": "2026 가을", "note": "구조화 입출력·컨텍스트 예산·프롬프트 캐싱 — 우리 강의 노트로 읽음"},
+    {"n": 37, "title": "OpenAI API Docs · Structured Outputs", "url": "https://platform.openai.com/docs/guides/structured-outputs", "kind": "reference", "note": "JSON 스키마에 맞는 출력만 내게 하는 기능"},
+    {"n": 38, "title": "Perez 외 · Red Teaming Language Models with Language Models (arXiv:2202.03286)", "url": "https://arxiv.org/abs/2202.03286", "kind": "reference", "date": "2022"}
+  ],
+  "caveat": "Applied AI 팀이 직접 말한 발표·글은 찾지 못했습니다(받은 영상 없음). 팀 이야기는 2021년 Stack Overflow Blog 인터뷰 두 편과 같은 회사의 2026년 공고들이고, 이 공고 원문은 12-10 공개 API 에서 내려가 11-24 우리 수집본으로 읽었습니다. 에이전트·검색·평가·감시의 구체 방법은 Anthropic·논문·OWASP·NIST·공식 문서·Stanford 강의로 '보통 이런 것'을 보였습니다. 예시 코드는 가상 데이터로 직접 돌린 것입니다. 급여·복리후생은 이 공고에 없어 같은 회사 다른 주의 공고에서 옮겼습니다.",
+  "resources": [
+    {"id": "so-blog-build", "title": "Building the software that helps build SpaceX", "by": "Stack Overflow Blog · 2021", "kind": "doc", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "lang": "en", "free": true, "level": "입문", "why": "이 팀이 무엇을 어떤 기술로 만드는지 팀 매니저 말로 — 업무 ①④와 풀스택 요건의 배경."},
+    {"id": "cs329z-agents-intro", "title": "Stanford CS329Z Lecture 1: What Are AI Agents? — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/DGI4vucR71w", "lang": "ko", "free": true, "level": "입문", "why": "에이전트를 LLM·추론·메모리·도구·환경으로 나눠 보는 지도 — 업무 ①②의 출발점."},
+    {"id": "cs329z-tools", "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/s0S38lz6O7M", "lang": "ko", "free": true, "level": "입문", "why": "function calling 하네스의 검증·재시도, MCP, τ-bench — 업무 ⑤의 도구 호출."},
+    {"id": "cs329z-rag", "title": "Stanford CS329Z Lecture 3: RAG Explained — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/psLc-46GqY0", "lang": "ko", "free": true, "level": "실무", "why": "청크·BM25·하이브리드·RRF·검색기 채점 — 업무 ⑤의 '고급 검색'."},
+    {"id": "cs329z-mas", "title": "Stanford CS329Z Lecture 8: Multi-Agent Systems — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/TlX_ft_PQIM", "lang": "ko", "free": true, "level": "실무", "why": "오케스트레이션 구조와 '단일이 이길 때' — 다중 에이전트 조율 요건."},
+    {"id": "cs329z-context", "title": "Stanford CS329Z Lecture 2: Context Engineering — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/Vr1NzH8bT44", "lang": "ko", "free": true, "level": "입문", "why": "LLM 이 안에서 도는 방식·구조화 출력·컨텍스트 예산 — 긴 문맥 앱과 최신 기법 따라가기."},
+    {"id": "cs329z-tbench", "title": "Stanford CS329Z 초청 강의: Terminal-Bench — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/7GW-9ug2nvw", "lang": "ko", "free": true, "level": "실무", "why": "과제·검증기·평가 판 관리 — 업무 ⑥의 자동 벤치마크."},
+    {"id": "cme295-eval", "title": "Stanford CME295 Lecture 8: LLM Evaluation — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/8fNP4N46RRo", "lang": "ko", "free": true, "level": "입문", "why": "LLM 평가 방법 전반 — 업무 ⑥의 평가 틀."},
+    {"id": "cme295-tuning", "title": "Stanford CME295 Lecture 5: LLM tuning — 강의 노트", "by": "우리 사이트의 강의 노트", "kind": "internal", "url": "/lectures/PmW_TMQ3l0I", "lang": "ko", "free": true, "level": "실무", "why": "미세조정 방법 — 우대 '미세조정' 줄."},
+    {"id": "anth-agents", "title": "Building effective agents", "by": "Anthropic Engineering · 2024", "kind": "doc", "url": "https://www.anthropic.com/engineering/building-effective-agents", "lang": "en", "free": true, "level": "입문", "why": "워크플로와 에이전트를 언제 고르나 — 업무 ②⑤의 설계 판단."},
+    {"id": "anth-evals", "title": "Demystifying evals for AI agents", "by": "Anthropic Engineering · 2026", "kind": "doc", "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents", "lang": "en", "free": true, "level": "입문", "why": "에이전트 평가의 용어와 채점기 종류 — 업무 ③⑥."},
+    {"id": "hamel-evals", "title": "Your AI Product Needs Evals", "by": "Hamel Husain · 2024", "kind": "doc", "url": "https://hamel.dev/blog/posts/evals/", "lang": "en", "free": true, "level": "입문", "why": "AI 기능에 평가를 붙이고 실행 기록을 읽어 고치는 실무 순서 — 업무 ③④⑥."},
+    {"id": "llm-judge", "title": "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena", "by": "Zheng 외 · 2023", "kind": "doc", "url": "https://arxiv.org/abs/2306.05685", "lang": "en", "free": true, "level": "실무", "why": "LLM 채점기의 편향과 사람과의 일치 — 업무 ⑥."},
+    {"id": "errorbars", "title": "Adding Error Bars to Evals", "by": "Evan Miller · 2024", "kind": "doc", "url": "https://arxiv.org/abs/2411.00640", "lang": "en", "free": true, "level": "실무", "why": "점수 차이를 신뢰구간으로 읽기 — 평가·A/B 시험 줄."},
+    {"id": "otel-genai", "title": "OpenTelemetry Semantic Conventions for Generative AI", "by": "OpenTelemetry", "kind": "doc", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "lang": "en", "free": true, "level": "실무", "why": "모델·도구 호출을 추적 기록으로 남기는 공통 이름표 — 감시 줄."},
+    {"id": "mcp", "title": "Model Context Protocol Specification", "by": "Model Context Protocol", "kind": "doc", "url": "https://modelcontextprotocol.io/specification", "lang": "en", "free": true, "level": "실무", "why": "사내 도구·데이터를 에이전트에 붙이는 규격 — 통합 줄."},
+    {"id": "owasp-llm", "title": "OWASP Top 10 for LLM Applications", "by": "OWASP", "kind": "doc", "url": "https://genai.owasp.org/llm-top-10/", "lang": "en", "free": true, "level": "입문", "why": "프롬프트 주입·과한 권한 등 LLM 앱 위험 목록 — 안전·레드팀 줄."},
+    {"id": "nist-rmf", "title": "AI Risk Management Framework (AI RMF 1.0)", "by": "NIST · 2023", "kind": "doc", "url": "https://www.nist.gov/itl/ai-risk-management-framework", "lang": "en", "free": true, "level": "실무", "why": "책임 있는 배포를 조직 규칙으로 정리하는 틀 — 우대 '책임 있는 배포'."},
+    {"id": "ai-eng", "title": "AI 엔지니어링", "by": "칩 후옌", "kind": "book", "url": "https://ridibooks.com/books/6071000005", "lang": "ko", "free": false, "level": "실무", "why": "기초 모델로 앱을 만들 때의 평가·RAG·에이전트·미세조정을 한 권으로 — 업무 전체의 큰 그림."},
+    {"id": "mlsd-ko", "title": "머신러닝 시스템 설계", "by": "칩 후옌 · 김대근·김영민 옮김 · 한빛미디어 · 2023", "kind": "book", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "lang": "ko", "free": false, "level": "실무", "why": "배포 뒤 감시와 되풀이 — 시제품에서 운영까지 줄."},
+    {"id": "ddia", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만", "kind": "book", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "lang": "ko", "free": false, "level": "심화", "why": "시스템 간 구조·메시지·저장소 선택 — '운영 시스템 설계' 기본기 줄."},
+    {"id": "hf-llm-course", "title": "Hugging Face LLM Course", "by": "Hugging Face", "kind": "course", "url": "https://huggingface.co/learn/llm-course", "lang": "en", "free": true, "level": "입문", "why": "토크나이저·미세조정을 코드로 — 미세조정 우대 줄."},
+    {"id": "book-docker", "title": "개발자를 위한 도커", "by": "우리 사이트의 책", "kind": "internal", "url": "/wiki/docker", "lang": "ko", "free": true, "level": "입문", "why": "실제로 친 명령과 출력으로 이미지·컨테이너 — Docker 우대 줄."},
+    {"id": "book-k8s", "title": "쿠버네티스 입문", "by": "우리 사이트의 책", "kind": "internal", "url": "/wiki/kubernetes", "lang": "ko", "free": true, "level": "입문", "why": "Pending·CrashLoopBackOff 읽는 법 — Kubernetes 우대 줄."},
+    {"id": "book-kafka", "title": "아파치 카프카 애플리케이션 프로그래밍", "by": "우리 사이트의 책", "kind": "internal", "url": "/wiki/kafka", "lang": "ko", "free": true, "level": "입문", "why": "토픽·소비자 그룹을 실제 명령과 레코드로 — 스트리밍 우대 줄."},
+    {"id": "book-http", "title": "모든 개발자를 위한 HTTP 웹 기본 지식", "by": "우리 사이트의 책", "kind": "internal", "url": "/wiki/http-basic", "lang": "ko", "free": true, "level": "입문", "why": "화면과 서버 사이에 오가는 요청·응답 — 풀스택 요건의 바닥."},
+    {"id": "book-testing", "title": "Practical Testing — 실용적인 테스트 가이드", "by": "우리 사이트의 책", "kind": "internal", "url": "/wiki/practical-testing", "lang": "ko", "free": true, "level": "입문", "why": "단위·통합 테스트 — 'AI 제품 시험' 줄의 일반 소프트웨어 쪽."},
+    {"id": "react-docs", "title": "React 공식 문서 — Learn", "by": "React", "kind": "doc", "url": "https://react.dev/learn", "lang": "en", "free": true, "level": "입문", "why": "컴포넌트·상태 — 프런트엔드 우대 줄."},
+    {"id": "angular-docs", "title": "Angular 공식 문서", "by": "Angular", "kind": "doc", "url": "https://angular.dev/overview", "lang": "en", "free": true, "level": "입문", "why": "이 팀 사내 앱의 화면 기술 — 프런트엔드 우대 줄."},
+    {"id": "pg-docs", "title": "PostgreSQL Documentation", "by": "PostgreSQL", "kind": "doc", "url": "https://www.postgresql.org/docs/current/", "lang": "en", "free": true, "level": "실무", "why": "이 팀이 쓰는 DB — 데이터베이스 우대 줄."}
+  ],
+  "study_path": [
+    {"title": "풀스택 앱 하나", "time": "3~4주", "goal": "화면·API·DB·테스트·컨테이너까지 갖춘 업무 앱을 혼자 만들 수 있다.", "resources": ["book-http", "react-docs", "angular-docs", "pg-docs", "book-docker", "book-testing"], "task": "가상 '부품 부적합 보고서' 앱 — 보고서 목록·상세·입력 화면, PostgreSQL 표, 단위·통합 테스트, Docker 이미지로 실행."},
+    {"title": "LLM 기능 넣기", "time": "2~3주", "goal": "모델 API 로 요약·분류 기능을 넣고, 구조화 출력과 실행 전 검사로 형식 오류를 막을 수 있다.", "resources": ["anth-agents", "cs329z-agents-intro", "cs329z-context", "cs329z-tools"], "task": "1단계 앱에 '보고서 요약 + 원인 분류' 버튼을 붙인다. 출력은 JSON 스키마로 받고, 틀린 형식은 이유를 돌려 다시 묻는다. 결과는 사람이 승인해야 저장된다."},
+    {"title": "검색과 도구", "time": "3주", "goal": "사내 문서 검색(RAG)과 도구 호출 에이전트를 만들고 검색 품질을 Recall@k 로 잴 수 있다.", "resources": ["cs329z-rag", "cs329z-tools", "mcp", "cs329z-mas"], "task": "가상 작업 지시서 200개를 키워드+벡터로 색인해 RRF 로 합친다. 질문 50개의 정답 문서를 적어 Recall@5 를 재고, '부품 상태 조회' 도구를 MCP 서버로 만들어 에이전트에 붙인다."},
+    {"title": "평가와 감시", "time": "2~3주", "goal": "평가 세트·LLM 채점기·짝지은 비교로 '나아졌나'를 말하고, 운영 실행 기록으로 p95·비용·실패율을 볼 수 있다.", "resources": ["hamel-evals", "anth-evals", "llm-judge", "errorbars", "otel-genai", "cme295-eval", "cs329z-tbench"], "task": "2·3단계 기능의 평가 세트 100건을 만들고 LLM 채점기를 사람 판정 30건과 비교한다(순서 바꿔 위치 편향 점검). 실행 기록을 OpenTelemetry 이름표로 남겨 p50·p95·요청당 비용 화면을 만든다."},
+    {"title": "운영 규모와 안전", "time": "계속", "goal": "Kubernetes·Kafka 위에서 AI 기능을 운영하고, 레드팀 입력으로 안전을 점검할 수 있다.", "resources": ["book-k8s", "book-kafka", "owasp-llm", "nist-rmf", "ddia", "cme295-tuning", "hf-llm-course"], "task": "새 보고서가 Kafka 토픽에 들어오면 자동 분류하는 소비자를 Kubernetes 에 올린다. 문서에 숨은 지시 등 레드팀 입력 30개로 깨 보고 막은 방법을 적는다."}
+  ],
+  "pay": {
+    "summary": "이 Texas 공고에는 금액이 없다 — 같은 Application Software 조직 호손 공고와 같은 회사 AI 자리는 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000**",
+    "rows": [
+      {"label": "이 공고 (Starbase, TX)", "value": "표기 없음", "basis": "공고 · 2026년", "note": "우리 수집본에 급여·복리후생 칸이 없다 [1]"},
+      {"label": "Application Software Engineer · 호손 L1", "value": "연 $125,000 ~ $160,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "같은 Application Software 조직. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [6]"},
+      {"label": "Application Software Engineer · 호손 L2", "value": "연 $145,000 ~ $195,000", "amount": 19938, "peer": true, "basis": "공고 · 2026년", "note": "같은 공고의 다음 단계. 막대는 하한 [6]"},
+      {"label": "AI Software Engineer (Vehicle Engineering) · 호손 L1~L2", "value": "연 $125,000 ~ $195,000", "amount": 17188, "peer": true, "basis": "공고 · 2026년", "note": "같은 회사의 다른 AI 자리 — L1 $125,000~$160,000, L2 $145,000~$195,000. 막대는 하한 [4]"}
+    ],
+    "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [4]. 이 Starbase 공고에는 금액이 없어 같은 조직·같은 회사 AI 자리의 캘리포니아 공고를 비교로 실었습니다 — 지역이 달라 실제 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [4]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 Starbase 공고에는 복리후생 문단이 없어 [1], 같은 회사 AI Software Engineer (Vehicle Engineering, 호손) 공고(2026-10)의 보상·복리후생 문단을 옮겼다 [4]. 캘리포니아 병가처럼 그 주에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+    "address": "1 Rocket Road, Starbase, TX 78521, USA",
+    "postal": "78521",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+    "note": "주소는 회사가 2026년 SEC 에 낸 증권 신고서(S-1/A)의 회사 주소다 [9]. 공고 근무지는 'Starbase, TX' [1]. Applied AI 팀 자리가 이 주소 건물에 있는지는 확인하지 않았다 {추론}."
+  }
+}
