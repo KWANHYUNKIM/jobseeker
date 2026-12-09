@@ -1,0 +1,1477 @@
+{
+ "id": "coupang-dart-staff-security-engineer-seoul",
+ "company": "쿠팡",
+ "role": "Staff 보안 엔지니어 — DART(탐지·대응, 서울)",
+ "team": "Security & Privacy and Data Governance · DART(Detection and Response Team) Korea",
+ "jobs": [
+  "ats-greenhouse:coupang:8302443"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 전체 IT 인프라에서 일어나는 보안 사고를 **3차로 받아 깊게 분석하고 대응**하는 자리입니다. 관제 센터(CSOC)가 올린 의심 건을 가리고, 경보가 안 울린 위협을 먼저 찾고(위협 사냥), 악성코드를 뜯어 수법을 뽑고, 재발 방지까지 다른 팀과 만듭니다.[1][3]",
+  "env": "CSOC가 24시간 SIEM·SOAR로 1·2차를 거르고 DART가 3차입니다.[3] DART는 한국·미국에 있고 대만을 새로 세우는 중입니다.[5] 2025년 개인정보 유출 사고(약 3,370만 계정, 퇴사자 서명키 악용) 뒤의 자리입니다.[10][11]",
+  "oneline": "손으로 로그를 파고 악성코드를 뜯는 시니어 사고 대응 자리. 보안 12년·사고 대응 8년 이상, 온콜이 있습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "DART(Detection and Response Team)는 Coupang 전반에 걸친 사이버 위협을 탐지하고 대응하는 조직으로, 조직에 대한 사이버보안 사고의 잠재적 영향을 최소화하는 것을 목표로 합니다.",
+   "short": "팀 소개 — DART는 쿠팡 전체의 사이버 위협을 찾고 대응해, 사고가 나도 피해를 작게 만드는 팀이다.",
+   "why": "쿠팡의 탐지·대응은 여러 겹입니다. 24시간 관제 센터(CSOC)가 1·2차로 거르고, 심각한 사건은 3차인 DART로 올라와 깊게 분석됩니다.[3] DART는 한국(이 자리)·미국에 있고 대만 거점을 새로 세우는 중입니다.[5] 공고 부서는 'Security & Privacy and Data Governance'입니다.[1]",
+   "actually": {
+    "items": [
+     "**탐지(Detection)** — 관제 규칙이 울린 경보, 사람이 위협 사냥으로 찾은 흔적.[1][3]",
+     "**대응(Response)** — 진짜 사고인지 판정 → 원인 찾기 → 막기(격리) → 재발 방지.[1]",
+     "**피해 최소화가 목표** — 사고를 0으로 만드는 게 아니라 들어온 공격자가 머무는 시간을 줄이는 것. 쿠팡 위협 관리 책임자도 팀 목표를 '공격자 체류 시간 줄이기'로 말했습니다.[8]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    5,
+    8
+   ],
+   "study": [
+    "nist-61",
+    "kisa-ir"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "SIEM 플랫폼을 통해 수집된 다양한 로그와 아티팩트, 그리고 CSOC으로부터 접수된 보안 사고 의심 케이스를 심층 분석과 위협 헌팅(Threat Hunting) 을 통해 잠재적인 보안 사고가 식별되면 DART는 해당 이벤트를 분석하여 실제 위협인지 오탐(False Positive)인지를 판단하고, 사고의 잠재적 영향을 평가합니다.",
+   "short": "일감은 두 곳에서 온다 — CSOC가 올린 의심 건과 직접 사냥해 찾은 것. 둘 다 진짜인지 가리고 크기를 잰다.",
+   "why": "SIEM은 여러 시스템의 로그를 한곳에 모아 검색·경보하는 시스템이고, 아티팩트는 PC·서버에 남은 흔적(실행 기록·파일·메모리)입니다. 관제 공고에 따르면 CSOC는 24시간 SIEM·SOAR로 일하며 1차 → 2차 → 3차(DART)로 올립니다.[3] NIST 지침도 '사고인가, 얼마나 심각한가'를 먼저 정하라고 합니다.[13]",
+   "actually": {
+    "items": [
+     "**정탐/오탐 판정** — 예: '관리자 계정 로그인 실패 20번 뒤 성공' 경보 → 그 시각 그 사람이 비밀번호를 바꿨나(정상), 처음 보는 나라에서 왔나(의심)를 로그로 확인.",
+     "**영향 재기** — 몇 대의 서버·몇 명의 고객 데이터가 닿았나, 지금도 진행 중인가.",
+     "**실제 사례의 숫자** — 2025년 쿠팡 사고는 처음 약 4,500개 계정으로 신고됐다가 조사 중 약 3,370만 개로 커졌습니다.[11] 영향 평가가 처음에 작게 나오면 신고·통지를 다시 해야 합니다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "쿠팡의 경보가 지나가는 길[3]",
+     "steps": [
+      "탐지 규칙(Usecase) · SIEM이 로그를 보고 울림",
+      "Tier 1 · 경보를 집고 정탐/오탐 1차 판단",
+      "Tier 2 · 올라온 경보 분석·초동 조치, 비업무 시간 온콜",
+      "Tier 3 = DART · 깊은 분석·사고 대응·재발 방지"
+     ],
+     "mine_from": 3
+    }
+   ],
+   "refs": [
+    3,
+    11,
+    13
+   ],
+   "study": [
+    "nist-61"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "실제 보안 사고로 확인된 경우, DART는 근본 원인을 식별하고 추가 피해를 방지하기 위한 격리 및 완화 조치를 수행합니다. 유관 부서와 협력하여 장기적인 예방 통제를 수립하고 실행함으로서 유사한 사고의 재발 가능성을 줄이고, 기존의 탐지 및 대응 체계를 우회하는 위협을 식별하고 대응하며, 조직의 전반적인 보안 태세를 더욱 강화하는 역할을 합니다.",
+   "short": "사고로 확정되면 원인을 찾고 막은 뒤, 다른 부서와 재발 방지까지 만들고, 탐지를 빠져나간 위협도 찾는다.",
+   "why": "NIST 지침은 사고 대응을 '탐지·분석 → 격리·제거·복구 → 사후 개선'으로 돌립니다.[13] 2025년 쿠팡 사고 조사에서는 퇴사한 인증 담당 개발자가 갖고 있던 **토큰 서명키**가 갱신되지 않은 채 남아 있었고, 그 키로 만든 토큰으로 API를 불러 정보를 긁어 간 것으로 드러났습니다.[9][10]",
+   "actually": {
+    "items": [
+     "**격리(containment)** — 감염 노트북을 EDR로 네트워크에서 떼기, 도난된 키·토큰 폐기, 공격 IP 차단. AWS 지침은 지우기 전에 디스크 스냅숏(증거)을 먼저 뜨라고 합니다.[17]",
+     "**한 곳만 막으면 안 된다** — 조사단은 쿠팡이 모의해킹으로 인증 구조 결함을 이미 알았는데 발견 지점만 임시로 막았다고 지적했습니다.[10]",
+     "**장기 예방 통제** — 서명키 정기 교체, 퇴사 당일 개인 키 폐기, 같은 패턴을 잡는 새 탐지 규칙. 정부는 재발 방지 이행(3~5월)·점검(6~7월) 일정을 잡았습니다.[10]"
+    ]
+   },
+   "how_far": "원인을 '사람 탓'에서 멈추지 않고 '어떤 통제가 없어서 가능했나'(키 갱신 절차, 퇴사자 권한 회수)까지 내려가는 것이 Staff 자리의 수준입니다. 통제를 실제로 고치는 건 개발·IAM 팀이고, DART는 근거와 요구 사항을 내놓습니다. {추론}",
+   "refs": [
+    9,
+    10,
+    13,
+    17
+   ],
+   "study": [
+    "nist-61",
+    "aws-ir"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "보안 이상 징후 탐지 및 침입시도, 침해사고 분석/대응 (대상 범위: 전체 쿠팡 IT 인프라)",
+   "short": "평소와 다른 움직임·침입 시도·실제 침해를 분석하고 대응한다 — 범위는 쿠팡 IT 인프라 전부.",
+   "why": "세 단어는 크기가 다릅니다. **이상 징후**(평소와 다름) ⊃ **침입 시도**(공격은 있었음) ⊃ **침해사고**(실제로 뚫림). 크기에 따라 대응 강도와 보고 대상이 달라집니다.[13] 국내에서는 KISA가 침해사고 분석 순서를 안내서로 냈습니다.[28]",
+   "actually": {
+    "items": [
+     "**전체 인프라** — 사내 PC·서버·클라우드 계정·쇼핑 앱·물류 시스템까지. 한 팀이 넓게 보는 이유는 공격이 층을 넘나들기 때문 {추론}.",
+     "**분석의 끝은 시간표** — 여러 시스템 로그의 시각을 한 기준(UTC)으로 맞춰 줄 세운다. 로그 관리 지침이 시각 동기화를 강조하는 이유다.[15]",
+     "**보고서** — 언제 무엇이(시간표), 영향 범위, 원인, 한 조치, 남은 위험, 재발 방지."
+    ]
+   },
+   "refs": [
+    1,
+    13,
+    28
+   ],
+   "study": [
+    "kisa-ir",
+    "nist-61",
+    "nist-92"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Threat Hunting을 통해 Unknown 영역의 보안 위협을 식별",
+   "short": "경보가 안 울린 '모르는' 위협을 가설을 세워 먼저 찾아 나선다(위협 사냥).",
+   "why": "탐지 규칙은 '알려진 수법'만 잡습니다. 2025년 쿠팡 사고는 6월 24일 시작돼 약 5개월 뒤인 11월 18일에야 확인됐습니다.[11] 위협 사냥은 이런 조용한 공격을 경보 없이 찾는 일이고, 찾은 수법은 탐지 규칙으로 돌려줘야 다음엔 자동으로 잡힙니다.[6][8]",
+   "actually": {
+    "items": [
+     "**가설로 시작** — '도난된 정상 계정으로 들어온 공격자가 있다면 어떤 흔적이 남을까?' (ATT&CK의 '유효한 계정 악용' 기법).[14]",
+     "**로그로 확인** — 평소와 다른 나라·시간대 로그인, 한 출발지가 짧은 시간에 수많은 고객 계정을 조회한 기록(쿠팡 사고에서 배송지 목록 페이지가 1억 4,800만여 번 조회됐습니다[10]).",
+     "**규칙으로 돌려주기** — 쿠팡은 탐지 규칙을 코드처럼 관리하는 팀이 따로 있습니다(Detection-as-Code).[6]"
+    ]
+   },
+   "refs": [
+    6,
+    8,
+    10,
+    11,
+    14
+   ],
+   "study": [
+    "book-threat-hunting",
+    "attack",
+    "sigma"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "근본 원인 분석(Root Cause Analysis) 및 초동조치를 통한 사고 범위 확산 방지",
+   "short": "처음 몇 시간의 조치로 피해가 번지는 걸 막고, '왜 가능했나'의 진짜 원인을 찾는다.",
+   "why": "초동조치가 늦으면 피해가 커지고, 원인을 모르고 막으면 다른 문으로 다시 들어옵니다.[13] 증거를 먼저 남겨야 원인을 찾을 수 있어서 둘은 동시에 갑니다 — 휘발성 증거(메모리·접속 중 연결)는 전원을 끄면 사라집니다.[25]",
+   "actually": {
+    "items": [
+     "**초동조치** — 의심 계정 잠금, 키·세션 폐기, 감염 기기 네트워크 분리, 공격 IP 차단.",
+     "**증거 먼저** — 메모리·디스크 이미지, 클라우드 스냅숏을 뜬 뒤 정리한다.[17][25]",
+     "**근본 원인** — '공격자가 키를 썼다'(직접 원인) → '퇴사자 키가 회수되지 않았다'(근본 원인) → '키 갱신·회수 절차가 없었다'(통제 부재).[10]"
+    ]
+   },
+   "how_far": "격리 버튼을 누를지(서비스 중단 위험)는 사업 영향과 함께 정합니다. DART는 근거와 선택지를 빠르게 내놓고, 결정 뒤 실행을 맡습니다. {추론}",
+   "refs": [
+    10,
+    13,
+    17,
+    25
+   ],
+   "study": [
+    "applied-ir",
+    "nist-61"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "시스템 및 네트워크 보안, 각종 어플리케이션 이벤트 분석을 통한 보안 사고 대응",
+   "short": "서버·네트워크·애플리케이션 세 층의 이벤트를 엮어 사고에 대응한다 — 한 층 로그로는 전체가 안 보여서.",
+   "why": "공격은 여러 층을 지나갑니다. 피싱 메일(애플리케이션) → 노트북 악성코드(시스템) → 클라우드 키 탈취 → 대량 전송(네트워크). 미국 DART 공고도 엔드포인트·서버·클라우드·네트워크 데이터를 넘나드는 일을 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**시스템** — EDR 프로세스 기록, PowerShell 실행 내용 로그(이벤트 4104).[22]",
+     "**네트워크** — 넷플로(누가 누구와 얼마나 주고받았나).[20] 장비 자체 운영은 Detection Ops 팀 몫입니다.[7]",
+     "**애플리케이션** — 로그인·주문·배송지 조회 같은 서비스 로그."
+    ]
+   },
+   "examples": [
+    {
+     "title": "평소의 몇 배를 내보냈나 — 넷플로로 대량 전송 찾기",
+     "body": "가상의 넷플로 요약을 호스트별로 더해 지난 30일 하루 평균과 견줍니다. 10.1.1.44 한 대만 평소의 1만 6,000배를 밖으로 보냈습니다(직접 돌린 출력: `10.1.1.20 0.2MB x1 ok` / `10.1.1.31 0.1MB x1 ok` / `10.1.1.44 4800.0MB x16,000 ALERT`). 실제로는 백업 서버처럼 원래 많이 보내는 호스트를 예외로 빼는 일이 더 큽니다. {추론}",
+     "lang": "python",
+     "code": "flows = [  # (출발지, 목적지, 바이트)\n    (\"10.1.1.20\", \"52.0.0.1\", 120_000), (\"10.1.1.20\", \"52.0.0.1\", 80_000),\n    (\"10.1.1.31\", \"52.0.0.9\", 90_000),\n    (\"10.1.1.44\", \"185.0.0.3\", 4_800_000_000),\n]\nbaseline = {\"10.1.1.20\": 250_000, \"10.1.1.31\": 100_000, \"10.1.1.44\": 300_000}  # 지난 30일 하루 평균\nout = {}\nfor src, dst, b in flows:\n    out[src] = out.get(src, 0) + b\nfor host, total in sorted(out.items()):\n    ratio = total / baseline[host]\n    print(f\"{host} {total/1e6:.1f}MB x{ratio:,.0f}\", \"ALERT\" if ratio > 100 else \"ok\")"
+    }
+   ],
+   "refs": [
+    4,
+    7,
+    20,
+    22
+   ],
+   "study": [
+    "nsm",
+    "botsv3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "악성코드의 정적분석 및 동적분석을 통한 TTP 도출 후 대응",
+   "short": "악성 파일을 실행하지 않고(정적)·격리된 곳에서 실행해(동적) 뜯어보고, 공격 수법(TTP)을 뽑아 대응한다.",
+   "why": "TTP는 전술(Tactics)·기법(Techniques)·절차(Procedures) — 공격자가 '무엇을 위해, 어떤 방법으로, 구체적으로 어떻게' 했나입니다. MITRE ATT&CK가 이를 번호 붙인 공용어로 정리했습니다.[27] 해시값 같은 지표는 공격자가 쉽게 바꾸지만, 수법은 잘 안 바뀌어서 TTP로 탐지해야 오래 갑니다 {추론}.",
+   "actually": {
+    "items": [
+     "**정적 분석** — 실행하지 않고 본다: 해시, 파일 형식, 안에 박힌 문자열(주소·명령어), 가져다 쓰는 함수 목록, 패킹 여부.[35]",
+     "**동적 분석** — 인터넷과 분리된 가상 머신에서 실행해 본다: 만든 파일·레지스트리·예약 작업, 접속하려는 서버.[35]",
+     "**TTP 도출 → 대응** — 'schtasks로 남는다(T1053.005)', 'PowerShell로 내려받는다(T1059.001)'를 적고, 같은 수법을 사내 전체에서 사냥하고 규칙을 요청한다.[27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "문자열에서 수법 뽑기 — 정적 분석의 첫 단계",
+     "body": "가상의 악성 파일 바이트에서 읽을 수 있는 글자(6자 이상)를 뽑고, 아는 조각을 ATT&CK 기법 번호로 바꿉니다. 직접 돌린 출력: `T1059.001 PowerShell <- ...powershell -enc SQBFAFgA...` / `T1053.005 Scheduled Task <- schtasks /create ...` / `T1071.001 Web Protocols <- http://198.51.100.9/gate.php` / `T1490 Inhibit System Recovery <- vssadmin delete shadows /all`.[27] 실제 악성코드는 문자열을 숨기는(난독화·패킹) 경우가 많아 동적 분석으로 넘어갑니다.[35]",
+     "lang": "python",
+     "code": "import re\nsample = b\"MZ\\x90\\x00...powershell -enc SQBFAFgA...\\x00schtasks /create /tn upd /tr C:\\\\Users\\\\Public\\\\u.exe\\x00http://198.51.100.9/gate.php\\x00vssadmin delete shadows /all\\x00\"\nstrings = [s.decode() for s in re.findall(rb\"[ -~]{6,}\", sample)]\nrules = {  # 글자 조각 -> ATT&CK 기법\n    \"powershell -enc\": \"T1059.001 PowerShell\",\n    \"schtasks /create\": \"T1053.005 Scheduled Task\",\n    \"vssadmin delete shadows\": \"T1490 Inhibit System Recovery\",\n    \"http://\": \"T1071.001 Web Protocols\",\n}\nfor s in strings:\n    for k, ttp in rules.items():\n        if k in s:\n            print(f\"{ttp:<30} <- {s[:40]}\")"
+    }
+   ],
+   "how_far": "리버스 엔지니어링으로 전부 해독하는 전문 분석가 수준까지는 아니어도, 수법을 뽑아 '사내에 같은 게 또 있나'를 찾고 막을 만큼은 직접 해야 합니다. 깊은 분석은 외부 전문 업체와 나누기도 합니다 — 쿠팡은 2025년 사고 때 Mandiant·Palo Alto의 포렌식을 썼습니다.[12]",
+   "refs": [
+    27,
+    35
+   ],
+   "study": [
+    "pma",
+    "attack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "내/외부 위협, 어뷰징 행위에 대한 탐지 및 대응 절차 개발/개선과 대응",
+   "short": "외부 공격뿐 아니라 내부자 위협, 쿠폰·계정 악용 같은 어뷰징을 잡는 절차를 만들고 고친다.",
+   "why": "쇼핑몰은 서버를 뚫지 않고 정상 기능을 대량으로 쓰는 공격이 많습니다. OWASP는 이를 카딩(훔친 카드 유효성 확인)·스캘핑(한정 상품 싹쓸이)·계정 탈취 같은 '자동화 위협'으로 분류했습니다.[29] 2025년 쿠팡 사고도 서버 침투가 아니라 정상 토큰으로 화면을 대량 호출한 것이었고, 키를 가져간 사람은 퇴사자였습니다(내부 위협).[9][10]",
+   "actually": {
+    "items": [
+     "**내부 위협** — 퇴사 예정자의 대량 다운로드, 업무와 무관한 고객 정보 조회(DLP·접근 로그).",
+     "**외부 어뷰징** — 한 기기에서 신규 계정 여러 개로 첫 구매 쿠폰 받기, 카드 번호를 바꿔 가며 소액 결제 시도(카딩).[29]",
+     "**절차** — 무엇을 보면(지표) 누가 무엇을(계정 정지·결제 차단·법무 통보) 하는지 적은 플레이북. OWASP는 결제 흐름에 구매 한도·대기열·3D Secure를 권합니다.[30]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 기기에서 쿠폰을 받은 신규 계정 수",
+     "body": "가상의 가입 기록을 기기 ID로 묶어, 쿠폰을 쓴 신규 계정이 3개 이상이면 의심으로 찍습니다. 직접 돌린 출력: `dev-A 4 ABUSE?` / `dev-B 1 ok`. 실제로는 가족이 한 태블릿을 같이 쓰는 경우처럼 정상 예외를 빼는 기준을 사업팀과 함께 정합니다 {추론}.",
+     "lang": "python",
+     "code": "from collections import defaultdict\nsignups = [  # (기기 ID, 새 계정, 쿠폰 사용)\n    (\"dev-A\", \"u101\", True), (\"dev-A\", \"u102\", True), (\"dev-A\", \"u103\", True),\n    (\"dev-A\", \"u104\", True), (\"dev-B\", \"u201\", True), (\"dev-C\", \"u301\", False),\n]\nper_device = defaultdict(list)\nfor dev, user, coupon in signups:\n    if coupon:\n        per_device[dev].append(user)\nfor dev, users in per_device.items():\n    flag = \"ABUSE?\" if len(users) >= 3 else \"ok\"\n    print(dev, len(users), flag)"
+    }
+   ],
+   "how_far": "부정 결제 판정 모델은 결제·리스크 팀이 따로 운영합니다(쿠팡페이 사기 탐지 공고가 따로 있다). DART는 그 경계 — 공격으로 볼 만한 대량 악용과 내부자 — 를 사고로 다룹니다. {추론}",
+   "refs": [
+    9,
+    10,
+    29,
+    30
+   ],
+   "study": [
+    "owasp-oat"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "유관 부서에 침해사고 대응 및 정보보안 측면의 기술지원",
+   "short": "다른 팀이 보안 문제를 만나면 사고 대응·보안 쪽 기술로 돕는다.",
+   "why": "재발 방지는 DART 혼자 못 합니다. 키 관리는 개발팀, 퇴사자 권한은 인사·IAM, 규칙은 탐지팀 몫입니다.[6][10] 2025년 사고 뒤에는 정부가 재발 방지 이행 계획을 요구했습니다.[10]",
+   "actually": {
+    "items": [
+     "개발팀에 '이 로그를 이렇게 남겨 달라'(사고 때 쓸 수 있게) — OWASP는 인증 성공/실패·권한 실패를 남기고 개인정보는 남기지 말라고 합니다.[24]",
+     "인프라팀에 키 폐기·권한 회수를 정확히 요청(어떤 키를, 언제까지, 어떻게).",
+     "법무·개인정보 팀에 '무엇이 언제 어디까지 닿았나'를 증거로 정리해 전달."
+    ]
+   },
+   "refs": [
+    6,
+    10
+   ],
+   "study": [
+    "owasp-logging"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "사고 대응 정책, 절차 및 프로세스 개선",
+   "short": "사고 대응 정책·절차·일하는 과정을 계속 고친다 — 사고마다 배운 것을 되돌려 넣는다.",
+   "why": "NIST 사고 대응 지침 3판(2025년 4월)은 사고 대응을 회사 전체 위험 관리의 일부로 다루고, 사고마다 배운 것을 절차에 되돌리라고 합니다.[13] 관제 공고에도 1·2차가 쓰는 대응 절차(Playbook)가 적혀 있습니다.[3]",
+   "actually": {
+    "items": [
+     "사고 뒤 회고(누구 탓이 아니라 무엇이 없었나), 절차서·플레이북 개정.",
+     "보고 기준 정리 — 어느 크기면 누구에게 몇 시간 안에 알리나. 2025년 사고에서 처음 피해 규모가 작게 신고됐다가 커진 일이 그 예입니다.[11]"
+    ]
+   },
+   "refs": [
+    3,
+    13
+   ],
+   "study": [
+    "nist-61"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "보안 사고의 비상 대응을 위한 On-call 업무 수행",
+   "short": "급한 보안 사고가 나면 업무 시간 밖에도 연락을 받고 대응하는 당번(온콜)을 선다.",
+   "why": "공격은 업무 시간을 가리지 않습니다. 관제 2차는 비업무 시간에 1차를 돕고 DART와 함께 깊은 분석을 합니다.[3] DART는 한국·미국에 있어 시차로 나눌 여지가 있습니다.[5]",
+   "actually": {
+    "items": [
+     "Google SRE 책은 당번이 지치지 않게 한 사람이 받는 호출 수와 당번 주기를 관리하라고 권합니다.[21]"
+    ]
+   },
+   "how_far": "당번 주기와 밤 호출이 실제로 얼마나 되는지는 공고에 없어 면접에서 물어볼 만합니다. {추론}",
+   "refs": [
+    3,
+    5,
+    21
+   ],
+   "study": [
+    "sre-oncall"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "효과적인 커뮤니케이션을 통해 내부 조직과 원활하게 협업 수행",
+   "short": "사내 여러 팀과 짧고 정확하게 소통하며 함께 일한다.",
+   "why": "사고 중에는 개발·인프라·법무·홍보·경영진이 같은 사실을 다른 말로 필요로 합니다. NIST 지침은 사고마다 역할(지휘·분석·소통)을 정해 두라고 합니다.[13]",
+   "actually": {
+    "items": [
+     "사고 중 정기 상황 공유(무엇을 알고, 무엇을 모르고, 다음 보고는 언제).",
+     "경영진용 한 장 요약과 기술용 상세본을 나눠 쓴다."
+    ]
+   },
+   "refs": [
+    13
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "정보보호 실무 경험 12년 이상 및 침해사고 분석 및 대응 업무 경력 8년 이상",
+   "short": "보안 12년 이상, 그중 사고 분석·대응 8년 이상 — 신입·주니어 자리가 아니다(직급 Lv. 6-I).",
+   "why": "그린하우스 공고의 직급 표기는 Lv. 6-I입니다.[1] 같은 DART의 대만 매니저 공고는 15년·8년,[5] 미국 DART Senior 분석가 공고는 우대 기준이 8년·5년이었습니다.[4]",
+   "how_far": "연차보다 '직접 맡아 끝낸 사고'가 중요합니다. 침해 사고 몇 건을 처음부터 보고서까지 끌고 간 경험을 구체적으로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "보안 이벤트 분석 경험 및 보안사고 대응 경험",
+   "short": "경보를 보고 진짜인지 가린 경험과, 진짜 사고를 끝까지 대응해 본 경험 둘 다 필요하다.",
+   "why": "분석(이게 무엇인가)과 대응(그래서 무엇을 하나)은 다른 기술입니다. DART는 CSOC가 올린 건을 판정하고, 사고면 격리·재발 방지까지 맡습니다.[1][3]",
+   "actually": {
+    "items": [
+     "**분석** — 경보 하나를 받아 근거 로그를 찾고 정탐/오탐을 판단.",
+     "**대응** — 격리 → 제거 → 복구 → 회고의 단계를 실제로 돌린 경험.[13]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    13
+   ],
+   "study": [
+    "nist-61",
+    "kisa-ir"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "호스트 기반 보안 조사 경험 (Windows, Linux, Mac)",
+   "short": "PC·서버 한 대를 직접 열어 무슨 일이 있었는지 조사할 줄 알아야 한다 — 윈도우·리눅스·맥 셋 다.",
+   "why": "사내 PC는 윈도우·맥이 섞이고 서버는 리눅스입니다. 운영체제마다 로그가 남는 곳과 생김새가 다릅니다. NIST 포렌식 지침은 수집 → 검사 → 분석 → 보고 순서와 증거를 바꾸지 않게 다루는 법을 적었습니다.[25]",
+   "actually": {
+    "items": [
+     "**윈도우** — 보안 이벤트 4624(로그인 성공)·4625(로그인 실패)[16], PowerShell 실행 내용(4104)[22], 예약 작업·서비스·시작 프로그램.",
+     "**리눅스** — /var/log/auth.log·secure(SSH 로그인), cron, ~/.ssh/authorized_keys, 셸 기록.",
+     "**맥** — 통합 로그(unified logging, `log show` 명령으로 조회).[23]",
+     "**휘발성부터** — 메모리·접속 중 연결은 전원을 끄면 사라지므로 먼저 뜬다.[25]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실패 여러 번 뒤 성공 — 윈도우 로그인 이벤트로 찾기",
+     "body": "같은 계정·같은 출발지에서 60초 안에 4625가 3번 이상 나온 뒤 4624가 나오면 경보. 직접 돌린 출력: `ALERT admin from 10.0.0.5: 4 fails then success at t=20` / `ok kim from 10.0.0.8`.[16]",
+     "lang": "python",
+     "code": "events = [  # (초, 이벤트 ID, 계정, 출발지)\n    (0, 4625, \"admin\", \"10.0.0.5\"), (5, 4625, \"admin\", \"10.0.0.5\"),\n    (9, 4625, \"admin\", \"10.0.0.5\"), (14, 4625, \"admin\", \"10.0.0.5\"),\n    (20, 4624, \"admin\", \"10.0.0.5\"), (30, 4624, \"kim\", \"10.0.0.8\"),\n]\nfails = {}\nfor t, eid, user, src in events:\n    key = (user, src)\n    if eid == 4625:\n        fails.setdefault(key, []).append(t)\n    elif eid == 4624:\n        recent = [x for x in fails.get(key, []) if t - x <= 60]\n        if len(recent) >= 3:\n            print(f\"ALERT {user} from {src}: {len(recent)} fails then success at t={t}\")\n        else:\n            print(f\"ok {user} from {src}\")"
+    }
+   ],
+   "refs": [
+    16,
+    22,
+    23,
+    25
+   ],
+   "study": [
+    "applied-ir",
+    "ms-4625"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "네트워크 보안 솔루션(IPS/IDS, 네트워크 모니터링 솔루션, NetFlow 등)에서 발생하는 보안 이벤트 분석 경험",
+   "short": "침입 탐지·차단 장비(IDS/IPS), 네트워크 감시 도구, 넷플로가 낸 경보를 분석할 줄 알아야 한다.",
+   "why": "네트워크 장비 운영은 Detection Ops 팀이 하고(IDS/IPS·NDR·방화벽 등),[7] DART는 그 장비들이 낸 경보를 사건으로 엮습니다.",
+   "actually": {
+    "items": [
+     "**IDS/IPS 경보** — 시그니처가 맞았다고 다 공격은 아니다. 실제 응답이 성공했는지(서버가 200을 줬나)까지 본다.",
+     "**넷플로** — 내용 없이 '누가 누구와 몇 바이트를 언제' 주고받았는지만 남는 기록. 표준은 RFC 3954(NetFlow v9).[20]"
+    ]
+   },
+   "refs": [
+    7,
+    20
+   ],
+   "study": [
+    "nsm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "엔드포인트 보안 솔루션(EDR, HIPS, Anti-Virus, DLP 등)에서 발생하는 보안 이벤트 분석 경험",
+   "short": "PC·서버에 깔린 보안 제품(EDR·HIPS·백신·DLP)의 경보를 분석할 줄 알아야 한다.",
+   "why": "관제 공고와 대만 DART 공고도 같은 네 가지를 적었습니다.[3][5]",
+   "actually": {
+    "items": [
+     "**EDR** — 프로세스 부모-자식 관계(워드가 PowerShell을 띄웠다 = 의심), 네트워크 연결, 파일 변경을 기록하고 격리 버튼이 있다.",
+     "**HIPS** — 호스트에서 정해진 행동(레지스트리 변경 등)을 막는 규칙형 방어.",
+     "**백신** — 알려진 악성 파일. '탐지됐다'와 '지워졌다'는 다르다.",
+     "**DLP** — 개인정보·기밀이 메일·USB·업로드로 나가는 것을 감시. 내부자 사고에서 중요하다."
+    ]
+   },
+   "refs": [
+    3,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "애플리케이션(Web Application, Mobile App, Email Security 등)에서 발생하는 보안 이벤트 분석 경험",
+   "short": "웹·모바일 앱·메일 보안 쪽 사건도 분석할 줄 알아야 한다 — 쇼핑몰의 공격면이 거기라서.",
+   "why": "쿠팡 사고는 서버 침투가 아니라 정상 화면(배송지 목록·주문 목록) 요청을 토큰으로 대량 호출한 것이었습니다.[10] 미국 DART 공고는 CDN 보안 제품(Akamai·Cloudflare)과 메일 보안 사건 대응을 업무로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**웹** — WAF·CDN 로그에서 공격 요청과 정상 요청 가르기, 계정 탈취 시도(크리덴셜 스터핑).",
+     "**앱 로그 설계** — OWASP 로깅 지침: 인증 성공/실패, 권한 실패, 입력 검증 실패를 남기고 개인정보는 남기지 말 것.[24]",
+     "**메일** — 피싱 메일의 링크·첨부를 열어 본 사람 찾기, 같은 메일 일괄 회수."
+    ]
+   },
+   "refs": [
+    4,
+    10,
+    24
+   ],
+   "study": [
+    "owasp-logging"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "퍼블릭 클라우드 환경의 높은 이해도와 보안 사고 분석 역량 (AWS, Azure, GCP, 등)",
+   "short": "AWS·Azure·GCP 같은 클라우드에서 일어난 사고를 분석할 줄 알아야 한다 — 사고가 서버가 아니라 API·권한에서 나서.",
+   "why": "클라우드 사고는 서버가 아니라 **API 호출과 권한**에서 일어나는 경우가 많습니다. AWS 대응 지침은 키 유출·인스턴스 격리·증거 보존 방법을 따로 정리했습니다.[17] 쿠팡 한국 관제 공고도 퍼블릭 클라우드 이해를 요구했습니다.[3]",
+   "actually": {
+    "items": [
+     "**누가 무엇을 불렀나** — CloudTrail로 키 하나가 언제 어떤 API를 불렀는지 시간순으로.",
+     "**키 유출 대응** — 액세스 키 비활성화, 임시 자격증명 무효화, 그 키로 만든 자원 찾기.[17]",
+     "**탐지 결과 읽기** — GuardDuty 같은 서비스의 발견 항목을 보고 진짜인지 확인.[26]"
+    ]
+   },
+   "level": {
+    "basic": "IAM(사용자·역할·정책) · CloudTrail · VPC 흐름 로그 읽기",
+    "work": "키 유출·권한 상승·스토리지 공개 사고를 처음부터 끝까지 대응",
+    "team": "여러 계정·지역·클라우드 로그를 SIEM에서 엮어 공격 경로 재구성"
+   },
+   "refs": [
+    3,
+    17,
+    26
+   ],
+   "study": [
+    "aws-ir"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "로그 기반 보안 이벤트 분석을 위한 SIEM 쿼리 작성 및 활용 경험",
+   "short": "SIEM에 검색어(쿼리)를 직접 써서 로그 속 보안 사건을 찾아낼 줄 알아야 한다.",
+   "why": "DART의 분석과 사냥은 SIEM 위에서 합니다.[1] 쿠팡이 어떤 SIEM 제품을 쓰는지는 공고에 없습니다.",
+   "actually": {
+    "items": [
+     "**검색 → 묶기 → 세기** — '최근 24시간, 이 계정, 로그인 성공, 나라별 개수' 같은 질문을 쿼리로.",
+     "**제품마다 말이 다르다** — Splunk의 SPL, Microsoft의 KQL, Elastic의 쿼리. 원리는 같고 문법만 다르다 {추론}.",
+     "**규칙 공용어** — Sigma는 제품과 상관없이 탐지 규칙을 적는 공개 형식이라 여러 SIEM 문법으로 바꿀 수 있습니다.[18]"
+    ]
+   },
+   "level": {
+    "basic": "필터·시간 범위·필드로 원하는 로그 꺼내기",
+    "work": "집계·조인·시간 창 계산으로 '평소와 다름' 찾기",
+    "team": "수십억 건에서 빠르게 도는 쿼리, 쿼리를 규칙으로 바꿔 탐지 팀에 넘기기"
+   },
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "splunk-intro",
+    "botsv3",
+    "sigma"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "대용량 데이터 또는 대용량 로그 분석을 통한 보안사고 대응역량",
+   "short": "로그가 수억~수천억 건이라 큰 데이터를 줄이고 세는 요령이 필요하다.",
+   "why": "2025년 쿠팡 사고 조사단은 접속 로그 **25.6TB, 6,642억 건**을 전수 분석했습니다.[10] 이 규모에서는 '전부 읽기'가 아니라 줄이고 세고 비교하는 기술이 필요합니다.",
+   "actually": {
+    "items": [
+     "**좁히기** — 시간·경로·출발지로 먼저 자르고 본다.",
+     "**세기** — 한 출발지가 몇 개의 서로 다른 계정을 건드렸나(고유값 세기).",
+     "**도구** — SIEM이 느리면 로그를 내려받아 파이썬·SQL·Spark 같은 도구로 따로 센다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 IP가 몇 개 계정을 조회했나",
+     "body": "고객 한 명은 자기 배송지만 봅니다. 한 출발지가 10분 안에 서로 다른 계정 5개 이상을 조회하면 경보(직접 돌린 출력: `203.0.113.7 6 ALERT` / `198.51.100.4 1 ok`). 쿠팡 사고처럼 정상 토큰을 쓴 크롤링은 로그인 실패가 없어서 이런 '양'으로 잡아야 합니다.[9][10]",
+     "lang": "python",
+     "code": "from collections import defaultdict\nlogs = [  # (분, 출발지 IP, 조회한 계정, 경로)\n    (1, \"203.0.113.7\", \"u1\", \"/my/address\"), (1, \"203.0.113.7\", \"u2\", \"/my/address\"),\n    (2, \"203.0.113.7\", \"u3\", \"/my/address\"), (2, \"203.0.113.7\", \"u4\", \"/my/address\"),\n    (3, \"203.0.113.7\", \"u5\", \"/my/address\"), (3, \"198.51.100.4\", \"u9\", \"/my/address\"),\n    (4, \"198.51.100.4\", \"u9\", \"/my/orders\"), (4, \"203.0.113.7\", \"u6\", \"/my/address\"),\n]\nTHRESHOLD = 5  # 한 IP가 10분 안에 계정 5개 이상이면 경보\nseen = defaultdict(set)\nfor minute, ip, account, path in logs:\n    if minute <= 10:\n        seen[ip].add(account)\nfor ip, accounts in seen.items():\n    flag = \"ALERT\" if len(accounts) >= THRESHOLD else \"ok\"\n    print(ip, len(accounts), flag)"
+    }
+   ],
+   "refs": [
+    9,
+    10
+   ],
+   "study": [
+    "automate-boring"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "원활한 커뮤니케이션과 협업이 가능하신 분",
+   "short": "사고 중 여러 팀과 정확하게 말을 주고받을 수 있어야 한다.",
+   "why": "업무 줄의 '유관 부서 기술지원'·'협업'과 같은 이야기입니다.[1] 사고 대응은 혼자 끝나는 일이 거의 없습니다.[13]",
+   "refs": [
+    1,
+    13
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "주도적이고 적극적인 업무 수행 태도",
+   "short": "시키기 전에 먼저 찾아 움직이는 태도 — 위협 사냥 자체가 '먼저 찾기'라서.",
+   "why": "업무의 위협 사냥과 절차 개선은 시키는 일이 아니라 찾아서 하는 일입니다.[1] {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "학사 학위 또는 이에 준하는 실무 경험 보유",
+   "short": "학사 학위 또는 그에 맞는 실무 경력 — 학위가 없어도 경력으로 대신할 수 있다.",
+   "why": "대만 DART 공고도 같은 문구입니다.[5] 12년 경력을 요구하는 자리라 학위보다 경력이 판단의 중심입니다. {추론}",
+   "refs": [
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "이커머스 업계관련 보안 위협 전문 지식",
+   "short": "쇼핑몰이 당하는 공격 — 계정 탈취·카딩·쿠폰 악용·개인정보 대량 조회 — 을 알면 좋다.",
+   "why": "쇼핑몰에는 고객 개인정보(이름·주소·전화)와 결제 수단이 모여 있고, 정상 기능을 대량으로 쓰는 공격이 흔합니다.[29] 2025년 쿠팡 사고도 배송지·주문 목록을 대량 조회한 것이었습니다.[10]",
+   "actually": {
+    "items": [
+     "**계정 탈취(크리덴셜 스터핑)** — 다른 곳에서 샌 아이디·비밀번호를 대입.",
+     "**카딩** — 훔친 카드가 살아 있는지 소액 결제로 확인.[29]",
+     "**스캘핑** — 한정 상품을 봇으로 싹쓸이.[29][30]",
+     "**개인정보 긁기** — 정상 토큰으로 조회 화면을 대량 호출.[10]"
+    ]
+   },
+   "refs": [
+    10,
+    29,
+    30
+   ],
+   "study": [
+    "owasp-oat"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "서버리스 아키텍처(예: Lambda, Azure Functions 등)와 컨테이너 및 쿠버네티스 환경 보안 경험(예: Kubernetes, Docker)",
+   "short": "서버리스 함수·컨테이너는 몇 분 살다 사라져서, 그 환경의 사고를 조사해 본 경험이 있으면 좋다.",
+   "why": "기존 포렌식은 '기계 한 대'를 전제로 하는데 서버리스·컨테이너는 그 기계가 금방 사라집니다. 그래서 증거가 로그에 남아 있어야 합니다. Lambda는 관리 이벤트(함수 만들기·고치기)는 CloudTrail에 기본으로 남지만, 함수 호출 기록은 데이터 이벤트로 따로 켜야 하고 요금이 듭니다.[33] 쿠버네티스는 API 서버가 감사 로그로 누가 무엇을 했는지 남길 수 있습니다.[19]",
+   "actually": {
+    "items": [
+     "**서버리스** — 함수 코드가 몰래 바뀌었나(UpdateFunctionCode), 외부에 호출 권한을 열었나(AddPermission), 함수 역할 권한이 과하나.[33]",
+     "**쿠버네티스** — 누가 어떤 파드를 만들고 어떤 비밀값(Secret)을 읽었나.[19]",
+     "**흔한 사고** — 과한 권한의 서비스 계정, 컨테이너 탈출, 이미지에 박힌 키 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "Lambda 함수 코드를 CI 말고 누가 바꿨나",
+     "body": "가상의 CloudTrail 요약에서 '배포는 CI 역할만 한다'는 규칙을 어긴 호출을 찾습니다. 직접 돌린 출력: `ALERT 02:17 UpdateFunctionCode by user/kim from 203.0.113.50` / `ALERT 02:18 AddPermission by user/kim from 203.0.113.50`. 관리 이벤트라 데이터 이벤트를 켜지 않아도 남는 기록입니다.[33]",
+     "lang": "python",
+     "code": "events = [  # CloudTrail 요약: (시각, 이벤트, 호출 주체, 출발 IP)\n    (\"09:02\", \"UpdateFunctionCode\", \"role/ci-deployer\", \"10.20.0.5\"),\n    (\"13:40\", \"UpdateFunctionConfiguration\", \"role/ci-deployer\", \"10.20.0.5\"),\n    (\"02:17\", \"UpdateFunctionCode\", \"user/kim\", \"203.0.113.50\"),\n    (\"02:18\", \"AddPermission\", \"user/kim\", \"203.0.113.50\"),\n]\nallowed = {\"role/ci-deployer\"}  # 배포는 CI 역할만 한다는 규칙\nfor t, name, who, ip in events:\n    if name.startswith((\"UpdateFunction\", \"AddPermission\")) and who not in allowed:\n        print(f\"ALERT {t} {name} by {who} from {ip}\")"
+    }
+   ],
+   "refs": [
+    19,
+    33
+   ],
+   "study": [
+    "lambda-ct",
+    "k8s-audit",
+    "book-docker",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "External/Internal Network traffic 분석을 기반으로한 탐지환경 개선 경험 및 분석/보안사고대응 경험",
+   "short": "밖으로 오가는 트래픽과 사내끼리 오가는 트래픽을 분석해 탐지를 더 좋게 만들어 본 경험이 있으면 좋다.",
+   "why": "외부 트래픽(인터넷 ↔ 사내)만 보면 이미 들어온 공격자가 사내에서 옆으로 움직이는 것(내부 트래픽)을 못 봅니다. 쿠팡은 IDS/IPS·NDR 같은 네트워크 탐지 장비를 Detection Ops 팀이 운영합니다.[7]",
+   "actually": {
+    "items": [
+     "**외부** — 일정 간격으로 같은 곳에 접속(비콘), 평소의 수천 배 전송.",
+     "**내부** — 한 PC가 갑자기 여러 서버의 관리 포트(SMB·RDP·SSH)에 접속.",
+     "**탐지 개선** — 분석에서 찾은 패턴을 규칙 요청으로 만들어 탐지 엔지니어링 팀에 넘긴다.[6]"
+    ]
+   },
+   "refs": [
+    6,
+    7,
+    20
+   ],
+   "study": [
+    "nsm",
+    "ppa3",
+    "wireshark-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "DevSecOps, IaC(Infrastructure as Code) 환경에서의 보안 경험",
+   "short": "인프라를 코드로 만들고 배포하는 환경에서 보안을 다뤄 본 경험 — 사고 원인이 코드 한 줄일 수 있어서.",
+   "why": "IaC는 서버·네트워크·권한을 Terraform 같은 코드로 적어 만드는 방식입니다. 그러면 '누가 언제 이 포트를 열었나'가 코드 변경 기록으로 남아 사고 조사에 쓰이고, 고칠 때도 코드를 고칩니다 {추론}. OWASP는 배포 흐름의 위험으로 자격증명 위생 부족·불안전한 시스템 설정·로깅 부족 등을 꼽았습니다.[31]",
+   "actually": {
+    "items": [
+     "**조사** — 문제 된 보안 그룹이 어느 커밋에서 열렸나, 누가 승인했나.",
+     "**재발 방지** — 같은 설정이 다시 못 들어오게 배포 전 검사(정책 검사)를 넣는다.",
+     "**비밀값** — 코드·설정 파일에 박힌 키는 저장소 기록에 영원히 남아 회전(교체)이 필요하다.[32]"
+    ]
+   },
+   "refs": [
+    31,
+    32
+   ],
+   "study": [
+    "owasp-cicd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "CI/CD 파이프라인 보안 경험",
+   "short": "코드를 빌드·배포하는 자동화 흐름(CI/CD)이 공격당하는 경로와 막는 법을 알면 좋다.",
+   "why": "CI/CD는 운영 환경에 코드를 넣을 수 있는 권한을 가진 곳이라 공격자에게 좋은 목표입니다. OWASP Top 10 CI/CD는 흐름 통제 부족(CICD-SEC-1), 신원·권한 관리 부족(2), 의존성 체인 악용(3), 자격증명 위생 부족(6), 로깅·가시성 부족(10) 등 열 가지를 정리했습니다.[31]",
+   "actually": {
+    "items": [
+     "**의존성 체인** — 이름이 비슷한 가짜 패키지, 뚫린 오픈소스 라이브러리.[31]",
+     "**자격증명** — 파이프라인에 저장된 클라우드 키가 빌드 로그에 찍히는 일.[31][32]",
+     "**조사 근거** — 파이프라인 실행 로그가 남아 있어야 '누가 무엇을 배포했나'를 증명한다.[31]"
+    ]
+   },
+   "refs": [
+    31,
+    32
+   ],
+   "study": [
+    "owasp-cicd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "침해사고 분석 및 대응을 위한 오케스트레이션 구축 및 운영 경험",
+   "short": "반복되는 대응 단계를 여러 보안 도구에 걸쳐 자동으로 엮는 일(SOAR)을 만들어 본 경험이 있으면 좋다.",
+   "why": "오케스트레이션은 SIEM·EDR·위협 정보·티켓 시스템을 엮어 '경보 → 정보 붙이기 → 격리 → 티켓'을 자동으로 돌리는 것입니다. 쿠팡 관제는 SOAR를 쓰고,[3] 탐지 자동화 엔지니어 공고는 SIEM·EDR·위협 인텔리전스·티켓 연동을 업무로 적었습니다.[6] AWS 지침도 CloudTrail 이벤트를 받아 Lambda로 자동 대응하는 방식을 소개합니다.[34]",
+   "actually": {
+    "items": [
+     "**정보 붙이기** — 경보의 IP·해시에 평판 조회 결과를 자동으로 붙인다.",
+     "**자동 격리** — 확신이 높은 경우만 EDR 격리·키 비활성화를 자동으로, 나머지는 사람 승인.",
+     "**예** — 누군가 감사 로그를 끄면(StopLogging) 바로 알림·되켜기.[34]"
+    ]
+   },
+   "how_far": "오케스트레이션 플랫폼 자체는 자동화 팀이 만듭니다.[6] DART는 '어떤 단계를 자동으로 해도 안전한가'를 정하고 플레이북을 설계하는 쪽입니다. {추론}",
+   "refs": [
+    3,
+    6,
+    34
+   ],
+   "study": [
+    "aws-ir"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "고급 분석 및 자동화를 위한 Python, Powershell 등 활용 경험",
+   "short": "반복 분석을 Python·PowerShell 스크립트로 자동화해 본 경험이 있으면 좋다.",
+   "why": "사고 중에는 도구에 없는 계산을 바로 해야 할 때가 많습니다 — 이 풀이의 예시들처럼 로그를 묶고 세는 일입니다 {추론}. PowerShell은 윈도우 여러 대에서 같은 정보를 한 번에 모을 때 씁니다.[22]",
+   "actually": {
+    "items": [
+     "**Python** — API로 SIEM·EDR 결과를 받아 합치기, 집계·시간표 만들기.",
+     "**PowerShell** — 윈도우 여러 대에서 실행 서비스·로그인 기록 모으기. 공격자도 많이 쓰는 도구라 4104 로그를 읽는 데도 필요.[22]"
+    ]
+   },
+   "refs": [
+    6,
+    22
+   ],
+   "study": [
+    "automate-boring",
+    "ps-docs"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "nist-61",
+   "title": "NIST SP 800-61 Rev. 3 — Incident Response Recommendations",
+   "by": "NIST · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "why": "사고 판정·격리·회고·역할 나누기의 공통 틀. 업무 줄 '절차 개선'을 할 때 뼈대가 된다."
+  },
+  {
+   "id": "nist-92",
+   "title": "NIST SP 800-92 — Guide to Computer Security Log Management",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "why": "어떤 로그를 얼마나 남기고 시각을 어떻게 맞추나 — 시간표를 만드는 보고서 업무의 기초."
+  },
+  {
+   "id": "aws-ir",
+   "title": "AWS Security Incident Response Guide",
+   "by": "AWS 백서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html",
+   "why": "클라우드에서 키 유출·인스턴스 격리·증거 보존을 어떻게 하나. 'AWS 사건 분석' 요건용."
+  },
+  {
+   "id": "attack",
+   "title": "MITRE ATT&CK",
+   "by": "MITRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://attack.mitre.org/",
+   "why": "공격 수법을 이름 붙여 정리한 표. 위협 사냥 가설을 세우고 보고서에 수법을 적을 때 공용어."
+  },
+  {
+   "id": "sigma",
+   "title": "Sigma 탐지 규칙 저장소",
+   "by": "SigmaHQ · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/SigmaHQ/sigma",
+   "why": "제품과 상관없는 규칙 형식. 사냥에서 찾은 수법을 규칙으로 바꿔 넘기는 연습."
+  },
+  {
+   "id": "book-threat-hunting",
+   "title": "위협 인텔리전스와 데이터 기반 위협 사냥",
+   "by": "발렌티나 코스타 가즈콘 · 박지수 옮김 · 에이콘출판 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009265024",
+   "why": "ATT&CK·Sigma로 가설을 세우고 ELK 실습실에서 직접 사냥한다. 업무 '위협 사냥' 두 줄을 한국어로 가장 가깝게 연습하는 책."
+  },
+  {
+   "id": "book-detection-eng",
+   "title": "실전 위협 탐지 엔지니어링",
+   "by": "메건 로디 외 · 서도현 옮김 · 에이콘출판 · 2026",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000012746248",
+   "why": "탐지 규칙을 설계·검증하고 범위를 재는 법. DART가 탐지 팀에 '무엇을 왜 놓쳤나'를 되돌려 줄 때 필요한 말."
+  },
+  {
+   "id": "applied-ir",
+   "title": "Applied Incident Response",
+   "by": "Steve Anson · Wiley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/Applied+Incident+Response-p-9781119560265",
+   "why": "윈도우 중심 사고 대응 — 원격 증거 수집·메모리·로그 분석·사냥. 호스트 조사 요건용."
+  },
+  {
+   "id": "nsm",
+   "title": "The Practice of Network Security Monitoring",
+   "by": "Richard Bejtlich · No Starch Press · 2013",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://nostarch.com/nsm",
+   "why": "네트워크 경보·세션·패킷 데이터로 사건을 찾는 방법. IDS/IPS·넷플로 요건용."
+  },
+  {
+   "id": "ppa3",
+   "title": "Practical Packet Analysis (3rd Edition)",
+   "by": "Chris Sanders · No Starch Press · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://nostarch.com/packetanalysis3",
+   "why": "Wireshark로 패킷을 열어 읽는 입문서. 우대 '패킷 분석'의 첫 책."
+  },
+  {
+   "id": "wireshark-guide",
+   "title": "Wireshark User's Guide",
+   "by": "Wireshark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+   "why": "필터·세션 따라가기·통계 기능 사용법. 책과 같이 본다."
+  },
+  {
+   "id": "splunk-intro",
+   "title": "Intro to Splunk (무료 e러닝)",
+   "by": "Splunk Education",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.splunk.com/en_us/training/courses/intro-to-splunk.html",
+   "why": "SIEM 검색 언어(SPL)의 기초. 'SIEM 쿼리' 요건의 출발점(쿠팡 대만이 쓰는 제품은 공개되지 않았다)."
+  },
+  {
+   "id": "botsv3",
+   "title": "Boss of the SOC (BOTS) v3 데이터셋",
+   "by": "Splunk · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/splunk/botsv3",
+   "why": "실제 공격이 섞인 공개 로그 묶음. 윈도우·클라우드·네트워크 로그를 넘나드는 사냥 연습에 쓴다."
+  },
+  {
+   "id": "ms-4625",
+   "title": "Microsoft Learn · 4625(F): An account failed to log on",
+   "by": "Microsoft",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625",
+   "why": "로그인 실패 이벤트의 필드·실패 코드 뜻. 윈도우 로그 요건의 기본."
+  },
+  {
+   "id": "ps-docs",
+   "title": "PowerShell 설명서",
+   "by": "Microsoft Learn(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/powershell/",
+   "why": "윈도우 여러 대에서 정보를 한 번에 모으는 스크립트 — 자동화 요건 중 PowerShell 몫."
+  },
+  {
+   "id": "automate-boring",
+   "title": "Automate the Boring Stuff with Python",
+   "by": "Al Sweigart · No Starch Press",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://automatetheboringstuff.com/",
+   "why": "파일·CSV·정규식·웹 요청을 파이썬으로 다루는 실용서(온라인 무료). 로그 집계 스크립트의 기초."
+  },
+  {
+   "id": "owasp-logging",
+   "title": "OWASP Logging Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+   "why": "애플리케이션이 무엇을 로그로 남겨야 사고 때 쓸 수 있나. 웹·앱 사건 분석 요건용."
+  },
+  {
+   "id": "k8s-audit",
+   "title": "Kubernetes · Auditing",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+   "why": "쿠버네티스 감사 로그의 단계·정책. 컨테이너 사고에서 누가 무엇을 했나를 찾는 기초."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "실제로 친 명령과 출력으로 컨테이너가 어떻게 생기고 사라지는지 — 우대 '컨테이너' 줄의 첫걸음."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 출력 읽기, 파드·서비스 계정 — 컨테이너 사고 조사 전에 알아야 할 바닥."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Google SRE Book · Being On-Call",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "why": "당번이 지치지 않게 호출 수·주기를 관리하는 법. 팀장으로 온콜 당번표를 짤 때."
+  },
+  {
+   "id": "kisa-ir",
+   "title": "침해사고 분석절차 안내서",
+   "by": "한국인터넷진흥원(KISA) · 2016",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.kisa.or.kr/2060204/form?postSeq=11",
+   "why": "국내 기관이 정리한 침해사고 분석 순서. 업무 첫 줄 '침해사고 분석/대응'을 한국어 절차로 먼저 잡는다."
+  },
+  {
+   "id": "pma",
+   "title": "Practical Malware Analysis",
+   "by": "Michael Sikorski · Andrew Honig · No Starch Press · 2012",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://nostarch.com/malware",
+   "why": "안전한 분석 환경 만들기부터 정적·동적 분석, 디버거까지. 업무 '악성코드 정적·동적 분석'의 표준 교재."
+  },
+  {
+   "id": "owasp-oat",
+   "title": "OWASP Automated Threats to Web Applications",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/www-project-automated-threats-to-web-applications/",
+   "why": "카딩·스캘핑·계정 탈취 같은 쇼핑몰 자동화 공격의 이름표. 업무 '어뷰징'·우대 '이커머스 위협' 줄용."
+  },
+  {
+   "id": "owasp-cicd",
+   "title": "OWASP Top 10 CI/CD Security Risks",
+   "by": "OWASP · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://owasp.org/www-project-top-10-ci-cd-security-risks/",
+   "why": "배포 파이프라인이 뚫리는 열 가지 길. 우대 'CI/CD 파이프라인 보안'·'DevSecOps' 줄의 점검표."
+  },
+  {
+   "id": "lambda-ct",
+   "title": "AWS Lambda · Logging API calls using CloudTrail",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-cloudtrail.html",
+   "why": "서버리스 함수에서 무엇이 기본으로 남고 무엇을 따로 켜야 하나. 우대 '서버리스 보안' 줄의 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사고 대응의 틀 잡기",
+   "time": "1~2주",
+   "goal": "사고를 판정·격리·회고 단계로 나눠 말하고, 쿠팡 2025년 사고를 그 틀로 설명할 수 있다.",
+   "task": "위 풀이의 쿠팡 사고 사실(시작일·확인일·원인·조사단 지적)로 한 장짜리 가상 사고 보고서(시간표·영향·원인·조치·재발 방지)를 써 본다.",
+   "resources": [
+    "kisa-ir",
+    "nist-61",
+    "nist-92"
+   ]
+  },
+  {
+   "title": "운영체제 로그와 호스트 조사",
+   "time": "2~3주",
+   "goal": "윈도우·리눅스·맥의 로그인·실행 기록이 어디에 어떤 모양으로 남는지 안다.",
+   "task": "가상 머신 한 대에 일부러 로그인 실패와 예약 작업을 만들고, 4625·4624·예약 작업 기록을 찾아 위 예시 스크립트로 경보를 만든다.",
+   "resources": [
+    "ms-4625",
+    "applied-ir",
+    "ps-docs"
+   ]
+  },
+  {
+   "title": "SIEM 검색과 위협 사냥",
+   "time": "3~4주",
+   "goal": "가설을 세우고 SIEM 쿼리로 확인해, 찾은 수법을 규칙으로 바꿀 수 있다.",
+   "task": "BOTS v3 데이터에서 '유효한 계정 악용' 가설 하나를 골라 쿼리로 증거를 찾고, Sigma 규칙 한 개로 적는다.",
+   "resources": [
+    "splunk-intro",
+    "botsv3",
+    "book-threat-hunting",
+    "attack",
+    "sigma"
+   ]
+  },
+  {
+   "title": "악성코드에서 TTP 뽑기",
+   "time": "3~4주",
+   "goal": "인터넷과 분리된 가상 머신에서 표본을 정적·동적으로 보고, 수법을 ATT&CK 번호로 적을 수 있다.",
+   "task": "직접 만든 무해한 '가짜 악성' 스크립트(예약 작업 등록 + 외부 주소 접속 흉내)를 분석해 문자열·행동을 기록하고, 위 예시처럼 ATT&CK 기법 표로 정리한다.",
+   "resources": [
+    "pma",
+    "attack"
+   ]
+  },
+  {
+   "title": "쇼핑몰 위협과 클라우드·파이프라인 (우대)",
+   "time": "계속",
+   "goal": "어뷰징·서버리스·CI/CD 사고를 로그로 조사할 수 있다.",
+   "task": "가상의 가입·쿠폰 기록에서 한 기기 다계정을 찾는 도구를 만들고, 무료 계정의 Lambda 함수를 콘솔에서 고친 뒤 CloudTrail에서 그 변경을 찾아본다.",
+   "resources": [
+    "owasp-oat",
+    "lambda-ct",
+    "owasp-cicd",
+    "aws-ir",
+    "k8s-audit"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다. 집계 사이트의 쿠팡(주) 초봉 **약 3,531만원**·평균 **약 5,175만원**은 물류·운영 인력이 섞인 회사 전체 값이라 Staff(Lv. 6-I) 보안 엔지니어와 거리가 크다",
+  "rows": [
+   {
+    "label": "신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "note": "자소설닷컴 쿠팡(주). 기준 연도·직군 구분이 없다 [36]"
+   },
+   {
+    "label": "직원 평균 연봉",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "note": "같은 페이지의 평균. 경력직·전 직군이 섞인 값 [36]"
+   },
+   {
+    "label": "직원 평균 연봉 (원티드)",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "공공데이터 집계 · 국민연금 기준(2026-09 갱신)",
+    "note": "원티드 회사 페이지, 인원 11,053명 [37]"
+   }
+  ],
+  "how": "쿠팡(주)은 미국 상장사 쿠팡 Inc.의 국내 자회사라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **공시 숫자 없음**. 국민연금 기준 평균은 소득 상한 때문에 고연봉 직원이 많을수록 낮게 나온다. 공고는 직급과 담당 업무 범위를 경력에 따라 정해 최종 합격 통지 전에 알려 준다고 적었다 [1]. 같은 팀 미국 공고는 기본급 범위를 적었지만 나라·기준이 달라 나란히 놓지 않았다 [4]. 평균은 경력직이 섞인 회사 전체 값이라 이 자리 금액으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무",
+    "detail": "주 5일 유연근무제"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없이 연차 사용"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+   },
+   {
+    "name": "쇼핑",
+    "detail": "쿠팡 구매금액 5% 캐시백(연 최대 400만원)"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조휴가"
+   },
+   {
+    "name": "배움",
+    "detail": "사내 기술 공유 스터디, 외국어·직무 교육 프로그램"
+   },
+   {
+    "name": "사내 시설",
+    "detail": "휴게 공간, 커피·차·간식, 사내 식당"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 같은 회사 쿠팡(주)의 다른 공고 '혜택 및 복지' 칸(2026-11) [38]과 쿠팡 채용 사이트의 문화와 복지제도 안내 [39]다. 이 자리에 그대로 적용되는지는 처우 단계에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 구의오피스 (이스트폴 타워)",
+  "address": "서울특별시 광진구 아차산로 412, 이스트폴 타워 A",
+  "postal": "05050",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 [41]",
+  "note": "그린하우스 공고의 근무지는 'Seoul, South Korea' 뿐이고 [1], 원티드의 같은 공고가 근무지를 이스트폴 타워(아차산로 412)로 적었다 [2]. 쿠팡 채용 사이트는 서울 사무소로 이스트폴 타워와 로켓랩(강남구)을 든다 [40]."
+ },
+ "fit": {
+  "good": [
+   "사고 한 건을 처음부터 보고서까지 끝까지 끌고 가 본 사람[1]",
+   "로그·호스트·악성코드를 직접 손으로 뜯는 게 즐거운 사람[1]",
+   "찾은 수법을 규칙·절차로 되돌려 다음엔 자동으로 잡히게 만드는 데 보람을 느끼는 사람[1][6]",
+   "쇼핑몰 특유의 어뷰징·대량 조회 공격에 관심 있는 사람[1][29]"
+  ],
+  "hard": [
+   "보안 12년·사고 대응 8년 — 경력 문턱이 높다[1]",
+   "온콜이 있다 — 밤·주말 호출을 받을 수 있다[1]",
+   "2025년 대형 사고 뒤라 정부 점검·재발 방지 이행의 압박이 큰 시기다[10]",
+   "대상 범위가 쿠팡 IT 인프라 전체라 넓다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "정상적으로 발급된 토큰으로 고객 정보를 대량 조회하는 공격을 어떻게 탐지하겠어요?",
+   "a": "2025년 쿠팡 사고의 실제 수법 — 로그인 실패가 없어서 '양'과 '패턴'으로 잡아야 한다.[9][10]"
+  },
+  {
+   "q": "처음엔 피해 4,500건이라고 판단했는데 조사 중 수천만 건으로 늘었다면, 무엇을 다르게 했어야 하나요?",
+   "a": "영향 평가의 범위 — 실제 쿠팡 사고의 숫자 변화.[11]"
+  },
+  {
+   "q": "CSOC에서 올라온 경보가 오탐인지 진짜인지 어떤 순서로 판단하나요?",
+   "a": "DART가 3차로 받는 일의 핵심.[1][3]"
+  },
+  {
+   "q": "악성 파일 하나를 받았을 때 정적·동적 분석으로 무엇을 뽑고, 그걸로 사내에서 무엇을 찾겠어요?",
+   "a": "업무 줄의 'TTP 도출 후 대응'.[27][35]"
+  },
+  {
+   "q": "한 기기에서 신규 계정 수십 개가 쿠폰을 받았습니다. 보안 사고로 볼지 어떻게 정하고 누구와 일하겠어요?",
+   "a": "업무 줄의 '어뷰징 탐지·대응 절차'.[29][30]"
+  },
+  {
+   "q": "Lambda 함수 코드가 배포 파이프라인이 아닌 경로로 바뀌었습니다. 어떤 로그부터 보겠어요?",
+   "a": "우대 '서버리스·CI/CD 보안'.[31][33]"
+  }
+ ],
+ "sources": [
+  {
+   "title": "Coupang Careers · Staff Security Engineer (DART)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8302443",
+   "kind": "posting",
+   "date": "2026-11-23",
+   "note": "그린하우스 API로 확인 — 처음 게시 2026-10-20, 갱신 2026-11-23, 채용 번호 R0080866, 직급 Lv. 6-I, 부서 Security & Privacy and Data Governance, 근무지 Seoul. 팀 소개·업무·자격·우대·전형(서류 → 직무 적합성 → 핵심 역량 → 합격). 연봉·복지 칸 없음",
+   "n": 1
+  },
+  {
+   "title": "원티드 · [쿠팡] Staff Security Engineer (DART)",
+   "url": "https://www.wanted.co.kr/wd/393511",
+   "kind": "posting",
+   "note": "같은 자리의 원티드 사본 — 근무지 이스트폴 타워(아차산로 412)",
+   "n": 2
+  },
+  {
+   "title": "원티드 · [쿠팡] 보안 관제 담당자(Tier2 SOC Analyst)",
+   "url": "https://www.wanted.co.kr/wd/371036",
+   "kind": "posting",
+   "note": "마감된 공고 — CSOC 24x7·SIEM/SOAR·Tier1→Tier2→Tier3(DART)·Playbook",
+   "n": 3
+  },
+  {
+   "title": "Built In · Coupang Blue Team DART – Senior Security Analyst (Seattle)",
+   "url": "https://builtin.com/job/blue-team-dart-senior-security-analyst/7087254",
+   "kind": "posting",
+   "date": "2025-12",
+   "note": "2025-12-18 내려간 공고 — 업무·요건·CDN/메일 보안·기본급 범위",
+   "n": 4
+  },
+  {
+   "title": "Coupang Careers · Manager, Security Engineering _ DART Taiwan",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8188073",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 DART 의 대만 거점 — DART KR·US 에 이어 TW 를 세운다, CSOC 와의 관계",
+   "n": 5
+  },
+  {
+   "title": "Coupang Careers · Security Automation Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8207116",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "Digital Trust 조직 탐지 엔지니어링 팀 — Detection-as-Code·AI-SOC·SIEM/EDR/CTI/티켓 연동",
+   "n": 6
+  },
+  {
+   "title": "Coupang Careers · Senior, Network Security Engineer (Detection Operations)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8203405",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "Detection Ops 팀 — 보안 장비·탐지 룰 운영",
+   "n": 7
+  },
+  {
+   "title": "Forrester · Inside An E-Commerce Giant's Threat Intelligence Strategy",
+   "url": "https://www.forrester.com/blogs/inside-an-e-commerce-giants-threat-intelligence-strategy/",
+   "kind": "news",
+   "date": "2025-10-05",
+   "note": "쿠팡 위협 관리 책임자 인터뷰 — 2024년 중반 결성, 대만 인력 확대 계획",
+   "n": 8
+  },
+  {
+   "title": "바이라인네트워크 · 청문회로 드러난 쿠팡의 '보안 구멍' 3가지",
+   "url": "https://byline.network/2025/12/18-536/",
+   "kind": "news",
+   "date": "2025-12-19",
+   "note": "쿠팡 CISO 설명 — 퇴사자가 복사한 인증키로 API 크롤링",
+   "n": 9
+  },
+  {
+   "title": "뉴시스 · 쿠팡 합동조사단, 정보유출 3367만건·무단 조회 확인",
+   "url": "https://mobile.newsis.com/view/NISX20260210_0003510149",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 발표 — 서명키 관리·모의해킹 후속 미흡·로그 25.6TB 분석·재발 방지 일정",
+   "n": 10
+  },
+  {
+   "title": "CIO Korea · 쿠팡 3370만 계정 개인정보 유출…인증키 관리 부실",
+   "url": "https://www.cio.com/article/4098352/",
+   "kind": "news",
+   "date": "2025-12-01",
+   "note": "2025-06-24 시작 추정, 11-18 확인, 4,500 → 3,370만 계정",
+   "n": 11
+  },
+  {
+   "title": "Coupang · Update on the November 29 personal information incident",
+   "url": "https://www.aboutcoupang.com/?p=3511",
+   "kind": "company",
+   "date": "2026-02-24",
+   "note": "대만 약 20만 계정 조회 확인, Mandiant·Palo Alto 포렌식, 2025-11 차단",
+   "n": 12
+  },
+  {
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "kind": "reference",
+   "date": "2025-04",
+   "n": 13
+  },
+  {
+   "title": "MITRE ATT&CK · T1078 Valid Accounts",
+   "url": "https://attack.mitre.org/techniques/T1078/",
+   "kind": "reference",
+   "n": 14
+  },
+  {
+   "title": "NIST SP 800-92 · Guide to Computer Security Log Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "kind": "reference",
+   "n": 15
+  },
+  {
+   "title": "Microsoft Learn · 4625(F): An account failed to log on",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4625",
+   "kind": "reference",
+   "n": 16
+  },
+  {
+   "title": "AWS 백서 · AWS Security Incident Response Guide",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/welcome.html",
+   "kind": "reference",
+   "n": 17
+  },
+  {
+   "title": "SigmaHQ · Sigma 탐지 규칙 저장소",
+   "url": "https://github.com/SigmaHQ/sigma",
+   "kind": "reference",
+   "n": 18
+  },
+  {
+   "title": "Kubernetes · Auditing",
+   "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/",
+   "kind": "reference",
+   "n": 19
+  },
+  {
+   "title": "RFC 3954 · Cisco Systems NetFlow Services Export Version 9",
+   "url": "https://www.rfc-editor.org/rfc/rfc3954",
+   "kind": "reference",
+   "date": "2004",
+   "n": 20
+  },
+  {
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "n": 21
+  },
+  {
+   "title": "Microsoft Learn · about_Logging_Windows (PowerShell 스크립트 블록 로깅)",
+   "url": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows",
+   "kind": "reference",
+   "n": 22
+  },
+  {
+   "title": "Apple Developer · Logging (unified logging)",
+   "url": "https://developer.apple.com/documentation/os/logging",
+   "kind": "reference",
+   "n": 23
+  },
+  {
+   "title": "OWASP Cheat Sheet Series · Logging Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+   "kind": "reference",
+   "n": 24
+  },
+  {
+   "title": "NIST SP 800-86 · Guide to Integrating Forensic Techniques into Incident Response",
+   "url": "https://csrc.nist.gov/pubs/sp/800/86/final",
+   "kind": "reference",
+   "date": "2006",
+   "n": 25
+  },
+  {
+   "title": "Amazon GuardDuty 사용 설명서",
+   "url": "https://docs.aws.amazon.com/guardduty/latest/ug/what-is-guardduty.html",
+   "kind": "reference",
+   "n": 26
+  },
+  {
+   "title": "MITRE ATT&CK · Enterprise Matrix",
+   "url": "https://attack.mitre.org/",
+   "kind": "reference",
+   "note": "전술(Tactic)·기법(Technique)·절차(Procedure) — TTP 를 적는 공용어",
+   "n": 27
+  },
+  {
+   "title": "KISA · 침해사고 분석절차 안내서",
+   "url": "https://www.kisa.or.kr/2060204/form?postSeq=11",
+   "kind": "reference",
+   "date": "2016-02-24",
+   "note": "한국인터넷진흥원 지식플랫폼 — 국내 침해사고 분석 절차(PDF)",
+   "n": 28
+  },
+  {
+   "title": "OWASP · Automated Threats to Web Applications",
+   "url": "https://owasp.org/www-project-automated-threats-to-web-applications/",
+   "kind": "reference",
+   "note": "웹 자동화 위협 분류(OAT) — 카딩(OAT-001)·스캘핑(OAT-005)·계정 탈취 등",
+   "n": 29
+  },
+  {
+   "title": "OWASP Cheat Sheet · Bot Management and Anti-Automation",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Bot_Management_and_Anti-Automation_Cheat_Sheet",
+   "kind": "reference",
+   "note": "결제 흐름의 스캘핑·카딩 대응 — 구매 한도·대기열·3D Secure",
+   "n": 30
+  },
+  {
+   "title": "OWASP Top 10 CI/CD Security Risks",
+   "url": "https://owasp.org/www-project-top-10-ci-cd-security-risks/",
+   "kind": "reference",
+   "date": "2022",
+   "note": "CICD-SEC-1~10 — 흐름 통제 부족·IAM·의존성 체인 악용·자격증명 위생·로깅 부족 등",
+   "n": 31
+  },
+  {
+   "title": "OWASP Cheat Sheet · CI/CD Security",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html",
+   "kind": "reference",
+   "n": 32
+  },
+  {
+   "title": "AWS Lambda 개발자 안내서 · Logging AWS Lambda API calls using AWS CloudTrail",
+   "url": "https://docs.aws.amazon.com/lambda/latest/dg/with-cloudtrail.html",
+   "kind": "reference",
+   "note": "관리 이벤트는 기본 기록, 함수 호출(Invoke) 데이터 이벤트는 따로 켜야 하고 추가 요금",
+   "n": 33
+  },
+  {
+   "title": "AWS Security Incident Response Guide · Event-driven response",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/event-driven-response.html",
+   "kind": "reference",
+   "note": "CloudTrail 이벤트(예: StopLogging) → EventBridge → Lambda 로 자동 대응",
+   "n": 34
+  },
+  {
+   "title": "Practical Malware Analysis",
+   "url": "https://nostarch.com/malware",
+   "kind": "reference",
+   "date": "2012",
+   "note": "Sikorski·Honig, No Starch Press — 기초·고급 정적/동적 분석의 표준 교재",
+   "n": 35
+  },
+  {
+   "title": "자소설닷컴 · 쿠팡",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "공공데이터 기반 초봉·평균, 기준 연도·직군 구분 없음",
+   "n": 36
+  },
+  {
+   "title": "원티드 · 쿠팡 회사 정보",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "date": "2026-09",
+   "note": "평균연봉(국민연금 기준)·인원 11,053명, 2026-11-26 수집",
+   "n": 37
+  },
+  {
+   "title": "원티드 · [쿠팡] 카탈로그 Taxonomy 및 데이터 분석 PM (혜택 및 복지 칸)",
+   "url": "https://www.wanted.co.kr/wd/396324",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 다른 공고의 복리후생 — 금액이 적힌 항목",
+   "n": 38
+  },
+  {
+   "title": "Coupang Careers · Why Coupang",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "문화와 복지제도(금액 없음)",
+   "n": 39
+  },
+  {
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company",
+   "note": "서울 사무소 — 이스트폴 타워(광진구)·로켓랩(강남구)",
+   "n": 40
+  },
+  {
+   "title": "아시아경제 · 이스트폴(구의역 KT 부지 개발)과 쿠팡 입주",
+   "url": "https://www.asiae.co.kr/en/article/2025081219080020350",
+   "kind": "news",
+   "date": "2025-08",
+   "note": "구의역 인근, 쿠팡 직원 약 7,000명 입주",
+   "n": 41
+  }
+ ],
+ "caveat": "쿠팡이 DART나 사고 대응 방식을 직접 설명한 기술 블로그·발표 영상은 찾지 못했습니다(받은 영상 없음). 그래서 팀 구조는 같은 회사의 다른 공고(관제 Tier2, 미국·대만 DART, 탐지 자동화·탐지 운영)로, 일의 방법은 NIST·KISA·AWS·MITRE·OWASP 같은 공개 기준으로 '보통 이런 것'을 보였습니다. 쿠팡이 쓰는 SIEM·EDR·SOAR 제품, 팀 규모, 온콜 주기는 공개되지 않았습니다. 2025년 사고의 사실은 보도·정부 조사 발표·쿠팡 발표에서 왔습니다. 연봉·복지·위치는 같은 회사 다른 풀이의 출처를 다시 썼습니다."
+}
