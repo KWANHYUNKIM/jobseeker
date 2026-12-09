@@ -1,0 +1,1174 @@
+{
+ "id": "spacex-starlink-data-center-specialist",
+ "company": "SpaceX",
+ "role": "데이터센터 스페셜리스트 (Starlink PoP 현장)",
+ "team": "Starlink 지상망 — 전 세계 PoP(인터넷 연결 지점) 코로케이션 현장 · 워싱턴주 원격 근무 + 출장 약 75%",
+ "jobs": [
+  "ats-greenhouse:spacex:8961141002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Starlink 위성 인터넷이 일반 인터넷으로 넘어가는 곳인 **PoP(Point of Presence, 인터넷 연결 지점)** — 남의 데이터센터를 빌린 랙 — 에 라우터·서버를 올리고, 광케이블 고장을 찾아 고치고, 예비 부품과 배송을 챙기는 **현장 하드웨어 기술직**입니다.[1][6]",
+  "env": "Starlink 는 2026년 3월 기준 164개 나라·지역에서 약 1,030만 가입자를 받고, 게이트웨이(위성과 교신하는 지상국) 부지를 전 세계에 빌려 씁니다.[5] Starlink 가 PeeringDB 에 직접 올린 기록으로는 33개 나라 65개 데이터센터 시설, 81개 인터넷 교환점(IX)에 연결돼 있습니다(2026-12-10 조회).[8]",
+  "oneline": "코드를 짜는 자리가 아니라 **랙 앞에서 손으로 일하는 자리** — 일하는 시간의 약 75% 가 국내외 출장, 시급제(시간당 $34~$51), 미국 시민·영주권자 등만 지원 가능(ITAR)."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Augment, deploy, troubleshoot, and repair hardware at Starlink PoP colocation sites worldwide.",
+   "short": "전 세계 Starlink PoP(빌린 데이터센터 랙)에 장비를 더하고, 깔고, 고장을 찾아 고치는 일.",
+   "why": "Starlink 의 지연(응답 시간)을 정하는 큰 요인 하나가 **게이트웨이에서 인터넷 연결 지점(PoP)까지의 지상 구간**이라고 회사가 직접 썼고, 2024년에 미국에만 PoP 6곳을 더한다고 밝혔습니다.[6] PoP 는 직접 지은 건물이 아니라 Equinix·Digital Realty·CoreSite 같은 **코로케이션**(데이터센터 공간을 빌려 쓰는 것) 시설 안에 있습니다 — Starlink 가 PeeringDB 에 올린 시설 65곳이 그 목록입니다.[8]",
+   "actually": {
+    "intro": "네 동사가 각각 다른 일입니다.",
+    "items": [
+     "**Augment(증설)** — 이미 있는 PoP 에 라우터 카드·광 모듈·서버를 더 꽂아 용량을 늘린다. Starlink 의 IX 포트 116개 중 96개가 100G·200G 다 — 포트 하나를 늘리는 것도 현장 작업이다.[8]",
+     "**Deploy(구축)** — 새 PoP 에 랙을 채우고 선을 꽂아 켠다. 2024년 미국 6곳 추가처럼 PoP 수는 계속 는다.[6]",
+     "**Troubleshoot(진단)** — 링크가 끊기거나 오류가 날 때 원인이 광케이블인지, 모듈인지, 장비인지 가른다.[2]",
+     "**Repair(수리)** — 부품을 바꾸고, 되살아났는지 확인하고, 기록을 남긴다 {추론}."
+    ]
+   },
+   "how_far": "어떤 장비를 어디에 둘지 설계하는 것은 네트워크 엔지니어 쪽이고(같은 그룹 공고), 이 자리는 **정해진 설계를 현장에서 그대로 실현하고 고치는 쪽**입니다.[1][4] {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    8
+   ],
+   "study": [
+    "starlink-latency",
+    "peeringdb-starlink",
+    "infra-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Travel internationally and domestically to resolve hardware issues affecting Starlink user service and deploying new hardware to scale our worldwide network",
+   "short": "사용자 서비스에 영향을 주는 고장을 고치고 새 장비를 깔려고 국내외로 출장 가는 일.",
+   "why": "PoP 시설은 미국 18곳 외에 브라질·호주 각 5곳, 인도 4곳, 나이지리아·케냐·우간다·세네갈·오만·카타르까지 흩어져 있습니다.[8] 게이트웨이 부지도 미국에만 100곳이 넘는다고 Starlink 가 2025년 7월에 밝혔습니다(보도 인용).[7] 가입자는 1년 사이 약 500만에서 1,030만으로 105% 늘었습니다 — 장비도 그만큼 늘려야 합니다.[5]",
+   "actually": {
+    "items": [
+     "**고장 출동** — 원격으로 안 풀리는 고장(광케이블 손상, 장비 교체)이 생긴 PoP 로 간다 {추론}.",
+     "**구축 출장** — 새 PoP·증설 일정에 맞춰 장비를 받아 올린다.[1]",
+     "추가 요건 칸에는 출장이 일의 **약 75%** 라고 적혀 있다 — 52주 × 75% = 약 39주다.[1]"
+    ]
+   },
+   "how_far": "출장 비율은 협상 대상이 아니라 조건입니다.[1] 해외 출입국·비자에 제약이 없는지 먼저 확인해야 합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose failures within fiber optic circuits and execute repairs to bring system back to full operation",
+   "short": "광케이블 회선의 고장 위치를 찾아내고 고쳐서 회선을 정상으로 되돌리는 일.",
+   "why": "PoP 와 인터넷 교환점, 게이트웨이를 잇는 것은 광케이블입니다 {추론}. 같은 그룹의 지상망 스페셜리스트 공고에도 같은 문장이 그대로 있어 Starlink 지상 현장직의 공통 일입니다.[2]",
+   "actually": {
+    "intro": "보통 이런 순서로 가릅니다(광섬유 업계 단체 FOA 의 공개 자료).",
+    "items": [
+     "**먼저 커넥터 보기** — 현미경으로 커넥터 끝을 보고 닦는다. 망 운영자들은 네트워크 문제의 15~50% 를 더러운 커넥터 탓으로 본다.[13]",
+     "**손실 재기** — 광원(OLS)과 광 파워미터(OPM)로 회선 전체가 빛을 얼마나 잃는지 재서 예산과 견준다.[11]",
+     "**위치 찾기** — OTDR(빛 펄스를 쏘고 되돌아오는 빛을 시간으로 재는 장비)로 몇 미터 지점에서 손실이 생기는지 본다.[10]",
+     "**눈으로 확인** — VFL(빨간 레이저)을 넣으면 꺾이거나 끊긴 곳에서 빛이 샌다. 몇 km 까지만 쓴다.[12]",
+     "**고치기** — 패치 코드 교체, 커넥터 재연결, 필요하면 융착 접속(광섬유를 녹여 붙이기) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "이 회선은 정상인가 — 손실 예산과 측정값 견주기 (가상 회선, 직접 돌린 출력)",
+     "body": "광섬유 길이·커넥터·접속 개수로 '이 정도까지는 정상' 인 손실을 미리 계산하고, 잰 값이 넘으면 OTDR 로 위치를 찾습니다. 커넥터 0.75dB·접속 0.3dB 는 TIA 최대치, 0.4dB/km 는 FOA 표의 1310nm 단일 모드 값입니다.[11] 회선 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "km, conn, splices = 12.0, 4, 3        # 가상 회선\nfiber_db = km * 0.4                   # 1310nm 단일 모드, FOA 표의 0.4dB/km\nbudget = fiber_db + conn * 0.75 + splices * 0.3   # TIA 최대치로 잡은 손실 예산\nmeasured = 9.8                        # OLS+OPM 으로 잰 값(가상)\nprint(f\"예산 {budget:.2f} dB / 측정 {measured:.1f} dB ->\", \"정상\" if measured <= budget else f\"{measured - budget:.2f} dB 초과 -> OTDR 로 위치 찾기\")\n# 예산 8.70 dB / 측정 9.8 dB -> 1.10 dB 초과 -> OTDR 로 위치 찾기"
+    }
+   ],
+   "how_far": "광섬유를 설계할 필요는 없지만, **측정 장비 네 가지(OTDR·OLS·OPM·VFL)를 쓰고 결과를 읽을 수 있어야** 합니다 — 우대사항에 그대로 적혀 있습니다.[1] OTDR 은 손실 크기를 재는 장비가 아니라 위치를 찾는 장비라는 점을 구분하면 됩니다.[10]",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "foa-online",
+    "foa-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Rack and stack router and server hardware on designated locations around the world",
+   "short": "정해진 세계 곳곳의 랙에 라우터·서버를 올리고(rack) 쌓아(stack) 선을 꽂는 일.",
+   "why": "PoP 는 빌린 랙 몇 개에 라우터와 서버를 채운 곳입니다.[8] 'designated(지정된)' 은 어느 시설·어느 랙·몇 번째 칸인지가 미리 정해져 내려온다는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "레일을 달고 장비를 올려 나사로 고정한다(무거운 장비는 두 사람이) {추론}.",
+     "전원을 A/B 두 줄로 나눠 꽂는다 — 한쪽 전원이 끊겨도 장비가 산다 {추론}.",
+     "배선표대로 광·구리 케이블을 꽂고 양 끝에 라벨을 붙인다 {추론}.",
+     "끝나면 장비 일련번호·위치를 기록 시스템에 맞춘다. 오픈소스 DCIM(데이터센터 기록 도구) NetBox 는 장비마다 사이트·랙·칸·상태를 적는다.[19]"
+    ]
+   },
+   "how_far": "랙 작업 자체는 우대사항의 'IT/네트워크 랙 구축 경험' 그대로입니다.[1] 처음이면 서버 하드웨어 자격증(CompTIA Server+)의 '랙·배선·전원·냉각' 영역이 같은 범위를 다룹니다.[28]",
+   "refs": [
+    1,
+    8,
+    19,
+    28
+   ],
+   "study": [
+    "comptia-server",
+    "netbox-docs",
+    "infra-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Install servers and upgrade/replace parts of the servers following MOPs",
+   "short": "MOP(작업 절차서)에 적힌 순서대로 서버를 설치하고 부품을 올리거나 바꾸는 일.",
+   "why": "운영 중인 장비에 손대는 작업은 순서 하나가 틀려도 서비스가 끊깁니다. 그래서 업계는 작업 하나마다 **MOP(Method of Procedure, 작업 절차서)** 를 둡니다.[17] 우대사항에도 'MOP 를 읽고 따르는 능력'이 따로 있습니다.[1]",
+   "actually": {
+    "intro": "MOP 한 장에는 보통 이런 칸이 있습니다.[17]",
+    "items": [
+     "목적과 영향 범위 — 무엇을, 어느 장비에, 서비스에 무슨 영향이 있나.",
+     "사전 점검 — 트래픽을 다른 쪽으로 돌렸나, 예비 부품을 확인했나.",
+     "단계 — 번호를 매긴 작업 순서와 단계마다 확인할 것.",
+     "되돌리기 — 실패하면 원래대로 돌리는 순서.",
+     "완료 확인 — 링크·경보·성능이 정상인지 무엇으로 확인하나."
+    ]
+   },
+   "how_far": "MOP 를 **쓰는** 것은 보통 엔지니어 몫이고, 이 자리는 **정확히 따르고 틀린 곳을 되알리는** 몫입니다 {추론}. 다만 다음 줄(교육 문서 개선)이 있어 고칠 점을 글로 낼 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate and resolve issues with onsite commercial network and routing hardware",
+   "short": "현장에 있는 상용 네트워크·라우팅 장비의 문제를 조사해서 풀어내는 일.",
+   "why": "PoP 는 Starlink 망과 바깥 인터넷이 만나는 곳이라 라우터가 핵심 장비입니다.[6][8] 'commercial(상용)' 은 SpaceX 가 직접 만든 위성·게이트웨이 장비가 아니라 시중 네트워크 장비라는 뜻으로 읽힙니다 {추론}. 같은 문장이 지상망 스페셜리스트 공고에도 있습니다.[2]",
+   "actually": {
+    "items": [
+     "포트 링크가 안 올라온다 → 광 모듈의 수신 세기와 케이블 손실을 먼저 본다.[11] {추론}",
+     "포트에 오류가 쌓인다 → 커넥터 오염·꺾인 케이블을 의심한다.[13]",
+     "장비가 응답이 없다 → 원격 콘솔·전원 상태를 확인하고, 안 되면 재시작·부품 교체 {추론}.",
+     "설정(라우팅 정책)은 원격 네트워크 엔지니어가 맡고, 현장은 그쪽이 요청하는 물리 확인을 한다 {추론}."
+    ]
+   },
+   "how_far": "BGP(인터넷 경로 교환 규약) 같은 라우팅 설계까지 요구하지는 않습니다 — 그건 같은 그룹 네트워크 엔지니어 공고의 우대사항입니다.[4] 이 자리는 **물리 계층(빛·케이블·모듈·전원)을 확실히 가르는 것**이 최소선입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    6,
+    8,
+    11,
+    13
+   ],
+   "study": [
+    "net-ko",
+    "foa-online"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve existing, and create new, training documentation for continuous improvement of team skills",
+   "short": "팀이 같은 일을 같은 품질로 하도록 교육 문서를 고치고 새로 만드는 일.",
+   "why": "같은 그룹 지상망 스페셜리스트 공고에도 같은 문장이 있습니다 — 현장 인력이 세계에 흩어져 있어 문서가 곧 교육입니다.[2] 우대사항 끝에 'SpaceX 전용 도구·절차는 교육해 준다'고 적혀 있어, 그 교육 자료를 현장 사람이 같이 키우는 구조입니다.[1]",
+   "actually": {
+    "items": [
+     "해 본 작업을 사진·순서·주의점으로 남겨 다음 사람이 그대로 하게 한다 {추론}.",
+     "MOP 를 따르다 틀리거나 빠진 단계를 찾으면 고친 판을 올린다.[17] {추론}",
+     "Visio(도면 프로그램)로 랙 배치도·배선도를 그린다 — 우대사항에 Visio 가 있다.[1]"
+    ]
+   },
+   "how_far": "글을 잘 쓰는 것보다 **남이 처음 봐도 따라 할 수 있게** 쓰는 것이 기준입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    17
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate the shipment and logistics of equipment and parts to POP sites",
+   "short": "장비와 부품이 PoP 시설에 제때 도착하도록 배송·통관을 챙기는 일.",
+   "why": "PoP 의 절반 가까이가 미국 밖(32개 나라)에 있습니다.[8] 같은 Starlink 게이트웨이 운영 공고는 물류 업체·**세관**·현지 파트너와 맞춰 핵심 부품을 제때 들여오는 일을 따로 적었습니다.[3] SpaceX 투자설명서는 사업이 미국 수출 통제법(ITAR·EAR)과 제재 규정을 받는다고 밝힙니다 — 장비를 나라 밖으로 보내는 일에 서류가 붙는 이유입니다.[5]",
+   "actually": {
+    "items": [
+     "장비가 언제 어느 시설에 도착하는지 일정표를 만들고, 늦으면 설치 일정을 옮긴다 {추론}.",
+     "시설 쪽에 반입 예약(물품 수령·보관)을 넣는다 {추론}.",
+     "해외로 보낼 때 통관 서류·수출 허가가 필요한지 담당 팀과 확인한다.[3][5]",
+     "고장 부품을 회수해 공급사로 돌려보낸다(반품) {추론}."
+    ]
+   },
+   "how_far": "수출 허가를 직접 판단하지는 않습니다 — 그건 회사 수출 통제 담당의 몫이고, 이 자리는 **물건이 언제 어디 있는지 끝까지 아는 사람**입니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Executing spare parts strategy to ensure availability and minimize downtime",
+   "short": "고장 났을 때 바로 바꿀 예비 부품을 정한 전략대로 갖춰 두어 서비스 중단을 줄이는 일.",
+   "why": "부품이 없으면 사람이 가도 고칠 수 없습니다. 같은 Starlink 게이트웨이 운영 공고는 예비 부품 전략과 재고 계획을 '계획·긴급 정비 모두에 빨리 대응할 준비'로 설명했습니다.[3] 투자설명서는 지상국 같은 핵심 인프라가 멈추면 서비스가 끊길 수 있다는 것을 위험 요인으로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "PoP 마다 자주 고장 나는 부품(광 모듈·전원 장치·팬·디스크)을 몇 개씩 둘지 정한 표를 따른다 {추론}.",
+     "쓴 만큼 다시 채우고, 재고 수를 기록 시스템과 맞춘다 {추론}.",
+     "'Executing(실행)' 이라 전략을 짜는 것은 다른 사람이고, 이 자리는 그대로 지키는 몫이다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예비 광 모듈을 몇 개 두나 (가상 숫자, 직접 돌린 출력)",
+     "body": "고장이 드물게, 서로 상관없이 난다고 보면 '배송을 기다리는 동안 고장 수'는 포아송 분포로 근사할 수 있습니다. 모듈 40개·연 고장률 2%·배송 30일은 설명용 가상 숫자이고 SpaceX 의 실제 기준은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "import math\nunits, afr, lead_days = 40, 0.02, 30   # 가상: 같은 광 모듈 40개, 연 고장률 2%, 배송 30일\nlam = units * afr * lead_days / 365\nprint(f\"배송 기다리는 30일 동안 고장 기대값 {lam:.3f}개\")\nfor k in range(0, 3):\n    p_short = 1 - sum(math.exp(-lam) * lam ** i / math.factorial(i) for i in range(k + 1))\n    print(f\"예비 {k}개: 모자랄 확률 {p_short:.3%}\")\n# 배송 기다리는 30일 동안 고장 기대값 0.066개\n# 예비 0개: 모자랄 확률 6.364%\n# 예비 1개: 모자랄 확률 0.207%\n# 예비 2개: 모자랄 확률 0.005%"
+    }
+   ],
+   "how_far": "계산식을 만들 필요는 없고, **예비가 왜 그 수인지 이해하고 재고를 정확히 세는 것**이면 됩니다 {추론}. 배송이 길어지는 나라일수록 예비가 더 필요하다는 감이 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate and perform data center site surveys for potential new POP sites",
+   "short": "새 PoP 후보 데이터센터를 직접 둘러보며 들어가도 되는 곳인지 조사하는 일.",
+   "why": "Starlink 는 트래픽이 목적지 가까이에서 인터넷으로 나가도록 PoP 를 늘린다고 밝혔습니다.[6] PeeringDB 기록에서도 시설이 미국·남미·아프리카·아시아로 넓게 퍼져 있습니다.[8]",
+   "actually": {
+    "intro": "후보 시설을 볼 때 보통 확인하는 것들입니다 {추론}.",
+    "items": [
+     "**공간·전력** — 빌릴 수 있는 랙 수와 랙마다 들어오는 전력(kW), 이중 전원 여부.",
+     "**연결** — 같은 건물에 있는 인터넷 교환점·통신사, 다른 시설로 가는 광 경로. 교환점에 붙으려면 대개 그 시설 안에 있어야 한다.[8]",
+     "**출입·작업 규칙** — 장비 반입, 출입 절차, 현장 대행(스마트 핸즈) 서비스가 있는지.[18]",
+     "**사진·도면** — 빈 랙 위치, 케이블 경로, 반입 동선을 찍어 보고서로 낸다."
+    ]
+   },
+   "how_far": "어느 시설로 갈지 **정하는** 것은 다른 팀이고, 이 자리는 **가서 보고 사실을 빠짐없이 적어 오는** 몫입니다 {추론}. 'Coordinate and perform' 이라 일정 잡기와 현장 조사를 같이 합니다.[1]",
+   "refs": [
+    1,
+    6,
+    8,
+    18
+   ],
+   "study": [
+    "peeringdb-starlink",
+    "equinix-smart-hands"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform wireless validation surveys for VIP events and Global market access support",
+   "short": "중요 행사장·새 시장 진출 때 무선 연결이 실제로 잘 되는지 현장에서 재는 일.",
+   "why": "공고는 어떤 행사인지 밝히지 않았습니다. 다만 'Global market access(세계 시장 진출)' 와 붙어 있어, 새 나라에 서비스를 열거나 큰 행사에 Starlink 를 쓸 때 현장 연결을 확인하는 일로 읽힙니다 {추론}. Starlink 는 1년에 30곳 넘는 새 시장을 열고 있습니다.[5] {추론}",
+   "actually": {
+    "intro": "'검증(validation) 조사' 는 무선망을 깐 **뒤에** 실제로 재는 조사입니다.[20]",
+    "items": [
+     "도면 위를 걸으며 신호 세기·잡음·속도를 재서 지도로 만든다.[20]",
+     "설계 때 예측한 값과 견줘 모자란 곳을 찾는다.[20]",
+     "결과를 보고서로 남긴다 — 나중에 '그때는 됐다'를 보여 주는 기준선이 된다.[20]",
+     "Starlink 단말은 하늘이 가리지 않아야 해서, 단말 자리의 시야도 같이 본다 {추론}."
+    ]
+   },
+   "how_far": "무선 설계자 수준은 필요 없습니다. 측정 도구로 재고 보고서를 내는 것이 기준입니다.[20] {추론}",
+   "refs": [
+    5,
+    20
+   ],
+   "study": [
+    "wifi-validation"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "High school diploma or equivalency certificate",
+   "short": "학력 요건은 고등학교 졸업(또는 검정고시 같은 동등 자격)이 전부다.",
+   "why": "대학 학위보다 현장 경험(다음 줄 2년)을 봅니다.[1] 같은 Starlink 지상망 스페셜리스트·게이트웨이 운영 공고도 같은 학력 요건입니다.[2][3]",
+   "how_far": "학력보다 다음 줄의 '2년 하드웨어 진단 경력'과 출장·체력 조건이 실제 관문입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience troubleshooting hardware or IT equipment in the IT or telecom industry",
+   "short": "IT·통신 업계에서 하드웨어나 IT 장비 고장을 진단해 본 경력 2년 이상.",
+   "why": "PoP 현장 일은 결국 장비 고장을 빨리 가르는 일입니다.[1] 같은 그룹 지상망 공고는 '통신·인터넷 회사의 기술자 2년'을 같은 자리에 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "데이터센터 현장 기술자, 통신사 회선·장비 설치 기사, 서버 유지보수 엔지니어 같은 경력이 맞는다 {추론}.",
+     "'고장 → 원인 → 조치'를 실제 사례로 말할 수 있어야 한다 {추론}."
+    ]
+   },
+   "how_far": "2년은 최소선입니다.[1] 시급 등급이 셋(Level 1~3)이라 경력이 길수록 높은 등급에서 시작할 수 있습니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "comptia-server"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to distinguish between different colors and possess manual dexterity to complete fine motor tasks",
+   "short": "색을 구별할 수 있고, 손끝으로 하는 섬세한 작업을 해낼 수 있어야 한다.",
+   "why": "광섬유는 색으로 몇 번째 가닥인지 구별하고, 광 커넥터는 머리카락 굵기의 유리 끝을 다룹니다 {추론}. 커넥터를 닦고 현미경으로 보는 일이 기본 작업입니다.[13]",
+   "actually": {
+    "items": [
+     "광케이블 안 가닥 색, 패치 코드 색(단일 모드는 보통 노란색)으로 회선을 가른다.[12] {추론}",
+     "VFL 의 빨간 빛이 새는 곳을 눈으로 찾는다.[12]",
+     "작은 커넥터를 꽂고 빼고, 닦는 손작업.[13]"
+    ]
+   },
+   "how_far": "장애가 있어도 맞춤 조정(reasonable accommodation)을 요청할 수 있다고 공고 끝에 적혀 있습니다.[1]",
+   "refs": [
+    1,
+    12,
+    13
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to travel as required; travel will be approximately 75% of the time to US or international gateway sites",
+   "short": "일하는 시간의 약 75% 를 미국·해외 현장으로 출장 다닐 수 있어야 한다 — 1년에 약 39주.",
+   "why": "PoP 와 게이트웨이가 33개 나라에 흩어져 있습니다.[8] 같은 그룹 지상망 스페셜리스트는 출장이 약 100%, 게이트웨이 운영 스페셜리스트는 10~15% 라 이 자리는 그 사이입니다.[2][3]",
+   "actually": {
+    "items": [
+     "52주 × 75% = 약 39주. 집에 있는 주가 1년에 13주쯤이다 {추론}.",
+     "근무지가 'Remote - WA' 라 워싱턴주에 살면서 현장으로 오가는 구조다.[1]"
+    ]
+   },
+   "how_far": "협상 대상이 아니라 조건입니다.[1] 여권·비자, 가족 사정을 먼저 따져 봐야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "General physical fitness and the ability to lift up to 50 lbs. is required for some tasks",
+   "short": "기본 체력이 있고, 일부 작업에서 약 23kg(50파운드)까지 들 수 있어야 한다.",
+   "why": "라우터·서버·부품 상자를 직접 옮기고 랙에 올리는 일입니다.[1]",
+   "actually": {
+    "items": [
+     "50파운드는 약 22.7kg 이다.",
+     "미국 NIOSH(국립산업안전보건연구원)의 들기 공식은 조건이 가장 좋을 때 기준 무게를 51파운드(23kg)로 둔다 — 이 공고 숫자가 거의 그 선이다.[23]"
+    ]
+   },
+   "how_far": "'some tasks(일부 작업)' 입니다.[1] 더 무거운 장비는 두 사람이나 리프트로 드는 것이 보통입니다 {추론}.",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to perform job duties that require standing, kneeling, crouching, twisting upper body, working in cramped positions in small openings and climbing hand over hand",
+   "short": "서기·무릎 꿇기·웅크리기, 좁은 틈에서 일하기, 손을 번갈아 짚고 오르기를 할 수 있어야 한다.",
+   "why": "랙 뒤쪽 좁은 통로, 바닥 아래·천장 위 케이블 길, 게이트웨이 현장의 구조물까지 다니는 일입니다.[1] 같은 문장이 게이트웨이 안테나 현장을 다니는 지상망 공고에도 있습니다.[2]",
+   "how_far": "현장 기술직의 일반적인 신체 조건 안내입니다.[1] 맞춤 조정이 필요하면 채용 과정에서 요청할 수 있습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work at elevated heights",
+   "short": "높은 곳에서 일할 수 있어야 한다 — 사다리·리프트 위 작업.",
+   "why": "랙 위쪽 케이블 트레이, 게이트웨이 부지의 구조물 같은 곳입니다 {추론}. 같은 그룹 지상망 공고는 고소 작업대·지게차 운전 경험을 우대합니다.[2]",
+   "actually": {
+    "items": [
+     "미국 OSHA(산업안전보건청)는 일반 산업에서 4피트(약 1.2m), 건설에서 6피트(약 1.8m) 이상이면 추락 방지 조치를 요구한다.[24]"
+    ]
+   },
+   "how_far": "고소 작업 안전 교육을 받아 본 적이 있으면 설명이 쉽습니다 {추론}.",
+   "refs": [
+    2,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Typically exposed to work in extreme outdoor environments – heat, cold, rain",
+   "short": "더위·추위·비 같은 혹독한 바깥 환경에서 일하는 경우가 많다.",
+   "why": "PoP 는 실내지만 이 공고는 게이트웨이 현장까지 다닌다고 적었습니다 — 게이트웨이는 바깥에 안테나가 서 있는 부지입니다.[1][2]",
+   "how_far": "현장 근무 조건 안내입니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work performed in an environment requiring exposure to fumes, odors, and noise",
+   "short": "연기·냄새·소음에 노출되는 환경에서 일한다 — 데이터센터는 시끄럽다.",
+   "why": "서버실은 냉각 팬 소리가 크고, 게이트웨이 부지에는 발전기가 있을 수 있습니다.[2] {추론}",
+   "how_far": "현장 근무 조건 안내입니다. 귀마개 같은 보호구를 쓰는 것이 보통입니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "SpaceX 의 발사·위성 사업은 ITAR(국제 무기 거래 규정)를 받습니다.[5] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주는 것을 '수출'로 봅니다(간주 수출).[22]",
+   "actually": {
+    "items": [
+     "ITAR 의 '미국인(U.S. person)' 은 영주권자와 법이 정한 보호 대상자를 뜻한다 — 시민권만이 아니다.[22]",
+     "그 밖의 사람은 '외국인' 이고, 그에게 기술 자료를 보여 주거나 말로 전하는 것도 수출 허가가 필요하다.[22]",
+     "그래서 한국 국적으로 미국에 취업 비자(H-1B 등)만 있으면 이 공고에는 보통 지원할 수 없다 {추론}."
+    ]
+   },
+   "how_far": "한국에서 바로 지원하는 개발자라면 **이 줄이 가장 큰 관문**입니다 {추론}. 국무부 허가 길이 열려 있다고 적혔지만, 그 허가를 회사가 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    5,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications\nand will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[26]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 바로 위 ITAR 줄과 함께 읽으면, 국적 요건은 차별이 아니라 수출 법규에서 온 것이라는 뜻입니다.[22] {추론}",
+   "refs": [
+    1,
+    22,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획(Affirmative Action Plan)을 두게 돼 있습니다.[27] SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[5]",
+   "how_far": "지원자가 채울 요건이 아닙니다. 위 신체 조건 줄들(색 구별·들기·고소 작업)에 맞춤 조정이 필요하면 이 주소로 묻는 길이 있다는 안내입니다.[1]",
+   "refs": [
+    1,
+    5,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong knowledge of standard computer skills: MS Office, Visio, and web applications",
+   "short": "오피스·Visio(도면 프로그램)·웹 도구를 능숙하게 쓴다 — 기록·보고·도면용.",
+   "why": "현장 일의 결과는 보고서·재고표·랙 도면으로 남습니다.[1] 같은 Starlink 지상망 공고에도 같은 줄이 있습니다.[2]",
+   "actually": {
+    "items": [
+     "엑셀로 재고·작업 목록을 관리한다 {추론}.",
+     "Visio 로 랙 배치도·배선도를 그린다 {추론}.",
+     "'web applications' 는 사내 작업 지시·재고·기록 시스템을 웹 화면으로 쓴다는 뜻으로 읽힌다 {추론}."
+    ]
+   },
+   "how_far": "코딩은 요구하지 않습니다.[1] 표를 정리하고 도면을 그릴 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Meticulous attention to detail, standards, and documentation",
+   "short": "작은 것까지 꼼꼼하고, 표준과 기록을 철저히 지키는 사람.",
+   "why": "세계 곳곳의 PoP 를 여러 사람이 번갈아 맡으니, 라벨 하나·기록 한 줄이 틀리면 다음 사람이 엉뚱한 케이블을 뽑습니다 {추론}. 업계 조사에서도 사람 실수 장애의 대부분이 절차를 안 지켰거나 절차가 틀린 탓으로 나옵니다.[17] {추론}",
+   "how_far": "면접에서 '기록을 꼼꼼히 해서 사고를 막은 사례'를 하나 준비하면 좋습니다 {추론}.",
+   "refs": [
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to read, understand, and follow MOPs",
+   "short": "MOP(작업 절차서)를 읽고 이해해서 그대로 따를 수 있다.",
+   "why": "주요업무의 '서버 설치·부품 교체는 MOP 대로' 줄과 같은 요구입니다.[1] MOP 는 운영 중인 장비에 손대는 작업의 단계별 순서이고 되돌리는 법까지 적습니다.[17]",
+   "how_far": "모르는 단계가 나오면 멈추고 묻는 것이 '따른다'의 일부입니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with fiber optics network: installation, test, troubleshooting, and repair; using fiber optic test equipment (OTDR, OLS, OPM, VFL)",
+   "short": "광케이블망을 설치·시험·진단·수리해 봤고, OTDR·광원·파워미터·VFL 을 써 봤다.",
+   "why": "주요업무의 '광 회선 고장 진단·수리' 줄을 할 수 있는 사람이라는 뜻입니다.[1] 네 장비의 쓰임이 다릅니다.[10][11][12]",
+   "actually": {
+    "items": [
+     "**OLS(광원) + OPM(파워미터)** — 한쪽에서 빛을 넣고 반대쪽에서 세기를 재 회선 손실(dB)을 잰다. 손실 크기는 이 방법으로 잰다.[11]",
+     "**OTDR** — 한쪽에서만 펄스를 쏘고 되돌아오는 빛을 거리별로 그린다. 접속점·커넥터·끊긴 곳의 위치가 보인다. 장비 바로 앞은 '데드 존'이라 런치 케이블을 붙인다.[10]",
+     "**VFL** — 635~650nm 빨간 레이저. 꺾이거나 깨진 곳에서 빛이 새는 걸 눈으로 본다. 3~5km 정도까지 쓴다.[12]",
+     "**검사경(현미경)** — 커넥터 끝이 깨끗한지 본다. 닦은 뒤에도 꼭 다시 본다.[13]"
+    ]
+   },
+   "how_far": "광섬유 업계에는 FOA 의 CFOT(공인 광섬유 기술자) 같은 자격이 있고, 그 교재가 이 네 장비를 모두 다룹니다.[10] {추론}",
+   "refs": [
+    1,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "foa-online",
+    "foa-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience constructing IT/network racks (UPS, PDUs, cable management, servers, network devices)",
+   "short": "UPS·PDU·케이블 정리·서버·네트워크 장비로 랙 하나를 처음부터 꾸며 봤다.",
+   "why": "주요업무의 '라우터·서버 rack and stack' 을 실제로 해 본 사람이라는 뜻입니다.[1] 같은 Starlink 지상망 공고에도 같은 줄이 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**UPS(무정전 전원 장치)** — 정전 때 잠깐 버티는 배터리 {추론}.",
+     "**PDU(전원 분배기)** — 랙 안에서 전원 콘센트를 나눠 주는 막대. A/B 두 줄을 두는 경우가 많다 {추론}.",
+     "**케이블 정리** — 공기 흐름을 막지 않고, 장비를 뺄 때 다른 선을 건드리지 않게 묶는다 {추론}.",
+     "꾸민 결과를 랙·칸 단위로 기록한다.[19]"
+    ]
+   },
+   "how_far": "사내 전산실 몇 랙이라도 직접 꾸며 본 경험이면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    19
+   ],
+   "study": [
+    "comptia-server",
+    "infra-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience installing, activating, or troubleshooting CWDM and/or DWDM using standard fiber equipment and testers",
+   "short": "광섬유 한 가닥에 여러 색의 빛을 싣는 CWDM·DWDM 장비를 설치·개통·진단해 봤다.",
+   "why": "PoP 와 다른 시설을 잇는 광섬유는 빌리기 비싸서, 한 가닥에 여러 회선을 싣는 **파장 분할 다중화(WDM)** 를 쓰는 일이 많습니다.[14] {추론}",
+   "actually": {
+    "items": [
+     "**CWDM(성긴 WDM)** — 국제 기준(ITU-T G.694.2)이 1271~1611nm 사이를 20nm 간격으로 나눈 18개 채널. 싸고 단순하다.[15]",
+     "**DWDM(촘촘한 WDM)** — 국제 기준(ITU-T G.694.1)이 주파수로 정한 촘촘한 격자. 증폭기를 쓸 수 있는 1520~1560nm 근처에서 수십~백여 채널을 싣는다.[14][16]",
+     "**개통·진단** — 채널마다 빛 세기를 재고, 먹스(빛을 합치고 나누는 장치)의 어느 포트에 어느 파장이 꽂혔는지 맞춘다. 높은 출력이 흐를 수 있어 커넥터를 보기 전에 세기부터 잰다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "CWDM 채널표와 DWDM 주파수 → 파장 (직접 돌린 출력)",
+     "body": "CWDM 은 파장(nm)으로, DWDM 은 주파수(THz)로 채널을 부릅니다. 파장 = 빛의 속도 ÷ 주파수입니다. 옛 G.652 광섬유는 1470nm 아래 파장에서 손실이 커서 그 채널을 피하는 경우가 있습니다 {추론}.",
+     "lang": "python",
+     "code": "cwdm = list(range(1271, 1612, 20))\nprint(len(cwdm), \"개 채널:\", cwdm[0], \"...\", cwdm[-1], \"nm\")\nprint(\"옛 G.652 광섬유에서 피하는 1470nm 아래:\", [w for w in cwdm if w < 1470])\nc = 299792458\nfor f_thz in (193.1, 193.2):\n    print(f\"DWDM {f_thz} THz -> {c / (f_thz * 1e12) * 1e9:.2f} nm\")\n# 18 개 채널: 1271 ... 1611 nm\n# 옛 G.652 광섬유에서 피하는 1470nm 아래: [1271, 1291, 1311, 1331, 1351, 1371, 1391, 1411, 1431, 1451]\n# DWDM 193.1 THz -> 1552.52 nm\n# DWDM 193.2 THz -> 1551.72 nm"
+    }
+   ],
+   "how_far": "WDM 망을 설계할 필요는 없고, **채널표를 읽고 '어느 파장이 어느 포트로 가야 하나'를 맞춰 개통할 수 있으면** 됩니다 {추론}. 우대사항이라 처음이면 입사 후 배울 수도 있습니다.[1]",
+   "refs": [
+    1,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "itu-cwdm",
+    "foa-online"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A methodical approach to fixing problems and the ability to research solutions independently",
+   "short": "문제를 차례대로 좁혀 가며 고치고, 답을 스스로 찾아내는 사람.",
+   "why": "해외 PoP 에는 물어볼 동료가 옆에 없는 경우가 많습니다 {추론}. 출장이 75% 인 자리라 혼자 판단하는 시간이 깁니다.[1]",
+   "actually": {
+    "items": [
+     "광 회선이라면: 커넥터 보기 → 손실 재기 → OTDR 로 위치 찾기 → 고치기 → 다시 재기 순서.[10][11][13]",
+     "장비 설명서·공급사 문서를 직접 찾아 읽는다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '처음 본 고장을 어떤 순서로 좁혔나'를 하나 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    11,
+    13
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Fluency in languages in addition to English",
+   "short": "영어 말고 다른 언어도 유창하면 좋다 — 해외 현장 업체와 말이 통한다.",
+   "why": "PoP 가 남미·아프리카·아시아에 많습니다.[8] 같은 Starlink 게이트웨이 운영 공고는 포르투갈어·프랑스어·힌디어·일본어·아랍어·베트남어 등을 콕 집어 적었습니다.[3]",
+   "how_far": "우대사항입니다.[1] 한국어는 목록에 없지만, 아시아 현장이 있으니 쓸모가 없다고 단정할 수는 없습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Training on SpaceX specific tools and processes will be provided",
+   "short": "요건이 아니라 안내 — SpaceX 전용 도구와 절차는 입사 후 가르쳐 준다.",
+   "why": "사내 작업 지시·재고·기록 도구는 회사마다 달라 미리 알 수 없습니다 {추론}. 주요업무에 교육 문서를 키우는 일이 있는 것도 같은 이유입니다.[1]",
+   "how_far": "사내 도구 경험은 필요 없고, 일반 장비·광섬유 기본기가 있으면 됩니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Eagerness to learn new technologies in a rapidly evolving work",
+   "short": "빠르게 바뀌는 일터에서 새 기술을 기꺼이 배우는 사람.",
+   "why": "Starlink 는 1년 사이 가입자가 두 배가 됐고, 위성 레이저 링크로 지상 회선에 덜 기대는 쪽으로 망을 바꾸고 있습니다.[5] 2024년 한 해 동안 게이트웨이 소프트웨어만 75번 새로 배포했을 만큼 망이 자주 바뀝니다.[6]",
+   "how_far": "최근에 스스로 배운 기술 하나를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and collaboration skills to work in team environments",
+   "short": "팀으로 일할 수 있게 말과 글로 잘 소통하고 협업하는 사람.",
+   "why": "현장 사람은 원격 네트워크 엔지니어·물류·시설 업체 사이에서 사실을 전달하는 자리입니다.[1][4] {추론}",
+   "how_far": "고장 상황을 '무엇을 봤고, 무엇을 했고, 지금 어떤 상태인지' 세 줄로 보고할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "starlink-latency",
+   "title": "Improving Starlink's Latency",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지연을 만드는 요인 넷 중 하나가 '게이트웨이에서 PoP 까지의 지상 구간'이라고 회사가 직접 쓴 3쪽 문서. 이 자리가 맡는 PoP 가 왜 중요한지 회사 말로 본다."
+  },
+  {
+   "id": "peeringdb-starlink",
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "by": "PeeringDB",
+   "kind": "doc",
+   "url": "https://www.peeringdb.com/net/18747",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Starlink 가 직접 올린 연결 시설·인터넷 교환점 목록. 이 자리가 실제로 출장 갈 데이터센터 이름(Equinix·Digital Realty·CoreSite 등)을 미리 본다."
+  },
+  {
+   "id": "foa-online",
+   "title": "FOA Online Fiber Optic Reference Guide",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "OTDR·광원/파워미터·VFL·커넥터 검사·손실 예산을 무료로 정리한 광섬유 업계 단체의 참고서. 광 회선 진단 업무와 시험 장비 우대사항을 한 곳에서 채운다."
+  },
+  {
+   "id": "foa-book",
+   "title": "The FOA Reference Guide to Fiber Optics (2판)",
+   "by": "Jim Hayes · The Fiber Optic Association · 2024",
+   "kind": "book",
+   "url": "https://thefoa.org/FOArgfo.html",
+   "lang": "en",
+   "level": "실무",
+   "why": "FOA 공인 광섬유 기술자(CFOT) 교재. 설치·시험·진단·수리를 순서대로 익혀 '광섬유망 경험' 우대사항을 자격으로 보여 줄 수 있다."
+  },
+  {
+   "id": "itu-cwdm",
+   "title": "ITU-T G.694.2 — CWDM 파장 격자",
+   "by": "ITU-T · 2003",
+   "kind": "doc",
+   "url": "https://www.itu.int/rec/T-REC-G.694.2-200312-I/en",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "CWDM 18개 채널(1271~1611nm, 20nm 간격)의 원본 기준. CWDM·DWDM 개통 우대사항에서 채널표를 정확히 읽게 해 준다."
+  },
+  {
+   "id": "uptime-mops",
+   "title": "Roundtable recap: MOPs, SOPs and EOPs",
+   "by": "Uptime Institute",
+   "kind": "doc",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "lang": "en",
+   "level": "입문",
+   "why": "MOP 가 무엇이고 SOP·EOP 와 어떻게 다른지 업계 기준. 'MOP 대로 설치·교체'와 'MOP 를 읽고 따르는 능력' 줄의 낱말을 정확히 쓰게 해 준다."
+  },
+  {
+   "id": "equinix-smart-hands",
+   "title": "Equinix 문서 — Smart Hands",
+   "by": "Equinix",
+   "kind": "doc",
+   "url": "https://docs.equinix.com/smart-hands/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "코로케이션 시설이 대신 해 주는 현장 작업이 무엇인지. 새 PoP 후보 시설 조사 때 '현장 대행이 있나'를 볼 눈을 준다."
+  },
+  {
+   "id": "netbox-docs",
+   "title": "NetBox 문서 — Device 모델",
+   "by": "NetBox Labs",
+   "kind": "doc",
+   "url": "https://netboxlabs.com/docs/netbox/models/dcim/device/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "장비를 사이트·랙·칸·상태로 기록하는 오픈소스 도구. rack and stack 뒤의 기록 습관을 연습한다."
+  },
+  {
+   "id": "comptia-server",
+   "title": "CompTIA Server+ (SK0-005)",
+   "by": "CompTIA",
+   "kind": "doc",
+   "url": "https://www.comptia.org/en-us/certifications/server/",
+   "lang": "en",
+   "level": "입문",
+   "why": "서버 하드웨어 설치·관리(랙·배선·전원·냉각)와 고장 진단을 다루는 자격 시험의 공식 범위. '하드웨어 진단 2년'과 랙 구축 우대사항을 공부할 목차로 쓴다."
+  },
+  {
+   "id": "wifi-validation",
+   "title": "Post-Deployment Wi-Fi Validation Survey",
+   "by": "AccessAgility",
+   "kind": "doc",
+   "url": "https://www.accessagility.com/blog/post-deployment-wifi-validation-survey",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무선 검증 조사가 무엇을 재고 어떻게 보고하는지. 행사장 무선 검증 업무를 미리 그려 본다."
+  },
+  {
+   "id": "infra-ko",
+   "title": "그림으로 공부하는 IT 인프라 구조 (개정판)",
+   "by": "제이펍 · 2021",
+   "kind": "book",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=%EA%B7%B8%EB%A6%BC%EC%9C%BC%EB%A1%9C+%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94+IT+%EC%9D%B8%ED%94%84%EB%9D%BC+%EA%B5%AC%EC%A1%B0",
+   "lang": "ko",
+   "level": "입문",
+   "why": "서버·이중화·네트워크를 그림으로 설명하는 한국어 입문서. 랙 안 장비가 각각 무슨 일을 하는지 처음 채울 때."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "level": "입문",
+   "why": "스위치·라우터·이중화를 실무 눈높이로 설명하는 한국어 책(저자 고재성). 현장 라우팅 장비 문제를 조사하는 줄의 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Starlink 지상망 지도 그리기",
+   "time": "1주",
+   "goal": "사용자 단말 → 위성 → 게이트웨이 → PoP → 인터넷 흐름과, 이 자리가 그중 어디를 맡는지 설명할 수 있다.",
+   "task": "Starlink 지연 문서를 읽고 PeeringDB 에서 Starlink 시설 목록을 받아 나라별로 세어 세계 지도에 찍은 뒤, 흐름도 한 장에 'PoP 현장'을 표시한다.",
+   "resources": [
+    "starlink-latency",
+    "peeringdb-starlink"
+   ]
+  },
+  {
+   "title": "랙 안의 장비와 랙 꾸미기",
+   "time": "2~3주",
+   "goal": "서버·라우터·UPS·PDU 가 각각 무슨 일을 하는지 알고, 랙 배치도와 전원·배선 계획을 그릴 수 있다.",
+   "task": "가상 PoP 하나(랙 2개, 라우터 2대, 서버 10대, PDU A/B)의 랙 배치도·배선표·라벨 규칙을 만들고, NetBox 를 로컬에 띄워 장비를 랙·칸 단위로 넣는다.",
+   "resources": [
+    "infra-ko",
+    "net-ko",
+    "comptia-server",
+    "netbox-docs"
+   ]
+  },
+  {
+   "title": "광섬유 시험과 고장 찾기",
+   "time": "3주",
+   "goal": "손실 예산을 계산하고, OLS/OPM 측정값과 OTDR 그래프를 읽어 고장 위치를 말할 수 있다.",
+   "task": "가상 회선 다섯 개(길이·커넥터·접속 수·측정값)를 만들어 손실 예산 계산표를 짜고, FOA 자료의 OTDR 그림을 보며 접속·커넥터·끊긴 곳을 표시하는 연습장을 만든다.",
+   "resources": [
+    "foa-online",
+    "foa-book"
+   ]
+  },
+  {
+   "title": "CWDM·DWDM 채널 맞추기",
+   "time": "1주",
+   "goal": "CWDM 채널표와 DWDM 주파수 격자를 읽고, 어느 파장이 어느 포트로 가는지 개통표를 만들 수 있다.",
+   "task": "가상 링크 하나에 CWDM 8채널을 배정하고(옛 광섬유라 1470nm 아래는 피한다는 조건), 양 끝 먹스 포트표와 채널별 측정 기록 양식을 만든다.",
+   "resources": [
+    "itu-cwdm",
+    "foa-online"
+   ]
+  },
+  {
+   "title": "MOP·현장 조사·무선 검증 보고서",
+   "time": "1주",
+   "goal": "부품 교체 MOP 한 장, 새 PoP 후보 시설 조사 보고서, 무선 검증 보고서 양식을 쓸 수 있다.",
+   "task": "'운영 중인 라우터의 광 모듈 교체' MOP(사전 점검·단계·되돌리기·확인), 가상 코로케이션 시설 조사표(공간·전력·연결·출입·현장 대행), 행사장 무선 검증 결과표를 쓴다.",
+   "resources": [
+    "uptime-mops",
+    "equinix-smart-hands",
+    "wifi-validation"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **시급 $34~$51**(등급 셋)이 적혀 있다 — 주 40시간 × 52주로 환산하면 **연 약 $70,700~$106,100**, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 시급 Level 1",
+    "value": "시간당 $34~$40 (연 환산 $70,720~$83,200)",
+    "amount": 9725,
+    "basis": "공고 · 2026년",
+    "note": "연 환산은 주 40시간 × 52주로 우리가 계산한 값이다. 막대는 하한 연 환산을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 시급 Level 2",
+    "value": "시간당 $38~$45 (연 환산 $79,040~$93,600)",
+    "amount": 10868,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 등급 [1]"
+   },
+   {
+    "label": "공고 표기 시급 Level 3",
+    "value": "시간당 $42~$51 (연 환산 $87,360~$106,080)",
+    "amount": 12012,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 셋째 등급. 등급은 지식·기술·학력·경력으로 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 그룹 Starlink 지상망 스페셜리스트",
+    "value": "시간당 $34~$51 (등급 셋, 이 공고와 같음)",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Ground Network Specialist (Starlink) — 게이트웨이 현장, 출장 약 100% [2]"
+   },
+   {
+    "label": "같은 그룹 Starlink 네트워크 엔지니어(Community Gateway)",
+    "value": "연 $125,000~$200,000 (등급 둘)",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "레드먼드 근무, 학사 또는 네트워크 경력 2년 — 설계·고객 연동 쪽 [4]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 한다 [21]. 시급제라 주 40시간을 넘긴 시간은 보통 1.5배 초과근무 수당 대상이다 — 예를 들어 Level 3 하한 $42 로 한 주 50시간이면 $2,310 이다 [25] {추론}. 출장이 많은 자리라 실제 받는 돈은 연 환산보다 커질 수 있다 {추론}. SpaceX 는 2026년 6월 상장했지만 투자설명서에 직원 평균 급여는 없고 직원 수(2026-03 기준 2만 2천 명 이상)만 있어 회사 평균 줄은 싣지 않았다 [5]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션·장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주법·연방법에 따라 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 월~금 왕복 셔틀"
+   }
+  ],
+  "note": "모두 이 공고의 '보상과 복리후생' 문단이다(2026-11 게시) [1]. 같은 문단이 Starlink 지상망·네트워크 공고에도 똑같이 있다 [2][4]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 본사 (Starbase, 텍사스) — 이 공고 근무지는 'Remote - WA'(워싱턴주 원격 + 현장 출장)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "본사 주소는 SEC 에 등록된 회사 주소다 [9]. 공고 근무지는 'Remote - WA' 이고, 통근 셔틀이 시애틀에서 레드먼드 사무실로 다닌다고 적혀 있다 [1]. 레드먼드에는 Starlink 위성 제조 시설이 있다 [5]. 일의 약 75% 는 국내외 PoP·게이트웨이 현장 출장이다 [1]."
+ },
+ "fit": {
+  "good": [
+   "화면보다 랙 앞이 편하고, 광케이블·장비 고장을 손으로 찾아 고치는 데서 보람을 느끼는 사람[1]",
+   "1년의 4분의 3을 출장으로 보내도 괜찮은 사람 — 여러 나라를 다니는 것이 반가운 사람[1][8]",
+   "절차서대로 정확히 하고, 기록을 꼼꼼히 남기는 사람[1][17]",
+   "미국 시민권·영주권(또는 난민·망명 지위)이 있는 사람[1][22]"
+  ],
+  "hard": [
+   "출장이 일하는 시간의 약 75% 다[1]",
+   "미국 시민·영주권자 등만 지원할 수 있어 한국 국적만으로는 보통 어렵다[1][22] {추론}",
+   "약 23kg 들기, 고소·좁은 곳·혹독한 바깥 환경 작업이 있다[1]",
+   "소프트웨어 개발 자리를 원하면 맞지 않는다 — 코딩 요건이 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "PoP 의 100G 링크 하나가 내려갔습니다. 현장에 도착해서 무엇부터 어떤 순서로 보겠어요?",
+   "a": "광 회선 진단 업무 — 커넥터 검사 → 손실 측정 → OTDR 순서.[1][10][11][13]"
+  },
+  {
+   "q": "OTDR 과 광원·파워미터는 각각 언제 쓰나요? OTDR 로 손실을 재면 안 되는 이유는?",
+   "a": "시험 장비 우대사항.[1][10][11]"
+  },
+  {
+   "q": "MOP 대로 광 모듈을 바꾸는데 한 단계가 현장과 맞지 않습니다. 어떻게 하겠어요?",
+   "a": "'MOP 를 읽고 따른다'와 '교육 문서를 개선한다' 업무.[1][17]"
+  },
+  {
+   "q": "해외 PoP 에 보낼 교체 부품이 통관에서 막혔습니다. 서비스 중단을 줄이려면 무엇을 하겠어요?",
+   "a": "배송·물류, 예비 부품 전략 업무.[1][3]"
+  },
+  {
+   "q": "새 PoP 후보 데이터센터를 조사하러 갑니다. 보고서에 어떤 항목을 넣겠어요?",
+   "a": "새 PoP 현장 조사 업무.[1][8][18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Data Center Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961141002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "PoP 코로케이션 현장 · 광 회선 진단 · MOP · 출장 약 75% · 시급 등급 셋 · 복리후생 · ITAR. Greenhouse 공개 API 로 원문 확인"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Ground Network Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959476002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 그룹 게이트웨이 현장직 · 같은 업무 문장 여럿 · 출장 약 100% · 같은 시급 등급"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Gateway Operations Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959486002",
+   "kind": "posting",
+   "date": "2026-11-24 게시",
+   "note": "지역 게이트웨이 운영 · 예비 부품 전략 · 세관·물류 · 언어 목록 · 출장 10~15%"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Network Engineer (Starlink Community Gateway)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927070002",
+   "kind": "posting",
+   "date": "2026-11-02 게시",
+   "note": "같은 그룹 네트워크 엔지니어 · BGP·피어링 우대 · 연봉 범위"
+  },
+  {
+   "n": 5,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "가입자 약 1,030만·164개 시장(2026-03) · 게이트웨이 부지 임대 · 지상국 중단 위험 · ITAR/EAR · 위성 레이저 2만 3천 개 · 레드먼드 위성 공장 · 정규직 2만 2천 명 이상"
+  },
+  {
+   "n": 6,
+   "title": "Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "지연 요인 넷 중 게이트웨이→PoP 지상 구간, 2024년 미국 PoP 6곳 추가, 게이트웨이 소프트웨어 75번 배포"
+  },
+  {
+   "n": 7,
+   "title": "The Register · Starlink network update (2025-07)",
+   "url": "https://www.theregister.com/2025/07/16/starlink_network_update/",
+   "kind": "news",
+   "date": "2025-07-16",
+   "note": "Starlink 네트워크 업데이트 보도 — 미국 게이트웨이 부지 100곳 이상, 미국 피크 시간 중앙 지연 25.7ms"
+  },
+  {
+   "n": 8,
+   "title": "PeeringDB · SpaceX Starlink (AS14593)",
+   "url": "https://www.peeringdb.com/net/18747",
+   "kind": "company",
+   "date": "2026-12-10 조회",
+   "note": "Starlink 가 직접 관리하는 기록 — 연결 시설 65곳(33개 나라, 미국 18), 인터넷 교환점 81곳·포트 116개(100G 40·200G 56). 공개 API 로 셈"
+  },
+  {
+   "n": 9,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 10,
+   "title": "FOA · OTDR",
+   "url": "https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html",
+   "kind": "reference",
+   "note": "되돌아오는 빛으로 위치를 재는 원리, 데드 존·런치 케이블, 손실 측정에는 광원+파워미터"
+  },
+  {
+   "n": 11,
+   "title": "FOA · Loss Budget",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "커넥터 TIA 최대 0.75dB·접속 0.3dB, 손실은 광원과 파워미터로 측정"
+  },
+  {
+   "n": 12,
+   "title": "FOA · Visual Fault Locator",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/visual.html",
+   "kind": "reference",
+   "note": "635~650nm 빨간 레이저, 3~5km, 꺾인 곳·깨진 곳 찾기"
+  },
+  {
+   "n": 13,
+   "title": "FOA · Connector Inspection and Cleaning",
+   "url": "https://www.thefoa.org/tech/ref/testing/test/scope.html",
+   "kind": "reference",
+   "note": "더러운 커넥터가 네트워크 문제의 15~50% (망 운영자 인용), 닦은 뒤 현미경으로 확인"
+  },
+  {
+   "n": 14,
+   "title": "FOA · DWDM",
+   "url": "https://www.thefoa.org/tech/dwdm.htm",
+   "kind": "reference",
+   "note": "CWDM 20nm·DWDM 0.8nm 간격, 1520~1560nm 증폭 대역, 기존 광섬유로 용량 늘리기"
+  },
+  {
+   "n": 15,
+   "title": "ITU-T G.694.2 · CWDM 파장 격자",
+   "url": "https://www.itu.int/rec/T-REC-G.694.2-200312-I/en",
+   "kind": "reference",
+   "date": "2003-12",
+   "note": "1271~1611nm, 20nm 간격"
+  },
+  {
+   "n": 16,
+   "title": "ITU-T G.694.1 · DWDM 주파수 격자",
+   "url": "https://www.itu.int/rec/T-REC-G.694.1",
+   "kind": "reference",
+   "note": "DWDM 채널을 주파수로 정한 국제 기준"
+  },
+  {
+   "n": 17,
+   "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "kind": "reference",
+   "note": "MOP·SOP·EOP 의 쓰임 — SpaceX 의 실제 MOP 형식은 공개되지 않았다"
+  },
+  {
+   "n": 18,
+   "title": "Equinix 문서 · Smart Hands",
+   "url": "https://docs.equinix.com/smart-hands/",
+   "kind": "reference",
+   "note": "코로케이션 현장 대행 상품 — Starlink 가 이 상품을 쓴다는 뜻 아님"
+  },
+  {
+   "n": 19,
+   "title": "NetBox 문서 · Device 모델",
+   "url": "https://netboxlabs.com/docs/netbox/models/dcim/device/",
+   "kind": "reference",
+   "note": "장비의 사이트·랙·칸·상태 기록 — SpaceX 가 쓰는 도구라는 뜻 아님"
+  },
+  {
+   "n": 20,
+   "title": "AccessAgility · Post-Deployment Wi-Fi Validation Survey",
+   "url": "https://www.accessagility.com/blog/post-deployment-wifi-validation-survey",
+   "kind": "reference",
+   "note": "검증 조사 = 설치 뒤 실측, 예측과 비교, 보고서는 기준선 기록"
+  },
+  {
+   "n": 21,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "120.62 미국인(영주권자·보호 대상자), 120.63 외국인, 120.50 미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 23,
+   "title": "NIOSH · Applications Manual for the Revised NIOSH Lifting Equation (94-110)",
+   "url": "https://www.cdc.gov/niosh/docs/94-110/",
+   "kind": "reference",
+   "note": "들기 공식의 기준 무게 51파운드(23kg)"
+  },
+  {
+   "n": 24,
+   "title": "OSHA · Fall Protection",
+   "url": "https://www.osha.gov/fall-protection",
+   "kind": "reference",
+   "note": "일반 산업 4피트, 건설 6피트부터 추락 방지"
+  },
+  {
+   "n": 25,
+   "title": "U.S. DOL · Fair Labor Standards Act",
+   "url": "https://www.dol.gov/agencies/whd/flsa",
+   "kind": "reference",
+   "note": "비면제 근로자는 주 40시간 넘는 시간에 1.5배 이상"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference",
+   "note": "인종·피부색·종교·성별·출신 국가·나이·장애 등에 따른 고용 차별 금지"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 28,
+   "title": "CompTIA Server+ (SK0-005)",
+   "url": "https://www.comptia.org/en-us/certifications/server/",
+   "kind": "reference",
+   "note": "서버 하드웨어 설치·관리(랙·배선·전원·냉각) 영역을 포함한 자격 시험 범위"
+  }
+ ],
+ "caveat": "Starlink PoP 현장 팀이 직접 한 발표 영상·글은 찾지 못해 받은 영상이 없다(starlink.com 의 업데이트 페이지는 스크립트로만 그려져 본문을 못 읽었고, 2025-07 네트워크 업데이트는 보도로 인용했다). 회사 근거는 이 공고, 같은 그룹 Starlink 공고 셋, SpaceX 투자설명서(2026-06), Starlink 지연 문서(2024), Starlink 가 직접 관리하는 PeeringDB 기록이다. PoP 수는 PeeringDB 의 연결 시설 수로 셌고 실제 PoP 수와 다를 수 있다. MOP 형식·예비 부품 기준·사내 도구·행사 내용은 공개되지 않아 FOA·ITU-T·Uptime Institute·Equinix·NetBox 의 공개 문서로 '보통 이런 것'을 보였다. 연 환산 연봉과 원화 막대(1달러 1,375원)는 우리가 계산한 값이다. 예시 숫자는 모두 가상이다. 2026-12-10 기준."
+}
