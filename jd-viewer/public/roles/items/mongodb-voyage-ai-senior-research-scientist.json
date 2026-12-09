@@ -1,0 +1,270 @@
+{
+ "id": "mongodb-voyage-ai-senior-research-scientist",
+ "company": "MongoDB",
+ "role": "Senior Research Scientist",
+ "team": "Voyage AI 팀 (임베딩·리랭커 모델 연구)",
+ "jobs": ["ats-greenhouse:mongodb:7891161"],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 가 2025년 2월 사들인 Voyage AI 팀에서 **검색용 AI 모델** — 글·그림을 숫자 벡터로 바꾸는 임베딩(embedding) 모델과, 찾아 온 후보의 순서를 다시 매기는 리랭커(reranker) — 와 그 위의 LLM·에이전트 검색 방식을 연구하는 박사급 연구자입니다.[1][2]",
+  "env": "팔로알토 하이브리드 근무. 만든 모델은 Voyage API 와 MongoDB Atlas 에 바로 실려 고객이 씁니다 — 2026년에만 voyage-4 묶음(MoE 구조·공유 임베딩 공간)·voyage-context-4·voyage-code-4·rerank-3 이 나왔습니다.[1][5][6][10]",
+  "oneline": "박사 + ML·딥러닝·NLP + 분산 학습. **검색 정확도를 1~3%씩 올리는 모델을 학습·평가해 제품으로 내는 연구.** 미국 기본급 $126,000~$248,000 + 주식.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Conduct cutting-edge research in artificial intelligence, from frontier LLMs to embedding models and rerankers",
+   "short": "검색을 잘하게 만드는 세 모델(임베딩·리랭커·LLM)을 새로 학습하고 실험해 더 정확·저렴하게 하는 일.",
+   "why": "MongoDB 는 AI 가 지어내는 답(환각)의 큰 원인이 **부정확한 검색**이라고 보고, 임베딩과 리랭킹을 데이터베이스 안에 넣으려고 Voyage AI 를 샀다고 밝혔습니다.[2] 공고 팀 소개도 이 팀이 범용·분야별·미세조정 임베딩 모델과 리랭커를 만들고, 5년 넘게 임베딩 학습을 연구해 왔다고 적었습니다.[1] 그래서 이 자리의 연구는 논문이 아니라 **다음 모델 버전**으로 이어집니다 {추론}.",
+   "actually": {
+    "intro": "이 팀이 최근 2년 동안 공개한 연구·출시물로 본 실제 일입니다.",
+    "items": [
+     "**임베딩 모델 키우기** — voyage-4-large 는 전문가 혼합(MoE, 입력마다 일부 '전문가' 층만 쓰는 구조)을 임베딩에 처음 제품으로 쓴 모델이라고 회사가 밝혔습니다. 토큰마다 전체 파라미터의 1/10 만 켜서, 켜진 파라미터가 4배 많은 밀집 모델과 비슷한 정확도를 내고 추론 비용은 75% 줄였다고 합니다.[5][6]",
+     "**학습 안정성 문제 풀기** — 같은 글에서 전문가가 넘쳐 토큰을 버리는 문제(용량 계수가 작으면 정확도가 크게 떨어진다)와, 마지막 학습 단계에서 라우터(어느 전문가로 보낼지 정하는 층)를 얼려 모델 병합 뒤에도 성능을 지킨 방법을 설명했습니다.[6]",
+     "**공유 임베딩 공간** — voyage-4 묶음 네 모델(large·기본·lite·공개 가중치 nano)은 서로 호환되는 벡터를 내서, 문서는 큰 모델로·질문은 작은 모델로 넣어도 검색이 됩니다.[5]",
+     "**리랭커 연구** — rerank-2.5 는 지시문(instruction)을 따르는 리랭커로, 더 큰 사내 지시 따르기 모델에서 지식 증류(큰 모델의 답을 작은 모델이 따라 배우기)로 학습했습니다. 지시문을 주면 정확도가 7.55~11.48% 올랐다고 합니다.[8]",
+     "**LLM 과의 비교 연구** — GPT-5·Gemini 2.5 Pro 같은 LLM 을 리랭커로 쓰는 것과 견줘, rerank-2.5 가 최대 60배 싸고 48배 빠르며 NDCG@10 이 최대 15% 높다는 실험을 공개했습니다.[9]",
+     "**평가판 만들기** — 수십~백 개 데이터셋 평균 NDCG@10 으로 모델을 비교합니다(rerank-3 은 95개, voyage-context-3 은 9개 분야 93개).[7][10] 대표가 말한 사내 평균 정확도는 약 80%이고, 데이터셋에 따라 95% 부터 20~30% 까지 갈린다고 했습니다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "NDCG@10 — 이 팀이 모든 발표에 쓰는 점수",
+     "body": "정답 문서가 1등이면 1.0, 3등이면 0.5 입니다. 순위가 뒤로 갈수록 log2 로 깎습니다. '평균 2% 향상'은 수십 개 데이터셋에서 이 값의 평균이 2% 올랐다는 뜻입니다.[7][27]",
+     "lang": "python",
+     "code": "import numpy as np\ndef ndcg(rels, k=10):\n    rels = np.asarray(rels[:k], float)\n    disc = 1 / np.log2(np.arange(2, len(rels) + 2))\n    ideal = np.sort(rels)[::-1]\n    return float((rels * disc).sum() / (ideal * disc).sum())\nprint(round(ndcg([1, 0, 0, 0, 0]), 3))  # 1.0\nprint(round(ndcg([0, 0, 1, 0, 0]), 3))  # 0.5"
+    }
+   ],
+   "how_far": "무엇을 다음 모델로 낼지(제품 방향)는 회사와 연구 책임자가 정하고, 시니어 연구자는 **가설 → 학습 실험 → 평가판에서 숫자 확인 → 제품 모델에 넣기**까지 한 주제를 끝까지 맡는다고 보면 됩니다 {추론}. 최소선은 임베딩·리랭커가 어떻게 학습되는지(대조 학습·증류)를 직접 학습시켜 본 경험과, 평가 숫자를 스스로 믿을 수 있게 설계하는 능력입니다.[1][20]",
+   "refs": [1, 2, 4, 5, 6, 7, 8, 9, 10, 20, 27],
+   "study": ["voyage-blog", "ma-talk", "dpr", "sbert-docs", "cs336-scaling"]
+  },
+  {
+   "section": "task",
+   "quote": "Innovate in next-generation information retrieval and LLM agent paradigm",
+   "short": "사람이 아니라 AI 에이전트가 검색하는 시대에 맞는 새 검색 방식(맥락 담은 조각·코드 검색 등)을 만드는 일.",
+   "why": "Voyage 공동창업자(현 MongoDB 최고 AI 과학자)는 지금 RAG(검색해서 LLM 에 넘기는 방식)는 조각 나누기·문서 보강 같은 사람 손 '요령'이 많지만, 앞으로는 모델이 그 요령을 흡수해 요령이 줄어들 것이라고 발표했습니다.[4] 그리고 2026년 rerank-3 글은 리랭커에 들어오는 질문의 상당수를 이제 **코딩 에이전트가 보낸다**고 적었습니다.[10] 검색을 쓰는 쪽이 사람에서 에이전트로 바뀌는 것이 이 줄의 '다음 패러다임'입니다 {추론}.",
+   "actually": {
+    "intro": "회사가 이미 낸 '다음 검색'의 예입니다.",
+    "items": [
+     "**맥락 담은 조각 임베딩** — 긴 문서를 조각(chunk)으로 나누면 조각에 제목·회사 이름 같은 전체 정보가 빠집니다. voyage-context-3 는 문서 전체를 한 번에 읽고 조각마다 벡터를 하나씩 내되, 다른 조각의 정보도 섞어 넣습니다. 문서 단위·조각 단위 정답 표시를 둘 다 써서 학습했고, 조각 크기에 덜 흔들린다고 합니다.[7][4]",
+     "**스크린샷 그대로 검색** — voyage-multimodal-3 은 글과 그림을 따로 넣는 CLIP 방식과 달리 하나의 트랜스포머에서 같이 처리해, PDF·슬라이드를 글로 뽑지 않고 화면 사진째 검색합니다.[12][26]",
+     "**에이전트용 코드 검색** — Wayfinder 실험은 작은 모델을 검색 도구 쓰기용으로 미세조정하고(LoRA, H200 4장·88분·약 $28), 의미 검색 80% + BM25(낱말 일치 점수) 20% 섞은 색인과 rerank-3 을 붙였습니다. 한 번 검색 비용 약 $0.017 로, 큰 상용 모델의 약 $0.11 과 비슷한 정답 파일 비율을 냈다고 합니다.[11]",
+     "**검색 앞단 요령을 모델로** — 질문 쪼개기(query decomposition)·문서에 제목·날짜 붙이기·하이브리드 검색 + 리랭커 같은 요령을 발표에서 정리했고, 그중 '조각에 전체 맥락 넣기'를 모델이 대신하게 만든 것이 위 context 모델입니다.[4][28]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "에이전트가 쓰는 검색 한 번(Wayfinder 실험 기준)",
+     "steps": ["질문 · 에이전트가 찾을 것을 정한다", "넓게 찾기 · grep 여러 개 + 하이브리드 색인 검색을 동시에", "합치고 다시 매기기 · 리랭커(rerank-3)로 후보 순서", "더 좁히기 · 결과를 보고 grep 을 더 친다", "답 · 맞는 파일 목록을 코딩 에이전트에 넘긴다"],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "에이전트 자체(코딩 에이전트·업무 에이전트)를 만드는 일은 Atlas Agent Engine 같은 다른 팀이 맡고, 이 자리는 **에이전트가 부르는 검색 모델과 그 학습법**을 맡는다고 보는 것이 자연스럽습니다 {추론}. 지원자는 '에이전트가 검색을 여러 번 부를 때 무엇이 병목인가(비용·지연·재현율)'를 숫자로 말할 수 있으면 됩니다.[9][11]",
+   "refs": [4, 7, 10, 11, 12, 26, 28],
+   "study": ["cs329z-rag", "ma-talk", "voyage-blog", "contextual-retrieval", "ir-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with other research scientists and research engineers as well as peers across the organization",
+   "short": "연구자·연구 엔지니어와 실험을 나누고, MongoDB 제품 팀에 모델을 넘겨 실제 기능이 되게 하는 일.",
+   "why": "MongoDB 는 인수 때 Voyage 모델을 Atlas 에 단계적으로 넣겠다고 했습니다 — 벡터 검색용 자동 임베딩 → 기본 리랭킹 → 분야별 모델.[2][3] 실제로 2026년 1월 자동 임베딩(Community 판 공개 미리보기)과 voyage-4 가 함께 발표됐고, 임베딩·리랭킹 API 가 Atlas 에 실렸습니다.[13][29] 모델이 데이터베이스 기능이 되려면 연구 팀 밖의 제품·플랫폼 팀과 같이 일할 수밖에 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**연구 엔지니어와 나누기** — 아이디어·실험 설계는 연구자가, 대규모 학습 파이프라인·서빙 최적화는 연구 엔지니어가 맡는 식으로 나누는 것이 보통입니다 {추론}. 공고 자체가 두 직군을 나눠 적었습니다.[1]",
+     "**제품 팀에 넘기기** — 새 모델은 Voyage API·AWS·Azure 마켓플레이스와 Atlas 에 동시에 실립니다. 모델 버전·벡터 차원·양자화 형식이 바뀌면 고객이 다시 임베딩해야 하므로, 무엇이 호환되는지를 제품 문서와 맞춰야 합니다.[2][5][29]",
+     "**결과 글 쓰기** — 이 팀은 모델마다 평가 방법·데이터셋 수·비교 대상을 밝힌 기술 블로그를 냅니다. 연구 결과를 바깥에 설명하는 일도 일의 일부입니다.[5][7][8][10]"
+    ]
+   },
+   "how_far": "시니어는 자기 실험만이 아니라 **다른 팀이 쓸 수 있는 형태(평가 숫자·호환 조건·한계)로 결과를 정리**하는 데까지 책임진다고 보면 됩니다 {추론}.",
+   "refs": [1, 2, 3, 5, 13, 29],
+   "study": ["voyage-blog"]
+  },
+  {
+   "section": "qualification",
+   "quote": "PhD degree in Computer Science or related field",
+   "short": "컴퓨터과학 등 관련 분야 박사. 스스로 연구 질문을 세우고 끝까지 검증해 본 경험을 보는 조건.",
+   "why": "회사는 이 팀을 스탠퍼드·MIT·버클리·프린스턴·CMU 출신 연구자들의 팀으로 소개합니다.[1][2] 공동창업자는 스탠퍼드 교수로, 팀이 RAG 를 믿게 된 계기가 스탠퍼드 연구였다고 발표에서 말했습니다.[4] 그래서 학위 요건은 형식이 아니라 팀의 일하는 방식(가설·실험·논문 수준 평가)에 맞춘 것으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**관련 분야** — 컴퓨터과학 외에 통계·수학·전기전자처럼 기계학습을 깊이 다룬 학위를 보통 '관련 분야'로 봅니다 {추론}.",
+     "**학위보다 보는 것** — 표현 학습(representation learning)·검색·언어 모델 중 하나에서 낸 연구, 그리고 그 연구를 직접 큰 규모로 학습시켜 본 경험이 실제 판단 기준일 가능성이 큽니다 {추론}."
+    ]
+   },
+   "how_far": "공고는 박사를 우대가 아니라 **자격 요건**으로 적었습니다.[1] 학위가 없으면 이 자리보다 연구 엔지니어 쪽이 현실적인 입구입니다 {추론}.",
+   "refs": [1, 2, 4],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong background in machine learning, deep learning, and natural language processing",
+   "short": "임베딩·리랭커가 어떻게 학습되는지(대조 학습·트랜스포머·평가)를 수식과 코드로 다룰 수 있어야 하는 조건.",
+   "why": "이 팀의 모든 제품은 글의 뜻을 벡터로 바꾸는 NLP 모델입니다. 공동창업자는 정확도를 올린 방법으로 데이터 고르기·구조·손실 함수·평가까지 학습 과정 전체를 다듬은 것을 꼽았습니다.[4]",
+   "actually": {
+    "intro": "'강한 배경'이 이 팀에서 뜻하는 것.",
+    "items": [
+     "**대조 학습(contrastive learning)** — 질문과 맞는 문서는 가깝게, 다른 문서는 멀게 벡터를 당기고 미는 학습입니다. 한 묶음 안의 다른 문서를 오답으로 쓰는 in-batch negative 가 기본입니다.[20]",
+     "**마트료시카 표현(Matryoshka)** — 2048 차원 벡터의 앞 256 차원만 써도 쓸 만하게 학습하는 방법. 공동창업자는 이때 정확도 손실을 1~2% 정도라고 했습니다.[4][21]",
+     "**양자화** — 벡터를 float32 대신 int8·이진(binary)으로 저장. voyage-4 는 2048·1024·512·256 차원과 float·int8·binary 를 지원합니다.[5]",
+     "**증류와 리랭커** — 큰 모델의 판단을 작은 리랭커가 따라 배우게 하기.[8]",
+     "**평가 설계** — 데이터셋 고르기, NDCG@10, 공개 순위표(MTEB·RTEB)와 사내 평가판의 차이.[5][22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "대조 학습 손실(InfoNCE) — 짝이 맞으면 낮고, 섞으면 높다",
+     "body": "질문 4개와 문서 4개를 만들고 i 번 질문의 정답을 i 번 문서로 둡니다. 코사인 유사도를 온도 0.1 로 나눠 소프트맥스를 걸면, 짝이 맞을 때 손실 0.0308, 짝을 섞으면 16.79 가 나왔습니다(직접 실행). 학습은 이 손실을 낮추는 방향으로 인코더를 고칩니다.[20]",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nq = rng.normal(size=(4, 8))\nd = q + 1.0 * rng.normal(size=(4, 8))\ndef norm(x): return x / np.linalg.norm(x, axis=1, keepdims=True)\ndef infonce(q, d, t=0.1):\n    S = norm(q) @ norm(d).T / t\n    logp = S - np.log(np.exp(S).sum(axis=1, keepdims=True))\n    return float(-np.diag(logp).mean())\nprint(round(infonce(q, d), 4))              # 0.0308\nprint(round(infonce(q, d[[1, 2, 3, 0]]), 4)) # 16.7924"
+    },
+    {
+     "title": "차원·양자화가 저장 비용을 얼마나 바꾸나",
+     "body": "벡터 100만 개 기준(직접 계산): float32 2048차원 8.192GB · int8 1024차원 1.024GB · binary 512차원 0.064GB. 회사는 voyage-context-3 binary 512 가 OpenAI v3 large float 3072 보다 0.73% 정확하면서 벡터 DB 비용을 99.48% 줄였다고 밝혔습니다.[7]",
+     "lang": "python",
+     "code": "n = 1_000_000\nfor name, dims, b in [(\"float32 2048\", 2048, 4), (\"int8 1024\", 1024, 1), (\"binary 512\", 512, 1/8)]:\n    print(f\"{name}: {n*dims*b/1e9:.3f} GB\")\n# float32 2048: 8.192 GB\n# int8 1024: 1.024 GB\n# binary 512: 0.064 GB"
+    }
+   ],
+   "level": {
+    "basic": "트랜스포머 인코더가 문장을 벡터로 만드는 과정, 코사인 유사도, 교차 엔트로피를 설명하고 PyTorch 로 짠다.",
+    "work": "Sentence Transformers 등으로 임베딩 모델을 대조 학습·미세조정하고, 검색 데이터셋에서 NDCG@10 을 재서 기준 모델과 견준다.",
+    "team": "학습 데이터 구성·어려운 오답(hard negative) 고르기·손실·증류·MoE 구조를 바꿔 가며 수십~백 개 데이터셋 평균을 1~3% 올리고, 그 숫자가 진짜인지(데이터 누수·평가 편향) 스스로 의심해 확인한다 {추론}."
+   },
+   "how_far": "'강한 배경'의 증거는 보통 논문이나 공개 모델입니다 {추론}. 최소선은 위 '실무' 칸 — 임베딩 모델을 직접 학습시켜 숫자로 비교해 본 경험입니다.",
+   "refs": [4, 5, 7, 8, 20, 21, 22],
+   "study": ["d2l", "slp3", "sbert-docs", "dpr", "mrl", "mteb", "cs229-repr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with training distributed training of neural networks for language and visual understanding",
+   "short": "GPU 여러 장·여러 대에 나눠 언어·이미지 모델을 학습시키는 방법(데이터·모델 병렬, FSDP 등)을 써 본 경험.",
+   "why": "이 팀의 모델은 글뿐 아니라 이미지·스크린샷·영상까지 다루고(voyage-multimodal-3.5 는 영상 지원), 가장 큰 모델은 MoE 구조라 한 GPU 에 다 들어가지 않습니다.[6][12][13] 회사가 든 MoE 예시는 전체 1,000억 파라미터 중 토큰마다 100억만 켜는 규모입니다.[6] 이런 크기는 여러 GPU 에 나눠 학습할 수밖에 없습니다 {추론}.",
+   "actually": {
+    "intro": "분산 학습에서 보통 쓰는 방법들입니다(회사는 자기 학습 설비·병렬 방식을 공개하지 않았습니다).",
+    "items": [
+     "**데이터 병렬** — 모델을 GPU 마다 복사하고 데이터를 나눠 계산한 뒤 기울기를 평균 낸다. 가장 기본.[23][24]",
+     "**FSDP·ZeRO** — 파라미터·기울기·옵티마이저 상태를 GPU 들에 쪼개 들고 있다가 필요할 때 모은다. 한 GPU 메모리보다 큰 모델을 학습할 때.[23][24]",
+     "**전문가 병렬(MoE)** — 전문가 층을 GPU 마다 나눠 두고 토큰을 보내는 방식. 한 전문가로 토큰이 몰리면 넘친 토큰을 버리게 되는데(용량 계수), Voyage 는 이것이 검색 정확도를 크게 떨어뜨려 용량 계수를 최대한 크게 잡았다고 밝혔습니다.[6][25]",
+     "**대조 학습만의 사정** — in-batch negative 는 묶음이 클수록 오답이 많아져 학습이 좋아지는 경향이 있어, GPU 들 사이에서 벡터를 모아(all-gather) 큰 묶음을 만드는 일이 흔합니다.[20][26] {추론}",
+     "**언어 + 시각** — CLIP 처럼 이미지와 글을 같은 공간에 놓는 대조 학습이 출발점이고, Voyage 는 두 입력을 하나의 트랜스포머로 처리하는 쪽을 택했습니다.[12][26]"
+    ]
+   },
+   "how_far": "공고 표현이 'Familiarity(익숙함)'입니다.[1] 학습 인프라 전체를 짓는 수준이 아니라, **여러 GPU 로 실제 학습을 돌려 보고 메모리 부족·통신 병목·발산 같은 문제를 겪고 고쳐 본 정도**가 최소선으로 읽힙니다 {추론}.",
+   "refs": [1, 6, 12, 13, 20, 23, 24, 25, 26],
+   "study": ["ultrascale", "cs336-parallel", "cs25-ultrascale", "fsdp-tutorial", "switch", "clip", "cs336-multimodal"]
+  }
+ ],
+ "resources": [
+  {"id": "voyage-blog", "title": "Voyage AI 블로그", "by": "Voyage AI (MongoDB)", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://blog.voyageai.com/", "why": "업무 1·2 전체. 이 팀이 무엇을 어떤 평가로 냈는지(MoE·맥락 조각·리랭커·코드 검색) 회사 말로 읽는다. 면접 전에 최근 글 5개는 읽고 간다."},
+  {"id": "ma-talk", "title": "RAG in 2025: State of the Art and the Road Forward — Tengyu Ma", "by": "AI Engineer World's Fair 2025", "kind": "video", "lang": "en", "free": true, "level": "입문", "url": "https://www.youtube.com/watch?v=W_CYk2ogcDI", "why": "약 19분. 공동창업자가 왜 RAG 인지, 마트료시카·양자화·리랭커·맥락 조각까지 팀의 연구 방향을 한 번에 말한다."},
+  {"id": "cs329z-rag", "title": "Stanford CS329Z · Lecture 3: RAG Explained — From BM25 to Agentic RAG (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/lectures/psLc-46GqY0", "why": "업무 2(다음 검색·에이전트). BM25 부터 에이전트형 RAG 까지 검색 방식의 흐름을 우리 말로."},
+  {"id": "cs336-scaling", "title": "Stanford CS336 · Lecture 9: Scaling Laws (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/Q15rhEWZPQ4", "why": "업무 1. '같은 파라미터에 더 좋은 품질' — 회사가 말한 스케일링 법칙 개선을 읽는 바탕."},
+  {"id": "cs336-parallel", "title": "Stanford CS336 · Lecture 7: Parallelism (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/SzpOcwdIL0Y", "why": "자격 3(분산 학습). 데이터·텐서·파이프라인 병렬과 통신 비용."},
+  {"id": "cs25-ultrascale", "title": "Stanford CS25 V6 · The Ultra-Scale Talk: Scaling Training to Thousands of GPUs (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "심화", "url": "/lectures/I5BKi32IEa8", "why": "자격 3. 수천 GPU 로 키울 때 무엇이 먼저 막히는지."},
+  {"id": "cs336-multimodal", "title": "Stanford CS336 · Lecture 17: Alignment - Multimodality (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/26FtD08ZpOU", "why": "자격 3의 '시각 이해'. 언어 모델에 이미지를 붙이는 방법."},
+  {"id": "cs229-repr", "title": "Stanford CS229 · Lecture 12: Representation Learning (강의 노트)", "by": "우리 사이트 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/lectures/_kREM2UAiJ8", "why": "자격 2. 임베딩이 곧 표현 학습 — 대조 학습의 출발점."},
+  {"id": "d2l", "title": "Dive into Deep Learning (한국어판)", "by": "Aston Zhang 외 · 온라인 무료", "kind": "book", "lang": "ko", "free": true, "level": "입문", "url": "https://ko.d2l.ai/", "why": "자격 2. 신경망·트랜스포머를 코드와 함께. 한국어판은 원서보다 앞 장까지만 옮겨져 있어 뒷부분은 원서 d2l.ai 로."},
+  {"id": "slp3", "title": "Speech and Language Processing (3rd ed. draft)", "by": "Daniel Jurafsky · James H. Martin", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://web.stanford.edu/~jurafsky/slp3/", "why": "자격 2의 NLP. 임베딩·트랜스포머·정보 검색 장을 공짜로."},
+  {"id": "ir-book", "title": "Introduction to Information Retrieval", "by": "Manning · Raghavan · Schütze · Cambridge University Press 2008", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://nlp.stanford.edu/IR-book/", "why": "업무 2. BM25·평가 지표(정밀도·재현율·NDCG 계열)의 기본기."},
+  {"id": "sbert-docs", "title": "Sentence Transformers 문서 — Training Overview", "by": "Hugging Face (SBERT)", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sbert.net/docs/sentence_transformer/training_overview.html", "why": "자격 2·업무 1. 임베딩 모델을 대조 손실·마트료시카 손실로 직접 미세조정해 보는 가장 빠른 길."},
+  {"id": "dpr", "title": "Dense Passage Retrieval for Open-Domain Question Answering", "by": "Karpukhin 외 · EMNLP 2020", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://arxiv.org/abs/2004.04906", "why": "자격 2. 질문·문서 두 인코더 + in-batch negative 대조 학습의 기준 논문."},
+  {"id": "mrl", "title": "Matryoshka Representation Learning", "by": "Kusupati 외 · NeurIPS 2022", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2205.13147", "why": "자격 2. 앞쪽 차원만 잘라 써도 되는 임베딩 — voyage-4 의 2048/1024/512/256 차원이 이것."},
+  {"id": "mteb", "title": "MTEB: Massive Text Embedding Benchmark", "by": "Muennighoff 외 · EACL 2023", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://arxiv.org/abs/2210.07316", "why": "자격 2의 평가. 공개 순위표가 무엇을 재고 무엇을 못 재는지."},
+  {"id": "contextual-retrieval", "title": "Introducing Contextual Retrieval", "by": "Anthropic · 2024", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.anthropic.com/news/contextual-retrieval", "why": "업무 2. 조각에 맥락을 LLM 으로 붙이는 요령 — voyage-context 모델이 모델로 대신하려는 것."},
+  {"id": "ultrascale", "title": "The Ultra-Scale Playbook: Training LLMs on GPU Clusters", "by": "Hugging Face (nanotron) · 2025", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook", "why": "자격 3. 데이터 병렬 → ZeRO → 텐서·파이프라인·전문가 병렬을 메모리 계산과 함께."},
+  {"id": "fsdp-tutorial", "title": "Getting Started with Fully Sharded Data Parallel (FSDP)", "by": "PyTorch 튜토리얼", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html", "why": "자격 3. 여러 GPU 에 모델을 쪼개 학습하는 코드를 실제로 돌려 본다."},
+  {"id": "switch", "title": "Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity", "by": "Fedus · Zoph · Shazeer · JMLR 2022", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2101.03961", "why": "자격 3·업무 1. 라우터·용량 계수·토큰 버림 — voyage-4-large 글을 읽기 위한 MoE 기본."},
+  {"id": "clip", "title": "Learning Transferable Visual Models From Natural Language Supervision (CLIP)", "by": "Radford 외 · ICML 2021", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://arxiv.org/abs/2103.00020", "why": "자격 3의 '언어와 시각'. 이미지·글 대조 학습의 기준 — Voyage 가 왜 다른 구조를 택했는지 비교 대상."}
+ ],
+ "study_path": [
+  {"title": "팀이 하는 일 읽기", "time": "1주", "goal": "이 팀의 모델 다섯 종류(임베딩·맥락 임베딩·멀티모달·코드·리랭커)가 각각 무엇을 푸는지, NDCG@10 으로 어떻게 비교하는지 말로 설명할 수 있다.", "task": "Voyage 블로그 최근 글 5개를 읽고, 글마다 '무엇을 바꿨나 · 무엇과 비교했나 · 데이터셋 몇 개 · 몇 % 올랐나'를 한 줄 표로 만든다.", "resources": ["voyage-blog", "ma-talk", "cs329z-rag"]},
+  {"title": "임베딩 모델 직접 학습", "time": "2~3주", "goal": "작은 인코더를 대조 학습으로 미세조정하고 기준 모델보다 나아졌는지 숫자로 보인다.", "task": "가상의 FAQ 질문–답 500쌍을 만들어 작은 공개 인코더를 in-batch negative 로 미세조정하고, 따로 떼 둔 100개 질문에서 NDCG@10·Recall@5 를 미세조정 전후로 비교한다.", "resources": ["sbert-docs", "dpr", "cs229-repr", "ir-book"]},
+  {"title": "비용을 줄이는 표현", "time": "1~2주", "goal": "차원 자르기·양자화가 정확도와 저장 비용을 어떻게 바꾸는지 곡선으로 보인다.", "task": "2단계 모델에 마트료시카 손실을 더해 다시 학습하고, 64·128·256·전체 차원 × float/int8/binary 조합별 NDCG@10 과 100만 벡터 저장 용량을 표로 만든다.", "resources": ["mrl", "mteb", "d2l"]},
+  {"title": "여러 GPU 로 학습", "time": "2~3주", "goal": "데이터 병렬·FSDP 로 같은 학습을 돌리고 메모리·속도 차이를 설명할 수 있다.", "task": "2단계 학습을 GPU 2장(없으면 클라우드 임대)에서 DDP 와 FSDP 로 각각 돌려 GPU 당 메모리·초당 샘플 수를 재고, GPU 간 벡터를 모아 묶음을 키웠을 때 점수가 어떻게 바뀌는지 본다.", "resources": ["ultrascale", "fsdp-tutorial", "cs336-parallel", "cs25-ultrascale"]},
+  {"title": "다음 검색 실험", "time": "2주", "goal": "에이전트가 검색을 여러 번 부를 때 비용·재현율을 재고, 리랭커·맥락 조각이 얼마나 돕는지 보인다.", "task": "가상 사내 문서 200개를 조각으로 나눠 ① 그냥 조각 ② 조각 앞에 문서 제목 붙이기 ③ ②+리랭커 세 방식의 Recall@5 와 질문당 비용을 비교하는 짧은 보고서를 쓴다.", "resources": ["contextual-retrieval", "switch", "clip", "cs336-multimodal", "cs336-scaling"]}
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $126,000 ~ $248,000** 이 적혀 있고, 회사는 기본급 + 주식 보상이 '프런티어 AI 연구소와 견줄 만하다'고 적었다.",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $126,000", "basis": "공고 · 2026-12 · 미국 근무자 한정", "note": "오퍼는 기술·경력·자격·근무지에 따라 사람마다 정하고, 기본급은 총보상의 일부라고 적었다 [1]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $248,000","basis": "공고 · 2026-12 · 미국 근무자 한정", "note": "같은 공고 범위의 상한 [1]"},
+   {"label": "같은 회사 Senior Software Engineer, Atlas Agent Engine (미국 원격)", "value": "연 $126,000 ~ $264,000", "peer": true, "basis": "공고 · 2026-12 · 미국 근무자 한정", "note": "같은 '시니어' 직급의 엔지니어 자리 — 하한은 같고 상한이 $16,000 높다 [19]"},
+   {"label": "MongoDB 전 직원 보수 중간값", "value": "연 $290,954", "basis": "공시(위임장 DEF 14A) · 회계연도 2026", "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총보상, 기준일 2025-12-01 [14]"},
+   {"label": "MongoDB 전 직원 보수 중간값 (전년)", "value": "연 $216,544", "basis": "공시(위임장 DEF 14A) · 회계연도 2025", "note": "기준일 2024-12-01 [15]"}
+  ],
+  "how": "공고 숫자는 **기본급 범위**이고 미국 근무자에게만 해당한다고 공고 스스로 적었다 [1]. 공고는 따로 '보상(기본급 + 주식)이 프런티어 AI 연구소와 견줄 만하다'고 적어, 이 자리는 주식 비중이 큰 총보상으로 보는 것이 맞다 [1]. 공시 중간값은 전 세계 모든 직군의 가운데 사람 **총보상**이라 기본급과 기준이 다르고, 경력직이 섞인 회사 전체 값이라 이 직급이 받는 금액으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "근무 방식", "detail": "팔로알토 거주자 대상 하이브리드"},
+   {"name": "주식", "detail": "자격이 되는 직원에게 주식(equity) 보상, 직원 주식 구매 제도(ESPP)"},
+   {"name": "휴가", "detail": "유연 유급 휴가(flexible PTO)"},
+   {"name": "육아 휴직", "detail": "성별 구분 없이 20주 전액 유급, 복귀 뒤 4주 유연 근무"},
+   {"name": "난임·입양", "detail": "난임 치료·입양 지원(Carrot)"},
+   {"name": "퇴직연금", "detail": "401(k)"},
+   {"name": "의료", "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"},
+   {"name": "마음 건강", "detail": "정신 건강 상담, Headspace"},
+   {"name": "점심", "detail": "사무실에 나가는 날 주 3일까지 점심 제공"}
+  ],
+  "note": "근무 방식은 공고 본문, 주식·ESPP·PTO·육아 휴직 20주·난임·401(k)·보험·상담은 공고 끝의 미국 근무자용 복지 문단이다 [1]. 복귀 뒤 4주·Carrot·Headspace 는 회사 복지 소개 글(2025-10 갱신) [18], 점심은 미국 복지 페이지 [17]. 금액·한도는 공식 자료에서 확인하지 못했다."
+ },
+ "location": {
+  "name": "MongoDB 팔로알토 사무실",
+  "address": "499 Hamilton Avenue, Palo Alto, CA 94301, USA",
+  "postal": "94301",
+  "map_url": "https://map.naver.com/p/search/499%20Hamilton%20Avenue%20Palo%20Alto%20CA%2094301",
+  "note": "공고 근무지는 'Palo Alto', 하이브리드 근무다 [1]. 주소는 MongoDB 사무실 목록의 팔로알토 항목이다 [16]."
+ },
+ "fit": {
+  "good": [
+   "임베딩·검색·표현 학습으로 박사 연구를 한 사람[1]",
+   "논문 점수보다 '고객 검색이 실제로 좋아졌나'에 끌리는 사람 — 연구가 바로 API 모델로 나간다[1][5]",
+   "GPU 여러 장으로 직접 학습을 돌려 본 사람[1]",
+   "평가판 숫자를 의심하고 다시 재는 게 즐거운 사람{추론}"
+  ],
+  "hard": [
+   "박사 학위가 자격 요건이다[1]",
+   "팔로알토 하이브리드 — 원격이 아니다[1]",
+   "모델마다 1~3% 개선을 두고 경쟁사와 공개 비교를 하는 자리라 성과가 숫자로 바로 드러난다[5][10]",
+   "회사는 학습 설비·데이터 구성을 공개하지 않아 들어가기 전에는 규모를 알기 어렵다{추론}"
+  ]
+ },
+ "interview": [
+  {"q": "임베딩 모델을 대조 학습할 때 오답(negative)은 어떻게 고르겠어요? 너무 어려운 오답은 왜 문제가 되나요?", "a": "이 팀 모델의 기본 학습법이 대조 학습이고, 정답과 거의 같은 '가짜 오답'이 섞이면 학습을 망친다 — 자격 2의 핵심.[20]"},
+  {"q": "벡터를 2048 차원에서 256 차원으로 줄이면 무엇을 잃나요? 그 손실을 학습 단계에서 줄이는 방법은?", "a": "공동창업자가 발표에서 마트료시카 학습의 손실을 1~2% 로 들었고, voyage-4 가 네 가지 차원을 지원한다.[4][5][21]"},
+  {"q": "MoE 임베딩 모델에서 용량 계수를 작게 잡으면 무슨 일이 생기나요?", "a": "회사가 voyage-4-large 글에서 토큰 버림이 검색 정확도를 크게 떨어뜨렸다고 밝혔다.[6][25]"},
+  {"q": "LLM 을 리랭커로 쓰는 것과 전용 리랭커를 쓰는 것을 어떻게 비교하겠어요?", "a": "팀이 비용 60배·속도 48배·정확도 최대 15% 차이를 공개한 주제 — 정확도·지연·비용을 같이 재는지 본다.[9]"},
+  {"q": "에이전트가 검색을 수십 번 부르는 상황에서 검색 모델에 무엇이 새로 필요할까요?", "a": "rerank-3 글이 질문의 상당수를 코딩 에이전트가 보낸다고 했고, Wayfinder 가 그 실험이다 — 업무 2.[10][11]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "MongoDB 채용 · Senior Research Scientist (Palo Alto)", "url": "https://www.mongodb.com/careers/job/?gh_jid=7891161", "kind": "posting", "date": "2026-12", "note": "Voyage AI 팀 소개, 업무 3·자격 3, 팔로알토 하이브리드, 미국 기본급 $126,000~$248,000, 보상이 프런티어 AI 연구소와 견줄 만하다는 문장"},
+  {"n": 2, "title": "MongoDB 블로그 · Redefining the Database for AI: Why MongoDB Acquired Voyage AI", "url": "https://www.mongodb.com/company/blog/news/redefining-database-ai-why-mongodb-acquired-voyage-ai", "kind": "company", "date": "2025-02-24", "note": "CEO 글. 환각은 부정확한 검색 탓, 스탠퍼드·MIT·버클리·프린스턴 출신 팀, 3단계 통합 계획(자동 임베딩 → 리랭킹 → 멀티모달·지시 튜닝·분야별 모델)"},
+  {"n": 3, "title": "MongoDB 보도자료 · MongoDB Announces Acquisition of Voyage AI", "url": "https://www.mongodb.com/press/mongodb-announces-acquisition-of-voyage-ai", "kind": "company", "date": "2025-02-24", "note": "Voyage API·AWS·Azure 마켓플레이스 유지, Atlas 에 단계적 통합"},
+  {"n": 4, "title": "AI Engineer World's Fair 2025 · RAG in 2025: State of the Art and the Road Forward — Tengyu Ma", "url": "https://www.youtube.com/watch?v=W_CYk2ogcDI", "kind": "company", "date": "2025", "note": "공동창업자 발표(약 19분) 자막 전부 읽음. RAG 대 미세조정·긴 맥락, 사내 평균 정확도 약 80%, 마트료시카 1~2% 손실, 요령이 모델로 흡수된다는 전망, 스크린샷 멀티모달, 맥락 조각 임베딩 예고"},
+  {"n": 5, "title": "Voyage AI 블로그 · The Voyage 4 model family: shared embedding space with MoE architecture", "url": "https://blog.voyageai.com/2026/01/15/voyage-4/", "kind": "company", "date": "2026-01-15", "note": "large·기본·lite·nano(Apache 2.0) 공유 공간, 2048/1024/512/256 차원, float·int8·binary, RTEB 29개 데이터셋 NDCG@10"},
+  {"n": 6, "title": "Voyage AI 블로그 · Breaking the Dense Ceiling: How voyage-4-large Uses MoE to Scale", "url": "https://blog.voyageai.com/2026/03/03/moe-voyage-4-large/", "kind": "company", "date": "2026-03-03", "note": "활성 비율 1/10(예: 1,000억 중 100억), 활성 파라미터 4배 밀집 모델과 비슷한 정확도·추론 비용 75% 절감, 용량 계수와 토큰 버림, 마지막 단계 라우터 고정 후 병합"},
+  {"n": 7, "title": "Voyage AI 블로그 · Introducing voyage-context-3: focused chunk-level details with global document context", "url": "https://blog.voyageai.com/2025/07/23/voyage-context-3/", "kind": "company", "date": "2025-07-23", "note": "문서를 한 번에 읽고 조각마다 벡터, 문서·조각 정답 표시 둘 다로 학습, 9개 분야 93개 데이터셋, binary 512 로 비용 99.48% 절감"},
+  {"n": 8, "title": "Voyage AI 블로그 · rerank-2.5 and rerank-2.5-lite: instruction-following rerankers", "url": "https://blog.voyageai.com/2025/08/11/rerank-2-5/", "kind": "company", "date": "2025-08-11", "note": "지시 따르기, 사내 큰 모델에서 증류, 32K 토큰, 지시문으로 7.55~11.48% 향상"},
+  {"n": 9, "title": "Voyage AI 블로그 · The Case Against LLMs as Rerankers", "url": "https://blog.voyageai.com/2025/10/22/the-case-against-llms-as-rerankers/", "kind": "company", "date": "2025-10-22", "note": "rerank-2.5 가 LLM 대비 최대 60배 싸고 48배 빠르고 NDCG@10 최대 15% 높음, 13개 데이터셋"},
+  {"n": 10, "title": "Voyage AI 블로그 · rerank-3 and rerank-3-lite: the next generation of Voyage rerankers", "url": "https://blog.voyageai.com/2026/09/30/rerank-3/", "kind": "company", "date": "2026-09-30", "note": "95개 데이터셋, 리랭커 질문의 상당수를 코딩 에이전트가 보낸다는 문장"},
+  {"n": 11, "title": "Voyage AI 블로그 · Wayfinder: Frontier-level Code Search at a Fraction of the Cost", "url": "https://blog.voyageai.com/2026/11/18/wayfinder-code-search/", "kind": "company", "date": "2026-11-18", "note": "MongoDB 제품 아님(연구 실험). 검색용 미세조정 소형 모델 + 의미 80%·BM25 20% 색인 + rerank-3, LoRA H200 4장 88분 약 $28, 검색당 약 $0.017"},
+  {"n": 12, "title": "Voyage AI 블로그 · voyage-multimodal-3: all-in-one embedding model for interleaved text, images, and screenshots", "url": "https://blog.voyageai.com/2024/11/12/voyage-multimodal-3/", "kind": "company", "date": "2024-11-12", "note": "CLIP 식 따로 처리 대신 한 트랜스포머에서 글·그림, 스크린샷 검색"},
+  {"n": 13, "title": "MongoDB 보도자료 · MongoDB Sets a New Standard for Retrieval Accuracy with Voyage 4 Models", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-sets-a-new-standard-for-retrieval-accuracy-with-voyage-4-models", "kind": "company", "date": "2026-01-15", "note": "voyage-multimodal-3.5 영상 지원, Community 판 자동 임베딩 공개 미리보기"},
+  {"n": 14, "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05-19", "note": "기준일 2025-12-01, 중간 직원 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 15, "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm", "kind": "company", "date": "2025-05", "note": "기준일 2024-12-01, $216,544 — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 16, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "Palo Alto, California — 499 Hamilton Avenue, Palo Alto, CA 94301"},
+  {"n": 17, "title": "MongoDB Careers · U.S. Benefits", "url": "https://www.mongodb.com/company/careers/benefits/us", "kind": "company", "note": "유연 PTO, 사무실 출근 시 주 3일까지 점심 — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 18, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10-04", "note": "육아 휴직 20주 + 복귀 4주, Carrot, Headspace — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 19, "title": "MongoDB 채용 · Senior Software Engineer, Atlas Agent Engine (United States)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8360713", "kind": "posting", "date": "2026-12", "note": "같은 회사 시니어 엔지니어 자리, 미국 기본급 $126,000~$264,000 — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 20, "title": "Karpukhin 외 · Dense Passage Retrieval for Open-Domain Question Answering (EMNLP 2020)", "url": "https://arxiv.org/abs/2004.04906", "kind": "reference", "note": "두 인코더 + in-batch negative 대조 학습, 어려운 오답(BM25 오답) 섞기"},
+  {"n": 21, "title": "Kusupati 외 · Matryoshka Representation Learning (NeurIPS 2022)", "url": "https://arxiv.org/abs/2205.13147", "kind": "reference"},
+  {"n": 22, "title": "Muennighoff 외 · MTEB: Massive Text Embedding Benchmark", "url": "https://arxiv.org/abs/2210.07316", "kind": "reference"},
+  {"n": 23, "title": "PyTorch 튜토리얼 · Getting Started with Fully Sharded Data Parallel (FSDP)", "url": "https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html", "kind": "reference"},
+  {"n": 24, "title": "Hugging Face · The Ultra-Scale Playbook: Training LLMs on GPU Clusters", "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook", "kind": "reference", "note": "데이터 병렬·ZeRO·텐서·파이프라인·전문가 병렬"},
+  {"n": 25, "title": "Fedus · Zoph · Shazeer · Switch Transformers (JMLR 2022)", "url": "https://arxiv.org/abs/2101.03961", "kind": "reference", "note": "라우터, 용량 계수, 넘친 토큰 버림"},
+  {"n": 26, "title": "Radford 외 · Learning Transferable Visual Models From Natural Language Supervision (CLIP, ICML 2021)", "url": "https://arxiv.org/abs/2103.00020", "kind": "reference", "note": "이미지·글 대조 학습, 큰 묶음(32,768)으로 학습"},
+  {"n": 27, "title": "Manning · Raghavan · Schütze · Introduction to Information Retrieval — 8장 Evaluation in information retrieval", "url": "https://nlp.stanford.edu/IR-book/", "kind": "reference", "note": "순위 평가 지표"},
+  {"n": 28, "title": "Anthropic · Introducing Contextual Retrieval", "url": "https://www.anthropic.com/news/contextual-retrieval", "kind": "reference", "note": "조각에 LLM 이 만든 문서 맥락을 붙이는 방법 — 발표 [4] 가 언급"},
+  {"n": 29, "title": "MongoDB 블로그 · Introducing the Embedding and Reranking API on MongoDB Atlas", "url": "https://www.mongodb.com/company/blog/product-release-announcements/introducing-the-embedding-and-reranking-api-on-mongodb-atlas", "kind": "company", "note": "Atlas 에서 Voyage 모델을 바로 부르는 API, 2026-08-13 정식 출시로 갱신"}
+ ],
+ "caveat": "이 팀의 학습 설비(GPU 수·병렬 방식)·학습 데이터 구성·연구 조직 구조는 공개되지 않았습니다. 회사 근거는 Voyage AI 블로그(2024~2026)·인수 글·공동창업자 발표(2025) 자막이고, 분산 학습 풀이는 공개 문서로 '보통 이런 것'을 보였습니다. 블로그의 정확도 숫자는 회사가 스스로 잰 값입니다. 연구원 자리의 면접 절차는 공식 자료를 찾지 못했습니다."
+}
