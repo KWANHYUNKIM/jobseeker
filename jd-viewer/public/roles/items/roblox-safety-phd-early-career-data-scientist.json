@@ -1,0 +1,967 @@
+{
+  "id": "roblox-safety-phd-early-career-data-scientist",
+  "company": "Roblox",
+  "role": "[2027] Data Scientist - PhD Early Career - Safety(박사 신입 안전 데이터 과학자)",
+  "team": "Data Science & Analytics — Trust & Safety 담당(계정 탈취·가짜 계정·자동화 행동)",
+  "jobs": [
+    "ats-greenhouse:roblox:8384186"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 **사람이 아니라 프로그램이 움직이는 계정(봇)**, 남의 계정을 빼앗은 것(계정 탈취), 스팸·피싱용으로 찍어 낸 **가짜 계정**을 데이터로 찾아내는 박사 신입 데이터 과학자입니다.[1] 같은 나쁜 사람이 여러 계정을 돌려 쓰는 패턴을 빨리 묶어 내고, 탐지를 **실시간**에 가깝게 당기는 일을 엔지니어와 같이 합니다.[1]",
+    "env": "하루 이용자 1억 3,800만 명[33], 분석 이벤트는 하루 2조 건이고[13] 검토 파이프라인을 포함한 카프카는 하루 18조 메시지를 나릅니다.[12] 회사는 2024년 말 크리에이터들과 '비정상 행동을 잡아 그 계정과 부계정까지 막는' AI 모델을 시험했고[3], 밴 API 에 실시간 부계정 탐지를 붙였습니다.[4] 미국 샌머테이오 본사, 화·수·목 출근, 시작 기본급 연 $185,860~$221,380 입니다.[1]",
+    "oneline": "**'이 계정은 사람인가, 진짜 주인인가, 한 사람의 여러 얼굴인가'를 통계·ML 로 가려내는 자리.** 박사(또는 과정 중)에 통계 모델링·ML·딥러닝 경험을 요구합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Reporting to the Senior Director, you will accelerate product development through your understanding of the underlying data\nand your ability to partner with product and technical leaders to provide insights that lead to the safest experiences for Roblox's sizable user base.",
+      "short": "안전 데이터를 깊이 알고 제품·기술 리더와 함께 '더 안전하게 하려면 무엇을 만들까'의 근거를 내는 일.",
+      "why": "로블록스 데이터 과학 조직은 제품 분야마다 붙어 기회를 찾고 로드맵 우선순위에 영향을 주고 효과를 잰다고 밝혔습니다.[1] 최고안전책임자는 안전 그룹이 제품·엔지니어링·정책·현장 운영으로 이뤄지고 **디자인과 데이터 과학이 함께 붙는(matrix)** 구조라고 설명했습니다.[2] 신입이어도 시니어 디렉터에게 바로 보고합니다.[1]",
+      "actually": {
+        "items": [
+          "**데이터부터 알기** — 가입·로그인·친구 추가·팔로우·거래·채팅 같은 이벤트가 어디에 어떻게 쌓이는지 압니다. 회사는 이벤트마다 스키마와 표를 따로 둔다고 밝혔습니다.[13]",
+          "**제품 질문으로 바꾸기** — '봇이 많다'를 '가입 직후 1시간 안에 팔로우 50번 이상 하는 계정이 몇 %인가, 그 계정들이 어느 기능을 쓰나'로 바꿉니다.{추론}",
+          "**안전과 자유를 같이 재기** — 회사는 텍스트 필터를 만들 때부터 안전과 '대화를 막지 않는 것'을 함께 쟀고, 음성 넛지로 신고가 절반 넘게 줄었다고 밝혔습니다.[2] 봇 대책도 정상 이용자가 겪는 마찰(로그인 실패·추가 인증)을 같이 봐야 합니다.[19]",
+          "**권고로 끝내기** — 분석 결과를 '이 가입 단계에 확인을 넣으면 가짜 계정 x% 감소, 정상 가입 y% 이탈' 같은 결정 재료로 만듭니다.{추론}"
+        ]
+      },
+      "how_far": "무엇을 만들지는 제품·엔지니어링 리더가 정하고, 이 자리는 그 결정의 근거(규모·원인·예상 효과)를 냅니다.[1] 신입의 최소선은 원시 이벤트 로그에서 문제를 숫자로 정의하고, 비전문가에게 한 쪽짜리 권고로 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        13,
+        19
+      ],
+      "study": [
+        "rbx-techtalk-27",
+        "islp"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Investigate new ways to discover automated behavior on the Roblox platform.",
+      "short": "로블록스에서 사람이 아니라 프로그램이 하는 행동(봇)을 찾아낼 새 방법을 연구하는 일.",
+      "why": "회사는 지난 2년 동안 윈도 클라이언트에 변조 방지(Hyperion)를 깔고 밴 API 를 내고 **봇 탐지 시스템을 크게 고쳤다**고 밝혔고, 2024년 말에는 크리에이터들과 '자동화·강화된 활동'을 잡는 AI 모델을 시험해 게임 플레이에 영향 없이 막았다고 했습니다.[3] 같은 회사 Behavioral Detection 팀 공고도 '자동 플레이·적대적 봇 패턴'을 잡는 모델을 뽑습니다.[6] 봇은 탐지를 피해 계속 바뀌므로 '새 방법'이 늘 필요합니다.[2][8]",
+      "actually": {
+        "intro": "로블록스는 봇 탐지 신호를 공개하지 않았습니다. 다른 큰 플랫폼이 공개한 방법으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**시간의 규칙성** — 사람의 행동 간격은 들쭉날쭉하고 프로그램은 일정합니다. 간격의 변동계수(표준편차 ÷ 평균) 같은 단순한 값이 첫 신호가 됩니다.{추론} 아래 예에서 사람은 1.06, 봇은 0.015 입니다.",
+          "**함께 움직이는 계정 무리** — 페이스북의 SynchroTrap 은 악성 계정들이 '비슷한 시각에 비슷한 행동'을 오래 한다는 점을 보고 행동 유사도로 계정을 묶어, 한 달에 악성 계정 200만 개 이상과 큰 공격 1,156건을 찾았습니다.[15] 로블록스라면 같은 게임에 같은 분에 팔로우·투표·그룹 가입하는 계정 무리입니다.{추론}",
+          "**이상 탐지** — 정답 라벨이 거의 없는 새 봇은 '대부분과 다른 것'을 찾는 비지도 방법(아이솔레이션 포레스트 등)으로 후보를 뽑습니다.[20]",
+          "**AI 가 후보, 사람이 판정** — 최고안전책임자는 아주 드문 나쁜 행동을 '건초 더미의 바늘'에 비유하고, 알고리즘이 이상한 계정 후보를 올리면 조사 팀이 손으로 판단한다고 설명했습니다.[2]",
+          "**변하지 않는 것 찾기** — 안전 기술 디렉터는 탐지의 빈틈을 뚫리면 더 체계적인 방법을 만들며, 핵심은 '악용자 행동에서 변하지 않는 것(invariant)'을 찾는 것이라고 했습니다.[8]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "새 봇 탐지 신호 하나 만들기(보통의 흐름)",
+          "steps": [
+            "의심 사례 모으기 · 신고·크리에이터 제보·이상 급증[3][2]",
+            "신호 후보 · 시간 규칙성·동시 행동·기기 공유[15]",
+            "오프라인 검증 · 조사 팀 판정 표본으로 정밀도·재현율",
+            "그림자 운영 · 막지 않고 점수만 남겨 오탐 확인{추론}",
+            "적용·감시 · 봇이 바뀌면 다시 첫 단계로[8]"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "행동 간격의 규칙성으로 봇 가려내기(가상)",
+          "body": "사람은 평균 4초 간격이지만 들쭉날쭉(지수 분포), 봇은 2초 ± 0.05초로 일정합니다. 변동계수가 0 에 가까울수록 기계 같습니다. 숫자는 지어낸 예입니다.",
+          "lang": "python",
+          "code": "import random, statistics\nrandom.seed(7)\nhuman = [random.expovariate(1 / 4.0) for _ in range(200)]\nbot = [2.0 + random.uniform(-0.05, 0.05) for _ in range(200)]\nfor name, g in [(\"human\", human), (\"bot\", bot)]:\n    cv = statistics.pstdev(g) / statistics.mean(g)\n    print(name, \"mean_gap_s\", round(statistics.mean(g), 2), \"cv\", round(cv, 3))\n# human mean_gap_s 3.72 cv 1.061\n# bot mean_gap_s 2.0 cv 0.015"
+        }
+      ],
+      "how_far": "어떤 행동을 막을지는 정책·제품이, 막는 시스템은 엔지니어링이 맡고, 이 자리는 '무엇이 봇의 흔적인가'를 데이터로 찾아 검증합니다.[1][6] 최소선은 라벨이 적은 상태에서 신호를 찾고, 판정 표본으로 정밀도를 재서 '이 신호로 막아도 되나'를 말할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        6,
+        8,
+        15,
+        20
+      ],
+      "study": [
+        "rbx-account-farming",
+        "synchrotrap",
+        "sklearn-outlier"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop modeling solutions to identify new attacks and signals of malicious user behavior.",
+      "short": "새 공격 수법과 악의적 이용자 행동의 신호를 찾아내는 모델을 만드는 일.",
+      "why": "공고는 이용자가 많아질수록 로블록스가 **계정 탈취**와 **스팸·피싱용 가짜 계정 대량 생성**의 표적이 된다고 적었고, 반복하는 나쁜 사람을 여러 계정에 걸쳐 빨리 찾아 공통 패턴으로 미리 막는 것을 이 자리의 일로 적었습니다.[1] 회사는 2단계 인증·패스키로 탈취 가능성을 줄인다고 밝혔고[5], 밴 API 는 한 사람을 막으면 의심 부계정까지 실시간으로 막습니다.[4]",
+      "actually": {
+        "intro": "로블록스의 모델 구조는 공개되지 않았습니다. 공개된 다른 회사의 방법입니다.",
+        "items": [
+          "**가입 묶음 보기** — 링크드인은 계정 하나가 아니라 '같이 가입한 계정 무리'를 입력으로 받아 무리 전체가 가짜인지 예측해, 가입 직후에 잡았습니다.[18] 같은 기기·같은 시간대에 줄줄이 생긴 계정이 대표적입니다(아래 예).{추론}",
+          "**관계 그래프** — SybilRank 는 가짜 계정이 진짜 이용자와 연결이 적다는 점을 이용해 짧은 무작위 걸음으로 순위를 매겼고, 1,100만 명 규모 서비스에서 가장 의심스러운 5만 개가 거의 100% 가짜였습니다.[16] 페이스북 DEC 는 이웃 계정들의 속성을 모은 '깊은 특징'으로, 기존 방법이 놓친 악성 계정을 27% 더 줄였습니다.[17]",
+          "**계정 탈취 신호** — 탈취된 계정은 주인과 다르게 움직입니다(새 기기·새 위치·비밀번호와 2단계 인증 변경·아이템 정리).{추론} 회사는 연령을 낮추거나 2단계 인증을 끄려 할 때 추가 확인을 붙였다고 밝혔습니다.[5]",
+          "**라벨이 모자랄 때** — DEC 는 정밀도 높은 사람 라벨 조금과 정밀도 낮은 자동 라벨 많이를 단계별로 나눠 학습했습니다.[17]",
+          "**새 공격 감지** — 이미 아는 수법의 분류기와 별도로, 행동 분포가 갑자기 바뀐 무리를 찾아 사람에게 올리는 감시를 둡니다.[2]{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 기기로 몇 분 새 생긴 계정 묶기(가상)",
+          "body": "계정과 기기를 잇고(유니언-파인드) 연결된 무리마다 크기와 가입 시간 폭을 봅니다. 3개 이상이 10분 안에 생긴 무리만 표시합니다. a7·a8 은 같은 기기지만 6시간 차이라 가족 공용 기기일 수 있어 빼 둡니다.",
+          "lang": "python",
+          "code": "from collections import defaultdict\nsignups = [(\"a1\",\"d1\",0),(\"a2\",\"d1\",1),(\"a3\",\"d1\",2),(\"a4\",\"d2\",2),(\"a5\",\"d2\",3),\n           (\"a6\",\"d3\",50),(\"a7\",\"d4\",51),(\"a8\",\"d4\",400),(\"a9\",\"d5\",3)]\nparent = {}\ndef find(x):\n    parent.setdefault(x, x)\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]; x = parent[x]\n    return x\nfor acc, dev, _ in signups:\n    parent[find(\"acc:\" + acc)] = find(\"dev:\" + dev)\nclusters = defaultdict(list)\nfor acc, dev, t in signups:\n    clusters[find(\"acc:\" + acc)].append((acc, t))\nfor m in clusters.values():\n    span = max(t for _, t in m) - min(t for _, t in m)\n    print(sorted(a for a, _ in m), \"span_min\", span, \"FLAG\" if len(m) >= 3 and span <= 10 else \"\")\n# ['a1', 'a2', 'a3'] span_min 2 FLAG\n# ['a4', 'a5'] span_min 1 \n# ['a6'] span_min 0 \n# ['a7', 'a8'] span_min 349 \n# ['a9'] span_min 0 "
+        },
+        {
+          "title": "같은 분에 같은 행동 — 동시 행동 유사도(가상)",
+          "body": "(행동, 1분 칸) 쌍의 집합을 계정마다 만들어 자카드 유사도를 냅니다. SynchroTrap 의 생각을 아주 작게 줄인 것입니다.[15]",
+          "lang": "python",
+          "code": "acts = {\"u1\": {(\"follow:g9\",10),(\"vote:g9\",11),(\"join:grp3\",12)},\n        \"u2\": {(\"follow:g9\",10),(\"vote:g9\",11),(\"join:grp3\",12)},\n        \"u3\": {(\"follow:g9\",10),(\"vote:g9\",11),(\"join:grp3\",13)},\n        \"u4\": {(\"follow:g9\",300),(\"chat\",301)}}\nn = sorted(acts)\nfor i in range(len(n)):\n    for j in range(i + 1, len(n)):\n        a, b = acts[n[i]], acts[n[j]]\n        if a & b:\n            print(n[i], n[j], \"jaccard\", round(len(a & b) / len(a | b), 2))\n# u1 u2 jaccard 1.0\n# u1 u3 jaccard 0.5\n# u2 u3 jaccard 0.5"
+        }
+      ],
+      "how_far": "모델을 서비스에 올리고 운영하는 일은 ML·백엔드 엔지니어(같은 회사 Behavioral Detection 팀 등)가 함께 맡고[6], 이 자리는 신호 찾기·모델 설계·평가를 맡습니다.[1] 최소선은 계정 단위와 '계정 무리' 단위 특징을 둘 다 만들어 보고, 그래프 하나를 직접 만들어 연결 요소·중심성 같은 값을 특징으로 써 본 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        15,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "sybilrank",
+        "dec-paper",
+        "grl-book",
+        "ml-security"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with engineering teams to push detection systems toward real-time identification.",
+      "short": "엔지니어링 팀과 함께 탐지를 하루 단위 일괄 처리에서 실시간 식별 쪽으로 당기는 일.",
+      "why": "스팸·피싱 봇은 잡히기 전까지 계속 메시지를 보냅니다 — 탐지가 늦을수록 피해가 그만큼 쌓입니다(아래 예).{추론} 회사 안전 기술 디렉터도 반응 시간이 '아직 즉각적이지 않다'고 했고[8], 밴 API 의 부계정 탐지는 '실시간'을 내세웠습니다.[4] 같은 회사 Behavioral Detection 공고도 실시간·오프라인 추론으로 '이용자 경험을 해치지 않고' 막는 것을 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "**특징을 흐름에서 계산** — '최근 10분 팔로우 수' 같은 특징을 하루 한 번 배치가 아니라 이벤트가 들어오는 대로 창(window) 단위로 셉니다. 플링크 같은 상태 있는 스트림 처리가 쓰입니다.[31] 로블록스 카프카는 검토 파이프라인을 포함해 하루 18조 메시지를 나릅니다.[12]",
+          "**학습과 서빙의 특징을 같게** — 오프라인에서 하루치 데이터로 만든 특징과 실시간에서 계산한 특징이 다르면 실험 때 좋던 모델이 실서비스에서 무너집니다.{추론}",
+          "**빠른 모델과 느린 모델 나누기** — 가벼운 규칙·작은 모델로 바로 막고, 무거운 그래프 모델은 몇 분~몇 시간 뒤 다시 봅니다.{추론} 회사도 큰 모델을 증류해 실시간에 쓴다고 밝혔습니다.[9]",
+          "**지연 예산과 피해** — 데이터 과학자는 '몇 분 안에 잡으면 피해가 얼마 줄어드나'를 숫자로 내서 엔지니어링 투자 근거를 만듭니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "탐지 지연과 봇 하나가 보내는 스팸 수(가상)",
+          "body": "분당 6개를 보내는 스팸 봇이라면, 평균 지연이 12시간(하루 배치)일 때와 2분(스트리밍)일 때 피해가 360배 차이 납니다.",
+          "lang": "python",
+          "code": "msgs_per_min = 6\nfor label, latency_min in [(\"daily batch (avg 12h)\", 720), (\"hourly batch (avg 30m)\", 30), (\"streaming 2m\", 2)]:\n    print(label, \"spam msgs per bot before ban\", msgs_per_min * latency_min)\n# daily batch (avg 12h) spam msgs per bot before ban 4320\n# hourly batch (avg 30m) spam msgs per bot before ban 180\n# streaming 2m spam msgs per bot before ban 12"
+        }
+      ],
+      "how_far": "스트림 파이프라인과 추론 서비스는 엔지니어가 만들고, 이 자리는 '어떤 특징을 실시간으로 옮길 가치가 있나'와 실시간판이 배치판만큼 정확한지 검증합니다.[1][6] 최소선은 같은 특징을 배치와 시간 창 방식으로 각각 계산해 결과를 맞춰 보고, 지연에 따른 피해 곡선을 그려 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        4,
+        6,
+        8,
+        9,
+        12,
+        31
+      ],
+      "study": [
+        "flink-stateful",
+        "rbx-alt-ban"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Possess or pursuing a PhD in Computer Science, Applied Math, Physics, Engineering, Statistics, Economics or other technical field",
+      "short": "컴퓨터공학·응용수학·물리·공학·통계·경제학 등 기술 분야 박사 학위가 있거나 과정 중.",
+      "why": "'[2027] PhD Early Career' 계열 공고입니다 — 같은 계열의 시니어 ML 엔지니어 공고도 박사(과정 중 포함)를 요구합니다.[1][22] 라벨이 거의 없고 상대가 계속 바뀌는 문제를 처음부터 정의하는 일이라 연구 훈련을 봅니다.{추론}",
+      "actually": {
+        "items": [
+          "**과정 중도 된다** — 'pursuing' 이 있어 2027년 졸업 예정자가 대상입니다.[1]",
+          "**전공은 넓다** — 컴퓨터공학만이 아니라 물리·경제학도 적었습니다.[1] 전공보다 '통계 모델링·ML 경험'(다음 줄)이 실제 관문입니다.{추론}",
+          "**첫 관문은 평가** — 회사 신입 채용은 서류 대신 게임형 평가가 첫 면접이라고 밝혔습니다.[29]"
+        ]
+      },
+      "how_far": "학위 요건입니다.[1] 논문 주제가 보안·이상 탐지가 아니어도 되지만, 연구에서 쓴 방법(그래프·시계열·인과 추론 등)을 계정 악용 문제에 옮겨 설명할 수 있어야 설득력이 있습니다.{추론}",
+      "refs": [
+        1,
+        22,
+        29
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience in statistical modeling and machine learning",
+      "short": "통계 모델링과 머신러닝 경험.",
+      "why": "봇·가짜 계정은 전체의 아주 작은 몫이라 정확도 하나로는 모델을 평가할 수 없습니다.{추론} 최고안전책임자도 '아주 드문 것을 거대한 건초 더미에서 찾는' 문제라고 했고[2], 회사는 AI 가 사람보다 정확할 때만 1차 판정을 맡긴다는 원칙을 밝혔습니다.[2][9] 드문 사건의 통계를 알아야 그 기준을 잴 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**드문 사건의 정밀도** — 봇이 1% 일 때 재현율 90%·오탐률 1% 인 모델은 잡은 것의 절반 가까이가 사람입니다(아래 예). 불균형 데이터에서는 ROC 보다 정밀도-재현율 곡선이 더 많은 것을 알려 줍니다.[21]",
+          "**확률 보정** — 점수 0.9 가 정말 90% 봇인지 맞춰야 '몇 점 이상이면 막고, 그 아래는 추가 인증' 같은 단계별 대응을 짤 수 있습니다.{추론}",
+          "**효과 재기** — 대책 뒤 가짜 계정 비율이 줄었는지는 판정 표본으로 추정합니다 — 같은 회사 안전 수석 공고가 유병률 측정을 따로 둔 이유입니다.[14]",
+          "**추가 인증의 비용** — 구글은 복구 전화로 보낸 SMS 코드가 자동 봇 100%·대량 피싱 96%·표적 공격 76% 를 막았지만, 실험에서 이용자 38% 가 요청받은 순간 휴대폰이 없었다고 밝혔습니다.[19] 막는 효과와 정상 이용자 마찰을 같이 셉니다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "봇 1% 에서 정밀도는 왜 낮아지나(가상)",
+          "body": "100만 명 중 봇 1만. 재현율 90%·오탐률 1% 면 잡은 18,900명 중 9,000명만 봇입니다. 오탐률을 0.1% 로 낮춰야 정밀도가 90% 가 됩니다.",
+          "lang": "python",
+          "code": "users, bot_rate, recall, fpr = 1_000_000, 0.01, 0.90, 0.01\nbots = users * bot_rate\ntp, fp = bots * recall, (users - bots) * fpr\nprint(\"flagged\", int(tp + fp), \"true bots\", int(tp), \"precision\", round(tp / (tp + fp), 3))\nfp = (users - bots) * 0.001\nprint(\"fpr 0.1% -> precision\", round(tp / (tp + fp), 3), \"humans wrongly flagged\", int(fp))\n# flagged 18900 true bots 9000 precision 0.476\n# fpr 0.1% -> precision 0.901 humans wrongly flagged 990"
+        }
+      ],
+      "level": {
+        "basic": "로지스틱 회귀·트리 모델로 분류기를 만들고 정밀도·재현율·PR 곡선으로 평가한다",
+        "work": "불균형 데이터에서 표본 가중·확률 보정을 하고, 경계값을 '막기·추가 인증·통과' 세 단계로 나눠 각 단계의 비용을 계산한다",
+        "team": "판정 표본으로 실서비스 정밀도를 추정하고, 봇이 적응해 성능이 떨어지는 것을 시간에 따라 감시한다{추론}"
+      },
+      "how_far": "최소선은 실무 수준입니다 — 불균형 분류 문제를 처음부터 끝까지 풀고, 정확도 대신 어떤 지표를 왜 골랐는지 설명할 수 있어야 합니다.{추론}",
+      "refs": [
+        2,
+        9,
+        14,
+        19,
+        21
+      ],
+      "study": [
+        "islp",
+        "handson-ml-ko",
+        "google-hygiene"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with deep learning/modern ML techniques",
+      "short": "딥러닝·최신 ML 기법 경험.",
+      "why": "로블록스 안전 모델은 딥러닝입니다 — Sentinel 은 대조 학습(비슷한 것은 가깝게, 다른 것은 멀게 배우는 방법) 임베딩으로 위험한 대화를 미리 찾고[10], 2판은 탐지의 약 70% 를 맡으며 ROC-AUC 가 0.894 에서 0.996 으로 올랐다고 밝혔습니다.[11] 같은 회사 Behavioral Detection 공고도 시계열 분석·신경망·대규모 분류를 요구합니다.[6]",
+      "actually": {
+        "items": [
+          "**행동 순서 모델** — 계정의 이벤트 순서(로그인 → 친구 추가 → 채팅 …)를 순서 모델(트랜스포머 등)에 넣어 사람과 프로그램의 '행동 문법' 차이를 배웁니다.{추론}",
+          "**임베딩으로 닮은 계정 찾기** — 알려진 봇의 임베딩과 가까운 계정을 찾습니다. Sentinel 은 위반 예를 모은 색인과 견주는 방식을 공개했습니다.[10]",
+          "**그래프 신경망** — 계정-기기-IP 관계를 그래프로 두고 이웃 정보까지 모아 분류합니다. DEC 의 '이웃에서 모은 특징'이 같은 생각입니다.[17]",
+          "**공개 모델 재료** — 회사는 PII 분류기·음성 분류기·Sentinel 을 공개하고 평가 데이터도 냈습니다.[11]"
+        ]
+      },
+      "how_far": "최소선은 파이토치로 순서 데이터나 그래프 데이터를 다루는 모델을 하나 직접 학습·평가해 본 것입니다.{추론} 서비스용 최적화(증류·양자화)는 ML 엔지니어와 함께 합니다.[9]",
+      "refs": [
+        6,
+        9,
+        10,
+        11,
+        17
+      ],
+      "study": [
+        "d2l",
+        "grl-book",
+        "rbx-sentinel"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Problem Solving: Ability to frame ambiguous problems, designing analytical approaches, and solving open-ended data science problems that could drive business impact.",
+      "short": "모호한 문제를 틀 지우고 분석 방법을 설계해, 사업에 영향을 주는 열린 문제를 푸는 능력.",
+      "why": "'새로운 방법으로 자동화 행동을 찾아라'에는 정답도 라벨도 없습니다.[1] 최고안전책임자는 시스템이 좋아질수록 이용자 행동이 바뀌고(암호 같은 말로 우회) 그래서 새 알고리즘이 필요하다고 했습니다.[2]",
+      "actually": {
+        "items": [
+          "**'봇'을 정의하기** — 정상적인 자동화(회사도 테스트·NPC 용 서비스 계정을 지원한다[7])와 악용을 가르는 선을 먼저 정합니다.{추론}",
+          "**피해로 줄 세우기** — 팔로우·투표 조작은 추천과 크리에이터 지표를 흐리고, 스팸·피싱은 계정 탈취로 이어집니다.[1]{추론} 어느 쪽을 먼저 풀지 피해 크기로 정합니다.{추론}",
+          "**작게 시작** — 크리에이터 몇과 먼저 시험한 회사의 2024년 방식처럼[3] 좁은 범위에서 검증하고 넓힙니다."
+        ]
+      },
+      "how_far": "최소선은 정의가 없던 문제를 '무엇을 재면 되나'부터 정해서 결과까지 낸 연구·프로젝트 하나를 그 과정대로 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        7
+      ],
+      "study": [
+        "rbx-techtalk-27",
+        "ml-security"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Training or fine-tuning machine learning models",
+      "short": "머신러닝 모델을 직접 학습시키거나 미세 조정(fine-tuning)해 본 경험.",
+      "why": "로블록스는 큰 모델을 만든 뒤 서비스에 맞게 증류·양자화하고[9], 드문 사례는 합성 데이터로 보충해 다시 학습합니다 — PII 분류기 2판은 합성 데이터와 자동 레드팀으로 F1 을 63.41 에서 90.52 로 올렸습니다.[11] 같은 회사 Behavioral Detection 공고도 적응하는 상대에 맞춘 '재조정(retuning)'을 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "**미세 조정** — 이미 학습된 모델(언어 모델·임베딩 모델)을 우리 데이터로 조금 더 학습시킵니다. 처음부터 학습하는 것보다 적은 라벨로 됩니다.[32]",
+          "**다시 학습 주기** — 봇이 바뀌면 지난달 데이터로 만든 모델이 낡습니다. 최근 판정 데이터를 넣어 주기적으로 다시 맞춥니다.[6]{추론}",
+          "**누수 막기** — 시간 순서로 학습·평가 데이터를 나눠야 '미래를 보고 맞힌' 가짜 성능을 피합니다.{추론}"
+        ]
+      },
+      "how_far": "우대 사항입니다.[1] 최소선은 공개 사전학습 모델 하나를 작은 라벨 데이터로 미세 조정해 기준 모델과 비교해 본 것입니다.{추론}",
+      "refs": [
+        1,
+        6,
+        9,
+        11,
+        32
+      ],
+      "study": [
+        "hf-training",
+        "d2l"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급은 연 18만 5,860~22만 1,380달러, 주식 보상·복지는 따로.",
+      "why": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위 표기를 요구합니다.[28]",
+      "actually": {
+        "items": [
+          "**기본급만** — 정규직이라 주식 보상과 복지가 따로 붙습니다.[1][25]",
+          "**같은 계열 비교** — 같은 박사 신입 시니어 ML 엔지니어($196,750~)보다 조금 낮고, 학사 신입 소프트웨어 엔지니어($153,000)보다 높습니다.[22][24]",
+          "**범위 밖도 가능** — 경력·위치·시장에 따라 달라질 수 있다고 적었습니다.[1]"
+        ]
+      },
+      "refs": [
+        1,
+        22,
+        24,
+        25,
+        28
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "박사 연구에서 그래프·시계열·이상 탐지·인과 추론 중 하나를 깊게 다뤄 본 사람[1][15][16]",
+      "라벨이 거의 없는 문제에서 신호를 직접 찾아 검증해 본 사람[17]",
+      "드문 사건의 분류 모델을 정밀도·재현율로 평가하고 경계값을 비용으로 정해 본 사람[21]",
+      "엔지니어와 함께 분석 결과를 실서비스 탐지로 옮겨 본 사람[1][6]"
+    ],
+    "hard": [
+      "박사 학위(또는 과정 중)가 필수다[1]",
+      "상대가 계속 적응하는 문제라 만든 모델이 금방 낡는다[2][8]",
+      "정상 이용자를 봇으로 잘못 막으면 바로 불만이 된다 — 회사 개발자 포럼에도 탐지에 대한 불만 글이 많다[3] {추론}",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 지원·후원이 어렵다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "라벨이 하나도 없는 상태에서 새 종류의 팔로우 봇을 찾아야 합니다. 첫 2주에 무엇을 하겠어요?",
+      "a": "두 번째 업무 줄 — 이상 탐지·동시 행동 무리, AI 후보 → 사람 판정.[2][15][20]"
+    },
+    {
+      "q": "봇 비율이 1% 일 때 재현율 90%·오탐률 1% 모델을 바로 막는 데 써도 될까요?",
+      "a": "드문 사건의 정밀도 — 절반이 사람, 단계별 대응.[21]"
+    },
+    {
+      "q": "같은 기기에서 생긴 계정 5개가 있습니다. 봇 농장인지 가족 공용 태블릿인지 어떻게 가르겠어요?",
+      "a": "계정 무리 단위 특징 — 가입 시간 폭·행동 유사도.[15][18]"
+    },
+    {
+      "q": "탐지를 하루 배치에서 실시간으로 바꾸자는 제안을 숫자로 정당화해 보세요.",
+      "a": "지연에 따른 피해 곡선, 학습·서빙 특징 일치.[4][8][31]"
+    },
+    {
+      "q": "계정 탈취를 막으려고 로그인마다 추가 인증을 넣으면 어떤 비용이 생기나요?",
+      "a": "구글 실험 — 막는 효과와 정상 이용자 마찰.[19]"
+    },
+    {
+      "q": "모델을 내놓은 뒤 석 달 만에 성능이 떨어졌습니다. 왜일까요, 어떻게 알아챘어야 했나요?",
+      "a": "적응하는 상대와 재조정 — 시간 순서 평가.[6][8]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · [2027] Data Scientist - PhD Early Career - Safety",
+      "url": "https://careers.roblox.com/jobs/8384186",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문, API 2026-12-01 수정본) — Data Science & Analytics 조직·Trust & Safety 소개(계정 탈취·스팸·피싱용 가짜 계정, 여러 계정에 걸친 반복 악용자), 업무 4줄·요건 3줄·우대 2줄, 샌머테이오 기본급 $185,860~$221,380, 화·수·목 출근, 일부 비자 후원 불가"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Tech Talks EP27: Safety (영상 ckNAwhl-n0g)",
+      "url": "https://about.roblox.com/newsroom/2025/07/roblox-tech-talks-episode-27-safety",
+      "kind": "company",
+      "date": "2025-07-17",
+      "note": "자막 전부 읽음(39분) — 데이비드 바수츠키(CEO)·매트 카우프만(최고안전책임자)·엘리자 제이컵스(제품 정책 시니어 디렉터). 안전 그룹 = 제품·엔지니어링·정책·라이브 운영 + 디자인·데이터 과학, 1차 판정은 컴퓨터·사람이 뒤를 받침, AI 는 사람보다 정확할 때만, 음성 넛지로 신고 절반 넘게 감소, 드문 악성 행동 = 건초 더미의 바늘 → 알고리즘이 이상 계정 후보, 조사 팀이 판정, 시스템이 좋아지면 이용자가 우회(암호 같은 말)"
+    },
+    {
+      "n": 3,
+      "title": "Roblox DevForum · Preventing Account Farming and Exploits",
+      "url": "https://devforum.roblox.com/t/preventing-account-farming-and-exploits/3360580",
+      "kind": "company",
+      "date": "2025-01-08",
+      "note": "Roblox 공식 계정 글 — 2년간 Hyperion 변조 방지·밴 API·봇 탐지 개선, 2024년 말 크리에이터들과 '최신 AI 모델'로 비정상 행동 탐지·차단 시험(게임 플레이 영향 없이), 그 계정과 부계정까지 조치, 숫자는 공개 안 함. 뒤 댓글은 커뮤니티 의견"
+    },
+    {
+      "n": 4,
+      "title": "Roblox DevForum · Introducing the Ban API and Alt Account Detection",
+      "url": "https://devforum.roblox.com/t/introducing-the-ban-api-and-alt-account-detection/3039740",
+      "kind": "company",
+      "date": "2024-06-25",
+      "note": "Roblox 공식 계정 글 — 밴 API 와 실시간 부계정 탐지(차단하면 의심 부계정도 실시간 차단), 오탐을 줄이도록 조정, 부계정이 빠져나갈 수 있음(FAQ)"
+    },
+    {
+      "n": 5,
+      "title": "Roblox · Avoiding Frauds & Scams",
+      "url": "https://about.roblox.com/frauds-and-scams",
+      "kind": "company",
+      "note": "2단계 인증·패스키로 계정 탈취 가능성 감소, 연령 낮추기·2단계 인증 끄기에 추가 확인, 로그인 페이지 밖에서 비밀번호를 묻지 않음, 결제 위험 평가 모델(2026-12 확인)"
+    },
+    {
+      "n": 6,
+      "title": "Roblox Careers · Senior Machine Learning Engineer, Behavioral Detection",
+      "url": "https://careers.roblox.com/jobs/8311549",
+      "kind": "posting",
+      "note": "같은 회사 Engine Security Behavioral Detection 팀 — 악성 행동·자동 플레이·익스플로잇 탐지, 실시간·오프라인 추론, 적대적 봇 패턴, 시계열·신경망, Spark·Flink, 적응하는 상대에 맞춘 감시·재조정(2026-12 API 확인)"
+    },
+    {
+      "n": 7,
+      "title": "Roblox Careers · Principal Software Engineer - Account Authentication",
+      "url": "https://careers.roblox.com/jobs/8092905",
+      "kind": "posting",
+      "note": "같은 회사 Safety 조직 — '문제 계정·콘텐츠·행동을 체계적으로 찾아 없애고 막으며 계정을 탈취로부터 지킨다', 가입·로그인·복구, 비밀번호 없는 가입, 테스트(와 NPC)용 서비스 계정, 패스키·기기 증명(2026-12 API 확인)"
+    },
+    {
+      "n": 8,
+      "title": "Working at Roblox: Meet bc Wong",
+      "url": "https://about.roblox.com/newsroom/2022/04/working-roblox-meet-bc-wong",
+      "kind": "company",
+      "date": "2022-04-27",
+      "note": "Trust & Safety 기술 디렉터 — 선제·신고 기반 탐지, ML 과 사람 검토, 악용자와의 쫓고 쫓기기, 빈틈을 뚫리면 더 체계적인 방법·악용자 행동의 불변량 찾기, 반응 시간은 아직 즉각적이지 않음, 분석·데이터 인프라·제품 통합의 교차점"
+    },
+    {
+      "n": 9,
+      "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+      "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+      "kind": "company",
+      "date": "2025-07-09",
+      "note": "안전 엔지니어링 VP — AI/사람 나눔(정밀도·재현율이 사람보다 나을 때만 AI), 큰 모델 증류·양자화해 서비스(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 10,
+      "title": "Open-Sourcing Roblox Sentinel: Our Approach to Preemptive Risk Detection",
+      "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+      "kind": "company",
+      "date": "2025-08-07",
+      "note": "대조 학습 임베딩·위반 예 색인과 견주기·분석가 검토 되먹임(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Brings Open-Source Safety Models to ROOST Model Community",
+      "url": "https://about.roblox.com/newsroom/2026/08/roblox-open-source-safety-models-roost",
+      "kind": "company",
+      "date": "2026-08-19",
+      "note": "PII 분류기 2.0(F1 63.41→90.52, 합성 데이터·자동 레드팀), Sentinel 2판(탐지의 약 70%, ROC-AUC 0.894→0.996), 평가 데이터 공개(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 12,
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "kind": "company",
+      "date": "2026-09",
+      "note": "하루 18조·초당 3억 메시지, 검토(moderation) 파이프라인 포함(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 13,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06",
+      "note": "하루 분석 이벤트 2조 건, 이벤트별 스키마·Hive 표(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Careers · Principal Data Scientist - Safety",
+      "url": "https://careers.roblox.com/jobs/8247229",
+      "kind": "posting",
+      "note": "같은 조직 안전 데이터 과학 수석 — 유병률 측정·정답 데이터·실험, 기본급 $274,000~$373,680"
+    },
+    {
+      "n": 15,
+      "title": "Cao, Yang, Yu, Palow · Uncovering Large Groups of Active Malicious Accounts in Online Social Networks (SynchroTrap, CCS 2014)",
+      "url": "https://doi.org/10.1145/2660267.2660269",
+      "kind": "reference",
+      "note": "다른 회사(듀크대·페이스북) — 가짜·탈취 계정은 느슨하게 동시에 행동, 행동 유사도로 계정 묶기, Hadoop·Giraph 증분 처리, 페이스북·인스타그램 다섯 곳에 배치, 한 달에 악성 계정 200만+·큰 공격 1,156건"
+    },
+    {
+      "n": 16,
+      "title": "Cao, Sirivianos, Yang, Pregueiro · Aiding the Detection of Fake Accounts in Large Scale Social Online Services (SybilRank, NSDI 2012)",
+      "url": "https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/cao",
+      "kind": "reference",
+      "note": "다른 회사(투엔티, 약 1,100만 명) — 짧은 무작위 걸음으로 가짜 가능성 순위, 상위 5만 거의 100%·20만 약 90% 가짜, 기존 신고 방식보다 18배 많이 찾음"
+    },
+    {
+      "n": 17,
+      "title": "Xu et al. · Deep Entity Classification: Abusive Account Detection for Online Social Networks (USENIX Security 2021)",
+      "url": "https://www.usenix.org/conference/usenixsecurity21/presentation/xu-teng",
+      "kind": "reference",
+      "note": "다른 회사(페이스북) — 직·간접 이웃의 속성·행동을 모은 '깊은 특징', 소수 사람 라벨 + 다수 자동 라벨 다단계 학습, 전체 이용자 상시 분류로 기존 방법 외 악성 계정 27% 추가 감소(추정)"
+    },
+    {
+      "n": 18,
+      "title": "Xiao, Freeman, Hwa · Detecting Clusters of Fake Accounts in Online Social Networks (AISec 2015)",
+      "url": "https://doi.org/10.1145/2808769.2808772",
+      "kind": "reference",
+      "note": "다른 회사(링크드인) — 계정 무리를 입력으로 무리 전체가 가짜인지 예측, 가입 직후 탐지"
+    },
+    {
+      "n": 19,
+      "title": "Google Security Blog · New research: How effective is basic account hygiene at preventing hijacking",
+      "url": "https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html",
+      "kind": "reference",
+      "date": "2019-05-17",
+      "note": "다른 회사 — 복구 전화 SMS 코드가 자동 봇 100%·대량 피싱 96%·표적 공격 76% 차단, 기기 안 알림은 100%·99%·90%, 실험에서 이용자 38% 가 휴대폰 없음·34% 가 보조 이메일 기억 못 함"
+    },
+    {
+      "n": 20,
+      "title": "Liu, Ting, Zhou · Isolation Forest (ICDM 2008)",
+      "url": "https://doi.org/10.1109/ICDM.2008.17",
+      "kind": "reference",
+      "note": "적은 횟수로 갈라지는 점이 이상치 — 라벨 없는 이상 탐지"
+    },
+    {
+      "n": 21,
+      "title": "Saito & Rehmsmeier · The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets (PLOS ONE, 2015)",
+      "url": "https://doi.org/10.1371/journal.pone.0118432",
+      "kind": "reference",
+      "note": "불균형 데이터에서는 PR 곡선이 ROC 보다 성능을 잘 보여 준다"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Careers · [2027] Senior Machine Learning Engineer - PhD Early Career",
+      "url": "https://careers.roblox.com/jobs/8242623",
+      "kind": "posting",
+      "note": "같은 회사 박사 신입 ML 엔지니어 — 기본급 $196,750~$243,290(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 23,
+      "title": "Roblox Careers · [2027] Data Scientist - PhD Intern",
+      "url": "https://careers.roblox.com/jobs/8242619",
+      "kind": "posting",
+      "note": "같은 회사 박사 인턴 데이터 과학 — 시급 $66(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 24,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 학사·석사 신입 — 연 $153,000(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+    },
+    {
+      "n": 26,
+      "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "보상·복지 부사장 — 정신 건강 연 25회, 본사 식사, 분기 주식(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 27,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 28,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 29,
+      "title": "Roblox Careers · Early Career",
+      "url": "https://careers.roblox.com/early-career",
+      "kind": "company",
+      "note": "신입 채용은 평가가 첫 면접 — 문제 해결(게임)·의사결정·코딩(같은 회사 풀이에서 가져옴)"
+    },
+    {
+      "n": 30,
+      "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+      "kind": "company",
+      "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이가 확인)"
+    },
+    {
+      "n": 31,
+      "title": "Apache Flink Docs · Stateful Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "kind": "reference",
+      "note": "이벤트를 받는 대로 상태(창별 개수 등)를 유지하며 계산 — 실시간 특징 계산의 보통 방식"
+    },
+    {
+      "n": 32,
+      "title": "Hugging Face Transformers Docs · Fine-tuning",
+      "url": "https://huggingface.co/docs/transformers/training",
+      "kind": "reference",
+      "note": "사전학습 모델을 자기 데이터로 미세 조정하는 절차"
+    },
+    {
+      "n": 33,
+      "title": "Roblox Q3 2026 Earnings Shareholder Letter",
+      "url": "https://s27.q4cdn.com/984876518/files/content_files/Q3-2026-Earnings-Shareholder-Letter.pdf",
+      "kind": "company",
+      "date": "2026-10",
+      "note": "DAU 1억 3,800만(같은 회사 풀이에서 가져옴)"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-techtalk-27",
+      "title": "Roblox Tech Talks EP27: Safety",
+      "by": "Roblox · 2025",
+      "kind": "video",
+      "url": "https://youtu.be/ckNAwhl-n0g",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "최고안전책임자가 말하는 안전 그룹의 구성, AI 가 후보를 올리고 사람이 판정하는 흐름, 우회와 쫓고 쫓기기 — 이 자리가 들어갈 조직의 그림."
+    },
+    {
+      "id": "rbx-account-farming",
+      "title": "Preventing Account Farming and Exploits",
+      "by": "Roblox · DevForum · 2025",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/preventing-account-farming-and-exploits/3360580",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 봇·계정 농장에 대해 공개한 방향(비정상 행동 AI 모델·부계정 조치) — 자동화 행동 업무 줄의 출발점. 댓글에서 크리에이터들이 무엇을 불편해하는지도 보인다."
+    },
+    {
+      "id": "rbx-alt-ban",
+      "title": "Introducing the Ban API and Alt Account Detection",
+      "by": "Roblox · DevForum · 2024",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/introducing-the-ban-api-and-alt-account-detection/3039740",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "실시간 부계정 탐지가 제품으로 어떻게 나왔나 — '여러 계정에 걸친 반복 악용자' 요건과 실시간 업무 줄."
+    },
+    {
+      "id": "rbx-sentinel",
+      "title": "Open-Sourcing Roblox Sentinel: Our Approach to Preemptive Risk Detection",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 안전 모델이 대조 학습 임베딩을 어떻게 쓰는지 — 딥러닝 요건을 회사 사례로."
+    },
+    {
+      "id": "synchrotrap",
+      "title": "Uncovering Large Groups of Active Malicious Accounts in Online Social Networks (SynchroTrap)",
+      "by": "Qiang Cao · Xiaowei Yang · Jieqi Yu · Christopher Palow · CCS 2014",
+      "kind": "doc",
+      "url": "https://doi.org/10.1145/2660267.2660269",
+      "lang": "en",
+      "level": "심화",
+      "why": "'같이 움직이는 계정 무리'로 봇을 찾는 대표 논문 — 자동화 행동 탐지 업무 줄의 교과서."
+    },
+    {
+      "id": "sybilrank",
+      "title": "Aiding the Detection of Fake Accounts in Large Scale Social Online Services (SybilRank)",
+      "by": "Qiang Cao 외 · USENIX NSDI 2012",
+      "kind": "doc",
+      "url": "https://www.usenix.org/conference/nsdi12/technical-sessions/presentation/cao",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "관계 그래프로 가짜 계정 순위를 매기는 고전 — 새 공격 모델링 업무 줄."
+    },
+    {
+      "id": "dec-paper",
+      "title": "Deep Entity Classification: Abusive Account Detection for Online Social Networks",
+      "by": "Teng Xu 외 · USENIX Security 2021",
+      "kind": "doc",
+      "url": "https://www.usenix.org/conference/usenixsecurity21/presentation/xu-teng",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "이웃에서 모은 특징과 '사람 라벨 조금 + 자동 라벨 많이' 학습 — 라벨이 모자란 악성 계정 모델링의 실전 설계."
+    },
+    {
+      "id": "sklearn-outlier",
+      "title": "scikit-learn User Guide · Novelty and Outlier Detection",
+      "by": "scikit-learn",
+      "kind": "doc",
+      "url": "https://scikit-learn.org/stable/modules/outlier_detection.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "아이솔레이션 포레스트 등 라벨 없는 이상 탐지를 바로 돌려 볼 수 있는 공식 문서 — 새 봇 후보 뽑기."
+    },
+    {
+      "id": "ml-security",
+      "title": "Machine Learning and Security",
+      "by": "Clarence Chio · David Freeman · O'Reilly · 2018",
+      "kind": "book",
+      "url": "https://www.oreilly.com/search/?q=Machine%20Learning%20and%20Security%20Chio%20Freeman",
+      "lang": "en",
+      "level": "실무",
+      "why": "계정 악용·사기 탐지에 ML 을 쓰는 법과 적대적 환경의 함정 — 공저자가 가짜 계정 무리 논문[18]을 쓴 사람이라 업무 줄과 바로 이어진다."
+    },
+    {
+      "id": "islp",
+      "title": "An Introduction to Statistical Learning with Applications in Python",
+      "by": "Gareth James · Daniela Witten · Trevor Hastie · Robert Tibshirani · Jonathan Taylor · Springer · 2023",
+      "kind": "book",
+      "url": "https://www.statlearning.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "분류·리샘플링·모델 선택의 통계적 바탕 — '통계 모델링과 ML 경험' 요건을 파이썬으로."
+    },
+    {
+      "id": "handson-ml-ko",
+      "title": "핸즈온 머신러닝 (3판)",
+      "by": "오렐리앙 제롱 (박해선 옮김) · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%ED%95%B8%EC%A6%88%EC%98%A8%20%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D",
+      "lang": "ko",
+      "level": "입문",
+      "why": "분류 모델 평가(정밀도·재현율·PR 곡선)부터 딥러닝까지 한국어로 — ML·딥러닝 요건."
+    },
+    {
+      "id": "d2l",
+      "title": "Dive into Deep Learning",
+      "by": "Aston Zhang · Zachary C. Lipton · Mu Li · Alexander J. Smola · Cambridge University Press · 2023",
+      "kind": "book",
+      "url": "https://d2l.ai/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "순서 모델·트랜스포머·미세 조정을 코드와 함께 — 딥러닝 요건과 학습·미세 조정 우대 사항."
+    },
+    {
+      "id": "grl-book",
+      "title": "Graph Representation Learning",
+      "by": "William L. Hamilton · Morgan & Claypool · 2020",
+      "kind": "book",
+      "url": "https://www.cs.mcgill.ca/~wlh/grl_book/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "계정-기기-IP 그래프에 쓰는 그래프 신경망의 기초 — 여러 계정에 걸친 악용자 찾기."
+    },
+    {
+      "id": "google-hygiene",
+      "title": "New research: How effective is basic account hygiene at preventing hijacking",
+      "by": "Google Security Blog · 2019",
+      "kind": "doc",
+      "url": "https://security.googleblog.com/2019/05/new-research-how-effective-is-basic.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "추가 인증이 봇·피싱을 얼마나 막고 정상 이용자에게 얼마나 마찰을 주는지 숫자로 — 계정 탈취 대책의 효과와 비용."
+    },
+    {
+      "id": "flink-stateful",
+      "title": "Apache Flink · Stateful Stream Processing",
+      "by": "Apache Flink",
+      "kind": "doc",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "시간 창별 특징을 흐름에서 계산하는 방식 — 실시간 식별 업무 줄에서 엔지니어와 말이 통하게."
+    },
+    {
+      "id": "hf-training",
+      "title": "Hugging Face Transformers · Fine-tune a pretrained model",
+      "by": "Hugging Face",
+      "kind": "doc",
+      "url": "https://huggingface.co/docs/transformers/training",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "사전학습 모델을 적은 라벨로 미세 조정하는 절차 — 학습·미세 조정 우대 사항."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 계정 악용 지도 그리기",
+      "time": "1주",
+      "goal": "로블록스가 봇·부계정·계정 탈취에 대해 무엇을 공개했고 무엇을 안 했는지 한 장으로 설명할 수 있다.",
+      "task": "Tech Talks EP27·DevForum 두 글·사기 안내 페이지에서 '위협 → 회사의 대책 → 공개된 숫자 → 공개 안 된 것' 표를 만든다.",
+      "resources": [
+        "rbx-techtalk-27",
+        "rbx-account-farming",
+        "rbx-alt-ban"
+      ]
+    },
+    {
+      "title": "드문 사건의 분류와 평가",
+      "time": "2주",
+      "goal": "봇이 1% 인 데이터에서 분류기를 만들고 PR 곡선·확률 보정으로 '막기·추가 인증·통과' 경계값을 정한다.",
+      "task": "가상 계정 10만 개(봇 1%, 행동 간격·팔로우 속도·가입 시각 특징)를 만들어 로지스틱 회귀와 트리 모델을 비교하고, 오탐 1건 비용을 가정해 가장 싼 경계값을 찾는다.",
+      "resources": [
+        "islp",
+        "handson-ml-ko",
+        "google-hygiene"
+      ]
+    },
+    {
+      "title": "라벨 없이 무리 찾기",
+      "time": "2주",
+      "goal": "이상 탐지와 동시 행동 유사도로 라벨 없이 봇 무리 후보를 올리고, 소수 판정 표본으로 정밀도를 잰다.",
+      "task": "가상 행동 로그에 '같은 분에 같은 게임을 팔로우하는 봇 무리' 셋을 심어 두고, 아이솔레이션 포레스트와 (행동, 1분 칸) 자카드 묶기로 각각 찾아 상위 200 후보의 정밀도를 비교한다.",
+      "resources": [
+        "synchrotrap",
+        "sklearn-outlier",
+        "ml-security"
+      ]
+    },
+    {
+      "title": "그래프와 딥러닝",
+      "time": "3주",
+      "goal": "계정-기기-IP 그래프에서 이웃 특징과 그래프 신경망으로 부계정·가짜 계정을 분류한다.",
+      "task": "가상 그래프(정상 가족 공용 기기 + 봇 농장)를 만들어 ① 연결 요소 크기 같은 단순 특징 ② DEC 식 이웃 집계 특징 ③ 작은 그래프 신경망을 비교하고, 시간 순서로 나눈 평가에서 성능이 얼마나 떨어지는지 본다.",
+      "resources": [
+        "sybilrank",
+        "dec-paper",
+        "grl-book",
+        "d2l"
+      ]
+    },
+    {
+      "title": "실시간으로 옮기기",
+      "time": "1주",
+      "goal": "배치 특징을 시간 창 특징으로 바꿔 같은 값이 나오는지 확인하고, 지연에 따른 피해를 숫자로 보인다.",
+      "task": "가상 이벤트 흐름에서 '최근 10분 팔로우 수'를 하루 배치와 슬라이딩 창 두 방식으로 계산해 맞춰 보고, 탐지 지연 1분~24시간에 따른 봇당 스팸 수 곡선을 그려 한 쪽 제안서를 쓴다.",
+      "resources": [
+        "flink-stateful",
+        "rbx-alt-ban"
+      ]
+    }
+  ],
+  "caveat": "이 팀(안전 데이터 과학의 계정 악용 쪽) 자체의 발표나 기술 블로그는 찾지 못했습니다. 회사가 직접 말한 것은 Tech Talks EP27(자막 전부 읽음)·DevForum 공식 글 두 개·사기 안내 페이지·안전 기술 디렉터 인터뷰·같은 조직의 다른 공고(Behavioral Detection·Account Authentication)이고, 봇 탐지 신호·모델 구조는 공개되지 않아 페이스북(SynchroTrap·DEC)·링크드인·투엔티(SybilRank)·구글이 공개한 방법으로 '보통 이런 것'을 보였습니다. 2026년 8월에 봇 팔로우를 정리했다는 회사 공지가 있다는 커뮤니티 글은 원문을 찾지 못해 싣지 않았습니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 본사 **기본급 연 18만 5,860 ~ 22만 1,380달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 박사 신입 시니어 ML 엔지니어보다 조금 낮고, 학사 신입 소프트웨어 엔지니어($153,000)보다 높다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $185,860",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $221,380",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 글",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [26]"
+      },
+      {
+        "label": "직원 중간값 총보상",
+        "value": "연 $394,921",
+        "basis": "공시 · 2025 회계연도",
+        "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 경력직이 섞인 회사 전체의 주식 포함 총보상 중간값이라 초봉·기본급과 기준이 다르다 [30]"
+      },
+      {
+        "label": "같은 회사 박사 신입 시니어 ML 엔지니어(2027)",
+        "value": "연 $196,750 ~ $243,290",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 '[2027] PhD Early Career' 계열 [22]"
+      },
+      {
+        "label": "같은 회사 학사·석사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "범위가 아닌 한 값 [24]"
+      },
+      {
+        "label": "같은 회사 안전 데이터 과학 수석",
+        "value": "연 $274,000 ~ $373,680",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 안전 데이터 과학의 위 직급 [14]"
+      },
+      {
+        "label": "같은 회사 박사 인턴(데이터 과학)",
+        "value": "시간당 $66",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "인턴은 시급 [23]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [28]. 공고 줄은 모두 주식을 뺀 기본급이고, 직원 중간값은 주식까지 더한 총보상이라 나란히 읽으면 안 된다. 한국 회사 연봉과는 나라·세금·물가가 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 같은 회사 다른 풀이가 2026-12 확인)다 [25]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [27]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
