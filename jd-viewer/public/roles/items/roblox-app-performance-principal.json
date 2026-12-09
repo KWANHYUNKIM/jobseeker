@@ -1,0 +1,363 @@
+{
+  "id": "roblox-app-performance-principal",
+  "company": "Roblox",
+  "role": "Principal Software Engineer, App Performance",
+  "team": "Consumer App Performance — 로블록스 앱의 속도·반응성·효율·안정성 전부를 맡는 팀",
+  "jobs": [
+    "ats-greenhouse:roblox:8233354"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 앱이 **덜 튕기고(크래시) 덜 멈추게(행)** 만드는 수석 자리입니다.[1] 크래시를 하나씩 고치는 것보다, 새 버전이 나갈 때 안정성이 나빠지면 **사용자보다 먼저 알아채고 배포를 멈추는 장치**(실시간 감시·경보·CI/CD 자동화)를 만드는 쪽이 중심입니다.[1]",
+    "env": "같은 C++ 엔진 빌드 하나가 2GB 램 안드로이드부터 고성능 PC·콘솔까지 돌고[6], 홈·아바타 같은 앱 화면은 그 엔진 위에서 Luau(로블록스의 Lua 방언)와 React 로 그립니다.[5][16] 하루 사용자는 1억 5천만 명이 넘는다고 같은 팀 공고가 적었습니다.[2] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "크래시 리포트를 잘 읽는 사람보다 **'안정성 숫자가 떨어지면 자동으로 멈추는 체계'를 모바일·데스크톱·콘솔에 깔고 여러 팀을 설득하는 사람**. C++ 시스템 코드와 플랫폼별 메모리·멈춤 규칙이 기본기입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Drive research of new opportunities, build and execute roadmaps to improve stability and resilience of Roblox across all target platforms",
+      "short": "어느 기기에서 왜 튕기는지 숫자로 찾고, 몇 분기짜리 안정성 개선 계획을 세워 끝까지 실행하는 일.",
+      "why": "이 팀은 로블록스의 속도·반응성·효율·**안정성**을 모바일·데스크톱·콘솔 전부에서 끝에서 끝까지 맡는다고 공고가 적었습니다.[1] 회사는 같은 빌드 하나로 모든 기기를 돌리고 저사양 기기를 따로 만들지 않는다고 말했기 때문에[6], 한 기기의 문제를 그 기기용 땜질로 풀 수 없고 엔진 쪽 계획이 필요합니다 {추론}. 같은 영역의 PM 공고는 멀티 프로세스 구조·자원 관리·세션 단위 관측 같은 '몇 년짜리 앱 구조 현대화'를 로드맵으로 적었습니다.[3]",
+      "actually": {
+        "intro": "로블록스가 실제로 한 안정성 개선 중 공개된 것들이 '기회 찾기 → 로드맵'의 예입니다.",
+        "items": [
+          "**메모리 할당기 교체** — 운영체제마다 다른 기본 할당기(프로그램에 메모리를 나눠 주는 부분) 위에 오픈소스 + 자체 할당기를 얹어 모든 기기에서 같은 방식으로 메모리를 다루게 했고, 크래시율·프레임·흔들림(jitter)이 나아졌다고 엔진 책임자들이 말했습니다.[6] 남은 메모리를 기기가 부정확하게 알려 주는 문제를 줄이는 것이 목적이었습니다.[6]",
+          "**크롬북 전용 빌드** — x86 전용 빌드로 성능을 최대 99% 올리고, 시작 순서·설정 플래그 캐시로 게임 진입 시간을 줄였습니다.[7]",
+          "**메모리가 모자랄 때 화질 낮추기** — CPU·메모리가 부족하면 시야와 그래픽 품질을 낮춰 저사양 크롬북의 메모리 부족(OOM) 크래시를 줄였습니다.[7]",
+          "**기본 UI 가볍게** — 게임 안 기본 UI 의 React 프레임 시간 p95(느린 쪽 5% 경계)를 약 30% 줄였고, 보이지 않는 UI 가 뒤에서 일하지 않게 하는 것을 다음 과제로 적었습니다.[10]",
+          "**측정 자체 바로잡기** — 2025년 11월 안드로이드 크래시 집계에서 성공 세션 일부가 크래시로 잡히던 것을 고쳤고, 화면의 크래시율이 떨어져도 실제 안정성은 그대로라고 공지했습니다.[9] 로드맵의 첫 칸이 '숫자를 믿을 수 있게'인 경우가 많습니다 {추론}."
+        ]
+      },
+      "how_far": "수석은 '무엇을 먼저 고칠지'를 숫자로 고르고 계획을 다른 팀이 따라오게 만드는 사람입니다 {추론}. 최소선은 크래시·멈춤 데이터를 기기·OS·버전별로 쪼개 가장 큰 덩어리를 찾아 본 경험, 그리고 그걸 분기 계획으로 바꿔 끝낸 경험입니다.",
+      "refs": [1, 3, 6, 7, 9, 10],
+      "study": ["rbx-ep26", "rbx-perf-docs", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Design novel solutions to prevent and mitigate crashes, hangs, and other interruptions that hurt user experience.",
+      "short": "앱이 튕기거나(크래시) 멈추는(행) 것을 미리 막고, 생겨도 덜 아프게 넘기는 장치를 설계하는 일.",
+      "why": "크래시·행은 사용자가 그 자리에서 앱을 떠나게 만드는 가장 직접적인 방해입니다 {추론}. 로블록스는 성능·일관성이 오르면 사람들이 더 오래 논다는 것을 통계로 쟀다고 말했습니다.[6] 저사양·모바일 기기는 메모리가 매우 빠듯해 메모리 부족 크래시가 잦다고 회사 문서가 적었고[12], 동시 접속의 5% 이상이 2GB 미만 안드로이드인 게임에는 따로 알림을 띄웁니다.[8]",
+      "actually": {
+        "intro": "'크래시'와 '행'은 플랫폼마다 정의가 조금씩 다릅니다. 공개된 정의와 로블록스가 쓴 방법입니다.",
+        "items": [
+          "**행(멈춤)** — 애플 도구는 메인 실행 루프가 250ms 넘게 응답하지 않으면 멈춤으로 보고합니다.[19] 안드로이드는 입력에 5초 안에 답하지 않으면 ANR(앱 응답 없음)로 잡습니다.[18] 막는 법은 오래 걸리는 일을 메인 스레드 밖으로 빼는 것입니다.[19]",
+          "**메모리 부족 종료** — iOS 는 메모리가 모자라면 앱을 강제로 끝내고(jetsam) 크래시 리포트와 다른 '젯샘 이벤트 리포트'를 남깁니다.[20] 안드로이드도 메모리가 부족하면 뒤에 있는 프로세스부터 끝냅니다.[21] 사용자에게는 둘 다 '튕김'으로 보입니다.[20]",
+          "**미리 막기** — 메모리가 모자라기 전에 화질·시야를 낮추기[7], 먼저 낮은 해상도 자산을 받고 가까운 것부터 올리기(오케스트레이터)[6], 할당기를 바꿔 조각난 메모리(fragmentation)를 줄이기.[6]",
+          "**덜 아프게** — 프로세스를 나눠 한 부분이 죽어도 앱 전체가 안 죽게 하기. 같은 영역 PM 공고가 '멀티 프로세스 구조'와 '프로세스 수명 관리자'를 적었습니다.[3]",
+          "**C++ 메모리 오류 잡기** — 해제한 메모리 쓰기·범위 넘기 같은 오류를 시험 단계에서 AddressSanitizer 로 잡습니다.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "메모리가 모자라면 화질을 낮추는 규칙(가상 문턱값)",
+          "body": "크롬북에서 쓴 '자원이 모자라면 화질을 낮춘다'[7]를 아주 단순하게 흉내 냈습니다. 문턱값은 지어낸 것이고, 실제로는 기기의 남은 메모리 보고가 부정확한 것부터 문제입니다.[6] 실행 결과:\n2GB 기기, 60% 사용 중(남은 0.8GB) -> 최저\n3GB 기기, 50% 사용 중(남은 1.5GB) -> 낮음\n6GB 기기, 40% 사용 중(남은 3.6GB) -> 중간\n12GB 기기, 30% 사용 중(남은 8.4GB) -> 높음",
+          "lang": "python",
+          "code": "TIERS = [(1.0, \"낮음\"), (2.0, \"중간\"), (4.0, \"높음\")]\n\ndef pick(total_gb, used_ratio):\n    free = total_gb * (1 - used_ratio)\n    level = \"최저\"\n    for need, name in TIERS:\n        if free >= need:\n            level = name\n    return level, free\n\nfor gb, used in [(2, 0.6), (3, 0.5), (6, 0.4), (12, 0.3)]:\n    level, free = pick(gb, used)\n    print(f\"{gb}GB 기기, {used:.0%} 사용 중(남은 {free:.1f}GB) -> {level}\")"
+        }
+      ],
+      "how_far": "수석에게 기대하는 것은 버그 하나가 아니라 **같은 종류의 크래시가 다시 안 나게 하는 구조**입니다 {추론}. 최소선은 크래시 덤프·스택을 읽고 원인을 메모리·스레드·플랫폼 API 중 하나로 좁혀 본 경험, iOS 젯샘·안드로이드 ANR 의 차이를 설명할 수 있는 것입니다.",
+      "refs": [3, 6, 7, 8, 12, 18, 19, 20, 21, 26],
+      "study": ["apple-hangs", "android-vitals", "asan", "rbx-ep26"]
+    },
+    {
+      "section": "task",
+      "quote": "Build robust defense mechanisms for early detection of stability anomalies through real-time monitoring, alerting, and CI/CD automation.",
+      "short": "새 버전이 안정성을 떨어뜨리면 실시간 감시·경보·자동 검사로 사용자보다 먼저 알아채는 장치를 만드는 일.",
+      "why": "같은 팀 시니어 공고는 '회귀(새 버전에서 나빠지는 것)를 일찍 잡는 벤치마크·프로파일링·텔레메트리 체계'를 업무로 적었습니다.[2] 로블록스는 개발자용 대시보드에도 '업데이트 뒤 크래시율이 튀면 문제가 있다는 신호'라고 적어 둘 만큼 버전 직후의 급등을 중요하게 봅니다.[11] 실제로 2026년 7월 한 게임 개발자가 게임 변경 없이 iOS 크래시율이 1% 아래에서 5~6% 로 뛰었다고 보고한 일이 있습니다.[38]",
+      "actually": {
+        "intro": "보통 '방어 장치'는 세 겹입니다. 로블록스 내부 구현은 공개되지 않아 공개 문서로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**숫자 정의** — 로블록스 개발자 대시보드의 클라이언트 크래시율은 '크래시 수 ÷ 끝난 세션 수'이고, 세션이 적으면 흔들려서 점선으로 그리고 크래시 수를 같이 보라고 합니다.[11] 메모리 부족 종료는 따로 셉니다.[11]",
+          "**바깥 기준** — 구글 플레이는 사용자가 겪은 크래시율 1.09%, ANR 0.47% 를 넘으면 '나쁜 동작'으로 봅니다(기기 모델 하나 기준은 8%).[17]",
+          "**단계 배포 + 자동 멈춤** — 새 버전을 일부에게만 먼저 내고(카나리아) 기존 버전과 지표를 견줘 나쁘면 멈춥니다.[24] 앱스토어 단계 출시는 7일 동안 1·2·5·10·20·50·100% 로 늘고 30일까지 멈출 수 있습니다.[25] 엔진 안의 기능 플래그로 서버에서 기능을 끄는 방법도 흔합니다 {추론}.",
+          "**CI 단계** — 합치기 전에 성능 시험·메모리 검사(새니타이저)를 자동으로 돌리고 기준보다 나빠지면 막습니다.[2][26]",
+          "**현장 수집** — 크래시가 나면 덤프를 받아 서버로 보내는 Crashpad 같은 도구[22], 프레임·스레드를 시간 축으로 기록하는 Perfetto[23], 로블록스 자체의 MicroProfiler[13]."
+        ]
+      },
+      "examples": [
+        {
+          "title": "새 버전 크래시율이 '우연히 높은지' 가르기",
+          "body": "새 버전을 5% 사용자에게만 냈다고 치고(가상 숫자), 두 비율의 차이를 표준 오차로 나눈 z 값이 3 을 넘으면 멈추게 했습니다. 실제 회사는 기기·OS 별로 쪼개고 여러 지표를 같이 봅니다 {추론}. 실행 결과:\n기존 1.20%  새 버전 1.90%  z=4.38\n배포 멈춤",
+          "lang": "python",
+          "code": "import math\nbase = (1200, 100_000)   # (크래시, 끝난 세션) 지금 버전\ncand = (95, 5_000)       # 새 버전, 5% 사용자\ndef rate(c, n): return c / n\np1, p2 = rate(*base), rate(*cand)\np = (base[0] + cand[0]) / (base[1] + cand[1])\nz = (p2 - p1) / math.sqrt(p * (1 - p) * (1 / base[1] + 1 / cand[1]))\nprint(f\"기존 {p1:.2%}  새 버전 {p2:.2%}  z={z:.2f}\")\nprint(\"배포 멈춤\" if z > 3 else \"계속\")"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "새 버전이 사용자에게 가기까지의 방어선(보통 이런 모양)",
+          "steps": [
+            "코드 합치기 전 · 단위 시험·새니타이저·성능 벤치마크",
+            "사내·베타 · 직원·테스트 사용자 기기에서 크래시·행 수집",
+            "단계 출시 · 1~5% 에게만, 기존 버전과 크래시율·ANR·메모리 비교",
+            "자동 판정 · 기준을 넘으면 경보 + 출시 멈춤·기능 플래그 끄기",
+            "전체 출시 후 · 대시보드 감시, 크래시 묶음별 담당 팀 배정"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "수석은 방어선 **전체의 설계**와 '어떤 숫자를 넘으면 멈추나'를 정합니다 {추론}. 최소선은 크래시율·ANR·메모리 같은 지표를 버전별로 비교하는 대시보드와 경보를 직접 만들어 운영해 본 경험, 그 경보가 너무 자주 울리지 않게 기준을 다듬어 본 경험입니다.",
+      "refs": [2, 11, 13, 17, 22, 23, 24, 25, 26, 38],
+      "study": ["sre-canary", "android-vitals", "crashpad", "perfetto", "rbx-microprofiler"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with stakeholders across Engineering, Product, and Design to align on priorities, tradeoffs, and rollout plans; ensure performance improvements support the user experience.",
+      "short": "개발·기획·디자인과 '무엇을 먼저, 무엇을 포기하고, 어떤 순서로 내보낼지' 합의하는 일.",
+      "why": "이 팀이 만드는 기반 위에서 회사의 모든 기능 팀이 일한다고 같은 영역 PM 공고가 적었습니다 — 그래서 새 기준을 알리고 팀들을 옮겨 오게 하는 일이 따라옵니다.[3] 성능 개선은 화질·기능을 덜어 내는 결정과 붙어 있어서(예: 메모리가 모자라면 시야를 줄이기[7]) 기획·디자인과 같이 정해야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**맞바꿈 정하기** — 화질을 낮춰 크래시를 줄일지, 시작 화면을 늦게 그려 진입을 빠르게 할지 같은 결정을 숫자(크래시율·진입 시간·플레이 시간)로 설명합니다.[6][7]",
+          "**출시 계획** — 바꾼 것을 어느 기기·몇 %부터 켜고 무엇을 보면 되돌릴지 문서로 합의합니다.[24][25]",
+          "**개발자 쪽 알림** — 측정 방식이 바뀌면 숫자가 달라 보인다고 미리 알립니다. 2025년 안드로이드 크래시 집계 변경 공지가 그 예입니다.[9]",
+          "**기능 팀에 기준 주기** — 기본 UI 를 가볍게 하는 일처럼 남의 화면을 고칠 때는 그 팀과 같이 합니다.[10]"
+        ]
+      },
+      "how_far": "기술 결정을 '사용자가 무엇을 덜 겪나'로 바꿔 말할 수 있으면 됩니다 {추론}. 최소선은 다른 팀 코드에 성능 기준을 걸고, 반대하는 팀과 숫자로 합의해 본 경험입니다. 권한 없이 여러 팀을 이끄는 수석의 일은 Will Larson 의 책이 정리해 두었습니다.[28]",
+      "refs": [3, 6, 7, 9, 10, 24, 25, 28],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Deliver improvements and guardrails that scale across mobile, desktop, and console, with informed tradeoffs for mobile constraints.",
+      "short": "개선과 '나빠지지 않게 막는 장치'를 모바일·PC·콘솔에 한 번에 깔되, 모바일의 한계를 따져 조절하는 일.",
+      "why": "로블록스 앱은 iOS·안드로이드·윈도우·맥·엑스박스·플레이스테이션·크롬북 등에서 돕니다.[35] 회사는 플랫폼별 코드를 최소로 줄이려 해서, 메타 퀘스트를 빠르게 하자 코드를 같이 쓰는 안드로이드도 빨라졌다고 말했습니다.[6] 반대로 모바일은 메모리·배터리·열이 빠듯하고, 2GB 램 안드로이드가 아직 팔리는 시장도 대상입니다.[6][12]",
+      "actually": {
+        "items": [
+          "**공통 코드에 한 번** — 할당기·자산 스트리밍처럼 엔진 공통부에 넣으면 모든 기기가 같이 좋아집니다.[6]",
+          "**모바일 예외** — 같은 기능도 모바일에서는 화질·동시 작업 수를 낮추는 조건을 둡니다.[7][12] 같은 팀 시니어 공고는 핵심 지표로 상호작용 가능까지 걸리는 시간(TTI)·앱 크기·배터리를 적었습니다.[2]",
+          "**가드레일(guardrail)** — '이 화면은 메모리 몇 MB·프레임 몇 ms 를 넘으면 안 된다' 같은 예산을 걸고 넘으면 CI·대시보드가 알립니다. 로블록스 개발자 문서도 60프레임이려면 CPU 시간이 16ms 아래여야 한다고 적었습니다.[11]",
+          "**플랫폼별 측정 도구** — iOS 는 MetricKit·Instruments[27], 안드로이드는 Android vitals·Perfetto[17][23]."
+        ]
+      },
+      "how_far": "모든 플랫폼 전문가일 필요는 없지만 **모바일 하나는 깊게** 알아야 맞바꿈을 설명할 수 있습니다 {추론}. 최소선은 같은 기능을 저사양 모바일과 PC 에서 재어 차이를 숫자로 보인 경험입니다.",
+      "refs": [2, 6, 7, 11, 12, 17, 23, 27, 35],
+      "study": ["rbx-perf-docs", "android-vitals", "apple-hangs", "perfetto"]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience: working with complex client application codebases, proficiency in C++, knowledge of Lua or other scripting languages is a plus.",
+      "short": "큰 클라이언트 앱 코드 10년 이상 + C++ 능숙. Lua 같은 스크립트 언어를 알면 가산점.",
+      "why": "엔진 본체가 C++ 이고 엔진 책임자들도 C++ 코드 리뷰를 계속 본다고 말했습니다.[6] 앱 화면은 엔진 위에서 Luau 와 React(react-luau)로 만들어서[5][16], 크래시가 C++ 과 Luau 경계에서 날 수도 있습니다 {추론}. 같은 회사 클라이언트 시스템 공고는 'Luau 로 쓴 UI 와 엔진·플랫폼 계층 사이의 C++ 라이브러리'를 맡는다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**C++** — 메모리 소유권(스마트 포인터), 스레드·락, 할당기, 템플릿이 실제로 CPU 에서 어떤 일을 하는지까지. 같은 회사 엔진 수석 공고가 이 마지막 문장을 그대로 요건으로 적었습니다.[4]",
+          "**Luau** — 로블록스가 Lua 5.1 에서 갈라 만든 언어로, 인터프리터·GC 를 성능 위주로 고쳤습니다.[15] UI 프레임 시간을 줄일 때 Luau 쪽 코드를 읽게 됩니다.[10]",
+          "**'복잡한 클라이언트 코드베이스'** — 수백만 줄, 여러 플랫폼 빌드, 오래된 코드가 섞인 곳 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "C++ 로 멀티스레드 프로그램을 짜고 크래시 덤프의 스택을 읽는다.",
+        "work": "큰 C++ 코드에서 메모리 오류·교착을 새니타이저·프로파일러로 찾아 고친다.",
+        "team": "엔진 공통부(할당기·스레드·자원 관리)를 바꿔 모든 플랫폼의 크래시율을 움직인다.[6]"
+      },
+      "how_far": "연차보다 '큰 C++ 클라이언트에서 안정성 문제를 끝까지 판 경험'이 핵심입니다 {추론}. Lua 는 가산점이라 몰라도 되지만, 앱 UI 가 Luau 라서 들어가면 읽을 일이 생깁니다.[5][16]",
+      "refs": [4, 5, 6, 10, 15, 16],
+      "study": ["effective-modern-cpp", "luau-perf", "asan"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfort with ambiguity: able to dive into unfamiliar codebases, unblock yourself, and take projects from greenfield/MVP → production-grade.",
+      "short": "모르는 코드에 혼자 들어가 막힌 걸 스스로 풀고, 시제품을 실제 서비스 수준까지 키울 수 있어야 해서.",
+      "why": "이 자리는 시스템 수준·C++ 엔진·프런트엔드 코드를 넘나들며 여러 팀과 일한다고 공고가 적었습니다.[1] 남의 코드에서 크래시 원인을 찾아야 하는 일이라 '처음 보는 코드'가 기본 조건입니다 {추론}. 같은 팀 시니어 공고에도 같은 문장(낯선 코드·시제품 → 서비스 수준)이 있습니다.[2]",
+      "actually": {
+        "items": [
+          "**낯선 코드 읽기** — 크래시 스택 한 줄에서 시작해 그 모듈의 담당 팀·최근 변경·관련 설정을 스스로 찾아갑니다 {추론}.",
+          "**MVP → 서비스 수준** — 예: 해커톤에서 만든 '즉시 입장' 시제품[6]처럼 시작한 것을 지표·경보·되돌리기 장치까지 붙여 모든 기기에 내보내는 것 {추론}.",
+          "**혼자 풀기** — 엔진 책임자도 장애 때 코드를 파고 '17번 틀려도 결국 찾는다'고 말했습니다.[6]"
+        ]
+      },
+      "how_far": "면접에서는 '처음 보는 시스템에서 문제를 푼 이야기'를 단계별로 묻는 경우가 많습니다 {추론}. 최소선은 남의 큰 코드에서 원인을 찾아 고치고, 그 수정에 시험·감시까지 붙여 내보낸 사례 하나입니다.",
+      "refs": [1, 2, 6],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep understanding of client platforms:\nhands-on experience in performance profiling and triaging issues on one or more of mobile or desktop platforms,\ndeep understanding of platform API and best practices to implement performance and robust code.",
+      "short": "모바일이나 데스크톱 하나 이상에서 프로파일링·문제 분류를 직접 해 봤고, 그 플랫폼 규칙을 깊이 알아야 해서.",
+      "why": "크래시·멈춤의 원인이 플랫폼 규칙(메모리 한도·메인 스레드·백그라운드 제한)에 있는 경우가 많아서입니다.[19][20][21] 같은 팀 시니어 공고도 iOS·안드로이드 기기 위 프로파일링 경험을 가산점으로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**프로파일링** — 어디서 시간이 걸리고 메모리가 느는지 재기. iOS 는 Instruments 의 Hangs 도구로 멈춘 구간의 메인 스레드를 봅니다.[27] 안드로이드는 Perfetto 로 시스템 전체 흔적을 남깁니다.[23] 로블록스 안에서는 MicroProfiler 로 프레임을 쪼개 봅니다.[13]",
+          "**분류(triage)** — 쏟아지는 크래시를 같은 원인끼리 묶고(스택 서명), 영향 큰 것부터 담당 팀에 넘기기 {추론}.",
+          "**플랫폼 API** — iOS 젯샘 리포트 읽기[20], 안드로이드 메모리 부족 신호와 프로세스 종료 순서[21], ANR 조건(입력 5초)[18].",
+          "**'튼튼한 코드' 관례** — 메인 스레드에서 오래 걸리는 일 안 하기[19], 메모리 경고에 캐시 비우기[21]."
+        ]
+      },
+      "examples": [
+        {
+          "title": "메인 스레드가 250ms 넘게 멈춘 것 잡기(감시 스레드)",
+          "body": "애플 도구가 쓰는 250ms 기준[19]을 흉내 낸 작은 감시자입니다. 메인 루프가 한 프레임을 끝낼 때마다 시각을 찍고, 감시 스레드가 그 시각이 오래 안 바뀌면 멈춤으로 셉니다. 0.6초·0.3초짜리 프레임 두 개를 잡습니다. 실행 결과:\n250ms 넘게 멈춘 프레임 2번",
+          "lang": "python",
+          "code": "import threading, time\nlast_beat = time.monotonic()\nhangs = []\ndone = threading.Event()\n\ndef watchdog(limit=0.25):\n    seen = None\n    while not done.is_set():\n        beat = last_beat\n        if time.monotonic() - beat > limit and beat != seen:\n            hangs.append(beat)\n            seen = beat\n        time.sleep(0.02)\n\nthreading.Thread(target=watchdog, daemon=True).start()\nfor work in [0.016, 0.016, 0.6, 0.016, 0.3, 0.016]:\n    time.sleep(work)               # 메인 스레드가 한 프레임 일을 한다\n    last_beat = time.monotonic()   # 일을 마치면 '살아 있음' 신호\ndone.set()\nprint(f\"250ms 넘게 멈춘 프레임 {len(hangs)}번\")"
+        }
+      ],
+      "how_far": "'하나 이상'이라 iOS·안드로이드·윈도우 중 하나를 깊게 알면 됩니다.[1] 최소선은 실제 기기에서 프로파일러로 병목을 찾아 숫자로 개선을 보인 경험, 그리고 크래시 리포트 수천 건을 묶어 우선순위를 매겨 본 경험입니다 {추론}.",
+      "refs": [1, 2, 13, 18, 19, 20, 21, 23, 27],
+      "study": ["apple-hangs", "perfetto", "systems-performance", "rbx-microprofiler"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Systems thinking: ability to build systems that work and keep on working reliably (measurement, monitoring, regression prevention).",
+      "short": "한 번 고치고 끝이 아니라 '측정·감시·회귀 방지'로 계속 잘 돌게 하는 체계를 만들 수 있어야 해서.",
+      "why": "공고는 개선을 내보내는 것과 함께 '시간이 지나도 회귀를 막는 것'을 팀의 일로 적었습니다.[1] 같은 팀 시니어 공고도 측정·감시·회귀 방지 체계를 만든 실적을 요건으로 적었습니다.[2] 회사 엔진 원칙 첫 줄에 '절대 죽지 않는다'가 있다는 발표도 있습니다.[14]",
+      "actually": {
+        "items": [
+          "**측정** — 크래시율 = 크래시 ÷ 끝난 세션[11], 세션 단위로 묶어 보는 관측 체계(PM 공고의 sessionization)[3].",
+          "**감시** — 버전·기기·OS 별 대시보드와 경보, 표본이 적을 때 흔들림 다루기.[11]",
+          "**회귀 방지** — 성능 예산·벤치마크를 CI 에 걸고, 단계 출시에서 자동 멈춤.[2][24]",
+          "**측정이 틀릴 때** — 집계 오류를 고치면 숫자가 바뀌므로 바뀐 이유를 남기기.[9]"
+        ]
+      },
+      "how_far": "고친 것이 반년 뒤에도 그대로인지 보여 줄 수 있어야 합니다 {추론}. 최소선은 '이 지표가 이 선을 넘으면 누가 무엇을 한다'까지 정해 둔 감시 체계를 만들어 운영한 경험입니다.",
+      "refs": [1, 2, 3, 9, 11, 14, 24],
+      "study": ["sre-canary", "release-it", "rbx-perf-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 적혀 있고, 주식 보상·복리후생도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[33] 이 공고의 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+      "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '대상이다'라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [1, 33]
+    }
+  ],
+  "fit": {
+    "good": [
+      "크래시 덤프·프로파일러 화면을 파고드는 게 재미있는 사람[1]",
+      "고친 것보다 '다시 안 나게 막는 장치'에서 보람을 느끼는 사람[1][2]",
+      "2GB 폰과 고성능 PC 를 같은 코드로 돌리는 제약을 즐기는 사람[6]",
+      "다른 팀 코드에 성능 기준을 걸고 숫자로 설득하는 사람[3]"
+    ],
+    "hard": [
+      "경력 10년 이상과 C++ 능숙을 요구한다[1]",
+      "회사 내부의 크래시 집계·배포 체계가 공개되지 않아 들어가 봐야 안다{추론}",
+      "미국 본사 주 3일 출근, 미국 비자 후원이 어려울 수 있다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "새 버전을 5% 에게 냈더니 iOS 크래시율만 1% 에서 5% 로 뛰었습니다. 처음 30분에 무엇을 보겠어요?",
+      "a": "업무 '실시간 감시·경보로 이상 조기 감지'와 실제로 있었던 iOS 급등 보고.[1][38]"
+    },
+    {
+      "q": "크래시율 숫자가 하루 만에 절반으로 떨어졌습니다. 좋아진 걸까요?",
+      "a": "로블록스가 안드로이드 크래시 집계를 고친 공지 — 측정 변경과 실제 개선을 가르기.[9]"
+    },
+    {
+      "q": "2GB 램 안드로이드에서 메모리 부족 종료가 늘었습니다. 화질을 낮출지, 자산을 늦게 받을지, 할당기를 볼지 어떻게 고르겠어요?",
+      "a": "요건 '모바일 제약에 맞춘 맞바꿈'과 크롬북·할당기 사례.[1][6][7]"
+    },
+    {
+      "q": "iOS 에서 메인 스레드 멈춤(행)을 어떻게 재고, 무엇을 기준으로 '행'이라 부르겠어요?",
+      "a": "요건 '플랫폼 프로파일링·분류', 애플 250ms 기준.[1][19]"
+    },
+    {
+      "q": "다른 팀 기능이 메모리 예산을 넘기는데 출시 날짜가 정해져 있습니다. 어떻게 하겠어요?",
+      "a": "업무 '이해관계자와 우선순위·출시 계획 합의'.[1][3]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Principal Software Engineer, App Performance", "url": "https://careers.roblox.com/jobs/8233354", "kind": "posting", "date": "2026-10-05", "note": "그린하우스 원문(영문, API 로 확인 — 2026-10-05 게시, 12-01 갱신) — Consumer App Performance 팀, 시스템·크로스 플랫폼 C++ 엔진·프런트엔드 코드, 모바일·데스크톱·콘솔의 속도·반응성·효율·안정성, 업무 5줄·요건 4줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 미국 비자 후원 어려울 수 있음"},
+    {"n": 2, "title": "Roblox Careers · Senior Software Engineer, App Performance", "url": "https://careers.roblox.com/jobs/8259970", "kind": "posting", "date": "2026-12-08", "note": "같은 영역 시니어(Consumer App Foundation 팀) — 하루 1억 5천만 명+, 안드로이드·iOS·맥·윈도우·엑스박스·플레이스테이션·TV, 핵심 지표 TTI·앱 크기·배터리, 회귀를 일찍 잡는 벤치마크·프로파일링·텔레메트리, 기기 위 프로파일링 가산, 기본급 $195,780~$242,100. 같은 내용 공고 7360413 도 있음"},
+    {"n": 3, "title": "Roblox Careers · Senior Product Manager, App Performance & Architecture", "url": "https://careers.roblox.com/jobs/7839534", "kind": "posting", "note": "같은 영역 PM — 멀티 프로세스 구조·자원 관리·관측 체계, 프로세스 수명 관리자·자산 다운로드 조정자·세션 단위 관측(sessionization), 모듈화·네트워크 복원력·자원 효율의 몇 년짜리 로드맵, 모든 기능 팀이 그 위에서 일함"},
+    {"n": 4, "title": "Roblox Careers · Principal Software Engineer, Engine Systems", "url": "https://careers.roblox.com/jobs/8227830", "kind": "posting", "note": "같은 회사 엔진 DataModel 수석 — 모든 기기에서 잘 도는 엔진 코드, 스마트 포인터·템플릿·가상 함수·메모리가 CPU 에서 하는 일에 대한 호기심, 기본급 $295,250~$345,040"},
+    {"n": 5, "title": "Roblox Careers · Senior Software Engineer, Client Systems (C++)", "url": "https://careers.roblox.com/jobs/8036535", "kind": "posting", "note": "Luau App Foundations 팀 — 앱과 엔진 사이 핵심 기반, 홈·아바타·소셜 화면, Luau UI 와 엔진·플랫폼(안드로이드·iOS) 계층 사이 C++ 라이브러리, 100달러 안드로이드와 3,000달러 PC 에서 동시에, 수백만 사용자에서만 보이는 메모리·프레임 문제"},
+    {"n": 6, "title": "Roblox Tech Talks EP26: The Roblox Engine", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "kind": "company", "note": "자막 전체 읽음(약 39분) — 공동 창업자 David Baszucki 와 엔진 책임자 둘. C++ 리뷰를 계속 봄, 장애 때 코드 파기, 기기별 OS 할당기 위에 오픈소스+자체 할당기(조각화·남은 메모리 보고 부정확 문제) → 크래시율·FPS·jitter 개선, 성능이 오르면 플레이 시간 증가를 통계로 측정, 2GB 램 안드로이드, 같은 빌드, LOD·오케스트레이터(낮은 해상도 먼저), 퀘스트·안드로이드 코드 공유, 플랫폼별 코드 최소화"},
+    {"n": 7, "title": "How Roblox improved performance to help grow Chromebook DAUs by 75% (ChromeOS 개발자)", "url": "https://developers.google.com/chromeos/app-development/news/incredible-chromebook-user-growth-for-roblox?hl=en", "kind": "news", "note": "구글 사례 글 — x86 전용 빌드로 성능 최대 99%, 시작 순서·플래그 캐시로 TTI 단축, CPU·메모리가 모자라면 시야·그래픽 낮춰 OOM 크래시 감소, 2024-06~2025-06 크롬북 DAU 75% 증가"},
+    {"n": 8, "title": "DevForum · Analytics: Optimize low-end Android crash rates, server memory and CPU performance", "url": "https://devforum.roblox.com/t/analytics-optimize-low-end-android-crash-rates-server-memory-and-cpu-performance/3145364", "kind": "company", "date": "2024-09-03", "note": "공지 게시판 — 저사양 기기 크래시의 흔한 원인이 메모리 부족, 동시 접속의 5% 이상이 2GB 미만 안드로이드면 알림, OS 별 크래시율·메모리 차트"},
+    {"n": 9, "title": "DevForum · [PSA] Mobile Client Crash Reclassification in Creator Hub", "url": "https://devforum.roblox.com/t/psa-mobile-client-crash-reclassification-in-creator-hub/4053071", "kind": "company", "date": "2025-11-07", "note": "공지 게시판 — 11월 4일 안드로이드 크래시 집계 수정, 크래시로 잡히던 일부 세션을 성공으로 재분류, 화면 크래시율은 떨어지지만 실제 안정성은 그대로, 새 버전 보급에 따라 며칠 동안 바뀜"},
+    {"n": 10, "title": "DevForum · Providing You More Control and Better Performance", "url": "https://devforum.roblox.com/t/providing-you-more-control-and-better-performance/3591429", "kind": "company", "date": "2025-04-02", "note": "공지 게시판 — 기본 UI React 프레임 시간 p95 약 30% 개선, 채팅 약 40%·플레이어 목록 데스크톱 66%·모바일 20% 덜 일함, 다음 과제로 보이지 않는 UI 작업 멈추기·더 빠른 React 스케줄러"},
+    {"n": 11, "title": "Roblox Creator Docs · Performance dashboard", "url": "https://create.roblox.com/docs/production/analytics/performance", "kind": "company", "note": "클라이언트 크래시율 = 크래시 ÷ 끝난 세션, 표본 적으면 점선·크래시 수 같이 보기, 업데이트 뒤 급등은 문제 신호, 예상치 못한 메모리 부족 종료 차트, 60프레임이면 CPU 시간 16ms 아래"},
+    {"n": 12, "title": "Roblox Creator Docs · Design for performance", "url": "https://create.roblox.com/docs/performance-optimization/design", "kind": "company", "note": "저사양·모바일 기기는 메모리 한계가 커서 OOM 크래시에 취약, 기준 기기를 정해 계속 시험"},
+    {"n": 13, "title": "Roblox Creator Docs · MicroProfiler", "url": "https://create.roblox.com/docs/performance-optimization/microprofiler", "kind": "company", "note": "로블록스 자체 프레임 프로파일러 — 작업·렌더·GPU 대기 구분, 모바일 기기에서 잡는 법"},
+    {"n": 14, "title": "Angelo Pesce · The (rendering) Architecture of Roblox (REAC 2021)", "url": "https://enginearchitecture.realtimerendering.com/downloads/reac2021_the_rendering_architecture_of_roblox.pdf", "kind": "company", "note": "렌더링 팀장 발표 — 원칙 '성능은 확장성'·'절대 죽지 않는다', 기기 약 10만 종(같은 회사 다른 풀이에서 확인)"},
+    {"n": 15, "title": "Luau · How we make Luau fast (Performance)", "url": "https://luau.org/performance", "kind": "company", "note": "Lua 5.1 기반 Luau 의 인터프리터·GC 성능 설계(같은 회사 다른 풀이에서 확인)"},
+    {"n": 16, "title": "Roblox/react-luau (GitHub)", "url": "https://github.com/Roblox/react-luau", "kind": "company", "note": "React 17.x 의 Luau 번역판(MIT)"},
+    {"n": 17, "title": "Android Developers · Android vitals", "url": "https://developer.android.com/topic/performance/vitals", "kind": "reference", "note": "나쁜 동작 기준 — 사용자 체감 크래시율 1.09%, ANR 0.47%(기기 모델 하나 기준 8%)"},
+    {"n": 18, "title": "Android Developers · ANRs", "url": "https://developer.android.com/topic/performance/vitals/anr", "kind": "reference", "note": "입력 이벤트에 5초 안에 답하지 않으면 ANR, 포그라운드 브로드캐스트 10초"},
+    {"n": 19, "title": "Apple Developer · Understanding hangs in your app", "url": "https://developer.apple.com/documentation/xcode/understanding-hangs-in-your-app", "kind": "reference", "note": "메인 런 루프가 250ms 넘게 응답 없으면 대부분 도구가 행으로 보고, 100ms 아래는 거의 못 느낌, 오래 걸리는 일을 메인 스레드 밖으로"},
+    {"n": 20, "title": "Apple Developer · Identifying high-memory use with jetsam event reports", "url": "https://developer.apple.com/documentation/xcode/identifying-high-memory-use-with-jetsam-event-reports", "kind": "reference", "note": "메모리 압박이 이어지면 시스템이 앱을 종료(jetsam), 크래시 리포트와 다른 리포트, 프로세스별 메모리 한도"},
+    {"n": 21, "title": "Android Developers · Memory allocation among processes", "url": "https://developer.android.com/topic/performance/memory-management", "kind": "reference", "note": "메모리가 모자라면 프로세스를 종료하는 순서, 앱에 보내는 메모리 부족 신호"},
+    {"n": 22, "title": "Crashpad (Chromium)", "url": "https://chromium.googlesource.com/crashpad/crashpad/+/HEAD/README.md", "kind": "reference", "note": "크래시 덤프를 잡아 서버로 보내는 오픈소스 크래시 리포팅 시스템"},
+    {"n": 23, "title": "Perfetto · What is Perfetto?", "url": "https://perfetto.dev/docs/", "kind": "reference", "note": "안드로이드·리눅스·크롬의 시스템 전체 추적·분석 도구"},
+    {"n": 24, "title": "Google SRE Workbook · Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference", "note": "일부에게 먼저 내고 기준 집단과 지표 비교, 나쁘면 되돌리기"},
+    {"n": 25, "title": "App Store Connect Help · Release a version update in phases", "url": "https://developer.apple.com/help/app-store-connect/update-your-app/release-a-version-update-in-phases", "kind": "reference", "note": "7일 단계 출시 1·2·5·10·20·50·100%, 최대 30일 멈춤"},
+    {"n": 26, "title": "Clang · AddressSanitizer", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "kind": "reference", "note": "해제 뒤 사용·범위 넘기 같은 C/C++ 메모리 오류 검출기"},
+    {"n": 27, "title": "WWDC23 · Analyze hangs with Instruments", "url": "https://developer.apple.com/videos/play/wwdc2023/10248/", "kind": "reference", "note": "애플 공식 세션 — Instruments 로 메인 스레드 멈춤 분석"},
+    {"n": 28, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기"},
+    {"n": 29, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"},
+    {"n": 30, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403(같은 회사 다른 풀이에서 확인)"},
+    {"n": 31, "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04", "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식(같은 회사 다른 풀이에서 확인)"},
+    {"n": 32, "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm", "kind": "company", "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"},
+    {"n": 33, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 34, "title": "Roblox Careers · [2027] Software Engineer, Early Career", "url": "https://careers.roblox.com/jobs/8072244", "kind": "posting", "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"},
+    {"n": 35, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "note": "Roblox Client 지원 기기 — iOS·안드로이드·윈도우·맥·엑스박스·플레이스테이션·크롬북·일부 VR(같은 회사 다른 풀이에서 확인)"},
+    {"n": 36, "title": "Roblox Careers · Principal Frontend Software Engineer - Discovery", "url": "https://careers.roblox.com/jobs/8052466", "kind": "posting", "note": "같은 회사 앱 화면 쪽 수석 — 기본급 $295,250~$345,040(같은 회사 다른 풀이에서 확인)"},
+    {"n": 37, "title": "Roblox Careers · Principal Software Engineer, GPU Compute", "url": "https://careers.roblox.com/jobs/7978492", "kind": "posting", "note": "같은 회사 수석 — 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"},
+    {"n": 38, "title": "DevForum · Spike in Tablet (IOS) Crash Rates", "url": "https://devforum.roblox.com/t/spike-in-tablet-ios-crash-rates/4749484", "kind": "community", "date": "2026-07-21", "note": "게임 개발자의 버그 보고 — 게임 변경 없이 iOS 크래시율이 1% 아래에서 5~6%(최고 6.4%)로, 다른 플랫폼은 안정. 공식 원인 답은 스레드에 없음"}
+  ],
+  "caveat": "로블록스는 앱 크래시 집계·배포 차단 체계의 내부 구현을 공개하지 않았습니다. 회사 근거는 공고·같은 영역 공고(시니어·PM·엔진·클라이언트 시스템)·엔진 책임자 대담 영상·개발자 포럼 공지·구글 크롬북 사례뿐이고, 행·젯샘·ANR·단계 출시의 구체 규칙은 애플·구글 공식 문서와 구글 SRE 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자·문턱값은 모두 가상입니다.",
+  "resources": [
+    {"id": "rbx-ep26", "title": "Tech Talks EP26: The Roblox Engine", "by": "Roblox · YouTube", "kind": "video", "lang": "en", "free": true, "level": "입문", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "why": "할당기 교체로 크래시율을 낮춘 이야기, 같은 빌드로 2GB 폰까지 돌리는 원칙. 업무 '모든 플랫폼 안정성 로드맵'의 회사 쪽 배경."},
+    {"id": "rbx-perf-docs", "title": "Performance optimization (Creator Hub)", "by": "Roblox", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://create.roblox.com/docs/performance-optimization", "why": "로블록스가 크래시율·메모리·프레임을 어떻게 정의하고 보여 주는지. 요건 '측정·감시'를 이 회사 말로 익힌다."},
+    {"id": "rbx-microprofiler", "title": "MicroProfiler", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://create.roblox.com/docs/performance-optimization/microprofiler", "why": "로블록스 엔진 안에서 프레임을 쪼개 보는 도구. 요건 '프로파일링'을 이 엔진에서 직접 해 볼 수 있다."},
+    {"id": "android-vitals", "title": "Android vitals", "by": "Android Developers", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developer.android.com/topic/performance/vitals", "why": "크래시율·ANR 의 바깥 기준(1.09%·0.47%)과 측정 방식. 업무 '조기 감지'의 기준선."},
+    {"id": "apple-hangs", "title": "Analyze hangs with Instruments (WWDC23)", "by": "Apple", "kind": "video", "lang": "en", "free": true, "level": "실무", "url": "https://developer.apple.com/videos/play/wwdc2023/10248/", "why": "iOS 에서 행을 재고 원인 스레드를 찾는 법. 업무 '행 막기'와 요건 '플랫폼 프로파일링'."},
+    {"id": "perfetto", "title": "Perfetto documentation", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://perfetto.dev/docs/", "why": "안드로이드 시스템 전체 추적. 모바일 프레임 끊김·시작 지연을 시간 축으로 읽는다."},
+    {"id": "crashpad", "title": "Crashpad", "by": "Chromium", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://chromium.googlesource.com/crashpad/crashpad/+/HEAD/README.md", "why": "C++ 클라이언트에서 크래시 덤프를 잡아 올리는 구조. '현장 수집' 칸을 직접 만들어 볼 때."},
+    {"id": "asan", "title": "AddressSanitizer", "by": "Clang/LLVM", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://clang.llvm.org/docs/AddressSanitizer.html", "why": "C++ 메모리 오류를 CI 에서 잡는 도구. 업무 '크래시 막기'의 첫 방어선."},
+    {"id": "sre-canary", "title": "Canarying Releases (The Site Reliability Workbook)", "by": "Google SRE", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/workbook/canarying-releases/", "why": "일부에게 먼저 내고 지표로 멈추는 방법. 업무 'CI/CD 자동화로 이상 조기 감지'의 뼈대."},
+    {"id": "effective-modern-cpp", "title": "이펙티브 모던 C++", "by": "스콧 마이어스", "kind": "book", "lang": "ko", "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160823", "why": "이동 의미론·스마트 포인터·동시성 관례. 요건 'C++ 능숙'의 현대 C++ 기본기."},
+    {"id": "systems-performance", "title": "Systems Performance: Enterprise and the Cloud, 2nd Edition", "by": "Brendan Gregg · Addison-Wesley · 2020", "kind": "book", "lang": "en", "level": "심화", "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html", "why": "CPU·메모리·스레드 성능 분석 방법론. 요건 '프로파일링·분류'를 체계로 익힌다."},
+    {"id": "release-it", "title": "Release It! Second Edition", "by": "Michael T. Nygard · Pragmatic Bookshelf · 2018", "kind": "book", "lang": "en", "level": "실무", "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/", "why": "계속 잘 도는 시스템을 만드는 안정성 패턴. 요건 '시스템적 사고(측정·감시·회귀 방지)'."},
+    {"id": "luau-perf", "title": "How we make Luau fast", "by": "Luau", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://luau.org/performance", "why": "로블록스 스크립트 언어의 실행·GC 구조. 가산점 'Lua 지식'을 이 회사 쪽으로."},
+    {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "수석이 권한 없이 여러 팀을 이끄는 법. 업무 '로드맵·이해관계자 합의'."}
+  ],
+  "study_path": [
+    {"title": "회사가 말한 것 읽기", "time": "1주", "goal": "로블록스가 왜 같은 빌드로 모든 기기를 돌리고, 안정성을 어떻게 재는지 내 말로 설명한다.", "resources": ["rbx-ep26", "rbx-perf-docs"], "task": "대담 영상과 성능 대시보드 문서를 보고 '할당기 교체·화질 낮추기·측정 수정' 세 사례를 각각 '문제 → 한 일 → 본 숫자' 한 줄로 정리한다."},
+    {"title": "플랫폼의 크래시·행 규칙", "time": "2주", "goal": "iOS 행(250ms)·젯샘, 안드로이드 ANR(5초)·메모리 부족 종료를 구분하고 각각 재는 법을 안다.", "resources": ["apple-hangs", "android-vitals", "perfetto"], "task": "간단한 앱에 일부러 메인 스레드를 1초 막는 버튼과 메모리를 계속 잡는 버튼을 만들고, Instruments 나 Perfetto 로 기록해 행과 메모리 종료가 어떻게 보이는지 캡처한다."},
+    {"title": "C++ 크래시 잡기", "time": "2주", "goal": "C++ 메모리 오류를 새니타이저로 잡고, 크래시 덤프를 모아 같은 원인끼리 묶는다.", "resources": ["effective-modern-cpp", "asan", "crashpad"], "task": "해제 뒤 사용·범위 넘기·데이터 경쟁을 일부러 넣은 작은 C++ 프로그램을 AddressSanitizer 로 돌려 보고, 가짜 스택 1,000개를 함수 이름으로 묶어 상위 5개 묶음을 뽑는 스크립트를 만든다."},
+    {"title": "회귀 방어선 만들기", "time": "2주", "goal": "버전별 크래시율을 비교해 단계 출시를 자동으로 멈추는 판정을 만든다.", "resources": ["sre-canary", "release-it"], "task": "가상 세션 데이터(버전·기기·OS·크래시 여부)를 만들어 버전별 크래시율과 z 값을 계산하고, 기준을 넘으면 '멈춤'을 내는 CI 단계 스크립트와 대시보드 한 장을 만든다."},
+    {"title": "수석의 일", "time": "1주", "goal": "안정성 로드맵을 한 장으로 쓰고 다른 팀을 설득하는 문서를 만든다.", "resources": ["staffeng", "systems-performance"], "task": "앞 단계 결과로 '다음 두 분기 안정성 로드맵'(문제 순위·지표·출시 계획·되돌리기 조건) 한 쪽 문서를 쓰고, 기능 팀이 반대할 만한 점 세 개와 답을 붙인다."}
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 영역 시니어보다 약 10만 달러 높다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $295,250", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $345,040", "basis": "공고 · 2026년", "note": "같은 범위의 위 끝 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 글", "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [31]"},
+      {"label": "직원 중간값 총보상", "value": "연 $394,921", "basis": "공시 · 2025 회계연도", "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [32]"},
+      {"label": "같은 영역 Senior Software Engineer, App Performance", "value": "연 $195,780 ~ $242,100", "basis": "공고 · 2026년", "peer": true, "note": "같은 앱 성능 영역의 시니어, 경력 3년 이상 [2]"},
+      {"label": "같은 회사 Principal Software Engineer, Engine Systems", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026년", "peer": true, "note": "엔진 DataModel 수석 — 이 공고와 같은 범위 [4]"},
+      {"label": "같은 회사 Principal Frontend Software Engineer - Discovery", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026년", "peer": true, "note": "앱 화면 쪽 수석 — 같은 범위 [36]"},
+      {"label": "같은 회사 Principal Software Engineer, GPU Compute", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026년", "peer": true, "note": "한 단계 위 범위의 수석 [37]"},
+      {"label": "같은 회사 신입 소프트웨어 엔지니어(2027)", "value": "연 $153,000", "basis": "공고 · 2026년", "peer": true, "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [34]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [33]. 로블록스 수석 공고의 범위는 두 갈래($295,250~$345,040 과 $345,040~$399,420)로 보이고, 이 자리는 아래 갈래다 — 회사가 등급 기준을 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"},
+      {"name": "건강 측정", "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "주식 보상", "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"},
+      {"name": "생활비 계좌", "detail": "연 1,200달러"},
+      {"name": "휴대폰 지원", "detail": "연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [29]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [31]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [29]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [30]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
