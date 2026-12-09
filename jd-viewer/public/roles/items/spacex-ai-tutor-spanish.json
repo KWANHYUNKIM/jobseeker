@@ -1,0 +1,438 @@
+{
+  "id": "spacex-ai-tutor-spanish",
+  "company": "SpaceX",
+  "role": "AI 튜터 · 스페인어 음성·언어 (임시직)",
+  "team": "SpaceXSI · Human Data (AI Tutor) — Grok Voice 쪽",
+  "jobs": [
+    "ats-greenhouse:spacex:8946170002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Grok 이 스페인어를 **듣고(받아쓰기) 말하는(발음·억양)** 능력을 사람 귀로 다듬는 자리입니다. 음성 파일에 표시·판정을 달고, 영어 문구를 스페인어로 옮기고, 직접 깨끗한 음성 데이터를 만듭니다.[1]",
+    "env": "SpaceXSI(옛 xAI)의 Human Data 쪽 튜터이고, 그 데이터를 쓰는 곳은 같은 회사 Grok Voice 모델 팀입니다 — 그 팀은 실제 음성·합성 음성을 받아 주석을 달고 학습·평가하는 파이프라인을 만든다고 적었습니다.[3][6] xAI 는 Grok Voice Agent API(2025-12) 발표에서 스페인어 사람 평가 선호율 67.2%(상대 OpenAI Realtime 32.8%)를 내세웠습니다.[8]",
+    "oneline": "코드를 짜는 자리가 아니라 **스페인어 귀·입이 일인 원격 임시직(6개월, 시급 $35~$45)** 입니다. 개발자에게 이어지는 길은 이 데이터를 받아 쓰는 음성 모델·미디어 엔지니어 자리입니다.[1][6][7]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Annotate, label, and provide feedback on multilingual audio clips, voice recordings, and speech samples using proprietary tools",
+      "short": "회사 전용 화면에서 여러 언어가 섞인 음성 파일을 듣고 받아쓰기·꼬리표·판정을 단다.",
+      "why": "Grok Voice 모델 팀은 '실제 음성과 합성 음성을 받아 처리하고 **주석을 다는**' 대규모 데이터 파이프라인을 첫 업무로 적었습니다 — 학습과 평가가 믿을 만한 데이터를 받게 하려는 것입니다.[6] 받아쓰기 모델이 맞았는지 재는 기준(정답 전사)은 결국 사람이 만듭니다.[25] xAI 는 STT(받아쓰기) API 의 단어 오류율을 통화 9.3%·회의 10.9% 처럼 상황별로 발표했습니다 — 상황마다 따로 정답 데이터가 있어야 이런 숫자를 낼 수 있습니다.[9] {추론}",
+      "actually": {
+        "intro": "SpaceXSI 의 화면과 지침은 공개되지 않았습니다. 공개된 음성 데이터 작업으로 옮기면 보통 이런 일입니다.",
+        "items": [
+          "**받아쓰기(전사)** — 들리는 대로 적고, 모델이 먼저 적어 둔 초안의 틀린 낱말을 고친다. 고친 정도는 단어 오류율(WER)로 잰다.[25]",
+          "**말 더듬·채움말 표시** — 'eh', 'pues', 고쳐 말한 곳을 규칙대로 표시한다. 영어 대화 자료(Switchboard)는 채움말·담화 표지·다시 시작을 따로 표시하는 지침을 썼다.[15]",
+          "**구간·화자 나누기** — 누가 언제 말했는지 시각을 끊는다. xAI STT 는 단어별 시각·화자 구분을 기능으로 내세운다.[9]",
+          "**품질 판정** — 녹음이 쓸 만한지(잡음·끊김·잘못 읽음)를 고른다. Mozilla Common Voice 스페인어는 녹음 약 2,275시간 중 사람 검증을 통과한 것이 약 593시간이다.[16]",
+          "**합성 음성 점수** — 모델이 낸 스페인어 음성의 자연스러움을 1~5점으로 매긴다(MOS, 평균 의견 점수).[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "받아쓰기가 얼마나 틀렸나 — 단어 오류율(WER)",
+          "body": "정답 전사와 모델 전사를 낱말 단위로 맞춰, 바꾸고·빼고·더한 낱말 수를 정답 낱말 수로 나눕니다(가상 문장, 직접 돌린 출력). 채움말 'eh' 를 정답에 남길지 지울지 — 지침 한 줄 — 로 같은 모델 점수가 0.286 과 0.167 로 갈립니다.[25] {추론}",
+          "lang": "python",
+          "code": "def wer(ref, hyp):\n    r, h = ref.split(), hyp.split()\n    d = [[0] * (len(h) + 1) for _ in range(len(r) + 1)]\n    for i in range(len(r) + 1): d[i][0] = i\n    for j in range(len(h) + 1): d[0][j] = j\n    for i in range(1, len(r) + 1):\n        for j in range(1, len(h) + 1):\n            cost = 0 if r[i-1] == h[j-1] else 1\n            d[i][j] = min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + cost)\n    return d[len(r)][len(h)] / len(r)\n\nhyp = \"pues vamos a la plaza mañana\"            # 모델 전사\nprint(f\"WER {wer('eh pues vamos a la playa mañana', hyp):.3f}\")\nprint(f\"WER(채움말 지운 정답) {wer('pues vamos a la playa mañana', hyp):.3f}\")\n# WER 0.286\n# WER(채움말 지운 정답) 0.167"
+        }
+      ],
+      "how_far": "무엇을 어떻게 표시할지는 지침이 정하고, 튜터는 그 지침을 수천 건에 **똑같이** 적용합니다. 같은 팀 관리자 공고는 '되돌려 보낸 비율(send-back rate)'을 핵심 지표로 들었습니다 — 검수에서 반려되는 비율로 일을 잰다는 뜻입니다.[5]",
+      "refs": [5, 6, 9, 15, 16, 17, 25],
+      "study": ["slp3", "dysfluency", "common-voice", "grok-voice"]
+    },
+    {
+      "section": "task",
+      "quote": "Translate and localize text (UI copy, prompts, responses, and other content) from English into Spanish, with attention to accuracy, natural phrasing, and cultural fit",
+      "short": "앱 화면 문구·요청문·답을 영어에서 스페인어로, 뜻은 정확하고 말은 현지인처럼 옮긴다.",
+      "why": "Grok 은 Grok Bot·Grok Voice·X 같은 앱으로 전 세계 사람에게 나갑니다.[1] 스페인어는 모국어 화자 약 5억 2천만 명, 쓸 수 있는 사람까지 6억 3천만 명이 넘는 말이고[12] 지역마다 낱말·높임이 달라서, 직역하면 틀리지 않아도 어색합니다. Microsoft 도 스페인어 지침을 스페인·멕시코·미국·중립 넷으로 따로 냅니다.[13]",
+      "actually": {
+        "items": [
+          "**화면 문구(UI)** — 버튼·메뉴 글자는 칸이 좁다. 스페인어는 영어보다 길어지기 쉬워 줄임 규칙을 지침에서 찾는다(아래 예시).[13]",
+          "**높임(tú/usted)·지역 낱말** — 'ordenador'(스페인)와 'computadora'(중남미)처럼 대상 지역을 정하고 하나로 맞춘다.[13]",
+          "**단수·복수** — '메시지 1개/2개'처럼 수에 따라 꼴이 바뀌는 문장은 언어마다 규칙이 다르다. 스페인어 복수 규칙은 유니코드 CLDR 표에 있다.[28]",
+          "**요청문·답 옮기기** — 영어로 만든 평가 질문과 본보기 답을 옮겨, 스페인어로도 같은 시험을 칠 수 있게 한다 {추론}.",
+          "**규범 확인** — 맞춤법·문법 판단이 갈리면 스페인 왕립 학술원(RAE)의 범스페인어 의문 사전을 근거로 든다. Microsoft 스페인어 지침도 이 사전을 기준으로 삼는다.[13][27]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 버튼, 늘어나는 글자 — 그리고 수에 따라 바뀌는 문장",
+          "body": "흔한 UI 문구 넷을 옮기면 글자 수가 1.07~2.00배가 됩니다(직접 센 값). 아래쪽은 '새 메시지 n개' 를 수에 따라 바꾸는 가장 단순한 꼴입니다 — 스페인어는 1 만 단수이고 0 은 복수입니다.[28]",
+          "lang": "python",
+          "code": "pairs = [(\"Settings\", \"Configuración\"), (\"Sign in\", \"Iniciar sesión\"),\n         (\"Save\", \"Guardar\"), (\"Delete account\", \"Eliminar cuenta\")]\nfor en, es in pairs:\n    print(f\"{en!r:18}{len(en):3} -> {es!r:18}{len(es):3}  {len(es)/len(en):.2f}x\")\n\ndef msg(n):\n    return f\"{n} mensaje nuevo\" if n == 1 else f\"{n} mensajes nuevos\"\nfor n in (0, 1, 2):\n    print(msg(n))\n# 'Settings'          8 -> 'Configuración'    13  1.62x\n# 'Sign in'           7 -> 'Iniciar sesión'   14  2.00x\n# 'Save'              4 -> 'Guardar'           7  1.75x\n# 'Delete account'   14 -> 'Eliminar cuenta'  15  1.07x\n# 0 mensajes nuevos\n# 1 mensaje nuevo\n# 2 mensajes nuevos"
+        }
+      ],
+      "how_far": "어느 지역 스페인어를 기준으로 할지, 용어집은 무엇인지는 회사 지침이 정합니다 {추론}. 튜터는 그 기준을 지키고, 기준으로 풀리지 않는 문구를 표시해 올립니다. 공고는 방향을 **영어 → 스페인어** 하나로 적었습니다.[1]",
+      "refs": [1, 12, 13, 27, 28],
+      "study": ["ms-style-es", "dpd", "cldr-plural"]
+    },
+    {
+      "section": "task",
+      "quote": "Help produce clear, natural audio data that accurately captures linguistic and prosodic details such as intonation, rhythm, and accent",
+      "short": "억양·리듬·지역 말씨가 살아 있는 깨끗한 스페인어 녹음을 직접 만들거나 만드는 일을 돕는다.",
+      "why": "xAI 는 Grok Voice 가 '방언과 발음의 미묘한 차이를 정확히 잡는다'고 했고, 블라인드 사람 평가에서 **발음·말씨·운율(prosody)** 축으로 더 선호됐다고 발표했습니다.[8] TTS(음성 합성) API 는 [whisper]·[laugh]·<slow> 같은 표현 꼬리표를 받습니다.[9] 모델이 이런 소리를 내려면 그 소리가 담긴 본보기 녹음이 먼저 있어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**대본 읽기·대화 녹음** — 정해진 문장이나 상황극을 또렷하게, 그러나 책 읽듯 하지 않게 녹음한다 {추론}.",
+          "**운율 표시** — 문장 끝이 올라가는 의문문, 강세가 놓인 음절을 표시한다. 스페인어에는 억양을 적는 공개 표기법 Sp_ToBI 가 있다(높은 강세 H*·낮은 강세 L*·끝 경계음 같은 기호).[14]",
+          "**말씨 구분** — 마드리드·세비야·멕시코시티처럼 지역마다 억양이 다르다. Sp_ToBI 개정도 이 세 지역 말을 체계적으로 분석해 만들었다.[14]",
+          "**녹음 품질 확인** — 잡음·끊김·입소리를 Praat 같은 무료 음성 분석 도구로 파형·음높이 곡선을 띄워 확인한다.[29]"
+        ]
+      },
+      "how_far": "녹음 장비·대본·말씨 배분은 회사가 정합니다 {추론}. 공고 말투는 '만드는 일을 돕는다'라서 성우처럼 녹음만 하는 자리가 아니라 판정·받아쓰기와 섞인 일입니다.[1] xAI 는 2025년에도 전문 튜터에게 음성 녹음·영상 세션으로 데이터를 받겠다고 했습니다.[10]",
+      "refs": [1, 8, 9, 10, 14, 29],
+      "study": ["sp-tobi", "praat", "grok-voice"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with technical staff to refine annotation guidelines and tools for handling accents, background noise, speech variation, and multilingual audio",
+      "short": "말씨·잡음·말 바꿔 섞기처럼 지침이 애매한 경우를 모아 엔지니어와 규칙·도구를 고친다.",
+      "why": "같은 회사 Human Data 엔지니어 공고는 주석 작업 흐름과 라벨링 화면을 설계·개선하고 튜터 팀과 엔지니어 사이를 잇는 일을 적었습니다.[3] 관리자 공고도 주석 지침·분류 체계·품질 검수 절차를 계속 다듬는 일을 맡깁니다.[5] Grok Voice 는 대화 중간에 언어를 바꿔도 따라간다고 발표했습니다 — 한 녹음 안에 영어와 스페인어가 섞이는 경우를 어떻게 적을지가 지침에 있어야 합니다.[8] {추론}",
+      "actually": {
+        "items": [
+          "**섞어 말하기** — 'vamos al meeting' 처럼 스페인어 문장에 영어 낱말이 끼면 철자·언어 꼬리표를 어떻게 달지 정한다 {추론}.",
+          "**알아들을 수 없는 곳** — 잡음 때문에 안 들리는 낱말을 추측해 적을지, 표시만 할지 정한다. Switchboard 지침처럼 규칙이 있어야 사람마다 다르게 적지 않는다.[15]",
+          "**말씨와 오류 가르기** — 카리브 말씨에서 끝 's' 가 약해지는 것을 '잘못 말함'으로 표시하면 안 된다 {추론}.",
+          "**도구 피드백** — 구간 자르기·재생 속도 같은 화면의 반복 수고를 엔지니어에게 알린다.[3]"
+        ]
+      },
+      "how_far": "지침을 쓰고 정하는 것은 Human Data 엔지니어·매니저 몫이고[3][4], 튜터는 **구체적인 녹음 사례와 고칠 문장**을 들고 오는 쪽입니다 {추론}.",
+      "refs": [3, 4, 5, 8, 15],
+      "study": ["dysfluency", "slp3"]
+    },
+    {
+      "section": "task",
+      "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+      "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+      "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고'는 문구만이 아닙니다 — 2025년 9월 xAI 감원 때 통보 당일 시스템 접근이 끊겼다는 보도가 있습니다.[10]",
+      "how_far": "6개월 계약으로 계획하고, 지금 일을 그만두기 전에 연장 조건을 확인하는 편이 안전합니다. {추론}",
+      "refs": [1, 10]
+    },
+    {
+      "section": "task",
+      "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+      "short": "기간은 6개월. 연장·정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+      "why": "같은 시기 인문학·의학 등 다른 AI 튜터 공고도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][23]",
+      "refs": [2, 23]
+    },
+    {
+      "section": "task",
+      "quote": "LOCATION: Remote (United States, United Kingdom, Canada, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+      "short": "원격 근무, 미국·영국·캐나다·호주에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+      "why": "인문학 튜터 공고와 근무 국가가 같습니다.[2] 스페인·중남미에 사는 원어민은 이 목록에 없습니다 — 스페인어 튜터도 이 네 나라 거주자 가운데서 뽑습니다.[1] 두 주를 뺀 이유는 공고에 없습니다.",
+      "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficiency in Spanish at CEFR C1 level or higher",
+      "short": "스페인어가 유럽 언어 기준(CEFR) C1 이상 — 길고 어려운 글·말을 숨은 뜻까지 알아듣는 수준.",
+      "why": "CEFR 은 여섯 단계(A1~C2)이고, C1 은 길고 까다로운 글을 이해해 숨은 뜻을 알아채며, 말을 찾느라 머뭇거리지 않고 유창하게 표현하는 단계입니다.[11] 받아쓰기와 운율 판정은 말의 미묘한 차이를 들어야 하는 일입니다 {추론}.",
+      "how_far": "기본 요건은 C1, 우대는 원어민입니다.[1] 스페인어 C1 은 보통 Instituto Cervantes 의 DELE C1 같은 공인 시험으로 보이지만, 공고는 어떤 증빙을 받는지 적지 않았습니다.[1][26] {추론}",
+      "refs": [1, 11, 26],
+      "study": ["cefr", "dele-c1"]
+    },
+    {
+      "section": "qualification",
+      "quote": "English proficiency at CEFR B2 level or higher",
+      "short": "영어는 B2 이상 — 일 지침을 읽고 엔지니어와 막힘없이 의논할 정도면 된다.",
+      "why": "옮기는 방향이 영어 → 스페인어이고, 지침과 동료가 영어입니다.[1] B2 는 자기 분야의 기술적 토론을 포함해 복잡한 글의 요지를 이해하고, 원어민과 큰 무리 없이 대화하는 단계입니다.[11]",
+      "how_far": "우대는 영어 C1 입니다 — 영어 원문의 뉘앙스를 놓치지 않을수록 번역 판정이 나아지기 때문으로 보입니다.[1] {추론}",
+      "refs": [1, 11],
+      "study": ["cefr"]
+    },
+    {
+      "section": "qualification",
+      "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+      "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+      "why": "같은 시기의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2] 관리자·운영 분석가 공고가 '튜터 가동률(utilization)'을 지표로 든 것과 맞물립니다.[5][24]",
+      "how_far": "번역·통역·성우 일을 이어 가며 시간제로 하는 길이 열려 있다는 뜻입니다. 다만 우선순위는 전일입니다.[1]",
+      "refs": [1, 2, 5, 24]
+    },
+    {
+      "section": "qualification",
+      "quote": "We are unable to provide visa sponsorship",
+      "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+      "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 튜터 공고도 같습니다.[2]",
+      "refs": [2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to travel to a SpaceXSI site",
+      "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+      "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 음성 데이터는 녹음 환경이 품질을 좌우하므로 스튜디오 녹음·대면 교육 같은 일정이 있을 수 있습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+      "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR(국제 무기 거래 규정)는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[19]",
+      "how_far": "영국·캐나다·호주 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+      "refs": [2, 19]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·출신 국가·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+      "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[20]",
+      "refs": [20]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+      "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[21] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+      "refs": [21]
+    },
+    {
+      "section": "preference",
+      "quote": "Native proficiency in Spanish",
+      "short": "스페인어 원어민이면 우대 — 말씨·관용 표현·운율을 '감'으로 아는 사람.",
+      "why": "Grok Voice 가 내세운 평가 축이 발음·말씨·운율이고[8], 이것은 시험 점수보다 자라며 들은 귀가 더 잘 가리는 영역입니다 {추론}. 스페인어 모국어 화자의 80% 넘게가 중남미에 삽니다 — 원어민끼리도 말씨가 크게 다릅니다.[12]",
+      "how_far": "어느 나라 말씨인지 공고는 묻지 않았습니다.[1] 지원서에 내 말씨(예: 멕시코·카리브·스페인 북부)와 알아듣는 다른 말씨를 적어 두면 배치에 도움이 될 수 있습니다 {추론}.",
+      "refs": [1, 8, 12]
+    },
+    {
+      "section": "preference",
+      "quote": "English proficiency at CEFR C1 level or higher",
+      "short": "영어도 C1 이상이면 우대 — 영어 원문의 뉘앙스까지 읽어 옮길 수 있는 수준.",
+      "why": "번역 업무의 원문이 영어이고, 프롬프트·답의 말투(농담·완곡 표현)를 옮기려면 원문을 깊이 읽어야 합니다 {추론}. C1 은 숨은 뜻을 알아채는 단계입니다.[11]",
+      "refs": [11],
+      "study": ["cefr"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in one or more of the following areas:\nAdvanced transcription or audio annotation, with strong attention to accents, prosody, disfluencies, and variable recording quality",
+      "short": "말씨·운율·더듬은 말·나쁜 음질까지 놓치지 않고 받아 적거나 주석을 단 경험.",
+      "why": "주요업무 첫 줄(음성 주석)의 경력판입니다.[1] 대화체 음성에는 낱말 조각·끼어들기·미완성 문장·채움말이 많아서 일관된 규칙으로 적는 훈련이 따로 필요합니다.[15]",
+      "actually": {
+        "items": [
+          "**말 더듬·고쳐 말하기** — Switchboard 지침은 채움말, 편집 표현('I mean'), 담화 표지, 다시 시작을 각각 다른 기호로 적는다.[15]",
+          "**나쁜 음질** — 전화·회의 녹음은 깨끗한 녹음보다 받아쓰기가 어렵다. xAI 도 STT 오류율을 영상·팟캐스트 2.4%, 회의 10.9% 로 따로 발표했다.[9]",
+          "**운율** — 억양 기호(Sp_ToBI)로 의문·강조를 적어 본 경험.[14]"
+        ]
+      },
+      "how_far": "다섯 줄(이 줄 포함) 가운데 **하나 이상**이면 됩니다.[1] 전문 받아쓰기·자막 작업 경력이 가장 바로 맞는 칸입니다 {추론}.",
+      "refs": [1, 9, 14, 15],
+      "study": ["dysfluency", "sp-tobi", "slp3"]
+    },
+    {
+      "section": "preference",
+      "quote": "Translation or localization work (especially UI, product copy, or conversational text) between English and Spanish",
+      "short": "영어↔스페인어 번역·현지화, 특히 앱 화면 문구·제품 글·대화체를 옮겨 본 경험.",
+      "why": "주요업무 둘째 줄(UI 문구·프롬프트·답 번역)의 경력판입니다.[1] 대화체를 따로 적은 것은 Grok 이 대화하는 제품이기 때문으로 보입니다 {추론}.",
+      "how_far": "개발자가 가장 쉽게 채울 수 있는 칸입니다 — 오픈소스 앱의 스페인어 번역 파일에 기여하고, Microsoft 스페인어 지침[13]의 규칙을 근거로 고친 이력을 남기면 됩니다 {추론}.",
+      "refs": [1, 13],
+      "study": ["ms-style-es", "cldr-plural", "dpd"]
+    },
+    {
+      "section": "preference",
+      "quote": "Voice recording, voice acting, podcasting, or related audio production that demonstrates clear delivery and attention to sound quality",
+      "short": "성우·녹음·팟캐스트처럼 또렷하게 말하고 소리 품질까지 챙겨 본 경험.",
+      "why": "주요업무 셋째 줄(깨끗하고 자연스러운 음성 데이터 만들기)의 경력판입니다.[1] 합성 음성 품질은 사람이 듣고 1~5점으로 매기는 MOS 로 재는 경우가 많고, 같은 회사 미디어 엔지니어 공고도 통화 품질 지표로 MOS 를 들었습니다.[7][17]",
+      "how_far": "녹음 장비보다 '또렷한 전달'과 '음질에 대한 주의'를 봅니다.[1] 공개된 내 녹음(팟캐스트 회차·낭독)이 있으면 증빙이 됩니다 {추론}.",
+      "refs": [1, 7, 17],
+      "study": ["praat"]
+    },
+    {
+      "section": "preference",
+      "quote": "Background in linguistics, phonetics, speech sciences, or hands-on work with speech/audio datasets and AI training data",
+      "short": "언어학·음성학·음성과학 전공, 또는 음성 데이터셋·AI 학습 데이터를 직접 다뤄 본 경험.",
+      "why": "이 칸이 개발자·데이터 쪽 사람에게 열린 문입니다. Grok Voice 모델 팀은 음성 데이터를 받아 주석·학습·평가까지 하는 파이프라인을 만들고[6], 튜터 데이터는 그 파이프라인의 입력입니다.[3]",
+      "actually": {
+        "items": [
+          "**공개 음성 데이터셋 다루기** — Common Voice 스페인어처럼 화자·검증 표시가 붙은 자료를 내려받아 걸러 본다.[16]",
+          "**받아쓰기 평가** — 모델 전사와 정답 전사로 WER 을 재 본다(위 첫 줄 예시).[25]",
+          "**사람 판정 → 학습 신호** — 사람이 고른 '더 나은 답'이 보상 모델·강화학습으로 들어가는 흐름. Grok Voice 모델 팀도 지도 미세조정과 강화학습을 돌리는 시스템을 만든다고 적었다.[6][18]"
+        ]
+      },
+      "how_far": "튜터 자리에서 코드를 쓸 일은 없습니다. 다만 데이터가 어디로 가는지 알면 지침이 왜 그렇게 생겼는지 이해되고, 나중에 Human Data 엔지니어·음성 모델 엔지니어 자리로 옮길 발판이 될 수 있습니다.[3][6] {추론}",
+      "refs": [3, 6, 16, 18, 25],
+      "study": ["slp3", "common-voice", "hf-rlhf", "instructgpt"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "미국·영국·캐나다·호주에서 일할 자격이 있는 스페인어 원어민 번역가·자막가·성우[1]",
+      "같은 규칙을 수백 번 똑같이 적용하는 꼼꼼함이 있는 사람 — 반려율로 일을 잰다[5]",
+      "언어학·음성 데이터 경험이 있어, 나중에 음성 모델·Human Data 엔지니어 쪽으로 옮기고 싶은 사람[3][6] {추론}"
+    ],
+    "hard": [
+      "6개월 임시직이고 '짧은 예고로 바뀔 수 있다' — 2025년에 실제로 하룻밤 감원이 있었다[1][10]",
+      "한국·스페인·중남미 거주자는 근무 국가 목록에 없다[1]",
+      "시급 $35~$45 로 같은 회차 의학·과학 튜터보다 낮다[1][23]",
+      "코드를 짜는 자리가 아니다 — 개발 경력은 '음성 데이터·AI 학습 데이터' 칸으로만 인정된다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "이 녹음(잡음 섞인 대화)을 받아 적어 보세요. 안 들린 곳·고쳐 말한 곳은 어떻게 표시했나요?",
+      "a": "음성 주석 업무와 받아쓰기 우대 줄.[1][15]"
+    },
+    {
+      "q": "영어 버튼 문구 'Sign in' 을 스페인어로 옮기되 칸에 8글자밖에 안 들어갑니다. 어떻게 하겠어요?",
+      "a": "UI 문구 현지화와 지역별 지침.[1][13]"
+    },
+    {
+      "q": "멕시코 사용자와 스페인 사용자에게 같은 답을 보여야 합니다. 어느 낱말·높임을 고르나요?",
+      "a": "'문화적으로 맞게' 옮기기와 스페인어 변이.[1][12][13]"
+    },
+    {
+      "q": "같은 문장을 의문문과 평서문으로 읽어 보고, 억양이 어디서 갈리는지 설명해 보세요.",
+      "a": "운율·억양을 담은 음성 데이터 만들기.[1][14]"
+    },
+    {
+      "q": "동료와 '채움말을 적을지'로 판정이 자꾸 갈립니다. 지침에 어떤 문장을 제안하겠어요?",
+      "a": "지침 다듬기 업무 — 그 한 줄이 오류율 숫자를 바꾼다.[1][5][25]"
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 시급 **$35~$45**(기본급) — 전일(주 40시간) 연 환산 약 **$72,800~$93,600**. 같은 팀 글쓰기 튜터($35~$75)·의학 튜터($45~$100)보다 상한이 낮고, 이 데이터를 쓰는 음성 모델 엔지니어(연 $160,000~)와는 거리가 크다",
+    "rows": [
+      {
+        "label": "공고 표기 시급(하한)",
+        "value": "$35/시간 (연 환산 $72,800)",
+        "amount": 10010,
+        "basis": "공고 · 2026년",
+        "note": "이 공고의 '보상과 복리후생' 문단 [1]. 연 환산은 주 40시간 × 52주로 우리가 계산했고, 막대는 1달러 1,375원으로 바꾼 길이(약 1억 10만원)"
+      },
+      {
+        "label": "공고 표기 시급(상한)",
+        "value": "$45/시간 (연 환산 $93,600)",
+        "amount": 12870,
+        "basis": "공고 · 2026년",
+        "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식(약 1억 2,870만원)"
+      },
+      {
+        "label": "같은 회차 의학 AI 튜터",
+        "value": "$45~$100/시간",
+        "amount": 28600,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 6개월 임시직. 막대는 상한의 연 환산 [23]"
+      },
+      {
+        "label": "같은 회사 Model Engineer, Voice",
+        "value": "연 $160,000~$250,000",
+        "amount": 22000,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "이 데이터로 Grok Voice 를 학습·평가하는 정규직 엔지니어. 막대는 하한 [6]"
+      },
+      {
+        "label": "같은 회사 Human Data Engineer",
+        "value": "연 $144,000~$220,000",
+        "amount": 19800,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "주석 도구·데이터 품질을 만드는 정규직 엔지니어. 막대는 하한 [3]"
+      }
+    ],
+    "how": "공고 금액은 시급 기본급이고, 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. 같은 회차 언어 튜터 공고(중국어·아이슬란드어 등)도 같은 문구로 올라왔다. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-03 수집) [1]. 같은 회차 인문학 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+  },
+  "location": {
+    "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+    "address": "1 Rocket Road, Starbase, TX 78521, USA",
+    "postal": "78521",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+    "note": "근무는 원격(미국·영국·캐나다·호주, 미국 와이오밍·일리노이 제외)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [22], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+  },
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · AI Tutor, Spanish - Temporary", "url": "https://boards.greenhouse.io/spacex/jobs/8946170002", "kind": "posting", "date": "2026-12-03 수집", "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $35~$45·복리후생). 2026-12-10 공개 API 에서는 내려가 있었다"},
+    {"n": 2, "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary", "url": "https://boards.greenhouse.io/spacex/jobs/8946343002", "kind": "posting", "date": "2026-12-01 게시", "note": "2026-12-10 공개 API 로 확인 — 같은 근무 조건(6개월·원격 4개국·와이오밍/일리노이 제외)·복리후생"},
+    {"n": 3, "title": "SpaceX 채용 · Human Data Engineer", "url": "https://boards.greenhouse.io/spacex/jobs/8946162002", "kind": "posting", "date": "2026-11-30 게시", "note": "주석 작업 흐름·라벨링 화면 설계, 튜터 팀과 엔지니어 사이 연결 · 기본급 $144,000~$220,000"},
+    {"n": 4, "title": "SpaceX 채용 · Human Data Manager", "url": "https://boards.greenhouse.io/spacex/jobs/8946164002", "kind": "posting", "date": "2026-11-30 게시", "note": "모델 팀 요구를 데이터 프로젝트로, 튜터링/Human Data 팀과 연결"},
+    {"n": 5, "title": "SpaceX 채용 · Manager, Human Data Operations", "url": "https://boards.greenhouse.io/spacex/jobs/8967738002", "kind": "posting", "date": "2026-12-03 게시", "note": "AI 튜터 관리, 주석 지침·분류 체계·품질 검수, KPI(send-back rate·tutor utilization)"},
+    {"n": 6, "title": "SpaceX 채용 · Model Engineer, Voice", "url": "https://boards.greenhouse.io/spacex/jobs/8946307002", "kind": "posting", "date": "2026-11-30 게시", "note": "2026-12-10 공개 API 로 확인 — Grok Voice 모델 팀: 실제·합성 음성 수집·처리·주석 파이프라인, JAX/PyTorch 로 SFT·RL, 정확도·음질·지연 자동 평가 · 기본급 $160,000~$250,000"},
+    {"n": 7, "title": "SpaceX 채용 · Sr. Software Engineer, Voice and Media Infrastructure", "url": "https://boards.greenhouse.io/spacex/jobs/8966458002", "kind": "posting", "date": "2026-11-30 게시", "note": "2026-12-10 공개 API 로 확인 — 실시간 자막·통역·잡음 제거 같은 AI 기능, 통화 품질 지표(지연·지터·손실·MOS) · 기본급 $180,000~$330,000"},
+    {"n": 8, "title": "SpaceXSI(xAI) · Grok Voice Agent API", "url": "https://x.ai/news/grok-voice-agent-api", "kind": "company", "date": "2025-12-17", "note": "수십 개 언어, 방언·발음 차이 포착, 대화 중 언어 전환, 블라인드 사람 평가에서 발음·말씨·운율 선호, 언어별 선호율(스페인어 67.2% 대 32.8%), 첫 음성까지 평균 1초 미만"},
+    {"n": 9, "title": "SpaceXSI(xAI) · Grok Speech to Text and Text to Speech APIs", "url": "https://x.ai/news/grok-stt-and-tts-apis", "kind": "company", "date": "2026-04-17", "note": "STT 단어 오류율(전체 6.9%·영상/팟캐스트 2.4%·회의 10.9%·전화 9.3%), 단어 시각·화자 구분, TTS 표현 꼬리표([laugh]·[sigh]·[whisper]·<slow>·<pause>)"},
+    {"n": 10, "title": "Engadget · xAI reportedly laid off at least 500 AI tutors working on Grok", "url": "https://www.engadget.com/ai/xai-reportedly-laid-off-at-least-500-ai-tutors-working-on-grok-130059624.html", "kind": "news", "date": "2025-09-13", "note": "Business Insider 보도 인용 — 당일 접근 차단, '전문 튜터 10배', 음성·영상 세션 데이터"},
+    {"n": 11, "title": "Council of Europe · CEFR Global scale (Common Reference Levels)", "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale", "kind": "reference", "note": "A1~C2 여섯 단계 정의(B2·C1)"},
+    {"n": 12, "title": "Instituto Cervantes · El español en el mundo 2025 (Anuario)", "url": "https://cvc.cervantes.es/lengua/anuario/anuario_25/elm/p01.htm", "kind": "reference", "date": "2025-10", "note": "모국어 화자 약 5억 2천만 명, 잠재 화자 6억 3천만 명 이상. 모국어 화자 80% 넘게 중남미(보도 인용)"},
+    {"n": 13, "title": "Microsoft · Localization style guides (스페인어: 스페인·멕시코·미국·중립)", "url": "https://learn.microsoft.com/en-us/globalization/reference/microsoft-style-guides", "kind": "reference", "note": "다른 회사의 공개 현지화 지침 — 지역별 스페인어 판, RAE 범스페인어 의문 사전을 규범 기준으로 삼음"},
+    {"n": 14, "title": "Universitat Pompeu Fabra · Sp_ToBI training", "url": "https://sp-tobi.upf.edu", "kind": "reference", "note": "스페인어 억양 표기법 — Estebas-Vilaplana & Prieto 개정(마드리드·세비야·멕시코시티 분석), 강세 L*·H* 와 경계음"},
+    {"n": 15, "title": "Meteer et al. (rev. Taylor) · Dysfluency Annotation Stylebook for the Switchboard Corpus", "url": "https://www.cs.brandeis.edu/~cs140b/CS140b_docs/DyfluencyGuide.pdf", "kind": "reference", "date": "1995", "note": "대화 음성의 채움말·편집 표현·담화 표지·다시 시작 표시 규칙"},
+    {"n": 16, "title": "Mozilla Data Collective · Common Voice Scripted Speech 25.0 - Spanish", "url": "https://datacollective.mozillafoundation.org/datasets/cmn4z1n52000knv07h01532dd", "kind": "reference", "date": "2026-03-24", "note": "녹음 약 2,275시간 중 검증 약 593시간, 화자 약 26,900명"},
+    {"n": 17, "title": "ITU-T P.800 · Methods for subjective determination of transmission quality", "url": "https://www.itu.int/rec/T-REC-P.800", "kind": "reference", "note": "사람이 듣고 매기는 5단계 평가(MOS)의 표준"},
+    {"n": 18, "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)", "url": "https://arxiv.org/abs/2203.02155", "kind": "reference", "date": "2022-03", "note": "다른 회사(OpenAI) 공개 연구 — 사람 시연·순위 → SFT·보상 모델·RLHF"},
+    {"n": 19, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference"},
+    {"n": 20, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 21, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 22, "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412", "kind": "company", "date": "2026-12 조회", "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"},
+    {"n": 23, "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary (같은 회차의 다른 AI 튜터 공고)", "url": "https://boards.greenhouse.io/spacex/jobs/8962949002", "kind": "posting", "date": "2026-12-01~03 수집", "note": "우리가 수집한 원문 — 의학 $45~$100, 모두 6개월 임시직. 2026-12-10 공개 API 에서는 내려가 있었다"},
+    {"n": 24, "title": "SpaceX 채용 · Business Operations Analyst (Human Data)", "url": "https://boards.greenhouse.io/spacex/jobs/8967351002", "kind": "posting", "date": "2026-12-03 게시", "note": "Human Data 운영 지표(가동률·품질·처리량)"},
+    {"n": 25, "title": "Jurafsky & Martin · Speech and Language Processing (3rd ed. draft)", "url": "https://web.stanford.edu/~jurafsky/slp3/", "kind": "reference", "note": "음성 인식 장 — 단어 오류율(WER)을 바꾸기·빼기·더하기 수 ÷ 정답 낱말 수로 정의"},
+    {"n": 26, "title": "Instituto Cervantes · Guía del examen DELE C1 (2024)", "url": "https://examenes.cervantes.es/sites/default/files/Guia_examen_dele_c1_2024.pdf", "kind": "reference", "date": "2024", "note": "스페인어 공인 시험 DELE C1 의 구성(2024년 4월 회차부터 새 모형)"},
+    {"n": 27, "title": "RAE · Diccionario panhispánico de dudas", "url": "https://www.rae.es/dpd/", "kind": "reference", "note": "스페인 왕립 학술원·스페인어 학술원 연합의 맞춤법·용법 판단 사전"},
+    {"n": 28, "title": "Unicode CLDR · Language Plural Rules", "url": "https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html", "kind": "reference", "note": "언어별 단수·복수 규칙 표(스페인어 one/many/other)"},
+    {"n": 29, "title": "Praat: doing phonetics by computer", "url": "https://www.fon.hum.uva.nl/praat/", "kind": "reference", "note": "Boersma & Weenink(암스테르담대) 무료 음성 분석 도구 — 파형·음높이 곡선·주석 층"}
+  ],
+  "caveat": "이 공고는 2026-12-03 에 수집한 원문으로 썼고, 2026-12-10 공개 API 에서는 내려가 있었다(같은 회차 인문학 튜터·Grok Voice 모델 엔지니어 공고는 남아 있음). SpaceXSI 의 음성 주석 화면·지침·검수 기준은 공개되지 않아, 같은 회사 Human Data·Voice 공고와 xAI 의 Grok Voice 발표 두 편, 공개 표준·연구(Switchboard 지침·Sp_ToBI·Common Voice·ITU-T P.800·Microsoft 현지화 지침)로 '보통 이런 일'을 보였다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 연 환산·원화 막대(1달러 1,375원)와 예시의 글자 수·WER 은 우리가 계산한 값이고, 예시 문장은 가상이다. 2026-12-10 기준.",
+  "resources": [
+    {"id": "grok-voice", "title": "Grok Voice Agent API", "by": "SpaceXSI(xAI) · 2025-12", "kind": "doc", "url": "https://x.ai/news/grok-voice-agent-api", "lang": "en", "free": true, "level": "입문", "why": "회사가 Grok 음성을 무엇(발음·말씨·운율, 언어별 선호율)으로 재는지 직접 쓴 글. 이 자리의 판정 기준이 어디를 향하는지 감을 준다."},
+    {"id": "slp3", "title": "Speech and Language Processing (3rd ed. draft)", "by": "Dan Jurafsky · James H. Martin", "kind": "book", "url": "https://web.stanford.edu/~jurafsky/slp3/", "lang": "en", "free": true, "level": "실무", "why": "음성 인식·음성학 장에서 받아쓰기가 어떻게 평가되는지(WER)와 음소·운율의 기초를 잡는다. 음성 데이터 경험 우대 줄의 바탕."},
+    {"id": "dysfluency", "title": "Dysfluency Annotation Stylebook for the Switchboard Corpus", "by": "Meteer et al. · rev. Ann Taylor · 1995", "kind": "doc", "url": "https://www.cs.brandeis.edu/~cs140b/CS140b_docs/DyfluencyGuide.pdf", "lang": "en", "free": true, "level": "실무", "why": "말 더듬·채움말·고쳐 말하기를 일관되게 적는 공개 지침의 고전. '주석 지침'이 실제로 어떻게 생겼는지 한 벌 통째로 본다."},
+    {"id": "sp-tobi", "title": "Sp_ToBI training", "by": "Universitat Pompeu Fabra", "kind": "course", "url": "https://sp-tobi.upf.edu", "lang": "en", "free": true, "level": "심화", "why": "스페인어 억양을 기호로 적는 법을 녹음 예제로 익힌다. 운율·억양을 담는 데이터 업무와 받아쓰기 우대 줄을 위해."},
+    {"id": "praat", "title": "Praat", "by": "Paul Boersma · David Weenink", "kind": "doc", "url": "https://www.fon.hum.uva.nl/praat/", "lang": "en", "free": true, "level": "입문", "why": "녹음의 파형·음높이 곡선을 띄우고 구간에 주석을 다는 무료 도구. 억양·음질을 '귀'가 아니라 그림으로 확인하는 연습."},
+    {"id": "common-voice", "title": "Common Voice Scripted Speech - Spanish", "by": "Mozilla Foundation", "kind": "doc", "url": "https://datacollective.mozillafoundation.org/datasets/cmn4z1n52000knv07h01532dd", "lang": "es", "free": true, "level": "실무", "why": "화자·검증 표시가 붙은 공개 스페인어 음성. 내려받아 받아쓰기·품질 판정을 직접 해 보는 연습 재료."},
+    {"id": "ms-style-es", "title": "Microsoft Localization Style Guides (Spanish)", "by": "Microsoft", "kind": "doc", "url": "https://learn.microsoft.com/en-us/globalization/reference/microsoft-style-guides", "lang": "es", "free": true, "level": "실무", "why": "스페인·멕시코·미국·중립 스페인어 지침을 견줘 보면 UI 문구 현지화에서 무엇을 지역마다 다르게 하는지 보인다."},
+    {"id": "dpd", "title": "Diccionario panhispánico de dudas", "by": "Real Academia Española · ASALE", "kind": "doc", "url": "https://www.rae.es/dpd/", "lang": "es", "free": true, "level": "실무", "why": "번역 판정이 갈릴 때 근거로 드는 규범 사전. '어색하다' 대신 규칙을 대는 습관."},
+    {"id": "cldr-plural", "title": "Unicode CLDR Language Plural Rules", "by": "Unicode Consortium", "kind": "doc", "url": "https://www.unicode.org/cldr/charts/latest/supplemental/language_plural_rules.html", "lang": "en", "free": true, "level": "입문", "why": "수에 따라 바뀌는 문장을 앱이 어떻게 고르는지. UI 번역에서 개발자와 말이 통하게 해 준다."},
+    {"id": "cefr", "title": "CEFR Common Reference Levels: global scale", "by": "Council of Europe", "kind": "doc", "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale", "lang": "en", "free": true, "level": "입문", "why": "자격요건의 C1·B2 가 무엇을 할 수 있는 단계인지 원문 정의로 확인."},
+    {"id": "dele-c1", "title": "Guía del examen DELE C1", "by": "Instituto Cervantes · 2024", "kind": "doc", "url": "https://examenes.cervantes.es/sites/default/files/Guia_examen_dele_c1_2024.pdf", "lang": "es", "free": true, "level": "실무", "why": "원어민이 아니라면 스페인어 C1 을 증명하는 대표 시험의 구성. 듣기·중개(mediación) 과제가 이 일과 닮았다."},
+    {"id": "hf-rlhf", "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)", "by": "Hugging Face 블로그 · 2022", "kind": "doc", "url": "https://huggingface.co/blog/rlhf", "lang": "en", "free": true, "level": "입문", "why": "사람 판정 → 보상 모델 → 강화학습 흐름을 그림으로. '내 판정이 모델 어디로 가나'를 처음 잡기 좋다."},
+    {"id": "instructgpt", "title": "Training language models to follow instructions with human feedback", "by": "Ouyang et al. · OpenAI · 2022", "kind": "doc", "url": "https://arxiv.org/abs/2203.02155", "lang": "en", "free": true, "level": "심화", "why": "사람이 만든 본보기·순위가 학습으로 이어지는 원전. 주석자 선발·지침 부록이 튜터 일과 가깝다."}
+  ],
+  "study_path": [
+    {
+      "title": "이 데이터가 어디로 가나",
+      "time": "1주",
+      "goal": "받아쓰기·판정·녹음이 Grok Voice 의 학습·평가로 이어지는 흐름을 그림 한 장으로 설명할 수 있다.",
+      "task": "Grok Voice 발표와 RLHF 그림 글을 읽고 '튜터 주석 → 정답 전사·선호 판정 → 모델 학습·평가' 흐름도를 그린다. 위 WER 예시를 내 문장 세 개로 바꿔 돌려 본다.",
+      "resources": ["grok-voice", "hf-rlhf", "slp3"]
+    },
+    {
+      "title": "지침대로 받아 적기",
+      "time": "2주",
+      "goal": "대화 녹음을 채움말·고쳐 말하기·안 들림 표시까지 규칙대로 받아 적을 수 있다.",
+      "task": "Common Voice 스페인어에서 녹음 30개를 받아 Switchboard 지침을 스페인어에 맞게 고친 내 규칙 한 쪽을 만들고, 그 규칙으로 받아 적는다. 한 주 뒤 같은 녹음을 다시 적어 내 일치도를 센다.",
+      "resources": ["common-voice", "dysfluency", "praat"]
+    },
+    {
+      "title": "억양과 말씨 보기",
+      "time": "2~3주",
+      "goal": "의문·강조·지역 말씨의 차이를 음높이 곡선과 Sp_ToBI 기호로 가리킬 수 있다.",
+      "task": "같은 문장을 평서·의문·강조로 직접 녹음해 Praat 으로 음높이 곡선을 띄우고, Sp_ToBI 기호를 달아 세 장을 나란히 놓는다.",
+      "resources": ["sp-tobi", "praat", "slp3"]
+    },
+    {
+      "title": "UI 문구 현지화",
+      "time": "2주",
+      "goal": "영어 앱 문구를 지역 지침에 맞춰 옮기고, 고친 곳마다 근거 규칙을 댈 수 있다.",
+      "task": "가상의 앱 화면 문구 40줄을 멕시코·스페인 지침 두 벌로 옮기고, 다르게 옮긴 곳을 '원문 → 멕시코 → 스페인 → 근거' 표로 만든다. 수가 들어가는 문장은 CLDR 규칙으로 꼴을 나눈다.",
+      "resources": ["ms-style-es", "dpd", "cldr-plural"]
+    },
+    {
+      "title": "증빙 갖추기",
+      "time": "계속",
+      "goal": "C1 이상 실력과 음성·번역 실적을 남이 확인할 수 있게 해 둔다.",
+      "task": "원어민이 아니면 DELE C1 구성을 보고 듣기·중개 과제로 연습한다. 오픈소스 앱의 스페인어 번역에 기여하고 기여 링크를 정리한다.",
+      "resources": ["cefr", "dele-c1", "ms-style-es", "instructgpt"]
+    }
+  ]
+}
