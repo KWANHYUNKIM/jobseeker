@@ -1,0 +1,931 @@
+{
+ "id": "roblox-engine-systems-data-model-principal",
+ "company": "Roblox",
+ "role": "Principal Software Engineer, Engine Systems",
+ "team": "Game Engine · Engine DataModel 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8227830"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 엔진의 뼈대인 **데이터 모델**(게임 속 모든 물체를 부모·자식 나무로 담는 구조 — 다른 3D 엔진의 장면 그래프와 같은 것)의 핵심 자료구조와, 그 나무를 Luau 스크립트에 보여 주는 **C++ 리플렉션 바인딩**, 그리고 나무를 파일로 저장·불러오는 **직렬화**를 맡는 수석 자리입니다.[1]",
+  "env": "엔진은 C++, 게임 스크립트는 Luau(로블록스가 Lua 5.1 을 고쳐 만든 오픈소스 언어)입니다.[16] 같은 빌드가 iOS·안드로이드·PC·맥·Xbox·PlayStation·Meta Quest 와 서버에서 돕니다.[8] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "같은 팀의 'Engine Tools' 수석이 **바인딩을 만들어 내는 도구** 쪽이라면, 이 자리는 **데이터 모델 자체 — 객체 나무·속성 저장·직렬화가 모든 게임·모든 기기에서 빠르게** 도는 쪽입니다.[1][2] 시스템 C++ 와 '이 문법 한 줄이 CPU 에서 얼마인가'가 일의 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop engine code that performs well for all user-created games on the Roblox platform.",
+   "short": "누가 만든 게임이든 — 물체 16만 개짜리든 — 데이터 모델 코드가 느려지지 않게 만드는 일.",
+   "why": "로블록스 게임은 사용자가 만들고, 엔진은 미리 구워 둘(pre-baking) 수 없는 **범용 시뮬레이터**라서 어떤 게임이 들어올지 모르는 채로 빨라야 한다고 엔진 리더들이 설명했습니다.[8] 데이터 모델은 장소(place)의 진실의 원천이고 모든 물체가 Instance 를 상속하므로[10], 여기 코드가 느리면 모든 게임이 같이 느려집니다.{추론}",
+   "actually": {
+    "intro": "회사가 공개한 숫자로 보면 '모든 게임에서 빠르다'는 이런 일입니다.",
+    "items": [
+     "**인스턴스 수** — 한 공개 장면은 클라이언트 데이터 모델에 인스턴스(물체 하나하나)가 **15만 9,745개** 있었고, 스트리밍·SLIM 으로 9만 2,536개까지 줄였다.[14]",
+     "**스크립트 ↔ C++ 경계** — `part:IsA(\"BasePart\")` 100만 번이 0.785초 → 0.492초. 메서드를 찾고 부르는 두 번의 C++ 진입을 한 번(`__namecall`)으로 합쳐서다.[6]",
+     "**메모리 할당** — 기기마다 다른 운영체제 할당기 위에 로블록스 전용 할당기를 얹어 크래시율·프레임·끊김(jitter)이 좋아졌다고 했다.[8]",
+     "**병렬** — 스크립트 쪽 Parallel Luau 는 병렬 단계에서 인스턴스를 고치지 못하게 막는다 — 데이터 모델이 여러 스레드에서 어떻게 읽히는지가 이 팀 설계에 걸린다.[11]"
+    ]
+   },
+   "how_far": "어떤 기능을 만들지는 제품·엔진 리더가 정합니다. 이 자리는 **데이터 모델 핵심 자료구조가 최악의 게임에서도 버티도록** 설계하고, 프로파일러로 증명하는 데까지 맡습니다.{추론} 로블록스 MicroProfiler 는 CPU 구간에 할당을 겹쳐 보여 주고 안드로이드·iOS 에서도 잡을 수 있습니다.[18]",
+   "refs": [
+    6,
+    8,
+    10,
+    11,
+    14,
+    18
+   ],
+   "study": [
+    "techtalk26",
+    "gpp-locality",
+    "parallel-luau"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the core systems and data structures used in the Roblox engine, working with other teams to find universal solutions.",
+   "short": "엔진 여러 팀이 같이 쓰는 객체 나무·속성·이벤트·직렬화 구조를 '한 가지 방법'으로 만드는 일.",
+   "why": "공고는 이 팀이 데이터 모델을 만드는 핵심 구조, Luau API 의 바탕인 **C++ 리플렉션 바인딩**(그리고 그것을 만드는 자체 코드 생성 도구), **데이터 모델 직렬화**를 맡는다고 적었습니다.[1] 엔진 리더들은 아바타·자동차·나무를 같은 코드 경로로 모아 '한 번 최적화하면 모두 빨라지게' 하는 방향을 설명했습니다 — 'universal solutions' 가 이 뜻입니다.[8]",
+   "actually": {
+    "items": [
+     "**객체 나무** — 물체가 부모·자식으로 매달리고(`Parent`·`GetChildren`), 바뀌면 이벤트(`ChildAdded`·`AncestryChanged`)가 난다. 어떤 그릇(ReplicatedStorage 등)은 클라이언트로 복제되고 어떤 것은 안 된다.[10]",
+     "**리플렉션** — 클래스·속성·메서드·이벤트의 이름과 타입, 직렬화 여부, 보안 등급. 로블록스는 이 정보를 Luau 에서 읽는 ReflectionService 를 2025-11 에 내놨고, 엔진과 **같은 리플렉션 함수**를 쓴다고 답했다.[9]",
+     "**직렬화(이진 형식)** — 2013년 로블록스는 XML 장소 파일을 **속성 단위로 값을 모아 쓰는** 이진 형식 + LZ4 압축으로 바꿔 크기를 약 100분의 1, 읽기·쓰기를 5~10배 빠르게 했다. 부품 5만 개 시험 장소가 230MB → 600KB, 저장 20초 → 0.5초.[19]",
+     "**파일 안의 덩어리** — 커뮤니티가 정리한 명세로는 클래스별 인스턴스(INST), 클래스×속성별 값(PROP), 부모 관계(PRNT) 덩어리로 나뉘고, 정수는 지그재그 변환 후 바이트를 끼워 넣어(interleave) 압축이 잘 되게 한다. 덩어리마다 LZ4 나 ZSTD 로 압축한다.[20]",
+     "**다른 팀과의 접점** — 복제(Replication) 팀은 서버·클라이언트 데이터 동기화와 기기별 CPU·메모리 균형을 맡는다.[4] 새 복제 시스템은 속성 갱신의 순서 보장을 없앴고[13], 서버 권한 기능 글은 관련 시스템으로 물리·네트워킹·데이터 모델·스트리밍을 함께 꼽았다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "왜 '속성 단위'로 모으면 압축이 잘 되나 (직접 돌린 출력)",
+     "body": "같은 클래스 Part 5,000개의 Anchored(참/거짓)와 작은 정수 좌표를 두 방식으로 쓰고 zlib 로 압축했습니다. 원본 크기는 같은데 열로 모으고 지그재그·끼워 넣기를 하면 더 작아집니다 — 2013년 글[19]과 명세[20]의 원리를 작게 흉내 낸 것이고, 실제 엔진 코드가 이렇다는 뜻은 아닙니다 {추론}.",
+     "lang": "python",
+     "code": "import random, struct, zlib\nrandom.seed(1)\nN = 5000\nanch = [random.random() < 0.9 for _ in range(N)]\nxs   = [random.randint(-200, 200) for _ in range(N)]\n\nrow = b\"\".join(struct.pack(\"<?i\", a, x) for a, x in zip(anch, xs))  # 물체 단위\n\ndef zigzag(x): return 2*x if x >= 0 else 2*(-x) - 1\nzz = [struct.pack(\">I\", zigzag(x)) for x in xs]\ninter = bytes(b[i] for i in range(4) for b in zz)  # 첫 바이트끼리, 둘째끼리...\ncol = bytes(anch) + inter                          # 속성 단위\n\nfor name, raw in ((\"물체 단위\", row), (\"속성 단위+지그재그+끼워넣기\", col)):\n    print(name, len(raw), \"->\", len(zlib.compress(raw, 9)))\nprint(zigzag(-1), zigzag(1), zigzag(-200))\n\n# 출력\n# 물체 단위 25000 -> 8564\n# 속성 단위+지그재그+끼워넣기 25000 -> 6828\n# 1 2 399"
+    }
+   ],
+   "how_far": "모든 팀의 요구를 다 넣는 게 아니라 **여러 팀이 같은 구조를 쓰게 만드는 공통분모를 찾는** 것까지입니다.{추론} 수석은 권한보다 설계 문서·리뷰로 여러 팀의 결정을 한 방향으로 묶는 자리입니다.[24] 최소선은 '속성 하나를 더하면 메모리·직렬화 크기·복제 전송량·리플렉션 표가 각각 어떻게 바뀌는가'를 한 번에 설명할 수 있는 정도입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    8,
+    9,
+    10,
+    13,
+    19,
+    20,
+    24
+   ],
+   "study": [
+    "roblox-binary-2013",
+    "rbx-dom-binary",
+    "reflection-service",
+    "game-engine-arch",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take ownership of projects throughout their full lifecycles.",
+   "short": "설계 → 구현 → 배포 → 운영 장애 → 옛 경로 정리까지 한 프로젝트를 끝까지 책임지는 일.",
+   "why": "엔진 리더는 운영 장애 때 코드를 파서 원인을 찾는 것을 즐거운 일로 꼽았고, 팀을 이끌면서도 지금도 C++ 코드 리뷰를 한다고 말했습니다 — 배포 뒤까지 엔지니어가 본다는 뜻입니다.[8] 로블록스는 기능 플래그 정리를 AI 에이전트 과제로 따로 둘 만큼 '끝난 뒤 치우기'를 일로 셉니다.[15]",
+   "actually": {
+    "items": [
+     "**하위 호환** — 장소 파일은 몇 년 전 것도 열려야 한다. 2013년 이진 형식은 먼저 Play Solo 임시 파일에, 그다음 서버 저장·업로드·로컬 저장 순으로 넓혔다 — 직렬화 변경은 단계로 내보낸다.[19]",
+     "**옛 습관 정리** — 2017년 namecall 이 들어간 뒤 개발자가 메서드를 손으로 캐시할 필요가 없어졌다고 안내했다.[6]",
+     "**바깥 사용자** — ReflectionService 발표 글에는 '숨김 표시', '직렬화 이름 대응' 같은 크리에이터 요청이 바로 달렸다. 데이터 모델 API 는 공개 계약이라 출시 뒤에도 요청이 따라온다.[9]"
+    ]
+   },
+   "how_far": "끝은 '머지'가 아니라 **옛 경로·플래그를 지우고 문서·공지까지 내는 것**입니다.{추론}",
+   "refs": [
+    6,
+    8,
+    9,
+    15,
+    19
+   ],
+   "study": [
+    "staffeng",
+    "roblox-binary-2013"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Execute code that performs well on all the devices Roblox supports—from desktop clients to mobile phone clients to console clients.",
+   "short": "같은 코드가 램 2GB 안드로이드부터 콘솔·서버까지 돌아야 해서, 기기별 차이를 다 고려하는 일.",
+   "why": "로블록스는 iOS·안드로이드·PC·맥·Xbox·PlayStation·Meta Quest 와 서버에서 **같은 빌드**를 돌리고, 아직도 램 2GB 안드로이드가 팔린다는 점을 들었습니다. 플랫폼 전용 코드를 최소화한다고 했습니다.[8] 같은 팀 일반 엔지니어 공고도 데스크톱·모바일·콘솔 빌드를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**메모리 한도** — 기기마다 '남은 메모리' 보고의 정확도가 달라 자체 할당기를 얹었다.[8]",
+     "**CPU 기능 차이** — Luau 네이티브 코드 생성은 x86-64·AArch64 를 대상으로 하고, 윈도우·인텔 맥에서는 AVX1 이 필요하다고 했다.[12]",
+     "**배포 시차** — Parallel Luau v2 는 일부 모바일·콘솔 빌드에 늦게 들어간다고 안내했다.[12]",
+     "**결정성** — 윈도우와 리눅스의 부동소수점이 달라 엔진이 완전히 결정적이지 않다고 엔지니어가 적었다.[13]"
+    ]
+   },
+   "how_far": "모든 기기를 직접 다루는 게 아니라, 데이터 모델 코드에 **플랫폼별 가정(포인터 크기·정렬·바이트 순서·메모리 한도·컴파일러 차이)을 넣지 않고** 각 플랫폼 CI 에서 통과시키는 수준입니다.{추론} 이진 형식이 정수를 빅엔디언·부동소수점을 리틀엔디언으로 고정해 둔 것처럼[20], 파일·네트워크로 나가는 바이트는 기기와 상관없이 정해져 있어야 합니다.{추론}",
+   "refs": [
+    3,
+    8,
+    12,
+    13,
+    20
+   ],
+   "study": [
+    "techtalk26",
+    "csapp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience developing outstanding systems-level C++ programming.",
+   "short": "메모리·스레드·컴파일러 동작까지 아는 수준의 C++ — 엔진 핵심이 C++ 라서.",
+   "why": "엔진 리더는 C++ 를 '행복한 곳'이라 부르며 엔진의 중심 언어로 소개했습니다.[8] 같은 조직의 엔진 공고는 일이 스레드·메모리 관리부터 물리·스크립트까지 엔진 전체에 닿는다고 적었습니다.[5]",
+   "level": {
+    "basic": "RAII · 이동 의미론 · 스마트 포인터 · 가상 함수 · 템플릿 기본",
+    "work": "메모리 정렬·패딩 · 할당자 · 원자 연산과 메모리 순서 · 정의되지 않은 동작 피하기 · 프로파일러로 병목 찾기",
+    "team": "수백만 줄 레거시 C++ 위에서 ABI·빌드 시간·템플릿 인스턴스화까지 따지며 바꾼다 — 로블록스가 '레거시 C++'·'템플릿 인스턴스화'를 AI 도구에도 어려운 경우로 꼽았다[15]"
+   },
+   "how_far": "8년 같은 연차는 이 공고에 없습니다. 대신 수석(Principal) 직급이라 **엔진·런타임급 C++ 를 오래 운영해 본 사람**을 기대한다고 읽는 게 자연스럽습니다.{추론} 로블록스가 2020년 clang 계측으로 전역 변수 2만 9,276개의 초기화 순서를 추적한 글[7]처럼, 코드베이스 전체를 도구로 다뤄 본 경험이 말할 거리가 됩니다.{추론}",
+   "refs": [
+    5,
+    7,
+    8,
+    15
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "csapp",
+    "roblox-clang-globals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience working on game engine internals",
+   "short": "장면 그래프·프레임 루프·리플렉션·할당기 같은 엔진 내부를 직접 고쳐 본 경험이 필요해서.",
+   "why": "공고가 데이터 모델을 '다른 3D 엔진의 장면 그래프(scenegraph)'에 견줬습니다.[1] 엔진 리더는 엔진을 현실 시뮬레이터라고 불렀고, 렌더링·물리·네트워킹·스크립트가 모두 같은 객체 위에서 돕니다.[8][10]",
+   "actually": {
+    "items": [
+     "**장면 그래프** — 부모·자식 나무와 바뀜 이벤트. 로블록스에선 Instance 의 `Parent`·`ChildAdded`.[10]",
+     "**리플렉션** — 언리얼은 UHT(Unreal Header Tool)가 표시 붙은 헤더를 파싱해 컴파일 전에 리플렉션 코드를 생성하고, 그 위에 에디터·직렬화·블루프린트를 얹는다.[33] 로블록스에선 같은 정보가 Studio·Luau·직렬화를 받친다.[1][9]",
+     "**프레임 단계** — Parallel Luau 는 한 프레임 안에 직렬·병렬 단계를 나눠 돈다. API 마다 Unsafe·Read Parallel·Local Safe·Safe 표시가 붙는다.[11]",
+     "**스크립트 VM 과의 경계** — C++ 객체를 Lua 의 userdata·메타테이블로 노출하고, 메서드 호출을 namecall 로 줄였다.[6] Luau 는 리플렉션된 userdata 에도 namecall 을 쓴다.[17]"
+    ]
+   },
+   "how_far": "꼭 상용 엔진 회사 경력일 필요는 없지만, **객체 모델·직렬화·스크립트 바인딩 중 적어도 하나를 엔진 안에서 설계·변경해 본** 이야기가 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    9,
+    10,
+    11,
+    17,
+    33
+   ],
+   "study": [
+    "game-engine-arch",
+    "unreal-uht",
+    "luau-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Responsibility for building and maintaining systems that work optimally.",
+   "short": "처음에만 빠른 게 아니라, 게임·API 가 늘어나도 계속 빠르게 남는 시스템을 만들고 지켜 온 경험.",
+   "why": "엔진 리더는 같은 코드 경로로 모으면 최적화와 기술 부채 정리가 한 번에 모두에게 적용된다고 했습니다.[8] 반대로 경로가 갈라지면 성능이 조용히 낡아 갑니다.{추론}",
+   "actually": {
+    "items": [
+     "**성능 회귀 감시** — 자주 쓰는 호출(속성 읽기·namecall)·장소 불러오기 시간을 기준값으로 두고 CI 에서 잰다.{추론}",
+     "**메모리 추적** — MicroProfiler 는 프레임마다 CPU 구간에 할당을 겹치고 두 덤프를 비교(diff)할 수 있다.[18]",
+     "**GC 와 함께** — Luau GC 는 점진 방식이고, 페이지 단위 스윕으로 객체당 16바이트를 아꼈다고 적었다 — 데이터 모델 객체를 가리키는 스크립트 쪽 값도 이 위에서 산다.[17]",
+     "**메모리 오류** — AddressSanitizer 는 범위 밖 접근·해제 후 사용·이중 해제를 잡고, 보통 2배 느려진다.[34]",
+     "**테스트** — 구글은 테스트를 작은·중간·큰 것으로 나누고, 하루 1만 개 테스트가 0.1% 확률로 흔들리면 하루 10건을 조사해야 한다고 적었다.[23]"
+    ]
+   },
+   "how_far": "면접에서는 '빠르게 만들었다'보다 **'그 뒤 몇 년 동안 느려지지 않게 무엇을 걸어 두었나'(기준값·경보·테스트)** 를 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    8,
+    17,
+    18,
+    23,
+    34
+   ],
+   "study": [
+    "swe-book-testing",
+    "asan-doc",
+    "luau-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Curiosity to learn and stay up-to-date on technology developments.",
+   "short": "C++ 표준·컴파일러 도구·엔진 기법, 회사 안 AI 코드 도구까지 계속 바뀌어서 따라가야 한다.",
+   "why": "로블록스는 최근 3년 PR 70만 건·리뷰 의견 170만 건으로 AI 코드 도구를 가르쳐 제안 수락률을 약 30%에서 60% 넘게 올렸다고 밝혔습니다.[15] Luau 도 네이티브 코드 생성(2023)처럼 계속 바뀌고[12], 직렬화 형식도 덩어리 압축에 ZSTD 가 더해지는 식으로 바뀌어 왔습니다.[20]",
+   "how_far": "새 기술을 다 쓰자는 게 아니라 **새 것이 우리 엔진의 어떤 숫자(빌드 시간·메모리·프레임)를 바꾸는지 재 보고 고르는** 습관입니다.{추론}",
+   "refs": [
+    12,
+    15,
+    20
+   ],
+   "study": [
+    "luau-repo",
+    "techtalk26"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a curiosity about the actual work the CPU does when you use smart pointers, templates, virtual functions, and blocks of memory, both structured and raw.",
+   "short": "편한 C++ 문법 한 줄이 CPU·메모리에서 얼마짜리인지 궁금해하고 재 볼 줄 알아야 한다.",
+   "why": "데이터 모델 객체는 장면 하나에 십수만 개입니다.[14] 객체마다 붙는 포인터 8바이트, 호출마다 한 번 더 가는 간접 참조가 그 수만큼 곱해집니다.{추론} 2017년 namecall 개선도 '호출 한 번에 C++ 진입이 두 번'인 걸 한 번으로 줄인 일이었습니다.[6]",
+   "actually": {
+    "items": [
+     "**스마트 포인터** — `shared_ptr` 는 보통 포인터 두 개(객체·제어 블록)이고, 참조 수는 원자 연산으로 늘리고 줄인다. `make_shared` 는 둘을 한 번에 할당한다.[21]",
+     "**가상 함수** — 객체 맨 앞에 가상 함수 표 포인터(64비트에서 8바이트)가 붙고, 호출은 표를 한 번 더 읽는다.{추론}",
+     "**템플릿** — 타입마다 코드가 따로 만들어져 빠르지만 바이너리·빌드 시간이 는다. 로블록스도 템플릿 인스턴스화를 다루기 어려운 경우로 꼽았다.[15]",
+     "**구조 있는 메모리(structured)** — 필드 순서만 바꿔도 패딩 때문에 크기가 바뀐다(아래 예).",
+     "**날 메모리(raw)** — RAM 에서 한 번 읽는 데 수백 사이클이 들고 캐시 줄은 보통 64~128바이트다. 포인터를 쫓던 구조를 연속 배열로 바꿔 갱신 루프가 약 50배 빨라진 측정 예가 있다.[22] 이진 직렬화가 값을 속성별로 연속해 쓰는 것도 같은 생각이다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "필드 순서가 바꾸는 크기 (직접 돌린 출력)",
+     "body": "파이썬 ctypes 로 C 구조체 배치를 찍었습니다(윈도우 x64). 같은 필드인데 순서만 바꿔 24 → 16바이트입니다. 15만~16만 개 인스턴스[14]에 곱하면 1MB 넘게 차이 납니다 — 인스턴스 수는 공개 숫자, 구조체는 가상 예입니다 {추론}.",
+     "lang": "python",
+     "code": "import ctypes as C\nclass A(C.Structure): _fields_ = [(\"a\", C.c_bool), (\"d\", C.c_double), (\"b\", C.c_bool)]\nclass B(C.Structure): _fields_ = [(\"d\", C.c_double), (\"a\", C.c_bool), (\"b\", C.c_bool)]\nfor T in (A, B):\n    print(T.__name__, \"sizeof=%d\" % C.sizeof(T),\n          \", \".join(f\"{n}@{getattr(T, n).offset}\" for n, _ in T._fields_))\nprint(\"인스턴스 16만 개 × 8바이트 차이 =\", 160_000 * 8 // 1024, \"KiB\")\n\n# 출력\n# A sizeof=24 a@0, d@8, b@16\n# B sizeof=16 d@0, a@8, b@9\n# 인스턴스 16만 개 × 8바이트 차이 = 1250 KiB"
+    },
+    {
+     "title": "스크립트에서 C++ 메서드 한 번 부르는 값 (로블록스 2017 측정)",
+     "body": "`part:IsA(\"BasePart\")` 100만 번: 찾기 + 호출 0.785초 → namecall 0.492초. 손으로 메서드를 지역 변수에 캐시한 경우 0.500초였다 — 엔진이 바뀌어 손 캐시가 필요 없어졌다.[6]"
+    }
+   ],
+   "how_far": "면접에서 '느리다'가 아니라 **몇 바이트·몇 번 간접 참조·캐시 줄 몇 개**로 말할 수 있으면 됩니다.{추론} 컴파일러 출력(어셈블리)을 직접 열어 본 경험이 있으면 더 좋습니다.{추론}",
+   "refs": [
+    6,
+    14,
+    15,
+    19,
+    21,
+    22
+   ],
+   "study": [
+    "gpp-locality",
+    "csapp",
+    "cpp-templates",
+    "effective-modern-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "본사 기준 기본급은 연 29만 5,250 ~ 34만 5,040달러이고, 주식 보상과 복지가 따로 붙는다는 안내.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 있습니다.[29] 실제 금액은 경력·위치·시장에 따라 범위 밖일 수 있다고 적었습니다.[1]",
+   "how_far": "자세한 비교는 아래 연봉 칸에 있습니다. 같은 팀 Engine Tools 수석도 같은 범위입니다.[2]",
+   "refs": [
+    1,
+    2,
+    29
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "C++ 한 줄이 몇 바이트·몇 사이클인지 재 보는 게 재미있는 사람[1]",
+   "수많은 게임이 같이 쓰는 기반 구조를 조심스럽게 바꾸는 일을 좋아하는 사람{추론}",
+   "직렬화 형식·하위 호환처럼 '몇 년 뒤에도 열려야 하는 것'을 생각하는 사람[19]",
+   "여러 엔진 팀과 크리에이터를 같이 생각하는 사람[1][9]"
+  ],
+  "hard": [
+   "게임 엔진 내부 경험이 요건이라 일반 서버 C++ 경력만으로는 맞추기 어렵다[1]",
+   "회사가 데이터 모델 내부 구조를 공개하지 않아 준비는 공개 자료(이진 형식 명세·Luau 소스·다른 엔진 문서)로 할 수밖에 없다",
+   "미국 본사 주 3일 출근, 일부 비자는 채용·후원이 어려울 수 있다고 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "물체가 15만 개인 장면에서 Instance 에 필드 하나·가상 함수 하나·shared_ptr 하나를 더하면 메모리와 CPU 에 무엇이 늘어나나요?",
+   "a": "요건 'CPU 가 실제로 하는 일' — 인스턴스 수, 패딩, 포인터·제어 블록 크기.[14][21]"
+  },
+  {
+   "q": "장소 파일을 물체 단위로 쓸 때와 속성 단위로 쓸 때 크기·속도가 왜 다른가요? 음수 정수는요?",
+   "a": "로블록스 2013 이진 형식과 지그재그·끼워 넣기.[19][20]"
+  },
+  {
+   "q": "스크립트에서 `part:IsA()` 를 부를 때 C++ 까지 몇 번 들어가나요? 한 번으로 줄이려면?",
+   "a": "로블록스 2017 namecall 개선.[6]"
+  },
+  {
+   "q": "직렬화 형식을 바꿔야 합니다. 몇 년 전 장소 파일도 열리게 하면서 어떻게 내보내겠어요?",
+   "a": "단계 배포·하위 호환 — 업무 '전체 수명 주기'.[19]"
+  },
+  {
+   "q": "병렬 단계에서 스크립트가 읽어도 되는 속성과 안 되는 속성을 엔진이 어떻게 알게 하겠어요?",
+   "a": "Parallel Luau 의 API 안전 표시.[11]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Engine Systems",
+   "url": "https://careers.roblox.com/jobs/8227830",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문). Engine DataModel 팀 — 데이터 모델은 다른 3D 엔진의 장면 그래프 같은 나무, 팀이 맡는 것: 데이터 모델 핵심 구조·Luau API 의 C++ 리플렉션 바인딩(자체 코드 생성 도구)·데이터 모델 직렬화. 기본급 $295,250~$345,040, 화·수·목 출근. 같은 회사 다른 풀이는 게시일을 2026-09-30 으로 적었다. 페이지는 이번에 시간 초과로 못 열어 크롤 본문을 썼다"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Careers · Principal Software Engineer, Engine Tools",
+   "url": "https://careers.roblox.com/jobs/7744272",
+   "kind": "posting",
+   "note": "같은 데이터 모델 팀의 다른 수석 — 바인딩 코드 생성·분석 도구(libclang·AST) 쪽, 기본급 $295,250~$345,040(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Careers · Software Engineer, Data Model",
+   "url": "https://careers.roblox.com/jobs/8159857",
+   "kind": "posting",
+   "note": "같은 팀 일반 엔지니어 — 장면 그래프·엔티티 시스템에 해당하는 객체 계층, 자동 테스트, 데스크톱·모바일·콘솔 빌드, 기본급 $168,680~$212,490(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Careers · Senior Software Engineer – Replication",
+   "url": "https://careers.roblox.com/jobs/7561743",
+   "kind": "posting",
+   "note": "엔진 네트워킹 — 서버·클라이언트 데이터 동기화, 기기별 CPU·메모리 균형"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Careers · Senior Software Engineer – Game Engine Systems (C++)",
+   "url": "https://careers.roblox.com/jobs/7449585",
+   "kind": "posting",
+   "note": "엔진 — 스레드·메모리 관리부터 물리·스크립팅까지 엔진 전체에 닿는 일"
+  },
+  {
+   "n": 6,
+   "title": "Optimizing the Lua/C++ Interoperability",
+   "url": "https://about.roblox.com/newsroom/2017/05/optimizing-lua-c-interoperability",
+   "kind": "company",
+   "date": "2017-05-23",
+   "note": "C++ 객체를 UserData·메타테이블로 노출, __index + 호출 두 번 진입 → __namecall 한 번, IsA 100만 번 0.785s → 0.492s(손 캐시 0.500s)"
+  },
+  {
+   "n": 7,
+   "title": "Using Clang to Minimize Global Variable Use",
+   "url": "https://about.roblox.com/newsroom/2020/07/using-clang-minimize-global-variable-use",
+   "kind": "company",
+   "date": "2020-07-24",
+   "note": "-finstrument-functions 로 함수 진입 기록, 전역 2만 9,276개 호출 나무, 전역 초기화를 main() 으로 옮기려는 목적"
+  },
+  {
+   "n": 8,
+   "title": "Tech Talks EP26: The Roblox Engine (YouTube 1MTslC_-_Cc)",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "kind": "company",
+   "date": "2025-05-29",
+   "note": "CEO · 엔진 리더 George ElKoura · Taylor Russ, 약 39분 — 같은 회사 다른 풀이(Engine Tools 수석)가 자막 전부 확인한 내용을 다시 씀: C++ 는 행복한 곳·지금도 코드 리뷰, 지원 기기, 자체 메모리 할당기, 2GB 안드로이드와 같은 빌드, 플랫폼 전용 코드 최소화, 같은 코드 경로로 모아 한 번 최적화"
+  },
+  {
+   "n": 9,
+   "title": "DevForum · Introducing ReflectionService: Programmatic Access to Engine API Information",
+   "url": "https://devforum.roblox.com/t/introducing-reflectionservice-programmatic-access-to-engine-api-information/4078522",
+   "kind": "company",
+   "date": "2025-11-18",
+   "note": "Roblox Engine Systems 팀 — 클래스·속성(타입·직렬화 여부·보안 등급), 엔진과 같은 리플렉션 함수, 커뮤니티 요청(숨김 표시·직렬화 이름 대응)"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Creator Docs · Data model",
+   "url": "https://create.roblox.com/docs/projects/data-model",
+   "kind": "company",
+   "note": "데이터 모델은 장소의 진실의 원천, 모든 것이 Instance 를 상속, 그릇별 복제 규칙. Instance 의 Parent·GetChildren·ChildAdded 는 https://create.roblox.com/docs/reference/engine/classes/Instance"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Creator Docs · Parallel Luau",
+   "url": "https://create.roblox.com/docs/scripting/multithreading",
+   "kind": "company",
+   "note": "Actor 단위 격리, 병렬 단계에서 인스턴스 수정 불가, API 안전 표시(Unsafe·Read Parallel·Local Safe·Safe)"
+  },
+  {
+   "n": 12,
+   "title": "DevForum · Parallel Luau [Version 2 Release] 외",
+   "url": "https://devforum.roblox.com/t/parallel-luau-version-2-release/2399970",
+   "kind": "company",
+   "date": "2023-05-31",
+   "note": "일부 모바일·콘솔 빌드는 늦게. 같은 해 Luau 네이티브 코드 생성 미리보기(2023-08-31, x86-64·AArch64, AVX1 필요) https://devforum.roblox.com/t/luau-native-code-generation-preview-studio-beta/2572587"
+  },
+  {
+   "n": 13,
+   "title": "DevForum · Server Authority Studio Beta – Insights from Engineers 외",
+   "url": "https://devforum.roblox.com/t/server-authority-studio-beta-insights-from-engineers/4139321",
+   "kind": "company",
+   "date": "2025-12-09",
+   "note": "새 복제(속성 갱신 순서 보장 없음). 후속 글(2026-05-08) https://devforum.roblox.com/t/server-authority-tech-deep-dive-engineering-insights/4624565 — 윈도우·리눅스 부동소수점 차이, 관련 시스템 물리·네트워킹·데이터 모델·스트리밍"
+  },
+  {
+   "n": 14,
+   "title": "Introducing SLIM: Scalable Lightweight Interactive Models",
+   "url": "https://about.roblox.com/newsroom/2025/12/introducing-roblox-slim-scalable-lightweight-interactive-models",
+   "kind": "company",
+   "date": "2025-12-05",
+   "note": "모든 것이 인스턴스, 한 장면의 클라이언트 인스턴스 15만 9,745 → 9만 2,536"
+  },
+  {
+   "n": 15,
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "kind": "company",
+   "date": "2026-01-12",
+   "note": "최근 3년 PR 70만·리뷰 의견 170만, 수락률 약 30% → 60%+, 레거시 C++·템플릿 인스턴스화가 어려운 경우, 기능 플래그 정리 에이전트"
+  },
+  {
+   "n": 16,
+   "title": "GitHub · luau-lang/luau",
+   "url": "https://github.com/luau-lang/luau",
+   "kind": "company",
+   "note": "MIT, Lua 5.1 기반, Ast·Compiler·Analysis·CodeGen·VM, 단위·적합성 테스트"
+  },
+  {
+   "n": 17,
+   "title": "Luau · Performance",
+   "url": "https://luau.org/performance",
+   "kind": "company",
+   "note": "인라인 캐시, 리플렉션된 userdata 에도 namecall, 점진 GC·페이지 스윕(객체당 16바이트 절약)"
+  },
+  {
+   "n": 18,
+   "title": "DevForum · MicroProfiler memory profiling, flame graphs, diffs, and much more",
+   "url": "https://devforum.roblox.com/t/microprofiler-memory-profiling-flame-graphs-diffs-and-much-more/3226801",
+   "kind": "company",
+   "date": "2024-10-24",
+   "note": "CPU 구간에 할당 겹쳐 보기, 덤프 비교, 안드로이드·iOS 원격 캡처"
+  },
+  {
+   "n": 19,
+   "title": "Condense and Compress: Our Custom Binary File Format",
+   "url": "https://about.roblox.com/newsroom/2013/05/condense-and-compress-our-custom-binary-file-format",
+   "kind": "company",
+   "date": "2013-05-24",
+   "note": "XML 장소 파일의 중복 → 속성 단위로 값을 모은 이진 형식, 정수 4바이트를 열로 나눠 쓰기, 음수 지그재그 변환, LZ4. 부품 5만 개 시험 230MB → 600KB·불러오기 27s → 3.7s·저장 20s → 0.5s, 약 100분의 1·5~10배. Play Solo 임시 파일부터 단계적으로 넓힘(2026-12 확인)"
+  },
+  {
+   "n": 20,
+   "title": "rbx-dom · Roblox Binary Model Format, Version 0",
+   "url": "https://dom.rojo.space/binary.html",
+   "kind": "reference",
+   "note": "회사 문서가 아니라 커뮤니티(rojo-rbx)가 Studio 출력을 관찰해 정리한 비공식 명세 — META·SSTR·INST·PROP·PRNT·END 덩어리, 정수 빅엔디언 + 지그재그 + 바이트 끼워 넣기, 참조는 차이값, 덩어리마다 LZ4 또는 ZSTD, Float64 는 리틀엔디언(2026-12 확인)"
+  },
+  {
+   "n": 21,
+   "title": "cppreference · std::shared_ptr",
+   "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr",
+   "kind": "reference",
+   "note": "보통 포인터 두 개(객체·제어 블록), 원자적 참조 수, make_shared 한 번 할당"
+  },
+  {
+   "n": 22,
+   "title": "Game Programming Patterns · Data Locality",
+   "url": "https://gameprogrammingpatterns.com/data-locality.html",
+   "kind": "reference",
+   "note": "RAM 읽기 수백 사이클, 캐시 줄 64~128바이트, 연속 배열로 갱신 루프 약 50배(저자 측정)"
+  },
+  {
+   "n": 23,
+   "title": "Software Engineering at Google · 11장 Testing Overview",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "kind": "reference",
+   "note": "테스트 크기(작은·중간·큰), 불안정 테스트 비율"
+  },
+  {
+   "n": 24,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 27,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식"
+  },
+  {
+   "n": 28,
+   "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+   "kind": "company",
+   "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 30,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 31,
+   "title": "Roblox Careers · Principal Software Engineer, Core Services",
+   "url": "https://careers.roblox.com/jobs/8227778",
+   "kind": "posting",
+   "note": "같은 회사 백엔드 수석 — 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 32,
+   "title": "PocketGamer.biz · Roblox workforce grows 24% to over 3,000 full-time staff",
+   "url": "https://www.pocketgamer.biz/roblox-workforce-grows-24-to-over-3000-full-time-staff/",
+   "kind": "news",
+   "note": "연차보고서 기준 2025-12-31 정규직 3,065명"
+  },
+  {
+   "n": 33,
+   "title": "Unreal Engine 문서 · Unreal Header Tool",
+   "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-header-tool-for-unreal-engine",
+   "kind": "reference",
+   "note": "UObject 리플렉션을 위한 파싱·코드 생성 도구, 컴파일 전에 실행"
+  },
+  {
+   "n": 34,
+   "title": "Clang · AddressSanitizer",
+   "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+   "kind": "reference",
+   "note": "범위 밖·해제 후 사용·이중 해제 탐지, 보통 2배 느려짐"
+  }
+ ],
+ "caveat": "로블록스는 데이터 모델의 내부 구조(객체 메모리 배치·속성 저장 방식·직렬화 코드)를 공개하지 않았습니다. 팀이 무엇을 맡는지는 이 공고[1]에서, 바깥 모습은 Creator Docs·ReflectionService[9][10]에서, 직렬화는 회사의 2013년 글[19]과 커뮤니티가 Studio 출력을 관찰해 만든 비공식 명세[20]에서 가져왔습니다. 엔진 발표(2025-05)와 DevForum 글은 시점이 달라 지금은 바뀌었을 수 있습니다. 공고 페이지는 이번에 시간 초과로 열지 못해 크롤러가 받은 본문을 썼습니다.",
+ "resources": [
+  {
+   "id": "techtalk26",
+   "title": "Tech Talks EP26: The Roblox Engine",
+   "by": "Roblox · 약 39분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "why": "엔진 리더가 직접 말하는 우선순위 — 모든 기기 같은 빌드·자체 메모리 할당기·한 코드 경로. 업무 1·2·4줄의 배경을 지원 전에 잡는다."
+  },
+  {
+   "id": "roblox-binary-2013",
+   "title": "Condense and Compress: Our Custom Binary File Format",
+   "by": "Roblox · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2013/05/condense-and-compress-our-custom-binary-file-format",
+   "why": "이 팀이 맡는 '데이터 모델 직렬화'를 회사가 직접 설명한 글. 속성 단위 저장·지그재그·LZ4 로 100분의 1이 된 이유를 숫자로 본다."
+  },
+  {
+   "id": "rbx-dom-binary",
+   "title": "Roblox Binary Model Format (rbx-dom 문서)",
+   "by": "rojo-rbx 커뮤니티 · 비공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://dom.rojo.space/binary.html",
+   "why": "장소 파일의 덩어리(INST·PROP·PRNT)와 정수 인코딩을 바이트 단위로. 직접 읽기·쓰기 도구를 만들어 보며 업무 2줄을 손으로 익힌다."
+  },
+  {
+   "id": "reflection-service",
+   "title": "Introducing ReflectionService (DevForum)",
+   "by": "Roblox Engine Systems 팀 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/introducing-reflectionservice-programmatic-access-to-engine-api-information/4078522",
+   "why": "이 팀의 리플렉션 정보가 바깥에서 어떻게 보이는지(타입·직렬화·보안 등급)."
+  },
+  {
+   "id": "roblox-clang-globals",
+   "title": "Using Clang to Minimize Global Variable Use",
+   "by": "Roblox · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2020/07/using-clang-minimize-global-variable-use",
+   "why": "로블록스가 자기 C++ 코드베이스를 도구로 분석한 실제 사례. 요건 1줄 '시스템 C++' 의 회사판 이야기."
+  },
+  {
+   "id": "parallel-luau",
+   "title": "Parallel Luau",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://create.roblox.com/docs/scripting/multithreading",
+   "why": "데이터 모델을 병렬로 읽고 쓸 때의 규칙과 API 안전 표시. 업무 1줄·요건 2줄과 이어진다."
+  },
+  {
+   "id": "luau-repo",
+   "title": "luau-lang/luau",
+   "by": "Roblox · 오픈소스(MIT)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/luau-lang/luau",
+   "why": "바인딩 반대편(스크립트 VM)의 실제 C++ 코드와 테스트 구조. userdata·namecall 이 VM 에서 어떻게 처리되는지 직접 읽는다."
+  },
+  {
+   "id": "unreal-uht",
+   "title": "Unreal Header Tool",
+   "by": "Epic Games 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-header-tool-for-unreal-engine",
+   "why": "다른 큰 엔진이 리플렉션·직렬화를 묶는 방식. 로블록스 내부를 볼 수 없으니 비교 대상으로 쓴다."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "스마트 포인터·이동·람다가 실제로 무엇을 만드는지. 요건 1·5줄의 기본기."
+  },
+  {
+   "id": "cpp-templates",
+   "title": "C++ Templates: The Complete Guide (2nd Edition)",
+   "by": "David Vandevoorde · Nicolai M. Josuttis · Douglas Gregor",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "http://www.tmplbook.com/",
+   "why": "템플릿 인스턴스화가 언제·몇 번 일어나 빌드 시간과 코드 크기를 키우는지. 요건 5줄의 '템플릿' 부분."
+  },
+  {
+   "id": "csapp",
+   "title": "Computer Systems: A Programmer's Perspective",
+   "by": "Randal E. Bryant · David R. O'Hallaron",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://csapp.cs.cmu.edu/",
+   "why": "메모리 계층·캐시·정렬·기계어. '이 코드가 CPU 에서 무엇을 하나'를 설명하는 바탕. 한국어 번역판도 있으니 서점에서 확인한다."
+  },
+  {
+   "id": "game-engine-arch",
+   "title": "게임 엔진 아키텍처",
+   "by": "제이슨 그레고리",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98",
+   "why": "장면 그래프·게임 객체 모델·리플렉션·직렬화·메모리 할당기가 엔진 안에서 어떻게 엮이는지. 요건 2줄 '엔진 내부'."
+  },
+  {
+   "id": "gpp-locality",
+   "title": "Game Programming Patterns · Data Locality",
+   "by": "Robert Nystrom",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://gameprogrammingpatterns.com/data-locality.html",
+   "why": "캐시 줄·포인터 쫓기가 왜 느린지 게임 루프 예로. 요건 5줄 '메모리 덩어리'."
+  },
+  {
+   "id": "swe-book-testing",
+   "title": "Software Engineering at Google · Testing Overview",
+   "by": "Titus Winters 외 · O'Reilly",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "why": "큰 저장소에서 테스트 크기·불안정 테스트를 다루는 법. 요건 3줄 '계속 최적으로 남게'의 말할 거리."
+  },
+  {
+   "id": "asan-doc",
+   "title": "AddressSanitizer",
+   "by": "Clang 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+   "why": "해제 후 사용·범위 밖 접근을 CI 에서 잡는 기본 도구. 날 메모리를 다루는 코드의 안전망."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석이 여러 팀을 권한 없이 한 방향으로 묶는 법. 대부분 웹에서 무료로 읽는다. 업무 2·3줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 무엇을 만드는지 보기",
+   "time": "1주",
+   "goal": "데이터 모델·리플렉션·직렬화·Luau 가 어떻게 이어지는지 그림 한 장으로 설명할 수 있다.",
+   "resources": [
+    "techtalk26",
+    "reflection-service",
+    "roblox-binary-2013",
+    "parallel-luau"
+   ],
+   "task": "Studio 에서 ReflectionService 로 Part 의 속성 목록(타입·직렬화 여부)을 뽑아 표로 만들고, 그 속성들이 장소 파일 어느 덩어리(INST·PROP·PRNT)에 들어갈지 적는다."
+  },
+  {
+   "title": "C++ 가 CPU 에서 하는 일",
+   "time": "3~4주",
+   "goal": "구조체 배치·가상 함수·shared_ptr·템플릿의 비용을 바이트·간접 참조 수로 말한다.",
+   "resources": [
+    "effective-modern-cpp",
+    "csapp",
+    "gpp-locality",
+    "cpp-templates"
+   ],
+   "task": "가상의 Instance 10만 개를 포인터 배열과 연속 배열 두 방식으로 만들어 속성 하나를 갱신하는 시간을 재고, 필드 순서를 바꿔 sizeof 가 어떻게 바뀌는지 기록한다."
+  },
+  {
+   "title": "작은 데이터 모델 만들기",
+   "time": "3~4주",
+   "goal": "부모·자식 나무, 속성 표(리플렉션), 바뀜 이벤트를 가진 작은 객체 모델을 C++ 로 만든다.",
+   "resources": [
+    "game-engine-arch",
+    "unreal-uht",
+    "asan-doc"
+   ],
+   "task": "Instance·Part·Model 세 클래스와 속성 표를 만들고, `SetParent`·`ChildAdded` 이벤트·이름으로 속성 읽기/쓰기를 구현한다. AddressSanitizer 빌드로 부모를 지우는 경우의 해제 후 사용을 잡는다."
+  },
+  {
+   "title": "직렬화 붙이기",
+   "time": "2~3주",
+   "goal": "3단계 나무를 속성 단위 이진 형식으로 저장·불러오고, 크기·속도를 물체 단위 형식과 비교한다.",
+   "resources": [
+    "rbx-dom-binary",
+    "roblox-binary-2013"
+   ],
+   "task": "INST·PROP·PRNT 비슷한 덩어리로 쓰고, 정수에 지그재그·끼워 넣기를 넣은 판과 안 넣은 판의 압축 크기를 물체 1만 개로 잰다. 버전 번호를 넣어 옛 파일도 열리게 한다."
+  },
+  {
+   "title": "스크립트에 보여 주고 지키기",
+   "time": "계속",
+   "goal": "Luau 에서 내 객체를 부르고 호출 비용을 재며, 성능 기준값을 CI 에 건다.",
+   "resources": [
+    "luau-repo",
+    "swe-book-testing",
+    "staffeng"
+   ],
+   "task": "Luau 를 빌드해 4단계 객체를 userdata 로 노출하고 메서드 100만 번 호출을 __index 방식과 namecall 방식으로 비교한다. 불러오기 시간·호출 비용을 기준값으로 두고 GitHub Actions 에서 회귀를 잡게 한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 팀 Engine Tools 수석과 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 글",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [27]"
+   },
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $394,921",
+    "basis": "공시 · 2025 회계연도",
+    "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [28]"
+   },
+   {
+    "label": "같은 팀 Principal Software Engineer, Engine Tools",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 데이터 모델 팀의 다른 수석 [2]"
+   },
+   {
+    "label": "같은 팀 Software Engineer, Data Model",
+    "value": "연 $168,680 ~ $212,490",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 일반 엔지니어 [3]"
+   },
+   {
+    "label": "같은 회사 Principal Software Engineer, Core Services",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "백엔드 쪽 수석 [31]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [30]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 같은 '수석'이어도 백엔드 Core Services 수석보다 한 칸 낮은 범위다 — 회사가 직군별 기준을 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [25]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [27]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [26]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [32]."
+ }
+}
