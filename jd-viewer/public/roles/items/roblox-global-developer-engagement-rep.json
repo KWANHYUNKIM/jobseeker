@@ -1,0 +1,830 @@
+{
+ "id": "roblox-global-developer-engagement-rep",
+ "company": "Roblox",
+ "role": "Global Developer Engagement Representative",
+ "team": "Developer Relations · 커뮤니티 성장(community growth) 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:7736682"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Roblox 위에서 게임을 만드는 개발자(크리에이터)들을 위한 **온라인·오프라인 행사, 워크숍, 게임잼**을 준비하고, 개발자와 직접 통화하며 **새롭고 잘 만든 게임을 만드는 사람**을 찾아내는 일을 돕습니다.[1]",
+  "env": "**6개월 · 주 20시간 · 원격 계약직**이고 북미에 살아야 합니다. 시급은 **$20** 입니다.[1] 회사 안의 Developer Relations(개발자 관계) 팀 밑에서 일합니다.",
+  "oneline": "코드를 짜는 자리가 아니라 **Roblox 개발자 커뮤니티를 운영하는 자리**. Roblox 를 직접 만들어 본 경험과 커뮤니티에서 쌓은 평판이 이력서보다 중요합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Help plan and execute global online and in-person developer events, workshops, and initiatives",
+   "short": "전 세계 Roblox 개발자를 위한 온라인 워크숍·게임잼과 도시별 오프라인 모임을 준비하고 굴리는 일.",
+   "why": "Roblox 개발자 관계 팀은 해마다 **Inspire** 를 엽니다. 서울·상파울루·뉴욕 같은 도시의 오프라인 모임(Inspire Cafe), 온라인 워크숍, 72시간 게임잼(Inspire Challenge) 세 갈래입니다.[2] 그 밖에도 2월의 72시간 게임잼(Developer Challenge)이 따로 있습니다.[4] 이 자리는 그런 행사를 '돕는' 역할이라고 공고가 적었습니다.[1]",
+   "actually": {
+    "intro": "2026년 실제 행사로 보면 이런 일입니다.",
+    "items": [
+     "**게임잼 공지 쓰기** — 날짜(UTC 기준)·주제·팀 인원(1~5명)·심사 부문·상품·규칙을 DevForum(개발자 포럼)에 올린다. 2026 Inspire Challenge 는 주제 'Winning is just the beginning', 1등 팀은 RDC(Roblox 개발자 컨퍼런스) 항공·숙박이었다.[3]",
+     "**자격 확인** — 참가자 전원이 DevForum 에 가입돼 있고 제재 이력이 깨끗한지 본다.[2][3]",
+     "**도시 모임(Cafe) 신청 받기** — 오프라인 모임은 지원서를 받아 뽑는다.[2]",
+     "**워크숍 일정 잡기** — 2026년은 7월 22~25일 온라인 생중계 워크숍, 하나 이상 들으면 아바타 아이템을 줬다.[2]",
+     "**상품 보내기** — 부문별 1~3등에게 기프트카드(600·400·200달러), 참가자 전원에게 가상 아이템.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "'세계' 행사는 시간대부터 틀린다",
+     "body": "2026 Inspire Challenge 시작 시각(태평양 시간 7월 31일 10시)을 도시별로 바꾼 것입니다(직접 돌린 출력). 공지의 UTC 17:00 과 맞고, 서울은 **다음 날 새벽 2시**입니다.[3]",
+     "lang": "python",
+     "code": "from datetime import datetime\nfrom zoneinfo import ZoneInfo\n\nstart = datetime(2026, 7, 31, 10, 0, tzinfo=ZoneInfo(\"America/Los_Angeles\"))\nfor city, tz in [(\"샌머테이오\", \"America/Los_Angeles\"), (\"뉴욕\", \"America/New_York\"),\n                 (\"상파울루\", \"America/Sao_Paulo\"), (\"UTC\", \"UTC\"),\n                 (\"서울\", \"Asia/Seoul\"), (\"자카르타\", \"Asia/Jakarta\")]:\n    t = start.astimezone(ZoneInfo(tz))\n    print(f\"{city:6} {t:%m-%d %H:%M}\")\n\n# 샌머테이오  07-31 10:00\n# 뉴욕     07-31 13:00\n# 상파울루   07-31 14:00\n# UTC    07-31 17:00\n# 서울     08-01 02:00\n# 자카르타   08-01 00:00"
+    }
+   ],
+   "how_far": "행사의 큰 틀(언제·어디서·상품)은 정규직 DevRel 직원이 정하고, 이 자리는 **공지·신청서·일정표·참가자 연락 같은 실행**을 맡는다고 보는 것이 자연스럽습니다 {추론}. 최소선은 Inspire 같은 행사 하나의 준비 목록을 처음부터 끝까지 적을 수 있는 것입니다.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "inspire",
+    "get-together",
+    "art-of-gathering"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support project management and logistics for developer engagement programs",
+   "short": "여러 개발자 프로그램의 일정·할 일·준비물·연락을 표로 관리해 빠지는 것이 없게 하는 일.",
+   "why": "Roblox 공식 크리에이터 프로그램 목록에는 지금 열려 있는 것만 열 개가 넘습니다 — Creator Events, Inspire, Incubator, Jumpstart, Developer Awards, Creator Spotlights 등.[5] 프로그램마다 신청·선정·안내·보상 단계가 있어 누군가는 그 일정과 준비물을 챙겨야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**일정표** — 공지일·신청 마감·발표일·행사일·상품 발송일을 한 표에 둔다.",
+     "**신청서 정리** — 지원서(구글 폼 같은 것)를 받아 기준대로 걸러 담당자에게 넘긴다. Creator Events 는 지원 후 1~2주 안에 답을 준다고 적었다.[7]",
+     "**준비물** — 온라인이면 방송 도구·발표 자료, 오프라인이면 장소·간식·기념품.",
+     "**참가자 연락** — 확정·변경·후속 메일.",
+     "**결과 기록** — 몇 명 신청·참가·제출했나."
+    ]
+   },
+   "how_far": "프로젝트 관리 도구(노션·지라·아사나 같은 것)를 쓰는 법보다 **마감을 놓치지 않고 상황을 먼저 알리는 습관**이 핵심입니다 {추론}. 주 20시간이라 할 일의 우선순위를 스스로 잘라야 합니다.[1]",
+   "refs": [
+    1,
+    5,
+    7
+   ],
+   "study": [
+    "creator-programs",
+    "creator-events"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build relationships with developers through community engagement and calls",
+   "short": "포럼·디스코드에서 답하고, 개발자와 직접 화상 통화를 하며 '아는 사이'를 만드는 일.",
+   "why": "Roblox 는 개발자 커뮤니티를 직접 돌보는 프로그램을 여럿 둡니다. Creator Events 프로그램은 행사를 여는 자원봉사 개발자에게 1:1 연결·오피스 아워(정해진 상담 시간)·월간 정기 모임을 줍니다.[7] Community Feedback Program 은 믿을 만한 크리에이터가 직원과 직접 일하는 통로입니다.[5]",
+   "actually": {
+    "items": [
+     "DevForum 공지 글의 질문에 답하고 공식 답을 모아 둔다.[3]",
+     "행사에 나온 개발자와 후속 통화를 잡아 무엇이 어려웠는지 듣는다.",
+     "통화 기록(누구·무엇을 만드나·어려운 점·다음 연락일)을 남긴다.",
+     "개발자의 요청을 제품팀에 넘길 수 있게 정리한다 {추론}."
+    ]
+   },
+   "how_far": "영업처럼 숫자를 쫓는 통화가 아니라 **듣고 기록하고 다시 연락하는 일**입니다 {추론}. 개발자가 한 말을 Roblox 의 정책·로드맵으로 함부로 약속하지 않는 것이 최소선입니다.",
+   "refs": [
+    3,
+    5,
+    7
+   ],
+   "study": [
+    "get-together",
+    "thengvall"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and engage high-potential creators building innovative experiences on Roblox",
+   "short": "새롭고 잘 만든 게임을 만드는 개발자를 먼저 찾아내 회사 프로그램으로 이어 주는 일.",
+   "why": "Roblox 는 '새로운 게임'을 만드는 팀에 투자하는 프로그램을 운영합니다. Jumpstart 는 18세 이상을 위한 새로운 게임을 만드는 팀에 지도·Robux 운영 지원·노출 도구를 주고, 잘된 팀은 Incubator(시제품부터 출시까지 3개월씩 두 번)로 이어집니다.[5][6] 그 전에는 Game Fund 라는 이름으로 2022년에 1천만 달러를 더 넣기도 했습니다.[15] 이런 프로그램에 맞는 사람을 찾는 눈이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "게임잼 제출작 중 장르·조작·그림체가 새로운 것을 표시해 둔다. Jumpstart 는 RPG·전략·슈팅을 Roblox 에 아직 적은 장르로 들었다.[6]",
+     "Creator Spotlights(DevForum 소개 글) 후보를 올린다.[5]",
+     "찾은 개발자에게 맞는 프로그램(Jumpstart·Creator Events 등)을 알려 준다.[5]",
+     "누가 왜 유망한지 근거(지표·작품·평판)를 적는다 {추론}."
+    ]
+   },
+   "how_far": "투자·선정은 다른 팀이 정합니다. 이 자리는 **후보를 찾고 근거와 함께 넘기는** 데까지입니다 {추론}. 직접 Roblox 게임을 많이 해 보고 만들어 봐야 '새롭다'를 가릴 수 있습니다.",
+   "refs": [
+    5,
+    6,
+    15
+   ],
+   "study": [
+    "jumpstart",
+    "rdc-2025"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support initiatives that encourage learning, collaboration, and novel game creation",
+   "short": "배우기·같이 만들기·새 게임 만들기를 부추기는 행사(워크숍·게임잼·팀 만들기)를 거드는 일.",
+   "why": "Inspire 는 워크숍(배우기)과 1~5명 팀 게임잼(같이 만들기)을 묶은 행사이고, 2026년 심사 부문에 '장르를 가장 창의적으로 탐험'·'가장 새로운 게임플레이'가 있었습니다.[3] 세 단어가 그대로 행사 설계에 들어가 있습니다.",
+   "actually": {
+    "items": [
+     "워크숍 주제 고르기(스크립팅·UI·환경 아트 같은 공식 학습 과정과 맞춘다).[12]",
+     "혼자 온 참가자의 팀 짜기를 돕는다(DevForum 협업 게시판).[13]",
+     "심사 부문을 '새로움'에 점수가 가게 짠다.[3]"
+    ]
+   },
+   "how_far": "행사 하나가 끝난 뒤 '몇 명이 배우고, 몇 팀이 생기고, 몇 개가 새 게임이었나'를 셀 수 있게 기록해 두는 것까지입니다 {추론}.",
+   "refs": [
+    3,
+    12,
+    13
+   ],
+   "study": [
+    "rbx-tutorials",
+    "inspire"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay organized across multiple projects and communicate proactively with the team",
+   "short": "여러 행사를 한꺼번에 들고 있으면서, 늦어지거나 막히면 묻기 전에 먼저 팀에 알리는 일.",
+   "why": "원격 시간제 계약직이라 팀이 내 진행 상황을 직접 볼 수 없습니다.[1] 행사 시기도 겹칩니다 — 2026년엔 2월 게임잼, 7~8월 Inspire 워크숍·게임잼, 가을 RDC 가 이어졌습니다.[2][4][8]",
+   "examples": [
+    {
+     "title": "주 20시간은 금방 찬다",
+     "body": "한 주 계획을 더해 본 가상 숫자입니다(직접 돌린 출력). 통화 몇 건만 늘어도 넘치므로 **넘칠 것 같으면 미리 말하는 것**이 이 줄의 뜻입니다 {추론}.",
+     "lang": "python",
+     "code": "week = 20\nplan = {\"행사 준비\": 8, \"개발자 통화 3건\": 4.5, \"DevForum·디스코드 답글\": 4, \"주간 보고·회의\": 2}\nused = sum(plan.values())\nprint(f\"쓴 시간 {used}h / {week}h, 남은 시간 {week - used}h\")\nprint(f\"6개월(26주) 계약 총 시간 {week * 26}h, 시급 $20 이면 ${week * 26 * 20:,}\")\n\n# 쓴 시간 18.5h / 20h, 남은 시간 1.5h\n# 6개월(26주) 계약 총 시간 520h, 시급 $20 이면 $10,400"
+    }
+   ],
+   "how_far": "주간 보고 한 장(한 일·막힌 일·다음 주 할 일)을 빠짐없이 쓰는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    8
+   ],
+   "study": [
+    "creator-programs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop an understanding of Roblox development and the challenges developers may encounter on the platform.",
+   "short": "Roblox Studio·Luau 로 직접 만들어 보며 개발자들이 어디서 막히는지 아는 일.",
+   "why": "Roblox 는 직원들도 사내 게임잼을 열어 자기 도구를 마감에 쫓기며 써 봅니다. 한 잼에서 '수백 개의 작은 문제'를 찾았고, 목적을 **개발자의 하루 작업을 이해하고 공감하기 위해서**라고 적었습니다.[9] 개발자 지원 자리는 더욱 그렇습니다.",
+   "actually": {
+    "items": [
+     "공식 튜토리얼(첫 게임 만들기, 게임플레이 스크립팅·UI·환경 아트 과정)을 직접 따라 한다.[12]",
+     "Team Create·Drafts 같은 협업 기능을 써 보고 어디가 헷갈리는지 안다.[13]",
+     "플랫폼 변화를 따라간다 — RDC 2025 에서 서버 권한(server authority)·맞춤 매치메이킹·AI 생성 도구·발견 순위 신호 공개 등이 나왔다.[8]",
+     "제재·심사 같은 '코드 밖' 막힘도 안다 — 에셋이 걸리면 신고·이의 제기 화면에서 다룬다.[11]"
+    ]
+   },
+   "how_far": "개발자 수준의 스크립팅 실력까지는 공고가 요구하지 않습니다. **간단한 게임 하나를 끝까지 올려 보고 막힌 곳을 말로 설명할 수 있는 정도**면 대화가 됩니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "rbx-tutorials",
+    "rdc-2025"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help facilitate initiatives that encourage the creation of novel games and support developer learning.",
+   "short": "새 게임 만들기·배우기를 돕는 행사에서 진행자(사회·안내·질문 받기)를 맡는 일.",
+   "why": "'facilitate'는 행사 자리에서 흐름을 잡는 역할입니다. Roblox 의 워크숍은 생중계로 열리고, 오프라인 Cafe 는 지원자를 뽑아 소규모로 엽니다.[2] 진행이 매끄러워야 처음 온 개발자도 말을 겁니다 {추론}.",
+   "actually": {
+    "items": [
+     "온라인 워크숍에서 채팅 질문을 모아 강연자에게 넘긴다.",
+     "오프라인 모임에서 소개·조 나누기·시간 관리를 한다.",
+     "행사 뒤 자료·녹화 링크와 다음 행사 안내를 보낸다.",
+     "모임 설계는 '왜 모이나'부터 정한다 — 모임 설계 책들이 공통으로 권하는 순서다.[18]"
+    ]
+   },
+   "how_far": "영어로 수십 명 앞에서 진행할 수 있으면 충분합니다 {추론}. Creator Events 프로그램도 진행자에게 '공개 발표에 편안함'을 요구합니다.[7]",
+   "refs": [
+    2,
+    7,
+    18
+   ],
+   "study": [
+    "art-of-gathering",
+    "get-together"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to inclusive global initiatives designed to support creators across regions and experience levels.",
+   "short": "나라·언어·실력이 다른 개발자 모두가 참여할 수 있게 행사를 짜는 일.",
+   "why": "Inspire Cafe 는 2026년에 로스앤젤레스·휴스턴·뉴욕·**서울**·상파울루에서 열렸고[2], 실력 수준도 처음 만드는 사람부터 수년 차 스튜디오까지 섞여 있습니다. Jumpstart 는 Roblox 경험이 없는 팀도 받습니다.[6] Inspire 에는 '세계 시민상(Global Citizenship Award)' 부문도 있었습니다.[2]",
+   "actually": {
+    "items": [
+     "시간대를 돌려 가며 워크숍을 연다(위 시간대 예시 참고).",
+     "초급·중급 갈래를 나눈 워크숍.",
+     "나이 조건을 확인한다 — Creator Events 진행자는 16세 이상, RDC 상품은 18세 이상.[2][7]",
+     "번역·자막을 챙긴다. RDC 2025 에서 음성 채팅 실시간 번역(영·스·프·독부터)이 발표되기도 했다.[8]"
+    ]
+   },
+   "how_far": "'모두에게 열림'을 구호가 아니라 **시간대·언어·나이·실력별로 누가 빠지나 체크하는 습관**으로 보여 주면 됩니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    7,
+    8
+   ],
+   "study": [
+    "inspire",
+    "creator-events"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work 20 hours per week",
+   "short": "주 20시간 시간제. 6개월 계약이라 정규직 전환이 약속된 자리가 아니다.",
+   "why": "공고 본문이 '6개월 시간제 계약직'이라고 적었습니다.[1] 근무 시간이 정해져 있어 시급제로 받습니다.[1]",
+   "how_far": "다른 일·학업과 병행할 수 있는 시간이지만, 세계 행사라 밤·주말 시간대가 끼는 날이 있을 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of Roblox and the Roblox developer community",
+   "short": "Roblox 를 하고 만들어 봤고, 개발자들이 어디 모여 무슨 얘기를 하는지 아는 사람.",
+   "why": "개발자에게 신뢰를 얻으려면 같은 말을 써야 합니다. Roblox 개발자는 DevForum(공식 포럼)에 모이고, 공지·게임잼·협업 모집이 거기서 돕니다.[3][13] DevForum 은 회원 등급(방문자·회원·단골)이 있고 2020년에 이름을 바꾼 적도 있습니다.[14]",
+   "actually": {
+    "items": [
+     "Studio·Luau·Team Create·Creator Hub 같은 낱말을 설명 없이 알아듣는다.[12][13]",
+     "DevExchange(Robux 환전)·Creator Rewards 같은 돈 버는 구조를 안다. RDC 2025 에서 환전율이 8.5% 올랐다.[8]",
+     "최근 플랫폼 변화(18세 이상 게임, AI 도구, 연령 확인)를 안다.[6][8]"
+    ]
+   },
+   "how_far": "DevForum 에 계정이 있고 활동 기록이 있으면 '안다'를 보여 주기 쉽습니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    8,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "devforum",
+    "rdc-2025"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good standing regarding Roblox moderation history",
+   "short": "Roblox 계정에 큰 제재(정지·차단) 기록이 없어야 한다 — 행사 참가 자격과 같은 기준.",
+   "why": "Roblox 는 자기 행사 참가자에게도 같은 조건을 겁니다 — Inspire 게임잼은 팀원 전원이 '제재 상태가 깨끗할 것', Creator Events 진행자는 '커뮤니티 규칙을 지키고 제재 이력이 깨끗할 것'.[2][7] 회사를 대신해 개발자 앞에 서는 사람이 규칙을 어긴 기록이 있으면 곤란합니다 {추론}.",
+   "actually": {
+    "items": [
+     "규칙은 Community Standards 의 네 갈래 — 안전·예의·정직(사기·지식재산권 등)·보안(개인 정보 공유 등).[10]",
+     "제재를 다른 계정으로 피하는 것도 금지다.[10]",
+     "에셋이 걸리면 '신고 및 이의 제기' 화면에서 사유를 보고 이의를 낼 수 있다(2023년 도입).[11]"
+    ]
+   },
+   "how_far": "지원 전에 내 계정의 제재·이의 제기 기록을 직접 확인해 둡니다. 오래전 가벼운 경고가 문제인지는 회사가 정할 일이라 알 수 없습니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "community-standards"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passion for supporting and empowering creators",
+   "short": "남이 만든 게임이 잘되도록 돕는 데서 보람을 느끼는 사람.",
+   "why": "팀의 목적이 '개발자 실력을 키우고, 커뮤니티를 잇고, 새 게임을 만들게 하는 것'이라고 공고가 적었습니다.[1] 자기 작품이 아니라 남의 작품을 띄우는 일입니다.",
+   "how_far": "열정은 말보다 기록으로 보입니다 — 튜토리얼을 써 줬거나, 질문에 답해 줬거나, 행사를 열어 본 흔적 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "thengvall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience engaging or growing online communities",
+   "short": "디스코드·포럼·그룹 같은 온라인 커뮤니티를 운영하거나 키워 본 경험.",
+   "why": "Roblox 개발자 커뮤니티는 대부분 온라인(DevForum·디스코드·그룹)에 있습니다.[13][14] 커뮤니티를 키우는 방법은 회사 밖 공개 자료에도 정리돼 있습니다 — 사람들이 모이는 공통 목적을 먼저 정하고, 처음 온 사람이 참여하는 길을 만들고, 리더를 키우는 순서입니다.[18]",
+   "actually": {
+    "items": [
+     "디스코드 서버·Roblox 그룹 운영(규칙·역할·관리자 정하기).",
+     "참여 숫자 재기 — 가입·활동·남은 사람.",
+     "분쟁 정리와 규칙 집행."
+    ]
+   },
+   "how_far": "'몇 명 → 몇 명으로 키웠다, 무엇을 해서'를 숫자 하나와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    13,
+    14,
+    18
+   ],
+   "study": [
+    "get-together"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong communication, collaboration, and organizational skills",
+   "short": "영어로 분명하게 쓰고 말하고, 팀과 나눠 일하고, 일정을 잃지 않는 능력.",
+   "why": "공지·이메일·통화가 업무의 대부분이고 원격입니다.[1] Roblox 공지 글은 날짜·규칙·자격을 빠짐없이 적는 형식입니다.[3]",
+   "how_far": "공지 한 편(날짜·대상·규칙·문의처)을 실수 없이 쓰는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience coordinating community initiatives, events, or developer programs.",
+   "short": "행사·커뮤니티 활동·개발자 프로그램을 실제로 맡아 굴려 본 경험.",
+   "why": "업무 첫 줄이 행사 기획·실행입니다.[1] Roblox 에는 커뮤니티 안에서 행사를 열어 볼 수 있는 길(Creator Events, 16세 이상, 자원봉사)도 있습니다.[7]",
+   "how_far": "학교 게임잼, 디스코드 대회, 스터디 모임도 경험입니다. 몇 명·몇 번·무엇이 잘 안 됐나를 적어 두면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "creator-events",
+    "art-of-gathering"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Organized and capable of managing multiple projects at once",
+   "short": "여러 행사·프로그램을 동시에 들고도 놓치지 않는 사람.",
+   "why": "같은 시기에 여러 프로그램이 돌아갑니다.[5] 업무 줄의 '여러 프로젝트를 정리'와 같은 뜻입니다.[1]",
+   "how_far": "할 일 목록·달력을 쓰는 자기 방식을 예로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Collaborative and proactive in a fast-moving environment",
+   "short": "플랫폼이 빨리 바뀌는 곳에서 시키기 전에 먼저 움직이는 사람.",
+   "why": "Roblox 는 해마다 RDC 에서 큰 변화를 발표합니다 — 2025년엔 AI 생성 도구, 서버 권한, 환전율 인상, 연령 확인 등.[8] 행사 내용도 그에 맞춰 바뀝니다 {추론}.",
+   "how_far": "새 기능이 나오면 먼저 써 보고 팀에 '이걸로 워크숍을 열자'고 제안하는 정도 {추론}.",
+   "refs": [
+    8
+   ],
+   "study": [
+    "rdc-2025"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passionate about community building and developer success",
+   "short": "커뮤니티를 키우고 개발자가 성공하는 데 마음이 가는 사람.",
+   "why": "개발자 관계(DevRel)라는 일 자체가 회사와 개발자 사이에서 서로의 성공을 잇는 역할입니다.[19] Roblox 는 크리에이터 성공을 프로그램(보상·자금·노출)으로 뒷받침합니다.[5][6]",
+   "how_far": "내가 도운 개발자가 무엇을 해냈는지 한 사례를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    19
+   ],
+   "study": [
+    "thengvall"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Physically located within North America",
+   "short": "북미(미국·캐나다 등)에 실제로 살아야 한다 — 한국에서는 지원할 수 없다.",
+   "why": "공고 위치는 원격이지만 북미 거주를 조건으로 적었습니다.[1] 계약·세금·시간대 때문으로 보입니다 {추론}. 미국 근무 자리는 일부 비자 종류는 고용이 어렵고 H-1B 신규 후원도 지금은 못 할 수 있다고도 적었습니다.[1]",
+   "how_far": "한국에 있는 지원자라면 같은 일을 커뮤니티 쪽에서 먼저 해 볼 수 있습니다 — 서울에서도 Inspire Cafe 가 열렸고, Creator Events 진행자는 자원봉사입니다.[2][7]",
+   "refs": [
+    1,
+    2,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual hourly rate could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. Please note that not all benefits on this page are applicable to this hourly position.",
+   "short": "시급은 $20 하나로 적혀 있고, 정규직 복지는 이 시간제 자리에 다 적용되지 않는다는 안내.",
+   "why": "Roblox 는 공고마다 본사 기준 급여 범위를 적습니다. 이 공고는 범위가 '$20—$20' 으로 한 값입니다.[1] '이 페이지의 모든 복지가 시간제 자리에 적용되지는 않는다'는 문장이 붙었고, 채용 사이트의 보상 안내도 지역·고용 형태마다 자격이 다르다고 적었습니다.[1][16]",
+   "how_far": "주 20시간 × 26주 = 520시간, 시급 $20 이면 6개월 약 **$10,400**(세전)입니다(위 계산). 실제 시간·세금·계약 조건은 계약서로 확인합니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "inspire",
+   "title": "Roblox Inspire (Creator Hub 문서)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/creator-programs/inspire",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 여는 대표 행사(도시 모임·워크숍·72시간 게임잼)의 구성과 자격 조건 — 업무 첫 줄이 무엇인지 그대로 보인다."
+  },
+  {
+   "id": "creator-programs",
+   "title": "Creator programs (Creator Hub 문서)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/creator-programs",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "열려 있는·닫힌 개발자 프로그램 전체 목록. '여러 프로그램 관리'와 '유망 개발자를 맞는 프로그램으로 잇기'의 지도다."
+  },
+  {
+   "id": "creator-events",
+   "title": "Creator Events (Creator Hub 문서)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/creator-programs/creator-events",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "개발자가 자원봉사로 행사를 열어 보는 공식 프로그램. 행사 경험 요건을 미리 채울 수 있는 길이다."
+  },
+  {
+   "id": "jumpstart",
+   "title": "Roblox Jumpstart (Creator Hub 문서)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/creator-programs/jumpstart",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사가 말하는 '새로운 게임'의 기준(장르·게임플레이·그림체)과 지원 대상 — 유망 크리에이터를 고르는 눈을 맞춘다."
+  },
+  {
+   "id": "rbx-tutorials",
+   "title": "Roblox Creator Hub Tutorials (첫 게임 · 게임플레이 스크립팅 · UI · 환경 아트 과정)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/tutorials",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'Roblox 개발과 개발자가 겪는 어려움을 이해'하려면 직접 만들어 봐야 한다. 공식 과정 하나를 끝까지 따라 해 본다."
+  },
+  {
+   "id": "devforum",
+   "title": "Roblox Developer Forum (DevForum)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "개발자 커뮤니티가 실제로 모이는 곳. 공지·게임잼·협업 글을 읽어야 커뮤니티를 '안다'고 말할 수 있다."
+  },
+  {
+   "id": "community-standards",
+   "title": "Roblox Community Standards",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://about.roblox.com/community-standards",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'제재 이력이 깨끗할 것' 요건의 기준이자, 행사 참가자에게 안내해야 할 규칙."
+  },
+  {
+   "id": "rdc-2025",
+   "title": "RDC 2025 발표 정리 (Roblox Newsroom)",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "개발자에게 무엇이 바뀌었나(AI 도구·서버 권한·환전율·연령 확인) — 행사 주제와 개발자 질문의 바탕이다."
+  },
+  {
+   "id": "get-together",
+   "title": "Get Together: How to Build a Community With Your People",
+   "by": "Bailey Richardson · Kevin Huynh · Kai Elmer Sotto · Stripe Press",
+   "kind": "book",
+   "url": "https://stripe.press/book/get-together",
+   "lang": "en",
+   "level": "입문",
+   "why": "온라인 커뮤니티를 키워 본 경험 요건 — 공통 목적 정하기, 처음 온 사람 참여시키기, 리더 키우기를 사례로 익힌다."
+  },
+  {
+   "id": "art-of-gathering",
+   "title": "모임을 예술로 만드는 법 (The Art of Gathering)",
+   "by": "프리야 파커 · 방진이 옮김 · 원더박스 · 2019",
+   "kind": "book",
+   "url": "https://www.yes24.com/Product/Search?query=%EB%AA%A8%EC%9E%84%EC%9D%84%20%EC%98%88%EC%88%A0%EB%A1%9C%20%EB%A7%8C%EB%93%9C%EB%8A%94%20%EB%B2%95",
+   "lang": "ko",
+   "level": "입문",
+   "why": "행사 기획·진행(facilitate) 요건 — 모임의 목적을 먼저 정하고 시작·끝을 설계하는 법을 한국어로 읽는다."
+  },
+  {
+   "id": "thengvall",
+   "title": "The Business Value of Developer Relations",
+   "by": "Mary Thengvall · Apress · 2018",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-1-4842-3748-9",
+   "lang": "en",
+   "level": "실무",
+   "why": "개발자 관계(DevRel) 팀이 회사에서 무엇을 하고 성과를 어떻게 재는지 — 개발자와 관계 맺기·성공 돕기 요건의 바탕."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Roblox 로 작은 게임 하나 끝까지",
+   "time": "2~3주",
+   "goal": "Studio·Luau·게시까지 한 바퀴 돌아 보고, 어디서 막혔는지 말로 설명할 수 있다.",
+   "task": "공식 첫 게임 튜토리얼을 따라 만든 뒤 규칙 하나를 바꿔 게시하고, 막힌 곳 5개를 메모로 남긴다.",
+   "resources": [
+    "rbx-tutorials"
+   ]
+  },
+  {
+   "title": "커뮤니티 안으로 들어가기",
+   "time": "2주",
+   "goal": "DevForum 공지·게임잼 글의 흐름과 프로그램 지도를 안다.",
+   "task": "DevForum 에서 최근 게임잼 공지 두 개를 읽고 날짜·자격·부문·상품을 한 표로 비교한다. 내 계정의 제재 기록도 확인한다.",
+   "resources": [
+    "devforum",
+    "creator-programs",
+    "community-standards"
+   ]
+  },
+  {
+   "title": "게임잼 하나를 직접 기획",
+   "time": "2주",
+   "goal": "행사 준비 목록·시간대·공지를 실수 없이 만든다.",
+   "task": "가상의 72시간 게임잼 공지(UTC 시각과 서울·뉴욕 시각, 팀 인원, 부문, 규칙, 문의처)와 준비 일정표를 만든다.",
+   "resources": [
+    "inspire",
+    "art-of-gathering"
+   ]
+  },
+  {
+   "title": "작은 행사를 실제로 열기",
+   "time": "3~4주",
+   "goal": "온라인 커뮤니티를 모으고 행사를 진행한 경험을 숫자로 말할 수 있다.",
+   "task": "디스코드에서 10명 규모 미니 잼이나 스터디를 열고, 신청·참가·제출 수와 잘 안 된 점을 회고 한 장으로 남긴다. 가능하면 Creator Events 에 지원한다.",
+   "resources": [
+    "get-together",
+    "creator-events"
+   ]
+  },
+  {
+   "title": "유망 개발자 찾기 연습",
+   "time": "1~2주",
+   "goal": "'새로운 게임'을 근거와 함께 고른다.",
+   "task": "게임잼 제출작 10개를 장르·게임플레이·그림체로 나눠 보고, 가장 새로운 세 개를 이유와 함께 적는다.",
+   "resources": [
+    "jumpstart",
+    "rdc-2025",
+    "thengvall"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **시급 $20**(범위가 아니라 한 값)이 적혀 있다. 주 20시간·6개월이면 세전 약 $10,400 이다",
+  "rows": [
+   {
+    "label": "공고 표기 시급",
+    "value": "시간당 $20",
+    "basis": "공고 · 2026년",
+    "note": "본사(샌머테이오) 기준 문구와 함께 '$20—$20 USD' 로 적혔다. 실제 시급은 경력·지역 등에 따라 범위 밖일 수 있다고 덧붙였다 [1]"
+   },
+   {
+    "label": "6개월 계약 총액 (계산)",
+    "value": "약 $10,400 (세전)",
+    "basis": "공고 · 2026년 (계산)",
+    "note": "공고의 주 20시간·6개월[1] 을 26주로 놓고 시급 $20 을 곱한 값. 실제 근무 주 수에 따라 달라진다 [1]"
+   }
+  ],
+  "how": "계약직 시급 한 값이라 정규직 공고처럼 범위·주식 보상이 없다 [1]. 회사 직원 평균 급여는 정규직 기준이라 이 자리와 비교하지 않았다. 계약은 Roblox 가 직접 하는지 파견 회사를 통하는지 공고에 나오지 않는다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "원격 근무",
+    "detail": "근무지 Remote, 단 북미 거주"
+   },
+   {
+    "name": "근무 시간",
+    "detail": "주 20시간, 6개월 계약"
+   },
+   {
+    "name": "정규직 복지",
+    "detail": "이 시간제 자리에는 채용 페이지의 복지가 다 적용되지 않는다고 명시"
+   }
+  ],
+  "note": "근무 조건은 이 공고 [1], 복지 자격이 지역·고용 형태마다 다르다는 안내는 채용 사이트 보상 페이지 [16]. 계약직에게 실제로 무엇이 적용되는지는 공식 자료에서 찾지 못해 싣지 않았다."
+ },
+ "location": {
+  "name": "원격 (북미) · 회사 본사 샌머테이오",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "note": "이 자리는 원격이고 북미 거주가 조건이다 [1]. 주소는 2025년 10-K 표지의 본사 주소다 [17]."
+ },
+ "fit": {
+  "good": [
+   "Roblox 게임을 직접 만들어 봤고 DevForum·디스코드에서 활동해 온 사람[3][13]",
+   "게임잼·스터디·디스코드 대회를 열어 본 사람[1][7]",
+   "남의 작품을 찾아 소개하는 걸 좋아하는 사람[1][5]",
+   "학업이나 다른 일과 병행할 주 20시간짜리 자리를 찾는 사람[1]"
+  ],
+  "hard": [
+   "북미에 살아야 한다 — 한국 거주자는 지원할 수 없다[1]",
+   "6개월 계약·시급 $20, 정규직 복지가 다 적용되지 않는다[1]",
+   "코드를 짜는 자리가 아니다 — 개발 경력을 쌓으려는 사람에게는 맞지 않는다[1]",
+   "세계 행사라 시간대가 엇갈리는 날이 있다[3] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "72시간 게임잼을 처음부터 준비한다면 무엇부터 정하겠어요?",
+   "a": "Inspire·Developer Challenge 공지의 구성(날짜·팀 인원·부문·자격·상품) — 업무 첫 줄 그대로.[3][4]"
+  },
+  {
+   "q": "최근에 본 Roblox 게임 중 '새롭다'고 생각한 것과 그 이유는?",
+   "a": "유망 크리에이터 찾기 요건. Jumpstart 의 기준(장르·게임플레이·그림체).[6]"
+  },
+  {
+   "q": "서울과 샌프란시스코 개발자가 함께 듣는 워크숍 시간을 어떻게 잡겠어요?",
+   "a": "세계 행사·포용 요건. 시간대 계산과 돌려 가며 열기.[2]"
+  },
+  {
+   "q": "운영해 본 커뮤니티를 몇 명에서 몇 명으로, 무엇을 해서 키웠나요?",
+   "a": "온라인 커뮤니티 경험 요건을 숫자로 묻는 질문.[18]"
+  },
+  {
+   "q": "행사 중 참가자가 규칙을 어긴 작품을 냈다면 어떻게 하겠어요?",
+   "a": "Community Standards 와 제재 이력 요건 — 규칙을 알고 있나.[10]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox 채용 · Global Developer Engagement Representative, Part-Time, Contractor",
+   "url": "https://careers.roblox.com/jobs/7736682",
+   "kind": "posting",
+   "date": "2026-03 게시, 2026-10 갱신",
+   "note": "업무·자격·6개월·주 20시간·북미 거주·시급 $20·비자. Greenhouse 공개 API 로 원문 확인"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Inspire (Creator Hub 문서)",
+   "url": "https://create.roblox.com/docs/creator-programs/inspire",
+   "kind": "company",
+   "date": "2026-12 갱신",
+   "note": "Cafe(LA·휴스턴·뉴욕·서울·상파울루) · 워크숍 7/22~25 · 72시간 게임잼 · 자격(DevForum 가입·제재 깨끗) · RDC 상품 18세 이상"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Inspire 2026 Challenge (DevForum 공지)",
+   "url": "https://devforum.roblox.com/t/roblox-inspire-2026-challenge/4751288",
+   "kind": "company",
+   "date": "2026-07-22",
+   "note": "Developer Relations 서명 · 2026-07-31 17:00 UTC 시작 · 팀 1~5명 · 부문·상품(600/400/200달러)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Developer Challenge 2026 (DevForum 공지)",
+   "url": "https://devforum.roblox.com/t/roblox-developer-challenge-2026/4274705",
+   "kind": "company",
+   "date": "2026-01-20",
+   "note": "2026-02-06~09 72시간 게임잼, 주제 'First contact', 부문 5개"
+  },
+  {
+   "n": 5,
+   "title": "Creator programs (Creator Hub 문서)",
+   "url": "https://create.roblox.com/docs/creator-programs",
+   "kind": "company",
+   "date": "2026-12 갱신",
+   "note": "열린·닫힌·멈춘 프로그램 목록 — Creator Events·Incubator·Jumpstart·Community Feedback Program 등"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Jumpstart (Creator Hub 문서)",
+   "url": "https://create.roblox.com/docs/creator-programs/jumpstart",
+   "kind": "company",
+   "date": "2026-12 갱신",
+   "note": "18세 이상용 새 게임 팀 지원 · 장르·게임플레이·그림체의 새로움 · Roblox 경험 없어도 됨 · Incubator 연결"
+  },
+  {
+   "n": 7,
+   "title": "Creator Events (Creator Hub 문서)",
+   "url": "https://create.roblox.com/docs/creator-programs/creator-events",
+   "kind": "company",
+   "date": "2026-12 갱신",
+   "note": "자원봉사 진행자 · 16세 이상 · 공개 발표 · 제재 이력 깨끗 · 1:1 연결·오피스 아워·월간 모임 · 답변 1~2주"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Newsroom · RDC 2025",
+   "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025",
+   "kind": "company",
+   "date": "2025-09-05",
+   "note": "AI 생성·서버 권한·맞춤 매치메이킹·발견 순위 신호 공개·DevEx 8.5% 인상·연령 확인·음성 번역"
+  },
+  {
+   "n": 9,
+   "title": "Values in Action — Respect the Community: The Roblox Game Jam",
+   "url": "https://about.roblox.com/newsroom/2023/03/values-action-respect-community-roblox-game-jam",
+   "kind": "company",
+   "date": "2023-03-16",
+   "note": "사내 게임잼 — 도구의 작은 문제 수백 개, 개발자 작업 이해·공감이 목적"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Community Standards",
+   "url": "https://about.roblox.com/community-standards",
+   "kind": "company",
+   "note": "안전·예의·정직·보안 네 갈래, 제재 회피 금지"
+  },
+  {
+   "n": 11,
+   "title": "Introducing an Improved Appeals Process (DevForum)",
+   "url": "https://devforum.roblox.com/t/introducing-an-improved-appeals-process/2690139",
+   "kind": "company",
+   "date": "2023-11-06",
+   "note": "위반 목록과 사유를 한곳에, 에셋별 이의 제기"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Creator Hub · Tutorials",
+   "url": "https://create.roblox.com/docs/tutorials",
+   "kind": "company",
+   "note": "첫 게임·아바타 튜토리얼, 환경 아트·게임플레이 스크립팅·UI 과정"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Creator Hub · Collaboration",
+   "url": "https://create.roblox.com/docs/projects/collaboration",
+   "kind": "company",
+   "note": "Team Create·댓글·실시간 스크립팅·Drafts"
+  },
+  {
+   "n": 14,
+   "title": "Changes to Developer Forum trust level names (DevForum)",
+   "url": "https://devforum.roblox.com/t/changes-to-developer-forum-trust-level-names/470035",
+   "kind": "company",
+   "date": "2020",
+   "note": "DevForum 회원 등급 이름 변경"
+  },
+  {
+   "n": 15,
+   "title": "Funding Future Roblox Creations (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2022/09/funding-future-roblox-creations",
+   "kind": "company",
+   "date": "2022-09",
+   "note": "Game Fund 에 1천만 달러 추가"
+  },
+  {
+   "n": 16,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "복지 자격은 지역·고용 형태별로 다르다는 안내"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Corporation Form 10-K (2025 회계연도)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "company",
+   "date": "2026-02",
+   "note": "본사 주소"
+  },
+  {
+   "n": 18,
+   "title": "Get Together: How to Build a Community With Your People (Stripe Press)",
+   "url": "https://stripe.press/book/get-together",
+   "kind": "reference",
+   "note": "커뮤니티를 모으고 키우는 법을 사례로 정리한 책"
+  },
+  {
+   "n": 19,
+   "title": "The Business Value of Developer Relations (Mary Thengvall, Apress 2018)",
+   "url": "https://link.springer.com/book/10.1007/978-1-4842-3748-9",
+   "kind": "reference",
+   "note": "개발자 관계 팀의 역할과 성과 재기"
+  }
+ ],
+ "caveat": "개발 직군이 아니라 개발자 커뮤니티 운영 자리다. Roblox Developer Relations 팀이 이 계약직의 일을 직접 설명한 발표·글은 찾지 못해 받은 영상이 없다. 회사 근거는 이 공고와 Creator Hub 프로그램 문서·DevForum 게임잼 공지·뉴스룸 글이다. 고객센터의 제재·이의 제기 도움말은 403 으로 읽지 못해 커뮤니티 규칙과 2023년 공지로 대신했다. 공고는 2026-03 게시라 이미 사람을 뽑았을 수 있다. 2026-12-10 기준."
+}
