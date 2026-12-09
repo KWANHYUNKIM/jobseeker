@@ -1,0 +1,1007 @@
+{
+ "id": "mongodb-agentic-integrations",
+ "company": "MongoDB",
+ "role": "Software Engineer 3 — Agentic Integrations",
+ "team": "Application Modernization Platform(AMP) · Agentic Integrations 팀",
+ "jobs": [
+  "ats-greenhouse:mongodb:8348102"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 의 **AMP**(옛 관계형 DB 위의 낡은 앱을 분석·변환·테스트·이관해 MongoDB 로 옮기는 서비스)[3][4] 기능을 **AI 에이전트와 코딩 도구가 직접 부를 수 있게** 도구(tool)·API 로 꺼내 주는 일입니다.[1] AMP 는 2025-09 MongoDB.local 뉴욕에서 발표됐습니다.[2]",
+  "env": "에이전트와 도구를 잇는 표준인 **MCP**(Model Context Protocol)[10] 위에서, 권한·고객사 구분·로그를 모든 경계에서 지키며 일합니다. 같은 회사가 이미 공개 MCP 서버를 만들어 운영합니다.[5][6]",
+  "oneline": "모델이 부르는 API 를 만드는 백엔드 개발자. 'AI 를 잘 아는 사람'보다 **계약이 분명한 API · 권한 · 테스트 · 관측**이 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement agent and developer facing integrations for AMP services, including tool definitions, API clients, and the adapters between them",
+   "short": "AMP 기능을 에이전트가 부르는 '도구'와 사람이 쓰는 API 클라이언트로 만들고, 둘 사이를 잇는 일.",
+   "why": "AMP 는 분석 → 테스트 만들기 → 코드 변환 → 데이터 이관 → 검증 다섯 단계로 낡은 앱을 옮기는 서비스입니다.[3] 이 팀은 그 기능을 고객이 이미 쓰는 AI 비서·코딩 에이전트에서 찾아 부르고 엮을 수 있게 하는 자리라고 공고가 설명합니다.[1]",
+   "actually": {
+    "intro": "MCP 에서 '도구 하나'는 이런 것으로 이뤄집니다.[10] 같은 회사의 공개 MCP 서버가 좋은 실물 예입니다.[6]",
+    "items": [
+     "**도구 정의** — 이름 · 설명(모델이 읽고 고른다) · 입력 형식(JSON Schema) · 선택으로 출력 형식과 성질 표시(읽기 전용인가 등).[10]",
+     "**API 클라이언트** — 실제 AMP 서비스(분석·변환·이관 작업)를 부르는 코드. 사람 개발자가 SDK·CLI 로도 쓴다.[1]",
+     "**어댑터** — 모델이 보낸 인자를 서비스 요청으로 바꾸고, 서비스 응답을 모델이 읽기 좋은 결과(글 + 구조화된 JSON)로 바꾼다.[10]",
+     "**실물 예** — MongoDB MCP 서버는 find · aggregate · count · create-index · drop-collection 같은 DB 도구와 Atlas 관리 도구를 하나씩 정의해 내놓는다.[6]",
+     "**모델을 위한 설계** — 에이전트용 도구는 다른 개발자용 함수·API 를 짜던 방식과 달리 설계해야 하고, 실제 과제로 평가하며 다듬는다는 것이 Anthropic 의 정리다.[14]"
+    ]
+   },
+   "how_far": "어떤 AMP 기능을 꺼낼지는 PM·플랫폼 팀과 정합니다.[1] 이 자리는 그 기능을 **모델이 헷갈리지 않는 도구 이름·설명·입력 형식으로 쪼개고 끝까지 구현**하는 몫입니다. 도구 하나를 정의부터 운영 반영까지 맡는 것이 입사 3개월 목표로 적혀 있습니다.[1]",
+   "refs": [
+    1,
+    3,
+    6,
+    10,
+    14
+   ],
+   "study": [
+    "mcp-spec",
+    "mdb-mcp-repo",
+    "anthropic-tools",
+    "amp-blog"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define clear input and output contracts for each integration, including validation, error semantics, and behavior when a call is malformed or only partially succeeds",
+   "short": "도구마다 '무엇을 받고 무엇을 돌려주나', 틀리게 부르거나 반만 성공하면 어떻게 답하나를 정한다.",
+   "why": "모델은 사람보다 자주 인자를 틀리게 넣고, 이관 같은 긴 작업은 일부 표만 성공할 수 있습니다. 결과가 모호하면 에이전트가 같은 호출을 되풀이하거나 실패를 성공으로 읽습니다 {추론}. MCP 는 오류를 두 갈래로 나눕니다.[10]",
+   "actually": {
+    "items": [
+     "**입력 검사** — 입력 형식(JSON Schema)대로 먼저 거른다. 서버는 입력을 반드시 검증해야 한다.[10]",
+     "**형식이 틀린 호출** — 없는 도구·잘못된 인자는 JSON-RPC 프로토콜 오류(예: -32602)로 돌려준다.[10]",
+     "**실행 중 실패** — API 실패·업무 규칙 위반은 정상 응답 안에 `isError: true` 로 담아 모델이 읽고 고쳐 다시 시도하게 한다.[10]",
+     "**출력 계약** — 출력 형식을 선언했으면 결과(structuredContent)가 그 형식을 꼭 지켜야 하고, 예전 클라이언트를 위해 같은 JSON 을 글로도 넣는다.[10]",
+     "**일부 성공** — 된 것·안 된 것·다시 해도 되는지를 나눠 적는다. 오류마다 기계가 읽는 이유 코드를 두면 메시지 문구를 바꿔도 클라이언트가 안 깨진다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "틀린 호출 · 일부 성공 · 전부 실패를 다르게 돌려주기",
+     "body": "가상 '표 이관' 도구입니다. 형식이 틀리면 -32602, 일부만 되면 된 것과 안 된 것을 나눠 적고, 전부 실패일 때만 isError 를 켭니다(직접 돌린 출력).[10]",
+     "lang": "python",
+     "code": "import json\n\ndef migrate_tables(args):\n    tables = args.get(\"tables\")\n    if not isinstance(tables, list) or not tables:\n        return {\"jsonrpc_error\": {\"code\": -32602, \"message\": \"tables 는 비어 있지 않은 목록이어야 합니다\"}}\n    done, failed = [], []\n    for t in tables:\n        (failed if t.startswith(\"LEGACY_\") else done).append(t)\n    result = {\"done\": done, \"failed\": [{\"table\": t, \"reason\": \"지원하지 않는 형식\", \"retry\": False} for t in failed]}\n    return {\"isError\": bool(failed) and not done,\n            \"structuredContent\": result,\n            \"content\": [{\"type\": \"text\", \"text\": json.dumps(result, ensure_ascii=False)}]}\n\nprint(migrate_tables({\"tables\": \"ORDERS\"}))\nprint(migrate_tables({\"tables\": [\"ORDERS\", \"LEGACY_AUDIT\"]})[\"structuredContent\"])\nprint(migrate_tables({\"tables\": [\"LEGACY_AUDIT\"]})[\"isError\"])\n\n# {'jsonrpc_error': {'code': -32602, 'message': 'tables 는 비어 있지 않은 목록이어야 합니다'}}\n# {'done': ['ORDERS'], 'failed': [{'table': 'LEGACY_AUDIT', 'reason': '지원하지 않는 형식', 'retry': False}]}\n# True"
+    }
+   ],
+   "how_far": "규칙을 새로 만드는 게 아니라 **MCP 명세의 두 오류 갈래와 출력 형식 약속을 빠짐없이 지키고**, '반만 성공'을 어떻게 적을지 팀 표준으로 맞추는 수준입니다. 그 표준에 기여하는 것은 입사 1년 목표에 들어 있습니다.[1][10]",
+   "refs": [
+    1,
+    10,
+    15
+   ],
+   "study": [
+    "mcp-spec",
+    "aip",
+    "api-patterns"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Propagate authentication, authorization, and tenant context across integration boundaries so that agent-invoked calls carry no more privilege than the user they act for",
+   "short": "에이전트가 대신 부른 호출이 그 사용자 권한·그 고객사 범위를 절대 넘지 않게 신원 정보를 끝까지 넘긴다.",
+   "why": "에이전트는 사용자를 대신해 일하지만 사용자보다 많은 일을 할 수 있는 열쇠를 들기 쉽습니다. MCP 명세는 서버가 자기에게 발급되지 않은 토큰을 받거나 그대로 다음 서비스에 넘기는 것(토큰 패스스루)을 금지하고[11], 이를 혼동된 대리인(confused deputy, 권한 있는 중간자가 남의 요청을 대신 들어주는 사고) 문제와 함께 다룹니다.[12]",
+   "actually": {
+    "items": [
+     "**인증** — 원격 MCP 서버는 OAuth 2.1 을 기반으로, 401 응답에 메타데이터 주소를 실어 클라이언트가 인가 서버를 찾게 한다.[11]",
+     "**대상 확인** — 토큰이 '이 서버용'으로 발급됐는지(audience) 확인하고, 클라이언트는 요청 때 대상 서버 주소(resource)를 꼭 적는다.[11]",
+     "**다음 서비스로 넘길 때** — 받은 토큰을 그대로 넘기지 않고, 서버가 따로 클라이언트가 되어 새 토큰을 받는다.[11] 사용자 대신 범위를 줄인 토큰으로 바꾸는 표준이 토큰 교환(RFC 8693)이다.[20]",
+     "**고객사(tenant) 구분** — 프로젝트·조직 식별자를 모든 호출에 실어, 다른 고객사의 자원은 권한이 있어도 막는다 {추론}.",
+     "**로컬 실행** — 표준 입출력(stdio)으로 도는 로컬 서버는 OAuth 대신 환경 변수로 자격을 받는다.[11] MongoDB MCP 서버도 연결 문자열이나 Atlas API 클라이언트 ID·비밀값을 이렇게 받는다.[6]",
+     "**운영 중인 모습** — Atlas 관리형 MCP 서버는 팀이 Atlas 에서 쓰던 자격·접근 통제를 그대로 쓰고 관리자가 에이전트 접근을 한곳에서 관리한다고 발표했다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "에이전트 권한 = 요청 ∩ 사용자 권한, 그리고 고객사 경계",
+     "body": "에이전트가 쓰기 권한을 달라고 해도 사용자에게 없으면 못 쓰고, 다른 고객사 자원은 막힙니다(직접 돌린 출력, 개념 예시 {추론}).",
+     "lang": "python",
+     "code": "def call_tool(tool, need, user_scopes, agent_asks, tenant, resource_tenant):\n    if tenant != resource_tenant:\n        return f\"{tool}: 거부 — 다른 고객사({resource_tenant}) 자원\"\n    have = set(user_scopes) & set(agent_asks)\n    if need <= have:\n        return f\"{tool}: 허용\"\n    return f\"{tool}: 거부 — 부족한 권한 {sorted(need - have)}\"\n\nuser = {\"project:read\"}\nprint(call_tool(\"analyze\", {\"project:read\"}, user, {\"project:read\", \"project:write\"}, \"acme\", \"acme\"))\nprint(call_tool(\"migrate\", {\"project:write\"}, user, {\"project:read\", \"project:write\"}, \"acme\", \"acme\"))\nprint(call_tool(\"analyze\", {\"project:read\"}, user, {\"project:read\"}, \"acme\", \"globex\"))\n\n# analyze: 허용\n# migrate: 거부 — 부족한 권한 ['project:write']\n# analyze: 거부 — 다른 고객사(globex) 자원"
+    }
+   ],
+   "how_far": "인가 서버를 직접 만드는 자리는 아닙니다 {추론}. **토큰의 대상·범위를 확인하고, 경계를 넘을 때 권한을 줄여 넘기며, 어디서 막혔는지 로그로 남기는** 것이 이 자리 몫입니다. 자격요건에도 OAuth·API 키·서비스 간 신원을 실무로 다뤄 본 경험이 있습니다.[1]",
+   "refs": [
+    1,
+    6,
+    9,
+    11,
+    12,
+    20
+   ],
+   "study": [
+    "mcp-auth",
+    "oauth-action",
+    "rfc8693"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the instrumentation needed to observe agent-driven traffic, including structured logs, traces, latency and failure metrics, and actionable diagnostics",
+   "short": "에이전트가 보낸 호출이 어디서 느리고 왜 실패했는지 보이게 로그·추적·지표를 심는 일.",
+   "why": "사람 트래픽과 달리 에이전트 트래픽은 같은 도구를 짧은 시간에 여러 번, 엉뚱한 인자로 부르기도 합니다 {추론}. 공고는 성과를 '에이전트와 개발자가 얼마나 믿고 AMP 를 부를 수 있나'로 잰다고 했고[1], 입사 3개월 목표에 '실패를 잡아내고 진단할 테스트와 텔레메트리'가 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**구조화된 로그** — 한 줄 문장이 아니라 도구 이름·고객사·호출 ID·소요 시간·결과 코드를 필드로 남겨 검색·집계가 되게 한다.[17]",
+     "**추적(trace)** — 한 요청이 에이전트 → MCP 서버 → AMP 서비스 → DB 를 지나는 길을 한 줄기로 묶어 어느 칸이 느린지 본다.[17]",
+     "**지표** — 도구별 호출 수 · 지연 분포(p50·p99) · 실패율, 실패는 '형식 오류 / 실행 오류 / 권한 거부'로 나눠 센다 {추론}.",
+     "**실물 예** — MongoDB MCP 서버는 로그를 디스크·MCP 클라이언트·표준 오류로 보낼지 고르는 설정과, 끌 수 있는 사용 통계(telemetry)를 둔다.[6]",
+     "**바로 쓸 수 있는 진단** — 실패 메시지에 다음에 할 일(인덱스가 없다, 권한이 없다)을 적는다. 이 서버의 인덱스 검사 설정은 컬렉션 전체를 훑는 쿼리를 거절한다.[6]"
+    ]
+   },
+   "how_far": "관측 플랫폼을 짓는 게 아니라 **자기 통합 코드에 로그·추적·지표를 빠짐없이 심고 대시보드·알림으로 실패를 먼저 알아채는** 수준입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    17
+   ],
+   "study": [
+    "otel-docs",
+    "obs-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write production-quality code and the unit, integration, and end-to-end tests that demonstrate correctness, including tests for nondeterministic model behavior",
+   "short": "코드 테스트에 더해, 같은 질문에도 매번 다르게 움직이는 모델이 도구를 제대로 부르는지 시험하는 일.",
+   "why": "도구는 결정적이어도 그 도구를 고르는 모델은 아닙니다. MongoDB MCP 서버 저장소에는 보통 테스트와 따로 **정확도 테스트(accuracy tests)** 묶음이 있어, 질문을 주고 모델이 기대한 도구를 기대한 인자로 불렀는지 채점합니다.[7] AMP 자체도 옛 시스템의 동작을 테스트로 먼저 붙잡고 바꾸는 '테스트 먼저' 방식입니다.[3]",
+   "actually": {
+    "items": [
+     "**단위·통합·E2E** — 어댑터의 변환 규칙, 실제 서비스와의 연결, 클라이언트에서 결과까지를 층마다 시험한다.[1]",
+     "**정확도 테스트** — '영화 컬렉션 문서 수를 세라' 같은 질문마다 기대 호출(count, 데이터베이스·컬렉션 인자)을 적어 둔다.[7]",
+     "**점수 규칙** — 맞는 도구를 맞는 인자로 정확히 부르면 1, 맞게 불렀지만 쓸데없는 호출을 더 하면 0.75, 필요한 도구를 안 불렀거나 인자가 틀리면 0.[7]",
+     "**여러 모델로** — OpenAI·Gemini·Azure 등 여러 회사 모델로 돌리고, 기준 커밋의 결과와 견준다.[7]",
+     "**언제 도나** — 메인 브랜치에 올라올 때와, 표시를 단 풀 리퀘스트에서 돈다(모델 비용이 드니까 늘 돌리지는 않는다 {추론}).[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델 흉내를 20번 돌려 평균 점수로 판정",
+     "body": "위 점수 규칙을 줄여 옮기고, 매번 다르게 답하는 가짜 모델로 20번 돌린 직접 돌린 출력입니다. 한 번 성공·실패가 아니라 **분포와 기준값**으로 판정합니다.[7]",
+     "lang": "python",
+     "code": "import random\n\ndef score(expected, actual):\n    if not any(a[\"tool\"] == expected[\"tool\"] for a in actual):\n        return 0.0\n    hit = [a for a in actual if a[\"tool\"] == expected[\"tool\"]][0]\n    if any(hit[\"args\"].get(k) != v for k, v in expected[\"args\"].items()):\n        return 0.0\n    return 0.75 if len(actual) > 1 else 1.0\n\ndef fake_model(seed):\n    r = random.Random(seed).random()\n    if r < 0.7:\n        return [{\"tool\": \"count\", \"args\": {\"database\": \"mflix\", \"collection\": \"movies\"}}]\n    if r < 0.9:\n        return [{\"tool\": \"list-collections\", \"args\": {\"database\": \"mflix\"}},\n                {\"tool\": \"count\", \"args\": {\"database\": \"mflix\", \"collection\": \"movies\"}}]\n    return [{\"tool\": \"find\", \"args\": {\"database\": \"mflix\", \"collection\": \"movies\"}}]\n\nexpected = {\"tool\": \"count\", \"args\": {\"database\": \"mflix\", \"collection\": \"movies\"}}\nscores = [score(expected, fake_model(s)) for s in range(20)]\navg = sum(scores) / len(scores)\nprint(\"20회 점수:\", scores)\nprint(f\"평균 {avg:.3f} → {'통과' if avg >= 0.8 else '실패'} (기준 0.8)\")\n\n# 20회 점수: [0.75, 1.0, 0.0, 1.0, 1.0, 1.0, 0.75, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0]\n# 평균 0.875 → 통과 (기준 0.8)"
+    }
+   ],
+   "how_far": "모델을 학습시키는 일이 아닙니다. **보통 테스트는 결정적으로 짜고, 모델이 끼는 부분은 질문 묶음 + 채점 규칙 + 기준값으로 회귀를 잡는** 데까지입니다. 기준값을 몇으로 둘지는 팀과 정합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    7
+   ],
+   "study": [
+    "mdb-mcp-repo",
+    "anthropic-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose failures that span service, tool, and model boundaries, and drive them to root cause",
+   "short": "실패가 서비스·도구·모델 중 어디서 났는지 갈라내고 진짜 원인까지 파고드는 일.",
+   "why": "에이전트 쪽 실패는 원인이 세 층에 걸칩니다. 서비스가 실제로 실패했나, 도구 정의(설명·입력 형식)가 모델을 헷갈리게 했나, 모델이 엉뚱한 도구를 골랐나 {추론}. 정확도 테스트가 '도구를 안 불렀다 / 인자가 틀렸다 / 쓸데없는 호출을 더 했다'를 따로 점수 매기는 것도 이 구분 때문입니다.[7]",
+   "actually": {
+    "items": [
+     "**추적으로 칸 찾기** — 호출 ID 로 에이전트 요청 → 도구 → 서비스 기록을 이어 어느 칸에서 틀어졌는지 본다.[17]",
+     "**서비스 문제** — 시간 초과·권한 거부·DB 오류. 서비스 로그와 지표로 확인 {추론}.",
+     "**도구 문제** — 설명이 모호해 모델이 비슷한 다른 도구를 고른다. 설명·이름·입력 예를 고치고 평가를 다시 돌린다.[14]",
+     "**모델 문제** — 같은 질문을 여러 번·여러 모델로 돌려 재현율을 본다.[7]"
+    ]
+   },
+   "how_far": "'모델이 이상하다'에서 멈추지 않고 **재현 → 층 구분 → 고침 → 같은 실패를 잡는 테스트 추가**까지 끝내는 것입니다 {추론}.",
+   "refs": [
+    7,
+    14,
+    17
+   ],
+   "study": [
+    "anthropic-tools",
+    "obs-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute integrations to shared SDKs, command-line tools, and agent frameworks used by other teams",
+   "short": "다른 팀도 가져다 쓰는 SDK·CLI·에이전트 프레임워크 연동 코드에 이 팀의 통합을 넣는 일.",
+   "why": "공고는 성과를 '이 팀 부품이 다른 팀의 통합 일을 얼마나 덜어 주나'로도 잰다고 했습니다.[1] 1년 목표도 다른 팀이 가져다 쓰는 재사용 부품을 이끄는 것입니다.[1]",
+   "actually": {
+    "items": [
+     "**공유 SDK** — 인증·재시도·오류 처리를 한 번만 구현해 여러 통합이 같이 쓴다 {추론}.",
+     "**CLI** — 사람과 스크립트가 같은 기능을 명령줄에서 부른다.[1]",
+     "**배포 형태 예** — MongoDB MCP 서버는 npx 로 받아 로컬에서 띄우거나 HTTP 로 띄운다.[6] 주당 3만 건 넘게 설치되고, 2026-08 에는 Atlas 안에서 돌아가는 관리형으로도 나왔다.[9]"
+    ]
+   },
+   "how_far": "공용 코드라 **하위 호환·문서·버전 정책**을 지키며 기여하는 수준입니다. 공용 저장소를 혼자 설계하는 것은 시니어 몫으로 보입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    9
+   ],
+   "study": [
+    "mdb-mcp-repo",
+    "api-patterns"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with product managers, platform engineers, and partner teams on scoped initiatives, and break work into incremental deliverables",
+   "short": "PM·플랫폼·협력 팀과 범위를 정해 일을 작게 잘라 조금씩 내놓는 일.",
+   "why": "AMP 는 소프트웨어만이 아니라 전달 방법론과 전담 엔지니어가 같이 붙는 서비스입니다.[3][4] 그래서 통합 하나에도 서비스 팀·플랫폼 팀·현장 팀이 얽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "1개월: 작은 통합 수정을 내놓고 코드 리뷰에 기여.[1]",
+     "3개월: AMP 기능 하나의 통합을 인터페이스 정의부터 운영 반영까지.[1]",
+     "6개월: 조사 → 구현 → 검증까지 한 과제를 이끌며 그걸 쓰는 협력 팀과 맞춘다.[1]"
+    ]
+   },
+   "how_far": "Software Engineer 3 는 정해진 범위의 과제를 스스로 끝내는 단계로 적혀 있습니다.[1] 큰 방향을 정하기보다 **범위를 현실적으로 쪼개고 위험을 일찍 알리는** 능력을 봅니다.[1]",
+   "refs": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in code reviews, design reviews, and technical discussions that raise the quality of the team’s work",
+   "short": "코드·설계 리뷰와 기술 토론에 참여해 팀 결과물의 질을 올리는 일.",
+   "why": "에이전트용 인터페이스는 한 번 내놓으면 모델·고객 설정이 거기에 맞춰져 바꾸기 어렵습니다 {추론}. 그래서 6개월 목표에 '에이전트용 인터페이스의 설계 리뷰에 의미 있게 참여'가 따로 있습니다.[1]",
+   "how_far": "6개월 안에 코드 리뷰를 정기적으로 맡는 것이 목표로 적혀 있습니다.[1] 리뷰에서 볼 것: 입력 형식이 모델에게 분명한가, 오류가 두 갈래로 나뉘었나, 권한이 줄어서 넘어가나, 하위 호환이 깨지지 않나 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Interview candidates and mentor engineers and interns",
+   "short": "채용 면접관을 맡고 신입·인턴을 이끄는 일.",
+   "why": "1년 목표에 새 엔지니어 멘토링과 팀의 통합 표준 만들기가 같이 들어 있습니다.[1]",
+   "how_far": "입사 직후 할 일은 아닙니다. 1년 안쪽에 시작하는 것으로 적혀 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "At least four years of experience building and operating production software services",
+   "short": "실제 사용자가 쓰는 서비스를 만들고 운영까지 해 본 4년 이상.",
+   "why": "이 자리는 통합을 '만드는' 것에서 끝나지 않고 운영 반영·실패 진단·관측까지 맡습니다.[1] 장애를 겪어 본 경험이 그 판단의 바탕입니다 {추론}.",
+   "how_far": "'만들고 **운영**한' 4년입니다. 배포·장애 대응·지표 보기를 직접 해 본 이야기를 면접에서 할 수 있어야 합니다 {추론}. 경력이 더 많으면 더 높은 직급으로 볼 수 있다고 공고 끝에 적혀 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in a backend language such as Python, Go, Java, or TypeScript, with the judgment to work effectively in more than one",
+   "short": "Python·Go·Java·TypeScript 중 하나를 능숙하게, 다른 언어로도 일할 줄 아는 판단력.",
+   "why": "통합은 고객이 쓰는 생태계마다 언어가 다릅니다. MongoDB 의 공개 MCP 서버는 TypeScript(npx 로 실행)로 만들어졌고[6], AI 프레임워크 쪽은 Python 이 많습니다 {추론}.",
+   "level": {
+    "basic": "한 언어로 HTTP 서비스·비동기 처리·테스트를 짠다",
+    "work": "두 번째 언어의 관용구·패키지 배포(npm·PyPI 등)를 다룬다",
+    "team": "같은 도구 계약을 여러 언어 SDK 에 똑같이 옮기고, 어느 언어로 만들지 고른다 {추론}"
+   },
+   "how_far": "모든 언어 전문가일 필요는 없고 **주 언어 하나 + 다른 언어 코드를 읽고 고칠 수 있는** 수준입니다 {추론}.",
+   "refs": [
+    6
+   ],
+   "study": [
+    "mdb-mcp-repo",
+    "mcp-course"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing APIs or service interfaces, including versioning, error handling, and backward compatibility",
+   "short": "API 를 설계하며 버전·오류 처리·하위 호환을 지켜 본 경험.",
+   "why": "에이전트가 쓰는 도구도 API 입니다. 도구 이름·입력 형식·오류 모양을 바꾸면 그걸 학습하거나 프롬프트에 넣은 에이전트 설정이 조용히 깨집니다 {추론}. MCP 도 출력 형식을 쓰는 서버에 예전 클라이언트를 위한 글 결과를 같이 넣으라고 합니다.[10]",
+   "actually": {
+    "items": [
+     "**하위 호환의 세 종류** — 코드가 그대로 컴파일되나(소스) · 오가는 데이터가 그대로 읽히나(와이어) · 뜻이 그대로인가(의미). 같은 주 버전에서 무언가를 지우면 깨는 변경이다.[16]",
+     "**오류 설계** — 오류마다 기계가 읽는 이유 코드와 추가 정보를 두고, 한 번 넣은 정보 키는 계속 넣어야 호환이 지켜진다.[15]",
+     "**도구 목록 바뀜 알림** — MCP 서버는 도구 목록이 바뀌면 클라이언트에 알릴 수 있다고 선언한다(listChanged).[10]"
+    ]
+   },
+   "how_far": "버전 전략을 직접 정해 본 적이 없어도 **어떤 변경이 깨는 변경인지 가려내고 깨지 않게 바꾸는 방법**(필드 추가는 되고 삭제·의미 변경은 안 된다)을 설명할 수 있어야 합니다.[16]",
+   "refs": [
+    10,
+    15,
+    16
+   ],
+   "study": [
+    "aip",
+    "api-patterns",
+    "web-api-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Practical experience with authentication and authorization mechanisms such as OAuth, API keys, or service-to-service identity",
+   "short": "OAuth·API 키·서비스 간 신원 같은 인증·인가를 실무로 다뤄 본 경험.",
+   "why": "업무 ③(권한 전파)을 하려면 바로 필요합니다.[1] 원격 MCP 서버의 인가는 OAuth 2.1 위에 서 있고[11], MongoDB MCP 서버는 Atlas API 클라이언트 ID·비밀값(서비스 계정)으로 인증합니다.[6]",
+   "actually": {
+    "items": [
+     "**OAuth** — 인가 코드 + PKCE 흐름, 토큰의 대상(audience)과 범위(scope).[11]",
+     "**API 키** — 사람이 아닌 프로그램의 자격. 돌리기·폐기·권한 최소화 {추론}.",
+     "**서비스 간 신원** — 서비스가 서로를 확인하고, 사용자 대신 부를 때는 범위를 줄인 토큰으로 바꾼다.[20]"
+    ]
+   },
+   "how_far": "프로토콜을 처음부터 구현할 일은 드뭅니다. **흐름을 그림으로 설명하고, 토큰이 어디서 확인되고 어디로 넘어가면 안 되는지** 말할 수 있는 실무 수준입니다.[11][12]",
+   "refs": [
+    1,
+    6,
+    11,
+    12,
+    20
+   ],
+   "study": [
+    "oauth-action",
+    "mcp-auth"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with automated testing, continuous delivery, and debugging in distributed systems",
+   "short": "자동 테스트·지속 배포, 여러 서비스에 걸친 문제를 디버깅해 본 경험.",
+   "why": "업무 ⑤⑥(테스트·여러 층에 걸친 실패 진단)의 바탕입니다.[1] 회사의 공개 MCP 서버는 모델 정확도 테스트를 GitHub Actions 작업 흐름으로 따로 돌린다.[7]",
+   "how_far": "CI 파이프라인을 처음부터 짓기보다 **테스트를 CI 에 붙이고, 배포 뒤 문제를 로그·추적으로 좁히는** 실무 수준입니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "obs-ko",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong written and verbal technical communication skills",
+   "short": "기술 내용을 글과 말로 분명히 전하는 능력. 이 자리에선 도구 설명문 자체가 글쓰기다.",
+   "why": "에이전트는 도구 설명을 읽고 도구를 고릅니다. 설명·이름을 다듬는 것이 도구 품질을 올리는 주요 수단이라는 것이 Anthropic 의 정리입니다.[14] 설계 리뷰·협력 팀과의 조율에도 필요합니다.[1]",
+   "how_far": "설계 문서 한 장으로 '무엇을 왜 이렇게' 설명하고, 도구 설명을 모델과 사람이 모두 오해 없이 읽게 쓰는 수준 {추론}.",
+   "refs": [
+    1,
+    14
+   ],
+   "study": [
+    "anthropic-tools"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A collaborative approach and the ability to make realistic assessments of project complexity and delivery risk",
+   "short": "같이 일하는 태도와, 일이 얼마나 어렵고 어디서 늦어질지 현실적으로 가늠하는 능력.",
+   "why": "업무에 '일을 작게 잘라 조금씩 내놓기'가 있고[1], 모델이 끼는 일은 동작이 매번 달라 일정이 흔들리기 쉽습니다 {추론}.",
+   "how_far": "면접에서는 지난 과제를 어떻게 쪼갰고 어떤 위험을 언제 알렸는지 구체 사례로 묻게 될 것으로 보입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building tool or integration surfaces for AI agents or large language models, including execution context, tool schemas, or guardrails against nondeterministic behavior",
+   "short": "AI 에이전트·LLM 이 부르는 도구를 만들어 본 경험 — 실행 맥락·입력 형식·안전장치까지.",
+   "why": "이 팀의 본업 그대로입니다.[1] 같은 회사 MCP 서버에 실제로 들어 있는 안전장치가 좋은 예입니다.[6]",
+   "actually": {
+    "intro": "MongoDB MCP 서버의 안전장치 설정입니다.[6]",
+    "items": [
+     "**읽기 전용 모드** — 읽기·연결·메타데이터 작업만 허용하고 만들기·고치기·지우기를 끈다.",
+     "**확인이 필요한 도구** — DB 삭제·컬렉션 삭제·여러 문서 삭제·DB 사용자 만들기 등은 기본값으로 사람 확인을 거친다.",
+     "**끄는 도구** — 도구 이름·작업 종류·분류 단위로 끌 수 있다.",
+     "**쿼리 제한** — 한 번에 돌려주는 문서 수 기본 100, 인덱스 없는 전체 훑기 거절 옵션.",
+     "**명세 쪽 원칙** — 사람이 도구 호출을 거부할 수 있어야 하고, 도구의 성질 표시는 믿을 만한 서버가 아니면 믿지 않는다.[10]"
+    ]
+   },
+   "how_far": "없으면 개인 과제로 MCP 서버 하나를 만들어 읽기 전용 모드·확인 단계·정확도 테스트까지 붙여 보는 것이 가장 빠른 대체 경험입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    10
+   ],
+   "study": [
+    "mdb-mcp-repo",
+    "anthropic-tools",
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with the Model Context Protocol or a comparable agent-to-tool integration standard",
+   "short": "MCP 나 비슷한 '에이전트 ↔ 도구' 연결 표준을 써 본 경험.",
+   "why": "MongoDB 는 2025-05 에 공식 MCP 서버를 공개하고[5] 2025-12 에 성능 조언·벡터 검색 인덱스 도구를 더했으며[8], 2026-08 에는 Atlas 안에서 도는 관리형 MCP 서버를 내놨습니다.[9] 회사가 에이전트 연결을 MCP 로 하고 있습니다.",
+   "actually": {
+    "items": [
+     "**세 가지 노출물** — 도구(tool)·자원(resource)·프롬프트. 이 자리는 주로 도구.[10]",
+     "**두 가지 전송** — 로컬 하위 프로세스로 도는 표준 입출력(stdio)과, 원격 서버용 스트리밍 HTTP.[13]",
+     "**로컬 HTTP 서버 주의** — Origin 헤더를 확인하고 127.0.0.1 에만 붙이라고 한다.[13] MongoDB MCP 서버의 HTTP 기본 주소도 127.0.0.1 이다.[6]"
+    ]
+   },
+   "how_far": "명세의 도구·인가·전송 세 쪽을 읽고, 작은 서버를 만들어 클라이언트(코딩 에이전트)에 붙여 본 정도면 출발선입니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    8,
+    9,
+    10,
+    13
+   ],
+   "study": [
+    "mcp-course",
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience shipping developer tooling such as CLIs, SDKs, or local servers that run inside customer-managed environments",
+   "short": "고객 PC·고객 서버에서 도는 CLI·SDK·로컬 서버를 배포해 본 경험.",
+   "why": "고객 환경에서 도는 도구는 우리가 운영하지 않으니, 설정·자격·로그를 고객이 다룰 수 있게 만들어야 합니다 {추론}. MongoDB MCP 서버가 바로 그런 물건으로, 고객이 npx 로 받아 자기 자격(연결 문자열·API 키)을 환경 변수로 넣어 띄웁니다.[6]",
+   "actually": {
+    "items": [
+     "**설정 방식** — 같은 설정을 환경 변수와 명령줄 인자 둘 다로 받는다.[6]",
+     "**버전 차이** — 고객마다 다른 버전이 깔려 있으니 하위 호환이 더 중요하다 {추론}.",
+     "**진단** — 고객이 로그를 디스크에 남겨 보내 줄 수 있게 한다.[6]"
+    ]
+   },
+   "refs": [
+    6
+   ],
+   "study": [
+    "mdb-mcp-repo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with application modernization, relational databases, MongoDB, or automated code transformation",
+   "short": "옛 시스템 현대화·관계형 DB·MongoDB·자동 코드 변환 중 하나라도 익숙하면 좋다.",
+   "why": "AMP 가 하는 일이 그대로 이것입니다. 관계형 DB 에서 MongoDB 로 데이터 층을 다시 설계하고, AI 가 코드를 변환하며 실패하면 고쳐 다시 돌립니다.[3] 회사는 코드 변환이 10배 이상, 전체 프로젝트는 평균 2~3배 빨라졌다고 발표했습니다(회사 주장).[3][4]",
+   "actually": {
+    "items": [
+     "**분석** — 앱을 시험할 수 있는 단위로 쪼갠다.[3]",
+     "**테스트 만들기** — 바꾸기 전에 옛 시스템의 동작을 테스트로 붙잡는다.[3]",
+     "**코드 변환** — 에이전트 작업 흐름이 변환하고, 테스트가 깨지면 자동으로 고친다.[3]",
+     "**데이터 이관** — 표 중심 구조를 문서 모델로 다시 설계한다.[3]",
+     "**검증** — 새 앱을 옛 앱과 견준다. 한 고객사는 회귀 테스트가 3일에서 3시간으로 줄었다고 했다.[3]"
+    ]
+   },
+   "how_far": "도메인 전문가일 필요는 없습니다. 통합이 다루는 대상(분석 결과·변환 작업·이관 작업)이 무엇인지 이해하는 정도면 됩니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "amp-blog"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with customers or field teams on integration and deployment issues",
+   "short": "고객이나 현장 팀과 통합·배포 문제를 같이 풀어 본 경험.",
+   "why": "AMP 는 소프트웨어와 함께 AMP 전담 엔지니어가 고객 구현을 맡는 형태로 팔립니다.[4] 고객 환경의 문제가 이 팀의 통합으로 되돌아올 가능성이 큽니다 {추론}.",
+   "how_far": "고객 환경을 재현하고, 원인을 짚어 현장 팀이 고객에게 설명할 수 있는 말로 정리해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience mentoring engineers or interns and contributing to technical hiring",
+   "short": "엔지니어·인턴 멘토링, 기술 면접 참여 경험.",
+   "why": "업무 마지막 줄(면접·멘토링)과 1년 목표(새 엔지니어 멘토링)와 짝입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Candidates with additional relevant experience may be considered for more senior roles.",
+   "short": "경험이 더 많으면 더 높은 직급으로도 검토한다는 안내.",
+   "why": "같은 회사에 AI 통합 쪽 Senior 공고가 따로 올라와 있어, 면접 결과에 따라 직급을 조정할 수 있다는 뜻으로 읽힙니다 {추론}.",
+   "how_far": "직급이 바뀌면 연봉 범위도 바뀝니다. 공고의 연봉 범위는 Software Engineer 3 기준입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "What success looks like\nIn your first month\nBuild a working understanding of AMP’s architecture, the team’s integration patterns, and the development and testing workflow.\nShip small, well-scoped integration fixes and contribute effectively to code reviews.",
+   "short": "첫 달 목표: AMP 구조·팀의 통합 방식·개발/테스트 흐름을 익히고 작은 수정을 내놓기.",
+   "why": "공고가 입사 뒤 기대를 기간별로 적어 둔 부분입니다.[1] 첫 달은 배우는 기간으로 잡혀 있습니다.",
+   "how_far": "입사 전에 AMP 다섯 단계[3]와 MCP 도구 구조[10]를 알고 가면 첫 달이 가벼워집니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In your first three months\nOwn delivery of an integration for one AMP capability, from interface definition through production rollout.\nEstablish the tests and telemetry that let the team detect and diagnose failures in that integration.",
+   "short": "3개월 목표: AMP 기능 하나의 통합을 처음부터 운영까지 맡고, 테스트·텔레메트리를 붙이기.",
+   "why": "업무 ①②④⑤를 한 통합에서 한 바퀴 도는 목표입니다.[1]",
+   "how_far": "인터페이스 정의 → 구현 → 테스트(모델 정확도 포함) → 지표·로그 → 운영 반영을 혼자 끝낼 수 있어야 합니다.[1][7]",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In your first six months\nTake regular ownership of code reviews and participate meaningfully in design reviews for agent-facing interfaces.\nIndependently drive a scoped technical project from investigation through implementation and validation, coordinating with the partner team that consumes it.",
+   "short": "6개월 목표: 리뷰를 정기적으로 맡고, 한 과제를 조사부터 검증까지 스스로 이끌기.",
+   "why": "구현자에서 설계 참여자로 넘어가는 단계입니다.[1]",
+   "how_far": "그걸 쓰는 협력 팀과 직접 맞추며 끝내는 것까지가 목표입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In your first twelve months\nLead the development of a substantial integration or reusable component that other teams adopt.\nHelp mentor new engineers and contribute to the team’s integration standards and technical direction.",
+   "short": "1년 목표: 다른 팀이 가져다 쓰는 큰 통합·재사용 부품을 이끌고, 팀 표준과 멘토링에 기여.",
+   "why": "공고가 말한 성과 기준(다른 팀의 통합 일을 얼마나 덜어 주나)과 같은 말입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "At MongoDB, you will work with engineers who care deeply about developer experience, data correctness, and the interfaces that other software builds on.",
+   "short": "팀 소개 — 개발자 경험·데이터 정확성·다른 소프트웨어가 기대는 인터페이스를 중시한다.",
+   "why": "이 팀은 데이터 플랫폼과 고객이 쓰는 에이전트 도구가 만나는 자리라, 결과가 고객이 매일 쓰는 비서·제품에 바로 보인다고 공고가 소개합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "MongoDB is committed to creating a supportive and inclusive environment where employees can grow and do their best work.",
+   "short": "회사 문화·복지 안내 문단. 구체 복지는 아래 '복지' 칸에.",
+   "why": "공고 아래 연봉 안내에 주식·직원 주식 구매·20주 유급 육아휴직 같은 복지가 적혀 있습니다(미국 근무자 기준).[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "API 계약(입력·출력·오류)을 꼼꼼히 정하는 걸 좋아하는 사람",
+   "권한·보안 경계를 따지는 게 귀찮지 않은 사람[11]",
+   "모델이 이상하게 굴 때 재현하고 측정해서 원인을 찾는 사람[7]",
+   "남이 가져다 쓰는 공용 도구를 만드는 데서 보람을 느끼는 사람[1]"
+  ],
+  "hard": [
+   "모델을 직접 학습·튜닝하고 싶은 사람 — 이 자리는 모델을 부르는 쪽이다 {추론}",
+   "뉴욕 하이브리드 근무라 그 지역에 있어야 한다[1]",
+   "표준(MCP)과 고객 에이전트 도구가 빠르게 바뀌어 같은 코드를 자주 손봐야 한다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "도구가 이관을 절반만 끝냈어요. 에이전트에게 무엇을 어떻게 돌려주겠어요?",
+   "a": "프로토콜 오류와 isError 결과의 구분, 일부 성공 표기.[10]"
+  },
+  {
+   "q": "사용자 토큰을 받은 MCP 서버가 뒤의 AMP 서비스를 부를 때 그 토큰을 그대로 넘기면 안 되는 이유는?",
+   "a": "토큰 패스스루 금지와 혼동된 대리인 문제, 토큰 교환.[11][12][20]"
+  },
+  {
+   "q": "같은 질문에 모델이 매번 다른 도구를 고르면 테스트를 어떻게 쓰나요?",
+   "a": "기대 호출 + 점수 규칙 + 여러 번·여러 모델 + 기준값 — 회사 MCP 서버의 정확도 테스트.[7]"
+  },
+  {
+   "q": "도구 이름을 find_docs 에서 find 로 바꾸고 싶어요. 무엇이 깨지나요?",
+   "a": "하위 호환의 세 종류와 깨는 변경.[16]"
+  },
+  {
+   "q": "에이전트가 실수로 컬렉션을 지우지 않게 하려면?",
+   "a": "읽기 전용 모드·확인이 필요한 도구·끄는 도구.[6]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Software Engineer 3, Agentic Integrations",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8348102",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "팀 소개·업무·요건·기간별 목표·미국 기본급 범위와 복지(Greenhouse 공고 API 로 확인)"
+  },
+  {
+   "n": 2,
+   "title": "SiliconANGLE · MongoDB launches AI-powered service to modernize legacy applications",
+   "url": "https://siliconangle.com/2025/09/16/mongodb-launches-ai-powered-service-modernize-legacy-applications/",
+   "kind": "news",
+   "date": "2025-09-16",
+   "note": "AMP 를 MongoDB.local 뉴욕에서 발표"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 블로그 · MongoDB AMP: An AI-Driven Approach to Modernization",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization",
+   "kind": "company",
+   "date": "2025-09-16",
+   "note": "다섯 단계·테스트 먼저·속도 주장·고객 사례"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 보도자료 · AI 기반 애플리케이션 현대화 플랫폼 출시",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-ai-powered-application-modernization-platform-to-reduce-technical-debt-and-speed-innovation",
+   "kind": "company",
+   "date": "2025-09-16",
+   "note": "소프트웨어 + 전달 방법론 + AMP 전담 엔지니어"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 블로그 · Announcing the MongoDB MCP Server",
+   "url": "https://www.mongodb.com/company/blog/announcing-mongodb-mcp-server",
+   "kind": "company",
+   "date": "2025-05-01"
+  },
+  {
+   "n": 6,
+   "title": "GitHub · mongodb-js/mongodb-mcp-server README",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "kind": "company",
+   "note": "도구 목록·설정 표(readOnly·confirmationRequiredTools·disabledTools·indexCheck·maxDocumentsPerQuery·transport·httpHost·loggers·telemetry·apiClientId) 직접 읽음"
+  },
+  {
+   "n": 7,
+   "title": "GitHub · mongodb-mcp-server 정확도 테스트(packages/accuracy-tests)",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server/tree/main/packages/accuracy-tests",
+   "kind": "company",
+   "note": "count 테스트·accuracyScorer 채점 규칙·models·accuracy-tests.yml 작업 흐름 직접 읽음"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 블로그 · What's New in the MongoDB MCP Server: Winter 2026 Edition",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/whats-new-mongodb-mcp-server-winter-2026-edition",
+   "kind": "company",
+   "date": "2025-12-02"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 보도자료 · MongoDB Brings Live Operational Data to the Agentic Coding Stack",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-brings-live-operational-data-to-the-agentic-coding-stack",
+   "kind": "company",
+   "date": "2026-08-13",
+   "note": "Atlas 관리형 MCP 서버·주당 3만 건 넘는 설치"
+  },
+  {
+   "n": 10,
+   "title": "MCP 명세 · Tools (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "MCP 명세 · Authorization (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "MCP 명세 · Security Best Practices (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "MCP 명세 · Transports (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/transports",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Anthropic Engineering · Writing effective tools for agents — with agents",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "kind": "reference",
+   "date": "2025-09-11"
+  },
+  {
+   "n": 15,
+   "title": "Google AIP-193 · Errors",
+   "url": "https://google.aip.dev/193",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Google AIP-180 · Backwards compatibility",
+   "url": "https://google.aip.dev/180",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "OpenTelemetry · Traces",
+   "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 위임장 설명서(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026-01-31 끝난 회계연도 중간 직원 총보상 $290,954 직접 확인"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 위임장 설명서(DEF 14A) · 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "표지의 본사 주소·2025-01-31 끝난 회계연도 중간 직원 총보상 $216,544"
+  },
+  {
+   "n": 20,
+   "title": "IETF RFC 8693 · OAuth 2.0 Token Exchange",
+   "url": "https://www.rfc-editor.org/rfc/rfc8693",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "AMP 의 내부 구조와 이 팀이 쓰는 도구 목록·인증 방식은 공개되지 않았습니다. 같은 회사가 공개한 MongoDB MCP 서버(코드·설정·테스트)와 MCP 명세로 '보통 이런 것'을 보였고, 그 서버가 AMP 통합과 같은 방식이라는 보장은 없습니다. 팀 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "mcp-course",
+   "title": "Introduction to Model Context Protocol",
+   "by": "Anthropic Academy",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+   "why": "Python 으로 MCP 서버·클라이언트를 만들며 도구·자원·프롬프트를 익힌다. 우대사항 'MCP 경험'의 출발점."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 명세 · Tools",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "why": "업무 ①② 의 원문 — 도구 정의 필드, 구조화된 출력, 오류 두 갈래, 사람 확인 원칙."
+  },
+  {
+   "id": "mcp-auth",
+   "title": "Model Context Protocol 명세 · Authorization / Security Best Practices",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "why": "업무 ③ 의 원문 — 토큰 대상 확인, 패스스루 금지, 혼동된 대리인. 보안 모범 사례 쪽과 같이 읽는다."
+  },
+  {
+   "id": "mdb-mcp-repo",
+   "title": "mongodb-js/mongodb-mcp-server",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "why": "이 회사가 실제로 만든 에이전트용 도구 서버. 도구 정의·안전장치 설정·정확도 테스트를 코드로 본다 — 지원 전에 꼭 읽을 것."
+  },
+  {
+   "id": "amp-blog",
+   "title": "MongoDB AMP: An AI-Driven Approach to Modernization",
+   "by": "MongoDB 블로그 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/amp-ai-driven-approach-modernization",
+   "why": "이 팀이 꺼내 줄 기능(분석·테스트·변환·이관·검증)이 무엇인지 한 번에."
+  },
+  {
+   "id": "anthropic-tools",
+   "title": "Writing effective tools for agents — with agents",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "why": "에이전트용 도구를 개발자용 API 와 다르게 설계하는 법, 도구 응답·설명 다듬기, 실제 과제로 평가하기."
+  },
+  {
+   "id": "aip",
+   "title": "Google API Improvement Proposals · AIP-180(하위 호환) · AIP-193(오류)",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://google.aip.dev/180",
+   "why": "자격요건 'API 버전·오류·하위 호환'을 규칙 단위로 정리한 무료 문서. 193 번과 같이 본다."
+  },
+  {
+   "id": "api-patterns",
+   "title": "API Design Patterns",
+   "by": "JJ Geewax · Manning · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/api-design-patterns",
+   "why": "자원 구조·이름·표준 메서드·긴 작업·일괄 처리 패턴. 이관처럼 오래 걸리고 일부만 성공하는 작업의 API 모양을 잡는다."
+  },
+  {
+   "id": "web-api-ko",
+   "title": "웹 API 디자인",
+   "by": "아르노 로레",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000010539398",
+   "why": "The Design of Web APIs 의 한국어판. 사용자 관점 API 설계·오류·문서화를 처음 잡기 좋다."
+  },
+  {
+   "id": "oauth-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "클라이언트·인가 서버·보호 자원을 직접 짜 보며 토큰이 어디서 확인되는지 익힌다. 자격요건 'OAuth 실무'용."
+  },
+  {
+   "id": "rfc8693",
+   "title": "RFC 8693 · OAuth 2.0 Token Exchange",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc8693",
+   "why": "사용자 대신 부를 때 범위를 줄인 새 토큰으로 바꾸는 표준. 업무 ③ '사용자보다 많은 권한을 갖지 않게'의 구현 수단."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry · Traces",
+   "by": "OpenTelemetry 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+   "why": "추적·스팬·문맥 전파의 정확한 뜻. 업무 ④⑥ 에서 한 요청을 여러 서비스에 걸쳐 따라가는 바탕."
+  },
+  {
+   "id": "obs-ko",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "채리티 메이저 · 리즈 퐁 존스 · 조지 미란다 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EC%A0%84%20%EA%B4%80%EC%B0%B0%20%EA%B0%80%EB%8A%A5%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "구조화된 이벤트·추적으로 처음 보는 실패를 디버깅하는 법. 지표만으로 안 보이는 요청 단위 문제를 다룬다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "무엇을 꺼내 주는 자리인지 알기",
+   "time": "1주",
+   "goal": "AMP 다섯 단계와 MCP 도구 구조를 말로 설명할 수 있다.",
+   "resources": [
+    "amp-blog",
+    "mcp-course"
+   ],
+   "task": "AMP 다섯 단계(분석·테스트·변환·이관·검증)마다 '에이전트가 부를 만한 도구' 이름·입력·출력을 한 줄씩 가상으로 적어 본다."
+  },
+  {
+   "title": "MCP 서버 하나 만들기",
+   "time": "1~2주",
+   "goal": "도구 정의·입력 검사·두 갈래 오류·구조화된 출력을 갖춘 서버를 코딩 에이전트에 붙인다.",
+   "resources": [
+    "mcp-spec",
+    "mdb-mcp-repo",
+    "anthropic-tools"
+   ],
+   "task": "가상 '표 이관' 서비스(SQLite 표 몇 개 → JSON 문서)를 감싸는 MCP 서버를 만들고, 틀린 호출·일부 성공·전부 실패가 서로 다른 응답으로 나오게 한다. 읽기 전용 모드와 삭제 도구 확인 단계를 붙인다."
+  },
+  {
+   "title": "권한을 끝까지 넘기기",
+   "time": "2주",
+   "goal": "사용자 권한·고객사 범위를 넘지 않는 호출 경로를 만들고 설명한다.",
+   "resources": [
+    "oauth-action",
+    "mcp-auth",
+    "rfc8693"
+   ],
+   "task": "2단계 서버를 HTTP 로 띄우고, 토큰 대상 확인 → 뒤 서비스로는 범위를 줄인 새 토큰 → 다른 고객사 자원 거부까지 시험 3개로 증명한다."
+  },
+  {
+   "title": "API 계약과 하위 호환",
+   "time": "1~2주",
+   "goal": "깨는 변경을 가려내고 오류 이유 코드를 설계한다.",
+   "resources": [
+    "aip",
+    "api-patterns",
+    "web-api-ko"
+   ],
+   "task": "2단계 도구에 v2 를 만들어 필드 추가(안 깨짐)와 이름 변경(깨짐)을 각각 해 보고, 예전 클라이언트 테스트가 어떻게 되는지 기록한다."
+  },
+  {
+   "title": "관측과 모델 테스트",
+   "time": "2주",
+   "goal": "에이전트 트래픽의 지연·실패를 보고, 모델 정확도 회귀를 잡는다.",
+   "resources": [
+    "otel-docs",
+    "obs-ko",
+    "mdb-mcp-repo"
+   ],
+   "task": "서버에 구조화된 로그와 추적을 심고 도구별 p99·실패율을 뽑는다. 질문 10개 × 기대 호출로 정확도 테스트를 만들어 도구 설명을 바꾸기 전후 점수를 비교한다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고의 미국 기본급은 **$106,000~$190,000**(공고), 전 직원 중간 총보상은 **$290,954**(공시, 주식 포함) — 둘은 기준이 다르다",
+  "rows": [
+   {
+    "label": "이 공고 기본급(미국)",
+    "value": "$106,000 ~ $190,000",
+    "basis": "공고 · 2026-11",
+    "note": "기본급만이다. 제안 금액은 기술·경력·근무지로 사람마다 정하고, 주식 등은 따로라고 공고에 적혀 있다 [1]"
+   },
+   {
+    "label": "전 직원 중간 총보상",
+    "value": "$290,954",
+    "basis": "공시(위임장 CEO 보수 비율) · 2026-01 끝난 회계연도",
+    "note": "회사 전체 직원을 보수 순으로 세운 가운데 사람의 연간 총보상. 같은 해 CEO 와의 비율은 184:1 [18]"
+   },
+   {
+    "label": "전 직원 중간 총보상(전년)",
+    "value": "$216,544",
+    "basis": "공시(위임장 CEO 보수 비율) · 2025-01 끝난 회계연도",
+    "note": "같은 방식의 전년 값, CEO 와의 비율 73:1 [19]"
+   }
+  ],
+  "how": "공고 숫자는 **기본급 범위**이고, 공시 숫자는 전 세계 모든 직군의 가운데 사람 **총보상**(기본급 + 상여 + 주식 등)이라 직접 견줄 수 없다 {추론}. 중간값은 경력직이 섞인 회사 전체 값이라 이 직급이 받는 금액으로 읽으면 안 된다 {추론}. 공고의 범위와 복지는 미국 근무자에게만 해당한다 [1]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "지분(equity) 보상"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP) 참여"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible PTO)"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "성별 구분 없이 20주, 급여 전액"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임 치료·입양 지원"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "건강",
+    "detail": "건강 보험, 정신건강 상담, 트랜스젠더 포괄 보험"
+   }
+  ],
+  "note": "이 공고의 연봉 안내 문단에 적힌 목록이다 — '자격이 되는 직원에게 포함될 수 있다'고 했고 미국 근무자에게만 해당한다 [1]. 금액·조건은 공고에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 본사(뉴욕)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "near": "맨해튼 미드타운, 브로드웨이 {추론}",
+  "note": "공고 근무지는 New York City 이고 뉴욕 기반 지원자를 찾는 하이브리드 근무다 [1]. 주소는 회사 위임장 표지의 본사 주소다 [19]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
