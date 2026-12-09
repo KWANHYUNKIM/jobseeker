@@ -5,7 +5,8 @@
  "team": "SpaceXSI · Human Data (AI Tutor)",
  "jobs": [
   "ats-greenhouse:spacex:8946454002",
-  "ats-greenhouse:spacex:8946463002"
+  "ats-greenhouse:spacex:8946463002",
+  "ats-greenhouse:spacex:8946457002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -233,6 +234,43 @@
   },
   {
    "section": "task",
+   "quote": "Solve problems across pure mathematics subfields aligned with your expertise, including abstract algebra, real and complex analysis, topology, graph theory, and related areas.\nDevelop detailed solutions and critically evaluate AI-generated responses",
+   "short": "대수·해석·위상·그래프 문제를 엄밀하게 풀고, 모델 증명의 빈틈을 짚어 낸다.",
+   "why": "공고는 이 자리가 모델 출력에서 수학 오류와 **추론의 빈틈**을 찾고, 엄밀한 풀이를 써서 Grok 이 '정당화가 모자란 풀이'와 '수학적으로 옳은 풀이'를 가리게 만드는 일이라고 적었습니다.[28] 공개 연구에서도 모델은 최종 답이 맞는 문제에서조차 증명을 제대로 못 써, USAMO 2025 증명 채점에서 30% 를 넘은 모델이 없었습니다.[29]",
+   "actually": {
+    "intro": "모델 증명에서 흔히 보이는 실패는 공개 평가가 유형별로 정리했습니다.[29]",
+    "items": [
+     "**논리 비약** — '분명히 ~이다'로 넘어간 단계에 실제 근거가 없다.[29]",
+     "**작은 경우로 일반화** — 몇 개 예를 확인하고 모든 경우에 성립한다고 주장한다.[29]",
+     "**가정 빼먹기** — 예: 실해석에서 균등수렴 없이 극한과 적분 순서를 바꾼다 {추론}.",
+     "**반례 찾기** — 작은 경우는 컴퓨터로 전부 세어 주장을 바로 깰 수 있다(아래 예시, 직접 돌린 출력).",
+     "**모범 풀이 쓰기** — 각 단계에 쓴 정리·가정을 밝혀, 채점자가 단계마다 맞다/틀리다를 표시할 수 있게 쓴다 {추론}. 가정·결론·양화사를 어떤 순서로 다루는지가 증명 쓰기 입문서의 뼈대다.[31]",
+     "**기계 검사** — Lean 같은 증명 보조기로 옮기면 정당화가 빠진 단계에서 검사가 멈춘다. 모든 문제에 쓰지는 않지만 '빈틈'이 무엇인지 감을 준다.[32]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "반례 세기 — '꼭짓점 4개·변 3개 그래프는 늘 연결이다'라는 모델 주장",
+     "body": "꼭짓점 4개의 표지 그래프 64개를 전부 만들어 세면, 변이 3개인데 끊긴 그래프가 4개 나옵니다(삼각형 + 떨어진 점). 변 3개짜리 '나무'만 떠올린 일반화 오류입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from itertools import combinations\nV = range(4)\nE = list(combinations(V, 2))          # 가능한 변 6개\ndef connected(es):\n    seen, stack = {0}, [0]\n    while stack:\n        u = stack.pop()\n        for a, b in es:\n            for x, y in ((a, b), (b, a)):\n                if x == u and y not in seen:\n                    seen.add(y); stack.append(y)\n    return len(seen) == 4\ngraphs = [[e for i, e in enumerate(E) if m >> i & 1] for m in range(1 << len(E))]\nprint(\"꼭짓점 4개 표지 그래프:\", len(graphs))\nprint(\"그중 연결:\", sum(connected(g) for g in graphs))\nbad = [g for g in graphs if len(g) == 3 and not connected(g)]\nprint(\"모델 주장 '변 3개면 늘 연결' 반례 수:\", len(bad), \"예:\", bad[0])\n# 꼭짓점 4개 표지 그래프: 64\n# 그중 연결: 38\n# 모델 주장 '변 3개면 늘 연결' 반례 수: 4 예: [(0, 1), (0, 2), (1, 2)]"
+    }
+   ],
+   "how_far": "자기 전공 분야에서 대학원 수준 문제를 혼자 엄밀하게 풀고, 남의 증명에서 **어느 줄이 왜 틀렸는지 한 문장으로** 짚을 수 있어야 합니다.[28] 모든 분야를 다 알 필요는 없고 공고도 '전문 분야에 맞춰'라고 적었습니다.[28] 코드는 필수가 아니지만, 작은 경우를 세어 반례를 찾는 정도의 파이썬은 채점을 빠르게 합니다 {추론}.",
+   "refs": [
+    28,
+    29,
+    31,
+    32
+   ],
+   "study": [
+    "proof-or-bluff",
+    "how-to-prove-it",
+    "math-in-lean"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Solve problems across applied mathematics domains aligned with your expertise, including probability, statistics, numerical analysis,\noptimization, operations research, dynamical systems, data modeling, and related fields. Develop detailed solutions and critically evaluate AI-generated responses",
    "short": "확률·통계·수치해석·최적화 등 자기 전공에서 문제를 풀고, 그 기준으로 모델 답을 따진다.",
    "why": "쉬운 문제는 모델이 이미 맞힙니다. 전문 수학자가 만든 미공개 문제 시험 FrontierMath 에서는 당시 최신 모델이 2% 미만을 풀었습니다 — 연구자가 몇 시간씩 걸리는 문제가 모델을 가르칠 재료입니다.[24] 공고 본문도 수치해석·미분방정식·확률·계산 선형대수를 분야로 꼽았습니다.[22]",
@@ -319,6 +357,30 @@
     2,
     4,
     7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Master's degree or Ph.D in mathematics, with a specialization in pure mathematics subfield;\nOR a medal in the International Mathematical Olympiad (IMO) or a high-level mathematics competition",
+   "short": "순수수학 석·박사, 아니면 IMO 등 상위 수학 대회 메달 — 둘 중 하나는 필수.",
+   "why": "모델이 이미 학부 수준 문제는 잘 풀기 때문에, 공개 벤치마크도 문제를 연구자·대회 수준으로 올렸습니다 — FrontierMath 는 수학자 60여 명이 연구 수준 문제를 썼고, 증명 평가는 올림피아드 문제로 했습니다.[24][29] 그 수준의 풀이를 쓰고 채점하려면 같은 수준의 사람이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**학위 길** — 순수수학(대수·해석·위상·조합 등) 전공 석사 이상. 응용수학·통계만 한 경우는 '순수수학 세부 전공' 조건에 맞는지 따져 봐야 한다.[28]",
+     "**대회 길** — 학위 없이도 IMO 메달이나 그에 맞먹는 상위 대회 수상이면 된다.[28] IMO 개인 성적은 공식 사이트에 기록이 남아 확인할 수 있다.[25]",
+     "**개발자에게** — 이 자리는 개발 직무가 아니다. 컴퓨터공학 학위만으로는 자격이 안 된다.[28]"
+    ]
+   },
+   "how_far": "필수 요건이라 둘 중 하나가 없으면 지원 단계에서 걸러질 가능성이 큽니다 {추론}. 개발자가 이 일 근처에 가려면 튜터 데이터를 받아 과제·도구를 만드는 Human Data 엔지니어 공고를 보는 편이 맞습니다.[4]",
+   "refs": [
+    28,
+    29,
+    24,
+    25,
+    4
+   ],
+   "study": [
+    "how-to-prove-it"
    ]
   },
   {
@@ -423,6 +485,26 @@
   },
   {
    "section": "preference",
+   "quote": "Peer-reviewed publications in pure mathematics in reputable scientific journals",
+   "short": "심사받은 순수수학 논문 — 연구 수준 문제를 직접 다뤄 봤다는 가장 확실한 증거라서.",
+   "why": "공개 벤치마크의 최상위 문제는 현대 연구에서 바로 가져온 수준입니다.[24] 동료 심사를 거친 논문은 그런 문제를 엄밀하게 끝까지 증명해 봤다는 기록입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**확인 방법** — 논문 목록은 zbMATH Open 같은 수학 서지 DB 에서 저자 이름으로 찾을 수 있다.[30]",
+     "**이력서에** — 논문마다 분야(예: 대수적 위상)를 붙이면 공고가 든 세부 분야와 맞춰 보기 쉽다 {추론}."
+    ]
+   },
+   "how_far": "우대 사항이라 없어도 지원은 됩니다. 메달·학위로 자격을 채웠다면 논문 대신 '어떤 문제를 어디까지 풀어 봤나'를 구체적으로 적습니다 {추론}.",
+   "refs": [
+    24,
+    30
+   ],
+   "study": [
+    "zbmath"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Advanced expertise in materials science demonstrated through multiple publications in reputable, peer-reviewed journals or relevant patents, preferably including one or more first-author publications",
    "short": "논문·특허 실적은 근거를 따지고 정확히 쓰는 훈련이 이미 됐다는 증거라서.",
    "why": "모범 풀이 쓰기는 근거를 대고 주장의 강도를 맞추는 글쓰기입니다 {추론}. 같은 회차 인문학 튜터 공고도 '엄밀하게 출처를 단 학술 글' 실적을 우대했습니다 — 팀이 보는 신호가 같습니다.[2]",
@@ -492,6 +574,20 @@
    "refs": [
     1,
     4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication, analytical, interpersonal, and organizational skills",
+   "short": "증명을 읽히게 쓰고, 판정 근거를 엔지니어·동료 튜터에게 말로도 설명해야 해서.",
+   "why": "공고는 '명확하고 엄밀한 풀이와 설명'을 만드는 일이라고 적었고, 과제 설계를 기술 직원과 함께 합니다.[28] 글로 쓴 모범 풀이와 말로 하는 지침 조율이 둘 다 필요합니다 {추론}.",
+   "how_far": "증명을 '정의 → 보조정리 → 본정리' 순서로 나눠 쓰고, 왜 틀렸는지를 한두 문장으로 요약하는 습관이면 됩니다. 과학 글쓰기 지침도 독자가 기대하는 자리에 정보를 두라고 합니다.[20]",
+   "refs": [
+    28,
+    20
+   ],
+   "study": [
+    "science-writing"
    ]
   },
   {
@@ -810,6 +906,43 @@
    "kind": "reference",
    "date": "2021-03",
    "note": "경시대회 문제 1만 2,500개와 단계별 풀이 — 확률·대수·기하 등 과목·난이도별"
+  },
+  {
+   "n": 28,
+   "title": "SpaceX 채용 · AI Tutor, Math - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946457002",
+   "kind": "posting",
+   "date": "2026-12-10 수집",
+   "note": "순수수학 튜터 — 추상대수·실해석·복소해석·위상·그래프 이론, 시급 $45~$75"
+  },
+  {
+   "n": 29,
+   "title": "Petrov et al. · Proof or Bluff? Evaluating LLMs on 2025 USA Math Olympiad (arXiv 2503.21934)",
+   "url": "https://arxiv.org/abs/2503.21934",
+   "kind": "reference",
+   "date": "2025",
+   "note": "전문 채점자가 모델의 USAMO 2025 증명 전체를 채점 — 최종 답만 보는 벤치마크로는 못 보는 실패 유형"
+  },
+  {
+   "n": 30,
+   "title": "zbMATH Open",
+   "url": "https://zbmath.org/",
+   "kind": "reference",
+   "note": "수학 논문 서지·리뷰 데이터베이스(무료 공개)"
+  },
+  {
+   "n": 31,
+   "title": "Velleman · How to Prove It: A Structured Approach, 3rd ed. (Cambridge University Press, 2019)",
+   "url": "https://www.cambridge.org/academic/subjects/mathematics/logic-categories-and-sets/how-prove-it-structured-approach-3rd-edition",
+   "kind": "reference",
+   "date": "2019"
+  },
+  {
+   "n": 32,
+   "title": "Mathematics in Lean (Lean 커뮤니티)",
+   "url": "https://leanprover-community.github.io/mathematics_in_lean/",
+   "kind": "reference",
+   "note": "증명 보조기 Lean 4 와 mathlib 으로 수학 증명을 쓰는 입문서"
   }
  ],
  "caveat": "xAI(SpaceXSI) 의 주석 도구·과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고·Human Data 엔지니어 공고, Grok 4 발표, 감원 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 공개 연구(InstructGPT·GPQA·HLE·MaScQA)로 보였습니다. 이 공고는 2026-12-10 기준 회사 채용 API 에서 내려가 있었습니다.",
@@ -989,6 +1122,50 @@
    "free": true,
    "level": "실무",
    "why": "업무 '수치 계산의 오류 찾기' — 모델 답의 숫자가 식은 맞는데 컴퓨터로 계산하면 틀리는 이유(반올림·소거)를 잡는다."
+  },
+  {
+   "id": "proof-or-bluff",
+   "title": "Proof or Bluff? Evaluating LLMs on 2025 USA Math Olympiad",
+   "by": "Petrov 외 · ETH Zürich·INSAIT · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2503.21934",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "수학 튜터 업무 '모델 풀이를 비판적으로 평가'의 가장 가까운 공개 본보기 — 사람 채점자가 증명을 어떤 기준으로 깎았고 모델이 어디서 틀렸는지(실패 유형 분류)를 그대로 본다."
+  },
+  {
+   "id": "how-to-prove-it",
+   "title": "How to Prove It: A Structured Approach (3rd ed.)",
+   "by": "Daniel J. Velleman · Cambridge University Press · 2019",
+   "kind": "book",
+   "url": "https://www.cambridge.org/academic/subjects/mathematics/logic-categories-and-sets/how-prove-it-structured-approach-3rd-edition",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "증명의 뼈대(가정·결론·양화사를 다루는 순서)를 손으로 익힌다 — 모델 증명에서 '어느 단계가 정당화되지 않았나'를 짚는 눈의 바탕."
+  },
+  {
+   "id": "math-in-lean",
+   "title": "Mathematics in Lean",
+   "by": "Lean 커뮤니티(leanprover-community)",
+   "kind": "doc",
+   "url": "https://leanprover-community.github.io/mathematics_in_lean/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "증명을 기계가 검사하게 쓰는 법 — '자동으로 확인되는 보상'이 수학에서 어떻게 생기는지 알고, 우대 '신기술 관심'을 실제로 보일 거리."
+  },
+  {
+   "id": "zbmath",
+   "title": "zbMATH Open",
+   "by": "zbMATH Open",
+   "kind": "doc",
+   "url": "https://zbmath.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '학술 DB 탐색' — 모델이 인용한 정리·논문이 실제로 있는지, 누가 언제 증명했는지 확인한다."
   }
  ],
  "study_path": [
