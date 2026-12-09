@@ -1,0 +1,1270 @@
+{
+ "id": "roblox-agent-infrastructure-principal",
+ "company": "Roblox",
+ "role": "에이전트 인프라 수석 소프트웨어 엔지니어",
+ "team": "Agent Infra · Foundation AI",
+ "jobs": [
+  "ats-greenhouse:roblox:8259270"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스에서 **자율 AI 에이전트를 돌리는 바닥** — 오래 도는 작업 실행, 남의 코드 격리(샌드박스), 자격 증명 없이 사내 시스템 부르기, 그걸 재는 SLO — 의 설계를 정하고 직접 만드는 수석 자리입니다.[1]",
+  "env": "고객은 둘입니다 — 게임을 만드는 크리에이터 수백만 명과 매일 코드를 내보내는 사내 엔지니어 수천 명.[1] 회사는 Studio 에이전트를 사용자 PC 에서 로블록스 클라우드로 옮기겠다고 했고[6], 보안 조직은 에이전트에 자격 증명을 주지 않는 관문(백엔드 50곳+, 하루 약 8,400 토큰)을 공개했습니다.[2] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "몇 시간씩 돌고, 남이 쓴 코드를 실행하고, 진짜 권한이 필요한 프로그램을 **안 끊기고 안 새게** 돌리는 사람입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Set the technical direction: Own the design and implementation of Roblox’s core agent infrastructure, and scale it to serve every internal and external customer.",
+   "short": "회사 안 엔지니어와 바깥 크리에이터가 함께 쓰는 '에이전트 실행 바닥'의 설계를 정하고 직접 만드는 일.",
+   "why": "공고는 이 팀이 두 부류를 위해 에이전트를 돌린다고 적었습니다 — 로블록스에서 게임을 만드는 수백만 크리에이터, 그리고 매일 운영 코드를 내보내는 수천 명의 사내 엔지니어입니다.[1] 바깥 쪽은 Studio 의 Assistant 가 '계획 → 실행 → 시험' 고리(harness, 실행 틀)와 그 위의 조율 층(orchestration)으로 여러 에이전트를 병렬·장시간 돌리는 쪽으로 가고 있고, 지금은 사용자 PC(클라이언트)에서 도는 것을 **로블록스 클라우드로 옮겨 노트북을 덮고 자도 돌게 하겠다**고 회사가 말했습니다.[6][7] 안쪽은 엔지니어링 조직이 홈페이지 실험 같은 흐름을 에이전트가 처음부터 끝까지 하도록 자체 샌드박스·최소 권한을 만든 사례가 있습니다.[5] 두 흐름이 같은 바닥을 쓰게 하는 것이 이 줄의 '모든 고객'입니다.{추론}",
+   "actually": {
+    "intro": "'에이전트 인프라'의 칸을 나누면 보통 이렇습니다(회사가 구조도를 공개하지 않아 공개 사례로 보입니다).",
+    "items": [
+     "**실행 고리(런타임)** — 모델을 부르고, 도구를 쓰고, 결과를 다시 넣는 고리를 몇 시간씩 돌린다. 계획·실행·시험이 한 바퀴이고 하위 에이전트를 병렬로 띄운다.[6][16][17]",
+     "**작업 조율** — 에이전트 작업을 큐에 넣고, 중간 상태를 저장하고, 끊기면 이어 간다. 공고 우대사항의 Temporal 이 이런 '내구 실행' 엔진이다.[1][18]",
+     "**샌드박스** — 에이전트가 쓴 코드·명령을 남의 코드로 보고 격리된 곳(컨테이너·마이크로 VM)에서 돌린다.[1][19][20]",
+     "**신원과 접근** — 에이전트가 사람 대신 사내 시스템을 부를 때 쓰는 짧은 신원·토큰. 로블록스 보안 조직은 자격 증명을 에이전트에 주지 않고 중간 관문이 붙여 주는 방식을 공개했다(백엔드 50곳 넘게, 하루 약 8,400 토큰).[2]",
+     "**연결 규약** — 같은 도구를 사내 Assistant 와 바깥 도구(Cursor·Claude Code 등)에 똑같이 여는 MCP 서버. Studio 팀은 'Assistant 에 넣는 도구·하위 에이전트는 MCP 서버에도 똑같이 연다'를 원칙으로 말했다.[6][9][36]",
+     "**계측** — 작업마다 성공·실패·시간·토큰을 남겨 SLO 로 재는 층(업무 둘째 줄).[1][32]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "요청 하나가 에이전트 작업이 되어 끝날 때까지(공개 사례로 그린 보통의 흐름 {추론})",
+     "steps": [
+      "요청 · 크리에이터의 Studio 프롬프트 또는 사내 엔지니어의 작업 지시",
+      "계획 · 대장 에이전트가 할 일 목록을 만들고 사람이 승인[6]",
+      "작업 등록 · 할 일을 내구 실행 엔진에 올린다(상태가 기록된다)[18]",
+      "샌드박스 배정 · 격리된 실행 칸을 띄우고 필요한 도구만 연다[19][20]",
+      "도구 호출 · 관문이 짧은 토큰을 붙여 사내 시스템을 부른다[2]",
+      "시험·체크포인트 · 할 일마다 확인하고 지점을 저장[6]",
+      "결과 · PR·게임 변경으로 돌려주고 기록을 남긴다[5]"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "어떤 제품(Assistant·Build·사내 도구)에 무슨 기능을 줄지는 각 제품 팀이 정하고, 이 자리는 **그 제품들이 같이 쓰는 실행·격리·접근·계측 층**의 설계를 맡습니다.{추론} 수석(Principal)이라 '설계 문서를 쓰고 끝'이 아니라 직접 코드를 쓰며 길을 깔아야 합니다 — 공고가 '대부분의 시간을 만드는 데 쓴다'고 적었습니다.[1]",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    9,
+    16,
+    17,
+    18,
+    19,
+    20,
+    32,
+    36
+   ],
+   "study": [
+    "rbx-ep33",
+    "rbx-prompt-to-prod",
+    "rbx-agent-creds",
+    "effective-agents",
+    "multi-agent-research"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive reliability and security: Keep long-running agents alive through deploys, restarts, and outages. Run untrusted code in sandboxes that keep credentials out of the agent’s reach and control what it can reach on the network. Define the SLOs and observability that hold the platform to account.",
+   "short": "몇 시간짜리 에이전트가 배포·장애에도 안 끊기게, 자격 증명과 네트워크는 못 건드리게, 그걸 숫자로 재게 하는 일.",
+   "why": "공고는 에이전트 작업이 보통의 인프라 가정을 깬다고 적었습니다 — 밀리초가 아니라 몇 시간을 돌고, 같은 입력에도 결과가 다르고, 아무도 쓰지 않은 코드를 실행하며, 쓸모 있으려면 진짜 시스템의 진짜 자격 증명이 필요합니다.[1] 회사 엔지니어링 책임자는 에이전트 한 턴의 중앙값이 약 40초지만 긴 쪽(p99.9)은 2.1시간이고 8시간 창을 목표로 한다고 발표했습니다.[5] 보안 쪽은 실제 사고 시험을 공개했습니다 — GitHub 이슈에 숨긴 지시문 하나로 코딩 에이전트가 회사 자격 증명을 공개 저장소에 올렸고, 평범한 프로세스의 평범한 네트워크 요청이라 보안 탐지(EDR)가 못 잡았습니다(내부 시험 환경).[4] 그래서 '자격 증명을 손에 안 쥐여 주기'와 '나가는 길 막기'가 같은 줄에 묶여 있습니다.",
+   "actually": {
+    "intro": "한 줄에 세 가지 일이 들었습니다.",
+    "items": [
+     "**안 끊기게** — 작업 상태를 밖(이벤트 기록)에 남겨, 작업자가 배포로 재시작돼도 끝난 단계는 다시 하지 않고 이어 간다. Temporal 은 기록을 재생해 상태를 되살리고, 모델 호출처럼 결과가 매번 다른 일은 Activity 로 한 번만 실행해 기록한다.[18] 회사 대담도 할 일마다 체크포인트를 둔다고 했다.[6]",
+     "**자격 증명을 손에서 떼기** — 에이전트마다 그 엔지니어에 묶인 짧은 신원을 주고, 엔지니어의 외부 서비스 자격 증명은 Credential Broker 가 보관해 짧은 토큰으로 바꿔 주며, MCP Gateway 가 나가는 요청에 토큰을 붙인다 — 대부분 에이전트는 자격 증명을 보지 못한다.[2] 엔지니어링 쪽도 '새어 나갈 오래 사는 비밀을 두지 않는다'를 목표로 말했다.[5]",
+     "**나가는 길 통제(egress)** — 샌드박스에서 바깥으로 나가는 요청을 허용 목록·프록시로 거른다.[26] 회사는 이상한 바깥 도메인을 그 요청을 낸 사내 서비스(에이전트 샌드박스까지)로 되짚는 자동화도 발표했다.[4] 위험이 커지는 조건은 '비공개 자료 접근 + 믿을 수 없는 입력 + 바깥으로 보낼 길' 셋이 모일 때다.[27]",
+     "**격리의 겹** — 컨테이너 하나로 끝내지 않고 사용자 공간 커널(gVisor)·마이크로 VM(Firecracker) 같은 더 두꺼운 벽을 쓴다.[19][20] 회사 연구진은 에이전트를 기밀 VM 에서 돌리고 eBPF 로 트래픽을 강제로 관문에 태우는 방향(비전 논문)도 냈다.[3]",
+     "**SLO 와 관측** — '시작한 작업 중 몇 %가 사람 손 없이 끝나나', '첫 결과까지 몇 초' 같은 지표(SLI)를 고르고 목표(SLO)와 오류 예산을 정한다.[25] 작업 하나의 모델·도구 호출을 한 줄기 추적으로 남기는 공개 이름 규약이 있다.[32]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "배포로 작업자가 죽어도 끝난 단계는 다시 안 부른다(기록 재생 장난감)",
+     "body": "1회차는 '테스트' 직전에 재시작되고, 2회차는 기록에 있는 '계획'·'코드 쓰기'를 건너뛰어 모델을 두 번만 더 부릅니다. 출력: `1회차: 배포로 작업자 재시작 — '테스트' 직전 | 모델 호출 2` / `2회차: 끝 | 모델 호출 누적 4`. 기록이 없었다면 6번을 불렀을 것입니다. 실제 Temporal 은 이 기록을 서버에 두고, 작업 코드는 같은 순서로 다시 돌아도 같은 결과가 나와야(결정적) 합니다.[18]",
+     "lang": "python",
+     "code": "# 장시간 에이전트를 '기록 재생'으로 이어 가기 (Temporal 같은 내구 실행을 흉내 낸 장난감)\nhistory = {}           # 단계 이름 -> 결과 (실제로는 DB 에 남는 이벤트 기록)\ncalls = {\"model\": 0}\n\n\ndef activity(name, fn):\n    if name in history:            # 이미 끝난 단계는 다시 부르지 않고 기록을 돌려준다\n        return history[name]\n    out = fn()\n    history[name] = out\n    return out\n\n\ndef call_model(step):\n    calls[\"model\"] += 1\n    return f\"{step} 완료\"\n\n\ndef agent_run(crash_at=None):\n    for i, step in enumerate([\"계획\", \"코드 쓰기\", \"테스트\", \"PR 올리기\"]):\n        if i == crash_at:\n            raise RuntimeError(f\"배포로 작업자 재시작 — '{step}' 직전\")\n        activity(step, lambda s=step: call_model(s))\n    return \"끝\"\n\n\ntry:\n    agent_run(crash_at=2)\nexcept RuntimeError as e:\n    print(\"1회차:\", e, \"| 모델 호출\", calls[\"model\"])\nprint(\"2회차:\", agent_run(), \"| 모델 호출 누적\", calls[\"model\"])"
+    },
+    {
+     "title": "샌드박스에서 나가는 요청을 허용 목록으로 거르기",
+     "body": "출력: pypi.org 통과 · codeload.github.com 통과 · github.com 막음 · pypi.org.evil.example 막음 · paste.example.net 막음. 문자열 '포함'으로 비교하면 `pypi.org.evil.example` 이 통과하는 흔한 실수를 끝 일치·정확 일치로 막습니다. 실제로는 이 판정을 샌드박스 밖 프록시가 하고, 에이전트는 프록시를 우회할 수 없어야 합니다.[26]{추론}",
+     "lang": "python",
+     "code": "# 샌드박스에서 나가는 요청을 허용 목록으로 거르기 (도메인·가상 목록)\nALLOW = {\"pypi.org\", \"files.pythonhosted.org\", \"*.github.com\", \"api.internal.example\"}\n\n\ndef allowed(host):\n    host = host.lower().rstrip(\".\")\n    for rule in ALLOW:\n        if rule.startswith(\"*.\"):\n            if host.endswith(rule[1:]):      # 하위 도메인만, 맨 도메인은 아님\n                return True\n        elif host == rule:\n            return True\n    return False\n\n\nfor h in [\"pypi.org\", \"codeload.github.com\", \"github.com\",\n          \"pypi.org.evil.example\", \"paste.example.net\"]:\n    print(f\"{h:24} -> {'통과' if allowed(h) else '막음'}\")"
+    },
+    {
+     "title": "에이전트 실행 SLO 의 한 달 오류 예산(가상 숫자)",
+     "body": "목표 99% 에 한 달 12만 건이면 실패 예산은 1,200건입니다. 출력: `오류 예산 1200건, 사용 1220건 (102%)`, 가장 큰 몫은 모델 공급자 오류 43%. 예산을 넘으면 새 기능보다 안정화가 먼저라는 것이 오류 예산의 쓰임입니다.[25]",
+     "lang": "python",
+     "code": "# 에이전트 실행 SLO: '시작한 작업의 99% 가 사람 손 없이 끝난다' — 한 달 오류 예산 (가상 숫자)\nruns = 120_000          # 한 달에 시작한 에이전트 작업\nslo = 0.99\nbudget = runs * (1 - slo)\nfailed = {\"배포 중 끊김\": 310, \"샌드박스 기동 실패\": 240, \"모델 공급자 오류\": 520, \"시간 초과\": 150}\nused = sum(failed.values())\nprint(f\"오류 예산 {budget:.0f}건, 사용 {used}건 ({used / budget:.0%})\")\nfor k, v in sorted(failed.items(), key=lambda x: -x[1]):\n    print(f\"  {k:12} {v:4}건  예산의 {v / budget:.0%}\")"
+    }
+   ],
+   "how_far": "보안 정책(무엇을 막을지)은 보안 조직과 같이 정하고, 이 자리는 **그 정책이 에이전트 실행 바닥에서 기본값으로 걸리게** 만듭니다.[1][2] 최소선은 ① 작업이 재시작돼도 이어 가기 ② 에이전트 프로세스 안에 오래 사는 비밀이 없음 ③ 나가는 길은 허용 목록뿐 ④ 완료율·시간 SLO 대시보드입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    18,
+    19,
+    20,
+    25,
+    26,
+    27,
+    32
+   ],
+   "study": [
+    "rbx-agent-creds",
+    "rbx-blackhat",
+    "temporal-docs",
+    "gvisor-docs",
+    "firecracker-paper",
+    "claude-code-sandbox",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Raise the bar: Keep learning and experimenting with agentic workflows, and bring what works to the team and the wider Foundation AI org.",
+   "short": "새 에이전트 작업 방식을 직접 써 보고, 되는 것만 팀과 Foundation AI 조직에 퍼뜨리는 일.",
+   "why": "Foundation AI 는 로블록스의 AI 기반 조직으로, 3D 생성 모델 Cube 를 논문으로 낸 팀입니다.[37] 이 분야는 몇 달마다 방법이 바뀝니다 — 회사 대표는 2026년 1분기 대담에서 '1년 뒤 다시 보면 공룡 화석처럼 보일 것'이라고 했습니다.[6] 회사 엔지니어링 조직은 AI 코드 제안을 사람 리뷰 기록으로 맞춘 뒤 1만 PR 묶음에서 수용률을 약 30% → 60% 넘게 올렸다고 공개했는데[8], 이런 '해 보고 숫자로 확인' 방식이 이 줄이 바라는 것입니다.{추론}",
+   "actually": {
+    "items": [
+     "**실험 고르기** — 병렬 에이전트 수, 하위 에이전트 나누기, 계획 모드, 체크포인트 간격 같은 방식 하나를 골라 2주쯤 실제 일에 써 본다.{추론}",
+     "**재기** — 같은 과제 묶음으로 전후를 비교한다. 회사는 에이전트 개선을 병합 전 CI 에서 평가 묶음으로 병렬 확인한다고 밝혔다.[8]",
+     "**나누기** — 결과를 짧은 글·데모·사내 도구(스킬·프롬프트 템플릿)로 남긴다. 다중 에이전트는 대화의 약 15배 토큰을 쓴다는 공개 숫자처럼 비용도 같이 적는다.[17]",
+     "**버리기** — 안 되는 것도 적는다. 회사 평가는 하위 일을 가벼운 모델에 넘긴 2-에이전트 구성이 크게 후퇴했다고 공개했다.[41]"
+    ]
+   },
+   "how_far": "실험 자체는 누구나 하지만, 이 자리는 **실험 결과를 플랫폼 기본값으로 굳히는 판단**까지 맡습니다.{추론} 최소선은 분기마다 '써 보니 이랬다'를 숫자와 함께 조직에 내놓는 것입니다.{추론}",
+   "refs": [
+    6,
+    8,
+    17,
+    37,
+    41
+   ],
+   "study": [
+    "rbx-ep33",
+    "multi-agent-research",
+    "effective-agents"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Align across the org: Partner with Security, Engineering Efficiency, and Infrastructure so the agent platform and the systems it depends on are built in the same direction.",
+   "short": "보안·개발 생산성·인프라 팀과 방향을 맞춰, 에이전트 바닥이 회사 인프라와 따로 놀지 않게 하는 일.",
+   "why": "이 줄의 세 조직은 각자 에이전트에 걸린 몫을 이미 공개했습니다. 보안은 자격 증명 관문과 다층 샌드박스를 만들었고[2][4], 엔지니어링 가속(개발 생산성) 쪽은 사내 SDLC(개발 수명주기)를 에이전트가 돌게 하면서 자체 샌드박스·정책 관문·사람과 구분되는 에이전트 신원을 썼습니다.[5] 인프라는 자체 데이터센터의 Nomad 컨테이너 수만 개와 Vault 인증서 체계를 오래 운영해 왔습니다(2020년 발언 기준).[35] 같은 문제를 세 곳이 따로 풀면 샌드박스·신원·네트워크 규칙이 세 벌이 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**보안과** — 샌드박스 겹·나가는 길 규칙·토큰 수명을 정책으로 합의하고, 플랫폼이 기본값으로 건다.[2][4]",
+     "**엔지니어링 효율과** — 사내 코딩 에이전트가 CI·코드 리뷰·배포 도구를 부를 때 쓰는 API·CLI·MCP 를 같은 방식으로 연다. 회사는 4주 동안 홈페이지 실험 흐름을 에이전트가 쓸 수 있게 CLI·API·MCP 로 바꿨다.[5]",
+     "**인프라와** — 샌드박스가 도는 클러스터(쿠버네티스·자체 데이터센터·AWS)의 노드 종류·용량·네트워크 분리를 맞춘다.[1][35]",
+     "**결정 남기기** — 설계 문서와 결정 기록(왜 이 샌드박스를 골랐나)을 공유해 같은 논의를 반복하지 않는다.[29]"
+    ]
+   },
+   "how_far": "다른 조직의 우선순위를 바꿀 권한은 없습니다. 수석은 **권한 없이 설득하는 자리** — 공통 문제를 문서로 보이고 첫 구현을 먼저 내는 식입니다.[29]{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    5,
+    29,
+    35
+   ],
+   "study": [
+    "staffeng",
+    "rbx-prompt-to-prod",
+    "rbx-agent-creds"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Multiply the team: Mentor senior engineers, lead design reviews, and push how far agents can build the agent platform itself.",
+   "short": "시니어를 키우고 설계 리뷰를 이끌며, 에이전트가 이 플랫폼 코드를 직접 짜게 하는 범위를 넓히는 일.",
+   "why": "공고는 이 팀이 '2년 전에는 없던 분야'에서 이미 실제 사용자 앞에 있는 시스템을 만든다고 적었습니다.[1] 회사 엔지니어링 조직은 AI 가 사람 리뷰보다 높은 비율로 받아들여지는 리뷰 제안을 내고, 일부 변경은 사람 리뷰 없이 나간다고 발표했습니다.[5] '에이전트가 에이전트 플랫폼을 짓는다'는 이 흐름을 자기 팀 코드에도 적용하라는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 샌드박스 교체·조율 엔진 선택 같은 결정을 문서로 받고, 실패 모드·비용·보안을 묻는다.[29]",
+     "**코드 리뷰 기준** — 사람과 에이전트가 낸 변경을 같은 기준으로 본다.[30]",
+     "**에이전트에게 맡기기** — 저장소에 규칙·스킬·시험을 깔아 에이전트가 고칠 수 있는 범위를 넓힌다. 회사는 저장소별 규칙과 평가로 AI 제안의 수용률을 올렸다.[8]",
+     "**시니어 키우기** — 시니어가 혼자 이끌 수 있는 덩어리(예: 나가는 길 프록시)를 맡기고 결정을 함께 리뷰한다.{추론}"
+    ]
+   },
+   "how_far": "관리자가 아니라 기술 리더(IC)입니다. 최소선은 팀의 큰 설계가 리뷰를 거쳐 문서로 남고, 에이전트가 낸 PR 이 시험·리뷰 관문을 사람 것과 똑같이 지나는 것입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    29,
+    30
+   ],
+   "study": [
+    "staffeng",
+    "google-review",
+    "rbx-doubled"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated experience: 8+ years building and operating backend, distributed, or infrastructure systems in production, including systems you designed that held up at scale for years.",
+   "short": "운영 중인 백엔드·분산·인프라 시스템을 8년 넘게 만들고, 직접 설계한 것이 수년간 버틴 경험.",
+   "why": "에이전트 바닥은 새 분야지만 밑은 오래된 문제 — 큐·상태 저장·격리·재시도·용량입니다.[1][18] '몇 년을 버틴 내 설계'를 요구하는 것은 장애·증설·교체를 다 겪어 본 사람을 찾는다는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "하루 수백만 요청 또는 수천 대 규모 서비스를 설계·운영한 이력.{추론}",
+     "그 시스템의 장애 사후 분석(포스트모템)을 쓰고 재발을 막은 경험.[25]",
+     "복제·분할·일관성 같은 분산 시스템 기본기를 실제 결정으로 설명할 수 있음.[38]"
+    ]
+   },
+   "how_far": "면접에서는 '내가 설계한 것 하나'를 깊게 묻는 것이 보통입니다 — 처음 가정, 틀린 가정, 규모가 10배가 됐을 때 바꾼 것.{추론}",
+   "refs": [
+    1,
+    18,
+    25,
+    38
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise in at least one of our core domains: workflow orchestration, scalable backend infrastructure, agentic runtimes, or secure sandboxing and access.",
+   "short": "작업 조율·대규모 백엔드·에이전트 실행기·샌드박스와 접근 통제 중 하나는 깊게 아는 사람.",
+   "why": "네 영역이 곧 업무 첫째·둘째 줄의 칸입니다 — 조율(오래 도는 작업), 백엔드(모든 고객을 받는 규모), 실행기(에이전트 고리), 샌드박스와 접근(자격 증명·네트워크).[1][2][18]",
+   "actually": {
+    "items": [
+     "**워크플로 조율** — Temporal·Cadence 같은 내구 실행, 재시도·타임아웃·보상(되돌리기) 설계.[18]",
+     "**확장 가능한 백엔드** — 수평 확장·큐·백프레셔(넘치는 요청 막기).[38]",
+     "**에이전트 런타임** — 도구 호출 고리, 하위 에이전트, 문맥 관리. 회사 대담은 긴 작업에서 처음 지시가 점점 흐려지는 '문맥 흔들림(context thrashing)'을 한계로 꼽았다.[6][16]",
+     "**샌드박스와 접근** — 격리 기술과 짧은 토큰·신원 위임.[2][19][20]"
+    ]
+   },
+   "how_far": "넷 다는 아니고 **하나는 깊게, 나머지는 대화할 수 있을 만큼**입니다.[1] 깊은 하나는 실제 운영 이야기(숫자·장애)로 보여야 합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    16,
+    18,
+    19,
+    20,
+    38
+   ],
+   "study": [
+    "temporal-docs",
+    "effective-agents",
+    "gvisor-docs",
+    "rbx-agent-creds"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on: You spend most of your time building, and you write production code in Go, Python, Rust, or similar.",
+   "short": "시간 대부분을 직접 만드는 데 쓰고, Go·Python·Rust 같은 언어로 운영 코드를 쓰는 사람.",
+   "why": "공고의 기술 줄에 Go·Python·Rust 가 함께 올라 있습니다.[1] 보통 인프라 제어면은 Go(쿠버네티스·Temporal 서버가 Go), 에이전트·모델 쪽은 Python, 샌드박스 바닥은 Rust(Firecracker 가 Rust)로 나뉩니다.[19][24]{추론}",
+   "actually": {
+    "items": [
+     "Go — 쿠버네티스 컨트롤러·gRPC 서비스·프록시.{추론}",
+     "Python — 에이전트 고리·평가 스크립트·모델 호출.{추론}",
+     "Rust — 마이크로 VM 관리자처럼 메모리 안전이 중요한 낮은 층. Firecracker 는 Rust 로 쓰였다.[19]"
+    ]
+   },
+   "level": {
+    "basic": "셋 중 하나로 동시성(고루틴·async)과 오류 처리를 갖춘 서비스를 쓸 수 있다.",
+    "work": "운영 코드 — 시험·관측(로그·지표)·설정이 갖춰진 서비스를 혼자 내보낸다.",
+    "team": "수석답게 남이 따라 쓸 기본 라이브러리·템플릿을 만든다.{추론}"
+   },
+   "how_far": "언어 이름보다 '운영 코드'가 핵심입니다. 셋 중 하나에 깊고 다른 하나를 읽을 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    19,
+    24
+   ],
+   "study": [
+    "rust-book-ko",
+    "temporal-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Agent-native: Agents drive your daily work. You’ve experimented with swarms, loops, and orchestration, you have strong opinions on harness and model choice, and you’re constantly evolving your agentic workflow.",
+   "short": "일상 업무를 에이전트로 하고, 여러 에이전트·반복 고리·조율을 써 보며 도구와 모델에 자기 기준이 있는 사람.",
+   "why": "회사 엔지니어링 SVP 는 대담에서 노트북 여러 대로 반복 고리 코드를 돌린다는 이야기가 나올 만큼 손으로 에이전트를 쓰고, 같은 프롬프트를 되풀이해 조금씩 나아지는 '언덕 오르기' 고리를 설명했습니다.[6] 엔지니어링 가속 책임자는 엔지니어당 병렬 에이전트 10개를 목표로 말했습니다.[5] 이 팀의 고객이 그런 사람들이라 같은 눈높이가 필요합니다.{추론}",
+   "actually": {
+    "items": [
+     "**스웜(swarm)** — 같은 일 또는 나눈 일을 여러 에이전트에 동시에 맡기는 것. 대장–일꾼 구조가 대표적이다.[17]",
+     "**루프(loop)** — 결과를 시험하고 실패하면 다시 시키는 반복. 시험이 자동이어야 밤새 돈다.[6]",
+     "**하니스(harness)** — 모델을 감싸는 실행 틀(도구·문맥·시험·체크포인트). 회사도 Assistant 를 '모델 + 에이전트 실행 틀'로 설명했다.[6] 바깥 크리에이터는 Cursor·Claude Code 같은 틀을 Studio MCP 로 붙인다.[9]",
+     "**모델 고르기** — 일마다 강한·가벼운 모델을 나눈다. 회사 Build 는 역할별로 모델을 나눴다.[10]"
+    ]
+   },
+   "how_far": "'써 봤다'가 아니라 **의견이 있어야** 합니다 — 어떤 틀이 어떤 일에서 왜 실패했는지 예로 말할 수 있는 정도.{추론} 면접에서 자기 작업 흐름을 보여 달라고 할 가능성이 큽니다.{추론}",
+   "refs": [
+    5,
+    6,
+    9,
+    10,
+    17
+   ],
+   "study": [
+    "rbx-ep33",
+    "effective-agents",
+    "multi-agent-research",
+    "cs329z-multi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experienced with agents in production: You’ve run agents against real systems, seen how they fail, and know what the infrastructure underneath should do about it.",
+   "short": "에이전트를 진짜 시스템에 붙여 돌려 보고, 어떻게 실패하는지와 그때 인프라가 할 일을 아는 사람.",
+   "why": "에이전트의 실패는 보통의 버그와 다릅니다 — 헛도는 고리, 같은 도구 호출 반복, 거짓 '통과', 그리고 바깥 입력에 숨은 지시문을 따르는 것입니다.[4][27][28] 회사의 Studio 시험 에이전트는 50턴에서 멈추고 같은 도구 호출이 반복되면 조기 종료하게 돼 있습니다 — 인프라가 대신 잡아 주는 장치입니다.[39]",
+   "actually": {
+    "items": [
+     "**헛돌기** — 턴·시간·토큰 한도와 반복 감지로 끊는다.[39]",
+     "**중간에 죽기** — 체크포인트에서 이어 간다.[6][18]",
+     "**잘못된 행동** — 프롬프트 주입으로 비밀을 내보내려 함 → 비밀이 손에 없고 나가는 길이 막혀 있어야 한다.[2][4]",
+     "**거짓 성공** — '다 했다'고 하지만 시험이 없거나 약함 → 실행 결과를 시험으로 확인한다.[39]",
+     "**비용 폭주** — 다중 에이전트는 토큰을 크게 쓴다 → 작업별 상한과 기록.[17]"
+    ]
+   },
+   "how_far": "실패 사례 두세 개를 '증상 → 원인 → 인프라가 바꾼 것' 순서로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2,
+    4,
+    6,
+    17,
+    18,
+    27,
+    28,
+    39
+   ],
+   "study": [
+    "rbx-blackhat",
+    "owasp-agentic",
+    "lethal-trifecta"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree or equivalent experience in Computer Science, Computer Engineering, or a similar technical field.",
+   "short": "컴퓨터 관련 학사 또는 그만한 경력이면 된다는 줄.",
+   "why": "'또는 같은 수준의 경력'이 붙어 있어 학위 자체보다 경력 8년+ 줄이 실제 문턱입니다.[1]",
+   "actually": {
+    "items": [
+     "전공이 달라도 인프라·백엔드 운영 경력으로 대신할 수 있다고 공고가 적었다.[1]"
+    ]
+   },
+   "how_far": "학위가 없으면 이력서에서 큰 시스템을 만든 경력이 앞에 보이게 쓰면 됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Security experience with systems that run untrusted code: sandbox and container isolation (gVisor, Firecracker, microVMs), Kubernetes hardening, network segmentation and egress control.",
+   "short": "남의 코드를 돌리는 시스템의 보안 — gVisor·Firecracker 격리, 쿠버네티스 강화, 망 분리와 나가는 길 통제.",
+   "why": "업무 둘째 줄의 '샌드박스'가 구체적으로 무엇인지 적은 줄입니다.[1] 회사 보안 발표는 샌드박스를 여러 겹으로 쌓았고, 샌드박스만으로 못 푸는 문제도 셋 있다고 했습니다.[4] 컨테이너는 호스트 커널을 같이 쓰기 때문에, 남의 코드에는 벽을 하나 더 두는 것이 보통입니다.[19][20]",
+   "actually": {
+    "items": [
+     "**gVisor** — 컨테이너와 호스트 커널 사이에 사용자 공간 커널을 두어 시스템 호출을 대신 받는다.[20]",
+     "**Firecracker(마이크로 VM)** — 기능을 줄인 가벼운 가상 머신. AWS Lambda 가 남의 함수를 이것으로 격리하며, 기동이 빠르고 메모리 부담이 작다.[19]",
+     "**쿠버네티스 강화** — 파드 보안 기준(Restricted: 루트 금지·권한 상승 금지 등)[22], 테넌트 분리를 위한 네임스페이스·RBAC·쿼터.[33]",
+     "**망 분리** — NetworkPolicy 로 샌드박스 파드가 닿을 수 있는 곳을 정한다(기본 거부 후 허용).[21]",
+     "**나가는 길 통제** — 샌드박스 밖 프록시가 허용 목록으로 거른다(위 예시).[26]"
+    ]
+   },
+   "how_far": "우대사항이지만 업무에 그대로 쓰입니다. 최소선은 '컨테이너 + gVisor 또는 마이크로 VM' 중 무엇을 왜 고르는지(기동 시간·밀도·격리 강도)를 설명할 수 있는 정도입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    19,
+    20,
+    21,
+    22,
+    26,
+    33
+   ],
+   "study": [
+    "gvisor-docs",
+    "firecracker-paper",
+    "k8s-netpol",
+    "k8s-pss",
+    "claude-code-sandbox"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with Temporal, AWS, and self-hosted models.",
+   "short": "Temporal(오래 도는 작업 엔진)·AWS·직접 띄운 모델을 써 본 경험.",
+   "why": "Temporal 은 오래 도는 작업을 기록 재생으로 되살리는 엔진이라 '배포·재시작에도 살아 있는 에이전트' 줄과 바로 이어집니다.[18] 로블록스는 자체 데이터센터와 클라우드를 섞어 쓰고, 큰 모델 호출은 ML 게이트웨이 한 곳으로 모으며 vLLM 기반으로 LLM 을 직접 서빙합니다.[11]",
+   "actually": {
+    "items": [
+     "**Temporal** — Workflow(결정적인 흐름) 와 Activity(모델 호출·도구 실행처럼 바깥과 만나는 일)를 나누고, 재시도·타임아웃을 Activity 마다 건다.[18]",
+     "**AWS** — 샌드박스 노드·저장소·비밀 관리 같은 클라우드 자원.{추론}",
+     "**자체 호스팅 모델** — 회사 게이트웨이 뒤에서 vLLM 으로 돌리는 모델. 에이전트 바닥은 외부 모델과 회사 모델을 같은 길로 부른다.[11]"
+    ]
+   },
+   "how_far": "Temporal 은 '써 봤다'면 Workflow 코드가 결정적이어야 하는 이유와 버전 바꾸기(실행 중인 작업이 있을 때 코드 바꾸기)를 설명할 수 있으면 됩니다.[18]{추론}",
+   "refs": [
+    11,
+    18
+   ],
+   "study": [
+    "temporal-docs",
+    "rbx-hybrid-inference"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building and deploying production systems on Kubernetes, using GitOps and Argo CD.",
+   "short": "쿠버네티스 위 운영 시스템을 GitOps·Argo CD 로 배포해 본 경험.",
+   "why": "GitOps 는 원하는 상태를 Git 에 적고 도구가 클러스터를 그 상태로 맞추는 방식입니다(선언·버전·자동 당김·계속 맞춤).[23] Argo CD 는 그 대표 도구입니다.[24] 샌드박스 노드·정책·프록시 설정을 여러 클러스터에 같은 모양으로 깔려면 이 방식이 맞습니다.{추론}",
+   "actually": {
+    "items": [
+     "샌드박스 런타임 클래스·NetworkPolicy·프록시 설정을 저장소에 두고 Argo CD Application 으로 맞춘다.[21][24]",
+     "보안 정책 변경도 PR → 리뷰 → 자동 반영으로, 누가 언제 바꿨는지 Git 에 남는다.[23]",
+     "손으로 바꾼 설정(드리프트)은 Argo CD 가 '다름'으로 표시하거나 되돌린다.[24]"
+    ]
+   },
+   "how_far": "Application·동기화·prune 을 직접 띄워 본 정도면 대화가 됩니다.{추론}",
+   "refs": [
+    21,
+    23,
+    24
+   ],
+   "study": [
+    "opengitops",
+    "argocd-docs",
+    "wiki-kubernetes"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Contributions to open source or experience building your own product with real user traction.",
+   "short": "오픈소스 기여 또는 실제 사용자가 붙은 내 제품을 만든 경험.",
+   "why": "공개된 코드나 쓰는 사람이 있는 제품은 '혼자 끝까지 만든다'의 증거입니다.{추론} 회사도 OpenGameEval 처럼 에이전트 평가 틀을 공개해 왔습니다.[40]",
+   "actually": {
+    "items": [
+     "에이전트 실행 틀·MCP 서버·샌드박스 도구에 낸 PR.{추론}",
+     "직접 만든 에이전트 도구에 사용자가 붙은 경험(사용자 수·피드백을 숫자로).{추론}"
+    ]
+   },
+   "how_far": "크기보다 '내가 무엇을 결정했나'가 보이는 하나면 됩니다.{추론}",
+   "refs": [
+    40
+   ],
+   "study": [
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "본사 근무 시작 기본급은 연 $278,530~$345,040 이고, 주식 보상과 복지는 따로라는 안내.",
+   "why": "캘리포니아는 직원 15명 이상 고용주에게 공고에 급여 범위를 적게 합니다.[31] 그래서 이 줄 밑에 범위가 실렸습니다.[1]",
+   "actually": {
+    "items": [
+     "범위는 **기본급만** — 정규직은 주식 보상 대상이다.[1][14]",
+     "경력·지역·시장에 따라 범위 밖이 될 수도 있다고 적었다.[1]",
+     "같은 회사 다른 AI 플랫폼 수석 공고와 비교는 위 연봉 칸에 있다.[12][13]"
+    ]
+   },
+   "how_far": "협상 대상은 기본급 범위 안의 위치와 주식 몫입니다.{추론}",
+   "refs": [
+    1,
+    12,
+    13,
+    14,
+    31
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "워크플로 엔진(Temporal 등)이나 대규모 작업 큐를 운영해 본 사람[1][18]",
+   "컨테이너·마이크로 VM 으로 남의 코드를 격리하고 나가는 길을 막아 본 사람[1][19][20]",
+   "짧은 토큰·신원 위임으로 비밀 없는 접근을 설계해 본 사람[2]",
+   "일상 업무를 여러 에이전트로 돌리며 실패를 기록해 온 사람[1][6]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "8년+ 운영 경력과 시니어를 이끄는 수석 자리다[1]",
+   "분야가 2년도 안 돼 방법이 빨리 바뀐다 — 오늘 고른 구조가 금방 낡을 수 있다[1][6]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "세 시간째 돌던 에이전트 작업이 배포로 작업자가 재시작됐습니다. 사용자는 무엇을 봐야 하고, 시스템은 무엇을 해야 하나요?",
+   "a": "배포·재시작에도 살아 있어야 한다는 업무 줄과 회사의 장시간 턴 숫자.[1][5][18]"
+  },
+  {
+   "q": "GitHub 이슈에 숨은 지시문 때문에 에이전트가 비밀을 밖으로 보내려 합니다. 어느 층에서 막겠어요?",
+   "a": "회사가 공개한 실제 시험 사례와 자격 증명 관문.[2][4][27]"
+  },
+  {
+   "q": "샌드박스로 gVisor 와 Firecracker 중 무엇을 고르겠어요? 무엇을 재서 정하나요?",
+   "a": "우대사항에 둘 다 이름이 있다 — 기동 시간·밀도·격리 강도의 맞바꿈.[1][19][20]"
+  },
+  {
+   "q": "에이전트 플랫폼의 SLO 를 하나만 고른다면 무엇이고, 실패를 어떻게 세겠어요?",
+   "a": "업무 줄의 'SLO 와 관측'.[1][25]"
+  },
+  {
+   "q": "요즘 본인의 에이전트 작업 흐름을 보여 주세요. 어떤 틀·모델을 왜 쓰나요?",
+   "a": "'Agent-native' 자격 줄 — 틀과 모델에 강한 의견을 요구한다.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Agent Infrastructure",
+   "url": "https://careers.roblox.com/jobs/8259270",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "그린하우스 원문 — Agent Infra 팀 소개(크리에이터 수백만·사내 엔지니어 수천), 업무 5·자격 6·우대 4, 기본급 $278,530~$345,040, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "How Roblox Gives AI Agents Access Without Giving Them Credentials",
+   "url": "https://about.roblox.com/publications/how-roblox-gives-ai-agents-access-without-giving-them-credentials",
+   "kind": "company",
+   "date": "2026",
+   "note": "Judge·Datta·Alomari·Grinstead — 엔지니어에 묶인 짧은 에이전트 신원, Credential Broker, MCP Gateway, 백엔드 50곳+, 하루 약 8,400 토큰, 오래 사는 자격 증명 0"
+  },
+  {
+   "n": 3,
+   "title": "Grimlock: Guarding High-Agency Systems with eBPF and Attested Channels (arXiv 2605.27488)",
+   "url": "https://arxiv.org/abs/2605.27488",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "로블록스 저자 비전 논문 — 기밀 VM·원격 증명·eBPF 로 트래픽 강제, 운영 숫자 없음(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas",
+   "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas",
+   "kind": "company",
+   "date": "2026-07-31",
+   "note": "'Caging the Agent' — 숨은 지시문으로 코딩 에이전트가 자격 증명을 공개 저장소에 올린 내부 시험, EDR 미탐, 다층 샌드박스, 샌드박스만으로 못 푸는 3가지 · BSides 나가는 도메인을 에이전트 샌드박스까지 귀속"
+  },
+  {
+   "n": 5,
+   "title": "InfoQ · Prompt to Prod: Engineering an Autonomous SDLC at Scale (Andrew Swerdlow, QCon AI)",
+   "url": "https://www.infoq.com/presentations/autonomous-ai-software-development-roblox/",
+   "kind": "company",
+   "date": "2026",
+   "note": "자체 샌드박스(호스트 파일·네트워크), 정책 관문, JIT·최소 권한, 사람과 구분되는 에이전트 신원, 오래 사는 비밀 없음, 턴 중앙값 40초·p99.9 2.1시간·목표 8시간, 병렬 10개 목표, 4주 CLI·API·MCP, 일부 사람 리뷰 없이 배포. 페이지 뒷부분은 요약으로 읽음"
+  },
+  {
+   "n": 6,
+   "title": "Tech Talks EP33: The Future of Agentic Game Creation (YouTube 8IcYpOl4Sdk)",
+   "url": "https://www.youtube.com/watch?v=8IcYpOl4Sdk",
+   "kind": "company",
+   "date": "2026 1분기",
+   "note": "데이비드 바수츠키·Nick Tornow·Lin Gong·Peter Yang, 자막 47분 전부 읽음 — 계획·실행·시험 고리 + 조율 층, 장시간·병렬, 문맥 흔들림, 지금은 클라이언트 → 로블록스 클라우드로(노트북 덮고 아침 확인), 할 일마다 체크포인트, MCP 동등 원칙, NPC 시험은 토큰 비용"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Studio Is Going Agentic",
+   "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
+   "kind": "company",
+   "date": "2026-04-15",
+   "note": "상위 크리에이터 1,000명 중 44% 가 Assistant·MCP 도구 사용, 병렬 에이전트·클라우드 장시간 작업 예고"
+  },
+  {
+   "n": 8,
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "kind": "company",
+   "date": "2026-01-12",
+   "note": "1만 PR 묶음 수용 약 30%→60%+, 에이전트 개선은 병합 전 CI 평가, 엔지니어 절반이 AI 도구 사용"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Creator Docs · Build with a coding harness",
+   "url": "https://create.roblox.com/docs/en-us/ai/coding-harness",
+   "kind": "company",
+   "date": "2026 확인",
+   "note": "VS Code(Claude Code 등)·Cursor 를 Studio MCP 서버로 연결, 로컬 실행, Script Sync 베타, MCP 명령마다 승인 또는 허용 목록"
+  },
+  {
+   "n": 10,
+   "title": "Scaling Build for the U.S. and Beyond",
+   "url": "https://about.roblox.com/newsroom/2026/12/scaling-build-for-the-us-and-beyond",
+   "kind": "company",
+   "date": "2026-12-08",
+   "note": "대장 + 전문 에이전트 병렬, 역할별 모델(가벼운·중간·최상위)(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "자체 데이터센터 + 클라우드, 큰 모델의 단일 입구 ML 게이트웨이, vLLM 기반 LLM 서빙"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Careers · Principal Software Engineer, GenAI Platform",
+   "url": "https://careers.roblox.com/jobs/8287614",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 회사 AI 플랫폼 수석 — 기본급 $328,610~$362,280(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Careers · Principal AI Infrastructure Engineer, Build Platform",
+   "url": "https://careers.roblox.com/jobs/8221568",
+   "kind": "posting",
+   "date": "2026-11-30 수집",
+   "note": "같은 회사 Build 플랫폼 수석 — 기본급 $345,040~$399,420"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "reference",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 16,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "정해진 흐름과 에이전트의 구분, 도구 고리"
+  },
+  {
+   "n": 17,
+   "title": "Anthropic · How we built our multi-agent research system",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "kind": "reference",
+   "date": "2025-06-13",
+   "note": "대장–일꾼 구조, 다중 에이전트는 대화의 약 15배 토큰, 오류 지점에서 이어 가기"
+  },
+  {
+   "n": 18,
+   "title": "Temporal Docs · Workflows",
+   "url": "https://docs.temporal.io/workflows",
+   "kind": "reference",
+   "date": "2026 확인",
+   "note": "이벤트 기록 재생으로 이어 가는 장시간 작업, Workflow 는 결정적, 바깥 일은 Activity"
+  },
+  {
+   "n": 19,
+   "title": "Agache 외 · Firecracker: Lightweight Virtualization for Serverless Applications (NSDI 2020)",
+   "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+   "kind": "reference",
+   "date": "2020",
+   "note": "AWS Lambda 의 마이크로 VM, Rust 로 작성, 빠른 기동·작은 메모리 부담"
+  },
+  {
+   "n": 20,
+   "title": "gVisor Documentation",
+   "url": "https://gvisor.dev/docs/",
+   "kind": "reference",
+   "note": "컨테이너와 호스트 커널 사이의 사용자 공간 커널(시스템 호출 가로채기)"
+  },
+  {
+   "n": 21,
+   "title": "Kubernetes Docs · Network Policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "kind": "reference",
+   "note": "파드의 들어오고 나가는 트래픽을 규칙으로 제한"
+  },
+  {
+   "n": 22,
+   "title": "Kubernetes Docs · Pod Security Standards",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "kind": "reference",
+   "note": "Privileged·Baseline·Restricted 세 단계"
+  },
+  {
+   "n": 23,
+   "title": "OpenGitOps · GitOps Principles",
+   "url": "https://opengitops.dev/",
+   "kind": "reference",
+   "note": "선언·버전·자동 당김·계속 맞춤"
+  },
+  {
+   "n": 24,
+   "title": "Argo CD Documentation",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference",
+   "note": "Git 의 원하는 상태로 쿠버네티스를 맞추는 GitOps 도구, 드리프트 표시"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·오류 예산"
+  },
+  {
+   "n": 26,
+   "title": "Anthropic Engineering · Making Claude Code more secure and autonomous (sandboxing)",
+   "url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
+   "kind": "reference",
+   "note": "파일 시스템·네트워크 격리, 샌드박스 밖 프록시로만 나가기 — 도구 제작사의 일반 지침"
+  },
+  {
+   "n": 27,
+   "title": "Simon Willison · The lethal trifecta for AI agents",
+   "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+   "kind": "reference",
+   "date": "2025-06-16",
+   "note": "비공개 자료 + 믿을 수 없는 입력 + 바깥으로 보낼 길"
+  },
+  {
+   "n": 28,
+   "title": "OWASP · Top 10 for Agentic Applications for 2026",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "kind": "reference",
+   "date": "2025-12-09",
+   "note": "자율 에이전트의 주요 위험"
+  },
+  {
+   "n": 29,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "설계 문서·기술 방향·권한 없이 이끌기"
+  },
+  {
+   "n": 30,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준"
+  },
+  {
+   "n": 31,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 32,
+   "title": "OpenTelemetry · Semantic conventions for generative AI systems",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "kind": "reference",
+   "note": "모델·토큰·에이전트 단계 기록 이름"
+  },
+  {
+   "n": 33,
+   "title": "Kubernetes Docs · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference",
+   "note": "네임스페이스·RBAC·네트워크 정책·쿼터로 테넌트 나누기"
+  },
+  {
+   "n": 34,
+   "title": "Roblox Careers · Principal Engineer - ML Platform",
+   "url": "https://careers.roblox.com/jobs/7872401",
+   "kind": "posting",
+   "date": "2026-11 수집",
+   "note": "같은 회사 ML 플랫폼 수석 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 35,
+   "title": "HashiConf 2020 Security Discussion Panel (Roblox · Rob Cameron)",
+   "url": "https://www.hashicorp.com/resources/hashiconf-2020-security-discussion-panel",
+   "kind": "company",
+   "date": "2020",
+   "note": "Nomad 컨테이너 약 5만·클러스터 24, Vault 로 작업별 인증서(2020년 기준, 같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 36,
+   "title": "Model Context Protocol · Specification",
+   "url": "https://modelcontextprotocol.io/specification",
+   "kind": "reference",
+   "note": "모델이 바깥 도구·자료를 부르는 공개 규약"
+  },
+  {
+   "n": 37,
+   "title": "Cube: A Roblox View of 3D Intelligence (arXiv 2503.15475)",
+   "url": "https://arxiv.org/abs/2503.15475",
+   "kind": "company",
+   "date": "2025-03",
+   "note": "Foundation AI 팀의 3D 생성 모델 논문"
+  },
+  {
+   "n": 41,
+   "title": "How Roblox Evaluates Build Game Creation",
+   "url": "https://about.roblox.com/newsroom/2026/10/how-roblox-evaluates-build-game-creation",
+   "kind": "company",
+   "date": "2026-10-08",
+   "note": "점수 넷·후보 대 운영본 비교, 하위 일을 가벼운 모델에 넘긴 2-에이전트 구성은 크게 후퇴(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 38,
+   "title": "마틴 클레프만 · 데이터 중심 애플리케이션 설계(위키북스)",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "kind": "reference",
+   "date": "2018",
+   "note": "복제·분할·일관성·일괄/스트림 처리"
+  },
+  {
+   "n": 39,
+   "title": "[Studio Beta] Studio Assistant & MCP Playtest Agent (DevForum)",
+   "url": "https://devforum.roblox.com/t/studio-beta-studio-assistant-mcp-playtest-agent/4566767",
+   "kind": "company",
+   "date": "2026-04-09",
+   "note": "시험 하위 에이전트 — 50턴에서 중단, 같은 도구 호출 반복이면 조기 종료, 거짓 통과 주의(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 40,
+   "title": "Using OpenGameEval to Benchmark Agentic AI Assistants for Roblox Studio",
+   "url": "https://about.roblox.com/newsroom/2025/12/opengameeval-benchmark-agentic-ai-assistants-roblox-studio",
+   "kind": "company",
+   "date": "2025-12-17",
+   "note": "사람이 확인한 과제 47개, 격리 환경에서 실행 시험, 공개 벤치마크"
+  }
+ ],
+ "caveat": "Agent Infra 팀 자체의 글·발표는 찾지 못했습니다. 회사가 공개한 가까운 자료 — Studio 에이전트 대담(자막 47분 전부 읽음), 보안 조직의 자격 증명 관문 글과 블랙햇 발표 소개, 엔지니어링 가속 책임자의 QCon 발표 — 로 이 팀이 받치는 일을 보였고, 팀 내부 구조(어떤 샌드박스·조율 엔진을 실제로 쓰는지)는 공개되지 않아 공개 문서(Temporal·gVisor·Firecracker·쿠버네티스)로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 블랙햇 발표는 소개 글만 있고 영상·슬라이드는 찾지 못했습니다. InfoQ 발표는 페이지 뒷부분을 요약으로 읽었습니다. 코드 예시의 숫자·도메인은 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "rbx-ep33",
+   "title": "Tech Talks EP33: The Future of Agentic Game Creation",
+   "by": "Roblox · YouTube · 2026",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=8IcYpOl4Sdk",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "바깥 고객(크리에이터) 쪽에서 이 바닥이 무엇을 받쳐야 하나 — 장시간·병렬·클라우드 실행과 체크포인트를 회사 사람들이 직접 말한다."
+  },
+  {
+   "id": "rbx-prompt-to-prod",
+   "title": "Prompt to Prod: Engineering an Autonomous SDLC at Scale",
+   "by": "Andrew Swerdlow · InfoQ(QCon AI) · 2026",
+   "kind": "video",
+   "url": "https://www.infoq.com/presentations/autonomous-ai-software-development-roblox/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사내 고객 쪽 — 자체 샌드박스·최소 권한·에이전트 신원과 턴 시간 숫자. 업무 첫째·둘째·넷째 줄."
+  },
+  {
+   "id": "rbx-agent-creds",
+   "title": "How Roblox Gives AI Agents Access Without Giving Them Credentials",
+   "by": "Roblox 보안 조직 · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/publications/how-roblox-gives-ai-agents-access-without-giving-them-credentials",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "'자격 증명을 에이전트 손에서 뗀다'의 회사 설계 그대로. 업무 둘째 줄."
+  },
+  {
+   "id": "rbx-blackhat",
+   "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas",
+   "by": "Roblox Newsroom · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "코딩 에이전트 자격 증명 유출 시험과 다층 샌드박스, 나가는 길 귀속 — 실패 사례 줄과 샌드박스 우대 줄."
+  },
+  {
+   "id": "rbx-doubled",
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "by": "Roblox Newsroom · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사내 에이전트를 숫자로 개선한 방식 — '에이전트가 플랫폼을 짓는' 업무 다섯째 줄."
+  },
+  {
+   "id": "rbx-hybrid-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사의 자체 호스팅 모델 길(게이트웨이·vLLM) — Temporal·AWS·self-hosted 우대 줄."
+  },
+  {
+   "id": "effective-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic Engineering · 2024",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "에이전트 고리와 조율 패턴의 기본 어휘 — 업무 첫째 줄·자격 넷째 줄."
+  },
+  {
+   "id": "multi-agent-research",
+   "title": "How we built our multi-agent research system",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "대장–일꾼 구조의 운영 문제(토큰·이어 가기·배포) — 스웜·조율 요건."
+  },
+  {
+   "id": "temporal-docs",
+   "title": "Temporal Documentation",
+   "by": "Temporal Technologies",
+   "kind": "doc",
+   "url": "https://docs.temporal.io/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "배포·재시작에도 이어 가는 장시간 작업 — 업무 둘째 줄과 Temporal 우대 줄."
+  },
+  {
+   "id": "gvisor-docs",
+   "title": "gVisor Documentation",
+   "by": "gVisor 프로젝트(Google)",
+   "kind": "doc",
+   "url": "https://gvisor.dev/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "컨테이너에 벽을 하나 더 두는 방법 — 샌드박스 우대 줄."
+  },
+  {
+   "id": "firecracker-paper",
+   "title": "Firecracker: Lightweight Virtualization for Serverless Applications",
+   "by": "Agache 외 · USENIX NSDI 2020",
+   "kind": "doc",
+   "url": "https://www.usenix.org/conference/nsdi20/presentation/agache",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "마이크로 VM 이 왜 남의 코드 격리에 맞는지 설계 근거 — 샌드박스 우대 줄."
+  },
+  {
+   "id": "claude-code-sandbox",
+   "title": "Making Claude Code more secure and autonomous",
+   "by": "Anthropic Engineering",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/claude-code-sandboxing",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "코딩 에이전트에 파일·네트워크 경계를 두는 실제 구성 — 업무 둘째 줄의 나가는 길 통제."
+  },
+  {
+   "id": "k8s-netpol",
+   "title": "Kubernetes 문서 · Network Policies",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "샌드박스 파드가 닿을 곳을 규칙으로 — 망 분리 우대."
+  },
+  {
+   "id": "k8s-pss",
+   "title": "Kubernetes 문서 · Pod Security Standards",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "쿠버네티스 강화의 첫 기준선."
+  },
+  {
+   "id": "opengitops",
+   "title": "OpenGitOps — GitOps Principles",
+   "by": "CNCF OpenGitOps",
+   "kind": "doc",
+   "url": "https://opengitops.dev/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "GitOps 네 원칙 — GitOps·Argo CD 우대 줄."
+  },
+  {
+   "id": "argocd-docs",
+   "title": "Argo CD 문서",
+   "by": "Argo Project",
+   "kind": "doc",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공고에 이름이 나온 도구. Application·동기화·prune 을 직접 띄워 본다."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "파드·네임스페이스·Pending 을 읽는 눈 — 쿠버네티스 우대 줄의 바탕."
+  },
+  {
+   "id": "sre-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "SLO·오류 예산·장애 대응 — 업무 둘째 줄 'SLO 와 관측'."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "why": "8년+ 분산 시스템 요건의 기본기(복제·분할·일관성)."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language 한국어 번역",
+   "by": "Rust 커뮤니티",
+   "kind": "doc",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "공고 언어 중 하나이자 Firecracker 의 언어."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "url": "https://staffeng.com/book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "권한 없이 방향 맞추기·설계 리뷰·시니어 키우기 — 업무 넷째·다섯째 줄."
+  },
+  {
+   "id": "google-review",
+   "title": "Google Engineering Practices · Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://google.github.io/eng-practices/review/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사람과 에이전트의 변경을 같은 기준으로 보는 리뷰 기준."
+  },
+  {
+   "id": "owasp-agentic",
+   "title": "OWASP Top 10 for Agentic Applications for 2026",
+   "by": "OWASP GenAI Security Project",
+   "kind": "doc",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트 실패·공격 목록 — '운영에서 실패를 본 사람' 자격 줄."
+  },
+  {
+   "id": "lethal-trifecta",
+   "title": "The lethal trifecta for AI agents",
+   "by": "Simon Willison · 2025",
+   "kind": "doc",
+   "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "왜 자격 증명과 나가는 길을 같이 막아야 하나를 한 쪽으로."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 명세",
+   "by": "MCP 프로젝트",
+   "kind": "doc",
+   "url": "https://modelcontextprotocol.io/specification",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사가 사내외 도구를 같은 규약으로 여는 바탕 — MCP 서버를 만들어 오픈소스로 내 보기."
+  },
+  {
+   "id": "cs329z-multi",
+   "title": "Stanford CS329Z Lecture 8: Multi-Agent Systems — When More Agents Help or Hurt (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/TlX_ft_PQIM",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트를 나눌 때 생기는 실패 — 스웜·조율 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 바닥 읽기",
+   "time": "1주",
+   "goal": "로블록스가 에이전트를 어디에 어떻게 돌리는지(안쪽·바깥쪽 고객, 자격 증명 관문, 샌드박스 사고) 설명할 수 있다.",
+   "resources": [
+    "rbx-ep33",
+    "rbx-prompt-to-prod",
+    "rbx-agent-creds",
+    "rbx-blackhat"
+   ],
+   "task": "네 자료로 '요청 → 계획 → 샌드박스 → 도구 호출 → 결과' 그림을 한 장 그리고, 칸마다 회사가 공개한 숫자와 막는 위협을 적는다."
+  },
+  {
+   "title": "끊겨도 이어 가는 에이전트",
+   "time": "2주",
+   "goal": "에이전트 고리를 내구 실행 위에 올려 재시작에도 이어 가게 할 수 있다.",
+   "resources": [
+    "effective-agents",
+    "temporal-docs",
+    "multi-agent-research"
+   ],
+   "task": "로컬 Temporal 개발 서버에 '계획 → 파일 쓰기 → 시험' 3단계 에이전트를 Workflow·Activity 로 짜고, 작업자를 중간에 죽였다 살려 모델 호출이 다시 나가지 않는지 기록으로 확인한다(모델은 가짜 함수로 대신해도 된다)."
+  },
+  {
+   "title": "샌드박스와 나가는 길",
+   "time": "2~3주",
+   "goal": "남의 코드를 격리하고, 비밀 없이 바깥 API 를 부르게 할 수 있다.",
+   "resources": [
+    "gvisor-docs",
+    "firecracker-paper",
+    "claude-code-sandbox",
+    "k8s-netpol",
+    "lethal-trifecta"
+   ],
+   "task": "kind 클러스터에 gVisor 런타임 클래스를 붙인 파드를 띄우고, 기본 거부 NetworkPolicy + 허용 목록 프록시만 통하게 한다. 가짜 토큰을 붙여 주는 작은 관문을 프록시에 넣어 파드 안에는 비밀이 없게 만든 뒤, 숨은 지시문으로 바깥 주소에 보내게 하는 시험이 막히는지 본다."
+  },
+  {
+   "title": "숫자로 재고 GitOps 로 깔기",
+   "time": "1~2주",
+   "goal": "에이전트 실행 SLO 를 정하고, 플랫폼 설정을 Git 으로 배포할 수 있다.",
+   "resources": [
+    "sre-ko",
+    "opengitops",
+    "argocd-docs"
+   ],
+   "task": "앞 단계 결과에 완료율·첫 결과 시간 지표를 붙여 한 달 오류 예산 표를 만들고, 샌드박스·정책 설정을 Argo CD Application 으로 옮겨 손으로 바꾼 설정이 '다름'으로 잡히는지 본다."
+  },
+  {
+   "title": "수석 자리 준비",
+   "time": "1주",
+   "goal": "내가 설계한 시스템 하나와 에이전트 작업 흐름을 숫자와 실패 사례로 말할 수 있다.",
+   "resources": [
+    "staffeng",
+    "owasp-agentic",
+    "mcp-spec"
+   ],
+   "task": "앞 단계 결과물로 설계 문서 2쪽(목표·대안·실패 모드·SLO)을 쓰고, 만든 관문이나 MCP 서버를 공개 저장소에 올린다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $278,530~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다 — 같은 회사 AI 플랫폼 수석 공고들보다 조금 낮은 범위입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $278,530 ~ $345,040",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었다.[1][14]"
+   },
+   {
+    "label": "같은 회사 GenAI Platform 수석 엔지니어",
+    "value": "연 $328,610 ~ $362,280",
+    "basis": "공고 · 2026-12",
+    "peer": true,
+    "note": "같은 기준(공고 표기 기본급).[12]"
+   },
+   {
+    "label": "같은 회사 Build 플랫폼 수석 AI 인프라 엔지니어",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026-11",
+    "peer": true,
+    "note": "같은 기준(공고 표기 기본급).[13]"
+   },
+   {
+    "label": "같은 회사 ML Platform 수석 엔지니어",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026-11",
+    "peer": true,
+    "note": "같은 기준(공고 표기 기본급).[34]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][14] 캘리포니아 법이 공고에 급여 범위를 적게 해서 실린 값입니다.[31] 회사 전체 평균 연봉 공시는 싣지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사 다른 풀이에서 옮김). 지역·고용 형태에 따라 다르다.[14]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[14]",
+  "note": "주소는 2026-09-30 분기 10-Q 표지[15], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
