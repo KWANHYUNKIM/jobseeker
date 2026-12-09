@@ -1,0 +1,1472 @@
+{
+ "id": "coupang-staff-security-engineer-auth-access",
+ "company": "쿠팡",
+ "role": "스태프 보안 엔지니어 — 인증·접근 (Staff, Security Engineer, Authentication & Access)",
+ "team": "보안 아키텍처 — 인증·접근 관리·자격 증명·암호·데이터 보호",
+ "jobs": [
+  "ats-greenhouse:coupang:8222444"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡의 **로그인·토큰·키·권한**이 안전하게 돌도록 설계하고 직접 만드는 자리입니다. OAuth·OIDC 같은 표준으로 인증을 짜고, 키·비밀·인증서를 금고에 넣어 자동으로 바꾸게 하고, 그 기준을 Python 도구로 지키게 합니다.[1]",
+  "env": "2025년 유출 사고는 **토큰 서명 키 관리 실패**에서 시작됐고, 개인정보위는 2026년 6월 과징금 6,246억원과 키 관리체계 정비 명령을 냈습니다.[2] 2026년 10월 국감에서 CISO는 하드웨어 기반 키 관리 강화·모니터링·패스키 도입을 밝혔습니다.[3]",
+  "oneline": "인증·IAM·암호·PKI 중 **세 영역 이상**을 깊게 아는 경력 10년 안팎의 손 쓰는 설계자. 사고 뒤 체계를 다시 세우는 한가운데 자리입니다."
+ },
+ "fit": {
+  "good": [
+   "토큰·키·인증서·정책이 어떻게 맞물리는지 한 그림으로 설명할 수 있는 사람",
+   "기준을 쓰고 그 기준을 검사하는 Python 도구까지 만드는 게 즐거운 사람[1]",
+   "다른 팀을 근거와 대안으로 설득하는 데 익숙한 사람",
+   "큰 사고 뒤 체계를 다시 세우는 일에 의미를 느끼는 사람[2]"
+  ],
+  "hard": [
+   "정부 시정명령·국감 이후라 보안 개선의 눈높이와 압박이 크다[2][3]",
+   "IAM 운영·디렉터리·거버넌스가 다른 팀으로 나뉘어 있어 조율이 일의 큰 몫이다[7][22][31]",
+   "영문 공고에 팀 규모·연봉이 없다 — 면접에서 확인해야 한다[1]",
+   "전문 영역이 셋 이상 요구돼 한 분야만 깊으면 어렵다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "서명 키를 본 직원이 퇴사했습니다. 서비스를 멈추지 않고 키를 바꾸는 절차와, 다시는 이런 일이 없게 할 구조를 설명해 주세요.",
+   "a": "새 키 추가 → JWKS 겹침 → 새 키로 발급 → 옛 토큰 만료 뒤 퇴역, 그리고 키를 HSM·KMS 안에서만 쓰게.[13][8][2]"
+  },
+  {
+   "q": "모바일 앱 로그인에 OAuth 를 붙입니다. 어떤 흐름을 쓰고 무엇을 검증하겠어요?",
+   "a": "인가 코드 + PKCE, redirect_uri 정확 일치, ID 토큰의 iss·aud·exp·nonce 검증.[19][17][5]"
+  },
+  {
+   "q": "'신뢰 목록'을 설계한다면 무엇을 담고 어떻게 갱신하겠어요?",
+   "a": "JWKS·CA 묶음·페더레이션 상대 — 누가 추가·삭제를 승인하고, 퇴역이 몇 분 안에 모든 검증 지점에 퍼지게.[13][14][15]"
+  },
+  {
+   "q": "저장소 수천 개에 하드코딩된 비밀이 있을 수 있습니다. 무엇부터 하겠어요?",
+   "a": "탐지 → 위험 순 정렬(운영·권한 큰 것부터) → 금고 이관·교체 → 새로 들어오지 못하게 커밋 전 차단.[22][23]"
+  },
+  {
+   "q": "보안 요구 때문에 출시가 늦어진다는 팀이 있습니다. 어떻게 하겠어요?",
+   "a": "위협 모델로 위험 크기를 보이고, 조건부 허용·예외 기한 같은 대안을 같이 낸다.[24][26]"
+  }
+ ],
+ "caveat": "쿠팡 인증·접근 조직이 직접 설명한 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고와 한국어판, 같은 갈래의 서울 보안·IAM 공고들, 2026년 2월 정부 조사·6월 개인정보위 처분·10월 국감 보도입니다. 사고 원인과 후속 조치는 보도 기준입니다. '신뢰 목록'의 뜻은 공고가 풀지 않아 표준 문서로 보통 쓰임을 보였고, 구조·키 관리·표준의 모양은 RFC·NIST·OpenID·Vault·AWS 문서와 다른 회사 사례로 '보통 이런 것'을 보였습니다. 예제의 키·계정·날짜는 가상입니다. 한국어판(원티드)은 같은 공고라 출처로만 달았습니다.",
+ "pay": {
+  "summary": "공고에 연봉이 없다. 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만)는 물류 현장 인력이 섞인 회사 전체 값이라 **경력 10년 안팎 Staff 보안 엔지니어와 거리가 멀다**. 같은 갈래의 다른 보안 공고는 미국 시장 기준 기본급 $209,000~$360,000을 적었다",
+  "rows": [
+   {
+    "label": "쿠팡(주) 신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값. 기준 연도·직군 구분이 없다 [43]"
+   },
+   {
+    "label": "쿠팡(주) 직원 평균",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이라 시니어 보안 엔지니어 연봉으로 읽으면 안 된다 [43]"
+   },
+   {
+    "label": "쿠팡 국민연금 기준 평균",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "국민연금 집계 · 2026-09",
+    "note": "원티드 회사 페이지의 국민연금 기반 평균(인원 11,053명). 국민연금 상한 때문에 고연봉자는 낮게 잡힌다 [42]"
+   },
+   {
+    "label": "같은 갈래 보안 공고 기본급",
+    "value": "연 $209,000 ~ $360,000",
+    "basis": "공고 · 2026년 (미국 시장)",
+    "note": "다른 자리(Senior Staff, Security Engineer · Lv. 7-II · 디렉터리 현대화)의 가장 낮은~가장 높은 지역 시장 범위. 서울 연봉이 아니다 [31]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO를 뺀 전 세계 직원의 가운데 값 [44]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 같은 서울 IAM 조직의 국내 공고들도 '연봉협의'다 [7][22]. 전형 마지막이 처우 제안(Offer)이라 금액은 그때 정해진다 [1]. 위 평균들은 초봉이 아니고 회사 전체 값이며, 미국 공고의 범위를 서울 연봉으로 읽을 근거도 없다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무",
+    "detail": "주 5일 유연근무제, 라이프스타일에 따른 자율 책임근무"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없는 연차 사용, 경조휴가"
+   },
+   {
+    "name": "보험·건강",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원, 연 1회 건강검진"
+   },
+   {
+    "name": "쇼핑 캐시백",
+    "detail": "쿠팡 구매금액의 5% 캐시백(연간 최대 400만원)"
+   },
+   {
+    "name": "돈",
+    "detail": "명절 상여금, 경조금"
+   },
+   {
+    "name": "장비",
+    "detail": "최신 맥북 지원"
+   },
+   {
+    "name": "공간",
+    "detail": "한강뷰 카페테리아, 음료 500원 자판기, 휴게공간"
+   },
+   {
+    "name": "배움·동호회",
+    "detail": "사내 기술 공유 스터디, 사내 동호회와 동호회비 지원"
+   }
+  ],
+  "note": "같은 공고의 원티드 한국어판 복리후생 칸이다 [30]. 영문 공고에는 복리후생 칸이 없다 [1]. 쿠팡 채용 사이트의 '문화와 복지제도'(교육·글로벌 협업·재택 가능 등)도 같은 회사 공통 내용이다 [45]."
+ },
+ "location": {
+  "name": "쿠팡 본사 (이스트폴 타워)",
+  "address": "서울특별시 광진구 아차산로 412",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "광진구 자양동, 2호선 구의역 쪽 {추론}",
+  "note": "영문 공고 근무지는 'Seoul, South Korea' 뿐이고, 한국어판은 '서울 광진구'다 [1][30]. 쿠팡 채용 사이트가 서울 사무소로 든 이스트폴 타워(광진구 아차산로 412)가 그 건물로 보인다 [46] {추론}. 같은 갈래의 다른 공고는 송파구(타워730)를 적은 적이 있다 [27]."
+ },
+ "study_path": [
+  {
+   "title": "암호와 토큰의 바탕",
+   "time": "2~3주",
+   "goal": "서명·암호화·해시·인증서가 각각 무엇을 지키는지, 토큰 검증에서 무엇을 봐야 하는지 설명할 수 있다.",
+   "resources": [
+    "infosec-intro",
+    "real-world-crypto",
+    "book-security"
+   ],
+   "task": "가상 키 두 개로 서명 토큰을 만들고 kid 로 키를 고르게 한 뒤, 옛 키 퇴역 후 위조 토큰이 거부되는지 확인한다. 만료(exp)·대상(aud) 검증도 붙인다."
+  },
+  {
+   "title": "OAuth·OIDC·페더레이션",
+   "time": "3~4주",
+   "goal": "흐름마다 무엇이 위조·탈취될 수 있고 어떤 검증이 막는지 말할 수 있다.",
+   "resources": [
+    "oauth-in-action",
+    "oidc-core",
+    "rfc9700",
+    "oidfed-spec",
+    "wilson-iam"
+   ],
+   "task": "위 PKCE 예제를 가상 인가 서버로 키워 redirect_uri 검증까지 넣고, PKCE 를 뺐을 때 가로챈 코드로 토큰이 나오는지 비교한다."
+  },
+  {
+   "title": "키·비밀·인증서",
+   "time": "3~4주",
+   "goal": "키 관리 기준(보관 장소·쓰는 기간·교체·폐기)을 숫자로 적고 자동 교체를 돌릴 수 있다.",
+   "resources": [
+    "nist-800-57",
+    "aws-kms",
+    "vault-docs",
+    "spiffe-book"
+   ],
+   "task": "Vault 개발 모드로 사내 CA 를 만들어 1시간짜리 서비스 인증서를 자동 발급하고, 동적 DB 계정을 발급받아 만료되는 것을 본다. 위 점검기를 Vault API 결과로 돌게 바꾼다."
+  },
+  {
+   "title": "권한 모델과 정책",
+   "time": "2~3주",
+   "goal": "RBAC·ABAC·관계 기반 중 무엇을 어디에 쓸지 고르고 정책을 테스트와 함께 적는다.",
+   "resources": [
+    "policy-as-code",
+    "opa-docs",
+    "cedar-docs",
+    "nist-zt"
+   ],
+   "task": "가상 사내 앱 하나의 권한 규칙 10개를 Rego 로 적고, 같은 입력 20개에 기대한 답이 나오는지 테스트로 확인한다."
+  },
+  {
+   "title": "설계 리뷰와 자동화",
+   "time": "계속",
+   "goal": "다른 팀의 설계를 위협 모델로 리뷰하고, 지적을 자동으로 잡는 도구를 함께 낸다.",
+   "resources": [
+    "owasp-tm",
+    "shostack-tm",
+    "ssdf",
+    "bsrs",
+    "staffeng",
+    "kisa-ismsp"
+   ],
+   "task": "가상 서비스(주문 조회 API) 설계 문서를 한 장 쓰고 STRIDE 로 리뷰한 뒤, 지적 하나(예: 저장소의 하드코딩 키)를 자동으로 잡는 Python 도구를 만든다."
+  }
+ ],
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Review, Design and help implement our Identity management and authentication services, access management systems and data protection mechanisms to operate at internet scale.",
+   "short": "로그인·계정 서비스, 접근 관리, 데이터 보호 장치를 수억 번 호출에도 버티게 검토·설계하고 구현을 돕는 일.",
+   "why": "역할 소개는 이 자리를 신원·접근 관리(IAM)·인증·권한·자격 증명·암호·데이터 보호 전반의 보안 설계를 맡는 사람으로 적었습니다.[1] 2025년 사고는 바로 이 영역에서 났습니다 — 로그인 토큰을 만드는 서명 키가 새어 나가 위조 토큰으로 약 3,300만 명의 정보가 조회됐습니다.[4][2] 2026년 10월 국감에서 쿠팡 CISO는 키 관리체계 정비·하드웨어 기반 키 관리 강화·모니터링 강화·패스키 도입을 후속 조치로 들었습니다.[3]",
+   "actually": {
+    "items": [
+     "**계정·인증 서비스** — 고객·직원이 로그인하고 토큰(출입증)을 받는 서버. 토큰을 누가 어떤 키로 만들고, 받는 쪽이 무엇을 확인하나를 정한다.[5][6]",
+     "**접근 관리 시스템** — 사내 SSO·다단계 인증(MFA)·특권 계정 금고(PAM). 같은 서울 조직의 다른 공고가 운영을 맡는다.[7]",
+     "**데이터 보호 장치** — 개인정보를 어디서 암호화하고, 키를 어디 두고, 누가 풀 수 있나.[8]",
+     "**인터넷 규모(internet scale)** — 로그인 검증은 모든 요청마다 일어난다. 판정이 느려지거나 키 서버가 멈추면 서비스 전체가 멈추므로 캐시·지역 복제·장애 때 동작을 같이 설계한다 {추론}."
+    ]
+   },
+   "how_far": "'help implement' — 서비스 자체는 담당 개발팀이 만들고, 이 자리는 **설계를 검토·결정하고 핵심 부분 구현을 같이 하는** 데까지입니다.[1] 그래서 요건이 \"설계\"와 \"Python 실무\"를 같이 요구합니다.",
+   "study": [
+    "wilson-iam",
+    "bsrs",
+    "api-sec-action"
+   ],
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with software engineering, infrastructure, and platform teams to integrate security requirements into system design and development processes.",
+   "short": "개발·인프라·플랫폼 팀이 설계 단계부터 보안 요구를 넣게 같이 일하는 일 — 다 만든 뒤 막는 게 아니라.",
+   "why": "역할 소개는 엔지니어링 팀이 처음부터 안전하게 설계된(secure-by-design) 시스템을 내도록 돕는 것을 이 자리의 목적으로 적었습니다.[1] 정부 조사단은 개발과 운영이 나뉘지 않아 개발자 노트북에까지 서명 키가 있었다고 지적했습니다 — 설계 단계의 규칙이 없으면 생기는 일입니다.[9]",
+   "actually": {
+    "items": [
+     "**설계 문서 단계에 끼기** — 새 서비스 설계 문서에 \"인증 방식·저장 데이터 등급·쓰는 비밀\" 칸을 넣고 리뷰한다.[10]",
+     "**개발 단계별 보안 활동** — 요구사항·설계·구현·검증마다 할 일을 정한 공개 틀(NIST SSDF)이 기준이 된다.[11]",
+     "**표준 부품 주기** — 팀마다 로그인·암호를 새로 짜지 않게 검증된 라이브러리·템플릿을 준다 {추론}."
+    ]
+   },
+   "how_far": "각 팀의 일정·설계 결정권은 그 팀에 있습니다. 이 자리는 **요구사항을 그 팀이 받아들일 수 있는 크기로** 내고, 지켜졌는지 확인하는 장치를 만듭니다 {추론}.",
+   "study": [
+    "ssdf",
+    "staffeng"
+   ],
+   "refs": [
+    1,
+    9,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and help develop secure solutions key and credential management, trust lists and other elements of cryptographic security protocols.",
+   "short": "키·자격 증명을 보관·교체·폐기하는 방법과, \"누구의 서명을 믿을지\" 적은 신뢰 목록을 설계하는 일.",
+   "why": "사고의 직접 원인이 키 관리였습니다 — 서명 키가 코드에 박혀 바꾸기 어려웠고[4], 키를 업무와 무관한 직원이 평문으로 볼 수 있었으며, 그 키를 본 직원이 퇴사한 뒤에도 바뀌지 않았습니다.[2] 개인정보위는 키 관리체계 정비를 시정명령으로 냈습니다.[2]",
+   "actually": {
+    "items": [
+     "**키 보관** — 서명·복호화는 HSM·KMS 안에서 하고 앱은 결과만 받는다. 키 원본은 누구도 못 본다.[8]",
+     "**키 수명** — 키마다 쓰는 기간(cryptoperiod)을 정하고 겹치게 교체한다. 토큰의 kid 로 어느 키인지 고른다.[12][13]",
+     "**신뢰 목록 ① 공개 키 묶음(JWKS)** — 토큰을 받는 서비스가 \"이 키들로 서명된 것만 믿는다\"고 갖는 목록. 퇴역한 키는 여기서 빠진다.[13]",
+     "**신뢰 목록 ② 믿는 인증 기관(CA) 묶음** — 서비스끼리 TLS로 붙을 때 어떤 CA가 발급한 인증서를 받아 줄지.[14]",
+     "**신뢰 목록 ③ 페더레이션 상대** — 다른 조직의 로그인을 받을 때 어느 발급자(IdP)를 믿나. OpenID Federation 은 신뢰 앵커에서 끝나는 서명 사슬로 이를 적는다.[15][16]"
+    ],
+    "intro": "공고는 '신뢰 목록(trust lists)'을 따로 풀지 않았습니다. 보통 아래를 가리킵니다 {추론}."
+   },
+   "examples": [
+    {
+     "title": "자격 증명 점검기 — 기한 넘김·주인 없음·퇴사자가 본 키 (직접 돌린 출력)",
+     "body": "2025년 사고에서 문제가 된 세 가지(오래 쓴 키, 퇴사 뒤 안 바꾼 키, 관리 안 되는 곳의 키)를 목록에서 찾는 가장 작은 꼴입니다. 실제로는 클라우드 IAM·Vault·저장소 스캔 결과를 모아 돌립니다. 목록은 가상입니다.[2][9]",
+     "lang": "python",
+     "code": "from datetime import date\n\nTODAY = date(2026, 12, 10)\ncreds = [\n    {\"id\": \"svc-order/api-key\", \"owner\": \"order\", \"created\": date(2026, 11, 20), \"holder_active\": True,  \"max_days\": 90},\n    {\"id\": \"token-sign/k2021\",  \"owner\": \"auth\",  \"created\": date(2021, 3, 1),   \"holder_active\": True,  \"max_days\": 365},\n    {\"id\": \"db-report/pass\",    \"owner\": None,    \"created\": date(2026, 6, 1),   \"holder_active\": True,  \"max_days\": 90},\n    {\"id\": \"ci-deploy/key\",     \"owner\": \"infra\", \"created\": date(2026, 10, 1),  \"holder_active\": False, \"max_days\": 90},\n]\n\ndef problems(c):\n    out = []\n    age = (TODAY - c[\"created\"]).days\n    if age > c[\"max_days\"]:\n        out.append(f\"교체 기한 넘김({age}일 > {c['max_days']}일)\")\n    if c[\"owner\"] is None:\n        out.append(\"주인 없음\")\n    if not c[\"holder_active\"]:\n        out.append(\"본 사람이 퇴사 — 즉시 교체\")\n    return out\n\nfor c in creds:\n    p = problems(c)\n    print(f\"{c['id']:<20}\", \"OK\" if not p else \" / \".join(p))\n\n# 출력\n# svc-order/api-key    OK\n# token-sign/k2021     교체 기한 넘김(2110일 > 365일)\n# db-report/pass       교체 기한 넘김(192일 > 90일) / 주인 없음\n# ci-deploy/key        본 사람이 퇴사 — 즉시 교체"
+    }
+   ],
+   "how_far": "알고리즘을 새로 만드는 자리가 아닙니다. **검증된 것을 어디에 어떻게 쓰나**(보관 장소·교체 주기·폐기·목록 갱신 절차)를 정하고, 그대로 되는지 자동 점검까지 만드는 것이 일입니다 {추론}.",
+   "study": [
+    "real-world-crypto",
+    "nist-800-57",
+    "aws-kms",
+    "vault-docs"
+   ],
+   "refs": [
+    2,
+    4,
+    8,
+    9,
+    12,
+    13,
+    14,
+    15,
+    16
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You will apply modern identity management, authentication and authorization standards such as OAuth 2.0, OpenID Connect (OIDC), and federation technologies.",
+   "short": "OAuth 2.0·OIDC·페더레이션 같은 표준으로 로그인과 권한 위임을 만든다 — 자체 방식 대신.",
+   "why": "자체 로그인 방식은 검증받지 않은 구멍을 남깁니다. 표준은 공격과 방어가 공개적으로 검토돼 있고, 최신 보안 규칙(RFC 9700)이 무엇을 쓰지 말지까지 정해 둡니다.[17] 같은 서울 인증 팀 공고도 SAML·OIDC 연동을 핵심 업무로 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**OAuth 2.0** — 비밀번호를 넘기지 않고 \"이 앱이 이 일만 해도 된다\"는 토큰을 받는 틀.[18]",
+     "**OIDC** — OAuth 위에 \"누가 로그인했나\"(ID 토큰)를 얹은 것. 받는 쪽은 발급자(iss)·대상(aud)·만료(exp)·nonce 를 검증한다.[5]",
+     "**PKCE** — 앱이 로그인 시작 때 비밀값의 해시를 보내고, 토큰을 받을 때 원래 값을 낸다. 중간에서 인가 코드를 가로채도 토큰을 못 받는다(아래 예).[19][17]",
+     "**페더레이션** — 다른 조직 계정으로 로그인(SAML·OIDC). 신뢰 합의와 어서션 보호 수준을 정한다.[16][20]",
+     "**피싱에 강한 인증** — 패스키처럼 가짜 사이트에서는 작동하지 않는 인증. 쿠팡은 국감에서 패스키 도입을 밝혔다.[21][3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "PKCE — 가로챈 인가 코드만으로는 토큰을 못 받는다 (직접 돌린 출력)",
+     "body": "첫 줄은 RFC 7636 부록 B 의 예시값으로 계산을 맞춰 본 것이고, 아래는 인가 서버가 처음 받은 값과 맞춰 보는 장면입니다. 값은 가상입니다.[19]",
+     "lang": "python",
+     "code": "import base64, hashlib, secrets\n\ndef challenge(verifier: str) -> str:\n    d = hashlib.sha256(verifier.encode(\"ascii\")).digest()\n    return base64.urlsafe_b64encode(d).rstrip(b\"=\").decode()\n\n# RFC 7636 부록 B 의 예\nv = \"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\"\nprint(\"RFC 예:\", challenge(v))\n\n# 인가 서버 쪽: 처음 받은 challenge 를 기억해 두고, 토큰 요청 때 verifier 로 맞춰 본다\napp_verifier = secrets.token_urlsafe(32)          # 앱만 아는 값\nstored = challenge(app_verifier)                   # 로그인 시작 때 서버로 간 값\ndef token_request(code_verifier):\n    return \"토큰 발급\" if challenge(code_verifier) == stored else \"거부(invalid_grant)\"\n\nprint(\"진짜 앱:\", token_request(app_verifier))\nprint(\"코드만 가로챈 공격자:\", token_request(secrets.token_urlsafe(32)))\n\n# 출력\n# RFC 예: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM\n# 진짜 앱: 토큰 발급\n# 코드만 가로챈 공격자: 거부(invalid_grant)"
+    }
+   ],
+   "how_far": "\"써 봤다\"가 아니라 **흐름마다 무엇이 위조·탈취될 수 있고 어떤 검증이 그걸 막는지** 설명하고 사내 표준 문서로 적는 수준입니다 {추론}.",
+   "study": [
+    "oauth-in-action",
+    "oidc-core",
+    "rfc9700",
+    "book-security"
+   ],
+   "refs": [
+    3,
+    5,
+    7,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and automate security controls, tooling, and services using software engineering best practices with a strong focus on scalability, reliability, and operational efficiency.",
+   "short": "보안 규칙이 사람 손이 아니라 코드로 지켜지게 — 점검·차단·교체를 도구와 서비스로 만드는 일.",
+   "why": "수천 개 서비스를 사람이 하나씩 확인할 수 없습니다. 같은 서울 IAM 조직 공고는 하드코딩된 비밀 탐지, 금고(Vault) 이관, 자동 교체, 퇴사 즉시 회수를 일로 적었습니다.[22]",
+   "actually": {
+    "items": [
+     "**탐지** — 저장소·설정에 박힌 키, 기한 넘긴 자격 증명, 주인 없는 계정 찾기(위 점검기의 큰 판).[22]",
+     "**자동 교체** — 금고가 비밀을 짧게 발급하고 알아서 바꾼다. 동적 비밀은 쓰고 나면 사라진다.[23]",
+     "**자동 회수** — 인사 시스템의 퇴사 기록이 계정·권한 회수와 관련 키 교체를 부른다.[22]",
+     "**운영 품질** — 보안 도구도 서비스다. 실패 때 막을지 열지(fail-closed/open), 처리량, 알림을 설계한다 {추론}."
+    ]
+   },
+   "how_far": "스크립트 한 장이 아니라 **다른 팀이 매일 기대고 쓸 서비스**로 만들어 운영하는 데까지입니다 — 공고가 확장성·안정성·운영 효율을 콕 집은 이유입니다.[1]",
+   "study": [
+    "vault-docs",
+    "bsrs"
+   ],
+   "refs": [
+    1,
+    22,
+    23
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Review system architectures and provide security guidance to engineering teams throughout the software development lifecycle.",
+   "short": "다른 팀의 시스템 설계를 기획부터 출시까지 보안 눈으로 리뷰하고 고칠 방향을 주는 일.",
+   "why": "설계 단계에서 잡은 결함이 가장 싸게 고쳐집니다. 공개 틀(SSDF)도 설계 리뷰와 위협 모델을 개발 단계의 기본 활동으로 둡니다.[11]",
+   "actually": {
+    "items": [
+     "**위협 모델** — 데이터 흐름도를 그리고 신뢰 경계를 긋고, 경계마다 STRIDE(위장·변조·부인·노출·서비스 거부·권한 상승)를 묻는다.[24][25]",
+     "**리뷰 결과** — \"막아야 함 / 기한 두고 고침 / 위험 수용\"으로 나누고, 위험 수용은 누가 승인했는지 남긴다 {추론}.",
+     "**결정 기록** — 왜 그렇게 정했나를 결정 기록(ADR)으로 남겨 다음 리뷰가 같은 논쟁을 안 하게 한다.[26]"
+    ]
+   },
+   "study": [
+    "owasp-tm",
+    "shostack-tm"
+   ],
+   "refs": [
+    11,
+    24,
+    25,
+    26
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish and promote security best practices related to secure system design, cryptography, secrets management, and access governance.",
+   "short": "안전한 설계·암호·비밀 관리·접근 관리의 회사 기준을 세우고 개발자가 실제로 따르게 퍼뜨리는 일.",
+   "why": "기준이 없으면 팀마다 키를 다른 곳에 두고, 한 곳의 약한 관리가 회사 전체의 구멍이 됩니다.[2] 쿠팡은 국감에서 시스템과 보안 정책 전반을 점검하고 있다고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "**숫자가 있는 기준** — \"서명 키는 KMS 밖으로 내보내지 않는다\", \"사람이 쓰는 키는 90일\" 같은 규칙.[12][8]",
+     "**접근 거버넌스** — 권한 신청·승인·정기 재검토·회수 절차와 그 기록.[22]",
+     "**퍼뜨리기** — 문서보다 기본값. 템플릿·라이브러리가 기준대로 되어 있으면 따르기가 가장 쉽다 {추론}."
+    ]
+   },
+   "how_far": "기준 문서를 쓰는 데서 끝나지 않고, 그 기준을 **검사하는 자동 점검**과 예외 절차까지 같이 내야 살아 있는 기준이 됩니다 {추론}.",
+   "study": [
+    "bsrs",
+    "nist-800-57",
+    "kisa-ismsp"
+   ],
+   "refs": [
+    2,
+    3,
+    8,
+    12,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify security gaps, evaluate technical risks, and recommend practical solutions that balance security, business needs, and engineering productivity.",
+   "short": "보안 빈틈을 찾고 위험 크기를 재서, 보안·사업·개발 속도 사이에서 실제로 할 수 있는 해법을 내는 일.",
+   "why": "모든 위험을 같은 무게로 막으면 출시가 멈춥니다. 같은 갈래 공고도 보안·사업·개발 생산성의 균형을 같은 말로 적었습니다.[27]",
+   "actually": {
+    "items": [
+     "**빈틈 찾기** — 위협 모델·설정 점검·사고 기록·공격 기법 목록(예: 유효한 계정 탈취)에 맞춰 본다.[28]",
+     "**크기 재기** — 일어날 가능성 × 일어났을 때 피해. 2025년 사고처럼 키 하나가 수천만 명의 정보로 이어지면 가장 위다.[2]",
+     "**대안 내기** — \"안 된다\" 대신 \"이 조건이면 된다\"와 예외 기한을 같이 낸다 {추론}."
+    ]
+   },
+   "study": [
+    "owasp-tm",
+    "staffeng"
+   ],
+   "refs": [
+    2,
+    27,
+    28
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes, proof-of-concepts, and security automation solutions primarily using Python and related technologies.",
+   "short": "시제품·개념 증명(PoC)·보안 자동화를 주로 Python으로 직접 짜는 일.",
+   "why": "공고 기술 칸의 언어는 Python 하나이고, 역할 소개는 설계·개발·자동화에 직접 손을 대는 자리라고 적었습니다.[1] 같은 서울 IAM 조직 공고도 Python 코딩을 필수로 둡니다.[22]",
+   "actually": {
+    "items": [
+     "**PoC** — 새 토큰 형식·정책 엔진·키 교체 절차를 작게 돌려 보고 결정한다(위 두 예제가 그 크기) {추론}.",
+     "**연동 스크립트** — 클라우드(AWS·GCP·Azure) IAM·금고·SSO 제품의 API를 불러 상태를 모은다.[22]",
+     "**검증된 라이브러리** — 암호는 직접 짜지 않고 cryptography 같은 패키지를 쓴다."
+    ]
+   },
+   "how_far": "알고리즘 문제보다 **API를 부르고, 결과를 모아, 안전하게 고치는** 실무 코드가 중심입니다 {추론}.",
+   "level": {
+    "basic": "requests·json 으로 API 를 부르고 결과를 표로 정리",
+    "work": "cryptography 로 서명·검증·암호화, pytest, 재시도·속도 제한 처리",
+    "team": "여러 클라우드·IAM 제품 API 를 묶는 도구, 실패 때 안전한 쪽으로 멈추는 설계"
+   },
+   "study": [
+    "api-sec-action",
+    "real-world-crypto"
+   ],
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with cross-functional stakeholders to continuously improve Coupang's overall security posture and operational maturity.",
+   "short": "개발 밖의 부서(법무·개인정보·감사·인사)와도 같이 움직여 회사 전체 보안 수준과 운영 성숙도를 올리는 일.",
+   "why": "사고 뒤 정부 시정명령의 이행 점검이 있었고[2], 회사는 외부 전문가 자문위원회를 꾸렸다고 밝혔습니다.[3] 보안 개선이 기술팀 밖의 일정·보고와 묶여 있다는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**인사** — 입사·이동·퇴사 기록이 계정·키에 바로 반영되게 잇는다.[22]",
+     "**감사·인증** — ISMS-P 같은 인증의 접근 통제·암호화 항목에 증적을 낸다.[29]",
+     "**성숙도** — \"지금 어느 수준이고 다음 분기 무엇을 올리나\"를 숫자로 보인다(예: 금고로 옮긴 비밀 비율) {추론}."
+    ]
+   },
+   "study": [
+    "kisa-ismsp",
+    "staffeng"
+   ],
+   "refs": [
+    2,
+    3,
+    22,
+    29
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Computer Engineering, Cybersecurity, or a related technical field.",
+   "short": "컴퓨터공학·전산·사이버보안 등 관련 학사.",
+   "why": "글로벌 공통 공고 문구입니다. 같은 공고의 한국어판도 학사를 요건으로 적었습니다.[1][30] 실제 판단은 아래 경력과 전문 영역이 크게 좌우합니다 {추론}.",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience in security engineering, security architecture, platform engineering, software engineering, or related technical disciplines.",
+   "short": "보안·아키텍처·플랫폼·소프트웨어 엔지니어링 10년 이상 — 한국어판은 9~20년.",
+   "why": "영문 공고는 10년 이상, 원티드 한국어판은 경력 9~20년으로 적었습니다.[1][30] 보안 전담 경력만이 아니라 플랫폼·소프트웨어 엔지니어링도 넣어 준다는 점이 눈여겨볼 곳입니다.[1]",
+   "how_far": "개발자 출신이라면 인증·권한·키를 직접 설계하고 운영한 기간이 \"관련 경력\"으로 설명돼야 합니다 {추론}.",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong expertise in at least three or more of the following domains:",
+   "short": "아래 7개 영역 중 3개 이상에 깊은 전문성 — 하나만 깊은 것으로는 모자란다.",
+   "why": "같은 갈래의 아키텍트 공고는 \"하나 이상\"이었는데 이 공고는 **셋 이상**입니다.[27][1] 인증·접근을 가로질러 설계하는 자리라 영역 사이의 연결(토큰 ↔ 키 ↔ 인증서 ↔ 정책)을 아는 사람을 찾는다는 뜻으로 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Identity and Access Management (IAM)",
+   "short": "신원·접근 관리 — 계정의 생성부터 권한 부여·재검토·회수까지 전 과정.",
+   "why": "쿠팡 서울에는 접근 관리 운영(SSO·MFA·PAM)[7], 디렉터리 현대화[31], 계정 거버넌스·기계 계정(NHI)[22] 자리가 따로 있습니다. 이 자리는 그것들을 인증·키와 잇는 설계를 맡습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**입사·이동·퇴사(JML)** — 인사 정보가 바뀌면 계정·권한이 자동으로 따라 바뀐다.[22]",
+     "**최소 권한** — 필요한 만큼만, 필요한 동안만. 특권은 금고(PAM)에서 빌려 쓰고 기록한다.[7]",
+     "**정기 재검토** — 몇 달마다 주인이 \"아직 필요한가\"를 확인한다.[22]"
+    ]
+   },
+   "study": [
+    "wilson-iam"
+   ],
+   "refs": [
+    7,
+    22,
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Authentication and Authorization",
+   "short": "인증(당신이 누구인가)과 인가(무엇을 해도 되나)를 나눠 설계하는 능력.",
+   "why": "2025년 사고에서 관문은 토큰 서명만 맞으면 통과시켰습니다 — 인증이 맞았다고 인가까지 끝난 것으로 본 셈입니다.[4]",
+   "actually": {
+    "items": [
+     "**인증** — 비밀번호·MFA·패스키·인증서로 신원을 확인한다. 피싱에 강한 수단일수록 등급이 높다.[21]",
+     "**인가** — 역할(RBAC)·속성(ABAC)·관계(ReBAC) 기반 판정. 판정을 코드에서 떼어 정책 엔진에 맡기기도 한다.[32][33]",
+     "**토큰 검증** — 서명 + 발급자·대상·만료, 그리고 요청량·이상 징후까지 본다.[6][2]"
+    ]
+   },
+   "study": [
+    "api-sec-action",
+    "policy-as-code"
+   ],
+   "refs": [
+    2,
+    4,
+    6,
+    21,
+    32,
+    33
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "OAuth 2.0, OpenID Connect (OIDC), Federation",
+   "short": "OAuth 2.0·OIDC·페더레이션 표준을 흐름별 위험까지 아는 수준.",
+   "why": "업무 4번 줄이 이 표준들을 직접 쓰는 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**흐름 고르기** — 사람이 쓰는 앱은 인가 코드 + PKCE, 서버끼리는 클라이언트 자격 증명.[17]",
+     "**페더레이션** — SAML 메타데이터나 OpenID Federation 의 신뢰 사슬로 상대 발급자를 믿는다.[16][15]"
+    ]
+   },
+   "study": [
+    "oauth-in-action",
+    "oidc-core",
+    "oidfed-spec"
+   ],
+   "refs": [
+    1,
+    15,
+    16,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applied Cryptography and Key Management / security protocols",
+   "short": "암호를 \"올바로 쓰는\" 능력 — 알고리즘 선택·키 관리·TLS 같은 보안 프로토콜.",
+   "why": "쿠팡 사고의 원인이 키 관리였고, CISO는 하드웨어 기반 키 관리시스템 강화를 후속 조치로 들었습니다.[2][3]",
+   "actually": {
+    "items": [
+     "**알고리즘 고르기** — 서명은 Ed25519·ECDSA, 데이터는 AES-GCM 같은 인증 암호, 알고리즘은 토큰이 아니라 서버가 고정한다.[6]",
+     "**키 관리** — 생성·보관(HSM/KMS)·사용·교체·폐기의 수명 단계.[12][8]",
+     "**봉투 암호화** — 데이터 키를 마스터 키로 감싸 마스터 키만 바꿔도 되게 한다.[8]"
+    ]
+   },
+   "study": [
+    "real-world-crypto",
+    "nist-800-57"
+   ],
+   "refs": [
+    2,
+    3,
+    6,
+    8,
+    12
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Credential and Secrets Management",
+   "short": "비밀번호·API 키·토큰 같은 비밀을 금고에 두고 짧게 쓰고 자동으로 바꾸는 체계.",
+   "why": "조사단은 서명 키가 퇴사자와 재직 개발자의 노트북에까지 있었다고 밝혔습니다.[9] 비밀이 금고 밖에 있으면 언제 누가 가져갔는지 알 수 없습니다.",
+   "actually": {
+    "items": [
+     "**금고** — Vault·클라우드 Secrets Manager 에만 둔다.[23]",
+     "**동적 비밀** — 요청할 때 만들어 몇 시간 뒤 사라지는 DB 계정 등.[23]",
+     "**기계 신원** — 서비스가 비밀 대신 짧은 인증서(SPIFFE)로 자기를 증명한다.[34]"
+    ]
+   },
+   "study": [
+    "vault-docs",
+    "spiffe-book"
+   ],
+   "refs": [
+    9,
+    23,
+    34
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Public Key Infrastructure (PKI)",
+   "short": "인증서를 발급·갱신·폐기하는 인증 기관(CA) 체계를 설계·운영하는 능력.",
+   "why": "공개 TLS 인증서 최대 수명은 2026년 3월 200일에서 2029년 3월 47일까지 줄어듭니다 — 손으로 갱신하던 곳은 자동화가 필수가 됩니다.[35]",
+   "actually": {
+    "items": [
+     "**계층** — 오프라인 루트 CA → 중간 CA → 서비스 인증서.[14]",
+     "**폐기** — 키가 새면 인증서를 폐기 목록(CRL)·OCSP로 알린다.[14]",
+     "**짧은 인증서** — 사내 서비스 인증서를 몇 시간짜리로 자동 발급하면 폐기 부담이 준다.[34][36]"
+    ]
+   },
+   "study": [
+    "spiffe-book",
+    "vault-docs"
+   ],
+   "refs": [
+    14,
+    34,
+    35,
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Security Policy and Access Control Frameworks",
+   "short": "\"누가 무엇을 해도 되나\"를 정책으로 적고 판정하는 틀(RBAC·ABAC·정책 언어).",
+   "why": "팀마다 권한 검사를 코드에 따로 짜면 감사 때 \"지금 누가 무엇에 접근할 수 있나\"를 답할 수 없습니다. 그래서 규칙을 정책 언어로 한곳에 적습니다.[37][38]",
+   "actually": {
+    "items": [
+     "**모델** — 역할(RBAC)은 단순하지만 예외가 늘면 역할이 폭발하고, 속성(ABAC)은 세밀하지만 읽기 어렵다.[32]",
+     "**정책 언어** — OPA Rego·Cedar 로 규칙을 코드처럼 쓰고 테스트한다.[37][38]",
+     "**판정·집행 분리** — 판정 지점(PDP)과 집행 지점(PEP)을 나누는 제로 트러스트 구조.[39]"
+    ]
+   },
+   "study": [
+    "policy-as-code",
+    "opa-docs",
+    "cedar-docs"
+   ],
+   "refs": [
+    32,
+    37,
+    38,
+    39
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of secure architecture principles for cloud-native and distributed systems.",
+   "short": "클라우드·분산 시스템에서 \"네트워크 안이라 믿는다\"가 아니라 요청마다 확인하는 설계 원칙.",
+   "why": "쿠팡 서비스는 수많은 마이크로서비스와 클라우드 위에서 돕니다. 공고 기술 칸에 AWS·GCP·Azure 가 모두 적혀 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**제로 트러스트** — 위치가 아니라 신원·기기·맥락으로 요청마다 판정한다.[39]",
+     "**서비스 사이 신원** — mTLS·작업 신원(SPIFFE)으로 서비스끼리도 서로 확인한다.[34]",
+     "**폭발 반경 줄이기** — 키 하나·계정 하나가 새도 닿는 범위를 작게 쪼갠다(시스템별 키).[40]"
+    ]
+   },
+   "study": [
+    "nist-zt",
+    "zt-networks"
+   ],
+   "refs": [
+    1,
+    34,
+    39,
+    40
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on software development experience with Python and security automation.",
+   "short": "Python으로 보안 자동화를 실제로 짜 본 경험 — 읽기만 하는 수준이 아니라.",
+   "why": "업무 5·9번 줄이 Python 도구·PoC를 직접 만드는 일입니다.[1]",
+   "how_far": "면접에서 만든 도구의 구조·실패 처리·테스트를 설명할 수 있어야 합니다. 위 점검기·PKCE 예제를 확장한 개인 저장소가 좋은 설명 재료가 됩니다 {추론}.",
+   "study": [
+    "api-sec-action"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, implementing, or supporting enterprise security platforms and services.",
+   "short": "회사 전체가 쓰는 보안 플랫폼(SSO·금고·PKI·PAM 등)을 설계하거나 운영해 본 경험.",
+   "why": "이 자리의 산출물이 여러 팀이 기대는 플랫폼이라서입니다.[1] 같은 서울 인증 팀 공고는 Okta·Entra ID·CyberArk 같은 제품을 적었습니다.[7]",
+   "study": [
+    "wilson-iam"
+   ],
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to analyze complex technical problems and deliver practical, scalable solutions.",
+   "short": "복잡한 문제를 쪼개 분석하고, 실제로 돌아가고 커질 수 있는 해법을 내는 능력.",
+   "why": "보안 해법은 맞아도 너무 무거우면 아무도 안 씁니다. 업무 8번 줄의 \"균형\"과 같은 요구입니다.[1]",
+   "how_far": "면접에서는 \"제약(성능·비용·일정)이 있을 때 무엇을 포기했나\"를 묻기 쉽습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong written and verbal communication skills and the ability to collaborate effectively across engineering organizations.",
+   "short": "설계 문서·리뷰 의견을 글로 잘 쓰고, 여러 엔지니어링 조직과 말로 조율하는 능력.",
+   "why": "이 자리의 결정은 다른 팀이 따라야 효과가 있습니다. 근거를 담은 설계 문서와 결정 기록이 그 도구입니다.[10][26]",
+   "study": [
+    "staffeng"
+   ],
+   "refs": [
+    10,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or operating enterprise-scale IAM, Identity Governance, Access Management, or Zero Trust solutions.",
+   "short": "대기업 규모의 IAM·계정 거버넌스·접근 관리·제로 트러스트를 구축·운영해 본 경험.",
+   "why": "쿠팡 보안 조직은 200명이 넘고[41], 서울에만 IAM 관련 공고가 여럿입니다.[7][22][31]",
+   "study": [
+    "wilson-iam",
+    "nist-zt"
+   ],
+   "refs": [
+    7,
+    22,
+    31,
+    41
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing security architectures for cloud environments such as AWS, GCP, or Azure.",
+   "short": "AWS·GCP·Azure 같은 클라우드의 보안 구조(계정 분리·IAM 역할·KMS)를 설계해 본 경험.",
+   "why": "공고 기술 칸에 세 클라우드가 모두 있습니다.[1] 클라우드마다 권한 모델이 달라 같은 원칙을 각각에 옮기는 일이 생깁니다 {추론}.",
+   "study": [
+    "aws-kms"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of modern secrets management, credential lifecycle management, and privileged access management solutions.",
+   "short": "최신 비밀 관리·자격 증명 수명 관리·특권 접근 관리(PAM) 제품과 방식을 아는 것.",
+   "why": "사고 뒤 시정명령이 키 관리체계 정비였고[2], 같은 조직 공고는 금고 이관·자동 교체·PAM을 적었습니다.[22][7]",
+   "study": [
+    "vault-docs"
+   ],
+   "refs": [
+    2,
+    7,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with PKI design, certificate management, or cryptographic service platforms.",
+   "short": "사내 인증 기관을 설계하고 인증서 발급·갱신·폐기와 암호 서비스를 운영해 본 경험.",
+   "why": "인증서 수명이 계속 짧아지는 흐름이라 자동화된 운영 경험이 값어치가 큽니다.[35]",
+   "study": [
+    "spiffe-book"
+   ],
+   "refs": [
+    35
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing security platforms, internal developer tooling, or security automation frameworks.",
+   "short": "보안 플랫폼·사내 개발자 도구·보안 자동화 틀을 만들어 본 경험.",
+   "why": "개발자가 기준을 지키는 가장 쉬운 길은 기준대로 된 도구를 쓰는 것입니다 {추론}. 업무 5번 줄과 같은 일입니다.[1]",
+   "study": [
+    "bsrs"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of threat modeling, security monitoring, intrusion detection, or incident response concepts.",
+   "short": "위협 모델링·보안 모니터링·침입 탐지·사고 대응의 개념을 아는 것.",
+   "why": "2025년 사고에서는 배송지 페이지가 약 1억 4,800만 회 비정상 조회될 때까지 막지 못했고[2], CISO는 모니터링 강화를 후속 조치로 들었습니다.[3] 인증을 설계하는 사람도 \"이상하게 쓰이는 토큰\"을 어떻게 알아챌지 같이 정해야 합니다 {추론}.",
+   "study": [
+    "owasp-tm",
+    "shostack-tm"
+   ],
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working in large-scale technology companies or rapidly growing engineering organizations.",
+   "short": "대규모 테크 기업이나 빠르게 크는 엔지니어링 조직에서 일해 본 경험.",
+   "why": "쿠팡은 국민연금 가입자 기준으로 1만 명이 넘는 사업장이고[42], 조직이 커질수록 계정·키의 수가 사람 손을 넘어섭니다 {추론}.",
+   "refs": [
+    42
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience contributing to security standards, architectural reviews, or security-by-design initiatives is a plus.",
+   "short": "보안 표준 수립·아키텍처 리뷰·Secure-by-Design 활동에 기여한 경험.",
+   "why": "역할 소개가 secure-by-design 시스템을 돕는 것을 목적으로 적었습니다.[1] 공개 틀(SSDF)에 맞춘 활동 기록이 설명하기 좋습니다.[11]",
+   "study": [
+    "ssdf"
+   ],
+   "refs": [
+    1,
+    11
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Recruitment Process and Others:\n\nRecruitment Process\n\nApplication Review - Job Fit Interview - Focus Interview – Offer\n\nThe exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.\n\nInterview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+   "short": "전형은 서류 → 직무 적합 면접(Job Fit) → 심층 면접(Focus) → 처우 제안. 일정·결과는 이메일로 온다.",
+   "why": "쿠팡 글로벌 공고의 공통 안내입니다.[1] 직무 상황에 따라 바뀔 수 있다고 적혀 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Things to Consider\n\nThis job posting may be closed prior to the stated end date for application if all openings are filled.\n\nCoupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process.\n\nCoupang does not discriminate against disabled applicants or those with veteran status. We are proud to offer equal opportunities for all applicants.",
+   "short": "자리가 차면 일찍 마감될 수 있고, 거짓 정보는 합격 취소 사유이며, 장애인·보훈 대상자를 차별하지 않는다.",
+   "why": "회사 공통 문구입니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "nist-zt",
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "why": "판정·집행 지점과 '요청마다 확인'의 원문. 업무 1·2번 줄의 참조 아키텍처를 그릴 때 기준 그림이 된다."
+  },
+  {
+   "id": "zt-networks",
+   "title": "Zero Trust Networks (2판)",
+   "by": "Razi Rais 외 · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/zero-trust-networks/9781492096580/",
+   "why": "사용자·기기·작업을 각각 확인하는 설계를 사례로 — 분산 시스템 보안 원칙 요건을 구조로 설명하게 된다."
+  },
+  {
+   "id": "bsrs",
+   "title": "Building Secure and Reliable Systems",
+   "by": "Heather Adkins 외 · Google · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://sre.google/books/",
+   "why": "최소 권한·키 관리·설계 리뷰·사고 대응을 가용성과 함께 다룬다. 회사 보안 기준을 쓰는 사람의 관점."
+  },
+  {
+   "id": "spiffe-book",
+   "title": "Solving the Bottom Turtle — SPIFFE·SPIRE 책",
+   "by": "SPIFFE 커뮤니티(Daniel Feldman·Evan Gilman 외)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spiffe.io/book",
+   "why": "서비스가 '처음 비밀'을 어떻게 받나부터 짧은 인증서 자동 발급까지 — 기계 신원·PKI 줄."
+  },
+  {
+   "id": "policy-as-code",
+   "title": "Policy as Code",
+   "by": "Jimmy Ray · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/",
+   "why": "OPA 정책을 코드처럼 쓰고 테스트·리뷰하는 법 — 업무 3번 줄(정책 언어·권한 틀)."
+  },
+  {
+   "id": "opa-docs",
+   "title": "Open Policy Agent 문서",
+   "by": "OPA 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "Rego로 규칙을 적고 판정을 서비스 밖으로 빼는 법. 위 판정기 예제를 Rego로 옮겨 보기 좋다."
+  },
+  {
+   "id": "cedar-docs",
+   "title": "Cedar Policy Language 문서",
+   "by": "Cedar 공식(AWS 공개)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.cedarpolicy.com/",
+   "why": "주체·행동·자원·조건으로 적는 또 하나의 정책 언어. Rego와 견주며 '정책 언어를 고르는 기준'을 세운다."
+  },
+  {
+   "id": "wilson-iam",
+   "title": "Solving Identity Management in Modern Applications (2판)",
+   "by": "Yvonne Wilson · Abhishek Hingnikar · Apress · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/-/9781484282618",
+   "why": "계정 생성부터 OAuth 2·OIDC 로그인, 수명 관리까지 한 권 — IAM 요건과 접근 거버넌스 우대의 바탕."
+  },
+  {
+   "id": "oauth-in-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "인가 서버·클라이언트·보호 자원을 직접 짜며 흔한 취약점을 본다 — '인증·인가 깊은 전문성'을 기르는 책."
+  },
+  {
+   "id": "oidc-core",
+   "title": "OpenID Connect Core 1.0",
+   "by": "OpenID Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "why": "ID 토큰 검증 규칙의 원문. 면접에서 '무엇을 검증하나'에 정확히 답하려면 본다."
+  },
+  {
+   "id": "rfc9700",
+   "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+   "by": "IETF · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc9700",
+   "why": "OAuth를 안전하게 쓰는 최신 규칙 모음 — 사내 표준 문서에 그대로 옮길 항목들."
+  },
+  {
+   "id": "real-world-crypto",
+   "title": "Real-World Cryptography",
+   "by": "David Wong · Manning · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/real-world-cryptography",
+   "why": "해시·MAC·서명·키 교환·TLS를 '실제로 어떻게 쓰나' 중심으로. 응용 암호와 PKI 요건의 첫 책."
+  },
+  {
+   "id": "nist-800-57",
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "why": "키 종류별 쓰는 기간과 수명 단계 — 회사 키 관리 기준에 숫자를 넣을 때 근거."
+  },
+  {
+   "id": "aws-kms",
+   "title": "AWS KMS 개발자 안내서 · 개념",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+   "why": "키를 HSM 밖으로 내보내지 않는 구조와 봉투 암호화 — 위 예제의 실제 서비스 판."
+  },
+  {
+   "id": "vault-docs",
+   "title": "HashiCorp Vault · Secrets engines",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/vault/docs/secrets",
+   "why": "동적 비밀·자동 교체·PKI 엔진 — 자격 증명 관리와 자동화 업무를 직접 해 볼 수 있다."
+  },
+  {
+   "id": "api-sec-action",
+   "title": "API Security in Action",
+   "by": "Neil Madden · Manning · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/api-security-in-action",
+   "why": "토큰·인증·권한·서비스 간 인증을 코드로 직접 만든다 — 'hands-on 구현' 줄."
+  },
+  {
+   "id": "owasp-tm",
+   "title": "OWASP Threat Modeling Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "why": "설계 리뷰를 위협 모델로 하는 순서 — 업무 5·7번 줄."
+  },
+  {
+   "id": "ssdf",
+   "title": "NIST SP 800-218 · SSDF",
+   "by": "NIST · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "why": "개발 단계마다 넣을 보안 활동 목록 — '개발 수명주기에 보안 넣기'를 체계로 설명하게 된다."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021 (웹에서 무료로 읽기)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "여러 팀에 걸친 기술 결정과 설득 — Senior Staff 직급이 기대하는 일의 모양."
+  },
+  {
+   "id": "kisa-ismsp",
+   "title": "ISMS-P 인증 제도 안내",
+   "by": "한국인터넷진흥원(KISA)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://isms.kisa.or.kr/",
+   "why": "국내 인증 기준의 접근 통제·암호화 항목 — 한국에서 보안 기준을 쓸 때 맞춰야 하는 틀."
+  },
+  {
+   "id": "infosec-intro",
+   "title": "알기 쉬운 정보보호개론",
+   "by": "유키 히로시",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%8C%EA%B8%B0%20%EC%89%AC%EC%9A%B4%20%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8%EA%B0%9C%EB%A1%A0",
+   "why": "대칭·공개 키·해시·서명·인증서를 그림으로 처음 잡는 한국어 책. 응용 암호 줄의 입문."
+  },
+  {
+   "id": "book-security",
+   "title": "스프링 시큐리티 완전 정복 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/spring-security",
+   "why": "OAuth2·OIDC·JWT 가 HTTP 로 실제 어떻게 오가는지 앱 쪽에서 본다 — 표준을 설계하기 전에 쓰는 쪽을 안다."
+  },
+  {
+   "id": "oidfed-spec",
+   "title": "OpenID Federation 1.0",
+   "by": "OpenID Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openid.net/specs/openid-federation-1_0.html",
+   "why": "신뢰 앵커와 서명 사슬로 \"누구를 믿나\"를 적는 표준 — 업무 3번 줄의 신뢰 목록과 페더레이션 요건을 같이 본다."
+  },
+  {
+   "id": "shostack-tm",
+   "title": "Threat Modeling: Designing for Security",
+   "by": "Adam Shostack · Wiley · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shostack.org/books/threat-modeling-book",
+   "why": "STRIDE 로 설계를 리뷰하는 법을 처음부터 — 업무 6번 줄(아키텍처 리뷰)과 위협 모델 우대."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff, Security Engineer (Authentication & Access)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8222444",
+   "kind": "posting",
+   "date": "2026-11-27",
+   "note": "그린하우스 공고(우리 수집 2026-11-27 처음 봄), 근무지 Seoul. 역할 소개 제목은 Security Architect — IAM·인증·권한·자격 증명·암호·데이터 보호, hands-on. 업무 10·요건·우대·전형(서류 → Job Fit → Focus → 처우). 연봉·복지 칸 없음, 기술 칸 AWS·Azure·GCP·Python"
+  },
+  {
+   "n": 2,
+   "title": "바이라인네트워크 · 쿠팡이 보안에서 실패한 것들",
+   "url": "https://byline.network/2026/06/11-664/",
+   "kind": "news",
+   "date": "2026-06-11",
+   "note": "개인정보위 2026-06-10 의결 — 과징금 6,246억 8,100만원(유출 관련 4,235억 7,500만원)·과태료 1,680만원, 약 3,322만 명. 대체 서명 키 보호 미흡·평문 열람, 퇴사 뒤 미교체, 배송지 페이지 약 1억 4,800만 회 접근, 약 5개월 로그 삭제, 시정명령(키 관리 정비·접근 통제 강화 등, 3개월 내 이행 확인)"
+  },
+  {
+   "n": 3,
+   "title": "디지털데일리 · 쿠팡 CISO \"개인정보 유출 후 키 관리·모니터링 개선…보안 투자 지속\" [2026 국감]",
+   "url": "https://www.ddaily.co.kr/page/view/2026100616443305036",
+   "kind": "news",
+   "date": "2026-10-06",
+   "note": "국감 증인 브렛 매티스 CISO — 암호화 키 관리체계 정비, 하드웨어 기반 키 관리시스템 강화, 모니터링 강화, 외부 전문가 자문위원회, 패스키 도입. 투자 금액·인원 숫자는 없음"
+  },
+  {
+   "n": 4,
+   "title": "보안뉴스 · [쿠팡 해킹] 서명키 하드코딩 탓에 갱신 못해… 과기정통부가 말하는 쿠팡 해킹의 원인은",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=142059",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 발표 — 서명 키 하드코딩·미교체, 관문은 서명만 맞으면 통과"
+  },
+  {
+   "n": 5,
+   "title": "OpenID Connect Core 1.0",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "kind": "reference",
+   "note": "ID 토큰 검증(iss·aud·exp·nonce)"
+  },
+  {
+   "n": 6,
+   "title": "RFC 8725 · JSON Web Token Best Current Practices",
+   "url": "https://www.rfc-editor.org/rfc/rfc8725",
+   "kind": "reference",
+   "note": "알고리즘 고정·키 혼동 막기·iss/aud 검증"
+  },
+  {
+   "n": 7,
+   "title": "리멤버 · [쿠팡] Senior Security Engineer (Enterprise Auth Engineering)",
+   "url": "https://career.rememberapp.co.kr/job/posting/246963",
+   "kind": "posting",
+   "note": "서울 송파구, 경력 5~10년, 연봉협의 — SSO·MFA·동적 권한·특권 접근, SAML/OIDC 연동, Okta·Entra ID·PlainID/SGNL·CyberArk, 전형 서류 → 전화 → 화상 → 합격"
+  },
+  {
+   "n": 8,
+   "title": "AWS KMS · Concepts (envelope encryption)",
+   "url": "https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html",
+   "kind": "reference",
+   "note": "키가 HSM 밖으로 나오지 않는 KMS 키, 데이터 키를 감싸는 봉투 암호화"
+  },
+  {
+   "n": 9,
+   "title": "머니투데이 · \"퇴사자가 로그인 키 따로 노트북 저장\"…조사단이 밝힌 쿠팡의 잘못",
+   "url": "https://www.mt.co.kr/tech/2026/02/10/2026021013535454383",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 — 재직 개발자 노트북에도 서명 키가 저장돼 있었고, 개발과 운영이 나뉘어 있지 않았다"
+  },
+  {
+   "n": 10,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "다른 회사 — 목표·비목표·대안이 들어간 설계 문서"
+  },
+  {
+   "n": 11,
+   "title": "NIST SP 800-218 · Secure Software Development Framework (SSDF)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "kind": "reference",
+   "date": "2022-02"
+  },
+  {
+   "n": 12,
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "kind": "reference",
+   "date": "2020-05",
+   "note": "키 종류별 쓰는 기간(cryptoperiod)·수명 단계"
+  },
+  {
+   "n": 13,
+   "title": "RFC 7517 · JSON Web Key (JWK)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7517",
+   "kind": "reference",
+   "note": "kid 로 키 고르기, 키 묶음(JWK Set)"
+  },
+  {
+   "n": 14,
+   "title": "RFC 5280 · Internet X.509 PKI Certificate and CRL Profile",
+   "url": "https://www.rfc-editor.org/rfc/rfc5280",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "OpenID Federation 1.0",
+   "url": "https://openid.net/specs/openid-federation-1_0.html",
+   "kind": "reference",
+   "note": "신뢰 앵커(Trust Anchor)에서 끝나는 서명된 진술의 사슬(trust chain)로 상대를 믿는 방식"
+  },
+  {
+   "n": 16,
+   "title": "OASIS · SAML V2.0 표준 문서",
+   "url": "https://docs.oasis-open.org/security/saml/v2.0/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+   "url": "https://www.rfc-editor.org/rfc/rfc9700",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "PKCE, 암묵적 흐름 쓰지 않기, redirect_uri 정확 일치"
+  },
+  {
+   "n": 18,
+   "title": "RFC 6749 · The OAuth 2.0 Authorization Framework",
+   "url": "https://www.rfc-editor.org/rfc/rfc6749",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "RFC 7636 · Proof Key for Code Exchange by OAuth Public Clients (PKCE)",
+   "url": "https://www.rfc-editor.org/rfc/rfc7636",
+   "kind": "reference",
+   "date": "2015-09",
+   "note": "code_challenge = BASE64URL(SHA256(code_verifier)), 부록 B 예시값"
+  },
+  {
+   "n": 20,
+   "title": "NIST SP 800-63C-4 · Digital Identity Guidelines: Federation and Assertions",
+   "url": "https://csrc.nist.gov/pubs/sp/800/63/c/4/final",
+   "kind": "reference",
+   "date": "2025-08",
+   "note": "페더레이션의 신뢰 합의·어서션 보호 수준(FAL)"
+  },
+  {
+   "n": 21,
+   "title": "NIST SP 800-63B-4 · Digital Identity Guidelines: Authentication and Authenticator Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+   "kind": "reference",
+   "date": "2025-08",
+   "note": "피싱에 강한 인증(패스키 등)"
+  },
+  {
+   "n": 22,
+   "title": "리멤버 · [쿠팡] Staff IAM Engineer (IAM Architecture & Governance)",
+   "url": "https://career.rememberapp.co.kr/job/posting/341692",
+   "kind": "posting",
+   "note": "서울, 경력 8년 이상, 연봉협의 — 사람 계정 거버넌스, 기계 계정(NHI) 전략, 하드코딩 비밀 탐지·Vault 이관·자동 교체, Saviynt 재검토, 퇴사 즉시 회수, Python·Go·PowerShell 필수"
+  },
+  {
+   "n": 23,
+   "title": "HashiCorp Vault · Secrets engines",
+   "url": "https://developer.hashicorp.com/vault/docs/secrets",
+   "kind": "reference",
+   "note": "정적·동적 비밀, 자동 교체, PKI 엔진"
+  },
+  {
+   "n": 24,
+   "title": "OWASP · Threat Modeling Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "데이터 흐름·신뢰 경계·STRIDE"
+  },
+  {
+   "n": 25,
+   "title": "Adam Shostack · Threat Modeling: Designing for Security",
+   "url": "https://shostack.org/books/threat-modeling-book",
+   "kind": "reference",
+   "note": "Wiley 2014 — STRIDE 로 설계를 리뷰하는 법"
+  },
+  {
+   "n": 26,
+   "title": "ADR GitHub organization · Architectural Decision Records",
+   "url": "https://adr.github.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Coupang Careers · Senior Staff security engineer (Seoul)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8239014",
+   "kind": "posting",
+   "date": "2026-11-23",
+   "note": "같은 보안 갈래의 다른 서울 공고(Senior Staff Security Architect, 채용 번호 R0079858) — 업무·요건 문장이 이 공고와 많이 겹친다. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 28,
+   "title": "MITRE ATT&CK · T1078 Valid Accounts",
+   "url": "https://attack.mitre.org/techniques/T1078/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "KISA · ISMS-P 인증 제도 안내",
+   "url": "https://isms.kisa.or.kr/",
+   "kind": "reference",
+   "note": "국내 정보보호·개인정보보호 관리체계 인증 — 접근 통제·암호화 항목"
+  },
+  {
+   "n": 30,
+   "title": "원티드 · [쿠팡] Staff Security Engineer (Authentication & Access/IAM)",
+   "url": "https://www.wanted.co.kr/wd/397713",
+   "kind": "posting",
+   "note": "같은 공고의 한국어판 — 근무지 서울 광진구, 경력 9~20년, 복리후생 목록(캐시백 5%·연 최대 400만원 등)"
+  },
+  {
+   "n": 31,
+   "title": "Coupang Careers · Senior Staff, Security Engineer (gh_jid 8124210)",
+   "url": "https://www.coupang.jobs/en/jobs/8124210/principal-security-engineer/",
+   "kind": "posting",
+   "date": "2026-11-24",
+   "note": "Security & Privacy and Data Governance 부서 — AD·Entra 디렉터리·인증 현대화, 12년 이상, Lv. 7-II. 기본급 '$209,000(가장 낮은 지역 시장) ~ $360,000(가장 높은 지역 시장)' — 미국 시장 기준"
+  },
+  {
+   "n": 32,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference",
+   "note": "RBAC 와 ABAC 의 차이"
+  },
+  {
+   "n": 33,
+   "title": "Google · Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+   "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+   "kind": "reference",
+   "note": "다른 회사 — 관계 기반 권한, 수백 개 서비스, p95 10ms 미만"
+  },
+  {
+   "n": 34,
+   "title": "SPIFFE · Concepts",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/",
+   "kind": "reference",
+   "note": "작업 신원(SPIFFE ID·SVID), 짧은 수명 자동 갱신"
+  },
+  {
+   "n": 35,
+   "title": "CA/Browser Forum · Ballot SC-081v3 (인증서 유효기간 단축 일정)",
+   "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/",
+   "kind": "reference",
+   "date": "2025-04-11",
+   "note": "2026-03-15 200일 → 2027 100일 → 2029-03-15 47일"
+  },
+  {
+   "n": 36,
+   "title": "Uber Engineering · Our Journey Adopting SPIFFE/SPIRE at Scale",
+   "url": "https://www.uber.com/blog/our-journey-adopting-spiffe-spire/",
+   "kind": "reference",
+   "note": "다른 회사 — 대규모 서비스에 작업 신원을 들인 사례"
+  },
+  {
+   "n": 37,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "Rego 정책, 판정을 서비스에서 떼어 내기"
+  },
+  {
+   "n": 38,
+   "title": "Cedar Policy Language 문서",
+   "url": "https://docs.cedarpolicy.com/",
+   "kind": "reference",
+   "note": "AWS가 공개한 권한 정책 언어"
+  },
+  {
+   "n": 39,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020-08",
+   "note": "판정 지점(PDP)·집행 지점(PEP), 요청마다 확인"
+  },
+  {
+   "n": 40,
+   "title": "Huli · Learn Internal Threats, Key Management, and JWT from the Coupang Data Breach",
+   "url": "https://blog.huli.tw/2026/03/19/en/coupang-insider-kms-and-jwt/",
+   "kind": "reference",
+   "date": "2026-03-19",
+   "note": "개인 기술 블로그의 분석 — 퇴사 때 키 교체, KMS·HSM 안에서 서명, 시스템별 키. 토큰이 JWT라는 건 글쓴이의 추정"
+  },
+  {
+   "n": 41,
+   "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리",
+   "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k",
+   "kind": "reference",
+   "date": "2026-02-26",
+   "note": "보안 조직 200명 이상, ISO 27001·ISMS-P 등"
+  },
+  {
+   "n": 42,
+   "title": "원티드 · 쿠팡 회사 페이지",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "date": "2026-11-26",
+   "note": "국민연금 기준 평균 연봉 5,856만원(2026-09 갱신)·인원 11,053명 — 우리 수집기 기록"
+  },
+  {
+   "n": 43,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "쿠팡(주) 값, 기준일 표기 없음 — 같은 회사 다른 풀이와 같은 값"
+  },
+  {
+   "n": 44,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값 — 달러 환산"
+  },
+  {
+   "n": 45,
+   "title": "Coupang Careers · Why Coupang (리더십 원칙·문화와 복지제도)",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "복지 8가지(금액·조건 없음)"
+  },
+  {
+   "n": 46,
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company",
+   "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)·로켓랩(강남구 역삼동)"
+  }
+ ]
+}
