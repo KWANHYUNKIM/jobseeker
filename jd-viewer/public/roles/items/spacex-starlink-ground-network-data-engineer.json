@@ -1,0 +1,902 @@
+{
+ "id": "spacex-starlink-ground-network-data-engineer",
+ "company": "SpaceX",
+ "role": "Data Engineer, Ground Network Engineering",
+ "team": "Starlink Ground Network Engineering · 게이트웨이(지상국) — 레드먼드(WA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8784022002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Starlink 의 **게이트웨이**(위성과 지상 인터넷 사이를 잇는 지상국 안테나 부지)를 전 세계에 세우고 고장 없이 돌리려면 안테나·광 장비·예비 부품이 제때 제자리에 있어야 합니다. 그 흐름 — 수요 예측, 재고·주문·출고 자동화, 고장 예측, 현황판 — 을 **소프트웨어와 데이터로 만드는 자리**입니다.[1][2]",
+  "env": "회사 자체 ERP(전사 자원 관리 시스템) **Warpdrive** 와 외부 물류 회사(3PL) API 를 잇는 일이 중심이고[1], SpaceX 는 이 ERP 를 직접 만들어 써 왔습니다.[4] Python·SQL 이 기본, C#·Angular·Kubernetes 가 우대 기술입니다.[1] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "'데이터 엔지니어'라는 이름이지만 **공급망·물류를 아는 백엔드 + 데이터 + 운영** 자리. 공고 스스로 데이터 일만도, 운영 일만도 아니라고 적었습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own end-to-end workflow deployment and optimization of Starlink Ground Network processes",
+   "short": "게이트웨이를 짓고 고치는 일의 흐름(계획→주문→출고→설치→정비)을 처음부터 끝까지 맡아 다듬는 일.",
+   "why": "공고는 이 자리가 데이터 엔지니어링·공급망·인프라 운영이 만나는 곳에 있고, Starlink 지상망을 빠르고 예측 가능하게 깔고 유지하는 데 필요한 소프트웨어·파이프라인·예측 모델·물류 실행을 **맡는다(own)**고 적었습니다.[1] 게이트웨이는 위성 무리를 인터넷 백본(기간망)에 잇는 지점이라, 한 곳이 멈추면 그 지역 사용자 서비스에 바로 영향이 갑니다.[2][5]",
+   "actually": {
+    "items": [
+     "**흐름 그리기** — 새 게이트웨이 부지 하나가 '계획됨 → 장비 확보 → 출고 → 현장 도착 → 설치 → 가동'까지 어떤 단계를 거치고 어디서 막히는지 데이터로 본다.{추론}",
+     "**단계마다 시스템 잇기** — 계획 표, Warpdrive 재고·주문, 물류 회사 배송 상태를 한 흐름으로 엮는다.[1]",
+     "**같은 회사 방식** — SpaceX 소프트웨어 팀은 문제 정의·사업적 이유·끝까지의 해결을 한 엔지니어가 맡는 구조라고 설명했다.[4] Starship 공급망 데이터 엔지니어 공고도 '문제 발견 → 설계 → 구현 → 정착 → 감시 → 개선' 전체를 맡는다고 적었다.[7]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "게이트웨이 부지 하나가 서기까지 {추론}[1][2]",
+     "steps": [
+      "배치 계획 · 언제 어디에 몇 개",
+      "수요 계산 · 안테나·광 장비·예비품",
+      "주문·키팅 · Warpdrive",
+      "출고·배송 · 물류 회사(3PL)",
+      "현장 도착 확인",
+      "설치·가동",
+      "정비·예비품 보충"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "흐름 전체의 소유자입니다.[1] 다만 무엇을 어디에 지을지는 계획·사이트 개발 팀이 정하고[11], 이 자리는 그 결정이 막힘 없이 실행되게 하는 쪽입니다.{추론}",
+   "refs": [1, 2, 4, 5, 7, 11],
+   "study": ["fde-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and automate systems to optimize antenna, optical hardware, and critical spare part flow through inventory and logistics accounting for inventory stock levels, telemetry data, and predictive failure models",
+   "short": "안테나·광 장비·핵심 예비품을 '얼마나 어디에 둘지' 재고·장비 상태·고장 예측을 보고 자동으로 정하는 시스템.",
+   "why": "같은 부서의 게이트웨이 운영 공고는 지역별 예비품 전략·재고 계획·자재 이동을 계획 정비와 **긴급 정비에 바로 대응하려고** 관리한다고 적었습니다.[2] 예비품이 없으면 고장 난 안테나가 부품을 기다리며 멈춰 있고, 너무 많으면 돈이 창고에 묶입니다.{추론}",
+   "actually": {
+    "items": [
+     "**재고 수준** — 창고·지역 거점(FSL)마다 지금 몇 개 있고, 오는 중인 것이 몇 개인지.[1][12]",
+     "**텔레메트리(장비가 보내는 상태 기록)** — 게이트웨이 장비 상태를 대시보드와 텔레메트리로 보고 수리를 이끈다고 운영 공고가 적었다.[2]",
+     "**고장 예측** — 장비 나이·사용량으로 다음 분기에 몇 개가 고장 날지 계산한다. 수명 분포(와이블 등)는 신뢰성 공학의 기본 도구다.[17]",
+     "**예비품 수 정하기** — 보충에 걸리는 시간 동안 예상 고장 수를 넘는 확률을 목표(예: 95%) 아래로 둔다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "지역 거점에 예비품을 몇 개 둘까 (가상 숫자)",
+     "body": "안테나 400대, 연간 고장률 3%, 보충에 21일. 그 사이 예상 고장 0.69개 — 포아송 분포로 보면 2개를 두면 95% 넘게 버팁니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\ndef poisson_cdf(k, mu):\n    return sum(math.exp(-mu) * mu**i / math.factorial(i) for i in range(k + 1))\n\nfleet, afr, lead_days = 400, 0.03, 21\nmu = fleet * afr * lead_days / 365\ns = 0\nwhile poisson_cdf(s, mu) < 0.95:\n    s += 1\nprint(f'mu={mu:.2f} spares={s} fill={poisson_cdf(s, mu):.3f}')\n# mu=0.69 spares=2 fill=0.967"
+    }
+   ],
+   "how_far": "고장률·목표 가용성 같은 숫자는 엔지니어링·운영 팀과 정하고, 이 자리는 그 계산을 **매일 자동으로 돌려 주문·이동으로 이어지게** 합니다.[1][2]{추론} 수학은 확률 기초(포아송·지수·와이블)면 출발할 수 있습니다.{추론}",
+   "refs": [1, 2, 12, 17],
+   "study": ["silver-inventory", "nist-reliability"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain forecasting engines to predict hardware demand from deployment planning, team and program targets",
+   "short": "'언제 어디에 몇 개 짓는다'는 계획에서 필요한 하드웨어 수를 미리 계산하는 예측 엔진을 만든다.",
+   "why": "게이트웨이 장비는 SpaceX 가 직접 만들기 때문에[10], 몇 달 뒤 필요한 수가 공장 생산 계획과 주문으로 거슬러 올라갑니다.{추론} Starlink 는 2026년 3월 기준 164개 시장에서 약 1,030만 가입자를 받고 있어 지상망도 계속 늘어납니다.[5]",
+   "actually": {
+    "items": [
+     "**계획에서 나오는 수요** — 새 부지 수 × 부지당 부품 표(BOM, 자재 명세서). 이것이 MRP(자재 소요 계획)의 기본 계산이다.[16]",
+     "**고장에서 나오는 수요** — 설치된 장비 수 × 고장률. 띄엄띄엄 나오는 수요(대부분 0, 가끔 1~2)라 평범한 평균 예측이 잘 안 맞는다 — 크기와 간격을 따로 추정하는 Croston 방식이 대표적이다.[15]",
+     "**목표에서 나오는 수요** — 팀·프로그램 목표(이번 분기 몇 곳)를 계획 칸에 넣어 바꿔 본다.[1]",
+     "**예측 평가** — 지난 계획이 실제와 얼마나 어긋났는지 매번 잰다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "계획 → 필요 수량 → 더 주문할 수량 (가상 숫자)",
+     "body": "석 달 동안 새 부지 12곳, 부지당 안테나 8·광 모듈 16. 있는 재고와 오는 중인 주문을 빼면 더 필요한 양이 나옵니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "plan = {'2027-01': 3, '2027-02': 5, '2027-03': 4}\nbom = {'antenna': 8, 'optic_module': 16}\non_hand = {'antenna': 30, 'optic_module': 50}\non_order = {'antenna': 10, 'optic_module': 0}\nfor part, per in bom.items():\n    gross = sum(plan.values()) * per\n    net = max(0, gross - on_hand[part] - on_order[part])\n    print(part, 'gross', gross, 'net', net)\n# antenna gross 96 net 56\n# optic_module gross 192 net 142"
+    }
+   ],
+   "how_far": "복잡한 기계학습보다 **계획 숫자를 정확히 펼치고, 틀린 만큼 재고 다시 고치는** 엔진이 먼저입니다.{추론} 우대사항의 '직접 만든 예측 도구·계획 로직'이 같은 이야기입니다.[1]",
+   "refs": [1, 5, 10, 14, 15, 16],
+   "study": ["fpp3", "silver-inventory"]
+  },
+  {
+   "section": "task",
+   "quote": "Architect backend services, APIs, and workflows to integrate planning, logistics, and inventory systems (Warpdrive ERP/MRP, 3rd party logistics service provider’s APIs)",
+   "short": "회사 ERP(Warpdrive)와 외부 물류 회사 API 사이를 잇는 백엔드 서비스·API 를 설계한다.",
+   "why": "**Warpdrive(Warp Drive)** 는 SpaceX 소프트웨어 팀이 직접 만든 ERP 로, 공급망·제조·재무·재고를 다루며 회사 거의 모두가 쓴다고 팀 관리자들이 설명했습니다.[4] 공장 현장 기술자 공고에도 'Warpdrive 능숙'이 우대로 붙을 만큼 일상 도구입니다.[9] 배송은 바깥 물류 회사(3PL)가 맡으니 두 시스템이 서로 말해야 합니다.[1]",
+   "actually": {
+    "items": [
+     "**Warpdrive 의 모양** — 처음엔 하나로 묶인 큰 시스템(모놀리스)이었고, AngularJS·C#·MS SQL 로 시작해 Angular·컨테이너·PostgreSQL·작은 서비스들로 옮겨 왔다.[4] 그래서 우대사항에 C#·Angular 가 있다.[1]",
+     "**따로 떼는 서비스** — Starlink 제조 실행 시스템은 Warpdrive 밖에 따로 짓고 메시지 큐(ActiveMQ)로 비동기 호출을 했다고 설명했다.[4]",
+     "**3PL 연동** — 출고 요청 보내기, 배송 상태 받기, 도착 확인 받기. 상대 API 가 느리거나 같은 요청을 두 번 받아도 재고가 두 번 빠지지 않게 만든다.{추론}",
+     "**작업 흐름(workflow)** — '주문 생성 → 키팅 → 출고 → 검증' 같은 여러 단계를 상태로 관리하고 실패한 단계만 다시 돌린다.{추론}"
+    ]
+   },
+   "how_far": "Warpdrive 자체는 중앙 소프트웨어 팀 것이고[4], 이 자리는 그 위·옆에 **지상망 일에 맞는 서비스를 붙이는** 쪽입니다.{추론} Starship 공급망 데이터 엔지니어 공고도 중앙 소프트웨어 팀과 요건·로드맵을 맞춘다고 적었습니다.[7]",
+   "refs": [1, 4, 7, 9],
+   "study": ["so-spacex", "fastapi-docs", "wiki-http"]
+  },
+  {
+   "section": "task",
+   "quote": "Automate supply chain processes, including inventory syncs, order creation, kitting, shipment validation, and spares replenishment",
+   "short": "재고 맞추기·주문 만들기·키팅·출고 검증·예비품 보충을 사람 손 없이 돌게 만든다.",
+   "why": "같은 부서 운영 공고가 물류 회사·세관과 조율해 핵심 부품을 제때 보내는 일을 사람이 맡는다고 적었습니다.[2] 반복되는 부분을 자동화해야 부지가 늘어도 사람 수를 같이 늘리지 않습니다.{추론}",
+   "actually": {
+    "items": [
+     "**재고 맞추기(sync)** — Warpdrive 의 숫자와 물류 회사 창고의 숫자를 매일 대조하고, 어긋나면 알린다.[1]{추론}",
+     "**주문 만들기** — 예측·재주문점에 닿으면 주문을 자동으로 만든다.[1]",
+     "**키팅(kitting)** — 한 부지 설치에 필요한 부품을 한 묶음(키트)으로 미리 모아 두는 것. 키트 목록은 부지 유형별 자재 명세서에서 나온다.{추론}",
+     "**출고 검증** — 실제 나간 물건(출고 통지)이 키트 목록과 맞는지 자동으로 비교한다.{추론}",
+     "**예비품 보충** — 지역 거점(FSL)에서 쓴 만큼 중앙 창고에서 다시 채운다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "출고 검증 — 키트 목록과 실제 출고 비교 (가상 데이터)",
+     "body": "광 모듈이 2개 모자라고, 목록에 없는 전원 장치가 1개 섞였습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "kit = {'antenna': 8, 'optic_module': 16, 'cable_kit': 8}\nasn = {'antenna': 8, 'optic_module': 14, 'cable_kit': 8, 'psu': 1}\ndiff = {p: asn.get(p, 0) - kit.get(p, 0)\n        for p in set(kit) | set(asn) if asn.get(p, 0) != kit.get(p, 0)}\nprint(sorted(diff.items()))\n# [('optic_module', -2), ('psu', 1)]"
+    }
+   ],
+   "how_far": "규칙(재주문점·키트 구성)은 운영 팀과 정하고, 개발자는 **그 규칙이 매번 같게 돌고 실패하면 사람이 알게** 만듭니다.{추론}",
+   "refs": [1, 2, 12],
+   "study": ["silver-inventory", "celery-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Refactor and scale data ingestion and delivery systems to handle increased deployment volume and geographic expansion",
+   "short": "부지 수와 나라가 늘어도 버티게 데이터 수집·전달 시스템을 다시 짜고 키운다.",
+   "why": "Starlink 는 2024년 한 해에만 미국에 인터넷 연결 지점(PoP) 6곳을 더하고 게이트웨이 위치와 계획 알고리즘을 다듬고 있다고 밝혔습니다.[6] 회사는 게이트웨이 부지를 여러 나라에서 빌려 쓴다고 투자설명서에 적었습니다.[5] 나라가 늘면 통화·시간대·세관 서류·물류 회사가 늘어납니다.{추론}",
+   "actually": {
+    "items": [
+     "**한 지역 가정 지우기** — 처음 미국용으로 짠 코드에 박힌 시간대·단위·주소 형식을 설정으로 뺀다.{추론}",
+     "**물류 회사 여럿** — 나라마다 다른 3PL 을 같은 모양으로 받는 어댑터 층을 둔다.{추론}",
+     "**양 늘리기** — 한 번에 다 읽던 작업을 바뀐 것만 읽게(증분), 순서대로 하던 것을 나눠서(병렬) 돌린다.{추론}",
+     "**같은 회사 사례** — Starlink 텔레메트리 저장소는 처음부터 수평 확장을 목표로 Kafka·HBase·Kubernetes 로 지었다고 설명했다.[4]"
+    ]
+   },
+   "how_far": "'refactor(다시 짜기)'가 적혀 있다는 것은 이미 돌아가는 시스템이 있고 그것을 키우는 일이라는 뜻입니다.[1]{추론}",
+   "refs": [1, 4, 5, 6],
+   "study": ["fde-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Create tools and dashboards to track real-time metrics on shipments, inventory, deployment timelines, and reliability",
+   "short": "배송·재고·설치 일정·신뢰성을 실시간으로 보는 도구와 현황판을 만든다.",
+   "why": "운영 공고는 대시보드와 텔레메트리로 장비 상태를 보고 수리를 이끈다고 적었습니다.[2] 현장·운영·경영진이 같은 숫자를 봐야 결정이 빨라집니다.{추론} 우대사항에 PowerBI·Grafana·Metabase 가 이름으로 올라 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**배송** — 지금 길 위에 있는 상자, 늦은 상자, 세관에 걸린 상자.{추론}",
+     "**재고** — 거점별 남은 예비품, 바닥이 가까운 품목.{추론}",
+     "**설치 일정** — 부지별 계획일 대비 실제 진행.{추론}",
+     "**신뢰성** — 장비 종류별 고장 수·평균 고장 간격.[17]"
+    ]
+   },
+   "how_far": "그림을 예쁘게 그리는 것보다 **숫자의 정의를 하나로 맞추는 일**(무엇을 '정시 도착'으로 볼지)이 먼저입니다.{추론}",
+   "refs": [1, 2, 17],
+   "study": ["grafana-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and resolve inefficiencies in material flow and logistics, developing standardized processes and key performance indicators",
+   "short": "자재·물류가 어디서 새거나 늦는지 찾아 고치고, 표준 절차와 핵심 지표(KPI)를 만든다.",
+   "why": "SpaceX 소프트웨어 팀은 엔지니어가 조립 라인 옆에 자리를 옮기고 직접 일해 보며 문제를 찾았다고 설명했습니다.[4] Starship 공급망 데이터 엔지니어 공고도 핵심 지표를 만들고 표준화하는 일을 맡깁니다.[7]",
+   "actually": {
+    "items": [
+     "**정시 배송률** — 약속일 안에 도착한 비율.{추론}",
+     "**재고 정확도** — 시스템 숫자와 실제 센 숫자가 맞는 비율.{추론}",
+     "**부품 대기 정지 시간** — 고장 난 장비가 부품을 기다린 시간.{추론}",
+     "**표준 절차** — 같은 일을 지역마다 다르게 하지 않게 단계와 책임을 적는다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "정시 배송률을 SQL 로 (가상 데이터)",
+     "body": "4건 중 정시 2건(50%), 아직 안 온 1건. 안 온 건을 분모에 넣을지부터 정해야 지표가 흔들리지 않습니다(SQLite 로 직접 돌린 출력).",
+     "lang": "sql",
+     "code": "SELECT COUNT(*) AS total,\n       SUM(delivered IS NOT NULL AND delivered <= promised) AS on_time,\n       ROUND(100.0 * SUM(delivered IS NOT NULL AND delivered <= promised) / COUNT(*), 1) AS pct,\n       SUM(delivered IS NULL) AS open\nFROM shipment;\n-- (4, 2, 50.0, 1)"
+    }
+   ],
+   "how_far": "지표 목표치는 운영 쪽이 정하고, 이 자리는 **지표를 정의하고 자동으로 계산되게** 합니다.{추론}",
+   "refs": [1, 4, 7],
+   "study": ["silver-inventory"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and monitor performance metrics for build, deployment, and ongoing maintenance/reliability of the Ground Network hardware fleet (antennas, network/optical devices",
+   "short": "안테나·네트워크·광 장비 '무리' 전체의 제작·설치·정비·신뢰성 지표를 만들고 지켜본다.",
+   "why": "게이트웨이 안테나는 모든 날씨에서 오래 버텨야 하는 정밀 장비로 설계된다고 같은 회사 설계 공고가 적었습니다.[10] 운영 공고는 엔지니어링과 함께 안테나·부지 고장의 근본 원인을 분석한다고 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**제작** — 공장에서 나온 대수, 첫 시험 합격률.{추론}",
+     "**설치** — 부지당 설치에 걸린 날.{추론}",
+     "**신뢰성** — 평균 고장 간격(MTBF), 나이에 따른 고장 확률. 고장 기록은 '아직 안 고장 난 장비'(중도 절단 자료)까지 넣어 분석해야 한다.[17]",
+     "**Starlink 다른 팀 사례** — 단말 신뢰성 팀 데이터 엔지니어는 텔레메트리·제조·재고·반품 기록으로 고장 예측 모델을 만들고 생존 분석을 쓴다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "나이 든 장비가 더 잘 고장 난다 — 와이블 분포 (가상 숫자)",
+     "body": "특성 수명 6년, 모양 1.5(시간이 갈수록 고장이 늘어나는 꼴)라면 다음 석 달 안에 고장 날 확률이 1년 된 장비 2.7%, 4년 된 장비 5.1% 입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\ndef R(t, eta, beta):\n    return math.exp(-(t / eta) ** beta)\neta, beta = 6.0, 1.5\nfor age in (1, 4):\n    p = 1 - R(age + 0.25, eta, beta) / R(age, eta, beta)\n    print(f'age {age}y next-quarter fail prob {p:.3%}')\n# age 1y next-quarter fail prob 2.669%\n# age 4y next-quarter fail prob 5.050%"
+    }
+   ],
+   "how_far": "근본 원인 분석은 엔지니어링 팀 몫이고[2], 이 자리는 **그 분석에 쓸 깨끗한 고장 기록과 지표**를 대는 쪽입니다.{추론}",
+   "refs": [2, 8, 10, 17],
+   "study": ["nist-reliability"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with cross-functional teams to translate engineering needs into system requirements and drive adoption",
+   "short": "엔지니어·운영 팀이 원하는 것을 시스템 요건으로 옮기고, 실제로 쓰게 만드는 데까지 간다.",
+   "why": "SpaceX 소프트웨어 팀 관리자들은 제품과 엔지니어링 결정이 한 지붕 아래 있어 엔지니어가 문제와 사업적 이유를 직접 정의한다고 설명했습니다.[4] 'drive adoption(정착시키기)'까지 적힌 것은 만들고 끝이 아니라는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "현장 운영자에게 지금 어떤 엑셀·메일로 일하는지 묻고 그 단계를 그린다.{추론}",
+     "가장 아픈 한 단계부터 도구로 바꾸고, 쓰는지 사용 기록으로 확인한다.{추론}",
+     "Starship 공급망 공고는 이 과정을 '정착(adoption) → 감시 → 개선'으로 적었다.[7]"
+    ]
+   },
+   "refs": [1, 4, 7]
+  },
+  {
+   "section": "task",
+   "quote": "Support emergency deployments and incident response by managing critical operational and data workflows",
+   "short": "급하게 부지를 세우거나 장애가 났을 때 부품·데이터 흐름을 붙잡고 같이 대응한다.",
+   "why": "투자설명서는 지상국 같은 핵심 인프라가 멈추면 서비스가 끊길 수 있다는 것을 위험 요인으로 적었습니다.[5] 운영 공고도 긴급 정비에 빠르게 대응하는 것을 예비품 관리의 목적으로 들었습니다.[2]",
+   "actually": {
+    "items": [
+     "가장 가까운 거점에 쓸 수 있는 부품이 있는지 바로 찾아 출고를 건다.{추론}",
+     "급한 배송이 세관·물류 회사 어디서 멈췄는지 추적한다.[2]{추론}",
+     "장애 중에 데이터 작업이 실패하면 먼저 살리고, 끝난 뒤 원인을 적는다.{추론}"
+    ]
+   },
+   "how_far": "현장 수리는 현장 기술자가 합니다.[3] 이 자리는 **부품과 데이터가 막히지 않게** 하는 쪽이고, 그래서 연장 근무·주말 근무 조건이 붙어 있습니다.[1]",
+   "refs": [1, 2, 3, 5]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in engineering, computer science, or related field",
+   "short": "공학·컴퓨터과학 등 관련 학사 학위가 필요하다.",
+   "why": "이 공고는 학위를 기본 요건으로 적었습니다.[1] 같은 회사 Starship 공급망 데이터 엔지니어 공고는 학위 대신 소프트웨어·파이프라인 실무 2년도 받는다고 적어[7], 자리마다 다릅니다.",
+   "how_far": "산업공학·경영과학(재고·물류를 배우는 전공)도 '관련 분야'로 읽힙니다.{추론}",
+   "refs": [1, 7]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in Python or SQL",
+   "short": "Python 이나 SQL 중 하나는 써 본 경험이 있어야 한다 — 실제 일은 둘 다 쓴다.",
+   "why": "기본 요건은 둘 중 하나지만[1], 업무 줄에 데이터 수집·현황판(SQL)과 예측 엔진·자동화(Python)가 모두 있습니다.[1] 같은 Starlink 신뢰성 데이터 엔지니어 공고는 Python·SQL 둘 다 '능숙'을 기본으로 적었습니다.[8]",
+   "level": {
+    "basic": "SQL: JOIN·GROUP BY·날짜 비교 / Python: 함수·딕셔너리·CSV·JSON 읽고 쓰기",
+    "work": "SQL: 윈도우 함수로 재고 이력·누적 계산, NULL 이 지표에 주는 영향 / Python: API 호출·재시도·스케줄 작업·테스트",
+    "team": "Warpdrive 의 관계형 DB(SQL Server → PostgreSQL)[4]와 3PL API 사이에서 숫자가 어긋나지 않게 대조하는 수준"
+   },
+   "how_far": "'경험'이라 최소선은 낮지만, 업무 줄 하나하나가 실무 수준을 요구합니다.{추론} 위 예제들(예비품·수요 전개·출고 검증·정시율)을 혼자 짤 수 있으면 출발선입니다.{추론}",
+   "refs": [1, 4, 8],
+   "study": ["fde-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to work extended hours or weekends to meet deployment deadlines",
+   "short": "설치 마감에 맞추려면 늦게까지·주말에도 일할 수 있어야 한다.",
+   "why": "부지 가동 날짜가 정해지면 부품·배송이 거기에 맞춰져야 하고, 장애 대응도 업무 줄에 있습니다.[1] SpaceX 의 다른 데이터 엔지니어 공고에도 같은 조건이 있습니다.[7][8]",
+   "how_far": "조건이지 협상 항목이 아닙니다.[1] 연봉제(정액) 자리라 시급직처럼 초과근무 수당이 붙는 구조인지는 공고에 없습니다.{추론}",
+   "refs": [1, 7, 8]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available to travel up to 25% to support site launches, FSL integrations, or incident response",
+   "short": "부지 개통·지역 거점(FSL) 연결·장애 대응으로 일하는 시간의 최대 25% 를 출장 다닐 수 있어야 한다.",
+   "why": "**FSL(Forward Stocking Location)** 은 고객·현장 가까이에 핵심 예비품을 두는 작은 창고입니다.[12][13] 새 거점을 시스템에 붙이려면 현장의 재고 위치·절차를 직접 봐야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "25% 는 1년 52주 중 약 13주다.{추론}",
+     "같은 부서 게이트웨이 운영 공고는 출장 10~15%, 현장 기술자 공고는 약 100% 라 이 자리는 그 사이다.[2][3]",
+     "'FSL 연결'은 새 거점의 재고를 Warpdrive·물류 회사 시스템에 위치로 등록하고 보충 규칙을 거는 일로 읽힌다.[13]{추론}"
+    ]
+   },
+   "how_far": "해외 부지도 있으니 여권·이동이 자유로워야 합니다.[5]{추론}",
+   "refs": [2, 3, 5, 12, 13]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "SpaceX 투자설명서는 사업이 미국 수출 통제법(ITAR·EAR)을 받는다고 밝힙니다.[5] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주는 것을 '수출'로 봅니다(간주 수출).[22]",
+   "actually": {
+    "items": [
+     "ITAR 의 '미국인(U.S. person)' 은 영주권자와 법이 정한 보호 대상자를 포함한다 — 시민권만이 아니다.[22]",
+     "한국 국적으로 미국 취업 비자만 있으면 보통 이 공고에는 지원할 수 없다.{추론}"
+    ]
+   },
+   "how_far": "한국에서 보는 개발자에게는 **이 줄이 가장 큰 관문**입니다.{추론} 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [1, 5, 22]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[23]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 바로 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[22]{추론}",
+   "refs": [1, 22, 23]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있습니다.[24] SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[5]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1]",
+   "refs": [1, 5, 24]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with inventory systems, logistics workflows, and/or supply chain tooling",
+   "short": "재고 시스템·물류 흐름·공급망 도구를 다뤄 본 경험 — 이 자리 일의 절반이 이 도메인이라서.",
+   "why": "업무 11줄 중 절반 넘게 재고·주문·출고·예비품 이야기입니다.[1] 공고 첫머리도 이 자리를 데이터·공급망·인프라 운영이 만나는 곳으로 소개했습니다.[1]",
+   "actually": {
+    "items": [
+     "**재고 시스템** — 품목·위치·수량·상태(가용·예약·불량)를 다루는 표.{추론}",
+     "**물류 흐름** — 출고 요청 → 집품 → 포장 → 운송 → 도착 확인.{추론}",
+     "**공급망 도구** — 재주문점·안전 재고·리드 타임(주문에서 도착까지 걸리는 시간) 계산.[16]"
+    ]
+   },
+   "how_far": "물류 회사·쇼핑몰 백엔드·제조 MES 경험도 같은 바탕입니다.{추론} 없으면 재고 교과서의 보충 방식(재주문점·주기 보충) 장만 먼저 읽어 둡니다.{추론}",
+   "refs": [1, 16],
+   "study": ["silver-inventory"]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficient in C#, C++, or Angular",
+   "short": "C#·C++·Angular 중 하나에 능숙하면 좋다 — 회사 ERP 와 내부 화면이 그 기술로 지어져서.",
+   "why": "SpaceX 소프트웨어 팀은 Warpdrive 를 C# 과 AngularJS·MS SQL 로 시작해 Angular 로 옮겨 왔다고 설명했습니다.[4] Warpdrive 옆에 서비스를 붙이거나 화면을 고치려면 그 언어를 읽어야 합니다.{추론}",
+   "how_far": "셋 중 **하나**입니다.[1] Python 으로 일하더라도 Warpdrive 쪽 C# 코드와 Angular 화면을 읽을 수 있는 정도면 협업이 쉬워집니다.{추론}",
+   "refs": [1, 4],
+   "study": ["so-spacex"]
+  },
+  {
+   "section": "preference",
+   "quote": "Basic understanding of Kubernetes concepts, including pods, services, deployments, and namespaces",
+   "short": "쿠버네티스 기본 개념(파드·서비스·디플로이먼트·네임스페이스)을 알면 좋다 — 만든 서비스를 거기에 띄워서.",
+   "why": "SpaceX 는 Starlink 텔레메트리 저장소를 Docker·Kubernetes 로 수평 확장되게 지었고, 소프트웨어 팀이 컨테이너·작은 서비스로 옮겨 가고 있다고 설명했습니다.[4]",
+   "actually": {
+    "items": [
+     "**파드(Pod)** — 컨테이너를 띄우는 가장 작은 단위.[18]",
+     "**디플로이먼트(Deployment)** — 파드를 몇 개 띄울지, 새 버전으로 어떻게 바꿀지.[18]",
+     "**서비스(Service)** — 파드 여러 개 앞에 고정 주소를 붙여 주는 것.[18]",
+     "**네임스페이스(Namespace)** — 한 클러스터를 팀·환경별로 나눈 칸.[18]"
+    ]
+   },
+   "how_far": "공고가 '기본 이해'라고 적었습니다.[1] 클러스터 운영이 아니라 **내 서비스를 배포하고 로그·상태를 볼 줄 아는** 정도입니다.{추론}",
+   "refs": [1, 4, 18],
+   "study": ["wiki-kubernetes", "k8s-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior success in delivering strong data visualizations using tools such as PowerBI, Grafana, Metabase or other real-time metrics systems",
+   "short": "PowerBI·Grafana·Metabase 같은 도구로 '보면 바로 판단되는' 현황판을 만들어 본 경험.",
+   "why": "업무 줄에 배송·재고·일정·신뢰성 실시간 현황판이 있습니다.[1] Starship 공급망 데이터 엔지니어 공고도 같은 도구 이름(Power BI·Grafana·Metabase)을 우대로 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**Grafana** — 시계열(시간에 따라 쌓이는 숫자)을 실시간으로 보고 경보를 거는 데 강하다.[21]",
+     "**Metabase·PowerBI** — SQL·표 기반으로 운영·경영진이 직접 걸러 보는 보고서.{추론}",
+     "'strong(강한)' 은 화면 수가 아니라 **한 화면이 한 결정을 돕는가**로 읽힌다.{추론}"
+    ]
+   },
+   "how_far": "도구 하나를 깊게 써 본 경험이면 됩니다(공고가 '같은 도구'를 열어 두었습니다).[1]",
+   "refs": [1, 7, 21],
+   "study": ["grafana-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building backend services using APIs (Celery, FastAPI, Django, or similar frameworks) and system-to-system data exchange in logistics and supply chain environments",
+   "short": "FastAPI·Django·Celery 같은 도구로 백엔드를 짓고, 물류 시스템끼리 데이터를 주고받게 해 본 경험.",
+   "why": "업무 줄의 'Warpdrive 와 3PL API 연동'이 바로 이 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**FastAPI·Django** — 다른 시스템이 부를 API 를 연다(재고 조회·출고 요청).[19]",
+     "**Celery** — 오래 걸리거나 정해진 시각에 도는 일을 뒤에서 처리하는 작업 큐(재고 동기화·배송 상태 받아 오기).[20]",
+     "**시스템 간 교환** — 같은 메시지가 두 번 와도 한 번만 반영(멱등성), 상대가 죽으면 다시 시도, 순서가 뒤바뀌어도 최종 상태가 맞게.{추론}"
+    ]
+   },
+   "how_far": "Python 쪽 프레임워크가 이름으로 올라온 것을 보면 이 팀의 새 서비스는 Python 으로도 짓는 것으로 읽힙니다.[1]{추론}",
+   "refs": [1, 19, 20],
+   "study": ["fastapi-docs", "celery-docs", "wiki-http"]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven track record developing custom forecasting tools and planning logic",
+   "short": "예측 도구와 계획 로직을 직접 만들어 실제로 써 본 이력.",
+   "why": "업무 줄의 '배치 계획·목표로부터 하드웨어 수요 예측 엔진'을 위한 것입니다.[1] 시중 도구로는 '부지 유형 × 자재 명세서 × 고장률' 같은 이 회사만의 계산을 바로 담기 어렵습니다.{추론}",
+   "actually": {
+    "items": [
+     "계획 수요(새 부지)와 고장 수요(설치된 장비)를 따로 계산해 더한다.[15][16]{추론}",
+     "예측이 틀린 정도를 기록하고 다음 계획에 반영한다.[14]"
+    ]
+   },
+   "how_far": "'proven(증명된)' 이라 실제로 쓰였고 효과를 숫자로 말할 수 있는 사례가 필요합니다.[1]{추론}",
+   "refs": [1, 14, 15, 16],
+   "study": ["fpp3"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of MRP/ERP, WMS, or other supply chain systems",
+   "short": "MRP·ERP·WMS 같은 공급망 시스템이 무엇을 어떻게 계산·기록하는지 알면 좋다.",
+   "why": "이 자리가 잇는 Warpdrive 가 ERP/MRP 라고 공고가 직접 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**MRP(자재 소요 계획)** — 생산·설치 계획 × 자재 명세서 − 재고 − 들어올 주문 = 더 필요한 양.[16]",
+     "**ERP** — 구매·재고·제조·재무를 한 시스템에. SpaceX 의 것은 Warpdrive 다.[4]",
+     "**WMS(창고 관리 시스템)** — 창고 안 어느 칸에 무엇이 있고 무엇을 집어 보낼지. 3PL 이 주로 갖고 있다.{추론}"
+    ]
+   },
+   "refs": [1, 4, 16],
+   "study": ["silver-inventory"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong problem-solving skills and comfort working in ambiguous environments with evolving requirements",
+   "short": "요건이 자주 바뀌고 정답이 정해지지 않은 상황에서 스스로 문제를 정의해 푸는 힘.",
+   "why": "SpaceX 소프트웨어 팀 관리자들은 엔지니어에게 문제 정의와 사업적 이유까지 맡기고 스타트업처럼 일한다고 설명했습니다.[4] Starlink 신뢰성 데이터 엔지니어 공고도 바뀌는 조건과 짧은 마감 속에서 혼자 실행하는 것을 적었습니다.[8]",
+   "how_far": "면접에서는 '요건이 바뀌었을 때 무엇을 버리고 무엇을 지켰나' 같은 실제 사례로 확인될 가능성이 큽니다.{추론}",
+   "refs": [4, 8]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and cross-functional program management skills",
+   "short": "여러 팀(엔지니어링·운영·물류·공장)을 엮어 일정을 끌고 가는 소통·관리 능력.",
+   "why": "업무 줄에 여러 팀과 요건을 정하고 정착시키는 일, 장애 대응이 있습니다.[1] 같은 부서 운영 공고는 물류 회사·세관·지역 파트너와 조율한다고 적었습니다.[2]",
+   "how_far": "프로젝트 관리 자격보다 **누가 무엇을 언제까지 하는지 글로 남기고 끝까지 챙긴** 경험이 중요합니다.{추론}",
+   "refs": [1, 2]
+  }
+ ],
+ "fit": {
+  "good": [
+   "코드로 현실의 물건(안테나·부품·상자)이 움직이는 걸 보고 싶은 사람",
+   "백엔드·데이터·운영을 나누지 않고 끝까지 책임지는 걸 좋아하는 사람[1][4]",
+   "재고·확률·예측 같은 숫자 문제를 즐기는 사람"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][22]",
+   "연장·주말 근무와 최대 25% 출장이 조건이다[1]",
+   "회사 자체 ERP(Warpdrive)는 밖에서 배울 수 없어 입사 뒤 익혀야 한다[4]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "안테나 400대, 연간 고장률 3%, 보충 21일이면 지역 거점에 예비품을 몇 개 두겠어요? 목표 가용성이 99% 로 오르면?",
+   "a": "업무 2번째 줄의 예비품 계산.[2][17]"
+  },
+  {
+   "q": "Warpdrive 와 물류 회사의 재고 숫자가 다르면 어느 쪽을 믿고, 어떻게 맞추겠어요?",
+   "a": "재고 동기화·출고 검증 자동화 줄.[1]"
+  },
+  {
+   "q": "물류 회사 API 가 같은 '출고 완료'를 두 번 보내면 무슨 일이 생기고, 어떻게 막나요?",
+   "a": "시스템 간 데이터 교환 우대 줄.[1]"
+  },
+  {
+   "q": "대부분 0 이고 가끔 1~2개 나오는 예비품 수요를 어떻게 예측하겠어요?",
+   "a": "띄엄띄엄 나오는 수요와 Croston 방식.[15]"
+  },
+  {
+   "q": "'정시 배송률' 지표를 정의해 보세요. 아직 안 온 건은 어떻게 셉니까?",
+   "a": "KPI 표준화 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Data Engineer, Ground Network Engineering (Gateway)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8784022002",
+   "kind": "posting",
+   "date": "2026-12-10 확인",
+   "note": "그린하우스 원문(영문). Redmond, WA · 하이브리드. 업무 11줄·기본 자격·우대 9줄·출장 25%·Level 1~2 연봉 범위·복리후생·레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Gateway Operations Specialist (Starlink)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8959486002",
+   "kind": "posting",
+   "date": "2026-11-24 게시",
+   "note": "같은 부서(Starlink Ground Network Engineering), 레드먼드 — 게이트웨이 = 위성과 인터넷 백본을 잇는 지점, 지역 예비품 전략·재고 계획·물류 회사·세관 조율, 대시보드·텔레메트리로 장비 상태 감시, 근본 원인 분석, 출장 10~15%"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Ground Network Specialist (Starlink)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8959476002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 부서 현장직 — 지상 장비 설치·고장 수리, 광 회선 진단, 출장 약 100%"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX Application Software 팀 관리자 세 명 인터뷰 — Warp Drive(자체 ERP: 공급망·제조·재무·재고), AngularJS·C#·MS SQL → Angular·컨테이너·PostgreSQL, Starlink 제조 시스템은 ActiveMQ 로 분리, 텔레메트리 저장소는 Kafka·HBase·Kubernetes, 엔지니어가 조립 라인에서 일해 봄"
+  },
+  {
+   "n": 5,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "가입자 약 1,030만·164개 시장(2026-03) · 게이트웨이 부지 임대 · 지상국 중단 위험 · ITAR/EAR · 정부 계약"
+  },
+  {
+   "n": 6,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "게이트웨이→PoP 지상 구간, 2024년 미국 PoP 6곳 추가, 게이트웨이 위치·계획 알고리즘 최적화, 게이트웨이 소프트웨어 75번 배포"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX Careers · Data Engineer (Starship)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8938027002",
+   "kind": "posting",
+   "note": "Starship 공급망 Data and Operations Engineering 팀 — 자동화·파이프라인을 끝까지 맡음, 중앙 소프트웨어 팀과 협업, 핵심 지표 표준화, Power BI·Grafana·Metabase·Airflow 우대"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Data Engineer, Hardware Reliability (Starlink)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8957339002",
+   "kind": "posting",
+   "note": "Starlink 단말 신뢰성 — 텔레메트리·제조·재고·반품 데이터로 고장 예측, Python·SQL 능숙, 생존 분석, 연장 근무"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · Avionics Development Technician",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8748902002",
+   "kind": "posting",
+   "note": "현장 기술자 공고의 우대사항에 'Warpdrive 능숙'"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · Mechanical Design Engineer, Gateways (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8947952002",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "게이트웨이 = 지상에서 위성으로 인터넷을 보내는 지상국 안테나, 정밀·저가·모든 기후·장기 신뢰성, 사내 생산 라인"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX Careers · Sr. Gateway Site Development Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577318002",
+   "kind": "posting",
+   "date": "2026-06-04",
+   "note": "게이트웨이 = Starlink 망의 백홀 안테나, 세계 곳곳에 부지를 짓는다"
+  },
+  {
+   "n": 12,
+   "title": "Park Place Technologies · What Are Forward Stocking Locations?",
+   "url": "https://www.parkplacetechnologies.com/blog/what-are-forward-stocking-locations/",
+   "kind": "reference",
+   "note": "FSL = 고객·현장 가까이 자주 고장 나는 부품을 둔 작은 창고 — 업계 일반 정의, SpaceX 자료 아님"
+  },
+  {
+   "n": 13,
+   "title": "Oracle Service Logistics · How Do We Use Stocking Locations",
+   "url": "https://docs.oracle.com/en/cloud/saas/service-logistics/25a/fasgs/how-do-we-use-stocking-locations.html",
+   "kind": "reference",
+   "note": "중앙 창고 → 현장 거점 재고 위치로 부품을 보내는 방식 — 다른 회사 제품 문서"
+  },
+  {
+   "n": 14,
+   "title": "Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "Hyndman · Athanasopoulos, 무료 온라인 — 예측 방법과 예측 정확도 평가"
+  },
+  {
+   "n": 15,
+   "title": "Shenstone & Hyndman (2005) · Stochastic models underlying Croston's method for intermittent demand forecasting",
+   "url": "https://econpapers.repec.org/RePEc:jof:jforec:v:24:y:2005:i:6:p:389-402",
+   "kind": "reference",
+   "note": "Journal of Forecasting 24(6) — 띄엄띄엄 나오는 수요의 Croston 방식(크기와 간격을 따로 추정)"
+  },
+  {
+   "n": 16,
+   "title": "Wikipedia · Material requirements planning",
+   "url": "https://en.wikipedia.org/wiki/Material_requirements_planning",
+   "kind": "reference",
+   "note": "계획 × 자재 명세서 − 재고 − 입고 예정 = 순소요량"
+  },
+  {
+   "n": 17,
+   "title": "NIST/SEMATECH e-Handbook · Chapter 8 Assessing Product Reliability",
+   "url": "https://www.itl.nist.gov/div898/handbook/apr/apr.htm",
+   "kind": "reference",
+   "note": "지수·와이블 수명 모델, 중도 절단 자료 분석"
+  },
+  {
+   "n": 18,
+   "title": "Kubernetes 문서 · Concepts",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "kind": "reference",
+   "note": "파드·디플로이먼트·서비스·네임스페이스 정의"
+  },
+  {
+   "n": 19,
+   "title": "FastAPI 공식 문서",
+   "url": "https://fastapi.tiangolo.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Celery 공식 문서",
+   "url": "https://docs.celeryq.dev/en/stable/",
+   "kind": "reference",
+   "note": "분산 작업 큐 — 비동기·예약 작업"
+  },
+  {
+   "n": 21,
+   "title": "Grafana 공식 문서",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference",
+   "note": "시계열 대시보드·경보"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인·외국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 25,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 26,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX Careers · Network Engineer (Starlink Community Gateway)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927070002",
+   "kind": "posting",
+   "date": "2026-11-02 게시",
+   "note": "레드먼드 · 연 $125,000~$200,000(등급 둘)"
+  }
+ ],
+ "caveat": "SpaceX 는 지상망 공급망 시스템의 내부 구조(Warpdrive 의 지금 모습, 예측 모델, 예비품 규칙, 쓰는 물류 회사)를 공개하지 않았습니다. 회사 근거는 이 공고·같은 부서와 같은 직무의 다른 공고·투자설명서·Starlink 지연 문서·2021년 소프트웨어 팀 인터뷰뿐이라 지금은 달라졌을 수 있습니다. 예비품·수요·신뢰성 계산은 업계 일반 방법(재고 이론·MRP·신뢰성 통계)으로 '보통 이런 것'을 보였고 예제 숫자는 모두 가상입니다. 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "so-spacex",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "이 자리가 잇는 Warpdrive 가 어떤 시스템이고 왜 C#·Angular 가 우대인지, 이 회사 소프트웨어 팀이 일을 어떻게 맡는지 회사 사람 말로 본다. 지원 전에 꼭 읽을 글."
+  },
+  {
+   "id": "fde-ko",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수집·저장·변환·전달·오케스트레이션까지 데이터 엔지니어링 전체 흐름. 업무의 '수집·전달 시스템 키우기'와 '흐름 전체 소유'를 설명할 말을 준다."
+  },
+  {
+   "id": "silver-inventory",
+   "title": "Inventory and Production Management in Supply Chains (4판)",
+   "by": "Edward A. Silver · David F. Pyke · Douglas J. Thomas · CRC Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.routledge.com/Inventory-and-Production-Management-in-Supply-Chains/Silver-Pyke-Thomas/p/book/9781466558618",
+   "why": "보충 방식·안전 재고·여러 거점 재고·MRP 를 한 권에. 예비품 보충·주문 자동화·재고 지표 줄의 계산 근거. 필요한 장만 골라 읽는다."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://otexts.com/fpp3/",
+   "why": "무료 온라인 예측 교과서. 시계열 예측과 정확도 평가 — 수요 예측 엔진·'직접 만든 예측 도구' 우대 줄을 위해."
+  },
+  {
+   "id": "nist-reliability",
+   "title": "NIST/SEMATECH e-Handbook · Assessing Product Reliability",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.itl.nist.gov/div898/handbook/apr/apr.htm",
+   "why": "와이블·지수 수명 모델과 아직 안 고장 난 장비까지 넣는 분석법. 고장 예측·장비 무리 신뢰성 지표 줄의 기초."
+  },
+  {
+   "id": "fastapi-docs",
+   "title": "FastAPI 공식 문서",
+   "by": "FastAPI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://fastapi.tiangolo.com/",
+   "why": "재고 조회·출고 요청 같은 API 를 Python 으로 빠르게 여는 법. 백엔드 서비스 우대 줄."
+  },
+  {
+   "id": "celery-docs",
+   "title": "Celery 공식 문서",
+   "by": "Celery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.celeryq.dev/en/stable/",
+   "why": "재고 동기화·배송 상태 받아 오기처럼 뒤에서·정해진 시각에 도는 작업과 재시도. 자동화 줄."
+  },
+  {
+   "id": "grafana-docs",
+   "title": "Grafana 공식 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "why": "실시간 현황판과 경보. 배송·재고·신뢰성 현황판 줄."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 문서 · Concepts",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "why": "파드·서비스·디플로이먼트·네임스페이스의 정확한 정의 — 공고가 이름으로 든 네 개념."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "우리 사이트의 책. kubectl 출력을 읽으며 파드·디플로이먼트·서비스를 손으로 띄워 본다 — '기본 이해' 수준을 채우기에 맞다."
+  },
+  {
+   "id": "wiki-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/http-basic",
+   "why": "우리 사이트의 책. 물류 회사 API 연동에서 매일 보는 메서드·상태 코드·재시도의 바탕."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 회사와 이 일을 이해하기",
+   "time": "1주",
+   "goal": "게이트웨이·FSL·Warpdrive·3PL 이 무엇이고 서로 어떻게 이어지는지 그림 한 장으로 설명할 수 있다.",
+   "resources": ["so-spacex", "fde-ko"],
+   "task": "위 풀이의 '게이트웨이 부지 하나가 서기까지' 흐름에 단계마다 필요한 표(계획·재고·주문·배송)와 그 표를 가진 시스템을 적어 넣는다."
+  },
+  {
+   "title": "재고와 예비품 계산",
+   "time": "2~3주",
+   "goal": "재주문점·안전 재고·예비품 수를 작은 숫자로 계산하고 코드로 옮길 수 있다.",
+   "resources": ["silver-inventory", "nist-reliability"],
+   "task": "가상 장비 1,000대(설치일·종류)와 고장 기록으로 거점 세 곳의 예비품 수를 정하는 Python 스크립트를 만든다. 목표 가용성 95%·99% 로 바꿔 비교한다."
+  },
+  {
+   "title": "수요 예측",
+   "time": "2~3주",
+   "goal": "계획 수요(MRP 전개)와 띄엄띄엄 나오는 고장 수요를 따로 예측하고 정확도를 잴 수 있다.",
+   "resources": ["fpp3", "silver-inventory"],
+   "task": "가상 배치 계획 12개월 × 부지 유형 3개 × 자재 명세서로 월별 필요량을 펼치고, 고장 수요는 지난 기록의 단순 평균과 Croston 방식으로 각각 예측해 오차를 비교한다."
+  },
+  {
+   "title": "시스템 잇기와 자동화",
+   "time": "3~4주",
+   "goal": "가짜 ERP·가짜 물류 회사 API 사이에서 주문·출고·검증이 자동으로 돌고, 같은 메시지가 두 번 와도 숫자가 틀리지 않는다.",
+   "resources": ["fastapi-docs", "celery-docs", "wiki-http"],
+   "task": "FastAPI 로 '가짜 3PL'(출고 요청 받기·상태 웹훅 보내기)과 '가짜 재고 서비스'를 만들고, Celery 로 매시간 재고 대조 작업을 건다. 같은 웹훅을 두 번 보내도 재고가 한 번만 줄어드는지 테스트한다."
+  },
+  {
+   "title": "띄우고 보여 주기",
+   "time": "1~2주",
+   "goal": "만든 서비스를 쿠버네티스에 띄우고 배송·재고 현황판을 만든다.",
+   "resources": ["wiki-kubernetes", "k8s-docs", "grafana-docs"],
+   "task": "4단계 서비스를 로컬 쿠버네티스(kind·minikube)에 디플로이먼트·서비스로 올리고, 정시 배송률·거점별 남은 예비품을 Grafana 현황판 하나에 그린다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 1 연 $125,000~$165,000**, **Level 2 연 $145,000~$200,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 등급 [1]"
+   },
+   {
+    "label": "같은 회사 Network Engineer (Starlink Community Gateway) · 레드먼드",
+    "value": "연 $125,000 ~ $200,000 (등급 둘)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 레드먼드 게이트웨이 쪽 엔지니어 공고 [27]"
+   },
+   {
+    "label": "같은 부서 Gateway Operations Specialist · 레드먼드",
+    "value": "시간당 $34 ~ $51 (등급 셋)",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 부서의 시급제 운영직 — 비교용 [2]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 '있다'고 적었다 [1]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[26] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[5]"
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강 보험", "detail": "의료·안과·치과"},
+   {"name": "퇴직 연금", "detail": "401(k)"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "육아", "detail": "유급 육아 휴가"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가"},
+   {"name": "주식", "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"},
+   {"name": "통근 셔틀", "detail": "시애틀 일부 지점 ↔ 레드먼드 사무실 왕복, 월~금"},
+   {"name": "그 밖", "detail": "재량 보너스, 각종 할인·혜택"}
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12 확인) [1]. 받을 수 '있다'로 적힌 항목은 직급·조건에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀에서 회사 셔틀로 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA'(하이브리드)다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [25]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
