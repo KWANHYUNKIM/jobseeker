@@ -1,0 +1,919 @@
+{
+ "id": "mongodb-atlas-clusters-workload-management-se3",
+ "company": "MongoDB",
+ "role": "Software Engineer 3, Atlas Clusters Workload Management (클러스터 자동 확장·용량 관리 백엔드)",
+ "team": "Atlas Clusters 조직 · Workload Management 팀 · 뉴욕(사무실 또는 하이브리드)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8367902"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB Atlas(회사의 클라우드 데이터베이스 서비스) 고객 클러스터가 **AWS·Azure·GCP 위에서 알맞은 크기로 돌게** 하는 소프트웨어를 만드는 팀입니다.[1] 공고는 자동 확장 알고리즘 고도화, 클라우드 용량에 맞춘 자원 조절, 전체 서버(fleet) 관측 자동화, 서버 팀과의 공동 설계를 적었습니다.[1]",
+  "env": "공고의 언어·도구는 Java·C#·Go 같은 컴파일 언어 백엔드와 React·TypeScript·Kubernetes 입니다.[1] 회사 발표에 따르면 Atlas 는 약 16만 클러스터·50만 대 넘는 서버의 분 단위 기록을 데이터 창고에 쌓아 두고, 2025-11 부터 **예측 자동 확장**(머신러닝으로 몰림을 미리 보고 먼저 키우기)을 내보냈습니다.[4][5][7]",
+  "oneline": "'DB 를 쓰는 개발자'가 아니라 **수만 고객 DB 의 크기를 언제·얼마나 바꿀지 정하는 제어 시스템**을 만드는 3년 차 이상 백엔드. 규칙 하나가 수많은 고객의 성능과 요금을 같이 움직입니다.{추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and design new features for MongoDB Atlas",
+   "short": "Atlas 의 자동 확장·과부하 보호 같은 '클러스터 크기 관리' 기능을 새로 설계하고 만드는 일.",
+   "why": "이 팀은 Atlas 클러스터 인프라를 관리하는 소프트웨어로 '가장 좋은 관리형 DB 성능'을 내는 것이 목표라고 공고에 적었습니다.[1] 같은 팀 설명을 쓴 지난 공고(팀 이름이 Atlas Clusters Performance 이던 때)도 자동 확장 알고리즘과 전체 서버 관측을 적었습니다.[2][3]",
+   "actually": {
+    "intro": "최근 Atlas 에 나온 '크기 관리' 기능들입니다. 이 팀이 어느 것을 맡았는지는 공개되지 않았습니다.",
+    "items": [
+     "**예측 자동 확장** — 지난 4주 기록에서 시간·일·주 단위 반복을 찾아, 몰리기 전에 최대 두 티어(서버 등급)까지 먼저 올린다. 올리기만 하고 내리기는 기존 반응형 규칙이 한다.[8]",
+     "**반응형 규칙** — M30 이상은 CPU 나 메모리가 10분 동안 90% 를 넘거나 1시간 동안 75% 를 넘으면 한 단계 올린다.[8]",
+     "**샤드별 따로 확장** — 샤드(데이터를 나눠 맡은 묶음)마다 따로 커지되, 가장 작은 샤드가 가장 큰 샤드보다 두 티어 넘게 작아지지 않게 한다.[8]",
+     "**밀린 요청 신호** — 서버 9.0 의 과부하 보호(IWM)가 요청을 줄 세우면, 10분 내내 줄이 있었을 때 확장한다.[8][12]",
+     "**기록 남기기** — 확장할 때마다 어떤 지표가 어느 기준을 넘었는지, 반응형인지 예측형인지를 활동 기록에 남긴다.[10]"
+    ]
+   },
+   "how_far": "새 기능의 목표는 제품 쪽과 같이 정하고, 개발자는 **규칙을 코드로 옮기고 수많은 클러스터에서 안전하게 켜는 것**까지 맡습니다 {추론}. 3년 차 자리라 한 기능을 설계부터 운영까지 끝내는 수준이 기준입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    8,
+    10,
+    12
+   ],
+   "study": [
+    "mdb-autoscale-docs",
+    "mdb-predictive-blog"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to and lead complex technical projects",
+   "short": "여러 팀이 걸린 큰 작업에 참여하고, 일부는 직접 이끄는 일.",
+   "why": "이 팀의 일은 서버 팀과 같이 '아주 큰 규모의 새 시스템'을 설계하는 것까지 들어 있습니다.[1] 예측 자동 확장도 2023년 실험 → 2025-11 단계적 출시 → 전체 대상 확대로 몇 해에 걸친 프로젝트였습니다.[5][7]",
+   "actually": {
+    "intro": "예측 자동 확장 프로젝트가 어떤 조각으로 이뤄졌는지입니다(회사 발표).",
+    "items": [
+     "**예측기** — 클러스터마다 다가올 수요(초당 쿼리·연결 수·스캔한 문서 수)를 예측한다. 긴 기록은 MSTL(추세·일 주기·주 주기를 떼어 내는 분해)로, 최근 1~2시간은 추세 잇기로.[4][5] MSTL 은 공개 교재·라이브러리로 직접 해 볼 수 있다.[18][19]",
+     "**추정기** — 그 수요가 어떤 티어에서 CPU 몇 % 가 될지 계산한다. 2,500만 개 표본으로 학습했다.[4][5]",
+     "**계획기** — 예상 CPU 가 75% 를 넘지 않는 가장 싼 티어를 고른다.[4][5]",
+     "**출시 단계** — 처음엔 올리기만 하는 보수적인 판으로 내보냈다.[5][7]"
+    ]
+   },
+   "how_far": "공고의 12개월 기준은 '새 기능을 설계하고 개발을 이끄는' 것입니다.[1] 처음부터 큰 프로젝트를 이끌 필요는 없고, 6개월 안에 큰 프로젝트에 기여하는 것이 단계입니다.[1]",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    18,
+    19
+   ],
+   "study": [
+    "nyc-talk",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with product and design teams, considering the user’s perspective while building technical solutions",
+   "short": "확장 규칙이 고객 화면·요금·알림에서 어떻게 보일지까지 생각해 PM·디자인과 같이 만드는 일.",
+   "why": "자동 확장은 고객의 요금과 성능을 직접 바꿉니다. 고객은 확장 범위(최소·최대 티어)를 직접 정하고, 확장 이벤트를 알림과 활동 기록으로 봅니다.[8][10]",
+   "actually": {
+    "intro": "고객 쪽에서 보이는 결정들입니다.",
+    "items": [
+     "**기본값** — 화면에서 만든 클러스터는 자동 확장이 기본으로 켜지고, 최대 범위 기본값은 지금보다 한 티어 위다. API 로 만들면 직접 켜야 한다.[8][9]",
+     "**설명 가능성** — 활동 기록에 넘은 지표와 기준, 반응형·예측형 여부를 보여 준다.[10]",
+     "**설정 도구** — Terraform·API 에서 '고객이 적은 크기'와 '지금 실제 크기'를 따로 보여 주는 필드가 있다.[10]",
+     "**말로 설명하기** — 제품 발표 글은 월요일 아침 로그인 몰림·밤 분석 작업을 예로 들었다.[6]"
+    ]
+   },
+   "how_far": "화면을 그리는 것은 디자인 팀이지만, '고객이 왜 갑자기 커졌는지 알 수 있나'를 따지는 것은 개발자 몫입니다 {추론}.",
+   "refs": [
+    6,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "mdb-autoscale-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with customers and support engineers to fix issues",
+   "short": "'왜 갑자기 커졌나/왜 안 커졌나' 같은 고객 문제를 지원 엔지니어와 같이 원인까지 찾아 고치는 일.",
+   "why": "확장은 고객 요금과 성능에 바로 닿아, 문서에도 '이상하게 커졌으면 지원팀에 연락하라'는 안내가 있습니다.[8]",
+   "actually": {
+    "intro": "공식 문서에 적힌, 고객이 겪을 만한 상황입니다.",
+    "items": [
+     "**CPU 가 낮아 보이는데 커졌다** — 문서가 이 경우 지원팀에 연락하라고 따로 적어 두었다.[8]",
+     "**대량 입력이 확장보다 빠르다** — 문서는 대량 적재 전에 미리 키우라고 권한다.[8]",
+     "**내려가지 않는다** — 최근 24시간 안에 내림·재시작이 있었거나, 낮은 티어의 예상 메모리가 60% 를 넘으면 내리지 않는다.[8]",
+     "**요청이 거절된다** — 과부하 보호의 '부하 버리기'를 켜면 넘친 요청이 오류(SystemOverloadedError 표시)로 돌아간다.[12][13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "내릴 수 있나? — 낮은 티어의 예상 메모리(문서의 식, 가상 숫자)",
+     "body": "문서의 식: (지금 쓰는 메모리 − 지금 캐시 + 새 티어 최대 캐시의 80%) ÷ 새 티어 RAM 이 60% 보다 작아야 내린다.[8] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "def projected_mem(used_gb, cache_now_gb, new_cache_max_gb, new_ram_gb):\n    return (used_gb - cache_now_gb + 0.8 * new_cache_max_gb) / new_ram_gb * 100\n\n# 가상: RAM 16GB 에서 12GB 사용(캐시 7GB) → RAM 8GB·캐시 최대 3.5GB 티어로?\np = projected_mem(12, 7, 3.5, 8)\nprint(f\"{p:.1f}%\", \"내림 가능\" if p < 60 else \"내리지 않음\")  # 97.5% 내리지 않음\np = projected_mem(8, 7, 3.5, 8)\nprint(f\"{p:.1f}%\", \"내림 가능\" if p < 60 else \"내리지 않음\")   # 47.5% 내림 가능"
+    }
+   ],
+   "how_far": "고객과 직접 이야기하기보다 **지원 엔지니어가 올린 사례를 기록·지표로 재현하고 고치는 것**이 중심입니다 {추론}. 공고 3개월 기준에 '팀과 같이 어려운 문제 풀기'가 들어 있습니다.[1]",
+   "refs": [
+    1,
+    8,
+    12,
+    13
+   ],
+   "study": [
+    "mdb-autoscale-docs",
+    "mdb-iwm-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with team members to develop our codebase, best practices, and design principles",
+   "short": "팀의 코드·리뷰 기준·설계 원칙을 같이 다듬는 일.",
+   "why": "확장 규칙은 수많은 클러스터에 한꺼번에 적용되므로, 기준이 흔들리면 실수의 범위가 큽니다 {추론}. 회사 가치에도 '함께 만들기(Build Together)'가 있습니다.[22]",
+   "actually": {
+    "intro": "이 팀 맥락에서 보통 맞추는 원칙들입니다 {추론}.",
+    "items": [
+     "**보수적으로 시작** — 예측 확장도 첫 판은 올리기만 하고 내리기는 기존 규칙에 맡겼다.[5]",
+     "**자신 없으면 쓰지 않기** — 예측기가 최근 오차를 스스로 채점해 자신 없는 예측은 버린다.[4][5]",
+     "**서로 부딪히지 않게** — 한 시간 안에 예측 확장이 예정돼 있으면 반응형 내림을 건너뛴다.[8]",
+     "**설계 문서** — 목표·대안·맞바꿈을 글로 남기고 리뷰한다.[20]"
+    ]
+   },
+   "how_far": "3년 차는 정해진 원칙을 따르면서, 겪은 사고를 근거로 원칙을 하나씩 고쳐 넣는 수준이면 됩니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    8,
+    20,
+    22
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Learn from and mentor other team members",
+   "short": "선배에게 배우고, 후배·새 팀원에게는 알려 주는 중간 역할.",
+   "why": "Software Engineer 3 는 혼자 기능을 끝내는 단계이고, 공고의 12개월 기준이 '시스템 일부의 전문가'가 되는 것입니다.[1] 전문가가 되면 그 부분을 남에게 설명하는 일이 따라옵니다 {추론}.",
+   "how_far": "공식 멘토 역할보다 코드 리뷰·설계 리뷰에서 이유를 설명하고, 새 팀원의 첫 작업을 옆에서 돕는 정도입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "We’re looking for someone who",
+   "short": "여기부터 자격요건 — 경력 3년·컴파일 언어 분산 백엔드·웹 전체·클라우드·기능 출시 경험.",
+   "why": "공고는 자격요건을 따로 칸으로 나누지 않고 이 문장 아래에 이어 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Has at least 3 years of professional software development experience",
+   "short": "실무 개발 경력 3년 이상 — 운영 서비스를 고쳐 본 기간.",
+   "why": "회사가 정한 Software Engineer 3 직급의 문턱입니다.[1] 같은 팀 이름을 쓴 리드 엔지니어 공고는 6년 이상을 요구했습니다.[3]",
+   "how_far": "연수보다 **운영 중인 시스템을 바꿔 본 경험**이 중요합니다 — 3·6·12개월 기준이 모두 운영 코드 기준입니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Is skilled at writing large-scale, distributed backend systems in a compiled language (Java, C#, Go, etc.)",
+   "short": "Java·C#·Go 같은 컴파일 언어로 여러 서버에 걸친 큰 백엔드를 짜 본 사람.",
+   "why": "확장 결정은 수만 클러스터의 지표를 계속 읽고, 클라우드에 서버를 바꾸라고 명령하고, 결과를 확인하는 분산 작업입니다.[4][8] 공고 기술 목록이 Java·C#·Go 입니다.[1]",
+   "level": {
+    "basic": "언어 하나로 동시성(스레드·고루틴)·재시도·시간 제한을 다룬다",
+    "work": "작업 큐·상태 기계(진행 중·완료·실패)·멱등(두 번 해도 같은 결과)한 명령 설계",
+    "team": "한 클러스터의 확장이 15분 걸리는 동안 다른 변경과 겹치지 않게 하기, 수많은 클러스터 동시 판단"
+   },
+   "actually": {
+    "intro": "확장 한 번이 실제로 거치는 단계입니다(회사 발표).",
+    "items": [
+     "**보조 서버부터** — 보조 노드 하나를 빼고, 네트워크 디스크를 떼고, 다른 크기로 다시 띄우고, 디스크를 다시 붙인다.[4]",
+     "**따라잡기 대기** — 새 크기의 노드가 밀린 쓰기를 다 따라잡을 때까지 기다린다.[4]",
+     "**주 서버는 마지막** — 다른 보조 노드도 같은 순서로 바꾼 뒤 주 노드를 넘겨주고 바꾼다. 세 노드 전체가 약 15분 걸린다.[4]",
+     "**한 번에 하나** — 노드를 하나씩 바꾸고 주 노드를 유지해 멈춤 없이 진행한다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예측 → 추정 → 계획을 작게(가상 숫자)",
+     "body": "발표의 세 부품을 아주 작게 옮긴 것입니다.[4] 확장이 15분 걸리니 한 칸 먼저 바꾸고, 예상 CPU 75% 이하인 가장 싼 티어를 고릅니다. 마지막 줄은 넘친 뒤에야 한 칸 올리는 방식이었다면 45·60분 칸에 M30 이 받았을 예상 CPU 입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "TIERS = [(\"M30\", 4000), (\"M40\", 8000), (\"M50\", 16000)]  # 가상: CPU 100% 가 되는 초당 쿼리\nTARGET, LEAD = 75, 1   # 예상 CPU 75% 이하, 확장 15분 = 한 칸 먼저\n\ndef cpu(qps, cap):            # 추정기\n    return qps / cap * 100\n\ndef plan(forecast):           # 계획기\n    out = []\n    for t in range(len(forecast)):\n        need = max(forecast[t:t + LEAD + 1])\n        out.append(next(n for n, cap in TIERS if cpu(need, cap) <= TARGET))\n    return out\n\nforecast = [2000, 2200, 2500, 4500, 9000, 9500, 5000, 2500]  # 15분 칸 예측\nprint(plan(forecast))\n# ['M30', 'M30', 'M40', 'M50', 'M50', 'M50', 'M40', 'M30']\nprint([f\"{cpu(q, 4000):.0f}%\" for q in forecast[3:5]])\n# ['112%', '225%']"
+    }
+   ],
+   "how_far": "알고리즘보다 **멈추면 다시 이어 갈 수 있는 긴 작업**을 짜는 능력이 중심입니다 {추론}. 예측 모델 자체는 데이터 과학자와 같이 만들었습니다.[4]",
+   "refs": [
+    1,
+    4,
+    8
+   ],
+   "study": [
+    "ddia-ko",
+    "dev-java",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Is comfortable working across the stack of a modern web application (e.g. React, TypeScript, Kubernetes)",
+   "short": "백엔드만이 아니라 Atlas 화면(React·TypeScript)과 배포 바닥(Kubernetes)도 손댈 수 있는 사람.",
+   "why": "자동 확장 설정·범위·이벤트는 Atlas 화면과 API 에서 고객이 직접 다룹니다.[8][10] 그래서 기능 하나가 화면까지 이어집니다 {추론}.",
+   "actually": {
+    "intro": "이 팀 기능이 닿는 화면들입니다.",
+    "items": [
+     "**클러스터 설정 화면** — 자동 확장 켜기, 최소·최대 티어 고르기.[8]",
+     "**활동 기록·알림** — 확장 이벤트와 그 이유.[10]",
+     "**지표 화면** — 과부하 보호가 줄 세운·거절한 요청 수.[12]"
+    ]
+   },
+   "how_far": "'e.g.'라 세 가지를 모두 깊게 알 필요는 없습니다.[1] 백엔드 개발자가 화면 작은 수정은 직접 내고, Kubernetes 위 서비스 배포를 이해하는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    10,
+    12
+   ],
+   "study": [
+    "react-learn",
+    "wiki-k8s"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Has experience with at least one major cloud provider technology (AWS, Azure, GCP)",
+   "short": "AWS·Azure·GCP 중 하나 이상에서 서버·디스크·네트워크를 다뤄 본 경험.",
+   "why": "Atlas 는 고객이 고른 크기의 서버를 세 클라우드에서 빌려 돌리고, 티어마다 각 클라우드의 정해진 서버 종류가 대응합니다.[4] 공고의 '클라우드 용량에 맞춰 자원을 조절한다'가 이 바닥 위의 일입니다.[1]",
+   "actually": {
+    "intro": "확장에서 클라우드가 닿는 곳입니다.",
+    "items": [
+     "**서버 종류 바꾸기** — 네트워크 디스크를 떼었다 붙여 데이터를 다시 받지 않는다.[4]",
+     "**클라우드마다 다름** — 작은 티어의 CPU 판단에 AWS 는 CPU 빼앗김(steal), Azure 는 softIRQ 지표를 쓴다.[8]",
+     "**디스크 늘리기** — 데이터 노드 디스크 사용이 90% 에 가까워지면 용량을 키운다.[9]",
+     "**클라우드의 같은 기능** — AWS 도 과거 부하로 서버 수를 미리 늘리는 예측 확장을 내놓았다. Atlas 는 서버 수가 아니라 서버 크기를 바꾼다는 점이 다르다.[17][4]",
+     "**용량 부족** — 발표 질의응답에서는 흔한 서버 종류를 써서 클라우드 재고가 모자란 일은 들어 보지 못했다고 답했다(2024).[4]"
+    ]
+   },
+   "how_far": "'하나 이상'이라 세 곳 모두 알 필요는 없습니다.[1] 한 클라우드에서 서버 종류·디스크·네트워크의 차이를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    8,
+    9,
+    17
+   ],
+   "study": [
+    "aws-predictive"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Has led the launch of a new feature and maintained it in production",
+   "short": "새 기능을 직접 이끌어 내보내고, 그 뒤 운영까지 책임져 본 경험.",
+   "why": "예측 자동 확장은 일부 클러스터부터 단계적으로 켜고 몇 달에 걸쳐 넓혔습니다.[7] 이런 기능은 켠 뒤의 운영이 출시만큼 깁니다 {추론}.",
+   "actually": {
+    "intro": "회사가 실제로 한 출시 방식입니다.",
+    "items": [
+     "**일부부터** — 2025-11-03 일부 기존 클러스터부터 켜고 몇 달에 걸쳐 넓혔다.[7]",
+     "**자격 조건** — M30 이상, 2주 넘는 기록, NVMe 아닌 클러스터만.[8]",
+     "**되돌아갈 길** — 예측이 못 맞히는 몰림은 반응형이 받는다.[6][8]"
+    ]
+   },
+   "how_far": "면접에서는 '무엇을 냈나'보다 **켠 뒤에 무엇을 보고 무엇을 고쳤나**를 이야기할 수 있어야 합니다 {추론}.",
+   "refs": [
+    6,
+    7,
+    8
+   ],
+   "study": [
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Is eager to solve tough problems",
+   "short": "답이 정해지지 않은 어려운 문제를 피하지 않는 사람.",
+   "why": "회사 발표는 고객 데이터와 쿼리를 볼 수 없는 채로 CPU 를 추정하는 것을 '어려운 문제'라고 불렀습니다.[4] 이 추정은 약 13% 클러스터에서 오차가 커서 예측 확장에서 뺐습니다.[5]",
+   "actually": {
+    "intro": "발표가 다음 과제로 든 것들입니다.",
+    "items": [
+     "**하드웨어 정보 더하기** — 지금은 CPU·RAM 만 보지만 클라우드·서버 세대도 넣으려 한다.[4]",
+     "**메모리 같이 보기** — 디스크를 기다리는 일이 많으면 CPU 가 한가해 보여 나쁜 부하를 놓친다.[4]",
+     "**거꾸로 미는 힘** — 서버가 넘치면 고객 요청 수 자체가 줄어 예측이 흔들린다.[5]"
+    ]
+   },
+   "how_far": "행동 면접에서 실제로 푼 어려운 문제를 사례로 묻는 항목입니다 {추론}.",
+   "refs": [
+    4,
+    5
+   ],
+   "study": [
+    "nyc-talk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Has excellent communication skills",
+   "short": "서버 팀·PM·지원팀·고객에게 같은 결정을 맞는 말로 설명하는 소통 능력.",
+   "why": "이 팀은 서버 팀과 같이 설계하고(공고), 확장 규칙을 고객 문서로 설명합니다.[1][8] 서버 쪽 과부하 보호(IWM)와 Atlas 쪽 확장이 서로 신호를 주고받습니다.[11][12]",
+   "actually": {
+    "intro": "보통 이런 형태로 드러납니다 {추론}.",
+    "items": [
+     "**설계 문서** — 다른 팀이 읽고 반대할 수 있게 목표·대안을 적는다.[20]",
+     "**고객 문서** — 문턱 숫자와 예외를 문서에 정확히 적는다.[8]",
+     "**사고 기록** — 비난 없이 원인과 후속 조치를 남긴다.[21]"
+    ]
+   },
+   "how_far": "면접 전체가 이 줄의 시험입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    11,
+    12,
+    20,
+    21
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Is curious, collaborative, and motivated",
+   "short": "호기심 있고, 같이 일하기 좋고, 스스로 움직이는 사람.",
+   "why": "회사 가치에 '함께 만들기'가 있고, 예측 확장 실험도 엔지니어와 데이터 과학자 둘이 같이 했습니다.[22][4]",
+   "how_far": "행동 면접에서 사례로 확인하는 항목입니다 {추론}.",
+   "refs": [
+    4,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Success Measures",
+   "short": "여기부터 입사 뒤 3·6·12개월에 무엇을 해 냈어야 하는지 적은 기준.",
+   "why": "MongoDB 공고는 기간별 기대치를 따로 적습니다. 지난 같은 팀 공고와 같은 형식입니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 3 months, you'll have shipped code into production and collaborated with the team to solve tough problems",
+   "short": "3개월: 운영에 코드를 내보냈고, 팀과 같이 어려운 문제를 풀어 봤다.",
+   "why": "확장 코드는 모든 고객 클러스터에 닿아 배포 절차를 익히는 데 시간이 듭니다 {추론}. 3개월 기준이 '운영 배포'인 이유입니다.[1]",
+   "how_far": "작은 수정 하나라도 직접 배포까지 끝내는 것 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 6 months, you'll have contributed to a large project",
+   "short": "6개월: 큰 프로젝트 하나에 한 몫을 맡아 기여했다.",
+   "why": "공고의 둘째 업무 줄(복잡한 프로젝트 참여)과 이어집니다.[1]",
+   "how_far": "이끌기 전 단계 — 큰 프로젝트의 한 부품을 맡는 정도 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 12 months, you'll have designed new features, led development work, and become a go-to expert on parts of the system",
+   "short": "12개월: 새 기능을 설계하고 개발을 이끌며, 시스템 일부에서 '그건 저 사람한테'가 된다.",
+   "why": "공고의 첫 업무 줄(새 기능 설계)과 멘토 줄이 1년 뒤 목표로 모입니다.[1]",
+   "how_far": "예: 확장 규칙의 한 부분(내림 조건·샤드별 확장 등)을 가장 잘 아는 사람 {추론}.[8]",
+   "refs": [
+    1,
+    8
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Java·Go·C# 로 운영 중인 분산 백엔드를 3년 넘게 고쳐 온 사람[1]",
+   "'몇 % 를 몇 분 넘으면'처럼 규칙과 숫자로 시스템을 다루는 게 즐거운 사람[8]",
+   "머신러닝 예측을 직접 만들진 않아도 실제 서비스에 안전하게 붙여 보고 싶은 사람[4]",
+   "뉴욕에서 사무실·하이브리드로 일할 수 있는 사람[1]"
+  ],
+  "hard": [
+   "뉴욕 기반 지원자를 찾는 자리다[1]",
+   "규칙 하나가 수많은 고객의 성능·요금을 같이 바꿔, 변경 절차가 신중할 수밖에 없다 {추론}",
+   "팀 내부 구조(어떤 큐·저장소를 쓰는지)는 공개되지 않아 면접에서 물어야 한다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "M30 클러스터가 매주 월요일 9시에 CPU 가 두 배가 됩니다. 반응형만 있을 때와 예측형이 있을 때 무엇이 달라지나요?",
+   "a": "반응형은 넘친 뒤 10분~1시간 기다리고 확장에 15분, 예측형은 미리 최대 두 티어.[4][8]"
+  },
+  {
+   "q": "확장 도중 주 노드가 바뀌거나 작업이 죽었습니다. 어떻게 이어 가겠어요?",
+   "a": "단계별 상태 저장, 멱등한 단계, 노드 하나씩 — 분산 백엔드 줄.[4][8]"
+  },
+  {
+   "q": "CPU 대신 왜 초당 쿼리 같은 '고객이 만드는 지표'를 예측했을까요?",
+   "a": "CPU 를 예측해 키우면 그 CPU 가 바뀌어 순환한다.[4]"
+  },
+  {
+   "q": "예측이 틀릴 때 고객을 어떻게 보호하나요?",
+   "a": "자신 없으면 쓰지 않기, 올리기만, 반응형으로 되돌아가기.[5][8]"
+  },
+  {
+   "q": "확장보다 요청이 더 빨리 몰리면 그 사이 서버는 어떻게 버티나요?",
+   "a": "요청 줄 세우기·부하 버리기와 재시도 — 서버 팀의 IWM 과 맞물림.[12][13][16]"
+  },
+  {
+   "q": "직접 내보내고 운영한 기능에서, 켠 뒤에 바꾼 것은?",
+   "a": "출시·운영 줄 — 지표·단계적 확대·사후 분석.[7][21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Clusters Workload Management",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8367902",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(세 클라우드의 클러스터 인프라 관리·자동 확장 알고리즘·클라우드 용량·전체 서버 관측·서버 팀 협업)·업무 6줄·자격 8줄·3/6/12개월 기준, 뉴욕 사무실·하이브리드, 미국 기본급 $106,000~$190,000"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용(Built In 사본) · Software Engineer 3, Atlas Clusters Performance",
+   "url": "https://builtin.com/job/software-engineer-3-atlas-clusters-performance/4604923",
+   "kind": "posting",
+   "date": "2025-06",
+   "note": "같은 팀의 이전 이름 공고(2025-06-13 내려감) — 같은 팀 소개(자동 확장 알고리즘·최신 하드웨어·전체 서버 관측), 뉴욕, 기본급 $101,000~$198,000"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 채용(Built In 사본) · Lead Engineer, Atlas Clusters",
+   "url": "https://builtin.com/job/lead-engineer-atlas-clusters/7223582",
+   "kind": "posting",
+   "date": "2026-01",
+   "note": "같은 팀 소개의 리드 공고(2026-01-05 내려감) — 경력 6년·관리 3년, 당번, 기본급 $137,000~$270,000"
+  },
+  {
+   "n": 4,
+   "title": "NYC Systems · Predictive Scaling in MongoDB Atlas, an experiment (A. Jesse Jiryu Davis · Matthieu Humeau)",
+   "url": "https://www.youtube.com/watch?v=VLi9MHnBJzQ",
+   "kind": "company",
+   "date": "2024-10",
+   "note": "MongoDB 뉴욕 엔지니어·데이터 과학자 발표 31분 · 자막 전부 확인. 16만 클러스터·50만+ 서버 분 단위 기록, 1만 클러스터 실험, 확장 절차와 약 15분, 예측기(MSTL·ARIMA 계열)·추정기(부스팅 트리 2,500만 표본)·계획기, 75% 목표, 클러스터·시간당 약 9센트 절약"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 엔지니어링 블로그 · MongoDB Predictive Auto-Scaling: An Experiment",
+   "url": "https://www.mongodb.com/company/blog/engineering/mongodb-predictive-auto-scaling-an-experiment",
+   "kind": "company",
+   "date": "2026-04-07",
+   "note": "2023년 시제품 회고 — 오차 7% 미만 45%·제외 13%, 일 단위 반복이 대부분·주 단위 약 25%, 자기 채점, 2025-11 출시·올리기만, 자동 확장 쓰는 고객 약 1/3"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 블로그 · Stay Ahead of the Spike: Intelligent, Proactive Resizing with MongoDB Atlas Predictive Auto-Scaling",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/intelligent-proactive-resizing-with-mongodb-atlas-predictive-auto-scaling",
+   "kind": "company",
+   "date": "2026-02-19",
+   "note": "전용 클러스터의 반복 부하, 설정 없이 기존 최소·최대 범위 안에서, 예측 못한 몰림은 반응형"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 제품 업데이트 · Predictive Auto-Scaling for MongoDB Atlas",
+   "url": "https://www.mongodb.com/products/updates/predictive-auto-scaling-for-mongodb-atlas",
+   "kind": "company",
+   "date": "2025-11-19",
+   "note": "11-03 일부 클러스터부터 출시, 몇 달에 걸쳐 확대, 올리기만"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB Atlas 문서 · Compute Auto-Scaling on Atlas Core",
+   "url": "https://www.mongodb.com/docs/atlas/cluster-autoscaling-compute-core/",
+   "kind": "company",
+   "note": "올림 기준(90%·10분, 75%·1시간, 밀린 요청 10분), 내림 기준(CPU 45%·예상 메모리 60%·24시간 제한), 노드 하나씩 순차, 샤드별 확장(두 티어 차이), 예측 확장(4주 기록·최대 두 티어·M30 이상·2주 기록)"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB Atlas 문서 · Auto-Scaling for Atlas Clusters",
+   "url": "https://www.mongodb.com/docs/atlas/cluster-autoscaling/",
+   "kind": "company",
+   "note": "반응형·예측형 두 방식, 디스크 90% 근처에서 저장 확장, 화면은 기본 켬·API 는 직접 켬"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB Atlas 문서 · Auto-Scaling Operations and Alerts",
+   "url": "https://www.mongodb.com/docs/atlas/cluster-autoscaling-operations/",
+   "kind": "company",
+   "note": "활동 기록(지표·기준·반응형/예측형), 확장 이벤트 알림, Terraform·API 의 실제 크기 필드"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB 블로그 · Intelligent Workload Management: Keeping Your Clusters Available When It Matters",
+   "url": "https://mongodb.com/company/blog/product-release-announcements/intelligent-workload-management-keeping-your-clusters-available-when-it-matters",
+   "kind": "company",
+   "date": "2026-10-08",
+   "note": "MongoDB 9.0 과부하 보호 — 기본은 줄 세우기, 부하 버리기는 선택, 용량을 더하지 않고 자동 확장이 따라올 때까지 버틴다"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB Atlas 문서 · Intelligent Workload Management",
+   "url": "https://www.mongodb.com/docs/atlas/intelligent-workload-management/",
+   "kind": "company",
+   "note": "mongod 마다 입구 속도 제한·줄, 9.0 이상 전용 클러스터, 티어별 보호 표, 디스크 부족 시 쓰기 막기, 줄 선 요청 수를 자동 확장이 쓴다"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB Atlas 문서 · Overload Errors",
+   "url": "https://www.mongodb.com/docs/atlas/overload-errors/",
+   "kind": "company",
+   "note": "SystemOverloadedError·RetryableError 표시, 지수 백오프·지터, 재시도 최대 두 번 권장, 드라이버 최소 판"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB 위임장 설명서(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026-01-31 끝난 회계연도 중간 직원 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB 위임장 설명서(DEF 14A) · 2025",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "표지의 본사 주소 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference",
+   "note": "다른 회사 — 넘친 요청 거절·재시도 예산"
+  },
+  {
+   "n": 17,
+   "title": "AWS 문서 · Predictive scaling for Amazon EC2 Auto Scaling",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "kind": "reference",
+   "note": "다른 회사의 같은 기능 — 과거 부하로 미리 늘리기"
+  },
+  {
+   "n": 18,
+   "title": "Hyndman · Athanasopoulos · Forecasting: Principles and Practice (3판) · Complex seasonality",
+   "url": "https://otexts.com/fpp3/complexseasonality.html",
+   "kind": "reference",
+   "note": "여러 주기(일·주)가 겹친 시계열 분해 — 발표의 MSTL"
+  },
+  {
+   "n": 19,
+   "title": "statsmodels 문서 · Multiple Seasonal-Trend decomposition using LOESS (MSTL)",
+   "url": "https://www.statsmodels.org/stable/examples/notebooks/generated/mstl_decomposition.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company",
+   "note": "Build Together 등 회사 가치 — 같은 회사 앞선 풀이에서 확인"
+  }
+ ],
+ "caveat": "Workload Management 팀이 자기 이름으로 쓴 글·발표는 찾지 못했다. 같은 팀 소개를 쓴 지난 공고(Atlas Clusters Performance)[2][3]와, 같은 회사 뉴욕 엔지니어의 예측 확장 발표·글[4][5], Atlas 공식 문서[8]로 이 팀이 다루는 영역을 짚었다 — 예측 확장·IWM 을 이 팀이 직접 만들었는지는 공개되지 않았다. 문서의 확장 기준 숫자는 바뀔 수 있다고 문서 스스로 적었다[9]. 연봉·복지·위치는 같은 회사 뉴욕 공고 풀이(mongodb-agentic-integrations)와 같은 출처다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "nyc-talk",
+   "title": "Predictive Scaling in MongoDB Atlas, an experiment",
+   "by": "A. Jesse Jiryu Davis · Matthieu Humeau (MongoDB) · NYC Systems · 31분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=VLi9MHnBJzQ",
+   "why": "확장 한 번이 어떤 순서로 15분 걸리는지, 예측기·추정기·계획기를 왜 나눴는지 회사 사람이 직접 설명한다. 지원 전에 꼭 볼 영상."
+  },
+  {
+   "id": "mdb-predictive-blog",
+   "title": "MongoDB Predictive Auto-Scaling: An Experiment",
+   "by": "MongoDB 엔지니어링 블로그 · 2026-04",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/blog/engineering/mongodb-predictive-auto-scaling-an-experiment",
+   "why": "발표의 글판 + 출시 뒤 이야기. 정확도·제외 비율·보수적 출시를 숫자로 확인한다."
+  },
+  {
+   "id": "mdb-autoscale-docs",
+   "title": "Compute Auto-Scaling on Atlas Core",
+   "by": "MongoDB Atlas 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/atlas/cluster-autoscaling-compute-core/",
+   "why": "올림·내림 기준, 대기 시간, 샤드별 확장, 예측 확장 자격 — 이 팀이 지키는 규칙의 공개판. 업무 1·4줄의 바탕."
+  },
+  {
+   "id": "mdb-iwm-docs",
+   "title": "Intelligent Workload Management · Overload Errors",
+   "by": "MongoDB Atlas 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/atlas/intelligent-workload-management/",
+   "why": "서버가 넘칠 때 요청을 줄 세우고 거절하는 방식, 그 신호를 자동 확장이 어떻게 쓰는지. 서버 팀과의 접점."
+  },
+  {
+   "id": "mongo-guide-ko",
+   "title": "몽고DB 완벽 가이드 (3판)",
+   "by": "크리스티나 초도로 외 · 한빛미디어 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.yes24.com/product/goods/97980005",
+   "why": "복제 세트·주/보조 노드·샤딩 장 — 확장 절차(보조부터 하나씩, 주 노드 넘기기)를 이해하는 바탕."
+  },
+  {
+   "id": "mdb-replication-course",
+   "title": "Replication in MongoDB",
+   "by": "MongoDB University",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.mongodb.com/courses/replication-in-mongodb",
+   "why": "복제와 선거(주 노드 바뀜)를 짧게. 노드를 하나씩 바꿔도 멈추지 않는 이유."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·분할·분산 시스템의 문제 장 — '큰 분산 백엔드' 요건의 공통 언어."
+  },
+  {
+   "id": "sre-overload",
+   "title": "Site Reliability Engineering · Handling Overload",
+   "by": "Google · O'Reilly(무료 온라인)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "why": "넘친 요청을 거절하고 재시도를 제한하는 일반 원리 — IWM 이 하는 일을 다른 회사 언어로."
+  },
+  {
+   "id": "aws-predictive",
+   "title": "Predictive scaling for Amazon EC2 Auto Scaling",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-predictive-scaling.html",
+   "why": "클라우드 쪽에서 같은 생각(과거 부하로 미리 늘리기)을 어떻게 설정으로 내놓았나 — 클라우드 요건과 함께 본다."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos · OTexts(무료 온라인)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://otexts.com/fpp3/",
+   "why": "시계열 분해·ARIMA·여러 주기 — 발표의 예측기가 무엇을 하는지 직접 따라 할 수 있다. 개발자는 분해와 오차 재는 장만 먼저."
+  },
+  {
+   "id": "statsmodels-mstl",
+   "title": "MSTL decomposition 예제",
+   "by": "statsmodels 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.statsmodels.org/stable/examples/notebooks/generated/mstl_decomposition.html",
+   "why": "일·주 주기가 겹친 가상 데이터를 파이썬 몇 줄로 나눠 본다 — 로드맵 3단계 과제용."
+  },
+  {
+   "id": "dev-java",
+   "title": "dev.java · Learn Java",
+   "by": "Oracle",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dev.java/learn/",
+   "why": "공고 첫 언어 Java 의 공식 학습 경로 — 동시성 장까지."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Go 를 고른다면 고루틴·채널까지 하루 이틀에."
+  },
+  {
+   "id": "react-learn",
+   "title": "React 공식 문서 · Learn",
+   "by": "react.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://react.dev/learn",
+   "why": "웹 전체를 다루는 요건 — 설정 화면 하나를 고칠 수 있을 만큼."
+  },
+  {
+   "id": "wiki-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트의 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "공고의 Kubernetes — 서비스가 어떻게 배포되고 왜 Pending·재시작이 나는지 읽는 눈."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · Industrial Empathy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "복잡한 프로젝트를 이끌고 소통하는 요건 — 목표·대안·맞바꿈을 글로 남기는 법."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Site Reliability Engineering · Postmortem Culture",
+   "by": "Google · O'Reilly(무료 온라인)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "why": "기능을 내보내고 운영한 경험을 말할 때 — 사고에서 무엇을 배워 바꿨나를 정리하는 틀."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 직접 말한 것부터",
+   "time": "1주",
+   "goal": "Atlas 확장이 어떤 순서로 몇 분 걸리고, 반응형·예측형이 각각 언제 움직이는지 말로 설명할 수 있다.",
+   "resources": [
+    "nyc-talk",
+    "mdb-predictive-blog",
+    "mdb-autoscale-docs"
+   ],
+   "task": "문서의 올림·내림 기준을 표 하나로 정리하고, '월요일 9시 몰림' 가상 상황에서 반응형이 몇 분 뒤에 움직이는지 시간표로 그려 본다."
+  },
+  {
+   "title": "복제 세트와 분산 백엔드",
+   "time": "2~3주",
+   "goal": "노드를 하나씩 바꿔도 멈추지 않는 이유와, 긴 작업을 멈춘 곳에서 이어 가는 설계를 설명할 수 있다.",
+   "resources": [
+    "mongo-guide-ko",
+    "mdb-replication-course",
+    "ddia-ko"
+   ],
+   "task": "Docker 로 3노드 복제 세트를 띄우고, 보조부터 하나씩 재시작해 주 노드를 넘기는 '확장 흉내' 스크립트를 Java 나 Go 로 짠다. 단계마다 상태를 파일에 남겨 중간에 죽여도 이어지게 한다."
+  },
+  {
+   "title": "예측·추정·계획을 작게",
+   "time": "2주",
+   "goal": "일·주 주기가 있는 부하를 분해해 예측하고, 예상 CPU 75% 이하인 가장 싼 크기를 고르는 계획기를 만든다.",
+   "resources": [
+    "statsmodels-mstl",
+    "fpp3",
+    "aws-predictive"
+   ],
+   "task": "가상 초당 쿼리(3주치, 1분 간격, 평일 낮 몰림)를 만들어 MSTL 로 나누고 다음 날을 예측한다. 위 풀이의 계획기 예시에 붙여 반응형과 '넘친 시간·비용'을 비교한다."
+  },
+  {
+   "title": "과부하와 운영",
+   "time": "1~2주",
+   "goal": "확장이 따라오기 전 서버가 버티는 방식(줄 세우기·거절·재시도)과, 출시 뒤 운영 이야기를 정리할 수 있다.",
+   "resources": [
+    "mdb-iwm-docs",
+    "sre-overload",
+    "sre-postmortem",
+    "design-docs"
+   ],
+   "task": "2단계 서비스 앞에 '초당 N건 넘으면 줄 세우고, 줄이 차면 거절' 하는 속도 제한기를 붙이고, 클라이언트에 지수 백오프·최대 두 번 재시도를 넣는다. 결과를 한 쪽짜리 설계 문서로 쓴다."
+  },
+  {
+   "title": "웹 전체로 넓히기(선택)",
+   "time": "계속",
+   "goal": "확장 설정 화면과 배포까지 한 사람이 끝낼 수 있다.",
+   "resources": [
+    "react-learn",
+    "wiki-k8s",
+    "dev-java",
+    "go-tour"
+   ],
+   "task": "3단계 계획기 결과를 보여 주는 React 화면(최소·최대 티어 고르기, 계획 시간표)을 만들고 Kubernetes 에 함께 올린다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고의 미국 기본급은 **$106,000~$190,000**(공고), 전 직원 중간 총보상은 **$290,954**(공시, 주식 포함) — 둘은 기준이 다르다",
+  "rows": [
+   {
+    "label": "이 공고 기본급(미국)",
+    "value": "$106,000 ~ $190,000",
+    "basis": "공고 · 2026-12",
+    "note": "기본급만이다. 제안 금액은 기술·경력·근무지로 사람마다 정하고, 주식 등은 따로라고 공고에 적혀 있다 [1]"
+   },
+   {
+    "label": "같은 팀 이전 SE3 공고 기본급",
+    "value": "$101,000 ~ $198,000",
+    "basis": "공고 · 2025-06 내려감",
+    "peer": true,
+    "note": "팀 이름이 Atlas Clusters Performance 이던 때의 같은 직급 뉴욕 공고 [2]"
+   },
+   {
+    "label": "전 직원 중간 총보상",
+    "value": "$290,954",
+    "basis": "공시(위임장 CEO 보수 비율) · 2026-01 끝난 회계연도",
+    "note": "회사 전체 직원을 보수 순으로 세운 가운데 사람의 연간 총보상 [14]"
+   }
+  ],
+  "how": "공고 숫자는 **기본급 범위**이고, 공시 숫자는 전 세계 모든 직군의 가운데 사람 **총보상**(기본급 + 상여 + 주식 등)이라 직접 견줄 수 없다 {추론}. 중간값은 경력직이 섞인 회사 전체 값이라 이 직급이 받는 금액으로 읽으면 안 된다 {추론}. 공고의 범위와 복지는 미국 근무자에게만 해당한다 [1]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "지분(equity) 보상"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP) 참여"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible PTO)"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "성별 구분 없이 20주, 급여 전액"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임 치료·입양 지원"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "건강",
+    "detail": "건강 보험, 정신건강 상담, 트랜스젠더 포괄 보험"
+   }
+  ],
+  "note": "이 공고의 연봉 안내 문단에 적힌 목록이다 — '자격이 되는 직원에게 포함될 수 있다'고 했고 미국 근무자에게만 해당한다 [1]. 금액·조건은 공고에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 본사(뉴욕)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "near": "맨해튼 미드타운, 브로드웨이 {추론}",
+  "note": "공고 근무지는 New York City 이고 뉴욕 기반 지원자를 찾는 사무실·하이브리드 근무다 [1]. 주소는 회사 위임장 표지의 본사 주소다 [15]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
