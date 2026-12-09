@@ -1,0 +1,1190 @@
+{
+ "id": "coupang-experimentation-platform-staff-frontend",
+ "company": "쿠팡",
+ "role": "Staff 프런트엔드 엔지니어 · 실험 플랫폼",
+ "team": "Experimentation Platform 팀",
+ "jobs": [
+  "ats-greenhouse:coupang:8428304"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 모든 팀이 A/B 테스트(사용자를 둘로 나눠 새 기능과 옛 기능을 비교하는 실험)를 만들고 돌리고 결과를 읽는 **사내 실험 플랫폼**을, 지난 실험 수천 건을 AI 로 읽어 '이번엔 이렇게 하라'까지 말해 주는 도구로 키우는 자리입니다.[1]",
+  "env": "실험 플랫폼은 2014년 중반부터 쿠팡이 직접 만들어 왔고, 지표 계산은 Spark 배치·실시간 두 갈래로 돕니다.[4] 이름은 프런트엔드지만 요건은 **백엔드·데이터·클라우드까지 하는 풀스택**입니다.[1]",
+  "oneline": "실험을 만드는 화면 + 결과를 읽는 통계 + 지난 실험을 찾아 주는 AI 를 한 사람이 엮는 Staff 자리. 화면 기술보다 **실험이 왜 틀리는지 아는 것**이 무기입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and scale the next-generation experimentation platform that powers data-driven decision making across Coupang.",
+   "short": "쿠팡 전 팀이 쓰는 A/B 테스트 플랫폼(실험 만들기·사용자 나누기·결과 계산)을 다음 판으로 키운다.",
+   "why": "쿠팡은 2014년 중반부터 A/B 테스트를 크게 돌리려고 실험 플랫폼을 직접 만들었습니다.[4] 같은 팀의 미국 공고는 이 플랫폼을 '모든 도메인 팀이 실험을 만들고 돌리고 기능 공개를 기능 플래그(코드 배포와 기능 켜기를 떼어 놓는 스위치)로 관리하는 중앙 플랫폼'이라고 설명했습니다.[3] 서울의 같은 팀 백엔드 공고는 한국과 대만 같은 해외 시장의 실험까지 맡는다고 적었습니다.[2]",
+   "actually": {
+    "intro": "같은 팀의 이전 공고와 쿠팡 기술 블로그에 나온 구성입니다.[3][4]",
+    "items": [
+     "**실험 만드는 웹 화면** — 실험 주인이 실험을 만들고 결과를 보는 웹 애플리케이션.[3]",
+     "**SDK** — 서비스 개발자가 자기 코드에 '이 사용자는 A, 저 사용자는 B'를 심는 라이브러리.[3]",
+     "**기능 플래그·동적 설정** — 코드는 미리 배포하고 기능은 나중에 켜는 '다크 배포'를 회사 전체에 제공.[3]",
+     "**지표 계산 엔진** — 회사 공통 지표와 팀별 지표를 올려 실험 판단에 쓰게 한다.[3] Hive 하루 한 번 계산에서 Spark 4시간 배치 + 매일 보정 작업 + 몇 분 단위 실시간 계산으로 바뀌어 왔다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "사용자를 A/B 로 나누는 가장 흔한 방법 — 해시",
+     "body": "같은 사용자는 늘 같은 칸에 들어가야 하고(다시 접속해도 화면이 안 바뀌게), 실험 이름을 섞어야 실험끼리 칸이 엇갈립니다. 쿠팡의 실제 배정 방식은 공개되지 않았고 이것은 일반적인 방법입니다 {추론}. 직접 돌린 출력: `A A B` / `Counter({'B': 50001, 'A': 49999})`.",
+     "lang": "python",
+     "code": "import hashlib\nfrom collections import Counter\n\ndef bucket(user_id: str, exp_key: str, buckets: int = 1000) -> int:\n    h = hashlib.sha256(f\"{exp_key}:{user_id}\".encode()).digest()\n    return int.from_bytes(h[:4], \"big\") % buckets\n\ndef variant(user_id: str, exp_key: str) -> str:\n    return \"A\" if bucket(user_id, exp_key) < 500 else \"B\"\n\nprint(variant(\"user-42\", \"pdp-button\"), variant(\"user-42\", \"pdp-button\"), variant(\"user-42\", \"cart-banner\"))\nprint(Counter(variant(f\"u{i}\", \"pdp-button\") for i in range(100_000)))"
+    }
+   ],
+   "how_far": "Staff 라서 화면 한 장이 아니라 **플랫폼의 다음 모양**을 맡습니다. 최소선은 실험 한 건이 '만들기 → 배정 → 로그 → 지표 계산 → 판정'을 어떻게 지나가는지 그림으로 설명하고, 그중 화면과 API 를 직접 짤 수 있는 것입니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "kohavi-ko",
+    "kohavi-book",
+    "openfeature"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop AI-powered capabilities that transform historical experiment results into actionable recommendations, insights, and decision support.",
+   "short": "지난 실험 결과 수천 건을 AI 가 읽고 \"비슷한 실험은 이렇게 끝났다, 이번엔 이걸 보라\"를 말하게 만든다.",
+   "why": "팀 소개 글이 이 팀의 방향을 '실험 플랫폼을 AI 의사결정 엔진으로 바꾸는 것', '지난 실험 수천 건을 실행할 수 있는 통찰·추천으로 바꾸는 것'이라고 적었습니다.[1] 쿠팡은 사내 ML 플랫폼 위에서 LLM 을 미세조정·서빙하는 기반을 이미 갖추고 있습니다.[8][9]",
+   "actually": {
+    "intro": "쿠팡이 이 기능의 내부 구조를 공개하지 않아, 공고 문장과 일반적인 RAG(검색해서 찾은 자료를 LLM 에 붙여 답하게 하는 방식) 구성으로 보인 '보통 이런 것'입니다.[1][15] {추론}",
+    "items": [
+     "실험마다 가설·바꾼 것·대상·기간·지표 결과·최종 결정을 **정해진 틀의 기록**으로 남긴다 — 자유 글이면 AI 가 찾지도 비교하지도 못한다.",
+     "새 실험을 만들 때 그 설명으로 **비슷한 지난 실험**을 찾아 화면 옆에 띄운다(벡터 검색 + 페이지·지표 같은 필터).",
+     "찾은 실험의 숫자를 근거로 LLM 이 요약·추천을 쓰고, **어느 실험에서 온 말인지 링크**를 단다.[15]",
+     "결과 화면에서 '이 결과는 어떻게 읽어야 하나'(유의하지 않음·표본 부족·다른 지표 악화)를 문장으로 풀어 준다."
+    ]
+   },
+   "how_far": "추천이 틀리면 회사 결정이 틀립니다. 그래서 **근거 실험 링크·숫자는 플랫폼이 계산한 값 그대로**, LLM 은 설명만 하게 나누는 설계가 핵심입니다 {추론}. 모델을 직접 훈련하는 자리는 아닙니다 — 그건 ML 플랫폼 몫입니다.[9]",
+   "refs": [
+    1,
+    8,
+    9,
+    15
+   ],
+   "study": [
+    "rag-paper",
+    "anthropic-agents",
+    "coupang-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design systems that help product and business teams create, launch, monitor, analyze, and learn from experiments more efficiently.",
+   "short": "실험의 한 생애(만들기→켜기→지켜보기→분석→배우기) 각 단계를 덜 번거롭게 만드는 화면·흐름을 설계한다.",
+   "why": "실험을 쓰는 사람은 개발자만이 아니라 기획·사업 팀입니다.[1] 쿠팡의 실험 플랫폼 특허도 '실험 설계서(어떤 이벤트를, 어떤 조건으로 거르고, 어떤 지표·판정 규칙으로 볼지)를 받아 결과를 계산하고 **사용자 화면에 보여 주는 엔진**'을 청구했습니다.[6]",
+   "flows": [
+    {
+     "caption": "실험 한 건의 생애 — 특허·공고를 이어 붙인 것[3][6]",
+     "steps": [
+      "만들기 · 가설·대상·지표·기간을 적는 설계서",
+      "켜기 · 기능 플래그로 일부 사용자에게 공개",
+      "지켜보기 · 배정 비율·주요 지표 이상 경보",
+      "분석 · 지표 계산·통계 판정",
+      "배우기 · 결정과 이유를 기록, 다음 실험이 찾게"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**만들기 화면의 기본값** — 표본 크기 계산기, 지표 고르기(회사 공통 + 팀 지표), 다른 실험과 겹치는지 경고.[3][10]",
+     "**켜기** — 1% → 10% → 50% 처럼 점점 늘리고, 문제가 생기면 끄는 버튼.[3]",
+     "**지켜보기** — 배정 비율이 설정과 다르면(SRM) 바로 알린다.[11]",
+     "**분석 화면** — 차이·신뢰구간·p값을 보여 주되, 결정에 필요한 한 줄 요약을 맨 위에.[10]"
+    ]
+   },
+   "how_far": "화면을 '예쁘게'가 아니라 **사용자가 틀린 실험을 못 만들게** 설계하는 것이 Staff 프런트엔드의 몫입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    6,
+    10,
+    11
+   ],
+   "study": [
+    "kohavi-ko",
+    "exp-srm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop intelligent workflows that automate experiment reviews, result interpretation, anomaly detection, and business impact analysis.",
+   "short": "사람이 손으로 하던 실험 검토·결과 해석·이상 감지·매출 영향 계산을 자동으로 돌게 만든다.",
+   "why": "실험이 많아지면 데이터 과학자가 하나하나 검토할 수 없습니다. Booking.com 은 동시에 1,000개 넘는 실험을 돌리며 '누구나 싸고 안전하게 실험'하게 하려고 데이터 품질 감시를 플랫폼에 넣었습니다.[13] 쿠팡의 같은 팀 이전 공고도 '성공하면 공개 전후 KPI 변화 분석, 실패하면 원인 분석으로 다음 실험 추천'을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**자동 검토** — 실험을 켜기 전에 지표가 정해졌는지, 표본이 충분한지, 다른 실험과 같은 화면을 건드리는지 확인.[10]",
+     "**이상 감지** — 배정 비율 어긋남(SRM), 로그 누락, 주요 지표 급락을 자동 경보. Microsoft 실험 플랫폼은 SRM 검사를 통과해야만 결과를 분석한다.[11]",
+     "**결과 해석** — '유의하지 않음'과 '효과 없음'을 구분해 문장으로.[10]",
+     "**사업 영향** — 1인당 차이 × 전체 사용자 × 기간으로 연간 매출 영향을 어림하고 범위를 같이 보인다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "SRM — 50:50 으로 나눴는데 50.7:49.3 이면?",
+     "body": "눈으로는 작은 차이지만 10만 명이면 우연일 확률이 10만분의 1 수준입니다. 이런 실험은 결과를 믿기 전에 배정·로그부터 고칩니다.[11] 직접 돌린 출력: `A 50.70% / B 49.30%  chi2=19.6  p=9.5e-06` / `SRM: 결과를 보기 전에 배정·로그부터 확인`.",
+     "lang": "python",
+     "code": "from math import erfc, sqrt\na, b = 50_700, 49_300\ne = (a + b) / 2\nchi2 = (a - e) ** 2 / e + (b - e) ** 2 / e\np = erfc(sqrt(chi2 / 2))          # 자유도 1 카이제곱의 p값\nprint(f\"A {a/(a+b):.2%} / B {b/(a+b):.2%}  chi2={chi2:.1f}  p={p:.1e}\")\nprint(\"SRM: 결과를 보기 전에 배정·로그부터 확인\" if p < 0.0005 else \"배정 정상\")"
+    }
+   ],
+   "how_far": "통계 공식을 새로 만들 필요는 없습니다. **어떤 검사를 언제 자동으로 돌리고, 걸리면 화면이 무엇을 막을지**를 정하고 구현하는 것이 이 자리입니다 {추론}.",
+   "refs": [
+    3,
+    10,
+    11,
+    13
+   ],
+   "study": [
+    "exp-srm",
+    "kohavi-ko",
+    "booking"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with product managers, engineers, data scientists, and business leaders to solve high-impact problems.",
+   "short": "PM·개발자·데이터 과학자·사업 리더 사이에서 \"무엇을 재고 어떻게 판단할지\"를 맞춰 플랫폼에 담는다.",
+   "why": "실험 플랫폼의 사용자가 곧 이 사람들입니다. 지표 정의는 데이터 과학자가, 판단은 사업 리더가, 실험 코드는 각 팀 개발자가 합니다.[1][3] 쿠팡페이 프런트엔드 팀장 인터뷰에도 PO·UX·백엔드·QA 를 조율하는 일과 A/B 테스트 플랫폼 이야기가 함께 나옵니다.[7]",
+   "how_far": "회의를 잘하는 것보다 **요청을 플랫폼 기능으로 일반화**하는 능력입니다 — 한 팀의 부탁을 모든 팀이 쓸 설정으로 바꾸기 {추론}.",
+   "refs": [
+    1,
+    3,
+    7
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage machine learning, statistical modeling, causal inference, and generative AI to unlock new decision-making capabilities.",
+   "short": "통계·인과추론·ML·생성형 AI 를 플랫폼 기능으로 넣어 더 빨리, 덜 틀리게 판단하게 한다.",
+   "why": "A/B 테스트는 인과(이 변경 때문에 숫자가 바뀌었다)를 재는 가장 확실한 방법이지만, 표본이 적거나 실험을 못 하는 경우도 있습니다.[10] 그래서 실험 플랫폼들은 분산을 줄이는 통계 기법(CUPED — 실험 전 데이터로 잡음을 빼는 방법)[12]이나 실험 밖 인과추론을 더해 왔습니다.[26]",
+   "actually": {
+    "items": [
+     "**CUPED** — 실험 전 같은 사람의 숫자로 잡음을 빼서 같은 표본으로 더 좁은 신뢰구간을 얻는다. 원 논문은 지표에 따라 분산을 크게 줄였다고 보고했다.[12]",
+     "**순차 검정·조기 중단 규칙** — 매일 결과를 들여다보며 '유의해지면 끝'을 하면 틀린 결론이 늘어난다. 플랫폼이 규칙으로 막는다.[10]",
+     "**인과추론** — 실험을 못 한 변경은 이중차분(전후 × 대상/비대상) 같은 방법으로 어림한다.[26]",
+     "**생성형 AI** — 위 결과를 사람이 읽는 문장으로, 지난 실험과 이어서 설명.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "CUPED — 같은 데이터, 더 좁은 구간",
+     "body": "가상 데이터(2만 명, B 가 3 만큼 더 쓰게 만듦)로 직접 돌린 출력입니다. 표준오차가 0.97 → 0.56 으로 줄었습니다: `그대로 차이 2.65 표준오차 0.97 95% 구간 [0.74, 4.56]` / `CUPED 차이 2.47 표준오차 0.56 95% 구간 [1.36, 3.57]`.[12]",
+     "lang": "python",
+     "code": "import random\nfrom statistics import mean, variance, covariance\nrandom.seed(7)\nn = 20_000\npre = [random.gammavariate(2.0, 50) for _ in range(n)]        # 실험 전 4주 구매액\ngrp = [random.randint(0, 1) for _ in range(n)]                 # 0=A, 1=B\npost = [0.8 * x + random.gauss(0, 40) + g * 3.0 for x, g in zip(pre, grp)]\ntheta = covariance(pre, post) / variance(pre)\nm = mean(pre)\nadj = [y - theta * (x - m) for x, y in zip(pre, post)]\nfor name, ys in [(\"그대로\", post), (\"CUPED\", adj)]:\n    b = [y for y, g in zip(ys, grp) if g]\n    a = [y for y, g in zip(ys, grp) if not g]\n    d = mean(b) - mean(a)\n    se = (variance(b) / len(b) + variance(a) / len(a)) ** 0.5\n    print(f\"{name:5s} 차이 {d:6.2f}  표준오차 {se:5.2f}  95% 구간 [{d - 1.96 * se:6.2f}, {d + 1.96 * se:6.2f}]\")"
+    }
+   ],
+   "how_far": "방법을 발명하는 건 데이터 과학자 몫이고, 이 자리는 **검증된 방법을 모든 실험에 같은 방식으로 적용되게 플랫폼에 넣는 것**입니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    12,
+    26
+   ],
+   "study": [
+    "cuped",
+    "brave-true",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create products that help teams discover prior learnings, avoid duplicative experimentation, and accelerate innovation.",
+   "short": "\"이거 작년에 누가 해 봤다\"를 찾게 해서 같은 실험을 또 돌리는 낭비를 막는 도구를 만든다.",
+   "why": "팀 소개 글의 목표가 '어떤 배움도 잃지 않고, 모든 실험이 다음 결정을 낫게 하는 것'입니다.[1] Booking.com 실험 플랫폼도 지난 성공·실패를 모두 찾을 수 있는 저장소 역할을 했고[13], Airbnb 는 분석 결과가 발표 자료·메일에 흩어져 다시 못 찾는 문제를 지식 저장소로 풀었습니다.[14]",
+   "actually": {
+    "items": [
+     "실험 기록에 **화면·기능·지표·대상 태그**를 달아 걸러 찾기.[13]",
+     "새 실험 설명을 쓰는 순간 비슷한 지난 실험을 띄우기(의미 검색).[15]",
+     "결과마다 '왜 이렇게 결정했나'를 한 줄 남기게 하고, 결정 없는 실험은 목록에서 표시.[14] {추론}"
+    ]
+   },
+   "how_far": "검색 품질보다 먼저 **기록이 남게 만드는 화면 흐름**이 일입니다 — 기록을 안 쓰면 실험을 닫을 수 없게 하는 식 {추론}.",
+   "refs": [
+    1,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "booking",
+    "rag-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive technical strategy and architecture for systems that support experimentation at enterprise scale.",
+   "short": "회사 전체 규모에서 버티는 실험 시스템의 구조와 기술 방향을 정하고 이끈다 — Staff 의 본업.",
+   "why": "쿠팡 실험 데이터는 이미 하루 한 번 Hive 계산으로는 늦어서 Spark 배치·실시간 계산으로 구조를 바꿨고, 데이터를 실험별로 나눠 한 번에 다루는 크기를 수십억 건에서 수백만 건 수준으로 줄였습니다.[4] 실험 플랫폼은 회사 데이터 플랫폼이 커진 이유 중 하나이기도 했습니다.[5]",
+   "actually": {
+    "items": [
+     "**배치 + 실시간 두 갈래(람다 구조)** — 몇 시간마다 정확한 계산, 몇 분마다 빠른 계산, 하루 한 번 맞춰 보기.[4]",
+     "**실험별로 쪼개 계산** — 한 실험이 느려도 다른 실험 결과가 안 밀리게.[4]",
+     "**설정형 지표 엔진** — 팀마다 새 지표를 코드 없이 정의해 올리게(차세대 엔진 방향).[4]",
+     "**설계 문서와 합의** — 대안과 버린 이유를 적고 관련 팀의 동의를 받는 것이 Staff 의 일하는 방식.[19]"
+    ]
+   },
+   "how_far": "모든 코드를 짜는 사람이 아니라 **여러 팀이 같은 방향으로 짜게 만드는 사람**입니다. 설계 문서·리뷰·마이그레이션 계획을 써 본 경험이 증거가 됩니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    19
+   ],
+   "study": [
+    "ddia",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help shape the future of how one of the world's largest e-commerce companies makes critical product and business decisions",
+   "short": "쿠팡이 제품·사업을 결정하는 방식 자체를 바꾸는 일에 손을 보탠다 — 플랫폼의 영향 범위가 회사 전체라서.",
+   "why": "실험 플랫폼의 결과는 화면 하나가 아니라 '이 기능을 모두에게 낼까'라는 결정에 바로 쓰입니다.[1][3] 판정 규칙이 틀리면 나쁜 변경이 좋은 것처럼 나가거나 그 반대가 됩니다.[11]",
+   "how_far": "포부 문장이라 따로 준비할 기술은 없습니다. 면접에서는 **내가 만든 도구가 다른 팀의 결정을 바꾼 사례**로 답하면 이 줄에 닿습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's, Master's, or Ph.D. degree in Computer Science, Software Engineering, Data Science, or a related technical field.",
+   "short": "컴퓨터·소프트웨어·데이터 과학 쪽 학위(학사 이상). 통계를 다루는 자리라 데이터 과학도 들어 있다.",
+   "why": "학위 목록에 데이터 과학이 함께 들어간 것은 이 자리가 통계·데이터를 많이 다루기 때문입니다.[1]",
+   "how_far": "학사면 충분합니다. 석·박사를 우대한다는 말은 공고에 없습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of professional experience building and operating production software systems.",
+   "short": "실서비스 소프트웨어를 만들고 운영한 경력 5년 이상. '운영'까지 — 장애를 받아 본 경험.",
+   "why": "같은 팀 미국 Sr. Staff 공고는 6년 이상을 요구했고[3], 이번 Staff 자리는 5년 이상입니다.[1] 플랫폼은 회사 전체가 쓰므로 멈추면 모든 실험이 멈춥니다 {추론}.",
+   "how_far": "연차보다 **직접 배포하고 밤에 장애를 받아 고친 시스템**이 있는지가 핵심입니다 {추론}. 직급(Staff)은 쿠팡 전형 마지막 처우 단계에서 정해집니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong proficiency in one or more modern programming languages such as Java, Kotlin, C#, Python, TypeScript, or Go.",
+   "short": "Java·Kotlin·C#·Python·TypeScript·Go 중 하나 이상을 깊게. 프런트엔드라면 TypeScript 가 자연스럽다.",
+   "why": "같은 팀 서울 백엔드 공고는 Java·Kotlin·Python 과 Spring 을[2], 이 공고는 화면 쪽 TypeScript 까지 들었습니다.[1] 플랫폼 서버와 화면을 다 만지는 자리라 언어 하나에 갇히면 일이 끊깁니다 {추론}.",
+   "level": {
+    "basic": "타입·비동기(Promise/async)·모듈·테스트 작성",
+    "work": "TypeScript 제네릭·유니온으로 API 응답 모양 고정, 서버 언어 하나(Java/Kotlin/Python) 읽고 고치기",
+    "team": "실험 설정·지표 정의 같은 **설정 스키마를 타입으로** 표현하고 SDK 로 내놓기"
+   },
+   "how_far": "'하나 이상'이라 둘 다 전문가일 필요는 없습니다. TypeScript 로 화면과 SDK 를, 서버 언어 하나로 API 를 고칠 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "effective-ts",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building full-stack applications, including backend services, APIs, databases, and modern web front-end technologies (React, Angular, Vue, or similar frameworks).",
+   "short": "화면(React 등)부터 API·서버·DB 까지 한 기능을 끝까지 만들어 본 풀스택 경험.",
+   "why": "실험 플랫폼의 기능 하나(예: 지난 실험 검색)는 화면·API·저장소·배치가 함께 바뀌어야 끝납니다.[1][3] 그래서 제목은 프런트엔드지만 요건은 풀스택입니다.[1]",
+   "actually": {
+    "items": [
+     "**화면** — 실험 목록·만들기 마법사·결과 대시보드(표·그래프·신뢰구간).",
+     "**API** — 실험 설정 저장, 결과 조회, 플래그 켜기/끄기.[3]",
+     "**DB** — 실험 설정·결정 기록은 관계형 DB, 계산된 지표는 S3·MySQL 같은 저장소에서 읽는다.[4]"
+    ]
+   },
+   "how_far": "React·Angular·Vue 중 무엇이든 됩니다. 기준은 **한 기능을 혼자 화면에서 DB 까지 내려가 고칠 수 있나**입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "react-docs",
+    "effective-ts"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing and operating distributed systems, cloud-native applications, and data-intensive services at scale.",
+   "short": "여러 서버에 나뉘어 도는 시스템, 클라우드 위 서비스, 데이터가 많은 서비스를 설계·운영한 경험.",
+   "why": "실험 배정은 쿠팡 모든 요청 앞에서 일어나고, 지표 계산은 큰 로그를 다룹니다. 같은 팀 공고들은 수백만 요청을 받는 데이터 서빙 플랫폼과 분산 시스템 경험을 요구했습니다.[2][3]",
+   "actually": {
+    "items": [
+     "**배정은 빠르고 끊기지 않게** — 플래그·실험 설정을 SDK 가 캐시해 두고, 설정 서버가 죽어도 마지막 설정으로 돈다 {추론}.[17]",
+     "**계산은 나눠서** — 실험별로 데이터를 쪼개 Spark 로 계산.[4]",
+     "**늦게 오는 로그** — 실시간 숫자와 나중에 맞춘 숫자가 다를 수 있음을 화면이 알려야 한다.[4] {추론}"
+    ]
+   },
+   "how_far": "직접 Kafka·Spark 클러스터를 짓는 게 아니라 **그 위의 서비스가 느려지거나 틀릴 때 원인을 찾는 수준**이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4,
+    17
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of SQL, data modeling, and large-scale data processing technologies.",
+   "short": "실험 지표는 결국 SQL·데이터 모델로 정의된다. 큰 로그를 Spark 같은 도구로 계산하는 감각까지.",
+   "why": "쿠팡의 실험 지표는 Hive 에서 Spark 로 옮겨 가며 계산돼 왔고, 차세대 엔진은 팀이 지표를 설정으로 정의하는 방향입니다.[4] 지표 정의를 화면에서 받으려면 그 뒤의 SQL·표 구조를 알아야 합니다 {추론}.",
+   "level": {
+    "basic": "JOIN · GROUP BY · 날짜 조건 · NULL 처리",
+    "work": "사용자 단위로 먼저 모은 뒤 그룹별로 다시 모으기(지표의 단위 맞추기), 윈도우 함수",
+    "team": "'사용자당 구매액' 같은 비율 지표의 분자·분모 정의, 실험 기간·배정 시점 이후만 세기, 지표 정의를 설정 스키마로"
+   },
+   "examples": [
+    {
+     "title": "실험 지표 한 줄 — 사용자 단위로 먼저 모은다",
+     "body": "배정 시점 뒤의 구매만 사용자별로 합치고, 그다음 A/B 로 평균을 냅니다. 사용자 단위로 나눴으면 분석도 사용자 단위여야 분산 계산이 맞습니다.[10]",
+     "lang": "sql",
+     "code": "WITH per_user AS (\n  SELECT a.variant, a.user_id, COALESCE(SUM(o.amount), 0) AS spend\n  FROM assignment a\n  LEFT JOIN orders o\n    ON o.user_id = a.user_id AND o.ordered_at >= a.assigned_at\n  WHERE a.exp_key = 'pdp-button'\n  GROUP BY a.variant, a.user_id\n)\nSELECT variant, COUNT(*) AS users, AVG(spend) AS spend_per_user\nFROM per_user GROUP BY variant;"
+    }
+   ],
+   "refs": [
+    4,
+    10
+   ],
+   "study": [
+    "sql-levelup",
+    "spark-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with public cloud platforms such as AWS, Azure, or Google Cloud Platform.",
+   "short": "AWS·Azure·GCP 중 하나 위에서 서비스를 올리고 운영한 경험. 쿠팡 실험 플랫폼은 AWS 쪽 경험을 요구해 왔다.",
+   "why": "같은 팀 이전 공고들은 AWS·Kubernetes 를 우대했고, AWS 와 GCP 연동 경험도 적었습니다.[2][3] 지표 결과는 S3 같은 저장소에 쌓입니다.[4]",
+   "how_far": "자격증보다 **내 서비스를 클라우드에 올리고 비용·권한·로그를 다뤄 본 경험**이면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with software engineering best practices, including CI/CD, automated testing, observability, code reviews, and system reliability.",
+   "short": "자동 배포·자동 테스트·관측(로그·지표·추적)·코드 리뷰·안정성 — 회사 전체가 쓰는 플랫폼이라 기본기가 곧 신뢰다.",
+   "why": "실험 플랫폼이 틀린 숫자를 내면 회사가 틀린 결정을 합니다. Booking.com 은 플랫폼 신뢰를 위해 같은 지표를 두 갈래 파이프라인으로 따로 계산해 대조했습니다.[13]",
+   "actually": {
+    "items": [
+     "**관측** — 지연·트래픽·오류·포화 네 가지를 먼저 본다.[18]",
+     "**코드 리뷰** — 코드베이스 건강을 기준으로, 응답은 늦어도 한 영업일.[19]",
+     "**숫자 테스트** — 통계 계산 코드는 알려진 입력·출력으로 고정해 둔다(위 예제들처럼) {추론}."
+    ]
+   },
+   "refs": [
+    13,
+    18,
+    19
+   ],
+   "study": [
+    "sre-book",
+    "google-review"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong problem-solving skills and the ability to operate effectively in an ambiguous, fast-paced environment.",
+   "short": "\"AI 로 실험을 더 낫게\"처럼 답이 정해지지 않은 과제를 스스로 쪼개 빠르게 굴리는 힘.",
+   "why": "이 팀의 과제 자체가 새 방향(실험 플랫폼 → AI 의사결정 엔진)이라 정해진 명세가 없습니다.[1]",
+   "how_far": "면접에서는 **모호한 요청을 내가 어떻게 문제·지표·첫 버전으로 바꿨나**를 순서대로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent communication and collaboration skills, with the ability to work across engineering, product, data science, and business teams.",
+   "short": "개발·제품·데이터 과학·사업 팀과 같은 말로 이야기하는 힘. 통계 결과를 사업 언어로 옮기는 일이 잦다.",
+   "why": "업무 줄의 협업 대상과 같습니다.[1] 쿠팡 실무 언어는 영어·한국어가 섞이고, 같은 팀이 미국·서울에 걸쳐 있습니다.[2][3]",
+   "how_far": "'p=0.03'을 '이 정도 차이는 우연으로 보기 어렵다, 다만 크기는 0.1%p 안팎'처럼 **결정에 쓸 문장**으로 바꿀 수 있으면 됩니다 {추론}.[10]",
+   "refs": [
+    1,
+    2,
+    3,
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building experimentation, analytics, decision-support, machine learning, or AI-powered products.",
+   "short": "실험·분석·의사결정 지원·ML·AI 제품을 만들어 본 경험 — 이 팀이 만드는 것과 같은 종류.",
+   "why": "이 팀의 제품이 바로 실험 + 분석 + AI 의사결정 지원입니다.[1]",
+   "how_far": "사내 대시보드·A/B 테스트 도구·기능 플래그 도입 같은 작은 경험도 이 줄에 닿습니다. 없다면 GrowthBook 같은 공개 도구 구조를 직접 돌려 보고 설명하는 것이 대안입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "kohavi-ko",
+    "openfeature"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with LLMs, Generative AI, Retrieval-Augmented Generation (RAG), agent-based systems, or recommendation platforms.",
+   "short": "LLM·RAG·에이전트·추천 시스템 경험 — '지난 실험 찾아 주기·결과 풀어 주기'에 바로 쓰인다.",
+   "why": "업무의 AI 줄들(지난 실험 → 추천, 자동 검토)이 RAG·에이전트 구조로 만들어지는 일이기 때문입니다.[1][15][16] 쿠팡 ML 플랫폼은 사내 LLM 미세조정·서빙 기반을 공개했습니다.[8]",
+   "actually": {
+    "items": [
+     "**RAG** — 질문과 비슷한 문서를 찾아 LLM 에 붙여 답하게 한다. 근거 문서를 같이 보여 줄 수 있다.[15]",
+     "**에이전트** — 정해진 순서(워크플로)로 충분하면 그것부터, 판단이 갈리는 곳에만 모델이 도구를 고르게.[16]",
+     "**추천** — 지난 실험을 '이 실험과 닮은 순서'로 보이는 것도 추천 문제다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    8,
+    15,
+    16
+   ],
+   "study": [
+    "rag-paper",
+    "anthropic-agents",
+    "coupang-llm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data platforms and technologies such as Spark, Kafka, Databricks, Snowflake, BigQuery, or similar large-scale analytics systems.",
+   "short": "Spark·Kafka 같은 큰 데이터 도구 경험. 쿠팡 실험 지표 계산이 실제로 Spark 위에서 돈다.",
+   "why": "쿠팡 실험 지표는 Spark 배치·실시간 작업으로 계산되고[4], 같은 팀 서울 공고는 Spark·Hadoop·Cassandra·Kafka·Airflow 를 우대했습니다.[2]",
+   "how_far": "프런트엔드 Staff 에게는 **결과가 어디서 어떤 주기로 오는지 알고, 늦거나 틀릴 때 어디를 볼지 아는 수준**이면 충분합니다 {추론}.",
+   "refs": [
+    2,
+    4
+   ],
+   "study": [
+    "spark-docs",
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with statistics, A/B testing methodologies, causal inference, or decision science.",
+   "short": "통계·A/B 테스트 방법·인과추론 이해. 결과 화면을 바르게 만들려면 결과를 바르게 읽을 줄 알아야 한다.",
+   "why": "같은 팀 이전 공고도 A/B 테스트 지식을 우대했습니다.[3] 결과 화면이 p값만 크게 보여 주면 사용자는 틀린 결론을 냅니다.[10]",
+   "examples": [
+    {
+     "title": "전환율 2.00% → 2.15%, 믿어도 되나",
+     "body": "각 10만 명일 때 두 비율 z 검정입니다. 상대 +7.5% 로 커 보여도 절대 차이의 95% 구간은 +0.025%p ~ +0.275%p 로 넓습니다 — 화면은 이 범위를 같이 보여야 합니다.[10] 직접 돌린 출력: `A 2.00%  B 2.15%  상대 +7.5%` / `z=2.35  p=0.0186  차이 95% 구간 [+0.025%, +0.275%]`.",
+     "lang": "python",
+     "code": "from math import sqrt, erfc\nca, na, cb, nb = 2000, 100_000, 2150, 100_000\npa, pb = ca / na, cb / nb\np = (ca + cb) / (na + nb)\nz = (pb - pa) / sqrt(p * (1 - p) * (1 / na + 1 / nb))\npval = erfc(abs(z) / sqrt(2))     # 양측\nse = sqrt(pa * (1 - pa) / na + pb * (1 - pb) / nb)\nlo, hi = (pb - pa) - 1.96 * se, (pb - pa) + 1.96 * se\nprint(f\"A {pa:.2%}  B {pb:.2%}  상대 {(pb / pa - 1):+.1%}\")\nprint(f\"z={z:.2f}  p={pval:.4f}  차이 95% 구간 [{lo:+.3%}, {hi:+.3%}]\")"
+    }
+   ],
+   "how_far": "공식을 외우기보다 **p값·신뢰구간·검정력·SRM·여러 번 들여다보기 문제**를 말로 설명할 수 있으면 됩니다.[10][11]",
+   "refs": [
+    3,
+    10,
+    11
+   ],
+   "study": [
+    "kohavi-ko",
+    "kohavi-book",
+    "brave-true"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience translating ambiguous business problems into scalable software solutions and customer-facing products.",
+   "short": "\"실험이 너무 오래 걸린다\" 같은 막연한 불만을 모두가 쓰는 제품 기능으로 바꿔 본 경험.",
+   "why": "이 팀의 고객은 사내 팀들이고, 요청은 대개 막연한 불편으로 옵니다.[1] 같은 팀 이전 공고도 새 사업 실험을 돕는 플랫폼이라고 적었습니다.[2]",
+   "how_far": "사례 하나를 **문제 → 지표 → 첫 버전 → 넓히기** 순서로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working as a Forward Deployed Engineer, Solutions Engineer, Technical Program Manager, or in a highly cross-functional engineering role that partners directly with business stakeholders.",
+   "short": "사용자 곁에 붙어 문제를 듣고 바로 만들어 주는 역할(FDE·솔루션 엔지니어·TPM) 경험.",
+   "why": "FDE(Forward Deployed Engineer)는 Palantir 에서 시작된 역할로, 플랫폼 개발자가 '기능 하나를 여러 고객에게'라면 FDE 는 '고객 하나에 여러 기능을' 붙여 문제를 푸는 엔지니어입니다.[20] 이 팀도 사내 사업 팀 곁에서 실험·결정을 도와야 해서 이 경력을 반깁니다.[1]",
+   "how_far": "직함이 아니라 **현업과 직접 일하며 빠르게 만들어 준 경험**이 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to influence technical direction and drive projects from concept to production.",
+   "short": "기술 방향을 바꾸도록 설득하고, 아이디어를 실서비스까지 끌고 간 경험 — Staff 의 증거.",
+   "why": "Staff 는 자기 코드보다 여러 팀의 방향에 영향을 주는 자리입니다.[1] 설계 문서·합의·마이그레이션을 이끄는 것이 그 방법입니다.[19]",
+   "how_far": "'내가 제안 → 반대 의견 → 조정 → 출시 → 결과 숫자'까지 이어진 사례 하나가 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "What makes a successful candidate",
+   "short": "아래 다섯 줄은 요건이 아니라 이 팀이 그리는 사람이다 — 면접 이야기를 고를 기준으로 쓴다.",
+   "why": "공고가 우대사항 뒤에 '어떤 사람이 잘하나'를 따로 적었습니다.[1] 지원서·면접에서 이 다섯 줄에 맞는 경험을 골라 말하면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Thrives at the intersection of software engineering, data, AI, and business decision-making.",
+   "short": "개발·데이터·AI·사업 판단이 겹치는 자리에서 즐거운 사람. 한 분야만 깊은 사람보다 이어 붙이는 사람.",
+   "why": "팀 소개가 스스로를 'AI·데이터 과학·대규모 분산 시스템이 만나는 곳'이라고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Enjoys working directly with users to understand problems and rapidly deliver impactful solutions.",
+   "short": "사용자(사내 팀)를 직접 만나 문제를 듣고 빨리 고쳐 주는 걸 좋아하는 사람.",
+   "why": "플랫폼의 사용자가 같은 회사 동료라서 바로 물어보고 바로 내놓을 수 있습니다.[1] FDE 우대 줄과 같은 결입니다.[20]",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Combines strong technical depth with a product mindset and customer obsession.",
+   "short": "기술 깊이 + 제품 감각 + 고객 집착. 쿠팡이 회사 소개에서 늘 앞에 두는 말이다.",
+   "why": "쿠팡은 회사 소개 첫머리부터 '고객 집착'을 일하는 방식으로 내세웁니다.[1][22] 이 자리의 고객은 실험 플랫폼을 쓰는 사내 팀입니다.[1]",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfortable moving between architecture discussions, hands-on coding, data analysis, and stakeholder engagement.",
+   "short": "설계 회의·직접 코딩·데이터 분석·현업 설득을 하루에 오가도 괜찮은 사람.",
+   "why": "업무 줄이 구조 설계·AI 기능 개발·통계·협업을 한 사람에게 같이 맡깁니다.[1]",
+   "how_far": "넷 중 하나가 약하면 그것을 어떻게 메우는지(예: 분석은 데이터 과학자와 짝으로) 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excited by the opportunity to help build the next generation of AI-powered experimentation and decision intelligence platforms that influence how Coupang operates and grows.",
+   "short": "AI 실험·의사결정 플랫폼을 처음부터 다시 그리는 일에 설레는 사람 — 이 팀의 지금 과제 그대로.",
+   "why": "팀이 '모든 실험이 쌓여 회사 지식이 복리로 늘어나는 플랫폼'을 목표로 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "화면을 만들면서도 \"이 숫자 믿어도 되나\"가 먼저 궁금한 사람[10]",
+   "기능 플래그·A/B 테스트를 써 본 적 있고 그 도구가 불편했던 사람[3]",
+   "사내 사용자 곁에서 빨리 만들고 고치는 일이 즐거운 사람[1][20]",
+   "LLM 을 '그럴듯한 말'이 아니라 근거 링크가 달린 도구로 쓰고 싶은 사람[15]"
+  ],
+  "hard": [
+   "제목은 프런트엔드지만 백엔드·데이터·통계까지 요구한다 — 화면만 깊은 사람에겐 넓다[1]",
+   "AI 기능은 이제 만드는 방향이라 정해진 명세가 없다[1]",
+   "회사 전체가 쓰는 플랫폼이라 실수 하나가 여러 팀의 결정에 번진다[11]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "50:50 으로 나눈 실험에서 A 가 50.7%, B 가 49.3% 들어왔어요. 결과를 봐도 되나요?",
+   "a": "SRM — 결과보다 배정·로그를 먼저 의심해야 하는 이유.[11]"
+  },
+  {
+   "q": "같은 사용자가 다시 들어와도 같은 화면을 보게 하려면 배정을 어떻게 하나요? 실험이 여러 개면요?",
+   "a": "해시 배정과 실험 이름 섞기, SDK 캐시 — 플랫폼의 기본.[3] {추론}"
+  },
+  {
+   "q": "PM 이 매일 결과를 보다가 유의해지자 실험을 끝내려 해요. 플랫폼은 무엇을 해야 하나요?",
+   "a": "여러 번 들여다보기 문제와 조기 중단 규칙.[10]"
+  },
+  {
+   "q": "지난 실험 수천 건에서 '이번 실험과 비슷한 것'을 찾아 요약해 주는 기능을 설계해 보세요. 틀린 요약은 어떻게 막나요?",
+   "a": "이 팀의 새 과제 — 기록 형식, 검색, 근거 링크.[1][15]"
+  },
+  {
+   "q": "실시간 숫자와 4시간 뒤 배치 숫자가 다르면 화면에 무엇을 보여 주겠어요?",
+   "a": "쿠팡 지표 계산이 실제로 두 갈래로 돈다.[4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Front-End Engineer (Experimentation Platform team)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8428304",
+   "kind": "posting",
+   "date": "2026-11-30",
+   "note": "그린하우스 원문(영어) — 팀 소개·업무 9·요건 10·우대 7·'잘하는 사람' 5. 근무지 Seoul, 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Coupang Sr~Staff, Backend Engineer (Experimental Platform) — 서울, 마감",
+   "url": "https://builtin.com/job/sr-staff-backend-engineer-experimental-platform/6476385",
+   "kind": "posting",
+   "note": "같은 팀의 이전 서울 공고(2025-08 내려감) — 이커머스 엔지니어링 조직, 모든 도메인의 새 사업 실험, 한국·대만, Java/Kotlin/Python·AWS·Kubernetes·Spark·Kafka·Airflow"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Coupang Sr Staff Software Engineer - Experimentation — 마운틴뷰, 마감",
+   "url": "https://builtin.com/job/sr-staff-software-engineer/3843790",
+   "kind": "posting",
+   "note": "같은 팀의 이전 미국 공고(2025-09 내려감) — 실험 웹 앱·SDK·기능 플래그·다크 배포·지표 엔진, 6년 이상, 미국 기본급 범위"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Engineering · 쿠팡의 A/B 테스트 지표 연산 — 지표 연산 프레임워크의 아키텍처와 그 변천사",
+   "url": "https://medium.com/coupang-engineering/calculating-a-b-test-metrics-d3f6dff14c73",
+   "kind": "company",
+   "note": "2014년 중반 자체 실험 플랫폼, Hive 일 단위 → Spark 4시간 배치 + 매일 보정 + 실시간(람다 구조), 실험별 데이터 분할, 설정형 차세대 지표 엔진. 본문은 자동 접속이 막혀 검색 요약으로 확인"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Data platform 2022: Global expansion in petabytes",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "kind": "company",
+   "date": "2022",
+   "note": "데이터 플랫폼 역사 — A/B 테스트·가격 플랫폼이 2014~2016 빅데이터 기반을 요구. 본문은 자동 접속이 막혀 검색 요약으로 확인"
+  },
+  {
+   "n": 6,
+   "title": "Google Patents · US11797423B2 Experiment platform engine (Coupang Corp.)",
+   "url": "https://patents.google.com/patent/US11797423",
+   "kind": "company",
+   "date": "2023-10-24",
+   "note": "쿠팡 특허(우선일 2020-08-28) — 실험 설계서(이벤트 출처·필터·형식·지표·판정 규칙)로 결과를 계산하고 화면에 보이는 엔진"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Careers · A facilitator always looking for the best solution",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/a-facilitator-always-looking-for-the-best-solution/",
+   "kind": "company",
+   "date": "2022-12-04",
+   "note": "쿠팡페이 프런트엔드 팀장 인터뷰 — PO·UX·백엔드·QA 조율, A/B 테스트 플랫폼"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "ML 플랫폼 팀 — 사내 LLM 미세조정·서빙"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08"
+  },
+  {
+   "n": 10,
+   "title": "Trustworthy Online Controlled Experiments 한국어판 1장 (코하비·탕·쉬, 이기홍·김기영 옮김)",
+   "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf",
+   "kind": "reference",
+   "note": "다른 회사(Microsoft·Google·LinkedIn) 실험 책임자들의 책 — 온라인 대조 실험의 기본·함정"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Research ExP · Diagnosing Sample Ratio Mismatch in A/B Testing",
+   "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+   "kind": "reference",
+   "note": "다른 회사 — 모든 실험이 SRM 검사를 먼저 통과해야 분석, 카이제곱 검정"
+  },
+  {
+   "n": 12,
+   "title": "Deng·Xu·Kohavi·Walker · Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (CUPED, WSDM 2013)",
+   "url": "https://exp-platform.com/cuped/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Kaufman·Pitchforth·Vermeer · Democratizing online controlled experiments at Booking.com",
+   "url": "https://arxiv.org/abs/1710.08217",
+   "kind": "reference",
+   "date": "2017-10",
+   "note": "다른 회사 — 동시 실험 1,000개 이상, 지난 실험 검색 저장소, 두 갈래 파이프라인으로 데이터 품질 대조"
+  },
+  {
+   "n": 14,
+   "title": "Airbnb Engineering · Scaling Knowledge at Airbnb (Knowledge Repo)",
+   "url": "https://medium.com/airbnb-engineering/scaling-knowledge-at-airbnb-875d73eff091",
+   "kind": "reference",
+   "date": "2016",
+   "note": "다른 회사 — 발표 자료·메일에 흩어진 분석을 다시 찾게 만든 지식 저장소. 본문 대신 보도·저장소 소개로 확인"
+  },
+  {
+   "n": 15,
+   "title": "Lewis 외 · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020)",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12"
+  },
+  {
+   "n": 17,
+   "title": "OpenFeature · Specification",
+   "url": "https://openfeature.dev/specification/",
+   "kind": "reference",
+   "note": "기능 플래그 API 의 공개 표준 — 공급자·평가 맥락·기본값"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 19,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "The Pragmatic Engineer · Forward Deployed Engineers",
+   "url": "https://newsletter.pragmaticengineer.com/p/forward-deployed-engineers",
+   "kind": "reference",
+   "note": "Palantir 에서 시작된 FDE 역할 — 플랫폼 개발자와의 차이"
+  },
+  {
+   "n": 21,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "같은 회사 다른 풀이들과 같은 값"
+  },
+  {
+   "n": 22,
+   "title": "Coupang Careers · Why Coupang (문화와 복지제도)",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company"
+  },
+  {
+   "n": 23,
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company"
+  },
+  {
+   "n": 24,
+   "title": "원티드 · 쿠팡 회사 정보 (국민연금 기준 평균 연봉·주소·복지)",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "note": "2026-09 갱신 값을 2026-11-26 수집"
+  },
+  {
+   "n": 25,
+   "title": "공공데이터포털 · 국민연금공단 국민연금 가입 사업장 내역",
+   "url": "https://www.data.go.kr/data/15083277/fileData.do",
+   "kind": "reference",
+   "note": "쿠팡 주식회사 2026-10 행 — 가입자 11,138명, 고지 보험료로 추정한 평균 소득"
+  },
+  {
+   "n": 26,
+   "title": "Matheus Facure · Causal Inference for the Brave and True",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "kind": "reference",
+   "note": "무료 온라인 책 — 무작위 실험부터 이중차분·합성 통제까지 파이썬으로"
+  }
+ ],
+ "caveat": "쿠팡 기술 블로그(Medium) 본문은 자동 접속이 막혀 검색 요약으로 확인했고, 같은 팀의 이전 공고 둘은 이미 내려가 사본으로 읽었습니다. AI 의사결정 기능은 새 방향이라 내부 구조가 공개되지 않아 RAG·다른 회사 실험 플랫폼 자료로 '보통 이런 것'을 보였습니다.",
+ "resources": [
+  {
+   "id": "kohavi-ko",
+   "title": "Trustworthy Online Controlled Experiments 한국어판 1장",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 지음, 이기홍 · 김기영 옮김",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf",
+   "why": "A/B 테스트가 무엇을 재고 왜 플랫폼이 필요한지 한국어로 먼저 잡는다. 업무의 '실험 플랫폼' 줄 전체의 바탕."
+  },
+  {
+   "id": "kohavi-book",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://experimentguide.com/",
+   "why": "지표 정하기·SRM·여러 번 들여다보기·실험 플랫폼 구조까지. 이 자리의 통계 우대 줄과 자동 검토 기능을 설계할 때 기준서."
+  },
+  {
+   "id": "exp-srm",
+   "title": "Diagnosing Sample Ratio Mismatch in A/B Testing",
+   "by": "Microsoft Research ExP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.microsoft.com/en-us/research/articles/diagnosing-sample-ratio-mismatch-in-a-b-testing/",
+   "why": "'이상 감지 자동화' 업무에서 가장 먼저 넣을 검사. 원인 진단 순서까지 있다."
+  },
+  {
+   "id": "cuped",
+   "title": "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data",
+   "by": "Deng · Xu · Kohavi · Walker · WSDM 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://exp-platform.com/cuped/",
+   "why": "'통계 모델링' 업무 줄 — 같은 표본으로 더 빨리 결론 내기. 거의 모든 실험 플랫폼이 넣는 기법."
+  },
+  {
+   "id": "booking",
+   "title": "Democratizing online controlled experiments at Booking.com",
+   "by": "Kaufman · Pitchforth · Vermeer · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1710.08217",
+   "why": "'지난 배움 찾기·중복 실험 막기'와 '누구나 안전하게 실험' 설계를 다른 회사가 어떻게 했는지."
+  },
+  {
+   "id": "brave-true",
+   "title": "Causal Inference for the Brave and True",
+   "by": "Matheus Facure",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "why": "우대의 '인과추론' — 실험을 못 할 때 쓰는 방법을 파이썬 예제로."
+  },
+  {
+   "id": "rag-paper",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "by": "Lewis 외 · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "why": "'지난 실험 → 추천' 기능의 기본 구조인 RAG 의 원 논문."
+  },
+  {
+   "id": "anthropic-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anthropic.com/research/building-effective-agents",
+   "why": "'자동 검토 워크플로' — 정해진 흐름과 에이전트를 언제 나눠 쓰나."
+  },
+  {
+   "id": "coupang-llm",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "쿠팡 ML 플랫폼 팀 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "이 팀이 기대어 쓸 쿠팡 사내 LLM 기반이 어떻게 생겼나."
+  },
+  {
+   "id": "openfeature",
+   "title": "OpenFeature Specification",
+   "by": "OpenFeature (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openfeature.dev/specification/",
+   "why": "기능 플래그 SDK 가 갖춰야 할 모양(평가 맥락·기본값·공급자)을 공개 표준으로 본다."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서 (한국어)",
+   "by": "React",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://ko.react.dev/learn",
+   "why": "풀스택 요건의 화면 쪽 — 상태·효과·성능의 공식 설명."
+  },
+  {
+   "id": "effective-ts",
+   "title": "이펙티브 타입스크립트",
+   "by": "댄 밴더캄",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%ED%83%80%EC%9E%85%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8",
+   "why": "실험 설정·지표 정의 같은 설정 스키마를 타입으로 단단히 표현하는 법."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "분산·데이터 집약 시스템 요건 — 배치와 스트림, 늦게 오는 데이터, 일관성."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "사용자 단위로 모아 다시 모으는 지표 SQL 을 집합으로 생각하며 짜는 연습."
+  },
+  {
+   "id": "spark-docs",
+   "title": "Spark SQL, DataFrames and Datasets Guide",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+   "why": "쿠팡 실험 지표가 실제로 도는 계산 엔진."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/",
+   "why": "노출·클릭 로그가 실시간 계산으로 흘러가는 길."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering — Monitoring Distributed Systems",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "관측·안정성 요건 — 무엇을 재고 언제 경보를 울리나."
+  },
+  {
+   "id": "google-review",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "코드 리뷰 요건 — 리뷰어와 작성자의 기준."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "기술 방향을 정하고 여러 팀을 움직이는 Staff 의 일 — 업무 '기술 전략' 줄과 우대 '영향력' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "실험이 무엇을 재는지",
+   "time": "1~2주",
+   "goal": "A/B 테스트의 배정·지표·p값·신뢰구간·SRM 을 말로 설명할 수 있다.",
+   "resources": [
+    "kohavi-ko",
+    "exp-srm"
+   ],
+   "task": "이 풀이의 SRM·z 검정 예제를 직접 돌리고, 숫자를 바꿔 가며 '유의'가 뒤집히는 경계를 표로 적는다."
+  },
+  {
+   "title": "작은 실험 플랫폼 만들기",
+   "time": "2~3주",
+   "goal": "해시 배정 SDK, 실험 설정 API, 결과 화면을 한 줄로 잇는다.",
+   "resources": [
+    "openfeature",
+    "react-docs",
+    "effective-ts"
+   ],
+   "task": "TypeScript SDK(사용자 → A/B), 실험 설정을 저장하는 API, 가상 로그 10만 건으로 결과(차이·구간·SRM 경고)를 보여 주는 React 화면을 만든다."
+  },
+  {
+   "title": "지표 계산을 데이터 쪽에서",
+   "time": "2주",
+   "goal": "배정 시점 이후만 세는 사용자 단위 지표를 SQL·Spark 로 계산한다.",
+   "resources": [
+    "sql-levelup",
+    "spark-docs",
+    "ddia"
+   ],
+   "task": "2단계 로그로 지표 SQL 을 짜고 PySpark 로 실험별로 나눠 계산한 뒤, '실시간 근사값'과 '하루 뒤 정확값'을 화면에 함께 보인다."
+  },
+  {
+   "title": "더 빨리, 덜 틀리게",
+   "time": "1~2주",
+   "goal": "CUPED 와 자동 검토 규칙을 플랫폼 기능으로 넣는다.",
+   "resources": [
+    "cuped",
+    "kohavi-book",
+    "brave-true"
+   ],
+   "task": "실험 전 데이터를 붙여 CUPED 를 적용하고, 켜기 전 점검(지표·표본·겹침)과 SRM 경보를 결과 화면 위 배지로 단다."
+  },
+  {
+   "title": "지난 실험을 AI 로",
+   "time": "2주",
+   "goal": "지난 실험 기록을 찾아 근거 링크가 달린 요약을 내는 기능을 만든다.",
+   "resources": [
+    "rag-paper",
+    "anthropic-agents",
+    "booking",
+    "coupang-llm"
+   ],
+   "task": "가상 실험 기록 50건(가설·변경·지표·결정)을 정해진 틀로 만들고, 새 실험 설명을 넣으면 비슷한 3건과 그 숫자를 근거로 한 세 줄 요약을 보여 준다. 숫자는 모델이 아니라 기록에서 그대로 가져온다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다. 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만)와 국민연금 기준 평균(약 5,252만~5,856만)은 물류 인력이 섞인 회사 전체 값이라 **5년 이상 Staff 와 거리가 멀다**. 같은 팀 미국 Sr. Staff 공고는 기본급 $159,000~$324,000 을 적었다",
+  "rows": [
+   {
+    "label": "쿠팡(주) 신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "자소설닷컴이 공공데이터로 계산한 값. 기준 연도·직군 구분이 없다 [21]"
+   },
+   {
+    "label": "쿠팡(주) 직원 평균",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이라 Staff 엔지니어 연봉으로 읽으면 안 된다 [21]"
+   },
+   {
+    "label": "쿠팡 국민연금 기준 평균 (공단 자료)",
+    "value": "약 5,252만원",
+    "amount": 5252,
+    "basis": "국민연금 가입 사업장 내역 · 2026년 10월",
+    "note": "쿠팡 주식회사 가입자 11,138명의 고지 보험료로 추정한 값. 보험료 상한 때문에 고연봉자는 낮게 잡힌다 [25]"
+   },
+   {
+    "label": "쿠팡 국민연금 기준 평균 (원티드)",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "국민연금 가입 정보 추정 · 2026년 9월",
+    "note": "원티드가 같은 국민연금 자료로 따로 추정한 값(직원 약 1만 1천 명) — 계산법이 달라 위 줄과 다르다 [24]"
+   },
+   {
+    "label": "같은 팀 Sr. Staff 기본급 (미국)",
+    "value": "연 $159,000 ~ $324,000",
+    "basis": "공고 · 마감 (미국 시장)",
+    "note": "실험 플랫폼 마운틴뷰 Sr. Staff 자리의 지역 시장 범위, 보너스·주식 별도 [3]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc. 라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 이 공고에도 연봉 칸이 없다 [1]. 위 평균은 초봉도 Staff 연봉도 아니고, 미국 공고의 범위를 서울 연봉으로 읽을 근거도 없다 — 처우 협의 때 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "유연근무",
+    "detail": "주 5일 유연근무제, 자율 책임근무"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없는 연차 사용"
+   },
+   {
+    "name": "교육",
+    "detail": "외국어와 업무 스킬 교육 지원, 사내 기술 공유 스터디"
+   },
+   {
+    "name": "구매 캐시백",
+    "detail": "쿠팡 구매금액의 5% 캐시백(연간 최대 400만원)"
+   },
+   {
+    "name": "장비",
+    "detail": "최신 맥북 지원"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "휴게·식당",
+    "detail": "휴게 공간과 사내 카페테리아"
+   },
+   {
+    "name": "동호회",
+    "detail": "사내 동호회와 동호회비 지원"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조 휴가"
+   }
+  ],
+  "note": "쿠팡 채용 사이트 'Why Coupang'의 문화와 복지제도 [22], 원티드 회사 페이지·쿠팡 공고들의 복리후생 항목 [24]을 합쳤다. 이 공고에는 복리후생 칸이 없어 이 자리에 똑같이 적용되는지는 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 송파 사무소 (타워730)",
+  "address": "서울특별시 송파구 송파대로 570",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EC%86%A1%ED%8C%8C%EA%B5%AC%20%EC%86%A1%ED%8C%8C%EB%8C%80%EB%A1%9C%20570",
+  "near": "송파구 신천동, 잠실 쪽 송파대로 {추론}",
+  "note": "공고 근무지는 'Seoul, South Korea' 뿐이다 [1]. 원티드 회사 정보의 주소는 송파대로 570이다 [24]. 쿠팡 채용 사이트는 서울 사무소로 이스트폴 타워(광진구)·강남 사무소도 들어 [23] 이 팀이 어느 건물인지는 공고에 없다 {추론}."
+ }
+}
