@@ -4,13 +4,14 @@
   "role": "Avionics Systems Engineer (Falcon & Dragon)",
   "team": "Falcon & Dragon Avionics — 이미 날고 있는 팰컨 로켓과 드래곤 캡슐의 항전(전기·전자) 시스템을 생산·시험·발사·재사용 정비까지 끝까지 맡는 팀",
   "jobs": [
-    "ats-greenhouse:spacex:8805284002"
+    "ats-greenhouse:spacex:8805284002",
+    "ats-greenhouse:spacex:8739392002"
   ],
   "researched_at": "2026-12-10",
   "updated_at": "2026-12-10",
   "tldr": {
     "what": "팰컨 로켓과 드래곤 캡슐의 **항전(avionics, 전원·데이터·센서·구동기를 잇는 전기 시스템) 담당자**로서, 기체가 공장에서 조립·시험되고 발사되고 돌아와 다시 정비될 때까지 항전 쪽 문제를 대표해 풉니다.[1] 기계·전기·소프트웨어가 섞인 팀이고, 발사 운영 중에는 기체에서 실시간으로 문제를 찾습니다.[1]",
-    "env": "캘리포니아 호손 본사 단지 근무입니다.[1] 팰컨 9 은 2025년 한 해에 165번 날아 회사 기록을 또 넘겼고[14], 드래곤도 한 번 다녀온 캡슐을 정비해 다시 띄웁니다.[15] 그래서 공고는 '전례 없는 발사 빈도'를 받쳐 줄 도구와 절차를 이 자리에 요구합니다.[1] 같은 이름의 스타십 공고는 텍사스 스타베이스에 따로 있습니다.[2]",
+    "env": "캘리포니아 호손 본사 단지 근무입니다.[1] 팰컨 9 은 2025년 한 해에 165번 날아 회사 기록을 또 넘겼고[14], 드래곤도 한 번 다녀온 캡슐을 정비해 다시 띄웁니다.[15] 그래서 공고는 '전례 없는 발사 빈도'를 받쳐 줄 도구와 절차를 이 자리에 요구합니다.[1] 같은 이름의 스타십 공고는 텍사스 스타베이스에 따로 있습니다.[2] 스타십 쪽은 발사대·비행 운영 때 항전 운영자로 콘솔에 앉는 일이 더 붙고, 연장·주말 근무가 '자주'라고 적혔습니다.[2]",
     "oneline": "소프트웨어 개발 자리가 아니라 **전기 시스템 엔지니어 자리**입니다. 파이썬·MATLAB·C++ 은 시험·분석 자동화 도구로 1년 이상 쓸 줄 알면 되는 '도구 줄'이고, 문을 여는 것은 전기 부품 설계·통합·시험 경험 1년과 ITAR(미국 수출 통제) 신분 조건입니다. 새 기체를 그리는 Special Programs 자리와 달리 **이미 많이 나는 기체를 더 빨리, 덜 고장 나게 돌리는 쪽**입니다."
   },
   "lines": [
@@ -176,6 +177,92 @@
       "study": ["smc016", "nasa-seh"]
     },
     {
+      "section": "task",
+      "quote": "Represent the Starship avionics system throughout all stages of integration, from production and test all the way through GO for launch",
+      "short": "스타십을 만들고 시험해서 '발사 가능(GO)'을 외칠 때까지, 통합 모든 단계에서 항전 쪽 답을 내는 일.",
+      "why": "스타십 항전 팀은 기체를 만들고·시험하고·발사하고·회수해 다시 띄울 때까지 '요람에서 무덤까지' 항전을 맡는다고 공고에 적었습니다.[2] 팰컨·드래곤 공고의 같은 줄은 '발사와 재정비까지'였는데, 스타십 공고는 끝을 'GO for launch'(발사 직전 각 담당이 '가도 된다'고 답하는 순간)로 적었습니다.[1][2] 아직 시험 비행 중인 기체라 '발사해도 되나'를 묻는 자리가 무겁습니다 {추론}.",
+      "actually": {
+        "intro": "공고가 꼽은 스타십 항전의 하위 시스템은 전원 분배·기체 네트워크·탑재 센서·구동기·컴퓨터·무선(RF)·영상입니다.[2] 단계마다 이 목록을 다시 훑습니다 {추론}.",
+        "items": [
+          "**생산** — 하네스·상자가 도면대로 붙었나, 새 판(V3 같은 개량형)에서 바뀐 배선이 맞나 {추론}.",
+          "**시험** — 연료 주입·정지 연소 같은 지상 시험에서 항전 값이 한계 안인가. 7번째 비행 뒤 회사는 진동을 재현하려고 긴 정지 연소 시험을 했습니다.[27]",
+          "**발사 준비** — 카운트다운 중 항전 상태가 GO 인가. 12번째 비행은 T-40초에서 센서 이상 값 등으로 여러 번 멈췄다가 취소됐습니다.[26]",
+          "**GO/NO-GO** — 항전 담당으로서 '가도 된다/멈춰야 한다'를 근거와 함께 말합니다 {추론}."
+        ]
+      },
+      "flows": [
+        {
+          "caption": "스타십 한 대가 발사대에 서기까지",
+          "steps": ["생산 · 하네스·상자 장착", "단·기체 시험", "발사대 · 연료 주입·정지 연소", "카운트다운 · GO/NO-GO", "비행 · 콘솔", "회수 · 다음 기체로"],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "모든 단계를 손으로 하지는 않습니다 — 각 단계의 항전 질문에 답하고, 답을 못 하면 누구에게 물을지 알고, GO 를 말할 근거를 모아 두는 것이 최소선입니다 {추론}. 조립·수리 손일은 항전 테크니션이 따로 있습니다.[4]",
+      "refs": [1, 2, 4, 26, 27],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Triage, troubleshoot, root cause, and repair electrical hardware issues on an aggressive production schedule. Drive future improvements to minimize prevent reoccurrence",
+      "short": "빠듯한 생산 일정 속에서 전기 하드웨어 문제를 급한 순서로 가르고, 원인을 끝까지 찾아 고치고, 재발을 막는 일.",
+      "why": "스타십 항전 팀의 일에 전기 부품 수리와 항전 하위 시스템 문제 해결이 들어 있다고 공고가 적었습니다.[2] 스타십은 시험 비행마다 고친 점을 다음 기체에 넣습니다 — 7번째 비행 사고 뒤 회사는 재발 방지 조치 11개를 냈고, 미 연방항공청(FAA)이 다음 비행 전에 이행을 확인했습니다.[28] 공고 줄 뒷문장('재발을 막는 개선')이 바로 이 일입니다 {추론}.",
+      "actually": {
+        "intro": "팰컨·드래곤 공고의 '문제 해결' 줄을 네 동사로 쪼갠 것입니다.[1][2]",
+        "items": [
+          "**분류(triage)** — 여러 문제 중 일정·안전에 먼저 닿는 것부터 줄 세웁니다 {추론}.",
+          "**문제 해결** — 멀티미터·오실로스코프로 전원·신호를 따라가 반으로 나눠 좁힙니다(우대 줄의 계측기).[2]",
+          "**근본 원인** — '없앴다면 재발을 막았을 원인'까지 내려갑니다. 그럴듯한 첫 원인에서 멈추는 것이 흔한 함정이라고 업계 가이드는 적습니다.[29]",
+          "**수리와 재발 방지** — 고친 뒤 도면·절차·부품을 바꿔 다음 기체에서 같은 일이 안 생기게 합니다.[2][28]"
+        ]
+      },
+      "how_far": "최소선은 '증상 → 의심 → 배제 → 원인 → 조치'를 한 장에 남기는 습관입니다 {추론}. 큰 사고 조사는 회사·FAA 가 이끌지만[28], 기체 한 대의 전기 문제는 이 자리에서 끝까지 갑니다 {추론}.",
+      "refs": [1, 2, 28, 29],
+      "study": ["aero-rca", "ni-meas", "aoe"]
+    },
+    {
+      "section": "task",
+      "quote": "Support vehicle pad and flight operations as avionics operator responsible for evaluating vehicle health, resolving issues real time, and recommending path forward",
+      "short": "발사대·비행 운영 때 항전 운영자로 콘솔에 앉아 기체 상태를 판단하고, 실시간으로 문제를 풀고, 다음 행동을 권하는 일.",
+      "why": "공고는 이 자리를 '항전 시스템 & 운영 엔지니어'라고 부르고, 분석·설계·생산과 기체 운영 사이를 잇는다고 적었습니다.[2] 카운트다운 중 문제는 몇 분 안에 풀어야 합니다 — 12번째 비행 때는 대기할 수 있는 시간을 다 써서 그날 발사를 접었고, 회사는 '마지막 몇 초 안에 다 풀 수 없었다'고 했습니다.[26]",
+      "actually": {
+        "intro": "'기체 상태(vehicle health)'는 텔레메트리(기체가 보내는 측정값)를 한계와 맞대 보는 일에서 시작합니다 {추론}.",
+        "items": [
+          "**판단** — 전압·전류·온도·압력 값이 한계 안인가, 센서가 고장 난 것인가 진짜 이상인가를 가립니다. 7번째 비행에서는 기체의 '다락(attic, 배관이 지나는 비가압 공간)' 압력 상승이 누설의 첫 신호였다고 보도됐습니다.[27]",
+          "**실시간 해결** — 장비를 다시 켜기, 다른 경로로 바꾸기처럼 절차에 있는 조치를 고릅니다 {추론}.",
+          "**권고** — '대기·재시도·취소' 중 무엇을 권할지, 근거와 함께 발사 책임자에게 말합니다 {추론}.",
+          "비행 중에는 기체가 스스로 판단하는 부분도 있습니다 — 7번째 비행은 안전 장치가 비행을 스스로 끝낸 것으로 보인다고 보도됐습니다.[27]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "한계 넘김을 '연속 몇 번'으로 거르기 — 가상의 텔레메트리",
+          "body": "값이 한 번 튄 것과 계속 넘는 것을 가르려고 '연속 3번 넘으면 대기 권고'로 정한 가상의 규칙입니다. 숫자와 이름은 모두 지어낸 것입니다.",
+          "lang": "python",
+          "code": "limits = {'bus_v': (26.0, 30.0), 'attic_kpa': (None, 110.0)}\nsamples = [\n    {'t': 0, 'bus_v': 28.1, 'attic_kpa': 101.2},\n    {'t': 1, 'bus_v': 25.7, 'attic_kpa': 101.3},\n    {'t': 2, 'bus_v': 28.0, 'attic_kpa': 111.0},\n    {'t': 3, 'bus_v': 28.0, 'attic_kpa': 112.4},\n    {'t': 4, 'bus_v': 28.0, 'attic_kpa': 113.9},\n]\nPERSIST = 3  # 연속 3번 넘어야 '진짜'로 본다\nrun = {k: 0 for k in limits}\nfor s in samples:\n    for k, (lo, hi) in limits.items():\n        bad = (lo is not None and s[k] < lo) or (hi is not None and s[k] > hi)\n        run[k] = run[k] + 1 if bad else 0\n        if bad:\n            state = 'HOLD 권고' if run[k] >= PERSIST else f'주시({run[k]}/{PERSIST})'\n            print(f\"t={s['t']} {k}={s[k]} 한계밖 -> {state}\")\n# t=1 bus_v=25.7 한계밖 -> 주시(1/3)\n# t=2 attic_kpa=111.0 한계밖 -> 주시(1/3)\n# t=3 attic_kpa=112.4 한계밖 -> 주시(2/3)\n# t=4 attic_kpa=113.9 한계밖 -> HOLD 권고"
+        }
+      ],
+      "how_far": "발사 여부는 발사 책임자가 정하고, 항전 운영자는 '항전은 GO/NO-GO, 이유는 이것'을 말합니다 {추론}. 처음에는 선배 옆 콘솔에서 절차와 한계표를 외우는 데서 시작할 가능성이 큽니다 {추론}.",
+      "refs": [2, 26, 27],
+      "study": ["nasa-nesc-avionics", "faa-crm"]
+    },
+    {
+      "section": "task",
+      "quote": "Contribute to new avionics vehicle architectures that minimize mass, cost, and labor through collaboration with adjacent teams and supporting analysis",
+      "short": "옆 팀과 같이, 분석을 근거로 무게·비용·손이 덜 드는 새 항전 구조를 만드는 데 보태는 일.",
+      "why": "공고는 팀의 일에 새 기능 개발과 기체 전기 구조 설계를 넣었습니다.[2] 스타십은 판을 바꿔 가며 다시 만듭니다 — 12번째 비행은 부스터와 상단을 새로 설계하고 새 랩터 엔진 33개를 단 V3 의 첫 비행이었습니다.[26] 로켓은 무게 1kg 이 실을 수 있는 짐을 줄이므로 하네스·상자 무게가 늘 줄일 대상입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**무게** — 전선 굵기·길이, 커넥터 수, 상자 수를 줄이는 안을 냅니다 {추론}.",
+          "**비용** — 우주 전용 부품 대신 상용 부품과 구조로 견디는 선택. 드래곤은 방사선 내성 부품 대신 서로 감시하는 컴퓨터를 여러 벌 두는 쪽을 택했다고 보도됐습니다.[8]",
+          "**손(labor)** — 조립 시간·검사 시간을 줄이는 설계(조립 공정 수를 세는 방법이 따로 있습니다).[17]",
+          "**분석** — 대안 몇 개를 같은 기준으로 비교하는 '절충 분석(trade study)'이 기본 도구입니다.[9]"
+        ]
+      },
+      "how_far": "새 구조를 혼자 정하지 않습니다 — 구조·추진·소프트웨어 팀과 맞춰야 하고, 신입은 '이 하네스를 바꾸면 몇 kg·몇 시간이 줄어든다'는 숫자를 내는 데서 시작합니다 {추론}.",
+      "refs": [2, 8, 9, 17, 26],
+      "study": ["dfma", "nasa-seh"]
+    },
+    {
       "section": "qualification",
       "quote": "Bachelor’s degree in an engineering field, science or math",
       "short": "공학·과학·수학 계열 학사 학위가 있어야 한다는 뜻.",
@@ -228,6 +315,22 @@
       "why": "팰컨·드래곤의 생산·재정비가 호손 단지에서 이뤄지는 것으로 읽힙니다 {추론}. 발사장은 플로리다·캘리포니아 반덴버그에 있어, 발사 지원 때 가끔 갈 가능성은 있습니다 {추론}.",
       "how_far": "비율은 공고에 없습니다.[1] 같은 회사 스타실드 공고는 최대 10%로 적었습니다.[5]",
       "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Extended hours and weekend work frequently required to support critical project and mission milestones",
+      "short": "중요한 사업·임무 일정 때문에 연장·주말 근무가 '자주' 필요하다는 조건.",
+      "why": "팰컨·드래곤 공고는 같은 줄을 '있을 수 있다(may be)'로 적었는데, 스타십 공고는 '자주(frequently)'로 적었습니다.[1][2] 발사 시도가 저녁 시간대 창에 잡히고, 취소되면 다음 날 다시 시도합니다.[26]",
+      "how_far": "얼마나 자주인지, 초과 수당이 있는지는 공고에 없습니다.[2] 면접에서 교대·당번 방식을 물어볼 만합니다 {추론}.",
+      "refs": [1, 2, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Position located in Starbase, Texas with travel to other SpaceX facilities may be intermittently required",
+      "short": "근무지는 텍사스 스타베이스이고, 다른 SpaceX 시설로 가끔 출장이 있을 수 있다는 조건.",
+      "why": "스타십은 텍사스 스타베이스에서 만들고 발사합니다 — 12번째 비행도 스타베이스의 두 번째 발사대에서 처음 쓰였습니다.[26] SpaceX 는 2026년 증권 신고서에 회사 주소를 스타베이스로 적었습니다.[21]",
+      "how_far": "팰컨·드래곤 자리(캘리포니아 호손)와 근무지가 다릅니다.[1][2] 텍사스 공고라 급여 범위가 적혀 있지 않습니다.[2] 어느 시설로 얼마나 출장 가는지는 공고에 없습니다 {추론}.",
+      "refs": [1, 2, 21, 26]
     },
     {
       "section": "qualification",
@@ -381,6 +484,61 @@
       "why": "업무 줄의 '공격적인 생산 일정'과 자격 줄의 연장·주말 근무가 같은 이야기입니다.[1]",
       "how_far": "근무 방식에 대한 줄이라 준비할 기술은 없습니다 {추론}.",
       "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative problem solving that can bring multiple disciplines together with the ability to assess risk and make design/development decisions without all available data",
+      "short": "여러 분야를 모아 문제를 풀고, 정보가 다 없어도 위험을 따져 설계·개발 결정을 내리는 힘.",
+      "why": "팰컨·드래곤 공고의 같은 줄과 거의 같습니다.[1][2] 스타십은 시험 비행으로 배우는 기체라, 비행 때 지상 시험보다 몇 배 센 진동이 나오는 것처럼 미리 알 수 없는 것이 남습니다.[27]",
+      "actually": {
+        "items": [
+          "모르는 것을 '모름'으로 적고, 지금 고를 수 있는 안전한 쪽을 고릅니다 {추론}.",
+          "위험 판단은 '하나가 고장 나면 어떻게 되나'에서 시작합니다 — 유인 우주선 항전의 기본 원칙입니다.[25]",
+          "결정과 근거를 남겨, 비행 데이터가 들어오면 다시 볼 곳을 압니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '정보가 부족했는데 결정한 일'과 그 결과를 묻는 질문으로 확인될 가능성이 큽니다 {추론}.",
+      "refs": [1, 2, 25, 27],
+      "study": ["nasa-nesc-avionics"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience troubleshooting sensors, actuators, and electrical components",
+      "short": "센서·구동기·전기 부품이 안 될 때 원인을 찾아 본 경험.",
+      "why": "공고가 꼽은 스타십 항전 하위 시스템에 탑재 센서와 구동기(actuator, 밸브·핀·날개를 움직이는 장치)가 들어 있습니다.[2] 12번째 비행 취소에도 센서 이상 값과 움직여야 할 장치가 안 움직인 문제가 섞여 있었습니다(이 경우는 발사대 쪽).[26]",
+      "actually": {
+        "items": [
+          "센서: 값이 이상하면 센서·배선·읽는 장비 중 어디인지 가립니다 — 전원·접지·잡음부터 봅니다.[24]",
+          "구동기: 명령은 갔는데 안 움직였나, 명령이 안 갔나를 전류·신호로 가립니다 {추론}.",
+          "전기 부품: 커넥터 접촉 불량·전선 단선처럼 간헐적으로 생기는 문제를 재현합니다 {추론}."
+        ]
+      },
+      "how_far": "학교·동아리에서 센서와 모터를 달고 고장을 찾아 본 경험도 '이야기할 거리'가 됩니다 — 무엇을 재서 무엇을 배제했는지 말할 수 있으면 됩니다 {추론}.",
+      "refs": [2, 24, 26],
+      "study": ["ni-meas", "aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Self-motivated with strong multi-tasking, organizational and communication skills",
+      "short": "알아서 움직이고, 여러 일을 동시에 정리하며, 말과 글로 잘 전하는 사람.",
+      "why": "생산·시험·발사대 운영을 한 사람이 오가는 자리라서입니다.[2] 팰컨·드래곤 공고의 같은 줄에는 '문서화'가 더 붙어 있습니다.[1]",
+      "how_far": "운영 때 짧고 정확하게 보고하는 것(무엇이·언제·얼마나·무엇을 권함)이 이 줄이 가장 크게 드러나는 곳입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Operations experience in flight test, piloting aircraft, or controlling other high consequence systems in real time",
+      "short": "비행 시험·항공기 조종, 또는 잘못되면 큰일 나는 시스템을 실시간으로 다뤄 본 운영 경험.",
+      "why": "이 자리는 발사대·비행 운영의 항전 운영자를 맡습니다.[2] 비행 시험과 조종은 정해진 절차·한계 안에서 여럿이 짧게 말을 주고받으며 결정하는 일이라 콘솔 일과 닮았습니다 {추론}. 항공에서는 이 협업을 '승무원 자원 관리(CRM)'라는 훈련으로 가르칩니다.[30]",
+      "actually": {
+        "items": [
+          "비행 시험 기술자·조종사·발전소·관제처럼 실시간 운영을 해 본 경험이 여기에 듭니다 {추론}.",
+          "핵심은 '절차대로 → 이상하면 멈추고 보고 → 권한 있는 사람이 결정'의 순서를 몸에 익힌 것입니다 {추론}.[30]"
+        ]
+      },
+      "how_far": "우대 줄이라 없어도 지원할 수 있습니다.[2] 소프트웨어 개발자라면 장애 대응 당번(온콜)에서 실시간으로 판단·보고한 경험이 가장 가까운 이야깃거리입니다 {추론}.",
+      "refs": [2, 30],
+      "study": ["faa-crm"]
     }
   ],
   "resources": [
@@ -523,6 +681,28 @@
       "free": true,
       "level": "입문",
       "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 자격 '소프트웨어 도구 1년'과 우대 '시험·분석 자동화'의 첫걸음."
+    },
+    {
+      "id": "aero-rca",
+      "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+      "by": "The Aerospace Corporation · 2014",
+      "kind": "doc",
+      "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우주 업계용 근본 원인 조사 가이드. 스타십 업무 '분류·문제 해결·근본 원인·수리, 재발 방지'에서 '증상'과 '근본 원인'을 가르는 기준."
+    },
+    {
+      "id": "faa-crm",
+      "title": "AC 120-51E — Crew Resource Management Training",
+      "by": "미 연방항공청(FAA) · 2004",
+      "kind": "doc",
+      "url": "https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/22879",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "조종실에서 여럿이 정보를 나누고 결정하는 법의 공식 지침. 우대 '비행 시험·조종·실시간 고위험 시스템 운영 경험'이 무엇을 보려는지 알 때."
     }
   ],
   "study_path": [
@@ -538,7 +718,7 @@
       "time": "3~4주",
       "goal": "멀티미터·오실로스코프·전원 공급기로 센서와 회로를 바르게 재고, 이상한 값의 원인을 좁힌다.",
       "task": "마이크로컨트롤러에 온도·가속도 센서를 달고 값을 읽는다. 일부러 접지선을 빼거나 전원을 낮춰 값이 어떻게 망가지는지 오실로스코프로 찍고, '증상 → 의심 → 배제' 기록을 남긴다.",
-      "resources": ["aoe", "ni-meas"]
+      "resources": ["aoe", "ni-meas", "aero-rca"]
     },
     {
       "title": "하네스와 3D",
@@ -559,7 +739,7 @@
       "time": "2주",
       "goal": "설계 하나를 '만들기 쉬움·품질·비용'과 '하나가 고장 나면'의 두 눈으로 평가한다.",
       "task": "3단계의 하네스를 커넥터 수·부품 수·조립 시간으로 평가하고 줄이는 안을 하나 낸다. 센서 하나가 고장 나면 시스템이 어떻게 되는지 표로 쓰고, 두 벌로 둘 곳을 근거와 함께 고른다.",
-      "resources": ["dfma", "nasa-nesc-avionics"]
+      "resources": ["dfma", "nasa-nesc-avionics", "faa-crm"]
     }
   ],
   "pay": {
@@ -596,13 +776,34 @@
   },
   "benefits": {
     "items": [
-      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
-      { "name": "퇴직 연금", "detail": "401(k) 가입" },
-      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
-      { "name": "육아", "detail": "유급 육아 휴직" },
-      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 연봉제 직원 병가 연 5일" },
-      { "name": "주식", "detail": "장기 보상(회사 주식·스톡옵션·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
-      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+      {
+        "name": "의료",
+        "detail": "종합 의료·안과·치과 보험"
+      },
+      {
+        "name": "퇴직 연금",
+        "detail": "401(k) 가입"
+      },
+      {
+        "name": "장애·생명 보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "육아",
+        "detail": "유급 육아 휴직"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 연봉제 직원 병가 연 5일"
+      },
+      {
+        "name": "주식",
+        "detail": "장기 보상(회사 주식·스톡옵션·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+      },
+      {
+        "name": "그 밖",
+        "detail": "재량 보너스 가능, 각종 할인·혜택"
+      }
     ],
     "note": "공고의 보상·복지 칸(2026-09-12 게시, 11-25 갱신)을 옮겼다 [1]. 같은 단지 다른 항전 공고에도 같은 문구가 있다 [3][5]. 금액·매칭 비율은 공고에 없다."
   },
@@ -612,7 +813,7 @@
     "postal": "90250",
     "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
     "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [22]",
-    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [20]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [21]."
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [20]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [21]. 같은 풀이에 묶인 스타십 공고는 근무지가 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)다 [2][21]."
   },
   "fit": {
     "good": [
@@ -843,7 +1044,47 @@
       "kind": "reference",
       "date": "2024-07",
       "note": "유인 우주 시스템 항전의 고장 허용 설계 권장 사례(NESC 기술 공지)"
+    },
+    {
+      "n": 26,
+      "title": "SpaceQ · Starship V3 launch scrubbed at T-40 seconds; Friday attempt planned",
+      "url": "https://spaceq.ca/?p=47875",
+      "kind": "news",
+      "date": "2026-05-22",
+      "note": "12번째 시험 비행(V3 첫 비행) 카운트다운이 T-40초에서 여러 번 멈췄다가 취소 — 발사탑 연결 팔 문제와 물 분사 장치 센서 이상 값, 대기 가능 시간을 다 써서 중단, 회사는 '마지막 몇 초 안에 다 풀 수 없었다'며 연료 주입 예행연습으로 봤다"
+    },
+    {
+      "n": 27,
+      "title": "The Register · SpaceX says bad vibes most likely cause of Starship 7 flop",
+      "url": "https://www.theregister.com/2025/02/26/spacex_harmonic_response_starship/",
+      "kind": "news",
+      "date": "2025-02-26",
+      "note": "7번째 비행 기체 손실의 가장 그럴듯한 근본 원인 = 시험 때보다 몇 배 센 진동(조화 응답) → 추진계 누설 → '다락(attic)' 압력 상승 → 화재, 엔진 하나 빼고 다 꺼짐, 안전 장치가 비행을 스스로 끝낸 것으로 보임. 정지 연소 시험으로 재현, 배관·추진제 온도·추력 목표·환기구·질소 퍼지 변경"
+    },
+    {
+      "n": 28,
+      "title": "The Register · FAA closes Blue Origin and SpaceX mishap investigations",
+      "url": "https://www.theregister.com/2025/04/01/faa_closes_blue_origin_and/",
+      "kind": "news",
+      "date": "2025-04-01",
+      "note": "FAA 가 스타십 7번째 비행 사고 조사를 닫음 — SpaceX 가 재발 방지 조치 11개를 냈고 FAA 가 8번째 비행 전에 이행을 확인"
+    },
+    {
+      "n": 29,
+      "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+      "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+      "kind": "reference",
+      "date": "2014",
+      "note": "근본 원인 = 없앴다면 재발을 막았을 원인. 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정"
+    },
+    {
+      "n": 30,
+      "title": "FAA · AC 120-51E Crew Resource Management Training",
+      "url": "https://www.faa.gov/regulations_policies/advisory_circulars/index.cfm/go/document.information/documentID/22879",
+      "kind": "reference",
+      "date": "2004-01-22",
+      "note": "항공사 승무원 자원 관리(CRM) 훈련 지침 — 조종실에서 여럿이 정보를 나누고 결정하는 법. 현행(Active)"
     }
   ],
-  "caveat": "스페이스X 는 팰컨·드래곤 항전 팀의 도구·절차·검증 내용을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 이름의 스타십 공고, 같은 단지의 다른 항전 공고, 발사 횟수·드래곤 재사용 보도, 2012~2014년 항전 보도뿐이고, 요구 사항·검증·하네스·제조성 평가의 구체 내용은 NASA·미 공군 공개 기준과 교과서·부품 회사 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(핀 배치·측정값·한계)는 발사 횟수를 빼면 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다."
+  "caveat": "스페이스X 는 팰컨·드래곤 항전 팀의 도구·절차·검증 내용을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 이름의 스타십 공고, 같은 단지의 다른 항전 공고, 발사 횟수·드래곤 재사용 보도, 2012~2014년 항전 보도뿐이고, 요구 사항·검증·하네스·제조성 평가의 구체 내용은 NASA·미 공군 공개 기준과 교과서·부품 회사 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(핀 배치·측정값·한계)는 발사 횟수를 빼면 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다. 스타십 공고 줄의 발사 운영 내용은 시험 비행 보도(12번째 비행 취소, 7번째 비행 사고 조사)로 보였고, 콘솔 절차·한계값은 공개되지 않아 예제 숫자는 가상입니다."
 }
