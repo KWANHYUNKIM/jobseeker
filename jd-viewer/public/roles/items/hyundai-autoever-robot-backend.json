@@ -4,9 +4,11 @@
  "role": "Backend Developer - Robot/Smart Factory",
  "team": "RX기술팀(이기종 로봇 관제·로봇 인텔리전스 서비스)",
  "jobs": [
-  "jobkorea-50301866"
+  "jobkorea-50301866",
+  "jobkorea-50471692"
  ],
  "researched_at": "2026-11-23",
+ "updated_at": "2026-12-10",
  "tldr": {
   "what": "여러 회사의 로봇을 한 화면에서 부리는 **이기종 로봇 관제 시스템**의 서버 쪽 — 임무를 받는 API, 로봇 상태를 쌓는 DB, 로그·모니터링, 로봇과 사람의 인증 — 을 만듭니다.[1]",
   "env": "같은 팀이 로봇 통신·관제 플랫폼(C/C++·Go·ROS 2·MQTT)과 피지컬 AI 를 따로 뽑고 있어, 이 자리는 그 사이에서 **웹 서버·DB·컨테이너**를 맡는 백엔드입니다.[2][3] 공장·물류·치안 현장에 로봇을 붙이는 **로봇 SI(시스템 통합)** 사업이 바탕입니다.[4]",
@@ -169,6 +171,23 @@
   },
   {
    "section": "qualification",
+   "quote": "백엔드 개발자 - 로봇 통합 관제 플랫폼",
+   "short": "요건이 아니라 자리 이름이다. 여러 회사 로봇을 한곳에서 보고 부리는 관제 시스템의 서버를 만든다는 뜻.",
+   "why": "다시 올라온 공고는 자격요건 앞에 이 포지션 이름을 붙였습니다.[30] 팀 소개가 말하는 **이기종 로봇 관제 시스템**(제조사가 다른 로봇들을 하나의 관제로 묶는 것)이 바로 이 '통합 관제 플랫폼'입니다.[1] 같은 팀의 플랫폼 개발자 공고도 중앙 관제·로봇과의 양방향 통신·대시보드를 업무로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**통합** — 로봇마다 말하는 방식(프로토콜·메시지 모양)이 달라서, 로봇별 어댑터가 각자의 말을 공통 모양으로 바꿔 한 서버에 모읍니다. 공개 오픈소스 Open-RMF 가 이 구조(로봇별 어댑터 + 공통 관리)를 씁니다.[9]",
+     "**관제** — 지도 위 로봇 위치·배터리·임무 진행·오류를 한 화면에 띄우고, 사람이 임무를 내리거나 멈추게 합니다. 현대오토에버의 순찰로봇 발표도 이상 영상을 관제 플랫폼으로 보내는 흐름이었습니다.[4]",
+     "**플랫폼** — 한 현장용 프로그램이 아니라 공장·물류·서비스 현장마다 다시 쓰는 공통 서버라는 뜻입니다 {추론}. 다른 회사(LG CNS)도 이기종 로봇을 하나의 플랫폼에서 운영하는 제품을 따로 내놓았습니다.[10]",
+     "**백엔드가 맡는 칸** — 로봇 통신(MQTT·ROS 2)은 같은 팀 플랫폼 개발자 쪽, 이 자리는 그 뒤의 API·DB·인증·모니터링입니다(주요업무 여섯 줄).[1][2]"
+    ]
+   },
+   "how_far": "로봇을 직접 다뤄 본 적이 없어도 지원 자격에서 빠지지 않습니다 — 로봇 연동 경험은 우대 줄에 따로 있습니다.[30] 면접 전에 '여러 종류 로봇의 상태를 공통 모양으로 받아 저장하고 임무를 내리는 서버'를 한 장 그림으로 설명할 수 있으면 자리 이름을 이해한 것입니다 {추론}.",
+   "refs": [1, 2, 4, 9, 10, 30],
+   "study": ["openrmf-book", "vda5050"]
+  },
+  {
+   "section": "qualification",
    "quote": "Java, Kotlin, Golang 등 서버 언어 중 1개 이상",
    "short": "셋 중 하나를 깊게. Java·Kotlin 이면 스프링, Go 면 표준 라이브러리로 서버 하나를 혼자 만들 수 있어야 한다.",
    "why": "같은 팀 플랫폼 공고는 C/C++·Go·Python·Java 를 적었습니다.[2] 로봇 가까이의 통신은 Go·C++, 업무 API 는 Java·Kotlin 으로 나뉠 수 있어 셋 중 하나만 요구한 것으로 읽힙니다 {추론}.",
@@ -265,6 +284,23 @@
    },
    "refs": [1, 2, 3],
    "study": ["openrmf-book"]
+  },
+  {
+   "section": "qualification",
+   "quote": "#C/C++, #goLang, #Kotlin, #redis, #k8s #Kubernetes",
+   "short": "검색용 기술 태그다. Go·Kotlin 중 하나에 Redis·쿠버네티스를 써 봤으면 맞고, C/C++ 은 로봇 쪽 코드를 읽을 정도면 된다.",
+   "why": "이 태그는 다시 올라온 공고에 새로 붙었습니다.[30] Go·Kotlin·Redis·쿠버네티스는 위 요건·우대 줄(서버 언어·컨테이너·Redis)을 다시 적은 것이고, 새로 보이는 것은 **C/C++** 하나입니다.[30] 같은 팀 플랫폼 개발자 공고가 C/C++ 을 적었으므로[2], 로봇 가까이의 프로그램이 C/C++ 로 짜여 있어 백엔드도 함께 읽을 일이 있다는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**#goLang · #Kotlin** — 위 '서버 언어 중 1개 이상' 줄과 같습니다. 둘 중 하나로 API 서버를 만들어 봤으면 됩니다.[30]",
+     "**#redis** — 로봇별 마지막 상태·온라인 여부를 두는 곳(만료 시간을 걸어 끊긴 로봇이 저절로 빠지게).[27]",
+     "**#k8s · #Kubernetes** — 같은 낱말 두 번입니다(k8s 는 Kubernetes 의 줄임말). 서버를 컨테이너로 띄우고 상태 검사(프로브)로 죽은 것을 다시 띄웁니다.[18]",
+     "**#C/C++** — gRPC 는 .proto 파일(메시지 모양을 적은 정의서) 하나에서 C++·Go·Kotlin(Java) 코드를 만들어 줍니다.[19] 그래서 로봇 쪽이 C++, 서버가 Go·Kotlin 이어도 같은 메시지 정의를 나눠 쓸 수 있습니다 {추론}."
+    ]
+   },
+   "how_far": "태그 다섯 개를 다 깊게 할 필요는 없습니다 — 본문 요건은 '서버 언어 중 1개 이상'입니다.[30] **C/C++ 은 읽을 수 있는 정도**(구조체·포인터·헤더, gRPC 로 만든 C++ 코드에서 메시지가 어떻게 오가는지 따라가기)면 된다고 봅니다 {추론}. 쿠버네티스는 Deployment·Service·프로브를 직접 띄워 본 정도가 최소선입니다 {추론}.",
+   "refs": [2, 18, 19, 27, 30],
+   "study": ["learning-go", "grpc-docs", "redis-docs", "kubernetes"]
   },
   {
    "section": "preference",
@@ -399,7 +435,8 @@
   {"n": 26, "title": "Apache Kafka 문서 · Introduction", "url": "https://kafka.apache.org/documentation/#introduction", "kind": "reference", "note": "토픽·파티션·같은 키의 순서 보장"},
   {"n": 27, "title": "Redis 문서 · Data types", "url": "https://redis.io/docs/latest/develop/data-types/", "kind": "reference"},
   {"n": 28, "title": "ROS 2 공식 문서 · Quality of Service settings", "url": "https://docs.ros.org/en/lyrical/Concepts/Intermediate/About-Quality-of-Service-Settings.html", "kind": "reference"},
-  {"n": 29, "title": "잡코리아 · 현대오토에버 Robot Data Engineer", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50301905", "kind": "posting", "date": "2026-11", "note": "같은 회사 로봇 데이터 자리 — ROS/ROS2·API·로그·메시지 브로커로 수집, #OLAP #OLTP #TimeSeries"}
+  {"n": 29, "title": "잡코리아 · 현대오토에버 Robot Data Engineer", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50301905", "kind": "posting", "date": "2026-11", "note": "같은 회사 로봇 데이터 자리 — ROS/ROS2·API·로그·메시지 브로커로 수집, #OLAP #OLTP #TimeSeries"},
+  {"n": 30, "title": "잡코리아 · 현대오토에버 Backend Developer - Robot/Smart Factory (2026-12 재게시)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50471692", "kind": "posting", "date": "2026-12", "note": "같은 RX기술팀 — 포지션 이름 '로봇 통합 관제 플랫폼'과 기술 태그(#C/C++ #goLang #Kotlin #redis #k8s)가 새로 붙었다"}
  ],
  "caveat": "현대오토에버가 RX기술팀의 관제 서버 구조·기술 스택을 직접 설명한 블로그 글이나 발표 영상은 찾지 못했다(2026-11-23 기준). 회사 근거는 이 공고와 같은 팀·같은 회사 공고 세 건, 순찰 관제 발표 보도뿐이다. '실제로는'의 구조는 공개 표준(VDA 5050)·오픈소스(Open-RMF)·RFC·공식 문서로 보인 '보통 이런 것'이고, 현대오토에버가 그대로 쓰는지는 알 수 없다.",
  "resources": [
