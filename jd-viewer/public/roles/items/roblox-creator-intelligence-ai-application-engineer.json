@@ -1,0 +1,491 @@
+{
+  "id": "roblox-creator-intelligence-ai-application-engineer",
+  "company": "Roblox",
+  "role": "시니어 AI 애플리케이션 엔지니어 — Creator Tools",
+  "team": "Creator Intelligence — 크리에이터 지원팀(Creator Relations)과 함께 크리에이터에게 인사이트·브리핑·추천을 주는 새 팀",
+  "jobs": [
+    "ats-greenhouse:roblox:8359456"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 게임을 만드는 크리에이터에게 **먼저 알려 주는 인사이트, 자동 브리핑, 스스로 찾아보는 추천**을 주는 AI 제품을 새 팀의 첫 엔지니어로 만드는 자리입니다.[1] LLM 호출을 엮는 부분(오케스트레이션)과 평가 틀부터 크리에이터가 보는 화면까지 전부 맡고, 팀 안에 흩어진 시제품을 제품 하나로 합칩니다.[1]",
+    "env": "회사는 이미 크리에이터용 AI 리포트(일간 사용자 1,000명 이상 게임, 주간·월간)를 Gemini 2.5 로 만들고[6], Studio 의 Assistant 를 계획 → 만들기 → 시험하는 에이전트로 바꾸는 중입니다.[2][9] 에이전트 품질은 단위 테스트 기반 평가(pass@k)와 점수 넷짜리 평가 틀로 잽니다.[3][4] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "모델을 학습시키는 사람이 아니라 **LLM·도구·데이터를 엮어 크리에이터가 믿고 쓰는 제품으로 만드는** 사람 — 에이전트 설계, 평가, 데이터 파이프라인, 화면이 한 사람 몫입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Help and understand the needs of the community that uses our software, from internal Creator Relations teams to developers of every size around the world.",
+      "short": "사내 크리에이터 지원팀부터 전 세계 크고 작은 개발자까지, 쓰는 사람이 무엇을 원하는지 먼저 듣고 돕는다.",
+      "why": "이 팀의 첫 고객은 두 겹입니다 — 크리에이터를 직접 돕는 사내 Creator Relations 팀과, 그 너머의 전 세계 크리에이터입니다.[1] 회사는 상위 1,000개 게임 대부분이 평균 10명 미만 팀이 만든 것이라고 밝혔고[33], 데이터 분석가를 따로 둘 수 없는 작은 팀이 많다는 뜻입니다.{추론} 그래서 회사가 이미 낸 분석 인사이트도 '무엇이 바뀌었고 다음에 무엇을 볼지'를 대신 짚어 주는 모양입니다.[6]",
+      "actually": {
+        "intro": "'요구를 이해한다'가 이 자리에서 뜻하는 일입니다.",
+        "items": [
+          "**사내 사용자부터** — Creator Relations 담당자가 크리에이터 한 명을 만나기 전에 손으로 모으던 숫자·이력을 자동 브리핑으로 바꾸는 식이다(공고가 '자동 브리핑'을 직접 적었다).[1]",
+          "**규모별로 다르게** — 상위 게임은 세부 분석을, 작은 게임은 '이번 주 무엇이 바뀌었나' 한 줄을 원한다. 회사 문서의 리포트도 일간 사용자 100명 이상(인사이트)·1,000명 이상(AI 리포트)으로 문턱을 나눴다.[6]",
+          "**쓰는 모습을 본다** — 시제품을 내놓고 실제로 어떤 질문을 던지는지, 어디서 그만두는지 기록을 읽는다.{추론}",
+          "**AI 답을 그대로 믿지 않게** — 회사 문서도 AI 리포트가 틀릴 수 있으니 자기 판단과 맞춰 보라고 적었다. 근거 숫자와 바로가기 링크를 같이 보여 주는 설계가 필요한 이유다.[6]"
+        ]
+      },
+      "how_far": "제품 기획자가 따로 있어도, 이 자리는 '새 팀의 첫 엔지니어'라 사용자 인터뷰 메모를 읽고 무엇부터 만들지 같이 정하는 데까지 들어갑니다.[1] 최소선은 **사내 사용자 한 팀의 하루 일을 따라가 보고, 가장 시간이 드는 일 하나를 자동화할 시제품**을 내놓을 수 있는 것입니다.{추론}",
+      "refs": [1, 6, 33],
+      "study": ["rbx-insights", "rbx-agentic"]
+    },
+    {
+      "section": "task",
+      "quote": "Take ownership and responsibility for designing, building, testing, and deploying services within the Roblox ecosystem.",
+      "short": "설계부터 만들기·시험·배포까지 서비스 하나를 처음부터 끝까지 책임진다.",
+      "why": "공고는 이 자리가 LLM 오케스트레이션·평가 틀부터 사용자 화면까지 '전체 스택'을 맡는다고 적었습니다.[1] 새 팀이라 일을 나눠 받을 옆 팀이 아직 없다는 뜻이기도 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**설계** — 데이터 출처(분석 이벤트·피드백), LLM 호출 경로, 캐시, 화면을 한 장의 설계 문서로 쓴다.{추론}",
+          "**만들기** — 회사의 큰 모델 호출은 사내 ML 게이트웨이(모든 큰 모델의 단일 입구)를 거친다고 회사가 밝혔다. 직접 공급자 API 를 부르기보다 그 길 위에 서비스를 짓는 일이다.[32]",
+          "**시험** — 보통 코드의 단위 테스트에 더해, 같은 질문을 여러 번 돌려 답이 흔들리는지 보는 평가가 붙는다.[3][4]",
+          "**배포** — 바꾼 프롬프트·모델을 바로 다 내보내지 않고, 회사 Build 팀처럼 '후보 대 지금 운영본'을 오프라인에서 비교해 점수가 떨어지면 막는다.[4]"
+        ]
+      },
+      "how_far": "'책임진다'는 배포 뒤 장애·품질 저하가 나면 내가 고친다는 뜻까지입니다.{추론} 최소선은 **서비스 하나를 CI·배포·대시보드·경보까지 혼자 붙여 운영해 본 경험**입니다.[24]",
+      "refs": [1, 3, 4, 24, 32],
+      "study": ["rbx-build-eval", "sre-book-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Turn early prototypes and team-built tools into reliable, scalable, production-quality products.",
+      "short": "팀이 급히 만든 시제품·도구들을 믿고 쓸 수 있는 운영 제품으로 다시 만든다.",
+      "why": "공고는 흩어진 초기 시제품을 '하나의 일관된 운영급 플랫폼'으로 합치는 것이 이 자리의 일이라고 적었습니다.[1] LLM 시제품은 데모에서 잘 되다가 실제 입력에서 흔들리기 쉽습니다 — 회사 Build 팀도 알파 뒤 '의도하지 않은 결과'를 18%에서 3%로 줄이는 데 평가 틀을 따로 세웠습니다.[4]",
+      "actually": {
+        "intro": "시제품 → 제품으로 갈 때 보통 더하는 것들입니다.",
+        "items": [
+          "**입력·출력 형식 고정** — 자유 글 대신 정해진 JSON 형식으로 받고, 형식이 틀리면 다시 묻는다.[19]",
+          "**실패 처리** — 시간 초과·공급자 오류에 재시도·대체 경로를 둔다.[18]",
+          "**평가셋** — '잘 되던 질문' 수십 개를 정답셋으로 묶어 바꿀 때마다 돌린다.[26]",
+          "**비용·지연 기록** — 호출마다 토큰·지연·도구 호출 수를 남긴다. 회사 Build 평가도 이 값을 점수에는 안 넣되 늘 기록한다.[4][23]",
+          "**공통 부품으로** — 시제품마다 따로 쓰던 프롬프트·도구 연결을 공통 라이브러리로 모은다.{추론}"
+        ]
+      },
+      "how_far": "다 새로 쓰라는 게 아니라 **살릴 것과 버릴 것을 고르는 판단**이 핵심입니다.{추론} 최소선은 시제품 하나에 형식 검사·재시도·평가셋·기록을 붙여 '어제보다 나빠지면 안다' 상태로 만들어 본 경험입니다.[26]",
+      "refs": [1, 4, 18, 19, 23, 26],
+      "study": ["hamel-evals", "tools-for-agents", "ai-eng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Work on a variety of unique technical challenges within complex systems.",
+      "short": "분석 데이터·LLM·Studio 같은 큰 시스템들이 얽힌 곳에서 여러 종류의 문제를 푼다.",
+      "why": "이 팀의 제품은 회사의 큰 시스템 여럿 위에 섭니다 — 하루 2조 건이 넘는 분석 이벤트[11], 크리에이터 대시보드 뒤의 집계 저장소[10], 큰 모델 입구인 ML 게이트웨이[32], Studio 의 에이전트와 MCP 서버[2].",
+      "actually": {
+        "items": [
+          "**데이터 쪽** — 수백만 게임의 지표를 같은 기준으로 비교하는 일(비슷한 게임 묶음 대비 변화).[6]",
+          "**LLM 쪽** — 긴 데이터를 모델 문맥에 다 넣을 수 없으니 미리 요약·선별한다. 회사 Assistant 도 하위 에이전트가 따로 찾아보고 짧은 요약만 본 대화에 돌려준다.[8]",
+          "**제품 쪽** — 같은 인사이트를 웹(Creator Hub)과 Studio 양쪽에 보여 주는 일.{추론}"
+        ]
+      },
+      "how_far": "모든 시스템을 깊이 알 필요는 없고, **남의 시스템의 한계(지연·갱신 주기·호출 한도)를 읽고 그 위에 설계하는 능력**이 최소선입니다.{추론}",
+      "refs": [2, 6, 8, 10, 11, 32],
+      "study": ["rbx-theta", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Be a technical bar-raiser for high code quality, architectural designs, and long-term planning.",
+      "short": "코드 품질·설계·장기 계획의 기준을 끌어올리는 사람 — 리뷰에서 '이 정도면 된다'의 선을 정한다.",
+      "why": "새 팀의 첫 엔지니어가 정한 기준이 그대로 팀의 기본값이 됩니다.{추론} 회사는 코드 리뷰 기준을 아예 데이터로 만들었습니다 — 70만 개 PR 과 170만 개 리뷰 코멘트에서 '모범 사례'를 뽑아 AI 리뷰에 넣었더니 제안 채택률이 약 30%에서 60% 넘게 올랐다고 밝혔습니다.[5]",
+      "actually": {
+        "items": [
+          "**리뷰** — 무엇이 틀렸는지만이 아니라 왜 그런지 적는다. 회사의 '모범 사례'도 코드 패턴(무엇)과 이유(왜)를 짝으로 둔다.[5]",
+          "**설계 문서** — 큰 변경 전에 대안 둘셋과 맞바꿈을 적고 검토받는다.[31]",
+          "**장기 계획** — 시제품 셋을 언제 어떤 순서로 하나로 합칠지, 무엇을 공통 플랫폼으로 뺄지.[1]",
+          "**AI 코드 기준** — 회사 조사에서 엔지니어들은 AI 의 생산성 효과를 5점 중 4.02, AI 코드 품질 신뢰를 3.09로 매겼다. AI 가 쓴 코드를 어디까지 받아들일지 정하는 것도 기준 일이다.[5]"
+        ]
+      },
+      "how_far": "시니어 자리라 '팀 전체의 리뷰 기준을 글로 정해 두고 지키게 하는 것'까지입니다.[30] 최소선은 **남의 PR 에 왜 바꿔야 하는지 근거를 단 리뷰를 꾸준히 해 본 경험과, 설계 문서를 써서 결정을 남겨 본 경험**입니다.",
+      "refs": [1, 5, 30, 31],
+      "study": ["rbx-code-ai", "google-review", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop fellow engineers on the team.",
+      "short": "팀 동료 엔지니어가 자라도록 돕는다 — 페어·리뷰·설계 같이 하기.",
+      "why": "새 팀이 커질 때 뒤에 들어온 사람이 첫 엔지니어가 쌓은 맥락을 받아야 합니다.{추론} LLM 제품은 평가셋·프롬프트 버전처럼 일반 백엔드에 없던 관행이 많아 전하는 일이 특히 중요합니다.{추론}",
+      "actually": {
+        "items": [
+          "리뷰에서 답을 주기보다 질문으로 이끈다.[30]",
+          "평가셋을 고치고 돌리는 법, 실패한 사례를 읽는 법을 같이 해 본다.[26]",
+          "작게 끝까지 가는 일을 맡겨 혼자 배포까지 가 보게 한다.{추론}"
+        ]
+      },
+      "how_far": "관리자가 아니라 시니어 개인 기여자의 일입니다. 최소선은 **신입·주니어 한 명을 몇 달 맡아 혼자 기능을 내도록 도와 본 경험**입니다.{추론}",
+      "refs": [26, 30],
+      "study": ["staff-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of experience shipping high-complexity software and supporting mission-critical applications at scale.",
+      "short": "복잡한 소프트웨어를 내고, 멈추면 안 되는 서비스를 큰 규모에서 운영해 본 경력 5년 이상.",
+      "why": "크리에이터는 이 숫자를 보고 게임을 고치고 매출을 결정합니다.[6] 회사 분석 대시보드는 크리에이터 수백만 명이 보고, 하루 질의가 600만 건이 넘습니다.[10]",
+      "actually": {
+        "items": [
+          "**'운영해 봤다'의 뜻** — 장애 당번을 서 보고, 사고 뒤 원인 분석을 써 본 것.[24]",
+          "**'큰 규모'** — 요청량·데이터량 때문에 설계를 바꿔야 했던 경험(캐시·분할·비동기).{추론}"
+        ]
+      },
+      "how_far": "연차보다 **운영 중인 서비스의 장애·성능 문제를 직접 풀어 본 이야기 둘셋**을 숫자와 함께 말할 수 있는지가 면접에서 갈립니다.{추론}",
+      "refs": [6, 10, 24],
+      "study": ["sre-book-ko", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience architecting, designing, and leading implementation across a wide range of software products and systems.",
+      "short": "여러 종류의 제품·시스템에서 구조를 짜고 구현을 이끌어 본 경험.",
+      "why": "이 자리는 데이터 파이프라인·LLM 서비스·웹 화면을 한 사람이 엮습니다.[1] 한 종류만 해 본 사람은 다른 층의 맞바꿈을 놓치기 쉽습니다.{추론}",
+      "actually": {
+        "items": [
+          "백엔드 API, 일괄 처리 작업, 사용자 화면을 각각 설계해 본 것.{추론}",
+          "'이끌었다' — 설계 문서를 쓰고 여러 사람이 나눠 만들 수 있게 일을 쪼개 본 것.[31]"
+        ]
+      },
+      "how_far": "최소선은 **서로 다른 종류의 시스템 둘 이상에서 설계 문서를 쓰고 구현을 이끈 경험**입니다.[31]",
+      "refs": [1, 31],
+      "study": ["staffeng", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building AI-powered products in production, including LLM integration, orchestration, reliability, and observability.",
+      "short": "LLM 을 붙인 제품을 실제 운영해 본 경험 — 연결, 여러 호출 엮기, 안 죽게 하기, 들여다보기.",
+      "why": "이 팀이 만드는 것 자체가 LLM 제품입니다.[1] 회사 크리에이터 리포트도 Gemini 2.5(분석 리포트)와 Meta Llama 3(플레이어 피드백 요약) 두 모델로 만든다고 문서에 적었습니다.[6]",
+      "actually": {
+        "intro": "공고의 네 낱말을 풀면 이렇습니다.",
+        "items": [
+          "**integration(연결)** — 모델 API 를 부르고 응답을 정해진 형식으로 받는 일. 회사는 큰 모델을 ML 게이트웨이 한 입구로 부른다.[32]",
+          "**orchestration(엮기)** — 데이터 조회 → 요약 → 추천 문장 쓰기처럼 여러 호출을 순서대로·나눠서 돌리는 일.[18]",
+          "**reliability(신뢰성)** — 시간 초과·공급자 장애·형식 깨짐에 재시도·대체·기본값을 두는 일.[18][24]",
+          "**observability(관측)** — 호출마다 모델 이름·토큰·지연·오류를 남겨 '왜 이 답이 나왔나'를 나중에 따라갈 수 있게 하는 일. 공개 표준 이름이 있다.[23]"
+        ]
+      },
+      "level": {
+        "basic": "LLM API 를 불러 JSON 형식 답을 받고, 실패하면 다시 묻는 작은 서비스를 만든다.",
+        "work": "여러 단계 호출을 엮고, 호출마다 토큰·지연·오류를 추적하며, 평가셋으로 바꾸기 전후를 비교한다.",
+        "team": "흩어진 시제품을 공통 오케스트레이션·평가·관측 위로 합치고, 크리에이터 수백만에게 나가는 답의 품질 하한을 지킨다.[1][4]"
+      },
+      "how_far": "회사 문서처럼 '어떤 기능을 어떤 모델로 왜 만들었나'를 설명하고, 운영 중 품질이 떨어진 사례를 어떻게 알아채고 고쳤는지 말할 수 있어야 합니다.[6]{추론}",
+      "refs": [1, 4, 6, 18, 23, 24, 32],
+      "study": ["ai-eng-ko", "llm-app-kr", "otel-genai", "effective-agents"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Familiarity with agentic systems and multi-step execution loops, including planning, tool use, retrieval, recovery, and long-running workflows.",
+      "short": "에이전트가 계획 → 도구 쓰기 → 찾아보기 → 실패 복구를 되풀이하는 구조와 오래 도는 작업을 안다.",
+      "why": "회사는 2026년 4월 Studio 가 '에이전트로 간다'고 밝혔고, 상위 크리에이터 1,000명 중 44%가 Assistant 나 MCP 로 붙인 외부 AI 도구를 쓴다고 했습니다.[2] 이 팀의 '먼저 알려 주는 인사이트'도 사람이 묻기 전에 스스로 데이터를 찾아 정리하는 여러 단계 일입니다.[1]",
+      "actually": {
+        "intro": "기본 꼴은 '생각 → 도구 부르기 → 결과 보기'를 되풀이하는 고리입니다.[21] 회사 Assistant 가 이미 쓰는 모양으로 다섯 낱말을 짚으면 —",
+        "items": [
+          "**planning(계획)** — Planning Mode 는 할 일 목록(계획서)을 먼저 만들고, 사람이 순서를 바꾸거나 지운 뒤 Build 를 눌러야 실행한다.[9][7]",
+          "**tool use(도구 쓰기)** — 메시 생성·애셋 넣기 같은 도구를 부른다. 바깥 에이전트(Claude Code·Cursor·Codex 등)는 Studio 의 MCP 서버로 같은 일을 한다.[7][8][20]",
+          "**retrieval(찾아보기)** — 데이터 모델 검색 하위 에이전트가 게임 구조·스크립트를 따로 뒤져 짧은 요약만 돌려준다(본 대화 문맥을 아낀다).[8]",
+          "**recovery(복구)** — 시험 에이전트가 게임을 직접 플레이해 로그를 읽고 버그를 고친다. 세션마다 체크포인트가 있어 되돌릴 수 있다.[9][2]",
+          "**long-running(오래 도는 작업)** — 회사는 클라우드에서 오래 도는 에이전트 작업을 다음 계획으로 적었다.[2] 중간에 죽어도 이어서 하려면 단계마다 상태를 저장하는 실행기가 필요하다.[25]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "도구가 실패할 때 — 고칠 수 있는 오류와 다시 하면 되는 오류를 나눈다",
+          "body": "가상 도구 get_metric(게임 지표 조회)이 두 번에 한 번꼴로 시간 초과가 난다. 모델이 metric 에 'DAU'(대문자)를 넣으면 다시 해도 소용없으니 '무엇이 틀렸나'를 돌려줘 모델이 고치게 하고(retryable=false), 시간 초과는 같은 인자로 다시 한다. 두 번째 호출은 세 번째 시도에서 성공했다.",
+          "lang": "python",
+          "code": "def call_tool(args, max_retry=3):\n    errs = validate(args)            # 형식 검사 먼저\n    if errs:\n        return {\"ok\": False, \"retryable\": False, \"error\": \"; \".join(errs)}\n    for attempt in range(1, max_retry + 1):\n        try:\n            return {\"ok\": True, \"attempt\": attempt, \"data\": get_metric(**args)}\n        except TimeoutError as e:\n            last = str(e)\n    return {\"ok\": False, \"retryable\": True, \"error\": last}\n\nprint(call_tool({\"game_id\": \"g1\", \"metric\": \"DAU\", \"days\": 7}))\nprint(call_tool({\"game_id\": \"g1\", \"metric\": \"dau\", \"days\": 7}))\n\n# {\"ok\": false, \"retryable\": false, \"error\": \"metric must be one of ['d1_retention', 'dau', 'revenue']\"}\n# {\"ok\": true, \"attempt\": 3, \"data\": {\"game_id\": \"g1\", \"metric\": \"dau\", \"days\": 7, \"value\": 12345}}"
+        }
+      ],
+      "how_far": "공고는 '익숙함(Familiarity)'만 요구합니다.[1] 최소선은 **도구 서넛을 쓰는 에이전트를 직접 짜서, 도구가 실패하거나 계획이 틀렸을 때 어떻게 되는지 본 경험**입니다. 오래 도는 작업은 중간 상태 저장 방식을 설명할 수 있으면 됩니다.[25]",
+      "refs": [1, 2, 7, 8, 9, 18, 20, 21, 25],
+      "study": ["rbx-agentic", "effective-agents", "react-paper", "cs329z-patterns", "temporal-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understanding of tools, skills, and evaluation frameworks for AI systems, including how to design reliable tool interfaces and measure quality through structured evals.",
+      "short": "AI 가 쓸 도구를 믿을 만하게 설계하고, 정해진 평가로 품질을 숫자로 재는 법을 안다.",
+      "why": "회사는 Studio 에이전트용 공개 평가 틀 OpenGameEval 을 내놓았습니다 — 사람이 확인한 과제 47개를 실행되는 단위 테스트로 채점합니다.[3] 게임 만들기 기능(Build)은 기획서·정적 품질·화면·플레이 시험 네 점수(0~100)로 후보와 운영본을 비교합니다.[4]",
+      "actually": {
+        "items": [
+          "**tools(도구)** — 이름·설명·인자 형식이 분명해야 모델이 잘못 부르지 않는다. 오류 문장도 모델이 읽고 고칠 수 있게 쓴다.[19]",
+          "**skills(스킬)** — 자주 하는 일을 설명서·스크립트 묶음으로 두고 필요할 때만 불러 쓰는 방식. 회사 Build 평가는 '어떤 스킬이 불렸나'를 기록한다.[4]",
+          "**structured evals(정해진 평가)** — 같은 과제를 여러 번 돌려 pass@k(k번 중 한 번이라도 통과), cons@k(과반 통과), all@k(모두 통과)를 센다.[3][22]",
+          "**회사가 찾은 것** — 모델은 한 번에 끝나는 일(파티클 켜기·점프력)은 잘하고, 문맥을 읽어야 하는 여러 단계 일(체력 재생·신호등)은 pass@k 가 매우 낮았다.[3]",
+          "**점수가 엇갈리는 예** — 한 게임이 엔지니어링 98점인데 디자인 31점이었다. 한 숫자로 합치지 않고 렌즈별로 본다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "pass@k · cons@k · all@k — 같은 결과, 다른 이야기",
+          "body": "가상 과제 넷을 5번씩 돌린 결과. 'regen'(체력 재생)은 한 번 통과해서 pass@3 은 0.60 이지만 cons@3·all@3 은 0 — '가끔 된다'와 '믿고 쓸 수 있다'는 다르다. 크리에이터에게 내보낼 기능은 all@k 쪽을 본다.{추론}",
+          "lang": "python",
+          "code": "import math\nruns = {\"particle\": [1,1,1,1,1], \"jump\": [1,1,0,1,1],\n        \"regen\": [0,1,0,0,0], \"traffic\": [0,0,0,0,0]}\n\ndef pass_at_k(n, c, k):   # 무편향 추정\n    return 1.0 if n - c < k else 1 - math.comb(n-c, k) / math.comb(n, k)\n\nk = 3\nfor t, r in runs.items():\n    n, c = len(r), sum(r)\n    cons = int(sum(r[:k]) > k / 2)\n    allk = int(all(r[:k]))\n    print(f\"{t:<8} {c}/{n}  pass@1={pass_at_k(n,c,1):.2f}  \"\n          f\"pass@3={pass_at_k(n,c,3):.2f}  cons@3={cons}  all@3={allk}\")\n\n# particle 5/5  pass@1=1.00  pass@3=1.00  cons@3=1  all@3=1\n# jump     4/5  pass@1=0.80  pass@3=1.00  cons@3=1  all@3=0\n# regen    1/5  pass@1=0.20  pass@3=0.60  cons@3=0  all@3=0\n# traffic  0/5  pass@1=0.00  pass@3=0.00  cons@3=0  all@3=0"
+        }
+      ],
+      "how_far": "최소선은 **자기 LLM 기능에 정답셋 수십 개를 만들고, 여러 번 돌린 통과율로 '바꾼 뒤가 나아졌나'를 판단해 본 경험**입니다.[26] 이 팀 수준은 회사 Build 팀처럼 '후보 대 운영본' 비교를 배포 관문으로 거는 것입니다.[4]",
+      "refs": [3, 4, 19, 22, 26],
+      "study": ["rbx-opengameeval", "rbx-build-eval", "tools-for-agents", "hamel-evals", "cme295-eval"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building data pipelines and turning large-scale behavioral and business data into signals, scores, and recommendations.",
+      "short": "플레이어 행동·매출 데이터를 모아, '눈여겨볼 신호 → 점수 → 할 일 추천'으로 바꾸는 파이프라인을 만들어 봤다.",
+      "why": "크리에이터에게 주는 인사이트의 재료가 바로 이 데이터입니다. 회사 문서의 예시 인사이트는 '내 매출 21% 감소, 비슷한 게임은 15% 증가'처럼 비교 신호를 먼저 보여 주고, 플랫폼·나라별로 나눠 보게 합니다.[6] AI 리포트는 매출·사용자 변화의 주요 원인과 튀는 묶음(나이·나라·플랫폼)을 자동으로 찾습니다.[6]",
+      "actually": {
+        "intro": "행동 데이터 → 추천까지 보통 이 순서입니다.",
+        "items": [
+          "**모으기** — 회사 분석 이벤트는 하루 2조 건이 넘고, 이벤트마다 스키마를 두고 수집한다.[11]",
+          "**집계** — 순사용자 수 같은 값은 스케치(근사 집계)로 미리 합쳐 둔다. 회사는 이걸로 최악 질의 1억 줄을 약 500만 줄로 줄였다.[10]",
+          "**신호** — 지난주 대비, 비슷한 게임 대비 얼마나 벗어났나(표준점수 등).[6]{추론}",
+          "**점수·순서** — 신호가 여럿이면 크기·확신도로 줄 세워 '먼저 볼 것'을 고른다.{추론}",
+          "**추천 문장** — 숫자는 파이프라인이 계산하고, LLM 은 그 숫자를 설명하는 글만 쓴다 — 숫자를 모델이 지어내지 않게.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "비슷한 게임 대비 얼마나 벗어났나 — 신호 하나를 점수로",
+          "body": "가상 숫자. 내 게임 주간 매출 −21%, 비슷한 게임 5개는 +10~+20%. 표준점수(z)가 −8.7 이라 경보, 사용자 수·첫날 잔존은 평소 범위. 그래서 '매출부터, 플랫폼·나라별로 쪼개 보라'가 첫 추천이 된다. LLM 은 이 결과를 문장으로 쓰기만 한다.",
+          "lang": "python",
+          "code": "def zscore(x, xs):\n    m = sum(xs) / len(xs)\n    sd = (sum((v - m) ** 2 for v in xs) / (len(xs) - 1)) ** 0.5\n    return (x - m) / sd, m\n\nsignals = []\nfor k, v in mine.items():\n    z, m = zscore(v, peers[k])\n    signals.append((abs(z), k, v, m, z))\nsignals.sort(reverse=True)\nfor s, k, v, m, z in signals:\n    flag = \"ALERT\" if s >= 3 else \"watch\" if s >= 2 else \"ok\"\n    print(f\"{k:<13} me {v:+.0%}  peers {m:+.0%}  z={z:+.1f}  {flag}\")\n\n# revenue       me -21%  peers +15%  z=-8.7  ALERT\n# dau           me -3%  peers -1%  z=-0.9  ok\n# d1_retention  me -1%  peers -0%  z=-0.5  ok\n# -> first look: revenue (by platform/country)"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "행동 데이터가 크리에이터 추천 한 줄이 되기까지",
+          "steps": [
+            "이벤트 수집 · 게임 서버·기기에서 보낸 분석 이벤트(하루 2조 건+)[11]",
+            "집계 · 게임·날짜·플랫폼별로 미리 합친 표와 스케치[10]",
+            "신호 · 지난주·비슷한 게임 대비 벗어난 정도[6]",
+            "점수 · 신호 크기·확신도로 순서 매기기",
+            "추천 · 숫자를 근거로 붙인 문장과 '이 지표 더 보기' 링크[6]",
+            "되먹임 · 크리에이터가 눌렀나, 고쳤나를 다시 기록"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "회사 수집·집계 층은 다른 팀이 이미 운영합니다.[10][11] 이 자리는 그 위에서 **신호를 정의하고 점수를 매기는 일괄 처리 작업**부터 맡는다고 보는 것이 자연스럽습니다.{추론} 최소선은 SQL·Spark 같은 도구로 하루치 집계를 만들고, 거기서 이상치를 찾아 알림을 보내는 작업을 운영해 본 경험입니다.",
+      "refs": [6, 10, 11],
+      "study": ["rbx-insights", "rbx-theta", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Expertise in component-based libraries and frameworks, with a strong grasp of building performant, high-quality user experiences.",
+      "short": "React 같은 컴포넌트 방식 화면 라이브러리에 능하고, 빠르고 매끄러운 화면을 만들 줄 안다.",
+      "why": "이 팀은 크리에이터가 직접 쓰는 화면(대화형 도구·셀프서비스 추천)까지 맡습니다.[1] 로블록스는 React 를 Lua 로 옮긴 react-lua 를 공개해 앱 화면에도 컴포넌트 방식을 씁니다.[12]",
+      "actually": {
+        "items": [
+          "**컴포넌트로 쪼개기** — 인사이트 카드·차트·추천 목록을 재사용 부품으로 나누고 상태를 어디에 둘지 정한다.[28]",
+          "**LLM 화면의 특수성** — 답이 몇 초씩 걸리므로 글자를 흘려 보여 주고(스트리밍), 중간 단계(지금 무엇을 조회 중인지)를 보여 준다.{추론}",
+          "**성능** — 첫 화면이 뜨는 시간, 클릭 뒤 반응 시간 같은 지표로 잰다.[29]",
+          "**근거 보이기** — AI 문장 옆에 근거 숫자와 원래 지표 화면 링크를 같이 둔다(회사 인사이트의 'Explore this metric' 처럼).[6]"
+        ]
+      },
+      "level": {
+        "basic": "React 로 상태가 있는 화면(목록·필터·폼)을 만들고, 불필요한 다시 그리기를 줄인다.",
+        "work": "스트리밍 응답·로딩·오류 상태를 갖춘 화면을 만들고, 웹 성능 지표로 재고 고친다.",
+        "team": "LLM 답이 틀릴 수 있다는 전제에서 근거·되돌리기·피드백 버튼을 갖춘 AI 화면의 공통 부품을 만든다.{추론}"
+      },
+      "how_far": "백엔드 쪽 경력자도 지원하는 자리라 프런트 전문가 수준까지는 아니어도, **자기 서비스의 화면을 혼자 만들어 내놓을 수 있는 정도**는 필요합니다.{추론}",
+      "refs": [1, 6, 12, 28, 29],
+      "study": ["react-docs", "rbx-react-lua"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficiency in C++, C#, Java, Python, or similar programming languages.",
+      "short": "C++·C#·Java·Python 같은 언어 중 하나 이상에 능숙하다.",
+      "why": "LLM·데이터 일은 대개 Python 이고, 회사 서비스에는 C# 서비스가 섞여 있습니다(같은 크리에이터 분석 조직의 실험·설정 서비스가 C#).[13]{추론} 공고는 '비슷한 언어'도 받는다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**Python** — LLM 오케스트레이션·평가 스크립트·데이터 작업.{추론}",
+          "**C#·Java** — 사내 서비스와 붙는 API 서버.{추론}",
+          "**TypeScript** — 공고에 없지만 컴포넌트 화면 줄을 채우려면 사실상 필요하다.{추론}"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 테스트가 있는 API 서버나 데이터 작업을 만든다.",
+        "work": "비동기·동시성·타입을 다뤄 높은 호출량 서비스를 운영한다.",
+        "team": "Python 오케스트레이션과 사내 서비스 언어를 오가며 경계(API·형식)를 설계한다.{추론}"
+      },
+      "how_far": "언어 하나를 깊게, 하나를 읽을 수 있는 정도면 충분합니다.{추론}",
+      "refs": [1, 13],
+      "study": ["llm-app-kr"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong understanding of SQL and NoSQL systems at scale.",
+      "short": "큰 규모에서 SQL·NoSQL 저장소를 언제 무엇으로 쓰는지 깊이 안다.",
+      "why": "인사이트는 큰 분석 표에서 SQL 로 뽑고, 대화 기록·생성한 브리핑·사용자별 설정은 키로 빨리 읽는 저장소에 두는 경우가 많습니다.{추론} 회사 대시보드 뒤의 저장소도 하루 600만 건이 넘는 질의를 2초 목표로 답합니다.[10]",
+      "actually": {
+        "items": [
+          "**SQL(분석)** — 게임·날짜별 집계, 비슷한 게임 묶음과 비교하는 창 함수.[10]",
+          "**NoSQL(키·값/문서)** — '크리에이터 id + 주'로 이번 주 브리핑을 꺼낸다. 키를 한쪽에 몰리지 않게 설계한다.[27]",
+          "**맞바꿈** — 강한 일관성·조인이 필요한가, 엄청난 쓰기량이 필요한가.[27]"
+        ]
+      },
+      "level": {
+        "basic": "조인·그룹·창 함수로 주간 지표 표를 만든다.",
+        "work": "실행 계획을 읽고 색인·분할을 고치며, 키·값 저장소의 키를 접근 패턴에 맞춰 설계한다.",
+        "team": "수백만 게임의 신호를 매일 계산·저장·조회하는 경로에서 어느 저장소를 어디에 쓸지 정한다.{추론}"
+      },
+      "how_far": "최소선은 **같은 데이터를 관계형과 키·값 저장소 양쪽에 두어 보고, 왜 그렇게 나눴는지 설명할 수 있는 것**입니다.[27]",
+      "refs": [10, 27],
+      "study": ["ddia-ko", "dynamodb-keys"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfort working in ambiguity on a new team, partnering closely with product and non-engineering stakeholders to define what gets built.",
+      "short": "정해진 게 없는 새 팀에서, 제품·비개발 동료와 함께 무엇을 만들지 정하는 일이 편하다.",
+      "why": "이 자리는 새 팀(Creator Intelligence)의 '창립 엔지니어'이고, 주된 협업 상대가 개발 조직이 아닌 Creator Relations 팀입니다.[1]",
+      "actually": {
+        "items": [
+          "요구가 '크리에이터를 더 잘 돕고 싶다' 수준으로 올 때, 작은 시제품으로 구체화해 다시 묻는다.{추론}",
+          "비개발자에게 'AI 가 이건 잘하고 이건 못 한다'를 평가 숫자로 설명한다.[3]",
+          "만들지 않을 것을 정한다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 **요구서 없이 시작해 사용자와 여러 번 주고받으며 제품을 정해 본 경험**입니다.{추론}",
+      "refs": [1, 3],
+      "study": ["staff-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[17] 범위는 연 24만 3,290 ~ 29만 5,250달러입니다.[1]",
+      "how_far": "실제 기본급은 이 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [1, 17]
+    }
+  ],
+  "fit": {
+    "good": [
+      "LLM 기능을 실제 사용자에게 내놓고 평가셋으로 품질을 지켜 본 사람[1][26]",
+      "도구 몇 개를 쓰는 에이전트를 짜서 실패·복구를 다뤄 본 사람[2][19]",
+      "분석 데이터에서 이상 신호를 찾아 알림·추천으로 바꿔 본 사람[6]",
+      "백엔드부터 화면까지 혼자 한 제품을 끝까지 내 본 사람[1]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "새 팀이라 요구가 정해져 있지 않다 — 무엇을 만들지부터 같이 정해야 한다[1]",
+      "LLM·데이터·화면을 다 맡는 넓은 자리라 한 분야만 깊은 사람에게는 빈칸이 생긴다{추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "크리에이터 지원 담당자가 매주 손으로 만드는 크리에이터 브리핑을 자동화한다면, 무엇부터 만들겠어요?",
+      "a": "업무 첫 줄·셋째 줄 — 사용자 일을 따라가 보고, 숫자는 파이프라인, 문장은 LLM 으로 나누는 설계.[1][6]"
+    },
+    {
+      "q": "AI 리포트가 '매출이 줄었다'고 틀리게 말했다는 신고가 왔습니다. 어떻게 원인을 찾고 재발을 막나요?",
+      "a": "관측(호출 기록)·근거 숫자 표시·평가셋에 사례 추가 — 신뢰성·관측 요건.[6][23][26]"
+    },
+    {
+      "q": "에이전트에 줄 '게임 지표 조회' 도구를 설계해 보세요. 인자·오류 응답을 어떻게 정하겠어요?",
+      "a": "도구 인터페이스 요건 그대로 — 좁은 인자, 고칠 수 있는 오류 문장, 재시도 구분.[19][20]"
+    },
+    {
+      "q": "pass@k 가 높은데 사용자는 불안정하다고 합니다. 무엇을 다시 재겠어요?",
+      "a": "회사 OpenGameEval 의 cons@k·all@k, 반복 실행 일관성.[3][4]"
+    },
+    {
+      "q": "시제품 셋이 각자 다른 프롬프트·모델·저장소를 씁니다. 하나로 합치는 순서를 말해 보세요.",
+      "a": "시제품 → 운영 제품 줄과 장기 계획 — 공통 부품, 평가 관문, 단계별 이전.[1][4][31]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Senior AI Application Engineer, Creator Tools", "url": "https://careers.roblox.com/jobs/8359456", "kind": "posting", "date": "2026-11-10 게시 · 2026-12-01 수정", "note": "그린하우스 원문 — Creator Intelligence 창립 엔지니어, 기본급 $243,290~$295,250, 화·수·목 출근. 그린하우스 내부 직무명은 'Senior Machine Learning Engineer: Creator Tools & Automation'"},
+    {"n": 2, "title": "Roblox Studio Is Going Agentic", "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic", "kind": "company", "date": "2026-04-15", "note": "Nick Tornow(엔지니어링 SVP) — 상위 크리에이터 1,000명 중 44% 가 Assistant·MCP 도구 사용, Planning Mode·시험 에이전트, 내장 MCP 서버, 클라우드 장시간 작업 계획"},
+    {"n": 3, "title": "Using OpenGameEval to Benchmark Agentic AI Assistants for Roblox Studio", "url": "https://about.roblox.com/newsroom/2025/12/opengameeval-benchmark-agentic-ai-assistants-roblox-studio", "kind": "company", "date": "2025-12-17", "note": "사람이 확인한 과제 47개, 실행 단위 테스트, pass@k·cons@k·all@k, 여러 단계 문맥 과제는 통과율 매우 낮음"},
+    {"n": 4, "title": "How Roblox Evaluates Build Game Creation", "url": "https://about.roblox.com/newsroom/2026/10/how-roblox-evaluates-build-game-creation", "kind": "company", "date": "2026-10-08", "note": "점수 넷(기획서·정적 품질·화면·플레이 시험), 의도치 않은 결과 18%→3%, 후보 대 운영본 오프라인 비교, 토큰·도구 호출·지연은 기록만"},
+    {"n": 5, "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers", "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers", "kind": "company", "date": "2026-01-12", "note": "PR 70만·리뷰 코멘트 170만에서 모범 사례 추출, 채택률 약 30%→60%+, 생산성 4.02/5·품질 신뢰 3.09/5"},
+    {"n": 6, "title": "Roblox Creator Docs · Analytics insights", "url": "https://create.roblox.com/docs/production/analytics/insights", "kind": "company", "note": "일간 사용자 100명+ 인사이트 매일 갱신, 1,000명+ AI 리포트(주간·월간, Gemini 2.5), 피드백 요약(Llama 3), 비슷한 게임 비교 예시, 'AI 가 틀릴 수 있다' 안내"},
+    {"n": 7, "title": "Roblox Creator Docs · Assistant for Studio", "url": "https://create.roblox.com/docs/assistant/guide", "kind": "company", "note": "Assistant 도구(메시 생성·애셋 넣기·/plan), 계획은 Build 를 눌러야 실행"},
+    {"n": 8, "title": "Assistant Updates: The Data Model Search Subagent and Quick Connect for MCP Clients (DevForum)", "url": "https://devforum.roblox.com/t/assistant-updates-the-data-model-search-subagent-and-quick-connect-for-mcp-clients/4596579", "kind": "company", "date": "2026-04-24", "note": "검색 하위 에이전트가 따로 돌고 요약만 반환, MCP 클라이언트 빠른 연결"},
+    {"n": 9, "title": "Announcing Planning Mode for Roblox Assistant (DevForum)", "url": "https://devforum.roblox.com/t/announcing-planning-mode-for-roblox-assistant/4580715", "kind": "company", "date": "2026-04-16", "note": "계획 → 만들기 → 시험, 시험 에이전트가 로그를 읽고 버그 수정, 세션 체크포인트"},
+    {"n": 10, "title": "How Roblox Used Theta Sketches to Scale Creator Analytics", "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics", "kind": "company", "date": "2025-04-15", "note": "크리에이터 분석 — 하루 질의 600만+, 2초 목표, 스케치로 최악 1억 줄 → 약 500만"},
+    {"n": 11, "title": "Roblox's Path to 2 Trillion Analytics Events a Day", "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day", "kind": "company", "date": "2025-06-05", "note": "분석 이벤트 하루 2조+, 이벤트별 스키마"},
+    {"n": 12, "title": "Roblox/react-lua (GitHub)", "url": "https://github.com/Roblox/react-lua", "kind": "company", "note": "React 를 Lua 로 옮긴 회사 공개 저장소 — 컴포넌트 방식 화면"},
+    {"n": 13, "title": "Roblox Careers · Principal Software Engineer, Creator Analytics", "url": "https://careers.roblox.com/jobs/8310779", "kind": "posting", "note": "같은 크리에이터 분석 조직 — 실험·설정 서비스가 C#"},
+    {"n": 14, "title": "Roblox Careers · [2027] Software Engineer, Early Career", "url": "https://careers.roblox.com/jobs/8072244", "kind": "posting", "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"},
+    {"n": 15, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "date": "2026-12 확인", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준"},
+    {"n": 16, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "date": "2026-11", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"},
+    {"n": 17, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 18, "title": "Anthropic · Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "kind": "reference", "date": "2024-12", "note": "정해진 흐름(체인·라우팅·병렬)과 에이전트를 나누는 기준"},
+    {"n": 19, "title": "Anthropic · Writing effective tools for agents — with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "kind": "reference", "date": "2025-09", "note": "도구 이름·설명·인자·오류 응답 설계와 평가로 도구 고치기"},
+    {"n": 20, "title": "Model Context Protocol · Specification", "url": "https://modelcontextprotocol.io/specification", "kind": "reference", "note": "모델이 바깥 도구·자료를 부르는 공개 규약"},
+    {"n": 21, "title": "Yao 외 · ReAct: Synergizing Reasoning and Acting in Language Models (ICLR 2023)", "url": "https://arxiv.org/abs/2210.03629", "kind": "reference", "note": "생각 → 도구 → 관찰 반복"},
+    {"n": 22, "title": "Chen 외 · Evaluating Large Language Models Trained on Code", "url": "https://arxiv.org/abs/2107.03374", "kind": "reference", "date": "2021", "note": "pass@k 무편향 추정식"},
+    {"n": 23, "title": "OpenTelemetry · Semantic conventions for generative AI systems", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "kind": "reference", "note": "모델·토큰·지연 기록 이름"},
+    {"n": 24, "title": "Google SRE Book · Service Level Objectives", "url": "https://sre.google/sre-book/service-level-objectives/", "kind": "reference", "note": "SLI·SLO"},
+    {"n": 25, "title": "Temporal Docs · Workflows", "url": "https://docs.temporal.io/workflows", "kind": "reference", "note": "단계마다 상태를 남겨 중간에 죽어도 이어 가는 장시간 작업 실행기"},
+    {"n": 26, "title": "Hamel Husain · Your AI Product Needs Evals", "url": "https://hamel.dev/blog/posts/evals/", "kind": "reference", "date": "2024", "note": "LLM 제품의 단위 테스트·사람 평가·추적 기록"},
+    {"n": 27, "title": "Amazon DynamoDB Developer Guide · Partition key design", "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html", "kind": "reference", "note": "키·값 저장소의 키를 고르게 나누는 설계"},
+    {"n": 28, "title": "React Docs · Thinking in React", "url": "https://react.dev/learn/thinking-in-react", "kind": "reference", "note": "화면을 컴포넌트로 쪼개고 상태 위치 정하기"},
+    {"n": 29, "title": "web.dev · Web Vitals", "url": "https://web.dev/articles/vitals", "kind": "reference", "note": "로딩·반응·화면 흔들림 지표"},
+    {"n": 30, "title": "Google Engineering Practices · Code Review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference", "note": "리뷰 기준과 코멘트 쓰는 법"},
+    {"n": 31, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "설계 문서·기술 방향·권한 없이 이끌기"},
+    {"n": 32, "title": "Running AI Inference at Scale in the Hybrid Cloud", "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud", "kind": "company", "date": "2024-09-17", "note": "모든 큰 모델의 단일 입구 ML 게이트웨이, vLLM 기반 LLM 플랫폼"},
+    {"n": 33, "title": "RDC 2025", "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025", "kind": "company", "date": "2025-09-05", "note": "상위 1,000개 게임 대부분이 평균 10명 미만 팀, Assistant 의 MCP 연결·여러 단계 작업"},
+    {"n": 34, "title": "Roblox Careers · Principal Software Engineer, GenAI Platform", "url": "https://careers.roblox.com/jobs/8287614", "kind": "posting", "note": "같은 회사 AI 플랫폼 수석 — 기본급 $328,610~$362,280"}
+  ],
+  "caveat": "Creator Intelligence 팀은 공고에서 처음 소개된 새 팀이라 팀 자체의 글·발표는 찾지 못했습니다(받은 영상 없음). 같은 회사가 공개한 크리에이터 분석 인사이트 문서, Assistant 의 에이전트 전환(2026-04), Studio 에이전트 평가(OpenGameEval·Build 평가), 분석 데이터 글로 이 팀이 올라탈 바닥을 보였고, 팀이 실제로 무엇을 어떻게 만드는지는 공개 문서로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 그린하우스의 내부 직무명은 'Senior Machine Learning Engineer: Creator Tools & Automation' 으로 공고 제목과 다릅니다. 코드 예시의 숫자는 모두 가상입니다.",
+  "resources": [
+    {"id": "rbx-insights", "title": "Roblox Creator Docs · Analytics insights", "by": "Roblox", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://create.roblox.com/docs/production/analytics/insights", "why": "이 팀이 키울 '인사이트·AI 리포트'의 지금 모양 — 문턱·갱신 주기·쓰는 모델. 지원 전에 가장 먼저 본다."},
+    {"id": "rbx-agentic", "title": "Roblox Studio Is Going Agentic", "by": "Roblox Newsroom · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic", "why": "회사가 에이전트(계획·시험·MCP)를 어디로 끌고 가는지 — 에이전트 요건을 회사 말로."},
+    {"id": "rbx-opengameeval", "title": "Roblox/open-eval (OpenGameEval)", "by": "Roblox · GitHub", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/Roblox/open-eval", "why": "회사의 공개 에이전트 평가 틀 — 과제·단위 테스트·pass@k 를 직접 읽어 '정해진 평가' 요건을 손으로 익힌다."},
+    {"id": "rbx-build-eval", "title": "How Roblox Evaluates Build Game Creation", "by": "Roblox Newsroom · 2026", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://about.roblox.com/newsroom/2026/10/how-roblox-evaluates-build-game-creation", "why": "점수 여럿·후보 대 운영본 비교 — 시제품을 운영 제품으로 올릴 때의 관문 설계."},
+    {"id": "rbx-code-ai", "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers", "by": "Roblox Newsroom · 2026", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers", "why": "리뷰 기준을 데이터로 만든 회사 사례 — '기준을 끌어올리는 사람' 줄과 평가 설계를 같이 본다."},
+    {"id": "rbx-theta", "title": "How Roblox Used Theta Sketches to Scale Creator Analytics", "by": "Roblox Newsroom · 2025", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics", "why": "크리에이터 지표가 어떤 저장소·집계로 나오는지 — 데이터 파이프라인·SQL 요건의 회사 바닥."},
+    {"id": "rbx-react-lua", "title": "Roblox/react-lua", "by": "Roblox · GitHub", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://github.com/Roblox/react-lua", "why": "회사가 컴포넌트 방식을 어떻게 옮겨 쓰는지 — 화면 라이브러리 요건의 회사 쪽 맥락."},
+    {"id": "effective-agents", "title": "Building effective agents", "by": "Anthropic · 2024", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.anthropic.com/engineering/building-effective-agents", "why": "정해진 흐름과 에이전트를 언제 나누나 — 오케스트레이션·에이전트 요건의 입문."},
+    {"id": "tools-for-agents", "title": "Writing effective tools for agents — with agents", "by": "Anthropic Engineering · 2025", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "why": "'믿을 만한 도구 인터페이스' 요건 그대로 — 도구 이름·인자·오류 응답 설계와 평가로 고치기."},
+    {"id": "react-paper", "title": "ReAct: Synergizing Reasoning and Acting in Language Models", "by": "Yao 외 · ICLR 2023", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://arxiv.org/abs/2210.03629", "why": "생각 → 도구 → 관찰 반복 — 여러 단계 실행 고리의 기본 꼴."},
+    {"id": "cs329z-tools", "title": "Stanford CS329Z Lecture 4: How AI Agents Use Tools — Function Calling & MCP (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/lectures/s0S38lz6O7M", "why": "도구 호출과 MCP 를 우리 말로 — 도구 요건의 첫 공부."},
+    {"id": "cs329z-patterns", "title": "Stanford CS329Z Lecture 6: AI Agent Design Patterns — ReAct, CodeAct & More (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/JC_pLC5EX_w", "why": "에이전트 설계 패턴 비교 — 계획·복구 구조를 고르는 근거."},
+    {"id": "cme295-eval", "title": "Stanford CME295 Lecture 8: LLM Evaluation (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/8fNP4N46RRo", "why": "LLM 채점·사람 평가의 장단 — 정해진 평가 요건."},
+    {"id": "hamel-evals", "title": "Your AI Product Needs Evals", "by": "Hamel Husain · 2024", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://hamel.dev/blog/posts/evals/", "why": "LLM 제품에 단위 테스트·추적 기록·사람 평가를 붙이는 실무 순서 — 시제품을 제품으로 올리는 줄."},
+    {"id": "ai-eng-ko", "title": "AI 엔지니어링", "by": "칩 후옌 · 한국어판 2025", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ridibooks.com/books/6071000005", "why": "평가·RAG·에이전트·운영을 한 권으로 — LLM 제품 운영 요건 대부분을 한국어로 훑는다."},
+    {"id": "llm-app-kr", "title": "LLM을 활용한 실전 AI 애플리케이션 개발", "by": "허정준", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=LLM%EC%9D%84%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EC%8B%A4%EC%A0%84%20AI%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EA%B0%9C%EB%B0%9C", "why": "파이썬으로 LLM 앱·검색·에이전트를 만드는 한국어 책 — LLM 연결·Python 요건."},
+    {"id": "otel-genai", "title": "OpenTelemetry Semantic Conventions for Generative AI", "by": "OpenTelemetry", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/", "why": "LLM 호출의 모델·토큰·지연을 어떤 이름으로 남기나 — 관측 요건의 공용어."},
+    {"id": "temporal-docs", "title": "Temporal Docs · Workflows", "by": "Temporal", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.temporal.io/workflows", "why": "중간에 죽어도 이어 가는 장시간 작업 — '오래 도는 작업' 요건."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://wikibook.co.kr/data-intensive-applications/", "why": "저장소 고르기·일괄/스트림 처리 — SQL·NoSQL 과 데이터 파이프라인 요건의 바닥."},
+    {"id": "dynamodb-keys", "title": "Amazon DynamoDB · Best practices for designing and using partition keys", "by": "AWS 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html", "why": "키·값 저장소의 키를 접근 패턴에 맞추는 법 — NoSQL at scale 요건."},
+    {"id": "sre-book-ko", "title": "사이트 신뢰성 엔지니어링", "by": "벳시 베이어 외 · 제이펍", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81", "why": "SLO·장애 관리 — '멈추면 안 되는 서비스 운영' 요건을 한국어로. 원서는 sre.google 에 무료."},
+    {"id": "react-docs", "title": "React 공식 문서 · Thinking in React", "by": "React", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://react.dev/learn/thinking-in-react", "why": "화면을 컴포넌트로 쪼개고 상태를 어디에 둘지 — 컴포넌트 라이브러리 요건."},
+    {"id": "google-review", "title": "Google Engineering Practices · Code Review", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://google.github.io/eng-practices/review/", "why": "리뷰 기준과 코멘트 쓰는 법 — 'bar-raiser' 줄."},
+    {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson · 2021", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "설계 문서·장기 계획·권한 없이 이끌기 — 업무 다섯째 줄과 설계 경험 요건."},
+    {"id": "staff-path", "title": "The Staff Engineer's Path", "by": "Tanya Reilly · O'Reilly · 2022", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/", "why": "모호한 일 정리하기·동료 키우기 — 새 팀·멘토링 줄."}
+  ],
+  "study_path": [
+    {"title": "회사 바닥 읽기", "time": "1주", "goal": "로블록스의 크리에이터 인사이트·Assistant 에이전트·평가 틀이 지금 어떤 모양인지 설명할 수 있다.", "resources": ["rbx-insights", "rbx-agentic", "rbx-build-eval"], "task": "세 글을 읽고 '지금 있는 것 · 빈 곳 · 내가 먼저 만들 것' 세 칸 표를 한 장으로 정리한다."},
+    {"title": "LLM 호출을 제품으로", "time": "2주", "goal": "형식 고정·재시도·호출 기록이 있는 LLM 서비스를 만들 수 있다.", "resources": ["llm-app-kr", "effective-agents", "otel-genai"], "task": "가상 게임 지표 CSV 를 읽어 '이번 주 브리핑' JSON 을 쓰는 API 를 만든다 — 숫자는 코드가 계산하고 LLM 은 문장만, 호출마다 토큰·지연을 기록한다."},
+    {"title": "도구 쓰는 에이전트", "time": "2~3주", "goal": "도구 서넛을 쓰고 실패에서 복구하는 에이전트를 설계할 수 있다.", "resources": ["tools-for-agents", "react-paper", "cs329z-tools", "cs329z-patterns", "temporal-docs"], "task": "지표 조회·비슷한 게임 찾기·문서 검색 도구를 주고 '왜 매출이 줄었나'에 답하게 한다. 도구 하나를 일부러 30% 실패시켜 재시도·대체 동작을 확인한다."},
+    {"title": "평가로 지키기", "time": "2주", "goal": "정답셋과 반복 실행 지표로 바꾸기 전후를 비교할 수 있다.", "resources": ["rbx-opengameeval", "hamel-evals", "cme295-eval"], "task": "질문 30개 정답셋을 만들고 각 5번씩 돌려 pass@k·all@k 를 표로 낸다. 프롬프트를 하나 바꾸고 다시 돌려 나빠진 질문을 찾는다."},
+    {"title": "화면과 저장소까지", "time": "계속", "goal": "브리핑을 근거 숫자와 함께 보여 주는 화면과 저장 구조를 만들 수 있다.", "resources": ["react-docs", "ddia-ko", "dynamodb-keys", "rbx-theta"], "task": "React 로 주간 브리핑 화면을 만든다 — 답을 흘려 보여 주고, 문장마다 근거 지표 링크를 단다. 브리핑은 '크리에이터 id + 주' 키로 저장한다."}
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 24만 3,290 ~ 29만 5,250달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 AI 플랫폼 수석(32만 8,610달러~)보다 한 단계 아래, 신입 엔지니어(15만 3천)의 약 1.6~1.9배다.",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $243,290", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $295,250", "basis": "공고 · 2026년", "note": "같은 범위의 위 끝 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 안내", "note": "공고는 대상이라고만 적었다 [1][15]"},
+      {"label": "같은 회사 GenAI Platform 수석 엔지니어", "value": "연 $328,610 ~ $362,280", "basis": "공고 · 2026년", "peer": true, "note": "AI 플랫폼 수석 공고 — 같은 기준(공고 표기 기본급) [34]"},
+      {"label": "같은 회사 신입 소프트웨어 엔지니어(2027)", "value": "연 $153,000", "basis": "공고 · 2026년", "peer": true, "note": "신입 초봉 비교용 — 같은 기준 [14]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [17]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 미국 상장사 공시에는 한국식 '직원 평균 급여'가 없어 평균 줄은 싣지 않았다 {추론}. 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"},
+      {"name": "재무", "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"},
+      {"name": "근무", "detail": "1년에 최대 8주 어디서나 근무"},
+      {"name": "수당", "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"},
+      {"name": "본사", "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"},
+      {"name": "휴가", "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사 다른 풀이와 같은 내용). 지역·고용 형태에 따라 다르다.[15]"
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[15]",
+    "note": "주소는 2026년 3분기 10-Q 표지[16], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}
