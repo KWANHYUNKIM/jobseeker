@@ -1,0 +1,986 @@
+{
+ "id": "spacex-starlink-embedded-security",
+ "company": "SpaceX",
+ "role": "Starlink 임베디드 보안 엔지니어",
+ "team": "Starlink · 보안",
+ "jobs": [
+  "ats-greenhouse:spacex:8719863002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Starlink 의 접시 안테나·라우터·지상국·위성이 **회사가 서명한 소프트웨어만 돌고, 장비마다 위조할 수 없는 신원을 갖게** 하는 보안 기능과, 그 키·인증서를 만들어 주는 암호 서비스를 짓습니다.[1][6]",
+  "env": "수십만 대의 우주 컴퓨터와 백만 대 넘는 지상 장비가 임베디드 리눅스로 돌고, 새 소프트웨어가 대략 매주 나갑니다(2022년 회사 설명).[6] 단말은 ARM 칩 + 보안 칩(STSAFE) + 보안 부팅 구조입니다.[8]",
+  "oneline": "**\"공격자가 결국 단말을 열 것\"** 을 전제로 겹겹이 막는 자리. 암호·리눅스 보안·하드웨어 보안 칩을 코드로 엮는 엔지니어."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build security infrastructure for Starlink, including cryptographic services and other security-critical services",
+   "short": "단말·위성이 쓰는 키·인증서를 만들고 펌웨어에 서명해 주는 회사 안 암호 서비스를 짓는 일.",
+   "why": "Starlink 는 망 안의 모든 장비가 자신을 믿을 수 있게 증명해야 한다고 밝혔고, 그 방법으로 공개키 암호·서명된 인증서·장비 안 하드웨어 키 보관을 쓴다고 했습니다.[6] 단말의 중요한 통신은 모두 상호 인증 TLS(양쪽이 서로 인증서를 확인하는 암호 통신)였고, 그 키는 보안 칩 STSAFE 안에 있었습니다.[8] 이 인증서를 발급·폐기하고 펌웨어에 서명하는 서버 쪽 장치가 '암호 서비스'입니다. {추론}",
+   "actually": {
+    "intro": "Starlink 가 밝힌 요구와, 같은 일을 하는 보통의 구현입니다. 회사 내부 구조는 공개되지 않았습니다.",
+    "items": [
+     "**장비 인증서 발급(사설 CA)** — 장비마다 키 쌍을 만들고 회사가 서명한 인증서를 준다. 공격자가 스스로 새 신원을 만들 수 없어야 한다.[6]",
+     "**폐기** — 나쁜 짓을 하는 단말의 신원을 더는 믿지 않게 한다. Starlink 가 신원에 요구한 세 가지(만들 수 없음·복사 어려움·폐기 쉬움) 중 하나다.[6]",
+     "**펌웨어 서명** — 부팅 단계마다 인증서 서명과 SHA-512 해시를 확인하므로, 빌드가 나올 때마다 서명해 줄 서비스가 있어야 한다.[8][12]",
+     "**서명 키 보관** — 서명 키는 HSM(키를 밖으로 꺼낼 수 없게 만든 전용 장비) 안에서만 쓰는 것이 보통이고, 미국 정부 기준 FIPS 140-3 인증을 받는다.[15]",
+     "**키 수명 관리** — 키 길이·교체 주기·백업·폐기 절차를 정한다. NIST SP 800-57 이 기준 문서다.[17]"
+    ]
+   },
+   "how_far": "새 암호를 만드는 일이 아니라 **검증된 라이브러리·HSM 을 엮고, 키가 새지 않게 운영**하는 쪽입니다. {추론} 서명·인증서·TLS 가 각각 무엇을 막고 무엇은 못 막는지 설명할 수 있는 것이 최소선입니다. {추론}",
+   "refs": [
+    6,
+    8,
+    12,
+    15,
+    17
+   ],
+   "study": [
+    "realworld-crypto-ko",
+    "serious-crypto",
+    "sl-researchers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop security features for Starlink systems, including our router, dish, gateways, and satellites",
+   "short": "라우터·접시 안테나·지상국·위성 안에 들어가는 보안 기능을 직접 코드로 넣는 일.",
+   "why": "Starlink 는 위성·게이트웨이·인터넷 연결 지점·가정용 키트의 보안을 모두 직접 책임진다고 했습니다.[6] 키트는 집 네트워크를 바깥에서 지키는 마지막 방어선이자, 나쁜 사용자에게서 망을 지키는 첫 방어선이라고 설명합니다.[6]",
+   "actually": {
+    "intro": "회사가 밝힌 원칙과, 외부 연구자가 단말을 열어 확인한 구조입니다.",
+    "items": [
+     "**보안 부팅** — 켜질 때마다 다음 단계 소프트웨어의 서명을 확인한 뒤에만 실행한다. 손이 닿지 않는 위성에서 특히 중요하다고 했다.[6]",
+     "**부팅 단계** — 단말은 ARM TF-A(칩 제조사들이 쓰는 공개 부트 펌웨어)의 BL1 → BL2 → … → 손본 U-Boot 순서로 켜졌다.[8][10][12]",
+     "**파일 시스템 검증·암호화** — 실행 영역은 dm-verity(디스크 블록마다 해시를 확인하는 리눅스 기능), 설정·기록 영역은 LUKS 디스크 암호화였다.[8][11][13]",
+     "**최소 권한** — 위성은 암호화된 사용자 트래픽만 보고, 단말은 정확한 위치 대신 칸(cell)만 알린다. 단말은 다른 단말의 경로를 바꿀 수 없다.[6]",
+     "**디버그 막기** — 공격이 알려진 뒤 펌웨어 업데이트가 eFuse(한 번 끊으면 되돌릴 수 없는 칩 안 퓨즈)를 끊어 시리얼 출력을 껐다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "보안 부팅 한 단계를 흉내 내기 — 서명과 해시를 둘 다 본다",
+     "body": "BL1 이 BL2 를 올릴 때 하는 두 확인(인증서 서명 → 본문 해시)을 Python 으로 줄였습니다.[8] 본문만 바꾸면 해시에서, 해시까지 바꾸면 서명에서 멈춥니다. 직접 돌린 출력: `정상 : 다음 단계로` / `본문만 바꿈 : 멈춤: 해시 불일치` / `해시까지 바꿈 : 멈춤: 서명 불일치`.",
+     "lang": "python",
+     "code": "import hashlib\nfrom cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey\nfrom cryptography.exceptions import InvalidSignature\n\nfactory_key = Ed25519PrivateKey.generate()   # 서명 키 (실제로는 HSM 안에만 있다)\nROM_PUBKEY = factory_key.public_key()       # 칩에 심은 공개키 (실제로는 eFuse 에 해시)\n\ndef build(image: bytes):\n    digest = hashlib.sha512(image).digest()\n    return {\"image\": image, \"digest\": digest, \"sig\": factory_key.sign(digest)}\n\ndef boot(stage):\n    try:\n        ROM_PUBKEY.verify(stage[\"sig\"], stage[\"digest\"])   # 1) 인증서 서명 확인\n    except InvalidSignature:\n        return \"멈춤: 서명 불일치\"\n    if hashlib.sha512(stage[\"image\"]).digest() != stage[\"digest\"]:   # 2) 본문 해시 확인\n        return \"멈춤: 해시 불일치\"\n    return \"다음 단계로\"\n\nbl2 = build(b\"BL2 firmware v1\")\nprint(\"정상          :\", boot(bl2))\nbad = dict(bl2, image=b\"BL2 firmware v1 + backdoor\")\nprint(\"본문만 바꿈   :\", boot(bad))\nbad2 = dict(bad, digest=hashlib.sha512(bad[\"image\"]).digest())\nprint(\"해시까지 바꿈 :\", boot(bad2))"
+    }
+   ],
+   "how_far": "기능 하나가 백만 대 넘게 나가므로 **실패해도 장비가 먹통이 되지 않게** 만드는 것까지가 일입니다. Starlink 는 보안 부팅이 우발적인 소프트웨어 손상도 막아 '전원을 끄면 위험하다'는 경고가 필요 없게 한다고 설명했습니다.[6]",
+   "refs": [
+    6,
+    8,
+    10,
+    12,
+    13
+   ],
+   "study": [
+    "tfa-tbb",
+    "dm-verity",
+    "quarkslab",
+    "bh-glitched"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design security into factory processes and provide network services in support of this",
+   "short": "공장에서 장비마다 키·인증서를 심고 등록하는 과정을, 키가 새지 않게 설계하는 일.",
+   "why": "Starlink 는 장비 신원이 공격자가 만들 수 없고 복사하기 어려워야 한다고 했습니다.[6] 그 신원이 처음 생기는 곳이 생산 라인이라, 여기서 키가 새면 뒤의 모든 확인이 무너집니다. {추론}",
+   "actually": {
+    "intro": "같은 일을 하는 보통의 공장 프로비저닝(장비에 신원 넣기) 흐름입니다. Starlink 의 실제 라인은 공개되지 않았습니다.",
+    "items": [
+     "보안 칩 안에서 키 쌍을 만들고 비밀키는 칩 밖으로 나오지 않게 한다. STSAFE-A110 같은 보안 칩이 이 용도다.[23]",
+     "공장 서버가 공개키를 받아 인증서에 서명해 돌려준다 — 서명 키는 HSM 안에만 있다.[15][17]",
+     "생산이 끝나면 eFuse 로 디버그를 잠그고 보안 부팅을 켠다. 개발용과 '퓨즈를 끊은' 양산 단말은 시리얼 입력을 받는지부터 달랐다.[8]",
+     "생산 서버와 공장 네트워크 자체를 지킨다 — 여기가 뚫리면 가짜 장비에 진짜 인증서가 나간다. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "장비 하나가 신원을 얻는 순서(보통의 꼴) {추론}",
+     "steps": [
+      "조립 · 보드에 SoC·보안 칩·저장장치를 얹는다",
+      "키 생성 · 보안 칩 안에서 키 쌍을 만든다",
+      "서명 요청 · 라인 장비가 공개키를 공장 서버로 보낸다",
+      "인증서 발급 · 서버가 HSM 의 키로 서명해 돌려준다",
+      "기록 · 일련번호 ↔ 인증서를 등록 장부에 남긴다",
+      "잠금 · eFuse 로 디버그를 막고 보안 부팅을 켠다",
+      "시험 · 그 인증서로 망에 붙어 본다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "업무 문장에 '네트워크 서비스 제공'이 붙어 있어 라인이 부를 서명·등록 서비스를 만들고 운영하는 것까지입니다.[1] 라인 장비는 제조 쪽이 맡고, 보안 엔지니어는 **키가 어디서 생겨 어디로 가는지**를 설계합니다. {추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    15,
+    17,
+    23
+   ],
+   "study": [
+    "tpm-practical",
+    "realworld-crypto-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain existing production systems and improve security posture via both direct implementation and recommendations to other teams",
+   "short": "이미 돌고 있는 시스템을 고치고, 다른 팀에 '이렇게 바꾸자'고 권해 전체 보안 수준을 올리는 일.",
+   "why": "Starlink 는 백만 대 넘는 리눅스 장비에 대략 매주 새 소프트웨어를 낸다고 했고, 보안 수정을 빨리·안전하게 내보내는 능력이 취약점 대응의 핵심이라고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**취약점 영향 재기** — 회사가 밝힌 다섯 기준: 대상(단말만인가, 위성·중앙 서비스까지인가) · 필요한 접근(인터넷·근거리망·물리) · 얻는 권한 · 규모 · 재부팅 뒤에도 남는가.[6]",
+     "**실제 대응 예** — 2022년 전압 글리치 공격이 알려지자 펌웨어 업데이트로 시리얼 출력을 꺼 공격을 어렵게 했다. 연구자는 다른 신호(eMMC)로 바꿔 다시 맞췄다.[8][9]",
+     "**외부 제보 처리** — 연구자 제보는 SpaceX 제품 보안 대응팀(PSIRT)이 재현했고, 버그 바운티로 받는다.[7][8]",
+     "**권고** — 다른 팀 코드에 안전한 기본값·라이브러리를 권하고 설계를 리뷰한다. {추론}"
+    ]
+   },
+   "how_far": "보안팀이 모든 코드를 직접 고칠 수 없어 '직접 구현'과 '권고'가 한 문장에 있습니다.[1] 권고가 받아들여지려면 재현 방법과 위 다섯 기준의 영향을 들고 가야 합니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "sl-researchers",
+    "nist-ir",
+    "bugcrowd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes and help identify, design, and test security improvements",
+   "short": "보안 개선 아이디어를 작게 만들어 보고, 정말 막히는지 직접 공격해 시험하는 일.",
+   "why": "Starlink 는 자기 엔지니어들이 늘 자기 시스템을 해킹해 본다고 했습니다.[6] 외부 연구에서도 글리치로 서명 확인을 건너뛰었지만, 칩에 미리 넣은 마지막 흐름 확인이 그걸 잡아냈습니다.[8]",
+   "actually": {
+    "items": [
+     "**퍼징** — 펌웨어 일부를 에뮬레이터에 띄우고 무작위 입력을 쏟아붓는다. 외부 연구는 단말의 서명 검증 코드를 약 하루 동안 백만 번 넘게 돌렸다.[10]",
+     "**결함 모의** — 부트 ROM 을 에뮬레이터(Unicorn)에 올려 '명령 건너뛰기'를 흉내 냈다. 한 개로는 안 뚫리고, 두 개를 연달아 건너뛰어야 같은 결과가 났다.[8] 연구자는 약 25달러어치 부품의 모드칩(보드에 덧붙이는 공격 회로) 설계를 공개했다.[9][28]",
+     "**대책 넣고 다시 공격** — 중복 비교·흐름 확인 같은 글리치 대책을 넣고 실제로 시험한다. 이 약점의 공식 분류가 CWE-1247(전압·클럭 글리치 보호 부족)이다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "검사를 두 번 하면 '하나 건너뛰기' 글리치를 견딘다",
+     "body": "가짜 서명을 1만 번 넣고, 네 명령 중 하나를 무작위로 건너뛰게 했습니다. 직접 돌린 출력: `검사 한 번 : 2470번 뚫림` / `검사 두 번 : 0번 뚫림`. 실제 칩의 결함은 이보다 복잡해서, 연구자는 대책이 **가정한 결함 모델만큼만 좋다**고 결론 냈습니다.[8]",
+     "lang": "python",
+     "code": "import random\nrandom.seed(1)\n\ndef verify_once(sig_ok, skip):\n    ok = sig_ok\n    if skip == 0:          # 글리치로 비교 한 번을 건너뛰면\n        ok = True          # '통과' 쪽으로 떨어진다고 가정\n    return ok\n\ndef verify_twice(sig_ok, skip):\n    a = sig_ok if skip != 0 else True\n    b = sig_ok if skip != 1 else True     # 같은 검사를 한 번 더\n    return a and b and (a == b)\n\ntrials = 10000\none = sum(verify_once(False, random.randrange(4)) for _ in range(trials))\ntwo = sum(verify_twice(False, random.randrange(4)) for _ in range(trials))\nprint(f\"가짜 서명 {trials}번, 명령 하나를 무작위로 건너뜀\")\nprint(f\"검사 한 번 : {one}번 뚫림\")\nprint(f\"검사 두 번 : {two}번 뚫림 (한 번 건너뛰기로는 안 뚫린다)\")"
+    }
+   ],
+   "how_far": "프로토타입은 '되나 안 되나'를 빨리 보는 것이지 제품 코드가 아닙니다. 대책이 어떤 공격을 가정했는지 글로 남기는 것까지가 일입니다. {추론}",
+   "refs": [
+    6,
+    8,
+    9,
+    10,
+    22,
+    28
+   ],
+   "study": [
+    "hw-hacking",
+    "chipwhisperer",
+    "bh-glitched"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Further our mission of providing secure and reliable Internet to underserved communities",
+   "short": "인터넷이 잘 닿지 않던 곳에 안전하고 끊기지 않는 인터넷을 준다는 회사 목표 문장.",
+   "why": "Starlink 는 지구 어디서나 빠르고 지연이 낮은 연결을 주는 것을 목표로 듭니다.[6] 공고는 Starlink 를 수백만 명이 쓰는 세계 최대 위성군으로 소개합니다.[1]",
+   "how_far": "기술 요건이 아니라 방향입니다. '안전'과 '안정'이 같이 적혀 있어, 보안 기능이 서비스를 끊으면 안 된다는 뜻으로 읽힙니다. {추론}",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science or another STEM discipline; OR 2+ years of professional experience in security software development in lieu of a degree",
+   "short": "컴퓨터공학 등 이공계 학사, 또는 학위 대신 보안 소프트웨어 개발 경력 2년.",
+   "why": "공고가 학위 대신 경력 2년을 받는다고 적었습니다.[1] 같은 제목 공고의 급여가 레벨 1·2 로 적혀 있어 신입~초급 경력 자리입니다.[2][3] 선임은 따로 Sr. 공고(레벨 3)가 있습니다.[4]",
+   "how_far": "학위 없이 지원한다면 경력이 '보안 **소프트웨어 개발**'이어야 합니다 — 관제·운영만 한 경력과는 다릅니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with one or more software development languages (i.e. Python, C++, Golang)",
+   "short": "Python·C++·Go 중 하나 이상으로 실제 코드를 써 본 경험.",
+   "why": "공고의 기술 목록이 이 세 언어입니다.[1] 외부 분석에서 단말의 앱·웹 창구 프로세스는 Go 로 짜여 있었고, 연구자의 공격 도구는 Python 으로 글리치 값을 조정했습니다.[8][10]",
+   "level": {
+    "basic": "셋 중 하나로 파일·네트워크·암호 라이브러리를 쓰는 작은 프로그램을 짤 수 있다.",
+    "work": "C++ 의 메모리 문제(버퍼 넘침·해제 뒤 사용)를 코드에서 찾고, Go·Python 으로 서비스나 시험 도구를 만든다. {추론}",
+    "team": "장비 쪽 C++ 와 서버 쪽 Go 서비스를 오가며 보안 기능을 양쪽에 넣는다. {추론}"
+   },
+   "how_far": "셋 다가 아니라 '하나 이상'입니다.[1] 임베디드 보안 자리라 C 계열을 읽을 수 있으면 유리합니다. {추론}",
+   "refs": [
+    1,
+    8,
+    10
+   ],
+   "study": [
+    "cryptopals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing and implementing security solutions for operating systems, distributed systems, or other enterprise/large-scale infrastructure",
+   "short": "리눅스 같은 OS 나 대규모 분산 시스템에 보안 기능을 직접 설계·구현해 본 경험.",
+   "why": "Starlink 는 우주의 수십만 대와 땅의 백만 대 넘는 컴퓨터에서 임베디드 리눅스를 돌리고, 분산 서비스·앱·웹까지 운영한다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**OS** — 보안 부팅·dm-verity·디스크 암호화·프로세스마다 최소 권한.[6][13]",
+     "**분산 시스템** — 서비스 사이 상호 인증 TLS, 인증서 교체, 비밀값 관리.[8][19]",
+     "**대규모** — 백만 대에 업데이트를 나눠 내보내고 문제가 생기면 되돌린다.[6] 펌웨어를 지키고·손상을 알아채고·복구하는 세 원칙은 NIST SP 800-193 이 정리했다.[16]"
+    ]
+   },
+   "how_far": "셋 중 하나면 됩니다.[1] 직접 만든 보안 기능 하나를 끝까지 설명할 수 있어야 합니다 — 무엇을 막으려 했고, 무엇은 못 막는지. {추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    13,
+    19
+   ],
+   "study": [
+    "dm-verity",
+    "nist-193"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건으로 따로 적혀 있습니다.[1] SpaceX 의 다른 공고에도 같은 문구가 붙는 회사 공통 조건입니다.[4]",
+   "how_far": "근무 조건이라 지원 전에 받아들일 수 있는지 스스로 정해야 합니다. {추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[24] 위성 보안을 직접 다루는 이 자리는 그 한가운데에 있습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[25]",
+   "refs": [
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[26]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience contributing security improvements to complex systems",
+   "short": "남이 만든 복잡한 시스템에 보안 개선을 실제로 넣어 본 경험.",
+   "why": "업무 ④ — 돌고 있는 시스템을 고치거나 고치게 하는 일 — 과 같은 능력입니다.[1] Starlink 는 한 겹이 뚫려도 다음 겹이 막는 다층 방어를 원칙으로 듭니다.[6]",
+   "how_far": "오픈소스 프로젝트에 보안 수정을 올려 받아들여진 기록도 좋은 증거가 됩니다. {추론}",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with special purpose security hardware such as Trusted Platform Modules (TPMs) and Hardware Security Modules (HSMs)",
+   "short": "TPM(장비 안 보안 칩)·HSM(서버 쪽 키 전용 장비)을 코드로 다뤄 본 경험.",
+   "why": "Starlink 는 장비 안 하드웨어 키 보관을 쓴다고 밝혔고[6], 단말 보드에는 ST 의 보안 칩 STSAFE-A110 이 있었습니다.[8] 이런 칩은 비밀키를 밖으로 내주지 않고 칩 안에서 서명만 해 줍니다.[23]",
+   "actually": {
+    "items": [
+     "**TPM** — 부팅 단계마다 측정값을 PCR(되돌릴 수 없게 누적되는 칸)에 쌓아 '이 장비가 이 소프트웨어로 켜졌다'를 증명한다(원격 증명).[14]",
+     "**보안 요소(SE)** — 키 생성·서명·TLS 인증을 칩 안에서 한다. 외부 연구자는 이 칩을 TLS 라이브러리에 붙이고서야 서버와 말할 수 있었다.[8]",
+     "**HSM** — 서버 쪽 서명 키 보관. FIPS 140-3 인증 등급으로 고른다.[15]"
+    ]
+   },
+   "how_far": "우대라 없어도 됩니다.[1] 소프트웨어 TPM 을 띄워 키 만들기·서명·PCR 읽기를 해 보면 면접에서 말할 거리가 생깁니다. {추론}",
+   "refs": [
+    1,
+    6,
+    8,
+    14,
+    15,
+    23
+   ],
+   "study": [
+    "tpm-practical",
+    "realworld-crypto-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Fundamental understanding of network protocols; including the TCP/IP stack as well as UDP based protocols",
+   "short": "TCP/IP 와 UDP 위 프로토콜이 어떻게 오가는지 기본을 아는 것.",
+   "why": "단말은 주로 IPv6 로 서버와 통신했고 중요한 통신은 상호 인증 TLS 였습니다.[8] 단말 안의 프로세스끼리는 Slate 라는 자체 UDP 프로토콜로 말했습니다.[10]",
+   "actually": {
+    "items": [
+     "**TCP 위 TLS 1.3** — 핸드셰이크와 인증서 확인 순서.[19]",
+     "**UDP 위 DTLS 1.3** — 패킷이 사라지거나 순서가 바뀌어도 되는 암호 통신.[20]",
+     "**QUIC** — UDP 위에서 TLS 1.3 을 품은 전송.[21]",
+     "**보안 관점** — UDP 는 연결 상태가 없어 출발지 위조와 응답 부풀리기 공격에 더 신경 써야 한다. {추론}"
+    ]
+   },
+   "how_far": "'기본 이해'입니다.[1] 패킷 캡처로 TLS 핸드셰이크를 열어 어느 쪽이 어떤 인증서를 내는지 읽을 수 있는 정도. {추론}",
+   "refs": [
+    1,
+    8,
+    10,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "network-ko",
+    "rfc8446"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experienced in navigating large, complex, interactive systems",
+   "short": "처음 보는 큰 시스템에서 길을 찾아 필요한 곳을 짚어 내는 능력.",
+   "why": "Starlink 는 위성·지상국·단말·앱·웹이 각기 다른 보안 문제를 가진 큰 시스템이라고 스스로 설명했습니다.[6]",
+   "how_far": "처음 보는 코드베이스에서 '데이터가 어디서 들어와 어디로 가나'를 따라가 그림으로 그릴 수 있으면 됩니다. {추론}",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Flexibility, communicating clearly, and establishing and maintaining productive working relationships with other engineering teams",
+   "short": "다른 엔지니어링 팀과 함께 일이 굴러가는 관계를 만들고, 분명하게 말하는 능력.",
+   "why": "업무 ④가 다른 팀에 대한 권고를 포함합니다.[1] 보안 요구는 다른 팀 일정에 얹히는 일이라 관계가 곧 실행력입니다. {추론}",
+   "how_far": "보안 요구를 '하지 마라'가 아니라 '이렇게 하면 된다'와 바꿀 코드로 가져가는 것. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills, both written and verbal",
+   "short": "글과 말 모두로 정확하게 전달하는 능력.",
+   "why": "Starlink 는 외부 공격의 영향을 다섯 갈래로 나눠 글로 공개했습니다 — 무엇이 되고 무엇이 안 되는지를 분명히 쓰는 것이 보안 일의 일부입니다.[6]",
+   "how_far": "취약점 하나를 '재현 방법 · 영향 · 고칠 방법' 세 칸으로 한 쪽 안에 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work both independently and in a team",
+   "short": "혼자서도, 팀으로도 일을 끝낼 수 있는 능력.",
+   "why": "공고의 일반 요건입니다.[1] 프로토타입·시험은 혼자, 설계 반영은 여러 팀과 하는 업무 구성과 맞닿습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to deal with ambiguity and to learn new technologies quickly",
+   "short": "답이 정해지지 않은 상황을 견디고, 새 기술을 빨리 익혀 쓰는 능력.",
+   "why": "Starlink 단말은 공개 문서도 개발 키트도 없는 자체 칩을 씁니다.[8] 공고가 바라는 기술도 응용 암호·OS 보안·보안 부팅·사고 대응·취약점 연구까지 넓습니다.[1]",
+   "how_far": "모르는 칩·프로토콜을 만났을 때 어떤 순서로 알아냈는지 이야기할 경험 하나면 됩니다. {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced degree in a technical or engineering discipline",
+   "short": "기술·공학 석사 이상이면 우대.",
+   "why": "응용 암호와 하드웨어 보안은 연구가 빠르게 실무로 들어오는 분야입니다 — Starlink 단말을 처음 뚫은 공격도 대학 연구실(KU Leuven COSIC)에서 나왔습니다.[8][9]",
+   "how_far": "우대일 뿐 기본선은 학사 또는 경력 2년입니다.[1]",
+   "refs": [
+    1,
+    8,
+    9
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "\"공격자가 이 장비를 손에 쥐면?\"을 먼저 떠올리는 사람[6]",
+   "암호 라이브러리·리눅스 부팅·보안 칩처럼 아래층을 파고드는 게 즐거운 사람",
+   "고장 나도 먹통이 되지 않는 업데이트·부팅을 만드는 데 보람을 느끼는 사람[6]",
+   "남의 큰 시스템을 읽고 고치게 만드는 데 익숙한 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][24]",
+   "필요하면 긴 시간·주말 근무가 조건으로 적혀 있다[1]",
+   "Bastrop(텍사스) 공고에는 급여가 적혀 있지 않다 — 같은 제목의 캘리포니아·워싱턴 공고에만 있다[1][2][3]",
+   "물리 접근 공격은 완전히 막을 수 없다는 전제에서 일한다 — '다 막았다'는 답이 없는 일이다[6]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "공격자가 단말을 집에 가져가 분해할 수 있다면, 보안 부팅은 왜 여전히 쓸모가 있나요?",
+   "a": "Starlink 가 직접 든 이유 — 원격 공격은 빠르게 많은 사용자에게 번지지만 물리 공격은 한 대뿐이다.[6]"
+  },
+  {
+   "q": "장비 신원(인증서)이 가져야 할 성질 세 가지와, 각각을 무엇으로 지키나요?",
+   "a": "만들 수 없음(회사 CA 서명) · 복사 어려움(보안 칩 안 키) · 폐기 쉬움(폐기 목록).[6][23]"
+  },
+  {
+   "q": "서명 검증 코드에 전압 글리치를 맞으면 어떻게 될 수 있나요? 코드로 어떻게 견디게 하나요?",
+   "a": "명령 건너뛰기 · 중복 비교 · 마지막 흐름 확인.[8][22]"
+  },
+  {
+   "q": "위성이 사용자 트래픽을 볼 수 없게 설계하는 이유는요? 다른 최소 권한 예를 들어 보세요.",
+   "a": "위성이 뚫려도 엿들을 수 없게 · 위치는 칸만 · 업데이트 분리.[6]"
+  },
+  {
+   "q": "취약점 제보가 왔습니다. 심각도를 무엇으로 가르나요?",
+   "a": "대상 · 필요한 접근 · 얻는 권한 · 규모 · 지속성.[6]"
+  },
+  {
+   "q": "공장에서 장비에 키를 넣는 과정을 설계해 보세요. 비밀키는 어디서 생기나요?",
+   "a": "보안 칩 안 생성 · HSM 서명 · 등록 장부 · eFuse 잠금.[8][15][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Embedded Security Engineer (Starlink) (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8719863002",
+   "kind": "posting",
+   "date": "2026-08-17 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 급여 칸 없음. 바라는 기술: 응용 암호·네트워크 보안·OS 보안·보안 부팅·사고 대응·취약점 연구"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Embedded Security Engineer (Starlink) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8719858002",
+   "kind": "posting",
+   "date": "2026-08-17 게시",
+   "note": "같은 제목·같은 본문 + 급여(레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000)와 복리후생 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Embedded Security Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8719857002",
+   "kind": "posting",
+   "date": "2026-08-17 게시",
+   "note": "레벨 1 $130,000~$165,000 · 레벨 2 $150,000~$200,000 · 시애틀–레드먼드 통근 셔틀"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Sr. Embedded Security Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8815809002",
+   "kind": "posting",
+   "date": "2026-09-17 게시",
+   "note": "선임 자리 · 레벨 3 $180,000~$280,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · New Graduate Engineer, Software Security - '26/'27 (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696158002",
+   "kind": "posting",
+   "date": "2026-08-14 게시",
+   "note": "Starlink 소프트웨어 보안 신입 · 레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000"
+  },
+  {
+   "n": 6,
+   "title": "Starlink · Starlink Welcomes Security Researchers (Bring on the Bugs)",
+   "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+   "kind": "company",
+   "date": "2022-08",
+   "note": "회사가 직접 쓴 보안 원칙 — 다층 방어 · 보안 부팅 · 대략 매주 백만 대 넘는 리눅스 장비 업데이트 · 장비 신원 세 성질 · 최소 권한 예 · 취약점 영향 다섯 기준 · 글리치 공격에 대한 입장. 숫자는 2022년 기준(당시 37개국)"
+  },
+  {
+   "n": 7,
+   "title": "Bugcrowd · SpaceX 버그 바운티",
+   "url": "https://bugcrowd.com/spacex",
+   "kind": "company",
+   "date": "2026-12-10 조회",
+   "note": "Starlink 단말·라우터 등 범위와 보상 규칙"
+  },
+  {
+   "n": 8,
+   "title": "Lennert Wouters · Glitched on Earth by Humans: A Black-Box Security Evaluation of the SpaceX Starlink User Terminal (Black Hat USA 2022 발표 자료)",
+   "url": "https://i.blackhat.com/USA-22/Wednesday/US-22-Wouters-Glitched-On-Earth.pdf",
+   "kind": "reference",
+   "date": "2022-08",
+   "note": "KU Leuven COSIC · 쿼드코어 Cortex-A53 SoC + STSAFE-A110 + 4GB eMMC · TF-A BL1 의 서명·SHA-512 확인 · 전압 글리치 · 마지막 흐름 확인이 글리치를 잡음 · 업데이트로 eFuse 를 끊어 UART 차단 · 상호 인증 TLS(STSAFE) · 주로 IPv6 · SpaceX PSIRT 가 재현"
+  },
+  {
+   "n": 9,
+   "title": "The Register · Starlink terminal hacked with a homemade modchip",
+   "url": "https://www.theregister.com/2022/08/12/starlink_hack_black_hat/",
+   "kind": "news",
+   "date": "2022-08-12",
+   "note": "발표 보도 · SpaceX 의 대응 문서와 펌웨어 업데이트"
+  },
+  {
+   "n": 10,
+   "title": "Quarkslab · Diving into Starlink's User Terminal Firmware",
+   "url": "https://blog.quarkslab.com/starlink.html",
+   "kind": "reference",
+   "date": "2023-08-29",
+   "note": "SpaceX 보안팀이 루트 접근을 준 단말 분석 · TF-A + 손본 U-Boot · sxverity(dm-verity 감싸기, ED25519 서명) · Go 프런트엔드 · 프로세스 간 UDP 프로토콜 Slate · 서명 검증 코드 약 24시간 퍼징"
+  },
+  {
+   "n": 11,
+   "title": "KU Leuven COSIC · Dumping and extracting the SpaceX Starlink User Terminal firmware",
+   "url": "https://www.esat.kuleuven.be/cosic/blog/dumping-and-extracting-the-spacex-starlink-user-terminal-firmware/",
+   "kind": "reference",
+   "date": "2021",
+   "note": "eMMC 덤프 나누기 — FIP·FIT·dm-verity·LUKS 영역"
+  },
+  {
+   "n": 12,
+   "title": "Trusted Firmware-A · Trusted Board Boot",
+   "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html",
+   "kind": "reference",
+   "note": "인증서 체인으로 부트 단계 이미지 해시를 확인하는 공개 설계"
+  },
+  {
+   "n": 13,
+   "title": "Linux kernel documentation · dm-verity",
+   "url": "https://docs.kernel.org/admin-guide/device-mapper/verity.html",
+   "kind": "reference",
+   "note": "블록 해시 트리로 읽기 전용 파일 시스템 무결성 확인"
+  },
+  {
+   "n": 14,
+   "title": "Trusted Computing Group · TPM 2.0 Library Specification",
+   "url": "https://trustedcomputinggroup.org/resource/tpm-library-specification/",
+   "kind": "reference",
+   "note": "PCR · 측정 부팅 · 증명"
+  },
+  {
+   "n": 15,
+   "title": "NIST · FIPS 140-3 Security Requirements for Cryptographic Modules",
+   "url": "https://csrc.nist.gov/pubs/fips/140-3/final",
+   "kind": "reference",
+   "note": "HSM 등 암호 모듈 인증 기준"
+  },
+  {
+   "n": 16,
+   "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "kind": "reference",
+   "note": "펌웨어 보호 · 손상 감지 · 복구"
+  },
+  {
+   "n": 17,
+   "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+   "kind": "reference",
+   "note": "키 수명·보관·폐기"
+  },
+  {
+   "n": 18,
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "kind": "reference",
+   "note": "사고 대응 절차"
+  },
+  {
+   "n": 19,
+   "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "RFC 9147 · DTLS Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc9147",
+   "kind": "reference",
+   "note": "UDP 위 TLS"
+  },
+  {
+   "n": 21,
+   "title": "RFC 9000 · QUIC: A UDP-Based Multiplexed and Secure Transport",
+   "url": "https://www.rfc-editor.org/rfc/rfc9000",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "MITRE CWE-1247 · Improper Protection Against Voltage and Clock Glitches",
+   "url": "https://cwe.mitre.org/data/definitions/1247.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "STMicroelectronics · STSAFE-A110",
+   "url": "https://www.st.com/en/secure-mcus/stsafe-a110.html",
+   "kind": "reference",
+   "note": "장비 인증·키 보관용 보안 칩 — 단말에 실린 칩의 제조사 소개"
+  },
+  {
+   "n": 24,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 25,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 27,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 28,
+   "title": "KULeuven-COSIC/Starlink-FI (GitHub)",
+   "url": "https://github.com/KULeuven-COSIC/Starlink-FI",
+   "kind": "reference",
+   "note": "발표의 글리치 모드칩 설계·코드 공개본"
+  }
+ ],
+ "caveat": "Starlink 보안팀의 기술 블로그·발표 영상은 찾지 못했습니다. 회사 자료는 공고 다섯과 Starlink 가 2022년에 직접 낸 보안 문서(장비 대수·국가 수는 그때 숫자), 버그 바운티 규칙입니다. 단말 내부 구조는 외부 연구자(KU Leuven·Quarkslab)가 2021~2023년에 연 것이라 지금 하드웨어·펌웨어와 다를 수 있고, 공장 프로비저닝·암호 서비스의 구체 방식은 TF-A·NIST·TCG 같은 공개 기준으로 \"보통 이런 것\"을 보였습니다. 사고 대응은 NIST SP 800-61 을 참고 자료로만 달았습니다.[18]",
+ "resources": [
+  {
+   "id": "sl-researchers",
+   "title": "Starlink Welcomes Security Researchers (Bring on the Bugs)",
+   "kind": "doc",
+   "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 무엇을 지키려 하는지 회사가 직접 쓴 6쪽. 보안 부팅·장비 신원·최소 권한·영향 판정 기준이 업무 ①②④의 뼈대다.",
+   "by": "Starlink · 2022"
+  },
+  {
+   "id": "bh-glitched",
+   "title": "Glitched on Earth by Humans (Black Hat USA 2022 slides)",
+   "kind": "doc",
+   "url": "https://i.blackhat.com/USA-22/Wednesday/US-22-Wouters-Glitched-On-Earth.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "단말의 칩 구성·부팅 단계·글리치 공격과 회사의 대응을 한 번에 본다. 업무 ②⑤·우대 TPM/HSM.",
+   "by": "Lennert Wouters · KU Leuven COSIC"
+  },
+  {
+   "id": "quarkslab",
+   "title": "Diving into Starlink's User Terminal Firmware",
+   "kind": "doc",
+   "url": "https://blog.quarkslab.com/starlink.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "펌웨어 구조·dm-verity 서명·프로세스 간 통신·에뮬레이션과 퍼징을 따라 할 수 있게 적었다. 업무 ②⑤.",
+   "by": "Carlo Ramponi · Quarkslab · 2023"
+  },
+  {
+   "id": "realworld-crypto-ko",
+   "title": "리얼월드 암호학",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005150418",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "해시·서명·TLS·하드웨어 암호(13장)를 실제 쓰임새 중심으로 설명하는 한국어 번역서. 업무 ①③과 우대 TPM/HSM.",
+   "by": "데이비드 웡 · 임지순 옮김 · 제이펍 · 2023"
+  },
+  {
+   "id": "serious-crypto",
+   "title": "Serious Cryptography, 2nd Edition",
+   "kind": "book",
+   "url": "https://nostarch.com/serious-cryptography-2nd-edition",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "암호 기본 요소가 어떻게 깨지는지까지 다룬다. 암호 서비스를 설계할 때 '이 조합이 안전한가'를 판단하는 힘(업무 ①).",
+   "by": "Jean-Philippe Aumasson · No Starch Press · 2024"
+  },
+  {
+   "id": "hw-hacking",
+   "title": "The Hardware Hacking Handbook",
+   "kind": "book",
+   "url": "https://nostarch.com/hardwarehacking",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "보안 부팅을 글리치로 넘는 법과 막는 법. Starlink 단말 공격과 같은 종류다(업무 ⑤).",
+   "by": "Jasper van Woudenberg · Colin O'Flynn · No Starch Press · 2021"
+  },
+  {
+   "id": "tpm-practical",
+   "title": "A Practical Guide to TPM 2.0",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-1-4302-6584-9",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "TPM 의 키 계층·PCR·증명을 코드와 함께. 무료 공개판. 우대 TPM/HSM 과 업무 ③(장비 신원).",
+   "by": "Will Arthur · David Challener · Apress · 2015"
+  },
+  {
+   "id": "tfa-tbb",
+   "title": "Trusted Firmware-A · Trusted Board Boot",
+   "kind": "doc",
+   "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Starlink 단말이 쓴 부트 펌웨어의 공개 설계. 인증서 체인으로 단계마다 해시를 확인하는 법(업무 ②).",
+   "by": "Trusted Firmware 프로젝트"
+  },
+  {
+   "id": "dm-verity",
+   "title": "dm-verity",
+   "kind": "doc",
+   "url": "https://docs.kernel.org/admin-guide/device-mapper/verity.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "부팅 뒤 파일 시스템이 바뀌지 않았음을 확인하는 리눅스 기능. 자격요건 ③의 OS 보안.",
+   "by": "Linux kernel documentation"
+  },
+  {
+   "id": "nist-193",
+   "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "펌웨어를 지키고·손상을 알아채고·복구하는 세 원칙. 실패해도 먹통이 안 되는 업데이트 설계의 기준.",
+   "by": "NIST · 2018"
+  },
+  {
+   "id": "nist-ir",
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "공고가 바라는 '사고 대응' 기술의 표준 절차. 업무 ④(운영 중인 시스템 개선).",
+   "by": "NIST · 2025"
+  },
+  {
+   "id": "cryptopals",
+   "title": "The Cryptopals Crypto Challenges",
+   "kind": "course",
+   "url": "https://cryptopals.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Python·Go 로 암호를 직접 깨 보며 언어와 암호를 같이 익힌다. 자격요건 ②와 업무 ①.",
+   "by": "NCC Group 출신 저자들"
+  },
+  {
+   "id": "chipwhisperer",
+   "title": "ChipWhisperer Jupyter tutorials",
+   "kind": "course",
+   "url": "https://github.com/newaetech/chipwhisperer-jupyter",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "Starlink 공격에 쓰인 바로 그 도구의 공식 실습. 전압·클럭 글리치와 대책을 손으로(업무 ⑤).",
+   "by": "NewAE Technology"
+  },
+  {
+   "id": "network-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "TCP/IP 와 UDP 를 아래층부터 설명하는 한국어 책. 우대 ③(네트워크 프로토콜).",
+   "by": "고재성 외"
+  },
+  {
+   "id": "rfc8446",
+   "title": "RFC 8446 · TLS 1.3",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "단말–서버 상호 인증 TLS 의 원문 규격. 핸드셰이크 그림 하나만 제대로 읽어도 우대 ③을 채운다.",
+   "by": "IETF · 2018"
+  },
+  {
+   "id": "bugcrowd",
+   "title": "SpaceX Bug Bounty (Bugcrowd)",
+   "kind": "doc",
+   "url": "https://bugcrowd.com/spacex",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 어떤 문제를 얼마나 무겁게 보는지와 범위 규칙. 업무 ④의 제보 처리.",
+   "by": "SpaceX"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "암호를 손으로",
+   "time": "3~4주",
+   "goal": "해시·서명·인증서·TLS 가 각각 무엇을 막는지 코드로 보이며 설명할 수 있다.",
+   "resources": [
+    "realworld-crypto-ko",
+    "cryptopals",
+    "rfc8446"
+   ],
+   "task": "Python 으로 가짜 CA 하나를 만들어 장비 인증서 3장을 발급하고, 그중 하나를 폐기 목록에 올린다. 상호 인증 TLS 서버에 세 장비로 붙어 폐기된 것만 거절되는지 확인한다."
+  },
+  {
+   "title": "보안 부팅과 리눅스",
+   "time": "3~4주",
+   "goal": "부팅 단계마다 서명을 확인하고, 부팅 뒤 파일 시스템이 바뀌지 않았음을 확인하는 구조를 만들 수 있다.",
+   "resources": [
+    "tfa-tbb",
+    "dm-verity",
+    "nist-193",
+    "sl-researchers"
+   ],
+   "task": "QEMU 로 ARM 리눅스를 띄우고 루트 파일 시스템에 dm-verity 를 건다. 파일 한 바이트를 바꿔 마운트가 실패하는 것을 보고, A/B 두 영역으로 업데이트 실패 때 되돌아가는 흐름을 그린다."
+  },
+  {
+   "title": "보안 칩과 장비 신원",
+   "time": "2~3주",
+   "goal": "TPM 으로 키를 만들고 서명하고, 측정 부팅 값(PCR)으로 장비 상태를 증명할 수 있다.",
+   "resources": [
+    "tpm-practical",
+    "realworld-crypto-ko"
+   ],
+   "task": "소프트웨어 TPM(swtpm)을 띄워 칩 안에서 키를 만들고 1단계의 가짜 CA 로 인증서를 받는다. '공장' 스크립트 하나로 장비 5대를 등록하고 일련번호–인증서 장부를 남긴다."
+  },
+  {
+   "title": "공격자의 눈으로",
+   "time": "계속",
+   "goal": "실제 단말 분석 글을 따라가며 펌웨어를 풀고, 퍼징과 글리치 대책을 설명할 수 있다.",
+   "resources": [
+    "quarkslab",
+    "bh-glitched",
+    "hw-hacking",
+    "chipwhisperer",
+    "bugcrowd"
+   ],
+   "task": "공개 펌웨어(라우터 등)를 하나 골라 영역을 나누고 서명 검증 함수를 찾는다. 그 함수를 흉내 낸 C 코드에 '검사 두 번 + 마지막 흐름 확인'을 넣고, 명령 건너뛰기를 흉내 낸 시험으로 뚫리는지 본다."
+  }
+ ],
+ "pay": {
+  "summary": "Bastrop 공고에는 급여가 없고, 같은 제목의 호손·레드먼드 공고에 **기본급 레벨 1 $130,000~ · 레벨 2 최대 $195,000~$200,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "같은 자리 공고 표기 기본급 · 레벨 1",
+    "value": "$130,000~$160,000",
+    "amount": 17875,
+    "basis": "공고 · 2026년",
+    "note": "같은 제목·같은 본문의 호손(캘리포니아) 공고. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "같은 자리 공고 표기 기본급 · 레벨 2",
+    "value": "$150,000~$195,000",
+    "amount": 20625,
+    "basis": "공고 · 2026년",
+    "note": "호손 공고. 수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한 [2]"
+   },
+   {
+    "label": "레드먼드(워싱턴) 같은 공고",
+    "value": "레벨 1 $130,000~$165,000 · 레벨 2 $150,000~$200,000",
+    "amount": 17875,
+    "basis": "공고 · 2026년",
+    "note": "상한만 호손보다 조금 높다. 막대는 레벨 1 하한 [3]"
+   },
+   {
+    "label": "같은 회사 Sr. Embedded Security Engineer (Starlink)",
+    "value": "$180,000~$280,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "선임 자리(레벨 3), 팰로앨토. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 회사 Starlink 소프트웨어 보안 신입",
+    "value": "레벨 1 $140,000~$175,000 · 레벨 2 $160,000~$210,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "New Graduate Engineer, Software Security, 팰로앨토. 막대는 레벨 1 하한 [5]"
+   }
+  ],
+  "how": "텍사스 공고에는 급여 칸이 없고 같은 제목의 캘리포니아·워싱턴 공고에만 있다 [1][2][3] — 급여 범위를 공고에 적게 하는 주 법 때문으로 보인다 {추론}. 지역마다 범위가 조금씩 다르므로 텍사스 값이 같다고 단정할 수 없다 {추론}. 회사 평균 급여 공시는 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "통근 셔틀(레드먼드만)",
+    "detail": "평일 시애틀 일부 지점 ↔ 레드먼드 사무실 왕복"
+   }
+  ],
+  "note": "같은 제목 호손 공고의 '보상과 복리후생' 문단이다(2026-08 게시) [2]. 셔틀은 레드먼드 공고에만 있다 [3]. Bastrop 공고에는 이 문단이 없다 [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [2]."
+ },
+ "location": {
+  "name": "SpaceX Starlink 공장 (Bastrop, Texas)",
+  "address": "858 FM 1209, Bastrop, Texas, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Bastrop 의 SpaceX 시설을 텍사스 면허규제국 신고로 옮긴 지역 신문 기사다 [27]. 이 보안팀이 그 건물에 앉는지는 확인하지 않았다 {추론}."
+ }
+}
