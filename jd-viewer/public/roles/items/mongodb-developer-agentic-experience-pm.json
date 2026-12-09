@@ -1,0 +1,669 @@
+{
+ "id": "mongodb-developer-agentic-experience-pm",
+ "company": "MongoDB",
+ "role": "Senior Product Manager, Developer and Agentic Experience",
+ "team": "Atlas · Developer and Agentic Experience (API·CLI·IaC·Agent Skills)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8328176"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "사람(개발자·플랫폼 팀)과 **AI 에이전트**가 화면 대신 **API·CLI·Terraform·Agent Skills** 로 Atlas 클러스터를 만들고 운영하는 경험 전체를 정하는 PM 입니다.[1]",
+  "env": "더블린 하이브리드. 이미 Admin API·Atlas CLI·Terraform 프로바이더·Kubernetes 오퍼레이터·MCP 서버·Agent Skills 가 따로따로 있고, 이것을 하나의 흐름으로 엮는 일이 첫 줄입니다.[1][2][6]",
+  "oneline": "PM 경력 7년 + 개발자 도구 감각. 코드는 안 쓰지만 `terraform apply` 와 MCP 도구 목록을 직접 돌려 본 사람이 유리합니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the vision, strategy, and 12-month roadmap for Developer and Agentic Experience, balancing the needs of developers, platform teams, enterprise customers, and the AI agents.",
+   "short": "API·CLI·IaC·에이전트 길로 Atlas 를 쓰는 사람들 넷(개발자·플랫폼 팀·대기업·AI 에이전트)을 위한 1년 로드맵을 쥐는 일.",
+   "why": "공고 머리말은 이 자리가 API·CLI·Agent Skills·IaC(코드로 인프라를 적는 방식) 같은 **프로그래밍 경로 전체**를 맡고, Atlas 가 AI 에이전트를 어떻게 받아들일지까지 정한다고 적었습니다.[1] 사용자 목록에 사람이 아닌 **AI 에이전트**가 한 칸으로 들어간 것이 이 공고의 특징입니다.[1]",
+   "actually": {
+    "items": [
+     "**넷의 요구가 다르다** — 개발자는 빨리 시작하기, 플랫폼 팀은 같은 설정을 수백 번 반복하기, 대기업은 권한·감사, 에이전트는 '읽고 이해할 수 있는 도구 설명'. {추론}",
+     "**지금 있는 길** — Admin API(REST), Atlas CLI, Terraform 프로바이더, CloudFormation, Go SDK, Kubernetes 오퍼레이터가 회사 문서에 나란히 있다.[2]",
+     "**에이전트 길** — MCP 서버(에이전트가 DB·Atlas 를 도구로 부르는 서버)와 Agent Skills(코딩 에이전트가 읽는 MongoDB 사용법 묶음)가 2025~2026 에 나왔다.[6][9]",
+     "**12개월** — 분기마다 무엇을 내고 무엇을 미룰지 적은 로드맵. 공고 마지막 줄이 '만들지 않을 것'의 이유까지 말하라고 한다.[1]"
+    ]
+   },
+   "how_far": "로드맵의 최종 승인은 위 리더가 하지만, **어떤 사용자의 어떤 문제를 먼저 푸는지 근거를 붙여 정하는** 것은 이 자리 몫입니다 {추론}.",
+   "refs": [1, 2, 6, 9],
+   "study": ["mdb-automation", "inspired-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Simplify how customers build and operate Atlas by evolving individual programmatic capabilities into cohesive, end-to-end workflows for deploying, operating, and optimizing Atlas",
+   "short": "API·CLI·Terraform 이 낱개로 흩어진 것을 '배포 → 운영 → 최적화'가 한 줄로 이어지는 흐름으로 묶는 일.",
+   "why": "회사 설계 안내서는 도구마다 쓰임을 나눠 둡니다 — 만들기와 상태 관리는 IaC(Terraform), 그때그때 관리 작업은 API·Go SDK·CLI, CLI 는 로컬 개발과 CI 테스트용.[2] 고객은 이 중 여러 개를 섞어 쓰게 되고, 그 사이 이음매에서 헤맵니다 {추론}.",
+   "actually": {
+    "items": [
+     "**배포** — Terraform 으로 프로젝트·클러스터·네트워크·DB 사용자를 만든다.[2][5]",
+     "**운영** — CLI 의 `atlas api` 로 API 의 모든 엔드포인트를 명령 하나로 부르고, `--watch` 로 끝날 때까지 기다린다.[4]",
+     "**최적화** — 느린 쿼리·인덱스 제안 같은 운영 신호를 사람이나 에이전트가 읽고 고친다.[8]",
+     "**이음매 예** — Terraform 이 만든 클러스터에 CLI 로 바꾼 설정이 다음 `apply` 때 되돌아가는 문제(설정 어긋남)를 어떻게 안내할지. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "Atlas 를 코드로 다루는 한 바퀴 {추론}[2]",
+     "steps": [
+      "로컬에서 시작 · atlas local(Docker)",
+      "CI 테스트 · Atlas CLI",
+      "운영 배포 · Terraform·오퍼레이터",
+      "운영 작업 · Admin API·CLI",
+      "최적화 · 에이전트(MCP·Skills)"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "도구 하나하나는 각 엔지니어링 팀이 만듭니다. 이 자리는 **고객 한 명이 처음부터 끝까지 가는 길을 그리고, 끊기는 곳을 우선순위로 바꾸는** 일을 합니다 {추론}.",
+   "refs": [2, 4, 5, 8],
+   "study": ["mdb-automation", "atlas-cli-api", "tf-registry"]
+  },
+  {
+   "section": "task",
+   "quote": "Shape Atlas's agentic experience by making Atlas easy for AI agents to discover, understand, and safely operate, while keeping developers in control",
+   "short": "AI 에이전트가 Atlas 를 찾고·이해하고·안전하게 다루게 하되, 마지막 결정은 사람이 쥐게 만드는 일.",
+   "why": "MongoDB 는 2026-03 코딩 에이전트용 **Agent Skills**(스키마 설계·인덱스·쿼리 최적화 같은 사용법 묶음)를 MCP 서버와 함께 묶어 내놨고[6], 2026-10 에는 Atlas 를 다루는 **에이전트 템플릿**을 공개하며 안전장치를 기본값으로 넣었습니다.[8]",
+   "actually": {
+    "items": [
+     "**찾기(discover)** — 에이전트가 플러그인 한 번(`/plugin install mongodb` 등)으로 MCP 서버와 스킬을 같이 받는다.[6]",
+     "**이해(understand)** — 스킬 문서는 진입점·MCP 설정·연결·스키마 설계·스트림 처리·자연어 질의·쿼리 최적화·검색 추천 등으로 나뉜다.[7]",
+     "**안전(safely operate)** — 에이전트마다 프로젝트 하나에 묶인 자격 증명, 기본은 읽기 전용, 쓰기는 두 번 켜야 하고 **쓰기 도구마다 사람 승인**, 나갈 수 있는 호스트 제한.[8]",
+     "**MCP 서버 설정** — 읽기 전용 모드, 확인이 필요한 도구 목록, 끌 도구 목록을 운영자가 정한다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "도구를 위험도로 나눠 승인 규칙 정하기 — 가상 표",
+     "lang": "python",
+     "code": "tools = {\n    \"list-clusters\": \"read\", \"get-slow-queries\": \"read\",\n    \"create-index\": \"write\", \"scale-cluster\": \"write\",\n    \"delete-cluster\": \"destroy\",\n}\npolicy = {\"read\": \"자동 실행\", \"write\": \"사람 승인 뒤 실행\", \"destroy\": \"에이전트에 주지 않음\"}\nfor t, risk in tools.items():\n    print(f\"{t:18s} {risk:8s} -> {policy[risk]}\")",
+     "body": "출력: list-clusters·get-slow-queries 는 자동 실행, create-index·scale-cluster 는 사람 승인 뒤 실행, delete-cluster 는 에이전트에 주지 않음. MongoDB 에이전트 템플릿의 '읽기 기본·쓰기는 승인' 규칙[8]을 작게 옮긴 것이고, 도구 이름은 가상이다."
+    }
+   ],
+   "how_far": "권한 체계를 직접 구현하지는 않습니다. **어떤 도구를 에이전트에게 열고, 어디서 사람에게 묻게 할지**의 기본값을 정하고 그 이유를 설명하는 것이 이 자리입니다 {추론}.",
+   "refs": [6, 7, 8, 10],
+   "study": ["mdb-agent-skills", "mdb-mcp-repo", "anthropic-tools"]
+  },
+  {
+   "section": "task",
+   "quote": "Drive adoption and revenue growth by identifying high-impact opportunities across programmatic experiences and defining their business models, pricing, and packaging",
+   "short": "API·CLI·에이전트 경로에서 돈이 되는 기회를 찾고, 값을 매길지·무엇과 묶을지까지 정하는 일.",
+   "why": "Atlas 는 시간 단위로 쓰는 만큼 내는 서비스입니다 — 무료 M0, 월 상한이 있는 Flex, 시간당 요금의 Dedicated.[11] 도구 자체에 값을 매기지 않아도, 도구가 클러스터를 더 많이·더 오래 돌리게 하면 매출이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**사업 모델 세 갈래** — 무료로 두고 Atlas 사용량으로 회수 / 기능을 상위 요금제에 묶기 / 따로 값 매기기. {추론}",
+     "**실제 값 예** — Dedicated M10 은 시간당 $0.08(월 약 $57), Flex 는 월 $30 상한.[11]",
+     "**에이전트 쪽 실물** — 2026-10 에이전트 템플릿은 공개 미리보기 단계의 Atlas Agent Engine 위에서 돈다 — 새 서비스의 값 매기기가 아직 열려 있는 영역이다.[8]"
+    ]
+   },
+   "how_far": "가격표 확정은 가격·재무 팀과 함께 합니다. 이 자리는 **어떤 기능이 누구에게 얼마의 가치가 있는지 근거와 함께 제안**합니다 {추론}.",
+   "refs": [8, 11],
+   "study": ["monetizing-innovation", "mdb-pricing"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead customer discovery and product validation with developers, platform teams, and enterprise customers, translating qualitative and quantitative insights into product decisions",
+   "short": "개발자·플랫폼 팀·대기업 고객을 직접 만나 문제를 찾고, 인터뷰와 숫자를 둘 다 근거로 결정하는 일.",
+   "why": "같은 Terraform 사용자라도 스타트업 개발자 한 명과 수백 개 프로젝트를 관리하는 플랫폼 팀의 불편은 다릅니다 {추론}. 공고는 질적(인터뷰)·양적(사용 데이터) 근거를 함께 쓰라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**질적** — 플랫폼 팀이 Atlas 를 사내 템플릿으로 감싸는 방식을 화면 공유로 본다. {추론}",
+     "**양적** — 어떤 CLI 명령·API 엔드포인트가 많이 실패하나, 어디서 사람들이 화면으로 돌아가나. {추론}",
+     "**개발자 경험의 축** — 피드백이 얼마나 빨리 오나, 얼마나 많이 기억해야 하나, 몰입이 끊기나.[19]"
+    ]
+   },
+   "how_far": "분석가·디자이너가 함께 하지만, **무엇을 확인할지 질문을 세우고 결과로 결정을 내리는** 것은 PM 입니다 {추론}.",
+   "refs": [1, 19],
+   "study": ["inspired-ko", "devex-queue"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with engineering and design to frame problems, define requirements, make tradeoffs, and deliver high-quality products from discovery through launch and iteration",
+   "short": "엔지니어·디자이너와 문제를 정의하고 요구사항·맞교환을 정해 출시와 개선까지 끌고 가는 PM 기본 업무.",
+   "why": "같은 조직(AI Builder Experience)의 엔지니어 공고는 MCP 서버·Agent Skills·어시스턴트 플랫폼을 만드는 팀을 따로 두고 있습니다.[16] 이 PM 은 그런 팀들과 함께 무엇을 만들지 정합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**문제 문서** — 누가·언제·왜 막히나, 성공하면 무엇이 달라지나.",
+     "**맞교환 예** — API 에 새 버전을 낼까, 기존 버전에 필드를 더할까. Atlas Admin API 는 날짜로 버전을 매기고 깨지는 변경은 새 버전에만 넣으며, 낡은 버전은 최소 1년 뒤에 내린다고 알렸다.[3]",
+     "**개선** — 출시 뒤 지표를 보고 다음 판을 정한다.[1]"
+    ]
+   },
+   "refs": [1, 3, 16],
+   "study": ["inspired-ko", "empowered-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Own product positioning, messaging, and go-to-market for your products, translating product value into compelling customer narratives and driving launches and adoption in partnership with Sales and Customer Success",
+   "short": "이 도구들이 왜 좋은지 고객 언어로 설명하고, 영업·고객 성공 팀과 출시·확산을 이끄는 일.",
+   "why": "Agent Skills 발표 글은 제품 마케팅 매니저와 PM 이 함께 썼습니다.[6] 개발자 도구는 광고보다 '명령 한 줄로 된다'는 예제가 설득합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**포지셔닝** — 'MCP 서버 + 스킬'을 플러그인 하나로 묶어 코딩 에이전트에 넣는다는 이야기.[6]",
+     "**출시 경로** — 회사 블로그, 제품 소식, 문서, 각 에이전트의 플러그인 목록.[6][7]",
+     "**영업과 함께** — 대기업 고객에게는 기능보다 권한·승인·감사 이야기가 먼저다.[8] {추론}"
+    ]
+   },
+   "refs": [6, 7, 8],
+   "study": ["mdb-agent-skills"]
+  },
+  {
+   "section": "task",
+   "quote": "Establish clear success metrics for adoption, retention, and Atlas consumption through programmatic usage, using product analytics, customer feedback, and market signals to evaluate progress and adjust priorities",
+   "short": "API·CLI·IaC·에이전트로 생긴 Atlas 사용량이 얼마인지 세는 성공 지표를 정하는 일.",
+   "why": "공고는 지표를 **도입·잔존·프로그래밍 경로를 통한 Atlas 소비량**으로 못 박았습니다.[1] Atlas 는 쓰는 만큼 내므로 '어느 경로로 만든 클러스터가 얼마나 돌았나'가 곧 매출 기여입니다 {추론}.[11]",
+   "actually": {
+    "items": [
+     "**도입** — 한 달에 CLI·Terraform·MCP 로 한 번이라도 호출한 조직 수. {추론}",
+     "**잔존** — 석 달 뒤에도 그 경로를 쓰나. {추론}",
+     "**소비** — 그 경로로 만든 클러스터의 시간 × 시간당 요금. {추론}",
+     "**함정** — 클러스터 수와 사용량 비중은 크게 다를 수 있다(아래 예). {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "만든 경로별 사용량 비중 — 가상 숫자",
+     "lang": "python",
+     "code": "clusters = [\n    (\"c1\", \"ui\", 720, 0.08), (\"c2\", \"terraform\", 720, 0.58),\n    (\"c3\", \"terraform\", 720, 2.16), (\"c4\", \"cli\", 200, 0.08),\n    (\"c5\", \"api\", 720, 0.20), (\"c6\", \"mcp-agent\", 50, 0.08),\n    (\"c7\", \"ui\", 300, 0.20),\n]\ntotal = sum(h * r for _, _, h, r in clusters)\nby = {}\nfor _, ch, h, r in clusters:\n    by[ch] = by.get(ch, 0) + h * r\nfor ch, v in sorted(by.items(), key=lambda x: -x[1]):\n    print(f\"{ch:10s} ${v:8.2f}  {v/total:5.1%}\")\nprog = sum(v for ch, v in by.items() if ch != \"ui\")\nn_prog = sum(1 for c in clusters if c[1] != \"ui\")\nprint(f\"프로그래밍 경로: 사용량 {prog/total:.1%} / 클러스터 수 {n_prog/len(clusters):.1%}\")",
+     "body": "출력: terraform $1972.80 87.5% · api $144.00 6.4% · ui $117.60 5.2% · cli $16.00 0.7% · mcp-agent $4.00 0.2% / 프로그래밍 경로: 사용량 94.8% / 클러스터 수 71.4%. 요금은 가격표의 M10·M20·M30·M50 시간당 값[11]을 빌렸고 나머지는 가상이다. 에이전트 경로는 아직 작아도 증가율을 따로 봐야 한다 {추론}."
+    }
+   ],
+   "level": {
+    "basic": "도입·잔존·소비의 분모를 말할 수 있다",
+    "work": "경로별 코호트 표를 읽고 이상한 숫자를 잡는다",
+    "team": "Terraform 사용이 사용량을 늘린 것인지, 큰 고객이 원래 Terraform 을 쓰는 것인지 가른다 {추론}"
+   },
+   "how_far": "숫자는 분석팀이 뽑지만, **무엇을 셀지와 '경로 덕분인지 원래 큰 고객이라서인지'를 되묻는** 것은 이 자리입니다.[20] {추론}",
+   "refs": [1, 11, 20],
+   "study": ["kohavi", "reforge-loops"]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate product direction and decisions clearly to senior leaders and cross-functional stakeholders, including the rationale behind what we will and will not build",
+   "short": "임원·여러 팀에 방향과 결정을 알리되, '만들지 않을 것'과 그 이유까지 설명하는 일.",
+   "why": "도구 종류가 많아 요청도 많습니다 — Terraform 리소스 추가, CLI 명령, 새 에이전트 클라이언트 지원 {추론}. 공고는 하지 않을 것의 이유를 말하라고 따로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**임원용** — 결론, 지표, 요청 한 장.",
+     "**옆 팀용** — 이번 분기에 안 하는 요청 목록과 다시 볼 시점. {추론}"
+    ]
+   },
+   "refs": [1],
+   "study": ["empowered-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of product management experience, including ownership of complex technical products used by developers or technical teams",
+   "short": "PM 7년 이상, 그중 개발자가 쓰는 복잡한 기술 제품을 직접 맡아 본 경험이 필수.",
+   "why": "사용자가 개발자·플랫폼 팀이라 '개발자가 쓰는 제품'의 경험이 바로 이어집니다.[1]",
+   "how_far": "엔지니어로 7년을 채운 경우는 이 줄을 채우지 못합니다 — 공고가 PM 경력으로 적었습니다.[1] 개발자 출신 PM 이라면 오히려 유리한 자리입니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record of defining product strategy and delivering products used by technical audiences, ideally across developer tools, CLIs, APIs, agentic platforms, Infrastructure-as-code(IaC), or cloud platforms",
+   "short": "개발자 도구·CLI·API·에이전트 플랫폼·IaC·클라우드 중 하나에서 전략을 세우고 제품을 낸 경력.",
+   "why": "공고가 꼽은 영역이 이 자리가 맡는 도구 목록과 그대로 겹칩니다.[1][2]",
+   "actually": {
+    "items": [
+     "**가장 가까운 경력** — 클라우드 회사의 CLI·Terraform 프로바이더·API 플랫폼 PM. {추론}",
+     "**말할 거리** — 버전 정책, 깨지는 변경을 어떻게 알렸나, 문서·예제를 어떻게 바꿨나.[3]"
+    ]
+   },
+   "refs": [1, 2, 3],
+   "study": ["mdb-automation", "tf-registry"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience growing adoption and revenue for a product, including business cases, pricing and packaging, and go-to-market plans",
+   "short": "제품의 도입과 매출을 키워 본 경험 — 사업 근거 문서·가격과 묶음·시장 진출 계획까지.",
+   "why": "업무 넷째 줄(사업 모델·가격·묶음)의 경력판입니다.[1]",
+   "actually": {
+    "items": [
+     "**사업 근거** — 투입 인원·예상 사용량 증가·회수 기간을 한 장으로.",
+     "**가격 감각** — 사용량 과금 서비스에서 무료 등급·상한이 어떻게 도입을 끌고 오나.[11]"
+    ]
+   },
+   "refs": [1, 11],
+   "study": ["monetizing-innovation"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience translating ambiguous customer and business problems into focused strategies, product narratives, roadmaps, and prioritized execution plans",
+   "short": "흐릿한 고객·사업 문제를 좁은 전략·이야기·로드맵·실행 순서로 바꿔 본 경험.",
+   "why": "'에이전트 시대의 Atlas'는 아직 답이 정해지지 않은 주제입니다 {추론}. 공고 머리말도 에이전트가 인프라 운영 방식을 바꾸고 있다고만 적었습니다.[1]",
+   "refs": [1],
+   "study": ["inspired-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ability to lead through influence across engineering and product teams without relying on formal authority",
+   "short": "지시 권한 없이 여러 엔지니어링·제품 팀을 설득해 움직여 본 경험.",
+   "why": "API·CLI·Terraform·MCP 는 각각 다른 팀이 만듭니다.[2][16] '하나의 흐름'으로 묶으려면 남의 팀 로드맵을 바꿔야 합니다 {추론}.",
+   "how_far": "면접에서는 '내 팀이 아닌 팀이 일정을 바꾸게 만든 사례'를 묻게 됩니다 {추론}.",
+   "refs": [2, 16],
+   "study": ["empowered-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building and scaling products for enterprise customers and individual developers, balancing the needs of large organizations, technical teams, and individual developers",
+   "short": "대기업과 개인 개발자 둘 다를 위한 제품을 만들고 키우며 서로 다른 요구를 맞춰 본 경험.",
+   "why": "같은 기능도 개인 개발자에게는 '빨리', 대기업에는 '통제'가 먼저입니다 {추론}. 에이전트 템플릿이 기본은 읽기 전용, 쓰기는 승인으로 둔 것이 그 균형의 예입니다.[8]",
+   "refs": [8],
+   "study": ["mdb-agent-skills"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent customer instincts, including the ability to lead high-stakes conversations with enterprise customers",
+   "short": "대기업 고객과 중요한 대화(장애 뒤·계약 전·요구 거절)를 이끌 수 있는 고객 감각.",
+   "why": "업무 다섯째 줄(고객 발견)과 일곱째 줄(영업과 함께 출시)에 이어집니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Comfort working with AI-enabled product experiences and evaluating where automation, guidance, and human control create the most value",
+   "short": "어디는 자동으로, 어디는 안내만, 어디는 사람이 정하게 둘지 판단할 줄 아는 감각.",
+   "why": "업무 셋째 줄 '개발자가 통제권을 쥔 채로'의 자격판입니다.[1] 회사 에이전트 템플릿이 이 셋을 실제로 나눴습니다 — 느린 쿼리 보고서는 읽기 전용 자동, 쓰기는 사람 승인.[8]",
+   "actually": {
+    "items": [
+     "**자동화** — 읽기·보고서처럼 틀려도 피해가 작은 일.[8]",
+     "**안내** — 스킬이 스키마 설계·인덱스 모범 사례를 알려 주고 결정은 개발자가.[6]",
+     "**사람 통제** — 데이터·리소스를 바꾸는 도구는 승인.[8][10]",
+     "**도구 설계** — 에이전트용 도구는 이름·설명·반환값이 에이전트가 읽기 쉬워야 한다는 공개 지침.[18]"
+    ]
+   },
+   "refs": [1, 6, 8, 10, 18],
+   "study": ["anthropic-tools", "mcp-course"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exceptional written and verbal communication skills, with the ability to make complex technical concepts clear and compelling",
+   "short": "어려운 기술 개념을 글과 말로 쉽고 설득력 있게 전하는 능력.",
+   "why": "업무 일곱째·아홉째 줄의 기본기입니다.[1] 'IaC 와 에이전트를 같이 쓰면 무엇이 좋아지나'를 임원·고객·엔지니어에게 각각 다르게 말해야 합니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "A bias toward action, disciplined prioritization, and the judgment to make decisions with incomplete information",
+   "short": "정보가 다 모이기 전에 결정하고, 우선순위를 지키며 먼저 움직이는 성향.",
+   "why": "Agent Skills(2026-03)와 에이전트 템플릿(2026-10)이 반년 사이에 나왔을 만큼 이 영역은 빨리 움직입니다.[6][8]",
+   "refs": [6, 8],
+   "study": ["kohavi"]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with MongoDB, Atlas, or comparable database or cloud platforms",
+   "short": "MongoDB·Atlas 나 비슷한 DB·클라우드를 써 본 경험이면 더 좋다.",
+   "why": "무료 M0 클러스터나 로컬 Atlas(Docker 이미지)로 직접 써 볼 수 있습니다.[11][12]",
+   "refs": [11, 12],
+   "study": ["atlas-local", "mdb-university"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with developer platforms and infrastructure as Code(IaC) tools such as CLI, APIs,Terraform or cloud provider tooling",
+   "short": "CLI·API·Terraform 같은 IaC·클라우드 도구를 직접 써 본 경험이면 더 좋다.",
+   "why": "Atlas 의 Terraform 프로바이더는 MongoDB 가 직접 관리하는 공식 플러그인이고[5], CLI 는 API 의 모든 엔드포인트를 명령으로 부를 수 있습니다 — 스크립트가 깨지지 않게 API 버전을 고정하라고 권합니다.[4]",
+   "actually": {
+    "items": [
+     "**Terraform** — 원하는 상태를 파일로 적고 `plan`(바뀔 것 보기) → `apply`(적용).[5]",
+     "**CLI** — `atlas api clusters createCluster --file cluster.json --version <날짜>` 꼴.[4]",
+     "**API 버전** — 날짜 버전(첫 판 2023-02-01)과 버전 머리글.[3]"
+    ]
+   },
+   "how_far": "PM 이라도 클러스터 하나를 Terraform 으로 만들고 지워 본 경험은 면접에서 바로 드러납니다 {추론}.",
+   "refs": [3, 4, 5],
+   "study": ["tf-registry", "atlas-cli-api"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building products for AI agents, such as MCP servers, agent skills, or AI coding tool integrations",
+   "short": "MCP 서버·에이전트 스킬·AI 코딩 도구 연동처럼 에이전트용 제품을 만들어 본 경험이면 더 좋다.",
+   "why": "MongoDB 의 MCP 서버는 2025 년에 나왔고 2026-08 에는 Atlas 가 직접 운영하는 관리형 MCP 서버를 발표했습니다.[9] 스킬은 Claude Code·Cursor·Codex·Gemini CLI·VS Code 에 플러그인으로 들어갑니다.[7]",
+   "actually": {
+    "items": [
+     "**MCP 서버** — 에이전트가 부를 도구(조회·인덱스·클러스터 관리)를 정의한다.[10]",
+     "**스킬** — 에이전트가 읽는 사용법 문서 묶음, 저장소 `mongodb/agent-skills`.[6][7]",
+     "**템플릿** — 서버 + 스킬 + 권한 범위 + 승인 흐름을 묶은 에이전트 예시.[8]"
+    ]
+   },
+   "refs": [6, 7, 8, 9, 10],
+   "study": ["mdb-mcp-repo", "mdb-agent-skills", "mcp-course"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with self-serve growth, developer onboarding, or usage-based pricing",
+   "short": "영업 없이 스스로 가입·시작하게 만드는 성장, 개발자 첫 경험, 사용량 과금을 다뤄 본 경험이면 더 좋다.",
+   "why": "Atlas 는 무료 등급부터 시간당 과금까지 사용량 기반입니다.[11] 프로그래밍 경로가 첫 클러스터까지의 시간을 줄이면 사용량이 바로 따라옵니다 {추론}.",
+   "actually": {
+    "items": [
+     "**첫 경험 지표** — 가입 → 첫 클러스터 → 첫 연결까지 걸린 시간. {추론}",
+     "**성장 루프** — 공개 예제·템플릿이 다음 사용자를 데려오는 구조.[21]"
+    ]
+   },
+   "refs": [11, 21],
+   "study": ["reforge-loops", "monetizing-innovation"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working across cloud and local development environments",
+   "short": "클라우드와 로컬(내 컴퓨터) 개발 환경을 오가며 일해 본 경험이면 더 좋다.",
+   "why": "Atlas CLI 는 Docker 로 내 컴퓨터에 Atlas 와 같은 환경(검색 기능 포함)을 띄우는 `atlas local` 명령을 줍니다(예전 `atlas deployments` 는 1.52.0 에서 폐기 예고).[12] 회사 설계 안내서도 CLI 를 로컬 개발·CI 테스트용으로 권합니다.[2]",
+   "how_far": "로컬에서 만든 것을 그대로 클라우드로 옮길 수 있는지가 개발자에게 중요한 이음매입니다 {추론}.",
+   "refs": [2, 12],
+   "study": ["atlas-local"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "클라우드 CLI·Terraform·API 제품을 맡아 본 PM[1]",
+   "코딩 에이전트에 MCP 서버를 붙여 실제로 일을 시켜 본 사람{추론}",
+   "가격·묶음까지 숫자로 이야기하고 싶은 PM[1]"
+  ],
+  "hard": [
+   "PM 경력이 7년 안 되는 사람 — 첫 자격요건이다[1]",
+   "한 가지 도구만 깊게 파고 싶은 사람 — 이 자리는 여러 도구를 묶는다[1][2]",
+   "더블린 밖에서 일하고 싶은 사람 — 더블린 기반 하이브리드다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "에이전트에게 Atlas 클러스터 크기 바꾸기를 맡겨도 될까요? 어떤 조건에서요?",
+   "a": "읽기 기본·쓰기 승인·권한 범위.[8][10]"
+  },
+  {
+   "q": "Terraform 으로 만든 클러스터를 누가 CLI 로 바꿨어요. 제품으로 어떻게 다루겠어요?",
+   "a": "도구 사이 이음매 — 업무 둘째 줄.[2] {추론}"
+  },
+  {
+   "q": "프로그래밍 경로의 성공을 무엇으로 재겠어요?",
+   "a": "공고가 정한 도입·잔존·소비.[1]"
+  },
+  {
+   "q": "Agent Skills 에 값을 매길까요, 무료로 둘까요?",
+   "a": "사용량 과금 서비스에서 도구의 사업 모델.[11]"
+  },
+  {
+   "q": "이번 분기에 만들지 않기로 한 것과 그 이유를 말해 보세요.",
+   "a": "공고 마지막 업무 줄.[1]"
+  }
+ ],
+ "caveat": "이 팀 자체의 발표·내부 지표는 공개된 것이 없어, 회사 문서·제품 발표·같은 조직의 다른 공고로 범위를 보였습니다. 지표 정의·사업 모델 갈래·경로별 사용량 예시는 일반적인 제품 관리 방식에 따른 {추론} 입니다. Agent Skills 의 수는 제품 소식(7개)과 문서(9개)가 다르게 적혀 있어 문서 쪽 목록을 따랐습니다. 이 공고에는 아일랜드 연봉 범위가 적혀 있지 않습니다.",
+ "resources": [
+  {
+   "id": "mdb-automation",
+   "title": "Atlas Architecture Center · Automation",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/",
+   "why": "API·CLI·Terraform·Go SDK·CloudFormation·오퍼레이터를 언제 무엇에 쓰라고 권하는지 한 장에. 업무 둘째 줄 '하나의 흐름'의 출발점."
+  },
+  {
+   "id": "atlas-cli-api",
+   "title": "Use the Atlas Administration API from the Atlas CLI",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-admin-api/",
+   "why": "CLI 와 API 가 어떻게 이어지고 버전을 왜 고정하나. IaC·CLI 우대사항을 직접 손으로."
+  },
+  {
+   "id": "tf-registry",
+   "title": "MongoDB Atlas Terraform Provider",
+   "by": "MongoDB · Terraform Registry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://registry.terraform.io/providers/mongodb/mongodbatlas",
+   "why": "공식 프로바이더의 리소스 목록과 예제. 클러스터 하나를 만들고 지워 보며 플랫폼 팀의 눈으로 보기."
+  },
+  {
+   "id": "atlas-local",
+   "title": "Create a Local Atlas Deployment with Docker",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-deploy-docker/",
+   "why": "로컬 ↔ 클라우드 우대사항. 내 컴퓨터에 Atlas 를 띄워 보는 가장 빠른 길."
+  },
+  {
+   "id": "mdb-agent-skills",
+   "title": "MongoDB Agent Skills",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/agent-skills/",
+   "why": "이 자리가 맡는 스킬 목록과 설치 방법. 코딩 에이전트에 붙여 직접 써 본다."
+  },
+  {
+   "id": "mdb-mcp-repo",
+   "title": "mongodb-js/mongodb-mcp-server",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "why": "도구 목록과 읽기 전용·확인 필요 도구 설정. '안전하게 다루기' 요건의 실물."
+  },
+  {
+   "id": "mcp-course",
+   "title": "Introduction to Model Context Protocol",
+   "by": "Anthropic Academy",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+   "why": "MCP 서버·도구를 직접 만들어 보며 에이전트용 제품 우대사항의 감을 얻는다."
+  },
+  {
+   "id": "anthropic-tools",
+   "title": "Writing effective tools for agents — with agents",
+   "by": "Anthropic Engineering · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "why": "에이전트가 '이해하기 쉬운' 도구의 이름·설명·반환값 기준. 업무 셋째 줄의 'understand'를 구체로."
+  },
+  {
+   "id": "mdb-pricing",
+   "title": "MongoDB Pricing",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/pricing",
+   "why": "무료·Flex·Dedicated 의 과금 방식. 가격·묶음·소비 지표 요건을 숫자로 잡기."
+  },
+  {
+   "id": "mdb-university",
+   "title": "MongoDB University",
+   "by": "MongoDB",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.mongodb.com/",
+   "why": "MongoDB·Atlas 기본기. 우대사항 첫 줄을 채우는 무료 강의."
+  },
+  {
+   "id": "inspired-ko",
+   "title": "인스파이어드",
+   "by": "마티 케이건 · 제이펍",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B8%EC%8A%A4%ED%8C%8C%EC%9D%B4%EC%96%B4%EB%93%9C",
+   "why": "고객 발견·제품 검증·로드맵의 공통 언어. 업무 첫째·다섯째 줄용."
+  },
+  {
+   "id": "empowered-ko",
+   "title": "임파워드",
+   "by": "마티 케이건 · 크리스 존스 · 제이펍",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9E%84%ED%8C%8C%EC%9B%8C%EB%93%9C",
+   "why": "권한 없이 여러 팀을 움직이는 법, 결정의 이유를 공유하는 법."
+  },
+  {
+   "id": "monetizing-innovation",
+   "title": "Monetizing Innovation",
+   "by": "Madhavan Ramanujam · Georg Tacke · Wiley · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=Monetizing%20Innovation",
+   "why": "만들기 전에 값과 묶음을 정하라는 책. '사업 모델·가격·묶음' 요건을 말로 정리할 틀."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://experimentguide.com/",
+   "why": "지표와 대조 실험 — '경로 덕분인지 원래 큰 고객이라서인지'를 가르는 방법."
+  },
+  {
+   "id": "reforge-loops",
+   "title": "Growth Loops are the New Funnels",
+   "by": "Brian Balfour · Reforge",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.reforge.com/blog/growth-loops",
+   "why": "셀프서브 성장 우대사항을 루프로 설명하는 기본 틀."
+  },
+  {
+   "id": "devex-queue",
+   "title": "DevEx: What Actually Drives Productivity",
+   "by": "Noda · Storey · Forsgren · Greiler · ACM Queue · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://queue.acm.org/detail.cfm?id=3595878",
+   "why": "개발자 경험을 피드백·인지 부하·몰입으로 나눠 재는 틀. 고객 발견 질문을 만들 때."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Atlas 를 코드로 한 바퀴",
+   "time": "1~2주",
+   "goal": "로컬 → CLI → Terraform 으로 같은 클러스터를 만들고 지우며 도구 사이 이음매를 말할 수 있다.",
+   "task": "atlas local 로 내 컴퓨터에 띄우고, 무료 계정에 Terraform 으로 M0·Flex 클러스터를 만든 뒤 CLI 로 설정 하나를 바꾸고 다시 plan 을 돌려 무엇이 어긋나는지 적는다. 막힌 곳 5개를 '고치면 좋을 것' 목록으로.",
+   "resources": ["mdb-automation", "atlas-local", "tf-registry", "atlas-cli-api"]
+  },
+  {
+   "title": "에이전트에게 Atlas 맡겨 보기",
+   "time": "1~2주",
+   "goal": "MCP 서버와 Agent Skills 를 코딩 에이전트에 붙이고 안전 설정의 기본값을 설명할 수 있다.",
+   "task": "MCP 서버를 읽기 전용으로 붙여 느린 쿼리를 찾게 하고, 쓰기를 켠 뒤 확인이 필요한 도구를 정한다. 도구 10개를 '자동·승인·금지'로 나눈 표와 그 이유를 한 장으로.",
+   "resources": ["mdb-agent-skills", "mdb-mcp-repo", "mcp-course", "anthropic-tools"]
+  },
+  {
+   "title": "지표와 값",
+   "time": "2주",
+   "goal": "프로그래밍 경로의 도입·잔존·소비 지표를 정의하고 가격 선택지를 비교할 수 있다.",
+   "task": "위 예시 코드처럼 가상 클러스터 500개(만든 경로·사용 시간·등급)를 만들어 경로별 소비 비중과 3개월 잔존을 계산하고, 스킬을 무료/상위 요금제 묶음/별도 과금으로 둘 때의 장단점을 한 장으로 쓴다.",
+   "resources": ["mdb-pricing", "kohavi", "reforge-loops", "monetizing-innovation"]
+  },
+  {
+   "title": "12개월 로드맵 초안",
+   "time": "1주",
+   "goal": "네 사용자(개발자·플랫폼 팀·대기업·에이전트)를 놓고 할 것·안 할 것을 근거와 함께 말할 수 있다.",
+   "task": "1·2단계에서 모은 문제로 분기별 로드맵 한 장과 '이번에 안 하는 것' 목록 5개를 이유와 함께 쓴다.",
+   "resources": ["inspired-ko", "empowered-ko", "devex-queue"]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(더블린)에는 연봉 범위가 없다. 회사 공시로는 전 직원 중간 총보상 **$290,954**(주식 포함) — 직급별 금액이 아니다",
+  "rows": [
+   {
+    "label": "이 공고 연봉 표기",
+    "value": "없음",
+    "basis": "공고 · 2026-12",
+    "note": "공고 본문에 연봉 범위가 없다 — 아일랜드 근무 공고 [1]"
+   },
+   {
+    "label": "전 직원 중간 총보상",
+    "value": "$290,954",
+    "basis": "공시(위임장 CEO 보수 비율) · 2026-01 끝난 회계연도",
+    "note": "전 세계 모든 직원을 보수 순으로 세운 가운데 사람의 연간 총보상 [13]"
+   },
+   {
+    "label": "Senior Product Manager(같은 회사 미국 공고)",
+    "value": "연 $126,000 ~ $248,000",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Technical Services 플랫폼 PM, 미국 근무 기본급만. 아일랜드와 기준이 다르다 [17]"
+   }
+  ],
+  "how": "공시 숫자는 모든 직군·나라를 섞은 **총보상 중간값**이고, 미국 공고 숫자는 **기본급 범위**라 서로 견줄 수 없습니다 {추론}. 아일랜드 시니어 PM 금액은 처우 협의 때 확인해야 합니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강", "detail": "사설 건강·치과·안과 보험"},
+   {"name": "육아휴직", "detail": "자격이 되는 직원에게 유급 20주"},
+   {"name": "난임·가족", "detail": "Carrot 을 통한 난임·가족 계획 지원, Cleo 육아 지원"},
+   {"name": "보험", "detail": "생명보험·소득 보장 보험"},
+   {"name": "휴가", "detail": "연차 27일"},
+   {"name": "주식", "detail": "직원 주식 구매 제도"},
+   {"name": "건강 관리", "detail": "Gympass 할인, Headspace 구독, 사내 웰니스 프로그램"},
+   {"name": "성장", "detail": "학습·리더십 개발 프로그램"},
+   {"name": "직원 모임", "detail": "MDBWomen · Queer Collective · Config"}
+  ],
+  "note": "더블린 사무실을 소개한 회사 블로그(2026-02)의 목록이다 [15]. 공고 본문도 직원 모임·난임 지원·육아휴직을 적었다 [1]. 조건의 세부는 계약 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 더블린 사무실(국제 본부)",
+  "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+  "postal": "D04 Y3X9",
+  "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+  "near": "볼스브리지, 란스다운 로드 쪽 {추론}",
+  "note": "주소는 회사 사무실 안내 페이지 [14]. 더블린은 2013년에 열었고 직원 300명 넘게 일한다 [15]. 이 자리는 더블린 기반 하이브리드 근무다 [1]."
+ },
+ "sources": [
+  {"n": 1, "title": "MongoDB 채용 · Senior Product Manager, Developer and Agentic Experience", "url": "https://www.mongodb.com/careers/job/?gh_jid=8328176", "kind": "posting", "date": "2026-11", "note": "머리말·업무 9줄·자격 10줄·우대 5줄, 더블린 하이브리드, 연봉 표기 없음 (Req ID 3273599996)"},
+  {"n": 2, "title": "MongoDB 문서 · Atlas Architecture Center — Automation", "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/", "kind": "company", "note": "Admin API·CLI·Terraform·CDKTF·Go SDK·CloudFormation·Kubernetes 오퍼레이터와 쓰임 권고"},
+  {"n": 3, "title": "MongoDB 블로그 · Improved Developer Experience with the Atlas Admin API", "url": "https://www.mongodb.com/company/blog/product-release-announcements/improved-developer-experience-with-atlas-admin-api", "kind": "company", "date": "2023-06-15", "note": "날짜 버전(2023-02-01), 깨지는 변경은 새 버전에만, 폐기 뒤 최소 1년. 2025-03 갱신. 글쓴이 중 한 명이 Cloud PM"},
+  {"n": 4, "title": "MongoDB 문서 · Use the Atlas Administration API from the Atlas CLI", "url": "https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-admin-api/", "kind": "company", "note": "atlas api <tag> <operationId>, --version 고정 권고, --watch"},
+  {"n": 5, "title": "GitHub · mongodb/terraform-provider-mongodbatlas", "url": "https://github.com/mongodb/terraform-provider-mongodbatlas", "kind": "company", "note": "공식 Terraform 프로바이더, MPL-2.0, Atlas 지원 계약으로 지원"},
+  {"n": 6, "title": "MongoDB 블로그 · Introducing MongoDB Agent Skills and Plugins for Coding Agents", "url": "https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-agent-skills", "kind": "company", "date": "2026-03-31", "note": "제품 마케팅 매니저·Staff PM 공저 — Claude Code·Cursor·Gemini CLI·VS Code 플러그인, MCP 서버와 묶음"},
+  {"n": 7, "title": "MongoDB 문서 · Agent Skills", "url": "https://www.mongodb.com/docs/agent-skills/", "kind": "company", "note": "스킬 9개 목록·설치 경로(Claude Code·Codex·Cursor·Gemini CLI·VS Code). 같은 날 제품 소식은 7개로 적음"},
+  {"n": 8, "title": "MongoDB 블로그 · Introducing MongoDB Agents: Open Source Agent Templates for Atlas Agent Engine", "url": "https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-agents-open-source-agent-templates-atlas-agent-engine", "kind": "company", "date": "2026-10-20", "note": "Developer Tools PM·엔지니어 공저 — Atlas Explorer·Query Insights, 프로젝트별 자격 증명, 읽기 기본, 쓰기 승인, 나가는 호스트 제한, Agent Engine 공개 미리보기"},
+  {"n": 9, "title": "MongoDB 보도자료 · MongoDB Brings Live Operational Data to the Agentic Coding Stack", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-brings-live-operational-data-to-the-agentic-coding-stack", "kind": "company", "date": "2026-08-13", "note": "Atlas 관리형 MCP 서버"},
+  {"n": 10, "title": "GitHub · mongodb-js/mongodb-mcp-server README", "url": "https://github.com/mongodb-js/mongodb-mcp-server", "kind": "company", "note": "도구 목록, readOnly·confirmationRequiredTools·disabledTools 설정"},
+  {"n": 11, "title": "MongoDB · Pricing", "url": "https://www.mongodb.com/pricing", "kind": "company", "note": "M0 무료, Flex 월 $30 상한, Dedicated 시간당 과금(M10 $0.08 · M20 $0.20 · M30 $0.58 · M50 $2.16)"},
+  {"n": 12, "title": "MongoDB 문서 · Create a Local Atlas Deployment with Docker / atlas local", "url": "https://www.mongodb.com/docs/atlas/cli/current/atlas-cli-deploy-docker/", "kind": "company", "note": "mongodb-atlas-local 이미지, atlas deployments 는 1.52.0 부터 폐기 예고 → atlas local"},
+  {"n": 13, "title": "MongoDB 위임장 설명서(DEF 14A) · 2026 — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026-01-31 끝난 회계연도 중간 직원 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"},
+  {"n": 14, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "더블린 국제 본부 주소"},
+  {"n": 15, "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth", "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth", "kind": "company", "date": "2026-02-27", "note": "직원 300명+, 2013년 개소, 복지 목록"},
+  {"n": 16, "title": "MongoDB 채용 · Senior Software Engineer, AI Builder Experience (ABX)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8106099", "kind": "posting", "note": "같은 조직의 AI Interfaces 팀 — MCP 서버·Agent Skills·어시스턴트 플랫폼"},
+  {"n": 17, "title": "MongoDB 채용 · Senior Product Manager, Technical Services Engineering", "url": "https://www.mongodb.com/careers/job/?gh_jid=7975695", "kind": "posting", "note": "같은 회사 미국 PM 공고의 기본급 범위(비교용)"},
+  {"n": 18, "title": "Anthropic Engineering · Writing effective tools for agents — with agents", "url": "https://www.anthropic.com/engineering/writing-tools-for-agents", "kind": "reference", "date": "2025-09-11"},
+  {"n": 19, "title": "ACM Queue · DevEx: What Actually Drives Productivity", "url": "https://queue.acm.org/detail.cfm?id=3595878", "kind": "reference", "date": "2023", "note": "피드백 고리·인지 부하·몰입"},
+  {"n": 20, "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments", "url": "https://experimentguide.com/", "kind": "reference", "note": "대조 실험·지표"},
+  {"n": 21, "title": "Reforge · Growth Loops are the New Funnels", "url": "https://www.reforge.com/blog/growth-loops", "kind": "reference"}
+ ]
+}
