@@ -1,0 +1,667 @@
+{
+  "id": "mongodb-atlas-iam-senior-swe-dublin",
+  "company": "MongoDB",
+  "role": "Senior Software Engineer, Atlas IAM (인증·권한·API 보호 백엔드)",
+  "team": "MongoDB Atlas · Identity and Access Management(IAM) 팀 — 더블린에 새로 꾸리는 팀 (하이브리드)",
+  "jobs": [
+    "ats-greenhouse:mongodb:8412394"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "MongoDB Atlas(클라우드 데이터베이스 서비스)에서 **누가 들어올 수 있고(인증) 들어와서 무엇을 할 수 있나(권한)**를 정하는 시스템을 만드는 시니어 백엔드 자리입니다.[1] IAM 팀은 Atlas 전체의 인증·권한을 맡고, 사내 개발자가 쓰는 플랫폼과 고객이 쓰는 기능을 함께 만듭니다.[1][2] 이번 공고는 이 팀을 **더블린에 새로 세우는** 자리입니다.[1]",
+    "env": "공고는 Java·Go·C#·C++ 같은 컴파일 언어를 요구하고, JavaScript/TypeScript·React·Redux 는 배울 의지를 봅니다.[1] 겉으로 보이는 결과물은 로그인·MFA·SAML SSO, Admin API 용 OAuth 2.0 서비스 계정, 조직·프로젝트 역할(RBAC), 그리고 Cedar 정책 언어로 쓰는 Atlas Resource Policies 입니다.[4][5][7][10]",
+    "oneline": "보안이 걸린 백엔드를 5년 넘게 만든 사람이, 새 팀의 문화·관행까지 세우며 '안전하면서 쓰기 편한' 로그인·권한 기능을 끝까지 내는 자리.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, architect, build, and deliver core pieces of IAM and API protection",
+      "short": "Atlas 의 인증·권한(IAM)과 API 보호의 핵심 부품을 설계부터 출시까지 만든다.",
+      "why": "IAM 팀은 Atlas 전체의 인증과 권한을 맡는 팀이고, 플랫폼(사내 개발자용)이면서 제품(고객용)이라고 공고가 적었습니다.[1] 같은 팀 미국 공고는 팀이 가진 것을 OAuth·SSO·연합 인증(Federated Identity) 같은 인증과 RBAC·ABAC 같은 권한 시스템이라고 더 구체적으로 적었습니다.[2]",
+      "actually": {
+        "intro": "MongoDB 가 공개한 문서·글에서 이 팀이 맡는 부품을 거꾸로 짚어 보면 이렇습니다.",
+        "items": [
+          "**사람 로그인** — Atlas 화면은 Atlas 계정 + MFA(다중 인증)나 SAML 2.0 연합 인증(Okta·Microsoft Entra ID·Ping Identity 등)으로 들어오고, 제어 화면을 만지는 사람에게는 MFA 가 필수입니다.[4]",
+          "**프로그램 로그인** — Admin API(관리 API)는 OAuth 2.0 클라이언트 자격 증명 방식의 서비스 계정을 권하고, 예전 API 키(HTTP Digest)는 '옛 방식 지원'으로 둡니다. Atlas 가 신원 제공자(IdP)이자 권한 서버 역할을 둘 다 합니다.[4][10]",
+          "**역할(RBAC)** — 조직 역할 7개, 프로젝트 역할 수십 개가 있고, 2026-02 에는 '클러스터 생성만', '백업 복구만' 같은 좁은 프로젝트 역할 15개를 더했습니다.[3][6]",
+          "**조직 규칙(정책)** — Atlas Resource Policies 는 Cedar(오픈소스 정책 언어)로 '이 지역 밖에 클러스터 금지', '0.0.0.0/0 접근 금지' 같은 규칙을 조직 전체에 겁니다.[7][8][9] Cedar 는 permit·forbid 와 when 조건으로 권한을 적는 언어입니다.[28]",
+          "**API 보호** — 토큰 수명, IP 접근 목록, 요청 수 제한처럼 '인증된 요청이라도 막아야 할 것'을 막는 층입니다. Admin API 는 조직이 IP 접근 목록을 켜면 토큰은 어디서든 받되 API 호출은 허용된 주소에서만 받습니다.[11] 요청 수 제한·객체 단위 권한 검사 같은 일반 위험 목록은 OWASP API 보안 Top 10 이 정리합니다.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "역할(RBAC) 위에 속성 조건(ABAC)을 더하면 — 가상의 역할·지역",
+          "body": "역할만 보면 kim 은 클러스터를 바꿀 수 있지만, '승인된 지역만'이라는 조건을 더하면 us-east-1 에서는 막힌다. 실제로 돌린 출력: lee modify: False / kim modify eu-west-1: True / kim modify us-east-1: False. Atlas 에서는 앞쪽이 역할, 뒤쪽이 Resource Policies 에 해당한다[6][7] — 코드는 개념 설명용이다 {추론}.",
+          "lang": "python",
+          "code": "ROLES = {\n    \"PROJECT_READ_ONLY\": {\"cluster.read\"},\n    \"PROJECT_CLUSTER_MANAGER\": {\"cluster.read\", \"cluster.modify\"},\n}\ndef rbac(user, action):\n    return any(action in ROLES[r] for r in user[\"roles\"])\ndef abac(user, action, ctx):\n    if not rbac(user, action):\n        return False\n    # 조직 규칙: 승인된 지역 밖에서는 클러스터를 못 바꾼다\n    return not (action == \"cluster.modify\" and ctx[\"region\"] not in {\"aws:eu-west-1\"})\nkim = {\"roles\": [\"PROJECT_CLUSTER_MANAGER\"]}\nlee = {\"roles\": [\"PROJECT_READ_ONLY\"]}\nprint(\"lee modify:\", rbac(lee, \"cluster.modify\"))\nprint(\"kim modify eu-west-1:\", abac(kim, \"cluster.modify\", {\"region\": \"aws:eu-west-1\"}))\nprint(\"kim modify us-east-1:\", abac(kim, \"cluster.modify\", {\"region\": \"aws:us-east-1\"}))"
+        }
+      ],
+      "how_far": "어떤 역할을 새로 만들지, 어떤 규칙을 고객에게 열지는 제품 쪽과 같이 정합니다.[1][3] 이 자리는 그 결정을 **모든 요청에서 빠짐없이, 빠르게, 틀리지 않게** 판정하는 시스템의 설계를 책임집니다 {추론}. 최소선은 인증과 권한을 구분해 설명하고, 권한 검사를 한곳(정책 판정 지점)에 모으는 이유를 말할 수 있는 것입니다.[27] {추론}",
+      "refs": [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 26, 27],
+      "study": ["atlas-auth-arch", "atlas-roles", "api-security-in-action", "owasp-api-top10"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate closely with Product partners to ship features loved by our customers",
+      "short": "제품 담당자와 붙어서 고객이 실제로 좋아할 로그인·권한 기능을 낸다.",
+      "why": "IAM 팀의 사명은 '보안을 지키면서 최고의 사용자 경험'이라고 공고가 적었고, 스타트업부터 대기업까지 고객 폭이 넓습니다.[1] 권한 기능은 너무 좁으면 일이 막히고 너무 넓으면 사고가 납니다 — MongoDB 는 실제로 '역할이 넓어서 과하게 주거나, 좁아서 관리자 몇 명에게 요청이 몰리는' 문제를 공개했습니다.[3]",
+      "actually": {
+        "items": [
+          "**최근 예 — 좁은 역할 15개** — '자격 증명 교체 하나 하려고 프로젝트 Owner 를 줘야 했다'는 불편을 풀려고, 제품 매니저와 함께 클러스터 생성·로그 보기·복원력 시험·지원 접근·인덱스·백업 생성·백업 복구 같은 좁은 역할을 냈습니다.[3]",
+          "**최근 예 — 와일드카드 IP 차단** — 장애 때 '잠깐만' 넣은 0.0.0.0/0 이 그대로 남는 문제를 막는 조직 정책. 이미 있는 것은 동작은 하되 새로 넣거나 다른 IP 를 더하지 못하게 했고, 어긋난 자원을 찾는 API 도 냈습니다.[9]",
+          "**기능 하나에 붙는 일** — 화면(UI)·Admin API·CLI·Terraform 에서 같은 규칙이 똑같이 걸려야 합니다.[9] {추론}"
+        ]
+      },
+      "how_far": "무엇을 만들지는 제품 쪽이 고객 목소리로 정하고, 개발자는 '이렇게 하면 기존 고객 권한이 깨진다'·'이건 두 번에 나눠 내자'처럼 기술 맞바꿈을 같이 정합니다 {추론}. 기존 고객의 설정을 깨지 않는 이행 방식(예: 와일드카드 IP 는 막되 이미 있는 것은 유지)을 설계하는 것이 이 자리 몫입니다.[9] {추론}",
+      "refs": [1, 3, 9],
+      "study": ["atlas-roles", "atlas-resource-policies"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead projects end-to-end, from ideation to specification to delivery",
+      "short": "아이디어 → 설계 명세 → 출시까지 프로젝트 하나를 처음부터 끝까지 이끈다.",
+      "why": "이 공고의 '성공 기준'이 6개월 안에 프로젝트의 설계·실행·출시를 이끄는 것입니다.[1] 같은 팀 미국 공고도 '명세에서 출시까지 프로젝트를 이끈다'를 첫 줄 가까이에 두었습니다.[2]",
+      "actually": {
+        "items": [
+          "**아이디어** — 고객 불편·보안 사고 유형·규제 요구에서 문제를 고릅니다(예: 과한 역할 부여).[3]",
+          "**명세** — 목표·비목표·대안·맞바꿈을 적은 설계 문서로 팀과 합의합니다.[29]",
+          "**출시** — 권한 기능은 '켜기 전 / 켠 뒤'의 판정이 달라지므로, 미리보기(public preview) → 정식 출시처럼 나눠 냅니다. Resource Policies 도 2025-02 에 공개 미리보기로 먼저 나왔습니다.[8]"
+        ]
+      },
+      "how_far": "설계 문서를 쓰고 리뷰에서 합의를 얻고, 출시 뒤 지표(오류율·지원 문의)로 성공을 확인하는 데까지가 기준입니다.[29] {추론}",
+      "refs": [1, 2, 3, 8, 29],
+      "study": ["design-docs", "staff-eng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Help establish a newly formed team in Dublin, shaping its culture, practices, and technical direction",
+      "short": "더블린에 새로 생긴 팀을 세우는 일 — 팀의 문화·일하는 방식·기술 방향을 같이 만든다.",
+      "why": "MongoDB 는 2026-04 에 아일랜드에 7,400만 유로를 투자해 약 200자리를 늘리고 2027년까지 아일랜드 인원을 500명 넘게 하겠다고 발표했습니다.[16] 더블린은 MongoDB 국제 본사입니다.[13] 지금까지 IAM 팀 공고는 미국 근무(FedRAMP 자리는 미국 시민)였는데, 이 공고는 더블린 하이브리드입니다.[1][2]",
+      "actually": {
+        "items": [
+          "**일하는 방식 정하기** — 코드 리뷰 기준, 설계 문서 양식, 당번·장애 대응 순서, 미국 쪽 팀과 시간대가 다른 상태에서 결정을 남기는 법 {추론}.",
+          "**맡을 영역 정하기** — 새 팀이 IAM 의 어느 부품(예: API 보호)을 주인으로 가져올지 미국 팀과 경계를 긋는 일 {추론}.",
+          "**사람 뽑기** — 새 팀은 면접관·온보딩 문서가 필요합니다 {추론}."
+        ]
+      },
+      "how_far": "팀장(매니저)이 아닌 시니어 엔지니어 자리이므로 인사 결정은 하지 않습니다 {추론}. 다만 첫 멤버로서 '이 팀은 이렇게 일한다'를 문서와 습관으로 남기는 것은 기대받습니다.[1]",
+      "refs": [1, 2, 13, 16],
+      "study": ["staff-eng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor and grow other team members",
+      "short": "팀원을 가르치고 키운다.",
+      "why": "새로 꾸리는 팀이라 뒤에 들어올 사람이 많고, 같은 팀 미국 공고에도 같은 줄이 있습니다.[1][2] MongoDB 리더십 원칙에도 '사람을 키운다'가 따로 있습니다.[12]",
+      "actually": {
+        "items": [
+          "**보안 도메인 맥락 전하기** — '왜 토큰을 로그에 찍으면 안 되나', '왜 권한 거부를 기본값으로 두나' 같은 이유를 리뷰에서 설명합니다.[27] {추론}",
+          "**판단 맡기기** — 작은 설계는 후배가 쓰고 시니어가 리뷰합니다 {추론}.",
+          "**기술 리더의 일** — 윌 라슨은 매니저가 아닌 기술 리더의 일로 멘토링·후원을 듭니다.[30]"
+        ]
+      },
+      "how_far": "평가·승진 결정은 매니저 몫입니다 {추론}. 이 자리는 기술 판단을 가르치는 쪽입니다.[1][30]",
+      "refs": [1, 2, 12, 27, 30],
+      "study": ["staff-eng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Own our leadership principles, and exemplify them in your work",
+      "short": "MongoDB 리더십 원칙 13개를 내 일하는 방식으로 보여 준다.",
+      "why": "MongoDB 는 '리더십 원칙은 모든 직원이 리더십 약속(Leadership Commitment)을 지키는 방법'이라고 적었습니다.[12] 공고 끝의 회사 소개도 리더십 약속을 '나침반'이라고 부릅니다.[1]",
+      "actually": {
+        "intro": "공개된 원칙은 13개입니다.[12] 이 자리에 특히 닿는 것을 우리 말로 옮기면:",
+        "items": [
+          "**고객에 집착하고 신뢰를 얻는다** — 보안 기능은 고객 데이터가 걸려 있어 신뢰가 곧 제품입니다.[12]",
+          "**주인처럼 행동한다 · 결과에 집중한다** — 맡은 부품의 장애·지원 문의까지 내 일로 봅니다.[12]",
+          "**분명하게 소통한다 · 좋은 결정을 빨리 내린다** — 설계 문서와 리뷰에서 드러납니다.[12]",
+          "**사람을 키운다 · 책임지는 문화를 만든다 · 신뢰를 쌓는다 · 배우기를 멈추지 않는다** — 새 팀을 세우는 줄과 이어집니다.[12]"
+        ]
+      },
+      "how_far": "면접에서 원칙 이름을 외울 필요는 없고, 원칙 하나하나에 맞는 내 사례(예: 주인처럼 장애를 끝까지 판 일)를 준비해 두는 편이 좋습니다 {추론}.",
+      "refs": [1, 12]
+    },
+    {
+      "section": "task",
+      "quote": "Define your top priorities and focuses, communicate them, and execute against them",
+      "short": "내 최우선 과제를 스스로 정하고, 알리고, 그대로 해낸다.",
+      "why": "시니어에게는 할 일 목록이 주어지기보다 스스로 고르기를 기대합니다 — 같은 줄이 같은 팀 미국 공고에도 있습니다.[1][2] 새 팀이라 정해진 일감이 적을 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**고르기** — 보안 위험이 큰 것, 고객 불편이 큰 것, 다른 팀을 막고 있는 것 순서로 줄 세웁니다 {추론}.",
+          "**알리기** — 분기 계획·주간 공유로 '이번에 무엇을 하고 무엇을 안 하나'를 적습니다 {추론}.",
+          "**해내기** — 계획과 달라지면 바로 알리는 것까지가 이 줄입니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서는 '여러 일이 겹쳤을 때 무엇을 먼저 했고 왜'를 사례로 묻는 경우가 많습니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["staff-eng-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years experience of software engineering, primarily focused on backend systems",
+      "short": "백엔드 위주 소프트웨어 개발 경력 5년 이상.",
+      "why": "IAM 은 모든 요청 앞에 서는 백엔드 서비스라, 느려지거나 멈추면 Atlas 전체가 막힙니다 {추론}. 같은 팀 미국 시니어 공고도 같은 5년을 적었습니다.[2]",
+      "level": {
+        "basic": "HTTP API 서비스를 만들고 테스트를 쓴다. 세션·쿠키·토큰이 무엇인지 안다.",
+        "work": "운영 중인 서비스의 지연·오류를 지표로 찾아 고치고, 데이터 모델을 바꾸는 이행을 해 봤다.",
+        "team": "모든 요청이 거치는 인증·권한 판정 경로를 낮은 지연과 높은 가용성으로 설계·운영한다 {추론}."
+      },
+      "actually": {
+        "items": [
+          "'primarily backend' 이므로 프론트엔드 경력이 섞여도 되지만 중심은 서버 쪽입니다.[1]",
+          "보안 경력은 필수가 아니고 우대 줄에 따로 있습니다.[1]"
+        ]
+      },
+      "how_far": "5년은 '백엔드 위주 경력'의 길이입니다.[1] 인증·권한 경험이 없다면 내가 만든 서비스에 로그인·권한이 어떻게 붙어 있었는지라도 설명할 수 있게 준비합니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["api-security-in-action", "http-basic"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficient in a modern compiled programming language (Java, Go, C#, C++, etc.)",
+      "short": "Java·Go·C#·C++ 같은 컴파일 언어 하나를 능숙하게 쓴다.",
+      "why": "공고가 언어를 하나로 못 박지 않고 '컴파일 언어 중 하나'라고 적었습니다.[1] 같은 회사 Atlas 다른 공고(청구 팀)는 JVM(Java)을 주로 쓴다고 적었는데, IAM 팀의 주 언어는 공개되지 않았습니다 {추론}.",
+      "level": {
+        "basic": "한 언어로 서비스를 만들고 단위 테스트를 쓴다.",
+        "work": "동시성·메모리·예외 처리를 운영 문제로 겪고 고쳐 봤다.",
+        "team": "보안 코드에서 흔한 실수(비교를 일정 시간에 하지 않음, 비밀값 로그 노출 등)를 리뷰에서 잡는다 {추론}."
+      },
+      "actually": {
+        "items": [
+          "'etc.' 가 붙어 있어 Kotlin·Rust 같은 언어도 문이 열려 있는 것으로 읽힙니다.[1] {추론}",
+          "면접 코딩은 보통 고른 언어로 봅니다 {추론}."
+        ]
+      },
+      "how_far": "언어 하나를 깊게 쓰면 되고, 팀 언어는 입사 뒤 배워도 되는 것으로 읽힙니다 {추론}.",
+      "refs": [1],
+      "study": ["spring-security-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willingness to learn JavaScript and/or TypeScript along with modern frontend technologies (React, Redux, etc.); prior experience a plus",
+      "short": "JavaScript/TypeScript·React·Redux 를 배울 마음이 있으면 된다(써 봤으면 더 좋다).",
+      "why": "IAM 은 '플랫폼이면서 제품'이라 로그인·조직 초대·역할 지정 같은 고객 화면도 팀이 만듭니다.[1][2] 권한 기능은 화면과 API 양쪽에서 똑같이 걸려야 합니다.[9]",
+      "actually": {
+        "items": [
+          "**화면 일의 예** — 역할을 고르는 화면, 서비스 계정 비밀값을 한 번만 보여 주는 화면, 정책 위반 오류를 사람이 읽을 수 있게 보여 주는 화면 {추론}.",
+          "**React** — 화면을 컴포넌트로 나누고 상태에 따라 다시 그리는 라이브러리입니다.[31]",
+          "**TypeScript** — JavaScript 에 타입을 붙여 실수를 미리 잡습니다.[32]"
+        ]
+      },
+      "how_far": "'willingness' 라 지금 몰라도 됩니다.[1] 다만 백엔드 개발자가 화면 코드를 고쳐서 기능을 끝까지 내는 문화로 읽히므로, React 공식 튜토리얼 하나는 해 두면 좋습니다 {추론}.",
+      "refs": [1, 2, 9, 31, 32],
+      "study": ["react-learn", "ts-handbook"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Excellent communication skills, both written and verbal",
+      "short": "글과 말 모두 뛰어나게 소통한다.",
+      "why": "새 더블린 팀은 미국 쪽 IAM 팀과 시간대가 달라 글로 남기는 결정이 많아집니다 {추론}. 리더십 원칙에도 '분명하게 소통한다'가 있습니다.[12]",
+      "actually": {
+        "items": [
+          "**글** — 설계 문서, 장애 보고, 보안 기능 출시 안내(무엇이 막히고 기존 설정은 어떻게 되나).[29][9]",
+          "**말** — 설계 리뷰에서 반대 의견을 근거로 설득하기 {추론}."
+        ]
+      },
+      "how_far": "영어로 설계 문서를 쓰고 회의를 이끌 수 있어야 합니다 {추론}.",
+      "refs": [9, 12, 29],
+      "study": ["design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Desire to collaborate with colleagues and mentor fellow engineers",
+      "short": "동료와 같이 일하고 다른 엔지니어를 가르치려는 마음.",
+      "why": "주요업무의 '팀원을 키운다'·'새 팀을 세운다'를 사람 요건으로 다시 쓴 줄입니다.[1]",
+      "actually": {
+        "items": [
+          "짝 프로그래밍, 설계 리뷰에서 질문으로 이끌기, 온보딩 문서 쓰기 {추론}.",
+          "리더십 원칙의 '사람을 키운다'와 같은 뜻입니다.[12]"
+        ]
+      },
+      "how_far": "'내가 가르쳐서 동료가 혼자 할 수 있게 된 일' 한 가지를 사례로 준비합니다 {추론}.",
+      "refs": [1, 12],
+      "study": ["staff-eng-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Is curious, collaborative, empathetic, and intellectually honest",
+      "short": "호기심·협업·공감·지적 정직함을 갖춘 사람.",
+      "why": "성향 요건이고, 같은 줄이 같은 팀 미국 공고에도 있습니다.[1][2] 보안 일에서 '지적 정직함'은 모르는 위험을 모른다고 말하는 태도로 이어집니다 {추론}.",
+      "actually": {
+        "items": [
+          "**공감** — 보안 규칙 때문에 막힌 고객·동료의 불편을 먼저 이해하고 대안을 찾는 태도. MongoDB 가 좁은 역할을 낸 이유가 바로 이 불편이었습니다.[3]",
+          "**지적 정직함** — 장애 뒤 내 실수를 그대로 적는 것 {추론}."
+        ]
+      },
+      "how_far": "면접 행동 질문으로 봅니다 — '틀렸다고 인정한 일'을 하나 준비합니다 {추론}.",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Has a passion for problem solving and learning new things in the domains of computer science and software engineering",
+      "short": "문제 풀기와 컴퓨터 과학·소프트웨어 공학의 새것을 배우는 걸 즐긴다.",
+      "why": "IAM 분야는 규격이 계속 바뀝니다 — OAuth 2.0 보안 권고는 2025-01 에 RFC 9700 으로 새로 나왔고, Atlas 도 2025 에 서비스 계정, 2025~2026 에 Resource Policies·좁은 역할을 냈습니다.[22][10][8][3]",
+      "actually": {
+        "items": [
+          "**새 규격 읽기** — OAuth 2.0 보안 권고(RFC 9700)는 암시적 흐름을 쓰지 말고 PKCE 를 쓰라고 권합니다.[22]",
+          "**새 권한 모델 읽기** — 구글 Zanzibar 논문(관계 기반 권한), NIST 의 ABAC 지침 같은 원문을 읽는 습관 {추론}."
+        ]
+      },
+      "how_far": "최근에 스스로 배운 기술 하나와, 그것으로 무엇을 바꿨는지 말할 수 있으면 됩니다 {추론}.",
+      "refs": [3, 8, 10, 22],
+      "study": ["oauth-sec-bcp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building identity and access management systems such as authentication (OAuth, SSO), authorization (RBAC, ABAC, ReBAC), and login and registration systems a plus",
+      "short": "OAuth·SSO 인증, RBAC·ABAC·ReBAC 권한, 로그인·가입 시스템을 만들어 봤으면 우대.",
+      "why": "이 팀이 만드는 것 그 자체입니다.[1][2] 우대 줄이라 없어도 지원할 수 있지만, 있으면 주요업무 첫 줄을 사례로 채울 수 있습니다 {추론}.",
+      "actually": {
+        "intro": "낱말을 하나씩 풀면:",
+        "items": [
+          "**OAuth 2.0** — 비밀번호를 건네지 않고 '이 일만 할 수 있는 토큰'을 받는 위임 규격.[20] Atlas 서비스 계정은 그중 클라이언트 자격 증명 흐름(사람 없이 프로그램이 토큰을 받는 방식)을 씁니다.[10]",
+          "**SSO(통합 로그인)** — 회사 IdP 한 곳에서 로그인하면 여러 서비스에 들어가는 것. Atlas 는 SAML 2.0 연합 인증을 받고, IdP 그룹을 Atlas 역할에 이어 처음 로그인할 때 권한을 자동으로 줄 수 있습니다.[4][5] 로그인 위의 신원 층으로는 OpenID Connect 가 쓰입니다.[23]",
+          "**RBAC(역할 기반)** — 사람에게 역할을, 역할에 권한을 줍니다. Atlas 의 조직·프로젝트 역할이 이것입니다.[6]",
+          "**ABAC(속성 기반)** — 사람·자원·환경의 속성(지역·시간·태그)으로 판정합니다. NIST SP 800-162 가 정의를 둡니다.[24] Atlas Resource Policies 의 '이 지역이면 금지' 규칙이 속성 조건의 예입니다.[7]",
+          "**ReBAC(관계 기반)** — '이 프로젝트의 상위 조직 owner 면 프로젝트 멤버로 본다'처럼 관계를 따라가 판정합니다. 구글 Zanzibar 가 대표 사례입니다.[25]",
+          "**로그인·가입** — 비밀번호 저장, MFA, 계정 잠금, 이메일 확인 같은 흐름. Atlas 는 제어 화면 사용자에게 MFA 를 요구합니다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "ReBAC — 관계를 따라가 판정하기(가상의 튜플)",
+          "body": "lee 는 프로젝트 멤버로 직접 적혀 있고, kim 은 상위 조직 owner 라서 프로젝트 멤버로 판정된다. 실제로 돌린 출력: lee member p1: True / kim member p1: True / park member p1: False. Zanzibar 는 이런 (객체, 관계, 주체) 튜플을 전 세계 규모로 저장·판정한다[25] — 코드는 개념 설명용이다.",
+          "lang": "python",
+          "code": "tuples = {\n    (\"org:acme\", \"owner\", \"user:kim\"),\n    (\"project:p1\", \"parent\", \"org:acme\"),\n    (\"project:p1\", \"member\", \"user:lee\"),\n}\ndef check(obj, rel, user):\n    if (obj, rel, user) in tuples:\n        return True\n    # 상위 조직의 owner 는 하위 프로젝트의 member 로 친다\n    for (o, r, parent) in tuples:\n        if o == obj and r == \"parent\" and rel == \"member\" and check(parent, \"owner\", user):\n            return True\n    return False\nprint(\"lee member p1:\", check(\"project:p1\", \"member\", \"user:lee\"))\nprint(\"kim member p1:\", check(\"project:p1\", \"member\", \"user:kim\"))\nprint(\"park member p1:\", check(\"project:p1\", \"member\", \"user:park\"))"
+        },
+        {
+          "title": "OAuth PKCE — code_verifier 에서 code_challenge 만들기",
+          "body": "RFC 7636 부록의 예시 verifier 를 SHA-256 → base64url(끝의 = 제거)로 바꾸면 규격 문서와 같은 값이 나온다. 실제로 돌린 출력: E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM [21]. RFC 9700 은 인가 코드 흐름에 PKCE 를 쓰라고 권한다[22].",
+          "lang": "python",
+          "code": "import base64, hashlib\nverifier = \"dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk\"  # RFC 7636 부록 B 예시 값\ndigest = hashlib.sha256(verifier.encode(\"ascii\")).digest()\nprint(base64.urlsafe_b64encode(digest).rstrip(b\"=\").decode())"
+        }
+      ],
+      "how_far": "직접 IdP 를 만든 경험까지는 아니어도, OAuth 흐름 하나(인가 코드 + PKCE 또는 클라이언트 자격 증명)를 손으로 붙여 보고 RBAC 표를 설계해 본 정도면 대화가 됩니다 {추론}. 경험이 있다면 '권한 판정을 어디에 두었고(한곳 대 서비스마다) 왜 그랬나'를 말할 수 있어야 합니다.[27] {추론}",
+      "refs": [1, 2, 4, 5, 6, 7, 10, 20, 21, 22, 23, 24, 25, 27],
+      "study": ["rfc6749", "oauth2-in-action", "oauth-sec-bcp", "zanzibar", "nist-abac", "cedar-docs", "spring-security-book"]
+    },
+    {
+      "section": "task",
+      "quote": "In 1 month, you’ll have shipped code to production",
+      "short": "한 달 안에 운영 환경에 코드를 내보낸다(성공 기준).",
+      "why": "공고가 '성공 기준'으로 적은 첫 단계입니다.[1] 같은 팀 미국 공고는 '1주 안에 첫 PR'이라고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "첫 달에는 보통 작은 버그 수정·작은 기능으로 빌드·리뷰·배포 흐름을 한 바퀴 돕니다 {추론}.",
+          "보안 코드라 리뷰가 엄격할 수 있어, 작게 나눠 내는 편이 빠릅니다 {추론}."
+        ]
+      },
+      "how_far": "입사 전 준비보다 입사 후 기대치를 알려 주는 줄입니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "task",
+      "quote": "In 3 months, you’ll have delivered a project-sized feature to a customer",
+      "short": "석 달 안에 프로젝트 크기의 기능 하나를 고객에게 낸다(성공 기준).",
+      "why": "공고의 둘째 성공 기준입니다.[1] 미국 공고는 같은 시점을 '큰 프로젝트에 기여'로 적어, 더블린 자리는 더 빨리 혼자 끝내는 것을 기대하는 것으로 읽힙니다.[1][2] {추론}",
+      "actually": {
+        "items": [
+          "'프로젝트 크기'의 예: 새 좁은 역할 몇 개를 화면·API·Terraform 에 붙이기, 정책 하나를 새 자원에 확장하기.[3][7] {추론}"
+        ]
+      },
+      "how_far": "기능을 '고객에게' 냈다는 것이 기준이라 내부 리팩터링만으로는 채워지지 않습니다.[1] {추론}",
+      "refs": [1, 2, 3, 7]
+    },
+    {
+      "section": "task",
+      "quote": "In 6 months, you’ll be leading the design, execution, and delivery of a project while leading members of the team",
+      "short": "여섯 달 안에 팀원을 이끌며 프로젝트의 설계·실행·출시를 이끈다(성공 기준).",
+      "why": "공고의 셋째 성공 기준이고, 주요업무의 '끝까지 이끈다'·'팀원을 키운다'가 합쳐진 모습입니다.[1]",
+      "actually": {
+        "items": [
+          "설계 문서를 쓰고, 일을 쪼개 팀원에게 나누고, 출시 일정과 위험을 관리합니다.[29] {추론}"
+        ]
+      },
+      "how_far": "사람 관리 직책이 아니라 프로젝트 단위의 기술 리드입니다 {추론}.",
+      "refs": [1, 29],
+      "study": ["design-docs", "staff-eng-ko"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "로그인·토큰·권한 코드를 운영 서비스에서 직접 만지고 사고를 막아 본 백엔드 개발자[1]",
+      "'보안 규칙 때문에 일이 막히는' 문제를 쓰기 편한 기능으로 풀어 본 사람[3]",
+      "새 팀의 첫 멤버로 일하는 방식부터 세우고 싶은 시니어[1]",
+      "화면(React) 코드도 필요하면 고쳐서 기능을 끝까지 내는 사람[1]"
+    ],
+    "hard": [
+      "더블린 거주·하이브리드 근무가 조건이다[1]",
+      "공고에 연봉이 없고 아일랜드 숫자도 공개되지 않았다[1]",
+      "팀의 주 언어·내부 구조(권한 판정을 어디서 하는지)는 공개되지 않아 면접에서 물어봐야 한다",
+      "성공 기준이 빠르다 — 한 달 안에 운영 배포, 석 달 안에 고객 기능[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "인증과 권한의 차이를 설명하고, 둘이 섞였을 때 생기는 사고 하나를 예로 들어 보세요.",
+      "a": "로그인했다고 남의 객체를 볼 수 있으면 안 된다 — OWASP API Top 10 1위인 객체 단위 권한 검사 실패.[26][27]"
+    },
+    {
+      "q": "고객이 '자격 증명 교체만 하려는데 Owner 를 줘야 한다'고 불평합니다. 어떻게 풀겠어요?",
+      "a": "더 좁은 역할을 설계 — 기존 역할을 깨지 않는 이행, 화면·API 에서 같은 판정.[3][6]"
+    },
+    {
+      "q": "모바일 앱이 OAuth 로 로그인할 때 PKCE 가 왜 필요한가요?",
+      "a": "인가 코드를 가로채도 verifier 가 없으면 토큰을 못 받는다.[21][22]"
+    },
+    {
+      "q": "서비스 계정 비밀값이 유출됐습니다. 무엇을 하겠어요?",
+      "a": "비밀값 재발급(계정은 그대로 두고 교체), 토큰 수명이 짧은 이유, IP 접근 목록으로 피해 범위 줄이기.[10][11]"
+    },
+    {
+      "q": "'이 조직은 특정 지역 밖에 클러스터를 못 만든다' 같은 규칙을 역할로 풀면 무엇이 문제고, 어떻게 따로 두겠어요?",
+      "a": "역할 수가 폭발한다 — 속성 조건은 정책(Atlas Resource Policies·Cedar 의 forbid)으로.[7][8][24]"
+    },
+    {
+      "q": "권한 판정 서비스가 느려지면 Atlas 전체가 느려집니다. 지연을 줄이는 방법과 그 위험은?",
+      "a": "캐시·판정 위치를 가깝게 — 대신 권한 회수가 늦게 반영되는 위험. Zanzibar 의 일관성 논의.[25] {추론}"
+    }
+  ],
+  "resources": [
+    {
+      "id": "atlas-auth-arch",
+      "title": "MongoDB Atlas Architecture Center · Authentication / Authorization 지침",
+      "by": "MongoDB Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/authentication/",
+      "why": "이 팀이 만드는 것의 겉모습 — 사람·프로그램·데이터베이스 로그인 방식과 RBAC 권고 — 을 회사가 직접 정리한 곳. 면접 전에 꼭 읽는다."
+    },
+    {
+      "id": "atlas-roles",
+      "title": "MongoDB Atlas 문서 · Atlas User Roles",
+      "by": "MongoDB Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.mongodb.com/docs/atlas/reference/user-roles/",
+      "why": "조직·프로젝트 역할 전체 목록. 역할이 어떻게 쪼개져 있는지 보면 RBAC 설계 감각이 생긴다(주요업무 첫 줄·우대 줄)."
+    },
+    {
+      "id": "atlas-resource-policies",
+      "title": "MongoDB Atlas 문서 · Atlas Resource Policies Overview",
+      "by": "MongoDB Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.mongodb.com/docs/atlas/atlas-resource-policies/",
+      "why": "역할 위에 조직 규칙을 Cedar 로 거는 실제 제품. forbid 만 허용하는 이유, 기존 자원 처리 방식이 설계 공부 거리다."
+    },
+    {
+      "id": "cedar-docs",
+      "title": "Cedar Policy Language Reference Guide",
+      "by": "Cedar (오픈소스)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.cedarpolicy.com/",
+      "why": "Atlas Resource Policies 가 쓰는 정책 언어. permit·forbid·when 으로 RBAC·ABAC 를 함께 표현하는 법을 익힌다(우대 줄)."
+    },
+    {
+      "id": "rfc6749",
+      "title": "RFC 6749 · The OAuth 2.0 Authorization Framework",
+      "by": "IETF",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.rfc-editor.org/rfc/rfc6749",
+      "why": "우대 줄의 OAuth 원문. 인가 코드·클라이언트 자격 증명 흐름이 어떻게 생겼는지 규격으로 확인한다."
+    },
+    {
+      "id": "oauth-sec-bcp",
+      "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+      "by": "IETF · 2025-01",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700",
+      "why": "지금 OAuth 를 안전하게 쓰는 기준(PKCE, 암시적 흐름 금지 등). 면접에서 '요즘 권고'를 말할 수 있게 한다."
+    },
+    {
+      "id": "oauth2-in-action",
+      "title": "OAuth 2 in Action",
+      "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://www.manning.com/books/oauth-2-in-action",
+      "why": "클라이언트·권한 서버·자원 서버를 직접 짜 보며 OAuth 를 익히는 책 — 우대 줄의 '인증 시스템을 만들어 봤다'를 손으로 채운다."
+    },
+    {
+      "id": "api-security-in-action",
+      "title": "API Security in Action",
+      "by": "Neil Madden · Manning · 2020",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://www.manning.com/books/api-security-in-action",
+      "why": "API 보호(인증·권한·요청 수 제한·토큰) 전체를 한 권으로 — 주요업무 첫 줄의 'API protection'."
+    },
+    {
+      "id": "owasp-api-top10",
+      "title": "OWASP API Security Top 10 (2023)",
+      "by": "OWASP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+      "why": "API 를 막아야 하는 대표 위험 10가지 — 객체 단위 권한 검사 실패, 자원 소비 제한 없음 등. API 보호 설계의 점검표."
+    },
+    {
+      "id": "zanzibar",
+      "title": "Zanzibar: Google's Consistent, Global Authorization System",
+      "by": "Google · USENIX ATC 2019",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+      "why": "우대 줄의 ReBAC 대표 사례. 관계 튜플, 판정 지연과 일관성 맞바꿈을 대규모로 어떻게 풀었는지."
+    },
+    {
+      "id": "nist-abac",
+      "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)",
+      "by": "NIST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+      "why": "우대 줄의 ABAC 정의와 구성 요소(정책 판정·집행 지점)."
+    },
+    {
+      "id": "spring-security-book",
+      "title": "스프링 시큐리티 완전 정복 (우리 사이트의 책)",
+      "kind": "internal",
+      "lang": "ko",
+      "level": "실무",
+      "url": "/wiki/spring-security",
+      "why": "로그인·세션·OAuth2·권한 검사가 요청의 어느 필터에서 일어나는지 HTTP 로 눈으로 본다 — Java 로 IAM 감각을 익히는 가장 빠른 길."
+    },
+    {
+      "id": "http-basic",
+      "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트의 책)",
+      "kind": "internal",
+      "lang": "ko",
+      "level": "입문",
+      "url": "/wiki/http-basic",
+      "why": "쿠키·헤더·상태 코드(401 과 403 의 차이) — 인증·API 보호의 바탕."
+    },
+    {
+      "id": "react-learn",
+      "title": "React 공식 문서 · Learn React",
+      "by": "react.dev",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://react.dev/learn",
+      "why": "자격요건의 'React 를 배울 의지' — 공식 튜토리얼 하나로 컴포넌트·상태를 익힌다."
+    },
+    {
+      "id": "ts-handbook",
+      "title": "The TypeScript Handbook",
+      "by": "typescriptlang.org",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "why": "자격요건의 TypeScript — 컴파일 언어 경력자가 빠르게 넘어가는 공식 안내."
+    },
+    {
+      "id": "design-docs",
+      "title": "Design Docs at Google",
+      "by": "Malte Ubl · industrialempathy.com",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "why": "아이디어 → 명세 → 출시를 이끄는 줄 — 목표·비목표·대안·맞바꿈을 적는 양식."
+    },
+    {
+      "id": "staff-eng-ko",
+      "title": "스태프 엔지니어",
+      "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8",
+      "why": "사람 관리 없이 팀을 이끄는 기술 리더의 일 — 새 팀 세우기·멘토링·우선순위 정하기 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "인증·권한 바탕 — HTTP 와 로그인",
+      "time": "1주",
+      "goal": "세션·쿠키·토큰, 401 과 403, 인증과 권한의 차이를 그림 한 장으로 설명한다.",
+      "task": "작은 API 서버에 아이디·비밀번호 로그인(비밀번호는 해시로 저장)과 '내 글만 고칠 수 있다' 권한 검사를 넣고, 남의 글 id 로 요청하면 403 이 나는 테스트를 쓴다.",
+      "resources": ["http-basic", "spring-security-book", "owasp-api-top10"]
+    },
+    {
+      "title": "OAuth 2.0 손으로 붙이기",
+      "time": "2주",
+      "goal": "인가 코드 + PKCE 흐름과 클라이언트 자격 증명 흐름을 직접 구현해 차이를 말한다.",
+      "task": "가상의 권한 서버·자원 서버·클라이언트 세 개를 만들어, 사람 로그인(PKCE)과 서비스 계정(client credentials) 두 가지로 토큰을 받고, 토큰 만료·비밀값 교체를 시험한다.",
+      "resources": ["rfc6749", "oauth2-in-action", "oauth-sec-bcp"]
+    },
+    {
+      "title": "권한 모델 셋 — RBAC·ABAC·ReBAC",
+      "time": "2주",
+      "goal": "같은 요구를 역할·속성·관계로 각각 표현하고 맞바꿈을 설명한다.",
+      "task": "가상의 '조직 → 프로젝트 → 클러스터' 구조에 Atlas 처럼 조직·프로젝트 역할을 두고, '승인 지역 밖 금지' 규칙을 Cedar 로 써서 판정해 본다. 상위 조직 owner 를 프로젝트 멤버로 보는 관계 판정도 튜플로 구현한다.",
+      "resources": ["atlas-roles", "atlas-resource-policies", "cedar-docs", "nist-abac", "zanzibar"]
+    },
+    {
+      "title": "API 보호와 화면 한 장",
+      "time": "1~2주",
+      "goal": "인증된 요청이라도 막아야 할 것(요청 수·IP·객체 권한)을 막고, 역할을 고르는 화면을 만든다.",
+      "task": "2단계 서버에 토큰 버킷 요청 제한과 IP 허용 목록을 붙이고, React+TypeScript 로 '역할 지정' 화면을 만들어 서버 판정과 화면 표시가 어긋나지 않는지 확인한다.",
+      "resources": ["api-security-in-action", "owasp-api-top10", "react-learn", "ts-handbook"]
+    },
+    {
+      "title": "설계 문서와 새 팀 관행",
+      "time": "1주",
+      "goal": "기능 하나를 목표·비목표·이행 계획이 있는 설계 문서로 쓰고, 팀 관행 초안을 만든다.",
+      "task": "'좁은 역할 하나 추가'를 주제로 기존 고객 권한을 깨지 않는 이행 계획을 담은 설계 문서를 쓰고, 코드 리뷰 체크리스트(비밀값 로그 금지·거부 기본값 등)를 한 장 만든다.",
+      "resources": ["design-docs", "staff-eng-ko"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 연봉이 **없고** 아일랜드 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2026 회계연도 29만 954달러, 주식 포함)** 뿐이고, 비교로 아일랜드 정보통신업 평균 주급(통계청)을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+    "rows": [
+      {
+        "label": "MongoDB 전 직원 보수 중간값",
+        "value": "$290,954 / 년",
+        "basis": "공시(미국 위임장 DEF 14A) · 회계연도 2026",
+        "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총액이라 기본급과 같은 기준이 아니다 [18]"
+      },
+      {
+        "label": "아일랜드 정보통신업 평균 주급(비교)",
+        "value": "€1,730.61 / 주",
+        "basis": "아일랜드 통계청(CSO) · 2026년 2분기 잠정",
+        "peer": true,
+        "note": "정보통신업(NACE J-K) 전체 평균. 1분기 확정치는 €1,846.81, 전체 산업 평균은 €1,046.88 [19]. 회사·직급 구분이 없는 업종 평균이다"
+      }
+    ],
+    "how": "이 공고와 같은 팀 미국 공고 모두 금액이 없다 [1][2] — **아일랜드 숫자 없음**. 업종 평균 주급에 52를 곱하면 연 약 9만 유로지만 직급 구분이 없는 값이라 5년 차 이상 시니어의 연봉으로 읽으면 안 된다 {추론}. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "민간 건강보험·치과·안과" },
+      { "name": "보험", "detail": "생명보험, 소득 보장(income protection)" },
+      { "name": "휴가", "detail": "연차 27일(더블린 글), 전 세계 공통 유연 휴가 제도도 있다" },
+      { "name": "주식", "detail": "직원 주식 구매 제도(ESPP)" },
+      { "name": "육아 휴직", "detail": "최대 20주 전액 유급 + 복귀 뒤 4주 전액 유급 유연 근무(지역·근속에 따라 자격 다름)" },
+      { "name": "난임·입양", "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)" },
+      { "name": "마음 건강", "detail": "Headspace 무료(가족 포함), 직원 지원 프로그램 무료 상담 3회, 웰니스 프로그램 Bloom" },
+      { "name": "운동", "detail": "Gympass 할인" },
+      { "name": "근무 방식", "detail": "하이브리드 — 이 자리는 더블린 거주자를 찾는다" },
+      { "name": "사내 문화", "detail": "직원 모임(affinity groups), 사내 행사·봉사의 날·여름 파티" }
+    ],
+    "note": "의료·보험·연차 27일·ESPP·Gympass·Bloom·사내 행사는 MongoDB 공식 블로그의 더블린 사무실 소개(2026-02-27)다 [13]. 육아 휴직·Carrot·상담 3회·Headspace·유연 휴가는 전 세계 복지 소개 글(2023-02 글, 2025-10 갱신) [17], 하이브리드 근무는 아일랜드 채용 페이지와 이 공고다 [14][1]. 연금 같은 아일랜드만의 조건과 금액은 공개 자료에서 확인하지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "MongoDB 더블린 사무실(국제 본사)",
+    "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+    "postal": "D04 Y3X9",
+    "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+    "near": "DART 랜즈다운(Lansdowne) 역에서 걸어서 가깝고, 아비바 스타디움이 내려다보인다",
+    "note": "주소는 MongoDB 사무실 목록 페이지의 더블린 주소다 [15]. 역·경기장 이야기는 더블린 사무실 블로그와 아일랜드 채용 페이지 [13][14]. 2026-04 발표로 2027년까지 아일랜드 인원을 500명 넘게 늘린다 [16]. 이 공고는 더블린 하이브리드다 [1]."
+  },
+  "caveat": "IAM 팀 엔지니어가 직접 쓴 기술 글·발표는 찾지 못했다 — AWS 오픈소스 블로그에 MongoDB Atlas 와 Cedar 정책을 다룬 글('Decoupling Authorization at Scale')이 있으나 본문을 읽지 못해 쓰지 않았다. 팀이 만드는 것의 겉모습은 Atlas 공식 문서·제품 블로그(역할·Resource Policies·서비스 계정)로 짚었고, OAuth·ABAC·ReBAC·API 보호는 IETF·NIST·Google·OWASP 공개 문서로 '보통 이런 것'을 보였다. 팀의 주 언어는 공개되지 않았다. 2026-12-10 기준.",
+  "sources": [
+    { "n": 1, "title": "MongoDB 채용 · Senior Software Engineer (Atlas IAM, Dublin)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8412394", "kind": "posting", "date": "2026-12", "note": "IAM 팀 소개, 할 일 7줄·자격 8줄·성공 기준 3줄, 더블린 새 팀·하이브리드, 연봉 표기 없음" },
+    { "n": 2, "title": "MongoDB 채용 · Senior Software Engineer, Identity & Access Management (FedRamp)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8140620", "kind": "posting", "date": "2026", "note": "같은 팀 미국 자리 — 팀이 OAuth·SSO·연합 인증과 RBAC·ABAC 를 가진다고 명시, 1주 첫 PR·3개월 큰 프로젝트 기여" },
+    { "n": 3, "title": "MongoDB 블로그 · Purpose-Built User Roles Scale MongoDB's Identity Access Management", "url": "https://www.mongodb.com/company/blog/innovation/purpose-built-user-roles-scale-mongodb-identity-access-management", "kind": "company", "date": "2026-02-18", "note": "Alex Bauer·Fuat Ertunc. 넓은 역할 과부여·관리자 병목 문제, 좁은 프로젝트 역할 15개(클러스터 생성·로그 보기·복원력 시험·지원 접근·인덱스·백업 생성·백업 복구 등), Atlas teams 로 묶기" },
+    { "n": 4, "title": "MongoDB Atlas Architecture Center · Authentication", "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/authentication/", "kind": "company", "note": "Workforce/Workload 구분, UI 는 SAML 연합 인증·Atlas 계정+MFA, 제어 화면 MFA 필수, Admin API 는 서비스 계정 권장·API 키는 옛 방식, DB 는 Workforce/Workload Identity Federation·AWS IAM·X.509" },
+    { "n": 5, "title": "MongoDB Atlas Architecture Center · Authorization", "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/authorization/", "kind": "company", "note": "RBAC 필수, IdP 그룹을 Atlas 역할에 이어 just-in-time 프로비저닝, Organization Owner 는 사람에게 주지 말 것, 임시 DB 사용자 6시간·1일·1주" },
+    { "n": 6, "title": "MongoDB Atlas 문서 · Atlas User Roles", "url": "https://www.mongodb.com/docs/atlas/reference/user-roles/", "kind": "company", "note": "조직 역할 7개, 프로젝트 역할 수십 개(Owner·Cluster Manager·Data Access·Backup 등)" },
+    { "n": 7, "title": "MongoDB Atlas 문서 · Atlas Resource Policies Overview", "url": "https://www.mongodb.com/docs/atlas/atlas-resource-policies/", "kind": "company", "note": "Cedar 로 정의, forbid 만 허용, 조직 전체 기본·프로젝트 제외 가능, 정책 없으면 역할대로 허용, 생성은 Organization Owner, UI·API·Terraform" },
+    { "n": 8, "title": "MongoDB 블로그 · Simplify Security At Scale With Resource Policies In MongoDB Atlas", "url": "https://www.mongodb.com/blog/post/simplify-security-at-scale-resource-policies-mongodb-atlas", "kind": "company", "date": "2025-02-10", "note": "공개 미리보기 출시, 클라우드·지역 제한·와일드카드 IP 차단, GDPR 예" },
+    { "n": 9, "title": "MongoDB 블로그 · Stop a Dangerous Database Security Mistake: Wildcard IPs", "url": "https://www.mongodb.com/company/blog/innovation/stop-a-dangerous-database-security-mistake-wildcard-ips", "kind": "company", "date": "2025-12-10", "note": "Jeff Costa. 0.0.0.0/0 차단 정책, UI·CLI·Admin API·Terraform 모두 판정, 기존 항목은 유지하되 재추가·다른 IP 추가 불가, nonCompliantResources API" },
+    { "n": 10, "title": "MongoDB 블로그 · Introducing MongoDB Atlas Service Accounts via OAuth 2.0", "url": "https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-atlas-service-accounts-via-oauth-2-0", "kind": "company", "date": "2025-04-02", "note": "정식 출시, 클라이언트 자격 증명 흐름, Atlas 가 IdP 이자 권한 서버, 계정 유지한 채 비밀값 재발급, API 키와 같은 접근 제어 모델" },
+    { "n": 11, "title": "MongoDB Atlas Administration API 문서 (v2)", "url": "https://www.mongodb.com/docs/api/doc/atlas-admin-api-v2/", "kind": "company", "note": "서비스 계정 권장·API 키는 옛 방식, 토큰 엔드포인트, 조직 IP 접근 목록이 켜져 있으면 API 호출은 허용 주소에서만" },
+    { "n": 12, "title": "MongoDB · Leadership Principles", "url": "https://www.mongodb.com/company/leadership-principles", "kind": "company", "note": "원칙 13개 — 고객 집착·주인의식·인재·분명한 소통·높은 기준·결과·자원 활용·빠른 결정·사람 키우기·책임 문화·신뢰·역경 수용·계속 배우기" },
+    { "n": 13, "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth", "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth", "kind": "company", "date": "2026-02-27", "note": "국제 본사, 볼스브리지·Lansdowne DART, 복지(민간 의료·생명보험·소득 보장·ESPP·연차 27일·Gympass·Bloom)" },
+    { "n": 14, "title": "MongoDB 채용 · Ireland 지역 페이지", "url": "https://www.mongodb.com/careers/locations/dublin", "kind": "company", "note": "셸본 로드·아비바 스타디움, 국제 본사, 하이브리드" },
+    { "n": 15, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "더블린 Building 2, Number 1 Ballsbridge, Shelbourne Road, D04 Y3X9" },
+    { "n": 16, "title": "MongoDB 보도자료 · €74M Ireland Expansion, 200 Jobs, and New Cork Office", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-74m-ireland-expansion-200-jobs-and-new-cork-office", "kind": "company", "date": "2026-04-23", "note": "7,400만 유로 투자, 약 200자리, 2027년까지 500명 이상" },
+    { "n": 17, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10-04", "note": "육아 휴직 20주+4주, Carrot 90%·미국 밖 2만 달러 상당, Headspace, 상담 3회, 유연 휴가" },
+    { "n": 18, "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인" },
+    { "n": 19, "title": "CSO · Earnings and Labour Costs Q1 2026 (Final) Q2 2026 (Preliminary Estimates)", "url": "https://www.cso.ie/en/releasesandpublications/ep/p-elcq/earningsandlabourcostsq12026finalq22026preliminaryestimates/", "kind": "reference", "date": "2026-08-25", "note": "정보통신업(J-K) 주급 2분기 잠정 €1,730.61, 1분기 확정 €1,846.81, 전체 €1,046.88" },
+    { "n": 20, "title": "RFC 6749 · The OAuth 2.0 Authorization Framework", "url": "https://www.rfc-editor.org/rfc/rfc6749", "kind": "reference", "date": "2012", "note": "인가 코드·클라이언트 자격 증명 등 권한 위임 흐름" },
+    { "n": 21, "title": "RFC 7636 · Proof Key for Code Exchange (PKCE)", "url": "https://www.rfc-editor.org/rfc/rfc7636", "kind": "reference", "date": "2015", "note": "code_verifier → S256 code_challenge, 부록 B 예시 값" },
+    { "n": 22, "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security", "url": "https://www.rfc-editor.org/rfc/rfc9700", "kind": "reference", "date": "2025-01", "note": "PKCE 권장, 암시적 흐름 사용 중단 권고" },
+    { "n": 23, "title": "OpenID Connect Core 1.0", "url": "https://openid.net/specs/openid-connect-core-1_0.html", "kind": "reference", "note": "OAuth 2.0 위의 신원 층(ID 토큰)" },
+    { "n": 24, "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)", "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final", "kind": "reference", "note": "속성 기반 접근 제어 정의와 구성" },
+    { "n": 25, "title": "Zanzibar: Google's Consistent, Global Authorization System", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "kind": "reference", "date": "2019", "note": "관계 튜플 기반 권한(ReBAC), 대규모 판정과 일관성" },
+    { "n": 26, "title": "OWASP API Security Top 10 (2023)", "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/", "kind": "reference", "date": "2023", "note": "객체 단위 권한 검사 실패, 인증 실패, 자원 소비 제한 없음 등" },
+    { "n": 27, "title": "OWASP Authorization Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "kind": "reference", "note": "거부 기본값, 모든 요청에서 권한 검사, 최소 권한" },
+    { "n": 28, "title": "Cedar Policy Language Reference Guide", "url": "https://docs.cedarpolicy.com/", "kind": "reference", "note": "permit·forbid·when 정책 언어" },
+    { "n": 29, "title": "Design Docs at Google (Malte Ubl)", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "목표·비목표·대안·맞바꿈을 적는 설계 문서" },
+    { "n": 30, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "date": "2021", "note": "매니저가 아닌 기술 리더의 일" },
+    { "n": 31, "title": "React 공식 문서 · Learn React", "url": "https://react.dev/learn", "kind": "reference", "note": "컴포넌트·상태" },
+    { "n": 32, "title": "TypeScript Handbook", "url": "https://www.typescriptlang.org/docs/handbook/intro.html", "kind": "reference", "note": "JavaScript 에 타입" }
+  ]
+}
