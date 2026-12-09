@@ -1,0 +1,1225 @@
+{
+ "id": "coupang-data-governance-ops-senior-us",
+ "company": "쿠팡",
+ "role": "Senior Enterprise Data Governance Operations Engineer (데이터 보존·수명 관리 운영)",
+ "team": "Data Governance Operations · 인프라 엔지니어링·GRC·법무·개인정보와 협업 (미국 마운틴뷰·시애틀)",
+ "jobs": [
+  "ats-greenhouse:coupang:8416347"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "회사 안 메일·클라우드·SaaS·사내 앱에 쌓이는 자료에 **얼마나 오래 두고 언제 지우나**(보존·수명 관리) 규칙을 실제 설정으로 걸고, 그 설정이 지금도 맞는지 자동으로 확인하고, 감사 때 낼 증거를 남기는 일입니다.[1] 규칙은 법무·개인정보·GRC 가 정하고, 이 자리는 그것을 **기계가 지키게** 합니다.[1]",
+  "env": "Microsoft 365·Azure·AWS·Google Cloud 위에서 Python·PowerShell 로 자동화합니다.[1] 같은 기능의 '만드는 쪽' 선임 공고와 싱가포르 공고가 함께 열려 있고[2][3], 2025년 대규모 개인정보 유출 뒤 정부 조사·과징금이 이어진 시기입니다.[5][6]",
+  "oneline": "'7년 뒤 지운다'를 여러 플랫폼에서 **틀림없이, 소송 자료는 빼고** 돌리고 증거를 남기는 운영 엔지니어. 앱 개발보다 관리자 권한·스크립트·감사 대응이 중심인 경력 4년 이상 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "The ideal candidate combines strong infrastructure and platform engineering experience with an understanding of data lifecycle management, regulatory requirements, and operational risk.",
+   "short": "인프라·플랫폼 엔지니어 경력에 '데이터 수명·규제·운영 위험' 감각을 겹친 사람을 찾는다는 뜻.",
+   "why": "공고가 그린 '이상적인 지원자'입니다 — 인프라·플랫폼 엔지니어링 경력에 데이터 수명 관리(만들 때부터 지울 때까지)·규제 요건·운영 위험 이해를 더한 사람입니다.[1] 같은 기능의 미국 선임 공고가 '만드는 쪽'(플랫폼)이라면, 이 공고는 제목부터 **운영(Operations)** 입니다.[1][2]",
+   "actually": {
+    "intro": "세 가지가 각각 이런 뜻입니다.",
+    "items": [
+     "**인프라·플랫폼 경력** — 메일·클라우드·저장소에 관리자 권한으로 설정을 걸어 본 손. {추론}",
+     "**데이터 수명 관리** — 보존·보관·삭제·보류가 겹칠 때 무엇이 이기는지 아는 머리.[7][10]",
+     "**규제·운영 위험** — 잘못 지우면(증거 훼손) 또는 너무 오래 두면(유출 피해) 무엇이 문제인지 아는 감각.[16][20] {추론}"
+    ]
+   },
+   "how_far": "셋을 다 깊게 가진 사람은 드뭅니다 — 인프라 경력이 바탕이고, 수명 관리·규제는 이 풀이의 개념 정도를 설명할 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    10,
+    16,
+    20
+   ],
+   "study": [
+    "ms-retention",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "This is a hands-on engineering role focused on developing scalable, automated, and auditable operational controls.",
+   "short": "정책 문서를 쓰는 자리가 아니라 직접 만들고 돌리는 자리 — 커져도 돌고, 자동이고, 증거가 남게.",
+   "why": "공고는 이 자리를 **손으로 직접 만드는(hands-on)** 엔지니어링 자리라고 못 박았습니다.[1] 거버넌스 자리는 흔히 정책·감사 문서 쪽으로 기우는데, 여기서는 통제를 실제로 돌아가는 장치로 만드는 쪽입니다. {추론}",
+   "actually": {
+    "items": [
+     "**scalable(규모)** — 메일함·사이트·버킷이 늘어도 손으로가 아니라 같은 방식으로 돈다. {추론}",
+     "**automated(자동화)** — 설정 표준화·표류 탐지·준수 확인을 스크립트로 돌린다.[1]",
+     "**auditable(감사 가능)** — 무엇을 언제 왜 지웠는지 처분 기록과 증거를 낼 수 있다.[9]",
+     "**operational controls(운영 통제)** — 정책 문서가 아니라 실제로 도는 설정·작업·점검이 통제다. {추론}"
+    ]
+   },
+   "how_far": "설정 화면만 만져 본 경험으로는 모자랍니다. 설정을 스크립트로 걸고, 결과를 모아 '지켜지고 있다'를 숫자로 보인 경험이 출발선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    9
+   ],
+   "study": [
+    "ms-retention",
+    "m365dsc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "What You Will Need",
+   "short": "요건 제목처럼 보이지만, 이 공고에선 이 제목 밑에 실제 할 일(업무) 목록이 온다.",
+   "why": "공고는 'What You Will Do'(할 일) 밑에 소개 문단을 두고, 'What You Will Need'(필요한 것) 제목 밑에 'Design, implement…' 로 시작하는 업무 문장을 늘어놓았습니다. 자격요건은 그 뒤 'Basic Qualifications' 에 따로 있습니다.[1] 같은 기능의 미국·싱가포르 공고도 같은 틀입니다.[2][3]",
+   "actually": {
+    "items": [
+     "**바로 아래 11줄** — 동사로 시작하는 업무(설계·번역·협업·자동화·표준·조율·보류·빈틈·감시·지도·개선). 이 풀이에서는 주요업무로 묶었다.[1]",
+     "**그다음 8줄** — 학위·경력 4년 이상 같은 자격요건.[1]",
+     "**그 뒤 7줄** — Microsoft 365·Purview·법적 보존·개인정보 법 같은 우대사항.[1]"
+    ]
+   },
+   "how_far": "따로 준비할 것은 없습니다 — 읽는 순서만 바로잡으면 됩니다. 지원서에는 아래 업무 문장의 동사에 맞춘 경험을 적는 편이 맞습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, implement, and maintain enterprise data retention and lifecycle management controls across infrastructure, cloud, SaaS, and application platforms.",
+   "short": "메일·클라우드·SaaS·사내 앱마다 '얼마나 두고 언제 지우나'를 실제 설정으로 걸고 유지하는 일.",
+   "why": "직원과 서비스가 만드는 자료는 한 곳에 있지 않고, 플랫폼마다 보존 기능이 다르게 생겼습니다. Microsoft 365 는 위치에 거는 **보존 정책**과 항목에 붙는 **보존 라벨**이 있고[7], Google 은 Vault 의 **보존 규칙**과 **보류**[10], AWS S3 는 버킷의 **수명 주기 규칙**(옮기기·만료)[21]과 **객체 잠금**[20], Azure 저장소는 **변경 불가 보존 정책**[22]이 있습니다. 공고가 대상을 인프라·클라우드·SaaS·애플리케이션 네 갈래로 적은 이유입니다.[1]",
+   "actually": {
+    "intro": "같은 규칙 '재무 기록은 7년'이 플랫폼마다 이렇게 바뀝니다.",
+    "items": [
+     "**Microsoft 365** — 메일함·SharePoint·OneDrive·Teams 에 보존 정책, 문서마다 보존 라벨. 지운 파일도 기간이 남았으면 보존 보관함에 사본이 남는다.[7]",
+     "**Google Workspace** — Vault 에서 조직 단위·공유 드라이브별 보존 규칙. 개별 계정엔 규칙 대신 보류만.[10]",
+     "**AWS S3** — 수명 주기 규칙의 만료(expiration)로 지우고, 지우면 안 되는 기간은 객체 잠금으로 막는다.[20][21]",
+     "**Azure Blob** — 시간 기준 보존 정책(1일~146,000일). 잠근 정책은 기간을 늘리기만 할 수 있다.[22]",
+     "**사내 애플리케이션** — 보존 기능이 없으면 앱 담당자와 삭제 작업(배치)을 따로 만든다. {추론}"
+    ]
+   },
+   "how_far": "몇 년을 둘지는 이 자리가 정하지 않습니다 — 공고는 '승인된(approved)' 요건을 옮긴다고 적었습니다.[1] 최소선은 플랫폼 서너 곳에서 같은 규칙이 어떻게 다르게 걸리고 어디서 빈틈이 생기는지 설명하는 것입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    10,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "ms-retention",
+    "vault-retention",
+    "s3-lifecycle",
+    "azure-immutable"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate approved retention requirements into enforceable technical configurations and operational procedures.",
+   "short": "'고객 문의 기록은 3년' 같은 승인된 문장을 실제 설정값과 운영 절차로 바꾸는 일.",
+   "why": "보존 요건은 법과 사업 필요에서 나옵니다. GDPR 은 '목적에 필요한 동안만'을 원칙으로 두고[16], 캘리포니아 소비자 개인정보법(CCPA)은 소비자에게 삭제를 요구할 권리를 줍니다.[18] 법은 대개 정확한 날 수를 주지 않아서, 회사가 정한 기간을 도구 설정으로 옮기는 사람이 필요합니다.[17] {추론}",
+   "actually": {
+    "items": [
+     "**기간과 시작 기준** — 만든 날·마지막 수정일·라벨 붙은 날·사건 발생일 중 무엇부터 세나.[7]",
+     "**끝나면 무엇을** — 바로 삭제, 검토 뒤 삭제(처분 검토), 아무것도 안 함.[9]",
+     "**되돌리기 어려운 설정 구분** — S3 준수(compliance) 모드는 루트 계정도 기간을 못 줄이고, Azure 잠근 정책은 기간을 늘리기만 된다. 잘못 걸면 못 고친다.[20][22]",
+     "**운영 절차** — 예외 신청·법적 보존 확인·잘못 지웠을 때 복구 순서를 문서로.[1]"
+    ]
+   },
+   "how_far": "요건이 모호하면('3년'이 만든 날부터인지 계약 종료일부터인지) 그대로 옮기지 않고 되묻는 것까지가 이 일입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    9,
+    16,
+    17,
+    18,
+    20,
+    22
+   ],
+   "study": [
+    "ms-retention",
+    "s3-object-lock",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with GRC, Legal, and Privacy to ensure retention implementations align with approved policies and applicable obligations.",
+   "short": "법무·개인정보·GRC 가 정한 정책과 실제 구현이 같은 뜻인지 함께 맞춰 가는 일.",
+   "why": "규칙을 정하는 쪽(법무·개인정보·GRC — 거버넌스·위험·준법)과 시스템을 가진 쪽(인프라·앱 담당자)이 다릅니다. 공고 소개 문단도 인프라 엔지니어링·GRC·법무·개인정보·애플리케이션 담당자와 가깝게 일한다고 적었습니다.[1] 같은 회사 IAM 공고는 SOX·SOC2·ISO 27001 같은 기준을 기술 통제로 옮기는 일을 적었습니다.[4]",
+   "actually": {
+    "intro": "상대마다 묻고 받는 것이 다릅니다.",
+    "items": [
+     "**GRC** — 어느 통제 항목을 지키는지, 감사 때 어떤 증거를 낼지 맞춘다.[4]",
+     "**법무** — 소송 보류가 걸린 자료가 무엇이고 언제 풀리는지 받는다.[12]",
+     "**개인정보** — '삭제'가 완전 삭제인지, 알아볼 수 없게 만드는 것으로 되는지 묻는다.[16][17] {추론}"
+    ]
+   },
+   "how_far": "법 해석은 하지 않습니다. 기술적으로 되는 것·안 되는 것·비용을 정확히 알려 결정을 돕는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    12,
+    16,
+    17
+   ],
+   "study": [
+    "ico-storage",
+    "ccpa-ag"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop automation to standardize retention configurations, detect policy drift, and validate ongoing compliance.",
+   "short": "보존 설정을 표준 틀로 찍어 내고, 누가 바꾸면 알아채고(표류 탐지), 지켜지는지 계속 확인하는 자동화.",
+   "why": "관리자가 화면에서 기간 하나를 바꾸면 승인된 규칙과 실제가 어긋납니다(설정 표류). Microsoft365DSC 는 테넌트 설정을 코드로 적어 두고 기본 15분마다 실제와 비교해 기록·알림·되돌리기를 합니다.[11] AWS 에서는 Config 규칙이 '바라는 설정'을 적어 두고 자원 설정을 평가합니다.[23]",
+   "actually": {
+    "items": [
+     "**표준 틀** — 규칙 한 줄을 플랫폼별 설정 이름으로 펼치는 등록부(아래 예).",
+     "**표류 탐지** — 등록부와 각 플랫폼 API 가 돌려준 실제 값을 매일 대조한다.[11][23]",
+     "**배포 상태 확인** — Purview 보존 정책은 배포가 실패해도 조용히 멈춰 있을 수 있어, 정책 배포 상세를 함께 읽어야 정확하다.[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "승인된 규칙을 플랫폼별로 펼쳐 대조 (가상 데이터, 직접 돌린 출력)",
+     "body": "재무 기록 7년 규칙이 S3 에서만 5년으로 줄어 있고, 채팅 1년 규칙은 Slack 에 아예 걸려 있지 않은 상황입니다.",
+     "lang": "python",
+     "code": "# 등록부(승인된 규칙) 한 줄을 플랫폼마다 다른 설정 이름으로 펼치고, 실제 설정과 비교한다\nregistry = {\"finance-records\": 7 * 365, \"chat-messages\": 365}\nmapping = {  # 규칙 → (플랫폼, 설정 이름)\n    \"finance-records\": [(\"m365\", \"label:finance-7y\"), (\"aws-s3\", \"bucket:fin-archive\"), (\"gws\", \"vault:finance-ou\")],\n    \"chat-messages\":   [(\"m365\", \"policy:teams-chat-1y\"), (\"slack\", \"workspace:retention\")],\n}\nactual = {  # 각 플랫폼 API 로 읽어 온 값(일)이라고 치자\n    (\"m365\", \"label:finance-7y\"): 2555,\n    (\"aws-s3\", \"bucket:fin-archive\"): 1825,       # 누군가 5년으로 줄였다\n    (\"gws\", \"vault:finance-ou\"): 2555,\n    (\"m365\", \"policy:teams-chat-1y\"): 365,\n    # slack 은 설정이 아예 없다\n}\nfor rule, days in registry.items():\n    for plat, name in mapping[rule]:\n        got = actual.get((plat, name))\n        if got is None:\n            print(f\"{rule:16} {plat:7} 설정 없음\")\n        elif got != days:\n            print(f\"{rule:16} {plat:7} 표류 {days}일 → {got}일\")\n\n# finance-records  aws-s3  표류 2555일 → 1825일\n# chat-messages    slack   설정 없음"
+    }
+   ],
+   "how_far": "어긋남을 찾으면 자동으로 되돌릴지, 사람에게 물을지를 정책마다 정해 둡니다 — 기간을 줄이는 쪽(삭제가 늘어나는 쪽)은 자동 되돌리기가 위험할 수 있습니다. {추론}",
+   "refs": [
+    11,
+    23,
+    24
+   ],
+   "study": [
+    "m365dsc",
+    "aws-config"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish technical standards for retention enforcement, deletion workflows, preservation controls, and operational validation.",
+   "short": "보존 집행·삭제 흐름·보존 묶기·운영 검증을 '이렇게 한다'는 기술 표준으로 세우는 일.",
+   "why": "삭제는 되돌리기 어렵습니다. Google 은 보류를 지우면 다른 규칙이 없는 자료가 즉시 지워질 수 있으니 작은 그룹으로 먼저 시험하라고 경고하고[10], Purview 처분 검토는 마지막 승인 뒤 15일 안에 영구 삭제합니다.[9] 팀마다 제각각 하면 사고가 납니다. {추론}",
+   "actually": {
+    "items": [
+     "**삭제 흐름** — 미리보기(모의 실행) → 검토·승인 → 실행 → 처분 기록. Purview 처분 검토는 최대 5단계까지 둘 수 있다.[8][9]",
+     "**보존 묶기(preservation)** — S3 객체 잠금의 법적 보존은 만료일이 없고 직접 풀 때까지 남는다.[20]",
+     "**운영 검증** — 표준마다 '무엇으로 지켜지는지 확인하나'를 같이 적는다. {추론}"
+    ]
+   },
+   "how_far": "표준 문서 하나와 그것을 실제 작업(스크립트·설정 틀)에 넣은 사례가 있으면 됩니다. {추론}",
+   "refs": [
+    8,
+    9,
+    10,
+    20
+   ],
+   "study": [
+    "ms-disposition",
+    "s3-object-lock"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate implementation of retention changes across multiple technology platforms and business units.",
+   "short": "보존 규칙 하나를 바꿀 때 영향받는 여러 플랫폼·사업 부문을 순서대로 맞춰 바꾸는 일.",
+   "why": "보존 기간을 바꾸면 그 자료를 쓰는 모든 팀에 영향이 갑니다. 쿠팡은 쇼핑·로켓배송·쿠팡이츠·쿠팡플레이·쿠팡페이 같은 여러 사업을 가진 회사라[1] 같은 규칙이 여러 부문에 걸립니다. {추론}",
+   "actually": {
+    "items": [
+     "**영향 범위 찾기** — 등록부에서 그 규칙이 걸린 플랫폼·부서 목록을 뽑는다(앞 줄 예의 펼친 목록). {추론}",
+     "**단계적 적용** — 작은 범위부터 걸고 결과를 본 뒤 넓힌다. Google 도 작은 그룹 시험을 권한다.[10]",
+     "**시간차** — Purview 자동 라벨은 반영에 최대 7일, 보류는 걸리기까지 최대 24시간이라 일정에 넣는다.[8][12]"
+    ]
+   },
+   "how_far": "영향받는 팀을 미리 찾아 알리고, 변경 일정과 되돌리기 계획을 낸 경험 하나면 됩니다. {추론}",
+   "refs": [
+    1,
+    8,
+    10,
+    12
+   ],
+   "study": [
+    "vault-retention",
+    "ms-autolabel"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support legal hold and preservation requirements by implementing approved technical controls.",
+   "short": "소송·조사가 걸린 자료는 규칙이 '지워라'여도 못 지우게 묶는(법적 보존) 기술 장치를 거는 일.",
+   "why": "보류는 보존 규칙보다 셉니다 — Google Vault 에서 보류가 걸린 자료는 규칙이 지우라고 해도 남고[10], S3·Azure 의 법적 보존도 직접 풀 때까지 지워지지 않습니다.[20][22] 쿠팡은 2025년 대규모 유출 뒤 정부 조사와 과징금을 겪었습니다.[5][6] 보존 요구가 실제로 있는 회사입니다. {추론}",
+   "actually": {
+    "items": [
+     "**Microsoft** — eDiscovery 보류는 위치 전체 무기한 또는 검색식에 맞는 것만. 걸리기까지 최대 24시간.[12]",
+     "**AWS S3** — 객체 잠금의 법적 보존은 만료일이 없고 권한 있는 사람이 풀 때까지 남는다.[20]",
+     "**Azure Blob** — 법적 보존은 명시적으로 풀 때까지 자료를 지킨다.[22]",
+     "**삭제 작업에서 빼기** — 자동 삭제 후보에서 보류 대상을 반드시 빼고, 뺀 기록을 남긴다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "삭제 후보에서 보류 대상 빼기 (가상 데이터, 직접 돌린 출력)",
+     "body": "보류 대상이 하나라도 삭제 목록에 섞이면 작업을 멈추게 assert 를 걸었습니다.",
+     "lang": "python",
+     "code": "# 삭제 후보에서 법적 보존(legal hold) 대상을 반드시 빼고, 빠진 것을 따로 남긴다\ncandidates = [\"mail/kim/2017\", \"mail/lee/2017\", \"drive/sales/2016\", \"drive/legal/2016\"]\nholds = {\"mail/lee/2017\": \"소송-2026-014\", \"drive/legal/2016\": \"조사-2025-003\"}\nto_delete = [c for c in candidates if c not in holds]\nskipped = {c: holds[c] for c in candidates if c in holds}\nassert not set(to_delete) & set(holds)          # 보류 대상이 하나라도 섞이면 멈춘다\nprint(\"삭제:\", to_delete)\nprint(\"보류로 제외:\", skipped)\n\n# 삭제: ['mail/kim/2017', 'drive/sales/2016']\n# 보류로 제외: {'mail/lee/2017': '소송-2026-014', 'drive/legal/2016': '조사-2025-003'}"
+    }
+   ],
+   "how_far": "누구를 어디까지 묶을지는 법무가 정합니다. 엔지니어는 **걸렸는지 확인하고, 보류 중인 자료가 자동 삭제에서 확실히 빠지는지** 증명하는 데까지입니다.[1][12] {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    10,
+    12,
+    20,
+    22
+   ],
+   "study": [
+    "ms-ediscovery-hold",
+    "s3-object-lock",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and remediate gaps in retention enforcement, configuration management, and lifecycle processing.",
+   "short": "규칙이 안 걸린 곳·설정이 틀린 곳·삭제가 실패한 곳을 찾아 고치는 일.",
+   "why": "보존 규칙은 '지켜야 할 최소 기간'만이 아니라 '그 이상 두지 말라'이기도 합니다 — 영국 감독기관은 기간을 정하고 주기적으로 검토하라고 안내합니다.[17] 공고는 빈틈을 집행·설정 관리·수명 처리 셋으로 나눠 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**집행 빈틈** — 보존이 안 걸린 새 사이트·공유 드라이브·버킷. {추론}",
+     "**설정 빈틈** — 등록부와 다른 값(앞의 표류 탐지).[11]",
+     "**수명 처리 빈틈** — 기한이 지났는데 안 지워진 것. 보류 때문인지, 권한·잠금 때문인지 가른다.[7]",
+     "**정책 배포 오류** — Purview 정책 상태가 오류면 재배포한다.[8]"
+    ]
+   },
+   "how_far": "찾은 빈틈을 위험 순으로 줄 세우고, 원인(설정 누락·제품 한계·절차 누락)별로 고친 기록을 남기는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    11,
+    17
+   ],
+   "study": [
+    "ms-retention",
+    "m365dsc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop monitoring, reporting, and evidence collection capabilities to support compliance reviews and internal audits.",
+   "short": "보존이 지켜지는지 매일 보는 감시와, 감사 때 바로 낼 수 있는 보고·증거를 쌓는 장치를 만드는 일.",
+   "why": "감사인은 '설정했다'는 말이 아니라 증거를 봅니다. Purview 는 기록으로 표시된 항목이 지워지면 '처분된 기록'으로 남기고, 그러려면 감사 로그를 미리 켜 둬야 합니다.[9] 쿠팡은 ISO 27001·ISMS-P 같은 인증을 유지하는 회사라 이런 기록이 인증 심사에도 쓰입니다.[15] {추론}",
+   "actually": {
+    "items": [
+     "**감시** — 정책 배포 상태·삭제 실패·표류·과다 보존 건수를 매일 모은다.[11][24]",
+     "**보고** — 경영진용 추세 한 장과 담당자용 할 일 목록을 나눈다. {추론}",
+     "**증거** — 통제 이름·확인 시각·방법·결과·그때 설정의 지문(해시)을 한 건으로 남긴다(아래 예). 나중에 설정이 바뀌어도 그때 무엇을 봤는지 증명된다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "감사 증거 한 건 만들기 (가상 데이터, 직접 돌린 출력)",
+     "body": "설정 스냅숏을 정렬된 JSON 으로 만들어 SHA-256 지문을 붙입니다. 같은 설정이면 언제 다시 계산해도 같은 지문이 나옵니다.",
+     "lang": "python",
+     "code": "import hashlib, json\nfrom datetime import datetime, timezone\n# 감사 증거 한 건: 무엇을 언제 어떤 방법으로 확인했고, 그때 설정이 무엇이었나\nsnapshot = {\"bucket\": \"fin-archive\", \"lifecycle_expiration_days\": 2555, \"object_lock\": \"COMPLIANCE\"}\nraw = json.dumps(snapshot, sort_keys=True).encode()\nevidence = {\n    \"control\": \"RET-03 재무 기록 7년 보존\",\n    \"checked_at\": datetime(2026, 12, 10, 9, 0, tzinfo=timezone.utc).isoformat(),\n    \"method\": \"S3 API 로 수명 주기 설정 조회\",\n    \"result\": \"pass\" if snapshot[\"lifecycle_expiration_days\"] == 2555 else \"fail\",\n    \"snapshot_sha256\": hashlib.sha256(raw).hexdigest()[:16],\n}\nprint(json.dumps(evidence, ensure_ascii=False, indent=1))\n\n# {\n#  \"control\": \"RET-03 재무 기록 7년 보존\",\n#  \"checked_at\": \"2026-12-10T09:00:00+00:00\",\n#  \"method\": \"S3 API 로 수명 주기 설정 조회\",\n#  \"result\": \"pass\",\n#  \"snapshot_sha256\": \"d38f649cdc3d0656\"\n# }"
+    }
+   ],
+   "how_far": "통제마다 '무엇으로 확인했고 결과가 어디 남았나'를 감사인이 따라올 수 있게 남기는 데까지입니다. {추론}",
+   "refs": [
+    9,
+    11,
+    15,
+    24
+   ],
+   "study": [
+    "ms-disposition",
+    "aws-config"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide technical guidance to operations engineers and platform teams on data governance implementation.",
+   "short": "운영 엔지니어·플랫폼 팀이 거버넌스 설정을 같은 방식으로 하도록 기술 지침을 주는 일.",
+   "why": "보존 설정은 이 자리 혼자 다 걸 수 없습니다 — 각 플랫폼은 그 팀이 운영합니다. 같은 기능의 '만드는 쪽' 선임 공고가 따로 열려 있어[2], 이 자리는 만든 장치를 여러 팀이 실제로 쓰게 하는 쪽에 무게가 있다고 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**작업 문서(런북)** — 예외 처리·보류 확인·삭제 실패 대응을 누가 해도 같게. {추론}",
+     "**설정 틀 나눠 주기** — 새 버킷·새 사이트를 만들 때 보존 설정이 기본으로 들어간 틀(코드)을 쓰게 한다.[11] {추론}",
+     "**질문 받기** — '이 데이터는 몇 년?'이 오면 등록부를 가리키게 한다. {추론}"
+    ]
+   },
+   "how_far": "Senior 개인 기여자 자리라 팀을 맡는 관리자보다는 **기술로 이끄는 사람** 쪽입니다. {추론}",
+   "refs": [
+    2,
+    11
+   ],
+   "study": [
+    "m365dsc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive continuous improvement in operational efficiency, reliability, and control effectiveness.",
+   "short": "손일을 줄이고, 통제가 덜 깨지고 더 효과 있게 계속 고쳐 가는 일.",
+   "why": "공고 마지막 업무 줄입니다.[1] 같은 기능의 싱가포르 공고는 성공 기준으로 '수작업 거버넌스가 자동화로 줄었다', '운영이 믿을 만하고 되풀이 가능하다'를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**효율** — 반복 요청을 신청서 → 자동 처리(ServiceNow 같은 업무 흐름)로 바꾼다.[14] {추론}",
+     "**신뢰성** — 삭제 실패·표류 건수가 줄었는지 주별로 본다. {추론}",
+     "**통제 효과** — '걸려 있다'가 아니라 '실제로 지워졌다'를 시험으로 확인한다 — 시험용 위치에 기한 지난 가짜 문서를 두고 정해진 날 뒤에 사라졌는지 본다. {추론}"
+    ]
+   },
+   "how_far": "개선 하나를 숫자(전·후)로 말할 수 있으면 됩니다 — 예: 예외 처리 평균 일수, 라벨 없는 비율. {추론}",
+   "refs": [
+    1,
+    3,
+    14
+   ],
+   "study": [
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Information Systems, Engineering, or equivalent practical experience.",
+   "short": "컴퓨터공학·정보시스템·공학 학사, 또는 그만한 실무 경력. 학위가 없어도 경력으로 대신된다.",
+   "why": "공고가 '또는 그에 맞는 실무 경험'을 같이 적어, 학위보다 아래 경력 요건이 실제 기준입니다.[1]",
+   "how_far": "학위가 없다면 아래 줄들(인프라 관리·자동화·보존 기술)을 실제 사례로 보여 주는 것이 대신입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years of experience in infrastructure engineering, platform operations, systems engineering, or related technical disciplines.",
+   "short": "인프라·플랫폼 운영·시스템 엔지니어링 경력 4년 이상. 데이터 거버넌스만 4년일 필요는 없다.",
+   "why": "'관련 기술 분야'까지 넓게 열어 두었습니다.[1] 같은 기능의 싱가포르 공고는 7년 이상, 미국 '만드는 쪽' 선임 공고는 이 공고와 같은 4년 이상입니다.[2][3]",
+   "how_far": "M365·클라우드 관리자, 시스템 엔지니어, 인프라 자동화 경력이 모두 들어갑니다. 그중 보존·백업·삭제를 다뤄 본 일을 앞에 내세우면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience administering enterprise infrastructure, cloud platforms, or large-scale SaaS environments.",
+   "short": "회사 인프라·클라우드·대규모 SaaS 를 관리자 권한으로 운영해 본 경험.",
+   "why": "보존 설정은 대부분 관리자 권한이 있어야 걸 수 있습니다 — 예를 들어 Vault 에서 보류를 걸려면 보류 관리 권한과 사건 접근이 필요하고[10], 보존 정책 상태 조회는 보안·준법 PowerShell 에서만 됩니다.[24]",
+   "how_far": "관리한 사용자·사이트·계정 수와 대규모 변경을 안전하게 퍼뜨린 방법을 말할 수 있는 정도입니다. {추론}",
+   "refs": [
+    10,
+    24
+   ],
+   "study": [
+    "sc401",
+    "toelle-m365"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong scripting or automation experience using Python, PowerShell, or similar technologies.",
+   "short": "Python·PowerShell 같은 언어로 관리 작업을 스크립트로 자동화할 수 있어야 한다.",
+   "why": "Microsoft 365 보존 정책은 PowerShell 명령으로 조회·재배포하고[8][24], 설정 코드 도구 Microsoft365DSC 도 PowerShell 기반입니다.[11] 보존 라벨은 Microsoft Graph API 로도 읽고 바꿀 수 있습니다.[13] 클라우드 API 를 엮어 감시·보고를 만드는 데는 Python 이 흔합니다. {추론}",
+   "how_far": "큰 서비스를 짜는 수준이 아니라 **수만 건을 안전하게 처리하는 운영 스크립트**를 쓸 수 있으면 됩니다. 위 예시들 정도를 스스로 짜고 테스트하는 수준입니다. {추론}",
+   "level": {
+    "basic": "REST 호출 · JSON · 날짜 계산 · CSV 처리",
+    "work": "인증(앱 등록·토큰) · 페이지 넘기며 대량 조회 · 재시도·속도 제한 · 로그 남기기",
+    "team": "멱등성(두 번 돌려도 결과가 같게) · 미리보기 모드 · 보류 제외·삭제 한도 같은 안전장치를 코드에 넣기"
+   },
+   "refs": [
+    8,
+    11,
+    13,
+    24
+   ],
+   "study": [
+    "m365dsc",
+    "graph-records"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience implementing configuration management, policy enforcement, or automated compliance validation.",
+   "short": "설정을 코드로 관리하고, 정책을 자동으로 강제하고, 준수를 자동 검증해 본 경험.",
+   "why": "업무의 '설정 표준화·표류 탐지·준수 확인'을 해 본 사람을 찾는 줄입니다.[1] 도구는 Microsoft365DSC[11]·AWS Config 규칙[23]·OPA(정책을 코드로 적는 도구)[25]처럼 여럿입니다.",
+   "how_far": "도구는 무엇이든 '원하는 상태를 코드로 적고 실제와 비교'해 본 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    11,
+    23,
+    25
+   ],
+   "study": [
+    "m365dsc",
+    "aws-config",
+    "opa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Working knowledge of data retention, deletion, backup, archival, and lifecycle management technologies.",
+   "short": "보존·삭제·백업·보관(아카이브)·수명 관리 기술이 각각 무엇을 하는지 아는 것.",
+   "why": "다섯 낱말은 비슷해 보여도 충돌합니다. Purview 에서는 보존이 삭제를 이기고[7], 보류는 보존 규칙을 이깁니다.[10] 백업에 남은 사본도 '지웠다'의 범위에 들어가는지 정해야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**보존** — 최소 얼마 동안 두기.[7]",
+     "**삭제** — 기간이 끝나면 지우기. S3 는 만료된 객체를 대신 지운다.[21]",
+     "**백업** — 사고 때 되살리려는 사본. 원본을 지워도 백업에는 남을 수 있다. {추론}",
+     "**보관(아카이브)** — 싼 저장소로 옮기기. S3 수명 주기의 '옮기기(transition)'.[21]",
+     "**수명 관리** — 위 넷을 만들 때부터 지울 때까지 한 흐름으로 묶은 것. {추론}"
+    ]
+   },
+   "how_far": "'실무 지식(working knowledge)' 수준입니다 — 한 자료에 다섯이 겹쳤을 때 결과를 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    7,
+    10,
+    21
+   ],
+   "study": [
+    "ms-retention",
+    "s3-lifecycle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience coordinating technical changes across multiple engineering and operational teams.",
+   "short": "여러 엔지니어링·운영 팀에 걸친 기술 변경을 조율해 본 경험.",
+   "why": "업무 줄의 '여러 플랫폼·사업 부문에 걸친 보존 변경 조율'을 해 본 적이 있는지 묻습니다.[1]",
+   "how_far": "변경 공지·일정·되돌리기 계획을 내고 여러 팀을 끝까지 따라가 닫아 본 사례 하나면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong troubleshooting, documentation, and problem-solving skills.",
+   "short": "문제를 끝까지 파고, 남이 따라 할 수 있게 문서로 남기는 능력.",
+   "why": "이 일의 결과물 상당수가 감사인과 다른 팀이 읽는 문서입니다 — 공고는 감사 가능한(auditable) 통제와 운영 절차를 업무로 적었습니다.[1]",
+   "how_far": "법무·감사처럼 엔지니어가 아닌 사람에게 '왜 이 파일이 안 지워졌나'를 설명할 수 있는 수준입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Microsoft 365, Azure, AWS, Google Cloud, or enterprise data platforms.",
+   "short": "Microsoft 365·Azure·AWS·Google Cloud 같은 플랫폼을 다뤄 본 경험 — 보존을 걸 대상이라서.",
+   "why": "업무 첫 줄의 '인프라·클라우드·SaaS' 가 실제로 이 플랫폼들입니다.[1] 공고의 기술 태그에도 AWS·Azure·Python 이 붙어 있습니다.[1]",
+   "how_far": "모두 깊게 알 필요는 없습니다 — 플랫폼마다 보존·삭제·보류가 어느 기능에 있는지 아는 정도면 됩니다.[7][20][22] {추론}",
+   "refs": [
+    1,
+    7,
+    20,
+    22
+   ],
+   "study": [
+    "s3-object-lock",
+    "azure-immutable",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Microsoft Purview or comparable data lifecycle and governance technologies.",
+   "short": "Microsoft Purview 나 비슷한 데이터 수명·거버넌스 제품을 알면 좋다.",
+   "why": "Microsoft 365 의 보존·분류·라벨은 Purview 에 모여 있습니다.[7] 같은 기능의 미국·싱가포르 공고는 Purview 를 업무·자격요건에 직접 적었습니다.[2][3] Microsoft 는 Purview 관리자 역할을 SC-401 시험으로 정의해 두었습니다.[26]",
+   "how_far": "'알고 있다(familiarity)' 수준이라 시험용 테넌트에서 보존 라벨·자동 적용·처분 검토를 한 번씩 걸어 본 정도면 됩니다. {추론}",
+   "refs": [
+    2,
+    3,
+    7,
+    26
+   ],
+   "study": [
+    "sc401",
+    "ms-retention",
+    "ms-autolabel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with legal hold, eDiscovery, retention labels, and information lifecycle management.",
+   "short": "법적 보존·전자 증거 찾기(eDiscovery)·보존 라벨·정보 수명 관리를 다뤄 본 경험.",
+   "why": "업무 줄의 법적 보존 지원을 실제로 해 본 사람을 우대합니다.[1] Microsoft 는 옛 eDiscovery 화면을 2025-08-31 에 모두 내려, 최신 화면을 아는 사람이 실수가 적습니다.[12]",
+   "actually": {
+    "items": [
+     "**보류** — 위치 전체 또는 검색식으로 묶기.[12]",
+     "**eDiscovery** — 사건에 맞는 자료를 찾아 넘기기.[12]",
+     "**보존 라벨** — 문서마다 기간을 붙이기, 자동 적용 가능.[8]"
+    ]
+   },
+   "how_far": "보류를 걸고, 걸린 것을 확인하고, 사건이 끝나 풀 때 자료가 바로 지워질 수 있음을 알고 대비해 본 경험입니다.[10] {추론}",
+   "refs": [
+    1,
+    8,
+    10,
+    12
+   ],
+   "study": [
+    "ms-ediscovery-hold",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with privacy and data protection frameworks, including GDPR, CCPA/CPRA, or other applicable requirements.",
+   "short": "GDPR·CCPA/CPRA 같은 개인정보 보호 규범을 알면 좋다 — 보존·삭제 요건이 여기서 나와서.",
+   "why": "GDPR 은 개인정보를 목적에 필요한 동안만 둘 것(저장 제한)을 원칙으로 둡니다.[16] 캘리포니아 CCPA 는 소비자에게 삭제를 요구할 권리를 주고[18], 시행 규칙은 캘리포니아 개인정보보호청(CPPA)이 냅니다.[19] 근무지가 미국 서부라 이 법이 가깝습니다. {추론}",
+   "how_far": "법률가 수준이 아니라 '이 법은 보존·삭제에 무엇을 요구하나'를 한 문장씩 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "ico-storage",
+    "ccpa-ag"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing infrastructure-as-code or policy-as-code solutions.",
+   "short": "인프라·정책을 코드로 적어 리뷰·배포·되돌리기를 하는 방식(IaC·정책 코드)을 해 본 경험.",
+   "why": "보존 설정을 코드로 두면 누가 언제 왜 바꿨는지 남고 실제와 비교할 수 있습니다.[11] OPA 는 판단을 프로그램 밖의 선언형 정책으로 빼서 입력에 결정을 돌려줍니다.[25]",
+   "actually": {
+    "items": [
+     "**설정 코드** — 테넌트·버킷 보존 설정을 코드 저장소에 두고 리뷰를 거쳐 배포한다.[11]",
+     "**정책 코드** — '보존 기간을 줄이는 변경은 승인자 두 명' 같은 규칙으로 변경 요청을 자동 심사한다.[25] {추론}"
+    ]
+   },
+   "how_far": "코드 리뷰를 거쳐 설정이 바뀌는 흐름을 한 번 만들어 본 정도면 됩니다. {추론}",
+   "refs": [
+    11,
+    25
+   ],
+   "study": [
+    "m365dsc",
+    "opa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing automated control validation and operational compliance dashboards.",
+   "short": "통제가 제대로 도는지 자동으로 확인하고, 준법 대시보드를 만들어 본 경험.",
+   "why": "업무의 '감시·보고·증거 수집' 줄을 더 깊게 해 본 사람입니다.[1] AWS Config 규칙처럼 설정을 계속 평가해 준수 여부를 보여 주는 도구가 이 일의 보통 모양입니다.[23]",
+   "how_far": "통제 하나에 대해 '자동 시험 → 결과 저장 → 대시보드 → 감사 제출'이 이어지는 흐름을 만들어 봤으면 됩니다. {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "aws-config",
+    "ms-disposition"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting internal audit, risk management, or regulated enterprise environments.",
+   "short": "내부 감사·위험 관리 대응, 규제가 센 회사에서 일해 본 경험.",
+   "why": "쿠팡은 미국 상장사로 정보보안 인증을 유지하고[15], 2025년 유출 뒤 정부 조사·과징금과 정보보호 자문위원회 출범이 이어졌습니다.[5][6] 감사·규제 대응이 일상인 환경입니다. {추론}",
+   "how_far": "감사인 질문에 증거로 답해 본 경험, 감사 지적을 고쳐 닫아 본 경험 하나면 됩니다. {추론}",
+   "refs": [
+    5,
+    6,
+    15
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "'지웠다'는 결정 하나에도 증거를 남기고 싶어 하는 꼼꼼한 사람",
+   "클라우드·SaaS 관리자 일을 스크립트로 바꿔 온 사람[1]",
+   "법무·감사처럼 엔지니어가 아닌 사람과 일하는 게 괜찮은 사람[1]",
+   "여러 팀을 끝까지 따라가 변경을 닫는 일이 즐거운 사람[1]"
+  ],
+  "hard": [
+   "결과물이 화면·서비스가 아니라 설정·통제·증거라 성과가 잘 안 보인다 {추론}",
+   "삭제·준수 모드처럼 되돌릴 수 없는 설정이 있고, 보류를 놓치면 법적 문제가 된다[20][12]",
+   "다른 팀이 가진 플랫폼에 설정을 걸어야 해서 조율이 일의 큰 몫이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 '재무 기록 7년' 규칙을 Microsoft 365 와 S3 에 각각 어떻게 걸겠어요?",
+   "a": "보존 라벨·정책과 수명 주기·객체 잠금.[7][20][21]"
+  },
+  {
+   "q": "누가 화면에서 보존 기간을 바꾼 걸 어떻게 알아채겠어요?",
+   "a": "등록부와 실제 설정의 표류 대조.[11][23]"
+  },
+  {
+   "q": "소송 보류를 풀었더니 자료가 바로 사라졌어요. 미리 무엇을 했어야 하나요?",
+   "a": "보류를 지우면 다른 규칙이 없는 자료는 즉시 지워질 수 있다.[10]"
+  },
+  {
+   "q": "S3 준수 모드로 잘못 건 10년 보존을 줄일 수 있나요?",
+   "a": "루트 계정도 못 줄인다 — 그래서 시험은 거버넌스 모드로.[20]"
+  },
+  {
+   "q": "감사인이 '지난 분기에 이 통제가 돌았다'는 증거를 달래요. 무엇을 내겠어요?",
+   "a": "확인 시각·방법·결과·설정 지문이 남은 증거 기록, 처분된 기록.[9]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Senior Enterprise Data Governance Operations Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416347",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "R0082130 · 마운틴뷰·시애틀(채용 페이지 표기는 시애틀) · 업무·요건·우대, 기본급 US$164,000~282,000, 연 보너스 0~20%, 복리후생, 전형"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Senior Enterprise Data Governance Platform Engineer (Mountain View · Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416336",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 기능의 '만드는 쪽' 미국 공고 — 경력 4년 이상, Purview·AvePoint·ServiceNow, 같은 기본급 범위"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Data Governance Platform Engineer (Digital Trust), Singapore",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416625",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 기능 싱가포르 공고 — 7년 이상, 성공 기준 여섯 줄"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Staff IAM Engineer (IAM Architecture & Governance), Seoul",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8172668",
+   "kind": "posting",
+   "note": "같은 회사 거버넌스 공고 — SOX·SOC2·ISO 27001 을 기술 통제로, 감사 증거"
+  },
+  {
+   "n": 5,
+   "title": "The Korea Times · Coupang launches information security committee after data leak",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260915/coupang-launches-information-security-committee-after-data-leak",
+   "kind": "news",
+   "date": "2026-09-15",
+   "note": "정보보호 자문위원회, 과징금"
+  },
+  {
+   "n": 6,
+   "title": "The Korea Times · Korean gov't confirms 33.67 mil. user records leaked in Coupang breach",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260210/korean-govt-confirms-3367-mil-user-records-leaked-in-coupang-breach",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "정부 조사 결과"
+  },
+  {
+   "n": 7,
+   "title": "Microsoft Learn · Learn about retention policies and retention labels",
+   "url": "https://learn.microsoft.com/en-us/purview/retention",
+   "kind": "reference",
+   "note": "보존 원칙(보존 > 삭제 등), 정책과 라벨, 보존 보관함"
+  },
+  {
+   "n": 8,
+   "title": "Microsoft Learn · Automatically apply a retention label to retain or delete content",
+   "url": "https://learn.microsoft.com/en-us/purview/apply-retention-labels-automatically",
+   "kind": "reference",
+   "note": "시뮬레이션, 반영 최대 7일, 정책 오류 재배포"
+  },
+  {
+   "n": 9,
+   "title": "Microsoft Learn · Disposition of content",
+   "url": "https://learn.microsoft.com/en-us/purview/disposition",
+   "kind": "reference",
+   "note": "처분 검토 최대 5단계, 승인 뒤 15일 안 영구 삭제, 처분된 기록, 감사 로그"
+  },
+  {
+   "n": 10,
+   "title": "Google Vault Help · Manage retention rules and holds",
+   "url": "https://support.google.com/vault/answer/3374023",
+   "kind": "reference",
+   "note": "보류 > 보존 규칙, 개별 계정엔 보류만, 보류 삭제 시 즉시 삭제 가능, 작은 그룹 시험"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft365DSC · Monitoring for Configuration Drifts",
+   "url": "https://microsoft.github.io/Microsoft365DSC/user-guide/get-started/monitoring-drifts",
+   "kind": "reference",
+   "note": "설정을 코드로, 기본 15분마다 표류 검사 → 기록·알림·되돌리기"
+  },
+  {
+   "n": 12,
+   "title": "Microsoft Learn · Create holds in eDiscovery",
+   "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+   "kind": "reference",
+   "note": "무기한·검색식 보류, 최대 24시간, 옛 eDiscovery 2025-08-31 종료"
+  },
+  {
+   "n": 13,
+   "title": "Microsoft Graph · Use the records management APIs",
+   "url": "https://learn.microsoft.com/en-us/graph/api/resources/security-recordsmanagement-overview",
+   "kind": "reference",
+   "note": "보존 라벨 API"
+  },
+  {
+   "n": 14,
+   "title": "ServiceNow Docs · Table API",
+   "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+   "kind": "reference",
+   "note": "레코드 생성·조회"
+  },
+  {
+   "n": 15,
+   "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리",
+   "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k",
+   "kind": "news",
+   "note": "10-K 정리 — ISO 27001·ISMS-P 등"
+  },
+  {
+   "n": 16,
+   "title": "GDPR Art. 5 · Principles relating to processing of personal data",
+   "url": "https://gdpr-info.eu/art-5-gdpr/",
+   "kind": "reference",
+   "note": "5조 1항 (e) 저장 제한"
+  },
+  {
+   "n": 17,
+   "title": "ICO · Principle (e): Storage limitation",
+   "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/",
+   "kind": "reference",
+   "note": "기간을 정하고 주기적으로 검토"
+  },
+  {
+   "n": 18,
+   "title": "California Department of Justice · California Consumer Privacy Act (CCPA)",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "kind": "reference",
+   "date": "2026-08-28",
+   "note": "소비자 권리 — 삭제 요구권(예외 있음)"
+  },
+  {
+   "n": 19,
+   "title": "California Privacy Protection Agency · Law & Regulations",
+   "url": "https://cppa.ca.gov/regulations/",
+   "kind": "reference",
+   "note": "CCPA 법·시행 규칙·Delete Act"
+  },
+  {
+   "n": 20,
+   "title": "AWS · Locking objects with Object Lock (Amazon S3)",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+   "kind": "reference",
+   "note": "거버넌스·준수 모드, 준수 모드는 루트도 못 줄임, 법적 보존은 만료 없음"
+  },
+  {
+   "n": 21,
+   "title": "AWS · Managing the lifecycle of objects (Amazon S3)",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+   "kind": "reference",
+   "note": "옮기기(transition)·만료(expiration)"
+  },
+  {
+   "n": 22,
+   "title": "Microsoft Learn · Immutable storage for blob data overview (Azure)",
+   "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+   "kind": "reference",
+   "note": "시간 기준 보존(1~146,000일)·법적 보존, 잠근 정책은 늘리기만"
+  },
+  {
+   "n": 23,
+   "title": "AWS Config · Evaluating Resources with AWS Config Rules",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html",
+   "kind": "reference",
+   "note": "바라는 설정을 규칙으로 적고 자원 설정을 평가"
+  },
+  {
+   "n": 24,
+   "title": "Microsoft Learn · Get-RetentionCompliancePolicy",
+   "url": "https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-retentioncompliancepolicy",
+   "kind": "reference",
+   "note": "보안·준법 PowerShell 전용, -DistributionDetail 없으면 배포 상태 값이 부정확"
+  },
+  {
+   "n": 25,
+   "title": "Open Policy Agent · Documentation",
+   "url": "https://www.openpolicyagent.org/docs",
+   "kind": "reference",
+   "note": "선언형 정책(Rego)"
+  },
+  {
+   "n": 26,
+   "title": "Microsoft Learn · Study guide for Exam SC-401",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 중위 보수"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "720 Olive Way, Suite 600, Seattle, WA 98101"
+  },
+  {
+   "n": 29,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043"
+  },
+  {
+   "n": 30,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  }
+ ],
+ "caveat": "쿠팡은 데이터 거버넌스 운영 팀의 내부 도구·보존 기간·구조를 공개하지 않았고, 이 팀의 발표 영상·기술 블로그 글도 찾지 못했습니다(받은 영상 없음). 업무 풀이는 이 공고[1]와 같은 기능의 미국·싱가포르 공고[2][3], 같은 회사 IAM 공고[4], 그리고 Microsoft·Google·AWS 공식 문서와 법·감독기관 안내로 \"보통 이런 일\"을 보인 것입니다. 제품 기능은 2026-12 에 읽은 문서 기준이라 바뀔 수 있고, 예제의 자료·기간·이름은 가상입니다.",
+ "resources": [
+  {
+   "id": "ms-retention",
+   "title": "보존 정책 및 보존 레이블에 대해 알아보기 (Learn about retention policies and retention labels)",
+   "by": "Microsoft Learn(한국어판 있음)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/purview/retention",
+   "why": "업무 첫 줄의 출발점. 정책과 라벨의 차이, 겹칠 때 무엇이 이기나, 지운 파일이 어디 남나."
+  },
+  {
+   "id": "ms-autolabel",
+   "title": "Automatically apply a retention label to retain or delete content",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/apply-retention-labels-automatically",
+   "why": "자동 라벨·모의 실행·반영 시간 — 변경을 여러 부문에 퍼뜨릴 때 일정 잡기."
+  },
+  {
+   "id": "ms-disposition",
+   "title": "Disposition of content",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/disposition",
+   "why": "삭제 전 검토와 처분 증거 — '삭제 흐름 표준'과 '감사 증거' 줄."
+  },
+  {
+   "id": "ms-ediscovery-hold",
+   "title": "Create holds in eDiscovery",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+   "why": "법적 보존 줄. 보류 종류·걸리는 시간. 옛 화면은 2025년에 없어져 최신 문서로 본다."
+  },
+  {
+   "id": "vault-retention",
+   "title": "Manage retention rules and holds (Google Vault)",
+   "by": "Google Workspace 관리자 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://support.google.com/vault/answer/3374023",
+   "why": "Google 쪽 보존 규칙과 보류. 보류를 지우면 즉시 삭제될 수 있다는 경고."
+  },
+  {
+   "id": "s3-lifecycle",
+   "title": "Managing the lifecycle of objects (Amazon S3)",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lifecycle-mgmt.html",
+   "why": "클라우드 쪽 보존·보관·삭제 — 옮기기와 만료 규칙으로 '몇 년 뒤 지운다'를 거는 법."
+  },
+  {
+   "id": "s3-object-lock",
+   "title": "Locking objects with Object Lock (Amazon S3)",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html",
+   "why": "지우면 안 되는 기간과 법적 보존을 클라우드에서 거는 법. 준수 모드가 되돌릴 수 없다는 점을 먼저 안다."
+  },
+  {
+   "id": "azure-immutable",
+   "title": "Immutable storage for blob data overview",
+   "by": "Microsoft Learn(Azure)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/azure/storage/blobs/immutable-storage-overview",
+   "why": "Azure 의 시간 기준 보존과 법적 보존, 잠근 정책과 안 잠근 정책의 차이."
+  },
+  {
+   "id": "aws-config",
+   "title": "Evaluating Resources with AWS Config Rules",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html",
+   "why": "'바라는 설정'을 규칙으로 적고 자동 평가 — 준수 자동 검증 요건의 보통 모양."
+  },
+  {
+   "id": "sc401",
+   "title": "Exam SC-401: Administering Information Security in Microsoft 365 (학습 안내)",
+   "by": "Microsoft Learn",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401",
+   "why": "Purview 관리자 범위를 시험 항목으로 정리한 것. 학습 경로는 무료, 시험은 유료."
+  },
+  {
+   "id": "toelle-m365",
+   "title": "Microsoft 365 Compliance: A Practical Guide to Managing Risk",
+   "by": "Erica Toelle · Apress · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://link.springer.com/978-1-4842-5777-7",
+   "why": "분류·정보 보호·eDiscovery·감사 로그를 한 권으로. 2021년 책이라 화면 이름은 공식 문서로 보충한다."
+  },
+  {
+   "id": "graph-records",
+   "title": "Use the Microsoft Graph records management APIs",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/graph/api/resources/security-recordsmanagement-overview",
+   "why": "보존 라벨을 코드로 읽고 바꾸는 API — 스크립트 자동화 요건."
+  },
+  {
+   "id": "servicenow-table",
+   "title": "Table API",
+   "by": "ServiceNow Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+   "why": "예외·위반을 티켓으로 여는 가장 단순한 길. 손일 줄이기 줄."
+  },
+  {
+   "id": "m365dsc",
+   "title": "Microsoft365DSC",
+   "by": "Microsoft(오픈소스) 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://microsoft.github.io/Microsoft365DSC/",
+   "why": "테넌트 설정을 코드로 적고 표류를 잡는 도구 — 표준화·표류 탐지 업무와 IaC 우대를 한 번에."
+  },
+  {
+   "id": "opa",
+   "title": "Open Policy Agent Documentation",
+   "by": "OPA(CNCF) 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs",
+   "why": "우대사항 '정책 코드'. 변경 요청을 규칙으로 자동 심사하는 감."
+  },
+  {
+   "id": "ico-storage",
+   "title": "Principle (e): Storage limitation",
+   "by": "영국 정보위원회(ICO)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/",
+   "why": "GDPR 저장 제한을 실무 말로. '왜 오래 두면 안 되나'를 법무와 같은 말로 이야기하기 위해."
+  },
+  {
+   "id": "ccpa-ag",
+   "title": "California Consumer Privacy Act (CCPA)",
+   "by": "캘리포니아 법무부",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "why": "근무지 캘리포니아 법이 소비자에게 주는 권리(삭제 요구 포함)를 한 페이지로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "말 익히기",
+   "time": "1주",
+   "goal": "보존·삭제·백업·보관·보류가 겹칠 때 무엇이 이기는지 설명할 수 있다.",
+   "resources": [
+    "ms-retention",
+    "vault-retention",
+    "ico-storage",
+    "ccpa-ag"
+   ],
+   "task": "가상 회사의 보존 규칙 10개(재무 7년·채팅 1년·로그 90일…)를 등록부 표로 쓰고, 규칙마다 '시작 기준·끝나면 무엇을·보류 시 어떻게'를 채운다."
+  },
+  {
+   "title": "플랫폼마다 걸어 보기",
+   "time": "2~3주",
+   "goal": "같은 규칙을 Microsoft 365·S3·Azure 에서 각각 설정으로 건다.",
+   "resources": [
+    "sc401",
+    "ms-autolabel",
+    "s3-lifecycle",
+    "s3-object-lock",
+    "azure-immutable"
+   ],
+   "task": "개인 계정·시험 테넌트에서 '30일 뒤 삭제' 규칙을 S3 수명 주기, Azure 안 잠근 보존 정책, Purview 보존 라벨로 각각 걸고(되돌릴 수 없는 준수 모드·잠근 정책은 쓰지 않는다), 법적 보존을 건 파일 하나가 지워지지 않는지 확인한다."
+  },
+  {
+   "title": "표류 탐지와 증거",
+   "time": "2주",
+   "goal": "등록부와 실제 설정을 매일 대조하고 감사 증거를 남긴다.",
+   "resources": [
+    "m365dsc",
+    "aws-config",
+    "graph-records"
+   ],
+   "task": "위 풀이의 '플랫폼별 대조' 코드를 실제 API 호출로 바꿔 매일 돌리고, 결과마다 '감사 증거 한 건' 형식으로 저장한다. 화면에서 기간을 바꿔 잡히는지 본다."
+  },
+  {
+   "title": "안전한 삭제와 법적 보존",
+   "time": "1~2주",
+   "goal": "삭제 작업에 미리보기·보류 제외·단계 승인을 넣는다.",
+   "resources": [
+    "ms-disposition",
+    "ms-ediscovery-hold",
+    "opa"
+   ],
+   "task": "삭제 스크립트에 미리보기 모드와 '보류 대상이 섞이면 멈춤'을 넣고, '기간을 줄이는 변경은 승인자 두 명' 규칙을 OPA 정책으로 적어 변경 요청 JSON 을 심사해 본다."
+  },
+  {
+   "title": "대시보드와 운영 문서 (선택)",
+   "time": "계속",
+   "goal": "통제 상태를 숫자로 보이고, 다른 팀이 따라 할 런북을 쓴다.",
+   "resources": [
+    "servicenow-table",
+    "toelle-m365"
+   ],
+   "task": "앞 단계 결과로 '표류 건수·삭제 실패·보류 제외 건수' 주별 추세 한 장을 만들고, 삭제 실패 대응 런북 한 쪽을 쓴다 — 면접에서 보여 줄 수 있게."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 16만 4천 ~ 28만 2천 달러**가 적혀 있다 — 미국 지역 시장별 범위이고, **연 보너스 0~20%**와 주식 등이 따로 붙을 수 있다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $164,000",
+    "basis": "공고 · 2026년 (미국)",
+    "note": "가장 낮은 지역 시장 기준. 직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $282,000",
+    "basis": "공고 · 2026년 (미국)",
+    "note": "가장 높은 지역 시장 기준 [1]"
+   },
+   {
+    "label": "연 보너스",
+    "value": "기본급의 0~20%",
+    "basis": "공고 · 2026년 (미국)",
+    "note": "공고의 복리후생 칸 [1]"
+   },
+   {
+    "label": "같은 기능 '만드는 쪽' 선임 공고",
+    "value": "연 $164,000 ~ 282,000",
+    "basis": "공고 · 2026년 (미국)",
+    "peer": true,
+    "note": "Senior Enterprise Data Governance Platform Engineer — 같은 범위, 같은 경력 4년 이상 [2]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 중위 보수",
+    "value": "US$33,831 / 년",
+    "basis": "공시 · 2025년",
+    "note": "SEC 위임장 설명서의 CEO 보수 배율 공시. 한국 물류·현장 직원이 대부분인 회사 전체의 가운데 값이라 이 자리와 거리가 멀다 [27]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [30]. 범위가 넓은 건 여러 미국 지역 시장을 한 범위에 담았기 때문이라고 공고가 적었다 [1]. 공고의 '그 밖의 보상' 칸은 보너스·주식 등을 더 줄 수 있다고만 적었다 [1]. 한국 쿠팡(주)의 평균과는 나라·기준이 달라 나란히 놓지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "유급(기간은 공고에 없음)"
+   },
+   {
+    "name": "통근",
+    "detail": "세전 통근비 혜택"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 시애틀 오피스",
+  "address": "720 Olive Way, Suite 600, Seattle, WA 98101, USA",
+  "postal": "98101",
+  "map_url": "https://map.naver.com/p/search/720%20Olive%20Way%20Seattle",
+  "near": "시애틀 도심 파이크 플레이스 마켓 근처 [28]",
+  "note": "공고 근무지는 '마운틴뷰·시애틀'이고 채용 페이지 제목은 시애틀이다 [1]. 주소는 쿠팡 채용 사이트의 시애틀 안내 [28]. 마운틴뷰로 일하면 605 Fairchild Dr, Mountain View, CA 94043 이다 [29]."
+ }
+}
