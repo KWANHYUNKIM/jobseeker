@@ -4,7 +4,8 @@
  "role": "모바일로봇 전장 시스템 개발",
  "team": "로보틱스랩",
  "jobs": [
-  "saramin-55022391"
+  "saramin-55022391",
+  "ats-hkmc:hyundai:2026N2323"
  ],
  "researched_at": "2026-11-25",
  "tldr": {
@@ -507,6 +508,173 @@
     "altium-rules",
     "bogatin-si"
    ]
+  },
+  {
+   "section": "preference",
+   "quote": "· 로봇 양산 프로젝트 경험이 있으신 분",
+   "short": "시제품 한 대가 아니라 같은 로봇을 수백·수천 대 똑같이 만들어 본 경험 — 모베드가 막 양산에 들어갔다.",
+   "why": "현대차·기아 로보틱스랩은 iREX 2025 에서 모베드를 **양산형**으로 공개했고[4] 2026년 11월 양산 1호기를 한국원자력환경공단 시설에 처음 넣었다고 밝혔습니다.[35] 이제 회로는 연구용 한 장이 아니라 생산 라인에서 반복해 만들고 시험해 내보내는 물건이 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**부품 편차** — 저항·커패시터 오차, 온도 범위를 넣어도 회로가 돌아가는지 따진다(최악 조건 분석). {추론}",
+     "**만들기 쉬운 설계** — 실장·검사가 쉬운 부품 배치, 생산 시험용 테스트 포인트를 기판에 미리 둔다. {추론}",
+     "**인증** — 모베드는 사양표에 인증 목표를 적어 두었다. 양산품은 그 시험을 통과해야 나간다.[4]",
+     "**출시 뒤 고장 대응** — 현장에서 돌아온 고장을 원인까지 추적하고 설계 변경을 판으로 관리한다. {추론}"
+    ]
+   },
+   "how_far": "우대사항입니다. 로봇이 아니어도 차량 전장·가전 등 **양산 제품의 회로를 한 번 끝까지 내보낸 경험**(시제품 → 인증 → 생산)이면 같은 얘기를 할 수 있습니다. 면접에서는 시제품과 양산판 사이에 무엇을 바꿨는지를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    4,
+    35
+   ],
+   "study": [
+    "hmg-mobed-delivery",
+    "hmg-irex"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "· 회로 설계, 임베디드 시스템, 제어 시스템, 기능안전 관련 프로젝트 수행 경험을 보유하신 분",
+   "short": "주요업무 네 갈래(회로·임베디드·제어·기능안전)를 실제 프로젝트로 해 봤다는 증거 — 넷 다 아니어도 된다.",
+   "why": "이 공고의 주요업무가 회로 설계, 모터 제어, 기능안전 HW 아키텍처로 나뉘어 있습니다.[1] 기능안전은 자동차에선 ISO 26262[12], 기계·로봇에선 ISO 13849[28]·ISO 13482[10] 로 요구 수준이 정해집니다.",
+   "actually": {
+    "items": [
+     "**회로** — 제어기·드라이버 보드를 설계부터 검증까지 맡은 프로젝트.",
+     "**임베디드** — MCU 펌웨어(주변장치 설정, 인터럽트, 통신 드라이버).",
+     "**제어** — 전류·속도 제어 루프를 짜고 이득을 맞춘 경험.[17]",
+     "**기능안전** — 안전 목표 → HW 요구 → 고장 분석·지표(SPFM·LFM) 같은 산출물을 만들어 본 경험.[12][13]"
+    ]
+   },
+   "how_far": "넷 중 한두 갈래는 깊게, 나머지는 같이 일해 본 정도면 충분해 보입니다. {추론} 경력기술서에는 갈래마다 '무엇을 맡았고 어떤 산출물을 냈나'를 따로 적습니다. {추론}",
+   "refs": [
+    1,
+    10,
+    12,
+    13,
+    17,
+    28
+   ],
+   "study": [
+    "iso26262-guide",
+    "ti-foc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "· 모터 제어, 전력 관리, 통신 인터페이스 관련 개발 경험을 보유하신 분",
+   "short": "모터 돌리기·배터리 전원 나누기·CAN 같은 통신 — 주요업무의 세 덩어리를 직접 만들어 본 경험.",
+   "why": "모베드는 바퀴마다 모터를 둔 구동계와 배터리 전원, 외부 모듈을 붙이는 포트를 갖춘 플랫폼입니다.[4][5] 주요업무에도 모터 구동 로직, 통신·전력 관리 회로, CAN 연동이 그대로 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**모터 제어** — 3상 모터를 벡터 제어(FOC — 전류를 회전하는 좌표로 바꿔 제어)로 돌린다.[17]",
+     "**전력 관리** — 배터리 전압을 MCU·센서·외부 포트용으로 나누고, 켜는 순서·차단을 설계한다. {추론}",
+     "**통신** — CAN 프레임·오류 처리, 제어기 간 메시지 정의.[18][27]",
+     "**게이트 드라이버** — 부트스트랩 회로 같은 드라이버 주변 회로를 고른다.[20]"
+    ]
+   },
+   "how_far": "셋 다 '처음부터'일 필요는 없습니다. 레퍼런스 설계를 가져와 **자기 제품 조건(전압·전류·주기)에 맞게 바꾸고 검증한 경험**을 숫자로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    17,
+    18,
+    20,
+    27
+   ],
+   "study": [
+    "ti-foc",
+    "ti-can",
+    "ti-bootstrap"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "· EMC/전기 시험, 하드웨어 검증 또는 시스템 검증 경험을 보유하신 분",
+   "short": "만든 보드가 전자파·전기 시험을 통과하는지, 사양대로 도는지 실제 시험으로 확인해 본 경험.",
+   "why": "모터 드라이버는 큰 전류를 빠르게 켰다 끄기 때문에 전자파 잡음의 주 원인이 됩니다.[22] 차량 부품은 방출(내가 내는 잡음)을 CISPR 25 로[36], 내성(밖의 전자파에 버티기)을 ISO 11452 계열로 시험합니다.[37] 로봇 인증은 다른 규격을 쓸 수 있지만 시험 방식은 비슷합니다. {추론}",
+   "actually": {
+    "items": [
+     "**방출 시험** — 전원선을 타고 나가는 잡음(전도)과 공기로 나가는 잡음(방사)을 재 한계선과 견준다.[36]",
+     "**내성 시험** — 차폐실에서 전자파를 쏘며 보드가 오동작하지 않는지 본다.[37]",
+     "**전기 시험** — 전원 전압 흔들림·역전압·정전기에도 버티는지. {추론}",
+     "**HW·시스템 검증** — 시험 사양서를 쓰고, 측정하고, 실패하면 원인(배선·접지·필터)을 찾아 고친다.[22]"
+    ]
+   },
+   "how_far": "시험 장비는 보통 시험소가 운영합니다. 설계자는 **시험 계획을 세우고, 떨어진 항목의 원인을 찾아 회로·배치를 고치는 쪽**을 맡습니다. {추론} 한 번이라도 떨어진 시험을 고쳐 통과시킨 이야기가 가장 강한 근거입니다. {추론}",
+   "refs": [
+    22,
+    36,
+    37
+   ],
+   "study": [
+    "cispr25",
+    "ott-emc",
+    "bogatin-si"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "· 회로 설계 툴, 형상관리 도구, 이슈 관리 도구 사용 경험을 보유하신 분",
+   "short": "회로를 그리는 도구에 더해, 설계 판(버전)과 문제 목록을 도구로 관리해 본 경험.",
+   "why": "기능안전 표준은 형상관리(무엇이 어느 판인지)와 변경관리(무엇을 왜 바꿨는지)를 지원 프로세스로 요구합니다.[38] 주요업무에도 '설계 산출물 관리'가 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**회로 설계 툴** — Altium·Allegro·PADS 같은 도구.[24][25][26]",
+     "**형상관리** — 회로도·기판·BOM·펌웨어를 판 번호로 묶고, 어느 로봇에 어느 판이 들어갔는지 남긴다.[38]",
+     "**이슈 관리** — 시험에서 나온 문제를 등록 → 원인 → 조치 → 재시험까지 추적한다. {추론}",
+     "**변경 기록** — 바꾼 이유와 영향 범위를 남겨 안전 분석을 다시 할지 정한다.[38]"
+    ]
+   },
+   "how_far": "어떤 도구(Git·SVN·PLM, Jira 등)를 썼는지보다 **'판을 섞지 않고 변경을 추적했다'** 는 습관을 보여 주면 됩니다. 도구 이름은 회사가 정합니다. {추론}",
+   "refs": [
+    1,
+    24,
+    25,
+    26,
+    38
+   ],
+   "study": [
+    "iso26262-guide",
+    "altium-rules"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "· C/C++, Python, MATLAB/Simulink 등 개발 및 검증 도구 활용이 가능하신 분",
+   "short": "펌웨어는 C/C++, 측정·자동 시험은 Python, 제어 모델과 검증은 MATLAB/Simulink 로 — 도구별 쓰임이 다르다.",
+   "why": "제어 로직은 먼저 모델로 만들고, 그 모델을 코드·실제 하드웨어와 같은 입력으로 견주는 단계(MIL·SIL·HIL)를 거칩니다.[39] Simulink Test 는 이 비교 시험과 HIL 연결을 도구로 지원합니다.[40]",
+   "actually": {
+    "items": [
+     "**C/C++** — MCU 펌웨어, 모터 제어 루프, CAN 드라이버.",
+     "**Python** — 시험 장비 제어, 로그·파형 분석, 반복 시험 자동화. {추론}",
+     "**MATLAB/Simulink** — 모터·제어기 모델, 이득 조정, 코드 생성.[40]",
+     "**MIL → SIL → HIL** — 모델 → 코드 → 실제 제어기 순서로 같은 시험을 돌려 결과가 같은지 본다.[39]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델과 코드 비교(back-to-back) — 실수 PI 제어 vs Q15 고정소수점(가상의 숫자, 직접 돌린 출력)",
+     "body": "같은 오차 입력을 실수 모델과 MCU 용 정수 코드에 넣고 출력 차이가 허용치(1e-3) 안인지 봅니다. SIL 비교가 하는 일의 축소판입니다.",
+     "lang": "python",
+     "code": "def pi_model(err, st, kp=0.5, ki=0.1):\n    st += ki * err\n    return kp * err + st, st\n\ndef pi_q15(err_q, st_q, kp_q=16384, ki_q=3277):\n    st_q += (ki_q * err_q) >> 15\n    return ((kp_q * err_q) >> 15) + st_q, st_q\n\nerrs = [0.30, 0.25, 0.10, -0.05, -0.20, 0.00]\ns, sq, worst = 0.0, 0, 0.0\nfor e in errs:\n    u, s = pi_model(e, s)\n    uq, sq = pi_q15(int(round(e * 32768)), sq)\n    d = abs(u - uq / 32768)\n    worst = max(worst, d)\n    print(f\"err={e:+.2f} model={u:+.5f} code={uq/32768:+.5f} diff={d:.6f}\")\nprint(\"PASS\" if worst < 1e-3 else \"FAIL\", f\"(max diff {worst:.6f}, tol 1e-3)\")\n# err=+0.30 model=+0.18000 code=+0.17999 diff=0.000007\n# err=+0.25 model=+0.18000 code=+0.17999 diff=0.000007\n# err=+0.10 model=+0.11500 code=+0.11496 diff=0.000040\n# err=-0.05 model=+0.03500 code=+0.03497 diff=0.000027\n# err=-0.20 model=-0.06000 code=-0.06006 diff=0.000059\n# err=+0.00 model=+0.04000 code=+0.03995 diff=0.000052\n# PASS (max diff 0.000059, tol 1e-3)"
+    }
+   ],
+   "how_far": "이 자리는 회로가 중심이라 C 펌웨어를 직접 다 짜기보다 **보드 시험 코드를 쓰고 Python 으로 측정을 자동화하는 정도**면 충분해 보입니다. {추론} Simulink 는 모델을 읽고 시험 결과를 비교할 수 있으면 됩니다. {추론}",
+   "level": {
+    "basic": "C 로 레지스터·인터럽트를 다루고 Python 으로 측정 로그를 정리한다.",
+    "work": "Simulink 모델을 읽고 이득을 바꿔 돌려 보며 코드와 결과를 비교한다.",
+    "team": "모델 → 코드 → 실제 제어기(MIL·SIL·HIL) 순서의 비교 시험을 계획하고 차이를 설명한다. {추론}"
+   },
+   "refs": [
+    39,
+    40
+   ],
+   "study": [
+    "mw-xil-blog",
+    "sltest-docs",
+    "ti-foc"
+   ]
   }
  ],
  "fit": {
@@ -800,6 +968,48 @@
    "kind": "reference",
    "date": "2022",
    "note": "기능안전 수명주기 개요(IEC 발표 자료)"
+  },
+  {
+   "n": 35,
+   "title": "현대자동차 뉴스룸 · 로보틱스랩, 양산 1호 모베드를 한국원자력환경공단 시설에 첫 산업 적용",
+   "url": "https://hyundai.com/worldwide/en/newsroom/detail/0000001312",
+   "kind": "company",
+   "note": "2026-11-30 발표 — 양산 1호기를 경주 시설에 투입, 위 모듈은 모베드 얼라이언스 협력사"
+  },
+  {
+   "n": 36,
+   "title": "CISPR 25:2021 Vehicles, boats and internal combustion engines — Radio disturbance characteristics — Limits and methods of measurement for the protection of on-board receivers",
+   "url": "https://webstore.iec.ch/publication/64645",
+   "kind": "reference",
+   "note": "차량·부품 방출 시험 — 150kHz~5,925MHz, 전도(전압·전류 프로브)·방사 측정법"
+  },
+  {
+   "n": 37,
+   "title": "ISO 11452-2:2019 Road vehicles — Component test methods for electrical disturbances from narrowband radiated electromagnetic energy — Part 2",
+   "url": "https://www.iso.org/standard/68557.html",
+   "kind": "reference",
+   "note": "부품 내성 시험 — 차폐실 안에서 협대역 전자파를 쏜다"
+  },
+  {
+   "n": 38,
+   "title": "ISO 26262-8:2018 Road vehicles — Functional safety — Part 8: Supporting processes",
+   "url": "https://www.iso.org/standard/68390.html",
+   "kind": "reference",
+   "note": "기능안전 지원 프로세스 — 형상관리·변경관리·문서관리·도구 신뢰"
+  },
+  {
+   "n": 39,
+   "title": "MathWorks Engineering Blog · How Do We Know Our System Will Actually Work? (MIL·SIL·HIL)",
+   "url": "https://blogs.mathworks.com/engineering/?p=91",
+   "kind": "reference",
+   "note": "MIL 은 알고리즘, SIL 은 생성 코드, HIL 은 통합된 제어기를 확인한다는 구분"
+  },
+  {
+   "n": 40,
+   "title": "MathWorks · Simulink Test 문서",
+   "url": "https://www.mathworks.com/help/sltest/",
+   "kind": "reference",
+   "note": "모델·생성 코드·하드웨어 시험을 만들고 돌리는 도구 — back-to-back·SIL·HIL"
   }
  ],
  "caveat": "로보틱스랩이 모베드의 회로·모터 드라이버·안전 구조를 직접 설명한 발표나 기술 글은 찾지 못했습니다(발표 영상도 찾지 못해 받지 않았습니다). 회사 쪽 근거는 이 공고·같은 랩 공고·모베드 공식 사양표와 회사 글·보도이고, 회로·보호·CAN·기능안전의 '보통 이런 것'은 TI 응용 노트·국제 규격·교과서로 보였습니다. ISO 26262 지표의 숫자는 규격 원문이 아니라 2차 해설에서 옮겼습니다. 코드 예시의 숫자(부품 고장률·모터 정격·배선 길이·메시지 배치)는 모두 가상의 값이고, 배터리 전압·전류만 공식 사양입니다. 조직이 2026년 5월 AVP 본부로 옮겨[33] 과제가 바뀌었을 수 있습니다.",
@@ -1001,6 +1211,50 @@
    "level": "입문",
    "url": "https://www.altium.com/documentation/altium-designer/pcb-design-rule-types",
    "why": "간격·폭·차동 쌍 같은 설계 규칙의 종류. 도구 요건 줄 — 규칙을 걸고 검사하는 법."
+  },
+  {
+   "id": "hmg-mobed-delivery",
+   "title": "양산 1호 모베드 첫 산업 현장 투입",
+   "by": "현대자동차 뉴스룸 · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://hyundai.com/worldwide/en/newsroom/detail/0000001312",
+   "why": "'로봇 양산' 우대 줄의 배경 — 이 랩의 로봇이 실제로 양산돼 현장에 나갔다는 회사 발표."
+  },
+  {
+   "id": "cispr25",
+   "title": "CISPR 25:2021 (차량 탑재 수신기 보호를 위한 방사 방해 한계·측정법)",
+   "by": "IEC · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://webstore.iec.ch/publication/64645",
+   "why": "EMC 시험 줄 — 부품 단위 전도·방사 방출 시험 방법이 여기 있다. 미리보기 쪽의 차례만 읽어도 시험 종류가 잡힌다."
+  },
+  {
+   "id": "mw-xil-blog",
+   "title": "How Do We Know Our System Will Actually Work?",
+   "by": "MathWorks Engineering Blog",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://blogs.mathworks.com/engineering/?p=91",
+   "why": "MIL·SIL·HIL 이 각각 무엇을 확인하는지 한 번에 — '검증 도구 활용' 줄의 뼈대."
+  },
+  {
+   "id": "sltest-docs",
+   "title": "Simulink Test 문서",
+   "by": "MathWorks",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mathworks.com/help/sltest/",
+   "why": "모델과 생성 코드를 같은 입력으로 비교하는 back-to-back 시험, HIL 연결을 공식 예제로 따라 한다."
   }
  ],
  "study_path": [
@@ -1139,5 +1393,6 @@
   "map_url": "https://map.naver.com/p/search/%ED%98%84%EB%8C%80%EC%9E%90%EB%8F%99%EC%B0%A8%20%EC%9D%98%EC%99%95%EC%97%B0%EA%B5%AC%EC%86%8C",
   "near": "1호선 의왕역 근처 {추론}",
   "note": "공고의 근무지는 '의왕'이다 [1]. 의왕연구소는 경기 의왕시 삼동에 있는 현대차그룹 연구 단지로 보도됐다 [32]. 사업장 안내에서 도로명 번지는 확인하지 못했다 — 지도 링크는 이름 검색이다 {추론}."
- }
+ },
+ "updated_at": "2026-12-10"
 }
