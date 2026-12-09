@@ -4,7 +4,8 @@
  "role": "ML엔지니어(NLP·LLM)",
  "team": "AI서비스개발팀",
  "jobs": [
-  "saramin-54906376"
+  "saramin-54906376",
+  "ats-greeting:nextsecurities:232371"
  ],
  "researched_at": "2026-11-26",
  "tldr": {
@@ -501,6 +502,292 @@
    "study": [
     "aws-backoff"
    ]
+  },
+  {
+   "section": "preference",
+   "quote": "금융 뉴스, 공시(DART), 리서치 리포트 등 금융 텍스트를 다뤄보신 분",
+   "short": "공시·기사·리포트가 어떻게 생겼고 어디서 잘 틀리는지 미리 아는 사람 — 첫 달이 빨라진다.",
+   "why": "이 자리의 입력이 바로 뉴스·공시입니다.[42] 같은 회사 콘텐츠 플랫폼은 금융 데이터를 사서 AI 로 종목을 태깅하고 원고를 만들고 있어[5], 금융 글의 생김새를 아는 사람이 바로 붙을 수 있습니다. {추론}",
+   "actually": {
+    "intro": "금융 글은 보통 이런 데서 손이 갑니다.",
+    "items": [
+     "**공시(DART)** — 공시 목록·원문을 API 로 받는다.[41] 원문은 표가 많은 문서라 표를 망가뜨리지 않고 자르는 일이 먼저다. {추론}",
+     "**정정 공시** — 같은 사안의 공시가 나중에 고쳐져 다시 올라온다. 옛 판을 근거로 답하면 틀린 숫자가 나간다. {추론}",
+     "**뉴스** — 같은 사건을 여러 매체가 거의 같은 글로 낸다. 비슷한 기사 묶기(클러스터링)가 업무 첫 줄에 있는 이유와 이어진다.[1] {추론}",
+     "**리서치 리포트** — PDF 의 그림·표·면책 문구. 증권사 의견(목표가)과 사실을 가르는 일. {추론}",
+     "**용어** — 영업이익/당기순이익, 전년 동기 대비/전분기 대비처럼 비슷한 말이 숫자를 바꾼다(품질 줄과 같은 문제).[1] {추론}"
+    ]
+   },
+   "how_far": "애널리스트 수준의 해석은 필요 없습니다. **공시 한 건을 API 로 받아 표·본문을 나누고, 정정 공시를 옛 판과 구분해 본** 정도면 우대 줄을 말할 수 있습니다. {추론}",
+   "refs": [
+    1,
+    5,
+    41,
+    42
+   ],
+   "study": [
+    "hands-on-llm",
+    "klue"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Entity Linking 또는 Entity Resolution을 대규모로 운영해보신 분",
+   "short": "글 속 이름을 종목에 붙이는 일(연결), 같은 회사의 여러 기록을 하나로 묶는 일(해소)을 수백만 건 규모로 돌려 본 경험.",
+   "why": "업무 두 번째 줄이 엔티티 연결이고[1], 오류 통제 줄이 그 오류를 숫자로 재라고 합니다.[1] 온톨로지에 같은 회사가 두 번 들어가면 연결이 아무리 좋아도 답이 갈라지므로, 기록 묶기(Entity Resolution)도 같이 묻습니다. {추론}",
+   "actually": {
+    "items": [
+     "**연결(Linking)** — 글 속 '가나전자'를 온톨로지의 종목 하나에 붙인다. 후보를 벡터로 빨리 뽑고 문맥과 같이 다시 읽는 2단계가 흔하다.[14]",
+     "**해소(Resolution)** — 공시·거래소·뉴스에서 온 기록 중 같은 회사인 것을 묶는다. 열마다 '같을 때/우연히 같을 때' 확률로 점수를 더하는 Fellegi-Sunter 모델이 대표적이다.[43]",
+     "**대규모** — 모든 쌍을 비교하면 n² 이라, 이름 앞글자·업종 같은 조건으로 후보 쌍을 먼저 줄인다(블로킹). Splink 는 이 방식으로 1억 건 넘게 돌린다.[43]",
+     "**운영** — 새 상장·사명 변경·합병 때마다 연결표가 낡는다. 바뀐 회사만 다시 묶고, 애매한 쌍은 사람 검토 대기열로. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "열마다 일치 가중치를 더해 같은 회사인지 가르기 (가상 기록)",
+     "body": "사업자번호처럼 우연히 같기 어려운 열은 맞으면 점수가 크게 오르고, 이름만 같은 동명 회사는 번호가 달라 점수가 떨어집니다. 실제 m·u 는 정답 없이 EM 으로 추정합니다.[43] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "# 같은 회사를 가리키는 기록 묶기 — 열마다 일치/불일치 가중치(log2 m/u)를 더한다 (가상 기록)\nimport math\n# m: 진짜 같은 회사일 때 그 열이 같을 확률, u: 다른 회사인데 우연히 같을 확률\nparams = {\"사업자번호\": (0.95, 0.0001), \"정규화이름\": (0.90, 0.01), \"대표자\": (0.85, 0.05)}\n\ndef norm_name(s):\n    for w in (\"(주)\", \"주식회사\", \" \"):\n        s = s.replace(w, \"\")\n    return s.lower()\n\ndef weight(a, b):\n    total = 0.0\n    for col, (m, u) in params.items():\n        x, y = a.get(col), b.get(col)\n        if x is None or y is None:\n            continue                      # 모르는 칸은 점수에 넣지 않는다\n        if col == \"정규화이름\":\n            x, y = norm_name(x), norm_name(y)\n        total += math.log2(m / u) if x == y else math.log2((1 - m) / (1 - u))\n    return total\n\nA = {\"정규화이름\": \"(주)가나전자\", \"사업자번호\": \"123-45-67890\", \"대표자\": \"김가나\"}\npairs = [\n    (\"공시\", {\"정규화이름\": \"가나전자 주식회사\", \"사업자번호\": \"123-45-67890\", \"대표자\": \"김가나\"}),\n    (\"뉴스\", {\"정규화이름\": \"가나전자\", \"사업자번호\": None, \"대표자\": \"김가나\"}),\n    (\"동명\", {\"정규화이름\": \"가나전자\", \"사업자번호\": \"999-99-99999\", \"대표자\": \"박다라\"}),\n]\nfor src, b in pairs:\n    w = weight(A, b)\n    verdict = \"같은 회사\" if w >= 8 else (\"사람 검토\" if w >= 0 else \"다른 회사\")\n    print(f\"{src}: 점수 {w:6.2f} → {verdict}\")\n\n# 출력\n# 공시: 점수  23.79 → 같은 회사\n# 뉴스: 점수  10.58 → 같은 회사\n# 동명: 점수  -0.49 → 다른 회사"
+    }
+   ],
+   "how_far": "어느 점수에서 '같다'로 볼지는 오류 비용을 보고 팀이 정합니다. {추론} 우대 줄의 핵심은 **정확도뿐 아니라 사람 검토로 넘어간 비율·처리 시간을 숫자로 관리해 본** 경험입니다. {추론}",
+   "refs": [
+    1,
+    14,
+    43
+   ],
+   "study": [
+    "splink",
+    "blink"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "지식그래프·온톨로지를 검색·추론에 결합해보신 분 (Graph RAG, SPARQL 기반 질의 등)",
+   "short": "문서 검색만으로 못 찾는 '관계' 질문을 그래프 질의로 풀고, 그 결과를 LLM 답의 근거로 끼워 본 경험.",
+   "why": "업무 세 번째 줄이 온톨로지 기반 RAG·Graph RAG 입니다.[1] 이 우대 줄은 그것을 이미 해 본 사람을 찾습니다.[42]",
+   "actually": {
+    "items": [
+     "**그래프에 묻기** — 온톨로지는 '주어–관계–대상' 세 쌍으로 저장되고[37], SPARQL 은 그 세 쌍 패턴으로 묻는 W3C 표준 질의 언어다.[44] 예: '2차전지 테마 회사에 소재를 대는 회사'.",
+     "**Graph RAG** — 문서에서 엔티티·관계를 뽑아 그래프를 만들고, 묶음별 요약을 미리 만들어 '전체를 아우르는 질문'에 답한다.[15]",
+     "**섞기** — 질문에서 엔티티를 찾아 그래프로 이웃을 펼치고, 그 이웃과 관련된 문서를 벡터로 찾는다. {추론}",
+     "**추론의 위험** — 그래프에서 두 걸음 건너 얻은 관계는 원문에 없는 말이 될 수 있다. 오류 통제 줄의 '근거 없는 관계 생성'이 이것이다.[1]"
+    ]
+   },
+   "how_far": "온톨로지 설계(무슨 관계를 둘지)는 데이터 쪽과 같이 정합니다.[3] 이 자리는 **그 그래프를 검색에 붙여 '그래프를 더했더니 관계 질문 정답률이 몇 % 올랐다'를 보인** 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    15,
+    37,
+    42,
+    44
+   ],
+   "study": [
+    "graphrag",
+    "sparql-spec",
+    "fibo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "벡터 데이터베이스 또는 OpenSearch k-NN 기반 시맨틱 검색 구축 경험이 있으신 분",
+   "short": "임베딩을 색인에 넣고 '뜻이 가까운 글'을 빠르게 찾는 검색을 직접 세우고 튜닝해 본 경험.",
+   "why": "RAG 의 리트리버가 이 검색입니다.[1] 공시·기사가 매일 쌓이므로 전부 비교하는 대신 근사 검색 색인이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "**근사 최근접 이웃** — 모든 벡터와 비교하지 않고 그래프를 따라 가까운 것을 찾는 HNSW 가 대표적이다.[46]",
+     "**OpenSearch k-NN** — faiss·lucene 엔진 중 고르고, HNSW 의 연결 수(m)·색인 때 탐색 폭(ef_construction)을 정한다. 작은 데이터는 lucene 이 지연·재현율이 좋고, 메모리를 줄이는 양자화 인코더도 있다.[45]",
+     "**섞어 찾기** — 종목 코드·회사명은 글자 검색, 뜻은 벡터로 찾아 RRF 로 합친다.[23]",
+     "**거르기** — '이 종목·이 기간 공시만'처럼 조건을 걸면 후보가 줄어 재현율이 흔들린다 — 조건을 먼저 걸지 나중에 걸지 재 본다. {추론}"
+    ]
+   },
+   "how_far": "검색 엔진 운영자 수준은 아닙니다. **정답셋으로 Recall@k 를 재며 매개변수·엔진을 바꿔 본 표**가 있으면 됩니다(RAG 줄의 예시와 같은 재기).[23] {추론}",
+   "refs": [
+    1,
+    23,
+    45,
+    46
+   ],
+   "study": [
+    "opensearch-knn",
+    "bge-m3",
+    "rag-lecture"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "LLMOps(프롬프트 버전 관리, 평가 자동화, LLM-as-judge, 회귀 테스트) 경험이 있으신 분",
+   "short": "프롬프트를 코드처럼 버전으로 남기고, 바꿀 때마다 자동 평가를 돌려 떨어지면 배포를 막아 본 경험.",
+   "why": "같은 회사의 AI 거버넌스 공고는 모델·프롬프트가 바뀌면 다시 평가하라고 요구합니다.[8] 공통 엔진은 프롬프트 한 줄이 앱의 여러 기능을 같이 바꾸므로 이 틀이 특히 필요합니다.[2] {추론}",
+   "actually": {
+    "items": [
+     "**프롬프트 버전 관리** — 프롬프트를 저장소에 두고 버전·바꾼 이유·평가 결과를 같이 남긴다. {추론}",
+     "**평가 자동화** — 프롬프트를 바꾸는 요청마다 CI 에서 평가 세트를 돌려 통과/실패를 낸다.[47]",
+     "**LLM-as-judge** — 판정 모델로 채점하되, 사람 판정과의 일치율과 위치·길이 치우침을 먼저 잰다.[25]",
+     "**회귀 테스트** — 기준선 점수보다 지표가 허용 폭 넘게 떨어지면 실패(아래 예). 모델 공급사가 모델을 바꿔도 같은 세트로 다시 돈다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "프롬프트 v7 → v8 회귀 시험 (가상 점수)",
+     "body": "근거율은 올랐지만 인용 정밀도와 금지 표현이 나빠져 배포를 막습니다 — 지표 하나만 보면 놓치는 경우입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "# 프롬프트 v7 → v8 회귀 시험 — 같은 평가 세트로 돌려 기준선보다 떨어진 지표가 있으면 배포를 막는다 (가상 점수)\nbaseline = {\"prompt\": \"summary-v7\", \"근거율\": 0.94, \"인용정밀도\": 0.91, \"금지표현\": 0.00, \"p95지연초\": 2.1}\ncandidate = {\"prompt\": \"summary-v8\", \"근거율\": 0.95, \"인용정밀도\": 0.86, \"금지표현\": 0.01, \"p95지연초\": 1.7}\n# 지표마다 '높을수록 좋음/낮을수록 좋음'과 허용 폭\nrules = {\"근거율\": (\"high\", 0.01), \"인용정밀도\": (\"high\", 0.02), \"금지표현\": (\"low\", 0.0), \"p95지연초\": (\"low\", 0.3)}\n\nfails = []\nfor k, (better, tol) in rules.items():\n    b, c = baseline[k], candidate[k]\n    worse = (b - c > tol) if better == \"high\" else (c - b > tol)\n    print(f\"{k:<6} {b:>5} → {c:<5} {'떨어짐' if worse else 'ok'}\")\n    if worse:\n        fails.append(k)\nprint(f\"{candidate['prompt']}: \" + (\"배포 중단 — \" + \", \".join(fails) if fails else \"배포 가능\"))\n\n# 출력\n# 근거율     0.94 → 0.95  ok\n# 인용정밀도   0.91 → 0.86  떨어짐\n# 금지표현     0.0 → 0.01  떨어짐\n# p95지연초   2.1 → 1.7   ok\n# summary-v8: 배포 중단 — 인용정밀도, 금지표현"
+    }
+   ],
+   "how_far": "어떤 지표를 배포 조건으로 삼을지는 거버넌스·T&S 와 같이 정합니다.[6][8] 이 자리는 **그 조건을 자동으로 돌리는 파이프라인**을 맡습니다. {추론}",
+   "refs": [
+    2,
+    6,
+    8,
+    25,
+    47
+   ],
+   "study": [
+    "promptfoo",
+    "llm-eval-lecture",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "여러 서비스가 공유하는 AI 엔진을 플랫폼 형태로 제공·운영해보신 분",
+   "short": "한 팀 전용 모델이 아니라, 여러 기능이 같은 입구로 부르는 AI 엔진을 약속(지연·품질·비용)과 함께 내놓아 본 경험.",
+   "why": "업무의 '공통 엔진 운영' 줄 그대로입니다 — MTS 의 여러 AI 피처가 이 엔진을 같이 씁니다.[1][2]",
+   "actually": {
+    "items": [
+     "**하나의 입구** — 기능마다 모델을 따로 부르지 않고 게이트웨이 하나로. 키·팀별 예산과 호출 제한을 거는 LLM 게이트웨이가 있다.[48]",
+     "**약속 숫자** — 쓰는 팀과 지연·가용성 목표(SLO)를 정하고 그것으로 장애를 판단한다.[49]",
+     "**기능별 기록** — 어느 기능이 토큰·비용을 얼마나 쓰는지, 대체 경로로 간 비율이 얼마인지. {추론}",
+     "**바꾸기 절차** — 엔진을 바꾸면 쓰는 모든 기능에 영향이 가므로 기능별 평가 세트를 같이 돌리고 미리 알린다. {추론}"
+    ]
+   },
+   "how_far": "서버 인프라는 플랫폼 쪽과 나눌 가능성이 큽니다. {추론} **쓰는 팀이 여럿일 때 누가 얼마나 쓰고 어디서 느린지 숫자로 답할 수 있게 만든** 경험이면 이 우대 줄에 맞습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    48,
+    49
+   ],
+   "study": [
+    "litellm-docs",
+    "sre-book",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "금융 콘텐츠 생성 시 요구되는 규제·컴플라이언스 제약을 고려해 시스템을 설계해보신 분",
+   "short": "AI 가 쓴 금융 글이 광고·투자 권유 규칙에 걸리지 않도록, 검수·기록·사람 승인을 처음부터 설계에 넣어 본 경험.",
+   "why": "회사는 영상·AI 투자 콘텐츠의 안전성·법규 준수를 검토하는 T&S 조직을 따로 만들었습니다.[6] 금융당국은 금융투자회사 자체 유튜브 광고까지 사전 심사를 넓히는 개선안을 냈고(2027년 1월 시행 예정)[50], 금융위원회 AI 가이드라인은 신뢰성을 원칙으로 둡니다.[40]",
+   "actually": {
+    "intro": "시스템 설계로는 보통 이런 모양이 됩니다.",
+    "items": [
+     "**금지·주의 표현 검사** — '확정 수익', 특정 종목 매수 권유처럼 걸리는 표현을 생성 뒤 자동으로 거른다(기준은 T&S·준법).[6] {추론}",
+     "**출처 붙이기** — 숫자마다 원문 공시·기사를 달아 사람이 바로 대조할 수 있게.[18]",
+     "**사람 승인 단계** — 자동 검사가 애매한 글만 검수자에게 보내고, 누가 언제 승인했는지 남긴다. {추론}",
+     "**기록 보관** — 어떤 모델·프롬프트 버전이 어떤 글을 만들었는지 다시 찾을 수 있게. 게시 뒤 점검 요구와 이어진다.[50] {추론}"
+    ]
+   },
+   "how_far": "법 해석은 준법·T&S 가 합니다.[6] 개발자는 **그 판단이 끼어들 자리와 기록을 시스템에 만들어 두는** 쪽입니다. {추론}",
+   "refs": [
+    6,
+    18,
+    40,
+    50
+   ],
+   "study": [
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "GPU 프로파일링 및 추론 최적화(quantization, batching 등) 경험이 있으신 분",
+   "short": "GPU 시간이 어디서 새는지 재고, 양자화·배치로 같은 GPU 에서 더 많이 답하게 해 본 경험.",
+   "why": "필수 요건의 '추론 성능·비용 최적화'를 한 단계 깊게 묻는 줄입니다.[1] 공통 엔진이라 호출이 몰리면 GPU 비용이 곧 운영비입니다.[2] {추론}",
+   "actually": {
+    "items": [
+     "**프로파일링** — 연산자별 시간·메모리를 표로 보고 가장 비싼 곳부터 손댄다.[51]",
+     "**양자화** — 가중치를 4비트로 줄이되 중요한 가중치를 보호해 품질 손실을 줄인다(AWQ).[29]",
+     "**연속 배치** — 요청 단위가 아니라 토큰 한 걸음마다 묶음을 다시 짜 끝난 자리를 바로 채운다. Orca 가 이 방식으로 같은 지연에서 처리량을 크게 올렸고[52], vLLM 도 이 위에서 KV 캐시를 쪽 단위로 관리한다.[28]",
+     "**재기** — 품질 점수를 같이 재야 한다. 양자화 뒤 금융 숫자를 틀리기 시작하면 실패다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "정적 배치 vs 연속 배치 — 노는 자리 세기 (가상 요청 8개)",
+     "body": "정적 배치는 가장 긴 요청이 끝날 때까지 묶음 전체가 기다려 자리가 놉니다. 연속 배치는 끝난 자리를 매 스텝 새 요청으로 채웁니다. 실제 서빙 엔진은 메모리(KV 캐시)까지 같이 따집니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "# 정적 배치 vs 연속 배치 — 요청마다 만들 토큰 수가 다를 때 GPU 한 번(한 스텝)에 몇 칸이 놀았나 (가상)\nreqs = [12, 3, 4, 10, 2, 11, 3, 5]   # 요청별 생성 토큰 수\nSLOTS = 4                              # 한 번에 같이 돌리는 자리\n\ndef static(reqs):\n    steps = busy = 0\n    for i in range(0, len(reqs), SLOTS):\n        batch = reqs[i:i + SLOTS]\n        steps += max(batch)            # 가장 긴 요청이 끝날 때까지 묶음 전체가 기다린다\n        busy += sum(batch)\n    return steps, busy\n\ndef continuous(reqs):\n    queue, running, steps, busy = list(reqs), [], 0, 0\n    while queue or running:\n        while queue and len(running) < SLOTS:\n            running.append(queue.pop(0))   # 빈자리는 매 스텝 새 요청으로 채운다\n        steps += 1\n        busy += len(running)\n        running = [r - 1 for r in running if r > 1]\n    return steps, busy\n\nfor name, f in ((\"정적 배치\", static), (\"연속 배치\", continuous)):\n    steps, busy = f(reqs)\n    print(f\"{name}: {steps}스텝, 자리 사용률 {busy / (steps * SLOTS):.0%}\")\n\n# 출력\n# 정적 배치: 23스텝, 자리 사용률 54%\n# 연속 배치: 15스텝, 자리 사용률 83%"
+    }
+   ],
+   "how_far": "CUDA 커널을 새로 짜는 수준은 아닙니다. **프로파일 결과를 근거로 양자화·배치 설정을 바꾸고, 처리량·p95 지연·품질 점수를 전후로 비교한 표**가 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    28,
+    29,
+    51,
+    52
+   ],
+   "study": [
+    "pytorch-profiler",
+    "vllm-docs",
+    "inference-lecture"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "AI 코딩 에이전트(Claude Code, Codex, Cursor 등)를 활용한 Agentic Engineering 경험 또는 관심이 있으신 분",
+   "short": "AI 에게 코드를 시키고 테스트·리뷰로 결과를 직접 검증하는 방식에 익숙한 사람. '관심'만 있어도 된다.",
+   "why": "같은 회사 콘텐츠 플랫폼실은 Claude Code 와 공용 저장소로 원고 규칙을 관리하고[5], 플랫폼 팀은 AI 로 사내 개발 생산성 도구를 만든다고 적었습니다.[58] 다른 팀 공고는 AI 도구가 만든 결과물의 정확성·보안·테스트를 직접 검증한 경험을 요구합니다.[59]",
+   "actually": {
+    "items": [
+     "**맡기는 일** — 에이전트형 도구는 저장소를 읽고 여러 파일을 고치고 명령을 돌린다.[53] 평가 스크립트·데이터 변환·실험 코드처럼 반복이 많은 일에 잘 맞는다. {추론}",
+     "**검증** — AI 가 만든 코드에도 취약점이 섞인다. 자동완성 도구가 만든 프로그램 1,689개 중 약 40% 가 취약했다는 연구가 있다.[57] 테스트·리뷰를 사람이 놓지 않는다.",
+     "**ML 에서 특히** — 평가 지표 계산·데이터 나누기를 AI 가 짜면 미묘하게 틀려도 숫자는 그럴듯하게 나온다. 작은 손계산 예로 맞춰 본다. {추론}"
+    ]
+   },
+   "how_far": "'관심'도 우대에 넣었으니 필수는 아닙니다.[42] 면접에서 **AI 에게 맡긴 일 하나와, 그 결과를 어떻게 확인했는지**를 구체적으로 말할 수 있으면 충분합니다. {추론}",
+   "refs": [
+    5,
+    42,
+    53,
+    57,
+    58,
+    59
+   ],
+   "study": [
+    "claude-code-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "AI Harness(MCP 서버, 커스텀 스킬, 훅 등)를 설계·구성하여 개발 생산성을 극대화한 경험이 있으신 분",
+   "short": "코딩 에이전트에 사내 도구·규칙·검사를 붙여(MCP·스킬·훅) 팀 전체가 같은 방식으로 일하게 만든 경험.",
+   "why": "바로 위 줄이 '에이전트를 쓰는 사람'이라면, 이 줄은 '에이전트가 일할 판을 까는 사람'입니다. {추론} 같은 회사 채널 백엔드 공고도 MCP 연동 경험을 우대 줄에 넣었습니다.[60]",
+   "actually": {
+    "intro": "판(harness)을 이루는 부품은 보통 이렇습니다.",
+    "items": [
+     "**MCP 서버** — 사내 데이터·도구(평가 결과 조회, 온톨로지 검색)를 에이전트가 부를 수 있는 도구로 내놓는 공통 규격.[56]",
+     "**커스텀 스킬** — 반복하는 절차(예: 새 평가 세트 추가하는 법)를 문서로 묶어 두면 필요할 때만 읽혀 쓰인다.[54]",
+     "**훅** — 정해진 순간(도구 실행 전 등)에 스크립트를 돌려 위험한 명령을 막거나 검사를 강제한다.[55]",
+     "**이 자리에 붙이면** — 평가 세트를 돌리는 MCP 도구, 프롬프트를 고치면 회귀 시험을 돌리게 하는 훅 같은 것. {추론}"
+    ]
+   },
+   "how_far": "도구 이름은 달라도 됩니다(Claude Code 문서는 개념 설명의 예). {추론} **팀 동료가 내가 만든 도구·규칙을 실제로 쓰고 있고, 그 전후로 무엇이 줄었는지**를 말할 수 있으면 '극대화한 경험'으로 보일 수 있습니다. {추론}",
+   "refs": [
+    54,
+    55,
+    56,
+    60
+   ],
+   "study": [
+    "claude-code-docs",
+    "mcp-spec"
+   ]
   }
  ],
  "fit": {
@@ -844,6 +1131,143 @@
    "url": "https://opendart.fss.or.kr/",
    "kind": "reference",
    "note": "공시 목록·원문 API"
+  },
+  {
+   "n": 42,
+   "title": "그리팅 · 넥스트증권 ML엔지니어(NLP·LLM)",
+   "url": "https://nextsecurities.career.greetinghr.com/ko/o/232371",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 공고의 새 판(회사 채용 사이트) — 업무·필수 요건은 그대로, 선호 자격요건 10줄 추가, 전형에 AI 스크리닝"
+  },
+  {
+   "n": 43,
+   "title": "Splink 문서 · Fellegi-Sunter 모델",
+   "url": "https://moj-analytical-services.github.io/splink/topic_guides/theory/fellegi_sunter.html",
+   "kind": "reference",
+   "note": "열마다 m·u 확률로 일치 가중치를 더하는 확률적 기록 연결, DuckDB·Spark 로 1억 건 넘게"
+  },
+  {
+   "n": 44,
+   "title": "W3C · SPARQL 1.1 Query Language",
+   "url": "https://www.w3.org/TR/sparql11-query/",
+   "kind": "reference",
+   "note": "RDF 세 쌍에 묻는 질의 언어 표준"
+  },
+  {
+   "n": 45,
+   "title": "OpenSearch 문서 · k-NN 방법과 엔진",
+   "url": "https://docs.opensearch.org/3.6/mappings/supported-field-types/knn-methods-engines/",
+   "kind": "reference",
+   "note": "faiss·lucene 엔진, HNSW·IVF, ef_construction·m, 양자화 인코더"
+  },
+  {
+   "n": 46,
+   "title": "Malkov · Yashunin · HNSW (Hierarchical Navigable Small World graphs)",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "kind": "reference",
+   "note": "근사 최근접 이웃 검색 그래프"
+  },
+  {
+   "n": 47,
+   "title": "promptfoo 문서 · CI/CD 연동",
+   "url": "https://promptfoo.dev/docs/integrations/ci-cd/",
+   "kind": "reference",
+   "note": "프롬프트 변경을 배포 전에 평가·회귀 시험으로 거른다"
+  },
+  {
+   "n": 48,
+   "title": "LiteLLM 문서 · Budgets, Rate Limits",
+   "url": "https://docs.litellm.ai/docs/proxy/users",
+   "kind": "reference",
+   "note": "LLM 게이트웨이 — 키·팀별 예산·호출 제한"
+  },
+  {
+   "n": 49,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO — 쓰는 쪽과 약속하는 숫자"
+  },
+  {
+   "n": 50,
+   "title": "파이낸셜뉴스 · 금투사 자체 유튜브 ETF·고위험 상품 광고도 사전 심사",
+   "url": "https://www.fnnews.com/news/202609011041138305",
+   "kind": "news",
+   "date": "2026-09",
+   "note": "금감원·금투협 개선안 — 준법감시인 심의 참여, 게시 후 점검, 2027년 1월 시행 예정(같은 회사 다른 풀이에서 읽음)"
+  },
+  {
+   "n": 51,
+   "title": "PyTorch 튜토리얼 · PyTorch Profiler",
+   "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+   "kind": "reference",
+   "note": "연산자별 시간·메모리 측정"
+  },
+  {
+   "n": 52,
+   "title": "Yu 외 · Orca: A Distributed Serving System for Transformer-Based Generative Models (OSDI 22)",
+   "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+   "kind": "reference",
+   "note": "반복(토큰) 단위 스케줄링 = 연속 배치의 출발, GPT-3 175B 에서 같은 지연에 처리량 36.9배"
+  },
+  {
+   "n": 53,
+   "title": "Claude Code 문서 · 개요",
+   "url": "https://code.claude.com/docs/ko/overview",
+   "kind": "reference",
+   "note": "에이전트형 코딩 도구의 예 — 넥스트증권 개발 조직이 이 도구를 쓴다는 뜻은 아니다"
+  },
+  {
+   "n": 54,
+   "title": "Claude Code 문서 · 기능 개요(CLAUDE.md·스킬·서브에이전트·훅·MCP·플러그인)",
+   "url": "https://code.claude.com/docs/ko/features-overview",
+   "kind": "reference",
+   "note": "무엇을 언제 쓰나 — 스킬은 부를 때만 본문을 읽고, 훅은 정해진 순간에 늘 돈다"
+  },
+  {
+   "n": 55,
+   "title": "Claude Code 문서 · Hooks 가이드",
+   "url": "https://code.claude.com/docs/en/hooks-guide",
+   "kind": "reference",
+   "note": "도구 실행 전(PreToolUse) 스크립트로 막기·검사"
+  },
+  {
+   "n": 56,
+   "title": "Model Context Protocol 규격(2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18",
+   "kind": "reference",
+   "note": "도구·자원·프롬프트를 모델에 붙이는 공통 규격"
+  },
+  {
+   "n": 57,
+   "title": "Pearce 외 · Asleep at the Keyboard? Copilot 코드의 보안",
+   "url": "https://arxiv.org/abs/2108.09293",
+   "kind": "reference",
+   "date": "2021",
+   "note": "1,689개 프로그램 중 약 40% 취약"
+  },
+  {
+   "n": 58,
+   "title": "원티드 · 넥스트증권 Backend Engineer(Platform)",
+   "url": "https://www.wanted.co.kr/wd/400203",
+   "kind": "posting",
+   "note": "같은 회사 다른 팀 — AI 로 사내 개발 생산성 도구(같은 회사 다른 풀이에서 읽음)"
+  },
+  {
+   "n": 59,
+   "title": "잡코리아 · 넥스트증권 Backend Engineer (AI Content Platform)",
+   "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50361255",
+   "kind": "posting",
+   "note": "같은 회사 다른 팀 — AI 개발 도구로 만든 결과물의 정확성·보안·테스트를 직접 검증한 경험(같은 회사 다른 풀이에서 읽음)"
+  },
+  {
+   "n": 60,
+   "title": "그리팅 · 넥스트증권 Backend Engineer (채널 서비스·플랫폼)",
+   "url": "https://nextsecurities.career.greetinghr.com/ko/o/237998",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 회사 다른 팀 — Agent Portal 우대사항에 MCP 연동(같은 회사 다른 풀이에서 읽음)"
   }
  ],
  "caveat": "넥스트증권은 AI서비스개발팀의 NER·엔티티 연결·온톨로지·평가 구조를 공개하지 않았고, 회사 기술 블로그나 발표 영상도 이번 조사에서 찾지 못했습니다(받은 영상 없음). 회사 자료는 이 공고와 원티드 판, 이중화 짝인 랭킹·추천 공고, 같은 회사의 다른 공고, 보도뿐입니다. 실제 일은 KLUE·BLINK·GraphRAG·RAGAS·FActScore 등 공개 연구로 '보통 이런 것'을 보였습니다. 예시의 회사·숫자는 모두 가상입니다.",
@@ -1078,6 +1502,94 @@
    "level": "실무",
    "url": "https://sre.google/sre-book/table-of-contents/",
    "why": "장애 대응·플레이북·당번 — 공통 엔진 운영과 역할 이중화를 '절차'로 만드는 법. 온라인 무료."
+  },
+  {
+   "id": "splink",
+   "title": "Splink 문서 (Fellegi-Sunter 이론 안내 포함)",
+   "by": "영국 법무부(MoJ) 분석팀",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://moj-analytical-services.github.io/splink/",
+   "why": "Entity Resolution 우대 줄 — 확률적 기록 연결을 정답 없이(EM) 학습하고, 후보 쌍을 줄이는 블로킹까지 대규모로 돌려 본다."
+  },
+  {
+   "id": "sparql-spec",
+   "title": "SPARQL 1.1 Query Language",
+   "by": "W3C",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.w3.org/TR/sparql11-query/",
+   "why": "지식그래프 우대 줄 — 세 쌍 패턴·경로 질의(property path)로 '이 테마의 공급사'를 묻는 법."
+  },
+  {
+   "id": "opensearch-knn",
+   "title": "OpenSearch 문서 · k-NN 방법과 엔진",
+   "by": "OpenSearch",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.opensearch.org/3.6/mappings/supported-field-types/knn-methods-engines/",
+   "why": "시맨틱 검색 우대 줄 — 엔진·HNSW 매개변수·양자화가 정확도·메모리를 어떻게 바꾸나."
+  },
+  {
+   "id": "promptfoo",
+   "title": "promptfoo 문서 · CI/CD 연동",
+   "by": "promptfoo",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://promptfoo.dev/docs/integrations/ci-cd/",
+   "why": "LLMOps 우대 줄 — 프롬프트를 바꿀 때마다 평가 세트를 돌려 통과/실패로 배포를 거르는 꼴을 손으로 만들어 본다."
+  },
+  {
+   "id": "litellm-docs",
+   "title": "LiteLLM 문서 · 프록시(예산·호출 제한)",
+   "by": "BerriAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.litellm.ai/docs/proxy/users",
+   "why": "공유 AI 엔진 우대 줄 — 여러 서비스가 한 게이트웨이를 쓸 때 키·팀별 예산과 제한을 거는 법."
+  },
+  {
+   "id": "pytorch-profiler",
+   "title": "PyTorch Profiler 튜토리얼",
+   "by": "PyTorch",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+   "why": "GPU 프로파일링 우대 줄 — 어느 연산이 시간·메모리를 먹는지 표로 보는 첫걸음."
+  },
+  {
+   "id": "claude-code-docs",
+   "title": "Claude Code 문서 (개요·기능 개요·Hooks)",
+   "by": "Anthropic",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://code.claude.com/docs/ko/features-overview",
+   "why": "Agentic Engineering·AI Harness 두 우대 줄 — 지시 파일·스킬·훅·MCP 가 각각 언제 쓰이는지. 다른 도구를 쓰더라도 개념은 같다."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 규격",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18",
+   "why": "AI Harness 우대 줄 — 사내 데이터(평가 결과·온톨로지)를 에이전트에 도구로 붙이는 공통 규격."
   }
  ],
  "study_path": [
@@ -1210,5 +1722,6 @@
   "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%EA%B0%95%EB%82%A8%EB%8C%80%EB%A1%9C%20464",
   "near": "9호선 신논현역 근처 강남대로 {추론}",
   "note": "공고의 근무지는 '넥스트증권 강남 오피스'이고 [1], 같은 공고의 원티드 판과 같은 회사 AI Governance Manager 공고가 주소를 강남대로 464 비제바노빌딩 3~6층으로 적었다 [2][38]. 신논현 거점에 프로덕트·기술 조직 일부가 입주했다 [11]. 본사 주소는 채용 사이트 하단 회사 정보에 있다 [12]."
- }
+ },
+ "updated_at": "2026-12-10"
 }
