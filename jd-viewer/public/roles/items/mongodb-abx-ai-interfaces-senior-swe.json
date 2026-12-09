@@ -1,0 +1,916 @@
+{
+ "id": "mongodb-abx-ai-interfaces-senior-swe",
+ "company": "MongoDB",
+ "role": "Senior Software Engineer — AI Builder Experience (AI Interfaces)",
+ "team": "AI Builder Experience(ABX) · AI Interfaces 팀(신설) — MCP 서버·Agent Skills·지능형 어시스턴트 플랫폼",
+ "jobs": [
+  "ats-greenhouse:mongodb:8106099"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "AI 에이전트가 MongoDB 와 이야기하는 입구 — **MongoDB MCP 서버·Agent Skills·어시스턴트 플랫폼**을 설계하고 만드는 시니어 백엔드 자리입니다.[1]",
+  "env": "구르가온 사무실. 주력은 **Node.js·TypeScript**이고(MCP 서버 저장소가 TypeScript·pnpm 모노레포), **24시간 당번(on-call)** 순번에 들어갑니다.[1][3][4]",
+  "oneline": "백엔드 7년+ 에 '정해진 것이 없는 곳에서 혼자 끝까지 내는' 사람을 찾습니다 — MCP·에이전트 도구 경험은 우대입니다.[1]"
+ },
+ "fit": {
+  "good": [
+   "Node.js·TypeScript 로 오래 사는 서비스를 만들고 운영해 본 사람[1]",
+   "MCP 서버나 에이전트용 도구·플러그인을 만들어 본 사람[1]",
+   "개발자가 직접 쓰는 도구(CLI·SDK)를 내 본 사람 — 사용자가 곧 개발자와 에이전트다[1]",
+   "당번을 서며 장애를 직접 받아 본 사람[1]"
+  ],
+  "hard": [
+   "정해진 명세대로만 만들고 싶은 사람 — 신설 팀이라 요구가 계속 바뀐다[1]",
+   "당번이 부담스러운 사람 — 24시간 순번이 조건이다[1]",
+   "한 언어만 고집하는 사람 — Java·Python 이 섞인 코드도 본다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "MCP 서버에 '컬렉션 전체 조회' 도구를 만든다면 에이전트가 수백만 건을 가져가지 않게 무엇을 막겠어요?",
+   "a": "우대사항 첫 줄 — 입력 상한·오류를 에이전트가 고칠 수 있는 말로 돌려주기.[3][11][23]"
+  },
+  {
+   "q": "무인 에이전트와 사람이 쓰는 IDE 가 같은 MCP 서버에 붙습니다. 인증을 어떻게 나누겠어요?",
+   "a": "우대사항 넷째 줄 — 서비스 계정(클라이언트 자격) 대 사용자 위임.[9][10][24]"
+  },
+  {
+   "q": "평균 응답 시간은 괜찮은데 사용자가 느리다고 합니다. 무엇부터 보겠어요?",
+   "a": "자격요건 셋째 줄 — p99 와 느린 쿼리의 실행 계획.[13]"
+  },
+  {
+   "q": "새벽 당번에 MCP 서버 오류율이 올랐습니다. 처음 15분에 무엇을 하겠어요?",
+   "a": "공고의 24시간 당번 조건과 자격요건 첫 줄.[1][15]"
+  },
+  {
+   "q": "에이전트가 우리 도구를 '잘' 쓰는지 어떻게 재겠어요?",
+   "a": "자격요건 셋째 줄 — 정확도 테스트·LLM 판정 평가.[4][5]"
+  },
+  {
+   "q": "아무도 정하지 않은 새 기능(예: 새 AI IDE 지원)을 맡았습니다. 첫 주에 무엇을 하겠어요?",
+   "a": "자격요건 넷째·다섯째 줄 — 작게 내고 쓰임을 보고 넓힌다.[1][25]"
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 인도 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(회계연도 2026 기준 29만 954달러)** 뿐이다 — 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·목표 보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 이다 [16]. 직원 5,636명 중 2,927명이 미국 밖에 있다 [18]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값 (전년)",
+    "value": "$216,544 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2025",
+    "note": "기준일 2024-12-01 [17]"
+   }
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고, 인도 법인 보수 공시도 없다 — **인도 숫자 없음**. 공고 데이터의 연봉 범위 칸도 비어 있다 [1]. 중간값은 미국 직원과 주식 보상이 섞인 회사 전체 가운데 값이라 구르가온 시니어 연봉으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무지",
+    "detail": "구르가온 사무실"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"
+   },
+   {
+    "name": "난임·입양 지원",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "휴가",
+    "detail": "전 세계 공통 유연 휴가(Flexible PTO)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 직원 지원 프로그램 무료 상담 3회, Headspace 무료"
+   },
+   {
+    "name": "의료",
+    "detail": "의료·치과·안과 보장 패키지"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "기타",
+    "detail": "직원 모임(affinity groups), 기부 수수료 지원(Bright Funds)"
+   }
+  ],
+  "note": "근무지·난임·육아 휴직·직원 모임은 이 공고의 회사 소개 문단 [1], 나머지는 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [19]. 인도에만 해당하는 조건·금액은 글에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 구르가온 사무실 (DLF Cyber City)",
+  "address": "Building 10, Tower C, DLF Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India",
+  "postal": "122002",
+  "map_url": "https://map.naver.com/p/search/DLF%20Cyber%20City%20Building%2010%20Tower%20C%20Gurugram",
+  "note": "공고는 '구르가온 사무실 근무가 가능하다'고 적었다 [1]. MongoDB 채용 사이트는 사무실이 DLF Cyber City 에 있다고 적었다 [20]. 건물·동 번호는 제3자 목록의 주소라 [21] 방문 전에 채용 담당에게 확인한다 {추론}."
+ },
+ "resources": [
+  {
+   "id": "mcp-server-repo",
+   "title": "mongodb-js/mongodb-mcp-server",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "why": "이 팀이 맡는 MCP 서버 코드 그 자체 — TypeScript 모노레포·테스트 구성·도구 설정을 입사 전에 읽어 둘 수 있다."
+  },
+  {
+   "id": "agent-skills-repo",
+   "title": "mongodb/agent-skills",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/mongodb/agent-skills",
+   "why": "공고가 말한 'Agent Skills' 실물 — 스키마 설계·쿼리 최적화 같은 스킬이 SKILL.md 한 장으로 어떻게 쓰였는지 본다."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 명세 · Tools",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "why": "MCP 서버 경험 우대사항의 바탕 — 도구 목록·호출·오류 응답 형식."
+  },
+  {
+   "id": "mcp-auth",
+   "title": "Model Context Protocol 명세 · Authorization",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "why": "원격 MCP 서버에 OAuth 를 붙이는 규칙 — OAuth 우대사항과 바로 이어진다."
+  },
+  {
+   "id": "mcp-course",
+   "title": "Introduction to Model Context Protocol",
+   "by": "Anthropic Academy",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://anthropic.skilljar.com/introduction-to-model-context-protocol",
+   "why": "MCP 서버·클라이언트를 처음 손으로 만들어 보는 무료 강의 — 우대사항 첫 줄의 출발점."
+  },
+  {
+   "id": "anthropic-tools",
+   "title": "Writing effective tools for agents — with agents",
+   "by": "Anthropic Engineering",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "why": "에이전트가 잘 쓰는 도구 이름·설명·응답 크기·평가법 — 에이전트 도구 생태계 우대사항."
+  },
+  {
+   "id": "effective-ts",
+   "title": "이펙티브 타입스크립트 (2판)",
+   "by": "댄 밴더캄 · 인사이트 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000218789214",
+   "why": "자격요건 둘째 줄 'Node.js·TypeScript 백엔드' — 남이 쓰는 코드의 타입을 안전하게 설계하는 법."
+  },
+  {
+   "id": "mongo-guide-ko",
+   "title": "몽고DB 완벽 가이드 (3판)",
+   "by": "크리스티나 초도로 외 · 한빛미디어 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.yes24.com/product/goods/97980005",
+   "why": "인덱스·집계·실행 계획·복제 — 'DB 다뤄 본 경험과 내부 지식' 우대사항의 기본서."
+  },
+  {
+   "id": "mdb-query-opt",
+   "title": "Query Optimization · Explain Results (MongoDB 매뉴얼)",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/manual/reference/explain-results/",
+   "why": "성능 튜닝 자격요건 — 느린 쿼리의 실행 계획(COLLSCAN·IXSCAN)을 읽는 법."
+  },
+  {
+   "id": "oauth-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "토큰 발급·검증·권한 범위를 직접 구현하며 배운다 — OAuth·인증 기반 우대사항."
+  },
+  {
+   "id": "eng-practices",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰하는 법·리뷰받는 PR 쓰는 법 — '팀의 힘을 몇 배로' 자격요건과 협업 줄."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · Industrial Empathy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "판단을 글로 남기는 형식 — 글쓰기·실용적 절충 자격요건."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Site Reliability Engineering · Being On-Call",
+   "by": "Google · O'Reilly(무료 온라인)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "why": "24시간 당번 조건과 고가용성 자격요건 — 당번을 지속 가능하게 도는 법."
+  },
+  {
+   "id": "k8s-overview",
+   "title": "Kubernetes 문서 · 개요",
+   "by": "kubernetes.io",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/ko/docs/concepts/overview/",
+   "why": "컨테이너·오케스트레이션 가산점 줄 — 원격 MCP 서버 같은 서비스를 어떻게 띄우고 늘리는지의 기본."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "MCP 를 손으로 익히기",
+   "time": "1주",
+   "goal": "MCP 서버의 도구 목록·호출·오류 응답이 어떤 메시지로 오가는지 설명할 수 있다.",
+   "task": "TypeScript 로 가상 '도서관 DB' 에 도구 두 개(책 찾기·대출 수)를 가진 MCP 서버를 만들고, 너무 큰 요청에는 고칠 방법을 알려 주는 오류를 돌려준다.",
+   "resources": [
+    "mcp-course",
+    "mcp-spec",
+    "anthropic-tools"
+   ]
+  },
+  {
+   "title": "MongoDB MCP 서버·Agent Skills 읽기",
+   "time": "1주",
+   "goal": "실제 MCP 서버의 패키지 구조와 테스트(단위·통합·정확도) 흐름을 말할 수 있다.",
+   "task": "저장소를 받아 로컬 MongoDB 에 붙여 띄우고, 스킬 하나(query-optimizer)를 에이전트에 설치해 가상 컬렉션의 느린 쿼리를 고치게 한 기록을 남긴다.",
+   "resources": [
+    "mcp-server-repo",
+    "agent-skills-repo",
+    "mdb-query-opt"
+   ]
+  },
+  {
+   "title": "인증 붙이기",
+   "time": "1~2주",
+   "goal": "서비스 계정(클라이언트 자격)과 사용자 위임 방식의 차이를 코드로 보일 수 있다.",
+   "task": "1단계의 서버를 HTTP 로 바꾸고, 가상 인증 서버가 내 준 토큰의 만료·범위를 검사하게 한다. 토큰 캐시를 만들어 만료 1분 전에 새로 받게 한다.",
+   "resources": [
+    "mcp-auth",
+    "oauth-action"
+   ]
+  },
+  {
+   "title": "성능·운영",
+   "time": "1주",
+   "goal": "p99 로 느린 곳을 찾고, 실행 계획으로 원인을 가리고, 당번 손순서를 쓸 수 있다.",
+   "task": "가상 문서 10만 건에 부하를 걸어 p50·p99 를 재고, 인덱스 전후 explain 을 비교한 메모와 '오류율이 오를 때' 손순서 한 장을 쓴다.",
+   "resources": [
+    "mongo-guide-ko",
+    "sre-oncall",
+    "k8s-overview"
+   ]
+  },
+  {
+   "title": "글과 리뷰",
+   "time": "계속",
+   "goal": "모호한 요구를 설계 문서로 정리하고 리뷰로 팀 판단을 모을 수 있다.",
+   "task": "'새 AI IDE 를 MCP 서버가 지원한다' 는 가상 요구로 배경·목표·대안·결정을 한 장에 쓰고, 동료에게 리뷰를 받아 고친 판을 남긴다.",
+   "resources": [
+    "design-docs",
+    "eng-practices",
+    "effective-ts"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Software Engineer, AI Builder Experience (ABX)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8106099",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "AI Interfaces 팀 소개·업무 5·자격 9·우대 6, 24시간 당번, 구르가온 사무실, 연봉 범위 없음"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Engineering Manager, AI Builder Experience (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8106167",
+   "kind": "posting",
+   "note": "같은 조직의 AI 프레임워크 통합 팀 매니저 자리"
+  },
+  {
+   "n": 3,
+   "title": "GitHub · mongodb-js/mongodb-mcp-server",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "kind": "company",
+   "note": "TypeScript, Apache-2.0, pnpm 모노레포(core·tools-mongodb·tools-atlas·mongodb-atlas-mcp-remote·accuracy-tests·eval-tests 등), Node 20.19+ — GitHub API 로 확인(2026-12-10)"
+  },
+  {
+   "n": 4,
+   "title": "GitHub · mongodb-mcp-server CONTRIBUTING.md",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server/blob/main/CONTRIBUTING.md",
+   "kind": "company",
+   "note": "pnpm·inspector 로 확인·Conventional Commits·테스트 필수, Braintrust 평가(LLM 판정)·로컬 Atlas 도커"
+  },
+  {
+   "n": 5,
+   "title": "GitHub · mongodb-mcp-server .github/workflows",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server/tree/main/.github/workflows",
+   "kind": "company",
+   "note": "accuracy-tests·braintrust-evals·integration-tests·e2e-tests·codeql·docker-publish·mcp-publish 등"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 제품 소식 · Now GA: MongoDB Agent Skills Package",
+   "url": "https://www.mongodb.com/products/updates/now-ga-mongodb-agent-skills-package/",
+   "kind": "company",
+   "date": "2026-03-31",
+   "note": "MCP 서버와 함께 묶인 Agent Skills 정식 출시"
+  },
+  {
+   "n": 7,
+   "title": "GitHub · mongodb/agent-skills",
+   "url": "https://github.com/mongodb/agent-skills",
+   "kind": "company",
+   "note": "skills 폴더: connection·mcp-setup·natural-language-querying·query-optimizer·schema-design·search-and-ai·atlas-stream-processing 등. query-optimizer SKILL.md 는 MCP 가 있으면 인덱스·explain, Atlas API 가 있으면 Performance Advisor 를 쓴다"
+  },
+  {
+   "n": 8,
+   "title": "GitHub · mongodb/chatbot (MongoDB Chatbot Framework · Knowledge Service)",
+   "url": "https://github.com/mongodb/chatbot",
+   "kind": "company",
+   "note": "Atlas Vector Search 위의 RAG 프레임워크, Knowledge Service 는 OpenAI Responses API 의 부분집합 인터페이스. TypeScript"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 문서 · MCP Server — Remote MCP Access Models",
+   "url": "https://www.mongodb.com/docs/mcp-server/remote-mcp/access-models/",
+   "kind": "company",
+   "note": "서비스 계정(무인 에이전트) 대 사용자 위임(사람의 세션), 감사 기록 주체, 최소 권한"
+  },
+  {
+   "n": 10,
+   "title": "MCP 명세 · Authorization (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "MCP 명세 · Tools (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/server/tools",
+   "kind": "reference",
+   "note": "tools/list·tools/call, 도구 실행 오류는 result 의 isError 로"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 보도자료 · MongoDB Brings Live Operational Data to the Agentic Coding Stack",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-brings-live-operational-data-to-the-agentic-coding-stack",
+   "kind": "company",
+   "date": "2026-08-13",
+   "note": "Atlas 관리형(원격) MCP 서버"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 매뉴얼 · Explain Results",
+   "url": "https://www.mongodb.com/docs/manual/reference/explain-results/",
+   "kind": "company",
+   "note": "COLLSCAN·IXSCAN, executionStats"
+  },
+  {
+   "n": 14,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "기준일 2025-12-01"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "기준일 2024-12-01"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "직원 5,636명 중 미국 밖 2,927명"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신"
+  },
+  {
+   "n": 20,
+   "title": "MongoDB 채용 · Gurugram",
+   "url": "https://www.mongodb.com/company/careers/locations/gurugram",
+   "kind": "company",
+   "note": "DLF Cyber City 사무실"
+  },
+  {
+   "n": 21,
+   "title": "Built In Delhi · MongoDB Offices",
+   "url": "https://builtindelhi.in/company/mongodb/offices",
+   "kind": "reference",
+   "note": "구르가온 사무실 상세 주소 — 제3자 목록"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company"
+  },
+  {
+   "n": 23,
+   "title": "Anthropic Engineering · Writing effective tools for agents — with agents",
+   "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB 블로그 · Introducing MongoDB Atlas Service Accounts via OAuth 2.0",
+   "url": "https://mongodb.com/blog/post/introducing-mongodb-atlas-service-accounts-via-oauth-2-0",
+   "kind": "company",
+   "note": "클라이언트 ID·시크릿으로 액세스 토큰을 받아 Atlas API 호출"
+  },
+  {
+   "n": 25,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes 문서 · 개요",
+   "url": "https://kubernetes.io/ko/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "MongoDB 문서 · MCP Server — Connect with OIDC",
+   "url": "https://www.mongodb.com/docs/mcp-server/security/connect-with-oidc/",
+   "kind": "company",
+   "note": "DB 사용자로 붙을 때의 OIDC 인증 — Atlas 관리 API 의 서비스 계정과 별개"
+  },
+  {
+   "n": 28,
+   "title": "MongoDB 매뉴얼 · WiredTiger Storage Engine",
+   "url": "https://www.mongodb.com/docs/manual/core/wiredtiger/",
+   "kind": "company"
+  }
+ ],
+ "caveat": "신설 팀이라 팀 자체의 발표·블로그가 아직 없습니다. 팀이 맡는다고 공고가 적은 제품(MCP 서버·Agent Skills·어시스턴트 플랫폼)의 공개 저장소와 MongoDB 공식 문서로 일의 모양을 보였습니다. '어시스턴트 플랫폼'이 공개 저장소 mongodb/chatbot 과 같은 것인지는 회사가 밝히지 않았습니다 {추론}. 코드 예시의 숫자는 가상입니다. 공고에 인도 연봉 범위가 없습니다.",
+ "lines": [
+  {
+   "section": "qualification",
+   "quote": "Strong background in building core components for scalable, high-availability web applications and services",
+   "short": "많은 사람이 써도 버티고 잘 안 멈추는 웹 서비스의 핵심 부품을 만들어 본 경험.",
+   "why": "회사가 에이전트 코딩 도구용 **관리형(원격) MCP 서버**를 Atlas 에서 직접 돌립니다.[12] 원격 서버는 사용자 컴퓨터가 아니라 회사 서버에서 돌기 때문에 멈추면 그 위의 에이전트가 모두 멈춥니다 {추론}. 이 자리는 24시간 당번 순번에도 들어갑니다.[1]",
+   "actually": {
+    "items": [
+     "MCP 서버 저장소에는 원격용 패키지(`mongodb-atlas-mcp-remote`)와 HTTP 실행기(`http-runners`)가 따로 있다 — 같은 도구를 로컬과 원격 두 방식으로 낸다.[3]",
+     "도커 이미지를 만들어 배포하는 작업 흐름(`docker-publish`)이 CI 에 있다.[5]",
+     "고가용성(high availability)은 서버 하나가 죽어도 다른 것이 받아 주도록 여러 대를 두고, 상태를 서버 밖에 두는 것부터 시작한다. {추론}",
+     "당번은 알림을 받고, 피해를 먼저 줄이고, 원인은 나중에 사후 검토로 적는다.[15]"
+    ]
+   },
+   "how_far": "'핵심 부품을 만든 배경'이 요구입니다.[1] 고가용성 구조를 설계부터 운영까지 해 본 사례 하나를 숫자(가용률·요청 수)로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    12,
+    15
+   ],
+   "study": [
+    "sre-oncall",
+    "mcp-server-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of experience building backend systems, primarily in Node.js and TypeScript, with an interest in working across a polyglot codebase",
+   "short": "백엔드 7년 이상, 주력은 Node.js·TypeScript. 다른 언어가 섞인 코드도 기꺼이 본다.",
+   "why": "MongoDB MCP 서버와 Agent Skills 저장소, 챗봇 프레임워크가 모두 TypeScript 입니다.[3][7][8] MCP 서버는 Node 20.19 이상을 요구하는 pnpm 모노레포입니다.[3]",
+   "actually": {
+    "items": [
+     "**TypeScript 모노레포** — `core`·`tools-mongodb`·`tools-atlas`·`cli`·`logging`·`metrics` 처럼 기능별 패키지로 나뉜다.[3]",
+     "**도구 묶음 둘** — DB 안을 다루는 도구(조회·집계·인덱스)와 Atlas 계정을 다루는 도구(클러스터·사용자)가 다른 패키지다.[3]",
+     "**여러 언어(polyglot)** — 우대사항에 Java·Python 이 따로 있다. 드라이버·프레임워크 통합은 언어마다 따로 있다.[1][2]",
+     "**개발 도구** — vitest(테스트)·eslint·prettier·husky(커밋 전 검사).[3]"
+    ]
+   },
+   "how_far": "Node.js·TypeScript 가 '주력'이어야 합니다.[1] 다른 언어는 '관심'이면 됩니다.[1]",
+   "level": {
+    "basic": "비동기(async/await)·스트림·타입 선언을 쓰는 Node 서버를 만든다.",
+    "work": "패키지를 나눈 모노레포에서 공개 타입을 바꿀 때 누가 깨지는지 안다. {추론}",
+    "team": "MCP 서버처럼 로컬·원격 두 방식으로 같은 코드를 내는 구조를 고친다.[3]"
+   },
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    8
+   ],
+   "study": [
+    "effective-ts",
+    "mcp-server-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven success in designing, writing, testing, debugging, and performance tuning software systems in large, long-lived code bases",
+   "short": "크고 오래 사는 코드에서 설계·구현·테스트·디버깅·성능 튜닝을 끝까지 해 낸 기록.",
+   "why": "MCP 서버의 CI 에는 단위·통합·종단(e2e) 테스트에 더해 **정확도 테스트와 Braintrust 평가**가 있습니다 — 에이전트가 자연어 요청을 받아 도구를 제대로 고르는지 LLM 판정으로 재고 결과를 시간에 따라 쌓습니다.[4][5]",
+   "actually": {
+    "items": [
+     "**테스트 넷** — 단위, 로컬 Atlas 도커에 붙인 통합, 종단, 에이전트 정확도.[4][5]",
+     "**성능 튜닝** — 평균이 아니라 p99(100번 중 가장 느린 1번) 를 본다. 느린 꼬리는 대개 인덱스를 못 탄 쿼리다.[13] {추론}",
+     "**실행 계획** — `explain(\"executionStats\")` 로 훑은 문서 수와 돌려준 문서 수를 견준다.[13]",
+     "**오래 사는 코드** — 바꾸기 전에 테스트로 지금 동작을 묶어 두고 고친다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 괜찮아 보여도 p99 는 다르다 (가상 응답 시간 100건)",
+     "body": "90건 12ms, 8건 15ms, 2건이 480ms·900ms 일 때. 출력: `평균 25.8 p50 12 p99 480` — 평균만 보면 놓친다.",
+     "lang": "python",
+     "code": "import math\nlat = [12] * 90 + [15] * 8 + [480, 900]\ns = sorted(lat)\ndef pct(p):\n    return s[max(0, math.ceil(p / 100 * len(s)) - 1)]\nprint(\"평균\", sum(lat) / len(lat), \"p50\", pct(50), \"p99\", pct(99))"
+    }
+   ],
+   "how_far": "'입증된 성공'이 요구입니다.[1] 성능 문제를 재고(숫자) → 원인을 찾고(실행 계획·프로파일) → 고친 뒤 다시 잰 사례 하나를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    13
+   ],
+   "study": [
+    "mdb-query-opt",
+    "mongo-guide-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Track record of identifying problems, implementing solutions, and delivering complex projects independently with minimal guidance",
+   "short": "누가 시키지 않아도 문제를 찾아 풀고, 복잡한 프로젝트를 거의 혼자 끝까지 낸 기록.",
+   "why": "공고는 이 팀이 새 영역을 개척하는 신설 팀이고, 눈에 띄는 프로젝트를 '최소한의 안내로 처음부터 끝까지' 맡는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "막연한 요구('새 AI IDE 를 지원')를 받아 할 일·안 할 일·완료 기준을 스스로 적는다.[25] {추론}",
+     "MCP 서버는 내놓은 뒤에도 새 클라이언트·새 명세에 맞춰 계속 바뀐다 — 출시 뒤 고치는 것까지가 프로젝트다.[3] {추론}",
+     "막히면 혼자 버티지 않고 언제·누구에게 물을지를 정한다. {추론}"
+    ]
+   },
+   "how_far": "'혼자'가 '상의 없이'는 아닙니다 — 다음 줄들이 협업을 따로 요구합니다.[1] 방향을 스스로 잡고 결과를 책임지는 것이 핵심입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    25
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A product-minded approach to engineering, with the judgment to make pragmatic tradeoffs and the comfort to operate amid ambiguity and rapidly evolving technologies",
+   "short": "사용자 입장에서 만들고, 빨리 바뀌는 기술 속에서 실용적으로 절충할 줄 안다.",
+   "why": "이 팀의 사용자는 개발자와 에이전트 둘입니다.[1] MCP 명세 자체가 날짜 판(예: 2025-06-18)으로 계속 바뀌고,[11] Agent Skills 는 2026-03 에야 정식 출시됐습니다.[6]",
+   "actually": {
+    "items": [
+     "도구를 몇 개 낼지 — 도구가 많으면 에이전트가 고르기 어렵다는 공개 지침이 있다.[23]",
+     "스킬은 '언제 쓰지 말라'까지 적는다 — 쿼리 최적화 스킬은 성능 질문일 때만 켜지라고 적었다.[7]",
+     "새 명세를 바로 따를지 기다릴지 — 쓰는 클라이언트가 얼마나 지원하는지 보고 정한다. {추론}"
+    ]
+   },
+   "how_far": "공고는 '불분명함 속에서도 편안하게'를 적었습니다.[1] 완벽한 답보다 되돌릴 수 있는 작은 결정을 빨리 내는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    11,
+    23
+   ],
+   "study": [
+    "anthropic-tools",
+    "agent-skills-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoys collaboration and being part of a team; is approachable, curious, and intellectually honest",
+   "short": "팀으로 일하길 즐기고, 말 걸기 쉽고, 궁금해하고, 모르면 모른다고 말한다.",
+   "why": "MongoDB 는 회사 가치로 지적 호기심·정직과 '경쟁보다 협업'을 적었고, 이 공고도 같은 말을 반복합니다.[1][22]",
+   "actually": {
+    "items": [
+     "리뷰에서 틀린 걸 인정하고 고친다 — 리뷰는 사람이 아니라 코드를 본다.[14]",
+     "모르는 영역(Atlas API·드라이버)은 그 팀에 먼저 묻는다. {추론}"
+    ]
+   },
+   "how_far": "면접에서는 '내가 틀렸던 사례'를 어떻게 말하는지로 드러납니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    22
+   ],
+   "study": [
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent verbal and written technical communication skills, and a desire to collaborate with colleagues",
+   "short": "기술 내용을 말과 글로 잘 전하고, 동료와 같이 일하고 싶어 한다.",
+   "why": "공고는 리서치·PM·제품 엔지니어링·디자인 등 여러 팀과 함께 AI 인터페이스의 첫 판을 정의한다고 적었습니다.[1] MCP 서버 저장소는 공개라 PR·이슈 답글도 바깥에 보이는 글입니다.[3][4]",
+   "actually": {
+    "items": [
+     "설계 문서 — 배경·목표·대안·결정을 한 장에.[25]",
+     "PR 설명 — 무엇을 왜 바꿨나, 어떻게 확인했나. 이 저장소는 커밋 제목 형식(Conventional Commits)도 정해 두었다.[4][14]",
+     "외부 사용자 이슈에 재현 방법을 묻고 답하는 글. {추론}"
+    ]
+   },
+   "how_far": "영어로 쓰고 말하는 자리입니다 {추론}. 설계 문서 하나를 남이 읽고 결정할 수 있게 쓰는 수준이 기준입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    14,
+    25
+   ],
+   "study": [
+    "design-docs",
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Be a force multiplier in our software development process - enable teams to deliver great products through leadership and technical contributions",
+   "short": "내 코드만이 아니라 리뷰·설계·습관으로 팀 전체가 더 잘 내게 만든다.",
+   "why": "업무 목록에 아키텍처·코드 리뷰·개발 관행·개발자 경험을 다듬고 동료를 멘토링하는 일이 있습니다.[1]",
+   "actually": {
+    "items": [
+     "반복되는 실수는 리뷰 대신 자동 검사로 — 이 저장소는 자체 eslint 규칙 폴더(`eslint-rules`)를 둔다.[3]",
+     "새 도구를 더하는 방법을 문서로 남겨 누구나 같은 형식으로 더하게 한다. {추론}",
+     "주니어의 첫 PR 을 작게 쪼개 주고 빨리 리뷰한다.[14]"
+    ]
+   },
+   "how_far": "시니어 자리의 핵심 기대입니다.[1] '내가 들어간 뒤 팀이 무엇을 더 빨리 하게 됐나'를 사례로 말해야 합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    14
+   ],
+   "study": [
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Eager to learn, with a strong technical background",
+   "short": "탄탄한 기술 바탕에 새 것을 빨리 배우려는 태도.",
+   "why": "팀이 다루는 것(MCP·Agent Skills·AI IDE)이 몇 달 단위로 새로 나옵니다.[6][12] {추론}",
+   "actually": {
+    "items": [
+     "새 명세 판이 나오면 바뀐 점을 읽고 서버에 무엇을 고쳐야 할지 정리한다.[11] {추론}",
+     "새 AI 도구를 직접 써 보고 MCP 서버를 붙여 본다.[3]"
+    ]
+   },
+   "refs": [
+    3,
+    6,
+    11,
+    12
+   ],
+   "study": [
+    "mcp-course"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building MCP servers, agent skills, or plugins for agentic applications",
+   "short": "MCP 서버·에이전트 스킬·에이전트 앱 플러그인을 만들어 본 경험 — 이 팀이 만드는 바로 그것.",
+   "why": "팀 소개 첫 문장이 MongoDB MCP 서버·Agent Skills·어시스턴트 플랫폼·전용 에이전트를 맡는다는 것입니다.[1] Agent Skills 는 MCP 서버와 함께 묶여 나오고,[6] 스킬 대부분이 MCP 서버를 통해 DB 를 봅니다.[7]",
+   "actually": {
+    "items": [
+     "**MCP 서버** — 에이전트(클라이언트)가 `tools/list` 로 도구 목록을 받고 `tools/call` 로 부른다. 도구 실행 실패는 `isError` 로 돌려준다.[11]",
+     "**스킬** — 마크다운 한 장(SKILL.md)에 '언제 쓰나·어떤 순서로 하나'를 적은 것. MongoDB 는 연결·스키마 설계·쿼리 최적화·검색과 AI 등을 냈다.[7]",
+     "**에이전트용 도구 설계** — 응답을 짧게, 오류는 에이전트가 고칠 수 있는 말로.[23]",
+     "**안전 장치** — MongoDB MCP 서버는 읽기 전용 모드·확인이 필요한 도구·끌 도구 목록·쿼리당 최대 문서 수 같은 설정을 둔다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "너무 큰 요청을 에이전트가 고칠 수 있게 거절하기",
+     "body": "에이전트가 `find` 에 limit 5000 을 보냈고 서버 상한이 100 일 때 돌려줄 응답. 출력: `{\"jsonrpc\": \"2.0\", \"id\": 7, \"result\": {\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"limit 5000 은 최대 100 를 넘습니다. 필터를 좁히거나 limit 를 줄이세요.\"}]}}`",
+     "lang": "python",
+     "code": "import json\nreq = {\"jsonrpc\": \"2.0\", \"id\": 7, \"method\": \"tools/call\",\n       \"params\": {\"name\": \"find\", \"arguments\": {\"database\": \"shop\", \"collection\": \"orders\",\n                                                 \"filter\": {\"status\": \"paid\"}, \"limit\": 5000}}}\nMAX = 100\nargs = req[\"params\"][\"arguments\"]\nif args.get(\"limit\", MAX) > MAX:\n    res = {\"jsonrpc\": \"2.0\", \"id\": 7, \"result\": {\"isError\": True, \"content\": [\n        {\"type\": \"text\", \"text\": f\"limit {args['limit']} 은 최대 {MAX} 를 넘습니다. 필터를 좁히거나 limit 를 줄이세요.\"}]}}\nprint(json.dumps(res, ensure_ascii=False))"
+    }
+   ],
+   "how_far": "우대사항입니다.[1] 없더라도 작은 MCP 서버를 하나 만들어 저장소로 보여 주면 면접에서 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    6,
+    7,
+    11,
+    23
+   ],
+   "study": [
+    "mcp-course",
+    "mcp-spec",
+    "agent-skills-repo",
+    "anthropic-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with the agentic AI tooling ecosystem (AI IDEs, CLIs, and assistants) and how developers integrate with it",
+   "short": "AI IDE·CLI·어시스턴트 같은 에이전트 도구들과 개발자가 그것을 어떻게 붙여 쓰는지 안다.",
+   "why": "MongoDB 의 `mongodb-atlas` 플러그인은 Claude·Cursor·Codex·GitHub Copilot 등 여러 도구용으로 나와 있습니다.[7] 이 팀이 만드는 것은 그 도구들 안에서 쓰입니다.[1]",
+   "actually": {
+    "items": [
+     "도구마다 MCP 서버를 등록하는 설정 파일 형식이 다르다 — 그래서 MongoDB 는 설정을 대신 써 주는 `setup` 명령과 스킬(`mongodb-mcp-setup`)을 낸다.[3][7]",
+     "스킬은 `npx skills add mongodb/agent-skills` 같은 한 줄 설치나 플러그인으로 받는다.[7]",
+     "어시스턴트 쪽은 OpenAI Responses API 와 같은 모양의 API 를 내서 기존 클라이언트가 그대로 붙게 한 예가 있다(Knowledge Service).[8]"
+    ]
+   },
+   "how_far": "여러 AI 코딩 도구를 직접 써 보고 각자 MCP·스킬을 붙이는 방식의 차이를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    7,
+    8
+   ],
+   "study": [
+    "agent-skills-repo",
+    "mcp-server-repo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of Java and/or Python",
+   "short": "Java 나 Python 을 실무에서 읽고 고칠 수 있는 정도.",
+   "why": "자격요건이 '여러 언어가 섞인 코드'를 말하고,[1] 같은 조직의 AI 프레임워크 통합 팀은 Python·TypeScript 로 일합니다.[2]",
+   "actually": {
+    "items": [
+     "다른 팀(드라이버·프레임워크 통합)의 Python·Java 코드를 읽고 MCP 서버와 맞춰야 할 때. {추론}",
+     "AI 쪽 예제·평가 도구는 Python 이 많다. {추론}"
+    ]
+   },
+   "how_far": "'실무 지식'입니다.[1] 주력일 필요는 없고 읽고 작은 수정을 할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with OAuth and authentication infrastructure for developer-facing services",
+   "short": "개발자가 쓰는 서비스에 OAuth·인증 기반을 붙여 본 경험.",
+   "why": "MongoDB 원격 MCP 서버는 Atlas 에 붙는 방식이 둘입니다 — 관리자가 만든 **서비스 계정**으로 붙는 무인 에이전트와, **사용자 본인 세션**을 넘겨받는 대화형 사용.[9] 서비스 계정은 OAuth 2.0 클라이언트 ID·시크릿으로 액세스 토큰을 받습니다.[24] MCP 명세도 원격 서버의 인증을 OAuth 로 정의합니다.[10]",
+   "actually": {
+    "items": [
+     "**누가 했나** — 서비스 계정으로 붙으면 감사 기록에 사람이 아니라 서비스 계정이 남는다.[9]",
+     "**최소 권한** — 서버는 권한별로 도구를 거르지 않으니, 계정에 필요한 역할만 준다.[9]",
+     "**DB 사용자 인증은 별개** — 클러스터에 DB 사용자로 붙을 때는 OIDC 를 쓸 수 있다.[27]",
+     "**토큰 수명** — 만료 직전에 새로 받고, 매 요청마다 받지 않게 캐시한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "만료 1분 전에만 토큰을 새로 받는 캐시 (가상 시각, 수명 3600초)",
+     "body": "0·1000·3539초에는 같은 토큰, 3540초(만료 60초 전)부터 새 토큰. 출력: `0 tok1` / `1000 tok1` / `3539 tok1` / `3540 tok2` / `5000 tok2` / `토큰 발급 2 번`.",
+     "lang": "python",
+     "code": "class Cache:\n    def __init__(self):\n        self.tok, self.exp, self.calls = None, 0, 0\n    def get(self, now):\n        if self.tok is None or now >= self.exp - 60:\n            self.calls += 1\n            self.tok, self.exp = f\"tok{self.calls}\", now + 3600\n        return self.tok\nc = Cache()\nfor t in [0, 1000, 3539, 3540, 5000]:\n    print(t, c.get(t))\nprint(\"토큰 발급\", c.calls, \"번\")"
+    }
+   ],
+   "how_far": "우대사항입니다.[1] 클라이언트 자격(무인)과 인가 코드(사람) 흐름의 차이, 토큰 범위·만료를 설명하고 하나를 직접 붙여 봤으면 충분합니다. {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    24,
+    27
+   ],
+   "study": [
+    "mcp-auth",
+    "oauth-action"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with databases and knowledge of database internals",
+   "short": "DB 를 다뤄 봤고 DB 안쪽(인덱스·저장 엔진·실행 계획)이 어떻게 도는지 안다.",
+   "why": "에이전트가 MCP 서버로 쿼리를 만들어 보내므로, 서버가 그 쿼리가 비싼지 알아야 막거나 고칠 수 있습니다 {추론}. MongoDB 쿼리 최적화 스킬은 MCP 로 인덱스 목록과 `explain` 을 읽어 판단하게 짜여 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**실행 계획** — 인덱스를 못 타면 COLLSCAN(전체 훑기), 타면 IXSCAN.[13]",
+     "**저장 엔진** — MongoDB 의 기본 저장 엔진은 WiredTiger 이고 문서 단위 동시성 제어·압축·캐시를 가진다.[28]",
+     "**인덱스 제안** — 스킬은 쿼리 모양만으로도 인덱스를 제안하고, Atlas API 가 있으면 Performance Advisor 결과를 쓴다.[7]"
+    ]
+   },
+   "how_far": "DB 를 만드는 자리는 아닙니다.[1] 쿼리가 왜 느린지 실행 계획으로 설명할 수 있는 수준이면 충분합니다. {추론}",
+   "refs": [
+    1,
+    7,
+    13,
+    28
+   ],
+   "study": [
+    "mongo-guide-ko",
+    "mdb-query-opt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bonus points for experience with containerization and orchestration platforms (e.g. Kubernetes) and AI frameworks and tools",
+   "short": "컨테이너·쿠버네티스 같은 배포 플랫폼과 AI 프레임워크를 써 봤으면 가산점.",
+   "why": "MCP 서버는 도커 이미지로도 배포되고, 통합 테스트·평가는 로컬 Atlas 도커 컨테이너를 띄워 돕니다.[4][5] 회사는 원격 MCP 서버를 관리형으로 운영합니다.[12]",
+   "actually": {
+    "items": [
+     "도커 이미지로 MCP 서버를 실행한다 — CI 에 이미지 빌드·배포 작업이 있다.[5]",
+     "쿠버네티스는 여러 컨테이너를 띄우고, 죽으면 다시 살리고, 부하에 따라 늘린다.[26]",
+     "어시스턴트 플랫폼 쪽은 벡터 검색 위의 RAG(검색해서 답을 만드는 방식) 프레임워크다.[8]"
+    ]
+   },
+   "how_far": "'가산점'입니다.[1] 자기 서비스를 컨테이너로 만들어 띄워 본 정도면 이야기가 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    8,
+    12,
+    26
+   ],
+   "study": [
+    "k8s-overview"
+   ]
+  }
+ ]
+}
