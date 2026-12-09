@@ -1,0 +1,579 @@
+{
+ "id": "coupang-pay-director-backend-rocketpay-kr",
+ "company": "쿠팡 (Coupang)",
+ "role": "Director, Backend Engineering",
+ "team": "쿠팡페이 · Rocket Pay 신규 결제 서비스 개발 조직",
+ "jobs": [
+  "ats-greenhouse:coupang:8420251"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 안에서만 쓰던 결제(쿠페이)를 바깥 **온라인·오프라인 가게**에서도 쓰는 범용 결제 Rocket Pay로 넓히는 동안, 결제 인증·정산·가맹점 연동을 맡는 **신규 결제 서비스 개발 조직 전체를 이끄는 자리**입니다.[1][5][28]",
+  "env": "Java·Spring·Kotlin·JPA 기반 MSA 위에서, 행사 날 평소 20배까지 몰리는 결제 트래픽[7]과 PG 정산자금 보호 같은 금융 규제[12]를 함께 다룹니다. 한국과 대만에서 서비스합니다.[1]",
+  "oneline": "코드보다 **조직·로드맵·큰 장애**를 책임지는 자리. 개발 15년 이상에 사람을 이끈 경험이 문턱이고, 결제 도메인과 MSA는 직접 깊게 알아야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "신규 결제 서비스 개발 조직 리딩 및 기술 전략, 로드맵 수립",
+   "short": "새 결제 서비스를 만드는 개발 조직을 이끌고, 몇 년 동안 무엇을 어떤 순서로 지을지 정하는 일.",
+   "why": "Rocket Pay는 쿠팡·쿠팡플레이·쿠팡이츠 안에서만 되던 결제를 바깥 가맹점으로 넓힌 서비스이고,[28] 외부 온라인 가맹점을 먼저 연 뒤 오프라인 매장으로 순서대로 넓힌다고 발표됐습니다.[5] '신규'라는 말처럼 조직도 시스템도 넓혀 가는 중이라, 해마다의 기능 목록이 아니라 몇 년짜리 순서를 정할 사람이 필요합니다.[1] {추론}",
+   "actually": {
+    "intro": "쿠팡페이 내부 로드맵은 공개되지 않아, 발표된 확장 순서와 다른 결제 회사의 공개 글로 '보통 이런 것'을 보였습니다.",
+    "items": [
+     "**확장 순서를 시스템 순서로 바꾸기** — \"외부 온라인 가맹점 → 오프라인\"[5]이라는 사업 순서를 \"가맹점 계약·수수료 → 온라인 연동 → 오프라인 결제 수단\"처럼 시스템을 지을 순서로 옮긴다. {추론}",
+     "**바꾸기 비싼 결정을 먼저 고르기** — 원장 구조·서비스 경계·데이터 주인은 나중에 바꾸기 어렵다. 다른 PG는 원장을 새로 짓는 데 이중 쓰기와 5분 주기 보정까지 써야 했다.[8]",
+     "**규제 날짜를 박기** — PG 정산자금 외부관리 비율이 60%에서 해마다 20%씩 오르는 일정은 로드맵에 그대로 들어간다.[12]",
+     "**조직 그림** — 영역마다 팀을 두고(지갑·승인·정산·가맹점…), 여러 팀이 같이 쓰는 공통 플랫폼 팀을 따로 둔다.[25]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "카드 결제 한 건이 지나는 길[10][11]",
+     "steps": [
+      "고객 · 결제 수단 고르고 본인 인증",
+      "승인 · 카드사에 써도 되나 묻기",
+      "매입·청산 · 거래 확인과 은행 간 금액 계산",
+      "정산 · 수수료 떼고 가맹점에 지급",
+      "대사 · 우리 원장과 외부 파일 맞추기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "어떤 가맹점을 언제 여나는 사업·제품 조직이 정하고, 이 자리는 그것을 **시스템 그림과 분기별 순서**로 바꾸고 지킵니다.[1] 최소선은 영역들이 무엇을 주고받는지 한 장으로 그리고, 되돌리기 비싼 결정을 먼저 골라내는 것입니다. {추론}",
+   "refs": [1, 5, 8, 10, 11, 12, 25, 28],
+   "study": ["pe-payment", "stripe-clearing", "toss-ledger", "team-topologies"]
+  },
+  {
+   "section": "task",
+   "quote": "온라인 및 오프라인 결제를 지원하는 차세대 결제 플랫폼 설계 및 개발 주도",
+   "short": "온라인 가게와 오프라인 매장 결제를 한 플랫폼에서 받도록 설계하는 일을 앞장서 이끈다.",
+   "why": "쿠팡은 Rocket Pay에 은행 계좌·신용·체크카드·충전금을 연동해 쿠팡 밖 온라인·오프라인 가맹점에서 쓰게 하겠다고 했습니다.[5] 2026년 8월에는 첫 외부 가맹점(여행 앱 마이리얼트립)이 붙었고, 그곳에서 로켓페이를 고르면 쿠팡 앱으로 넘어가 결제를 마칩니다.[28] 오프라인은 아직 다음 단계로 발표돼 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**온라인** — 가맹점 화면에서 결제를 고르면 우리 앱·웹으로 넘어와 인증·승인을 마치고, 결과를 가맹점에 돌려준다. 첫 외부 가맹점이 이 방식이다.[28]",
+     "**오프라인** — 매장에는 카드 단말기 대신 QR을 쓰는 방식이 널리 쓰인다. 국제 표준(EMV QR)은 가게가 코드를 보여 주고 손님이 찍는 '가맹점 제시형'과, 손님 폰의 코드를 가게가 읽는 '고객 제시형' 두 가지를 둔다.[29]",
+     "**한 플랫폼으로 묶기** — 온라인이든 매장이든 승인·원장·정산·대사는 같은 길을 타게 하고, 입구(채널)만 다르게 둔다. {추론}",
+     "**오프라인만의 어려움** — 매장 네트워크가 끊겨도 줄 선 손님을 처리해야 하고, 취소·환불이 매장 포스에서 들어온다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가맹점 제시형 QR 안을 풀어 보기",
+     "body": "EMV QR(가맹점 제시형)은 '번호 2자리 + 길이 2자리 + 값'을 이어 붙인 꼴입니다(가상 값, 직접 돌린 출력). 실제 코드는 끝에 오류 검사값(CRC)이 더 붙는데 여기서는 뺐습니다.[29]",
+     "lang": "python",
+     "code": "payload = \"000201\" \"010211\" \"5303410\" \"5802KR\" \"5910ROCKETCAFE\" \"6005SEOUL\"\nnames = {\"00\": \"형식 버전\", \"01\": \"정적(11)/동적(12)\", \"53\": \"통화(410=원)\",\n         \"58\": \"국가\", \"59\": \"가맹점 이름\", \"60\": \"도시\"}\ni = 0\nwhile i < len(payload):\n    tag, ln = payload[i:i+2], int(payload[i+2:i+4])\n    print(tag, names.get(tag, \"?\"), \"=\", payload[i+4:i+4+ln])\n    i += 4 + ln\n# 00 형식 버전 = 01\n# 01 정적(11)/동적(12) = 11\n# 53 통화(410=원) = 410\n# 58 국가 = KR\n# 59 가맹점 이름 = ROCKETCAFE\n# 60 도시 = SEOUL"
+    }
+   ],
+   "how_far": "디렉터가 QR 형식을 직접 짜지는 않습니다. **온라인과 오프라인이 어디까지 같은 길을 쓰고 어디서 갈리나**를 정하고, 오프라인 특유의 위험(망 끊김·매장 취소)을 설계 검토에서 물을 수 있으면 됩니다. {추론}",
+   "refs": [5, 28, 29],
+   "study": ["emv-qr", "pe-payment", "ddia-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Product, Business 및 다양한 Stakeholder와 협업하여 신규 결제 서비스 및 기능 출시 지원",
+   "short": "제품·사업 조직 등 여러 관계자와 맞춰 새 결제 서비스와 기능이 제때 나가게 한다.",
+   "why": "Rocket Pay는 외부 가맹점용 표준 수수료를 먼저 정하고 사업개발·수수료/정산 정책 인력을 따로 뽑았습니다.[6] 가맹점 계약·수수료는 사업 조직이, 무엇을 만들지는 제품 조직이 정하므로 개발 조직은 그 결정에 맞춰 출시 날짜를 약속해야 합니다.[2]",
+   "actually": {
+    "items": [
+     "**가맹점 하나 붙이기** — 사업 조직이 계약(예: 마이리얼트립[28])을 맺으면, 개발은 연동 규격·테스트 환경·정산 계좌 등록·출시 점검표를 맞춘다. {추론}",
+     "**수수료 정책 반영** — 영세 1.6%·중소 1.9~2.4%·일반 3.2% 같은 상한[6]을 가맹점별 계약 값으로 정산 계산에 넣는다. {추론}",
+     "**관계자 범위** — 같은 조직 팀장 공고는 Product·Business·Finance·Risk·Compliance를 협업 상대로 적었다.[2]",
+     "**출시 지원의 뜻** — 출시 날짜를 지키는 것과 함께, 출시 뒤 24시간 거래 모니터링·장애 대응 체계를 같이 갖추는 일.[5]"
+    ]
+   },
+   "how_far": "무엇을 언제 내놓을지는 제품·사업이 정하고, 이 자리는 **할 수 있는 날짜와 위험을 숫자로 말하고 그 약속을 지키는** 사람입니다. {추론}",
+   "refs": [2, 5, 6, 28],
+   "study": ["staffeng", "elegant-puzzle"]
+  },
+  {
+   "section": "task",
+   "quote": "대규모 결제 트래픽 환경에서 안정적이고 확장 가능한 시스템 아키텍처 설계 및 고도화",
+   "short": "결제가 한꺼번에 몰려도 멈추지 않고, 가맹점이 늘어도 버티는 구조를 짜고 계속 다듬는다.",
+   "why": "쿠팡페이 제품 책임자는 2024년 광군제 하루 평소의 약 **20배** 트래픽이 몰렸다고 말했고, 이를 AWS의 탄력성으로 받았다고 했습니다.[7] 같은 조직 팀장 공고는 이 시스템이 수십조 원 규모의 거래를 처리한다고 적었습니다.[2] 외부 가맹점이 붙으면 쿠팡 행사가 아닌 날에도 몰리는 때가 늘어납니다. {추론}",
+   "actually": {
+    "items": [
+     "**가용성 목표를 숫자로** — 99.99%면 1년에 약 52.56분까지 멈춰도 된다는 뜻이다. 남은 '멈춤 예산'으로 배포 속도를 조절한다.[13]",
+     "**느린 쪽 끝을 보기** — 평균 응답 시간이 아니라 느린 1%(백분위 99)를 목표로 둔다.[13]",
+     "**몰리는 날 대비** — 행사 날짜를 알면 미리 늘려 두고, 모르는 급증은 자동 확장으로 받는다.[7]",
+     "**나눠 짓기** — 서비스마다 자기 데이터를 갖게 하면 따로 늘리고 따로 배포할 수 있지만, 서비스에 걸친 일관성은 따로 챙겨야 한다.[18]",
+     "**고도화** — 이미 돌고 있는 시스템을 멈추지 않고 바꾸는 일. 다른 PG는 새 원장과 옛 원장에 같이 쓰며 주기적으로 맞추다 새 쪽으로 넘겼다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "나인(9) 하나가 줄여 주는 멈춤 시간",
+     "body": "가용성 목표별로 1년·30일 동안 허용되는 멈춤 시간입니다. 99.99%의 1년 52.56분은 구글 SRE 책의 값과 같습니다[13](직접 돌린 출력).",
+     "lang": "python",
+     "code": "for target in [\"99.9\", \"99.95\", \"99.99\", \"99.999\"]:\n    down = 1 - float(target) / 100\n    print(f\"{target:>7}%  1년 {down*365*24*60:8.2f}분   30일 {down*30*24*60:6.2f}분\")\n#    99.9%  1년   525.60분   30일  43.20분\n#   99.95%  1년   262.80분   30일  21.60분\n#   99.99%  1년    52.56분   30일   4.32분\n#  99.999%  1년     5.26분   30일   0.43분"
+    }
+   ],
+   "how_far": "구조를 직접 다 그리기보다 **목표 숫자(가용성·지연)를 정하고, 팀의 설계가 그 숫자를 지킬 수 있는지 따져 묻는** 것이 몫입니다. {추론}",
+   "refs": [2, 7, 8, 13, 18],
+   "study": ["sre-online", "ddia-ko", "toss-ledger"]
+  },
+  {
+   "section": "task",
+   "quote": "결제 인증, 정산, 가맹점 연동 등 핵심 결제 인프라 개발 및 운영",
+   "short": "본인 확인(인증)·가맹점에 돈 보내기(정산)·가맹점 시스템과 잇기(연동)를 만들고 굴린다.",
+   "why": "공고가 '핵심 결제 인프라'로 이 셋을 꼽았습니다.[1] Rocket Pay는 여러 인증 방식을 지원한다고 발표됐고,[5] 외부 가맹점이 생기면서 가맹점에 수수료를 떼고 돈을 보내는 정산과 가맹점 시스템과의 연동이 새로 필요해졌습니다.[6][28]",
+   "actually": {
+    "items": [
+     "**결제 인증** — 결제하는 사람이 본인인지 확인하는 단계. 요즘은 비밀번호 대신 폰의 지문·PIN으로 기기 안 열쇠를 열어 서명하는 방식(FIDO·패스키)이 쓰이고, 생체 정보는 기기 밖으로 나가지 않는다.[30]",
+     "**승인과 정산은 다르다** — 승인은 '써도 되나'를 묻는 단계로 돈이 아직 안 움직이고, 정산에서 실제로 돈이 옮겨 간다. 카드 정산은 보통 1~3영업일.[10]",
+     "**가맹점 정산** — 국내 PG는 보통 결제 뒤 1~2영업일에 수수료를 떼고 지급하고, 지급 보류·보증보험·한도 문제가 있으면 멈춘다.[11]",
+     "**가맹점 연동** — 가맹점 서버가 우리 API를 부르는 규격. 네트워크가 끊겨 같은 요청이 다시 와도 두 번 결제되지 않게 멱등 키(요청마다 붙이는 고유 번호)를 받는다.[9]",
+     "**운영** — 정산이 하루라도 늦으면 가맹점 자금이 막힌다. 정산자금을 외부에 맡기는 규제도 이 칸에 걸린다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 승인 요청이 두 번 와도 한 번만",
+     "body": "가맹점이 타임아웃 뒤 같은 멱등 키로 다시 보내면 새로 승인하지 않고 처음 응답을 돌려줍니다(가상, 직접 돌린 출력). 규칙은 Stripe 문서의 설명을 따랐습니다.[9]",
+     "lang": "python",
+     "code": "done = {}\ncalls = 0\ndef approve(key, amount):\n    global calls\n    if key in done:\n        return done[key] + \" (저장된 첫 응답)\"\n    calls += 1\n    done[key] = f\"승인 {amount}원\"\n    return done[key]\nprint(approve(\"order-77\", 12000))\nprint(approve(\"order-77\", 12000))  # 타임아웃 뒤 재시도\nprint(\"카드사에 실제로 보낸 승인:\", calls, \"번\")\n# 승인 12000원\n# 승인 12000원 (저장된 첫 응답)\n# 카드사에 실제로 보낸 승인: 1 번"
+    }
+   ],
+   "how_far": "세 영역 각각의 팀이 만들고, 디렉터는 **영역 사이의 약속**(인증 결과를 승인이 어떻게 믿나, 정산이 원장의 어느 값을 기준으로 하나)과 운영 지표를 챙깁니다. 각 영역의 기본 흐름은 직접 설명할 수 있어야 합니다. {추론}",
+   "refs": [1, 5, 6, 9, 10, 11, 12, 28, 30],
+   "study": ["stripe-clearing", "stripe-idem", "fido", "fsc-pg"]
+  },
+  {
+   "section": "task",
+   "quote": "서비스 안정성, 성능, 보안 강화를 위한 기술적 의사결정 및 운영 체계 구축",
+   "short": "안 멈추고·빠르고·안전하게 만들 기술 결정을 내리고, 장애·배포를 다루는 운영 규칙을 세운다.",
+   "why": "쿠팡은 Rocket Pay에 24시간 거래 모니터링과 장애 대응 체계를 갖춘다고 밝혔습니다.[5] 쿠팡페이 제품 책임자는 AWS를 고른 이유로 보안과 재해 복구를 함께 들었습니다.[7] 팀이 여럿이면 팀마다 운영 방식이 갈리기 쉬워 공통 규칙을 세우는 일이 디렉터에게 옵니다. {추론}",
+   "actually": {
+    "items": [
+     "**장애 역할 미리 정하기** — 장애가 나면 지휘하는 사람·고치는 사람·알리는 사람을 나누고, 지휘자가 맡기지 않은 일은 모두 지휘자 몫이다.[14]",
+     "**사후 분석** — 사용자에게 보인 장애·데이터 손실·롤백이 있으면 사람 탓 없이 구조 원인과 재발 방지를 적는다.[15]",
+     "**배포 기준** — 배포 빈도·변경 실패율 같은 숫자로 팀마다 상태를 같은 눈으로 본다.[16]",
+     "**보안** — 결제 인증을 피싱에 강한 방식(FIDO)으로 바꿀지 같은 결정이 이 칸이다.[30] {추론}",
+     "**규제에 맞춘 운영** — 정산자금 외부관리처럼 법이 정한 비율을 날마다 지키는지 확인하는 체계.[12] {추론}"
+    ]
+   },
+   "how_far": "규칙을 혼자 다 만들 필요는 없지만, **어떤 장애에 사후 분석을 쓰고 누가 재발 방지를 언제까지 닫나**를 정하고 실제로 닫혔는지 확인하는 사람입니다. {추론}",
+   "refs": [5, 7, 12, 14, 15, 16, 30],
+   "study": ["sre-online", "dora", "fido"]
+  },
+  {
+   "section": "task",
+   "quote": "백엔드 엔지니어 및 엔지니어링 리더 육성을 통한 고성과 개발 조직 구축",
+   "short": "백엔드 개발자와 팀장·테크 리드를 키워, 스스로 잘 돌아가는 개발 조직을 만든다.",
+   "why": "같은 조직은 팀장(Engineering Manager) 공고와 Staff 엔지니어 공고를 따로 냈습니다.[2][3] 팀장은 팀 하나와 엔지니어들의 성장을 맡고,[2] 디렉터는 그 팀장들과 여러 팀을 가로지르는 시니어 엔지니어들까지 키웁니다. {추론}",
+   "actually": {
+    "items": [
+     "**팀 크기** — 팀은 평소 6~8명이 알맞고, 8~10명이 되면 둘로 나누며, 빈 팀을 만들지 않는다는 경험칙이 널리 쓰인다.[22]",
+     "**리더 키우기** — 멘토 → 테크 리드 → 팀장 → 여러 팀 관리 순서로 맡을 일을 늘려 준다.[26]",
+     "**두 갈래 길** — 사람을 이끄는 길(팀장)과 기술로 이끄는 길(Staff)을 나눠, 좋은 개발자가 억지로 팀장이 되지 않게 한다.[23] {추론}",
+     "**문화** — 장애를 사람 탓이 아니라 구조 탓으로 보고 기록하게 하는 것도 조직 문화다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "사람이 늘면 맞춰야 할 대화 길",
+     "body": "두 사람씩 짝을 지으면 n명일 때 n(n−1)/2개입니다. 팀을 작게 나누는 이유 중 하나입니다(직접 돌린 출력). {추론}",
+     "lang": "python",
+     "code": "for n in [5, 8, 15, 40]:\n    print(f\"{n:>3}명  대화 길 {n * (n - 1) // 2:>4}개\")\n#   5명  대화 길   10개\n#   8명  대화 길   28개\n#  15명  대화 길  105개\n#  40명  대화 길  780개"
+    }
+   ],
+   "how_far": "모든 개발자를 직접 코칭하지는 않습니다. **팀장들이 자기 팀을 잘 키우는지 보고, 막힐 때 길을 터 주는** 것이 몫입니다.[22] {추론}",
+   "refs": [2, 3, 15, 22, 23, 26],
+   "study": ["manager-path", "elegant-puzzle", "team-topologies"]
+  },
+  {
+   "section": "qualification",
+   "quote": "소프트웨어 개발 경험 15년 이상으로 매니저 관리를 포함한 관리 경험 2년 이상 (멘토, 테크 리드 경험 포함)을 보유하신 분",
+   "short": "개발 15년 이상, 그중 사람을 이끈 경험 2년 이상 — 멘토·테크 리드 경험도 셈에 들어간다.",
+   "why": "같은 조직 팀장 공고는 개발 10년 이상·관리 2년 이상을 요구했으니, 이 자리는 그 위 단계입니다.[2] 같은 자리의 영어 공고는 '팀장들을 2년 넘게 관리(매니저의 매니저)'를 요구했는데,[27] 이 한국어 공고는 괄호에 **멘토·테크 리드 경험도 포함**한다고 적어 문턱을 넓게 읽게 했습니다.[1]",
+   "how_far": "이력서에는 몇 년을, 몇 명을, 어떤 자리(멘토·테크 리드·팀장·팀장의 팀장)로 이끌었는지 숫자로 적습니다. 팀장들을 맡아 본 경험이 있으면 영어 공고 기준[27]까지 채우므로 따로 드러냅니다. {추론}",
+   "refs": [1, 2, 27],
+   "study": ["manager-path", "elegant-puzzle"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Product 또는 Program Management 조직과 협업한 경험을 보유하신 분",
+   "short": "무엇을 만들지 정하는 제품 조직이나, 여러 프로젝트 일정을 묶는 프로그램 관리 조직과 일해 본 경험.",
+   "why": "업무 셋째 줄(제품·사업과 협업해 출시)을 해 본 적이 있느냐는 요건입니다.[1] Product Management는 '무엇을 왜 만드나'를, Program Management는 여러 팀에 걸친 일의 일정과 의존 관계를 맡는 것이 보통입니다. {추론}",
+   "actually": {
+    "items": [
+     "**제품 조직과** — 요구를 그대로 받기보다 \"이걸 하면 무엇을 미뤄야 하나\"를 같이 정한다. {추론}",
+     "**프로그램 관리와** — 팀 여럿이 걸린 일(예: 외부 가맹점 연동)의 일정·의존 관계를 함께 그리고, 막힌 곳을 일찍 드러낸다. {추론}",
+     "**기술 판단을 사업 말로** — \"원장 재설계\"가 아니라 \"정산 오류 건수·새 가맹점 붙이는 기간\"으로 설명한다. {추론}"
+    ]
+   },
+   "how_far": "면접에서는 제품 조직과 부딪친 일 하나를 골라 **무엇을 포기하고 무엇을 지켰나**를 말할 수 있으면 됩니다. {추론}",
+   "refs": [1],
+   "study": ["staffeng", "elegant-puzzle"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Agile 환경에서 다수의 프로그램, 프로젝트 및 개발 조직을 동시에 관리한 경험을 보유하신 분",
+   "short": "짧은 주기로 일하는 방식(애자일)에서 여러 프로젝트와 여러 팀을 동시에 굴려 본 경험.",
+   "why": "외부 가맹점 열기·수수료 체계·오프라인 확장·규제 대응이 한꺼번에 진행됩니다.[5][6][12] 팀마다 일정이 따로 놀면 서로 기다리다 늦어지므로, 여러 일을 한 화면에서 보는 경험을 묻습니다. {추론}",
+   "actually": {
+    "items": [
+     "**짧은 주기** — 스크럼은 한 달 이하의 고정 길이 스프린트를 쓴다. 팀들의 주기를 맞추면 서로 기다리는 일이 일찍 드러난다.[24]",
+     "**같은 숫자로 보기** — 배포 빈도·변경 리드 타임(처리량)과 변경 실패율(불안정성)을 같이 본다.[16]",
+     "**막힌 곳 찾기** — 실패율이 튀는 프로그램을 골라 원인(테스트 부족·급한 일정)을 따로 본다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "프로그램 셋의 한 달 변경 실패율",
+     "body": "가상 숫자입니다. 롤백·핫픽스가 필요했던 배포의 비율을 프로그램마다 셉니다 — 지표 정의는 DORA 안내를 따랐습니다[16](직접 돌린 출력).",
+     "lang": "python",
+     "code": "programs = {\"외부 가맹점 연동\": (12, 1), \"오프라인 결제\": (5, 2), \"정산자금 외부관리\": (8, 0)}\nfor name, (n, bad) in programs.items():\n    print(f\"{name:<10} 배포 {n:>2}회  변경 실패율 {bad/n:6.1%}\")\n# 외부 가맹점 연동  배포 12회  변경 실패율   8.3%\n# 오프라인 결제    배포  5회  변경 실패율  40.0%\n# 정산자금 외부관리  배포  8회  변경 실패율   0.0%"
+    }
+   ],
+   "how_far": "방법론 이름보다 **여러 팀이 같은 숫자로 자기 상태를 보고 막힌 곳이 일찍 드러나게** 한 경험을 말합니다. 지표를 사람 평가에 쓰면 숫자가 꾸며진다는 점도 알아 둡니다. {추론}",
+   "refs": [5, 6, 12, 16, 24],
+   "study": ["dora", "scrum-guide"]
+  },
+  {
+   "section": "qualification",
+   "quote": "다양한 엔지니어링 조직과 협업하여 확장 가능한 플랫폼을 구축한 경험을 보유하신 분",
+   "short": "여러 개발 조직이 같이 쓰는 플랫폼을, 그 조직들과 맞춰 가며 넓게 쓰이게 지어 본 경험.",
+   "why": "쿠팡페이 결제는 쿠팡·쿠팡플레이·쿠팡이츠가 같이 쓰고,[28] 이제 바깥 가맹점까지 씁니다. 결제 플랫폼은 다른 조직들이 '부르는' 쪽이라 그들과 계약(API)을 맞추는 일이 일상입니다. {추론}",
+   "actually": {
+    "items": [
+     "**플랫폼 팀의 일** — 여러 팀이 같은 일을 각자 다시 만들지 않게 공통 기능을 제공하고, 그 팀들의 부담(인지 부하)을 줄이는 것이 목적이다.[25]",
+     "**계약 지키기** — 바깥에서 보는 API를 함부로 깨지 않고, 바꿀 때는 옛 판과 새 판을 한동안 같이 둔다.[18] {추론}",
+     "**쓰는 쪽 듣기** — 쿠팡이츠·쿠팡플레이처럼 결제를 부르는 조직의 출시 일정을 플랫폼 로드맵에 같이 올린다. {추론}"
+    ]
+   },
+   "how_far": "\"우리가 만들었다\"보다 **몇 조직이 쓰게 됐고, 그들이 무엇을 덜 하게 됐나**로 말할 수 있어야 합니다. {추론}",
+   "refs": [18, 25, 28],
+   "study": ["team-topologies", "msa-patterns"]
+  },
+  {
+   "section": "qualification",
+   "quote": "소프트웨어 엔지니어링 및 테스트에 대한 탄탄한 기본기와 아키텍처 설계 Best Practice",
+   "short": "코드·테스트의 기본기와 업계에서 검증된 설계 원칙 — 조직 기준을 세우려면 먼저 알아야 해서.",
+   "why": "업무 여섯째 줄의 운영 체계를 세우려면 디렉터가 먼저 그 기준을 알아야 합니다.[1] 같은 조직 팀장 공고도 엔지니어링과 테스팅의 탄탄한 기본을 요구했습니다.[2]",
+   "actually": {
+    "items": [
+     "**결제 흐름 테스트** — 승인 성공만이 아니라 타임아웃·부분 취소·중복 요청을 재현하는 테스트. 같은 키로 다시 요청하면 첫 응답을 돌려주는 멱등 처리를 검증한다.[9]",
+     "**테스트 나누기** — 빠른 단위 테스트를 많이, 느린 통합 테스트는 핵심 흐름에만. {추론}",
+     "**설계 원칙** — 서비스마다 데이터를 갖게 하고, 바깥에서 보는 계약을 함부로 깨지 않는다.[18]"
+    ]
+   },
+   "how_far": "직접 테스트를 짜지는 않아도, 리뷰에서 **실패 흐름이 테스트로 지켜지는지** 물을 수 있어야 합니다. {추론}",
+   "refs": [1, 2, 9, 18],
+   "study": ["practical-testing", "ddia-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "크리티컬한 시스템 이슈를 분석하고 처리한 경험을 보유하신 분",
+   "short": "돈이 걸린 큰 장애의 원인을 찾아 끝까지 처리해 본 경험.",
+   "why": "결제는 1분 멈추면 그동안의 주문이 모두 멈춥니다. {추론} 쿠팡은 Rocket Pay에 24시간 장애 대응 체계를 갖춘다고 했습니다.[5]",
+   "actually": {
+    "items": [
+     "**장애 중** — 지휘·처리·소통 역할을 나눈다.[14]",
+     "**결제에서 자주 보는 원인** — 외부 카드사 타임아웃 뒤 '카드사는 승인, 우리는 실패'로 갈린 상태, 이벤트 재발행으로 생긴 중복. 다른 PG는 타임아웃 건을 따로 저장해 취소를 보내는 '망취소'로 맞췄다.[8]",
+     "**구조 원인까지** — 누가 틀렸나가 아니라 왜 시스템이 그 실수를 허용했나를 적는다.[15]"
+    ]
+   },
+   "how_far": "직접 로그를 다 보기보다 **올바른 질문으로 팀이 원인에 닿게 하고 재발 방지가 끝났는지 확인**합니다. 그래도 GC 멈춤·커넥션 고갈·락 경합 같은 흔한 원인은 스스로 알아봐야 질문이 됩니다. {추론}",
+   "refs": [5, 8, 14, 15],
+   "study": ["sre-online", "jvm-tuning", "toss-ledger"]
+  },
+  {
+   "section": "qualification",
+   "quote": "JPA, MSA에 대한 이해도가 높으신 분",
+   "short": "JPA(자바 객체와 DB를 잇는 표준)와 MSA(서비스를 잘게 나눈 구조)를 깊이 알아야 한다.",
+   "why": "같은 조직 팀장 공고도 같은 요건을 넣었습니다 — 조직 전체가 이 바닥 위에 있습니다.[2] 쿠팡은 2013년부터 큰 시스템 하나를 여러 서비스로 쪼개는 MSA 전환을 했다고 엔지니어링 블로그에 적었습니다.[19]",
+   "level": {
+    "basic": "JPA 영속성 컨텍스트·지연 로딩 · 서비스끼리 REST/메시지로 통신",
+    "work": "N+1·락·트랜잭션 전파 규칙 · 서비스마다 DB 나누기 · 메시지 중복·순서 처리",
+    "team": "여러 서비스에 걸친 결제·취소의 일관성(사가·아웃박스·멱등 키)을 설계 검토에서 직접 판단"
+   },
+   "actually": {
+    "items": [
+     "**트랜잭션 경계** — Spring은 이미 열린 트랜잭션에 합류할지 새로 열지를 전파 규칙으로 정한다. 결제 기록과 이벤트 저장을 한 경계에 두는지가 정확성을 가른다.[20]",
+     "**서비스에 걸친 일** — 결제 → 포인트 → 주문처럼 여러 서비스를 거치는 일은 한 DB 트랜잭션으로 못 묶어, 단계마다 되돌리는 동작을 정해 두는 사가로 짠다.[17]",
+     "**이벤트 유실·중복** — DB 저장과 메시지 발행을 함께 맞추는 아웃박스, 같은 건을 두 번 처리하지 않게 하는 멱등 키.[8][9]",
+     "**JPA 쿼리 개수** — 목록 하나가 쿼리 수백 개를 부르는 N+1을 설계 검토에서 잡는다. {추론}"
+    ]
+   },
+   "how_far": "설계 문서에서 **트랜잭션 경계와 데이터 주인이 틀린 곳을 짚어 낼 수 있는** 정도가 최소선입니다. {추론}",
+   "refs": [2, 8, 9, 17, 19, 20],
+   "study": ["msa-patterns", "saga-doc", "jpa-basic", "jpa-app-2"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Java / Spring / Kotlin 환경에서의 업무 경험을 보유하신 분",
+   "short": "Java·Spring·Kotlin으로 서비스를 만들고 운영해 본 경험 — 조직의 바닥 기술이라서.",
+   "why": "공고의 기술 스택이 Java·Kotlin·Spring입니다.[1] 같은 조직 팀장 공고도 같은 요건을 적었습니다.[2]",
+   "level": {
+    "basic": "Spring 빈·트랜잭션 · Kotlin 널 안전성 · 빌드·테스트",
+    "work": "커넥션 풀·스레드 풀 크기 · GC 로그 읽기 · Java와 Kotlin을 섞은 코드",
+    "team": "JVM 서비스의 장애(GC 멈춤·커넥션 고갈)를 원인까지 따져 묻기"
+   },
+   "actually": {
+    "items": [
+     "**트랜잭션과 커넥션** — 트랜잭션이 커넥션을 잡고 있는 동안 외부 카드사 응답을 기다리면 커넥션 풀이 마른다. {추론}",
+     "**JVM 이해** — 결제가 잠깐씩 멈추면 GC 로그부터 본다. {추론}"
+    ]
+   },
+   "how_far": "디렉터가 매일 코드를 쓰지는 않지만, 리뷰·장애 회의에서 **같은 말로 대화할 수 있는** 수준은 필요합니다. {추론}",
+   "refs": [1, 2],
+   "study": ["spring-db-1", "jvm-tuning", "jpa-basic"]
+  },
+  {
+   "section": "preference",
+   "quote": "컴퓨터공학 또는 관련 전공 학사/석사 학위 소지자 또는 이에 준하는 경력을 보유하신 분",
+   "short": "컴퓨터공학 등 학사·석사면 좋지만, 그만한 경력으로 대신할 수 있다.",
+   "why": "우대사항이고 '이에 준하는 경력'을 같이 적었습니다.[1] 같은 조직 팀장 공고도 같은 문구입니다.[2]",
+   "how_far": "개발 15년 이상을 요구하는 자리라 학위보다 관리 경력·실적이 훨씬 무겁게 보일 가능성이 큽니다. {추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "preference",
+   "quote": "Payment 또는 Fintech 도메인 경험을 보유하신 분",
+   "short": "결제나 금융 서비스(핀테크)를 다뤄 봤으면 좋다 — 승인·정산·원장·가맹점의 말을 알아서.",
+   "why": "쿠팡페이는 자체 결제 쿠페이, 쿠팡와우카드, 판매자를 위한 BaaS(은행 기능을 빌려 쓰는 서비스)와 유동성 지원을 한다고 공고에 적었습니다.[1] 판매자 대출은 빠르면 2분 안에 나간다고 제품 책임자가 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "**승인** — 카드사가 이 거래를 써도 되는지 확인. 돈은 아직 안 움직인다.[10]",
+     "**청산·정산** — 청산은 은행끼리 줄 돈을 계산하는 단계, 정산은 실제로 돈이 옮겨 가는 단계.[10]",
+     "**원장** — 모든 결제·취소를 지우지 않고 쌓는 장부.[8]",
+     "**가맹점 수수료** — 영세·중소·일반 가맹점마다 다른 수수료 상한.[6]",
+     "**규제** — PG 정산자금 외부관리, 자본금 요건.[12]"
+    ]
+   },
+   "refs": [1, 6, 7, 8, 10, 12],
+   "study": ["stripe-clearing", "pe-payment", "toss-ledger", "fsc-pg"]
+  },
+  {
+   "section": "preference",
+   "quote": "대규모 글로벌 시스템 아키텍처 설계 및 개발 경험을 보유하신 분",
+   "short": "여러 나라에서 쓰는 큰 시스템을 설계하고 만들어 봤으면 좋다 — 쿠팡페이가 한국·대만에서 돌아서.",
+   "why": "쿠팡페이 결제는 한국과 대만 소비자를 대상으로 합니다.[1] 대만 행사 날 평소의 20배 트래픽을 받았다는 발언도 대만 쪽 인터뷰에서 나왔습니다.[7]",
+   "actually": {
+    "items": [
+     "**나라마다 다른 것** — 통화·카드사·규제·개인정보 보관 위치가 달라, 데이터와 정산을 나라별로 나눠 둔다. {추론}",
+     "**같게 둘 것** — 원장 구조·인증 방식·운영 규칙은 한 벌로 두어 팀이 두 번 만들지 않게 한다. {추론}",
+     "**목표 숫자로 운영** — 지연·오류율 목표를 정하고 넘으면 경보.[13]"
+    ]
+   },
+   "refs": [1, 7, 13],
+   "study": ["ddia-ko", "sre-online"]
+  },
+  {
+   "section": "preference",
+   "quote": "기술 비전 및 로드맵 수립 경험을 보유하신 분",
+   "short": "몇 년 뒤 시스템 모습(비전)과 거기까지 가는 순서(로드맵)를 직접 세워 봤으면 좋다.",
+   "why": "업무 첫 줄이 기술 전략·로드맵 수립입니다.[1] 해 본 사람은 '하지 않을 것'을 정하는 법을 압니다. {추론}",
+   "actually": {
+    "items": [
+     "**비전 문서** — 2~3년 뒤 결제 플랫폼의 모습을 한 쪽으로. 기술 방향 초안을 Staff 엔지니어들과 같이 쓰고 결정 기록을 남긴다.[23]",
+     "**로드맵** — 사업 순서(온라인 → 오프라인)[5], 규제 일정[12], 기술 부채 갚기를 분기 단위로 놓는다. {추론}",
+     "**합의가 안 될 때** — 선택지별 위험·비용을 적고 결정할 사람과 날짜를 정한다. {추론}"
+    ]
+   },
+   "refs": [1, 5, 12, 23],
+   "study": ["staffeng", "elegant-puzzle"]
+  },
+  {
+   "section": "preference",
+   "quote": "AWS, Kubernetes 환경에서의 개발 및 운영 경험을 보유하신 분",
+   "short": "AWS 클라우드와 쿠버네티스 위에서 서비스를 만들고 굴려 봤으면 좋다.",
+   "why": "쿠팡페이 제품 책임자는 AWS의 탄력성·효율·혁신·보안을 쿠팡페이에 주는 이점으로 들었고, 재해 복구와 데이터 보호도 말했습니다.[7] 공고의 기술 스택에도 AWS·Kubernetes가 있습니다.[1]",
+   "how_far": "클러스터를 짓는 것은 인프라 조직 몫일 가능성이 큽니다. 이 자리는 **비용·가용 영역·재해 복구 목표를 어디까지 둘지** 판단할 수 있으면 됩니다. {추론}",
+   "refs": [1, 7],
+   "study": ["kubernetes", "sre-online"]
+  },
+  {
+   "section": "preference",
+   "quote": "Spark, Hadoop, Cassandra, Kafka, Airflow 등 데이터 플랫폼 관련 경험을 보유하신 분",
+   "short": "Spark·Hadoop·Cassandra·Kafka·Airflow 같은 대량 데이터 도구를 써 봤으면 좋다.",
+   "why": "정산·대사는 하루치 거래를 모아 계산하는 배치이고, 결제 이벤트는 다른 도메인으로 흘러가는 스트림입니다.[8] 같은 조직 팀장 공고도 같은 기술을 우대했습니다.[2]",
+   "actually": {
+    "items": [
+     "**Kafka** — 결제가 생기면 이벤트를 내고, 다른 도메인이 구독해 자기 일을 한다. 도메인끼리 DB를 직접 들여다보지 않게 된다.[8]",
+     "**배치(Spark·Airflow)** — 일 정산·월 마감·대사처럼 정해진 순서로 도는 계산. {추론}",
+     "**Cassandra** — 많이 쓰고 키로 읽는 데이터(이력 등)에 쓰이는 분산 저장소. {추론}"
+    ]
+   },
+   "refs": [2, 8],
+   "study": ["kafka", "ddia-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "애자일 소프트웨어 개발 방법론에 익숙하신 분",
+   "short": "짧은 주기로 만들고 보여 주고 고치는 애자일 방식(스크럼 등)에 익숙하면 좋다.",
+   "why": "자격요건에도 'Agile 환경에서 여러 조직 관리'가 있습니다 — 우대사항은 그 방법론 자체를 잘 아느냐입니다.[1]",
+   "actually": {
+    "items": [
+     "**스프린트** — 한 달 이하 고정 길이로 일하고, 끝에 리뷰와 회고를 한다.[24]",
+     "**결제에서의 주의** — 짧은 주기라도 정산·규제 기능은 출시 전 점검을 건너뛰지 않는다. {추론}"
+    ]
+   },
+   "refs": [1, 24],
+   "study": ["scrum-guide", "dora"]
+  },
+  {
+   "section": "preference",
+   "quote": "대용량 데이터 처리 및 운영 경험을 보유하신 분",
+   "short": "아주 많은 데이터를 처리하고 굴려 본 경험 — 정산·대사가 거래 전량을 매일 다뤄서.",
+   "why": "같은 조직 팀장 공고는 이 시스템이 수십조 원 규모 거래를 처리한다고 적었습니다.[2] 거래가 많을수록 하루 정산·대사가 정해진 시간 안에 끝나야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**건별 맞추기(대사)** — 우리 원장과 카드사·은행 파일을 거래 번호로 붙여 '한쪽에만 있음·금액 다름'을 찾는다.[8] {추론}",
+     "**감사 가능성** — 지우거나 덮어쓰지 않고 INSERT로만 쌓으면 과거 어느 시점의 상태든 다시 만들 수 있다.[8]",
+     "**금액은 정수·Decimal로** — 소수(float)로 더하면 원 단위가 어긋날 수 있다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "원장 대 카드사 파일 대사",
+     "body": "가상 데이터입니다. 마지막 줄은 금액을 float로 더하면 생기는 오차입니다(직접 돌린 출력). {추론}",
+     "lang": "python",
+     "code": "from decimal import Decimal as D\nledger = {\"T1\": D(\"12000\"), \"T2\": D(\"5500\"), \"T3\": D(\"30000\"), \"T4\": D(\"8900\")}\nacquirer = {\"T1\": D(\"12000\"), \"T2\": D(\"5000\"), \"T4\": D(\"8900\"), \"T5\": D(\"4300\")}\nfor tid in sorted(ledger.keys() | acquirer.keys()):\n    a, b = ledger.get(tid), acquirer.get(tid)\n    if a is None:   print(tid, \"우리 원장에 없음  (카드사\", b, \")\")\n    elif b is None: print(tid, \"카드사 파일에 없음 (우리\", a, \")\")\n    elif a != b:    print(tid, \"금액 다름\", a, \"vs\", b, \"차이\", a - b)\nprint(\"float 합:\", 0.1 + 0.2, \"/ Decimal 합:\", D(\"0.1\") + D(\"0.2\"))\n# T2 금액 다름 5500 vs 5000 차이 500\n# T3 카드사 파일에 없음 (우리 30000 )\n# T5 우리 원장에 없음  (카드사 4300 )\n# float 합: 0.30000000000000004 / Decimal 합: 0.3"
+    }
+   ],
+   "how_far": "디렉터는 대사 코드를 짜지 않습니다. **대사를 어느 주기·단위로 하고, 어긋난 건을 누가 언제까지 닫나**를 재무와 정해 시스템으로 만드는 사람입니다. {추론}",
+   "refs": [2, 8],
+   "study": ["toss-ledger", "ddia-ko", "kafka"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "코드보다 조직과 시스템을 같이 설계하는 일이 즐거운 사람",
+   "결제처럼 숫자 하나 틀리면 안 되는 도메인을 좋아하는 사람",
+   "범용 결제를 바깥 가맹점·오프라인으로 넓혀 가는 시기에 들어가고 싶은 사람[5][28]",
+   "멘토·테크 리드부터 팀장까지 사람을 키워 온 사람[1]"
+  ],
+  "hard": [
+   "손으로 코드를 짜는 시간은 거의 없다 {추론}",
+   "규제 일정과 빠른 확장 목표가 같이 온다[5][12]",
+   "개발 15년 이상이 문턱이다[1]",
+   "결제 장애는 곧 돈 문제라 사건 대응 부담이 크다[13][15]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "온라인 결제와 오프라인 매장 결제를 한 플랫폼에 올린다면 어디까지 같은 길을 쓰고 어디서 나누겠어요?",
+   "a": "업무 둘째 줄 — 발표된 확장 순서와 QR 두 방식.[5][29]"
+  },
+  {
+   "q": "가맹점이 타임아웃 뒤 같은 결제를 다시 보냈는데 카드사에서는 이미 승인됐다면 어떻게 맞추나요?",
+   "a": "멱등 키와 망취소.[8][9]"
+  },
+  {
+   "q": "외부 가맹점 연동과 정산자금 외부관리 대응이 같은 분기에 부딪치면 순서를 어떻게 정하겠어요?",
+   "a": "로드맵에 규제 날짜가 박히는 예.[6][12]"
+  },
+  {
+   "q": "멘토·테크 리드·팀장 중 가장 어려웠던 사람 이끌기 경험과, 그때 팀을 어떻게 나눴는지 말해 주세요.",
+   "a": "자격요건 첫 줄의 괄호와 팀 크기 경험칙.[1][22]"
+  },
+  {
+   "q": "가용성 목표 99.99%는 무슨 뜻이고, 목표를 넘겨 멈춤이 많아지면 무엇을 바꾸나요?",
+   "a": "멈춤 예산과 배포 속도.[13]"
+  },
+  {
+   "q": "가장 컸던 장애의 사후 분석을 말해 주세요. 구조 원인은 무엇이었나요?",
+   "a": "크리티컬 이슈 처리 요건.[14][15]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "Coupang Careers · Director, Backend Engineering (Rocket Pay)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8420251", "kind": "posting", "date": "2026-11-27", "note": "그린하우스 원문(한국어) — 회사 소개(쿠페이·와우카드·BaaS·한국·대만)·업무·자격·우대·전형(서류 → 직무 적합성 인터뷰 → 핵심 역량 인터뷰 → 최종 합격)·정규직 수습 12주. 근무지 서울. 날짜는 우리가 처음 본 날"},
+  {"n": 2, "title": "Coupang Careers · Manager, Back-end Engineering (Rocket Pay)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8078891", "kind": "posting", "date": "2026-07-28", "note": "같은 조직의 팀장 공고(한국어) — 수십조 원 트랜잭션, 개발 10년·관리 2년, JPA·MSA, 협업 조직(같은 회사 다른 풀이에서 읽은 것)"},
+  {"n": 3, "title": "원티드 · 쿠팡 Staff Back-end Engineer (Rocket Pay)", "url": "https://www.wanted.co.kr/wd/381767", "kind": "posting", "note": "같은 조직 Staff 엔지니어 공고 — 복리후생·전형(…처우협의)·근무지 아차산로 412 이스트폴 타워 A"},
+  {"n": 4, "title": "Coupang Careers · Director of Backend Engineering (Mountain View · Seattle)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8386063", "kind": "posting", "date": "2026-11", "note": "다른 조직(미국)의 같은 직급 공고 — 기본급 범위 $159,000~$324,000, 보너스 0~20%"},
+  {"n": 5, "title": "뉴데일리 · 온라인 넘어 오프라인 매장까지 … 쿠팡, 로켓페이로 간편 결제 출사표", "url": "https://biz.newdaily.co.kr/site/data/html/2026/07/10/2026071000246.html", "kind": "news", "date": "2026-07-10", "note": "쿠팡페이 확장, 결제 수단, 여러 인증 방식, 24시간 모니터링, 온라인 → 오프라인 순서"},
+  {"n": 6, "title": "SBS Biz · 네카토에 ‘로켓페이’ 도전장…온라인 결제시장 흔드나", "url": "https://biz.sbs.co.kr/amp/article/20000330838", "kind": "news", "date": "2026-08-26", "note": "외부 가맹점 표준 수수료(상한: 영세 1.6%·중소 1.9~2.4%·일반 3.2%), 사업개발·수수료/정산 정책 인력 채용"},
+  {"n": 7, "title": "AWS 대만 · Coupang Pay 인터뷰", "url": "https://aws.amazon.com/tw/events/taiwan/interviews/coupangpay", "kind": "company", "note": "쿠팡페이 제품 책임자 발언 — 2024 광군제 평소 20배 트래픽, AWS 이점(탄력·효율·혁신·보안), 재해 복구, 판매자 대출 최단 2분"},
+  {"n": 8, "title": "토스 테크 · 레거시 결제 원장을 확장 가능한 시스템으로", "url": "https://toss.tech/article/payments-legacy-5", "kind": "reference", "date": "2025-12-01", "note": "다른 회사(토스페이먼츠) — INSERT 전용 원장, Kafka 이벤트, 이관 중 5분 보정 배치, 망취소, 아웃박스·이벤트 멱등 키"},
+  {"n": 9, "title": "Stripe API · Idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests", "kind": "reference", "note": "같은 키로 다시 요청하면 첫 응답을 돌려준다"},
+  {"n": 10, "title": "Stripe · Clearing vs. settlement in payments", "url": "https://stripe.com/resources/more/clearing-vs-settlement-in-payments", "kind": "reference", "note": "승인·청산·정산의 차이, 카드 정산 1~3영업일"},
+  {"n": 11, "title": "토스페이먼츠 블로그 · 결제부터 정산까지, 내 돈의 흐름과 정산 기본 개념", "url": "https://www.tosspayments.com/blog/articles/53681", "kind": "reference", "note": "다른 PG — 결제 후 1~2영업일 정산, 지급보류·보증보험·정산한도"},
+  {"n": 12, "title": "금융위원회 · 전자금융거래법 개정안 국회 본회의 통과(PG 정산자금 외부관리)", "url": "https://www.fsc.go.kr/no010101/85751", "kind": "reference", "note": "정산자금 전액 외부관리, 공포 1년 후 시행 시 60%부터 매년 20%씩, 자본금 요건 상향"},
+  {"n": 13, "title": "Google SRE Book · Embracing Risk", "url": "https://sre.google/sre-book/embracing-risk/", "kind": "reference", "note": "99.99% = 1년 52.56분, 오류 예산"},
+  {"n": 14, "title": "Google SRE Book · Managing Incidents", "url": "https://sre.google/sre-book/managing-incidents/", "kind": "reference", "note": "장애 지휘자·운영·소통·계획 역할"},
+  {"n": 15, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "사람 탓 하지 않는 사후 분석, 사후 분석을 쓰는 조건"},
+  {"n": 16, "title": "DORA · DORA's software delivery performance metrics", "url": "https://dora.dev/guides/dora-metrics-four-keys/", "kind": "reference", "note": "처리량(배포 빈도·리드 타임)과 불안정성(변경 실패율·배포 재작업률)"},
+  {"n": 17, "title": "microservices.io · Pattern: Saga", "url": "https://microservices.io/patterns/data/saga.html", "kind": "reference", "note": "Chris Richardson"},
+  {"n": 18, "title": "Martin Fowler · Microservices", "url": "https://martinfowler.com/articles/microservices.html", "kind": "reference", "note": "James Lewis · Martin Fowler — 서비스별 데이터 관리, 독립 배포"},
+  {"n": 19, "title": "Coupang Engineering · 행복을 찾기 위한 우리의 여정 (MSA 전환)", "url": "https://medium.com/coupang-engineering/행복을-찾기-위한-우리의-여정-a31fc2d5a572", "kind": "company", "date": "2018-05-25", "note": "쿠팡의 MSA 전환(2013년 결정). 본문은 자동 접속이 막혀 같은 회사 다른 풀이의 검색 요약으로 확인"},
+  {"n": 20, "title": "Spring Framework Docs · Transaction Propagation", "url": "https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/tx-propagation.html", "kind": "reference"},
+  {"n": 21, "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)", "url": "https://jasoseol.com/companies/192", "kind": "reference", "note": "모회사 쿠팡(주) 값 — 쿠팡페이 법인 아님. 같은 조직 영어 공고 풀이에서 확인한 값"},
+  {"n": 22, "title": "Will Larson · Sizing engineering teams", "url": "https://lethain.com/sizing-engineering-teams/", "kind": "reference", "note": "팀 6~8명, 8~10명이 되면 둘로, 빈 팀 금지"},
+  {"n": 23, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference"},
+  {"n": 24, "title": "The Scrum Guide (2020)", "url": "https://scrumguides.org/scrum-guide.html", "kind": "reference", "note": "스프린트는 한 달 이하 고정 길이"},
+  {"n": 25, "title": "Team Topologies (Matthew Skelton · Manuel Pais)", "url": "https://teamtopologies.com/book", "kind": "reference", "note": "흐름 정렬 팀·플랫폼 팀·인지 부하"},
+  {"n": 26, "title": "개발 7년차, 매니저 1일차 (카미유 푸르니에 · 한빛미디어)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "kind": "reference", "note": "원서 The Manager's Path — 멘토 → 테크 리드 → 팀장 → 여러 팀 관리"},
+  {"n": 27, "title": "Coupang Careers · Director of Back-end Engineering (Rocket Pay) — 영어 공고", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8401523", "kind": "posting", "date": "2026-11-19", "note": "같은 자리의 영어판 — 지갑·승인·정산·대사·가맹점 서비스 다섯 영역, 매니저의 매니저 2년 이상, 한국어 의사소통"},
+  {"n": 28, "title": "바이라인네트워크 · 쿠팡 로켓페이, 첫 외부 가맹점으로 마이리얼트립", "url": "https://byline.network/2026/08/28_182763/", "kind": "news", "date": "2026-08-28", "note": "첫 외부 가맹점 마이리얼트립, 로켓페이를 고르면 쿠팡 앱으로 넘어가 결제, 쿠팡·쿠팡플레이·쿠팡이츠에서만 되던 결제의 확장, 표준 수수료 최대 3.2%"},
+  {"n": 29, "title": "EMVCo · The What, Why and How of EMV QR Codes", "url": "https://www.emvco.com/knowledge-hub/the-what-why-and-how-of-emv-qr-codes/", "kind": "reference", "note": "QR 결제 국제 표준 — 가맹점 제시형(MPM)·고객 제시형(CPM)"},
+  {"n": 30, "title": "FIDO Alliance · How FIDO Works", "url": "https://fidoalliance.org/how-fido-works/", "kind": "reference", "note": "기기마다 공개키 쌍, 지문·PIN으로 기기 안에서 풀고 서명, 생체 정보는 기기 밖으로 안 나감"}
+ ],
+ "caveat": "이 공고는 같은 자리의 영어 공고(8401523, 별도 풀이 coupang-pay-director-backend-rocketpay)를 한국어로 다시 쓴 판으로 보입니다 — 업무 줄이 달라 따로 풀었고, 연봉·복지·위치·회사 근거는 그 풀이의 출처를 다시 썼습니다. 쿠팡페이 결제 시스템 내부 구조를 다룬 회사 발표·기술 글은 찾지 못했습니다(받은 영상 없음). 그래서 원장·대사·연동은 토스페이먼츠·Stripe 공개 문서로, 오프라인 QR·인증은 EMVCo·FIDO 표준으로 '보통 이런 것'을 보였습니다. Rocket Pay 기사는 2026년 7~8월 것이라 지금 가맹점 범위·오프라인 개시 여부는 달라졌을 수 있습니다.",
+ "resources": [
+  {"id": "manager-path", "title": "개발 7년차, 매니저 1일차", "by": "카미유 푸르니에 · 한빛미디어 · 2020", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "why": "멘토 → 테크 리드 → 팀장 → 여러 팀 관리 순서로 장이 이어진다. '멘토·테크 리드 포함 관리 2년' 요건을 어떤 경험으로 말할지 잡는 책."},
+  {"id": "elegant-puzzle", "title": "An Elegant Puzzle: Systems of Engineering Management", "by": "Will Larson · Stripe Press · 2019", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://press.stripe.com/an-elegant-puzzle", "why": "팀 크기·팀 나누기·기술 부채를 결제 회사(Stripe) 출신 관리자가 썼다. '리더 육성으로 고성과 조직 구축' 업무에 바로 쓰는 경험칙."},
+  {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson · 2021", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "기술 비전 문서를 쓰고 시니어 엔지니어들과 방향을 맞추는 법. 로드맵 수립 우대사항에. 웹에서 무료로 읽는다."},
+  {"id": "team-topologies", "title": "Team Topologies", "by": "Matthew Skelton · Manuel Pais · IT Revolution · 2019 (2판 2025)", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://teamtopologies.com/book", "why": "고객 흐름을 맡는 팀과 플랫폼 팀을 어떻게 나누나. '여러 조직과 확장 가능한 플랫폼 구축' 요건의 틀."},
+  {"id": "sre-online", "title": "Site Reliability Engineering (구글 SRE 책)", "by": "Google · 웹 무료", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "3장(오류 예산)·14장(장애 관리)·15장(사후 분석)만 먼저. 안정성·운영 체계 업무와 크리티컬 이슈 요건의 바탕."},
+  {"id": "dora", "title": "DORA's software delivery performance metrics", "by": "DORA (Google Cloud)", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://dora.dev/guides/dora-metrics-four-keys/", "why": "여러 팀의 전달 속도와 안정성을 같은 숫자로 보는 법. 'Agile 환경에서 다수 프로그램 관리' 요건에."},
+  {"id": "scrum-guide", "title": "The Scrum Guide", "by": "Ken Schwaber · Jeff Sutherland · 2020", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://scrumguides.org/scrum-guide.html", "why": "애자일 우대사항의 공통 낱말(스프린트·리뷰·회고)의 원래 정의. 짧다."},
+  {"id": "stripe-clearing", "title": "Clearing vs. settlement in payments", "by": "Stripe", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://stripe.com/resources/more/clearing-vs-settlement-in-payments", "why": "승인·청산·정산이 어떻게 다른지 한 거래를 따라가며 설명한다. '결제 인증·정산' 업무와 결제 도메인 우대의 첫걸음."},
+  {"id": "pe-payment", "title": "Designing a Payment System", "by": "Alex Xu · The Pragmatic Engineer", "kind": "doc", "lang": "en", "free": false, "level": "실무", "url": "https://newsletter.pragmaticengineer.com/p/designing-a-payment-system", "why": "결제 서비스·원장·지갑·외부 PG 연동·대사를 한 설계로 엮은 글. '차세대 결제 플랫폼 설계' 업무의 큰 그림 연습."},
+  {"id": "toss-ledger", "title": "레거시 결제 원장을 확장 가능한 시스템으로", "by": "토스페이먼츠 · 토스 테크 · 2025", "kind": "doc", "lang": "ko", "free": true, "level": "실무", "url": "https://toss.tech/article/payments-legacy-5", "why": "국내 PG가 원장을 새로 지으며 겪은 불일치·망취소·이벤트 중복과 그 해법. 고도화·크리티컬 이슈·대용량 처리 줄의 살아 있는 사례."},
+  {"id": "stripe-idem", "title": "Idempotent requests", "by": "Stripe API 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.stripe.com/api/idempotent_requests", "why": "같은 결제 요청이 두 번 와도 한 번만 처리하게 하는 규칙. '가맹점 연동' 업무의 핵심 한 쪽."},
+  {"id": "fsc-pg", "title": "전자금융거래법 개정안 국회 본회의 통과 (PG 정산자금 외부관리)", "by": "금융위원회 보도자료", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://www.fsc.go.kr/no010101/85751", "why": "PG 정산자금 보호 규제의 내용과 시행 일정. 정산 운영과 로드맵에 들어가는 규제 날짜."},
+  {"id": "emv-qr", "title": "The What, Why and How of EMV QR Codes", "by": "EMVCo", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.emvco.com/knowledge-hub/the-what-why-and-how-of-emv-qr-codes/", "why": "QR 결제의 두 방식(가맹점 제시형·고객 제시형)을 표준 기관이 설명한다. '오프라인 결제 지원' 업무를 설계 회의에서 따라가는 출발점."},
+  {"id": "fido", "title": "How FIDO Works", "by": "FIDO Alliance", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://fidoalliance.org/how-fido-works/", "why": "비밀번호 없이 기기 안 열쇠로 본인을 확인하는 방식. '결제 인증' 인프라와 보안 결정 줄의 바탕."},
+  {"id": "saga-doc", "title": "Pattern: Saga", "by": "microservices.io · Chris Richardson", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://microservices.io/patterns/data/saga.html", "why": "여러 서비스에 걸친 결제·취소를 한 DB 트랜잭션 없이 맞추는 법. MSA 요건의 핵심 한 쪽."},
+  {"id": "msa-patterns", "title": "마이크로서비스 패턴", "by": "크리스 리처드슨 · 길벗", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%84%9C%EB%B9%84%EC%8A%A4%20%ED%8C%A8%ED%84%B4%20%EB%A6%AC%EC%B2%98%EB%93%9C%EC%8A%A8", "why": "사가·아웃박스·서비스 분해를 Java·Spring 예제로. 'JPA, MSA 이해도' 요건에서 팀의 설계를 따져 볼 눈."},
+  {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "복제·분할·트랜잭션·스트림 처리. 대규모 트래픽·글로벌 시스템·대용량 데이터 줄의 이론 바탕."},
+  {"id": "jpa-basic", "title": "자바 ORM 표준 JPA 프로그래밍 — 기본편", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/jpa-basic", "why": "영속성 컨텍스트·지연 로딩이 실제로 내는 SQL. JPA 요건의 기본기를 다시 확인한다."},
+  {"id": "jpa-app-2", "title": "스프링 부트와 JPA 활용 2편", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/jpa-app-2", "why": "같은 응답의 쿼리 개수를 31에서 3으로 줄이는 과정. 설계 검토에서 N+1을 짚어 내는 감."},
+  {"id": "spring-db-1", "title": "스프링 DB 1편", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-db-1", "why": "커넥션·트랜잭션 로그로 보는 트랜잭션 경계. Java/Spring 업무 경험 요건의 바닥."},
+  {"id": "practical-testing", "title": "Practical Testing — 실용적인 테스트 가이드", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/practical-testing", "why": "실제로 돌린 테스트 결과로 배우는 자동 테스트. '테스트 기본기' 요건을 손으로 확인한다."},
+  {"id": "jvm-tuning", "title": "자바 성능 튜닝 — JVM 과 GC", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "심화", "url": "/wiki/jvm-tuning", "why": "GC 로그와 힙 스냅숏 읽기. JVM 서비스의 크리티컬 이슈에서 올바른 질문을 하려면 필요하다."},
+  {"id": "kubernetes", "title": "쿠버네티스 입문", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/kubernetes", "why": "Pending·CrashLoopBackOff를 읽는 법. AWS·Kubernetes 우대사항을 직접 만져 본 수준으로."},
+  {"id": "kafka", "title": "아파치 카프카 애플리케이션 프로그래밍", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/kafka", "why": "보냈다는 것과 처리됐다는 것 사이 — 데이터 플랫폼 우대사항과 결제 이벤트 유실·중복의 바탕."}
+ ],
+ "study_path": [
+  {"title": "결제 한 건 따라가기", "time": "1~2주", "goal": "인증·승인·정산·대사·가맹점 연동이 결제 한 건에서 무엇을 주고받는지 그림 한 장으로 설명할 수 있다.", "resources": ["stripe-clearing", "pe-payment", "fsc-pg"], "task": "가상의 범용 결제 회사를 정하고 영역별 데이터 주인·주고받는 이벤트·외부 기관(카드사·은행)을 한 장에 그린다. 정산자금 외부관리 규제가 어느 칸을 바꾸는지 표시한다."},
+  {"title": "온라인과 오프라인 입구", "time": "1주", "goal": "가맹점 앱 연동과 매장 QR 결제가 어디까지 같은 길을 쓰는지 말할 수 있다.", "resources": ["emv-qr", "fido", "stripe-idem"], "task": "가상 가맹점 API(결제 요청·결과 알림)와 매장 QR 흐름을 시퀀스 그림 둘로 그리고, 멱등 키·인증 단계가 들어가는 자리를 표시한다."},
+  {"title": "원장과 대사", "time": "2~3주", "goal": "INSERT 전용 원장·멱등 키·건별 대사가 왜 필요한지 코드로 보일 수 있다.", "resources": ["toss-ledger", "saga-doc", "spring-db-1", "msa-patterns"], "task": "Spring·JPA로 결제·취소를 INSERT로만 쌓는 작은 원장을 만들고, 같은 멱등 키 요청을 두 번 보내 한 번만 처리되는지 테스트한다. 가상 카드사 파일과 대사해 '한쪽에만 있음·금액 다름'을 뽑는다."},
+  {"title": "가용성·장애 운영", "time": "1~2주", "goal": "가용성 목표·멈춤 예산·장애 역할·사후 분석을 조직에 맞게 정할 수 있다.", "resources": ["sre-online", "dora", "jvm-tuning"], "task": "지난 경험(또는 가상) 장애 하나를 골라 사람 탓 없는 사후 분석 1쪽을 쓴다 — 타임라인·영향·구조 원인·재발 방지 항목·담당·날짜."},
+  {"title": "리더를 키우는 조직과 로드맵", "time": "계속", "goal": "팀을 언제 나누고 리더를 어떻게 키우는지, 사업·규제·기술 부채를 한 로드맵에 어떻게 담는지 설명할 수 있다.", "resources": ["manager-path", "elegant-puzzle", "team-topologies", "staffeng"], "task": "40명짜리 가상 결제 조직의 팀 구성안(팀별 영역·인원·리더)과 '온라인 가맹점 → 오프라인' 2년 로드맵을 분기 단위로 그리고, 부딪치는 분기 하나의 결정 문서를 쓴다."}
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 쿠팡페이 법인 공시도 없다. 같은 회사 **미국** 디렉터 공고의 기본급은 **$159,000~$324,000**, 모회사 쿠팡(주) 집계 평균은 **약 5,175만원** — 둘 다 이 자리 금액이 아니다",
+  "rows": [
+   {"label": "같은 직급 미국 공고 기본급 (다른 조직)", "value": "$159,000 ~ $324,000 / 년", "basis": "공고 · 2026년 (미국)", "peer": true, "note": "쿠팡의 미국(마운틴뷰·시애틀) Director of Backend Engineering 공고. 미국 기준 기본급이고 연 보너스 0~20%는 따로 적혀 있다 [4]"},
+   {"label": "쿠팡(주) 신입 초봉 (모회사)", "value": "약 3,531만원", "amount": 3531, "basis": "공공데이터 집계", "peer": true, "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값이다. 쿠팡페이 법인이 아니고 직군 구분도 없다 [21]"},
+   {"label": "쿠팡(주) 직원 평균 (모회사)", "value": "약 5,175만원", "amount": 5175, "basis": "공공데이터 집계", "peer": true, "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이라 디렉터 연봉으로 읽으면 안 된다 [21]"}
+  ],
+  "how": "이 공고에는 연봉이 적혀 있지 않고, 직급과 업무 범위는 경력에 따라 바뀔 수 있으며 최종 합격 통지 전에 알려 준다고 적었다 [1]. 같은 조직 Staff 공고는 마지막 단계가 처우협의다 [3]. 쿠팡페이는 비상장 자회사라 사업보고서 평균 급여가 없다 — 공시 숫자 없음. 미국 공고 숫자는 미국 시장 기준이고, 모회사 평균은 경력직·현장직이 섞인 회사 전체 값이다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "교육", "detail": "외국어·업무 스킬 교육 무제한 지원, 사내 기술 공유 스터디"},
+   {"name": "보험", "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"},
+   {"name": "식사", "detail": "무료 조식·석식"},
+   {"name": "휴게 공간", "detail": "한강 전망 카페테리아, 모든 음료 300원 자판기"},
+   {"name": "휴가", "detail": "사유 없는 연차 사용"},
+   {"name": "쇼핑 캐시백", "detail": "쿠팡 구매 금액의 5% (연 최대 400만원)"},
+   {"name": "동호회", "detail": "사내 동호회와 동호회비 지원"},
+   {"name": "휴양 시설", "detail": "임직원가 휴양 콘도"},
+   {"name": "장비", "detail": "최신 장비 지원"},
+   {"name": "건강", "detail": "연 1회 건강검진"},
+   {"name": "상여·경조", "detail": "명절 상여금, 경조금·경조 휴가"}
+  ],
+  "note": "이 공고에는 복리후생 칸이 없어, 같은 Rocket Pay 조직의 Staff 엔지니어 공고 복리후생 칸을 옮겼다 [3]. 같은 회사·같은 근무지라 같을 것으로 보지만 디렉터 직급에 다른 처우가 붙는지는 처우 안내 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 구의오피스 (이스트폴 타워 A)",
+  "address": "서울특별시 광진구 아차산로 412, 이스트폴 타워 A",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 근처 {추론}",
+  "note": "이 공고의 근무지는 'Seoul, South Korea'뿐이고 [1], 도로명 주소는 같은 조직 Staff 엔지니어 공고의 근무지다 [3]. 팀 자리가 다를 수 있다 {추론}."
+ }
+}
