@@ -1,0 +1,1152 @@
+{
+  "id": "roblox-network-security-principal",
+  "company": "Roblox",
+  "role": "Principal Network Security Engineer",
+  "team": "Information Security · 플랫폼 보안 · Network Security pod(운영 IAM·클라우드 보안과 나란히, 인프라 엔지니어링 팀들과 짝)",
+  "jobs": [
+    "ats-greenhouse:roblox:8283467"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스가 **직접 운영하는 데이터센터·엣지·클라우드 망**의 빈틈을 찾고, 바깥 공격과 안쪽 위험(옆으로 번지기·새어 나가기)을 막는 시스템을 **코드로 직접 설계해 만드는** 수석 자리입니다.[1][5] 다른 팀 서비스의 망 보안 설계 검토와 지침도 씁니다.[1]",
+    "env": "엣지 데이터센터 24곳·코어 2곳을 사설망으로 잇고 엣지가 코어 앞 방화벽 노릇을 합니다.[5] 기계 약 14만 5천 대의 하이브리드 사설 클라우드[6], 서비스마다 Envoy 사이드카[7], 플랫폼 보안이 eBPF 로 망 구역을 나눴습니다.[2] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "보안 장비를 운영하는 사람보다 **망의 길목에 서는 빠른 소프트웨어(필터·프록시·eBPF)를 직접 짜는 보안 엔지니어**."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Identify security vulnerabilities & gaps in our network infrastructure, propose solutions and drive engineering effort for implementation, partner with our infrastructure teams on improvements.",
+      "short": "자체 데이터센터·엣지·클라우드를 잇는 망의 빈틈을 찾아, 고칠 방법을 내고 인프라 팀과 끝까지 고쳐서.",
+      "why": "로블록스는 클라우드가 아니라 **주로 자기 데이터센터에서 도는 하이브리드 사설 클라우드**를 쓰고, 기계가 2021년 약 3만 6천 대에서 2023년 약 14만 5천 대로 늘었습니다.[6] 2025년 기준 엣지 데이터센터 24곳(게임 서버)과 코어 데이터센터 2곳을 사설망으로 잇고, **엣지가 코어를 지키는 방화벽 노릇**을 한다고 엔지니어링 부사장이 적었습니다.[5] 공고도 '데이터센터 여러 곳과 퍼블릭 클라우드를 쓰는 전 지구 규모 망이라 위협 범위가 넓다'고 이 자리를 설명합니다.[1] 망을 소유한 회사라서 망의 빈틈도 회사가 직접 찾아야 합니다.{추론}",
+      "actually": {
+        "intro": "'망의 빈틈'은 보통 이런 것들입니다. 로블록스가 어떤 빈틈을 찾았는지는 공개되지 않았고, 아래는 같은 일을 하는 곳의 공개 문서 기준입니다.",
+        "items": [
+          "**구역 나누기(세그먼테이션)가 안 된 곳** — 한 서버가 뚫리면 옆 서버 어디로든 갈 수 있는 평평한 망. 로블록스 플랫폼 보안 팀은 최근 1년 사이 **eBPF 로 망 구역 나누기**를 내놨다고 회사 글이 적었습니다.[2]",
+          "**밖으로 나가는 연결(egress)의 주인을 모르는 것** — 수상한 도메인·IP 로 나가는 트래픽이 보여도 어느 서비스가 보냈는지 모르는 문제를 로블록스 엔지니어가 2026년 BSides 에서 발표했습니다.[4]",
+          "**잠깐 생겼다 사라지는 IP 의 노출** — 클라우드·사내망에서 임시 IP 가 바깥에 열린 것을 몇 분 안에 잡는 틀도 같은 행사에서 로블록스가 발표했습니다.[4]",
+          "**밖에서 쏟아지는 트래픽** — UDP 증폭·SYN 폭주 같은 서비스 거부 공격. 엣지가 코어 앞의 방화벽이라는 구조[5]가 바로 이 방어선입니다.{추론}",
+          "**망 기본 서비스(DNS·DHCP)의 약한 고리** — DHCP 는 규격부터 인증이 없어 가짜 서버가 끼어들 수 있다고 RFC 가 적었습니다.[17]"
+        ]
+      },
+      "how_far": "수석은 빈틈을 다 직접 막지 않습니다. **찾은 빈틈을 위험 크기 순으로 세우고, 고칠 설계를 내고, 망을 운영하는 인프라 팀이 그걸 실제로 넣을 때까지 끌고 가는 것**이 일입니다 — 공고가 '인프라 팀과 함께'를 두 번 적었습니다.[1] 같은 플랫폼 보안 쪽 시니어 공고도 네트워크 보안·운영 IAM·클라우드 보안 팀이 붙어서 일한다고 적었습니다.[11]",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        11,
+        17
+      ],
+      "study": [
+        "rbx-securing",
+        "rbx-blackhat",
+        "rbx-infra-2025"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design, develop, and optimize novel solutions & systems using your software engineering skills and system thinking, to protect Roblox’s networks from external threats and internal risks.",
+      "short": "제품을 사다 붙이는 게 아니라, 망을 지키는 시스템을 코드로 직접 설계하고 빠르게 만들어서.",
+      "why": "로블록스 보안 조직은 '마찰이 아니라 기본값으로' 지키는 자동 가드레일을 원칙으로 삼았고, 플랫폼 보안이 **망·클라우드·운영 IAM·하이브리드 인프라**를 맡는다고 적었습니다.[2][3] 매일 1억 2천만 명이 넘게 접속하는 규모[4]에서는 사람 손이나 기성 장비만으로 못 따라가서 소프트웨어로 짭니다.{추론} 회사는 망 감시 도구도 기성품으로는 규모를 못 맞춰 직접 만들었다고 썼습니다(Ping Mesh).[9]",
+      "actually": {
+        "intro": "'바깥 위협'과 '안쪽 위험'을 나눠 보면 만드는 것이 달라집니다.",
+        "items": [
+          "**바깥 위협** — 엣지 앞단에서 공격 패킷을 버리는 필터. 클라우드플레어는 XDP(eBPF 를 네트워크 카드 바로 뒤에서 돌리는 것)로 서버 한 대가 초당 800만 개 넘는 공격 패킷을 버린 예를 공개했습니다.[20]",
+          "**안쪽 위험 ① 옆으로 번지기** — 서비스끼리 허용된 길로만 이야기하게 막는 구역 나누기. 로블록스는 eBPF 로 했고[2], 서비스 간 통신은 Envoy 사이드카·상호 TLS(서로 인증서를 확인하는 암호화) 쪽 팀이 따로 있습니다.[7][10]",
+          "**안쪽 위험 ② 새어 나가기** — 내부 서비스가 이상한 곳으로 나가는 연결. 서비스 주인을 찾아 주고 허용 목록으로 다스리는 자동화가 회사 발표 주제였습니다.[4]",
+          "**안쪽 위험 ③ 실수·장애** — 공격이 아니어도 망 구성 하나가 크게 번진다. 로블록스는 2021년 내부 시스템 문제로 73시간 멈췄고, 이후 '셀'(약 1,400대 단위의 방화벽 같은 칸막이)로 장애가 번지는 범위를 줄였습니다.[6][8]",
+          "**최적화** — 보안 장치가 게임 지연을 늘리면 안 된다. 회사 데이터센터 안 왕복 지연이 50~100마이크로초 수준이라고 적었으니[9], 그 위에 얹는 검사도 그 단위로 잽니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "출발지마다 토큰 버킷 — 폭주하는 한 곳만 깎기",
+          "body": "필터의 가장 작은 꼴입니다. 출발지마다 '초당 50개, 한 번에 20개까지'를 주면 1초에 1000개를 쏟은 곳은 69개만 통과하고, 평범한 곳은 다 지나갑니다. 실제 필터는 이 계산을 XDP·DPDK 안에서 패킷마다 합니다.[20][23]",
+          "lang": "python",
+          "code": "class Bucket:\n    def __init__(self, rate, burst):\n        self.rate, self.burst, self.tokens, self.t = rate, burst, burst, 0.0\n    def allow(self, now):\n        self.tokens = min(self.burst, self.tokens + (now - self.t) * self.rate)\n        self.t = now\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\n\n# 10.0.0.5 는 1초에 1000개, 10.0.0.9 는 1초에 10개를 보낸다\n# 출발지마다 초당 50개, 한 번에 20개까지 허용\n# 출력:\n# 10.0.0.5: sent 1000, passed 69\n# 10.0.0.9: sent 10, passed 10"
+        }
+      ],
+      "how_far": "새 장비를 고르는 일보다 **직접 짠 코드가 운영 망에서 도는 것**을 기대합니다 — 공고가 '소프트웨어 엔지니어링 실력과 시스템적 사고로'라고 적었습니다.[1] 최소선은 '무엇을 지키나 → 어디에 둘까(엣지·호스트·서비스 사이) → 실패하면 열릴까 닫힐까 → 지연을 얼마나 더하나'를 설계 문서로 답하는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        20,
+        23
+      ],
+      "study": [
+        "rbx-securing",
+        "cf-l4drop",
+        "learning-ebpf"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Provide design reviews & guidelines from network security perspective for Roblox’s tools, services, and platforms.",
+      "short": "다른 팀이 새 서비스·플랫폼을 만들 때 '망 쪽에서 위험한 곳'을 짚어 주고 지침을 써서.",
+      "why": "로블록스 보안 조직은 설계 단계의 위협 모델링·보안 검토를 정식 절차로 두고 셀프서비스 지침을 늘려 왔다고 적었습니다.[2] 서비스가 2,000개가 넘어서[7] 보안 팀이 하나하나 따라다닐 수 없으니, 망 관점의 검토와 지침이 기준선이 됩니다.{추론}",
+      "actually": {
+        "intro": "망 관점의 설계 검토에서 보통 묻는 것입니다(OWASP 위협 모델링 네 질문 — 무엇을 만드나·무엇이 잘못될 수 있나·어떻게 하나·잘했나).[31]",
+        "items": [
+          "**이 서비스는 어디에서 접속받나** — 인터넷에 직접 열리나, 엣지·부하분산기 뒤인가, 내부 전용인가.",
+          "**누구와 이야기하나** — 허용할 상대 서비스 목록, 상호 TLS·작업 신원(workload identity)을 쓰나.[10]",
+          "**밖으로 나가나** — 외부 API·패키지 저장소로 나가면 그 목적지 목록과 주인.[4]",
+          "**쏟아지면 어떻게 되나** — 요청 폭주 때 제한·차단·버티기. 회사는 적응형 동시성 제어·회로 차단기를 이미 쓴다고 적었습니다.[5]",
+          "**새 플랫폼 지침** — 예: AI 에이전트 실행 환경은 망 격리를 기본으로. 로블록스는 2026 블랙햇에서 코딩 에이전트의 평범한 외부 요청이 EDR(기기 보안 감시)에 안 잡혔다고 발표했습니다.[4]"
+        ]
+      },
+      "how_far": "검토 한 건마다 '막을 것·고칠 것·받아들일 위험'을 나눠 적고, 같은 지적이 세 번 나오면 **지침이나 기본 설정으로 바꿔서 검토 자체를 줄이는 것**까지가 수석의 몫입니다.[2]{추론}",
+      "refs": [
+        2,
+        4,
+        5,
+        7,
+        10,
+        31
+      ],
+      "study": [
+        "owasp-tm",
+        "rbx-blackhat"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years: of relevant professional experience.",
+      "short": "네트워크·보안 쪽 실무 8년 이상 — 수석이라 '혼자 운영 망에 넣어 본 경험'을 본다.",
+      "why": "같은 회사 수석 공고들(서비스 네트워킹·AppSec·IAM)도 대체로 8년 이상을 적었습니다.[10][38] 같은 팀 바로 아래 급인 플랫폼 보안 시니어 공고는 5년 이상이었습니다.[11]",
+      "actually": {
+        "items": [
+          "숫자보다 **'관련' 경력**이 핵심입니다 — 공고의 다른 줄이 프록시·부하분산기·IDS·방화벽 같은 **운영 서비스를 만든 경험**을 따로 요구합니다.[1]",
+          "망 운영(라우팅·장비)만 한 경력, 보안 관제만 한 경력보다 **망 + 보안 + 코드**가 겹친 경력이 맞습니다.{추론}"
+        ]
+      },
+      "how_far": "8년을 채웠는지보다, 면접에서 '내가 설계해 운영 망에 넣은 것 하나'를 처음부터 끝까지(왜·어떻게·무엇이 깨졌나) 말할 수 있는지가 갈립니다.{추론}",
+      "refs": [
+        1,
+        10,
+        11,
+        38
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Programming Proficiency: Able to write high-performance code for large scale distributed services with at least one programming language such as Golang or C++, and you are eager to learn new languages and technologies.",
+      "short": "Go 나 C++ 로 초당 수많은 패킷·요청을 버티는 코드를 짤 줄 알아야 해서.",
+      "why": "망 보안 장치는 모든 트래픽이 지나가는 길목에 서므로 느리면 그 자체가 장애입니다.{추론} 로블록스 서비스 네트워킹 수석 공고도 Go·C++·Rust 같은 시스템 언어와 프록시·운영체제 경계를 넘나드는 디버깅을 요구했습니다.[10] 이 공고의 기술 목록에도 C++·Go 가 잡혔습니다.[1]",
+      "actually": {
+        "intro": "언어별로 맡는 자리가 보통 갈립니다.{추론}",
+        "items": [
+          "**C/C++** — 데이터 경로(패킷이 지나가는 길). DPDK 는 C 라이브러리이고[23], 메타의 XDP 부하분산기 Katran 도 C++ 라이브러리 + BPF 프로그램입니다.[21]",
+          "**Go** — 제어 경로(규칙을 만들고 내려보내는 쪽)·수집기·관리 API. 표준 라이브러리 net 패키지와 토큰 버킷(golang.org/x/time/rate)이 바로 쓰입니다.[42] TCP·UDP·DNS·TLS 를 Go 로 직접 짜는 공개 책도 있습니다.[41]",
+          "**고성능의 뜻** — 패킷 하나에 쓸 수 있는 시간이 수십~수백 나노초. XDP 논문은 코어 하나로 초당 최대 2,400만 패킷을 처리했다고 적었습니다.[22]"
+        ]
+      },
+      "level": {
+        "basic": "Go 로 TCP·UDP 서버를 짜고 고루틴·채널로 동시 접속을 다룬다.",
+        "work": "프로파일러(pprof·perf)로 병목을 찾고, 할당·잠금·시스템 호출을 줄여 처리량을 숫자로 올린다.",
+        "team": "C/C++ 로 패킷 경로를 짜고 Go 로 제어면을 짜서, 둘을 운영 망에 안전하게 배포한다.{추론}"
+      },
+      "how_far": "두 언어를 다 깊게 할 필요는 없습니다 — '하나 이상'이라고 적었습니다.[1] 다만 고른 언어로 **처리량·지연을 재고 줄여 본 기록**은 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        10,
+        21,
+        22,
+        23,
+        41,
+        42
+      ],
+      "study": [
+        "netprog-go",
+        "learning-ebpf"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hands-on experience: Designing and building production level services in fields of networking and security, such as L4/L7 network proxies, load balancers, IDS/IPS, firewalls, etc.",
+      "short": "프록시·부하분산기·침입 탐지·방화벽 중 하나라도 '운영에서 도는 것'을 직접 설계해 만든 경험이 필요해서.",
+      "why": "이 자리의 업무가 망을 지키는 시스템을 직접 만드는 것이라[1], 그 재료가 되는 장치를 만들어 본 사람을 찾습니다. 로블록스는 서비스마다 Envoy 사이드카(L7 프록시)를 붙여 쓰고[7], 엣지가 코어 앞의 방화벽 노릇을 합니다.[5]",
+      "actually": {
+        "intro": "네 가지는 '어느 층에서 무엇을 보고 무엇을 하나'가 다릅니다.",
+        "items": [
+          "**L4 프록시·부하분산기** — IP·포트만 보고 뒤 서버로 나눈다. 예: Katran(XDP 로 커널 앞에서 처리, 앞에 XDP 방화벽을 둘 수 있다).[21]",
+          "**L7 프록시** — HTTP 경로·헤더·인증서를 보고 고른다. 예: Envoy.[29] 로블록스는 Envoy·Istio 를 쓴다고 같은 회사 공고가 적었습니다.[10]",
+          "**IDS/IPS** — 침입 탐지(알림)·차단. 오픈소스 Suricata 가 규칙으로 패킷·흐름을 검사하는 예입니다.[26] NIST 는 탐지·차단 시스템의 종류와 배치를 정리했습니다.[28]",
+          "**방화벽** — 규칙표로 허용·차단. NIST 방화벽 지침은 '기본은 막고 필요한 것만 연다'를 권합니다.[27]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "바깥 패킷이 게임·웹 서비스에 닿기까지 지나는 칸(보통의 꼴 — 로블록스의 정확한 배치는 공개되지 않음)",
+          "steps": [
+            "경계 라우터 · BGP 로 인터넷에서 받는다(백본·엣지 팀)",
+            "L3/L4 필터 · XDP·DPDK 로 공격 패킷을 버린다",
+            "L4 부하분산기 · 살아 있는 서버로 나눈다",
+            "L7 프록시·WAF · HTTP 를 보고 막거나 넘긴다",
+            "서비스 간 통신 · 상호 TLS·허용 목록·eBPF 구역",
+            "IDS · 복사본을 보며 이상 징후를 알린다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "네 가지 다는 아니어도 **하나를 처음부터 운영까지** 해 본 경험이 기준입니다 — 'such as … etc.' 로 예를 든 것이라서요.[1] 장애 때 그 장치가 열린 채로 실패하나(fail-open) 닫힌 채로 실패하나(fail-closed)를 정해 본 경험이 있으면 좋습니다.{추론} 백본 라우팅(BGP 등)은 따로 백본·엣지 팀이 맡습니다.[12]",
+      "refs": [
+        1,
+        5,
+        7,
+        10,
+        12,
+        21,
+        26,
+        27,
+        28,
+        29
+      ],
+      "study": [
+        "katran",
+        "suricata",
+        "envoy-docs",
+        "nist-800-41"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "In-depth knowledge of: Network routings and protocols (TCP/UDP, DHCP, DNS, etc.), attack vectors, techniques, and remediations.",
+      "short": "라우팅·TCP/UDP·DHCP·DNS 가 어떻게 돌고 어떻게 뚫리며 어떻게 막는지 깊이 알아야 해서.",
+      "why": "망 보안의 공격은 대부분 프로토콜이 원래 그렇게 생긴 점을 씁니다 — UDP 는 출발지를 속이기 쉽고, DHCP 는 인증이 없습니다.[15][17] 회사가 자기 망·데이터센터를 운영하니 이 층의 지식이 곧 업무입니다.[5][6]",
+      "actually": {
+        "intro": "프로토콜별 대표 공격과 막는 법입니다.",
+        "items": [
+          "**UDP 증폭** — 출발지를 피해자로 속여 작은 요청에 큰 응답이 가게 한다. 미국 CISA 는 DNS 28~54배, NTP 약 557배 같은 증폭 비율을 표로 냈습니다.[15]",
+          "**TCP SYN 폭주** — 연결 첫 단계만 잔뜩 보내 서버 기억 공간을 채운다. 막는 법(SYN 쿠키 등)은 RFC 4987 이 정리했습니다.[16]",
+          "**DHCP** — 가짜 DHCP 서버가 틀린 게이트웨이·DNS 를 줄 수 있다(규격에 인증 없음).[17] 스위치에서 허용된 포트만 DHCP 응답을 내게 막는 것이 보통입니다.{추론}",
+          "**DNS** — 위조 응답을 끼워 넣는 캐시 오염(출발 포트·질의 번호를 무작위로 해 막는다)[18], DNS 질의 이름에 데이터를 실어 빼내는 터널링.[19]",
+          "**라우팅** — 경로 광고를 잘못 내거나 가로채면 트래픽이 엉뚱한 곳으로 간다. 2021년 메타 전면 장애는 BGP 경로 철회에서 시작됐습니다.[43]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "증폭 비율 셈 — 100Mbps 가 4.7Gbps 가 된다",
+          "body": "64바이트 질의에 3,000바이트 응답이 오면 46.9배입니다. 공격자가 100Mbps 만 보내도 피해자 쪽엔 4.7Gbps 가 닿습니다(숫자는 셈 연습용 가정).",
+          "lang": "python",
+          "code": "for name, req, resp in [(\"DNS ANY\", 64, 3000), (\"NTP monlist\", 234, 100 * 482)]:\n    print(f\"{name}: {req}B -> {resp}B  x{resp/req:.1f}\")\nprint(f\"공격자 100 Mbps x46.9 = {100*3000/64/1000:.1f} Gbps 가 피해자에게\")\n# DNS ANY: 64B -> 3000B  x46.9\n# NTP monlist: 234B -> 48200B  x206.0\n# 공격자 100 Mbps x46.9 = 4.7 Gbps 가 피해자에게"
+        },
+        {
+          "title": "DNS 터널링 의심 점수 — 길고 무작위한 하위 도메인",
+          "body": "데이터를 하위 도메인에 실으면 이름이 길고 글자가 고르게 섞입니다(엔트로피가 높다). 실제 탐지는 이것에 질의 빈도·도메인 나이를 더합니다.[19]{추론}",
+          "lang": "python",
+          "code": "import math\nfrom collections import Counter\ndef entropy(s):\n    c = Counter(s)\n    return abs(-sum(v/len(s) * math.log2(v/len(s)) for v in c.values()))\n\nfor q in [\"api.roblox.com\",\n          \"mzxw6ytboi4dknrqgq3tmnzzha2dcnbr.t.example.net\"]:\n    label = q.split(\".\")[0]\n    flag = \"SUSPECT\" if len(label) > 25 and entropy(label) > 3.5 else \"ok\"\n    print(q, len(label), round(entropy(label), 2), flag)\n# api.roblox.com 3 1.58 ok\n# mzxw6ytboi4dknrqgq3tmnzzha2dcnbr.t.example.net 32 4.33 SUSPECT"
+        }
+      ],
+      "level": {
+        "basic": "TCP 3단계 연결·UDP·DNS 질의 응답·DHCP 4단계를 패킷 캡처(Wireshark)로 직접 본다.",
+        "work": "공격마다 '어느 층에서 무엇을 보고 막나'와 그 대가(정상 사용자 오탐)를 설명한다.",
+        "team": "엣지·코어·클라우드가 섞인 망에서 어느 칸에 어떤 방어를 둘지 정한다.{추론}"
+      },
+      "how_far": "교과서 수준(각 프로토콜의 동작)은 기본이고, 면접에서는 **'이 공격이 왜 되나 → 어디서 막나 → 막으면 무엇이 깨지나'** 세 단계를 묻는다고 보면 됩니다.{추론}",
+      "refs": [
+        5,
+        6,
+        15,
+        16,
+        17,
+        18,
+        19,
+        43
+      ],
+      "study": [
+        "kurose-ko",
+        "rfc4987",
+        "cisa-amp",
+        "mitre-dns"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with: advanced packet processing technologies and frameworks, such as DPDK, eBPF, is a big plus.",
+      "short": "커널을 건너뛰거나(DPDK) 커널 안에서(eBPF) 패킷을 빨리 다뤄 본 경험이면 크게 가산돼서.",
+      "why": "로블록스 플랫폼 보안이 최근 1년 사이 **eBPF 기반 망 구역 나누기**를 내놨다고 회사가 직접 적었습니다.[2] 로블록스 저자들이 낸 연구 논문도 에이전트의 트래픽을 eBPF 로 검사 지점에 강제로 보내는 구조를 제안했습니다(운영 배포 숫자는 없음).[14] 그래서 '있으면 좋다'가 아니라 '큰 가산점'입니다.{추론}",
+      "actually": {
+        "intro": "둘은 접근이 반대입니다.",
+        "items": [
+          "**DPDK** — 커널을 건너뛰고 사용자 공간 프로그램이 네트워크 카드를 직접 계속 들여다보며(poll) 패킷을 받는다. 빠르지만 그 카드를 프로그램이 통째로 차지한다.[23]",
+          "**eBPF/XDP** — 커널 안에 검사 받은 작은 프로그램을 넣는다. XDP 는 카드가 받은 직후, tc 는 그 뒤, 소켓·cgroup 쪽은 프로세스 가까이에서 돈다.[24][22]",
+          "**AF_XDP** — XDP 가 고른 패킷만 사용자 공간으로 빠르게 넘기는 중간 길.[25]",
+          "**쓰임새** — 공격 패킷 버리기(클라우드플레어 L4Drop)[20], L4 부하분산(Katran)[21], 호스트마다 허용된 연결만 통과(구역 나누기).[2][30]"
+        ]
+      },
+      "how_far": "가산점이라 없어도 지원할 수 있습니다.[1] 있다면 'XDP 프로그램을 짜서 맵(map)으로 규칙을 바꾸고, 초당 패킷 수로 재 봤다' 정도가 이야기할 거리입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        14,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        30
+      ],
+      "study": [
+        "learning-ebpf",
+        "ebpf-io",
+        "dpdk-guide",
+        "cf-l4drop"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Collaborative: You love working with your direct team and cross-functional partners.",
+      "short": "망을 실제로 바꾸는 건 인프라 팀이라, 그 팀들과 같이 일하는 게 일의 절반이라서.",
+      "why": "공고가 이 자리를 InfoSec 팀 안에서 일하면서 **여러 인프라 엔지니어링 팀과 짝을 이룬다**고 적었습니다.[1] 로블록스에는 백본·엣지 망 팀[12], 서비스 네트워킹 팀[10], 플랫폼 보안 안의 다른 팀(운영 IAM·클라우드 보안)[11]이 따로 있습니다.",
+      "actually": {
+        "items": [
+          "백본·엣지 팀의 장비·라우팅 변경 계획에 보안 요구를 미리 넣는다.[12]{추론}",
+          "서비스 네트워킹 팀과 상호 TLS·트래픽 정책을 누가 어디서 강제할지 나눈다 — 그 공고가 '보안 팀과 함께'를 적었습니다.[10]",
+          "AppSec·탐지 대응 팀과 WAF 규칙·경보를 나눈다.[2]{추론}"
+        ]
+      },
+      "how_far": "다른 팀에 일을 시키는 게 아니라 **그 팀의 일정·장애 위험을 같이 짊어진 설계**를 내는 것이 기준입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A Self-driving Software Engineer: You’re well-versed in the depths of networks or security, with hands-on experience in building high performance and reliable systems.",
+      "short": "시키지 않아도 스스로 문제를 잡고, 망이나 보안 깊은 곳까지 알며 빠르고 안 죽는 시스템을 만들어 봤어야 해서.",
+      "why": "같은 팀(Network Security pod)의 일은 정해진 과제보다 '빈틈을 찾아 해법을 내고 끌고 가는 것'이라[1] 스스로 움직이는 사람을 찾습니다.{추론} 회사는 99.99% 사용자 가용 시간을 목표로 둔다고 적었으니[6], 보안 장치도 그 신뢰성을 깎으면 안 됩니다.{추론}",
+      "actually": {
+        "items": [
+          "'networks **or** security' — 둘 중 하나의 깊이면 된다고 적었습니다.[1]",
+          "'신뢰할 수 있는 시스템' — 단계 배포·되돌리기·장애 때의 기본 동작(열림/닫힘)을 설계에 넣는 것.{추론}"
+        ]
+      },
+      "how_far": "면접에서 '아무도 시키지 않았는데 내가 찾아서 고친 망·보안 문제'를 하나 준비하면 이 줄을 답할 수 있습니다.{추론}",
+      "refs": [
+        1,
+        6
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfortable with ambiguity: You can gather data and make informed decisions when there is no clear answer.",
+      "short": "정답이 없을 때 자료를 모아 근거 있게 정할 수 있어야 해서 — 망 보안은 늘 성능과 맞바꾸니까.",
+      "why": "막을수록 정상 사용자도 막히고 지연이 늘어나, '얼마나 막을지'에 정답이 없습니다.{추론} 회사는 망의 아주 작은 손실(분당 6천 개 중 1개)까지 재는 감시를 직접 만들었다고 적었습니다[9] — 판단할 자료를 스스로 만드는 문화입니다.{추론}",
+      "actually": {
+        "items": [
+          "규칙을 바로 차단으로 켜지 않고 '알림만' 모드로 며칠 돌려 오탐률을 잰 뒤 정한다.{추론}",
+          "나가는 연결을 막기 전에 서비스별 목적지를 먼저 모아 주인을 붙인다 — 회사 발표가 이 순서였습니다.[4]"
+        ]
+      },
+      "how_far": "결정마다 '무슨 숫자를 보고 정했나'와 '언제 다시 볼 건가'를 적어 두는 습관이면 충분합니다.{추론}",
+      "refs": [
+        4,
+        9
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Eager to solve hard problems: You challenge the status quo when it no longer makes sense, and don’t shy away from big challenges.",
+      "short": "예전 방식이 더는 안 맞으면 바꾸자고 말하고, 큰 문제를 피하지 않아야 해서.",
+      "why": "로블록스 보안 조직은 2.5년 사이 28명에서 100명 넘게 커지며 방식을 바꿔 왔습니다.[2] 망 쪽에서도 '사내망이면 믿는다'는 옛 방식 대신 제로 트러스트·최소 권한을 과제로 걸었습니다.[3]",
+      "actually": {
+        "items": [
+          "예: VPN 대신 자동화하기 쉬운 접근 관리로 바꾼 사례를 로블록스가 2021년 HashiConf 에서 발표했습니다.[13]",
+          "예: 평평한 사내망을 eBPF 구역 나누기로 바꾼 것.[2]"
+        ]
+      },
+      "how_far": "'바꾸자'에 그치지 않고 **옮겨 가는 길(단계·되돌리기·누가 무엇을 바꾸나)**까지 낸 경험이 있으면 됩니다. 수석급의 일을 '방향을 정하고 여러 팀을 맞추는 것'으로 정리한 공개 책이 참고가 됩니다.[32]{추론}",
+      "refs": [
+        2,
+        3,
+        13,
+        32
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 범위 안내 — 연 32만 6,060~38만 5,050달러, 주식은 따로.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 했습니다(2023년부터).[37] 이 공고 끝의 범위는 연 32만 6,060~38만 5,050달러입니다(2026-12-10 원문 확인).[1]",
+      "actually": {
+        "items": [
+          "적힌 것은 **기본급**만이고 주식 보상·복지는 따로입니다.[1][35]",
+          "같은 회사 AppSec·IAM 보안 수석과 같은 범위입니다.[38][39]"
+        ]
+      },
+      "how_far": "아래 '연봉' 칸에 같은 회사 다른 공고와 나란히 놓았습니다.",
+      "refs": [
+        1,
+        35,
+        37,
+        38,
+        39
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "패킷 하나에 몇 나노초를 쓰는지 재 가며 코드를 짜는 게 재미있는 사람[22][23]",
+      "프록시·부하분산기·방화벽 중 하나를 운영 망에 넣어 본 사람[1]",
+      "남의 팀 인프라를 바꾸는 설계를 설득해 끝까지 넣어 본 사람[1]"
+    ],
+    "hard": [
+      "경력 8년 이상, 망·보안·코드가 겹친 경험이 필요하다[1]",
+      "망 운영(라우팅 설정)이나 보안 관제만 해 왔다면 '직접 만드는' 비중이 크다{추론}",
+      "미국 본사 주 3일 출근, 미국 비자 후원이 어려울 수 있다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "엣지 데이터센터 한 곳에 UDP 증폭 공격이 300Gbps 로 들어옵니다. 어느 칸에서 무엇을 하겠어요?",
+      "a": "엣지가 코어 앞의 방화벽이라는 구조와 XDP 로 버리는 사례.[5][15][20]"
+    },
+    {
+      "q": "수상한 IP 로 나가는 연결이 보이는데 어느 서비스인지 모릅니다. 어떻게 주인을 찾고, 무엇부터 막겠어요?",
+      "a": "회사의 나가는 도메인 거버넌스 발표 주제.[4]"
+    },
+    {
+      "q": "eBPF 로 호스트마다 허용된 연결만 통과시키려 합니다. 규칙이 틀려 정상 트래픽이 막히면 어떻게 되게 하겠어요?",
+      "a": "회사가 이미 eBPF 구역 나누기를 했고, 99.99% 목표를 둔다.[2][6]"
+    },
+    {
+      "q": "DPDK 와 XDP 중 하나를 골라 새 필터를 만든다면 무엇을 보고 고르겠어요?",
+      "a": "가산 요건 'DPDK, eBPF'의 차이.[1][22][23]"
+    },
+    {
+      "q": "새 서비스 팀이 외부 API 셋과 내부 서비스 열 개에 붙는 설계를 들고 왔습니다. 망 보안 검토에서 무엇을 묻겠어요?",
+      "a": "업무 '설계 검토·지침'과 위협 모델링 네 질문.[1][31]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Network Security Engineer",
+      "url": "https://careers.roblox.com/jobs/8283467",
+      "kind": "posting",
+      "date": "2026-10-21",
+      "note": "그린하우스 공개 API 로 원문 확인(2026-12-10, 12-01 수정본) — Network Security pod 의 수석, InfoSec 안에서 여러 인프라 팀과 짝, 데이터센터 여러 곳 + 퍼블릭 클라우드, Go/C++, 프록시·부하분산기·IDS/IPS·방화벽, DPDK·eBPF 가산, 경력 8년+, 샌머테이오 기본급 $326,060~$385,050, 화·수·목 출근, 비자 후원 어려울 수 있음"
+    },
+    {
+      "n": 2,
+      "title": "Securing Roblox: How Our Security Organization Enables Innovation, Trust, and Scale",
+      "url": "https://about.roblox.com/newsroom/2025/06/securing-roblox-how-our-security-organization-enables-innovation-trust-and-scale",
+      "kind": "company",
+      "date": "2025-07-01",
+      "note": "AppSec 시니어 매니저 Ahmad Alomari — 플랫폼 보안이 망·클라우드·운영 IAM·하이브리드 인프라를 맡고 최근 1년 eBPF 기반 망 구역 나누기를 냄, WAF 를 모든 외부 서비스 보호층으로 키움·ML 로 허용 규칙 생성, 28명 → 100명+, 위협 모델링·검토 절차, 자동 가드레일"
+    },
+    {
+      "n": 3,
+      "title": "Roblox · Security (보안 조직 소개)",
+      "url": "https://about.roblox.com/security",
+      "kind": "company",
+      "note": "플랫폼 보안 = 비밀·신원 관리, 운영 가시성, 클라우드·네트워크 보안. 사내·클라우드 어디서든 사람·서비스 간 접근에 제로 트러스트·최소 권한"
+    },
+    {
+      "n": 4,
+      "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas",
+      "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas",
+      "kind": "company",
+      "date": "2026-07-31",
+      "note": "BSidesLV 'Spanning the Eras: Egress Domain Governance from On-Premises to Agentic Sandboxes'(Biao Gao) — 수상한 나가는 도메인·IP 의 주인 서비스를 모름, 서비스 귀속 + 거버넌스 흐름 자동화 · 'Minutes from Malice'(클라우드·사내망 노출을 몇 분 안에, 임시 IP 포함) · 'Caging the Agent'(코딩 에이전트의 외부 요청이 EDR 에 안 잡힘) · 일간 사용자 1억 2,300만(2026 2분기)"
+    },
+    {
+      "n": 5,
+      "title": "The Infrastructure Supporting Record-Breaking Experiences",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+      "kind": "company",
+      "date": "2025-06-24",
+      "note": "엔지니어링 SVP Anupam Singh — 엣지 데이터센터 24곳(게임 서버)·코어 2곳, 전 지구 사설망, 엣지가 코어 서비스를 지키는 방화벽 노릇, 케이블 절단에 대비한 예비 용량, 동시 접속 3,060만, 적응형 동시성 제어·회로 차단기"
+    },
+    {
+      "n": 6,
+      "title": "How We’re Making Roblox’s Infrastructure More Efficient and Resilient",
+      "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+      "kind": "company",
+      "date": "2023-12-07",
+      "note": "CTO 외 — 주로 사내에서 도는 하이브리드 사설 클라우드, 기계 약 3만 6천 → 14만 5천 대, 셀(약 1,400대) = 장애 칸막이, 2021년 73시간 장애, 99.99% 목표, 서비스 메시 계획"
+    },
+    {
+      "n": 7,
+      "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+      "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+      "kind": "company",
+      "date": "2024-07",
+      "note": "서비스 2,000개 이상·서비스마다 Envoy 사이드카(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 8,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01",
+      "note": "73시간 장애의 공개 사후 분석 — Consul"
+    },
+    {
+      "n": 9,
+      "title": "Network Packet Loss & Latency Monitoring on Roblox Cloud",
+      "url": "https://about.roblox.com/newsroom/2021/04/network-packet-loss-latency-monitoring-roblox-cloud",
+      "kind": "company",
+      "date": "2021-04-08",
+      "note": "Ping Mesh — 기성 도구로는 규모를 못 맞춰 직접 만듦, 랙·사이트 사이 메시 탐침, 분당 6천 개 중 1개 손실까지 감지, 데이터센터 안 왕복 50~100마이크로초"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Careers · Principal Software Engineer - Service Networking",
+      "url": "https://careers.roblox.com/jobs/8248311",
+      "kind": "posting",
+      "date": "2026-10-06",
+      "note": "Envoy·Istio 기반 서비스 메시, 쿠버네티스·Nomad·클라우드, 보안 팀과 함께 작업 신원·상호 TLS·트래픽 정책, Go/C++/Rust, 경력 8년+, 기본급 $295,250~$345,040(2026-12-10 확인)"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Careers · Senior Security Software Engineer, Infrastructure Security",
+      "url": "https://careers.roblox.com/jobs/7896061",
+      "kind": "posting",
+      "date": "2026-05-07",
+      "note": "InfoSec 플랫폼 보안 — 운영 IAM·네트워크 보안·클라우드 보안과 붙어 일함, 인프라 보안 시니어 매니저에게 보고, 경력 5년+, 기본급 $233,570~$269,170(2026-12-10 확인)"
+    },
+    {
+      "n": 12,
+      "title": "Roblox Careers · Senior Network Engineer, Backbone/ Edge Network",
+      "url": "https://careers.roblox.com/jobs/8440678",
+      "kind": "posting",
+      "date": "2026-12-06",
+      "note": "데이터센터·엣지·클라우드를 잇는 백본 — 라우팅·전송·피어링, BGP·IS-IS·MPLS, 경력 6년+, 기본급 $248,160~$301,160(2026-12-10 확인)"
+    },
+    {
+      "n": 13,
+      "title": "HashiCorp · Secure Access Management with Boundary and the HashiCorp Stack (HashiConf Europe 2021, Roblox)",
+      "url": "https://www.hashicorp.com/resources/secure-access-management-with-boundary-and-the-hashicorp-stack",
+      "kind": "company",
+      "date": "2021-06",
+      "note": "로블록스 발표 — 여러 나라 직원이 내부 시스템에 닿아야 함, VPN 은 자동화가 어렵다(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 14,
+      "title": "Grimlock: Guarding High-Agency Systems with eBPF and Attested Channels (arXiv 2605.27488)",
+      "url": "https://arxiv.org/abs/2605.27488",
+      "kind": "company",
+      "date": "2026-05-26",
+      "note": "로블록스 저자들의 비전 논문 — eBPF 로 트래픽을 가드로 강제, 상호 인증 TLS 위 증명. 운영 배포·성능 숫자 없음(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 15,
+      "title": "CISA · UDP-Based Amplification Attacks (Alert TA14-017A)",
+      "url": "https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks",
+      "kind": "reference",
+      "date": "2014-01-17",
+      "note": "프로토콜별 증폭 비율 표(DNS 28~54, NTP 556.9 등), 출발지 위조"
+    },
+    {
+      "n": 16,
+      "title": "RFC 4987 · TCP SYN Flooding Attacks and Common Mitigations",
+      "url": "https://www.rfc-editor.org/rfc/rfc4987",
+      "kind": "reference",
+      "date": "2007-08"
+    },
+    {
+      "n": 17,
+      "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc2131",
+      "kind": "reference",
+      "date": "1997-03",
+      "note": "7장 보안 — 인증 없음, 허가 안 된 DHCP 서버"
+    },
+    {
+      "n": 18,
+      "title": "RFC 5452 · Measures for Making DNS More Resilient against Forged Answers",
+      "url": "https://www.rfc-editor.org/rfc/rfc5452",
+      "kind": "reference",
+      "date": "2009-01",
+      "note": "질의 ID·출발 포트 무작위화"
+    },
+    {
+      "n": 19,
+      "title": "MITRE ATT&CK · Application Layer Protocol: DNS (T1071.004)",
+      "url": "https://attack.mitre.org/techniques/T1071/004/",
+      "kind": "reference",
+      "note": "DNS 로 명령·데이터를 주고받는 기법과 탐지"
+    },
+    {
+      "n": 20,
+      "title": "Cloudflare Blog · L4Drop: XDP DDoS Mitigations",
+      "url": "https://blog.cloudflare.com/l4drop-xdp-ebpf-based-ddos-mitigations/",
+      "kind": "reference",
+      "date": "2018-11",
+      "note": "다른 회사 사례 — XDP 로 공격 패킷 버리기, 서버 한 대가 초당 800만 개 넘게 버린 예"
+    },
+    {
+      "n": 21,
+      "title": "GitHub · facebookincubator/katran",
+      "url": "https://github.com/facebookincubator/katran",
+      "kind": "reference",
+      "note": "메타의 L4 부하분산기 — C++ 라이브러리 + XDP/BPF, 앞단 XDP 방화벽 예"
+    },
+    {
+      "n": 22,
+      "title": "Høiland-Jørgensen 외 · The eXpress Data Path: Fast Programmable Packet Processing in the Operating System Kernel (CoNEXT 2018)",
+      "url": "https://dl.acm.org/doi/10.1145/3281411.3281443",
+      "kind": "reference",
+      "date": "2018-12",
+      "note": "코어 하나 초당 최대 2,400만 패킷"
+    },
+    {
+      "n": 23,
+      "title": "DPDK · Programmer’s Guide",
+      "url": "https://doc.dpdk.org/guides/prog_guide/",
+      "kind": "reference",
+      "note": "사용자 공간 폴링 드라이버"
+    },
+    {
+      "n": 24,
+      "title": "eBPF.io · What is eBPF?",
+      "url": "https://ebpf.io/what-is-ebpf/",
+      "kind": "reference",
+      "note": "검증기·JIT·맵·훅 지점"
+    },
+    {
+      "n": 25,
+      "title": "Linux Kernel Documentation · AF_XDP",
+      "url": "https://www.kernel.org/doc/html/latest/networking/af_xdp.html",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Suricata User Guide",
+      "url": "https://docs.suricata.io/en/latest/",
+      "kind": "reference",
+      "note": "오픈소스 IDS/IPS"
+    },
+    {
+      "n": 27,
+      "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "kind": "reference",
+      "date": "2009-09",
+      "note": "기본 거부 정책"
+    },
+    {
+      "n": 28,
+      "title": "NIST SP 800-94 · Guide to Intrusion Detection and Prevention Systems (IDPS)",
+      "url": "https://csrc.nist.gov/pubs/sp/800/94/final",
+      "kind": "reference",
+      "date": "2007-02"
+    },
+    {
+      "n": 29,
+      "title": "Envoy documentation",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "Cilium documentation · Network Policy",
+      "url": "https://docs.cilium.io/en/stable/security/policy/",
+      "kind": "reference",
+      "note": "eBPF 로 L3~L7 허용 정책을 강제하는 오픈소스 — 로블록스가 쓴다는 근거는 없음"
+    },
+    {
+      "n": 31,
+      "title": "OWASP Threat Modeling Cheat Sheet",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "kind": "reference",
+      "note": "네 질문, 데이터 흐름도·신뢰 경계"
+    },
+    {
+      "n": 32,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference"
+    },
+    {
+      "n": 33,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+    },
+    {
+      "n": 34,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 35,
+      "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04-28",
+      "note": "정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식, 기여 수준 1~36"
+    },
+    {
+      "n": 36,
+      "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+      "kind": "company",
+      "date": "2026-04-16",
+      "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 37,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 38,
+      "title": "Roblox Careers · Principal Security Software Engineer, Application Security",
+      "url": "https://careers.roblox.com/jobs/7789332",
+      "kind": "posting",
+      "note": "같은 회사 AppSec 수석 — 기본급 $326,060~$385,050(2026-12-10 확인)"
+    },
+    {
+      "n": 39,
+      "title": "Roblox Careers · Principal Security Software Engineer, IAM",
+      "url": "https://careers.roblox.com/jobs/8099958",
+      "kind": "posting",
+      "note": "같은 회사 IAM 수석 — 기본급 $326,060~$385,050(2026-12-10 확인)"
+    },
+    {
+      "n": 40,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이가 2026-12-10 확인)"
+    },
+    {
+      "n": 41,
+      "title": "Adam Woodbeck · Network Programming with Go (No Starch Press, 2021)",
+      "url": "https://nostarch.com/networkprogrammingwithgo",
+      "kind": "reference"
+    },
+    {
+      "n": 42,
+      "title": "Go Packages · golang.org/x/time/rate",
+      "url": "https://pkg.go.dev/golang.org/x/time/rate",
+      "kind": "reference",
+      "note": "토큰 버킷 제한기"
+    },
+    {
+      "n": 43,
+      "title": "Meta Engineering · More details about the October 4 outage",
+      "url": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+      "kind": "reference",
+      "date": "2021-10-05",
+      "note": "BGP 경로 철회로 인한 전면 장애"
+    }
+  ],
+  "caveat": "이 팀(Network Security pod) 자체의 발표·글은 찾지 못했습니다 — 팀이 하는 일은 공고와 회사 보안 조직 글(eBPF 구역 나누기)·2026 BSides 발표 요약(나가는 연결·노출 감시)·인프라 글(엣지·코어 구조)로 보였고, 어떤 필터·IDS·제품을 쓰는지는 공개되지 않아 다른 곳의 공개 문서(CISA·RFC·NIST·클라우드플레어·메타)로 '보통 이런 것'을 적었습니다. 같은 회사 다른 공고의 급여는 2026-12-10 그린하우스 공개 API 로 확인했습니다.",
+  "resources": [
+    {
+      "id": "rbx-securing",
+      "title": "Securing Roblox: How Our Security Organization Enables Innovation, Trust, and Scale",
+      "by": "Ahmad Alomari · Roblox · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://about.roblox.com/newsroom/2025/06/securing-roblox-how-our-security-organization-enables-innovation-trust-and-scale",
+      "why": "플랫폼 보안이 망을 맡는다는 것, 그리고 이미 해 둔 eBPF 구역 나누기·WAF — 이 자리가 이어받을 출발점."
+    },
+    {
+      "id": "rbx-blackhat",
+      "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas",
+      "by": "Roblox · 2026-07",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas",
+      "why": "나가는 연결의 주인 찾기·노출 감시 발표 요약. 업무 '망의 빈틈 찾기'의 회사 실제 주제."
+    },
+    {
+      "id": "rbx-infra-2025",
+      "title": "The Infrastructure Supporting Record-Breaking Experiences",
+      "by": "Anupam Singh · Roblox · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+      "why": "엣지 24곳·코어 2곳·사설망·'엣지 = 방화벽' 구조. 무엇을 지키는지 그림을 그리는 데 필요."
+    },
+    {
+      "id": "rbx-pingmesh",
+      "title": "Network Packet Loss & Latency Monitoring on Roblox Cloud",
+      "by": "Roblox · 2021",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://about.roblox.com/newsroom/2021/04/network-packet-loss-latency-monitoring-roblox-cloud",
+      "why": "회사 망의 지연·손실 단위와 '기성품이 안 맞으면 직접 만든다'는 방식. 고성능 요건의 감 잡기."
+    },
+    {
+      "id": "kurose-ko",
+      "title": "컴퓨터 네트워킹 하향식 접근",
+      "by": "James F. Kurose, Keith W. Ross · 퍼스트북",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "http://www.yes24.com/Product/Goods/112228953",
+      "why": "요건 '라우팅·TCP/UDP·DHCP·DNS 깊은 지식'의 바탕. 망 보안 장도 있다."
+    },
+    {
+      "id": "cisa-amp",
+      "title": "UDP-Based Amplification Attacks (TA14-017A)",
+      "by": "CISA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks",
+      "why": "프로토콜별 증폭 비율과 막는 법 — 요건 '공격 기법과 대응'의 첫 표."
+    },
+    {
+      "id": "rfc4987",
+      "title": "RFC 4987 TCP SYN Flooding Attacks and Common Mitigations",
+      "by": "IETF · 2007",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.rfc-editor.org/rfc/rfc4987",
+      "why": "SYN 폭주와 SYN 쿠키 등 대응을 한 문서로. 부하분산기·프록시를 만들 때 바로 쓰인다."
+    },
+    {
+      "id": "mitre-dns",
+      "title": "MITRE ATT&CK T1071.004 Application Layer Protocol: DNS",
+      "by": "MITRE",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://attack.mitre.org/techniques/T1071/004/",
+      "why": "DNS 를 통한 명령·유출의 실제 사례와 탐지 — 나가는 연결 통제 설계에."
+    },
+    {
+      "id": "learning-ebpf",
+      "title": "Learning eBPF",
+      "by": "Liz Rice · O'Reilly · 2023",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/learning-ebpf/9781098135119/",
+      "why": "가산 요건 eBPF — 검증기·맵·XDP·네트워크 보안 쓰임을 직접 코드로."
+    },
+    {
+      "id": "ebpf-io",
+      "title": "What is eBPF?",
+      "by": "eBPF.io",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://ebpf.io/what-is-ebpf/",
+      "why": "eBPF 가 어디에 걸리고 왜 안전한지(검증기) 한 장으로."
+    },
+    {
+      "id": "dpdk-guide",
+      "title": "DPDK Programmer’s Guide",
+      "by": "DPDK Project",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://doc.dpdk.org/guides/prog_guide/",
+      "why": "가산 요건 DPDK — 커널을 건너뛰는 폴링 구조와 메모리 풀."
+    },
+    {
+      "id": "cf-l4drop",
+      "title": "L4Drop: XDP DDoS Mitigations",
+      "by": "Cloudflare Blog · 2018",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://blog.cloudflare.com/l4drop-xdp-ebpf-based-ddos-mitigations/",
+      "why": "XDP 로 공격 패킷을 버리는 운영 사례. 업무 '바깥 위협을 막는 시스템 설계'의 본보기."
+    },
+    {
+      "id": "katran",
+      "title": "facebookincubator/katran",
+      "by": "Meta · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://github.com/facebookincubator/katran",
+      "why": "요건 'L4 부하분산기를 만든 경험'을 코드로 읽을 수 있는 공개 구현."
+    },
+    {
+      "id": "suricata",
+      "title": "Suricata User Guide",
+      "by": "OISF",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.suricata.io/en/latest/",
+      "why": "요건 'IDS/IPS' — 규칙 쓰기·흐름 추적을 직접 돌려 본다."
+    },
+    {
+      "id": "envoy-docs",
+      "title": "Envoy documentation",
+      "by": "Envoy Project",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.envoyproxy.io/docs/envoy/latest/",
+      "why": "회사가 쓰는 L7 프록시 — 필터 체인·상호 TLS·속도 제한."
+    },
+    {
+      "id": "nist-800-41",
+      "title": "NIST SP 800-41 Rev. 1 Guidelines on Firewalls and Firewall Policy",
+      "by": "NIST · 2009",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+      "why": "방화벽 종류·배치·정책 관리의 기본 틀. 설계 검토 지침을 쓸 때 기준."
+    },
+    {
+      "id": "netprog-go",
+      "title": "Network Programming with Go",
+      "by": "Adam Woodbeck · No Starch Press · 2021",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://nostarch.com/networkprogrammingwithgo",
+      "why": "요건 'Go 로 고성능 분산 서비스' — TCP·UDP·DNS·TLS 를 Go 로 직접."
+    },
+    {
+      "id": "owasp-tm",
+      "title": "OWASP Threat Modeling Cheat Sheet",
+      "by": "OWASP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+      "why": "업무 '설계 검토' — 데이터 흐름도·신뢰 경계를 그리는 법."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사가 말한 망과 보안 읽기",
+      "time": "1주",
+      "goal": "로블록스 망(엣지·코어·클라우드)과 보안 조직이 이미 한 일을 한 장 그림으로 설명한다.",
+      "resources": [
+        "rbx-infra-2025",
+        "rbx-securing",
+        "rbx-blackhat",
+        "rbx-pingmesh"
+      ],
+      "task": "네 글을 읽고 '인터넷 → 엣지 → 사설망 → 코어 → 클라우드' 그림 위에 회사가 밝힌 방어(엣지 방화벽·eBPF 구역·WAF·나가는 연결 통제)를 표시하고, 비어 보이는 칸을 세 개 적는다."
+    },
+    {
+      "title": "프로토콜과 공격 기본기",
+      "time": "2~3주",
+      "goal": "TCP/UDP·DNS·DHCP 의 동작과 대표 공격·대응을 패킷으로 보여 준다.",
+      "resources": [
+        "kurose-ko",
+        "cisa-amp",
+        "rfc4987",
+        "mitre-dns"
+      ],
+      "task": "가상 머신 셋으로 작은 망을 만들고 Wireshark 로 DHCP 4단계·DNS 질의·TCP 연결을 캡처한다. 그다음 가짜 DHCP 서버를 하나 띄워 무엇이 바뀌는지 보고, 막는 설정과 함께 1쪽으로 정리한다."
+    },
+    {
+      "title": "프록시·IDS 를 직접 세우기",
+      "time": "2~3주",
+      "goal": "L7 프록시와 IDS 를 붙여 허용·차단·알림을 규칙으로 다룬다.",
+      "resources": [
+        "envoy-docs",
+        "suricata",
+        "nist-800-41",
+        "netprog-go"
+      ],
+      "task": "Go 로 짠 가상 API 둘 앞에 Envoy 를 두고 상호 TLS·속도 제한을 건다. 옆에 Suricata 를 붙여 가상 공격 트래픽(SYN 폭주 흉내·긴 DNS 이름)에 알림 규칙을 쓰고, 오탐 수를 센다."
+    },
+    {
+      "title": "eBPF/XDP 로 빠른 필터 만들기 (가산 요건)",
+      "time": "3~4주",
+      "goal": "XDP 프로그램으로 패킷을 버리고 규칙을 맵으로 바꾸며 처리량을 잰다.",
+      "resources": [
+        "learning-ebpf",
+        "ebpf-io",
+        "cf-l4drop",
+        "katran",
+        "dpdk-guide"
+      ],
+      "task": "리눅스 가상 머신 둘 사이에서 한쪽이 UDP 를 쏟게 하고, 다른 쪽에 출발지별 제한 XDP 프로그램을 붙인다. 붙이기 전후의 초당 패킷 수·CPU 를 표로 남기고, 같은 일을 iptables 로 했을 때와 비교한다."
+    },
+    {
+      "title": "설계 검토와 나가는 연결 통제",
+      "time": "2주",
+      "goal": "새 서비스의 망 위험을 검토하고, 나가는 연결에 주인을 붙여 허용 목록으로 다스린다.",
+      "resources": [
+        "owasp-tm",
+        "mitre-dns",
+        "rbx-blackhat"
+      ],
+      "task": "가상 서비스 셋의 데이터 흐름도를 그려 신뢰 경계를 표시하고, 나가는 연결 기록(가상 CSV)에 서비스 주인을 붙여 '허용·검토·주인 없음'으로 나누는 스크립트와 검토 의견서 1쪽을 만든다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 32만 6,060 ~ 38만 5,050달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 AppSec·IAM 보안 수석과 같은 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $326,060",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급, 2026-12-10 원문 확인 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $385,050",
+        "basis": "공고 · 2026년",
+        "note": "실제 기본급은 경력·지역 등에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 글",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [35]"
+      },
+      {
+        "label": "직원 중간값 총보상",
+        "value": "연 $394,921",
+        "basis": "공시 · 2025 회계연도",
+        "note": "위임장 설명서의 CEO 보수 비율 항목 — 주식까지 더한 총보상 중간값이라 기본급과 기준이 다르다 [36]"
+      },
+      {
+        "label": "같은 회사 AppSec 보안 수석",
+        "value": "연 $326,060 ~ $385,050",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Principal Security Software Engineer, Application Security [38]"
+      },
+      {
+        "label": "같은 회사 IAM 보안 수석",
+        "value": "연 $326,060 ~ $385,050",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Principal Security Software Engineer, IAM [39]"
+      },
+      {
+        "label": "같은 회사 서비스 네트워킹 수석",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Principal Software Engineer - Service Networking [10]"
+      },
+      {
+        "label": "같은 플랫폼 보안 시니어(인프라 보안)",
+        "value": "연 $233,570 ~ $269,170",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Senior Security Software Engineer, Infrastructure Security [11]"
+      },
+      {
+        "label": "같은 회사 시니어 네트워크 엔지니어(백본·엣지)",
+        "value": "연 $248,160 ~ $301,160",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Senior Network Engineer, Backbone/ Edge Network [12]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [40]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 [37]. 회사 보상 글은 기여 수준 1~36 의 연속 단계와 공식으로 급여를 정한다고 적었다 [35]. 직원 중간값은 주식을 포함한 총보상이라 공고 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "건강 측정",
+        "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [33]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [35]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [33]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [34]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
