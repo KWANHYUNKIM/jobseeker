@@ -1,0 +1,806 @@
+{
+ "id": "roblox-user-connections-principal-backend",
+ "company": "Roblox",
+ "role": "Principal Fullstack/Backend Software Engineer, User Connections",
+ "team": "User Connections — 친구·프로필·이름·접속 상태·같이 놀기의 백엔드",
+ "jobs": [
+  "ats-greenhouse:roblox:7752066"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스에서 **친구 맺기 · 프로필 · 이름 · 온라인 표시 · 같이 놀기(Party)** 를 받치는 백엔드 팀의 테크 리드 자리입니다. 공고는 매일 수백만 명이 쓰는 이 기능들과 새 기능을 맡아 회사의 이용자 참여 목표를 끌고 가라고 적었습니다.[1]",
+  "env": "친구와 같이 노는 세션이 혼자보다 평균 1.9배 길다고 회사가 밝혔고[6], 2025~2026년에는 나이 확인을 거친 '가까운 친구(Trusted Friends)' 등급이 생기는 등 안전 규칙이 이 팀 기능 위에 얹혔습니다.[2][4] 미국 샌머테이오 본사(화·수·목 출근, 원격 불가)입니다.[1]",
+  "oneline": "누가 누구의 친구이고, 지금 어디서 무엇을 하며, 누구에게 무엇을 보여도 되는지 — 그 데이터를 수억 명 규모로 **틀림없이** 내주는 서버를 설계하고 팀을 이끄는 사람."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Tech lead the engineering team",
+   "short": "친구·프로필·이름·접속 상태를 맡은 백엔드 팀의 기술 방향을 정하고 끌고 간다.",
+   "why": "공고는 이 팀이 친구 맺기·프로필(정체성과 꾸미기)·이름·온라인 표시·같이 놀기 도구를 맡고, 이 자리가 팀 리드로서 서비스 구조와 로드맵(기술·제품 둘 다)을 이끈다고 적었습니다.[1] 이 기능들은 매일 수백만 명이 쓰는 핵심 기능이라 한 번 정한 구조가 오래 갑니다.[1]",
+   "actually": {
+    "intro": "회사가 공개한 이 팀 쪽 기능을 시간순으로 보면 이런 범위입니다.",
+    "items": [
+     "**이름** — 바꿀 수 있는 '이름'과 바꿀 수 없는 고유 '사용자명'을 나누고, 친구에게 나만 보이는 별명을 붙이게 했다(2023-11).[8]",
+     "**친구 찾기** — 전화 연락처로 친구 찾기(찾아지기에 동의한 사람만)와 첫 화면 친구 추천(2022-12).[10]",
+     "**같이 놀기(Party)** — 친구 최대 6명이 같은 서버·같은 자리로 함께 들어간다(2024-12).[6]",
+     "**관계의 등급** — Friends 를 Connections 로 바꾸고 가까운 사이만 'Trusted' 로 올렸다가(2025-07)[4], 2026-04 에 이름을 Friends 로 되돌리고 Trusted Friends 를 넓혔다.[2]",
+     "**프로필** — 옛 시스템 배지를 빼고 프로필을 정체성·제작자 활동을 보여 주는 곳으로 바꾸는 중(2025-12~).[9]"
+    ]
+   },
+   "how_far": "팀 리드는 코드를 가장 많이 쓰는 사람이 아니라, 어떤 일을 어떤 순서로 하고 무엇을 하지 않을지 정해 팀이 같은 방향으로 가게 하는 사람입니다.[22] 사람 관리(평가·채용)는 보통 엔지니어링 매니저가 따로 맡습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    10,
+    22
+   ],
+   "study": [
+    "rbx-trusted-friends",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead the design and implementation of scalable backend systems to support hundreds of millions of users.",
+   "short": "수억 명이 매일 부르는 친구 목록·접속 상태·프로필 조회를 버티는 서버를 설계한다.",
+   "why": "로블록스는 동시 접속이 전체 4,500만 명까지 올라간 적이 있고[13], 친구 목록·접속 상태·이름·프로필은 앱 첫 화면과 게임 안 거의 모든 화면이 부르는 데이터입니다{추론}. 친구와 같이 노는 세션이 혼자보다 평균 1.9배 길다고 회사가 밝힐 만큼 이 데이터가 사업 숫자와 바로 이어집니다.[6]",
+   "actually": {
+    "intro": "'확장 가능한 백엔드'를 이 팀의 데이터로 바꾸면 이런 문제들입니다(회사 내부 구조는 공개되지 않아 같은 일을 한 다른 회사의 공개 문서로 보인다).",
+    "items": [
+     "**친구 그래프 저장** — 친구 관계는 사람(점)과 관계(선)의 그래프다. 페이스북은 이를 읽기 위주 그래프 저장소(TAO)로 내주며 초당 10억 번 읽기를 처리했다고 밝혔다.[19]",
+     "**양쪽 쓰기** — 친구는 서로의 목록에 둘 다 있어야 한다. 한쪽만 써지면 '한쪽만 친구'가 생겨 다시 맞추는 작업이 필요하다.[19]{추론}",
+     "**접속 상태** — 앱이 일정 간격으로 '살아 있음' 신호(하트비트)를 보내고, 신호가 끊기면 잠시 기다렸다 오프라인으로 바꾸고, 바뀐 순간만 친구들에게 알린다(LinkedIn 의 공개 설계).[20]",
+     "**팬아웃(한 변화를 여러 명에게 퍼뜨리기)** — 한 사람의 상태 변화가 켜 둔 친구 모두에게 가야 해서 쓰기보다 알림이 수 배 많다(아래 어림 계산).",
+     "**개인정보 반영** — 접속 상태 숨기기를 켜면 친구 접속 목록 API 의 결과가 달라진다고 회사가 공지했다 — 저장뿐 아니라 '누구에게 보이나'를 읽을 때마다 계산한다.[5]",
+     "**쪽 나눠 주기** — 게임 엔진의 친구 목록 API 는 목록을 한 번에 다 주지 않고 쪽 단위로 넘겨 받게 한다 — 친구가 많은 사람도 한 응답이 커지지 않게 하는 흔한 방식이다.[12]",
+     "**외부 개발자 API** — 상태 값(0~3)과 게임 위치를 돌려주는 공개 API 가 있고, 너무 많이 부르면 429 와 '1초부터 지수 백오프'를 안내한다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "친구 관계를 양쪽에 쓰고, 하트비트 60초 기준으로 '접속한 친구'를 고르는 최소 모형",
+     "lang": "python",
+     "code": "# 친구 관계를 '양쪽 간선 두 줄'로 저장하고, 친구 중 지금 접속한 사람을 고르는 최소 모형\nedges = {}            # user -> set(friend)\nlast_beat = {}        # user -> 마지막 하트비트 시각(초)\nTTL = 60              # 60초 넘게 소식이 없으면 오프라인으로 본다\n\n\ndef befriend(a, b):\n    edges.setdefault(a, set()).add(b)   # a→b\n    edges.setdefault(b, set()).add(a)   # b→a (한쪽만 써지면 '한쪽만 친구'가 된다)\n\n\ndef beat(u, now):\n    last_beat[u] = now\n\n\ndef online_friends(u, now):\n    return sorted(f for f in edges.get(u, ()) if now - last_beat.get(f, -1e9) <= TTL)\n\n\nbefriend(\"mina\", \"jun\"); befriend(\"mina\", \"sora\"); befriend(\"mina\", \"theo\")\nbeat(\"jun\", 100); beat(\"sora\", 30); beat(\"theo\", 95)\nprint(\"t=100 mina 의 접속 친구:\", online_friends(\"mina\", 100))\nprint(\"t=160 mina 의 접속 친구:\", online_friends(\"mina\", 160))",
+     "body": "직접 돌린 출력 — t=100 mina 의 접속 친구: ['jun', 'theo']\nt=160 mina 의 접속 친구: ['jun'] (t=160 에는 theo 의 마지막 신호가 65초 전이라 빠졌다)"
+    },
+    {
+     "title": "접속 상태 알림이 몇 건이 되나 — 어림 계산(모든 숫자는 가정)",
+     "lang": "python",
+     "code": "# 접속 상태가 바뀔 때 켜 둔 친구 모두에게 알리면(팬아웃) 몇 건이 되나 — 어림 계산(숫자는 모두 가정)\nusers_online = 10_000_000\navg_friends = 50\nonline_ratio = 0.10\nchanges_per_hour = 4\nper_sec = users_online * changes_per_hour / 3600\nfanout = per_sec * avg_friends * online_ratio\nprint(f\"상태 변화 {per_sec:,.0f}건/초 → 친구에게 보낼 알림 {fanout:,.0f}건/초\")",
+     "body": "직접 돌린 출력 — 상태 변화 11,111건/초 → 친구에게 보낼 알림 55,556건/초"
+    }
+   ],
+   "how_far": "설계 면접에서는 숫자(동시 접속·친구 수·초당 변화)를 먼저 가정하고 저장·캐시·알림 경로를 나눠 그리면 됩니다.[23] 실제 수치는 회사가 공개하지 않았으니 '가정'이라고 밝히고 말합니다.{추론}",
+   "refs": [
+    5,
+    6,
+    11,
+    12,
+    13,
+    19,
+    20,
+    23
+   ],
+   "study": [
+    "tao-paper",
+    "linkedin-presence",
+    "system-design-ko",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enforce high quality standards throughout feature development and iteration.",
+   "short": "기능을 빨리 내면서도 테스트·검토·지표 기준 아래로 품질이 떨어지지 않게 지킨다.",
+   "why": "이 팀 기능은 잘못되면 바로 안전 문제가 됩니다 — 13세 미만은 Trusted Friends 를 부모 승인 없이 못 더하고, 성인과 청소년의 필터 없는 대화는 QR·연락처로 확인된 실제 관계일 때만 열립니다.[2][4] 이런 규칙 하나가 틀리면 막아야 할 대화가 열립니다{추론}. 로블록스는 2021년 73시간 전체 장애를 겪고 사후 보고서를 공개한 회사이기도 합니다.[15]",
+   "actually": {
+    "intro": "공개된 규칙과 일반 관행으로 보면 '품질 기준'은 이런 것들입니다.",
+    "items": [
+     "**나이·관계 규칙 테스트** — 나이대(9세 미만·9~12·13~17·18세 이상)와 관계(친구·Trusted)별로 무엇이 열리는지 표로 만들고 칸마다 테스트를 둔다.[2][4]{추론}",
+     "**바꿔도 안 깨지기** — Friends→Connections→Friends 로 이름을 두 번 바꾸면서도 회사는 친구 API 는 안 바뀐다고 공지했다. 화면 이름과 API 계약을 떼어 둔 덕이다.[3][5]",
+     "**단계적 공개** — Party 음성은 18세 이상 일부 나라에서 먼저 시험했고[7], Trusted Friends 는 나라마다 열리는 시점이 다르다.[2]",
+     "**사후 보고서** — 장애가 나면 탓하지 않고 원인과 재발 방지를 적는 문화(구글 SRE 의 표준 방식).[24]"
+    ]
+   },
+   "how_far": "기준을 정하고 리뷰에서 지키게 하는 것까지가 이 자리입니다. 모든 리뷰를 혼자 보는 것이 아니라 체크리스트·자동 테스트·출시 단계 같은 장치를 만들어 팀이 스스로 지키게 합니다.{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    7,
+    15,
+    24
+   ],
+   "study": [
+    "rbx-age-comm",
+    "sre-book",
+    "rbx-outage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineering, product, and design teams to define and build platform features to enable users to express their identities",
+   "short": "프로필·이름·꾸미기처럼 '나를 드러내는' 기능을 제품·디자인 팀과 같이 정의하고 만든다.",
+   "why": "회사는 프로필을 '정체성과 제작자 활동을 보여 주는 곳'으로 바꾸겠다고 했고, 제작자가 만든 게임을 프로필에 걸어 두는 방법도 시험하겠다고 밝혔습니다.[9] 이름도 '바꿀 수 있는 이름 + 고유 사용자명 + 친구 별명' 세 겹으로 나눴습니다.[8]",
+   "actually": {
+    "intro": "공개된 변경으로 보면 '정체성 기능'의 백엔드 일은 이런 것입니다.",
+    "items": [
+     "**이름 세 겹** — 사용자명(고유·불변, 로그인), 이름(바꿀 수 있음, 필터 적용), 친구 별명(나만 보임). 저장도 셋이고, 화면마다 어느 것을 보일지 정한다.[8]",
+     "**실명 표시** — 미국 17세 이상은 공개 이름을 실명으로 바꿀 수 있다 — 나라·나이 조건이 붙은 기능이다.[8]",
+     "**프로필 정리** — 옛 시스템 배지를 프로필에서 빼고, 보유 기록은 인벤토리에 남겼다. 1월에는 옛 배지를 판매하지 않는 장식 아이템으로 바꿔 주었다.[9]",
+     "**'Trusted' 표시** — 가까운 친구는 게임 채팅과 프로필에 'Trusted' 표시가 붙는다.[2]",
+     "**외부 개발자 영향** — 이름·관계 이름이 바뀌면 게임 개발자에게 화면 글자를 바꾸라고 공지해야 한다.[3]"
+    ]
+   },
+   "how_far": "무엇을 보여 줄지는 제품·디자인이 정하고, 이 자리는 데이터 모델(무엇을 어디에 몇 겹으로 저장하나)·API·옛 데이터 옮기기·단계적 공개를 맡습니다.{추론}",
+   "refs": [
+    2,
+    3,
+    8,
+    9
+   ],
+   "study": [
+    "rbx-names",
+    "rbx-profiles"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor engineers and uplevel the team",
+   "short": "팀원들의 설계·리뷰 실력을 키워 팀 전체가 더 큰 일을 맡게 한다.",
+   "why": "공고는 이 자리를 팀 리드로 두고 엔지니어 멘토링과 팀 수준 끌어올리기를 업무로 적었습니다.[1] 수석급의 성과는 혼자 만든 것보다 주변 사람이 해낸 일로 재는 경우가 많습니다.[22]",
+   "actually": {
+    "items": [
+     "설계 문서를 같이 쓰고 '대안·하지 않을 것' 칸을 채우게 하기[21]",
+     "코드 리뷰에서 고친 이유를 남겨 다음 사람이 배우게 하기{추론}",
+     "장애 사후 보고서를 팀원이 쓰고 발표하게 하기[24]",
+     "다음 리드가 될 사람에게 작은 프로젝트의 결정권을 넘기기[22]"
+    ]
+   },
+   "how_far": "인사 평가·채용 결정은 보통 매니저 몫이고, 이 자리는 기술 성장의 기회와 피드백을 만듭니다.{추론}",
+   "refs": [
+    1,
+    21,
+    22,
+    24
+   ],
+   "study": [
+    "staff-eng-ko",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of experience designing, building, and supporting highly available and large-scale distributed fault tolerant services in production environments",
+   "short": "고가용·대규모 분산 서비스를 운영 환경에서 설계·구축·운영한 8년 이상의 경력.",
+   "why": "이 팀의 데이터는 2,000개 넘는 서비스가 도는 회사에서[14] 거의 모든 화면이 부르는 기반입니다{추론}. 친구 서비스가 느려지면 다른 기능이 같이 느려지지 않게 끊는 장치(서킷 브레이커)를 회사가 인프라 글에서 설명했습니다.[25]",
+   "actually": {
+    "intro": "'장애에 강한 분산 서비스' 경력은 면접에서 이런 경험으로 확인됩니다.",
+    "items": [
+     "**운영(supporting)** — 당직을 서고, 장애를 진단하고, 사후 보고서를 써 본 경험.[24]",
+     "**고가용** — 한 데이터센터·한 서버가 죽어도 서비스가 이어지게 복제·재시도·부하 버리기를 설계한 경험.[25]",
+     "**대규모** — 초당 요청·데이터 크기를 숫자로 말하고, 캐시·샤딩(데이터를 여러 서버에 나눠 담기)으로 키워 본 경험.[19]"
+    ]
+   },
+   "how_far": "햇수보다 '내가 설계해 운영까지 맡은 서비스가 어떤 장애를 겪었고 무엇을 바꿨나'를 숫자와 함께 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    14,
+    19,
+    24,
+    25
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book",
+    "rbx-outage"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Extensive knowledge of server-side architecture and design principles, with proficiency in compiled languages such as C#, Java, C++, or others.",
+   "short": "서버 구조·설계 원칙을 깊이 알고 C#·Java·C++ 같은 컴파일 언어를 능숙하게 쓴다.",
+   "why": "로블록스의 서비스 공통 프레임워크 팀 공고는 C#/.NET 과 Rust 를 적었습니다 — 백엔드 서비스의 주 언어가 C# 쪽임을 보여 줍니다.[18] 이 공고도 '등'이라고 적어 Java·C++ 경력도 받습니다.[1]",
+   "actually": {
+    "items": [
+     "**언어** — 타입이 있는 컴파일 언어로 동시성(여러 요청을 동시에 처리)·메모리·성능을 다뤄 본 경험. C# 이 아니어도 옮겨 갈 수 있다는 뜻이다.[1][18]",
+     "**서버 구조** — 서비스 나누기·API 버전 관리·캐시·비동기 메시지·일관성(언제 같은 값이 보이나)의 선택.[19]",
+     "**설계 원칙** — 화면 이름과 API 계약을 떼어 두는 것처럼, 바뀌는 것과 안 바뀌는 것을 나누는 판단.[3][5]"
+    ]
+   },
+   "how_far": "한 언어는 실무 깊이로, C# 은 입사 뒤 익혀도 되는 수준이면 됩니다{추론}. 면접에서는 언어 문법보다 설계 판단을 봅니다.{추론}",
+   "level": "실무",
+   "refs": [
+    1,
+    3,
+    5,
+    18,
+    19
+   ],
+   "study": [
+    "ddia-ko",
+    "system-design-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree or higher in Computer Science or a related field.",
+   "short": "컴퓨터공학이나 관련 전공 학사 이상.",
+   "why": "공고에 적힌 학력 조건입니다.[1] 같은 회사의 다른 수석 공고는 '또는 그에 맞는 실무 경험'을 함께 적기도 했지만, 이 공고는 그 말이 없습니다.[1]",
+   "how_far": "전공이 다르면 이력서에서 대규모 서비스 경력으로 같은 수준을 보여야 합니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with social products is a plus.",
+   "short": "소셜 제품(친구·프로필·메시지·추천)을 만들어 본 경험이 있으면 더 좋다.",
+   "why": "이 팀 일은 기술보다 '사람 사이 관계'가 어려운 경우가 많습니다. 회사는 친구라는 이름을 Connections 로 바꿨다가 9개월 만에 되돌렸고[2][4], 친구 별명을 단 사람이 그 친구와 더 오래 논다고 밝혔습니다.[8]",
+   "actually": {
+    "items": [
+     "친구 추천(겹치는 친구 같은 신호)과 연락처 찾기 — 찾아지기에 동의한 사람만 나오게 하는 설계.[10]",
+     "관계 등급(친구/Trusted)과 나이별로 열리는 기능을 다룬 경험.[2][4]",
+     "접속 상태 숨기기·방해 금지 같은 개인정보 도구.[4]",
+     "같이 들어가기(Party)처럼 여러 사람의 행동을 한 번에 묶는 기능.[6]"
+    ]
+   },
+   "how_far": "필수는 아닙니다. 없으면 대규모 서비스 경험에 '이 회사의 친구·안전 규칙을 읽고 생각한 것'을 더해 보이면 됩니다.{추론}",
+   "refs": [
+    2,
+    4,
+    6,
+    8,
+    10
+   ],
+   "study": [
+    "rbx-trusted-friends",
+    "rbx-age-comm",
+    "rbx-party"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proactive: You operate with a sense of urgency, initiating conversations and workflow that pushes team projects and people forward",
+   "short": "급하게 챙길 일을 스스로 찾아 대화를 열고 팀 일을 앞으로 민다.",
+   "why": "공고가 바라는 태도 네 가지 중 첫째입니다.[1] 0에서 1을 만드는 새 기능도 맡는 자리라[1] 누가 시키기 전에 문제를 꺼내는 일이 많습니다.{추론}",
+   "how_far": "면접에서는 '아무도 맡지 않던 문제를 내가 먼저 꺼내 끝낸 사례'를 결과 숫자와 함께 묻는 경우가 많습니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A Leader: You have initiated and facilitated challenging technical decisions across multiple teams and organizations.",
+   "short": "여러 팀·조직에 걸친 어려운 기술 결정을 먼저 꺼내고 합의까지 이끈 경험.",
+   "why": "이 팀 기능은 안전·채팅·추천·게임 개발자 API 와 맞물립니다 — 관계 이름 하나를 바꾸면서도 안전팀과 함께 공지했고 개발자에게 따로 안내했습니다.[3][5]",
+   "actually": {
+    "items": [
+     "결정 전에 설계 문서로 선택지·대안·버리는 것을 적어 돌리기[21]",
+     "반대하는 팀의 걱정을 문서에 그대로 남기고 답하기{추론}",
+     "결정을 바꿀 때 영향을 받는 쪽(외부 개발자 포함)에 먼저 알리기[3]"
+    ]
+   },
+   "how_far": "수석급은 '내가 정했다'보다 '여러 팀이 납득해 같은 방향으로 움직였다'를 보여야 합니다.[22]",
+   "refs": [
+    3,
+    5,
+    21,
+    22
+   ],
+   "study": [
+    "design-docs",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Scrappy: You are willing to dive into any tech stack to solve problems, and can easily adapt to any situation when the need arises and come up with the right solution.",
+   "short": "처음 보는 기술 스택에도 뛰어들어 문제를 풀고 상황에 맞게 바꿔 간다.",
+   "why": "이 팀 기능은 앱 화면·게임 엔진 API·서버가 함께 바뀝니다 — Party 는 앱 탭·게임 안 메뉴·Party API 가 한꺼번에 나왔습니다.[6][7]",
+   "how_far": "백엔드 자리지만 필요하면 앱·엔진 쪽 코드를 읽고 고칠 수 있어야 한다는 뜻입니다(공고 제목도 풀스택/백엔드다).[1]{추론}",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A product owner: You champion for changes that align with the needs of our users",
+   "short": "사용자에게 필요한 변화를 엔지니어 쪽에서 먼저 제안하고 밀고 간다.",
+   "why": "공고는 이 자리가 기술뿐 아니라 제품 로드맵도 이끈다고 적었고, 회사 차원의 이용자 참여 목표를 맡는다고 했습니다.[1] 친구와 같이 놀면 세션이 1.9배 길다는 회사 숫자가 이 팀 기능을 사업 목표와 잇습니다.[6]",
+   "how_far": "'이 기능이 어떤 지표를 얼마나 바꿨나'를 스스로 재고 다음 제안의 근거로 쓰는 것까지입니다.{추론}",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    16
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "친구 관계·접속 상태처럼 '읽기는 많고 틀리면 바로 티 나는' 데이터를 다뤄 본 사람[19][20]",
+   "나이·관계에 따라 열리는 기능이 다른 규칙을 귀찮은 제약이 아니라 설계 조건으로 보는 사람[2][4]",
+   "만든 기능이 함께 노는 시간을 얼마나 바꿨는지 숫자로 보는 게 즐거운 사람[6]",
+   "팀원의 설계 문서를 같이 다듬는 일에서 보람을 느끼는 사람[21][22]"
+  ],
+  "hard": [
+   "미국 샌머테이오 본사 근무(원격 불가, 화·수·목 출근)이고 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "관계 이름·나이 규칙이 1년 안에 두 번 바뀔 만큼 제품·정책 방향이 자주 움직인다[2][4]",
+   "테크 리드라 손 코딩보다 조율·문서·리뷰에 쓰는 시간이 크다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "친구 목록과 '지금 접속한 친구' 표시를 설계해 보세요. 동시 접속이 수천만 명이라면요?",
+   "a": "그래프 저장·양쪽 쓰기·하트비트와 유예 시간·팬아웃 어림 계산을 숫자로 말하는 문제.[19][20][23]"
+  },
+  {
+   "q": "사용자가 접속 상태 숨기기를 켰습니다. 어느 계층에서 걸러야 새는 곳이 없나요?",
+   "a": "저장이 아니라 읽을 때마다 '보는 사람'을 넣어 계산 — 회사 공지의 API 영향.[5]"
+  },
+  {
+   "q": "Friends 를 Connections 로 바꿨다가 되돌립니다. 외부 개발자 API 를 깨지 않으려면?",
+   "a": "화면 이름과 API 계약 떼기 — 회사가 실제로 '변화 없음'을 공지했다.[3][5]"
+  },
+  {
+   "q": "13세 미만이 가까운 친구를 추가할 때 부모 승인을 받게 하려면 어떤 상태와 흐름이 필요한가요?",
+   "a": "요청·대기·승인·거절 상태와 메일·부모 대시보드 흐름.[2][3]"
+  },
+  {
+   "q": "여러 팀이 반대한 기술 결정을 합의로 이끈 경험을 말해 주세요.",
+   "a": "리더 요건 그 자체 — 문서·대안·결과 숫자.[21][22]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Fullstack/Backend Software Engineer, User Connections",
+   "url": "https://careers.roblox.com/jobs/7752066",
+   "kind": "posting",
+   "date": "2026-12 확인",
+   "note": "팀 소개(친구·프로필·이름·접속 상태·같이 놀기)·업무·요건·기본급 범위·근무 방식"
+  },
+  {
+   "n": 2,
+   "title": "Friends are Back: Expanding Trusted Friends for a New Way to Chat and Play",
+   "url": "https://about.roblox.com/newsroom/2026/04/expanding-trusted-friends",
+   "kind": "company",
+   "date": "2026-04-02",
+   "note": "이용자·발견 제품 부사장 — Connections→Friends 되돌림·Trusted Friends·나이 확인·부모 승인"
+  },
+  {
+   "n": 3,
+   "title": "Friends Are Back! Expanding Trusted Friends (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/friends-are-back-expanding-trusted-friends-for-a-new-way-to-chat-and-play/4554217",
+   "kind": "company",
+   "date": "2026-04-02",
+   "note": "개발자 공지 — API 변화 없음, 화면 글자만 바꾸라는 안내·13세 미만 부모 메일 승인"
+  },
+  {
+   "n": 4,
+   "title": "Revolutionizing Digital Connection: Roblox's Vision for Age-Based Communication",
+   "url": "https://about.roblox.com/newsroom/2025/07/advancing-safety-on-roblox-with-age-based-communication",
+   "kind": "company",
+   "date": "2025-07-17",
+   "note": "최고안전책임자 — Trusted Connections·나이 추정·접속 상태 숨기기·방해 금지·성인-청소년 실제 관계 확인(QR·연락처)"
+  },
+  {
+   "n": 5,
+   "title": "Connecting with Confidence on Roblox: Trusted Connections, Age Estimation, and Privacy Tools (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/connecting-with-confidence-on-roblox-introducing-trusted-connections-age-estimation-and-privacy-tools/3820020",
+   "kind": "company",
+   "date": "2025-07-17 · 2026-04 갱신",
+   "note": "이름 바꿔도 친구 API 는 안 깨진다·접속 상태 숨기기가 GetFriendsOnline 결과를 바꾼다·PromptGameInvite 로 옮기라는 안내"
+  },
+  {
+   "n": 6,
+   "title": "Introducing Party on Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/12/join-the-party-on-roblox",
+   "kind": "company",
+   "date": "2024-12-03",
+   "note": "제품 부사장 — 친구 최대 6명이 같은 서버·같은 자리로 입장, 친구와 함께한 세션이 혼자보다 평균 1.9배 길다(2024-06-30 기준)"
+  },
+  {
+   "n": 7,
+   "title": "Party Is Here! Unlock a New Level of Engagement (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/party-is-here-unlock-a-new-level-of-engagement/3282068",
+   "kind": "company",
+   "date": "2024-12-02 · 2025-03-10 갱신",
+   "note": "Party API(같은 팀 배정·함께 이동)·음성은 18세 이상 일부에서 먼저 시험"
+  },
+  {
+   "n": 8,
+   "title": "How Names Are Evolving on Roblox (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/how-names-are-evolving-on-roblox/2701346",
+   "kind": "company",
+   "date": "2023-11-14",
+   "note": "이름(바꿀 수 있음)과 사용자명(고유·불변)·친구 별명(나만 보임)·미국 17세 이상 실명"
+  },
+  {
+   "n": 9,
+   "title": "Removing System Badges from Profiles (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/removing-system-badges-from-profiles/4138869",
+   "kind": "company",
+   "date": "2025-12-09 · 2026-01-23 갱신",
+   "note": "Profiles 팀 — 프로필을 정체성·제작자 활동을 보여 주는 곳으로 바꾸는 방향, 옛 배지를 아이템으로 바꿈"
+  },
+  {
+   "n": 10,
+   "title": "Introducing Contact Importer and Friend Recommendations",
+   "url": "https://about.roblox.com/newsroom/2022/12/introducing-contact-importer-and-friend-recommendations",
+   "kind": "company",
+   "date": "2022-12-10",
+   "note": "연락처로 친구 찾기(동의한 사람만)·첫 화면 친구 추천(겹치는 친구 등)·13세 이상"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Open Cloud · Presence API (legacy)",
+   "url": "https://create.roblox.com/docs/cloud/reference/domains/presence.md",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "POST /v1/presence/users — 상태 값 0~3, 위치·게임 번호, 429 면 1초부터 지수 백오프"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Engine API · Players:GetFriendsAsync / FriendPages",
+   "url": "https://create.roblox.com/docs/reference/engine/classes/Players#GetFriendsAsync",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "친구 목록을 쪽 단위로 넘겨 받는 엔진 API"
+  },
+  {
+   "n": 13,
+   "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+   "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+   "kind": "company",
+   "date": "2026-12-03",
+   "note": "동시 접속 4,500만(전체)·2,600만(한 게임) — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 14,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07",
+   "note": "서비스 2,000개 이상 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애 사후 보고서"
+  },
+  {
+   "n": 16,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "미국 직무 기준 복지 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Careers · Principal Software Engineer, Core Services",
+   "url": "https://careers.roblox.com/jobs/8227778",
+   "kind": "posting",
+   "note": "서비스 공통 C#/.NET·Rust 프레임워크 팀 공고 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 19,
+   "title": "Bronson et al. · TAO: Facebook's Distributed Data Store for the Social Graph (USENIX ATC 2013)",
+   "url": "https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson",
+   "kind": "reference",
+   "date": "2013-06",
+   "note": "친구 관계 같은 그래프를 읽기 많은 환경에서 내주는 저장소 — 초당 읽기 10억·쓰기 수백만"
+  },
+  {
+   "n": 20,
+   "title": "LinkedIn Engineering · Now You See Me, Now You Don't: LinkedIn's Real-Time Presence Platform",
+   "url": "https://engineering.linkedin.com/blog/2018/01/now-you-see-me--now-you-dont--linkedins-real-time-presence-platf",
+   "kind": "reference",
+   "date": "2018-01",
+   "note": "하트비트·일정 간격 유예·상태 바뀜을 구독자에게 내보내는 접속 상태 설계"
+  },
+  {
+   "n": 21,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "알렉스 쉬 · 가상 면접 사례로 배우는 대규모 시스템 설계 기초 (인사이트)",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "kind": "reference",
+   "note": "뉴스 피드·채팅(접속 상태) 설계 장"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "서킷 브레이커·재시도 버리기 — 같은 회사 풀이에서 가져옴"
+  }
+ ],
+ "caveat": "User Connections 팀 자체의 엔지니어링 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 친구·Trusted Friends·나이 확인·이름·Party·프로필 공지와 공개 API 문서로 이 팀이 맡는 범위를 보였고, 저장·접속 상태의 내부 구조는 공개되지 않아 페이스북 TAO 논문·LinkedIn 접속 상태 글 같은 다른 회사의 공개 설계와 {추론} 으로 표시했습니다. 친구 수 상한은 도움말 문서가 열리지 않아 싣지 않았습니다. 연봉·복지·위치는 같은 회사 풀이에서 가져왔습니다. 코드 예시는 파이썬으로 직접 돌린 최소 모형이고 숫자는 모두 가정입니다.",
+ "resources": [
+  {
+   "id": "rbx-trusted-friends",
+   "title": "Friends are Back: Expanding Trusted Friends",
+   "by": "Roblox Newsroom · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2026/04/expanding-trusted-friends",
+   "why": "이 팀이 지금 맡은 친구 기능의 최신 모습(Trusted Friends·나이 확인·부모 승인). 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "rbx-age-comm",
+   "title": "Revolutionizing Digital Connection: Age-Based Communication",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/07/advancing-safety-on-roblox-with-age-based-communication",
+   "why": "나이대·관계별로 무엇이 열리나 — 품질 기준·소셜 제품 경험 요건을 이 회사 규칙으로 이해한다."
+  },
+  {
+   "id": "rbx-names",
+   "title": "How Names Are Evolving on Roblox",
+   "by": "Roblox DevForum · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/how-names-are-evolving-on-roblox/2701346",
+   "why": "이름·사용자명·친구 별명 세 겹 — '정체성 기능' 업무의 데이터 모델 연습 재료."
+  },
+  {
+   "id": "rbx-profiles",
+   "title": "Removing System Badges from Profiles",
+   "by": "Roblox DevForum · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/removing-system-badges-from-profiles/4138869",
+   "why": "Profiles 팀이 직접 밝힌 프로필 개편 방향과 옛 데이터를 옮긴 방식."
+  },
+  {
+   "id": "rbx-party",
+   "title": "Introducing Party on Roblox",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2024/12/join-the-party-on-roblox",
+   "why": "같이 놀기 도구의 범위와 '친구와 놀면 1.9배' 숫자 — 제품 오너 요건의 근거."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox Newsroom · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "why": "이 회사가 큰 장애를 어떻게 진단하고 보고했는지 — 운영 경력 요건을 어떤 깊이로 말해야 하나."
+  },
+  {
+   "id": "tao-paper",
+   "title": "TAO: Facebook's Distributed Data Store for the Social Graph",
+   "by": "Bronson 외 · USENIX ATC 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/atc13/technical-sessions/presentation/bronson",
+   "why": "친구 그래프를 읽기 많은 환경에서 내주는 대표 설계(양쪽 간선·캐시·지역 복제). 업무② 설계 면접의 교과서."
+  },
+  {
+   "id": "linkedin-presence",
+   "title": "Now You See Me, Now You Don't: LinkedIn's Real-Time Presence Platform",
+   "by": "LinkedIn Engineering · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://engineering.linkedin.com/blog/2018/01/now-you-see-me--now-you-dont--linkedins-real-time-presence-platf",
+   "why": "하트비트·유예 시간·상태 바뀜 내보내기 — '온라인 표시' 기능의 공개 설계."
+  },
+  {
+   "id": "system-design-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "뉴스 피드·채팅(접속 상태) 장이 친구 접속 표시·팬아웃 설계 면접과 바로 겹친다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·파티셔닝·일관성 — '장애에 강한 분산 서비스' 요건의 교과서."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (Postmortem Culture 외)",
+   "by": "Google · O'Reilly · 2016 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "사후 보고서·과부하 처리 — 품질 기준과 운영 경력 요건의 표준 절차."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "여러 팀이 걸린 결정을 문서로 모으는 법 — 리더 요건과 멘토링 업무."
+  },
+  {
+   "id": "staff-eng-ko",
+   "title": "스태프 엔지니어",
+   "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8",
+   "why": "테크 리드가 하는 일(방향·후원·멘토링)과 그 실적을 보이는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀이 만든 것 읽기",
+   "time": "1주",
+   "goal": "친구·Trusted Friends·이름·Party·프로필이 지금 어떤 규칙으로 도는지 말로 설명한다.",
+   "resources": [
+    "rbx-trusted-friends",
+    "rbx-age-comm",
+    "rbx-names",
+    "rbx-party",
+    "rbx-profiles"
+   ],
+   "task": "공지 다섯 개를 읽고 '나이대 × 관계(친구/Trusted)' 표를 만들어 칸마다 채팅·Party·프로필 표시가 열리는지 적어 본다."
+  },
+  {
+   "title": "친구 그래프와 접속 상태 설계",
+   "time": "2~3주",
+   "goal": "친구 목록·접속 친구 표시를 저장·캐시·알림 경로로 나눠 숫자를 붙여 설계한다.",
+   "resources": [
+    "tao-paper",
+    "linkedin-presence",
+    "system-design-ko"
+   ],
+   "task": "위 예시 코드를 작은 웹 서버로 옮겨 Redis 에 하트비트(만료 60초)를 저장하고, 상태가 바뀐 순간만 친구에게 웹소켓으로 알리게 만든 뒤 가짜 사용자 1만 명으로 초당 알림 수를 재 본다."
+  },
+  {
+   "title": "장애에 강한 서비스",
+   "time": "2주",
+   "goal": "복제·재시도·부하 버리기·사후 보고서를 자기 경험에 붙여 말한다.",
+   "resources": [
+    "ddia-ko",
+    "sre-book",
+    "rbx-outage"
+   ],
+   "task": "2단계 서버에 친구 서비스가 느려지는 상황을 넣고 서킷 브레이커로 끊은 뒤, 그 실험을 한 장짜리 사후 보고서로 쓴다."
+  },
+  {
+   "title": "테크 리드로 보이기",
+   "time": "1~2주",
+   "goal": "여러 팀이 걸린 결정을 설계 문서로 모으고, 팀원 성장 사례를 이야기로 준비한다.",
+   "resources": [
+    "design-docs",
+    "staff-eng-ko"
+   ],
+   "task": "'Trusted 친구에 부모 승인 넣기'를 주제로 목표·하지 않을 것·대안 둘·영향받는 팀을 적은 두 쪽짜리 설계 문서를 써 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][16] 회사 전체 평균 연봉 공시는 싣지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사 풀이에서 가져옴). 지역·고용 형태에 따라 다르다.[16]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[16]",
+  "note": "주소는 2025 회계연도 10-K 표지[17], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
