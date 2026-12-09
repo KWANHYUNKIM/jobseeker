@@ -1,0 +1,1915 @@
+{
+ "id": "coupang-testops-sr-director",
+ "company": "쿠팡",
+ "role": "Sr. Director, Back-End Engineering (본문 직무명 Sr. Director, TestOps)",
+ "team": "Tech Infrastructure 조직 · TestOps(테스트 플랫폼·자동화·품질 엔지니어링) · 서울",
+ "jobs": [
+  "ats-greenhouse:coupang:8118861"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "제목은 'Back-End Engineering'이지만 본문 첫 줄의 직무명은 **Sr. Director, TestOps** 입니다.[1] 팀마다 손으로 하던 테스트를 **회사 공용 테스트 플랫폼**(자동화·공용 스테이징·테스트 데이터·장애 주입·AI 보조 테스트·배포 관문)으로 바꾸고, 그 조직을 만드는 자리입니다.[1]",
+  "env": "쿠팡은 서비스를 잘게 나눈 구조(MSA)이고[6] AWS 위에서 하루 수십~수백 번 배포해 온 회사입니다.[7] 공고 기술 칸은 Kubernetes 하나이고, 본문은 'Unified Staging'·'Global CD'·'Application Registry'·'RBD/RBO' 같은 사내 이름을 풀이 없이 씁니다.[1] 같은 날 갱신된 Head of SRE 공고가 짝을 이루는 자리입니다.[2]",
+  "oneline": "경력 12년 이상·관리자 리드 5년 이상의 테스트 인프라 리더가 **'테스트를 회사의 플랫폼으로'** 만드는 자리. 아래 자리에 지원할 개발자에게는 이 조직이 무엇을 만들지 보여 주는 지도입니다. {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Set a bold vision for testing as a company-wide platform capability and translate that vision into an executable roadmap adopted across infrastructure and domain organizations.",
+   "short": "테스트를 팀마다 따로 하던 일에서 회사 공용 플랫폼으로 바꾸는 그림을 그리고, 다른 조직이 따르는 계획으로 만드는 일.",
+   "why": "공고 첫 문단은 이 자리의 임무를 '팀이 각자 맡던 수동 테스트 단계'를 **자동화되고, 여러 팀이 함께 쓰고(연합형), 숫자로 재는 플랫폼**으로 옮기는 것이라고 적었습니다.[1] 쿠팡은 2013년부터 서비스를 잘게 나눴고[6] 2017년 기준 하루 약 100번 배포했습니다.[7] 서비스가 많고 자주 바뀔수록 팀마다 다른 테스트 방식이 회사 전체의 배포 속도와 안정성을 같이 묶습니다. {추론}",
+   "actually": {
+    "items": [
+     "**지금 상태 재기** — 팀별 테스트 도구·손 검증 단계·배포 전 대기 시간을 목록으로 모은다. {추론}",
+     "**목표 그림** — '공용 스테이징에서 자동으로 검증되고, 그 결과가 배포 결정에 자동으로 들어가는' 모양. 공고의 업무 줄 전체가 이 그림의 부품이다.[1]",
+     "**로드맵** — 분기마다 어느 조직을 언제 옮길지, 무엇으로 성공을 잴지(배포 지표·놓친 결함 수)를 정한다.[23]",
+     "**채택이 목표** — 플랫폼은 만든 것이 아니라 쓰인 것으로 평가된다는 것이 CNCF(클라우드 네이티브 재단) 플랫폼 백서의 관점이다.[24]"
+    ]
+   },
+   "how_far": "비전과 로드맵을 정하는 것이 이 자리 자체입니다.[1] 면접에서는 **이전 회사에서 테스트 플랫폼을 회사 표준으로 만든 과정을 숫자(옮겨 온 팀 수·줄어든 손 검증 시간)로 말할 수 있는지**가 최소선으로 보입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    23,
+    24
+   ],
+   "study": [
+    "cncf-platforms",
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and execute the TestOps strategy across Tech Infrastructure and partner engineering organizations.",
+   "short": "'TestOps'(테스트를 늘 돌고 재는 운영 체계)의 전략을 인프라 조직과 협력 조직에 걸쳐 정하고 실행하는 일.",
+   "why": "공고는 이 자리를 Tech Infrastructure(기술 인프라) 조직에 두고 협력 개발 조직까지 범위로 적었습니다.[1] 같은 날 갱신된 같은 회사의 Head of SRE(사이트 신뢰성 엔지니어링 책임자) 공고도 관찰·테스트·신뢰성 정보를 한 영역으로 묶어, 테스트가 신뢰성 조직과 한 몸으로 다뤄짐을 보여 줍니다.[2]",
+   "actually": {
+    "intro": "'TestOps'는 표준 정의가 있는 낱말이 아닙니다. 이 공고 본문이 그 낱말로 가리키는 것을 모으면 넷입니다.[1]",
+    "items": [
+     "**자동화** — 테스트를 사람 대신 파이프라인이 늘 돌린다.",
+     "**관찰** — 결과를 한곳에 모아 지표로 본다.",
+     "**관문** — 결과가 배포를 막거나 통과시킨다.",
+     "**셀프서비스** — 테스트 환경·데이터를 각 팀이 요청서 없이 받는다."
+    ]
+   },
+   "how_far": "전략의 주인은 이 자리입니다.[1] 아래 팀의 개발자라면 'TestOps 가 내 팀의 무엇을 바꾸나'(파이프라인 단계·관문·데이터 받는 법)를 먼저 알면 됩니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "sre-test",
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a federated testing platform that supports infrastructure, platform, API, UI, integration, resilience, and release validation.",
+   "short": "중앙 팀이 테스트를 대신 짜지 않고, 각 팀이 같은 바닥 위에 자기 테스트를 올리는 '연합형' 플랫폼을 만드는 일.",
+   "why": "'federated(연합형)'는 공통 바닥(실행·환경·결과 저장)은 한 팀이 주고 테스트 내용은 각 팀이 갖는 구조로 읽힙니다. {추론} 공고는 팀이 따로 하던 수동 단계를 바꾸겠다고 했지 팀의 테스트를 가져오겠다고 하지 않았습니다.[1] Team Topologies 가 말하는 플랫폼 팀 — 다른 팀이 'X 를 서비스로' 받아 쓰게 하는 팀 — 과 같은 모양입니다.[34]",
+   "actually": {
+    "intro": "공고가 적은 일곱 종류의 검증을 한 바닥에서 돌린다는 뜻입니다.",
+    "items": [
+     "**인프라·플랫폼** — 클러스터·메시·DB 같은 공통 부품이 업그레이드 뒤에도 그대로 동작하나. {추론}",
+     "**API** — 서비스 사이의 요청·응답 약속이 깨지지 않았나. 쓰는 쪽이 기대를 계약으로 적고 만드는 쪽이 그것을 돌리는 방식이 계약 테스트다.[18]",
+     "**UI** — 화면 흐름이 끝까지 되나. 가장 느리고 깨지기 쉬워 수를 적게 둔다.[17]",
+     "**통합·회복력** — 진짜 의존 서비스와 붙여서 되나, 그것이 느려지거나 죽어도 버티나.[19]",
+     "**릴리스 검증** — 배포 직후 새 버전이 옛 버전보다 나쁘지 않나(카나리 비교).[22]"
+    ]
+   },
+   "how_far": "일곱 가지를 다 직접 만드는 것이 아니라, **공통 실행·결과 모으기 바닥과 각 팀이 끼워 넣는 규칙**을 정하는 것이 이 자리의 몫입니다. {추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    19,
+    22,
+    34
+   ],
+   "study": [
+    "test-pyramid",
+    "cdc",
+    "team-topologies"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create repeatable test capabilities for Unified Staging and production-like environments.",
+   "short": "회사 공용 스테이징(Unified Staging)과 운영을 닮은 환경에서 같은 테스트가 몇 번을 돌려도 같은 결과를 내게 만드는 일.",
+   "why": "공고는 Unified Staging 을 인프라 부품과 업무 앱을 검증하는 **기본 환경**으로 쓰겠다고 적었습니다.[1] 공용 환경은 여러 팀이 동시에 쓰기 때문에 남의 배포·남의 데이터가 내 테스트 결과를 흔들기 쉽습니다 — '반복 가능(repeatable)'이 따로 적힌 이유로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**환경을 코드로** — 테스트에 필요한 서비스 묶음·설정을 정의 파일로 두어 누가 언제 띄워도 같게. {추론}",
+     "**요청 단위로 나누기** — Lyft 는 개발자마다 통째로 띄우던 환경을 버리고, 공용 스테이징 안에서 요청에 붙인 표시로 '이 요청만 내 새 버전으로' 보내는 방식으로 바꿨다.[31]",
+     "**버려지는 의존성** — DB·메시지 큐를 테스트 동안만 컨테이너로 띄우는 Testcontainers 같은 도구.[27]",
+     "**시작 상태 맞추기** — 테스트마다 데이터를 같은 출발점으로 돌려놓는다. {추론}"
+    ]
+   },
+   "how_far": "아래 팀 개발자의 최소선은 **'내 테스트가 환경 탓에 가끔 실패한다'를 원인별(데이터·순서·시간·공용 자원)로 쪼개 고쳐 본 경험**입니다. {추론}",
+   "refs": [
+    1,
+    27,
+    31
+   ],
+   "study": [
+    "lyft-overrides",
+    "testcontainers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Developer Platform, SRE, Observability, Security, and domain teams to embed quality gates into delivery workflows.",
+   "short": "배포 길 위에 '이 조건을 못 넘으면 못 나간다'는 관문을, 그 길을 가진 여러 팀과 함께 심는 일.",
+   "why": "파이프라인은 Developer Platform, 운영 기준은 SRE, 지표는 Observability, 보안 검사는 Security 가 갖고 있어 관문 하나를 넣어도 여러 조직의 합의가 필요합니다.[1] {추론} Head of SRE 공고도 서비스가 등급에 맞는 신뢰성 요건을 '물려받게' 하는 플랫폼 장치를 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**관문의 예** — 단위·통합 테스트, 계약 테스트, 보안 검사, 카나리 지표 비교.[17][22]",
+     "**놓는 자리** — 병합 전(빠른 검사), 스테이징 배포 뒤(통합), 운영 일부 배포 뒤(카나리). {추론}",
+     "**사람이 놓치는 것을 기계 검사로** — 쿠팡은 A/B 실험 코드의 위험한 변경을 자동 코드 검토로 잡아 장애를 줄인 경험을 블로그에 썼다.[4]",
+     "**예외 절차** — 급한 수정은 누가 승인해 관문을 건너뛰고, 그 기록은 어디 남나. {추론}"
+    ]
+   },
+   "how_far": "관문 정책을 정하는 것은 이 자리, 관문에 걸렸을 때 고치는 것은 각 팀입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    17,
+    22
+   ],
+   "study": [
+    "canary-wb",
+    "test-pyramid"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own testing metrics including coverage, pass rate, escaped defects, flaky tests, execution time, environment readiness, and release confidence.",
+   "short": "테스트가 잘 되고 있는지를 일곱 숫자 — 커버리지·통과율·놓친 결함·불안정 테스트·실행 시간 등 — 로 재는 주인이 되는 일.",
+   "why": "공고 마지막 묶음은 손 테스트·실행 시간·놓친 결함·불안정 테스트·배포발 장애를 **숫자로 줄이라**고 적었습니다 — 이 지표가 이 자리의 성적표입니다.[1]",
+   "actually": {
+    "items": [
+     "**커버리지** — 코드 가운데 테스트가 지나간 비율. 높다고 좋은 테스트라는 뜻은 아니다.[35]",
+     "**통과율** — 실행한 테스트 가운데 통과 비율. 불안정 테스트가 섞이면 뜻이 흐려진다.[16]",
+     "**놓친 결함(escaped defects)** — 배포 전 테스트를 빠져나가 운영에서 발견된 결함.",
+     "**불안정 테스트(flaky)** — 같은 코드에서 통과도 실패도 하는 테스트. 구글은 테스트의 약 16%가 어느 정도 불안정하다고 밝혔다.[16]",
+     "**실행 시간·환경 준비도** — 결과를 받기까지 걸린 시간, 테스트 환경이 쓸 수 있는 상태였던 비율. {추론}",
+     "**배포 신뢰도** — 공고가 정의하지 않았다. DORA 의 변경 실패율(배포가 사고로 이어진 비율)처럼 재는 것이 흔하다.[23] {추론}"
+    ]
+   },
+   "how_far": "지표의 정의와 목표는 이 자리가 갖고, 아래 팀 개발자는 **자기 서비스의 숫자를 읽고 무엇을 고칠지 고를 줄 알면** 됩니다. {추론}",
+   "refs": [
+    1,
+    16,
+    23,
+    35
+   ],
+   "study": [
+    "flaky-blog",
+    "dora"
+   ],
+   "examples": [
+    {
+     "title": "놓친 결함 비율 (가상 숫자, 직접 돌린 출력)",
+     "body": "한 분기에 결함 50건이 나왔고 그중 4건이 운영에서 발견됐다면 8% 입니다. 분모를 '배포 전에 잡은 것 + 놓친 것'으로 두어야 결함을 적게 찾을수록 비율이 좋아 보이는 착시를 피합니다. {추론}",
+     "lang": "python",
+     "code": "found_before, escaped = 46, 4\nprint(f\"escaped defect rate = {escaped}/{found_before + escaped} = {escaped / (found_before + escaped):.0%}\")\n# escaped defect rate = 4/50 = 8%"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive adoption through product management, customer enablement, documentation, office hours, and clear service-level objectives.",
+   "short": "사내 개발자를 '고객'으로 보고 제품 관리·문서·상담 시간·약속한 서비스 수준(SLO)으로 플랫폼을 쓰게 만드는 일.",
+   "why": "CNCF 백서는 플랫폼을 제품처럼 — 사용자 조사·문서·피드백 — 다뤄야 쓰인다고 봅니다.[24] 공고는 '채택'을 따로 업무로 적고 그 수단을 하나하나 나열했습니다.[1]",
+   "actually": {
+    "items": [
+     "**플랫폼의 SLO(서비스 수준 목표)** — 예: '테스트 실행 요청의 95%는 10분 안에 결과', '스테이징 가용성 99%'. 숫자는 예시다. 목표를 정하면 남는 오류 예산으로 새 기능과 안정화 사이를 고른다.[37]",
+     "**오피스 아워** — 정해진 시간에 쓰는 팀의 질문을 받는 자리.",
+     "**시작 안내** — 처음 붙는 팀이 하루 안에 첫 테스트를 돌리게. {추론}"
+    ]
+   },
+   "how_far": "개발 생산성 조직을 이끈 사람이라면 **플랫폼 채택률을 올린 방법과 그 숫자**를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    24,
+    37
+   ],
+   "study": [
+    "cncf-platforms",
+    "platform-eng-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Test Platform & Automation",
+   "short": "아래 여섯 줄을 묶는 제목 — 테스트를 돌리는 바닥과 자동화.",
+   "why": "공고는 업무를 여섯 개의 제목으로 묶었고 이 줄은 그 첫 제목입니다. 제목 자체는 요건이 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build self-service test planning, execution, orchestration, reporting, and evidence-management capabilities.",
+   "short": "테스트 계획·실행·순서 조율·보고·증거 보관을 각 팀이 요청서 없이 스스로 쓰게 만드는 일.",
+   "why": "셀프서비스는 플랫폼의 핵심 성질로 꼽힙니다 — 쓰는 사람이 플랫폼 팀을 기다리지 않는 것.[24] '증거 관리'는 뒤의 줄에서 검증 결과를 배포 결정·인증에 쓰겠다고 한 것과 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "**계획** — 이번 변경에 어떤 테스트가 필요한지의 목록.",
+     "**실행·조율(orchestration)** — 수천 개 테스트를 어떤 순서로, 몇 대에 나눠, 무엇부터 돌릴지.",
+     "**보고** — 결과를 서비스·변경·팀 단위로 모아 보기.",
+     "**증거** — '이 버전은 이 환경에서 이 테스트를 통과했다'를 나중에 다시 꺼낼 수 있게 보관. {추론}"
+    ]
+   },
+   "how_far": "공용 실행기를 만들어 **여러 팀이 같은 화면에서 결과를 보게 한 경험**이 이 줄의 핵심으로 보입니다. {추론}",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "cncf-platforms",
+    "swe-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate UI, API, service integration, infrastructure integration, and end-to-end test execution.",
+   "short": "화면·API·서비스 간·인프라 간·처음부터 끝까지(E2E) 테스트를 사람 손 없이 돌게 하는 일.",
+   "why": "같은 그룹 쿠팡페이의 테스트 자동화 공고는 Selenium·Appium·Playwright 자동화와 자동 테스트의 CI/CD 통합을 적었습니다.[8] 테스트 피라미드는 단위 테스트를 많이, E2E 는 적게 두라고 권합니다 — 위로 갈수록 느리고 깨지기 쉽기 때문입니다.[17]",
+   "actually": {
+    "items": [
+     "**UI** — 브라우저·앱을 코드로 움직이는 도구로 클릭·입력을 흉내.[8]",
+     "**API** — 요청을 보내고 응답의 모양·값을 확인.",
+     "**서비스 통합·인프라 통합** — 둘 이상 서비스, 또는 앱과 메시·DB·큐를 진짜로 붙여서. {추론}",
+     "**E2E** — 주문 → 결제 → 배송 같은 사용자 흐름 전체. 수가 적어야 한다.[17]"
+    ]
+   },
+   "level": {
+    "basic": "한 언어로 API 테스트 하나, UI 테스트 하나를 자동화",
+    "work": "CI 에서 테스트를 병렬로 돌리고, 실패 원인을 로그·스크린샷으로 남기기",
+    "team": "수천 개 테스트를 여러 팀이 같은 실행기로 돌리게 하는 공용 바닥"
+   },
+   "how_far": "디렉터에게는 **어느 층에 몇 개를 둘지의 원칙**을 회사 단위로 정해 본 경험을 봅니다. {추론}",
+   "refs": [
+    8,
+    17
+   ],
+   "study": [
+    "test-pyramid",
+    "book-practical-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide reusable test harnesses, reference applications, simulators, mocks, and service-virtualization capabilities.",
+   "short": "테스트마다 필요한 틀·본보기 앱·가짜 서비스(목·서비스 가상화)를 회사 공용 부품으로 주는 일.",
+   "why": "쿠팡 엔지니어링 블로그는 2019년, 의존 서비스가 많은 MSA(마이크로서비스 구조)에서 모든 서비스를 가짜로 만드는 비용이 크다며 **API 게이트웨이를 지나는 응답을 일부만 고쳐 가짜 데이터를 넣는** 방식을 소개했습니다.[3] 같은 문제를 회사 공용 부품으로 풀라는 줄로 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**테스트 하네스** — 테스트를 띄우고 정리하는 공통 틀(데이터 준비·로그인·정리).",
+     "**본보기 앱** — 플랫폼 기능을 다 써 본 작은 앱. 새 팀이 베껴서 시작한다. {추론}",
+     "**목(mock)** — 코드 안에서 의존 객체를 가짜로 바꾼다.",
+     "**서비스 가상화** — 네트워크 너머 진짜 API 대신 규칙·녹화로 답하는 가짜 서버. WireMock 은 지연·잘못된 응답도 흉내 낸다.[28]",
+     "**시뮬레이터** — 결제사·택배사 같은 바깥 시스템 흉내. {추론}"
+    ]
+   },
+   "how_far": "아래 팀 개발자의 최소선은 **바깥 API 를 가짜 서버로 바꿔 '느림·오류·이상한 응답' 세 경우를 테스트해 본 것**입니다. {추론}",
+   "refs": [
+    3,
+    28
+   ],
+   "study": [
+    "wiremock",
+    "book-practical-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate TestOps with CI/CD, Global CD, Application Registry, observability, and release governance.",
+   "short": "테스트 결과가 빌드·배포 도구, 서비스 목록, 모니터링, 배포 승인 절차로 자동으로 흘러가게 잇는 일.",
+   "why": "'Global CD'와 'Application Registry'는 공고에 설명이 없는 쿠팡 사내 시스템 이름입니다.[1] 이름으로 보아 회사 공통 배포 시스템과 서비스 목록(주인·등급)으로 보입니다. {추론} 테스트가 이들과 이어져야 '어느 서비스가 어느 등급의 관문을 받나'를 사람 손 없이 정할 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**CI/CD** — 병합 전에는 빠른 테스트, 배포 단계 사이에는 검증 결과를 보고 다음 단계로.[22]",
+     "**서비스 목록** — 서비스의 등급·주인을 읽어 관문 규칙과 알림 대상을 정한다. {추론}",
+     "**관찰 도구** — 테스트 요청에도 추적(trace)을 붙여 실패가 어느 서비스에서 막혔는지 본다.[36]",
+     "**배포 승인** — 검증 증거를 승인 기록에 붙인다. 쿠팡은 2022년 모바일 CI/CD 를 고치며 사무 네트워크와 운영 환경을 나누라는 보안 정책을 주된 계기로 들었다 — 테스트 도구도 이런 경계를 지나야 한다.[5]"
+    ]
+   },
+   "how_far": "연결의 설계는 이 자리, 각 도구의 주인은 다른 조직입니다.[1] 면접에서는 **사내 배포 시스템에 테스트 결과를 관문으로 붙여 본 구체적 사례**를 봅니다. {추론}",
+   "refs": [
+    1,
+    5,
+    22,
+    36
+   ],
+   "study": [
+    "canary-wb",
+    "otel"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create quality gates that are risk-aware, fast, deterministic, and appropriate to service tiers.",
+   "short": "서비스 등급과 변경 위험에 맞춰, 빠르고 늘 같은 판정을 내리는 배포 관문을 만드는 일.",
+   "why": "모든 서비스에 같은 관문을 두면 덜 중요한 서비스는 느려지고 중요한 서비스는 모자랍니다. {추론} 공고는 Tier 0·Tier 1 을 이름으로 적었고[1], Head of SRE 공고도 서비스가 등급에 맞는 신뢰성 요건을 물려받게 하겠다고 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**위험 인지** — 결제·로그인 경로를 건드린 변경은 검사를 더, 문구 수정은 덜. {추론}",
+     "**빠름** — 관문이 느리면 사람들이 건너뛸 길을 찾는다. {추론}",
+     "**결정적(deterministic)** — 같은 입력에 같은 판정. 불안정 테스트는 관문에서 떼어 낸다(격리) — 구글도 불안정성이 높은 테스트를 주요 경로에서 빼고 고칠 주인에게 일감을 연다.[16]",
+     "**등급에 맞게** — 등급마다 필요한 단계와 통과 기준을 다르게."
+    ]
+   },
+   "how_far": "등급 기준은 SRE 와 함께 정하고[2], 이 자리는 **그 기준을 파이프라인이 자동으로 집행하게** 만듭니다. {추론}",
+   "refs": [
+    1,
+    2,
+    16
+   ],
+   "study": [
+    "flaky-blog",
+    "sre-test"
+   ],
+   "examples": [
+    {
+     "title": "등급마다 다른 배포 관문 (가상 규칙, 직접 돌린 출력)",
+     "body": "등급 규칙과 숫자는 가상입니다. 격리(quarantine)한 불안정 테스트 c 를 빼면 T1 은 통과하지만, T0 은 회복력 검증 단계가 없어 막힙니다. {추론}",
+     "lang": "python",
+     "code": "RULE = {\"T0\": dict(min_pass=1.00, need=(\"unit\", \"integration\", \"resilience\")),\n        \"T1\": dict(min_pass=1.00, need=(\"unit\", \"integration\")),\n        \"T2\": dict(min_pass=0.98, need=(\"unit\",))}\n\ndef gate(tier, results, quarantined=()):\n    r = RULE[tier]\n    missing = [s for s in r[\"need\"] if s not in results]\n    if missing:\n        return f\"{tier}: 막음 - 빠진 단계 {missing}\"\n    tot = [x for s in r[\"need\"] for t, x in results[s].items() if t not in quarantined]\n    rate = sum(tot) / len(tot)\n    return f\"{tier}: {'통과' if rate >= r['min_pass'] else '막음'} (통과율 {rate:.0%})\"\n\nres = {\"unit\": {\"a\": 1, \"b\": 1, \"c\": 0}, \"integration\": {\"d\": 1}}\nprint(gate(\"T2\", res))\nprint(gate(\"T1\", res))\nprint(gate(\"T1\", res, quarantined={\"c\"}))\nprint(gate(\"T0\", res, quarantined={\"c\"}))\n# T2: 막음 (통과율 67%)\n# T1: 막음 (통과율 75%)\n# T1: 통과 (통과율 100%)\n# T0: 막음 - 빠진 단계 ['resilience']"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Reduce flaky tests, duplicated frameworks, manual validation, and fragmented tooling.",
+   "short": "불안정 테스트·팀마다 따로 만든 테스트 틀·손 검증·흩어진 도구를 줄여 하나의 길로 모으는 일.",
+   "why": "불안정 테스트는 개발자가 실패를 무시하게 만들어 진짜 실패까지 놓치게 합니다.[16] 서비스를 일찍 잘게 나눈 회사는 팀마다 도구가 갈라지기 쉽습니다 — 쿠팡은 2013년 MSA 전환 때 모든 서비스가 같이 쓰는 공통 프레임워크(Vitamin)를 직접 만들어 비슷한 문제를 풀었습니다.[6]",
+   "actually": {
+    "items": [
+     "**불안정 테스트** — 같은 커밋에서 여러 번 돌려 통과·실패가 섞이면 불안정으로 표시 → 격리 → 고칠 주인에게 일감.[16]",
+     "**중복 프레임워크** — 같은 일을 하는 테스트 틀을 표준 하나로 옮기는 일정을 잡는다. {추론}",
+     "**손 검증** — 배포 전 사람이 화면을 눌러 보던 단계를 자동 테스트로 바꾸고 줄어든 시간을 잰다. {추론}"
+    ]
+   },
+   "how_far": "최소선은 **불안정 테스트 비율을 측정해 목표를 세우고 실제로 낮춘 숫자**입니다. {추론}",
+   "refs": [
+    6,
+    16
+   ],
+   "study": [
+    "flaky-blog",
+    "swe-book"
+   ],
+   "examples": [
+    {
+     "title": "같은 커밋에서 여러 번 돌린 결과로 불안정 테스트 가려내기 (가상 기록, 직접 돌린 출력)",
+     "body": "같은 코드에서 통과와 실패가 둘 다 나오면 불안정(flaky), 늘 실패하면 진짜 깨진 것입니다 — 구글이 쓰는 정의와 같습니다.[16] 둘을 섞어 세면 '실패'라는 신호가 흐려집니다.",
+     "lang": "python",
+     "code": "from collections import defaultdict\n\nruns = [(\"checkout_test\", \"c1\", \"pass\"), (\"checkout_test\", \"c1\", \"fail\"), (\"checkout_test\", \"c1\", \"pass\"),\n        (\"refund_test\", \"c1\", \"fail\"), (\"refund_test\", \"c1\", \"fail\"),\n        (\"login_test\", \"c1\", \"pass\"), (\"login_test\", \"c1\", \"pass\")]\nseen = defaultdict(set)\nfor t, c, r in runs:\n    seen[(t, c)].add(r)\nfor (t, c), rs in sorted(seen.items()):\n    kind = \"flaky\" if rs == {\"pass\", \"fail\"} else (\"broken\" if rs == {\"fail\"} else \"ok\")\n    print(f\"{t:<14} {c}: {kind}\")\n# checkout_test  c1: flaky\n# login_test     c1: ok\n# refund_test    c1: broken"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Unified Staging, Test Data & Resilience Validation",
+   "short": "아래 다섯 줄을 묶는 제목 — 공용 스테이징, 테스트 데이터, 회복력 검증.",
+   "why": "공고 업무의 둘째 묶음 제목입니다. 요건이 아니라 묶음 이름입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Use Unified Staging as the default environment for validating Tech Infrastructure components and domain applications.",
+   "short": "인프라 부품도 업무 앱도 같은 공용 스테이징을 기본 검증 장소로 쓰게 하는 일.",
+   "why": "인프라 부품(메시·DB·네트워크)을 바꿨을 때 그 위의 앱이 그대로 도는지 보려면 둘이 같은 환경에 있어야 합니다. {추론} 공고는 이 환경을 '기본(default)'으로 하라고 적었습니다 — 팀마다 따로 둔 검증 환경을 하나로 모은다는 뜻으로 읽힙니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**공용의 장점** — 진짜에 가까운 의존 관계, 관리할 환경이 한 벌. {추론}",
+     "**공용의 문제** — 한 팀의 깨진 배포가 모두의 테스트를 깨뜨린다. Lyft 는 이를 요청 단위 격리로 풀었다.[31]",
+     "**준비도 재기** — 스테이징이 '지금 쓸 수 있나'를 지표로 둔다 — 공고의 environment readiness.[1]"
+    ]
+   },
+   "how_far": "옮겨 오게 만드는 것까지가 이 자리입니다. 강제보다 **'옮겨 오면 내 테스트가 덜 깨진다'를 숫자로 보이는 것**이 채택의 열쇠로 보입니다. {추론}",
+   "refs": [
+    1,
+    31
+   ],
+   "study": [
+    "lyft-overrides"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build compliant, desensitized, production-like test data generation and lifecycle management.",
+   "short": "개인정보를 가리거나 바꿔 법을 지키면서 운영 데이터와 닮은 테스트 데이터를 만들고, 만들고 지우는 주기를 관리하는 일.",
+   "why": "쿠팡은 2025년 대규모 고객 정보 유출 보도로 데이터 관리가 사회적 쟁점이 됐습니다(수사 결과 전 보도 기준).[26] 개인정보 보호법은 가명처리한 정보도 개인정보로 보고, 동의 없이 쓸 수 있는 목적을 통계 작성·과학적 연구·공익적 기록보존으로 둡니다.[25] 그래서 운영 데이터를 그대로 복사해 테스트에 쓰기는 어렵고, 닮은 데이터를 만드는 쪽이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "**가리기(masking)** — 전화번호 가운데를 별표로.",
+     "**가명화** — 같은 이메일은 늘 같은 가명이 되게(열쇠 있는 해시). 주문끼리의 연결은 남고 사람은 안 보인다.",
+     "**합성 데이터** — 운영의 분포(주문 금액·시간대)만 본떠 새로 만든다. {추론}",
+     "**수명 관리** — 테스트가 끝나면 지우고, 누가 무엇을 만들었는지 기록한다. {추론}"
+    ]
+   },
+   "how_far": "어떤 처리가 법적으로 충분한지는 법무·개인정보 조직이 정하고, 이 자리는 그 규칙을 **도구가 자동으로 지키게** 만듭니다. {추론}",
+   "refs": [
+    25,
+    26
+   ],
+   "study": [
+    "pipa"
+   ],
+   "examples": [
+    {
+     "title": "가리기와 가명화 — 연결은 남기고 사람은 지우기 (가상 데이터, 직접 돌린 출력)",
+     "body": "같은 이메일은 늘 같은 가명이 되어(열쇠 있는 해시) 한 사람의 주문 두 건이 이어진 채로 남습니다. 열쇠가 새면 되돌려 맞춰 볼 수 있어 열쇠 관리가 같이 따라옵니다. 이 처리만으로 법적 요건이 채워지는지는 따로 판단할 문제입니다.[25] {추론}",
+     "lang": "python",
+     "code": "import hmac, hashlib\n\nKEY = b\"test-env-secret\"\n\ndef pseudo(v):\n    return \"user_\" + hmac.new(KEY, v.encode(), hashlib.sha256).hexdigest()[:8]\n\ndef mask_phone(p):\n    return p[:4] + \"****\" + p[8:]\n\norders = [(\"kim@ex.com\", \"010-1234-5678\", 39000), (\"lee@ex.com\", \"010-9876-5432\", 12000),\n          (\"kim@ex.com\", \"010-1234-5678\", 8000)]\nfor e, p, amt in orders:\n    print(pseudo(e), mask_phone(p), amt)\n# user_4e77e794 010-****-5678 39000\n# user_92587499 010-****-5432 12000\n# user_4e77e794 010-****-5678 8000"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enable integration testing across identity, mesh, networking, databases, queues, storage, observability, and application dependencies.",
+   "short": "인증·서비스 메시·네트워크·DB·큐·저장소·모니터링까지 진짜 부품과 붙여 보는 통합 테스트를 가능하게 하는 일.",
+   "why": "단위 테스트는 부품 하나만 보고, 운영 장애는 부품 사이에서 많이 납니다. {추론} 구글 SRE 책은 단위·통합 테스트와 별도로 시스템 전체를 붙여 보는 시스템 테스트(스모크·성능·회귀)를 둡니다.[15]",
+   "actually": {
+    "items": [
+     "**인증(identity)** — 만료된 토큰·권한 없는 호출이 제대로 거절되나. {추론}",
+     "**메시·네트워크** — 시간 제한·재시도·암호화 설정을 바꾼 뒤에도 호출이 되나. {추론}",
+     "**DB·큐·저장소** — 운영과 같은 엔진 버전으로. 테스트 동안만 진짜 DB 를 컨테이너로 띄울 수 있다.[27]",
+     "**관찰** — 테스트 요청의 추적이 서비스 끝까지 이어지나.[36]"
+    ]
+   },
+   "how_far": "개발자 최소선은 **진짜 DB·큐를 붙인 통합 테스트를 CI 에서 돌려 본 것**입니다. 이 자리는 그것을 인프라 부품 전체로 넓힙니다. {추론}",
+   "refs": [
+    15,
+    27,
+    36
+   ],
+   "study": [
+    "testcontainers",
+    "sre-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with SRE to automate fault injection, DR scenarios, failover validation, load testing, and reliability certification.",
+   "short": "일부러 고장을 넣고(장애 주입), 재해복구·전환·부하를 시험하고, 그 결과로 '믿을 만하다'는 인증까지 SRE 와 자동화하는 일.",
+   "why": "같은 시기 Head of SRE 공고는 재해복구·전환 전략, 복구 목표(RPO/RTO), 실전 같은 훈련(게임 데이)과 장애 주입을 SRE 의 일로 적었습니다.[2] 이 자리는 그 훈련을 **자동으로 반복되는 테스트**로 만드는 쪽입니다.[1]",
+   "actually": {
+    "items": [
+     "**장애 주입** — Istio 는 설정만으로 요청에 지연을 넣거나 오류로 끊을 수 있다.[20]",
+     "**카오스 실험의 원칙** — 정상 상태를 숫자로 정의 → 가설 → 실제 같은 사건(서버 죽음·지연) → 피해 범위를 작게.[19]",
+     "**재해복구 시나리오** — 백업 복원부터 두 곳 동시 운영까지, 방식마다 복구 시간과 비용이 다르다.[21]",
+     "**재시도 폭주** — 층마다 재시도하면 맨 아래 서비스가 받는 요청이 곱으로 는다.[38]",
+     "**부하 테스트** — k6 는 'p95 응답 200ms 미만' 같은 기준을 걸고 어기면 실패로 끝나 파이프라인에서 막을 수 있다.[29]"
+    ]
+   },
+   "how_far": "실험 범위·시점은 SRE 와 함께 정하고, 이 자리는 **실험을 사람 손 없이 정기적으로 돌고 결과가 남게** 만듭니다. {추론}",
+   "refs": [
+    1,
+    2,
+    19,
+    20,
+    21,
+    29,
+    38
+   ],
+   "study": [
+    "chaos-principles",
+    "istio-fault",
+    "k6"
+   ],
+   "examples": [
+    {
+     "title": "층마다 재시도하면 맨 아래가 받는 요청 (직접 돌린 출력)",
+     "body": "호출이 네 층을 거치고 층마다 '최대 3번 시도'면 맨 아래 서비스는 최악에 81배를 받습니다. 장애 주입 실험이 자주 찾아내는 것이 이런 숨은 곱셈입니다.[38]",
+     "lang": "python",
+     "code": "for layers in (1, 2, 3, 4):\n    print(f\"층 {layers}개, 층마다 3번 시도 -> 맨 아래 서비스가 받는 요청 최대 {3 ** layers}배\")\n# 층 1개, 층마다 3번 시도 -> 맨 아래 서비스가 받는 요청 최대 3배\n# 층 2개, 층마다 3번 시도 -> 맨 아래 서비스가 받는 요청 최대 9배\n# 층 3개, 층마다 3번 시도 -> 맨 아래 서비스가 받는 요청 최대 27배\n# 층 4개, 층마다 3번 시도 -> 맨 아래 서비스가 받는 요청 최대 81배"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure validation evidence can feed release decisions, RBD/RBO certification, and executive reliability metrics.",
+   "short": "검증 결과를 배포 판단, 사내 신뢰성 인증(RBD/RBO), 경영진이 보는 신뢰성 지표에 그대로 쓸 수 있게 남기는 일.",
+   "why": "RBD/RBO 는 공고에 풀이가 없는 쿠팡 사내 용어입니다.[1] Head of SRE 공고는 이것을 신뢰성을 '객관적으로 인증하는 장치'의 예로 들었습니다.[2] 낱말의 정확한 뜻은 공개되지 않아 면접에서 확인할 것입니다. {추론}",
+   "actually": {
+    "items": [
+     "**증거의 조건** — 어느 버전·어느 환경·어느 테스트·언제·결과가 무엇이었나가 바뀌지 않게 남아야 한다. {추론}",
+     "**배포 판단** — 카나리 단계에서 새 버전과 옛 버전의 지표를 비교해 계속할지 정한다.[22]",
+     "**경영 지표** — 놓친 결함·배포발 장애 수를 분기 목표로.[1]"
+    ]
+   },
+   "how_far": "인증 기준은 SRE 조직이 갖고[2], 이 자리는 **그 기준에 넣을 증거를 자동으로 만들어 주는 쪽**입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    22
+   ],
+   "study": [
+    "canary-wb"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "AI-Assisted Testing",
+   "short": "아래 네 줄을 묶는 제목 — AI 로 돕는 테스트.",
+   "why": "공고 업무의 셋째 묶음 제목입니다.[1] 같은 조직의 Head of SRE 공고도 장애 대응에 AI 보조를 적어, AI 를 품질·운영 양쪽에 쓰려는 것으로 보입니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build AI-assisted capabilities for feature test-plan generation, test-case generation, test-data generation, execution, failure analysis, and defect triage.",
+   "short": "기능 설명에서 테스트 계획·케이스·데이터 초안을 AI 가 쓰고, 실패 원인 분석과 결함 분류까지 돕게 만드는 일.",
+   "why": "Head of SRE 공고는 장애 탐지·분류·원인 초안을 AI 로 돕겠다고 적었습니다.[2] 공개된 대규모 사례로, Meta 는 거대 언어 모델(LLM)로 기존 테스트를 보강하는 TestGen-LLM 을 실제 개발에 썼습니다.[30]",
+   "actually": {
+    "items": [
+     "**계획·케이스** — 기능 설명·코드 변경을 읽고 빠진 경우(경계값·실패 경로)를 제안. {추론}",
+     "**테스트 데이터** — 형식 규칙에 맞는 가짜 데이터. {추론}",
+     "**실패 분석** — 실패 로그를 '같은 원인'끼리 묶고 의심 변경을 짚는다. {추론}",
+     "**결함 분류(triage)** — 담당 팀·심각도를 추천. {추론}",
+     "**기존 테스트 보강** — 이미 있는 테스트 파일에 경우를 더해 커버리지를 늘린다.[30]"
+    ]
+   },
+   "how_far": "모델을 직접 학습시키는 일보다 **사내 도구에 붙여 실제로 쓰이게 하고 효과를 재는 일**이 중심으로 보입니다. {추론}",
+   "refs": [
+    2,
+    30
+   ],
+   "study": [
+    "testgen-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish evaluation, safety, and quality mechanisms for AI-generated tests and recommendations.",
+   "short": "AI 가 만든 테스트와 추천을 그대로 믿지 않고 걸러 내고 재는 장치를 두는 일.",
+   "why": "Meta 의 TestGen-LLM 은 만든 테스트를 단계마다 걸렀습니다 — 빌드되나, 여러 번 돌려도 통과하나, 커버리지를 늘리나. Instagram 평가에서 빌드 75%, 안정 통과 57%, 커버리지 증가 25% 였습니다.[30]",
+   "actually": {
+    "items": [
+     "**거름망** — 빌드 → 안정 통과 → 커버리지 증가를 넘은 것만 사람에게 보인다.[30]",
+     "**사람 검토** — Meta 의 사내 테스트 행사에서 추천의 73%가 엔지니어 검토를 거쳐 받아들여졌다.[30]",
+     "**안전** — AI 도구가 운영 데이터·비밀값을 바깥으로 내보내지 않게. {추론}",
+     "**품질 재기** — 받아들여진 비율, 나중에 불안정해진 비율. {추론}"
+    ]
+   },
+   "how_far": "최소선은 **AI 결과를 사람이 받기 전에 자동으로 거르는 기준을 정하고 그 통과율을 재 본 것**입니다. {추론}",
+   "refs": [
+    30
+   ],
+   "study": [
+    "testgen-llm"
+   ],
+   "examples": [
+    {
+     "title": "AI 가 만든 테스트 200개가 거름망을 지나면 (TestGen-LLM 비율로 계산, 직접 돌린 출력)",
+     "body": "Meta 가 밝힌 비율(빌드 75% · 안정 통과 57% · 커버리지 증가 25%)을 가상의 200개에 적용했습니다.[30] 사람에게 보여 줄 것은 넷 중 하나뿐입니다.",
+     "lang": "python",
+     "code": "gen = 200\nfor stage, keep in [(\"빌드됨\", 0.75), (\"통과\", 0.57 / 0.75), (\"커버리지를 늘림\", 0.25 / 0.57)]:\n    gen = round(gen * keep)\n    print(f\"{stage:<10} {gen}\")\n# 빌드됨        150\n# 통과         114\n# 커버리지를 늘림   50"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Use production telemetry and incident learnings to continuously improve test coverage and prioritize high-risk scenarios.",
+   "short": "운영 지표와 지난 장애 기록을 보고 '어디를 더 테스트해야 하나'를 계속 고르는 일.",
+   "why": "구글 SRE 책은 장애 뒤 사후 분석에 재발 방지 조치를 남기라고 권하고[32], 테스트를 시스템이 바뀌어도 신뢰도를 지키는 수단으로 봅니다.[15] 장애가 났던 곳·자주 바뀌는 곳·테스트가 얇은 곳이 먼저입니다. {추론}",
+   "actually": {
+    "items": [
+     "**장애마다** — '이 장애를 잡았을 테스트'를 일감으로 만든다.[32]",
+     "**많이 불리는 경로부터** — 운영 호출량이 큰 API 를 먼저 덮는다. {추론}",
+     "**위험 점수** — 장애 수·변경 빈도·테스트 빈칸을 곱해 순서를 정한다. {추론}"
+    ]
+   },
+   "how_far": "점수 식은 회사마다 다릅니다. 핵심은 **테스트를 늘리는 순서를 느낌이 아니라 운영 기록으로 정해 본 것**입니다. {추론}",
+   "refs": [
+    15,
+    32
+   ],
+   "study": [
+    "sre-ko"
+   ],
+   "examples": [
+    {
+     "title": "장애·변경·테스트 빈칸으로 테스트 보강 순서 정하기 (가상 숫자, 직접 돌린 출력)",
+     "body": "점수 = 지난 분기 장애 수 × log(1 + 변경 수) × (1 − 커버리지). 식은 설명용으로 만든 것입니다. 변경이 가장 많은 search 보다 장애가 잦고 테스트가 얇은 checkout 이 먼저 올라옵니다. {추론}",
+     "lang": "python",
+     "code": "import math\n\nsvc = {\"checkout\": (5, 40, 0.30), \"search\": (1, 120, 0.55), \"refund\": (3, 8, 0.10), \"coupon\": (2, 60, 0.20)}\nscore = {k: inc * math.log(1 + chg) * (1 - cov) for k, (inc, chg, cov) in svc.items()}\nfor k, v in sorted(score.items(), key=lambda x: -x[1]):\n    print(f\"{k:<9} 장애 {svc[k][0]} · 변경 {svc[k][1]} · 커버리지 {svc[k][2]:.0%} -> 점수 {v:.2f}\")\n# checkout  장애 5 · 변경 40 · 커버리지 30% -> 점수 13.00\n# coupon    장애 2 · 변경 60 · 커버리지 20% -> 점수 6.58\n# refund    장애 3 · 변경 8 · 커버리지 10% -> 점수 5.93\n# search    장애 1 · 변경 120 · 커버리지 55% -> 점수 2.16"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate quality insights and next-best-action recommendations for engineers and release owners.",
+   "short": "품질 숫자를 보고서로 끝내지 않고 '다음에 할 일'(이 테스트 고치기, 이 배포 보류)을 자동으로 알려 주는 일.",
+   "why": "공고는 받는 사람을 엔지니어와 배포 책임자 둘로 적었습니다.[1] 지표만 보여 주면 읽히지 않는다는 것이 플랫폼을 제품으로 다루라는 권고의 바탕입니다.[24] {추론}",
+   "actually": {
+    "items": [
+     "**엔지니어에게** — '당신 서비스의 불안정 테스트 3개, 이번 주 고칠 것 1순위'. {추론}",
+     "**배포 책임자에게** — '이번 배포는 통합 검증 2개가 빠져 있음, 보류 권고'. {추론}",
+     "**전달 경로** — 대시보드보다 이미 쓰는 곳(병합 요청 댓글·메신저 알림)에. {추론}"
+    ]
+   },
+   "how_far": "추천이 맞았는지 되돌아 재는 장치(받아들여진 비율)까지가 한 묶음입니다. {추론}",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Talent Leadership & Organization",
+   "short": "아래 다섯 줄을 묶는 제목 — 사람과 조직을 이끄는 일.",
+   "why": "공고 업무의 넷째 묶음 제목입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead managers, technical leads, and senior engineers across test platform, automation, and quality engineering.",
+   "short": "테스트 플랫폼·자동화·품질 엔지니어링을 맡은 관리자·기술 리드·시니어를 이끄는 일 — 관리자의 관리자 자리.",
+   "why": "자격요건은 '팀과 관리자를 이끈 5년 이상'을 따로 적었습니다.[1] Will Larson 은 관리자 한 명이 6~8명을 맡는 것을 권하는데, 그러면 수십 명이 넘는 조직은 관리자 층이 둘이 됩니다.[33]",
+   "actually": {
+    "items": [
+     "**관리자 관리** — 1선 관리자가 팀을 잘 굴리게 돕고, 문제가 있으면 바꾼다. {추론}",
+     "**기술 리드와의 짝** — 기술 방향은 리드가, 사람·일정은 관리자가 갖는 구조가 흔하다. {추론}"
+    ]
+   },
+   "how_far": "면접에서는 **관리자를 뽑고 키우고, 필요하면 바꿔 본 경험**을 구체적으로 묻는 것으로 보입니다. {추론}",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "manager-ko",
+    "team-topologies"
+   ],
+   "examples": [
+    {
+     "title": "관리자 한 명이 6~8명을 맡을 때 조직의 층 (직접 돌린 출력)",
+     "body": "엔지니어 120명은 가상 숫자입니다. 6~8명 기준은 Will Larson 의 글입니다.[33] 이 자리 아래에 관리자 층이 둘 생긴다는 뜻 — '관리자를 이끈 경험'이 자격요건에 따로 있는 이유로 읽힙니다. {추론}",
+     "lang": "python",
+     "code": "import math\n\neng = 120\nfor span in (6, 8):\n    m1 = math.ceil(eng / span)\n    m2 = math.ceil(m1 / span)\n    print(f\"엔지니어 {eng}명, 관리자 1명당 {span}명 -> 1선 관리자 {m1}명, 그 위 {m2}명\")\n# 엔지니어 120명, 관리자 1명당 6명 -> 1선 관리자 20명, 그 위 4명\n# 엔지니어 120명, 관리자 1명당 8명 -> 1선 관리자 15명, 그 위 2명"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own organization design, hiring, leadership development, and succession planning.",
+   "short": "팀을 어떻게 나눌지, 누구를 뽑을지, 리더를 어떻게 키울지, 내가 빠져도 누가 이을지를 책임지는 일.",
+   "why": "Team Topologies 는 팀을 네 종류(업무 흐름·플랫폼·지원·복잡한 하위 시스템)로 보고, 플랫폼 팀은 다른 팀의 부담을 덜도록 나누라고 합니다.[34] 팀 크기와 관리자 수의 기준은 Larson 의 글이 자주 인용됩니다.[33]",
+   "actually": {
+    "items": [
+     "**조직 설계** — 아래 줄의 네 갈래(연합 운영·테스트 인프라·AI TestOps·회복력 검증)로 팀을 나누는 식. {추론}",
+     "**승계 계획** — 핵심 자리마다 다음 사람을 정해 두기. {추론}"
+    ]
+   },
+   "how_far": "이 자리가 모두 갖습니다.[1]",
+   "refs": [
+    1,
+    33,
+    34
+   ],
+   "study": [
+    "team-topologies",
+    "manager-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a strong engineering culture focused on platform products rather than manual test execution.",
+   "short": "사람이 테스트를 눌러 보는 조직이 아니라, 남이 쓰는 테스트 제품을 만드는 엔지니어 조직으로 바꾸는 일.",
+   "why": "공고의 임무 문장 그대로입니다 — 손 테스트 단계를 플랫폼으로.[1] 구글은 테스트를 개발자가 직접 쓰고, 테스트 인프라 팀이 그 도구를 만드는 방식으로 옮겨 왔다고 설명합니다.[35]",
+   "actually": {
+    "items": [
+     "**성과의 단위 바꾸기** — '몇 건을 테스트했나'가 아니라 '몇 팀이 우리 도구로 테스트하나'. {추론}",
+     "**개발자의 테스트 책임** — 구글은 '좋아했다면 테스트를 달았어야지'라는 규칙으로, 지키고 싶은 동작은 그 주인이 테스트로 남기게 한다.[35]"
+    ]
+   },
+   "how_far": "조직 문화를 바꾼 경험은 **바꾸기 전·후의 숫자와 사람의 역할 변화**로 말해야 설득력이 있습니다. {추론}",
+   "refs": [
+    1,
+    35
+   ],
+   "study": [
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop leaders who can independently own federation, test infrastructure, AI TestOps, and resilience validation.",
+   "short": "연합 운영·테스트 인프라·AI TestOps·회복력 검증, 네 영역을 각자 혼자 맡을 수 있는 리더를 키우는 일.",
+   "why": "네 영역은 위 업무 묶음과 거의 같아, 이 자리 아래 조직이 이 네 갈래로 나뉠 것으로 읽힙니다.[1] {추론}",
+   "how_far": "아래 리더 자리에 지원하는 사람이라면 **네 영역 가운데 어디를 혼자 맡을 수 있나**를 먼저 정하는 것이 좋습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Attract engineers with deep test infrastructure, distributed systems, developer tooling, and automation expertise.",
+   "short": "테스트 인프라·분산 시스템·개발 도구·자동화를 깊이 아는 엔지니어를 데려오는 일 — 아래 자리들이 찾는 사람의 모습.",
+   "why": "지원자 쪽에서 읽으면 이 줄은 **이 조직 아래 자리들이 찾는 역량 목록**입니다. {추론} 같은 그룹의 쿠팡페이에도 테스트 자동화 자리가 따로 있습니다.[8]",
+   "how_far": "이 자리는 뽑는 쪽입니다. 채용 기준·면접 질문을 직접 만듭니다. {추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "book-practical-testing",
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Technical Leadership & Architecture",
+   "short": "아래 네 줄을 묶는 제목 — 기술 방향과 설계를 이끄는 일.",
+   "why": "공고 업무의 다섯째 묶음 제목입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own architecture for test orchestration, environment integration, test data, result storage, quality signals, and release gating.",
+   "short": "테스트 실행 조율·환경 연결·데이터·결과 저장·품질 신호·배포 관문, 여섯 부품의 설계 주인이 되는 일.",
+   "why": "디렉터 자리지만 공고는 아키텍처를 'Own(직접 책임)'으로 적었습니다.[1] 자격요건도 플랫폼의 설계·구축을 **직접** 이끈 경험을 요구합니다.[1]",
+   "actually": {
+    "intro": "공개된 쿠팡 설계는 없어서, 공개 문서들에서 본 보통의 테스트 플랫폼 흐름으로 보입니다.",
+    "items": [
+     "**실행 조율** — 수천 개 테스트를 나눠 돌리고 실패 시 다시 돌릴지 정한다.",
+     "**결과 저장** — 버전·환경·테스트·결과를 나중에 묻기 좋은 형태로. {추론}",
+     "**품질 신호** — 저장된 결과에서 통과율·불안정·커버리지를 계산한다.[16]",
+     "**배포 관문** — 신호를 등급 규칙에 대어 통과·막음을 낸다.[22]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "테스트 플랫폼의 보통 모양 {추론}[17][22][24]",
+     "steps": [
+      "변경 · 커밋·병합 요청",
+      "계획 · 바뀐 곳에 맞는 테스트 고르기",
+      "환경 · 공용 스테이징과 테스트 데이터 준비",
+      "실행 조율 · 나눠 돌리기·재시도 규칙",
+      "결과 저장 · 버전·환경·증거",
+      "품질 신호 · 통과율·불안정·커버리지",
+      "배포 관문 · 등급별 통과/막음",
+      "되먹임 · 운영 장애·지표 → 다음 테스트"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "여섯 부품의 경계와 서로 주고받는 데이터를 정하는 것이 최소선이고, 각 부품의 구현은 아래 팀이 합니다. {추론}",
+   "refs": [
+    1,
+    16,
+    17,
+    22,
+    24
+   ],
+   "study": [
+    "swe-book",
+    "sre-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define company standards for test APIs, frameworks, evidence, coverage, flakiness, and service-tier validation.",
+   "short": "테스트 API·틀·증거 형식·커버리지·불안정 기준·등급별 검증을 회사 표준으로 정하는 일.",
+   "why": "표준이 없으면 결과를 모을 수 없고 관문을 자동화할 수 없습니다. {추론} 구글은 테스트를 크기(small·medium·large)로 나누고 크기마다 쓸 수 있는 자원(네트워크·디스크·시간)을 제한하는 표준을 씁니다.[35]",
+   "actually": {
+    "items": [
+     "**크기 표준** — 작은 테스트는 한 프로세스 안, 중간은 한 기계 안, 큰 테스트는 여러 기계.[35]",
+     "**불안정 기준** — 몇 번 중 몇 번 실패면 격리하나.[16] {추론}",
+     "**증거 형식** — 모든 팀이 같은 칸(버전·환경·결과)으로 결과를 내게. {추론}"
+    ]
+   },
+   "how_far": "표준은 이 자리가 정하되, 아래 팀이 지키기 쉬운 도구와 함께 내놓아야 실제로 지켜집니다. {추론}",
+   "refs": [
+    16,
+    35
+   ],
+   "study": [
+    "swe-book",
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Influence platform architecture to improve testability, observability, fault isolation, and safe deployment.",
+   "short": "다른 플랫폼 설계에 '테스트하기 쉽게, 들여다보기 쉽게, 고장이 번지지 않게, 안전하게 배포되게'를 요구해 바꾸는 일.",
+   "why": "이 줄의 동사는 'Own'이 아니라 'Influence' — 권한 없이 설득해야 하는 일입니다.[1] 테스트가 어려운 구조는 테스트 팀이 아니라 설계에서 고쳐야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**테스트하기 쉬움** — 시간·난수·외부 호출을 바꿔 끼울 수 있는 구조, 요청 단위로 새 버전에 보낼 수 있는 라우팅.[31] {추론}",
+     "**들여다보기 쉬움** — 모든 서비스가 같은 방식으로 추적 정보를 넘긴다.[36]",
+     "**고장 격리** — 하나가 느려져도 다른 서비스가 같이 무너지지 않게 시간 제한·재시도 한도.[38]",
+     "**안전한 배포** — 일부에만 먼저 내보내고 비교하는 카나리.[22]"
+    ]
+   },
+   "how_far": "면접에서는 **다른 조직의 설계를 테스트 쪽 근거로 바꿔 놓은 사례**를 봅니다. {추론}",
+   "refs": [
+    1,
+    22,
+    31,
+    36,
+    38
+   ],
+   "study": [
+    "canary-wb",
+    "otel"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Align test strategy with the broader observability and AIOps architecture so pre-release and post-release quality signals reinforce one another.",
+   "short": "배포 전 테스트 신호와 배포 후 운영 신호를 같은 틀로 모아 서로를 고치게 하는 일.",
+   "why": "Head of SRE 공고는 로그·지표·추적·프로파일링을 테스트와 하나로 묶는 영역을 적었습니다.[2] AIOps 는 운영 데이터에 AI 를 써서 이상 탐지·원인 추정을 돕는 것을 가리키는 업계 낱말입니다. {추론}",
+   "actually": {
+    "items": [
+     "**배포 전 → 배포 후** — 테스트를 통과한 버전의 카나리 지표가 나쁘면, 그 차이를 잡지 못한 테스트를 찾는다.[22] {추론}",
+     "**배포 후 → 배포 전** — 장애 사후 분석에서 나온 재발 방지가 새 테스트가 된다.[32]",
+     "**같은 이름표** — 테스트와 운영에서 같은 서비스 이름·추적 정보를 쓰면 둘을 이어 볼 수 있다.[36]"
+    ]
+   },
+   "how_far": "SRE·관찰 조직과 같은 데이터 모델을 쓰기로 합의하는 것이 최소선입니다. {추론}",
+   "refs": [
+    2,
+    22,
+    32,
+    36
+   ],
+   "study": [
+    "otel",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Execution & Impact",
+   "short": "아래 네 줄을 묶는 제목 — 실행과 성과.",
+   "why": "공고 업무의 여섯째 묶음 제목입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deliver measurable reductions in manual testing, execution time, escaped defects, flaky tests, and release-related incidents.",
+   "short": "손 테스트·실행 시간·놓친 결함·불안정 테스트·배포발 장애를 실제로 줄이고 숫자로 보이는 일.",
+   "why": "공고는 '측정 가능한 감소'라고 적어 성과를 숫자로 보겠다는 뜻을 밝혔습니다.[1] DORA 의 변경 실패율·복구 시간은 '배포발 장애'를 재는 표준적인 방법입니다.[23]",
+   "actually": {
+    "items": [
+     "**손 테스트** — 배포 한 번에 사람이 쓴 검증 시간. {추론}",
+     "**실행 시간** — 병합 요청부터 결과까지 걸린 시간(중앙값·p95). {추론}",
+     "**불안정 테스트** — 불안정으로 표시된 테스트 비율.[16]",
+     "**배포발 장애** — 변경 실패율.[23]"
+    ]
+   },
+   "how_far": "목표를 세울 때 **시작점(지금 숫자)을 먼저 재 두는 것**이 실제 최소선입니다. {추론}",
+   "refs": [
+    1,
+    16,
+    23
+   ],
+   "study": [
+    "dora",
+    "flaky-blog"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Increase automated integration and resilience validation across Tier 0, Tier 1, and Tech Infrastructure services.",
+   "short": "가장 중요한 등급(Tier 0·1) 서비스와 인프라 서비스부터 자동 통합·회복력 검증을 늘리는 일.",
+   "why": "공고는 등급 이름을 적었지만 기준은 적지 않았습니다.[1] 보통 Tier 0 은 멈추면 회사 전체가 멈추는 서비스(로그인·결제 같은)를 가리킵니다. {추론} 회복력 검증은 카오스 실험 원칙처럼 피해 범위를 작게 시작해 넓힙니다.[19]",
+   "how_far": "어느 서비스가 어느 등급인지는 회사가 정하고, 이 자리는 **등급별 자동 검증 비율**을 늘립니다. {추론}",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "chaos-principles"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve release confidence and developer productivity through reliable self-service testing.",
+   "short": "개발자가 믿을 만한 테스트를 스스로 돌려 '배포해도 된다'를 빨리 확신하게 해, 배포는 빠르고 사고는 적게 만드는 일.",
+   "why": "DORA 는 배포 속도(리드타임·빈도)와 안정성(변경 실패율·복구 시간)을 함께 재고, 잘하는 팀은 둘을 같이 잘한다고 봅니다.[23] 셀프서비스는 플랫폼이 개발자 생산성을 올리는 주된 수단입니다.[24]",
+   "how_far": "생산성 향상은 **배포 리드타임 같은 숫자의 변화**로 보입니다. {추론}",
+   "refs": [
+    23,
+    24
+   ],
+   "study": [
+    "dora"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish strong execution mechanisms, customer feedback loops, and objective quarterly targets.",
+   "short": "분기 목표를 숫자로 세우고, 쓰는 팀의 의견을 정기적으로 받아 고치는 실행 체계를 만드는 일.",
+   "why": "공고는 '객관적인 분기 목표'와 '고객 피드백 고리'를 적었습니다.[1] 플랫폼의 고객은 사내 개발자이고, 그들의 의견으로 고쳐 가는 것이 제품으로서의 플랫폼입니다.[24]",
+   "how_far": "이 자리가 갖습니다. 면접에서는 **지난 분기 목표와 실제 결과를 어떻게 보고했나**를 물을 수 있습니다. {추론}",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "platform-eng-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Leadership experience in a best-in-class test infrastructure, developer productivity, continuous delivery, or reliability engineering organization",
+   "short": "손꼽히는 큰 기술 회사의 테스트 인프라·개발 생산성·지속 배포·신뢰성 조직에서 리더를 해 본 경험.",
+   "why": "공고 첫 문단은 '선도적인 글로벌 기술 회사에서 비슷한 시스템을 만들어 키워 본' 사람을 찾는다고 적었고, 이 줄의 뒷부분은 그 회사를 거대 클라우드 회사(하이퍼스케일러)·글로벌 소비자 플랫폼이나 그만한 규모의 회사로 좁힙니다.[1]",
+   "how_far": "네 조직 가운데 하나면 됩니다('or').[1] 규모의 기준은 공고에 없어, **수천 개 서비스·수백 명 개발자가 쓰는 플랫폼을 맡았는지**로 읽는 것이 자연스럽습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "swe-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Kubernetes, cloud-native testing, service mesh, fault injection, or chaos engineering.",
+   "short": "쿠버네티스·클라우드 네이티브 테스트·서비스 메시·장애 주입·카오스 엔지니어링 가운데 경험이 있어야 해서.",
+   "why": "공고 기술 칸에 남은 유일한 기술 이름이 Kubernetes 입니다.[1] 장애 주입은 업무 줄과 Head of SRE 공고 양쪽에 있습니다.[2]",
+   "level": {
+    "basic": "쿠버네티스에 앱을 올리고 네임스페이스로 테스트 환경을 나눈다",
+    "work": "서비스 메시로 지연·오류를 주입하는 실험을 짠다",
+    "team": "회사 전체에서 정기적으로 도는 카오스 실험을 운영하고 결과로 설계를 바꾼다"
+   },
+   "how_far": "'or' 로 이어져 다섯 가운데 경험을 봅니다.[1] 업무와 맞물리는 것은 **장애 주입을 실제로 돌려 본 경험**입니다.[19][20] {추론}",
+   "refs": [
+    1,
+    2,
+    19,
+    20
+   ],
+   "study": [
+    "book-k8s",
+    "istio-fault",
+    "chaos-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building AI-assisted test generation or failure-analysis systems.",
+   "short": "AI 로 테스트를 만들거나 실패를 분석하는 시스템을 만들어 본 경험 — 업무의 AI 묶음을 이끌어야 해서.",
+   "why": "업무에 AI 보조 테스트 묶음이 통째로 있습니다.[1] 업계 공개 사례는 아직 적고, Meta 의 TestGen-LLM 이 대표적입니다.[30]",
+   "how_far": "데모가 아니라 **거르는 장치와 채택률 숫자**까지 있는 시스템을 말할 수 있어야 합니다.[30] {추론}",
+   "refs": [
+    1,
+    30
+   ],
+   "study": [
+    "testgen-llm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with load testing, DR validation, release certification, or production-readiness programs.",
+   "short": "부하 테스트·재해복구 검증·배포 인증·운영 준비 점검 가운데 하나를 프로그램으로 운영해 본 경험.",
+   "why": "업무의 회복력 검증 줄과 같은 내용입니다.[1] Head of SRE 공고도 복구 목표(RPO/RTO)와 실전 훈련을 적었습니다.[2] 운영 준비 점검(production readiness)은 새 서비스가 운영에 들어가기 전 모니터링·알림·용량·복구 절차를 확인하는 점검표를 가리킵니다. {추론}",
+   "actually": {
+    "items": [
+     "**부하 테스트** — 기준(예: p95 응답)을 걸고 어기면 실패로.[29]",
+     "**재해복구 검증** — 방식마다 다른 복구 시간을 훈련 기록으로 확인.[21]"
+    ]
+   },
+   "how_far": "한 번 해 본 것이 아니라 **'프로그램'** — 정기적으로, 여러 서비스에, 기준을 갖고 — 으로 운영한 경험을 봅니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    21,
+    29,
+    39
+   ],
+   "study": [
+    "k6",
+    "aws-dr"
+   ],
+   "examples": [
+    {
+     "title": "부하 테스트 전에 하는 계산 — 리틀의 법칙 (직접 돌린 출력)",
+     "body": "동시에 처리 중인 요청 수 = 초당 요청 수 × 응답 시간.[39] 의존 서비스가 느려져 응답이 50ms 에서 250ms 가 되면 같은 트래픽에도 붙잡힌 연결·스레드가 다섯 배가 됩니다 — 부하 테스트와 장애 주입을 같이 봐야 하는 이유입니다. {추론}",
+     "lang": "python",
+     "code": "for rps, ms in [(2000, 50), (2000, 250), (8000, 250)]:\n    print(f\"초당 {rps}건 x 응답 {ms}ms -> 동시 처리 중 {rps * ms / 1000:.0f}건\")\n# 초당 2000건 x 응답 50ms -> 동시 처리 중 100건\n# 초당 2000건 x 응답 250ms -> 동시 처리 중 500건\n# 초당 8000건 x 응답 250ms -> 동시 처리 중 2000건"
+    },
+    {
+     "title": "재해복구 훈련 기록에서 RTO 재기 (가상 기록, 직접 돌린 출력)",
+     "body": "훈련의 증거는 '해 봤다'가 아니라 시각이 찍힌 기록입니다. 목표 180분은 예시입니다. {추론}",
+     "lang": "python",
+     "code": "t = {\"장애 선언\": \"10:00\", \"전환 결정\": \"10:25\", \"DR 쪽 DB 승격\": \"10:52\", \"결제 정상화 확인\": \"11:40\"}\n\ndef mm(s):\n    h, mi = map(int, s.split(\":\"))\n    return h * 60 + mi\n\nprint(f\"RTO 실측 = {mm(t['결제 정상화 확인']) - mm(t['장애 선언'])}분 (목표 180분)\")\n# RTO 실측 = 100분 (목표 180분)"
+    }
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "12+ years of experience in software engineering, test infrastructure, developer productivity, quality engineering, or platform engineering.",
+   "short": "소프트웨어 엔지니어링·테스트 인프라·개발 생산성·품질·플랫폼 엔지니어링 가운데 어디서든 12년 이상.",
+   "why": "공고가 다섯 분야를 'or' 로 나열했습니다.[1] 시니어 디렉터 자리라 경력의 길이보다 **그동안 맡은 범위의 크기**를 함께 볼 것으로 보입니다. {추론}",
+   "how_far": "12년이 넘어도 개인 기여만 했다면 다음 줄(5년 이상 관리자 리드)에 걸립니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years leading engineering teams and managers in a large-scale technology environment.",
+   "short": "큰 기술 조직에서 팀과 관리자를 이끈 5년 이상 — 이 자리 아래에 관리자 층이 있어서.",
+   "why": "업무에 '관리자·기술 리드·시니어 엔지니어를 이끈다'가 있습니다.[1] 관리자 한 명이 6~8명을 맡으면 수십 명 조직부터 관리자 층이 둘이 됩니다.[33]",
+   "how_far": "**관리자를 관리한 기간**이 핵심으로 보입니다. 팀장 한 번만 해 본 경험과는 다릅니다. {추론}",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "manager-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Recognized as a strong technology and organizational leader with the ability to define a differentiated quality engineering vision, attract exceptional talent, and influence senior stakeholders.",
+   "short": "남다른 품질 엔지니어링 비전을 세우고, 뛰어난 사람을 데려오고, 윗선을 움직이는 리더로 알려져 있어야 해서.",
+   "why": "업무에 비전·채용·여러 조직의 합의가 다 있습니다.[1] '알려진(Recognized)'이라는 표현은 지난 회사 밖에서도 확인되는 평판 — 발표·글·추천 — 을 보겠다는 뜻으로 읽힙니다. {추론}",
+   "how_far": "면접에서는 **임원을 설득해 방향을 바꾼 일**을 구체적으로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated experience personally leading the architecture, build-out, launch, and scaled adoption of a TestOps, test infrastructure, continuous-quality, or release-validation platform.",
+   "short": "TestOps·테스트 인프라·지속 품질·배포 검증 플랫폼의 설계부터 출시·회사 전체 채택까지 직접 이끈 경험.",
+   "why": "'personally(직접)'라는 낱말이 들어 있습니다 — 남이 만든 플랫폼을 물려받아 운영한 경험이 아니라 처음부터 이끈 경험을 봅니다.[1] 업무의 아키텍처 줄도 'Own'입니다.[1]",
+   "how_far": "설계 → 구축 → 출시 → 채택 네 단계를 **각각 무엇을 결정했는지**로 말할 수 있으면 이 줄을 채웁니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "cncf-platforms",
+    "platform-eng-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building test automation or testing platforms for distributed systems and continuous delivery.",
+   "short": "여러 서비스가 얽힌 분산 시스템과 지속 배포 환경을 위한 테스트 자동화·플랫폼을 만들어 본 경험.",
+   "why": "쿠팡은 서비스를 잘게 나눈 구조이고[6], 그 구조에서 테스트 의존성을 다루는 문제를 스스로 블로그에 썼습니다.[3]",
+   "level": {
+    "basic": "한 서비스의 단위·통합 테스트를 CI 에 붙인다",
+    "work": "의존 서비스를 가짜 서버·계약 테스트로 바꿔 서비스 간 테스트를 안정화한다",
+    "team": "수백 개 서비스가 같은 테스트 바닥을 쓰게 한다"
+   },
+   "how_far": "단일 앱 테스트 자동화 경험만으로는 모자라고, **서비스 사이의 테스트**를 다뤄 본 것이 핵심입니다.[18] {추론}",
+   "refs": [
+    3,
+    6,
+    18
+   ],
+   "study": [
+    "cdc",
+    "wiremock",
+    "testcontainers"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep understanding of CI/CD, test environments, test data, integration testing, reliability testing, and quality metrics.",
+   "short": "CI/CD·테스트 환경·테스트 데이터·통합 테스트·신뢰성 테스트·품질 지표를 깊이 알아야 해서 — 업무 묶음 전체의 바탕.",
+   "why": "이 줄의 여섯 낱말이 업무의 여섯 묶음과 거의 그대로 겹칩니다.[1]",
+   "level": {
+    "basic": "테스트 피라미드, CI 파이프라인 단계, 불안정 테스트의 정의",
+    "work": "카나리 비교, 테스트 데이터 가명화, 진짜 의존성을 띄운 통합 테스트",
+    "team": "등급별 관문과 증거를 회사 표준으로 정하고 운영 지표와 잇기"
+   },
+   "how_far": "각 낱말마다 **직접 만든 것 하나와 그 숫자**를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "test-pyramid",
+    "canary-wb",
+    "swe-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience driving cross-organizational adoption of common platforms and standards.",
+   "short": "강제 대신 설득으로 여러 조직이 같은 플랫폼·표준을 쓰게 만들어 본 경험.",
+   "why": "업무의 '채택'·'협력'·'영향' 줄이 모두 여러 조직을 움직이는 일입니다.[1] Team Topologies 는 플랫폼 팀과 다른 팀의 관계를 협업·서비스 제공·도움 세 방식으로 나눠, 시기에 맞게 바꾸라고 합니다.[34]",
+   "how_far": "**몇 팀이 옮겨 왔고, 옮겨 오지 않은 팀은 왜였나**까지 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    34
+   ],
+   "study": [
+    "team-topologies",
+    "platform-eng-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong technical judgment, customer focus, and ability to translate strategy into measurable delivery.",
+   "short": "기술 판단력·사내 고객 중심·전략을 숫자로 재는 성과로 바꾸는 능력이 있어야 해서.",
+   "why": "공고 마지막 묶음이 분기 목표와 측정 가능한 감소를 적었고[1], 이 줄은 그것을 해낼 사람의 성질을 요약합니다. {추론}",
+   "how_far": "전략 문서 하나가 어떤 분기 숫자로 이어졌는지를 한 줄로 이어 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "dora"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "테스트를 '누르는 일'이 아니라 **남이 쓰는 제품**으로 만들어 온 개발 생산성·테스트 인프라 리더[1][24]",
+   "불안정 테스트 비율·놓친 결함 같은 숫자로 조직의 성과를 말하는 게 익숙한 사람[16][23]",
+   "SRE·보안·플랫폼 조직과 권한 없이 합의를 만들어 본 사람[1][34]",
+   "장애 주입·재해복구 훈련을 정기적인 자동 테스트로 바꿔 본 사람[19][20]"
+  ],
+  "hard": [
+   "공고 제목(Back-End Engineering)과 본문 직무(TestOps)가 달라 검색으로는 잘 안 보인다[1]",
+   "Unified Staging·Global CD·RBD/RBO 같은 사내 용어의 뜻이 공개돼 있지 않아 범위를 면접에서 확인해야 한다[1][2] {추론}",
+   "여러 조직이 쓰는 플랫폼이라 성과가 '남이 옮겨 왔나'에 달려 있다 {추론}",
+   "공용 스테이징·테스트 데이터는 개인정보 규정과 사내 보안 경계를 함께 넘어야 한다[5][25]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "공고에 나오는 Unified Staging, Global CD, Application Registry, RBD/RBO 는 각각 지금 어디까지 만들어져 있나요? (지원자가 할 질문)",
+   "a": "모두 공고에 풀이가 없는 사내 이름이라 이 자리의 출발점을 확인하는 질문.[1][2]"
+  },
+  {
+   "q": "불안정 테스트 비율을 어떻게 재고, 관문에서는 어떻게 다루겠어요?",
+   "a": "같은 코드에서 통과·실패가 섞이는 정의와 격리 방식.[16]"
+  },
+  {
+   "q": "Tier 0 서비스와 Tier 2 서비스의 배포 관문은 무엇이 달라야 하나요?",
+   "a": "위험·등급에 맞는 빠르고 결정적인 관문 — 업무 줄 그대로.[1]"
+  },
+  {
+   "q": "공용 스테이징에서 한 팀의 깨진 배포가 모두의 테스트를 깨뜨린다면 어떻게 하겠어요?",
+   "a": "요청 단위 격리(Lyft)와 환경 준비도 지표.[1][31]"
+  },
+  {
+   "q": "운영 데이터를 닮은 테스트 데이터를 만들 때 무엇을 지우고 무엇을 남기겠어요?",
+   "a": "가명처리 정보도 개인정보라는 법 조항과, 연결은 남기고 사람은 지우는 가명화.[25]"
+  },
+  {
+   "q": "AI 가 만든 테스트를 사람에게 보이기 전에 어떤 기준으로 거르겠어요? 채택률은 얼마를 기대하나요?",
+   "a": "Meta TestGen-LLM 의 빌드·안정 통과·커버리지 거름망과 73% 채택.[30]"
+  },
+  {
+   "q": "층마다 재시도가 걸린 호출 경로에 장애 주입을 하면 무엇을 보게 될까요?",
+   "a": "재시도 곱셈과 연쇄 장애.[20][38]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Sr. Director, Back-End Engineering (본문: Sr. Director, TestOps)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8118861",
+   "kind": "posting",
+   "date": "2026-11-18",
+   "note": "이 공고 — 갱신 2026-11-18, 근무지 Seoul. 본문 첫 줄 직무명은 TestOps. 업무 7줄 + 묶음 6개(줄 34) · 자격요건 12줄. 연봉·복리후생·전형 칸 없음. 기술 칸 Kubernetes"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Sr. Director, Back-End Engineering (본문: Head of SRE)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8118859",
+   "kind": "posting",
+   "date": "2026-11-18",
+   "note": "같은 날 갱신된 짝 공고 — 회사 전체 신뢰성·자율 운영 비전, 등급별 신뢰성 요건 상속, AI 보조 장애 탐지·분류·원인 초안, 재해복구·전환·RPO/RTO·게임 데이·장애 주입, 관찰·테스트·신뢰성 정보 영역, RBD/RBO 를 객관적 인증 장치의 예로(약어 풀이 없음)"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Engineering · QA testing for microservices",
+   "url": "https://medium.com/coupang-engineering/qa-mock-system-8b50c201906d",
+   "kind": "company",
+   "date": "2019-12-17",
+   "note": "Eddie Ying — 모든 의존 서비스를 목으로 만드는 비용, API 게이트웨이를 지나는 응답을 일부만 고쳐 목 데이터를 넣는 방식. 본문은 자동 접속이 막혀 검색 요약으로 확인"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Engineering · Minimizing technical incidents during A/B testing at scale",
+   "url": "https://medium.com/coupang-engineering/minimizing-technical-incidents-during-a-b-testing-at-scale-9615c53fcf4f",
+   "kind": "company",
+   "date": "2022",
+   "note": "실험 코드 변경을 자동 코드 리뷰로 잡아 장애를 줄인 이야기. 본문은 자동 접속이 막혀 검색 요약으로 확인"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Improving the CI/CD pipeline for mobile app development",
+   "url": "https://medium.com/coupang-engineering/improving-the-ci-cd-pipeline-for-mobile-app-development-80912546a4fd",
+   "kind": "company",
+   "date": "2022",
+   "note": "사무 네트워크와 운영 환경을 나누라는 보안 정책과 유지 비용이 개편의 주된 계기. 본문은 자동 접속이 막혀 검색 요약으로 확인"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Integrating Coupang platform services to a microservice architecture",
+   "url": "https://medium.com/coupang-tech/행복을-찾기-위한-우리의-여정-a31fc2d5a572",
+   "kind": "company",
+   "date": "2018-05-25",
+   "note": "Vitamin 프로젝트 — 2013 MSA 전환, 공통 프레임워크·메시지 큐. 본문은 자동 접속이 막혀 검색 요약으로 확인(앞선 쿠팡 풀이들과 같은 근거)"
+  },
+  {
+   "n": 7,
+   "title": "바이라인네트워크 · 쿠팡, IT인프라 전체를 AWS 클라우드로 이전했다",
+   "url": "https://byline.network/2017/08/10-6",
+   "kind": "news",
+   "date": "2017-08",
+   "note": "인프라 100% AWS 이전, 하루 약 100번 배포"
+  },
+  {
+   "n": 8,
+   "title": "원티드 · [Coupang Pay] Senior Backend Engineer (계약직)",
+   "url": "https://www.wanted.co.kr/wd/382456",
+   "kind": "posting",
+   "note": "같은 그룹의 테스트 자동화(SDET) 공고 — Selenium·Appium·Playwright, 자동 테스트의 CI/CD 통합, API·E2E, 테스트 데이터 관리(앞선 쿠팡페이 풀이에서 확인)"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Careers · Why Coupang (문화와 복지제도)",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "쿠팡 전체 공통 복지 소개 — 금액·조건 없음"
+  },
+  {
+   "n": 10,
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company",
+   "note": "서울 사무소 — 이스트폴 타워(아차산로 412), 2호선 구의역"
+  },
+  {
+   "n": 11,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "쿠팡(주) 값, 직군 구분 없음(앞선 쿠팡 풀이들과 같은 값)"
+  },
+  {
+   "n": 12,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025년 전 직원 보수 중간값 33,831달러"
+  },
+  {
+   "n": 13,
+   "title": "원티드 · 쿠팡 회사 정보",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "date": "2026-09-28",
+   "note": "국민연금 기준 평균 연봉 58,563,884원 · 인원 11,053명(2026-09-28 갱신), 주소 송파대로 570. 2026-11-26 수집"
+  },
+  {
+   "n": 14,
+   "title": "원티드 · 쿠팡 공고의 복리후생 칸",
+   "url": "https://www.wanted.co.kr/wd/392902",
+   "kind": "posting",
+   "note": "쿠팡 원티드 공고 다섯 건(392902·394615·397713·375530·383669)의 복리후생 칸을 2026-11 에 모은 것. 공고마다 조금씩 다르다"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Testing for Reliability",
+   "url": "https://sre.google/sre-book/testing-reliability/",
+   "kind": "reference",
+   "note": "단위·통합·시스템 테스트(스모크·성능·회귀), 운영 중 테스트"
+  },
+  {
+   "n": 16,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "date": "2016-05-27",
+   "note": "John Micco — 불안정 테스트 정의(같은 코드에서 통과·실패), 테스트의 약 16%가 어느 정도 불안정, 격리·재실행"
+  },
+  {
+   "n": 17,
+   "title": "martinfowler.com · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference",
+   "note": "Ham Vocke — 단위 많이, E2E 적게, 계약 테스트"
+  },
+  {
+   "n": 18,
+   "title": "martinfowler.com · Consumer-Driven Contracts: A Service Evolution Pattern",
+   "url": "https://martinfowler.com/articles/consumerDrivenContracts.html",
+   "kind": "reference",
+   "note": "Ian Robinson — 쓰는 쪽이 기대를 계약으로"
+  },
+  {
+   "n": 19,
+   "title": "Principles of Chaos Engineering",
+   "url": "https://principlesofchaos.org/",
+   "kind": "reference",
+   "note": "정상 상태 가설, 실제 같은 사건, 운영에서, 자동·지속, 피해 범위 최소화"
+  },
+  {
+   "n": 20,
+   "title": "Istio · Fault Injection",
+   "url": "https://istio.io/latest/docs/tasks/traffic-management/fault-injection/",
+   "kind": "reference",
+   "note": "VirtualService 로 지연·중단(abort) 주입"
+  },
+  {
+   "n": 21,
+   "title": "AWS 백서 · Disaster recovery options in the cloud",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+   "kind": "reference",
+   "note": "백업 후 복원·파일럿 라이트·웜 스탠바이·멀티 사이트, RTO·RPO"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "일부에만 내보내고 대조군과 지표 비교"
+  },
+  {
+   "n": 23,
+   "title": "DORA · Software delivery performance metrics",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "kind": "reference",
+   "note": "변경 리드타임·배포 빈도·변경 실패율·복구 시간 등"
+  },
+  {
+   "n": 24,
+   "title": "CNCF · Platforms White Paper",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "kind": "reference",
+   "note": "제품으로서의 플랫폼, 셀프서비스, 채택·성과 재기"
+  },
+  {
+   "n": 25,
+   "title": "국가법령정보센터 · 개인정보 보호법",
+   "url": "https://www.law.go.kr/법령/개인정보보호법",
+   "kind": "reference",
+   "note": "제2조(가명처리·가명정보도 개인정보), 제28조의2(통계 작성·과학적 연구·공익적 기록보존 목적의 가명정보 처리)"
+  },
+  {
+   "n": 26,
+   "title": "바이라인네트워크 · 3370만건 고객정보 털린 쿠팡, 뭐가 문제였을까?",
+   "url": "https://byline.network/2025/12/1-1389/",
+   "kind": "news",
+   "date": "2025-12",
+   "note": "수사 결과 전 보도 기준"
+  },
+  {
+   "n": 27,
+   "title": "Testcontainers",
+   "url": "https://testcontainers.com/",
+   "kind": "reference",
+   "note": "테스트 동안만 DB·메시지 브로커 등을 컨테이너로 띄우는 라이브러리"
+  },
+  {
+   "n": 28,
+   "title": "WireMock · Documentation",
+   "url": "https://wiremock.org/docs/",
+   "kind": "reference",
+   "note": "API 가짜 서버, 녹화·재생, 지연·잘못된 응답 흉내"
+  },
+  {
+   "n": 29,
+   "title": "Grafana k6 · Thresholds",
+   "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+   "kind": "reference",
+   "note": "합격 기준(예: p95 응답 시간), 어기면 실패 종료"
+  },
+  {
+   "n": 30,
+   "title": "Alshahwan 외 · Automated Unit Test Improvement using Large Language Models at Meta (FSE 2024)",
+   "url": "https://arxiv.org/abs/2402.09171",
+   "kind": "reference",
+   "date": "2024-02",
+   "note": "TestGen-LLM — Instagram 평가 빌드 75%·안정 통과 57%·커버리지 증가 25%, 테스트 행사에서 적용 클래스 11.5% 개선·추천 73% 채택"
+  },
+  {
+   "n": 31,
+   "title": "InfoQ · Lyft의 테스트 확장 — 공용 스테이징의 요청 단위 격리",
+   "url": "https://www.infoq.com/news/2022/03/scaling-testing-acceptance-lyft/",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "Lyft 블로그 연재를 옮긴 기사 — 개발자별 환경(Onebox) 대신 공용 스테이징에서 요청 표시로 새 버전에 보내는 staging overrides(Envoy)"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "남 탓 없는 사후 분석, 재발 방지 조치"
+  },
+  {
+   "n": 33,
+   "title": "Will Larson · Sizing engineering teams",
+   "url": "https://lethain.com/sizing-engineering-teams/",
+   "kind": "reference",
+   "note": "관리자 1명당 6~8명"
+  },
+  {
+   "n": 34,
+   "title": "Team Topologies (Matthew Skelton · Manuel Pais)",
+   "url": "https://teamtopologies.com/book",
+   "kind": "reference",
+   "note": "팀 네 종류·상호작용 세 방식, 플랫폼 팀"
+  },
+  {
+   "n": 35,
+   "title": "Software Engineering at Google (Winters·Manshreck·Wright, 무료 온라인판)",
+   "url": "https://abseil.io/resources/swe-book",
+   "kind": "reference",
+   "note": "테스트 장 — 테스트 크기(small·medium·large), 개발자가 쓰는 테스트, 커버리지의 한계, '좋아했다면 테스트를 달았어야지' 규칙"
+  },
+  {
+   "n": 36,
+   "title": "OpenTelemetry · Traces",
+   "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+   "kind": "reference",
+   "note": "스팬·추적 정보 전파"
+  },
+  {
+   "n": 37,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "서비스 수준 목표와 오류 예산"
+  },
+  {
+   "n": 38,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference",
+   "note": "재시도 증폭·여러 층 재시도, 시간 제한·재시도 한도"
+  },
+  {
+   "n": 39,
+   "title": "Wikipedia · Little's law",
+   "url": "https://en.wikipedia.org/wiki/Little%27s_law",
+   "kind": "reference",
+   "note": "평균 동시 수 = 도착률 × 평균 머무는 시간"
+  },
+  {
+   "n": 40,
+   "title": "Coupang Careers · Director of Backend Engineering (Mountain View · Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8386063",
+   "kind": "posting",
+   "note": "같은 인프라 계열의 미국 디렉터 공고 — 기본급 연 159,000~324,000달러, 보너스 기본급의 0~20%(앞선 풀이에서 확인)"
+  }
+ ],
+ "caveat": "공고 제목은 'Sr. Director, Back-End Engineering'이고 본문 첫 줄이 'Sr. Director, TestOps'입니다 — 쿠팡은 같은 제목으로 여러 디렉터 자리(같은 날의 Head of SRE 등)를 올렸습니다. Unified Staging·Global CD·Application Registry·RBD/RBO·Tier 기준은 공고에 풀이가 없어 이름으로 짐작한 부분은 {추론} 으로 표시했습니다. 쿠팡 TestOps 조직의 기술 글·발표 영상은 찾지 못했고(받은 영상 없음), 쿠팡 엔지니어링 블로그 글 세 편은 자동 접속이 막혀 검색 요약으로만 확인했습니다. 구조는 구글·Meta·Lyft·CNCF 의 공개 자료로 '보통 이런 것'을 보였습니다. 연봉은 이 자리 금액이 아니라 회사 전체 값입니다.",
+ "resources": [
+  {
+   "id": "swe-book-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 개앞맵시(이복연) 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "why": "구글이 테스트를 개발자의 일로 만들고 테스트 인프라로 받친 과정. 비전·문화·표준 줄(테스트 크기·커버리지)의 한국어 교과서."
+  },
+  {
+   "id": "swe-book",
+   "title": "Software Engineering at Google (무료 온라인판)",
+   "by": "Titus Winters · Tom Manshreck · Hyrum Wright · O'Reilly",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book",
+   "why": "11~14장(테스트·단위 테스트·대역·큰 테스트)만 먼저. 실행 조율·표준·불안정 테스트 줄의 원문."
+  },
+  {
+   "id": "sre-test",
+   "title": "Testing for Reliability (Google SRE Book 17장)",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/testing-reliability/",
+   "why": "신뢰성 관점의 테스트 종류와 운영 중 테스트. TestOps 전략·통합 테스트 줄의 바탕."
+  },
+  {
+   "id": "sre-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+   "why": "오류 예산·사후 분석·연쇄 장애. 운영 신호로 테스트를 고르는 줄과 관찰·AIOps 정렬 줄."
+  },
+  {
+   "id": "test-pyramid",
+   "title": "The Practical Test Pyramid",
+   "by": "Ham Vocke · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "why": "층마다 테스트를 몇 개 둘지의 원칙. UI·API·E2E 자동화 줄과 연합형 플랫폼 줄."
+  },
+  {
+   "id": "cdc",
+   "title": "Consumer-Driven Contracts: A Service Evolution Pattern",
+   "by": "Ian Robinson · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://martinfowler.com/articles/consumerDrivenContracts.html",
+   "why": "서비스 사이 API 약속을 테스트로 지키는 법. 분산 시스템 테스트 자동화 자격요건."
+  },
+  {
+   "id": "flaky-blog",
+   "title": "Flaky Tests at Google and How We Mitigate Them",
+   "by": "John Micco · Google Testing Blog · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "why": "불안정 테스트의 정의·규모·격리. 지표·관문·줄이기 세 줄에 바로 쓰인다."
+  },
+  {
+   "id": "lyft-overrides",
+   "title": "InfoQ · Lyft 의 공용 스테이징 요청 단위 격리 기사",
+   "by": "InfoQ · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.infoq.com/news/2022/03/scaling-testing-acceptance-lyft/",
+   "why": "공용 스테이징을 여러 팀이 깨뜨리지 않고 쓰는 실제 사례. Unified Staging 두 줄."
+  },
+  {
+   "id": "testcontainers",
+   "title": "Testcontainers",
+   "by": "Testcontainers 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://testcontainers.com/",
+   "why": "진짜 DB·큐를 테스트 동안만 띄우는 법. 통합 테스트 줄과 반복 가능한 환경 줄."
+  },
+  {
+   "id": "wiremock",
+   "title": "WireMock Documentation",
+   "by": "WireMock 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://wiremock.org/docs/",
+   "why": "가짜 서버로 지연·오류를 흉내 내는 서비스 가상화. 목·시뮬레이터 줄."
+  },
+  {
+   "id": "chaos-principles",
+   "title": "Principles of Chaos Engineering",
+   "by": "principlesofchaos.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://principlesofchaos.org/",
+   "why": "카오스 실험의 다섯 원칙 한 장. 회복력 검증 줄의 출발점."
+  },
+  {
+   "id": "chaos-book",
+   "title": "Chaos Engineering: System Resiliency in Practice",
+   "by": "Casey Rosenthal · Nora Jones · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/chaos-engineering/9781492043850/",
+   "why": "카오스 실험을 조직의 정기 프로그램으로 만드는 법. 장애 주입 자격요건의 '팀' 수준."
+  },
+  {
+   "id": "istio-fault",
+   "title": "Istio · Fault Injection",
+   "by": "Istio 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://istio.io/latest/docs/tasks/traffic-management/fault-injection/",
+   "why": "설정 몇 줄로 지연·오류를 넣어 보는 실습. 서비스 메시·장애 주입 자격요건."
+  },
+  {
+   "id": "k6",
+   "title": "Grafana k6 · Thresholds",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+   "why": "부하 테스트에 합격 기준을 걸어 파이프라인 관문으로 쓰는 법. 부하 테스트 줄."
+  },
+  {
+   "id": "aws-dr",
+   "title": "Disaster Recovery of Workloads on AWS",
+   "by": "AWS 백서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html",
+   "why": "재해복구 네 방식의 비용·복구 시간. DR 검증 줄과 자격요건."
+  },
+  {
+   "id": "canary-wb",
+   "title": "Canarying Releases (Google SRE Workbook 16장)",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "배포 직후 새 버전과 옛 버전을 지표로 비교하는 법. 관문·배포 판단·CI/CD 연결 줄."
+  },
+  {
+   "id": "otel",
+   "title": "OpenTelemetry · Traces",
+   "by": "OpenTelemetry 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+   "why": "테스트 요청과 운영 요청을 같은 추적으로 잇는 바탕. 관찰 연결·AIOps 정렬 줄."
+  },
+  {
+   "id": "pipa",
+   "title": "개인정보 보호법",
+   "by": "국가법령정보센터",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.law.go.kr/법령/개인정보보호법",
+   "why": "제2조·제28조의2 만 먼저 — 가명정보가 무엇이고 어디까지 쓸 수 있나. 테스트 데이터 줄."
+  },
+  {
+   "id": "testgen-llm",
+   "title": "Automated Unit Test Improvement using Large Language Models at Meta",
+   "by": "Alshahwan 외 · FSE 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2402.09171",
+   "why": "AI 가 만든 테스트를 거르는 단계와 실제 채택률. AI 보조 테스트 묶음 전체."
+  },
+  {
+   "id": "dora",
+   "title": "DORA's software delivery performance metrics",
+   "by": "DORA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "why": "배포 속도와 안정성을 함께 재는 지표. 지표·성과 줄."
+  },
+  {
+   "id": "cncf-platforms",
+   "title": "CNCF Platforms White Paper",
+   "by": "CNCF TAG App Delivery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "why": "플랫폼을 제품으로 — 셀프서비스·채택·성과. 비전·채택·셀프서비스 줄."
+  },
+  {
+   "id": "platform-eng-ko",
+   "title": "플랫폼 엔지니어링",
+   "by": "카미유 푸르니에 외 · 류광 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000011262003",
+   "why": "사내 플랫폼 조직을 꾸리고 쓰게 만드는 법. 채택·분기 목표·여러 조직 설득 줄."
+  },
+  {
+   "id": "team-topologies",
+   "title": "Team Topologies",
+   "by": "Matthew Skelton · Manuel Pais · IT Revolution",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://teamtopologies.com/book",
+   "why": "플랫폼 팀과 다른 팀의 관계를 설계하는 말. 연합형 플랫폼·조직 설계 줄."
+  },
+  {
+   "id": "manager-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "why": "팀장에서 관리자의 관리자까지 단계별로. 관리자 리드 5년 자격요건과 조직 줄."
+  },
+  {
+   "id": "book-practical-testing",
+   "title": "Practical Testing: 실용적인 테스트 가이드 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/practical-testing",
+   "why": "실제로 돌린 테스트 결과로 단위·통합 테스트를 손에 익힌다. 아래 팀 자리에 지원할 개발자의 첫걸음."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "공고 기술 칸의 유일한 이름. 공용 스테이징·장애 주입 실습의 바닥."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "테스트 층과 불안정 테스트",
+   "time": "2주",
+   "goal": "단위·통합·E2E 를 어느 층에 몇 개 둘지 설명하고, 불안정 테스트를 숫자로 가려낼 수 있다.",
+   "resources": [
+    "book-practical-testing",
+    "test-pyramid",
+    "flaky-blog",
+    "swe-book"
+   ],
+   "task": "가상의 주문 API 에 단위·통합·E2E 테스트를 각각 만들고, 일부러 시간·순서에 기대는 테스트를 하나 넣는다. CI 에서 같은 커밋을 20번 돌려 통과·실패 기록으로 불안정 테스트를 찾아 격리 목록을 만든다."
+  },
+  {
+   "title": "진짜 의존성과 가짜 서비스",
+   "time": "2주",
+   "goal": "진짜 DB·큐로 통합 테스트를 돌리고, 바깥 API 는 가짜 서버·계약 테스트로 바꿀 수 있다.",
+   "resources": [
+    "testcontainers",
+    "wiremock",
+    "cdc"
+   ],
+   "task": "주문 API 에 Testcontainers 로 진짜 DB 를 붙이고, 가상 결제사 API 를 WireMock 으로 흉내 내 '느림·500 오류·이상한 응답' 세 경우를 테스트한다. 쓰는 쪽 계약 파일 하나를 만들어 결제 쪽이 바뀌면 깨지게 한다."
+  },
+  {
+   "title": "공용 스테이징과 테스트 데이터",
+   "time": "2~3주",
+   "goal": "여러 팀이 같은 스테이징을 쓰면서도 서로의 테스트를 깨뜨리지 않는 구조와, 법을 지키는 테스트 데이터를 설명할 수 있다.",
+   "resources": [
+    "book-k8s",
+    "lyft-overrides",
+    "pipa"
+   ],
+   "task": "로컬 쿠버네티스에 서비스 셋을 올리고, 요청 헤더가 있으면 한 서비스만 새 버전으로 보내는 라우팅을 만든다. 가상 고객 데이터 1,000줄을 가리기·가명화로 바꿔 넣고, 같은 고객의 주문이 이어져 있는지 확인한다."
+  },
+  {
+   "title": "장애 주입·부하·재해복구 검증",
+   "time": "2~3주",
+   "goal": "장애 주입·부하 테스트·전환 훈련을 자동으로 돌리고 결과를 배포 관문의 증거로 남길 수 있다.",
+   "resources": [
+    "chaos-principles",
+    "istio-fault",
+    "k6",
+    "aws-dr",
+    "chaos-book"
+   ],
+   "task": "3단계 환경에서 한 서비스에 2초 지연을 주입하고 재시도 설정에 따라 맨 아래 서비스 요청이 몇 배로 느는지 잰다. k6 로 p95 기준을 건 부하 테스트를 파이프라인에 넣고, DB 전환 훈련의 시각 기록으로 RTO 를 계산한다."
+  },
+  {
+   "title": "관문·지표·AI 보조를 하나의 플랫폼으로",
+   "time": "계속",
+   "goal": "등급별 관문, 품질 지표, AI 가 만든 테스트의 거름망을 한 흐름으로 설계하고 채택을 숫자로 잴 수 있다.",
+   "resources": [
+    "canary-wb",
+    "dora",
+    "testgen-llm",
+    "cncf-platforms",
+    "team-topologies",
+    "swe-book-ko"
+   ],
+   "task": "1~4단계 결과를 '테스트 결과 저장 → 품질 신호 → 등급별 관문' 한 장의 설계 문서로 묶는다. LLM 으로 테스트 20개를 만들게 해 빌드·5회 안정 통과·커버리지 증가 거름망을 통과한 수를 세고, 가상 팀 셋이 옮겨 오는 분기 로드맵을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다. 쿠팡(주) 국민연금 기준 평균은 **약 5,856만원**, 집계 초봉은 약 3,531만원 — 물류·현장 인력이 섞인 회사 전체 값이라 **시니어 디렉터 연봉과는 거리가 멀다**. 같은 계열 미국 디렉터 공고는 기본급 15만 9천~32만 4천 달러다",
+  "rows": [
+   {
+    "label": "쿠팡(주) 직원 평균 (국민연금 기준)",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "공공데이터 집계(국민연금) · 2026-09",
+    "note": "원티드 회사 정보의 평균 연봉 58,563,884원, 가입 인원 11,053명(2026-09-28 갱신). 국민연금은 소득 상한이 있어 고연봉자가 많을수록 실제보다 낮게 나온다 [13]"
+   },
+   {
+    "label": "쿠팡(주) 신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값, 직군 구분 없음 [11]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값 [12]"
+   },
+   {
+    "label": "같은 계열 미국 디렉터 공고 기본급 (비교)",
+    "value": "연 $159,000 ~ $324,000",
+    "basis": "공고 · 2026년 (미국)",
+    "peer": true,
+    "note": "인프라 계열 Director of Backend Engineering(마운틴뷰·시애틀). 미국 생활비 기준 범위이고 보너스는 기본급의 0~20%. 한국 시니어 디렉터 금액과 같지 않다 [40]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc. 의 자회사라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 위 한국 값은 모두 경력·직군이 섞인 회사 전체 값이고 평균은 초봉이 아니다. 이 공고에는 전형 단계도 적혀 있지 않아 금액은 최종 단계 처우 협의에서 정해질 것으로 보인다 [1] {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무",
+    "detail": "주 5일 유연근무제, 라이프스타일에 따른 자율 책임근무"
+   },
+   {
+    "name": "교육",
+    "detail": "외국어·업무 스킬 교육 지원(공고에 따라 '무제한'), 사내 기술 공유 스터디"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+   },
+   {
+    "name": "식사·휴게",
+    "detail": "무료 조식·석식, 한강뷰 카페테리아, 음료 자판기(300~500원)"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없는 연차 사용"
+   },
+   {
+    "name": "쇼핑 캐시백",
+    "detail": "쿠팡 구매 금액의 5% (연간 구매액 기준 최대 400만원)"
+   },
+   {
+    "name": "장비",
+    "detail": "최신 맥북·최신 장비 지원"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조 휴가"
+   },
+   {
+    "name": "동호회·휴양",
+    "detail": "사내 동호회와 동호회비 지원, 임직원가 휴양 콘도"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 목록은 쿠팡 원티드 공고 다섯 건의 복리후생 칸을 2026-11 에 모은 것으로, 공고마다 문구·금액이 조금씩 다르다 [14]. 쿠팡 채용 사이트 'Why Coupang'도 유연근무·단체 보험·교육·카페테리아를 회사 공통으로 소개한다 [9]. 디렉터 자리에 그대로 적용되는지는 처우 안내 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 서울 사무소 (이스트폴 타워)",
+  "address": "서울특별시 광진구 아차산로 412",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 [10]",
+  "note": "공고 근무지는 'Seoul, South Korea' 뿐이다 [1]. 쿠팡 채용 사이트의 서울 안내는 이스트폴 타워(아차산로 412)를 대표 사무소로 든다 [10]. 원티드 회사 정보의 주소는 송파대로 570 이다 [13]. 이 자리가 어느 건물인지는 공고에 없어 대표 사무소를 적었다 {추론}."
+ }
+}
