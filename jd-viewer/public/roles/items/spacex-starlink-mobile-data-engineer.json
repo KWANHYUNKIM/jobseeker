@@ -1,0 +1,952 @@
+{
+ "id": "spacex-starlink-mobile-data-engineer",
+ "company": "SpaceX",
+ "role": "데이터 엔지니어 — 스타링크 모바일",
+ "team": "Starlink Mobile",
+ "jobs": [
+  "ats-greenhouse:spacex:8694609002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "위성이 일반 LTE 휴대폰에 바로 문자·음성·데이터를 보내는 **스타링크 모바일** 망이 잘 크고 있는지, 사용자 앱이 잘 돌아가는지를 **숫자로 재는 데이터 시스템과 도구**를 만드는 자리입니다.[1]",
+  "env": "망 운영자·엔지니어링 리더·네트워크 엔지니어, 그리고 바깥의 큰 협력사(앱·콘텐츠 회사)와 같이 일합니다.[1] 위성 쪽 대역폭이 좁아 앱이 따로 최적화돼야 하는 망입니다.[5][8] 근무지는 미국 워싱턴주 레드먼드이고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][15]",
+  "oneline": "위성 휴대폰망의 **지표·이상 탐지·앱 문제 조사**를 맡는 데이터 엔지니어. 신입(경력 1년, 인턴 포함)도 받습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and maintain mission-critical infrastructure, tools, processes, and custom software to objectively assess growth areas for the Starlink Mobile program",
+   "short": "스타링크 모바일이 어디서 크고 어디서 막히는지 숫자로 판단하게 해 주는 시스템·도구를 만들고 지키는 일.",
+   "why": "공고는 이 자리가 스타링크 모바일의 핵심 측면이 얼마나 잘 커지는지, 망 자체가 수백만 사용자에게 얼마나 잘 쓰이는지 평가하는 전략·지표·도구를 맡는다고 적었습니다.[1] SpaceX 는 수백 기의 위성을 빠르게 올려 모바일 망을 키우겠다고 적었고[1], 2026년 2월에는 차세대 위성으로 사용자당 최대 150Mbps 를 목표로 밝혔습니다(지금은 문자·긴급 위주의 약 4Mbps 라고 기사가 전합니다).[5] 2025년 9월에는 휴대폰용 주파수를 약 170억 달러에 사기로 했습니다.[6]",
+   "actually": {
+    "intro": "'성장 영역을 객관적으로 본다'는 것은 보통 아래 숫자를 매일 같은 기준으로 내는 일입니다. {추론}",
+    "items": [
+     "**쓰는 사람** — 나라·협력 통신사별 하루 접속 단말 수, 문자·음성·데이터 사용량. {추론}",
+     "**품질** — 연결 성공률, 앱 요청 지연(중앙값·p99), 실패율. 구글 SRE 책은 지연·트래픽·오류·포화를 '네 가지 기본 신호'로 꼽는다.[19]",
+     "**용량** — 위성 한 기·한 빔이 감당하는 사용자 수와 붐비는 시간대. {추론}",
+     "**바뀐 것의 효과** — 위성 소프트웨어·설정을 바꾼 전후 지표 비교. {추론}"
+    ]
+   },
+   "how_far": "어떤 지표가 '성장'인지는 프로그램 리더들과 같이 정하고, 이 자리는 그 숫자를 매일 틀리지 않고 자동으로 나오게 하는 데까지 책임집니다.[1] {추론}",
+   "study": [
+    "fde-kr",
+    "sre-monitoring"
+   ],
+   "refs": [
+    1,
+    5,
+    6,
+    19
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate the aggregation of metrics and detection of widespread application issues across Starlink Mobile",
+   "short": "지표를 자동으로 모으고, 여러 사용자에게 한꺼번에 생긴 앱 문제를 자동으로 찾아내는 일.",
+   "why": "T-Mobile 의 스타링크 위성 서비스는 2025년 10월부터 구글 지도·WhatsApp·X·AccuWeather 같은 앱 14개를 위성 데이터로 쓰게 했습니다.[7] 위성 망은 대역폭이 좁아 안드로이드는 앱이 따로 '위성 최적화'를 선언해야 그 망을 쓰게 합니다.[8] 그러니 앱마다 위성에서 따로 깨질 수 있고, 사람이 하나씩 보기 전에 자동으로 잡아야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**모으기** — 단말·망 장비 기록에서 앱(도메인)별 요청 수·실패 수·지연을 5분·1시간·하루 단위로 묶는다. {추론}",
+     "**'넓게 퍼진' 문제 가르기** — 사용자 한 명의 실패가 아니라 여러 나라·여러 위성에서 같은 앱이 같이 나빠진 것만 경보로 올린다. {추론}",
+     "**기준선** — 그 앱의 지난 며칠 값과 견준다. 평균 대신 중앙값과 MAD(중앙값에서 얼마나 떨어졌나의 중앙값)를 쓰면 튀는 날 하나에 기준이 흔들리지 않는다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "앱별 실패율이 평소보다 튀었나 (직접 돌린 출력)",
+     "body": "지난 7일의 중앙값과 MAD 로 오늘 값을 점수로 바꿉니다. 1.4826 은 MAD 를 표준편차와 같은 눈금으로 맞추는 상수입니다.[21] 숫자는 가짜이고 기준 5 는 설명용입니다.",
+     "lang": "python",
+     "code": "import statistics\nhist = {\"maps\": [2.1, 2.3, 1.9, 2.2, 2.0, 2.4, 2.1],\n        \"whatsapp\": [3.0, 3.2, 2.9, 3.1, 3.3, 3.0, 3.1],\n        \"weather\": [1.0, 1.1, 0.9, 1.2, 1.0, 1.1, 1.0]}\ntoday = {\"maps\": 2.2, \"whatsapp\": 9.8, \"weather\": 1.1}\nfor app, xs in hist.items():\n    med = statistics.median(xs)\n    mad = statistics.median(abs(x - med) for x in xs) or 0.05\n    score = (today[app] - med) / (1.4826 * mad)\n    flag = \"ALERT\" if score > 5 else \"ok\"\n    print(f\"{app:9s} today={today[app]:4.1f}% median={med:.1f}% score={score:6.1f} {flag}\")\n# maps      today= 2.2% median=2.1% score=   0.7 ok\n# whatsapp  today= 9.8% median=3.1% score=  45.2 ALERT\n# weather   today= 1.1% median=1.0% score=   0.7 ok"
+    }
+   ],
+   "how_far": "경보가 너무 많으면 아무도 안 봅니다 — 사람이 매번 확인할 가치가 있는 것만 울리게 기준을 다듬는 것까지가 이 일입니다.[19]",
+   "study": [
+    "sre-monitoring",
+    "android-sat"
+   ],
+   "refs": [
+    7,
+    8,
+    19,
+    21
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish and maintain relationships with key third-party application/content owners",
+   "short": "위성에서 잘 돌아야 하는 주요 앱·콘텐츠 회사와 연락 창구를 만들고 이어 가는 일.",
+   "why": "공고는 바깥의 큰 협력사 담당자와도 같이 일한다고 적었습니다.[1] 위성 데이터로 쓸 수 있는 앱은 앱 회사가 직접 손봐야 늘어납니다 — 안드로이드에서는 앱이 설정 파일에 위성 최적화 표시를 넣어야 하고, 넣은 앱만 설정 화면의 '위성 지원 앱' 목록에 나옵니다.[8] T-Mobile 도 앱을 최신으로 업데이트해야 한다고 안내합니다.[7]",
+   "actually": {
+    "items": [
+     "앱 회사에 '위성에서 당신 앱의 실패율·지연이 이렇다'는 숫자를 정리해 보낸다. {추론}",
+     "안드로이드 지침대로 앱이 대역폭 제한 상태를 감지하고, 짧게 몰아 보내고 오래 쉬는 방식으로 바꿨는지 같이 확인한다.[8]",
+     "앱이 새 버전을 내면 전후 지표를 비교해 돌려준다. {추론}"
+    ]
+   },
+   "how_far": "계약·사업 협상은 사업 담당이 하고, 이 자리는 앱 회사 개발자와 숫자로 이야기하는 기술 창구 쪽입니다. {추론}",
+   "study": [
+    "android-sat"
+   ],
+   "refs": [
+    1,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead technical investigations about chronic application-level issues",
+   "short": "계속 되풀이되는 앱 쪽 문제를 앞장서서 원인까지 파고드는 일.",
+   "why": "'만성' 문제는 경보 한 번으로 끝나지 않고 오래 남는 문제입니다. 위성 망은 지상망보다 대역폭이 작고 지연이 커서, 지상에서는 멀쩡한 앱이 위성에서는 시간 초과로 실패할 수 있습니다.[8] {추론}",
+   "actually": {
+    "items": [
+     "**좁히기** — 특정 앱만인가, 특정 나라·통신사·단말 모델만인가, 특정 시간대만인가로 나눠 본다. {추론}",
+     "**이어 보기** — 실패한 세션 시각에 그 단말이 어느 위성·어떤 신호 상태였는지 다른 기록과 붙인다(아래 '여러 출처 합치기' 줄과 같은 기술). {추론}",
+     "**재현** — 대역폭을 위성 수준으로 좁힌 시험 단말에서 그 앱을 돌려 본다. 안드로이드는 앱이 쓸 수 있는 링크 대역폭 값을 알려 준다.[9] {추론}",
+     "**정리** — 원인·영향 범위·고칠 곳(우리 망인지 앱인지)을 한 문서로. {추론}"
+    ]
+   },
+   "how_far": "'이끈다'는 혼자 다 고친다는 뜻이 아니라, 조사를 시작하고 관련 팀(망·위성·앱 회사)을 모아 결론까지 끌고 가는 사람이라는 뜻입니다. {추론}",
+   "refs": [
+    8,
+    9
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build ground-based software systems that ingest, transform, and store data",
+   "short": "위성·망에서 내려온 데이터를 지상에서 받아(수집) 다듬고(변환) 쌓는(저장) 소프트웨어를 만드는 일.",
+   "why": "SpaceX 소프트웨어 팀은 2021년에 스타링크용 텔레메트리(장비가 스스로 보내는 상태 기록) 저장소를 .NET 5·Kafka·HBase·HDFS·Docker·Kubernetes 로 새로 만들었다고 소개했습니다.[4] 같은 레드먼드의 지상망 데이터 엔지니어 공고도 데이터 수집·전달 시스템을 늘어나는 규모에 맞게 고치는 일을 적었습니다.[3]",
+   "actually": {
+    "intro": "수집·변환·저장은 데이터 엔지니어링의 기본 흐름입니다.[22]",
+    "items": [
+     "**수집** — 장비·서버가 보내는 기록을 메시지 큐(Kafka 같은 것)로 받는다.[4]",
+     "**변환** — 시각을 UTC 로 맞추고, 깨진 줄을 버리고, 단말 번호 같은 개인 식별값을 가린다. {추론}",
+     "**저장** — 분석용으로는 열(column) 단위 파일(Parquet)에, 빨리 찾아야 하는 것은 키-값 저장소에.[4][10]",
+     "**규모** — SpaceX 는 이 저장소를 옆으로 늘릴 수 있게(서버를 더 붙여) 설계하고, 꼭 필요한 데이터만 남기려 한다고 했다.[4]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "위성 휴대폰 데이터가 지표가 되기까지 (일반적인 흐름)",
+     "steps": [
+      "위성·지상국 · 망 장비가 연결·트래픽 기록을 만든다",
+      "수집 · 메시지 큐로 받아 잃지 않게 쌓는다",
+      "변환 · 시각 맞추기·정제·개인정보 가리기",
+      "저장 · Parquet 같은 열 형식 파일로 날짜별 저장",
+      "집계 · 앱·나라·시간별 지표 표",
+      "활용 · 대시보드·경보·조사"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "study": [
+    "fde-kr",
+    "ddia",
+    "spacex-sw-blog"
+   ],
+   "refs": [
+    3,
+    4,
+    10,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply data analytics, models, and techniques to data products created by space vehicles",
+   "short": "위성이 만들어 내려보내는 데이터에 분석·모델을 적용해 쓸모 있는 답을 뽑는 일.",
+   "why": "스타링크 모바일 위성은 하늘의 휴대폰 기지국 역할을 하는 위상 배열 안테나를 싣습니다.[2] 같은 프로그램의 안테나 엔지니어 공고도 현장에서 모은 무선 성능 데이터를 분석해 성능을 높이는 일을 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "위성·빔별로 연결된 단말 수와 신호 품질 분포를 낸다. {추론}",
+     "위성의 고도각(단말에서 본 위성 높이)에 따라 성공률이 어떻게 바뀌는지 본다. {추론}",
+     "시간에 따른 추세를 모델로 그려 다음 주 붐빌 곳을 예측한다. {추론}"
+    ]
+   },
+   "how_far": "무선 신호 자체의 물리는 RF·안테나 엔지니어가 맡고, 이 자리는 그들이 쓸 수 있게 데이터를 정리하고 분석 결과를 내는 쪽입니다.[2] {추론}",
+   "study": [
+    "handson-ml"
+   ],
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create catalogs of data and tools that can be used by you and other teams to perform analytics",
+   "short": "어떤 데이터가 어디에 있고 무슨 뜻인지 정리한 목록(데이터 카탈로그)과 분석 도구를 만들어 다른 팀도 쓰게 하는 일.",
+   "why": "공고는 운영자·엔지니어링 리더·네트워크 엔지니어 등 여러 팀과 일한다고 적었습니다.[1] 팀마다 같은 데이터를 다르게 해석하면 숫자가 어긋나므로, 표의 뜻·주인·갱신 주기를 한곳에 적어 둡니다. {추론}",
+   "actually": {
+    "items": [
+     "**카탈로그** — 표마다 설명, 열의 뜻·단위, 주인, 갱신 주기, 어디서 왔는지(계보). DataHub 같은 오픈소스가 이런 메타데이터를 모아 검색하게 해 준다.[23]",
+     "**도구** — 자주 묻는 질문(이 나라 이 앱 실패율)을 버튼 하나로 뽑는 노트북·대시보드. {추론}"
+    ]
+   },
+   "study": [
+    "fde-kr"
+   ],
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Fuse data from multiple sources to create usable information",
+   "short": "망 기록·위성 상태·앱 지표처럼 따로 있는 데이터를 시각과 키로 이어 붙여 하나의 답을 만드는 일.",
+   "why": "앱 실패 하나를 설명하려면 단말 세션 기록, 그 순간의 위성 상태, 협력 통신사 데이터가 같이 필요합니다. {추론} 공고는 내부 팀과 바깥 협력사 모두와 일한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**시각으로 잇기** — 두 기록의 시각이 딱 맞지 않으니 '그 시각 직전의 값'을 붙인다(as-of join). {추론}",
+     "**키 맞추기** — 협력 통신사와 우리 쪽의 단말·셀 식별값을 같은 기준으로 바꾼다. {추론}",
+     "**시간대·시계 차이** — 장비마다 시계가 조금씩 달라 모두 UTC 로 맞춘다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "세션 기록에 그 순간 위성 고도각 붙이기 (직접 돌린 출력)",
+     "body": "고도각 기록은 30초마다, 세션은 아무 때나 옵니다. 세션 시각 직전의 고도각을 이진 탐색으로 찾습니다. 숫자는 가짜입니다.",
+     "lang": "python",
+     "code": "import bisect\nelev = [(0, 18), (30, 35), (60, 52), (90, 40), (120, 22)]  # (초, 고도각)\nsessions = [(14, False), (41, True), (66, True), (95, True), (125, False)]\nts = [e[0] for e in elev]\nfor t, ok in sessions:\n    i = bisect.bisect_right(ts, t) - 1   # 그 시각 직전의 고도각\n    print(f\"t={t:3d}s elev={elev[i][1]:2d}deg ok={ok}\")\n# t= 14s elev=18deg ok=False\n# t= 41s elev=35deg ok=True\n# t= 66s elev=52deg ok=True\n# t= 95s elev=40deg ok=True\n# t=125s elev=22deg ok=False"
+    }
+   ],
+   "study": [
+    "ddia"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, data science, physics, mathematics, or a STEM discipline",
+   "short": "컴퓨터·데이터·물리·수학 등 이공계 학사.",
+   "why": "공고가 전공을 넓게 열어 두었습니다.[1] 위성·무선 데이터를 다루니 물리·수학 전공도 들어갑니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of data/software engineering experience (internship experience is applicable)",
+   "short": "데이터·소프트웨어 개발 경험 1년 이상 — 인턴 경험도 친다.",
+   "why": "공고가 인턴 경험도 인정한다고 적었습니다.[1] 연봉도 1단계·2단계 두 구간을 적어, 신입에 가까운 사람도 뽑는 자리로 읽힙니다.[1] {추론}",
+   "how_far": "인턴·연구실에서 데이터 파이프라인이나 분석 도구를 만들어 본 것을 무엇을, 얼마나 큰 데이터로, 어떻게 했는지로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in analytics, data science, or machine learning",
+   "short": "데이터 분석·데이터 과학·머신러닝 중 하나를 해 본 경험.",
+   "why": "업무에 지표 평가·이상 탐지·모델 적용이 같이 있습니다.[1] 파이프라인만 만드는 엔지니어가 아니라 그 데이터로 결론까지 내는 사람을 찾는 셈입니다. {추론}",
+   "study": [
+    "handson-ml"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 할 수 있어야 한다.",
+   "why": "공고의 추가 요건에 그대로 있습니다.[1] 위성을 빠르게 올리며 망을 키우는 시기라 장애·출시 일정에 맞춰야 할 때가 있습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[15] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[18] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    15,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience handling large (TB+) datasets",
+   "short": "테라바이트(TB) 넘는 데이터를 다뤄 본 경험 — 노트북 메모리에 안 들어가는 크기.",
+   "why": "공고는 망이 수백만 사용자를 상대한다고 적었습니다.[1] 사용자마다 하루에도 여러 번 연결 기록이 생기니 금방 TB 단위가 됩니다. {추론} SpaceX 는 스타링크 텔레메트리 저장소를 서버를 더 붙여 늘리는 방식으로 설계했다고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "필요한 날짜·열만 읽는다 — 날짜로 폴더를 나누고(파티션) 열 형식 파일을 쓰면 안 읽는 부분을 건너뛴다.[10]",
+     "한 대에 안 들어가면 여러 대에 나눠 계산한다(Spark 등).[13]",
+     "전체를 다 보기 전에 표본으로 쿼리를 먼저 맞춘다. {추론}"
+    ]
+   },
+   "how_far": "TB 를 직접 다뤄 본 적이 없다면, 공개 대용량 데이터로 '파티션 나누기 → 필요한 열만 읽기 → 분산 집계'를 해 본 기록이 근거가 됩니다. {추론}",
+   "study": [
+    "ddia",
+    "spark-doc"
+   ],
+   "refs": [
+    1,
+    4,
+    10,
+    13
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using SQL,",
+   "short": "SQL 로 데이터를 묶고 거르고 백분위를 낼 줄 아는 것.",
+   "why": "지표 집계 대부분이 SQL 로 이뤄집니다. 우대사항의 Presto·Snowflake·Spark 모두 SQL 로 질의합니다.[13][24] {추론}",
+   "level": {
+    "basic": "GROUP BY·JOIN·WHERE 로 앱별·나라별 건수와 실패율을 낸다.",
+    "work": "윈도 함수(ROW_NUMBER·PARTITION BY)로 앱별 중앙값·p99 지연을 내고, 날짜 파티션만 읽게 조건을 건다.",
+    "team": "공고는 SQL 을 우대사항으로만 적었다 — 이 팀 수준은 공개되지 않았다.[1]"
+   },
+   "examples": [
+    {
+     "title": "앱별 중앙값·p99 지연 — 꼬리를 봐야 하는 이유 (직접 돌린 출력)",
+     "body": "maps 는 100건 중 5건이 6초 걸렸습니다. 중앙값(1.2초)만 보면 안 보이고 p99 에서 드러납니다. SQLite 로 돌렸고 숫자는 가짜입니다.",
+     "lang": "python",
+     "code": "import sqlite3, random\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table req(app text, ms int)\")\nrandom.seed(1)\nrows = [(\"maps\", random.randint(800, 1500)) for _ in range(95)] + [(\"maps\", 6000)] * 5\nrows += [(\"x\", random.randint(1200, 2500)) for _ in range(100)]\ndb.executemany(\"insert into req values (?,?)\", rows)\nq = \"\"\"\nwith r as (\n  select app, ms, row_number() over (partition by app order by ms) rn,\n         count(*) over (partition by app) n\n  from req)\nselect app, n,\n  max(case when rn = cast(n*0.50 as int) then ms end) p50,\n  max(case when rn = cast(n*0.99 as int) then ms end) p99\nfrom r group by app order by app\"\"\"\nfor row in db.execute(q):\n    print(row)\n# ('maps', 100, 1202, 6000)\n# ('x', 100, 1878, 2476)"
+    }
+   ],
+   "study": [
+    "sre-monitoring"
+   ],
+   "refs": [
+    1,
+    13,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Development experience in an object-oriented programming language (i.e. C, C++, Python)",
+   "short": "Python·C++ 같은 언어로 도구·서비스를 직접 짜 본 경험.",
+   "why": "공고의 기술 칸에 C++ 와 Python 이 걸려 있습니다.[1] 지표·조사 도구뿐 아니라 '직접 만든 소프트웨어'가 업무 첫 줄에 있습니다.[1] (공고는 C 를 객체지향 언어 예로 들었지만 C 는 객체지향 언어가 아닙니다 {추론}.)",
+   "level": {
+    "basic": "Python 으로 파일을 읽고 집계해 그래프를 그린다.",
+    "work": "패키지로 나눈 Python 서비스·배치에 테스트를 붙이고, 느린 부분을 C++ 나 벡터화로 바꿀 줄 안다.",
+    "team": "같은 회사 지상망 데이터 엔지니어 공고는 C#·C++ 를 우대로 적었다 — 회사 안에 .NET 코드가 많다.[3][4]"
+   },
+   "refs": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building solutions with Parquet, or similar storage formats",
+   "short": "데이터를 행이 아니라 열 단위로 저장하는 Parquet 같은 형식을 써 본 경험.",
+   "why": "Parquet 은 열 단위로 저장해 압축·인코딩이 효율적이고 큰 데이터를 빨리 읽게 만든 오픈소스 형식입니다.[10] 지표 쿼리는 보통 몇 개 열만 읽으니 열 형식이 유리합니다. {추론}",
+   "actually": {
+    "items": [
+     "같은 열에는 비슷한 값(앱 이름 몇 가지, 참·거짓)이 이어져 압축이 잘 된다.[10]",
+     "열마다 최솟값·최댓값을 적어 두어 조건에 안 맞는 묶음은 아예 안 읽는다.[10]",
+     "날짜별 폴더로 나누면 '어제 것만' 읽을 수 있다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 기록을 행으로 vs 열로 — 압축 크기 비교 (직접 돌린 출력)",
+     "body": "Parquet 자체가 아니라 '열로 모으면 압축이 더 잘 된다'는 원리만 표준 라이브러리로 보입니다. 가짜 기록 1만 건입니다.",
+     "lang": "python",
+     "code": "import json, zlib, random\nrandom.seed(7)\nrecs = [{\"app\": random.choice([\"maps\", \"whatsapp\", \"x\"]), \"ok\": random.random() > 0.03,\n         \"ms\": random.randint(800, 2500)} for _ in range(10000)]\nrow_wise = json.dumps(recs).encode()\ncol_wise = json.dumps({k: [r[k] for r in recs] for k in (\"app\", \"ok\", \"ms\")}).encode()\nfor name, b in ((\"row\", row_wise), (\"column\", col_wise)):\n    print(f\"{name:6s} raw={len(b):7d} B  zlib={len(zlib.compress(b, 9)):6d} B\")\n# row    raw= 413009 B  zlib= 30752 B\n# column raw= 203034 B  zlib= 25476 B"
+    }
+   ],
+   "study": [
+    "parquet-doc",
+    "ddia"
+   ],
+   "refs": [
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of Kubernetes",
+   "short": "컨테이너로 만든 서비스·배치를 여러 서버에서 돌리는 쿠버네티스를 아는 것.",
+   "why": "SpaceX 는 스타링크 텔레메트리 저장소를 Docker·Kubernetes 위에 만들었다고 소개했습니다.[4] 같은 레드먼드 지상망 데이터 엔지니어 공고는 파드·서비스·디플로이먼트·네임스페이스 같은 기본 개념을 우대로 적었습니다.[3] 쿠버네티스는 컨테이너로 만든 작업을 여러 서버에 나눠 띄우고, 죽으면 다시 살려 원하는 상태를 유지하는 도구입니다.[11]",
+   "how_far": "'지식(Knowledge)'이라 클러스터 운영자가 될 필요는 없고, 내 수집기·배치를 배포하고 로그·재시작 이유를 읽을 정도면 됩니다.[3] {추론}",
+   "study": [
+    "k8s-book"
+   ],
+   "refs": [
+    3,
+    4,
+    11
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building solutions with in-stream data processing of structured and semi-structured data",
+   "short": "데이터가 들어오는 대로(스트림) 바로 처리해 본 경험 — 표 모양 데이터와 JSON 같은 반쯤 정해진 데이터 둘 다.",
+   "why": "'넓게 퍼진 앱 문제'를 빨리 잡으려면 하루 뒤 배치가 아니라 들어오는 대로 세어야 합니다. {추론} SpaceX 는 스타링크 텔레메트리를 Kafka 로 받는다고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**창(window)** — 끝없는 흐름을 1분·5분처럼 일정한 칸으로 잘라 센다. Flink 는 겹치지 않는 고정 창(tumbling)·겹치는 창(sliding)·쉬는 틈으로 자르는 창(session)을 제공한다.[12]",
+     "**반쯤 정해진 데이터** — 장비마다 JSON 필드가 조금씩 달라 없는 필드·새 필드를 견디게 읽는다. {추론}",
+     "**늦게 온 데이터** — 위성 구간을 거치면 기록이 늦게 올 수 있어 언제까지 기다릴지 정한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "60초 고정 창으로 앱별 실패 세기 (직접 돌린 출력)",
+     "body": "이벤트가 오는 대로 (창 시작, 앱) 칸에 더합니다. Flink 의 tumbling window 를 손으로 흉내 낸 것입니다.[12]",
+     "lang": "python",
+     "code": "events = [(0, \"maps\", True), (12, \"maps\", False), (31, \"x\", True), (45, \"maps\", False),\n          (59, \"maps\", False), (61, \"maps\", True), (75, \"x\", False), (118, \"maps\", True)]\nwin = {}\nfor t, app, ok in events:\n    k = (t // 60 * 60, app)\n    tot, bad = win.get(k, (0, 0))\n    win[k] = (tot + 1, bad + (not ok))\nfor (start, app), (tot, bad) in sorted(win.items()):\n    print(f\"[{start:3d}s,{start+60:3d}s) {app:4s} total={tot} fail={bad}\")\n# [  0s, 60s) maps total=4 fail=3\n# [  0s, 60s) x    total=1 fail=0\n# [ 60s,120s) maps total=2 fail=0\n# [ 60s,120s) x    total=1 fail=1"
+    }
+   ],
+   "study": [
+    "flink-doc",
+    "ddia"
+   ],
+   "refs": [
+    4,
+    12
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building predictive models and machine learning pipelines (clustering analysis, prediction, anomaly detection)",
+   "short": "군집 분석·예측·이상 탐지 같은 모델을 만들고, 그것을 매일 도는 파이프라인으로 엮어 본 경험.",
+   "why": "업무의 '넓게 퍼진 앱 문제 자동 탐지'가 이상 탐지이고, '성장 영역 평가'에는 예측이 들어갑니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**군집** — 실패 패턴이 비슷한 단말·지역을 묶어 '같은 원인'을 찾는다. {추론}",
+     "**예측** — 나라·시간대별 다음 주 트래픽을 예측해 용량을 미리 본다. {추론}",
+     "**이상 탐지** — 앞의 '앱별 실패율' 예처럼 평소 범위를 벗어난 값을 찾는다.[21]",
+     "**파이프라인** — 학습·점수 매기기·결과 저장이 매일 자동으로 돌고, 모델이 낡으면 알린다. {추론}"
+    ]
+   },
+   "study": [
+    "handson-ml"
+   ],
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in custom ETL design, implementation, and maintenance",
+   "short": "데이터를 뽑고(Extract) 바꾸고(Transform) 넣는(Load) 작업을 직접 설계·구현·운영해 본 경험.",
+   "why": "업무의 '수집·변환·저장' 줄이 곧 ETL 입니다.[1] 위성 망 데이터는 표준 도구로 바로 안 들어오는 형식이 많아 '직접 만든(custom)' ETL 이 필요합니다. {추론}",
+   "actually": {
+    "items": [
+     "다시 돌려도 결과가 같게(멱등) — 같은 날짜를 두 번 넣어도 두 배가 되지 않게 덮어쓴다. {추론}",
+     "들어온 건수·빠진 건수를 매번 세어 기록한다(데이터 품질 검사).[22]",
+     "형식이 바뀌면(새 필드) 멈추지 않고 알리게 한다. {추론}"
+    ]
+   },
+   "study": [
+    "fde-kr"
+   ],
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with developing and deploying tools used for data analysis",
+   "short": "다른 사람이 쓰는 분석 도구(대시보드·노트북·작은 웹 앱)를 만들어 배포해 본 경험.",
+   "why": "업무에 '나와 다른 팀이 분석에 쓸 도구'를 만드는 줄이 있습니다.[1] 같은 회사 지상망 데이터 엔지니어 공고는 Grafana·Metabase 같은 실시간 지표 화면 경험을 우대로 적었습니다.[3]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using Spark, Presto, Flink, or Snowflake",
+   "short": "큰 데이터를 여러 대로 나눠 계산·질의하는 도구(Spark·Presto·Flink·Snowflake) 중 하나를 써 본 경험.",
+   "why": "넷 다 한 대에 안 들어가는 데이터를 다루는 도구입니다. Spark 는 대규모 데이터 처리 엔진이고[13], Presto 는 여러 저장소에 SQL 을 던지는 분산 질의 엔진이며[24], Flink 는 스트림 처리 엔진입니다.[12] Snowflake 는 클라우드 데이터 웨어하우스입니다. {추론}",
+   "how_far": "'or' 로 묶였으니 하나를 깊게 써 본 것이 근거가 됩니다. 배치(Spark)와 스트림(Flink) 중 하나씩이면 이 공고의 업무 두 축을 다 덮습니다. {추론}",
+   "study": [
+    "spark-doc",
+    "flink-doc"
+   ],
+   "refs": [
+    12,
+    13,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment that includes working with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 일을 굴릴 수 있는 것.",
+   "why": "스타링크 모바일은 주파수를 새로 사고(2025년 9월) 차세대 위성 목표를 새로 밝히는(2026년 2월) 등 빠르게 바뀌는 프로그램입니다.[5][6] 무엇을 재야 하는지도 함께 바뀝니다. {추론}",
+   "refs": [
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to take on projects that require taking initiative and developing new expertise",
+   "short": "시키지 않아도 일을 찾아 맡고, 모르는 분야(무선·위성)를 새로 배워 가며 할 수 있는 것.",
+   "why": "공고는 이 자리가 '전략'과 '핵심 지표'까지 만든다고 적었습니다 — 정해진 일을 받는 자리가 아닙니다.[1] 데이터 엔지니어가 위성·LTE 망을 처음부터 알기는 어렵습니다. {추론}",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "파이프라인을 만드는 것과 그 데이터로 원인을 캐는 것을 둘 다 좋아하는 사람[1]",
+   "SQL·Python 으로 지표를 내고, 숫자가 이상하면 끝까지 따라가 보는 사람[1]",
+   "앱 회사 개발자와 숫자로 이야기하는 것이 편한 사람[1][8]",
+   "인턴 경험 정도로 위성·통신이라는 새 분야에 들어가고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][15]",
+   "야근·주말 근무가 요건에 있다[1]",
+   "무선·위성 망을 모르면 조사 업무의 앞부분이 막막할 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위성 망에서 특정 앱만 실패율이 올라갔습니다. 어떤 순서로 원인을 좁히겠어요?",
+   "a": "만성 앱 문제 조사 줄 — 앱·지역·단말·시간대로 나누고 다른 기록과 잇는 법.[1][8]"
+  },
+  {
+   "q": "평균 지연과 p99 지연 중 무엇을 경보 기준으로 쓰겠어요? 왜요?",
+   "a": "지표 설계 — 꼬리 지연과 네 가지 기본 신호.[19]"
+  },
+  {
+   "q": "하루 수 TB 연결 기록을 저장한다면 파일 형식과 나누는 기준을 어떻게 잡겠어요?",
+   "a": "Parquet·파티션·필요한 열만 읽기.[10]"
+  },
+  {
+   "q": "늦게 도착하는 이벤트가 있는 스트림에서 1분 창 집계를 어떻게 하겠어요?",
+   "a": "스트림 처리의 창과 지연 데이터.[12]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Data Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8694609002?gh_jid=8694609002",
+   "kind": "posting",
+   "note": "프로그램 소개·업무·요건·연봉 범위·복지"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Antenna Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8587170002?gh_jid=8587170002",
+   "kind": "posting",
+   "note": "같은 프로그램 — 위성-휴대폰 망, 위상 배열 안테나, 현장 RF 성능 데이터 분석"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Data Engineer, Ground Network Engineering (Gateway)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784022002?gh_jid=8784022002",
+   "kind": "posting",
+   "note": "같은 레드먼드의 데이터 엔지니어 자리 — Kubernetes 기본 개념·C#/C++·Grafana 우대"
+  },
+  {
+   "n": 4,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 매니저 인터뷰 — 스타링크 텔레메트리 저장소(.NET 5·Kafka·HBase·HDFS·Docker·Kubernetes)"
+  },
+  {
+   "n": 5,
+   "title": "SatNews · SpaceX unveils 150Mbps performance target for upgraded Direct to Cell Starlink",
+   "url": "https://satnews.com/2026/02/25/spacex-unveils-150mbps-performance-target-for-upgraded-direct-to-cell-starlink/",
+   "kind": "news",
+   "date": "2026-02-25",
+   "note": "2026-02-24 ITU 발표 — 사용자당 최대 150Mbps 목표, 현재 약 4Mbps 문자·긴급 위주"
+  },
+  {
+   "n": 6,
+   "title": "TechCrunch · SpaceX strikes $17B deal to buy EchoStar's spectrum for Starlink's direct-to-phone service",
+   "url": "https://techcrunch.com/2025/09/08/spacex-strikes-17b-deal-to-buy-echostars-spectrum-for-starlinks-direct-to-phone-service/",
+   "kind": "news",
+   "date": "2025-09-08"
+  },
+  {
+   "n": 7,
+   "title": "9to5Google · T-Mobile's satellite internet powers Google Maps & more",
+   "url": "https://9to5google.com/2025/10/01/t-mobiles-satellite-internet-powers-google-maps-more/",
+   "kind": "news",
+   "date": "2025-10-01",
+   "note": "스타링크 기반 T-Satellite 의 위성 데이터 지원 앱 14개"
+  },
+  {
+   "n": 8,
+   "title": "Android Developers · Develop for constrained satellite networks",
+   "url": "https://developer.android.com/develop/connectivity/satellite/constrained-networks",
+   "kind": "reference",
+   "note": "앱이 PROPERTY_SATELLITE_DATA_OPTIMIZED 로 위성 망 사용을 선언, 몰아 보내고 오래 쉬는 방식 권장"
+  },
+  {
+   "n": 9,
+   "title": "Android Developers · NetworkCapabilities",
+   "url": "https://developer.android.com/reference/android/net/NetworkCapabilities",
+   "kind": "reference",
+   "note": "NET_CAPABILITY_NOT_BANDWIDTH_CONSTRAINED, TRANSPORT_SATELLITE, 링크 대역폭 값"
+  },
+  {
+   "n": 10,
+   "title": "Apache Parquet · Documentation",
+   "url": "https://parquet.apache.org/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Kubernetes · Overview",
+   "url": "https://kubernetes.io/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Apache Flink · Windows",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/",
+   "kind": "reference",
+   "note": "tumbling·sliding·session 창"
+  },
+  {
+   "n": 13,
+   "title": "Apache Spark · Documentation",
+   "url": "https://spark.apache.org/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "RCW 49.58.110 · 워싱턴주 공고 급여 공개",
+   "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복지 개요를 적는다"
+  },
+  {
+   "n": 15,
+   "title": "22 CFR 120~130 · ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 18,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 19,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 기본 신호(지연·트래픽·오류·포화), 꼬리 지연, 경보는 사람이 볼 가치가 있는 것만"
+  },
+  {
+   "n": 20,
+   "title": "SpaceX 채용 · Data Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8626535002?gh_jid=8626535002",
+   "kind": "posting",
+   "note": "같은 회사 스타링크 데이터 엔지니어 — 스타링크 사용자 1,000만 명 넘음으로 소개"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Median absolute deviation",
+   "url": "https://en.wikipedia.org/wiki/Median_absolute_deviation",
+   "kind": "reference",
+   "note": "정규분포에서 표준편차 ≈ 1.4826 × MAD"
+  },
+  {
+   "n": 22,
+   "title": "견고한 데이터 엔지니어링 (Fundamentals of Data Engineering)",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "kind": "reference",
+   "note": "조 라이스·맷 하우슬리 · 한빛미디어 2023 — 데이터 엔지니어링 수명 주기(생성·수집·변환·저장·제공)"
+  },
+  {
+   "n": 23,
+   "title": "DataHub · Documentation",
+   "url": "https://docs.datahub.com/docs/",
+   "kind": "reference",
+   "note": "오픈소스 데이터 카탈로그·메타데이터 플랫폼"
+  },
+  {
+   "n": 24,
+   "title": "Presto · Documentation",
+   "url": "https://prestodb.io/docs/current/",
+   "kind": "reference",
+   "note": "여러 저장소에 SQL 을 던지는 분산 질의 엔진"
+  }
+ ],
+ "caveat": "스타링크 모바일 팀이 직접 낸 데이터 엔지니어링 글·발표는 찾지 못했습니다. 회사 쪽 근거는 공고 네 건(이 공고·같은 프로그램 안테나 공고·같은 레드먼드 데이터 엔지니어 공고·스타링크 데이터 엔지니어 공고)과 2021년 SpaceX 소프트웨어 팀 인터뷰, 그리고 위성-휴대폰 서비스 기사입니다. 지표·이상 탐지·스트림 처리 방식은 구글 SRE 책·Android·Apache 문서로 '보통 이런 것'을 보였고, 이 팀이 실제로 어떤 도구를 쓰는지는 공고의 우대사항 이름 말고는 확인하지 않았습니다. 공고는 스타링크 사용자를 700만 명 넘음으로 적었지만 같은 회사의 다른 공고는 1,000만 명 넘음으로 적어 공고마다 쓴 시점이 다릅니다.[1][20]",
+ "resources": [
+  {
+   "id": "spacex-sw-blog",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "SpaceX 가 스타링크 텔레메트리를 어떤 기술로 받아 쌓는지 회사 사람 말로 읽는다. '수집·변환·저장' 업무와 Kubernetes 우대사항의 배경."
+  },
+  {
+   "id": "fde-kr",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 김인범 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수집·변환·저장·제공으로 이어지는 데이터 엔지니어링 전체 지도를 한국어로. 업무 줄의 ETL·카탈로그·지표 시스템을 한 틀에 놓고 본다."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "열 지향 저장·분산 처리·스트림 처리의 원리를 한 권에. TB 데이터·Parquet·스트림 처리 우대사항의 바탕."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 박해선 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005426230",
+   "why": "군집·예측·이상 탐지를 코드로 직접 해 본다. '분석·데이터 과학·머신러닝 경험' 요건과 ML 파이프라인 우대사항을 위해."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — 6장 Monitoring Distributed Systems",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "무엇을 지표로 잡고 언제 경보를 울릴지. '지표 자동 집계·넓게 퍼진 문제 탐지' 업무의 기준을 세운다."
+  },
+  {
+   "id": "android-sat",
+   "title": "Develop for constrained satellite networks",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/develop/connectivity/satellite/constrained-networks?hl=ko",
+   "why": "앱이 위성 망에서 어떻게 달리 움직여야 하는지 공식 지침(한국어 있음). 앱 회사와 이야기하고 앱 문제를 조사하는 업무의 공통 언어."
+  },
+  {
+   "id": "parquet-doc",
+   "title": "Apache Parquet Documentation",
+   "by": "Apache Software Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://parquet.apache.org/docs/",
+   "why": "행 그룹·열 묶음·통계로 안 읽을 부분을 건너뛰는 구조. Parquet 우대사항을 위해."
+  },
+  {
+   "id": "spark-doc",
+   "title": "Apache Spark Documentation",
+   "by": "Apache Software Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/",
+   "why": "TB 단위 배치 집계를 여러 대로 나눠 돌리는 법. Spark·TB 데이터 우대사항을 위해."
+  },
+  {
+   "id": "flink-doc",
+   "title": "Apache Flink — Windows",
+   "by": "Apache Software Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/",
+   "why": "흐르는 데이터를 창으로 잘라 세는 법. 스트림 처리 우대사항과 실시간 이상 탐지의 기초."
+  },
+  {
+   "id": "k8s-book",
+   "title": "쿠버네티스 입문",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "파드·디플로이먼트·서비스를 kubectl 출력으로 읽는다. 'Kubernetes 지식' 우대사항을 위해 — 내 배치를 올리고 재시작 이유를 읽을 정도까지."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지표를 SQL 로 내기",
+   "time": "2주",
+   "goal": "앱·지역·시간별 요청 수·실패율·중앙값·p99 지연을 SQL 로 낼 수 있다.",
+   "task": "가짜 앱 요청 기록 10만 건(앱·나라·시각·성공 여부·지연)을 만들어 SQLite 에 넣고, 앱별 하루 실패율과 p99 지연 표를 만든다.",
+   "resources": [
+    "sre-monitoring",
+    "fde-kr"
+   ]
+  },
+  {
+   "title": "파이프라인과 저장 형식",
+   "time": "3주",
+   "goal": "기록을 받아 정제해 날짜별 Parquet 로 쌓고, 다시 돌려도 결과가 같은 ETL 을 짤 수 있다.",
+   "task": "위 기록을 매일 한 묶음씩 받는다고 보고, 정제 → 날짜 파티션 Parquet 저장 → 집계 표 갱신을 같은 날짜로 두 번 돌려도 숫자가 같게 만든다. CSV 와 크기·읽기 시간을 비교한다.",
+   "resources": [
+    "ddia",
+    "parquet-doc",
+    "spark-doc"
+   ]
+  },
+  {
+   "title": "스트림과 이상 탐지",
+   "time": "3주",
+   "goal": "들어오는 대로 1분 창으로 세고, 평소보다 튄 앱을 자동으로 경보할 수 있다.",
+   "task": "가짜 이벤트를 1초마다 흘려보내며 1분 창 실패율을 세고, 지난 7일 중앙값·MAD 로 한 앱에 일부러 넣은 장애를 잡아낸다. 늦게 온 이벤트도 섞어 본다.",
+   "resources": [
+    "flink-doc",
+    "handson-ml"
+   ]
+  },
+  {
+   "title": "위성 망 앱 문제 조사 연습",
+   "time": "2주",
+   "goal": "세션 기록과 위성 상태를 시각으로 이어 원인을 좁히고 한 장 보고서로 쓸 수 있다.",
+   "task": "가짜 위성 고도각 기록과 세션 기록을 as-of 로 이어, 고도각이 낮을 때 실패가 몰리는지 그래프와 결론 한 장을 만든다. 안드로이드 위성 지침을 읽고 앱 회사에 보낼 개선 요청을 세 줄로 쓴다.",
+   "resources": [
+    "android-sat",
+    "spacex-sw-blog"
+   ]
+  },
+  {
+   "title": "컨테이너로 올리기 (선택)",
+   "time": "1~2주",
+   "goal": "내 수집기·배치를 쿠버네티스에 올리고 로그·재시작 이유를 읽을 수 있다.",
+   "task": "3단계의 이상 탐지 스크립트를 컨테이너로 만들어 로컬 쿠버네티스(kind 등)에 CronJob 으로 올리고, 일부러 실패시켜 kubectl 로 원인을 읽는다.",
+   "resources": [
+    "k8s-book"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $125,000 ~ $165,000**, 2단계 **연 $145,000 ~ $200,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "연 $125,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "연 $145,000 ~ $200,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 2단계 범위 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복지 개요를 적게 한다 — 그래서 숫자가 있다 [14]. 이 숫자는 기본급이고, 주식·보너스는 금액 없이 따로 적혀 있다 [1]. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가 적립"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실, 월~금 왕복"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [17]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀이 그 주소에 있는지는 확인하지 않았다 {추론}."
+ }
+}
