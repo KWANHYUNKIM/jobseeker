@@ -1,0 +1,1089 @@
+{
+ "id": "roblox-webrtc-principal-engineer",
+ "company": "Roblox",
+ "role": "Principal Software Engineer, WebRTC",
+ "team": "Engine 조직 · Audio-Video-Communication(Real-Time Communications) 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8174172"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 안에서 사람들이 **목소리로 말하고(음성 채팅), 소리가 아바타 위치에서 들리고(3D 오디오), 한 사람이 수많은 사람에게 동시에 내보내는(대규모 방송)** 실시간 통신 플랫폼을 새로 짓는 C++ 수석 자리입니다.[1] 팀은 엔진 조직 안에 있고 Real-Time Communications 매니저에게 보고합니다.[1]",
+  "env": "공고 제목이 WebRTC(브라우저·앱이 서로 음성·영상을 실시간으로 주고받는 공개 기술 묶음)입니다.[1] 로블록스 음성은 휴대폰·PC·콘솔(2026-04 PlayStation부터)까지 돌고[13], 플랫폼 최고 동시 접속은 3,000만 명을 넘었고 엣지 데이터센터 24곳에서 게임 서버를 돌립니다.[8] 같은 자리는 2025년에도 같은 문장으로 올라왔었습니다.[2]",
+  "oneline": "WebRTC 를 '쓸 줄 아는' 사람보다 **휴대폰·콘솔의 좁은 CPU·메모리 안에서 C++ 음성 엔진을 빠르게 만들고, 수천만 명 규모 서버를 싸게 돌려 본 사람**을 찾는 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and launch the latest real-time communication platform from the ground up, designed to support billions of users.",
+   "short": "음성·3D 오디오·방송을 한데 담는 새 실시간 통신 플랫폼을 처음부터 설계해 내놓는 일.",
+   "why": "공고는 이 자리가 음성 채팅·3D 오디오·대규모 방송을 묶은 '다음 플랫폼'을 맡는다고 적었습니다.[1] 로블록스는 2021년에 공간 음성(Spatial Voice) 베타를 열고 '텍스트·음성·영상·몰입' 사이를 자연스럽게 오가는 소통을 목표로 내걸었고[11], 2023년엔 아바타로 친구에게 전화하는 Roblox Connect 와 통화 API 를 냈습니다.[12] 2024년 회사 글은 다음 과제로 게임 밖·게임 사이를 잇는 비공개 음성 통화를 꼽았습니다.[6] 그 뒤 음성은 콘솔까지 넓어졌습니다.[13] 기능이 붙을 때마다 따로 자란 부분을 한 바닥으로 다시 짓는 일로 보입니다 {추론}.",
+   "actually": {
+    "intro": "보통 실시간 통신 플랫폼은 이런 층으로 나뉩니다. 로블록스 내부 구조는 공개되지 않아 공개 문서로 보입니다.",
+    "items": [
+     "**신호(시그널링)** — 누가 어느 방·어느 미디어 서버에 붙을지, 어떤 코덱·암호 키를 쓸지 정해 알려 준다. 디스코드는 네이티브 앱에서 이 교환을 약 1,000바이트로 줄였다.[14]",
+     "**연결(ICE·STUN·TURN)** — 공유기(NAT) 뒤 기기끼리 길을 찾는다. STUN 으로 내 바깥 주소를 알고, 막히면 TURN 서버가 대신 전달한다.[19][20] 약 8% 사용자는 TURN 중계가 필요하다는 추정이 있다.[17]",
+     "**미디어 서버(SFU)** — 받은 음성 패킷을 섞지 않고 골라서 다른 참가자에게 복사해 보낸다. 디스코드는 직접 만든 C++ SFU 를 13개 지역 850대가 넘는 서버로 돌렸다.[14]",
+     "**클라이언트 미디어 엔진** — 마이크 → 잡음 제거 → 인코딩(Opus) → RTP 패킷 → 네트워크, 받는 쪽은 지터 버퍼(늦게·순서 없이 오는 패킷을 고르게 펴는 곳) → 디코딩 → 3D 위치 반영 → 스피커.[18][21][22]",
+     "**안전** — 로블록스는 음성을 실시간으로 판정하는 자체 모델을 자기 CPU 서버에서 돌리고, 최고 초당 2,000건 넘게 처리한다.[7] 통신 플랫폼은 이 판정 흐름에 음성을 넘겨줄 자리를 가져야 한다 {추론}."
+    ]
+   },
+   "how_far": "'처음부터(from the ground up)'라 기존 코드를 고치는 사람이 아니라 **층 나누기·서버 배치·프로토콜 선택을 정하고 문서로 남기는 사람**입니다 {추론}. 최소선은 위 다섯 층 중 클라이언트 미디어 엔진이나 SFU 하나를 실제로 만들어 운영해 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    11,
+    12,
+    13,
+    14,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "webrtc-curious",
+    "hpbn-webrtc",
+    "discord-voice",
+    "rtc-oreilly"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Employ best programming practices to write code that is efficient, maintainable, and scalable.",
+   "short": "음성 스레드처럼 1ms 가 아까운 C++ 코드를 빠르면서도 남이 고칠 수 있게 짜는 일.",
+   "why": "음성 엔진은 10ms 마다 오디오 한 덩어리를 내놓아야 끊기지 않습니다 — WebRTC 의 NetEQ(오디오 지터 버퍼)도 한 번 부를 때 10ms 씩 돌려줍니다.[18] 그래서 '빠르게'가 필수인데, 같은 코드가 휴대폰부터 고성능 기기까지 돌아야 해서[1] 고치기 쉬운 구조도 같이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**오디오 콜백 안에서 하지 않는 것** — 메모리 할당·잠금·파일 쓰기. 기다리는 순간 소리가 튄다 {추론}.",
+     "**스레드 사이 데이터 넘기기** — 잠금 없는 원형 버퍼처럼 기다리지 않는 구조를 쓰고, 그 규칙을 C++ Core Guidelines 의 동시성 규칙(CP)처럼 문서로 정한다.[33]",
+     "**재사용** — 디스코드는 WebRTC 원본 라이브러리 위에 자기 C++ 미디어 엔진을 얹었고, 원본이 자주 바뀌어 따라가는 비용을 자동화하려 했다.[14] 원본을 고칠 때마다 이 비용이 커진다.",
+     "**측정 먼저** — 고치기 전에 어느 함수가 시간을 먹는지 프로파일러로 본다.[32]"
+    ]
+   },
+   "how_far": "수석은 코드를 많이 쓰는 것보다 **팀이 따를 규칙(어느 스레드에서 무엇을 해도 되나)을 정하고 리뷰로 지키는 사람**입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    18,
+    32,
+    33
+   ],
+   "study": [
+    "cpp-core-guidelines",
+    "effective-modern-cpp",
+    "systems-performance"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Play a crucial role in the introduction of high-quality communication features/products on a wide range of devices, from mobile to high-end platforms.",
+   "short": "같은 음성 기능을 싼 휴대폰·콘솔·고성능 PC 에 똑같은 품질로 내놓는 일.",
+   "why": "로블록스 음성은 13세 이상·휴대폰 번호나 신분증 인증을 한 사용자에게 열리고, 2025-09 에 콘솔 확대를 예고해 2026-04-17 PlayStation 부터 퍼졌습니다.[13] 회사는 플랫폼마다 같은 동작을 약속했습니다.[13] 2023년 통화 API 도 휴대폰(iOS·안드로이드)과 데스크톱으로 먼저 나왔습니다.[12]",
+   "actually": {
+    "items": [
+     "**기기마다 다른 오디오 입출력** — iOS·안드로이드·윈도우·맥·콘솔마다 마이크·스피커 API 와 반향 제거 방식이 다르다 {추론}. 디스코드도 윈도우 자동 볼륨 줄이기(ducking)를 피하려고 브라우저 대신 직접 엔진을 썼다.[14]",
+     "**3D 오디오** — 크리에이터는 AudioDeviceInput(마이크)·AudioEmitter(가상 스피커)·AudioListener 를 Wire 로 잇고, 거리별 볼륨 곡선(예: 50 스터드에서 절반, 70 에서 0)을 정한다.[10] 엔진은 이 그래프를 모든 기기에서 같은 소리로 돌려야 한다 {추론}.",
+     "**음성 기능 묶음** — 말을 글로(17개 언어)·글을 말로 바꾸는 오디오 객체도 같은 그래프에 붙는다.[10]",
+     "**낮은 사양 기본값** — 큰 서버에서 음성 성능 비용이 걱정이라는 개발자 의견이 공지 댓글에 있다(비공식).[13]"
+    ]
+   },
+   "how_far": "기능 기획은 제품팀 몫입니다. 이 자리는 **어느 기기에서 무엇이 가능한지(최대 동시 화자 수·코덱·CPU 예산)를 숫자로 정해 제품팀에 알려 주는 사람**입니다 {추론}.",
+   "refs": [
+    10,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "rbx-audio",
+    "webrtc-curious"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enhance the robustness and performance of existing components",
+   "short": "이미 돌고 있는 음성 부품이 덜 끊기고 덜 무겁게 고치는 일.",
+   "why": "새 플랫폼을 짓는 동안에도 지금 음성은 돌아야 합니다. 2025년 같은 회사의 음성 수석 공고는 '필요하면 WebRTC 원본(upstream)도 고친다'고 적었습니다.[3] 지금 쓰는 부품이 WebRTC 기반이라는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "intro": "WebRTC 의 공개 부품 중 '견고함·성능'을 좌우하는 곳입니다.",
+    "items": [
+     "**지터 버퍼(NetEQ)** — 늦게 온 패킷은 버리고, 지연이 크면 소리를 살짝 빨리, 작으면 늘려 재생하고, 패킷이 없으면 비슷한 소리로 메운다(손실 은닉).[18]",
+     "**혼잡 제어(GCC)** — 지연이 늘어나는 기울기와 손실률을 보고 보내는 양을 줄이거나 늘린다. 과부하면 받은 양의 0.85배로, 손실 10% 넘으면 손실의 절반만큼 줄인다.[16]",
+     "**장애 복구** — 디스코드는 SFU 가 죽으면 바로 다시 띄우고 클라이언트 손 없이 상태를 되살렸고, 음성 서버가 죽으면 다른 서버로 옮겼다.[14]",
+     "**무음일 때 안 보내기** — 말하지 않는 동안 패킷을 끊어 CPU·대역폭을 아낀다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GCC 규칙을 숫자로 — 지금 64kbps 로 보내는 중이면",
+     "body": "IETF 초안의 규칙을 그대로 옮겨 직접 돌린 출력입니다.[16] 보내는 양은 두 추정 중 작은 쪽을 고릅니다.",
+     "lang": "python",
+     "code": "def loss_based(prev_kbps, loss):\n    if loss > 0.10:\n        return prev_kbps * (1 - 0.5 * loss)\n    if loss < 0.02:\n        return prev_kbps * 1.05\n    return prev_kbps\n\ndef delay_based_overuse(incoming_kbps, beta=0.85):\n    return beta * incoming_kbps\n\nest = 64.0\nfor loss in (0.0, 0.05, 0.20):\n    print(f\"loss {loss:.0%}: {est} -> {loss_based(est, loss):.1f} kbps\")\nprint(\"send =\", min(loss_based(est, 0.0), delay_based_overuse(60.0)), \"kbps\")\n# loss 0%: 64.0 -> 67.2 kbps\n# loss 5%: 64.0 -> 64.0 kbps\n# loss 20%: 64.0 -> 57.6 kbps\n# send = 51.0 kbps"
+    }
+   ],
+   "how_far": "최소선은 **'소리가 끊긴다'는 신고를 패킷 손실·지터·CPU 부족 중 무엇인지 지표로 가를 수 있는 것**입니다 {추론}.",
+   "refs": [
+    3,
+    14,
+    16,
+    18
+   ],
+   "study": [
+    "webrtc-curious",
+    "gcc-draft",
+    "neteq-doc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineers across engine and partner teams to create synergistic solutions",
+   "short": "엔진 네트워킹·오디오·안전 같은 옆 팀과 경계를 맞춰 하나로 돌게 만드는 일.",
+   "why": "이 자리는 엔진 조직의 매니저·디렉터들과 일한다고 적었습니다.[1] 같은 엔진 조직의 네트워킹 팀도 지금 '게임 상태를 모두에게 실시간으로 전하는' 수석과 전송 계층 엔지니어를 뽑고 있고[4][5], 음성은 안전 판정 모델로도 흘러갑니다.[7]",
+   "actually": {
+    "items": [
+     "**엔진 네트워킹** — 게임 상태 동기화와 음성이 같은 회선·같은 기기 CPU 를 나눠 쓴다. 네트워킹 팀 공고는 혼잡 제어·QoS·사용자 공간 네트워크 스택을 요구한다.[5]",
+     "**오디오 엔진** — 크리에이터용 오디오 그래프(Emitter·Listener·Wire)와 음성 입력이 만나는 곳.[10]",
+     "**안전** — 실시간 음성 판정 모델은 15초 창으로 음성을 받아 판정한다.[7] 통신 쪽은 그 입력을 늦지 않게 넘겨야 한다 {추론}.",
+     "**인프라** — 엣지 데이터센터 24곳·코어 2곳·사설망.[8] 미디어 서버를 어디에 둘지 인프라 팀과 정한다 {추론}."
+    ]
+   },
+   "how_far": "권한 없이 여러 팀의 일정을 맞추는 것이 수석 일의 큰 부분입니다.[23]",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    8,
+    10,
+    23
+   ],
+   "study": [
+    "staffeng",
+    "rbx-infra"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Over 8+ years of experience developing and deploying user-facing software products.",
+   "short": "사용자가 직접 쓰는 제품을 8년 넘게 만들고 내보낸 경험 — 서버만이 아니라 앱까지.",
+   "why": "음성은 사용자가 바로 귀로 느끼는 기능이라, 서버 지표가 좋아도 '내 폰에서 끊긴다'면 실패입니다 {추론}. 2025년 같은 공고도 8년 이상을 적었습니다.[2]",
+   "how_far": "연수보다 **사용자에게 나간 버전을 되돌리고 고쳐 본 경험**(단계 배포·크래시 지표 보기)이 핵심입니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Successfully deployed a high-quality, multi-service distributed system at scale with low costs.",
+   "short": "여러 서비스로 이뤄진 큰 분산 시스템을 '싸게' 돌려 본 경험 — 음성은 서버 비용이 크다.",
+   "why": "음성 방에선 사람이 늘수록 미디어 서버가 복사해 보내는 양이 제곱으로 늘어 비용이 큽니다(아래 예). 디스코드는 최고 동시 음성 사용자 260만 명에서 나가는 트래픽이 220Gbps 였습니다.[14] 로블록스는 비용(cost-to-serve)을 인프라 성과 지표로 둡니다.[9]",
+   "actually": {
+    "items": [
+     "**서비스 나누기** — 신호·방 배정·SFU·TURN·녹음/판정 연결을 따로 둔다. 디스코드는 신호 서비스와 C++ SFU 를 나누고, etcd 로 가장 한가한 음성 서버를 골랐다.[14]",
+     "**비용 줄이기** — 무음 때 안 보내기, 가까운 엣지에 붙이기, 꼭 필요한 사람만 TURN 으로.[14][17]",
+     "**장애 격리** — 로블록스는 2021년 73시간 장애 뒤 하나였던 시스템을 셀(cell) 34개로 나눴다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "그물(mesh) vs SFU — 한 방 인원이 늘면",
+     "body": "괄호는 (그물일 때 내가 올리는 수, SFU 일 때 올리는 수, 내가 받는 수, SFU 가 내보내는 총수). 직접 돌린 출력입니다. 50명 방이면 SFU 가 2,450개 스트림을 복사합니다 — 그래서 '누가 말하는 중인가'만 골라 보내는 최적화가 비용을 좌우합니다 {추론}.",
+     "lang": "python",
+     "code": "def streams(n):\n    return n - 1, 1, n - 1, n * (n - 1)\n\nfor n in (2, 5, 20, 50):\n    print(n, streams(n))\n# 2 (1, 1, 1, 2)\n# 5 (4, 1, 4, 20)\n# 20 (19, 1, 19, 380)\n# 50 (49, 1, 49, 2450)"
+    }
+   ],
+   "how_far": "'낮은 비용'을 숫자로 말할 수 있어야 합니다 — 동시 사용자 1명당 서버·대역폭 비용을 얼마에서 얼마로 줄였는지 {추론}.",
+   "refs": [
+    9,
+    14,
+    17
+   ],
+   "study": [
+    "discord-voice",
+    "ddia",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with the challenges of working at scale and on constrained platforms like consoles or mobile devices.",
+   "short": "콘솔·휴대폰처럼 CPU·메모리·배터리가 빠듯한 기기에서 돌려 본 경험.",
+   "why": "로블록스 음성은 휴대폰·데스크톱에 이어 콘솔로 넓어졌고[13], 같은 엔진 조직 공고들도 데스크톱·휴대폰·콘솔 전부에서 일해 본 경험을 요구합니다.[4][5]",
+   "actually": {
+    "items": [
+     "**대역폭** — Opus 는 초당 6~510kbit 까지 쓸 수 있다.[17][21] 낮은 쪽을 고르면 머리말(헤더) 비중이 커진다(아래 예).",
+     "**CPU·배터리** — 게임이 이미 CPU 를 거의 쓰는 기기에서 인코딩·잡음 제거·3D 위치 계산이 끼어든다 {추론}.",
+     "**콘솔** — 플랫폼마다 인증·출시 심사·자체 음성 정책이 있다. 로블록스 콘솔 음성도 인증·설정은 휴대폰·PC 앱이나 웹에서 먼저 해야 한다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "32kbps 음성이 실제로 쓰는 대역폭",
+     "body": "20ms 마다 한 패킷이면 초당 50개, 패킷마다 IPv4 20 + UDP 8 + RTP 12 = 40바이트 머리말이 붙습니다.[22] 직접 돌린 출력 — 32kbps 음성이 실제로는 48kbps 를 씁니다(암호화 머리말은 뺀 값).",
+     "lang": "python",
+     "code": "bitrate, frame_ms = 32_000, 20\npayload = bitrate * frame_ms // 1000 // 8\nheader = 20 + 8 + 12\npps = 1000 // frame_ms\nprint(payload, header, pps, (payload + header) * 8 * pps)\n# 80 40 50 48000"
+    }
+   ],
+   "refs": [
+    4,
+    5,
+    13,
+    17,
+    21,
+    22
+   ],
+   "study": [
+    "hpbn-webrtc",
+    "opus-rfc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in performance optimization (working in Kernel, Assembly, C, and memory management).",
+   "short": "커널·어셈블리·C 수준까지 내려가 시간과 메모리가 어디서 새는지 찾아 줄여 본 경험.",
+   "why": "같은 엔진 조직 네트워킹 공고들도 '스마트 포인터·템플릿·가상 함수가 CPU 에서 실제로 무슨 일을 하는지'와 '밀리초마다 시간이 어디로 가는지'를 요구합니다.[4][5] 음성은 10ms 단위로 끊김 없이 돌아야 해서[18] 같은 감각이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**프로파일링** — CPU 사용·캐시 미스·문맥 전환을 perf 같은 도구로 본다.[32]",
+     "**메모리** — 오디오 경로에서 할당을 없애고 미리 잡아 둔 풀을 쓴다 {추론}.",
+     "**SIMD·어셈블리** — 잡음 제거·리샘플링 같은 신호 처리 반복문을 벡터 명령으로 바꾼다 {추론}.",
+     "**커널** — 소켓 버퍼·UDP 수신 처리·스레드 우선순위가 지연을 좌우한다. 네트워킹 공고는 리눅스 네트워킹·QoS·혼잡 제어를 적었다.[5]"
+    ]
+   },
+   "how_far": "모든 걸 어셈블리로 쓰라는 게 아니라 **측정으로 병목을 찾고, 필요한 한 곳만 아래로 내려가 고친 사례**를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    18,
+    32
+   ],
+   "study": [
+    "systems-performance",
+    "csapp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in C++ and an understanding of parallel/concurrent programming concepts",
+   "short": "C++ 를 잘 쓰고, 여러 스레드가 동시에 도는 코드를 안전하게 짤 수 있어야 해서.",
+   "why": "공고는 이 팀이 C++ 소프트웨어를 만든다고 적었습니다.[1] 음성 엔진은 마이크 입력·네트워크 수신·디코딩·출력이 각각 다른 스레드에서 돈다 {추론}. WebRTC 원본 라이브러리도 C++ 이고 디스코드 엔진도 그 위의 C++ 입니다.[14]",
+   "level": {
+    "basic": "RAII · 스마트 포인터 · 이동 의미론 · STL 컨테이너 비용",
+    "work": "std::thread · mutex · condition_variable · atomic · 메모리 순서(acquire/release) · 데이터 경쟁 찾기",
+    "team": "잠금 없는 큐·원형 버퍼 · 실시간 스레드 규칙(오디오 콜백에서 막지 않기) · 큰 C++ 코드베이스(WebRTC) 읽고 고치기"
+   },
+   "refs": [
+    1,
+    14,
+    33
+   ],
+   "study": [
+    "cpp-concurrency",
+    "effective-modern-cpp",
+    "cpp-core-guidelines"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A grasp of industry standards, best practices, and design patterns",
+   "short": "RTP·ICE·Opus 같은 공개 표준과 그 표준을 쓰는 관례를 알아서.",
+   "why": "실시간 통신은 표준 묶음 위에 있습니다 — 패킷 형식 RTP[22], 연결 찾기 ICE·TURN[19][20], 음성 코덱 Opus[21], 그리고 이들을 묶은 WebRTC 입니다.[15][17] 표준을 따라야 브라우저·다른 회사 장비와 붙을 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**언제 표준을 벗어나나** — 디스코드는 네이티브 앱에서 SDP·ICE 협상을 건너뛰고 짧은 자체 메시지를 썼지만, 브라우저 쪽은 표준 그대로 두고 SFU 가 둘을 이었다.[14]",
+     "**설계 패턴** — 미디어 처리 파이프라인(단계를 잇는 그래프), 관찰자(상태 변경 알림), 객체 풀 {추론}."
+    ]
+   },
+   "refs": [
+    14,
+    15,
+    17,
+    19,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "webrtc-curious",
+    "ice-rfc",
+    "opus-rfc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Approached problems from multiple perspectives, weighing the advantages and drawbacks of different solutions",
+   "short": "한 가지 답에 매이지 않고 여러 안의 장단점을 비교해 고른 경험.",
+   "why": "실시간 통신엔 정답 없는 갈림길이 많습니다 — 그물 vs SFU vs 섞기(MCU), 표준 그대로 vs 자체 프로토콜[14], 지연 vs 끊김(지터 버퍼 크기)[18] {추론}.",
+   "how_far": "면접에서 **'왜 다른 안을 버렸나'를 숫자(지연·비용·개발 기간)로 설명**하는 것이 최소선입니다 {추론}. 수석이 설계 문서로 방향을 정하는 방식은 [23] 에 정리돼 있습니다.",
+   "refs": [
+    14,
+    18,
+    23
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enthusiastic about crafting software programming environments for game developers, eager to apply insights from multiple programming ecosystems to our scripting environment",
+   "short": "크리에이터가 Luau 스크립트로 음성·오디오를 다루는 API 를 좋게 만드는 데 관심 있는 사람.",
+   "why": "로블록스 게임은 크리에이터가 Luau(로블록스의 스크립트 언어)로 만듭니다.[29] 음성·오디오도 스크립트에서 객체로 다룹니다 — VoiceChatService, AudioDeviceInput 같은 오디오 객체[10], 2023년의 통화 API(SocialService)처럼요.[12] 다만 이 '자질' 네 줄은 스크립트 언어 쪽 공고에서 그대로 옮겨 온 문장으로 보이고, 2025년 같은 공고에도 같은 문장이 있었습니다 {추론}[2].",
+   "how_far": "언어를 만드는 일이 아니라 **통신 기능을 크리에이터가 몇 줄로 쓸 수 있게 API 모양을 정하는 수준**으로 읽는 것이 맞습니다 {추론}.",
+   "refs": [
+    2,
+    10,
+    12,
+    29
+   ],
+   "study": [
+    "rbx-audio",
+    "luau"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to navigate complex codebases",
+   "short": "WebRTC 처럼 수백만 줄짜리 코드와 오래된 엔진 코드를 길 잃지 않고 읽어서.",
+   "why": "같은 회사 예전 음성 공고는 WebRTC 원본(upstream)을 필요하면 고친다고 적었습니다.[3] WebRTC 는 오디오 코딩·지터 버퍼·혼잡 제어가 각각 큰 모듈입니다.[18] 로블록스 엔진도 오래 쌓인 C++ 코드입니다 {추론}.",
+   "how_far": "**모르는 모듈의 한 동작(예: 늦게 온 패킷은 어디서 버려지나)을 코드와 로그로 따라가 설명**할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    18
+   ],
+   "study": [
+    "neteq-doc",
+    "webrtc-curious"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Developing systems that are not just effective but also resilient over time",
+   "short": "오늘 돌아가는 것에서 그치지 않고, 몇 년 동안 장애·변화를 견디게 만드는 사람.",
+   "why": "로블록스 인프라는 2021년 장애 뒤 셀로 나누고, 회로 차단기·적응형 동시성 제어·카오스 테스트를 쓴다고 밝혔습니다.[8][9] 통신 플랫폼도 같은 규칙 아래 놓일 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**한 서버가 죽어도** — 디스코드처럼 다른 서버로 옮기고 클라이언트가 알아서 다시 붙는다.[14]",
+     "**몰릴 때** — 인기 게임 하나에 2,100만 명 넘게 몰린 적이 있다.[8] 방 배정·신호 서버가 한꺼번에 몰리는 요청을 견뎌야 한다 {추론}.",
+     "**연쇄 장애 막기** — 재시도 폭주·과부하 전파를 막는 법.[31]"
+    ]
+   },
+   "refs": [
+    8,
+    9,
+    14,
+    31
+   ],
+   "study": [
+    "sre-book",
+    "rbx-infra"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Inquisitive, constantly learning and keeping abreast of the latest trends in scripting languages and programming environments",
+   "short": "새 기술을 계속 따라가는 사람 — 이 자리에선 코덱·AI 음성 처리 흐름까지.",
+   "why": "문장은 스크립트 언어 쪽 표현이지만 {추론}, 로블록스 음성 주변은 빠르게 바뀝니다 — 음성 판정은 Whisper 를 스승으로 증류한 4,800만 파라미터 모델이 맡고[7], 오디오 객체엔 말↔글 변환이 들어왔습니다.[10]",
+   "refs": [
+    7,
+    10
+   ],
+   "study": [
+    "rbx-voice-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(시작 기본급)이고 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    28
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "C++ 로 '소리가 끊기지 않게' 만드는 밀리초 싸움이 재미있는 사람[18]",
+   "WebRTC·Opus·ICE 같은 표준을 직접 고쳐 본 사람[3][15]",
+   "휴대폰·콘솔의 빠듯한 자원 안에서 최적화해 본 사람[1][13]",
+   "새 플랫폼을 처음부터 설계하고 싶은 사람[1]"
+  ],
+  "hard": [
+   "경력 8년 이상 + 큰 분산 시스템을 싸게 돌린 경력이 필요하다[1]",
+   "같은 자리가 2025년에도 올라왔다 — 뽑기 까다로운 자리로 보인다[2]{추론}",
+   "샌머테이오 주 3일 출근, 미국 비자 후원이 어려울 수 있다고 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "50명 음성 방에서 SFU 가 내보내는 스트림 수를 줄이려면 어떻게 하겠어요?",
+   "a": "방 크기에 따라 제곱으로 느는 비용 — 요건 '낮은 비용'.[14]"
+  },
+  {
+   "q": "'내 폰에서 소리가 끊긴다'는 신고가 오면 무엇부터 보겠어요?",
+   "a": "손실·지터·CPU 를 가르는 지표 — 지터 버퍼와 혼잡 제어.[16][18]"
+  },
+  {
+   "q": "오디오 콜백 스레드에서 하면 안 되는 일은? 다른 스레드와 데이터는 어떻게 주고받나요?",
+   "a": "C++ 동시성 요건 — 할당·잠금 없는 경로.[33]"
+  },
+  {
+   "q": "브라우저 표준 WebRTC 와 네이티브 자체 프로토콜을 둘 다 지원해야 한다면?",
+   "a": "디스코드가 SFU 로 둘을 이은 방식.[14]"
+  },
+  {
+   "q": "TURN 서버 비용을 줄이면서 연결 성공률을 지키려면?",
+   "a": "ICE 후보 순서와 TURN 이 필요한 비율.[17][19][20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, WebRTC",
+   "url": "https://careers.roblox.com/jobs/8174172",
+   "kind": "posting",
+   "date": "2026-10-29",
+   "note": "그린하우스 원문(영문) — Audio-Video-Communication 팀, 음성·3D 오디오·대규모 방송, Real-Time Communications 매니저에게 보고, 업무 5줄·요건 7줄·자질 4줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 미국 비자 후원 어려울 수 있음"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Roblox Principal Software Engineer - WebRTC (2025, 내려감)",
+   "url": "https://builtin.com/job/principal-software-engineer-voice/4723994",
+   "kind": "posting",
+   "date": "2025-11-21 내려감",
+   "note": "같은 자리의 예전 공고 사본 — 같은 문장, 월 1억 6천만 명 이상 사용자, 기본급 $289,460~$338,270"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Roblox Principal Software Engineer - Voice (예전 공고)",
+   "url": "https://builtin.com/job/principal-software-engineer-voice/3306330",
+   "kind": "posting",
+   "note": "예전 음성 수석 공고 — 10억 명 규모 음성·영상 인프라, 필요하면 WebRTC 원본(upstream) 개선, 공간 음성 출시. 검색 요약으로 확인(원문 마감)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Careers · Principal Software Engineer - Streaming",
+   "url": "https://careers.roblox.com/jobs/8247322",
+   "kind": "posting",
+   "date": "2026-10-05",
+   "note": "같은 엔진 조직 Engine Networking 팀 — 게임 상태 동기화·예측·대역폭, 시스템 수준 C++, 데스크톱·휴대폰·콘솔, 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Careers · Senior Software Engineer - Network Transport",
+   "url": "https://careers.roblox.com/jobs/8247320",
+   "kind": "posting",
+   "date": "2026-10-12",
+   "note": "Engine Networking 팀 — 사용자 공간 네트워크 스택, 리눅스 네트워킹·QoS·혼잡 제어, 기본급 $243,290~$295,250"
+  },
+  {
+   "n": 6,
+   "title": "Inside the Tech · Solving for Safety in Immersive Voice Communication",
+   "url": "https://about.roblox.com/newsroom/2024/01/inside-the-tech-solving-for-safety-in-immersive-voice-communication",
+   "kind": "company",
+   "date": "2024-01-19",
+   "note": "시니어 엔지니어링 매니저 인터뷰 — 음성 판정 모델, 공간 음성, 앞으로 비공개·경험 사이 통화"
+  },
+  {
+   "n": 7,
+   "title": "Deploying ML for Voice Safety",
+   "url": "https://about.roblox.com/newsroom/2024/06/deploying-ml-for-voice-safety",
+   "kind": "company",
+   "date": "2024-07-08",
+   "note": "하루 수백만 분 음성, Whisper 스승 → 4,800만 파라미터 학생 모델, 15초 창, 입력 1초당 50ms, 자체 CPU 에서 최고 초당 2,000건+"
+  },
+  {
+   "n": 8,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "엣지 데이터센터 24·코어 2·사설망, 최고 동시 3,060만 명, 한 게임 2,160만 명, 회로 차단기·적응형 동시성·카오스 테스트"
+  },
+  {
+   "n": 9,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07-16",
+   "note": "가용성·비용(cost-to-serve)·생산성 지표, 동시 연결 2억 5천만+, 2021년 73시간 장애 뒤 셀 34개"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Creator Hub · Audio objects",
+   "url": "https://create.roblox.com/docs/audio/objects",
+   "kind": "company",
+   "note": "AudioDeviceInput·AudioEmitter·AudioListener·Wire, 거리 감쇠 예(50 스터드 절반·70 에서 0), 말→글 17개 언어, VoiceChatService UseAudioApi"
+  },
+  {
+   "n": 11,
+   "title": "The Future of Communication in the Metaverse",
+   "url": "https://about.roblox.com/newsroom/2021/09/future-communication-metaverse",
+   "kind": "company",
+   "date": "2021-09-02",
+   "note": "최고제품책임자 — 공간 음성 초대제 베타, 텍스트·음성·영상·몰입 사이 전환"
+  },
+  {
+   "n": 12,
+   "title": "DevForum · The future of immersive communication on Roblox",
+   "url": "https://devforum.roblox.com/t/the-future-of-immersive-communication-on-roblox/2701137",
+   "kind": "company",
+   "date": "2023-11-14",
+   "note": "Roblox Connect·통화 API(SocialService·PlayerView), 휴대폰·데스크톱 출시, 13세 이상 인증 사용자"
+  },
+  {
+   "n": 13,
+   "title": "DevForum · Voice Chat (VoiceChatService) is Coming to Consoles",
+   "url": "https://devforum.roblox.com/t/voice-chat-voicechatservice-is-coming-to-consoles/3940471",
+   "kind": "company",
+   "date": "2025-09-17 (2026-04-17 갱신)",
+   "note": "직원 공지 — 2026-04-17 PlayStation 부터, Xbox 이어서, 플랫폼마다 같은 동작, 13세 이상 인증, 기본 꺼짐. 댓글의 성능 걱정은 비공식"
+  },
+  {
+   "n": 14,
+   "title": "Discord · How Discord Handles Two and Half Million Concurrent Voice Users using WebRTC",
+   "url": "https://discord.com/blog/how-discord-handles-two-and-half-million-concurrent-voice-users-using-webrtc",
+   "kind": "reference",
+   "date": "2018-09-10",
+   "note": "다른 회사 — WebRTC 네이티브 라이브러리 위 C++ 미디어 엔진, 자체 C++ SFU, 13개 지역 850대+, 260만 동시, 220Gbps, 장애 복구"
+  },
+  {
+   "n": 15,
+   "title": "WebRTC for the Curious",
+   "url": "https://webrtcforthecurious.com/",
+   "kind": "reference",
+   "note": "WebRTC 구현자들이 쓴 무료 책(CC0) — 신호·연결·보안·실시간 네트워킹·미디어·디버깅"
+  },
+  {
+   "n": 16,
+   "title": "IETF draft-ietf-rmcat-gcc-02 · A Google Congestion Control Algorithm for Real-Time Communication",
+   "url": "https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02",
+   "kind": "reference",
+   "date": "2016-07",
+   "note": "지연 기반(과부하 때 0.85배)·손실 기반(2% 미만 5% 증가, 10% 초과 1−0.5p) 중 작은 값"
+  },
+  {
+   "n": 17,
+   "title": "High Performance Browser Networking · WebRTC (18장)",
+   "url": "https://hpbn.co/webrtc/",
+   "kind": "reference",
+   "note": "Ilya Grigorik — ICE·STUN·TURN·DTLS·SRTP, Opus 6~510kbit/s, 약 8% 가 TURN 중계 필요"
+  },
+  {
+   "n": 18,
+   "title": "WebRTC 소스 · NetEq 문서",
+   "url": "https://webrtc.googlesource.com/src/+/refs/heads/main/modules/audio_coding/neteq/g3doc/index.md",
+   "kind": "reference",
+   "note": "적응형 지터 버퍼·손실 은닉, GetAudio 한 번에 10ms, 늦은 패킷 버림, 빠르게/늘려 재생"
+  },
+  {
+   "n": 19,
+   "title": "RFC 8445 · Interactive Connectivity Establishment (ICE)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8445",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "RFC 8656 · Traversal Using Relays around NAT (TURN)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8656",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "RFC 6716 · Definition of the Opus Audio Codec",
+   "url": "https://www.rfc-editor.org/rfc/rfc6716",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "RFC 3550 · RTP: A Transport Protocol for Real-Time Applications",
+   "url": "https://www.rfc-editor.org/rfc/rfc3550",
+   "kind": "reference",
+   "note": "RTP 고정 머리말 12바이트"
+  },
+  {
+   "n": 23,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어 — 기술 방향·설계 문서·권한 없이 이끌기"
+  },
+  {
+   "n": 24,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 27,
+   "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+   "kind": "company",
+   "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 29,
+   "title": "Luau",
+   "url": "https://luau.org/",
+   "kind": "company",
+   "note": "로블록스가 만든 Lua 계열 스크립트 언어(오픈소스)"
+  },
+  {
+   "n": 30,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Brendan Gregg · Systems Performance (2판)",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "kind": "reference",
+   "note": "CPU·메모리·네트워크 성능 분석 방법과 도구"
+  },
+  {
+   "n": 33,
+   "title": "C++ Core Guidelines · CP: Concurrency and parallelism",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-concurrency",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "로블록스는 음성 통신의 전송 구조(WebRTC 를 어디까지 쓰는지, SFU·TURN 배치, 코덱 설정)를 공개 글·발표로 밝힌 적이 없습니다 — 찾은 회사 자료는 음성 안전 모델·인프라 규모·크리에이터용 오디오 API·콘솔 출시 공지와 이 공고·예전 공고·같은 엔진 조직 공고뿐입니다. 그래서 구조는 디스코드 엔지니어링 글과 IETF·WebRTC 공개 문서로 '보통 이런 것'을 보였습니다. 예전 음성 공고(출처 3)는 원문이 마감돼 검색 요약으로만 확인했습니다. '자질' 네 줄이 스크립트 언어 쪽 문장인 까닭은 공고에 적혀 있지 않습니다. 회사 발표 영상은 찾지 못해 받은 영상 재료가 없습니다.",
+ "resources": [
+  {
+   "id": "webrtc-curious",
+   "title": "WebRTC for the Curious",
+   "by": "WebRTC 구현자들 · 오픈소스(CC0)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://webrtcforthecurious.com/",
+   "why": "신호·ICE·DTLS·RTP·혼잡 제어·디버깅을 한 권으로. 업무①의 다섯 층을 처음 잡는 책."
+  },
+  {
+   "id": "hpbn-webrtc",
+   "title": "High Performance Browser Networking · 18장 WebRTC",
+   "by": "Ilya Grigorik · O'Reilly",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://hpbn.co/webrtc/",
+   "why": "프로토콜 묶음과 대역폭 숫자(Opus·영상 해상도별, TURN 비율)가 짧게 정리돼 있다. 요건 '제약 기기'의 대역폭 감 잡기."
+  },
+  {
+   "id": "rtc-oreilly",
+   "title": "Real-Time Communication with WebRTC",
+   "by": "Salvatore Loreto · Simon Pietro Romano · O'Reilly · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/real-time-communication-with/9781449371869/",
+   "why": "브라우저 API 로 직접 통화를 만들어 보는 실습서. 오래된 책이라 API 는 최신 문서로 보충."
+  },
+  {
+   "id": "discord-voice",
+   "title": "How Discord Handles Two and Half Million Concurrent Voice Users using WebRTC",
+   "by": "Discord 엔지니어링 블로그 · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://discord.com/blog/how-discord-handles-two-and-half-million-concurrent-voice-users-using-webrtc",
+   "why": "게임 쪽 대규모 음성을 WebRTC 위 자체 C++ 엔진·SFU 로 만든 실제 사례. 업무①과 요건 '싼 분산 시스템'의 본보기."
+  },
+  {
+   "id": "gcc-draft",
+   "title": "A Google Congestion Control Algorithm for Real-Time Communication",
+   "by": "IETF draft-ietf-rmcat-gcc-02 · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://datatracker.ietf.org/doc/html/draft-ietf-rmcat-gcc-02",
+   "why": "WebRTC 가 보내는 양을 정하는 규칙의 원문. 업무④ '견고함·성능'에서 끊김 원인을 읽는 데 필요."
+  },
+  {
+   "id": "neteq-doc",
+   "title": "NetEq (WebRTC 오디오 지터 버퍼) 문서",
+   "by": "WebRTC 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://webrtc.googlesource.com/src/+/refs/heads/main/modules/audio_coding/neteq/g3doc/index.md",
+   "why": "늦은 패킷·손실을 소리로 어떻게 메우나. 큰 코드베이스(WebRTC)를 모듈 하나부터 읽는 연습 출발점."
+  },
+  {
+   "id": "ice-rfc",
+   "title": "RFC 8445 · Interactive Connectivity Establishment (ICE)",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc8445",
+   "why": "공유기 뒤 기기끼리 길을 찾는 규칙의 원문. TURN 비용과 연결 성공률을 다루는 면접 질문 대비."
+  },
+  {
+   "id": "opus-rfc",
+   "title": "RFC 6716 · Definition of the Opus Audio Codec",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc6716",
+   "why": "음성 코덱의 모드·프레임 길이·대역폭 범위. 제약 기기에서 비트레이트를 고를 근거."
+  },
+  {
+   "id": "rbx-audio",
+   "title": "Roblox Creator Hub · Audio objects",
+   "by": "Roblox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/audio/objects",
+   "why": "크리에이터가 음성·3D 오디오를 스크립트로 어떻게 잇는지 — 이 플랫폼을 쓰는 쪽의 시선."
+  },
+  {
+   "id": "rbx-voice-ml",
+   "title": "Deploying ML for Voice Safety",
+   "by": "Roblox · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2024/06/deploying-ml-for-voice-safety",
+   "why": "로블록스 음성이 하루 얼마나 흐르고, 실시간 판정이 어떤 지연 예산으로 도는지 — 통신 플랫폼의 옆 팀."
+  },
+  {
+   "id": "rbx-infra",
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "why": "엣지 24곳·코어 2곳·몰림 대응 — 미디어 서버가 놓일 바닥."
+  },
+  {
+   "id": "luau",
+   "title": "Luau",
+   "by": "Roblox · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://luau.org/",
+   "why": "크리에이터가 쓰는 스크립트 언어. '자질' 첫 줄의 '스크립트 환경'이 무엇인지."
+  },
+  {
+   "id": "cpp-concurrency",
+   "title": "C++ Concurrency in Action (2판)",
+   "by": "Anthony Williams · Manning · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/c-plus-plus-concurrency-in-action-second-edition",
+   "why": "스레드·atomic·메모리 순서·잠금 없는 자료구조. 요건 'C++ + 병렬/동시성'의 교과서."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "Effective Modern C++",
+   "by": "스콧 마이어스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Effective%20Modern%20C%2B%2B",
+   "why": "이동 의미론·스마트 포인터·람다·동시성 API 를 언제 어떻게 쓰나. '좋은 C++ 관례' 요건의 기본기."
+  },
+  {
+   "id": "cpp-core-guidelines",
+   "title": "C++ Core Guidelines",
+   "by": "Bjarne Stroustrup · Herb Sutter 편",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "why": "CP(동시성) 장과 자원 관리 장 — 팀 규칙을 정할 때 근거로 쓰는 공개 지침."
+  },
+  {
+   "id": "systems-performance",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "CPU·메모리·네트워크 병목을 측정으로 찾는 방법. 요건 '커널·어셈블리까지 성능 최적화'."
+  },
+  {
+   "id": "csapp",
+   "title": "컴퓨터 시스템 (Computer Systems: A Programmer's Perspective)",
+   "by": "랜달 브라이언트 · 데이비드 오할라론",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%B4%ED%93%A8%ED%84%B0%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EB%B8%8C%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8",
+   "why": "어셈블리·캐시·메모리 할당·네트워크 프로그래밍을 C 로. '코드가 CPU 에서 실제로 무엇을 하나'의 바닥."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "방 배정·상태 저장·장애 처리 같은 분산 시스템 기본. 요건 '여러 서비스 분산 시스템'."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering · Addressing Cascading Failures",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "why": "몰림·재시도 폭주가 연쇄 장애로 번지는 걸 막는 법. '오래 견디는 시스템' 자질."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석이 설계 문서로 방향을 정하고 옆 팀과 맞추는 방식. 업무⑤·'여러 관점' 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "WebRTC 바닥 잡기",
+   "time": "2~3주",
+   "goal": "신호·ICE·RTP·SFU 가 각각 무엇을 하는지 그림 한 장으로 설명할 수 있다.",
+   "resources": [
+    "webrtc-curious",
+    "hpbn-webrtc",
+    "rtc-oreilly"
+   ],
+   "task": "브라우저 두 개로 1:1 음성 통화를 만들고, chrome://webrtc-internals 에서 고른 ICE 후보·코덱·패킷 손실·지터 값을 표로 적어 본다."
+  },
+  {
+   "title": "대규모 구조 읽기",
+   "time": "1~2주",
+   "goal": "그물·SFU 비용 차이와 디스코드식 서버 배정·장애 복구를 숫자로 설명한다.",
+   "resources": [
+    "discord-voice",
+    "rbx-infra",
+    "ddia"
+   ],
+   "task": "가상 방 1만 개(2~50명)의 인원 분포를 만들어 SFU 가 내보내는 총 스트림·대역폭(32kbps 기준)을 계산하고, '말하는 사람만 보내기'로 얼마나 줄어드는지 비교한다."
+  },
+  {
+   "title": "C++ 동시성과 실시간 스레드",
+   "time": "3~4주",
+   "goal": "오디오 콜백에서 막지 않는 C++ 코드(잠금 없는 원형 버퍼)를 짜고 데이터 경쟁을 도구로 찾는다.",
+   "resources": [
+    "cpp-concurrency",
+    "effective-modern-cpp",
+    "cpp-core-guidelines"
+   ],
+   "task": "생산자(가짜 마이크, 10ms 마다 480샘플) → 소비자(가짜 스피커) 단일 생산자·단일 소비자 원형 버퍼를 atomic 으로 만들고, ThreadSanitizer 로 돌려 경쟁이 없음을 확인한다."
+  },
+  {
+   "title": "끊김과 성능 파고들기",
+   "time": "3~4주",
+   "goal": "지터 버퍼·혼잡 제어 규칙을 코드로 따라가고, 측정으로 병목을 찾는다.",
+   "resources": [
+    "neteq-doc",
+    "gcc-draft",
+    "systems-performance",
+    "csapp"
+   ],
+   "task": "손실 0·5·20% 와 지연 흔들림을 넣은 가짜 패킷 열을 만들어 간단한 적응형 지터 버퍼를 돌리고, 버퍼 지연과 메운 소리 비율을 그래프로 그린다. 같은 코드를 perf(또는 VTune)로 재어 가장 무거운 함수 하나를 고친다."
+  },
+  {
+   "title": "플랫폼과 리더십",
+   "time": "계속",
+   "goal": "크리에이터 API·안전 모델·인프라와의 경계를 설계 문서로 정리할 수 있다.",
+   "resources": [
+    "rbx-audio",
+    "rbx-voice-ml",
+    "luau",
+    "staffeng",
+    "sre-book"
+   ],
+   "task": "'100명 방송 + 근처 사람만 들리는 3D 음성'을 지원하는 설계 문서 한 장을 쓴다 — 서버 배치, 크리에이터 API 모양, 안전 판정으로 음성 넘기는 지점, 버린 대안과 이유."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 엔진 조직 네트워킹 수석과 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 글",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [30]"
+   },
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $394,921",
+    "basis": "공시 · 2025 회계연도",
+    "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [27]"
+   },
+   {
+    "label": "같은 자리 2025년 공고",
+    "value": "연 $289,460 ~ $338,270",
+    "basis": "공고 · 2025년",
+    "peer": true,
+    "note": "같은 문장의 예전 공고(2025-11 내려감) — 1년 사이 약 2% 올랐다 [2]"
+   },
+   {
+    "label": "같은 엔진 조직 Principal - Streaming",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Engine Networking 팀 수석 [4]"
+   },
+   {
+    "label": "같은 엔진 조직 Senior - Network Transport",
+    "value": "연 $243,290 ~ $295,250",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "한 단계 아래(시니어) 비교 [5]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [26]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [28]. 로블록스 엔지니어링 수석 공고들은 이 범위($295,250~$345,040)를 같이 쓰는 경우가 많다 [1][4] {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [24]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [30]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [24]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [25]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}
