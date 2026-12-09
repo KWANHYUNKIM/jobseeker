@@ -3,8 +3,9 @@
   "company": "쿠팡 (Coupang)",
   "role": "Senior Staff Backend Engineer",
   "team": "인도 개발 센터(벵갈루루·하이데라바드) · 데이터 파이프라인과 온라인 서빙 플랫폼 (팀 이름은 공고에 없음)",
-  "jobs": ["ats-greenhouse:coupang:8059287"],
+  "jobs": ["ats-greenhouse:coupang:8059287", "ats-greenhouse:coupang:7892757"],
   "researched_at": "2026-11-25",
+  "updated_at": "2026-12-10",
   "tldr": {
     "what": "쿠팡 인도 개발 센터에서 **데이터 파이프라인과 온라인 서빙 플랫폼**(사용자 요청에 바로 답하는 서버 층)의 설계 품질을 책임지는 최상위급 개발자 자리입니다.[1] 공고는 분산 시스템·데이터 처리 파이프라인·차세대 플랫폼을 다루고, 그 결과가 매일 수천만 명에게 닿는다고 적었습니다.[1]",
     "env": "벵갈루루 또는 하이데라바드, 주 3일 이상 출근하는 하이브리드입니다.[1][4][5] 경력 12년 이상, Java·Python, AWS, Java·IntelliJ·Spring 환경을 요구합니다.[1] 여러 나라의 개발자와 같이 일하는 자리입니다.[1]",
@@ -32,6 +33,19 @@
     },
     {
       "section": "task",
+      "quote": "Drive the highest quality of architecture and design of system.",
+      "short": "맡은 시스템 전체의 구조와 설계 품질을 가장 높은 수준으로 끌고 가는 일.",
+      "why": "Staff 직급 공고는 같은 업무 목록에서 대상을 '데이터 파이프라인과 시스템' 대신 그냥 '시스템'으로 적었습니다.[23][1] 공고 소개는 분산 시스템·데이터 처리 파이프라인·차세대 플랫폼과 제품을 다룬다고 했으니, 파이프라인에 한정하지 않고 맡은 서비스 전체의 설계를 본다는 뜻으로 읽힙니다 {추론}[23]. 쿠팡은 모든 서비스가 마이크로서비스이고, 펠로급 엔지니어가 아키텍처 설계 리뷰와 장애 리뷰에 들어온다고 소개했습니다.[9]",
+      "actually": {
+        "intro": "'설계 품질'은 보통 설계 문서·리뷰에서 무엇을 묻느냐로 드러납니다 {추론}[19].",
+        "items": ["서비스 경계 정하기 — 어떤 데이터를 누가 가지고, 다른 서비스는 API 로만 묻게 할지 {추론}[9]", "핵심 경로와 덜 중요한 기능 떼기 — 쿠팡은 주문 같은 핵심 흐름에서 덜 중요한 서비스를 분리해 하나가 죽어도 전체가 멈추지 않게 한다고 밝혔습니다.[9]", "느려질 곳을 미리 숫자로 짚기 — 쿠팡 물류 시뮬레이션 글은 포장 API 가 같은 설정을 DB 에 거듭 묻고, 없는 키를 캐시하지 않아 느려졌던 원인을 공개했습니다.[10]", "설계 문서에 '목표·하지 않는 것·검토한 대안'을 적게 하기 — 다른 회사(Google)의 공개 관례입니다.[19] 쿠팡 엔지니어도 대안을 비교하는 문화를 말했습니다.[13]", "장애 리뷰 결과를 다음 설계 기준으로 되돌리기 {추론}[9]"]
+      },
+      "how_far": "Staff 는 Senior Staff 보다 한 단계 아래 직급입니다 {추론}[23][1]. 보통은 팀 하나 또는 가까운 몇 팀이 쓰는 시스템의 설계를 직접 맡고, 리뷰에서 빈틈(장애 격리·확장·데이터 정합)을 짚는 데까지입니다 {추론}[20].",
+      "refs": [1, 9, 10, 13, 19, 20, 23],
+      "study": ["design-docs", "sysdesign", "aws-reliability"]
+    },
+    {
+      "section": "task",
       "quote": "Draw a roadmaps and vision for the scalable and robust growth of the online serving platform.",
       "short": "온라인 서빙 플랫폼이 커져도 버티게 하려는 앞으로 1~2년의 방향과 로드맵을 그리는 일.",
       "why": "공고가 '온라인 서빙 플랫폼'을 따로 이름 붙였습니다.[1] 쿠팡은 여러 마이크로서비스에 흩어진 상품 데이터를 한 서빙 층으로 모으고 그 위에 실시간 캐시를 얹은 구조를 공개한 적이 있습니다.[22] 모든 쿠팡 서비스가 마이크로서비스로 이뤄졌다고 회사가 밝혔습니다.[9]",
@@ -55,6 +69,26 @@
       "how_far": "무엇을 먼저 할지 최종 결정은 조직 리더와 함께 합니다 {추론}. Senior Staff 는 근거(지표·비용·위험)가 있는 방향 문서를 쓰고, 여러 팀이 그 방향에 동의하게 만드는 데까지 맡습니다 {추론}[20].",
       "refs": [1, 9, 11, 16, 20, 22],
       "study": ["builders-cache", "staffeng", "sysdesign"]
+    },
+    {
+      "section": "task",
+      "quote": "Draw a roadmaps and vision for the scalable and robust growth of the product.",
+      "short": "제품이 커져도 버티게 하려는 기술 방향과 단계별 로드맵을 그리는 일.",
+      "why": "Senior Staff 공고는 같은 줄에서 '온라인 서빙 플랫폼'을 대상으로 적었고, Staff 공고는 '제품'으로 적었습니다.[1][23] 공고 소개는 새 해외 시장에서 전자상거래 경험을 만든다고 했습니다 — 시장이 늘면 같은 제품이 받는 요청과 데이터가 늘어납니다 {추론}[23].",
+      "actually": {
+        "items": ["지금 한계를 숫자로 적기 — 최대 초당 요청, 응답 시간 분포(p99, 가장 느린 1%), 비용 {추론}", "가용성 목표 정하기 — SLO(서비스 수준 목표, 예: 한 달 99.9% 성공)를 정하고 그만큼 남는 실패 여유를 어디에 쓸지 정합니다.[17]", "비용도 로드맵에 넣기 — 쿠팡은 비운영 환경을 필요할 때만 띄워 그 비용을 25% 줄인 사례를 공개했습니다.[12]", "단계 나누기 — 운영을 멈추지 않고 큰 구조를 바꾸는 법. 쿠팡 엔지니어는 운영 중 재고 id 를 SQL 에서 NoSQL 로 옮긴 일을 소개했습니다.[13]", "로드맵 문서 — 지금 문제, 목표 상태, 단계, 단계마다 버리는 것 {추론}[20]"]
+      },
+      "examples": [
+        {
+          "title": "가용성 목표를 한 달에 멈춰도 되는 시간으로 바꾸기",
+          "body": "로드맵에 적는 99.9% 와 99.99% 는 한 달(30일)로 보면 43분과 4분의 차이입니다. 계산만 보인 값입니다 {추론}.",
+          "lang": "python",
+          "code": "month_min = 30 * 24 * 60\nfor slo in (0.999, 0.9999):\n    print(f\"SLO {slo:.2%} -> 한 달에 멈춰도 되는 시간 {month_min*(1-slo):.1f}분\")\n# SLO 99.90% -> 한 달에 멈춰도 되는 시간 43.2분\n# SLO 99.99% -> 한 달에 멈춰도 되는 시간 4.3분"
+        }
+      ],
+      "how_far": "무엇을 먼저 할지 최종 결정은 제품·조직 리더와 함께 합니다 {추론}. Staff 는 자기 제품 영역의 기술 로드맵 초안을 근거(지표·비용·위험)와 함께 쓰고, 팀이 그 단계대로 가게 끌고 가는 데까지 맡습니다 {추론}[20].",
+      "refs": [1, 12, 13, 17, 20, 23],
+      "study": ["sre-book", "staffeng", "sysdesign"]
     },
     {
       "section": "task",
@@ -187,6 +221,23 @@
       },
       "how_far": "12년은 최소선입니다.[1] 햇수보다 그동안 맡은 시스템의 규모와 내린 설계 결정이 면접에서 확인됩니다 {추론}.",
       "refs": [1, 11, 20],
+      "study": ["java-thread", "jvm-tuning"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Minimum 10 years of experience working on software design and development in Java,Python.",
+      "short": "Java·Python 으로 소프트웨어를 설계·개발한 경력 최소 10년.",
+      "why": "Staff 직급 공고는 최소 10년, 같은 업무의 Senior Staff 공고는 최소 12년을 적었습니다 — 직급 차이가 경력 최소선 2년으로 드러납니다.[23][1] Java 는 서버(공고가 Java·IntelliJ·Spring 환경을 따로 요구), Python 은 데이터 처리·ML 연동 쪽에서 쓰입니다 {추론}[23][11].",
+      "actually": {
+        "items": ["Java: 동시성(스레드 풀·락), JVM 메모리·GC(쓰레기 수집), 대량 요청 서버 {추론}", "Python: 데이터 처리 작업과 파이프라인 — 쿠팡 ML 플랫폼은 Python 으로 만든 모델 래퍼를 서빙에 씁니다.[11]", "'설계'를 따로 적었습니다 — 경력 중 설계를 맡은 과제(무엇을 고르고 무엇을 버렸나)를 말할 수 있어야 합니다 {추론}[23]"]
+      },
+      "level": {
+        "basic": "Java 로 운영 서비스를, Python 으로 데이터 작업을 만들어 봤다",
+        "work": "Java 서버의 동시성·GC 문제를 진단해 고쳤고, 한 서비스의 설계를 처음부터 맡았다",
+        "team": "여러 서비스가 엮인 시스템의 설계를 맡아 운영까지 책임졌다 [23]"
+      },
+      "how_far": "10년은 최소선입니다.[23] 햇수보다 맡은 시스템의 규모와 직접 내린 설계 결정이 면접에서 확인됩니다 {추론}.",
+      "refs": [1, 11, 23],
       "study": ["java-thread", "jvm-tuning"]
     },
     {
@@ -430,7 +481,8 @@
     {"n": 19, "title": "Malte Ubl · Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "목표·하지 않는 것·대안이 있는 설계 문서 — 다른 회사 관례"},
     {"n": 20, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "Staff 이상 엔지니어의 역할(방향 설정·권한 없는 합의) — 일반론"},
     {"n": 21, "title": "데이터 중심 애플리케이션 설계 (마틴 클레프만 · 위키북스)", "url": "https://wikibook.co.kr/data-intensive-applications/", "kind": "reference", "note": "배치·스트림·복제·분할 — 일반 교재"},
-    {"n": 22, "title": "Coupang Engineering (Medium) · Our backend strategy to handle massive traffic", "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2", "kind": "company", "date": "2022-08", "note": "흩어진 상품 데이터를 핵심 서빙 층으로 모으고 실시간 캐시를 얹은 구조(시리즈 1편). 본문은 자동 수집이 막혀(403) 검색 요약으로만 확인했다"}
+    {"n": 22, "title": "Coupang Engineering (Medium) · Our backend strategy to handle massive traffic", "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2", "kind": "company", "date": "2022-08", "note": "흩어진 상품 데이터를 핵심 서빙 층으로 모으고 실시간 캐시를 얹은 구조(시리즈 1편). 본문은 자동 수집이 막혀(403) 검색 요약으로만 확인했다"},
+    {"n": 23, "title": "Coupang Careers · Staff Back-end Engineer (Hyderabad)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7892757", "kind": "posting", "date": "2026-11", "note": "같은 업무 목록의 Staff 직급 공고 — 대상을 '데이터 파이프라인'·'온라인 서빙 플랫폼' 대신 '시스템'·'제품'으로 적고, 경력 최소 10년, 근무지 하이데라바드"}
   ],
   "caveat": "공고는 팀 이름과 맡을 서빙 플랫폼(상품·검색·광고 등)을 밝히지 않았습니다. 그래서 회사 근거는 이 공고와, 쿠팡이 공개한 엔지니어링 글(물류 시뮬레이션 2026-11, ML 플랫폼 2023-09, 클라우드 비용 2024-03, 서빙 층 2022-08 — 마지막 것은 본문을 못 읽고 요약만 확인)·직원 인터뷰(2021·2026)로 '쿠팡에서는 보통 이렇게 한다'를 보였고, 그것이 이 팀의 구조라는 뜻은 아닙니다. 회사 발표 영상은 찾지 못했습니다(받은 영상 없음). 캐시·가용성·시험 환경은 AWS·Google·Testcontainers 공식 문서로 '보통 이런 것'을 보였습니다. 연봉은 인도 숫자가 없어 미국 공시 중간값과 미국 같은 직급 공고만 실었습니다."
 }
