@@ -1,0 +1,1174 @@
+{
+  "id": "spacex-avionics-development-specialist",
+  "company": "SpaceX",
+  "role": "Avionics Development Specialist",
+  "team": "Avionics Core Engineering — HITL·하드웨어 개발·시험·EEE(전기·전자 부품)·EMI(전자파) 팀이 쓰는 장비를 만드는 팀",
+  "jobs": [
+    "ats-greenhouse:spacex:8748897002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로켓·우주선에 실리는 전자 장비(항전, avionics)를 **시험하는 데 쓰는 장비**를 손으로 설계하고 만드는 자리입니다 — 시험대, 전선 묶음(하네스), 고정 지그, 회로 기판 수리, 그리고 그 장비의 문서까지.[1] 같은 팀 아래 등급인 테크니션 공고와 업무가 대부분 겹치고, 이 자리는 '엔지니어의 큰 방향만 받고 스스로 설계'하는 쪽이 더 큽니다.[1][2]",
+    "env": "캘리포니아 호손 본사 단지의 Avionics Core Engineering 팀입니다.[1] 손님은 사내 엔지니어 팀들 — HITL(Hardware-in-the-Loop, 실제 비행 전자 장비를 지상에서 한 덩어리로 묶어 비행을 흉내 내는 시험대), 하드웨어 개발, 시험, 부품, 전자파 팀이고 모든 기체(팰컨·드래곤·스타십 등)를 지원합니다.[1][3] 시급제이고 초과·주말 근무와 25파운드 들기가 조건에 적혀 있습니다.[1]",
+    "oneline": "소프트웨어 개발 자리가 아닙니다. **납땜·하네스·회로도 읽기가 주업이고, 파이썬·SQL·C++ 은 시험 도구를 만드는 데 쓰는 우대 기술**입니다. 미국 시민권·영주권(ITAR) 조건이 있어 한국 국적만으로는 지원이 어렵습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Read, interpret, and work from assembly/operating procedures, schematic diagrams, bills of materials, mechanical drawings, and alternate parts lists",
+      "short": "조립 절차서·회로도·부품표·기계 도면·대체 부품표를 읽고 그대로 만드는 일.",
+      "why": "이 팀은 HITL·시험·전자파 팀이 쓸 하드웨어를 '설계·문서화·제작·유지'한다고 공고가 적었고[1], 같은 팀 테크니션 공고도 절차서·회로도·부품표·기계 도면을 읽는 것을 업무로 적었습니다.[2] 시험 장비는 비행 장비를 직접 만지므로 도면과 다르게 만든 한 가닥이 비행 부품을 태울 수 있어서, 문서를 정확히 읽는 것이 첫 줄입니다 {추론}.",
+      "actually": {
+        "intro": "문서마다 읽는 법이 다릅니다.",
+        "items": [
+          "**회로도(schematic)** — 부품 기호와 선의 연결(넷)을 읽어 '이 핀은 어디로 가나'를 답합니다. 기판 설계 도구는 회로도의 부품을 누르면 기판 위 위치를 같이 보여 줍니다.[12]",
+          "**부품표(BOM, bill of materials)** — 부품 번호·수량·참조 번호(R12, U3)를 회로도와 맞춰 빠진 부품이 없는지 봅니다 {추론}.",
+          "**대체 부품표(alternate parts list)** — 원래 부품이 없을 때 써도 되는 부품 목록입니다. 목록에 없는 부품으로 바꾸면 안 됩니다 {추론}.",
+          "**기계 도면** — 함체·브래킷의 치수·구멍 위치·공차를 읽고 커넥터 자리가 맞는지 봅니다 {추론}.",
+          "**조립·운용 절차서** — 순서대로 하고 단계마다 기록을 남깁니다. 우주 하드웨어 공정은 NASA 같은 발주처가 공정 표준을 계약으로 내려보내는 방식입니다.[8]"
+        ]
+      },
+      "how_far": "최소선은 회로도 한 장을 보고 커넥터 핀 하나가 어느 부품 다리로 가는지 손으로 따라가는 것, 부품표와 기판 실물을 대조해 빠진 부품을 찾는 것입니다 {추론}.",
+      "refs": [1, 2, 8, 12],
+      "study": ["aoe", "altium-xprobe"]
+    },
+    {
+      "section": "task",
+      "quote": "Design and build test systems, electromechanical assemblies, engineering enclosures, and test fixtures with high level guidance from engineering",
+      "short": "엔지니어가 큰 방향만 주면 시험 장비·함체·고정 지그를 직접 설계하고 만드는 일.",
+      "why": "같은 팀 테크니션 공고는 '엔지니어가 고른 장비와 설계 의도를 받아' 시험 장비를 설계한다고 적었고[2], 이 공고는 '큰 방향만 받고' 설계한다고 적었습니다.[1] 스페이스X 시험 팀은 시험이 비행 장착 전 마지막 방어선이라고 소개합니다.[4]",
+      "actually": {
+        "items": [
+          "시험할 장비(UUT, unit under test)에 전원을 넣고 신호를 재는 상자 — 전원 공급기·계측기·커넥터 패널을 랙이나 함체에 묶습니다.[4]",
+          "비행과 비슷한 부하(flight-like load)를 거는 장치 — 실제 모터 대신 저항·전자 부하를 붙여 장비가 진짜처럼 일하게 합니다.[4]",
+          "전자 + 기계가 섞인 조립품(electromechanical) — 스위치·릴레이·커넥터 패널을 금속 판에 고정하고 배선합니다 {추론}.",
+          "시험 고정구(fixture) — 장비를 같은 자리·같은 방향으로 매번 고정해 측정이 흔들리지 않게 합니다.[18]"
+        ]
+      },
+      "how_far": "엔지니어는 '무엇을 재야 하는지·어떤 장비를 쓸지'를 정하고, 이 자리는 그것을 실제로 돌아가는 상자와 배선으로 만듭니다.[1][2] 최소선은 전원·계측기·커넥터 몇 개로 작은 시험 상자를 직접 설계하고 배선도까지 남겨 본 경험입니다 {추론}.",
+      "refs": [1, 2, 4, 18],
+      "study": ["aoe", "protocase", "formlabs-jigs"]
+    },
+    {
+      "section": "task",
+      "quote": "Design and build electrical harnessing to be used in acceptance test, qualification of flight avionics, and HITL tables",
+      "short": "인수 시험·인증 시험·HITL 시험대에 들어갈 전선 묶음(하네스)을 설계하고 만드는 일.",
+      "why": "HITL 팀 공고는 시험대의 하네스를 '비행체와 비슷한 방식으로' 상자끼리 잇는다고 적었습니다.[3] 인수 시험(acceptance)은 실제 비행 장비가 제작 불량 없이 납품 가능한지 보는 시험, 인증 시험(qualification)은 설계가 맞는지 더 센 조건으로 보는 시험입니다.[9] 둘 다 장비에 닿는 첫 줄이 하네스입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**핀 배치표(pinout)·배선 목록(wire list)** — '커넥터 J1 의 3번 핀 → P3 의 6번 핀, 22 AWG' 같은 줄을 엔지니어 의도에서 뽑아 냅니다 {추론}.",
+          "**자르고·벗기고·압착(crimp)** — 전선 길이를 재고, 피복을 벗기고, 단자를 압착해 커넥터에 꽂습니다. 압착·납땜 연결의 합격 기준은 업계 표준 IPC/WHMA-A-620 에 있습니다.[6]",
+          "**묶고 표시** — 다발을 묶고 전선마다 번호표를 답니다.[6]",
+          "**도통·절연 시험** — 다 만든 뒤 핀끼리 이어졌는지(도통), 엉뚱한 핀과 붙지 않았는지(절연)를 잽니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "도면대로 이어졌나 — 핀 대조",
+          "body": "도통 시험기로 잰 결과를 배선 목록과 맞춰 보는 작은 스크립트(가상 데이터). 2번·3번 핀이 서로 바뀌어 꽂힌 것을 잡습니다.",
+          "lang": "python",
+          "code": "drawing = {(\"J1\", 1): (\"P3\", 4), (\"J1\", 2): (\"P3\", 5), (\"J1\", 3): (\"P3\", 6)}\nmeasured = {(\"J1\", 1): (\"P3\", 4), (\"J1\", 2): (\"P3\", 6), (\"J1\", 3): (\"P3\", 5)}\nfor a, b in drawing.items():\n    got = measured.get(a)\n    print(a, \"->\", b, \"OK\" if got == b else f\"FAIL (실측 {got})\")\n# ('J1', 1) -> ('P3', 4) OK\n# ('J1', 2) -> ('P3', 5) FAIL (실측 ('P3', 6))\n# ('J1', 3) -> ('P3', 6) FAIL (실측 ('P3', 5))"
+        }
+      ],
+      "how_far": "최소선은 배선 목록 하나로 커넥터 두 개짜리 하네스를 만들고 도통 시험까지 끝내 보는 것입니다 {추론}. '설계'까지 하려면 핀 배치·전선 굵기·길이를 스스로 정해 도면으로 남길 수 있어야 합니다.[1]",
+      "refs": [1, 3, 6, 9],
+      "study": ["ipc620", "nasa8739"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform time sensitive harness rework on large systems like HITL tables",
+      "short": "HITL 시험대처럼 큰 장비의 하네스를 급하게 고쳐 다시 돌게 하는 일.",
+      "why": "HITL 은 새 기체를 설계할 때 진짜 하드웨어가 처음으로 한 시스템으로 모이는 곳이라고 회사가 적었습니다.[3] 같은 공고는 시험대의 전기 문제를 '빠듯한 일정'에 고친다고 했고[3], 시험대가 멈추면 그 위에서 비행 소프트웨어를 검증하던 여러 팀이 같이 멈춥니다 {추론}. 회사는 2015년에도 호손의 크루 드래곤 항전 시험대에서 스위치·화면·알고리즘·배터리를 지상에서 먼저 '날려 보는' 모의 비행을 했다고 소개했습니다.[5]",
+      "actually": {
+        "items": [
+          "설계가 바뀌어 핀 몇 개를 옮겨 꽂거나 전선을 더하는 일(재작업, rework).[3]",
+          "끊어지거나 눌린 전선을 찾아 잇기 — 전선 잇기(splice)에도 표준이 정한 방법이 있습니다.[6][8]",
+          "고친 뒤 그 줄만이 아니라 이웃 핀까지 다시 도통 시험 {추론}.",
+          "무엇을 어떻게 바꿨는지 도면·기록에 바로 반영 — 기록이 늦으면 다음 사람이 옛 도면으로 시험대를 읽습니다 {추론}."
+        ]
+      },
+      "how_far": "급해도 표준이 정한 방법으로 고치고 기록을 남기는 것까지가 일입니다 {추론}. 무엇을 바꿀지는 HITL 엔지니어가 정하고, 이 자리는 빨리·정확히 바꿉니다.[1][3]",
+      "refs": [1, 3, 6, 8],
+      "study": ["ipc620", "nasa8739"]
+    },
+    {
+      "section": "task",
+      "quote": "Take existing electromechanical designs, and develop documentation package from scratch",
+      "short": "문서 없이 만들어진 장비를 보고 도면·배선도·부품표를 처음부터 만드는 일.",
+      "why": "같은 팀 테크니션 공고도 시험 장비와 배선도를 '설계하고 문서화'한다고 적었습니다.[2] 빠르게 만든 시험 장비는 문서가 뒤따라오지 못하는 경우가 많아, 고장 났을 때 다른 사람이 고칠 수 있게 하려면 문서를 나중에라도 갖춰야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "실물의 커넥터·전선을 하나씩 따라가 배선도(wiring diagram)를 그립니다 {추론}.",
+          "부품을 세어 부품표(BOM)를 만듭니다 {추론}.",
+          "함체·브래킷을 재서 기계 도면을 그립니다 — 3D CAD 로 모델을 만들고 도면을 뽑습니다.[13]",
+          "조립·운용 절차서를 써서 다음 사람이 같은 것을 다시 만들 수 있게 합니다 {추론}.",
+          "팀 문서는 Confluence 같은 위키와 SVN 같은 버전 관리에 올립니다 — 공고 우대 줄에 둘 다 있습니다.[1]"
+        ]
+      },
+      "how_far": "최소선은 남이 만든 작은 장비 하나를 보고 '이 문서만 있으면 처음 보는 사람이 똑같이 만들 수 있다'는 수준의 배선도·부품표·사진 절차서를 만드는 것입니다 {추론}.",
+      "refs": [1, 2, 13],
+      "study": ["protocase", "svnbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Support execution of qualification test campaigns by setting up tests, running software, and interpreting test reports",
+      "short": "인증 시험 캠페인에서 시험을 차리고, 시험 소프트웨어를 돌리고, 결과 보고서를 읽는 일.",
+      "why": "인증 시험은 '설계가 맞나'를 비행보다 센 조건으로 확인하는 시험입니다.[9] 스페이스X 시험 엔지니어 공고는 시험 장비가 고장 모드를 모두 건드리도록 하드웨어·소프트웨어·시험 순서를 직접 만든다고 적었습니다.[4] 이 자리는 그 시험을 차리고 돌리는 손입니다.[1][2]",
+      "actually": {
+        "items": [
+          "시험대에 장비를 놓고 하네스·계측기를 연결합니다 {추론}.",
+          "시험 소프트웨어를 돌려 정해진 순서로 전원·신호를 넣습니다. 스페이스X 시험 소프트웨어는 파이썬으로 장비·계측기와 이야기합니다.[4]",
+          "결과 보고서에서 '어느 항목이 한계를 벗어났나'를 읽습니다 — 값이 한계 안이면 통과, 밖이면 실패입니다 {추론}.",
+          "실패면 장비 탓인지 시험 장비 탓인지 먼저 가립니다(시험 장비 고장으로 멀쩡한 장비를 버리면 안 됩니다) {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "보고서 읽기 — 한계 판정",
+          "body": "측정값과 하한·상한을 놓고 통과·실패를 가르는 가장 작은 꼴(가상 값). 대기 전류가 한계 0.5A 를 넘어 실패입니다.",
+          "lang": "python",
+          "code": "results = [(\"VBUS\", 28.1, 27.0, 29.0), (\"I_idle\", 0.62, 0.0, 0.5), (\"T_board\", 41.0, -10, 60)]\nfor name, val, lo, hi in results:\n    print(f\"{name:8s} {val:6.2f} [{lo}, {hi}]\", \"PASS\" if lo <= val <= hi else \"FAIL\")\n# VBUS      28.10 [27.0, 29.0] PASS\n# I_idle     0.62 [0.0, 0.5] FAIL\n# T_board   41.00 [-10, 60] PASS"
+        }
+      ],
+      "how_far": "시험 계획·한계값은 엔지니어가 정합니다.[2][4] 이 자리의 최소선은 절차서대로 시험을 차려 돌리고, 실패 항목을 보고서에서 찾아 '시험 장비 문제인가'를 1차로 가려 엔지니어에게 넘기는 것입니다 {추론}.",
+      "refs": [1, 2, 4, 9],
+      "study": ["smc016", "ni-meas"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform rework on PCBAs, and make revision changes on PCBA designs to fix design issues",
+      "short": "부품을 단 회로 기판(PCBA)을 손으로 고치고, 설계 문제를 고친 새 판(revision)을 만드는 일.",
+      "why": "같은 팀 테크니션 공고도 PCBA 재작업을 업무로 적었습니다.[2] 시험 장비의 기판은 소량이라 문제가 생기면 새로 찍기 전에 손으로 고쳐 쓰고, 고친 내용을 다음 판 설계에 넣습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**재작업(rework)** — 잘못 단 부품을 떼고 다시 다는 일, **수리(repair)** — 끊긴 기판 선(트레이스)을 잇는 일, **개조(modification)** — 설계 의도를 바꾸는 일. 셋의 절차는 IPC-7711/7721 이 정합니다.[7]",
+          "점퍼선(jumper wire)을 달아 빠진 연결을 잇거나, 트레이스를 끊어 잘못된 연결을 끊습니다.[7]",
+          "고친 내용을 회로도·기판 설계에 반영해 판 번호(Rev A → Rev B)를 올립니다 — 기판 설계 도구로 회로도와 기판을 오가며 고칩니다.[12]"
+        ]
+      },
+      "how_far": "최소선은 칩 부품을 떼고 다시 다는 손기술과, 고친 내용을 회로도에 반영할 수 있을 만큼 설계 도구를 다루는 것입니다 {추론}. 어떤 설계 문제를 어떻게 고칠지는 보통 설계 엔지니어가 정합니다 {추론}.",
+      "refs": [2, 7, 12],
+      "study": ["ipc7711", "altium-xprobe"]
+    },
+    {
+      "section": "task",
+      "quote": "Self-monitor work progress against area benchmarks, and achieve on-time delivery of all work",
+      "short": "작업장의 기준 시간에 맞춰 내 진도를 스스로 확인하고 약속한 날짜에 내는 일.",
+      "why": "같은 팀 테크니션 공고에도 똑같은 줄이 있습니다.[2] 시험 장비가 늦으면 그 위에서 시험할 비행 장비 일정이 같이 밀리기 때문입니다 {추론}.",
+      "actually": {
+        "items": [
+          "작업마다 '보통 몇 시간 걸린다'는 작업장 기준(benchmark)이 있고, 내 작업 시간을 그것과 견줍니다 {추론}.",
+          "늦어질 것 같으면 미리 알립니다 — 부품이 안 왔는지, 도면이 틀렸는지 이유를 같이 {추론}.",
+          "작업 요청·진도는 Jira 같은 일감 관리 도구로 주고받습니다 — 공고 우대 줄에 있습니다.[1]"
+        ]
+      },
+      "how_far": "기준 시간은 작업장이 정하고, 이 자리는 그것을 지키거나 못 지키는 이유를 미리 말하는 것까지입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "task",
+      "quote": "Assist with the development of production processes for first-time production run",
+      "short": "처음 만들어 보는 물건을 양산하기 전에 만드는 순서(공정)를 같이 짜는 일.",
+      "why": "같은 팀 테크니션 공고에도 같은 줄이 있습니다.[2] 시험 엔지니어 공고는 시험·제조 공정을 개발해 신뢰성과 수율(합격 비율)을 올린다고 적었습니다.[4] 처음 만들 때 손으로 겪은 막힘을 공정 문서에 넣는 것이 이 자리의 몫입니다 {추론}.",
+      "actually": {
+        "items": [
+          "처음 한 대를 만들며 어디서 막혔는지 적고 순서를 고칩니다 {추론}.",
+          "반복 작업을 빠르게 하는 지그(작업 보조 틀)를 만듭니다 — 3D 프린터로 지그를 빠르게 만드는 방법이 널리 쓰입니다.[18]",
+          "검사 기준(무엇이 합격인가)을 표준에서 찾아 절차서에 넣습니다.[6][7]"
+        ]
+      },
+      "how_far": "공정을 정하는 것은 제조 엔지니어이고 이 자리는 '돕는다'고 공고가 적었습니다.[1] 최소선은 내가 만든 순서를 남이 따라 할 수 있는 절차서로 쓰는 것입니다 {추론}.",
+      "refs": [1, 2, 4, 6, 7, 18],
+      "study": ["formlabs-jigs", "ipc620"]
+    },
+    {
+      "section": "task",
+      "quote": "Diagnose test system and HITL failures, and make appropriate repairs",
+      "short": "시험 장비와 HITL 시험대가 고장 나면 원인을 찾아 고치는 일.",
+      "why": "HITL 팀 공고는 시험대의 전기 하드웨어 문제를 분류·추적·원인 분석·수리하고 재발을 막는다고 적었습니다.[3] 시험 엔지니어 공고도 시험 중 이상의 원인을 찾아 대책을 넣는 것을 업무로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "증상 확인 — '전원이 안 들어온다', '통신이 끊긴다'를 재현합니다 {추론}.",
+          "반으로 나누기 — 전원 공급기 → 하네스 → 장비 순으로 어디까지 정상인지 멀티미터·오실로스코프로 잽니다.[2]",
+          "흔한 원인 — 커넥터 핀이 빠짐, 전선 끊김, 퓨즈, 시험 장비 설정 실수 {추론}.",
+          "고친 뒤 재발 방지 — 같은 고장이 또 나지 않게 설계·절차를 바꾸자고 제안합니다.[3]"
+        ]
+      },
+      "how_far": "최소선은 멀티미터·오실로스코프로 '전원이 어디까지 왔나'를 스스로 따라가는 것입니다 {추론}. 원인이 비행 장비 쪽이면 그 장비 엔지니어에게 넘깁니다 {추론}.",
+      "refs": [2, 3, 4],
+      "study": ["aoe", "ni-meas"]
+    },
+    {
+      "section": "task",
+      "quote": "Design 3D print custom fixtures and tooling to support development testing",
+      "short": "개발 시험에 쓸 고정구·공구를 3D 프린터로 설계해 뽑는 일.",
+      "why": "시험 장비는 몇 개만 필요한 경우가 많아 금속 가공보다 3D 프린트가 빠르고 쌉니다.[18] 같은 회사 HITL 공고도 3D CAD 경험을 우대합니다.[3]",
+      "actually": {
+        "items": [
+          "장비를 정해진 자세로 잡는 고정구(fixture) — 지그는 공구를 안내하고, 고정구는 물건을 잡기만 한다는 구분이 있습니다.[18]",
+          "커넥터를 꽂을 때 핀을 보호하는 덮개·손잡이 {추론}.",
+          "하네스를 같은 모양으로 만들기 위한 배선판의 고정핀·받침 {추론}.",
+          "재료 고르기 — 힘을 받는 자리는 질긴 재료, 열을 받는 자리는 내열 재료 {추론}."
+        ]
+      },
+      "how_far": "최소선은 실물을 재서 3D CAD 로 고정구를 그리고 프린트해 맞춰 보는 한 바퀴입니다 {추론}.",
+      "refs": [3, 18],
+      "study": ["formlabs-jigs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "High school diploma or equivalency certificate",
+      "short": "고등학교 졸업장(또는 검정고시 같은 동등 자격)이 있어야 한다는 뜻.",
+      "why": "미국 제조·기술직 공고에 흔한 최저 학력선입니다 — 같은 팀 테크니션 공고도 같은 줄로 시작합니다.[2]",
+      "how_far": "학력 칸을 채우는 줄이고, 실제 문은 다음 줄(학위 또는 2년 경력)이 정합니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in an engineering discipline or 2+ years of electronics experience troubleshooting test systems and/or avionics hardware",
+      "short": "공학 학사, 또는 시험 장비·항전 하드웨어 고장 찾기 경력 2년 이상 — 둘 중 하나.",
+      "why": "같은 팀 테크니션은 하네스·조립 제작 경력 1년만 요구합니다.[2] 이 자리는 설계까지 하므로 학위나 그만한 고장 찾기 경험을 문턱으로 둔 것입니다 {추론}.",
+      "actually": {
+        "items": [
+          "'시험 장비 고장 찾기'의 예 — 시험 상자가 엉뚱한 값을 낼 때 계측기·배선·장비 중 어디가 문제인지 가려낸 경험 {추론}.",
+          "학위 쪽은 전기·전자·기계 같은 '공학' 전공이면 된다고 적었습니다.[1]",
+          "소프트웨어 개발 경력은 이 줄을 채우지 못합니다 — 전자 하드웨어 경력이라고 적었습니다.[1]"
+        ]
+      },
+      "how_far": "한국에서 전자 장비 시험·생산 기술직으로 일한 2년도 경력으로 셀 수 있으나, 다음 ITAR 줄 때문에 국적 조건을 먼저 봐야 합니다.[1][10]",
+      "refs": [1, 2, 10]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of manufacturing experience using electronics equipment and basic mechanical and/or electronics hand tools",
+      "short": "전자 계측 장비와 기계·전자 수공구를 쓰며 무언가를 만든 제조 경력 2년 이상.",
+      "why": "업무 대부분이 손으로 만드는 일(하네스·기판 재작업·함체)이라 장비와 공구에 익숙한 시간을 따로 요구합니다.[1] 테크니션 공고는 전자 장비의 예로 멀티미터·오실로스코프·네트워크 분석기·전원 공급기·DAQ 를 들었습니다.[2]",
+      "actually": {
+        "items": [
+          "전자 장비 — 멀티미터(DMM), 오실로스코프, 전원 공급기, 데이터 수집 장치(DAQ).[2]",
+          "전자 수공구 — 인두, 와이어 스트리퍼, 압착 공구, 핀 빼기 공구 {추론}.",
+          "기계 수공구 — 드라이버·렌치·토크 렌치·드릴 {추론}."
+        ]
+      },
+      "how_far": "'제조' 경력이라 실험실 취미보다 생산 현장에서 같은 것을 여러 개 만든 경험이 맞습니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["ni-meas"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work overtime and weekends as needed",
+      "short": "필요하면 초과 근무와 주말 근무를 해야 한다는 조건.",
+      "why": "같은 회사 시험 엔지니어 공고도 중요한 사업·발사 일정 때 연장·주말 근무가 있을 수 있다고 적었습니다.[4] 테크니션 공고는 모든 교대조 근무를 적었습니다.[2]",
+      "how_far": "시급제 자리라 초과 근무는 그만큼 보수로 이어집니다(미국 연방 근로 기준상 비면제 직원의 주 40시간 초과분) {추론}. 몇 시간인지는 공고에 없습니다.[1]",
+      "refs": [1, 2, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to lift and carry up to 25 lbs. unassisted",
+      "short": "약 11kg(25파운드)까지 혼자 들고 옮길 수 있어야 한다는 신체 조건.",
+      "why": "하네스·시험 고정구·계측 장비를 직접 옮기기 때문입니다 — 시험 엔지니어 공고도 무거운 하네스와 고정구를 드는 것을 조건으로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "25파운드 ≈ 11.3kg — 계측기 한 대, 하네스 한 다발 정도입니다 {추론}.",
+          "미국 산업안전 쪽에는 들기 작업의 권장 한계를 계산하는 NIOSH 들기 공식이 있고, 이상적인 자세의 기준 무게를 23kg 으로 둡니다.[19]"
+        ]
+      },
+      "how_far": "혼자 드는 한계를 정한 것이고, 그보다 무거운 것은 둘이 들거나 도구를 씁니다 {추론}.",
+      "refs": [4, 19]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to perform the following functions: repetitive assembly operations, grasping, standing, lifting, bending, pulling, pushing, stooping, stretching, and carrying",
+      "short": "반복 조립·쥐기·서기·들기·굽히기·당기기·밀기 같은 몸 쓰는 일을 할 수 있어야 한다는 조건.",
+      "why": "작업대 앞에서 오래 서서 같은 압착·납땜을 반복하고, 시험대 밑으로 몸을 숙여 배선하는 일이라서입니다 {추론}. 테크니션 공고는 오래 서기·사다리 오르내리기·색 구별까지 적었습니다.[2]",
+      "how_far": "미국 공고는 직무의 핵심 신체 기능을 적어 두고, 장애가 있으면 '합리적 편의'를 요청할 수 있다고 같은 공고 끝에 적습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to travel – up to 10%",
+      "short": "근무 시간의 10%까지 출장을 갈 수 있어야 한다는 조건.",
+      "why": "다음 줄의 케이프커내버럴·밴던버그 같은 발사장에서 장비를 설치·지원하는 일이 있을 수 있기 때문입니다 {추론}.",
+      "how_far": "10%는 1년에 대략 5주 안쪽입니다 {추론}. 어디로 가는지는 공고에 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to pass Air Force background checks for Cape Canaveral and Vandenberg",
+      "short": "발사장이 있는 군 기지(케이프커내버럴·밴던버그)에 들어가려면 신원 조회를 통과해야 한다는 뜻.",
+      "why": "스페이스X 발사장이 있는 플로리다 케이프커내버럴과 캘리포니아 밴던버그는 미군 기지 안입니다. 두 곳은 2020년 12월·2021년 5월에 공군에서 우주군 기지로 이름이 바뀌었지만 공고는 옛 이름(공군)을 그대로 씁니다.[20][21]",
+      "actually": {
+        "items": [
+          "기지 출입을 위한 신원 조회 — 범죄 기록 등을 봅니다 {추론}.",
+          "보안 인가(security clearance)와는 다릅니다 — 같은 회사의 다른 공고는 '최고 기밀 인가'를 따로 요구하는데 이 공고에는 그런 줄이 없습니다 {추론}."
+        ]
+      },
+      "how_far": "출장을 위해 기지에 들어갈 수 있으면 됩니다 {추론}.",
+      "refs": [20, 21]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "로켓 기술은 미국 국무부의 국제 무기 거래 규정(ITAR)이 통제합니다. 규정은 '미국인(U.S. person)'을 영주권자와 보호 대상자(난민·망명자 등)를 포함해 정하고, 그 밖의 외국인에게 통제 기술을 보여 주는 것도 수출로 봅니다.[10]",
+      "actually": {
+        "items": [
+          "미국 시민·국민, 영주권(그린카드) 보유자, 난민, 망명자 — 넷 중 하나면 됩니다.[1][10]",
+          "그 밖에는 국무부의 수출 허가를 받을 수 있어야 하는데, 회사가 개인을 위해 받는 경우는 드뭅니다 {추론}.",
+          "한국 국적만 있고 미국 영주권이 없으면 사실상 이 공고에 지원하기 어렵습니다 {추론}."
+        ]
+      },
+      "how_far": "능력이 아니라 신분 조건이라 준비로 채울 수 없습니다 — 지원 전에 가장 먼저 확인할 줄입니다 {추론}.",
+      "refs": [1, 10]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력과 자격으로 뽑는다는 회사의 법정 고지.",
+      "why": "미국 연방 정부와 계약하는 회사는 고용 평등 고지를 공고에 다는 것이 일반적입니다 {추론}. 요건이 아니라 회사의 약속입니다.[1]",
+      "how_far": "지원자가 준비할 것은 없습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 우대 계획을 보고 싶거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내.",
+      "why": "앞 줄의 신체 조건(들기·서기)과 이어집니다 — 장애가 있어도 지원·면접 과정에서 편의를 요청할 수 있다는 길을 적은 것입니다.[1]",
+      "how_far": "요건이 아닌 안내입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with communication (written and verbal) and teamwork",
+      "short": "글과 말로 소통하고 팀으로 일해 본 경험.",
+      "why": "이 팀의 손님은 HITL·시험·부품·전자파 등 여러 엔지니어 팀이라[1], 요청을 정확히 받아 적고 고친 내용을 문서로 돌려주는 일이 많습니다 {추론}. 테크니션 공고는 엔지니어 문서를 해석해 '피드백'을 주는 것을 업무로 적었습니다.[2]",
+      "how_far": "고장 보고를 '무엇을 했고, 무엇을 봤고, 무엇이 남았나' 세 줄로 쓸 수 있으면 됩니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience having attention to detail with outstanding work efficiency and accuracy",
+      "short": "꼼꼼하면서도 빠르고 정확하게 일해 본 경험.",
+      "why": "하네스 핀 하나가 바뀌면 시험 장비가 비행 장비에 엉뚱한 전압을 넣을 수 있습니다 {추론}. 시험은 비행 장착 전 마지막 방어선이라고 회사가 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "핀 대조·도통 시험을 매번 하는 습관(위 하네스 줄의 예처럼) {추론}.",
+          "표시·라벨을 도면 번호와 맞추기 — 표준이 전선 표시 기준을 둡니다.[6]"
+        ]
+      },
+      "refs": [4, 6]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of pressure sensors and their applications",
+      "short": "압력 센서가 어떻게 압력을 전기 신호로 바꾸고 어디에 쓰이는지 아는 것.",
+      "why": "로켓은 탱크·배관·엔진의 압력을 계속 재야 해서 압력 센서가 많이 달립니다 {추론}. 시험 장비는 그 센서를 흉내 내거나 실제 센서를 읽어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**재는 방식 셋** — 절대압(진공 기준), 게이지압(대기압 기준), 차압(두 곳의 차이).[14]",
+          "**브리지형 센서** — 압력에 따라 저항이 변하는 다리 회로(휘트스톤 브리지)에 전압을 걸고 아주 작은 전압 변화를 증폭해 읽습니다. 증폭기가 들어간 센서는 DAQ 로 바로 읽을 수 있습니다.[14]",
+          "**환산** — 제조사가 준 표나 식으로 전압을 압력으로 바꿉니다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "0.5~4.5V 압력 센서를 12비트 ADC 로 읽기",
+          "body": "가상의 0~1000psi 센서(0.5V=0, 4.5V=1000psi)를 5V 기준 12비트 ADC 로 읽으면 한 칸이 약 0.3psi 입니다.",
+          "lang": "python",
+          "code": "def counts(v):\n    return round(v / 5.0 * 4095)\ndef psi(v):\n    return (v - 0.5) / 4.0 * 1000\nfor v in (0.5, 2.5, 4.5):\n    print(f\"{v} V -> {counts(v)} counts -> {psi(v):.0f} psi\")\nprint(\"1 count =\", round(5.0/4095/4.0*1000, 3), \"psi\")\n# 0.5 V -> 410 counts -> 0 psi\n# 2.5 V -> 2048 counts -> 500 psi\n# 4.5 V -> 3686 counts -> 1000 psi\n# 1 count = 0.305 psi"
+        }
+      ],
+      "how_far": "최소선은 센서 데이터시트를 보고 '출력이 몇 V 면 몇 psi 인가'와 배선(전원·신호·접지)을 아는 것입니다 {추론}.",
+      "refs": [14],
+      "study": ["ni-pressure", "ni-meas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing PCBAs in Altium Designer with the ability to view schematics and PCBA layouts to help with troubleshooting PCBAs",
+      "short": "Altium 으로 기판을 설계해 봤고, 회로도와 기판 배치를 오가며 고장을 찾을 수 있는 것.",
+      "why": "업무 줄의 '기판 재작업·판 바꾸기'를 하려면 회로도와 실제 기판 위치를 이어 봐야 합니다.[1] 스페이스X 시험 엔지니어 공고도 측정·부하용 기판을 직접 설계한다고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "회로도에서 의심 가는 넷을 누르면 기판 위의 같은 선·패드가 같이 표시되는 기능(교차 탐색, cross-probe)으로 측정할 자리를 찾습니다.[12]",
+          "부품표 문서에서도 바로 기판 위 부품으로 건너갈 수 있습니다.[12]",
+          "작은 시험용 기판 — 커넥터를 옮겨 잇는 중계 기판, 신호를 나누는 분배 기판 {추론}."
+        ]
+      },
+      "how_far": "최소선은 남이 그린 회로도·기판 파일을 열어 측정 지점을 찾는 것, 우대 수준은 2층짜리 작은 기판을 혼자 그려 주문해 본 것입니다 {추론}.",
+      "refs": [1, 4, 12],
+      "study": ["altium-xprobe", "aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with torque tools, fittings, and pressure regulators",
+      "short": "토크 공구로 정해진 힘만큼 조이고, 배관 이음쇠와 압력 조절기를 다뤄 본 경험.",
+      "why": "압력 센서 시험이나 가스를 쓰는 시험대에는 배관 이음쇠와 압력 조절기가 붙습니다 {추론}. 커넥터·나사는 정해진 토크로 조여야 풀리거나 망가지지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**토크 공구** — 정해진 힘(예: 몇 인치파운드)에서 딸깍 하는 렌치·드라이버 {추론}.",
+          "**튜브 이음쇠(fitting)** — 처음 조일 때 손으로 끝까지 돌린 뒤 정해진 바퀴 수만큼 더 돌리고, 너트와 몸통 사이 틈에 검사 게이지가 안 들어가면 충분히 조인 것입니다.[17]",
+          "**압력 조절기(regulator)** — 높은 압력의 가스를 시험에 필요한 낮은 압력으로 내려 줍니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 제조사 설치 안내대로 이음쇠를 조이고 검사하는 것입니다.[17]",
+      "refs": [17],
+      "study": ["swagelok"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing basic mechanical enclosures using Protocase Designer, UG/NX, or equivalent applications",
+      "short": "Protocase Designer·NX 같은 CAD 로 간단한 장비 상자(함체)를 설계해 본 경험.",
+      "why": "업무 줄의 '엔지니어링 함체'를 만들려면 판금 상자를 직접 그려야 합니다.[1] Protocase Designer 는 템플릿에서 전자 장비 함체를 설계하는 무료 3D CAD 이고, 설계 검사 기능이 들어 있습니다.[13]",
+      "actually": {
+        "items": [
+          "상자 템플릿을 골라 크기를 정하고 커넥터·스위치 구멍을 뚫습니다.[13]",
+          "도면을 내보내 가공을 맡기거나 그대로 주문합니다.[13]",
+          "NX 는 지멘스의 범용 기계 CAD 로, 더 복잡한 부품·조립을 그립니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 커넥터 패널이 달린 작은 상자 하나를 그려 실제 커넥터 치수와 맞는지 확인하는 것입니다 {추론}.",
+      "refs": [1, 13],
+      "study": ["protocase"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience setting up and run functional/environmental tests, identify failures, and report results",
+      "short": "기능 시험·환경 시험을 차려 돌리고, 실패를 찾아 결과를 보고해 본 경험.",
+      "why": "업무 줄의 인증 시험 지원과 같은 이야기입니다.[1] 우주 장비 시험 기준은 인증 시험으로 설계를, 인수 시험으로 제작 불량을 거르는 두 단계로 나눕니다.[9]",
+      "actually": {
+        "items": [
+          "**기능 시험** — 전원을 넣고 정해진 입력에 정해진 출력이 나오는지 봅니다 {추론}.",
+          "**환경 시험** — 진동·충격·온도·진공(열진공)·전자파 같은 조건에서 장비가 버티는지 봅니다. 스페이스X 시험 엔지니어 공고는 HALT·HASS·진동·충격·열·TVAC·EMI/EMC 를 적었습니다.[4]",
+          "**보고** — 시험 조건·결과·실패 항목·의심 원인을 적습니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 기능 시험 하나를 처음부터 끝까지 차려 돌리고 보고서를 써 본 것입니다 {추론}.",
+      "refs": [1, 4, 9],
+      "study": ["smc016"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience reliably soldering/desoldering QFN/leadless components, trace cutting, component stacking, and hot air/plate tool usage",
+      "short": "다리가 없는 칩(QFN)을 안정적으로 달고 떼며, 트레이스 끊기·부품 겹쳐 달기·열풍기를 다뤄 본 경험.",
+      "why": "업무 줄의 기판 재작업을 실제로 하는 손기술입니다.[1] 같은 팀 테크니션 공고는 0402(0.4×0.2mm 급) 부품과 고밀도 칩까지 납땜하는 것을 우대했습니다.[2]",
+      "actually": {
+        "items": [
+          "**QFN·리드 없는 부품** — 다리가 몸통 아래에 숨어 있어 인두로 못 닿고, 열풍기(hot air)나 바닥 가열판(hot plate)으로 녹여 떼고 답니다 {추론}.",
+          "**트레이스 끊기** — 잘못 이어진 기판 선을 칼로 끊고 점퍼로 다시 잇습니다.[7]",
+          "**부품 겹쳐 달기(stacking)** — 값이 다른 부품을 위에 겹쳐 달아 값을 바꾸는 개조 {추론}.",
+          "절차와 합격 기준은 IPC-7711/7721 에 있고, 회사들이 이 표준의 인증 교육을 많이 요구합니다.[7]"
+        ]
+      },
+      "how_far": "최소선은 연습 기판에서 QFN 칩을 떼고 다시 달아 모든 패드가 이어진 것을 확인하는 것입니다 {추론}.",
+      "refs": [1, 2, 7],
+      "study": ["ipc7711"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with all operating systems: Unix, Linux, and Windows",
+      "short": "유닉스·리눅스·윈도 어디서든 일할 수 있는 것.",
+      "why": "시험 장비는 윈도에서 도는 계측 프로그램과 리눅스에서 도는 시험 서버가 섞여 있습니다 {추론}. HITL 공고는 시험대 랙의 서버와 PXI(계측기를 꽂는 산업용 섀시)에 소프트웨어를 깔아 쓴다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "리눅스 터미널에서 파일 복사·로그 보기·스크립트 실행 {추론}.",
+          "윈도에서 계측기 드라이버·설계 도구(Altium 은 윈도용) 쓰기 {추론}.",
+          "시리얼 포트·네트워크로 장비에 붙기 {추론}."
+        ]
+      },
+      "how_far": "최소선은 리눅스 터미널에서 ssh 로 붙어 로그를 보고 파이썬 스크립트를 돌리는 정도입니다 {추론}.",
+      "refs": [3],
+      "study": ["jump2py"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of Ohm's Law, power supplies, digital logic, ADC/DAC circuits, op amps, semiconductors, and communications protocols",
+      "short": "옴의 법칙·전원·디지털 논리·ADC/DAC·연산 증폭기·반도체·통신 규약 같은 전자 기초를 아는 것.",
+      "why": "고장을 찾으려면 '여기서 몇 V 가 나와야 하나'를 계산할 수 있어야 합니다 {추론}. 테크니션 공고도 옴의 법칙·전원·디지털 논리를 기본 지식으로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**옴의 법칙(V = I × R)** — 긴 하네스의 전압 강하, 저항 값 확인 {추론}.",
+          "**ADC/DAC** — 아날로그 전압을 숫자로(ADC), 숫자를 전압으로(DAC) 바꾸는 회로. 해상도(비트 수)가 한 칸의 크기를 정합니다.[22]",
+          "**연산 증폭기(op amp)** — 센서의 작은 신호를 키우고 거르는 기본 부품입니다.[23]",
+          "**통신 규약** — 장비끼리 데이터를 주고받는 약속(UART·I2C·SPI·CAN·이더넷 등) {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "옴의 법칙 두 가지",
+          "body": "① 22 AWG 구리선(약 0.053Ω/m, 일반 AWG 표 값) 왕복 6m 에 2A 를 흘리면 약 0.64V 가 떨어집니다. ② 가상의 28V 를 100k/10k 분압기로 내리면 2.55V 가 되어 3.3V ADC 로 읽을 수 있습니다.",
+          "lang": "python",
+          "code": "r = 52.96 / 1000 * 6.0   # ohm\nprint(f\"R={r:.3f} ohm, V drop={2.0*r:.3f} V\")\nr1, r2 = 100e3, 10e3\nprint(f\"Vout={28.0*r2/(r1+r2):.3f} V\")\n# R=0.318 ohm, V drop=0.636 V\n# Vout=2.545 V"
+        }
+      ],
+      "how_far": "최소선은 전자공학 입문서 앞쪽(옴의 법칙·분압기·다이오드·트랜지스터 스위치·op amp 기본 회로)을 손으로 계산할 수 있는 것입니다 {추론}.",
+      "refs": [2, 22, 23],
+      "study": ["aoe", "adi-dch", "ti-opamp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of DAQ systems along with the various sensors and measurement tools associated",
+      "short": "데이터 수집 장치(DAQ)와 거기 붙는 센서·측정 도구를 아는 것.",
+      "why": "시험 장비는 결국 센서 신호를 DAQ 로 읽어 기록하는 상자입니다 {추론}. DAQ 는 전압·전류·온도·압력 같은 현상을 재는 일이고, 센서가 그 현상을 전기 신호로 바꿉니다.[15]",
+      "actually": {
+        "items": [
+          "센서 → 신호 조절(증폭·거르기·절연) → ADC → 컴퓨터의 흐름을 압니다.[15]",
+          "접지 루프·잡음·샘플링 속도 같은 측정 오류의 원인을 압니다.[15]",
+          "온도(열전대)·압력·변형률 센서마다 연결법이 다릅니다.[14][15]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "센서 값이 기록되기까지",
+          "steps": ["센서 · 압력을 전압으로", "신호 조절 · 증폭·거르기", "ADC · 전압을 숫자로", "시험 소프트웨어 · 기록·한계 판정"],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "최소선은 DAQ 장치에 센서 하나를 연결해 값을 읽고 단위를 바꿔 기록해 본 것입니다 {추론}.",
+      "refs": [14, 15],
+      "study": ["ni-meas", "ni-pressure"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of RF specific test equipment and proper usage",
+      "short": "무선(RF) 신호용 계측기 — 스펙트럼 분석기·네트워크 분석기 같은 것을 바르게 쓰는 법.",
+      "why": "스페이스X 시험 엔지니어 공고는 시험 대상에 안테나·변조기 같은 RF 장비를 넣었고, 스펙트럼 분석기·벡터 네트워크 분석기·신호 발생기 경험을 우대했습니다.[4]",
+      "actually": {
+        "items": [
+          "**스펙트럼 분석기** — 주파수마다 신호 세기를 봅니다. 기본 원리와 설정(분해능 대역폭 등)이 계측기 회사 입문서에 정리돼 있습니다.[16]",
+          "**네트워크 분석기** — 케이블·안테나가 신호를 얼마나 반사·통과시키는지 봅니다 {추론}.",
+          "**바르게 쓰기** — 입력 한계를 넘는 전력을 넣으면 계측기가 망가지므로 감쇠기를 먼저 겁니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 스펙트럼 분석기로 신호 발생기의 신호를 보고 주파수·세기를 읽는 것입니다 {추론}.",
+      "refs": [4, 16],
+      "study": ["keysight150"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing software tools and/or programs using Python, SQL, C++, LabVIEW, and/or other languages",
+      "short": "파이썬·SQL·C++·LabVIEW 등으로 일을 돕는 도구 프로그램을 만들어 본 경험.",
+      "why": "스페이스X 시험 엔지니어 공고는 시험 대상·계측기·생산 문서 시스템과 이야기하는 자동화 소프트웨어를 파이썬으로 짠다고 적었고[4], HITL 공고는 시험대 장비에 소프트웨어를 까는 자동화를 파이썬으로 한다고 적었습니다.[3] 이 자리에서는 '우대'입니다.[1]",
+      "actually": {
+        "items": [
+          "계측기를 파이썬으로 조종 — VISA 라는 표준으로 GPIB·USB·이더넷 계측기에 명령을 보내는 라이브러리가 있습니다.[24]",
+          "시험 결과 CSV 를 읽어 한계 판정·그래프 만들기 {추론}.",
+          "SQL — 시험 기록 DB 에서 '이 장비의 지난 시험 결과'를 꺼내 보기 {추론}.",
+          "LabVIEW — 계측 회사 NI 의 그림으로 짜는 프로그래밍 도구, DAQ 와 자주 같이 씁니다.[15]"
+        ]
+      },
+      "level": {
+        "basic": "파이썬으로 파일을 읽고 반복·조건문으로 값을 판정한다 {추론}",
+        "work": "계측기에 명령을 보내 값을 받아 기록하는 스크립트를 짠다 [24]",
+        "team": "시험대 자동화·장비 배포 스크립트는 HITL·시험 엔지니어가 맡고, 이 자리는 그것을 쓰고 작은 도구를 더한다 [3][4]"
+      },
+      "how_far": "개발자가 보기에 가장 쉬운 줄이지만, 이 자리의 문을 여는 것은 손기술 줄들입니다 {추론}.",
+      "refs": [1, 3, 4, 15, 24],
+      "study": ["jump2py", "pyvisa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Microsoft Office Suite",
+      "short": "엑셀·워드 같은 사무 프로그램을 쓸 수 있는 것.",
+      "why": "부품표·배선 목록·시험 결과 표를 엑셀로 주고받는 일이 많습니다 {추론}.",
+      "how_far": "엑셀로 표를 정렬·필터하고 간단한 수식을 쓸 수 있으면 됩니다 {추론}.",
+      "refs": []
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Atlassian tools including SVN, Confluence, and JIRA",
+      "short": "버전 관리(SVN)·팀 위키(Confluence)·일감 관리(Jira)를 써 본 경험.",
+      "why": "같은 팀 테크니션 공고에도 같은 줄이 있습니다.[2] 업무 줄의 '문서 패키지 만들기'와 '진도 관리'를 이 도구들로 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**SVN** — 도면·기판 파일·스크립트의 판을 저장하는 중앙식 버전 관리 도구입니다. 공식 무료 책이 있습니다.[25]",
+          "**Confluence** — 절차서·장비 설명을 쓰는 팀 위키 {추론}.",
+          "**Jira** — 작업 요청·진도를 관리하는 일감 도구 {추론}."
+        ]
+      },
+      "how_far": "최소선은 SVN 에서 파일을 받아(checkout) 고쳐 올리고(commit) 이력을 보는 것입니다.[25]",
+      "refs": [2, 25],
+      "study": ["svnbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with IPC/WHMA-A-620 requirements and acceptance for cable and wire harness assemblies",
+      "short": "케이블·하네스의 압착·납땜 합격 기준 표준(IPC/WHMA-A-620)을 알고 써 본 경험.",
+      "why": "IPC/WHMA-A-620 은 케이블·하네스의 압착·기계 고정·납땜 연결 요건과 합격 기준을 정한 업계 표준입니다.[6] 우주·군용 부록은 따로 정한 것이 없으면 가장 엄격한 3등급(Class 3) 기준을 따르게 합니다.[6]",
+      "actually": {
+        "items": [
+          "등급 셋 — 1(일반), 2(전용 서비스), 3(고신뢰). 어느 등급인지는 발주자와 만드는 쪽이 정합니다 {추론}.",
+          "항목마다 '목표·합격·결함'을 그림으로 가릅니다 — 피복을 얼마나 벗겼나, 압착이 어디까지 물렸나 등 {추론}.",
+          "NASA 는 비슷한 내용을 NASA-STD-8739.4 로 따로 두고, 임무 하드웨어와 지상 지원 장비에 적용합니다.[8]"
+        ]
+      },
+      "how_far": "최소선은 표준 인증 교육(운영자·검사자 과정)을 받는 것이 흔한 길입니다 {추론}.",
+      "refs": [6, 8],
+      "study": ["ipc620", "nasa8739"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with IPC 7711/21, rework, modification, and repair of electronic assemblies",
+      "short": "전자 조립품의 재작업·개조·수리 절차 표준(IPC-7711/7721)을 알고 써 본 경험.",
+      "why": "업무 줄의 '기판 재작업'을 정해진 방법으로 하기 위한 표준입니다.[1][7] IPC-7711 은 재작업, IPC-7721 은 기판 수리·개조 절차를 다룹니다.[7]",
+      "actually": {
+        "items": [
+          "부품 떼기·달기 절차, 코팅 벗기기, 끊긴 선 잇기, 들뜬 패드 고치기 같은 항목이 번호로 정리돼 있습니다.[7]",
+          "계약서에 이 표준이 적히면 그 절차를 따라야 합니다.[7]"
+        ]
+      },
+      "how_far": "최소선은 IPC-7711/7721 인증 교육을 받거나 그 절차대로 재작업해 본 경험입니다 {추론}.",
+      "refs": [1, 7],
+      "study": ["ipc7711"]
+    }
+  ],
+  "resources": [
+    {
+      "id": "aoe",
+      "title": "The Art of Electronics (3rd ed.)",
+      "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+      "kind": "book",
+      "url": "https://www.cambridge.org/9780521809269",
+      "lang": "en",
+      "level": "실무",
+      "why": "옴의 법칙부터 op amp·ADC·전원까지 회로를 '실제로 어떻게 쓰나' 중심으로 설명한다. 우대 '전자 기초'와 업무 '고장 찾기'의 바탕(2015년 전면 개정판 [26])."
+    },
+    {
+      "id": "adi-dch",
+      "title": "The Data Conversion Handbook",
+      "by": "Walt Kester 엮음 · Analog Devices · 2005",
+      "kind": "book",
+      "url": "https://www.analog.com/en/resources/technical-books/data-conversion-handbook.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "ADC/DAC 의 해상도·샘플링·잡음을 장별로 공개한 무료 책. 우대 'ADC/DAC 회로'와 'DAQ'를 깊게 볼 때."
+    },
+    {
+      "id": "ti-opamp",
+      "title": "Op Amps for Everyone",
+      "by": "Ron Mancini 엮음 · Texas Instruments",
+      "kind": "book",
+      "url": "https://123.physics.ucdavis.edu/week_1_files/opamps.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "연산 증폭기의 이상 모델과 데이터시트 값을 읽는 법. 우대 'op amp'와 센서 신호 증폭을 이해하는 데."
+    },
+    {
+      "id": "ipc620",
+      "title": "IPC/WHMA-A-620 — Requirements and Acceptance for Cable and Wire Harness Assemblies (목차)",
+      "by": "IPC · WHMA",
+      "kind": "doc",
+      "url": "https://www.electronics.org/TOC/IPC-WHMA-A-620F-TOC.pdf",
+      "lang": "en",
+      "level": "실무",
+      "why": "하네스 업무와 우대 'IPC/WHMA-A-620'의 바로 그 표준. 목차로 무엇을 다루는지 보고, 본문은 유료 또는 인증 교육으로 익힌다."
+    },
+    {
+      "id": "ipc7711",
+      "title": "IPC-7711/7721 — Rework, Modification and Repair of Electronic Assemblies (목차)",
+      "by": "IPC",
+      "kind": "doc",
+      "url": "https://www.ipc.org/TOC/IPC-7711D-7721D_TOC.pdf",
+      "lang": "en",
+      "level": "실무",
+      "why": "업무 '기판 재작업'과 우대 'IPC 7711/21'의 표준. 절차 목록을 보고 어떤 손기술을 연습할지 고른다."
+    },
+    {
+      "id": "nasa8739",
+      "title": "NASA-STD-8739.4 — Crimping, Interconnecting Cables, Harnesses, and Wiring",
+      "by": "NASA",
+      "kind": "doc",
+      "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우주 하드웨어 하네스의 공개 무료 표준. IPC 표준을 사기 전에 압착·하네스 기준이 어떤 꼴인지 무료로 본다."
+    },
+    {
+      "id": "smc016",
+      "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "by": "미 공군 우주미사일체계센터 · 2014",
+      "kind": "doc",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "인증·인수 시험이 무엇을 가르는지 정의한 공개 기준. 업무 '인증 시험 캠페인 지원'의 말뜻을 잡는다."
+    },
+    {
+      "id": "ni-meas",
+      "title": "Measurement Fundamentals",
+      "by": "NI",
+      "kind": "doc",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "접지 루프·잡음·샘플링·절연 같은 측정 기초 연재. 우대 'DAQ 와 센서'와 업무 '시험 장비 고장 찾기'의 입문."
+    },
+    {
+      "id": "ni-pressure",
+      "title": "Measuring Pressure with Bridge-Based and Other Pressure Sensors",
+      "by": "NI",
+      "kind": "doc",
+      "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-pressure-with-bridge-based-and-other-pressure-sensors.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "절대·게이지·차압과 브리지형 센서 연결법. 우대 '압력 센서'를 한 편으로 잡는다."
+    },
+    {
+      "id": "keysight150",
+      "title": "Spectrum Analysis Basics (Application Note 150)",
+      "by": "Keysight",
+      "kind": "doc",
+      "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "스펙트럼 분석기의 원리와 설정. 우대 'RF 계측기를 바르게 쓰기'의 표준 입문서."
+    },
+    {
+      "id": "altium-xprobe",
+      "title": "Cross-Probing & Selecting (Altium Designer 문서)",
+      "by": "Altium",
+      "kind": "doc",
+      "url": "https://www.altium.com/documentation/altium-designer/sch-pcb/cross-probing-selecting",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회로도와 기판 배치를 오가며 같은 넷·부품을 찾는 법. 우대 'Altium 으로 고장 찾기'에 바로 쓰는 기능."
+    },
+    {
+      "id": "protocase",
+      "title": "Protocase Designer",
+      "by": "Protocase",
+      "kind": "doc",
+      "url": "https://www.protocasedesigner.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "공고가 이름을 댄 무료 함체 CAD. 우대 '기본 함체 설계'를 내려받아 직접 해 본다."
+    },
+    {
+      "id": "formlabs-jigs",
+      "title": "How to Make Your Own Custom Jigs and Fixtures",
+      "by": "Formlabs",
+      "kind": "doc",
+      "url": "https://formlabs.com/blog/jigs-and-fixtures/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "지그와 고정구의 차이, 3D 프린트 재료·설계 요령. 업무 '3D 프린트 고정구·공구'의 출발점(제조사 글이라 홍보 숫자는 걸러 읽는다)."
+    },
+    {
+      "id": "swagelok",
+      "title": "Swagelok Tech Tip: Proper Tube Fitting Installation",
+      "by": "Swagelok",
+      "kind": "doc",
+      "url": "https://calgary-vancouver.swagelok.com/en/resources/swagelok-tech-tips/how-do-i-know-i-properly-installed-a-swagelok-tube-fitting",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "튜브 이음쇠를 조이고 틈 게이지로 검사하는 법. 우대 '이음쇠·토크 공구'의 기본."
+    },
+    {
+      "id": "pyvisa",
+      "title": "PyVISA: Control your instruments with Python",
+      "by": "PyVISA 프로젝트",
+      "kind": "doc",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 우대 '파이썬으로 시험 도구 만들기'를 실제 장비에 잇는다."
+    },
+    {
+      "id": "jump2py",
+      "title": "점프 투 파이썬",
+      "by": "박응용 · 위키독스",
+      "kind": "book",
+      "url": "https://wikidocs.net/book/1",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 우대 '파이썬으로 도구 만들기'의 첫걸음."
+    },
+    {
+      "id": "svnbook",
+      "title": "Version Control with Subversion",
+      "by": "Ben Collins-Sussman · Brian W. Fitzpatrick · C. Michael Pilato",
+      "kind": "book",
+      "url": "https://svnbook.red-bean.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "SVN 공식 무료 책. 우대 'SVN'과 업무 '문서 패키지'를 판 관리하는 법."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 조건과 시급제·현장 근무 조건이 나에게 맞는지 판단한다.",
+      "task": "공고의 자격 줄을 '신분·신체·경력·학력' 네 칸으로 나눠 내 상황을 적고, 하나라도 못 채우는 칸이 있으면 같은 회사의 다른 자리와 견준다.",
+      "resources": ["smc016"]
+    },
+    {
+      "title": "전자 기초와 측정",
+      "time": "4~6주",
+      "goal": "회로도를 보고 어디서 몇 V 가 나와야 하는지 계산하고 멀티미터·오실로스코프로 확인한다.",
+      "task": "브레드보드에 가상의 센서 대신 가변저항·분압기·op amp 증폭 회로를 꾸미고, 계산값과 측정값을 표로 비교한다.",
+      "resources": ["aoe", "ti-opamp", "ni-meas"]
+    },
+    {
+      "title": "하네스와 납땜 손기술",
+      "time": "4~8주",
+      "goal": "배선 목록대로 하네스를 만들고 도통 시험까지 끝내며, QFN 칩을 떼고 다시 단다.",
+      "task": "커넥터 두 개짜리 10가닥 하네스를 배선 목록부터 직접 써서 만들고, 파이썬 핀 대조 스크립트로 실측 결과를 판정한다. 연습 기판에서 QFN 재작업을 다섯 번 해 본다.",
+      "resources": ["nasa8739", "ipc620", "ipc7711"]
+    },
+    {
+      "title": "작은 시험 상자 만들기",
+      "time": "4주",
+      "goal": "센서 하나를 DAQ 로 읽어 한계 판정까지 하는 시험 장비를 함체·문서까지 갖춰 만든다.",
+      "task": "가상의 압력 센서(0.5~4.5V)를 전압원으로 흉내 내 DAQ·ADC 로 읽고, 파이썬으로 psi 환산·한계 판정·CSV 기록을 하는 상자를 만든다. Protocase Designer 로 함체를, 3D 프린트로 고정구를 만들고 배선도·부품표·절차서를 SVN 에 올린다.",
+      "resources": ["ni-pressure", "protocase", "formlabs-jigs", "pyvisa", "svnbook", "jump2py"]
+    },
+    {
+      "title": "기판 하나 설계해 보기",
+      "time": "3~4주",
+      "goal": "작은 시험용 기판을 설계·주문하고, 문제를 찾아 판을 올린다.",
+      "task": "위 시험 상자의 커넥터 중계 기판을 Altium(또는 무료 도구)으로 그려 주문하고, 일부러 잘못 이은 선을 점퍼로 고친 뒤 회로도에 반영해 Rev B 를 만든다.",
+      "resources": ["altium-xprobe", "ipc7711", "adi-dch"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **시급 30~53달러**(등급 셋)가 적혀 있다 — 주 40시간으로 환산하면 연 약 6만 2천~11만 달러, 같은 팀 테크니션보다 시급 5~10달러 높고 같은 회사 시험·HITL 엔지니어 연봉보다 낮다",
+    "rows": [
+      {
+        "label": "공고 표기 시급 · Level 1",
+        "value": "시간당 $30.00 ~ $39.00",
+        "basis": "공고 · 2026년",
+        "note": "호손 근무 기준. 등급과 기본급은 지식·학력·경력으로 정한다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 시급 · Level 2",
+        "value": "시간당 $35.00 ~ $46.00",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 가운데 등급 [1]"
+      },
+      {
+        "label": "공고 표기 시급 · Level 3",
+        "value": "시간당 $40.00 ~ $53.00",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 위 등급 [1]"
+      },
+      {
+        "label": "연 환산(계산)",
+        "value": "연 약 $62,400 ~ $110,240",
+        "basis": "공고 시급 × 2,080시간",
+        "note": "Level 1 하한~Level 3 상한을 주 40시간 × 52주로 곱한 값. 초과 근무 수당·주식·보너스는 빠졌다 [1] {추론}"
+      },
+      {
+        "label": "같은 팀 Avionics Development Technician",
+        "value": "시간당 $24.00 ~ $43.00 (Level 1~3)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 Avionics Core 조직의 아래 등급 — L1 $24~31, L2 $28~37, L3 $33~43 [2]"
+      },
+      {
+        "label": "같은 회사 Avionics System Engineer, HITL (Starfall)",
+        "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "이 자리가 만드는 HITL 시험대를 쓰는 엔지니어 자리 — L1 $105k~140k, L2 $120k~170k [3]"
+      },
+      {
+        "label": "같은 회사 Avionics Test Engineer (Starship)",
+        "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "시험 장비를 설계하는 엔지니어 자리 — 같은 범위 [4]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위(연봉 또는 시급)를 적게 한다(2023년부터) — 그래서 숫자가 있다 [11]. 이 자리는 연봉이 아니라 **시급**이라 초과 근무를 하면 그만큼 더 받는다 {추론}. 공고는 기본급 외에 주식·스톡옵션·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상" },
+      { "name": "주식", "detail": "장기 보상(주식·스톡옵션·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "공고의 보상·복지 칸(2026-08 게시, 11-25 갱신)을 옮겼다 [1]. 같은 팀 테크니션 공고에도 같은 문구가 있다 [2]. 금액·매칭 비율은 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [29]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [27]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적어 본사는 옮겨 갔다 [28]."
+  },
+  "fit": {
+    "good": [
+      "코드보다 납땜 인두와 멀티미터가 손에 익은 사람[1][2]",
+      "남이 쓸 장비를 튼튼하게 만들고 문서까지 남기는 데서 보람을 느끼는 사람[1]",
+      "고장 난 시험대를 반으로 나눠 가며 원인을 찾는 게 재미있는 사람[3]",
+      "파이썬으로 반복 측정을 자동화해 작업장을 빠르게 만들고 싶은 사람[1][4]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][10]",
+      "소프트웨어 개발 경력은 필수 줄을 채우지 못한다 — 전자 하드웨어 경력 2년 또는 공학 학사, 제조 경력 2년이 필요하다[1]",
+      "초과·주말 근무와 25파운드 들기·반복 조립 같은 신체 조건이 있다[1]",
+      "시급제라 같은 회사 엔지니어 자리보다 기본 보수가 낮다[1][3]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "HITL 시험대의 장비 하나가 전원이 안 들어옵니다. 무엇부터 재겠어요?",
+      "a": "업무 '시험 장비·HITL 고장 진단·수리'와 HITL 공고의 '분류·원인 분석·재발 방지'.[1][3]"
+    },
+    {
+      "q": "배선 목록과 다르게 핀 두 개가 바뀐 하네스를 찾았습니다. 고친 뒤 무엇을 더 하겠어요?",
+      "a": "업무 '시간에 쫓기는 하네스 재작업'과 하네스 표준의 검사 기준.[1][6]"
+    },
+    {
+      "q": "0.5~4.5V 출력 압력 센서를 12비트 ADC 로 읽습니다. 한 칸이 몇 psi 이고, 해상도를 높이려면 무엇을 바꾸겠어요?",
+      "a": "우대 '압력 센서'·'ADC/DAC'·'DAQ'.[1][14][22]"
+    },
+    {
+      "q": "QFN 칩을 떼고 다시 달았는데 기능이 이상합니다. 무엇을 의심하겠어요?",
+      "a": "우대 'QFN 납땜·열풍기'와 IPC-7711/7721 재작업 절차.[1][7]"
+    },
+    {
+      "q": "문서가 하나도 없는 시험 상자를 받았습니다. 문서 패키지를 무슨 순서로 만들겠어요?",
+      "a": "업무 '기존 장비의 문서 패키지를 처음부터 만들기'.[1][2]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX Careers · Avionics Development Specialist",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8748897002?gh_jid=8748897002",
+      "kind": "posting",
+      "date": "2026-08-25",
+      "note": "그린하우스 원문(영문, API 로 확인 — 2026-08-25 게시, 11-25 갱신) — Avionics Core Engineering 팀, HITL·하드웨어 개발·시험·EEE·EMI 팀 지원, 업무 11줄·자격 11줄·우대 17줄, 호손 시급 L1 $30~39·L2 $35~46·L3 $40~53, 보상·복지 문구, ITAR"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX Careers · Avionics Development Technician",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8748902002",
+      "kind": "posting",
+      "date": "2026-08-25",
+      "note": "같은 조직의 테크니션 자리(Avionics Core Technician Team) — 업무가 대부분 겹침, 엔지니어가 고른 장비·설계 의도로 시험 장비·배선도 설계, 0402 납땜·점퍼·데드버그 우대, 전자 장비 예(DMM·오실로스코프·네트워크 분석기·DAQ), 시급 L1 $24~31·L2 $28~37·L3 $33~43"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX Careers · Avionics System Engineer, HITL (Starfall)",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8748882002",
+      "kind": "posting",
+      "date": "2026-08-25",
+      "note": "HITL 은 실제 하드웨어가 처음 한 시스템으로 모이는 곳 — 비행 항전·랙·서버·전원·자체 시뮬레이터, 비행체처럼 잇는 HITL 하네스, PXI 섀시에 파이썬으로 소프트웨어 배포, 시험대 전기 문제를 빠듯한 일정에 분류·원인 분석·수리·재발 방지, 연봉 L1 $105k~140k·L2 $120k~170k"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX Careers · Avionics Test Engineer (Starship)",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8706413002",
+      "kind": "posting",
+      "date": "2026-08-13",
+      "note": "시험은 비행 장착 전 마지막 방어선 — 전자·광학·RF 안테나·변조기·전자기계 장비 시험 장비 설계, 측정·비행 같은 부하용 PCBA 설계, 파이썬 자동화, RF 계측기·HALT·HASS·진동·충격·열·TVAC·EMI/EMC 우대, 연장·주말 근무, 무거운 하네스·고정구 들기, 연봉 L1 $105k~140k·L2 $120k~170k"
+    },
+    {
+      "n": 5,
+      "title": "Gizmodo · SpaceX's Crewed Rocket Passed a Major Simulated Test",
+      "url": "https://gizmodo.com/spacexs-crewed-rocket-passed-a-major-simulated-test-1723562788",
+      "kind": "news",
+      "date": "2015-08",
+      "note": "호손 항전 시험대에서 크루 드래곤 ISS 비행을 지상 모의 — 하드웨어·소프트웨어가 처음 한 임무로 함께 돈 것, 당시 임무 보증 부사장이 '스위치·화면·알고리즘·배터리를 지상에서 먼저 날려 본다'고 설명"
+    },
+    {
+      "n": 6,
+      "title": "IPC/WHMA-A-620F Table of Contents",
+      "url": "https://www.electronics.org/TOC/IPC-WHMA-A-620F-TOC.pdf",
+      "kind": "reference",
+      "date": "2025",
+      "note": "케이블·하네스의 압착·기계 고정·납땜 연결 요건과 합격 기준을 정한 업계 합의 표준. 우주·군용 부록은 따로 정하지 않은 것을 Class 3 로 따르게 함(검색으로 ANSI·IPC 목록 확인)"
+    },
+    {
+      "n": 7,
+      "title": "IPC-7711D/7721D Table of Contents",
+      "url": "https://www.ipc.org/TOC/IPC-7711D-7721D_TOC.pdf",
+      "kind": "reference",
+      "note": "인쇄 기판 조립품의 재작업(7711)·수리·개조(7721) 절차·공구·재료, 계약으로 지정되면 따라야 함 — 2017년 C판을 대체"
+    },
+    {
+      "n": 8,
+      "title": "NASA-STD-8739.4 — Crimping, Interconnecting Cables, Harnesses, and Wiring",
+      "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+      "kind": "reference",
+      "note": "임무 하드웨어와 임무 핵심 지상 지원 장비의 압착·케이블·하네스 요건, NASA 가 조달·자체 작업에 적용"
+    },
+    {
+      "n": 9,
+      "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "kind": "reference",
+      "date": "2014-09-05",
+      "note": "미 공군 우주 시험 기준 — 전용 장비로 인증 시험(설계 검증), 비행 장비로 인수 시험(제작 불량 걸러 내기·납품 가능 확인)"
+    },
+    {
+      "n": 10,
+      "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+      "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+      "kind": "reference",
+      "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자(8 U.S.C. 1324b(a)(3)) 등"
+    },
+    {
+      "n": 11,
+      "title": "California Labor Code § 432.3",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(SB 1162, 2023-01-01 시행) — 연봉 또는 시급 범위"
+    },
+    {
+      "n": 12,
+      "title": "Altium Designer · Cross-Probing & Selecting",
+      "url": "https://www.altium.com/documentation/altium-designer/sch-pcb/cross-probing-selecting",
+      "kind": "reference",
+      "note": "회로도·기판 편집기 사이에서 문서·부품·버스·넷·핀/패드를 오가며 찾는 기능, 부품표 문서에서도 탐색"
+    },
+    {
+      "n": 13,
+      "title": "Protocase Designer",
+      "url": "https://www.protocasedesigner.com/",
+      "kind": "reference",
+      "note": "전자 장비 함체를 템플릿으로 설계하는 무료 3D CAD — 함체·패널·브래킷 템플릿, 설계 검사 내장, 윈도·리눅스·맥"
+    },
+    {
+      "n": 14,
+      "title": "NI · Measuring Pressure with Bridge-Based and Other Pressure Sensors",
+      "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-pressure-with-bridge-based-and-other-pressure-sensors.html",
+      "kind": "reference",
+      "note": "절대·게이지·차압, 센서 방식 비교, 증폭기 내장 브리지형은 DAQ 로 바로, 비조절형은 신호 조절 필요, 제조사 표·식으로 환산"
+    },
+    {
+      "n": 15,
+      "title": "NI · Measurement Fundamentals",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "kind": "reference",
+      "note": "DAQ 는 전압·전류·온도·압력 같은 현상을 재는 일, 센서가 현상을 전기 신호로 — 접지 루프·잡음·샘플링·절연 연재, LabVIEW·NI-DAQmx"
+    },
+    {
+      "n": 16,
+      "title": "Keysight · Spectrum Analysis Basics (Application Note 150)",
+      "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+      "kind": "reference",
+      "note": "소인형·슈퍼헤테로다인 스펙트럼 분석기의 원리와 설정·정확도·감도·동적 범위"
+    },
+    {
+      "n": 17,
+      "title": "Swagelok Tech Tip · Proper Tube Fitting Installation",
+      "url": "https://calgary-vancouver.swagelok.com/en/resources/swagelok-tech-tips/how-do-i-know-i-properly-installed-a-swagelok-tube-fitting",
+      "kind": "reference",
+      "note": "틈 검사 게이지 — 처음 설치 때 몸통과 너트 사이 틈에 게이지가 안 들어가면 충분히 조인 것"
+    },
+    {
+      "n": 18,
+      "title": "Formlabs · How to Make Your Own Custom Jigs and Fixtures",
+      "url": "https://formlabs.com/blog/jigs-and-fixtures/",
+      "kind": "reference",
+      "note": "지그는 물건을 잡고 공구를 안내, 고정구는 물건을 잡기만 — 3D 프린트로 리드타임 단축(제조사 글)"
+    },
+    {
+      "n": 19,
+      "title": "CDC NIOSH · Applications Manual for the Revised NIOSH Lifting Equation",
+      "url": "https://www.cdc.gov/niosh/docs/94-110/default.html",
+      "kind": "reference",
+      "note": "들기 작업 권장 한계 계산법 — 기준 하중 23kg(51파운드), 2021-09 개정"
+    },
+    {
+      "n": 20,
+      "title": "Air & Space Forces Magazine · Cape Canaveral, Patrick Named First Space Force Installations",
+      "url": "https://www.airandspaceforces.com/cape-canaveral-patrick-named-first-space-force-installations/",
+      "kind": "news",
+      "date": "2020-12",
+      "note": "케이프커내버럴 공군기지 → 케이프커내버럴 우주군기지(2020-12-09)"
+    },
+    {
+      "n": 21,
+      "title": "CBS News · Vandenberg AFB Renamed 'Vandenberg Space Force Base'",
+      "url": "https://www.cbsnews.com/sanfrancisco/news/afb-renamed-vandenberg-space-force-base",
+      "kind": "news",
+      "date": "2021-05",
+      "note": "밴던버그 공군기지 → 밴던버그 우주군기지(2021-05)"
+    },
+    {
+      "n": 22,
+      "title": "Analog Devices · The Data Conversion Handbook",
+      "url": "https://www.analog.com/en/resources/technical-books/data-conversion-handbook.html",
+      "kind": "reference",
+      "date": "2005",
+      "note": "ADC/DAC 의 원리·샘플링·해상도·주변 회로, 장별 무료 공개"
+    },
+    {
+      "n": 23,
+      "title": "Texas Instruments · Op Amps for Everyone (SLOD006B)",
+      "url": "https://123.physics.ucdavis.edu/week_1_files/opamps.pdf",
+      "kind": "reference",
+      "date": "2002-08",
+      "note": "연산 증폭기 이론과 실무 설계 — 이상 모델, 데이터시트 값"
+    },
+    {
+      "n": 24,
+      "title": "PyVISA documentation",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "kind": "reference",
+      "note": "GPIB·RS232·USB·이더넷 계측기를 인터페이스와 상관없이 파이썬으로 조종하는 VISA 래퍼"
+    },
+    {
+      "n": 25,
+      "title": "Version Control with Subversion",
+      "url": "https://svnbook.red-bean.com/",
+      "kind": "reference",
+      "note": "SVN 공식 무료 책(크리에이티브 커먼즈), HTML·PDF"
+    },
+    {
+      "n": 26,
+      "title": "Cambridge University Press · The Art of Electronics, 3rd Edition",
+      "url": "https://www.cambridge.org/9780521809269",
+      "kind": "reference",
+      "date": "2015-04",
+      "note": "Horowitz·Hill, 전면 개정 3판"
+    },
+    {
+      "n": 27,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+      "kind": "company",
+      "date": "2022",
+      "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(검색 결과로 확인, SEC 가 자동 접근을 막아 원문은 못 열었다)"
+    },
+    {
+      "n": 28,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+      "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+      "kind": "company",
+      "date": "2026-06",
+      "note": "증권 신고서 정정 — 텍사스 법인, 주소 1 Rocket Road, Starbase, TX 78521(검색 결과로 확인)"
+    },
+    {
+      "n": 29,
+      "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+      "url": "https://clui.org/ludb/site/space-x-headquarters",
+      "kind": "reference",
+      "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+    }
+  ],
+  "caveat": "스페이스X 는 항전 시험 장비·HITL 시험대의 내부 구조를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 조직·같은 회사의 항전 공고 셋(테크니션·HITL·시험 엔지니어), 2015년 크루 드래곤 항전 시험대 보도뿐이고, 하네스·재작업·시험 단계의 구체 기준은 IPC·NASA·미 공군 공개 표준과 계측 회사 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(핀·전압·한계값·센서 범위)는 모두 가상입니다. 미국 공고라 연봉은 공고의 시급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다."
+}
