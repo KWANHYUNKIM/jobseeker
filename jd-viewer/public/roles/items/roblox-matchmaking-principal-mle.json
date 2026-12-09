@@ -1,0 +1,933 @@
+{
+ "id": "roblox-matchmaking-principal-mle",
+ "company": "Roblox",
+ "role": "Principal Machine Learning Engineer - Matchmaking",
+ "team": "Growth — 매치메이킹(Discovery·Search 다음 단계)",
+ "jobs": [
+  "ats-greenhouse:roblox:8257625"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "플레이어가 게임을 고른 뒤 **수십만 서버 중 어디에 넣을지** 정하는 매치메이킹의 목표 함수·예측 모델·배정 알고리즘을 책임지는 최상급 개인 기여자 자리입니다.[1] 지금 공개된 방식은 친구·핑·언어·인원 같은 신호에 가중치를 곱해 더하는 규칙이고[4], 이 자리는 거기에 '같이 놀고 다시 올까'를 예측하는 ML 을 넣습니다.[1][2]",
+  "env": "수백만 동시 접속자를 로비 없이 누르는 순간 배정하고, 서버 상태는 몇 초마다 새로 색인됩니다.[2] 피처는 회사 자체 피처 저장소(Feast 기반)에서, 효과는 매치메이킹 A/B 실험으로 잽니다.[11][8] 미국 샌머테이오 본사, 화·수·목 출근, 기본급 연 29만 5,250~34만 5,040달러입니다.[1]",
+  "oneline": "추천 시스템 + 자원 배분 + 실험을 한 문제로 푸는 자리. 모델 정확도보다 **'무엇을 최적화하나'를 정하고 지키는 것**이 일의 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the technical direction and ML strategy for matchmaking, connecting the Discovery and Search journey to server placements that improve player experience, developer success, and Roblox growth.",
+   "short": "플레이어가 '플레이'를 누른 뒤 어느 서버에 넣을지 정하는 ML 전체의 방향을 정하고 책임지는 일.",
+   "why": "로블록스에서 게임을 고르는 것(Discovery·Search)과 실제로 노는 것 사이에 매치메이킹이 있습니다 — 게임을 고르면 그 게임의 서버 수십만 대 중 하나에 넣는데, 그 결정이 누구와 놀고 핑이 얼마고 세션이 어땠는지를 정합니다.[1] 회사는 이 단계를 성장의 직접 지렛대라고 적었습니다.[1] 2023년 Growth 그룹 기술 디렉터는 이 서비스가 수백만 동시 접속자를 로비 대기 없이 **누르는 순간** 서버로 보낸다고 설명했습니다.[2]",
+   "actually": {
+    "intro": "'방향과 전략'이 실제로 뜻하는 결정들입니다.{추론}",
+    "items": [
+     "**규칙 → 모델** — 지금 공개된 방식은 사람이 정한 가중치 합(아래 줄)이다.[4] 회사는 2023년에 'ML 을 더 넣는 중'이라고만 밝혔다.[2] 어디부터 예측 모델로 바꿀지 순서를 정한다.",
+     "**Discovery 와 같은 목표 쓰기** — 홈 추천은 2026년에 7일 지표에서 1일·2~7일·8~28일 잔존을 직접 재는 28일 관점으로 바꿨다.[10] 매치메이킹이 다른 목표를 쫓으면 앞 단계와 어긋난다.",
+     "**제작자 설정과 회사 기본값의 경계** — 2025년부터 제작자가 신호 가중치와 자기 신호 2개를 정할 수 있다.[8] ML 이 들어와도 제작자 설정을 어떻게 존중할지가 설계 문제다.",
+     "**몇 년짜리 로드맵** — 모델·데이터·서빙·실험 도구를 어떤 순서로 만들지(아래 업무 줄들)."
+    ]
+   },
+   "how_far": "개별 기능 하나가 아니라 **매치메이킹 ML 이 무엇을 최적화하고 어디까지 자동으로 정하나**를 정하는 자리입니다.[1] 최소선은 지금 규칙(가중치 합)의 한계와 다음 단계를 숫자로 설명하는 짧은 설계 문서를 쓸 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    10
+   ],
+   "study": [
+    "rbx-inside",
+    "rbx-mm-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and evolve the matchmaking objective function to balance player and developer utility with system efficiency.\nMake tradeoffs among co-player compatibility, network and join latency, engagement, retention, server utilization, and compute cost explicit and measurable.",
+   "short": "'좋은 배정'의 점수 공식을 정하고, 함께 놀기·핑·잔존·서버 효율·비용 사이 맞바꿈을 숫자로 보이게 한다.",
+   "why": "지금 공개된 매치메이킹은 서버마다 신호 점수(0~1)에 가중치를 곱해 더하고 가장 높은 서버를 고릅니다.[3][4] 기본 가중치는 친구 15·핑 3·텍스트 채팅 3·인원 2·플레이 이력 2·언어 2·나이 1·음성 1·기기 0이라 **친구가 있으면 나머지를 다 합친 것(14)보다 큽니다**.[4] 2025년 12월에는 친구 가중치를 10→15로, 언어를 1→2로 올리고 텍스트 채팅 신호(3)를 새로 넣었습니다.[7] 이런 숫자 하나하나가 바로 '맞바꿈'입니다.",
+   "actually": {
+    "intro": "목표 함수에 들어가는 저울추들입니다.",
+    "items": [
+     "**함께 놀 사람(co-player)** — 친구·같은 IP·언어·나이·채팅 가능 비율. 텍스트 채팅 신호는 채팅을 켰는지·나이 확인을 했는지·나이가 비슷한지를 본다.[7]",
+     "**핑(join latency)** — 가장 가까운 데이터센터에서 얻을 수 있는 핑보다 몇 ms 더 나쁜가, 100ms 넘으면 0점.[5]",
+     "**인원(server utilization)** — 서버가 찰수록 점수가 높다(인원 ÷ 정원).[5] 모든 서버가 차거나 너무 멀 때만 새 서버를 연다.[8] 덜 찬 서버를 많이 켜 두면 연산 비용이 든다.",
+     "**참여·잔존** — 회사 실험에서 텍스트 채팅 신호는 사교형 게임의 1인당 플레이 시간을 +1.38% 올렸고 비사교형 게임에선 +0.29%에 그쳤다.[7] 같은 신호도 게임 종류에 따라 값이 다르다.",
+     "**공정함 대 참여** — EA 연구는 '실력이 같은 사람끼리'가 참여를 늘리는 목표의 특수한 경우일 뿐이라고 보이고, 이탈 예측 모델 + 배정 알고리즘으로 참여 자체를 목표로 삼았다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "공개된 기본 가중치로 서버 두 대 점수 매기기",
+     "body": "서버 A 는 친구 한 명이 있지만 핑이 60ms 더 나쁘고 거의 비었다. B 는 핑이 좋고 언어·나이가 맞는다. 신호 공식과 가중치는 크리에이터 문서 그대로다.[4][5] 친구 가중치 하나가 다른 모든 장점을 이긴다 — '맞바꿈을 드러낸다'는 이런 결과를 숫자로 보는 것이다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "W = {\"friends\": 15, \"latency\": 3, \"text_chat\": 3, \"occupancy\": 2, \"play_history\": 2, \"language\": 2, \"age\": 1, \"voice\": 1}\n\ndef score(s):\n    sig = {\n        \"friends\": 1.0 if s[\"friend\"] else 0.0,\n        \"latency\": 1 - min(100, s[\"delta_ping_ms\"]) / 100,\n        \"occupancy\": s[\"players\"] / s[\"cap\"],\n        \"language\": s[\"same_lang\"] / s[\"players\"],\n        \"text_chat\": s[\"can_chat\"] / s[\"players\"],\n        \"age\": 1 - min(25, abs(s[\"avg_age\"] - 14)) / 25,\n        \"play_history\": 1 - min(4.6, abs(s[\"avg_ph\"] - 2.0)) / 4.6,\n        \"voice\": s[\"same_voice\"] / s[\"players\"],\n    }\n    return round(sum(W[k] * v for k, v in sig.items()), 2)\n\nA = dict(friend=True, delta_ping_ms=60, players=4, cap=20, same_lang=1, can_chat=1, avg_age=22, avg_ph=3.0, same_voice=2)\nB = dict(friend=False, delta_ping_ms=10, players=16, cap=20, same_lang=14, can_chat=12, avg_age=14, avg_ph=2.1, same_voice=10)\nprint(\"A(친구 있음, 핑 +60ms):\", score(A))\nprint(\"B(친구 없음, 핑 +10ms):\", score(B))\n\n# A(친구 있음, 핑 +60ms): 20.6\n# B(친구 없음, 핑 +10ms): 11.88"
+    }
+   ],
+   "how_far": "무엇을 더 중요하게 볼지(잔존 대 비용)는 제품·사업 쪽과 같이 정하고, 이 자리는 **그 결정이 공식의 어느 숫자로 들어가고 바꾸면 무엇이 얼마나 바뀌는지 재는 틀**을 만듭니다.[1] 최소선: 가중치를 바꿨을 때 핑·인원·친구 동석 비율이 어떻게 움직이는지 모의 데이터로 보여 줄 수 있어야 합니다.{추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    7,
+    8,
+    13
+   ],
+   "study": [
+    "rbx-mm-docs",
+    "eomm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build models that predict high-value actions and longer-term outcomes for each player–server match, including co-play, chat engagement, sustained play, and return visits, using player history, game characteristics, and live server state.",
+   "short": "'이 사람을 이 서버에 넣으면 같이 놀고·채팅하고·오래 머물고·다시 올까'를 예측하는 모델을 만든다.",
+   "why": "가중치 합의 신호들은 '친구가 있나', '언어가 같나' 같은 대리 지표입니다.[5] 회사가 정말 원하는 건 그 배정 뒤의 결과 — 함께 놀기, 채팅, 오래 하기, 다시 오기 — 이고, 공고는 이를 직접 예측하라고 적었습니다.[1] 홈 추천도 같은 이유로 대리 지표에서 28일 잔존을 직접 재는 쪽으로 옮겼습니다.[10]",
+   "actually": {
+    "intro": "입력 세 갈래 × 예측 대상 네 가지입니다.[1]",
+    "items": [
+     "**플레이어 이력** — 지난 28일 그 게임에서 논 시간(로그 10 눈금)·친구·언어·나이·기기. 이 중 일부는 이미 매치메이킹 속성이다.[5]",
+     "**게임 특성** — 사교형인가 아닌가. 같은 채팅 신호의 효과가 게임 종류에 따라 다섯 배 가까이 달랐다.[7]",
+     "**실시간 서버 상태** — 지금 몇 명, 그들의 평균 나이·이력·언어, 서버가 곧 닫히나. 이 상태는 몇 초마다 새로 색인된다.[2][3]",
+     "**예측 대상** — 함께 놀기(co-play), 채팅 참여, 오래 머물기, 다시 방문. 짧은 결과(이번 세션)와 긴 결과(일주일 뒤 재방문)를 따로 둔다.{추론}",
+     "**모양** — 보통 여러 결과를 한 모델이 같이 내는 다중 과제(multi-task) 형태다. EA 연구는 '이 매치 뒤 이탈할 확률'을 예측해 배정에 썼다.[13]"
+    ]
+   },
+   "how_far": "모델 하나를 잘 만드는 것보다 **무엇을 라벨로 삼을지(얼마나 놀면 '오래'인가, 언제까지 오면 '재방문'인가)**를 정하고 그것이 실제 잔존과 맞는지 확인하는 것이 핵심입니다.{추론} 최소선: 가상 세션 기록으로 '30분 넘게 머물 확률' 분류기를 만들고 보정(calibration)까지 확인할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    5,
+    10,
+    13,
+    14
+   ],
+   "study": [
+    "eomm",
+    "youtube-dnn",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and productionize candidate-server retrieval, ranking, and assignment algorithms that optimize this objective under real-time latency, capacity, and reliability constraints,\naccounting for both the joining player and players already in the server.",
+   "short": "후보 서버를 빨리 추리고(검색) → 점수 매기고(순위) → 배정하는 과정을 실시간 제약 안에서 실서비스로 만든다.",
+   "why": "참가 요청 하나가 들어오면 그 게임의 활성 서버 속성을 훑어 여러 색인에서 순위를 매기고 그 순간 목적지를 고릅니다.[2] 가득 찬·비공개·예약·곧 닫힐 서버는 먼저 거릅니다.[3] 사람이 몰리면 요청이 순식간에 10배로 뛰기도 해서, 무거운 모델을 모든 서버에 다 돌릴 수 없습니다.[2]",
+   "actually": {
+    "items": [
+     "**후보 추리기(retrieval)** — 유튜브 추천은 수백만 개에서 수백 개를 먼저 가볍게 추리고 그다음 무거운 모델로 순위를 매긴다.[14] 서버도 지역·핑·인원으로 먼저 줄인다{추론}.",
+     "**순위(ranking)** — 남은 후보에만 예측 모델을 돌려 점수를 낸다.",
+     "**배정(assignment)** — 한 사람씩 가장 좋은 서버에 넣으면, 동시에 들어온 사람끼리 자리를 뺏는다. 여럿을 한꺼번에 놓는 문제는 최소 비용 배정(헝가리안 방식, SciPy linear_sum_assignment)으로 풀 수 있다.[18] EA 연구도 최소 가중치 완전 매칭을 썼다.[13]",
+     "**이미 서버에 있는 사람** — 새로 오는 한 명이 기존 플레이어의 경험도 바꾼다. 공고가 이 점을 따로 적었다.[1]",
+     "**새 서버 열기** — 지금은 모든 서버가 차거나 너무 멀 때만 연다.[8] 이 경계도 배정 정책의 일부다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "추천 시스템의 2단계 구조를 매치메이킹에 대 보면 {추론}[14]",
+     "steps": [
+      "거르기 · 가득 참·비공개·종료 예정 제외[3]",
+      "후보 추리기 · 수십만 대 → 수백 대(가볍게)",
+      "순위 · 예측 모델로 정밀 점수",
+      "배정 · 정원·동시 요청 고려",
+      "참가 · 결과를 기록해 다시 학습"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "순서대로 넣기 vs 한꺼번에 넣기",
+     "body": "빈 자리 하나씩인 서버 세 대, 거의 동시에 온 세 명. 숫자는 가상의 예측 확률이다. 먼저 온 사람이 모두가 좋아하는 서버를 차지하면 합이 1.3, 셋을 함께 놓으면 1.85다(직접 돌린 출력). 실서비스에선 전수 비교 대신 배정 알고리즘을 쓴다.[18]",
+     "lang": "python",
+     "code": "from itertools import permutations\n\n# 빈 자리 1개씩인 서버 3대, 거의 동시에 들어온 플레이어 3명. 값 = 예측 '그 서버에서 30분 넘게 놀 확률'\nP = {\"p1\": [0.9, 0.8, 0.1], \"p2\": [0.85, 0.2, 0.1], \"p3\": [0.8, 0.3, 0.2]}\nplayers = list(P)\n\ntaken, greedy = set(), 0.0\nfor p in players:  # 들어온 순서대로 각자 가장 좋은 남은 서버\n    j = max((j for j in range(3) if j not in taken), key=lambda j: P[p][j])\n    taken.add(j)\n    greedy += P[p][j]\n\nbest = max(permutations(range(3)), key=lambda perm: sum(P[p][j] for p, j in zip(players, perm)))\nopt = sum(P[p][j] for p, j in zip(players, best))\nprint(\"순서대로:\", round(greedy, 2), \"/ 한꺼번에:\", round(opt, 2), best)\n\n# 순서대로: 1.3 / 한꺼번에: 1.85 (1, 0, 2)"
+    }
+   ],
+   "how_far": "모델 점수만이 아니라 **몇 ms 안에 답해야 하나, 서버 상태가 몇 초 늦으면 어떻게 되나, 요청이 10배로 뛰면 무엇을 버리나**까지 정하는 것이 이 줄의 범위입니다.[2]{추론} 최소선: 후보 추리기 → 순위 → 배정을 지연 시간 예산과 함께 그림 한 장으로 설명할 수 있어야 합니다.{추론}",
+   "refs": [
+    2,
+    3,
+    8,
+    13,
+    14,
+    18
+   ],
+   "study": [
+    "youtube-dnn",
+    "scipy-lsa",
+    "eomm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead other engineers by example and through technical direction as an individual contributor, mentor engineers, and create an engineering culture of excellence.",
+   "short": "관리자가 아니라 개인 기여자(IC)로서, 코드·설계로 본보기를 보이고 다른 엔지니어를 가르친다.",
+   "why": "Principal 은 팀장이 아니라 최상급 개인 기여자 자리입니다 — 공고가 '개인 기여자로서'라고 못 박았습니다.[1] 회사 보상 글은 직원의 기여 단계를 1~36 으로 나누고 보수를 거기에 묶는다고 밝혔습니다.[19]",
+   "actually": {
+    "items": [
+     "어려운 설계·실험 분석을 직접 해서 기준을 보인다.{추론}",
+     "설계 문서·코드 리뷰로 다른 사람의 결정을 고쳐 준다.{추론}",
+     "주니어가 목표 함수·실험 해석을 혼자 할 수 있게 가르친다.{추론}"
+    ]
+   },
+   "how_far": "사람 관리(평가·채용 결정)는 하지 않지만, 팀의 기술 결정 품질에 책임을 집니다.{추론} 관리자 트랙 밖의 최상급 엔지니어가 기술 방향·설계 기록·권한 없이 이끌기를 맡는다는 설명은 업계 책에 정리돼 있습니다.[27]",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and evolve the data, feature, training, serving, and evaluation systems that support matchmaking ML, ensuring fresh signals, reliable predictions, and consistency between training and serving.",
+   "short": "학습·서빙이 같은 피처를 같은 방식으로 계산하게 데이터·피처·학습·서빙·평가 시스템을 만든다.",
+   "why": "로블록스는 Feast 위에 자체 피처 저장소를 지었고, 일괄·스트리밍(실시간은 Flink) 피처를 한 정의 언어로 적어 피처 900개 넘게를 피처 서비스 100개 넘게가 나눠 씁니다. 하루 약 700억 건을 P99 50ms 로 서빙합니다.[11] 같은 회사 ML 플랫폼 공고는 ML 사용처 수백 개·하루 수십억 추론을 적었습니다.[12] 매치메이킹은 이 위에 '몇 초 전 서버 상태' 같은 아주 신선한 신호가 더 필요합니다.[2]",
+   "actually": {
+    "items": [
+     "**신선한 신호** — 서버 인원·구성은 몇 초마다 바뀐다.[2] 학습할 때 '배정 순간의 상태'를 그대로 남겨 두지 않으면 나중에 다시 만들 수 없다.{추론}",
+     "**학습·서빙 불일치(training-serving skew)** — 구글 ML 규칙서는 서빙 때 쓴 피처를 그대로 기록해 학습에 쓰라고 권한다.[15]",
+     "**시점 맞추기** — 피처 저장소는 '그때 알 수 있었던 값'만 붙이고, 수명(TTL)이 지난 값은 쓰지 않게 한다.[25]",
+     "**평가 시스템** — 모델을 바꾸기 전 지난 기록으로 돌려 보는 오프라인 평가(아래 줄)를 같은 데이터로."
+    ]
+   },
+   "how_far": "피처 저장소 자체는 ML 플랫폼 팀 몫입니다.[11][12] 이 자리는 **매치메이킹에 필요한 신호를 정의하고, 그것이 학습과 서빙에서 같은 값인지 지키는** 쪽입니다.{추론}",
+   "refs": [
+    2,
+    11,
+    12,
+    15,
+    25
+   ],
+   "study": [
+    "rbx-inference",
+    "rules-of-ml",
+    "feast",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Discovery, Search, developer-facing product teams, modelers, and data and AI infrastructure engineers to co-design models and systems that adapt to each game’s needs and deliver value across the player journey.",
+   "short": "Discovery·Search·제작자용 제품·모델러·인프라 팀과 함께 게임마다 다른 요구에 맞는 모델·시스템을 설계한다.",
+   "why": "매치메이킹은 Discovery·Search 바로 다음 단계라 앞 팀의 목표와 맞물립니다.[1] 게임마다 원하는 배정도 다릅니다 — 제작자는 실력 점수 같은 자기 신호를 2개까지 넣고 가중치를 바꿀 수 있습니다.[8][9] 실력 맞춤이 중요한 게임, 언어로 묶어야 하는 게임, 핑이 우선인 게임이 공식 문서 예시로 나옵니다.[8]",
+   "actually": {
+    "items": [
+     "**제작자용 제품 팀** — 제작자 화면(가중치·사용자 신호·미리보기·분석 차트)이 이미 있다.[5][6] ML 이 들어오면 제작자가 무엇을 볼 수 있나를 같이 정한다.{추론}",
+     "**Discovery·Search** — 앞 단계가 쓰는 잔존 신호와 맞춘다.[10]",
+     "**인프라** — 서버 정원·데이터센터 위치·새 서버를 여는 비용.{추론}"
+    ]
+   },
+   "how_far": "결정권이 여러 팀에 흩어져 있어, 설계 문서로 합의를 만드는 일이 큽니다.{추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    9
+   ],
+   "study": [
+    "rbx-mm-docs",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define offline evaluation and lead online experiments to measure the impact of matchmaking decisions on player engagement and retention, developer success, and system efficiency,\nusing the results to improve models and objectives.",
+   "short": "배정 결정이 참여·잔존·제작자 성과·효율에 준 효과를 오프라인 평가와 온라인 실험으로 잰다.",
+   "why": "회사는 매치메이킹 실험 도구를 제작자에게도 열었고, 플레이 시간·잔존·사용자당 매출을 재라고 안내합니다.[8] 그런데 **변형끼리 매치메이킹 경로에서만 갈린다** — 서버 직접 참가·파티·친구 따라가기로는 다른 변형 사람끼리 섞입니다.[8] 사람을 서로 묶는 시스템이라 실험이 서로 새는 것입니다.",
+   "actually": {
+    "items": [
+     "**오프라인 평가** — 지난 배정 기록으로 새 정책을 돌려 본다. 단, 기록에는 실제로 고른 서버의 결과만 있어서 '다른 서버였다면'은 추정이 필요하다.{추론}",
+     "**온라인 실험** — 회사의 텍스트 채팅 신호 실험은 95% 신뢰수준으로 사교형 게임 플레이 시간 +1.38%·세션 시간 +1.11%를 보고했다.[7] 1% 남짓한 효과를 잡으려면 표본이 크다.[16]",
+     "**섞임(간섭)** — 친구 따라가기로 변형이 섞이니, 회사는 트래픽 100% 를 권하고 힘이 모자라면 전후 비교를 쓰라고 한다.[8]",
+     "**초기 변동** — 첫 며칠의 변화는 새로움 효과일 수 있고, 겹친 실험은 서로 영향을 줄 수 있다고 회사 실험 문서가 경고한다.[17]",
+     "**신호별 지표** — 인원 비율·친구 동석 비율·나이 차·핑 등을 평균·P10·P50·P90 으로 본다.[6]"
+    ]
+   },
+   "how_far": "실험 플랫폼은 이미 있습니다.[17] 이 자리는 **무엇을 1차 지표로 볼지, 섞임을 어떻게 줄일지, 결과를 목표 함수에 어떻게 되먹일지**를 정합니다.[1]{추론}",
+   "refs": [
+    6,
+    7,
+    8,
+    16,
+    17
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-experiments"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate research into iterative production improvements, collaborate with the wider ML community where applicable, and represent Roblox’s technical work.",
+   "short": "연구 성과를 작은 단계로 실서비스에 넣고, 바깥 ML 커뮤니티와 교류하며 회사 기술을 대표한다.",
+   "why": "게임 매치메이킹은 연구가 있는 분야입니다 — EA 의 참여 최적화 매치메이킹(EOMM)이 대표적이고, 1:1 게임에서 시작해 팀 게임으로 넓히려면 각 부분을 다시 다듬어야 한다고 저자들이 적었습니다.[13] 로블록스 서버는 정원이 수십 명인 여럿이 섞이는 방이라 그대로 가져오지 못합니다.{추론}",
+   "actually": {
+    "items": [
+     "논문의 아이디어를 작은 실험 하나로 쪼개 실서비스에서 확인한다.{추론}",
+     "회사 기술 블로그·학회 발표로 공개한다 — 매치메이킹은 2023년 기술 인터뷰가 공개된 적이 있다.[2]"
+    ]
+   },
+   "how_far": "발표·논문은 '해당되면'이라고 적혀 있어 필수는 아닙니다.[1]",
+   "refs": [
+    1,
+    2,
+    13
+   ],
+   "study": [
+    "eomm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of experience and a consistent record of delivering and improving large-scale ML systems for ranking, recommendation, personalization, or resource allocation.",
+   "short": "8년 이상, 그리고 순위·추천·개인화·자원 배분 중 하나의 대규모 ML 을 실제로 운영·개선한 기록.",
+   "why": "매치메이킹은 '이 사람에게 어느 서버'를 고르는 추천이자, 정원이 있는 서버에 사람을 나누는 자원 배분입니다.[1][4] 그래서 네 분야 어느 쪽 경험이든 인정합니다.",
+   "how_far": "'만들었다'가 아니라 **'계속 개선했다'**는 기록 — 실험으로 지표를 올린 이력이 중심입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    14
+   ],
+   "study": [
+    "youtube-dnn",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience defining objective functions, building predictive models, and deploying optimization algorithms that balance user and business outcomes with production latency, reliability, and resource constraints.",
+   "short": "목표 함수를 정하고, 예측 모델을 만들고, 지연·안정성·자원 제약 안에서 최적화 알고리즘을 배포해 본 경험.",
+   "why": "업무 ②③④를 한 줄로 줄인 요건입니다.[1] 지금 공개된 매치메이킹이 바로 '목표 함수(가중치 합) + 최적화(가장 높은 점수 고르기)'이고[4], 다음 단계는 예측 모델을 그 안에 넣는 것입니다.[2]",
+   "how_far": "면접에서는 '목표에 무엇을 넣고 무엇을 뺐나, 그 결과 무엇을 잃었나'를 실제 사례로 설명하게 될 가능성이 큽니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    13
+   ],
+   "study": [
+    "eomm",
+    "scipy-lsa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "The capability of breaking down long-term product requirements into iterative deliverable stages.",
+   "short": "몇 년짜리 제품 요구를 몇 주 단위로 내보낼 수 있는 단계로 쪼개는 능력.",
+   "why": "규칙 기반 가중치 합에서 예측 모델 배정으로 한 번에 바꿀 수는 없습니다 — 회사는 신호를 하나씩 더하고(텍스트 채팅) 실험으로 효과를 확인하며 바꿔 왔습니다.[7][9]",
+   "actually": {
+    "items": [
+     "예: ① 지금 신호 가중치를 실험으로 다시 맞추기 → ② 예측 모델 점수를 신호 하나로 추가 → ③ 순위 전체를 모델로 → ④ 여러 명 동시 배정.{추론}"
+    ]
+   },
+   "refs": [
+    7,
+    9
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Initiated and facilitated challenging technical decisions across multiple teams and organizations. You are empathetic and find common understanding.",
+   "short": "여러 팀·조직에 걸친 어려운 기술 결정을 먼저 꺼내고 합의까지 이끈 경험, 그리고 공감 능력.",
+   "why": "매치메이킹은 Discovery·Search·제작자 제품·인프라 사이에 있어 한 팀이 혼자 정할 수 없습니다.[1] 친구 가중치를 올리자 작은 게임 제작자들이 서버가 쪼개진다고 반발한 것처럼, 결정마다 영향을 받는 쪽이 있습니다.[7]",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep technical expertise, you always start with the needs of the user, whether they are Roblox users or internal engineers.",
+   "short": "로블록스 사용자든 사내 엔지니어든, 늘 사용자에게 필요한 것에서 출발하는 깊은 기술 전문성.",
+   "why": "매치메이킹의 사용자는 플레이어·제작자·사내 팀 셋입니다 — 제작자에게는 신호·미리보기·분석 화면이 따로 있습니다.[5][6]",
+   "refs": [
+    5,
+    6
+   ],
+   "study": [
+    "rbx-mm-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A generalist approach and you have mastered several languages and technologies already; you can easily adapt to any situation.",
+   "short": "여러 언어·기술을 이미 익혀, 어느 상황에도 빨리 적응하는 넓은 사람(제너럴리스트).",
+   "why": "이 자리는 모델·데이터 파이프라인·저지연 서빙·실험 분석을 다 건드립니다.[1] 공고가 특정 언어를 적지 않았습니다.[1]",
+   "level": {
+    "basic": "파이썬으로 모델 학습·평가",
+    "work": "실시간 서비스 언어 하나(회사 서버 쪽은 C#·Go 등) + SQL·Spark 로 큰 기록 다루기 {추론}",
+    "team": "모델·데이터·서빙을 한 사람이 끝까지 — 언어보다 범위 {추론}"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "The ability to roll up your sleeves to tackle data problems or machine learning problems when they come up.",
+   "short": "데이터 문제든 ML 문제든 생기면 직접 소매 걷고 손대는 실행력.",
+   "why": "Principal 이라도 설계만 하지 않습니다 — 공고가 업무에 '데이터·피처 시스템을 만들고 키운다'를 따로 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A creative and strategic approach to solving hard problems. You simplify the complex. You bring in fresh ideas from new places.",
+   "short": "어려운 문제를 단순하게 만들고, 다른 분야의 새 아이디어를 가져오는 창의적·전략적 접근.",
+   "why": "가중치 합은 단순하지만 신호끼리 직접 비교가 안 되는 한계를 회사가 스스로 적었습니다.[8] 다른 분야(추천의 2단계 구조[14], 게임 연구의 참여 최적화[13])에서 가져올 것이 많은 문제입니다.",
+   "refs": [
+    8,
+    13,
+    14
+   ],
+   "study": [
+    "eomm",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "BS in Computer Science or a related discipline, MS/PhD are a definite plus.",
+   "short": "컴퓨터 과학 또는 관련 학사, 석·박사면 확실히 유리.",
+   "why": "예측 모델·최적화·실험 통계를 다 쓰는 자리라 석·박사를 '확실한 플러스'로 적었습니다.[1]",
+   "how_far": "필수는 학사입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고, 주식 보상·복리후생도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[26] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    26
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "추천·광고·배차처럼 '정원 있는 자원에 사람을 나누는' 문제를 운영해 본 사람[1][18]",
+   "가중치 하나 바꾼 효과를 실험으로 끝까지 재 본 사람[7][8]",
+   "게임을 좋아하고, 누구와 같은 서버에 있느냐가 재미를 바꾼다는 걸 몸으로 아는 사람{추론}",
+   "여러 팀의 목표가 부딪칠 때 숫자로 합의를 만드는 사람[1]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "친구 가중치 변경에 작은 게임 제작자들이 반발했듯, 결정이 제작자 수익에 바로 닿아 눈이 많다[7]",
+   "변형이 친구 따라가기로 섞여 실험 결과가 깔끔하지 않다[8]",
+   "8년 이상 대규모 ML 운영 경력이 첫 요건이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "친구 가중치 15·핑 3 인 지금 공식에서, 친구 서버가 핑 +90ms 면 어떻게 하나요?",
+   "a": "공개된 기본 가중치로는 친구가 이긴다 — 그 맞바꿈을 어떻게 재고 바꾸나.[4][5]"
+  },
+  {
+   "q": "'좋은 배정'의 라벨을 무엇으로 정하겠어요? 이번 세션 길이? 7일 뒤 재방문?",
+   "a": "대리 지표와 장기 잔존 — 회사 홈 추천이 7일에서 28일로 바꾼 이유.[10]"
+  },
+  {
+   "q": "거의 동시에 들어온 여러 명을 한 명씩 배정하면 무엇이 문제인가요?",
+   "a": "배정 문제와 정원.[13][18]"
+  },
+  {
+   "q": "친구 따라가기로 실험 변형이 섞일 때 효과를 어떻게 재나요?",
+   "a": "회사가 실험 공지에 적은 한계와 대안.[8][16]"
+  },
+  {
+   "q": "학습 때 서버 상태와 배정 순간의 서버 상태가 다르면?",
+   "a": "서빙 때 쓴 피처를 그대로 기록하기.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Machine Learning Engineer - Matchmaking",
+   "url": "https://careers.roblox.com/jobs/8257625",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — 업무 9줄·요건 9줄+급여 안내, 수십만 서버·글로벌 데이터센터, 기본급 $295,250~$345,040, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Inside the Tech – Solving for Matchmaking on Roblox",
+   "url": "https://about.roblox.com/newsroom/2023/10/inside-tech-solving-matchmaking-roblox",
+   "kind": "company",
+   "date": "2023-10-12",
+   "note": "Growth 그룹 기술 디렉터 Ivan Marcin 인터뷰 — 수백만 동시 접속, 몇 초마다 재색인, 몰림 때 요청 10배, 로비 없이 바로 배정, 'ML 을 더 넣는 중'"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Creator Docs · Matchmaking",
+   "url": "https://create.roblox.com/docs/matchmaking",
+   "kind": "company",
+   "date": "2026-12-09",
+   "note": "거르기(가득 참·비공개·예약·종료 예정) → 점수 → 최고점 서버, 숫자형·범주형 속성"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Creator Docs · Server scoring",
+   "url": "https://create.roblox.com/docs/matchmaking/scoring",
+   "kind": "company",
+   "note": "가중치 합 공식, 신호 점수 0~1, 기본 가중치 친구 15·핑 3·텍스트 채팅 3·인원 2·플레이 이력 2·언어 2·나이 1·음성 1·기기 0"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Creator Docs · Attributes and signals",
+   "url": "https://create.roblox.com/docs/matchmaking/attributes-and-signals",
+   "kind": "company",
+   "date": "2026-12-09",
+   "note": "기본 신호 9개 공식(핑 100ms·나이 25·이력 로그 10 눈금 4.6), 사용자 신호 종류"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Creator Docs · Matchmaking analytics",
+   "url": "https://create.roblox.com/docs/matchmaking/analytics",
+   "kind": "company",
+   "note": "신호별 차트 10개, 평균·P10·P50·P90, 최대 90일"
+  },
+  {
+   "n": 7,
+   "title": "DevForum · Updates to Matchmaking: Introducing the New Text Chat Signal",
+   "url": "https://devforum.roblox.com/t/updates-to-matchmaking-introducing-the-new-text-chat-signal/4116099",
+   "kind": "company",
+   "date": "2025-12-04",
+   "note": "로블록스 직원 공지 — 텍스트 채팅 신호(3), 친구 10→15·언어 1→2, A/B(95%) 사교형 1인당 플레이 시간 +1.38%·세션 +1.11%, 비사교형 +0.29%·+0.07%, 댓글의 작은 게임 반발"
+  },
+  {
+   "n": 8,
+   "title": "DevForum · Custom Matchmaking is now available to all experiences on Roblox",
+   "url": "https://devforum.roblox.com/t/custom-matchmaking-is-now-available-to-all-experiences-on-roblox/4051419",
+   "kind": "company",
+   "date": "2025-11-06",
+   "note": "전 제작자 공개, 사용자 신호 2개, 매치메이킹 실험(플레이 시간·잔존·매출), 직접 참가·파티·친구 따라가기로 변형이 섞임, 트래픽 100% 권장, 새 서버는 다 찼거나 멀 때만"
+  },
+  {
+   "n": 9,
+   "title": "DevForum · [Beta] Introducing Custom Matchmaking with Custom Signals",
+   "url": "https://devforum.roblox.com/t/beta-introducing-custom-matchmaking-with-custom-signals/3598471",
+   "kind": "company",
+   "date": "2025-04-08",
+   "note": "베타(동시 접속 500+ 게임), RDC 2024 예고의 후속"
+  },
+  {
+   "n": 10,
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 John Ciancutti — 홈 추천을 7일 대리 지표에서 1일·2~7일·8~28일 잔존을 직접 재는 28일 관점으로, 하루 사용자 1억 3,200만(2026년 1분기)"
+  },
+  {
+   "n": 11,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "Feast 위 자체 피처 저장소, 일괄·스트리밍(Flink) 피처 정의, 피처 900+·피처 서비스 100+, 하루 약 700억 건 P99 50ms"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Careers · Principal Engineer - ML Platform",
+   "url": "https://careers.roblox.com/jobs/7872401",
+   "kind": "posting",
+   "note": "같은 회사 — ML 사용처 수백 개·하루 수십억 추론"
+  },
+  {
+   "n": 13,
+   "title": "Chen 외 · EOMM: An Engagement Optimized Matchmaking Framework (WWW 2017)",
+   "url": "https://arxiv.org/abs/1702.06820",
+   "kind": "reference",
+   "date": "2017-02",
+   "note": "EA — 실력 모델 + 이탈 예측 모델 + 최소 가중치 완전 매칭, 같은 실력 매칭은 특수한 경우, 1:1 게임 기준"
+  },
+  {
+   "n": 14,
+   "title": "Covington 외 · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "후보 생성 → 순위의 2단계 추천 구조"
+  },
+  {
+   "n": 15,
+   "title": "Google · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "학습·서빙 불일치, 서빙 때 쓴 피처를 기록해 학습에 쓰기"
+  },
+  {
+   "n": 16,
+   "title": "Kohavi·Tang·Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 실험의 통계·함정, 한국어판 있음"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Creator Docs · Experiments",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "kind": "company",
+   "note": "게임 안·매치메이킹 A/B 실험, 새로움 효과·겹친 실험 주의"
+  },
+  {
+   "n": 18,
+   "title": "SciPy · scipy.optimize.linear_sum_assignment",
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html",
+   "kind": "reference",
+   "note": "최소 비용 배정 문제(헝가리안 계열)"
+  },
+  {
+   "n": 19,
+   "title": "Health, Wealth, and Happiness (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "Supriya Bahri(VP, Total Rewards) — 정신 건강 연 25회, 사내 검진·식사, 기여 단계 1~36, 분기 리프레시 주식"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025년 직원 총보상 중간값 $394,921(CEO 비율 약 62:1), 401(k) 1:1 매칭 IRS 한도 50%까지·즉시 귀속, ESPP 15% 할인, 2025년 말 정규직 3,065명"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Corp · 2025 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000155837025004962/rblx-20250529xdef14a.htm",
+   "kind": "company",
+   "date": "2025",
+   "note": "2024년 직원 총보상 중간값 $420,936"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corp · Form 10-K (SEC 제출 색인)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509825000033/0001315098-25-000033-index.html",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, CA 94403"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Careers · Principal Software Engineer, Metrics Platform",
+   "url": "https://careers.roblox.com/jobs/8029695",
+   "kind": "posting",
+   "note": "같은 회사 — 지표 플랫폼 수석, 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 24,
+   "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+   "url": "https://careers.roblox.com/jobs/8310779",
+   "kind": "posting",
+   "note": "같은 회사 — 크리에이터 분석 데이터 시스템, 기본급 $345,040~$399,420"
+  },
+  {
+   "n": 25,
+   "title": "Feast Docs · Feature view",
+   "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+   "kind": "reference",
+   "note": "owner 필드, 정의 바뀔 때 버전 스냅숏(알파), TTL 지난 값은 OUTSIDE_MAX_AGE"
+  },
+  {
+   "n": 26,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 27,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 기록·권한 없이 이끌기"
+  }
+ ],
+ "caveat": "매치메이킹 팀이 ML 모델 구조를 공개한 자료는 없습니다 — 2023년 인터뷰는 'ML 을 더 넣는 중'이라고만 했습니다.[2] 회사가 공개한 것은 지금의 가중치 합 규칙·신호 공식·실험 결과(크리에이터 문서·DevForum)이고, 예측 모델·배정 알고리즘·실험 섞임은 EA 연구·유튜브 추천·구글 ML 규칙서·실험 교과서로 '보통 이런 것'을 보였습니다. 공고 페이지는 수집해 둔 사본으로 읽었고, 받은 영상은 없습니다.",
+ "resources": [
+  {
+   "id": "rbx-inside",
+   "title": "Inside the Tech – Solving for Matchmaking on Roblox",
+   "by": "Roblox · 2023",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/10/inside-tech-solving-matchmaking-roblox",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 직접 말한 유일한 구조 설명 — 몇 초마다 재색인, 로비 없는 즉시 배정, 몰림 대응. 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "rbx-mm-docs",
+   "title": "Roblox Creator Docs · Matchmaking(점수·신호·분석)",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/matchmaking/scoring",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "지금 돌아가는 목표 함수(신호 공식·기본 가중치)가 그대로 공개돼 있다. 한국어판(ko-kr)도 있다 — 목표 함수 줄의 출발점."
+  },
+  {
+   "id": "rbx-experiments",
+   "title": "Roblox Creator Docs · Experiments",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "매치메이킹 A/B 실험을 회사가 제작자에게 어떻게 설명하나 — 새로움 효과·겹친 실험 주의."
+  },
+  {
+   "id": "rbx-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox · 2024",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사 피처 저장소·서빙 규모 — '데이터·피처·서빙 시스템' 줄이 올라설 바닥."
+  },
+  {
+   "id": "eomm",
+   "title": "EOMM: An Engagement Optimized Matchmaking Framework",
+   "by": "Zhengxing Chen 외 · WWW 2017",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1702.06820",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "'공정한 매칭' 대신 참여(이탈 확률)를 목표로 삼고 배정 알고리즘으로 푸는 대표 논문 — 목표 함수·예측·배정 세 줄을 한 번에."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Paul Covington 외 · RecSys 2016",
+   "kind": "doc",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "후보 추리기 → 순위의 2단계 구조 원전. 서버 수십만 대에서 몇 ms 안에 고르는 구조를 설계할 때 뼈대."
+  },
+  {
+   "id": "rules-of-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "학습·서빙 불일치, 피처 기록, 목표 고르기 — 운영 ML 의 실수 목록."
+  },
+  {
+   "id": "feast",
+   "title": "Feast Docs · Feature view",
+   "by": "Feast",
+   "kind": "doc",
+   "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사 피처 저장소의 바탕 — 피처 정의·수명(TTL)·시점 맞추기."
+  },
+  {
+   "id": "scipy-lsa",
+   "title": "scipy.optimize.linear_sum_assignment",
+   "by": "SciPy 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.linear_sum_assignment.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "여럿을 한꺼번에 배정하는 문제를 열 줄로 직접 풀어 본다 — 배정 줄의 예시를 키워 보기."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음, 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "피처·학습 데이터·배포·모니터링·지속 학습을 한국어로 — 이 공고 업무 절반의 공통 바탕."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탱 · 야 쉬 · 에이콘",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000005201885",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "표본 크기·지표 고르기·간섭·새로움 효과 — 1% 효과를 재야 하는 온라인 실험 줄의 교과서."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "url": "https://staffeng.com/book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "관리자 아닌 최상급 엔지니어가 방향을 정하고 여러 팀을 묶는 법 — IC 리더십 줄들."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지금의 매치메이킹 읽기",
+   "time": "1주",
+   "goal": "로블록스가 서버를 고르는 공식과 그 숫자가 왜 그렇게 정해졌는지 설명할 수 있다.",
+   "resources": [
+    "rbx-inside",
+    "rbx-mm-docs",
+    "rbx-experiments"
+   ],
+   "task": "신호 9개 공식과 기본 가중치로 서버 점수 계산기를 만들고, 가상 서버 100대에서 친구 가중치를 5·10·15 로 바꿀 때 평균 핑·인원 비율이 어떻게 변하는지 표로 그린다."
+  },
+  {
+   "title": "결과를 예측하기",
+   "time": "2~3주",
+   "goal": "배정 하나의 결과(오래 머묾·재방문)를 예측하고 확률이 맞는지 확인할 수 있다.",
+   "resources": [
+    "huyen-ko",
+    "rules-of-ml",
+    "eomm"
+   ],
+   "task": "가상 플레이어 1만 명·서버 500대의 세션 기록을 만들어 '30분 넘게 머물 확률' 모델을 학습하고, 보정 그래프와 서빙 때 쓴 피처를 기록하는 로그 형식을 설계한다."
+  },
+  {
+   "title": "추리기·순위·배정",
+   "time": "2주",
+   "goal": "후보 추리기 → 순위 → 동시 배정을 지연 시간 예산 안에서 설계할 수 있다.",
+   "resources": [
+    "youtube-dnn",
+    "scipy-lsa",
+    "eomm"
+   ],
+   "task": "1단계 점수 계산기 앞에 지역·인원 필터를, 뒤에 linear_sum_assignment 동시 배정을 붙여 순서대로 배정과 합계를 비교하고, 요청 하나당 걸린 시간을 잰다."
+  },
+  {
+   "title": "실험으로 재기",
+   "time": "2주",
+   "goal": "섞임이 있는 실험의 효과를 재고 그 한계를 설명할 수 있다.",
+   "resources": [
+    "kohavi-ko",
+    "rbx-experiments"
+   ],
+   "task": "2단계 모의에서 친구 따라가기로 변형이 10% 섞이게 하고, 1% 효과를 잡는 데 필요한 표본 수와 섞임이 추정치를 얼마나 줄이는지 계산한다."
+  },
+  {
+   "title": "피처 바닥과 리더십",
+   "time": "계속",
+   "goal": "피처 저장소 위에서 신선한 서버 상태 신호를 정의하고, 여러 팀 앞에서 설계를 설명할 수 있다.",
+   "resources": [
+    "rbx-inference",
+    "feast",
+    "staffeng"
+   ],
+   "task": "'서버 상태' 피처 셋을 TTL·갱신 주기와 함께 정의한 한 쪽짜리 설계 문서를 쓰고, 반대 의견 셋과 답을 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외), 회사 직원 총보상 중간값은 **39만 4,921달러**(2025년, 주식 포함 공시)",
+  "rows": [
+   {
+    "label": "공고 표기 기본급",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급 범위. 주식 보상은 별도로 금액 없이 '받을 수 있다'고 적혔다 [1]"
+   },
+   {
+    "label": "직원 총보상 중간값",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "2026년 주주총회 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 보상 포함 총보상 [20]"
+   },
+   {
+    "label": "직원 총보상 중간값(전년)",
+    "value": "$420,936",
+    "basis": "공시 · 2024년",
+    "note": "2025년 위임장의 같은 항목 [21]"
+   },
+   {
+    "label": "같은 회사 Metrics Platform 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고",
+    "peer": true,
+    "note": "같은 Principal, 이 공고와 같은 범위 [23]"
+   },
+   {
+    "label": "같은 회사 Creator Analytics 수석",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고",
+    "peer": true,
+    "note": "같은 Principal 제목이지만 한 칸 위 범위 [24]"
+   }
+  ],
+  "how": "공고 범위는 **기본급만**이고, 공시의 중간값은 주식까지 더한 **총보상**이라 둘을 바로 비교하면 안 된다. 중간값은 신입부터 임원 아래까지 섞인 회사 전체의 가운데 값이다 [20]. 같은 'Principal' 이라도 공고마다 범위가 한 칸씩 다르다 [23][24] — 직급 안 세부 단계가 다른 것으로 보인다 {추론}. 로블록스는 직원의 기여 단계(1~36)에 보수를 묶는다고 밝혔다 [19]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식 보상",
+    "detail": "정규직 모두 대상(금액은 공고에 없음) — 리프레시 주식은 1년 목표를 네 번(분기마다) 나눠 준다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "미국·캐나다 직원, 급여 공제로 15% 할인 구매"
+   },
+   {
+    "name": "401(k) 매칭",
+    "detail": "직원 납입액을 1:1 로 IRS 한도의 50%까지 매칭, 매칭분 즉시 100% 귀속(2025년)"
+   },
+   {
+    "name": "정신 건강",
+    "detail": "본인·부양가족 1인당 연 25회 상담·코칭"
+   },
+   {
+    "name": "건강 관리",
+    "detail": "사내 건강 검진(바이오마커·DEXA), 웨어러블 기기 지원, 1:1 건강 코칭"
+   },
+   {
+    "name": "사내 식사",
+    "detail": "아침·점심·간식·음료 제공"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "전 직원 대상(금액 표기 없음)"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택"
+   }
+  ],
+  "note": "회사 보상 책임자(VP)가 쓴 2025-04-28 글 [19], 2026년 위임장의 401(k)·ESPP 항목 [20], 이 공고 [1] 기준. 지역·고용 형태에 따라 다르고, 의료 보험료 같은 세부 금액은 확인하지 못했다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "near": "Caltrain 힐스데일(Hillsdale) 역 근처 {추론}",
+  "note": "SEC 연차 보고서(10-K) 표지의 본사 주소 [22]. 공고 근무지는 'San Mateo, CA' [1]."
+ }
+}
