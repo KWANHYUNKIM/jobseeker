@@ -1,0 +1,1172 @@
+{
+ "id": "roblox-core-services-principal-engineer",
+ "company": "Roblox",
+ "role": "Core Services 수석 소프트웨어 엔지니어",
+ "team": "Core Services — 서비스 공통 C#/.NET·Rust 프레임워크",
+ "jobs": [
+  "ats-greenhouse:roblox:8227778"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스의 백엔드 서비스 수천 개가 **같이 가져다 쓰는 C#/.NET·Rust 바닥 코드**(HTTP·gRPC 통신, 캐시, 설정, 관측)를 만들고, 그 코드를 모든 서비스가 안전하게 새 판으로 갈아타게 하는 팀의 수석 자리입니다.[1]",
+  "env": "회사는 서비스 2,000개 넘게[3], 공통 마이크로서비스 프레임워크로 1,500개 넘는 서비스에 기본 경보를 코드 한 줄 없이 붙였고, 배포는 자동 카나리 분석을 거칩니다.[4] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "한 번 고치면 **수천 개 서비스에 곱으로 퍼지는** 공통 라이브러리를, 성능은 런타임 속까지 파고 배포는 증거로 밀어 넣는 사람."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and evolve shared C#/.NET and Rust frameworks, libraries, and SDKs, including HTTP/gRPC infrastructure, caching, configuration, and observability.",
+   "short": "모든 서비스가 가져다 쓰는 통신·캐시·설정·관측 라이브러리를 C#과 Rust 두 벌로 만들고 키운다.",
+   "why": "공고는 이 팀이 엔지니어들이 운영 서비스를 만들 때 쓰는 C#/.NET·Rust 프레임워크와 공통 라이브러리를 만든다고 적었습니다.[1] 회사는 이 '공통 마이크로서비스 프레임워크' 덕에 1,500개 넘는 서비스에 지연·트래픽·오류·포화 경보를 서비스 쪽 코드 없이 한 번에 깔았다고 밝혔습니다.[4] 공통 층에 넣으면 한 번에 전부에 들어간다는 뜻입니다.",
+   "actually": {
+    "intro": "회사가 공개한 글에서 공통 클라이언트·프레임워크가 맡은 일입니다.",
+    "items": [
+     "**통신(HTTP·gRPC)** — 서비스끼리 부르는 클라이언트·서버 틀. 시간 제한(deadline)과 취소를 아래 호출까지 넘기는 것이 기본기다.[22][23]",
+     "**재시도와 흐름 제어** — 캐시 클라이언트 라이브러리는 시간 제한·재시도 예산으로 한꺼번에 몰리는 재시도(thundering herd)를 막고, 내보내는 요청 총량에 한도를 둔다.[6]",
+     "**보호 장치** — 회사는 적응형 동시성 제어·서킷 브레이커·재시도 버리기를 플랫폼을 지키는 장치로 든다.[5]",
+     "**관측** — 기본 경보(지연·트래픽·오류·포화)를 프레임워크가 내보내는 지표로 깐다.[4]",
+     "**설정·캐시** — 서비스 앞의 캐시 계층은 초당 최고 13.8억 건을 받는다. 클라이언트가 틀리면 그 규모로 틀린다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "왜 '재시도 예산'인가 — 층마다 3번씩 시도하면",
+     "body": "서비스가 세 층으로 엮여 있고 층마다 처음 1번 + 재시도 2번을 하면, 맨 아래 서비스는 장애 때 27배를 맞습니다. 그래서 공통 라이브러리가 최근 요청의 일정 비율(여기선 10%)까지만 재시도를 허락합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def amplification(layers, attempts):\n    return attempts ** layers\n\nfor layers in (1, 2, 3, 4):\n    print(f\"{layers}층 x 3회 시도 -> 맨 아래 서비스 호출 {amplification(layers, 3)}배\")\n\nclass RetryBudget:\n    def __init__(self, ratio=0.1):\n        self.ratio, self.requests, self.retries = ratio, 0, 0\n    def on_request(self):\n        self.requests += 1\n    def can_retry(self):\n        if self.retries < self.requests * self.ratio:\n            self.retries += 1\n            return True\n        return False\n\nb = RetryBudget(0.1)\nallowed = 0\nfor _ in range(1000):          # 1000건이 전부 실패하는 장애\n    b.on_request()\n    if b.can_retry():\n        allowed += 1\nprint(\"1000건 실패 중 재시도 허용:\", allowed)\n\n# 1층 x 3회 시도 -> 맨 아래 서비스 호출 3배\n# 2층 x 3회 시도 -> 맨 아래 서비스 호출 9배\n# 3층 x 3회 시도 -> 맨 아래 서비스 호출 27배\n# 4층 x 3회 시도 -> 맨 아래 서비스 호출 81배\n# 1000건 실패 중 재시도 허용: 100"
+    }
+   ],
+   "how_far": "어떤 기능을 공통 층에 넣을지는 이 자리가 서비스 팀과 같이 정합니다. 최소선은 **라이브러리 하나를 C# 쪽과 Rust 쪽에서 같은 동작(시간 제한·재시도·지표 이름)으로** 맞추는 것입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    22,
+    23
+   ],
+   "study": [
+    "rbx-tools",
+    "rbx-cache",
+    "grpc-deadlines",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate performance from application code through the runtime: allocation pressure, garbage collection, lock contention, asynchronous execution, serialization, and network overhead.",
+   "short": "느린 원인을 앱 코드에서 멈추지 않고 할당·GC·락·비동기·직렬화·네트워크까지 내려가 찾는다.",
+   "why": "공통 라이브러리 한 줄의 낭비는 모든 서비스에 곱해집니다. 회사의 2021년 73시간 장애도 원인이 앱 로직이 아니라 **새 기능의 락 경쟁**(커널 스핀락에서 대부분 시간을 씀)과 저장 라이브러리 내부 동작이었고, 플레임 그래프로 찾아냈습니다.[7]",
+   "actually": {
+    "intro": "목록의 낱말이 각각 무엇을 보는지입니다. 로블록스 내부 측정값은 공개되지 않아 .NET 공식 문서로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**할당 압력** — 요청마다 짧게 쓰고 버리는 객체가 많으면 GC가 자주 돈다. .NET 힙은 0·1·2세대로 나뉘고, 85,000바이트 이상 객체는 큰 객체 힙(LOH)으로 간다.[10]",
+     "**GC** — 2세대 수집은 비싸다. 서버 GC·동시 GC 같은 설정이 지연과 처리량을 바꾼다.[10]",
+     "**락 경쟁** — 여러 스레드가 한 자물쇠를 기다리며 CPU를 태운다. 회사 장애의 실제 원인이었다.[7]",
+     "**비동기 실행** — 비동기 코드에서 `.Result` 처럼 막고 기다리면 스레드 풀이 바닥나 요청이 줄을 선다(스레드 풀 고갈).[11]",
+     "**직렬화·네트워크** — 같은 데이터를 JSON·protobuf로 바꾸는 비용, 연결 재사용, 한 느린 요청이 뒤를 막는 head-of-line 문제.[6]"
+    ]
+   },
+   "how_far": "프로파일러(dotnet-counters·dotnet-trace, Rust 쪽은 perf·플레임 그래프)로 **가설 → 측정 → 고침 → 다시 측정**을 한 바퀴 돌리고, 결과를 숫자(p99 지연·CPU·할당량)로 말할 수 있어야 합니다.[32][33] {추론}",
+   "refs": [
+    6,
+    7,
+    10,
+    11,
+    32,
+    33
+   ],
+   "study": [
+    "ms-gc",
+    "ms-threadpool",
+    "pro-net-memory",
+    "net9-perf",
+    "benchmarkdotnet"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design safe, efficient managed/native interoperability with explicit ownership, error handling, cancellation, and compatibility contracts.",
+   "short": "GC가 있는 C#과 GC가 없는 Rust가 서로 부를 때, 메모리 주인·오류·취소 규칙을 계약으로 정한다.",
+   "why": "공고는 C# 생태계를 다듬으면서 Rust 기반을 넓히고 **두 언어 사이의 연결 방식**을 만든다고 적었습니다.[1] C#(관리 코드, GC가 메모리를 치움)과 Rust(네이티브, 주인이 범위를 벗어나면 바로 해제)는 메모리를 치우는 방식이 달라서, 경계에서 누가 언제 해제하는지 정하지 않으면 누수나 이미 해제된 메모리 접근이 생깁니다.[12][15]",
+   "actually": {
+    "intro": "공식 문서들이 권하는 경계 설계입니다. 로블록스가 어떤 방식을 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**소유권** — Rust가 만든 객체를 C#이 들고 있다면, C# 쪽은 `SafeHandle` 로 감싸 해제 함수를 반드시 한 번만 부르게 한다.[13]",
+     "**값 넘기기** — 그대로 복사되는(blittable) 타입만 경계로 넘기면 변환(마샬링) 비용이 줄어든다.[12] .NET 7부터는 `LibraryImport` 가 변환 코드를 컴파일 때 만든다.[36]",
+     "**오류** — Rust의 패닉이 C 경계를 넘어가게 두지 않는다. 경계 함수는 오류 코드나 결과 구조체로 돌려준다.[14]",
+     "**취소** — C#의 취소 신호(CancellationToken)를 Rust 비동기 작업까지 전달해야 버려진 요청이 계속 돌지 않는다.[16] {추론}",
+     "**호환성** — 경계 함수 모양(ABI)이 바뀌면 다시 빌드해도 안 맞는다. 버전을 붙이고 바꿀 때 새 함수를 더한다. {추론}"
+    ]
+   },
+   "how_far": "C 호환 함수(`extern \"C\"`)로 Rust 라이브러리를 열고 C#에서 P/Invoke로 불러, **누수 없이 해제되고 취소가 전달되는 것을 테스트로 보이는** 정도가 최소선입니다. {추론}",
+   "refs": [
+    1,
+    12,
+    13,
+    14,
+    15,
+    16,
+    36
+   ],
+   "study": [
+    "ms-interop",
+    "nomicon-ffi",
+    "rust-book-ko",
+    "tokio-tutorial"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create stable, usable APIs and lead their evolution across teams, balancing extensibility, performance, operational safety, and maintenance cost.",
+   "short": "여러 팀이 오래 기대어 쓸 API를 만들고, 바꿀 때는 남을 깨지 않게 순서를 짜서 이끈다.",
+   "why": "공고는 설계부터 운영 도입까지 진화를 '소유'한다고 적었습니다.[1] 서비스가 천 개 넘으면[2] API 한 군데를 바꾸는 일이 수많은 팀의 일이 됩니다. 사용자가 많아지면 문서에 약속하지 않은 동작에까지 누군가 기대게 된다는 '하이럼의 법칙'이 이 일의 기본 전제입니다.[19]",
+   "actually": {
+    "items": [
+     "**넓히기 쉽게** — 옵션 객체·확장 지점을 두어 새 기능을 매개변수 추가 없이 넣는다. {추론}",
+     "**깨지는 변경 구분** — .NET 은 다시 컴파일하면 깨지는 것(소스)과 다시 컴파일 안 해도 실행 때 깨지는 것(바이너리)을 따로 본다. 공개 메서드에 매개변수를 하나 더하면 바이너리가 깨진다.[17]",
+     "**폐기 절차** — 새 API를 먼저 내고, 옛 것에 경고(Obsolete)를 달고, 사용처가 0이 되면 지운다. {추론}",
+     "**성능과 운영 안전의 저울** — 기본값이 곧 수천 서비스의 설정이 된다(시간 제한·재시도 횟수). 안전한 쪽을 기본값으로. {추론}"
+    ]
+   },
+   "how_far": "이 자리는 API 를 '만드는 사람'을 넘어 **바꾸는 계획(언제·누가·어떻게 옮기나)을 세우고 이해관계자를 설득하는** 사람입니다.[1]",
+   "refs": [
+    1,
+    2,
+    17,
+    19
+   ],
+   "study": [
+    "ms-library-guidance",
+    "swe-google",
+    "hyrum"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automation for framework upgrades and service migrations, including AI-assisted workflows supported by compatibility tests, benchmarks, traffic replay, and canary evidence.",
+   "short": "수천 서비스의 프레임워크 판 올리기를 AI·자동화로 하되, 호환 테스트·벤치마크·트래픽 재생·카나리로 증명한다.",
+   "why": "회사는 AI 를 서비스 관리 플랫폼과 코드 리뷰 도구에 넣어 '서비스를 배포하고 유지하는 방식'을 바꾸겠다고 했습니다.[4] 셀 이전 때도 셀에서 안 되는 설계 패턴을 찾아내는 검색과, 옮기는 서비스마다 차례로 시험하는 절차를 만들었습니다.[2]",
+   "actually": {
+    "intro": "각 증거가 무엇을 보장하나입니다.",
+    "items": [
+     "**호환 테스트** — 새 판으로 바꿔도 컴파일·동작이 같은가. 공개 API 차이를 기계로 검사한다.[17]",
+     "**벤치마크** — 같은 작업의 시간·할당량이 나빠지지 않았나(BenchmarkDotNet 같은 도구).[33]",
+     "**트래픽 재생** — 실제 요청을 옛 판과 새 판에 똑같이 보내 응답을 비교한다. 예: Diffy 는 옛 판 두 개끼리의 차이로 '원래 흔들리는 값'을 걸러 낸다.[26]",
+     "**카나리 증거** — 일부 서버에만 새 판을 깔고 같은 시점의 기준군과 지표를 비교한다.[21] 회사의 자동 카나리 분석은 첫 6개월에 수백 개의 버그를 운영 전에 막았다.[4]",
+     "**AI 보조** — 코드 변경 초안은 AI가, 합격 여부는 위 증거가 정한다. 대규모 변경을 작은 조각으로 나눠 각 팀 리뷰로 보내는 구글 방식(LSC)이 공개된 예다.[20] .NET 판 올리기는 Microsoft 의 Upgrade Assistant 같은 도구가 이미 일부를 자동으로 한다.[27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카나리 판정을 숫자로",
+     "body": "기준군 대비 오류율 1.2배·p99 1.1배를 넘으면 되돌리는 아주 작은 판정기입니다(직접 돌린 출력). 실제로는 통계 검정과 여러 지표를 씁니다.[21]",
+     "lang": "python",
+     "code": "def verdict(base_err, can_err, base_p99, can_p99, err_tol=1.2, lat_tol=1.1):\n    reasons = []\n    if can_err > base_err * err_tol:\n        reasons.append(f\"오류율 {can_err:.2%} > 기준 {base_err:.2%} x {err_tol}\")\n    if can_p99 > base_p99 * lat_tol:\n        reasons.append(f\"p99 {can_p99}ms > 기준 {base_p99}ms x {lat_tol}\")\n    return (\"ROLLBACK\", reasons) if reasons else (\"PROMOTE\", [])\n\nprint(verdict(0.0020, 0.0021, 48, 50))\nprint(verdict(0.0020, 0.0021, 48, 61))\n\n# ('PROMOTE', [])\n# ('ROLLBACK', ['p99 61ms > 기준 48ms x 1.1'])"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "프레임워크 판 올리기 한 바퀴 {추론}[20][21]",
+     "steps": [
+      "변경 초안 · 자동/AI",
+      "호환 테스트·벤치마크",
+      "트래픽 재생 비교",
+      "카나리 · 기준군 비교",
+      "전체 배포 · 안 되면 되돌림"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "자동화 도구를 만드는 것뿐 아니라 **'이 정도 증거면 자동으로 넘어간다'는 합격선**을 정하는 것까지가 이 자리입니다. {추론}",
+   "refs": [
+    2,
+    4,
+    17,
+    20,
+    21,
+    26,
+    33,
+    27
+   ],
+   "study": [
+    "sre-canary",
+    "swe-google",
+    "diffy",
+    "upgrade-assistant",
+    "benchmarkdotnet"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with deployment and service teams to make library changes easier to adopt, detect regressions early, and support safe rollout and rollback.",
+   "short": "배포 팀·서비스 팀과 붙어서, 라이브러리 새 판을 쉽게 받고 문제가 나면 빨리 알고 빨리 되돌리게 한다.",
+   "why": "회사는 매주 계속 배포를 멈추지 않으며[5], 2년 연속 장애 복구 시간(MTTM)을 절반으로 줄였다고 밝혔습니다.[4] 라이브러리 판은 모든 서비스의 배포에 같이 실려 나가므로 배포 체계와 따로 놀 수 없습니다.",
+   "actually": {
+    "items": [
+     "**받기 쉽게** — 판 올리기를 자동 PR로 보내고, 바뀐 점·고칠 코드를 같이 준다. {추론}",
+     "**빨리 알기** — 서비스 여러 개에 먼저 깔고 지표 변화를 본다. 회사의 기본 경보(지연·트래픽·오류·포화)가 그 바탕이다.[4]",
+     "**되돌리기** — 새 동작을 설정 스위치 뒤에 두면 배포를 되돌리지 않고 끌 수 있다. 회사의 캐시 이전도 '이중 쓰기 → 일치 확인 → 읽기 전환 → 옛 것 정리'처럼 언제든 돌아갈 수 있는 순서였다.[6]",
+     "**셀 단위로 나눠 깔기** — 회사의 배포 도구는 서비스를 셀(장애가 번지지 않게 나눈 기계 묶음)마다 나눠 깐다. 한 셀에서 먼저 보는 것이 자연스럽다.[2]"
+    ]
+   },
+   "refs": [
+    2,
+    4,
+    5,
+    6
+   ],
+   "study": [
+    "sre-canary",
+    "rbx-cells"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead ambiguous technical initiatives, mentor engineers, and measure outcomes in reliability, resource efficiency, adoption, and developer productivity.",
+   "short": "정답 없는 큰 과제를 이끌고, 사람을 키우고, 결과를 안정성·자원·도입률·생산성 숫자로 보인다.",
+   "why": "회사는 엔지니어 생산성을 속도·품질·자가 응답 세 축의 지수(EPI)로 재고 분기마다 높이려 합니다.[4] 공통 라이브러리 팀은 '얼마나 많이 옮겼나(도입률)'와 '서버를 얼마나 아꼈나'로 성과가 보입니다.",
+   "actually": {
+    "items": [
+     "**안정성** — 오류율·장애 수·복구 시간. 회사 목표는 월 99.99% 사용자 가동.[2]",
+     "**자원 효율** — 같은 트래픽에 든 CPU·메모리. 회사 캐시 팀은 CPU 활용 약 10% 개선, 필요 용량 25% 절감을 숫자로 냈다.[6]",
+     "**도입률** — 새 판으로 옮긴 서비스 비율, 옛 판에 남은 서비스 목록.{추론}",
+     "**생산성** — 회사의 코드 리뷰 도구는 변경이 들어가는 P75 시간을 20% 줄였다고 숫자로 보고했다.[4]"
+    ]
+   },
+   "how_far": "수석(Principal)은 '직접 많이 짜는 사람'보다 **문제를 정의하고 여러 팀을 움직여 끝까지 가는 사람**으로 평가됩니다.[28]",
+   "refs": [
+    2,
+    4,
+    6,
+    28
+   ],
+   "study": [
+    "staffeng",
+    "rbx-tools"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep production experience with the ability and interest to work effectively across multiple ecosystems. C# and Rust preferred, not required.",
+   "short": "운영 경험이 깊고 여러 언어 생태계를 넘나들 수 있으면 된다 — C#·Rust는 우대지 필수가 아니다.",
+   "why": "이 팀은 C#/.NET과 Rust 두 생태계를 같이 굴립니다.[1] 언어보다 '운영에서 무엇이 터지는지' 아는 경험을 먼저 봅니다.",
+   "how_far": "Java·Go·C++ 출신이라도 GC·스레드 풀·비동기·빌드/패키지 체계를 깊이 다뤄 봤다면 C#·Rust로 옮겨 설명할 수 있어야 합니다. 면접 전에 두 언어로 작은 라이브러리 하나씩은 만들어 보는 것이 최소선입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "rust-book-ko",
+    "ms-library-guidance"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building and evolving reusable libraries, SDKs, frameworks, or runtime infrastructure adopted by multiple teams.",
+   "short": "여러 팀이 실제로 가져다 쓴 라이브러리·SDK·프레임워크를 만들고 판을 이어 온 경험.",
+   "why": "업무 첫 줄이 공통 프레임워크·라이브러리 만들기입니다.[1] '만든 것'보다 **'남이 쓰는 동안 바꿔 온 것'**이 핵심이라 evolving 이 붙었습니다.",
+   "how_far": "몇 팀이 썼는지, 판을 몇 번 올렸는지, 깨지는 변경을 어떻게 다뤘는지를 사례로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ms-library-guidance",
+    "semver"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong fundamentals in concurrency, asynchronous programming, memory management, networking, and distributed systems.",
+   "short": "동시성·비동기·메모리·네트워크·분산 시스템의 기초가 탄탄해야 한다 — 업무의 성능 조사가 다 여기서 나온다.",
+   "why": "업무②의 할당·GC·락·비동기·네트워크가 곧 이 목록입니다.[1] 회사 장애의 원인도 락 경쟁과 재시도 폭주처럼 이 기초에 있었습니다.[2][7]",
+   "level": {
+    "basic": "스레드·락·데드락 · async/await 동작 · 힙/스택 · TCP 연결과 시간 제한",
+    "work": "스레드 풀 고갈 진단 · GC 세대와 할당 줄이기 · 연결 풀 · 재시도/백오프 · 멱등성",
+    "team": "락 없는 자료구조·원자 연산 · Rust 소유권·async 런타임 · 장애 전파(셀·서킷 브레이커)"
+   },
+   "refs": [
+    1,
+    2,
+    7
+   ],
+   "study": [
+    "ddia-ko",
+    "atomics-locks",
+    "ms-threadpool",
+    "ms-gc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record of diagnosing complex production problems and delivering measurable performance or reliability improvements.",
+   "short": "운영 중 복잡한 문제를 진단해 성능·안정성을 숫자로 개선한 실적이 있어야 한다.",
+   "why": "'measurable' 이 핵심입니다. 회사 글들도 개선을 늘 숫자(CPU 10%, 용량 25%, MTTM 50%)로 적습니다.[4][6]",
+   "how_far": "이력서·면접에서 '무엇이 느렸고 → 어떻게 찾았고(도구·그래프) → 무엇을 바꿨고 → 얼마나 나아졌나'를 숫자로 이을 수 있어야 합니다. {추론}",
+   "refs": [
+    4,
+    6
+   ],
+   "study": [
+    "rbx-outage",
+    "rbx-cache"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing stable APIs and managing compatibility, versioning, dependencies, and adoption across dependent systems.",
+   "short": "안정적인 API 설계와, 기대는 시스템들 사이의 호환·버전·의존성·도입을 관리해 본 경험.",
+   "why": "업무④⑤ 그대로입니다.[1] 공통 라이브러리는 같은 서비스 안에서 판이 둘로 갈리는 '다이아몬드 의존성' 문제를 늘 만납니다.[20]",
+   "actually": {
+    "items": [
+     "**버전 규칙** — 깨지는 변경은 큰 번호(MAJOR), 기능 추가는 중간(MINOR), 고침은 작은 번호(PATCH).[18]",
+     "**계약 파일의 호환** — protobuf 는 필드 번호를 바꾸거나 다시 쓰지 않고, 지운 번호는 reserved 로 막는다.[24] buf 같은 도구가 이전 판과 비교해 깨짐을 잡는다.[25]",
+     "**의존성** — 라이브러리 A 와 B 가 서로 다른 판의 C 를 원하면 한 서비스 안에서 충돌한다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "바뀐 내용으로 다음 판 번호 고르기",
+     "body": "시맨틱 버전 규칙을 코드로 옮긴 것입니다(직접 돌린 출력).[18]",
+     "lang": "python",
+     "code": "def next_version(v, change):\n    major, minor, patch = map(int, v.split(\".\"))\n    if change == \"breaking\":\n        return f\"{major + 1}.0.0\"\n    if change == \"feature\":\n        return f\"{major}.{minor + 1}.0\"\n    return f\"{major}.{minor}.{patch + 1}\"\n\nfor c in (\"fix\", \"feature\", \"breaking\"):\n    print(\"4.7.2 +\", c, \"->\", next_version(\"4.7.2\", c))\n\n# 4.7.2 + fix -> 4.7.3\n# 4.7.2 + feature -> 4.8.0\n# 4.7.2 + breaking -> 5.0.0"
+    }
+   ],
+   "refs": [
+    1,
+    18,
+    20,
+    24,
+    25
+   ],
+   "study": [
+    "semver",
+    "protobuf-guide",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated technical leadership: framing ambiguous problems, explaining tradeoffs, aligning stakeholders, mentoring engineers, and driving cross-team execution.",
+   "short": "흐린 문제를 정의하고, 장단점을 설명해 여러 팀을 한 방향으로 맞추고, 끝까지 실행시킨 리더십.",
+   "why": "공고는 이 자리를 손으로 짜는 시스템 엔지니어링과 기술 리더십을 합친 자리라고 적었습니다.[1]",
+   "how_far": "관리자 직함이 아니라 **설계 문서·결정 기록·여러 팀 과제를 이끈 사례**로 증명합니다. 스태프·수석 엔지니어의 일을 다룬 공개 자료들이 같은 틀을 씁니다.[28]",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A bachelor’s degree in Computer Science or a related field, or equivalent experience.",
+   "short": "컴퓨터공학 등 관련 학사 — 또는 그에 맞먹는 경력이면 된다.",
+   "why": "'or equivalent experience' 가 붙어 학위가 없어도 경력으로 대신할 수 있다는 뜻입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Particularly valuable experience",
+   "short": "아래 다섯 줄은 필수가 아니라 있으면 특히 반가운 경험이다.",
+   "why": "필수 요건 뒤에 따로 묶은 목록입니다. 업무②③⑤와 직접 이어집니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": ".NET runtime internals, GC and allocation optimization, thread-pool behavior, or production profiling.",
+   "short": ".NET 런타임 속(GC·할당·스레드 풀)을 알고, 운영 서버에서 프로파일링해 본 경험.",
+   "why": "업무② 성능 조사를 C# 쪽에서 하려면 런타임이 어떻게 메모리를 치우고 스레드를 배분하는지 알아야 합니다.[1][10]",
+   "actually": {
+    "items": [
+     "**GC 설정** — 서버/워크스테이션 GC, 동시 GC 같은 설정이 서비스 지연을 바꾼다.[10]",
+     "**할당 줄이기** — `Span<T>`·`Memory<T>`·배열 풀로 요청마다 새 배열을 만들지 않는다.[35] 런타임 팀도 판마다 이런 할당 줄이기를 벤치마크와 함께 공개한다.[31]",
+     "**스레드 풀** — 막는 호출이 쌓이면 스레드 풀이 천천히만 늘어 요청이 밀린다. dotnet-counters 로 대기열 길이를 본다.[11][32]",
+     "**운영 프로파일링** — 메모리 누수는 덤프를 떠서 어떤 객체가 남는지 본다.[30]"
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    11,
+    30,
+    32,
+    35,
+    31
+   ],
+   "study": [
+    "pro-net-memory",
+    "ms-gc",
+    "ms-threadpool",
+    "net9-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Rust ownership and lifetimes, async runtimes, concurrent data structures, or performance-sensitive library design.",
+   "short": "Rust 소유권·수명, 비동기 런타임, 동시성 자료구조, 성능에 민감한 라이브러리 설계 경험.",
+   "why": "공고는 Rust 기반을 넓히는 것을 이 자리의 일로 꼽았습니다.[1] Rust는 GC 없이 컴파일러가 소유권(값마다 주인 하나, 주인이 사라지면 해제)으로 메모리 안전을 지킵니다.[15]",
+   "actually": {
+    "items": [
+     "**소유권·수명** — 빌린 참조가 원본보다 오래 살 수 없게 컴파일러가 막는다.[15]",
+     "**비동기 런타임** — Tokio 같은 런타임이 작업을 스레드에 나눈다. 비동기 작업 안에서 오래 막는 일을 하면 다른 작업이 멈춘다.[16]",
+     "**동시성 자료구조** — 원자 연산·메모리 순서·락을 직접 다루는 수준.[34]"
+    ]
+   },
+   "refs": [
+    1,
+    15,
+    16,
+    34
+   ],
+   "study": [
+    "rust-book-ko",
+    "tokio-tutorial",
+    "atomics-locks"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Managed/native interoperability, FFI, native memory diagnostics, or cross-platform packaging.",
+   "short": "C#↔네이티브 연결(FFI), 네이티브 메모리 문제 진단, 여러 OS용 패키징 경험.",
+   "why": "업무③의 C#–Rust 경계를 실제로 배포하려면 운영체제마다 네이티브 라이브러리를 빌드해 같이 실어야 합니다.[1][29]",
+   "actually": {
+    "items": [
+     "**FFI** — Rust 는 `extern \"C\"` 로 C 호환 함수를 내보내고, C# 은 P/Invoke 로 부른다.[14][36]",
+     "**네이티브 메모리 진단** — GC 가 모르는 메모리라서 .NET 힙 도구에 안 보인다. 해제 누락은 네이티브 쪽 도구로 따로 본다. {추론}",
+     "**패키징** — NuGet 패키지 안의 `runtimes/<OS-아키텍처>/native` 폴더에서 런타임이 맞는 네이티브 파일을 찾는다.[29]"
+    ]
+   },
+   "refs": [
+    1,
+    14,
+    29,
+    36
+   ],
+   "study": [
+    "ms-interop",
+    "nomicon-ffi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Contract-driven code generation, serialization, compatibility testing, or large-scale framework migrations.",
+   "short": "계약 파일(.proto 등)에서 코드를 만들고, 직렬화·호환 시험·대규모 프레임워크 이전을 해 본 경험.",
+   "why": "HTTP/gRPC 기반(업무①)은 계약 파일에서 클라이언트·서버 코드를 만들어 씁니다. 업무⑤의 판 올리기는 곧 대규모 이전입니다.[1]",
+   "actually": {
+    "items": [
+     "**계약 → 코드** — .proto 하나로 C#·Rust 양쪽 코드를 생성하면 두 언어의 메시지 모양이 어긋나지 않는다.[24]",
+     "**호환 시험** — 이전 계약과 비교해 깨지는 변경을 빌드에서 막는다.[25]",
+     "**대규모 이전** — 회사는 셀 이전 때 수천 개 서비스를 옮기며 안 맞는 설계 패턴 검색과 서비스별 시험 절차를 만들었다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    24,
+    25
+   ],
+   "study": [
+    "protobuf-guide",
+    "swe-google",
+    "rbx-cells"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Automated validation and rollout of shared dependencies across a service fleet.",
+   "short": "공통 의존성의 새 판을 서비스 전체에 자동으로 검증하고 차례로 깔아 본 경험.",
+   "why": "업무⑤⑥을 이미 해 본 사람이라는 뜻입니다.[1] 회사는 공통 프레임워크로 1,500개 넘는 서비스에 기본 경보를 한 번에 깔았습니다.[4]",
+   "how_far": "자동 PR → 테스트·카나리 → 단계적 배포 → 남은 서비스 추적까지의 흐름을 설계해 본 경험을 말할 수 있으면 됩니다.[21] {추론}",
+   "refs": [
+    1,
+    4,
+    21
+   ],
+   "study": [
+    "sre-canary",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $345,040~$399,420, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $345,040~$399,420(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    8
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "성능 문제를 프로파일러·플레임 그래프로 끝까지 파 본 사람[7]",
+   "남이 쓰는 라이브러리를 깨지 않고 판을 올려 본 사람[17][19]",
+   "C#과 Rust(또는 GC 언어와 네이티브 언어) 양쪽을 좋아하는 사람[1]",
+   "자기 코드보다 '수천 서비스가 같이 나아지는 것'에서 보람을 느끼는 사람[1]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "수석 자리라 손 코딩과 여러 팀 조율을 같이 해야 한다[1]",
+   "공통 층이라 실수 한 번이 전 서비스에 퍼진다 — 검증 절차가 길다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "공통 HTTP 클라이언트를 새 판으로 올렸더니 몇몇 서비스의 p99 지연이 늘었습니다. 무엇부터 보겠어요?",
+   "a": "할당량·GC 횟수, 스레드 풀 대기열, 연결 재사용, 재시도 설정 순으로 가설을 세우고 재는 질문.[10][11][32]"
+  },
+  {
+   "q": "재시도를 넣었더니 장애가 더 커졌습니다. 왜고, 라이브러리에서 어떻게 막나요?",
+   "a": "층마다 곱해지는 재시도, 재시도 예산·시간 제한·서킷 브레이커 — 회사 글에 그대로 있다.[5][6]"
+  },
+  {
+   "q": "Rust 라이브러리를 C# 서비스에서 쓰게 합니다. 메모리 해제와 취소는 누가 책임지나요?",
+   "a": "SafeHandle 로 해제를 한 번만, 패닉을 경계 밖으로 안 넘김, 취소 신호 전달.[13][14]"
+  },
+  {
+   "q": "공개 메서드에 매개변수를 하나 추가하면 무엇이 깨지나요?",
+   "a": "소스는 괜찮아도 이미 빌드된 바이너리는 깨지는 경우 — .NET 라이브러리 지침의 예.[17]"
+  },
+  {
+   "q": "2,000개 서비스의 프레임워크를 한 분기 안에 올리라면 어떻게 하겠어요?",
+   "a": "자동 변경 + 증거(호환 테스트·벤치마크·트래픽 재생·카나리) + 셀 단위 단계 배포 + 도입률 추적.[2][4][20][21]"
+  },
+  {
+   "q": "가장 어려웠던 운영 성능 문제를 숫자로 설명해 주세요.",
+   "a": "회사의 73시간 장애 보고서처럼 증상 → 측정 → 원인 → 고침 → 재발 방지.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Core Services",
+   "url": "https://careers.roblox.com/jobs/8227778",
+   "kind": "posting",
+   "date": "2026-09-28 게시 · 2026-12-01 수정",
+   "note": "기본급 범위는 그린하우스 공개 API 의 같은 공고"
+  },
+  {
+   "n": 2,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "date": "2023-12-07",
+   "note": "CTO 외 — 내부 서비스 1,000개 이상·셀 이전·99.99% 목표"
+  },
+  {
+   "n": 3,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07",
+   "note": "서비스 2,000개 이상·서비스마다 Envoy 사이드카"
+  },
+  {
+   "n": 4,
+   "title": "Roblox's Advanced Engineering Tools Are Shaping Immersive Worlds",
+   "url": "https://about.roblox.com/newsroom/2025/02/roblox-advanced-engineering-tools-are-shaping-immersive-worlds",
+   "kind": "company",
+   "date": "2025-02",
+   "note": "공통 마이크로서비스 프레임워크·자동 카나리 분석·EPI·AI 도입"
+  },
+  {
+   "n": 5,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "마이크로서비스 1,600개 이상·ACC·서킷 브레이커·재시도 버리기"
+  },
+  {
+   "n": 6,
+   "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+   "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+   "kind": "company",
+   "date": "2026-03-24",
+   "note": "클라이언트 라이브러리의 재시도 예산·흐름 제어·이중 쓰기 이전"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "Consul 스트리밍 락 경쟁·BoltDB — 플레임 그래프로 진단"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "미국 직무 기준"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 10,
+   "title": "Microsoft Learn · Fundamentals of garbage collection",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Learn · Debug ThreadPool Starvation",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-threadpool-starvation",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Microsoft Learn · Native interoperability best practices",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Microsoft Learn · SafeHandle Class",
+   "url": "https://learn.microsoft.com/en-us/dotnet/api/system.runtime.interopservices.safehandle",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "The Rustonomicon · FFI",
+   "url": "https://doc.rust-lang.org/nomicon/ffi.html",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "The Rust Programming Language · Understanding Ownership",
+   "url": "https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Tokio · Tutorial",
+   "url": "https://tokio.rs/tokio/tutorial",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Microsoft Learn · Breaking changes and .NET libraries",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/breaking-changes",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Semantic Versioning 2.0.0",
+   "url": "https://semver.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Hyrum's Law",
+   "url": "https://www.hyrumslaw.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Software Engineering at Google (Winters·Manshreck·Wright)",
+   "url": "https://abseil.io/resources/swe-book",
+   "kind": "reference",
+   "note": "21장 의존성 관리 · 22장 대규모 변경(LSC)"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "gRPC · Deadlines",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "gRPC · Cancellation",
+   "url": "https://grpc.io/docs/guides/cancellation/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Protocol Buffers · Language Guide (proto 3)",
+   "url": "https://protobuf.dev/programming-guides/proto3/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Buf Docs · Detecting breaking changes",
+   "url": "https://buf.build/docs/breaking/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "opendiffy/diffy (GitHub)",
+   "url": "https://github.com/opendiffy/diffy",
+   "kind": "reference",
+   "note": "옛 판 둘과 새 판 하나에 같은 요청을 보내 응답 비교"
+  },
+  {
+   "n": 27,
+   "title": "Microsoft Learn · .NET Upgrade Assistant Overview",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Microsoft Learn · Native library loading",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/native-library-loading",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Microsoft Learn · Debug a memory leak",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-memory-leak",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": ".NET Blog · Performance Improvements in .NET 9",
+   "url": "https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Microsoft Learn · dotnet-counters",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-counters",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "BenchmarkDotNet",
+   "url": "https://benchmarkdotnet.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Mara Bos · Rust Atomics and Locks (O'Reilly, 온라인 무료 공개)",
+   "url": "https://marabos.nl/atomics/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Microsoft Learn · Memory<T> and Span<T> usage guidelines",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/memory-and-spans/memory-t-usage-guidelines",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Microsoft Learn · P/Invoke source generation",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/pinvoke-source-generation",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "Core Services 팀 자체의 엔지니어링 발표·블로그는 찾지 못했습니다(받은 영상 없음). 회사가 공개한 인프라·도구·캐시·장애 글로 이 팀의 바닥(서비스 수, 공통 프레임워크, 카나리, 재시도 예산)을 보였고, 회사가 공개하지 않은 C#–Rust 연결 방식과 런타임 튜닝은 Microsoft·Rust 공식 문서로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 코드 예시는 이 머신에 .NET·Rust 가 없어 같은 원리를 파이썬으로 돌린 것입니다.",
+ "resources": [
+  {
+   "id": "rbx-tools",
+   "title": "Roblox's Advanced Engineering Tools Are Shaping Immersive Worlds",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/02/roblox-advanced-engineering-tools-are-shaping-immersive-worlds",
+   "why": "공통 마이크로서비스 프레임워크·자동 카나리·AI 도입 — 이 팀 일의 바깥 그림. 지원 전에 먼저 읽을 글."
+  },
+  {
+   "id": "rbx-cells",
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "by": "Roblox Newsroom · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "why": "수천 서비스를 셀로 옮긴 이전 사례. 대규모 이전·단계 배포 요건을 회사의 말로 본다."
+  },
+  {
+   "id": "rbx-cache",
+   "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+   "by": "Roblox Newsroom · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+   "why": "클라이언트 라이브러리가 맡는 재시도 예산·흐름 제어, 숫자로 보고하는 개선의 본보기."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox Newsroom · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "why": "락 경쟁을 플레임 그래프로 찾은 실제 장애 보고서. '운영 문제 진단 실적' 요건을 어떤 깊이로 말해야 하는지."
+  },
+  {
+   "id": "ms-gc",
+   "title": "Fundamentals of garbage collection",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/fundamentals",
+   "why": "세대·LOH·서버 GC — 업무②의 '할당 압력·GC'를 읽는 출발점."
+  },
+  {
+   "id": "ms-threadpool",
+   "title": "Debug ThreadPool Starvation",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/debug-threadpool-starvation",
+   "why": "막는 비동기 호출이 스레드 풀을 굶기는 과정을 직접 재현·진단하는 튜토리얼. '스레드 풀 동작' 우대 요건용."
+  },
+  {
+   "id": "pro-net-memory",
+   "title": "Pro .NET Memory Management",
+   "by": "Konrad Kokosa · Apress · 2018",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://link.springer.com/book/10.1007/978-1-4842-4027-4",
+   "why": ".NET GC 내부와 할당 줄이기를 책 한 권으로. 런타임 내부 우대 요건을 채우는 교과서."
+  },
+  {
+   "id": "net9-perf",
+   "title": "Performance Improvements in .NET 9",
+   "by": ".NET Blog · Stephen Toub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://devblogs.microsoft.com/dotnet/performance-improvements-in-net-9/",
+   "why": "런타임 팀이 할당·락·직렬화를 어떻게 줄였는지 벤치마크와 함께. 성능 조사 감각을 기른다."
+  },
+  {
+   "id": "benchmarkdotnet",
+   "title": "BenchmarkDotNet",
+   "by": "오픈소스 · .NET Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://benchmarkdotnet.org/",
+   "why": "시간과 할당량을 같이 재는 벤치마크 도구. '벤치마크로 증명' 요건을 직접 해 보는 데 쓴다."
+  },
+  {
+   "id": "ms-interop",
+   "title": "Native interoperability best practices",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/native-interop/best-practices",
+   "why": "C#에서 네이티브를 부를 때 SafeHandle·blittable 타입·마샬링 비용 — 업무③의 C# 쪽 규칙."
+  },
+  {
+   "id": "nomicon-ffi",
+   "title": "The Rustonomicon · FFI",
+   "by": "Rust 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://doc.rust-lang.org/nomicon/ffi.html",
+   "why": "Rust 쪽에서 C 호환 함수를 내보내고 경계를 안전하게 짜는 법 — 업무③의 Rust 쪽 규칙."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Rust 공식 책 · 한국 러스트 사용자 그룹 번역",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "소유권·수명·동시성 장을 한국어로. Rust 가 처음이면 여기서 시작한다."
+  },
+  {
+   "id": "tokio-tutorial",
+   "title": "Tokio Tutorial",
+   "by": "Tokio 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://tokio.rs/tokio/tutorial",
+   "why": "Rust 비동기 런타임의 작업·채널·공유 상태. '비동기 런타임' 우대 요건용."
+  },
+  {
+   "id": "atomics-locks",
+   "title": "Rust Atomics and Locks",
+   "by": "Mara Bos · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://marabos.nl/atomics/",
+   "why": "원자 연산·메모리 순서·락을 직접 구현하며 배운다(저자 사이트에 전문 공개). '동시성 자료구조' 우대 요건용."
+  },
+  {
+   "id": "ms-library-guidance",
+   "title": ".NET open-source library guidance",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/standard/library-guidance/",
+   "why": "버전 붙이기·깨지는 변경(소스/바이너리)·의존성 — 남이 쓰는 라이브러리를 만드는 규칙 모음."
+  },
+  {
+   "id": "semver",
+   "title": "Semantic Versioning 2.0.0",
+   "by": "semver.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://semver.org/",
+   "why": "판 번호 규칙 한 장. 호환성 요건의 공용어."
+  },
+  {
+   "id": "hyrum",
+   "title": "Hyrum's Law",
+   "by": "Hyrum Wright",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.hyrumslaw.com/",
+   "why": "왜 '문서에 없는 동작'도 바꾸면 누군가 깨지는가 — API 진화 요건의 전제."
+  },
+  {
+   "id": "swe-google",
+   "title": "Software Engineering at Google",
+   "by": "Titus Winters · Tom Manshreck · Hyrum Wright · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book",
+   "why": "21장 의존성 관리·22장 대규모 변경 — 수천 서비스의 판 올리기를 어떻게 쪼개고 검증하나(전문 무료)."
+  },
+  {
+   "id": "sre-canary",
+   "title": "The Site Reliability Workbook · Canarying Releases",
+   "by": "Google SRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "카나리 크기·기간·기준군 비교·지표 고르기. '카나리 증거' 요건의 기본서."
+  },
+  {
+   "id": "diffy",
+   "title": "Diffy",
+   "by": "opendiffy (GitHub)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/opendiffy/diffy",
+   "why": "트래픽 재생으로 옛 판·새 판 응답을 비교하는 방식이 README 에 정리돼 있다."
+  },
+  {
+   "id": "upgrade-assistant",
+   "title": ".NET Upgrade Assistant Overview",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/core/porting/upgrade-assistant-overview",
+   "why": ".NET 판 올리기를 도구로 자동화하는 공식 방식. 업무⑤ 자동화의 출발점."
+  },
+  {
+   "id": "grpc-deadlines",
+   "title": "gRPC · Deadlines",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "why": "시간 제한을 정하고 아래 호출로 넘기는 법 — 공통 통신 라이브러리의 기본기."
+  },
+  {
+   "id": "protobuf-guide",
+   "title": "Protocol Buffers · Language Guide (proto 3)",
+   "by": "protobuf.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://protobuf.dev/programming-guides/proto3/",
+   "why": "메시지를 깨지 않고 바꾸는 규칙(필드 번호·reserved) — 계약 기반 코드 생성 요건용."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "분산 시스템 기초(복제·일관성·시간 제한·재시도)를 한국어로. '분산 시스템 기초' 요건용."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석·스태프 엔지니어가 흐린 과제를 정의하고 여러 팀을 움직이는 방식 — 리더십 요건을 사례로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 바닥 읽기",
+   "time": "1주",
+   "goal": "로블록스 서비스가 몇 개고, 공통 프레임워크·카나리·재시도 예산이 왜 있는지 설명할 수 있다.",
+   "resources": [
+    "rbx-tools",
+    "rbx-cells",
+    "rbx-cache",
+    "rbx-outage"
+   ],
+   "task": "네 글을 읽고 '공통 라이브러리가 막아 준 사고/만든 개선'을 숫자와 함께 한 장으로 정리한다."
+  },
+  {
+   "title": "두 언어의 메모리·동시성",
+   "time": "3~6주",
+   "goal": "C#의 GC·스레드 풀과 Rust의 소유권·async 런타임을 같은 문제(요청 처리 서버)로 비교해 말할 수 있다.",
+   "resources": [
+    "rust-book-ko",
+    "tokio-tutorial",
+    "ms-gc",
+    "ms-threadpool",
+    "atomics-locks"
+   ],
+   "task": "가상 요청을 받는 작은 서버를 C#(ASP.NET)과 Rust(Tokio)로 하나씩 만들고, 일부러 막는 호출을 넣어 스레드 풀 고갈·작업 멈춤을 재현한 뒤 고친다."
+  },
+  {
+   "title": "성능을 숫자로",
+   "time": "2~3주",
+   "goal": "할당량·GC·p99 를 재고, 고치기 전후를 벤치마크로 증명한다.",
+   "resources": [
+    "benchmarkdotnet",
+    "pro-net-memory",
+    "net9-perf"
+   ],
+   "task": "2단계 C# 서버의 직렬화 경로를 BenchmarkDotNet 으로 재고, Span·배열 풀로 할당을 줄여 전후 표(시간·할당 바이트)를 만든다."
+  },
+  {
+   "title": "C#↔Rust 경계",
+   "time": "2~3주",
+   "goal": "Rust 라이브러리를 C#에서 누수 없이 부르고, 오류·취소를 계약대로 넘긴다.",
+   "resources": [
+    "ms-interop",
+    "nomicon-ffi"
+   ],
+   "task": "Rust 로 해시·압축 같은 함수를 `extern \"C\"` 로 내보내고 C#에서 LibraryImport·SafeHandle 로 감싼다. 백만 번 불러도 메모리가 안 느는지, 패닉이 경계를 안 넘는지 테스트로 보인다."
+  },
+  {
+   "title": "판 올리기를 증거로",
+   "time": "계속",
+   "goal": "라이브러리 새 판을 여러 서비스에 자동으로 검증·배포하는 흐름을 설계할 수 있다.",
+   "resources": [
+    "ms-library-guidance",
+    "semver",
+    "swe-google",
+    "sre-canary",
+    "diffy",
+    "staffeng"
+   ],
+   "task": "가상 서비스 세 개가 쓰는 공통 라이브러리를 깨지는 변경 없이 한 판 올린다 — 공개 API 비교, 녹화한 요청 재생으로 응답 비교, 카나리 판정기까지 붙이고, 결정 문서 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $345,040~$399,420(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][8] 회사 전체 평균 연봉 공시는 싣지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인). 지역·고용 형태에 따라 다르다.[8]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[8]",
+  "note": "주소는 2025 회계연도 10-K 표지[9], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
