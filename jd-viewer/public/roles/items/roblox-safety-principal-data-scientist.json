@@ -1,0 +1,954 @@
+{
+  "id": "roblox-safety-principal-data-scientist",
+  "company": "Roblox",
+  "role": "Principal Data Scientist — Safety(안전 데이터 과학 수석)",
+  "team": "Data Science & Analytics — Content Safety 담당",
+  "jobs": [
+    "ats-greenhouse:roblox:8247229"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 **해로운 콘텐츠·행동이 플랫폼에 얼마나 있는지**를 재는 기준(유병률, prevalence)을 세우고, 그 기준이 기대는 **정답 데이터(ground truth)**를 만들고, 새 검토·제재 기능이 정말 효과가 있는지 실험·인과 추론으로 증명하는 수석 데이터 과학자입니다. 대상은 채팅보다 **게임·아바타·게임 안 행동 같은 에셋 기반 콘텐츠**입니다.[1]",
+    "env": "로블록스는 하루 채팅 61억 건·음성 110만 시간을 검토하고, 2024년 2~12월 올라온 콘텐츠 약 1조 건 중 위반으로 잡힌 것은 0.01% 정도라고 밝혔습니다.[2] 2026년 1월부터 아바타를 바꿀 때마다 전체 조합을 검사하고[4], 3월부터는 장면 전체(아바타·글·3D 물체)를 한 번에 보는 실시간 검토로 하루 약 5,000개 서버를 닫습니다.[3] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "**'얼마나 나쁜가'를 재는 공식 숫자 + 그 숫자를 받치는 정답 데이터 + 대책의 효과 증명**을 맡는 자리. 업계 10년 이상, 통계·인과 추론 실력, 대규모 안전·검토 시스템과 UGC 플랫폼 경험을 요구합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Establish and monitor robust prevalence measurement methodologies to accurately quantify the overall level of harmful content and behavior on the platform,\nproviding the authoritative source of truth for organizational safety goals.",
+      "short": "플랫폼에 해로운 콘텐츠·행동이 '얼마나 보이는지'를 표본으로 재는 방법을 세우고, 회사 안전 목표의 공식 숫자로 지키는 일.",
+      "why": "로블록스가 밖에 낸 숫자는 대부분 '잡은 양'입니다 — 잡힌 위반 0.01%, 하루 서버 5,000개 종료 같은 것.[2][3] 잡은 양은 탐지가 좋아져도 늘고 나빠져도 줄어서, '플랫폼이 실제로 얼마나 안전한가'를 말해 주지 못합니다.{추론} 그래서 공고는 이 자리를 회사 안전 목표의 **공식 숫자(source of truth)**를 만드는 사람으로 적었습니다.[1]",
+      "actually": {
+        "intro": "로블록스의 유병률 방법은 공개되지 않았습니다. 같은 문제를 공개한 메타·유튜브의 방법으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**유병률(prevalence)** — 메타는 '위반 콘텐츠가 보인 횟수 ÷ 전체 콘텐츠가 보인 횟수'로 정의합니다. 글 수가 아니라 **본 횟수(view)** 단위입니다 — 피해는 몇 번 보였느냐에 달렸기 때문입니다.[8] 유튜브도 같은 생각의 '위반 시청 비율(VVR)'을 쓰고, 회사 안 책임 업무의 첫째 지표로 둡니다.[9]",
+          "**표본 검토** — 보인 것 중 일부를 무작위로 뽑아 사람이 위반인지 판정하고, 그 비율로 전체를 추정합니다.[8][9] 모델이 놓친 것까지 잡히므로 '탐지 성능과 무관한' 숫자가 됩니다.[9]",
+          "**층화 표집(stratified sampling)** — 위반이 많을 법한 곳(메타는 피드보다 그룹)을 더 많이 뽑고 가중치로 되돌려 불확실성을 줄입니다.[8] 로블록스라면 인기 게임·새 게임·모델이 의심한 것처럼 층을 나눌 수 있습니다.{추론}",
+          "**구간으로 말하기** — 메타는 95% 신뢰 구간으로 발표하고, 너무 드문 위반은 '1만 번 중 4번 이하' 같은 상한만 냅니다.[8] 표본 3,000개에서 하나도 안 나왔다면 95% 상한은 약 3/3,000 = 0.1% 입니다(3의 규칙).[11]",
+          "**흔들림 읽기** — 정책을 바꾸면 새로 위반이 된 것 때문에 숫자가 잠깐 오를 수 있다고 유튜브는 미리 밝힙니다.[9] 공식 숫자를 '지키는(monitor)' 일에는 이런 변화의 원인을 가려 설명하는 것까지 들어갑니다.{추론}",
+          "**로블록스에서 '본다'의 단위** — 게임 안 장면은 글처럼 한 번 보고 끝나지 않습니다. 회사의 새 검토는 '장면 한 순간'을 단위로 보고 플레이 시간 100%를 덮으려 합니다[3] — 분모를 '플레이 시간'으로 잡는 설계가 자연스럽습니다.{추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "유병률 한 번 재기(보통의 흐름)",
+          "steps": [
+            "분모 정하기 · 본 횟수인가 플레이 시간인가, 어느 화면까지 넣나[8]",
+            "층 나누기 · 위반이 많을 법한 곳을 더 뽑는다[8]",
+            "표본 판정 · 정책을 아는 사람이 위반 여부를 붙인다[8][9]",
+            "추정 · 가중 평균과 95% 구간, 드물면 상한만[8][11]",
+            "보고·감시 · 목표 대비 추이와 흔들림의 원인 설명"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "층화 표집으로 유병률 추정(가상)",
+          "body": "본 횟수의 70%·25%·5%를 차지하는 세 층에서 따로 뽑아 가중 평균을 냅니다. 숫자는 지어낸 예입니다. 마지막 줄은 하나도 안 나왔을 때의 상한입니다.",
+          "lang": "python",
+          "code": "from math import sqrt\n# 층: (본 횟수 비중, 뽑은 수, 위반 수)\nstrata = {\"popular_games\": (0.70, 2000, 2), \"new_games\": (0.25, 2000, 18), \"flagged_by_model\": (0.05, 500, 60)}\np = sum(w * v / n for w, n, v in strata.values())\nvar = sum(w * w * (v / n) * (1 - v / n) / n for w, n, v in strata.values())\nprint(\"prevalence %.3f%%\" % (p * 100), \"95%% CI %.3f%%~%.3f%%\" % ((p - 1.96 * sqrt(var)) * 100, (p + 1.96 * sqrt(var)) * 100))\nprint(\"per 10,000 views\", round(p * 10000, 1))\nprint(\"zero found in 3000 samples -> upper bound(rule of three) %.2f%%\" % (3 / 3000 * 100))\n# prevalence 0.895% 95% CI 0.694%~1.096%\n# per 10,000 views 89.5\n# zero found in 3000 samples -> upper bound(rule of three) 0.10%"
+        }
+      ],
+      "how_far": "무엇이 위반인지는 정책 팀이 정하고, 이 자리는 '어떻게 세면 믿을 수 있나'(분모·표집·판정·구간)를 정하고 그 숫자를 지킵니다.[1] 최소선은 층화 표집 설계와 신뢰 구간을 직접 계산하고, 숫자가 움직였을 때 '실제 변화인가, 정책·표집이 바뀐 탓인가'를 가를 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        8,
+        9,
+        11
+      ],
+      "study": [
+        "meta-prevalence",
+        "youtube-vvr",
+        "cochran"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and validate comprehensive ground truth datasets for harmful UGC and violative on-platform behaviors, ensuring high quality and alignment with the latest platform policies.",
+      "short": "해로운 UGC·위반 행동의 '정답 데이터'를 만들고, 품질과 최신 정책과의 일치를 검증하는 일.",
+      "why": "로블록스는 '데이터 양보다 정확도가 중요하다', 평가 데이터가 너무 쉬우면 지표는 좋아 보여도 실제 서비스에서 깨진다고 밝혔습니다.[2] 유병률도 모델 평가도 결국 사람이 붙인 판정에 기대므로, 정답 데이터가 틀리면 위의 숫자가 모두 틀립니다.{추론}",
+      "actually": {
+        "intro": "회사가 공개한 정답 데이터 만드는 법입니다.",
+        "items": [
+          "**골든 세트(golden set)** — 정책 전문가가 손으로 고른, 시스템이 잡아야 할 문제에 가장 가까운 예입니다.[2]",
+          "**여러 표집 방법** — 모델이 헷갈렸던 경계 사례를 뽑는 불확실성 표집, 사람·AI 레드팀(일부러 공격해 약점을 찾는 팀)이 만든 공격 예, 이의 제기로 결정이 뒤집힌 예, 이용자 신고를 씁니다.[2]",
+          "**합성 데이터** — 드문 사례는 LLM 이 만든 예와 라벨로 보충합니다.[2] PII 분류기 2.0 은 합성 데이터와 자동 레드팀으로 F1 을 63.41 에서 90.52 로 올렸다고 밝혔습니다.[5]",
+          "**두 가지 검사** — ① 일치도(alignment): 같은 예를 여러 사람에게 보여 판정이 80% 이상 맞으면 '대규모로 일관되게 판정할 수 있다', 낮으면 정책이나 교육이 헷갈리는 것으로 봅니다. ② 품질(quality): 골든 세트를 판정자에게 보여 정답을 맞히는지 봅니다.[2]",
+          "**80% 일치의 함정** — 위반이 드물면 둘 다 '아니다'만 찍어도 일치율이 높습니다. 우연 일치를 빼는 코헨 카파(κ) 같은 지표를 같이 봅니다.[12]",
+          "**정책과 맞추기** — 정책이 바뀌면 예전 라벨 일부가 틀린 라벨이 됩니다. 라벨마다 '어느 정책 판으로 붙였나'를 남겨야 다시 판정할 범위를 압니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "일치율 88% 인데 카파는 0.27(가상)",
+          "body": "위반이 9% 뿐인 100건을 두 사람이 판정했습니다. 일치율은 80% 기준을 넘지만, 우연히 맞을 몫을 빼면 '위반' 판정은 거의 안 맞습니다.",
+          "lang": "python",
+          "code": "a = [\"V\"] * 9 + [\"N\"] * 91\nb = [\"V\"] * 3 + [\"N\"] * 6 + [\"V\"] * 6 + [\"N\"] * 85\npo = sum(x == y for x, y in zip(a, b)) / len(a)\npa, pb = a.count(\"V\") / len(a), b.count(\"V\") / len(b)\npe = pa * pb + (1 - pa) * (1 - pb)\nprint(\"agreement\", round(po, 2), \"kappa\", round((po - pe) / (1 - pe), 2))\n# agreement 0.88 kappa 0.27"
+        }
+      ],
+      "how_far": "판정 기준(정책)과 판정 인력 운영은 정책·운영 팀이 맡고, 이 자리는 표집 설계·일치도와 품질 검사·'이 데이터로 무엇을 말해도 되나'를 맡습니다.[1][2] 최소선은 라벨링 지침을 만들고 판정자 일치도를 재서 지침을 고쳐 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        5,
+        12
+      ],
+      "study": [
+        "rbx-ai-moderation",
+        "artstein-poesio",
+        "roost-models"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Deepen our understanding of violations by conducting exploratory analysis on current and emerging threat landscapes,\nproviding data-backed recommendations on where Product and Engineering should strategically invest detection and moderation resources.",
+      "short": "지금·새로 생기는 위반 유형을 탐색 분석으로 파고들어, 탐지·검토 자원을 어디에 먼저 쓸지 숫자로 권하는 일.",
+      "why": "로블록스는 아이들·청소년·게이머가 새 은어·유행·우회 방법을 계속 만든다고 밝혔습니다.[2] 예를 들어 하나하나는 괜찮은 아바타 아이템(검은 양복·완장·콧수염)을 섞어 금지된 모습을 만드는 일이 생겨, 2026년 1월 아바타 전체 조합 검사를 시작했습니다.[4] 그림판이 있는 게임에서 그린 그림처럼 '조합'에서만 보이는 위반도 장면 단위 검토를 만든 이유입니다.[3] 이런 새 위협을 먼저 찾아 우선순위를 매기는 것이 이 줄의 일입니다.[1]",
+      "actually": {
+        "items": [
+          "**위반 지도 그리기** — 유형(정책 범주)·표면(게임·아바타·장면)·탐지 경로(모델·신고·사람)별로 유병률과 잡힌 비율을 한 표에 둡니다.{추론}",
+          "**새 위협 찾기** — 신고 문구·뒤집힌 이의 제기·새로 많이 쓰이는 아이템 조합의 급증을 봅니다. 회사는 신고 화면에서 장면을 찍고 문제 부분을 표시하게 했고, 대상 신고의 약 15% 가 표시를 남긴다고 밝혔습니다.[2]",
+          "**크리에이터 쪽 신호** — 회사는 게임별 '서버 종료 수' 차트를 크리에이터에게 보여 주고, 갑자기 늘면 감정 표현·아바타 편집·게임 안 만들기 기능을 살펴보라고 권합니다.[3] 같은 숫자는 '어느 기능이 위협을 낳나' 분석의 재료입니다.{추론}",
+          "**투자 권고** — '놓친 피해 = 유병률 × 심각도 × (1 − 잡는 비율)' 처럼 남은 피해를 같은 잣대로 세워 줄 세웁니다.{추론} 회사는 고위험 사례는 늘 사람이 본다고 밝혔으니[6], 심각도 가중치에 사람 검토 비용도 같이 들어갑니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "남은 피해로 줄 세우기(가상)",
+          "body": "가장 흔한 것(스팸 게임)이 아니라 심각도와 놓치는 비율까지 곱한 값이 큰 것부터 투자합니다.",
+          "lang": "python",
+          "code": "threats = {\"hate_symbol_avatar\": (0.0004, 3, 0.30), \"romantic_scene\": (0.0010, 4, 0.55), \"spam_game\": (0.0030, 1, 0.80)}\nfor k, (prev, sev, caught) in sorted(threats.items(), key=lambda kv: -kv[1][0] * kv[1][1] * (1 - kv[1][2])):\n    print(k, \"missed_harm_per_1M_views\", round(prev * sev * (1 - caught) * 1e6))\n# romantic_scene missed_harm_per_1M_views 1800\n# hate_symbol_avatar missed_harm_per_1M_views 840\n# spam_game missed_harm_per_1M_views 600"
+        }
+      ],
+      "how_far": "무엇을 만들지는 제품·엔지니어링이 정하고, 이 자리는 '어디에 쓰면 피해가 가장 많이 줄어드나'의 근거를 냅니다.[1] 최소선은 위반 데이터를 표면·유형별로 쪼개 새 패턴을 찾고, 그 결과로 실제 탐지 우선순위가 바뀐 사례를 말할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ],
+      "study": [
+        "rbx-snapshot-avatar",
+        "rbx-snapshot-march"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design, implement, and analyze sophisticated experiments for new moderation and safety enforcement features,\ncommunicating results to our primary partners in Product and Engineering to guide development, while also collaborating closely with Policy, Compliance, and Legal teams for full strategic alignment.",
+      "short": "새 검토·제재 기능의 실험을 설계·운영·분석해 제품·엔지니어링에 알리고, 정책·준법·법무 팀과 방향을 맞추는 일.",
+      "why": "로블록스는 제재가 행동을 바꾸는지 실험으로 확인해 왔습니다 — 게임 안 채팅 알림·잠시 멈춤을 시험해 걸러진 메시지 5%, 신고에 따른 제재 6% 가 줄었고, 정지는 그 뒤 최대 3주 동안 재위반을 줄였다고 밝혔습니다.[2] 다만 안전 기능은 '나쁜 것을 일부러 보여 주는' 대조군을 둘 수 없는 경우가 많아, 무엇을 시험할 수 있는지부터 정책·법무와 맞춰야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**무엇을 무작위로 나누나** — 경고 문구·멈춤 길이·알림 시점처럼 '보호 수준은 같고 방식만 다른' 것을 나눕니다. 보호를 빼는 대조군은 피합니다.{추론}",
+          "**지표 짝** — 성공 지표(재위반율·신고 수)와 가드레일(정상 이용자의 이탈·잘못된 제재에 대한 이의 제기)을 같이 둡니다.[15] 회사도 거짓 양성(잘못 잡은 것)을 줄이는 일을 따로 강조합니다.[2][3]",
+          "**드문 결과의 표본 크기** — 재위반처럼 드문 결과는 작은 차이를 보려면 표본이 매우 커야 합니다. 시험 전에 '감지 가능한 최소 효과'를 계산해 둡니다.[15]",
+          "**번짐(간섭)** — 한 사람을 제재하면 같은 서버의 다른 사람 경험도 바뀝니다. 사람 대신 서버·게임 단위로 나누는 설계가 필요할 수 있습니다.{추론}",
+          "**정책·법무와 맞추기** — 회사는 큰 기능은 개발 전에 'Trust by Design' 검토를 거친다고 밝혔습니다.[27] 실험 설계도 그 검토 범위에 들어갑니다.{추론}"
+        ]
+      },
+      "how_far": "기능은 제품·엔지니어링이 만들고, 이 자리는 실험 설계·분석과 '출시해도 되나'의 근거를 냅니다.[1] 최소선은 표본 크기·SRM(배정 비율 어긋남) 점검·가드레일까지 갖춘 실험을 처음부터 끝까지 돌려 본 경험이고, 윤리상 무작위가 안 되는 경우의 대안을 말할 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        15,
+        27
+      ],
+      "study": [
+        "kohavi-ko",
+        "kohavi-en"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Leverage advanced causal inference methodologies to accurately measure the effectiveness and potential systemic impacts of various safety initiatives on player experience and platform integrity.",
+      "short": "실험이 어려운 안전 대책의 효과와 플랫폼 전체에 번지는 영향을 인과 추론으로 재는 일.",
+      "why": "아바타 전체 검사·장면 검토처럼 플랫폼 전체에 한 번에 켜는 대책은 대조군이 없습니다.[3][4] 그래도 '이 대책으로 무엇이 얼마나 바뀌었나'를 말해야 하므로 관찰 데이터로 효과를 재는 방법이 필요합니다.{추론}",
+      "actually": {
+        "items": [
+          "**이중차분(difference-in-differences)** — 대책이 먼저 켜진 쪽과 나중에 켜진 쪽의 변화 차이를 비교합니다.[17] 아래 예처럼 단순 전후 비교는 원래 내려가던 추세까지 효과로 셉니다.",
+          "**합성 대조(synthetic control)** — 대책이 들어간 나라·게임과 닮은 조합을 다른 단위로 만들어 '대책이 없었다면'을 그립니다.[16]",
+          "**단계적 출시** — 장면 검토처럼 덮는 범위를 넓혀 가는 대책[3]은 넓히는 순서를 미리 무작위로 정하면 실험처럼 쓸 수 있습니다.{추론}",
+          "**번지는 영향(systemic impact)** — 서버를 닫으면 그 서버의 착한 이용자도 나가게 됩니다. 회사도 서버 종료를 넘어 '나쁜 사람만 골라내는' 기술을 개발 중이라고 밝혔습니다[3] — 대책의 비용(정상 이용자의 플레이 손실)을 같이 재야 하는 이유입니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "전후 비교 −0.9, 이중차분 −0.6(가상)",
+          "body": "대책을 켠 쪽의 신고율이 4.0→3.1, 안 켠 쪽도 4.2→3.9 로 내려갔습니다. 원래 내려가던 0.3 을 빼야 대책 효과입니다.",
+          "lang": "python",
+          "code": "before_t, after_t, before_c, after_c = 4.0, 3.1, 4.2, 3.9\nprint(\"naive\", round(after_t - before_t, 2), \"did\", round((after_t - before_t) - (after_c - before_c), 2))\n# naive -0.9 did -0.6"
+        }
+      ],
+      "how_far": "최소선은 이중차분·합성 대조 중 하나를 실제 데이터에 써서 가정(평행 추세 등)을 점검하고, 그 한계까지 보고서에 적어 본 경험입니다.{추론}",
+      "refs": [
+        3,
+        4,
+        16,
+        17
+      ],
+      "study": [
+        "facure-ko",
+        "mostly-harmless"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Communicate strategic insights and present recommendations to leadership and all cross-functional partners, translating complex statistical findings on prevalence,\nground truth quality, and effectiveness into actionable strategies for Product, Engineering, Policy, Compliance, and Legal",
+      "short": "유병률·정답 데이터 품질·효과 분석을 경영진과 제품·엔지니어링·정책·준법·법무가 바로 쓸 전략으로 바꿔 전하는 일.",
+      "why": "듣는 사람이 다섯 부류입니다.[1] 같은 '유병률 0.1%' 도 제품은 목표로, 법무·준법은 대외 보고로 씁니다.{추론} 유럽 디지털서비스법(DSA)은 큰 플랫폼에 검토 활동을 담은 투명성 보고서를 요구하고[19], 로블록스도 DSA·캘리포니아 보고서를 공개합니다.[20]",
+      "actually": {
+        "items": [
+          "**숫자와 불확실성 같이** — 점 하나가 아니라 구간으로, 드문 위반은 상한으로 말합니다.[8]",
+          "**정답 데이터 품질을 숫자 옆에** — '판정자 일치도가 낮은 범주는 숫자를 덜 믿어라'를 함께 적습니다.[2]",
+          "**청중별 판** — 제품에는 '무엇을 하면 얼마나 줄어드나', 법무·준법에는 '대외로 무엇을 말할 수 있나'를 따로 씁니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 통계 결과(구간·가정·한계)를 비전문가 임원이 결정할 수 있는 한 쪽 권고로 써서, 실제 결정이 바뀐 사례를 말할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        8,
+        19,
+        20
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with ML and Data Engineering teams to ensure model development, reporting, and detection systems are built on statistically sound ground truth and measurement frameworks.",
+      "short": "ML·데이터 엔지니어링 팀의 모델·보고·탐지 시스템이 통계적으로 탄탄한 정답 데이터와 측정 틀 위에 서도록 함께 일하는 일.",
+      "why": "로블록스의 탐지 모델(PII 분류기·음성 분류기·Sentinel)은 모두 라벨 데이터로 학습·평가하고, 성능을 재현율·거짓 양성률·F1 같은 숫자로 발표합니다.[2][5] 그 숫자가 믿을 만하려면 평가 데이터가 실제 분포를 닮아야 합니다.[2]",
+      "actually": {
+        "items": [
+          "**평가 데이터와 실제 분포** — 모델 평가용 데이터는 경계 사례를 일부러 많이 담습니다.[2] 거기서 잰 정밀도는 실제 서비스(위반이 드문 곳)의 정밀도와 다르므로, 실제 비율로 다시 가중해 읽습니다.{추론}",
+          "**판정 오류 보정** — 판정자가 틀리는 비율을 알면 관측한 유병률을 보정할 수 있습니다(로건-글래든 보정).[14] 판정자 여러 명의 실력을 데이터로 추정하는 방법(다위드-스킨)도 있습니다.[13] 메타는 표본마다 두 명이 판정하고 갈리면 세 번째가 정한다고 밝혔습니다.[8]",
+          "**운영 숫자와 공식 숫자 맞추기** — 탐지 시스템의 '잡은 수' 보고와 유병률의 '남은 양'이 같은 정의(범주·분모)를 쓰게 합니다.{추론}",
+          "**데이터 규모** — 회사 분석 이벤트는 하루 2조 건이고[18], 분석에는 Spark·Trino 를 씁니다.[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "판정 오류를 뺀 진짜 유병률(가상)",
+          "body": "판정자가 위반의 85% 를 맞히고 정상의 99.5% 를 맞힌다면, 관측 1.2% 는 실제로는 약 0.83% 입니다. 위반이 드물수록 정상을 위반으로 잘못 본 몫이 크게 섞입니다.",
+          "lang": "python",
+          "code": "p_obs, sens, spec = 0.012, 0.85, 0.995\nprint(\"true prevalence\", round((p_obs + spec - 1) / (sens + spec - 1), 4))\n# true prevalence 0.0083"
+        }
+      ],
+      "how_far": "모델과 파이프라인은 ML·데이터 엔지니어링이 만들고, 이 자리는 평가 설계와 '이 숫자로 무엇을 말해도 되나'를 맡습니다.[1] 최소선은 모델 평가 데이터의 편향을 찾아 실제 분포 기준 성능으로 다시 계산해 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        5,
+        8,
+        13,
+        14,
+        18,
+        29
+      ],
+      "study": [
+        "rbx-ai-moderation",
+        "roost-models",
+        "artstein-poesio"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of industry experience in data science, economics, analytics, or machine learning engineering",
+      "short": "데이터 과학·경제학·분석·ML 엔지니어링 분야 업계 경력 10년 이상.",
+      "why": "같은 회사 안전 데이터 과학 신입(박사) 공고와 달리 이 자리는 수석입니다.[1][10] 회사 전체 안전 목표의 숫자를 혼자 책임지는 자리라 긴 경력을 봅니다.{추론}",
+      "actually": {
+        "items": [
+          "**범위** — 데이터 과학만이 아니라 경제학·분석·ML 엔지니어링 경력도 셉니다.[1]",
+          "**수석(Principal)** — 보통 여러 팀에 영향을 주는 방향을 권한 없이 이끄는 단계입니다.[21]"
+        ]
+      },
+      "how_far": "숫자 요건입니다.[1] 이력서에 '측정 체계를 처음부터 세워 회사 목표로 쓰이게 한' 사례가 들어가야 연차가 설득력을 얻습니다.{추론}",
+      "refs": [
+        1,
+        10,
+        21
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "7+ years of experience using scripting languages (Python, R), and big data query/processing languages and tools such as SQL, Hive, Spark, and Airflow",
+      "short": "파이썬·R 과 SQL·Hive·Spark·Airflow 같은 대용량 데이터 도구를 7년 이상 써 본 경력.",
+      "why": "로블록스 분석 이벤트는 하루 2조 건 규모이고[18], 분석에 Spark·Trino 를 씁니다.[29] 유병률 표본 뽑기·라벨 결합·정기 보고를 직접 돌리려면 이 도구들이 필요합니다.{추론}",
+      "level": {
+        "basic": "조인·집계·윈도 함수로 범주·표면별 위반 비율과 추이를 뽑는다",
+        "work": "Spark/Hive 로 큰 표에서 층화 표본을 뽑고, Airflow 로 주기 보고(표본 → 판정 결과 결합 → 추정)를 자동화한다",
+        "team": "표본 추출이 재현되도록(시드·스냅숏) 파이프라인을 만들고, 판정 결과·정책 판·모델 점수를 한 표로 묶어 어디서든 같은 유병률이 나오게 한다{추론}"
+      },
+      "how_far": "최소선은 실무 수준입니다 — 데이터 엔지니어 없이 표본을 뽑고 추정까지 혼자 돌릴 수 있어야 합니다.{추론}",
+      "refs": [
+        18,
+        29
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Knowledge of ML and Deep Learning either via formal training or industry experience",
+      "short": "ML·딥러닝 지식(학교에서 배웠든 일하며 익혔든).",
+      "why": "로블록스 검토의 바탕은 여러 형식(글·음성·이미지)을 아는 큰 트랜스포머 모델이고, 서비스에 맞게 증류(큰 모델의 지식을 작은 모델로 옮기기)·양자화해 씁니다.[2] 이 자리는 모델을 직접 만들지 않아도 그 출력과 한계를 이해해야 측정을 설계할 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**모델 평가 숫자 읽기** — 재현율·거짓 양성률·F1·ROC-AUC. 회사는 음성 분류기 3판이 거짓 양성률 1% 에서 재현율 61%, Sentinel 2판이 ROC-AUC 0.894→0.996 이라고 밝혔습니다.[5]",
+          "**대조 학습(contrastive learning)** — 비슷한 것은 가깝게, 다른 것은 멀게 배우는 방법으로, Sentinel 이 씁니다.[5][7]",
+          "**모델 점수로 표본 층 나누기** — 모델 점수가 높은 것을 더 뽑는 층화가 유병률의 불확실성을 줄입니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 분류 모델을 직접 학습·평가해 보고, 정밀도·재현율의 맞바꿈을 경계값으로 설명할 수 있는 정도입니다.{추론}",
+      "refs": [
+        2,
+        5,
+        7
+      ],
+      "study": [
+        "handson-ml-ko",
+        "roost-models"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to apply creative first-principles reasoning to solve ambiguous problems",
+      "short": "정답이 없는 문제를 기본 원리부터 따져 새롭게 풀어 내는 능력.",
+      "why": "장면 단위 위반처럼 하나씩 보면 괜찮은데 합치면 문제인 것은 기존 방법으로 세기 어렵습니다.[3][4] '무엇을 하나로 셀 것인가'부터 새로 정해야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**단위부터 다시** — 글은 '한 번 보임'이 단위지만, 3D 장면은 '시간'이나 '서버 한 판'이 단위가 될 수 있습니다.[3]{추론}",
+          "**피해의 정의** — 몇 번 보였나(유병률)와 얼마나 나빴나(심각도)를 따로 잴지 합칠지 정합니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 정의가 없던 지표를 처음 정한 사례를 '왜 그렇게 정했나'부터 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience developing large-scale safety or moderation systems as well as experience with content platforms, specifically user-generated content",
+      "short": "대규모 안전·검토 시스템을 만들어 본 경험과 콘텐츠 플랫폼, 특히 이용자가 만든 콘텐츠(UGC) 경험.",
+      "why": "로블록스 콘텐츠는 거의 다 이용자가 만듭니다 — 크리에이터는 매일 에셋 수백만 개를 올리고, 이용자는 2025년 하루 평균 2억 7,400만 번 아바타를 바꿨습니다.[2][4] 회사는 올라오는 모든 것을 공개 전에 검토한다고 밝혔습니다.[3]",
+      "actually": {
+        "items": [
+          "**여러 겹 방어** — 업로드 전 검사, 실시간 필터, 장면 검토, 신고, 이의 제기가 겹겹이 있습니다.[2][3]",
+          "**AI 와 사람 나누기** — 회사는 AI 가 정밀도·재현율 모두 사람보다 확실히 나을 때만 AI 에 맡기고, 드문 사례·조사·이의 제기는 사람이 본다는 원칙을 밝혔습니다.[2]",
+          "**UGC 의 어려움** — 이용자가 우회 방법을 계속 바꾸므로 측정도 고정된 데이터로 끝나지 않습니다.[2]"
+        ]
+      },
+      "how_far": "최소선은 신고·검토·제재 흐름이 있는 플랫폼에서 그 흐름의 데이터를 직접 다뤄 본 경험입니다.{추론}",
+      "refs": [
+        2,
+        3,
+        4
+      ],
+      "study": [
+        "rbx-ai-moderation",
+        "rbx-snapshot-march"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Advanced Degree and/or PhD in Statistics, Computer Science, Physics, Applied Math, Economics, or other related quantitative fields",
+      "short": "통계·컴퓨터공학·물리·응용수학·경제학 등 정량 분야의 석사 이상 또는 박사.",
+      "why": "같은 회사 Creator 수석 데이터 과학자 공고는 학사부터 받지만[25], 이 자리는 대학원 학위를 적었습니다.[1] 표집·추정·인과 추론이 일의 중심이기 때문으로 보입니다.{추론}",
+      "how_far": "석사 이상입니다.[1]",
+      "refs": [
+        1,
+        25
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급은 연 27만 4,000~37만 3,680달러, 주식 보상·복지는 따로.",
+      "why": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위 표기를 요구합니다.[24]",
+      "actually": {
+        "items": [
+          "**기본급만** — 주식 보상과 복지는 별도입니다.[1][22]",
+          "**범위가 넓다** — 같은 회사 다른 수석 데이터 과학자(32만 2,820~)보다 하한이 낮습니다.[1][25] 범위 밖도 가능하다고 적었습니다.[1]"
+        ]
+      },
+      "refs": [
+        1,
+        22,
+        24,
+        25
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "표본 판정으로 유병률(또는 위반 시청 비율)을 재는 체계를 세워 본 사람[8][9]",
+      "라벨링 지침·판정자 일치도·골든 세트로 정답 데이터 품질을 관리해 본 사람[2][12]",
+      "신뢰·안전(Trust & Safety) 기능의 실험과 무작위가 안 되는 대책의 인과 효과를 재 본 사람[2][16][17]",
+      "통계 결과를 법무·정책·경영진이 쓸 권고로 바꿔 본 사람[1]"
+    ],
+    "hard": [
+      "업계 10년 이상·대학원 학위를 요구한다[1]",
+      "대규모 안전·검토 시스템과 UGC 플랫폼 경험이 필수라 다른 분야 데이터 과학자는 들어가기 어렵다[1]",
+      "해로운 콘텐츠를 직접 다루는 일이다 {추론}",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 지원 어렵다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "아바타 조합으로 만든 금지된 모습의 유병률을 재야 합니다. 분모는 무엇으로 잡고, 표본은 어떻게 뽑겠어요?",
+      "a": "첫 업무 줄 — 본 횟수 단위·층화 표집, 아바타 조합 검사.[4][8]"
+    },
+    {
+      "q": "표본 5,000개에서 위반이 하나도 안 나왔습니다. 경영진에게 뭐라고 보고하나요?",
+      "a": "드문 위반은 상한으로 — 3의 규칙, 메타의 상한 발표.[8][11]"
+    },
+    {
+      "q": "판정자 일치율이 85% 인데 왜 아직 믿을 수 없다고 할 수 있나요?",
+      "a": "회사의 80% 기준과 우연 일치 — 카파.[2][12]"
+    },
+    {
+      "q": "모델이 잡는 수가 지난달보다 30% 늘었습니다. 플랫폼이 더 위험해졌다는 뜻인가요?",
+      "a": "잡은 양과 남은 양의 차이 — 유병률이 따로 필요한 이유.[9]"
+    },
+    {
+      "q": "장면 검토를 전 세계에 한꺼번에 켰습니다. 효과를 어떻게 재겠어요? 착한 이용자가 입은 손해는요?",
+      "a": "대조군 없는 대책 — 이중차분·합성 대조, 서버 종료의 번지는 영향.[3][16][17]"
+    },
+    {
+      "q": "채팅 경고 실험에서 신고는 줄었는데 채팅량도 줄었습니다. 출시하겠어요?",
+      "a": "성공 지표와 가드레일 — 회사의 실시간 알림 실험.[2][15]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Data Scientist - Safety",
+      "url": "https://careers.roblox.com/jobs/8247229",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Content Safety 소개(에셋 기반 콘텐츠·정답 데이터·유병률), 업무 7줄·요건 6줄, 샌머테이오 기본급 $274,000~$373,680, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+      "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+      "kind": "company",
+      "date": "2025-07-09",
+      "note": "Naren Koneru(안전 엔지니어링 VP) — 하루 채팅 61억·음성 110만 시간, 콘텐츠 약 1조 건 중 0.01% 위반 탐지, AI/사람 원칙, 골든 세트·불확실성 표집·레드팀·이의 제기·신고(장면 표시 약 15%)·합성 데이터, 일치도 80% 기준·품질 검사, 채팅 알림 실험(걸러진 메시지 −5%·제재 −6%), 정지 효과 최대 3주"
+    },
+    {
+      "n": 3,
+      "title": "Safety Snapshot: March",
+      "url": "https://about.roblox.com/newsroom/2026/03/safety-snapshot-march",
+      "kind": "company",
+      "date": "2026-03-26",
+      "note": "장면 전체(아바타·글·3D 물체) 실시간 다중 모달 검토, 하루 약 5,000 서버 종료, 플레이 시간 100% 목표, 공개 전 검토, 크리에이터 대시보드의 서버 종료 차트, 나쁜 사람만 골라내는 기술 개발 중"
+    },
+    {
+      "n": 4,
+      "title": "Safety Snapshot: January — Proactive Avatar Moderation",
+      "url": "https://about.roblox.com/newsroom/2026/01/safety-snapshot-avatar-moderation",
+      "kind": "company",
+      "date": "2026-01-29",
+      "note": "Matt Kaufman(최고안전책임자) — 2025년 하루 평균 아바타 변경 2억 7,400만 번, 아이템 조합 위반 예, 바꿀 때마다 전체 아바타 검사·기본 아바타로 초기화·이의 제기"
+    },
+    {
+      "n": 5,
+      "title": "Roblox Brings Open-Source Safety Models to ROOST Model Community",
+      "url": "https://about.roblox.com/newsroom/2026/08/roblox-open-source-safety-models-roost",
+      "kind": "company",
+      "date": "2026-08-19",
+      "note": "PII 분류기 2.0(F1 63.41→90.52, 언어 17→189, 합성 데이터·자동 레드팀), PII 평가 데이터 공개, Sentinel 2판(탐지의 약 70%, ROC-AUC 0.894→0.996), 음성 분류기 3판(30개 언어, 거짓 양성률 1% 에서 재현율 61%)"
+    },
+    {
+      "n": 6,
+      "title": "Scaling Safety and Civility on Roblox",
+      "url": "https://about.roblox.com/newsroom/2024/04/scaling-safety-civility-roblox",
+      "kind": "company",
+      "date": "2024-04-04",
+      "note": "Matt Kaufman(최고안전책임자) — 고위험은 늘 사람, 이의는 사람이 검토"
+    },
+    {
+      "n": 7,
+      "title": "Open-Sourcing Roblox Sentinel: Our Approach to Preemptive Risk Detection",
+      "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+      "kind": "company",
+      "date": "2025-08-07",
+      "note": "대조 학습 임베딩으로 위험 대화 조기 탐지, 분석가 검토 되먹임"
+    },
+    {
+      "n": 8,
+      "title": "Meta Transparency Center · Prevalence",
+      "url": "https://transparency.meta.com/policies/improving/prevalence-metric/",
+      "kind": "reference",
+      "date": "2025-03-06 갱신",
+      "note": "다른 회사 — 위반 본 횟수 ÷ 전체 본 횟수, 층화 표집, 95% 신뢰 구간, 드문 위반은 상한(예: 0.04%), 본 횟수의 90% 이상 표면, 비공개 대화 제외, 표본마다 두 명 판정·갈리면 세 번째"
+    },
+    {
+      "n": 9,
+      "title": "YouTube · Building greater transparency and accountability with the Violative View Rate",
+      "url": "https://blog.youtube/inside-youtube/building-greater-transparency-and-accountability/",
+      "kind": "reference",
+      "date": "2021-04-06",
+      "note": "다른 회사 — 표본 영상을 검토자가 판정해 위반 시청 비율 추정, 회사 책임 업무의 첫째 지표, 정책 변경 직후 일시 상승 가능"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Careers · [2027] Data Scientist - PhD Early Career - Safety",
+      "url": "https://careers.roblox.com/jobs/8384186",
+      "kind": "posting",
+      "note": "같은 회사 안전 데이터 과학 신입(박사) — 계정 탈취·가짜 계정·자동화 행동 탐지, 기본급 $185,860~$221,380"
+    },
+    {
+      "n": 11,
+      "title": "Hanley & Lippman-Hand · If Nothing Goes Wrong, Is Everything All Right? (JAMA, 1983)",
+      "url": "https://doi.org/10.1001/jama.1983.03330370053031",
+      "kind": "reference",
+      "note": "n 번 시도에 사건 0 이면 95% 상한은 약 3/n(3의 규칙)"
+    },
+    {
+      "n": 12,
+      "title": "Artstein & Poesio · Inter-Coder Agreement for Computational Linguistics (Computational Linguistics, 2008)",
+      "url": "https://aclanthology.org/J08-4004/",
+      "kind": "reference",
+      "note": "일치율과 우연 일치를 뺀 카파·알파 계열 지표"
+    },
+    {
+      "n": 13,
+      "title": "Dawid & Skene · Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm (Applied Statistics, 1979)",
+      "url": "https://doi.org/10.2307/2346806",
+      "kind": "reference",
+      "note": "정답 없이 여러 판정자의 오류율과 참 라벨을 같이 추정"
+    },
+    {
+      "n": 14,
+      "title": "Rogan & Gladen · Estimating Prevalence from the Results of a Screening Test (American Journal of Epidemiology, 1978)",
+      "url": "https://doi.org/10.1093/oxfordjournals.aje.a112510",
+      "kind": "reference",
+      "note": "민감도·특이도를 알 때 관측 유병률을 참 유병률로 보정"
+    },
+    {
+      "n": 15,
+      "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+      "url": "https://experimentguide.com/",
+      "kind": "reference",
+      "note": "OEC·가드레일 지표·표본 크기·SRM"
+    },
+    {
+      "n": 16,
+      "title": "Abadie · Using Synthetic Controls: Feasibility, Data Requirements, and Methodological Aspects (Journal of Economic Literature, 2021)",
+      "url": "https://doi.org/10.1257/jel.20191450",
+      "kind": "reference",
+      "note": "합성 대조 방법"
+    },
+    {
+      "n": 17,
+      "title": "Angrist & Pischke · Mostly Harmless Econometrics (Princeton University Press, 2009)",
+      "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics",
+      "kind": "reference",
+      "note": "이중차분·도구변수·회귀 불연속"
+    },
+    {
+      "n": 18,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06",
+      "note": "하루 분석 이벤트 2조 건, 이벤트별 스키마·표"
+    },
+    {
+      "n": 19,
+      "title": "Regulation (EU) 2022/2065 — Digital Services Act",
+      "url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj",
+      "kind": "reference",
+      "note": "플랫폼의 콘텐츠 검토 투명성 보고 의무"
+    },
+    {
+      "n": 20,
+      "title": "Roblox · Transparency",
+      "url": "https://about.roblox.com/transparency",
+      "kind": "company",
+      "note": "EU DSA 투명성 보고서·캘리포니아 AB 587 보고서 등 공개 보고서 목록"
+    },
+    {
+      "n": 21,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "Staff 이상 — 기술 방향·권한 없이 이끌기"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+    },
+    {
+      "n": 23,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 24,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Principal Data Scientist, Creator",
+      "url": "https://careers.roblox.com/jobs/8301234",
+      "kind": "posting",
+      "note": "같은 회사 수석 데이터 과학자 — 기본급 $322,820~$373,680, 학사부터"
+    },
+    {
+      "n": 26,
+      "title": "Roblox Careers · Senior Data Scientist, Monetary Policy",
+      "url": "https://careers.roblox.com/jobs/8240745",
+      "kind": "posting",
+      "note": "같은 회사 시니어 데이터 과학자 — 기본급 $263,670~$322,820"
+    },
+    {
+      "n": 27,
+      "title": "Driving Civility and Safety for All Users",
+      "url": "https://about.roblox.com/newsroom/2024/07/driving-civility-and-safety-for-all-users",
+      "kind": "company",
+      "date": "2024-07-22",
+      "note": "최고안전책임자 — 큰 업데이트·기능은 개발 전 Trust by Design 절차, 정규직 10% 가 신뢰·안전"
+    },
+    {
+      "n": 28,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    },
+    {
+      "n": 29,
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "분석에 Spark·Trino, Druid"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-ai-moderation",
+      "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "골든 세트·표집 방법·일치도 80% 기준·실시간 알림 실험 — 정답 데이터와 실험 업무 줄의 회사 쪽 출발점."
+    },
+    {
+      "id": "rbx-snapshot-march",
+      "title": "Safety Snapshot: March (Full-Scene Moderation)",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/03/safety-snapshot-march",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "장면 단위 검토와 서버 종료 — 에셋 기반 위반을 무엇 단위로 셀지 생각할 재료."
+    },
+    {
+      "id": "rbx-snapshot-avatar",
+      "title": "Safety Snapshot: January (Proactive Avatar Moderation)",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/01/safety-snapshot-avatar-moderation",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "아이템 조합으로 생기는 새 위반 — 위협 탐색 분석 업무 줄의 실제 예."
+    },
+    {
+      "id": "roost-models",
+      "title": "Roblox Brings Open-Source Safety Models to ROOST Model Community",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/08/roblox-open-source-safety-models-roost",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 안전 모델이 어떤 숫자(F1·재현율·ROC-AUC)로 평가되는지와 공개 평가 데이터 — ML 지식·측정 틀 요건."
+    },
+    {
+      "id": "meta-prevalence",
+      "title": "Prevalence (Meta Transparency Center)",
+      "by": "Meta",
+      "kind": "doc",
+      "url": "https://transparency.meta.com/policies/improving/prevalence-metric/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "본 횟수 기준 유병률·층화 표집·상한 발표를 공개한 가장 자세한 문서 — 첫 업무 줄의 교과서."
+    },
+    {
+      "id": "youtube-vvr",
+      "title": "Building greater transparency and accountability with the Violative View Rate",
+      "by": "YouTube · 2021",
+      "kind": "doc",
+      "url": "https://blog.youtube/inside-youtube/building-greater-transparency-and-accountability/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "왜 '잡은 양' 대신 '본 비율'을 첫째 지표로 삼나 — 유병률을 경영진에게 설명하는 논리."
+    },
+    {
+      "id": "cochran",
+      "title": "Sampling Techniques (3rd ed.)",
+      "by": "William G. Cochran · Wiley · 1977",
+      "kind": "book",
+      "url": "https://www.wiley.com/en-us/Sampling+Techniques%2C+3rd+Edition-p-9780471162407",
+      "lang": "en",
+      "level": "심화",
+      "why": "층화 표집과 분산 계산의 고전 — 유병률 표집 설계 요건."
+    },
+    {
+      "id": "artstein-poesio",
+      "title": "Inter-Coder Agreement for Computational Linguistics",
+      "by": "Ron Artstein · Massimo Poesio · 2008",
+      "kind": "doc",
+      "url": "https://aclanthology.org/J08-4004/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "일치율·카파·알파의 차이 — 정답 데이터 품질 검증 업무 줄."
+    },
+    {
+      "id": "kohavi-ko",
+      "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+      "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+      "lang": "ko",
+      "level": "실무",
+      "why": "가드레일 지표·표본 크기·SRM — 검토·제재 기능 실험 업무 줄을 한국어로."
+    },
+    {
+      "id": "kohavi-en",
+      "title": "Trustworthy Online Controlled Experiments",
+      "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+      "kind": "book",
+      "url": "https://experimentguide.com/",
+      "lang": "en",
+      "level": "실무",
+      "why": "같은 책 원서 — 실험 용어를 원문으로."
+    },
+    {
+      "id": "facure-ko",
+      "title": "실무로 통하는 인과추론 with 파이썬",
+      "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+      "kind": "book",
+      "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+      "lang": "ko",
+      "level": "실무",
+      "why": "이중차분·합성 대조를 파이썬으로 — 대조군 없는 안전 대책의 효과 측정 줄."
+    },
+    {
+      "id": "mostly-harmless",
+      "title": "Mostly Harmless Econometrics",
+      "by": "Joshua D. Angrist · Jörn-Steffen Pischke · Princeton University Press · 2009",
+      "kind": "book",
+      "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics",
+      "lang": "en",
+      "level": "심화",
+      "why": "이중차분·도구변수의 가정과 함정 — 'advanced causal inference' 요건."
+    },
+    {
+      "id": "handson-ml-ko",
+      "title": "핸즈온 머신러닝 (3판)",
+      "by": "오렐리앙 제롱 (박해선 옮김) · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%ED%95%B8%EC%A6%88%EC%98%A8%20%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D",
+      "lang": "ko",
+      "level": "입문",
+      "why": "분류 모델 학습·평가(정밀도·재현율)와 딥러닝 기초 — ML·딥러닝 지식 요건."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "심화",
+      "why": "권한 없이 여러 팀을 이끄는 수석의 일 — 경영진·다섯 부서와 일하는 업무 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 안전 체계 지도 그리기",
+      "time": "1주",
+      "goal": "로블록스가 무엇을 어떤 겹(업로드 검사·실시간 필터·장면 검토·신고·이의)으로 막고 어떤 숫자를 공개했는지 한 장으로 설명할 수 있다.",
+      "task": "회사 글 다섯 개에서 '표면 → 막는 방법 → 공개 숫자 → 공개 안 된 숫자(유병률)' 표를 만든다.",
+      "resources": [
+        "rbx-ai-moderation",
+        "rbx-snapshot-march",
+        "rbx-snapshot-avatar",
+        "roost-models"
+      ]
+    },
+    {
+      "title": "유병률 표집과 추정",
+      "time": "2주",
+      "goal": "층화 표집으로 유병률과 95% 구간을 내고, 드문 위반은 상한으로 말할 수 있다.",
+      "task": "가상 본 횟수 로그 100만 건(위반 0.3%, 일부 표면에 몰림)을 만들어 단순 무작위와 층화 표집을 각각 1,000번 돌려 추정치의 흩어짐을 비교하고, 한 쪽 '측정 방법 문서'를 쓴다.",
+      "resources": [
+        "meta-prevalence",
+        "youtube-vvr",
+        "cochran"
+      ]
+    },
+    {
+      "title": "정답 데이터 품질",
+      "time": "2주",
+      "goal": "판정자 일치도(카파)를 재고 판정 오류를 반영해 유병률을 보정한다.",
+      "task": "가상 판정자 다섯 명(실력 다르게)이 500건을 판정한 데이터를 만들어 일치율·카파를 범주별로 내고, 다위드-스킨으로 판정자 오류율을 추정해 보정 전후 유병률을 비교한다.",
+      "resources": [
+        "artstein-poesio",
+        "rbx-ai-moderation",
+        "handson-ml-ko"
+      ]
+    },
+    {
+      "title": "안전 대책의 효과 재기",
+      "time": "2주",
+      "goal": "실험할 수 있는 대책은 실험으로, 없는 대책은 이중차분·합성 대조로 효과와 부작용을 잰다.",
+      "task": "가상 서버 2만 개에 '경고 알림' 무작위 실험(재위반율·정상 이용자 이탈 가드레일)을 시뮬레이션하고, 나라별로 순서대로 켠 '장면 검토'의 효과를 이중차분으로 추정해 단순 전후 비교와의 차이를 보고서로 쓴다.",
+      "resources": [
+        "kohavi-ko",
+        "facure-ko",
+        "mostly-harmless"
+      ]
+    }
+  ],
+  "caveat": "이 팀(Safety DS) 자체의 발표·기술 블로그는 찾지 못했습니다. 로블록스 안전 엔지니어링·최고안전책임자의 글(검토 규모·정답 데이터 만드는 법·아바타·장면 검토·공개 모델)로 이 자리가 다루는 규칙과 숫자를 보였고, 로블록스는 유병률을 공개하지 않아 메타·유튜브가 공개한 방법과 통계 문헌(표집·일치도·판정 오류 보정·인과 추론)으로 '보통 이런 것'을 보였습니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 27만 4,000 ~ 37만 3,680달러**가 적혀 있고 주식 보상을 따로 받는다 — 상한은 같은 회사 다른 수석 데이터 과학자와 같고 하한은 더 낮아 범위가 넓다. 같은 안전 분야 박사 신입(18만 5,860~)의 약 1.5~1.7배다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $274,000",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $373,680",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내에 주식 보상 방식이 있다 [22]"
+      },
+      {
+        "label": "같은 회사 Creator 수석 데이터 과학자",
+        "value": "연 $322,820 ~ $373,680",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 직급의 다른 팀 [25]"
+      },
+      {
+        "label": "같은 회사 Monetary Policy 시니어 데이터 과학자",
+        "value": "연 $263,670 ~ $322,820",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "한 단계 아래 데이터 과학 직급 [26]"
+      },
+      {
+        "label": "같은 회사 안전 데이터 과학 박사 신입(2027)",
+        "value": "연 $185,860 ~ $221,380",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 안전 분야 신입 초봉 — 같은 기준(공고 표기 기본급) [10]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "학사 신입 초봉 비교용 [28]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [24]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [22]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [22]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [23]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
