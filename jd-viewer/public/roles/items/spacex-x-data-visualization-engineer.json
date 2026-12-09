@@ -1,0 +1,1006 @@
+{
+ "id": "spacex-x-data-visualization-engineer",
+ "company": "SpaceX",
+ "role": "Data Visualization Engineer",
+ "team": "SpaceXSI · X (BI 플랫폼)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946222002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "X 의 BI 서버(지금은 Tableau Server)를 **혼자 관리**하면서 — 업그레이드·라이선스·SSO·권한·주 12건 요청 — 대시보드도 빨리 만들고, 옛 보고서를 정리해 새 체계로 옮깁니다.[1]",
+  "env": "부서별 사이트 12개·사용자 약 700명, 요청은 Slack·Jira 로 옵니다.[1] 회사는 2026년 2월 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 입니다.[3]",
+  "oneline": "**BI 서버 관리자 + 대시보드 개발자 + 보고서 정리 담당**을 한 사람이. 경력 1년(인턴 포함)부터 받는 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Administer our BI platform (currently Tableau Server) as its sole administrator: upgrades, patches, maintenance, license management, SSO, and data drivers",
+   "short": "Tableau 서버 한 대를 혼자 맡아 올리고·고치고·라이선스·로그인·DB 연결까지 살려 두는 일.",
+   "why": "공고가 이 자리를 **유일한 관리자**라고 못 박았습니다 — 서버가 멈추면 700명이 숫자를 못 봅니다.[1] Tableau Server 는 회사가 자기 장비에 깔아 쓰는 판이라 올리기(업그레이드)·보안 패치·드라이버를 관리자가 직접 합니다.[6][11]",
+   "actually": {
+    "intro": "Tableau 공식 문서가 관리자 몫으로 적은 일입니다.[6][7][9][10][11]",
+    "items": [
+     "**업그레이드** — 지금 판에서 새 판으로. 같은 서버에서 바로 올리는 방식과, 새 서버를 옆에 세워 옮긴 뒤 바꿔 끼우는 방식(blue/green)이 있다. 업무가 멈추면 안 되는 곳은 후자를 권한다.[6]",
+     "**올리기 전 점검** — 사용자·그룹 수 세기, 백업, 시험 서버에서 먼저 올려 보기, 로그인 화면 안내 문구로 멈추는 시간 알리기.[7]",
+     "**라이선스** — 사람마다 Creator(만들기)·Explorer(고쳐 보기)·Viewer(보기) 중 하나. 여러 사이트에 속하면 가장 높은 역할로 센다 — 안 쓰는 Creator 를 찾아 내리는 게 비용이다.[9]",
+     "**SSO(한 번 로그인)** — 회사 로그인 서비스(IdP)와 SAML 로 잇는다. 인증서·메타데이터 파일을 주고받고, SHA-1 서명은 기본으로 거부된다.[10]",
+     "**데이터 드라이버** — 서버가 DB 에 붙으려면 그 DB 의 드라이버를 서버에 깔아야 한다. 여러 대면 계산 맡은 노드마다, 갈 때는 서버를 멈추고.[11]"
+    ]
+   },
+   "how_far": "서버를 처음부터 짓는 일보다 **멈추지 않게 운영**하는 일이 중심입니다. 최소선은 시험 서버에서 업그레이드를 끝까지 해 보고, 되돌리는 법(백업 복원)을 손으로 해 본 것. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "trailhead-admin",
+    "tableau-admin-ko",
+    "tableau-blueprint"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support 12 department sites and their Site Admins, plus about 700 users, including owning the tbl-site-admins and tableau Slack channels",
+   "short": "부서별로 나눈 12개 칸(사이트)의 담당자들과 사용자 700명이 묻는 걸 받아 주는 일.",
+   "why": "Tableau 는 한 서버 안을 **사이트**로 나눠 부서마다 사람·콘텐츠를 따로 둡니다. 서버 관리자는 사이트마다 사이트 관리자를 세워 일을 나눠 맡깁니다.[8] 공고의 12개 사이트와 Site Admin 이 바로 이 구조입니다.[1]",
+   "actually": {
+    "items": [
+     "**사이트 관리자에게 맡길 범위 정하기** — 사이트 관리자가 사용자 추가·역할 변경까지 할지, 그룹·콘텐츠만 할지 서버 관리자가 사이트마다 정한다.[8]",
+     "**Slack 채널 두 개** — 사이트 관리자용(tbl-site-admins)과 전체 사용자용(tableau). 공지·질문·장애 알림이 여기로 모인다.[1]",
+     "**사용 현황 보기** — 사이트 관리자도 자기 사이트 활동을 관리 화면으로 볼 수 있다.[8]"
+    ]
+   },
+   "how_far": "12개 사이트 안의 콘텐츠는 각 부서가 만들고, 이 자리는 **규칙과 도움**을 줍니다. 700명에 관리자 한 명이라 같은 질문을 문서·FAQ 로 돌리는 능력이 중요합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "tableau-admin-ko",
+    "trailhead-admin"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Handle all BI requests through Slack and Jira (about 12 a week): access, ownership changes, data source issues, troubleshooting, and fixing bugs",
+   "short": "주 12건쯤 오는 권한·소유자 변경·데이터 연결 오류·버그 요청을 Slack·Jira 로 받아 처리한다.",
+   "why": "공고에 숫자까지 적혀 있습니다 — 일주일 약 12건.[1] 혼자서 이 양을 받으려면 요청을 표(Jira)로 쌓고 반복되는 건 자동으로 처리해야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**권한 요청** — 사람을 그룹에 넣고 프로젝트 권한을 준다. 사이트 역할은 상한일 뿐이라, Creator 여도 프로젝트에 저장 권한이 없으면 아무것도 못 올린다.[9]",
+     "**소유자 변경** — 퇴사·팀 이동한 사람의 대시보드·데이터 원본 소유자를 바꾼다. REST API 를 감싼 파이썬 도구(TSC)로 한 번에 처리할 수 있다.[17]",
+     "**데이터 원본 문제** — 저장된 비밀번호가 바뀌어 새로 고침(추출 갱신)이 실패하는 경우가 흔하다. {추론}",
+     "**느린 대시보드** — 성능 기록을 켜서 어느 쿼리·어느 그리기에서 시간이 가는지 본다.[19]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "퇴사자 콘텐츠 넘기기 — TSC 로 하면 {추론}[17]",
+     "steps": [
+      "로그인 · 개인 액세스 토큰",
+      "사용자 찾기 · 퇴사자 id",
+      "소유 콘텐츠 목록 · 워크북·데이터 원본",
+      "소유자 바꾸기 · 새 담당자 id 로 저장",
+      "기록 · 바꾼 목록을 Jira 티켓에"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "요청을 그때그때 손으로만 처리하면 양을 못 따라갑니다. 반복 요청(권한·소유자 변경)을 **스크립트 한 번**으로 끝낼 수 있으면 이 줄을 넘깁니다. {추론}",
+   "refs": [
+    1,
+    9,
+    17,
+    19
+   ],
+   "study": [
+    "tsc",
+    "tableau-admin-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate proactively with Site Admins, users, and developers about downtime, upgrades, and widespread issues",
+   "short": "멈춤·업그레이드·큰 장애를 미리, 여러 번 알리는 일 — 대시보드를 쓰는 사람이 놀라지 않게.",
+   "why": "업그레이드 동안 서버가 멈춥니다. Tableau 의 운영 지침은 로그인 메시지·환영 배너로 **멈추는 시간을 미리 알리라**고 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**미리 알림** — 날짜·시간·영향 범위(어느 사이트, 구독 메일이 늦는지)를 Slack 두 채널과 서버 배너에.[1][7]",
+     "**진행 중 알림** — 시작·끝·예상보다 길어질 때.",
+     "**장애 뒤 정리** — 무엇이 멈췄고 왜 그랬으며 다음엔 어떻게 막나. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "tableau-blueprint"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Quickly design and build dashboards and data products that turn complex data into clear, decision-ready insight",
+   "short": "복잡한 데이터를 '보고 바로 정할 수 있는' 대시보드·데이터 제품으로 빨리 만든다.",
+   "why": "공고 머리말이 이 자리를 X 가 **데이터를 결정으로 바꾸는 방식**을 맡는 사람이라고 소개합니다.[1] 관리만 하는 자리가 아니라 직접 만드는 자리라는 뜻입니다.",
+   "actually": {
+    "items": [
+     "**질문부터** — 이 화면을 보고 누가 무엇을 정하나. 정할 게 없는 숫자는 뺀다.[24]",
+     "**그림 고르기** — 시간 흐름은 선, 항목 비교는 막대, 비율은 막대가 원보다 읽기 쉽다.[23]",
+     "**빠르게** — 처음엔 쿼리 몇 개와 그림 두세 개로 보여 주고 고친다. {추론}",
+     "**느리지 않게** — 대시보드 최적화 도구(Workbook Optimizer)가 필터 수·계산 방식 같은 설계 문제를 짚어 준다.[20]"
+    ]
+   },
+   "how_far": "'빨리'가 공고의 단어입니다.[1] 예쁜 화면보다 **하루 이틀 안에 쓸 만한 첫 판**을 내고 사용자 말을 들으며 고치는 속도가 중요합니다. {추론}",
+   "refs": [
+    1,
+    20,
+    23,
+    24
+   ],
+   "study": [
+    "swd",
+    "wilke",
+    "tableau-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain an inventory of existing reports and dashboards and working with business owners to decide what to migrate, rebuild, or retire",
+   "short": "지금 있는 보고서를 다 목록으로 만들고, 담당 부서와 옮길지·다시 만들지·없앨지 정한다.",
+   "why": "머리말이 '현대적이고 통합된 보고·분석 체계'를 만들어 가겠다고 했습니다.[1] 옮기기 전에 **무엇이 있는지**부터 알아야 합니다. Tableau 운영 지침은 안 쓰는 콘텐츠를 1년에 2~4번 치우라고 권합니다.[14]",
+   "actually": {
+    "items": [
+     "**목록 뽑기** — 관리 화면의 '오래된 콘텐츠(Stale Content)'가 일정 기간 아무도 안 연 것을 유형·소유자·마지막 사용일로 보여 준다. 한 번에 1,000개까지 꼬리표를 붙여 보관 프로젝트로 옮기거나 지운다.[13]",
+     "**판정 기준** — 최근 사용일·조회 수·같은 내용의 사본 여부. 아래 예시처럼 규칙으로 1차 분류하고 사람이 확인. {추론}",
+     "**옮기기 도구** — Tableau 사이트 사이를 옮기는 Content Migration Tool 은 저장된 비밀번호·구독·사용자 맞춤 보기는 옮기지 못해 손으로 다시 해야 한다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "보고서 목록 1차 분류 (직접 돌린 출력)",
+     "body": "마지막 열람이 120일 넘었거나 90일 조회가 0이면 없앰, 10회 미만이면 검토, 나머지는 옮김. 기준 숫자는 예시입니다 {추론}.",
+     "lang": "python",
+     "code": "inv = [(\"Ads Revenue Daily\", 3, 410), (\"Old KPI v2\", 200, 0), (\"Creator Payouts\", 20, 35),\n       (\"Ads Revenue Daily (copy)\", 90, 2), (\"Grok Usage\", 1, 880)]\ndef decide(days, views):\n    if days > 120 or views == 0: return \"retire\"\n    if views < 10: return \"review\"\n    return \"migrate\"\nfor name, days, views in inv:\n    print(f\"{decide(days, views):8} {name}\")\n# migrate  Ads Revenue Daily\n# retire   Old KPI v2\n# migrate  Creator Payouts\n# review   Ads Revenue Daily (copy)\n# migrate  Grok Usage"
+    }
+   ],
+   "how_far": "없앨지는 **보고서 주인(부서)이 정합니다**.[1] 이 자리는 숫자(사용량)를 들고 가서 결정을 끌어내고 기록합니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "tableau-blueprint",
+    "tableau-cmt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help stakeholders pick the right solution for each use case (dashboard, custom application, Grok team bot, and so on) and leading the migration to it",
+   "short": "요구마다 대시보드·전용 앱·Grok 팀 봇 중 맞는 걸 골라 주고 옮기는 일을 이끈다.",
+   "why": "모든 질문이 대시보드여야 하는 건 아닙니다. 회사는 Grok 을 회사용(Grok Business·Enterprise)으로도 팔고, 팀 공간과 외부 서비스 연결(커넥터)을 둡니다.[4][5] 같은 회사 안에서 '숫자를 물으면 봇이 답하는' 길이 생긴 셈입니다. {추론}",
+   "actually": {
+    "intro": "고르는 기준의 예입니다 {추론}.",
+    "items": [
+     "**대시보드** — 같은 숫자를 매일 여러 사람이 본다. 필터 몇 개로 충분하다.",
+     "**전용 앱** — 숫자를 보고 바로 입력·승인 같은 행동을 해야 한다.",
+     "**팀 봇** — 질문이 그때그때 다르고 한 번 보고 끝난다. 대신 답이 맞는지 검증할 기준 데이터(정의된 지표)가 있어야 한다 — 지표 정의를 한곳에 모으는 '시맨틱 레이어'가 그 역할이다.[22]",
+     "Grok 팀 공간의 커넥터는 관리자가 먼저 등록해야 구성원이 쓸 수 있다.[5]"
+    ]
+   },
+   "how_far": "X 가 Grok 팀 봇을 사내 보고에 어떻게 쓰는지는 공개되지 않았습니다. 면접에서는 '언제 대시보드가 아닌가'를 자기 기준으로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    22
+   ],
+   "study": [
+    "dbt-metricflow"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set standards for data access, row-level security, and visualization quality",
+   "short": "누가 어떤 데이터를 볼 수 있나, 줄 단위로 무엇을 가리나, 차트는 어떤 품질이어야 하나를 정한다.",
+   "why": "12개 부서가 한 서버를 나눠 쓰니 같은 데이터를 봐도 사람마다 보여야 할 줄이 다릅니다.[1] Tableau 운영 지침은 데이터·콘텐츠 관리 규칙을 중앙에서 정할지 부서에 맡길지 먼저 정하라고 합니다.[16]",
+   "actually": {
+    "items": [
+     "**줄 단위 보안(RLS)** — 사람 ↔ 볼 수 있는 값을 적은 권한 표(entitlement)를 데이터에 조인하고 `[Username] = USERNAME()` 계산을 **데이터 원본 필터**로 건다.[12]",
+     "**데이터 원본은 따로 올린다** — 워크북에 묶어 올리면 편집 권한이 있는 사람이 필터를 지울 수 있다.[12]",
+     "**인증된 데이터 원본** — 검토를 마친 원본에 배지를 달아 검색에서 먼저 보이게 한다.[16]",
+     "**품질 기준** — 색·축·제목·숫자 서식·느린 화면 기준을 문서로. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    12,
+    16
+   ],
+   "study": [
+    "tableau-rls",
+    "tableau-blueprint"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in a STEM or engineering discipline",
+   "short": "이공계·공학 학사. 전공보다 '데이터를 다뤄 본 공학 배경'이면 된다는 뜻.",
+   "why": "SpaceX 의 거의 모든 공고에 붙는 기본 요건입니다.[1][2]",
+   "how_far": "STEM(과학·기술·공학·수학) 전공이면 됩니다. 컴퓨터 전공만 받는 줄이 아닙니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience working in engineering or operations/process development (internships qualify)",
+   "short": "공학·운영 쪽 일 1년 이상. 인턴도 쳐 준다 — 사실상 신입~주니어 자리.",
+   "why": "같은 중앙 데이터 팀의 마케팅 데이터 엔지니어 공고는 5년 이상을 요구합니다.[2] 이 자리는 1년, 그것도 인턴 포함이라 문턱이 낮습니다.[1]",
+   "how_far": "BI 도구 관리 경험이 없어도 됩니다. 대신 우대사항 여덟 줄이 실제 기준이 될 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[25] 그래서 X 의 BI 자리처럼 로켓과 무관한 곳에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[26]",
+   "refs": [
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[27]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with SQL, including complex joins, window functions, and performance tuning",
+   "short": "조인·윈도우 함수·느린 쿼리 고치기까지 — 대시보드 밑의 SQL 을 직접 쓰고 고치는 수준.",
+   "why": "대시보드가 느리면 대개 그 밑의 쿼리가 느립니다. Tableau 성능 기록도 어느 쿼리에서 시간이 가는지부터 보여 줍니다.[19]",
+   "level": {
+    "basic": "JOIN(안·바깥) · GROUP BY · CASE · NULL 처리",
+    "work": "윈도우 함수(LAG·이동 평균·순위) · 여러 표 조인 순서 · 중복 행 원인 찾기",
+    "team": "실행 계획(EXPLAIN) 읽기 · 대시보드 필터가 만드는 쿼리 모양 이해 · 권한 표 조인(RLS) 성능"
+   },
+   "actually": {
+    "items": [
+     "**윈도우 함수** — 행을 줄이지 않고 옆 행·앞 행을 본다. 직전 주 대비·이동 평균이 대표적이다.[30]",
+     "**튜닝** — 실행 계획으로 어디서 전체 스캔·큰 정렬이 생기는지 본다.[33]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "주별 요청 수: 직전 주 대비·4주 이동 평균 (직접 돌린 출력)",
+     "body": "SQLite 로 돌렸습니다. 첫 주는 직전 주가 없어 NULL(None) 입니다.",
+     "lang": "sql",
+     "code": "SELECT dept, week, n,\n       n - LAG(n) OVER (PARTITION BY dept ORDER BY week) AS diff,\n       ROUND(AVG(n) OVER (PARTITION BY dept ORDER BY week\n             ROWS BETWEEN 3 PRECEDING AND CURRENT ROW), 1) AS avg4\nFROM req WHERE dept = 'ads' ORDER BY week;\n-- ('ads', 1, 10, None, 10.0)\n-- ('ads', 2, 14, 4, 12.0)\n-- ('ads', 3, 9, -5, 11.0)\n-- ('ads', 4, 17, 8, 12.5)\n-- ('ads', 5, 12, -5, 13.0)"
+    }
+   ],
+   "refs": [
+    19,
+    30,
+    33
+   ],
+   "study": [
+    "pg-window",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in data visualization and dashboard design: chart selection, UX, and storytelling with data",
+   "short": "차트 고르기·화면 흐름·숫자로 이야기하기 — 보는 사람이 3초 안에 요점을 잡게.",
+   "why": "업무 다섯째 줄('결정할 수 있는 통찰')을 해내는 기술입니다.[1]",
+   "actually": {
+    "items": [
+     "**차트 고르기** — 무엇을 보이고 싶은가(비교·추이·분포·구성)에 따라 그림이 정해진다.[23]",
+     "**덜어내기** — 격자선·테두리·불필요한 색을 빼고 강조할 한 곳에만 색을 쓴다.[24]",
+     "**이야기** — 제목을 '매출 추이'가 아니라 '3월 광고 매출이 12% 줄었다' 같은 결론으로.[24]"
+    ]
+   },
+   "refs": [
+    1,
+    23,
+    24
+   ],
+   "study": [
+    "swd",
+    "wilke"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Row-level security and data access controls",
+   "short": "권한 표로 사람마다 볼 수 있는 줄만 보이게 하는 줄 단위 보안과 접근 통제.",
+   "why": "업무 마지막 줄(RLS 기준 정하기)을 직접 만들 줄 알아야 한다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**권한 표 설계** — 사람 ↔ 역할 ↔ 권한을 나누거나, 사람에게 바로 권한을 다는 방식. '전체'는 NULL 로 적는 방식도 있다.[12][32]",
+     "**DB 에 맡기기** — DB 자체의 RLS 를 쓰면 실시간 연결에서만 동작한다.[31]",
+     "**전제** — 사용자 이름이 서로 겹치지 않고 SSO 로 맞춰져 있어야 한다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "권한 표 조인으로 줄 거르기 (직접 돌린 출력)",
+     "body": "Tableau 의 `USERNAME()` 자리에 :u 를 넣은 SQL 판입니다. region 이 NULL 이면 전체를 봅니다. 권한 표에 없는 사람은 아무것도 못 봅니다.",
+     "lang": "sql",
+     "code": "SELECT s.region, SUM(s.amount) FROM sales s JOIN ent e\n  ON e.username = :u AND (e.region = s.region OR e.region IS NULL)\nGROUP BY s.region;\n-- kim    [('US', 150)]\n-- lee    [('EU', 70), ('JP', 30)]\n-- boss   [('EU', 70), ('JP', 30), ('US', 150)]\n-- nobody []"
+    }
+   ],
+   "refs": [
+    1,
+    12,
+    31,
+    32
+   ],
+   "study": [
+    "tableau-rls"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Rapid dashboard development in one or more BI tools (Tableau, Looker, Power BI, Superset, or similar)",
+   "short": "Tableau·Looker·Power BI·Superset 중 하나로 대시보드를 빨리 만들어 본 경험.",
+   "why": "지금은 Tableau 지만 공고가 '지금은(currently)'이라고 적었고, 통합된 새 체계를 만들어 간다고 했습니다.[1] 도구 하나에 묶이지 않는 사람을 찾는 문장입니다. {추론}",
+   "how_far": "도구 하나를 깊게 + 다른 도구로 같은 대시보드를 옮겨 본 경험이면 이 줄과 업무 여섯째 줄(이관)을 같이 말할 수 있습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "tableau-perf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Platform administration fundamentals: SSO/SAML, APIs, and monitoring",
+   "short": "SSO/SAML·API·모니터링 같은 서버 운영 기본기.",
+   "why": "업무 첫 줄(SSO·업그레이드)과 셋째 줄(요청 처리)을 혼자 하려면 필요한 바닥입니다.[1]",
+   "actually": {
+    "items": [
+     "**SAML** — 서버와 로그인 서비스가 메타데이터·인증서를 주고받아 신뢰를 맺는다. REST API·tabcmd 는 SAML 로그인을 지원하지 않아 토큰을 따로 쓴다.[10]",
+     "**API** — Tableau REST API 를 감싼 파이썬 도구(TSC)로 사용자·권한·콘텐츠를 다룬다.[17]",
+     "**모니터링** — 노드마다 CPU·메모리·디스크, 뒤에서 도는 작업, 화면 로딩 시간을 차트로 보고 임계값 경고를 건다(Resource Monitoring Tool, Advanced Management 필요).[18]"
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    17,
+    18
+   ],
+   "study": [
+    "saml-doc",
+    "tsc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfort using AI tools to speed up analysis, development, and migrations",
+   "short": "AI 도구로 분석·개발·이관을 빠르게 하는 데 익숙할 것.",
+   "why": "회사가 Grok 을 만드는 곳이고, 공고가 Grok 팀 봇을 해결책 후보로 적었습니다.[1][3]",
+   "actually": {
+    "intro": "예입니다 {추론}.",
+    "items": [
+     "옛 대시보드의 계산식을 SQL·dbt 정의로 옮겨 적는 초안을 AI 로 만들고 사람이 숫자를 대조한다.",
+     "반복 요청 처리 스크립트(TSC)의 초안 작성.",
+     "보고서 목록에 설명·주인·용도를 채우는 일."
+    ]
+   },
+   "how_far": "AI 가 쓴 쿼리·계산이 **원래 숫자와 같은지 확인하는 습관**이 핵심입니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Data modeling and warehouse concepts (star schemas, semantic layers) on platforms such as BigQuery, Snowflake, or Databricks",
+   "short": "스타 스키마·시맨틱 레이어 같은 데이터 웨어하우스 설계 개념(BigQuery·Snowflake·Databricks).",
+   "why": "대시보드가 빠르고 숫자가 일치하려면 밑의 표가 잘 짜여 있어야 합니다. 같은 팀은 작은 중앙 데이터 팀이 회사 전체의 결정을 돕는 구조입니다.[2]",
+   "actually": {
+    "items": [
+     "**스타 스키마** — 측정값을 담은 사실 표 하나를 기준 표(날짜·사용자·지역)가 둘러싼다. 설계 순서는 업무 고르기 → 한 줄이 무엇인지(그레인) 정하기 → 기준 → 측정값.[21]",
+     "**시맨틱 레이어** — '활성 사용자'·'매출' 같은 지표 정의를 한곳(YAML)에 적고 모든 도구가 그걸 불러 쓰게 한다. dbt 에서는 MetricFlow 가 이를 SQL 로 바꾼다.[22]"
+    ]
+   },
+   "refs": [
+    2,
+    21,
+    22
+   ],
+   "study": [
+    "kimball",
+    "dbt-metricflow"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Python or JavaScript for data prep, automation, or custom visuals",
+   "short": "데이터 준비·자동화·직접 만든 차트에 파이썬이나 자바스크립트를 쓸 줄 알 것.",
+   "why": "관리 자동화(TSC 는 파이썬)와 BI 도구가 못 그리는 그림을 만드는 데 씁니다.[17]",
+   "actually": {
+    "items": [
+     "**자동화** — 권한·소유자 변경·목록 뽑기 스크립트.[17]",
+     "**데이터 준비** — 대시보드에 넣기 전 정리·집계. {추론}",
+     "**직접 그린 차트** — BI 도구에 없는 그림을 자바스크립트로 만들어 붙인다. {추론}"
+    ]
+   },
+   "refs": [
+    17
+   ],
+   "study": [
+    "tsc"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "남의 질문에 답하고 고쳐 주는 일이 즐거운 사람",
+   "SQL 로 숫자를 뽑아 한 장의 그림으로 정리하는 걸 좋아하는 사람",
+   "반복 요청을 스크립트로 없애고 싶은 사람",
+   "'이 보고서 아직 쓰나요?'를 묻고 치우는 정리를 즐기는 사람"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][25]",
+   "관리자가 한 명뿐이라 장애·업그레이드 때 대신할 사람이 없다[1]",
+   "운영(요청 처리)과 개발(대시보드)이 한 자리에 섞여 개발 시간이 잘게 끊긴다 {추론}",
+   "지금 도구(Tableau)가 바뀔 수 있다고 공고가 스스로 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "Tableau Server 를 큰 판 하나 올려야 합니다. 언제, 어떻게, 누구에게 무엇을 알리나요?",
+   "a": "업그레이드 방식 두 가지와 사전 점검·공지.[6][7]"
+  },
+  {
+   "q": "지역 담당자는 자기 지역만, 임원은 전부 보게 하려면 데이터를 어떻게 짜나요? 워크북에 묶어 올리면 왜 안 되나요?",
+   "a": "권한 표·USERNAME() 필터·데이터 원본 분리.[12]"
+  },
+  {
+   "q": "대시보드가 20초 걸립니다. 무엇부터 보나요?",
+   "a": "성능 기록과 쿼리 실행 계획.[19][33]"
+  },
+  {
+   "q": "보고서가 3,000개 있습니다. 무엇을 옮기고 무엇을 없앨지 어떻게 정하나요?",
+   "a": "오래된 콘텐츠 관리 화면과 주인과의 결정.[13][14]"
+  },
+  {
+   "q": "이 요청은 대시보드보다 팀 봇이 낫다고 판단하는 기준은요? 봇이 틀린 숫자를 말하면요?",
+   "a": "사용 빈도·질문 형태, 지표 정의(시맨틱 레이어).[5][22]"
+  },
+  {
+   "q": "직전 주 대비 증감과 4주 이동 평균을 한 쿼리로 써 보세요.",
+   "a": "윈도우 함수 LAG·AVG OVER.[30]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "SpaceXSI · X 의 BI 플랫폼 단독 관리자 · 사이트 12개·사용자 약 700명 · 급여 범위·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Data Engineer, Marketing",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946048002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "SpaceXSI 의 작은 중앙 Data 팀 · 경력 5년 · SQL·Python · $220,000~$275,000"
+  },
+  {
+   "n": 3,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 4,
+   "title": "xAI · Grok Business and Grok Enterprise",
+   "url": "https://x.ai/news/grok-business",
+   "kind": "company",
+   "date": "2025-12-30",
+   "note": "회사용 Grok — 팀 공간"
+  },
+  {
+   "n": 5,
+   "title": "Grok Business / Enterprise 문서 · Connector management",
+   "url": "https://docs.x.ai/grok/connector-management",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "관리자가 커넥터(카탈로그·사용자 MCP 서버)를 먼저 등록"
+  },
+  {
+   "n": 6,
+   "title": "Tableau Server 도움말 · Upgrade Tableau Server Overview",
+   "url": "https://help.tableau.com/current/server/en-us/upgrade.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 7,
+   "title": "Tableau Blueprint · Upgrades",
+   "url": "https://help.tableau.com/current/blueprint/en-us/bp_upgrades.htm",
+   "kind": "reference",
+   "note": "사용자 수 세기·백업·시험 서버·로그인 메시지로 멈춤 알리기"
+  },
+  {
+   "n": 8,
+   "title": "Tableau Server 도움말 · Sites Overview",
+   "url": "https://help.tableau.com/current/server/en-us/sites_intro.htm",
+   "kind": "reference",
+   "note": "서버 관리자·사이트 관리자 역할, 사이트 관리자 권한 제한"
+  },
+  {
+   "n": 9,
+   "title": "Tableau 도움말 · Permissions, Site Roles, and Licenses",
+   "url": "https://help.tableau.com/current/server/en-us/permission_license_siterole.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Tableau Server 도움말 · Configure Server-Wide SAML",
+   "url": "https://help.tableau.com/current/server/en-us/config_saml.htm",
+   "kind": "reference",
+   "note": "SHA-1 기본 거부 · REST API·tabcmd 는 SAML SSO 미지원"
+  },
+  {
+   "n": 11,
+   "title": "Tableau Server 도움말 · Database Drivers",
+   "url": "https://help.tableau.com/current/server/en-us/dbdriver.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Tableau Server 도움말 · RLS Best Practices for Data Sources and Workbooks",
+   "url": "https://help.tableau.com/current/server/en-us/rls_bestpractices.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Tableau Server 도움말 · Stale Content (관리 화면)",
+   "url": "https://help.tableau.com/current/server/en-us/adminview-stale-content.htm",
+   "kind": "reference",
+   "note": "한 번에 1,000개까지 꼬리표"
+  },
+  {
+   "n": 14,
+   "title": "Tableau Blueprint · Resource management",
+   "url": "https://help.tableau.com/current/blueprint/en-us/bp_resource_management.htm",
+   "kind": "reference",
+   "note": "오래된 콘텐츠는 1년에 2~4번 정리"
+  },
+  {
+   "n": 15,
+   "title": "Tableau Server 도움말 · About Tableau Content Migration Tool",
+   "url": "https://help.tableau.com/current/server/en-us/cmt-intro.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Tableau Blueprint · Data and Content Governance",
+   "url": "https://help.tableau.com/current/blueprint/en-us/bp_data_and_content_governance.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Tableau Server Client (Python) · Get Started",
+   "url": "https://tableau.github.io/server-client-python/docs",
+   "kind": "reference",
+   "note": "REST API 를 감싼 파이썬 도구"
+  },
+  {
+   "n": 18,
+   "title": "Tableau Server 도움말 · About Tableau Resource Monitoring Tool",
+   "url": "https://help.tableau.com/current/server/en-us/rmt-intro.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Tableau 도움말 · Record and Analyze Workbook Performance",
+   "url": "https://help.tableau.com/current/pro/desktop/en-us/perf_record_create_desktop.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Tableau 도움말 · Workbook Optimizer",
+   "url": "https://help.tableau.com/current/pro/desktop/en-us/wbo_overview.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Dimensional modeling",
+   "url": "https://en.wikipedia.org/wiki/Dimensional_modeling",
+   "kind": "reference",
+   "note": "Kimball 네 단계 설계"
+  },
+  {
+   "n": 22,
+   "title": "dbt 문서 · About MetricFlow",
+   "url": "https://docs.getdbt.com/docs/build/about-metricflow",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Claus O. Wilke · Fundamentals of Data Visualization (O'Reilly, 2019)",
+   "url": "https://oreilly.com/library/view/fundamentals-of-data/9781492031079",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+   "url": "https://oreilly.com/library/view/storytelling-with-data/9781119002253",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 26,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 28,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 29,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 30,
+   "title": "PostgreSQL 문서 · Window Functions (tutorial)",
+   "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Tableau Server 도움말 · Row-Level Security in the Database",
+   "url": "https://help.tableau.com/current/server-linux/en-us/rls_datasource.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Tableau 백서 · Best Practices for Row Level Security with Entitlements Tables",
+   "url": "https://tableau.com/sites/default/files/whitepapers/tableau-rls-entitlement-tables_0.pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "PostgreSQL 문서 · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "X 의 BI 팀이 쓴 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 이 공고·같은 중앙 데이터 팀 공고·Grok 회사용 문서이고, 서버 운영·보안·이관의 구체적 방법은 Tableau 공식 문서로 \"보통 이렇게 한다\"를 보였습니다. X 가 이 방법을 그대로 쓰는지는 공개되지 않았습니다. Greenhouse API 는 이 회차에 직접 조회하지 못해 수집해 둔 공고 원문 기준입니다.",
+ "resources": [
+  {
+   "id": "trailhead-admin",
+   "title": "Tableau Server for Admins and End Users",
+   "by": "Salesforce Trailhead",
+   "kind": "course",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/tableau-server-for-admins-and-end-users",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "서버 관리자가 맡는 일(설치·사용자·사이트·모니터링)을 짧은 단원으로. 업무 첫 줄·둘째 줄의 전체 그림."
+  },
+  {
+   "id": "tableau-admin-ko",
+   "title": "Tableau Server 관리자 도움말 (Server Administrator Overview)",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/server/en-us/admin.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업그레이드·사이트·라이선스·드라이버·SAML 이 다 여기 있다. 업무 1~3 을 할 때 옆에 펴 두는 설명서."
+  },
+  {
+   "id": "tableau-blueprint",
+   "title": "Tableau Blueprint",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/blueprint/en-us/bp_governance_in_tableau.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "운영 규칙(관리 범위·업그레이드 공지·오래된 콘텐츠 정리·인증 데이터 원본)을 정하는 지침. 업무 4·6·8 의 바탕."
+  },
+  {
+   "id": "tableau-cmt",
+   "title": "About Tableau Content Migration Tool",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/server/en-us/cmt-intro.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사이트 사이 옮기기에서 무엇이 옮겨지고 무엇이 안 되나. 업무 여섯째 줄(이관)의 실제 제약."
+  },
+  {
+   "id": "tableau-rls",
+   "title": "RLS Best Practices for Data Sources and Workbooks",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/server/en-us/rls_bestpractices.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "권한 표 설계와 USERNAME() 필터, 데이터 원본을 따로 올려야 하는 이유. 업무 8·우대 3."
+  },
+  {
+   "id": "saml-doc",
+   "title": "Configure Server-Wide SAML",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/server/en-us/config_saml.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SSO 를 실제로 거는 순서와 제약. 업무 첫 줄과 우대 다섯째 줄."
+  },
+  {
+   "id": "tsc",
+   "title": "Tableau Server Client (Python)",
+   "by": "Tableau · GitHub",
+   "kind": "doc",
+   "url": "https://tableau.github.io/server-client-python/docs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "권한·소유자 변경·목록 뽑기를 스크립트로. 주 12건 요청을 줄이는 도구."
+  },
+  {
+   "id": "tableau-perf",
+   "title": "Record and Analyze Workbook Performance",
+   "by": "Tableau 공식 문서",
+   "kind": "doc",
+   "url": "https://help.tableau.com/current/pro/desktop/en-us/perf_record_create_desktop.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "느린 대시보드에서 시간이 어디로 가는지 재는 법. 빠른 대시보드 만들기(업무 5)의 짝."
+  },
+  {
+   "id": "pg-window",
+   "title": "Window Functions (PostgreSQL tutorial)",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 첫 줄의 윈도우 함수를 가장 짧게. 예제를 그대로 따라 쳐 본다."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "CASE·윈도우 함수로 한 번에 처리하기, 성능을 생각한 SQL. 우대 첫 줄."
+  },
+  {
+   "id": "kimball",
+   "title": "The Data Warehouse Toolkit (3판)",
+   "by": "Ralph Kimball · Margy Ross · Wiley · 2013",
+   "kind": "book",
+   "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "스타 스키마·그레인의 원전. 앞 몇 장만 읽어도 우대 일곱째 줄을 말할 수 있다."
+  },
+  {
+   "id": "dbt-metricflow",
+   "title": "About MetricFlow (dbt Semantic Layer)",
+   "by": "dbt 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.getdbt.com/docs/build/about-metricflow",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "지표 정의를 한곳에 모으는 시맨틱 레이어가 실제로 어떻게 생겼나. 우대 7과 업무 7(봇이 맞는 숫자를 답하게)."
+  },
+  {
+   "id": "wilke",
+   "title": "Fundamentals of Data Visualization",
+   "by": "Claus O. Wilke · O'Reilly · 2019",
+   "kind": "book",
+   "url": "https://oreilly.com/library/view/fundamentals-of-data/9781492031079",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "좋은 그림·나쁜 그림 예가 많다. 차트 고르기와 색 쓰기 — 우대 둘째 줄."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "url": "https://oreilly.com/library/view/storytelling-with-data/9781119002253",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "덜어내기·강조·결론을 제목으로 — 업무 다섯째 줄의 '결정할 수 있는 통찰'을 만드는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "SQL 과 차트 기본기",
+   "time": "2~3주",
+   "goal": "윈도우 함수로 추이를 뽑고, 그 숫자에 맞는 차트를 골라 결론을 제목으로 쓸 수 있다.",
+   "resources": [
+    "pg-window",
+    "sql-levelup",
+    "wilke",
+    "swd"
+   ],
+   "task": "가상 앱 사용 로그(사용자 1,000명·90일)를 만들어 일별 활성 사용자·7일 이동 평균·직전 주 대비를 SQL 로 뽑고, 대시보드 한 장(그림 3개 이하)으로 만든다."
+  },
+  {
+   "title": "BI 도구로 빨리 만들기",
+   "time": "2주",
+   "goal": "BI 도구 하나로 하루 안에 쓸 만한 대시보드를 만들고 느린 곳을 잰다.",
+   "resources": [
+    "tableau-perf",
+    "kimball"
+   ],
+   "task": "1단계 데이터를 사실 표 1개 + 기준 표 3개(날짜·사용자·지역)로 다시 짜고, Tableau Public 이나 Superset 으로 같은 대시보드를 만든 뒤 성능 기록으로 가장 느린 쿼리 하나를 고친다."
+  },
+  {
+   "title": "서버 운영 흉내 내기",
+   "time": "2~3주",
+   "goal": "사이트·역할·SSO·업그레이드·공지를 순서대로 설명하고 스크립트로 반복 요청을 처리한다.",
+   "resources": [
+    "trailhead-admin",
+    "tableau-admin-ko",
+    "saml-doc",
+    "tsc",
+    "tableau-blueprint"
+   ],
+   "task": "Trailhead 모듈을 끝내고, 가상의 사이트 12개·사용자 700명 표(CSV)로 '안 쓰는 Creator 라이선스 찾기'·'퇴사자 소유 콘텐츠 목록' 스크립트를 만든다. 업그레이드 공지문(미리·진행·끝) 세 통을 써 본다."
+  },
+  {
+   "title": "보안과 정리",
+   "time": "1~2주",
+   "goal": "권한 표로 줄 단위 보안을 만들고, 보고서 목록을 옮김·검토·없앰으로 나눈다.",
+   "resources": [
+    "tableau-rls",
+    "tableau-cmt",
+    "dbt-metricflow"
+   ],
+   "task": "2단계 데이터에 권한 표를 붙여 사람마다 다른 지역만 보이게 하고, 가상 보고서 50개 목록에 사용량 규칙을 걸어 이관 계획표를 만든다. 지표 3개를 YAML 로 정의해 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $100,000~$198,000** — 주식·보너스는 따로, 수준에 따라 두 배 가까이 갈린다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$100,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$198,000",
+    "amount": 27225,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 중앙 데이터 팀 Data Engineer, Marketing",
+    "value": "$220,000~$275,000",
+    "amount": 30250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상, 샌프란시스코. 막대는 하한 [2]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 경력 1년(인턴 포함)부터 받는 자리라 하한 쪽에서 시작할 가능성이 크다 {추론}. SpaceX 투자설명서류에 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [29], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [28]. X 의 BI 자리가 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
