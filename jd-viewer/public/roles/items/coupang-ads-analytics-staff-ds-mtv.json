@@ -1,0 +1,1328 @@
+{
+ "id": "coupang-ads-analytics-staff-ds-mtv",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff 데이터 사이언티스트 (광고 분석)",
+ "team": "Coupang Ads · Ads Product Analytics",
+ "jobs": [
+  "ats-greenhouse:coupang:7901538"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 광고(검색·디스플레이·브랜드·동영상)의 **매출을 숫자로 키우는 분석 자리**입니다 — 경매·가격 규칙을 바꾸면 매출이 어떻게 변할지 시뮬레이션하고, 노출·매출을 예측하고, A/B 실험을 설계·판정합니다.[1]",
+  "env": "동시에 수백 개 실험이 도는 쿠팡 실험 플랫폼[6]과 Hive·Presto·Airflow 데이터 바닥[1] 위에서, 제품·영업·재무 팀과 일합니다.",
+  "oneline": "모델을 만드는 사람보다 **실험과 통계로 광고 사업의 결정을 내리게 하는** Staff 데이터 사이언티스트."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "As a Staff Data Scientist at Coupang Ads, you will be responsible for :",
+   "short": "아래 다섯 줄(수익 모델·지표·예측·A/B·실험 요약)이 이 자리가 맡는 일의 전부라는 머리말.",
+   "why": "Ads Product Analytics 팀은 쿠팡 광고 매출을 키우고 광고 사업 전체의 제품 전략을 돕는다고 소개했습니다.[1] 다섯 업무는 모두 '숫자로 광고 사업의 결정을 돕는다'는 한 가지로 모입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**수익 모델** — 경매·가격 규칙 시뮬레이션.[1]",
+     "**지표** — 광고 상품 KPI.[1]",
+     "**예측** — 인벤토리·매출.[1]",
+     "**실험** — A/B 설계·분석.[1]",
+     "**이야기** — 실험 요약 보고.[1]"
+    ]
+   },
+   "how_far": "Staff 직급이라 다섯 가지를 고루 하면서, 무엇을 먼저 할지 스스로 정하는 것이 기대됩니다.[31] {추론}",
+   "refs": [
+    1,
+    31
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Product and Monetization strategy: develop and test various auction and monetization models. Provide simulations of the possible impact of changes to be introduced on revenue",
+   "short": "경매 규칙·가격 정책을 바꾸면 광고 매출이 얼마나 변할지 미리 계산해 보고, 실험으로 확인하는 일.",
+   "why": "쿠팡 광고는 판매자가 클릭당 입찰가나 목표 광고수익률(ROAS)·예산을 정하면 알고리즘이 노출을 정하는 구조로 소개됐습니다.[11][12] 이런 경매에서는 최저 입찰가·순위 공식 같은 규칙 하나가 회사 매출과 광고주 성과를 동시에 바꿉니다.[13][15] 그래서 공고는 '바꾸기 전에 매출 영향을 시뮬레이션하라'고 적었습니다.[1]",
+   "actually": {
+    "intro": "쿠팡이 어떤 경매 규칙을 쓰는지는 공개되지 않았습니다. 검색 광고 경매의 공개 연구로 보면 보통 이런 일입니다.",
+    "items": [
+     "**순위 공식** — 입찰가만이 아니라 '입찰가 × 예측 클릭률'처럼 품질을 곱해 줄 세운다. 공식을 바꾸면 누가 어느 자리에 서는지가 바뀐다.[13][14]",
+     "**가격 규칙** — 일반화 2차 가격 경매(GSP)에서는 이긴 사람이 자기 입찰가가 아니라 '바로 아래 사람을 겨우 이기는 값'을 낸다.[13]",
+     "**최저 입찰가(reserve price)** — 야후는 이론으로 정한 최저가를 실제 경매에 넣는 현장 실험을 했고 매출이 크게 올랐다고 보고했다.[15]",
+     "**시뮬레이션** — 지난 경매 로그(입찰가·예측 클릭률)를 그대로 두고 규칙만 바꿔 다시 돌려 '이랬다면 얼마'를 계산한다. 광고주가 입찰을 바꾸는 반응은 이 계산에 안 들어가므로 실험으로 다시 확인한다 {추론}.",
+     "**광고 상품·지면** — 검색·디스플레이·브랜드·동영상 광고마다 따로 수익 모델이 있다 — 이 팀이 맡는 범위다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "최저 입찰가를 올리면 매출이 늘까? (직접 돌린 출력)",
+     "body": "광고 넷, 자리 둘인 GSP 경매입니다. 최저가 500원까지는 매출이 거의 그대로이고, 800원으로 올리면 입찰가 700원인 B가 빠져 매출이 오히려 크게 줄어듭니다. '올리면 오른다'가 아니라 **로그로 돌려 봐야 아는** 이유입니다.[13][15]",
+     "lang": "python",
+     "code": "bids = [(\"A\", 900, 0.030), (\"B\", 700, 0.050), (\"C\", 400, 0.040), (\"D\", 150, 0.020)]  # (광고, 클릭당 입찰가 원, 예측 CTR)\n\ndef run(reserve, slots=2):\n    ok = sorted([b for b in bids if b[1] >= reserve], key=lambda b: -b[1] * b[2])  # 순위 = 입찰가 × CTR\n    rev = 0\n    for i, (name, bid, ctr) in enumerate(ok[:slots]):\n        nxt = ok[i + 1] if i + 1 < len(ok) else None\n        price = max(reserve, nxt[1] * nxt[2] / ctr) if nxt else reserve  # 바로 아래를 겨우 이기는 값\n        rev += price * ctr * 1000  # 노출 1천 번당 기대 수익(원)\n    return round(rev)\n\nfor r in (100, 300, 500, 800):\n    print(f\"최저 입찰가 {r}원 -> 노출 1천 번당 {run(r):,}원\")\n# 최저 입찰가 100원 -> 노출 1천 번당 43,000원\n# 최저 입찰가 300원 -> 노출 1천 번당 43,000원\n# 최저 입찰가 500원 -> 노출 1천 번당 42,000원\n# 최저 입찰가 800원 -> 노출 1천 번당 24,000원"
+    }
+   ],
+   "how_far": "규칙을 최종 결정하는 것은 제품·사업 쪽이고, 경매를 실제로 돌리는 코드는 광고 엔지니어링 팀이 만듭니다 {추론}. 이 자리는 **선택지마다 매출·광고주 성과가 어떻게 바뀌는지 숫자로 비교해 결정을 돕는** 쪽입니다.[1] 최소선: 경매 로그로 규칙 변경의 매출 영향을 계산하고, 그 계산이 놓친 것(광고주 반응)을 설명할 수 있는 것.",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "eos-gsp",
+    "varian-pos",
+    "ostrovsky-reserve"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Metrics: deliver a set of Key Performance Indicators, used for reporting on product adoption, usage, performance, and churn. Provide visibility into the effectiveness of the group’s monetization efforts",
+   "short": "광고 상품을 몇 명이 쓰고·얼마나 쓰고·얼마나 떠나는지 재는 지표를 정하고 보고하는 일.",
+   "why": "광고 조직은 판매자에게 광고 상품을 파는 사업이라, 상품마다 '쓰기 시작했나(채택)·얼마나 쓰나(사용)·효과가 있나(성과)·그만뒀나(이탈)'가 매출의 바탕입니다.[1] 같은 Ads Analytics 조직의 다른 공고도 KPI 분석을 팀 일의 첫머리에 적었습니다.[3][4] 쿠팡 경영진은 광고가 아직 규모 초기라고 말했습니다 — 그래서 '수익화 노력이 효과가 있나'를 보여 줄 지표가 필요합니다.[10]",
+   "actually": {
+    "intro": "광고 상품 지표를 보통 이렇게 나눕니다 {추론}.",
+    "items": [
+     "**채택** — 이번 달 처음 광고비를 쓴 판매자 수, 새 광고 상품을 켠 비율.",
+     "**사용** — 광고주당 광고비, 켜 둔 캠페인 수, 예산 소진율.",
+     "**성과** — 광고주 쪽은 클릭률·전환율·ROAS, 쿠팡 쪽은 노출 1천 번당 수익.[11]",
+     "**이탈** — 지난달 썼는데 이번 달 안 쓴 광고주 비율. 처음 쓴 달로 묶은 코호트(같은 시기에 시작한 무리)로 보면 상품이 바뀐 효과가 보인다.",
+     "**정의 고정** — 같은 '활성 광고주'를 팀마다 다르게 세지 않게 정의를 문서와 계산 코드 한 곳에 둔다. 쿠팡 실험 플랫폼도 지표를 설정으로 정의하는 엔진을 만들었다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광고주 코호트 유지율 (sqlite 로 직접 돌린 출력)",
+     "body": "1월에 시작한 광고주 3명 중 2월에 2명(0.67), 3월에 1명(0.33)이 남았습니다. 윈도우 함수 FIRST_VALUE로 첫 달 인원을 나눕니다.",
+     "lang": "sql",
+     "code": "WITH first AS (            -- 광고주마다 처음 돈을 쓴 달 = 코호트\n  SELECT advertiser, MIN(month) AS cohort FROM spend GROUP BY advertiser\n), act AS (\n  SELECT f.cohort,\n         CAST(substr(s.month,6,2) AS INT) - CAST(substr(f.cohort,6,2) AS INT) AS m,\n         s.advertiser\n  FROM spend s JOIN first f USING (advertiser)\n)\nSELECT cohort, m, COUNT(DISTINCT advertiser) AS active,\n       ROUND(1.0 * COUNT(DISTINCT advertiser) /\n             FIRST_VALUE(COUNT(DISTINCT advertiser)) OVER (PARTITION BY cohort ORDER BY m), 2) AS kept\nFROM act GROUP BY cohort, m ORDER BY cohort, m;\n-- 2026-01|0|3|1.0\n-- 2026-01|1|2|0.67\n-- 2026-01|2|1|0.33\n-- 2026-02|0|2|1.0\n-- 2026-02|1|1|0.5"
+    }
+   ],
+   "how_far": "지표 목록을 혼자 정하는 것이 아니라 제품·영업과 '무엇이 성공인가'를 합의하고, **정의·계산·대시보드까지 끝내는 것**이 이 자리입니다.[1] 최소선: 이탈을 정확히 정의하고(며칠 안 쓰면 이탈인가) 코호트 표를 SQL로 직접 만드는 것.",
+   "refs": [
+    1,
+    3,
+    4,
+    8,
+    10,
+    11
+   ],
+   "study": [
+    "kohavi-ab",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Forecasting: design and maintain inventory and revenue forecasting models as a critical component of the revenue optimization process.",
+   "short": "앞으로 팔 수 있는 광고 자리(노출량)와 광고 매출을 예측해 매출 계획과 가격 결정에 쓰는 일.",
+   "why": "광고는 팔 수 있는 자리(인벤토리) 위에서만 팔립니다. 노출이 얼마나 생길지 알아야 브랜드 광고처럼 '미리 약속하고 파는' 상품의 양과 값을 정할 수 있고, 매출 목표도 세웁니다.[1] 공고는 이 예측을 '매출 최적화 과정의 핵심 부품'이라고 불렀습니다.[1]",
+   "actually": {
+    "intro": "쿠팡의 예측 모델 구조는 공개되지 않았습니다. 시계열 예측의 공개 자료로 보면 보통 이렇습니다.",
+    "items": [
+     "**패턴 나누기** — 노출·매출을 추세 + 요일·연중 계절성 + 휴일·행사 효과로 나눈다.[16][17]",
+     "**기준선부터** — '지난주 같은 요일' 같은 단순한 예측을 먼저 만들고, 새 모델이 그보다 나아야만 쓴다.[17]",
+     "**행사** — 큰 할인 행사·명절 같은 날은 따로 표시해 효과를 따로 배운다.[16]",
+     "**예측 구간** — 숫자 하나가 아니라 '이 범위 안일 확률 80%'를 같이 낸다. 미리 파는 광고는 아래쪽 값이 중요하다 {추론}.",
+     "**재무 예측 돕기** — 판매 패턴(카테고리·광고주군별 추세)을 쪼개 재무팀의 분기 매출 예측에 넣는다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기준선끼리 비교 — 마지막 1주 예측 오차 (직접 돌린 출력)",
+     "body": "주말에 30% 느는 가상 노출 8주로, 앞 7주를 보고 마지막 주를 맞혀 봅니다. 평균 하나로 찍으면 오차(MAPE) 9.8%, 요일을 반영하면 4.7%, 추세까지 더하면 3.8%입니다 — 복잡한 모델은 이 숫자를 이겨야 합니다.[17]",
+     "lang": "python",
+     "code": "import math, random\nrandom.seed(7)\n# 가상 광고 지면 일별 노출(백만): 주말에 늘고 조금씩 커진다, 8주\ndays = [round((10 + 0.05 * d) * (1.3 if d % 7 in (5, 6) else 1.0) + random.gauss(0, 0.3), 2) for d in range(56)]\ntrain, test = days[:49], days[49:]\n\ndef mape(f):\n    return round(sum(abs(a - b) / a for a, b in zip(test, f)) / len(test) * 100, 1)\n\nmean_f = [sum(train) / len(train)] * 7          # 평균 하나로\nsnaive = train[-7:]                              # 지난주 같은 요일\ngrowth = (sum(train[-7:]) - sum(train[-14:-7])) / 7   # 주간 증가분을 하루 평균으로\nsnaive_drift = [x + growth for x in train[-7:]]\n\nprint(\"평균\", mape(mean_f), \"%\")\nprint(\"지난주 같은 요일\", mape(snaive), \"%\")\nprint(\"지난주 같은 요일 + 추세\", mape(snaive_drift), \"%\")\n# 평균 9.8 %\n# 지난주 같은 요일 4.7 %\n# 지난주 같은 요일 + 추세 3.8 %"
+    }
+   ],
+   "how_far": "'design and maintain'이라 만들고 끝이 아니라 **매주 실제와 비교해 틀린 이유를 찾고 고치는 것**까지입니다.[1] 최소선: 기준선 대비 개선을 숫자로 보이고, 행사·계절성을 어떻게 다뤘는지 설명할 수 있는 것.",
+   "refs": [
+    1,
+    16,
+    17
+   ],
+   "study": [
+    "fpp3",
+    "prophet"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist with analyzing sales patterns to identify trends and aid financial forecasting",
+   "short": "광고 매출이 어느 광고주·카테고리에서 늘고 주는지 쪼개 재무팀의 매출 전망을 돕는 일.",
+   "why": "같은 줄의 앞 문장(예측 모델)이 '얼마'를 낸다면 이 문장은 '왜 그렇게 움직이나'입니다.[1] 쿠팡은 상장사라 분기마다 실적을 발표하고, 경영진은 광고를 아직 규모 초기 사업이라고 말했습니다 — 광고 매출 전망은 회사 전체 전망의 한 부분입니다.[10]",
+   "actually": {
+    "items": [
+     "**쪼개기** — 매출 변화 = 활성 광고주 수 × 광고주당 광고비로 나누고, 다시 카테고리·광고 상품별로 나눈다 {추론}.",
+     "**추세와 일회성 가르기** — 할인 행사·명절처럼 한 번 튄 것과 계속 오르는 추세를 따로 본다.[17]",
+     "**재무 전망에 넣기** — 분석가의 숫자는 '도움(assist·aid)'이고 전망의 최종 책임은 재무팀이다.[1]"
+    ]
+   },
+   "how_far": "'Assist'가 붙은 보조 업무입니다.[1] 최소선: 매출 변화를 두세 요인으로 분해한 표를 만들고 각 요인이 얼마나 기여했는지 말할 수 있는 것 {추론}.",
+   "refs": [
+    1,
+    10,
+    17
+   ],
+   "study": [
+    "fpp3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "A/B Testing: design, conduct, analyze and uncover insights from A/B tests to inform and prioritize product iterations. Do this with statistical rigor and perform cohort studies to answer “why?” on test result drivers",
+   "short": "A/B 실험을 설계·분석해 어떤 기능을 먼저 낼지 정하고, 결과가 왜 그렇게 나왔는지 쪼개 보는 일.",
+   "why": "쿠팡은 2014년부터 자체 실험 플랫폼을 만들어 왔고[8], 2022년 발표에서 동시에 약 800개의 실험이 돈다고 밝혔습니다.[6] 같은 발표는 실험 단계 중 '설계'를 가장 중요하다고 꼽았습니다.[6][7] 광고 조직도 KPI와 A/B·다변량 실험 분석을 팀의 일로 소개합니다.[1]",
+   "actually": {
+    "intro": "쿠팡 실험의 흐름은 발표 자료로, 통계 방법은 공개 연구로 봅니다.",
+    "items": [
+     "**설계** — 주 지표·가드레일(나빠지면 안 되는 지표)·표본 크기·기간을 먼저 정한다. 쿠팡은 설계 관문 → 무작위 배정·기록 → 경보 → 셀프 분석 → 출시 검토 순으로 돈다.[7]",
+     "**나눌 단위** — 광고는 판매자(광고주)·쇼핑객·검색어 중 무엇으로 나누느냐가 결과를 바꾼다. 같은 경매에서 두 군이 경쟁하면 서로 영향을 준다 {추론}.",
+     "**분산 줄이기** — 광고비처럼 사람마다 크게 다른 지표는 실험 전 값으로 보정(CUPED)하면 같은 표본으로 더 작은 차이를 잡는다.[19]",
+     "**비율 지표** — 클릭률처럼 '클릭 ÷ 노출'을 사용자 단위로 나눈 실험에서 그냥 분산을 쓰면 틀린다 — 델타 방법을 쓴다.[20]",
+     "**믿기 전에 점검** — 두 군 인원 비율이 설계와 다르면(SRM) 결과를 버린다.[21]",
+     "**'왜?' 코호트** — 효과를 신규·기존 광고주, 카테고리, 광고비 규모별로 쪼개 어디서 났는지 찾는다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실험 전 광고비로 보정하면 (직접 돌린 출력)",
+     "body": "광고주 2천 명씩, 처치군이 3% 더 쓰게 만든 가상 데이터입니다. 그냥 비교하면 차이가 −2.97(표준오차 2.24)로 방향조차 틀리지만, 실험 전 4주 광고비로 보정하면 +2.15(표준오차 0.29)로 또렷해집니다.[19]",
+     "lang": "python",
+     "code": "import random, statistics as st\nrandom.seed(1)\n# 광고주 4,000명, 실험 전 4주 광고비(pre)와 실험 기간 광고비(post, 만원). 처치군은 3% 더 쓴다\nn = 2000\ndef group(lift):\n    rows = []\n    for _ in range(n):\n        pre = random.lognormvariate(4, 0.8)\n        post = pre * random.uniform(0.85, 1.15) * (1 + lift)\n        rows.append((pre, post))\n    return rows\na, b = group(0.0), group(0.03)\n\ndef diff_and_se(ya, yb):\n    d = st.mean(yb) - st.mean(ya)\n    se = (st.variance(ya) / len(ya) + st.variance(yb) / len(yb)) ** 0.5\n    return round(d, 2), round(se, 2), round(d / se, 2)\n\n# 그냥 비교\nprint(\"그냥\", diff_and_se([p for _, p in a], [p for _, p in b]))\n# CUPED: post - theta * (pre - mean(pre))\nallr = a + b\npre_all = [x for x, _ in allr]; post_all = [y for _, y in allr]\ntheta = st.covariance(pre_all, post_all) / st.variance(pre_all)\nm = st.mean(pre_all)\nadj = lambda g: [y - theta * (x - m) for x, y in g]\nprint(\"CUPED\", diff_and_se(adj(a), adj(b)))\n# 그냥 (-2.97, 2.24, -1.32)\n# CUPED (2.15, 0.29, 7.36)"
+    }
+   ],
+   "how_far": "실험 도구(배정·지표 계산)는 쿠팡 실험 플랫폼이 제공합니다.[6][8] 이 자리는 **무엇을 어떻게 실험할지 정하고, 결과를 믿어도 되는지 판정하고, 원인을 쪼개는 것**입니다.[1] 최소선: 표본 크기 계산·SRM 점검·분산 보정을 손으로 할 수 있는 것.",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "kohavi-ab",
+    "stg222",
+    "cuped",
+    "delta-method",
+    "srm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Tell a Concise Story: At completion of Tests, build timely, compelling, fact-based test recaps that strongly communicate the business ‘story’ behind the data and test outcomes.",
+   "short": "실험이 끝나면 숫자를 늘어놓지 않고 '그래서 무엇을 하자'가 보이는 짧은 보고서를 제때 쓰는 일.",
+   "why": "실험 결과는 결정을 바꿀 때만 값이 있습니다. 쿠팡 실험 흐름의 마지막 단계도 '출시 검토'입니다.[7] 같은 조직의 Sr. Staff 공고는 경영진 보고와 제품 방향을 이끄는 일을 적었습니다.[4]",
+   "actually": {
+    "intro": "좋은 실험 요약은 보통 이렇게 생겼습니다.",
+    "items": [
+     "**결론 먼저** — 첫 줄에 '출시한다/안 한다/더 본다'와 그 이유 한 문장.[23]",
+     "**숫자 셋** — 주 지표 변화(신뢰구간 포함), 가드레일, 매출 환산.[18]",
+     "**왜** — 코호트로 쪼갠 결과에서 효과가 어디서 났는지.[1]",
+     "**그림 하나** — 차트는 말하려는 비교 하나만 남기고 나머지는 지운다.[23]",
+     "**한계** — 기간·표본·경쟁 효과처럼 결과를 흔들 수 있는 것."
+    ]
+   },
+   "how_far": "'timely'가 들어 있습니다 — 완벽한 분석보다 **결정이 필요한 때에 맞춘 정확한 요약**이 기준입니다.[1] 최소선: 실험 하나를 한 쪽짜리 요약(결론·근거·다음 행동)으로 써 본 것.",
+   "refs": [
+    1,
+    4,
+    7,
+    18,
+    23
+   ],
+   "study": [
+    "swd",
+    "kohavi-ab"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Master’s Degree in Computer Science, Electrical Engineering, Math or a closely related field",
+   "short": "컴퓨터·전자·수학 같은 계열 석사가 필수 — 경매 이론·통계·예측 모델을 직접 다뤄야 해서.",
+   "why": "이 자리의 업무(경매 시뮬레이션·예측·실험 통계)는 모두 수학적 모델링입니다.[1] 같은 조직의 서울 Sr. Staff 공고는 학사를 필수로, 석사를 우대로 적었는데[4] 이 공고는 석사를 필수로 올렸습니다.[1]",
+   "actually": {
+    "items": [
+     "**확률·통계** — 검정·신뢰구간·분산 추정.[18][20]",
+     "**최적화·게임 이론** — 경매에서 각자가 어떻게 입찰하나.[13][14]",
+     "**시계열** — 추세·계절성 모델.[17]"
+    ]
+   },
+   "how_far": "필수 요건이라 학위는 서류 단계에서 걸릴 수 있습니다 {추론}. 전공은 '또는 가까운 분야'라 통계·경제학(계량) 석사도 설명할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    13,
+    14,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "kohavi-ab",
+    "fpp3"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4 years of Data Scientist experience in customer-facing technology companies",
+   "short": "사용자를 직접 상대하는 IT 회사에서 데이터 사이언티스트로 4년 일한 경력이 필요해서.",
+   "why": "'customer-facing'은 실제 사용자가 있는 서비스에서 실험·지표를 다뤄 봤는가를 묻습니다. 로그는 지저분하고 실험은 서로 엉키며, 지표 정의 하나로 팀끼리 다투는 일을 겪어 봐야 합니다 {추론}. 우대사항은 광고 분야 6년 이상을 이상적이라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**실서비스 실험** — 사용자에게 실제로 내보낸 A/B 실험을 설계·분석한 것.[18]",
+     "**지표 운영** — 대시보드·주간 보고를 맡아 숫자가 이상할 때 원인을 찾은 것 {추론}.",
+     "**의사결정** — 분석 결과로 제품 결정이 바뀐 사례 {추론}."
+    ]
+   },
+   "how_far": "4년은 최소선, 6년 이상 + 광고 분야가 '이상적인 후보'입니다.[1] Staff 직함이라 연수보다 맡아 끝낸 일의 크기를 봅니다.[31]",
+   "refs": [
+    1,
+    18,
+    31
+   ],
+   "study": [
+    "kohavi-ab",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expertise in experimentation and statistics",
+   "short": "실험 설계·통계 해석이 이 자리의 본업이라 '전문가' 수준이 필수.",
+   "why": "업무 다섯 줄 중 셋(수익 모델 테스트·A/B·실험 요약)이 실험입니다.[1] 쿠팡은 수백 개 실험이 동시에 도는 회사라 결과를 잘못 읽으면 잘못된 기능이 전체에 나갑니다.[6]",
+   "actually": {
+    "items": [
+     "**표본 크기** — 작은 효과를 잡으려면 표본이 크게 늘어난다(아래 예).[18]",
+     "**엿보기 금지** — 결과를 매일 보다가 유의해지면 멈추는 것은 거짓 양성을 늘린다.[18]",
+     "**다중 비교** — 지표·세그먼트를 많이 보면 우연히 유의한 것이 나온다.[18]",
+     "**분산** — 비율 지표의 델타 방법, 실험 전 데이터 보정.[19][20]",
+     "**점검** — 군 비율 불일치(SRM).[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "클릭률 2% → 2.1%를 잡으려면 (직접 돌린 출력)",
+     "body": "유의수준 5%, 검정력 80%로 두 비율을 비교할 때 군마다 필요한 노출 수입니다. 차이가 상대 5%면 약 31만, 10%면 약 8만 — 차이가 절반이면 표본은 네 배입니다.[18]",
+     "lang": "python",
+     "code": "from statistics import NormalDist\nz = NormalDist().inv_cdf\n# 광고 클릭률 2% 에서 상대 5% 차이(2.0% -> 2.1%)를 유의수준 5%, 검정력 80% 로 잡으려면 군마다 몇 노출?\np1, p2 = 0.020, 0.021\npbar = (p1 + p2) / 2\nn = ((z(0.975) * (2 * pbar * (1 - pbar)) ** 0.5 + z(0.8) * (p1 * (1 - p1) + p2 * (1 - p2)) ** 0.5) ** 2) / (p2 - p1) ** 2\nprint(round(n))\n# 상대 10% 차이면\np2 = 0.022; pbar = (p1 + p2) / 2\nn = ((z(0.975) * (2 * pbar * (1 - pbar)) ** 0.5 + z(0.8) * (p1 * (1 - p1) + p2 * (1 - p2)) ** 0.5) ** 2) / (p2 - p1) ** 2\nprint(round(n))\n# 315206\n# 80681"
+    }
+   ],
+   "level": {
+    "basic": "두 비율·두 평균 검정, 신뢰구간, p값의 뜻",
+    "work": "표본 크기·검정력 계산, 다중 비교 보정, 엿보기 문제, 비율 지표의 델타 방법",
+    "team": "분산 줄이기(CUPED)·SRM 진단, 광고주·쇼핑객이 경매로 엮인 실험에서 군 간 간섭을 다루는 설계 {추론}"
+   },
+   "how_far": "최소선: 위 예를 손으로 계산하고, '유의하지 않음'과 '효과 없음'의 차이를 설명할 수 있는 것 {추론}.",
+   "refs": [
+    1,
+    6,
+    18,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "kohavi-ab",
+    "cuped",
+    "delta-method",
+    "srm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "The ideal candidate has 6+ years of experience as a data scientist performing ads data analysis, ML model building and optimization, financial analysis, market research, and executive reporting.",
+   "short": "광고 데이터 분석·ML·재무 분석·시장 조사·경영진 보고를 6년 넘게 한 사람이 이상적이라서.",
+   "why": "이 문장은 업무 다섯 줄을 그대로 경험으로 바꿔 적은 것입니다 — 수익 모델(재무 분석)·예측(ML)·KPI(시장 조사)·실험 요약(경영진 보고).[1] 같은 조직의 다른 공고들도 같은 다섯 가지를 요구했습니다.[2][4]",
+   "actually": {
+    "items": [
+     "**광고 데이터 분석** — 노출·클릭·전환·광고비 로그를 광고주·지면별로 쪼갠다.[1]",
+     "**ML 모델** — 예측 모델(노출·매출·클릭률)을 만들고 고친다.[33]",
+     "**재무 분석** — 규칙 변경이 매출·마진에 주는 영향 계산.[1]",
+     "**시장 조사** — 다른 광고 플랫폼의 상품·가격과 견준다 {추론}.",
+     "**경영진 보고** — 결론부터 쓰는 짧은 요약.[23]"
+    ]
+   },
+   "how_far": "다섯 모두가 아니라 '광고 + 분석 + 보고'의 조합이 핵심으로 보입니다 {추론}. 광고가 처음이면 경매·과금 구조를 먼저 익힌다.",
+   "refs": [
+    1,
+    2,
+    4,
+    23,
+    33
+   ],
+   "study": [
+    "mcmahan-ctr",
+    "swd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience in AdTech / Advertising (search, display, branding, retargeting, social, streaming video…), Digital Marketing, Ad Agency, or related domains.",
+   "short": "광고 도메인(검색·디스플레이·리타기팅·동영상 등)을 이미 알면 바로 일할 수 있어서 우대.",
+   "why": "쿠팡 광고는 검색·디스플레이·성과형·브랜드·동영상 광고를 판매자에게 제공합니다.[1] 2025년부터는 쿠팡 밖 지면에 내는 외부 광고(Offsite Ads)도 시작했습니다.[5] 광고에는 경매·과금·예산·광고 피로처럼 다른 분야에 없는 규칙이 있습니다.[13][22]",
+   "actually": {
+    "items": [
+     "**검색 광고** — 검색어마다 경매, 클릭당 과금(CPC). 쿠팡 판매자 광고도 클릭당 과금으로 소개된다.[12]",
+     "**디스플레이·브랜드** — 노출 단위로 파는 지면. 미리 약속한 노출량을 지켜야 한다 {추론}.",
+     "**리타기팅** — 상품을 본 사람에게 다시 보여 주기.[5]",
+     "**동영상** — 쿠팡플레이는 광고를 붙여 국내 고객에게 무료로 풀렸다.[24]"
+    ]
+   },
+   "how_far": "우대사항이라 없어도 되지만, 면접에서 경매·CPC·ROAS를 설명하지 못하면 불리합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    12,
+    13,
+    22,
+    24
+   ],
+   "study": [
+    "eos-gsp",
+    "mcmahan-ctr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong SQL",
+   "short": "지표·실험·예측의 재료를 모두 SQL로 뽑기 때문에 SQL을 아주 잘해야 해서.",
+   "why": "쿠팡 데이터 플랫폼은 데이터 사용자 1,300명이 하루 수십만 건의 쿼리를 날리는 규모입니다.[6][7] 분석가가 직접 데이터를 뽑지 못하면 일이 멈춥니다 {추론}.",
+   "level": {
+    "basic": "JOIN · GROUP BY · CASE · 서브쿼리",
+    "work": "윈도우 함수(코호트·누적·순위) · CTE · 날짜 처리 · 중복 제거",
+    "team": "수십억 행 광고 로그에서 파티션을 골라 읽고, 실험군 배정 표와 정확히 이어 붙이는 쿼리 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**코호트 표** — 처음 쓴 달로 묶고 경과 월별 유지율(업무② 예).",
+     "**실험 집계** — 배정 표 × 이벤트 로그를 사용자 단위로 묶은 뒤 군별로 다시 집계 — 이벤트 단위로 바로 세면 분산이 틀린다.[20]",
+     "**중복·지연 데이터** — 같은 클릭이 두 번 찍히거나 전환이 며칠 늦게 들어오는 것 처리 {추론}."
+    ]
+   },
+   "how_far": "최소선: 위 '실무' 줄을 막힘없이 쓰는 것. 'Strong'이 붙어 있습니다.[1]",
+   "refs": [
+    1,
+    6,
+    7,
+    20
+   ],
+   "study": [
+    "sql-levelup",
+    "presto-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Python or R for statistical analysis",
+   "short": "검정·회귀·예측 같은 통계 분석을 Python이나 R 코드로 직접 하기 때문.",
+   "why": "SQL로 모은 데이터에 검정·회귀·시계열 모델을 얹는 단계는 코드로 합니다.[1] 'or'라 둘 중 하나면 됩니다.[1]",
+   "actually": {
+    "items": [
+     "**검정** — 두 군 비교, 표본 크기(위 예).[18]",
+     "**회귀** — 실험 전 공변량 보정(CUPED는 회귀와 같은 생각이다).[19]",
+     "**시계열** — 예측 라이브러리(Prophet·statsmodels·R fable).[16][17][32]",
+     "**재현** — 분석을 노트북 한 번이 아니라 다시 돌릴 수 있는 코드로 남긴다 {추론}."
+    ]
+   },
+   "how_far": "최소선: 판다스(또는 dplyr)로 데이터를 다루고 statsmodels(또는 R 기본)로 검정·회귀를 돌려 해석하는 것.",
+   "refs": [
+    1,
+    16,
+    17,
+    18,
+    19,
+    32
+   ],
+   "study": [
+    "statsmodels",
+    "fpp3",
+    "prophet"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hive, Presto, Airflow",
+   "short": "광고 로그가 Hive 표에 있고 Presto로 조회하며 Airflow로 매일 돌리기 때문.",
+   "why": "세 도구는 쿠팡 같은 하둡 계열 데이터 레이크의 기본 구성입니다 — Hive는 표 정의(메타스토어)와 대량 처리, Presto는 빠른 대화형 조회, Airflow는 매일 도는 작업 순서 관리입니다.[26][27][28] 같은 Ads Analytics 조직의 다른 공고들도 같은 세 도구를 적었습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**Hive** — 날짜로 나뉜(파티션) 광고 로그 표. 파티션을 안 거르면 몇 년 치를 다 읽는다.[27]",
+     "**Presto** — 분석가가 SQL로 바로 묻는 엔진. 큰 조인은 메모리 한도에 걸리기 쉽다.[26]",
+     "**Airflow** — 매일 아침 KPI 표·예측 갱신 작업을 순서대로 돌리고 실패하면 다시 돈다.[28]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "KPI 대시보드 하루 흐름 {추론}",
+     "steps": [
+      "광고 로그 · Hive 표에 날짜 파티션으로 쌓임",
+      "Airflow · 매일 아침 집계 작업 시작",
+      "집계 SQL · 광고주·상품별 KPI 표",
+      "Presto · 대시보드·임시 분석이 조회",
+      "보고 · 주간 지표 리뷰"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "클러스터 운영은 데이터 플랫폼 팀 몫이고, 이 자리는 **그 위에서 집계 작업을 만들고 돌리는 쪽**입니다 {추론}. 최소선: 파티션 표를 다뤄 보고 Airflow DAG 하나를 만들어 본 것.",
+   "refs": [
+    3,
+    4,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "presto-docs",
+    "airflow-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with ML modeling design, deployment, and optimization",
+   "short": "예측·클릭률 모델을 직접 설계하고 실서비스에 올려 고쳐 본 경험이 있으면 우대.",
+   "why": "예측 모델은 '만들고 끝'이 아니라 매일 돌아야 합니다.[1] 쿠팡은 학습 관리·서빙·배포 전 검증을 ML 플랫폼으로 제공합니다.[9] 광고 경매에서는 예측 클릭률이 순위와 가격에 직접 들어가 모델 품질이 곧 매출입니다.[13][33]",
+   "actually": {
+    "items": [
+     "**설계** — 무엇을 예측할지·특징·검증 방법(시간 순서로 나눠 검증).[22]",
+     "**배포** — 매일 재학습하고 지표가 기준을 넘을 때만 교체.[9]",
+     "**최적화** — 정확도만이 아니라 보정(예측 확률이 실제 비율과 맞나).[33]"
+    ]
+   },
+   "how_far": "이 자리는 ML 엔지니어 자리가 아니라 분석 자리입니다 — 우대사항입니다.[1] 최소선: 예측 모델 하나를 배치 작업으로 매일 돌게 만들어 본 것 {추론}.",
+   "refs": [
+    1,
+    9,
+    13,
+    22,
+    33
+   ],
+   "study": [
+    "rules-of-ml",
+    "huyen-ko",
+    "coupang-mlp-blog"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong statistics background",
+   "short": "실험·예측·경매 분석이 모두 통계 위에 서 있어서 통계 기초가 탄탄하면 우대.",
+   "why": "자격요건의 '실험과 통계 전문성'을 우대사항에서 한 번 더 적었습니다 — 이 자리에서 가장 중요한 능력이라는 뜻으로 읽힙니다 {추론}.[1]",
+   "actually": {
+    "items": [
+     "**추론 통계** — 추정·검정·신뢰구간.[18]",
+     "**회귀** — 공변량 보정, 상호작용.[19]",
+     "**인과 추론** — 실험이 안 되는 곳(예: 전체 출시 뒤 효과)을 관측 데이터로 추정 {추론}.",
+     "**베이즈** — 작은 광고주처럼 데이터가 적은 단위의 값을 전체 평균 쪽으로 당겨 안정시킨다 {추론}."
+    ]
+   },
+   "how_far": "최소선: 자격요건 세 번째 줄의 '실무' 단계 {추론}.",
+   "refs": [
+    1,
+    18,
+    19
+   ],
+   "study": [
+    "kohavi-ab",
+    "statsmodels"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in working on backend and ML systems for large-scale user-facing products",
+   "short": "대규모 서비스의 백엔드·ML 시스템이 어떻게 도는지 알면 데이터가 왜 그렇게 생겼는지 이해해서.",
+   "why": "광고 로그는 서빙 시스템이 남긴 흔적입니다. 로그가 언제·어디서 찍히는지 모르면 중복·누락을 분석 결과로 착각합니다 {추론}. 쿠팡은 매일 수천만 명이 쓰는 서비스라 하루 로그가 분당 수백만 건 규모입니다.[6]",
+   "actually": {
+    "items": [
+     "**로그가 찍히는 자리** — 노출·클릭·구매가 각기 다른 서비스에서 기록된다 {추론}.",
+     "**실험 배정** — 실험 SDK가 사용자를 군에 배정하고 기록한다.[6][7]",
+     "**모델 서빙** — 예측 모델이 실시간으로 불리고, 학습 때와 다른 값이 들어가면 성능이 떨어진다.[22]"
+    ]
+   },
+   "how_far": "직접 백엔드를 짜는 자리는 아닙니다 {추론}. 최소선: 엔지니어와 로그 설계·실험 배정 방식을 같은 말로 이야기할 수 있는 것.",
+   "refs": [
+    6,
+    7,
+    22
+   ],
+   "study": [
+    "stg222",
+    "rules-of-ml"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Data visualization (e.g., Tableau, Qlik, Looker, Power BI)",
+   "short": "KPI를 대시보드로 만들어 여러 팀이 스스로 보게 해야 해서 시각화 도구 경험을 우대.",
+   "why": "업무②가 '수익화 노력의 효과를 보이게(visibility)' 하라고 적었습니다.[1] 넷 중 무엇이든(e.g.) 되고, 도구보다 무엇을 보여 줄지가 중요합니다.[23]",
+   "actually": {
+    "items": [
+     "**대시보드** — 광고 상품별 채택·사용·이탈 KPI를 매일 갱신.[1]",
+     "**지표 정의 한 곳에** — Looker 같은 도구는 지표 정의를 코드로 모아 둔다.[30]",
+     "**그림 고르기** — 추이는 선, 비교는 막대, 쓸데없는 색·3D 금지.[23]"
+    ]
+   },
+   "how_far": "최소선: 도구 하나로 KPI 대시보드를 만들어 다른 팀이 실제로 쓰게 해 본 것 {추론}.",
+   "refs": [
+    1,
+    23,
+    30
+   ],
+   "study": [
+    "swd",
+    "looker-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent quantitative analysis skills",
+   "short": "수익·예측·실험 숫자를 빠르고 정확하게 다루는 정량 분석 능력이 이 일의 바탕이라서.",
+   "why": "규칙 변경의 매출 영향·예측 오차·실험 효과 모두 숫자로 답해야 하는 질문입니다.[1]",
+   "actually": {
+    "items": [
+     "**어림 계산** — '이 변경으로 광고 매출이 몇 % 움직일 수 있나'를 몇 분 안에 대략 잡는다 {추론}.",
+     "**쪼개기** — 매출 변화 = 노출 × 클릭률 × 클릭당 가격 변화로 나눠 어디서 왔는지 본다 {추론}.",
+     "**검산** — 두 계산 경로가 같은 숫자를 내는지 확인."
+    ]
+   },
+   "how_far": "최소선: 위 '쪼개기'를 SQL·코드 없이 종이로도 할 수 있는 것 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "kohavi-ab"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong presentation and communication skills",
+   "short": "분석 결과로 제품·경영진의 결정을 바꿔야 해서 발표·소통 능력을 우대.",
+   "why": "업무⑤가 '사업 이야기를 강하게 전달하는 실험 요약'을 요구합니다.[1] 같은 조직의 Sr. Staff 공고는 경영진 보고와 제품 방향 리더십을 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**듣는 사람별로** — 경영진은 결론과 매출, 제품팀은 무엇을 고칠지, 엔지니어는 방법.[23]",
+     "**영어** — 미국·한국·다른 나라에 나뉜 조직이라 회의·문서가 영어로 오갈 가능성이 크다.[1] {추론}"
+    ]
+   },
+   "how_far": "최소선: 분석 하나를 5분 발표로 줄여 본 것.",
+   "refs": [
+    1,
+    4,
+    23
+   ],
+   "study": [
+    "swd",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Highly organized and detail-oriented",
+   "short": "지표 정의·숫자 하나가 틀리면 매출 결정이 틀어지므로 꼼꼼함을 우대.",
+   "why": "광고 매출을 보고하는 숫자는 재무 예측에도 들어갑니다.[1] 실험 결과도 작은 실수(배정 비율 불일치·데이터 누락) 하나로 정반대가 될 수 있습니다.[21]",
+   "actually": {
+    "items": [
+     "**검증 쿼리** — 새 표의 합계가 원천과 맞는지 매번 대조 {추론}.",
+     "**정의 문서** — 지표마다 분자·분모·제외 조건을 적어 둔다.[8]",
+     "**SRM 점검** — 실험 결과를 보기 전에 배정 비율부터 확인.[21]"
+    ]
+   },
+   "how_far": "최소선: 자기 분석에 검산 단계를 습관처럼 넣는 것 {추론}.",
+   "refs": [
+    1,
+    8,
+    21
+   ],
+   "study": [
+    "srm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to manage multiple projects simultaneously for multiple stakeholders in a fast-paced organization",
+   "short": "제품·영업·재무·엔지니어링이 동시에 분석을 요청하는 빠른 조직이라 여러 일을 동시에 굴려야 해서.",
+   "why": "이 팀은 광고 사업 전체의 제품 전략을 돕는다고 소개했습니다 — 광고 상품마다 요청이 따로 들어옵니다.[1] 예전 같은 조직 공고는 이커머스와 쿠팡이츠 광고를 같이 지원한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**우선순위** — 매출 영향 × 결정 마감으로 줄 세운다 {추론}.",
+     "**셀프 서비스** — 반복 질문은 대시보드로 돌려 요청 자체를 줄인다 {추론}.",
+     "**기대치 맞추기** — 언제 무엇이 나오는지 요청한 쪽과 먼저 약속.[31]"
+    ]
+   },
+   "how_far": "Staff 직급이라 요청을 받아 처리하는 것을 넘어 **무엇을 먼저 할지 스스로 정하는 것**이 기대됩니다.[31]",
+   "refs": [
+    1,
+    3,
+    31
+   ],
+   "study": [
+    "staffeng"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "경매·가격 규칙처럼 돈이 걸린 문제를 숫자로 따져 보는 게 즐거운 사람[1]",
+   "실험을 설계하고 '왜 그렇게 나왔나'를 끝까지 쪼개 보는 사람[1]",
+   "분석을 짧은 이야기로 바꿔 결정을 움직이고 싶은 사람[1]",
+   "아직 규모 초기라고 말하는 광고 사업을 키우는 데 참여하고 싶은 사람[10]"
+  ],
+  "hard": [
+   "석사 학위가 필수 요건이다[1]",
+   "광고 도메인(경매·과금·인벤토리)이 처음이면 배울 것이 많다 {추론}",
+   "여러 팀의 요청을 동시에 받는 빠른 조직이다[1]",
+   "근무지가 마운틴뷰라 미국에서 일할 수 있는 자격이 필요하다 — 비자 지원 여부는 공고에 없다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "최저 입찰가를 올리자는 제안이 왔습니다. 매출 영향을 어떻게 미리 계산하고, 그 계산이 놓치는 것은 무엇인가요?",
+   "a": "경매 로그로 다시 돌리는 시뮬레이션과 광고주 반응 — 업무 첫 줄 그대로.[1][15]"
+  },
+  {
+   "q": "광고주 광고비를 지표로 하는 실험에서 효과가 안 잡힙니다. 무엇을 하겠어요?",
+   "a": "실험 전 값으로 보정(CUPED)·표본 크기 재계산.[19]"
+  },
+  {
+   "q": "클릭률 실험을 사용자 단위로 나눴는데 노출 단위로 분산을 계산하면 왜 틀리나요?",
+   "a": "비율 지표와 델타 방법.[20]"
+  },
+  {
+   "q": "광고주 이탈을 어떻게 정의하겠어요? 계절성 있는 판매자는요?",
+   "a": "KPI 업무의 이탈 정의와 코호트.[1]"
+  },
+  {
+   "q": "다음 분기 광고 노출을 예측하는 모델을 만들었습니다. 좋은지 어떻게 증명하나요?",
+   "a": "기준선 대비 오차·예측 구간 적중률.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff, Data Scientist (Ads Analytics) (Mountain View)",
+   "url": "https://www.coupang.jobs/kr/jobs/7901538/staff-data-scientist-ads-analytics/",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "이 공고. 요청 번호 R0073020, 갱신 2026-11-24. Ads Product Analytics 팀 소개·업무 5·요건 3·우대 13·기본급 범위·복리후생·전형"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Coupang Staff, Data Scientist (Ads Analytics) (Mountain View, 마감)",
+   "url": "https://builtin.com/job/staff-data-scientist-ads-analytics/8922371",
+   "kind": "posting",
+   "note": "같은 자리의 앞선 공고(R0068896), 2026-07-31 내려감. 업무·요건 같음, 기본급 $152K~$261K"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Coupang Staff/Sr. Data Analyst (Ads Analytics) (마감)",
+   "url": "https://builtin.com/job/staff-sr-data-analyst-ads-analytics/6770408",
+   "kind": "posting",
+   "note": "같은 Ads Analytics 조직 — 이커머스와 쿠팡이츠 광고 지원, KPI·A/B·예측, SQL·Python/R·Hive/Presto/Airflow. 2025-10-16 내려감"
+  },
+  {
+   "n": 4,
+   "title": "Built In · Coupang Sr. Staff, Data Scientist (Ads Analytics) (Seoul, 마감)",
+   "url": "https://builtin.com/job/sr-staff-data-scientist-ads-analytics/3753391",
+   "kind": "posting",
+   "note": "같은 조직 서울 한 단계 위 직급 — 제품 방향 리더십·재무 목표·멘토링, 학사 필수·석사 우대. 2025-06-23 내려감"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Staff Machine Learning Engineer, Offsite Ads (Mountain View)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8356962",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 광고 조직(CMG) — 외부 광고 2025년 시작·매출 성장"
+  },
+  {
+   "n": 6,
+   "title": "AWS re:Invent 2022 · Use data analytics to improve product quality & customer satisfaction (STG222)",
+   "url": "https://www.youtube.com/watch?v=DDOPrE8-vAs",
+   "kind": "company",
+   "date": "2022-12",
+   "note": "쿠팡 데이터 플랫폼·실험 발표 — 데이터 사용자 1,300명, 로그 분당 710만, 동시 실험 약 800개, 실험 단계 중 설계가 가장 중요. 같은 회사 다른 풀이(Search and Discovery DS)에서 자막을 다 읽은 값"
+  },
+  {
+   "n": 7,
+   "title": "AWS re:Invent 2022 · STG222 발표 자료(PDF)",
+   "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STG222_Using-data-analytics-to-improve-product-quality-and-customer-satisfaction.pdf",
+   "kind": "company",
+   "note": "실험 수명 주기(설계 관문 → 무작위·기록 → 경보 → 셀프 분석 → 출시 검토), 하루 쿼리 50만 — 같은 회사 다른 풀이에서 읽은 값"
+  },
+  {
+   "n": 8,
+   "title": "쿠팡 엔지니어링 블로그 · Coupang Experiment Platform: 지표(Metric) 연산 프레임워크의 변천사",
+   "url": "https://theteams.kr/teams/8226/post/73236",
+   "kind": "company",
+   "note": "2014년 실험 플랫폼 시작, 2016 Spark, 2018 설정으로 지표를 정의하는 엔진 — 같은 회사 다른 풀이에서 확인한 값"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "학습 관리·Feast 피처 스토어·Seldon 서빙·배포 검증·모니터링"
+  },
+  {
+   "n": 10,
+   "title": "Coupang, Inc. · FQ2 2026 Earnings Call Script",
+   "url": "https://s206.q4cdn.com/919117365/files/doc_financials/2026/q2/2Q26-Earnings-Call-Script.pdf",
+   "kind": "company",
+   "date": "2026-08-04",
+   "note": "광고는 아직 규모 초기라는 경영진 발언 — 같은 회사 다른 풀이(Offsite Ads)에서 읽은 값"
+  },
+  {
+   "n": 11,
+   "title": "아시아경제(영문) · 'My Shopping Cart' Generates Massive Wealth [Coupang AI Dominance] ③",
+   "url": "https://view.asiae.co.kr/en/article/2025061017063773547",
+   "kind": "news",
+   "date": "2025-06-11",
+   "note": "판매자가 목표 ROAS·예산을 정하면 알고리즘이 자동 최적화하는 CPC 광고"
+  },
+  {
+   "n": 12,
+   "title": "애드파워 인사이트 · 쿠팡에서 내 상품을 상단에 올리는 방법 — 쿠팡 광고 세팅 가이드",
+   "url": "https://inside.ampm.co.kr/insight/60608",
+   "kind": "reference",
+   "note": "광고 대행사 글 — 쿠팡 광고는 클릭할 때만 과금되는 CPC, 목표 광고수익률. 쿠팡 공식 자료 아님"
+  },
+  {
+   "n": 13,
+   "title": "Edelman · Ostrovsky · Schwarz · Internet Advertising and the Generalized Second-Price Auction (AER 2007)",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "kind": "reference",
+   "note": "검색 광고 경매(GSP)의 가격 규칙"
+  },
+  {
+   "n": 14,
+   "title": "Varian · Position Auctions (IJIO 2007)",
+   "url": "https://doi.org/10.1016/j.ijindorg.2006.10.002",
+   "kind": "reference",
+   "note": "자리 경매의 균형, 클릭률을 곱한 순위"
+  },
+  {
+   "n": 15,
+   "title": "Ostrovsky · Schwarz · Reserve Prices in Internet Advertising Auctions: A Field Experiment",
+   "url": "https://www.gsb.stanford.edu/faculty-research/publications/reserve-prices-internet-advertising-auctions-field-experiment",
+   "kind": "reference",
+   "note": "다른 회사(야후) 검색 광고에 최저 입찰가를 넣은 현장 실험 — 매출 증가. JPE 2023"
+  },
+  {
+   "n": 16,
+   "title": "Taylor · Letham · Forecasting at scale (Prophet)",
+   "url": "https://peerj.com/preprints/3190/",
+   "kind": "reference",
+   "date": "2017",
+   "note": "다른 회사(페이스북) — 추세·계절성·휴일로 나누는 예측"
+  },
+  {
+   "n": 17,
+   "title": "Hyndman · Athanasopoulos · Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "무료 온라인 교과서 — 기준선 예측·계절성·예측 구간·정확도"
+  },
+  {
+   "n": 18,
+   "title": "Trustworthy Online Controlled Experiments 한국어판 1장 (코하비 외)",
+   "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf",
+   "kind": "reference",
+   "note": "다른 회사(Microsoft·Google·LinkedIn) 경험 — 지표·가드레일·표본·엿보기"
+  },
+  {
+   "n": 19,
+   "title": "Deng 외 · Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (CUPED, WSDM 2013)",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Deng · Knoblich · Lu · Applying the Delta Method in Metric Analytics (KDD 2018)",
+   "url": "https://arxiv.org/abs/1803.06336",
+   "kind": "reference",
+   "note": "비율 지표의 분산"
+  },
+  {
+   "n": 21,
+   "title": "Fabijan 외 · Diagnosing Sample Ratio Mismatch in Online Controlled Experiments (KDD 2019)",
+   "url": "https://doi.org/10.1145/3292500.3330722",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Google for Developers · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "학습-서빙 차이·지표 고르기"
+  },
+  {
+   "n": 23,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley 2015)",
+   "url": "https://www.storytellingwithdata.com/books",
+   "kind": "reference",
+   "note": "결론부터, 차트 하나에 메시지 하나, 잡음 지우기"
+  },
+  {
+   "n": 24,
+   "title": "Coupang, Inc. · Q2 2025 Earnings Script",
+   "url": "https://s206.q4cdn.com/919117365/files/doc_financials/2025/q2/updated/Q2-2025-Earnings-Script.pdf",
+   "kind": "company",
+   "date": "2025-08",
+   "note": "쿠팡플레이를 광고 기반으로 국내 고객 모두에게 무료로"
+  },
+  {
+   "n": 25,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043 — 같은 회사 다른 풀이에서 읽은 페이지"
+  },
+  {
+   "n": 26,
+   "title": "Presto 문서",
+   "url": "https://prestodb.io/docs/current/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Apache Hive",
+   "url": "https://hive.apache.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Apache Airflow 문서",
+   "url": "https://airflow.apache.org/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 30,
+   "title": "Looker 문서 · LookML 소개",
+   "url": "https://cloud.google.com/looker/docs/what-is-lookml",
+   "kind": "reference",
+   "note": "지표·차원 정의를 코드로 모아 두는 방식"
+  },
+  {
+   "n": 31,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "statsmodels 문서",
+   "url": "https://www.statsmodels.org/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Google · Ad Click Prediction: a View from the Trenches (McMahan 외, KDD 2013)",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "kind": "reference",
+   "note": "광고 클릭률 예측 운영·보정"
+  }
+ ],
+ "caveat": "Ads Analytics 팀 자체의 기술 블로그·발표는 찾지 못했습니다. 회사 근거는 이 공고, 같은 조직의 앞선 공고 셋(Built In 사본), 쿠팡 실험 플랫폼 발표(2022)·블로그, 실적 발표 원고이고, 경매·예측·실험 통계의 구체적 방법은 공개 논문과 교과서로 '보통 이런 것'을 보였습니다. 쿠팡 광고가 실제로 어떤 경매 규칙·최저가를 쓰는지는 공개되지 않았고, 쿠팡 광고의 과금 방식은 광고 대행사 글과 보도로만 확인했습니다.",
+ "resources": [
+  {
+   "id": "stg222",
+   "title": "AWS re:Invent 2022 · Use data analytics to improve product quality & customer satisfaction (STG222)",
+   "by": "쿠팡 데이터 플랫폼·실험 발표 · 2022",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=DDOPrE8-vAs",
+   "why": "쿠팡이 실험을 어떤 단계로 돌리고 지표를 어떻게 계산하는지 — A/B 업무가 서는 바닥."
+  },
+  {
+   "id": "kohavi-ab",
+   "title": "A/B 테스트: 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비·다이앤 탕·야 쉬 지음, 이기홍·김기영 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "why": "실험 설계·지표·가드레일·엿보기·SRM — '실험과 통계 전문성' 필수 요건의 교과서."
+  },
+  {
+   "id": "cuped",
+   "title": "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (CUPED)",
+   "by": "Deng 외 · Microsoft · WSDM 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "why": "광고비처럼 편차 큰 지표에서 같은 표본으로 더 작은 효과를 잡는 법."
+  },
+  {
+   "id": "delta-method",
+   "title": "Applying the Delta Method in Metric Analytics",
+   "by": "Deng·Knoblich·Lu · KDD 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1803.06336",
+   "why": "클릭률 같은 비율 지표의 분산을 바르게 구하기."
+  },
+  {
+   "id": "srm",
+   "title": "Diagnosing Sample Ratio Mismatch in Online Controlled Experiments",
+   "by": "Fabijan 외 · KDD 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://doi.org/10.1145/3292500.3330722",
+   "why": "결과를 믿기 전 배정 비율 점검 — 꼼꼼함 우대사항."
+  },
+  {
+   "id": "eos-gsp",
+   "title": "Internet Advertising and the Generalized Second-Price Auction",
+   "by": "Edelman·Ostrovsky·Schwarz · American Economic Review 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "why": "검색 광고 경매의 가격 규칙 — '경매·수익 모델 테스트' 업무의 기본."
+  },
+  {
+   "id": "varian-pos",
+   "title": "Position Auctions",
+   "by": "Hal Varian · International Journal of Industrial Organization 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1016/j.ijindorg.2006.10.002",
+   "why": "클릭률을 곱한 순위와 균형 — 순위 공식을 바꿀 때의 영향."
+  },
+  {
+   "id": "ostrovsky-reserve",
+   "title": "Reserve Prices in Internet Advertising Auctions: A Field Experiment",
+   "by": "Ostrovsky·Schwarz",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.gsb.stanford.edu/faculty-research/publications/reserve-prices-internet-advertising-auctions-field-experiment",
+   "why": "경매 규칙 변경을 실제로 실험한 사례 — 시뮬레이션 다음 단계의 본보기."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman·George Athanasopoulos · OTexts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://otexts.com/fpp3/",
+   "why": "무료. 기준선·계절성·예측 구간·정확도 — 인벤토리·매출 예측 업무."
+  },
+  {
+   "id": "prophet",
+   "title": "Forecasting at scale",
+   "by": "Sean J. Taylor·Benjamin Letham · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://peerj.com/preprints/3190/",
+   "why": "추세·계절성·휴일로 나누는 예측과 분석가가 손보는 흐름."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "CASE·윈도우 함수로 한 번에 집계 — 코호트·KPI 표를 만드는 'Strong SQL'."
+  },
+  {
+   "id": "presto-docs",
+   "title": "Presto 문서",
+   "by": "Presto Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prestodb.io/docs/current/",
+   "why": "이 팀이 쓰는 조회 엔진의 함수·조인 — Hive/Presto 우대사항."
+  },
+  {
+   "id": "airflow-docs",
+   "title": "Apache Airflow 문서",
+   "by": "Apache Software Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://airflow.apache.org/docs/",
+   "why": "매일 도는 KPI·예측 작업의 순서와 재시도."
+  },
+  {
+   "id": "statsmodels",
+   "title": "statsmodels 문서",
+   "by": "statsmodels 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.statsmodels.org/stable/",
+   "why": "Python으로 검정·회귀·시계열 — 'Python or R' 우대사항."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.storytellingwithdata.com/books",
+   "why": "결론부터 쓰고 차트에서 잡음을 지우는 법 — 실험 요약·발표 업무."
+  },
+  {
+   "id": "looker-docs",
+   "title": "What is LookML?",
+   "by": "Google Cloud · Looker 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cloud.google.com/looker/docs/what-is-lookml",
+   "why": "지표 정의를 코드로 한 곳에 두는 대시보드 — 시각화 우대사항."
+  },
+  {
+   "id": "mcmahan-ctr",
+   "title": "Ad Click Prediction: a View from the Trenches",
+   "by": "McMahan 외 · Google · KDD 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "why": "광고 클릭률 예측이 경매와 어떻게 이어지는지 — 광고 도메인 우대사항."
+  },
+  {
+   "id": "rules-of-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Google for Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "모델을 실서비스에 올릴 때의 실수 목록 — ML 설계·배포 우대사항."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "데이터·학습·배포·모니터링 전 과정 — 예측 모델을 매일 돌리는 법."
+  },
+  {
+   "id": "coupang-mlp-blog",
+   "title": "Meet Coupang's Machine Learning Platform",
+   "by": "쿠팡 ML 플랫폼 팀 · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "why": "이 회사에서 모델이 무엇 위에서 학습·배포되는지."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "선택지와 근거를 글로 남겨 여러 팀을 설득하는 법."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "Staff 직급이 일의 크기·우선순위를 스스로 정하는 법 (엔지니어 대상이지만 Staff 데이터 직군에도 통한다)."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "광고 경매와 지표 감 잡기",
+   "time": "1~2주",
+   "goal": "CPC·ROAS·GSP 가격 규칙을 작은 숫자로 설명하고 경매 규칙 변경의 매출 영향을 계산할 수 있다.",
+   "resources": [
+    "eos-gsp",
+    "varian-pos",
+    "ostrovsky-reserve"
+   ],
+   "task": "가상 검색어 50개 × 광고 10개의 입찰 로그를 만들고, 최저 입찰가·순위 공식을 바꿔 가며 노출 1천 번당 수익과 광고주별 비용 변화를 표로 뽑는다."
+  },
+  {
+   "title": "SQL로 KPI·코호트 표",
+   "time": "2~3주",
+   "goal": "광고주 채택·사용·이탈 KPI와 코호트 유지율을 SQL 한 벌로 만든다.",
+   "resources": [
+    "sql-levelup",
+    "presto-docs",
+    "airflow-docs"
+   ],
+   "task": "가상 광고주 1천 명의 월별 광고비 로그로 신규·활성·이탈 정의를 문서로 쓰고, 코호트 유지율 표와 매일 갱신하는 Airflow DAG를 만든다."
+  },
+  {
+   "title": "실험 설계와 분석",
+   "time": "3~4주",
+   "goal": "표본 크기 계산·SRM 점검·CUPED·델타 방법으로 실험 결과를 판정한다.",
+   "resources": [
+    "kohavi-ab",
+    "stg222",
+    "cuped",
+    "delta-method",
+    "srm",
+    "statsmodels"
+   ],
+   "task": "2단계 데이터에 가상 처치(광고주 광고비 +3%)를 심고, 그냥 비교와 CUPED 결과를 비교한다. 일부러 배정 비율을 51:49로 틀어 SRM 점검이 잡는지 확인한다."
+  },
+  {
+   "title": "인벤토리·매출 예측",
+   "time": "2~3주",
+   "goal": "계절성·행사를 반영한 예측 모델을 만들고 기준선과 견준다.",
+   "resources": [
+    "fpp3",
+    "prophet"
+   ],
+   "task": "가상 일별 노출 2년치(요일·연말 행사 포함)로 지난주 같은 요일 기준선과 Prophet 모델을 만들어 마지막 4주 MAPE와 80% 예측 구간 적중률을 비교한다."
+  },
+  {
+   "title": "실험 요약 한 쪽 쓰기",
+   "time": "1주",
+   "goal": "결론·근거·다음 행동이 한 쪽에 들어간 실험 요약을 쓴다.",
+   "resources": [
+    "swd",
+    "design-docs"
+   ],
+   "task": "3단계 실험을 '출시/보류' 결론 + 숫자 셋(주 지표·가드레일·매출 환산) + 코호트 그림 하나로 한 쪽짜리 요약을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 15만 2천 ~ 26만 1천 달러**와 **연 보너스 기본급의 0~20%**가 적혀 있다 — 미국 여러 지역 시장을 한 범위에 담은 값이고 주식 같은 '그 밖의 보상'은 따로다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $152,000",
+    "basis": "공고 · 2026년 (미국 시장)",
+    "note": "지역 시장·지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $261,000",
+    "basis": "공고 · 2026년 (미국 시장)",
+    "note": "Staff 자리 범위의 상한. 같은 자리의 앞선 공고도 같은 범위였다 [1][2]"
+   },
+   {
+    "label": "연 보너스",
+    "value": "기본급의 0~20%",
+    "basis": "공고 · 2026년",
+    "note": "'General Description of All Benefits' 칸 [1]"
+   },
+   {
+    "label": "그 밖의 보상",
+    "value": "보너스·주식 등 (금액 표기 없음)",
+    "basis": "공고 · 2026년",
+    "note": "'Other Compensation' 칸 — 급여 범위에 더해 줄 수 있다고만 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Offsite Ads Staff MLE (마운틴뷰)",
+    "value": "연 $164,000 ~ $282,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직의 같은 직급 엔지니어 자리 [5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 범위가 여러 지역 시장을 넓게 담은 값이라 실제 제안은 마운틴뷰 시장 쪽으로 정해질 것이다 {추론}. 한국 쿠팡(주)의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "연 보너스",
+    "detail": "기본급의 0~20%"
+   },
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급(기간 표기 없음)"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "세전 통근비 혜택"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "모두 이 공고의 'Pay & Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 마운틴뷰 오피스",
+  "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+  "postal": "94043",
+  "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+  "near": "NASA 에임스 연구센터 맞은편 [25]",
+  "note": "공고 근무지는 'Mountain View, USA'다 [1]. 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [25]."
+ }
+}
