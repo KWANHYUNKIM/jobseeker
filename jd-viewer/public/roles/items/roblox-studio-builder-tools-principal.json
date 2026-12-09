@@ -1,0 +1,1062 @@
+{
+  "id": "roblox-studio-builder-tools-principal",
+  "company": "Roblox",
+  "role": "Principal Engineer, Studio Builder Tools",
+  "team": "Roblox Studio · Builder Tools(3D 드래거·캐릭터 애니메이션·지형·게임 안 UI 제작 도구)",
+  "jobs": [
+    "ats-greenhouse:roblox:7834163"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 게임을 만드는 프로그램 **Roblox Studio**(게임 제작용 협업 IDE — 통합 개발 환경) 안에서 **물건을 끌어 놓고, 캐릭터를 움직이고, 지형을 깎고, 게임 화면(UI)을 꾸미는 도구**를 만드는 팀의 수석 엔지니어 자리입니다.[1] 도구 하나하나보다 **여러 도구가 같이 쓰는 틀(프레임워크)**의 구조를 정하는 일이 크게 적혀 있습니다.[1]",
+    "env": "Studio 는 C++ 와 Qt 위에 서 있고 화면은 Luau(로블록스 스크립트 언어)로 옮겨 가는 중입니다.[11] 지금의 이동·크기·회전 도구는 2020년에 Luau 로 다시 짠 '드래거'이고, 개발자들이 가져다 쓸 수 있는 틀 위에 만들었다고 회사가 밝혔습니다.[4][5] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "**도구를 만드는 도구를 만드는 사람.** 3D 편집기·애니메이션 툴·디자인 툴 같은 '손으로 만지는 프로그램'을 8년 넘게 만들어 본 C++ 개발자가, 수십만 크리에이터가 매일 쓰는 편집 경험의 뼈대를 정합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Work on various interactive tools for Roblox game developers",
+      "short": "끌어 놓기·애니메이션·지형·UI 만들기처럼 마우스로 직접 만지는 Studio 도구들을 만든다.",
+      "why": "공고는 이 팀이 Studio 의 '콘텐츠 만들기' 기능 — 3D 드래거, 캐릭터 애니메이션 도구, 큰 세계용 지형 도구, 게임 안 UI 제작 도구 — 을 맡는다고 적었습니다.[1] 크리에이터가 Studio 에서 보내는 시간 대부분이 이 도구들 위에서 흐릅니다.{추론}",
+      "actually": {
+        "intro": "회사가 공개한 이 팀 범위의 도구들은 이런 모양입니다.",
+        "items": [
+          "**드래거(이동·크기·회전)** — 물건을 집어 다른 면 위에 올리고, T 로 기울이고 R 로 돌리며, 집은 점에 가까운 꼭짓점을 상대 꼭짓점에 붙인다.[4] 선택하면 화면에 손잡이(드래거)가 뜨고, 스터드·도 단위로 딱딱 맞춰 움직인다.[18]",
+          "**애니메이션** — 키프레임 사이를 곡선으로 다듬는 커브 편집기(2022-06 정식)와, 편집기에서 본 움직임과 게임 속 움직임이 다르던 문제를 엔진과 같은 계산으로 맞춘 2025-09 업데이트.[8][9]",
+          "**지형** — 그리기·깎기·칠하기 도구를 정리하고 영역을 복사·붙여넣기 하게 한 2023년 개편, 그리고 '완전히 새 구조'로 다시 짠 2024-02 베타.[6][7]",
+          "**UI 제작** — CSS 에서 착안한 스타일 규칙과, 코드 없이 스타일을 고치는 Style Editor(2025-05 Studio 베타).[10]",
+          "**피벗** — 물체가 돌고 움직이는 기준점을 고르는 도구.[19]"
+        ]
+      },
+      "how_far": "무엇을 만들지는 제품 책임자·디자이너와 정하고, 이 자리는 **어떻게 반응해야 손에 붙는지**(끌 때 어디에 붙나, 언제 되돌리기 한 칸이 되나)를 코드로 정합니다.{추론} 수석이라 도구 하나를 맡기보다 여러 도구에 걸친 문제를 고릅니다.{추론}",
+      "examples": [
+        {
+          "title": "꼭짓점 붙이기 — 집은 점에서 가장 가까운 꼭짓점을 상대의 가장 가까운 꼭짓점에",
+          "body": "회사 공지가 설명한 붙이기 규칙(집은 곳에 가장 가까운 꼭짓점 → 상대의 가장 가까운 꼭짓점)을 상자 두 개로 흉내 냈습니다.[4] 실행하면 끌던 블록이 (0.2, 0, 0.3) 만큼 움직여 옆 블록 모서리에 붙습니다(직접 돌림). 실제 드래거는 마우스가 움직일 때마다 이 계산을 하고, 화면에 붙을 자리를 미리 보여 줍니다.{추론}",
+          "lang": "python",
+          "code": "import itertools\ndef corners(c, s):\n    return [tuple(c[i] + s[i]/2*d[i] for i in range(3)) for d in itertools.product((-1,1), repeat=3)]\ndef dist(a, b): return sum((a[i]-b[i])**2 for i in range(3)) ** 0.5\ndragged = corners((0.3, 0.5, 0.2), (1, 1, 1))   # 끌고 있는 1×1×1 블록\ntarget  = corners((2, 0.5, 0), (2, 1, 2))       # 놓을 자리 근처의 2×1×2 블록\nclick   = (0.75, 0.9, 0.6)                     # 블록을 집은 점\ngrab = min(dragged, key=lambda v: dist(v, click))\nsnap = min(target,  key=lambda v: dist(v, grab))\nmove = tuple(round(snap[i] - grab[i], 2) for i in range(3))\nprint(\"집은 점에 가장 가까운 꼭짓점\", grab)\nprint(\"붙을 꼭짓점\", snap, \"→ 이동량\", move)\n# 집은 점에 가장 가까운 꼭짓점 (0.8, 1.0, 0.7)\n# 붙을 꼭짓점 (1.0, 1.0, 1.0) → 이동량 (0.2, 0.0, 0.3)"
+        }
+      ],
+      "refs": [
+        1,
+        4,
+        6,
+        7,
+        8,
+        9,
+        10,
+        18,
+        19
+      ],
+      "study": [
+        "draggers-post",
+        "transform-doc",
+        "math-primer"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define architecture and implement reusable tooling frameworks",
+      "short": "도구마다 새로 짜지 않게, 선택·끌기·되돌리기 같은 공통 뼈대를 '틀'로 만들어 둔다.",
+      "why": "회사는 새 드래거를 처음부터 '개발자 커뮤니티가 가져다 쓸 수 있는 틀 위에' 만들어야 한다고 밝혔고, 정식 공지에서 그 틀로 자기 드래거를 만들 수 있다고 적었습니다.[5][4] 지형 편집기도 2024년에 '앞으로 기능을 더 빨리 내기 위한 완전히 새 구조'로 다시 짰습니다.[7]",
+      "actually": {
+        "intro": "도구 틀이 보통 대신해 주는 일들입니다.",
+        "items": [
+          "**입력 흐름** — 눌렀다 → 끌었다 → 놓았다를 한 곳에서 받고, 도구는 '끌 때 무엇이 바뀌나'만 적는다.{추론}",
+          "**되돌리기 한 칸** — 끄는 동안 수십 번 바뀐 값을 놓는 순간 한 칸의 기록으로 묶는다.{추론} 이런 '명령 객체' 묶음은 게임 프로그래밍 패턴 책의 명령 패턴 장이 설명한다.[33]",
+          "**붙이기·좌표 기준** — 스터드·도 단위 맞추기, 월드·로컬 축 바꾸기(Ctrl+L)를 모든 도구가 똑같이.[18]",
+          "**같은 화면 부품** — 지형 편집기 새 구조는 Studio 의 다른 화면과 같은 UI 부품을 쓰게 바꿨다.[7]",
+          "**재사용 범위** — 지형의 해수면 도구가 '새 드래거 시스템'으로 다시 켜졌다는 공지처럼, 한 틀이 다른 도구에 퍼진다.[6]"
+        ]
+      },
+      "how_far": "틀의 **경계**(무엇을 틀이 하고 무엇을 도구가 하나)와 바깥에 여는 API 를 정하는 데까지가 수석의 몫입니다.{추론} 회사가 2020년에 이 틀의 문서를 따로 쓸 계획은 없고 예제로 보이겠다고 답한 기록이 있어, 공개 범위도 결정할 거리입니다.[4]",
+      "examples": [
+        {
+          "title": "작은 도구 틀 — 도구는 '끌 때 무엇이 바뀌나'만 적고, 되돌리기는 틀이 한다",
+          "body": "이동 도구는 두 번 끌고, 크기 도구는 한 번 끌었지만 기록은 도구마다 한 칸씩 남습니다. 마지막 칸을 되돌리면 크기만 1 로 돌아갑니다(직접 돌림). 로블록스 드래거 틀의 실제 코드 구조는 공개 문서가 없어서, 이건 일반적인 모양입니다.{추론}",
+          "lang": "python",
+          "code": "class Tool:\n    \"\"\"도구 틀: 눌렀다·끌었다·놓았다만 알면 되돌리기는 틀이 해 준다\"\"\"\n    def __init__(self, history): self.history = history; self.before = None\n    def down(self, obj): self.obj = obj; self.before = dict(obj)\n    def drag(self, delta): self.apply(self.obj, delta)\n    def up(self):\n        before, obj = self.before, self.obj\n        after = dict(obj)\n        self.history.append((type(self).__name__, lambda: obj.update(before), lambda: obj.update(after)))\nclass Move(Tool):\n    def apply(self, o, d): o[\"x\"] += d\nclass Scale(Tool):\n    def apply(self, o, d): o[\"size\"] = max(0.1, o[\"size\"] + d)\nhist = []; part = {\"x\": 0, \"size\": 1}\nfor tool, deltas in [(Move(hist), [1, 2]), (Scale(hist), [0.5])]:\n    tool.down(part)\n    for d in deltas: tool.drag(d)\n    tool.up()\nprint(\"끝난 뒤\", part, \"기록\", [h[0] for h in hist])\nname, undo, redo = hist.pop(); undo(); print(\"되돌리기\", name, \"→\", part)\n# 끝난 뒤 {'x': 3, 'size': 1.5} 기록 ['Move', 'Scale']\n# 되돌리기 Scale → {'x': 3, 'size': 1}"
+        }
+      ],
+      "refs": [
+        4,
+        5,
+        6,
+        7,
+        18,
+        33
+      ],
+      "study": [
+        "game-patterns",
+        "draggers-post"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work with UX designers and Product Manager to come up with most optimal and ergonomic solutions",
+      "short": "UX 디자이너·PM 과 함께 '손에 가장 덜 걸리는' 조작 방식을 찾는다.",
+      "why": "회사는 새 드래거의 설계 원칙으로 **최소주의**와 **익숙함**을 내걸었습니다.[5] 새 Studio 화면도 '단순한 기본 화면'을 첫 원칙으로 두었습니다.[11]",
+      "actually": {
+        "intro": "공개된 '손에 맞추기' 결정들입니다.",
+        "items": [
+          "**단축키 정리** — 지형 브러시는 B+마우스로 크기, Ctrl+B 로 높이, Shift+B 로 세기, Alt+클릭으로 재질 고르기.[6]",
+          "**조작 합치기** — 지형의 더하기·빼기를 '그리기' 하나로 합치고 Ctrl 로 뒤집게, 키우기·깎기는 '깎기' 하나로.[6]",
+          "**면 방향 무시** — 벽·천장에서도 바닥에서와 똑같이 끌리게.[4]",
+          "**편집기 = 게임** — 애니메이션 편집기에서 본 움직임이 게임과 다르던 것을, 엔진과 같은 계산을 쓰게 해 맞췄다.[9]"
+        ]
+      },
+      "how_far": "디자이너는 화면과 흐름을, PM 은 우선순위를 정하고, 엔지니어는 **무엇이 기술적으로 싸고 비싼지**와 시제품을 빨리 내서 결정을 돕습니다.{추론} 수석이면 '이 조작은 틀이 지원 못 한다'를 일찍 말해 주는 사람이어야 합니다.{추론}",
+      "refs": [
+        4,
+        5,
+        6,
+        9,
+        11
+      ],
+      "study": [
+        "everyday-things",
+        "draggers-post"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design and execute on the architecture and technical direction that will be the future of our application",
+      "short": "Studio 제작 도구가 앞으로 몇 년 서 있을 구조와 기술 방향을 정하고 실제로 옮긴다.",
+      "why": "Studio 는 지금 큰 구조 전환 중입니다 — 화면을 Qt/C++ 에서 Luau 로 옮기고 여러 스레드로 도는 새 프레임워크를 깔았습니다.[11] 그리고 회사는 Studio 를 AI 에이전트가 계획·실행·테스트하는 방향으로 끌고 간다고 발표했습니다.[14]",
+      "actually": {
+        "items": [
+          "도구 화면을 Luau·React 식 UI 로 — 로블록스는 React 17 을 Luau 로 옮긴 라이브러리를 공개했고, 옛 Roact 는 더 관리하지 않는다고 적었다.[16][17]",
+          "멈춤 줄이기 — 회사는 2024년 Studio 멈춤의 46% 를 없앴고 새 기능의 멈춤을 감시한다고 밝혔다. 무거운 도구 연산(큰 지형 변환)이 화면을 막지 않게 하는 설계가 같은 줄에 있다.[12][6]",
+          "에이전트가 도구를 쓰게 — 같은 일을 사람이 손으로도, AI 가 명령으로도 하게 되면 도구 동작을 API 로 떼어 내야 한다.{추론} 회사는 Assistant 에 넣는 기능을 바깥 AI 도구에도 똑같이 연다고 했다.[15]"
+        ]
+      },
+      "how_far": "방향은 Studio 조직 리더들과 정하고, 수석은 **설계 문서와 첫 구현**으로 그 방향이 되는지 보여 줍니다.{추론}",
+      "refs": [
+        6,
+        11,
+        12,
+        14,
+        15,
+        16,
+        17
+      ],
+      "study": [
+        "react-luau",
+        "studio-agentic"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own and deliver complex technical projects from the planning stage through execution",
+      "short": "몇 분기짜리 큰 작업을 계획부터 출시까지 책임지고 끝낸다.",
+      "why": "이 팀의 공개된 큰 작업들은 모두 베타 → 정식의 단계를 거쳤고, 한 번은 되돌렸습니다.[5][4][7]",
+      "actually": {
+        "intro": "공개된 기간과 단계입니다.",
+        "items": [
+          "**드래거** — 2020-04-02 베타 → 2020-07-21 정식, 몇 주에 걸쳐 모든 사용자에게.[5][4]",
+          "**지형 편집기 개선** — 2023-05-18 베타 → 08-10 기본값 켜기 → 08-29 정식.[6]",
+          "**커브 편집기** — 2022-04-27 베타 → 06-13 정식.[8]",
+          "**지형 새 구조** — 2024-02-16 베타. 사용자들이 느려진 깎기 등을 알리자 회사가 바꾼 것을 되돌리고 나중에 다시 내겠다고 했다.[7]"
+        ]
+      },
+      "how_far": "기간·단계·되돌리기 계획을 스스로 세우고, **언제 베타를 정식으로 넘길지 정하는 기준**(버그 수·성능)을 미리 적어 두는 데까지가 '책임진다'입니다.{추론}",
+      "refs": [
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "study": [
+        "staffeng",
+        "terrain-post"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work cross functionally, across teams and technology platforms",
+      "short": "엔진·UI 시스템·디자인 등 다른 팀, 그리고 C++·Luau 처럼 다른 기술 바닥을 넘나들며 일한다.",
+      "why": "이 팀의 도구는 엔진 기능 위에 얹힙니다 — 애니메이션 편집기는 엔진의 키프레임 계산을 그대로 쓰게 바뀌었고, UI 도구는 엔진의 스타일 규칙을 편집합니다.[9][10] 같은 Studio 조직에 스크립팅·디버깅·툴체인을 맡는 팀들도 따로 있습니다.[2]",
+      "actually": {
+        "items": [
+          "**엔진 팀** — 애니메이션은 편집기와 엔진이 '두 개의 다른 계산'을 쓰던 것을 하나로 맞췄다.[9]",
+          "**UI 엔진 팀** — 스타일 규칙(StyleRule 등)은 엔진 인스턴스이고, Style Editor 는 그걸 고치는 Studio 도구다.[10]",
+          "**Studio 플랫폼** — 새 화면 프레임워크·멈춤 감시는 Studio 공통 팀의 일이다.[11][12]",
+          "**기술 바닥** — Studio 바탕은 C++, 도구 화면은 Luau·React 식 UI.[11][16]"
+        ]
+      },
+      "how_far": "다른 팀에 명령할 수 없으니 **공유 인터페이스와 일정**을 문서로 맞추는 것이 일입니다.{추론}",
+      "refs": [
+        2,
+        9,
+        10,
+        11,
+        12,
+        16
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor team members helping them improve their professional skills and expertise",
+      "short": "팀원들이 실력을 키우도록 설계 검토·코드 리뷰·짝 작업으로 돕는다.",
+      "why": "같은 회사의 다른 수석 공고도 후배를 이끌고 키우는 일을 수석에게 맡깁니다.[3] 회사는 약 20년 쌓인 코드에서 엔지니어들의 리뷰 의견을 모아 AI 리뷰를 가르쳤다고 밝혔는데, 그만큼 리뷰가 팀의 지식이 오가는 길입니다.[21]",
+      "actually": {
+        "items": [
+          "설계 문서를 같이 쓰고, '왜 이 틀을 안 쓰고 새로 짰나'를 묻는 리뷰.{추론}",
+          "3D 수학(벡터·회전·좌표계)처럼 도구 팀에만 필요한 지식을 팀에 퍼뜨리기.{추론}",
+          "C++ 와 Luau 양쪽 코드를 읽는 법을 새 팀원에게 잡아 주기.{추론}"
+        ]
+      },
+      "how_far": "매니저가 아니라서 평가·채용 결정은 하지 않지만, **팀원 한두 명이 내 도움으로 더 큰 일을 맡게 된 사례**를 말할 수 있어야 합니다.{추론}",
+      "refs": [
+        3,
+        21
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design, develop, and implement technological practices, patterns, and strategies",
+      "short": "팀이 같이 따를 코드 패턴·테스트 방식·작업 규칙을 만들고 직접 적용한다.",
+      "why": "도구가 여럿이고 같은 틀을 나눠 쓰니, 한 도구가 패턴을 어기면 다른 도구까지 흔들립니다.{추론} 애니메이션 편집기의 '편집기와 게임이 다르게 계산하던' 문제는 같은 규칙을 두 곳에서 따로 구현할 때 생기는 전형입니다.[9]",
+      "actually": {
+        "items": [
+          "**한 계산은 한 곳에** — 편집기가 엔진의 계산을 빌려 쓰게 한 애니메이션 업데이트.[9]",
+          "**옛 자산 지키기** — 애니메이션 업데이트는 '이미 있는 애니메이션은 그대로 돈다'를 원칙으로 옛 형식(Cubic V1)을 따로 다뤘다.[9]",
+          "**UI 는 선언식으로** — React 식 컴포넌트로 화면을 상태의 함수로 그린다.[16]",
+          "**멈춤 감시를 기본으로** — 새 기능이 나갈 때 멈춤을 잡는 감시.[12]"
+        ]
+      },
+      "how_far": "패턴을 정하는 것보다 **팀이 실제로 따르게 만드는 것**(예제·리뷰 규칙·자동 검사)까지가 일입니다.{추론}",
+      "refs": [
+        9,
+        12,
+        16
+      ],
+      "study": [
+        "game-patterns",
+        "effective-modern-cpp"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Participate in building the world's best professional application for massively multiplayer game development",
+      "short": "여러 명이 동시에 접속하는 게임을 만드는 전문가용 프로그램을 최고 수준으로 만드는 데 함께한다.",
+      "why": "공고는 Studio 를 수십만 개발자가 쓰는 협업 IDE 로 소개합니다.[1] 회사는 상위 1,000명 크리에이터 중 44% 가 Studio 의 AI 도구를 쓴다고 조사했을 만큼 전문 사용자층이 두껍습니다.[14]",
+      "actually": {
+        "items": [
+          "**협업** — 팀 협업으로 장소를 여는 일이 Studio 멈춤의 큰 몫이었다(장소 열기·팀 협업 35%).[12]",
+          "**큰 세계** — 지형 영역 선택·복사·변환의 크기 한도를 늘렸다.[6]",
+          "**바로 시험** — Play Solo 로딩 중간값을 약 5.5초 → 2.35초로 줄였다.[13]"
+        ]
+      },
+      "how_far": "이 줄 자체는 다짐이라, 면접에서는 **'전문가용 도구'를 무엇으로 재나**(작업 시간·멈춤·되돌리기 횟수)를 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        6,
+        12,
+        13,
+        14
+      ],
+      "study": [
+        "techtalk33"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years in developing and deploying top of the line user-facing applications",
+      "short": "사용자가 직접 만지는 프로그램을 8년 이상 만들고 실제로 내보낸 경험이 있어야 한다.",
+      "why": "이 팀의 결과물은 서버가 아니라 크리에이터 컴퓨터에서 도는 편집기 화면입니다.[1] 회사는 오래된 하드웨어 성능과 서드파티 플러그인 크래시를 Studio 의 알려진 문제로 적었습니다.[11]",
+      "actually": {
+        "items": [
+          "데스크톱·모바일 앱, 편집기, 디자인 툴처럼 **설치형으로 나가 사용자 기기에서 도는** 프로그램.{추론}",
+          "출시 뒤 크래시·멈춤 보고를 받고 고친 경험 — 베타에서 느려진 지형 도구를 되돌린 일 같은 것.[7]",
+          "여러 운영체제(윈도·맥)에 같은 제품을 낸 경험.{추론}"
+        ]
+      },
+      "how_far": "연수보다 **'내가 만든 화면을 몇 명이 썼고, 무엇을 재서 고쳤나'**를 말할 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        7,
+        11
+      ],
+      "study": [
+        "everyday-things"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in Computer Science, or a similar technical field (or related work experience)",
+      "short": "컴퓨터공학 학사 또는 비슷한 전공이 기본이고, 그만한 실무 경력으로 대신할 수 있다.",
+      "why": "공고가 괄호로 관련 경력도 된다고 열어 두었습니다.[1] 도구 팀은 3D 좌표 변환·자료구조를 매일 쓰니 전공 내용 자체는 필요합니다.{추론}",
+      "actually": {
+        "items": [
+          "선형대수(벡터·행렬·회전) — 드래거의 붙이기·기울이기·회전이 전부 이 계산이다.[4][34]",
+          "자료구조·알고리즘 — 큰 지형 영역·많은 선택 물체를 빠르게 다룬다.{추론}"
+        ]
+      },
+      "how_far": "학위가 없으면 **3D 편집기나 도구를 만든 결과물**로 같은 수준을 보이면 됩니다.{추론}",
+      "refs": [
+        1,
+        4,
+        34
+      ],
+      "study": [
+        "math-primer"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of experience with C++ or another lower-level language",
+      "short": "C++ 같은 저수준 언어로 3년 이상 일해 봤어야 한다.",
+      "why": "Studio 의 바탕은 C++ 이고, 회사의 같은 C++ 빌드가 PC·모바일·콘솔·서버에서 돕니다.[11][22] 도구 화면은 Luau 로 옮겨 가도, 무거운 계산과 엔진과의 경계는 C++ 쪽에 남습니다.{추론}",
+      "actually": {
+        "items": [
+          "큰 지형 연산처럼 느린 기계에서 오래 걸리는 작업을 빠르게.[6]",
+          "편집기 화면을 막지 않는 스레드 설계 — Studio 새 프레임워크가 여러 스레드로 돈다.[11]",
+          "레거시 C++ 읽기 — 회사가 AI 리뷰도 어려워했다고 밝힌 영역.[21]",
+          "도구 화면이 옮겨 가는 Luau 도 컴파일러·분석기·VM 이 C++ 로 쓰인 오픈소스다.[20]"
+        ]
+      },
+      "level": {
+        "basic": "포인터·참조·소유권(unique_ptr)·RAII 를 설명하고 쓸 수 있다.",
+        "work": "프로파일러로 느린 곳을 찾고, 메인 스레드를 막는 일을 작업 스레드로 옮겨 봤다.",
+        "team": "큰 C++ 코드베이스에서 도구 틀처럼 여러 팀이 쓰는 API 를 설계해 본 수준.{추론}"
+      },
+      "how_far": "공고는 '3년'으로 다른 수석 자리(8년 C++)보다 낮게 잡았습니다 — C++ 장인보다 **사용자 도구를 잘 만드는 사람**에 무게가 있다는 뜻으로 읽힙니다.[1][3]{추론}",
+      "refs": [
+        1,
+        3,
+        6,
+        11,
+        20,
+        21,
+        22
+      ],
+      "study": [
+        "effective-modern-cpp",
+        "luau-repo"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A passion for end-user experience",
+      "short": "마지막에 쓰는 사람의 손맛에 집요하게 신경 쓰는 사람이어야 한다.",
+      "why": "이 팀 일의 성패는 크리에이터가 '편하다'고 느끼는지로 갈립니다 — 공고도 게임 만들기가 얼마나 매끄럽고 즐거운지에 직접 영향을 준다고 적었습니다.[1] 회사 공지 댓글에서는 사용자들이 평면 끌기 같은 빠진 기능을 바로 짚었습니다.[4]",
+      "actually": {
+        "items": [
+          "공지 댓글·버그 보고를 직접 읽고 다음 판에 반영 — 지형 베타를 되돌린 결정.[7]",
+          "편집기에서 본 것과 게임에서 보는 것을 같게 — 애니메이션 업데이트의 출발점.[9]",
+          "작은 것 — 브러시 설정을 Studio 를 껐다 켜도 기억하게, 긴 작업에는 남은 시간 표시.[7]"
+        ]
+      },
+      "how_far": "'좋아한다'는 말보다 **내가 사용자 의견을 듣고 바꾼 화면 하나**를 전후로 보여 주면 됩니다.{추론}",
+      "refs": [
+        1,
+        4,
+        7,
+        9
+      ],
+      "study": [
+        "everyday-things"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with UI frameworks like React, Cocoa, WPF, or others is a plus",
+      "short": "React·Cocoa(맥)·WPF(윈도) 같은 UI 프레임워크를 써 봤으면 더 좋다.",
+      "why": "Studio 화면은 Qt/C++ 에서 Luau 로 옮겨 가는 중이고, 로블록스는 React 17 을 Luau 로 옮긴 라이브러리를 공개해 쓰고 있습니다.[11][16] 이름은 달라도 세 프레임워크 모두 '화면 = 상태를 그린 것'이라는 생각을 공유합니다.{추론}",
+      "actually": {
+        "items": [
+          "**React** — 화면을 컴포넌트로 나누고 상태에서 그린다.[32] 로블록스판은 React Luau.[16]",
+          "**Cocoa(AppKit)** — 애플의 맥 앱 화면 프레임워크.[24]",
+          "**WPF** — 마이크로소프트의 윈도 데스크톱 화면 프레임워크, XAML 로 화면을 선언하고 데이터 바인딩을 쓴다.[23]",
+          "**Studio 의 UI 스타일** — CSS 에서 착안한 스타일 규칙을 엔진에 넣었다.[10]"
+        ]
+      },
+      "how_far": "우대 줄이라 없어도 지원할 수 있습니다.[1] 하나라도 깊게 써 봤다면, **상태가 바뀔 때 화면이 어떻게 다시 그려지나**를 설명할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        10,
+        11,
+        16,
+        23,
+        24,
+        32
+      ],
+      "study": [
+        "react-luau",
+        "react-doc"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience in making developer-, engineer- or artist-facing tools, such as game development tooling, CADs, 3D editors, design tools is a big plus.",
+      "short": "게임 제작 툴·CAD·3D 편집기·디자인 툴처럼 '만드는 사람용 도구'를 만들어 봤으면 크게 유리하다.",
+      "why": "이 팀이 만드는 것이 바로 그런 도구입니다 — 3D 드래거·애니메이션·지형·UI 제작.[1] 회사 드래거 공지가 다룬 문제(면에 붙이기·꼭짓점 붙이기·기울이기)는 CAD·3D 편집기의 고전적인 문제입니다.[4]{추론}",
+      "actually": {
+        "items": [
+          "**3D 조작** — 손잡이로 이동·크기·회전, 월드/로컬 축, 피벗.[18][19]",
+          "**곡선 편집** — 키프레임 보간(일정·직선·3차 곡선), 회전의 짐벌 잠금 문제.[8]",
+          "**브러시 편집** — 지형 그리기·깎기·칠하기, 큰 영역 변환.[6]",
+          "**스타일 편집** — 토큰·테마·규칙을 코드 없이 고치는 화면.[10]"
+        ]
+      },
+      "how_far": "'크게 유리'라고 따로 적은 줄이라 사실상 이 자리의 핵심 경험입니다.{추론} 없다면 **작은 3D 편집기(선택·끌기·붙이기·되돌리기)**를 직접 만들어 보여 주는 것이 가장 가까운 대체입니다.{추론}",
+      "refs": [
+        1,
+        4,
+        6,
+        8,
+        10,
+        18,
+        19
+      ],
+      "study": [
+        "math-primer",
+        "game-engine-arch",
+        "curve-post"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "본사 기준 기본급은 연 34만 5,040 ~ 39만 9,420달러이고, 주식 보상과 복지가 따로 붙는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 있습니다.[29] 실제 금액은 경력·위치·시장에 따라 범위 밖일 수 있다고 적었습니다.[1]",
+      "how_far": "자세한 비교는 아래 연봉 칸에 있습니다. 이 범위의 위 끝이 같은 Studio 조직 디렉터 범위의 아래 끝과 같습니다.[2]",
+      "refs": [
+        1,
+        2,
+        29
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "3D 편집기·CAD·게임 엔진 에디터·디자인 툴을 직접 만들어 본 사람[1]",
+      "끌기·붙이기·되돌리기 같은 '손맛'을 숫자와 사용자 의견으로 다듬어 본 사람[4][7]",
+      "C++ 와 React 식 UI 를 둘 다 다뤄 본 사람[11][16]",
+      "여러 도구가 같이 쓰는 틀을 설계하고 다른 팀이 쓰게 만든 사람[4][7]"
+    ],
+    "hard": [
+      "사용자용 프로그램 8년 이상 — 서버·백엔드 경력만으로는 맞추기 어렵다[1]",
+      "Studio 내부 구조(도구 틀의 코드)는 공개 문서가 거의 없어 준비는 DevForum 공지·공식 문서로 할 수밖에 없다[4]",
+      "미국 본사 주 3일 출근, 일부 비자는 지원이 어렵다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "물체를 다른 물체 옆으로 끌어 놓을 때 '어디에 붙을지'를 어떻게 정하겠어요? 벽·천장에서도 똑같이 되게 하려면?",
+      "a": "면 위에 올리기 + 집은 점에 가까운 꼭짓점 붙이기 + 면 방향 무시라는 회사 드래거 규칙.[4]"
+    },
+    {
+      "q": "이동·크기·회전·지형 도구가 같이 쓸 틀을 설계해 보세요. 틀이 맡을 것과 도구가 맡을 것은?",
+      "a": "입력 흐름·되돌리기·붙이기 단위는 틀, 값 변화는 도구 — 커뮤니티가 쓰는 틀로 만든 드래거와 지형 새 구조.[4][7]"
+    },
+    {
+      "q": "애니메이션 편집기에서 본 움직임과 게임 속 움직임이 다르다는 보고가 쌓였습니다. 원인과 고치는 법, 옛 애니메이션은?",
+      "a": "편집기·엔진이 따로 계산하던 것을 하나로, 옛 형식은 그대로 두기.[9]"
+    },
+    {
+      "q": "새 구조로 다시 짠 도구를 베타로 냈더니 일부 작업이 느려졌다는 의견이 몰립니다. 어떻게 하겠어요?",
+      "a": "지형 편집기 새 구조 베타를 되돌리고 나중에 다시 내기로 한 회사 사례.[7]"
+    },
+    {
+      "q": "회전값을 오일러 각으로 보여 줄 때 생기는 문제와, 편집기에서 사용자에게 어떻게 감출지?",
+      "a": "커브 편집기 공지의 짐벌 잠금 경고와 쿼터니언 곡선 지원.[8]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Engineer, Studio Builder Tools",
+      "url": "https://careers.roblox.com/jobs/7834163",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Studio 를 게임 제작용 협업 IDE 로 소개, Builder Tools 팀은 3D 드래거·캐릭터 애니메이션·큰 세계용 지형·게임 안 UI 제작 도구, 수십만 개발자, C++ 3년 이상, React·Cocoa·WPF 우대, 기본급 $345,040~$399,420, 화·수·목 출근, 일부 비자 지원 어려움"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Careers · Director of Engineering – Studio Systems",
+      "url": "https://careers.roblox.com/jobs/7719455",
+      "kind": "posting",
+      "note": "같은 Studio 조직 — 스크립팅·디버깅·툴체인·핵심 구조 팀들, 기본급 $399,420~$457,970"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Careers · Principal Software Engineer, Engine Tools (Data Model)",
+      "url": "https://careers.roblox.com/jobs/7744272",
+      "kind": "posting",
+      "note": "같은 회사 엔진 쪽 수석 — C++ 8년 이상, 후배를 이끌고 키우는 일, 기본급 $295,250~$345,040(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 4,
+      "title": "DevForum · Say Hello to the New Lua Draggers",
+      "url": "https://devforum.roblox.com/t/say-hello-to-the-new-lua-draggers/683129",
+      "kind": "company",
+      "date": "2020-07-21",
+      "note": "공식 공지 — 이동·크기·회전 드래거 베타 → 정식, 몇 주에 걸쳐 배포. 개발자가 자기 드래거를 만들 수 있는 재사용 Lua 틀 위에 만듦. 면 위에 올리기, 정렬 토글, T 기울이기·R 회전, 꼭짓점 붙이기, 빈 공간의 가상 면, 벽·천장 동일. 댓글에서 틀 문서는 계획 없고 예제로 보이겠다는 답, 평면 끌기 요청"
+    },
+    {
+      "n": 5,
+      "title": "DevForum · Say hello to the new Lua dragger (Beta)",
+      "url": "https://devforum.roblox.com/t/say-hello-to-the-new-lua-dragger-beta/504815",
+      "kind": "company",
+      "date": "2020-04-02",
+      "note": "베타 공지 — 원칙 최소주의·익숙함, 개발자 커뮤니티가 쓸 수 있는 틀 위에 만들어야 한다, 베타 초기엔 틀이 자주 바뀐다"
+    },
+    {
+      "n": 6,
+      "title": "DevForum · Improvements to the Terrain Editor",
+      "url": "https://devforum.roblox.com/t/improvements-to-the-terrain-editor/2344311",
+      "kind": "company",
+      "date": "2023-05-18",
+      "note": "그리기(더하기·빼기 통합)·깎기(키우기·깎기 통합)·칠하기 교체 모드, 공통 영역 선택과 복사·붙여넣기 단축키, 변환 도구 라이브 편집·90도 제한 해제, 브러시 단축키(B·Ctrl+B·Shift+B·Alt+클릭), 08-10 기본값·08-29 정식, 해수면 도구를 새 드래거 시스템으로, 큰 연산은 느린 기계에서 느릴 수 있음, 최대 영역 확대"
+    },
+    {
+      "n": 7,
+      "title": "DevForum · Terrain Editor Update [Beta]",
+      "url": "https://devforum.roblox.com/t/terrain-editor-update-beta/2841125",
+      "kind": "company",
+      "date": "2024-02-16",
+      "note": "지형 편집기를 '완전히 새 구조'로 — 앞으로 기능을 더 잘 내기 위해, Studio 공통 UI 부품, 브러시 설정 기억, 작업 남은 시간 표시. 댓글에서 느려진 깎기 등 보고 후 변경을 되돌리고 나중에 다시 내겠다는 답"
+    },
+    {
+      "n": 8,
+      "title": "DevForum · New Animation Curve Editor: Fine Grain Control of Animations",
+      "url": "https://devforum.roblox.com/t/new-animation-curve-editor-fine-grain-control-of-animations/1770367",
+      "kind": "company",
+      "date": "2022-04-27",
+      "note": "애니메이션 편집기 안 커브 편집기, 보간 3차 곡선(기본)·일정·직선, 오일러 각 기본(짐벌 잠금 근처 불안정 경고)·쿼터니언 곡선, 2022-06-13 정식"
+    },
+    {
+      "n": 9,
+      "title": "DevForum · Animation Clip Editor Update: Better Authoring & Playback!",
+      "url": "https://devforum.roblox.com/t/animation-clip-editor-update-better-authoring-playback/3956668",
+      "kind": "company",
+      "date": "2025-09-24",
+      "note": "편집기와 엔진이 키프레임·곡선을 두 가지 방식으로 계산하던 것을 엔진 방식 하나로, 3차 곡선 Ease In/Out 뒤바뀜 수정, 옛 Cubic V1 자산은 그대로 동작, 기존 게임 애니메이션 영향 없음"
+    },
+    {
+      "n": 10,
+      "title": "DevForum · [Studio Beta] Introducing UI Styling!",
+      "url": "https://devforum.roblox.com/t/studio-beta-introducing-ui-styling/3660722",
+      "kind": "company",
+      "date": "2025-05-22",
+      "note": "StyleRule·StyleSheet·StyleLink·StyleDerive, CSS 에서 착안, UI 탭의 Style Editor(디자인·토큰·테마 시트). 2026-01 클라이언트 베타 공지에서 Style Editor 가 베타 메뉴 밖으로 나옴"
+    },
+    {
+      "n": 11,
+      "title": "DevForum · Next Gen Studio UI Preview is here! [Beta]",
+      "url": "https://devforum.roblox.com/t/next-gen-studio-ui-preview-is-here-beta/3075390",
+      "kind": "company",
+      "date": "2024-07-18",
+      "note": "원칙 넷(단순한 기본 화면 등), 여러 스레드 Modular Studio Framework, UI 를 Qt/C++ → Luau 로, 오래된 하드웨어·서드파티 플러그인 문제(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 12,
+      "title": "DevForum · Studio improvements to reduce the frequency of hangs",
+      "url": "https://devforum.roblox.com/t/studio-improvements-to-reduce-the-frequency-of-hangs/3427096",
+      "kind": "company",
+      "date": "2025-01-30",
+      "note": "장소 열기·팀 협업 35%, 2024년 멈춤 46% 제거, 새 기능 멈춤 감시(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 13,
+      "title": "DevForum · Improvements to Play Solo [Full Release]",
+      "url": "https://devforum.roblox.com/t/improvements-to-play-solo-full-release/2961533",
+      "kind": "company",
+      "date": "2024-05-08",
+      "note": "중간값 로딩 약 5.50초 → 2.35초(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Studio is Going Agentic",
+      "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
+      "kind": "company",
+      "date": "2026-04-15",
+      "note": "상위 1,000 크리에이터 중 44% 가 Assistant·MCP AI 도구 사용, 계획 모드·플레이 테스트 에이전트(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 15,
+      "title": "Tech Talks EP33: The Future of Agentic Game Creation (YouTube 8IcYpOl4Sdk)",
+      "url": "https://www.youtube.com/watch?v=8IcYpOl4Sdk",
+      "kind": "company",
+      "date": "2026-04-16",
+      "note": "Assistant 도구를 MCP 서버에도 똑같이 연다는 원칙(같은 회사 다른 풀이가 자막 전부 확인)"
+    },
+    {
+      "n": 16,
+      "title": "GitHub · Roblox/react-luau",
+      "url": "https://github.com/Roblox/react-luau",
+      "kind": "company",
+      "note": "React 17 을 Luau 로 옮긴 로블록스 라이브러리(내부 프로젝트의 읽기 전용 거울)"
+    },
+    {
+      "n": 17,
+      "title": "GitHub · Roblox/roact",
+      "url": "https://github.com/Roblox/roact",
+      "kind": "company",
+      "note": "옛 Roact 는 더 관리하지 않고 react-lua 를 쓰라는 안내"
+    },
+    {
+      "n": 18,
+      "title": "Roblox Creator Docs · Home tab / Model tab",
+      "url": "https://create.roblox.com/docs/studio/home-tab",
+      "kind": "company",
+      "note": "선택·이동·크기·회전 도구를 고르면 손잡이(드래거)가 뜬다, 스터드·도 단위 맞추기, Ctrl+L 월드/로컬. 붙이기 설정은 https://create.roblox.com/docs/studio/model-tab"
+    },
+    {
+      "n": 19,
+      "title": "Roblox Creator Docs · Pivot tools",
+      "url": "https://create.roblox.com/docs/studio/pivot-tools",
+      "kind": "company",
+      "note": "물체가 돌고 움직이는 기준점을 다루는 도구, Model 탭"
+    },
+    {
+      "n": 20,
+      "title": "GitHub · luau-lang/luau",
+      "url": "https://github.com/luau-lang/luau",
+      "kind": "company",
+      "note": "로블록스 Luau 오픈소스(MIT, C++) — 컴파일러·분석기·VM"
+    },
+    {
+      "n": 21,
+      "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+      "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+      "kind": "company",
+      "date": "2026-01-12",
+      "note": "약 20년 코드 기록, 최근 3년 PR 70만·리뷰 의견 170만, 레거시 C++ 가 어려운 경우(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 22,
+      "title": "Tech Talks EP26: The Roblox Engine (YouTube 1MTslC_-_Cc)",
+      "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+      "kind": "company",
+      "date": "2025-05-29",
+      "note": "같은 C++ 빌드를 모바일·PC·콘솔·VR·서버에(같은 회사 다른 풀이가 자막 전부 확인)"
+    },
+    {
+      "n": 23,
+      "title": "Microsoft Learn · Desktop Guide (WPF .NET)",
+      "url": "https://learn.microsoft.com/en-us/dotnet/desktop/wpf/overview/",
+      "kind": "reference",
+      "note": "윈도 데스크톱 UI 프레임워크 WPF — XAML·데이터 바인딩"
+    },
+    {
+      "n": 24,
+      "title": "Apple Developer Documentation · AppKit",
+      "url": "https://developer.apple.com/documentation/appkit",
+      "kind": "reference",
+      "note": "맥 앱의 화면 프레임워크(Cocoa 의 UI 부분)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+    },
+    {
+      "n": 26,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 27,
+      "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식"
+    },
+    {
+      "n": 28,
+      "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+      "kind": "company",
+      "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 29,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 30,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 31,
+      "title": "PocketGamer.biz · Roblox workforce grows 24% to over 3,000 full-time staff",
+      "url": "https://www.pocketgamer.biz/roblox-workforce-grows-24-to-over-3000-full-time-staff/",
+      "kind": "news",
+      "note": "연차보고서 기준 2025-12-31 정규직 3,065명"
+    },
+    {
+      "n": 32,
+      "title": "React 공식 문서 · Thinking in React",
+      "url": "https://react.dev/learn/thinking-in-react",
+      "kind": "reference",
+      "note": "화면을 컴포넌트로 나누고 상태에서 그리는 법"
+    },
+    {
+      "n": 33,
+      "title": "Game Programming Patterns · Command",
+      "url": "https://gameprogrammingpatterns.com/command.html",
+      "kind": "reference",
+      "note": "Robert Nystrom — 요청을 객체로 만들어 되돌리기·다시 하기를 구현하는 명령 패턴(웹에서 무료)"
+    },
+    {
+      "n": 34,
+      "title": "3D Math Primer for Graphics and Game Development",
+      "url": "https://gamemath.com/",
+      "kind": "reference",
+      "note": "Fletcher Dunn·Ian Parberry — 벡터·행렬·회전(오일러·쿼터니언) 교재, 2판 웹 무료 공개"
+    }
+  ],
+  "caveat": "로블록스는 Studio 제작 도구의 내부 구조(드래거 틀의 코드 경계·지형 새 구조의 설계)를 공개 문서로 내지 않았습니다. 그래서 '무엇을 바꿨나'는 회사 DevForum 공지·Creator Docs 에서, '보통 어떻게 하나'는 공개 교재와 직접 돌린 작은 파이썬 예로 보였습니다(C++ 컴파일러가 없어 파이썬으로 흉내). 2020년 드래거 공지는 오래돼 지금 도구와 다를 수 있고, 2024-02 지형 새 구조 베타가 그 뒤 정식으로 나갔는지는 확인하지 않았습니다. 이 팀 자체의 발표 영상은 찾지 못했습니다.",
+  "resources": [
+    {
+      "id": "draggers-post",
+      "title": "Say Hello to the New Lua Draggers",
+      "by": "Roblox DevForum · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://devforum.roblox.com/t/say-hello-to-the-new-lua-draggers/683129",
+      "why": "이 팀이 만든 대표 도구가 어떤 규칙으로 끌고 붙이는지, 왜 재사용 틀 위에 지었는지. 업무 1·2줄을 회사 말로 먼저 잡는다."
+    },
+    {
+      "id": "terrain-post",
+      "title": "Improvements to the Terrain Editor",
+      "by": "Roblox DevForum · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://devforum.roblox.com/t/improvements-to-the-terrain-editor/2344311",
+      "why": "도구 개편을 베타 → 기본값 → 정식으로 나눈 실제 일정과, 조작을 합치고 단축키를 정리한 결정. 업무 3·5줄."
+    },
+    {
+      "id": "curve-post",
+      "title": "New Animation Curve Editor: Fine Grain Control of Animations",
+      "by": "Roblox DevForum · 2022",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://devforum.roblox.com/t/new-animation-curve-editor-fine-grain-control-of-animations/1770367",
+      "why": "애니메이션 도구의 보간·오일러/쿼터니언 문제를 회사가 어떻게 사용자에게 보였나. 우대 줄의 '아티스트용 도구'."
+    },
+    {
+      "id": "transform-doc",
+      "title": "Home tab · Pivot tools",
+      "by": "Roblox Creator Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://create.roblox.com/docs/studio/home-tab",
+      "why": "지금 Studio 의 이동·크기·회전·피벗 도구가 사용자에게 무엇을 주는지. Studio 를 직접 써 보며 불편한 점을 찾는 출발점."
+    },
+    {
+      "id": "react-luau",
+      "title": "Roblox/react-luau",
+      "by": "Roblox · 오픈소스",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/Roblox/react-luau",
+      "why": "Studio 도구 화면이 옮겨 가는 UI 방식. 우대 줄 'React' 경험을 로블록스 쪽 말로 바꾼다."
+    },
+    {
+      "id": "react-doc",
+      "title": "Thinking in React",
+      "by": "React 공식 문서",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://ko.react.dev/learn/thinking-in-react",
+      "why": "화면을 컴포넌트·상태로 쪼개는 생각법(한국어판). React 를 안 써 본 C++ 개발자의 첫 단계."
+    },
+    {
+      "id": "game-patterns",
+      "title": "게임 프로그래밍 패턴",
+      "by": "로버트 나이스트롬 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%8C%EC%9E%84%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%20%ED%8C%A8%ED%84%B4",
+      "why": "명령 패턴(되돌리기)·상태 패턴(도구 모드)처럼 도구 틀에 바로 쓰이는 패턴. 원서는 gameprogrammingpatterns.com 에서 무료. 업무 2·8줄."
+    },
+    {
+      "id": "math-primer",
+      "title": "3D Math Primer for Graphics and Game Development",
+      "by": "Fletcher Dunn · Ian Parberry",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://gamemath.com/",
+      "why": "드래거의 붙이기·회전, 애니메이션의 오일러·쿼터니언을 손으로 계산할 수 있게. 우대 줄 '3D 편집기'의 바닥(웹 무료)."
+    },
+    {
+      "id": "game-engine-arch",
+      "title": "게임 엔진 아키텍처",
+      "by": "제이슨 그레고리 · 에이콘출판",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98",
+      "why": "엔진과 에디터·애니메이션 시스템이 어떻게 나뉘는지. 도구가 엔진 계산을 빌려 쓰는 구조(업무 6·8줄)를 넓게 본다."
+    },
+    {
+      "id": "everyday-things",
+      "title": "디자인과 인간 심리",
+      "by": "도널드 노먼 · 학지사",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%94%94%EC%9E%90%EC%9D%B8%EA%B3%BC%20%EC%9D%B8%EA%B0%84%20%EC%8B%AC%EB%A6%AC",
+      "why": "원서 The Design of Everyday Things — 쓰는 사람이 왜 헷갈리고 실수하나. 업무 3줄·요건 '사용자 경험' 줄을 디자이너와 같은 말로."
+    },
+    {
+      "id": "effective-modern-cpp",
+      "title": "이펙티브 모던 C++",
+      "by": "스콧 마이어스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+      "why": "현대 C++ 의 소유권·이동·동시성 기본기. 요건 'C++ 3년'을 설계 검토에서 쓸 말로 바꾼다."
+    },
+    {
+      "id": "luau-repo",
+      "title": "luau-lang/luau",
+      "by": "Roblox · 오픈소스(MIT)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://github.com/luau-lang/luau",
+      "why": "Studio 도구 코드가 옮겨 가는 언어의 실제 C++ 구현. C++ 와 Luau 의 경계를 감 잡는다."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://staffeng.com/book",
+      "why": "권한 없이 여러 팀을 맞추고 후배를 키우는 수석의 일. 업무 5·6·7줄."
+    },
+    {
+      "id": "techtalk33",
+      "title": "Tech Talks EP33: The Future of Agentic Game Creation",
+      "by": "Roblox · 약 47분 · 2026",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=8IcYpOl4Sdk",
+      "why": "Studio 가 AI 에이전트 쪽으로 가는 방향을 경영진 말로. 업무 4·9줄 '앞으로의 구조'의 배경."
+    },
+    {
+      "id": "studio-agentic",
+      "title": "Roblox Studio is Going Agentic",
+      "by": "Nick Tornow · Roblox · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
+      "why": "에이전트가 Studio 를 쓰게 되면 제작 도구도 사람·AI 둘 다 쓰는 API 가 필요하다는 것을 한 장으로."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "Studio 제작 도구를 사용자로 써 보기",
+      "time": "1~2주",
+      "goal": "드래거·지형·애니메이션·UI 스타일 도구를 직접 쓰고 불편한 곳을 적을 수 있다.",
+      "resources": [
+        "draggers-post",
+        "transform-doc",
+        "terrain-post",
+        "curve-post"
+      ],
+      "task": "Studio 로 작은 장애물 코스를 만들며 꼭짓점 붙이기·피벗·지형 깎기·문 여는 애니메이션 하나를 써 보고, 걸린 시간과 되돌리기를 누른 횟수를 기록해 '가장 불편한 조작 셋'을 한 장으로 적는다."
+    },
+    {
+      "title": "3D 조작의 수학",
+      "time": "2~3주",
+      "goal": "면에 올리기·꼭짓점 붙이기·축 회전을 손으로 계산하고 코드로 옮길 수 있다.",
+      "resources": [
+        "math-primer"
+      ],
+      "task": "가상의 상자 세 개를 두고, 마우스 광선이 맞은 면 위에 상자를 올리고 가까운 꼭짓점에 붙이는 함수를 짠다. 오일러 각과 쿼터니언으로 같은 회전을 해 짐벌 잠금이 나는 각도를 찾는다."
+    },
+    {
+      "title": "작은 도구 틀 만들기",
+      "time": "3~4주",
+      "goal": "선택·끌기·되돌리기를 틀이 맡고 도구는 값 변화만 적는 구조를 설계·구현한다.",
+      "resources": [
+        "game-patterns",
+        "effective-modern-cpp"
+      ],
+      "task": "C++ 로 2D 도형 편집기를 만들어 이동·크기·회전 도구 셋을 한 틀 위에 올린다. 끄는 중 수십 번의 변화를 놓을 때 되돌리기 한 칸으로 묶고, 네 번째 도구(정렬)를 틀을 안 고치고 더할 수 있는지 시험한다."
+    },
+    {
+      "title": "도구 화면을 선언식 UI 로",
+      "time": "2주",
+      "goal": "도구의 설정 창을 상태에서 그리는 방식으로 만들고 명령식 UI 와 비교할 수 있다.",
+      "resources": [
+        "react-doc",
+        "react-luau"
+      ],
+      "task": "위 편집기의 브러시 설정 창(크기·세기·재질)을 React 로 다시 만들고, 설정을 껐다 켜도 기억하게 한다. 같은 창을 명령식으로 짠 판과 코드 줄 수·버그 수를 비교한다."
+    },
+    {
+      "title": "수석의 말로 정리하기",
+      "time": "계속",
+      "goal": "도구 하나의 개편을 설계 문서·단계 출시 계획·되돌리기 기준으로 설명한다.",
+      "resources": [
+        "staffeng",
+        "everyday-things",
+        "studio-agentic"
+      ],
+      "task": "'지형 도구를 새 구조로 옮기기' 같은 가상의 개편 계획을 베타·기본값·정식 단계와 '느려지면 되돌린다'는 숫자 기준으로 쓰고, AI 에이전트가 같은 도구를 명령으로 부르게 할 API 초안을 한 쪽 붙인다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 34만 5,040 ~ 39만 9,420달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 Studio 조직 디렉터 범위의 바로 아래 칸이다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $345,040",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $399,420",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 글",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [27]"
+      },
+      {
+        "label": "직원 중간값 총보상",
+        "value": "연 $394,921",
+        "basis": "공시 · 2025 회계연도",
+        "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [28]"
+      },
+      {
+        "label": "같은 Studio 조직 Director of Engineering – Studio Systems",
+        "value": "연 $399,420 ~ $457,970",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "스크립팅·디버깅·툴체인 팀들의 디렉터 [2]"
+      },
+      {
+        "label": "같은 회사 Principal Software Engineer, Engine Tools (Data Model)",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "엔진 쪽 수석 엔지니어 [3]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [30]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 같은 '수석' 이름이라도 엔진 Data Model 수석보다 한 칸 위 범위다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "건강 측정",
+        "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [25]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [27]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [26]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [31]."
+  }
+}
