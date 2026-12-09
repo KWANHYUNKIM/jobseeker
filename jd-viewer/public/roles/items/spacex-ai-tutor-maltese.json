@@ -5,7 +5,8 @@
  "team": "SpaceXSI · Human Data (AI Tutor) — Grok Voice",
  "jobs": [
   "ats-greenhouse:spacex:8946178002",
-  "wanted-398271"
+  "wanted-398271",
+  "ats-greenhouse:spacex:8946172002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -81,6 +82,45 @@
    "how_far": "용어집·문체 지침이 있으면 그걸 따르고, 없으면 만드는 데 의견을 냅니다 {추론}. 개발자 쪽에서 맡을 수 있는 최소선은 **번역문이 화면·코드에서 깨지지 않게** 보는 것 — 복수형 칸, 자리 표시자, 특수 글자 인코딩입니다 {추론}.",
    "refs": [
     15,
+    21,
+    28
+   ],
+   "study": [
+    "cldr-plural",
+    "uax15",
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate and localize text (UI copy, prompts, responses, and other content) from English into Latvian, with attention to accuracy, natural phrasing, and cultural fit",
+   "short": "앱 화면 문구·프롬프트·모델 답을 영어에서 라트비아어로 옮기되, 라트비아 사람이 쓰는 말처럼 다듬는 일.",
+   "why": "몰타어 공고와 같은 틀에 언어만 바뀐 줄입니다.[30] 음성 모델이 라트비아어로 답하려면 라트비아어로 된 질문·모범 답 본보기가 필요하고, 사람이 직접 쓴 본보기 답이 지도 학습(SFT) 데이터가 되는 것이 언어 모델을 다듬는 표준 방법입니다.[28] 번역과 **현지화(localization)** 는 다릅니다 — 미국 노동통계국은 현지화를 '그 나라에서 처음 만든 것처럼 보이게' 옮기는 일로 설명합니다.[21] 라트비아어는 라트비아의 국어이자 EU 공용어입니다.[31]",
+   "actually": {
+    "intro": "앱 문구를 라트비아어로 옮길 때 개발자가 먼저 부딪히는 것은 숫자와 글자입니다.",
+    "items": [
+     "**복수형** — 라트비아어는 숫자에 따라 낱말 꼴이 세 갈래(zero·one·other)로 갈린다. 이름과 달리 zero 칸은 0 만이 아니라 10·11·20 같은 수도 받는다.[33]",
+     "**장음 부호** — ā·ē·ī·ū 의 가로줄은 긴 모음 표시라서 빼먹으면 틀린 철자가 된다. 부호 붙은 글자가 11개다.[32]",
+     "**자리 표시자 지키기** — `{count}`, `%s` 같은 자리는 그대로 두고 둘레 문장만 옮긴다 {추론}.",
+     "**길이** — 번역문이 길어져 버튼에서 잘리지 않는지 본다 {추론}.",
+     "**프롬프트·답 쓰기** — 모델이 받을 질문과 모범 답을 라트비아어로 직접 쓴다.[28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "라트비아어 복수형 — 'zero' 칸이 0 만 받는 게 아니다",
+     "body": "유니코드 CLDR 49 가 정한 라트비아어 규칙(정수 부분)을 그대로 옮겼습니다. 끝자리 0 이거나 11~19 면 zero, 끝자리 1 이면서 11 이 아니면 one, 나머지는 other — 그래서 21·101 은 one, 111 은 zero 입니다.[33] 영어처럼 'n == 1 이면 단수'로 짜면 21 에서 틀립니다 {추론}. 출력은 직접 돌린 것.",
+     "lang": "python",
+     "code": "def plural_lv(n):              # CLDR 49 의 라트비아어 기수 복수 규칙(정수만)\n    if n % 10 == 0 or 11 <= n % 100 <= 19: return \"zero\"\n    if n % 10 == 1 and n % 100 != 11: return \"one\"\n    return \"other\"\n\nprint({n: plural_lv(n) for n in [0, 1, 2, 10, 11, 19, 20, 21, 22, 101, 111]})\n# {0: 'zero', 1: 'one', 2: 'other', 10: 'zero', 11: 'zero', 19: 'zero',\n#  20: 'zero', 21: 'one', 22: 'other', 101: 'one', 111: 'zero'}"
+    }
+   ],
+   "how_far": "용어집·문체 지침이 있으면 그걸 따르고, 없으면 만드는 데 의견을 냅니다 {추론}. 개발자 쪽에서 맡을 수 있는 최소선은 **번역문이 화면·코드에서 깨지지 않게** 보는 것 — 복수형 칸, 자리 표시자, 부호 붙은 글자 인코딩(NFC 정규화)입니다.[16] {추론}",
+   "refs": [
+    30,
+    31,
+    32,
+    33,
+    16,
     21,
     28
    ],
@@ -190,6 +230,21 @@
   },
   {
    "section": "qualification",
+   "quote": "Proficiency in Latvian at CEFR C1 level or higher",
+   "short": "라트비아어 실력이 유럽 언어 기준(CEFR) C1 이상 — 복잡한 글·말을 막힘없이 쓰는 수준.",
+   "why": "CEFR 은 A1~C2 여섯 단계이고, C1 은 길고 어려운 글을 이해하고 함축된 뜻을 알아채며, 표현을 찾느라 머뭇거리지 않고 유창하게 말하는 단계입니다.[12] 판정·번역·녹음 대상이 라트비아어이므로 가장 중요한 조건입니다.[30]",
+   "how_far": "어떤 증빙(시험 점수·학력·경력)을 받는지는 공고에 없습니다.[30] 라트비아어 원어민은 약 150만 명입니다.[31]",
+   "refs": [
+    30,
+    12,
+    31
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "English proficiency at CEFR B2 level or higher",
    "short": "영어는 CEFR B2 이상 — 지침을 읽고 엔지니어와 일 얘기를 할 수 있는 수준.",
    "why": "원문이 영어(UI 문구·프롬프트)이고, 지침과 동료가 영어입니다.[1] B2 는 전문 분야의 기술적 논의를 포함해 복잡한 글의 요지를 이해하고, 원어민과 큰 부담 없이 대화하는 단계입니다.[12]",
@@ -269,6 +324,16 @@
   },
   {
    "section": "preference",
+   "quote": "Native proficiency in Latvian",
+   "short": "라트비아어 원어민이면 더 좋다 — 억양·높낮이·자연스러움 판정은 원어민 귀가 가장 정확해서.",
+   "why": "녹음 업무가 '억양·리듬·말투'를 담는 것이고 번역 업무가 '자연스러운 표현·문화적 맞춤'을 요구합니다.[30] 라트비아어는 강세가 보통 첫 음절에 오고, 긴 모음·이중모음에 높낮이(음조)가 붙으며 방언마다 그 갈래 수가 다릅니다.[31] 이런 소리 차이는 배워서 익힌 사람보다 원어민이 더 정확히 듣고 판정합니다 {추론}.",
+   "refs": [
+    30,
+    31
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "English proficiency at CEFR C1 level or higher",
    "short": "영어도 C1 이상이면 더 좋다 — 영어 원문의 뉘앙스까지 옮길 수 있어서.",
    "why": "자격요건은 B2 이지만, 영어 UI 문구의 말장난·관용 표현을 몰타어로 살리려면 원문을 더 깊이 읽어야 합니다 {추론}. C1 은 함축된 뜻까지 알아채는 단계입니다.[12]",
@@ -322,6 +387,20 @@
    "refs": [
     1,
     15
+   ],
+   "study": [
+    "cldr-plural"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Translation or localization work (especially UI, product copy, or conversational text) between English and Latvian",
+   "short": "영어↔라트비아어 번역·현지화 경험, 특히 앱 화면 문구·제품 문구·대화체.",
+   "why": "주요업무 둘째 줄(UI 문구·프롬프트·답 번역)을 바로 할 수 있는 사람입니다.[30] 대화체를 따로 적은 것은 음성 비서의 답이 글보다 말에 가까워야 하기 때문으로 보입니다 {추론}.",
+   "how_far": "앱 문구 번역 경험이 있다면 복수형 세 칸(zero·one·other)과 자리 표시자를 다뤄 봤는지가 차이를 만듭니다(주요업무 둘째 줄 예시).[33] {추론}",
+   "refs": [
+    30,
+    33
    ],
    "study": [
     "cldr-plural"
@@ -629,6 +708,38 @@
    "kind": "reference",
    "date": "2026-12 조회",
    "note": "몰타의 국어이자 EU 공용어, 라틴 문자(ċ·ġ·għ·ħ·ż), 영어와 함께 몰타 공용어"
+  },
+  {
+   "n": 30,
+   "title": "SpaceX 채용 · AI Tutor, Latvian - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946172002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "우리가 수집한 원문 — 몰타어 공고와 같은 틀에 언어만 라트비아어(업무·자격·우대·근무 조건 동일)"
+  },
+  {
+   "n": 31,
+   "title": "Wikipedia · Latvian language",
+   "url": "https://en.wikipedia.org/wiki/Latvian_language",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "라트비아의 국어이자 EU 공용어, 원어민 약 150만 명(2023), 강세는 보통 첫 음절, 긴 모음·이중모음에 높낮이(음조)가 붙고 방언에 따라 2~3갈래"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Latvian orthography",
+   "url": "https://en.wikipedia.org/wiki/Latvian_orthography",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "33자 알파벳 중 부호 붙은 글자 11개(ā č ē ģ ī ķ ļ ņ š ū ž) — a·e·i·u 위 가로줄(장음 부호)은 긴 모음 표시"
+  },
+  {
+   "n": 33,
+   "title": "Unicode CLDR 49 · plurals.json (라트비아어 lv)",
+   "url": "https://github.com/unicode-org/cldr-json/blob/main/cldr-json/cldr-core/supplemental/plurals.json",
+   "kind": "reference",
+   "date": "2026-12-10 조회",
+   "note": "lv 기수 규칙 — zero: n%10=0 또는 n%100=11..19, one: n%10=1 이고 n%100≠11, 나머지 other"
   }
  ],
  "caveat": "이 공고는 2026-11 에 수집한 원문으로 썼고, 2026-12-10 공개 API 에서는 내려가 있었다(원티드 게재본은 같은 내용). SpaceXSI 의 주석 화면·지침·녹음 규격은 공개되지 않아, 같은 회사 Human Data·Voice 모델 공고와 xAI 의 음성 발표, 다른 곳의 공개 자료(몰타 대학 MASRI 말뭉치·LDC 주석 규격·ToBI·CLDR)로 '보통 이런 일'을 보였다. xAI 의 공개 언어 목록은 싣지 않았고 몰타어 언급도 없었다 — 이 공고가 그 언어를 새로 붙이려는 것인지는 공개된 바 없다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 연 환산·원화 막대(1달러 1,375원)는 우리가 계산한 값이다. 예시 문장은 가상이다. 2026-12-10 기준.",
@@ -909,5 +1020,6 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "note": "근무는 원격(미국·영국·캐나다·호주, 미국 와이오밍·일리노이 제외)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [25], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
- }
+ },
+ "updated_at": "2026-12-10"
 }
