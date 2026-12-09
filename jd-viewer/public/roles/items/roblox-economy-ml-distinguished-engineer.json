@@ -1,0 +1,1007 @@
+{
+  "id": "roblox-economy-ml-distinguished-engineer",
+  "company": "Roblox",
+  "role": "Distinguished Engineer — Machine Learning, Economy(경제 ML 기술 총괄)",
+  "team": "Economy ML — 마켓플레이스·개발자 수익화·결제·아바타",
+  "jobs": [
+    "ats-greenhouse:roblox:7332473"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 안에서 돈이 오가는 화면 — 아바타 아이템 마켓플레이스, 개발자가 파는 게임 안 상품, 결제, 아바타 — 에서 **누구에게 무엇을 먼저 보여 줄지(추천·순위)**, 값을 어떻게 매길지, 생성형 AI 를 어디에 쓸지를 정하는 머신러닝(ML)의 **기술 방향을 정하고 직접 만드는** 최상위 개인 기여자(IC) 자리입니다.[1]",
+    "env": "회사 ML 인프라는 2024년 기준 추론 파이프라인 약 250개, CPU 수만 개·GPU 1,000개 이상, 하루 700억 건을 내주는 자체 피처 스토어(Feast 기반) 위에서 돕니다.[3] 2025년 Robux 판매(예약 매출) 67억 9천만 달러가 이 팀이 다루는 '경제'의 크기입니다.[10] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "대규모 추천(후보 뽑기 → 순위 → 목적 함수)과 학습·서빙 인프라, 생성형 AI 를 한 몸으로 설계하는 사람. 검색·추천 10년 이상, **수십억 파라미터 모델을 실서비스에 올려 본** 경력을 원합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Set the technical direction and implementation for the machine learning solutions that power core economy experiences: personalization, ranking, generative modeling, and more.",
+      "short": "마켓플레이스·결제 같은 '돈 쓰는 화면'의 개인화·순위·생성 모델을 어떤 기술로 만들지 정하고 직접 구현한다.",
+      "why": "공고는 Economy ML 팀이 마켓플레이스·개발자 수익화·결제·아바타 네 화면의 개인화·가격·검색·콘텐츠 이해를 맡는다고 적었습니다.[1] 회사 경제 담당 부사장은 2024년 마켓플레이스에서 모두에게 같은 목록을 보여 주는 대신 AI 로 사람마다 다른 아이템을 보여 주겠다고 밝혔습니다.[8] 회사 매출의 거의 전부가 Robux 판매라[10], 이 화면들의 순서가 곧 매출에 닿습니다.{추론}",
+      "actually": {
+        "intro": "'경제 화면'에서 ML 이 맡는 일은 회사 발표와 크리에이터 문서로 이렇게 보입니다.",
+        "items": [
+          "**개인화** — 아바타 아이템·옷 묶음을 사람마다 다르게 보여 준다. 쇼핑객의 60%는 한 번에 둘 이상을 산다고 회사가 밝혀, 묶음(outfit) 추천이 중요하다.[8]",
+          "**순위(ranking)** — 후보 수천 개 중 화면에 올릴 수십 개의 순서를 정한다. 홈 화면 게임 추천은 '후보 뽑기 → 순위' 두 단계라고 회사가 공개했다.[5][6]",
+          "**가격** — 개발자가 켜면 사용자 군마다 다른 값을 보여 주고 매출이 늘 때만 적용하는 가격 시험(Price Optimization)이 이미 있다.[11]",
+          "**생성 모델** — 회사는 글로 3D 물체를 만드는 자체 기반 모델 Cube 를 2025-03 에 냈고 일부를 공개했다.[9] 아바타 아이템 제작·검색에 생성 모델이 닿는 자리다.{추론}",
+          "**콘텐츠 이해** — 개발자가 만든 상품은 제목·설명이 들쭉날쭉해, 회사 연구진은 LLM 으로 게임 특성(장르·목표)을 뽑아 추천에 넣는 논문을 냈다(2025).[4]"
+        ]
+      },
+      "how_far": "Distinguished 는 팀 하나가 아니라 **경제 영역 전체의 ML 기술 판단**을 맡는 급입니다 — 무엇을 만들지(제품)는 제품 조직과, 어떤 모델·인프라로 만들지는 이 자리가 정합니다.[1] 그러면서 'implementation' 이라 적었듯 직접 코드와 설계 문서를 씁니다.[1]",
+      "refs": [
+        1,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "study": [
+        "rbx-personalization",
+        "rbx-marketplace-2024",
+        "dmls-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Author specs for new features and improvements.\nYou would be responsible for setting the AI strategy, pushing the frontier of recommendation technology,\nand driving business outcomes across candidate generation, ranking, objective functions, and value delivery for both users and developers.",
+      "short": "설계서를 직접 쓰고, 후보 뽑기·순위·목적 함수 전 단계에서 사용자와 개발자 모두에게 이득이 나게 AI 전략을 세운다.",
+      "why": "추천은 '무엇을 후보로 뽑나(candidate generation) → 어떤 순서로 보이나(ranking) → 무엇을 잘했다고 셀 것인가(objective function)'로 나뉩니다.[12] 로블록스 경제는 **두 면 시장**이라 사용자가 좋아하는 것과 개발자가 버는 것을 함께 맞춰야 합니다 — 공고가 'users and developers' 를 같이 적은 이유입니다.[1] 홈 추천 쪽도 2026-06 에 무엇을 목표로 셀지(단기 클릭 → 28일 재방문)를 바꿨습니다.[7]",
+      "actually": {
+        "items": [
+          "**후보 뽑기** — 수백만 개 중 수백 개로 줄인다. 보통 사용자 벡터와 아이템 벡터의 내적이 큰 것을 근사 최근접 탐색으로 찾는다(두 탑 모델).[12]",
+          "**순위** — 줄어든 후보에 무거운 모델로 클릭·구매·재방문 확률을 매긴다.[12]",
+          "**목적 함수** — 여러 확률을 어떤 가중치로 합칠지. 로블록스 홈 추천은 클릭 비율(QPTR) 비중이 너무 커서 내리고, 첫 판 이탈률·1·2~7·8~28일 재방문을 넣었다고 담당자들이 설명했다.[5][7]",
+          "**가치 전달** — 회사는 홈 추천의 목표를 '장기 재방문이 좋은 게임을 밀어 주는 것'으로 적었다.[6] 경제 화면이라면 구매·재구매·개발자 수입이 같은 자리에 들어간다.{추론}",
+          "**설계서(spec)** — 바꿀 것·지표·실험 계획·되돌리는 조건을 적은 문서. 홈 추천 담당자들은 개발자에게 신호 목록과 중요도를 공개한다고 밝혔다.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "후보 뽑기 — 아이템 1만 개에서 200개로(가상 벡터)",
+          "body": "사용자 벡터와 아이템 벡터의 내적(얼마나 같은 방향인가)이 큰 순서로 200개만 남긴다. 실제 서비스에선 1만 개를 다 곱하지 않고 근사 최근접 탐색 색인을 쓴다.{추론}",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(0)\nitems = rng.normal(size=(10000, 16))\nuser = rng.normal(size=16)\nscores = items @ user\ntop = np.argsort(-scores)[:200]\nprint(\"candidates\", len(top), \"best_item\", int(top[0]), \"best_dot\", round(float(scores[top[0]]), 2))\n# candidates 200 best_item 9358 best_dot 20.3"
+        },
+        {
+          "title": "목적 함수 가중치 하나가 순서를 바꾼다(가상 숫자)",
+          "body": "클릭 확률만 보면 무료 모자가 1등이다. '클릭 × 구매 확률 × 가격(Robux)' 항의 가중치를 0.5 로 올리면 250 Robux 묶음이 1등이 된다. 이 가중치를 무엇으로 정하나 — 사용자 만족과 매출 사이 — 가 이 줄의 'objective functions' 다.{추론}",
+          "lang": "python",
+          "code": "cands = {\"free_hat\": (0.30, 0.00, 0), \"shirt_5\": (0.12, 0.10, 5), \"bundle_250\": (0.04, 0.06, 250)}\nfor label, (wc, wr) in [(\"w_robux=0\", (1.0, 0.0)), (\"w_robux=0.1\", (1.0, 0.1)), (\"w_robux=0.5\", (1.0, 0.5))]:\n    s = {k: round(wc * pc + wr * pc * pb * price, 3) for k, (pc, pb, price) in cands.items()}\n    print(label, sorted(s, key=s.get, reverse=True), s)\n# w_robux=0 ['free_hat', 'shirt_5', 'bundle_250'] {'free_hat': 0.3, 'shirt_5': 0.12, 'bundle_250': 0.04}\n# w_robux=0.1 ['free_hat', 'shirt_5', 'bundle_250'] {'free_hat': 0.3, 'shirt_5': 0.126, 'bundle_250': 0.1}\n# w_robux=0.5 ['bundle_250', 'free_hat', 'shirt_5'] {'free_hat': 0.3, 'shirt_5': 0.15, 'bundle_250': 0.34}"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "추천 한 번이 지나는 단계(보통의 구조 — 로블록스 홈 추천도 앞 두 단계를 공개했다[6])",
+          "steps": [
+            "후보 뽑기 · 수백만 → 수백(두 탑·벡터 검색)",
+            "순위 · 수백 → 수십(무거운 모델로 확률 매기기)",
+            "목적 함수 · 클릭·구매·재방문·개발자 수입을 한 점수로",
+            "재정렬 · 다양성·새 상품 탐색·규칙",
+            "화면 · 노출 → 기록 → 다시 학습"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "최상위 IC 라서 **어느 단계에 무엇을 투자할지** 정하는 것까지 이 자리입니다.[1] 최소선은 각 단계의 지표(후보 재현율, 순위 NDCG, 온라인 A/B 의 구매·재방문)를 한 문서에 엮어 '이 변경이 어느 숫자를 왜 올리나'를 설명하는 것입니다.{추론}",
+      "refs": [
+        1,
+        5,
+        6,
+        7,
+        12
+      ],
+      "study": [
+        "covington",
+        "rbx-rfy-qa",
+        "google-recsys",
+        "yan-discovery"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build and evolve infrastructure for training, serving, and evaluating both traditional ML models and Generative AI models (e.g., embedding-based retrieval, transformers, LLM-based workflows)",
+      "short": "전통 ML 과 생성형 AI 모델을 학습·서빙·평가하는 인프라를 만들고 키운다.",
+      "why": "회사 엔지니어링 부사장의 2024 글에 따르면 추론 파이프라인이 2023년 초 50개 미만에서 약 250개로 늘었고, 피처 스토어는 하루 300억 건을 받고 700억 건을 P99 50ms 로 내줍니다.[3] 개인화만 하루 약 10억 요청에 A/B 시험 약 20개가 동시에 돈다고 적었습니다.[3] 이 인프라 위에서 경제 화면의 모델이 돕니다.{추론}",
+      "actually": {
+        "intro": "회사가 공개한 ML 인프라 구성입니다.[3]",
+        "items": [
+          "**피처 스토어** — 오픈소스 Feast 위에 자체로 만든 것. 스트리밍 피처는 Flink.[3][22]",
+          "**온라인 서빙** — KServe + Triton 추론 서버.[3]",
+          "**배치 추론** — Ray(Ray Data)로 정해진 데이터 전체에 예측을 한꺼번에 돌린다.[3][14]",
+          "**LLM 서빙** — vLLM 을 주 엔진으로 쓰고 지연·처리량이 약 2배 좋아졌으며 주 40억 토큰 규모, 추측 디코딩도 쓴다.[3][23]",
+          "**벡터 DB** — 임베딩 최근접 탐색용(멀티모달 검색·규정 위반 탐지).[3] 공고의 'embedding-based retrieval' 이 기대는 곳이다.[1]",
+          "**평가** — 오프라인 지표(NDCG 등)와 온라인 A/B. 회사 개인화 팀은 반사실 평가(counterfactual evaluation — 기록만으로 '다른 모델이었다면'을 추정)를 쓴다고 밝혔다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "NDCG — 순위 모델을 오프라인에서 재는 숫자",
+          "body": "다섯 칸에 놓인 아이템의 관련도가 [0,3,1,0,2] 이면, 이상적 순서 [3,2,1,0,0] 대비 0.665. 로블록스 LLM 재정렬 논문도 이 지표(NDCG@10·20·30)로 기준 대비 +4.90%·+2.01%·+1.51% 를 보고했다.[4]",
+          "lang": "python",
+          "code": "import numpy as np\ndef dcg(rels):\n    return sum(r / np.log2(i + 2) for i, r in enumerate(rels))\nranked = [0, 3, 1, 0, 2]\nprint(\"ndcg@5\", round(float(dcg(ranked) / dcg(sorted(ranked, reverse=True))), 3))\n# ndcg@5 0.665"
+        }
+      ],
+      "how_far": "인프라 팀(데이터·AI 인프라)이 공통 플랫폼을 운영하고, 이 자리는 **경제 모델이 그 위에서 무엇을 더 필요로 하는지** 정해 같이 만듭니다.[1] 최소선은 학습 → 서빙 → 평가가 같은 피처 정의를 쓰게(학습·서빙 불일치가 없게) 하는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        14,
+        22,
+        23
+      ],
+      "study": [
+        "rbx-inference",
+        "ray-data",
+        "feast-docs",
+        "vllm-docs",
+        "cs25-serving"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "You will co-design models and systems, working at the intersection of model architecture and infrastructure,\npartnering closely with core modelers, data and AI infrastructure engineers, and product teams to push the boundaries of large-scale training and serving.",
+      "short": "모델 구조와 그걸 돌릴 시스템을 함께 설계해, 모델러·인프라·제품 팀과 대규모 학습·서빙의 한계를 넓힌다.",
+      "why": "회사 개인화 팀은 LLM 을 그대로 쓰면 서빙 비용이 너무 커서, LLM 에서 쓰는 기법(자기지도 학습·시퀀스 모델링)을 빌려 자체 모델을 학습한다고 밝혔습니다.[2] 모델을 키우면 계산 비용이 늘어 그 맞바꿈을 같이 풀어야 한다고도 적었습니다.[2] 모델만 보는 사람과 인프라만 보는 사람 사이의 자리입니다.{추론}",
+      "actually": {
+        "items": [
+          "**시퀀스 모델** — 사용자의 플레이·구매 기록을 문장처럼 보고 다음 관심을 예측한다(회사 개인화 팀의 방향).[2] 메타는 같은 생각으로 1조 5천억 파라미터 생성형 추천(HSTU)을 만들어 온라인 지표 12.4% 개선을 보고했다.[13]",
+          "**함께 설계** — 시퀀스 길이·임베딩 차원을 늘리면 GPU 메모리·지연이 어떻게 변하나를 모델 결정 전에 계산한다.{추론}",
+          "**비용 줄이기** — 회사는 CLIP 임베딩 비용을 줄인 일, vLLM 추측 디코딩을 쓴 일을 공개했다.[3]",
+          "**파트너** — 핵심 모델러(모델 정확도)·데이터/AI 인프라 엔지니어(플랫폼)·제품 팀(지표·화면).[1]"
+        ]
+      },
+      "how_far": "모델 정확도 1% 와 서빙 비용 몇 배 중 무엇을 고를지 숫자로 판단해 결정을 이끄는 것까지가 이 자리입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        13
+      ],
+      "study": [
+        "hstu",
+        "rbx-personalization",
+        "cs25-serving",
+        "transformers-note"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead other engineers by example and through technical direction as an individual contributor and create an engineering culture of excellence",
+      "short": "관리자가 아니라 개인 기여자로서, 직접 보여 주고 기술 방향을 잡아 다른 엔지니어를 이끈다.",
+      "why": "Distinguished Engineer 는 사람 관리 대신 기술로 조직을 이끄는 IC 경로의 끝 단계입니다.{추론} 공고 소개도 'Distinguished Engineer/Technical Director' 로 전략과 기술 방향을 맡긴다고 적었습니다.[1] IC 리더의 일(기술 방향·설계 검토·사람 키우기)은 스태프급 엔지니어 안내서들이 자세히 다룹니다.[24]",
+      "actually": {
+        "items": [
+          "어려운 설계를 직접 먼저 해 보이고 코드를 남긴다(by example).[1]",
+          "설계 검토·기술 방향 문서로 팀 여럿의 선택을 맞춘다.[24]",
+          "다음 세대 시니어·스태프를 키운다 — 좋은 설계서·사후 검토(포스트모템) 문화.[24]"
+        ]
+      },
+      "how_far": "자기 팀 밖의 엔지니어가 '이 사람 설계서를 따르면 된다'고 믿게 되는 수준이 이 급의 기대치입니다.{추론}",
+      "refs": [
+        1,
+        24
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Become an authority on our technology stack and make sure we always build new solutions the right way",
+      "short": "회사 기술 스택의 권위자가 되어 새로 만드는 것이 늘 옳은 방식으로 지어지게 한다.",
+      "why": "회사 ML 스택은 Kubeflow·Ray·Feast·Flink·KServe·Triton·vLLM 같은 오픈소스를 엮고 데이터센터 둘과 하이브리드 클라우드에 걸쳐 있습니다.[3] 새 모델이 이 스택을 우회해 따로 지어지면 비용·운영이 갈라집니다.{추론}",
+      "actually": {
+        "items": [
+          "새 프로젝트의 설계 검토에서 '공통 피처 스토어·서빙을 쓰나'를 본다.{추론}",
+          "어디까지 자체로 만들고 어디까지 오픈소스를 쓸지 정한다 — 회사는 기존 피처 스토어가 처리량·지연·비용을 못 맞춰 Feast 위에 자체로 만든 이유를 적었다.[3]"
+        ]
+      },
+      "how_far": "스택 전부를 다 짤 필요는 없고, 각 부품의 한계(처리량·지연·비용)를 숫자로 알고 맞는 자리에 쓰게 하는 것입니다.{추론}",
+      "refs": [
+        3
+      ],
+      "study": [
+        "rbx-inference",
+        "dmls-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with other teams within Roblox to make sure we are building products with community and company first attitude.",
+      "short": "다른 팀과 손잡고, 우리 팀보다 커뮤니티(사용자·개발자)와 회사 전체를 먼저 생각해 만든다.",
+      "why": "경제 화면의 추천은 홈 추천·검색·안전 팀의 결정과 맞물립니다 — 예를 들어 로블록스 LLM 특성 뽑기 연구는 추천과 함께 사용자 참여 기반 무결성 탐지에도 쓰여 이미 실서비스에 들어갔다고 적었습니다.[4] 경제 조직 자체도 마켓플레이스·광고·개발자 수익화·결제와 사기 네 갈래로 나뉩니다.[21]",
+      "actually": {
+        "items": [
+          "홈 추천 팀이 개발자에게 공개한 신호 목록처럼, 경제 쪽 변경도 개발자에게 어떻게 설명할지 같이 정한다.[5]",
+          "결제·사기 팀과 신호를 나눠, 이상 구매가 추천 학습에 섞이지 않게 한다.{추론}"
+        ]
+      },
+      "refs": [
+        4,
+        5,
+        21
+      ],
+      "study": [
+        "rbx-rfy-qa"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Balance researching new technologies with a practical approach to realize the research efforts into the Roblox products",
+      "short": "새 기술 연구와 실용을 저울질해 연구 결과를 실제 제품에 넣는다.",
+      "why": "회사 연구진은 LLM 재정렬 논문(2025)을 냈고[4] 3D 생성 기반 모델 Cube 를 공개했습니다.[9] 연구가 비용·지연 안에서 제품이 되게 하는 판단이 필요합니다 — 개인화 팀이 LLM 을 그대로 안 쓰고 기법만 빌린 것이 그 예입니다.[2]",
+      "actually": {
+        "items": [
+          "논문 결과(오프라인 NDCG +x%)를 온라인 A/B 로 옮길 가치가 있나 판단한다.[4]",
+          "비싼 LLM 은 오프라인에서 특성·라벨을 만들고, 실시간은 가벼운 모델이 그걸 쓰게 하는 식으로 나눈다.{추론}",
+          "논문 실험에선 GPT-4o 로 특성을 만들어 2,700명·게임 18,941개 실데이터로 재정렬을 시험했다.[4]"
+        ]
+      },
+      "how_far": "연구 하나를 '언제 그만두고 언제 실서비스로 올릴지' 기준을 미리 적어 두는 것이 최소선입니다.{추론}",
+      "refs": [
+        2,
+        4,
+        9
+      ],
+      "study": [
+        "rbx-llm-rerank",
+        "hstu"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with the industry and communities where applicable and be ambassador for Roblox.",
+      "short": "업계·학계와 교류하고 발표·논문으로 회사를 대표한다.",
+      "why": "회사는 연구 논문 목록을 공개하고[4], Cube 모델 일부를 오픈소스로 냈으며[9], vLLM 에 멀티모달 지원을 기여한다고 적었습니다.[3] 이 급의 엔지니어가 그 얼굴이 됩니다.{추론}",
+      "actually": {
+        "items": [
+          "학회 워크숍 논문·발표 — 로블록스 LLM 재정렬 논문은 KDD 2025 워크숍에도 실렸다.[4]",
+          "오픈소스 기여·공개(Cube, vLLM).[3][9]",
+          "채용 — 좋은 연구자·엔지니어가 회사를 알게 하는 일.{추론}"
+        ]
+      },
+      "refs": [
+        3,
+        4,
+        9
+      ],
+      "study": [
+        "rbx-llm-rerank"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience and a consistent record of delivering and improving large-scale search and recommendation systems.",
+      "short": "대규모 검색·추천 시스템을 만들고 개선해 온 10년 이상의 꾸준한 기록.",
+      "why": "업무의 중심이 후보 뽑기·순위·목적 함수라[1], 이 전 과정을 실서비스에서 여러 번 돌려 본 경력을 요구합니다.",
+      "level": {
+        "basic": "두 탑 후보 뽑기와 순위 모델을 만들고 오프라인 지표(재현율·NDCG)로 비교해 봤다.",
+        "work": "실서비스 추천·검색의 A/B 실험을 설계·판정하고 목적 함수를 바꿔 지표를 올렸다.",
+        "team": "수억 명 규모 서비스에서 추천 전 단계를 여러 해에 걸쳐 설계·개선한 기록을 숫자로 말할 수 있다."
+      },
+      "how_far": "가장 가까운 경력은 커머스·광고·콘텐츠 플랫폼의 추천·검색입니다.{추론} 경력 연수보다 '어떤 숫자를 얼마나 바꿨나'의 기록이 중요하다고 공고가 'consistent record' 로 적었습니다.[1]",
+      "refs": [
+        1
+      ],
+      "study": [
+        "covington",
+        "google-recsys",
+        "yan-discovery"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building and improving large scale machine learning models with billions of parameters and launching them into production. You have made substantial contributions to ML infrastructure and production systems.",
+      "short": "수십억 파라미터 모델을 만들어 실서비스에 올려 봤고, ML 인프라·운영 시스템에 크게 기여한 경험.",
+      "why": "추천 모델의 파라미터 대부분은 사용자·아이템 **임베딩 표**입니다 — 사용자 1억 명·아이템 2천만 개에 64차원이면 그것만 76억 8천만 개입니다(아래 계산). 메타는 생성형 추천을 1조 5천억 파라미터까지 키워 실서비스에 올렸습니다.[13] 이 크기는 한 GPU 에 안 들어가 학습·서빙을 나눠야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**임베딩 표 나누기** — 여러 GPU·서버에 표를 쪼개 둔다(샤딩).{추론}",
+          "**서빙** — 큰 표는 메모리에, 순위 모델은 GPU 에. 로블록스는 GPU 1,000개 이상과 자체 피처 스토어로 돌린다.[3]",
+          "**실서비스 올리기** — 섀도 배포 → 작은 비율 A/B → 전체. 개인화 쪽만 동시에 A/B 약 20개.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "수십억 파라미터는 어디서 오나(가상 규모)",
+          "body": "임베딩 표만으로 76억 8천만 파라미터, 16비트로 약 15.4GB.",
+          "lang": "python",
+          "code": "users, items_n, dim = 100_000_000, 20_000_000, 64\nemb = (users + items_n) * dim\nprint(\"embedding_params\", f\"{emb:,}\", \"fp16_GB\", round(emb * 2 / 1e9, 1))\n# embedding_params 7,680,000,000 fp16_GB 15.4"
+        }
+      ],
+      "level": {
+        "basic": "단일 GPU 로 학습한 모델을 온라인 서빙(지연 목표 포함)에 올려 봤다.",
+        "work": "분산 학습·임베딩 샤딩으로 수십억 파라미터 모델을 학습하고 배포했다.",
+        "team": "그런 모델의 학습·서빙 인프라 자체를 설계해 여러 팀이 쓰게 했다."
+      },
+      "refs": [
+        3,
+        13
+      ],
+      "study": [
+        "hstu",
+        "rbx-inference",
+        "dmls-ko",
+        "cs25-serving"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "The capability of breaking down long-term product requirements into iterative deliverable stages.",
+      "short": "긴 제품 목표를 조금씩 내보낼 수 있는 단계들로 쪼개는 능력.",
+      "why": "마켓플레이스 개인화도 2024 발표 때 '곧' 낼 계획으로 적혔고[8], 홈 추천은 신호를 해마다 바꿔 왔습니다(7일 → 28일).[7] 큰 그림을 여러 번의 출시로 나눠야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "예: 1단계 인기순 → 2단계 개인화 후보 → 3단계 묶음 추천 → 4단계 생성형 설명 — 단계마다 A/B 로 판정.{추론}",
+          "홈 추천 담당자들은 분석 화면을 다음 판에서 더 고치겠다고 단계적으로 공개했다.[5]"
+        ]
+      },
+      "refs": [
+        5,
+        7,
+        8
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Initiated and facilitated challenging technical decisions across multiple teams and organizations. You are empathetic and find common understanding.",
+      "short": "여러 팀·조직에 걸친 어려운 기술 결정을 먼저 꺼내고 합의로 이끈 경험, 남의 입장을 이해하는 태도.",
+      "why": "이 자리는 모델러·인프라·제품 팀 사이에 있어[1], 한 결정(예: 피처 스토어를 바꾸나)이 여러 조직에 닿습니다.{추론}",
+      "actually": {
+        "items": [
+          "선택지·비용·위험을 적은 결정 문서(RFC)를 돌리고 반대 의견을 받는다.[24]",
+          "결정 뒤 무엇을 보고 되돌릴지 미리 정한다.{추론}"
+        ]
+      },
+      "refs": [
+        1,
+        24
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "You always start with the first principles and the needs of the user, whether they are Roblox users and creators or internal engineers.",
+      "short": "늘 기본 원리와 쓰는 사람(사용자·개발자·사내 엔지니어)의 필요에서 출발하는 사람.",
+      "why": "홈 추천 담당자들은 클릭 비율을 올리는 대신 '사용자가 다시 오나'를 기본 목표로 다시 잡았다고 설명했습니다 — 반복 사용이 가치의 가장 좋은 신호라는 이유였습니다.[5]",
+      "refs": [
+        5
+      ],
+      "study": [
+        "rbx-rfy-qa"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A generalist approach and you have mastered several languages and technologies already; you can easily adapt to any situation.",
+      "short": "여러 언어·기술을 이미 익힌 두루 아는 사람, 어떤 상황에도 적응한다.",
+      "why": "회사 ML 스택은 학습(파이썬)·스트리밍(Flink)·서빙(Triton·KServe)·LLM(vLLM)에 걸쳐 있어[3] 한 언어로 끝나지 않습니다.{추론}",
+      "level": {
+        "basic": "파이썬으로 모델을 짜고 SQL 로 데이터를 뽑는다.",
+        "work": "JVM 계열(스트리밍)·C++/CUDA(서빙 최적화) 중 하나를 더 다룬다.",
+        "team": "어느 층에서 병목이 나도 직접 들어가 고칠 수 있다."
+      },
+      "refs": [
+        3
+      ],
+      "study": [
+        "dmls-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "The ability to roll up your sleeves to tackle data problems or machine learning problems when they come up.",
+      "short": "데이터·ML 문제가 생기면 직급과 상관없이 소매 걷고 직접 푸는 능력.",
+      "why": "추천 품질 문제는 대개 데이터(로그 누락·라벨 오염)에서 옵니다.{추론} 예를 들어 홈 추천은 '추천으로 들어온 첫 판'만 신호로 세는데[5][6], 이런 집계 정의가 틀리면 모델이 엉뚱하게 배웁니다.{추론}",
+      "refs": [
+        5,
+        6
+      ],
+      "study": [
+        "dmls-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A creative and strategic approach to solving hard problems. You simplify the complex. You bring in fresh ideas from new places.",
+      "short": "어려운 문제를 창의적·전략적으로 풀고, 복잡한 것을 단순하게, 다른 분야의 생각을 들여오는 사람.",
+      "why": "회사 개인화 팀이 언어 모델의 시퀀스 학습 기법을 게임 추천에 들여온 것이 공고가 말하는 '새로운 곳의 생각'의 예입니다.[2]",
+      "refs": [
+        2
+      ],
+      "study": [
+        "hstu",
+        "transformers-note"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "BS in Computer Science or a related discipline, MS/PhD are a definite plus.",
+      "short": "컴퓨터과학 등 관련 학사, 석·박사면 분명히 유리.",
+      "why": "추천·생성 모델 연구와 학회 활동(업무의 '업계·커뮤니티 대표')에 석·박사 배경이 도움이 되기 때문으로 보입니다.{추론} 학위는 학사가 자격, 석·박사는 가산점입니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[17] 범위는 연 39만 7,460 ~ 45만 5,720달러입니다.[1]",
+      "how_far": "실제 기본급은 이 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        17
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "커머스·광고·콘텐츠 플랫폼에서 추천·검색 전 단계를 10년 넘게 만들고 숫자로 개선해 온 사람[1]",
+      "수십억 파라미터 추천·생성 모델을 직접 실서비스에 올리고 그 인프라를 설계해 본 사람[1][13]",
+      "모델 구조와 서빙 비용을 같이 계산해 결정하는 걸 즐기는 사람[2][3]",
+      "두 면 시장(사용자↔판매자)의 목적 함수를 고민해 본 사람{추론}"
+    ],
+    "hard": [
+      "회사 전체에서도 손꼽히는 최상위 IC 급이라 경력 10년 이상·대규모 실적이 기본이다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "경제 화면(마켓플레이스·결제) 추천의 실제 구조는 공개되지 않아, 공개된 홈 추천·인프라 글로 짐작할 수밖에 없다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "아바타 마켓플레이스 추천의 목적 함수를 처음부터 설계한다면 무엇을 넣고 어떤 가중치로 시작하겠어요? 개발자 수입은 어떻게 넣나요?",
+      "a": "업무 둘째 줄 — 사용자·개발자 양쪽 가치와 목적 함수.[1] 홈 추천이 클릭 비중을 내리고 재방문을 올린 사례와 비교.[5][7]"
+    },
+    {
+      "q": "사용자 1억 명·아이템 수천만 개에서 후보 뽑기의 지연을 10ms 안에 맞추려면 어떤 구조를 쓰겠어요?",
+      "a": "두 탑 + 근사 최근접 탐색, 벡터 DB·피처 스토어 P99.[3][12]"
+    },
+    {
+      "q": "LLM 으로 상품 특성을 뽑아 추천에 넣자는 안이 있습니다. 비용과 효과를 어떻게 판단하겠어요?",
+      "a": "회사 논문(GPT-4o 특성 + 재정렬, NDCG@10 +4.90%)과 개인화 팀이 LLM 을 그대로 안 쓴 이유.[2][4]"
+    },
+    {
+      "q": "시퀀스 기반 생성형 추천으로 바꾸면 무엇이 좋아지고 무엇이 비싸지나요?",
+      "a": "메타 HSTU 의 규모·성과와 서빙 비용, 로블록스 개인화 팀의 시퀀스 모델링 방향.[2][13]"
+    },
+    {
+      "q": "오프라인 NDCG 는 올랐는데 온라인 구매가 내려갔습니다. 무엇부터 보겠어요?",
+      "a": "평가 인프라 줄 — 오프라인/온라인 불일치, 학습·서빙 피처 불일치, 반사실 평가.[2][3]"
+    },
+    {
+      "q": "여러 팀이 반대하는 인프라 결정을 이끈 경험을 하나 말해 주세요.",
+      "a": "자격요건의 '여러 조직에 걸친 어려운 기술 결정' 줄.[1]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Distinguished Engineer, Machine Learning - Economy",
+      "url": "https://careers.roblox.com/jobs/7332473",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Economy ML 팀(마켓플레이스·개발자 수익화·결제·아바타의 개인화·가격·검색·콘텐츠 이해), 업무 9줄·요건 9줄, 샌머테이오 기본급 $397,460~$455,720, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "Inside the Tech – Solving for Personalization on Roblox",
+      "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+      "kind": "company",
+      "date": "2023-09-26",
+      "note": "개인화 팀(Growth) 엔지니어링 매니저 인터뷰 — 자기지도 학습·LLM 기법·반사실 평가·시퀀스 모델링, LLM 서빙 비용 때문에 자체 학습, DAU 6,600만"
+    },
+    {
+      "n": 3,
+      "title": "Running AI Inference at Scale in the Hybrid Cloud",
+      "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+      "kind": "company",
+      "date": "2024-09-17",
+      "note": "엔지니어링 부사장·제품 디렉터 글 — 추론 파이프라인 50 미만 → 약 250, CPU 수만·GPU 1,000+, Feast 기반 피처 스토어 하루 300억 수집·700억 제공 P99 50ms, Flink·Kubeflow·KServe·Triton·Ray, vLLM 주 40억 토큰·추측 디코딩, 벡터 DB, 개인화 하루 약 10억 요청·A/B 약 20개"
+    },
+    {
+      "n": 4,
+      "title": "Solving the Content Gap in Roblox Game Recommendations: LLM-Based Profile Generation and Reranking (arXiv 2502.06802)",
+      "url": "https://arxiv.org/abs/2502.06802",
+      "kind": "company",
+      "date": "2025-02-01",
+      "note": "로블록스 연구진(Chen Wang 외, Michelle Gong) — LLM 으로 게임 특성 생성·재정렬, GPT-4o, 2,700명·게임 18,941개, NDCG@10 +4.90%·@20 +2.01%·@30 +1.51%, 무결성 탐지에 실서비스 적용, KDD 2025 OARS 워크숍"
+    },
+    {
+      "n": 5,
+      "title": "Recommended for you algorithm Q&A (Roblox Creators, YouTube B3R1ybI3yzs)",
+      "url": "https://www.youtube.com/watch?v=B3R1ybI3yzs",
+      "kind": "company",
+      "date": "2026-06-18",
+      "note": "디스커버리 제품 리드·엔지니어링 부사장·PM 질의응답(40분, 자막 전부 읽음) — 후보 뽑기/순위 두 단계, QPTR 비중이 너무 커 폐기, PTR·첫 판 이탈률(60초·60~180초)·D1/D2-7/D8-28 신호 20여 개, 탐색·활용, 28일 전에 예측, 장르를 순위에 명시적으로 쓰지 않음, 사용자마다 약 100개로 좁힘"
+    },
+    {
+      "n": 6,
+      "title": "Roblox Creator Docs · Discovery (Recommended for You)",
+      "url": "https://create.roblox.com/docs/production/promotion/discovery",
+      "kind": "company",
+      "note": "후보 뽑기는 참여·유지·수익 신호, 순위는 추천으로 처음 들어온 사용자만 센다, 신호 중요도 표"
+    },
+    {
+      "n": 7,
+      "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+      "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+      "kind": "company",
+      "date": "2026-06-15",
+      "note": "최고성장책임자 글 — 홈 추천을 7일에서 28일 장기 유지로, QPTR 을 나눔, DAU 1억 3,200만(2026 1분기)"
+    },
+    {
+      "n": 8,
+      "title": "Making Creation and Expression Easier for Anyone In Marketplace",
+      "url": "https://about.roblox.com/newsroom/2024/04/making-creation-and-expression-easier-for-anyone-on-marketplace",
+      "kind": "company",
+      "date": "2024-04-15",
+      "note": "경제 담당 부사장 글 — AI 로 쇼핑객마다 다른 아이템(계획), 옷 묶음 검색·구매, 60% 가 둘 이상 구매, 2023년 브랜드 아이템 약 2,700만 개 판매"
+    },
+    {
+      "n": 9,
+      "title": "Introducing Roblox Cube: Our Core Generative AI System for 3D and 4D",
+      "url": "https://about.roblox.com/newsroom/2025/03/introducing-roblox-cube",
+      "kind": "company",
+      "date": "2025-03-17",
+      "note": "3D 토큰화 + 자기회귀 트랜스포머, Mesh Generation API(베타), 일부 모델 공개(GitHub·Hugging Face)"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Corporation Form 10-K (2025 회계연도)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "company",
+      "date": "2026-02-11",
+      "note": "예약 매출 67억 9천만 달러, 거의 모든 예약 매출이 가상 화폐 판매, DAU 1억 2,700만"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Creator Docs · Price optimization",
+      "url": "https://create.roblox.com/docs/production/monetization/price-optimization",
+      "kind": "company",
+      "note": "군마다 다른 가격·전환율 측정, 매출이 늘 때만 적용"
+    },
+    {
+      "n": 12,
+      "title": "Covington, Adams, Sargin · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "kind": "reference",
+      "note": "후보 생성 모델 + 순위 모델 두 단계 구조의 대표 논문"
+    },
+    {
+      "n": 13,
+      "title": "Zhai et al. · Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations (ICML 2024)",
+      "url": "https://arxiv.org/abs/2402.17152",
+      "kind": "reference",
+      "note": "메타 HSTU — 1.5조 파라미터 생성형 추천, 온라인 A/B 12.4% 개선, 계산량에 따른 품질 거듭제곱 법칙"
+    },
+    {
+      "n": 14,
+      "title": "Ray Data · End-to-end: Offline Batch Inference",
+      "url": "https://docs.ray.io/en/latest/data/batch_inference.html",
+      "kind": "reference",
+      "note": "정해진 입력 전체에 예측을 한꺼번에 돌리는 배치 추론(map_batches)"
+    },
+    {
+      "n": 15,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인, 같은 회사 다른 풀이에서 확인한 내용)"
+    },
+    {
+      "n": 16,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 17,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 18,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "note": "같은 회사 수석 엔지니어 — 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 19,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    },
+    {
+      "n": 20,
+      "title": "Roblox Careers · Senior Data Scientist, Monetary Policy",
+      "url": "https://careers.roblox.com/jobs/8240745",
+      "kind": "posting",
+      "note": "같은 경제 영역 시니어 데이터 과학자 — 기본급 $263,670~$322,820"
+    },
+    {
+      "n": 21,
+      "title": "The Team Behind the Tech: Economy Group",
+      "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group",
+      "kind": "company",
+      "date": "2023-04-04",
+      "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"
+    },
+    {
+      "n": 22,
+      "title": "Feast — open source feature store (문서)",
+      "url": "https://docs.feast.dev/",
+      "kind": "reference",
+      "note": "학습·서빙이 같은 피처 정의를 쓰게 하는 피처 스토어"
+    },
+    {
+      "n": 23,
+      "title": "vLLM (문서)",
+      "url": "https://docs.vllm.ai/",
+      "kind": "reference",
+      "note": "LLM 추론 서빙 엔진 — 페이지드 어텐션·추측 디코딩"
+    },
+    {
+      "n": 24,
+      "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly, 2022)",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers-path/9781098118723/",
+      "kind": "reference",
+      "note": "관리자가 아닌 IC 리더의 일 — 기술 방향·설계 검토·결정 문서·사람 키우기"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-personalization",
+      "title": "Inside the Tech – Solving for Personalization on Roblox",
+      "by": "Roblox · 2023",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사 개인화 팀이 무엇(시퀀스 모델·반사실 평가)을 왜(서빙 비용) 골랐는지 — 첫 업무 줄과 '모델·시스템 함께 설계' 줄의 회사 쪽 원본."
+    },
+    {
+      "id": "rbx-inference",
+      "title": "Running AI Inference at Scale in the Hybrid Cloud",
+      "by": "Roblox · 2024",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "학습·서빙·평가 인프라 줄 — 피처 스토어·서빙·배치 추론·vLLM·벡터 DB 가 실제로 어떻게 엮였나."
+    },
+    {
+      "id": "rbx-rfy-qa",
+      "title": "Recommended for you algorithm Q&A",
+      "by": "Roblox Creators · YouTube · 2026",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=B3R1ybI3yzs",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "후보 뽑기·순위·목적 함수를 회사 담당자가 직접 설명 — 클릭 대신 재방문을 목표로 바꾼 이유."
+    },
+    {
+      "id": "rbx-marketplace-2024",
+      "title": "Making Creation and Expression Easier for Anyone In Marketplace",
+      "by": "Roblox · 2024",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2024/04/making-creation-and-expression-easier-for-anyone-on-marketplace",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "경제 담당 부사장이 밝힌 마켓플레이스 개인화·옷 묶음 방향 — 이 팀이 다룰 화면을 이해한다."
+    },
+    {
+      "id": "rbx-llm-rerank",
+      "title": "Solving the Content Gap in Roblox Game Recommendations (arXiv 2502.06802)",
+      "by": "Chen Wang 외 · Roblox · 2025",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2502.06802",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "LLM 을 추천에 넣는 회사 연구의 실제 실험 설계·지표 — '연구를 제품으로' 줄."
+    },
+    {
+      "id": "covington",
+      "title": "Deep Neural Networks for YouTube Recommendations",
+      "by": "Paul Covington · Jay Adams · Emre Sargin · RecSys 2016",
+      "kind": "doc",
+      "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "후보 생성 + 순위 두 단계 구조의 고전 — 업무 둘째 줄의 뼈대."
+    },
+    {
+      "id": "hstu",
+      "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+      "by": "Jiaqi Zhai 외 · ICML 2024",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2402.17152",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "수십억~조 단위 생성형 추천을 실서비스에 올린 사례 — '수십억 파라미터' 요건과 '추천 기술의 최전선' 줄."
+    },
+    {
+      "id": "google-recsys",
+      "title": "Recommendation Systems (Google Machine Learning 과정)",
+      "by": "Google for Developers",
+      "kind": "course",
+      "url": "https://developers.google.com/machine-learning/recommendation",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "후보 생성·점수 매기기·재정렬 3단계와 임베딩·두 탑 모델을 짧게 — 추천 요건의 출발점."
+    },
+    {
+      "id": "yan-discovery",
+      "title": "System Design for Recommendations and Search",
+      "by": "Eugene Yan",
+      "kind": "doc",
+      "url": "https://eugeneyan.com/writing/system-design-for-discovery/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "여러 회사의 추천·검색 구조를 오프라인/온라인, 후보/순위로 나눠 비교 — 설계서를 쓸 때 기준 그림."
+    },
+    {
+      "id": "dmls-ko",
+      "title": "머신러닝 시스템 설계",
+      "by": "칩 후옌 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "데이터·피처·배포·모니터링·학습/서빙 불일치까지 ML 시스템 전체를 한국어로 — 인프라·실서비스 요건."
+    },
+    {
+      "id": "staff-path",
+      "title": "The Staff Engineer's Path",
+      "by": "Tanya Reilly · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers-path/9781098118723/",
+      "lang": "en",
+      "level": "실무",
+      "why": "관리자 아닌 IC 로 조직을 이끄는 법 — 기술 방향·결정 문서·여러 팀 합의 요건."
+    },
+    {
+      "id": "ray-data",
+      "title": "Ray Data · Offline Batch Inference",
+      "by": "Anyscale · Ray 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.ray.io/en/latest/data/batch_inference.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사가 배치 추론에 쓰는 Ray 를 직접 — 임베딩을 대량으로 뽑는 일."
+    },
+    {
+      "id": "feast-docs",
+      "title": "Feast Documentation",
+      "by": "Feast 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.feast.dev/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 피처 스토어의 바탕 — 온라인·오프라인 피처를 같은 정의로."
+    },
+    {
+      "id": "vllm-docs",
+      "title": "vLLM Documentation",
+      "by": "vLLM 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.vllm.ai/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사의 주 LLM 서빙 엔진 — 'LLM 기반 워크플로' 서빙."
+    },
+    {
+      "id": "cs25-serving",
+      "title": "Stanford CS25: Serving Transformers — Lessons from the Trenches — 강의 노트",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "url": "/lectures/ZUdIsRZhWXI",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "트랜스포머 서빙의 지연·처리량·비용 맞바꿈 — 모델과 시스템을 함께 설계하는 줄."
+    },
+    {
+      "id": "transformers-note",
+      "title": "Transformers, the tech behind LLMs — 강의 노트",
+      "by": "우리 사이트의 강의 노트",
+      "kind": "internal",
+      "url": "/lectures/wjZofJX0v4M",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "시퀀스 추천이 빌려 온 트랜스포머 구조를 그림으로 — 사용자 기록을 '문장'처럼 보는 감."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 추천·경제가 공개한 것 읽기",
+      "time": "1주",
+      "goal": "로블록스가 밝힌 추천 두 단계·신호·인프라 숫자를 한 장으로 설명할 수 있다.",
+      "task": "회사 글 넷과 Q&A 영상에서 숫자(파이프라인 250개·피처 700억/일·P99 50ms·신호 목록)를 모아 '마켓플레이스 추천이라면 어디에 무엇이 들어갈까' 구조도를 그린다.",
+      "resources": [
+        "rbx-personalization",
+        "rbx-inference",
+        "rbx-rfy-qa",
+        "rbx-marketplace-2024"
+      ]
+    },
+    {
+      "title": "두 단계 추천 직접 만들기",
+      "time": "3주",
+      "goal": "두 탑 후보 뽑기 + 순위 모델 + 다중 목적 점수를 만들고 NDCG·재현율로 잰다.",
+      "task": "가상 사용자 10만·아이템 2만·구매 기록을 만들어 두 탑 임베딩으로 후보 200개, 그 위에 클릭·구매 확률 순위 모델을 얹고, 목적 함수 가중치를 바꿀 때 NDCG·예상 Robux 가 어떻게 맞바뀌는지 표로 낸다.",
+      "resources": [
+        "google-recsys",
+        "covington",
+        "yan-discovery"
+      ]
+    },
+    {
+      "title": "학습·서빙 인프라",
+      "time": "3주",
+      "goal": "피처 스토어·배치 추론·온라인 서빙을 엮고 지연을 잰다.",
+      "task": "Feast 로 사용자·아이템 피처를 정의하고, Ray Data 로 임베딩을 배치로 뽑아 벡터 색인에 넣은 뒤, 온라인 API 의 P99 지연을 재고 학습·서빙 피처가 같은지 검사하는 테스트를 붙인다.",
+      "resources": [
+        "feast-docs",
+        "ray-data",
+        "dmls-ko",
+        "rbx-inference"
+      ]
+    },
+    {
+      "title": "시퀀스·생성형 추천과 LLM",
+      "time": "3주",
+      "goal": "기록을 시퀀스로 보는 추천과 LLM 특성 생성을 시험하고 비용을 잰다.",
+      "task": "2단계 데이터에 작은 트랜스포머 다음 아이템 예측을 붙여 기존 순위 모델과 NDCG 를 견주고, 작은 LLM(vLLM 서빙)으로 아이템 설명에서 특성을 뽑아 넣었을 때의 효과와 토큰 비용을 한 쪽 메모로 쓴다.",
+      "resources": [
+        "hstu",
+        "rbx-llm-rerank",
+        "vllm-docs",
+        "transformers-note",
+        "cs25-serving"
+      ]
+    },
+    {
+      "title": "IC 리더로 설계서 쓰기",
+      "time": "계속",
+      "goal": "여러 팀이 따를 기술 방향 문서와 단계별 출시 계획을 쓴다.",
+      "task": "위 결과로 '마켓플레이스 개인화 1년 계획' 설계서(목표 지표·단계별 출시·A/B 판정·되돌리는 조건·인프라 비용)를 쓰고, 반대 의견 셋을 스스로 적어 답한다.",
+      "resources": [
+        "staff-path",
+        "dmls-ko"
+      ]
+    }
+  ],
+  "caveat": "Economy ML 팀 자체의 발표·글은 찾지 못했습니다. 회사 개인화 팀 인터뷰(2023)·ML 인프라 글(2024)·LLM 재정렬 논문(2025)·홈 추천 Q&A 영상(2026, 자막 전부 읽음)·경제 담당 부사장의 마켓플레이스 글(2024)로 이 자리가 기댈 구조를 보였고, 마켓플레이스 추천의 실제 모델·목적 함수는 공개되지 않아 유튜브·메타의 공개 논문으로 '보통 이런 것'을 보였습니다. 인프라 숫자는 2024-09 기준입니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 39만 7,460 ~ 45만 5,720달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 수석(Principal) 엔지니어 공고(34만 5,040달러~)보다 한 칸 위, 신입 엔지니어(15만 3천)의 약 2.6~3.0배다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $397,460",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $455,720",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [15]"
+      },
+      {
+        "label": "같은 회사 Creator Analytics 수석",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "수석(Principal) 엔지니어 — 한 직급 아래 [18]"
+      },
+      {
+        "label": "같은 회사 경제 쪽 시니어 데이터 과학자",
+        "value": "연 $263,670 ~ $322,820",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 경제 영역의 Monetary Policy 시니어 [20]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [19]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [17]. Distinguished 는 수석(Principal) 위 직급이라 범위가 더 높다 {추론}. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [15]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [15]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [16]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
