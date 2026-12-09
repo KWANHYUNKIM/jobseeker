@@ -1,0 +1,996 @@
+{
+ "id": "roblox-data-tooling-principal-engineer",
+ "company": "Roblox",
+ "role": "Principal Software Engineer, Data Tooling",
+ "team": "Data — Tooling 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8052237"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스의 데이터 엔지니어·과학자·ML·실험 팀이 **같이 쓰는 데이터 도구** — 품질 검사·계보(어떤 표가 어떤 표를 만드나)·카탈로그·주인·관측·수명 관리 — 의 로드맵을 세우고 그걸 만드는 팀을 이끄는 자리입니다.[1]",
+  "env": "회사 분석 이벤트는 하루 2조 건이 넘고 스키마에 주인·보관 기간을 적는 틀이 이미 있습니다.[2] 데이터 레이크는 페타바이트급이고 비용 절감 사례를 직접 공개해 왔습니다.[3] 미국 샌머테이오 본사, 화·수·목 출근, 기본급 연 29만 5,250~34만 5,040달러입니다.[1]",
+  "oneline": "데이터를 만드는 사람이 아니라 **'모든 데이터가 믿을 만하고 찾기 쉽고 싸게 유지되게 하는 도구'를 만드는 팀의 리드**. 같은 회사 데이터 수석 공고들보다 사람 관리 비중이 크다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead, coach, and grow a team of engineers through clear expectations, regular feedback, thoughtful hiring, and meaningful technical and career development.",
+   "short": "코드만이 아니라 팀을 맡는다 — 기대치를 정하고, 자주 피드백하고, 사람을 뽑고 키우는 일.",
+   "why": "공고는 이 자리를 'Principal Technical Lead' 로 부르고 팀을 이끌며 엔지니어를 키우는 일을 맨 앞에 두었습니다.[1] 같은 데이터 쪽 수석 공고(지표 플랫폼·데이터 수집)가 주로 '여러 팀을 기술로 이끄는' 자리인 것과 달리, 이 공고는 사람 관리가 첫 줄입니다.[1][7][8]",
+   "actually": {
+    "intro": "기술 리드 겸 매니저가 보통 하는 일입니다 {추론}.",
+    "items": [
+     "**기대치 문서** — 레벨마다 '무엇을 하면 잘한 것인가'를 팀원과 맞춘다(예: 시니어는 설계 문서를 혼자 끝까지).",
+     "**1:1 과 피드백** — 매주·격주 대화에서 막힌 일·성장 목표를 본다. 평가 철에 처음 듣는 말이 없게 한다.",
+     "**채용** — 면접 질문·평가 기준을 만들고, 팀에 빠진 능력(예: 프론트엔드가 되는 데이터 엔지니어)을 정해 뽑는다.",
+     "**일 배분** — 성장에 맞는 일을 맡긴다. 카탈로그 화면 개선은 주니어에게, 계보 수집 구조 변경은 시니어에게.",
+     "**기술 기준** — 코드 리뷰·설계 리뷰·장애 회고 규칙을 정해 사람이 바뀌어도 품질이 유지되게 한다[19]."
+    ]
+   },
+   "how_far": "인사 제도(레벨·보상 단계)는 회사가 정합니다. 이 자리는 그 안에서 **팀원 하나하나의 다음 단계를 말로 설명하고 일로 만들어 주는 것**까지입니다 {추론}. 매니저 경험이 없어도 '기술적으로 이끈(technically leading)' 경험이면 된다고 요건 첫 줄에 적었습니다.[1]",
+   "refs": [
+    1,
+    7,
+    8,
+    19
+   ],
+   "study": [
+    "manager-ko",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own and execute a roadmap for shared data tooling, including frameworks for data quality, lineage, metadata, ownership, discoverability, observability, lifecycle management, optimization, and self-service.",
+   "short": "모든 데이터 팀이 같이 쓰는 도구(품질 검사·계보·카탈로그·주인·수명 관리)의 몇 년 계획을 세우고 만든다.",
+   "why": "로블록스는 분석 이벤트를 한 표(events_hourly)에 몰아넣던 시절 **이벤트의 주인·문서·이력이 없고** 표마다 권한·등급·보관 기간·경보를 관리하기 어려웠다고 직접 적었습니다.[2] 그 뒤 이벤트마다 스키마에 주인·보관 기간을 적게 바꿨는데[2], 이 팀은 그런 정보를 모든 데이터에 넓혀 쓰는 공용 도구를 맡습니다.[1]",
+   "actually": {
+    "intro": "공고의 낱말 하나하나가 보통 이런 도구입니다.",
+    "items": [
+     "**데이터 품질** — '어제 파티션이 왔나·행 수가 평소의 절반이 아닌가·키가 중복되지 않았나' 를 표마다 자동으로 검사. 우버는 신선도·완전성·중복·데이터센터 간 일치 네 가지를 표준 검사로 묶었다[12].",
+     "**계보(lineage)** — 표 A 가 B 를 만들고 B 가 대시보드 C 를 만든다는 연결 그래프. 작업이 돌 때마다 '무엇을 읽고 무엇을 썼나' 이벤트를 남겨 모은다[14].",
+     "**메타데이터·검색(discoverability)** — 표 설명·컬럼 뜻·주인·등급·인기도를 한 화면(데이터 카탈로그)에서 찾게 한다[15].",
+     "**주인(ownership)** — 표마다 책임 팀을 적고, 주인 없는 표를 찾아낸다. 로블록스는 이벤트 스키마에 주인을 필수로 넣고 린터(형식 검사기)로 막았다[2].",
+     "**관측(observability)** — 늦게 온 표·실패한 작업·비용 급증을 대시보드·경보로.",
+     "**수명 관리·최적화** — 보관 기간이 지난 데이터 지우기, 안 읽는 표 은퇴, 작은 파일 합치기 같은 정리 작업[20].",
+     "**셀프서비스** — 위 일을 데이터 팀이 티켓 없이 스스로 켜게 하는 화면·설정 파일."
+    ]
+   },
+   "examples": [
+    {
+     "title": "계보가 있으면 '누구에게 알릴지'가 바로 나온다",
+     "body": "가상 계보에서 fact_purchase_daily 가 목표 180분을 넘겨 410분째 안 왔을 때, 아래로 따라가 영향받는 표·대시보드·실험 결과 4곳을 뽑는다. 품질·계보·관측이 따로 놀면 이 목록을 사람이 손으로 만든다.",
+     "lang": "python",
+     "code": "from collections import deque\nLINEAGE = {\"events.purchase\": [\"fact_purchase_daily\"],\n           \"fact_purchase_daily\": [\"mart_creator_revenue\", \"exp_metrics\"],\n           \"mart_creator_revenue\": [\"dash:creator-payouts\"],\n           \"exp_metrics\": [\"exp:home-v3-result\"]}\nLANDED_MIN_AGO = {\"events.purchase\": 20, \"fact_purchase_daily\": 410}\nSLA_MIN = {\"events.purchase\": 60, \"fact_purchase_daily\": 180}\ndef downstream(t):\n    seen, q = [], deque([t])\n    while q:\n        for y in LINEAGE.get(q.popleft(), []):\n            if y not in seen:\n                seen.append(y); q.append(y)\n    return seen\nfor t, age in LANDED_MIN_AGO.items():\n    if age > SLA_MIN[t]:\n        print(f\"늦음 {t}: {age}분 (목표 {SLA_MIN[t]}분)\")\n        print(\"  알릴 곳:\", downstream(t))\n\n# 늦음 fact_purchase_daily: 410분 (목표 180분)\n#   알릴 곳: ['mart_creator_revenue', 'exp_metrics', 'dash:creator-payouts', 'exp:home-v3-result']"
+    }
+   ],
+   "how_far": "아홉 가지를 다 직접 만들 필요는 없습니다. DataHub·OpenLineage 같은 오픈소스를 들일지 직접 만들지 고르는 것부터가 이 자리의 일입니다 {추론}. 최소선은 **각 영역이 무엇을 풀고 서로 어떻게 이어지는지(계보가 품질 경보와 주인 알림을 잇는다)** 설명하고 순서를 정하는 것입니다[12].",
+   "refs": [
+    1,
+    2,
+    12,
+    14,
+    15,
+    20
+   ],
+   "study": [
+    "rbx-2t",
+    "uber-udq",
+    "openlineage",
+    "datahub",
+    "dq-fundamentals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set technical direction for platform capabilities that turn data and operational signals into actionable workflows, dashboards, alerts, recommendations, and automated remediation.",
+   "short": "'표가 늦다·비싸다·깨졌다'는 신호를 보여 주는 데서 그치지 않고, 할 일·경보·자동 고침으로 바꾼다.",
+   "why": "신호는 이미 많습니다 — 작업 로그, 표 크기, 질의 기록. 문제는 그걸 사람이 봐야 움직인다는 것입니다. 우버 품질 플랫폼은 실패한 검사를 자동으로 다시 돌려 통과하면 스스로 닫고, 입력이 깨진 파이프라인을 멈추게 했습니다.[12] 공고는 '대시보드' 다음에 '추천·자동 고침'까지 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**경보** — 같은 원인으로 경보가 줄줄이 울리지 않게: 신선도 경보가 나면 그 표의 완전성·일치 경보는 묻는다(우버의 의존 경보)[12].",
+     "**워크플로** — 경보에 주인·영향 범위·런북 링크를 붙여 바로 티켓이 되게.",
+     "**추천** — '이 표는 90일간 아무도 안 읽었다, 은퇴할까요?', '이 조인은 필터를 먼저 걸면 싸진다'.",
+     "**자동 고침(remediation)** — 일시 실패 재시도, 늦게 온 파티션 뒤 아래 작업 다시 돌리기(backfill), 경보 자동 해제.",
+     "**사람 탓 없는 회고** — 자동화가 틀렸을 때 기록하고 규칙을 고친다[18]."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "신호 → 행동까지(보통의 흐름)",
+     "steps": [
+      "수집 · 작업 실행 기록·표 메타데이터·질의 기록",
+      "판정 · 검사 규칙·이상 탐지",
+      "연결 · 계보로 영향 범위·주인 찾기",
+      "행동 · 경보·티켓·추천",
+      "자동 고침 · 재시도·backfill·해제",
+      "측정 · 탐지율·오탐·해결 시간"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "'방향을 정한다' 는 줄이라 이 자리가 모든 걸 짜지는 않습니다. 어떤 신호를 어떤 행동으로 바꿀지, 자동으로 고칠 것과 사람에게 물을 것의 선을 정하는 것이 핵심입니다 {추론}. 우버는 플랫폼 성공을 사고 탐지의 정밀도·재현율로 쟀습니다[12] — 그런 잣대를 미리 정해야 합니다.",
+   "refs": [
+    1,
+    12,
+    18
+   ],
+   "study": [
+    "uber-udq",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the developer and user experience for discovering, validating, operating, and governing data products.",
+   "short": "데이터를 찾고·검증하고·운영하고·규칙대로 관리하는 과정이 쉬워지게 화면과 도구를 다듬는다.",
+   "why": "로블록스는 이벤트 스키마를 바꾸는 일을 '풀 리퀘스트를 합치면 끝'으로 만들었습니다 — 중앙 저장소의 린터가 필수 정보를 검사하고 CI 가 Hive 표 정의를 자동으로 만듭니다.[2] 이 줄은 그 '쉬운 길'을 이벤트 밖의 데이터 제품(표·지표·피처)으로 넓히는 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**찾기** — 카탈로그 검색이 '이름' 이 아니라 '뜻'으로 되게(예: '결제 실패' 로 찾으면 payment_txn_failed 표가 나온다).",
+     "**검증** — 새 표를 만들 때 품질 검사를 설정 파일 몇 줄로 켜고, PR 에서 미리 돌려 본다.",
+     "**운영** — 내 표의 신선도·비용·실패 이력을 한 화면에서.",
+     "**거버넌스(규칙 관리)** — 개인정보 컬럼 표시, 보관 기간, 접근 권한을 만드는 순간 정하게 한다. 로블록스는 스키마 옵션에 보관 기간을 적게 했다[2]."
+    ]
+   },
+   "how_far": "UX 디자이너가 따로 있을 수 있지만, 이 자리는 **사용자(데이터 엔지니어·과학자)가 어디서 막히는지 재고 고칠 순서를 정하는 것**까지 맡습니다 {추론}. 에어비앤비는 인증된 표에 표시를 달아 '믿어도 되는 데이터'를 찾기 쉽게 했습니다[13].",
+   "refs": [
+    2,
+    13
+   ],
+   "study": [
+    "rbx-2t",
+    "airbnb-dq",
+    "datahub"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive initiatives that reduce operational toil, improve data quality and freshness, shorten incident resolution time, optimize compute and storage cost, and responsibly retire low-value data assets.",
+   "short": "손일을 줄이고, 데이터를 정확·제때로, 장애를 빨리 끝내고, 계산·저장비를 줄이고, 안 쓰는 데이터를 정리한다.",
+   "why": "로블록스 인프라 그룹은 가용성·**서비스 비용(cost-to-serve)**·생산성 세 숫자를 우선한다고 밝혔습니다.[4] 데이터 쪽에서도 Spark 조인 비용을 학습형 블룸 필터로 하루 평균 25% 줄인 글을 냈습니다(CPU 시간 최대 60%↓).[3] 분석 이벤트 경로는 클라우드 큐 비용을 걷어내고 착지 시간을 3시간 목표에서 평균 약 15분으로 줄였습니다.[2]",
+   "actually": {
+    "items": [
+     "**손일(toil) 줄이기** — 반복·수동·자동화 가능한 운영 일을 세어 줄인다. 구글 SRE 는 운영 일을 일의 50% 아래로 두라고 한다[17].",
+     "**품질·신선도** — 표마다 '몇 시까지 와야 하나' 목표를 정하고 어긴 횟수를 잰다[18].",
+     "**장애 해결 시간** — 계보로 원인 표를 빨리 찾고, 주인에게 바로 알린다.",
+     "**비용** — 비싼 질의·작업 순위, 조인 전에 거르기(로블록스 블룸 필터 사례[3]), 작은 파일 합치기·오래된 스냅숏 만료[20].",
+     "**은퇴** — 안 읽는 표를 찾아 주인 확인 → 숨김 기간 → 삭제. '책임 있게(responsibly)' 는 아래에서 쓰는 곳이 없는지 계보로 확인하라는 뜻이다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "은퇴 후보 고르기 — 비용 × 읽기 × 계보 × 주인",
+     "body": "가상 표 4개. 90일간 읽기 0 이고 아래에서 쓰는 곳도 없으면 은퇴 후보, 조금 읽히면 주인에게 묻는다. 주인 없는 표(events_legacy_hourly)가 제일 비싸다는 점이 '주인' 도구가 먼저 필요한 이유다.",
+     "lang": "python",
+     "code": "TABLES = [  # 이름, TB, 최근 90일 읽기, 아래에서 쓰는 곳 수, 주인\n    (\"events_legacy_hourly\", 820, 0, 0, None),\n    (\"tmp_ab_backfill_2024\", 45, 0, 0, \"growth-ds\"),\n    (\"fact_session_daily\", 310, 5400, 12, \"data-eng\"),\n    (\"mart_old_funnel_v1\", 12, 3, 0, \"growth-ds\"),\n]\nUSD_PER_TB_MONTH = 20  # 가상 단가\nfor name, tb, reads, deps, owner in TABLES:\n    cost = tb * USD_PER_TB_MONTH\n    if reads == 0 and deps == 0:\n        verdict = \"은퇴 후보(주인 확인 → 30일 숨김 → 삭제)\"\n    elif reads < 10 and deps == 0:\n        verdict = \"주인에게 물어보기\"\n    else:\n        verdict = \"유지\"\n    print(f\"{name:22s} 월 ${cost:>6,} 읽기 {reads:>5} 주인 {owner or '없음':9s} → {verdict}\")\n\n# events_legacy_hourly   월 $16,400 읽기     0 주인 없음        → 은퇴 후보(주인 확인 → 30일 숨김 → 삭제)\n# tmp_ab_backfill_2024   월 $   900 읽기     0 주인 growth-ds → 은퇴 후보(주인 확인 → 30일 숨김 → 삭제)\n# fact_session_daily     월 $ 6,200 읽기  5400 주인 data-eng  → 유지\n# mart_old_funnel_v1     월 $   240 읽기     3 주인 growth-ds → 주인에게 물어보기"
+    }
+   ],
+   "how_far": "목표 숫자를 고르는 데서 시작합니다 — 예: '상위 등급 표 신선도 목표 준수율', '경보부터 해결까지 중간값', '월 저장비'. 숫자를 정하고 분기마다 보고하는 것까지가 이 줄입니다 {추론}. 실제 비용 절감 기법(파티션·조인 최적화)은 팀원이 하더라도 리드가 원리를 설명할 수 있어야 합니다[3].",
+   "refs": [
+    2,
+    3,
+    4,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "rbx-bloom",
+    "sre-toil",
+    "iceberg-maint"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create alignment across teams by communicating priorities, technical tradeoffs, risks, dependencies, and measurable outcomes clearly.",
+   "short": "여러 팀에게 '무엇을 먼저, 왜, 무엇을 포기하나, 어떻게 잴 건가'를 글과 말로 맞춘다.",
+   "why": "이 팀의 사용자는 데이터 엔지니어링·데이터 과학·실험·ML·제품 팀입니다.[1] 공용 도구는 쓰는 팀이 따라와 줘야 효과가 납니다 — 로블록스가 이벤트 표를 바꿀 때도 6개월 동안 옛것과 새것을 같이 쓰며(그림자 쓰기) 넘어갔습니다.[2]",
+   "actually": {
+    "items": [
+     "**분기 계획 문서** — 할 것·안 할 것·이유. 요청 20개 중 5개만 고른 이유를 적는다.",
+     "**설계 문서(RFC)** — 대안 둘 이상과 맞바꿈(예: 계보를 SQL 파싱으로 얻나 vs 실행 이벤트로 받나).",
+     "**의존·위험 표** — 'Kafka 팀의 토픽 메타데이터 API 가 3월에 나와야 우리 계보가 이벤트까지 닿는다'.",
+     "**성과 숫자** — '도입 팀 수, 경보 해결 시간 중간값 40% 단축' 처럼 잴 수 있게."
+    ]
+   },
+   "how_far": "권한으로 시키는 게 아니라 글로 설득합니다. Staff 이상 엔지니어의 일을 다룬 책이 이 부분(기술 전략 글쓰기·권한 없이 이끌기)을 길게 설명합니다[19].",
+   "refs": [
+    1,
+    2,
+    19
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a culture of ownership, operational excellence, experimentation, and continuous improvement.",
+   "short": "'내 것이니 내가 고친다', 장애에서 배우기, 작게 실험하기를 팀의 습관으로 만든다.",
+   "why": "로블록스는 2021년 73시간 장애의 원인과 고친 것을 공개 사후 분석으로 냈습니다.[21] 이 팀이 만드는 주인·경보 도구도 결국 '누가 책임지나'를 분명히 하는 일이라, 팀 안에서 먼저 그 문화를 보여야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**당번(on-call)과 런북** — 경보마다 할 일 문서.",
+     "**사람 탓 없는 회고** — 장애 뒤 원인·시간선·재발 방지 항목, 항목마다 주인과 기한[18].",
+     "**실험** — 새 기능을 몇 팀에만 먼저 켜고 숫자로 확인.",
+     "**작은 개선 꾸준히** — 매 분기 손일 목록 위에서부터 하나씩 없애기[17]."
+    ]
+   },
+   "how_far": "슬로건이 아니라 회고 문서·런북·지표 같은 **남는 것**으로 보여 주는 게 기준입니다 {추론}.",
+   "refs": [
+    17,
+    18,
+    21
+   ],
+   "study": [
+    "sre-book",
+    "rbx-outage"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience managing, mentoring, or technically leading engineers, with a demonstrated commitment to developing people and building high-performing teams.",
+   "short": "엔지니어를 관리·멘토링했거나 기술로 이끈 경험 — 사람을 키운 결과를 보여 줄 수 있어야 한다.",
+   "why": "업무 첫 줄이 팀을 키우는 일이라 요건 첫 줄도 같습니다.[1] '관리 또는 멘토링 또는 기술 리드' 라서 정식 매니저 직함이 없어도 됩니다.[1]",
+   "level": {
+    "basic": "주니어 한두 명 멘토링, 코드 리뷰 이끌기",
+    "work": "4~8명 팀의 기술 리드로 설계·일 배분·채용 면접",
+    "team": "팀원 승진·성장 사례를 구체적으로 말할 수 있는 수준(누구를 어떻게 다음 단계로) {추론}"
+   },
+   "how_far": "면접에서는 '내가 한 일' 보다 '팀원이 무엇을 하게 됐나' 를 묻는 질문이 나올 가능성이 큽니다 {추론}. 사례 2~3개를 숫자와 함께 준비합니다.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "manager-ko",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with data catalogs, lineage systems, data-quality frameworks, observability platforms, or metadata services.",
+   "short": "데이터 카탈로그·계보·품질 검사 도구·관측 플랫폼·메타데이터 서비스 중 하나 이상을 다뤄 본 경험.",
+   "why": "업무 둘째 줄의 영역 그대로입니다.[1] '또는(or)' 이라 다섯 가지 중 깊은 경험 하나와 나머지의 원리를 알면 됩니다.",
+   "actually": {
+    "intro": "공개 도구로 보면 이런 것들입니다.",
+    "items": [
+     "**카탈로그** — DataHub(LinkedIn 출신 오픈소스): 검색·계보·주인·개인정보 표시·품질 결과를 한곳에[15].",
+     "**계보** — OpenLineage: 작업(Job)·실행(Run)·데이터셋(Dataset) 세 가지로 '무엇을 읽고 썼나' 이벤트 표준[14].",
+     "**품질 프레임워크** — 우버 UDQ: 메타데이터에서 검사를 자동 생성, 하루 약 10만 번 실행으로 약 1만 8천 검사[12]. 에어비앤비 Midas: 핵심 표 인증 절차[13].",
+     "**관측** — 표 신선도·행 수·분포 변화를 시간에 따라 재고 이상을 찾는다.",
+     "**메타데이터 서비스** — 스키마·주인·등급을 API 로 주는 저장소. 로블록스는 이벤트 스키마(Protobuf) 옵션에 주인·보관 기간을 싣는다[2]."
+    ]
+   },
+   "level": {
+    "basic": "카탈로그·품질 도구를 써 본 사용자",
+    "work": "검사·계보 수집을 파이프라인에 붙여 운영",
+    "team": "여러 팀이 쓰는 카탈로그·품질 플랫폼을 설계·운영 {추론}"
+   },
+   "refs": [
+    1,
+    2,
+    12,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "datahub",
+    "openlineage",
+    "uber-udq",
+    "airbnb-dq",
+    "dq-fundamentals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with agentic or AI-assisted workflows for data discovery, analysis, or platform operations.",
+   "short": "AI 에이전트로 데이터를 찾고·분석하고·플랫폼을 운영하는 방식을 알고 있어야 한다(깊은 경험까지는 아님).",
+   "why": "같은 회사 크리에이터 데이터 과학 수석 공고는 핵심 표 문서화·시맨틱 레이어를 'AI 로 하는 분석의 바탕'으로 적었습니다.[9] 지표 플랫폼 수석 공고에도 LLM 으로 지표를 찾는 창구가 들어 있습니다.[7] AI 가 표를 잘 고르려면 이 팀이 만드는 설명·주인·계보 메타데이터가 있어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**찾기** — '지난주 결제 실패율이 어느 표에 있지?' 를 물으면 에이전트가 카탈로그를 검색해 표와 주인을 알려 준다.",
+     "**분석(Text-to-SQL)** — 링크드인은 메타데이터·질의 기록·위키·코드로 지식 그래프를 만들고 에이전트가 SQL 을 쓰게 했다. 내부 시험에서 53% 정답·근접, 주간 사용자 300명+[16].",
+     "**운영** — 실패한 작업 로그를 읽고 원인 후보·런북을 제안, 사람이 승인하면 재실행.",
+     "**주의** — 지어낸 표 이름을 고치는 단계가 따로 필요했다(링크드인)[16]. 그래서 메타데이터 품질이 먼저다 {추론}."
+    ]
+   },
+   "how_far": "'Familiarity' 라 직접 에이전트를 만든 경험까지는 요구하지 않습니다.[1] 최소선은 에이전트에 메타데이터를 어떻게 넘기는지(검색 도구·MCP 같은 연결 방식), 어디서 틀리는지 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    9,
+    16
+   ],
+   "study": [
+    "text2sql-li",
+    "datahub"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building or operating shared platforms and frameworks used by multiple teams—not only one-off datasets or pipelines.",
+   "short": "한 팀용 파이프라인이 아니라 여러 팀이 같이 쓰는 플랫폼·프레임워크를 만들거나 운영한 경험.",
+   "why": "이 팀의 결과물은 표가 아니라 '남들이 표를 잘 만들게 하는 도구' 입니다.[1] 로블록스가 이벤트 스키마를 중앙 저장소·린터·자동 생성으로 바꾼 것처럼 규칙을 도구에 넣어 모두가 따르게 하는 일입니다.[2]",
+   "actually": {
+    "items": [
+     "**버전과 호환** — 내가 바꾼 API 가 50개 팀 작업을 깨지 않게. 로블록스 이벤트 스키마는 '뒤로 전이 호환' 규칙만 허용한다[2].",
+     "**온보딩** — 새 팀이 문서만 보고 하루 안에 켤 수 있게.",
+     "**지원 체계** — 질문 채널·당번·장애 등급.",
+     "**도입률 측정** — 몇 팀·몇 표가 쓰나, 안 쓰는 팀은 왜 안 쓰나."
+    ]
+   },
+   "level": {
+    "basic": "팀 안에서 쓰는 공용 라이브러리",
+    "work": "여러 팀이 쓰는 내부 도구 하나를 맡아 운영",
+    "team": "회사 전체 데이터 팀이 쓰는 플랫폼의 로드맵과 하위 호환을 책임 {추론}"
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "datamesh-ko",
+    "fde-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience partnering with Data Science, experimentation, ML, product, or infrastructure teams to translate ambiguous requirements into durable technical solutions.",
+   "short": "데이터 과학·실험·ML·제품·인프라 팀의 흐릿한 요청을 오래가는 기술 해법으로 바꿔 본 경험.",
+   "why": "공고가 이 팀의 사용자로 이 팀들을 그대로 적었습니다.[1] 예를 들어 로블록스 ML 쪽은 자체 피처 저장소에 피처 900개+를 두고 하루 약 700억 건을 서빙한다고 밝혔습니다[24] — 그 피처의 원천 표가 늦거나 깨지면 ML 팀이 먼저 묻습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**흐릿한 요청** — '데이터를 믿을 수 없어요' → 어떤 표, 어떤 실패(늦음? 중복? 정의 차이?)인지 쪼갠다.",
+     "**오래가는 해법** — 그 팀만을 위한 스크립트 대신 다른 팀도 쓸 검사 종류로 일반화.",
+     "**실험 팀 예** — 입력 표에 알려진 사고가 있으면 실험 결과 계산을 막는다(우버 사례)[12]."
+    ]
+   },
+   "how_far": "요청한 팀이 원하는 것을 그대로 만드는 게 아니라, 공통 문제로 다시 정의해 플랫폼에 넣을지 판단하는 데까지입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    24
+   ],
+   "study": [
+    "uber-udq",
+    "fde-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong product thinking: you can identify high-leverage customer problems, prioritize across competing requests, drive adoption, and measure whether a platform investment is working.",
+   "short": "내부 도구를 '제품'처럼 — 가장 효과 큰 문제를 고르고, 요청 사이 순서를 정하고, 쓰게 만들고, 효과를 잰다.",
+   "why": "공용 도구는 만들어도 안 쓰면 비용만 듭니다. 에어비앤비는 핵심 표 인증(Midas) 뒤, 생산자들이 더 가벼운 절차를 원하자 모든 표에 붙는 품질 점수로 넓혔습니다[25] — 사용자 반응을 보고 제품을 바꾼 사례입니다.",
+   "actually": {
+    "items": [
+     "**문제 고르기** — 사용자 인터뷰·지원 채널 질문 분류. '표 찾기' 질문이 주 40건이면 카탈로그 검색이 먼저.",
+     "**우선순위** — 영향(몇 팀·몇 시간 절약) ÷ 비용으로 줄 세운다.",
+     "**도입** — 기본값으로 켜기(새 표는 자동 신선도 검사), 성공 사례 공유.",
+     "**효과 측정** — 도입 전후 장애 해결 시간, 수동 문의 수, 은퇴로 줄어든 저장비."
+    ]
+   },
+   "how_far": "PM 이 따로 있을 수 있어도, 이 줄은 엔지니어 리드 스스로 '이 투자가 먹히고 있나'를 숫자로 답하길 요구합니다.[1]",
+   "refs": [
+    1,
+    13,
+    25
+   ],
+   "study": [
+    "airbnb-dq",
+    "datamesh-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Clear written and verbal communication, including the ability to explain technical concepts and tradeoffs to both engineering and non-technical stakeholders.",
+   "short": "엔지니어와 비개발자 모두에게 기술 개념과 맞바꿈을 글·말로 분명하게 설명하는 능력.",
+   "why": "데이터 은퇴·보관 기간 같은 결정은 법무·재무·제품 쪽과도 맞춰야 합니다 {추론}. 업무 여섯째 줄의 '팀 간 정렬'을 해내는 도구가 글과 말입니다.[1]",
+   "actually": {
+    "items": [
+     "**엔지니어에게** — '계보를 SQL 파싱으로 얻으면 빠르지만 Spark 코드 작업은 놓친다' 같은 맞바꿈.",
+     "**비개발자에게** — '이 표를 지우면 월 1만 6천 달러가 줄고, 쓰는 곳은 없다는 걸 확인했다' 처럼 결과 중심으로.",
+     "**글** — 1쪽 요약 + 상세 설계 문서."
+    ]
+   },
+   "how_far": "영어로 일합니다(미국 본사).[1] 설계 문서를 혼자 써서 리뷰를 통과시킨 경험이 기준선입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고, 주식 보상·복리후생도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[11] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    11
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-2t",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Daniel Liu · Roblox · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "why": "주인·문서·보관 기간이 없던 한 덩어리 표를 스키마·린터·CI 로 바꾼 회사 자신의 글 — 이 팀이 넓힐 '메타데이터를 만드는 순간 적게 하기'의 출발점."
+  },
+  {
+   "id": "rbx-bloom",
+   "title": "Roblox Reduces Spark Join Query Costs With Machine Learning Optimized Bloom Filters",
+   "by": "Roblox · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://about.roblox.com/newsroom/2023/11/roblox-reduces-spark-join-query-costs-machine-learning-optimized-bloom-filters",
+   "why": "업무 다섯째 줄의 '계산 비용 최적화'를 이 회사 데이터 레이크에서 실제로 한 예 — 하루 평균 25% 절감을 어떻게 쟀는지까지."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "why": "이 회사가 장애를 어떻게 공개 회고하는지 — '운영 탁월성' 문화 줄의 실제 모습."
+  },
+  {
+   "id": "uber-udq",
+   "title": "How Uber Achieves Operational Excellence in the Data Quality Experience",
+   "by": "Uber Engineering · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.uber.com/blog/operational-excellence-data-quality/",
+   "why": "품질 검사 자동 생성·등급별 목표·계보로 검사 넓히기·경보 묶기·정밀도/재현율로 플랫폼 재기 — 이 공고 업무 2~5줄의 거의 전부가 한 글에 있다."
+  },
+  {
+   "id": "airbnb-dq",
+   "title": "Data Quality at Airbnb",
+   "by": "Airbnb Engineering",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://medium.com/airbnb-engineering/data-quality-at-airbnb-870d03080469",
+   "why": "핵심 표 인증(Midas)과 그 뒤 품질 점수 글까지 — 품질 플랫폼을 '제품'으로 키운 과정."
+  },
+  {
+   "id": "openlineage",
+   "title": "OpenLineage · Object Model",
+   "by": "OpenLineage 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openlineage.io/docs/spec/object-model",
+   "why": "계보 이벤트의 표준 모양(Job·Run·Dataset) — 계보 시스템 요건을 말로 설명할 바탕."
+  },
+  {
+   "id": "datahub",
+   "title": "DataHub Docs · Features",
+   "by": "DataHub Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.datahub.com/docs/features",
+   "why": "카탈로그·계보·주인·품질을 한 화면에 모은 오픈소스 — 직접 띄워 보며 '카탈로그 경험'을 만든다."
+  },
+  {
+   "id": "text2sql-li",
+   "title": "Text-to-SQL for Enterprise Data Analytics",
+   "by": "Albert Chen 외(LinkedIn) · arXiv · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2507.14372",
+   "why": "AI 로 데이터 찾기·분석 요건 — 메타데이터·질의 기록이 에이전트 정확도를 어떻게 좌우하나."
+  },
+  {
+   "id": "dq-fundamentals",
+   "title": "Data Quality Fundamentals",
+   "by": "Barr Moses · Lior Gavish · Molly Vorwerck · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/data-quality-fundamentals/9781098112035/",
+   "why": "데이터 관측(신선도·양·분포·스키마·계보)을 한 권으로 — 품질·관측 플랫폼 요건의 개념 틀."
+  },
+  {
+   "id": "iceberg-maint",
+   "title": "Apache Iceberg · Maintenance",
+   "by": "Apache Iceberg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://iceberg.apache.org/docs/latest/maintenance/",
+   "why": "스냅숏 만료·고아 파일 삭제·작은 파일 합치기 — 저장비 최적화·수명 관리를 실제 명령으로."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Google SRE Book · Eliminating Toil",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "why": "'운영 손일(toil)'의 정의와 줄이는 법 — 업무 다섯째 줄의 낱말 그대로."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/books/",
+   "why": "목표(SLO)·경보·회고 — 데이터 신선도 목표와 경보 설계에 그대로 옮겨 쓴다."
+  },
+  {
+   "id": "manager-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 지음 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/-/9791162242551/",
+   "why": "업무·요건 첫 줄(팀원 키우기·1:1·채용) — 기술 리드에서 매니저로 넘어갈 때 하는 일을 단계별로."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://staffeng.com/book",
+   "why": "여러 팀 정렬·기술 전략 글쓰기 — 업무 여섯째 줄과 소통 요건."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "큰 그림·프로젝트 끌고 가기·다른 사람 성장 — 기술 리드 요건 전반."
+  },
+  {
+   "id": "datamesh-ko",
+   "title": "데이터 메시",
+   "by": "자마크 데가니 지음, 이헌효 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/-/9791169211703/",
+   "why": "'데이터 제품'·셀프서비스 플랫폼·연합 거버넌스 — 공고의 data products·self-service 낱말의 뿌리."
+  },
+  {
+   "id": "fde-ko",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 지음, 김인범 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+   "why": "데이터 수명 주기 전체(생성·저장·수집·변환·서빙)와 그 밑의 관측·거버넌스 — 공용 도구가 어디에 끼는지 지도."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "데이터 엔지니어링 지도 잡기",
+   "time": "2주",
+   "goal": "데이터가 생겨서 대시보드에 닿기까지 단계와, 품질·계보·카탈로그가 어디에 끼는지 그림으로 설명할 수 있다.",
+   "task": "가상 쇼핑몰 이벤트 → 일별 표 → 매출 대시보드 흐름을 그리고, 단계마다 '깨지면 누가 언제 알아채나'를 적는다.",
+   "resources": [
+    "fde-ko",
+    "rbx-2t"
+   ]
+  },
+  {
+   "title": "품질 검사와 신선도 목표",
+   "time": "2~3주",
+   "goal": "표마다 신선도·완전성·중복 검사를 자동으로 만들고, 목표를 어긴 비율을 잴 수 있다.",
+   "task": "가상 표 5개에 메타데이터(파티션 키·기본 키·등급)를 적고, 그걸 읽어 검사를 자동 생성하는 파이썬 스크립트를 짠다(우버 방식).",
+   "resources": [
+    "uber-udq",
+    "dq-fundamentals",
+    "sre-book"
+   ]
+  },
+  {
+   "title": "계보와 카탈로그",
+   "time": "2~3주",
+   "goal": "실행 이벤트로 계보 그래프를 만들고, 늦은 표의 영향 범위·주인을 뽑을 수 있다.",
+   "task": "DataHub 를 로컬에 띄우고 가상 표 10개를 등록, OpenLineage 형식 이벤트를 몇 개 보내 계보를 그린 뒤 위 예시처럼 '알릴 곳' 목록을 만든다.",
+   "resources": [
+    "datahub",
+    "openlineage"
+   ]
+  },
+  {
+   "title": "비용·수명 관리와 AI 창구",
+   "time": "2주",
+   "goal": "안 읽는 표·작은 파일을 찾아 은퇴·정리 계획을 세우고, 메타데이터로 에이전트가 표를 찾게 할 수 있다.",
+   "task": "가상 질의 기록으로 90일 무접근 표 목록과 절감액을 계산하고, 표 설명을 검색 도구로 넘겨 '결제 실패 표 어디 있어?' 에 답하는 작은 에이전트를 만든다.",
+   "resources": [
+    "iceberg-maint",
+    "rbx-bloom",
+    "text2sql-li",
+    "sre-toil"
+   ]
+  },
+  {
+   "title": "리드로서 글 쓰기",
+   "time": "꾸준히",
+   "goal": "로드맵·설계 문서·성과 보고를 쓰고, 팀원 성장 계획을 말로 설명할 수 있다.",
+   "task": "위 결과물로 '데이터 도구 1년 로드맵' 1쪽 + 대안 비교 설계 문서 하나를 써 본다(할 것·안 할 것·잴 숫자).",
+   "resources": [
+    "staffeng",
+    "staff-path",
+    "manager-ko",
+    "datamesh-ko"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외), 회사 직원 총보상 중간값은 **39만 4,921달러**(2025년, 주식 포함 공시)",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "직원 총보상 중간값",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "2026년 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 보상 포함 총보상 [22]"
+   },
+   {
+    "label": "직원 총보상 중간값(전년)",
+    "value": "$420,936",
+    "basis": "공시 · 2024년",
+    "note": "2025년 위임장의 같은 항목 [23]"
+   },
+   {
+    "label": "같은 회사 Metrics Platform 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "지표 플랫폼 수석 — 같은 범위 [7]"
+   },
+   {
+    "label": "같은 회사 Data Ingestion 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "데이터 수집 수석 — 같은 범위 [8]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [10]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [11]. 공고 범위는 **기본급만**이고 공시 중간값은 주식까지 더한 **총보상**이라 바로 비교하면 안 된다. 중간값은 신입부터 임원 아래까지 섞인 회사 전체의 가운데 값이다 [22]. 한국 회사 연봉과는 나라·세금·기준이 달라 나란히 놓지 않는다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "정규직 모두 대상, 분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 같은 회사 풀이에서 2026-12 확인)다 [5]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [5]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [6]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ },
+ "fit": {
+  "good": [
+   "데이터 엔지니어로 '같은 장애를 또 손으로 고치는 일'에 질려 도구로 없애고 싶은 사람",
+   "사람을 키우는 일과 설계를 둘 다 하고 싶은 기술 리드[1]",
+   "내부 도구를 제품처럼 — 사용자 인터뷰·도입률·효과 측정 — 다루는 걸 좋아하는 사람[1]",
+   "비용·품질 숫자로 성과를 보여 주는 일이 즐거운 사람[3]"
+  ],
+  "hard": [
+   "결과가 눈에 띄는 기능이 아니라 '사고가 덜 나는 것'이라 성과를 숫자로 따로 만들어야 한다 {추론}",
+   "요청하는 팀이 많아 우선순위 다툼과 설득이 일의 큰 몫이다[1]",
+   "사람 관리 비중이 커서 직접 코드 쓰는 시간이 줄어든다 {추론}",
+   "미국 본사 주 3일 출근 — 해외 지원자는 비자·이주가 걸린다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "표가 2,000개인데 품질 검사를 어떻게 다 붙이겠어요? 표마다 사람이 쓰나요?",
+   "a": "메타데이터(키·파티션·등급)로 검사를 자동 생성하는 방식 — 우버가 실제로 한 일.[12]"
+  },
+  {
+   "q": "경보가 하루 수백 개 울려서 아무도 안 봅니다. 어떻게 줄이겠어요?",
+   "a": "의존 경보·유지 기간·자동 해제, 정밀도/재현율로 재기.[12]"
+  },
+  {
+   "q": "계보를 SQL 파싱으로 얻을 건가요, 실행 이벤트로 받을 건가요?",
+   "a": "OpenLineage 같은 실행 이벤트 방식과 정적 분석의 맞바꿈.[14]"
+  },
+  {
+   "q": "90일간 아무도 안 읽은 820TB 표를 지우자는데 주인이 없습니다. 어떻게 하죠?",
+   "a": "업무 다섯째 줄의 '책임 있게 은퇴' — 계보 확인·숨김 기간·주인 찾기.[1]"
+  },
+  {
+   "q": "이 플랫폼 투자가 먹히고 있는지 무엇으로 보여 주겠어요?",
+   "a": "제품 사고 요건 — 도입률·해결 시간·비용 같은 잴 숫자.[1]"
+  },
+  {
+   "q": "팀원 중 한 명을 다음 레벨로 올린 경험을 말해 주세요.",
+   "a": "업무·요건 첫 줄이 사람 키우기다.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Data Tooling",
+   "url": "https://careers.roblox.com/jobs/8052237",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Tooling 팀 소개(품질·계보·메타데이터·주인·관측·수명 관리·최적화·셀프서비스), 업무 7줄·요건 7줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "Daniel Liu — events_hourly 단일 표의 주인·문서·이력 부재, 표별 권한·등급·보관·경보 관리 어려움 → Protobuf 스키마 옵션에 주인·보관 기간, 린터·CI·Hive DDL 자동 생성, 뒤로 전이 호환, 6개월 그림자 쓰기, 3시간 목표 → 평균 약 15분, 클라우드 큐 비용 제거"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Reduces Spark Join Query Costs With Machine Learning Optimized Bloom Filters",
+   "url": "https://about.roblox.com/newsroom/2023/11/roblox-reduces-spark-join-query-costs-machine-learning-optimized-bloom-filters",
+   "kind": "company",
+   "date": "2023-11-29",
+   "note": "페타바이트급 데이터 레이크, 학습형 블룸 필터로 조인 전 거르기 — CPU 시간 최대 60%↓, 셔플 약 80%↓, 2주 하루 평균 비용 25% 절감"
+  },
+  {
+   "n": 4,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07-16",
+   "note": "인프라 그룹의 세 숫자 — 가용성·서비스 비용(cost-to-serve)·생산성, 서비스 2,000+·서버 13만 5천+"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 풀이에서 2026-12 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Careers · Principal Software Engineer, Metrics Platform",
+   "url": "https://careers.roblox.com/jobs/8029695",
+   "kind": "posting",
+   "note": "같은 회사 지표 플랫폼 수석 — 지표 정의·계보·LLM 창구, 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Principal Software Engineer - Data Ingestion",
+   "url": "https://careers.roblox.com/jobs/8412822",
+   "kind": "posting",
+   "note": "같은 회사 데이터 수집 수석 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Careers · Principal Data Scientist, Creator",
+   "url": "https://careers.roblox.com/jobs/8301234",
+   "kind": "posting",
+   "note": "같은 회사 — 핵심 표 문서화·데이터 계약·시맨틱 레이어를 AI 로 하는 분석의 바탕으로"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 11,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 12,
+   "title": "How Uber Achieves Operational Excellence in the Data Quality Experience",
+   "url": "https://www.uber.com/blog/operational-excellence-data-quality/",
+   "kind": "reference",
+   "date": "2021-08-05",
+   "note": "UDQ — 핵심 데이터셋 2,000+, 사고 약 90% 탐지, 신선도·완전성·중복·데이터센터 간 일치, 메타데이터로 검사 자동 생성, 등급(0~5)별 목표, 계보로 위·아래 표 검사, 하루 약 10만 실행·약 1만 8천 검사, 의존 경보·자동 해제, 정밀도·재현율, 입력 사고 시 파이프라인·실험 막기"
+  },
+  {
+   "n": 13,
+   "title": "Data Quality at Airbnb (Airbnb Engineering)",
+   "url": "https://medium.com/airbnb-engineering/data-quality-at-airbnb-870d03080469",
+   "kind": "reference",
+   "note": "Midas — 핵심 표·지표 정의의 품질 인증 절차, 표마다 데이터 엔지니어링·데이터 과학 주인"
+  },
+  {
+   "n": 14,
+   "title": "OpenLineage · Object Model",
+   "url": "https://openlineage.io/docs/spec/object-model",
+   "kind": "reference",
+   "note": "Job·Run·Dataset, 실행 이벤트로 계보 수집"
+  },
+  {
+   "n": 15,
+   "title": "DataHub Docs · Features",
+   "url": "https://docs.datahub.com/docs/features",
+   "kind": "reference",
+   "note": "데이터 카탈로그 — 검색·계보·주인·개인정보 표시·품질·데이터 계약"
+  },
+  {
+   "n": 16,
+   "title": "Chen 외 · Text-to-SQL for Enterprise Data Analytics (arXiv 2507.14372)",
+   "url": "https://arxiv.org/abs/2507.14372",
+   "kind": "reference",
+   "date": "2025-07-18",
+   "note": "링크드인 사내 챗봇 — 메타데이터·질의 기록·위키·코드로 지식 그래프, 지어낸 표 이름 수정 단계, 주간 사용자 300+, 내부 시험셋 53% 정답/근접"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손일(toil)의 정의 — 수동·반복·자동화 가능·가치가 오래가지 않음, 운영 일 50% 상한"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Service Level Objectives / Postmortem Culture",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·SLA, 사람 탓 없는 회고(같은 책의 Postmortem Culture 장)"
+  },
+  {
+   "n": 19,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 기록·권한 없이 이끌기"
+  },
+  {
+   "n": 20,
+   "title": "Apache Iceberg · Maintenance",
+   "url": "https://iceberg.apache.org/docs/latest/maintenance/",
+   "kind": "reference",
+   "note": "스냅숏 만료·고아 파일 삭제·데이터 파일 합치기"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애의 공개 사후 분석"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025년 직원 총보상 중간값 $394,921(주식 포함)"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Corp · 2025 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000155837025004962/rblx-20250529xdef14a.htm",
+   "kind": "company",
+   "date": "2025",
+   "note": "2024년 직원 총보상 중간값 $420,936"
+  },
+  {
+   "n": 24,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "Feast 위 자체 피처 저장소 — 피처 900+·피처 서비스 100+, 하루 약 700억 건 서빙"
+  },
+  {
+   "n": 25,
+   "title": "Data Quality Score: The next chapter of data quality at Airbnb",
+   "url": "https://medium.com/airbnb-engineering/data-quality-score-the-next-chapter-of-data-quality-at-airbnb-851dccda19c3",
+   "kind": "reference",
+   "note": "Midas 인증 뒤, 생산자들이 원한 더 가벼운 방식으로 모든 데이터에 품질 점수를 매기는 단계로"
+  }
+ ],
+ "caveat": "Tooling 팀 자체의 발표·글은 찾지 못했습니다(받은 영상 없음). 회사의 분석 이벤트·Spark 비용·인프라 글과 같은 회사 이웃 공고로 이 자리의 맥락을 보였고, 품질 검사·계보·카탈로그·AI 창구는 우버·에어비앤비·OpenLineage·DataHub·링크드인 자료로 '보통 이런 것'을 보였습니다. 연봉·복지·위치는 같은 회사 풀이에서 확인한 출처를 다시 썼습니다."
+}
