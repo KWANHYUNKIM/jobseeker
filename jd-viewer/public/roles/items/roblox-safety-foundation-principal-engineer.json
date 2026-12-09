@@ -1,0 +1,1035 @@
+{
+ "id": "roblox-safety-foundation-principal-engineer",
+ "company": "Roblox",
+ "role": "Principal Software Engineer — Safety Foundation(안전 플랫폼 수석 엔지니어)",
+ "team": "Safety 조직 · Safety Foundation 팀 — 모든 검토·제재·안전 작업이 지나가는 안전 플랫폼",
+ "jobs": [
+  "ats-greenhouse:roblox:8017415"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스에서 **검토되는 모든 콘텐츠와 내려지는 모든 제재**가 지나가는 안전 플랫폼의 기술 리드입니다. 트래픽 10배 대비, AI·에이전트 판정 흐름, 다른 팀이 몇 시간 만에 붙는 개발자 경험 — 세 가지 재건축을 이끕니다.[1]",
+  "env": "하루 채팅 61억 건·음성 110만 시간, 텍스트 필터는 초당 75만 요청 넘게 처리합니다.[5] 언어는 Go 를 강하게 선호하고 CQRS·이벤트 소싱·DynamoDB/Cassandra 를 씁니다.[1][2] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "안전 '모델'이 아니라 그 모델과 사람 검토자를 잇는 **플랫폼**을 만드는 자리 — 규모·감사 기록·다른 팀이 쓰기 쉬움이 주제입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Serve as the hands-on tech lead for a group of engineers on the Safety Foundation team — setting technical direction, driving execution, and staying close to the code",
+   "short": "엔지니어 한 묶음의 기술 방향을 정하고 일을 끝까지 끌고 가면서, 코드도 직접 짜는 리드 자리.",
+   "why": "Safety Foundation 은 로블록스에서 **검토되는 모든 콘텐츠, 내려지는 모든 제재, 돌아가는 모든 안전 작업**이 지나가는 시스템을 만들고, 다른 안전 팀이 그 위에 자기 기능을 얹습니다.[1] 팀은 지금 트래픽 10배·AI 우선·통합 시간 단축이라는 큰 재건축 한가운데 있다고 적었습니다.[1] 같은 팀 시니어 엔지니어는 팀의 엔지니어링 매니저에게 보고하므로[2], 사람 관리는 매니저가 맡고 이 자리는 기술 방향을 맡는 구조로 보입니다. {추론}",
+   "actually": {
+    "intro": "회사 밖에서 '테크 리드' 유형으로 정리된 일입니다.[27]",
+    "items": [
+     "**방향 정하기** — 몇 분기 뒤 플랫폼 모양을 설계 문서로 쓰고, 팀과 이웃 팀의 동의를 받는다.[27]",
+     "**쪼개고 나누기** — 큰 재건축을 몇 주 단위 일로 자르고 누가 맡을지 정한다. {추론}",
+     "**가장 어려운 코드 직접** — 데이터 모델·동시성·이관처럼 틀리면 되돌리기 힘든 부분은 리드가 직접 짠다.{추론}",
+     "**실행 지키기** — 위험(늦어지는 일·막힌 의존 팀)을 먼저 찾아 알린다.[27]",
+     "**리뷰** — 설계와 코드 리뷰로 판단 기준을 팀에 퍼뜨린다.[26]"
+    ]
+   },
+   "how_far": "사람 평가·채용은 매니저 몫이고, 이 자리는 **무엇을 어떻게 만들지 정하고 그 결과를 책임지는** 쪽입니다.{추론} 최소선은 여러 명이 몇 달 걸린 시스템을 설계부터 출시까지 이끈 경험을, 무엇을 정했고 무엇이 좋아졌는지 숫자로 말할 수 있는 정도입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    26,
+    27
+   ],
+   "study": [
+    "staffeng",
+    "google-review"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead the design and implementation of a scalable, cost-efficient platform engineered for 10x traffic growth",
+   "short": "트래픽이 10배로 늘어도 비용은 그만큼 늘지 않게, 안전 플랫폼 구조를 다시 짜고 만든다.",
+   "why": "팀이 직접 적은 첫 목표가 '10배 트래픽, 비용 증가는 억제'입니다.[1] 지금도 규모가 큽니다 — 하루 채팅 61억 건, 음성 110만 시간, 텍스트 필터는 초당 75만 요청 넘게, 개인정보(PII) 필터는 최고 초당 37만 요청을 처리합니다.[5] 장면 전체를 보는 다중 모달 판정은 하루 약 5,000개 서버를 닫고 있고, 목표는 **플레이 시간 100%**를 보는 것입니다.[7] 그 목표만으로도 판정할 양이 크게 늘어납니다.{추론}",
+   "actually": {
+    "items": [
+     "**같은 걸 두 번 판정하지 않기** — 똑같은 이미지·문장이 여러 번 올라오면 내용 해시로 앞 판정을 다시 쓴다(아래 예시). {추론}",
+     "**싼 판정 먼저** — 규칙·작은 모델로 대부분을 거르고, 애매한 것만 무거운 모델로 보낸다.{추론}",
+     "**모델 서빙 비용** — 회사는 PII 필터를 GPU 서빙 스택으로 옮기며 토큰화를 추론에서 떼고 양자화·증류를 해서 초당 처리량을 4배로 올렸다.[5]",
+     "**과부하 때 덜 중요한 것부터 버리기** — 요청에 중요도를 달아, 넘치면 낮은 것부터 거절한다.[20]",
+     "**사용 사례별로 묶기** — 회사 Kafka 팀은 사용 사례별로 트래픽을 묶어 큰 트래픽이 중요한 트래픽을 밀어내지 못하게 했다. 사례마다 클러스터를 따로 두는 것은 감당이 안 된다고 했다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "10배를 그대로 받으면 비용도 10배",
+     "body": "지금 초당 5만 판정이 10배가 될 때, 이미 판정한 같은 내용의 비율만큼 판정을 건너뛰면 비용이 얼마나 덜 느는지 본 계산입니다(가상 숫자, 직접 돌린 출력).",
+     "lang": "python",
+     "code": "rps_now, cost_per_krps = 50_000, 1_000   # 가상: 초당 1천 요청당 월 1,000달러\nfor dup in (0.0, 0.3, 0.6):               # 이미 판정한 같은 내용의 비율\n    rps = rps_now * 10 * (1 - dup)\n    print(f\"중복 비율 {dup:.0%}: 판정 {rps:>9,.0f} rps, 월 {rps/1000*cost_per_krps:>9,.0f}달러 (지금 {rps_now/1000*cost_per_krps:,.0f})\")\n\n# 중복 비율 0%: 판정   500,000 rps, 월   500,000달러 (지금 50,000)\n# 중복 비율 30%: 판정   350,000 rps, 월   350,000달러 (지금 50,000)\n# 중복 비율 60%: 판정   200,000 rps, 월   200,000달러 (지금 50,000)"
+    }
+   ],
+   "how_far": "모델 자체를 가볍게 만드는 일은 ML 팀 몫이고, 이 자리는 **요청이 지나가는 길 전체의 요청당 비용**을 재고 줄이는 쪽입니다.{추론} 최소선은 지금 구조에서 10배가 되면 어디(DB 쓰기·큐·GPU·네트워크)가 먼저 터지는지 숫자로 짚고, 단계별 이전 계획을 세울 수 있는 정도입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    10,
+    20
+   ],
+   "study": [
+    "rbx-ai-mod",
+    "rbx-kafka",
+    "sre-book",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive the AI-first transformation of the safety platform: architecting agentic and ML-integrated workflows with the security, auditability, and reliability that production safety systems require",
+   "short": "모델·에이전트가 판정하는 흐름을 만들되, 누가 왜 그렇게 정했는지 다 남고 고장 나도 안전하게.",
+   "why": "팀은 플랫폼을 'AI 우선'으로 다시 지어 에이전트·ML 판정 흐름을 기본으로 지원하되 **보안과 감사 가능성은 양보하지 않는다**고 적었습니다.[1] 회사 원칙은 AI 가 사람보다 정밀도·재현율이 확실히 나을 때만 맡기고, 드문 사례·이의 제기·복잡한 조사는 사람이 한다는 것입니다.[5] 아동 위험·극단주의 같은 고위험 사례에는 늘 사람이 들어갑니다.[6] 법도 기록을 요구합니다 — EU 디지털서비스법은 제재마다 이유를 알리고(제17조) 이의 제기를 처리하게(제20조) 합니다.[24]",
+   "actually": {
+    "intro": "회사가 공개한 흐름과, 공개 문서의 일반적인 설계입니다.",
+    "items": [
+     "**회사 사례 Sentinel** — 채팅을 1분 단위로 잘라 문장마다 임베딩을 만들고, 정상 대화 색인과 위반 대화 색인(약 13,000개)에 견준다. 걸린 것은 전문 분석가가 보고, 그 결정이 다시 예시·학습 자료로 들어간다.[8] 2026년에는 찾아낸 사례의 약 70%가 이 조기 탐지에서 나왔다.[9]",
+     "**판정 기록** — 사건마다 모델 이름·버전·점수·적용한 정책·처리(자동/사람)를 남겨야 나중에 '왜'를 답한다(아래 예시). {추론}",
+     "**문턱과 사람 큐** — 확실한 것은 자동, 애매한 것은 사람, 고위험 분류는 점수와 상관없이 사람.[5][6]",
+     "**되먹임** — 이의 제기로 뒤집힌 판정은 학습 예시가 되고, 라벨러끼리 일치율이 80% 밑이면 정책·교육을 고친다.[5]",
+     "**에이전트의 권한** — 에이전트가 쓰는 도구는 필요한 만큼만 열고(과도한 권한은 LLM 앱의 대표 위험), 되돌릴 수 없는 제재는 사람 승인 뒤에.[23][22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "점수·분류로 가르고 기록 남기기",
+     "body": "문턱은 가상 숫자입니다. 고위험 분류(c3)는 점수가 높아도 사람에게 갑니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "ALWAYS_HUMAN = {\"child_safety\", \"extremism\"}   # 위험이 큰 분류는 늘 사람\ndef route(category, score, auto_at=0.97, review_at=0.60):\n    if category in ALWAYS_HUMAN and score >= review_at:\n        return \"human_review\"\n    if score >= auto_at:\n        return \"auto_action\"\n    if score >= review_at:\n        return \"human_review\"\n    return \"allow\"\n\naudit = []\nfor cid, cat, s in [(\"c1\", \"spam\", 0.99), (\"c2\", \"harassment\", 0.72),\n                    (\"c3\", \"child_safety\", 0.99), (\"c4\", \"spam\", 0.10)]:\n    r = route(cat, s)\n    audit.append({\"case\": cid, \"decision\": r, \"model\": \"text-clf@v41\", \"score\": s})\n    print(cid, cat, s, \"->\", r)\nprint(\"감사 기록\", len(audit), \"건, 첫 줄:\", audit[0])\n\n# c1 spam 0.99 -> auto_action\n# c2 harassment 0.72 -> human_review\n# c3 child_safety 0.99 -> human_review\n# c4 spam 0.1 -> allow\n# 감사 기록 4 건, 첫 줄: {'case': 'c1', 'decision': 'auto_action', 'model': 'text-clf@v41', 'score': 0.99}"
+    }
+   ],
+   "how_far": "모델을 만드는 것은 Trust & Safety ML 팀이고[1], 이 자리는 **모델·에이전트를 끼워 넣는 흐름, 기록, 권한, 되돌리기**를 설계합니다.{추론} 최소선은 '자동 처리한 제재 하나를 반년 뒤에 누가 물으면 무엇을 꺼내 보여 주나'를 설계로 답할 수 있는 정도입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    8,
+    9,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "rbx-sentinel",
+    "effective-agents",
+    "owasp-llm",
+    "temporal-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the developer experience layer that enables product teams across Roblox to integrate safety capabilities in hours, not months",
+   "short": "다른 제품 팀이 안전 기능(검사·신고·제재)을 몇 달이 아니라 몇 시간 만에 붙이게 만든다.",
+   "why": "팀이 꼽은 세 번째 목표이고[1], 같은 팀 시니어 공고에도 같은 일이 있습니다.[2] 로블록스는 크리에이터의 업데이트·배지·펫·아바타 변경을 공개 전에 검토하는데[7], 새 제품이 생길 때마다 이런 검사를 붙여야 하니 통합이 느리면 제품도 느려집니다.{추론}",
+   "actually": {
+    "items": [
+     "**한 번에 붙는 API·SDK** — '이 콘텐츠를 검사해 줘'·'신고 받아 줘'·'제재 결과 알려 줘'를 몇 줄로. {추론}",
+     "**설정으로 등록** — 새 콘텐츠 유형과 적용 정책을 코드 대신 설정 파일로 올리고, 검토 큐·기록은 플랫폼이 알아서 만든다.{추론}",
+     "**표준 길(paved path)** — 가장 많이 쓰는 방식을 기본값으로 만들고 셀프서비스로 쓰게 한다.[25]",
+     "**잴 것** — 팀이 붙이기 시작해 운영에 나가기까지 걸린 시간, 막힌 지점(문서·권한·승인). {추론}"
+    ]
+   },
+   "how_far": "최소선은 내부 API·라이브러리를 만들어 **다른 팀이 내 도움 없이 문서만 보고 붙인** 경험입니다.{추론} 수석이라면 그 시간을 재고 줄인 숫자까지 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    25
+   ],
+   "study": [
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with Trust & Safety ML, User Safety, Safety Operations, and product teams to translate platform needs into durable infrastructure",
+   "short": "ML·사용자 안전·운영(검토자)·제품 팀의 요구를 모아, 오래 버틸 공통 인프라로 옮긴다.",
+   "why": "플랫폼의 사용자가 여럿입니다. 운영 쪽은 전 세계 검토 인력이 쓰는 텍스트·음성 검토·라벨링 흐름을 안전 제품·엔지니어링과 같이 정하고 새 흐름을 운영에 올린다고 적었습니다.[30] 실시간 음성·텍스트 안전 팀은 GPU 용량·음성 인식·모델 배포를 ML 플랫폼 팀과 같이 다룹니다.[3] 안전 데이터 인프라 팀은 스크린샷·채팅·음성을 한곳에 모아 자동 탐지와 사람 조사가 같이 쓰게 만듭니다.[4]",
+   "actually": {
+    "items": [
+     "**ML 팀** — 새 모델을 흐름에 끼우고, 점수를 받고, 사람 판정을 라벨로 돌려준다.[5]",
+     "**운영(검토자)** — 검토 큐, 사건 화면, 표준 절차(SOP), 협력사 인력의 처리량.[30]",
+     "**사용자 안전** — 제재·통지·이의 제기 흐름.[5]",
+     "**제품 팀** — 공개 전 검토와 신고 버튼을 자기 기능에 붙이기.[7]",
+     "팀마다 따로 만들던 것 중 **겹치는 부분을 뽑아 플랫폼 기능으로** 올리는 것이 이 자리의 몫이다.{추론}"
+    ]
+   },
+   "how_far": "요구를 받아 그대로 만드는 게 아니라, 한 팀만 쓰는 것과 여러 팀이 쓸 것을 가르고 '지금 안 한다'를 설득하는 일까지입니다.{추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    7,
+    30
+   ],
+   "study": [
+    "rbx-ai-mod",
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define backend standards and patterns across the team; raise the technical bar through code review, architecture guidance, and mentorship",
+   "short": "팀의 백엔드 표준(API 모양·오류·관측·테스트)을 정하고, 리뷰·설계 조언·멘토링으로 수준을 올린다.",
+   "why": "다른 안전 팀이 이 팀의 시스템 위에 만드므로[1], 서비스마다 API·오류 처리·지표 모양이 다르면 쓰는 쪽이 매번 새로 배워야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**표준 문서** — API 이름·버전 규칙, 재시도·시간 초과 기본값, 로그·지표·추적 필드, 테스트 최소선. {추론}",
+     "**공통 라이브러리·템플릿** — 표준을 글이 아니라 새 서비스 뼈대에 넣어 둔다.[25]",
+     "**코드 리뷰 기준** — 완벽하지 않아도 코드 건강을 분명히 낫게 하면 승인한다는 구글 지침이 흔히 쓰는 기준이다.[26]",
+     "**멘토링** — 설계 문서를 같이 쓰고, 어려운 리뷰를 맡기고, 장애 회고를 이끈다.[27]"
+    ]
+   },
+   "how_far": "규칙을 많이 만드는 것보다 **팀이 실제로 따르게 하는 것**이 기준입니다 — 따르기 쉬운 기본값으로 만드는 쪽이 오래갑니다.{추론}",
+   "refs": [
+    1,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "google-review",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and resolve performance bottlenecks across networking, data, and compute — at scale",
+   "short": "네트워크·데이터·계산 중 어디서 느려지는지 숫자로 찾아 고친다 — 큰 규모에서.",
+   "why": "안전 판정은 사용자 화면 바로 뒤에 있습니다 — 텍스트 필터는 밀리초 안에 막고, 음성은 15초 안에 판정합니다.[5] 회사 인프라 글은 최고 시간대 텍스트 필터 초당 약 25만 요청과, 장애가 번지지 않게 하는 서킷 브레이커를 소개했습니다.[11]",
+   "actually": {
+    "items": [
+     "**꼬리 지연** — 한 요청이 내부 서비스 여러 개를 부르면 그중 하나만 느려도 전체가 느려진다(아래 예시). 요청 복제·마감 시간으로 줄인다.[19]",
+     "**데이터** — 한 키에 쓰기가 몰리는 뜨거운 파티션, 큰 파티션, 잘못 고른 키.[17][18]",
+     "**계산** — Go 서비스는 pprof 로 CPU·메모리·고루틴을 찍어 본다.[28] GPU 쪽은 토큰화 같은 앞뒤 처리가 병목일 수 있다.[5]",
+     "**네트워크** — 호출 횟수(N+1), 직렬화 크기, 지역 간 왕복. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "부르는 서비스가 많을수록 느린 꼬리가 잦아진다",
+     "body": "내부 호출 하나가 1% 확률로 느리다고 할 때, N 개를 다 기다리면 전체가 느릴 확률과, 초당 50만 요청이 40ms 씩 머물 때 동시에 처리 중인 요청 수입니다(직접 돌린 출력).[19]",
+     "lang": "python",
+     "code": "for n in (1, 10, 50, 100):            # 내부 호출 N 개 중 하나라도 p99 보다 느릴 확률\n    print(f\"N={n:>3}: {1 - 0.99 ** n:.0%}\")\nprint(\"동시 처리 중:\", 500_000 * 0.040, \"건 (초당 50만, 40ms)\")   # 리틀의 법칙\n\n# N=  1: 1%\n# N= 10: 10%\n# N= 50: 39%\n# N=100: 63%\n# 동시 처리 중: 20000.0 건 (초당 50만, 40ms)"
+    }
+   ],
+   "how_far": "최소선은 '느리다'를 p50·p99 와 프로파일로 쪼개 원인을 한 곳으로 좁히고, 고친 뒤 숫자로 확인한 경험입니다.{추론}",
+   "refs": [
+    5,
+    11,
+    17,
+    18,
+    19,
+    28
+   ],
+   "study": [
+    "tail-at-scale",
+    "go-diag",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience building large-scale backend/distributed systems and shipping high-quality systems to production. Strong preference for candidates who have experience with building developer platforms.",
+   "short": "큰 규모 백엔드·분산 시스템을 10년 넘게 만들어 운영에 낸 경력. 개발자 플랫폼 경험이면 크게 우대.",
+   "why": "같은 팀 시니어 자리는 5년 이상과 '개발자 플랫폼을 만들어 봤거나 관심'을 요구합니다.[2] 수석은 연차가 두 배이고, 플랫폼 경험이 '강한 선호'로 올라갑니다.[1] 이 팀의 고객이 다른 엔지니어 팀이기 때문입니다.[1]",
+   "how_far": "'개발자 플랫폼'은 다른 팀이 셀프서비스로 쓰는 내부 제품 — 배포·관측·데이터·인증 같은 공통 기반 — 을 만든 경험을 말합니다.[25] 연차보다 **규모와 결과(사용 팀 수·통합 시간·장애 감소)를 숫자로** 보이는 쪽이 설득력이 있습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    25
+   ],
+   "study": [
+    "cncf-platforms",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years acting as a tech lead: setting direction, driving execution, and growing engineers at multiple levels",
+   "short": "테크 리드로 4년 넘게 방향을 정하고, 실행을 끌고, 여러 연차의 엔지니어를 키워 본 경력.",
+   "why": "업무 첫 줄이 '손 대는 테크 리드'입니다.[1] 직함이 아니라 하는 일 — 방향·실행·사람 키우기 — 을 4년 해 봤는지를 봅니다.[27]",
+   "how_far": "'여러 연차'는 신입에게는 일을 잘게 나눠 주고, 시니어에게는 설계 결정을 넘겨 본 경험입니다.{추론} 면접에서는 내가 내린 기술 결정 하나와 그 결과, 키운 사람 하나의 변화를 구체적으로 묻기 쉽습니다.{추론}",
+   "refs": [
+    1,
+    27
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep proficiency in Go or a similar compiled language (Go strongly preferred). Experience with CQRS & Event Sourcing is a plus",
+   "short": "Go(또는 비슷한 컴파일 언어)를 깊게. 쓰기·읽기 모델을 나누는 CQRS, 일어난 일을 쌓는 이벤트 소싱을 알면 좋다.",
+   "why": "같은 팀 시니어 공고도 Go 를 '강하게 선호'하고 CQRS·이벤트 소싱·Cassandra·DynamoDB 를 같이 적었습니다.[2] 제재는 신고 → 자동 처리 → 이의 → 사람 검토처럼 **바뀐 순서 자체가 기록**이어야 해서, 상태만 덮어쓰는 것보다 이벤트를 쌓는 방식이 감사에 맞습니다.[15]{추론}",
+   "level": {
+    "basic": "Go 문법·고루틴·채널·context 로 시간 초과·취소 전달 · 오류 값 다루기",
+    "work": "동시성 버그(경쟁·교착) 찾기 · pprof 로 프로파일 · 인터페이스로 테스트 쉽게 짜기",
+    "team": "이벤트 저장소 설계(순서·버전 충돌) · 읽기 모델(프로젝션) 다시 만들기 · 이벤트 스키마 바꾸기"
+   },
+   "actually": {
+    "items": [
+     "**CQRS** — 쓰는 모델(명령)과 읽는 모델(조회)을 따로 둔다. 쓰기는 규칙 검사에, 읽기는 검토 화면·대시보드에 맞춘 모양으로.[14]",
+     "**이벤트 소싱** — 상태를 저장하지 않고 '무슨 일이 있었나'를 차례로 쌓고, 상태는 그것을 접어서 만든다. 아무 시점의 상태로 되돌려 볼 수 있다.[15]",
+     "**버전 충돌** — 두 검토자가 같은 사건을 동시에 처리하면, 기대한 버전이 아닌 쪽을 거절한다(낙관적 동시성).[16]",
+     "**대가** — 읽기 모델은 잠깐 늦을 수 있고, 이벤트 모양을 바꾸기 어렵다. 단순한 곳에는 쓰지 말라는 경고가 원전에 있다.[14][16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "제재 사건을 이벤트로 쌓고, 시점별 상태를 다시 만들기",
+     "body": "자동 삭제 → 이의 → 사람이 복구한 사건입니다. v2 시점에는 안 보였고 지금은 보입니다. 같은 버전에 두 번째 검토자가 쓰려 하면 거절합니다(가상 데이터, 직접 돌린 출력 — 이 환경에 Go 가 없어 파이썬으로 같은 꼴을 보였습니다).",
+     "lang": "python",
+     "code": "events = [\n    {\"v\": 1, \"type\": \"Reported\", \"by\": \"user:42\"},\n    {\"v\": 2, \"type\": \"AutoActioned\", \"action\": \"remove\", \"model\": \"asset-clf@v7\"},\n    {\"v\": 3, \"type\": \"Appealed\", \"by\": \"creator:7\"},\n    {\"v\": 4, \"type\": \"HumanReviewed\", \"action\": \"restore\", \"by\": \"mod:3\"},\n]\ndef fold(evts):                      # 상태 = 이벤트를 처음부터 접은 것\n    st = {\"status\": \"open\", \"visible\": True, \"history\": []}\n    for e in evts:\n        if e[\"type\"] in (\"AutoActioned\", \"HumanReviewed\"):\n            st[\"visible\"] = e[\"action\"] != \"remove\"\n            st[\"status\"] = \"decided\"\n        elif e[\"type\"] == \"Appealed\":\n            st[\"status\"] = \"appealed\"\n        st[\"history\"].append(e[\"type\"])\n    return st\nprint(\"지금 상태:\", fold(events))\nprint(\"v2 시점 상태:\", fold(events[:2]))\n\nclass Conflict(Exception): pass\ndef append(stream, event, expected_version):   # 기대한 버전이 아니면 거절(낙관적 동시성)\n    if stream[-1][\"v\"] != expected_version:\n        raise Conflict(f\"expected v{expected_version}, now v{stream[-1]['v']}\")\n    stream.append({**event, \"v\": expected_version + 1})\n\nappend(events, {\"type\": \"HumanReviewed\", \"action\": \"remove\", \"by\": \"mod:9\"}, 4)\ntry:\n    append(events, {\"type\": \"HumanReviewed\", \"action\": \"restore\", \"by\": \"mod:5\"}, 4)\nexcept Conflict as e:\n    print(\"두 번째 검토자 거절:\", e)\n\n# 지금 상태: {'status': 'decided', 'visible': True, 'history': ['Reported', 'AutoActioned', 'Appealed', 'HumanReviewed']}\n# v2 시점 상태: {'status': 'decided', 'visible': False, 'history': ['Reported', 'AutoActioned']}\n# 두 번째 검토자 거절: expected v4, now v5"
+    }
+   ],
+   "how_far": "Go 를 '깊게'는 문법이 아니라 **동시성·메모리·성능을 운영에서 다뤄 본 것**입니다.{추론} Go 다운 꼴의 기준은 공식 문서 Effective Go 입니다.[29] CQRS·이벤트 소싱은 '있으면 좋다'라 몰라도 지원할 수 있지만, 언제 쓰고 언제 안 쓰나를 설명할 수 있으면 유리합니다.[2]{추론}",
+   "refs": [
+    2,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "learning-go",
+    "effective-go",
+    "fowler-es",
+    "ms-es"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with NoSQL databases at scale (DynamoDB, Cassandra, or similar)",
+   "short": "DynamoDB·Cassandra 같은 NoSQL 을 큰 규모로 써 본 경험 — 키 설계가 성능의 거의 전부라서.",
+   "why": "같은 팀 시니어 공고에도 Cassandra·DynamoDB 가 있고[2], 안전 데이터 인프라 팀도 비관계형 저장소와 큰 규모 시스템 경험을 요구합니다.[4] 이벤트를 쌓는 저장소는 쓰기가 많고 키로 읽는 일이 대부분이라 이런 DB 와 잘 맞습니다.{추론}",
+   "actually": {
+    "items": [
+     "**쿼리부터 설계** — Cassandra 는 표를 먼저 정하지 않고, 읽을 쿼리마다 표를 만든다(같은 데이터를 여러 모양으로 중복 저장).[18]",
+     "**파티션 키** — DynamoDB 는 파티션 하나가 낼 수 있는 읽기·쓰기에 한도가 있어, 한 키에 몰리면 전체가 남아도 그 키가 막힌다.[17]",
+     "**쓰기 나누기** — 뜨거운 키 뒤에 조각 번호를 붙여 흩는다(아래 예시).[17]",
+     "**조건부 쓰기** — '버전이 4일 때만 써라'로 이벤트 순서를 지킨다(위 Go 줄의 버전 충돌).[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "인기 게임 하나에 신고가 몰릴 때",
+     "body": "쓰기 1만 건 중 9,000건이 한 키에 몰린 상태에서, 그 키 뒤에 0~9 조각 번호를 붙이면 가장 뜨거운 키가 9,000 → 945 로 줄어듭니다. 읽을 때는 조각 10개를 모아야 하는 대가가 있습니다(가상 데이터, 직접 돌린 출력).[17]",
+     "lang": "python",
+     "code": "import collections, random\nrandom.seed(1)\nwrites = [\"exp:popular\"] * 9000 + [f\"exp:{random.randint(1, 500)}\" for _ in range(1000)]\ndef hottest(keys):\n    return collections.Counter(keys).most_common(1)[0]\nprint(\"나누기 전 가장 뜨거운 키:\", hottest(writes))\nsharded = [k + f\"#{random.randint(0, 9)}\" if k == \"exp:popular\" else k for k in writes]\nprint(\"10조각 뒤 가장 뜨거운 키:\", hottest(sharded))\n\n# 나누기 전 가장 뜨거운 키: ('exp:popular', 9000)\n# 10조각 뒤 가장 뜨거운 키: ('exp:popular#6', 945)"
+    }
+   ],
+   "how_far": "최소선은 읽을 쿼리에서 키를 거꾸로 설계하고, 뜨거운 파티션을 지표로 찾아 고쳐 본 경험입니다.{추론}",
+   "refs": [
+    2,
+    4,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "dynamodb-book",
+    "aws-ddb-pk",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with or strong interest in AI/ML platform integration — pipelines, agentic workflows, HITL workflows or similar",
+   "short": "모델·에이전트를 플랫폼에 붙여 본 경험이나 강한 관심. 특히 사람이 중간에 확인하는 흐름(HITL).",
+   "why": "업무 셋째 줄(AI 우선 전환)을 할 수 있느냐는 요건입니다.[1] 회사 안전 흐름은 모델이 먼저 걸러 내고 사람이 확인·이의 처리를 하며 그 결과가 다시 학습으로 돌아가는 구조입니다.[5][8] 이것이 HITL(human-in-the-loop, 사람이 고리 안에 있는 흐름)입니다.",
+   "actually": {
+    "items": [
+     "**파이프라인** — 콘텐츠가 들어오면 여러 모델을 차례로·나란히 부르고 결과를 합친다.[5]",
+     "**사람 기다리기** — 검토자가 몇 시간 뒤에 답해도 흐름이 그 자리에서 이어져야 한다. Temporal 같은 '오래 가는 작업' 엔진은 신호(signal)로 사람의 답을 받아 이어 간다.[21]",
+     "**에이전트** — 정해진 순서의 흐름과, 모델이 다음 단계를 고르는 에이전트를 언제 나눌지가 설계 질문이다.[22]",
+     "**라벨 되돌리기** — 사람 판정·뒤집힌 이의를 학습 자료로 모은다.[5][9]"
+    ]
+   },
+   "how_far": "'강한 관심'도 받아 주는 요건이라 ML 을 직접 만든 경험은 필요 없습니다.[1] 모델을 하나의 느리고 가끔 틀리는 외부 서비스로 보고 **시간 초과·대체·기록·사람 확인**을 설계할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    9,
+    21,
+    22
+   ],
+   "study": [
+    "temporal-docs",
+    "effective-agents",
+    "rbx-sentinel"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "BA/BS in Computer Science, Engineering, or a related technical field — or equivalent experience",
+   "short": "컴퓨터공학 등 학사 — 또는 그에 맞먹는 경력이면 된다.",
+   "why": "'또는 그에 맞먹는 경력'이 붙어 있어 학위가 없어도 지원할 수 있습니다.[1] 10년 이상 경력 요건이 앞에 있으니 실제로는 경력이 학위를 대신합니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A hands-on technical leader. You can zoom out to own the architecture and zoom in to write the hard code. You don't choose between leading and building — you do both.",
+   "short": "멀리서 전체 구조를 책임지고, 가까이서 어려운 코드를 직접 짜는 사람 — 둘 중 하나가 아니라 둘 다.",
+   "why": "업무 첫 줄 '코드 가까이에 머문다'와 같은 말입니다.[1] 회사 밖 정리에서도 테크 리드는 설계와 구현 사이를 오가는 자리로 그려집니다.[27]",
+   "how_far": "면접에서는 '최근에 직접 짠 가장 어려운 코드'와 '그 위의 구조 결정'을 둘 다 묻기 쉽습니다.{추론}",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A platform thinker. You design for reuse, velocity, and reliability. You understand that your customers are other engineering teams, and you build with them in mind.",
+   "short": "다시 쓰기 좋고 빠르고 믿을 수 있게 설계하는 사람 — 고객이 다른 엔지니어 팀임을 아는 사람.",
+   "why": "이 팀은 다른 안전 팀이 그 위에 만드는 플랫폼이고[1], 통합 시간을 몇 달에서 몇 시간으로 줄이는 게 목표입니다.[1] 플랫폼을 내부 제품처럼 다루라는 것이 공개 백서의 핵심입니다.[25]",
+   "how_far": "기능 목록보다 **쓰는 팀이 겪는 불편**(문서·권한·느린 승인)을 먼저 재는 습관이 기준입니다.{추론}",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Comfortable with ambiguity. You thrive on open-ended, gnarly problems. You can break them down, build alignment, and drive them to resolution — without waiting for perfect requirements.",
+   "short": "요구가 덜 정해진 지저분한 문제를 쪼개고, 합의를 만들고, 끝까지 가져가는 사람.",
+   "why": "AI 우선 전환처럼 정답이 정해지지 않은 일이 업무에 들어 있습니다.[1] 안전 위협도 계속 바뀌어, 요구가 다 정해지기를 기다리면 늦습니다.[9]{추론}",
+   "how_far": "'모호한 문제를 어떻게 쪼갰나'를 한 사례로 처음·중간·끝까지 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A team-player & multiplier. You are collaborative & strive to make everyone around you better — through rigorous code & architecture reviews, clear technical communication, and a genuine investment in the growth of the people you work with.",
+   "short": "꼼꼼한 리뷰·분명한 기술 소통·사람 키우기로 주변을 더 낫게 만드는 사람.",
+   "why": "업무의 표준·리뷰·멘토링 줄과 같은 요구입니다.[1] 수석의 성과는 혼자 낸 코드보다 팀 전체가 나아진 정도로 보는 경우가 많습니다.[27]",
+   "how_far": "내 리뷰로 바뀐 팀 습관, 내가 키운 사람이 맡게 된 일처럼 **남에게 남은 결과**로 말합니다.{추론}",
+   "refs": [
+    1,
+    27
+   ],
+   "study": [
+    "google-review",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(시작 기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    12
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "다른 팀이 쓰는 내부 플랫폼을 만들어 통합 시간을 줄여 본 사람[1][25]",
+   "Go 로 큰 트래픽 서비스를 운영하고 병목을 숫자로 잡아 본 사람[1]",
+   "'왜 이렇게 판정됐나'를 끝까지 추적할 수 있는 기록을 설계하는 게 즐거운 사람[1][24]",
+   "아이들이 많은 플랫폼의 안전이라는 일의 의미를 중요하게 보는 사람[6]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "10년 이상 경력과 4년 이상 테크 리드 경력을 요구하는 수석 자리다[1]",
+   "안전 시스템은 틀리면 아이 안전·법적 책임으로 이어져, 속도보다 검증·기록이 앞선다[5][24]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "트래픽이 10배가 되는데 예산은 두 배만 준다면 무엇부터 보겠어요?",
+   "a": "요청당 비용 분해, 중복 판정 건너뛰기, 싼 판정 먼저, 과부하 때 중요도별 거절 — 업무②.[5][20]"
+  },
+  {
+   "q": "모델이 자동으로 내린 제재에 반년 뒤 이의가 들어왔습니다. 무엇을 꺼내 보여 주나요?",
+   "a": "이벤트로 쌓은 사건 기록 — 모델 버전·점수·정책 버전·사람 검토.[15][24]"
+  },
+  {
+   "q": "두 검토자가 같은 사건을 동시에 처리하면 어떻게 되나요?",
+   "a": "기대 버전 조건부 쓰기로 한쪽을 거절 — 낙관적 동시성.[16][17]"
+  },
+  {
+   "q": "인기 게임 하나에 신고가 몰려 DB 가 느려졌습니다.",
+   "a": "뜨거운 파티션 — 키 나누기와 읽을 때 모으는 대가.[17]"
+  },
+  {
+   "q": "에이전트에게 제재 권한을 준다면 어디까지 주겠어요?",
+   "a": "되돌릴 수 없는 일은 사람 승인, 도구 권한 최소, 고위험 분류는 늘 사람.[6][22][23]"
+  },
+  {
+   "q": "다른 팀이 안전 기능을 붙이는 데 몇 달 걸립니다. 어떻게 몇 시간으로 줄이겠어요?",
+   "a": "막힌 지점부터 재고, 표준 길·설정 등록·셀프서비스.[1][25]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer (Safety Foundation)",
+   "url": "https://careers.roblox.com/jobs/8017415",
+   "kind": "posting",
+   "date": "2026-06-23 게시 · 2026-12-01 수정",
+   "note": "팀 소개·업무·요건 — 기본급 범위는 그린하우스 공개 API 의 같은 공고"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Careers · Senior Software Engineer, Safety Foundation",
+   "url": "https://careers.roblox.com/jobs/8036690",
+   "kind": "posting",
+   "date": "2026-10-14 게시",
+   "note": "같은 팀 — 매니저에게 보고, Go·CQRS·이벤트 소싱·Cassandra·DynamoDB, 기본급 $196,750~$243,290"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Careers · Principal Backend Engineer, Real-Time Safety Systems",
+   "url": "https://careers.roblox.com/jobs/8386818",
+   "kind": "posting",
+   "date": "2026-12-07 게시",
+   "note": "Communication Safety — 실시간 텍스트·음성 안전, GPU·음성 인식·모델 배포, 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Careers · Senior Software Engineer - Data Infrastructure Safety",
+   "url": "https://careers.roblox.com/jobs/8287516",
+   "kind": "posting",
+   "date": "2026-11-19 게시",
+   "note": "스크린샷·채팅·음성을 모으는 실시간 다중 모델 저장소, Rust 중심"
+  },
+  {
+   "n": 5,
+   "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+   "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+   "kind": "company",
+   "date": "2025-07-09",
+   "note": "Naren Koneru(안전 엔지니어링 VP) — 하루 채팅 61억·음성 110만 시간, 텍스트 필터 75만+ rps, PII 필터 37만 rps·4배, AI/사람 나눔, 라벨러 일치율 80%"
+  },
+  {
+   "n": 6,
+   "title": "Scaling Safety and Civility on Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/04/scaling-safety-civility-roblox",
+   "kind": "company",
+   "date": "2024-04-04",
+   "note": "Matt Kaufman(최고안전책임자) — 고위험은 늘 사람, 이의는 사람이 검토"
+  },
+  {
+   "n": 7,
+   "title": "Safety Snapshot: March",
+   "url": "https://about.roblox.com/newsroom/2026/03/safety-snapshot-march",
+   "kind": "company",
+   "date": "2026-03-26",
+   "note": "장면 단위 다중 모달 판정 — 하루 약 5,000 서버 종료, 플레이 시간 100% 목표, 공개 전 검토"
+  },
+  {
+   "n": 8,
+   "title": "Open-Sourcing Roblox Sentinel: Our Approach to Preemptive Risk Detection",
+   "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+   "kind": "company",
+   "date": "2025-08-07",
+   "note": "1분 스냅숏·대조 학습 임베딩·두 색인(위반 예 13,000개)·분석가 검토 되먹임"
+  },
+  {
+   "n": 9,
+   "title": "Roblox open-source safety models (ROOST)",
+   "url": "https://about.roblox.com/newsroom/2026/08/roblox-open-source-safety-models-roost",
+   "kind": "company",
+   "date": "2026-08-19",
+   "note": "Sentinel v2(탐지의 약 70%), PII 분류기 v2, 음성 안전 v3"
+  },
+  {
+   "n": 10,
+   "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+   "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+   "kind": "company",
+   "date": "2026-09-04",
+   "note": "초당 3억 메시지, 검토(moderation) 파이프라인 포함, 사용 사례별 묶음"
+  },
+  {
+   "n": 11,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "텍스트 필터 최고 초당 약 25만 요청·서킷 브레이커"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "미국 직무 기준"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 14,
+   "title": "Martin Fowler · CQRS",
+   "url": "https://martinfowler.com/bliki/CQRS.html",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Martin Fowler · Event Sourcing",
+   "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Microsoft Azure Architecture Center · Event Sourcing pattern",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+   "kind": "reference",
+   "note": "버전 충돌·프로젝션·쓰지 말아야 할 때"
+  },
+  {
+   "n": 17,
+   "title": "Amazon DynamoDB Developer Guide · Best practices for designing and using partition keys effectively",
+   "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Apache Cassandra Docs · Data Modeling",
+   "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html",
+   "kind": "reference",
+   "note": "쿼리 중심 설계"
+  },
+  {
+   "n": 19,
+   "title": "Dean & Barroso · The Tail at Scale (CACM 2013)",
+   "url": "https://research.google/pubs/the-tail-at-scale/",
+   "kind": "reference",
+   "date": "2013"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Temporal Docs · Workflows",
+   "url": "https://docs.temporal.io/workflows",
+   "kind": "reference",
+   "note": "오래 가는 작업·신호로 사람 답 받기"
+  },
+  {
+   "n": 22,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12"
+  },
+  {
+   "n": 23,
+   "title": "OWASP Top 10 for LLM Applications",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference",
+   "note": "과도한 권한(Excessive Agency)"
+  },
+  {
+   "n": 24,
+   "title": "EU 규정 2022/2065 · 디지털서비스법(DSA)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2022/2065/oj",
+   "kind": "reference",
+   "note": "제17조 제재 이유 통지·제20조 이의 처리"
+  },
+  {
+   "n": 25,
+   "title": "CNCF TAG App Delivery · Platforms White Paper",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "kind": "reference",
+   "note": "셀프서비스 플랫폼·표준 길"
+  },
+  {
+   "n": 26,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "테크 리드 유형"
+  },
+  {
+   "n": 28,
+   "title": "Go Docs · Diagnostics",
+   "url": "https://go.dev/doc/diagnostics",
+   "kind": "reference",
+   "note": "pprof·추적"
+  },
+  {
+   "n": 29,
+   "title": "Effective Go",
+   "url": "https://go.dev/doc/effective_go",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Roblox Careers · Senior Product Support Manager, Communication Safety",
+   "url": "https://careers.roblox.com/jobs/8411922",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "운영 쪽 — 전 세계 검토 인력의 텍스트·음성 검토·라벨링 흐름, 협력사(BPO)"
+  }
+ ],
+ "caveat": "Safety Foundation 팀 자체의 기술 발표나 글은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 안전 글(AI 판정 규모·Sentinel·장면 단위 판정·오픈소스 모델)과 Kafka·인프라 글, 같은 조직 공고 넷으로 이 팀이 받치는 일을 보였고, 플랫폼 내부 구조(저장소·이벤트 모양·통합 방식)는 공개되지 않아 CQRS·이벤트 소싱·DynamoDB·Cassandra 공식 문서로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 공고 본문의 '100+ daily monthly active users'는 단위가 빠진 문구로 보이며, 같은 팀 시니어 공고는 '1억 명 넘는 일일 사용자'라고 적었습니다.[2] 회사 숫자는 글마다 시점이 다릅니다(텍스트 필터 2025-06 최고 약 25만 rps[11], 2025-07 75만+ rps[5]). 코드 예시는 이 환경에 Go 가 없어 파이썬으로 같은 꼴을 보였고, 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "rbx-ai-mod",
+   "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+   "by": "Roblox · Naren Koneru · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+   "why": "이 팀 플랫폼 위를 지나는 판정의 규모·AI 와 사람의 나눔·되먹임 고리. 지원 전에 먼저 읽을 글."
+  },
+  {
+   "id": "rbx-sentinel",
+   "title": "Open-Sourcing Roblox Sentinel",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+   "why": "모델 판정 → 분석가 검토 → 예시로 되돌리기의 실제 흐름. AI 우선·HITL 줄의 회사 사례."
+  },
+  {
+   "id": "rbx-kafka",
+   "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+   "by": "Roblox · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+   "why": "같은 회사 플랫폼 팀이 사용 사례별 묶음·비용·장애 대비로 규모를 키운 방식 — 10배 줄의 참고."
+  },
+  {
+   "id": "learning-go",
+   "title": "러닝 Go",
+   "by": "존 보드너 · 윤대석 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/reoning-go/9791162245309/",
+   "why": "다른 언어를 아는 개발자용 Go 책. 동시성·오류·인터페이스를 Go 답게 쓰는 법 — Go 요건."
+  },
+  {
+   "id": "effective-go",
+   "title": "Effective Go",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://go.dev/doc/effective_go",
+   "why": "고루틴·채널·인터페이스의 기본 꼴. 팀 표준을 정할 때 기준이 되는 문서."
+  },
+  {
+   "id": "go-diag",
+   "title": "Go Diagnostics (pprof·trace)",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://go.dev/doc/diagnostics",
+   "why": "CPU·메모리·고루틴 병목을 찍는 도구 — 성능 병목 줄."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·파티션·이벤트 로그·스트림 처리 — 10배 규모와 NoSQL·이벤트 소싱 줄의 원리."
+  },
+  {
+   "id": "fowler-es",
+   "title": "Event Sourcing · CQRS",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+   "why": "두 패턴의 원전. 무엇이고 언제 쓰지 말아야 하는지 — 우대 'CQRS & Event Sourcing'."
+  },
+  {
+   "id": "ms-es",
+   "title": "Event Sourcing pattern",
+   "by": "Microsoft Azure Architecture Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+   "why": "버전 충돌·프로젝션 다시 만들기·스냅숏 등 구현할 때 부딪히는 문제를 정리했다."
+  },
+  {
+   "id": "dynamodb-book",
+   "title": "The DynamoDB Book",
+   "by": "Alex DeBrie · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.dynamodbbook.com/",
+   "why": "쿼리에서 키를 거꾸로 설계하는 법, 한 표에 여러 엔터티 넣기 — NoSQL 요건."
+  },
+  {
+   "id": "aws-ddb-pk",
+   "title": "Best practices for designing and using partition keys effectively",
+   "by": "Amazon DynamoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html",
+   "why": "뜨거운 파티션과 쓰기 나누기(샤딩) — 예시의 원리."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (구글 SRE 책)",
+   "by": "Google · 웹 무료(한국어판: 사이트 신뢰성 엔지니어링 · 제이펍 · 2018)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "과부하 다루기·연쇄 장애·SLO — 10배 트래픽과 성능 줄의 기본."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/the-tail-at-scale/",
+   "why": "여러 서비스를 부를 때 꼬리 지연이 커지는 이유와 줄이는 기법."
+  },
+  {
+   "id": "temporal-docs",
+   "title": "Temporal Docs · Workflows",
+   "by": "Temporal",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.temporal.io/workflows",
+   "why": "사람 답을 몇 시간 기다려도 이어지는 오래 가는 작업 — HITL 흐름 설계의 한 방식."
+  },
+  {
+   "id": "effective-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "정해진 흐름과 에이전트를 언제 나누나 — 에이전트 흐름 설계의 기준."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "why": "프롬프트 주입·과도한 권한 등 — '보안을 양보하지 않는 AI 흐름'에서 막을 것 목록."
+  },
+  {
+   "id": "cncf-platforms",
+   "title": "Platforms White Paper",
+   "by": "CNCF TAG App Delivery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "why": "플랫폼을 내부 제품으로 — 셀프서비스·표준 길. 개발자 경험 층 줄."
+  },
+  {
+   "id": "google-review",
+   "title": "Code Review Developer Guide",
+   "by": "Google Engineering Practices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "무엇을 보고 언제 승인하나 — 리뷰로 기준을 올리는 줄."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "관리자가 아니면서 방향·실행·사람 키우기를 맡는 테크 리드가 실제로 하는 일."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀이 받치는 판정 이해하기",
+   "time": "1주",
+   "goal": "로블록스 안전 판정의 규모·AI 와 사람의 나눔·되먹임을 그림 한 장으로 설명할 수 있다.",
+   "resources": [
+    "rbx-ai-mod",
+    "rbx-sentinel",
+    "rbx-kafka"
+   ],
+   "task": "회사 글 셋을 읽고 '콘텐츠가 올라와서 제재·이의·재학습까지' 흐름도를 그린 뒤, 단계마다 이 팀이 맡을 시스템을 적는다."
+  },
+  {
+   "title": "Go 로 판정 서비스 짜기",
+   "time": "2~4주",
+   "goal": "시간 초과·취소·동시성을 지키는 Go 서비스를 짜고 프로파일로 병목을 찾는다.",
+   "resources": [
+    "learning-go",
+    "effective-go",
+    "go-diag"
+   ],
+   "task": "가상 텍스트를 받아 규칙 판정 → 가짜 모델 호출(지연·실패 섞기)을 하는 Go HTTP 서비스를 만들고, 부하를 걸어 p99 와 pprof 를 찍어 한 곳을 고친다."
+  },
+  {
+   "title": "이벤트로 사건 기록하기",
+   "time": "2~3주",
+   "goal": "제재 사건을 이벤트로 쌓고 읽기 모델을 따로 만들며 버전 충돌을 막는다.",
+   "resources": [
+    "fowler-es",
+    "ms-es",
+    "dynamodb-book",
+    "aws-ddb-pk"
+   ],
+   "task": "신고·자동 처리·이의·사람 검토 이벤트를 DynamoDB Local 이나 SQLite 에 조건부 쓰기로 쌓고, 검토 큐 프로젝션을 다시 만들어 본다. 같은 사건을 두 검토자가 동시에 처리하는 시험을 넣는다."
+  },
+  {
+   "title": "사람이 끼는 AI 흐름",
+   "time": "2주",
+   "goal": "모델 점수·위험 등급·사람 검토·감사 기록을 갖춘 흐름을 설계한다.",
+   "resources": [
+    "temporal-docs",
+    "effective-agents",
+    "owasp-llm"
+   ],
+   "task": "3단계 서비스에 '점수 높음 → 자동, 애매함·고위험 → 사람 큐(몇 시간 기다림) → 결과를 라벨로 저장' 흐름을 붙이고, 사건 하나의 판정 이유를 한 번에 꺼내는 조회를 만든다."
+  },
+  {
+   "title": "10배와 플랫폼 (선택)",
+   "time": "계속",
+   "goal": "10배 트래픽 계획과 다른 팀이 몇 시간 만에 붙는 플랫폼을 설계 문서로 쓴다.",
+   "resources": [
+    "ddia-ko",
+    "sre-book",
+    "tail-at-scale",
+    "cncf-platforms",
+    "staffeng",
+    "google-review"
+   ],
+   "task": "지금까지 만든 것을 기준으로 '10배에서 먼저 터지는 곳 셋과 고칠 순서', '새 팀이 붙는 절차' 설계 문서를 쓰고 다른 사람에게 리뷰를 받는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   },
+   {
+    "label": "같은 팀 Senior Software Engineer",
+    "value": "연 $196,750 ~ $243,290",
+    "basis": "공고 · 2026-12",
+    "peer": true,
+    "note": "Safety Foundation 시니어 자리의 시작 기본급.[2]"
+   },
+   {
+    "label": "Real-Time Safety Systems 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026-12",
+    "peer": true,
+    "note": "같은 Safety 조직의 다른 수석 백엔드 자리 — 같은 범위.[3]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][12] 미국 상장사 공시에는 한국식 '직원 평균 급여'가 없어 회사 평균 줄은 싣지 않았습니다.{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사 다른 풀이와 같은 근거). 지역·고용 형태에 따라 다르다.[12]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[12]",
+  "note": "주소는 2025 회계연도 10-K 표지[13], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
