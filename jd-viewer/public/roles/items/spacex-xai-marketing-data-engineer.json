@@ -1,0 +1,895 @@
+{
+  "id": "spacex-xai-marketing-data-engineer",
+  "company": "SpaceX",
+  "role": "마케팅 데이터 엔지니어",
+  "team": "SpaceXSI · 중앙 Data 팀(마케팅 담당 첫 자리)",
+  "jobs": [
+    "ats-greenhouse:spacex:8946048002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Grok·Grok Bot 등 AI 제품의 **유료 광고(10개 넘는 채널)가 실제로 얼마를 벌어 왔나**를 재는 층을 만들고 — 증분 실험·미디어 믹스 모델·광고사로 보내는 예상 LTV 신호 — 그 숫자로 다음 광고비가 어디로 갈지 정하게 돕습니다.[1]",
+    "env": "작은 중앙 Data 팀 안에서 **마케팅 전담 첫 사람**으로, 마케팅 리더와 바로 일합니다. 고객은 개인·소상공인·스타트업·기업까지, 매출 줄은 셀프 가입(PLG)과 영업 주도 두 갈래입니다.[1] 회사는 2026년 2월 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 입니다.[3]",
+    "oneline": "**광고비 한 푼이 진짜로 만든 매출을 가려내는 사람**. 숫자를 만드는 파이프라인과 그 숫자를 믿을지 따지는 실험을 같이 맡습니다. 경력 5년 이상."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build and own the measurement layer for performance marketing: economics and performance by channel, campaign, audience, geo, and creative, across both PLG and Sales-Led revenue lines",
+      "short": "광고비·가입·매출을 채널·캠페인·대상·지역·소재별로 한 표에 모아 '얼마 써서 얼마 벌었나'를 늘 보이게 하는 일.",
+      "why": "공고는 이 자리의 목적을 '다음 1달러를 어디에 쓸지 알려 주는 것'이라고 적었습니다.[1] 광고비는 광고사 화면마다, 가입은 제품 로그에, 기업 매출은 영업 관리(CRM)에 흩어져 있어서 이를 한 기준으로 묶는 층(measurement layer)이 먼저 있어야 어떤 결정도 할 수 있습니다. {추론} 매출 줄이 셀프 가입(PLG — 제품을 써 보고 스스로 결제)과 영업 주도(영업 담당이 계약)로 둘이라 같은 표에서 두 줄을 따로 셉니다.[1]",
+      "actually": {
+        "intro": "광고 측정 팀이 보통 만드는 표와 지표입니다. SpaceXSI 의 실제 표 구조는 공개되지 않았습니다. {추론}",
+        "items": [
+          "**비용 표** — 광고사 API 에서 날짜 × 채널 × 캠페인 × 광고 그룹 × 소재 × 지역별 지출·노출·클릭을 매일 받아 통화·시간대를 맞춘다.",
+          "**결과 표** — 가입·첫 결제·구독 유지(제품 로그)와 기업 계약(CRM)을 사용자·계정 단위로 쌓는다.",
+          "**잇기** — 사용자가 어느 채널에서 왔나(클릭 기록·자가 응답·프로모 코드)를 결과 표에 붙인다. 넷은 따로 둔다(업무 다섯째 줄).",
+          "**경제성 지표** — 가입당 비용(CPA), 유료 전환당 비용(CAC), 기간 매출 ÷ 광고비(ROAS), 회수 기간(payback), 예상 LTV ÷ CAC.",
+          "**두 매출 줄** — PLG 는 가입 → 결제 → 유지로, 영업 주도는 리드 → 영업 기회 → 계약으로 깔때기가 다르다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "채널별 유료 전환당 비용과 90일 ROAS (가상 데이터, SQLite)",
+          "body": "가입 600명을 세 채널에 흩고 결제자에게 90일 매출 $90 을 줬습니다. 가입 수로는 Meta 가 1등이지만 유료 전환당 비용은 Google 이 가장 낮습니다. 90일 ROAS 가 0.12~0.14 라는 건 90일 안에는 광고비의 14% 도 못 돌려받는다는 뜻이고, 그래서 업무 넷째 줄의 '예상 LTV' 가 필요해집니다.",
+          "lang": "python",
+          "code": "for r in c.execute('''\nselect s.channel, s.spend, count(*) signups, sum(plan='pro') paid,\n round(s.spend*1.0/sum(plan='pro'),1) cac_paid,\n round(sum(revenue_90d)/s.spend,2) roas_90d\nfrom spend s join signup u using(channel)\ngroup by s.channel order by roas_90d desc'''):\n    print(r)\n# ('google', 40000.0, 252, 61, 655.7, 0.14)\n# ('x', 10000.0, 60, 13, 769.2, 0.12)\n# ('meta', 50000.0, 288, 68, 735.3, 0.12)"
+        }
+      ],
+      "how_far": "어떤 지표로 예산을 판단할지는 마케팅 리더와 같이 정합니다.[1] 이 자리는 **매일 맞는 숫자가 같은 정의로 나오는 표**를 만들고 지키는 것까지 맡습니다 — 공고가 'Build and own' 이라고 쓴 이유입니다. 대시보드보다 정의(무엇을 가입·매출로 세나)를 먼저 굳히는 게 최소선입니다. {추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "growth-hacking",
+        "pg-window"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design incrementality tests (geo, audience, and conversion lift) with channel owners, and use the results to move budget and calibrate attribution, not just to fill a slide",
+      "short": "광고를 일부 지역·사람에게서 일부러 끄고 차이를 재서 '광고가 없었어도 왔을 사람'을 빼는 실험을 짜는 일.",
+      "why": "광고사 화면의 전환 수에는 광고가 없어도 가입했을 사람이 섞여 있습니다. 진짜 효과(증분)를 알려면 광고를 안 보여 준 대조군이 필요합니다.[10][9] 공고는 이 결과로 **예산을 옮기고 귀속(attribution) 숫자를 보정**하라고, 발표 자료용으로 끝내지 말라고 적었습니다.[1]",
+      "actually": {
+        "intro": "공고가 말한 세 가지 실험입니다.",
+        "items": [
+          "**전환 리프트(conversion lift)** — 광고사가 사람을 무작위로 실험군·대조군으로 나눠 대조군에는 광고를 안 보인다. Meta 는 두 비율의 합이 100 이어야 하고 시작한 뒤에는 비율을 못 바꾸며, 기능을 쓰려면 Meta 담당자를 거쳐야 한다.[10] Google Ads 도 사용자 단위 전환 리프트 설정이 있다.[11]",
+          "**지역 실험(geo)** — 사람 단위로 나눌 수 없을 때 지역(도시·주)을 묶어 일부에서만 광고를 끄거나 늘린다. Meta 의 GeoLift 는 합성 대조(synthetic control — 대조 지역들을 섞어 '광고 안 한 실험 지역'을 흉내 냄)로 효과를 재고, 시작 전에 어느 지역을 고를지와 검정력(효과를 잡아낼 확률)을 계산해 준다.[9] Google 도 지역 실험 틀 GeoX 를 공개했다.[20]",
+          "**대상 실험(audience)** — 특정 대상(예: 기존 무료 사용자 재타깃)을 무작위로 반 나눠 한쪽만 광고한다.",
+          "**결과 쓰기** — 증분 1건당 비용을 플랫폼이 주장한 비용과 견줘 '보정 계수'를 만들고, 다음 예산과 MMM(업무 셋째 줄)에 넣는다.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "지역 대조 실험 한 번 계산하기 (가상 숫자)",
+          "body": "실험 전 4주 동안 실험 지역은 대조 지역의 1.25배였습니다. 실험 기간 대조 지역이 3,300건이면 광고를 늘리지 않았을 때 실험 지역 기대치는 4,125건입니다. 실제 4,600건이니 증분은 475건(11.5%)입니다. 광고사는 같은 기간 1,500건을 자기 몫이라고 보고했다면 실제 증분은 그 32% 입니다 — 이 비율이 귀속 숫자를 보정하는 계수가 됩니다. 실제 분석은 오차 범위와 검정력까지 냅니다.[9]",
+          "lang": "python",
+          "code": "pre_t, pre_c = 4000, 3200      # 실험 전 4주\npost_t, post_c = 4600, 3300    # 실험 4주\nexpected = post_c * pre_t / pre_c\nlift = post_t - expected\nprint(f\"기대 {expected:.0f}  실제 {post_t}  증분 {lift:.0f}  증분율 {lift/expected:.1%}\")\nspend = 60000; platform_claimed = 1500\nprint(f\"증분 1건당 비용 ${spend/lift:.0f}  플랫폼 주장 대비 {lift/platform_claimed:.0%}\")\n# 기대 4125  실제 4600  증분 475  증분율 11.5%\n# 증분 1건당 비용 $126  플랫폼 주장 대비 32%"
+        }
+      ],
+      "how_far": "광고를 실제로 끄고 켜는 건 채널 담당자(channel owners)입니다.[1] 이 자리는 **실험 설계(지역·기간·크기)와 판독, 그 결과를 예산 결정에 연결**하는 것까지 맡습니다. 실험 기간에 얼마나 매출을 포기할지(대조군 비용)는 마케팅 리더가 정합니다. {추론}",
+      "refs": [
+        1,
+        5,
+        9,
+        10,
+        11,
+        20
+      ],
+      "study": [
+        "geolift",
+        "kohavi",
+        "causal-brave"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Stand up and maintain our media-mix model, and pair it with test results to answer the big allocation questions: which channels to scale, which to cut, and where we're hitting saturation",
+      "short": "주별 채널 지출과 매출로 회귀 모델(MMM)을 세워 어느 채널을 늘리고 줄일지, 어디서 효과가 포화되는지 답하는 일.",
+      "why": "실험은 한 번에 한 채널·한 기간만 답합니다. 10개 넘는 채널 전체를 한 번에 보려면 시계열로 '지출이 매출에 준 몫'을 나누는 미디어 믹스 모델(MMM)이 필요합니다.[1] Meta 의 공개 MMM 도구 Robyn 과 Google 의 Meridian 이 이 일을 하는 대표 오픈소스입니다.[5][8]",
+      "actually": {
+        "intro": "공개 MMM 도구들이 하는 계산입니다.",
+        "items": [
+          "**이월 효과(adstock)** — 이번 주 광고가 다음 주에도 남는다. Meridian 은 기하 감쇠·이항 두 가지 가중치를 두고 최대 지연 길이를 정한다.[7]",
+          "**포화(saturation)** — 지출을 늘릴수록 한 단위당 반응이 줄어든다. Meridian 은 Hill 곡선(반포화 지점과 기울기 두 숫자)으로 그리고, 관측한 지출 범위 밖으로 늘린 곡선은 조심해서 읽으라고 적었다.[7]",
+          "**적합** — Robyn 은 릿지 회귀(계수가 너무 커지지 않게 누르는 회귀)와 진화 알고리즘으로 감쇠·포화 값을 고른다.[5][6] Meridian 은 베이즈 모델이다.[8]",
+          "**실험으로 보정** — Robyn 은 무작위 실험·지역 실험 결과를 넣어 모델을 보정한다.[5] 공고의 'pair it with test results' 가 이것이다.[1]",
+          "**예산 배분** — 채널마다 '다음 1달러의 추가 반응(한계 ROAS)'을 비교해 같아지도록 옮긴다. Robyn 에 예산 배분기가 들어 있다.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "감쇠와 포화 곡선 — 지출을 두 배로 늘리면 (가상 값)",
+          "body": "감쇠율 0.5 면 한 주 100 의 광고가 다음 주 50, 그다음 25 로 남습니다. 반포화 지점 300·기울기 1.2 의 Hill 곡선에서 주 지출을 50k → 400k 로 늘리면 다음 1k 달러가 만드는 추가 반응이 3.49 → 0.48 로 7분의 1이 됩니다. '어디서 포화되나'는 이 한계 반응이 다른 채널보다 낮아지는 지점입니다.",
+          "lang": "python",
+          "code": "def adstock(x, decay):\n    out = np.zeros_like(x, dtype=float); carry = 0\n    for i, v in enumerate(x):\n        carry = v + decay * carry; out[i] = carry\n    return out\ndef hill(x, half, slope):\n    return x**slope / (x**slope + half**slope)\nprint(\"adstock\", np.round(adstock(np.array([100, 0, 0, 0, 0.]), 0.5), 1))\nbeta = 900\nfor s in [50, 100, 200, 400]:\n    a = s / (1 - 0.5)          # 같은 지출을 오래 유지한 상태\n    resp = beta * hill(a, 300, 1.2)\n    m = beta * (hill((s + 10) / (1 - 0.5), 300, 1.2) - hill(a, 300, 1.2)) / 10\n    print(f\"주 {s}k$ -> 반응 {resp:.0f}, 다음 1k$ 의 추가 반응 {m:.2f}\")\n# adstock [100.   50.   25.   12.5   6.2]\n# 주 50k$ -> 반응 190, 다음 1k$ 의 추가 반응 3.49\n# 주 100k$ -> 반응 343, 다음 1k$ 의 추가 반응 2.46\n# 주 200k$ -> 반응 527, 다음 1k$ 의 추가 반응 1.27\n# 주 400k$ -> 반응 688, 다음 1k$ 의 추가 반응 0.48"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "MMM 한 바퀴",
+          "steps": [
+            "데이터 모으기 · 주별 채널 지출·노출, 매출, 가격·계절·출시 같은 통제 변수",
+            "변환 · 채널마다 감쇠·포화 곡선",
+            "적합 · 회귀(릿지·베이즈)로 채널 몫 나누기",
+            "보정 · 증분 실험 결과와 어긋나면 모델을 실험 쪽으로",
+            "배분 · 한계 ROAS 비교로 늘릴 곳·줄일 곳",
+            "다시 돌리기 · 월·분기마다 새 데이터로"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "'Stand up' 이라 지금은 MMM 이 없다고 읽힙니다.[1] {추론} 이 자리는 **데이터 준비부터 모델·판독·정기 재학습까지** 맡고, 최종 예산은 마케팅 리더가 정합니다. 모델을 처음부터 짜기보다 Robyn·Meridian 같은 공개 도구를 이 회사 데이터에 맞게 세우고, 실험과 어긋날 때 이유를 설명할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        5,
+        6,
+        7,
+        8
+      ],
+      "study": [
+        "robyn",
+        "meridian"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own the quality of the predictive LTV signal we send to Meta, Google, and the other networks: validate it against realized revenue, catch drift and breakage early, and partner with Data and Engineering to improve it",
+      "short": "광고사에 보내는 '이 가입자가 앞으로 얼마를 낼까' 예측값이 실제 매출과 맞는지 매일 확인하고, 틀어지면 바로 잡는 일.",
+      "why": "광고사 입찰 AI 는 우리가 보내 준 가치를 보고 비슷한 사람을 더 찾습니다. 가입 직후에는 실제 매출을 모르니 **예상 LTV(고객 생애 가치)**를 보냅니다. Meta 는 구매 이벤트에 예측 LTV 칸을 따로 받고[12], Google 은 값 기반 입찰에 매출·수익·예상 LTV 를 넣으라고 권합니다.[14] 이 숫자가 틀리면 광고비 전체가 틀린 사람에게 갑니다. {추론}",
+      "actually": {
+        "intro": "광고사가 공개한 요구와, 신호 품질을 보는 보통의 방법입니다.",
+        "items": [
+          "**Meta** — 예측 LTV 는 지난 4주 동안 매주 Meta 로 귀속된 전환이 100건 이상이어야 쓸 수 있다. 나중에 알게 된 값은 전환을 보낸 뒤 7일 안에 따로 덧붙여 보낸다.[12] 보내는 값은 실제 사업 목표와 같이 움직여야 한다.[13]",
+          "**Google** — 오프라인 전환을 매일 올리고, 지난 값을 한꺼번에 소급해 채우지 말고, 값 기반 입찰로 바꾸기 전 3주(또는 전환 주기 1~2번) 동안 값을 먼저 보내라고 권한다. 값이 0 인 전환은 권하지 않는다.[14]",
+          "**실제 매출과 맞추기** — 예측을 10등분해 칸마다 예측 평균과 실현 매출을 놓고 본다(보정 확인). 상위 칸이 실제로 매출 대부분을 가져가면 순서는 맞다.",
+          "**떠내려감(drift) 감시** — 예측 분포·값 0 비율·이벤트 건수가 어제와 크게 다르면 경보. 앱 배포나 가격 변경이 원인일 때가 많다. {추론}",
+          "**모델 바꾸기** — LTV 는 0 이 많고 꼬리가 길어 평균제곱오차가 맞지 않는다. Google 연구진은 '0 이거나 로그정규' 섞임 분포(ZILN)로 예측하는 방법과 코드를 공개했다.[18][19]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "예측 LTV 를 10분위로 맞춰 보기 (가상 데이터)",
+          "body": "1만 명 중 60% 는 결제를 안 하고, 전체로 예측이 20% 높게 나가도록 만든 가상 데이터입니다. 분위마다 실제/예측 비율이 0.75~0.79 로 고르게 낮다면 '순서는 맞고 크기만 부풀었다'는 뜻이라 배율만 고치면 됩니다. 특정 칸만 어긋나면 모델 문제입니다. 상위 10% 가 실매출의 37% 를 가져가는 것으로 순서가 맞는지도 봅니다.",
+          "lang": "python",
+          "code": "q = np.quantile(pred, np.linspace(0, 1, 11))\ndec = np.clip(np.searchsorted(q, pred, side='right') - 1, 0, 9)\nfor k in [0, 4, 9]:\n    m = dec == k\n    print(k + 1, round(pred[m].mean(), 1), round(real[m].mean(), 1),\n          round(real[m].sum() / pred[m].sum(), 2))\nprint(\"전체 실제/예측\", round(real.sum() / pred.sum(), 2))\nprint(\"상위 10% 몫\", f\"{real[dec==9].sum()/real.sum():.0%}\")\n# 1 3.8 3.0 0.79\n# 5 17.7 13.2 0.75\n# 10 125.8 98.4 0.78\n# 전체 실제/예측 0.8\n# 상위 10% 몫 37%"
+        }
+      ],
+      "how_far": "공고는 '품질을 맡는다'고 했고 개선은 Data·Engineering 과 함께라고 했습니다.[1] 즉 **예측 모델 자체와 전송 코드는 다른 팀 것일 수 있고, 이 자리는 검증·감시·개선 요구**를 맡습니다. {추론} 최소선은 매일 도는 보정 표와 경보 하나입니다.",
+      "refs": [
+        1,
+        12,
+        13,
+        14,
+        18,
+        19
+      ],
+      "study": [
+        "meta-pltv",
+        "google-vbb",
+        "ziln"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Keep pipeline source and campaign attribution separate and clean, so self-reported source, promo codes, click-based attribution, and CRM pipeline each answer their own question without double counting revenue",
+      "short": "'어디서 알았나' 설문·프로모 코드·클릭 기록·영업 기록을 섞지 않고 각자 질문에만 답하게 해서 매출을 두 번 세지 않는 일.",
+      "why": "한 고객이 X 광고를 클릭하고, 팟캐스트 프로모 코드를 입력하고, 가입 설문에 '친구 추천'이라고 쓰고, 영업 기회로도 잡힐 수 있습니다. 넷을 모두 '출처'로 더하면 매출이 몇 배로 불어납니다.[1] 광고사마다 자기 화면에서 따로 귀속하기 때문에 합이 실제보다 커지는 일이 흔합니다. Google 의 데이터 기반 귀속(DDA)도 Google 광고끼리만 점수를 나눕니다.[16]",
+      "actually": {
+        "intro": "넷이 답하는 질문이 다릅니다. {추론}",
+        "items": [
+          "**자가 응답(self-reported)** — '우리를 어디서 알았나'. 기억에 기댄 답이라 클릭이 안 남는 경로(팟캐스트·입소문·X 게시물)를 잡는다.",
+          "**프로모 코드** — 그 코드를 받은 매체·인플루언서의 몫. 코드가 공유 사이트로 새면 부풀어 오른다.",
+          "**클릭 기반 귀속** — 결제 직전 어떤 광고를 클릭했나. 광고사 귀속 모델(마지막 클릭·데이터 기반)마다 점수 주는 법이 다르다.[17][16]",
+          "**CRM 파이프라인 출처** — 영업 기회를 누가 만들었나(마케팅 리드·영업 직접 발굴). 영업 주도 매출 줄에만 쓴다.",
+          "**한 표, 한 숫자** — 매출 원장은 하나로 두고 네 출처는 '설명 칸'으로만 붙인다. 채널 합계 ≠ 회사 매출이면 경보."
+        ]
+      },
+      "examples": [
+        {
+          "title": "광고사 주장을 더하면 (가상 숫자)",
+          "body": "실제 매출 100만 달러인데 Meta·Google·X Ads 가 각자 보고한 귀속 매출을 더하면 109만 달러로 실제를 넘습니다. 그래서 광고사 숫자는 서로 더하지 않고, 회사 매출 원장 하나에 출처를 붙여 셉니다.",
+          "lang": "python",
+          "code": "actual = 1_000_000\nclaims = {'Meta': 520_000, 'Google': 410_000, 'X Ads': 160_000}\nprint(\"플랫폼 주장 합\", sum(claims.values()), \"실제\", actual,\n      f\"-> {sum(claims.values())/actual:.0%}\")\n# 플랫폼 주장 합 1090000 실제 1000000 -> 109%"
+        }
+      ],
+      "how_far": "출처 규칙(어느 질문에 어느 숫자를 쓸지)을 정의하고 문서로 남기며, 표가 그 규칙대로 도는지 지키는 것까지가 이 자리입니다. {추론} CRM 필드 자체는 영업 운영팀 것일 수 있습니다. {추론}",
+      "refs": [
+        1,
+        16,
+        17
+      ],
+      "study": [
+        "google-dda",
+        "growth-hacking"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of experience in marketing analytics, marketing science, or data science supporting paid acquisition",
+      "short": "유료 광고로 사용자를 모으는 일을 숫자로 도운 경력 5년 이상 — 마케팅 분석·과학·데이터 과학 어느 쪽이든.",
+      "why": "팀의 첫 마케팅 전담이라 옆에서 가르칠 선배가 없습니다.[1] 광고 측정의 함정(광고사 숫자·중복·계절)을 이미 겪어 본 사람이 필요합니다. {추론}",
+      "how_far": "직함보다 **유료 광고 예산 결정에 숫자로 관여했는가**가 핵심입니다. 이력서에는 '무엇을 재서 예산이 어떻게 바뀌었나'를 금액·비율로 적는 것이 공고 문장(fill a slide 가 아니라 move budget)과 맞습니다.[1] {추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "growth-hacking"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong SQL and Python skills",
+      "short": "광고·가입·매출 표를 SQL 로 잇고, 실험·모델은 Python 으로 돌려서.",
+      "why": "측정 층은 표를 잇는 SQL 로, 실험 판독·MMM·LTV 검증은 Python 으로 합니다. Robyn 은 Python 패키지가, Meridian 과 Google 의 LTV 코드도 Python 이 있습니다.[5][8][19]",
+      "level": {
+        "basic": "JOIN·GROUP BY 로 채널별 지출·가입·매출 집계, pandas 로 CSV 정리",
+        "work": "윈도우 함수로 코호트(가입 주별 누적 매출)·전주 대비, 중복 제거, 날짜·시간대 맞추기. Python 으로 실험 효과와 신뢰구간",
+        "team": "매일 도는 집계를 직접 운영하고, MMM·LTV 검증을 코드로 재현 가능하게 남기는 수준 {추론}"
+      },
+      "how_far": "'Strong' 이 붙었으니 면접에서 코호트·윈도우 쿼리를 손으로 쓰게 될 가능성이 큽니다. {추론}",
+      "refs": [
+        5,
+        8,
+        19
+      ],
+      "study": [
+        "pg-window",
+        "causal-brave"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building data pipelines and predictive models, such as LTV or conversion-value models",
+      "short": "광고 데이터를 매일 모으는 파이프라인과 '이 가입자의 가치' 예측 모델을 둘 다 만들어 본 경험.",
+      "why": "업무 넷째 줄의 예측 LTV 신호가 이 두 가지로 만들어집니다 — 데이터를 모아 모델에 넣고, 결과를 광고사로 보냅니다.[1] 전환 가치 모델은 가입·리드 같은 이른 신호에 금액을 매기는 모델로, Google 은 매출·수익·리드 점수·예상 LTV 중 정확한 값을 매기라고 권합니다.[14]",
+      "actually": {
+        "items": [
+          "**파이프라인** — 광고사 비용 API·제품 이벤트·결제·CRM 을 매일 받아 정리 표로. 늦게 오는 결제(환불·갱신)를 다시 반영한다.",
+          "**LTV 모델** — 가입 후 첫 며칠 행동으로 1년 매출을 예측. 0 이 많은 분포라 ZILN 같은 손실을 쓴다.[18]",
+          "**전환 가치 규칙** — 사용자 종류별로 값을 조정한다. Google 의 전환 가치 규칙은 사용자 유형마다 다른 마진 같은 정보를 더하게 해 준다.[15]"
+        ]
+      },
+      "how_far": "모델은 복잡할 필요가 없습니다. **예측이 실현 매출과 맞는지 보여 줄 수 있는 것**이 더 중요합니다(업무 넷째 줄). {추론}",
+      "refs": [
+        1,
+        14,
+        15,
+        18
+      ],
+      "study": [
+        "ziln",
+        "google-vbb"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Familiarity with incrementality or holdout tests",
+      "short": "광고를 일부러 안 보인 대조군과 비교해 진짜 효과를 재는 실험을 알아서.",
+      "why": "업무 둘째 줄의 증분 실험을 설계하려면 무작위 나누기·대조군·검정력을 알아야 합니다.[1][10]",
+      "actually": {
+        "items": [
+          "**홀드아웃** — 사람·지역 일부를 광고에서 빼 둔다. 빼는 비율이 클수록 정확하지만 그만큼 매출을 포기한다.",
+          "**검정력** — 기대 효과가 작으면 기간을 늘리거나 대조군을 키워야 한다. GeoLift 는 시작 전 이 계산을 해 준다.[9]",
+          "**흔한 실수** — 중간에 결과를 보고 일찍 끝내기, 여러 지표 중 좋은 것만 골라 보고하기. 온라인 실험 교과서가 이 함정을 다룬다.[25]"
+        ]
+      },
+      "how_far": "'Familiarity' 라 직접 많이 돌려 봤을 필요는 없지만, 대조군 설계와 결과 해석을 말로 설명할 수 있어야 합니다. {추론}",
+      "refs": [
+        1,
+        9,
+        10,
+        25
+      ],
+      "study": [
+        "kohavi",
+        "geolift"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[21] 그래서 로켓과 무관한 마케팅 데이터 자리에도 회사 공통 문구가 붙습니다.[1]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+      "refs": [
+        1,
+        21
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[22]",
+      "refs": [
+        22
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[23]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [
+        1,
+        23
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building and running media-mix models and multi-touch or click-based attribution in production, and a clear view of where each one falls short",
+      "short": "MMM 과 클릭 기반 귀속을 실제로 돌려 봤고, 둘이 각각 무엇을 못 하는지 말할 수 있으면.",
+      "why": "업무 셋째 줄(MMM)과 다섯째 줄(귀속)을 이미 해 본 사람이면 바로 일을 시작합니다.[1] 공고가 '어디서 부족한지'를 따로 적은 건 어느 한 방법만 믿지 말라는 뜻으로 읽힙니다. {추론}",
+      "actually": {
+        "items": [
+          "**MMM 의 약점** — 주별 데이터라 표본이 적고, 지출이 늘 같이 움직이는 채널은 몫을 가르기 어렵다. 관측 범위 밖 곡선은 추측이다.[7] 그래서 실험으로 보정한다.[5]",
+          "**클릭 귀속의 약점** — 클릭이 남지 않는 노출·입소문은 못 잡고, 광고가 없었어도 샀을 사람까지 광고 몫으로 센다. 데이터 기반 귀속도 데이터가 적으면(30일에 전환 200건·상호작용 2,000건 권장) 마지막 클릭으로 되돌아간다.[16]",
+          "**실험의 약점** — 한 번에 한 채널·한 기간만, 그리고 대조군만큼 매출을 포기한다. {추론}"
+        ]
+      },
+      "refs": [
+        1,
+        5,
+        7,
+        16
+      ],
+      "study": [
+        "robyn",
+        "meridian",
+        "google-dda"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep familiarity with how ad platforms (Meta, Google, and others) report, optimize, and ingest conversion signals, and a healthy skepticism of platform-reported numbers",
+      "short": "광고사가 전환을 받고·학습하고·보고하는 방식을 속속들이 알고, 그들이 보고한 숫자를 그대로 믿지 않으면.",
+      "why": "광고사 숫자는 광고사가 자기 규칙(귀속 기간·조회 전환 포함 여부)으로 센 것이라 서로 더하면 실제보다 커집니다(업무 다섯째 줄 예시). 동시에 입찰 AI 는 우리가 보낸 전환 신호로 학습하므로, 신호를 언제·어떤 값으로 보내는지가 성과를 바꿉니다.[13][14]",
+      "actually": {
+        "items": [
+          "**받는 방식** — Meta 는 서버에서 보내는 전환 API 의 구매 이벤트에 값·통화를 싣고, 수익(순매출) 칸도 따로 받는다. 수익 값을 아직 모르면 구매 이벤트를 붙잡아 두지 말고 먼저 보내라고 한다.[13][26]",
+          "**학습 조건** — 값이 고정 비율이면 수익 최적화가 의미 없어 서로 다른 양의 수익 값이 최소 3개 이상 필요하다.[26] Google 은 값 0 전환과 소급 채우기를 피하라고 한다.[14]",
+          "**보고 방식** — Google 의 귀속 모델 선택(마지막 클릭·데이터 기반)에 따라 같은 전환의 몫이 달라진다.[17]"
+        ]
+      },
+      "refs": [
+        13,
+        14,
+        17,
+        26
+      ],
+      "study": [
+        "meta-pltv",
+        "google-vbb"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience at a company with significant paid marketing spend, ideally during a period of rapid growth",
+      "short": "광고비를 크게 쓰는 회사, 가능하면 급성장기에 일해 봤으면.",
+      "why": "이 팀은 10개 넘는 채널로 개인부터 기업까지 유료 획득을 키우는 중입니다.[1] 예산이 빠르게 커질 때는 채널이 포화되고(업무 셋째 줄), 신호가 자주 깨집니다(업무 넷째 줄). 그 속도를 겪어 본 사람이 덜 흔들립니다. {추론}",
+      "how_far": "규모 숫자(월 광고비·채널 수)와 그때 무엇을 재서 무엇을 바꿨는지를 이야기할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "growth-hacking"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience measuring both self-serve (PLG) and sales-led funnels",
+      "short": "스스로 가입·결제하는 깔때기와 영업이 계약을 따는 깔때기를 둘 다 재 봤으면.",
+      "why": "SpaceXSI 는 개인·소상공인용 구독과 회사용 Grok Business·Enterprise 를 같이 팝니다.[4][1] 셀프 가입은 며칠 안에 결과가 나오지만, 기업 계약은 몇 달 걸리고 한 건이 큽니다. 같은 광고가 두 깔때기에 다르게 작용합니다. {추론}",
+      "actually": {
+        "items": [
+          "**PLG** — 방문 → 가입 → 활성 → 결제 → 유지. 광고 효과를 며칠~몇 주 안에 본다. {추론}",
+          "**영업 주도** — 리드 → 자격 확인 → 영업 기회 → 계약. 광고 효과가 몇 달 뒤에 CRM 에 나타난다. {추론}",
+          "**겹침** — 팀 단위로 쓰다가 회사 계약으로 넘어오는 고객(제품이 리드를 만드는 경우)을 어느 줄에 셀지 정해야 한다. {추론}"
+        ]
+      },
+      "refs": [
+        1,
+        4
+      ],
+      "study": [
+        "growth-hacking"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Clear communication with non-technical partners and honesty about what the data does and doesn't support",
+      "short": "마케터에게 쉽게 설명하고, 데이터가 말해 주지 않는 것은 '모른다'고 말할 수 있으면.",
+      "why": "이 자리는 마케팅 리더와 직접 일합니다.[1] MMM·실험은 오차 범위가 넓어서 '이 채널이 효과 있다'가 아니라 '효과가 0 일 수도 있다'가 답인 경우가 많습니다. 그걸 감추면 예산이 잘못 움직입니다. {추론}",
+      "how_far": "숫자 하나 대신 범위와 전제를 같이 말하는 습관이면 됩니다. 예: '증분 11.5%, 하지만 4주라 계절 영향을 못 뺐다'. {추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "kohavi"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Comfortable owning ambiguous problems end to end as a first or early hire",
+      "short": "정해진 답이 없는 일을 처음부터 끝까지 혼자 맡는 첫 사람 자리가 괜찮으면.",
+      "why": "공고는 팀의 **첫 마케팅 전담**을 뽑고, 세계적인 마케팅 데이터 팀의 기초를 만들 사람이라고 적었습니다.[1] 표·실험·모델 어느 것도 아직 정해진 방식이 없을 수 있습니다. {추론}",
+      "how_far": "무엇부터 할지 스스로 순서를 정해야 합니다. 보통은 정의 굳히기(업무 첫째·다섯째) → 신호 감시(넷째) → 실험(둘째) → MMM(셋째) 순서가 무난합니다. {추론}",
+      "refs": [
+        1
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "광고사 숫자를 보면 '진짜일까?'부터 묻는 사람",
+      "실험 설계와 회귀 모델, 매일 도는 SQL 파이프라인을 둘 다 좋아하는 사람",
+      "마케터 옆에서 숫자로 예산 결정을 바꿔 본 경험이 있는 사람",
+      "아무것도 정해지지 않은 첫 자리를 즐기는 사람"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][21]",
+      "팀의 첫 마케팅 전담이라 옆에서 물어볼 같은 전공 동료가 없다[1]",
+      "실험·MMM 결과가 마케팅 쪽 기대와 다를 때 그걸 설득해야 한다 {추론}",
+      "경력 5년 이상을 요구한다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Meta 가 이번 달 전환 1,500건을 자기 몫이라고 보고했습니다. 진짜인지 어떻게 확인하나요?",
+      "a": "홀드아웃·지역 실험, 증분 대비 보정 계수.[9][10]"
+    },
+    {
+      "q": "광고비를 두 배로 늘리면 가입도 두 배가 될까요? MMM 으로 어떻게 답하나요?",
+      "a": "감쇠·포화 곡선과 한계 ROAS, 관측 범위 밖 외삽의 한계.[7]"
+    },
+    {
+      "q": "MMM 결과와 지역 실험 결과가 다르면 무엇을 믿고 어떻게 합치나요?",
+      "a": "실험으로 MMM 을 보정하는 방식.[5]"
+    },
+    {
+      "q": "광고사로 보내는 예측 LTV 가 지난주부터 30% 높게 나갑니다. 무엇부터 보나요?",
+      "a": "분위별 보정 표·값 분포·이벤트 건수, 최근 배포·가격 변경.[12][14]"
+    },
+    {
+      "q": "광고사 귀속 매출을 다 더했더니 회사 매출보다 큽니다. 왜 그렇고, 어떻게 표를 짜나요?",
+      "a": "광고사별 귀속·자가 응답·프로모 코드·CRM 을 따로 두기.[1][16]"
+    },
+    {
+      "q": "가입 주별로 90일 누적 매출 곡선을 한 쿼리로 써 보세요.",
+      "a": "윈도우 함수 SUM OVER 로 코호트 누적.[27]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Data Engineer, Marketing (San Francisco, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946048002",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "SpaceXSI 중앙 Data 팀의 첫 마케팅 전담 · 10개 넘는 채널 · PLG·영업 주도 · 급여 범위·복리후생 문단"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "같은 SpaceXSI 데이터 직군 · 기본급 $100,000~$198,000"
+    },
+    {
+      "n": 3,
+      "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+      "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+      "kind": "news",
+      "date": "2026-02-02",
+      "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+    },
+    {
+      "n": 4,
+      "title": "xAI · Grok Business and Grok Enterprise",
+      "url": "https://x.ai/news/grok-business",
+      "kind": "company",
+      "date": "2025-12-30",
+      "note": "회사용 Grok — 영업 주도 매출 줄"
+    },
+    {
+      "n": 5,
+      "title": "Meta Marketing Science · Robyn (GitHub)",
+      "url": "https://github.com/facebookexperimental/Robyn",
+      "kind": "reference",
+      "note": "공개 MMM · 릿지 회귀·진화 알고리즘·감쇠·포화 · 실험 결과로 보정 · 예산 배분기 · MIT"
+    },
+    {
+      "n": 6,
+      "title": "Runge 외 · Packaging Up Media Mix Modeling: An Introduction to Robyn's Open-Source Approach (arXiv)",
+      "url": "https://arxiv.org/abs/2403.14674",
+      "kind": "reference",
+      "date": "2024 (v3 2025-01)"
+    },
+    {
+      "n": 7,
+      "title": "Google Meridian 문서 · Media saturation and lagging",
+      "url": "https://developers.google.com/meridian/docs/advanced-modeling/media-saturation-lagging",
+      "kind": "reference",
+      "note": "기하·이항 감쇠 · Hill 곡선(반포화·기울기) · 관측 범위 밖 외삽 주의"
+    },
+    {
+      "n": 8,
+      "title": "Google Meridian 문서 · About the project",
+      "url": "https://developers.google.com/meridian/docs/basics/about-the-project",
+      "kind": "reference",
+      "note": "Google 의 공개 베이즈 MMM"
+    },
+    {
+      "n": 9,
+      "title": "Meta · About GeoLift",
+      "url": "https://facebookincubator.github.io/GeoLift/docs/About",
+      "kind": "reference",
+      "note": "합성 대조로 지역 리프트 측정 · 지역 고르기·검정력 계산 · 사람 단위 측정이 안 될 때"
+    },
+    {
+      "n": 10,
+      "title": "Meta for Developers · Marketing API Lift Study",
+      "url": "https://developers.facebook.com/docs/marketing-api/guides/lift-studies",
+      "kind": "reference",
+      "note": "전환 리프트 · 실험+대조 비율 합 100 · 시작 뒤 비율 변경 불가 · 담당자 통해 사용"
+    },
+    {
+      "n": 11,
+      "title": "Google Ads 도움말 · Set up Conversion Lift based on users",
+      "url": "https://support.google.com/google-ads/answer/12005564",
+      "kind": "reference"
+    },
+    {
+      "n": 12,
+      "title": "Meta for Developers · Conversions API — Predicted Lifetime Value",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/guides/predicted-lifetime-value",
+      "kind": "reference",
+      "note": "지난 4주 매주 Meta 귀속 전환 100건 이상 · 늦은 값은 7일 안에 덧붙여 보냄"
+    },
+    {
+      "n": 13,
+      "title": "Meta for Developers · Conversions API — Value optimization",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/guides/value-optimization",
+      "kind": "reference",
+      "note": "값·통화를 custom_data 에 · 실제 사업 목표와 같이 움직이는 값"
+    },
+    {
+      "n": 14,
+      "title": "Google Ads 도움말 · Value-based Bidding Best Practices",
+      "url": "https://support.google.com/google-ads/answer/14792795",
+      "kind": "reference",
+      "note": "매출·수익·리드 점수·예상 LTV · 오프라인 전환 매일 · 소급 채우기 금지 · 전환 전 3주 · 값 0 비권장"
+    },
+    {
+      "n": 15,
+      "title": "Google Ads 도움말 · About conversion value rules",
+      "url": "https://support.google.com/google-ads/answer/10518330",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "Google Ads 도움말 · About data-driven attribution",
+      "url": "https://support.google.com/google-ads/answer/6394265",
+      "kind": "reference",
+      "note": "광고주마다 따로 학습 · 30일 전환 200건·상호작용 2,000건 권장 · 데이터 부족이 이어지면 마지막 클릭으로"
+    },
+    {
+      "n": 17,
+      "title": "Google Ads 도움말 · About attribution models",
+      "url": "https://support.google.com/google-ads/answer/6259715",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Wang · Liu · Miao · A Deep Probabilistic Model for Customer Lifetime Value Prediction (arXiv)",
+      "url": "https://arxiv.org/abs/1912.07753",
+      "kind": "reference",
+      "date": "2019-12",
+      "note": "0 과 로그정규의 섞임(ZILN) · 재구매 안 하는 고객·긴 꼬리"
+    },
+    {
+      "n": 19,
+      "title": "Google · lifetime_value (GitHub)",
+      "url": "https://github.com/google/lifetime_value",
+      "kind": "reference",
+      "note": "위 논문의 Python 코드와 예제 노트북"
+    },
+    {
+      "n": 20,
+      "title": "Google Research · Meridian GeoX: An Open-Source Framework for Precision and Efficiency in Geo Experiments",
+      "url": "https://research.google/pubs/pub1090193/",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference",
+      "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+    },
+    {
+      "n": 22,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 회사의 장애인 고용 적극 조치"
+    },
+    {
+      "n": 24,
+      "title": "Business Insider(AOL 게재) · Elon Musk's xAI has moved into OpenAI's old HQ",
+      "url": "https://www.aol.com/elon-musks-xai-moved-openais-151337894.html",
+      "kind": "news",
+      "date": "2024",
+      "note": "샌프란시스코 미션 지구 3180 18th Street(Pioneer Building)"
+    },
+    {
+      "n": 25,
+      "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+      "url": "https://www.cambridge.org/9781108724265",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Meta for Developers · Value optimization for profit: overview",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/guides/value-optimization-for-profit/overview",
+      "kind": "reference",
+      "note": "구매 이벤트에 net_revenue · 서로 다른 양의 수익 값 3개 이상 · 수익을 몰라도 구매 이벤트는 바로"
+    },
+    {
+      "n": 27,
+      "title": "PostgreSQL 문서 · Window Functions (tutorial)",
+      "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "kind": "reference"
+    }
+  ],
+  "resources": [
+    {
+      "id": "growth-hacking",
+      "title": "그로스 해킹 — 데이터와 실험을 통해 성장하는 서비스를 만드는 방법",
+      "by": "양승화 · 위키북스 · 2021",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B7%B8%EB%A1%9C%EC%8A%A4%20%ED%95%B4%ED%82%B9%20%EC%96%91%EC%8A%B9%ED%99%94",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "획득·전환·유지 지표와 실험 문화를 한국어로 한 권에. 업무 첫째 줄(측정 층)과 PLG 깔때기를 말로 설명하는 바탕."
+    },
+    {
+      "id": "kohavi",
+      "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+      "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+      "kind": "book",
+      "url": "https://www.cambridge.org/9781108724265",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "대조군 설계·검정력·일찍 끝내기 같은 실험의 함정. 자격요건 '증분·홀드아웃 실험'과 우대 '데이터가 말하지 않는 것을 정직하게'를 위한 책. 한국어판(이기홍·김기영 옮김)도 있다."
+    },
+    {
+      "id": "causal-brave",
+      "title": "Causal Inference for the Brave and True",
+      "by": "Matheus Facure",
+      "kind": "doc",
+      "url": "https://matheusfacure.github.io/python-causality-handbook/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "무작위 실험·이중차분·합성 대조를 Python 코드로. 지역 실험(업무 둘째 줄)이 무엇을 가정하는지 손으로 익힌다."
+    },
+    {
+      "id": "geolift",
+      "title": "GeoLift 문서와 Walkthrough",
+      "by": "Meta (facebookincubator)",
+      "kind": "doc",
+      "url": "https://facebookincubator.github.io/GeoLift/docs/About",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "지역 고르기 → 검정력 계산 → 판독까지 실제 도구로. 업무 둘째 줄의 지역 실험을 그대로 따라 해 본다."
+    },
+    {
+      "id": "robyn",
+      "title": "Robyn (MMM 패키지와 문서)",
+      "by": "Meta Marketing Science",
+      "kind": "doc",
+      "url": "https://github.com/facebookexperimental/Robyn",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "감쇠·포화·실험 보정·예산 배분기가 다 들어 있는 공개 MMM. 업무 셋째 줄 'MMM 세우기'를 예제 데이터로 먼저 돌려 본다."
+    },
+    {
+      "id": "meridian",
+      "title": "Meridian 문서 (Media saturation and lagging 외)",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://developers.google.com/meridian/docs/advanced-modeling/media-saturation-lagging",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "베이즈 MMM 의 감쇠·Hill 곡선을 수식과 함께. 우대 첫 줄 '각 방법이 어디서 부족한가'를 말할 근거."
+    },
+    {
+      "id": "meta-pltv",
+      "title": "Conversions API — Predicted Lifetime Value / Value optimization",
+      "by": "Meta for Developers",
+      "kind": "doc",
+      "url": "https://developers.facebook.com/documentation/ads-commerce/conversions-api/guides/predicted-lifetime-value",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "광고사가 예측 LTV 를 어떤 조건·형식으로 받는지. 업무 넷째 줄과 우대 둘째 줄."
+    },
+    {
+      "id": "google-vbb",
+      "title": "Value-based Bidding Best Practices",
+      "by": "Google Ads 도움말",
+      "kind": "doc",
+      "url": "https://support.google.com/google-ads/answer/14792795",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "값을 매기는 법·오프라인 전환 업로드·전환 전 준비 기간. 업무 넷째 줄의 Google 쪽 짝."
+    },
+    {
+      "id": "google-dda",
+      "title": "About data-driven attribution · About attribution models",
+      "by": "Google Ads 도움말",
+      "kind": "doc",
+      "url": "https://support.google.com/google-ads/answer/6394265",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "광고사 귀속이 어떻게 점수를 나누고 언제 마지막 클릭으로 돌아가나. 업무 다섯째 줄과 우대 첫 줄."
+    },
+    {
+      "id": "ziln",
+      "title": "A Deep Probabilistic Model for Customer Lifetime Value Prediction (논문 + 코드)",
+      "by": "Xiaojing Wang · Tianqi Liu · Jingang Miao (Google) · 2019",
+      "kind": "doc",
+      "url": "https://github.com/google/lifetime_value",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "0 이 많은 LTV 를 예측하는 손실과 분위별 평가 예제 노트북. 자격요건 'LTV 모델'과 업무 넷째 줄 검증."
+    },
+    {
+      "id": "pg-window",
+      "title": "Window Functions (PostgreSQL tutorial)",
+      "by": "PostgreSQL 공식 문서",
+      "kind": "doc",
+      "url": "https://www.postgresql.org/docs/current/tutorial-window.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "코호트 누적 매출·전주 대비를 한 쿼리로. 'Strong SQL' 의 최소선."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "측정 층 만들기",
+      "time": "2~3주",
+      "goal": "광고비·가입·매출을 잇는 표를 만들고 채널별 CAC·ROAS·코호트 누적 매출을 SQL 로 뽑는다.",
+      "resources": [
+        "growth-hacking",
+        "pg-window"
+      ],
+      "task": "가상 데이터(채널 4개 × 12주 지출, 가입 5,000명, 결제·해지 기록)를 만들어 가입 주별 90일 누적 매출 곡선과 채널별 회수 기간 표를 만든다."
+    },
+    {
+      "title": "증분 실험",
+      "time": "2~3주",
+      "goal": "홀드아웃·지역 실험을 설계하고 효과와 오차 범위를 낸다.",
+      "resources": [
+        "kohavi",
+        "causal-brave",
+        "geolift"
+      ],
+      "task": "가상 지역 40곳의 주별 가입 데이터에 8곳만 10% 효과를 넣고, GeoLift 예제나 직접 짠 합성 대조로 효과를 다시 찾아낸다. 효과를 5% 로 줄이면 몇 주가 필요한지 검정력도 잰다."
+    },
+    {
+      "title": "MMM",
+      "time": "3~4주",
+      "goal": "공개 MMM 도구로 채널 몫·포화 곡선·한계 ROAS 를 내고 실험 결과로 보정한다.",
+      "resources": [
+        "robyn",
+        "meridian"
+      ],
+      "task": "Robyn 예제 데이터로 모델을 돌린 뒤, 2단계의 실험 결과 하나를 보정값으로 넣어 채널 몫이 어떻게 바뀌는지 표로 비교한다."
+    },
+    {
+      "title": "예측 LTV 신호와 귀속 정리",
+      "time": "2~3주",
+      "goal": "LTV 를 예측하고 분위별로 검증하며, 광고사 귀속·자가 응답·프로모 코드를 따로 세는 표를 만든다.",
+      "resources": [
+        "ziln",
+        "meta-pltv",
+        "google-vbb",
+        "google-dda"
+      ],
+      "task": "1단계 데이터로 '가입 첫 7일 행동 → 1년 매출' 모델을 만들고 10분위 보정 표와 '어제와 분포가 다르면 경보' 스크립트를 짠다. 가상 광고사 셋의 귀속 매출을 더해 회사 매출을 넘는 것을 보이고, 출처별로 분리한 표로 다시 짠다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 **기본급 $220,000~$275,000** — 같은 SpaceXSI 데이터 직군 중 높은 편, 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(하한)",
+        "value": "$220,000",
+        "amount": 30250,
+        "basis": "공고 · 2026년",
+        "note": "샌프란시스코 근무, 경력 5년 이상. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "공고 표기 기본급(상한)",
+        "value": "$275,000",
+        "amount": 37813,
+        "basis": "공고 · 2026년",
+        "note": "실제 수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "같은 SpaceXSI Data Visualization Engineer",
+        "value": "$100,000~$198,000",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "경력 1년부터, 팰로앨토. 막대는 하한 [2]"
+      }
+    ],
+    "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·장기 보상",
+        "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "회사 주식을 할인된 값에 살 수 있다"
+      },
+      {
+        "name": "건강보험",
+        "detail": "의료·안과·치과 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k) 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+      },
+      {
+        "name": "병가",
+        "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+      },
+      {
+        "name": "그 밖",
+        "detail": "여러 할인과 혜택"
+      }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceXSI(옛 xAI) 샌프란시스코 사무실 — 공고 근무지 San Francisco, CA",
+    "address": "3180 18th Street, San Francisco, CA 94110, USA",
+    "postal": "94110",
+    "map_url": "https://map.naver.com/p/search/3180%2018th%20Street%20San%20Francisco",
+    "note": "공고에는 도시(San Francisco)만 있다 [1]. 주소는 xAI 가 OpenAI 의 옛 본사 건물(미션 지구 Pioneer Building)로 옮겼다는 2024년 보도의 것이고 [24], 이 팀이 지금 그 건물에 있는지는 확인되지 않았다 {추론}."
+  },
+  "caveat": "SpaceXSI 의 마케팅 측정 방식(쓰는 MMM 도구, 실험 규모, 예측 LTV 모델)은 공개 자료가 없습니다. 공고 문장과 광고사·공개 도구(Meta·Google)의 공식 문서로 '보통 이런 일'을 보였고, 코드 예시는 모두 가상 숫자입니다. 팀 발표 영상은 찾지 못했습니다."
+}
