@@ -1,0 +1,796 @@
+{
+  "id": "spacex-cnc-programmer-starship",
+  "company": "SpaceX",
+  "role": "CNC 프로그래머 — 스타십 부품",
+  "team": "스타십 부품 기계 가공장(호손) · Level 4/5",
+  "jobs": [
+    "ats-greenhouse:spacex:8939390002",
+    "ats-greenhouse:spacex:8581415002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "스타십(SpaceX 의 대형 재사용 로켓) 부품을 깎는 **오쿠마 복합 가공기(선반 + 밀링을 한 기계에서)와 밀링 머신의 가공 프로그램(G코드)**을 CAM 으로 만들고, 기계 앞에서 직접 시운전해 고치는 자리입니다.[1][5] 새 부품이 들어올 때 공구·세팅 표를 만들고, 불량이 나오면 원인을 찾아 공정을 고치고, 설계팀에 '이렇게 바꾸면 깎기 쉽다'고 제안하는 일까지 맡습니다.[1]",
+    "env": "미국 캘리포니아 호손 근무, 기계 소음·절삭유가 있는 가공장 현장입니다.[1] 새벽 5시·정오·오후 1~3시에 시작하는 교대 중 하나를 맡고 야근·주말이 있으며, 수출 통제 규정(ITAR) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][18]",
+    "oneline": "소프트웨어 개발자 자리가 아니라 **5년 이상 기계를 깎아 본 숙련 가공 기술자**의 자리입니다. 개발자에게 닿는 부분은 G코드·포스트 프로세서(CAM 출력 → 기계 방언 변환기)·CAM 데이터 분석입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Use CAM to program and generate G-Code for Okuma mill-turn lathes and mills, with a focus on optimizing complex, multi-axis programs",
+      "short": "CAM 으로 오쿠마 복합 가공기·밀링기의 G코드를 만들고, 여러 축이 같이 도는 프로그램을 줄이는 일.",
+      "why": "공고는 이 자리의 첫 일을 오쿠마 밀턴(mill-turn, 선반 회전과 밀링 공구를 한 기계에서 쓰는 복합기)과 밀링기의 CAM 프로그래밍이라고 적었습니다.[1] 오쿠마 MULTUS 같은 복합기는 선반 주축·B축(공구 머리 기울기)·보조 주축까지 축이 많아, 한 번 물린 채로 여러 면을 깎아 옮겨 물리는 시간을 줄입니다.[7] 축이 많을수록 공구 경로가 길고 복잡해 프로그램을 줄일 여지도 큽니다. {추론}",
+      "actually": {
+        "intro": "보통 이런 순서입니다.",
+        "items": [
+          "**CAM**(Computer-Aided Manufacturing, 3D 모델에서 공구 경로를 계산하는 프로그램)에 부품 모델·소재·공구를 넣는다.[10]",
+          "황삭(많이 덜어 내기) → 정삭(치수 맞추기) 순서로 공구 경로를 짠다. {추론}",
+          "**포스트 프로세서**가 공구 경로를 그 기계가 읽는 G코드로 바꾼다 — 오쿠마는 작업 좌표를 G15 로, 공구 길이 보정을 G56 으로 쓰는 식으로 화낙과 방언이 다르다.[9][10]",
+          "줄이는 일 — 공구 교환 횟수, 빈 이동(공구가 허공을 가는 시간), 같은 면을 두 번 깎는 경로를 걷어 낸다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "볼트 구멍 6개의 좌표를 손으로 계산하기",
+          "body": "지름 100mm 원 위에 60도 간격, 첫 구멍 15도. CAM 이 해 주는 계산이지만 결과 G코드를 읽고 맞는지 볼 수 있어야 합니다. 출력 첫 줄: G81 X48.296 Y12.941, 셋째 줄: G81 X-35.355 Y35.355.",
+          "lang": "python",
+          "code": "import math\nr = 50.0\nfor i in range(6):\n    a = math.radians(15 + 60 * i)\n    print(f\"G81 X{r*math.cos(a):.3f} Y{r*math.sin(a):.3f}\")"
+        }
+      ],
+      "how_far": "어느 기계에 올릴지·납기는 가공장이 정하고, 이 자리는 **CAM 모델부터 기계가 도는 G코드까지 혼자** 냅니다.[1]",
+      "refs": [1, 7, 9, 10],
+      "study": ["smid-handbook", "fusion-post-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Create and refine tooling and process setup sheets for new part introductions, incorporating lessons learned from prior iterations",
+      "short": "새 부품마다 공구 목록·세팅 방법 표를 만들고, 지난번에 배운 것을 표에 고쳐 넣는 일.",
+      "why": "세팅 시트(setup sheet)는 기계 앞 작업자가 소재를 어떻게 물리고 어느 공구를 몇 번 자리에 꽂는지 보는 종이입니다. {추론} SpaceX 의 다른 CNC 프로그래머 공고도 프로그램과 세팅 시트의 판(revision) 관리를 업무로 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "공구 번호·종류·돌출 길이·홀더, 공구마다 회전수와 이송. {추론}",
+          "소재 크기, 척(물림 장치)·지그 종류, 원점(작업 좌표)을 어디에 잡는지. {추론}",
+          "**지난 판에서 배운 것** — 떨림이 났던 공구는 돌출을 줄이고, 깨진 공구는 다른 종류로 바꾼 기록을 다음 판에 남긴다. {추론}"
+        ]
+      },
+      "how_far": "표 양식은 가공장 기준을 따르고, 내용은 프로그래머가 씁니다.[1][3]",
+      "refs": [1, 3],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Set-up, prove out, and operate programs on Okuma mill-turn lathes and mills, troubleshooting issues independently to minimize downtime",
+      "short": "만든 프로그램을 기계에 직접 올려 세팅·시운전하고, 멈추면 혼자 고쳐 기계가 노는 시간을 줄이는 일.",
+      "why": "이 자리는 사무실 프로그래머가 아니라 기계 앞에서 직접 프로그램을 증명(prove out)하는 자리입니다.[1] 기계가 서 있는 시간이 곧 생산 손실이라 '혼자' 고칠 수 있어야 한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**첫 부품 시운전** — 급속 이송을 낮추고 한 줄씩 실행(싱글 블록)하며 공구가 소재에 닿는 순간을 본다. {추론}",
+          "오쿠마는 기계·소재·공구의 3D 모델로 실제 가공보다 몇 초 앞서 가상 기계를 돌려 충돌을 미리 멈추는 기능(CAS)을 판다.[8]",
+          "멈춤 원인 — 알람(축 한계·간섭), 공구 마모, 치수 벗어남. 프로그램·보정값·세팅 중 어디가 원인인지 가른다. {추론}"
+        ]
+      },
+      "how_far": "기계 정비(유압·전기 고장)는 정비팀 일이고, **프로그램·세팅·공구 문제는 이 자리가 끝낸다**고 보면 됩니다. {추론}",
+      "refs": [1, 8],
+      "study": ["okuma-osp", "okuma-cas"]
+    },
+    {
+      "section": "task",
+      "quote": "Contribute to the development and utilization of a CAM database for efficient new part programming, including data analysis to improve repeatability",
+      "short": "검증된 공구·가공 조건을 CAM 데이터베이스로 모아 새 부품을 빨리 짜고, 데이터로 반복성을 높이는 일.",
+      "why": "같은 소재·같은 형상을 또 깎을 때 이미 검증된 공구 경로와 절삭 조건을 꺼내 쓰면 새 부품 프로그래밍이 빨라집니다. {추론} 공고는 이 데이터베이스를 만들고 쓰는 일과 함께 '반복성'을 위한 데이터 분석을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "공구 라이브러리 — 공구마다 소재별 회전수·이송·절삭 깊이를 한 번 정해 두고 모든 프로그래머가 같은 값을 쓴다. {추론}",
+          "가공 템플릿 — 자주 나오는 형상(구멍 패턴·나사·홈)의 순서를 묶어 둔다. {추론}",
+          "**반복성 분석** — 같은 프로그램으로 깎은 부품의 가공 시간·치수가 판마다 얼마나 흩어지는지 본다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "판본별 가공 시간 흩어짐 비교(가상 기록)",
+          "body": "rev A 는 평균 43.1분·표준편차 2.72분, 공구 조건을 고정한 rev B 는 36.3분·0.34분. 평균보다 흩어짐이 줄어든 쪽이 '반복성이 좋아졌다'는 뜻입니다.",
+          "lang": "python",
+          "code": "import statistics as st\nruns = {\"rev A\": [41.2, 43.8, 40.9, 47.5, 42.0], \"rev B\": [36.1, 36.4, 35.9, 36.8, 36.2]}\nfor rev, t in runs.items():\n    print(rev, f\"평균 {st.mean(t):.1f}분, 표준편차 {st.stdev(t):.2f}분\")"
+        }
+      ],
+      "how_far": "데이터베이스 시스템을 처음부터 짓는 자리는 아닙니다. **'기여하고 쓴다'**고 적었으니 내용을 채우고 엑셀·간단한 스크립트로 분석하는 선입니다.[1] {추론}",
+      "refs": [1],
+      "study": ["fusion-post-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Review quality concerns from piece part inspection, lead root-cause analysis, and implement corrective actions to processes",
+      "short": "검사에서 걸린 불량을 보고 근본 원인을 찾아, 다시 안 나오게 공정을 고치는 일.",
+      "why": "로켓 부품은 치수 하나가 틀려도 조립·시험에서 문제가 됩니다. {추론} 공고는 원인 분석을 '이끈다(lead)'고 적어, 이 레벨이 품질팀 지시를 기다리지 않고 앞장서길 바랍니다.[1]",
+      "actually": {
+        "items": [
+          "미국 품질협회(ASQ)의 8D(8단계 문제 해결)는 문제 정의 → 임시 조치 → 근본 원인 → 영구 대책 → 재발 방지 순서다.[13]",
+          "'왜'를 다섯 번 묻기(5 Whys)로 원인을 좁히되, 추측이 아니라 데이터로 원인을 확인한다.[13]",
+          "가공장 예 — 치수가 오후에만 벗어난다 → 기계 열 변형? 공구 마모? 소재 로트? 를 하나씩 확인한다. {추론}"
+        ]
+      },
+      "how_far": "불합격 판정은 품질 검사가 하고, **공정(프로그램·공구·세팅) 쪽 원인과 대책**은 이 자리가 맡습니다.[1]",
+      "refs": [1, 13],
+      "study": ["asq-8d"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze piece parts for DFM to ensure optimization for manufacturing; collaborate closely with engineering to recommend and implement drawing changes",
+      "short": "부품이 깎기 쉬운 모양인지(DFM) 보고, 설계팀에 도면 수정을 제안해 반영시키는 일.",
+      "why": "DFM(Design for Manufacturability, 만들기 쉬운 설계)은 기능은 그대로 두고 가공 시간·불량을 줄이도록 모양을 바꾸는 것입니다. {추론} SpaceX 공고는 가공장이 '설계에 입력을 주는' 자리라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**안쪽 모서리** — 엔드밀은 둥글어서 각진 안쪽 모서리를 못 만든다. 공구 반경의 약 80% 보다 큰 모서리 반경을 요청한다.[15]",
+          "깊고 좁은 홈 — 긴 공구는 휘고 떨린다. 공구 지름을 반으로 줄이면 휨이 크게 늘어난다.[15]",
+          "공차 — 기능에 필요 없는 빡빡한 공차를 풀어 달라고 요청한다. {추론}"
+        ]
+      },
+      "how_far": "도면을 바꾸는 권한은 설계 엔지니어에게 있고, 이 자리는 **근거를 들고 제안**합니다.[1]",
+      "refs": [1, 15],
+      "study": ["autodesk-corners", "asme-y145"]
+    },
+    {
+      "section": "task",
+      "quote": "Integrate feedback from engineering and production to rapidly iterate on part processes and designs, mentoring junior programmers on best practices",
+      "short": "설계·생산 쪽 의견을 받아 공정을 빨리 고치고, 후배 프로그래머에게 잘하는 방법을 가르치는 일.",
+      "why": "공고 제목의 Level 4/5 는 상위 레벨이라, 혼자 잘 짜는 것에 더해 후배를 가르치는 일이 들어 있습니다.[1] 스타십은 부품 설계가 자주 바뀌니 공정도 빨리 따라 바뀌어야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "설계 변경이 오면 바뀐 부분만 CAM 에서 다시 계산하고 세팅 시트 판을 올린다. {추론}",
+          "후배 코칭 — 공구 선택·안전한 시운전 순서·포스트 출력 확인 방법. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Pursue and share continuous education opportunities; stay up to date on the latest manufacturing technologies and integrate them into team workflows",
+      "short": "새 가공 기술을 계속 배우고, 팀에 나눠 실제 작업 방식에 넣는 일.",
+      "why": "가공 기술(공구 재질·고속 가공 경로·기계 안 측정)은 계속 바뀝니다. {추론} 공고는 배우는 것에 더해 팀 작업 흐름에 '넣는' 것까지 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "공구 회사·기계 회사 교육, CAM 새 버전의 경로 전략 시험. {추론}",
+          "오쿠마 OSP 같은 제어기는 열린 구조라 외부 프로그램을 붙일 수 있다고 회사가 소개한다.[6]"
+        ]
+      },
+      "refs": [1, 6],
+      "study": ["okuma-osp"]
+    },
+    {
+      "section": "task",
+      "quote": "Proactively keep products moving, identify potential production inhibitors early, and propose solutions to management",
+      "short": "부품이 막히지 않고 흘러가게, 생산을 막을 문제를 먼저 찾아 관리자에게 해법과 함께 알리는 일.",
+      "why": "프로그램이 늦으면 기계가 놀고, 그 뒤 조립이 늦습니다. {추론} 공고는 '먼저(proactively)' 찾고 해법을 '제안'하라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "공구·소재가 들어오기 전에 재고를 확인한다. {추론}",
+          "기계 하나에 일이 몰리면 다른 기계로 옮길 수 있는지 미리 프로그램을 준비한다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "task",
+      "quote": "Maintain physical 5S and electronic organization with adherence to shop/SpaceX standards; assist in developing and enforcing standards for broader team adoption",
+      "short": "작업장과 파일을 5S 로 정리해 두고, 팀 전체가 쓸 정리 기준을 만들고 지키게 하는 일.",
+      "why": "5S 는 정리(Sort)·정돈(Set in order)·청소(Shine)·표준화(Standardize)·유지(Sustain) 다섯 단계의 작업장 정리법입니다.[14] SpaceX 스타링크 쪽 CNC 공고에도 5S 가 업무로 적혀 있어 회사 가공장 공통 기준으로 보입니다.[4] {추론}",
+      "actually": {
+        "items": [
+          "물리 — 공구 자리 표시, 안 쓰는 지그 치우기. [14]",
+          "전자 — 프로그램 파일 이름·판 번호·폴더 규칙. 다른 SpaceX CNC 공고는 프로그램·세팅 시트의 판 관리를 따로 적었다.[3]"
+        ]
+      },
+      "refs": [3, 4, 14],
+      "study": ["asq-5s"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with other SpaceX machine shop facilities to share capabilities, optimize resource allocation, and resolve capacity/scheduling challenges",
+      "short": "다른 SpaceX 가공장과 기계·일감을 나눠 능력과 일정을 맞추는 일.",
+      "why": "SpaceX 는 호손 말고도 텍사스 배스트럽 등에 가공 공고를 낸다.[3][4] 한 곳이 꽉 차면 다른 곳의 기계로 넘기려면 프로그램이 그 기계에서도 돌아야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "같은 부품을 다른 기종에 옮길 때는 포스트 프로세서만 바꿔 G코드를 다시 뽑는다.[10]",
+          "어느 가공장에 어떤 기계(축 수·크기)가 있는지 나눠 두고, 맞는 곳에 일감을 보낸다. {추론}"
+        ]
+      },
+      "refs": [3, 4, 10],
+      "study": ["fusion-post-guide"]
+    },
+    {
+      "section": "qualification",
+      "quote": "High school diploma or equivalency certificate",
+      "short": "학력은 고졸(또는 동등 학력)이면 된다.",
+      "why": "SpaceX 의 다른 CNC 프로그래머 공고도 같은 학력 조건을 적었습니다.[3][4] 대학 학위보다 현장 경력을 봅니다. {추론}",
+      "actually": {
+        "items": [
+          "미국 고졸 동등 학력(GED 등)도 된다는 뜻이다. {추론}"
+        ]
+      },
+      "refs": [1, 3, 4],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of CNC machining experience",
+      "short": "CNC 기계를 직접 돌려 깎아 본 경력 5년 이상.",
+      "why": "기계 앞에서 직접 세팅·시운전·문제 해결을 하는 자리라 가공 경력이 프로그래밍 경력보다 길게 요구됩니다.[1]",
+      "actually": {
+        "items": [
+          "기계공(machinist)으로 소재를 물리고, 공구를 바꾸고, 치수를 재 본 시간. {추론}",
+          "SpaceX 는 CNC 가공 기술자(machinist) 공고를 따로 낸다 — 그 경력이 이 자리로 이어지는 길로 보인다. {추론}",
+          "한국에서 같은 기술을 증명하는 길은 국가 자격 컴퓨터응용가공산업기사다(도면·CAM·CNC 선반/머시닝센터).[22]"
+        ]
+      },
+      "refs": [1, 22],
+      "study": ["qnet-cam"]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of CNC programming experience",
+      "short": "CNC 프로그램(G코드·CAM)을 짜 본 경력 2년 이상.",
+      "why": "업무 첫 줄이 CAM 으로 G코드를 만드는 일이라 최소 경력을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "CAM 으로 짠 프로그램을 실제 기계에서 돌려 본 경력. {추론}",
+          "NX 를 쓰는 다른 SpaceX 가공장 공고는 프로그래밍 5년 이상을 요구한다 — 같은 회사에서도 자리마다 다르다.[3]"
+        ]
+      },
+      "refs": [1, 3],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work one of the following shifts, overtime, and weekends as needed:",
+      "short": "아래 교대 중 하나를 맡고, 필요하면 야근·주말 근무를 해야 한다.",
+      "why": "가공장은 기계를 오래 돌릴수록 생산량이 늘어 교대 근무를 합니다. {추론}",
+      "actually": {
+        "items": [
+          "교대는 세 가지로 적혀 있다(아래 세 줄).[1]",
+          "같은 자리의 2교대 전용 공고도 따로 올라와 있다.[2]"
+        ]
+      },
+      "refs": [1, 2],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work one of the 2nd shifts, overtime, and weekends as needed:",
+      "short": "(2교대 공고) 2교대 중 하나를 맡고, 필요하면 야근·주말 근무를 해야 한다.",
+      "why": "같은 제목에 '(2nd Shift)' 가 붙은 공고는 이 줄만 다르고 나머지는 같습니다.[2]",
+      "actually": {
+        "items": [
+          "2교대는 낮 시작(정오)과 밤 시작(오후 1~3시) 두 가지다.[1][2]"
+        ]
+      },
+      "refs": [2],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "1st shift start time is 5:00 AM",
+      "short": "1교대는 새벽 5시에 시작한다.",
+      "why": "공고가 교대별 시작 시각을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "8시간 근무라면 오후 1시 반쯤 끝나는 셈이다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "2nd shift (day) start time is 12:00 PM",
+      "short": "2교대(낮)는 정오에 시작한다.",
+      "why": "공고가 교대별 시작 시각을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "저녁 늦게 끝나는 근무다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "2nd shift (night) start time is 1:00 PM to 3:00 PM",
+      "short": "2교대(밤)는 오후 1시~3시 사이에 시작한다.",
+      "why": "공고가 교대별 시작 시각을 범위로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "자정 가까이 끝나는 근무다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to lift up to 25 lbs. unassisted",
+      "short": "약 11kg 까지 혼자 들 수 있어야 한다.",
+      "why": "소재 덩어리·척·공구 홀더를 직접 옮기는 현장 일이라서입니다. {추론}",
+      "actually": {
+        "items": [
+          "25 lbs ≈ 11.3kg.[1]"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work with your hands and use tools/controls",
+      "short": "손으로 공구를 쓰고 기계 조작반을 직접 다룰 수 있어야 한다.",
+      "why": "세팅·시운전을 프로그래머가 직접 하는 자리라서입니다.[1]",
+      "actually": {
+        "items": [
+          "오쿠마 OSP 조작반에서 원점 잡기·공구 보정 입력·싱글 블록 실행. {추론}",
+          "렌치·측정기(마이크로미터·다이얼 게이지)로 물림과 치수를 확인한다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": ["okuma-osp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work in an environment that is in close proximity to loud machinery and in a facility that uses coolants, solvents, and cleaners regularly",
+      "short": "기계 소음이 크고 절삭유·용제·세정제를 늘 쓰는 곳에서 일할 수 있어야 한다.",
+      "why": "금속 가공은 절삭유(공구와 소재를 식히는 액체)를 쓰고 소음이 큽니다. 미국 산업안전보건청(OSHA)은 소음 노출과 절삭유 노출을 따로 안내합니다.[24][25]",
+      "actually": {
+        "items": [
+          "OSHA 는 8시간 평균 85dB 이상이면 청력 보존 프로그램을 요구한다.[24]",
+          "절삭유 안개·피부 접촉이 피부염·호흡기 문제를 일으킬 수 있어 보호구를 쓴다.[25]"
+        ]
+      },
+      "refs": [1, 24, 25],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 무기 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다.",
+      "why": "ITAR(국제 무기 거래 규정)는 로켓 같은 방산 관련 기술 자료를 외국인에게 보여 주는 것도 '수출'로 봅니다.[18] 로켓 부품 도면과 가공 프로그램이 여기에 걸립니다. {추론}",
+      "actually": {
+        "items": [
+          "한국 국적만 있으면 국무부 허가 없이는 지원 대상이 아니다.[1][18]"
+        ]
+      },
+      "refs": [1, 18],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내다.",
+      "why": "미국 연방 정부와 계약한 회사는 평등 고용 의무를 지고 공고에 밝힙니다.[19]",
+      "actually": {
+        "items": [
+          "지원자가 준비할 것은 없다. {추론}"
+        ]
+      },
+      "refs": [19],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈·장애 우대 계획을 보거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내다.",
+      "why": "연방 계약자는 보훈자·장애인 고용 우대 계획(AAP)을 두어야 합니다.[19]",
+      "actually": {
+        "items": [
+          "면접 장소 접근·통역 같은 편의를 미리 요청할 수 있다. {추론}"
+        ]
+      },
+      "refs": [19],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of advanced machining processes and equipment, including integration of automation",
+      "short": "고급 가공 공정·장비를 알고, 자동화(로봇·팔레트 교환)를 붙여 본 경험이 있으면 좋다.",
+      "why": "복합기 한 대가 여러 공정을 끝내는 방향으로 가면, 사람 없이 소재를 갈아 끼우는 자동화가 다음 단계입니다. {추론} 오쿠마는 복합기와 자동화·충돌 방지 기능을 함께 판다.[7][8]",
+      "actually": {
+        "items": [
+          "로봇이 소재를 넣고 빼는 셀, 팔레트 교환으로 밤새 돌리기. {추론}",
+          "기계 안 측정(프로브로 소재 위치·치수를 기계가 스스로 잼) — 다른 SpaceX CNC 공고가 렌쇼 프로브를 적었다.[3]"
+        ]
+      },
+      "refs": [3, 7, 8],
+      "study": ["okuma-osp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in CNC programming using CAM software, with experience in custom post-processing",
+      "short": "CAM 을 능숙하게 쓰고, 기계에 맞게 포스트 프로세서를 직접 고쳐 본 경험이 있으면 좋다.",
+      "why": "CAM 은 기계와 상관없는 중간 데이터(CL 데이터)를 만들고, 포스트 프로세서가 이를 그 기계 방언의 G코드로 바꿉니다.[10] 복합기는 축 구성이 기계마다 달라 기본 포스트로는 알람이 나는 경우가 많습니다.[10] {추론}",
+      "actually": {
+        "items": [
+          "오토데스크 Fusion 의 포스트는 자바스크립트 파일(.cps)이고, 기계별 포스트를 라이브러리에서 받아 고치는 법을 안내서로 공개한다.[11][23]",
+          "고치는 예 — 공구 교환 전 안전 위치로 가는 줄 넣기, 축 한계값, 오쿠마식 좌표 명령(G15) 출력.[9][11]",
+          "고친 포스트는 시뮬레이터로 먼저 확인한다 — 시뮬레이션은 맞는데 기계에서 틀릴 수 있다.[10]"
+        ]
+      },
+      "level": {
+        "basic": "포스트를 골라 출력하고 G코드를 읽을 수 있다",
+        "work": "변수·조건문을 고쳐 출력 형식을 바꾼다",
+        "team": "여러 축 복합기의 축 변환·공구 교환 순서를 포스트에서 직접 다룬다 {추론}"
+      },
+      "refs": [9, 10, 11, 23],
+      "study": ["fusion-post-guide", "fusion-post-library"]
+    },
+    {
+      "section": "preference",
+      "quote": "Solid knowledge of geometry, algebra, and trigonometry applied to complex part geometries",
+      "short": "복잡한 부품 모양을 기하·대수·삼각함수로 계산할 수 있으면 좋다.",
+      "why": "CAM 결과를 검산하거나 기계 앞에서 좌표를 손으로 고칠 때 삼각함수가 필요합니다.[21] {추론}",
+      "actually": {
+        "items": [
+          "구멍 원 좌표(위 첫 줄의 예), 모따기 시작점, 테이퍼 각도. {추론}",
+          "5축에서 공구가 기울면 공구 끝이 옮겨지는 양 — 공구 길이 150mm 가 30도 기울면 X 로 75mm, Z 로 약 20mm 옮겨진다(직접 계산).",
+          "선반 공구 끝의 둥글기와 이송이 만드는 표면 거칠기 — 끝 반경 0.8mm·이송 0.2mm/회전이면 이론값 약 6.25µm(직접 계산, 근사식 f²/8R). {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "B축이 기울 때 공구 끝 이동량",
+          "body": "출력: X 이동 75.000 mm, Z 이동 20.096 mm. 포스트·제어기가 이 보정을 해 주지만 원리를 알아야 시운전 때 이상한 움직임을 알아챈다.",
+          "lang": "python",
+          "code": "import math\nL = 150; b = math.radians(30)\nprint(f\"X 이동 {L*math.sin(b):.3f} mm, Z 이동 {L*(1-math.cos(b)):.3f} mm\")"
+        }
+      ],
+      "refs": [21],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience reading blueprints and interpreting all drawing criteria, notes, and GD&T with high accuracy",
+      "short": "도면의 모든 치수·주석과 기하 공차(GD&T)를 정확히 읽을 수 있으면 좋다.",
+      "why": "GD&T(기하 공차)는 치수 말고 평면도·직각도·위치 같은 '모양의 허용 오차'를 기호로 적는 언어이고, 미국 표준은 ASME Y14.5 입니다.[12] 원점(데이텀)을 어디에 잡는지가 세팅과 프로그램 원점을 정합니다. {추론}",
+      "actually": {
+        "items": [
+          "데이텀 A·B·C 순서대로 물리고 원점을 잡는다. {추론}",
+          "위치 공차 Ø0.05 는 구멍 중심이 이상적 위치에서 지름 0.05mm 원 안에 있어야 한다는 뜻이다. {추론}",
+          "도면 주석(열처리·표면 처리·버 제거)도 공정 순서를 바꾼다. {추론}"
+        ]
+      },
+      "refs": [12],
+      "study": ["asme-y145"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with Okuma OSP controls and troubleshooting multi-axis operations",
+      "short": "오쿠마 OSP 제어기를 다뤄 봤고, 여러 축 가공의 문제를 풀어 봤으면 좋다.",
+      "why": "이 가공장의 기계가 오쿠마라서입니다.[1] OSP 는 오쿠마가 기계와 함께 직접 만드는 제어기로, 윈도우 기반 열린 구조입니다.[6]",
+      "actually": {
+        "items": [
+          "오쿠마 G코드는 화낙과 다르다 — 작업 좌표 G15, 공구 길이 보정 G56.[9]",
+          "복합기용 OSP 화면에서 소재 끝으로 원점 옮기기 같은 기능을 키 하나로 한다.[6]",
+          "충돌 방지(CAS)를 쓰려면 소재·지그·공구 3D 모델을 넣어 둬야 한다.[8]"
+        ]
+      },
+      "refs": [1, 6, 8, 9],
+      "study": ["okuma-osp", "okuma-cas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience programming multi-axis lathes and mills, including 4- and 5-axis applications",
+      "short": "4축·5축 선반과 밀링의 프로그램을 짜 본 경험이 있으면 좋다.",
+      "why": "5축은 직선 3축(X·Y·Z)에 회전 2축을 더해 공구를 기울이므로, 한 번 물린 채로 여러 면과 곡면을 깎습니다.[7] {추론}",
+      "actually": {
+        "items": [
+          "**3+2 가공** — 회전축으로 각도를 정해 두고 3축으로 깎는다. {추론}",
+          "**동시 5축** — 다섯 축이 같이 움직이며 곡면을 따라간다(SpaceX 터빈 날개 공고가 이 일을 적었다).[3]",
+          "복합기 — 선반 주축이 C축(회전 위치) 역할을 하고 공구 머리 B축이 기운다.[7]"
+        ]
+      },
+      "refs": [3, 7],
+      "study": ["smid-handbook", "fusion-post-guide"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to assess personal and team performance, seek feedback, pursue training, and share expertise to build team capabilities",
+      "short": "나와 팀의 성과를 돌아보고, 피드백·교육을 찾고, 아는 것을 나눠 팀을 키워 본 경험.",
+      "why": "업무에 후배 코칭과 교육 공유가 들어 있어 같은 능력을 경험으로 보고 싶어 합니다.[1]",
+      "actually": {
+        "items": [
+          "면접에서는 '후배에게 무엇을 어떻게 가르쳤나', '내 실수에서 무엇을 바꿨나'를 구체적으로 묻는 편이다. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Proactive approach to quality improvement, with a track record of accuracy, thoroughness, and process enhancements",
+      "short": "먼저 나서서 품질을 높이고, 정확·꼼꼼하게 공정을 고쳐 온 기록이 있으면 좋다.",
+      "why": "업무의 원인 분석·시정 조치 줄과 이어집니다.[1][13]",
+      "actually": {
+        "items": [
+          "'불량률을 몇 %에서 몇 %로' 같은 숫자로 말할 수 있는 개선 사례. {추론}"
+        ]
+      },
+      "refs": [1, 13],
+      "study": ["asq-8d"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience drafting detailed instructions, such as safety protocols, operating/maintenance guides, and procedural manuals",
+      "short": "안전 수칙·운전·정비 안내서 같은 자세한 작업 지침을 써 본 경험이 있으면 좋다.",
+      "why": "세팅 시트·표준 만들기 업무와 이어집니다.[1] 교대 근무라 다음 교대가 글만 보고 같은 일을 해야 합니다. {추론}",
+      "actually": {
+        "items": [
+          "한 단계에 한 동작, 사진·그림, 확인 칸을 둔 작업 지침. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Strong skills in routine and technical correspondence to facilitate clear communication across teams",
+      "short": "일상·기술 연락을 글로 분명하게 써서 여러 팀과 소통할 수 있으면 좋다.",
+      "why": "설계팀에 도면 수정을 제안하고 다른 가공장과 일정을 맞추는 업무가 있습니다.[1]",
+      "actually": {
+        "items": [
+          "도면 수정 제안 — 무엇을·왜(가공 시간·불량 근거)·대안을 한 장에. {추론}"
+        ]
+      },
+      "refs": [1],
+      "study": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "smid-handbook",
+      "title": "CNC Programming Handbook (3판)",
+      "by": "Peter Smid · Industrial Press · 2007",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065",
+      "why": "밀링·선반 G코드, 프로그래밍용 수학, 절삭 조건까지 한 권에. CAM 이 낸 G코드를 읽고 검산하는 업무·삼각함수 우대 줄의 바탕."
+    },
+    {
+      "id": "fusion-post-guide",
+      "title": "Autodesk · Post Processor Training Guide",
+      "by": "Autodesk",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://cam.autodesk.com/posts/posts/guides/Post%20Processor%20Training%20Guide.pdf",
+      "why": "포스트 프로세서 파일(.cps)의 구조와 고치는 법. '맞춤 포스트 프로세싱' 우대 줄에 바로 닿는다."
+    },
+    {
+      "id": "fusion-post-library",
+      "title": "Autodesk Fusion · Post Processor Library",
+      "by": "Autodesk",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/MFG-POST-PROCESSOR-LIBRARY-REF.htm",
+      "why": "기계별 포스트를 찾고 불러오는 법. 오쿠마용 포스트를 받아 읽어 보는 첫 단계."
+    },
+    {
+      "id": "okuma-osp",
+      "title": "Okuma · OSP-P300 CNC Control",
+      "by": "Okuma",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.okuma.com/cnc-osp-p300",
+      "why": "이 가공장 기계의 제어기가 무엇을 하는지(복합기용 화면·열린 구조) 회사 설명으로 본다."
+    },
+    {
+      "id": "okuma-cas",
+      "title": "Okuma · Collision Avoidance System",
+      "by": "Okuma",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.okuma.com/collision-avoidance-system",
+      "why": "시운전 때 충돌을 막는 가상 기계가 어떻게 도는지. 세팅·시운전 업무 줄."
+    },
+    {
+      "id": "asme-y145",
+      "title": "ASME Y14.5-2018 Dimensioning and Tolerancing",
+      "by": "ASME",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+      "why": "GD&T 기호·규칙의 원본 표준. 도면 해석 우대 줄과 DFM 제안 줄."
+    },
+    {
+      "id": "autodesk-corners",
+      "title": "Autodesk · How to Machine Internal Corners Without Breaking Your Tools",
+      "by": "Autodesk Fusion 블로그",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-360-machine-internal-corners/",
+      "why": "안쪽 모서리 반경·공구 휨을 숫자로. 설계팀에 도면 수정을 제안할 때 근거로 쓰는 법."
+    },
+    {
+      "id": "asq-8d",
+      "title": "ASQ · Eight Disciplines (8D)",
+      "by": "American Society for Quality",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+      "why": "불량 원인 분석 → 시정 조치 순서. '근본 원인 분석을 이끈다' 업무 줄."
+    },
+    {
+      "id": "asq-5s",
+      "title": "ASQ · Five S Tutorial",
+      "by": "American Society for Quality",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://asq.org/quality-resources/lean/five-s-tutorial",
+      "why": "5S 다섯 단계를 짧게. 작업장 정리·표준 업무 줄."
+    },
+    {
+      "id": "qnet-cam",
+      "title": "Q-Net · 컴퓨터응용가공산업기사 자격 정보",
+      "by": "한국산업인력공단",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.q-net.or.kr",
+      "why": "도면 해독·CAM·CNC 선반/머시닝센터를 한국어로 묶어 배우는 국가 자격. 큐넷에서 자격 이름으로 찾아 출제기준을 본다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "G코드와 도면 읽기",
+      "time": "3~4주",
+      "goal": "선반·밀링 G코드 한 장을 읽고 공구가 어디로 가는지 그릴 수 있고, 도면의 데이텀·위치 공차를 말로 풀 수 있다.",
+      "task": "가상 플랜지 도면(구멍 6개, 위치 공차 Ø0.05)을 그리고, 구멍 좌표를 손으로 계산해 G81 드릴 프로그램을 쓴다.",
+      "resources": ["smid-handbook", "asme-y145", "qnet-cam"]
+    },
+    {
+      "title": "CAM 으로 공구 경로 만들기",
+      "time": "4~6주",
+      "goal": "3D 모델에서 황삭·정삭 경로를 만들고 시뮬레이션으로 충돌·남은 살을 확인할 수 있다.",
+      "task": "가상 브래킷 모델을 만들어 3축 경로를 짜고, 안쪽 모서리 반경을 바꿔 가며 가공 시간이 어떻게 바뀌는지 표로 남긴다.",
+      "resources": ["autodesk-corners", "fusion-post-library"]
+    },
+    {
+      "title": "포스트 프로세서 고치기",
+      "time": "3~4주",
+      "goal": "포스트 파일을 열어 출력 형식(좌표 명령·공구 교환 순서)을 바꿀 수 있다.",
+      "task": "범용 밀링 포스트를 복사해 작업 좌표를 G15 식으로, 공구 길이 보정을 G56 식으로 내도록 고치고, 같은 경로의 출력 두 개를 나란히 비교한다.",
+      "resources": ["fusion-post-guide", "okuma-osp"]
+    },
+    {
+      "title": "복합기·5축과 품질 개선",
+      "time": "6주 이상",
+      "goal": "3+2·동시 5축의 차이를 설명하고, 불량 사례에 8D 보고서를 쓸 수 있다.",
+      "task": "가상 불량 기록(오후에만 치수가 벗어남)으로 8D 보고서 한 장을 쓰고, 원인 후보마다 확인할 데이터를 적는다.",
+      "resources": ["okuma-cas", "asq-8d", "asq-5s"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 시급이 적혀 있다 — Level 4 **시간당 $45.50 ~ $56.00**, Level 5 **$51.00 ~ $63.00**. 주식·보너스는 따로다",
+    "rows": [
+      {
+        "label": "Level 4 기본급",
+        "value": "시간당 $45.50 ~ $56.00 (연 약 $94,640 ~ $116,480)",
+        "basis": "공고 · 2026년",
+        "note": "시급은 공고 그대로 [1]. 연 환산은 주 40시간 × 52주 = 2,080시간으로 직접 곱한 값이고, 야근 수당은 넣지 않았다."
+      },
+      {
+        "label": "Level 5 기본급",
+        "value": "시간당 $51.00 ~ $63.00 (연 약 $106,080 ~ $131,040)",
+        "basis": "공고 · 2026년",
+        "note": "단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "미국 CNC 프로그래머 전체 중앙값",
+        "value": "시간당 $30.50",
+        "peer": true,
+        "basis": "미국 노동통계국(BLS) · 2023년 5월",
+        "note": "직업 분류 51-9162 전국 중앙값. 상위 10% 는 $45.61 [16]. 회사·지역·숙련도가 섞인 값이다."
+      },
+      {
+        "label": "주식·장기 보상",
+        "value": "금액 없음",
+        "basis": "공고 · 2026년",
+        "note": "회사 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [17]. 이 자리는 연봉이 아니라 **시급제**라 교대·야근이 늘면 실수령이 늘어난다 {추론}. SpaceX 는 비상장사라 평균 급여 공시가 없고, 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강 보험", "detail": "의료·안과·치과" },
+      { "name": "은퇴 연금", "detail": "401(k)" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상" },
+      { "name": "병가", "detail": "회사 정책에 따라 적립(법 기준 이상)" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "주식 구매", "detail": "직원 주식 구매 제도(ESPP)로 할인 구매" },
+      { "name": "기타", "detail": "여러 할인·혜택" }
+    ],
+    "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다(2026년) [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+  },
+  "location": {
+    "name": "SpaceX 호손 사업장",
+    "address": "1 Rocket Road, Hawthorne, CA 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 호손 사업장 주소이고, 회사 본사는 텍사스 스타베이스로 옮겼지만 호손은 계속 운영한다는 보도가 있다 [20]. 가공장이 같은 건물에 있는지는 확인하지 않았다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "기계 앞에서 직접 깎아 본 경력이 길고 이제 프로그램 쪽으로 넘어가고 싶은 사람[1]",
+      "오쿠마 복합기·5축 프로그램을 짜 본 사람[1]",
+      "포스트 프로세서를 코드로 고치는 일이 즐거운 사람[10][11]",
+      "설계팀과 도면을 두고 토론하는 게 편한 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][18]",
+      "CNC 가공 5년 이상이 필수라 소프트웨어 개발 경력만으로는 안 된다[1]",
+      "새벽·밤 교대, 야근·주말, 소음·절삭유 환경이다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "CAM 시뮬레이션은 문제없었는데 기계에서 알람이 났습니다. 무엇부터 보겠어요?",
+      "a": "포스트 출력·축 한계·제어기 방언 차이를 가르는지.[9][10]"
+    },
+    {
+      "q": "오쿠마와 화낙 G코드의 차이를 아는 대로 말해 보세요.",
+      "a": "G15·G56 같은 좌표·보정 명령, 공구 교환 방식.[9]"
+    },
+    {
+      "q": "오후에만 한 치수가 0.02mm 벗어납니다. 원인을 어떻게 좁히겠어요?",
+      "a": "열 변형·공구 마모·소재 로트를 데이터로 확인하는 8D 식 접근.[13]"
+    },
+    {
+      "q": "설계팀에 안쪽 모서리 반경을 키워 달라고 하려면 무엇을 들고 가겠어요?",
+      "a": "공구 휨·가공 시간 숫자로 DFM 근거를 대는지.[15]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · CNC Programmer (Starship Components) - Level 4/5", "url": "https://boards.greenhouse.io/spacex/jobs/8939390002?gh_jid=8939390002", "kind": "posting", "note": "업무·요건·교대·시급·복지" },
+    { "n": 2, "title": "SpaceX 채용 · CNC Programmer (Starship Components) - Level 4/5 (2nd Shift)", "url": "https://boards.greenhouse.io/spacex/jobs/8581415002?gh_jid=8581415002", "kind": "posting", "note": "교대 줄만 다른 같은 자리" },
+    { "n": 3, "title": "SpaceX 채용 · CNC Programmer, NX CAM (IGT Blades & Vanes)", "url": "https://boards.greenhouse.io/spacex/jobs/8743358002?gh_jid=8743358002", "kind": "posting", "note": "배스트럽 가공장 — 5축·Vericut·포스트·판 관리·렌쇼 프로브" },
+    { "n": 4, "title": "SpaceX 채용 · CNC Programmer, Development (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8697078002?gh_jid=8697078002", "kind": "posting", "note": "스타링크 개발 가공장 — 5S·GD&T" },
+    { "n": 5, "title": "SpaceX · Starship", "url": "https://www.spacex.com/vehicles/starship/", "kind": "company" },
+    { "n": 6, "title": "Okuma · OSP-P300 CNC Control", "url": "https://www.okuma.com/cnc-osp-p300", "kind": "reference", "note": "제조사 소개" },
+    { "n": 7, "title": "Okuma · MULTUS U3000", "url": "https://www.okuma.com/multus-u3000", "kind": "reference", "note": "제조사 소개 — 복합 가공기" },
+    { "n": 8, "title": "Okuma · Collision Avoidance System", "url": "https://www.okuma.com/collision-avoidance-system", "kind": "reference", "note": "제조사 소개" },
+    { "n": 9, "title": "Modern Machine Shop · Improve Program Compatibility Among Your CNCs", "url": "https://www.mmsonline.com/articles/improve-program-compatibility-among-your-cncs-", "kind": "reference", "note": "오쿠마 G15·G56 과 화낙 G54·G43" },
+    { "n": 10, "title": "CNCCookbook · G-Code CAM Post Processors", "url": "https://s3.amazonaws.com/s3.cnccookbook.com/CCCNCGCodeCAMPostProcessors.htm", "kind": "reference" },
+    { "n": 11, "title": "Autodesk · Post Processor Training Guide", "url": "https://cam.autodesk.com/posts/posts/guides/Post%20Processor%20Training%20Guide.pdf", "kind": "reference" },
+    { "n": 12, "title": "ANSI Webstore · ASME Y14.5-2018 (R2024)", "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024", "kind": "reference" },
+    { "n": 13, "title": "ASQ · Eight Disciplines (8D)", "url": "https://asq.org/quality-resources/eight-disciplines-8d", "kind": "reference" },
+    { "n": 14, "title": "ASQ · Five S Tutorial", "url": "https://asq.org/quality-resources/lean/five-s-tutorial", "kind": "reference" },
+    { "n": 15, "title": "Autodesk · How to Machine Internal Corners Without Breaking Your Tools", "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-360-machine-internal-corners/", "kind": "reference" },
+    { "n": 16, "title": "미국 노동통계국 · Computer Numerically Controlled Tool Programmers (51-9162), May 2023", "url": "https://www.bls.gov/oes/2023/May/oes519162.htm", "kind": "reference" },
+    { "n": 17, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)" },
+    { "n": 18, "title": "22 CFR 120~130 · ITAR", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference" },
+    { "n": 19, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference" },
+    { "n": 20, "title": "LA Business Journal · SpaceX is still big locally", "url": "https://labusinessjournal.com/special-reports/spacex-is-still-big-locally/", "kind": "news", "note": "본사는 텍사스 스타베이스로, 호손 1 Rocket Road 는 계속 운영" },
+    { "n": 21, "title": "Peter Smid · CNC Programming Handbook (3판)", "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065", "kind": "reference", "note": "Industrial Press · 2007 — 프로그래밍용 수학 장 포함" },
+    { "n": 22, "title": "Q-Net · 국가자격 정보", "url": "https://www.q-net.or.kr", "kind": "reference" },
+    { "n": 23, "title": "Autodesk Fusion · Post Processor Library", "url": "https://help.autodesk.com/cloudhelp/ENU/Fusion-CAM/files/MFG-POST-PROCESSOR-LIBRARY-REF.htm", "kind": "reference" },
+    { "n": 24, "title": "OSHA · Occupational Noise Exposure", "url": "https://www.osha.gov/noise", "kind": "reference" },
+    { "n": 25, "title": "OSHA · Metalworking Fluids", "url": "https://www.osha.gov/metalworking-fluids", "kind": "reference" }
+  ],
+  "caveat": "SpaceX 가공장이 직접 낸 발표·글은 찾지 못했습니다. 회사 근거는 이 공고와 같은 회사의 다른 CNC 공고 셋뿐이고, 오쿠마 제어기·포스트 프로세서·GD&T·품질 기법은 제조사 자료와 표준·업계 해설로 '보통 이런 것'을 보였습니다. 실제로 깎는 스타십 부품의 종류, 쓰는 CAM 소프트웨어 이름은 공고에 없어 확인하지 않았습니다."
+}
