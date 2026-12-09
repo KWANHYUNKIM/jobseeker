@@ -1,0 +1,910 @@
+{
+ "id": "spacex-starfall-aerospace-software",
+ "company": "SpaceX",
+ "role": "Aerospace Software Engineer",
+ "team": "Starfall Engineering — 궤도에서 화물을 싣고 있다가 태평양으로 내려오는 재진입 캡슐 '스타폴'의 항전 소프트웨어·펌웨어",
+ "jobs": [
+  "ats-greenhouse:spacex:8939698002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "우주에서 무중력 제조·화물 운송을 하고 돌아오는 **재진입 캡슐(스타폴)** 안의 컴퓨터·마이크로컨트롤러에 들어갈 **C++ 소프트웨어와 펌웨어**를 만들고, 기판을 살리고, 시험대에서 붙이고, 발사까지 지원합니다.[1][4]",
+  "env": "2026년 6월 첫 시험 비행을 한 **개발 초기 기체**[4]라 요구가 자주 바뀌고, 회사는 한 사람이 코드·시험·운영까지 끝까지 맡는 방식입니다.[1][8]",
+  "oneline": "임베디드 C++ 개발자가 우주선 한 대를 처음부터 같이 만드는 자리. **C/C++ 1년 + 마이크로컨트롤러 + 검증 습관**이 중심이고, 미국 ITAR 조건이 있습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and deliver high-quality software and firmware for common processors and micro-controllers",
+   "short": "우주에 나갔다 돌아오는 캡슐 안의 작은 컴퓨터(마이크로컨트롤러)에 들어갈 프로그램을 짜서 내놓는 일.",
+   "why": "스타폴(Starfall)은 궤도에서 화물을 싣고 있다가 태평양으로 내려오는 재진입 캡슐이고, 2026년 6월 23일 팰컨 9로 첫 시험 비행을 했습니다.[4][5] 공고는 이 조직이 '다음 세대 항전(전기·전자 장비) 시스템'의 소프트웨어와 펌웨어(기기에 박혀 도는 프로그램)를 설계·구현한다고 적었습니다.[1] 캡슐에는 주 엔진이 없고 가스로 자세만 바꾸는 장치와 낙하산 세 개가 있어, 이것들을 켜고 끄는 판단을 컴퓨터가 합니다.[4]",
+   "actually": {
+    "intro": "같은 회사 비행 소프트웨어가 공개한 모양입니다. 스타폴 자체 코드 구조는 공개되지 않았습니다.[7]",
+    "items": [
+     "**제어 주기** — 입력 읽기(센서 값·네트워크 패킷·관성 측정 장치·지상 명령) → 상태 계산 → 출력 쓰기를 정해진 박자로 되풀이한다. 드래곤 주 비행 컴퓨터는 10Hz(초당 10번), 일부는 50Hz다.[7]",
+     "**언어** — 회사 코드는 대부분 C++이고, 설정은 소프트웨어 개발자가 아닌 엔지니어도 고칠 수 있게 만든 작은 텍스트 언어로 둔다.[7]",
+     "**'흔한 프로세서'와 '마이크로컨트롤러' 둘 다** — 리눅스가 도는 비행 컴퓨터가 있고[9], 센서·밸브 곁에는 운영체제 없이 도는 작은 칩이 붙는다 {추론}.",
+     "**고장 나누기** — 한 하위 시스템(예: 추진)의 소프트웨어 오류가 다른 하위 시스템(유도·생명 유지)으로 번지지 않게 나눈다.[7]",
+     "**원격 측정(텔레메트리)** — 값을 이름·값 쌍으로 20~100ms마다 내보내 지상이 본다.[7]"
+    ]
+   },
+   "how_far": "무엇을 해야 하는지(요구사항)는 비행체 쪽 엔지니어와 함께 정하고, 개발자는 코드·시험·운영 지원까지 자기 소프트웨어의 전 과정을 맡는다고 공고가 적었습니다.[1] 레벨 1·2 자리라 설계를 처음부터 이끄는 것보다 맡은 장치 하나를 끝까지 내놓는 것이 출발선입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    9
+   ],
+   "study": [
+    "so-dragon",
+    "making-embedded",
+    "realtime-cpp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support launch operations",
+   "short": "발사·비행 날 관제실에서 소프트웨어 쪽 문제를 바로 보고 답할 수 있게 대기하는 일.",
+   "why": "공고는 이 자리가 SpaceX 기체를 '자주, 안전하게, 믿을 수 있게' 쏘는 능력에 직접 영향을 준다고 적었습니다.[1] 스타폴 첫 비행 중계에서는 SpaceX 항전 엔지니어가 목표를 '제어 비행을 보이고 태평양에 내리는 것'이라고 말했습니다.[5]",
+   "actually": {
+    "items": [
+     "**원격 측정 보기** — 비행 중 들어오는 값이 예상 범위에 있는지 본다. 운영자와 승무원은 알고리즘의 판단을 덮어쓸 수 있게 설계돼 있다.[7]",
+     "**발사 전 점검** — 소프트웨어 판(버전)과 설정이 맞게 올라갔는지 확인한다. 회사는 시험 데이터에 자동으로 조건 검사를 거는 원격 측정 보고 서비스를 쓴다.[8]",
+     "**이상이 보이면** — 그 값이 센서 고장인지 코드 문제인지 판단해 진행·중단 판단에 의견을 낸다 {추론}."
+    ]
+   },
+   "how_far": "발사 지휘는 운영 담당이 합니다. 개발자는 자기 소프트웨어가 어떻게 동작해야 하는지 알고, 이상한 값을 보면 바로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    8
+   ],
+   "study": [
+    "so-dragon"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with peers and customers",
+   "short": "다른 팀 엔지니어와, 캡슐에 짐을 싣는 고객과 요구사항·문제를 맞춰 가는 일.",
+   "why": "스타폴은 우주 제조(무중력·진공에서 만드는 것)와 '우주를 지나는 화물 배송'을 고객에게 파는 캡슐로 계획됐습니다.[4] 그래서 '고객'이 공고 줄에 들어 있습니다.[1] 회사는 개발자를 QA·시험 담당과 따로 나누지 않고 한 사람이 끝까지 맡게 해 협업 범위가 넓습니다.[8]",
+   "actually": {
+    "items": [
+     "같은 기체를 만드는 전기·기계·시험 엔지니어와 인터페이스(어떤 신호를 몇 번 핀으로, 몇 Hz로 주고받나)를 맞춘다 {추론}.",
+     "고객 화물이 전원·데이터를 요구하면 그 연결을 소프트웨어 쪽에서 받는다 — 화물 탑재 여부·방식은 아직 공개되지 않았다.[4]",
+     "코드 변경은 리뷰 조건을 채워야 합쳐진다 — 동료 리뷰가 일상 협업이다.[8]"
+    ]
+   },
+   "how_far": "고객 협상은 사업 쪽 몫입니다. 개발자는 기술 요구를 정확히 받아 적고, 안 되는 것을 이유와 함께 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    8
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Bring up and validate devices that communicate-to and fly-in space",
+   "short": "새로 만든 기판에 처음 전원을 넣고 프로그램을 올려, 통신·센서가 제대로 도는지 하나씩 확인하는 일.",
+   "why": "'브링업(bring-up)'은 새 하드웨어가 처음 살아나게 하는 과정입니다. 스타폴은 아직 시험 비행 단계라 새 항전 기판이 계속 나옵니다.[4][6] 같은 조직의 HITL 공고는 실제 비행 장비가 처음 한 시스템으로 모이는 시험대를 만든다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**처음 말 걸기** — 디버거로 칩에 붙어 '헬로 월드'를 띄운다. NXP 개발 보드 안내서도 SDK 받기 → 예제 빌드 → 디버그 순서다.[10][11]",
+     "**레지스터 읽기** — 데이터시트대로 설정했는데 값이 안 나오면 오실로스코프·로직 분석기로 실제 신호를 본다.[14]",
+     "**통신 확인** — 보낸 바이트와 받은 바이트가 같은지 CRC(오류 검사 값)로 본다 — 아래 예.[24]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "기판 하나를 살리는 보통 순서 {추론}[14]",
+     "steps": [
+      "전원 · 전압·전류가 맞나",
+      "클럭·디버거 연결 · JTAG/SWD 로 칩에 붙는다",
+      "최소 프로그램 · LED·UART 로 '살아 있음'",
+      "주변 장치 · SPI·I2C·CAN 으로 센서와 대화",
+      "통신 · 다른 상자·지상과 패킷 주고받기",
+      "검증 · 정해진 시험 항목 통과 기록"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "패킷을 만들고 검사 값 붙이기 (직접 돌린 출력)",
+     "body": "센서 값(종류·순번·온도)을 빅엔디언으로 묶고 CRC-16/CCITT-FALSE 를 계산합니다. '123456789' 의 표준 검사값 0x29b1 이 나와야 맞게 짠 것입니다.[24] 마지막 줄처럼 바이트 순서를 거꾸로 읽으면 순번 1234 가 53764 가 됩니다.",
+     "lang": "python",
+     "code": "import struct\n\ndef crc16_ccitt(data: bytes, crc: int = 0xFFFF) -> int:\n    for b in data:\n        crc ^= b << 8\n        for _ in range(8):\n            crc = ((crc << 1) ^ 0x1021) & 0xFFFF if crc & 0x8000 else (crc << 1) & 0xFFFF\n    return crc\n\nprint(hex(crc16_ccitt(b\"123456789\")))      # 0x29b1\npkt = struct.pack(\">BHf\", 0x01, 1234, 21.5)  # 종류·순번·온도\nprint(pkt.hex())                            # 0104d241ac0000\nprint(struct.unpack(\">BHf\", pkt))           # (1, 1234, 21.5)\nprint(struct.unpack(\"<H\", pkt[1:3])[0])     # 53764"
+    }
+   ],
+   "how_far": "회로 설계는 전기 엔지니어 몫입니다. 개발자는 데이터시트를 읽고 칩을 설정해 '살아 있음'과 '통신 됨'을 증명하는 데까지 맡습니다. {추론}",
+   "refs": [
+    3,
+    4,
+    6,
+    10,
+    11,
+    14,
+    24
+   ],
+   "study": [
+    "making-embedded",
+    "nxp-frdm",
+    "mcuxpresso"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze test results and bugs which require in-depth investigations",
+   "short": "시험에서 나온 이상한 결과·버그를 로그와 신호까지 파고들어 진짜 원인을 찾는 일.",
+   "why": "회사는 소프트웨어를 '쓰는 것'은 비행 준비의 작은 부분이고 대부분이 검증이라고 말했습니다.[7] 한 엔지니어가 티켓을 받으면 버그 재현부터 수정·시험·리뷰·배포까지 맡는 '책임 엔지니어' 방식입니다.[8]",
+   "actually": {
+    "items": [
+     "**재현** — 같은 입력을 다시 넣어 같은 버그가 나는지. 회사는 원격 측정을 코드 판과 함께 저장해 그때 상황을 다시 돌려 본다.[9]",
+     "**나누기** — 하드웨어 문제인지 소프트웨어 문제인지, 타이밍(주기 밀림)인지 값(계산 오류)인지 좁혀 간다 {추론}.",
+     "**고치고 막기** — 고친 뒤 같은 버그를 잡는 자동 시험을 더한다. 회사의 CI는 한 달에 약 100만 번 빌드를 돌린다.[8]"
+    ]
+   },
+   "how_far": "'깊은 조사'라는 말대로 증상만 덮지 않고 원인을 글로 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "tdd-embedded-c",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on integration and troubleshooting of flight hardware/software systems",
+   "short": "실제 비행 장비를 책상 위에 펼쳐 놓고(HITL) 소프트웨어와 함께 붙여 보며 문제를 손으로 고치는 일.",
+   "why": "회사는 연료 탱크·엔진만 빼고 로켓 속 컴퓨터·센서를 탁자 위에 펼친 시험대를 '히틀(HITL, Hardware-in-the-Loop)'이라 부릅니다.[8] 스타폴에는 이 시험대를 만드는 팀이 따로 있고, 그 공고는 HITL을 '실제 하드웨어가 처음 완전한 시스템으로 모이는 때'라고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "비행 항전·랙·전원·자체 시뮬레이터가 한 시스템으로 연결된 시험대에 내 소프트웨어를 올린다.[3]",
+     "시뮬레이터가 가짜 센서 값(고도·자세)을 넣고, 소프트웨어가 낙하산·밸브 명령을 맞게 내는지 본다 {추론}.",
+     "케이블·커넥터 문제인지 코드 문제인지 멀티미터·오실로스코프로 직접 잰다 — 같은 조직 HITL 공고가 요구하는 장비다.[3]"
+    ]
+   },
+   "how_far": "시험대 자체는 HITL 팀이 만듭니다.[3] 이 자리는 그 위에서 자기 소프트웨어를 붙이고, 문제가 생기면 계측기를 들고 원인을 좁힐 수 있으면 됩니다. {추론}",
+   "refs": [
+    3,
+    8
+   ],
+   "study": [
+    "so-testing",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work in a dynamic environment with changing needs, requirements, and challenges",
+   "short": "아직 시험 단계인 기체라 요구사항이 자주 바뀌니, 그때그때 우선순위를 바꿔 일한다는 뜻.",
+   "why": "스타폴은 첫 시험 비행을 한 뒤 두 번째 시험 비행을 준비 중이라고 보도됐고, 운영 목표는 이 10년 안입니다.[4][6] 회사는 아직 비행 기간·화물 탑재 여부를 공개하지 않았습니다.[4]",
+   "how_far": "'변하는 요구'는 설계가 굳지 않았다는 뜻입니다. 코드를 바꾸기 쉽게(설정으로 빼고, 시험으로 지키고) 짜는 습관이 여기서 쓰입니다. {추론}",
+   "refs": [
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, data science, engineering, math, physics, or scientific discipline; OR 2+ years of professional experience in writing software in lieu of a degree",
+   "short": "컴퓨터공학·공학·수학·물리 등 학사, 또는 학위 대신 소프트웨어 개발 경력 2년.",
+   "why": "공고가 학위 대신 실무 경력 2년을 받는다고 적었습니다.[1] 우주 경험은 필요 없고 다른 분야의 새 생각을 원한다고도 적었습니다.[1]",
+   "how_far": "데이터 과학까지 받는 넓은 범위입니다. 학위가 없다면 경력이 '소프트웨어를 쓰는 일'이어야 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in software development with C++ or C languages",
+   "short": "C++ 또는 C 로 소프트웨어를 만든 경험 1년 — 신입~초급 자리라는 뜻.",
+   "why": "회사 비행 코드는 초기부터 대부분 C++입니다.[7] 같은 제목의 선임(Sr.) 공고는 이 줄만 '5년 이상'으로 다르고 급여가 더 높습니다.[2]",
+   "actually": {
+    "items": [
+     "**메모리를 미리 정하기** — 비행 코드 규칙은 초기화가 끝난 뒤 힙 할당을 막는 경우가 많다. 미국 전투기용 C++ 규칙(JSF AV)이 그 예다.[12]",
+     "**규칙 자동 검사** — 회사는 코딩 표준·정적 분석 검사를 자동으로 돌리고, 빌드가 깨지면 크게 알린다.[9]"
+    ]
+   },
+   "level": {
+    "basic": "포인터·배열·구조체·비트 연산 · 헤더/소스 나누기 · 빌드 오류 읽기",
+    "work": "클래스·템플릿 · RAII · 고정 크기 컨테이너(std::array) · 정수 오버플로·부호 문제",
+    "team": "힙(new) 없이 짜기 · 인터럽트와 공유 변수 · 코딩 규칙(JSF AV C++ 같은) · 정적 분석 통과"
+   },
+   "how_far": "'1년'은 학교 과제가 아니라 실제로 돌아간 C/C++ 코드를 말할 수 있으면 됩니다(인턴·연구 포함으로 보는 것이 보통) {추론}.",
+   "refs": [
+    1,
+    2,
+    7,
+    9,
+    12
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "realtime-cpp",
+    "jsf-av"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available to work extended hours and weekends when needed to meet critical deadlines",
+   "short": "중요한 마감(발사 등) 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건으로 따로 적혀 있습니다.[1] 같은 조직의 선임 공고에도 같은 문구가 있습니다.[2]",
+   "how_far": "근무 조건이라 지원 전에 받아들일 수 있는지 스스로 정해야 합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "로켓·우주선 기술은 미국 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다. 규제가 말하는 '미국인'의 정의가 공고의 네 가지입니다.[17]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[22]",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[23]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Development experience with microcontrollers",
+   "short": "운영체제 없이 도는 작은 칩에 직접 프로그램을 올려 본 경험이 있으면 좋다.",
+   "why": "업무 첫 줄이 '흔한 프로세서와 마이크로컨트롤러'용 소프트웨어·펌웨어입니다.[1] 마이크로컨트롤러는 메모리가 수백 KB 남짓이고, 정해진 시간 안에 답해야 하는 일을 맡습니다.[14]",
+   "actually": {
+    "items": [
+     "**인터럽트** — 바이트가 들어오면 하던 일을 멈추고 짧게 받아 두고, 처리는 메인 루프에서 한다.[14]",
+     "**주변 장치 설정** — 타이머·UART·SPI·ADC 레지스터를 데이터시트대로 켠다.[14]",
+     "**저전력·워치독** — 멈추면 스스로 재시작하게 감시 타이머를 둔다.[14]"
+    ]
+   },
+   "how_far": "아두이노 수준을 넘어, 벤더 SDK나 레지스터로 주변 장치를 켜 보고 인터럽트를 써 본 경험이면 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    14
+   ],
+   "study": [
+    "making-embedded",
+    "nxp-frdm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong software engineering fundamentals in C++",
+   "short": "C++ 를 '쓸 줄 아는' 것을 넘어, 왜 그렇게 짜는지 설명할 수 있는 기본기.",
+   "why": "자격요건은 C 또는 C++ 1년이지만, 우대사항은 C++ 기본기를 따로 꼽았습니다.[1] 회사 코드의 주 언어가 C++이기 때문입니다.[7]",
+   "actually": {
+    "items": [
+     "객체 수명과 자원 정리(RAII), 복사·이동의 비용.",
+     "템플릿으로 크기를 컴파일할 때 정해 힙 없이 쓰는 법 — 마이크로컨트롤러용 C++ 책이 다루는 주제다.[25]",
+     "정의되지 않은 동작(부호 있는 정수 넘침·초기화 안 한 변수)을 피하는 습관 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    7,
+    25
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "realtime-cpp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid fundamental knowledge of computer architecture and networks",
+   "short": "CPU·메모리·캐시가 어떻게 도는지, 패킷이 어떻게 오가는지 바닥부터 아는 것.",
+   "why": "비행 소프트웨어의 입력에는 센서 값과 함께 네트워크 패킷이 들어 있고[7], 비행 컴퓨터는 리눅스 위에서 돕니다.[9] 바이트 순서·정렬·타이밍 같은 문제가 여기서 생깁니다.[15]",
+   "actually": {
+    "items": [
+     "**데이터 표현** — 정수·실수가 메모리에 어떻게 놓이나, 엔디언 — 업무④ 예에서 순서를 틀리면 1234 가 53764 가 된다.[15]",
+     "**메모리 계층** — 캐시·DMA 때문에 CPU가 본 값과 장치가 본 값이 다를 수 있다.[15]",
+     "**네트워크** — 소켓·UDP/TCP의 차이, 패킷이 빠지거나 늦을 때.[15]"
+    ]
+   },
+   "refs": [
+    7,
+    9,
+    15
+   ],
+   "study": [
+    "csapp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with NXP microcontrollers",
+   "short": "NXP(네덜란드 반도체 회사) 마이크로컨트롤러를 써 봤으면 좋다 — 이 팀 기판에 들어간 칩으로 보인다.",
+   "why": "공고가 칩 제조사를 이름으로 꼽았습니다.[1] 어떤 제품군인지는 공개되지 않았습니다 {추론}. NXP는 개발 보드(FRDM)와 무료 SDK·도구(MCUXpresso)를 내놓아 혼자 연습할 수 있습니다.[10][11]",
+   "how_far": "특정 칩 경험이 없어도, NXP 보드 하나로 예제 빌드 → 디버거 연결 → 주변 장치 설정까지 해 보면 면접에서 말할 거리가 생깁니다. {추론}",
+   "refs": [
+    1,
+    10,
+    11
+   ],
+   "study": [
+    "nxp-frdm",
+    "mcuxpresso"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Commitment to high standard of software development, including adherence to software process and best practices",
+   "short": "리뷰·시험·티켓 같은 정해진 절차를 귀찮아하지 않고 지키는 태도.",
+   "why": "회사는 변경마다 티켓·코드 리뷰·승인을 요구하고 이를 자동으로 검사합니다.[9] 소프트웨어 품질 기준은 NASA 소프트웨어 등급을 본떠 등급별로 나뉘고, 승무원 안전에 걸린 비행 코드가 가장 높습니다.[8]",
+   "actually": {
+    "items": [
+     "변경마다 티켓 — 무엇을 왜 바꿨나가 남는다.[9]",
+     "리뷰 조건을 채워야 합쳐지고, 합친 뒤에도 시험이 돈다.[8]",
+     "NASA 소프트웨어 공학 안내서는 등급별로 필요한 활동(요구사항 추적·시험·형상 관리)을 정리해 두었다.[13]"
+    ]
+   },
+   "refs": [
+    8,
+    9,
+    13
+   ],
+   "study": [
+    "nasa-swehb",
+    "jsf-av"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Linux and bash shell scripting",
+   "short": "리눅스에서 일하고, 반복 작업을 bash 스크립트로 묶을 수 있으면 좋다.",
+   "why": "회사는 비행 제어·지상국·개발자 책상까지 리눅스를 씁니다.[9] 빌드·배포·시험 기록 처리 같은 반복 일이 셸에서 이뤄집니다 {추론}.",
+   "actually": {
+    "items": [
+     "시험 로그에서 오류 줄만 골라 장치별로 세기 — grep·awk·sort·uniq 를 파이프로 잇는다.[16]",
+     "기판에 펌웨어를 올리고 결과를 확인하는 순서를 스크립트 하나로 — 실패하면 멈추게(set -e) 쓴다.[16]",
+     "gdb 같은 리눅스 도구로 디버깅한다 — 회사 비행 소프트웨어 팀이 쓴다고 밝힌 도구다.[9]"
+    ]
+   },
+   "refs": [
+    9,
+    16
+   ],
+   "study": [
+    "bash-manual"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of verification methodologies",
+   "short": "'동작한다'를 어떻게 증명하나 — 단위 시험부터 HITL 까지 검증 방법을 아는 것.",
+   "why": "회사는 자동 시험, 사람 시험, 시험 데이터에 조건 검사를 거는 원격 측정 서비스, HITL 시험대를 함께 씁니다.[8] 검증이 비행 준비의 대부분이라고도 했습니다.[7]",
+   "actually": {
+    "items": [
+     "요구사항마다 어떤 시험이 그것을 증명하는지 잇는 추적 표.[13]",
+     "하드웨어 없이 PC에서 돌리려면 하드웨어 접근을 인터페이스 뒤로 숨긴다 — 임베디드 C 시험 책의 핵심 기법이다.[14]",
+     "실패한 시험은 고친 뒤 되풀이 시험에 남긴다.[8]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "검증의 층 — 아래로 갈수록 실제 비행에 가깝다[8][13]",
+     "steps": [
+      "단위 시험 · 함수 하나, PC에서",
+      "통합 시험 · 모듈끼리",
+      "HITL · 실제 비행 컴퓨터·센서와 시뮬레이터",
+      "시스템 시험 · 기체 전체",
+      "비행 · 원격 측정으로 확인"
+     ]
+    }
+   ],
+   "refs": [
+    7,
+    8,
+    13
+   ],
+   "study": [
+    "tdd-embedded-c",
+    "nasa-swehb",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication & documentation skills, and ability to collaborate in multidisciplinary environments",
+   "short": "전기·기계·시험 엔지니어와 말이 통하고, 한 일을 글로 남기는 능력.",
+   "why": "스타폴 조직은 기체 개발의 모든 단계에 관여한다고 공고가 적었고[1], 같은 조직의 HITL 공고도 소통 능력을 꼽았습니다.[3] 회사는 변경마다 티켓에 기록을 남깁니다.[9]",
+   "how_far": "버그 보고서 하나를 남이 다시 재현할 수 있게 쓰는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    9
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "보드에 처음 전원을 넣고 LED 가 켜질 때 즐거운 사람",
+   "버그를 덮지 않고 원인까지 파고드는 사람[1]",
+   "우주 경험은 없지만 다른 분야 임베디드 경험이 있는 사람 — 공고가 우주 경험은 필요 없다고 적었다[1]",
+   "시험·리뷰 절차를 귀찮아하지 않는 사람[9]"
+  ],
+  "hard": [
+   "마감 앞에서는 긴 시간·주말 근무가 조건이다[1]",
+   "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[17]",
+   "개발 초기 기체라 요구가 자주 바뀐다[1][6]",
+   "회사 코드 구조·사용 칩은 공개되지 않아 지원 전에 알 수 있는 것이 적다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 기판에 처음 전원을 넣었는데 UART 로 아무것도 안 나옵니다. 무엇부터 보겠어요?",
+   "a": "브링업 업무 줄 — 전원·클럭·핀 설정·보드레이트 순으로 좁히는 법.[14]"
+  },
+  {
+   "q": "인터럽트에서 받은 바이트를 메인 루프에 어떻게 넘기나요? 버퍼가 가득 차면요?",
+   "a": "마이크로컨트롤러 우대사항 — 링 버퍼와 공유 변수.[14]"
+  },
+  {
+   "q": "비행 코드에서 초기화 뒤 new 를 쓰지 말라는 규칙은 왜 있을까요?",
+   "a": "C++ 요건과 코딩 규칙.[12]"
+  },
+  {
+   "q": "시험대에서 가끔만 나는 버그를 어떻게 재현하고 원인을 증명하겠어요?",
+   "a": "회사가 텔레메트리를 코드 판과 함께 저장하는 이유.[8][9]"
+  },
+  {
+   "q": "하드웨어가 없을 때 펌웨어를 어떻게 시험하나요? HITL 과는 무엇이 다른가요?",
+   "a": "'검증 방법' 우대사항과 회사의 HITL.[8][14]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Aerospace Software Engineer (Starfall)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8939698002?gh_jid=8939698002",
+   "kind": "posting",
+   "note": "호손, 레벨 1·2 급여 표기"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Aerospace Sr. Software Engineer (Starfall)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8969380002",
+   "kind": "posting",
+   "note": "같은 본문, 경력 5년 이상·급여만 다르다"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Avionics System Engineer, HITL (Starfall)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8748882002",
+   "kind": "posting",
+   "note": "같은 조직의 HITL 시험대 팀"
+  },
+  {
+   "n": 4,
+   "title": "Spaceflight Now · SpaceX launches reentry capsule demo mission called 'Starfall'",
+   "url": "https://spaceflightnow.com/2026/06/23/live-coverage-spacex-to-launch-reentry-capsule-demo-mission-called-starfall/",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "FAA 환경 평가서의 크기·질량·낙하산·자세 제어 내용을 옮김"
+  },
+  {
+   "n": 5,
+   "title": "Via Satellite · SpaceX Launches New Microgravity Lab Demo, Starfall",
+   "url": "https://www.satellitetoday.com/launch/2026/06/23/spacex-launches-new-microgravity-lab-demo-starfall/",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "중계 중 SpaceX 엔지니어가 밝힌 시험 목표"
+  },
+  {
+   "n": 6,
+   "title": "SatNews · SpaceX demonstrates Starfall capsule",
+   "url": "https://satnews.com/2026/08/01/spacex-demonstrates-starfall-capsule-as-liquidity-event-accelerates-in-space-manufacturing-ventures/",
+   "kind": "news",
+   "date": "2026-08-01",
+   "note": "두 번째 시험 비행 준비 보도. 착수 결과는 근거가 적혀 있지 않다"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 개발 리드 인터뷰"
+  },
+  {
+   "n": 8,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 소프트웨어 배포 엔지니어링 그룹 인터뷰"
+  },
+  {
+   "n": 9,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013-03-06",
+   "note": "당시 항전 비행 소프트웨어 리드의 임베디드 리눅스 컨퍼런스 발표 보도"
+  },
+  {
+   "n": 10,
+   "title": "NXP · Getting Started with FRDM-MCXN947",
+   "url": "https://www.nxp.com/document/guide/getting-started-with-frdm-mcxn947%3AGS-FRDM-MCXN947",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "NXP · MCUXpresso SDK Builder",
+   "url": "https://mcuxpresso.nxp.com",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "kind": "reference",
+   "date": "2005"
+  },
+  {
+   "n": 13,
+   "title": "NASA Software Engineering Handbook (NASA-HDBK-2203)",
+   "url": "https://swehb.nasa.gov",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Elecia White · Making Embedded Systems, 2nd Edition (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "kind": "reference",
+   "date": "2024"
+  },
+  {
+   "n": 15,
+   "title": "Bryant · O'Hallaron · Computer Systems: A Programmer's Perspective, 3rd Edition",
+   "url": "https://csapp.cs.cmu.edu/3e/about.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "GNU Bash Reference Manual",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company"
+  },
+  {
+   "n": 20,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company"
+  },
+  {
+   "n": 21,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "CRC RevEng · Catalogue of parametrised CRC algorithms (16 bits)",
+   "url": "https://reveng.sourceforge.io/crc-catalogue/16.htm",
+   "kind": "reference",
+   "note": "CRC-16/IBM-3740(=CCITT-FALSE) 검사값 0x29B1"
+  },
+  {
+   "n": 25,
+   "title": "Christopher Kormanyos · Real-Time C++, 4th Edition (Springer)",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "kind": "reference",
+   "date": "2021"
+  }
+ ],
+ "caveat": "스타폴은 2026년 6월 첫 시험 비행을 한 개발 초기 기체이고, 회사는 비행 기간·화물 탑재·내부 구조를 공개하지 않았습니다.[4] 회사 소프트웨어 방식은 2013·2021년 드래곤·팰컨 쪽 발표·인터뷰에서 온 것이라 스타폴 팀이 그대로 하는지는 알 수 없습니다. 사용하는 NXP 칩 제품군도 공개되지 않았습니다.",
+ "resources": [
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX starships",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "why": "이 회사 비행 소프트웨어가 어떻게 생겼나 — 제어 주기·C++·고장 나누기·원격 측정. 업무①②를 읽기 전에 본다."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "HITL·CI·책임 엔지니어 방식 — 업무⑤⑥과 '검증 방법' 우대사항의 회사 쪽 설명."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "why": "마이크로컨트롤러 소프트웨어 설계·인터럽트·디버깅·브링업. 업무①④와 마이크로컨트롤러 우대사항의 기본서."
+  },
+  {
+   "id": "realtime-cpp",
+   "title": "Real-Time C++ (4판)",
+   "by": "Christopher Kormanyos · Springer · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "why": "마이크로컨트롤러에서 C++20(템플릿·객체지향)을 힙 없이 쓰는 법 — 'C++ 기본기' 우대사항을 이 자리에 맞게."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "Effective Modern C++",
+   "by": "스콧 마이어스 · 류광 옮김 · 인사이트 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160823",
+   "why": "이동·완벽 전달·스마트 포인터·noexcept 등 C++11/14 를 바르게 쓰는 42가지 — 자격요건 C++ 줄을 '설명할 수 있는' 수준으로."
+  },
+  {
+   "id": "tdd-embedded-c",
+   "title": "임베디드 C를 위한 TDD",
+   "by": "제임스 그레닝 · 인사이트 · 2012",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000012556079",
+   "why": "하드웨어 없이 PC에서 펌웨어를 시험하는 법(가짜 하드웨어·인터페이스 분리) — 업무⑤와 '검증 방법' 우대사항."
+  },
+  {
+   "id": "csapp",
+   "title": "Computer Systems: A Programmer's Perspective (3판)",
+   "by": "Randal Bryant · David O'Hallaron · Pearson",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://csapp.cs.cmu.edu/3e/about.html",
+   "why": "데이터 표현·메모리 계층·링킹·네트워크 프로그래밍 — '컴퓨터 구조와 네트워크' 우대사항을 한 권으로."
+  },
+  {
+   "id": "nxp-frdm",
+   "title": "Getting Started with FRDM-MCXN947",
+   "by": "NXP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nxp.com/document/guide/getting-started-with-frdm-mcxn947%3AGS-FRDM-MCXN947",
+   "why": "NXP 개발 보드로 SDK 받기 → 예제 빌드 → 디버그까지 — 'NXP 마이크로컨트롤러' 우대사항을 혼자 연습하는 출발점."
+  },
+  {
+   "id": "mcuxpresso",
+   "title": "MCUXpresso SDK Builder",
+   "by": "NXP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mcuxpresso.nxp.com",
+   "why": "보드별 드라이버·예제 묶음을 받는 곳. 주변 장치(UART·SPI·CAN) 예제를 고쳐 보며 브링업을 익힌다."
+  },
+  {
+   "id": "jsf-av",
+   "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "by": "Lockheed Martin · 2005",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "why": "안전이 걸린 비행 코드에서 C++ 를 어디까지 제한하나(힙·예외·재귀) — 'C++ 1년' 다음 단계와 '절차 준수' 우대사항."
+  },
+  {
+   "id": "nasa-swehb",
+   "title": "NASA Software Engineering Handbook",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://swehb.nasa.gov",
+   "why": "소프트웨어 등급별로 필요한 요구사항 추적·시험·형상 관리 — 회사가 품질 기준을 본떴다는 NASA 등급의 원문."
+  },
+  {
+   "id": "bash-manual",
+   "title": "GNU Bash Reference Manual",
+   "by": "GNU",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.gnu.org/software/bash/manual/",
+   "why": "파이프·리다이렉션·set -e·조건문 — 'Linux·bash' 우대사항의 정확한 정의."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 비행 소프트웨어 감 잡기",
+   "time": "2~3일",
+   "goal": "스타폴이 무엇이고, 회사 비행 소프트웨어가 어떻게 돌고 어떻게 시험되는지 말로 설명할 수 있다.",
+   "resources": [
+    "so-dragon",
+    "so-testing"
+   ],
+   "task": "제어 주기(입력 → 계산 → 출력)를 10Hz 로 도는 가짜 캡슐 프로그램을 PC에서 짜고, 매 주기 고도·자세를 이름=값 텔레메트리로 출력한다."
+  },
+  {
+   "title": "C++ 를 '설명할 수 있게'",
+   "time": "3~4주",
+   "goal": "RAII·이동·템플릿을 쓰고, 힙 없이 고정 크기 자료구조를 만든다.",
+   "resources": [
+    "effective-modern-cpp",
+    "realtime-cpp",
+    "jsf-av"
+   ],
+   "task": "std::array 로 링 버퍼·고정 크기 큐를 만들고, 넘칠 때 어떻게 할지 정해 단위 시험을 붙인다. 컴파일 경고 최대·정적 분석을 켜고 경고 0 으로."
+  },
+  {
+   "title": "보드 하나 살리기",
+   "time": "3~4주",
+   "goal": "NXP 개발 보드에 디버거로 붙어 UART·타이머·SPI 센서를 켜고 인터럽트로 데이터를 받는다.",
+   "resources": [
+    "making-embedded",
+    "nxp-frdm",
+    "mcuxpresso"
+   ],
+   "task": "보드에서 센서 값을 100ms 마다 읽어 CRC 붙인 패킷으로 PC에 보내고, PC 쪽 파이썬이 검사값을 확인해 깨진 패킷을 센다."
+  },
+  {
+   "title": "검증과 바닥 지식",
+   "time": "4주~",
+   "goal": "하드웨어 없이 펌웨어를 시험하고, 바이트·캐시·네트워크 수준에서 버그를 설명한다.",
+   "resources": [
+    "tdd-embedded-c",
+    "csapp",
+    "nasa-swehb",
+    "bash-manual"
+   ],
+   "task": "3단계 펌웨어의 하드웨어 접근을 인터페이스 뒤로 숨겨 PC 단위 시험을 돌리고, 빌드·시험·로그 요약을 bash 스크립트 하나로 묶는다. 요구사항 5줄과 그것을 증명하는 시험을 표로 잇는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~17만 5천 달러**(두 등급)가 적혀 있다 — 같은 제목 선임 공고는 16만 5천~23만 달러, 같은 조직 HITL 시험대 자리보다 하한이 2만 달러 높다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "같은 조직 Aerospace Sr. Software Engineer (Starfall)",
+    "value": "연 $165,000 ~ $230,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "본문이 같고 C/C++ 경력만 5년 이상 [2]"
+   },
+   {
+    "label": "같은 조직 Avionics System Engineer, HITL (Starfall)",
+    "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $105k~140k, L2 $120k~170k — 시험대를 만드는 쪽 [3]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [18]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다 [1]. 같은 조직 다른 공고에도 같은 문구가 있다 [2][3]. 금액·매칭 비율은 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [21]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [19]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [20]."
+ }
+}
