@@ -3,8 +3,9 @@
   "company": "넥스트증권",
   "role": "Backend Engineer — Trading (국내·해외 주식·파생 주문·체결)",
   "team": "코어트레이딩플랫폼팀 · Trading 파트",
-  "jobs": ["ats-greeting:nextsecurities:245526"],
+  "jobs": ["ats-greeting:nextsecurities:245526", "jobkorea-50462287"],
   "researched_at": "2026-11-25",
+  "updated_at": "2026-12-10",
   "tldr": {
     "what": "국내 주식·미국 주식·옵션 같은 파생상품의 **주문을 받아 거래소·해외 브로커로 보내고, 돌아온 체결을 잔고에 틀림없이 반영하는 서버**를 만듭니다.[1] 종목 정보표와 배당·분할 같은 권리 이벤트도 이 파트가 다룹니다.[1]",
     "env": "파생 중개·기업금융을 하던 증권사가 개인투자자용으로 넘어가는 중이고, **미국주식 오픈 API를 먼저**(2026년 4분기 비공개 베타), 새 MTS는 2027년 1분기 예정입니다.[8][9] Kotlin/Java · Spring Boot · AWS · Kubernetes · Kafka · Redis · PostgreSQL/Oracle, 도메인과 인프라 분리 · 테스트 기본 · ADR.[1]",
@@ -118,6 +119,55 @@
       "study": ["ddd-start", "hombergs-clean", "ddia-ko", "internal-spring-db-1"]
     },
     {
+      "section": "task",
+      "quote": "도메인과 인프라를 분리한 구조로, 도메인 로직이 특정 프레임워크에 종속되지 않도록 설계합니다.",
+      "short": "주문·체결 규칙 코드는 Spring·DB·Kafka를 모르게 짜고, 그런 기술은 바깥 어댑터로 붙인다.",
+      "why": "팀이 일하는 방식으로 직접 적은 첫 줄입니다.[1][49] 이 생각은 애플리케이션 핵심을 포트로 두고 DB·UI·외부 시스템을 어댑터로 바꿔 끼우게 한 헥사고날(포트와 어댑터) 구조에서 나왔습니다.[33]",
+      "actually": {
+        "items": [
+          "**도메인 패키지** — 주문 애그리거트·시장 규칙·잔고 계산은 순수 Kotlin 클래스로 둡니다. 거래소·브로커는 '보낸다/받는다' 인터페이스(포트)로만 압니다 {추론}.",
+          "**바깥** — JPA 엔티티·Kafka 리스너·FIX 세션은 어댑터 패키지에서 포트를 구현합니다. 시장이 늘면 어댑터를 더합니다 {추론}.",
+          "**지키는 법** — ArchUnit으로 'domain 패키지 클래스는 org.springframework·infra 패키지에 의존하지 않는다'를 테스트로 박아 둘 수 있습니다(noClasses()…dependOnClassesThat()).[50]",
+          "**대가** — 도메인 객체와 DB 엔티티를 따로 두면 변환 코드가 늘어납니다. 어디까지 나눌지는 팀이 정하고 ADR로 남기는 대상입니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서는 '왜 나누나'보다 '나눠서 무엇이 쉬워졌나'(가짜 브로커로 도메인 테스트, 시장 추가)와 '나눈 비용'을 실제 예로 말할 수 있는지가 쟁점으로 보입니다 {추론}.",
+      "refs": [1, 33, 49, 50],
+      "study": ["hombergs-clean", "ddd-start", "archunit-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "테스트 코드 작성을 기본 원칙으로 합니다.",
+      "short": "기능을 만들면 테스트도 같이 만든다 — 선택이 아니라 기본값이다.",
+      "why": "일하는 방식 둘째 줄이며, 필수 자격에도 '테스트 코드를 기반으로 안정적인 서비스를 개발·운영해 본 경험'이 따로 있습니다.[1][49] 같은 팀 해외 주식 공고는 Kotest·JaCoCo를 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**도메인 단위 테스트** — 위 줄처럼 도메인이 프레임워크를 모르면 Spring을 띄우지 않고 빠르게 돕니다 {추론}.",
+          "**조합은 표로** — 시장 × 세션 × 주문 유형 조합을 Kotest 데이터 기반 테스트로 한 번에 돌립니다.[40] {추론}",
+          "**커버리지** — JaCoCo는 줄·분기 등을 따로 셉니다. 분기 커버리지가 예외 케이스를 빠뜨렸는지 보기에 낫습니다.[39] {추론}"
+        ]
+      },
+      "how_far": "리뷰에서 테스트 없는 변경이 받아들여지지 않는 팀으로 읽힙니다 {추론}. 지원자는 '테스트가 막아 준 실제 버그' 하나를 준비하면 필수 자격 줄과 같이 답할 수 있습니다 {추론}.",
+      "refs": [1, 2, 39, 40, 49],
+      "study": ["khorikov-unit", "internal-practical-testing"]
+    },
+    {
+      "section": "task",
+      "quote": "중요한 기술적 의사결정은 ADR로 기록하고 팀과 함께 리뷰하며 결정합니다.",
+      "short": "큰 기술 결정은 'ADR'이라는 짧은 문서로 써서 팀 리뷰를 거쳐 정하고, 기록으로 남긴다.",
+      "why": "일하는 방식 셋째 줄입니다.[1][49] ADR은 결정 하나와 그 이유·트레이드오프·결과를 적은 기록이고, 모이면 프로젝트의 결정 로그가 됩니다.[51] 원형은 맥락·결정·상태·결과를 짧게 적어 저장소에 두는 형식입니다.[34]",
+      "actually": {
+        "items": [
+          "**무엇을 쓰나** — 되돌리기 비싼 결정: 이벤트 파티션 키, 원장 DB를 Oracle에 둘지 PostgreSQL에 둘지, 도메인/엔티티 분리 범위 같은 것 {추론}.",
+          "**리뷰** — 코드처럼 풀 리퀘스트로 올려 의견을 받고 '채택'으로 바꿉니다 {추론}.",
+          "**바뀌면** — 옛 ADR을 고치지 않고 새 ADR이 대체한다고 적습니다.[34]"
+        ]
+      },
+      "how_far": "선호 자격의 '기술적 의사결정의 이유를 설명할 수 있는 분'과 같은 이야기입니다.[1] 지원 전에 내가 내렸던 결정 하나를 ADR 한 장으로 써 보면 면접 답이 됩니다 {추론}.",
+      "refs": [1, 34, 49, 51],
+      "study": ["adr-github", "fundamentals-arch"]
+    },
+    {
       "section": "preference",
       "quote": "재현이 어려운 문제도 원인을 찾을 때까지 깊이 파고드는 분",
       "short": "세션 경계·몰림 순간에만 터지는 문제도 로그와 시각을 맞춰 끝까지 원인을 찾는 사람.",
@@ -176,6 +226,14 @@
       "how_far": "주문 유형(지정가·시장가·IOC·FOK)[21], 세션, 결제일(T+2·T+1)[29][32], 옵션 승수[23] 정도는 입사 전에 읽어 가면 대화가 됩니다 {추론}.",
       "refs": [8, 21, 23, 29, 32],
       "study": ["trading-exchanges", "krx-orders"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Backend Enginee",
+      "short": "요건이 아니라 직무명 'Backend Engineer'가 잡코리아 게시본에서 잘려 들어간 줄이다.",
+      "why": "잡코리아 게시본의 '포지션 및 자격요건' 칸 맨 앞에 이 낱말만 있고 바로 아래부터 실제 요건이 이어집니다.[49] 회사 채용 홈페이지 원문의 직무명은 'Backend Engineer(Trading)'입니다.[1]",
+      "how_far": "따로 준비할 것은 없습니다. 잡코리아 게시본은 상세 요강을 채용 홈페이지에서 확인하라고 안내하므로 지원·확인은 회사 채용 홈페이지에서 하는 편이 맞습니다.[49]",
+      "refs": [1, 49]
     },
     {
       "section": "qualification",
@@ -438,7 +496,9 @@
     {"id": "internal-spring-db-1", "title": "스프링 DB 1편", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/spring-db-1", "why": "커넥션·트랜잭션 로그로 트랜잭션 경계를 눈으로 본다. RDBMS·정합성 줄."},
     {"id": "pg-explain", "title": "PostgreSQL 문서 · Using EXPLAIN", "by": "PostgreSQL 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.postgresql.org/docs/current/using-explain.html", "why": "실행 계획 읽기. RDBMS 줄의 '성능 최적화'."},
     {"id": "internal-practical-testing", "title": "Practical Testing — 실용적인 테스트 가이드", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/practical-testing", "why": "실제로 돌린 테스트 결과로 단위·통합 테스트를 익힌다. 테스트 줄."},
-    {"id": "wiki-jvm", "title": "자바 성능 튜닝 — JVM 과 GC", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/jvm-tuning", "why": "몰릴 때 지연을 만드는 GC를 로그로 읽는다. 성능 개선 줄."}
+    {"id": "wiki-jvm", "title": "자바 성능 튜닝 — JVM 과 GC", "by": "우리 사이트의 책", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/jvm-tuning", "why": "몰릴 때 지연을 만드는 GC를 로그로 읽는다. 성능 개선 줄."},
+    {"id": "archunit-guide", "title": "ArchUnit User Guide", "by": "TNG Technology Consulting · ArchUnit", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.archunit.org/userguide/html/000_Index.html", "why": "'도메인이 프레임워크에 기대지 않는다'를 말이 아니라 테스트로 지키는 법. 업무 '도메인과 인프라 분리' 줄."},
+    {"id": "adr-github", "title": "Architectural Decision Records (adr.github.io)", "by": "ADR GitHub organization", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://adr.github.io/", "why": "ADR 형식·템플릿·도구 모음. 업무 'ADR로 기록' 줄."}
   ],
   "study_path": [
     {"title": "세 시장의 주문 규칙을 표 하나로", "time": "1~2주", "goal": "국내(KRX·NXT)·미국 주식·코스피200 옵션의 세션·주문 유형·가격 단위·결제일을 한 표로 설명할 수 있다.", "resources": ["krx-orders", "krx-k200-options", "alpaca-docs", "trading-exchanges"], "task": "'시장 × 세션 × 주문 유형' 표를 만들고 칸마다 받는다/거절/바꿔 보낸다를 채운다. 가상 주문 12개(지정가·IOC·FOK, 정규장·애프터마켓, 옵션 만기일)를 표에 넣어 결과를 적는다."},
@@ -527,7 +587,10 @@
     {"n": 45, "title": "AWS Builders' Library · Making retries safe with idempotent APIs", "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-apis/", "kind": "reference"},
     {"n": 46, "title": "Alpaca 문서 · Orders at Alpaca", "url": "https://docs.alpaca.markets/docs/orders-at-alpaca", "kind": "reference", "note": "다른 증권사 — 주문 상태, 연장 시간 주문은 지정가·당일 유효"},
     {"n": 47, "title": "SBS Biz · 퇴근길 중소형주도 산다…ETF는 언제?", "url": "https://biz.sbs.co.kr/amp/article/20000334555", "kind": "news", "date": "2026-09-14", "note": "KRX 애프터마켓 — 정규장 미체결 주문은 이월 안 됨"},
-    {"n": 48, "title": "잡코리아 · 넥스트증권 Backend Engineer(계좌 및 종목/상품)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50360975", "kind": "posting", "note": "같은 팀 다른 파트 — 계좌 코어, 종목·상품 마스터, 배당·유상증자·권리락 계좌 반영"}
+    {"n": 48, "title": "잡코리아 · 넥스트증권 Backend Engineer(계좌 및 종목/상품)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50360975", "kind": "posting", "note": "같은 팀 다른 파트 — 계좌 코어, 종목·상품 마스터, 배당·유상증자·권리락 계좌 반영"},
+    {"n": 49, "title": "잡코리아 · 넥스트증권 Backend Engineer(Trading)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50462287", "kind": "posting", "date": "2026-12", "note": "같은 공고의 잡코리아 게시본 — '이렇게 일합니다' 세 줄을 업무 칸에 실었고, 포지션 칸에 'Backend Enginee'로 잘린 직무명이 있다"},
+    {"n": 50, "title": "ArchUnit User Guide", "url": "https://www.archunit.org/userguide/html/000_Index.html", "kind": "reference", "note": "패키지 의존 검사 noClasses()…dependOnClassesThat(), 계층 검사 layeredArchitecture()"},
+    {"n": 51, "title": "adr.github.io · Architectural Decision Records", "url": "https://adr.github.io/", "kind": "reference", "note": "ADR = 결정 하나와 그 이유·트레이드오프·결과를 적은 기록, 모이면 결정 로그"}
   ],
   "caveat": "넥스트증권은 기술 블로그·컨퍼런스 발표를 내지 않아 회사 근거는 이 공고·같은 회사 다른 공고·보도 기사뿐입니다. 어느 브로커와 어떤 방식으로 붙는지, 파생상품 주문을 개인 고객에게 어디까지 여는지, 세션별 주문 규칙은 공개되지 않아 거래소 안내·다른 증권사 안내·국제 표준(FIX·MT564·OCC 조정)으로 '보통 이런 것'을 보였습니다. 주문 유형·옵션 규격 일부는 페이지를 직접 열지 못하고 검색 요약으로 확인했습니다(출처 메모에 표시). 일정과 세션은 2026년 11월 기준이라 바뀔 수 있습니다."
 }
