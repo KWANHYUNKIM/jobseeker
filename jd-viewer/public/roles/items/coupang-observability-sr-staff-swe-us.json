@@ -1,0 +1,1261 @@
+{
+ "id": "coupang-observability-sr-staff-swe-us",
+ "company": "쿠팡",
+ "role": "Sr. Staff Observability Software Engineer",
+ "team": "Observability Engineering (미국 — 마운틴뷰·시애틀)",
+ "jobs": [
+  "ats-greenhouse:coupang:8107448"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡의 모든 개발팀이 자기 서비스 상태를 **지표·로그·추적(observability — 시스템 속을 들여다보는 세 가지 신호)** 으로 볼 수 있게 하는 **사내 관측성 플랫폼**을 만들고, 그 쓰는 법을 회사 표준으로 퍼뜨리는 자리입니다.[1]",
+  "env": "팀은 '쿠버네티스와 오픈소스 위의 차세대 관측성 플랫폼'을 만들고 구성 요소를 처음부터 짠다고 했습니다.[1] 요건의 도구는 OpenTelemetry·Prometheus·Grafana 스택·Elastic 스택이고[1], 쿠팡 인프라는 2017년부터 AWS 에 있고[7] 사내 GPU 클러스터도 같이 씁니다.[6][8]",
+  "oneline": "도구를 쓰는 사람이 아니라 **도구를 만들고 고르고 표준으로 만드는 사람** — 8년 차 분산 시스템 경력에 여러 팀을 움직인 기록을 함께 보는 직급입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, implement, and maintain observability solutions such as monitoring, alerting, logging, and tracing across various platforms, applications, and infrastructure.",
+   "short": "지표 감시·알림·로그·추적을 쿠팡의 여러 서비스·인프라에 걸쳐 설계부터 운영까지 맡는 일.",
+   "why": "팀 소개가 '지표·로그·추적으로 쿠팡 서비스의 이상을 찾고 알리고 풀게 돕는 서비스와 도구를 만든다'입니다.[1] 쿠팡은 2017년 인프라 전체를 AWS 로 옮겼고[7] 지금은 사내 GPU 클러스터·데이터센터도 같이 쓰므로[6][8], 감시해야 할 바닥이 여러 종류입니다 {추론}. 같은 회사에 데이터센터 관측성 공고와 'GPU Cloud & Telemetry Platform' 관측성 공고도 따로 있었습니다.[4][5]",
+   "actually": {
+    "intro": "관측성(observability)은 보통 세 가지 신호로 나눕니다.[14]",
+    "items": [
+     "**지표(metrics)** — 숫자의 시간 흐름. Prometheus 가 서비스의 /metrics 주소를 주기적으로 긁어 온다(scrape).[13]",
+     "**로그(logs)** — 사건 한 줄씩의 기록. Elastic(Elasticsearch·Kibana)이나 Loki 같은 저장소에 모은다.[21][23]",
+     "**추적(traces)** — 요청 한 건이 거친 서비스들을 구간(span)으로 이어 붙인 기록.[19]",
+     "**알림(alerting)** — 숫자가 문턱을 넘으면 사람을 부르는 규칙. 증상에 건다.[9][31]",
+     "**세 신호를 잇기** — 같은 요청의 trace id 를 로그에도 남겨, 그래프 → 추적 → 로그로 따라 내려간다.[14]"
+    ]
+   },
+   "how_far": "'solutions'를 쓰는 쪽이 아니라 **수집기·저장소·알림 경로를 직접 만들고 운영하는 쪽**입니다 — 팀 소개에 '처음부터 만드는 구성 요소'가 있습니다.[1] 최소선은 세 신호가 각각 무엇을 답하고 어떻게 서로 이어지는지 설명하는 것.",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    13,
+    14,
+    19,
+    21,
+    23,
+    31
+   ],
+   "study": [
+    "obs-eng-ko",
+    "prom-up",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with cross-functional teams, including software engineers, SREs, and infrastructure teams, to identify and define observability requirements.",
+   "short": "개발자·SRE·인프라 팀이 무엇을 보고 싶은지 듣고, 그것을 '무엇을 어떻게 잴지' 요구사항으로 바꾸는 일.",
+   "why": "관측성 팀의 고객은 사내 개발팀입니다 — 팀 비전이 '다른 엔지니어링 팀이 자기 서비스 품질을 지키게 하는 것'이고, 여러 팀과 직접 일한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**말을 숫자로** — '주문이 느려지면 바로 알고 싶다' → 결제 API p99 지연·오류율 SLI 와 알림 문턱 {추론}.",
+     "**보관·해상도 정하기** — 몇 초 간격으로, 며칠 동안 담을지. 길게·촘촘히 담을수록 비싸다 {추론}.",
+     "**라벨 합의** — 팀마다 서비스 이름·환경 이름을 다르게 달면 같이 볼 수 없다.[13]"
+    ]
+   },
+   "how_far": "요구를 정하는 건 서비스 주인 팀이고, 이 자리는 **그 요구가 잴 수 있고 감당할 수 있는 비용인지 판단해 형태를 잡아 주는 역할**입니다 {추론}.",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "staff-path",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and implement best practices for creating and maintaining effective monitoring, alerting, and telemetry systems.",
+   "short": "좋은 감시·알림·텔레메트리를 만드는 규칙을 정하고, 실제 시스템에 심는 일.",
+   "why": "알림이 너무 많으면 사람이 무시하게 되고, 너무 적으면 장애를 놓칩니다. 구글 SRE 책은 '사람이 손써야 할 때만, 증상에 대해서만 울리는 알림'을 원칙으로 듭니다.[9]",
+   "actually": {
+    "items": [
+     "**증상에 걸기** — CPU 90% 가 아니라 '사용자 오류율 상승'에 건다.[9][31]",
+     "**소모 속도 알림** — 짧은 창·긴 창 두 개로 오류 예산을 빨리 쓰는 중일 때만 울린다.[11]",
+     "**대응 문서 링크** — 알림마다 무엇을 보고 무엇을 하면 되는지 문서를 단다.[31]",
+     "**이름·라벨 규칙** — 단위를 이름 끝에(_seconds), 값이 많은 라벨(사용자 ID) 금지.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류 예산과 소모 속도 (직접 돌린 출력)",
+     "body": "SLO 99.9%·30일이면 실패해도 되는 시간은 43.2분입니다. 지난 1시간 오류율이 1.4%면 예산을 14배 속도로 쓰는 중이라 이틀 남짓이면 바닥납니다 — 구글 SRE 워크북의 '소모 속도 알림' 계산입니다.[11] 숫자는 설명용 가정입니다.",
+     "lang": "python",
+     "code": "slo = 0.999\nminutes = 30 * 24 * 60\nbudget = (1 - slo) * minutes\nprint(f\"예산: {budget:.1f}분\")           # 예산: 43.2분\nerr = 1680 / 120000                       # 1시간 120,000건 중 1,680건 실패\nburn = err / (1 - slo)\nprint(f\"1시간 오류율 {err:.2%}, 소모 속도 {burn:.1f}배\")  # 1.40%, 14.0배\nprint(f\"이대로면 예산이 {30/burn:.1f}일 만에 바닥\")      # 2.1일"
+    }
+   ],
+   "how_far": "최소선은 시끄러운 알림 하나를 증상·소모 속도 기준으로 다시 짜고 그 이유를 숫자로 말하는 것 {추론}.",
+   "refs": [
+    9,
+    11,
+    13,
+    31
+   ],
+   "study": [
+    "sre-workbook",
+    "prom-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Evaluate and recommend industry-leading observability tools and technologies to improve system visibility and reliability.",
+   "short": "어떤 관측성 도구를 쓸지 비교·시험해 보고, 회사에 맞는 것을 근거와 함께 권하는 일.",
+   "why": "공고 요건에 오픈소스(OpenTelemetry·Prometheus·Grafana·Elastic)와 상용 APM(Dynatrace·AppDynamics)이 같이 적혀 있습니다.[1] 같은 팀 이전 공고에는 Datadog·New Relic 도 있었습니다.[3] 팀은 '쿠버네티스와 오픈소스 위의 차세대 플랫폼'을 만든다고 했으니[1], 상용과 오픈소스 사이를 저울질하는 일이 실제로 있다고 보는 게 자연스럽습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**비교 기준** — 감당할 시계열·로그 양, 비용(저장·질의), 운영 인력, 표준(OpenTelemetry) 지원 {추론}.[14]",
+     "**시험 운영(PoC)** — 한 서비스·한 클러스터에만 붙여 실제 양으로 잰다 {추론}.",
+     "**옮기는 길** — 표준 수집기(OpenTelemetry Collector)를 앞에 두면 뒤의 저장소를 바꿔도 서비스 코드는 그대로다.[14]"
+    ]
+   },
+   "how_far": "Sr. Staff 라 결론만이 아니라 **선택의 근거(숫자·위험·옮기는 비용)를 문서로 남겨 다른 팀을 설득**하는 것까지 기대됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    14
+   ],
+   "study": [
+    "otel-docs",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and track key performance indicators (KPIs) and service-level objectives (SLOs) related to system availability, performance, and reliability.",
+   "short": "가용성·성능·안정성을 무슨 숫자로 잴지(KPI·SLO) 정하고, 그 숫자를 계속 따라가는 일.",
+   "why": "같은 팀의 이전 공고들도 SLO·KPI 정의를 업무로 적었습니다.[2][3] 구글 SRE 책은 재는 값(SLI)·목표(SLO)·약속(SLA)을 나누고, 평균 대신 백분위로 적으라고 합니다.[10]",
+   "actually": {
+    "items": [
+     "**SLI 고르기** — 성공한 요청 비율, p99 지연처럼 사용자가 느끼는 것.[10]",
+     "**SLO 정하기** — '30일 동안 요청의 99.9%가 성공'처럼 목표와 기간을 같이.[10]",
+     "**오류 예산** — 100% 에서 SLO 를 뺀 만큼은 실패해도 된다. 다 쓰면 안정화를 먼저 한다.[11]",
+     "**KPI** — 장애 수·복구 시간(MTTR)·알림 중 진짜 장애 비율 같은 팀 성과 숫자 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 꼬리를 숨긴다 (직접 돌린 출력)",
+     "body": "1,000건 중 985건이 20ms, 15건이 2초면 평균은 49.7ms 로 괜찮아 보이지만 p99 는 2초입니다. 그래서 대시보드와 KPI 는 백분위로 적습니다.[10][16]",
+     "lang": "python",
+     "code": "lat = sorted([20]*985 + [2000]*15)\npct = lambda p: lat[int(len(lat)*p) - 1]\nprint(\"평균\", sum(lat)/len(lat), \"ms\")            # 평균 49.7 ms\nprint(\"p50\", pct(0.50), \"ms / p99\", pct(0.99), \"ms\")  # p50 20 ms / p99 2000 ms"
+    }
+   ],
+   "how_far": "숫자 자체는 서비스 팀과 같이 정하고, 이 자리는 **그 숫자를 재는 장치와 보고 화면을 만들고 기준을 표준으로 퍼뜨리는 쪽**입니다 {추론}. 최소선은 SLI·SLO·오류 예산을 작은 숫자로 계산해 보이는 것.",
+   "refs": [
+    2,
+    3,
+    10,
+    11,
+    16
+   ],
+   "study": [
+    "sre-book",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist in the troubleshooting and resolution of complex incidents and problems by analyzing data from observability tools.",
+   "short": "큰 장애가 나면 지표·로그·추적을 뒤져 원인을 좁히도록 대응 팀을 돕는 일.",
+   "why": "쿠팡은 대형 할인 행사 때 장애를 겪은 경험을 클라우드 이전 이유 중 하나로 밝혔습니다.[7] 관측성 팀은 도구를 가장 잘 아는 사람들이라, 복잡한 장애에서 '어디를 봐야 하나'를 짚는 역할이 붙습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**위에서 아래로** — 사용자 증상(오류율·지연) → 어느 서비스 → 어느 구간 → 어느 자원 순으로 좁힌다.[9]",
+     "**추적으로 범인 찾기** — 느린 요청의 추적에서 자기 몫 시간이 큰 구간을 찾는다.[19]",
+     "**자원 보기** — 의심 서버는 사용률·포화·오류(USE)로 본다.[33]",
+     "**사후 분석** — 끝나면 비난 없이 타임라인·원인·재발 방지 항목을 남긴다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "추적 한 건에서 '자기 몫' 시간 찾기 (직접 돌린 출력)",
+     "body": "구간(span)마다 시작·끝과 부모가 있으면, 전체 시간에서 자식들 시간을 빼 '그 서비스가 스스로 쓴 시간'을 구할 수 있습니다. 480ms 짜리 결제 요청에서 305ms 가 카드 게이트웨이 몫입니다. 서비스 이름·숫자는 설명용 가정입니다.[19]",
+     "lang": "python",
+     "code": "spans = [  # (id, 부모, 이름, 시작ms, 끝ms)\n    (\"a\", None, \"GET /checkout\", 0, 480),\n    (\"b\", \"a\", \"cart-svc\", 10, 70),\n    (\"c\", \"a\", \"price-svc\", 75, 135),\n    (\"d\", \"a\", \"payment-svc\", 140, 470),\n    (\"e\", \"d\", \"card-gateway\", 150, 455),\n]\nkids = {}\nfor s in spans:\n    kids.setdefault(s[1], []).append(s)\ndef walk(s, depth=0):\n    dur = s[4] - s[3]\n    child = sum(k[4] - k[3] for k in kids.get(s[0], []))\n    print(f\"{'  '*depth}{s[2]:<14} 전체 {dur:>3}ms  자기 몫 {dur-child:>3}ms\")\n    for k in kids.get(s[0], []):\n        walk(k, depth + 1)\nwalk(spans[0])\n# GET /checkout  전체 480ms  자기 몫  30ms\n#   cart-svc       전체  60ms  자기 몫  60ms\n#   price-svc      전체  60ms  자기 몫  60ms\n#   payment-svc    전체 330ms  자기 몫  25ms\n#     card-gateway   전체 305ms  자기 몫 305ms"
+    }
+   ],
+   "how_far": "'Assist'라 장애 지휘는 서비스 팀·SRE 몫이고, 이 자리는 **데이터를 읽어 주고, 데이터가 부족했으면 그 빈칸을 다음 일감으로 만드는 쪽**입니다 {추론}.",
+   "refs": [
+    7,
+    9,
+    12,
+    19,
+    33
+   ],
+   "study": [
+    "sre-book",
+    "systems-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide guidance and mentorship to other engineers on observability principles, practices, and tools.",
+   "short": "다른 엔지니어들에게 관측성을 어떻게 하는지 가르치고 조언하는 일 — 시니어도 포함해서.",
+   "why": "팀 소개에 '여러 엔지니어링 팀에 관측성 원칙과 모범 사례로 영향을 준다'가 있습니다.[1] Sr. Staff 는 개인 기여자 중 높은 직급이라 코드보다 다른 사람을 통해 내는 성과가 커집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 검토** — 새 서비스 설계서에 '무엇을 지표로 내보낼지·SLO 가 무엇인지'를 묻는다 {추론}.",
+     "**짝 작업** — 팀 하나에 붙어 계측(instrumentation — 코드에 측정 지점 넣기)을 같이 한다 {추론}.",
+     "**사후 분석 읽기 모임** — 구글 SRE 책은 새 사람 교육에 지난 사후 분석을 읽히는 것을 권한다.[32]"
+    ]
+   },
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct ongoing evaluations of observability systems and identify opportunities for improvements and optimizations.",
+   "short": "관측성 시스템 자체를 계속 점검해 느린 곳·비싼 곳·놓치는 곳을 찾아 고치는 일.",
+   "why": "관측성 데이터는 서비스가 클수록 같이 커지고, 저장·질의 비용도 따라 늡니다. Prometheus 는 라벨 값 조합마다 시계열이 생겨 값이 많은 라벨 하나가 저장소를 터뜨릴 수 있다고 경고합니다.[13] 팀은 '하이퍼스케일 시스템'을 다룬다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**시계열 수 감시** — 어느 지표·라벨이 수를 키우는지 정기적으로 본다.[13]",
+     "**확장 저장소** — Prometheus 하나로 못 담으면 Mimir 처럼 나눠 담는 저장소로.[15]",
+     "**추적 샘플링** — 다 담으면 너무 커서, 일부만 고르거나 오류·느린 요청만 남긴다.[20]",
+     "**감시의 감시** — 수집이 늦거나 끊기면 그 자체를 알림으로 건다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "추적을 다 담으면 얼마나 되나 (직접 돌린 출력)",
+     "body": "초당 5만 요청 × 요청당 구간 30개 × 구간당 500바이트면 하루 64.8TB 입니다. 10%만 고르면 6.5TB, 1%면 0.6TB — 그래서 샘플링 규칙을 정하는 것이 플랫폼 팀의 일입니다. 숫자는 설명용 가정입니다.[20]",
+     "lang": "python",
+     "code": "rps = 50_000; spans_per = 30; bytes_per = 500\nday = rps * 86400 * spans_per * bytes_per / 1e12\nfor rate in (1.0, 0.1, 0.01):\n    print(f\"샘플링 {rate:>5.0%}: 하루 {day*rate:,.1f} TB\")\n# 샘플링  100%: 하루 64.8 TB\n# 샘플링   10%: 하루 6.5 TB\n# 샘플링    1%: 하루 0.6 TB"
+    }
+   ],
+   "how_far": "최소선은 '우리 관측성에 하루 얼마가 들고 어디가 제일 크나'를 숫자로 답하고 줄일 방법을 내는 것 {추론}.",
+   "refs": [
+    1,
+    13,
+    15,
+    20
+   ],
+   "study": [
+    "prom-up",
+    "mimir-docs",
+    "dist-tracing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive the standardization and simplification of observability processes, tools, and frameworks across the organization.",
+   "short": "팀마다 제각각인 관측성 도구·방식을 하나의 표준으로 모으고 단순하게 만드는 일을 이끈다.",
+   "why": "같은 팀 이전 공고도 도구 표준화를 업무로 들었습니다.[2] 도구가 갈리면 장애 때 여러 화면을 오가야 하고, 라벨이 다르면 서비스끼리 데이터를 이을 수 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**표준 계측 라이브러리** — OpenTelemetry SDK 를 회사 공용 설정으로 감싸, 서비스가 몇 줄로 세 신호를 내게 한다.[14]",
+     "**공통 의미 규칙** — 서비스 이름·환경·HTTP 상태 같은 속성 이름을 하나로.[14]",
+     "**골든 패스** — 새 서비스는 기본 대시보드·알림·대응 문서가 자동으로 따라오게 {추론}."
+    ]
+   },
+   "how_far": "'Drive'라 표준을 정하는 것만이 아니라 **여러 팀이 실제로 옮겨 오게 만드는 것**까지가 일입니다 — 권한 없이 설득하는 힘이 필요합니다 {추론}.",
+   "refs": [
+    2,
+    14
+   ],
+   "study": [
+    "otel-docs",
+    "staff-path",
+    "learning-otel"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to the development of training materials, documentation, and runbooks for observability systems and practices.",
+   "short": "관측성 도구 교육 자료·문서, 그리고 알림을 받은 사람이 따라 할 대응 문서(런북)를 같이 쓴다.",
+   "why": "같은 팀 이전 공고에도 교육 자료·문서·런북이 업무로 있었습니다.[3] 알림마다 '무엇을 하면 되나' 문서가 붙어야 새벽에 받은 사람이 바로 움직입니다.[31]",
+   "actually": {
+    "items": [
+     "**런북** — 알림 이름 → 뜻 → 볼 대시보드 → 조치 순서 → 올려 보낼 사람 {추론}.",
+     "**교육** — 처음 온 사람이 지표 하나 내보내고 대시보드·알림을 거는 실습 {추론}.[32]",
+     "**사후 분석에서 고치기** — 문서가 틀렸던 장애가 있으면 바로 고친다.[12]"
+    ]
+   },
+   "refs": [
+    3,
+    12,
+    31,
+    32
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Electrical Engineering, Math, or a closely related field",
+   "short": "컴퓨터공학·전기전자·수학 또는 비슷한 전공 학사.",
+   "why": "같은 회사 다른 관측성·인프라 공고들도 같은 문장을 씁니다.[3][4]",
+   "how_far": "'closely related field'라 비슷한 전공이면 되고, 이 직급에서는 경력이 훨씬 크게 봐진다고 보는 게 자연스럽습니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8 years working experience in engineering teams that build large-scale distributed systems",
+   "short": "큰 분산 시스템을 만드는 팀에서 8년 — 관측성 플랫폼 자체가 큰 분산 시스템이라서.",
+   "why": "관측성 플랫폼은 수집기 수천 개, 나눠 담는 저장소, 이중화된 알림 경로로 이뤄진 분산 시스템입니다.[15] 같은 회사 데이터센터 관측성 공고는 '백엔드 개발 8년'으로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**복제·분할** — 데이터를 여러 곳에 나눠 담고 복사해 둔다.[15]",
+     "**꼬리 지연** — 서버가 많을수록 드문 느린 응답이 전체를 좌우한다.[16]",
+     "**장애 격리** — 한 클러스터 문제가 전체로 번지지 않게 {추론}."
+    ]
+   },
+   "how_far": "8년은 최소선입니다. Sr. Staff 면접에서는 **여러 팀에 걸친 기술 결정을 내가 이끈 사례**를 묻는다고 보는 게 안전합니다 {추론}.",
+   "refs": [
+    4,
+    15,
+    16
+   ],
+   "study": [
+    "ddia",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience in implementing and managing observability solutions in large-scale, complex environments.",
+   "short": "큰 환경에서 관측성 시스템을 직접 깔고 운영해 본 경험 — 써 본 것이 아니라 맡아 본 것.",
+   "why": "팀이 '하이퍼스케일 시스템' 위에 차세대 관측성 플랫폼을 짓는다고 적었습니다.[1] 'managing'이라 운영(용량·장애·업그레이드)까지 본다는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**용량** — 시계열 수·로그 양이 늘 때 저장소를 어떻게 키웠나.[13][15]",
+     "**장애** — 감시 시스템 자신이 죽었을 때 어떻게 알았고 무엇을 바꿨나 {추론}.",
+     "**옮기기** — 도구를 바꿀 때 서비스 팀에 영향 없이 옮긴 경험 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '하루 몇 개 시계열·몇 TB 로그를 다뤘나' 같은 숫자로 답할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    15
+   ],
+   "study": [
+    "prom-up",
+    "mimir-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep knowledge of monitoring, alerting, and logging systems and tools, such as OpenTelemetry, Prometheus, Grafana stack, Elastic stack.",
+   "short": "OpenTelemetry·Prometheus·Grafana 스택·Elastic 스택을 깊이 아는 것 — 이 팀 도구의 이름들이다.",
+   "why": "같은 팀 공고 여럿과 데이터센터 관측성 공고가 Prometheus·Grafana·Elastic 을 같이 적었습니다.[3][4] OpenTelemetry 는 지표·로그·추적을 업체 중립 표준으로 만드는 프로젝트입니다.[14]",
+   "actually": {
+    "items": [
+     "**OpenTelemetry** — 계측 API·SDK 와 받아서 거르고 보내는 Collector.[14]",
+     "**Prometheus** — 긁어 오기·PromQL·알림 규칙.[13][31]",
+     "**Grafana 스택** — 화면(Grafana), 지표 장기 저장(Mimir), 로그(Loki), 추적(Tempo).[15][21][22]",
+     "**Elastic 스택** — Elasticsearch 에 로그를 색인하고 Kibana 로 찾는다.[23]"
+    ]
+   },
+   "how_far": "'Deep'이라 쓰는 법을 넘어 **왜 그렇게 저장되고 어디서 터지는지**를 설명할 수 있어야 합니다 {추론}.",
+   "level": {
+    "basic": "Prometheus 긁어 오기 설정 · PromQL rate·sum by·histogram_quantile · Grafana 대시보드 · Kibana 로그 검색",
+    "work": "기록 규칙·알림 규칙 · 라벨 설계 · OpenTelemetry Collector 파이프라인(받기·거르기·보내기) · 로그 인덱스 수명 관리",
+    "team": "시계열 수 관리 · Mimir/Loki/Tempo 같은 확장 저장소 운영 · 수집 경로 성능 튜닝 · 회사 공용 계측 라이브러리"
+   },
+   "refs": [
+    3,
+    4,
+    13,
+    14,
+    15,
+    21,
+    22,
+    23,
+    31
+   ],
+   "study": [
+    "prom-up",
+    "otel-docs",
+    "learning-otel",
+    "loki-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with containerization and orchestration technologies, such as Docker and Kubernetes.",
+   "short": "도커·쿠버네티스 경험 — 이 팀의 관측성 플랫폼이 쿠버네티스 위에서 돈다.",
+   "why": "팀 소개에 '쿠버네티스와 오픈소스 위의 차세대 관측성 플랫폼'이 있습니다.[1] 쿠팡 ML 플랫폼도 쿠버네티스 위에서 학습·서빙을 돌립니다.[6]",
+   "actually": {
+    "items": [
+     "**DaemonSet** — 노드마다 하나씩 뜨는 배포로 로그·지표 수집기를 깐다.[30]",
+     "**파드 지표** — 컨테이너의 CPU·메모리·재시작 수를 긁어 온다 {추론}.",
+     "**플랫폼 자체 배포** — 저장소·수집기를 쿠버네티스에 올려 늘리고 줄인다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    6,
+    30
+   ],
+   "study": [
+    "book-k8s",
+    "book-docker"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with application performance management (APM) tools, such as Dynatrace or AppDynamics.",
+   "short": "Dynatrace·AppDynamics 같은 상용 APM 도구를 알면 좋다 — 오픈소스와 견줄 기준이 되니까.",
+   "why": "APM 은 애플리케이션 응답 시간·오류·트랜잭션 흐름을 에이전트로 자동 수집해 보여 주는 도구군입니다.[24] 팀 이름의 '애플리케이션 성능 솔루션'이 이 영역입니다.[1]",
+   "actually": {
+    "items": [
+     "**자동 계측** — 에이전트를 붙이면 코드 수정 없이 요청 흐름이 잡힌다.[24]",
+     "**비교 대상** — 오픈소스(OpenTelemetry + 추적 저장소)로 같은 화면을 만들 때 무엇이 빠지는지 아는 데 쓴다 {추론}."
+    ]
+   },
+   "how_far": "'Familiarity'라 깊이 운영해 본 경험까지는 아니고, 무엇을 해 주고 얼마나 드는지 아는 정도 {추론}.",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "dist-tracing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Professional certifications in cloud platforms, monitoring tools, or related technologies.",
+   "short": "클라우드·감시 도구 자격증이 있으면 좋다 — 필수는 아니다.",
+   "why": "우대사항에만 있습니다.[1] 감시 도구 쪽에는 CNCF·리눅스 재단의 Prometheus 자격(PCA)과 OpenTelemetry 자격(OTCA)이 있습니다.[25][26]",
+   "actually": {
+    "items": [
+     "**PCA** — Prometheus 지표·PromQL·알림·대시보드 기초 객관식.[25]",
+     "**OTCA** — 관측성 기초·OpenTelemetry API/SDK·Collector 객관식, 2024년 11월 출시.[26]",
+     "**클라우드** — AWS 등 클라우드 회사 자격 {추론}."
+    ]
+   },
+   "how_far": "8년 차 Sr. Staff 자리에서 자격증이 경력을 대신하지는 않습니다. 공부 순서를 잡는 데 쓰는 정도로 보는 게 맞습니다 {추론}.",
+   "refs": [
+    1,
+    25,
+    26
+   ],
+   "study": [
+    "pca",
+    "otca"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in at least one programming languages, such as Go, Java, Python, or Ruby.",
+   "short": "Go·Java·Python·Ruby 중 하나는 능숙하게 — 플랫폼 구성 요소를 직접 짜는 자리라서.",
+   "why": "팀 소개에 '구성 요소를 처음부터 만든다'가 있습니다.[1] Prometheus·Grafana·OpenTelemetry Collector 같은 관측성 도구 상당수가 Go 로 쓰여 있어 고치거나 확장할 때 Go 를 읽게 됩니다 {추론}.",
+   "level": {
+    "basic": "Python 으로 API 부르고 JSON 다루기 · 작은 스크립트",
+    "work": "Go 로 작은 exporter(지표를 /metrics 로 내보내는 프로그램)·Collector 처리기 · 테스트 붙이기",
+    "team": "수집기·저장소 코드를 읽고 성능 문제를 고쳐 기여하기 · Java 서비스용 공용 계측 라이브러리"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "prom-up",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with distributed tracing technologies, such as Jaeger or Zipkin.",
+   "short": "Jaeger·Zipkin 같은 분산 추적 도구를 알면 좋다 — 요청 하나가 거친 서비스들을 잇는 기술.",
+   "why": "팀 소개가 지표·로그와 함께 추적(traces)을 다룬다고 적었습니다.[1] 같은 팀 이전 공고에도 Jaeger·Zipkin 이 있었습니다.[3]",
+   "actually": {
+    "items": [
+     "**추적·구간** — 요청 한 건이 추적, 그 안의 서비스 호출 하나하나가 구간(span)이고 부모를 가리킨다.[19]",
+     "**문맥 전파** — 다음 서비스로 부를 때 trace id 를 헤더에 실어 보낸다.[19]",
+     "**저장·검색** — Jaeger·Zipkin 은 추적을 모아 찾고 그려 보여 준다.[17][18]",
+     "**샘플링** — 다 담기엔 커서, 앞에서 비율로 고르거나(머리) 끝난 뒤 오류·느린 것만 고른다(꼬리).[20]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "jaeger-docs",
+    "dist-tracing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with cloud-based infrastructure, including AWS, Azure, or Google Cloud Platform.",
+   "short": "AWS·Azure·GCP 같은 클라우드 인프라 경험 — 쿠팡 인프라의 출발점이 AWS 다.",
+   "why": "쿠팡은 2017년 인프라 전체를 AWS 로 옮겼고[7], ML 플랫폼은 사내 GPU 와 AWS 를 섞어 씁니다.[6] 클라우드 쪽 지표와 사내 장비 지표를 한곳에서 봐야 합니다 {추론}.",
+   "how_far": "클라우드의 감시 서비스와 계정·네트워크 기본을 실무로 써 본 정도가 최소선 {추론}.",
+   "refs": [
+    6,
+    7
+   ],
+   "study": [
+    "aws-wa-rel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of DevOps and SRE practices, including continuous integration, continuous delivery, and infrastructure as code (IaC).",
+   "short": "CI·CD·코드형 인프라(IaC) 같은 DevOps·SRE 방식을 잘 아는 것 — 관측성 플랫폼도 그렇게 배포한다.",
+   "why": "구글 SRE 책은 재현 가능한 빌드·자동 배포·설정 관리를 신뢰성의 바탕으로 봅니다.[27] DORA 는 배포 빈도·변경 실패율·복구 시간을 소프트웨어 전달의 핵심 숫자로 듭니다.[28]",
+   "actually": {
+    "items": [
+     "**CI·CD** — 대시보드·알림 규칙도 코드로 두고 검토·자동 배포한다 {추론}.",
+     "**IaC** — 저장소·수집기 인프라를 Terraform 으로 만들고, 코드 밖에서 바뀐 것(드리프트)을 찾는다.[29]",
+     "**배포 숫자 보기** — 배포 직후 오류율이 오르는지 관측성 데이터로 판단한다.[28]"
+    ]
+   },
+   "refs": [
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "tf-up",
+    "dora"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong problem-solving and analytical skills, with a focus on data-driven decision-making.",
+   "short": "문제를 데이터로 풀고 결정하는 힘 — 관측성 팀이 남에게 권하는 일을 스스로도 해야 해서.",
+   "why": "도구 평가·SLO·장애 분석이 모두 업무에 있습니다.[1] 평균 하나로 판단하면 꼬리 지연을 놓칩니다.[16]",
+   "how_far": "면접에서는 '데이터를 보고 결정을 바꾼 사례'를 숫자와 함께 묻는다고 보는 게 안전합니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "tail-at-scale"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A proven track record of leading and delivering successful observability projects and initiatives.",
+   "short": "관측성 프로젝트를 이끌어 끝까지 해낸 기록 — 이 직급에서 가장 크게 볼 항목.",
+   "why": "업무에 표준화를 '이끈다(Drive)'·멘토링이 있습니다.[1] Sr. Staff 는 여러 팀을 움직여 결과를 내는 사람을 뽑는 자리입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**결과를 숫자로** — 'OpenTelemetry 로 옮겨 서비스 N개를 표준화, 장애 탐지 시간 M분 → K분' 같은 식 {추론}.",
+     "**이끈 범위** — 내 팀 밖 몇 팀이 바꿨나 {추론}."
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "staff-path"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Prometheus·Grafana 를 쓰는 데서 그치지 않고 저장 구조·시계열 수까지 파 본 사람[13][15]",
+   "OpenTelemetry 로 여러 서비스를 계측해 추적·로그·지표를 이어 본 사람[14][19]",
+   "남의 팀을 설득해 표준을 바꿔 본 경험을 즐겁게 말할 수 있는 사람[1]",
+   "장애 뒤 사후 분석을 쓰고 읽는 걸 좋아하는 사람[12]"
+  ],
+  "hard": [
+   "근무지가 미국(마운틴뷰·시애틀)이다 — 같은 팀 이전 공고는 사무실 출근이었다[1][3]",
+   "기능 개발이 아니라 다른 팀이 잘 보이게 만드는 일이 중심이다 {추론}",
+   "장애 대응 당번(온콜)이 있을 수 있다 — 공고에는 적혀 있지 않다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "SLO 99.9%·30일 서비스에서 지난 1시간 오류율이 1.4%면 지금 사람을 불러야 하나요?",
+   "a": "오류 예산 소모 속도 14배 — 짧은 창·긴 창 소모 속도 알림.[11]"
+  },
+  {
+   "q": "Prometheus 메모리가 갑자기 두 배가 됐습니다. 무엇부터 보나요?",
+   "a": "시계열 수 폭발 — 새로 붙은 값이 많은 라벨.[13]"
+  },
+  {
+   "q": "추적을 전부 담으면 하루 수십 TB 입니다. 어떻게 고르나요?",
+   "a": "머리 샘플링 vs 꼬리 샘플링(오류·느린 요청 남기기)과 그 비용.[20]"
+  },
+  {
+   "q": "상용 APM 과 오픈소스 스택 중 무엇을 권하겠어요?",
+   "a": "양·비용·운영 인력·표준(OpenTelemetry)으로 옮기는 길을 숫자로.[14][24]"
+  },
+  {
+   "q": "여러 팀이 쓰는 관측성 표준을 바꿔 본 경험을 말해 주세요.",
+   "a": "범위·설득 방법·옮긴 비율·결과 숫자 {추론}."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Sr. Staff Observability Software Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8107448",
+   "kind": "posting",
+   "date": "2026-08",
+   "note": "이 공고. 그린하우스 API 기준 처음 게시 2026-08-05·마지막 수정 2026-12-03, 요청 번호 8930. Observability Engineering 팀 소개(지표·로그·추적, 쿠버네티스·오픈소스 위 차세대 플랫폼, 처음부터 만드는 구성 요소), 업무 10·요건 4·우대 9, 기본급 범위·복리후생·전형, 근무지 Mountain View·Seattle"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Coupang Staff Backend Engineer (Observability)",
+   "url": "https://builtin.com/job/staff-backend-engineer-observability/4814296",
+   "kind": "posting",
+   "date": "2025",
+   "note": "같은 팀의 이전 Staff 공고(2025-11-11 내려감) — 모니터링·알림·로그·추적, SLO·KPI 정의, 장애 조사, 도구 표준화, 기본급 $159,000~$324,000. 같은 회사 데이터센터 관측성 풀이에서 읽은 페이지"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Coupang Senior Staff Back-end Engineer, Observability [L7-I]",
+   "url": "https://builtin.com/job/senior-staff-back-end-engineer-sre-l7-i/3753359",
+   "kind": "posting",
+   "date": "2025",
+   "note": "같은 팀의 이전 Senior Staff 공고(요청 번호 R0051448, 2025-11-11 내려감, 사무실 출근) — 업무 줄이 이 공고와 같고, 우대에 Prometheus·Grafana·Elastic·Datadog·New Relic·Jaeger·Zipkin·Dynatrace·AppDynamics, 기본급 $159,000~$324,000"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Senior Staff Cloud Backend Engineer (데이터센터 관측성)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8205728",
+   "kind": "posting",
+   "date": "2026",
+   "note": "같은 회사 시애틀 데이터센터 관측성·SRE 공고 — Prometheus·Grafana·ELK, 대규모 관측성·텔레메트리 수집 플랫폼, 기본급 $174,000~$299,000"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Sr. Staff Observability Engineer (GPU Cloud & Telemetry Platform)",
+   "url": "https://www.coupang.jobs/tw/jobs/7992094/sr-staff-observability-engineer-gpu-cloud-telemetry-platform/",
+   "kind": "posting",
+   "note": "같은 회사 GPU 클라우드 텔레메트리 관측성 공고 — 2026-12 확인 때 그린하우스 API 404(내려감), 제목만 검색 결과로 확인"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "사내 GPU·저장 클러스터 + AWS 하이브리드, 쿠버네티스 위 학습·서빙, 모든 ML 플랫폼 서비스에 모니터링"
+  },
+  {
+   "n": 7,
+   "title": "바이라인네트워크 · 쿠팡, IT인프라 전체를 AWS 클라우드로 이전했다",
+   "url": "https://byline.network/2017/08/10-6",
+   "kind": "news",
+   "date": "2017-08-10",
+   "note": "인프라 100% AWS 이전, 행사 때 장애 경험, 이전 자동화 도구 자체 개발"
+  },
+  {
+   "n": 8,
+   "title": "디지털데일리 · 클라우드 사업 공식 진출 나선 쿠팡, '쿠팡 인텔리전트 클라우드' 리브랜딩",
+   "url": "https://www.ddaily.co.kr/page/view/2025070214145140229",
+   "kind": "news",
+   "date": "2025-07-02",
+   "note": "GPU 클라우드를 CIC 로 이름 바꿈, 데이터센터 서울·수도권"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 알림, 사람이 손써야 할 때만 울리는 알림, 화이트박스·블랙박스 감시"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·SLA, 평균 대신 백분위"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소모 속도(burn rate), 여러 창 알림"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "비난 없는 사후 분석, 재발 방지 항목 추적"
+  },
+  {
+   "n": 13,
+   "title": "Prometheus 문서 · Metric and label naming",
+   "url": "https://prometheus.io/docs/practices/naming/",
+   "kind": "reference",
+   "note": "이름 규칙, 라벨 값 조합마다 시계열이 생기므로 값이 많은 라벨 금지"
+  },
+  {
+   "n": 14,
+   "title": "OpenTelemetry 문서 · What is OpenTelemetry?",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "kind": "reference",
+   "note": "지표·로그·추적을 업체 중립 표준(API·SDK·Collector)으로 만들고 보내는 프로젝트"
+  },
+  {
+   "n": 15,
+   "title": "Grafana Mimir 문서",
+   "url": "https://grafana.com/docs/mimir/latest/",
+   "kind": "reference",
+   "note": "Prometheus 지표를 수평 확장해 오래 담는 저장소"
+  },
+  {
+   "n": 16,
+   "title": "Dean · Barroso · The Tail at Scale (CACM)",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "kind": "reference",
+   "date": "2013-02",
+   "note": "규모가 크면 드문 느린 응답이 전체를 좌우"
+  },
+  {
+   "n": 17,
+   "title": "Jaeger 문서",
+   "url": "https://www.jaegertracing.io/docs/latest/",
+   "kind": "reference",
+   "note": "CNCF 졸업 분산 추적 시스템 — 수집·저장·검색 화면, OpenTelemetry 로 받은 추적을 담는다"
+  },
+  {
+   "n": 18,
+   "title": "Zipkin",
+   "url": "https://zipkin.io/",
+   "kind": "reference",
+   "note": "트위터에서 시작한 분산 추적 시스템 — 요청이 지나간 서비스와 시간을 모아 보여 준다"
+  },
+  {
+   "n": 19,
+   "title": "OpenTelemetry 문서 · Traces",
+   "url": "https://opentelemetry.io/docs/concepts/signals/traces/",
+   "kind": "reference",
+   "note": "추적(trace)·구간(span)·부모 관계·문맥 전파"
+  },
+  {
+   "n": 20,
+   "title": "OpenTelemetry 문서 · Sampling",
+   "url": "https://opentelemetry.io/docs/concepts/sampling/",
+   "kind": "reference",
+   "note": "머리 샘플링·꼬리 샘플링 — 추적을 다 담지 않고 고르는 법과 비용"
+  },
+  {
+   "n": 21,
+   "title": "Grafana Loki 문서",
+   "url": "https://grafana.com/docs/loki/latest/",
+   "kind": "reference",
+   "note": "라벨만 색인하고 본문은 압축해 담는 로그 저장소 — Grafana 스택의 로그 칸"
+  },
+  {
+   "n": 22,
+   "title": "Grafana Tempo 문서",
+   "url": "https://grafana.com/docs/tempo/latest/",
+   "kind": "reference",
+   "note": "객체 저장소에 추적을 담는 Grafana 스택의 추적 칸"
+  },
+  {
+   "n": 23,
+   "title": "Elastic · Elastic Stack",
+   "url": "https://www.elastic.co/elastic-stack",
+   "kind": "reference",
+   "note": "Elasticsearch(검색 저장소)·Kibana(화면)·Beats/Logstash(수집)"
+  },
+  {
+   "n": 24,
+   "title": "Wikipedia · Application performance management",
+   "url": "https://en.wikipedia.org/wiki/Application_performance_management",
+   "kind": "reference",
+   "note": "APM — 애플리케이션 응답 시간·오류·트랜잭션 추적을 상용 에이전트로 보는 도구군의 정의"
+  },
+  {
+   "n": 25,
+   "title": "Linux Foundation · Prometheus Certified Associate (PCA)",
+   "url": "https://training.linuxfoundation.org/certification/prometheus-certified-associate/",
+   "kind": "reference",
+   "note": "CNCF·리눅스 재단의 Prometheus 객관식 자격(2022-09 정식 출시)"
+  },
+  {
+   "n": 26,
+   "title": "Linux Foundation · OpenTelemetry Certified Associate (OTCA)",
+   "url": "https://training.linuxfoundation.org/certification/opentelemetry-certified-associate-otca/",
+   "kind": "reference",
+   "note": "CNCF·리눅스 재단의 OpenTelemetry 객관식 자격(2024-11 출시) — 관측성 기초·API/SDK·Collector·파이프라인 점검"
+  },
+  {
+   "n": 27,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "재현 가능한 빌드·자동 배포·설정 관리"
+  },
+  {
+   "n": 28,
+   "title": "DORA · Software delivery performance metrics",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "kind": "reference",
+   "note": "배포 빈도·변경 리드 타임·변경 실패율·복구 시간"
+  },
+  {
+   "n": 29,
+   "title": "HashiCorp · Manage resource drift (Terraform)",
+   "url": "https://developer.hashicorp.com/terraform/tutorials/state/resource-drift",
+   "kind": "reference",
+   "note": "코드 밖에서 바뀐 자원 찾기"
+  },
+  {
+   "n": 30,
+   "title": "Kubernetes 문서 · Logging Architecture",
+   "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+   "kind": "reference",
+   "note": "노드마다 로그 수집기(DaemonSet)를 두는 방식 등 클러스터 로그 구조"
+  },
+  {
+   "n": 31,
+   "title": "Prometheus 문서 · Alerting",
+   "url": "https://prometheus.io/docs/practices/alerting/",
+   "kind": "reference",
+   "note": "증상에 걸고 단순하게, 원인 알림은 줄이고, 알림에 대응 문서 링크"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Accelerating SREs to On-Call and Beyond",
+   "url": "https://sre.google/sre-book/accelerating-sre-on-call/",
+   "kind": "reference",
+   "note": "새 사람 교육 — 사후 분석 읽기·장애 역할극·대응 문서"
+  },
+  {
+   "n": 33,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 34,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복리후생 개요를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 35,
+   "title": "California DIR · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 36,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043 — NASA 에임스 연구센터 맞은편. 같은 회사 다른 풀이에서 읽은 페이지"
+  },
+  {
+   "n": 37,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "720 Olive Way, Suite 600, Seattle, WA 98101 — 파이크 플레이스 마켓 근처. 같은 회사 다른 풀이에서 읽은 페이지"
+  },
+  {
+   "n": 38,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company",
+   "date": "2022-12-28",
+   "note": "시애틀(2015 WeWork → 2018 자체 사무실)·마운틴뷰 사무실 소개"
+  }
+ ],
+ "caveat": "이 팀이 직접 내부 구조를 설명한 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고(그린하우스 API 로 본문 확인)와 같은 팀의 이전 공고 둘(Built In 사본, 2025-11 내려감), 같은 회사 데이터센터 관측성 공고, 쿠팡 ML 플랫폼 블로그와 AWS 이전·CIC 보도입니다. 세 신호·SLO·샘플링·저장소 구조는 구글 SRE·Prometheus·OpenTelemetry·Grafana·Jaeger 공개 문서로 '보통 이런 것'을 보였고, 이 팀이 Mimir·Loki·Tempo 를 그대로 쓰는지는 공고의 'Grafana stack' 말고는 확인하지 못했습니다.",
+ "resources": [
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/books/",
+   "why": "SLO·모니터링·사후 분석의 원전. SLO·KPI 줄과 장애 분석·교육 줄이 무엇을 뜻하는지 여기서 잡는다."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook",
+   "by": "Google · O'Reilly · 2018 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "why": "SLO 알림(소모 속도)을 실제 규칙으로 옮기는 장 — 알림 모범 사례 줄을 숫자로 다루는 법."
+  },
+  {
+   "id": "obs-eng-ko",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "채리티 메이저 · 리즈 퐁 존스 · 조지 미란다 · 노승헌 옮김 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/debeuobseu-enjinieoreul-wihan/9791169212519/",
+   "why": "모니터링과 관측성의 차이, 왜 지표만으로 부족한지를 한국어로 — 업무 첫 줄의 바탕."
+  },
+  {
+   "id": "prom-up",
+   "title": "Prometheus: Up & Running (2판)",
+   "by": "Julien Pivotto · Brian Brazil · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+   "why": "긁어 오기·PromQL·알림·exporter 만들기 — 기본 요건의 Prometheus 와 Go exporter 과제."
+  },
+  {
+   "id": "prom-docs",
+   "title": "Prometheus 공식 문서 · Best practices",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prometheus.io/docs/practices/naming/",
+   "why": "지표 이름·라벨 규칙, 알림 원칙 — 모범 사례·표준화 줄에서 바로 쓰는 규칙."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 공식 문서",
+   "by": "OpenTelemetry (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "why": "기본 요건 맨 앞의 표준. API·SDK·Collector 와 세 신호의 관계, 추적·샘플링 개념."
+  },
+  {
+   "id": "learning-otel",
+   "title": "Learning OpenTelemetry",
+   "by": "Ted Young · Austin Parker · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/learning-opentelemetry/9781098147174/",
+   "why": "OpenTelemetry 를 조직에 들이는 순서 — 표준화를 '이끈다' 줄과 공용 계측 라이브러리."
+  },
+  {
+   "id": "dist-tracing",
+   "title": "Distributed Tracing in Practice",
+   "by": "Austin Parker 외 · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/distributed-tracing-in/9781492056621/",
+   "why": "추적 계측·샘플링·추적으로 장애 찾기 — Jaeger·Zipkin 우대와 장애 분석 줄."
+  },
+  {
+   "id": "jaeger-docs",
+   "title": "Jaeger 공식 문서",
+   "by": "Jaeger (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.jaegertracing.io/docs/latest/",
+   "why": "추적 저장소를 직접 띄워 보는 가장 빠른 길 — 분산 추적 우대 줄."
+  },
+  {
+   "id": "loki-docs",
+   "title": "Grafana Loki 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://grafana.com/docs/loki/latest/",
+   "why": "'Grafana 스택'의 로그 칸 — Elastic 과 색인 방식이 어떻게 다른지 비교할 때."
+  },
+  {
+   "id": "mimir-docs",
+   "title": "Grafana Mimir 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://grafana.com/docs/mimir/latest/",
+   "why": "Prometheus 하나로 못 담는 규모를 나눠 담는 구조 — 대규모 운영 요건과 개선·최적화 줄."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "why": "왜 평균이 아니라 꼬리를 봐야 하나 — KPI·데이터 기반 판단 줄."
+  },
+  {
+   "id": "systems-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "USE 방법과 리눅스 성능 분석 — 장애 분석 때 자원 쪽으로 내려가는 법."
+  },
+  {
+   "id": "pca",
+   "title": "Prometheus Certified Associate (PCA)",
+   "by": "CNCF · Linux Foundation",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://training.linuxfoundation.org/certification/prometheus-certified-associate/",
+   "why": "자격증 우대 줄. 시험 범위가 Prometheus 기초 공부 목록으로 쓸 만하다."
+  },
+  {
+   "id": "otca",
+   "title": "OpenTelemetry Certified Associate (OTCA)",
+   "by": "CNCF · Linux Foundation",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://training.linuxfoundation.org/certification/opentelemetry-certified-associate-otca/",
+   "why": "자격증 우대 줄. API·SDK·Collector·파이프라인 점검으로 나뉜 범위가 OpenTelemetry 공부 지도."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 출력 읽기 — 관측성 플랫폼이 올라가는 바닥."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "컨테이너 이미지·네트워크 — 실습 환경을 띄우기 전에."
+  },
+  {
+   "id": "tf-up",
+   "title": "Terraform: Up and Running (3판)",
+   "by": "Yevgeniy Brikman · O'Reilly",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/terraform-up-and/9781098116736/",
+   "why": "상태 관리·모듈 — IaC 우대 줄."
+  },
+  {
+   "id": "dora",
+   "title": "DORA · Software delivery performance metrics",
+   "by": "DORA (Google Cloud)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dora.dev/guides/dora-metrics-four-keys/",
+   "why": "배포·복구를 재는 네 숫자 — DevOps 우대 줄과 KPI 를 고를 때."
+  },
+  {
+   "id": "aws-wa-rel",
+   "title": "AWS Well-Architected · Reliability Pillar",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+   "why": "가용성·이중화·장애 격리 — 클라우드 인프라 우대 줄의 공통 언어."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·일관성 — '대규모 분산 시스템 8년' 요건과 관측성 저장소 구조의 바탕."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "권한 없이 여러 팀을 움직이는 법 — 표준화·멘토링·프로젝트를 이끈 기록 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "SRE 의 말 익히기",
+   "time": "1~2주",
+   "goal": "SLI·SLO·오류 예산·황금 신호·사후 분석을 작은 숫자로 설명할 수 있다.",
+   "resources": [
+    "sre-book",
+    "sre-workbook",
+    "tail-at-scale"
+   ],
+   "task": "가상 서비스 하나(요청 수·실패 수·지연 목록)를 정해 30일 SLO 와 오류 예산을 계산하고, 평균·p50·p99 를 같이 적은 한 장짜리 KPI 표와 1시간·6시간 소모 속도 알림 문턱을 만든다."
+  },
+  {
+   "title": "지표 — Prometheus·Grafana",
+   "time": "2~3주",
+   "goal": "지표를 긁어 오고 PromQL 로 오류율·백분위를 그리고 증상 기준 알림을 건다.",
+   "resources": [
+    "prom-up",
+    "prom-docs",
+    "book-docker",
+    "pca"
+   ],
+   "task": "도커로 Prometheus·Grafana 를 띄우고 Go 또는 Python 으로 가짜 지연·오류를 내보내는 작은 exporter 를 만든다. p99 대시보드와 소모 속도 알림, 알림마다 런북 한 장을 붙인다."
+  },
+  {
+   "title": "추적과 로그 — OpenTelemetry 로 세 신호 잇기",
+   "time": "2~3주",
+   "goal": "서비스 세 개에 OpenTelemetry 를 붙여 추적·로그·지표를 trace id 로 잇는다.",
+   "resources": [
+    "otel-docs",
+    "learning-otel",
+    "jaeger-docs",
+    "loki-docs",
+    "otca"
+   ],
+   "task": "가짜 주문 → 가격 → 결제 서비스 세 개를 만들어 OpenTelemetry SDK 로 계측하고 Collector → Jaeger(추적)·Loki 또는 Elastic(로그)로 보낸다. 결제에 일부러 지연을 넣고 추적에서 '자기 몫'이 큰 구간을 찾아 본다."
+  },
+  {
+   "title": "큰 규모와 비용",
+   "time": "2~4주",
+   "goal": "시계열 수·로그 양·추적 샘플링 비용을 계산하고 확장 저장소 구조를 그린다.",
+   "resources": [
+    "mimir-docs",
+    "dist-tracing",
+    "ddia",
+    "book-k8s"
+   ],
+   "task": "서비스 500개·파드 2만 개 가정으로 시계열 수와 하루 추적 용량을 계산하고, 샘플링 비율 세 가지의 비용표를 만든다. 쿠버네티스에 수집기를 DaemonSet 으로 까는 구성도와 각 칸이 죽으면 무엇이 안 보이는지 적는다."
+  },
+  {
+   "title": "표준과 리더십 (계속)",
+   "time": "계속",
+   "goal": "도구를 근거로 고르고 여러 팀이 같은 규칙을 쓰게 만든다.",
+   "resources": [
+    "staff-path",
+    "tf-up",
+    "dora",
+    "systems-perf"
+   ],
+   "task": "3단계 환경을 Terraform 으로 다시 만들고, '오픈소스 스택 vs 상용 APM' 비교 문서(비용·운영 인력·옮기는 길)와 지표 이름·속성 규칙 한 장짜리 팀 표준을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 17만 4천 ~ 29만 9천 달러**가 적혀 있다 — 미국 근무 기준이고, 보너스·주식 같은 '그 밖의 보상'은 따로다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $174,000",
+    "basis": "공고 · 2026년",
+    "note": "본문에는 '$174,00' 로 0 하나가 빠져 있다 — 같은 회사 같은 범위 공고가 174K 로 적었다 [1][4]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $299,000",
+    "basis": "공고 · 2026년",
+    "note": "근무 지역·지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "같은 팀 이전 공고 기본급",
+    "value": "연 $159,000 ~ $324,000",
+    "basis": "공고 · 2025년",
+    "peer": true,
+    "note": "같은 Observability Engineering 팀의 Staff·Senior Staff [L7-I] 공고(2025-11 내려감)의 범위 [2][3]"
+   }
+  ],
+  "how": "캘리포니아(마운틴뷰)와 워싱턴(시애틀) 모두 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [34][35]. 공고는 기본급이 전체 보상의 한 부분이고 보너스·주식 등 '그 밖의 보상'이 더해질 수 있다고 적었다 [1] — 금액은 제안 단계에서 확인한다. 한국 쿠팡(주)의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급(기간은 공고에 없음)"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "세전 통근비 혜택"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 마운틴뷰 오피스 (또는 시애틀 오피스)",
+  "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+  "postal": "94043",
+  "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+  "near": "NASA 에임스 연구센터 맞은편 [36]",
+  "note": "공고 근무지는 'Mountain View, USA; Seattle, USA' 둘이다 [1]. 시애틀은 720 Olive Way, Suite 600, Seattle, WA 98101(파이크 플레이스 마켓 근처)이다 [37]. 주소는 쿠팡 채용 사이트의 지역 안내다 [36][37][38]."
+ }
+}
