@@ -1,0 +1,874 @@
+{
+ "id": "roblox-discovery-senior-data-scientist",
+ "company": "Roblox",
+ "role": "Senior Data Scientist — Discovery(홈·검색·매치메이킹·알림 순위)",
+ "team": "Data Science & Analytics — Discovery Experiences 팀과 함께(데이터 과학 시니어 디렉터에게 보고)",
+ "jobs": [
+  "ats-greenhouse:roblox:8037082"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 사용자가 무엇을 할지 고르는 화면 — **홈·검색·매치메이킹·알림** — 의 순위 틀을 데이터 과학 쪽에서 이끄는 자리입니다.[1] 무엇을 '좋은 추천'으로 칠지(장기 잔존·생태계 건강)를 정하고, 친구 간 파급과 양면 시장 때문에 어려운 실험으로 그 효과를 잽니다.[1]",
+  "env": "홈은 트래픽의 90% 넘게·하루 노출 75억 회 넘게를 차지하고[3], 회사는 2026년 6월 추천 목표를 7일 관점에서 28일 관점으로 바꿨습니다.[4] 하루 사용자는 2026년 3분기 1억 3,800만 명입니다.[5] 미국 샌머테이오 본사, 화·수·목 출근, 기본급 연 19만 3,170~26만 3,670달러입니다.[1]",
+  "oneline": "**추천 목표 정하기 + 네트워크·양면 시장 실험 + 경영진 설득**을 한 사람이. 정량 분야 석·박사와 추천·UGC 플랫폼 경력 4년(박사 2년) 이상을 원합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Algorithmic Vision:\nLead the development of ML solutions and ranking frameworks that power our discovery canvases.\nYou will move beyond local optimizations to solve for long-term ecosystem health and user retention.",
+   "short": "홈·검색 같은 추천 화면의 순위 틀을 이끌고, 단기 클릭이 아니라 장기 잔존·생태계 건강을 목표로 두는 일.",
+   "why": "이 팀은 홈·검색·매치메이킹·알림, 곧 사용자가 무엇을 할지 고르는 화면 전부를 맡습니다.[1] 홈은 로블록스 트래픽의 90% 넘게, 하루 노출 75억 회 넘게를 차지합니다(2024년 회사 글).[3] 회사는 2026년 6월 홈 추천의 목표를 '7일 대리 지표'에서 1일·2~7일·8~28일 재방문을 직접 재는 '28일 관점'으로 바꿨다고 밝혔습니다 — 짧은 참여를 과대평가해 썸네일이 자극적인 게임이 유리했다는 이유였습니다.[4] 공고의 '국소 최적화를 넘어'가 이 방향입니다.{추론}",
+   "actually": {
+    "intro": "'순위 틀(ranking framework)'은 모델 하나가 아니라 무엇을 점수로 삼고 어떤 신호를 넣고 어떻게 검증할지의 묶음입니다.",
+    "items": [
+     "**2단계 구조 이해** — '추천' 정렬은 먼저 좋아할 만한 게임을 추리고(retrieval), 그다음 개인에 맞춰 줄을 세웁니다(ranking).[2] 업계 표준 구조입니다.[15]",
+     "**목표 함수 고르기** — 회사가 공개한 주요 신호는 끝까지 플레이한 비율, 첫 플레이 이탈(60초 안·61~180초), 1인당 플레이 날 수(D1·D2~7·D8~28)입니다.[2] 어느 것에 얼마나 무게를 둘지가 이 자리의 일입니다.{추론}",
+     "**유기적 유입만 세기** — 순위 단계는 광고·큐레이션·검색·친구로 처음 들어온 사용자의 행동을 세지 않습니다.[2] 신호가 무엇으로 오염되는지 정하는 규칙입니다.{추론}",
+     "**ML 시제품** — 새 목표·새 신호를 오프라인 재현(과거 기록으로 다시 계산)으로 먼저 보고 온라인 실험으로 넘깁니다.[9]{추론}",
+     "**엔지니어 쪽과 나누기** — 모델 서빙·학습 인프라는 같은 조직의 ML 엔지니어 자리가 맡고[25][24], 매치메이킹 화면에도 따로 수석 ML 엔지니어 자리가 있습니다.[27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "7일로 보면 A, 28일로 보면 B(가상 — 새 사용자 1인 평균 재방문 일수)",
+     "body": "A 는 첫날 강하고 금방 식고, B 는 오래 남습니다. 7일 창(D1+D2~7)이면 A 0.9 > B 0.8, 28일 창(+D8~28)이면 B 1.05 > A 0.95 로 순서가 뒤집힙니다. 회사가 창을 늘린 이유를 숫자로 본 것입니다.",
+     "lang": "python",
+     "code": "games = {\"A\": (0.60, 0.30, 0.05), \"B\": (0.45, 0.35, 0.25)}\nfor g, (d1, d27, d828) in games.items():\n    print(g, \"7d\", round(d1 + d27, 2), \"28d\", round(d1 + d27 + d828, 2))\n# A 7d 0.9 28d 0.95\n# B 7d 0.8 28d 1.05"
+    }
+   ],
+   "how_far": "모델을 서빙하는 코드는 ML 엔지니어가 쓰고, 이 자리는 '무엇을 최적화할지'와 '그게 맞았는지'를 데이터로 증명합니다.[1][25]{추론} 최소선은 추천 목표를 바꿨을 때 단기·장기 지표가 엇갈린 사례를 직접 분석해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    9,
+    15,
+    24,
+    25,
+    27
+   ],
+   "study": [
+    "rbx-optimizing",
+    "rbx-discovery-docs",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Strategic XFN Partnership:\nAct as the primary scientific advisor to Product and Engineering leaders.\nYou will use data to inform, drive, and accelerate innovations via deep-dive insights and ML prototypes.",
+   "short": "제품·엔지니어링 리더의 첫 번째 과학 자문 — 깊은 분석과 ML 시제품으로 다음 할 일을 앞당기는 일.",
+   "why": "XFN 은 cross-functional(여러 직군이 한 팀)의 줄임말입니다. 데이터 과학 조직은 제품 갈래마다 붙어 로드맵과 우선순위를 같이 정한다고 공고가 적었고, 이 자리는 데이터 과학 시니어 디렉터에게 바로 보고하는 개인 기여자입니다.[1] 같은 조직의 엔지니어 공고(홈 인프라 관리자·Discovery 최상급 ML 엔지니어)가 같이 열려 있어 이들이 이 자리의 짝입니다.[24][25]",
+   "actually": {
+    "items": [
+     "**깊은 분석(deep-dive)** — '새 게임이 왜 첫 화면에 못 오르나' 같은 질문을 사용자 코호트·게임 장르·유입 경로로 쪼개 원인을 적습니다.{추론}",
+     "**ML 시제품** — 노트북에서 돌린 작은 재순위 모델로 '이렇게 바꾸면 무엇이 달라지나'를 보이고, 엔지니어가 본 구현을 할지 판단하게 합니다.{추론}",
+     "**결정 문서** — 실험 결과마다 출시·보류·수정 권고를 적고, 그 근거 지표를 붙입니다.[9]",
+     "**회사 자료와 맞추기** — 회사가 크리에이터에게 공개한 신호 정의와 내부 분석이 같은 말을 하도록 합니다.[2]{추론}"
+    ]
+   },
+   "how_far": "결정권은 제품·엔지니어링 리더에게 있고, 이 자리는 결정이 데이터로 서도록 만듭니다.[1] 최소선은 분석 하나로 제품 로드맵의 순서를 실제로 바꾼 사례를 숫자와 함께 말할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    24,
+    25
+   ],
+   "study": [
+    "rbx-personalization",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Causal Inference & Experimentation:\nLeverage advanced causal inference methodologies to measure the effectiveness of platform initiatives (e.g., social features or site-wide events) that are often susceptible to complex network effects.",
+   "short": "친구 기능·전체 이벤트처럼 한 사람의 변화가 친구에게 번지는 기능의 효과를, 인과추론으로 바로 재는 일.",
+   "why": "로블록스는 친구와 같이 노는 곳이라 한 사람에게 준 기능이 친구의 행동까지 바꿉니다.{추론} 회사는 3분기에 채팅·음성을 쓴 하루 사용자가 전 분기보다 24% 늘었다고 밝혔고[5], 홈의 주요 신호에도 '친구와 일부러 같이 논 날 수'가 있습니다.[2] 전체 이벤트는 모두에게 한꺼번에 가서 대조군이 없습니다.{추론}",
+   "actually": {
+    "intro": "사람을 하나씩 무작위로 나누면, 대조군도 시험군 친구 덕에 효과를 일부 받아 차이가 작게 나옵니다(파급, spillover).",
+    "items": [
+     "**묶음 무작위(graph cluster randomization)** — 친구 관계 그래프를 덩어리로 나눠 덩어리째 배정합니다.[10]",
+     "**노출 조건 정의** — '친구 중 몇 % 이상이 시험군이면 노출'처럼 누가 처치를 받았다고 볼지 먼저 정합니다.[10]",
+     "**전체 이벤트는 준실험** — 이벤트 전 추세로 '없었다면'을 그려 비교하거나(합성 대조·시계열), 지역마다 시작 시점이 다르면 그 차이를 씁니다.[23]",
+     "**스위치백** — 같은 집단을 시간 구간마다 켰다 껐다 하며 비교합니다. 앞 구간 효과가 남는 시간(이월)을 설계에 넣습니다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "개인 배정 vs 친구 묶음 배정(가상 친구 묶음 400개 × 10명)",
+     "body": "효과는 '내가 받으면 +2분, 친구들이 받은 비율만큼 최대 +3분'으로 진짜 전체 효과는 5분입니다. 개인 배정은 대조군도 친구 덕을 봐서 2.22분으로 작게, 묶음 배정은 5.02분으로 맞게 잡습니다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(1)\nn_clusters, size = 400, 10\ndirect, spill = 2.0, 3.0  # 내가 받은 효과, 친구 중 받은 비율만큼 더 생기는 효과(분)\ndef run(cluster):\n    t_sum = c_sum = 0.0; t_n = c_n = 0\n    for _ in range(n_clusters):\n        treat = [random.random() < 0.5] * size if cluster else [random.random() < 0.5 for _ in range(size)]\n        share = sum(treat) / size\n        for z in treat:\n            y = 60 + direct * z + spill * share + random.gauss(0, 5)\n            if z: t_sum += y; t_n += 1\n            else: c_sum += y; c_n += 1\n    return t_sum / t_n - c_sum / c_n\nprint(\"true total effect\", direct + spill)\nprint(\"individual\", round(run(False), 2), \"cluster\", round(run(True), 2))\n# true total effect 5.0\n# individual 2.22 cluster 5.02"
+    }
+   ],
+   "how_far": "배정 시스템은 엔지니어가 만들고, 이 자리는 어떤 단위로 나눌지·어떤 추정량을 쓸지를 정하고 결과를 해석합니다.{추론} 최소선은 파급이 있는 실험에서 개인 배정과 묶음 배정의 차이를 시뮬레이션으로 보이고, 묶음 배정이 치르는 대가(표본이 줄어 분산이 커짐)를 설명할 수 있는 것입니다.[10]",
+   "refs": [
+    2,
+    5,
+    10,
+    13,
+    23
+   ],
+   "study": [
+    "ugander",
+    "the-effect",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Foundational Scaling:\nDevelop frameworks to scale the hypothesis generation process, ensuring that our experimentation velocity matches our massive growth.",
+   "short": "시험할 가설을 사람 손으로 하나씩 만들지 않고, 틀로 많이 뽑고 빠르게 걸러 실험 속도를 키우는 일.",
+   "why": "회사는 추천 신호·정렬·크리에이터 도구를 계속 바꾸고 있고[2][4], 하루 사용자는 2026년 3분기 1억 3,800만 명입니다.[5] 화면 넷(홈·검색·매치메이킹·알림)마다 바꿀 것이 쌓이면 사람이 가설을 하나씩 세우는 속도가 병목이 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**가설 뽑기 틀** — 지표가 크게 갈리는 사용자 층·게임 층을 자동으로 찾아 '여기서 무엇을 바꾸면?'을 목록으로 만듭니다.{추론}",
+     "**오프라인 거르기** — 과거 노출 기록으로 새 순위 규칙을 다시 계산해(반사실 평가) 온라인에 올릴 후보만 남깁니다. 회사도 반사실 평가를 쓴다고 2023년 인터뷰에서 밝혔습니다.[6]",
+     "**여러 가설 동시 검정** — 가설이 많아지면 우연히 '유의'가 나오는 것도 많아져, 거짓 발견 비율(FDR)을 묶어 관리합니다(아래 예).[14]",
+     "**실험 속도 지표** — 주당 시작한 실험 수, 결정까지 걸린 날, 실험 한 번에 필요한 표본.[9]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가설 20개를 한꺼번에 볼 때 — p<0.05 그대로 vs 벤자미니-호흐베르크(FDR 10%)",
+     "body": "p<0.05 로 자르면 7개가 '효과 있음'이지만, 거짓 발견 비율을 10% 로 묶으면 4개만 남습니다(문턱 p≤0.02). 가설 공장을 만들수록 이 단계가 필요합니다.",
+     "lang": "python",
+     "code": "ps = [0.001, 0.004, 0.012, 0.019, 0.03, 0.041, 0.049, 0.07, 0.09, 0.12,\n      0.2, 0.25, 0.33, 0.41, 0.5, 0.58, 0.66, 0.74, 0.85, 0.95]\nm, q = len(ps), 0.10\nraw = sum(p < 0.05 for p in ps)\nsrt = sorted(ps)\nk = max([i + 1 for i, p in enumerate(srt) if p <= (i + 1) / m * q], default=0)\nprint(\"p<0.05\", raw, \"BH(q=0.10) keep\", k, \"cutoff\", round(k / m * q, 3))\n# p<0.05 7 BH(q=0.10) keep 4 cutoff 0.02"
+    }
+   ],
+   "how_far": "'틀(framework)'은 도구 하나가 아니라 팀이 같이 쓰는 절차·코드·양식입니다.{추론} 최소선은 가설 목록 → 오프라인 평가 → 실험 순서를 반쯤 자동화해 팀의 실험 수를 실제로 늘려 본 경험입니다.{추론}",
+   "refs": [
+    2,
+    4,
+    5,
+    6,
+    9,
+    14
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-personalization"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "First-Principles Problem Solving:\nApply creative, first-principles reasoning to ambiguous problems, such as balancing the visibility of established \"top tier\" experiences with the discovery of new, niche UGC content.",
+   "short": "이미 잘 되는 상위 게임과 새로 나온 작은 게임 사이에서 노출을 어떻게 나눌지를, 기본 원리부터 따져 푸는 일.",
+   "why": "UGC 는 사용자가 만든 콘텐츠, 여기서는 크리에이터가 만든 게임입니다. 회사는 2019년엔 상위 1,000개 안에 들어야 홈에 추천됐지만 지금은 거의 모든 게임이 추천될 수 있다고 적었고, 2023년 4분기에 추천된 서로 다른 게임 수가 1년 전보다 56% 늘었다고 밝혔습니다.[3] 같은 글에서 새 게임의 '첫 관객 모으기' 단계가 아직 이상적이지 않다고 인정했습니다.[3]",
+   "actually": {
+    "items": [
+     "**탐색 → 확장** — 업데이트 뒤 추천으로 새 사용자를 한 번 보내 보고(탐색), 그 사용자들이 잘 남고 쓰면 비슷한 사용자에게 더 넓힙니다(확장).[2]",
+     "**탐색 예산** — 홈 노출의 몇 % 를 아직 모르는 게임에 쓸지 정합니다. 많이 쓰면 당장 클릭이 줄고, 적게 쓰면 다음 히트작을 못 찾습니다(아래 예).{추론}",
+     "**인기 쏠림 줄이기** — 추천 결과를 다시 줄 세울 때 덜 알려진 게임 비중을 높이는 재순위 방법이 공개 연구로 있습니다.[12]",
+     "**공급 쪽 지표** — 새 게임 중 90일 안에 상위 150에 든 수(회사가 쓰는 지표 예)[3], 크리에이터 수입의 쏠림 정도.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "탐색 예산 0·2·5% — 무엇을 얻고 무엇을 잃나(가상 CTR)",
+     "body": "상위 게임 CTR 은 0.25. 2% 를 쓰면 새 게임 둘을 시험하지만 최고가 0.12 라 홈 전체 CTR 이 0.33%p 깎입니다. 5% 면 0.57%p 를 내고 0.33 짜리 숨은 게임을 찾습니다 — 그 게임이 이후 정상 노출에서 벌어 줄 몫과 비교해 예산을 정합니다.",
+     "lang": "python",
+     "code": "top_ctr = 0.25\nnew_true = [0.05, 0.12, 0.33, 0.08, 0.10, 0.18]  # 아직 모르는 새 게임의 진짜 CTR\nfor share in (0.0, 0.02, 0.05):\n    tested = new_true[:int(share * 100)]  # 1% 마다 새 게임 하나 시험\n    best = max(tested) if tested else None\n    cost = share * (top_ctr - sum(tested) / len(tested)) if tested else 0.0\n    print(\"explore\", share, \"tested\", len(tested), \"best\", best, \"ctr_cost\", round(cost, 4))\n# explore 0.0 tested 0 best None ctr_cost 0.0\n# explore 0.02 tested 2 best 0.12 ctr_cost 0.0033\n# explore 0.05 tested 5 best 0.33 ctr_cost 0.0057"
+    }
+   ],
+   "how_far": "'first-principles'는 남이 어떻게 하나보다 '노출 한 번의 값은 무엇인가'부터 따지는 태도로 읽힙니다.{추론} 최소선은 탐색 예산의 비용(지금 잃는 클릭)과 이득(나중에 찾는 게임)을 같은 단위로 적어 결정 표를 만들어 본 것입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    12
+   ],
+   "study": [
+    "rbx-discovery-vision",
+    "rbx-discovery-docs",
+    "popbias"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Advanced degree (Masters or PhD) in a quantitative field (Statistics, CS, Physics, Applied Math, or Economics).",
+   "short": "통계·컴퓨터·물리·응용수학·경제 같은 정량 분야 석사 또는 박사.",
+   "why": "인과추론·실험 설계·추천 모델은 대학원 통계·계량경제·ML 과정에서 훈련받는 분야이고[23], 같은 회사의 다른 시니어 데이터 과학자 공고도 대학원 학위를 적었습니다.[19][20]",
+   "how_far": "학사만으로 된다는 문구는 없습니다.[1] 박사면 경력 요건이 4년에서 2년으로 줄어듭니다(다음 줄).[1]",
+   "refs": [
+    1,
+    19,
+    20,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years of experience (or 2+ with a PhD) in Data Science, Economics, or ML Engineering, specifically within large-scale recommendation systems or UGC content platforms.",
+   "short": "데이터 과학·경제학·ML 엔지니어링 4년 이상(박사면 2년), 그것도 대형 추천 시스템이나 UGC 플랫폼에서.",
+   "why": "이 자리가 맡는 홈·검색·매치메이킹은 모두 추천 문제이고[1][2], 로블록스의 공급은 크리에이터가 만든 게임이라 공급자가 수백만인 시장입니다.[1] 같은 'Senior' 제목이라도 광고 쪽은 4년, 기기 앱 쪽은 8년을 요구했습니다.[19][20]",
+   "how_far": "'specifically'를 적어 일반 분석 경력보다 추천 시스템·UGC 플랫폼 경력을 콕 집었습니다.[1] 경제학 경력을 같이 적은 것은 양면 시장·노출 배분을 경제 문제로 보기 때문으로 읽힙니다.{추론}",
+   "refs": [
+    1,
+    2,
+    19,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expert in the modern data stack (Python, R, SQL, Hive, Spark, Airflow) and have a deep theoretical and practical understanding of Deep Learning.",
+   "short": "파이썬·R·SQL·Hive·Spark·Airflow 를 능숙하게 쓰고, 딥러닝을 이론과 실무 둘 다 깊게 안다.",
+   "why": "로블록스 분석 이벤트는 하루 2조 건 규모로 이벤트마다 스키마가 있는 Hive 표로 쌓이고[7], 같은 회사 분석 플랫폼 공고는 Kafka·Flink·Spark/Hive·Airflow 를 쓴다고 적었습니다.[8] 추천 모델 쪽은 자체 순서 모델·표현 학습(사용자 행동을 벡터로 바꾸는 학습)을 써 왔다고 회사가 밝혔습니다.[6]",
+   "actually": {
+    "items": [
+     "**SQL·Hive** — 노출·클릭·플레이 기록을 사용자·게임·날짜로 묶어 D1·D2~7·D8~28 재방문 표를 만듭니다.[2][7]",
+     "**Spark** — 하루 수십억 건 노출 기록을 다루는 일괄 처리.{추론}",
+     "**Airflow** — 매일 아침 순위 지표·실험 지표 표를 순서대로 만드는 작업 흐름(DAG, 순서가 정해진 작업 묶음).[28]",
+     "**딥러닝** — 순서 모델(최근 플레이 순서로 다음 게임 예측)·임베딩(게임·사용자를 같은 공간의 점으로)·두 탑 후보 검색.[6][15]"
+    ]
+   },
+   "level": {
+    "basic": "SQL 조인·집계·윈도 함수, pandas·PyTorch 로 작은 추천 모델",
+    "work": "Spark 로 노출 로그를 처리하고 Airflow 로 매일 도는 지표 파이프라인을 만든다",
+    "team": "순서 모델·임베딩 추천 시제품을 만들고 오프라인 지표와 온라인 실험 결과가 엇갈리는 이유를 설명한다[6]"
+   },
+   "how_far": "학습·서빙 인프라는 ML 엔지니어가 맡고, 이 자리는 시제품 수준의 모델을 직접 만들고 왜 그 모델이 나은지를 설명하는 수준입니다.[25]{추론}",
+   "refs": [
+    2,
+    6,
+    7,
+    8,
+    15,
+    25,
+    28
+   ],
+   "study": [
+    "learning-spark-ko",
+    "airflow-book",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to design sophisticated experiments that account for the nuances of a two-sided marketplace and social network effects.",
+   "short": "사용자와 크리에이터 양쪽이 얽힌 시장, 친구 간 파급까지 고려해 실험을 설계할 수 있다.",
+   "why": "로블록스는 수백만 크리에이터와 수천만 하루 사용자가 만나는 양면 시장이라고 공고가 적었습니다.[1] 홈 노출 자리는 한정돼 있어, 시험군 게임에 노출을 더 주면 대조군 게임의 노출이 줄어듭니다.{추론}",
+   "actually": {
+    "items": [
+     "**어느 쪽을 나눌까** — 사용자를 나눌지 게임(공급)을 나눌지에 따라 편향 방향이 다릅니다. 수요가 빠듯한 시장에선 사용자 배정, 공급이 빠듯하면 공급 배정이 덜 치우친다는 분석이 있습니다.[11]",
+     "**친구 파급** — 셋째 업무 줄의 묶음 배정.[10]",
+     "**크리에이터 쪽 지표 같이 보기** — 사용자 지표가 올라도 새 게임 노출이 줄면 생태계엔 손해일 수 있어 공급 쪽 가드레일을 둡니다.[3]{추론}",
+     "**시간 나눠 켜기** — 전체 시장을 시간 구간마다 바꾸는 스위치백.[13]"
+    ]
+   },
+   "level": {
+    "basic": "A/B 시험 표본 계산·신뢰구간·SRM(배정 비율 이상) 점검",
+    "work": "파급·간섭이 있는 실험에서 묶음 배정·스위치백을 설계해 본 경험",
+    "team": "사용자·게임 양쪽 지표를 같이 보며 노출 배분 규칙을 시험하고 편향 방향을 설명한다[11]"
+   },
+   "how_far": "면접에서는 '이 실험에서 대조군이 오염되는 길은?'을 스스로 찾아 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    3,
+    10,
+    11,
+    13
+   ],
+   "study": [
+    "johari",
+    "ugander",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to distill high-dimensional problems into succinct, actionable narratives for non-technical executive audiences.",
+   "short": "차원이 많은 문제를, 기술을 모르는 경영진도 바로 결정할 수 있는 짧은 이야기로 줄인다.",
+   "why": "순위 변화 하나가 사용자 층 × 게임 장르 × 화면 × 기간으로 수백 칸의 결과를 냅니다.{추론} 이 자리는 회사의 가장 중요한 사용자 접점을 이끄는 눈에 띄는 개인 기여자라고 공고가 적었습니다.[1]",
+   "how_far": "'무엇이 얼마나, 그래서 무엇을 하자' 순서의 한 쪽 요약과 그림 하나를 만들 수 있으면 됩니다.[22]{추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "swd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA:\nThe starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[18] 범위는 연 19만 3,170 ~ 26만 3,670달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    18
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "대형 추천 시스템에서 목표 지표를 바꿔 단기·장기 결과가 엇갈린 경험을 분석해 본 사람[4]",
+   "친구·소셜 기능처럼 효과가 번지는 실험을 묶음 배정·스위치백으로 설계해 본 사람[10][13]",
+   "공급자가 많은 시장(앱스토어·마켓플레이스·UGC)에서 노출 배분이 공급자에게 주는 영향을 재 본 사람[11][12]",
+   "SQL·Spark·Airflow 로 매일 도는 지표를 직접 만들고, 딥러닝 추천 시제품까지 손으로 만들 수 있는 사람[7][8]"
+  ],
+  "hard": [
+   "정량 분야 석·박사가 요건이다[1]",
+   "추천 시스템 또는 UGC 플랫폼 경력이 '특히' 붙어 있어 일반 분석 경력만으로는 약하다[1]",
+   "미국 샌머테이오 근무(화·수·목 출근)다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "홈 추천의 목표를 7일 재방문에서 28일 재방문으로 바꾸려 합니다. 무엇을 확인하겠어요?",
+   "a": "순위가 뒤집히는 게임 찾기·단기 지표 손실 크기·실험 기간 — 첫 업무 줄의 예.[4]"
+  },
+  {
+   "q": "친구 초대 기능을 사용자 50% 에게 켰더니 효과가 작게 나왔습니다. 왜일까요?",
+   "a": "대조군도 친구 덕을 보는 파급 — 묶음 배정 예.[10]"
+  },
+  {
+   "q": "새 게임 노출을 늘리는 규칙을 시험하려는데, 사용자를 나눌까요 게임을 나눌까요?",
+   "a": "노출 자리가 한정된 양면 시장의 간섭과 편향 방향.[11]"
+  },
+  {
+   "q": "홈 노출의 몇 % 를 검증 안 된 새 게임에 써야 할까요?",
+   "a": "탐색 예산의 비용과 이득을 같은 단위로 — 탐색 예산 예.[2][3]"
+  },
+  {
+   "q": "가설 20개를 한 주에 실험했더니 7개가 유의합니다. 다 내보낼까요?",
+   "a": "여러 가설 검정과 FDR 보정 — 가설 확장 줄의 예.[14]"
+  },
+  {
+   "q": "전 사이트 이벤트의 효과를 어떻게 재겠어요? 대조군이 없습니다.",
+   "a": "이벤트 전 추세로 반사실 그리기·지역별 시작 시점 차이·스위치백.[13][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Senior Data Scientist - Discovery",
+   "url": "https://careers.roblox.com/jobs/8037082",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Discovery Experiences 가 홈·검색·매치메이킹·알림을 맡는다, 양면 시장, 데이터 과학 시니어 디렉터에게 보고, 업무 5줄·요건 5줄+급여 안내, 샌머테이오 기본급 $193,170~$263,670, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Creator Docs · Discovery",
+   "url": "https://create.roblox.com/docs/discovery",
+   "kind": "company",
+   "note": "추천 2단계(후보 → 순위), 주요 신호(끝까지 플레이 비율·첫 플레이 이탈·D1·D2~7·D8~28 플레이 날 수·일부러 같이 논 날), 유기적 유입만 순위에, 탐색 → 확장, 1인 하루 게임당 60분까지 셈, 화면 목록(홈·상세·검색·Discover·알림)"
+  },
+  {
+   "n": 3,
+   "title": "DevForum · Discovery on Roblox: Past, Present, and Future Vision",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "kind": "company",
+   "date": "2024-02-28",
+   "note": "회사 직원 글 — 목표 셋(참여·수익·생태계 건강), 홈 트래픽 90%+, 하루 노출 75억+, 2019년 상위 1,000 → 거의 모든 게임 추천 가능, 2023 4분기 추천된 고유 게임 +56%·출시 90일 안 상위 150 진입 +61%, 첫 관객 모으기 단계는 아직 이상적이지 않음"
+  },
+  {
+   "n": 4,
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 John Ciancutti — 7일 관점 → 28일 관점(1일·2~7일·8~28일), 짧은 참여 과대평가로 자극적 썸네일이 유리했음, 하루 사용자 1억 3,200만(2026년 1분기)"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Q3 2026 Earnings Shareholder Letter",
+   "url": "https://s27.q4cdn.com/984876518/files/content_files/Q3-2026-Earnings-Shareholder-Letter.pdf",
+   "kind": "company",
+   "note": "DAU 1억 3,800만, 채팅·음성 DAU 전 분기 +24%, 추천의 장기 잔존 최적화"
+  },
+  {
+   "n": 6,
+   "title": "Inside the Tech – Solving for Personalization on Roblox",
+   "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+   "kind": "company",
+   "date": "2023-09",
+   "note": "Personalization 팀 인터뷰 — 외부 LLM 대신 자체 모델, 순서 모델링·자기지도 표현 학습·반사실 평가"
+  },
+  {
+   "n": 7,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "이벤트별 스키마·Hive 표, Schema Registry, 3시간 SLA → 평균 약 15분"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+   "url": "https://careers.roblox.com/jobs/8310779",
+   "kind": "posting",
+   "note": "같은 회사 분석 플랫폼 — Kafka·Flink·Spark/Hive·Airflow·Druid·StarRocks"
+  },
+  {
+   "n": 9,
+   "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "OEC·가드레일·검정력·SRM·실험 신뢰도, 한국어판 있음"
+  },
+  {
+   "n": 10,
+   "title": "Ugander, Karrer, Backstrom, Kleinberg · Graph cluster randomization: network exposure to multiple universes (KDD 2013)",
+   "url": "https://arxiv.org/abs/1305.6979",
+   "kind": "reference",
+   "note": "친구 관계로 처치가 번지면 A/B 가 치우친다 — 네트워크 노출 조건, 그래프 묶음 배정, 호비츠-톰프슨 추정"
+  },
+  {
+   "n": 11,
+   "title": "Johari, Li, Liskovich, Weintraub · Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+   "url": "https://arxiv.org/abs/2002.05670",
+   "kind": "reference",
+   "note": "양면 시장 실험의 간섭 편향 — 수요가 빠듯하면 사용자 배정, 공급이 빠듯하면 공급 배정이 덜 치우침, 양쪽 배정 설계"
+  },
+  {
+   "n": 12,
+   "title": "Abdollahpouri, Burke, Mobasher · Managing Popularity Bias in Recommender Systems with Personalized Re-ranking (FLAIRS 2019)",
+   "url": "https://arxiv.org/abs/1901.07555",
+   "kind": "reference",
+   "note": "추천 결과 뒤에 붙이는 개인화 재순위로 덜 알려진(롱테일) 항목 비중을 높이고 정확도는 지킴"
+  },
+  {
+   "n": 13,
+   "title": "Bojinov, Simchi-Levi, Zhao · Design and Analysis of Switchback Experiments",
+   "url": "https://arxiv.org/abs/2009.00148",
+   "kind": "reference",
+   "note": "시간 구간마다 켰다 껐다 하는 실험의 최적 설계, 이월 효과 길이 추정"
+  },
+  {
+   "n": 14,
+   "title": "Benjamini & Hochberg · Controlling the False Discovery Rate (JRSS B, 1995)",
+   "url": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x",
+   "kind": "reference",
+   "note": "여러 가설을 동시에 검정할 때 거짓 발견 비율(FDR)을 묶는 절차"
+  },
+  {
+   "n": 15,
+   "title": "Covington 외 · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "note": "후보 생성 → 순위의 2단계 추천 구조"
+  },
+  {
+   "n": 16,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 18,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Careers · Senior Data Scientist, Ads Systems",
+   "url": "https://careers.roblox.com/jobs/8412794",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 4년 이상·대학원, 기본급 $221,380~$263,670"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Careers · Senior Data Scientist, Consumer Apps",
+   "url": "https://careers.roblox.com/jobs/8127054",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 8년 이상·대학원, 기본급 $263,670~$322,820"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 22,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference",
+   "note": "청중·핵심 한 줄·그림 고르기·잡음 빼기"
+  },
+  {
+   "n": 23,
+   "title": "Nick Huntington-Klein · The Effect: An Introduction to Research Design and Causality",
+   "url": "https://theeffectbook.net/",
+   "kind": "reference",
+   "note": "이중차분·합성 대조·회귀 불연속 등 연구 설계 교재(웹판 무료)"
+  },
+  {
+   "n": 24,
+   "title": "Roblox Careers · Engineering Manager, Home Infrastructure (Recommendation Systems)",
+   "url": "https://careers.roblox.com/jobs/7905464",
+   "kind": "posting",
+   "note": "같은 조직 — 홈·상세 페이지 백엔드·데이터, 실시간 사용자 신호 인프라·순위 관측성"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · Distinguished Engineer, Machine Learning - Discovery",
+   "url": "https://careers.roblox.com/jobs/8104808",
+   "kind": "posting",
+   "note": "같은 조직 — 홈 추천·검색 ML 전체(후보 생성·순위·목표 함수·학습/서빙 인프라)"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-05-28",
+   "note": "2025년 직원 총보상 중간값 $394,921, 401(k) 1:1 매칭 IRS 한도 50%까지, ESPP 15% 할인"
+  },
+  {
+   "n": 27,
+   "title": "Roblox Careers · Principal Machine Learning Engineer - Matchmaking",
+   "url": "https://careers.roblox.com/jobs/8257625",
+   "kind": "posting",
+   "note": "같은 Discovery 화면(매치메이킹) — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 28,
+   "title": "Apache Airflow 문서 · Core Concepts",
+   "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+   "kind": "reference",
+   "note": "DAG·작업·일정 — 매일 도는 지표 작업"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-discovery-docs",
+   "title": "Roblox Creator Docs · Discovery",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/discovery",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지금 홈 추천이 쓰는 2단계 구조와 신호 순서가 공개돼 있다 — 후보 생성·순위·목표 함수 줄의 출발점."
+  },
+  {
+   "id": "rbx-discovery-vision",
+   "title": "Discovery on Roblox: Past, Present, and Future Vision",
+   "by": "Roblox Discovery·Creator 팀 · DevForum · 2024",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Discovery 의 사명·원칙·목표 셋(참여·수익·생태계 건강)과 화면별 트래픽 — 'AI 전략'을 무엇에 맞춰 세우는지."
+  },
+  {
+   "id": "rbx-optimizing",
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "by": "John Ciancutti · Roblox · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "7일 대리 지표에서 28일 잔존으로 바꾼 이유 — 목표 함수 줄을 이해하는 가장 최근 회사 글."
+  },
+  {
+   "id": "rbx-personalization",
+   "title": "Inside the Tech – Solving for Personalization on Roblox",
+   "by": "Roblox · 2023",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 조직이 어떤 모델(순서 모델·자기지도 표현 학습)을 왜 자체로 만드는지 — 서빙 비용과 실시간성의 맞바꿈."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Paul Covington 외 · RecSys 2016",
+   "kind": "doc",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "후보 생성 → 순위 2단계 구조의 원전 — 공고의 candidate generation·ranking 두 낱말이 여기서 나온다."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음, 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "피처·학습 데이터·배포·모니터링·지속 학습을 한국어로 — 인프라 줄의 공통 바탕."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "OEC·가드레일·검정력·SRM — 실험 설계·출시 기준 줄을 한국어로."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "lang": "ko",
+   "level": "실무",
+   "why": "이중차분·합성 대조·CUPED 를 파이썬으로 — 'A/B 가 안 되는 곳' 측정 줄."
+  },
+  {
+   "id": "the-effect",
+   "title": "The Effect: An Introduction to Research Design and Causality",
+   "by": "Nick Huntington-Klein",
+   "kind": "book",
+   "url": "https://theeffectbook.net/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "준실험 설계를 가정부터 차근차근 — 기기 출시 효과를 재는 방법 고르기."
+  },
+  {
+   "id": "ugander",
+   "title": "Graph cluster randomization: network exposure to multiple universes",
+   "by": "Johan Ugander 외 · KDD 2013",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1305.6979",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "친구 기능·소셜 이벤트처럼 효과가 번지는 실험을 묶음 배정으로 재는 법 — 네트워크 효과 업무·요건 줄."
+  },
+  {
+   "id": "johari",
+   "title": "Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+   "by": "Ramesh Johari 외",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2002.05670",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "사용자를 나눌지 공급(게임)을 나눌지에 따라 편향이 어떻게 갈리나 — 양면 시장 실험 요건 줄."
+  },
+  {
+   "id": "popbias",
+   "title": "Managing Popularity Bias in Recommender Systems with Personalized Re-ranking",
+   "by": "Himan Abdollahpouri 외 · FLAIRS 2019",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1901.07555",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "상위 게임 쏠림을 재순위로 줄이는 방법과 그 대가 — 상위 게임 vs 새 게임 노출 줄."
+  },
+  {
+   "id": "learning-spark-ko",
+   "title": "러닝 스파크 (개정판)",
+   "by": "쥘 S. 담지 외 · 박종영·이성수 옮김 · 제이펍",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20%EC%8A%A4%ED%8C%8C%ED%81%AC",
+   "lang": "ko",
+   "level": "실무",
+   "why": "Spark SQL·DataFrame 으로 대용량 세션 로그를 묶는 법 — 기술 요건 줄."
+  },
+  {
+   "id": "airflow-book",
+   "title": "Apache Airflow 기반의 데이터 파이프라인",
+   "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+   "lang": "ko",
+   "level": "실무",
+   "why": "매일 도는 지표·감시 작업을 DAG 로 — 기술 요건·감시 줄."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "lang": "en",
+   "level": "입문",
+   "why": "차원 많은 숫자를 경영진용 한 줄·그림 하나로 줄이는 법 — 전달 요건 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스 추천이 무엇을 보는지 읽기",
+   "time": "1주",
+   "goal": "홈 추천의 2단계 구조·주요 신호·28일 관점이 왜 생겼는지를 한 장으로 설명할 수 있다.",
+   "task": "Creator Docs Discovery·2024 비전 글·2026 최적화 글을 읽고 '신호 × 측정 창(D1·D2~7·D8~28) × 누구를 세나(유기적 유입)' 표를 만든다.",
+   "resources": [
+    "rbx-discovery-docs",
+    "rbx-discovery-vision",
+    "rbx-optimizing"
+   ]
+  },
+  {
+   "title": "가상 노출 로그와 재방문 지표",
+   "time": "2주",
+   "goal": "가상 노출·플레이 로그로 게임별 D1·D2~7·D8~28 재방문을 매일 계산한다.",
+   "task": "가상 사용자 10만 명 × 게임 500개 노출·플레이 기록을 만들어 Spark SQL 로 게임별 재방문 표를 만들고, Airflow DAG 로 매일 다시 돌린다. 7일 창과 28일 창 순위가 뒤집히는 게임을 찾는다.",
+   "resources": [
+    "learning-spark-ko",
+    "airflow-book"
+   ]
+  },
+  {
+   "title": "추천 시제품과 탐색 예산",
+   "time": "3주",
+   "goal": "작은 추천 모델에 탐색 예산을 넣고, 클릭 손실과 새 게임 발견을 같은 표로 비교한다.",
+   "task": "2단계 자료로 두 탑 후보 검색 + 순위 모델을 만들고, 노출의 0·2·5% 를 새 게임에 쓰는 규칙과 인기 쏠림 재순위를 붙여 '전체 CTR·새 게임 상위 진입 수'를 비교한다.",
+   "resources": [
+    "youtube-dnn",
+    "huyen-ko",
+    "popbias"
+   ]
+  },
+  {
+   "title": "파급과 양면 시장이 있는 실험",
+   "time": "3주",
+   "goal": "개인 배정·묶음 배정·공급 배정의 편향을 시뮬레이션으로 보이고 설계를 고른다.",
+   "task": "가상 친구 그래프에 '친구 초대 기능'을 넣어 개인·묶음 배정 결과를 비교하고, 홈 노출 자리를 한정한 시장에서 사용자 배정·게임 배정의 편향 방향을 잰다. 가설 20개에 FDR 보정도 붙인다.",
+   "resources": [
+    "ugander",
+    "johari",
+    "kohavi-ko",
+    "the-effect"
+   ]
+  },
+  {
+   "title": "경영진용 한 쪽 권고",
+   "time": "1주",
+   "goal": "사용자 층 × 장르 × 기간 결과를 한 줄 결론과 그림 하나로 줄인다.",
+   "task": "3·4단계 결과로 '탐색 예산을 몇 % 로 둘지' 한 쪽 권고문과 그림 하나를 만든다.",
+   "resources": [
+    "swd"
+   ]
+  }
+ ],
+ "caveat": "Discovery 데이터 과학 팀 자체의 발표·기술 블로그는 찾지 못했습니다. 회사가 크리에이터에게 공개한 추천 문서·Discovery 비전 글(2024)·최고성장책임자 글(2026)·주주 서한과 같은 조직의 엔지니어 공고로 이 자리가 다루는 화면·신호·숫자를 보였습니다. 네트워크 효과·양면 시장 실험과 인기 쏠림의 회사 안 방법은 공개되지 않아 학술 논문으로 '보통 이런 것'을 보였습니다. 공고 본문의 '하루 사용자 7천만 명'은 예전 숫자라 최근 공시(3분기 1억 3,800만)를 같이 적었습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 19만 3,170 ~ 26만 3,670달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 'Senior Data Scientist' 중 가장 낮은 띠(광고 4년·기기 앱 8년 공고보다 아래)이고, 신입 엔지니어(15만 3천)의 약 1.3~1.7배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $193,170",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $263,670",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [16]"
+   },
+   {
+    "label": "회사 전체 직원 총보상 중간값",
+    "value": "연 $394,921",
+    "basis": "공시(위임장 설명서) · 2025년",
+    "note": "주식을 포함한 총보상, 경력·직무가 섞인 회사 전체 값이라 이 자리의 기본급과 바로 비교할 수 없다 [26]"
+   },
+   {
+    "label": "같은 회사 Ads Systems 시니어 데이터 과학자",
+    "value": "연 $221,380 ~ $263,670",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "4년 이상 요구 [19]"
+   },
+   {
+    "label": "같은 회사 Consumer Apps 시니어 데이터 과학자",
+    "value": "연 $263,670 ~ $322,820",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "8년 이상 요구 [20]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [21]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [18]. 같은 'Senior' 제목이라도 요구 경력(4·8년)에 따라 범위가 갈리고, 이 공고(4년·박사 2년)는 그중 아래 띠다 [1][19][20]. 회사 전체 총보상 중간값은 주식을 포함하고 모든 직원을 섞은 값이라 초봉이 아니다 [26]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [16]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [16]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [17]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}
