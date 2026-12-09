@@ -1,0 +1,608 @@
+{
+  "id": "coupang-offsite-ads-staff-mle-mtv",
+  "company": "쿠팡 (Coupang)",
+  "role": "Staff 머신러닝 엔지니어 (외부 광고 · Offsite Ads)",
+  "team": "Coupang Media Group(CMG) · Offsite Ads",
+  "jobs": ["ats-greenhouse:coupang:8356962"],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "쿠팡 광고를 **쿠팡 앱 밖(다른 웹사이트·앱)에 내보내는 외부 광고**에서, 누구에게 보일지·얼마에 입찰할지를 정하는 예측 모델(CTR·CVR·GMV)과 입찰 최적화를 만드는 자리입니다.[1]",
+    "env": "2025년에 시작해 2년 연속 매출이 두 배 넘게 큰 신생 사업이고, 쿠팡의 구매·검색 신호를 바깥 광고에 쓰는 것이 무기입니다.[1] 모델은 쿠팡 ML 플랫폼(피처 스토어·서빙·GPU) 위에서 돕니다.[6][7]",
+    "oneline": "광고 예측 → 입찰 → 실험을 끝까지 책임지는 시니어 IC. 장기적으로는 DSP·SSP·광고 거래소까지 만드는 조직의 기반을 까는 일입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and build machine learning models and systems that improve ad targeting, ranking, bidding, and campaign performance across Coupang's Offsite Ads platform.",
+      "short": "쿠팡 밖 광고 지면에서 '누구에게·어떤 광고를·얼마에' 낼지 정하는 모델과 시스템을 만드는 일.",
+      "why": "외부 광고는 쿠팡이 가진 구매·검색 신호와 자사 고객 데이터를 들고 **쿠팡 밖 인터넷**에서 광고주의 손님을 찾아 주는 사업입니다.[1] 쿠팡 안 광고는 검색 결과 같은 정해진 자리에 뜨고, 광고주가 목표 ROAS(광고비 대비 매출)와 예산만 정하면 알고리즘이 자동으로 맞춰 준다고 보도됐습니다.[8] 바깥 지면에서도 같은 약속을 지키려면 타기팅·순위·입찰을 모델이 대신 해야 합니다 {추론}.",
+      "actually": {
+        "intro": "공고가 든 네 낱말은 광고 한 번이 나가는 순서와 같습니다 — 보통 이렇게 나뉩니다.[9][10][14]",
+        "items": [
+          "**타기팅** — 바깥 지면에 온 사람이 쿠팡에서 무엇을 보고 샀는지로 '이 사람에게 보일 광고 후보'를 고른다.[1]",
+          "**랭킹** — 후보마다 클릭·구매 확률을 예측해 '노출 한 번의 기대 가치'로 줄 세운다.[9]",
+          "**입찰(bidding)** — 외부 지면은 광고 거래소의 경매로 팔린다. 기대 가치와 광고주 목표(ROAS·예산)로 이번 노출에 얼마를 부를지 정한다.[14][20]",
+          "**캠페인 성과** — 하루 예산이 저녁 전에 바닥나지 않게 나눠 쓰고(페이싱), 목표 ROAS를 지키는지 계속 고친다.[14]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "외부 광고 한 번이 나가는 흐름(보통의 구조)[20][9]",
+          "steps": ["지면 · 다른 앱·웹이 광고 자리를 거래소에 내놓는다", "입찰 요청 · 거래소가 사용자·지면 정보를 담아 여러 구매 쪽(DSP)에 묻는다", "후보 고르기 · 쿠팡 신호로 맞는 광고 후보를 추린다", "예측 · 후보마다 CTR·CVR·GMV를 낸다", "입찰가 · 기대 가치와 광고주 목표로 값을 정해 응답한다", "노출·클릭·구매 · 로그가 다시 학습 데이터가 된다"],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "Staff 자리라 모델 하나가 아니라 **이 네 단계가 하나의 시스템으로 맞물리게** 설계하는 쪽입니다.[1] 거래소 연동·로그 수집 같은 배관은 엔지니어링 팀과 나눠 맡는 것이 보통입니다 {추론}. 최소선: 광고나 추천에서 후보 고르기 → 순위 → 실험까지 한 흐름을 프로덕션에 올려 본 경험.",
+      "refs": [1, 8, 9, 10, 14, 20],
+      "study": ["mcmahan-ctr", "openrtb", "troas-google", "huyen-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop large-scale prediction and optimization models, including CTR, CVR, GMV, and bidding optimization.",
+      "short": "클릭 확률·구매 확률·구매 금액을 예측하고, 그 값으로 입찰가를 최적화하는 모델을 만드는 일.",
+      "why": "외부 광고의 값은 '이 노출이 얼마어치 매출을 만들까'로 정해집니다. 그래서 CTR(클릭률)·CVR(클릭 뒤 구매율)·GMV(구매 금액) 세 예측이 입찰의 재료입니다.[1] 같은 광고 조직의 Ads Growth 공고도 GMV 예측과 ROAS 최적화를 적었습니다.[2]",
+      "actually": {
+        "intro": "광고 예측과 입찰을 공개 논문으로 보면 이런 일입니다.",
+        "items": [
+          "**CTR 모델** — 수십억 건 노출 로그로 클릭 확률을 배운다. 수많은 범주 특징(광고 id·지면·시간)을 다루는 것이 핵심이다.[9][10]",
+          "**CVR 모델** — 구매는 클릭한 사람에게서만 보인다. 그래서 '노출 → 클릭 → 구매' 전체 공간에서 같이 배우는 방법(ESMM)이 쓰인다.[11]",
+          "**GMV 예측** — 구매가 일어났을 때의 금액. 쿠팡은 객단가가 상품마다 크게 달라 '구매 확률 × 금액'이 같이 필요하다 {추론}.",
+          "**입찰 최적화** — 예산·목표 CPC·ROAS 같은 조건 아래 전환을 최대로 하는 입찰을 선형계획으로 풀고, 시장이 변하면 피드백 제어로 다시 맞춘다.[14]",
+          "**보정(calibration)** — 예측 확률이 실제 비율과 맞아야 입찰가가 맞는다. 순위만 맞는 모델은 돈을 잘못 쓴다.[9][18]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "예측 세 개로 최대 입찰가 정하기 (직접 돌린 출력)",
+          "body": "노출 1번의 기대 매출 = CTR × CVR × GMV. 목표 ROAS가 5면 그 매출의 1/5까지 낼 수 있습니다. 클릭률이 가장 높은 B가 아니라 구매 금액이 큰 C가 가장 비싸게 입찰합니다.[13]",
+          "lang": "python",
+          "code": "cands = {\"A\": (0.020, 0.05, 30000), \"B\": (0.035, 0.02, 30000), \"C\": (0.010, 0.10, 50000)}\ntroas = 5.0\nfor k, (ctr, cvr, gmv) in cands.items():\n    value = ctr * cvr * gmv          # 노출 1번의 기대 매출(원)\n    bid = value / troas * 1000      # 노출 1천 번당 최대 입찰(원)\n    print(k, round(value, 1), round(bid))\n# A 30.0 6000\n# B 21.0 4200\n# C 50.0 10000"
+        }
+      ],
+      "how_far": "광고주 목표(ROAS·예산)는 광고주와 제품팀이 정합니다. 이 자리는 **그 목표를 지키는 예측·입찰 모델을 설계하고 숫자로 증명**합니다.[1] 최소선: CTR이나 CVR 모델을 직접 학습·보정해 온라인에 올리고, 오프라인 지표(logloss·AUC)와 온라인 지표가 어긋나는 이유를 설명할 수 있는 것.",
+      "refs": [1, 2, 9, 10, 11, 13, 14, 18],
+      "study": ["mcmahan-ctr", "fb-ctr", "esmm", "bid-control", "troas-google"]
+    },
+    {
+      "section": "task",
+      "quote": "Apply modern AI technologies such as LLMs, embeddings, agentic AI, and deep learning to solve complex advertising challenges.",
+      "short": "LLM·임베딩·에이전트를 광고 문제(타기팅·검색·캠페인 운영)에 실제로 붙이는 일.",
+      "why": "공고는 풀 문제로 생성형 검색(generative retrieval)·파운데이션 모델·LLM 기반 광고·에이전트 시스템을 직접 꼽았습니다.[1] 쿠팡 ML 플랫폼 팀은 LLM 임베딩을 작은 랭킹 모델의 특징으로 넣고, 쓰임새로 광고 검색(ad retrieval)을 들었습니다.[6]",
+      "actually": {
+        "intro": "광고에 새 AI 기술이 들어가는 자리를 공개 자료로 보면 이렇습니다.",
+        "items": [
+          "**임베딩** — 사용자 행동과 상품을 같은 공간의 벡터로 만들고, 가까운 광고를 빠르게 찾는다(두 탑 모델 + 벡터 검색).[17]",
+          "**생성형 검색** — 상품마다 짧은 코드(Semantic ID)를 붙이고, 모델이 다음에 볼 상품의 코드를 '생성'한다. 새 상품도 추천하기 쉽다고 보고됐다.[16]",
+          "**LLM** — 상품명·검색어를 이해해 특징을 만들거나, 큰 모델을 작은 모델로 증류해 실시간에 쓴다.[6][23]",
+          "**에이전트** — 캠페인 만들기·예산 조정 같은 반복 일을 도구 호출로 처리한다. 단순한 고정 흐름으로 충분하면 에이전트를 쓰지 않는다.[21][22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "임베딩으로 광고 후보 고르기 (직접 돌린 출력)",
+          "body": "사용자 벡터와 광고 벡터의 코사인 유사도가 높은 순으로 후보를 뽑습니다. 실제로는 차원이 수백이고 근사 최근접 검색을 씁니다.[17]",
+          "lang": "python",
+          "code": "import math\ndef cos(a, b):\n    d = sum(x * y for x, y in zip(a, b))\n    return round(d / math.sqrt(sum(x*x for x in a)) / math.sqrt(sum(y*y for y in b)), 3)\nuser = [0.9, 0.1, 0.3]\nads = {\"러닝화\": [0.8, 0.2, 0.4], \"캠핑의자\": [0.1, 0.9, 0.2], \"스포츠양말\": [0.7, 0.1, 0.6]}\nfor k, v in sorted(ads.items(), key=lambda kv: -cos(user, kv[1])):\n    print(k, cos(user, v))\n# 러닝화 0.984\n# 스포츠양말 0.927\n# 캠핑의자 0.271"
+        }
+      ],
+      "how_far": "새 기술을 써 봤다는 것보다 **광고 지표를 움직였는지**가 기준입니다 — 다음 줄들이 모두 측정과 성과를 묻습니다.[1] 최소선: 임베딩이나 LLM 특징을 기존 모델에 넣어 A/B로 효과를 재 본 경험 {추론}.",
+      "refs": [1, 6, 16, 17, 21, 22, 23],
+      "study": ["youtube-dnn", "tiger", "coupang-llm-blog", "building-agents", "cs329z-patterns", "cs329z-rag"]
+    },
+    {
+      "section": "task",
+      "quote": "Build scalable ML infrastructure and production systems that enable rapid experimentation and reliable model deployment.",
+      "short": "새 모델을 빨리 실험하고 안전하게 배포할 수 있는 학습·서빙 파이프라인을 만드는 일.",
+      "why": "신생 사업이 해마다 두 배 넘게 크면 모델을 자주 바꿔야 합니다.[1] 쿠팡은 피처 스토어(Feast)·학습 관리·Seldon 서빙·배포 전 검증·카나리 배포·모니터링을 ML 플랫폼으로 제공한다고 밝혔습니다.[7] 이 자리는 그 플랫폼 위에 외부 광고용 파이프라인을 올리는 쪽입니다 {추론}.",
+      "actually": {
+        "intro": "광고 ML의 '실험이 빠르고 배포가 안전한' 구조는 보통 이런 부품입니다.[7][24]",
+        "items": [
+          "**피처 파이프라인** — 학습과 서빙이 같은 특징 값을 쓰게 한다. 둘이 어긋나면(학습-서빙 차이) 오프라인에서 좋던 모델이 온라인에서 망한다.[24]",
+          "**학습 파이프라인** — 매일 새 로그로 다시 학습하고, 지표가 기준을 넘을 때만 다음 단계로 보낸다.[7]",
+          "**배포** — 일부 트래픽에만 먼저 내보내는 카나리, 문제가 생기면 이전 모델로 되돌리기.[7]",
+          "**모니터링** — 예측 평균과 실제 클릭률의 차이, 특징 분포 변화, 지연시간을 본다.[7][9]"
+        ]
+      },
+      "how_far": "GPU·클러스터와 공통 플랫폼은 ML 플랫폼 팀이 운영합니다.[7] 이 자리는 **외부 광고 모델이 그 위에서 하루에도 여러 번 실험·배포될 수 있는 구조를 정하는 쪽**입니다 {추론}. 최소선: 학습 → 검증 → 배포 → 모니터링을 자동으로 돌린 파이프라인을 직접 만든 경험.",
+      "refs": [1, 7, 9, 24],
+      "study": ["coupang-mlp-blog", "rules-of-ml", "huyen-ko", "mlflow-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Define success metrics, evaluate business impact, and continuously improve model performance through data-driven experimentation.",
+      "short": "무엇을 성공으로 볼지 지표를 정하고, A/B 실험으로 매출에 끼친 효과를 재며 모델을 고치는 일.",
+      "why": "광고 모델의 목표는 오프라인 정확도가 아니라 광고주의 매출과 쿠팡의 광고 수익입니다.[1] 온라인 실험은 '바꾼 것이 정말 지표를 움직였나'를 인과로 답하는 거의 유일한 방법입니다.[19]",
+      "actually": {
+        "intro": "광고 실험에서 보통 정하는 것들입니다.[19]",
+        "items": [
+          "**주 지표** — 광고주 ROAS, 광고 매출, 전환 수. 한 지표만 올리면 다른 쪽이 망가지므로 '지켜야 할 지표'(가드레일: 지연·광고 피로)를 같이 둔다.",
+          "**표본 크기·기간** — 클릭률처럼 작은 비율은 차이가 작아 수십만 노출이 필요하다.",
+          "**오프라인 vs 온라인** — logloss·AUC가 좋아져도 온라인 매출이 안 오를 수 있다. 어긋나면 데이터·보정·피드백 고리를 의심한다.[9]",
+          "**경매 효과** — 입찰을 바꾸면 경쟁자의 값도 바뀌어 실험군·대조군이 서로 영향을 줄 수 있다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "CTR A/B 결과 읽기 (직접 돌린 출력)",
+          "body": "각 20만 노출에서 클릭 1,000 대 1,100 — 10% 상승, 두 비율 z 검정 p ≈ 0.029.[19]",
+          "lang": "python",
+          "code": "import math\nn1, c1, n2, c2 = 200000, 1000, 200000, 1100\np1, p2 = c1 / n1, c2 / n2\np = (c1 + c2) / (n1 + n2)\nz = (p2 - p1) / math.sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\npv = 2 * (1 - 0.5 * (1 + math.erf(abs(z) / math.sqrt(2))))\nprint(p1, p2, f\"{(p2 / p1 - 1) * 100:.1f}%\", round(z, 2), round(pv, 4))\n# 0.005 0.0055 10.0% 2.19 0.0287"
+        }
+      ],
+      "how_far": "실험 도구는 보통 공통 플랫폼이 제공하고, 이 자리는 **어떤 지표로 판정할지와 결과 해석**을 맡습니다 {추론}. 최소선: 실험 설계(지표·표본·기간)를 직접 쓰고, 결과가 기대와 다를 때 원인을 찾아 본 경험.",
+      "refs": [1, 9, 19],
+      "study": ["kohavi-ab", "rules-of-ml"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with Product, Engineering, Data Science, and business teams to solve high-impact customer and advertiser problems.",
+      "short": "제품·엔지니어링·데이터 사이언스·영업 팀과 같이 광고주 문제를 정의하고 푸는 일.",
+      "why": "외부 광고는 광고주(브랜드·판매자)를 상대하는 사업이라 모델이 풀 문제가 영업·제품 쪽에서 들어옵니다.[1] 쿠팡 안 광고에서도 판매자는 목표 ROAS·예산만 정하고 최적화는 알고리즘에 맡긴다고 보도됐습니다 — 모델의 약속을 광고주 말로 풀어 줄 사람이 필요합니다.[8] {추론}",
+      "actually": {
+        "items": [
+          "**문제 정의** — '외부 광고 매출이 안 나온다'를 '어느 지면·어느 광고주군에서 CVR이 낮다'로 쪼갠다 {추론}.",
+          "**제품** — 광고주 화면에 무엇을 보여 줄지(목표 설정·보고서)를 같이 정한다 {추론}.",
+          "**데이터 사이언스** — 실험 설계와 인과 분석을 나눠 맡는다.[19]",
+          "**엔지니어링** — 지연·비용 한도 안에서 모델을 서빙할 수 있는지 맞춘다.[6]"
+        ]
+      },
+      "how_far": "결정을 혼자 내리는 것이 아니라 **선택지와 트레이드오프를 글로 정리해 합의를 끌어내는 것**이 Staff의 일입니다.[34][35] 최소선: 다른 팀과 목표·지표를 같이 정하고 그 결정을 문서로 남긴 경험.",
+      "refs": [1, 6, 8, 19, 34, 35],
+      "study": ["design-docs", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive projects from concept to production with strong ownership and accountability for business outcomes.",
+      "short": "아이디어부터 프로덕션 출시까지 맡고, 결과가 매출로 나왔는지까지 책임지는 일.",
+      "why": "공고는 이 사업이 매출 영향이 크고 전략적으로 중요하다고 강조했습니다.[1] 쿠팡 경영진도 광고를 아직 규모 초기라고 말했습니다 — 만드는 것이 곧 사업을 키우는 일입니다.[5]",
+      "actually": {
+        "items": [
+          "**개념** — 문제와 기대 효과를 숫자로 적은 짧은 제안서.[34]",
+          "**프로토타입** — 오프라인 재현으로 가능성 확인.",
+          "**출시** — 작은 트래픽 실험 → 확대 → 전체 적용.[7][19]",
+          "**사후** — 실제 매출 효과를 다시 재고, 안 되면 거둬들이는 결정까지 {추론}."
+        ]
+      },
+      "how_far": "모델 정확도가 아니라 **매출 숫자로 평가받는 자리**입니다.[1] 최소선: 자기가 시작한 프로젝트가 출시돼 측정 가능한 숫자를 남긴 사례 하나 이상을 처음부터 끝까지 설명할 수 있는 것.",
+      "refs": [1, 5, 7, 19, 34],
+      "study": ["design-docs", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor engineers and contribute to a culture of technical excellence, innovation, and continuous learning.",
+      "short": "다른 엔지니어를 이끌어 주고, 코드 리뷰·설계 리뷰로 팀의 기술 수준을 끌어올리는 일.",
+      "why": "Staff는 관리자가 아닌 기술 리더입니다 — 자기 코드보다 팀 전체가 더 잘 만들게 하는 것이 주된 일입니다.[35] 공고는 빠르게 크는 조직을 '함께 만들' 사람을 찾는다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**설계 리뷰** — 다른 사람의 설계 문서에서 빠진 대안·위험을 짚는다.[34]",
+          "**코드·실험 리뷰** — 데이터 누수, 잘못된 실험 해석을 잡는다 {추론}.",
+          "**지식 나누기** — 광고 경매·보정 같은 도메인 지식을 문서·세미나로 퍼뜨린다 {추론}.",
+          "**사람 키우기** — 주니어가 맡을 수 있는 크기로 일을 쪼개 준다.[35]"
+        ]
+      },
+      "how_far": "최소선: 후배를 이끌어 그 사람이 혼자 프로젝트를 맡게 된 사례, 또는 팀 전체가 쓰는 관례(리뷰·실험 기준)를 만든 경험.[35]",
+      "refs": [1, 34, 35],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in Computer Science, Machine Learning, Statistics, Mathematics, Electrical Engineering, or a related quantitative field.",
+      "short": "컴퓨터·ML·통계·수학·전자공학 등 숫자를 다루는 전공의 학사 학위가 필요해서.",
+      "why": "광고 예측과 입찰은 확률·최적화·통계 검정이 일의 바탕입니다 — 위 업무 줄의 보정·실험·선형계획이 모두 그렇습니다.[14][19] 학사는 최소 요건이고 석·박사는 우대사항에 따로 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**확률·통계** — 클릭률 추정, 신뢰구간, A/B 검정.[19]",
+          "**최적화** — 경사하강법, 제약 조건이 있는 최적화(예산·ROAS).[14]",
+          "**선형대수** — 임베딩·신경망 계산.[17]"
+        ]
+      },
+      "how_far": "전공 이름보다 위 세 가지를 실무에서 썼다는 것을 보이는 것이 중요합니다 {추론}. 최소선: 해당 분야 학사.",
+      "refs": [1, 14, 17, 19],
+      "study": ["cross-entropy"]
+    },
+    {
+      "section": "qualification",
+      "quote": "6+ years of industry experience developing and deploying machine learning solutions in production environments.",
+      "short": "ML을 실제 서비스에 개발·배포해 운영한 경력이 6년 이상 필요해서.",
+      "why": "Staff 직급은 프로덕션에서 생기는 문제(데이터 변화·학습-서빙 차이·장애)를 여러 번 겪어 본 사람을 뜻합니다.[24][35] 같은 광고 조직의 서울 Staff~Sr. Staff 공고는 5년 이상을 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**배포 경험** — 연구용 노트북이 아니라 트래픽을 받는 서비스에 모델을 올린 것.[24]",
+          "**운영 경험** — 지표가 떨어졌을 때 원인을 찾고 되돌린 것.[7]",
+          "**반복** — 같은 모델을 여러 번 고쳐 개선을 쌓은 것 {추론}."
+        ]
+      },
+      "how_far": "6년은 '프로덕션 ML' 기간으로 셉니다. 순수 연구·분석 기간은 설명이 필요합니다 {추론}. 최소선: 이력서에 배포한 모델과 그 모델이 움직인 숫자를 줄마다 적을 수 있는 것.",
+      "refs": [2, 7, 24, 35],
+      "study": ["huyen-ko", "rules-of-ml"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong foundation in machine learning, deep learning, statistical modeling, optimization, and large-scale data systems.",
+      "short": "ML·딥러닝·통계 모델링·최적화·대규모 데이터 시스템의 기초가 탄탄해야 해서.",
+      "why": "광고 예측은 수십억 건 로그에서 아주 작은 확률을 배우는 일이라 모델·통계·데이터 시스템을 같이 알아야 합니다.[9][10]",
+      "actually": {
+        "items": [
+          "**ML** — 로지스틱 회귀와 그래디언트 부스팅 트리는 지금도 광고에서 강한 기준선이다.[10]",
+          "**딥러닝** — 범주 특징을 임베딩으로 바꾸고 특징끼리 상호작용을 배우는 추천 모델(DLRM 등).[12]",
+          "**통계** — 보정, 치우친 표본(클릭한 사람만 구매가 보임) 다루기.[11][18]",
+          "**최적화** — 예산·목표 아래 입찰 문제.[14]",
+          "**데이터 시스템** — Spark 같은 분산 처리로 로그를 모아 학습 데이터를 만든다.[30]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "순위는 같아도 확률이 틀리면 손해 (직접 돌린 출력)",
+          "body": "실제 클릭률 2%인 노출 1,000건에 모든 예측을 4%로 내면 예측 합이 실제의 2배이고 logloss도 나빠집니다. 순위만 보는 AUC로는 이 차이가 안 보입니다.[9][18]",
+          "lang": "python",
+          "code": "import math\nclicks = 20  # 1000 노출 중 실제 2%\ndef ll(p, y):\n    return -(y * math.log(p) + (1 - y) * math.log(1 - p))\nfor p in (0.04, 0.02):\n    loss = (clicks * ll(p, 1) + (1000 - clicks) * ll(p, 0)) / 1000\n    print(p, round(p * 1000 / clicks, 2), round(loss, 4))\n# 0.04 2.0 0.1044\n# 0.02 1.0 0.098"
+        }
+      ],
+      "how_far": "다섯 영역 모두 깊을 필요는 없지만 면접에서 서로 이어 설명할 수 있어야 합니다 {추론}. 최소선: 위 예처럼 '왜 보정이 입찰에 중요한가'를 수식 없이 설명할 수 있는 것.",
+      "refs": [9, 10, 11, 12, 14, 18, 30],
+      "study": ["mcmahan-ctr", "fb-ctr", "dlrm", "calib-guo", "cross-entropy"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hands-on experience developing production-grade ML systems using Python and/or Java.",
+      "short": "Python이나 Java로 실제 서비스 수준의 ML 시스템을 직접 짜 본 경험이 필요해서.",
+      "why": "학습은 보통 Python, 실시간 서빙과 광고 백엔드는 JVM(Java) 쪽에 많습니다 — 공고가 둘을 같이 적은 이유로 보입니다 {추론}. 공고의 기술 목록도 Python·Java·PyTorch입니다.[1]",
+      "actually": {
+        "items": [
+          "**Python** — 특징 처리·학습·평가 코드, 파이프라인 작업.[25]",
+          "**Java** — 입찰 요청을 수 ms 안에 처리하는 서빙·특징 조회 코드 {추론}.",
+          "**프로덕션급** — 테스트·로그·설정 분리·재현 가능한 학습.[24]"
+        ]
+      },
+      "level": {
+        "basic": "Python으로 학습·평가 스크립트를 쓴다.",
+        "work": "모델을 API로 감싸 테스트·모니터링과 함께 배포한다.",
+        "team": "입찰 경로의 지연 한도 안에서 특징 조회와 예측을 하는 서빙 코드를 Python과 Java 양쪽에서 읽고 고친다 {추론}."
+      },
+      "how_far": "'and/or'라 둘 중 하나가 깊으면 됩니다.[1] 최소선: 한 언어로 학습부터 서빙까지 직접 작성한 코드.",
+      "refs": [1, 24, 25],
+      "study": ["pytorch-ddp", "rules-of-ml"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong experience with PyTorch and modern deep learning architectures for prediction, ranking, recommendation, retrieval, or optimization problems.",
+      "short": "PyTorch로 예측·랭킹·추천·검색용 딥러닝 모델을 깊이 만들어 본 경험이 필요해서.",
+      "why": "광고 랭킹과 후보 검색은 요즘 대부분 딥러닝 추천 모델로 합니다. DLRM이 그 표준 구조로, 원래 PyTorch로 구현돼 공개됐습니다.[12]",
+      "actually": {
+        "items": [
+          "**랭킹** — 범주 특징 임베딩 + 특징 상호작용 + MLP로 클릭 확률을 낸다(DLRM 계열).[12]",
+          "**멀티태스크** — CTR·CVR을 한 모델에서 같이 배운다(ESMM 계열).[11]",
+          "**검색(retrieval)** — 사용자 탑·광고 탑을 따로 두는 두 탑 모델로 후보 수천 개를 먼저 뽑는다.[17]",
+          "**대형 임베딩 표** — 수억 개 id의 임베딩을 여러 GPU에 나눠 담는다 — TorchRec 같은 라이브러리가 이것을 다룬다.[12][26]"
+        ]
+      },
+      "how_far": "최소선: PyTorch로 추천·랭킹 모델을 직접 설계(특징·손실·평가)해 학습시킨 경험. 이 팀 수준은 대형 임베딩 표와 분산 학습까지 다루는 것 {추론}.",
+      "refs": [11, 12, 17, 26],
+      "study": ["dlrm", "esmm", "youtube-dnn", "torchrec"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrated ability to solve complex and ambiguous business problems through data-driven analysis and machine learning innovation.",
+      "short": "정답이 정해지지 않은 사업 문제를 데이터 분석과 ML로 풀어 본 실적이 필요해서.",
+      "why": "외부 광고는 2025년에 시작한 사업이라 정해진 길이 적습니다.[1] 무엇을 예측할지·무엇을 목표로 둘지부터 정해야 하는 일이 많습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**문제 쪼개기** — '광고주 만족'처럼 흐린 목표를 측정 가능한 지표로 바꾼다.[19]",
+          "**ML이 필요한지 판단** — 규칙으로 충분한 일은 규칙으로 먼저 한다.[24]",
+          "**분석으로 가설 만들기** — 로그를 쪼개 어디서 손해가 나는지 찾는다 {추론}."
+        ]
+      },
+      "how_far": "최소선: 문제 정의부터 시작해 ML로 해결하고 숫자로 끝낸 사례 하나를 '상황·선택지·결정·결과'로 말할 수 있는 것 {추론}.",
+      "refs": [1, 19, 24],
+      "study": ["rules-of-ml", "kohavi-ab"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven track record of owning large technical initiatives and delivering measurable business impact.",
+      "short": "큰 기술 과제를 맡아 끝내고, 매출 같은 숫자로 성과를 낸 이력이 필요해서.",
+      "why": "Staff 직급의 핵심은 여러 사람·여러 분기에 걸친 큰 과제를 이끄는 것입니다.[35] 공고는 이 사업이 매출 영향이 큰 자리라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**큰 과제** — 한 사람의 몇 주 일이 아니라 여러 팀이 몇 분기 걸리는 일.[35]",
+          "**측정 가능한 성과** — '매출 +x%', '광고주 ROAS +y'처럼 실험으로 확인한 숫자.[19]"
+        ]
+      },
+      "how_far": "최소선: 이력서에 '맡은 과제 → 내 역할 → 실험으로 잰 숫자'가 한 줄로 있는 것 {추론}.",
+      "refs": [1, 19, 35],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "preference",
+      "quote": "Master's degree or PhD in Computer Science, Machine Learning, Statistics, Mathematics, or a related field.",
+      "short": "석·박사라면 우대해서 — 새 모델링 방법을 논문 수준으로 다룰 수 있다고 보기 때문.",
+      "why": "공고가 든 문제 가운데 경매 모델링·생성형 검색·파운데이션 모델은 최근 논문을 읽고 옮기는 일이 많습니다.[1][16] 학사가 필수, 석·박사는 우대입니다.[1]",
+      "actually": {
+        "items": [
+          "**논문 읽고 옮기기** — 생성형 검색·입찰 제어 같은 논문을 우리 데이터에 맞게 바꾼다.[14][16]",
+          "**실험 엄밀성** — 가설·대조군·통계 검정을 제대로 세운다.[19]"
+        ]
+      },
+      "how_far": "우대사항이라 없어도 지원할 수 있습니다. 대신 논문 구현 경험으로 같은 능력을 보일 수 있습니다 {추론}.",
+      "refs": [1, 14, 16, 19],
+      "study": ["tiger", "bid-control"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in digital advertising, recommendation systems, ranking systems, marketplace optimization, or large-scale machine learning.",
+      "short": "광고·추천·랭킹·마켓플레이스 최적화 경험이 있으면 도메인을 바로 알아서 우대.",
+      "why": "광고에는 경매·과금·예산 페이싱·광고주 목표처럼 다른 ML에 없는 규칙이 있습니다.[13][14][20] 같은 CMG의 다른 공고들도 광고 타기팅·랭킹·입찰 경험을 요구했습니다.[3][4]",
+      "actually": {
+        "items": [
+          "**경매** — 지면이 경매로 팔리고, 이긴 쪽이 값을 낸다. 외부 광고 거래는 OpenRTB 같은 표준 규약으로 오간다.[20]",
+          "**자동 입찰** — 광고주가 목표 ROAS를 정하면 시스템이 입찰을 자동으로 맞춘다.[13]",
+          "**강화학습 입찰** — 남은 예산·시간을 상태로 두고 입찰을 고르는 방법도 연구된다.[15]",
+          "**추천·랭킹** — 광고 랭킹은 추천 랭킹에 '돈(입찰가)'이 더해진 꼴이다 {추론}."
+        ]
+      },
+      "how_far": "다섯 가지 중 하나면 됩니다.[1] 광고가 처음이면 경매·입찰·보정 세 개념을 먼저 익히는 것이 가장 빠릅니다 {추론}.",
+      "refs": [1, 3, 4, 13, 14, 15, 20],
+      "study": ["openrtb", "troas-google", "rtb-rl", "bid-control"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with modern AI technologies, including LLMs, generative AI, embedding models, retrieval systems, or agentic AI.",
+      "short": "LLM·생성형 AI·임베딩·검색 시스템·에이전트를 다뤄 봤으면 우대해서.",
+      "why": "공고는 앞으로 풀 문제로 생성형 검색·파운데이션 모델·LLM 광고 솔루션·에이전트 시스템을 꼽았습니다.[1] 쿠팡은 이미 LLM을 미세조정·증류해 광고 검색 등에 쓴다고 밝혔습니다.[6]",
+      "actually": {
+        "items": [
+          "**임베딩 모델·검색 시스템** — 사용자·상품을 벡터로 바꿔 빠르게 찾는다.[17]",
+          "**생성형 검색** — 상품 코드를 생성하는 방식의 추천.[16]",
+          "**LLM 증류** — 큰 모델을 작은 모델로 옮겨 실시간 지연을 맞춘다.[6][23]",
+          "**에이전트** — 캠페인 운영 같은 일을 도구 호출로 처리한다.[21][22]"
+        ]
+      },
+      "how_far": "다섯 가지 중 하나면 우대입니다.[1] 데모보다 프로덕션에서 지연·비용을 맞춰 본 경험이 더 설득력 있습니다 {추론}.",
+      "refs": [1, 6, 16, 17, 21, 22, 23],
+      "study": ["coupang-llm-blog", "tiger", "cs329z-rag", "cs329z-patterns", "ai-eng"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong expertise in PyTorch and developing large-scale production machine learning systems.",
+      "short": "PyTorch를 깊이 다루고 대규모 ML 시스템을 프로덕션에 만든 경험이 있으면 우대.",
+      "why": "자격요건의 PyTorch 줄보다 한 단계 깊은 요구입니다 — 대형 임베딩 표·분산 학습·서빙 최적화까지 손댈 수 있는 사람을 뜻합니다 {추론}. 쿠팡은 학습에 DeepSpeed·PyTorch 계열, 서빙에 Triton을 쓴다고 밝혔습니다.[6]",
+      "actually": {
+        "items": [
+          "**분산 학습** — 여러 GPU에 데이터를 나눠 학습(DDP).[25]",
+          "**대형 임베딩** — 임베딩 표를 여러 장치에 나눠 담는다.[12][26]",
+          "**서빙 최적화** — 모델 경량화·배칭으로 지연을 줄인다.[6]"
+        ]
+      },
+      "how_far": "최소선: PyTorch 모델을 여러 GPU로 학습시키고 서빙 지연을 재 본 경험 {추론}.",
+      "refs": [6, 12, 25, 26],
+      "study": ["pytorch-ddp", "torchrec", "cs336-parallel"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with distributed training, model serving, and ML platforms in cloud environments.",
+      "short": "클라우드에서 분산 학습·모델 서빙·ML 플랫폼을 다뤄 봤으면 우대해서.",
+      "why": "쿠팡은 온프레미스 A100·H100과 여러 리전 클라우드를 섞어 쓰고, 서빙은 AWS EKS 위 Triton이라고 밝혔습니다.[6] 학습 관리·서빙·피처 스토어는 ML 플랫폼으로 제공됩니다.[7]",
+      "actually": {
+        "items": [
+          "**분산 학습** — 데이터 병렬(같은 모델, 다른 데이터)과 모델 병렬(모델을 쪼갬).[25]",
+          "**서빙** — 쿠버네티스 위에 모델 서버를 띄우고 동적 배칭으로 GPU를 꽉 채운다.[6]",
+          "**ML 플랫폼** — 학습 작업 관리·모델 저장소·피처 스토어.[7][27][28]"
+        ]
+      },
+      "how_far": "인프라 자체는 플랫폼 팀 몫이라 이 자리는 **그것을 잘 쓰고 요구사항을 내는 쪽**입니다.[7] {추론}",
+      "refs": [6, 7, 25, 27, 28],
+      "study": ["coupang-mlp-blog", "pytorch-ddp", "cs25-serving", "kubeflow-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with ML tools and frameworks such as PyTorch, XGBoost, LightGBM, Scikit-learn, MLflow, Kubeflow, Spark, and Airflow.",
+      "short": "PyTorch·XGBoost·LightGBM·MLflow·Kubeflow·Spark·Airflow 같은 도구에 익숙하면 우대.",
+      "why": "광고 ML의 한 바퀴(데이터 → 학습 → 추적 → 배포 → 스케줄)를 도구 이름으로 늘어놓은 줄입니다. 같은 CMG의 Ads Quality 공고도 Spark·Airflow·Kubeflow·MLflow를 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**XGBoost·LightGBM** — 그래디언트 부스팅 트리. 표 형태 특징에서 강한 기준선이다.[31][32] 페이스북 광고 연구도 트리 + 선형 모델 조합을 썼다.[10]",
+          "**Scikit-learn** — 전처리·평가·보정 같은 작은 도구 모음.[33]",
+          "**MLflow** — 실험 기록·모델 저장소.[27]",
+          "**Kubeflow** — 쿠버네티스 위 학습 파이프라인.[28]",
+          "**Spark** — 큰 로그를 분산 처리해 학습 데이터를 만든다.[30]",
+          "**Airflow** — 매일 도는 작업의 순서·재시도를 관리한다.[29]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "도구로 본 광고 모델 한 바퀴",
+          "steps": ["Airflow · 매일 작업을 시작한다", "Spark · 노출·클릭 로그를 모아 학습 데이터를 만든다", "PyTorch·LightGBM · 모델을 학습한다", "MLflow · 지표와 모델을 기록한다", "Kubeflow · 파이프라인으로 묶어 배포까지 돌린다"],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "'such as'라 전부 알 필요는 없습니다.[1] 최소선: 이 중 데이터 처리 하나·학습 하나·워크플로 하나를 실제 프로젝트에서 써 본 것 {추론}.",
+      "refs": [1, 3, 10, 27, 28, 29, 30, 31, 32, 33],
+      "study": ["lightgbm-docs", "xgboost-docs", "sklearn-calib", "mlflow-docs", "kubeflow-docs", "spark-docs", "airflow-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to solve ambiguous problems, drive technical strategy, and deliver measurable business impact.",
+      "short": "모호한 문제에서 기술 방향을 정하고 숫자로 결과를 낸 경험이 있으면 우대.",
+      "why": "공고는 장기적으로 DSP·SSP·광고 거래소까지 아우르는 광고 생태계를 만든다고 적었습니다 — 무엇을 먼저 만들지 정하는 기술 전략이 필요합니다.[1]",
+      "actually": {
+        "items": [
+          "**기술 전략** — 1년 뒤 모습을 정하고, 지금 할 일과 미룰 일을 나눈다.[35]",
+          "**설계 문서** — 대안 몇 개를 비교하고 고른 이유를 남긴다.[34]",
+          "**측정** — 전략이 맞았는지 실험 숫자로 확인한다.[19]"
+        ]
+      },
+      "how_far": "최소선: 팀의 기술 방향을 문서로 제안해 채택된 경험 하나 {추론}.",
+      "refs": [1, 19, 34, 35],
+      "study": ["staffeng", "design-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong communication and collaboration skills, with the ability to influence stakeholders across multiple functions.",
+      "short": "여러 부서 사람을 설득하고 같이 일하는 소통 능력이 있으면 우대해서.",
+      "why": "업무 줄에 제품·엔지니어링·데이터 사이언스·영업과의 협업이 적혀 있습니다.[1] Staff는 권한이 아니라 글과 근거로 사람을 움직입니다.[35]",
+      "actually": {
+        "items": [
+          "**글로 설득** — 설계 문서·실험 결과 보고서.[34]",
+          "**다른 말로 옮기기** — 모델 지표를 영업·광고주가 쓰는 말(매출·ROAS)로 바꿔 설명한다 {추론}."
+        ]
+      },
+      "how_far": "최소선: 다른 부서가 반대하던 결정을 근거로 합의시킨 사례 하나 {추론}.",
+      "refs": [1, 34, 35],
+      "study": ["design-docs", "staffeng"]
+    },
+    {
+      "section": "preference",
+      "quote": "Comfortable operating in a fast-paced, high-growth environment with a strong sense of ownership and customer focus.",
+      "short": "해마다 두 배씩 크는 사업이라 빠르게 바뀌는 환경에서 주인의식 있게 일할 사람을 원해서.",
+      "why": "외부 광고는 2025년에 시작해 2년 연속 전년 대비 매출이 2배 넘게 늘었다고 공고가 적었습니다.[1] 조직과 우선순위가 자주 바뀔 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**빠른 변화** — 분기마다 목표·지면·광고 상품이 늘어난다 {추론}.",
+          "**고객 중심** — 여기서 고객은 쇼핑객과 광고주 둘이다.[1]"
+        ]
+      },
+      "how_far": "최소선: 정해진 일이 없던 상황에서 스스로 일을 찾아 끝낸 경험을 말할 수 있는 것 {추론}.",
+      "refs": [1],
+      "study": ["staffeng"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "모델 점수보다 광고주 매출 숫자가 움직이는 걸 보고 싶은 사람[1]",
+      "처음 만들어지는 사업에서 구조부터 정하고 싶은 사람 — 2025년에 시작한 조직이다[1]",
+      "경매·입찰처럼 돈이 걸린 최적화 문제를 좋아하는 사람[14]",
+      "쿠팡의 구매·검색 데이터로 바깥 광고를 맞추는 일에 흥미가 있는 사람[1]"
+    ],
+    "hard": [
+      "프로덕션 ML 6년 이상과 큰 과제를 이끈 이력을 함께 요구한다[1]",
+      "광고 도메인(경매·과금·페이싱)이 처음이면 배울 것이 많다 {추론}",
+      "빠르게 크는 조직이라 우선순위가 자주 바뀔 수 있다 {추론}",
+      "근무지가 마운틴뷰라 미국에서 일할 수 있는 자격이 필요하다 — 비자 지원 여부는 공고에 없다 {추론}"
+    ]
+  },
+  "interview": [
+    {"q": "CTR 모델의 AUC는 올랐는데 온라인 광고 매출이 안 올랐습니다. 무엇부터 보나요?", "a": "보정(예측 확률과 실제 비율), 학습-서빙 특징 차이, 경매 효과 — 오프라인과 온라인이 어긋나는 대표 원인.[9][18][24]"},
+    {"q": "목표 ROAS가 5인 광고주의 노출 한 번에 얼마를 입찰하나요? CVR 데이터가 적으면요?", "a": "기대 매출 = CTR × CVR × GMV, 그 1/5까지. 전환이 드물면 전체 공간 멀티태스크 학습·사전분포로 보완.[11][13]"},
+    {"q": "하루 예산이 오전에 다 써 버리는 캠페인을 어떻게 고치나요?", "a": "예산 페이싱 — 피드백 제어로 입찰을 시간대별로 조정.[14][15]"},
+    {"q": "쿠팡 안 행동 데이터를 바깥 지면 광고에 쓸 때 생기는 기술 문제는?", "a": "사용자 식별 범위, 지면마다 다른 클릭 성향, 후보 검색의 지연 — 임베딩·두 탑 모델로 후보를 줄이는 구조.[1][17] {추론}"},
+    {"q": "새 모델을 실험에 올리기까지 걸리는 시간을 줄여야 합니다. 무엇을 바꾸겠어요?", "a": "공통 피처 스토어·자동 검증·카나리 배포 — 쿠팡 ML 플랫폼이 밝힌 구조.[7]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "Coupang Careers · Staff Machine Learning Engineer, Offsite Ads (Mountain View)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8356962", "kind": "posting", "date": "2026-11", "note": "이 공고. 요청 번호 R0081748. CMG 소개·외부 광고 2025년 시작·2년 연속 매출 2배 넘는 성장·DSP/SSP/거래소 비전·업무 8·요건 7·우대 9·기본급 범위·복리후생·전형"},
+    {"n": 2, "title": "Coupang Careers · Staff~Sr. Staff, Machine Learning Engineer (Ads Engineering)", "url": "https://www.coupang.jobs/kr/jobs/8012236/sr-staff-machine-learning-engineer-ads-engineering/", "kind": "posting", "date": "2026-10", "note": "같은 광고 조직의 서울 자리 — GMV 예측·ROAS 최적화·5년 이상"},
+    {"n": 3, "title": "Built In · Coupang Staff Machine Learning Engineer (CMG Ads Quality, Mountain View, 마감)", "url": "https://builtin.com/job/staff-machine-learning-engineer/9216652", "kind": "posting", "note": "같은 CMG의 Ads Quality 자리. 2026-07-16 내려감. 광고 타기팅·랭킹, Spark·Airflow·Kubeflow·MLflow, 기본급 $152K~$261K, 보너스 0~20%"},
+    {"n": 4, "title": "Built In · Coupang Senior Staff Machine Learning Engineer (Ads Tech, Mountain View, 마감)", "url": "https://builtin.com/job/senior-staff-machine-learning-engineer-ads-tech/7979250", "kind": "posting", "note": "실시간 타기팅·경매·입찰·자동 입찰. 기본급 $159K~$324K(다른 풀이에서 읽은 값)"},
+    {"n": 5, "title": "Coupang, Inc. · FQ2 2026 Earnings Call Script", "url": "https://s206.q4cdn.com/919117365/files/doc_financials/2026/q2/2Q26-Earnings-Call-Script.pdf", "kind": "company", "date": "2026-08-04", "note": "광고는 아직 규모 초기, AI가 광고 등에 쓰인다는 경영진 발언"},
+    {"n": 6, "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/", "kind": "company", "date": "2024-10-15", "note": "미세조정·증류·LLM 임베딩을 랭킹 특징으로·Ray+vLLM·EKS 위 Triton·A100/H100·광고 검색 쓰임새"},
+    {"n": 7, "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/", "kind": "company", "date": "2023-09-08", "note": "광고 랭킹도 플랫폼 위에서 · Feast 피처 스토어·Seldon 서빙·배포 검증·카나리·모니터링"},
+    {"n": 8, "title": "아시아경제(영문) · 'My Shopping Cart' Generates Massive Wealth [Coupang AI Dominance] ③", "url": "https://view.asiae.co.kr/en/article/2025061017063773547", "kind": "news", "date": "2025-06-11", "note": "쿠팡 안 CPC 광고 — 판매자가 목표 ROAS·예산을 정하면 알고리즘이 자동 최적화, 판매자용 구매·검색 데이터 분석 상품"},
+    {"n": 9, "title": "Google · Ad Click Prediction: a View from the Trenches (McMahan 외, KDD 2013)", "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/", "kind": "reference"},
+    {"n": 10, "title": "Practical Lessons from Predicting Clicks on Ads at Facebook (He 외, ADKDD 2014)", "url": "https://dl.acm.org/doi/10.1145/2648584.2648589", "kind": "reference", "note": "트리 + 로지스틱 회귀, 데이터 신선도·보정"},
+    {"n": 11, "title": "Entire Space Multi-Task Model: CVR 추정 (ESMM, SIGIR 2018)", "url": "https://arxiv.org/abs/1804.07931", "kind": "reference"},
+    {"n": 12, "title": "Deep Learning Recommendation Model for Personalization and Recommendation Systems (DLRM, Naumov 외 2019)", "url": "https://arxiv.org/abs/1906.00091", "kind": "reference", "note": "PyTorch 구현, 임베딩 표를 장치에 나누는 병렬화"},
+    {"n": 13, "title": "Google Ads 고객센터 · About Target ROAS bidding", "url": "https://support.google.com/google-ads/answer/6268637", "kind": "reference"},
+    {"n": 14, "title": "Bid Optimization by Multivariable Control in Display Advertising (Yang 외, KDD 2019)", "url": "https://arxiv.org/abs/1905.10928", "kind": "reference", "note": "알리바바 — 선형계획 쌍대로 최적 입찰, 다변수 피드백 제어로 변화에 대응"},
+    {"n": 15, "title": "Real-Time Bidding by Reinforcement Learning in Display Advertising (Cai 외, WSDM 2017)", "url": "https://arxiv.org/abs/1701.02490", "kind": "reference"},
+    {"n": 16, "title": "Recommender Systems with Generative Retrieval (TIGER, Rajput 외, NeurIPS 2023)", "url": "https://arxiv.org/abs/2305.05065", "kind": "reference", "note": "Semantic ID를 생성하는 추천"},
+    {"n": 17, "title": "Deep Neural Networks for YouTube Recommendations (Covington 외, RecSys 2016)", "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/", "kind": "reference", "note": "후보 생성(임베딩 + 최근접 검색) → 랭킹 두 단계"},
+    {"n": 18, "title": "On Calibration of Modern Neural Networks (Guo 외, ICML 2017)", "url": "https://arxiv.org/abs/1706.04599", "kind": "reference"},
+    {"n": 19, "title": "Trustworthy Online Controlled Experiments 한국어판 1장 (코하비 외)", "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf", "kind": "reference"},
+    {"n": 20, "title": "IAB Tech Lab · OpenRTB", "url": "https://iabtechlab.com/standards/openrtb/", "kind": "reference", "note": "광고 거래소와 DSP 사이 입찰 요청·응답 표준"},
+    {"n": 21, "title": "Anthropic · Building effective agents", "url": "https://www.anthropic.com/research/building-effective-agents", "kind": "reference", "date": "2024-12"},
+    {"n": 22, "title": "ReAct: Synergizing Reasoning and Acting in Language Models (Yao 외, ICLR 2023)", "url": "https://arxiv.org/abs/2210.03629", "kind": "reference"},
+    {"n": 23, "title": "Distilling the Knowledge in a Neural Network (Hinton·Vinyals·Dean 2015)", "url": "https://arxiv.org/abs/1503.02531", "kind": "reference"},
+    {"n": 24, "title": "Google for Developers · Rules of Machine Learning", "url": "https://developers.google.com/machine-learning/guides/rules-of-ml", "kind": "reference", "note": "학습-서빙 차이, 규칙으로 먼저 시작하기, 파이프라인 모니터링"},
+    {"n": 25, "title": "PyTorch Tutorials · Getting Started with Distributed Data Parallel", "url": "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html", "kind": "reference"},
+    {"n": 26, "title": "TorchRec 문서", "url": "https://docs.pytorch.org/torchrec/", "kind": "reference", "note": "대형 추천 모델용 PyTorch 라이브러리 — 임베딩 표 분할"},
+    {"n": 27, "title": "MLflow 문서", "url": "https://mlflow.org/docs/latest/", "kind": "reference"},
+    {"n": 28, "title": "Kubeflow 문서", "url": "https://www.kubeflow.org/docs/", "kind": "reference"},
+    {"n": 29, "title": "Apache Airflow 문서", "url": "https://airflow.apache.org/docs/", "kind": "reference"},
+    {"n": 30, "title": "Apache Spark 문서", "url": "https://spark.apache.org/docs/latest/", "kind": "reference"},
+    {"n": 31, "title": "XGBoost 문서", "url": "https://xgboost.readthedocs.io/", "kind": "reference"},
+    {"n": 32, "title": "LightGBM 문서", "url": "https://lightgbm.readthedocs.io/", "kind": "reference"},
+    {"n": 33, "title": "scikit-learn · Probability calibration", "url": "https://scikit-learn.org/stable/modules/calibration.html", "kind": "reference"},
+    {"n": 34, "title": "Malte Ubl · Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference"},
+    {"n": 35, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference"},
+    {"n": 36, "title": "Coupang Careers · Mountain View", "url": "https://www.coupang.jobs/en/locations/mountain-view/", "kind": "company", "note": "605 Fairchild Dr, Mountain View, CA 94043 — NASA 에임스 연구센터 맞은편, 주차 무제한. 같은 회사 다른 풀이에서 읽은 페이지"},
+    {"n": 37, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"}
+  ],
+  "caveat": "Offsite Ads 팀 자체의 기술 블로그·발표는 찾지 못했습니다. 회사 근거는 이 공고, 같은 광고 조직(CMG)의 다른 공고, 쿠팡 ML 플랫폼 블로그(2023·2024), 2026년 2분기 실적 발표 원고, 쿠팡 안 광고에 관한 보도이고, 예측·입찰·경매의 구체적 방법은 공개 논문과 업계 표준으로 '보통 이런 것'을 보였습니다. 외부 광고가 어떤 바깥 지면(검색·SNS·광고 거래소)에 얼마나 나가는지는 공식 자료로 확인하지 못했습니다.",
+  "resources": [
+    {"id": "coupang-llm-blog", "title": "Accelerating Coupang's AI Journey with LLMs", "by": "쿠팡 ML 플랫폼 팀 · 2024", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/", "why": "이 회사가 LLM·임베딩을 랭킹과 광고 검색에 어떻게 붙이는지 — '새 AI 기술 적용' 업무의 실제 배경."},
+    {"id": "coupang-mlp-blog", "title": "Meet Coupang's Machine Learning Platform", "by": "쿠팡 ML 플랫폼 팀 · 2023", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/", "why": "피처 스토어·서빙·배포 검증 — '빠른 실험과 안전한 배포' 업무가 회사 안에서 무엇 위에 서는지."},
+    {"id": "mcmahan-ctr", "title": "Ad Click Prediction: a View from the Trenches", "by": "McMahan 외 · Google · KDD 2013", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/", "why": "대규모 CTR 예측을 운영하며 생긴 문제와 보정 — CTR 업무의 고전."},
+    {"id": "fb-ctr", "title": "Practical Lessons from Predicting Clicks on Ads at Facebook", "by": "He 외 · ADKDD 2014", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://dl.acm.org/doi/10.1145/2648584.2648589", "why": "트리 + 선형 모델, 데이터 신선도 — XGBoost·LightGBM 우대사항과 CTR 기준선을 같이."},
+    {"id": "esmm", "title": "Entire Space Multi-Task Model (ESMM)", "by": "Ma 외 · Alibaba · SIGIR 2018", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/1804.07931", "why": "클릭한 사람에게서만 보이는 구매 데이터로 CVR을 배우는 법."},
+    {"id": "dlrm", "title": "Deep Learning Recommendation Model for Personalization and Recommendation Systems", "by": "Naumov 외 · Facebook · 2019", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://arxiv.org/abs/1906.00091", "why": "PyTorch 추천·랭킹 모델의 표준 구조 — 'PyTorch와 현대 딥러닝 구조' 요건의 출발점."},
+    {"id": "torchrec", "title": "TorchRec 문서", "by": "PyTorch", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://docs.pytorch.org/torchrec/", "why": "대형 임베딩 표를 여러 GPU에 나누는 법 — 대규모 프로덕션 PyTorch 우대사항."},
+    {"id": "youtube-dnn", "title": "Deep Neural Networks for YouTube Recommendations", "by": "Covington 외 · Google · RecSys 2016", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/", "why": "후보 검색(임베딩) → 랭킹 두 단계 구조 — 타기팅·검색 업무의 뼈대."},
+    {"id": "tiger", "title": "Recommender Systems with Generative Retrieval", "by": "Rajput 외 · NeurIPS 2023", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2305.05065", "why": "공고가 이름으로 든 생성형 검색의 대표 논문."},
+    {"id": "troas-google", "title": "About Target ROAS bidding", "by": "Google Ads 고객센터", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://support.google.com/google-ads/answer/6268637", "why": "목표 ROAS 자동 입찰이 광고주에게 어떻게 보이는지 — 입찰 최적화 업무의 출발점."},
+    {"id": "bid-control", "title": "Bid Optimization by Multivariable Control in Display Advertising", "by": "Yang 외 · Alibaba · KDD 2019", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/1905.10928", "why": "예산·CPC 조건 아래 최적 입찰과 피드백 제어 — 'bidding optimization'의 구체적 모양."},
+    {"id": "rtb-rl", "title": "Real-Time Bidding by Reinforcement Learning in Display Advertising", "by": "Cai 외 · WSDM 2017", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/1701.02490", "why": "남은 예산·시간을 상태로 둔 입찰 — 디스플레이 광고 도메인 경험을 대신할 공부."},
+    {"id": "openrtb", "title": "OpenRTB", "by": "IAB Tech Lab", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://iabtechlab.com/standards/openrtb/", "why": "외부 지면 광고가 거래소·DSP 사이에서 어떤 요청·응답으로 오가는지 — DSP·SSP 비전을 읽는 바탕."},
+    {"id": "calib-guo", "title": "On Calibration of Modern Neural Networks", "by": "Guo 외 · ICML 2017", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://arxiv.org/abs/1706.04599", "why": "딥러닝 모델의 확률이 왜 틀어지고 어떻게 고치나 — 입찰가가 확률에 기대는 이유."},
+    {"id": "sklearn-calib", "title": "Probability calibration", "by": "scikit-learn 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://scikit-learn.org/stable/modules/calibration.html", "why": "보정 곡선·등위 회귀를 직접 돌려 보는 법."},
+    {"id": "kohavi-ab", "title": "A/B 테스트: 신뢰할 수 있는 온라인 종합 대조 실험", "by": "론 코하비·다이앤 탕·야 쉬 지음, 이기홍·김기영 옮김", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885", "why": "성공 지표를 정하고 사업 효과를 실험으로 재는 업무의 교과서."},
+    {"id": "huyen-ko", "title": "머신러닝 시스템 설계", "by": "칩 후옌 · 한빛미디어 · 2023", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/", "why": "데이터·피처·배포·모니터링까지 프로덕션 ML 전 과정 — 6년 경력 요건의 공통 언어."},
+    {"id": "ai-eng", "title": "AI 엔지니어링", "by": "칩 후옌 · 변성윤 옮김 · 한빛미디어 · 2025", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "why": "LLM·임베딩·에이전트를 제품에 붙이는 법 — 현대 AI 기술 우대사항."},
+    {"id": "rules-of-ml", "title": "Rules of Machine Learning", "by": "Google for Developers", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developers.google.com/machine-learning/guides/rules-of-ml", "why": "프로덕션 ML의 실수 목록 — 학습-서빙 차이·지표 고르기·파이프라인."},
+    {"id": "pytorch-ddp", "title": "Getting Started with Distributed Data Parallel", "by": "PyTorch 공식 튜토리얼", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html", "why": "분산 학습 우대사항을 손으로 해 보는 첫 단계."},
+    {"id": "mlflow-docs", "title": "MLflow 문서", "by": "MLflow 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://mlflow.org/docs/latest/", "why": "실험 기록·모델 저장소 — 도구 우대사항."},
+    {"id": "kubeflow-docs", "title": "Kubeflow 문서", "by": "Kubeflow 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.kubeflow.org/docs/", "why": "쿠버네티스 위 학습 파이프라인 — 클라우드 ML 플랫폼 우대사항."},
+    {"id": "airflow-docs", "title": "Apache Airflow 문서", "by": "Apache Software Foundation", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://airflow.apache.org/docs/", "why": "매일 도는 학습·데이터 작업의 순서와 재시도."},
+    {"id": "spark-docs", "title": "Apache Spark 문서", "by": "Apache Software Foundation", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://spark.apache.org/docs/latest/", "why": "수십억 건 광고 로그로 학습 데이터를 만드는 분산 처리."},
+    {"id": "xgboost-docs", "title": "XGBoost 문서", "by": "XGBoost 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://xgboost.readthedocs.io/", "why": "표 형태 광고 특징의 강한 기준선."},
+    {"id": "lightgbm-docs", "title": "LightGBM 문서", "by": "Microsoft", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://lightgbm.readthedocs.io/", "why": "범주 특징이 많은 데이터에서 빠른 부스팅 — 딥러닝 모델과 비교할 기준선."},
+    {"id": "building-agents", "title": "Building effective agents", "by": "Anthropic · 2024", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.anthropic.com/research/building-effective-agents", "why": "고정 흐름과 에이전트를 언제 나눠 쓰나 — 광고 운영에 에이전트를 붙일지 판단하는 기준."},
+    {"id": "cs329z-patterns", "title": "Stanford CS329Z Lecture 6: AI Agent Design Patterns — ReAct, CodeAct & More (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/JC_pLC5EX_w", "why": "에이전트 패턴을 우리말로 비교 — agentic AI 업무."},
+    {"id": "cs329z-rag", "title": "Stanford CS329Z Lecture 3: RAG Explained — From BM25 to Agentic RAG (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/lectures/psLc-46GqY0", "why": "임베딩 검색과 검색 시스템의 기본 — retrieval 우대사항."},
+    {"id": "cs336-parallel", "title": "Stanford CS336 Lecture 7: Parallelism (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "심화", "url": "/lectures/SzpOcwdIL0Y", "why": "데이터·모델 병렬을 우리말로 — 분산 학습 우대사항."},
+    {"id": "cs25-serving", "title": "Stanford CS25 V6: Serving Transformers — Lessons from the Trenches (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/lectures/ZUdIsRZhWXI", "why": "모델 서빙의 지연·처리량을 맞추는 실무 — 모델 서빙 우대사항."},
+    {"id": "cross-entropy", "title": "But what is cross-entropy? | Information theory, part 2 (강의 노트)", "by": "우리 사이트의 강의 노트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/lectures/GlYgs6v2YfU", "why": "CTR 모델의 손실 logloss가 무엇을 재는지 — 통계·ML 기초 요건."},
+    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "대안·트레이드오프를 글로 남겨 여러 팀을 설득하는 법."},
+    {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson · 2021", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "관리자가 아닌 기술 리더가 전략·멘토링·큰 과제를 맡는 법 — 이 자리의 직급 그 자체."}
+  ],
+  "study_path": [
+    {"title": "광고 지표와 경매 감 잡기", "time": "1~2주", "goal": "CTR·CVR·GMV·ROAS와 '기대 가치로 입찰하는' 경매를 숫자로 설명할 수 있다.", "resources": ["troas-google", "openrtb", "mcmahan-ctr"], "task": "가상 외부 광고 로그(노출 10만 건, 지면 5곳, 광고 20개)를 만들고 지면·광고별 CTR·CVR·ROAS를 집계한 뒤, 목표 ROAS 5에 맞춘 지면별 최대 CPM 표를 뽑는다."},
+    {"title": "CTR·CVR 모델과 보정", "time": "2~3주", "goal": "부스팅 트리와 PyTorch 랭킹 모델로 CTR·CVR을 예측하고 보정까지 한다.", "resources": ["fb-ctr", "lightgbm-docs", "dlrm", "esmm", "calib-guo", "sklearn-calib"], "task": "1단계 로그로 LightGBM 기준선과 작은 DLRM식 PyTorch 모델을 학습해 logloss·AUC·'예측 합/실제 클릭'을 비교하고, 등위 회귀로 보정해 입찰 표가 어떻게 바뀌는지 적는다."},
+    {"title": "입찰 최적화와 예산 페이싱", "time": "2주", "goal": "예산·목표 ROAS 아래에서 전환을 최대로 하는 입찰을 시뮬레이션한다.", "resources": ["bid-control", "rtb-rl"], "task": "2단계 예측을 써서 하루 24시간 경매 시뮬레이터를 만들고, 고정 입찰 vs 피드백 제어(남은 예산 비율로 입찰 배수 조정)의 전환 수·예산 소진 시각을 비교한다."},
+    {"title": "임베딩 후보 검색과 LLM 특징", "time": "2~3주", "goal": "두 탑 모델로 후보를 뽑고 LLM 임베딩 특징의 효과를 잰다.", "resources": ["youtube-dnn", "tiger", "coupang-llm-blog", "cs329z-rag"], "task": "가상 상품 1천 개의 이름을 오픈 임베딩 모델로 벡터화하고, 사용자 행동으로 두 탑 모델을 학습해 recall@50을 잰다. LLM 임베딩을 넣기 전후로 2단계 랭킹 모델의 AUC를 비교한다."},
+    {"title": "실험과 설계 문서로 묶기", "time": "1~2주", "goal": "실험 계획과 파이프라인을 설계 문서 한 편으로 설명한다.", "resources": ["kohavi-ab", "rules-of-ml", "mlflow-docs", "design-docs", "staffeng"], "task": "'외부 광고 CVR 모델 v2' 설계 문서를 쓴다 — 목표·비목표·대안 3개·MLflow로 기록한 오프라인 결과·A/B 계획(주 지표·가드레일·표본 크기 계산)·롤백 방법."}
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 16만 4천 ~ 28만 2천 달러**와 **연 보너스 기본급의 0~20%**가 적혀 있다 — 미국 여러 지역 시장을 한 범위에 담은 값이고 주식 같은 '그 밖의 보상'은 따로다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $164,000", "basis": "공고 · 2026년 (미국 시장)", "note": "지역 시장·지식·기술·경력에 따라 달라진다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $282,000", "basis": "공고 · 2026년 (미국 시장)", "note": "Staff 자리 범위의 상한 [1]"},
+      {"label": "연 보너스", "value": "기본급의 0~20%", "basis": "공고 · 2026년", "note": "'General Description of All Benefits' 칸 [1]"},
+      {"label": "그 밖의 보상", "value": "보너스·주식 등 (금액 표기 없음)", "basis": "공고 · 2026년", "note": "'Other Compensation' 칸 — 급여 범위에 더해 줄 수 있다고만 적었다 [1]"},
+      {"label": "같은 CMG Ads Quality Staff MLE (마운틴뷰)", "value": "연 $152,000 ~ $261,000", "basis": "공고 · 2026년 (마감)", "peer": true, "note": "같은 광고 조직의 같은 직급 자리, 2026-07 내려감 [3]"},
+      {"label": "광고 Ads Tech Sr. Staff MLE (마운틴뷰)", "value": "연 $159,000 ~ $324,000", "basis": "공고 · 마감", "peer": true, "note": "한 단계 위 직급의 범위 [4]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [37]. 범위가 여러 지역 시장을 넓게 담은 값이라 실제 제안은 마운틴뷰 시장 쪽으로 정해질 것이다 {추론}. 한국 쿠팡(주)의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다. 전형은 서류 → 전화 면접 → 온사이트(또는 화상) → 처우 제안 순이다 [1]."
+  },
+  "benefits": {
+    "items": [
+      {"name": "연 보너스", "detail": "기본급의 0~20%"},
+      {"name": "보험", "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"},
+      {"name": "의료비 계좌", "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"},
+      {"name": "장단기 장애 보장", "detail": "Long-term/Short-term Disability"},
+      {"name": "직원 지원 프로그램", "detail": "EAP(상담 등)"},
+      {"name": "퇴직연금", "detail": "401K, 회사 매칭"},
+      {"name": "유급 휴가", "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"},
+      {"name": "육아 휴직", "detail": "유급 6주"},
+      {"name": "출퇴근", "detail": "세전 통근비 혜택"},
+      {"name": "전기차 충전", "detail": "마운틴뷰(MTV) 사무실 무료 충전소"},
+      {"name": "주차", "detail": "사무실 무제한 주차"}
+    ],
+    "note": "주차를 뺀 항목은 이 공고의 'Pay & Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 주차는 쿠팡 채용 사이트의 마운틴뷰 안내다 [36]. 한국 쿠팡 공고의 복지와는 다르다."
+  },
+  "location": {
+    "name": "쿠팡 마운틴뷰 오피스",
+    "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+    "postal": "94043",
+    "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+    "near": "NASA 에임스 연구센터 맞은편, 다운타운 환승센터(칼트레인·VTA) 가까움 [36]",
+    "note": "공고 근무지는 'Mountain View, USA'다 [1]. 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [36]."
+  }
+}
