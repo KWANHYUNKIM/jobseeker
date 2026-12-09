@@ -1,0 +1,458 @@
+{
+  "id": "roblox-monetary-policy-senior-data-scientist",
+  "company": "Roblox",
+  "role": "Senior Data Scientist — Monetary Policy(Robux 통화 정책)",
+  "team": "Data Science & Engineering — 가상 경제(Robux) 정책",
+  "jobs": [
+    "ats-greenhouse:roblox:8240745"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 안의 돈인 **Robux** 가 얼마나 풀리고(발행) 얼마나 사라지며(소멸) 얼마나 빨리 도는지 재고, 'Robux 판매 가격 · 나라별 가격 · 개발자 환전(DevEx) 비율 · 마켓 수수료'를 바꾸면 무슨 일이 생길지 **바꾸기 전에** 모형과 모의실험으로 답하는 자리입니다.[1] 말하자면 가상 나라의 중앙은행 연구원 자리입니다.{추론}",
+    "env": "회사는 2025년 Robux 판매(예약 매출, bookings) 67억 9천만 달러, 하루 평균 사용자 1억 2,700만 명, 개발자 환전 지급 15억 달러를 공시했습니다.[6] 이 거래 기록 전체가 재료이고, 결과물은 제품·재무 임원이 읽는 정책 제안서입니다.[1] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "코드보다 **경제 모형 + 인과추론 + 시계열 예측**으로 '이 숫자를 바꾸면 경제가 어떻게 움직이나'를 숫자로 보이고, 비전문가 임원을 설득하는 사람. 석·박사(경제·계량·통계 등)와 5년 이상을 원합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop, build, and refine macroeconomic models to forecast and monitor Robux money supply, velocity, inflation/deflation dynamics, and overall virtual economy health.",
+      "short": "Robux 가 얼마나 풀려 있고 얼마나 빨리 돌며 값이 오르는지 내리는지 예측·감시하는 모형을 만든다.",
+      "why": "Robux 는 사람들이 돈으로 사서 게임 아이템에 쓰고, 개발자가 번 Robux 는 다시 달러로 바꿔 가는 **중간 통화**입니다.[2] 회사 매출의 거의 전부가 이 Robux 판매에서 나오고[6], 2023년 회사 경제 담당 부사장은 플랫폼 'GDP'(연간 예약 매출)가 작은 나라만 하다고 적었습니다.[2] 통화량이 너무 늘면 아이템 값이 오르고(인플레이션), 너무 줄면 거래가 마릅니다 — 현실 중앙은행과 같은 걱정입니다.[13]",
+      "actually": {
+        "intro": "현실 경제의 기본 식을 가상 화폐에 옮겨 씁니다. 로블록스가 실제로 쓰는 식은 공개되지 않았습니다.",
+        "items": [
+          "**통화량(M)** — 지금 사용자·개발자 지갑에 있는 Robux 총량. 매일 '발행(구매·지급) − 소멸(수수료·환전)'로 갱신한다.{추론}",
+          "**유통 속도(V)** — 한 기간에 쓴 Robux ÷ 평균 잔고. 미국 연준 자료도 같은 정의로 M2 유통 속도를 낸다.[13]",
+          "**물가(P)** — 같은 묶음 아이템의 평균 Robux 가격 지수. 아바타 아이템은 가격 하한(price floor)이 있어 지수에 영향을 준다.[7]",
+          "**예측** — 다음 분기 통화량·속도를 시계열 모형(AR·VAR·상태공간)으로 내다본다.[16]",
+          "**건강 지표** — 다른 게임 회사도 같은 일을 공개한다: EVE Online 은 매달 통화량·발행/소멸·물가 지수를 경제 보고서로 낸다.[12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "통화량 · 유통 속도 한 줄 계산(가상 숫자, 만 Robux)",
+          "body": "한 달 발행 1억(구매 9,000만 + 기타 1,000만) − 소멸 4,500만 = 순발행 5,500만. 그달 쓴 양 8,000 ÷ 평균 잔고 4,000 = 유통 속도 2.0(한 달에 지갑이 두 번 돈다).",
+          "lang": "python",
+          "code": "faucet = {\"buy\": 9000, \"premium_stipend\": 600, \"engagement_payout\": 400}\nsink = {\"market_fee\": 1800, \"upload_fee\": 200, \"devex_cashout\": 2500}\nprint(\"net_issuance\", sum(faucet.values()) - sum(sink.values()))\nprint(\"velocity_per_month\", 8000 / 4000)\n# net_issuance 5500\n# velocity_per_month 2.0"
+        }
+      ],
+      "how_far": "무엇을 '통화량'으로 셀지(미사용 선불카드·보류 중인 수익을 넣을지)부터 이 자리가 정의합니다.{추론} 최소선은 하루 단위 발행·소멸 장부를 거래 기록에서 직접 집계하고, 그 위에 예측과 이상 경보를 거는 것입니다.",
+      "refs": [2, 6, 7, 12, 13, 16],
+      "study": ["rbx-vision", "eve-mer", "fpp3", "quantecon"]
+    },
+    {
+      "section": "task",
+      "quote": "Model and inform comprehensive currency exchange policies, encompassing fiat-to-Robux purchase pricing, regional purchasing power (PPP) adjustments,\nand Developer Exchange (DevEx) rates, to balance global user participation, developer incentives, and long-term platform sustainability.",
+      "short": "달러→Robux 판매가, 나라별 가격, Robux→달러 환전 비율 세 '환율'을 정하는 근거를 만든다.",
+      "why": "세 숫자가 모두 최근에 바뀌었습니다. 2025-04 회사는 나라별 구매력에 맞춰 게임 안 아이템 값을 자동으로 낮추는 **지역 가격**을 냈고(1,000 Robux 아이템 → 브라질 700·인도 500), 시험에서 구매자 비율이 멕시코 17%·브라질 26%·필리핀 52% 늘었다고 밝혔습니다.[3] 2025-09-05 에는 개발자가 번 Robux 를 달러로 바꾸는 비율(DevEx)을 8.5% 올렸고[6], 2026-06 부터는 미국 18세 이상 이용자의 지출에 한해 그 비율을 42% 더 올렸습니다.[5]",
+      "actually": {
+        "items": [
+          "**구매 가격** — 사용자가 1달러로 몇 Robux 를 사나. 2025년 판매 경로의 29%가 애플·15%가 구글 앱스토어라 수수료가 다른 경로를 같이 본다.[6]",
+          "**지역 가격(PPP)** — 나라별 구매력·환율·로블록스 안 지출 습관으로 값을 매기고, 기본가의 30%까지 내려간다. 여행자는 본국 가격, VPN 은 기본가.[4] 구매력 평가(PPP) 자체는 세계은행 국제비교 프로그램이 나라별로 낸다.[14]",
+          "**DevEx 비율** — 1 Robux 를 몇 달러로 바꿔 주나. 0.0038달러에서 대상 게임은 약 0.0054달러가 된다는 계산이 보도됐다.[26] 2025년 환전 지급은 15억 310만 달러(전년 9억 2,280만)였다.[6]",
+          "**맞바꿈** — DevEx 를 올리면 개발자는 더 벌지만 회사 몫이 줄고, 지역 가격을 내리면 구매자는 늘지만 1인당 매출이 준다 — 이 둘을 숫자로 견준다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "1,000 Robux 패스 한 장이 개발자 달러가 되기까지",
+          "body": "게임 안 판매의 개발자 몫을 70%로 두면(구독의 공식 몫[9]) 700 Robux → DevEx 0.0038 이면 2.66달러, 42% 상향 대상이면 3.78달러.",
+          "lang": "python",
+          "code": "r = 1000 * 0.70\nprint(\"dev_robux\", r, \"devex_usd\", round(r * 0.0038, 2), \"plus42_usd\", round(r * 0.0038 * 1.42, 2))\n# dev_robux 700.0 devex_usd 2.66 plus42_usd 3.78"
+        },
+        {
+          "title": "지역 가격 — 절반 값에 구매자가 52% 늘면(가상)",
+          "body": "구매자 100명 × 1,000 = 100,000 Robux. 절반 값에 152명이면 76,000 — Robux 매출은 24% 준다. 그래도 하는 까닭은 '안 사던 사람'이 들어와 사용자 참여·장기 매출이 늘 수 있어서이고, 그걸 재는 것이 이 자리다.{추론}",
+          "lang": "python",
+          "code": "for name, price, lift in [(\"default\", 1000, 0.0), (\"india_regional\", 500, 0.52)]:\n    print(name, \"robux_revenue\", round(100 * (1 + lift) * price))\n# default robux_revenue 100000\n# india_regional robux_revenue 76000"
+        }
+      ],
+      "how_far": "결정은 제품·재무 임원이 하고, 이 자리는 '이 비율이면 개발자 수입·회사 몫·사용자 참여가 이렇게 바뀐다'는 범위를 냅니다.[1] 지역 가격도 개발자는 기본가만 정하고 나라별 값은 로블록스가 정합니다[4] — 그 값을 정하는 모형이 이 팀 일입니다.{추론}",
+      "refs": [1, 3, 4, 5, 6, 9, 14, 26],
+      "study": ["rbx-regional", "rbx-10k", "worldbank-icp"]
+    },
+    {
+      "section": "task",
+      "quote": "Design and run counterfactual simulations (e.g. causal inference frameworks, agent-based modeling) to evaluate the impact of proposed monetary policies, sink/faucet adjustments, and marketplace fee changes before execution.",
+      "short": "수수료·환전 비율을 바꾸기 전에 '바꿨다면?'을 모의실험해 효과를 미리 잰다.",
+      "why": "통화 정책은 한 번 바꾸면 되돌리기 어렵고 모든 개발자 수입에 닿습니다. 그래서 공고는 **시행 전에** 반사실(counterfactual — 안 했다면/했다면의 세계) 모의실험으로 평가하라고 적었습니다.[1] 회사는 이미 가격을 사용자 군마다 다르게 보여 주는 가격 시험(Price Optimization)을 개발자에게 제공합니다 — 약 3주, 매출이 늘 때만 적용.[8]",
+      "actually": {
+        "items": [
+          "**인과추론** — 실험을 못 하는 정책(전 세계 DevEx 비율)은 이중차분·합성 대조군으로 '바꾼 쪽 vs 안 바꾼 쪽'을 만든다.[15][25]",
+          "**에이전트 기반 모의(ABM)** — 사용자·개발자를 규칙을 가진 작은 프로그램으로 수천 개 만들고, 수수료를 바꿔 지갑 잔고·개발자 수입·소멸량이 어떻게 변하는지 돌린다.[18]",
+          "**시험 결과 재사용** — 지역 가격·가격 시험의 군별 전환율로 가격 탄력성(값을 1% 내리면 사는 사람이 몇 % 느나)을 얻어 모의에 넣는다.[3][8]",
+          "**마켓 수수료** — 아바타 아이템은 가격 하한 대비 배수에 따라 제작자 몫이 30%→70%로 오르는 누진 구조라, 하한을 바꾸면 몫이 같이 움직인다.[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "작은 ABM — 수수료 30% vs 25%",
+          "body": "사용자 2,000명, 30일, 잔고 100 이상이면 하루 10% 확률로 100 Robux 를 쓴다. 수수료를 25%로 낮추면 제작자 몫 180,670 → 193,575, 소멸 77,430 → 64,525. 사용자 잔고는 그대로다 — 행동 규칙이 수수료에 반응하지 않게 짰기 때문이고, **그 반응(탄력성)을 데이터로 넣는 것이 실제 일의 핵심**이다.{추론}",
+          "lang": "python",
+          "code": "import random\ndef sim(fee, n=2000, days=30, seed=1):\n    rnd = random.Random(seed)\n    bal = [rnd.randint(0, 400) for _ in range(n)]\n    creator = burned = 0.0\n    for _ in range(days):\n        for i in range(n):\n            if bal[i] >= 100 and rnd.random() < 0.10:\n                bal[i] -= 100\n                creator += 100 * (1 - fee)\n                burned += 100 * fee\n    return round(sum(bal)), round(creator), round(burned)\nfor fee in (0.30, 0.25):\n    print(\"fee\", fee, sim(fee))\n# fee 0.3 (145934, 180670, 77430)\n# fee 0.25 (145934, 193575, 64525)"
+        }
+      ],
+      "how_far": "모의의 결론보다 **가정이 무엇이고 어디서 틀릴 수 있나**를 같이 내는 것이 최소선입니다.{추론} 시행 뒤에는 같은 지표로 예측과 실제를 맞춰 보고 모형을 고칩니다.",
+      "refs": [1, 3, 7, 8, 15, 18, 25],
+      "study": ["mixtape", "facure-ko", "mesa-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze sink and faucet dynamics across the platform to balance liquidity, optimize developer economy mechanics, and prevent systemic economic imbalances.",
+      "short": "Robux 가 들어오는 수도꼭지(faucet)와 빠지는 배수구(sink)를 세어 너무 넘치거나 마르지 않게 한다.",
+      "why": "게임 경제에서 faucet 은 화폐가 새로 생기는 곳, sink 는 화폐가 사라지는 곳입니다. EVE Online 은 매달 이 둘과 통화량 변화를 공개합니다(2026-11 활성 통화 −22조 ISK).[12] 로블록스에선 Robux 구매가 거의 모든 발행이고[6], 회사 수수료와 개발자 환전이 큰 소멸입니다.[2][6]",
+      "actually": {
+        "items": [
+          "**들어오는 곳** — 사용자 구매(예약 매출의 거의 전부).[6]",
+          "**빠지는 곳** — 마켓 판매 때 회사 몫, 아이템 업로드비(기본 80 Robux), 한정판 되팔기의 회사 몫 30%.[7] 개발자가 달러로 바꿔 가는 Robux(DevEx).[6]",
+          "**옮겨 가는 곳** — 게임 안 지출의 76%가 개발자 쪽으로 간다(그중 29%가 개발자 직접, 47%가 호스팅·결제·검수 비용) — 2023년 회사 발표.[2]",
+          "**넘치는 신호** — 무료 아이템이 쏟아지면 값어치가 떨어진다는 이유로 회사가 무료 아이템 공급을 조절한다고 답한 적이 있다(개발자 질의응답 정리).[11]"
+        ]
+      },
+      "how_far": "항목별 하루 장부와 '발행 ÷ 소멸' 비율, 잔고가 어디(사용자·개발자·보류)에 쌓이는지를 늘 볼 수 있게 만드는 것까지입니다.{추론}",
+      "refs": [2, 6, 7, 11, 12],
+      "study": ["eve-mer", "rbx-vision", "castronova"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with Product and Finance leadership to translate complex economic data into actionable policy recommendations and sustainable growth strategies.",
+      "short": "제품·재무 임원과 붙어 경제 데이터를 '그래서 무엇을 바꾸자'는 제안으로 바꾼다.",
+      "why": "Robux 정책은 매출 인식에 바로 닿습니다. 회사는 Robux 판매를 먼저 이연 매출로 두고, 아이템을 쓸 수 있는 기간(유료 사용자 평균 수명, 27개월로 추정)에 걸쳐 매출로 바꿉니다 — 2025년 그 차이가 19억 3천만 달러였습니다.[6] 그래서 재무가 같은 숫자를 봐야 합니다.",
+      "actually": {
+        "items": [
+          "정책안마다 '개발자 수입 · 회사 몫 · 이연 매출 · 사용자 참여' 네 칸 표를 만든다.{추론}",
+          "제품 쪽 결정(지역 가격 확대 대상, 가격 시험 자격 기준 6만 건 등)에 숫자 근거를 단다.[3][8]",
+          "2026 DevEx 42% 상향처럼 대상(나이 확인한 미국 18세 이상, 조건 맞는 게임)을 좁힌 설계의 비용을 계산한다.[5]"
+        ]
+      },
+      "how_far": "제안서의 결론을 정하는 건 임원입니다. 이 자리는 선택지마다 결과 범위와 위험을 숨김없이 적습니다.[1]",
+      "refs": [1, 3, 5, 6, 8],
+      "study": ["rbx-10k", "rbx-regional"]
+    },
+    {
+      "section": "task",
+      "quote": "Establish robust economic indicators and monitoring systems to track real-time macro-health metrics, liquidity risks, and structural shifts in user behavior.",
+      "short": "경제 건강 지표와 실시간 감시판을 만들어 유동성 위험·사용자 행동 변화를 바로 잡는다.",
+      "why": "정책 효과도, 사고(사기 구매·환불 폭증)도 지표에 먼저 나타납니다. 2025년 지불 거절·환불이 예약 매출의 약 2.5%였다고 공시됐습니다.[6] 2026년 1분기부터 나이 확인 데이터로 연령 숫자 기준이 바뀌어 이전과 바로 비교할 수 없다는 각주도 있습니다[5] — 이런 **구조 변화**를 지표가 알아채야 합니다.",
+      "actually": {
+        "items": [
+          "**거시 지표** — 일별 통화량·순발행·유통 속도·가격 지수·DevEx 대기 잔고.",
+          "**사용자 지표** — 하루 유료 사용자(2025년 평균 180만)와 1인당 예약 매출(10.36달러).[6]",
+          "**경보** — 예측 구간을 벗어나면 알린다(시계열 예측의 신뢰구간).[16]",
+          "**구조 변화 탐지** — 지표 정의·데이터 출처가 바뀐 날을 표시해 전후를 따로 본다.[5]",
+          "**사기·결제 이상** — 회사 경제 조직에는 마켓플레이스·광고·개발자 수익화와 함께 '결제와 사기' 갈래가 따로 있다 — 이상 구매가 통화량에 섞이지 않게 그쪽과 신호를 나눈다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "AR(1) 로 순발행률 4주 앞 예측(가상 12주)",
+          "body": "phi 0.432 = 이번 주 값이 다음 주로 43% 이어진다. 장기 평균 2.445 쪽으로 돌아간다.",
+          "lang": "python",
+          "code": "import numpy as np\ny = np.array([2.0, 2.4, 2.9, 2.7, 2.2, 1.9, 2.1, 2.6, 3.0, 2.8, 2.3, 2.0])\nX = np.column_stack([np.ones(11), y[:-1]])\nc, phi = np.linalg.lstsq(X, y[1:], rcond=None)[0]\nprint(\"c\", round(c, 3), \"phi\", round(phi, 3), \"long_run_mean\", round(c / (1 - phi), 3))\nlast, fc = y[-1], []\nfor _ in range(4):\n    last = c + phi * last\n    fc.append(round(float(last), 2))\nprint(\"forecast\", fc)\n# c 1.388 phi 0.432 long_run_mean 2.445\n# forecast [2.25, 2.36, 2.41, 2.43]"
+        }
+      ],
+      "how_far": "지표 정의서와 감시판·경보까지 이 자리가 세웁니다.[1] 실시간 데이터 파이프라인 자체는 데이터 엔지니어링과 같이 만듭니다.{추론}",
+      "refs": [1, 5, 6, 10, 16],
+      "study": ["fpp3", "statsmodels-var"]
+    },
+    {
+      "section": "task",
+      "quote": "Communicate complex strategic findings and macroeconomic trade-offs to non-technical stakeholders to directly influence company-level roadmaps and economic policy decisions.",
+      "short": "경제학을 모르는 임원에게 맞바꿈을 쉽게 설명해 회사 계획을 움직인다.",
+      "why": "이 팀의 결론은 회사 단위 로드맵과 정책 결정에 직접 쓰인다고 공고가 적었습니다.[1] 회사도 공개 글에서 경제를 'GDP'·개발자 몫 비율 같은 쉬운 숫자로 설명합니다.[2]",
+      "actually": {
+        "items": [
+          "한 쪽 요약: 결론 → 숫자 세 개 → 위험 → 무엇을 보고 되돌릴지.{추론}",
+          "'DevEx 를 올리면 무엇을 잃나'처럼 맞바꿈을 그림 하나로.",
+          "모형의 불확실성을 범위로 말하기(점 하나가 아니라)."
+        ]
+      },
+      "how_far": "기술 용어 없이 5분 안에 결정에 필요한 것만 말할 수 있으면 됩니다.{추론}",
+      "refs": [1, 2],
+      "study": ["rbx-vision"]
+    },
+    {
+      "section": "task",
+      "quote": "Promote technical excellence in quantitative policy analysis, econometrics, and simulation methodologies across the broader Data Science and Engineering team.",
+      "short": "계량경제·모의실험 방법을 데이터 조직 전체에 퍼뜨리는 선임 역할도 한다.",
+      "why": "이 조직은 실험·인과추론·통계 모형·머신러닝을 두루 쓴다고 소개됐습니다.[1] 정책 분석 방법(합성 대조군·ABM)은 일반 제품 분석가에게 익숙하지 않아 선임이 기준을 세웁니다.{추론}",
+      "actually": {
+        "items": [
+          "분석 검토(가정·식별 전략·강건성 확인)",
+          "재사용 코드·노트북 템플릿(이중차분, 합성 대조군, 모의 틀)",
+          "사내 발표·학습 모임"
+        ]
+      },
+      "how_far": "자기 분석을 남이 다시 돌려 같은 숫자가 나오게 만드는 것이 최소선입니다.{추론}",
+      "refs": [1],
+      "study": ["mhe", "mixtape"]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of industry or research experience applying quantitative economic modeling, econometrics, or simulation frameworks to analyze policy, marketplace dynamics, or user behavior.",
+      "short": "정책·시장·사용자 행동을 경제 모형·계량·모의실험으로 분석한 5년 이상.",
+      "why": "업무가 모형 설계부터 임원 제안까지라 혼자 끌고 갈 경력이 필요합니다.[1] 학계 연구 경력도 같이 쳐 줍니다('industry or research').[1]",
+      "level": {
+        "basic": "회귀·가설검정으로 정책 전후를 비교해 본 적이 있다.",
+        "work": "가격·수수료·보조금 같은 정책의 효과를 인과추론으로 추정해 결정에 쓰였다.",
+        "team": "가상 화폐·마켓플레이스·두 면 시장(사용자↔개발자)의 정책을 모형과 모의로 설계했다."
+      },
+      "how_far": "가장 가까운 경력은 게임 경제, 마켓플레이스 가격, 핀테크·중앙은행 연구입니다.{추론}",
+      "refs": [1],
+      "study": ["mhe", "castronova"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep expertise in quantitative methodologies including time series forecasting (e.g., VAR, state-space models), causal inference (e.g., synthetic control, diff-in-diff),\nstructural macro modeling (e.g., DSGE), and counterfactual simulation techniques (e.g., agent-based modeling).",
+      "short": "시계열(VAR·상태공간), 인과추론(합성 대조군·이중차분), 거시 구조 모형(DSGE), ABM 을 깊이.",
+      "why": "업무 줄의 '예측·반사실 모의·정책 평가'에 그대로 대응합니다.[1]",
+      "actually": {
+        "items": [
+          "**VAR** — 여러 시계열(통화량·지출·가격)이 서로 영향을 주는 걸 한꺼번에 맞추는 회귀.[16]",
+          "**상태공간 모형** — 안 보이는 상태(진짜 수요)를 보이는 값으로 추정하며 예측.[16]",
+          "**합성 대조군** — 정책을 받은 한 지역과 닮게 다른 지역들을 가중합해 '안 받았다면'을 만든다(캘리포니아 담배 규제 사례).[15]",
+          "**이중차분** — (처리군 전후 차이) − (대조군 전후 차이).[25]",
+          "**DSGE** — 가계·기업·중앙은행의 최적 행동을 식으로 세운 거시 모형. 중앙은행 정책 분석의 표준 틀.[17]",
+          "**ABM** — 개별 행위자 규칙으로 전체를 모의.[18]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "이중차분 한 줄",
+          "body": "지역 가격을 켠 나라의 1인당 지출 10.0→12.4, 안 켠 나라 9.0→10.2 → 효과 = 2.4 − 1.2 = 1.2.",
+          "lang": "python",
+          "code": "tb, ta, cb, ca = 10.0, 12.4, 9.0, 10.2\nprint(\"did\", round((ta - tb) - (ca - cb), 2))\n# did 1.2"
+        }
+      ],
+      "level": {
+        "basic": "이중차분·AR 모형을 직접 맞추고 가정(평행 추세)을 설명한다.",
+        "work": "VAR·상태공간 예측과 합성 대조군을 실무 데이터로 돌리고 강건성 확인을 한다.",
+        "team": "DSGE·ABM 처럼 구조를 세운 모형을 가상 경제에 맞게 고쳐 정책 반사실을 낸다."
+      },
+      "how_far": "네 갈래 모두 최고 수준일 필요는 없고, 'e.g.'로 든 예시입니다.[1] 그래도 인과추론과 시계열은 매일 쓰입니다.{추론}",
+      "refs": [1, 15, 16, 17, 18, 25],
+      "study": ["fpp3", "mixtape", "facure-ko", "gali", "mesa-docs", "statsmodels-var"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven track record working with large-scale transactional or platform data to analyze micro-level user behaviors and aggregate them into macro-level economic insights.",
+      "short": "대규모 거래 기록에서 개인 행동을 보고 그것을 경제 전체의 결론으로 모아 본 경험.",
+      "why": "하루 평균 사용자 1억 2,700만 명, 2022년 한 해 가상 거래 32억 건 규모입니다.[6][2] 거시 지표는 결국 개별 거래를 합친 것이라, 집계 방식이 결론을 바꿉니다.{추론}",
+      "actually": {
+        "items": [
+          "거래 기록(누가·언제·무엇을·몇 Robux)을 SQL·Spark 로 사용자·게임·나라별로 합친다.{추론}",
+          "개인 단위 탄력성을 추정한 뒤 나라·연령 구성으로 가중해 전체 효과를 낸다.",
+          "2023년 회사 발표처럼 '제작자 중앙값 50 Robux vs 평균 13,500' — 쏠림이 커서 평균만 보면 틀린다.[2]"
+        ]
+      },
+      "level": {
+        "basic": "SQL 로 수억 줄 거래를 집계한다.",
+        "work": "Spark·분산 SQL 로 패널 데이터를 만들고 모형에 넣는다.",
+        "team": "개인 행동 모형을 거시 지표로 올려 정책 반사실을 낸다."
+      },
+      "refs": [2, 6],
+      "study": ["rbx-vision", "rbx-10k"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrated ability to lead project areas from scratch, translating ambiguous business and policy questions into rigorous quantitative frameworks and iterative research deliverables.",
+      "short": "'DevEx 를 올려야 하나?' 같은 막연한 질문을 검증 가능한 분석 틀로 바꿔 처음부터 끌고 간 경험.",
+      "why": "통화 정책 분석은 정해진 대시보드가 없는 새 영역이라 질문 정의부터 이 자리 몫입니다.[1]",
+      "actually": {
+        "items": [
+          "질문 → 측정할 것(지표) → 식별 전략(무엇과 비교하나) → 첫 결과 2주 → 고쳐 나가기.{추론}",
+          "중간 결과를 자주 공유해 방향을 맞춘다('iterative research deliverables').[1]"
+        ]
+      },
+      "how_far": "면접에서 '정의가 없던 문제를 어떻게 쪼갰나'를 하나 이상 구체적으로 말할 수 있어야 합니다.{추론}",
+      "refs": [1],
+      "study": ["mhe"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong communication skills to explain complex economic trade-offs, risk scenarios, and simulation results to non-technical stakeholders in Finance and Product leadership.",
+      "short": "재무·제품 임원에게 맞바꿈·위험 시나리오·모의 결과를 쉽게 설명하는 능력.",
+      "why": "업무 줄 둘(임원과 협업, 비전문가 설명)과 같은 요구입니다.[1]",
+      "actually": {
+        "items": [
+          "시나리오 셋(기본·낙관·비관)으로 범위를 보인다.{추론}",
+          "'이 숫자가 틀리면 무엇이 잘못되나'를 먼저 말한다."
+        ]
+      },
+      "refs": [1],
+      "study": ["rbx-vision"]
+    },
+    {
+      "section": "qualification",
+      "quote": "An Advanced Degree (MSc or PhD) in Economics, Econometrics, Quantitative Finance, Statistics, Operations Research, Physics, or a related quantitative field.",
+      "short": "경제·계량·금융공학·통계·OR·물리 등 정량 분야 석사 이상.",
+      "why": "DSGE·구조 모형·계량경제는 대학원 과정에서 주로 배우는 방법입니다.[17] 공고는 학위를 자격요건(우대 아님)에 두었습니다.[1]",
+      "how_far": "물리·OR 도 받는 것은 모의실험·최적화 배경을 쳐 준다는 뜻입니다.{추론}",
+      "refs": [1, 17],
+      "study": ["gali", "quantecon"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A systems thinker.",
+      "short": "한 숫자를 바꾸면 경제 전체가 어떻게 따라 움직이는지 보는 사람.",
+      "why": "DevEx·수수료·지역 가격이 개발자 수입과 사용자 지출, 회사 매출에 동시에 닿기 때문입니다.[2][6]",
+      "refs": [2, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "Curious and truth seeking.",
+      "short": "원하는 결론보다 데이터가 말하는 것을 따르는 사람.",
+      "why": "정책 평가는 결론을 정해 두고 숫자를 맞추기 쉬운 일이라, 반대 증거를 찾는 태도를 따로 적은 것으로 보입니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "A deep collaborator. You understand where your skills provide differential value and complement others, and how the strengths of others complement you.",
+      "short": "내가 잘하는 칸과 남이 잘하는 칸을 알고 엮는 사람.",
+      "why": "모형은 이 자리가, 데이터 파이프라인은 엔지니어가, 결정은 임원이 맡는 구조입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Driven by strategic impact. You are passionate about informing high-stakes company decisions in complex, fast-moving environments.",
+      "short": "회사 매출·개발자 수입이 걸린 큰 결정에 근거를 대는 일을 즐기는 사람.",
+      "why": "2025년 환전 지급만 15억 달러였습니다[6] — 비율 하나가 그만큼을 움직입니다.",
+      "refs": [6]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[21] 범위는 연 26만 3,670 ~ 32만 2,820달러입니다.[1]",
+      "how_far": "실제 기본급은 이 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [1, 21]
+    }
+  ],
+  "fit": {
+    "good": [
+      "게임 경제·마켓플레이스·핀테크에서 가격·수수료 정책 효과를 인과추론으로 재 본 사람[1]",
+      "중앙은행·연구소에서 거시 모형(VAR·DSGE)을 다뤄 본 경제학 박사[1][17]",
+      "모의실험(ABM)을 코드로 짜고 데이터로 보정해 본 사람[18]",
+      "어려운 숫자를 임원용 한 쪽으로 줄이는 걸 즐기는 사람[1]"
+    ],
+    "hard": [
+      "석·박사가 자격요건이고 경력 5년 이상이다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "로블록스가 실제로 쓰는 통화 모형·지표 정의는 공개되지 않아 입사 전엔 짐작밖에 할 수 없다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Robux 의 '통화량'을 어떻게 정의하고 매일 어떻게 집계하겠어요? 무엇을 넣고 뺄지 근거는?",
+      "a": "첫 업무 줄 그대로 — 발행(구매)·소멸(수수료·DevEx)·보류 잔고를 가르는 장부.[1][6]"
+    },
+    {
+      "q": "DevEx 비율을 8.5% 올린 효과를 어떻게 재겠어요? 모든 개발자가 동시에 받았습니다.",
+      "a": "대조군이 없는 정책 — 합성 대조군·전후 시계열·용량 반응(수입 규모별 차이)으로 식별.[6][15]"
+    },
+    {
+      "q": "인도에서 지역 가격으로 값이 절반이 됐습니다. 회사 Robux 매출은 줄었는데 성공인가요?",
+      "a": "구매자 비율 증가·장기 지출·다른 나라 잠식을 같이 보는 맞바꿈.[3][4]"
+    },
+    {
+      "q": "마켓 수수료를 5%p 낮추는 안을 ABM 으로 평가한다면 행동 규칙과 보정 데이터를 무엇으로 하겠어요?",
+      "a": "반사실 모의 업무 줄 — 가격 시험의 군별 전환율로 탄력성을 넣는다.[1][8]"
+    },
+    {
+      "q": "어느 날 순발행이 예측보다 30% 높습니다. 무엇부터 의심하나요?",
+      "a": "환불·지불 거절, 데이터 정의 변화, 이벤트·명절 계절성, 사기.[5][6]"
+    },
+    {
+      "q": "이연 매출과 예약 매출(bookings)의 차이를 재무 임원에게 1분 안에 설명해 보세요.",
+      "a": "Robux 판매는 바로 매출이 아니라 사용 기간(27개월 추정)에 걸쳐 인식된다.[6]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Senior Data Scientist, Monetary Policy", "url": "https://careers.roblox.com/jobs/8240745", "kind": "posting", "note": "그린하우스 원문(영문) — Data Science & Engineering 소개, Robux 통화 정책 업무 8줄·요건 6줄·성향 4줄, 샌머테이오 기본급 $263,670~$322,820, 화·수·목 출근"},
+    {"n": 2, "title": "Our Vision for the Roblox Economy", "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy", "kind": "company", "date": "2023-07-18", "note": "경제 담당 부사장 글 — GDP=연간 예약 매출, 2022년 제작자 수입 6억 2,400만 달러·가상 거래 32억 건, 제작자 중앙값 50 Robux·평균 13,500, 게임 안 지출의 76%가 개발자 쪽(29% 직접·47% 비용)·24% 회사"},
+    {"n": 3, "title": "Roblox Launches Regional Pricing for In-Experience Items", "url": "https://about.roblox.com/newsroom/2025/04/roblox-launches-regional-pricing-for-in-experience-items", "kind": "company", "date": "2025-04-22", "note": "1,000 Robux → 브라질 700·인도 500, 구매자 비율 멕시코 +17%·브라질 +26%·필리핀 +52%(중앙값 +26%), 가격 시험 자격 월 6만 건·수입 중앙값 +4%"},
+    {"n": 4, "title": "Introducing Regional Pricing for Passes (DevForum)", "url": "https://devforum.roblox.com/t/introducing-regional-pricing-for-passes/3621382", "kind": "company", "date": "2025-04-21", "note": "회사 공지 — 구매력·환율·지출 습관으로 가격, 기본가의 30%까지, 여행자 본국 가격·VPN 기본가, 지역별 전환율·ARPU 지표"},
+    {"n": 5, "title": "Roblox Fuels Next Wave of High-Fidelity Games for Over 18 Players, Increases Qualifying DevEx Rate by 42%", "url": "https://about.roblox.com/newsroom/2026/04/roblox-fuels-high-fidelity-games-over-18-players-increases-qualifying-devex-rate-42", "kind": "company", "date": "2026-04-30", "note": "2026-06-08 부터 나이 확인한 미국 18세 이상 지출에 DevEx 42% 상향, 2025년 DevEx 15억 달러+, 2026년 1분기부터 나이 확인 데이터라 이전과 직접 비교 불가 각주"},
+    {"n": 6, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "date": "2026-02-11", "note": "매출 48억 9천만·이연 매출 변화 19억 3천만·예약 매출 67억 9천만 달러, 거의 모든 예약 매출이 가상 화폐 판매, 유료 사용자 평균 수명 27개월, DAU 1억 2,700만·하루 유료 사용자 180만·유료 사용자당 10.36달러, DevEx 15억 310만(전년 9억 2,280만), 2025-09-05 DevEx 8.5% 상향, DevEx 등록 3만 5,500명·최소 3만 Robux, 앱스토어 29%·구글 15%, 지불 거절·환불 약 2.5%"},
+    {"n": 7, "title": "Roblox Creator Docs · Marketplace fees and commissions", "url": "https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions", "kind": "company", "note": "업로드비 80 Robux, 마켓 판매 제작자 30%(게임 안 판매는 게임 소유자 40%), 가격 하한 배수별 누진 몫 30→70%, 한정판 되팔기 50/10/10/30"},
+    {"n": 8, "title": "Roblox Creator Docs · Price optimization", "url": "https://create.roblox.com/docs/production/monetization/price-optimization", "kind": "company", "note": "30일 6만 건, 군마다 다른 가격·전환율 측정, 약 3주, 매출이 늘 때만 적용, 90일마다"},
+    {"n": 9, "title": "Roblox Creator Docs · Subscriptions", "url": "https://create.roblox.com/docs/production/monetization/subscriptions", "kind": "company", "note": "Robux 구독은 제작자가 매달 70%"},
+    {"n": 10, "title": "The Team Behind the Tech: Economy Group", "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group", "kind": "company", "date": "2023-04-04", "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기), 2022년 DevEx 6억 2,400만 달러·8,800명+"},
+    {"n": 11, "title": "Summary of the Creator AMA: Economy with Antoni and Enrico (May 22, 2024)", "url": "https://devforum.roblox.com/t/summary-of-the-creator-ama-economy-with-antoni-and-enrico-may-22-2024/3186525", "kind": "community", "date": "2024-10-08", "note": "이용자가 정리한 질의응답 — 무료 아이템 공급 조절, 가격 하한이 시장 요인에 따라 움직임(회사 답변 부분만 인용)"},
+    {"n": 12, "title": "EVE Online · Monthly Economic Report - November 2026", "url": "https://www.eveonline.com/news/view/monthly-economic-report-november-2026", "kind": "reference", "date": "2026-12-07", "note": "다른 게임 회사의 공개 경제 보고서 — 통화량·발행/소멸·물가 지수 차트와 원자료, 활성 ISK 변화 약 −22조"},
+    {"n": 13, "title": "FRED · Velocity of M2 Money Stock (M2V)", "url": "https://fred.stlouisfed.org/series/M2V", "kind": "reference", "note": "유통 속도 = 명목 GDP ÷ 통화량의 공식 시계열"},
+    {"n": 14, "title": "World Bank · International Comparison Program (ICP)", "url": "https://www.worldbank.org/en/programs/icp", "kind": "reference", "note": "나라별 구매력 평가(PPP)"},
+    {"n": 15, "title": "Abadie, Diamond, Hainmueller · Synthetic Control Methods for Comparative Case Studies (JASA 2010)", "url": "https://doi.org/10.1198/jasa.2009.ap08746", "kind": "reference", "note": "합성 대조군 — 캘리포니아 담배 규제 효과"},
+    {"n": 16, "title": "Hyndman & Athanasopoulos · Forecasting: Principles and Practice (3rd ed)", "url": "https://otexts.com/fpp3/", "kind": "reference", "note": "ARIMA·동적 회귀·VAR·예측 구간"},
+    {"n": 17, "title": "Smets & Wouters · Shocks and Frictions in US Business Cycles: A Bayesian DSGE Approach (AER 2007)", "url": "https://doi.org/10.1257/aer.97.3.586", "kind": "reference", "note": "중앙은행 정책 분석에 널리 쓰인 DSGE 모형"},
+    {"n": 18, "title": "Mesa — Agent-based modeling in Python (문서)", "url": "https://mesa.readthedocs.io/", "kind": "reference", "note": "에이전트 기반 모형 라이브러리"},
+    {"n": 19, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"},
+    {"n": 20, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "date": "2026-11", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"},
+    {"n": 21, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 22, "title": "Roblox Careers · Principal Software Engineer, Creator Analytics", "url": "https://careers.roblox.com/jobs/8310779", "kind": "posting", "note": "같은 회사 데이터 쪽 수석 — 기본급 $345,040~$399,420"},
+    {"n": 23, "title": "Roblox Careers · Principal Software Engineer, Metrics Platform", "url": "https://careers.roblox.com/jobs/8029695", "kind": "posting", "note": "같은 회사 지표 플랫폼 수석 — 기본급 $295,250~$345,040"},
+    {"n": 24, "title": "Roblox Careers · [2027] Software Engineer, Early Career", "url": "https://careers.roblox.com/jobs/8072244", "kind": "posting", "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"},
+    {"n": 25, "title": "Angrist & Pischke · Mostly Harmless Econometrics (Princeton University Press, 2009)", "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics", "kind": "reference", "note": "이중차분·도구변수·회귀 불연속"},
+    {"n": 26, "title": "Roblox hikes developer earnings by 42%, but only if they make games aimed at adults (Tubefilter)", "url": "https://www.tubefilter.com/2026/05/01/roblox-hikes-developer-earnings-by-42-but-only-if-they-make-games-aimed-at-adults/", "kind": "news", "date": "2026-05-01", "note": "DevEx 1 Robux 당 $0.0038 → 대상 게임 $0.005396 계산"}
+  ],
+  "resources": [
+    {"id": "rbx-vision", "title": "Our Vision for the Roblox Economy", "by": "Roblox · 2023", "kind": "doc", "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy", "lang": "en", "free": true, "level": "입문", "why": "회사가 자기 경제를 어떤 숫자(GDP·개발자 몫·중앙값)로 보는지 — '경제 건강' 지표를 정할 때의 출발점."},
+    {"id": "rbx-regional", "title": "Roblox Launches Regional Pricing for In-Experience Items", "by": "Roblox · 2025", "kind": "doc", "url": "https://about.roblox.com/newsroom/2025/04/roblox-launches-regional-pricing-for-in-experience-items", "lang": "en", "free": true, "level": "입문", "why": "PPP 가격 조정 업무 줄의 회사 쪽 원본 — 시험 설계와 결과 지표."},
+    {"id": "rbx-10k", "title": "Roblox Form 10-K (2025 회계연도)", "by": "Roblox · SEC · 2026", "kind": "doc", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "lang": "en", "free": true, "level": "실무", "why": "예약 매출·이연 매출·DevEx 지급·유료 사용자 지표 — 재무 임원과 같은 숫자로 말하려면 읽어 둔다."},
+    {"id": "eve-mer", "title": "EVE Online Monthly Economic Report", "by": "CCP Games", "kind": "doc", "url": "https://www.eveonline.com/news/view/monthly-economic-report-november-2026", "lang": "en", "free": true, "level": "입문", "why": "가상 경제의 통화량·발행/소멸·물가 지수를 매달 공개하는 보기 — 감시판을 어떻게 짤지 본뜰 수 있다."},
+    {"id": "fpp3", "title": "Forecasting: Principles and Practice (3rd ed)", "by": "Rob J Hyndman · George Athanasopoulos · OTexts", "kind": "book", "url": "https://otexts.com/fpp3/", "lang": "en", "free": true, "level": "실무", "why": "통화량·지출 예측과 예측 구간 경보 — 시계열 요건의 기본서."},
+    {"id": "statsmodels-var", "title": "statsmodels · Vector Autoregressions (tsa.vector_ar)", "by": "statsmodels", "kind": "doc", "url": "https://www.statsmodels.org/stable/vector_ar.html", "lang": "en", "free": true, "level": "실무", "why": "요건의 VAR 을 파이썬으로 바로 맞추고 충격 반응을 그려 본다."},
+    {"id": "mixtape", "title": "Causal Inference: The Mixtape", "by": "Scott Cunningham · Yale University Press · 2021", "kind": "book", "url": "https://mixtape.scunning.com/", "lang": "en", "free": true, "level": "실무", "why": "이중차분·합성 대조군을 코드와 함께 — 반사실 모의 업무 줄의 인과추론 쪽."},
+    {"id": "facure-ko", "title": "실무로 통하는 인과추론 with 파이썬", "by": "마테우스 파쿠레 · 한빛미디어 · 2024", "kind": "book", "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0", "lang": "ko", "level": "실무", "why": "한국어로 이중차분·통제집단합성법·이질적 효과까지 — 핀테크 경제학자가 쓴 실무서."},
+    {"id": "mhe", "title": "Mostly Harmless Econometrics", "by": "Joshua Angrist · Jörn-Steffen Pischke · Princeton University Press · 2009", "kind": "book", "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics", "lang": "en", "level": "심화", "why": "계량경제 식별 전략의 표준서 — '정책 질문을 엄밀한 틀로' 요건."},
+    {"id": "gali", "title": "Monetary Policy, Inflation, and the Business Cycle (2nd ed)", "by": "Jordi Galí · Princeton University Press · 2015", "kind": "book", "url": "https://press.princeton.edu/search?keys=Monetary%20Policy%2C%20Inflation%2C%20and%20the%20Business%20Cycle", "lang": "en", "level": "심화", "why": "뉴케인지언 DSGE 와 통화 정책 — 요건의 '구조적 거시 모형'."},
+    {"id": "quantecon", "title": "QuantEcon — Quantitative Economics with Python", "by": "Thomas J. Sargent · John Stachurski", "kind": "course", "url": "https://python.quantecon.org/", "lang": "en", "free": true, "level": "실무", "why": "거시 모형·동적 계획·모의를 파이썬으로 직접 돌리는 무료 강의 노트."},
+    {"id": "mesa-docs", "title": "Mesa: Agent-based modeling in Python", "by": "Project Mesa", "kind": "doc", "url": "https://mesa.readthedocs.io/", "lang": "en", "free": true, "level": "실무", "why": "요건의 에이전트 기반 모의를 파이썬으로 — 사용자·개발자 에이전트로 수수료 변화를 돌려 본다."},
+    {"id": "worldbank-icp", "title": "International Comparison Program (ICP)", "by": "World Bank", "kind": "doc", "url": "https://www.worldbank.org/en/programs/icp", "lang": "en", "free": true, "level": "입문", "why": "나라별 PPP 가 어떻게 계산되는지 — 지역 가격 조정의 바깥 기준."},
+    {"id": "castronova", "title": "Synthetic Worlds: The Business and Culture of Online Games", "by": "Edward Castronova · University of Chicago Press · 2005", "kind": "book", "url": "https://press.uchicago.edu/search-results.html?q=Synthetic%20Worlds%20Castronova", "lang": "en", "level": "입문", "why": "가상 세계 경제를 경제학으로 본 고전 — 발행/소멸·가상 화폐 가치의 감을 잡는다."}
+  ],
+  "study_path": [
+    {"title": "로블록스 경제의 숫자 읽기", "time": "1주", "goal": "Robux 가 들어오고 나가는 길과 회사가 공개한 규모(예약 매출·DevEx·수수료)를 한 장으로 설명할 수 있다.", "task": "회사 글·10-K·수수료 문서에서 숫자를 모아 '1달러가 Robux 가 되어 개발자 달러로 나가기까지' 흐름도와 표를 만든다.", "resources": ["rbx-vision", "rbx-regional", "rbx-10k", "eve-mer"]},
+    {"title": "가상 경제 장부와 지표", "time": "2주", "goal": "거래 기록에서 하루 통화량·순발행·유통 속도·가격 지수를 계산한다.", "task": "가상 사용자 1만 명·개발자 500명·90일 거래 기록을 만들어 SQL(또는 pandas)로 일별 장부와 지표 4개를 내고, 순발행 예측(AR·ETS)과 예측 구간 경보를 붙인다.", "resources": ["fpp3", "statsmodels-var", "castronova"]},
+    {"title": "정책 효과 재기", "time": "3주", "goal": "이중차분·합성 대조군으로 가격 정책 효과를 추정하고 가정을 점검한다.", "task": "가상 20개 나라 중 5개에 지역 가격을 켠 데이터를 만들어, 이중차분과 합성 대조군으로 1인당 지출 효과를 내고 평행 추세·위약 시험을 해 본다.", "resources": ["mixtape", "facure-ko", "mhe"]},
+    {"title": "반사실 모의실험", "time": "3주", "goal": "ABM 으로 수수료·DevEx 비율 변화의 결과 범위를 낸다.", "task": "Mesa 로 사용자(지출 확률이 가격에 반응)·개발자(수입에 따라 가격·참여 결정) 에이전트를 만들고, 3단계에서 얻은 탄력성으로 보정한 뒤 수수료 30%·25%·DevEx +10% 시나리오를 돌려 한 쪽 제안서로 정리한다.", "resources": ["mesa-docs", "quantecon"]},
+    {"title": "거시 구조 모형", "time": "계속", "goal": "DSGE 의 기본 구조를 이해하고 가상 경제에 맞출 곳과 맞지 않는 곳을 말할 수 있다.", "task": "QuantEcon 의 기본 모형을 돌려 보고, '중앙은행 금리' 대신 'DevEx 비율'을 정책 수단으로 둔다면 무엇이 달라지는지 두 쪽 메모를 쓴다.", "resources": ["gali", "quantecon"]}
+  ],
+  "caveat": "이 팀(Monetary Policy) 자체의 발표·글은 찾지 못했습니다. 회사 경제 담당의 공개 글(2023 비전·2025 지역 가격·2026 DevEx 상향), 10-K, 크리에이터 문서로 이 자리가 다루는 숫자를 보였고, 통화량 정의·모형·지표는 공개되지 않아 EVE Online 경제 보고서와 교과서로 '보통 이런 것'을 보였습니다. DevEx 1 Robux 당 0.0038달러는 보도의 계산이고, 회사 공시는 '8.5% 상향'까지만 확인했습니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 26만 3,670 ~ 32만 2,820달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 데이터 쪽 수석 엔지니어 공고(29만 5,250달러~)보다 한 칸 아래, 신입 엔지니어(15만 3천)의 약 1.7~2.1배다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $263,670", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $322,820", "basis": "공고 · 2026년", "note": "같은 범위의 위 끝 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 안내", "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [19]"},
+      {"label": "같은 회사 Metrics Platform 수석", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026년", "peer": true, "note": "지표 플랫폼 수석 엔지니어 [23]"},
+      {"label": "같은 회사 Creator Analytics 수석", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026년", "peer": true, "note": "크리에이터 분석 수석 엔지니어 [22]"},
+      {"label": "같은 회사 신입 소프트웨어 엔지니어(2027)", "value": "연 $153,000", "basis": "공고 · 2026년", "peer": true, "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [24]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [21]. 시니어(Senior)는 수석(Principal)보다 한 단계 아래 직급이라 범위가 낮다 {추론}. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "주식 보상", "detail": "분기마다 새로 주는 방식"},
+      {"name": "생활비 계좌", "detail": "연 1,200달러"},
+      {"name": "휴대폰 지원", "detail": "연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [19]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [19]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [20]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}
