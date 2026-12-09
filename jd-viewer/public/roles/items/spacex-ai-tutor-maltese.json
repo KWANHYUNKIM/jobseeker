@@ -6,7 +6,9 @@
  "jobs": [
   "ats-greenhouse:spacex:8946178002",
   "wanted-398271",
-  "ats-greenhouse:spacex:8946172002"
+  "ats-greenhouse:spacex:8946172002",
+  "wanted-394937",
+  "ats-greenhouse:spacex:8946173002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -88,6 +90,43 @@
    "study": [
     "cldr-plural",
     "uax15",
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate and localize text (UI copy, prompts, responses, and other content) from English into Icelandic, with attention to accuracy, natural phrasing, and cultural fit",
+   "short": "앱 화면 문구·프롬프트·모델 답을 영어에서 아이슬란드어로 옮기되, 아이슬란드 사람이 쓰는 말처럼 다듬는 일.",
+   "why": "음성 모델이 아이슬란드어로 답하려면 아이슬란드어로 된 질문·답 본보기가 있어야 하고, 사람이 쓴 **본보기 답**이 지도 학습(SFT) 데이터가 되는 것이 언어 모델을 다듬는 표준 방법입니다.[28] 아이슬란드어는 다른 회사도 같은 방식으로 다뤘습니다 — OpenAI 는 아이슬란드 정부·Miðeind 와 함께 자원자 40명이 GPT-4 의 아이슬란드어 답 넷 중 가장 나은 것을 골라 고치게 했고, 예시 30만 개로 미세조정한 GPT-3 는 실망스러웠던 반면 이 방식(RLHF)은 예시 100개로도 결과가 났다고 밝혔습니다.[35] 이 자리의 번역·답 쓰기도 같은 종류의 사람 데이터로 보입니다 {추론}. **현지화(localization)** 는 '그 나라에서 처음 만든 것처럼' 옮기는 일입니다.[21]",
+   "actually": {
+    "intro": "앱 문구를 아이슬란드어로 옮길 때 부딪히는 것은 숫자·낱말 꼴·새말입니다.",
+    "items": [
+     "**복수형** — 아이슬란드어는 one·other 두 칸이지만 영어와 다르게 갈린다. 끝자리가 1 이면(11 은 빼고) one 이라 21·31·101 이 단수 꼴이다.[15]",
+     "**격 굴절** — 아이슬란드어는 네 격으로 낱말 꼴이 바뀐다.[36] `\"{name}님에게 보냄\"` 처럼 이름을 문장에 끼우는 문구는 이름의 격을 맞출 수 없어 문장을 다시 짜야 한다 {추론}.",
+     "**새말 쓰기** — 아이슬란드는 외래어를 그대로 들이지 않고 옛 낱말로 새말을 만드는 정책을 쓴다.[36] 컴퓨터는 tölva 다.[35] 영어 기술 용어를 그대로 두지 말고 통용되는 아이슬란드어 낱말을 찾아야 한다 {추론}.",
+     "**자리 표시자·길이** — `{count}`, `%s` 는 그대로 두고, 번역문이 버튼에서 잘리지 않는지 본다 {추론}.",
+     "**프롬프트·답 쓰기** — 모델이 받을 질문과 모범 답을 아이슬란드어로 직접 쓴다.[28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "아이슬란드어 복수형 — 21 은 단수, 11 은 복수",
+     "body": "유니코드 CLDR 이 정한 아이슬란드어 규칙을 옮겼습니다. 정수부 끝자리가 1 이고 11 로 끝나지 않으면 one, 소수부도 같은 규칙을 따릅니다 — 0.1 은 one, 1.2 는 other.[15] 영어식으로 `n == 1` 만 단수로 처리하면 21·101 에서 틀린 꼴이 나옵니다. 출력은 직접 돌린 것.",
+     "lang": "python",
+     "code": "def plural_is(i, t=0):        # CLDR 아이슬란드어 기수 규칙: i=정수부, t=소수부(끝 0 뺀 것)\n    if (t == 0 and i % 10 == 1 and i % 100 != 11) or (t % 10 == 1 and t % 100 != 11):\n        return \"one\"\n    return \"other\"\n\nprint({n: plural_is(n) for n in [0, 1, 2, 11, 21, 31, 101, 111, 121]})\n# {0: 'other', 1: 'one', 2: 'other', 11: 'other', 21: 'one',\n#  31: 'one', 101: 'one', 111: 'other', 121: 'one'}\nprint(plural_is(0, 1), plural_is(1, 2))   # 0.1  1.2\n# one other"
+    }
+   ],
+   "how_far": "용어집·문체 지침이 있으면 따르고, 없으면 만드는 데 의견을 냅니다 {추론}. 개발자 쪽에서 맡을 수 있는 최소선은 **번역문이 화면·코드에서 깨지지 않게** 보는 것 — 복수형 칸, 격이 바뀌는 자리 표시자, þ·ð 같은 글자 인코딩입니다 {추론}.",
+   "refs": [
+    15,
+    21,
+    28,
+    35,
+    36
+   ],
+   "study": [
+    "cldr-plural",
+    "openai-iceland",
     "instructgpt"
    ]
   },
@@ -230,6 +269,21 @@
   },
   {
    "section": "qualification",
+   "quote": "Proficiency in Icelandic at CEFR C1 level or higher",
+   "short": "아이슬란드어 실력이 유럽 언어 기준(CEFR) C1 이상 — 복잡한 글·말을 막힘없이 쓰는 수준.",
+   "why": "CEFR 은 A1~C2 여섯 단계이고, C1 은 길고 어려운 글을 이해하고 함축된 뜻을 알아채며, 표현을 찾느라 머뭇거리지 않고 유창하게 말하는 단계입니다.[12] 판정·번역·녹음 대상이 아이슬란드어이므로 가장 중요한 조건입니다.",
+   "how_far": "어떤 증빙(시험 점수·학력·경력)을 받는지는 공고에 없습니다.[34] 아이슬란드어는 약 39만 명이 쓰는 언어라[36] 사람이 직접 만든 데이터의 값이 큰 쪽입니다 {추론}.",
+   "refs": [
+    12,
+    34,
+    36
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Proficiency in Latvian at CEFR C1 level or higher",
    "short": "라트비아어 실력이 유럽 언어 기준(CEFR) C1 이상 — 복잡한 글·말을 막힘없이 쓰는 수준.",
    "why": "CEFR 은 A1~C2 여섯 단계이고, C1 은 길고 어려운 글을 이해하고 함축된 뜻을 알아채며, 표현을 찾느라 머뭇거리지 않고 유창하게 말하는 단계입니다.[12] 판정·번역·녹음 대상이 라트비아어이므로 가장 중요한 조건입니다.[30]",
@@ -324,6 +378,16 @@
   },
   {
    "section": "preference",
+   "quote": "Native proficiency in Icelandic",
+   "short": "아이슬란드어 원어민이면 더 좋다 — 자연스러움·억양 판정은 원어민 귀가 가장 정확해서.",
+   "why": "녹음 업무가 '억양·리듬·말투'를 담고, 번역 업무가 '자연스러운 표현·문화적 맞춤'을 요구합니다.[34] OpenAI 의 아이슬란드어 작업도 문법과 문화 지식을 가르치는 데 현지 자원자를 썼습니다.[35] 배운 사람은 문법은 맞아도 원어민이 실제로 쓰지 않는 말투를 고르기 쉽습니다 {추론}.",
+   "refs": [
+    34,
+    35
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Native proficiency in Latvian",
    "short": "라트비아어 원어민이면 더 좋다 — 억양·높낮이·자연스러움 판정은 원어민 귀가 가장 정확해서.",
    "why": "녹음 업무가 '억양·리듬·말투'를 담는 것이고 번역 업무가 '자연스러운 표현·문화적 맞춤'을 요구합니다.[30] 라트비아어는 강세가 보통 첫 음절에 오고, 긴 모음·이중모음에 높낮이(음조)가 붙으며 방언마다 그 갈래 수가 다릅니다.[31] 이런 소리 차이는 배워서 익힌 사람보다 원어민이 더 정확히 듣고 판정합니다 {추론}.",
@@ -387,6 +451,21 @@
    "refs": [
     1,
     15
+   ],
+   "study": [
+    "cldr-plural"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Translation or localization work (especially UI, product copy, or conversational text) between English and Icelandic",
+   "short": "영어↔아이슬란드어 번역·현지화 경험, 특히 앱 화면 문구·제품 문구·대화체.",
+   "why": "주요업무 둘째 줄(UI 문구·프롬프트·답 번역)을 바로 할 수 있는 사람입니다.[34] 대화체를 따로 적은 것은 음성 비서의 답이 글보다 말에 가까워야 하기 때문으로 보입니다 {추론}.",
+   "how_far": "앱 문구 번역 경험이 있다면 복수형(21 은 단수)·격 굴절을 자리 표시자와 어떻게 맞췄는지가 차이를 만듭니다(주요업무 아이슬란드어 줄 예시).[15][36] {추론}",
+   "refs": [
+    15,
+    34,
+    36
    ],
    "study": [
     "cldr-plural"
@@ -740,6 +819,30 @@
    "kind": "reference",
    "date": "2026-12-10 조회",
    "note": "lv 기수 규칙 — zero: n%10=0 또는 n%100=11..19, one: n%10=1 이고 n%100≠11, 나머지 other"
+  },
+  {
+   "n": 34,
+   "title": "SpaceX 채용 · AI Tutor, Icelandic - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946173002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "몰타어 튜터와 같은 본문에 언어만 아이슬란드어 — 업무·자격(C1)·우대(원어민·영↔아이슬란드어 번역)·근무 조건"
+  },
+  {
+   "n": 35,
+   "title": "OpenAI · Government of Iceland (Preserving languages for the future)",
+   "url": "https://openai.com/index/government-of-iceland/",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "다른 회사(OpenAI)와 아이슬란드 정부·Miðeind 의 GPT-4 아이슬란드어 작업 — 자원자 40명이 넷 중 가장 나은 답을 골라 고치는 RLHF, GPT-3 미세조정 30만 예시는 실망·RLHF 는 100 예시로 결과, 컴퓨터 = tölva"
+  },
+  {
+   "n": 36,
+   "title": "Wikipedia · Icelandic language",
+   "url": "https://en.wikipedia.org/wiki/Icelandic_language",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "약 39만 명 사용, 네 격의 굴절 문법, 외래어 대신 옛 낱말로 새말을 만드는 언어 정책"
   }
  ],
  "caveat": "이 공고는 2026-11 에 수집한 원문으로 썼고, 2026-12-10 공개 API 에서는 내려가 있었다(원티드 게재본은 같은 내용). SpaceXSI 의 주석 화면·지침·녹음 규격은 공개되지 않아, 같은 회사 Human Data·Voice 모델 공고와 xAI 의 음성 발표, 다른 곳의 공개 자료(몰타 대학 MASRI 말뭉치·LDC 주석 규격·ToBI·CLDR)로 '보통 이런 일'을 보였다. xAI 의 공개 언어 목록은 싣지 않았고 몰타어 언급도 없었다 — 이 공고가 그 언어를 새로 붙이려는 것인지는 공개된 바 없다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 연 환산·원화 막대(1달러 1,375원)는 우리가 계산한 값이다. 예시 문장은 가상이다. 2026-12-10 기준.",
@@ -885,6 +988,17 @@
    "free": true,
    "level": "심화",
    "why": "사람이 쓴 본보기 답과 판정이 어떻게 모델 학습으로 들어가는지의 원전. 번역·판정 업무가 학습의 어디에 쓰이는지 본다."
+  },
+  {
+   "id": "openai-iceland",
+   "title": "Preserving languages for the future — Government of Iceland",
+   "by": "OpenAI",
+   "kind": "doc",
+   "url": "https://openai.com/index/government-of-iceland/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "아이슬란드어 원어민 자원자가 모델 답을 골라 고치는 방식(RLHF)으로 언어 모델을 다듬은 사례. 이 자리의 번역·답 쓰기가 학습 어디에 들어가는지 감을 준다."
   }
  ],
  "study_path": [
