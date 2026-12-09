@@ -1,0 +1,857 @@
+{
+ "id": "roblox-sharing-principal-backend",
+ "company": "Roblox",
+ "role": "Principal Software Engineer, Backend - Sharing",
+ "team": "Sharing — 캡처·공유 링크·Moments 영상 피드의 백엔드",
+ "jobs": [
+  "ats-greenhouse:roblox:8013437"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 이용자가 게임 장면을 **찍고(캡처) · 퍼뜨리고(공유 링크) · 남이 올린 영상을 보고 바로 들어가게(Moments)** 하는 백엔드 전체의 수석 자리입니다. 공고는 수백만 명이 콘텐츠를 담고 공유하고 발견하는 방식을 플랫폼 전체 전략으로 정하라고 적었습니다.[1]",
+  "env": "2025년 7~8월 한 달에 스크린샷 9억 3천만 장·영상 캡처 2억 4천만 개가 만들어졌고[2], 2026년 회사는 Moments 를 앱 첫 화면의 탭으로 옮겨 '영상을 보다 한 번 눌러 바로 플레이'를 성장 수단으로 삼았습니다.[6][7] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "콘텐츠가 **만들어지고 → 검사받고 → 퍼지고 → 다시 게임으로 돌아오는** 길 전체를, 여러 팀을 묶어 몇 년짜리 설계로 끌고 가는 사람."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Drive Strategy & Execution: Own the outcome of complex, business-critical programs spanning several teams, often lasting years.",
+   "short": "캡처·공유·피드처럼 여러 팀에 걸친 몇 년짜리 일의 '결과'를 끝까지 책임진다.",
+   "why": "공유 기능은 한 팀 일이 아닙니다. 게임 엔진 안의 캡처 API(2024-02 스크린샷, 2025-07 영상)[5], 공유 링크 API(2025-10)[3], 업로드·추천 API(2025-11 베타)[4], 첫 화면 Moments 탭(2026-07)[6]이 2년 넘게 차례로 나왔고, 각각 엔진·앱·추천·안전 검사와 맞물립니다. 회사는 이 흐름을 주주서한에서 성장 전략(발견)으로 묶었습니다.[7]",
+   "actually": {
+    "intro": "회사가 공개한 순서로 보면 이런 프로그램입니다.",
+    "items": [
+     "**캡처** — 게임 화면을 찍어 저장·공유. 2024년 2월에 스크린샷 API, 2025년 7월에 짧은 영상 캡처가 나왔다.[5]",
+     "**공유 링크** — 게임 안에서 짧은 링크를 만들어 친구를 특정 장면·이벤트로 바로 들여보낸다(기본 24시간 뒤 만료).[3]",
+     "**업로드·추천** — 찍은 것을 올려 자산 번호를 받고, 같은 추천 기술로 게임 안 피드를 만든다(베타).[4]",
+     "**Moments** — 30초 클립에 음악·설명을 붙여 올리고, 보는 사람이 'Join'으로 그 게임에 들어간다.[2] 2026년 7월부터 앱 첫 화면 탭으로 옮겨 가는 중이다.[6]",
+     "**안전** — 올라가는 콘텐츠는 모두 공개 전에 검사하고, 신고를 받는다.[2][4]"
+    ]
+   },
+   "how_far": "'결과를 책임진다'는 코드를 다 짠다는 뜻이 아니라, 몇 팀의 계획이 하나의 목표(예: 영상→플레이 전환)로 맞물리게 하고 늦어지면 먼저 알아채는 것입니다.[16] 무엇을 만들지는 제품 쪽(Moments 제품 책임자가 API 발표를 직접 했다[3][4])과 같이 정하고, 이 자리는 **기술 경로와 순서**를 맡습니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    16
+   ],
+   "study": [
+    "rbx-moments",
+    "rbx-q2-letter",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Innovate at Scale: Develop and drive a multi-year technical vision for content creation and sharing, anticipating scale, technology, and business evolution.",
+   "short": "콘텐츠가 몇 배로 늘고 사업 방향이 바뀌어도 버틸 '몇 년짜리 기술 그림'을 그린다.",
+   "why": "규모가 빠르게 바뀝니다. 2024년 2월 스크린샷은 누적 5억 장·하루 공유 20만 건이었는데[5], 2025년 여름엔 한 달에만 스크린샷 9억 3천만 장·영상 2억 4천만 개였습니다.[2] 사업도 바뀝니다 — 회사는 Moments 를 '전환율 높은 발견 도구이자 광고 지면'으로 키우겠다고 했고, 글로 게임을 만드는 Build 가 늘리는 새 게임을 알리는 길로도 봅니다.[7]",
+   "actually": {
+    "intro": "몇 년 앞을 보고 정해야 하는 것들입니다. 회사가 내부 설계를 공개하지는 않았습니다.",
+    "items": [
+     "**저장** — 영상·사진 원본과 기기별 변환본을 어디에 얼마나 오래 둘지(만료·삭제 정책 포함) {추론}",
+     "**공개 전 검사** — 업로드가 늘어도 검사가 밀리지 않는 비동기 줄(큐) 구조. 회사는 공개 전 검사를 원칙으로 밝혔다.[2][4]",
+     "**나이·지역 문** — 다른 게임 영상을 올리는 기능은 16세 이상으로 묶겠다고 했고[4], Moments 첫 화면도 16세 이상·일부 국가부터 시작했다.[6][7] 정책이 바뀔 때 코드를 다시 짜지 않게 규칙을 데이터로 빼 둔다 {추론}",
+     "**광고·크리에이터** — 광고 지면이 되면 노출 집계·정산 수준의 정확도가 필요해진다.[7] {추론}",
+     "**게임 밖 공유** — 링크가 앱 밖(메신저·SNS)으로 나가 미리보기·앱 열기로 이어지는 길.[3][17][18][19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "회사 숫자로 초당 부하 어림하기",
+     "body": "회사가 밝힌 한 달(2025-07-24~08-24) 수치[2]를 31일로 나눈 것입니다. '피크 = 평균 × 3'은 어림용 가정이다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "days = 31  # 2025-07-24 ~ 2025-08-24\nfor name, n in [(\"스크린샷\", 930_000_000), (\"영상\", 240_000_000)]:\n    per_day = n / days\n    print(f\"{name}: 하루 {per_day/1e6:.1f}백만, 초당 평균 {per_day/86400:,.0f}건, 피크(평균x3) {per_day/86400*3:,.0f}건\")\n\n# 스크린샷: 하루 30.0백만, 초당 평균 347건, 피크(평균x3) 1,042건\n# 영상: 하루 7.7백만, 초당 평균 90건, 피크(평균x3) 269건"
+    }
+   ],
+   "how_far": "비전 문서는 '멋진 미래'가 아니라 **숫자 가정(규모)·단계별 경로·하지 않을 것**이 적힌 설계 문서입니다.[15] 위처럼 회사가 밝힌 숫자로 초당 부하를 어림하고, 저장 비용·검사 처리량이 언제 벽에 닿는지 말할 수 있으면 출발점입니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    15,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "rbx-moments",
+    "rbx-q2-letter",
+    "system-design-ko",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Elevate Reliability: Lead high-severity incident response across groups; drive durable systemic solutions that improve reliability and velocity.",
+   "short": "여러 조직이 엮인 큰 장애를 지휘하고, 같은 장애가 다시 안 나게 구조를 고친다.",
+   "why": "로블록스는 인기 게임이 몰리면 동시 접속이 순식간에 치솟습니다 — 한 게임이 2,600만 명 가까이, 플랫폼 전체가 4,500만 명까지 갔고, 회사는 이때 게임 서버뿐 아니라 공유 서비스(메모리 저장소·추천 등) 부하도 같이 출렁인다고 했습니다.[8] 공유·피드는 이런 순간에 가장 많이 불리는 쪽입니다 {추론}. 2021년 73시간 장애 때 회사는 원인과 고친 것을 자세한 보고서로 공개했습니다.[10]",
+   "actually": {
+    "intro": "큰 장애를 다루는 일반 절차입니다(구글 SRE 책). 로블록스 내부 절차는 공개되지 않았습니다.",
+    "items": [
+     "**역할 나누기** — 지휘하는 사람·직접 고치는 사람·알리는 사람을 따로 둔다. 지휘자는 손을 대기보다 상황판을 쥔다.[13]",
+     "**먼저 멈추기** — 원인을 찾기 전에 피해부터 줄인다(기능 끄기·되돌리기·부하 버리기).[13][20]",
+     "**과부하 처리** — 처리 못 할 요청은 빨리 거절하고, 재시도가 폭주를 키우지 않게 한다. 회사도 서킷 브레이커·재시도 버리기를 쓴다고 밝혔다.[20][21]",
+     "**탓하지 않는 사후 보고서** — 사람 대신 구조를 보고, 고칠 일마다 담당과 기한을 단다.[14]",
+     "**구조로 고치기** — 공유 서비스 하나가 느려져도 게임 입장까지 막히지 않게 의존을 끊는 것이 '지속되는 해결'이다. {추론}"
+    ]
+   },
+   "how_far": "수석은 새벽에 직접 로그를 파는 사람이라기보다 **여러 팀 장애에서 지휘·판단을 맡고, 끝난 뒤 재발 방지 투자를 밀어붙이는 사람**입니다. 공고 요건에도 '가장 어려운 장애의 마지막 호출 지점'이 따로 있습니다.[1]",
+   "refs": [
+    1,
+    8,
+    10,
+    13,
+    14,
+    20,
+    21
+   ],
+   "study": [
+    "rbx-outage",
+    "sre-book",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect Foundations: Regularly improve shared infrastructure and foundational systems, introducing frameworks that uplift development speed across the organization.",
+   "short": "여러 팀이 같이 쓰는 바닥(업로드·검사·링크·피드 공통 부품)을 다져 모두가 빨리 만들게 한다.",
+   "why": "공유 기능 셋(캡처 업로드·링크·추천 피드)은 겉모양이 달라도 '콘텐츠를 받고 → 검사하고 → 번호를 주고 → 보여 주는' 같은 뼈대를 씁니다.[3][4][5] 회사는 엔지니어링 전반에서 공통 프레임워크로 수천 서비스에 기본 기능을 한꺼번에 붙여 왔습니다(서비스 2,000개 이상).[9]",
+   "flows": [
+    {
+     "caption": "캡처가 피드에 오르기까지 — 공개 API 로 본 단계[2][4][5]",
+     "steps": [
+      "캡처 · 게임 안에서 화면·짧은 영상 찍기",
+      "갤러리 권한 · 사용자 허락을 받아 읽기",
+      "업로드 · 자산 번호 받기(몇 분 걸릴 수 있음)",
+      "공개 전 검사 · 안전 검사 통과해야 공개",
+      "추천 등록 · 공개/비공개·태그를 달아 피드 후보로",
+      "노출·반응 기록 · 본 것·반응을 다시 추천에 되먹임"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "actually": {
+    "items": [
+     "업로드 API 는 사용자 허락 → 목록 읽기 → 올리기 → 자산 번호 순으로 부르게 돼 있다.[4]",
+     "추천 API 는 콘텐츠를 동영상·정지 이미지·상호작용(게임·3D) 세 종류로 받는다 — 종류가 늘어도 같은 틀에 넣으려는 설계다.[4]",
+     "2026년 6월엔 캡처 경로로 남의 콘텐츠를 끼워 넣는 공격을 막으려 **서버 쪽 검증**을 넣었다고 공지했다 — 바닥 부품이 막아야 할 일의 예.[4]",
+     "공통 부품을 바꿀 땐 모든 사용처가 같이 흔들리므로, 단계 배포와 호환성 규칙이 같이 와야 한다.[9] {추론}"
+    ]
+   },
+   "how_far": "새 기능마다 업로드·검사·저장을 따로 짜지 않게 **한 번 만들어 여러 팀이 끼워 쓰는 부품**으로 바꾸는 것이 이 줄의 핵심입니다. 그 부품의 API 를 깨지 않고 키우는 법까지가 수석 몫입니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    9
+   ],
+   "study": [
+    "rbx-content-api",
+    "swe-google-ko",
+    "system-design-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Align Teams: Aligns multiple teams on shared technical direction, producing detailed design docs, phased roadmaps, and planning models that balance short and long-term goals.",
+   "short": "여러 팀을 같은 방향으로 맞춘다 — 설계 문서·단계별 로드맵·계획 모형을 직접 쓴다.",
+   "why": "공유 기능은 엔진(캡처), 앱(첫 화면·공유 시트), 추천, 안전 검사 팀이 같이 움직여야 나옵니다.[2][4][6] 회사가 '현재 게임 것만 올릴 수 있다 → 나중에 다른 게임 것도', '13세 → 16세 이상 문' 처럼 단계로 나눠 공개해 온 것도 단계별 로드맵의 모습입니다.[4]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 배경·목표와 '하지 않을 것'·여러 안과 버린 이유·위험을 적고, 코드 전에 리뷰받는다.[15]",
+     "**단계별 로드맵** — 작은 나라·연령대부터 켜고 넓힌다. Moments 첫 화면도 캐나다·뉴질랜드·싱가포르에서 먼저 시작했다.[6]",
+     "**계획 모형** — '업로드 n배면 저장·검사 비용은?' 같은 숫자 표로 단기(이번 분기 출시)와 장기(구조 교체)를 저울질한다.[8] {추론}",
+     "**합의 기록** — 결정을 문서로 남겨 같은 논쟁을 반복하지 않는다.[16]"
+    ]
+   },
+   "how_far": "읽는 사람이 다른 팀 엔지니어·제품 책임자·임원이라, 같은 결정을 **수준별로 다시 쓸 줄** 알아야 합니다. 면접에서 실제로 쓴 설계 문서 하나를 처음부터 끝까지 설명하라는 질문을 각오합니다. {추론}",
+   "refs": [
+    2,
+    4,
+    6,
+    8,
+    15,
+    16
+   ],
+   "study": [
+    "design-docs",
+    "staff-path",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Cultivate Talent: Shape hiring, closing, and retention of top talent, and lead engineering excellence and quality initiatives across your group while mentoring senior engineers.",
+   "short": "사람을 뽑고 붙잡는 일과 그룹의 품질 기준 세우기, 시니어 엔지니어 멘토링까지 맡는다.",
+   "why": "수석(Principal)은 혼자 잘하는 사람이 아니라 그룹 전체의 기술 수준을 끌어올리는 자리로 정의됩니다 — 공고 머리글도 '기준을 세우고 시니어를 멘토링'을 맡긴다고 적었습니다.[1] 스태프 이상 엔지니어의 일 중 큰 몫이 채용·멘토링이라는 정리도 같습니다.[16]",
+   "actually": {
+    "items": [
+     "**채용** — 면접 문항·평가 기준을 만들고, 최종 후보에게 팀의 기술 과제를 설명해 합류를 설득한다(closing).[1]",
+     "**품질 운동** — 리뷰 기준·테스트 범위·배포 전 점검표 같은 그룹 공통 규칙을 정한다. {추론}",
+     "**멘토링** — 시니어가 다음 단계(스태프)로 가도록 큰 문제를 맡기고 설계 문서를 같이 다듬는다.[16]"
+    ]
+   },
+   "how_far": "매니저처럼 인사 평가를 하지는 않지만, 기술 면에서는 그룹의 기준을 정하는 사람입니다. 지원서에는 '내가 키운 사람·내가 바꾼 팀 규칙'의 구체 사례가 필요합니다. {추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "staff-path",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Technical Foundation: 8+ years of experience building large-scale backend systems in C++, C#, Java, or similar languages.",
+   "short": "큰 백엔드를 C++·C#·Java 류 언어로 8년 넘게 만들어 본 사람이어야 해서.",
+   "why": "로블록스 백엔드 서비스는 C#/.NET 공통 프레임워크 위에서 많이 돌고(서비스 공통 팀 공고 기준)[22], 게임 엔진·캡처 쪽은 C++ 입니다 {추론}. 공고가 '비슷한 언어'를 열어 둔 것은 특정 언어보다 **큰 시스템을 만든 연차**를 본다는 뜻입니다.[1]",
+   "level": {
+    "basic": "언어 하나로 HTTP API·DB 접근·비동기 처리를 막힘없이 짠다",
+    "work": "메모리·스레드·GC 를 이해하고 프로파일러로 느린 곳을 찾는다",
+    "team": "C# 서비스와 C++ 엔진 코드 양쪽을 읽고, 수천 서비스가 쓰는 공통 부품을 바꿔 본 경험"
+   },
+   "how_far": "'8년'은 하한선 표기일 뿐 연차 자체보다 **규모가 큰 서비스를 직접 설계·운영한 이력**이 핵심입니다. 언어는 C#이 아니라도 Java·Go 로 큰 서비스를 만들었다면 같은 범주로 봅니다.[1] {추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "ddia-ko",
+    "system-design-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "System Design Expertise: Deep experience designing distributed systems, scalable APIs, and high-throughput backend services.",
+   "short": "분산 시스템·커지는 API·초당 많은 요청을 받는 서비스를 깊게 설계해 본 사람이어야 해서.",
+   "why": "공유 링크는 만드는 건 한 번, 여는 건 수없이 일어나는 '읽기 많은' 서비스이고, 업로드는 큰 파일과 긴 비동기 처리(검사·변환)가 붙는 '쓰기 무거운' 서비스입니다.[3][4] 둘은 설계가 정반대입니다. {추론}",
+   "actually": {
+    "intro": "공개 API 로 보이는 요구를 설계 질문으로 옮기면 이렇습니다.",
+    "items": [
+     "**짧은 링크** — 짧고 추측 어려운 코드 발급, 만료 시각(기본 24시간), 만료되면 대체 주소로 보내기, 입장 때 넘길 데이터.[3]",
+     "**넘기는 데이터는 믿지 않는다** — 링크에 실은 데이터는 누구나 바꿀 수 있어 보상 같은 값을 싣지 말라는 경고가 개발자 게시판에 나왔다.[3] 서버가 다시 확인해야 한다.",
+     "**미리보기** — 메신저·SNS 가 링크 미리보기를 그리도록 제목·설명·이미지 메타데이터를 준다(공유 링크 API 에 미리보기 제목·설명 칸이 있다).[3][19]",
+     "**앱으로 열기** — 앱이 있으면 앱으로, 없으면 웹으로 — iOS 유니버설 링크·안드로이드 앱 링크 규칙을 따른다.[17][18]",
+     "**업로드는 비동기** — 올리기 요청은 번호만 먼저 주고 검사·변환은 뒤에서 처리한다(업로드에 몇 분 걸릴 수 있다고 적혀 있다).[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "만료·대체 주소가 있는 짧은 링크(최소 모형)",
+     "body": "공유 링크 API 의 규칙(기본 24시간 만료, 만료 시 대체 주소)[3]을 메모리 사전으로 흉내 낸 것입니다. 실제로는 DB·캐시·조회 집계가 붙습니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import secrets, string\n\nALPHABET = string.digits + string.ascii_letters  # 62글자\nlinks = {}\n\ndef create(exp_id, launch_data=\"\", ttl=86400, fallback=None, now=0):\n    code = \"\".join(secrets.choice(ALPHABET) for _ in range(8))\n    links[code] = {\"exp\": exp_id, \"data\": launch_data, \"expires\": now + ttl,\n                   \"fallback\": fallback or f\"join:{exp_id}\"}\n    return code\n\ndef resolve(code, now):\n    link = links.get(code)\n    if link is None:\n        return \"404\"\n    if now > link[\"expires\"]:\n        return link[\"fallback\"]          # 만료 -> 대체 주소\n    return f\"join:{link['exp']}?data={link['data']}\"\n\nt0 = 1_700_000_000\nc = create(\"garden-123\", \"event=halloween\", now=t0)\nprint(len(c), resolve(c, t0 + 60))\nprint(resolve(c, t0 + 86400 + 1))\nprint(resolve(\"nope\", t0))\nprint(\"8글자 코드 가짓수:\", f\"{62**8:,}\")\n\n# 8 join:garden-123?data=event=halloween\n# join:garden-123\n# 404\n# 8글자 코드 가짓수: 218,340,105,584,896"
+    }
+   ],
+   "how_far": "면접에서는 '공유 링크 서비스'나 '짧은 영상 피드'를 화이트보드에서 설계하라는 문제가 나올 만합니다 {추론}. 읽기·쓰기 비율, 캐시, 만료, 남용 막기(링크 대량 발급), 검사 지연까지 숫자를 붙여 말하는 수준이 목표입니다.[23]",
+   "refs": [
+    3,
+    4,
+    17,
+    18,
+    19,
+    23
+   ],
+   "study": [
+    "system-design-ko",
+    "ddia-ko",
+    "rbx-sharelink",
+    "apple-ul",
+    "android-al"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Consumer Scale: Experience working on consumer-facing platforms at scale with millions of users.",
+   "short": "수백만 명이 직접 쓰는 소비자 서비스를 다뤄 본 사람이어야 해서.",
+   "why": "로블록스는 하루 평균 약 1억 3,200만 명이 들어오고[6], 공유는 그중 사람이 직접 누르는 기능이라 느리거나 실패하면 바로 체감됩니다. 이용자 다수가 미성년이라 나이별 문(13세·16세 이상)과 공개 전 검사가 기능의 일부입니다.[2][4][7]",
+   "actually": {
+    "items": [
+     "**몰리는 시간** — 인기 게임 이벤트 때 동시 접속이 몇 배로 뛴다. 회사는 이런 몰림을 AI 수요 예측으로 미리 대비한다고 밝혔다.[8]",
+     "**기기 다양성** — 같은 영상을 휴대폰·PC·콘솔이 보므로 기기별 변환본이 필요하다. {추론}",
+     "**안전과 나이** — 업로드는 '미디어 공유', 추천 피드는 '연속 재생' 항목을 게임 설문에 체크해야 쓸 수 있고, 일부 지역에선 막힐 수 있다.[4]",
+     "**사생활 설정** — 사용자 설정이 공유를 막으면 공유 호출이 실패하므로, 먼저 허용 여부를 묻는 API 가 있다.[5]"
+    ]
+   },
+   "how_far": "'수백만 명'은 하루 사용자 규모의 감각입니다 — 장애 하나가 수십만 명에게 보이는 서비스에서 출시·실험·장애 대응을 해 봤는지를 봅니다. {추론}",
+   "refs": [
+    2,
+    4,
+    5,
+    6,
+    7,
+    8
+   ],
+   "study": [
+    "rbx-moments",
+    "rbx-content-api"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven Leadership: A demonstrated track record of leading large, multi-team initiatives with long-term technical vision and group-level impact.",
+   "short": "여러 팀이 걸린 큰 일을 긴 그림을 갖고 이끈 '실적'이 있어야 해서.",
+   "why": "업무①②⑤(전략·비전·팀 정렬)를 이미 해 본 증거를 보는 줄입니다.[1] 스태프 이상 엔지니어는 보통 이런 실적을 '무엇이 바뀌었나'로 증명합니다.[16]",
+   "how_far": "'이끈 적 있다'로는 부족하고 **몇 팀·몇 달·무엇이 숫자로 바뀌었나**를 말해야 합니다. 예: 세 팀이 쓰는 업로드 경로를 하나로 합쳐 새 기능 출시 기간을 줄였다 같은 형태. {추론}",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "staff-path",
+    "staff-eng-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Operational Excellence: Experience acting as an escalation point for the hardest production or infrastructure incidents, and a history of defining technical investment strategies with senior leadership.",
+   "short": "가장 어려운 장애의 마지막 호출 대상이었고, 임원과 기술 투자 방향을 정해 본 사람이어야 해서.",
+   "why": "업무③(장애 지휘)의 경력판입니다.[1] 회사의 2021년 장애 보고서는 원인을 찾는 데 여러 날이 걸렸고 끝난 뒤 인프라 투자 방향을 바꿨다는 것을 보여 줍니다 — 장애와 투자 결정이 이어지는 예입니다.[10]",
+   "actually": {
+    "items": [
+     "**에스컬레이션 지점** — 온콜이 풀지 못한 장애를 넘겨받아 가설을 세우고 결정한다.[13]",
+     "**투자 전략** — 사후 보고서에 쌓인 원인을 묶어 '어느 구조를 바꾸면 장애·비용이 얼마 줄어드나'를 임원 앞에서 숫자로 제안한다.[14] {추론}"
+    ]
+   },
+   "how_far": "직접 겪은 큰 장애 하나를 '무엇을 봤고 → 무엇을 멈췄고 → 무엇을 구조로 바꿨나' 순서로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    10,
+    13,
+    14
+   ],
+   "study": [
+    "rbx-outage",
+    "sre-book",
+    "sre-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exceptional Communication: The ability to communicate effectively across audiences to enable sound decisions and model inclusive, respectful collaboration.",
+   "short": "엔지니어·제품·임원 누구와도 결정이 나게 말하고, 서로 존중하는 협업의 본보기가 돼야 해서.",
+   "why": "이 자리의 결정은 안전(나이 문·검사), 제품(첫 화면), 사업(광고)과 맞물려 있어 기술만 아는 사람끼리 정할 수 없습니다.[4][6][7] 회사 사명이 '낙관과 예의로 10억 명을 잇는다'인 만큼 협업 태도도 따로 적었습니다.[1]",
+   "how_far": "같은 설계를 엔지니어에게는 구조로, 임원에게는 위험·비용·일정으로 바꿔 말할 수 있으면 됩니다.[15][16] {추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7,
+    15,
+    16
+   ],
+   "study": [
+    "design-docs",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Education: A Bachelor’s degree in Computer Science or a related field, or equivalent practical experience.",
+   "short": "컴퓨터공학(또는 관련) 학사, 아니면 그만한 실무 경험이면 된다.",
+   "why": "학위 대신 '동등한 실무 경험'을 같이 적어, 학위가 없어도 위 요건을 채운 경력이면 지원할 수 있게 열어 두었습니다.[1]",
+   "how_far": "이 연차(8년 이상)에서는 학위보다 경력 이력이 훨씬 크게 읽힙니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    11
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "만든 기능이 실제로 얼마나 퍼지고 게임 입장으로 이어졌는지 숫자로 보는 게 즐거운 사람[7]",
+   "업로드·검사·피드처럼 비동기 처리가 긴 시스템을 설계해 본 사람[4]",
+   "안전·나이 정책을 귀찮은 제약이 아니라 설계 조건으로 받아들이는 사람[2][4]",
+   "여러 팀을 문서와 대화로 한 방향으로 모으는 일에서 보람을 느끼는 사람[1]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "제품 방향(Moments 위치·나이 문)이 분기마다 바뀌어 설계를 자주 고쳐야 한다[4][6][7]",
+   "수석 자리라 손 코딩보다 조율·문서·채용에 쓰는 시간이 크다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "게임 안에서 만든 짧은 공유 링크 서비스를 설계해 보세요. 하루 수천만 번 열린다면요?",
+   "a": "코드 발급·만료·대체 주소·캐시·남용 막기·미리보기까지 숫자를 붙여 말하는 문제.[3][19][23]"
+  },
+  {
+   "q": "링크에 실어 보내는 입장 데이터를 게임이 그대로 믿으면 무엇이 문제인가요?",
+   "a": "누구나 바꿀 수 있는 값 — 서버 확인이 필요하다는 개발자 게시판 지적.[3]"
+  },
+  {
+   "q": "업로드된 영상이 공개 전 검사를 받아야 합니다. 업로드가 10배로 늘면 어디가 먼저 막히나요?",
+   "a": "비동기 줄·검사 처리량·사용자에게 보이는 상태를 나눠 보는 질문.[2][4]"
+  },
+  {
+   "q": "인기 게임 이벤트로 공유가 몰려 피드 서비스가 느려졌습니다. 게임 입장까지 영향이 번지지 않게 하려면?",
+   "a": "부하 버리기·서킷 브레이커·의존 끊기.[8][20][21]"
+  },
+  {
+   "q": "여러 팀이 걸린 큰 일을 이끈 경험을, 무엇이 숫자로 바뀌었는지 중심으로 말해 주세요.",
+   "a": "리더십 요건 그 자체.[1][16]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Backend - Sharing",
+   "url": "https://careers.roblox.com/jobs/8013437",
+   "kind": "posting",
+   "date": "2026-12 확인",
+   "note": "업무·요건·기본급 범위·근무 방식"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Moments: A New Era of User-Generated Discovery",
+   "url": "https://about.roblox.com/newsroom/2025/09/roblox-moments-user-generated-discovery",
+   "kind": "company",
+   "date": "2025-09-05",
+   "note": "제품 부사장 — 30초 영상 캡처·스크린샷 9억 3천만·영상 2억 4천만(2025-07-24~08-24)·공개 전 검사·13세 이상"
+  },
+  {
+   "n": 3,
+   "title": "Introducing the Share Link API (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/introducing-the-share-link-api-deep-link-players-directly-into-the-action/3972678",
+   "kind": "company",
+   "date": "2025-10-02",
+   "note": "Moments 제품 책임자 — 만료(기본 86,400초)·대체 주소·미리보기·입장 데이터. 입장 데이터 보안 경고는 댓글"
+  },
+  {
+   "n": 4,
+   "title": "[Beta] Content Sharing APIs: Upload API and Recommendations API (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/beta-content-sharing-apis-use-upload-api-and-recommendations-api-to-drive-discovery-and-engagement/4065417",
+   "kind": "company",
+   "date": "2025-11-12 · 2026-05·06 갱신",
+   "note": "업로드·추천 API·콘텐츠 세 종류·공개 전 검사·16세 이상 문·2026-06 서버 검증 추가"
+  },
+  {
+   "n": 5,
+   "title": "Captures APIs are now available (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/captures-apis-are-now-available/2838188",
+   "kind": "company",
+   "date": "2024-02-14 · 2025-07·2026-01 갱신",
+   "note": "스크린샷 누적 5억·하루 공유 20만(2024-02)·사생활 설정 확인 API·영상 캡처 2025-07"
+  },
+  {
+   "n": 6,
+   "title": "Moments: More Ways to Discover Your Next Favorite Game on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/07/moments-new-homepage-unlocks-gaming-for-all",
+   "kind": "company",
+   "date": "2026-07-28",
+   "note": "엔지니어링 수석부사장 — 첫 화면 Moments 탭·16세 이상·캐나다·뉴질랜드·싱가포르 먼저·하루 평균 약 1억 3,200만 명"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Q2 2026 Earnings Shareholder Letter",
+   "url": "https://s27.q4cdn.com/984876518/files/doc_financials/2026/q2/Roblox-Q2-2026-Earnings-Shareholder-Letter.pdf",
+   "kind": "company",
+   "date": "2026-07-30",
+   "note": "5~6쪽 'Fueling Discovery with Moments' — 첫 화면 영상·한 번 눌러 플레이·광고 지면·Build 와 함께"
+  },
+  {
+   "n": 8,
+   "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+   "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+   "kind": "company",
+   "date": "2026-12-03",
+   "note": "동시 접속 2,600만(한 게임)·4,500만(전체)·공유 서비스 부하·AI 수요 예측"
+  },
+  {
+   "n": 9,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07",
+   "note": "서비스 2,000개 이상 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애 사후 보고서"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "미국 직무 기준 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Apple Developer · Supporting universal links in your app",
+   "url": "https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Android Developers · About App Links",
+   "url": "https://developer.android.com/training/app-links",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "The Open Graph protocol",
+   "url": "https://ogp.me/",
+   "kind": "reference",
+   "note": "링크 미리보기 메타데이터"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "서킷 브레이커·재시도 버리기 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Careers · Principal Software Engineer, Core Services",
+   "url": "https://careers.roblox.com/jobs/8227778",
+   "kind": "posting",
+   "note": "서비스 공통 C#/.NET·Rust 프레임워크 팀 공고"
+  },
+  {
+   "n": 23,
+   "title": "알렉스 쉬 · 가상 면접 사례로 배우는 대규모 시스템 설계 기초 (인사이트)",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "kind": "reference",
+   "note": "URL 단축기·뉴스 피드 설계 장"
+  }
+ ],
+ "caveat": "Sharing 팀 자체의 엔지니어링 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 제품 발표(Moments·첫 화면)·개발자 게시판의 캡처·공유 링크·업로드·추천 API 공지·주주서한·인프라 글로 이 팀이 맡는 범위와 규모를 보였고, 내부 구조(저장·검사 줄·피드 설계)는 공개되지 않아 일반 공개 문서와 {추론} 으로 표시했습니다. 나이 문은 공지 본문(16세 이상)과 게시판 댓글(13세 이상)이 엇갈려 본문을 따랐습니다. 코드 예시는 파이썬으로 직접 돌린 최소 모형입니다.",
+ "resources": [
+  {
+   "id": "rbx-moments",
+   "title": "Roblox Moments: A New Era of User-Generated Discovery",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/09/roblox-moments-user-generated-discovery",
+   "why": "이 팀이 맡는 제품의 출발점 — 캡처·편집·발견·Join 과 규모 숫자. 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "rbx-q2-letter",
+   "title": "Roblox Q2 2026 Earnings Shareholder Letter",
+   "by": "Roblox · 2026-07",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://s27.q4cdn.com/984876518/files/doc_financials/2026/q2/Roblox-Q2-2026-Earnings-Shareholder-Letter.pdf",
+   "why": "5~6쪽 Moments 절 — 회사가 공유·발견을 왜 성장 전략으로 보는지. '몇 년짜리 비전' 요건의 사업 쪽 근거."
+  },
+  {
+   "id": "rbx-sharelink",
+   "title": "Introducing the Share Link API",
+   "by": "Roblox DevForum · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://devforum.roblox.com/t/introducing-the-share-link-api-deep-link-players-directly-into-the-action/3972678",
+   "why": "공유 링크의 실제 칸(만료·대체 주소·미리보기·입장 데이터)과 개발자들이 지적한 보안 문제. 시스템 설계 요건의 연습 재료."
+  },
+  {
+   "id": "rbx-content-api",
+   "title": "[Beta] Content Sharing APIs: Upload API and Recommendations API",
+   "by": "Roblox DevForum · 2025~2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://devforum.roblox.com/t/beta-content-sharing-apis-use-upload-api-and-recommendations-api-to-drive-discovery-and-engagement/4065417",
+   "why": "업로드→검사→추천 등록→반응 기록 흐름과 나이 문·서버 검증 추가 이력. '공통 바닥' 업무를 이해하는 데 쓴다."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox Newsroom · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "why": "이 회사가 큰 장애를 어떻게 진단하고 보고했는지. 장애 지휘·에스컬레이션 요건을 어떤 깊이로 말해야 하는지 본다."
+  },
+  {
+   "id": "system-design-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "URL 단축기·뉴스 피드·처리율 제한 장이 공유 링크·Moments 피드 설계 면접과 바로 겹친다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·파티셔닝·스트림 처리 — '분산 시스템을 깊게 설계' 요건의 교과서. 업로드 후 비동기 처리 부분을 먼저 읽는다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (Managing Incidents · Postmortem Culture · Handling Overload)",
+   "by": "Google · O'Reilly · 2016 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "장애 지휘 역할 나누기, 탓하지 않는 사후 보고서, 과부하 때 요청 버리기 — 업무③과 운영 요건의 표준 절차."
+  },
+  {
+   "id": "sre-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+   "why": "위 SRE 책의 한국어판. 같은 장을 우리말로 읽는다."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "설계 문서에 무엇을 쓰고(목표·하지 않을 것·대안) 언제 안 쓰는지. '상세 설계 문서' 업무의 짧은 지침."
+  },
+  {
+   "id": "staff-eng-ko",
+   "title": "스태프 엔지니어",
+   "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8",
+   "why": "수석급이 하는 일(방향 정하기·후원·멘토링)과 그 실적을 증명하는 법 — 리더십 요건 셋을 채우는 책."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "여러 팀을 맞추고 긴 프로젝트를 끝까지 끌고 가는 법, 수준을 높이는 법을 장별로. 팀 정렬·인재 업무용."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쉬렉·하이럼 라이트 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.hanbit.co.kr/store/books/look.php?p_code=B1207366943",
+   "why": "여러 팀이 쓰는 공통 부품을 깨지 않고 바꾸는 법(의존성·대규모 변경) — '공통 바닥' 업무와 품질 운동."
+  },
+  {
+   "id": "apple-ul",
+   "title": "Supporting universal links in your app",
+   "by": "Apple Developer",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.apple.com/documentation/xcode/supporting-universal-links-in-your-app",
+   "why": "공유 링크가 앱 밖에서 눌렸을 때 앱으로 열리는 규칙(iOS). 링크 서버가 내줘야 할 파일까지."
+  },
+  {
+   "id": "android-al",
+   "title": "About App Links",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/training/app-links",
+   "why": "같은 일을 안드로이드에서 — 딥 링크와 확인된 앱 링크의 차이."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 만든 것 보기",
+   "time": "1주",
+   "goal": "캡처 → 업로드 → 검사 → 피드 → Join 흐름과 회사가 그걸 왜 키우는지 말로 설명한다.",
+   "resources": [
+    "rbx-moments",
+    "rbx-q2-letter",
+    "rbx-sharelink",
+    "rbx-content-api"
+   ],
+   "task": "공개 API 공지 셋을 읽고 '캡처가 피드에 오르기까지' 단계를 그림 한 장으로 그린 뒤, 단계마다 실패하면 사용자에게 무엇이 보이는지 적어 본다."
+  },
+  {
+   "title": "공유 링크 서비스 설계",
+   "time": "2~3주",
+   "goal": "짧은 링크 발급·만료·대체 주소·미리보기·앱 열기를 숫자를 붙여 설계한다.",
+   "resources": [
+    "system-design-ko",
+    "apple-ul",
+    "android-al"
+   ],
+   "task": "위 예시 코드를 작은 웹 서버(아무 언어)로 옮겨 Redis 캐시·만료·초당 발급 제한을 붙이고, 가상 요청 100만 건으로 캐시 적중률과 지연을 재 본다."
+  },
+  {
+   "title": "업로드와 비동기 처리",
+   "time": "2~4주",
+   "goal": "큰 파일 업로드 → 검사·변환 줄 → 상태 알림을 장애에 강하게 만든다.",
+   "resources": [
+    "ddia-ko",
+    "system-design-ko"
+   ],
+   "task": "가상 '영상' 파일을 받아 큐에 넣고 일꾼 둘이 '검사'(임의로 실패)와 '변환'을 하게 한다. 재시도·중복 처리 막기(멱등성)·밀린 작업 수 지표를 붙인다."
+  },
+  {
+   "title": "장애 지휘와 사후 보고서",
+   "time": "1~2주",
+   "goal": "역할을 나눠 장애를 지휘하고 탓하지 않는 사후 보고서를 쓴다.",
+   "resources": [
+    "sre-book",
+    "sre-ko",
+    "rbx-outage"
+   ],
+   "task": "3단계 시스템에서 검사 일꾼을 일부러 멈춰 줄이 쌓이게 하고, 무엇을 먼저 멈췄는지·구조로 무엇을 바꿀지 사후 보고서 한 장을 쓴다."
+  },
+  {
+   "title": "여러 팀을 움직이는 글",
+   "time": "계속",
+   "goal": "몇 년짜리 비전·설계 문서·단계별 로드맵을 쓰고 수준별로 설명한다.",
+   "resources": [
+    "design-docs",
+    "staff-eng-ko",
+    "staff-path",
+    "swe-google-ko"
+   ],
+   "task": "2~4단계 결과로 '공유 플랫폼 3년 계획' 설계 문서(목표·하지 않을 것·대안·단계·숫자 가정)를 쓰고, 임원용 한 쪽 요약을 따로 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][11] 회사 전체 평균 연봉 공시는 싣지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사 풀이에서 가져옴). 지역·고용 형태에 따라 다르다.[11]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[11]",
+  "note": "주소는 2025 회계연도 10-K 표지[12], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
