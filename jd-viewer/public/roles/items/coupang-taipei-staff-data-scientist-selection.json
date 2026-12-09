@@ -1,0 +1,1165 @@
+{
+ "id": "coupang-taipei-staff-data-scientist-selection",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff Data Scientist (Selection, Taipei)",
+ "team": "Selection 기술 팀 (대만)",
+ "jobs": [
+  "ats-greenhouse:coupang:8273297"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 대만이 파는 **수백만 개 상품의 정보(브랜드·제조사·속성)** 를 LLM·에이전트 자동 흐름으로 뽑고 채우고, 고객이 찾는데 없는 상품을 데이터로 찾아 구색(셀렉션)을 넓히는 자리입니다.[1]",
+  "env": "근무지는 타이베이, 대만 쿠팡은 로켓배송·로켓직구로 커지는 중입니다.[1][9] 본사 ML 플랫폼은 이미 상품 분류를 LLM 하나로 합쳤고 3B~20B 모델·Ray + vLLM 일괄 추론을 씁니다.[2]",
+  "oneline": "모델을 직접 만드는 것보다 **무엇을 믿을지(평가·라벨)와 어디부터 채울지(매출 우선순위)를 정하는** 시니어 데이터 과학자. 정량 전공 + 경력 8년 이상이 문턱입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design the next generation of selection data mining systems that work at scale across extraction, query-based enrichment, dynamic product info from Selection big data sources using agentic and automated workflows.",
+   "short": "상품명·이미지·외부 자료에서 브랜드·제조사·속성을 뽑아 채우는 자동 흐름을 수백만 상품 규모로 설계하는 일.",
+   "why": "'셀렉션'은 쿠팡이 들여와 파는 **상품 구색**입니다. 이 팀은 상품 정보·브랜드·제조사를 AI 와 AI 에이전트로 보강하고, 큰 데이터를 캐서 고객이 원하는 구색을 갖추는 일을 맡는다고 공고가 밝혔습니다.[1] 대만 쿠팡은 익일 배송(로켓배송)과 한국·미국 상품 직구(로켓직구)로 **수백만 개 상품**을 팔기 때문에[1] 사람이 한 건씩 채울 수 없습니다. 본사 ML 플랫폼도 이미 카테고리별 모델 여러 개를 LLM 분류기 하나로 바꿨고, 상품명·설명·리뷰·판매자 정보를 LLM 이 읽게 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**추출(extraction)** — 상품명·상세 설명·이미지 속 글자에서 브랜드·제조사·용량·색 같은 칸을 뽑는다. 쿠팡은 이미지-글 모델로 CLIP·TrOCR(이미지 속 글자 읽기)을 쓴다고 밝혔다.[2]",
+     "**검색으로 보강(query-based enrichment)** — 상품 페이지에 없는 값을 외부 자료(제조사 사이트·검색 결과)에서 찾아 채운다. 아마존 연구는 도구를 쓰는 LLM 으로 상품 정보 **완전성을 78% 올리고 정확도는 1.1% 낮아졌다**고 보고했다(회사 자체 측정).[12]",
+     "**자주 바뀌는 정보(dynamic product info)** — 가격·재고·판매처처럼 시간이 지나면 낡는 값은 한 번 채우고 끝나지 않고 다시 확인하는 주기가 필요하다.{추론}",
+     "**에이전트와 작업 흐름의 구분** — 순서가 정해진 단계(추출 → 검증 → 저장)는 '작업 흐름'으로, 무엇을 찾아볼지 LLM 이 고르는 부분만 '에이전트'로 두는 것이 보통 권하는 방식이다.[19]",
+     "**규모의 비용** — 수백만 건에 큰 모델을 돌리면 비용이 커서, 쿠팡은 3B~20B 크기 모델을 선호하고 일괄 추론에 Ray + vLLM 을 쓴다고 밝혔다.[2]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "상품 정보 보강 흐름 — 보통 이런 모양 [10][11][12]",
+     "steps": [
+      "수집 · 업체·판매자가 올린 상품명·설명·이미지",
+      "추출 · LLM·이미지 모델이 브랜드·제조사·속성 후보를 뽑는다",
+      "보강 · 빈 칸을 외부 자료 검색으로 채운다(에이전트)",
+      "검증 · 다른 모델·규칙으로 후보를 확인하고 확신 점수를 단다",
+      "나누기 · 확신이 낮은 것은 사람 검수로, 높은 것은 바로 반영",
+      "측정 · 표본 검사로 정확도·완전성을 재고 다음 회차 기준을 고친다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "LLM 서빙·파이프라인 인프라는 ML 플랫폼·엔지니어링 팀이 맡고[2][4], 이 자리는 **무엇을 어떤 순서로 뽑고 어떤 값을 믿을지(검증 기준)를 설계**하는 쪽입니다. 최소선은 '추출 → 검증 → 사람 검수로 넘길 기준'까지 그림으로 그리고 각 단계의 정확도를 숫자로 말할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    12,
+    19
+   ],
+   "study": [
+    "coupang-llm",
+    "anthropic-agents",
+    "instacart-parse",
+    "amazon-listings"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You will influence metric definition and will raise the bar on quality, revenue prioritization and opportunity capture.",
+   "short": "'잘 채웠다'를 무엇으로 셀지 정하고, 매출이 큰 빈칸·놓친 상품부터 채우도록 우선순위를 세우는 일.",
+   "why": "상품 정보를 다 채울 수는 없어서 **어디부터 채울지**가 성과를 가릅니다. 공고는 이 자리가 지표 정의에 영향을 주고 품질·매출 우선순위·기회 포착의 기준을 올린다고 적었습니다.[1] 같은 회사 카탈로그 공고들도 정밀도 추적과 정확도·완전성을 핵심 지표로 적었습니다.[3][5]",
+   "actually": {
+    "items": [
+     "**품질 지표** — 칸별 정확도(채운 값 중 맞은 비율)와 완전성(채워야 할 칸 중 채운 비율)을 따로 잰다. 하나만 보면 '아무거나 채워 완전성 올리기'가 생긴다.[3][12]",
+     "**매출 우선순위** — 같은 빈칸이라도 많이 팔리는 상품·많이 검색되는 카테고리부터. 예: 검색 수 × 구매 전환 × 객단가로 줄 세우기.{추론}",
+     "**기회 포착(opportunity capture)** — 고객이 찾는데 쿠팡에 없는 상품·브랜드를 찾아 구색에 넣는 일. 검색했는데 결과가 적었던 검색어가 흔한 출발점이다.{추론}",
+     "**들여올 수 있나** — 후보마다 공급처를 확보할 확률을 곱해, 기대 매출이 큰 것부터 상품 담당자에게 넘긴다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "빠진 상품 후보를 기대 매출로 줄 세우기 (가상 값, 직접 돌린 출력)",
+     "body": "검색 수가 가장 많은 후보가 1등이 아니고, 객단가가 높아도 들여올 확률이 낮으면 뒤로 밀립니다. 숫자는 모두 지어낸 값입니다.",
+     "lang": "python",
+     "code": "cands = [  # (후보, 월 검색 수, 클릭→구매 비율, 객단가 NT$, 들여올 수 있을 확률)\n    (\"A 브랜드 선크림\", 12000, 0.020, 450, 0.9),\n    (\"B 무선 이어폰\",    3000, 0.015, 2800, 0.4),\n    (\"C 고양이 모래\",    8000, 0.030, 380, 0.7),\n]\nrows = [(n, q * cvr * price * p) for n, q, cvr, price, p in cands]\nfor n, v in sorted(rows, key=lambda r: -r[1]):\n    print(f\"{n} 기대 월매출 NT${v:,.0f}\")\n# A 브랜드 선크림 기대 월매출 NT$97,200\n# C 고양이 모래 기대 월매출 NT$63,840\n# B 무선 이어폰 기대 월매출 NT$50,400"
+    }
+   ],
+   "how_far": "목표 숫자와 최종 우선순위는 사업·상품 쪽이 정하고, 이 자리는 **지표의 정의(분모가 무엇인지)와 계산을 만들고 그 지표가 속지 않게 지키는** 것까지 맡습니다. Staff 직급이라 지표를 받아 쓰는 사람이 아니라 제안하는 쪽입니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    12
+   ],
+   "study": [
+    "rules-ml",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set the technical direction for how we evolve existing successful methods and models into scalable, cost-effective systems that can impact the quality of millions of products acquired.",
+   "short": "이미 잘 되는 방법을 버리지 않고, 수백만 상품에 싸게 돌릴 수 있는 시스템으로 키우는 방향을 정하는 일.",
+   "why": "공고는 '이미 성공한 방법과 모델'이 있다고 적었습니다 — 새로 만드는 자리라기보다 **키우는** 자리입니다.[1] 쿠팡 ML 플랫폼은 큰 모델(70B 이상)과 작은 모델(10B 미만)을 견준 끝에 3B~20B 를 선호하게 됐고, 학습·추론 비용을 줄이는 것을 플랫폼의 목표로 적었습니다.[2][7]",
+   "actually": {
+    "items": [
+     "**큰 모델로 라벨, 작은 모델로 운영** — 큰 LLM 이 만든 라벨을 품질 점검 뒤 약지도(weak supervision, 완벽하지 않은 라벨로 학습)로 써서 작은 모델을 가르치는 방식을 쿠팡이 밝혔다.[2]",
+     "**일괄 vs 실시간** — 상품 정보 보강은 대부분 밤새 한꺼번에 돌리는 일괄 추론으로 충분하다. 쿠팡은 일괄·준실시간 GPU 추론이 LLM 예측을 뽑는 가장 흔한 방식이라고 적었다.[2]",
+     "**바뀐 것만 다시** — 상품이 하루 수억 건씩 갱신되므로[5] 매번 전부 다시 돌리지 않고 바뀐 상품만 다시 처리하는 설계가 비용을 가른다.{추론}",
+     "**규칙·작은 모델·LLM 섞기** — 정규식으로 충분한 칸(용량 단위 등)에 LLM 을 쓰지 않는다. 단순한 기본선부터 두라는 것이 실무 원칙이다.[22]"
+    ]
+   },
+   "how_far": "어떤 GPU·서빙 도구를 쓸지는 플랫폼 팀이 정하고[2], 이 자리는 **어떤 모델을 어디에 쓸지·정확도와 비용을 어떻게 맞바꿀지**를 정합니다. 최소선은 방법마다 '건당 비용 · 정확도 · 처리량' 표를 만들어 고를 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    7,
+    22
+   ],
+   "study": [
+    "coupang-llm",
+    "ml-design",
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and develop statistical metrics and experiments to guide our selection strategy.",
+   "short": "어떤 상품·브랜드를 들여올지 판단할 지표와 실험을 통계로 설계하는 일.",
+   "why": "구색 전략은 '이 카테고리를 넓히면 매출이 느나'처럼 원인을 묻는 질문입니다. 상관만 보면 원래 잘 팔리는 카테고리를 넓힌 효과를 착각합니다.[17] 공고는 지표와 실험을 이 자리의 일로 따로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**A/B 실험** — 상품 정보를 보강한 페이지와 아닌 페이지의 전환율을 무작위로 나눠 비교한다.[17]",
+     "**실험 단위 고르기** — 구색은 사용자가 아니라 상품·카테고리 단위로 바뀌어서 단위가 적다. 그때는 이중차분(바꾼 곳과 안 바꾼 곳의 변화 차이)이나 합성 통제를 쓴다.[18]",
+     "**가드레일 지표** — 전환이 올라도 반품·문의가 늘면 실패다. 주 지표와 지켜야 할 지표를 같이 정한다.[17]",
+     "**표본 크기** — 전환율 0.4%p 차이를 보려면 몇 명이 필요한지 미리 계산한다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "상품 정보 보강 전후 전환율 (가상 A/B, 직접 돌린 출력)",
+     "body": "각 2만 명, 전환 600 대 680. 차이는 0.4%p 이고 p 값은 0.023 입니다. 숫자는 지어낸 값입니다.",
+     "lang": "python",
+     "code": "from math import sqrt, erf\nna, xa = 20000, 600   # 기존 상품 페이지\nnb, xb = 20000, 680   # 속성을 채운 상품 페이지\npa, pb = xa/na, xb/nb\np = (xa+xb)/(na+nb)\nz = (pb-pa) / sqrt(p*(1-p)*(1/na+1/nb))\npval = 2*(1-0.5*(1+erf(abs(z)/sqrt(2))))\nprint(f\"A {pa:.2%} · B {pb:.2%} · 차이 {(pb-pa)*100:+.2f}%p · z={z:.2f} · p={pval:.3f}\")\n# A 3.00% · B 3.40% · 차이 +0.40%p · z=2.27 · p=0.023"
+    }
+   ],
+   "how_far": "실험 플랫폼은 엔지니어링 쪽에 있고, 이 자리는 **질문을 실험 설계로 바꾸고, 결과를 신뢰구간과 함께 해석**하는 것까지 맡습니다. 최소선은 두 비율 검정·검정력 계산을 손으로 할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "kohavi-ko",
+    "facure-causal"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct comprehensive research and analysis to inform model development, leveraging multi-modal LLMs and classical statistics/ ML.",
+   "short": "사진과 글을 같이 읽는 LLM과 고전 통계·ML 중 무엇이 맞는지 조사·분석해 모델 방향을 정하는 일.",
+   "why": "상품 정보의 상당 부분은 **이미지 안**에 있습니다(포장 사진의 용량·성분표). 쿠팡은 이미지와 글을 같이 다루는 모델로 CLIP·TrOCR 을 쓰고, 이미지-글 임베딩을 유사 상품 찾기에 쓴다고 밝혔습니다.[2] 공고는 멀티모달 LLM 과 고전 통계·ML 을 같이 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**멀티모달 추출** — 상품 사진과 상품명을 같이 넣어 속성을 뽑는다. 인스타카트는 사진·글을 같이 읽는 LLM 으로 속성을 뽑고 확신 점수로 사람 검수와 나눴다.[11]",
+     "**고전 ML 이 이기는 곳** — 칸이 정해진 분류(카테고리 고르기)나 중복 상품 묶기는 임베딩 + 유사도·군집이 싸고 빠르다.[4]",
+     "**오류 읽기부터** — 모델을 바꾸기 전에 틀린 예를 직접 수십 건 읽고 오류 종류를 나눈다. 평가 안내서가 가장 먼저 권하는 단계다.[14]",
+     "**대만 특유의 조건** — 번체 중국어 상품명과 한국·미국 직구 상품의 원문이 섞인다.[1][9] 언어별로 정확도를 따로 봐야 한다.{추론}"
+    ]
+   },
+   "how_far": "모델을 직접 학습·배포하는 일은 MLE 와 나누고[4], 이 자리는 **어떤 방법이 이 문제에 맞는지 근거를 만드는 조사**까지 맡습니다. 최소선은 같은 표본으로 두세 방법을 견준 표를 내는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    9,
+    11,
+    14
+   ],
+   "study": [
+    "instacart-parse",
+    "hamel-evals",
+    "handson-ml"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with cross-functional teams, including product, engineering, and business, to identify opportunities for enhancing our technology products,",
+   "short": "상품·엔지니어링·사업 팀과 함께 기술 제품을 더 낫게 할 기회를 찾는 일.",
+   "why": "공고는 이 자리를 제품·운영·엔지니어링·사업이 만나는 곳이라고 소개했습니다.[1] 같은 회사 카탈로그 리더 공고들도 한국·대만·미국 등 여러 나라 이해관계자와 일한다고 적었습니다.[5][6]",
+   "actually": {
+    "items": [
+     "**운영 팀의 손이 많이 가는 곳 찾기** — 사람이 매일 고치는 칸·자주 들어오는 문의가 자동화 후보다.{추론}",
+     "**엔지니어링과 경계 정하기** — 모델은 데이터 과학이, 파이프라인 운영은 엔지니어링이 맡는 식으로 넘겨받을 형식을 맞춘다.[3][4]",
+     "**사업 쪽 우선순위 듣기** — 어느 카테고리를 키울지는 사업 계획에서 나온다.{추론}"
+    ]
+   },
+   "how_far": "무엇을 만들지 최종 결정은 제품 쪽이 하고, 이 자리는 **데이터로 기회를 먼저 찾아 제안**합니다. Staff 직급에서 기대하는 것은 다른 팀이 받아들이게 하는 설득입니다.[24] {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    24
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "translating ambiguous business requirements into practical solutions.",
+   "short": "\"브랜드 정보가 엉망이다\" 같은 흐린 요구를 측정 가능한 문제와 해법으로 바꾸는 일.",
+   "why": "사업 쪽 요청은 대개 숫자 없이 옵니다. 문제를 정의하는 데서 ML 프로젝트 성패가 갈린다는 것이 실무 원칙의 첫 줄입니다.[22] 공고는 이 줄을 협업 업무의 결론으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**'엉망'을 숫자로** — 브랜드 칸이 빈 상품 비율, 같은 브랜드가 여러 표기로 갈린 수(예: 영문·번체 표기).{추론}",
+     "**결정 단위 정하기** — 상품마다인지, 브랜드마다인지, 카테고리마다인지.{추론}",
+     "**'데이터로 안 된다'도 답** — 원천에 정보가 없으면 모델이 아니라 업체에서 받는 양식을 바꾸는 것이 해법일 수 있다.{추론}"
+    ]
+   },
+   "how_far": "요구를 내는 쪽은 사업·운영이고, 이 자리는 **문제 정의서(목표 지표·지킬 지표·결정 단위·데이터 출처)를 쓰는 것**까지 맡습니다.{추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "rules-ml",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide analysis for launched solutions to quantify outcomes based on real-world results, identifying areas for improvement and opportunities for future development",
+   "short": "출시한 모델이 실제로 매출·품질을 얼마나 바꿨는지 재고, 다음에 고칠 곳을 찾는 일.",
+   "why": "오프라인 정확도가 좋아도 실제 전환이 안 바뀌면 의미가 없습니다. 같은 회사의 대만 카탈로그 공고도 효과를 검색·전환 숫자로 증명하라고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**출시 뒤 표본 검사** — 정기적으로 무작위 표본을 사람이 검수해 정확도가 떨어지지 않았나 본다.[11]",
+     "**사업 효과** — 보강된 상품의 검색 노출·클릭·전환 변화를 A/B 나 이중차분으로 잰다.[17][18]",
+     "**오류 묶음** — 틀린 것을 카테고리·언어·원천별로 나눠 다음 회차에 고칠 곳을 고른다.[14]",
+     "**비용까지** — 건당 처리 비용과 사람 검수 시간이 얼마나 줄었는지도 성과다.{추론}"
+    ]
+   },
+   "how_far": "대시보드를 만드는 일은 분석가와 나눌 수 있고, 이 자리는 **효과를 원인으로 말할 수 있게 설계하고 다음 투자처를 제안**합니다.{추론}",
+   "refs": [
+    6,
+    11,
+    14,
+    17,
+    18
+   ],
+   "study": [
+    "kohavi-ko",
+    "facure-causal",
+    "storytelling"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Be a cross-organization thought leader on both AI as a technology as well as on the next generation of challenges such as evaluations, inconsistent/ dirty labels.",
+   "short": "AI 평가 방법과 들쑥날쑥한 라벨 문제에서 조직을 넘어 기준을 세우는 사람이 되는 일.",
+   "why": "LLM 이 상품 정보를 만들면 **정답지(라벨)** 가 문제가 됩니다. 검수자끼리 판정이 갈리고, 예전 라벨에 오류가 섞여 있기 때문입니다. 쿠팡은 LLM 라벨이 사람 라벨에 견줄 만하다고 밝히면서도 품질 점검을 거친 뒤에 쓴다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**평가 틀** — 단위 검사(형식) → 사람 검토 → LLM 심사 순으로 쌓는다.[14] LLM 심사는 순서·길이에 치우치므로 사람 판정과 맞춰 본다.[15]",
+     "**검수자 일치도** — 같은 상품을 두 사람이 판정해 카파로 잰다. 일치율이 높아도 카파가 낮으면 기준 문서가 모호하다는 뜻이다.[21]",
+     "**더러운 라벨 찾기** — 모델의 예측 확률로 틀렸을 법한 라벨을 골라 다시 보는 방법(confident learning)이 있다.[16]",
+     "**여러 조직의 공통 기준** — 같은 '브랜드' 칸을 한국·대만 팀이 다르게 판정하지 않도록 지침을 맞춘다.[5][10] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 검수자의 일치율과 카파 (가상 값, 직접 돌린 출력)",
+     "body": "10건 중 8건이 같아 일치율은 80% 이지만, 대부분이 '맞음'이라 우연히 같을 확률이 높아 카파는 0.37 에 그칩니다. scikit-learn 의 cohen_kappa_score 와 같은 식을 손으로 썼습니다.[21]",
+     "lang": "python",
+     "code": "def kappa(a, b):\n    n = len(a); po = sum(x == y for x, y in zip(a, b)) / n\n    pa1, pb1 = sum(a) / n, sum(b) / n\n    pe = pa1 * pb1 + (1 - pa1) * (1 - pb1)\n    return (po - pe) / (1 - pe)\na = [1,1,1,1,1,1,1,1,0,0]\nb = [1,1,1,1,1,1,1,0,1,0]\nagree = sum(x == y for x, y in zip(a, b)) / len(a)\nprint(f\"일치율 {agree:.0%} · 카파 {kappa(a, b):.2f}\")\n# 일치율 80% · 카파 0.37"
+    }
+   ],
+   "how_far": "평가 도구를 만드는 것은 플랫폼 쪽과 나누고, 이 자리는 **무엇을 정답으로 볼지·몇 건을 검수할지·심사를 언제 믿을지**의 기준을 세웁니다. 최소선은 아래 예처럼 일치도와 표본 정확도를 구간과 함께 말하는 것입니다.{추론}",
+   "refs": [
+    2,
+    5,
+    10,
+    14,
+    15,
+    16,
+    21
+   ],
+   "study": [
+    "hamel-evals",
+    "llm-judge-survey",
+    "cleanlab",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's/Master's degree in mathematics/statistics, computer science/engineering, or any other quantitative disciplines, with 8+ years of relevant experience working in industry or academia",
+   "short": "수학·통계·컴퓨터 등 정량 전공 학사/석사에, 업계나 학계에서 관련 경력 8년 이상.",
+   "why": "Staff 는 시니어 실무자 직급이라 방향을 정하는 사람을 뽑습니다.[1] 같은 회사 서울 카탈로그 데이터 과학 공고도 8년 이상을 요구했습니다(석·박사 기준).[3]",
+   "actually": {
+    "items": [
+     "전공은 '정량 분야면 무엇이든'으로 열려 있다 — 물리·경제 출신도 된다.[1]",
+     "학계 경력도 센다 — 연구소에서 NLP·비전을 한 경력이 이 자리와 가깝다.[1]",
+     "8년 안에 '모델을 운영에 올리고 효과를 잰' 경험이 들어 있어야 다음 줄을 채울 수 있다.{추론}"
+    ]
+   },
+   "how_far": "문턱은 경력 연수지만, 면접에서는 **직접 설계한 시스템과 그 숫자**를 묻는 것이 보통입니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep hands-on experience across statistics and ML fundamentals, with a track record of applying them to production systems",
+   "short": "통계·ML 기본기를 손으로 깊이 다뤄 봤고, 그걸 실제 운영 시스템에 올린 기록이 있어야 한다는 뜻.",
+   "why": "이 팀은 이미 성공한 모델을 키우는 자리라[1], 노트북에서만 돈 모델이 아니라 **운영에 올라간 모델**의 경험을 봅니다. 쿠팡 ML 플랫폼은 모델을 학습·배포·모니터링하는 공통 도구를 두고 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**통계 기본** — 신뢰구간·가설검정·회귀·베이즈. 표본 정확도를 구간으로 말하는 것도 여기 든다.[30]",
+     "**ML 기본** — 분류·임베딩·트리 앙상블·과적합·데이터 누수.{추론}",
+     "**운영 경험** — 학습 데이터와 운영 데이터가 달라지는 문제, 모델 갱신 주기, 일괄 추론 파이프라인.[2][7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "표본 200건 검수 결과를 구간으로 말하기 (가상 값, 직접 돌린 출력)",
+     "body": "LLM 이 뽑은 '용량' 속성 200건 중 184건이 맞았다면 정확도는 92% 이지만, 95% 구간은 87.4%~95.0% 입니다(Wilson 구간).[30] 문턱이 95% 라면 '넘었다'고 말할 수 없습니다.",
+     "lang": "python",
+     "code": "from math import sqrt\nn, ok, z = 200, 184, 1.96\np = ok / n\nc = (p + z*z/(2*n)) / (1 + z*z/n)\nh = z * sqrt(p*(1-p)/n + z*z/(4*n*n)) / (1 + z*z/n)\nprint(f\"정확도 {p:.1%} · 95% 구간 {c-h:.1%} ~ {c+h:.1%}\")\n# 정확도 92.0% · 95% 구간 87.4% ~ 95.0%"
+    }
+   ],
+   "how_far": "MLE 처럼 서빙을 짜지 않아도 되지만, **운영에서 정확도가 떨어지는 이유를 찾을 수 있는** 수준이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    7,
+    30
+   ],
+   "study": [
+    "handson-ml",
+    "ml-design"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong critical thinking skills and ability to solve ambiguous problems, with proven experience in designing data science solutions to meet business problems",
+   "short": "답이 정해지지 않은 문제를 스스로 정의하고, 사업 문제에 맞는 데이터 과학 해법을 설계해 본 경험.",
+   "why": "공고는 기존 해법을 키우는 일과 처음부터 만드는 일을 둘 다 적었습니다.[1] 셀렉션 문제는 '무엇을 들여올까'처럼 정답 라벨이 없는 질문이 많습니다.{추론}",
+   "actually": {
+    "items": [
+     "모델 정확도가 아니라 **사업 숫자**(매출·검수 시간)에서 출발한 설계 사례.[22]",
+     "'이건 ML 이 아니라 규칙으로 충분하다'고 판단한 경험도 같은 능력이다.[22]",
+     "가정이 틀렸을 때 어떻게 알아챘는지 — 면접에서 자주 파고드는 부분이다.{추론}"
+    ]
+   },
+   "how_far": "지원서·면접에서 **문제 → 지표 → 방법 → 결과 숫자 → 배운 것** 순서로 사례 두세 개를 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to conduct analysis independently for a business problem through data manipulation, hypothesis formulation, experiment design, and statistical analysis",
+   "short": "데이터를 직접 뽑고 다듬어 가설을 세우고 실험을 설계해 통계로 결론 내는 일을 혼자 할 수 있어야 한다는 뜻.",
+   "why": "Staff 는 분석가에게 맡기지 않고 직접 해 보는 사람을 뜻합니다.[1] 같은 회사 카탈로그 데이터 과학 공고는 Python·SQL·Spark 를 요건으로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**데이터 다루기** — SQL·Spark 로 수백만 상품 표에서 표본을 뽑고 칸별 빈칸 비율을 낸다.[3]",
+     "**가설** — \"브랜드 칸을 채우면 브랜드 검색의 전환이 오른다\"처럼 틀릴 수 있게 적는다.{추론}",
+     "**실험·통계** — 위 업무 넷째 줄의 A/B·이중차분·표본 크기.[17][18][20]"
+    ]
+   },
+   "level": {
+    "basic": "SQL 로 그룹별 비율·조인, Python 으로 표 다루기",
+    "work": "수백만 행에서 층화 표본 뽑기, 두 비율 검정·검정력 계산",
+    "team": "Spark 로 전체 카탈로그를 훑고, 상품 단위 실험(이중차분)을 설계 {추론}"
+   },
+   "how_far": "혼자 데이터 추출부터 결론 보고서까지 한 바퀴를 돌 수 있는 것이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "sql-recipe",
+    "kohavi-ko",
+    "nist-sample"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent written and verbal communication skills to effectively engage with technical and business stakeholders at all levels, including presentation development and deliver",
+   "short": "기술·사업 쪽 누구에게든 글과 말로 설명하고, 발표 자료를 만들어 직접 전달할 수 있어야 한다는 뜻.",
+   "why": "이 자리는 대만·한국 등 여러 조직에 기준을 세우는 '생각의 리더'로 적혀 있어[1] 설득이 일의 절반입니다. 같은 회사 카탈로그 공고들도 여러 나라 이해관계자를 적었습니다.[5][6]",
+   "actually": {
+    "items": [
+     "임원에게는 결론과 숫자 하나, 엔지니어에게는 설계와 실패 사례 — 듣는 사람마다 다르게.[23]",
+     "그림 한 장으로 '전과 후'를 보이는 발표 자료.[23]",
+     "공고와 면접이 영어로 진행되는 자리다.[1] {추론}"
+    ]
+   },
+   "how_far": "최소선은 분석 결과를 한 장짜리 글로 쓰고 10분 발표로 결정을 끌어내는 것입니다.{추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    23
+   ],
+   "study": [
+    "storytelling",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Production LLM/ agentic system experience",
+   "short": "LLM이나 에이전트 시스템을 실제 운영에 올려 본 경험이 있으면 좋다는 뜻.",
+   "why": "업무 첫 줄이 에이전트·자동 흐름으로 상품 정보를 캐는 일이라[1] 바로 이어지는 경험입니다. 쿠팡은 LLM 을 카테고리 분류·속성 추출·라벨 생성에 이미 쓰고 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**운영의 문제** — 같은 입력에 다른 답, 형식이 깨진 출력, 비용·지연. 출력 형식 검사와 재시도가 기본이다.[14]",
+     "**에이전트의 문제** — 도구 호출이 길어지면 비용과 오류가 쌓인다. 필요한 곳에만 쓰라는 것이 흔한 권고다.[19]",
+     "**검증 모델을 따로** — 월마트는 추출 모델과 검증 모델을 나눴다.[10]"
+    ]
+   },
+   "how_far": "시제품 수준이라도 **운영에 올려 오류율·비용을 재 본** 경험이면 강점입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    14,
+    19
+   ],
+   "study": [
+    "anthropic-agents",
+    "ai-eng",
+    "walmart-llm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ability to model ambiguous business and operational problems at the appropriate level of abstraction, with a focus on delivering practical solutions",
+   "short": "흐린 사업·운영 문제를 너무 크지도 작지도 않은 수준으로 모델링해, 쓸 수 있는 해법을 내는 능력.",
+   "why": "자격요건의 '흐린 문제 풀기'를 한 단계 더 요구하는 줄입니다.[1] 적절한 추상화란, 예컨대 모든 상품을 한 모델로 풀지 카테고리마다 나눌지를 고르는 일입니다 — 쿠팡은 카테고리별 모델에서 LLM 하나로 옮겼습니다.[2]",
+   "actually": {
+    "items": [
+     "**너무 세밀하면** — 칸마다 모델을 두면 운영 부담이 커진다.[2]",
+     "**너무 크면** — '카탈로그 품질 점수' 하나로 뭉치면 무엇을 고칠지 안 보인다.{추론}",
+     "**실용** — 먼저 매출 상위 카테고리 몇 개에서 돌려 보고 넓힌다.{추론}"
+    ]
+   },
+   "how_far": "면접에서 '이 문제를 어느 단위로 나누겠나'를 근거와 함께 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to think in systems that scale: pipelines, LLM-embedded workflows, Human In The Loop workflows, hybrid pipelines with context-specific agentic capabilities, etc.",
+   "short": "파이프라인·LLM이 끼인 작업 흐름·사람 검수가 섞인 흐름처럼, 커져도 버티는 시스템으로 생각하는 능력.",
+   "why": "수백만 상품을 다루므로 한 번의 분석이 아니라 **계속 도는 흐름**이 결과물입니다.[1] 다른 회사들의 공개 사례도 대부분 자동 추출 + 확신이 낮은 것만 사람이 보는 섞인 구조입니다.[10][11][13]",
+   "actually": {
+    "items": [
+     "**사람 검수(Human In The Loop)** — 확신 점수 문턱 아래만 사람에게. 문턱을 올리면 정확도는 오르고 사람 일은 는다.[11]",
+     "**속성별 문턱** — 안전 관련 칸은 높게, 색깔 같은 칸은 낮게. 월마트는 속성별로 90~95% 이상 문턱을 뒀다.[10]",
+     "**섞인 흐름** — 정해진 단계는 작업 흐름, 외부 자료 찾기처럼 경우마다 다른 곳만 에이전트로.[19]",
+     "**사람 판정을 다시 학습에** — 검수 결과가 다음 모델의 라벨이 된다.[2][13]"
+    ]
+   },
+   "how_far": "흐름 그림을 그리고 **단계마다 처리량·오류율·사람 시간**을 숫자로 붙일 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    13,
+    19
+   ],
+   "study": [
+    "instacart-parse",
+    "walmart-llm",
+    "ml-design"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced proficiency with machine learning frameworks and tools, including Python, TensorFlow, and PyTorch, and using them in conjunction with LLMs",
+   "short": "Python·TensorFlow·PyTorch를 능숙하게 쓰고, LLM과 엮어 쓸 수 있으면 좋다는 뜻.",
+   "why": "공고가 이 셋을 이름으로 적었습니다.[1] 쿠팡 ML 플랫폼은 오픈소스 LLM(LLaMA·T5·Phi·Polyglot)을 바탕으로 쓰고 Ray·vLLM 으로 일괄 추론을 돌린다고 밝혔습니다.[2]",
+   "actually": {
+    "items": [
+     "**LLM 과 엮기** — LLM 출력을 라벨로 받아 PyTorch 로 작은 분류기를 학습시키는 흐름.[2]",
+     "**임베딩** — 이미지-글 임베딩(CLIP 류)으로 비슷한 상품을 찾는다.[2][4]",
+     "**일괄 추론 도구** — vLLM 같은 추론 엔진으로 처리량을 올린다. 쿠팡은 여러 작업에서 처리량이 크게 늘었다고 적었다(회사 자체 설명).[2]"
+    ]
+   },
+   "level": {
+    "basic": "Python 으로 데이터 다루기, PyTorch 로 분류기 학습",
+    "work": "사전학습 모델 미세조정·임베딩 검색, LLM API 일괄 호출",
+    "team": "LLM 라벨로 작은 모델을 가르치고 일괄 추론 비용을 계산 [2] {추론}"
+   },
+   "how_far": "프레임워크 내부 구현까지는 아니고, **작은 모델을 직접 학습·평가하고 LLM 호출을 일괄로 돌릴 수 있는** 수준이면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "handson-ml",
+    "coupang-llm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A deep understanding of the e-commerce business domain and the ability to apply cutting-edge models into production environments, driving measurable result",
+   "short": "전자상거래 사업을 깊이 알고, 최신 모델을 운영에 올려 숫자로 보이는 성과를 낸 경험이 있으면 좋다는 뜻.",
+   "why": "상품 정보는 검색·추천·광고의 바탕이라[4] 정보가 좋아지면 매출로 이어집니다. 대만 쿠팡은 물류센터를 늘리며 빠르게 크는 중이고[8][9], 수백만 상품을 다룹니다.[1]",
+   "actually": {
+    "items": [
+     "**도메인 감각** — 브랜드 공식 판매와 병행 수입의 차이, 같은 상품의 용량 다른 변형 묶기, 카테고리마다 중요한 속성.[4] {추론}",
+     "**대만 시장** — 로켓직구로 한국 상품이 많이 들어온다.[9] 한국어 원문을 번체 중국어 정보로 맞추는 일이 생긴다.{추론}",
+     "**최신 모델을 운영에** — 아마존도 카테고리별 모델에서 범용 LLM 으로 상품 정보를 점검하는 쪽으로 옮겼다 — 쿠팡과 같은 방향이다.[31][2]",
+     "**측정 가능한 결과** — 정확도가 아니라 전환·매출·검수 시간으로 말한 사례.[6]"
+    ]
+   },
+   "how_far": "전자상거래 경력이 없다면 **카탈로그 데이터를 다뤄 본 경험**(검색·추천·광고)으로 대신 설명할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    31
+   ],
+   "study": [
+    "amazon-listings",
+    "shopify-taxonomy"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "LLM 이 만든 결과를 '얼마나 믿을 수 있나'를 숫자로 따지는 게 즐거운 사람[2][14]",
+   "사진·글이 섞인 지저분한 상품 데이터를 정리해 본 사람[2][11]",
+   "정확도보다 '그래서 매출이 얼마나 늘었나'가 궁금한 사람[1][6]",
+   "커지는 시장에서 구색을 넓히는 일을 데이터로 돕고 싶은 사람[8][9]"
+  ],
+  "hard": [
+   "정답 라벨부터 흔들려서 성과를 깔끔하게 증명하기 어렵다[2][21]",
+   "한국·대만 등 여러 조직과 언어를 넘어 기준을 맞춰야 한다[5][6]",
+   "에이전트 같은 새 기술보다 규칙·작은 모델이 이기는 경우가 많아 욕심을 내려놔야 할 때가 있다[19][22]",
+   "근무지가 타이베이라 이주와 현지 처우를 따로 따져야 한다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "LLM 이 뽑은 브랜드 값 200건 중 184건이 맞았어요. 문턱이 95% 면 넘었다고 할 수 있나요?",
+   "a": "표본 정확도를 구간으로 말하기 — 평가 요건.[30][20]"
+  },
+  {
+   "q": "두 검수자의 일치율이 80% 인데 카파가 0.37 이에요. 무엇을 고치겠어요?",
+   "a": "라벨 품질 — 공고의 '들쑥날쑥한 라벨'.[1][21]"
+  },
+  {
+   "q": "속성 추출에 에이전트를 쓸 곳과 쓰지 않을 곳을 어떻게 나누겠어요?",
+   "a": "작업 흐름과 에이전트의 구분, 비용.[1][19]"
+  },
+  {
+   "q": "브랜드 정보를 채운 효과를 재고 싶은데 상품 단위로만 바꿀 수 있어요. 어떻게 하겠어요?",
+   "a": "단위가 적은 실험·이중차분.[17][18]"
+  },
+  {
+   "q": "채울 빈칸이 수백만 개예요. 어디부터 채우겠어요?",
+   "a": "매출 우선순위·기회 포착 — 업무 둘째 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Data Scientist (Selection) (Taipei)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8273297",
+   "kind": "posting",
+   "date": "2026-11-26",
+   "note": "회사 소개(로켓배송·로켓직구)·역할 개요(Selection 기술 팀, 상품 정보·브랜드·제조사 보강, 데이터 마이닝)·업무·요건·우대·전형. 연봉·복지 칸 없음, 페이지 표기는 '업데이트 2026-11-26'"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "ML 플랫폼 팀. 카테고리별 모델 → LLM 분류기 하나(대부분 카테고리에서 정밀도 향상, 숫자 미공개), 상품명·설명·리뷰·판매자 정보 이해, LLM 라벨을 품질 점검 뒤 약지도로, 이미지-글 모델은 CLIP·TrOCR, 3B~20B 모델 선호, 일괄 추론은 Ray + vLLM"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Coupang Staff Data Scientist, Catalog (Seoul)",
+   "url": "https://builtin.com/job/senior-staff-data-scientist-catalog/6770296",
+   "kind": "posting",
+   "date": "2026-02-25 내려감",
+   "note": "같은 회사 카탈로그 데이터 분석 팀 — 보고에서 예측 모델·실험으로, LLM·ML 로 카탈로그 정리·보강 자동화, 구조화 상품 데이터의 정확도·완전성, 품질 점수·이상 탐지, 수백만 SKU. 내려간 공고(본문은 남아 있음)"
+  },
+  {
+   "n": 4,
+   "title": "Built In · Coupang Staff Machine Learning Engineer — Catalog Engineering",
+   "url": "https://builtin.com/job/staff-machine-learning-engineer-catalog-engineering/8689940",
+   "kind": "posting",
+   "date": "2026-06-15 내려감",
+   "note": "카탈로그가 검색·추천·개인화·광고의 바탕, 분류·속성 추론·정규화·동음이의 가르기·상품 묶기, 중복·유사 상품, 수십억 상품 기록, 임베딩·벡터 유사도·대규모 군집"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Director, Product Management (Catalog)",
+   "url": "https://www.coupang.jobs/kr/jobs/8178960/director-product-management-catalog/",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 다른 풀이에서 읽은 공고 — 수십억 상품·하루 수억 건 갱신, LLM 속성 추출·자동 택소노미 분류, 정밀도 추적, 여러 나라 이해관계자"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Careers · Director, Technical Program Management - Catalog & AI (Taiwan Relocation)",
+   "url": "https://www.coupang.jobs/en/jobs/8094014/director-program-management-catalog-ai-quality-taiwan-relocation/",
+   "kind": "posting",
+   "date": "2026-11-24",
+   "note": "같은 회사 다른 풀이에서 읽은 대만 공고 — 수백만 상품 페이지의 틀린 곳을 LLM 자동 흐름으로 찾고 고치기, 효과를 검색·전환 숫자로"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "같은 회사 다른 풀이에서 읽은 글 — 카탈로그·검색·가격·수요 예측에 ML, 모델 학습 클라우드 비용"
+  },
+  {
+   "n": 8,
+   "title": "The Korea Times · Coupang turns to Taiwan as key hub for global growth",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260919/coupang-turns-to-taiwan-as-key-hub-for-global-growth",
+   "kind": "news",
+   "date": "2026-09-19",
+   "note": "물류센터 4곳·로켓배송·와우 멤버십, 대만 투자"
+  },
+  {
+   "n": 9,
+   "title": "The Korea Times · Coupang accelerates Taiwan expansion as Korean exports gain momentum",
+   "url": "https://www.koreatimes.co.kr/amp/business/companies/20260401/coupang-accelerates-taiwan-expansion-as-korean-exports-gain-momentum",
+   "kind": "news",
+   "date": "2026-04-01",
+   "note": "타오위안 네 번째 물류센터, 2022-10 로켓배송 시작, 한국 상품 수출 통로"
+  },
+  {
+   "n": 10,
+   "title": "Walmart Global Tech · How Walmart uses LLMs to manage its massive product catalogs",
+   "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html",
+   "kind": "reference",
+   "date": "2025-05",
+   "note": "다른 회사 — 추출 모델과 검증 모델을 따로, 속성별 문턱 90~95% 이상, 속성별 판정 지침"
+  },
+  {
+   "n": 11,
+   "title": "Instacart · Scaling Catalog Attribute Extraction with Multi-modal LLMs",
+   "url": "https://company.instacart.com/tech-innovation/scaling-catalog-attribute-extraction-with-multi-modal-llms",
+   "kind": "reference",
+   "date": "2025-08",
+   "note": "다른 회사 — 사진·글을 같이 읽는 추출, 확신 점수로 사람 검수 나누기, 정기 표본 검사"
+  },
+  {
+   "n": 12,
+   "title": "Amazon Science · Using large language models to improve product information in e-commerce catalogs",
+   "url": "https://www.amazon.science/publications/using-large-language-models-to-improve-product-information-in-e-commerce-catalogs",
+   "kind": "reference",
+   "note": "다른 회사 연구 — 도구를 쓰는 LLM 으로 상품 정보 완전성 +78%, 정확도 −1.1%(무작위 표본, 회사 자체 측정)"
+  },
+  {
+   "n": 13,
+   "title": "Shopify Engineering · Beyond classification: How AI agents are evolving Shopify's product taxonomy at scale",
+   "url": "https://shopify.engineering/product-taxonomy-at-scale",
+   "kind": "reference",
+   "date": "2025-10",
+   "note": "다른 회사 — 1만 개 넘는 카테고리, AI 에이전트가 후보를 만들고 AI 심사·사람이 거름"
+  },
+  {
+   "n": 14,
+   "title": "Hamel Husain · Your AI Product Needs Evals",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "kind": "reference",
+   "date": "2024-03-29",
+   "note": "평가 단계(단위 검사 → 사람 검토 → 모델 심사), 오류를 직접 읽고 분류하기"
+  },
+  {
+   "n": 15,
+   "title": "arXiv · A Survey on LLM-as-a-Judge",
+   "url": "https://arxiv.org/abs/2411.15594",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "LLM 심사의 치우침(순서·길이·자기 선호)과 사람 판정에 맞춰 보기"
+  },
+  {
+   "n": 16,
+   "title": "Northcutt · Jiang · Chuang · Confident Learning: Estimating Uncertainty in Dataset Labels (JAIR 70, 2021)",
+   "url": "https://arxiv.org/abs/1911.00068",
+   "kind": "reference",
+   "date": "2021",
+   "note": "모델 예측 확률로 틀린 라벨을 찾는 방법, 구현은 cleanlab"
+  },
+  {
+   "n": 17,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "온라인 대조 실험 — 지표·단위·검정·흔한 함정"
+  },
+  {
+   "n": 18,
+   "title": "Matheus Facure · Causal Inference in Python (O'Reilly 2023)",
+   "url": "https://oreilly.com/library/view/causal-inference-in/9781098140243",
+   "kind": "reference",
+   "note": "이중차분·합성 통제·이질적 효과"
+  },
+  {
+   "n": 19,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12-19",
+   "note": "정해진 순서로 LLM 을 부르는 '작업 흐름'과 LLM 이 다음 할 일을 고르는 '에이전트'의 구분, 단순한 쪽부터"
+  },
+  {
+   "n": 20,
+   "title": "NIST/SEMATECH e-Handbook · Sample sizes required",
+   "url": "https://itl.nist.gov/div898/handbook/prc/section2/prc242.htm",
+   "kind": "reference",
+   "note": "비율을 원하는 오차로 재는 표본 크기"
+  },
+  {
+   "n": 21,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "평가자 간 일치도"
+  },
+  {
+   "n": 22,
+   "title": "Google · Rules of Machine Learning (Martin Zinkevich)",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "단순한 기본선·지표부터"
+  },
+  {
+   "n": 23,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "대만 노동부 · 114년 직종별 임금 조사 결과",
+   "url": "https://www.mol.gov.tw/1607/1632/1633/90814/",
+   "kind": "reference",
+   "note": "같은 회사 타이베이 풀이에서 쓴 값"
+  },
+  {
+   "n": 26,
+   "title": "104職場力 · 主計總處 113年 受僱員工全年總薪資中位數",
+   "url": "https://blog.104.com.tw/?p=219329",
+   "kind": "reference",
+   "note": "같은 회사 타이베이 풀이에서 쓴 값"
+  },
+  {
+   "n": 27,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A) — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "note": "2025년 직원 연간 총보상 중앙값 US$33,831"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · Taipei",
+   "url": "https://www.coupang.jobs/en/locations/taipei/",
+   "kind": "company",
+   "note": "타이베이 사무실 주소(타이베이 101)"
+  },
+  {
+   "n": 29,
+   "title": "Coupang Careers · 為何要加入Coupang？ (대만 페이지)",
+   "url": "https://www.coupang.jobs/tw/why-coupang/",
+   "kind": "company",
+   "note": "대만 복지 항목(날짜 표기 없음)"
+  },
+  {
+   "n": 30,
+   "title": "Wikipedia · Binomial proportion confidence interval (Wilson score interval)",
+   "url": "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval",
+   "kind": "reference",
+   "note": "표본 정확도의 신뢰구간"
+  },
+  {
+   "n": 31,
+   "title": "Amazon Science · Using LLMs to improve Amazon product listings",
+   "url": "https://www.amazon.science/blog/using-llms-to-improve-amazon-product-listings",
+   "kind": "reference",
+   "note": "다른 회사 — 카테고리별 모델 → 범용 LLM 으로 상품 정보 점검"
+  }
+ ],
+ "caveat": "쿠팡 대만 Selection 팀의 모델·지표 구조는 공개되지 않았고 팀 발표 영상도 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고, 쿠팡 ML 플랫폼의 LLM 글(2024)·ML 플랫폼 소개(2023), 같은 회사 카탈로그 공고 넷(둘은 내려감)과 대만 보도입니다. 추출·검증·사람 검수 흐름은 월마트·인스타카트·아마존·쇼피파이의 공개 글로 '보통 이런 것'을 보였고, 코드 예의 숫자는 모두 가상 값입니다. 연봉은 대만 정부 통계라 이 자리 금액이 아니며, 연봉·복지·위치는 같은 회사 타이베이 SCM 풀이의 출처를 다시 썼습니다.",
+ "resources": [
+  {
+   "id": "coupang-llm",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "쿠팡 ML 플랫폼 팀 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "이 회사가 상품 분류·속성 추출·라벨 생성에 LLM 을 어떻게 쓰고 어떤 크기 모델·추론 도구를 고르는지 — 업무 첫·셋째 줄의 회사 쪽 그림. 지원 전에 꼭 읽는다."
+  },
+  {
+   "id": "anthropic-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "작업 흐름과 에이전트를 언제 나누는지 — 업무 첫 줄의 '에이전트·자동 흐름'과 우대 첫 줄."
+  },
+  {
+   "id": "instacart-parse",
+   "title": "Scaling Catalog Attribute Extraction with Multi-modal LLMs",
+   "by": "Instacart · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://company.instacart.com/tech-innovation/scaling-catalog-attribute-extraction-with-multi-modal-llms",
+   "why": "사진과 글을 같이 읽어 속성을 뽑고 확신 점수로 사람 검수와 나누는 법 — 멀티모달 LLM 업무와 사람 검수 우대 줄."
+  },
+  {
+   "id": "walmart-llm",
+   "title": "How Walmart uses LLMs to manage its massive product catalogs",
+   "by": "Walmart Global Tech · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html",
+   "why": "추출·검증 두 모델과 속성별 문턱 — 검증 단계 설계의 가장 가까운 공개 사례."
+  },
+  {
+   "id": "amazon-listings",
+   "title": "Using LLMs to improve Amazon product listings",
+   "by": "Amazon Science",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.amazon.science/blog/using-llms-to-improve-amazon-product-listings",
+   "why": "수억 개 상품 정보를 범용 LLM 으로 점검하게 된 이유 — '규모'와 전자상거래 도메인 감 잡기."
+  },
+  {
+   "id": "shopify-taxonomy",
+   "title": "Shopify Standard Product Taxonomy",
+   "by": "Shopify · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/Shopify/product-taxonomy",
+   "why": "공개된 카테고리·속성·표준 값 사전 — 어떤 칸을 채워야 하는지(완전성의 분모)를 정할 때 뼈대."
+  },
+  {
+   "id": "hamel-evals",
+   "title": "Your AI Product Needs Evals",
+   "by": "Hamel Husain · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hamel.dev/blog/posts/evals/",
+   "why": "단위 검사 → 사람 검토 → 모델 심사로 평가를 쌓는 법 — 업무 마지막 줄의 '평가'."
+  },
+  {
+   "id": "llm-judge-survey",
+   "title": "A Survey on LLM-as-a-Judge",
+   "by": "arXiv · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2411.15594",
+   "why": "LLM 이 채점할 때의 치우침과 사람 판정에 맞추는 법 — 검수를 LLM 에 맡길 때."
+  },
+  {
+   "id": "cleanlab",
+   "title": "Confident Learning: Estimating Uncertainty in Dataset Labels",
+   "by": "Northcutt · Jiang · Chuang · JAIR 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1911.00068",
+   "why": "틀린 라벨을 모델 확률로 찾는 대표 방법 — 업무 마지막 줄의 '들쑥날쑥한 라벨'."
+  },
+  {
+   "id": "ai-eng",
+   "title": "AI Engineering",
+   "by": "Chip Huyen · O'Reilly · 2025",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/ai-engineering/9781098166298/",
+   "why": "기초 모델로 제품을 만드는 전 과정, 특히 평가 장(AI 심사 포함) — 우대 첫 줄과 평가 업무. 한국어판 『AI 엔지니어링』(2025)도 나와 있다."
+  },
+  {
+   "id": "ml-design",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "라벨링·일괄 추론·배포 뒤 모니터링 — 수백만 상품에 모델을 계속 돌리는 시스템을 설계하는 눈."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005426230",
+   "why": "분류·임베딩·신경망을 TensorFlow 로 직접 — 'ML 기본기'와 프레임워크 우대 줄."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 외",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "why": "지표·실험 단위·검정·함정 — 업무 '지표와 실험'·'출시 후 효과'."
+  },
+  {
+   "id": "facure-causal",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/-/9791169212113/",
+   "why": "상품·카테고리 단위라 A/B 가 어려울 때의 이중차분·합성 통제."
+  },
+  {
+   "id": "nist-sample",
+   "title": "Sample sizes required (비율)",
+   "by": "NIST/SEMATECH e-Handbook",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://itl.nist.gov/div898/handbook/prc/section2/prc242.htm",
+   "why": "검수 표본·실험을 몇 건으로 잡아야 원하는 오차로 말할 수 있는지."
+  },
+  {
+   "id": "sql-recipe",
+   "title": "데이터 분석을 위한 SQL 레시피",
+   "by": "가사키 나가토 · 다미야 나오토",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942290",
+   "why": "비율·추이·기간 비교를 SQL 로 — 자격요건 '데이터 다루기'."
+  },
+  {
+   "id": "rules-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "지표부터, 단순한 기본선부터 — 흐린 사업 문제를 데이터 과학 문제로 바꾸는 원칙."
+  },
+  {
+   "id": "storytelling",
+   "title": "Storytelling with Data",
+   "by": "Cole Nussbaumer Knaflic · Wiley",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "why": "결과를 그림 한 장으로 — 소통·발표 요건."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "Staff 직급이 여러 팀을 설득하고 방향을 정하는 방식 — 협업·'생각의 리더' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 사례로 감 잡기",
+   "time": "1주",
+   "goal": "쿠팡이 상품 정보에 LLM 을 어디에 쓰고, 다른 회사들은 추출·검증·사람 검수를 어떻게 나눴는지 설명할 수 있다.",
+   "resources": [
+    "coupang-llm",
+    "amazon-listings",
+    "walmart-llm",
+    "instacart-parse"
+   ],
+   "task": "네 글을 '입력 · 모델 · 검증 방법 · 사람 검수 기준 · 보고한 숫자' 다섯 칸 표로 정리한다."
+  },
+  {
+   "title": "속성 추출 한 바퀴",
+   "time": "2~3주",
+   "goal": "상품명에서 브랜드·용량을 뽑는 규칙 기본선과 LLM 방식을 같은 표본으로 견준다.",
+   "resources": [
+    "shopify-taxonomy",
+    "handson-ml",
+    "anthropic-agents"
+   ],
+   "task": "가상 상품명 300개(한·영·번체 섞기)를 만들고 정답을 직접 단 뒤, 정규식 기본선과 LLM 추출의 칸별 정확도·완전성·건당 비용 표를 낸다."
+  },
+  {
+   "title": "평가와 라벨 품질",
+   "time": "2주",
+   "goal": "검수 표본 크기를 정하고, 정확도를 구간으로, 검수자 일치도를 카파로 말한다.",
+   "resources": [
+    "hamel-evals",
+    "nist-sample",
+    "cleanlab",
+    "llm-judge-survey"
+   ],
+   "task": "2단계 결과에서 표본 100건을 두 번(다른 날) 직접 판정해 카파를 내고, LLM 심사 결과와 사람 판정이 갈린 예를 종류별로 나눈다."
+  },
+  {
+   "title": "효과 재기와 우선순위",
+   "time": "2주",
+   "goal": "보강의 사업 효과를 A/B·이중차분으로 추정하고, 빈칸을 기대 매출로 줄 세운다.",
+   "resources": [
+    "kohavi-ko",
+    "facure-causal",
+    "sql-recipe"
+   ],
+   "task": "가상 카테고리 10개 중 5개에만 보강을 적용한 전환 데이터를 만들어 이중차분으로 효과를 추정하고, 빈칸 후보 목록을 기대 매출 순으로 정렬한 한 장짜리 보고서를 쓴다."
+  },
+  {
+   "title": "시스템으로 키우기 (선택)",
+   "time": "계속",
+   "goal": "사람 검수가 섞인 흐름을 설계하고 문턱에 따른 정확도·사람 시간을 맞바꿀 수 있다.",
+   "resources": [
+    "ml-design",
+    "ai-eng",
+    "rules-ml",
+    "storytelling",
+    "staffeng"
+   ],
+   "task": "확신 점수 문턱을 0.5~0.95 로 바꿔 가며 자동 반영 정확도와 사람 검수 건수 곡선을 그리고, 어느 문턱을 고를지 10분 발표 자료로 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 대만 법인 공시도 없다. 비교할 공개 숫자는 대만 정부 통계뿐 — 전문직 연평균 NT$106.2만, 관리·감독직 NT$131.7만(2024)이고 직군·직급이 섞인 값이다",
+  "rows": [
+   {
+    "label": "대만 전문직 연평균 임금",
+    "value": "NT$106.2만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "모든 업종의 전문직 평균이라 데이터 과학자만의 값이 아니다 [25]"
+   },
+   {
+    "label": "대만 관리·감독직 연평균 임금",
+    "value": "NT$131.7만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "같은 조사의 관리·감독직 평균. Staff 는 관리직이 아니라 시니어 실무자 직급이라 위쪽 참고선으로만 본다 [25] {추론}"
+   },
+   {
+    "label": "대만 출판·영상·정보통신업 연간 총급여 중앙값",
+    "value": "NT$80.7만",
+    "basis": "정부 통계 · 2024년",
+    "peer": true,
+    "note": "행정원 주계총처 피고용인 연간 총급여 중앙값. 업종 전체 직원의 한가운데 값이다 [26]"
+   },
+   {
+    "label": "쿠팡 Inc. 직원 총보상 중앙값 (모회사·전 세계)",
+    "value": "US$33,831",
+    "basis": "공시(위임장) · 2025 회계연도",
+    "peer": true,
+    "note": "CEO 보수 비율 공시의 중앙값 직원이다. 물류 현장 인력이 많은 전 세계 값이라 이 자리 금액과 거리가 멀다 [27]"
+   }
+  ],
+  "how": "공고의 전형 마지막이 처우(Offer) 단계이고 금액은 거기서 정해진다 [1]. 쿠팡 대만 법인의 평균 급여 공시는 없다 — **공시 숫자 없음**. 위 통계는 직군·직급을 섞은 평균·중앙값이라 실제 금액은 처우 단계에서 확인한다 {추론}. 통화가 달라 막대 그래프는 넣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "유연 근무",
+    "detail": "유연 근무 시간 또는 재택"
+   },
+   {
+    "name": "연차",
+    "detail": "입사 첫해부터 유급 연차 15일"
+   },
+   {
+    "name": "의료 보험",
+    "detail": "본인과 직계 가족 의료 보험"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌 참여"
+   },
+   {
+    "name": "휴게 공간·카페테리아",
+    "detail": "쉬는 시간 커피·차·간식"
+   },
+   {
+    "name": "팀·회사 행사",
+    "detail": "사내 행사"
+   },
+   {
+    "name": "열린 문화",
+    "detail": "칸막이·직함 없는 사무실"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 쿠팡 채용 사이트의 대만(번체) 'Why Coupang' 페이지에 적힌 것이다(날짜 표기 없음) [29]. 페이지는 직무·근무지에 따라 복지가 다를 수 있다고 밝혔다 — 처우 때 대만 법인 기준으로 다시 확인한다."
+ },
+ "location": {
+  "name": "쿠팡 타이베이 사무실 (타이베이 101)",
+  "address": "13F, No. 7, Sec. 5, Xinyi Rd., Xinyi Dist., Taipei City, Taiwan (타이베이시 신이구 신이로 5단 7호 13층)",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=13F%2C%20No.%207%2C%20Sec.%205%2C%20Xinyi%20Rd.%2C%20Xinyi%20Dist.%2C%20Taipei%20City",
+  "near": "MRT 타이베이101/세계무역센터역 옆 [28]",
+  "note": "공고 근무지는 'Taipei, Taiwan'이고 [1], 주소는 쿠팡 채용 사이트의 타이베이 근무지 페이지에 적힌 것이다 [28]. 해외 주소라 구글 지도 검색 링크를 달았다."
+ }
+}
