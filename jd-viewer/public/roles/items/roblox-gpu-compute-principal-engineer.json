@@ -1,0 +1,1139 @@
+{
+ "id": "roblox-gpu-compute-principal-engineer",
+ "company": "Roblox",
+ "role": "GPU Compute 수석 소프트웨어 엔지니어",
+ "team": "Infrastructure · Compute 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:7978492"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Roblox 데이터센터와 클라우드에 빠르게 늘어나는 **GPU 서버를 '바로 쓸 수 있는 계산 자원'으로 만드는 층** — 드라이버·펌웨어·CUDA 버전 관리, GPU 고장 감지와 자동 수리, 쿠버네티스에 GPU 를 내놓는 방식 — 의 기술 방향을 정하는 수석 자리입니다.[1]",
+  "env": "회사는 2024년에 데이터센터 두 곳과 클라우드에 GPU 1,000장 넘게 두고 모델을 돌린다고 밝혔고[2], 2026년에는 전 세계 엣지 데이터센터 옆에 H200/B200급 GPU 를 두는 계획을 내놨습니다.[3] Compute 조직은 사설 클라우드와 쿠버네티스 기반 인프라를 키우는 중입니다.[7] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "GPU 를 **사는 사람도, 모델을 만드는 사람도 아닌** 그 사이 — 꽂힌 GPU 가 고장 없이, 최신 드라이버로, 다른 팀이 안심하고 쓰게 만드는 사람. 10년 넘는 인프라 경력과 GPU 운영 '흉터'를 요구합니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Serve as the GPU technical leader for the Compute team, partnering across Kubernetes, Machine Bootstrap, Networking, and Cloud to drive GPU strategy end to end.",
+   "short": "GPU 한 대가 '쓸 수 있는 상태'가 되기까지 걸친 네 팀 사이에서 GPU 방향을 정하는 대표 전문가 역할.",
+   "why": "GPU 서버 한 대가 일하려면 서버를 처음 켜 OS 를 까는 팀(Machine Bootstrap), 쿠버네티스 팀, 네트워크 팀, 클라우드 팀의 일이 다 맞아야 합니다.[1] 회사는 GPU 를 자체 데이터센터와 클라우드 양쪽에 두고 있어서[2] 어느 한 팀만의 문제가 아닙니다. 같은 인프라 그룹의 하드웨어 팀에도 GPU 기술 리드 자리가 따로 있습니다 — 그쪽은 부품·펌웨어 검증, 이 자리는 그 위의 '계산 자원'입니다.[6]",
+   "actually": {
+    "intro": "팀 경계마다 GPU 때문에 생기는 결정입니다. 회사가 내부 분담을 공개하지 않아, 같은 일을 하는 곳의 공개 자료로 보인 예입니다.",
+    "items": [
+     "**부팅 팀과** — OS 이미지에 어떤 드라이버를 미리 넣을지, 아니면 쿠버네티스가 컨테이너로 올릴지(NVIDIA GPU Operator 방식).[14]",
+     "**쿠버네티스 팀과** — GPU 를 한 장 단위로 줄지, 쪼개 줄지(MIG), 새 방식(DRA)으로 갈지.[17][19][20]",
+     "**네트워크 팀과** — 학습용 GPU 끼리만 쓰는 백엔드 망을 따로 둘지, RoCE 로 갈지 InfiniBand 로 갈지.[24][25]",
+     "**클라우드 팀과** — 클라우드 GPU 와 자체 GPU 를 같은 이미지·같은 지표로 다룰지.[2][4] {추론}"
+    ]
+   },
+   "how_far": "직접 모든 것을 만드는 자리가 아닙니다. **각 팀이 따를 GPU 기준을 글로 정하고, 막힌 결정을 대신 내려 주는** 수준이 기대치입니다 — 수석(Principal) 자리라 결과물은 설계 문서와 기술 방향입니다.[1][32] {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    14,
+    17,
+    19,
+    20,
+    24,
+    25,
+    32
+   ],
+   "study": [
+    "staffeng",
+    "gpu-operator-docs",
+    "meta-genai-infra"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the GPU host lifecycle above raw fleet management:\ndriver, firmware, and CUDA stack management, GPU health and telemetry, and remediation of GPU-specific failures (XID errors, ECC, thermal, NVLink and fabric faults).",
+   "short": "GPU 서버의 드라이버·펌웨어·CUDA 버전을 맞추고, GPU 만의 고장(Xid·ECC·과열·NVLink)을 잡아 고치는 일.",
+   "why": "서버 대수 관리(raw fleet management)는 다른 팀이 하고, 이 자리는 그 위의 **GPU 고유의 일**을 맡는다고 공고가 선을 그었습니다.[1] 큰 인프라에서는 작은 고장이 하루에도 여러 번 나는데[5], GPU 는 특히 잦습니다 — Meta 는 H100 16,384장으로 54일 학습하는 동안 예정에 없던 중단이 419번 있었고 약 78%가 하드웨어 쪽(의심 포함)이었다고 보고했습니다.[26]",
+   "actually": {
+    "intro": "NVIDIA 공식 문서가 정한 고장 신호와 처리 방식입니다. Roblox 가 이대로 하는지는 공개되지 않았습니다.",
+    "items": [
+     "**Xid 읽기** — 드라이버가 커널 로그에 남기는 GPU 오류 번호. 13·31 은 주로 앱 잘못, 74 는 NVLink, 79 는 GPU 가 PCIe 버스에서 사라진 것이다.[11]",
+     "**ECC·행 교체** — Ampere 이후 GPU 는 메모리의 나빠진 줄을 예비 줄로 바꾼다(row remapping, 최대 512개). 바꾼 것이 적용되려면 **GPU 리셋**이 필요하다.[12]",
+     "**고장 범위** — Ampere 이후 데이터센터 GPU 는 고칠 수 없는 메모리 오류가 나도 대부분 그 오류를 만난 앱만 죽고 나머지 작업은 계속 돈다(드물게 전체가 멈출 수 있다).[12]",
+     "**교환 기준** — 한 뱅크에 고칠 수 없는 오류 줄이 이미 8개인데 또 나는 것 같은 경우 '행 교체 실패' 표시가 켜지고, 이것이 반품(RMA) 기준이다.[12]",
+     "**드라이버 올리기** — 드라이버는 커널 모듈이라 바꾸려면 내렸다 다시 올려야 하고, 그 노드의 GPU 작업을 먼저 치워야 한다.[15]",
+     "**CUDA 버전 맞추기** — 새 툴킷으로 만든 앱을 옛 드라이버에서 돌리려면 호환 패키지가 필요하다. 그래서 드라이버·CUDA 조합표를 회사 기준으로 정해 둔다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "커널 로그의 Xid 를 '누가 움직일지'로 나누기 (가상 로그, 직접 돌린 출력)",
+     "body": "줄 형식은 NVIDIA 문서의 예를 따랐고[11], 분류표는 문서의 권고를 크게 줄인 것입니다 — 실제로는 Xid 154 의 복구 지시를 먼저 따른다.[11] 출력: `0000:1b:00  Xid  13  -> 앱 문제 의심 - 노드는 그대로, 작업 주인에게 알림` / `0000:3d:00  Xid  63  -> 행 교체 대기 - 작업 비우고 GPU 리셋` / `0000:9a:00  Xid  74  -> NVLink - 상대편 GPU/NVSwitch 도 같이 본다` / `0000:ba:00  Xid  79  -> 버스에서 사라짐 - 노드 격리, 하드웨어 점검`",
+     "lang": "python",
+     "code": "import re\n\nLOG = \"\"\"\\\n[1001.2] NVRM: Xid (PCI:0000:1b:00): 13, pid=4411, Graphics Exception\n[1002.9] NVRM: Xid (PCI:0000:3d:00): 63, Row Remapper: New row marked for remapping\n[1003.1] NVRM: Xid (PCI:0000:9a:00): 74, NVLink: fatal error detected on link 3\n[1004.7] NVRM: Xid (PCI:0000:ba:00): 79, GPU has fallen off the bus.\n\"\"\"\n\nACTION = {\n    13: \"앱 문제 의심 - 노드는 그대로, 작업 주인에게 알림\",\n    31: \"앱 문제 의심 - 노드는 그대로, 작업 주인에게 알림\",\n    48: \"메모리 고칠 수 없는 오류 - 작업 비우고 GPU 리셋\",\n    63: \"행 교체 대기 - 작업 비우고 GPU 리셋\",\n    64: \"행 교체 대기 - 작업 비우고 GPU 리셋\",\n    74: \"NVLink - 상대편 GPU/NVSwitch 도 같이 본다\",\n    79: \"버스에서 사라짐 - 노드 격리, 하드웨어 점검\",\n}\n\npat = re.compile(r\"Xid \\(PCI:([0-9a-f:]+)\\): (\\d+),\")\nfor line in LOG.splitlines():\n    m = pat.search(line)\n    if m:\n        bus, xid = m.group(1), int(m.group(2))\n        print(f\"{bus}  Xid {xid:>3}  -> {ACTION.get(xid, '모름 - 사람에게')}\")"
+    }
+   ],
+   "how_far": "부품을 직접 검증하고 제조사와 싸우는 일은 하드웨어 팀 몫입니다.[6] 이 자리는 **드라이버·펌웨어·CUDA 조합을 회사 표준으로 정하고, 수천 대에 안전하게 굴리고, 고장 신호를 자동 처리로 잇는** 수준입니다.[1] Xid 번호를 외우는 것보다 '이 신호면 앱 탓인가 노드 탓인가'를 가르는 기준을 세울 줄 알아야 합니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    11,
+    12,
+    15,
+    16,
+    26
+   ],
+   "study": [
+    "nvidia-xid",
+    "nvidia-mem-errors",
+    "gpu-operator-docs",
+    "cuda-compat"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect how GPU capacity is exposed to compute platforms, including scheduling, isolation, and integration with Kubernetes for GPU and AI workloads.",
+   "short": "GPU 를 어떤 단위로 나눠 어떤 작업에 붙일지 — 쿠버네티스에서 GPU 를 '주문 가능한 물건'으로 만드는 설계.",
+   "why": "회사는 300개 넘는 추론 파이프라인을 돌리며 서비스마다 GPU·CPU 조합을 고르는 데 시간을 많이 쓴다고 밝혔고[4], ML 플랫폼 팀은 '부족하고 섞인 GPU 를 놀리지 않는 관리'를 따로 뽑고 있습니다.[8] 그 위층이 GPU 를 잘 나누려면 아래층이 GPU 를 어떻게 내놓을지부터 정해야 합니다.",
+   "actually": {
+    "intro": "쿠버네티스에서 GPU 를 내놓는 공개된 방식들입니다.",
+    "items": [
+     "**장치 플러그인** — 노드가 `nvidia.com/gpu` 같은 이름으로 GPU 개수를 알리고, 파드는 정수 개로 받는다. 나눠 쓸 수 없다.[17][18]",
+     "**MIG 로 쪼개기** — 한 장의 GPU 를 메모리·연산이 격리된 여러 조각으로 나눠 작은 추론 여러 개를 싣는다.[20]",
+     "**DRA(동적 자원 할당)** — 'H100 이고 메모리 80GB 이상' 같은 조건으로 장치를 요청하는 새 방식. 쿠버네티스 문서는 v1.35 부터 정식 기능이라고 적었다.[19]",
+     "**격리** — 한 GPU 를 여러 팀이 나눠 쓰면 다른 작업의 메모리 오류·성능 간섭이 문제다. Ampere 이후 메모리 오류는 대부분 그 앱에서 멈춘다.[12][20]",
+     "**토폴로지 맞추기** — 여러 장을 쓰는 학습은 같은 NVLink 묶음·같은 랙에 붙여야 빠르다. Meta 는 학습 스케줄러에 망 구조를 알게 했다.[25]"
+    ]
+   },
+   "how_far": "할당량·우선순위 같은 정책은 위층 플랫폼(ML 플랫폼 등)이 정합니다.[8] 이 자리는 **그 정책이 올라탈 수 있게 GPU 를 정확한 단위·속성·격리 수준으로 내놓는** 부분이 몫입니다. {추론}",
+   "refs": [
+    4,
+    8,
+    12,
+    17,
+    18,
+    19,
+    20,
+    25
+   ],
+   "study": [
+    "k8s-gpu-docs",
+    "k8s-dra",
+    "mig-guide",
+    "k8s-in-action-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive GPU reliability and performance at fleet scale, defining the detection, diagnosis, and automated repair of unhealthy accelerators before they impact production.",
+   "short": "아픈 GPU 를 작업이 망가지기 전에 찾아 빼고, 진단하고, 고쳐 돌려보내는 과정을 자동으로 만드는 일.",
+   "why": "회사는 큰 인프라에서 작은 고장은 하루에도 여러 번 난다고 했고, 서버를 지우고 다시 설치해 재배치하는 일을 이미 해 왔습니다.[5] GPU 는 수가 늘수록 고장이 '사건'이 아니라 '날씨'가 됩니다 — 아래 계산처럼 1,024장짜리 작업이면 이틀에 한 번꼴로 중단을 맞습니다.[26] ByteDance 도 1만 장 넘는 학습에서 큰 규모에서만 나타나는 안정성 문제를 깊은 관측으로 잡았다고 썼습니다.[27]",
+   "flows": [
+    {
+     "caption": "GPU 노드 자동 수리의 보통 흐름 — 공개 문서로 맞춘 것{추론}[11][13][28][29]",
+     "steps": [
+      "감지 · Xid·ECC·온도·NVLink 지표가 문턱을 넘는다",
+      "격리 · 노드에 새 작업이 안 오게 막는다(cordon)",
+      "비우기 · 돌던 작업을 옮기거나 끝나길 기다린다(drain)",
+      "진단 · DCGM 진단 레벨 2~3, nccl-tests",
+      "처방 · GPU 리셋 / 재부팅 / 재설치 / 하드웨어 티켓",
+      "복귀 · 짧은 진단을 다시 통과하면 돌려보낸다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**진단의 단계** — NVIDIA DCGM 진단은 레벨 1을 작업 전 준비 확인, 레벨 2를 실패 뒤 점검, 레벨 3·4를 관리자의 사후 정밀 검사로 쓰라고 권한다.[13]",
+     "**노드 상태 알리기** — 쿠버네티스 node-problem-detector 처럼 커널 로그를 읽어 노드 상태·사건으로 올리면 스케줄러가 피해 간다.[28]",
+     "**다중 GPU 점검** — 여러 장끼리 통신이 느린지 nccl-tests 로 대역폭을 재고, 멈추면 NCCL 디버그 로그로 좁힌다.[22][23]",
+     "**자동화의 끝** — Cloudflare 는 고장 서버를 진단·재설치·복귀시키는 일을 사람 없이 돌리는 시스템을 공개했다(Roblox 자료 아님).[38]",
+     "**성능도 건강이다** — 죽지는 않았지만 느린 GPU(과열로 클럭이 떨어진 것 등)가 학습 전체를 끈다. 같은 인프라 그룹 하드웨어 공고도 과열 감속·HBM·PCIe 대역폭 지표를 따로 본다.[6][27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GPU 가 많아지면 고장은 '언제나'가 된다 (직접 돌린 출력)",
+     "body": "Llama 3 보고서의 숫자(16,384장, 54일, 419번)[26]를 GPU 한 장의 하루 고장률로 나눠, 작업 크기별로 몇 시간마다 중단을 맞는지 본 것입니다. 출력: `클러스터 전체 하루 중단: 7.76번` / `GPU 8장 작업: 평균 6,334.6시간마다 한 번` / `GPU 256장: 198.0시간` / `GPU 1024장: 49.5시간` / `GPU 4096장: 12.4시간`. 중단이 장수에 비례한다고 둔 단순 계산입니다.{추론}",
+     "lang": "python",
+     "code": "per_day = 419 / 54\nper_gpu_day = per_day / 16384\nprint(f\"클러스터 전체 하루 중단: {per_day:.2f}번\")\nfor gpus in (8, 256, 1024, 4096):\n    rate = per_gpu_day * gpus\n    print(f\"GPU {gpus:>5}장 작업: 하루 {rate:.3f}번, 평균 {24 / rate:,.1f}시간마다 한 번\")"
+    }
+   ],
+   "how_far": "모든 고장을 막는 것이 목표가 아닙니다. **'얼마나 빨리 찾아 빼고 돌려보내나'를 숫자(찾는 데 걸린 시간, 수리 중인 GPU 비율, 작업 중단 횟수)로 정하고 줄이는** 것이 이 줄의 일입니다. {추론}",
+   "refs": [
+    5,
+    6,
+    11,
+    13,
+    22,
+    23,
+    26,
+    27,
+    28,
+    29,
+    38
+   ],
+   "study": [
+    "dcgm-diag",
+    "llama3-paper",
+    "megascale",
+    "nccl-trouble"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Evaluate and onboard new GPU and AI accelerator platforms, networking topologies (NVLink, InfiniBand, RoCE), and multi-node training and inference patterns.",
+   "short": "새 GPU 세대·가속기와 GPU 끼리 잇는 망을 시험해 보고, 회사 표준으로 들일지 정하는 일.",
+   "why": "회사는 엣지 데이터센터 옆에 H200/B200급 GPU 를 두고 2K·60Hz 영상 모델을 돌리는 계획을 밝혔습니다.[3] 같은 인프라 그룹 하드웨어 공고는 HGX/MGX 플랫폼·NVLink·PCIe 5/6세대·수랭을 다룹니다.[6] 새 세대가 들어올 때마다 '우리 작업에서 실제로 얼마나 나은가'를 정해야 합니다.",
+   "actually": {
+    "items": [
+     "**한 서버 안(NVLink·NVSwitch)** — NVSwitch 가 있는 서버는 Fabric Manager 라는 별도 서비스가 GPU 사이 길을 설정해야 다중 GPU 작업이 돈다.[21]",
+     "**서버 사이(InfiniBand 대 RoCE)** — Meta 는 H100 24,576장짜리 클러스터를 RoCE 와 InfiniBand 로 하나씩 지어 둘 다 큰 학습에 병목 없이 썼다고 밝혔다.[24]",
+     "**RoCE 의 손맛** — Meta 는 학습 전용 백엔드 망을 따로 두고, 400G 로 가면서 혼잡 제어(DCQCN)를 끄고 흐름 제어(PFC)만으로 1년 넘게 돌렸다.[25]",
+     "**GPU 에서 NIC 로 바로** — 쿠버네티스에서 GPU 메모리와 네트워크 카드가 CPU 를 거치지 않고 주고받게(GPUDirect RDMA) 설정하는 것도 들일 때 정할 일이다.[36]",
+     "**들이기 시험** — 같은 모델로 학습 처리량·추론 지연·전력당 성능을 옛 세대와 비교하고, DCGM 진단과 nccl-tests 를 통과해야 운영 풀에 넣는다.[13][23] {추론}"
+    ]
+   },
+   "how_far": "칩을 고르는 최종 결정은 구매·하드웨어 쪽과 함께 합니다.[6] 이 자리는 **'이 플랫폼을 들이면 소프트웨어 쪽에 무엇이 바뀌나'(드라이버·스케줄링·망 설정·진단)를 먼저 시험해 보고 판단 근거를 내는** 쪽입니다. {추론}",
+   "refs": [
+    3,
+    6,
+    13,
+    21,
+    23,
+    24,
+    25,
+    36
+   ],
+   "study": [
+    "meta-genai-infra",
+    "meta-roce",
+    "fabric-manager",
+    "ultrascale"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish the standards, tooling, and APIs that let other engineering teams consume GPU compute safely and efficiently, reducing toil and raising the bar for the org.",
+   "short": "다른 팀이 GPU 를 몰라도 안전하게 쓰도록 표준·도구·API 를 만들고, 손으로 하던 GPU 잡일을 없애는 일.",
+   "why": "Compute 조직은 도구와 플랫폼의 '표준 길(golden path)'을 만들고 운영 가드레일을 세우는 일을 공고에 적고 있습니다.[7] 반복 수작업(toil)은 줄여야 할 비용으로 다룹니다.[31]",
+   "actually": {
+    "items": [
+     "**표준 이미지** — 'GPU 노드는 이 OS·드라이버·CUDA 조합' 같은 기본값을 정하고 바꾸는 절차를 둔다.[14][16]",
+     "**API** — 다른 팀이 'GPU 노드 상태 보기·수리 요청·드라이버 롤아웃 상태'를 사람에게 묻지 않고 조회하게 한다. 쿠버네티스에서는 보통 사용자 정의 자원과 컨트롤러로 만든다.[37] {추론}",
+     "**드라이버 롤아웃 자동화** — NVIDIA GPU Operator 는 노드별 업그레이드 상태를 라벨로 남기고 컨트롤러가 순서대로 진행한다.[15]",
+     "**지표 표준** — 어떤 GPU 지표(사용률·메모리·ECC·Xid)를 어디로 모을지 하나로 맞춘다.[6][14]"
+    ]
+   },
+   "how_far": "도구 몇 개를 만드는 것으로 끝나지 않고, **다른 팀이 실제로 그걸 쓰게 만들어야** 합니다 — 같은 조직 공고들이 '만들고 채택시킨 경험'을 계속 요구합니다.[7]",
+   "refs": [
+    6,
+    7,
+    14,
+    15,
+    16,
+    31,
+    37
+   ],
+   "study": [
+    "kubebuilder",
+    "sre-toil",
+    "gpu-operator-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience building and operating large-scale distributed systems and infrastructure.",
+   "short": "큰 분산 시스템을 만들고 직접 운영까지 해 본 경력 10년 이상 — GPU 이전의 인프라 기본기.",
+   "why": "GPU 문제의 상당수는 결국 분산 시스템 문제(일부 노드 고장, 느린 한 대가 전체를 끄는 것, 롤아웃 중 사고)입니다. 회사는 2021년 73시간 장애 뒤 셀 단위로 고장을 가두는 구조로 바꿔 왔습니다.[5]",
+   "how_far": "'운영(operating)'이 같이 적혀 있어, 설계만이 아니라 **당번·장애 대응·롤아웃을 직접 겪은** 경력을 봅니다. 연차 자체보다 그 기간에 다룬 규모를 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep, hands-on GPU expertise at the machine management layer and above: GPU host provisioning, driver and firmware lifecycle, GPU health and reliability, and the realities of running accelerators in production.",
+   "short": "GPU 서버를 깔고, 드라이버·펌웨어를 바꾸고, 고장을 처리해 본 손 경험 — CUDA 코드를 짜는 경험과는 다르다.",
+   "why": "공고는 이 자리를 '기계 관리 층과 그 위'에 집중한 GPU 전문가라고 정의했습니다.[1] 커널 프로그래밍(CUDA 로 빠른 계산 만들기)이 아니라 **GPU 를 운영하는** 쪽의 깊이입니다.",
+   "actually": {
+    "items": [
+     "**프로비저닝** — 새 GPU 서버에 OS 를 깔고 드라이버·Fabric Manager·컨테이너 런타임을 올려 쿠버네티스에 합류시키는 것까지.[14][21]",
+     "**펌웨어** — GPU·NVSwitch·NIC·BMC 펌웨어를 버전별로 맞추는 일. 같은 그룹 하드웨어 팀이 BIOS/BMC 펌웨어 검증을 맡는다.[6]",
+     "**현실** — GPU 리셋이 필요한 오류, 행 교체 한도, 반품 기준 같은 '문서 끝에 있는' 것들을 운영에서 겪어 봤는가.[12]"
+    ]
+   },
+   "how_far": "면접에서는 '드라이버를 수천 대에 올리다 생긴 일', '같은 GPU 가 계속 같은 오류를 낼 때 어떻게 했나' 같은 **구체 사건**으로 확인될 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    6,
+    12,
+    14,
+    21
+   ],
+   "study": [
+    "nvidia-mem-errors",
+    "gpu-operator-docs",
+    "fabric-manager"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record as an expert for compute, not just fleet management, with the scars to prove you have scaled GPU or accelerator infrastructure that other teams depend on.",
+   "short": "서버 대수만 관리한 게 아니라, 남들이 기대는 GPU 계산 인프라를 키워 본 실적과 그 과정의 사고 경험.",
+   "why": "공고가 '흉터(scars)'라는 말을 썼습니다 — 규모가 커질 때만 나오는 문제를 겪어 봤어야 한다는 뜻입니다.[1] 1만 장 넘는 학습 보고서도 큰 규모에서만 나타나는 안정성 문제를 핵심 과제로 꼽습니다.[27]",
+   "how_far": "몇 대에서 몇 대로 키웠는지, 그때 무엇이 깨졌고 어떻게 고쳤는지를 숫자로 말할 수 있어야 합니다. '다른 팀이 의존했다'는 말은 **내가 만든 것의 사용자가 있었고 그들의 장애가 내 장애였다**는 뜻입니다. {추론}",
+   "refs": [
+    1,
+    27
+   ],
+   "study": [
+    "megascale",
+    "llama3-paper"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong proficiency in Go or other well-structured programming languages.",
+   "short": "인프라 도구·컨트롤러를 짤 언어로 Go 를 잘 다뤄야 해서 — 쿠버네티스 생태계가 Go 다.",
+   "why": "이 공고의 기술 칸은 Go·쿠버네티스이고, 같은 Compute 조직 SRE 공고도 Go 를 먼저 적었습니다.[1][7] 쿠버네티스 컨트롤러를 만드는 표준 도구(Kubebuilder)도 Go 로 씁니다.[37]",
+   "level": {
+    "basic": "Go 문법 · 에러 처리 · 고루틴과 채널 · 테스트",
+    "work": "쿠버네티스 client-go · 컨트롤러 조정 루프 · 사용자 정의 자원 · 지표 노출",
+    "team": "수천 노드에 안전하게 도는 컨트롤러 — 재시도·속도 제한·부분 실패 처리 {추론}"
+   },
+   "how_far": "'또는 잘 짜인 다른 언어'라 Go 만 고집하지는 않습니다.[1] 다만 쿠버네티스와 맞닿은 코드가 많아 Go 를 읽고 고칠 줄은 알아야 합니다. {추론}",
+   "refs": [
+    1,
+    7,
+    37
+   ],
+   "study": [
+    "go-tour",
+    "kubebuilder"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience operating GPU and AI workloads in production, including familiarity with CUDA, GPU scheduling, and high-performance networking (NVLink, InfiniBand, RoCE).",
+   "short": "실제 학습·추론 작업이 GPU 위에서 어떻게 돌고, 어디서 막히는지 운영해 본 경험.",
+   "why": "GPU 가 건강한지 판단하려면 그 위에서 도는 작업을 알아야 합니다. 회사는 vLLM 으로 LLM 을, KServe·Triton 으로 GPU·CPU 추론을 돌립니다.[2]",
+   "actually": {
+    "items": [
+     "**CUDA** — 앱 오류(Xid 13·31)와 하드웨어 오류를 가르려면 CUDA 앱이 어떻게 죽는지 알아야 한다.[11]",
+     "**GPU 스케줄링** — 여러 장 학습은 '전부 아니면 하나도' 잡혀야 돈다. 일부만 잡히면 GPU 가 논다.[8] {추론}",
+     "**고속망** — 여러 서버에 걸친 학습이 느리면 NCCL 로그·nccl-tests 로 망 문제인지 GPU 문제인지 가른다.[22][23]"
+    ]
+   },
+   "how_far": "CUDA 커널을 최적화하는 수준은 요구하지 않습니다(공고 표현은 '친숙함'). **작업이 왜 느리거나 멈췄는지 인프라 쪽에서 원인을 좁힐 수 있는** 정도가 기준입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    8,
+    11,
+    22,
+    23
+   ],
+   "study": [
+    "cuda-book-ko",
+    "pmpp",
+    "nccl-trouble",
+    "ultrascale"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with Kubernetes for GPU workloads and with bare-metal concepts (firmware, BMC/IPMI/Redfish, OS imaging) is a strong plus.",
+   "short": "쿠버네티스 위 GPU 와, 그 아래 실제 서버(원격 관리·펌웨어·OS 설치)를 둘 다 알면 크게 유리하다.",
+   "why": "Roblox 는 서비스 대부분을 자체 데이터센터의 실제 서버에서 돌리고, 서버를 지우고 다시 설치해 재배치해 왔습니다.[5] 고장 난 GPU 서버를 원격으로 끄고 켜고 다시 설치하려면 BMC(서버 안의 원격 관리 칩)와 그 표준 API(IPMI·Redfish)를 써야 합니다.[30]",
+   "actually": {
+    "items": [
+     "**Redfish** — 서버 전원·센서·펌웨어를 웹 API 로 다루는 표준. 자동 수리 시스템이 '이 서버 재부팅'을 부르는 통로다.[30]",
+     "**OS 이미징** — 고장 난 노드를 처음 상태로 다시 까는 것이 가장 흔한 처방이다. 회사도 기계를 지우고 다시 설치하는 방식으로 셀을 만들었다.[5]",
+     "**쿠버네티스 위 GPU** — 장치 플러그인·GPU Operator·노드 비우기가 한 흐름으로 맞아야 한다.[14][17][29]"
+    ]
+   },
+   "how_far": "'strong plus' — 필수는 아니지만 Machine Bootstrap 팀과 같이 일하려면 그 팀의 말을 알아들어야 합니다.[1] {추론}",
+   "refs": [
+    1,
+    5,
+    14,
+    17,
+    29,
+    30
+   ],
+   "study": [
+    "redfish",
+    "k8s-gpu-docs",
+    "k8s-in-action-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A history of being the anchor expert that an organization relies on for its hardest GPU and compute problems, and the leadership to up-level the engineers around you.",
+   "short": "조직의 가장 어려운 GPU 문제가 결국 나에게 오던 경험, 그리고 주변 엔지니어를 키워 본 경험.",
+   "why": "공고 첫머리가 이 자리를 GPU 의 '기술적 닻(technical anchor)'이라 부르고, 조직 전체의 GPU 실력을 끌어올리라고 적었습니다.[1]",
+   "how_far": "수석(Staff/Principal) 엔지니어의 일 — 설계 문서, 기술 방향, 다른 사람이 풀 수 있게 만드는 것 — 이 중심입니다.[32] '혼자 다 고치는 사람'이 아니라 **다음엔 다른 사람이 고칠 수 있게 남기는 사람**을 찾습니다. {추론}",
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 시작 기본급 안내 — 연 $345,040~$399,420, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $345,040~$399,420(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있으며 정규직은 주식 보상과 복지를 따로 받는다고 적었습니다.[1][9] 캘리포니아는 공고에 급여 범위를 적게 합니다.[35] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    9,
+    35
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "GPU 서버 수백~수천 대의 드라이버·펌웨어를 직접 굴려 본 사람[1]",
+   "Xid·ECC 로그를 보고 '앱 탓인지 노드 탓인지'를 가려 본 사람[11][12]",
+   "고장 처리를 사람 손에서 자동 수리 흐름으로 옮겨 본 사람[13][38]",
+   "쿠버네티스 컨트롤러를 Go 로 짜 본 사람[37]"
+  ],
+  "hard": [
+   "경력 10년 이상과 GPU 운영 '흉터'를 함께 요구한다 — GPU 경험이 짧으면 문이 좁다[1]",
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "네 팀(쿠버네티스·부팅·네트워크·클라우드)과 하드웨어 팀 사이에서 권한 없이 맞춰 가야 한다[1][6]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "GPU 한 장에서 Xid 63 이 났습니다. 그 노드를 어떻게 하겠어요?",
+   "a": "행 교체 대기 — 작업 비우고 리셋, 한도·반품 기준까지.[11][12]"
+  },
+  {
+   "q": "드라이버를 3,000대에 올려야 합니다. 어떻게 굴리겠어요?",
+   "a": "커널 모듈이라 노드를 비워야 한다 — 순서·속도·멈추는 조건.[15][16]"
+  },
+  {
+   "q": "1,024장짜리 학습이 이틀에 한 번 멈춥니다. 무엇부터 줄이겠어요?",
+   "a": "고장률 × 장수 계산, 감지·격리·복귀 시간.[26][27]"
+  },
+  {
+   "q": "작은 추론 서비스 수십 개가 H100 을 한 장씩 잡고 사용률이 10%입니다.",
+   "a": "MIG·DRA 로 쪼개 내놓기와 격리 수준.[19][20]"
+  },
+  {
+   "q": "새 GPU 세대를 들일지 무엇으로 판단하겠어요?",
+   "a": "우리 작업의 처리량·지연·전력, 진단 통과, 망 구조.[3][13][24]"
+  },
+  {
+   "q": "여러 서버에 걸친 학습이 느립니다. GPU 문제인지 망 문제인지 어떻게 가르나요?",
+   "a": "nccl-tests·NCCL 로그·NVLink Xid.[11][22][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, GPU Compute",
+   "url": "https://careers.roblox.com/jobs/7978492",
+   "kind": "posting",
+   "date": "2026-06-04 게시 · 2026-12-01 수정",
+   "note": "Compute 팀 · 업무 6줄·요건 7줄·기본급 범위·출근 방식(그린하우스 공개 API 의 같은 공고)"
+  },
+  {
+   "n": 2,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "데이터센터 두 곳과 하이브리드 클라우드에 CPU 수만 개·GPU 1,000개 이상, KServe/Triton, vLLM"
+  },
+  {
+   "n": 3,
+   "title": "Introducing the Roblox Hybrid Architecture (Roblox Reality)",
+   "url": "https://about.roblox.com/newsroom/2026/04/roblox-reality-hybrid-architecture-democratizing-photorealistic-multiplayer-gaming",
+   "kind": "company",
+   "date": "2026-04",
+   "note": "엣지 데이터센터 26곳 이상, 엣지 옆 H200/B200급 GPU, 2K·60Hz 목표"
+  },
+  {
+   "n": 4,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06",
+   "note": "추론 파이프라인 300개 이상, GPU·CPU 조합 고르기, 2년 앞 용량 계획, 클라우드 버스팅"
+  },
+  {
+   "n": 5,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "date": "2023-12",
+   "note": "작은 고장은 하루에도 여러 번, 셀 구조, 기계를 지우고 다시 설치해 셀 만들기"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Careers · Senior Hardware Engineer - GPU & AI Infrastructure",
+   "url": "https://careers.roblox.com/jobs/7463674",
+   "kind": "posting",
+   "date": "2025-12-12 게시",
+   "note": "같은 인프라 그룹 하드웨어 팀 · HGX/MGX·NVLink·PCIe 5/6·BIOS/BMC 펌웨어 검증·HBM·과열 감속 지표 · 기본급 $243,290~$295,250"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Careers · Senior Site Reliability Engineer, Compute",
+   "url": "https://careers.roblox.com/jobs/8042554",
+   "kind": "posting",
+   "date": "2026-07-01 게시",
+   "note": "같은 Compute 조직 · 셀 인프라·사설 클라우드·쿠버네티스 기반 인프라·표준 길·Go"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Principal Engineer - ML Platform",
+   "url": "https://careers.roblox.com/jobs/7872401",
+   "kind": "posting",
+   "date": "2026-05-05 게시",
+   "note": "GPU 를 쓰는 윗층 — 부족하고 섞인 GPU 관리·할당량 · 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 11,
+   "title": "NVIDIA · Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "kind": "reference",
+   "note": "Xid 로그 형식, 13·31 앱 오류, 63·64 행 교체, 74 NVLink, 79 버스 이탈, 154 복구 지시"
+  },
+  {
+   "n": 12,
+   "title": "NVIDIA · GPU Memory Error Management",
+   "url": "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html",
+   "kind": "reference",
+   "note": "행 교체(최대 512, 리셋 필요), 오류 가두기(Ampere 이후), 반품 기준"
+  },
+  {
+   "n": 13,
+   "title": "NVIDIA DCGM · DCGM Diagnostics",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html",
+   "kind": "reference",
+   "note": "레벨 1 준비 확인 · 레벨 2 실패 뒤 · 레벨 3·4 사후 정밀"
+  },
+  {
+   "n": 14,
+   "title": "NVIDIA · About the GPU Operator",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html",
+   "kind": "reference",
+   "note": "드라이버·장치 플러그인·컨테이너 툴킷·DCGM 감시를 쿠버네티스에서 자동 관리"
+  },
+  {
+   "n": 15,
+   "title": "NVIDIA GPU Operator · GPU Driver Upgrades",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-driver-upgrades.html",
+   "kind": "reference",
+   "note": "커널 모듈을 내렸다 다시 올림, 업그레이드 컨트롤러, 노드별 상태 라벨"
+  },
+  {
+   "n": 16,
+   "title": "NVIDIA · CUDA Compatibility",
+   "url": "https://docs.nvidia.com/deploy/cuda-compatibility/index.html",
+   "kind": "reference",
+   "note": "새 툴킷 앱을 옛 드라이버에서 돌리는 호환 패키지"
+  },
+  {
+   "n": 17,
+   "title": "Kubernetes Docs · Device Plugins",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Kubernetes Docs · Schedule GPUs",
+   "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/",
+   "kind": "reference",
+   "note": "nvidia.com/gpu 정수 단위"
+  },
+  {
+   "n": 19,
+   "title": "Kubernetes Docs · Dynamic Resource Allocation",
+   "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/",
+   "kind": "reference",
+   "note": "DeviceClass·ResourceClaim, v1.35 부터 정식"
+  },
+  {
+   "n": 20,
+   "title": "NVIDIA · Multi-Instance GPU User Guide",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "NVIDIA · Fabric Manager User Guide",
+   "url": "https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html",
+   "kind": "reference",
+   "note": "NVSwitch 서버의 GPU 사이 길 설정"
+  },
+  {
+   "n": 22,
+   "title": "NVIDIA NCCL User Guide · Troubleshooting",
+   "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "NVIDIA · nccl-tests",
+   "url": "https://github.com/NVIDIA/nccl-tests",
+   "kind": "reference",
+   "note": "GPU 간 통신 대역폭 측정"
+  },
+  {
+   "n": 24,
+   "title": "Engineering at Meta · Building Meta's GenAI Infrastructure",
+   "url": "https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/",
+   "kind": "reference",
+   "date": "2024-03-12",
+   "note": "H100 24,576장 클러스터 둘 — RoCE 하나, InfiniBand 하나 (Roblox 자료 아님)"
+  },
+  {
+   "n": 25,
+   "title": "Engineering at Meta · RoCE networks for distributed AI training at scale",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "kind": "reference",
+   "date": "2024-08-05",
+   "note": "학습 전용 백엔드 망, 스케줄러의 망 구조 인식, 400G 에서 DCQCN 없이 PFC 만"
+  },
+  {
+   "n": 26,
+   "title": "Llama Team, Meta · The Llama 3 Herd of Models",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "H100 16,384장 54일 학습 중 예정 밖 중단 419번, 약 78% 가 하드웨어(의심 포함)"
+  },
+  {
+   "n": 27,
+   "title": "Jiang et al. · MegaScale: Scaling LLM Training to More Than 10,000 GPUs (NSDI 2024)",
+   "url": "https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng",
+   "kind": "reference",
+   "date": "2024",
+   "note": "ByteDance · 큰 규모에서만 나오는 안정성 문제와 진단 도구"
+  },
+  {
+   "n": 28,
+   "title": "Kubernetes · node-problem-detector",
+   "url": "https://github.com/kubernetes/node-problem-detector",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Kubernetes Docs · kubectl drain",
+   "url": "https://kubernetes.io/docs/reference/kubectl/generated/kubectl_drain/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "DMTF · Redfish",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "kind": "reference",
+   "note": "서버 원격 관리 웹 API 표준"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "보상·복지 부사장 — 분기 주식, 복지"
+  },
+  {
+   "n": 34,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "reference",
+   "date": "2026-04",
+   "note": "2025년 직원 총보상 중간값 $394,921"
+  },
+  {
+   "n": 35,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "공고 급여 범위 표기 의무(2023~)"
+  },
+  {
+   "n": 36,
+   "title": "NVIDIA GPU Operator · GPUDirect RDMA and GPUDirect Storage",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/gpu-operator-rdma.html",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "The Kubebuilder Book",
+   "url": "https://book.kubebuilder.io/",
+   "kind": "reference",
+   "note": "Go 로 쿠버네티스 사용자 정의 자원·컨트롤러 만들기"
+  },
+  {
+   "n": 38,
+   "title": "Cloudflare · Autonomous hardware diagnostics and recovery at scale",
+   "url": "https://blog.cloudflare.com/autonomous-hardware-diagnostics-and-recovery-at-scale",
+   "kind": "reference",
+   "date": "2024-03",
+   "note": "고장 서버 진단·재설치·복귀 자동화 (Roblox 자료 아님)"
+  }
+ ],
+ "caveat": "Compute 팀의 GPU 발표·글은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 GPU 규모(2024년 1,000장 이상)·엣지 GPU 계획(2026)·인프라 글과 같은 그룹의 공고 셋으로 이 자리의 경계를 보였고, Roblox 가 공개하지 않은 고장 처리·드라이버 롤아웃·GPU 노출 방식은 NVIDIA·쿠버네티스 공식 문서와 Meta·ByteDance 의 공개 보고서로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 코드 예시의 로그는 가상이고, 고장률 계산은 Meta 숫자를 장수에 비례시킨 단순 계산입니다.",
+ "resources": [
+  {
+   "id": "rbx-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "why": "이 자리가 받칠 GPU 위의 일(학습·서빙·LLM)이 무엇인지. 지원 전 회사 맥락 잡기."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://staffeng.com/book",
+   "why": "업무①·요건 마지막 줄 — 권한 없이 여러 팀의 방향을 정하고 주변을 키우는 수석 엔지니어의 일."
+  },
+  {
+   "id": "nvidia-xid",
+   "title": "Xid Errors",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "why": "업무②의 Xid 를 읽는 원전. 번호별 원인과 권장 처리(리셋·재부팅·지원 요청)가 표로 있다."
+  },
+  {
+   "id": "nvidia-mem-errors",
+   "title": "NVIDIA GPU Memory Error Management",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deploy/a100-gpu-mem-error-mgmt/index.html",
+   "why": "ECC·행 교체·오류 가두기·반품 기준 — '이 GPU 를 계속 쓸까 바꿀까'를 정하는 규칙."
+  },
+  {
+   "id": "dcgm-diag",
+   "title": "DCGM Diagnostics",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/dcgm-diagnostics.html",
+   "why": "업무④의 진단 단계 — 언제 어떤 레벨을 돌리나, 각 시험이 무엇을 보나."
+  },
+  {
+   "id": "gpu-operator-docs",
+   "title": "NVIDIA GPU Operator",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html",
+   "why": "쿠버네티스에서 드라이버·장치 플러그인·감시를 한 번에 다루는 방식과 드라이버 업그레이드 절차(업무②⑥)."
+  },
+  {
+   "id": "cuda-compat",
+   "title": "CUDA Compatibility",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deploy/cuda-compatibility/index.html",
+   "why": "드라이버와 CUDA 버전 조합표를 회사 기준으로 정할 때 필요한 호환 규칙."
+  },
+  {
+   "id": "k8s-gpu-docs",
+   "title": "Kubernetes · Schedule GPUs / Device Plugins",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/",
+   "why": "업무③의 출발점 — 쿠버네티스가 GPU 를 어떻게 세고 파드에 붙이나."
+  },
+  {
+   "id": "k8s-dra",
+   "title": "Dynamic Resource Allocation",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/",
+   "why": "GPU 를 속성으로 요청하는 새 방식. 업무③ '어떻게 내놓을까'의 다음 세대."
+  },
+  {
+   "id": "mig-guide",
+   "title": "NVIDIA Multi-Instance GPU User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "why": "한 장을 격리된 조각으로 나누는 법 — 작은 추론을 한 장에 여러 개 싣는 결정(업무③)."
+  },
+  {
+   "id": "k8s-in-action-ko",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 에이콘출판",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BF%A0%EB%B2%84%EB%84%A4%ED%8B%B0%EC%8A%A4%20%EC%9D%B8%20%EC%95%A1%EC%85%98",
+   "why": "스케줄러·노드·컨트롤러 구조를 한국어로. GPU 를 붙이기 전의 쿠버네티스 기본기."
+  },
+  {
+   "id": "fabric-manager",
+   "title": "NVIDIA Fabric Manager User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.nvidia.com/datacenter/tesla/fabric-manager-user-guide/index.html",
+   "why": "NVSwitch 서버를 들일 때(업무⑤) 꼭 깔아야 하는 서비스와 그 고장 모드."
+  },
+  {
+   "id": "meta-genai-infra",
+   "title": "Building Meta's GenAI Infrastructure",
+   "by": "Engineering at Meta · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://engineering.fb.com/2024/03/12/data-center-engineering/building-metas-genai-infrastructure/",
+   "why": "RoCE 와 InfiniBand 클러스터를 나란히 지은 공개 사례 — 업무⑤의 망 선택을 보는 눈."
+  },
+  {
+   "id": "meta-roce",
+   "title": "RoCE networks for distributed AI training at scale",
+   "by": "Engineering at Meta · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "why": "학습 전용 망, 라우팅, 혼잡 제어를 실제로 운영하며 바꾼 이야기. RoCE 요건의 깊이."
+  },
+  {
+   "id": "llama3-paper",
+   "title": "The Llama 3 Herd of Models",
+   "by": "Llama Team, Meta · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "why": "큰 GPU 학습에서 고장이 얼마나 자주, 어떤 종류로 나는지 숫자로 본다(인프라 장)."
+  },
+  {
+   "id": "megascale",
+   "title": "MegaScale: Scaling Large Language Model Training to More Than 10,000 GPUs",
+   "by": "ByteDance · NSDI 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/nsdi24/presentation/jiang-ziheng",
+   "why": "1만 장 규모의 고장 감지·진단·빠른 복구 설계. 업무④ '흉터' 요건의 교과서."
+  },
+  {
+   "id": "nccl-trouble",
+   "title": "NCCL User Guide · Troubleshooting",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/troubleshooting.html",
+   "why": "여러 GPU 통신이 멈추거나 느릴 때 원인을 좁히는 순서."
+  },
+  {
+   "id": "ultrascale",
+   "title": "The Ultra-Scale Playbook: Training LLMs on GPU Clusters",
+   "by": "Hugging Face",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://huggingface.co/spaces/nanotron/ultrascale-playbook",
+   "why": "GPU 위 작업(데이터·텐서·파이프라인 병렬)이 망·메모리를 어떻게 쓰는지 — 인프라 쪽에서 작업을 이해하기."
+  },
+  {
+   "id": "cuda-book-ko",
+   "title": "CUDA 기반 GPU 병렬 처리 프로그래밍",
+   "by": "김덕수 · 비제이퍼블릭",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005221060",
+   "why": "CUDA 실행 모델·스트림·다중 GPU 를 한국어로. 앱 오류와 하드웨어 오류를 가르는 감을 위한 '친숙함' 수준."
+  },
+  {
+   "id": "pmpp",
+   "title": "Programming Massively Parallel Processors (4판)",
+   "by": "Wen-mei W. Hwu · David B. Kirk · Izzat El Hajj · Elsevier · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.elsevier.com/books/programming-massively-parallel-processors/hwu/978-0-323-91231-0",
+   "why": "GPU 메모리 계층·실행 구조의 표준 교재. 앞 몇 장만으로도 GPU 가 왜 그렇게 고장 나고 느려지는지 보인다."
+  },
+  {
+   "id": "redfish",
+   "title": "Redfish",
+   "by": "DMTF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "why": "BMC 로 서버를 원격으로 끄고 켜고 펌웨어를 보는 표준 API — 요건의 베어메탈 쪽."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Go 요건의 기초 — 문법·고루틴·채널을 손으로 익힌다."
+  },
+  {
+   "id": "kubebuilder",
+   "title": "The Kubebuilder Book",
+   "by": "Kubernetes SIGs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://book.kubebuilder.io/",
+   "why": "업무⑥의 'API·도구'를 쿠버네티스 방식으로 — Go 로 사용자 정의 자원과 컨트롤러 만들기."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering · Eliminating Toil",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "why": "업무⑥ '잡일 줄이기'의 정의와 재는 법."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "요건 첫 줄의 분산 시스템 기본기 — 부분 고장·복제·합의."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "운영 경력을 말로 정리하는 틀 — 장애 대응·당번·롤아웃."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사와 자리의 경계 읽기",
+   "time": "1주",
+   "goal": "이 자리가 하드웨어 팀·ML 플랫폼 팀과 어디서 갈리는지 설명할 수 있다.",
+   "resources": [
+    "rbx-inference",
+    "meta-genai-infra",
+    "staffeng"
+   ],
+   "task": "회사 글과 같은 그룹 공고 셋을 읽고 '부품 → 서버 부팅 → GPU 층(이 자리) → 쿠버네티스 → ML 플랫폼' 그림에 팀 이름과 각 층의 대표 결정 하나씩을 적는다."
+  },
+  {
+   "title": "GPU 고장 신호 읽기",
+   "time": "2주",
+   "goal": "Xid·ECC·행 교체 신호를 보고 '앱 탓 / 리셋 / 재부팅 / 교체'로 나눌 수 있다.",
+   "resources": [
+    "nvidia-xid",
+    "nvidia-mem-errors",
+    "dcgm-diag"
+   ],
+   "task": "가상 커널 로그 200줄을 만들어(Xid 13·31·48·63·74·79 섞기) 위 예시를 키운 분류기를 짜고, 노드별 처방 표와 '같은 GPU 반복 오류' 경보를 출력한다."
+  },
+  {
+   "title": "쿠버네티스에 GPU 내놓기",
+   "time": "2~3주",
+   "goal": "장치 플러그인·MIG·DRA 의 차이와 드라이버 롤아웃 절차를 설명하고 작게 돌려 본다.",
+   "resources": [
+    "k8s-in-action-ko",
+    "k8s-gpu-docs",
+    "gpu-operator-docs",
+    "mig-guide",
+    "k8s-dra"
+   ],
+   "task": "kind 같은 로컬 클러스터에 가짜 GPU 자원(확장 자원)을 노드에 붙여 파드를 스케줄해 보고, '노드 비우기 → 드라이버 교체 → 복귀'를 노드 10개에 2개씩 굴리는 순서를 스크립트로 흉내 낸다."
+  },
+  {
+   "title": "Go 로 자동 수리 컨트롤러",
+   "time": "3~4주",
+   "goal": "고장 신호를 받아 격리·비우기·진단·복귀를 돌리는 컨트롤러를 Go 로 짤 수 있다.",
+   "resources": [
+    "go-tour",
+    "kubebuilder",
+    "redfish",
+    "sre-toil"
+   ],
+   "task": "Kubebuilder 로 'GPUNodeRepair' 사용자 정의 자원을 만들고, 가짜 노드 상태를 받아 cordon → drain → (가짜) 진단 → 복귀를 상태 기계로 처리한다. 한 번에 수리 중인 노드 수 상한을 둔다."
+  },
+  {
+   "title": "규모의 고장과 망 (선택)",
+   "time": "계속",
+   "goal": "큰 학습의 고장률·망 구조를 숫자로 이야기할 수 있다.",
+   "resources": [
+    "llama3-paper",
+    "megascale",
+    "meta-roce",
+    "nccl-trouble",
+    "ultrascale",
+    "cuda-book-ko"
+   ],
+   "task": "위 고장률 계산을 확장해 '감지 시간·복귀 시간·체크포인트 간격'을 바꿨을 때 1,024장 학습이 잃는 GPU 시간을 계산하는 작은 시뮬레이터를 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $345,040~$399,420(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   },
+   {
+    "label": "직원 총보상 중간값(회사 전체)",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "주주총회 위임장 설명서의 직원 총보상 중간값 — 주식 포함, 전 직군·전 지역이라 이 자리의 기본급과 견줄 값이 아니다.[34]"
+   },
+   {
+    "label": "같은 회사 · ML Platform 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026",
+    "peer": true,
+    "note": "GPU 를 쓰는 윗층 수석 자리의 기본급 범위.[8]"
+   },
+   {
+    "label": "같은 회사 · GPU 하드웨어 시니어",
+    "value": "연 $243,290 ~ $295,250",
+    "basis": "공고 · 2025-12",
+    "peer": true,
+    "note": "같은 인프라 그룹 하드웨어 팀 시니어 자리의 기본급 범위.[6]"
+   }
+  ],
+  "how": "공고 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고[1][33], 범위가 적힌 것은 캘리포니아 급여 공개 의무 때문입니다.[35] 같은 회사 ML Platform 수석보다 한 단계 높은 범위라, 직급이 더 높게 매겨진 자리로 보입니다.{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(같은 회사 다른 풀이가 2026-12 확인한 내용).[9][33] 지역·고용 형태에 따라 다르다."
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[9]",
+  "note": "주소는 2025 회계연도 10-K 표지[10], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}
