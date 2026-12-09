@@ -1,0 +1,1123 @@
+{
+ "id": "airoa-data-engineer",
+ "company": "AI Robot Association (AIRoA)",
+ "role": "데이터 엔지니어",
+ "team": "R&D · 로봇 파운데이션 모델 데이터(R&D-038)",
+ "jobs": [
+  "wanted-400794"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로봇 수십 대가 원격 조종으로 쌓은 **수만 시간의 카메라·관절·힘 센서 기록**을 받아, 거르고, 맞추고, 학습용 데이터셋으로 묶어 연구자와 바깥 세상에 내놓는 **데이터 파이프라인**을 만듭니다.[1][2]",
+  "env": "도쿄 오타구 평화도(平和島) 3,500㎡ 연구 거점에서, 로봇 기록(ROS bag)을 LeRobot 형식으로 바꾸는 자체 도구(rebake) 위에서 일합니다. 업무 언어는 영어입니다.[1][2][5]",
+  "oneline": "로봇 영상·센서판 데이터 엔지니어. 표가 아니라 **영상·시계열 수백 TB**를 다루고, 손님은 VLA(보고·듣고·움직이는 로봇 AI) 연구자입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "You will play a critical role in building the data backbone powering next-generation robotics foundation models:",
+   "short": "로봇 AI 학습에 들어가는 데이터 전체의 뼈대(수집→변환→공개)를 맡는 자리라는 머리말.",
+   "why": "AIRoA 는 로봇 수백 대로 **100만 시간**의 조작 데이터를 모아 VLA(Vision-Language-Action, 카메라 화면과 말로 된 지시를 받아 로봇 동작을 내는 모델)를 학습시키고 데이터·모델·벤치마크를 모두 공개하겠다는 단체입니다.[1] 지금까지 HSR(도요타의 집안일 로봇) 56대·8곳에서 **80,809시간**을 모았습니다.[2] 이 양이 모델까지 가는 길이 '데이터 뼈대'입니다.",
+   "actually": {
+    "intro": "회사 논문이 그린 데이터 흐름입니다.[2]",
+    "items": [
+     "**로봇 안에 저장** — 무선으로 바로 흘리면 흔들릴 때 프레임이 빠져서, 로봇에 붙은 저장장치에 먼저 기록하고 차면 갈아 끼운다.",
+     "**올리기** — 업로드 프로그램이 자동 재시도로, 버전이 붙고 거점별로 나뉜 오브젝트 저장소(S3 같은 파일 창고)에 올린다.",
+     "**일괄 변환** — 올라온 묶음마다 학습용 LeRobot 데이터셋으로 바꾼다(rebake).",
+     "**학습 클러스터로** — 걸러진 묶음이 VLA 학습에 들어간다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "AIRoA MoMa 데이터 흐름[2]",
+     "steps": [
+      "원격 조종 · 사람이 리더 장치로 로봇을 움직임",
+      "로봇 안 저장 · ROS bag",
+      "업로드 · 거점별 오브젝트 저장소, 버전 표시",
+      "변환 · rebake → 표+영상 중간 형식",
+      "검사·자르기 · 동작 단위 에피소드",
+      "필터 · 성공·길이·신호 3단",
+      "공개·학습 · LeRobot 데이터셋"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "로봇을 조종하는 일(원격 조종 엔지니어 몫)과 모델을 학습시키는 일(VLA 연구자 몫) 사이 전부가 이 자리입니다. 같은 회사의 원격 조종 공고는 '시연 데이터 품질'을 로그·실패 분류로 올리는 일을 따로 맡깁니다.[6] {추론}",
+   "refs": [
+    1,
+    2,
+    6
+   ],
+   "study": [
+    "airoa-moma-platform"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Design and implement large-scale data pipelines that cover the full lifecycle of high-quality datasets for robotics foundation models—collection, processing, curation, and publishing.",
+   "short": "로봇 기록을 받는 데서부터 걸러 묶어 공개하기까지, 데이터셋 한 판의 일생을 자동으로 돌린다.",
+   "why": "AIRoA 는 내부 원천 80,809시간 → 학습용 15,952시간 → 공개판 5,025시간(AIRoA MoMa 5k)으로 세 번 좁혀 씁니다.[2] 공개판은 원천의 약 6.2%뿐이라, '무엇을 왜 뺐나'를 매번 같은 규칙으로 돌릴 파이프라인이 핵심입니다.",
+   "actually": {
+    "items": [
+     "**수집(collection)** — 세션마다 ROS bag(로봇 운영체제 ROS 의 녹화 파일)으로 기록, 오프라인에서 변환.[2]",
+     "**처리(processing)** — bag 을 한 번만 읽어 '표 + 압축 영상' 중간 형식으로 풀어 두고, 거기서 검사·자르기를 한다.[2]",
+     "**선별(curation)** — 과제 단위(SHT)·동작 단위(PA)·신호 단위 3단 필터 뒤 무작위 눈 검사.[2]",
+     "**공개(publishing)** — 사람이 찍힌 영상 8.6% 는 흐리게 처리하고, Hugging Face 에 받으려면 연락처 동의가 필요한 형태로 올린다(CC BY-NC-SA 4.0).[2][4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "세 번 좁히기 — 숫자로 보기",
+     "body": "회사 논문 표 2의 숫자입니다.[2] 원천 80,809시간 · 실패 0.8% → 학습용 15,952시간 · 실패 에피소드 2,484개(0.06%) → 공개판 5,025시간 · 성공만. 원천 대비 공개판 비율 5,025 ÷ 80,809 ≈ **6.2%**(직접 계산)."
+    }
+   ],
+   "how_far": "어떤 과제를 남길지는 연구자가 정합니다. 개발자는 **같은 입력·같은 규칙이면 같은 데이터셋이 다시 나오게**(재현) 만들고, 규칙을 바꿔 다시 굽기 쉽게 합니다. 회사 도구가 '중간 형식에서 필터·주기·특징만 바꿔 다시 생성'을 설계 목표로 든 이유입니다.[2]",
+   "refs": [
+    2,
+    4
+   ],
+   "study": [
+    "airoa-moma-platform",
+    "fde-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Design, build, and maintain data schemas, storage solutions, and query interfaces to enable VLA researchers to efficiently discover, query, and consume curated datasets.",
+   "short": "연구자가 '이 과제·이 로봇·성공한 것만'을 바로 찾아 학습에 꽂게 표 구조·저장소·조회 창구를 만든다.",
+   "why": "AIRoA 데이터에는 동작 조각마다 말로 된 동작 이름·상위 과제·순서·거점·로봇 번호·성공 여부가 붙어 있습니다.[2] 이 꼬리표로 골라 쓰지 못하면 1,800만 개 넘는 조각은 쓸 수 없는 더미입니다.",
+   "actually": {
+    "items": [
+     "**스키마** — 과제(SHT) ↔ 동작(PA) 2단 구조. 예: '토스트 굽기' = 오븐 열기·빵 집기… 5개 동작.[3]",
+     "**저장 형식** — 공개판은 LeRobot 형식: 숫자는 Parquet 표, 카메라는 MP4 영상.[2][7]",
+     "**조회** — 중간 형식을 '데이터베이스처럼 조회'할 수 있게 해 두었다.[2] 원천 → 학습용을 고를 때 위치·로봇·조종자 같은 메타데이터로 먼저 거른다.[3]",
+     "**외부 형식 맞추기** — LeRobot v3 는 에피소드 여럿을 한 파일에 묶고 에피소드 위치를 따로 적은 메타 표로 찾는다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "에피소드를 파일로 묶기",
+     "body": "에피소드마다 파일 하나면 파일 수가 폭발합니다. LeRobot v3 처럼 100MB 안팎으로 묶는 연습입니다(직접 돌린 출력: 20개 → 5개 파일).[7]",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\neps = [(f\"ep{i:03d}\", random.randint(8, 40)) for i in range(20)]  # MB\nCAP, files, cur, size = 100, [], [], 0\nfor name, mb in eps:\n    if size + mb > CAP and cur:\n        files.append((cur, size)); cur, size = [], 0\n    cur.append(name); size += mb\nfiles.append((cur, size))\nfor i, (names, mb) in enumerate(files):\n    print(f\"file-{i:03d}.parquet {mb:3d}MB {len(names)}개 {names[0]}~{names[-1]}\")\n# file-000.parquet  89MB 4개 ep000~ep003\n# ...\n# file-004.parquet  97MB 5개 ep015~ep019"
+    }
+   ],
+   "how_far": "꼬리표 종류(무엇을 과제·동작으로 부를지)는 연구자가 정합니다. 개발자는 꼬리표가 빠지거나 철자가 갈리지 않게 막고(원천의 동작 이름 3,085개를 531개 정의로 정리한 것처럼[2]), 찾는 사람이 SQL 한 줄이나 함수 하나로 고를 수 있게 합니다. {추론}",
+   "refs": [
+    2,
+    3,
+    7
+   ],
+   "study": [
+    "lerobot-v3",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Collaborate closely with VLA researchers to capture evolving data requirements and continuously improve data pipelines through analysis and experimentation.",
+   "short": "연구자가 '이번엔 주기 10Hz로, 실패도 넣어서'처럼 바꾸는 요구를 받아 파이프라인을 계속 고친다.",
+   "why": "AIRoA 의 두 논문만 봐도 요구가 바뀌었습니다. 2025년 공개판은 LeRobot v2.1·30Hz 로 맞췄고[3], 2026년 플랫폼은 LeRobot v3.0·10Hz 로 맞췄습니다.[2] 이런 변화가 나올 때마다 다시 구울 수 있어야 합니다.",
+   "actually": {
+    "items": [
+     "**다시 굽기** — 원본 bag 을 다시 읽지 않고 중간 형식에서 다른 과제 필터·주기·특징 조합으로 새 판을 만든다.[2]",
+     "**실험으로 확인** — 학습용 15,952시간으로 π0.5 모델을 이어 학습한 뒤 5개 과제 14단계에서 70번 중 60번(85.7%) 성공을 보고했다 — 데이터 판이 모델 결과로 평가된다.[2]",
+     "**고장 찾아 막기** — 로봇마다 엔코더(관절 각도 센서) 오프셋이 달라 정책이 천천히 틀어지던 것을 로봇별 보정으로 막았다.[2]"
+    ]
+   },
+   "how_far": "연구 질문을 내는 쪽은 연구자, '그 질문에 맞는 데이터 판을 하루 안에 다시 내주는' 쪽이 이 자리입니다. 데이터 문제(빠진 프레임·틀어진 센서)를 모델 성능 문제와 갈라 보는 눈까지가 최소선입니다. {추론}",
+   "refs": [
+    2,
+    3
+   ],
+   "study": [
+    "airoa-moma-platform",
+    "airoa-moma-dataset"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Design and scale distributed data-processing pipelines capable of handling petabyte-scale multimodal datasets (e.g., RGB/Depth, point clouds) with full lineage and reproducibility.",
+   "short": "카메라·깊이·점구름 같은 여러 감각 데이터를 PB 단위로 나눠 돌리고, 어느 판이 어디서 왔는지 끝까지 추적한다.",
+   "why": "회사 목표는 100만 시간입니다.[1] 지금 80,809시간을 모으는 데 HSR 56대가 쓰였으니 로봇 1대당 약 1,443시간(직접 계산)이고, 목표는 그 12배가 넘습니다. 한 대의 컴퓨터로는 못 하고, 판마다 출처가 남아야 논문·공개 데이터의 숫자를 다시 낼 수 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**멀티모달(multimodal, 여러 감각)** — HSR 은 머리 RGB-D(색+깊이) 카메라·손목 RGB 카메라·손목 6축 힘·토크 센서를 단다.[2]",
+     "**나눠 돌리기** — 묶음(batch)마다 독립된 데이터셋으로 변환한다 — 묶음 단위로 여러 작업자에 뿌리기 쉬운 구조.[2] 분산 엔진(Ray·Spark)은 이런 파일 단위 작업을 여러 컴퓨터에 나눈다.[11][25]",
+     "**계보(lineage)** — 올린 묶음마다 버전 표시가 붙는다.[2] 어떤 bag·어떤 코드·어떤 설정이 이 판을 만들었는지 기록하는 표준(OpenLineage)도 있다.[13]",
+     "**재현성** — 같은 입력·같은 코드·같은 설정이면 같은 판 이름이 나오게 한다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "입력·코드·설정으로 판 이름 만들기",
+     "body": "입력 파일 순서가 바뀌어도 같은 이름, 설정(fps)이 바뀌면 다른 이름이 나옵니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import hashlib, json\ndef version_id(inputs, code_rev, params):\n    blob = json.dumps({\"inputs\": sorted(inputs), \"code\": code_rev, \"params\": params}, sort_keys=True)\n    return hashlib.sha256(blob.encode()).hexdigest()[:12]\nbags = [\"site3/robot12/2026-11-02/a.mcap\", \"site3/robot12/2026-11-02/b.mcap\"]\np = {\"fps\": 10, \"min_s\": 1.0, \"max_s\": 60}\nprint(version_id(bags, \"rebake@4f2c\", p))                    # 19217dc6b6a3\nprint(version_id(bags[::-1], \"rebake@4f2c\", p))              # 19217dc6b6a3\nprint(version_id(bags, \"rebake@4f2c\", {**p, \"fps\": 30}))     # 4bb835c1cce7"
+    }
+   ],
+   "how_far": "점구름(point cloud, 3차원 점 묶음)은 공고의 예시일 뿐 지금 공개된 HSR 데이터에는 없습니다.[2][3] 새 로봇·새 센서가 붙을 때 **변환 규칙(어느 토픽이 어느 칸으로 가나)만 설정으로 더하면 되게** 짓는 것이 핵심입니다 — 회사 도구가 로봇별 설정 파일로 토픽을 특징에 잇는 방식입니다.[2]",
+   "refs": [
+    1,
+    2,
+    3,
+    11,
+    13,
+    25
+   ],
+   "study": [
+    "ray-data",
+    "spark-guide",
+    "openlineage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Define data-quality metrics and build feedback loops to continuously monitor and improve data quality.",
+   "short": "'빠진 프레임·튀는 관절값·이상한 길이'를 숫자로 재고, 나쁘면 수집 현장으로 되돌려 고치게 한다.",
+   "why": "AIRoA 는 신호 무결성(빠짐·프레임 손실), 움직임 품질(머뭇거림·미세 떨림), 의미 일치(지시와 동작이 다름)를 지켜보고, 네 가지 결함을 **수집하는 자리에서** 없앴다고 밝혔습니다.[2] 걸러내기보다 덜 생기게 하는 쪽이 고리(feedback loop)입니다.",
+   "actually": {
+    "items": [
+     "**현장에서 없앤 결함** — 무선 흔들림의 프레임 손실(로봇 안 저장으로), 그리퍼(집게) 채널 잡음(자르기·0/1 로 바꾸기로), 지시-동작 불일치(자동 교차 검사로), 엔코더 오프셋(로봇별 보정으로).[2]",
+     "**공개판의 필터 수치** — 1.0초보다 짧거나 60초보다 긴 에피소드, 상태값이 한 번에 1.0 넘게 튀는 것, 상태·영상이 0.3초 넘게 늦은 것을 뺐다(v1.1).[4]",
+     "**길이 이상치** — 같은 동작인데 길이가 너무 짧거나 긴 것을 과제마다 뺀다.[2][3]",
+     "**실패 비율** — 원천 0.8%, 학습용 0.06%, 공개판 0%(성공만).[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 동작의 길이 이상치 — 중앙값 기준",
+     "body": "평균은 이상치에 끌려가서 중앙값과 MAD(중앙값에서 떨어진 거리의 중앙값)를 씁니다. 가상 데이터 'Pick Bread' 8개 중 0.6초·58초가 빠집니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import statistics as st\ndur = {\"e1\":11.8,\"e2\":12.4,\"e3\":13.1,\"e4\":12.0,\"e5\":0.6,\"e6\":58.0,\"e7\":12.9,\"e8\":11.5}\nmed = st.median(dur.values())\nmad = st.median(abs(v - med) for v in dur.values())\nfor k, v in dur.items():\n    z = abs(v - med) / (1.4826 * mad)\n    print(k, v, \"drop\" if z > 3.5 else \"keep\", f\"(z={z:.1f})\")\n# e5 0.6 drop (z=11.2)\n# e6 58.0 drop (z=44.1)\n# 나머지 keep"
+    }
+   ],
+   "how_far": "지표를 정하고 대시보드에 올리는 것까지는 이 자리, 조종 방식을 바꾸는 것은 현장·원격 조종 팀입니다.[6] 숫자 하나가 '어느 로봇·어느 거점·어느 조종자'에서 나빠졌는지 쪼개 보여 줘야 고리가 돕니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "study": [
+    "airoa-moma-platform",
+    "fde-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "【1. Academic & Professional】\n・Bachelor's degree in Computer Science, Engineering, or related field (or equivalent practical experience).",
+   "short": "컴퓨터·공학 학사, 없으면 그만한 실무 경험으로 갈음.",
+   "why": "공고는 학위 대신 '같은 수준의 실무 경험'도 받는다고 적었습니다.[1] 뒤의 요건이 모두 '직접 설계·운영해 본 경험'이라 학위보다 그쪽이 무게가 큽니다. {추론}",
+   "how_far": "학위가 없다면 이력서에서 '얼마나 큰 데이터를 어떤 구조로 돌렸나'를 숫자로 보여 줘야 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・5+ years professional experience in data engineering / data platform development.",
+   "short": "데이터 엔지니어링·데이터 플랫폼 실무 5년 이상.",
+   "why": "공고 경력 표기는 5~20년이고 연봉 하단이 800만 엔입니다.[1] 혼자 파이프라인 한 갈래를 처음부터 맡길 수 있는 사람을 찾는 자리입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Proven record of delivering production-grade, distributed data systems.",
+   "short": "실제 운영에서 여러 대 컴퓨터로 도는 데이터 시스템을 끝까지 내놓아 본 기록.",
+   "why": "이 회사 데이터는 연구 시제품이 아니라 공개 데이터셋과 학습 클러스터로 바로 나갑니다.[2] '운영 등급'은 실패해도 다시 돌고(재시도), 어디까지 됐는지 알고, 같은 결과가 나오는 것을 뜻합니다. {추론}",
+   "actually": {
+    "items": [
+     "업로드가 끊겨도 자동 재시도 — 회사 업로드 프로그램의 기본 동작.[2]",
+     "묶음마다 독립된 판 — 한 묶음이 깨져도 나머지는 산다.[2]",
+     "대시보드로 업로드·변환 상태를 본다.[2]"
+    ]
+   },
+   "refs": [
+    2
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "【2. Large-Scale Multimodal / Unstructured Data Processing】\n・Experience personally designing and operating pipelines that process unstructured data such as video, images, point clouds, or sensor time-series at scale (100TB+ in total, or TB+/day throughput).",
+   "short": "영상·이미지·센서 시계열을 총 100TB 넘게, 또는 하루 TB 넘게 직접 처리해 본 경험.",
+   "why": "공개판 하나도 두 카메라 영상이 30fps 로 들어 있고[3], 내부 원천은 그 수백 배(시간 기준)입니다.[2] 표 데이터만 다뤄 본 사람은 '파일 하나가 수 GB 영상'인 세계에서 메모리·네트워크 병목을 처음 만납니다. {추론}",
+   "actually": {
+    "items": [
+     "**영상은 통째로 못 올린다** — 프레임을 잘라 읽고(디코딩) 작업자마다 나눠야 한다.",
+     "**작은 파일 문제** — 에피소드마다 파일이면 수백만 개가 된다. 그래서 LeRobot v3 가 여러 에피소드를 한 파일에 묶는다.[7]",
+     "**압축으로 크기 줄이기** — AIRoA 는 카메라를 JPEG 로 압축해 에피소드당 용량을 10분의 1 수준으로 줄였다.[2]"
+    ]
+   },
+   "how_far": "'직접(personally)' 이 두 번 나옵니다. 팀이 돌리는 걸 옆에서 본 것이 아니라 **자기가 설계를 정하고 장애를 받아 본** 경험이어야 합니다. 면접에서 처리량·용량 숫자를 물을 가능성이 큽니다. {추론}",
+   "refs": [
+    2,
+    3,
+    7
+   ],
+   "study": [
+    "fde-book",
+    "ray-data"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Working understanding of storage formats (Parquet, WebDataset, MCAP/rosbag, etc.) or codecs (H.264, H.265, AV1, etc.) for such data.",
+   "short": "로봇·영상 데이터를 담는 파일 형식과 영상 압축 방식이 각각 무엇에 좋은지 안다.",
+   "why": "AIRoA 의 변환 도구는 ROS 1 bag·ROS 2 bag·MCAP 을 받아 숫자는 열 단위 표, 영상은 압축 영상으로 내놓습니다.[2] 입구와 출구 형식이 다 이 줄에 있습니다.",
+   "actually": {
+    "items": [
+     "**MCAP / rosbag** — 로봇의 여러 센서 메시지를 시간순으로 한 파일에 쌓는 녹화 형식. MCAP 은 토픽별 색인이 있어 필요한 부분만 읽는다.[9]",
+     "**Parquet** — 열(column) 단위 저장. '관절 7번만 전부' 같은 읽기가 빠르고 압축이 잘 된다.[24]",
+     "**WebDataset** — 샘플을 tar 묶음으로 순서대로 흘려 읽게 해 학습 때 디스크·네트워크를 덜 탄다.[10]",
+     "**H.264 / H.265 / AV1** — 뒤로 갈수록 같은 화질에 더 작지만 인코딩이 느리다. 학습 때 빨리 풀 수 있는지(디코딩 속도)도 같이 본다.[28] {추론}"
+    ]
+   },
+   "how_far": "형식 사양을 외울 필요는 없고, '이 읽기 패턴에는 이 형식' 을 고르고 그 이유(무작위 접근·순차 스트리밍·압축률·디코딩 비용)를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    2,
+    9,
+    10,
+    24,
+    28
+   ],
+   "study": [
+    "mcap-docs",
+    "lerobot-v3"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Relevant domains include autonomous driving, robotics, video/streaming, industrial IoT, and video analytics. Equivalent experience from other domains is also welcome.",
+   "short": "자율주행·로봇·영상 서비스·산업 IoT 출신이면 바로 맞고, 다른 분야도 비슷한 경험이면 받는다.",
+   "why": "이 분야들은 모두 '센서·카메라가 쉬지 않고 내는 시계열 + 영상'을 다룹니다. AIRoA 데이터도 30Hz 영상과 100Hz 관절·힘 값을 섞습니다.[3] {추론}",
+   "how_far": "로봇을 몰라도 됩니다. 자율주행 로그·CCTV 분석·공장 센서 파이프라인 경험이면 같은 문제(시간 맞추기·큰 파일·결측)를 풀어 본 것입니다. {추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "【3. ETL / Distributed Data Processing】\n・3+ years designing and operating large-scale ETL / ELT pipelines using a distributed engine such as Spark, Flink, or Ray.",
+   "short": "Spark·Flink·Ray 같은 분산 엔진으로 대규모 ETL 을 3년 넘게 설계·운영해 본 경험.",
+   "why": "bag 하나를 풀고 검사하고 자르는 일을 수십만 번 해야 합니다(원천 과제 실행 2,474,213번).[2] 회사는 엔진 이름을 밝히지 않았지만, 공고가 셋을 나란히 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**Ray Data** — 파이썬 함수를 그대로 여러 컴퓨터·GPU 에 나눠 돌리기 좋다. 영상 디코딩·사람 흐리게 처리(YOLO) 같은 모델 추론을 끼우기 쉽다.[11] {추론}",
+     "**Spark** — 표 집계·조인에 강하다. 에피소드 메타데이터 집계·필터에 맞다.[25]",
+     "**Flink** — 끊임없이 들어오는 스트림 처리. 로봇 원격 측정을 실시간으로 볼 때.",
+     "**ETL vs ELT** — 변환하고 싣기 vs 싣고 변환하기. AIRoA 는 원본 bag 을 그대로 저장소에 싣고 나중에 묶음으로 변환한다 — ELT 쪽.[2] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    11,
+    25
+   ],
+   "study": [
+    "ray-data",
+    "spark-guide"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Experience personally building and operating pipelines with orchestration tools such as Airflow or Dagster.",
+   "short": "Airflow·Dagster 로 작업 순서·재실행·일정을 엮어 직접 운영해 본 경험.",
+   "why": "올리기 → 변환 → 검사 → 필터 → 공개가 묶음마다 차례로 돌아야 하고, 중간에 실패한 묶음만 다시 돌려야 합니다.[2] 이 순서를 짜는 도구가 오케스트레이터입니다.",
+   "actually": {
+    "items": [
+     "**Airflow** — 작업(task)들을 DAG(방향 있는 순서도)로 엮고 시간·센서로 시작한다.[12]",
+     "**Dagster** — '작업'보다 '만들어지는 데이터(asset)' 중심. 판마다 어떤 입력에서 나왔는지 기록이 자연스럽게 남는다.",
+     "**새 묶음 감지** — '저장소에 새 업로드가 생기면 변환 시작' 같은 이벤트 시작이 필요하다. {추론}"
+    ]
+   },
+   "refs": [
+    2,
+    12
+   ],
+   "study": [
+    "airflow-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "【4. Collaboration & Data Democratization】\n・Worked with research, product, or analytics teams and designed pipelines and platforms around their goals.",
+   "short": "연구·분석팀의 목표에 맞춰 파이프라인을 설계해 본 경험 — 손님이 연구자다.",
+   "why": "이 자리의 결과물은 VLA 연구자가 쓰는 데이터 판이고, 판의 좋고 나쁨은 모델 실험 결과로 평가됩니다.[2] 요구를 받아 적는 사람이 아니라 연구 목표를 데이터 설계로 옮기는 사람이어야 합니다. {추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Built tools, interfaces, and documentation that let users who are not data-engineering specialists (such as researchers and analysts) find and use data on their own.",
+   "short": "연구자가 엔지니어에게 묻지 않고 스스로 데이터를 찾아 쓰게 도구·화면·문서를 만든다.",
+   "why": "AIRoA 는 데이터·모델·벤치마크를 **세계 누구나** 쓰게 하겠다고 했습니다.[1] 내부 연구자뿐 아니라 바깥 연구자도 손님이라, 변환 도구 rebake 를 Apache-2.0 으로 공개하고 공개 페이지에서 잇습니다.[2][29]",
+   "actually": {
+    "items": [
+     "**데이터 카드** — 무엇을 어떻게 걸렀는지·필드 뜻·판 변경 내역을 적는다. 공개판 카드에 v1.1 변경 내역(필터 수치)이 적혀 있다.[4]",
+     "**변환 도구 공개** — 원본 bag 묶음과 함께 '이 도구로 LeRobot 으로 바꾸라'는 안내를 둔다.[2][29]",
+     "**표준 형식** — LeRobot 처럼 남들이 이미 쓰는 형식으로 내면 읽는 코드를 새로 안 짜도 된다.[7][26]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    4,
+    7,
+    29
+   ],
+   "study": [
+    "lerobot-v3",
+    "airoa-moma-dataset"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Business Level Japanese\n・Business Level English",
+   "short": "일본어·영어 둘 다 업무 수준. 단, 우대사항과 한국어 안내는 영어만 필수라고 적었다.",
+   "why": "같은 공고 안에서 표기가 엇갈립니다. 자격요건은 일본어·영어를 나란히 적었지만, 원티드 안내 머리말은 '영어 전용 포지션 — 모든 업무는 영어', 맨 끝은 '영어 업무 수준 + 일본어는 가산점'이라고 합니다.[1]",
+   "how_far": "영어 이력서는 필수(국문·일문만 내면 서류 탈락)입니다.[1] 일본어는 지원 단계에서 확인하는 것이 안전합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Relocation to Japan required",
+   "short": "일본으로 이주해 도쿄 평화도 거점에서 일해야 한다.",
+   "why": "근무지는 도쿄 오타구 평화도의 도쿄류쓰센터 A동입니다.[1] AIRoA 는 2026년 이곳에 연구개발과 법인 기능을 모았고, 가정·공장·매장을 본뜬 실험 환경이 있습니다.[5]",
+   "how_far": "채용은 일본 기업 연결을 맡은 라프라스(LAPRAS)가 함께 진행합니다.[1] 비자·이사 지원 조건은 공고에 없어 면접 때 확인합니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience analyzing and evaluating robot data: statistics and visualization of trajectories and manipulation logs, task success/failure assessment, and metrics for dataset diversity and quality.",
+   "short": "로봇 움직임 기록을 통계·그림으로 보고, 성공/실패를 가르고, 데이터가 얼마나 다양한지 재 본 경험.",
+   "why": "AIRoA 데이터에는 과제·동작마다 성공 꼬리표가 있고, 공개판은 성공만 남겼습니다.[2][3] 학습용 과제 75개 중 '선반 안에 넘어진 물건 복구'는 561,437개·2,222시간인데 '식기세척기'는 5,561개·45시간이라 쏠림이 큽니다.[2]",
+   "actually": {
+    "items": [
+     "**궤적 통계** — 관절·손끝 위치의 분포, 과제별 소요 시간 분포.",
+     "**성공/실패** — 조종 중에 붙인 꼬리표가 실제 영상과 맞는지 교차 검사.[2]",
+     "**다양성 지표** — 과제·동작 이름·거점·로봇·조종자별 시간 분포. 한 과제가 전체를 먹지 않는지. {추론}"
+    ]
+   },
+   "refs": [
+    2,
+    3
+   ],
+   "study": [
+    "airoa-moma-dataset"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Understanding of sensor characteristics (camera, depth, IMU, force/tactile), time synchronization, and calibration; knowledge of robot learning dataset formats such as LeRobot and Open X-Embodiment (RLDS).",
+   "short": "센서마다 빠르기가 달라 시간을 맞춰야 하고, 로봇 학습용 표준 형식(LeRobot·RLDS)을 안다.",
+   "why": "HSR 카메라는 30Hz, 관절·힘 센서는 100Hz 로 기록됩니다.[3] AIRoA 는 이를 10Hz 로 맞추고, 그 순간 값이 새로 들어온 것인지 예전 값을 이어 쓴 것인지 표시를 같이 남깁니다.[2]",
+   "actually": {
+    "items": [
+     "**시간 맞추기** — 정해진 격자 시각마다 그 전까지 들어온 마지막 값을 쓰고, 새 값이 없으면 '오래된 값' 표시.[2][3]",
+     "**보정(calibration)** — 로봇마다 엔코더 오프셋이 달라 로봇별로 바로잡았다.[2]",
+     "**LeRobot** — Hugging Face 의 로봇 학습 데이터 형식. AIRoA 공개판이 이 형식이다.[3][7]",
+     "**Open X-Embodiment(RLDS)** — 여러 기관의 로봇 데이터를 한 형식(RLDS, 강화학습 데이터 형식)으로 모은 공개 묶음. 로봇 학습 데이터의 또 다른 표준.[8][27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "30Hz 카메라 + 100Hz 관절을 10Hz 로 맞추고 '새 값' 표시",
+     "body": "관절 값이 0.11~0.21초 동안 끊긴 가상 기록입니다. 0.2초 칸은 카메라만 새 값이고 관절은 0.1초 값을 이어 씁니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "cam = [(round(i / 30, 4), f\"img{i}\") for i in range(9)]\njoint = [(round(i / 100, 4), round(0.01 * i, 2)) for i in range(30) if not 11 <= i <= 21]\n\ndef resample(stream, grid):\n    out, j, last = [], 0, None\n    for t in grid:\n        fresh = False\n        while j < len(stream) and stream[j][0] <= t:\n            last = stream[j][1]; j += 1; fresh = True\n        out.append((t, last, fresh))\n    return out\n\nfor (t, c, cf), (_, q, qf) in zip(resample(cam, [0.0, 0.1, 0.2]), resample(joint, [0.0, 0.1, 0.2])):\n    print(f\"t={t:.1f}s cam={c}({'new' if cf else 'old'}) joint={q}({'new' if qf else 'old'})\")\n# t=0.0s cam=img0(new) joint=0.0(new)\n# t=0.1s cam=img3(new) joint=0.1(new)\n# t=0.2s cam=img6(new) joint=0.1(old)"
+    }
+   ],
+   "refs": [
+    2,
+    3,
+    7,
+    8,
+    27
+   ],
+   "study": [
+    "lerobot-v3",
+    "oxe-paper",
+    "airoa-moma-dataset"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Proven optimization of workloads at 10TB+/day or petabyte scale.・",
+   "short": "하루 10TB 넘게, 또는 PB 단위에서 처리 시간·비용을 실제로 줄여 본 경험.",
+   "why": "목표 100만 시간은 지금의 12배가 넘습니다.[1][2] 같은 코드로 양만 늘리면 저장·변환 비용이 그대로 불어납니다. AIRoA 가 카메라를 JPEG 로 줄여 에피소드당 용량을 10분의 1 수준으로 만든 것이 이런 최적화의 예입니다.[2]",
+   "actually": {
+    "items": [
+     "원본을 한 번만 읽고 중간 형식에서 여러 판을 굽는다 — 비싼 디코딩을 반복하지 않는다.[2]",
+     "파일 크기를 맞춰 작은 파일을 없앤다.[7]",
+     "영상 디코딩처럼 무거운 칸은 GPU·전용 작업자에 따로 둔다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    7
+   ],
+   "study": [
+    "ray-data",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating data-processing workloads on Kubernetes (e.g., EKS, GKE).",
+   "short": "데이터 처리 작업을 쿠버네티스(EKS·GKE) 위에서 띄우고 운영해 본 경험.",
+   "why": "공고의 기술 태그에 Kubernetes 가 있습니다.[1] 변환 묶음 하나 = 컨테이너 작업 하나로 띄우고, 끝나면 자원을 돌려주는 구조가 쿠버네티스 Job 의 쓰임입니다.[20] 회사는 실제 클러스터 구성을 공개하지 않았습니다.",
+   "actually": {
+    "items": [
+     "**Job** — 끝나는 작업을 실패하면 정해진 횟수만큼 다시 돌린다.[20]",
+     "**자원 요청** — 영상 디코딩은 메모리·CPU 를 많이 먹어 요청량을 잘못 잡으면 Pending·OOM 이 난다.",
+     "**Ray·Spark on k8s** — 분산 엔진을 쿠버네티스 위에 띄우는 운영 방식. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "wiki-kubernetes"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience building pipelines that feed ML training jobs, including dataloader/sharding optimization (WebDataset, Mosaic StreamingDataset, Lance, etc.) and dataset versioning for reproducibility.",
+   "short": "GPU 가 데이터를 기다리지 않게 학습 입력을 쪼개 흘리고, 어떤 판으로 학습했는지 고정한다.",
+   "why": "AIRoA 는 학습용 15,952시간으로 π0.5 를 이어 학습시켰습니다.[2] GPU 가 비싼 만큼 데이터 읽기가 느려 GPU 가 노는 시간이 곧 돈입니다. {추론}",
+   "actually": {
+    "items": [
+     "**WebDataset** — tar 조각(shard)을 순서대로 흘려 읽는다.[10]",
+     "**Mosaic StreamingDataset** — 클라우드 저장소에서 조각을 받아 가며 학습, 중간에 멈춘 지점부터 이어 읽기.[22]",
+     "**Lance** — 무작위 접근이 빠른 열 단위 형식, 벡터 색인도 붙는다.[23]",
+     "**판 고정** — 학습 기록에 데이터 판 이름(위 계보 예시의 해시)을 같이 남긴다."
+    ]
+   },
+   "refs": [
+    2,
+    10,
+    22,
+    23
+   ],
+   "study": [
+    "lerobot-v3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience building dataset search and discovery, using full-text search and vector search (e.g., OpenSearch, FAISS, pgvector).",
+   "short": "'컵을 선반에 놓는 장면'처럼 글로 찾거나 비슷한 장면을 찾는 검색을 데이터셋에 붙인다.",
+   "why": "원천 동작 이름만 3,085개, 과제 꼬리표가 1,432개입니다.[2] 이름이 조금씩 다르게 붙은 것들을 낱말 검색만으로는 다 못 찾아, 뜻이 비슷한 것을 찾는 벡터 검색을 같이 씁니다. {추론}",
+   "actually": {
+    "items": [
+     "**전문 검색(OpenSearch)** — 동작 이름·과제 설명의 낱말로 찾기.",
+     "**벡터 검색(FAISS·pgvector)** — 글이나 영상 장면을 숫자 벡터로 바꿔 가까운 것을 찾는다.[19]",
+     "둘을 섞으면 '이름이 다른데 같은 동작'을 묶어 찾을 수 있다. {추론}"
+    ]
+   },
+   "refs": [
+    2,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience building and operating annotation platforms (e.g., CVAT, Label Studio, Labelbox), designing human-in-the-loop workflows, and managing annotation quality.",
+   "short": "사람이 영상에 꼬리표를 다는 도구와 절차를 운영하고, 그 꼬리표 품질을 관리해 본 경험.",
+   "why": "AIRoA 는 꼬리표를 나중에 다는 대신 **조종하는 동안** 단다 — 기록 시간의 99.7%가 꼬리표 달린 동작 조각입니다.[2] 그래도 지시-동작 불일치를 자동 교차 검사로 잡아야 했고, 무작위 눈 검사를 합니다.[2] 사람이 확인·수정하는 고리가 여기 붙습니다.",
+   "actually": {
+    "items": [
+     "**CVAT·Label Studio** — 영상 구간·물체 상자를 사람이 표시하는 공개 도구.[18]",
+     "**사람 검수 고리** — 자동 검사가 의심한 에피소드만 사람에게 보낸다. {추론}",
+     "**품질 관리** — 같은 영상을 두 사람에게 줘 일치율을 잰다. {추론}"
+    ]
+   },
+   "refs": [
+    2,
+    18
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience with large-scale telemetry or streaming ingestion from devices and fleets (e.g., Kafka, Kinesis, MQTT).",
+   "short": "로봇 여러 대가 보내는 상태 신호를 Kafka·MQTT 같은 통로로 끊김 없이 받아 본 경험.",
+   "why": "AIRoA 는 8개 거점·56대 로봇을 원격 조종 센터와 메시 VPN 으로 잇고, 세션 추적·업로드 상태를 대시보드로 봅니다.[2] 공고의 기술 태그에도 Kafka 가 있습니다.[1] 회사가 실제로 어떤 메시지 시스템을 쓰는지는 공개되지 않았습니다.",
+   "actually": {
+    "items": [
+     "**Kafka** — 많은 기기의 기록을 주제(topic)별로 순서대로 쌓아 여러 소비자가 읽는다.[16]",
+     "**MQTT** — 작은 기기용 가벼운 메시지 규약.[17]",
+     "**큰 영상은 메시지로 안 보낸다** — AIRoA 도 영상은 로봇 안에 저장해 파일로 올리고, 실시간 통로는 상태·진행 신호에 쓴다는 구조로 읽힌다.[2] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    16,
+    17
+   ],
+   "study": [
+    "wiki-kafka"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience building lakehouses (e.g., Apache Iceberg, Delta Lake, Hudi) with query engines such as Trino or Athena.",
+   "short": "파일 창고(S3) 위에 표처럼 조회되는 층(Iceberg 등)을 얹고 Trino·Athena 로 SQL 을 날려 본 경험.",
+   "why": "에피소드 메타데이터(과제·동작·거점·로봇·성공)는 표입니다.[2] 이 표를 오브젝트 저장소 위에 Iceberg 같은 표 형식으로 두면 연구자가 SQL 로 바로 고를 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**Iceberg** — Parquet 파일 묶음을 '표'로 보이게 하고, 스냅숏(시점별 판)으로 예전 판을 다시 읽는다.[14]",
+     "**Trino·Athena** — 저장소 위 표에 SQL 을 날리는 엔진.[15]",
+     "판마다 스냅숏이 남아 '논문 때 썼던 그 판'을 다시 읽는 데 쓴다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "연구자가 날릴 법한 조회",
+     "body": "가상의 에피소드 메타 표입니다. 성공한 것만, 거점·과제별 시간 합계. {추론}",
+     "lang": "sql",
+     "code": "SELECT site, sht_template, ROUND(SUM(duration_s) / 3600.0, 1) AS hours\nFROM moma.pa_episode FOR VERSION AS OF 8812345\nWHERE success = true AND duration_s BETWEEN 1.0 AND 60\nGROUP BY site, sht_template\nORDER BY hours DESC;"
+    }
+   ],
+   "refs": [
+    2,
+    14,
+    15
+   ],
+   "study": [
+    "iceberg-docs",
+    "fde-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "#Others (linguistic qualification, etc.)\n【Highly appreciated】 English proficiency at business level; Japanese proficiency a plus.",
+   "short": "언어 정리: 영어 업무 수준은 크게 본다, 일본어는 가산점.",
+   "why": "자격요건의 '일본어 업무 수준'과 달리, 여기와 원티드 안내 머리말은 영어만 필수로 적었습니다.[1] 연구 조직의 공용어가 영어라는 뜻으로 읽힙니다. {추론}",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "표보다 영상·센서 기록 같은 '큰 덩어리 데이터'를 다뤄 보고 싶은 데이터 엔지니어",
+   "자율주행·영상 분석·IoT 파이프라인 경험을 로봇 AI 로 옮기고 싶은 사람",
+   "만든 데이터가 공개 데이터셋·논문으로 남는 일을 원하는 사람[1][2]",
+   "영어로 일하며 일본에서 살아 볼 생각이 있는 사람"
+  ],
+  "hard": [
+   "일본 이주가 필수다[1]",
+   "언어 요건이 공고 안에서 엇갈린다 — 일본어가 필수인지 지원 전에 확인해야 한다[1]",
+   "회사 인프라(분산 엔진·클러스터)가 공개되지 않아 들어가서 알게 되는 부분이 많다",
+   "생긴 지 2년이 안 된 단체라 체계를 직접 만드는 일이 많을 것이다[5] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "30Hz 카메라와 100Hz 관절 센서를 한 에피소드로 맞추려면? 중간에 한쪽이 끊기면?",
+   "a": "회사가 10Hz 격자 + '새 값' 표시로 푼 문제.[2]"
+  },
+  {
+   "q": "8만 시간 원천에서 학습용 판을 다시 구우려면 원본 bag 을 매번 다시 읽어야 하나요?",
+   "a": "rebake 의 중간 형식 설계 이유.[2]"
+  },
+  {
+   "q": "같은 동작인데 길이가 0.6초인 에피소드와 58초인 에피소드, 어떻게 걸러 내나요? 기준은 누가 정하죠?",
+   "a": "길이 이상치 필터와 공개판의 1~60초 기준.[2][4]"
+  },
+  {
+   "q": "에피소드 수백만 개를 파일로 어떻게 나눠 담겠어요? 학습 때 무작위로 읽어야 한다면요?",
+   "a": "LeRobot v3 의 파일 묶기와 WebDataset·Lance 차이.[7][10][23]"
+  },
+  {
+   "q": "논문에 쓴 데이터 판을 1년 뒤 그대로 다시 만들려면 무엇을 남겨야 하나요?",
+   "a": "묶음별 버전 표시와 계보.[2][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "원티드 · [AIRoA] R&D-038 Data Engineer (근무지 일본)",
+   "url": "https://www.wanted.co.kr/wd/400794",
+   "kind": "posting",
+   "date": "2026-12-01",
+   "note": "업무·요건·우대·연봉·복지·근무지·언어 안내 (LAPRAS Global Bridge 채용)"
+  },
+  {
+   "n": 2,
+   "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training (arXiv:2611.40310)",
+   "url": "https://arxiv.org/abs/2611.40310",
+   "kind": "company",
+   "date": "2026-11-30",
+   "note": "AIRoA 연구진(이사장 오가타 데쓰야 등 20명) — 수집 구조·rebake·필터·표 2 숫자. 본문 HTML 판으로 3~5.1절 확인, 뒷부분 일부는 요약만 봄"
+  },
+  {
+   "n": 3,
+   "title": "AIRoA MoMa Dataset: A Large-Scale Hierarchical Dataset for Mobile Manipulation (arXiv:2509.25032)",
+   "url": "https://arxiv.org/abs/2509.25032",
+   "kind": "company",
+   "date": "2025-09-29",
+   "note": "첫 공개판 — 센서·주기(30Hz/100Hz)·SHT/PA 꼬리표·LeRobot v2.1"
+  },
+  {
+   "n": 4,
+   "title": "Hugging Face · airoa-org/airoa-moma 데이터셋 카드",
+   "url": "https://huggingface.co/datasets/airoa-org/airoa-moma",
+   "kind": "company",
+   "date": "2025-11",
+   "note": "v1.1 — 필터 수치(1~60초·튐 1.0·지연 0.3초)·CC BY-NC-SA 4.0·동의 후 받기"
+  },
+  {
+   "n": 5,
+   "title": "PR TIMES · AIRoA、研究開発と法人機能を平和島拠点(約3,500㎡)へ集約",
+   "url": "https://prtimes.jp/main/html/rd/p/000000015.000158322.html",
+   "kind": "company",
+   "date": "2026-08-04",
+   "note": "주소·설립 2024년 12월·이사장·2025년도 약 8만 시간"
+  },
+  {
+   "n": 6,
+   "title": "원티드 · [AIRoA] Robotics Engineer (Teleoperation / UMI)",
+   "url": "https://www.wanted.co.kr/wd/400793",
+   "kind": "posting",
+   "note": "같은 회사 원격 조종 공고 — 시연 데이터 품질·로그·실패 분류"
+  },
+  {
+   "n": 7,
+   "title": "LeRobot 문서 · LeRobotDataset v3.0",
+   "url": "https://huggingface.co/docs/lerobot/lerobot-dataset-v3",
+   "kind": "reference"
+  },
+  {
+   "n": 8,
+   "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models (arXiv:2310.08864)",
+   "url": "https://arxiv.org/abs/2310.08864",
+   "kind": "reference"
+  },
+  {
+   "n": 9,
+   "title": "MCAP 사양",
+   "url": "https://mcap.dev/spec",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "WebDataset (GitHub)",
+   "url": "https://github.com/webdataset/webdataset",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Ray Data 문서",
+   "url": "https://docs.ray.io/en/latest/data/data.html",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Apache Airflow · Core Concepts",
+   "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "OpenLineage 문서",
+   "url": "https://openlineage.io/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Apache Iceberg 문서",
+   "url": "https://iceberg.apache.org/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Trino 문서",
+   "url": "https://trino.io/docs/current/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Apache Kafka 문서",
+   "url": "https://kafka.apache.org/documentation/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "MQTT 사양",
+   "url": "https://mqtt.org/mqtt-specification/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Label Studio 문서",
+   "url": "https://labelstud.io/guide/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "pgvector (GitHub)",
+   "url": "https://github.com/pgvector/pgvector",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Kubernetes 문서 · Jobs",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "国税庁 · 令和6年分 民間給与実態統計調査",
+   "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2024/minkan.htm",
+   "kind": "reference",
+   "date": "2025-09",
+   "note": "1년 근무 급여소득자 평균 478만 엔, 정사원 545만 엔"
+  },
+  {
+   "n": 22,
+   "title": "MosaicML Streaming 문서",
+   "url": "https://docs.mosaicml.com/projects/streaming/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Lance 문서",
+   "url": "https://lancedb.github.io/lance/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Apache Parquet 문서",
+   "url": "https://parquet.apache.org/docs/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Apache Spark 문서",
+   "url": "https://spark.apache.org/docs/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "LeRobot (GitHub)",
+   "url": "https://github.com/huggingface/lerobot",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "RLDS (GitHub)",
+   "url": "https://github.com/google-research/rlds",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "FFmpeg Wiki · H.264 인코딩 안내",
+   "url": "https://trac.ffmpeg.org/wiki/Encode/H.264",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "airoa-org/rebake (GitHub)",
+   "url": "https://github.com/airoa-org/rebake",
+   "kind": "company",
+   "note": "ROS bag·MCAP → LeRobot 변환 도구, Apache-2.0 (논문 4절 기준)"
+  }
+ ],
+ "caveat": "회사 근거는 AIRoA 의 논문 두 편·데이터셋 카드·보도자료입니다. 분산 엔진·오케스트레이터·클러스터·메시지 시스템은 공개되지 않아, 공고에 적힌 도구의 공식 문서로 '보통 이런 것'을 보였습니다. 2026-11 논문은 본문 일부만 원문으로 확인했습니다. 언어 요건은 공고 안에서 엇갈리니 지원 전에 확인하세요.",
+ "resources": [
+  {
+   "id": "airoa-moma-platform",
+   "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+   "by": "AIRoA 연구진 · arXiv · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2611.40310",
+   "why": "이 자리가 맡을 파이프라인 그 자체. 3~5절(수집 구조·rebake·필터·표 2)만 읽어도 업무 5줄이 다 보인다. 지원 전 필독."
+  },
+  {
+   "id": "airoa-moma-dataset",
+   "title": "AIRoA MoMa Dataset: A Large-Scale Hierarchical Dataset for Mobile Manipulation",
+   "by": "AIRoA 연구진 · arXiv · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://arxiv.org/abs/2509.25032",
+   "why": "센서·주기·과제/동작 꼬리표·필터 단계를 짧게 정리한 첫 공개판 논문. 로봇 데이터가 무엇으로 이뤄지는지 감 잡기."
+  },
+  {
+   "id": "lerobot-v3",
+   "title": "LeRobotDataset v3.0",
+   "by": "Hugging Face LeRobot 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://huggingface.co/docs/lerobot/lerobot-dataset-v3",
+   "why": "AIRoA 출력 형식. Parquet 표·MP4 영상·메타 표의 배치와 v2.1 과의 차이 — 스키마·저장 업무와 우대사항의 형식 요건."
+  },
+  {
+   "id": "oxe-paper",
+   "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models",
+   "by": "Open X-Embodiment Collaboration · arXiv · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2310.08864",
+   "why": "여러 기관의 로봇 데이터를 RLDS 한 형식으로 모은 사례. 우대사항의 RLDS 요건과 '데이터 다양성' 감각."
+  },
+  {
+   "id": "mcap-docs",
+   "title": "MCAP 사양",
+   "by": "Foxglove · 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mcap.dev/spec",
+   "why": "로봇 녹화 파일의 구조(채널·청크·색인). 자격요건의 MCAP/rosbag 이해."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "저장 형식·복제·분할·일괄/스트림 처리의 원리. '운영 등급 분산 데이터 시스템' 요건의 바탕."
+  },
+  {
+   "id": "fde-book",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수집→저장→변환→서빙의 데이터 수명 주기와 품질·계보·오케스트레이션을 한 권에. 업무 첫 줄 '전체 수명 주기'의 지도."
+  },
+  {
+   "id": "spark-guide",
+   "title": "스파크 완벽 가이드",
+   "by": "빌 체임버스 · 마테이 자하리아 · 한빛미디어 · 2019",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%8C%8C%ED%81%AC%20%EC%99%84%EB%B2%BD%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "분산 ETL 요건의 Spark 쪽. DataFrame·파티션·셔플을 먼저 보고, 최신 기능은 공식 문서로 보충."
+  },
+  {
+   "id": "ray-data",
+   "title": "Ray Data",
+   "by": "Ray 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ray.io/en/latest/data/data.html",
+   "why": "파이썬 함수·모델 추론을 여러 컴퓨터·GPU 에 나눠 돌리는 법. 영상·이미지 처리와 학습 입력 공급에 맞는 분산 엔진."
+  },
+  {
+   "id": "airflow-book",
+   "title": "Apache Airflow 기반의 데이터 파이프라인",
+   "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+   "why": "오케스트레이션 요건. DAG·센서·재실행·백필을 직접 짜 본다."
+  },
+  {
+   "id": "openlineage",
+   "title": "OpenLineage 문서",
+   "by": "OpenLineage(LF AI & Data)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openlineage.io/docs/",
+   "why": "'어느 입력·어느 작업이 이 판을 만들었나'를 남기는 표준. 업무의 계보·재현성 요건."
+  },
+  {
+   "id": "iceberg-docs",
+   "title": "Apache Iceberg 문서",
+   "by": "Apache 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://iceberg.apache.org/docs/latest/",
+   "why": "레이크하우스 우대사항. 스냅숏·시점 조회로 '예전 판 다시 읽기'."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "이 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Job·자원 요청·Pending 읽기 — 데이터 작업을 쿠버네티스에 띄우는 우대사항의 바탕."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "이 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kafka",
+   "why": "기기 원격 측정 수집 우대사항. 토픽·파티션·소비자 그룹과 '보냈다 ≠ 처리됐다'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로봇 데이터 읽기",
+   "time": "1주",
+   "goal": "로봇 데이터가 무엇(영상·관절·힘·꼬리표)으로 이뤄지고 AIRoA 가 어떻게 흘리는지 설명할 수 있다.",
+   "task": "두 논문의 3~5절을 읽고 위 '데이터 흐름' 7단계를 각자 한 문장 + 숫자 하나(56대·80,809시간·10Hz·8.6%…)로 노트에 다시 쓴다.",
+   "resources": [
+    "airoa-moma-dataset",
+    "airoa-moma-platform"
+   ]
+  },
+  {
+   "title": "형식 다뤄 보기",
+   "time": "1~2주",
+   "goal": "녹화 파일(MCAP)을 읽어 시간을 맞추고 LeRobot 형식으로 써 낼 수 있다.",
+   "task": "가상 30Hz 영상 프레임·100Hz 관절 값을 MCAP 으로 만들고, 10Hz 로 맞춘 뒤('새 값' 표시 포함) Parquet 표 + MP4 로 LeRobot 형식처럼 저장한다. 에피소드 100개를 100MB 단위 파일로 묶는다.",
+   "resources": [
+    "mcap-docs",
+    "lerobot-v3"
+   ]
+  },
+  {
+   "title": "나눠 돌리고 거르기",
+   "time": "2~3주",
+   "goal": "에피소드 변환·검사를 여러 작업자에 나눠 돌리고, 품질 지표로 거른다.",
+   "task": "2단계 변환을 Ray Data(또는 Spark)로 에피소드 1,000개에 돌린다. 길이 이상치·값 튐·지연 필터를 붙이고 거점·로봇별 탈락률 표를 뽑는다.",
+   "resources": [
+    "ray-data",
+    "spark-guide",
+    "fde-book"
+   ]
+  },
+  {
+   "title": "판 관리와 조회",
+   "time": "2주",
+   "goal": "같은 입력·같은 규칙이면 같은 판이 나오고, 연구자가 SQL 로 골라 쓸 수 있다.",
+   "task": "3단계 작업을 Airflow DAG 로 엮고, 판 이름(입력·코드·설정 해시)을 붙인다. 에피소드 메타 표를 Iceberg 로 두고 '성공한 것만, 과제별 시간' 조회와 예전 스냅숏 조회를 해 본다.",
+   "resources": [
+    "airflow-book",
+    "iceberg-docs",
+    "openlineage"
+   ]
+  },
+  {
+   "title": "운영 바닥 (선택)",
+   "time": "계속",
+   "goal": "데이터 작업을 쿠버네티스에 띄우고 기기 신호를 스트림으로 받는다.",
+   "task": "4단계 변환 작업을 쿠버네티스 Job 으로 띄우고, 가상 로봇 10대의 상태 신호를 Kafka 로 받아 업로드 진행 대시보드를 만든다.",
+   "resources": [
+    "wiki-kubernetes",
+    "wiki-kafka",
+    "ddia"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **연 800만~2,000만 엔**. 일본 정사원 평균(545만 엔)의 1.5~3.7배 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉",
+    "value": "800만 엔 ~ 2,000만 엔",
+    "basis": "공고",
+    "note": "정규직, 수습 3개월(조건 같음). 범위 안에서 경력에 따라 정해진다 [1]"
+   },
+   {
+    "label": "일본 정사원 평균 급여",
+    "value": "545만 엔",
+    "peer": true,
+    "basis": "공공 통계 · 2024년",
+    "note": "국세청 민간급여실태통계조사, 1년 근무한 정사원(정직원) 평균. 전체 급여소득자 평균은 478만 엔 [21]"
+  }
+  ],
+  "how": "AIRoA 는 일반사단법인이라 상장사 같은 평균 급여 공시가 없다 — 공시 숫자 없음. 비교 줄은 일본 전체 평균이라 직군·경력이 다르다(이 자리는 경력 5년 이상) {추론}. 원화 환산은 환율에 따라 달라 적지 않는다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 시간",
+    "detail": "플렉스타임(하루 표준 8시간·휴게 1시간), 코어타임 11:00~16:00"
+   },
+   {
+    "name": "휴일",
+    "detail": "주 2일(토·일)"
+   },
+   {
+    "name": "교육",
+    "detail": "OJT, 해외 포함 외부 컨퍼런스 참가, 외부 교육 지원, 사내 스터디·사내 도서관"
+   },
+   {
+    "name": "평가",
+    "detail": "연 2회(반기마다)"
+   },
+   {
+    "name": "도서",
+    "detail": "책 구입 지원"
+   },
+   {
+    "name": "식사",
+    "detail": "점심·간식 보조, 음료 무료"
+   },
+   {
+    "name": "통근",
+    "detail": "통근 수당 월 최대 5만 엔"
+   },
+   {
+    "name": "행사",
+    "detail": "월 1회 전사 행사(AIRoA Circle·친목회), 패밀리 데이"
+   },
+   {
+    "name": "보험",
+    "detail": "사회보험 완비"
+   }
+  ],
+  "note": "공고의 복리후생 칸 그대로다(2026-12 게시) [1]. 초과근무 있음, 사내 금연."
+ },
+ "location": {
+  "name": "AIRoA 평화도 거점 (도쿄류쓰센터 A동)",
+  "address": "東京都大田区平和島6-1-1 東京流通センターA棟 AW4-5,6",
+  "postal": "143-0006",
+  "map_url": "https://map.naver.com/p/search/%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%92%8C%E5%B3%B66-1-1",
+  "near": "도쿄 모노레일 류쓰센터역 바로 옆 {추론}",
+  "note": "공고의 근무지와 2026-08 보도자료의 등기 주소가 같다. 약 3,500㎡, 2025-09-22 부터 연구 거점 [1][5]"
+ }
+}
