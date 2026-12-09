@@ -1,0 +1,893 @@
+{
+ "id": "spacex-starlink-mobile-antenna-engineer",
+ "company": "SpaceX",
+ "role": "안테나 엔지니어",
+ "team": "Starlink Mobile(위성-휴대폰 직접 통신) 프로그램",
+ "jobs": [
+  "ats-greenhouse:spacex:8587170002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "위성이 평범한 LTE 휴대폰과 바로 통화·문자·데이터를 주고받게 해 주는 **위성 쪽 위상배열 안테나**(작은 안테나 수백~수천 개의 위상을 바꿔 전파 방향을 전자적으로 돌리는 안테나)를 설계하고, 시제품을 만들어 재고, 양산품을 검증하는 자리입니다.[1] 위성은 초속 7.7km로 지나가고 휴대폰 송신 출력은 최대 0.2W라서, 회사는 이 연결을 위해 2.7m × 2.3m 크기의 위상배열과 자체 칩을 만들었다고 밝혔습니다.[2]",
+  "env": "전기·반도체·소프트웨어·기계·제조 팀과 같이 일하고 경영진과도 자주 이야기합니다.[1] 근무지는 미국 워싱턴주 레드먼드이고, ITAR(미국 방산 수출 규정) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][15]",
+  "oneline": "소프트웨어 자리가 아니라 **RF·안테나 하드웨어 엔지니어** 자리입니다. 개발자에게 닿는 부분은 디지털 빔포밍 소프트웨어 시험과 현장 RF 데이터 분석(Python·MATLAB)입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design of advanced antenna and feed systems in support of next generation phased array antennas and their test systems",
+   "short": "다음 세대 위성용 위상배열의 안테나 소자와, 그 소자들에 신호를 나눠 주는 급전(feed) 구조를 설계하는 일.",
+   "why": "회사는 휴대폰의 낮은 안테나 이득과 작은 송신 출력(최대 0.2W)을 이기려고 아주 예민한 수신기와 고출력 송신기를 단 큰 위상배열을 만들었다고 했습니다.[2] 2026년 3월에는 사용자당 최대 150Mbps를 목표로 한 2세대(V2) 위성을 발표해, '다음 세대' 배열 설계가 지금 진행 중인 일입니다.[5] 그 앞서 2025년 9월에는 휴대폰 직접 통신에 쓸 주파수를 EchoStar에서 사들이기로 했습니다.[6] 주파수가 바뀌면 안테나 소자 크기와 대역도 다시 맞춰야 합니다. {추론}",
+   "actually": {
+    "intro": "위상배열 안테나를 설계할 때 보통 정하는 것입니다. 스타링크 위성 배열의 실제 설계 값은 공개되지 않았습니다.[7][21]",
+    "items": [
+     "**소자(element)** — 패치·다이폴처럼 배열을 이루는 작은 안테나 하나. 쓰는 주파수(1.6~2.7GHz LTE 대역[2])에서 잘 맞도록 크기와 모양을 정한다.",
+     "**소자 간격** — 보통 반 파장 안팎. 너무 넓으면 빔을 크게 꺾을 때 엉뚱한 방향에도 큰 빔(그레이팅 로브)이 생긴다.[7]",
+     "**급전(feed) 구조** — 한 신호를 여러 소자로 나누거나(송신) 모으는(수신) 선로·분배기. 소자마다 손실과 위상이 고르게 가야 한다.[21]",
+     "**편파** — 전파가 떨리는 방향. 휴대폰 안테나는 놓인 방향이 제각각이라 편파를 어떻게 받을지 정해야 한다. {추론}",
+     "**시험 장치** — 공고는 배열뿐 아니라 '그 시험 시스템'도 설계 대상으로 적었다 — 배열을 재는 지그·기준 안테나까지 만든다는 뜻이다.[1]"
+    ]
+   },
+   "how_far": "어떤 크기·몇 개 빔이 필요한지는 시스템 설계(위성 고도·빔 크기·배치)에서 정해집니다.[2] 이 자리는 그 요구를 실제 소자·급전 구조로 바꾸고 시뮬레이션으로 확인하는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    21
+   ],
+   "study": [
+    "balanis",
+    "mailloux",
+    "adi-phased"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Fabricate and characterize prototypes of antennas, feed systems, and radio frequency (RF) front ends",
+   "short": "설계한 안테나·급전 구조·RF 프런트엔드(안테나 바로 뒤 증폭·필터 회로) 시제품을 만들어 실제 성능을 잰다.",
+   "why": "시뮬레이션과 실물은 늘 다릅니다 — 기판 재질 오차, 납땜, 커넥터가 결과를 바꿉니다. {추론} SpaceX는 위성 생산과 발사를 모두 직접 해서 빨리 키울 수 있다고 강조하는데, 시제품을 빨리 만들고 재는 능력이 그 바탕입니다.[2]",
+   "actually": {
+    "items": [
+     "**정합 확인** — 네트워크 분석기(VNA)로 반사(S11)를 재서, 신호가 안테나로 들어가지 않고 되돌아오는 양을 본다.[10]",
+     "**방사 패턴** — 전파 암실에서 각도마다 세기를 재서 빔 모양·이득·옆 빔(사이드로브)을 본다.[12]",
+     "**프런트엔드** — 저잡음 증폭기·전력 증폭기·필터가 원하는 이득을 내는지, 큰 신호에서 찌그러지지 않는지(IIP3) 잰다.[11]",
+     "**설계로 되먹임** — 잰 값과 시뮬레이션 차이를 찾아 모델을 고친다. {추론}"
+    ]
+   },
+   "how_far": "직접 기판을 깎고 납땜하는 실험실 경험이 있으면 강합니다. 최소선은 VNA로 S11을 재고 시뮬레이션과 겹쳐 그려 차이를 설명하는 것입니다. {추론}",
+   "refs": [
+    2,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "keysight-vna",
+    "pozar"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to development of software and testing of digital beamforming systems to demonstrate full phased array functionality",
+   "short": "소자마다 신호를 디지털로 계산해 빔을 만드는 '디지털 빔포밍' 소프트웨어를 같이 만들고 시험한다 — 개발자에게 가장 가까운 줄.",
+   "why": "회사는 위성에 자체 설계 칩(custom silicon)과 위상배열, 그리고 빔의 크기·배치를 최적화하는 소프트웨어 알고리즘을 실었다고 했습니다.[2][3] 빔을 하드웨어 위상 변환기 대신 숫자 계산으로 만들면 한 배열로 여러 빔을 동시에 만들 수 있습니다.[8]",
+   "actually": {
+    "items": [
+     "**빔 돌리기** — 소자마다 위상을 조금씩 다르게 주면 빔이 그 방향으로 꺾인다. 아래 예처럼 계산한다.[7]",
+     "**여러 빔** — 같은 소자 신호에 서로 다른 가중치 묶음을 곱하면 빔이 여러 개 생긴다(디지털이라 가능).[8]",
+     "**간섭 피하기** — 원하는 방향은 살리고 간섭 방향에는 0(널)을 만드는 가중치(MVDR 등)도 있다.[8]",
+     "**보정(calibration)** — 소자마다 실제 위상·이득이 조금씩 달라 표를 만들어 맞춘다. {추론}",
+     "**시험 자동화** — 가중치를 바꾸며 패턴을 재고 결과를 자동으로 비교하는 스크립트(Python·C#·MATLAB).[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "8개 소자로 30도 방향에 빔 만들기 (직접 돌린 출력)",
+     "body": "1.9GHz, 반 파장 간격. 소자마다 위상을 90도씩 늦추면 빔 꼭대기가 30도로 갑니다. 같은 세기를 8개가 모으면 소자 하나보다 10·log10(8) ≈ 9dB 셉니다.[7]",
+     "lang": "python",
+     "code": "import numpy as np\nc = 3e8; f = 1.9e9; lam = c / f; N = 8; d = lam / 2; th0 = np.radians(30)\nphase = -2 * np.pi * d * np.sin(th0) / lam * np.arange(N)\nprint(\"element phase (deg):\", np.round(np.degrees(phase) % 360).astype(int))\nth = np.radians(np.linspace(-90, 90, 1801))\naf = np.abs(np.exp(1j * (2 * np.pi * d * np.outer(np.sin(th), np.arange(N)) / lam + phase)).sum(1))\nprint(\"peak at %.1f deg, array gain %.1f dB\" % (np.degrees(th[af.argmax()]), 20 * np.log10(af.max()) - 10 * np.log10(N)))\n# element phase (deg): [  0 270 180  90   0 270 180  90]\n# peak at 30.0 deg, array gain 9.0 dB"
+    }
+   ],
+   "how_far": "'Contribute'라 빔포밍 소프트웨어의 주인은 따로 있습니다. 안테나 엔지니어는 소프트웨어가 낸 빔이 물리적으로 맞는지 재고, 시험 코드를 짜고, 틀린 곳을 찾는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    8
+   ],
+   "study": [
+    "mathworks-bf",
+    "adi-phased",
+    "mailloux"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide phased array expertise to set specifications and debug problems covering satellite phased array and ground test products",
+   "short": "위성 배열과 지상 시험 장비의 사양(이득·빔 폭·출력 등)을 정하는 데 의견을 내고, 문제가 생기면 원인을 찾는다.",
+   "why": "회사는 위성 고도·빔 크기와 배치·앙각·위성 수를 'LTE가 겨우 되는 물리의 끝'에 맞춰 설계했다고 했습니다.[2] 여유가 적으니 배열 사양 하나가 서비스 전체를 좌우합니다. {추론}",
+   "actually": {
+    "intro": "사양을 정할 때 쓰는 계산의 예입니다. 거리·주파수는 설명용 값입니다.",
+    "items": [
+     "**거리 손실** — 전파는 거리 제곱에 비례해 약해진다(자유공간 손실).[24]",
+     "**휴대폰 쪽 한계** — 휴대폰은 최대 0.2W(23dBm)로만 보낸다.[2] 이 부족분을 위성 배열의 이득과 예민한 수신기가 메워야 한다.[2]",
+     "**도플러** — 위성이 초속 7.7km로 움직여 주파수가 밀린다.[2] 1.9GHz에서 최대 약 49kHz {추론}.",
+     "**지상 시험 장비** — 위성 배열을 땅에서 재는 장비의 정밀도도 사양에 들어간다. 시험 장비가 틀리면 멀쩡한 배열이 불량으로 나온다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기지국 5km와 위성 550km — 거리 손실 차이 (직접 돌린 출력)",
+     "body": "자유공간 손실 공식으로 계산했습니다.[24] 550km는 설명용 거리이고 실제 위성 고도·기울기 거리는 다릅니다. 같은 휴대폰 신호가 약 41dB(1만 배 넘게) 약해집니다.",
+     "lang": "python",
+     "code": "import math\nc = 3e8\ndef fspl_db(d_m, f_hz):\n    return 20 * math.log10(4 * math.pi * d_m * f_hz / c)\nprint(\"phone tx %.1f dBm\" % (10 * math.log10(0.2 * 1000)))\nfor km in (5, 550, 1000):\n    print(\"%5d km  FSPL %.1f dB\" % (km, fspl_db(km * 1e3, 1.9e9)))\nprint(\"max doppler at 1.9GHz: %.1f kHz\" % (7.7e3 / c * 1.9e9 / 1e3))\n# phone tx 23.0 dBm\n#     5 km  FSPL 112.0 dB\n#   550 km  FSPL 152.8 dB\n#  1000 km  FSPL 158.0 dB\n# max doppler at 1.9GHz: 48.8 kHz"
+    }
+   ],
+   "refs": [
+    2,
+    24
+   ],
+   "study": [
+    "balanis",
+    "spacex-dtc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform validation testing of prototype and production designs",
+   "short": "시제품과 양산품이 사양을 지키는지 정해진 시험으로 확인한다.",
+   "why": "회사는 1세대 위성을 400기 넘게(2025년 초) 올렸고, 2026년 3월에는 1세대 650기를 다 올렸다고 발표했습니다.[3][5] 이렇게 많이 만들면 '하나가 된다'보다 '전부 같은 품질'을 확인하는 시험이 중요해집니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 검증** — 시제품이 온도·진동 같은 조건에서도 패턴·이득을 지키는지. {추론}",
+     "**양산 검사** — 모든 제품을 빠르게 재는 짧은 시험(정합·소자별 동작)을 만든다. {추론}",
+     "**근접장 측정** — 큰 배열은 '먼 곳(원거리장)'이 수십~수백 m라 실내에서는 가까이서 재고 계산으로 원거리 패턴을 얻는다. 2.7m × 2.3m 배열이면 1.9GHz에서 원거리 기준(2D²/λ)이 약 160m다(직접 계산).[2][12]",
+     "**계측 자동화** — 같은 회사 EMC 시험 공고는 계측기 자동화와 시험 데이터 처리를 업무로 적었다 — 시험을 사람이 손으로 돌리지 않는 회사다.[20]"
+    ]
+   },
+   "refs": [
+    2,
+    3,
+    5,
+    12,
+    20
+   ],
+   "study": [
+    "keysight-vna",
+    "balanis"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to various aspects of the integration of the antennas into spacecraft and other systems",
+   "short": "안테나를 위성 몸체와 다른 장비에 붙이는 일 — 자리·배선·열·접는 구조 등을 다른 팀과 맞춘다.",
+   "why": "회사는 이 안테나를 스타링크 V2 mini 위성에 싣고 Falcon 9로 며칠마다 올려 궤도에서 펼친다고 했습니다.[2] 위성 안의 레이저 링크로 기존 스타링크 망에 붙기 때문에, 안테나는 위성 전체 시스템의 한 부품입니다.[2]",
+   "actually": {
+    "items": [
+     "**기계 팀과** — 발사 때 접혀 있다가 궤도에서 펼쳐지는 구조와 안테나 성능이 함께 맞아야 한다.[2] {추론}",
+     "**전기·반도체 팀과** — 배열 뒤의 칩·전원·배선이 안테나 패턴을 흐리지 않게 한다.[1] {추론}",
+     "**제조 팀과** — 많이 만들 수 있는 설계인지(조립 공차·검사 시간) 함께 본다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze in-the-field operational RF performance data of units and investigate methods to improve performance and debug issues",
+   "short": "궤도에 올라간 위성들이 실제로 보내 온 RF 성능 기록을 분석해 문제를 찾고 성능을 올릴 방법을 찾는다.",
+   "why": "같은 프로그램의 데이터 엔지니어 공고가 망의 핵심 지표와 넓게 퍼진 문제를 찾는 도구를 만든다고 적어, 이 데이터를 함께 다루는 팀이 따로 있습니다.[4] SpaceX는 스타링크 텔레메트리(위성·장비가 보내는 상태 기록)를 Kafka로 받아 쌓는 저장소를 만들었다고 소개했습니다.[19]",
+   "actually": {
+    "items": [
+     "**함대(fleet) 비교** — 같은 설계의 수백 기 중 유독 낮은 기를 찾는다. 아래 예처럼 평균 대신 중앙값으로 본다. {추론}",
+     "**조건별로 쪼개기** — 앙각·지역·시간대·온도별로 나눠 문제가 어디서만 생기는지 본다. {추론}",
+     "**설계로 되돌리기** — 현장 숫자와 시뮬레이션·지상 측정이 다르면 그 차이가 다음 세대 설계의 근거가 된다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "함대에서 이상한 위성 찾기 — 중앙값과 MAD (직접 돌린 출력)",
+     "body": "가짜 기록입니다. 평균과 표준편차는 이상값 자체에 끌려가서, 흔들리지 않는 중앙값·중앙 절대 편차(MAD)로 '얼마나 벗어났나'를 잽니다.",
+     "lang": "python",
+     "code": "import statistics as st\nsnr = {\"sat-01\": 6.1, \"sat-02\": 5.8, \"sat-03\": 6.3, \"sat-04\": 2.9,\n       \"sat-05\": 6.0, \"sat-06\": 5.9, \"sat-07\": 6.4, \"sat-08\": 4.1}\nmed = st.median(snr.values())\nmad = st.median(abs(v - med) for v in snr.values())\nfor k, v in snr.items():\n    z = (v - med) / (1.4826 * mad)\n    if z < -3:\n        print(f\"{k}: {v} dB  (fleet median {med:.2f}, robust z {z:.1f}) -> check\")\n# sat-04: 2.9 dB  (fleet median 5.95, robust z -8.2) -> check\n# sat-08: 4.1 dB  (fleet median 5.95, robust z -5.0) -> check"
+    }
+   ],
+   "how_far": "데이터 플랫폼을 만드는 자리는 아닙니다. Python·MATLAB으로 기록을 불러 쪼개고 그려서 'RF 원인'을 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    4,
+    19
+   ],
+   "study": [
+    "spacex-sw-blog"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in an engineering discipline",
+   "short": "공학 계열 학사.",
+   "why": "공고가 전공을 '공학'으로만 적었습니다.[1] 실제 업무가 전자기·회로라 전기전자·전파 전공이 유리합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of research or development experience in the areas of RF and antennas (internship and thesis work acceptable)",
+   "short": "RF·안테나 연구·개발 경험 2년 이상 — 인턴과 학위 논문도 친다.",
+   "why": "공고가 인턴·논문 경험도 인정한다고 적었습니다.[1] 연봉도 1단계·2단계 두 구간으로 적어, 석사 졸업 무렵의 사람도 지원할 수 있는 자리로 읽힙니다.[1] {추론}",
+   "how_far": "연구실에서 안테나를 설계 → 시뮬레이션 → 제작 → 측정까지 한 바퀴 돌려 본 경험을 숫자(대역폭·이득·S11)로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "balanis",
+    "pozar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience using one of the 3D electromagnetic (EM) simulation tools: CST, HFSS, FEKO, EMPro, TICRA or XFDTD",
+   "short": "안테나를 3차원으로 그려 전자기장을 계산하는 시뮬레이터(CST·HFSS 등) 하나를 1년 이상 써 본 경험.",
+   "why": "안테나 모양을 조금만 바꿔도 성능이 바뀌어, 만들기 전에 컴퓨터로 전자기장을 풀어 봅니다. 예컨대 HFSS는 안테나·부품·기판을 위한 3차원 전자기 시뮬레이터이고 유한·무한 위상배열도 계산한다고 소개합니다.[9] CST도 같은 일을 하는 도구입니다.[22]",
+   "actually": {
+    "items": [
+     "**단위 셀** — 큰 배열은 통째로 풀기 무거워, 소자 하나를 '무한히 반복된다'고 보고 풀어 빔을 꺾을 때의 정합 변화를 본다.[9]",
+     "**유한 배열** — 가장자리 소자는 가운데와 다르게 동작해 실제 크기로 한 번 더 확인한다.[9] {추론}",
+     "**결과 읽기** — S 파라미터(반사·결합)와 방사 패턴을 측정값과 겹쳐 본다.[10]"
+    ]
+   },
+   "how_far": "'one of'라 도구 하나를 깊게 쓴 경험이면 됩니다. 메시(계산 격자)·경계 조건·수렴을 왜 그렇게 정했는지 설명할 수 있는 수준이 최소선입니다. {추론}",
+   "refs": [
+    9,
+    10,
+    22
+   ],
+   "study": [
+    "hfss"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "중요한 일정이 있으면 야근·주말 근무를 할 수 있어야 한다.",
+   "why": "공고의 추가 요건에 그대로 있습니다.[1] 2세대 위성을 2027년부터 한 번에 50기 넘게 올리겠다는 일정이 발표돼 있습니다.[5] {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[15] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[18] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    15,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree or PhD in electrical engineering with some research/thesis work on RF or antennas",
+   "short": "전기공학 석·박사, 그것도 RF·안테나 쪽 연구·논문이 있으면 좋다.",
+   "why": "배열 설계·급전 구조·측정은 학부 과목보다 깊은 내용이라, 연구실에서 한 주제를 끝까지 판 경험을 우대합니다.[1] {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "mailloux"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with basic RF concepts such as impedance matching, linear and aperture antennas, smith chart, power handling metrics (IIP2, IMD), microwave network analysis, RF filter design",
+   "short": "RF 기본기 — 임피던스 정합·안테나 종류·스미스 차트·찌그러짐 지표(IIP2·IMD)·회로망 해석·필터 설계.",
+   "why": "안테나 하나만 잘 만들어도 앞뒤 회로와 맞지 않으면 신호가 되돌아가거나 찌그러집니다. 공고가 꼽은 낱말들이 그 '맞추기'와 '찌그러짐'의 기본 용어입니다.[1]",
+   "level": {
+    "basic": "반사 계수·반사 손실·VSWR 을 계산하고 스미스 차트에서 정합 회로를 그린다.[10][13]",
+    "work": "S 파라미터로 여러 단을 이어 보고, 두 신호 시험으로 IIP3·IMD 를 재고 해석한다.[10][11]",
+    "team": "위성 배열은 송신기가 고출력이고 수신기가 아주 예민하다고 회사가 밝혔다 — 송수신이 서로를 찌그러뜨리지 않게 하는 것이 이 팀의 수준이다.[2] {추론}"
+   },
+   "actually": {
+    "items": [
+     "**임피던스 정합** — 선로(보통 50Ω)와 안테나 임피던스가 다르면 신호 일부가 되돌아온다. 되돌아온 양을 반사 계수로 잰다.[10]",
+     "**스미스 차트** — 임피던스를 원 안의 점으로 그려, 어떤 부품을 붙이면 50Ω 가운데로 오는지 눈으로 보는 도표.[13]",
+     "**선형·개구면 안테나** — 다이폴처럼 가는 선 모양과, 혼·반사판처럼 넓은 면으로 받는 안테나.[1] {추론}",
+     "**IIP2·IMD** — 두 신호가 같이 들어오면 회로가 찌그러져 엉뚱한 주파수(상호 변조, IMD)가 생긴다. 그 세기가 원래 신호와 같아지는 가상의 입력 세기가 교차점(IIP2·IIP3)이고 클수록 선형이다.[11]",
+     "**필터** — 원하는 LTE 대역만 통과시키고 이웃 대역을 막는다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "정합이 틀리면 얼마나 되돌아오나 (직접 돌린 출력)",
+     "body": "Γ = (ZL − Z0)/(ZL + Z0). 75Ω 안테나를 50Ω 선에 붙이면 반사 계수 0.2, 반사 손실 14dB입니다.[10]",
+     "lang": "python",
+     "code": "import math\ndef match(zl, z0=50):\n    G = abs((zl - z0) / (zl + z0))\n    return G, -20 * math.log10(G), (1 + G) / (1 - G)\nfor zl in (75, 50 + 25j, 100):\n    G, rl, vswr = match(zl)\n    print(f\"ZL={zl}: |Gamma|={G:.3f} return loss={rl:.1f} dB VSWR={vswr:.2f}\")\n# ZL=75: |Gamma|=0.200 return loss=14.0 dB VSWR=1.50\n# ZL=(50+25j): |Gamma|=0.243 return loss=12.3 dB VSWR=1.64\n# ZL=100: |Gamma|=0.333 return loss=9.5 dB VSWR=2.00"
+    },
+    {
+     "title": "입력을 10dB 올리면 찌그러짐은 30dB 오른다 (직접 돌린 출력)",
+     "body": "입력 기준 3차 상호 변조 = 3 × 입력 − 2 × IIP3.[11] IIP3 10dBm 회로에서 입력이 10dB 커지면 원 신호와 찌그러짐의 차이가 20dB 줄어듭니다.",
+     "lang": "python",
+     "code": "iip3 = 10\nfor pin in (-30, -20, -10):\n    im3 = 3 * pin - 2 * iip3\n    print(f\"Pin {pin} dBm -> IM3 {im3} dBm, gap {pin - im3} dB\")\n# Pin -30 dBm -> IM3 -110 dBm, gap 80 dB\n# Pin -20 dBm -> IM3 -80 dBm, gap 60 dB\n# Pin -10 dBm -> IM3 -50 dBm, gap 40 dB"
+    }
+   ],
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    13
+   ],
+   "study": [
+    "pozar",
+    "keysight-vna",
+    "adi-ip3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ years of programming experience in Python, C#, C++, or MATLAB",
+   "short": "Python·C#·C++·MATLAB 중 하나로 1년 넘게 코드를 짜 본 경험 — 시험 자동화·데이터 분석·빔포밍 계산용.",
+   "why": "업무에 빔포밍 소프트웨어 시험과 현장 데이터 분석이 있습니다.[1] SpaceX는 회사 안 소프트웨어에 .NET(C#)을 많이 쓴다고 소개했습니다.[19]",
+   "level": {
+    "basic": "Python·MATLAB으로 측정 파일을 읽어 패턴·S11 그래프를 그린다.",
+    "work": "계측기를 코드로 제어해 시험을 자동으로 돌리고(PyVISA 등), 결과를 표로 비교한다.[20] {추론}",
+    "team": "같은 회사 RF 시험 공고는 계측 자동화를 업무로 적었다 — 손 측정이 아니라 자동 시험이 기본이다.[20]"
+   },
+   "refs": [
+    1,
+    19,
+    20
+   ],
+   "study": [
+    "mathworks-bf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with antenna measurement techniques and tools such as anechoic/reverb chambers, near field EM measurements",
+   "short": "전파 암실(반사를 없앤 방)·잔향실(반사를 일부러 키운 방)·근접장 측정 같은 안테나 측정 방법을 아는 것.",
+   "why": "업무에 시제품 특성 측정과 검증 시험이 있습니다.[1] 큰 배열은 원거리장 거리가 길어 실내 근접장 측정이 필요합니다.[12]",
+   "actually": {
+    "items": [
+     "**전파 암실** — 벽을 전파 흡수재로 덮어 반사 없이 각도별 패턴을 잰다. {추론}",
+     "**잔향실** — 반대로 반사를 키우고 휘저어, 방향과 상관없이 총 방사 전력·효율을 잰다. {추론}",
+     "**근접장 측정** — 안테나 가까운 면을 탐침으로 훑어 세기·위상을 재고, 계산으로 먼 곳 패턴을 얻는다. 원거리 기준은 2D²/λ로 잡는다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "2.7m × 2.3m 배열의 원거리장 거리 (직접 돌린 출력)",
+     "body": "배열 대각선 D ≈ 3.55m, 1.9GHz 파장 0.158m. 2D²/λ ≈ 159m — 실내에서 그 거리를 두고 재기 어렵습니다.[2][12]",
+     "lang": "python",
+     "code": "import math\nlam = 3e8 / 1.9e9; D = math.hypot(2.7, 2.3)\nprint(\"lambda %.3f m, D %.2f m, far-field 2D^2/lambda = %.0f m\" % (lam, D, 2 * D * D / lam))\n# lambda 0.158 m, D 3.55 m, far-field 2D^2/lambda = 159 m"
+    }
+   ],
+   "refs": [
+    1,
+    2,
+    12
+   ],
+   "study": [
+    "balanis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with one of the mainstream RF circuit simulation tools: AWR, ADS, Genesys",
+   "short": "RF 회로 시뮬레이터(AWR·ADS·Genesys) 하나를 아는 것 — 정합 회로·필터·증폭기 단을 미리 계산하는 도구.",
+   "why": "3차원 전자기 시뮬레이터가 안테나 모양을 푼다면, 회로 시뮬레이터는 그 뒤의 정합 회로·필터·증폭기 연결을 빠르게 계산합니다. Keysight ADS는 RF·마이크로파 회로 설계 소프트웨어입니다.[23]",
+   "how_far": "'Familiarity'라 정합 회로·필터를 한 번 짜서 S 파라미터를 봐 본 정도면 됩니다. {추론}",
+   "refs": [
+    23
+   ],
+   "study": [
+    "pozar"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with antenna prototyping tools and techniques",
+   "short": "안테나 시제품을 빨리 만드는 도구·방법(기판 가공·3D 프린팅·납땜·커넥터 다루기)을 아는 것.",
+   "why": "업무 둘째 줄이 시제품 제작·측정입니다.[1] 설계를 빨리 실물로 바꿔 재 볼수록 반복이 빨라집니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast paced, autonomously driven, and demanding work environment",
+   "short": "빠르고, 스스로 일을 끌고 가야 하며, 요구가 높은 환경에서 일할 수 있는 것.",
+   "why": "회사는 첫 위성을 올린 지 6일 만에 첫 문자를 주고받았고, 1년이 안 돼 상용 서비스를 열었다고 밝혔습니다.[2][3]",
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills",
+   "short": "글과 말로 설명을 잘하는 것 — 여러 팀과 경영진 앞에서 설계 판단을 설명해야 해서.",
+   "why": "공고는 이 자리가 경영진과 자주 이야기하고 전기·반도체·소프트웨어·기계·제조 팀과 협업한다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for advancing the commercial space industry and human spaceflight",
+   "short": "상업 우주 산업과 유인 우주 비행을 키우는 일에 대한 열정.",
+   "why": "SpaceX 공고마다 붙는 문장입니다. 공고 첫머리도 인류가 화성에서 사는 것을 회사 목표로 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "시뮬레이션 숫자와 측정 숫자가 다를 때 끝까지 원인을 파는 사람",
+   "안테나를 설계만 하지 않고 직접 만들고 재 보는 것이 즐거운 사람[1]",
+   "Python·MATLAB으로 시험과 분석을 자동화할 줄 아는 RF 엔지니어[1]",
+   "논문 수준의 RF 연구를 실제 수백 기 위성으로 옮겨 보고 싶은 사람[1][5]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][15]",
+   "야근·주말 근무가 요건에 있다[1]",
+   "소프트웨어 개발자라면 3D 전자기 시뮬레이터 경험(필수)이 가장 큰 벽이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "휴대폰 송신 출력이 0.2W인데 수백 km 위 위성이 그 신호를 받으려면 무엇이 필요할까요?",
+   "a": "회사가 직접 밝힌 핵심 난제 — 거리 손실, 배열 이득, 예민한 수신기.[2][24]"
+  },
+  {
+   "q": "소자 간격을 한 파장으로 넓히면 빔을 크게 꺾을 때 무슨 일이 생기나요?",
+   "a": "그레이팅 로브 — 배열 설계의 기본.[7]"
+  },
+  {
+   "q": "시뮬레이션의 S11과 측정한 S11이 다릅니다. 무엇부터 의심하겠어요?",
+   "a": "시제품 제작·측정 업무 — 재질·커넥터·보정·메시.[9][10] {추론}"
+  },
+  {
+   "q": "3m 넘는 배열의 방사 패턴을 실내에서 어떻게 재겠어요?",
+   "a": "근접장 측정과 원거리장 거리.[12]"
+  },
+  {
+   "q": "수백 기 위성 중 일부만 성능이 낮습니다. 데이터를 어떻게 나눠 보겠어요?",
+   "a": "현장 RF 데이터 분석 업무.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Antenna Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8587170002?gh_jid=8587170002",
+   "kind": "posting",
+   "note": "프로그램 소개·업무·요건·연봉 범위·복지"
+  },
+  {
+   "n": 2,
+   "title": "Starlink · Direct to Cell first text update",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "kind": "company",
+   "date": "2024-01",
+   "note": "2.7m × 2.3m 위상배열, 자체 칩, 휴대폰 최대 0.2W, 초속 7.7km, 1.6~2.7GHz, V2 mini 탑재·레이저 백홀 — PDF 전문 확인"
+  },
+  {
+   "n": 3,
+   "title": "Starlink · Direct to Cell service now available",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_SERVICE_FEB_25.pdf",
+   "kind": "company",
+   "date": "2025-02",
+   "note": "위성 400기 넘게, 위상배열·자체 칩·빔 크기와 배치 최적화 알고리즘 — 날짜는 파일 이름 기준"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Data Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8694609002?gh_jid=8694609002",
+   "kind": "posting",
+   "note": "같은 프로그램의 데이터 엔지니어 — 망 지표·문제 탐지 도구"
+  },
+  {
+   "n": 5,
+   "title": "SatNews · SpaceX unveils 150Mbps performance target for upgraded Direct to Cell Starlink",
+   "url": "https://satnews.com/2026/02/25/spacex-unveils-150mbps-performance-target-for-upgraded-direct-to-cell-starlink/",
+   "kind": "news",
+   "date": "2026-02-25",
+   "note": "2세대(V2) 목표. 1세대 650기 완료·2027년부터 한 번에 50기 넘게 발사 계획은 MWC 2026 발표 보도(Fierce Network 등)와 같은 내용"
+  },
+  {
+   "n": 6,
+   "title": "TechCrunch · SpaceX strikes $17B deal to buy EchoStar's spectrum for Starlink's direct-to-phone service",
+   "url": "https://techcrunch.com/2025/09/08/spacex-strikes-17b-deal-to-buy-echostars-spectrum-for-starlinks-direct-to-phone-service/",
+   "kind": "news",
+   "date": "2025-09-08"
+  },
+  {
+   "n": 7,
+   "title": "Analog Devices · Phased Array Antenna Patterns (1부)",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "kind": "reference",
+   "note": "빔 조향 위상, 소자 간격과 그레이팅 로브, 배열 이득"
+  },
+  {
+   "n": 8,
+   "title": "MathWorks · Conventional and Adaptive Beamformers",
+   "url": "https://www.mathworks.com/help/phased/ug/conventional-and-adaptive-beamformers.html",
+   "kind": "reference",
+   "note": "디지털 빔포밍 예제 — 위상 이동·MVDR·LCMV, 간섭 방향에 널"
+  },
+  {
+   "n": 9,
+   "title": "Ansys HFSS · 3D High Frequency Simulation Software",
+   "url": "https://www.ansys.com/products/electronics/ansys-hfss",
+   "kind": "reference",
+   "note": "3차원 전자기 시뮬레이터, 유한·무한 위상배열 계산"
+  },
+  {
+   "n": 10,
+   "title": "Keysight · Understanding the Fundamental Principles of Vector Network Analysis (5965-7707)",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "kind": "reference",
+   "note": "S 파라미터·전송선로·스미스 차트"
+  },
+  {
+   "n": 11,
+   "title": "Analog Devices · IP3 and Intermodulation Guide",
+   "url": "https://www.analog.com/en/resources/technical-articles/ip3-and-intermodulation-guide.html",
+   "kind": "reference",
+   "note": "교차점(IPn)과 상호 변조. 입력 기준 IM3 = 3·입력 − 2·IIP3 식은 같은 회사 글 'Use Selectivity to Improve Receiver Intercept Point'"
+  },
+  {
+   "n": 12,
+   "title": "Wikipedia · Near and far field",
+   "url": "https://en.wikipedia.org/wiki/Near_and_far_field",
+   "kind": "reference",
+   "note": "원거리장 기준 2D²/λ, 근접장 측정"
+  },
+  {
+   "n": 13,
+   "title": "Wikipedia · Smith chart",
+   "url": "https://en.wikipedia.org/wiki/Smith_chart",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "RCW 49.58.110 · 워싱턴주 공고 급여 공개",
+   "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복지 개요를 적는다"
+  },
+  {
+   "n": 15,
+   "title": "22 CFR 120~130 · ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 18,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 19,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 매니저 인터뷰 — 스타링크 텔레메트리 저장소(.NET·Kafka)"
+  },
+  {
+   "n": 20,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8586528002?gh_jid=8586528002",
+   "kind": "posting",
+   "note": "같은 회사 다른 팀의 RF 시험 공고 — 계측 자동화·시험 데이터 처리"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Phased array",
+   "url": "https://en.wikipedia.org/wiki/Phased_array",
+   "kind": "reference",
+   "note": "소자·급전·위상 변환기·디지털 빔포밍"
+  },
+  {
+   "n": 22,
+   "title": "Dassault Systèmes · CST Studio Suite",
+   "url": "https://www.3ds.com/products/simulia/cst-studio-suite",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Keysight · PathWave Advanced Design System (ADS)",
+   "url": "https://www.keysight.com/us/en/products/software/pathwave-design-software/pathwave-advanced-design-system.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Wikipedia · Free-space path loss",
+   "url": "https://en.wikipedia.org/wiki/Free-space_path_loss",
+   "kind": "reference",
+   "note": "FSPL = 20·log10(4πdf/c)"
+  }
+ ],
+ "caveat": "스타링크 모바일 안테나 팀이 직접 낸 기술 글·학회 발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 같은 프로그램·같은 회사의 다른 공고 둘, 그리고 Starlink가 낸 Direct to Cell 소식지 두 건(2024·2025)입니다. 배열 소자·급전 구조·빔 수 같은 설계 값은 공개되지 않아, Analog Devices·MathWorks·Keysight 문서와 교과서로 '보통 이런 것'을 보였습니다. 코드 예의 거리·주파수·데이터는 설명용 값입니다. 2세대 위성 계획(2026년 3월 발표)은 일정이 바뀔 수 있습니다.",
+ "resources": [
+  {
+   "id": "spacex-dtc",
+   "title": "Starlink Direct to Cell first text update",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "why": "세 쪽짜리 회사 소식지. 이 배열이 왜 커야 하고 어떤 난제(0.2W 휴대폰·도플러·핸드오버)를 풀었는지 회사 말로 읽는다. 지원 전에 꼭 볼 것."
+  },
+  {
+   "id": "balanis",
+   "title": "Antenna Theory: Analysis and Design (4판)",
+   "by": "Constantine A. Balanis · Wiley · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=9781118642061",
+   "why": "안테나 교과서의 기본. 선형·개구면 안테나, 배열, 측정 장을 먼저 본다 — 우대사항의 '선형·개구면 안테나'와 측정 줄을 채운다."
+  },
+  {
+   "id": "pozar",
+   "title": "Microwave Engineering (4판)",
+   "by": "David M. Pozar · Wiley · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=9780470631553",
+   "why": "임피던스 정합·스미스 차트·회로망(S 파라미터)·필터 설계 — 우대사항 'RF 기본 개념' 줄이 거의 이 책 차례다."
+  },
+  {
+   "id": "mailloux",
+   "title": "Phased Array Antenna Handbook (3판)",
+   "by": "Robert J. Mailloux · Artech House · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://uk.artechhouse.com/Phased-Array-Antenna-Handbook-Third-Edition-P1909.aspx",
+   "why": "위상배열 설계의 참고서. 다중 빔·부배열(subarray)·배열 구조 장이 '다음 세대 위상배열 설계' 업무에 닿는다."
+  },
+  {
+   "id": "adi-phased",
+   "title": "Phased Array Antenna Patterns (1~3부)",
+   "by": "Analog Devices · Analog Dialogue",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "why": "빔 조향 위상·소자 간격·그레이팅 로브를 그림과 식으로. 교과서 전에 감 잡기."
+  },
+  {
+   "id": "mathworks-bf",
+   "title": "Conventional and Adaptive Beamformers",
+   "by": "MathWorks · Phased Array System Toolbox 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mathworks.com/help/phased/ug/conventional-and-adaptive-beamformers.html",
+   "why": "디지털 빔포밍을 코드로 따라 해 보는 예제. 빔포밍 소프트웨어 시험 업무와 MATLAB 우대사항을 함께 채운다."
+  },
+  {
+   "id": "keysight-vna",
+   "title": "Understanding the Fundamental Principles of Vector Network Analysis",
+   "by": "Keysight Technologies · 응용 노트 5965-7707",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "why": "VNA로 S 파라미터를 재는 원리와 보정. 시제품 측정 업무의 첫걸음."
+  },
+  {
+   "id": "adi-ip3",
+   "title": "IP3 and Intermodulation Guide",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.analog.com/en/resources/technical-articles/ip3-and-intermodulation-guide.html",
+   "why": "IIP2·IIP3·IMD를 왜 '가상의 교차점'으로 재는지. 우대사항의 power handling metrics 줄."
+  },
+  {
+   "id": "hfss",
+   "title": "Ansys HFSS",
+   "by": "Ansys(Synopsys)",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.ansys.com/products/electronics/ansys-hfss",
+   "why": "필수 요건의 3D 전자기 시뮬레이터 중 하나. 학교 라이선스로 단위 셀·유한 배열을 직접 풀어 본다."
+  },
+  {
+   "id": "spacex-sw-blog",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "스타링크 텔레메트리가 어떻게 쌓이는지 회사 사람 말로. 현장 RF 데이터 분석 업무의 배경."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 자리가 푸는 문제 알기",
+   "time": "1주",
+   "goal": "휴대폰-위성 연결이 왜 어려운지(거리 손실·0.2W·도플러)를 숫자로 설명한다.",
+   "task": "위의 거리 손실 예를 고쳐 고도·주파수를 바꿔 가며 표로 만들고, 배열 이득이 몇 dB 필요할지 대략 적어 본다.",
+   "resources": [
+    "spacex-dtc",
+    "adi-phased"
+   ]
+  },
+  {
+   "title": "RF 기본기",
+   "time": "3~4주",
+   "goal": "정합·S 파라미터·스미스 차트·IIP3를 계산하고 설명한다.",
+   "task": "75Ω 부하를 50Ω에 맞추는 L형 정합 회로를 스미스 차트로 설계하고, Python으로 반사 손실을 주파수별로 그려 본다.",
+   "resources": [
+    "pozar",
+    "keysight-vna",
+    "adi-ip3"
+   ]
+  },
+  {
+   "title": "안테나와 배열",
+   "time": "4주",
+   "goal": "패치 안테나 하나와 그 배열의 패턴·이득·그레이팅 로브를 계산한다.",
+   "task": "1.9GHz 패치를 3D 시뮬레이터로 설계하고, 8×8 배열 인자를 Python으로 계산해 빔을 0·30·60도로 돌려 본다.",
+   "resources": [
+    "balanis",
+    "hfss",
+    "adi-phased"
+   ]
+  },
+  {
+   "title": "디지털 빔포밍과 시험 자동화",
+   "time": "2~3주",
+   "goal": "여러 빔·간섭 널을 만드는 가중치를 계산하고 결과를 자동으로 검증한다.",
+   "task": "MATLAB 예제를 Python으로 옮겨 빔 2개 + 간섭 널을 만들고, '빔 꼭대기 방향 오차 1도 이내'를 확인하는 테스트를 붙인다.",
+   "resources": [
+    "mathworks-bf",
+    "mailloux"
+   ]
+  },
+  {
+   "title": "현장 데이터 읽기 (선택)",
+   "time": "1~2주",
+   "goal": "많은 장비의 RF 기록에서 이상한 장비와 조건을 찾아낸다.",
+   "task": "가짜 위성 100기 × 30일 SNR 기록을 만들어 앙각·온도별로 쪼개고, 중앙값·MAD로 이상한 기를 골라 원인을 추정해 본다.",
+   "resources": [
+    "spacex-sw-blog"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $125,000 ~ $150,000**, 2단계 **연 $145,000 ~ $175,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "연 $125,000 ~ $150,000",
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "연 $145,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 2단계 범위 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복지 개요를 적게 한다 — 그래서 숫자가 있다 [14]. 이 숫자는 기본급이고, 주식·보너스는 금액 없이 따로 적혀 있다 [1]. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가 적립"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실, 월~금 왕복"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [17]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀이 그 주소에 있는지는 확인하지 않았다 {추론}."
+ }
+}
