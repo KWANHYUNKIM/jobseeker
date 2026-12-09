@@ -1,0 +1,1223 @@
+{
+ "id": "coupang-recommendations-staff-mle-seoul",
+ "company": "쿠팡",
+ "role": "Staff Machine Learning Engineer · 추천",
+ "team": "Search and Discovery 조직 · Recommendations 팀 (서울)",
+ "jobs": [
+  "ats-greenhouse:coupang:8130045"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 앱의 홈·상품 상세·카테고리 화면마다 붙는 **추천 칸에 어떤 상품을 어떤 순서로 보여 줄지** 정하는 모델(후보 찾기 → 순위 매기기)과 그 모델이 도는 시스템을 책임지는 자리입니다.[1] 공고는 추천이 검색과 함께 쿠팡 전체 매출의 절반 넘게를 만든다고 적었습니다.[1]",
+  "env": "쿠팡 ML 플랫폼(Feast 특징 저장소·쿠버네티스 학습·Triton 서빙·자체 GPU + AWS) 위에서 일하고[7][8], 같은 시스템을 함께 가진 미국 팀과 영어로 협업합니다.[1][3] 직급은 Lv.6-I 입니다.[1]",
+  "oneline": "추천 모델을 **매출 숫자로 증명하는** 응용 ML 5년 이상의 기술 리더. 모델을 만드는 일, 특징 데이터 작업, A/B 실험, 팀원 키우기가 한 사람 몫입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Strongly own the Recommendation service, one of the most critical for Coupang to make sure we are wowing customers constantly.",
+   "short": "추천 서비스의 모델·데이터·서빙을 끝까지 책임진다 — 매출 절반에 걸린 칸이라서.",
+   "why": "공고의 팀 소개는 매일 수백만 명이 모든 화면에서 추천을 보고, 그 상호작용이 검색과 함께 쿠팡 총매출의 절반 넘게를 만든다고 적었습니다.[1] 같은 팀의 예전 서울 공고는 이 팀이 추천 품질뿐 아니라 **카테고리 페이지 상품 순위와 리뷰 순위**까지 맡고, 온라인 랭킹 모델·후보와 특징을 만드는 데이터 파이프라인·서빙 시스템을 다 가진다고 적었습니다.[3]",
+   "actually": {
+    "intro": "'추천 서비스를 가진다'에 들어가는 것들입니다.",
+    "items": [
+     "**후보 찾기(retrieval)** — 수천만 상품 중 이 사람·이 화면에 맞을 수백~수천 개를 빠르게 추린다. 쿠팡 검색은 같은 구조로 수천만 개에서 수천 개를 고른다고 발표했다.[10]",
+     "**순위 매기기(ranking)** — 추린 후보마다 '누를 확률·살 확률'을 모델로 계산해 줄 세운다. 공고는 랭킹·후보 찾기·관련도 모델을 이 자리 몫으로 적었다.[1]",
+     "**칸 고르기** — 한 화면에 여러 추천 칸(위젯)이 있으면 칸끼리의 순서도 정한다. 공고는 자기 랭킹 시스템을 다른 팀이 쓰는 **플랫폼**으로도 제공한다고 적었다.[1]",
+     "**서빙** — 모델이 실시간 요청에 수십 ms 안에 답하게 한다. 같은 조직 검색 랭킹은 GPU 에서 P99 32ms 로 돈다고 논문에 적었다.[6]",
+     "**운영 책임** — 지표가 떨어지면 원인(데이터 지연·특징 어긋남·모델 퇴화)을 찾고 되돌린다. 쿠팡 ML 플랫폼은 배포 전 학습/서빙 어긋남 검사와 카나리 배포를 둔다.[7]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "추천 한 번이 만들어지는 흐름(일반 구조)[14][25]",
+     "steps": [
+      "행동 기록 · 본 것·담은 것·산 것",
+      "특징 만들기 · 사람·상품·맥락",
+      "후보 찾기 · 수천만 → 수백",
+      "순위 매기기 · 살 확률로 줄 세우기",
+      "화면 규칙 · 중복·품절·다양성",
+      "A/B 실험 · 매출로 판정"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "'Strongly own' 은 Staff 가 **그 서비스의 기술 방향을 정하고 장애·지표 하락까지 책임진다**는 뜻입니다 {추론}. 화면 기획(어느 칸을 어디 둘지)은 제품 팀과 같이 정하고, 이 자리는 그 칸을 채우는 모델과 시스템을 맡습니다.[1][3]",
+   "refs": [
+    1,
+    3,
+    6,
+    7,
+    10,
+    14,
+    25
+   ],
+   "study": [
+    "google-recsys",
+    "youtube-dnn",
+    "huyen-mlsd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate tightly with multiple global teams across the company to co-build a world class recommendation system",
+   "short": "미국 등 다른 나라 팀과 같은 추천 시스템을 나눠 가지며 함께 만든다.",
+   "why": "같은 팀의 예전 서울 공고는 상품 발견을 **함께 소유하는 글로벌 팀**과 일한다고 적었습니다.[3] 같은 Search & Discovery 조직은 미국 마운틴뷰에도 개인화 랭킹 팀을 두고 있고[5], 쿠팡 시애틀 ML 디렉터도 검색·추천 모델을 이끈다고 소개됐습니다.[11]",
+   "actually": {
+    "items": [
+     "**나눠 가지기** — 예를 들어 한쪽은 후보 찾기 모델, 한쪽은 랭킹 모델을 맡으면 그 사이 약속(입력 특징·점수 범위·응답 시간)을 문서로 정한다 {추론}.",
+     "**설계 문서** — 큰 변경은 영어 설계 문서로 먼저 합의한다. 공고가 영어 실무 능력을 자격요건으로 적은 이유다.[1]",
+     "**시간대** — 서울과 미국 서부는 16~17시간 차이라 회의 겹치는 시간이 짧다. 글로 남기는 습관이 중요하다 {추론}.",
+     "**플랫폼 사용자** — 광고·카테고리·리뷰 팀처럼 추천 랭킹을 가져다 쓰는 팀의 요구를 받는다.[1][3]"
+    ]
+   },
+   "how_far": "Staff 는 협업의 '참여자'가 아니라 **두 팀 사이 경계를 그리고 합의를 끌어내는 사람**입니다 {추론}. 최소선은 자기 영역의 설계를 영어 문서로 설명하고 상대 팀 리뷰를 받아 고칠 수 있는 것입니다.",
+   "refs": [
+    1,
+    3,
+    5,
+    11
+   ],
+   "study": [
+    "staff-path",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mine vast amount of data to gain insights from customer behavior",
+   "short": "수십억 건 행동 기록에서 '사람들이 실제로 어떻게 고르나'를 찾아 다음 모델의 재료로 쓴다.",
+   "why": "같은 조직 공고는 행동 기록이 수십억 건, 로그가 PB(페타바이트, 1,000TB) 단위라고 적었습니다.[5] 쿠팡 데이터 플랫폼은 2022년 발표 때 데이터 레이크 32PB, 분당 로그 710만 건이었습니다.[12]",
+   "actually": {
+    "items": [
+     "**같이 본·같이 산 상품** — 한 세션 안에서 함께 나온 상품 쌍을 센다. 아마존의 '이 상품을 산 사람이 산 상품'이 이 방식(상품-상품 협업 필터링)에서 출발했다.[18]",
+     "**재구매 주기** — 기저귀·생수처럼 다시 사는 상품은 '다시 살 때쯤' 보여 주는 게 낫다. 산 지 얼마 됐는지가 특징이 된다 {추론}.",
+     "**위치 치우침** — 위에 있는 칸이 더 눌리므로 클릭 수를 그대로 '좋아한다'로 읽으면 안 된다.[20]",
+     "**잘 안 팔리는 상품** — 새 상품·소수 취향 상품은 기록이 적어 추천에서 밀린다(콜드 스타트). 얼마나 밀리는지부터 잰다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같이 본 상품 세기 (가상 세션 5개, 직접 돌린 출력)",
+     "body": "세션마다 함께 본 상품 쌍을 세면 '우유'를 본 사람에게 무엇을 보여 줄지 첫 후보가 나옵니다. 실제로는 인기 상품이 모든 쌍에 끼지 않게 정규화합니다.[18]",
+     "lang": "python",
+     "code": "from collections import Counter, defaultdict\nfrom itertools import combinations\nsessions = [[\"우유\",\"시리얼\",\"바나나\"],[\"우유\",\"시리얼\"],[\"우유\",\"빵\"],[\"시리얼\",\"바나나\"],[\"우유\",\"시리얼\",\"빵\"]]\nco = defaultdict(Counter)\nfor s in sessions:\n    for a, b in combinations(set(s), 2):\n        co[a][b] += 1; co[b][a] += 1\nprint(\"우유 →\", co[\"우유\"].most_common(2))\n# 우유 → [('시리얼', 3), ('빵', 2)]"
+    }
+   ],
+   "how_far": "분석 보고서를 쓰는 데서 끝나지 않고 **찾은 것을 특징이나 모델 구조로 바꿔 실험까지 가져가는 것**이 이 자리의 몫입니다.[1] Spark SQL 로 큰 로그를 직접 집계할 수 있는 것이 최소선입니다 {추론}.",
+   "refs": [
+    5,
+    12,
+    18,
+    20
+   ],
+   "study": [
+    "amazon-i2i",
+    "joachims-ltr",
+    "google-recsys"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop new Machine Learning models and features to create new recommendation algorithm or improve existing algorithms",
+   "short": "후보 찾기·순위 모델과 그 입력 특징을 새로 만들거나 고쳐 추천 품질을 올린다.",
+   "why": "공고는 정교한 랭킹·후보 찾기·관련도 모델 설계를 이 역할의 중심으로 적었습니다.[1] 쿠팡 ML 플랫폼 글은 추천 모델이 검색 상품·쿠팡플레이 영상·광고 상품의 순서를 매긴다고 적었습니다.[7]",
+   "actually": {
+    "intro": "추천에서 흔히 쓰는 모델 갈래입니다. 쿠팡 추천 팀이 무엇을 쓰는지는 공개되지 않아, 같은 조직 검색 논문과 공개 논문으로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**두 탑(two-tower)** — 사람과 상품을 각각 숫자 벡터로 바꾸고 내적(곱해서 더한 값)이 큰 상품을 후보로. 인기 상품 쏠림을 보정하는 학습법이 있다.[15]",
+     "**행동 줄 모델** — 최근 본 상품 순서를 셀프 어텐션(트랜스포머)으로 읽어 다음 상품을 맞힌다(SASRec).[16] 메타는 이 방향을 크게 키운 생성형 추천(HSTU)을 냈다.[17]",
+     "**랭킹 몸통** — 특징끼리 곱해 보는 층(DCN·MaskNet 등). 쿠팡 검색 논문은 여러 몸통을 비교해 MaskNet 이 가장 좋았고, 데이터를 300일 → 500일로 늘리자 지표가 1.00 → 1.05% 올랐다고 적었다.[6]",
+     "**목표 고르기** — 클릭만 맞히면 낚시성 상품이 뜬다. 쿠팡 검색 논문은 '7일 안 구매'를 주 목표로 두고 클릭·장바구니를 보조로 썼다.[6]",
+     "**특징** — 사람(최근 본 카테고리·구매 주기), 상품(가격·별점·배송), 맥락(시간·화면) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 탑 후보 찾기와 recall@2 (가상 벡터, 직접 돌린 출력)",
+     "body": "사람 벡터와 상품 벡터의 내적으로 상위 2개를 뽑고, 실제로 산 상품이 들어 있는 비율(recall@k)로 잽니다. u2 처럼 산 상품이 후보에 없으면 랭킹 모델이 아무리 좋아도 못 보여 줍니다.",
+     "lang": "python",
+     "code": "user = {\"u1\": [0.9, 0.1], \"u2\": [0.1, 0.9]}\nitems = {\"기저귀\": [0.8, 0.2], \"분유\": [0.7, 0.3], \"게임패드\": [0.1, 0.95], \"키보드\": [0.2, 0.8], \"물티슈\": [0.6, 0.1]}\ndot = lambda a, b: sum(x * y for x, y in zip(a, b))\nbought = {\"u1\": {\"분유\"}, \"u2\": {\"마우스\"}}\nfor u, v in user.items():\n    top = sorted(items, key=lambda i: -dot(v, items[i]))[:2]\n    print(u, top, \"recall@2 =\", len(set(top) & bought[u]) / len(bought[u]))\n# u1 ['기저귀', '분유'] recall@2 = 1.0\n# u2 ['게임패드', '키보드'] recall@2 = 0.0"
+    }
+   ],
+   "how_far": "논문을 그대로 옮기는 게 아니라 **쿠팡 데이터·응답 시간 안에서 돌아가는 형태로 고치고, 오프라인 지표가 아닌 A/B 매출로 이기는 것**까지입니다.[1][6] 최소선은 두 탑과 랭킹 모델을 PyTorch 등으로 직접 학습·평가해 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "sampling-bias",
+    "sasrec",
+    "coupang-cvr",
+    "hstu"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create data jobs to generate Machine Learning features; build and train new models; run experiments to validate and launch new models",
+   "short": "특징을 만드는 데이터 작업부터 학습·A/B 실험·출시까지 한 바퀴를 직접 돈다.",
+   "why": "같은 팀 예전 공고도 '특징용 데이터 작업 → 학습 → 출시 전 통제 실험'을 한 줄로 적었습니다.[3] 쿠팡은 회사 전체가 한 실험 플랫폼에서 동시에 800개 안팎의 실험을 돌립니다(2022년 발표).[12]",
+   "flows": [
+    {
+     "caption": "쿠팡 ML 플랫폼 위의 한 바퀴[7][12]",
+     "steps": [
+      "특징 작업 · Spark 집계 → 특징 저장소(Feast)",
+      "학습 · 쿠버네티스 GPU 작업",
+      "오프라인 평가 · recall·NDCG·mAP",
+      "배포 검사 · 학습/서빙 어긋남 → 카나리",
+      "A/B 실험 · 매출·전환·가드레일",
+      "출시 검토"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**시점 맞추기** — 라벨(그날 샀나)보다 **앞의** 특징 값만 붙여야 한다. 뒤의 값을 붙이면 오프라인에서만 좋은 모델이 나온다(데이터 누수). Feast 는 이걸 시점 기준 조인으로 해 준다.[22]",
+     "**학습과 서빙을 같게** — 학습 때 계산한 특징과 실시간 특징이 다르면 성능이 떨어진다. 쿠팡 플랫폼은 배포 전에 이 어긋남을 검사한다.[7][21]",
+     "**실험 판정** — 추천 칸의 구매 전환·매출, 그리고 떨어지면 안 되는 지표(응답 시간·반품)를 같이 본다.[19]",
+     "**이어 학습** — 매일 새 데이터로 다시 학습할 때 처음부터 할지 이어서 할지. 쿠팡 검색 논문은 둘의 비용 차이를 쟀다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시점 맞춘 특징 붙이기 (직접 돌린 출력)",
+     "body": "12월 4일 라벨에는 12월 1일에 계산된 값(3)을 붙여야 합니다. '가장 최근 값'(9)을 붙이면 미래를 본 셈입니다.",
+     "lang": "python",
+     "code": "feat = {\"u1\": [(\"2026-12-01\", 3), (\"2026-12-05\", 9)]}\nlabels = [(\"u1\", \"2026-12-04\", 1), (\"u1\", \"2026-12-06\", 0)]\nfor u, d, y in labels:\n    ok = [v for fd, v in feat[u] if fd < d]\n    print(u, d, \"맞는 값\", ok[-1] if ok else None, \"| 마지막 값(누수)\", feat[u][-1][1])\n# u1 2026-12-04 맞는 값 3 | 마지막 값(누수) 9\n# u1 2026-12-06 맞는 값 9 | 마지막 값(누수) 9"
+    },
+    {
+     "title": "추천 칸 A/B — 차이가 진짜인가 (가상 숫자, 직접 돌린 출력)",
+     "body": "각 20만 명, 전환 3.00% 대 3.15%(상대 +5%)면 두 비율 z 검정으로 p≈0.006 입니다. 실제로는 사람 단위로 나눈 비율 지표의 분산 보정, 여러 지표 동시 판정을 더 챙깁니다.[19]",
+     "lang": "python",
+     "code": "import math\nna, ca, nb, cb = 200000, 6000, 200000, 6300\npa, pb = ca/na, cb/nb\np = (ca+cb)/(na+nb)\nse = math.sqrt(p*(1-p)*(1/na+1/nb))\nz = (pb-pa)/se\nprint(f\"A {pa:.4f}  B {pb:.4f}  상대 +{(pb/pa-1)*100:.1f}%  z={z:.2f}  p={math.erfc(abs(z)/math.sqrt(2)):.4f}\")\n# A 0.0300  B 0.0315  상대 +5.0%  z=2.75  p=0.0060"
+    }
+   ],
+   "how_far": "이 자리는 **데이터 엔지니어·실험 분석가에게 넘기지 않고 한 바퀴를 직접 도는** 자리입니다.[1][3] 플랫폼(특징 저장소·학습 클러스터) 자체는 ML 플랫폼 팀이 만들고, 이 자리는 그 위에서 작업을 짭니다.[7]",
+   "refs": [
+    1,
+    3,
+    6,
+    7,
+    12,
+    19,
+    21,
+    22
+   ],
+   "study": [
+    "feast-docs",
+    "kohavi-ko",
+    "coupang-mlp",
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor and grow engineers across the teams.",
+   "short": "다른 엔지니어의 설계·실험을 검토하고 키워 팀 전체의 수준을 올린다.",
+   "why": "같은 팀 예전 Staff 공고에는 이 줄이 없었고 Sr. Staff 공고에만 있었는데[3][4], 이번 Staff 공고에는 들어갔습니다.[1] Staff 급에도 사람 키우기를 기대하게 된 것으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 새 모델 제안서에서 누수·평가 방법·서빙 비용 문제를 미리 짚는다 {추론}.",
+     "**실험 리뷰** — '오프라인 지표는 올랐는데 A/B 는 그대로' 같은 결과를 같이 해석한다.[21]",
+     "**공통 도구** — 반복되는 특징 작업·평가 코드를 팀이 같이 쓰는 도구로 만든다 {추론}.",
+     "**팀 사이** — 'across the teams' — 자기 팀만이 아니라 추천 플랫폼을 쓰는 다른 팀 엔지니어까지다.[1]"
+    ]
+   },
+   "how_far": "관리자(사람 평가·채용 책임)가 아니라 **기술 멘토**입니다. Staff 직급의 일을 다룬 책은 이를 '큰 그림 · 프로젝트 실행 · 주변 사람 키우기' 세 축으로 정리합니다.[26]",
+   "refs": [
+    1,
+    3,
+    4,
+    21,
+    26
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science, Electrical Engineering, Mathematics, Statistics or closely related fields.",
+   "short": "선형대수·확률·최적화를 읽고 쓸 수 있는 전공 바탕을 본다.",
+   "why": "추천 모델의 손실 함수·샘플링 보정·실험 통계는 수학 언어로 적혀 있습니다.[15][19] 석·박사는 우대 칸에 따로 적혀 있어 학사가 최소선입니다.[1]",
+   "how_far": "전공 이름보다 **논문 수식을 코드로 옮길 수 있느냐**가 실제 기준입니다 {추론}. 다른 전공이면 이력서에 수학·통계 과목이나 그 근거가 되는 프로젝트를 적습니다 {추론}.",
+   "refs": [
+    1,
+    15,
+    19
+   ],
+   "study": [
+    "handson-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven ability to derive actionable insights from complex datasets and solve business-critical problems using advanced AI/ML technologies.",
+   "short": "데이터에서 찾은 것을 실제 매출·전환을 바꾼 ML 결과로 이어 본 경험.",
+   "why": "업무 ③(행동 데이터 캐기)과 ④(모델 만들기)를 잇는 요건입니다.[1] 'actionable' 은 '그래서 무엇을 바꾸나'까지 간 분석입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**예시 이야기 틀** — 문제(추천 칸 클릭은 많은데 구매가 낮다) → 데이터에서 찾은 것(클릭 목표가 낚시성 상품을 띄움) → 바꾼 것(구매 목표 추가) → A/B 결과(전환 +n%).[6] {추론}",
+     "**business-critical** — 매출·전환·재방문처럼 회사가 매일 보는 숫자를 움직인 문제여야 한다 {추론}."
+    ]
+   },
+   "how_far": "면접에서는 결과 숫자와 함께 **왜 그 숫자를 믿을 수 있는지(실험 설계)**를 묻는다고 보고 준비합니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "rules-ml",
+    "huyen-mlsd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated experience as a domain technical leader, driving collaboration across teams to deliver large-scale, high-impact solutions.",
+   "short": "한 분야(추천·검색 등)의 기술 리더로 여러 팀을 묶어 큰 결과를 낸 경험.",
+   "why": "같은 공고의 Sr. Staff 판은 이 줄이 '회사 전체(company-wide) 기술 리더'입니다.[2] Staff 는 **한 분야(domain)** 의 리더로 범위가 한 단계 좁습니다.[1]",
+   "actually": {
+    "items": [
+     "**기술 방향 문서** — 이 분야를 1년 동안 어디로 끌고 갈지 적고 여러 팀의 동의를 받은 경험 {추론}.",
+     "**여러 팀 프로젝트** — 데이터·서빙·제품 팀이 함께 움직여야 끝나는 일을 끝까지 끌고 간 경험.[26]"
+    ]
+   },
+   "how_far": "직함이 '리드'였는지가 아니라 **내가 정한 설계를 다른 팀이 따라 만든 사례**를 들 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    26
+   ],
+   "study": [
+    "staff-path",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of professional experience in applied AI/ML with large-scale, complex datasets to extract robust features and create reliable machine learning models.",
+   "short": "대규모 데이터로 특징을 뽑고 운영에서 버티는 모델을 만든 응용 ML 경력 5년 이상.",
+   "why": "Sr. Staff 판은 8년 이상입니다.[2] 같은 조직 미국 Staff 랭킹 공고는 4년 이상이었습니다.[32] 'robust features' 는 데이터가 늦거나 비어도 깨지지 않는 특징, 'reliable models' 는 날마다 다시 학습해도 품질이 흔들리지 않는 모델입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**특징이 깨지는 경우** — 원천 표가 하루 늦게 들어옴, 새 카테고리라 값이 없음, 단위가 바뀜. 기본값·감시가 필요하다.[21]",
+     "**모델이 흔들리는 경우** — 명절·할인 행사처럼 분포가 바뀌는 날. 출시 전 검사·카나리로 막는다.[7]"
+    ]
+   },
+   "how_far": "연구·논문만이 아니라 **운영 중인 모델을 맡아 본 햇수**로 셉니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    21,
+    32
+   ],
+   "study": [
+    "huyen-mlsd",
+    "hidden-debt"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Fast paced self-learner with proven track record of launching successful algorithms that drive measurable business impact.",
+   "short": "새 방법을 빨리 익혀 실제로 출시하고, 매출 같은 숫자로 효과를 증명한 기록.",
+   "why": "쿠팡 검색 조직은 2026년 논문에서 오프라인 mAP +2.1% 가 출시 뒤 검색 전환 +2.6% 로 이어졌다고 적었습니다 — 이 조직이 '효과'를 이렇게 숫자로 말합니다.[6]",
+   "how_far": "이력서에는 '무엇을 출시했고 A/B 로 무엇이 몇 % 바뀌었나'를 줄마다 적습니다 {추론}. 출시 안 된 실험도 왜 접었는지 설명할 수 있으면 학습 속도의 근거가 됩니다 {추론}.",
+   "refs": [
+    6
+   ],
+   "study": [
+    "kohavi-ko",
+    "coupang-cvr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional proficiency in Python and/or Java with relevant industry experience.",
+   "short": "모델·데이터 작업은 Python, 서빙·백엔드 쪽은 Java 로 실무 코드를 쓸 수 있어야 해서.",
+   "why": "쿠팡 ML 플랫폼은 Python SDK·주피터로 모델을 만들고[7], 같은 팀 예전 공고는 '단위·통합 테스트가 있는 Java 코드'를 우대로 적었습니다.[3] 추천 서빙 시스템이 Java 쪽에 있다는 뜻으로 읽힙니다 {추론}.",
+   "level": {
+    "basic": "Python 으로 데이터 처리(pandas·PySpark)와 모델 학습 코드를 쓴다",
+    "work": "테스트가 붙은 코드, 패키지·의존성 관리, 성능 측정(프로파일링)",
+    "team": "Python 학습 코드와 Java 서빙 코드 사이에서 특징 계산이 같게 나오도록 맞추기"
+   },
+   "how_far": "'and/or' 라 둘 중 하나가 깊으면 됩니다.[1] 다만 서빙 코드를 읽고 고칠 정도의 Java 는 있으면 유리합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent communication skills with professional proficiency in English.",
+   "short": "글로벌 팀과 설계·실험 결과를 영어로 토론하고 문서로 남겨야 해서.",
+   "why": "업무 ②의 글로벌 팀 협업이 영어로 이뤄집니다.[1][3] 공고 원문과 지원 과정도 영어입니다.[1]",
+   "how_far": "원어민 수준이 아니라 **설계 문서를 영어로 쓰고 회의에서 반론을 말할 수 있는** 실무 수준입니다 {추론}. 예전 서울 공고는 한국어 실무 능력을 우대로 적었습니다.[3]",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ph.D. or Master degree inComputer Science, Electrical Engineering, Mathematics, Statistics or related science majors",
+   "short": "새 모델을 스스로 설계·검증해 본 연구 훈련을 더 쳐준다.",
+   "why": "업무 ④는 '새 추천 알고리즘'까지 만드는 일입니다.[1] 같은 조직 미국 Staff 공고도 박사를 우대했습니다.[32]",
+   "how_far": "우대일 뿐이라 학위가 없으면 **논문을 재현하고 실제 데이터에 맞게 고쳐 본 경험**으로 대신 보입니다 {추론}.",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Recommendation or Search Systems",
+   "short": "후보 찾기 → 순위 → 실험의 구조를 이미 겪어 봤으면 바로 들어올 수 있어서.",
+   "why": "쿠팡에서 검색과 추천은 같은 Search and Discovery 조직이고[1], 둘 다 '후보 찾기 → 순위' 두 단계 구조입니다.[10][14] 검색 경험도 그대로 쓸모가 있습니다.",
+   "actually": {
+    "items": [
+     "**공통** — 순위 지표(NDCG·recall@k), 위치 치우침 보정, 실시간 서빙 지연.[20]",
+     "**추천만의 것** — 검색어가 없어 '지금 무엇을 원하나'를 행동으로 짐작한다. 공고는 '말하기 전에 필요를 알아채는' 경험을 목표로 적었다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    14,
+    20
+   ],
+   "study": [
+    "aggarwal",
+    "iir-book",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with LLMs, PLMs, and embedding models",
+   "short": "상품 글·검색어를 이해하는 언어 모델과 임베딩이 추천 후보·특징에 쓰여서.",
+   "why": "쿠팡 ML 플랫폼 팀은 검색 조직이 LLM 의 첫 사용처였고, LLM 이 붙인 약한 라벨로 관련도 모델을 학습하고 CLIP 같은 멀티모달 임베딩을 특징으로 쓴다고 적었습니다.[8] 쿠팡 연구진은 2025년에 다국어 LLM 을 선생으로 삼아 두 탑 관련도 모델로 증류(작게 줄여 옮기기)한 논문을 CIKM 에 냈습니다.[9]",
+   "actually": {
+    "items": [
+     "**PLM** — BERT 같은 사전학습 언어모델. 쿠팡 플랫폼 글은 Ko-BERT 를 예로 들었다.[7]",
+     "**문장 임베딩** — 상품 제목을 벡터로 바꿔 '비슷한 상품'을 찾는다. 두 문장을 같은 공간에 놓는 학습(Sentence-BERT).[24]",
+     "**LLM 으로 라벨 만들기** — 사람 라벨이 비싼 곳(새 시장·새 카테고리)에서 LLM 판정을 학습 데이터로.[8][9]",
+     "**증류** — 큰 LLM 을 실시간에 못 돌리니 작은 모델로 옮겨 서빙한다.[9]",
+     "**상품 이해** — 쿠팡 AI·지식 공학 팀은 지식 그래프·개체명 인식·전자상거래 번역 모델로 검색 품질을 올렸다고 소개했다. 추천에도 같은 상품 이해가 재료가 된다.[13] {추론}"
+    ]
+   },
+   "how_far": "LLM 을 직접 학습하는 연구보다 **LLM·임베딩을 추천 시스템의 재료로 쓰는 엔지니어링** 쪽입니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    9,
+    24,
+    13
+   ],
+   "study": [
+    "coupang-llm",
+    "csrm-llm",
+    "sbert",
+    "cs329z-rag"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with cloud platforms such as AWS, GCP including services like Vertex AI",
+   "short": "학습·서빙을 클라우드에서 돌리고, 벡터 검색 같은 관리형 서비스를 써 봤으면 좋아서.",
+   "why": "쿠팡 ML 플랫폼은 자체 GPU 와 AWS 를 같이 씁니다.[7][8] 공고는 GCP 의 Vertex AI 를 콕 집어 적었는데, Vertex AI 에는 근사 최근접 벡터 검색(Vector Search) 같은 추천에 쓰이는 관리형 서비스가 있습니다.[23] 이 팀이 무엇을 쓰는지는 공개되지 않았습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**학습 작업** — GPU 작업을 쿠버네티스(EKS 등)에 올리고 데이터는 S3 에서 읽는다.[8]",
+     "**벡터 검색** — 두 탑 후보 찾기를 실서비스에 붙일 때 근사 최근접 검색(HNSW 등)을 쓴다.[23][33]"
+    ]
+   },
+   "refs": [
+    7,
+    8,
+    23,
+    33
+   ],
+   "study": [
+    "vertex-vs",
+    "hnsw"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industrial experience working with online serving system working at scale",
+   "short": "초당 수많은 요청에 수십 ms 안에 답하는 추천 서빙을 실제로 운영해 봤으면 좋아서.",
+   "why": "추천 칸은 앱의 모든 화면에 붙어 요청이 많습니다.[1] 같은 조직 검색 랭킹은 CPU·GPU 일을 나눠 P99 를 82ms → 32ms 로 줄였다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**지연 예산** — 후보 찾기·특징 조회·랭킹이 합쳐 정해진 시간 안에 끝나야 한다.[6]",
+     "**캐시와 미리 계산** — 매일 바뀌지 않는 추천은 밤에 미리 계산해 두고, 실시간 부분만 요청 때 계산 {추론}.",
+     "**대체 경로** — 모델 서버가 느리면 인기 상품으로 물러서는 규칙 {추론}."
+    ]
+   },
+   "how_far": "서빙 인프라 전문가일 필요는 없고 **모델 크기·특징 수를 바꿀 때 지연이 얼마나 늘지 계산할 수 있는** 정도입니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "coupang-cvr",
+    "huyen-mlsd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communicator with great listening skills, growth mindset and can-do attitude",
+   "short": "다른 팀 요구를 잘 듣고, 실패한 실험에서도 배우는 태도를 본다.",
+   "why": "추천 랭킹을 플랫폼으로 여러 팀이 쓰므로 요구를 듣는 일이 많습니다.[1] 실험 대부분은 효과가 없거나 마이너스라는 것이 큰 회사들의 경험입니다.[19]",
+   "how_far": "면접의 '실패한 실험' 질문에 무엇을 배웠고 다음에 무엇을 바꿨는지 구체적으로 답할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Recruitment Process and Others\nRecruitment Process\nApplication Review - Job Fit Interview - Focus Interview - Offer\nThe exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.\nInterview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+   "short": "전형은 서류 → 직무 적합 면접 → 집중 면접 → 처우 제안. 일정·결과는 지원 때 쓴 이메일로.",
+   "why": "쿠팡 공고에 공통으로 붙는 전형 안내입니다.[1] 같은 팀 이전 공고도 같은 네 단계였습니다.[3]",
+   "actually": {
+    "intro": "단계별로 보통 이렇습니다 {추론}.",
+    "items": [
+     "서류 — 응용 ML 5년 이상, 출시해서 숫자로 증명한 추천·검색 경험을 먼저 본다.[1]",
+     "직무 적합(Job Fit) 면접 — 추천 구조·모델·실험 설계 질문이 나올 만하다(아래 면접 질문) {추론}.",
+     "집중(Focus) 면접 — 과거 프로젝트를 깊게 파고 리더십·협업 사례를 묻는 자리로 보인다 {추론}.",
+     "처우 제안 — 직급(Staff/Sr. Staff)과 연봉이 여기서 정해진다.[1]"
+    ]
+   },
+   "how_far": "직무·일정에 따라 전형이 바뀔 수 있다고 적었습니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to Consider\nThis job posting may be closed prior to the stated end date for application if all openings are filled.\nCoupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process.\nCoupang does not discriminate against disabled applicants or those with veteran status. We are proud to offer equal opportunities for all applicants.\nJob titles and responsibilities may be subject to change depending on the candidate’s overall experience, etc. This will be communicated to the candidate at the appropriate time before the offer.",
+   "short": "자리가 차면 일찍 닫히고, 거짓 정보는 합격 취소. 직급·업무는 경력 따라 바뀔 수 있다.",
+   "why": "쿠팡 공고 공통 안내입니다.[1]",
+   "actually": {
+    "intro": "읽을 점입니다.",
+    "items": [
+     "마감일 전에도 닫힐 수 있다 — 관심 있으면 빨리 낸다.[1]",
+     "경력·학위를 사실대로 적는다. 거짓이면 합격을 취소할 수 있다.[1]",
+     "장애·보훈 여부로 차별하지 않는다.[1]",
+     "직무 이름·업무는 경력에 따라 바뀔 수 있다 — 같은 팀에 Sr. Staff 공고가 따로 있어[2] 경력에 따라 그쪽으로 조정될 수 있다 {추론}."
+    ]
+   },
+   "how_far": "지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    1,
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "모델 점수보다 실제 매출·전환 숫자가 움직이는 걸 보고 싶은 사람[1]",
+   "데이터 작업부터 실험·출시까지 한 바퀴를 직접 돌고 싶은 사람[1][3]",
+   "여러 나라 팀과 영어로 설계를 맞추는 일이 즐거운 사람[1]",
+   "후배 엔지니어의 설계를 봐 주는 일을 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "자격요건이 5년 이상 응용 ML + 분야 기술 리더 경험을 함께 요구한다[1]",
+   "미국 팀과 시간대가 크게 어긋나 회의가 이른 아침·늦은 밤에 걸릴 수 있다 {추론}",
+   "매출 절반이 걸린 칸이라 작은 실수도 숫자로 바로 드러난다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "추천 칸의 오프라인 recall 은 올랐는데 A/B 에서 매출이 그대로라면 무엇부터 보겠어요?",
+   "a": "학습/서빙 어긋남, 목표(클릭 vs 구매), 위치 치우침, 실험 설계.[6][20][21]"
+  },
+  {
+   "q": "두 탑 후보 찾기에서 인기 상품만 계속 뜨는 문제를 어떻게 줄이나요?",
+   "a": "묶음 안 음성 예시의 인기 보정.[15]"
+  },
+  {
+   "q": "어제 산 상품의 특징을 오늘 라벨에 붙일 때 데이터 누수를 어떻게 막나요?",
+   "a": "시점 기준 조인.[22]"
+  },
+  {
+   "q": "새로 들어온 상품(기록 없음)을 추천에 어떻게 올리나요?",
+   "a": "상품 글·사진 임베딩, LLM 라벨.[8][9][24]"
+  },
+  {
+   "q": "추천 랭킹 모델을 키우고 싶은데 P99 지연 예산이 50ms 라면?",
+   "a": "CPU·GPU 일 나누기, 증류, 미리 계산.[6][9]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff, Machine Learning Engineer (Search & Discovery)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8130045",
+   "kind": "posting",
+   "date": "2026-10-27",
+   "note": "그린하우스 원문 — 요청 번호 R0077961, 부서 Search and Discovery, 직급 Lv. 6-I, 첫 게시 10-27·갱신 11-23. 팀 소개(추천이 검색과 함께 총매출의 절반 넘게, 랭킹 시스템을 플랫폼으로 제공), 역할 개요, 업무 6·요건 7·우대 6, 전형(서류 → 직무 적합 → 집중 → 제안). 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Sr. Staff, Machine Learning Engineer (Search & Discovery)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8130040",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "같은 팀의 한 단계 위 공고 — 회사 전체 기술 리더, 8년 이상. 나머지 줄은 같다"
+  },
+  {
+   "n": 3,
+   "title": "Built In · [Search & Discovery] Staff, Machine Learning Engineer (Ranking/Recommendations) (서울, 마감)",
+   "url": "https://builtin.com/job/search-discovery-staff-machine-learning-engineer-ranking-recommendations/6770249",
+   "kind": "posting",
+   "date": "2026-03-24",
+   "note": "내려간 날. 같은 추천 팀의 이전 공고 — 추천 품질·카테고리 페이지 상품 순위·리뷰 순위, 온라인 랭킹 모델·후보/특징 데이터 파이프라인·서빙, 상품 발견을 함께 소유하는 글로벌 팀, 출시 전 통제 실험, 우대: 한국어·석박사·대규모 온라인 서빙·테스트 있는 Java"
+  },
+  {
+   "n": 4,
+   "title": "Built In · [Search & Discovery] Sr. Staff, Machine Learning Engineer (Ranking/Recommendations) (서울, 마감)",
+   "url": "https://builtin.com/job/search-discovery-sr-staff-machine-learning-engineer-rankingrecommendations/3753298",
+   "kind": "posting",
+   "date": "2026-03-24",
+   "note": "내려간 날. 같은 팀 이전 Sr. Staff 공고 — 8년 이상, '엔지니어 멘토링' 줄이 이쪽에만 있었다"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Senior Staff Ranking Engineer, Personalization (Search & Discovery, 마운틴뷰)",
+   "url": "https://www.coupang.jobs/en/jobs/7977000/senior-staff-ranking-engineer-personalization/",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 조직 미국 공고 — 행동 기록 수십억 건·PB 로그·실시간 서빙(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 6,
+   "title": "Pak 외(Coupang) · On the Practice of Scaling Search Conversion Rate Prediction (arXiv 2605.29232)",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "kind": "company",
+   "date": "2026-05-28",
+   "note": "같은 조직 검색 랭킹 논문 — 7일 구매 목표·클릭/장바구니 보조, MaskNet 승, 데이터 300→500일 1.00→1.05%, mAP +2.1% → 검색 CVR +2.6%, 이어 학습 비용, P99 82→32ms(같은 회사 다른 풀이에서 전문을 읽은 값)"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "주피터·Python SDK, Feast 특징 저장소, 쿠버네티스 학습, Seldon·TFServing·Triton 서빙, 배포 전 학습/서빙 어긋남 검사와 카나리, 자체 GPU + AWS, 추천 모델이 검색·플레이·광고 순서를 매김, Ko-BERT"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "검색 조직이 LLM 첫 사용처, LLM 약한 라벨로 관련도 모델, CLIP 등 멀티모달 임베딩 특징, 증류, EKS·Ray+vLLM, A100/H100"
+  },
+  {
+   "n": 9,
+   "title": "CSRM-LLM: Embracing Multilingual LLMs for Cold-Start Relevance Matching in Emerging E-commerce Markets (Coupang, CIKM 2025, arXiv 2509.01566)",
+   "url": "https://arxiv.org/abs/2509.01566",
+   "kind": "company",
+   "date": "2025-09",
+   "note": "쿠팡 연구진 — 새 시장의 라벨 부족을 번역·검색 보강 LLM 으로 메우고 두 탑 온라인 모델로 증류. 검색 결과 요약으로 확인"
+  },
+  {
+   "n": 10,
+   "title": "About Coupang · The Coupang AI & Data Science students learned about",
+   "url": "https://www.aboutcoupang.com/?p=1364",
+   "kind": "company",
+   "date": "2024-06-03",
+   "note": "검색 조직 랭킹 엔지니어 발표 — 수천만 상품에서 수천 개를 고르는 검색 단계와 100개 넘는 기준의 랭킹 단계(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 11,
+   "title": "About Coupang · Meet Behdad Dehghani: Scaling AI at Coupang",
+   "url": "https://www.aboutcoupang.com/?p=3687",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "시애틀 ML 디렉터 — 검색·추천 시스템, 모델이 검색·광고·추천에 들어간다(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 12,
+   "title": "AWS re:Invent 2022 · STG222 쿠팡 데이터 분석·실험 플랫폼 발표",
+   "url": "https://www.youtube.com/watch?v=DDOPrE8-vAs",
+   "kind": "company",
+   "date": "2022-12",
+   "note": "레이크 32PB·분당 로그 710만·동시 실험 약 800개 — 같은 회사 Search and Discovery 데이터 과학자 풀이에서 공식 자막을 다 읽고 적은 값(이번 회차는 영상을 다시 받지 않음)"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Careers · Inside Coupang's AI and Knowledge Engineering team",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/inside-coupang-s-ai-and-knowledge-engineering-team-wowing-customers-and-the-world/",
+   "kind": "company",
+   "date": "2025-04-22",
+   "note": "지식 그래프·개체명 인식·기계 번역·LLM 추론 엔진 팀 — 전자상거래 번역 모델로 검색 품질을 올렸다고 소개(수치 없음)"
+  },
+  {
+   "n": 14,
+   "title": "Covington · Adams · Sargin · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "note": "다른 회사 — 후보 생성 → 랭킹 두 단계 구조"
+  },
+  {
+   "n": 15,
+   "title": "Yi 외 · Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations (RecSys 2019)",
+   "url": "https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/",
+   "kind": "reference",
+   "note": "두 탑 + 묶음 안 음성 예시의 인기 치우침 보정"
+  },
+  {
+   "n": 16,
+   "title": "Kang · McAuley · Self-Attentive Sequential Recommendation (SASRec, ICDM 2018)",
+   "url": "https://arxiv.org/abs/1808.09781",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Zhai 외(Meta) · Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations (HSTU, ICML 2024)",
+   "url": "https://arxiv.org/abs/2402.17152",
+   "kind": "reference",
+   "note": "다른 회사 — 행동 줄 생성형 추천"
+  },
+  {
+   "n": 18,
+   "title": "Amazon Science · The history of Amazon's recommendation algorithm",
+   "url": "https://www.amazon.science/the-history-of-amazons-recommendation-algorithm",
+   "kind": "reference",
+   "note": "다른 회사 — 상품-상품 협업 필터링의 출발"
+  },
+  {
+   "n": 19,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "다른 회사(Microsoft·Google·LinkedIn) 경험 — 성공·가드레일 지표, 대부분의 실험은 효과가 없다"
+  },
+  {
+   "n": 20,
+   "title": "Joachims 외 · Unbiased Learning-to-Rank with Biased Feedback (WSDM 2017)",
+   "url": "https://arxiv.org/abs/1608.04468",
+   "kind": "reference",
+   "note": "클릭의 위치 치우침과 보정"
+  },
+  {
+   "n": 21,
+   "title": "Sculley 외 · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "kind": "reference",
+   "note": "학습/서빙 어긋남·데이터 의존"
+  },
+  {
+   "n": 22,
+   "title": "Feast 문서 · Point-in-time joins",
+   "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Google Cloud · Vertex AI Vector Search overview",
+   "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Reimers · Gurevych · Sentence-BERT (EMNLP 2019, arXiv 1908.10084)",
+   "url": "https://arxiv.org/abs/1908.10084",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google for Developers · Recommendation Systems 과정",
+   "url": "https://developers.google.com/machine-learning/recommendation",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly, 2022)",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "kind": "reference",
+   "note": "Staff 직급의 일 — 큰 그림·실행·주변 사람 키우기"
+  },
+  {
+   "n": 27,
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company",
+   "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)·로켓랩(강남구 역삼동), 가까운 역 구의(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · 왜 쿠팡인가(문화와 복지제도)",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "그룹 공통 안내 — 유연근무·단체상해보험·휴가·교육·카페테리아, 금액 없음"
+  },
+  {
+   "n": 29,
+   "title": "원티드 · 쿠팡 Staff Backend Engineer (Interstellar)",
+   "url": "https://www.wanted.co.kr/wd/391136",
+   "kind": "posting",
+   "date": "2026-10-08",
+   "note": "같은 쿠팡(주) 서울 기술 조직의 회사 직접 공고 — '혜택 및 복지' 칸(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 30,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "쿠팡(주) 값, 기준일 표기 없음. 같은 회사 다른 풀이에서 확인한 값"
+  },
+  {
+   "n": 31,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값(달러 환산) — 같은 회사 다른 풀이에서 읽은 값"
+  },
+  {
+   "n": 32,
+   "title": "Built In · Staff ML Ranking Engineer, S&D Personalization (Coupang, 마운틴뷰, 마감)",
+   "url": "https://builtin.com/job/staff-ml-ranking-engineer-s-d-personalization/6770385",
+   "kind": "posting",
+   "date": "2026-01-23",
+   "note": "같은 조직 미국 Staff 자리(R0060735) — 4년 이상, 박사 우대, 기본급 $142K~309K(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 33,
+   "title": "Malkov · Yashunin · Efficient and robust approximate nearest neighbor search using HNSW graphs",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "쿠팡 추천 팀 자체가 모델 구조·지표를 설명한 글·발표는 찾지 못했습니다(직원 이야기 한 편은 404). 회사 근거는 이 공고와 같은 팀의 이전 서울 공고(Built In 사본), 같은 조직 검색 랭킹 논문(2026)·쿠팡 연구진의 CIKM 2025 논문, ML 플랫폼 블로그 두 편, 실험 플랫폼 발표(2022)입니다. 두 탑·행동 줄 모델·시점 조인·벡터 검색은 다른 회사·공식 문서로 '보통 이런 것'을 보였고, 예시 숫자는 모두 가상 값입니다.",
+ "resources": [
+  {
+   "id": "google-recsys",
+   "title": "Recommendation Systems",
+   "by": "Google for Developers · Machine Learning 과정",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/recommendation",
+   "why": "후보 생성 → 점수 → 재정렬, 협업 필터링·행렬 분해·딥러닝 추천을 짧게 한 바퀴. 업무 ①④의 뼈대를 처음 잡기 좋다."
+  },
+  {
+   "id": "aggarwal",
+   "title": "Recommender Systems: The Textbook",
+   "by": "Charu C. Aggarwal · Springer · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://link.springer.com/book/10.1007/978-3-319-29659-3",
+   "why": "협업 필터링·내용 기반·평가 지표·콜드 스타트를 교과서로 정리. 우대 '추천 시스템 경험'의 이론 바탕."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Covington · Adams · Sargin · RecSys 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "why": "후보 찾기와 랭킹을 나누는 산업 구조의 고전. 업무 ① '추천 서비스 소유'의 그림."
+  },
+  {
+   "id": "sampling-bias",
+   "title": "Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations",
+   "by": "Yi 외 · Google · RecSys 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/sampling-bias-corrected-neural-modeling-for-large-corpus-item-recommendations/",
+   "why": "두 탑 후보 찾기를 학습할 때 인기 상품 쏠림을 보정하는 법. 업무 ④의 대표 모델."
+  },
+  {
+   "id": "sasrec",
+   "title": "Self-Attentive Sequential Recommendation (SASRec)",
+   "by": "Kang · McAuley · ICDM 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1808.09781",
+   "why": "최근 본 상품 순서를 트랜스포머로 읽는 기본 모델. 작게 재현해 보기 좋다."
+  },
+  {
+   "id": "hstu",
+   "title": "Actions Speak Louder than Words: Trillion-Parameter Sequential Transducers for Generative Recommendations",
+   "by": "Zhai 외 · Meta · ICML 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2402.17152",
+   "why": "행동 줄 추천을 크게 키운 최근 방향. '새 추천 알고리즘'을 이야기할 때 알아 둘 흐름."
+  },
+  {
+   "id": "coupang-cvr",
+   "title": "On the Practice of Scaling Search Conversion Rate Prediction",
+   "by": "쿠팡 검색 팀 · arXiv · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "why": "같은 조직이 랭킹 모델을 어떻게 키우고 서빙 지연을 줄였는지 직접 쓴 글. 지원 전 꼭 읽을 회사 자료."
+  },
+  {
+   "id": "coupang-mlp",
+   "title": "Meet Coupang's Machine Learning Platform",
+   "by": "쿠팡 엔지니어링 블로그 · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "why": "이 자리가 일하는 바닥(특징 저장소·학습·서빙·배포 검사). 업무 ⑤ 한 바퀴의 실제 도구."
+  },
+  {
+   "id": "coupang-llm",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "쿠팡 엔지니어링 블로그 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "검색·추천에서 LLM·임베딩을 라벨과 특징으로 쓰는 방식. 우대 'LLM·PLM·임베딩'의 회사 근거."
+  },
+  {
+   "id": "csrm-llm",
+   "title": "CSRM-LLM: Embracing Multilingual LLMs for Cold-Start Relevance Matching in Emerging E-commerce Markets",
+   "by": "쿠팡 연구진 · CIKM 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2509.01566",
+   "why": "LLM 을 선생으로 두 탑 모델에 증류해 서빙하는 쿠팡 사례. 콜드 스타트 질문 대비."
+  },
+  {
+   "id": "sbert",
+   "title": "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks",
+   "by": "Reimers · Gurevych · EMNLP 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1908.10084",
+   "why": "상품 제목을 벡터로 바꿔 비슷한 상품을 찾는 임베딩 모델의 기본."
+  },
+  {
+   "id": "cs329z-rag",
+   "title": "RAG Explained: From BM25 to Agentic RAG — Stanford CS329Z Lecture 3 (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/lectures/psLc-46GqY0",
+   "why": "BM25 와 임베딩 검색, 두 인코더 구조를 우리 말로. 임베딩 후보 찾기의 입문."
+  },
+  {
+   "id": "hnsw",
+   "title": "Efficient and robust approximate nearest neighbor search using HNSW graphs",
+   "by": "Malkov · Yashunin",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "why": "벡터 후보 찾기를 밀리초 안에 하는 근사 최근접 검색의 대표 방법."
+  },
+  {
+   "id": "vertex-vs",
+   "title": "Vertex AI Vector Search overview",
+   "by": "Google Cloud 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cloud.google.com/vertex-ai/docs/vector-search/overview",
+   "why": "공고가 이름을 댄 Vertex AI 에서 벡터 검색을 관리형으로 쓰는 법."
+  },
+  {
+   "id": "feast-docs",
+   "title": "Feast 문서 · Point-in-time joins",
+   "by": "Feast 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+   "why": "쿠팡 플랫폼이 쓰는 특징 저장소. 특징 작업에서 누수를 막는 시점 조인을 정확히."
+  },
+  {
+   "id": "amazon-i2i",
+   "title": "The history of Amazon's recommendation algorithm",
+   "by": "Amazon Science",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.amazon.science/the-history-of-amazons-recommendation-algorithm",
+   "why": "'같이 산 상품' 상품-상품 협업 필터링이 왜 전자상거래 추천의 출발점인지."
+  },
+  {
+   "id": "joachims-ltr",
+   "title": "Unbiased Learning-to-Rank with Biased Feedback",
+   "by": "Joachims 외 · WSDM 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1608.04468",
+   "why": "클릭 기록의 위치 치우침을 보정하는 법. 행동 데이터를 캐서 학습 데이터로 쓸 때 필수."
+  },
+  {
+   "id": "huyen-mlsd",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음 · 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "특징 공학·학습/서빙 어긋남·배포·감시를 한국어로. 요건 '운영에서 버티는 모델'의 기본서."
+  },
+  {
+   "id": "hidden-debt",
+   "title": "Hidden Technical Debt in Machine Learning Systems",
+   "by": "Sculley 외 · NeurIPS 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "why": "ML 시스템이 운영에서 깨지는 이유(데이터 의존·어긋남)를 짧게. robust features 요건의 배경."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 · 에이콘출판 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "why": "추천 칸 실험의 지표 고르기·가드레일·함정. '출시해서 숫자로 증명' 요건의 실험 쪽."
+  },
+  {
+   "id": "rules-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "제품 ML 의 경험 규칙 43개 — 오프라인 지표와 실제 목표의 차이, 특징 작업 순서."
+  },
+  {
+   "id": "iir-book",
+   "title": "Introduction to Information Retrieval",
+   "by": "Manning · Raghavan · Schütze · Cambridge · 2008",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nlp.stanford.edu/IR-book/",
+   "why": "검색 쪽 경험으로 지원할 때 — 순위 평가 지표와 검색 구조의 기본(온라인 무료)."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 박해선 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005426230",
+   "why": "전공 바탕(선형대수·확률)을 코드로 다시 잡을 때. 학습·평가의 기본기."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "Staff 의 일(기술 방향·여러 팀 프로젝트·멘토링). 리더십 요건과 멘토링 업무 대비."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "글로벌 팀과 합의할 영어 설계 문서의 틀."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "추천 구조 한 바퀴",
+   "time": "1~2주",
+   "goal": "후보 찾기 → 순위 → 재정렬 → 실험의 흐름을 말로 설명하고, 쿠팡 자료에서 각 단계를 찾아 짚을 수 있다.",
+   "resources": [
+    "google-recsys",
+    "youtube-dnn",
+    "coupang-mlp",
+    "amazon-i2i"
+   ],
+   "task": "가상 쇼핑 로그(사용자 1,000명·상품 500개·세션 2만 개)를 만들고 '같이 본 상품' 추천과 인기순 추천을 만들어 recall@10 으로 비교한다."
+  },
+  {
+   "title": "두 탑과 행동 줄 모델",
+   "time": "3~4주",
+   "goal": "두 탑 후보 찾기와 SASRec 을 직접 학습하고 인기 쏠림을 보정할 수 있다.",
+   "resources": [
+    "sampling-bias",
+    "sasrec",
+    "sbert",
+    "cs329z-rag",
+    "hnsw"
+   ],
+   "task": "1단계 데이터로 두 탑(묶음 안 음성 예시)과 SASRec 을 PyTorch 로 학습하고, 인기 보정 전후로 상위 10개의 인기 상품 비율과 recall@10 을 표로 비교한다. 상품 임베딩을 HNSW 색인에 넣어 검색 지연을 잰다."
+  },
+  {
+   "title": "특징 작업과 운영",
+   "time": "2~3주",
+   "goal": "시점이 맞는 학습 데이터를 만들고 학습/서빙 어긋남을 검사할 수 있다.",
+   "resources": [
+    "feast-docs",
+    "huyen-mlsd",
+    "hidden-debt",
+    "rules-ml"
+   ],
+   "task": "'최근 7일 카테고리별 클릭 수' 특징을 Feast 로 정의해 시점 조인으로 학습 데이터를 만들고, 일부러 마지막 값을 붙인 누수판과 오프라인·시간 분할 평가를 비교한다."
+  },
+  {
+   "title": "실험으로 증명하기",
+   "time": "1~2주",
+   "goal": "추천 칸 A/B 실험을 설계하고 결과를 판정·설명할 수 있다.",
+   "resources": [
+    "kohavi-ko",
+    "joachims-ltr",
+    "coupang-cvr"
+   ],
+   "task": "2단계 두 모델로 가상 A/B 를 시뮬레이션해 구매 전환·응답 시간(가드레일)을 정하고, 표본 크기를 계산한 뒤 결과를 한 장짜리 출시 검토 문서로 쓴다."
+  },
+  {
+   "title": "LLM·임베딩과 리더십 (선택)",
+   "time": "계속",
+   "goal": "LLM 라벨·증류로 콜드 스타트를 다루는 설계를 영어 문서로 제안할 수 있다.",
+   "resources": [
+    "coupang-llm",
+    "csrm-llm",
+    "hstu",
+    "staff-path",
+    "design-docs"
+   ],
+   "task": "새 카테고리 상품(기록 없음)을 추천에 올리는 방법을 LLM 라벨 → 작은 모델 증류 → A/B 순서로 2쪽 영어 설계 문서로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다. 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만)는 물류 현장 인력이 섞인 회사 전체 값이라 **5년 이상 Lv.6 자리와 거리가 멀다**. 같은 조직 미국 Staff 랭킹 공고는 기본급 14.2만~30.9만 달러를 적었다",
+  "rows": [
+   {
+    "label": "쿠팡(주) 신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값. 직군 구분이 없고 기준일 표기가 없다 [30]"
+   },
+   {
+    "label": "쿠팡(주) 직원 평균",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "note": "같은 집계의 회사 전체 평균. 물류·현장 직원이 많은 회사 값이라 경력 ML 엔지니어 연봉으로 읽으면 안 된다 [30]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값을 달러로 바꾼 것 [31]"
+   },
+   {
+    "label": "같은 조직 미국 Staff 랭킹 엔지니어 기본급",
+    "value": "14.2만~30.9만 달러 / 년",
+    "basis": "공고 · 미국 마운틴뷰 · 2026년 마감",
+    "note": "같은 Search & Discovery 조직의 미국 Staff 공고가 적은 기본급 범위. 나라가 달라 이 서울 자리의 금액이 아니다 [32]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 위 값은 경력·직군이 섞인 값이고 평균은 초봉이 아니다. 공고는 직급·업무 범위가 경력에 따라 바뀔 수 있고 제안 전에 알린다고 적었다 [1]. 금액은 제안 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "주 5일 유연근무제, 라이프스타일에 따른 자율 책임근무"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없는 연차 사용"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 대상 실손보험"
+   },
+   {
+    "name": "쇼핑",
+    "detail": "쿠팡 구매금액의 5% 캐시백 (최대 연 400만원)"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조휴가"
+   },
+   {
+    "name": "사내 시설",
+    "detail": "한강뷰 카페테리아, 휴게 공간"
+   },
+   {
+    "name": "배움·동호회",
+    "detail": "사내 기술 공유·스터디, 동호회와 동호회비 지원"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 같은 쿠팡(주) 서울 기술 조직(Interstellar) 공고의 원티드 '혜택 및 복지'다 [29]. 쿠팡 채용 사이트 'Why Coupang' 도 유연근무·단체 보험·교육·카페테리아를 그룹 공통 복지로 적었다(금액 없음) [28]. 이 자리에 그대로 적용되는지는 제안 단계에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 서울 사무소 (이스트폴 타워)",
+  "address": "서울특별시 광진구 아차산로 412 (이스트폴 타워)",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 [27]",
+  "note": "공고 근무지는 'Seoul, South Korea' 뿐이다 [1]. 쿠팡 채용 사이트는 서울 사무소로 이스트폴 타워(아차산로 412)와 로켓랩(강남구 역삼동)을 든다 [27]. 추천 팀이 어느 건물인지는 공고에 없어 대표 사무소를 적었다 {추론}."
+ }
+}
