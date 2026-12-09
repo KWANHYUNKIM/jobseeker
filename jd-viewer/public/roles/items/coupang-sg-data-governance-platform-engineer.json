@@ -1,0 +1,1395 @@
+{
+ "id": "coupang-sg-data-governance-platform-engineer",
+ "company": "쿠팡",
+ "role": "Data Governance Platform Engineer",
+ "team": "Enterprise Infrastructure / Platform Operations 조직 · Data Governance Operations · Digital Trust · 싱가포르(또는 시애틀) · L6-2",
+ "jobs": [
+  "ats-greenhouse:coupang:8416625"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "회사 안 협업 도구(Microsoft 365 · Google Workspace · 위키)에 쌓이는 문서·메일·채팅에 **얼마나 오래 두고 언제 지우나**(보존·파기) 규칙을 실제 설정과 자동화로 걸고, 그 규칙이 지금도 지켜지는지 계속 확인하는 플랫폼을 만듭니다.[1] 규칙 자체는 법무·개인정보·GRC(거버넌스·위험·준법) 팀이 정하고, 이 자리는 그것을 **기계가 지키게 만드는** 쪽입니다.[1]",
+  "env": "Microsoft Purview(마이크로소프트의 보존·분류·유출 방지 기능 묶음) · AvePoint(데이터 위험 탐지·수명 관리 제품) · ServiceNow(업무 요청·처리 시스템) 위에서, API·웹훅·Python·PowerShell 로 엮습니다.[1] 미국 쪽에 같은 일의 선임 자리와 운영 자리가 같이 열려 있고, 공고는 이 기능을 **새로 만드는 중**이라고 적었습니다.[2][3] 2025년 대규모 개인정보 유출 뒤 과징금과 정보보호 자문위원회 출범이 이어진 시기입니다.[5][6]",
+  "oneline": "'몇 년 지나면 지운다'는 문장을 수만 개 사이트·메일함에서 **틀림없이, 실수로 지우지 않게** 돌리는 엔지니어. 앱 개발보다 SaaS 관리·자동화·감사 증거가 중심인 경력 7년 이상 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, implement, and maintain enterprise data governance and lifecycle management capabilities across Microsoft 365, Google Workspace, Wiki, and other collaboration platforms.",
+   "short": "메일·드라이브·채팅·위키마다 '언제까지 두고 언제 지우나'를 걸 수 있는 장치를 만들고 운영하는 일.",
+   "why": "직원이 만드는 자료는 한 곳에 있지 않습니다. 공고는 대상으로 Microsoft 365 · Google Workspace · 위키를 콕 집었습니다.[1] 도구마다 보존 기능이 다르게 생겨서 같은 규칙('계약 문서는 7년')을 도구마다 다른 말로 옮겨야 합니다 — Microsoft 는 위치에 거는 **보존 정책**과 항목에 붙는 **보존 라벨**이 있고[7], Google 은 Vault 의 **보존 규칙**과 **보류(hold)** 가 있습니다.[10] 위키는 제품에 따라 보존 규칙 기능 자체가 없거나(클라우드) 데이터센터판에만 있습니다.[22] {추론}",
+   "actually": {
+    "intro": "같은 규칙이 도구마다 이렇게 바뀝니다.",
+    "items": [
+     "**Microsoft 365** — 메일함·SharePoint 사이트·OneDrive·Teams 에 보존 정책을 걸거나, 문서마다 보존 라벨을 붙인다. 지워진 파일도 보존 기간이 남았으면 사본이 보존 보관함(Preservation Hold library)에 남는다.[7]",
+     "**Google Workspace** — Vault 에서 조직 단위·그룹·공유 드라이브별 보존 규칙을 건다. 개별 계정에는 규칙을 못 걸고 보류만 걸 수 있다.[10]",
+     "**위키** — Confluence 데이터센터판은 공간별 삭제 규칙이 있다.[22] 기능이 없는 곳은 API 로 오래된 페이지를 찾아 처리하는 자체 작업이 필요하다. {추론}",
+     "**등록부 하나** — '규칙 이름 · 기간 · 끝나면 무엇을 · 어느 도구에 무엇으로 걸었나'를 한 표로 두어야 도구가 늘어도 같은 규칙이 지켜진다. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "보존 규칙 한 줄이 시스템까지 가는 길 — 공고 문장 기준[1][3]",
+     "steps": [
+      "법무·개인정보·GRC · '이 자료는 N년' 승인",
+      "등록부 · 규칙을 기계가 읽는 꼴로",
+      "도구별 설정 · Purview 라벨/정책 · Vault 규칙 · 위키 작업",
+      "감시 · 위반·실패·설정 변경 탐지",
+      "증거 · 감사에 낼 보고서"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "규칙을 정하는 건 이 자리가 아닙니다 — 공고는 '승인된(approved)' 요건을 옮긴다고 거듭 적었습니다.[1] 최소선은 도구 세 곳에서 같은 규칙이 어떻게 다르게 걸리고, 어디서 빈틈이 생기는지 설명하는 것입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    7,
+    10,
+    22
+   ],
+   "study": [
+    "ms-retention",
+    "vault-retention",
+    "toelle-m365"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineer and maintain Microsoft Purview retention, classification, and automated labeling policies to enforce approved data lifecycle requirements.",
+   "short": "Purview 에서 보존 기간·분류 라벨을 만들고, 사람이 안 붙여도 조건에 맞으면 라벨이 붙게 하는 일.",
+   "why": "사람에게 '문서마다 라벨을 붙이세요'라고 하면 대부분 안 붙입니다. Purview 의 자동 적용 정책은 조건에 맞는 항목에 서버가 대신 보존 라벨을 붙입니다.[8] 공고가 '자동 라벨링'을 따로 적은 이유입니다.[1]",
+   "actually": {
+    "items": [
+     "**조건 고르기** — 민감 정보 종류(카드 번호·주민번호 같은 패턴), 키워드·속성 검색식(KQL), 학습형 분류기, 공유된 첨부 파일 중에서 고른다.[8]",
+     "**정책 하나에 라벨 하나** — 자동 적용 정책은 라벨 하나만 담고, 이미 라벨이 붙은 항목은 바꾸지 않는다.[8]",
+     "**모의 실행 먼저** — 키워드·민감 정보 조건은 시뮬레이션으로 '붙었다면 몇 건'을 먼저 본다. 결과는 7일 뒤 사라진다.[8]",
+     "**반영 시간** — 켠 뒤 라벨이 실제로 붙기까지 최대 7일을 잡는다.[8]",
+     "**겹칠 때** — 보존이 삭제를 이기고, 가장 긴 보존이 이기고, 라벨(명시)이 정책(암묵)을 이기고, 그래도 안 갈리면 가장 짧은 삭제가 이긴다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "보존 규칙이 겹칠 때 결과 계산 (직접 돌린 출력)",
+     "body": "Purview 문서의 '보존 원칙' 순서[7]를 아주 줄여 옮긴 것입니다. 실제 판정은 위치·범위까지 봅니다. 정책은 7년 보존 후 삭제, 라벨은 3년 보존 후 삭제면 — 보존은 길게(7년), 삭제는 라벨을 따르되 보존이 끝나기 전엔 못 지우므로 7년에 지워집니다.",
+     "lang": "python",
+     "code": "def resolve(rules):\n    # rules: (출처, 동작, 일수)  동작: retain / delete / retain_then_delete\n    keep = [d for s, a, d in rules if a in (\"retain\", \"retain_then_delete\")]\n    dels = [(s, d) for s, a, d in rules if a in (\"delete\", \"retain_then_delete\")]\n    keep_until = max(keep) if keep else 0                    # 보존이 이긴다 · 가장 긴 보존\n    label = [d for s, d in dels if s == \"label\"]              # 명시(라벨)가 암묵(정책)을 이긴다\n    delete_at = min(label) if label else (min(d for s, d in dels) if dels else None)  # 가장 짧은 삭제\n    if delete_at is not None:\n        delete_at = max(delete_at, keep_until)\n    return keep_until, delete_at\n\nprint(resolve([(\"policy\", \"retain_then_delete\", 365 * 7), (\"label\", \"retain_then_delete\", 365 * 3)]))\nprint(resolve([(\"policy\", \"delete\", 365), (\"label\", \"retain\", 365 * 5)]))\n# (2555, 2555)\n# (1825, 1825)"
+    }
+   ],
+   "how_far": "라벨 체계(이름·기간)는 기록관리·법무와 정하고, 엔지니어는 **조건식이 너무 넓어 엉뚱한 것까지 붙지 않게** 모의 실행으로 검증하고 숫자로 보고하는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ],
+   "study": [
+    "ms-retention",
+    "ms-autolabel",
+    "sc401"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Configure and operate AvePoint Data Security Posture Management (DSPM) detection rules, data lifecycle policies, and automated enforcement capabilities.",
+   "short": "AvePoint 로 '민감 자료가 어디에 누구에게 열려 있나'를 찾는 규칙과, 찾으면 자동으로 조치하는 정책을 돌리는 일.",
+   "why": "DSPM(데이터 보안 상태 관리)은 민감 자료와 접근 권한을 자동으로 찾아 위험 점수를 매기고, 권한 회수·보안 라벨 붙이기·정책 바꾸기 같은 조치를 하는 제품군입니다.[11] Purview 가 규칙을 '거는' 쪽이라면, AvePoint 는 '지금 위험한 곳'을 찾아 줄 세우는 쪽으로 같이 쓰입니다. {추론}",
+   "actually": {
+    "items": [
+     "**탐지 규칙** — 외부 공유된 민감 파일, 오래 안 쓴 사이트, 손님(guest) 계정처럼 위험 신호를 규칙으로 정한다. 위험 기준은 회사가 정한 규정·정책으로 정의한다.[11]",
+     "**수명 정책** — AvePoint Opus 는 분류 → 보관소로 옮기기(되돌릴 수 있는 바로가기 남김) → 보존 → 파기 일정을 건다.[12]",
+     "**함정 1** — Opus 는 Microsoft 보존 정책·라벨이 걸린 사이트를 작업에서 건너뛴다. 두 제품의 담당 범위를 겹치지 않게 나눠야 한다.[12]",
+     "**함정 2** — Opus 처리는 Microsoft 365 휴지통(93일)을 거치지 않고 바로 지운다. 실수하면 되돌릴 기간이 없다.[12]",
+     "**한계** — AvePoint 는 DSPM 이 실수 삭제·파일 손상은 막지 못하니 유출 방지·백업과 같이 쓰라고 적었다.[11]"
+    ]
+   },
+   "how_far": "제품 관리자 수준의 설정 경험이면 되고, 핵심은 **Purview 와 AvePoint 중 누가 어느 자료를 맡는지 선을 긋는 것**입니다 — 둘이 같은 자료를 다른 규칙으로 처리하면 사고가 납니다.[12] {추론}",
+   "refs": [
+    11,
+    12
+   ],
+   "study": [
+    "avepoint-opus-docs",
+    "avepoint-dspm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate approved retention requirements into scalable technical configurations, automated controls, and operational procedures.",
+   "short": "'고객 문의 기록은 3년' 같은 문장을 실제 설정·자동 점검·운영 절차 세 가지로 바꾸는 일.",
+   "why": "보존 요건은 법과 사업 필요에서 나옵니다. 싱가포르 개인정보보호법(PDPA)은 법적·사업적 목적이 없어지면 개인정보를 그만 보관하라고 요구하지만 기간을 정해 주지는 않습니다[18], 유럽 GDPR 도 '목적에 필요한 동안만'을 원칙으로 둡니다.[19] 그래서 회사가 정한 기간을 도구 설정으로 옮기는 사람이 필요합니다.",
+   "actually": {
+    "items": [
+     "**설정** — 기간·시작 기준(만든 날·마지막 수정일·라벨 붙은 날·사건 발생일)·끝나면 무엇을(삭제·검토·아무것도 안 함).[7][9]",
+     "**자동 점검** — 설정이 등록부와 같은지 매일 대조(아래 '설정 변경 감시' 줄).[15]",
+     "**절차** — 예외 신청·법적 보존·잘못 지웠을 때 복구 순서를 문서로.[1]",
+     "**규모** — '사이트마다 손으로'가 아니라 범위(부서·사이트 종류)로 걸리게 설계한다. {추론}"
+    ]
+   },
+   "how_far": "요건이 모호하면(예: '시작일'이 무엇인지) 그대로 옮기지 않고 되묻는 것까지가 이 일입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    9,
+    15,
+    18,
+    19
+   ],
+   "study": [
+    "ms-retention",
+    "pdpc-obligations",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop automation using APIs, webhooks, and ServiceNow integrations to detect governance violations, trigger notifications, and initiate remediation workflows.",
+   "short": "위반을 API 로 찾고, 담당자에게 알리고, ServiceNow 에 처리 티켓을 자동으로 여는 연결을 만드는 일.",
+   "why": "찾기만 하고 아무도 안 고치면 보고서만 쌓입니다. ServiceNow 같은 업무 시스템에 티켓을 열면 담당자·기한·처리 기록이 남아 감사 때 증거가 됩니다.[3] {추론}",
+   "actually": {
+    "items": [
+     "**찾기** — Microsoft Graph 의 기록관리 API 로 보존 라벨 목록·설정을 읽고 바꾼다(생성·조회·수정·삭제).[13]",
+     "**알리기** — 위반이 나오면 웹훅(일이 생기면 정해진 주소로 바로 알려 주는 HTTP 호출)으로 메신저·메일에 보낸다. {추론}",
+     "**티켓** — ServiceNow Table API 는 `POST /api/now/table/{표 이름}` 한 번으로 레코드 하나를 만든다.[14]",
+     "**고치기** — 승인되면 자동으로 라벨을 바꾸거나 공유를 끊고, 결과를 티켓에 적어 닫는다. {추론}"
+    ]
+   },
+   "how_far": "REST API 를 인증 붙여 부르고, 실패하면 다시 시도하고, 같은 위반으로 티켓을 두 번 열지 않는(중복 방지) 정도가 기본입니다. {추론}",
+   "refs": [
+    3,
+    13,
+    14
+   ],
+   "study": [
+    "graph-records",
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automated monitoring capabilities to detect excessive data retention, storage threshold violations, inappropriate classification labels, and policy evasion.",
+   "short": "너무 오래 둔 자료·용량 초과·잘못 붙은 라벨·규칙 피해 가기를 자동으로 찾아내는 감시를 만드는 일.",
+   "why": "보존 규칙은 '지켜야 할 최소 기간'만이 아니라 '그 이상 두지 말라'이기도 합니다 — GDPR 은 필요 이상 보관을 원칙 위반으로 봅니다.[19] 오래 둔 자료는 유출 때 피해를 키웁니다. {추론}",
+   "actually": {
+    "items": [
+     "**과다 보존** — 기한이 지났는데 법적 보존도 예외 승인도 없는 항목(아래 예).",
+     "**용량 초과** — 보존 때문에 지워진 파일 사본도 사이트 용량을 먹는다(보존 보관함).[7] 사이트가 한도를 넘기 전에 알린다.",
+     "**부적절한 라벨** — 카드 번호가 든 파일에 '일반' 라벨, 또는 짧은 보존 라벨이 붙은 계약서. {추론}",
+     "**규칙 피해 가기** — 라벨을 떼거나 보존이 안 걸린 개인 저장소·외부 도구로 옮기는 행동. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "과다 보존 찾기 (가상 데이터, 직접 돌린 출력)",
+     "body": "기한이 지난 항목 중 법적 보존이 걸린 것은 빼고, 예외 승인이 만료된 것은 다시 잡습니다. 라벨이 없는 항목은 따로 모읍니다.",
+     "lang": "python",
+     "code": "from datetime import date, timedelta\n\ntoday = date(2026, 12, 10)\nitems = [  # (이름, 라벨, 만든 날, 법적 보존)\n    (\"견적서.xlsx\", \"finance-7y\", date(2018, 3, 1), False),\n    (\"회의록.docx\", \"general-3y\", date(2022, 6, 1), False),\n    (\"소송자료.pdf\", \"general-3y\", date(2020, 1, 5), True),\n    (\"주문목록.csv\", None, date(2025, 1, 2), False),\n]\nyears = {\"finance-7y\": 7, \"general-3y\": 3}\nexceptions = {\"회의록.docx\": date(2026, 11, 30)}   # 예외 승인 만료일\nfor name, label, created, hold in items:\n    if label is None:\n        print(name, \"→ 라벨 없음\"); continue\n    due = created + timedelta(days=365 * years[label])\n    if today <= due:\n        continue\n    if hold:\n        print(name, \"→ 기한 지남, 법적 보존 중이라 지우지 않음\")\n    elif name in exceptions and exceptions[name] >= today:\n        print(name, \"→ 예외 승인 유효\")\n    else:\n        extra = \"(예외 만료)\" if name in exceptions else \"\"\n        print(name, f\"→ 과다 보존 {(today - due).days}일 {extra}\")\n\n# 견적서.xlsx → 과다 보존 651일\n# 회의록.docx → 과다 보존 558일 (예외 만료)\n# 소송자료.pdf → 기한 지남, 법적 보존 중이라 지우지 않음\n# 주문목록.csv → 라벨 없음"
+    }
+   ],
+   "how_far": "감시 항목마다 '무엇을 위반으로 볼지'는 GRC 와 정하고, 엔지니어는 오탐이 적은 규칙과 매일 도는 작업을 맡습니다. {추론}",
+   "refs": [
+    7,
+    19
+   ],
+   "study": [
+    "ms-retention",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain automated workflows for retention exception handling, including approval status, expiration tracking, and compliance validation.",
+   "short": "'이 자료는 기한보다 더 둬야 해요' 예외를 신청·승인·만료까지 자동으로 관리하는 흐름을 만드는 일.",
+   "why": "규칙에는 늘 예외가 생깁니다(진행 중인 감사, 끝나지 않은 계약). 예외가 만료 없이 쌓이면 결국 '안 지우는 자료'가 됩니다. 공고가 **만료 추적**과 **준수 확인**을 같이 적은 이유입니다.[1] {추론}",
+   "flows": [
+    {
+     "caption": "예외 하나의 일생 {추론}",
+     "steps": [
+      "신청 · 이유·대상·기간",
+      "승인 · 법무·GRC",
+      "적용 · 대상에 예외 표시",
+      "만료 알림 · 30일 전",
+      "만료 · 원래 규칙으로 되돌리고 확인"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "actually": {
+    "items": [
+     "**승인 상태** — 신청·검토 중·승인·거절을 ServiceNow 같은 업무 흐름에 둔다.[1][14]",
+     "**만료 추적** — 승인에 끝 날짜를 꼭 넣게 하고, 지나면 위 감시가 다시 잡는다(앞 줄 예시의 '예외 만료').",
+     "**준수 확인** — 예외로 둔 항목이 실제로 그 범위만큼만 남아 있는지 대조한다. {추론}"
+    ]
+   },
+   "how_far": "끝 날짜 없는 예외를 시스템이 받지 않게 막는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    14
+   ],
+   "study": [
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineer reporting and monitoring capabilities to provide visibility into sensitive data, PII detection, label usage, data volumes, retention violations, and operational trends.",
+   "short": "민감 정보가 어디에 얼마나 있고, 라벨이 얼마나 쓰이고, 위반이 늘었나 줄었나를 한눈에 보는 보고서를 만드는 일.",
+   "why": "공고가 그리는 성공 모습에는 '민감 자료 노출과 불필요한 보존이 줄었다'가 있습니다.[1] 줄었는지는 숫자로만 보입니다. 같은 회사 운영 엔지니어 공고도 감사를 위한 보고·증거 수집을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**민감 정보·PII(개인을 알아볼 수 있는 정보)** — Purview 민감 정보 종류·DSPM 탐지 결과를 도구별·부서별로 센다.[8][11]",
+     "**라벨 사용** — 라벨별 항목 수, 라벨 없는 비율.",
+     "**양** — 도구별 저장량과 보존 보관함이 차지하는 양.[7]",
+     "**위반·추세** — 주별 새 위반·처리된 위반·평균 처리 일수. {추론}"
+    ]
+   },
+   "how_far": "경영진용 한 장(추세)과 담당자용 목록(무엇을 고칠지)을 나눠 만드는 정도입니다. 보고서에 민감 정보 원문이 다시 찍히지 않게 하는 것도 일입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    7,
+    8,
+    11
+   ],
+   "study": [
+    "ms-autolabel",
+    "avepoint-dspm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish continuous control verification capabilities to validate that retention, classification, and deletion policies are operating as intended across enterprise platforms.",
+   "short": "규칙이 '걸려 있다'가 아니라 '실제로 그렇게 돌고 있다'를 매일 시험해 확인하는 장치를 만드는 일.",
+   "why": "설정 화면이 맞아도 실제로 지워졌는지는 다른 문제입니다. Purview 자동 라벨은 반영에 최대 7일[8], Google Drive 항목은 규칙이 끝나도 실제로 사라지기까지 최대 15일이 걸립니다.[10] 같은 회사 IAM 공고도 SOX·SOC2·ISO 27001 같은 기준을 기술 통제로 옮기고 감사 증거를 자동으로 내는 일을 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**심어 두고 확인하기** — 시험용 사이트에 기한이 지난 가짜 문서를 두고, 정해진 날 뒤에 정말 사라졌는지 본다. {추론}",
+     "**표본 대조** — 라벨이 붙어야 할 조건의 문서를 뽑아 실제 라벨과 비교한다. {추론}",
+     "**처분 증거** — 기록(record)으로 표시된 항목이 자동으로 지워지면 '처분된 기록'으로 남는다. 감사 기록을 첫 처분 하루 전에는 켜 둬야 한다.[9]"
+    ]
+   },
+   "how_far": "통제마다 '무엇으로 확인했고 결과가 어디 남았나'를 감사인이 따라올 수 있게 남기는 데까지입니다.[3] {추론}",
+   "refs": [
+    3,
+    4,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "ms-disposition",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor deletion failures, policy execution logs, and configuration drift; investigate issues and implement technical remediation.",
+   "short": "삭제가 실패했나, 정책이 실제로 돌았나, 누가 설정을 몰래 바꿨나(설정 표류)를 지켜보고 고치는 일.",
+   "why": "보존 정책은 배포가 실패해도 조용히 멈춰 있을 수 있습니다 — Purview 문서는 정책 상태가 '꺼짐(오류)'일 때 다시 배포하는 명령을 따로 안내합니다.[8] 관리자가 화면에서 기간을 바꾸면 등록부와 실제가 어긋납니다(설정 표류).",
+   "actually": {
+    "items": [
+     "**정책 실행 로그** — 정책 배포 상태·오류를 정기적으로 읽는다. 오류면 PowerShell 로 재배포(RetryDistribution).[8]",
+     "**삭제 실패** — 보존·보류가 걸려 있어 못 지운 것인지, 권한·잠금 때문인지 가른다.[7][12]",
+     "**설정 표류** — Microsoft365DSC 는 테넌트 설정을 코드로 적어 두고 기본 15분마다 실제와 비교해 어긋나면 기록·알림·되돌리기를 한다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "등록부와 실제 설정 비교 (직접 돌린 출력)",
+     "body": "누군가 일반 문서 보존을 3년에서 10년으로 바꿨고, 시험용 정책 하나가 등록부 없이 남아 있는 상황입니다.",
+     "lang": "python",
+     "code": "want = {\"finance-7y\": {\"days\": 2555, \"action\": \"retain_then_delete\"},\n        \"general-3y\": {\"days\": 1095, \"action\": \"retain_then_delete\"}}\nhave = {\"finance-7y\": {\"days\": 2555, \"action\": \"retain_then_delete\"},\n        \"general-3y\": {\"days\": 3650, \"action\": \"retain_then_delete\"},\n        \"temp-test\": {\"days\": 30, \"action\": \"delete\"}}\nfor k in sorted(want.keys() | have.keys()):\n    if k not in have:\n        print(k, \"없음\")\n    elif k not in want:\n        print(k, \"등록부에 없는 정책\")\n    else:\n        for f in want[k]:\n            if want[k][f] != have[k][f]:\n                print(k, f, want[k][f], \"→\", have[k][f])\n\n# general-3y days 1095 → 3650\n# temp-test 등록부에 없는 정책"
+    }
+   ],
+   "how_far": "어긋남을 찾으면 자동으로 되돌릴지, 사람에게 물을지를 정책마다 정해 두는 것까지입니다 — 삭제 쪽 설정은 자동 되돌리기가 위험할 수 있습니다. {추론}",
+   "refs": [
+    7,
+    8,
+    12,
+    15
+   ],
+   "study": [
+    "m365dsc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop technical standards and safeguards for automated data deletion, preservation controls, and retention policy changes to minimize the risk of unintended data loss.",
+   "short": "자동 삭제가 엉뚱한 걸 지우지 않도록 미리보기·한도·승인 같은 안전장치와 기준을 만드는 일.",
+   "why": "삭제는 되돌리기 어렵습니다. Google 은 보류를 지우면 다른 규칙이 없는 자료가 **즉시** 지워질 수 있으니 작은 그룹에서 먼저 시험하라고 경고하고[10], AvePoint Opus 는 휴지통을 거치지 않고 바로 지웁니다.[12] 공고가 '의도하지 않은 데이터 손실'을 줄이라고 적은 이유입니다.[1]",
+   "actually": {
+    "items": [
+     "**미리보기** — Purview 시뮬레이션처럼 '지운다면 몇 건'을 먼저 본다.[8]",
+     "**한 회차 한도** — 한 번에 지우는 양이 평소보다 크면 멈춘다(아래 예).",
+     "**여러 단계 검토** — Purview 처분 검토는 최대 5단계·단계당 검토자 10명까지 둘 수 있고, 마지막 승인 뒤 15일 안에 영구 삭제된다.[9]",
+     "**정책 변경 심사** — 기간을 줄이는 변경은 두 사람 승인, 작은 범위부터 적용. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 회차 삭제 한도 (직접 돌린 출력)",
+     "body": "평소 1~2% 를 지우던 작업이 9% 를 지우려 하면 설정 실수일 가능성이 큽니다. 한도 값은 예시입니다. {추론}",
+     "lang": "python",
+     "code": "def guarded_delete(candidates, total, max_ratio=0.02, dry_run=True):\n    ratio = len(candidates) / total\n    if ratio > max_ratio:\n        return f\"중단: 이번 회차 삭제 {len(candidates)}건 = 전체의 {ratio:.1%} > 한도 {max_ratio:.0%}\"\n    return (\"미리보기\" if dry_run else \"삭제\") + f\" {len(candidates)}건\"\n\nprint(guarded_delete(range(150), 10_000))\nprint(guarded_delete(range(900), 10_000))\n# 미리보기 150건\n# 중단: 이번 회차 삭제 900건 = 전체의 9.0% > 한도 2%"
+    }
+   ],
+   "how_far": "'이 작업이 잘못되면 최악에 무엇이 사라지나'를 작업마다 적고 그에 맞는 장치를 고르는 기준 문서를 쓰는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    10,
+    12
+   ],
+   "study": [
+    "ms-disposition",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support legal hold, eDiscovery, and data preservation requirements through implementation of approved technical controls.",
+   "short": "소송·조사가 걸린 자료는 규칙이 '지워라'여도 못 지우게 묶고(법적 보존), 찾아 넘길 수 있게 하는 일.",
+   "why": "보류는 보존 규칙보다 셉니다 — Google Vault 에서 보류가 걸린 자료는 규칙이 지우라고 해도 보류가 풀릴 때까지 남습니다.[10] Purview 도 보존이 삭제를 이깁니다.[7] 쿠팡은 2025년 유출 뒤 정부 조사·과징금·미국 소송을 겪고 있어 보존 요구가 실제로 있는 회사입니다.[5][6] {추론}",
+   "actually": {
+    "items": [
+     "**보류 두 종류** — 위치 전체를 묶는 무기한 보류와, 검색식에 맞는 것만 묶는 보류.[16]",
+     "**걸리는 시간** — Purview 보류는 걸리기까지 최대 24시간. 검색식 보류는 맞지 않는 자료를 7~14일마다 풀어 준다.[16]",
+     "**권한** — Vault 에서 보류를 걸려면 보류 관리 권한과 사건(matter) 접근이 필요하다.[10]",
+     "**바뀐 제품** — Microsoft 는 옛 eDiscovery 화면을 2025-08-31 에 모두 내렸다. 옛 안내서대로 하면 안 된다.[16]"
+    ]
+   },
+   "how_far": "누구를 어디까지 묶을지는 법무가 정합니다. 엔지니어는 **걸렸는지 확인하고, 보류 중인 자료가 자동 삭제에서 확실히 빠지는지** 증명하는 데까지입니다.[16] {추론}",
+   "refs": [
+    5,
+    6,
+    7,
+    10,
+    16
+   ],
+   "study": [
+    "ms-ediscovery-hold",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct periodic technical audits of Microsoft, Google Workspace, and AvePoint configurations to verify retention enforcement and control effectiveness.",
+   "short": "분기마다 세 도구의 설정을 직접 뜯어보고 '규칙대로 걸려 있고 효과가 있나'를 점검하는 일.",
+   "why": "매일 도는 자동 감시는 '아는 것'만 봅니다. 주기적인 점검은 감시가 놓친 것 — 새로 생긴 사이트 종류, 제품 기능 변경, 겹친 제품 범위 — 를 찾습니다. {추론} 쿠팡은 ISO 27001·ISMS-P 같은 인증을 유지하는 회사라 이런 점검 기록이 인증 심사에도 쓰입니다.[17] {추론}",
+   "actually": {
+    "items": [
+     "**설정 내보내기** — Microsoft365DSC 로 테넌트 설정 전체를 스냅숏으로 떠서 지난 분기와 비교한다.[15]",
+     "**범위 빈틈** — 보존이 안 걸린 사이트·공유 드라이브·새 Teams 채널을 찾는다. {추론}",
+     "**제품 겹침** — Opus 가 건너뛰는 사이트(Purview 보존이 걸린 곳)가 의도대로인지 본다.[12]"
+    ]
+   },
+   "how_far": "점검표를 만들고, 찾은 것을 위험 순으로 고치는 계획까지 냅니다. {추론}",
+   "refs": [
+    12,
+    15,
+    17
+   ],
+   "study": [
+    "m365dsc",
+    "sc401"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with GRC, Legal, Privacy, Data Security, and Infrastructure teams to ensure technical implementations align with approved policies and business requirements.",
+   "short": "법무·개인정보·GRC·보안·인프라 팀과 '규칙의 뜻'과 '실제 설정'이 같은지 맞춰 가는 일.",
+   "why": "이 자리는 정책을 만드는 팀과 시스템을 가진 팀 사이에 있습니다. 같은 회사 미국 운영 공고도 GRC·법무·개인정보와 함께 보존 구현이 승인된 정책·의무와 맞는지 확인한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**법무·개인정보** — '삭제'가 완전 삭제인지 익명 처리(누구인지 알 수 없게)도 되는지 묻는다. 싱가포르 법은 둘 다 허용하는 쪽으로 해석된다.[18] {추론}",
+     "**GRC** — 통제 항목 번호와 증거 형식을 맞춘다.[4]",
+     "**인프라·앱 담당자** — 대상 시스템의 삭제 방식(휴지통·버전·백업)을 확인한다. {추론}"
+    ]
+   },
+   "how_far": "법 해석을 직접 하지 않고, 기술적으로 가능한 것·불가능한 것·비용을 정확히 알려 결정을 돕는 데까지입니다. {추론}",
+   "refs": [
+    3,
+    4,
+    18
+   ],
+   "study": [
+    "pdpc-obligations",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide technical guidance to platform and operations engineers while driving improvements in automation, reliability, scalability, and operational efficiency.",
+   "short": "운영 엔지니어들이 같은 방식으로 일하도록 기술 지침을 주고, 손으로 하던 일을 자동화로 줄여 가는 일.",
+   "why": "공고가 말하는 성공에는 '수작업 거버넌스가 자동화로 줄었다', '운영이 믿을 만하고 되풀이 가능하다'가 있습니다.[1] 미국에는 같은 기능의 운영 엔지니어 자리가 따로 있어 함께 일할 사람이 생깁니다.[3]",
+   "actually": {
+    "items": [
+     "**작업 문서(런북)** — 예외 처리·보류 확인·삭제 실패 대응을 누가 해도 같게. {추론}",
+     "**코드로 관리** — 설정을 코드 저장소에 두고 리뷰를 거쳐 배포한다.[15]",
+     "**수작업 줄이기** — 반복 요청을 셀프서비스(신청서 → 자동 처리)로 바꾼다.[14] {추론}"
+    ]
+   },
+   "how_far": "L6-2 직급이라 팀을 맡는 관리자보다는 **기술로 이끄는 선임 개인 기여자** 쪽입니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    14,
+    15
+   ],
+   "study": [
+    "m365dsc",
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Information Security, Engineering, or equivalent practical experience.",
+   "short": "컴퓨터공학·정보보안·공학 학사, 또는 그만한 실무 경력. 학위가 없어도 경력으로 대신된다.",
+   "why": "공고가 '또는 그에 맞는 실무 경험'을 같이 적어, 학위보다 아래 경력 요건이 실제 기준입니다.[1]",
+   "how_far": "학위가 없다면 아래 줄들(SaaS 관리·자동화·감사 대응)을 실제 사례로 보여 주는 것이 대신입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of experience in platform engineering, security engineering, infrastructure engineering, or related technical disciplines.",
+   "short": "플랫폼·보안·인프라 엔지니어링 경력 7년 이상. 신입·주니어용이 아닌 경력 이직 자리다.",
+   "why": "같은 기능의 미국 'Senior' 공고는 4년 이상을 적었는데, 이 싱가포르 공고는 7년 이상입니다.[1][2] 직급 표기는 L6-2 입니다.[1]",
+   "how_far": "'관련 분야'라 데이터 거버넌스만 7년일 필요는 없습니다. M365 관리자·보안 엔지니어·인프라 자동화 경력이 모두 들어갑니다.[1] {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, implementing, and operating enterprise governance, security, or lifecycle management platforms.",
+   "short": "회사 전체가 쓰는 거버넌스·보안·수명 관리 플랫폼을 설계부터 운영까지 해 본 경험.",
+   "why": "공고는 이 일을 '신뢰할 수 있고 감사 가능한(auditable) 능력을 만드는 실무 엔지니어링'이라 적었습니다.[1] 도구 하나 설정이 아니라 여러 도구를 묶은 체계를 운영해 본 사람을 찾습니다.",
+   "how_far": "만든 것·운영한 기간·대상 규모(사용자·사이트 수)·생긴 사고와 고친 방법을 숫자로 말할 수 있는 정도입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "toelle-m365"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience with Microsoft 365 administration and Microsoft Purview retention, classification, information protection, or lifecycle management capabilities.",
+   "short": "Microsoft 365 관리와 Purview 의 보존·분류·정보 보호 기능을 깊게 다뤄 본 경험. 이 자리의 중심 기술이다.",
+   "why": "업무 줄의 절반이 Purview 이야기입니다.[1] Microsoft 는 Purview 로 민감 데이터 보안을 계획·구현하는 관리자 역할을 SC-401 자격 시험으로 따로 정의해 두었습니다.[20]",
+   "level": {
+    "basic": "보존 정책과 라벨의 차이 · 민감 정보 종류 · 감사 로그 켜기",
+    "work": "자동 적용 라벨과 모의 실행 · 처분 검토 · DLP 정책 · PowerShell 로 정책 관리",
+    "team": "규칙 겹침 판정 · 수만 개 위치 범위 설계 · 보류·보존·삭제가 섞인 상황 해석"
+   },
+   "how_far": "SC-401 시험 범위를 실제 테넌트(시험용 개발자 테넌트라도)에서 손으로 해 본 수준이 출발선입니다. {추론}",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "sc401",
+    "ms-retention",
+    "ms-autolabel"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience administering large-scale enterprise SaaS environments, including multi-tenant platforms and collaboration systems.",
+   "short": "직원 수만 명 규모의 SaaS(메일·드라이브·메신저) 환경을, 테넌트가 여럿인 상태로 관리해 본 경험.",
+   "why": "공고는 '복잡한 멀티 테넌트 환경'을 직접 적었습니다.[1] 쿠팡은 한국·대만·미국·싱가포르·인도에 조직이 있어 지역·회사별로 테넌트나 설정이 나뉠 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**테넌트마다 다른 규칙** — 나라마다 법이 달라 같은 자료도 보존 기간이 다를 수 있다.[18][19] {추론}",
+     "**같은 설정을 여러 곳에** — 설정을 코드로 두면 테넌트마다 같은 기준을 찍어 낼 수 있다.[15]",
+     "**큰 규모의 지연** — 정책 반영 7일, 보류 24시간처럼 '즉시'가 아닌 것을 일정에 넣는다.[8][16]"
+    ]
+   },
+   "how_far": "관리한 사용자·사이트·테넌트 수와 대규모 변경을 안전하게 퍼뜨린 방법을 말할 수 있는 정도입니다. {추론}",
+   "refs": [
+    1,
+    8,
+    15,
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "m365dsc",
+    "toelle-m365"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong scripting or software development experience using Python, PowerShell, Java, or similar technologies.",
+   "short": "Python·PowerShell·Java 같은 언어로 관리 작업을 스크립트·프로그램으로 만들 수 있어야 한다.",
+   "why": "Microsoft 365 보존 정책 관리는 PowerShell 명령이 많고(정책 재배포 등)[8], 설정 코드 도구 Microsoft365DSC 도 PowerShell 기반입니다.[15] API 를 엮어 감시·보고를 만드는 데는 Python 이 흔합니다. {추론}",
+   "level": {
+    "basic": "REST 호출 · JSON 다루기 · 날짜 계산 · 파일·CSV 처리",
+    "work": "인증(앱 등록·토큰) · 페이지 넘기며 대량 조회 · 재시도·속도 제한 처리 · 로그 남기기",
+    "team": "멱등성(두 번 돌려도 결과가 같게) · 미리보기 모드 · 삭제 한도 같은 안전장치를 코드에 넣기"
+   },
+   "how_far": "큰 서비스를 짜는 수준이 아니라 **수만 건을 안전하게 처리하는 운영 스크립트**를 쓸 수 있으면 됩니다. 위 예시들 정도를 스스로 짜고 테스트하는 수준입니다. {추론}",
+   "refs": [
+    8,
+    15
+   ],
+   "study": [
+    "m365dsc",
+    "graph-records"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience developing automation and integrations using APIs, webhooks, and enterprise workflow platforms.",
+   "short": "API·웹훅으로 시스템을 잇고, ServiceNow 같은 업무 흐름 시스템에 자동화를 붙여 본 경험.",
+   "why": "업무 줄의 '위반 탐지 → 알림 → 처리 흐름 시작'을 해 본 적이 있는지 묻는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**읽기** — Graph 기록관리 API 로 라벨·이벤트를 읽는다.[13]",
+     "**쓰기** — ServiceNow Table API 로 티켓을 만든다. 호출한 사용자에게 그 표를 다룰 역할이 있어야 한다.[14]",
+     "**알림** — 웹훅으로 메신저에 보낸다. {추론}"
+    ]
+   },
+   "how_far": "두 시스템을 이어 끝까지(탐지부터 티켓 닫힘까지) 돌아가는 흐름 하나를 만들어 운영해 봤으면 됩니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14
+   ],
+   "study": [
+    "graph-records",
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience implementing configuration management, automated policy enforcement, or continuous control verification.",
+   "short": "설정을 코드로 관리하고, 정책을 자동으로 강제하고, 통제가 도는지 계속 확인해 본 경험.",
+   "why": "공고의 '설정 표류 감시'와 '지속적 통제 확인' 업무를 해 본 사람을 찾는 줄입니다.[1] 같은 회사 운영 공고도 보존 설정을 표준화하고 정책 표류를 찾는 자동화를 적었습니다.[3]",
+   "how_far": "도구는 무엇이든(Microsoft365DSC·Ansible·Terraform) '원하는 상태를 코드로 적고 실제와 비교'하는 경험이면 됩니다.[15] {추론}",
+   "refs": [
+    1,
+    3,
+    15
+   ],
+   "study": [
+    "m365dsc",
+    "opa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of data classification, retention, deletion, preservation, and information lifecycle management concepts.",
+   "short": "분류·보존·삭제·보존 명령(보류)·정보 수명 관리의 개념을 정확히 알아야 한다.",
+   "why": "다섯 낱말은 비슷해 보여도 충돌합니다 — 보존은 삭제를 이기고[7], 보류는 보존 규칙을 이깁니다.[10] 이 순서를 모르면 '지워야 할 것'과 '지우면 안 되는 것'을 헷갈립니다.",
+   "actually": {
+    "items": [
+     "**분류** — 무엇인지 표시(민감도·종류).[8]",
+     "**보존** — 최소 얼마 동안 두기.[7]",
+     "**삭제·처분** — 기간이 끝나면 지우거나 검토 뒤 지우기. 처분 검토는 라벨에서만 된다.[9]",
+     "**보류(preservation)** — 소송·조사 때문에 규칙과 상관없이 묶기.[16]",
+     "**저장 제한** — 필요 이상 두지 않기. 법이 요구하는 반대쪽 끝.[18][19]"
+    ]
+   },
+   "how_far": "다섯 개가 한 문서에 동시에 걸렸을 때 결과를 설명할 수 있으면 됩니다(위 '보존 규칙이 겹칠 때' 예시). {추론}",
+   "refs": [
+    7,
+    8,
+    9,
+    10,
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "ms-retention",
+    "ms-disposition",
+    "ico-storage"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience developing monitoring, reporting, and technical remediation capabilities for enterprise platforms.",
+   "short": "회사 플랫폼에 감시·보고서·자동 수정 기능을 만들어 본 경험.",
+   "why": "업무 줄의 감시·보고·조치를 이미 해 봤는지 묻습니다.[1] 공고가 그리는 성공은 위반·예외·표류·삭제 실패가 '제때 탐지되고 고쳐지는' 상태입니다.[1]",
+   "how_far": "대시보드 하나와 그 숫자를 움직인 자동 조치 하나를 사례로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven ability to independently deliver complex engineering solutions and coordinate technical changes across multiple teams.",
+   "short": "복잡한 일을 혼자 끝까지 내고, 여러 팀에 걸친 변경을 조율해 본 경험.",
+   "why": "보존 정책 하나를 바꾸면 그 자료를 쓰는 모든 팀에 영향이 갑니다. 같은 회사 운영 공고도 여러 플랫폼·사업 부문에 걸친 보존 변경을 조율하는 일을 적었습니다.[3]",
+   "how_far": "영향받는 팀을 미리 찾아 알리고, 작은 범위부터 단계적으로 바꾼 사례 하나면 됩니다. {추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong troubleshooting, documentation, communication, and problem-solving skills.",
+   "short": "문제를 끝까지 파고, 남이 따라 할 수 있게 문서로 남기고, 말로 설명하는 능력.",
+   "why": "이 일의 결과물 상당수가 감사인이 읽는 문서입니다 — 공고는 설정이 '문서화되고, 감시되고, 계속 확인되는' 상태를 성공으로 적었습니다.[1]",
+   "how_far": "법무·감사처럼 엔지니어가 아닌 사람에게 '왜 이 파일이 안 지워졌나'를 설명할 수 있는 수준입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with AvePoint DSPM, AvePoint Data Lifecycle Management, or comparable enterprise data governance platforms.",
+   "short": "AvePoint 의 DSPM·수명 관리 제품, 또는 비슷한 데이터 거버넌스 제품을 써 본 경험.",
+   "why": "업무 3번째 줄이 AvePoint 운영입니다.[1] '비슷한 제품'이라고 열어 둬서 다른 회사 제품 경험도 인정합니다.[1]",
+   "how_far": "제품 이름보다 **탐지 → 우선순위 → 조치** 흐름을 운영해 본 경험이 핵심입니다.[11] {추론}",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "avepoint-dspm",
+    "avepoint-opus-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced experience with Microsoft Purview Information Protection, Data Loss Prevention, retention labels, auto-labeling, and records management.",
+   "short": "Purview 의 정보 보호·유출 방지(DLP)·보존 라벨·자동 라벨·기록 관리를 깊게 다뤄 본 경험.",
+   "why": "자격요건의 Purview 줄보다 한 단계 깊은 기능들입니다. DLP(데이터 유출 방지)는 Teams 채팅·채널에 민감 정보를 올리는 것도 막을 수 있습니다.[21] 기록 관리는 라벨로 항목을 '기록'으로 표시하고 처분 증거를 남깁니다.[9]",
+   "actually": {
+    "items": [
+     "**DLP** — Teams 에서는 메일처럼 알림 메일이 가지 않고 메시지에 표시만 뜬다. 기본 정책은 카드 번호 공유를 추적한다.[21]",
+     "**기록 관리** — 처분 검토 단계·검토자·자동 승인 기한(7~365일)을 설계한다.[9]",
+     "**자동 라벨** — 학습형 분류기는 최근 6개월 항목까지만 본다.[8]"
+    ]
+   },
+   "how_far": "제품의 '안 되는 것'(위 같은 제한)을 알고 설계에 반영해 본 경험이 '고급'의 기준입니다. {추론}",
+   "refs": [
+    8,
+    9,
+    21
+   ],
+   "study": [
+    "sc401",
+    "ms-disposition",
+    "ms-autolabel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience integrating Microsoft 365, Google Workspace, Wiki, Slack, or Microsoft Teams with enterprise governance and security platforms.",
+   "short": "M365·Google·위키·Slack·Teams 를 거버넌스·보안 제품에 연결해 본 경험.",
+   "why": "업무 첫 줄의 대상 목록에 Slack·Teams 가 더해졌습니다.[1] 채팅 도구는 문서보다 양이 많고 규칙이 늦게 잡히는 곳입니다. {추론} AvePoint DSPM 은 Microsoft 365·Google·Confluence·Jira 등을 대상 목록에 올렸습니다.[11]",
+   "how_far": "도구 하나를 새로 연결할 때 권한(관리자 동의)·데이터 범위·속도 제한을 정리해 본 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "vault-retention",
+    "avepoint-dspm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing ServiceNow automation, workflow orchestration, and automated remediation processes.",
+   "short": "ServiceNow 로 업무 흐름을 자동화하고, 문제를 자동으로 고치는 절차를 만들어 본 경험.",
+   "why": "공고는 ServiceNow 연동을 업무 줄에 이름까지 적었습니다.[1] 예외 승인·위반 처리 기록이 ServiceNow 에 남으면 그대로 감사 증거가 됩니다. {추론}",
+   "how_far": "Table API 로 레코드를 만들고 상태를 바꾸는 연동을 해 봤으면 기본은 됩니다.[14] {추론}",
+   "refs": [
+    1,
+    14
+   ],
+   "study": [
+    "servicenow-table"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with endpoint management and enforcement technologies such as ManageEngine, JAMF, and Active Directory Group Policy.",
+   "short": "직원 PC·맥을 관리하는 도구(ManageEngine·JAMF·그룹 정책)를 알면 좋다 — 자료가 기기로 새는 길도 막아서.",
+   "why": "규칙을 피하는 흔한 길은 자료를 기기로 내려받아 USB·개인 클라우드로 옮기는 것입니다. Purview 엔드포인트 DLP 는 윈도우·맥에서 USB 복사·클라우드 업로드·인쇄 같은 행동을 감시하고 막는데, 기기를 먼저 등록해야 하고 그 등록에 그룹 정책·MDM 같은 관리 도구가 쓰입니다.[23]",
+   "how_far": "'알고 있다(familiarity)' 수준이라 직접 운영까지는 아닙니다 — 기기 관리 팀과 대화할 수 있으면 됩니다.[1] {추론}",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience implementing infrastructure-as-code or policy-as-code solutions.",
+   "short": "인프라·정책을 코드로 적어 리뷰·배포·되돌리기를 하는 방식(IaC·정책 코드)을 해 본 경험.",
+   "why": "보존 설정을 코드로 두면 누가 언제 왜 바꿨는지 남고, 실제와 비교할 수 있습니다.[15] 정책 코드 도구 OPA 는 판단을 프로그램 밖의 선언형 정책으로 빼서 구조화된 입력에 결정을 돌려줍니다.[24]",
+   "actually": {
+    "items": [
+     "**설정 코드** — Microsoft365DSC 로 테넌트 설정을 코드로 적고 배포한다.[15]",
+     "**정책 코드** — '보존 기간을 줄이는 변경은 승인자 두 명' 같은 규칙을 OPA 정책으로 걸어 변경 요청을 자동 심사한다.[24] {추론}"
+    ]
+   },
+   "how_far": "코드 리뷰를 거쳐 설정이 바뀌는 흐름을 한 번 만들어 본 정도면 됩니다. {추론}",
+   "refs": [
+    15,
+    24
+   ],
+   "study": [
+    "m365dsc",
+    "opa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing automated control validation, compliance monitoring dashboards, and operational reporting.",
+   "short": "통제가 제대로 도는지 자동 확인하고, 준법 대시보드·운영 보고서를 만들어 본 경험.",
+   "why": "업무의 '지속적 통제 확인'과 '보고' 줄을 더 깊게 해 본 사람입니다.[1] 같은 회사 IAM 공고도 감사 증거 제공과 반복 업무 자동화를 핵심으로 적었습니다.[4]",
+   "how_far": "통제 하나에 대해 '자동 시험 → 결과 저장 → 대시보드 → 감사 제출'이 이어지는 흐름을 만들어 봤으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "ms-disposition"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with legal hold, eDiscovery, information preservation, and enterprise retention programs.",
+   "short": "법적 보존·전자 증거 찾기(eDiscovery)·회사 전체 보존 프로그램을 다뤄 본 경험.",
+   "why": "업무 줄의 법적 보존 지원을 실제 사건으로 해 본 사람을 우대합니다.[1] 보류와 보존 규칙이 겹치는 순서[10]와 제품의 바뀐 화면[16]을 아는 사람이 실수가 적습니다.",
+   "how_far": "보류를 걸고, 걸린 것을 확인하고, 사건이 끝나 풀 때 자료가 즉시 사라질 수 있음을 알고 대비해 본 경험입니다.[10] {추론}",
+   "refs": [
+    1,
+    10,
+    16
+   ],
+   "study": [
+    "ms-ediscovery-hold",
+    "vault-retention"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with privacy and data protection frameworks, including GDPR, CCPA/CPRA, or other applicable requirements.",
+   "short": "GDPR·CCPA/CPRA 같은 개인정보 보호 규범을 알면 좋다 — 보존 기간 요건이 여기서 나와서.",
+   "why": "GDPR 은 개인정보를 목적에 필요한 동안만 둘 것(저장 제한)을 원칙으로 두고[19], 영국 감독기관은 기간을 정하고 주기적으로 검토하라고 안내합니다.[25] 근무지 싱가포르의 PDPA 도 목적이 없어지면 보관을 그만두라고 요구합니다.[18]",
+   "how_far": "법률가 수준이 아니라 '이 법은 보존에 무엇을 요구하나'를 한 문장씩 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    18,
+    19,
+    25
+   ],
+   "study": [
+    "ico-storage",
+    "pdpc-obligations"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting internal audit, risk management, and regulated enterprise environments.",
+   "short": "내부 감사·위험 관리 대응, 규제가 센 회사 환경에서 일해 본 경험.",
+   "why": "쿠팡은 미국 상장사로 정보보안 인증(ISO 27001·ISMS-P)을 유지하고[17], 2025년 유출 뒤 한국 정부의 과징금 6,247억 원과 정보보호 자문위원회 출범이 이어졌습니다.[5] 감사·규제 대응이 일상인 환경입니다. {추론}",
+   "how_far": "감사인 질문에 증거로 답해 본 경험, 감사 지적을 고쳐 닫아 본 경험 하나면 됩니다. {추론}",
+   "refs": [
+    5,
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing reliable automation and technical safeguards for high-impact data deletion operations.",
+   "short": "대량 삭제처럼 잘못되면 큰일 나는 작업에 믿을 만한 자동화와 안전장치를 만들어 본 경험.",
+   "why": "업무 줄의 '의도하지 않은 데이터 손실 줄이기'를 실제로 해 본 사람입니다.[1] 휴지통을 거치지 않는 삭제[12], 보류를 풀면 즉시 지워질 수 있는 자료[10]처럼 되돌릴 수 없는 길이 여럿 있습니다.",
+   "how_far": "미리보기·한도·단계적 적용·되돌리기 계획 중 둘 이상을 실제 작업에 넣어 본 경험입니다(위 '한 회차 삭제 한도' 예시). {추론}",
+   "refs": [
+    1,
+    10,
+    12
+   ],
+   "study": [
+    "ms-disposition"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience establishing engineering standards, mentoring engineers, and driving technical improvements across enterprise platforms.",
+   "short": "엔지니어링 기준을 세우고, 다른 엔지니어를 가르치고, 플랫폼 전반의 개선을 이끌어 본 경험.",
+   "why": "공고는 이 기능을 새로 만드는 중이라고 적었고[2], 미국에 운영 엔지니어 자리가 같이 열려 있습니다.[3] 먼저 들어간 사람이 기준과 일하는 방식을 정하게 됩니다. {추론}",
+   "how_far": "기준 문서 하나와 그것을 다른 사람이 실제로 따르게 만든 경험이면 됩니다. {추론}",
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "What Success Looks Like\nEnterprise data governance and lifecycle management platforms consistently enforce approved retention and classification requirements across in-scope systems.\nMicrosoft Purview, AvePoint, and other governance platform configurations are documented, monitored, and continuously validated.\nManual governance and retention activities are reduced through scalable automation and integrated remediation workflows.\nRetention violations, classification exceptions, configuration drift, and deletion failures are detected and remediated in a timely manner.\nSensitive data exposure and unnecessary data retention are reduced through effective technical controls.\nData governance operations are reliable, repeatable, scalable, and supported by auditable evidence.",
+   "short": "우대사항이 아니라 '잘했다'의 기준 여섯 줄 — 규칙이 지켜지고, 기록되고, 손일이 줄고, 증거가 남는 상태.",
+   "why": "공고 끝의 성공 기준입니다.[1] 면접에서 '1년 뒤 무엇을 이뤘다고 말하겠나'에 그대로 쓸 수 있는 틀입니다. {추론}",
+   "actually": {
+    "items": [
+     "**범위 안 시스템에서 규칙이 늘 지켜짐** — 위 '지속적 통제 확인'.",
+     "**설정이 문서화·감시·검증됨** — 위 '설정 표류'.",
+     "**수작업 감소** — 위 '자동화·ServiceNow'.",
+     "**위반·예외·표류·삭제 실패를 제때 탐지·수정** — 위 '감시'.",
+     "**민감 자료 노출·불필요한 보존 감소** — 위 '과다 보존'·'보고'.",
+     "**감사 가능한 증거** — 위 '처분 증거'."
+    ]
+   },
+   "how_far": "여섯 줄마다 잴 수 있는 숫자 하나씩(예: 라벨 없는 비율, 평균 처리 일수)을 정해 두면 면접에서도 일에서도 쓸모가 있습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Recruitment Process\nApplication Review - Job Fit Interview - Focus Interview – Offer\nThe exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.\nInterview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+   "short": "전형은 서류 → 직무 적합 면접 → 집중 면접 → 처우 제안. 일정·결과는 지원 때 낸 이메일로 온다.",
+   "why": "우대사항이 아니라 공고 끝의 전형 안내입니다.[1] 직무·일정에 따라 절차가 바뀔 수 있다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to Consider\nThis job is open to Singapore Citizen and PR only.\nThis job posting may be closed prior to the stated end date for application if all openings are filled.\nCoupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process.\nThose eligible for employment protection (recipients of veteran’s benefits, the disabled, etc.) may receive preferential treatment for employment in accordance with applicable laws.\nJob titles and responsibilities may be subject to change depending on the candidate’s overall experience, etc. This will be communicated to the candidate at the appropriate time before the offer.\nHiring may be restricted in case the legal qualifications required for hiring and work performance is not met.",
+   "short": "싱가포르 시민권자·영주권자만 지원할 수 있다. 자리가 차면 일찍 닫히고, 직급은 경력에 따라 바뀔 수 있다.",
+   "why": "공고 끝의 유의사항입니다.[1] 지원자에게 가장 무거운 줄은 첫 줄 — **싱가포르 시민권자·영주권자(PR)만** 받습니다.[1] 한국에서 이주해 가는 지원은 이 공고로는 안 됩니다. 같은 일을 하는 미국(시애틀·마운틴뷰) 공고가 따로 있습니다.[2]",
+   "how_far": "자격이 안 되면 미국 공고(선임, 4년 이상)를 보거나, 같은 회사의 다른 지역 공고를 찾는 것이 현실적입니다.[2] {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "'지운다'는 결정 하나에도 증거를 남기고 싶어 하는 꼼꼼한 사람",
+   "SaaS 관리자 일을 스크립트·API 자동화로 바꿔 온 사람[1]",
+   "법무·감사처럼 엔지니어가 아닌 사람과 일하는 게 괜찮은 사람[1]",
+   "새로 만드는 기능의 기준을 처음부터 세우고 싶은 사람[2]"
+  ],
+  "hard": [
+   "싱가포르 시민권자·영주권자만 지원할 수 있다[1]",
+   "결과물이 화면·서비스가 아니라 설정·통제·증거라 성과가 잘 안 보인다 {추론}",
+   "삭제는 되돌리기 어렵고, 보류를 놓치면 법적 문제가 된다[10][16]",
+   "Microsoft·AvePoint 제품에 깊이 묶인 일이라 다른 회사로 옮길 때 기술이 덜 일반적일 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 문서에 7년 보존 정책과 3년 삭제 라벨이 같이 걸렸어요. 언제 지워지나요?",
+   "a": "Purview 보존 원칙의 순서.[7]"
+  },
+  {
+   "q": "소송 보류를 풀었더니 자료가 바로 사라졌어요. 미리 무엇을 했어야 하나요?",
+   "a": "보류를 지우면 다른 규칙이 없는 자료는 즉시 지워질 수 있다.[10]"
+  },
+  {
+   "q": "자동 삭제 작업이 평소의 다섯 배를 지우려고 해요. 어떤 장치로 멈추겠어요?",
+   "a": "공고가 '의도하지 않은 손실'을 줄이라고 적었다.[1][9]"
+  },
+  {
+   "q": "AvePoint 와 Purview 를 같이 쓸 때 어떤 자료를 누가 맡게 나누겠어요?",
+   "a": "Opus 는 Purview 보존이 걸린 사이트를 건너뛰고 휴지통 없이 지운다.[12]"
+  },
+  {
+   "q": "관리자가 화면에서 보존 기간을 바꾼 걸 어떻게 알아채겠어요?",
+   "a": "설정 표류 감시.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Data Governance Platform Engineer (Digital Trust), Singapore",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416625",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "Enterprise Infrastructure / Platform Operations · Data Governance Operations · L6-2 · 싱가포르 또는 시애틀. 업무·요건·성공 기준·전형, 시민권자·PR 한정, 연봉 없음"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Senior Enterprise Data Governance Platform Engineer (Mountain View · Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416336",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 업무의 미국 공고 — '새로 만드는 기능', 경력 4년 이상, 기본급 US$164,000~282,000, 연 보너스 기본급의 0~20%"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Senior Enterprise Data Governance Operations Engineer (Mountain View · Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416347",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 기능의 운영 자리 — 보존 설정 표준화·정책 표류 탐지·여러 플랫폼 보존 변경 조율·감사 증거 수집"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Staff IAM Engineer (IAM Architecture & Governance), Seoul",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8172668",
+   "kind": "posting",
+   "note": "같은 회사 거버넌스 공고 — SOX·SOC2·ISO 27001 을 기술 통제로, 감사 증거 제공, 반복 업무 자동화"
+  },
+  {
+   "n": 5,
+   "title": "The Korea Times · Coupang launches information security committee after data leak",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260915/coupang-launches-information-security-committee-after-data-leak",
+   "kind": "news",
+   "date": "2026-09-15",
+   "note": "연합뉴스 기사 — 7명 자문위원회, 2026-06 과징금 6,247억 원, 3,300만 명 넘는 이용자 피해"
+  },
+  {
+   "n": 6,
+   "title": "The Korea Times · Korean gov't confirms 33.67 mil. user records leaked in Coupang breach",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260210/korean-govt-confirms-3367-mil-user-records-leaked-in-coupang-breach",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "정부 조사 결과 — 3,367만 계정"
+  },
+  {
+   "n": 7,
+   "title": "Microsoft Learn · Learn about retention policies and retention labels",
+   "url": "https://learn.microsoft.com/en-us/purview/retention",
+   "kind": "reference",
+   "note": "보존 원칙(보존 > 삭제, 가장 긴 보존, 명시 > 암묵, 가장 짧은 삭제), 정책과 라벨의 차이, 보존 보관함"
+  },
+  {
+   "n": 8,
+   "title": "Microsoft Learn · Automatically apply a retention label to retain or delete content",
+   "url": "https://learn.microsoft.com/en-us/purview/apply-retention-labels-automatically",
+   "kind": "reference",
+   "note": "조건 종류, 정책당 라벨 하나, 시뮬레이션(결과 7일), 반영 최대 7일, 분류기 최근 6개월, RetryDistribution"
+  },
+  {
+   "n": 9,
+   "title": "Microsoft Learn · Disposition of content",
+   "url": "https://learn.microsoft.com/en-us/purview/disposition",
+   "kind": "reference",
+   "note": "처분 검토 최대 5단계·단계당 10명, 자동 승인 7~365일, 승인 뒤 15일 안 영구 삭제, 처분된 기록, 감사 로그 하루 전"
+  },
+  {
+   "n": 10,
+   "title": "Google Vault Help · Manage retention rules and holds",
+   "url": "https://support.google.com/vault/answer/3374023",
+   "kind": "reference",
+   "note": "보류 > 보존 규칙, 사용자 지정 > 기본 규칙, 개별 계정엔 규칙 대신 보류, 보류 삭제 시 즉시 삭제 가능, 작은 그룹 시험, Drive 최대 15일"
+  },
+  {
+   "n": 11,
+   "title": "AvePoint · Data & Identity Security Posture Management (DSPM)",
+   "url": "https://www.avepoint.com/solutions/data-security-posture-management",
+   "kind": "reference",
+   "note": "제품 소개 — 민감 자료·접근 자동 탐지, 위험 점수, 권한 회수·라벨·정책 변경, 대상 환경 목록, 실수 삭제는 못 막음"
+  },
+  {
+   "n": 12,
+   "title": "AvePoint Opus 사용 안내 · About AvePoint Opus",
+   "url": "https://learn.avepoint.com/avepoint-opus/about-avepoint-opus.html",
+   "kind": "reference",
+   "note": "분류·보관·보존·파기, 휴지통(93일) 건너뜀, Microsoft 보존 정책이 걸린 사이트는 건너뜀, Google Drive 는 미리보기"
+  },
+  {
+   "n": 13,
+   "title": "Microsoft Graph · Use the records management APIs",
+   "url": "https://learn.microsoft.com/en-us/graph/api/resources/security-recordsmanagement-overview",
+   "kind": "reference",
+   "note": "retentionLabel 생성·조회·수정·삭제, 보존 이벤트"
+  },
+  {
+   "n": 14,
+   "title": "ServiceNow Docs · Table API",
+   "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+   "kind": "reference",
+   "note": "POST /now/table/{tableName} 로 레코드 하나 생성, 호출자에게 표 접근 역할 필요"
+  },
+  {
+   "n": 15,
+   "title": "Microsoft365DSC · Monitoring for Configuration Drifts",
+   "url": "https://microsoft.github.io/Microsoft365DSC/user-guide/get-started/monitoring-drifts",
+   "kind": "reference",
+   "note": "테넌트 설정을 코드로, 기본 15분마다 표류 검사 → 기록·알림·되돌리기, 스냅숏 추출"
+  },
+  {
+   "n": 16,
+   "title": "Microsoft Learn · Create holds in eDiscovery",
+   "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+   "kind": "reference",
+   "note": "무기한·검색식 보류, 최대 24시간, 7~14일마다 정리, 옛 eDiscovery 2025-08-31 종료"
+  },
+  {
+   "n": 17,
+   "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리",
+   "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k",
+   "kind": "news",
+   "note": "10-K 원문 대신 정리 페이지 — 보안 조직 200명 이상, ISO 27001·ISMS-P 등"
+  },
+  {
+   "n": 18,
+   "title": "PDPC · Data Protection Obligations (Singapore PDPA)",
+   "url": "https://www.pdpc.gov.sg/Overview-of-PDPA/The-Legislation/Personal-Data-Protection-Act/Data-Protection-Obligations",
+   "kind": "reference",
+   "note": "보존 제한 의무 — 법적·사업적 목적이 없어지면 보관을 그만두거나 개인과 연결할 수단을 없앤다. 정해진 기간은 없다"
+  },
+  {
+   "n": 19,
+   "title": "GDPR Art. 5 · Principles relating to processing of personal data",
+   "url": "https://gdpr-info.eu/art-5-gdpr/",
+   "kind": "reference",
+   "note": "5조 1항 (e) 저장 제한"
+  },
+  {
+   "n": 20,
+   "title": "Microsoft Learn · Study guide for Exam SC-401: Administering Information Security in Microsoft 365",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Microsoft Learn · Data loss prevention and Microsoft Teams",
+   "url": "https://learn.microsoft.com/en-us/purview/dlp-microsoft-teams",
+   "kind": "reference",
+   "note": "Teams 채팅·채널 DLP, 알림은 메시지 표시만, 기본 정책 카드 번호"
+  },
+  {
+   "n": 22,
+   "title": "Confluence Data Center · Set retention rules to delete unwanted data",
+   "url": "https://confluence.atlassian.com/doc/set-retention-rules-to-delete-unwanted-data-1108681072.html",
+   "kind": "reference",
+   "note": "데이터센터판 기능 — 클라우드판엔 같은 기능이 없다는 커뮤니티 답이 있어 {추론} 으로 둠"
+  },
+  {
+   "n": 23,
+   "title": "Microsoft Learn · Learn about Endpoint data loss prevention",
+   "url": "https://learn.microsoft.com/en-us/purview/endpoint-dlp-learn-about",
+   "kind": "reference",
+   "note": "Windows·macOS, USB 복사·클라우드 업로드·인쇄 등 감시·제한, 기기 등록(그룹 정책·SCCM·Intune/MDM 스크립트)"
+  },
+  {
+   "n": 24,
+   "title": "Open Policy Agent · Documentation",
+   "url": "https://www.openpolicyagent.org/docs",
+   "kind": "reference",
+   "note": "선언형 정책(Rego)으로 판단을 프로그램 밖으로 뺀다"
+  },
+  {
+   "n": 25,
+   "title": "ICO · Principle (e): Storage limitation",
+   "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/",
+   "kind": "reference",
+   "note": "영국 감독기관 안내 — 필요한 것보다 오래 두지 말고 기간을 정해 검토"
+  },
+  {
+   "n": 26,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 중위 보수 — 달러 환산"
+  },
+  {
+   "n": 27,
+   "title": "Coupang Careers · Why Coupang (Culture and benefits)",
+   "url": "https://www.coupang.jobs/en/why-coupang/",
+   "kind": "company",
+   "note": "전 세계 공통 복리후생 소개 — 금액 없음"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · Singapore 근무지",
+   "url": "https://www.coupang.jobs/en/locations/singapore/",
+   "kind": "company",
+   "note": "Suntec Tower 5 사무실 주소·가까운 역"
+  }
+ ],
+ "caveat": "쿠팡은 데이터 거버넌스 플랫폼의 내부 구조·쓰는 규칙·보존 기간을 공개하지 않았고, 이 팀의 발표 영상·기술 블로그 글도 찾지 못했습니다. 업무 풀이는 공고[1]와 같은 기능의 미국 공고 둘[2][3], 같은 회사 IAM 공고[4], 그리고 제품 공식 문서(Microsoft·Google·AvePoint·ServiceNow)와 법·감독기관 안내로 \"보통 이런 일\"을 보인 것입니다. 제품 기능과 제한은 2026-12 에 읽은 문서 기준이라 바뀔 수 있습니다. 싱가포르 공고에는 연봉이 없어 같은 일의 미국 공고 범위를 참고로 실었습니다.",
+ "resources": [
+  {
+   "id": "ms-retention",
+   "title": "보존 정책 및 보존 레이블에 대해 알아보기 (Learn about retention policies and retention labels)",
+   "by": "Microsoft Learn(한국어판 있음)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/purview/retention",
+   "why": "업무 1·2줄의 출발점. 정책과 라벨의 차이, 겹칠 때 어느 쪽이 이기나(보존 원칙), 지운 파일이 어디 남나를 한 문서로."
+  },
+  {
+   "id": "ms-autolabel",
+   "title": "Automatically apply a retention label to retain or delete content",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/apply-retention-labels-automatically",
+   "why": "업무 2줄의 '자동 라벨'. 조건 종류·모의 실행·반영 시간·제한을 설계 전에 알아 둔다."
+  },
+  {
+   "id": "ms-disposition",
+   "title": "Disposition of content",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/disposition",
+   "why": "삭제 전 검토 단계와 처분 증거 — '실수로 지우지 않기'와 '감사 증거' 줄을 위한 기능."
+  },
+  {
+   "id": "ms-ediscovery-hold",
+   "title": "Create holds in eDiscovery",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/purview/edisc-hold-create",
+   "why": "법적 보존 줄. 보류 종류·걸리는 시간·확인 방법. 옛 화면은 2025년에 없어져 최신 문서로 본다."
+  },
+  {
+   "id": "vault-retention",
+   "title": "Manage retention rules and holds (Google Vault)",
+   "by": "Google Workspace 관리자 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://support.google.com/vault/answer/3374023",
+   "why": "Google 쪽 보존 규칙과 보류. 보류를 지우면 즉시 삭제될 수 있다는 경고 — '안전장치' 줄의 근거."
+  },
+  {
+   "id": "sc401",
+   "title": "Exam SC-401: Administering Information Security in Microsoft 365 (학습 안내)",
+   "by": "Microsoft Learn",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-401",
+   "why": "자격요건 4번째 줄(Purview 보존·분류·정보 보호)을 시험 범위로 정리해 둔 것. 학습 경로는 무료, 시험은 유료."
+  },
+  {
+   "id": "toelle-m365",
+   "title": "Microsoft 365 Compliance: A Practical Guide to Managing Risk",
+   "by": "Erica Toelle · Apress · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://link.springer.com/978-1-4842-5777-7",
+   "why": "분류·정보 보호·DLP·eDiscovery·감사 로그를 한 권으로. 2021년 책이라 화면 이름은 공식 문서로 보충한다."
+  },
+  {
+   "id": "avepoint-opus-docs",
+   "title": "About AvePoint Opus",
+   "by": "AvePoint 사용 안내",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.avepoint.com/avepoint-opus/about-avepoint-opus.html",
+   "why": "업무 3줄의 AvePoint 수명 관리. 무엇을 건너뛰고 어떻게 지우나(휴지통 없음) — 제품 경계를 정할 때."
+  },
+  {
+   "id": "avepoint-dspm",
+   "title": "Data & Identity Security Posture Management",
+   "by": "AvePoint",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.avepoint.com/solutions/data-security-posture-management",
+   "why": "DSPM 이 무엇을 찾고 어떤 조치를 하는지 개념 잡기. 제품 소개라 숫자는 회사 주장으로 읽는다."
+  },
+  {
+   "id": "graph-records",
+   "title": "Use the Microsoft Graph records management APIs",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/graph/api/resources/security-recordsmanagement-overview",
+   "why": "보존 라벨을 코드로 읽고 바꾸는 API. 자동화·연동 줄의 '찾기' 단계."
+  },
+  {
+   "id": "servicenow-table",
+   "title": "Table API",
+   "by": "ServiceNow Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.servicenow.com/docs/r/api-reference/rest-apis/c_TableAPI.html",
+   "why": "위반·예외를 티켓으로 여는 가장 단순한 길. 개인 개발자 인스턴스로 연습할 수 있다."
+  },
+  {
+   "id": "m365dsc",
+   "title": "Microsoft365DSC",
+   "by": "Microsoft(오픈소스) 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://microsoft.github.io/Microsoft365DSC/",
+   "why": "테넌트 설정을 코드로 적고 표류를 잡는 도구 — '설정 관리·지속 확인' 자격요건과 '설정 코드' 우대사항을 한 번에."
+  },
+  {
+   "id": "opa",
+   "title": "Open Policy Agent Documentation",
+   "by": "OPA(CNCF) 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs",
+   "why": "우대사항 '정책 코드'. 변경 요청을 규칙으로 자동 심사하는 감을 잡는다."
+  },
+  {
+   "id": "ico-storage",
+   "title": "Principle (e): Storage limitation",
+   "by": "영국 정보위원회(ICO)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/",
+   "why": "GDPR 저장 제한을 실무 말로 푼 감독기관 안내. '왜 오래 두면 안 되나'를 법무와 같은 말로 이야기하기 위해."
+  },
+  {
+   "id": "pdpc-obligations",
+   "title": "Data Protection Obligations (PDPA)",
+   "by": "싱가포르 개인정보보호위원회(PDPC)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.pdpc.gov.sg/Overview-of-PDPA/The-Legislation/Personal-Data-Protection-Act/Data-Protection-Obligations",
+   "why": "근무지 싱가포르 법의 의무 목록 중 보존 제한 — 보존 요건이 어디서 오는지."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "말 익히기",
+   "time": "1주",
+   "goal": "분류·보존·삭제·보류·저장 제한이 겹칠 때 무엇이 이기는지 설명할 수 있다.",
+   "resources": [
+    "ms-retention",
+    "vault-retention",
+    "ico-storage",
+    "pdpc-obligations"
+   ],
+   "task": "가상 회사의 보존 규칙 10개(계약서 7년·회의록 3년·채팅 1년…)를 등록부 표로 쓰고, 한 문서에 둘이 겹치는 경우 5가지의 결과를 위 '보존 규칙이 겹칠 때' 코드로 계산해 본다."
+  },
+  {
+   "title": "Purview 손으로 해 보기",
+   "time": "2~3주",
+   "goal": "보존 라벨·자동 적용·모의 실행·처분 검토·보류를 시험 테넌트에서 직접 건다.",
+   "resources": [
+    "sc401",
+    "ms-autolabel",
+    "ms-disposition",
+    "ms-ediscovery-hold",
+    "toelle-m365"
+   ],
+   "task": "시험용 테넌트에 가짜 카드 번호가 든 문서 몇 개를 두고, 자동 라벨을 모의 실행 → 실제 적용 → 처분 검토 2단계로 이어 본다. 보류를 건 문서가 삭제에서 빠지는지 확인해 적는다."
+  },
+  {
+   "title": "감시·티켓 자동화",
+   "time": "2주",
+   "goal": "API 로 위반을 찾고 티켓을 열고, 예외 만료를 추적하는 작은 흐름을 만든다.",
+   "resources": [
+    "graph-records",
+    "servicenow-table"
+   ],
+   "task": "가상 항목 목록(이름·라벨·만든 날·보류)으로 과다 보존을 찾고, 찾은 것마다 ServiceNow 개인 개발자 인스턴스에 티켓을 연다. 같은 위반으로 두 번 열지 않게 한다."
+  },
+  {
+   "title": "설정을 코드로, 삭제를 안전하게",
+   "time": "2주",
+   "goal": "설정 표류를 잡고, 대량 삭제에 미리보기·한도·승인을 건다.",
+   "resources": [
+    "m365dsc",
+    "opa",
+    "avepoint-opus-docs"
+   ],
+   "task": "Microsoft365DSC 로 시험 테넌트 설정을 내보내 저장소에 두고, 화면에서 보존 기간을 바꾼 뒤 비교로 잡아낸다. 삭제 스크립트에 '한 회차 한도'와 '기간 줄이는 변경은 승인 두 명' 규칙을 넣는다."
+  },
+  {
+   "title": "DSPM 과 보고 (선택)",
+   "time": "계속",
+   "goal": "민감 자료 위험을 줄 세우고, 성공 기준 여섯 줄을 숫자로 보이는 대시보드를 만든다.",
+   "resources": [
+    "avepoint-dspm"
+   ],
+   "task": "앞 단계의 가상 데이터로 '라벨 없는 비율·과다 보존 건수·평균 처리 일수' 주별 추세 보고서 한 장을 만든다 — 집중 면접에서 보여 줄 수 있게."
+  }
+ ],
+ "pay": {
+  "summary": "싱가포르 공고에는 연봉이 없다. 같은 일의 미국 선임 공고는 기본급 **US$164,000~282,000**(보너스 0~20% 별도). 회사 전체 중위 보수 **US$33,831**(공시)은 물류 인력이 섞인 값이라 이 자리와 거리가 멀다",
+  "rows": [
+   {
+    "label": "같은 업무 미국 선임 공고 기본급",
+    "value": "US$164,000 ~ 282,000 / 년",
+    "basis": "공고 · 2026년 (미국)",
+    "peer": true,
+    "note": "Senior Enterprise Data Governance Platform Engineer(시애틀·마운틴뷰). 지역 시장별 범위, 연 보너스 기본급의 0~20% 별도. 경력 요건은 4년 이상으로 이 공고(7년)와 다르다 [2]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 중위 보수",
+    "value": "US$33,831 / 년",
+    "basis": "공시 · 2025년",
+    "note": "미국 SEC 위임장 설명서의 CEO 보수 배율 공시. 한국 물류·현장 직원이 대부분인 회사 전체의 가운데 값이다 [26]"
+   }
+  ],
+  "how": "싱가포르 공고에는 연봉이 적혀 있지 않고, 전형 마지막 단계가 처우 제안(Offer)이다 [1]. 미국 공고 숫자는 미국 시장 기준이라 싱가포르 금액과 같지 않다 {추론}. 중위 보수는 회사 전체 가운데 값이라 이 자리 연봉으로 읽으면 안 된다 {추론}. 직급·직함은 경력에 따라 조정될 수 있다 [1]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료 보험",
+    "detail": "본인과 직계 가족"
+   },
+   {
+    "name": "가족 휴가",
+    "detail": "경조사 유급 휴가"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌"
+   },
+   {
+    "name": "글로벌 프로젝트",
+    "detail": "직무에 따라 여러 나라 팀과 협업"
+   },
+   {
+    "name": "행사",
+    "detail": "팀·회사 행사"
+   },
+   {
+    "name": "사내 시설",
+    "detail": "커피·차·간식 라운지, 하루 세 끼 카페테리아"
+   },
+   {
+    "name": "유연 근무",
+    "detail": "유연 근무 시간 또는 재택"
+   },
+   {
+    "name": "열린 문화",
+    "detail": "칸막이·직급·직함 대신 열린 협업"
+   }
+  ],
+  "note": "쿠팡 채용 사이트 'Why Coupang'의 전 세계 공통 소개다 [27]. 금액은 적혀 있지 않고 직무·근무지·자격에 따라 달라진다고 적었다 — 싱가포르 사무실에 어느 항목이 그대로 적용되는지는 처우 제안 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 싱가포르 사무실 (Suntec Tower 5)",
+  "address": "5 Temasek Boulevard, Suntec Tower 5, 17층, Singapore",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=Suntec%20Tower%205%2C%205%20Temasek%20Boulevard%2C%20Singapore",
+  "near": "Promenade 역 걸어서 약 3분 [28]",
+  "note": "공고 근무지는 'Singapore'이고 본문에는 '싱가포르 또는 시애틀'이라 적혀 있다 [1]. 주소와 가까운 역은 쿠팡 채용 사이트의 싱가포르 근무지 안내 [28]. 우편번호는 안내에 없어 비웠다."
+ }
+}
