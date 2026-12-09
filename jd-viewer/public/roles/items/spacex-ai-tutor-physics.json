@@ -1,0 +1,780 @@
+{
+ "id": "spacex-ai-tutor-physics",
+ "company": "SpaceX",
+ "role": "AI 튜터 — 물리 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946460002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "물리 석·박사가 Grok 의 물리 풀이를 **단계별로 따져 틀린 가정·추론을 짚고, 직접 어려운 문제를 골라 엄밀한 모범 풀이를 쓰는** 6개월 임시직입니다.[1] 모델이 '그럴듯하지만 틀린 풀이'와 '물리적으로 맞고 논리가 선 풀이'를 가르도록 가르치는 데이터를 만듭니다.[1]",
+  "env": "원격(미국·영국·캐나다·호주·인도), 회사 자체 주석(annotation) 도구 위에서 일하고 시급 **$45~$75** 입니다.[1] xAI 는 2025년 9월 범용 튜터를 줄이고 **전문 분야 튜터를 10배로** 늘리겠다고 밝혔습니다.[5]",
+  "oneline": "**개발 직무가 아니다** — 물리 석사 이상이 필수다. 개발자에게는 추론 모델의 학습·평가 데이터(단계별 채점·어려운 문제 세트)가 사람 손으로 어떻게 만들어지는지 보여 주는 공고다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Utilize proprietary software applications to annotate and label data for designated projects",
+   "short": "회사 자체 도구에서 물리 문제·풀이에 표시를 달고, 학습 데이터를 만든다.",
+   "why": "공고는 이 자리가 Grok 을 좋게 만들려고 물리 중심의 주석·라벨·입력 데이터를 만드는 일이라고 적었습니다.[1] 언어 모델의 사후학습은 사람이 쓴 **시연 답** 과 사람이 매긴 **답 비교·순위** 로 이뤄지는 것이 공개된 표준 방식입니다.[8]",
+   "actually": {
+    "intro": "xAI 의 도구와 과제 형식은 공개되지 않았습니다. 다른 회사의 공개 연구에서 이런 과제가 보통 쓰입니다.",
+    "items": [
+     "**시연 쓰기** — 문제를 보고 모범 풀이를 직접 쓴다. 모델이 따라 배울 정답지다.[8]",
+     "**비교·순위** — 같은 문제에 나온 풀이 여러 개를 더 나은 순서로 줄 세운다. 이 순위로 보상 모델(reward model, 답에 점수를 매기는 모델)을 학습한다.[8]",
+     "**단계 채점** — 풀이의 각 단계에 맞음·애매·틀림을 표시한다. OpenAI 는 수학 풀이 7만 5천 개에 이런 단계 표시 80만 개를 모았다.[9]",
+     "**어려운 문제 내기** — 전문가가 정답이 하나로 정해지는 어려운 문제를 낸다. GPQA·HLE 가 이렇게 만들어졌다.[10][11]"
+    ]
+   },
+   "how_far": "도구 사용법은 들어가서 배웁니다(공고는 '회사 고유 소프트웨어'라고만 적었다).[1] 지원 전에는 위 네 가지 과제가 무엇인지 알고, 비슷한 공개 도구(Label Studio 의 답 비교 화면)를 한 번 써 보는 정도면 충분합니다.[13] {추론}",
+   "refs": [1, 8, 9, 10, 11, 13],
+   "study": ["instructgpt", "prm800k", "label-studio"]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure the delivery of high-quality, accurate, and well-curated datasets that meet project standards",
+   "short": "표시 한 건의 실수가 모델 학습에 그대로 들어가니, 정확하고 기준에 맞게 정리된 데이터를 낸다.",
+   "why": "사람이 매긴 순위·단계 표시가 보상 모델의 정답이 되므로 주석의 일관성이 곧 데이터 품질입니다. InstructGPT 에서도 주석자끼리의 일치율이 약 73%로, 사람끼리도 늘 같지는 않았습니다.[8]",
+   "actually": {
+    "items": [
+     "**일치도 재기** — 같은 풀이를 두 사람이 따로 판정하고, 우연히 맞을 몫을 뺀 일치도(Cohen's kappa)를 잰다.[14]",
+     "**정답 검증** — GPQA 는 문제마다 다른 전문가 두 명이 따로 풀어 보고, 고칠 점을 돌려받아 문제를 다듬었다.[10]",
+     "**선별 시험** — InstructGPT 는 시험 성적으로 주석자를 뽑았다.[8] xAI 도 감원 전에 튜터들에게 강점을 가르는 시험을 보게 했다고 보도됐다.[5]"
+    ]
+   },
+   "how_far": "속도·품질 목표는 회사가 정하고 공개되지 않았습니다. 튜터가 지킬 최소선은 **지침대로, 같은 사례엔 같은 판정, 답에는 단위와 근거까지** 입니다. {추론}",
+   "refs": [5, 8, 10, 14],
+   "study": ["sklearn-kappa", "gpqa"]
+  },
+  {
+   "section": "task",
+   "quote": "Play a key role in training and developing new tasks by collaborating closely with technical teams to support the successful implementation of innovative technologies and initiatives",
+   "short": "'어떤 물리 데이터를 어떤 형식으로 모을지' 새 과제를 기술 팀과 같이 만든다.",
+   "why": "같은 회사 인문학 튜터 공고는 이 일을 더 구체적으로 적었습니다 — 기술 직원과 함께 평가 지침·루브릭·예시를 설계해 모델 행동을 시험한다.[3] 물리에서는 '무엇이 옳은 풀이인가'를 전공자만 정할 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**과제 정의** — 예: '풀이에서 처음 틀린 단계 찾기', '근사(approximation)를 쓴 이유가 타당한지 판정'. 입력·출력 형식과 판정 기준을 정한다 {추론}.",
+     "**자동 채점이 되게 만들기** — HLE 는 문제를 객관식이나 정답이 짧게 정해지는 단답형으로만 받았다. 그래야 기계가 채점할 수 있다.[11]",
+     "**난이도 확인** — HLE 는 최신 모델들이 틀리는 문제만 남겼고[11], CritPt 는 큰 연구 과제를 작은 점검 문제로 쪼개 어디서 막히는지 보이게 했다.[12]"
+    ]
+   },
+   "how_far": "데이터 형식·학습 방법은 엔지니어 몫, '물리적으로 맞는가'는 튜터 몫입니다. 새 과제를 제안할 때 **그 과제가 어떤 물리적 사고를 시험하는지** 를 말할 수 있으면 됩니다. {추론}",
+   "refs": [3, 11, 12],
+   "study": ["hle", "critpt"]
+  },
+  {
+   "section": "task",
+   "quote": "Work with technical staff to enhance the design, functionality, and efficiency of annotation tools and workflows",
+   "short": "주석 도구를 매일 쓰는 사람으로서 '여기가 느리다·헷갈린다'를 엔지니어에게 돌려준다.",
+   "why": "이 줄이 이 공고에서 **개발자와 맞닿는 자리**입니다. 주석 도구는 판정 한 건에 드는 클릭·스크롤을 줄여야 같은 시간에 데이터가 더 쌓입니다 {추론}. 공개 도구도 답 두 개를 나란히 놓고 고르는 화면 틀을 따로 제공합니다.[13]",
+   "actually": {
+    "items": [
+     "**나란히 비교 화면** — 문제 하나 + 풀이 A·B, 고르기 버튼. Label Studio 는 이 화면을 설정 몇 줄로 만든다.[13]",
+     "**단계별 표시 화면** — 풀이를 단계로 끊어 보여 주고 단계마다 맞음·애매·틀림을 누르게 한다. PRM800K 가 이런 방식으로 모였다.[9]",
+     "**수식 입력·렌더링** — 모범 풀이에 LaTeX 수식이 많아서 입력·미리보기가 편해야 한다 {추론}."
+    ]
+   },
+   "how_far": "튜터는 코드를 쓰지 않습니다. 개발자 쪽에서 보면 반대로 — 이런 도구를 만드는 자리는 사용자(물리학자)의 작업 흐름을 이해해야 한다는 뜻입니다. {추론}",
+   "refs": [9, 13],
+   "study": ["label-studio", "prm800k"]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to advancing physics research by guiding AI models to solve complex scientific problems, improve research outcomes, and support scientific discovery and practical applications",
+   "short": "모델이 교과서 문제를 넘어 연구 수준의 물리 문제를 풀도록 이끄는 데이터를 만든다.",
+   "why": "xAI 는 Grok 4 를 내놓으며 HLE(전문가가 낸 어려운 문제 모음) 점수를 앞세웠습니다 — 도구 없이 25.4%, 여러 에이전트를 쓰는 Heavy 는 44.4%라고 밝혔습니다.[6][7] 반면 실제 물리 연구를 본뜬 CritPt 에서는 당시 최상위 모델도 큰 과제 전체를 거의 풀지 못했습니다.[12] 그 간격을 메우는 데이터가 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**교과서형 vs 연구형** — CritPt 저자들은 교과서형 문제에서는 모델이 잘하지만 범위가 넓고 답이 드문 연구형 문제에서는 성능이 크게 떨어진다고 보고했다.[12]",
+     "**큰 과제 쪼개기** — 연구 과제 하나를 작은 점검 문제로 나눠, 모델이 어느 단계에서 막히는지 본다.[12]",
+     "**실제 응용** — 계산 도구(코드)를 같이 쓰면 좁은 과제에서 나아진다는 결과도 있다.[12]"
+    ]
+   },
+   "how_far": "튜터가 새 물리를 발견하는 자리는 아닙니다. 자기 연구 경험에서 **모델이 흉내 내기 어려운 진짜 연구형 문제** 를 만들고 풀어 주는 것이 몫입니다. {추론}",
+   "refs": [6, 7, 12],
+   "study": ["critpt", "hle"]
+  },
+  {
+   "section": "task",
+   "quote": "Select and solve problems across diverse areas of physics aligned with your expertise, providing detailed, accurate solutions and critically evaluating AI-generated responses",
+   "short": "자기 전공에서 문제를 골라 자세한 모범 풀이를 쓰고, 모델 풀이를 그 기준으로 따진다.",
+   "why": "공고 본문은 모델 출력에서 **물리적 추론이나 깔린 가정의 오류** 를 찾고 엄밀한 풀이와 설명을 쓰라고 적었습니다.[1] 단계마다 맞고 틀림을 표시한 데이터로 학습한 모델이 최종 답만 채점한 모델보다 문제를 더 잘 풀었다는 공개 연구가 있습니다.[9]",
+   "actually": {
+    "items": [
+     "**단위·차원 검사** — 식의 양변 단위가 맞는지 먼저 본다. 가장 싸게 오류를 잡는 방법이다.[22]",
+     "**극한 검사** — 질량이 0, 속도가 광속에 가까울 때처럼 극단적인 값을 넣어 아는 결과가 나오는지 본다.[22]",
+     "**처음 틀린 단계 찾기** — 결론만이 아니라 어느 단계에서 가정이 어긋났는지 표시한다.[9]",
+     "**가정 따지기** — 마찰 무시·작은 각도 근사 같은 가정을 왜 써도 되는지 풀이에 적는다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "단위 검사 — 모델이 낸 식이 단위부터 틀린 경우",
+     "body": "질량 M·길이 L·시간 T 의 지수로 양변을 견줍니다. 세 번째 식은 단위가 맞지 않아 바로 걸립니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "D = {\"m\": (1,0,0), \"g\": (0,1,-2), \"h\": (0,1,0), \"v\": (0,1,-1), \"E\": (1,2,-2)}\ndef mul(*xs):  return tuple(sum(c) for c in zip(*xs))\ndef pw(x, k):  return tuple(k*c for c in x)\nclaims = {\n    \"E = m*g*h\":       (D[\"E\"], mul(D[\"m\"], D[\"g\"], D[\"h\"])),\n    \"v = sqrt(2*g*h)\": (D[\"v\"], pw(mul(D[\"g\"], D[\"h\"]), 0.5)),\n    \"v = sqrt(2*g)*h\": (D[\"v\"], mul(pw(D[\"g\"], 0.5), D[\"h\"])),   # 모델이 낸 틀린 답\n}\nfor name, (lhs, rhs) in claims.items():\n    print(f\"{name:16s} {'OK' if lhs == rhs else '단위 불일치 ' + str(lhs) + ' != ' + str(rhs)}\")\n# E = m*g*h        OK\n# v = sqrt(2*g*h)  OK\n# v = sqrt(2*g)*h  단위 불일치 (0, 1, -1) != (0.0, 1.5, -1.0)"
+    },
+    {
+     "title": "단계 채점 — 단위는 맞는데 틀린 풀이",
+     "body": "높이 20m 에서 떨어진 물체의 속도. 3단계에서 2를 빠뜨려도 단위는 맞아서 단위 검사로는 못 잡습니다 — 그래서 사람이 단계마다 표시합니다(PRM800K 방식, 직접 돌린 출력).[9]",
+     "lang": "python",
+     "code": "steps = [\n    (\"에너지 보존: m g h = 1/2 m v^2\", 1),\n    (\"양변의 m 을 지운다: g h = 1/2 v^2\", 1),\n    (\"v^2 = g h\", -1),          # 2 를 빠뜨렸다\n    (\"v = sqrt(g h) = sqrt(9.8*20) = 14.0 m/s\", -1),\n]\nfirst_bad = next((i for i, (_, l) in enumerate(steps, 1) if l == -1), None)\nprint(\"처음 틀린 단계:\", first_bad, \"->\", steps[first_bad - 1][0])\nprint(\"정답:\", round((2 * 9.8 * 20) ** 0.5, 1), \"m/s / 모델:\", round((9.8 * 20) ** 0.5, 1), \"m/s\")\n# 처음 틀린 단계: 3 -> v^2 = g h\n# 정답: 19.8 m/s / 모델: 14.0 m/s"
+    }
+   ],
+   "how_far": "자기 전공 안에서 **동료 연구자가 읽어도 고칠 데가 없는 풀이** 가 최소선입니다. 물리 지식은 이미 있는 사람을 뽑으므로, 들어가서 배우는 것은 '문제를 채점 가능한 형태로 쓰는 법'입니다. {추론}",
+   "refs": [1, 9, 22],
+   "study": ["prm800k", "street-fighting", "gpqa"]
+  },
+  {
+   "section": "task",
+   "quote": "Consistently interpret, analyze, and execute tasks in accordance with established guidelines, technical requirements, and project instructions",
+   "short": "작업 지침이 자주 바뀐다 — 지침·기술 요구를 읽고 그대로, 꾸준히 따라 하는 일.",
+   "why": "모델이 나아지면 약점도 바뀌어 과제와 지침이 계속 고쳐집니다 {추론}. xAI 는 2025년 9월 주석 팀 약 1,500명 중 500명을 줄이고 전문 튜터 중심으로 방향을 바꿨다고 보도됐습니다 — 조직 자체도 빨리 바뀝니다.[5]",
+   "how_far": "지침과 자기 물리적 판단이 부딪히면, 혼자 판단을 바꾸지 말고 **그 사례를 표시해 지침을 고치자고 올리는 것** 이 데이터 일관성을 지키는 길입니다. {추론}",
+   "refs": [5],
+   "study": ["instructgpt"]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\n\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+   "short": "SpaceXSI(SpaceX 의 AI 조직) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고로 바뀔 수 있다'는 문구는 2025년 9월 감원이 하룻밤 사이에 있었다는 보도와 함께 읽어야 합니다.[5]",
+   "how_far": "정규직 전환을 기대하고 경력을 옮기기보다, 연구·강의와 병행하거나 6개월 계약으로 계획하는 편이 안전합니다. {추론}",
+   "refs": [1, 5]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+   "short": "기간은 6개월. 연장이나 정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 회차에 올라온 수학·의학·인문 AI 튜터 공고들도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][3][4]",
+   "refs": [2, 3, 4]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, Australia, and India); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+   "short": "원격 근무, 미국·영국·캐나다·호주·인도에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1] 같은 회차 의학 튜터 공고도 같은 다섯 나라·같은 두 주 제외 문구입니다.[4]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [1, 4]
+  },
+  {
+   "section": "qualification",
+   "quote": "Master’s degree or Ph.D. in physics",
+   "short": "물리학 석사나 박사 학위가 필수다 — 학부 졸업만으로는 안 된다.",
+   "why": "모델이 틀리는 곳은 대학원 수준 이상의 문제입니다. GPQA 에서 해당 분야 박사(과정) 전문가는 약 65%를 맞혔지만, 다른 분야 전문가는 웹을 30분 넘게 뒤져도 34%에 그쳤습니다.[10] 그 정도 문제의 풀이를 판정하려면 대학원 훈련이 필요합니다 {추론}.",
+   "how_far": "학위가 없으면 이 자리는 길이 없습니다 — 개발자라면 같은 회사의 주석 도구·평가 엔지니어링 쪽이 맞는 문입니다. {추론} 공고는 세부 전공을 필수로 정하지 않았고, 우대 첫 줄에 응집물질·고에너지·원자분자광학 등 예를 들었습니다.[1]",
+   "refs": [1, 10],
+   "study": ["gpqa"]
+  },
+  {
+   "section": "qualification",
+   "quote": "English proficiency at CEFR C1 level or higher",
+   "short": "영어는 CEFR C1 이상 — 길고 어려운 글의 숨은 뜻까지 읽고, 정확하게 쓰는 수준.",
+   "why": "모범 풀이와 비평을 영어로 씁니다. CEFR(유럽 언어 공통 기준)의 C1 은 길고 까다로운 글을 이해하고 함축된 뜻을 알아채며, 복잡한 주제를 구조 있게 쓰는 단계입니다.[15]",
+   "how_far": "공고는 증빙 방법(시험 점수 등)을 적지 않았습니다.[1] 영어 논문을 막힘없이 읽고, 근거를 붙여 서술형 풀이를 쓸 수 있으면 대체로 맞습니다. {추론}",
+   "refs": [1, 15],
+   "study": ["cefr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 회차의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2][3]",
+   "how_far": "연구·강의를 계속하며 시간제로 하는 길이 열려 있다는 뜻이기도 합니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [1, 2, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 공고도 같습니다.[2][3]",
+   "refs": [2, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 같은 회차 튜터 공고 모두에 같은 문구가 있어 팀 공통 조건으로 보입니다 {추론}.[2]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR 는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[16]",
+   "how_far": "영국·캐나다·호주·인도 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [2, 16]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[17]",
+   "refs": [17]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[18] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [18]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated expertise in one or more subfields of physics, including but not limited to condensed matter physics, high-energy physics, nuclear physics, atomic, molecular, and optical (AMO) physics,\nquantum computing and information, computational physics, mathematical physics, and interdisciplinary fields such as biophysics",
+   "short": "한두 분야를 깊게 — 응집물질·고에너지·원자분자광학·양자정보 같은 세부 전공의 전문성.",
+   "why": "튜터는 '자기 전문 분야에 맞는' 문제를 고르고 풉니다(업무 6번째 줄).[1] CritPt 도 문제를 낸 연구자 50여 명이 각자 자기 연구에서 문제를 만들었고, 열두 개 안팎의 현대 물리 분야를 덮었습니다.[12]",
+   "actually": {
+    "intro": "공고가 든 분야를 풀면 이렇습니다.",
+    "items": [
+     "**응집물질** — 고체·액체처럼 많은 입자가 모인 물질의 성질(초전도·자성) {추론}",
+     "**고에너지·핵물리** — 소립자와 원자핵 {추론}",
+     "**AMO(원자·분자·광학)** — 원자·분자와 빛의 상호작용, 레이저 냉각 {추론}",
+     "**양자 계산·정보, 계산 물리, 수리 물리, 생물물리** {추론}"
+    ]
+   },
+   "how_far": "'하나 이상'이라 모든 분야를 알 필요는 없습니다.[1] 자기 분야에서 **교과서에 없는 연구형 문제를 낼 수 있는 수준** 이 강점이 됩니다. {추론}",
+   "refs": [1, 12],
+   "study": ["critpt"]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced expertise in physics, evidenced by multiple publications in reputable, peer-reviewed scientific journals, preferably including one or more first-author publications",
+   "short": "동료 심사 학술지 논문 여러 편, 특히 제1저자 논문 — 연구 수준의 전문성을 증명하는 길이라서.",
+   "why": "연구형 문제를 내고 풀려면 실제 연구를 해 본 경험이 필요합니다. CritPt 는 현역 물리 연구자들이 자기 연구를 바탕으로 새로 만든 문제로, 공개된 적 없는 문제만 썼습니다.[12]",
+   "how_far": "논문 실적은 우대이지 필수가 아닙니다.[1] 제1저자는 보통 연구를 주도하고 원고를 쓴 사람이라, 풀이를 엄밀하게 쓰는 훈련이 됐다는 신호로 읽힙니다. {추론}",
+   "refs": [1, 12]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong research skills and proficiency in navigating scientific literature, specialized databases, and diverse online information resources",
+   "short": "모범 풀이에 근거를 달려면 arXiv·ADS·INSPIRE 같은 곳에서 문헌을 빨리 찾아야 해서.",
+   "why": "모델 풀이가 인용한 결과나 상수를 확인하고, 자기 문제가 이미 공개된 문제인지(모델이 외웠을 수 있는지) 확인하려면 문헌 검색이 필요합니다 {추론}. GPQA·CritPt 는 웹에서 답을 찾을 수 없는 문제를 일부러 만들었습니다.[10][12]",
+   "actually": {
+    "items": [
+     "**arXiv** — 물리 대부분 분야의 공개 사전 인쇄본 저장소.[20]",
+     "**NASA ADS** — 천문·물리 문헌 검색, 인용 추적.[21]",
+     "**INSPIRE** — 고에너지 물리 문헌 데이터베이스(CERN·DESY·미국 에너지부 공동 운영).[23]"
+    ]
+   },
+   "refs": [10, 12, 20, 21, 23],
+   "study": ["arxiv-help", "ads-help"]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication, interpersonal, analytical, and organizational skills",
+   "short": "엔지니어·동료 튜터와 지침을 맞추고, 판단 근거를 글로 정리해야 해서.",
+   "why": "과제 설계를 기술 팀과 함께 하고(업무 3번째 줄), 지침이 계속 바뀝니다.[1][3]",
+   "refs": [1, 3]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong reading comprehension and critical-thinking skills, with the ability to exercise sound independent judgment when working with limited information or resources",
+   "short": "문제에 조건이 빠져 있어도 스스로 합리적 가정을 세우고, 그 이유를 밝혀야 해서.",
+   "why": "공고는 모델 출력에서 **깔린 가정의 오류** 를 찾으라고 적었습니다.[1] 정보가 모자랄 때 어떤 근사를 쓰고 어느 크기인지 어림하는 것은 물리학자의 기본 도구로 다뤄집니다.[22]",
+   "how_far": "모범 풀이에 '이 조건이 없어서 이렇게 가정했다, 이 가정이 깨지면 결과가 이렇게 바뀐다'를 적는 습관이면 됩니다. {추론}",
+   "refs": [1, 22],
+   "study": ["street-fighting"]
+  },
+  {
+   "section": "preference",
+   "quote": "A strong interest in and commitment to technological advancement, scientific innovation, and emerging technologies",
+   "short": "연구 대신 'AI 가 과학을 하게 만드는 일'에 흥미가 있어야 오래 한다.",
+   "why": "물리학자가 연구 대신 모델 풀이를 읽고 채점하는 자리입니다. 회사는 Grok 을 '우주를 이해하도록 돕는' 초지능 쪽으로 만든다고 소개합니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience in AI tutoring, AI model evaluation, or related applications of artificial intelligence",
+   "short": "AI 튜터·모델 평가 경험이 있으면 지침 읽기·판정 일관성을 이미 익혔다는 뜻이라서.",
+   "why": "주석·평가 일은 지침 해석과 판정 일관성이 핵심입니다.[8] HLE 같은 벤치마크에 문제를 낸 경험도 '모델이 틀리는 문제를 찾는' 같은 일입니다.[11]",
+   "how_far": "경험이 없으면 PRM800K·GPQA 의 공개 데이터를 몇 건 직접 열어 보고, 단계 표시가 어떻게 생겼는지 아는 정도로 준비할 수 있습니다.[9][10] {추론}",
+   "refs": [8, 9, 10, 11],
+   "study": ["hf-rlhf", "cs336-post", "prm800k"]
+  },
+  {
+   "section": "preference",
+   "quote": "Teaching or tutoring experience at the university or secondary education level, or equivalent professional instructional experience",
+   "short": "가르친 경험 — '모범 풀이 쓰기·남의 풀이 채점'과 같은 근육이라서.",
+   "why": "조교·강사는 학생 풀이를 채점하고 모범 풀이를 씁니다. 이 자리 이름이 '튜터'인 이유입니다 {추론}. 사후학습 데이터는 시연(모범 답)과 비교(채점)로 이뤄집니다.[8]",
+   "refs": [8],
+   "study": ["instructgpt"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in technical writing, science journalism, scientific communication, or other professional writing environments",
+   "short": "모범 풀이는 곧 과학 글쓰기다 — 기호·단위를 정확히, 단계는 빠짐없이.",
+   "why": "같은 회사 인문학 튜터 공고는 '증거의 강도에 맞춘 명확하고 정확한 글'을 요구했습니다.[3] 물리 글쓰기에는 기호·단위·수식 표기 규칙을 정한 학회 지침이 있습니다.[24]",
+   "refs": [3, 24],
+   "study": ["aps-style"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "물리 석·박사이고, 연구·강의와 병행해 다른 형태의 일을 해 보고 싶은 사람[1]",
+   "조교·강의로 풀이 채점과 모범 풀이 쓰기를 많이 해 본 사람",
+   "AI 가 물리 문제를 어디서 틀리는지 궁금한 사람[12]"
+  ],
+  "hard": [
+   "6개월 임시직이고 짧은 예고로 바뀔 수 있다 — 2025년 하룻밤 감원 보도가 있었다[1][5]",
+   "개발자는 지원 대상이 아니다(물리 석사 이상 필수)[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "반복적인 판정 작업이 많고 지침이 자주 바뀐다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이 모델 풀이에서 처음 틀린 단계는 어디이고, 왜 틀렸나요?",
+   "a": "단계별 맞음·애매·틀림 표시.[9]"
+  },
+  {
+   "q": "최종 답은 맞는데 중간 추론이 틀린 풀이를 어떻게 판정하겠어요?",
+   "a": "결과 채점과 과정 채점의 차이.[9]"
+  },
+  {
+   "q": "당신 전공에서 최신 모델이 틀릴 만한 문제를 하나 내 보세요. 정답은 어떻게 하나로 정하나요?",
+   "a": "자동 채점이 되는 단답형·객관식 문제 만들기.[11]"
+  },
+  {
+   "q": "정답을 모를 때 모델 답이 그럴듯한지 어떻게 빨리 확인하나요?",
+   "a": "단위·극한·크기 어림 검사.[22]"
+  },
+  {
+   "q": "다른 튜터와 판정이 자주 갈린다면 무엇을 먼저 보겠어요?",
+   "a": "주석자 일치도와 지침 개선.[8][14]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Physics - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946460002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "우리가 수집한 원문 — 역할 소개(물리적 추론·가정의 오류 찾기, 엄밀한 풀이), 업무·자격·우대·근무 조건, 시급 $45~$75, 복리후생"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Math - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946457002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "같은 회차 수학 튜터 — 같은 구조의 업무 문장, 6개월 임시직, 시급 $45~$75, 같은 근무 조건 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "평가 지침·루브릭 설계를 기술 직원과 함께, 근거에 맞춘 글쓰기, 시급 $35~$75"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary (같은 회차의 다른 AI 튜터 공고들)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "우리가 수집한 18건: 의학 $45~$100, 생물·화학·물리·수학·응용수학·재료 $45~$75, 글쓰기·인문 $35~$75, 언어 9건 $35~$45, 모두 6개월 임시직"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · xAI reportedly lays off 500 workers from data annotation team",
+   "url": "https://techcrunch.com/2025/09/13/xai-reportedly-lays-off-500-workers-from-data-annotation-team",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 주석 팀 약 1,500명 중 500명 이상, 범용 튜터 축소·전문 튜터 10배 확대(xAI X 게시물), 감원 전 시험"
+  },
+  {
+   "n": 6,
+   "title": "xAI · Grok 4",
+   "url": "https://x.ai/news/grok-4",
+   "kind": "company",
+   "date": "2025-07",
+   "note": "회사 발표 — Grok 4 의 벤치마크 결과(HLE 등)"
+  },
+  {
+   "n": 7,
+   "title": "TechCrunch · Elon Musk's xAI launches Grok 4 alongside a $300 monthly subscription",
+   "url": "https://techcrunch.com/2025/07/09/elon-musks-xai-launches-grok-4-alongside-a-300-monthly-subscription",
+   "kind": "news",
+   "date": "2025-07-09",
+   "note": "xAI 발표 수치 — HLE 도구 없이 25.4%, Grok 4 Heavy 도구 사용 44.4%"
+  },
+  {
+   "n": 8,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "다른 회사(OpenAI) 공개 연구 — 시연 데이터 → SFT, 비교 순위 → 보상 모델 → RLHF. 주석자 선별 시험, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 9,
+   "title": "Lightman et al. · Let's Verify Step by Step (PRM800K)",
+   "url": "https://arxiv.org/abs/2305.20050",
+   "kind": "reference",
+   "date": "2023-05",
+   "note": "다른 회사(OpenAI) 공개 연구 — 수학 문제 1만 2천 개·풀이 7만 5천 개에 단계별 표시 80만 개(맞음·애매·틀림), 과정 채점이 결과 채점보다 낫다"
+  },
+  {
+   "n": 10,
+   "title": "Rein et al. · GPQA: A Graduate-Level Google-Proof Q&A Benchmark",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "kind": "reference",
+   "date": "2023-11",
+   "note": "생물·물리·화학 전문가가 쓴 객관식 448문항. 해당 분야 전문가 약 65%(명백한 실수 제외 74%), 다른 분야 전문가 웹 검색 30분+ 34%, GPT-4 기반 39%"
+  },
+  {
+   "n": 11,
+   "title": "Phan et al. · Humanity's Last Exam (arXiv 2501.14249)",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "Center for AI Safety·Scale AI — 전 세계 분야 전문가가 쓴 객관식·단답형 문제, 자동 채점이 되는 형식, 최신 모델이 틀리는 문제만 남김"
+  },
+  {
+   "n": 12,
+   "title": "Probing the Critical Point (CritPt) of AI Reasoning: a Frontier Physics Research Benchmark (arXiv 2509.26574)",
+   "url": "https://arxiv.org/abs/2509.26574",
+   "kind": "reference",
+   "date": "2025-09",
+   "note": "Argonne·UIUC 주도, 30여 기관 물리 연구자 50여 명이 자기 연구로 만든 미공개 문제 — 연구 과제 71개를 점검 문제 190개로 쪼갬. 큰 과제 전체 정답률은 최상위 모델도 매우 낮음"
+  },
+  {
+   "n": 13,
+   "title": "Label Studio · LLM Side-by-Side / Pairwise templates",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "kind": "reference",
+   "note": "공개 주석 도구의 답 비교 화면 설정"
+  },
+  {
+   "n": 14,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  },
+  {
+   "n": 15,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 19,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 20,
+   "title": "arXiv · Help and Documentation",
+   "url": "https://info.arxiv.org/help/index.html",
+   "kind": "reference",
+   "note": "물리·수학·컴퓨터과학 사전 인쇄본 저장소의 검색·제출 안내"
+  },
+  {
+   "n": 21,
+   "title": "NASA ADS · Help",
+   "url": "https://ui.adsabs.harvard.edu/help/",
+   "kind": "reference",
+   "note": "스미스소니언 천체물리관측소가 NASA 지원으로 운영하는 천문·물리 문헌 데이터베이스"
+  },
+  {
+   "n": 22,
+   "title": "Sanjoy Mahajan · Street-Fighting Mathematics (MIT Press, 2010)",
+   "url": "https://mitpress.mit.edu/search-result-list/?keyword=Street-Fighting%20Mathematics",
+   "kind": "reference",
+   "date": "2010",
+   "note": "차원 분석·극한 검사·어림셈으로 답을 빨리 확인하는 법. 출판사가 무료 공개판(CC 라이선스)도 냈다"
+  },
+  {
+   "n": 23,
+   "title": "INSPIRE HEP",
+   "url": "https://inspirehep.net/",
+   "kind": "reference",
+   "note": "CERN·DESY·미국 에너지부 등이 운영하는 고에너지 물리 문헌 데이터베이스"
+  },
+  {
+   "n": 24,
+   "title": "American Physical Society · Physical Review Style and Notation Guide",
+   "url": "https://journals.aps.org/files/styleguide-pr.pdf",
+   "kind": "reference",
+   "note": "물리 학술지의 기호·단위·수식 표기 지침"
+  }
+ ],
+ "caveat": "xAI(SpaceXSI) 의 주석 도구·과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고, Grok 4 발표, 감원 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 OpenAI(InstructGPT·PRM800K)·GPQA·HLE·CritPt 같은 공개 연구로 보였습니다. 2026-12-10 기준 우리 수집에서는 모집중입니다.",
+ "resources": [
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang 외 · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "주석자가 쓰는 시연·비교 데이터가 모델 학습의 어느 단계로 들어가는지 — 이 자리의 일이 왜 필요한지의 원전. 부록의 주석자 선별·지침 부분을 먼저 읽는다."
+  },
+  {
+   "id": "prm800k",
+   "title": "Let's Verify Step by Step (PRM800K 데이터 공개)",
+   "by": "Lightman 외 · OpenAI · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2305.20050",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "풀이를 단계마다 채점하는 데이터가 어떻게 생겼고 왜 효과가 있는지 — 업무 '모델 풀이를 따져 보기'와 가장 가까운 공개 자료. GitHub 의 라벨 파일을 몇 줄 열어 본다."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사전학습 → 보상 모델 → 강화학습 세 단계를 그림으로. 사람 순위 데이터가 어디에 쓰이는지 한 번에 잡는다."
+  },
+  {
+   "id": "cs336-post",
+   "title": "Stanford CS336 Lecture 15: Mid/Post-Training (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 데이터의 계보와 '알고리즘보다 데이터가 지렛대'라는 관점을 우리 말로 — 튜터가 만드는 데이터의 위치."
+  },
+  {
+   "id": "gpqa",
+   "title": "GPQA: A Graduate-Level Google-Proof Q&A Benchmark",
+   "by": "Rein 외 · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "전문가가 대학원 수준 물리 문제를 쓰고 다른 전문가가 검증한 절차 — '어려운 문제 내기·정답 검증' 업무의 본보기."
+  },
+  {
+   "id": "hle",
+   "title": "Humanity's Last Exam",
+   "by": "Center for AI Safety · Scale AI · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자동 채점이 되도록 문제를 쓰는 규칙과 최신 모델로 거르는 절차 — xAI 가 Grok 4 를 소개할 때 앞세운 벤치마크라 회사가 무엇을 재는지도 보인다."
+  },
+  {
+   "id": "critpt",
+   "title": "Probing the Critical Point (CritPt) of AI Reasoning",
+   "by": "Argonne · UIUC 외 · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2509.26574",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "연구 수준 물리 문제를 점검 단계로 쪼개 모델이 어디서 막히는지 보는 방법 — 업무 '복잡한 과학 문제로 모델 이끌기'의 실제 모양."
+  },
+  {
+   "id": "label-studio",
+   "title": "Label Studio · LLM Side-by-Side 템플릿",
+   "by": "HumanSignal",
+   "kind": "doc",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "답 두 개를 나란히 놓고 고르는 주석 화면을 직접 만들어 본다 — 주석 도구가 어떻게 생겼는지 감 잡기."
+  },
+  {
+   "id": "sklearn-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "주석 품질을 숫자로 재는 가장 흔한 방법 — '정확한 데이터' 요건이 실제로 어떻게 측정되는지."
+  },
+  {
+   "id": "street-fighting",
+   "title": "Street-Fighting Mathematics: The Art of Educated Guessing and Opportunistic Problem Solving",
+   "by": "Sanjoy Mahajan · MIT Press · 2010",
+   "kind": "book",
+   "url": "https://mitpress.mit.edu/search-result-list/?keyword=Street-Fighting%20Mathematics",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "차원 분석·극한 검사·어림셈 — 정보가 모자랄 때 판단하고, 모델 풀이가 그럴듯한지 몇 초 만에 거르는 도구."
+  },
+  {
+   "id": "arxiv-help",
+   "title": "arXiv Help and Documentation",
+   "by": "arXiv · Cornell",
+   "kind": "doc",
+   "url": "https://info.arxiv.org/help/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '문헌·데이터베이스 탐색'의 기본 — 분류 체계와 검색."
+  },
+  {
+   "id": "ads-help",
+   "title": "NASA ADS Help",
+   "by": "Smithsonian Astrophysical Observatory · NASA",
+   "kind": "doc",
+   "url": "https://ui.adsabs.harvard.edu/help/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "인용·피인용을 따라가며 근거를 찾는 검색 문법 — 모델이 댄 결과가 실제 문헌에 있는지 확인할 때."
+  },
+  {
+   "id": "aps-style",
+   "title": "Physical Review Style and Notation Guide",
+   "by": "American Physical Society",
+   "kind": "doc",
+   "url": "https://journals.aps.org/files/styleguide-pr.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기호·단위·수식 표기 규칙 — 우대 '과학 글쓰기'와 모범 풀이의 표기."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale — Common Reference Levels",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격 'C1 이상'이 무엇을 할 수 있는 수준인지 공식 서술로 확인."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사후학습 데이터가 뭔지 잡기",
+   "time": "1주",
+   "goal": "시연·비교·단계 채점 데이터가 각각 모델 학습의 어디에 들어가는지 설명할 수 있다.",
+   "resources": ["hf-rlhf", "cs336-post", "instructgpt"],
+   "task": "가상의 역학 문제 3개에 모범 풀이를 쓰고, 일부러 틀린 풀이 2개를 더 만들어 '좋은 순서'로 줄 세운 JSON 파일을 만든다."
+  },
+  {
+   "title": "풀이를 단계로 채점하기",
+   "time": "1~2주",
+   "goal": "모델 풀이에서 처음 틀린 단계를 찾고, 단위·극한 검사로 빠르게 거른다.",
+   "resources": ["prm800k", "street-fighting"],
+   "task": "자기 전공 문제 5개에 대해 틀린 풀이를 단계별로 쓰고, 단계마다 +1/0/−1 을 단 뒤 위 단위 검사 코드로 걸리는 것과 안 걸리는 것을 나눠 본다."
+  },
+  {
+   "title": "어려운 문제 내기",
+   "time": "2주",
+   "goal": "정답이 하나로 정해지고 웹 검색으로 안 풀리는 문제를 쓴다.",
+   "resources": ["gpqa", "hle", "critpt", "arxiv-help", "ads-help"],
+   "task": "자기 연구에서 단답형 문제 3개를 만들고, arXiv·ADS 로 이미 공개된 문제가 아닌지 확인한 뒤, 풀이를 APS 표기 규칙에 맞춰 영어로 쓴다."
+  },
+  {
+   "title": "주석 품질 재기",
+   "time": "1주",
+   "goal": "두 사람의 판정 일치도를 재고, 갈린 사례로 지침을 고친다.",
+   "resources": ["label-studio", "sklearn-kappa", "aps-style"],
+   "task": "Label Studio 로 풀이 비교 화면을 만들고 동료와 20건을 따로 판정해 kappa 를 잰 뒤, 갈린 사례를 바탕으로 지침 한 쪽을 고쳐 다시 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$45~$75**(기본급) — 같은 회차 수학·화학·생물 튜터와 같고, 의학($45~$100)보다 상한이 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$45/시간",
+    "amount": 12870,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 주 40시간·연 2,080시간 일하고 1달러 1,375원으로 바꾼 연 환산 길이(약 1억 2,870만원) {추론}"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$75/시간",
+    "amount": 21450,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식의 연 환산(약 2억 1,450만원)"
+   },
+   {
+    "label": "같은 회차 의학 AI 튜터",
+    "value": "$45~$100/시간",
+    "amount": 28600,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [4]"
+   },
+   {
+    "label": "같은 회차 수학·화학·생물·재료 AI 튜터",
+    "value": "$45~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [2][4]"
+   },
+   {
+    "label": "같은 회차 언어 AI 튜터",
+    "value": "$35~$45/시간",
+    "amount": 12870,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "스페인어·중국어·아이슬란드어 등 9건. 막대는 상한의 연 환산 [4]"
+   }
+  ],
+  "how": "공고의 금액은 시급 기본급이고 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. SpaceX 는 직원 평균 급여를 공시하지 않아 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+   {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 회차 다른 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·호주·인도)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [19], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}
