@@ -1,0 +1,913 @@
+{
+ "id": "spacex-ai-tutor-maltese",
+ "company": "SpaceX",
+ "role": "AI 튜터 · 몰타어 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor) — Grok Voice",
+ "jobs": [
+  "ats-greenhouse:spacex:8946178002",
+  "wanted-398271"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Grok 이 **몰타어로 알아듣고 말하게** 만드는 사람 데이터를 만드는 자리입니다 — 몰타어 음성을 받아쓰고 꼬리표를 달고, 영어 문구를 몰타어로 옮기고, 직접 억양을 살려 녹음합니다.[1][8]",
+  "env": "SpaceX 의 AI 조직 SpaceXSI(옛 xAI)의 Human Data 쪽이고, 그 데이터는 실제·합성 오디오를 학습·평가하는 Grok Voice 모델 팀으로 갑니다.[3][6] 몰타어는 공개 음성 자료가 적은 언어입니다 — 몰타 대학 공개 말뭉치는 사람 목소리 합쳐 약 43시간이고 비상업용입니다.[13] 같은 조직에는 튜터 팀을 이끄는 Human Data 매니저 자리와 선임 Voice 엔지니어 자리도 함께 열려 있습니다.[4][7] xAI 개발 문서는 받아쓰기가 38개 이상 언어를 지원한다고만 적었고, 몰타어 지원 여부는 따로 밝히지 않았습니다.[10]",
+  "oneline": "코드를 짜는 자리가 아니라 **몰타어 원어민의 귀와 입을 쓰는 원격 임시직(6개월, 시급 $35~$45)** 입니다. 개발자에게 닿는 문은 '음성 데이터셋을 다뤄 본 경험' 우대 줄과, 이 데이터를 쓰는 Voice 모델 엔지니어 자리입니다.[1][6]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Annotate, label, and provide feedback on multilingual audio clips, voice recordings, and speech samples using proprietary tools",
+   "short": "회사 전용 화면에서 몰타어·영어 음성을 듣고 받아쓰고, 꼬리표를 달고, 모델 음성에 판정을 남기는 일.",
+   "why": "Grok Voice 는 사용자의 언어를 알아듣고 그 언어로 바로 답하는 음성 모델이고, 회사는 '수십 개 언어를 원어민 수준으로' 말한다고 발표했습니다.[8] 같은 팀 엔지니어 공고는 실제·합성 오디오를 받아 **주석(annotation, 사람이 단 정답 표시)** 까지 붙이는 데이터 파이프라인을 만든다고 적었습니다.[6] 그 파이프라인에 몰타어 정답을 넣는 사람이 이 자리입니다 {추론}. 몰타어는 공개 음성 자료가 적은 언어라서 — 몰타 대학이 모은 공개 말뭉치는 사람 목소리만 합쳐 수십 시간 규모이고 상업 사용이 막혀 있습니다 — 회사가 직접 사람을 써서 데이터를 만들 이유가 큽니다.[13]",
+   "actually": {
+    "intro": "음성 주석은 보통 아래 일들로 나뉩니다. SpaceXSI 의 화면·지침은 공개되지 않아, 공개된 음성 말뭉치들이 쓰는 방식으로 보입니다.",
+    "items": [
+     "**받아쓰기(전사)** — 들리는 대로 글로 적는다. 몰타 대학 말뭉치는 소문자로, 하이픈·아포스트로피 말고는 문장부호 없이 적는 규칙을 썼다.[13]",
+     "**구간 나누기** — 화자가 바뀌는 곳·말이 끊기는 곳에 시각을 찍는다. xAI 의 받아쓰기 API 도 단어별 시각과 화자 구분을 내놓는다 — 그걸 채점할 정답이 필요하다.[9]",
+     "**꼬리표** — 잡음·겹친 말·영어 섞기(코드 스위칭)·알아들을 수 없음 같은 표시를 단다 {추론}.",
+     "**모델 음성 판정** — Grok 이 몰타어로 말한 소리를 듣고 발음·억양·자연스러움을 고르거나 점수 매긴다. 회사는 영어·스페인어 등 언어별로 사람 블라인드 비교를 했다고 밝혔다.[8]",
+     "**되돌려 받기** — 검수자가 판정을 반려하면 고친다. 같은 조직 관리자 공고는 반려율(send-back rate)을 핵심 지표로 적었다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "몰타어 특수 글자 하나가 점수를 바꾼다 — WER·CER 와 유니코드 정규화",
+     "body": "받아쓰기를 채점하는 대표 지표는 **WER**(단어 오류율 — 틀린 단어 수 ÷ 정답 단어 수)입니다.[19] 몰타어에는 ħ·ż·għ 같은 글자가 있는데, 이걸 h·z·gh 로 적으면 두 단어가 다 틀려 WER 이 1.0 이 됩니다. 글자 단위(CER)로는 0.167 입니다. 또 눈에 똑같이 보이는 ż 도 저장 방식(NFC/NFD)이 다르면 컴퓨터는 다른 글자로 봅니다 — 채점 전에 한 꼴로 맞춰야(정규화) 0.0 이 됩니다.[16] 문장은 가상, 출력은 직접 돌린 것.",
+     "lang": "python",
+     "code": "import unicodedata as u\n\ndef ed(a, b):                          # 편집 거리(바꿈·넣음·뺌 개수)\n    d = list(range(len(b) + 1))\n    for i, x in enumerate(a, 1):\n        p, d[0] = d[0], i\n        for j, y in enumerate(b, 1):\n            p, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, p + (x != y))\n    return d[-1]\n\nwer = lambda r, h: ed(r.split(), h.split()) / len(r.split())\ncer = lambda r, h: ed(list(r), list(h)) / len(r)\n\nref = \"il-ħobż tal-għodwa\"            # 정답 전사(가상 문장)\nhyp = \"il-hobz tal-ghodwa\"            # 특수 글자를 빼먹은 전사\nprint(\"WER\", round(wer(ref, hyp), 3), \"CER\", round(cer(ref, hyp), 3))\n# WER 1.0 CER 0.167\n\nnfd = u.normalize(\"NFD\", ref)          # 보기엔 같은 글자, 저장 방식만 다름\nprint(len(ref), len(nfd), ref == nfd)  # 18 19 False  (ż 만 z + 윗점으로 쪼개진다)\nprint(round(wer(ref, nfd), 3), round(wer(ref, u.normalize(\"NFC\", nfd)), 3))\n# 0.5 0.0"
+    }
+   ],
+   "how_far": "무엇을 어떻게 적을지는 지침이 정하고, 튜터는 그 지침을 수백 개 클립에 **같게** 적용하는 사람입니다.[5] 도구는 회사 전용이라 미리 배울 수 없고, 미리 익혀 둘 것은 공개 도구(Praat 같은 음성 분석기)로 파형·음높이를 보며 구간을 나누는 감각입니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    8,
+    9,
+    13,
+    16,
+    19
+   ],
+   "study": [
+    "grok-voice",
+    "praat",
+    "masri",
+    "hf-audio",
+    "slp3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate and localize text (UI copy, prompts, responses, and other content) from English into Maltese, with attention to accuracy, natural phrasing, and cultural fit",
+   "short": "앱 화면 문구·프롬프트·모델 답을 영어에서 몰타어로 옮기되, 몰타 사람이 쓰는 말처럼 다듬는 일.",
+   "why": "음성 모델이 몰타어로 답하려면 몰타어로 된 질문·답 본보기가 있어야 합니다. 사람이 직접 쓴 **본보기 답**은 지도 학습(SFT) 데이터가 되는 것이 언어 모델을 다듬는 표준 방법입니다.[28] 앱 화면 문구까지 적은 것은 Grok 앱 자체를 몰타어로 내보낼 때 쓰일 것으로 보입니다 {추론}. 번역과 **현지화(localization)** 는 다릅니다 — 미국 노동통계국은 현지화를 '그 나라에서 처음 만든 것처럼 보이게' 글과 그림을 옮기는 일로 설명합니다.[21]",
+   "actually": {
+    "intro": "앱 문구를 몰타어로 옮길 때 개발자가 먼저 부딪히는 것은 숫자와 글자입니다.",
+    "items": [
+     "**복수형** — 몰타어는 숫자에 따라 낱말 꼴이 다섯 갈래(one·two·few·many·other)로 갈린다. '1일·2일·3일·11일·20일'이 서로 다른 꼴이다.[15]",
+     "**자리 표시자 지키기** — `{count}`, `%s` 같은 자리는 그대로 두고 둘레 문장만 옮긴다 {추론}.",
+     "**길이** — 번역문이 길어져 버튼에서 잘리지 않는지 본다 {추론}.",
+     "**영어 차용어 판단** — 몰타 사람이 실제로 영어 낱말을 섞어 말하는 자리에서 억지로 몰타어 낱말을 만들지 않는다 {추론}.",
+     "**프롬프트·답 쓰기** — 모델이 받을 질문과 모범 답을 몰타어로 직접 쓴다.[28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "몰타어 복수형 — '며칠'을 다섯 갈래로 고르는 함수",
+     "body": "유니코드 CLDR(언어별 규칙 모음)이 정한 몰타어 규칙을 그대로 옮겼습니다. 0 과 3~10 은 few, 11~19 는 many, 20 부터는 other 입니다 — 102 는 other 인데 103 은 다시 few 입니다.[15] 앱 문구 파일에는 이 다섯 칸을 다 채워야 합니다. 출력은 직접 돌린 것.",
+     "lang": "python",
+     "code": "def plural_mt(n):              # CLDR 의 몰타어 기수 복수 규칙을 그대로 옮김\n    m = n % 100\n    if n == 1: return \"one\"\n    if n == 2: return \"two\"\n    if n == 0 or 3 <= m <= 10: return \"few\"\n    if 11 <= m <= 19: return \"many\"\n    return \"other\"\n\nprint({n: plural_mt(n) for n in [0, 1, 2, 3, 10, 11, 19, 20, 102, 103, 111]})\n# {0: 'few', 1: 'one', 2: 'two', 3: 'few', 10: 'few', 11: 'many',\n#  19: 'many', 20: 'other', 102: 'other', 103: 'few', 111: 'many'}"
+    }
+   ],
+   "how_far": "용어집·문체 지침이 있으면 그걸 따르고, 없으면 만드는 데 의견을 냅니다 {추론}. 개발자 쪽에서 맡을 수 있는 최소선은 **번역문이 화면·코드에서 깨지지 않게** 보는 것 — 복수형 칸, 자리 표시자, 특수 글자 인코딩입니다 {추론}.",
+   "refs": [
+    15,
+    21,
+    28
+   ],
+   "study": [
+    "cldr-plural",
+    "uax15",
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help produce clear, natural audio data that accurately captures linguistic and prosodic details such as intonation, rhythm, and accent",
+   "short": "직접 몰타어로 또렷하게 녹음해, 억양·리듬·말투까지 살아 있는 음성 학습 데이터를 만드는 일.",
+   "why": "음성 합성(TTS)이 '사람처럼' 들리려면 낱말뿐 아니라 **운율(prosody — 억양·리듬·강세)** 까지 배워야 합니다. 회사는 Grok Voice 가 사투리·발음의 미묘함을 잡고, 사람 평가자가 발음·억양·운율에서 더 낫다고 골랐다고 발표했습니다.[8] 2026년 4월 나온 음성 합성 API 는 웃음·속삭임·강조·멈춤 같은 표시를 글 속에 넣어 말투를 바꾸게 합니다 — 그런 표시가 실제 소리와 맞으려면 정답 녹음이 있어야 합니다.[9] {추론}",
+   "actually": {
+    "items": [
+     "**대본 읽기** — 정해진 문장을 여러 말투(평서·질문·놀람)로 녹음한다. 몰타 대학 말뭉치도 짧은 문장을 실험실에서 읽게 해 모았다.[14]",
+     "**자연 대화 녹음** — 대본 없이 주제만 받고 말한다. 공개 몰타어 말뭉치에서도 읽은 말과 즉흥 말을 따로 나눈다.[13]",
+     "**운율 표시** — 어디서 올리고 내렸는지, 어디서 끊었는지를 적는다. 영어에서는 ToBI(높낮이 꼬리표 + 끊김 세기 숫자) 같은 체계가 쓰인다.[17]",
+     "**다시 녹음** — 잡음·입소리·끊김이 있으면 다시 한다 {추론}."
+    ]
+   },
+   "how_far": "녹음 규격(표본율·마이크 거리·조용한 방)은 회사가 정합니다 {추론}. 튜터가 지킬 최소선은 같은 문장을 여러 번 읽어도 **일정한 품질**로 내는 것입니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    13,
+    14,
+    17
+   ],
+   "study": [
+    "tobi",
+    "praat",
+    "elevenlabs-lecture"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with technical staff to refine annotation guidelines and tools for handling accents, background noise, speech variation, and multilingual audio",
+   "short": "사투리·잡음·영어 섞인 말을 어떻게 적을지, 엔지니어와 함께 지침과 도구를 고쳐 나가는 일.",
+   "why": "같은 조직의 Human Data 엔지니어 공고는 주석 작업 흐름과 라벨링 화면을 설계하고, 튜터 팀과 엔지니어 사이를 잇는다고 적었습니다.[3] 지침에 빈틈이 있으면 튜터마다 다르게 적고, 그 차이가 그대로 모델의 혼란이 됩니다 {추론}. 몰타는 영어도 공용어라 한 문장 안에 영어 낱말이 섞이는 일이 흔해, '이 낱말을 어느 언어로 적나' 같은 규칙이 특히 필요합니다.[29] {추론}",
+   "actually": {
+    "items": [
+     "**애매한 사례 모으기** — '이 영어 낱말은 몰타어 철자로 적나, 영어 그대로 적나', '웃음은 어떤 표시로'처럼 판정이 갈린 클립을 모아 올린다 {추론}.",
+     "**말더듬·고쳐 말하기 표시 규칙** — 미국 LDC 의 주석 규격은 '음·어' 같은 채움말과, 말하다 고친 앞부분(지울 수 있는 구간)을 따로 표시하게 했다.[18]",
+     "**도구 개선 요청** — 단축키·파형 확대·특수 글자 입력처럼 시간이 새는 곳을 엔지니어에게 알린다 {추론}.",
+     "**일치도 재기** — 두 사람이 같은 클립을 따로 적어 얼마나 같았나 본다. 다른 회사 공개 연구에서는 주석자끼리 약 73% 일치했다.[28]"
+    ]
+   },
+   "how_far": "지침을 최종 결정하는 쪽은 관리자·엔지니어이고, 튜터는 **몰타어 원어민으로서 근거 있는 사례와 제안**을 내면 됩니다.[3][5] {추론}",
+   "refs": [
+    3,
+    5,
+    18,
+    28,
+    29
+   ],
+   "study": [
+    "ldc-mde",
+    "masri"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+   "short": "SpaceXSI 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "튜터 일은 모델 학습 계획에 따라 필요한 언어·분야가 수시로 바뀝니다 {추론}. 실제로 xAI 는 2025년 9월 범용 튜터 500명 이상을 하룻밤 이메일로 줄이고 전문 분야 튜터를 늘린다고 했습니다.[11]",
+   "how_far": "6개월 계획을 세우되, 중간에 끝날 수 있다는 전제로 생활비와 다음 일을 준비해 두는 편이 안전합니다 {추론}.",
+   "refs": [
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+   "short": "기간은 6개월. 회사 필요에 따라 연장되거나 정규직으로 바뀔 수도 있다.",
+   "why": "같은 회차의 다른 AI 튜터 공고(인문학 등)도 똑같이 6개월 임시직입니다.[26] 정규직 전환 조건은 공고에 적혀 있지 않습니다.[1]",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+   "short": "원격 근무 — 미국·영국·캐나다·호주에 사는 사람만. 미국 중 와이오밍·일리노이는 안 된다.",
+   "why": "몰타 본토가 근무 국가 목록에 없다는 점이 눈에 띕니다 — 이 네 나라에 사는 몰타어 화자를 찾는 공고입니다.[1] 원티드에도 같은 공고가 올라왔지만 근무 조건은 원문과 같습니다.[2] 한국 거주자는 지원 대상이 아닙니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in Maltese at CEFR C1 level or higher",
+   "short": "몰타어 실력이 유럽 언어 기준(CEFR) C1 이상 — 복잡한 글·말을 막힘없이 쓰는 수준.",
+   "why": "CEFR 은 A1~C2 여섯 단계이고, C1 은 길고 어려운 글을 이해하고 함축된 뜻을 알아채며, 표현을 찾느라 머뭇거리지 않고 유창하게 말하는 단계입니다.[12] 판정·번역·녹음 대상이 몰타어이므로 가장 중요한 조건입니다.",
+   "how_far": "어떤 증빙(시험 점수·학력·경력)을 받는지는 공고에 없습니다.[1] 몰타어는 몰타의 국어이고 EU 공용어 가운데 하나입니다.[29]",
+   "refs": [
+    1,
+    12,
+    29
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "English proficiency at CEFR B2 level or higher",
+   "short": "영어는 CEFR B2 이상 — 지침을 읽고 엔지니어와 일 얘기를 할 수 있는 수준.",
+   "why": "원문이 영어(UI 문구·프롬프트)이고, 지침과 동료가 영어입니다.[1] B2 는 전문 분야의 기술적 논의를 포함해 복잡한 글의 요지를 이해하고, 원어민과 큰 부담 없이 대화하는 단계입니다.[12]",
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+   "short": "전일·시간제 모두 가능하지만 전일을 더 원하고, 전일이면 내가 사는 곳의 업무 시간에 일한다.",
+   "why": "엔지니어와 지침을 함께 고치는 업무가 있어 같은 시간대에 붙어 있는 사람이 유리합니다 {추론}. 시간제라면 시급 × 일한 시간만 받으므로 아래 연 환산 금액보다 훨씬 적습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 자격이 있어야 한다.",
+   "why": "6개월 임시직에 비자 절차를 밟지 않는다는 뜻입니다 {추론}. 근무 가능 국가는 미국·영국·캐나다·호주입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site",
+   "short": "필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "원격 근무이지만 교육·녹음 등으로 사무실에 올 일이 있을 수 있다는 뜻으로 보입니다 {추론}. 어느 사무실인지, 얼마나 자주인지는 공고에 없습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "ITAR 는 미국의 군사 관련 기술 수출 규정이고, 규정상 '미국인'이 아닌 사람에게 통제 기술을 보여 주는 것도 수출로 봅니다.[22] SpaceX 공고 전체에 같은 문단이 붙고, 이 튜터 공고에도 그대로 붙었습니다.[1][26] 영국·캐나다·호주 거주자는 이 조건을 어떻게 맞추는지 공고에 따로 적혀 있지 않습니다 {추론}.",
+   "refs": [
+    1,
+    22,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력과 자격으로만 뽑는다는 미국 법정 문구.",
+   "why": "미국 고용평등위원회(EEOC)가 금지하는 차별 사유를 회사가 지킨다는 선언입니다.[23] 지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나, 면접에 편의가 필요하면 회사 담당 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약하는 회사는 장애인·참전 군인 적극 고용 계획을 두어야 합니다.[24] 면접에서 듣기·말하기 편의가 필요하면 이 창구로 요청합니다.[1]",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Native proficiency in Maltese",
+   "short": "몰타어 원어민이면 더 좋다 — 자연스러움·억양 판정은 원어민 귀가 가장 정확해서.",
+   "why": "녹음 업무가 '억양·리듬·말투'를 담는 것이고[1], 번역 업무가 '자연스러운 표현·문화적 맞춤'을 요구합니다.[1] 배운 사람은 문법은 맞아도 원어민이 실제로 쓰지 않는 말투를 고르기 쉽습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "English proficiency at CEFR C1 level or higher",
+   "short": "영어도 C1 이상이면 더 좋다 — 영어 원문의 뉘앙스까지 옮길 수 있어서.",
+   "why": "자격요건은 B2 이지만, 영어 UI 문구의 말장난·관용 표현을 몰타어로 살리려면 원문을 더 깊이 읽어야 합니다 {추론}. C1 은 함축된 뜻까지 알아채는 단계입니다.[12]",
+   "refs": [
+    12
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in one or more of the following areas:",
+   "short": "아래 네 가지 경험 중 하나 이상이 있으면 더 좋다.",
+   "why": "아래 네 줄은 주요업무 네 줄(주석·번역·녹음·지침)과 하나씩 짝을 이룹니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced transcription or audio annotation, with strong attention to accents, prosody, disfluencies, and variable recording quality",
+   "short": "사투리·운율·말더듬·나쁜 녹음까지 신경 쓴 전문 받아쓰기·음성 주석 경험.",
+   "why": "깨끗한 낭독은 기계도 잘 받아씁니다 — 영어 낭독은 오류율 약 2% 수준이지만 대화체는 훨씬 높습니다.[19] 그래서 사람의 정답이 가장 필요한 곳이 **어려운 클립**입니다 {추론}. xAI 의 받아쓰기 API 도 통화·회의·팟캐스트 같은 실제 환경으로 평가한다고 밝혔습니다.[9]",
+   "actually": {
+    "items": [
+     "**말더듬(disfluency)** — '음', '어' 같은 채움말과, 말하다 멈추고 고친 부분을 규칙대로 표시한다.[18]",
+     "**운율** — 높낮이·끊김을 꼬리표로 적는 체계(ToBI)가 있다.[17]",
+     "**나쁜 녹음** — 잡음·겹친 말·끊긴 구간을 '알아들을 수 없음'으로 표시하고 추측해 채우지 않는다 {추론}.",
+     "**채점 기준 이해** — 내 전사가 모델 채점(WER)의 정답이 된다 — 철자 하나가 점수를 바꾼다(주요업무 첫 줄 예시).[19]"
+    ]
+   },
+   "refs": [
+    9,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "ldc-mde",
+    "tobi",
+    "slp3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Translation or localization work (especially UI, product copy, or conversational text) between English and Maltese",
+   "short": "영어↔몰타어 번역·현지화 경험, 특히 앱 화면 문구·제품 문구·대화체.",
+   "why": "주요업무 둘째 줄(UI 문구·프롬프트·답 번역)을 바로 할 수 있는 사람입니다.[1] 대화체를 따로 적은 것은 음성 비서의 답이 글보다 말에 가까워야 하기 때문으로 보입니다 {추론}.",
+   "how_far": "앱 문구 번역 경험이 있다면 복수형·자리 표시자를 다뤄 봤는지가 차이를 만듭니다(주요업무 둘째 줄 예시).[15] {추론}",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "cldr-plural"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Voice recording, voice acting, podcasting, or related audio production that demonstrates clear delivery and attention to sound quality",
+   "short": "성우·팟캐스트·녹음 경험 — 또렷하게 말하고 소리 품질을 챙길 줄 아는지.",
+   "why": "주요업무 셋째 줄(음성 데이터 만들기)과 짝입니다.[1] 음성 합성 회사들은 문맥에 맞는 '연기'를 학습시키기 위해 감정 표시가 달린 녹음 데이터를 따로 만든다고 말합니다(ElevenLabs 강연, 우리 강의 노트).",
+   "refs": [
+    1
+   ],
+   "study": [
+    "elevenlabs-lecture",
+    "praat"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in linguistics, phonetics, speech sciences, or hands-on work with speech/audio datasets and AI training data",
+   "short": "언어학·음성학 전공, 또는 음성 데이터셋·AI 학습 데이터를 직접 다뤄 본 경험.",
+   "why": "개발자에게 가장 가까운 문이 이 줄입니다 — '음성 데이터셋을 직접 다뤄 본 경험'은 코딩으로 증명할 수 있습니다 {추론}. 같은 팀 음성 모델 엔지니어 공고는 오디오 데이터 파이프라인과 정확도·음질·지연을 재는 자동 평가 시스템을 만든다고 적었습니다.[6] 튜터가 그 데이터의 모양을 알면 엔지니어와 말이 통합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**공개 몰타어 말뭉치 다뤄 보기** — 몰타 대학 MASRI 말뭉치(비상업 연구용)로 전사 규칙을 본다.[13][14]",
+     "**다국어 평가 세트** — Google 의 FLEURS 는 102개 언어에 같은 문장을 읽힌 평가 세트이고 몰타어도 들어 있다.[20]",
+     "**지표 계산** — WER·CER 을 직접 계산해 보고, 정규화 전후 차이를 본다(주요업무 첫 줄 예시).[16][19]",
+     "**음성학 도구** — Praat 로 음높이 곡선을 그려 억양을 눈으로 본다 {추론}."
+    ]
+   },
+   "refs": [
+    6,
+    13,
+    14,
+    16,
+    19,
+    20
+   ],
+   "study": [
+    "masri",
+    "fleurs",
+    "hf-audio",
+    "slp3",
+    "praat"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "몰타어가 모국어이고 미국·영국·캐나다·호주에서 이미 일할 자격이 있는 사람[1]",
+   "번역·자막·성우·팟캐스트처럼 말과 소리를 다뤄 본 사람[1]",
+   "같은 규칙을 수백 개 클립에 똑같이 적용하는 꼼꼼함이 있는 사람[5]",
+   "음성 AI 가 어떻게 만들어지는지 안에서 보고 싶은 사람 — 데이터를 코드로 다룰 줄 알면 Human Data·Voice 엔지니어 쪽으로 옮길 발판이 될 수 있다[3][6] {추론}"
+  ],
+  "hard": [
+   "6개월 임시직이고 '짧은 예고로 바뀔 수 있다' — 2025년에 실제로 하룻밤 감원이 있었다[1][11]",
+   "몰타어 C1 이상이 필수 — 한국 개발자 대부분에게는 문이 닫혀 있다[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "시급이 같은 회차 다른 분야 튜터보다 낮다($35~$45 대 글쓰기 $35~$75)[1][27]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이 클립에서 화자가 영어 낱말을 섞어 말했습니다. 몰타어 철자로 적겠어요, 영어로 적겠어요? 기준은?",
+   "a": "영어 섞인 말과 지침 다듬기 업무.[1][29]"
+  },
+  {
+   "q": "'3 days', '11 days', '20 days' 를 몰타어 앱 문구로 옮겨 보세요. 왜 꼴이 다른가요?",
+   "a": "UI 문구 현지화와 몰타어 복수형 규칙.[1][15]"
+  },
+  {
+   "q": "잡음 때문에 한 낱말이 반쯤 안 들립니다. 어떻게 적겠어요?",
+   "a": "나쁜 녹음 품질을 다루는 우대 줄 — 추측으로 채우지 않는 원칙.[1][18]"
+  },
+  {
+   "q": "같은 문장을 질문·놀람·평서 세 말투로 읽어 보세요.",
+   "a": "억양·리듬을 담은 음성 데이터 만들기 업무.[1][17]"
+  },
+  {
+   "q": "두 Grok 음성 중 어느 쪽이 더 몰타 사람처럼 들리나요? 이유를 발음·억양으로 말해 보세요.",
+   "a": "모델 음성 판정 — 회사가 발음·억양·운율로 사람 비교를 했다.[8]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Maltese - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946178002",
+   "kind": "posting",
+   "date": "2026-11 수집",
+   "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $35~$45·복리후생). 2026-12-10 공개 API 에서는 내려가 있었다"
+  },
+  {
+   "n": 2,
+   "title": "원티드 · AI Tutor, Maltese - Temporary (엑스에이아이)",
+   "url": "https://www.wanted.co.kr/wd/398271",
+   "kind": "posting",
+   "date": "2026-11-13 게시",
+   "note": "같은 공고의 원티드 게재본 — 미국 거주자 시급 $35~$45, 해외 거주자는 채용 과정에서 안내, 건강보험·401(k)·유급 병가"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Human Data Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946162002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "주석 작업 흐름·라벨링 화면 설계, 튜터 팀과 엔지니어 사이 연결 · 기본급 $144,000~$220,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Human Data Manager",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946164002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "모델 팀 요구를 데이터 프로젝트로, 튜터링/Human Data 팀과 연결"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Manager, Human Data Operations",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967738002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "AI 튜터 관리, 주석 지침·품질 검수, 반려율(send-back rate) 등 KPI"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Model Engineer, Voice",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946307002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "Grok Voice 모델 팀 — 실제·합성 오디오 수집·처리·주석 파이프라인, JAX·PyTorch 학습(SFT·RL), 정확도·음질·지연 자동 평가 · 기본급 $160,000~$250,000. 2026-12-10 공개 API 로 확인"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Sr. Model Engineer, Voice",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946309002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 일의 선임 자리, 대규모 음성 제품 경력 2년 이상 · 기본급 $220,000~$357,000"
+  },
+  {
+   "n": 8,
+   "title": "xAI · Grok Voice Agent API",
+   "url": "https://x.ai/news/grok-voice-agent-api",
+   "kind": "company",
+   "date": "2025-12-17",
+   "note": "수십 개 언어를 원어민 수준으로, 사용자 언어로 자동 응답·대화 중 전환, 사투리·발음의 미묘함, 언어별 사람 블라인드 비교(발음·억양·운율), Big Bench Audio"
+  },
+  {
+   "n": 9,
+   "title": "xAI · Grok Speech to Text and Text to Speech APIs",
+   "url": "https://x.ai/news/grok-stt-and-tts-apis",
+   "kind": "company",
+   "date": "2026-04-17",
+   "note": "받아쓰기 25개 이상 언어, 단어별 시각·화자 구분, 통화·회의·팟캐스트 환경 평가 / 음성 합성의 웃음·속삭임·강조·멈춤 표시"
+  },
+  {
+   "n": 10,
+   "title": "xAI 개발 문서 · Voice",
+   "url": "https://docs.x.ai/developers/model-capabilities/audio/voice",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "받아쓰기 38개 이상 언어, 단어별 시각·다채널·화자 구분. 언어 목록은 싣지 않았고 몰타어 언급도 없었다"
+  },
+  {
+   "n": 11,
+   "title": "Engadget · xAI reportedly laid off at least 500 AI tutors working on Grok",
+   "url": "https://www.engadget.com/ai/xai-reportedly-laid-off-at-least-500-ai-tutors-working-on-grok-130059624.html",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 이메일 통보, 전문 튜터 10배 확대 발표"
+  },
+  {
+   "n": 12,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference",
+   "note": "A1~C2 여섯 단계 정의"
+  },
+  {
+   "n": 13,
+   "title": "University of Malta · MASRI — Maltese Automatic Speech Recognition",
+   "url": "https://www.um.edu.mt/projects/masri/",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "몰타 대학 언어학·언어기술 연구소. 말뭉치 9종(낭독·즉흥·합성, 사람 목소리 합 약 43시간 + 합성 약 99시간), 비상업 공개, 소문자·문장부호 없는 전사 규칙, Common Voice 로 수집"
+  },
+  {
+   "n": 14,
+   "title": "Mena et al. · MASRI-HEADSET: A Maltese Corpus for Speech Recognition (LREC 2020)",
+   "url": "https://arxiv.org/abs/2008.05760",
+   "kind": "reference",
+   "date": "2020",
+   "note": "몰타어 첫 음성 인식용 말뭉치 — 약 8시간, 섬 곳곳에서 모은 화자가 짧은 문장을 실험실에서 읽음"
+  },
+  {
+   "n": 15,
+   "title": "Unicode CLDR · Language Plural Rules (몰타어 mt)",
+   "url": "https://www.unicode.org/cldr/charts/46.1/supplemental/language_plural_rules.html",
+   "kind": "reference",
+   "date": "CLDR 49 데이터로 확인 2026-12-10",
+   "note": "one(n=1)·two(n=2)·few(n=0 또는 n%100=3..10)·many(n%100=11..19)·other"
+  },
+  {
+   "n": 16,
+   "title": "Unicode Standard Annex #15 · Unicode Normalization Forms",
+   "url": "https://unicode.org/reports/tr15/",
+   "kind": "reference",
+   "note": "NFC·NFD — 같은 글자의 합친 꼴·쪼갠 꼴"
+  },
+  {
+   "n": 17,
+   "title": "Ohio State University · ToBI (Tones and Break Indices)",
+   "url": "https://www.ling.ohio-state.edu/research/phonetics/E_ToBI/",
+   "kind": "reference",
+   "note": "억양·끊김 표시 체계 — 높낮이 꼬리표(H*·L%)와 끊김 세기 숫자, 다른 언어판으로 넓혀짐"
+  },
+  {
+   "n": 18,
+   "title": "LDC · RT-03 MDE Training Data Text and Annotations (LDC2004T12)",
+   "url": "https://catalog.ldc.upenn.edu/LDC2004T12",
+   "kind": "reference",
+   "note": "구조 메타데이터 주석(SimpleMDE) — 채움말·담화 표지·편집어, 고쳐 말하기의 지울 수 있는 구간·중단점 표시"
+  },
+  {
+   "n": 19,
+   "title": "Jurafsky & Martin · Speech and Language Processing (3판 초안) — 음성 인식 장",
+   "url": "https://web.stanford.edu/~jurafsky/slp3/",
+   "kind": "reference",
+   "date": "2026 초안",
+   "note": "WER 정의, 영어 낭독 약 2% 대 대화체는 더 높은 오류율"
+  },
+  {
+   "n": 20,
+   "title": "Conneau et al. · FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech",
+   "url": "https://arxiv.org/abs/2205.12446",
+   "kind": "reference",
+   "date": "2022-05",
+   "note": "다른 회사(Google)의 102개 언어 음성 평가 세트 — 몰타어(mt_mt) 포함"
+  },
+  {
+   "n": 21,
+   "title": "BLS Occupational Outlook Handbook · Interpreters and Translators",
+   "url": "https://www.bls.gov/ooh/media-and-communication/interpreters-and-translators.htm",
+   "kind": "reference",
+   "date": "2025-05 임금 기준",
+   "note": "미국 노동통계국 — 통번역사 중위 임금 연 $60,170(시간당 $28.93), 현지화 담당자의 일"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 25,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "2026-12-10 공개 API 로 확인 — 같은 근무 조건(6개월·원격 4개국)·ITAR 문단·복리후생"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX 채용 · AI Tutor, Writing - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946337002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "같은 회차 글쓰기 튜터 — 시급 $35~$75"
+  },
+  {
+   "n": 28,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "다른 회사(OpenAI) 공개 연구 — 사람이 쓴 본보기 답 → SFT, 답 순위 → 보상 모델 → RLHF, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 29,
+   "title": "Wikipedia · Maltese language",
+   "url": "https://en.wikipedia.org/wiki/Maltese_language",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "몰타의 국어이자 EU 공용어, 라틴 문자(ċ·ġ·għ·ħ·ż), 영어와 함께 몰타 공용어"
+  }
+ ],
+ "caveat": "이 공고는 2026-11 에 수집한 원문으로 썼고, 2026-12-10 공개 API 에서는 내려가 있었다(원티드 게재본은 같은 내용). SpaceXSI 의 주석 화면·지침·녹음 규격은 공개되지 않아, 같은 회사 Human Data·Voice 모델 공고와 xAI 의 음성 발표, 다른 곳의 공개 자료(몰타 대학 MASRI 말뭉치·LDC 주석 규격·ToBI·CLDR)로 '보통 이런 일'을 보였다. xAI 의 공개 언어 목록은 싣지 않았고 몰타어 언급도 없었다 — 이 공고가 그 언어를 새로 붙이려는 것인지는 공개된 바 없다. 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 연 환산·원화 막대(1달러 1,375원)는 우리가 계산한 값이다. 예시 문장은 가상이다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "grok-voice",
+   "title": "Grok Voice Agent API",
+   "by": "xAI · 2025-12",
+   "kind": "doc",
+   "url": "https://x.ai/news/grok-voice-agent-api",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 Grok Voice 를 무엇으로 평가하는지(언어별 사람 비교·발음·억양·운율) 직접 쓴 글. 이 자리의 판정·녹음이 어디에 쓰이는지 감을 준다."
+  },
+  {
+   "id": "praat",
+   "title": "Praat: doing phonetics by computer",
+   "by": "Paul Boersma · David Weenink (암스테르담 대학)",
+   "kind": "doc",
+   "url": "https://www.fon.hum.uva.nl/praat/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "음성학자들이 쓰는 무료 음성 분석기. 파형·음높이 곡선을 보며 구간을 나누고 꼬리표를 다는 연습을 할 수 있다 — 주석·운율 업무의 손 연습용."
+  },
+  {
+   "id": "tobi",
+   "title": "ToBI (Tones and Break Indices) 안내",
+   "by": "Ohio State University",
+   "kind": "doc",
+   "url": "https://www.ling.ohio-state.edu/research/phonetics/E_ToBI/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "억양을 꼬리표로 적는 대표 체계. 녹음·주석 업무의 '억양·리듬'을 말로가 아니라 표시로 다루는 법을 배운다."
+  },
+  {
+   "id": "ldc-mde",
+   "title": "RT-03 MDE Training Data Text and Annotations (SimpleMDE)",
+   "by": "Linguistic Data Consortium",
+   "kind": "doc",
+   "url": "https://catalog.ldc.upenn.edu/LDC2004T12",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "채움말·고쳐 말하기를 어떻게 표시하는지 정한 공개 주석 규격의 설명. '말더듬' 우대 줄과 지침 다듬기 업무의 본보기."
+  },
+  {
+   "id": "masri",
+   "title": "MASRI — Maltese Automatic Speech Recognition",
+   "by": "University of Malta",
+   "kind": "doc",
+   "url": "https://www.um.edu.mt/projects/masri/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공개 몰타어 음성 말뭉치와 전사 규칙. 몰타어 음성 데이터가 실제로 어떻게 생겼는지 볼 수 있는 거의 유일한 공개 자료(비상업 용도)."
+  },
+  {
+   "id": "fleurs",
+   "title": "FLEURS (google/fleurs)",
+   "by": "Google · Hugging Face 데이터셋",
+   "kind": "doc",
+   "url": "https://huggingface.co/datasets/google/fleurs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "102개 언어 음성 평가 세트 — 몰타어(mt_mt) 칸을 받아 WER 을 직접 재 볼 수 있다. '음성 데이터셋을 다뤄 본 경험' 우대 줄을 코드로 채운다."
+  },
+  {
+   "id": "hf-audio",
+   "title": "Hugging Face Audio Course",
+   "by": "Hugging Face",
+   "kind": "course",
+   "url": "https://huggingface.co/learn/audio-course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "오디오 데이터 불러오기·받아쓰기·음성 합성 모델을 무료로 차례대로. 튜터 일에서 음성 데이터 엔지니어 쪽으로 넘어가는 다리."
+  },
+  {
+   "id": "slp3",
+   "title": "Speech and Language Processing (3판 초안)",
+   "by": "Dan Jurafsky · James H. Martin",
+   "kind": "book",
+   "url": "https://web.stanford.edu/~jurafsky/slp3/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "음성 인식·음성 합성 장에서 WER 이 어떻게 정의되고 왜 대화체가 어려운지. 내 전사가 모델 채점의 정답이 되는 이유를 이해한다."
+  },
+  {
+   "id": "cldr-plural",
+   "title": "CLDR Language Plural Rules",
+   "by": "Unicode CLDR",
+   "kind": "doc",
+   "url": "https://www.unicode.org/cldr/charts/46.1/supplemental/language_plural_rules.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "언어별 복수형 규칙표. 앱 문구 현지화에서 몰타어 다섯 칸을 왜 다 채워야 하는지 확인한다."
+  },
+  {
+   "id": "uax15",
+   "title": "UAX #15 Unicode Normalization Forms",
+   "by": "Unicode Consortium",
+   "kind": "doc",
+   "url": "https://unicode.org/reports/tr15/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "같은 글자가 왜 다르게 저장되는지(NFC/NFD). 특수 글자가 많은 언어의 전사·번역 데이터를 비교·채점할 때 필수."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격요건의 C1·B2 가 어떤 수준인지 원문 정의로 확인한다."
+  },
+  {
+   "id": "elevenlabs-lecture",
+   "title": "Stanford CS153 — ElevenLabs 의 음성 시스템 이야기 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/vfF011ko89o",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "음성 회사가 감정 표시 데이터를 따로 만들고, 받아쓰기→번역→음성 합성 단계 품질이 곱해진다는 이야기. 녹음·번역 업무가 모델 품질의 어디에 걸리는지 한국어로 본다."
+  },
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang et al. · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "사람이 쓴 본보기 답과 판정이 어떻게 모델 학습으로 들어가는지의 원전. 번역·판정 업무가 학습의 어디에 쓰이는지 본다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 일이 Grok Voice 의 어디에 들어가나",
+   "time": "1주",
+   "goal": "받아쓰기·판정·번역·녹음 데이터가 음성 모델의 학습·평가 어디로 가는지 그림 한 장으로 설명할 수 있다.",
+   "task": "Grok Voice 발표와 ElevenLabs 강의 노트를 읽고 '사람 데이터 → 학습(SFT·RL) → 평가(WER·사람 비교)' 흐름도를 그린다.",
+   "resources": [
+    "grok-voice",
+    "elevenlabs-lecture",
+    "instructgpt"
+   ]
+  },
+  {
+   "title": "몰타어 음성 데이터 손으로 만져 보기",
+   "time": "2주",
+   "goal": "공개 몰타어 음성 몇 개를 직접 받아쓰고 구간을 나누고, 정답과 견줘 WER·CER 을 계산할 수 있다.",
+   "task": "FLEURS 의 mt_mt 에서 클립 20개를 골라 Praat 로 직접 받아쓰고 구간을 나눈 뒤, 제공된 정답과 내 전사의 WER·CER 을 위 코드로 재 본다. NFC 정규화 전후 점수 차이를 표로 남긴다.",
+   "resources": [
+    "fleurs",
+    "praat",
+    "uax15",
+    "masri"
+   ]
+  },
+  {
+   "title": "주석 지침 한 장 써 보기",
+   "time": "1~2주",
+   "goal": "채움말·고쳐 말하기·영어 섞기·잡음을 어떻게 적을지 규칙을 쓰고, 친구와 따로 적어 일치도를 잴 수 있다.",
+   "task": "LDC 규격과 MASRI 전사 규칙을 참고해 몰타어용 한 쪽 지침을 쓰고, 녹음 10개를 두 사람이 따로 전사해 서로 다른 곳을 모아 규칙을 고친다.",
+   "resources": [
+    "ldc-mde",
+    "masri",
+    "tobi"
+   ]
+  },
+  {
+   "title": "현지화와 음성 데이터 엔지니어링으로 넓히기",
+   "time": "계속",
+   "goal": "앱 문구 파일을 몰타어로 깨짐 없이 옮기고, 오디오 데이터셋을 불러와 평가하는 작은 파이프라인을 만들 수 있다.",
+   "task": "가상 앱 문구 30줄을 몰타어로 옮기며 복수형 다섯 칸을 채우고, Hugging Face Audio Course 를 따라 공개 받아쓰기 모델로 몰타어 클립의 WER 을 재는 스크립트를 만든다.",
+   "resources": [
+    "cldr-plural",
+    "hf-audio",
+    "slp3"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$35~$45**(기본급, 미국 거주자) — 전일(주 40시간) 연 환산 약 **$72,800~$93,600**. 같은 회차 글쓰기 튜터($35~$75)보다 상한이 낮고, 같은 팀 Voice 모델 엔지니어(연 $160,000~)의 절반 아래다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$35/시간 (연 환산 $72,800)",
+    "amount": 10010,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 연 환산은 주 40시간 × 52주로 우리가 계산했고, 막대는 1달러 1,375원으로 바꾼 길이(약 1억 10만원)"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$45/시간 (연 환산 $93,600)",
+    "amount": 12870,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 사람마다 정한다고 적었다 [1]. 원티드 게재본은 미국 밖 거주자의 금액은 채용 과정에서 알려 준다고 했다 [2]. 막대는 같은 방식(약 1억 2,870만원)"
+   },
+   {
+    "label": "같은 회차 글쓰기 AI 튜터",
+    "value": "$35~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 6개월 임시직. 막대는 상한의 연 환산 [27]"
+   },
+   {
+    "label": "같은 팀 Model Engineer, Voice",
+    "value": "연 $160,000~$250,000",
+    "amount": 22000,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "이 데이터를 받아 Grok Voice 를 학습·평가하는 정규직 엔지니어. 막대는 하한 [6]"
+   },
+   {
+    "label": "미국 통번역사 중위 임금",
+    "value": "연 $60,170 (시간당 $28.93)",
+    "amount": 8273,
+    "basis": "미국 노동통계국 · 2025-05",
+    "note": "미국 전체 통번역사의 가운데 값 — 공고 금액과 기준이 다르니 견주기만 한다. 막대는 1달러 1,375원 [21]"
+   }
+  ],
+  "how": "공고 금액은 시급 기본급이고, 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. 같은 회차 튜터 공고 중 언어 튜터의 시급 범위가 가장 낮다 [1][27]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-11 수집) [1]. 원티드 게재본은 건강보험·401(k)·유급 병가만 짧게 적었다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·호주, 미국 와이오밍·일리노이 제외)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [25], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}
