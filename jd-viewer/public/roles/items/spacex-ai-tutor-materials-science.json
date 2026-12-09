@@ -1,0 +1,886 @@
+{
+ "id": "spacex-ai-tutor-materials-science",
+ "company": "SpaceX",
+ "role": "AI 튜터 — 재료과학 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946454002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "재료과학 석·박사가 Grok 의 재료 문제 풀이를 **채점하고, 모범 답을 쓰고, 어려운 문제를 만들어** 학습 데이터로 만드는 6개월 임시직입니다. 공고 본문은 특히 '구조–물성 추론'과 '공정 가정'의 오류를 잡아내는 일이라고 적었습니다.[1]",
+  "env": "원격(미국·영국·캐나다·호주·인도), 회사 자체 주석(annotation) 도구 위에서 일하고 시급 **$45~$75** 입니다.[1] xAI(지금 SpaceXSI)는 Grok 4 를 내며 검증 가능한 학습 데이터를 수학·코딩에서 **훨씬 많은 분야로 넓혔다**고 밝혔습니다.[6]",
+  "oneline": "**개발 직무가 아니다** — 재료·물리·화학 계열 석·박사가 필수다. 개발자에게는 '박사급 과학 문제' 데이터가 어떻게 만들어지는지, 그 데이터를 받는 Human Data 엔지니어가 누구와 일하는지 보여 주는 공고다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Use proprietary software applications to annotate and label data for designated projects",
+   "short": "회사 자체 도구에서 재료과학 질문·답에 표시를 달고 학습 데이터를 만든다.",
+   "why": "공고는 이 자리가 Grok 을 좋게 만들려고 재료과학 데이터에 주석·라벨을 다는 일이라고 적었습니다.[1] 언어 모델의 사후학습은 사람이 쓴 **시연 답(SFT 데이터)** 과 사람이 매긴 **답 비교·순위(선호 데이터)** 로 이뤄지는 것이 공개된 표준 방식입니다.[10]",
+   "actually": {
+    "intro": "xAI 의 도구와 과제 형식은 공개되지 않았습니다. 다른 곳의 공개 연구에서 이런 과제가 보통 쓰입니다.",
+    "items": [
+     "**시연 쓰기** — 문제를 보고 풀이와 답을 직접 쓴다. 모델이 따라 배울 정답지다.[10]",
+     "**비교·순위** — 같은 문제에 나온 풀이 여러 개를 더 나은 순서로 줄 세운다. 이 순위로 보상 모델(점수 매기는 모델)을 학습한다.[10]",
+     "**오류 표시** — 풀이의 어느 단계에서 단위·가정·물성 값이 틀렸는지 표시한다.[1]",
+     "**정답 확인 가능한 문제** — 숫자·선택지처럼 답이 하나로 떨어지는 문제는 기계가 자동 채점할 수 있어 강화학습 보상에 쓰기 좋다.[6]"
+    ]
+   },
+   "how_far": "도구 사용법은 들어가서 배웁니다(공고는 '회사 고유 소프트웨어'라고만 적었다).[1] 지원 전에는 위 과제가 무엇인지 알고, 비슷한 공개 도구(Label Studio 의 답 비교 화면)를 한 번 써 보는 정도면 충분합니다.[11] {추론}",
+   "refs": [
+    1,
+    6,
+    10,
+    11
+   ],
+   "study": [
+    "instructgpt",
+    "hf-rlhf",
+    "label-studio"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support the delivery of high-quality, accurate, and well-curated datasets that meet project standards",
+   "short": "틀린 정답지 하나가 모델에 그대로 배어 들어가니, 데이터를 정확하게 다듬어 넘긴다.",
+   "why": "사람이 쓴 답과 순위가 학습의 정답이 되므로 주석의 정확성·일관성이 곧 데이터 품질입니다. InstructGPT 에서도 주석자끼리의 일치율은 약 73%로, 사람끼리도 늘 같지는 않았습니다.[10] 이 데이터를 받는 같은 회사 Human Data 엔지니어 공고도 '사실 정확성 검증'과 '양보다 질'을 맡는다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**일치도 재기** — 같은 답을 두 사람이 따로 판정하고, 우연히 맞을 몫을 뺀 일치도(Cohen's kappa)를 잰다.[19]",
+     "**정답 검산** — 숫자 답은 단위와 자릿수부터 다시 계산한다(아래 예).",
+     "**선별 시험** — InstructGPT 는 시험 성적으로 주석자를 뽑았다.[10] xAI 도 감원 전에 튜터들에게 시험을 보게 했다고 보도됐다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델이 낸 구리 밀도 검산 — 단위 하나가 백만 배를 만든다",
+     "body": "구리는 면심입방(FCC) 구조라 단위 격자에 원자 4개가 있고, 격자 상수 0.3615 nm 에서 이론 밀도를 계산합니다. 격자 상수를 cm 로 바꿔야 g/cm³ 가 나옵니다 — m 로 바꾸면 같은 값이 g/m³ 단위의 8.94e6 이 됩니다(직접 돌린 출력: 맞는 계산 8.94 g/cm³, 단위 실수 8.94e+06, 모델 답 8.96 → 2% 안이라 통과).",
+     "lang": "python",
+     "code": "N_A = 6.022e23\nn, A, a_nm = 4, 63.55, 0.3615          # 단위 격자 원자 수, g/mol, 격자 상수 nm\na_cm = a_nm * 1e-7\nrho = n * A / (N_A * a_cm**3)\nprint(f\"맞는 계산: {rho:.2f} g/cm^3\")\nwrong = n * A / (N_A * (a_nm * 1e-9)**3)   # nm 를 m 로 바꾸고 cm^3 처럼 씀\nprint(f\"단위 실수: {wrong:.2e} (g/m^3 를 g/cm^3 라 적은 꼴)\")\nmodel_says = 8.96\nprint(\"모델 답 판정:\", \"통과\" if abs(model_says - rho) / rho < 0.02 else \"오류\")\n# 맞는 계산: 8.94 g/cm^3\n# 단위 실수: 8.94e+06 (g/m^3 를 g/cm^3 라 적은 꼴)\n# 모델 답 판정: 통과"
+    }
+   ],
+   "how_far": "품질 기준(허용 오차·형식)은 회사가 정하고 공개되지 않았습니다. 튜터의 최소선은 **지침대로, 같은 사례엔 같은 판정, 숫자는 직접 검산** 입니다. {추론}",
+   "refs": [
+    4,
+    5,
+    10,
+    19
+   ],
+   "study": [
+    "sklearn-kappa",
+    "callister"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with technical teams to develop and train new tasks, contributing to the successful implementation of innovative technologies and initiatives",
+   "short": "'어떤 재료 문제를 어떤 형식으로 모을지' 새 과제를 엔지니어와 같이 만든다.",
+   "why": "같은 회사 인문학 튜터 공고는 이 일을 더 구체적으로 적었습니다 — 기술 직원과 함께 평가 지침·루브릭·예시를 설계해 모델 행동을 시험하고 강화한다.[2] 반대편에서 Human Data 엔지니어는 모델 팀의 요구를 데이터 과제로 바꾸고 튜터 팀과의 연락을 맡습니다.[4]",
+   "actually": {
+    "items": [
+     "**과제 정의** — 예: '상평형도 읽기 문제', '공정 조건 → 미세조직 → 물성 추론 서술형'. 입력·출력 형식과 판정 기준을 정한다 {추론}.",
+     "**문제 유형 고르기** — 재료과학 공개 문제집 MaScQA 는 객관식·짝짓기·숫자 답 문제를 섞어 650문항을 모았다.[9]",
+     "**지침서·예시 쓰기** — 경계 사례에 정답 예를 붙여 다른 튜터가 같은 판정을 내리게 한다.[2]"
+    ]
+   },
+   "how_far": "데이터 형식·학습 방법은 엔지니어 몫, '무엇이 옳은 재료과학 풀이인가'는 튜터 몫입니다. 새 과제를 제안할 때 **그 문제가 어떤 추론 능력을 시험하는지** 를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    2,
+    4,
+    9
+   ],
+   "study": [
+    "mascqa",
+    "gpqa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with technical staff to improve the design, functionality, and efficiency of annotation tools and workflows",
+   "short": "주석 도구를 매일 쓰는 사람으로서 '여기가 느리다·헷갈린다'를 엔지니어에게 돌려준다.",
+   "why": "이 줄이 이 공고에서 **개발자와 맞닿는 자리**입니다. 같은 회사 Human Data 엔지니어 공고는 '주석 작업 흐름·라벨링 화면·관련 도구를 설계하고 개선한다'를 업무로 적었습니다 — 이 튜터가 그 도구의 사용자입니다.[4]",
+   "actually": {
+    "items": [
+     "**나란히 비교 화면** — 문제 하나 + 풀이 A·B, 고르기 버튼. Label Studio 는 이 화면을 설정 몇 줄로 만든다.[11]",
+     "**수식·단위 입력** — 재료 풀이는 수식과 단위가 많아 입력·표시가 판정 속도를 좌우한다 {추론}.",
+     "**그림 보기** — 상평형도·XRD 패턴·현미경 사진 같은 그림 문제라면 확대·좌표 읽기 기능이 필요하다 {추론}."
+    ]
+   },
+   "how_far": "튜터는 코드를 쓰지 않습니다. 개발자 쪽에서 보면 반대로 — 이런 도구를 만드는 자리(Human Data 엔지니어, 연 $144k~$220k)는 과학자 사용자의 작업 흐름을 이해해야 한다는 뜻입니다.[4] {추론}",
+   "refs": [
+    4,
+    11
+   ],
+   "study": [
+    "label-studio"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Advance materials science research by guiding AI models in solving complex scientific problems and supporting scientific discovery and practical applications",
+   "short": "모델이 어려운 재료 문제를 풀게 이끌어, 연구와 실제 응용에 쓸 만하게 만든다.",
+   "why": "회사는 Grok 4 를 발표하며 박사급 과학 문제 시험(GPQA)과 '인류의 마지막 시험(HLE)' 점수를 앞세웠습니다.[6] 두 시험 모두 그 분야 전문가가 직접 쓴 문제입니다 — GPQA 는 박사 과정 이상 전문가가 생물·물리·화학 448문항을 썼고[7], HLE 는 50개국 약 1,000명의 전문가가 썼습니다.[8]",
+   "actually": {
+    "items": [
+     "**문제 풀이 시연** — 결론만이 아니라 어떤 가정을 두고 어떤 식을 썼는지 단계별로.[1]",
+     "**힌트·교정** — 모델 풀이가 막힌 단계에서 무엇을 놓쳤는지 짚는다 {추론}.",
+     "**응용 연결** — 같은 회사는 로켓·위성 쪽 재료 엔지니어(금속·폴리머·박막·전자 재료)를 따로 뽑는다. 모델이 이런 실무 질문을 받게 된다는 뜻이다 {추론}[21]."
+    ]
+   },
+   "how_far": "새 연구 결과를 내는 자리가 아닙니다 — 이미 알려진 지식으로 **모델이 맞게 추론하도록 정답지와 교정을 주는 것** 입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    21
+   ],
+   "study": [
+    "gpqa",
+    "hle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Select and solve problems across various subfields of materials science aligned with your expertise, providing detailed solutions and critically evaluating AI-generated responses",
+   "short": "자기 전공에서 어려운 문제를 골라 풀이를 쓰고, 모델 답을 그 기준으로 따져 본다.",
+   "why": "쉬운 문제는 모델이 이미 맞힙니다. HLE 는 문제를 받기 전에 최신 모델에 풀려 보고 **모델이 맞힌 문제는 버렸습니다**.[8] GPQA 에서도 전문가는 65%를 맞힌 반면, 웹 검색을 30분 넘게 한 비전문가는 34%였습니다 — 정답이 검색으로 안 나오는 문제가 가치 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**문제 만들기** — 교과서 공식 대입이 아니라 구조–물성–공정을 엮어야 풀리는 문제 {추론}.",
+     "**상세 풀이** — 가정·식·단위·숫자를 단계마다 적는다.[1]",
+     "**모델 답 비판** — 공고 본문이 짚은 대로 구조–물성 추론의 오류, 공정 가정의 오류, 근거가 모자란 주장을 표시한다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "구조–물성 추론 하나: 결정립이 작을수록 단단하다(홀-페치 식)",
+     "body": "항복 강도 σy = σ0 + k·d^(−1/2) 입니다(d 는 결정립 지름). 값은 가상의 예입니다. 모델이 '결정립을 키워 강도를 올린다'고 쓰면 방향이 거꾸로이므로 오류로 표시합니다(직접 돌린 출력: 100 µm 37 MPa, 25 µm 49 MPa, 4 µm 85 MPa).",
+     "lang": "python",
+     "code": "sigma0, k = 25.0, 0.12   # MPa, MPa*m^0.5 (가상의 값)\nfor d_um in [100, 25, 4]:\n    d = d_um * 1e-6\n    print(f\"결정립 {d_um:>3} um -> 항복 강도 {sigma0 + k / d**0.5:.0f} MPa\")\n# 결정립 100 um -> 항복 강도 37 MPa\n# 결정립  25 um -> 항복 강도 49 MPa\n# 결정립   4 um -> 항복 강도 85 MPa"
+    }
+   ],
+   "how_far": "자기 전공 안에서 **같은 분야 연구자가 읽어도 고칠 데가 없는 풀이** 가 최소선입니다. 재료 지식은 이미 있는 사람을 뽑으므로, 들어가서 배우는 것은 '문제를 채점 가능한 형태로 쓰는 법'입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ],
+   "study": [
+    "callister",
+    "gpqa",
+    "hle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Interpret, analyze, and execute tasks accurately in accordance with established guidelines and project requirements",
+   "short": "정해진 작업 지침대로 정확히 — 지침이 바뀌면 바뀐 대로 따라 하는 일.",
+   "why": "모델이 나아지면 약점도 바뀌어 과제와 지침이 계속 고쳐집니다 {추론}. xAI 는 2025년 9월 주석 팀 약 1,500명 중 500명을 줄이고 전문 분야 튜터를 10배로 늘리겠다며 방향을 바꿨다고 보도됐습니다 — 조직 자체도 빨리 바뀝니다.[5]",
+   "how_far": "지침과 자기 판단이 부딪히면, 혼자 판단을 바꾸지 말고 **그 사례를 표시해 지침을 고치자고 올리는 것** 이 데이터 일관성을 지키는 길입니다. {추론}",
+   "refs": [
+    5
+   ],
+   "study": [
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+   "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고로 바뀔 수 있다'는 문구는 실제로 2025년 9월 감원이 있었다는 보도와 함께 읽어야 합니다.[5]",
+   "how_far": "정규직 전환을 기대하고 경력을 옮기기보다, 연구·강의와 병행하거나 6개월 계약으로 계획하는 편이 안전합니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+   "short": "기간은 6개월. 연장이나 정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 시기에 올라온 인문·의학 AI 튜터 공고도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][3]",
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, Australia, and India); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+   "short": "원격 근무, 미국·영국·캐나다·호주·인도에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "인문학 튜터 공고의 근무 국가에는 인도가 없습니다 — 재료과학·의학 튜터는 인도를 더했습니다.[1][2][3] 두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Master’s degree or Ph.D. in materials science, physics, chemistry, chemical engineering, or scientific discipline",
+   "short": "재료·물리·화학·화공 같은 과학 분야 석사 이상이 필수다.",
+   "why": "모범 풀이와 '틀린 추론' 판정은 그 분야를 훈련받은 사람만 책임질 수 있습니다. 공개 시험들도 같은 기준을 씁니다 — GPQA 문제는 박사 학위가 있거나 박사 과정인 사람이 썼습니다.[7]",
+   "how_far": "학위가 없으면 이 자리는 길이 없습니다 — 개발자라면 같은 회사 Human Data 엔지니어(학사 또는 소프트웨어 경력 4년) 쪽이 맞는 문입니다.[4] 같은 회차 인문학 튜터는 학사가 최소인데 과학 튜터는 석사부터입니다.[1][2]",
+   "refs": [
+    1,
+    2,
+    4,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "English proficiency at CEFR C1 level or higher",
+   "short": "영어는 CEFR C1 이상 — 길고 어려운 글의 숨은 뜻까지 읽고, 정확하게 쓰는 수준.",
+   "why": "풀이와 비평을 영어로 씁니다. CEFR(유럽 언어 공통 기준)의 C1 은 길고 까다로운 글을 이해하고 함축된 뜻을 알아채며, 복잡한 주제를 구조 있게 쓰는 단계입니다.[12]",
+   "how_far": "공고는 증빙 방법(시험 점수 등)을 적지 않았습니다.[1] 영어 논문을 막힘없이 읽고, 영어로 풀이를 단계별로 쓸 수 있으면 대체로 맞습니다. {추론}",
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "cefr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 시기의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2]",
+   "how_far": "연구·강의를 계속하며 시간제로 하는 길이 열려 있다는 뜻이기도 합니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 공고도 같습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 같은 회사 Human Data 엔지니어 공고에도 'SpaceXSI 다른 사이트로 출장할 수 있다'가 있어 팀 공통 조건으로 보입니다.[4] {추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR 는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[15]",
+   "how_far": "영국·캐나다·호주·인도 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [
+    2,
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[17] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Specialized expertise in one or more subfields of materials science, including but not limited to energy materials, semiconductors, nanomaterials, metals and alloys, biomaterials, polymers,\nelastomers, ceramics, glasses, or other interdisciplinary materials-related fields",
+   "short": "에너지 소재·반도체·금속·고분자·세라믹 등 한 분야를 깊게 아는 사람 — 그 분야 문제를 맡는다.",
+   "why": "업무 줄이 '자기 전문 분야에 맞춰 문제를 고른다'고 적었습니다.[1] 분야가 넓은 만큼 튜터마다 맡는 칸이 다릅니다 — MaScQA 도 문제를 열역학·원자 구조·기계적 성질 같은 세부 분야로 나눠 모델 성적을 따로 쟀습니다.[9]",
+   "how_far": "모든 분야를 알 필요는 없습니다. 자기 분야의 대표 문제(예: 금속이면 상평형도·열처리, 고분자면 분자량·유리전이)를 막힘없이 풀고 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "callister",
+    "mascqa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced expertise in materials science demonstrated through multiple publications in reputable, peer-reviewed journals or relevant patents, preferably including one or more first-author publications",
+   "short": "논문·특허 실적은 근거를 따지고 정확히 쓰는 훈련이 이미 됐다는 증거라서.",
+   "why": "모범 풀이 쓰기는 근거를 대고 주장의 강도를 맞추는 글쓰기입니다 {추론}. 같은 회차 인문학 튜터 공고도 '엄밀하게 출처를 단 학술 글' 실적을 우대했습니다 — 팀이 보는 신호가 같습니다.[2]",
+   "how_far": "제1저자 논문이 있으면 좋지만 우대 사항입니다 — 필수는 석사 학위입니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong research skills and the ability to navigate scientific literature, specialized databases, and online information resources",
+   "short": "모델 답의 물성 값이 맞는지 확인하려면 논문·전문 DB 에서 빨리 찾아야 해서.",
+   "why": "모델은 그럴듯한 숫자를 지어낼 수 있어, 튜터는 물성 값과 주장을 원 자료로 확인해야 합니다 {추론}. 재료 분야에는 계산으로 얻은 물성을 공개하는 Materials Project 같은 전문 데이터베이스가 있습니다.[13]",
+   "actually": {
+    "items": [
+     "**전문 DB** — Materials Project 에서 결정 구조·계산 물성(밴드갭·형성 에너지 등)을 찾는다.[13]",
+     "**교과서 값 대조** — 기초 물성·상평형도는 표준 교재로 확인한다.[14]",
+     "**문헌 검색** — 실험값은 원 논문을 찾아 측정 조건까지 본다 {추론}."
+    ]
+   },
+   "refs": [
+    13,
+    14
+   ],
+   "study": [
+    "materials-project",
+    "callister"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication, interpersonal, analytical, and organizational skills",
+   "short": "엔지니어·동료 튜터와 지침을 맞추고, 판단 근거를 글로 정리해야 해서.",
+   "why": "과제 설계를 기술 직원과 함께 하고(업무 3번째 줄), Human Data 엔지니어가 튜터 팀과의 연락을 맡습니다.[1][4]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong reading comprehension and critical-thinking skills, with the ability to exercise sound independent judgment when working with limited information",
+   "short": "문제에 조건이 빠져 있어도 스스로 판단하고, 어떤 가정을 뒀는지 밝혀야 해서.",
+   "why": "공고 본문이 '공정 가정'의 오류를 잡는 일이라고 적었습니다.[1] 재료 문제는 온도·조성·냉각 속도 같은 조건이 빠지면 답이 달라지므로, 정보가 모자랄 때 어떤 가정을 둘지가 곧 판단입니다 {추론}.",
+   "how_far": "모범 풀이에 '이 조건이 없어서 이렇게 가정했다'를 적는 습관이면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A strong interest in technological advancement, scientific progress, and innovation",
+   "short": "실험실이 아니라 '모델을 가르치는 일'에 흥미가 있어야 오래 한다.",
+   "why": "연구자가 실험 대신 모델 풀이를 읽고 채점하는 자리입니다. 회사는 다음 목표로 '통제된 분야의 검증 가능한 보상을 넘어 복잡한 실제 문제'로 넓히겠다고 밝혔습니다.[6]",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience in AI tutoring, AI model evaluation, or related applications of artificial intelligence",
+   "short": "AI 답을 채점해 본 경험이 있으면 지침·루브릭 방식에 바로 적응해서.",
+   "why": "사후학습 데이터는 시연(모범 답)과 비교(채점)로 이뤄집니다.[10] 공개 벤치마크를 만든 과정 — 문제를 모델에 먼저 풀려 보고 맞힌 것을 버리는 식 — 이 이 일과 같은 감각입니다.[8]",
+   "refs": [
+    8,
+    10
+   ],
+   "study": [
+    "hf-rlhf",
+    "cs336-post",
+    "hle"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Teaching or tutoring experience in academic or professional settings",
+   "short": "가르친 경험 — '모범 풀이 쓰기·남의 풀이 채점'과 같은 근육이라서.",
+   "why": "가르치는 사람은 학생 풀이를 채점하고 모범 답을 씁니다. 이 자리 이름이 '튜터'인 이유입니다 {추론}. 같은 회차 인문학 튜터 공고도 강의 경험을 우대했습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in technical writing, science journalism, scientific communication, or other professional writing roles",
+   "short": "모범 풀이는 곧 과학 글쓰기다 — 정확하고, 짧고, 독자가 따라오게.",
+   "why": "같은 회사 인문학 튜터 공고는 '증거의 강도에 맞춘 명확하고 정확한 글'을 요구했습니다.[2] 과학 글은 독자가 기대하는 자리에 정보를 놓을 때 잘 읽힌다는 것이 널리 읽히는 과학 글쓰기 지침의 요지입니다.[20]",
+   "refs": [
+    2,
+    20
+   ],
+   "study": [
+    "science-writing"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "재료·물리·화학 석·박사이고, 연구와 병행하거나 다른 형태의 일을 해 보고 싶은 사람[1]",
+   "강의·조교·과학 글쓰기를 좋아하는 사람",
+   "AI 가 과학 문제를 어디서 틀리는지 궁금한 사람[6]"
+  ],
+  "hard": [
+   "6개월 임시직이고 짧은 예고로 바뀔 수 있다 — 2025년 감원 보도가 있었다[1][5]",
+   "개발자는 지원 대상이 아니다(과학 석사 이상 필수)[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "반복적인 판정 작업이 많고 지침이 자주 바뀐다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "모델 풀이의 결론은 맞는데 중간 가정이 틀렸다면 어떻게 판정하겠어요?",
+   "a": "구조–물성 추론과 공정 가정의 오류를 잡는 자리.[1]"
+  },
+  {
+   "q": "검색으로 답이 안 나오는 재료 문제를 하나 만들어 보세요.",
+   "a": "모델이 맞힌 문제를 버리는 HLE 방식, 비전문가가 못 푸는 GPQA 방식.[7][8]"
+  },
+  {
+   "q": "모델이 낸 물성 값이 맞는지 어떻게 확인하나요?",
+   "a": "단위 검산과 전문 DB·교재 대조.[13][14]"
+  },
+  {
+   "q": "지침과 당신의 판단이 다를 때 어떻게 하나요?",
+   "a": "지침이 계속 바뀌는 자리.[1][5]"
+  },
+  {
+   "q": "다른 튜터와 판정이 자주 갈린다면 무엇을 먼저 보겠어요?",
+   "a": "주석자 일치도와 지침 개선.[10][19]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Materials Science - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946454002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $45~$75·복리후생). 2026-12-10 공개 API 에서는 내려가 있었다(404)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "2026-12-10 공개 API 로 확인 — 평가 지침·루브릭 설계, 근거에 맞춘 글쓰기, 학사 이상, 시급 $35~$75, 같은 근무 조건·복리후생 문단, 근무 국가에 인도 없음"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "우리가 수집한 원문 — 같은 6개월 임시직, 근무 국가에 인도 포함, 시급 $45~$100"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Human Data Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946162002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "2026-12-10 공개 API 로 확인 — 모델 팀 요구를 데이터·평가 과제로, 사실 정확성 검증, 주석 흐름·라벨링 화면·도구 개선, 튜터 팀과의 연락, 학사 또는 소프트웨어 경력 4년, 연 $144,000~$220,000, 출장 가능"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · xAI reportedly lays off 500 workers from data annotation team",
+   "url": "https://techcrunch.com/2025/09/13/xai-reportedly-lays-off-500-workers-from-data-annotation-team",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 주석 팀 약 1,500명 중 500명 이상, 범용 튜터 축소·전문 튜터 10배 확대(xAI X 게시물), 감원 전 시험"
+  },
+  {
+   "n": 6,
+   "title": "SpaceXSI(옛 xAI) · Grok 4",
+   "url": "https://spacexsi.com/news/grok-4",
+   "kind": "company",
+   "date": "2025-07-09",
+   "note": "회사 발표 — Colossus 20만 GPU 에서 사전학습 규모의 강화학습, 검증 가능한 학습 데이터를 수학·코딩에서 여러 분야로 확대, GPQA 87.5(Grok 4)·HLE 25.4~44.4(도구 유무), 다음 목표는 통제된 분야를 넘어 실제 문제. x.ai/news/grok-4 가 이 주소로 넘어간다"
+  },
+  {
+   "n": 7,
+   "title": "Rein et al. · GPQA: A Graduate-Level Google-Proof Q&A Benchmark (arXiv 2311.12022)",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "kind": "reference",
+   "date": "2023-11",
+   "note": "다른 곳의 공개 연구 — 박사급 전문가가 쓴 생물·물리·화학 448문항, 전문가 65%(명백한 실수 빼면 74%), 웹 검색 30분 넘게 한 비전문가 34%, GPT-4 기준선 39%"
+  },
+  {
+   "n": 8,
+   "title": "Phan et al. · Humanity's Last Exam (arXiv 2501.14249)",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "50개국 500여 기관 전문가 약 1,000명, 제출 전 최신 모델에 풀려 맞힌 문제는 거절, 7만 번 넘는 시도 → 약 1.3만 문항 전문가 검토 → 2,500문항"
+  },
+  {
+   "n": 9,
+   "title": "Zaki et al. · MaScQA: investigating materials science knowledge of large language models (Digital Discovery, 2024)",
+   "url": "https://pubs.rsc.org/en/content/articlelanding/2024/dd/d3dd00188a",
+   "kind": "reference",
+   "date": "2024",
+   "note": "재료과학 650문항(인도 GATE 시험에서), 객관식·짝짓기·숫자 답 섞임, 세부 분야별 성적, GPT-4 약 62%"
+  },
+  {
+   "n": 10,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "시연 데이터 → SFT, 비교 순위 → 보상 모델 → RLHF. 주석자 선별 시험, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 11,
+   "title": "Label Studio · LLM Side-by-Side template",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "kind": "reference",
+   "note": "공개 주석 도구의 답 비교 화면 설정"
+  },
+  {
+   "n": 12,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Jain et al. · Commentary: The Materials Project (APL Materials 1, 011002, 2013)",
+   "url": "https://doi.org/10.1063/1.4812323",
+   "kind": "reference",
+   "date": "2013",
+   "note": "계산(밀도범함수 이론)으로 얻은 재료 물성을 공개하는 데이터베이스의 소개 논문"
+  },
+  {
+   "n": 14,
+   "title": "Callister & Rethwisch · Materials Science and Engineering: An Introduction (Wiley)",
+   "url": "https://www.wiley.com/en-us/search?pq=Callister%20Materials%20Science%20and%20Engineering",
+   "kind": "reference",
+   "note": "재료과학 표준 입문 교재 — 결정 구조·밀도 계산·상평형도·기계적 성질"
+  },
+  {
+   "n": 15,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 18,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 19,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  },
+  {
+   "n": 20,
+   "title": "Gopen & Swan · The Science of Scientific Writing (American Scientist, 1990)",
+   "url": "https://www.americanscientist.org/blog/the-long-view/the-science-of-scientific-writing",
+   "kind": "reference",
+   "date": "1990",
+   "note": "독자의 기대 자리에 정보를 놓는 과학 글쓰기 지침"
+  },
+  {
+   "n": 21,
+   "title": "SpaceX 채용 공고 목록 (Greenhouse 공개 API)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs",
+   "kind": "posting",
+   "date": "2026-12-10 조회",
+   "note": "같은 날 재료 엔지니어 공고 20건 남짓 — 금속(Starship·Starlink)·폴리머·박막·전자 재료·태양전지 특성 평가 등"
+  }
+ ],
+ "caveat": "xAI(SpaceXSI) 의 주석 도구·과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고·Human Data 엔지니어 공고, Grok 4 발표, 감원 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 공개 연구(InstructGPT·GPQA·HLE·MaScQA)로 보였습니다. 이 공고는 2026-12-10 기준 회사 채용 API 에서 내려가 있었습니다.",
+ "resources": [
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang 외 · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "튜터가 쓰는 시연·비교 데이터가 모델 학습의 어느 단계로 들어가는지 — 이 자리의 일이 왜 필요한지의 원전. 부록의 주석자 선별·지침 부분을 먼저 읽는다."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사전학습 → 보상 모델 → 강화학습 세 단계를 그림으로. 사람 순위 데이터가 어디에 쓰이는지 한 번에 잡는다."
+  },
+  {
+   "id": "cs336-post",
+   "title": "Stanford CS336 Lecture 15: Mid/Post-Training (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 데이터의 계보를 우리 말로 — 우대 'AI 평가 경험'이 없을 때 튜터가 만드는 데이터의 위치를 잡는다."
+  },
+  {
+   "id": "gpqa",
+   "title": "GPQA: A Graduate-Level Google-Proof Q&A Benchmark",
+   "by": "Rein 외 · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "박사급 전문가가 '검색으로 안 풀리는' 과학 문제를 어떻게 쓰고 서로 검증했는지 — 업무 '어려운 문제 고르고 풀기'의 가장 가까운 공개 본보기."
+  },
+  {
+   "id": "hle",
+   "title": "Humanity's Last Exam",
+   "by": "Phan 외 · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "문제를 모델에 먼저 풀려 보고 맞힌 것을 버리는 제출 절차 — 회사가 앞세운 시험이 어떻게 만들어졌는지."
+  },
+  {
+   "id": "mascqa",
+   "title": "MaScQA: investigating materials science knowledge of large language models",
+   "by": "Zaki 외 · Digital Discovery · 2024",
+   "kind": "doc",
+   "url": "https://pubs.rsc.org/en/content/articlelanding/2024/dd/d3dd00188a",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "재료과학 문제를 유형·세부 분야로 나눠 모델을 잰 방식과 모델이 주로 틀린 곳 — 새 과제를 설계할 때의 틀."
+  },
+  {
+   "id": "materials-project",
+   "title": "Commentary: The Materials Project",
+   "by": "Jain 외 · APL Materials · 2013",
+   "kind": "doc",
+   "url": "https://doi.org/10.1063/1.4812323",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '전문 DB 탐색' — 계산 물성 데이터베이스가 무엇을 주고 어떻게 만들어졌는지 알아 모델 답의 물성 값을 대조한다."
+  },
+  {
+   "id": "callister",
+   "title": "Materials Science and Engineering: An Introduction",
+   "by": "William D. Callister Jr. · David G. Rethwisch · Wiley",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/search?pq=Callister%20Materials%20Science%20and%20Engineering",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "결정 구조·밀도·상평형도·강화 기구 같은 기본 문제의 표준 풀이 — 모범 풀이를 쓸 때 기호·단위를 맞추는 기준."
+  },
+  {
+   "id": "label-studio",
+   "title": "Label Studio · LLM Side-by-Side 템플릿",
+   "by": "HumanSignal",
+   "kind": "doc",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "답 두 개를 나란히 놓고 고르는 주석 화면을 직접 만들어 본다 — 업무 '주석 도구 개선'에서 도구가 어떻게 생겼는지 감 잡기."
+  },
+  {
+   "id": "sklearn-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "주석 품질을 숫자로 재는 가장 흔한 방법 — '정확하고 잘 다듬은 데이터' 요건이 실제로 어떻게 측정되는지."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale — Common Reference Levels",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격 'C1 이상'이 무엇을 할 수 있는 수준인지 공식 서술로 확인."
+  },
+  {
+   "id": "science-writing",
+   "title": "The Science of Scientific Writing",
+   "by": "George Gopen · Judith Swan · American Scientist · 1990",
+   "kind": "doc",
+   "url": "https://www.americanscientist.org/blog/the-long-view/the-science-of-scientific-writing",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '과학 글쓰기' — 풀이 문장에서 주어·새 정보를 어디에 둘지, 읽는 사람이 따라오게 쓰는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사후학습 데이터가 뭔지 잡기",
+   "time": "1주",
+   "goal": "시연·비교·정답 확인 가능한 문제가 각각 모델 학습의 어디에 들어가는지 설명할 수 있다.",
+   "resources": [
+    "hf-rlhf",
+    "cs336-post",
+    "instructgpt"
+   ],
+   "task": "가상의 재료 문제 3개에 모범 풀이를 쓰고, 일부러 틀린 풀이 2개(단위 실수·방향이 거꾸로인 추론)를 더 만들어 '좋은 순서'로 줄 세운 JSON 파일을 만든다."
+  },
+  {
+   "title": "전문가 문제집 들여다보기",
+   "time": "1~2주",
+   "goal": "검색으로 안 풀리는 문제와 모델이 이미 맞히는 문제를 가를 수 있다.",
+   "resources": [
+    "gpqa",
+    "hle",
+    "mascqa"
+   ],
+   "task": "자기 분야 문제 5개를 써서 아무 공개 챗봇에 풀려 보고, 맞힌 문제는 버리고 틀린 문제는 어느 단계에서 틀렸는지 표시한 표를 만든다."
+  },
+  {
+   "title": "물성 값 검산과 출처 달기",
+   "time": "1주",
+   "goal": "모델 답의 숫자를 단위부터 다시 계산하고, 물성 값을 DB·교재와 대조한다.",
+   "resources": [
+    "callister",
+    "materials-project"
+   ],
+   "task": "위 예시 코드처럼 밀도·홀-페치·확산 같은 계산 3개를 파이썬으로 검산기로 만들고, 모델이 낸 값과 2% 넘게 다르면 '오류'로 찍게 한다."
+  },
+  {
+   "title": "주석 품질 재기와 풀이 글쓰기",
+   "time": "1~2주",
+   "goal": "두 사람의 판정 일치도를 재고, 갈린 사례로 지침을 고치며, 풀이를 읽히게 쓴다.",
+   "resources": [
+    "label-studio",
+    "sklearn-kappa",
+    "science-writing",
+    "cefr"
+   ],
+   "task": "Label Studio 로 풀이 비교 화면을 만들고 동료와 20건을 따로 판정해 kappa 를 잰 뒤, 갈린 사례를 바탕으로 지침 한 쪽을 영어로 고쳐 다시 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$45~$75**(기본급) — 같은 회차 의학 튜터($45~$100)보다 상한이 낮고, 인문 튜터($35~$75)보다 하한이 높다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$45/시간",
+    "amount": 12870,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 주 40시간·연 2,080시간 일하고 1달러 1,375원으로 바꾼 연 환산 길이(약 1억 2,870만원) {추론}"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$75/시간",
+    "amount": 21450,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식의 연 환산(약 2억 1,450만원)"
+   },
+   {
+    "label": "같은 회차 의학 AI 튜터",
+    "value": "$45~$100/시간",
+    "amount": 28600,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [3]"
+   },
+   {
+    "label": "같은 회차 인문 AI 튜터",
+    "value": "$35~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [2]"
+   },
+   {
+    "label": "같은 회사 Human Data 엔지니어(정규직)",
+    "value": "연 $144,000~$220,000",
+    "amount": 30250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "튜터 데이터를 받아 과제·도구를 만드는 개발 직무. 막대는 상한을 1,375원으로 바꾼 값(약 3억 250만원) [4]"
+   }
+  ],
+  "how": "공고의 금액은 시급 기본급이고 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. SpaceX 공시 자료에서 직원 평균 급여를 찾지 못해 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 회차 다른 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·호주·인도)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [18], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}
