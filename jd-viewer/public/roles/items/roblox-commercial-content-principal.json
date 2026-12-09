@@ -1,0 +1,1200 @@
+{
+ "id": "roblox-commercial-content-principal",
+ "company": "Roblox",
+ "role": "수석 소프트웨어 엔지니어 — Commercial Content",
+ "team": "Creator 조직 · Commercial Content(권리자 IP·라이선스·음악을 크리에이터에게 잇는 팀)",
+ "jobs": [
+  "ats-greenhouse:roblox:8094470"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "넷플릭스·세가 같은 **권리자(IP 홀더)**가 자기 캐릭터·작품을 로블록스에 등록하면, 크리에이터가 그 **라이선스**(사용 허락)를 받아 게임·아바타 아이템·에셋을 만들고, 팔릴 때마다 수익 몫이 권리자에게 자동으로 가는 **상업 콘텐츠 플랫폼**의 구조를 이끄는 수석 자리입니다.[1][3][6] 음악 라이브러리(DistroKid·Too Lost·Epidemic Sound 곡)와 그 검색·API 도 이 팀 몫입니다.[1][16][18][20]",
+  "env": "권리자가 쓰는 License Manager, 크리에이터가 쓰는 Licenses 카탈로그·Creator Store·아바타 마켓플레이스가 한 줄로 이어집니다.[6][7][13] 같은 Creator 조직의 서비스는 C# 백엔드·React 화면·Kafka·Elasticsearch 로 만든다고 다른 공고가 적었고[40], 에셋 검색과 IP 탐지에는 이미지·3D 를 이해하는 ML 모델이 들어갑니다.[5][7][23] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**게임 플랫폼 안의 '저작권 거래소 + 음원 라이브러리'를 만드는 사람.** 권리 확인·수익 정산 같은 백엔드와, 그림·3D 를 알아보는 ML(무단 사용 찾기·의미 검색)을 둘 다 다뤄야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Architect and build a world-class commercial content publishing platform to onboard portfolios, assets, and rights at scale for verified IP holders and publishers.",
+   "short": "검증된 권리자가 작품 목록·에셋·권리 조건을 한꺼번에 올리는 발행 플랫폼을 설계하는 일.",
+   "why": "로블록스는 2025-05 License Manager 와 Licenses 카탈로그를 처음 알렸고[2], 2025-07 라이언스게이트·넷플릭스·세가·고단샤 4곳, IP 7개로 열었으며[3], 2025-11 에는 조건을 갖춘 모든 권리자에게 셀프 서비스로 열었습니다.[4][5] 권리자가 늘면 한 건씩 손으로 등록하는 방식으로는 못 버팁니다 — 공고가 'at scale' 을 붙인 까닭입니다.{추론}",
+   "actually": {
+    "intro": "회사 문서가 밝힌 '권리자 온보딩'의 실제 단계입니다.",
+    "items": [
+     "**권리 확인** — 전 세계 독점 권리, 저작권·상표 등록 같은 확인 가능한 증빙이나 위임장, 라이선스 전용 새 계정을 요구한다. 공공 저작물·비독점 주장은 거절한다.[5][7]",
+     "**자동 점검 + 사람 확인** — 사람이 승인한 참조 이미지·키워드로 돌리는 'Deep Scan' 자동 모델과 이상 탐지(anomaly detection)를 함께 쓴다.[5]",
+     "**목록 만들기** — IP 마다 썸네일 최대 5장(16:9), 목록·라이선스 모두 검토를 거친다.[7]",
+     "**조건 정하기** — 수익 몫 0~95%(계약에 한 번 쓰이면 잠김), 기간 한정/영구(나중에 못 바꿈), 게임 DAU·연령 등급·마켓 수입 같은 자격 조건.[7]",
+     "**숫자 보기** — 권리자 화면에 7일 DAU·누적 방문·벌어들인 Robux 를 보여 준다.[7]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "권리자 한 곳이 들어와 라이선스를 내걸기까지",
+     "steps": [
+      "계정 · 라이선스 전용 계정을 만든다",
+      "권리 증빙 · 등록증·위임장 제출",
+      "검증 · 자동 모델 + 이상 탐지 + 사람 확인",
+      "IP 목록 · 이미지·설명 등록, 검토",
+      "라이선스 · 비율·기간·자격 조건 설정",
+      "카탈로그 공개 · 크리에이터가 신청"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "무엇을 증빙으로 받을지·어떤 IP 를 받을지는 법무·사업 쪽이 정하고, 이 자리는 **그 규칙을 버티는 데이터 모델(권리·IP·라이선스·계약)과 검증 흐름**, 수천 곳이 와도 사람 검토가 병목이 안 되게 하는 자동화를 맡습니다.{추론} 계약 조건이 '잠기는' 규칙[7]처럼 한 번 정하면 되돌릴 수 없는 값을 어디서 막을지가 설계의 핵심입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "study": [
+    "license-manager-doc",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enable seamless integration of authorized content across Roblox-owned marketplaces, including the Avatar Marketplace, Creator Store, and License Marketplace.",
+   "short": "허락받은 콘텐츠가 아바타 마켓·Creator Store·라이선스 마켓 어디서든 같은 규칙으로 팔리게 잇는 일.",
+   "why": "라이선스는 처음엔 '게임 전체' 하나였다가 2026-09 게임 안 판매(게임 패스·개발자 상품) 라이선스, 2026-10 아바타 아이템용 마켓플레이스 라이선스로 늘었고, '올해 안' 라이선스 에셋 묶음(asset pack)이 다음 일로 적혀 있습니다.[8][9] 세 가게가 판매·환불·정산 규칙이 다 달라서, 같은 라이선스를 셋에 붙이는 일이 따로 필요합니다.[6][13][15]",
+   "actually": {
+    "intro": "가게마다 다른 규칙 — 라이선스를 붙일 때 맞춰야 하는 것들입니다.",
+    "items": [
+     "**아바타 마켓플레이스** — 아이템 설정 화면에서 라이선스를 골라 붙인다. 라이선스 하나에 아이템 최대 100개, 아이템 하나에 라이선스 하나만.[6][9]",
+     "**만료 처리** — 라이선스가 끝나면 묶인 아이템을 판매에서 내린다. 이미 산 사람은 그대로 갖는다.[6][9]",
+     "**Creator Store** — 모델·플러그인만 달러로 팔고(모델 $2.99~$49.99), 30일 보류 뒤 매달 1일 지급, 판매자는 Stripe 계정·본인 확인이 필요하다.[13]",
+     "**게임 안 판매** — 정한 게임의 정한 상품에만 비율을 매기고, 만료 뒤에는 크리에이터가 상품을 내려야 한다.[8]",
+     "**마켓 정책** — 남의 IP 를 팔려면 권리자 허락이 있어야 하고, 업로드비 80~500 Robux·발행 선금이 든다.[15]"
+    ]
+   },
+   "how_far": "가게 하나하나의 결제·화면은 그 가게 팀 것이고, 이 자리는 **'이 에셋은 이 라이선스로 허락됐다'는 사실을 한곳에 두고 세 가게가 같은 답을 받게 하는 것**입니다.{추론} 만료·해지 같은 상태 변화가 세 곳에 빠짐없이 퍼지는지(이벤트·재시도·감사 기록)가 최소선입니다.{추론}",
+   "refs": [
+    6,
+    8,
+    9,
+    13,
+    15
+   ],
+   "study": [
+    "ip-docs",
+    "creator-store-doc",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools, services, and discovery systems for IP holders and creators to bring, find, and leverage new licenses and licensable asset collections.",
+   "short": "권리자는 라이선스를 쉽게 내걸고, 크리에이터는 쓸 만한 라이선스·에셋을 쉽게 찾게 하는 도구와 검색.",
+   "why": "2025-11 셀프 서비스를 열 때 이미 라이선스 신청이 1,500건을 넘었습니다.[4][5] 고를 IP 와 에셋이 늘수록 '찾기'가 문제가 되고, 회사는 Creator Store 에 2023년부터 의미 검색(semantic search)을 넣어 왔습니다.[22][23]",
+   "actually": {
+    "intro": "회사가 공개한 찾기·잇기 도구입니다.",
+    "items": [
+     "**Licenses 카탈로그** — 크리에이터가 IP 를 둘러보고 신청한다. 신청하려면 게임이 공개 상태여야 한다.[6]",
+     "**신청·제안 흐름** — 표준 제안은 받아들이거나 14일 지나면 자동 발효, 조건부 제안은 14일 안에 답해야 하며 이견은 양쪽 두 번까지.[6]",
+     "**IP 사용 찾기(매치)** — 권리자가 승인한 IP 이미지 10장 이상이 있으면 공개 게임·판매 중 아이템을 매일 다시 훑어 '내 IP 를 쓰는 곳'을 찾아 주고, 게임 화면을 찍어 검토용으로 준다. 매치 요청은 하루 3번까지.[7]",
+     "**에셋 검색** — 모델·소리·메시·이미지를 이름이 아니라 뜻으로 찾는 의미 검색(긴 문장·여러 언어), 따옴표 정확 일치, 2026-04 세부 분류별 검색.[14][22][24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "의미 검색의 뼈대 — 코사인 유사도로 가까운 에셋 고르기",
+     "body": "에셋과 검색어를 같은 숫자 벡터(임베딩)로 바꾼 뒤, 방향이 가장 비슷한 것부터 줄 세웁니다. 아래 4칸짜리 가짜 벡터([칼, 우주, 음악, 자동차])로 '우주에서 쓰는 칼'을 찾으면 레이저 세이버가 먼저 나옵니다. 실제로는 모델이 수백 칸짜리 벡터를 만들고 근사 최근접 탐색(ANN) 색인을 씁니다.{추론}",
+     "lang": "python",
+     "code": "import numpy as np\nitems = {\"Knight Sword\": [0.9,0,0,0.1], \"Laser Saber\": [0.7,0.6,0,0],\n         \"Space Station\": [0,0.9,0.1,0.1], \"Battle Theme.mp3\": [0.3,0.1,0.9,0],\n         \"Sport Car\": [0,0.1,0,0.9]}\nnames = list(items); M = np.array([items[n] for n in names], float)\nM /= np.linalg.norm(M, axis=1, keepdims=True)\nq = np.array([0.6,0.6,0,0]); q /= np.linalg.norm(q)\ns = M @ q\nprint([(names[i], round(float(s[i]),2)) for i in np.argsort(-s)[:3]])\n# [('Laser Saber', 1.0), ('Knight Sword', 0.7), ('Space Station', 0.7)]"
+    }
+   ],
+   "how_far": "검색 모델 자체는 Content Understanding 같은 ML 팀과 나눠 맡고[25], 이 자리는 **라이선스·에셋 묶음을 검색 색인에 어떤 속성(누가 쓸 수 있나·만료일·권리자)으로 넣고 걸러 보일지**와 권리자 쪽 도구를 맡습니다.{추론} '허락 안 된 사람에게 보이면 안 되는 에셋'(회사가 준비 중인 접근 제어 에셋)[9]을 검색에서 거르는 것까지가 이 팀 몫입니다.{추론}",
+   "refs": [
+    4,
+    6,
+    7,
+    9,
+    14,
+    22,
+    24,
+    25
+   ],
+   "study": [
+    "ir-book",
+    "clip-paper",
+    "license-manager-doc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate content protection, attribution, reporting, and monetization workflows across the Roblox ecosystem.",
+   "short": "무단 사용 찾기·출처 표시·권리자 보고·수익 배분을 사람 손 없이 돌게 만드는 일.",
+   "why": "보호는 지금 여러 갈래로 나뉘어 있습니다 — 2024-03 권리자가 삭제를 요청하는 Rights Manager[10], 2026-08 지나치게 비슷한 3D 아이템을 자동으로 내리는 복제 탐지[11], 소리마다 Audible Magic 저작권 대조[16]. Rights Manager 공지는 처음부터 '대량 요청·자동 검색·매칭'을 다음 일로 꼽았습니다.[10]",
+   "actually": {
+    "intro": "네 낱말이 각각 지금 무엇인지입니다.",
+    "items": [
+     "**에셋 안전** — 2024-01 새 Creator Store 를 열며 2022년부터 악성·복제 에셋 4,700만 개를 지웠다고 밝혔다.[12]",
+     "**보호** — 메시·텍스처를 함께 보고 지나치게 비슷한 마켓 아이템을 내리며, 산 사람에게는 7영업일 안에 Robux 를 자동 환불한다. 다른 아이템 종류로 넓힐 예정.[11]",
+     "**출처 표시(attribution)** — 라이선스로 만든 게임·아이템에 '라이선스' 배지가 자동으로 붙는다(권리자가 뗄 수 있음).[6][7]",
+     "**보고** — 권리자 화면의 DAU·방문·Robux, 매일 다시 도는 IP 사용 매치.[7]",
+     "**수익 배분** — 판매 때마다 권리자 몫을 자동으로 나눈다. 문서 예: 100 Robux 게임 패스, 비율 10% → 로블록스 30, 권리자 7(본 몫 6 + 제휴 몫 1), 크리에이터 63.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "공식 문서의 수익 배분 예를 그대로 계산하기",
+     "body": "100 Robux 중 30 은 로블록스 수수료, 10 은 제휴 몫, 남은 60 에 권리자 비율이 붙고 제휴 몫 10 에도 같은 비율이 붙습니다.[6] 비율을 25% 로 올리면 권리자 17.5 입니다. 소수점 Robux 를 어떻게 반올림하고 누구에게 남길지가 실제 정산의 까다로운 부분입니다.{추론}",
+     "lang": "python",
+     "code": "def split(price, rate, affiliate=0.10, fee=0.30):\n    roblox = price * fee\n    aff = price * affiliate\n    core = price - roblox - aff\n    lic = core * rate + aff * rate\n    return dict(roblox=roblox, license_owner=round(lic,2), item_owner=round(price-roblox-lic,2))\nprint(split(100, 0.10))  # {'roblox': 30.0, 'license_owner': 7.0, 'item_owner': 63.0}\nprint(split(100, 0.25))  # {'roblox': 30.0, 'license_owner': 17.5, 'item_owner': 52.5}"
+    },
+    {
+     "title": "거의 같은 그림 찾기 — 평균 해시(지각 해시의 가장 단순한 판)",
+     "body": "8×8 회색 그림을 '평균보다 밝다/어둡다' 64비트로 접고 다른 비트 수(해밍 거리)를 셉니다. 살짝 손본 복제는 2, 밝기만 바꾼 복제는 0, 다른 그림은 27 이 나왔습니다. 로블록스가 이 방법을 쓴다는 뜻이 아니라, '복제 찾기'가 보통 이런 지문 비교에서 출발한다는 예입니다.{추론}",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nahash = lambda im: (im > im.mean()).flatten()\nham = lambda a, b: int((a != b).sum())\norig = rng.random((8, 8))\ncopy_ = np.clip(orig + rng.normal(0, 0.03, (8, 8)), 0, 1)\nrecol = orig * 0.8 + 0.1\nother = rng.random((8, 8))\nfor n, im in [(\"copy\", copy_), (\"recolor\", recol), (\"other\", other)]:\n    print(n, ham(ahash(orig), ahash(im)))\n# copy 2 / recolor 0 / other 27"
+    }
+   ],
+   "how_far": "무엇을 침해로 볼지·환불·제재는 정책·법무가 정하고, 이 자리는 **탐지 → 검토 대기열 → 조치 → 정산 반영**이 한 흐름으로 이어지게 하고, 오탐(잘못 내림)을 되돌릴 길을 남기는 것까지 맡습니다.{추론} 복제 탐지 공지 댓글에서 크리에이터들이 '이의 제기 길이 없다'고 지적한 것[11]처럼, 자동화는 되돌리기 설계가 함께 가야 합니다.{추론}",
+   "refs": [
+    6,
+    7,
+    10,
+    11,
+    12,
+    16
+   ],
+   "study": [
+    "ip-docs",
+    "ml-system-design"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a best-in-class audio library alongside robust music tooling and developer APIs.",
+   "short": "음원 유통사 곡을 들여와 찾고 쓰기 쉬운 음악 라이브러리와 그 도구·API 를 만드는 일.",
+   "why": "로블록스는 2024-09 DistroKid 곡을 Creator Store 에 들이기 시작해 2024-12 까지 18만 곡을 넣었고[16][17], 2026-07 Too Lost, 2026-12-02 Epidemic Sound 카탈로그를 더했습니다.[18][20] 문서 기준 Creator Store 의 소리·음악은 10만 개가 넘습니다.[19]",
+   "actually": {
+    "intro": "회사가 공개한 음악 쪽 기능과 규칙입니다.",
+    "items": [
+     "**들여오기** — DistroKid 는 녹음·작곡 권리를 모두 가진 아티스트만, Too Lost 곡은 유통사가 권리를 정리한 곡만 들어온다.[16][18]",
+     "**저작권 대조** — 올라오는 모든 소리를 Audible Magic 과 대조해 겹치면 막는다.[16]",
+     "**찾기** — 2023-09 소리 검색에 의미 검색·길이 필터·'많이 쓰인 순' 정렬, 2024-09 음악/효과음 구분·새 곡·인기 곡 필터.[16][21]",
+     "**차트** — Music Top 100 은 매주 갱신, 재생 시간과 '몇 게임이 쓰나'로 순위를 매기고 ISRC(국제 녹음 코드)가 확인된 곡만 오른다.[17]",
+     "**업로드 규칙** — 20MB·7분 미만, 48kHz 이하, 본인 확인 계정은 30일에 2,000개, Open Cloud API 로도 올린다.[19]",
+     "**게임 소개에 곡 표시** — 2026-07 부터 조건(검토 통과·재생 수·본인 확인)을 채운 곡을 게임 상세 페이지에 보인다.[18]"
+    ]
+   },
+   "how_far": "어느 유통사와 계약할지는 사업 쪽이고, 이 자리는 **유통사마다 다른 곡 정보(아티스트·앨범·ISRC)를 한 형식으로 받아 넣는 파이프라인, 저작권 대조, 검색 색인, 크리에이터가 부르는 API** 를 맡습니다.{추론} 회사 직원이 2024-12 댓글에서 차트 API·스크립트용 소리 검색(SearchAudio) 지원을 '검토 중'이라 답한 것[17]이 개발자 API 쪽의 열린 숙제입니다.",
+   "refs": [
+    16,
+    17,
+    18,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "audio-assets-doc",
+    "ir-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "9+ years of strong programming skills in at least two languages (Python, C#, C++, Java) and a willingness to learn others as needed.",
+   "short": "두 언어 이상으로 9년 넘게 짜 본 경력 — 백엔드는 C#, ML 은 Python 이 기본이라서.",
+   "why": "같은 Creator 조직의 서비스 공고는 C# 백엔드를 적었고[40], ML 모델 학습·서빙은 PyTorch 같은 Python 쪽입니다.[1] 엔진 쪽 3D 처리는 C++ 입니다.[28] 이 자리는 셋이 만나는 곳이라 한 언어만으로는 모자랍니다.{추론}",
+   "actually": {
+    "items": [
+     "C# 서비스: 라이선스·계약·정산 API 와 그 저장소.[40]",
+     "Python: 이미지·3D 임베딩 모델, 매치(IP 사용 찾기) 파이프라인.[1][7]",
+     "C++: Cube 같은 3D 모델 코드가 기대는 엔진·메시 쪽 이해(직접 쓸 일은 적다).{추론}"
+    ]
+   },
+   "level": {
+    "basic": "한 언어로 웹 API 와 DB 를 짜고 테스트할 수 있다.",
+    "work": "C#/Java 서비스 하나와 Python 모델 서빙 하나를 운영해 봤고, 둘을 잇는 계약(스키마)을 정할 수 있다.",
+    "team": "권리·정산처럼 틀리면 돈이 새는 서비스를 다른 언어 팀과 함께 고치고, 낯선 언어 코드도 리뷰할 수 있다.{추론}"
+   },
+   "how_far": "'9년'은 공고 문장 그대로의 최소선입니다.[1] 두 언어는 '써 봤다'가 아니라 운영 서비스를 맡아 본 수준을 뜻한다고 보는 게 안전합니다.{추론}",
+   "refs": [
+    1,
+    28,
+    40
+   ],
+   "study": [
+    "d2l",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exposure to front end technologies and frameworks such as React or Angular.",
+   "short": "권리자·크리에이터가 직접 쓰는 화면이 많아 React 같은 프런트엔드를 다뤄 봐야 해서.",
+   "why": "License Manager(권리자), Licenses 카탈로그·Creator Store(크리에이터)는 모두 웹 화면입니다.[6][7][13] 같은 Creator 조직의 다른 공고도 React 화면을 적었습니다.[40]",
+   "actually": {
+    "items": [
+     "권리자 화면: IP 목록 편집·라이선스 조건 폼·매치 결과(게임 화면 캡처) 검토.[7]",
+     "크리에이터 화면: 카탈로그 둘러보기·신청·제안 주고받기.[6]",
+     "Creator Store 의 분류별 검색·필터 화면.[14]"
+    ]
+   },
+   "how_far": "'Exposure(접해 봄)'라 전문 프런트엔드 수준은 아닙니다.[1] 백엔드 API 를 설계할 때 화면이 무엇을 한 번에 필요로 하는지 알고, 작은 화면은 직접 고칠 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    14,
+    40
+   ],
+   "study": [
+    "react-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Practical experience crafting and scaling backend systems in cloud environments.",
+   "short": "클라우드에서 백엔드를 만들고 사용자가 늘 때 키워 본 경험 — 업로드가 하루 수백만 건이라서.",
+   "why": "회사는 크리에이터가 하루에 수백만 개의 에셋을 올린다고 밝혔고[26], AI 추론은 자체 데이터센터와 클라우드를 섞어(하이브리드 클라우드) 돌린다고 했습니다.[29] 라이선스 매치는 공개 게임·판매 중 아이템을 매일 다시 훑습니다.[7]",
+   "actually": {
+    "items": [
+     "매일 도는 배치(IP 매치 다시 계산)와 사용자 요청(신청·구매)을 따로 키우기.[7]{추론}",
+     "판매 이벤트를 큐(Kafka 등)로 받아 정산에 반영 — 같은 조직이 Kafka·Flink 를 적었다.[40]",
+     "검색 색인(Elasticsearch 등) 갱신과 만료 반영.[40]{추론}"
+    ]
+   },
+   "how_far": "수석이면 '서버 하나 띄워 봄'이 아니라 **트래픽·비용·장애를 숫자로 보며 구조를 바꿔 본 경험**을 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    7,
+    26,
+    29,
+    40
+   ],
+   "study": [
+    "system-design-interview",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Confirmed expertise across the stack, including backend development to deploying ML models in production environments.",
+   "short": "백엔드부터 ML 모델을 실서비스에 올리는 것까지 혼자 이어 본 경험이 필요해서.",
+   "why": "이 팀의 핵심 기능 둘 — IP 사용 찾기(Deep Scan·매치)와 에셋 의미 검색 — 이 모두 모델이 서비스 안에서 도는 구조입니다.[5][7][23] 회사는 큰 모델을 ML 게이트웨이 한 입구로 서빙한다고 밝혔습니다.[29]",
+   "actually": {
+    "items": [
+     "모델 학습 → 평가 → 서빙 API → 결과를 검토 대기열·검색 색인에 넣기.{추론}",
+     "모델 버전을 바꿀 때 이전 매치 결과와 비교하기 — 회사도 새 의미 검색 모델을 낸 뒤 관련도가 좋아졌다고 답글로 알렸다.[23]",
+     "참조 이미지를 사람이 승인하는 단계처럼, 모델 앞뒤에 사람 확인을 끼우기.[5]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "IP 사용 찾기를 모델로 돌린다면(보통 이런 모양)",
+     "steps": [
+      "참조 · 권리자가 올리고 사람이 승인한 IP 이미지",
+      "임베딩 · 참조와 게임 화면·아이템을 벡터로",
+      "후보 · 가까운 것 찾기",
+      "점수 · 기준 넘는 것만",
+      "검토 · 권리자에게 캡처와 함께",
+      "조치 · 라이선스 제안 또는 삭제 요청"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "모델 연구자 수준은 아니어도, **모델을 서비스에 붙이고 성능이 떨어진 것을 알아채 되돌리는 일**은 혼자 할 수 있어야 합니다.{추론}",
+   "refs": [
+    5,
+    7,
+    23,
+    29
+   ],
+   "study": [
+    "ml-system-design"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with image or 3D object understanding, ideally within gaming or content creation industries.",
+   "short": "그림·3D 물체가 무엇인지 알아보는 기술을 알아야 IP 도용을 찾고 에셋을 뜻으로 찾을 수 있어서.",
+   "why": "복제 탐지는 메시(3D 뼈대)·텍스처(겉 그림)·애니메이션 데이터를 함께 봅니다.[11] 회사는 3D 모양을 토큰으로 바꾸는 자체 모델 Cube 를 공개했고[27][28], 안전 쪽에서도 3D 모델을 여러 형태의 데이터로 함께 보는 큰 모델을 쓴다고 밝혔습니다.[26]",
+   "actually": {
+    "items": [
+     "**그림 이해** — 썸네일·게임 화면 캡처에서 캐릭터·로고 찾기(IP 매치).[7]",
+     "**3D 이해** — 모양이 거의 같은 메시를 위치·크기·꼭짓점 순서가 달라도 같다고 알아보기.[11]{추론}",
+     "**글과 그림을 한 공간에** — '빨간 스포츠카' 같은 글로 3D 모델을 찾는 것은 글·그림을 같은 벡터 공간에 두는 CLIP 같은 방식이 보통이다.[30]"
+    ]
+   },
+   "how_far": "게임·콘텐츠 업계 경험은 '이상적으로'라 필수는 아닙니다.[1] 3D 를 직접 다뤄 본 적이 없다면 메시를 여러 각도에서 렌더링해 그림 모델로 보는 방법부터 익히는 것이 빠른 길입니다.{추론}",
+   "refs": [
+    1,
+    7,
+    11,
+    26,
+    27,
+    28,
+    30
+   ],
+   "study": [
+    "cube-paper",
+    "clip-paper",
+    "pmp-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A “get stuff done” mentality with a readiness to solve challenges and take on tasks beyond your comfort zone to get results.",
+   "short": "법무·음원·ML·결제가 얽힌 자리라 내 영역 밖 일도 붙잡고 끝내는 사람이어야 해서.",
+   "why": "이 팀의 기능은 대부분 '다음 일'로 예고된 상태입니다 — 에셋 묶음, 접근 제어 에셋(이미지·모델·메시·음악), 게임 안 구독, 부수적 사용 라이선스.[5][8][9] 정해진 길이 없는 일을 시작하는 자리입니다.{추론}",
+   "actually": {
+    "items": [
+     "공지 댓글에서 크리에이터가 지적한 수익 배분 그림 오류를 회사가 바로 고치겠다고 답한 일[9]처럼, 문서·화면·정책을 함께 맞추는 일.",
+     "권리자 증빙 검토처럼 사람이 하던 일을 자동화할 곳을 직접 찾기.[5]{추론}"
+    ]
+   },
+   "how_far": "면접에서는 '맡은 범위 밖이었지만 끝까지 해서 결과를 낸 일'을 숫자와 함께 말할 수 있으면 됩니다.{추론} 수석급이 권한 없이 여러 팀을 끌고 가는 방식은 공개 책 한 권이 잘 정리했습니다.[42]",
+   "refs": [
+    5,
+    8,
+    9,
+    42
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A great foundation in computer vision, AI, or related fields.",
+   "short": "컴퓨터 비전·AI 기초 — 탐지·검색 모델을 고르고 평가할 줄 알아야 해서.",
+   "why": "위의 3D·이미지 이해와 ML 배포 요건을 받치는 바탕입니다.[1] 회사는 3D 학습 데이터가 글·그림·영상보다 훨씬 적다는 점을 Cube 논문에서 짚었습니다.[28]",
+   "actually": {
+    "items": [
+     "임베딩·유사도·근사 최근접 탐색 같은 검색 기초.[30]",
+     "정밀도·재현율로 탐지 모델 평가 — 잘못 내리는 것(오탐)이 크리에이터 수입을 지운다.[11]{추론}",
+     "합성곱·트랜스포머 같은 비전 모델 구조.[30]"
+    ]
+   },
+   "how_far": "논문을 새로 쓰는 수준이 아니라, **문제에 맞는 공개 모델을 고르고 미세조정·평가해 서비스 지표로 설명**할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    11,
+    28,
+    30
+   ],
+   "study": [
+    "d2l",
+    "clip-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with large-scale search systems, generative AI, or semantic content understanding.",
+   "short": "큰 검색 시스템·생성형 AI·콘텐츠 의미 이해 중 하나를 해 봤으면 좋다 — 라이브러리 찾기의 핵심이라서.",
+   "why": "Creator Store 는 2023-07 모델·소리·메시·이미지에 의미 검색을, 2024-07 개인 인벤토리 모델에도 의미 검색을 넣었고[22][23], 의미 검색이 이름 검색을 가린다는 불만에 2025 정확 일치 검색을 더했습니다.[24] 철자 교정 공지는 'Content Understanding' 팀을 함께 적었습니다.[25]",
+   "actually": {
+    "items": [
+     "의미 검색 + 정확 일치(따옴표) 섞기 — 소리는 아티스트·앨범 필드까지 맞춘다.[24]",
+     "영어 철자 교정과 분류 제안(facet suggestion).[25]",
+     "생성형 AI 쪽은 회사 3D 생성 모델 Cube.[27]"
+    ]
+   },
+   "how_far": "우대 사항입니다.[1] 셋 중 하나를 '규모'와 함께 말할 수 있으면 충분합니다.{추론}",
+   "refs": [
+    1,
+    22,
+    23,
+    24,
+    25,
+    27
+   ],
+   "study": [
+    "ir-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with modern deep learning frameworks (e.g., PyTorch, TensorFlow) and end-to-end ML workflows.",
+   "short": "PyTorch 같은 도구로 데이터 준비부터 배포까지 ML 한 바퀴를 돌려 봤으면 좋다.",
+   "why": "회사의 3D 모델 Cube 는 코드와 가중치를 GitHub 에 공개했고[31], ML 게이트웨이로 회사 모델을 서빙합니다.[29]",
+   "actually": {
+    "items": [
+     "데이터 모으기(권리자 승인 이미지) → 학습 → 평가 → 배포 → 감시.{추론}",
+     "공개된 Cube 코드로 3D 모양 토큰화·글→모양 생성을 직접 돌려 볼 수 있다.[31]"
+    ]
+   },
+   "how_far": "우대 사항입니다.[1] '한 바퀴'를 자기 프로젝트로 보여 줄 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    29,
+    31
+   ],
+   "study": [
+    "d2l",
+    "ml-system-design",
+    "cube-github"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of 3D geometry or asset workflows.",
+   "short": "3D 기하나 에셋 제작 흐름을 알면 좋다 — 권리자 3D 자산을 받아 게임에 넣는 길을 설계하니까.",
+   "why": "마켓 아이템 업로드·발행에는 메시·텍스처·분류 규칙이 따르고[15], 복제 탐지는 메시와 텍스처 조합을 봅니다.[11] 회사가 예고한 '라이선스 에셋 묶음'은 권리자의 모델·메시를 크리에이터에게 건네는 일입니다.[9]",
+   "actually": {
+    "items": [
+     "권리자 3D 파일 → 로블록스 형식 변환·검사 → 마켓/Creator Store 등록.{추론}",
+     "메시를 정규화(위치·크기)해 비교하기, 폴리곤 수·텍스처 크기 제한 검사.{추론}"
+    ]
+   },
+   "how_far": "우대 사항입니다.[1] 메시·UV·텍스처가 무엇이고 3D 툴에서 게임까지 어떤 순서로 가는지 설명할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    9,
+    11,
+    15
+   ],
+   "study": [
+    "pmp-book",
+    "cube-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for empowering creators through innovative technology.",
+   "short": "크리에이터가 큰 IP 로 돈을 벌게 돕는 일에 마음이 가는 사람.",
+   "why": "회사는 라이선스로 작은 크리에이터도 유명 IP 를 쓰고 수익을 나눌 수 있게 한다고 소개했습니다.[3][4]",
+   "actually": {
+    "items": [
+     "DevForum 공지 댓글의 크리에이터 요청(이의 제기 길·더 많은 필터)을 읽고 제품에 반영하기.[11][21]"
+    ]
+   },
+   "how_far": "우대 사항입니다.[1] 로블록스에서 직접 무언가를 만들어 Creator Store 에 올려 본 경험이 가장 쉬운 증명입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    11,
+    21
+   ],
+   "study": [
+    "creator-store-doc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.",
+   "short": "샌머테이오 근무 기본급은 연 $295,250~$345,040, 주식 보상·복지는 따로 — 요건이 아니라 연봉 안내다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다.[35]",
+   "actually": {
+    "items": [
+     "공고 하단에 기본급 범위 $295,250—$345,040 이 적혀 있다.[1]",
+     "정규직은 모두 주식 보상과 복지 대상이다.[1][32]"
+    ]
+   },
+   "how_far": "지원 요건이 아닙니다. 아래 '연봉' 칸을 봅니다.",
+   "refs": [
+    1,
+    32,
+    35
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "ip-docs",
+   "title": "IP licensing for creators",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/ip-licensing/creators",
+   "why": "업무 둘째·넷째 줄의 지금 규칙 — 라이선스 종류·제안 흐름·만료·배지·수익 배분 예. 한국어판(ko-kr)도 있다."
+  },
+  {
+   "id": "license-manager-doc",
+   "title": "License Manager",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/ip-licensing/license-manager",
+   "why": "권리자 쪽 화면이 무엇을 받고 무엇을 잠그는지 — 업무 첫 줄 '권리자 온보딩'을 회사 말로 본다."
+  },
+  {
+   "id": "creator-store-doc",
+   "title": "Creator Store",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/production/creator-store",
+   "why": "Creator Store 의 분류·판매 조건·지급·업로드 한도. 직접 에셋을 하나 올려 보며 읽는다."
+  },
+  {
+   "id": "audio-assets-doc",
+   "title": "Audio assets",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/audio/assets",
+   "why": "업무 다섯째 줄 — 소리 업로드 규칙·한도·Open Cloud 업로드·공개 범위."
+  },
+  {
+   "id": "ir-book",
+   "title": "Introduction to Information Retrieval",
+   "by": "Manning · Raghavan · Schütze · Cambridge University Press · 2008",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nlp.stanford.edu/IR-book/",
+   "why": "역색인·순위·평가(정밀도·재현율)의 교과서. 우대 첫 줄 '큰 검색 시스템'과 라이브러리 검색의 바탕. 저자 사이트에 전문 무료."
+  },
+  {
+   "id": "clip-paper",
+   "title": "Learning Transferable Visual Models From Natural Language Supervision (CLIP)",
+   "by": "Radford 외 · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2103.00020",
+   "why": "글로 그림을 찾는 원리 — 요건 '이미지 이해'와 에셋 의미 검색."
+  },
+  {
+   "id": "cube-paper",
+   "title": "Cube: A Roblox View of 3D Intelligence",
+   "by": "Roblox Foundation AI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2503.15475",
+   "why": "회사가 3D 모양을 어떻게 토큰으로 바꾸는지 — 요건 '3D 물체 이해'를 이 회사 말로."
+  },
+  {
+   "id": "cube-github",
+   "title": "Roblox/cube",
+   "by": "Roblox · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/Roblox/cube",
+   "why": "공개된 코드·가중치로 3D 토큰화·글→모양 생성을 직접 돌려 본다 — 우대 'end-to-end ML'."
+  },
+  {
+   "id": "d2l",
+   "title": "Dive into Deep Learning",
+   "by": "Zhang 외",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://d2l.ai/",
+   "why": "PyTorch 코드로 합성곱·트랜스포머·학습 루프까지 — 요건 'CV·AI 기초'와 우대 'PyTorch'."
+  },
+  {
+   "id": "ml-system-design",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "데이터 → 학습 → 배포 → 감시 전 과정. 요건 'ML 모델을 실서비스에'를 한 권으로."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 정재부·김영준·이도경 옮김 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "트랜잭션·이벤트 스트림·파생 데이터 장 — 라이선스 상태를 세 가게와 검색 색인에 빠짐없이 퍼뜨리는 설계."
+  },
+  {
+   "id": "system-design-interview",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "요건 '클라우드 백엔드를 키워 본 경험'을 면접 말로 — 캐시·큐·샤딩의 기본 틀."
+  },
+  {
+   "id": "pmp-book",
+   "title": "Polygon Mesh Processing",
+   "by": "Botsch · Kobbelt · Pauly · Alliez · Lévy · A K Peters · 2010",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "http://www.pmp-book.org/",
+   "why": "메시 표현·단순화·정규화 — 우대 '3D 기하'와 메시 비교의 기초."
+  },
+  {
+   "id": "react-ko",
+   "title": "React 공식 문서 (한국어) · 빠르게 시작하기",
+   "by": "React",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/learn",
+   "why": "요건 'React 를 접해 봄' — 권리자·크리에이터 화면을 직접 고칠 만큼."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석이 맡는 범위 밖의 일 — 기술 방향 정하기·권한 없이 여러 팀 끌기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스에서 라이선스·에셋 흐름 직접 밟기",
+   "time": "1주",
+   "goal": "권리자·크리에이터·구매자 쪽에서 라이선스와 에셋이 어떻게 움직이는지 화면으로 안다.",
+   "resources": [
+    "ip-docs",
+    "license-manager-doc",
+    "creator-store-doc",
+    "audio-assets-doc"
+   ],
+   "task": "Studio 로 작은 모델 하나와 효과음 하나를 올려 Creator Store 에 무료로 내걸고, Licenses 카탈로그에서 IP 하나의 조건(비율·기간·자격)을 표로 옮긴다. 문서의 100 Robux 배분 예를 위 파이썬 예처럼 계산해 맞춰 본다."
+  },
+  {
+   "title": "권리·라이선스 데이터 모델과 정산",
+   "time": "2주",
+   "goal": "권리자·IP·라이선스·계약·판매를 표로 설계하고, 만료가 여러 가게에 퍼지는 흐름을 만든다.",
+   "resources": [
+    "ddia",
+    "system-design-interview"
+   ],
+   "task": "가상 데이터로 권리자 3곳·라이선스 5개·아이템 200개를 만들고, 판매 이벤트를 큐로 받아 수익 몫을 쌓는 작은 서비스를 짠다. 라이선스 하나를 만료시켜 '판매 중단' 이벤트가 아바타·Creator Store 두 가짜 가게에 다 닿는지 테스트로 확인한다."
+  },
+  {
+   "title": "에셋 검색 — 글자 검색과 의미 검색 섞기",
+   "time": "2주",
+   "goal": "정확 일치와 임베딩 검색을 섞은 순위를 만들고 정밀도로 비교할 수 있다.",
+   "resources": [
+    "ir-book",
+    "clip-paper",
+    "react-ko"
+   ],
+   "task": "공개 CLIP 모델로 가상 에셋 썸네일 500장을 벡터로 만들고, 따옴표 정확 일치 + 의미 검색을 섞은 검색 API 와 React 검색 화면을 만든다. 질문 20개에 정답을 붙여 두 방식의 상위 10개 정밀도를 잰다."
+  },
+  {
+   "title": "무단 사용 찾기 — 그림과 3D",
+   "time": "2~3주",
+   "goal": "참조 이미지와 비슷한 그림·메시를 찾아 검토 대기열에 올리는 흐름을 만든다.",
+   "resources": [
+    "cube-paper",
+    "cube-github",
+    "pmp-book",
+    "d2l",
+    "ml-system-design"
+   ],
+   "task": "직접 만든 캐릭터 그림 10장을 '참조'로 두고, 일부를 돌리고·색을 바꾸고·잘라 만든 복제와 무관한 그림을 섞는다. 평균 해시와 CLIP 임베딩 두 방법의 정밀도·재현율을 비교하고, 기준을 넘은 것만 검토 목록(JSON)에 쌓는다. 여유가 되면 메시를 여러 각도에서 렌더링해 같은 방법을 3D 에 적용한다."
+  },
+  {
+   "title": "수석의 시야 (계속)",
+   "time": "계속",
+   "goal": "권리·검색·ML·음악을 한 플랫폼으로 묶는 설계 문서를 쓰고 면접에서 말할 수 있다.",
+   "resources": [
+    "staffeng",
+    "audio-assets-doc"
+   ],
+   "task": "지금까지 만든 것을 '라이선스 에셋 묶음' 기능 설계 문서(목표·데이터 모델·만료/해지 처리·오탐 되돌리기·단계별 배포)로 한 장에 정리한다."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer - Commercial Content",
+   "url": "https://careers.roblox.com/jobs/8094470",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "그린하우스 원문(영문) — Creator 조직, 업무 5줄·요건 7줄·우대 4줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 일부 비자 지원 어려움"
+  },
+  {
+   "n": 2,
+   "title": "DevForum · Introducing the License Manager and Catalog for Popular IPs and Creative Works",
+   "url": "https://devforum.roblox.com/t/introducing-the-license-manager-and-catalog-for-popular-ips-and-creative-works/3669845",
+   "kind": "company",
+   "date": "2025-05-29",
+   "note": "처음엔 게임 전체 라이선스만, 상표·증빙 요건, 6-06 이용약관 갱신, 다른 라이선스 종류는 나중에"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Launches New Licensing Platform for Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/07/roblox-launches-new-licensing-platform-for-experiences",
+   "kind": "company",
+   "date": "2025-07-15",
+   "note": "License Manager — 라이언스게이트·넷플릭스·세가·고단샤, IP 7개, 권리자의 IP 사용 검색·수익 몫 자동 수령(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Self-Serve IP Licensing",
+   "url": "https://about.roblox.com/newsroom/2025/11/roblox-self-serve-ip-licensing",
+   "kind": "company",
+   "date": "2025-11-11",
+   "note": "모든 권리자에게 개방, 수익 몫 보통 10~25%, 사용 신청 1,500건+"
+  },
+  {
+   "n": 5,
+   "title": "DevForum · Roblox launches Self-Serve IP Licensing for IP Holders",
+   "url": "https://devforum.roblox.com/t/roblox-launches-self%E2%80%91serve-ip-licensing-for-ip-holders/4063098",
+   "kind": "company",
+   "date": "2025-11-11",
+   "note": "전 세계 독점 권리·이력·전용 계정·등록증/위임장, 사람이 승인한 참조 이미지·키워드로 도는 Deep Scan, 이상 탐지, 공공 저작물 거절, 다음 일로 부수적 사용 라이선스, 공공 저작물 음악은 유통사와 검토 중"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Creator Docs · IP licensing for creators",
+   "url": "https://create.roblox.com/docs/ip-licensing/creators",
+   "kind": "company",
+   "note": "라이선스 종류(게임 전체·게임 안 판매·마켓), 라이선스당 아이템 100개, 표준/조건부 제안 14일, 이견 두 번, 만료 시 판매 중단·구매자는 보유, 라이선스 배지 자동, 100 Robux 게임 패스 수익 배분 예"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Creator Docs · License Manager",
+   "url": "https://create.roblox.com/docs/ip-licensing/license-manager",
+   "kind": "company",
+   "note": "권리 증빙, 썸네일 5장, 수익 몫 0~95%(쓰이면 잠김), 기간 한정/영구, 자격(DAU·연령 등급·마켓 수입), IP 이미지 10장 이상이면 매일 매치·게임 화면 캡처, 매치 요청 하루 3번, 분석(7일 DAU·방문·Robux)"
+  },
+  {
+   "n": 8,
+   "title": "DevForum · Licensing Platform Update: In-Game Sales License and 3 New Kodansha IPs",
+   "url": "https://devforum.roblox.com/t/licensing-platform-update-in-game-sales-license-and-3-new-kodansha-ips/4868288",
+   "kind": "company",
+   "date": "2026-09-12",
+   "note": "게임 패스·개발자 상품에만 비율, 만료 뒤 크리에이터가 내림, 구독은 아직, 다음 일로 라이선스 에셋·접근 제어 에셋(이미지·모델·메시·음악)"
+  },
+  {
+   "n": 9,
+   "title": "DevForum · Create IP-Based Avatar Items With Marketplace Licenses",
+   "url": "https://devforum.roblox.com/t/create-ip-based-avatar-items-with-marketplace-licenses/4921794",
+   "kind": "company",
+   "date": "2026-10-08",
+   "note": "아바타 아이템 라이선스, 라이선스당 100개, 아이템당 라이선스 하나, 만료 시 판매 중단, '올해 안' 라이선스 에셋 묶음, 접근 제어 에셋 검토, 직원 답글이 수익 배분 그림 오류 인정"
+  },
+  {
+   "n": 10,
+   "title": "DevForum · Introducing Rights Manager",
+   "url": "https://devforum.roblox.com/t/introducing-rights-manager/2880717",
+   "kind": "company",
+   "date": "2024-03-18",
+   "note": "로블록스 밖 권리자도 삭제 요청, 3단계 본인 확인, 게임·아바타 아이템·에셋(모델·플러그인·소리·이미지·영상), 처음엔 대량 요청 없음 — 대량 요청·자동 검색·매칭·상표 절차는 다음 일"
+  },
+  {
+   "n": 11,
+   "title": "DevForum · Protecting Original 3D Items on Marketplace",
+   "url": "https://devforum.roblox.com/t/protecting-original-3d-items-on-marketplace/4820200",
+   "kind": "company",
+   "date": "2026-08-19",
+   "note": "메시·텍스처·애니메이션이 지나치게 비슷한 아이템 삭제(메시 + 텍스처 조합으로 판단), 구매자 7영업일 안 자동 환불, 같은 사람·같은 그룹 예외, 다른 아이템 종류로 확대 예정, 댓글은 이의 제기 길 부족 지적"
+  },
+  {
+   "n": 12,
+   "title": "DevForum · Introducing the new Creator Store",
+   "url": "https://devforum.roblox.com/t/introducing-the-new-creator-store/2805975",
+   "kind": "company",
+   "date": "2024-01-23",
+   "note": "모델·플러그인 달러 판매, 수수료 없이 결제 비용만(02-12 갱신 약 10%), 2022년부터 악성·복제 에셋 4,700만 개 삭제, 월 제출 한도 뒤 스팸 90% 감소"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Creator Docs · Creator Store",
+   "url": "https://create.roblox.com/docs/production/creator-store",
+   "kind": "company",
+   "note": "분류(3D·효과·2D·게임플레이·플러그인·오디오), 유료는 모델·플러그인만, 가격 범위(모델 $2.99~$49.99·플러그인 $4.99~$249.99), Stripe·본인 확인, 30일 보류·매달 1일 지급, 30일 업로드 한도, 권리 침해는 Rights Manager"
+  },
+  {
+   "n": 14,
+   "title": "DevForum · New Creator Store Layout and Search",
+   "url": "https://devforum.roblox.com/t/new-creator-store-layout-and-search/4603900",
+   "kind": "company",
+   "date": "2026-04-29",
+   "note": "Models 를 Gameplay·Visual Effects 로 나눔, 세부 분류 안 검색, 오디오·플러그인은 어디서든 검색, 다음 일로 태그·잘못 분류 신고·스크립트 에셋 샌드박스"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Creator Docs · Marketplace policy",
+   "url": "https://create.roblox.com/docs/marketplace/marketplace-policy",
+   "kind": "company",
+   "note": "본인 확인, 업로드 80~500 Robux, 발행 선금 10~2,500 Robux, 남의 IP 는 권리자 허락 필요, 지나치게 비슷한 아이템 금지"
+  },
+  {
+   "n": 16,
+   "title": "DevForum · Amplify Your Experiences with New Music",
+   "url": "https://devforum.roblox.com/t/amplify-your-experiences-with-new-music/3164792",
+   "kind": "company",
+   "date": "2024-09-19",
+   "note": "Creator Store 'DistroKid Hits', 녹음·작곡 권리 모두 가진 아티스트만, 모든 소리를 Audible Magic 과 대조, 음악/효과음·새 곡·인기 필터, 그룹은 아직 못 받음"
+  },
+  {
+   "n": 17,
+   "title": "DevForum · [Beta] Introducing the Music Top 100 Chart on Roblox",
+   "url": "https://devforum.roblox.com/t/beta-introducing-the-music-top-100-chart-on-roblox/3301659",
+   "kind": "company",
+   "date": "2024-12-11",
+   "note": "매주 갱신, 재생 시간 + 쓰는 게임 수, ISRC 확인 곡만, DistroKid 18만 곡(2024-12 기준), 직원 답글: 차트 API·SearchAudio 지원 검토 중"
+  },
+  {
+   "n": 18,
+   "title": "DevForum · Launching Music on the Game Details Page and New Songs from Too Lost",
+   "url": "https://devforum.roblox.com/t/launching-music-on-the-game-details-page-and-new-songs-from-too-lost/4760221",
+   "kind": "company",
+   "date": "2026-07-27",
+   "note": "Too Lost 곡 수천 곡(권리 정리된 곡), 게임 상세 페이지에 곡 표시 조건(검토·재생 수·본인 확인·오디오 약관), 15초 미리 듣기"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Creator Docs · Audio assets",
+   "url": "https://create.roblox.com/docs/audio/assets",
+   "kind": "company",
+   "note": "Creator Store 소리·음악 10만 개 이상, mp3·ogg·wav·flac, 20MB·7분 미만, 48kHz 이하, 본인 확인 계정 30일 2,000개, Open Cloud 로도 업로드, 기본 비공개"
+  },
+  {
+   "n": 20,
+   "title": "Music Week · Epidemic Sound announces Roblox partnership",
+   "url": "https://www.musicweek.com/digital/read/epidemic-sound-announces-roblox-partnership/095645",
+   "kind": "news",
+   "date": "2026-12-02",
+   "note": "Epidemic Sound 카탈로그를 Creator Store 와 Moments(게임 영상 탭)에, 금액 비공개 — 검색 결과 요약으로 확인(원문 열람은 일부 매체 403)"
+  },
+  {
+   "n": 21,
+   "title": "DevForum · New Audio Discovery Features",
+   "url": "https://devforum.roblox.com/t/new-audio-discovery-features/2618235",
+   "kind": "company",
+   "date": "2023-09-25",
+   "note": "분류·분위기·인기 탐색, 소리 의미 검색, 길이 필터, 관련도·많이 쓰인 순·길이순 정렬"
+  },
+  {
+   "n": 22,
+   "title": "DevForum · Search Improvements in the Creator Marketplace",
+   "url": "https://devforum.roblox.com/t/search-improvements-in-the-creator-marketplace/2467529",
+   "kind": "company",
+   "date": "2023-07-13",
+   "note": "모델·소리·메시·이미지 의미 검색, 긴 문장·여러 언어, Toolbox 에서도"
+  },
+  {
+   "n": 23,
+   "title": "DevForum · Semantic Search for Models in Studio Toolbox Inventory",
+   "url": "https://devforum.roblox.com/t/semantic-search-for-models-in-studio-toolbox-inventory/3077297",
+   "kind": "company",
+   "date": "2024-07-19",
+   "note": "개인 인벤토리 모델 의미 검색, 이름 없는 에셋 수천 개 문제, 직원 답글: 모델 내용 정보가 들어간 임베딩과 맞춘다"
+  },
+  {
+   "n": 24,
+   "title": "DevForum · Exact match searches in Creator Store",
+   "url": "https://devforum.roblox.com/t/exact-match-searches-in-creator-store/3492534",
+   "kind": "company",
+   "date": "2025-02-20",
+   "note": "따옴표 정확 일치(제목, 소리는 아티스트·앨범도), 03-12 모두에게"
+  },
+  {
+   "n": 25,
+   "title": "DevForum · Improving Creator Marketplace Search with Spell Correction & Facet Suggestions",
+   "url": "https://devforum.roblox.com/t/improving-creator-marketplace-search-with-spell-correction-facet-suggestions/2729982",
+   "kind": "company",
+   "date": "2023-12-04",
+   "note": "Content Understanding·Creator Marketplace 팀, 영어 철자 교정(로블록스 낱말 사전), 분류 제안은 확신할 때만"
+  },
+  {
+   "n": 26,
+   "title": "Roblox · AI moderation at massive scale",
+   "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+   "kind": "company",
+   "date": "2025-07",
+   "note": "크리에이터가 하루 수백만 개 에셋을 올림, 여러 데이터 형태를 다루는 트랜스포머 기반 검열 모델"
+  },
+  {
+   "n": 27,
+   "title": "Introducing Roblox Cube: Our Core Generative AI System for 3D and 4D",
+   "url": "https://about.roblox.com/newsroom/2025/03/introducing-roblox-cube",
+   "kind": "company",
+   "date": "2025-03-17",
+   "note": "회사 자체 3D 생성 모델, Mesh Generation API(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 28,
+   "title": "Cube: A Roblox View of 3D Intelligence (arXiv 2503.15475)",
+   "url": "https://arxiv.org/abs/2503.15475",
+   "kind": "company",
+   "date": "2025-03-19",
+   "note": "Foundation AI 팀 — 3D 모양의 이산 토큰화, 3D 학습 데이터가 글·그림·영상보다 훨씬 적다(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 29,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "큰 모델의 단일 입구 ML 게이트웨이, 회사 모델 서빙(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 30,
+   "title": "Radford 외 · Learning Transferable Visual Models From Natural Language Supervision (CLIP, arXiv 2103.00020)",
+   "url": "https://arxiv.org/abs/2103.00020",
+   "kind": "reference",
+   "date": "2021",
+   "note": "글과 그림을 같은 벡터 공간에 두는 방법 — 보통 이런 것, 로블록스 자료 아님"
+  },
+  {
+   "n": 31,
+   "title": "GitHub · Roblox/cube",
+   "url": "https://github.com/Roblox/cube",
+   "kind": "company",
+   "note": "모양 토크나이저와 글→모양 생성 모델 코드·가중치 공개"
+  },
+  {
+   "n": 32,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 33,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 34,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식"
+  },
+  {
+   "n": 35,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 36,
+   "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 37,
+   "title": "Roblox Careers · Principal Software Engineer - Content Lifecycle",
+   "url": "https://careers.roblox.com/jobs/7650307",
+   "kind": "posting",
+   "note": "Studio 쪽 콘텐츠 수석 — 기본급 $295,250~$345,040(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 38,
+   "title": "Roblox Careers · Principal Engineer, Studio Builder Tools",
+   "url": "https://careers.roblox.com/jobs/7834163",
+   "kind": "posting",
+   "note": "같은 크리에이터 쪽 수석 — 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 39,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 40,
+   "title": "Roblox Careers · Software Engineer, Creator Services Communication",
+   "url": "https://careers.roblox.com/jobs/8283641",
+   "kind": "posting",
+   "date": "2026-10-27",
+   "note": "같은 크리에이터 서비스 조직 — C# 백엔드 서비스·React 화면·Kafka·Flink·Elasticsearch/Redis/ClickHouse(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 41,
+   "title": "PocketGamer.biz · Roblox workforce grows 24% to over 3,000 full-time staff",
+   "url": "https://www.pocketgamer.biz/roblox-workforce-grows-24-to-over-3000-full-time-staff/",
+   "kind": "news",
+   "note": "연차보고서 기준 2025-12-31 정규직 3,065명"
+  },
+  {
+   "n": 42,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기"
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — Studio 쪽 Content Lifecycle 수석과 같은 칸이다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 글",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [34]"
+   },
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $394,921",
+    "basis": "공시 · 2025 회계연도",
+    "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [36]"
+   },
+   {
+    "label": "같은 회사 Principal Software Engineer - Content Lifecycle",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Studio 쪽 콘텐츠 수석 — 이 자리와 같은 범위 [37]"
+   },
+   {
+    "label": "같은 회사 Principal Engineer, Studio Builder Tools",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "크리에이터 도구 쪽 수석 [38]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [39]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [35]. 같은 '수석' 이름이라도 공고마다 범위가 한 칸씩 다르다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [32]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [34]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [32]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [33]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [41]."
+ },
+ "fit": {
+  "good": [
+   "콘텐츠 권리·라이선스·정산 시스템(음원 유통, 스톡 이미지, 앱 마켓 등)을 만들어 본 사람[1]",
+   "백엔드 서비스와 이미지·3D 임베딩 모델 서빙을 둘 다 운영해 본 사람[1][7]",
+   "Creator Store·마켓플레이스 검색처럼 '찾기' 품질을 숫자로 올려 본 사람[22][24]",
+   "법무·사업·ML 팀 사이에서 정해지지 않은 기능을 처음부터 시작하는 걸 즐기는 사람[8][9]"
+  ],
+  "hard": [
+   "9년 경력·두 언어·ML 배포까지 — 백엔드만, 또는 모델 연구만 해 온 경력으로는 맞추기 어렵다[1]",
+   "권리 검증·매치 모델의 내부 구조는 공개되지 않아 준비는 공식 문서·DevForum 공지로 할 수밖에 없다[5][7]",
+   "미국 본사 주 3일 출근, 일부 비자는 지원이 어렵다고 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "라이선스가 만료되는 순간, 아바타 마켓·Creator Store·게임 안 상품에서 각각 무엇이 일어나야 하나요? 하나라도 놓치면 어떻게 알아채겠어요?",
+   "a": "가게마다 다른 만료 규칙(판매 중단·구매자 보유·크리에이터가 내림)과 상태 전파 설계.[6][8][9]"
+  },
+  {
+   "q": "100 Robux 게임 패스, 비율 10% 일 때 누가 얼마를 받나요? 소수점은 어떻게 처리하겠어요?",
+   "a": "공식 문서의 배분 예와 정산 반올림 규칙.[6]"
+  },
+  {
+   "q": "권리자가 승인한 캐릭터 그림 10장으로 수백만 개 게임 화면에서 그 캐릭터를 찾으려면?",
+   "a": "매일 도는 IP 매치와 Deep Scan — 임베딩·후보·검토 대기열.[5][7]"
+  },
+  {
+   "q": "의미 검색을 넣었더니 이름으로 라이브러리를 찾던 사람들이 불평합니다. 어떻게 하겠어요?",
+   "a": "회사가 실제로 정확 일치 검색을 더한 사례.[23][24]"
+  },
+  {
+   "q": "복제 탐지가 원작자를 잘못 내렸다면, 시스템은 무엇을 갖추고 있어야 하나요?",
+   "a": "자동 환불·예외 규칙과 댓글의 이의 제기 요구.[11]"
+  },
+  {
+   "q": "유통사 셋(DistroKid·Too Lost·Epidemic Sound)의 곡 정보를 한 라이브러리로 합칠 때 무엇이 먼저 깨지나요?",
+   "a": "ISRC·아티스트·권리 정보가 유통사마다 다름, 저작권 대조.[16][17][18][20]"
+  }
+ ],
+ "caveat": "로블록스는 Commercial Content 팀의 범위와 License Manager 의 내부 구조(권리 검증 모델 Deep Scan·IP 매치·정산 계산)를 공개 설계 문서로 내지 않았습니다. 그래서 '무엇이 있나'는 Creator Docs·DevForum 공식 공지·뉴스룸에서, '보통 어떻게 하나'(임베딩 검색·지각 해시·CLIP)는 공개 논문과 직접 돌린 작은 파이썬 예로 보였습니다 — 로블록스가 그렇게 한다는 뜻이 아닙니다. 수익 배분 예는 문서 그림에 오류가 있었다고 직원이 인정한 적이 있어(2026-10)[9] 문서가 바뀌면 숫자도 바뀔 수 있습니다. Epidemic Sound 제휴는 매체 기사로만 확인했고, 이 팀 자체의 발표 영상은 찾지 못했습니다. 연봉·복지·위치·일부 회사 자료는 같은 회사의 다른 풀이가 확인한 출처를 다시 썼습니다."
+}
