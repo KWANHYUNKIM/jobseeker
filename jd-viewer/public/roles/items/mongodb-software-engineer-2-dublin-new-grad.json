@@ -1,0 +1,910 @@
+{
+ "id": "mongodb-software-engineer-2-dublin-new-grad",
+ "company": "MongoDB",
+ "role": "Software Engineer 2 — 신입·경력 18개월 이하 (더블린)",
+ "team": "제품·기술 조직의 신입 공채 — 붙는 팀은 공고에 없다",
+ "jobs": [
+  "ats-greenhouse:mongodb:7613695"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "더블린에서 MongoDB 제품의 **새 기능을 설계·구현·테스트하고 운영까지 돕는** 신입 소프트웨어 엔지니어 자리입니다. 갓 졸업했거나 경력 18개월 이하면 지원할 수 있고, 어느 팀인지는 공고에 없습니다.[1]",
+  "env": "더블린 거주자를 찾는 **하이브리드** 근무입니다.[1] 더블린은 회사의 국제 본사이고 2027년까지 아일랜드 인원을 500명 넘게 늘린다고 발표했습니다.[7][10]",
+  "oneline": "요건은 **자료구조·알고리즘·설계 기초 + 한 언어 능숙 + 테스트까지 해 본 경험** 세 가지. 학위와 '18개월 이하'가 문턱입니다."
+ },
+ "lines": [
+  {
+   "section": "qualification",
+   "quote": "In the process of receiving or having received a Bachelor’s or Master’s degree in Computer Science, Computer Engineering, or a related field",
+   "short": "컴퓨터공학·관련 전공 학사·석사 졸업(예정)자 — 신입 공채라서.",
+   "why": "이 자리는 회사의 신입·인턴 채용 통로(Early Talent) 공고로, 장애가 있으면 'Early Talent 채용 담당자'에게 알리라고 적혀 있습니다.[1] 회사는 캠퍼스 프로그램 출신이 미국 엔지니어의 약 3분의 1이라고 밝힐 만큼 신입 채용을 크게 씁니다.[4]",
+   "actually": {
+    "items": [
+     "졸업 예정(재학 중)이어도 된다 — 'in the process of'.[1]",
+     "'관련 전공'의 범위는 공고에 없다. 수학·전자공학처럼 프로그래밍 과목이 많은 전공이 보통 든다 {추론}.",
+     "같은 더블린에서 2027 인턴(여름·6개월) 공고가 따로 열려 있다 — 아직 졸업이 멀면 그쪽이 맞다.[2]"
+    ]
+   },
+   "how_far": "전공명보다 셋째 줄(자료구조·알고리즘·설계)을 증명하는 게 중요합니다. 비전공이면 그 과목을 들었다는 기록(성적표·프로젝트)을 이력서에 드러냅니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "mdb-students"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Recent graduates (including Summer 2026) or professionals with up to 18 months of experience.",
+   "short": "2026년 여름 졸업자까지 포함, 경력은 18개월 이하만 — 그 이상이면 다른 레벨 공고로.",
+   "why": "공고가 대상을 졸업생과 경력 18개월 이하로 정했습니다.[1] 같은 회사의 Software Engineer 3 공고는 경력 3년 이상을 요구해[19] 레벨마다 경력 범위가 갈립니다.",
+   "actually": {
+    "items": [
+     "2026년 여름 졸업자도 '최근 졸업'에 들어간다.[1]",
+     "인턴·연구 조교 기간을 경력으로 셀지는 공고에 없다 — 보통 정규직 기간만 센다 {추론}.",
+     "18개월을 넘긴 사람은 Software Engineer 3 처럼 위 레벨 공고를 본다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "내 경력이 18개월 안인가 — 셈",
+     "body": "2025-03 입사 → 2026-12 지원이면 21개월로 넘습니다. 2025-09 입사면 15개월로 안입니다. (연 차이 × 12 + 월 차이로 센 값)",
+     "lang": "text",
+     "code": "(2026-2025)*12 + (12-3) = 21개월 → 넘음\n(2026-2025)*12 + (12-9) = 15개월 → 안"
+    }
+   ],
+   "how_far": "이력서의 정규직 기간을 월 단위로 정확히 적습니다. 18개월에 걸치면 채용 담당자 면담에서 먼저 확인합니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a foundation in computer science theory, with competencies in data structures, algorithms, and software design",
+   "short": "면접이 자료구조·알고리즘 문제와 '어떻게 나눠 짤까'를 묻는 자리라서.",
+   "why": "신입·인턴 채용은 채용 담당자 → 현직 팀원 → 매니저·팀원 2~3명 연속 면접 → 평가 순서입니다.[2] 들어가서는 큰 기존 코드에 손을 대야 합니다 — 한 인턴은 여러 서버에 나눠 담은(샤딩) 데이터의 집계 파이프라인을 같은 결과로 더 빠르게 바꿨습니다.[5]",
+   "level": {
+    "basic": "배열·해시맵·스택·큐·트리·그래프, 정렬·이분 탐색, 시간 복잡도(빅오)",
+    "work": "BFS/DFS·위상 정렬·힙·동적 계획법, 문제를 듣고 자료구조를 고른 이유 말하기",
+    "team": "남이 짠 큰 코드 읽기, 함수·모듈 나누기와 테스트 — 나눈 이유를 말할 수 있는 정도"
+   },
+   "actually": {
+    "intro": "면접 문항은 공개되지 않았습니다. 이 회사 일에 자주 나오는 꼴입니다 {추론}.",
+    "items": [
+     "**해시맵·트리** — 데이터베이스 색인(인덱스)이 왜 빠른지의 바탕.",
+     "**그래프** — 작업 의존 관계(빌드 → 테스트 → 배포)를 순서대로 세우기.",
+     "**같은 결과, 다른 비용** — 결과는 그대로 두고 더 싸게 바꾸기.[5]",
+     "**설계** — 마지막 면접에 매니저가 들어오므로 '어떻게 나눴고 왜'를 설명하는 연습이 필요하다.[2]"
+    ]
+   },
+   "how_far": "학부 자료구조·알고리즘 수업을 듣고 중간 난이도 문제를 말로 설명하며 풀 수 있는 정도가 최소선입니다 {추론}. 외운 답보다 **왜 그 자료구조인지** 말하는 게 중요합니다.",
+   "refs": [
+    2,
+    5
+   ],
+   "study": [
+    "coding-test-ndb",
+    "ctci-ko",
+    "clrs",
+    "ousterhout"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficient in one of our commonly used languages which include C++, Go, Ruby, Python, Java, Javascript, Node.js, or comparable high level programming languages",
+   "short": "언어는 하나면 된다 — 붙는 팀의 언어는 들어가서 배운다.",
+   "why": "MongoDB는 팀마다 언어가 다릅니다. 데이터베이스 서버 본체는 C++이고[14], 클러스터를 관리하는 Atlas 쪽 공고는 Java·C#·Go 같은 컴파일 언어를 요구합니다.[25] 어느 팀에 붙을지 모르니 **한 언어를 깊게** 하는 사람을 뽑습니다 {추론}.",
+   "actually": {
+    "items": [
+     "쿼리 팀 인턴은 C++ 경험 없이 들어와 둘째 주에 며칠짜리 C++ 교육을 받았다.[5]",
+     "사내 CI(지속 통합) 도구 Evergreen 은 Go 로 짜여 있다.[15]",
+     "'능숙'은 문법이 아니라 그 언어로 테스트까지 갖춘 프로그램을 끝까지 만들어 본 경험이다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 쓸 한 언어(파이썬·자바가 흔함)로 표준 자료구조를 막힘없이 쓰고 예외 처리·테스트를 짤 수 있으면 됩니다 {추론}. 두 번째 언어는 들어가서 배운 사례가 있습니다.[5]",
+   "refs": [
+    5,
+    14,
+    15,
+    25
+   ],
+   "study": [
+    "py-tutorial",
+    "go-tour",
+    "mongo-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience writing and testing software whether as part of an internship, in a personal project, in a coding competition, or for research",
+   "short": "인턴·개인 프로젝트·대회·연구 어디서든 '짜고 테스트까지' 해 본 경험이면 된다.",
+   "why": "MongoDB는 바뀐 코드를 여러 플랫폼에서 시험하려고 CI 도구(Evergreen)를 직접 만들었을 만큼 테스트를 무겁게 봅니다.[15] 신입도 첫날부터 그 흐름 안에서 코드를 냅니다 {추론}.",
+   "actually": {
+    "items": [
+     "경험의 출처는 넷 중 아무거나 — 인턴·개인 프로젝트·코딩 대회·연구.[1]",
+     "'testing'은 손으로 눌러 보기가 아니라 **자동 테스트 코드**를 뜻한다고 보는 게 안전하다 {추론}.",
+     "Evergreen 은 바뀐 코드만 골라 미리 시험(패치 빌드)하고, 실패하면 어느 커밋에서 깨졌는지 찾아 준다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "함수 하나 + 테스트 셋 — 직접 돌린 출력",
+     "body": "보통 경우·빈 입력·동점 셋을 시험합니다. 출력: test_basic ... ok / test_empty ... ok / test_tie ... ok, Ran 3 tests — OK.",
+     "lang": "python",
+     "code": "import unittest\n\ndef top_tags(posts, k):\n    count = {}\n    for p in posts:\n        for t in set(p[\"tags\"]):\n            count[t] = count.get(t, 0) + 1\n    return sorted(count.items(), key=lambda x: (-x[1], x[0]))[:k]\n\nclass T(unittest.TestCase):\n    def test_basic(self):\n        posts = [{\"tags\": [\"go\", \"db\"]}, {\"tags\": [\"db\"]}, {\"tags\": [\"db\", \"db\"]}]\n        self.assertEqual(top_tags(posts, 1), [(\"db\", 3)])\n    def test_empty(self):\n        self.assertEqual(top_tags([], 3), [])\n    def test_tie(self):\n        self.assertEqual(top_tags([{\"tags\": [\"b\"]}, {\"tags\": [\"a\"]}], 2), [(\"a\", 1), (\"b\", 1)])\n\nunittest.main(argv=[\"x\", \"-v\"], exit=False)"
+    }
+   ],
+   "how_far": "GitHub 에 테스트가 붙은 프로젝트 하나와 'CI 에서 테스트가 자동으로 돈다'를 보여 주면 충분합니다 {추론}. 경계값(빈 입력·동점)을 왜 시험했는지 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "py-unittest",
+    "evergreen-blog"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "What you'll find at MongoDB",
+   "short": "여기부터는 요건이 아니라 들어가서 하는 일과 받는 것이다.",
+   "why": "공고가 자격요건 밑에 맡는 일 6줄과 신입 혜택 3줄을 이어 붙였습니다.[1] 앞 6줄이 사실상 '주요업무'입니다 {추론}.",
+   "actually": {
+    "items": [
+     "일: 코드 쓰기·테스트, 새 기능, 운영 도구 프로젝트, 문제 해결, 개발과 연구의 균형, 다른 직군과 협업.[1]",
+     "받는 것: 신입 동기 모임, 사원 모임(ERG), 다양성을 존중하는 문화.[1]"
+    ]
+   },
+   "how_far": "읽어 두고, 면접 마지막에 '어느 팀에 붙나'를 물어볼 거리로 씁니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Writing and testing software in commonly used high level programming languages, such as C++, Go, Ruby, Python, Java, Javascript, Node.js",
+   "short": "붙는 팀의 언어로 매일 코드를 쓰고 테스트를 붙인다.",
+   "why": "앞의 언어 요건과 같은 목록입니다 — 팀마다 쓰는 언어가 달라서입니다.[1][14][25]",
+   "actually": {
+    "items": [
+     "서버(쿼리·저장 엔진) 팀이면 C++.[14]",
+     "Atlas·운영 도구 팀이면 Java·Go 쪽.[18][25]",
+     "바꾼 코드는 Evergreen 에서 여러 환경으로 자동 시험된다.[15]"
+    ]
+   },
+   "how_far": "첫 몇 주는 팀 저장소를 빌드하고 테스트를 돌리는 데 씁니다 — 같은 회사 다른 팀 공고는 '첫 주 안에 첫 코드 리뷰 요청(PR)'을 기대치로 적었습니다.[21] 리뷰를 받는 법은 미리 익혀 둡니다.[20]",
+   "refs": [
+    1,
+    14,
+    15,
+    18,
+    20,
+    21,
+    25
+   ],
+   "study": [
+    "eng-practices",
+    "mongo-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Identifying, designing, testing, and supporting new features in MongoDB products, particularly utilizing competencies in data structures, algorithms, and software design",
+   "short": "새 기능을 찾고 → 설계하고 → 시험하고 → 내놓은 뒤에도 돌본다.",
+   "why": "공고가 기능의 처음(무엇이 필요한가)부터 끝(출시 뒤 지원)까지를 신입 일로 적었습니다.[1] 회사 인턴 글에도 결과물이 실서비스에 나간 예가 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**찾기** — 사용자 불편·버그 신고에서 할 일을 고른다 {추론}.",
+     "**설계** — 짧은 설계 글로 방법과 대안을 적고 팀 리뷰를 받는다 {추론}.",
+     "**시험** — 단위 테스트 + CI 의 여러 플랫폼 시험.[15]",
+     "**지원** — 출시 뒤 들어온 문제를 고친다 {추론}."
+    ]
+   },
+   "how_far": "신입은 선배가 정한 큰 방향 안에서 기능 한 조각을 설계부터 출시까지 맡는 크기로 보는 게 맞습니다 {추론}. 설계 결정은 팀이 함께 하고, 신입은 '왜 이 자료구조·이 나눔인가'를 글로 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    15
+   ],
+   "study": [
+    "ousterhout",
+    "clrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Leading software projects that help users maintain and understand their MongoDB deployments",
+   "short": "고객이 자기 데이터베이스를 돌보고 상태를 읽게 돕는 도구를 주도해 만든다.",
+   "why": "'배포(deployment)'는 고객이 띄운 MongoDB 서버 묶음을 말합니다. 회사는 고객이 직접 서버를 돌릴 때 쓰는 관리 도구 Ops Manager 를 만들고, 이 도구는 목표 상태를 정하면 서버를 한 대씩 바꾸는 계획을 세워 실행합니다.[16] 더블린에는 Ops Manager 를 맡는 팀도 있습니다.[18]",
+   "actually": {
+    "intro": "'유지하고 이해하게 돕는' 일의 예입니다. 어느 팀이 될지는 공고에 없습니다.",
+    "items": [
+     "**유지** — 버전 올리기·설정 바꾸기를 서버 한 대씩 차례로(롤링) 하게 하는 자동화.[16]",
+     "**이해** — 복제본이 원본보다 얼마나 늦나(복제 지연)처럼 상태를 보여 주는 화면·명령.[23]",
+     "**leading** — 신입이 팀 전체를 이끈다는 뜻보다 작은 프로젝트 하나의 주인이 된다는 뜻으로 읽는 게 맞다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "복제 지연 읽기 — 직접 돌린 출력(가상 숫자)",
+     "body": "주 노드(PRIMARY)의 마지막 기록 시각과 각 복제본의 시각 차이를 봅니다. 출력: node-a PRIMARY 지연 0초 정상 / node-b SECONDARY 지연 2초 정상 / node-c SECONDARY 지연 60초 경고. 실제로는 rs.printSecondaryReplicationInfo() 같은 명령이 이 값을 보여 줍니다.[23]",
+     "lang": "python",
+     "code": "members = [\n    {\"name\": \"node-a\", \"state\": \"PRIMARY\", \"optime\": 1000},\n    {\"name\": \"node-b\", \"state\": \"SECONDARY\", \"optime\": 998},\n    {\"name\": \"node-c\", \"state\": \"SECONDARY\", \"optime\": 940},\n]\nprimary = next(m for m in members if m[\"state\"] == \"PRIMARY\")\nfor m in members:\n    lag = primary[\"optime\"] - m[\"optime\"]\n    flag = \"경고\" if lag > 30 else \"정상\"\n    print(f\"{m['name']} {m['state']} 지연 {lag}초 {flag}\")"
+    }
+   ],
+   "how_far": "복제 세트(원본 1 + 복제본 여럿)와 샤딩이 무엇인지, 운영자가 무엇을 보고 싶어 하는지 말할 수 있으면 출발선입니다 {추론}. 무료 MongoDB University 과정으로 한 번 띄워 보면 됩니다 {추론}.",
+   "refs": [
+    16,
+    18,
+    23
+   ],
+   "study": [
+    "mdb-university",
+    "rs-troubleshoot"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Solving problems with context in mind, balancing the needs of the team with the desire to get to the bottom of issues",
+   "short": "끝까지 파고들되, 팀 일정과 우선순위를 보며 멈출 때를 안다.",
+   "why": "회사의 리더십 원칙은 고객 집착·주인의식과 함께 **빠른 결정·결과**를 듭니다.[17] 원인을 끝까지 찾고 싶은 마음과 팀이 지금 필요한 것 사이에서 고르라는 줄입니다 {추론}.",
+   "actually": {
+    "items": [
+     "버그의 근본 원인을 찾느라 며칠을 쓸지, 우회책으로 먼저 막고 기록을 남길지 고른다 {추론}.",
+     "판단이 안 서면 멘토·매니저에게 '지금 어디까지 알았고 얼마나 더 걸릴 것 같다'를 알린다 {추론}."
+    ]
+   },
+   "how_far": "면접의 경험 질문에서 '파고들다 멈춘 이야기'(왜 멈췄나, 누구와 정했나) 하나를 준비해 둡니다 {추론}.",
+   "refs": [
+    17
+   ],
+   "study": [
+    "mdb-leadership"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Maintaining a balance between delivering software and performing research and development",
+   "short": "기능을 내놓는 일과 새 방법을 조사·실험하는 일을 같이 한다.",
+   "why": "MongoDB 엔지니어링은 연구 성격의 일도 공개합니다 — 성능 시험의 흔들림을 줄이는 연구, 코드가 TLA+ 명세(형식 검증용 설계 문서)와 맞는지 시험하는 연구가 그 예입니다.[15][22] 인턴이 만든 파이썬 라이브러리가 학회 발표까지 간 사례도 있습니다.[4]",
+   "actually": {
+    "items": [
+     "대부분의 시간은 정해진 기능을 내놓는 데 쓴다 {추론}.",
+     "남는 몫으로 더 나은 방법을 시험하고 결과를 팀에 공유한다 {추론}.",
+     "사내 해커톤 같은 자리는 공고에 적혀 있지 않다 {추론}."
+    ]
+   },
+   "how_far": "신입에게 연구는 '조사해서 비교표를 쓰고 작은 실험으로 확인' 정도입니다 {추론}. 졸업 연구 경험이 있으면 이 줄과 이어 말합니다 {추론}.",
+   "refs": [
+    4,
+    15,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Working closely with cross functional teams to create end user features that deliver quality software to our clients",
+   "short": "제품 관리자·디자이너·지원팀 등과 붙어 사용자가 직접 쓰는 기능을 만든다.",
+   "why": "공고가 '최종 사용자 기능'과 '다른 직군 팀과의 협업'을 같이 적었습니다.[1] 회사 리더십 원칙도 분명한 소통을 따로 듭니다.[17]",
+   "actually": {
+    "items": [
+     "제품 관리자가 무엇을 왜 만드는지 정하고, 엔지니어는 어떻게 만들지 정한다 {추론}.",
+     "고객 지원 쪽에서 들어온 문제가 기능 개선으로 이어진다 {추론}.",
+     "코드 리뷰도 협업이다 — 작은 단위로 자주 올리고, 리뷰 의견에 이유로 답한다.[20]"
+    ]
+   },
+   "how_far": "영어로 설계·리뷰 의견을 주고받는 것이 기본입니다(더블린 국제 본사) {추론}[7]. 팀 프로젝트에서 다른 역할과 조율한 경험 하나를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    17,
+    20
+   ],
+   "study": [
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A fun community of fellow New Grads to attend social events, hangouts, and games nights",
+   "short": "같은 해 들어온 신입끼리 모임·게임의 밤이 있다.",
+   "why": "회사는 인턴·신입 프로그램을 따로 운영하고[2], 신입이 순환 프로그램으로 여러 팀을 돌던 시기도 있었습니다(2022년 글).[3]",
+   "actually": {
+    "items": [
+     "모임·게임의 밤 같은 사교 행사.[1]",
+     "2026년 더블린 인턴 행사에는 임원(CMO)이 함께했다.[6]",
+     "2022년 글 기준 신입은 세 팀 6주씩 18주 순환 등 세 가지 길이 있었다 — 지금도 같은지는 이 공고에 없다.[3]"
+    ]
+   },
+   "how_far": "선택 참여입니다 {추론}. 순환 여부는 제안을 받을 때 확인합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    6
+   ],
+   "study": [
+    "intern-stories"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Membership within our Employee Resource Groups where you can gain mentorship and learning opportunities from employees with a shared background or common identity",
+   "short": "배경이 같은 직원끼리의 모임(ERG)에서 멘토링을 받을 수 있다.",
+   "why": "더블린 사무실 소개 글이 직원 모임(affinity groups)을 사내 문화로 들었고[7], 2026년 인턴 글은 원하면 ERG 안내자와 짝을 짓는다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "같은 배경·정체성을 가진 직원 모임에 가입한다.[1]",
+     "모임 안의 선배에게 멘토링·학습 기회를 얻는다.[1][6]"
+    ]
+   },
+   "how_far": "선택입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A workplace culture where you are encouraged to bring your whole self to work - we believe that Embracing the Power of Differences is the best way to broaden our own perspectives and foster innovation",
+   "short": "다름이 혁신을 만든다는 회사 가치 — 면접의 태도 질문과 이어진다.",
+   "why": "'Embracing the Power of Differences'는 MongoDB가 내건 회사 가치의 하나입니다.[24]",
+   "actually": {
+    "items": [
+     "회사 가치 목록은 공개돼 있다 — 면접에서 경험을 물을 때 이 틀이 쓰인다 {추론}[24].",
+     "장애가 있으면 지원·면접 과정의 편의를 Early Talent 채용 담당자에게 요청할 수 있다.[1]"
+    ]
+   },
+   "how_far": "가치 목록을 한 번 읽고, 의견이 갈렸을 때 어떻게 했는지 이야기 하나를 준비해 두면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "mdb-values"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "갓 졸업했거나 경력 18개월 이하이고 더블린에 살(살 수 있는) 사람[1]",
+   "한 언어를 깊게 쓰고 테스트 붙이는 습관이 있는 사람[1][15]",
+   "처음 보는 언어·큰 코드베이스에 들어가 배우는 게 즐거운 사람[5]",
+   "데이터베이스 운영자가 무엇을 보고 싶어 하는지 궁금한 사람 {추론}[16]"
+  ],
+  "hard": [
+   "경력 18개월을 넘기면 대상이 아니다[1]",
+   "붙는 팀을 미리 고를 수 없다 — 공고에 팀이 없다[1]",
+   "공고에 연봉이 없다[1]",
+   "아일랜드에서 일할 자격은 공고에 따로 적혀 있지 않다 — 비자가 필요하면 지원 전에 확인해야 한다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "해시맵과 균형 트리 중 무엇으로 색인을 만들겠어요? 범위 검색이 필요하면요?",
+   "a": "같은 값 찾기는 해시, 범위·정렬 순서는 트리 — 데이터베이스 색인의 바탕 {추론}."
+  },
+  {
+   "q": "본인 프로젝트에서 어떤 테스트를 왜 썼나요?",
+   "a": "보통·빈 입력·경계 경우를 나눈 이유 — 넷째 줄 예시 {추론}."
+  },
+  {
+   "q": "처음 보는 언어의 큰 코드베이스에 첫 주에 무엇부터 하겠어요?",
+   "a": "빌드·테스트 돌리기부터 — 쿼리 팀 인턴이 C++ 을 들어와서 배운 이야기.[5]"
+  },
+  {
+   "q": "복제본 하나가 원본보다 1분 늦다면 사용자에게 무엇을 보여 주겠어요?",
+   "a": "지연 값·원인 후보·조치 — '배포를 이해하게 돕는' 줄의 예시 {추론}[23]."
+  },
+  {
+   "q": "원인을 끝까지 파고들다 멈춘 경험이 있나요?",
+   "a": "팀 필요와 균형 — 리더십 원칙의 빠른 결정·결과 {추론}[17]."
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Software Engineer 2 (Dublin)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7613695",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "자격 5줄·'What you'll find' 9줄, 2026 여름 졸업 포함·경력 18개월 이하, 더블린 하이브리드, Early Talent 채용 담당자, 연봉 표기 없음 (우리 크롤 2026-12-01 처음 봄)"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Students & Graduates",
+   "url": "https://www.mongodb.com/careers/students-and-graduates",
+   "kind": "company",
+   "note": "인턴·신입 프로그램, 면접 단계(채용 담당자 → 팀원 → 매니저·팀원 2~3명 연속 → 평가 → 제안), 2027 더블린 인턴 공고 둘"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 블로그 · Launching Your Tech Career at MongoDB: 2 Interns Share Their Stories",
+   "url": "https://mongodb.com/blog/post/launching-tech-career-mongodb-interns-share-stories",
+   "kind": "company",
+   "date": "2022-06-23",
+   "note": "신입 소프트웨어 엔지니어의 세 길(세 팀 6주씩 18주 순환·부서 안 순환·인턴 팀으로 바로), 실서비스에 나간 인턴 프로젝트"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 블로그 · Celebrating 10 Years of Interns",
+   "url": "https://www.mongodb.com/blog/post/celebrating-10-years-interns-look-back-at-mongodbs-internship-program-over-years",
+   "kind": "company",
+   "date": "2021-05-28",
+   "note": "미국 엔지니어 약 1/3이 캠퍼스 출신, 인턴의 파이썬 라이브러리가 학회 발표까지(2024-09 갱신)"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 블로그 · Intern Series: Learning from the Experts on MongoDB's Query Team",
+   "url": "https://mongodb.com/blog/post/intern-series-learning-from-experts-mongodbs-query-team-meet-george-wangensteen",
+   "kind": "company",
+   "date": "2020-01-23",
+   "note": "샤딩 컬렉션 집계 파이프라인 최적화, C++ 경험 없이 입사해 둘째 주 교육"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 블로그 · From Curiosity to Impact: Inside the MongoDB Intern Experience",
+   "url": "https://mongodb.com/company/blog/culture/from-curiosity-impact-inside-intern-experience",
+   "kind": "company",
+   "date": "2026-09-15",
+   "note": "팀 멘토·프로그램 담당자·ERG 안내자, 더블린 인턴 행사에 CMO 참석"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth",
+   "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth",
+   "kind": "company",
+   "date": "2026-02-27",
+   "note": "국제 본사, 볼스브리지·Lansdowne DART, 직원 모임, 복지(민간 의료·생명보험·소득 보장·ESPP·연차 27일·Gympass·Bloom)"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "더블린 Building 2, Number 1 Ballsbridge, Shelbourne Road, D04 Y3X9"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 채용 · Ireland 지역 페이지",
+   "url": "https://www.mongodb.com/careers/locations/dublin",
+   "kind": "company",
+   "note": "셸본 로드·아비바 스타디움, 국제 본사, 하이브리드"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 보도자료 · €74M Ireland Expansion, 200 Jobs, and New Cork Office",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-74m-ireland-expansion-200-jobs-and-new-cork-office",
+   "kind": "company",
+   "date": "2026-04-23",
+   "note": "7,400만 유로 투자, 약 200자리, 2027년까지 아일랜드 500명 이상"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "육아 휴직 20주+4주, Carrot 90%·미국 밖 2만 달러 상당, Headspace, 상담 3회, 유연 휴가"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 13,
+   "title": "CSO · Earnings and Labour Costs Q1 2026 (Final) Q2 2026 (Preliminary Estimates)",
+   "url": "https://www.cso.ie/en/releasesandpublications/ep/p-elcq/earningsandlabourcostsq12026finalq22026preliminaryestimates/",
+   "kind": "reference",
+   "date": "2026-08-25",
+   "note": "정보통신업(J-K) 주급 2분기 잠정 €1,730.61, 1분기 확정 €1,846.81, 전체 €1,046.88"
+  },
+  {
+   "n": 14,
+   "title": "GitHub · mongodb/mongo (MongoDB 서버 소스)",
+   "url": "https://github.com/mongodb/mongo",
+   "kind": "company",
+   "note": "데이터베이스 서버 본체, C++"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB 엔지니어링 블로그 · Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "url": "https://www.mongodb.com/company/blog/engineering/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "kind": "company",
+   "date": "2016-07-27",
+   "note": "2025-06 갱신. 자체 CI(Go), 패치 빌드·범인 커밋 찾기·여러 플랫폼 시험 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB 문서 · Ops Manager FAQ: Automation",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/faq/faq-automation/",
+   "kind": "company",
+   "note": "목표 상태로 가는 계획·단계, 한 노드씩 롤링"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB · Leadership Principles",
+   "url": "https://www.mongodb.com/company/leadership-principles",
+   "kind": "company",
+   "note": "원칙 13개 — 고객 집착·주인의식·분명한 소통·결과·빠른 결정 등"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 채용 · Software Engineer 3, Enterprise Advanced",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8349256",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Ops Manager·Cloud Manager·Automation 을 맡는 유럽·인도 팀, 더블린 또는 아일랜드 원격 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Agent Engine",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8366703",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 회사 SE3 레벨 뉴욕 공고 — 경력 3년 이상. 앞선 풀이(atlas-clusters-platform-se3)에서 확인"
+  },
+  {
+   "n": 20,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "작은 변경·리뷰 의견에 답하는 법 — 다른 회사의 공개 문서"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB 채용 · Senior Software Engineer, Identity & Access Management (FedRamp)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8140620",
+   "kind": "posting",
+   "date": "2026",
+   "note": "같은 회사 다른 팀 — 1주 안 첫 PR 기대치. 앞선 풀이에서 확인"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB 엔지니어링 블로그 · Conformance Checking at MongoDB: Testing That Our Code Matches Our TLA+ Specs",
+   "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs",
+   "kind": "company",
+   "date": "2025-06-02",
+   "note": "복제 명세와 코드 대조 연구(VLDB 2020)"
+  },
+  {
+   "n": 23,
+   "title": "MongoDB 문서 · Troubleshoot Replica Sets",
+   "url": "https://www.mongodb.com/docs/manual/tutorial/troubleshoot-replica-sets/",
+   "kind": "company",
+   "note": "복제 지연 확인(rs.printSecondaryReplicationInfo)"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company",
+   "note": "Embracing the Power of Differences 등 회사 가치 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 25,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Clusters Workload Management",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8367902",
+   "kind": "posting",
+   "note": "자격 줄 '컴파일 언어(Java, C#, Go 등)' — 같은 회사 앞선 풀이에서 확인"
+  }
+ ],
+ "caveat": "공고에 팀·연봉이 없어 '하는 일'은 회사의 인턴·신입 글(2020~2026)과 같은 회사 다른 공고로 보였습니다 — 해마다 팀과 프로그램은 다릅니다(신입 18주 순환은 2022년 글 기준). 면접 문항과 아일랜드 연봉 숫자는 공개되지 않았습니다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "mdb-students",
+   "title": "Students & Graduates",
+   "by": "MongoDB 채용",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/careers/students-and-graduates",
+   "why": "면접 단계가 적힌 공식 페이지. 단계마다 무엇을 준비할지 정하는 데 쓴다."
+  },
+  {
+   "id": "intern-stories",
+   "title": "Launching Your Tech Career at MongoDB: 2 Interns Share Their Stories",
+   "by": "MongoDB 블로그 · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://mongodb.com/blog/post/launching-tech-career-mongodb-interns-share-stories",
+   "why": "신입이 팀을 정하는 순환 프로그램 이야기. 제안을 받을 때 무엇을 물을지 정하는 데."
+  },
+  {
+   "id": "coding-test-ndb",
+   "title": "이것이 취업을 위한 코딩 테스트다 with 파이썬",
+   "by": "나동빈 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EA%B2%83%EC%9D%B4%20%EC%B7%A8%EC%97%85%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EC%BD%94%EB%94%A9%20%ED%85%8C%EC%8A%A4%ED%8A%B8%EB%8B%A4",
+   "why": "그리디·DFS/BFS·정렬·이분 탐색·DP·그래프를 유형별로 — 셋째 줄 '자료구조·알고리즘'을 한국어로 처음 잡는 책."
+  },
+  {
+   "id": "ctci-ko",
+   "title": "코딩 인터뷰 완전 분석",
+   "by": "게일 라크만 맥도웰 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BD%94%EB%94%A9%20%EC%9D%B8%ED%84%B0%EB%B7%B0%20%EC%99%84%EC%A0%84%20%EB%B6%84%EC%84%9D",
+   "why": "미국식 IT 회사 면접에서 문제를 말로 풀어 가는 법. 팀원·매니저 연속 면접 대비."
+  },
+  {
+   "id": "clrs",
+   "title": "Introduction to Algorithms (4판)",
+   "by": "Cormen · Leiserson · Rivest · Stein · MIT Press · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+   "why": "해시·트리·그래프 장만 골라 증명까지 — '컴퓨터 과학 이론 기초' 줄을 위해."
+  },
+  {
+   "id": "ousterhout",
+   "title": "A Philosophy of Software Design (2판)",
+   "by": "John Ousterhout · Yaknyam Press · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+   "why": "얇은 책. '깊은 모듈'·복잡도 줄이기 — 'software design'과 새 기능 설계를 이유와 함께 말하는 연습."
+  },
+  {
+   "id": "py-tutorial",
+   "title": "파이썬 자습서",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/tutorial/index.html",
+   "why": "면접 언어로 파이썬을 고른다면 자료구조(리스트·딕셔너리·집합)와 클래스까지 정확히."
+  },
+  {
+   "id": "py-unittest",
+   "title": "unittest — 단위 테스트 프레임워크",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/library/unittest.html",
+   "why": "'짜고 테스트까지 해 본 경험' 줄 — 예시처럼 테스트 케이스를 나누고 돌리는 기본."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Atlas·CI 도구 쪽 팀에 붙을 경우를 대비한 두 번째 언어 맛보기. 브라우저에서 바로 돌린다."
+  },
+  {
+   "id": "mongo-repo",
+   "title": "mongodb/mongo",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/mongodb/mongo",
+   "why": "서버 본체 소스. 한 번 빌드해 보고 디렉터리를 훑으면 '큰 코드 읽기'를 미리 해 보는 셈이다."
+  },
+  {
+   "id": "evergreen-blog",
+   "title": "Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "by": "MongoDB 엔지니어링 블로그 · 2016(2025 갱신)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/company/blog/engineering/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "why": "이 회사에서 '테스트'가 어떤 규모로 도는지 — 패치 빌드·범인 커밋 찾기를 이해한다."
+  },
+  {
+   "id": "eng-practices",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google · GitHub Pages",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "작은 변경을 올리고 리뷰 의견에 답하는 법 — 첫 몇 주의 '첫 PR'과 협업 줄을 위해."
+  },
+  {
+   "id": "mdb-university",
+   "title": "MongoDB University",
+   "by": "MongoDB · 무료 강의",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.mongodb.com/",
+   "why": "제품을 한 번도 안 써 봤다면 — 문서 모델·색인·복제 세트를 직접 띄워 보며 '배포를 이해하게 돕는' 줄의 출발선을 만든다."
+  },
+  {
+   "id": "rs-troubleshoot",
+   "title": "Troubleshoot Replica Sets",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/manual/tutorial/troubleshoot-replica-sets/",
+   "why": "운영자가 실제로 보는 값(복제 지연 등)과 확인 명령 — 사용자를 돕는 도구가 무엇을 보여 줘야 하는지."
+  },
+  {
+   "id": "mdb-leadership",
+   "title": "Leadership Principles",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/leadership-principles",
+   "why": "경험 질문에 답할 이야기를 원칙(주인의식·빠른 결정·분명한 소통)에 맞춰 고르는 데."
+  },
+  {
+   "id": "mdb-values",
+   "title": "Our Values",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/values",
+   "why": "공고 마지막 줄의 'Embracing the Power of Differences'가 어디서 왔는지 — 태도 질문 대비."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "자격 확인과 회사 이해",
+   "time": "1주",
+   "goal": "내가 '졸업(예정) + 경력 18개월 이하'에 드는지 확인하고, 신입이 들어가는 팀·면접 단계를 말할 수 있다.",
+   "resources": [
+    "mdb-students",
+    "intern-stories",
+    "mdb-university"
+   ],
+   "task": "MongoDB University 입문 과정으로 무료 클러스터를 띄우고 문서 100개를 넣어 색인 하나를 만든 뒤, 색인 전·후 explain 결과를 비교해 한 쪽으로 정리한다."
+  },
+  {
+   "title": "한 언어 + 테스트 습관",
+   "time": "2~3주",
+   "goal": "면접 언어로 표준 자료구조·클래스를 막힘없이 쓰고, 테스트를 붙여 CI 에서 돌린다.",
+   "resources": [
+    "py-tutorial",
+    "py-unittest",
+    "go-tour",
+    "evergreen-blog"
+   ],
+   "task": "가상의 '공고 목록'(제목·회사·태그 100개)에서 태그 순위를 내는 프로그램을 짜고 보통·빈 입력·동점 테스트를 붙인 뒤, GitHub Actions 로 푸시마다 테스트가 돌게 한다."
+  },
+  {
+   "title": "자료구조·알고리즘",
+   "time": "4~6주",
+   "goal": "중간 난이도 문제를 말로 설명하며 30~40분 안에 푼다.",
+   "resources": [
+    "coding-test-ndb",
+    "ctci-ko",
+    "clrs"
+   ],
+   "task": "유형별(해시·스택/큐·트리·그래프·DP) 10문제씩 풀고, 매 문제 '왜 이 자료구조인가'를 한 문단으로 남긴다."
+  },
+  {
+   "title": "설계와 '배포를 이해하게 돕는' 작은 도구",
+   "time": "2~3주",
+   "goal": "모듈을 나눈 이유를 설명하고, 운영자가 보고 싶어 하는 값을 보여 주는 도구를 설계한다.",
+   "resources": [
+    "ousterhout",
+    "rs-troubleshoot",
+    "mongo-repo",
+    "eng-practices"
+   ],
+   "task": "가상의 복제 세트 상태(노드 3개·기록 시각)를 읽어 지연과 경고를 보여 주는 명령줄 도구를 '읽기 · 계산 · 출력' 모듈로 나눠 만들고, 설계 결정 세 가지를 짧은 설계 글로 적은 뒤 친구에게 코드 리뷰를 받는다."
+  },
+  {
+   "title": "모의 면접",
+   "time": "1~2주",
+   "goal": "채용 담당자 → 팀원 → 매니저·팀원 연속 면접 순서를 소리 내어 연습한다.",
+   "resources": [
+    "ctci-ko",
+    "mdb-leadership",
+    "mdb-values"
+   ],
+   "task": "45분씩 세 번: 동기·경험 이야기 1회, 코딩 문제 2회. '파고들다 멈춘 이야기'와 '다른 역할과 조율한 이야기'를 2분 안으로 다듬는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 **없고** 아일랜드 신입 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2026 회계연도 29만 954달러, 주식 포함)** 뿐이고, 비교로 아일랜드 정보통신업 평균 주급(통계청)을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장 DEF 14A) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총액이라 신입 기본급과 같은 기준이 아니다 [12]"
+   },
+   {
+    "label": "아일랜드 정보통신업 평균 주급(비교)",
+    "value": "€1,730.61 / 주",
+    "basis": "아일랜드 통계청(CSO) · 2026년 2분기 잠정",
+    "peer": true,
+    "note": "정보통신업(NACE J-K) 전체 평균. 1분기 확정치는 €1,846.81, 전체 산업 평균은 €1,046.88 [13]. 회사·직급 구분이 없는 업종 평균이다"
+   }
+  ],
+  "how": "이 공고에는 금액이 없다 [1] — **아일랜드 숫자 없음**. 위 두 숫자는 경력직이 섞인 전체 값이라 신입 초봉으로 읽으면 안 된다 {추론}. 같은 회사 미국 인턴 공고에는 미국 기본급 범위가 적혀 있지만 나라·직급이 달라 비교 줄에 넣지 않았다. 처우는 제안 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "신입 모임",
+    "detail": "같은 해 신입끼리 사교 행사·게임의 밤"
+   },
+   {
+    "name": "사원 모임(ERG)",
+    "detail": "배경이 같은 직원 모임에서 멘토링·학습 기회"
+   },
+   {
+    "name": "의료",
+    "detail": "민간 건강보험·치과·안과"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험, 소득 보장(income protection)"
+   },
+   {
+    "name": "휴가",
+    "detail": "연차 27일(더블린 글), 전 세계 공통 유연 휴가 제도도 있다"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 뒤 4주 전액 유급 유연 근무(지역·근속에 따라 자격 다름)"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "Headspace 무료(가족 포함), 직원 지원 프로그램 무료 상담 3회, 웰니스 프로그램 Bloom"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 더블린 거주자를 찾는다"
+   }
+  ],
+  "note": "신입 모임·ERG·하이브리드는 이 공고 [1]. 의료·보험·연차 27일·ESPP·Bloom 은 MongoDB 공식 블로그의 더블린 사무실 소개(2026-02-27) [7], 육아 휴직·Carrot·상담·Headspace·유연 휴가는 전 세계 복지 소개 글(2025-10 갱신) [11]. 공고의 복지 문단은 난임 지원·육아 휴직을 들어 같은 내용을 가리킨다 [1]. 연금 같은 아일랜드만의 조건과 금액은 공개 자료에서 확인하지 못했다."
+ },
+ "location": {
+  "name": "MongoDB 더블린 사무실(국제 본사)",
+  "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+  "postal": "D04 Y3X9",
+  "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+  "near": "DART 랜즈다운(Lansdowne) 역에서 걸어서 가깝고, 아비바 스타디움이 내려다보인다",
+  "note": "주소는 MongoDB 사무실 목록 페이지의 더블린 주소다 [8]. 역·경기장 이야기는 더블린 사무실 블로그와 아일랜드 채용 페이지 [7][9]. 이 공고는 더블린 하이브리드다 [1]."
+ }
+}
