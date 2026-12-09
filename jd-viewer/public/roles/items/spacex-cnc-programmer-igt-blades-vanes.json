@@ -1,0 +1,963 @@
+{
+ "id": "spacex-cnc-programmer-igt-blades-vanes",
+ "company": "SpaceX",
+ "role": "CNC 프로그래머 (NX CAM) — 발전용 가스터빈 블레이드·베인",
+ "team": "Bastrop 산업용 가스터빈(IGT) 블레이드·베인 가공 라인 · 설치·램프업 프로젝트 팀 · Level 4/5",
+ "jobs": [
+  "ats-greenhouse:spacex:8743358002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "발전용 가스터빈의 **블레이드·베인**(뜨거운 가스를 받아 도는 날개와 흐름을 돌려 주는 고정 날개)을 니켈 초합금으로 깎는 새 라인에서, **NX CAM 으로 5축 가공 프로그램**을 짜고 기계 앞에서 증명하는 자리입니다.[1] 머스크는 가스터빈 생산의 병목이 이 날개라 SpaceX 가 직접 만든다고 X 에 썼습니다.[4]",
+  "env": "텍사스 Bastrop 현장 근무, 라인을 설치·램프업하는 동안 근무가 길어질 수 있고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1] 같은 곳에 블레이드·베인 주조장도 세우고 있습니다.[3]",
+  "oneline": "소프트웨어 개발자 자리가 아니라 **NX 5축 경력 5년 이상의 숙련 CAM 프로그래머** 자리입니다. 개발자에게 닿는 칸은 포스트·G코드·프로그램 판 관리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Use NX CAD/CAM to program CNC parts, including 5-axis milling (flank and point milling) for roughing and finishing of airfoils, roots, and shrouds.",
+   "short": "NX CAM 으로 날개(에어포일)·뿌리(루트)·끝 덮개(슈라우드)를 5축으로 깎는 공구 경로를 짜는 일 — 이 자리의 본업.",
+   "why": "공고는 매일 하는 일이 NX CAM 프로그래밍, 특히 니켈 초합금 블레이드의 **에어포일·루트·슈라우드 5축 밀링**이라고 적었습니다.[1] 에어포일은 꼬인 곡면이라 공구가 표면에 늘 알맞은 각도로 닿아야 하고, 그래서 동시에 다섯 축이 움직이는 기계가 필요합니다. Siemens 는 NX 에 블레이드·임펠러용 5축 황삭·정삭 전용 기능(Turbomachinery Milling)을 두고 있습니다.[6][7]",
+   "actually": {
+    "intro": "날개 하나를 깎을 때 보통 이런 경로를 짭니다. SpaceX 의 실제 순서는 공개되지 않았습니다.",
+    "items": [
+     "**황삭(roughing)** — 소재를 많이 덜어 낸다. NX 는 평엔드밀·불노즈 공구로 블레이드를 황삭하는 경로를 지원한다.[6]",
+     "**얇은 날개 단계 가공** — 날개가 얇으면 조금 깎고 바로 정삭한 뒤 더 내려가 떨림을 줄인다.[6]",
+     "**포인트 밀링(point milling)** — 볼 엔드밀 끝으로 곡면을 촘촘히 여러 줄 지나간다. 어떤 곡면이든 되지만 줄 수가 많다.[8]",
+     "**플랭크 밀링(flank milling, swarf)** — 공구 옆날 전체로 한 번에 쓸어 깎는다. 빠르지만 곡면이 '펼 수 있는 면'(developable)에 가까울 때만 쓸 수 있다.[6][8]",
+     "**루트(fir-tree, 전나무 모양 홈)와 슈라우드** — 디스크에 끼우는 뿌리와 날개 끝 덮개. 전통적으로 루트는 연삭으로 마무리한다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "포인트 밀링의 옆 간격과 남는 물결(scallop) 높이",
+     "body": "볼 엔드밀(지름 6mm)이 옆으로 s 만큼씩 옮겨 가면 줄 사이에 h = R − √(R² − (s/2)²) 높이의 물결이 남습니다. 간격을 반으로 줄이면 물결은 약 1/4 이 되지만 줄 수는 두 배입니다(직접 돌린 출력 — 숫자는 가상).",
+     "lang": "python",
+     "code": "import math\nR = 3.0  # 볼 엔드밀 반지름 mm\nfor s in (0.2, 0.4, 0.8):  # 옆 간격 mm\n    h = R - math.sqrt(R**2 - (s / 2) ** 2)\n    print(f\"stepover {s:.1f}mm -> 물결 높이 {h*1000:.1f}um, 폭 40mm 경로 {math.ceil(40/s)}줄\")\n# stepover 0.2mm -> 물결 높이 1.7um, 폭 40mm 경로 200줄\n# stepover 0.4mm -> 물결 높이 6.7um, 폭 40mm 경로 100줄\n# stepover 0.8mm -> 물결 높이 26.8um, 폭 40mm 경로 50줄"
+    }
+   ],
+   "how_far": "어떤 부품을 어느 기계에 올릴지는 라인과 리드가 정하고, 이 자리는 **NX 모델에서 기계가 도는 프로그램까지 혼자 내고 시운전으로 증명**합니다. 공고가 뽑는다고 한 사람은 '5축 밀링에 강한 프로그래머'입니다.[1]",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "nx-tutorials",
+    "nx-training",
+    "smid-handbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Program or support programs for grinding, sinker EDM, wire EDM, trailing-edge machining, laser drilling, and stem drilling under Specialist/lead guidance.",
+   "short": "연삭·방전가공·레이저·전해 구멍 뚫기 같은 다른 공정의 프로그램도 선배(Specialist) 지도 아래 짜거나 돕는 일.",
+   "why": "이 라인에는 밀링 말고도 연삭·형조 방전가공·와이어 방전가공·뒷전 가공·레이저 드릴·스템 드릴이 있습니다. 공고는 첫날부터 모두 잘할 필요는 없고 **Specialist·리드의 지도로 익히면 된다**고 적었습니다.[1]",
+   "actually": {
+    "intro": "공정마다 하는 일입니다(다른 곳의 공개 자료 — SpaceX 라인의 공정 순서는 공개되지 않았습니다).",
+    "items": [
+     "**연삭(grinding)** — 숫돌로 루트의 전나무 홈과 슈라우드 면을 최종 치수로. 한 업체는 숫돌 모양 최대 15가지를 한 셀에서 바꿔 쓴다.[9]",
+     "**형조 방전가공(sinker EDM)** — 만들 홈의 거꾸로 된 모양의 전극(구리·흑연)을 기름 속에서 불꽃으로 파 들어간다. 실 띠 홈 같은 막힌 홈에.[9][10][11]",
+     "**와이어 방전가공(wire EDM)** — 가는 황동 선으로 실톱처럼 윤곽을 자른다. 물(탈이온수) 속에서.[11]",
+     "**레이저 드릴** — 냉각 공기가 나올 작은 구멍. 제자리 펄스(percussion)는 빠르고, 원을 그리는 트레패닝은 느리지만 구멍이 고르다. 녹았다 굳은 층(recast)이 두꺼우면 금이 시작될 수 있다.[12]",
+     "**스템 드릴(STEM, 모양 관 전해가공)** — 속이 빈 관 전극으로 전해액을 흘려 깊고 가는 냉각 구멍을 뚫는다. 깊이가 지름의 300배가 넘는 구멍도 된다.[13]",
+     "**뒷전 가공(trailing edge)** — 날개 뒤쪽의 아주 얇은 가장자리를 다듬는 공정 {추론}."
+    ]
+   },
+   "how_far": "밀링만큼 혼자 할 필요는 없습니다 — 처음에는 Specialist 가 짠 프로그램을 고치고 시운전을 돕는 수준이고, 우대 줄은 두 가지 이상을 만져 본 경험입니다.[1]",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "mms-edm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Verify NC files (e.g. Vericut), maintain revision control on programs and setup sheets, and work with posts and G-code as needed.",
+   "short": "만든 NC 파일을 Vericut 로 미리 돌려 보고, 프로그램·세팅표의 판(revision)을 관리하고, 포스트·G코드를 손보는 일.",
+   "why": "5축 기계가 초합금 블레이드에 부딪히면 기계와 비싼 소재를 같이 잃습니다. Vericut 는 CAM 경로가 아니라 **포스트를 거친 실제 NC 파일**로 기계 전체를 시뮬레이션해 충돌·과삭을 잡는 독립 소프트웨어입니다.[14][15] 공고는 검증·판 관리·포스트와 G코드를 한 줄에 묶었습니다.[1]",
+   "actually": {
+    "items": [
+     "**검증** — 기계·공구·고정구 모델을 넣고 NC 파일을 돌려 충돌·덜 깎임·더 깎임을 본다. CAM 안의 시뮬레이션이 못 보는 포스트 출력 실수를 잡는 게 핵심이다.[15]",
+     "**포스트(post processor)** — CAM 경로를 그 기계 제어기의 G코드 방언으로 바꾸는 번역기. NX 는 예전 Post Builder 에서 Post Configurator 로 넘어가는 중이다.[16]",
+     "**G코드 손보기** — 시운전 중 이송 속도·안전 높이·공구 번호 같은 몇 줄은 기계 앞에서 고친다 {추론}. G코드를 읽는 법은 표준 교재 한 권으로 익힌다.[27]",
+     "**판 관리** — 프로그램 파일과 세팅표(공구 목록·물리는 법·원점)가 늘 같은 판이어야 한다. 도면 판이 바뀌면 둘 다 새 판으로 {추론}."
+    ]
+   },
+   "how_far": "포스트를 처음부터 쓰는 사람이 아니라 **출력이 이상할 때 읽고 고치는** 수준이 기본입니다(우대 줄은 포스트에 익숙한 것).[1] 개발자 경력이 가장 쉽게 닿는 칸이 판 관리와 포스트입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    15,
+    16,
+    27
+   ],
+   "study": [
+    "vericut",
+    "smid-handbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply knowledge of carbide and process-specific tooling/consumables; adjust speeds, feeds, and parameters with guidance.",
+   "short": "초벌 카바이드 공구와 공정별 소모품을 알고, 회전수·이송·조건을 선배 지도 아래 맞추는 일.",
+   "why": "니켈 초합금은 열에 강하게 만든 금속이라 깎을 때도 열이 공구 날에 몰리고 공구가 빨리 닳습니다. 공구 회사 Sandvik 은 HRSA(내열 초합금) 정삭에 카바이드를 쓰고, 가볍고 빠른 여러 번의 절삭(트로코이달 경로)이 열을 덜 낸다고 안내합니다.[17][18]",
+   "actually": {
+    "items": [
+     "**공구 고르기** — 카바이드 엔드밀(코팅 종류), 황삭엔 세라믹 인서트를 쓰기도 한다(세라믹일 땐 절삭유를 끄는 게 보통).[17]",
+     "**조건 계산** — 절삭 속도 Vc(m/min)에서 회전수 n = Vc × 1000 / (π × D).",
+     "**공정별 소모품** — 연삭 숫돌, 방전가공 전극·와이어, 스템 드릴 관 전극과 전해액 {추론}.[11][13]",
+     "**조건 기록** — 잘 된 조건은 다음 부품에 다시 쓰게 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "절삭 속도 → 회전수 (지름 6mm 공구, 숫자는 가상)",
+     "body": "초합금은 절삭 속도를 낮게 잡는 편이라 같은 지름에서도 알루미늄보다 회전수가 훨씬 낮습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\nD = 6.0\nfor vc in (30, 50):  # m/min\n    print(f\"Vc {vc} m/min, D {D}mm -> {vc*1000/(math.pi*D):.0f} rpm\")\n# Vc 30 m/min, D 6.0mm -> 1592 rpm\n# Vc 50 m/min, D 6.0mm -> 2653 rpm"
+    }
+   ],
+   "how_far": "공고가 '지도 아래'라고 적었습니다 — 조건표를 혼자 새로 만드는 게 아니라 **주어진 조건을 이해하고 시운전에서 조정**하는 수준입니다.[1]",
+   "refs": [
+    1,
+    11,
+    13,
+    17,
+    18
+   ],
+   "study": [
+    "sandvik-hrsa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Read and interpret engineering drawings, including GD&T, and offer suggestions on drawing and process changes to improve manufacturability (DFM).",
+   "short": "GD&T 가 붙은 도면을 읽고, 깎기 쉽게 도면·공정을 바꾸자고 제안(DFM)하는 일.",
+   "why": "블레이드 도면은 에어포일 윤곽 공차, 루트의 위치 공차처럼 **기하 공차(GD&T)**로 적힙니다. GD&T 의 미국 표준은 ASME Y14.5 입니다.[19] 공고는 읽는 데서 그치지 않고 제작성을 높이는 제안까지 요구합니다.[1]",
+   "actually": {
+    "items": [
+     "**데이텀 읽기** — 어느 면·구멍을 기준으로 재는지 보고, 그 기준으로 소재를 물리고 원점을 잡는다.[19]",
+     "**윤곽 공차(profile)** — 곡면이 이론 모양에서 얼마까지 벗어나도 되나. 에어포일 정삭 간격·검사 방법이 여기서 정해진다 {추론}.",
+     "**DFM 제안** — 안쪽 모서리 반경을 공구 반경보다 키우면 작은 공구를 안 써도 되고 공구 휨이 준다.[28]",
+     "공정 순서 바꾸기 제안 — 어떤 면을 먼저 깎아 다음 공정의 기준으로 쓸지 {추론}."
+    ]
+   },
+   "how_far": "도면을 고칠 권한은 설계 쪽에 있고, 이 자리는 **숫자(가공 시간·공구 수·불량 위험)를 들고 제안**합니다 {추론}.",
+   "refs": [
+    1,
+    19,
+    28
+   ],
+   "study": [
+    "asme-y145",
+    "autodesk-corners"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and/or machine simple fixtures, brackets, holders, and rigging as directed.",
+   "short": "소재를 물리는 지그·브래킷·거치대·인양 도구 같은 간단한 현장 도구를 설계하거나 직접 깎는 일.",
+   "why": "얇고 꼬인 블레이드는 바이스에 그냥 물릴 수 없어 부품에 맞는 고정구가 필요합니다 {추론}. 공고는 이런 '현장 보조 도구' 설계를 플러스로 꼽았습니다.[1]",
+   "actually": {
+    "items": [
+     "**고정구(fixture)** — 루트를 잡아 날개를 공구에 내미는 지그처럼, 데이텀을 그대로 옮겨 받는 물림 장치 {추론}.",
+     "**브래킷·홀더** — 프로브·센서·공구 거치대.[1]",
+     "**리깅(rigging)** — 무거운 고정구·소재를 기계에 올리는 인양 도구.[1]",
+     "NX CAD 로 그리고 같은 가공장에서 직접 깎는다.[1]"
+    ]
+   },
+   "how_far": "'지시받은 대로', '간단한' 것입니다 — 정밀 고정구 설계를 혼자 책임지는 자리가 아닙니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": [
+    "nx-tutorials"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support machine setup, operation, and prove-out across mill, grind, EDM, laser, and related cells.",
+   "short": "밀링·연삭·방전·레이저 셀에서 기계 세팅·운전·첫 부품 증명(prove-out)을 돕는 일.",
+   "why": "이 팀은 라인을 **새로 설치하고 생산량을 올리는(ramp)** 프로젝트 팀입니다.[1] 프로그램이 시뮬레이션을 통과해도 실제 기계에서 첫 부품이 도면대로 나와야 끝납니다.",
+   "actually": {
+    "items": [
+     "**세팅** — 고정구를 올리고, 공구 길이를 재고, 작업 원점을 잡는다. 기계 안 프로브(Renishaw 등)로 원점을 재면 손으로 하는 것보다 빠르다고 제조사는 말한다.[20]",
+     "**prove-out** — 이송을 줄여 한 줄씩 돌리며 첫 부품을 깎고 측정해 프로그램을 고친다 {추론}.",
+     "**공정 중 측정** — 공구 마모·온도 변화로 생기는 오차를 프로브로 재서 보정한다.[20]",
+     "새 라인이라 기계 설치·시운전 기간엔 근무 시간이 길어질 수 있다.[1]"
+    ]
+   },
+   "how_far": "기계 운전 전담(기계공)이 따로 있고, 이 자리는 **자기 프로그램이 처음 도는 자리에 같이 서서 고치는** 몫입니다.[1]",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "renishaw"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "High school diploma or equivalency certificate.",
+   "short": "학력은 고졸(또는 동등 학력)이면 된다.",
+   "why": "학위보다 현장 프로그래밍 경력을 보는 자리입니다. 같은 회사의 다른 CNC 프로그래머 공고도 고졸을 요건으로 적었습니다.[1][2]",
+   "actually": {
+    "items": [
+     "대학 학위는 요건이 아니다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of CNC programming experience in NX, including 5-axis milling (or equivalent CAM with demonstrated ability to ramp on NX 5-axis).",
+   "short": "NX 로 CNC 프로그램(5축 밀링 포함)을 짠 경력 5년 이상 — 다른 CAM 이면 NX 5축으로 빨리 넘어올 수 있음을 보여야 한다.",
+   "why": "새 라인을 바로 돌려야 해서 처음부터 가르칠 여유가 적습니다.[1] 회사의 CAM 이 NX 라 같은 도구 경력을 먼저 봅니다.[1]",
+   "actually": {
+    "items": [
+     "Mastercam·hyperMILL 같은 다른 CAM 5축 경력도 '증명된 능력'이 있으면 인정한다고 괄호로 열어 두었다.[1]",
+     "증명 방법은 5축 부품 사례(경로 화면·가공 시간·결과 치수)를 들고 가는 것 {추론}.",
+     "Siemens 는 고정·다축 밀링을 포함한 NX CAM 자격 과정을 운영하고,[22] 5축·터보기계 자습서를 무료로 공개한다.[21]",
+     "한국에서는 도면 해독·CAM·머시닝센터를 묶은 국가 자격(컴퓨터응용가공산업기사)이 비슷한 기초를 다룬다 — 5축 경력을 대신하지는 못한다.[29]"
+    ]
+   },
+   "how_far": "소프트웨어 개발 경력만으로는 채울 수 없는 줄입니다. 공고 제목의 Level 4/5 도 숙련 단계를 뜻합니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22,
+    29
+   ],
+   "study": [
+    "nx-training",
+    "nx-tutorials",
+    "qnet-cam"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This is a full-time, on-site position in Bastrop, Texas. Extended hours may be required during line install and ramp.",
+   "short": "Bastrop(텍사스) 현장 정규직이고, 라인 설치·램프업 동안은 근무 시간이 길어질 수 있다.",
+   "why": "기계 앞에서 증명해야 하는 일이라 재택이 없습니다.[1] Bastrop 은 SpaceX Starlink 공장이 있는 곳이고, 같은 곳에 블레이드·베인 주조장도 세우고 있습니다.[3][4]",
+   "actually": {
+    "items": [
+     "전일제·현장 근무.[1]",
+     "설치·램프업 기간 연장 근무 가능.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift 25 lbs. unassisted.",
+   "short": "약 11kg(25 lbs) 까지 혼자 들 수 있어야 한다.",
+   "why": "소재·고정구·공구 홀더를 직접 옮기는 현장 일이라서입니다 {추론}.",
+   "actually": {
+    "items": [
+     "25 lbs ≈ 11.3kg.[1]"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Lifting, standing, climbing, bending, grasping, sitting, pulling, pushing, stooping, stretching, and carrying are generally required to perform the functions of this position.",
+   "short": "들기·서기·오르기·숙이기 등 몸을 쓰는 동작이 일상적으로 필요하다는 안내.",
+   "why": "미국 공고는 일에 필요한 신체 동작을 적어 둡니다. 기계 안을 들여다보고 고정구를 올리는 일이 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "준비할 것은 없다 — 현장 일이라는 확인이다 {추론}."
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자(또는 국무부 허가)만 지원할 수 있다.",
+   "why": "ITAR(국제 무기 거래 규정)는 방산 관련 기술 자료를 외국인에게 보여 주는 것도 수출로 봅니다.[24] SpaceX 는 이 공고에도 같은 문단을 붙였습니다.[1] 발전용 블레이드 자체가 ITAR 대상인지는 공고에 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "한국 국적만 있으면 국무부 허가 없이는 지원 대상이 아니다.[1][24]"
+    ]
+   },
+   "refs": [
+    1,
+    24
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내다.",
+   "why": "미국 연방 정부와 계약한 회사는 평등 고용 의무를 지고 공고에 밝힙니다.[25]",
+   "actually": {
+    "items": [
+     "지원자가 준비할 것은 없다 {추론}."
+    ]
+   },
+   "refs": [
+    25
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애 우대 계획을 보거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내다.",
+   "why": "연방 계약자는 보훈자·장애인 고용 우대 계획(AAP)을 두어야 합니다.[25]",
+   "actually": {
+    "items": [
+     "면접 장소 접근 같은 편의를 미리 요청할 수 있다 {추론}."
+    ]
+   },
+   "refs": [
+    25
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "7+ years of CNC programming experience in NX.",
+   "short": "NX CNC 프로그래밍 경력 7년 이상이면 더 좋다 — Level 5 쪽.",
+   "why": "공고 제목이 Level 4/5 입니다.[1] 경력 줄이 5년(기본)과 7년(우대)으로 나뉜 것은 두 단계 중 어디에 넣을지 가르는 기준으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "같은 회사 다른 CNC 공고는 단계마다 급여 범위가 다르다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on programming or shop-floor exposure to two or more of grinding, sinker EDM, wire EDM, trailing-edge machining, laser drilling, and stem drilling.",
+   "short": "연삭·형조/와이어 방전·뒷전 가공·레이저·스템 드릴 중 두 가지 이상을 직접 짜 보거나 현장에서 만져 본 경험.",
+   "why": "업무 둘째 줄의 다른 셀들입니다. 한 사람이 밀링 밖의 셀도 도울 수 있으면 새 라인이 덜 막힙니다.[1]",
+   "actually": {
+    "items": [
+     "방전가공은 불꽃으로 녹여 떼어 내므로 공구와 소재가 닿지 않는다 — 단단한 초합금에 막힌 홈·윤곽을 낼 때 쓴다.[10][11]",
+     "냉각 구멍은 레이저(빠름)와 스템(깊고 가늚)으로 나뉜다.[12][13]",
+     "경험을 보일 때는 '어느 공정·어느 기계·내가 맡은 몫'을 갈라 적는다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "mms-edm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience programming multi-axis mill CNC machines, especially 5-axis for complex surfacing and contours. Examples: Starrag/Liechti, Hermle, DMG MORI, Makino, GROB, Mazak VARIAXIS, Okuma MU-V, Doosan, or equivalent.",
+   "short": "5축 다축 밀링 기계(Starrag·Hermle·DMG MORI·Makino 등)에서 복잡한 곡면을 짜 본 경험.",
+   "why": "블레이드 에어포일은 대표적인 복잡 곡면입니다. 기계마다 축 구성(머리가 기울거나 테이블이 기울거나)과 제어기가 달라 포스트와 경로가 달라집니다.[7][16]",
+   "actually": {
+    "items": [
+     "Starrag/Liechti 는 블레이드 전용 5축 기계로 알려진 이름이다 {추론}.",
+     "축 구성이 다르면 같은 경로라도 축 한계·특이점(축이 급히 도는 자세)이 다르게 걸린다 {추론}.",
+     "목록 끝에 'or equivalent' — 기계 이름보다 복잡 곡면 5축 경험이 핵심이다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    7,
+    16
+   ],
+   "study": [
+    "nx-tutorials",
+    "vericut"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to blades, vanes, airfoils, or similar precision components on superalloys.",
+   "short": "블레이드·베인·에어포일 같은 초합금 정밀 부품을 다뤄 본 경험.",
+   "why": "이 라인은 니켈계 고온 초합금을 깎습니다.[1] 발전용 가스터빈은 블레이드·베인 주조가 병목이라 SpaceX 가 직접 만들기로 했다고 머스크가 말했습니다.[4][5]",
+   "actually": {
+    "items": [
+     "초합금은 열이 공구 날에 몰려 공구 수명이 짧다 — 조건·경로를 그에 맞춘다.[17]",
+     "얇은 날개는 깎는 동안 휘고 떨려서 단계 가공이 필요하다.[6]",
+     "블레이드 소재는 주조나 단조로 오고, 가공은 그 위에 루트·슈라우드·구멍을 낸다.[9]"
+    ]
+   },
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    9,
+    17
+   ],
+   "study": [
+    "sandvik-hrsa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Mechanical design skills in NX (or similar CAD) for simple fixtures, brackets, holders, and rigging.",
+   "short": "NX(또는 비슷한 CAD)로 간단한 고정구·브래킷·홀더·인양 도구를 설계해 본 경험.",
+   "why": "업무 여섯째 줄을 바로 할 수 있는지입니다.[1]",
+   "actually": {
+    "items": [
+     "3D 모델 + 깎을 수 있는 2D 도면까지 내 본 경험 {추론}."
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "nx-tutorials"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Vericut, post processors, on-machine probing (e.g. Renishaw), and CMM/3D scanning.",
+   "short": "Vericut·포스트 프로세서·기계 안 측정(Renishaw)·3차원 측정기(CMM)·3D 스캔에 익숙하면 좋다.",
+   "why": "프로그램을 미리 검증하고(Vericut), 기계에 맞게 번역하고(포스트), 깎은 것을 재서 되돌리는(프로브·CMM) 고리를 한 사람이 이해하면 첫 부품이 빨리 나옵니다.[14][16][20]",
+   "actually": {
+    "items": [
+     "Vericut — 실제 NC 파일로 기계 전체를 시뮬레이션.[15]",
+     "포스트 — NX 의 Post Builder/Post Configurator.[16]",
+     "Renishaw 프로브 — 가공 전 원점 잡기, 가공 중 보정, 가공 뒤 확인.[20]",
+     "CMM·3D 스캔 — 에어포일 곡면을 점으로 재서 윤곽 공차와 비교 {추론}."
+    ]
+   },
+   "refs": [
+    14,
+    15,
+    16,
+    20
+   ],
+   "study": [
+    "vericut",
+    "renishaw"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to example equipment: sinker EDM (GF/Agie, Makino, Sodick, Mitsubishi); wire EDM (GF, Makino, Sodick, Mitsubishi); laser/stem/fast-hole (Winbro, Huffman, Current EDM, Belmont, GF laser); grind/TE (IMM, Blohm/Mägerle/United Grinding, or equivalent).",
+   "short": "예시 장비(Agie·Sodick 방전기, Winbro 레이저·구멍기, Blohm 연삭기 등)를 다뤄 본 적 있으면 좋다.",
+   "why": "이 라인에 들어올 법한 장비 이름을 공고가 직접 나열했습니다 — 어떤 기계를 쓸지 미리 보여 주는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "형조·와이어 방전: GF/Agie·Makino·Sodick·Mitsubishi.[1]",
+     "레이저·스템·빠른 구멍(fast-hole): Winbro·Huffman·Current EDM·Belmont·GF 레이저.[1]",
+     "연삭·뒷전: IMM·Blohm/Mägerle/United Grinding.[1]",
+     "'or equivalent' 라 이 이름 그대로가 아니어도 된다.[1]"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "mms-edm"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "복잡한 곡면 5축 경로를 짜는 게 즐거운 사람[1]",
+   "새 라인을 처음부터 세우는 단계에 들어가고 싶은 사람[1]",
+   "밀링 말고 방전·레이저·연삭까지 넓히고 싶은 사람[1]",
+   "시뮬레이션·포스트처럼 '기계 앞에 가기 전에 잡는' 일을 좋아하는 사람[14][15]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][24]",
+   "NX(또는 동등 CAM) 5축 경력 5년 이상이 필수다[1]",
+   "설치·램프업 기간 연장 근무, 몸을 쓰는 현장 일이다[1]",
+   "공고에 급여가 없어 제안 전까지 금액을 모른다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "에어포일 정삭을 포인트 밀링과 플랭크 밀링 중 무엇으로 하겠어요? 왜요?",
+   "a": "곡면이 펼 수 있는 면에 가까운지, 물결 높이·가공 시간.[6][8]"
+  },
+  {
+   "q": "Vericut 에서는 문제없었는데 기계에서 축 한계 알람이 났습니다. 무엇부터 보겠어요?",
+   "a": "포스트 출력·기계 모델·원점이 실제와 같은지.[15][16]"
+  },
+  {
+   "q": "얇은 날개 끝이 깎는 중에 떨려 표면이 나쁩니다. 경로를 어떻게 바꾸겠어요?",
+   "a": "단계 가공, 공구·조건 조정.[6][17]"
+  },
+  {
+   "q": "도면 판이 C 에서 D 로 바뀌었습니다. 프로그램과 세팅표를 어떻게 관리하겠어요?",
+   "a": "업무 셋째 줄 판 관리 {추론}.[1]"
+  },
+  {
+   "q": "냉각 구멍을 레이저로 뚫을 때와 스템으로 뚫을 때는 무엇이 다른가요?",
+   "a": "속도·깊이·recast 층.[12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · CNC Programmer, NX CAM (IGT Blades & Vanes) - Level 4/5",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8743358002?gh_jid=8743358002",
+   "kind": "posting",
+   "date": "2026-08-27",
+   "note": "Bastrop, TX — 새 산업용 가스터빈(IGT) 블레이드·베인 가공 라인. 업무 7줄·자격·우대 7줄. 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · CNC Programmer (Starship Components) - Level 4/5",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8939390002?gh_jid=8939390002",
+   "kind": "posting",
+   "note": "호손(CA) 같은 Level 4/5 CNC 프로그래머 — 시급·복리후생 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Automation Engineer, Blades and Vanes Foundry",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8877232002",
+   "kind": "posting",
+   "date": "2026-10-07",
+   "note": "같은 Bastrop 의 블레이드·베인 정밀주조장"
+  },
+  {
+   "n": 4,
+   "title": "TechCrunch · Musk's faster path to more gas turbines comes with pollution problem",
+   "url": "https://techcrunch.com/2026/08/30/musks-faster-path-to-more-gas-turbines-comes-with-pollution-problem/",
+   "kind": "news",
+   "date": "2026-08-30",
+   "note": "머스크 X 글 인용 — 가스터빈 생산의 병목은 블레이드·베인 주조, 사내 주조로 최대 18개월 단축. Bastrop 근처 약 830에이커 매입"
+  },
+  {
+   "n": 5,
+   "title": "Turbomachinery Magazine · The Casting Bottleneck Behind the Gas Turbine Shortage Just Became a Battleground",
+   "url": "https://www.turbomachinerymag.com/view/ge-aerospace-cpp-acquisition-spacex-turbine-blade-foundry",
+   "kind": "news",
+   "date": "2026-09-11",
+   "note": "GE Aerospace 의 CPP 인수와 SpaceX 주조장"
+  },
+  {
+   "n": 6,
+   "title": "Siemens · Speed up aero engines and increase power generation (NX Turbomachinery Milling)",
+   "url": "https://blogs.sw.siemens.com/news/speed-up-aero-engines-and-increase-power-generation/",
+   "kind": "reference",
+   "note": "블레이드 황삭(평·불노즈 공구), 얇은 날개 단계 가공, developable 면의 swarf(옆날) 가공"
+  },
+  {
+   "n": 7,
+   "title": "Siemens · NX CAM complex parts machining",
+   "url": "https://www.siemens.com/en-gb/products/nx-manufacturing/cam-software/complex-parts-machining/",
+   "kind": "reference",
+   "note": "블레이드·허브 5축 황삭·정삭 전용 가공"
+  },
+  {
+   "n": 8,
+   "title": "US 9,465,530 · Methods, systems, and devices for designing and manufacturing flank millable components",
+   "url": "https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9465530",
+   "kind": "reference",
+   "note": "특허 배경 — 플랭크(옆날) 밀링과 포인트(끝) 밀링의 차이, 플랭크가 되는 모양의 한계"
+  },
+  {
+   "n": 9,
+   "title": "Modern Machine Shop · Flexible Grinding, No Grinder Required",
+   "url": "https://mmsonline.com/articles/flexible-grinding-no-grinder-required",
+   "kind": "reference",
+   "note": "터빈 블레이드 가공 경로 — 전나무 루트·슈라우드 연삭(숫돌 최대 15가지), 실 띠 홈 방전, 냉각 구멍 방전 드릴"
+  },
+  {
+   "n": 10,
+   "title": "Modern Machine Shop · Machining 101: What is Electrical Discharge Machining?",
+   "url": "https://www.mmsonline.com/articles/machining-101-what-is-electrical-discharge-machining",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Wikipedia · Electrical discharge machining",
+   "url": "https://en.wikipedia.org/wiki/Electrical_discharge_machining",
+   "kind": "reference",
+   "note": "형조(전극 구리·흑연, 기름)·와이어(황동 선, 탈이온수)"
+  },
+  {
+   "n": 12,
+   "title": "US 5,837,964 · Laser drilling holes in components by combined percussion and trepan drilling",
+   "url": "https://patents.google.com/patent/US5837964",
+   "kind": "reference",
+   "note": "제자리 펄스와 트레패닝, recast 층"
+  },
+  {
+   "n": 13,
+   "title": "US 5,306,401 · Method for drilling cooling holes in turbine blades",
+   "url": "https://patents.google.com/patent/US5306401",
+   "kind": "reference",
+   "note": "STEM(모양 관 전해가공) 냉각 구멍"
+  },
+  {
+   "n": 14,
+   "title": "Wikipedia · Vericut",
+   "url": "https://en.wikipedia.org/wiki/Vericut",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "VERICUT · Verification",
+   "url": "https://vericut.com/products/vericut-verification",
+   "kind": "reference",
+   "note": "포스트를 거친 실제 NC 프로그램으로 기계 전체 시뮬레이션"
+  },
+  {
+   "n": 16,
+   "title": "Siemens Support · List all mom variables - Post Builder and Post Configurator",
+   "url": "https://support.sw.siemens.com/en-US/okba/PL8776748/List-all-mom-variables-Post-Builder-and-Post-Configurator/index.html",
+   "kind": "reference",
+   "note": "NX 포스트 도구 두 가지"
+  },
+  {
+   "n": 17,
+   "title": "Sandvik Coromant · Running red hot (HRSA)",
+   "url": "https://www.sandvik.coromant.com/en-us/industry-solutions/aerospace/aero-knowledge/running-red-hot",
+   "kind": "reference",
+   "note": "내열 초합금 가공 — 정삭 카바이드, 세라믹 밀링은 절삭유 없이, 가볍고 빠른 절삭"
+  },
+  {
+   "n": 18,
+   "title": "Sandvik Coromant · HRSA blisk machining",
+   "url": "https://www.sandvik.coromant.com/en-us/industry-solutions/aerospace/hrsa/blisk-hrsa",
+   "kind": "reference",
+   "note": "5축 기계·5축 CAM·HRSA 공구"
+  },
+  {
+   "n": 19,
+   "title": "ANSI Webstore · ASME Y14.5-2018 (R2024)",
+   "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Renishaw · Process setting",
+   "url": "https://www.renishaw.com/en/process-setting--14158",
+   "kind": "reference",
+   "note": "제조사 자료 — 프로브 원점 잡기(수동보다 최대 10배 빠르다는 주장), 공정 중 보정"
+  },
+  {
+   "n": 21,
+   "title": "Siemens NX Manufacturing blog · Try our NX CAM self-study tutorials",
+   "url": "https://blogs.sw.siemens.com/nx-manufacturing/try-our-nx-cam-self-study-tutorials/",
+   "kind": "reference",
+   "note": "5축 벌크헤드·터보기계(임펠러) 자습서"
+  },
+  {
+   "n": 22,
+   "title": "Siemens Xcelerator Academy · NX Manufacturing track",
+   "url": "https://training.plm.automation.siemens.com/ilt/tracks/detail.cfm?trackID=8",
+   "kind": "reference",
+   "note": "고정·다축 밀링, 터빈 블레이드형 부품 가공"
+  },
+  {
+   "n": 23,
+   "title": "미국 노동통계국 · Computer Numerically Controlled Tool Programmers (51-9162), May 2023",
+   "url": "https://www.bls.gov/oes/2023/May/oes519162.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "eCFR · 22 CFR Subchapter M — ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "미국 노동부 OFCCP",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약자 평등 고용·보훈·장애 의무"
+  },
+  {
+   "n": 26,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 Starlink 시설 주소 858 FM 1209"
+  },
+  {
+   "n": 27,
+   "title": "Peter Smid · CNC Programming Handbook (3판)",
+   "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065",
+   "kind": "reference",
+   "note": "Industrial Press · 2007"
+  },
+  {
+   "n": 28,
+   "title": "Autodesk · How to Machine Internal Corners Without Breaking Your Tools",
+   "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-360-machine-internal-corners/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Q-Net · 국가자격 정보",
+   "url": "https://www.q-net.or.kr",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "SpaceX 는 Bastrop 블레이드·베인 가공 라인의 기계·공정 순서·조건을 공개하지 않았습니다. 회사 근거는 이 공고·같은 회사의 다른 공고·머스크의 X 글(보도 인용)뿐이고, 회사 자체 발표는 찾지 못했습니다. 5축 경로·방전·레이저·스템·초합금 공구는 제조사 자료·특허·업계 매체로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상이고, 급여·복리후생은 다른 주의 같은 단계 CNC 공고에서 옮긴 것입니다.",
+ "resources": [
+  {
+   "id": "nx-tutorials",
+   "title": "NX CAM self-study tutorials (5-Axis Bulkhead · Turbomachinery Milling)",
+   "by": "Siemens",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://blogs.sw.siemens.com/nx-manufacturing/try-our-nx-cam-self-study-tutorials/",
+   "why": "NX 로 다축 경로를 처음 짜 보는 무료 자습서. 임펠러 날개 가공 자습서가 업무 첫 줄(에어포일 5축)과 가장 가깝다."
+  },
+  {
+   "id": "nx-training",
+   "title": "Xcelerator Academy · NX Manufacturing",
+   "by": "Siemens",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://training.plm.automation.siemens.com/ilt/tracks/detail.cfm?trackID=8",
+   "why": "고정·다축 밀링, 터빈 블레이드형 부품 가공을 다루는 공식 과정. 자격요건 'NX 5축'을 증명할 자격증 경로."
+  },
+  {
+   "id": "smid-handbook",
+   "title": "CNC Programming Handbook (3판)",
+   "by": "Peter Smid · Industrial Press · 2007",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065",
+   "why": "G코드와 프로그래밍용 수학. 포스트 출력을 읽고 기계 앞에서 몇 줄 고치는 업무 셋째 줄의 바탕."
+  },
+  {
+   "id": "vericut",
+   "title": "VERICUT Verification",
+   "by": "VERICUT(CGTech)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://vericut.com/products/vericut-verification",
+   "why": "실제 NC 파일로 기계 전체를 돌려 충돌을 잡는 도구가 무엇을 보나. 업무 셋째 줄·우대 Vericut."
+  },
+  {
+   "id": "sandvik-hrsa",
+   "title": "Running red hot — HRSA 가공",
+   "by": "Sandvik Coromant",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.sandvik.coromant.com/en-us/industry-solutions/aerospace/aero-knowledge/running-red-hot",
+   "why": "니켈 초합금을 깎을 때 공구·절삭유·경로를 어떻게 고르나. 업무 넷째 줄 '카바이드 공구·조건'."
+  },
+  {
+   "id": "mms-edm",
+   "title": "Machining 101: What is Electrical Discharge Machining?",
+   "by": "Modern Machine Shop",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mmsonline.com/articles/machining-101-what-is-electrical-discharge-machining",
+   "why": "형조·와이어 방전가공의 원리. 업무 둘째 줄과 우대 '두 공정 이상'의 첫걸음."
+  },
+  {
+   "id": "asme-y145",
+   "title": "ASME Y14.5-2018 Dimensioning and Tolerancing",
+   "by": "ASME",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+   "why": "GD&T 기호·규칙의 원본. 업무 다섯째 줄 도면 해석."
+  },
+  {
+   "id": "autodesk-corners",
+   "title": "How to Machine Internal Corners Without Breaking Your Tools",
+   "by": "Autodesk Fusion 블로그",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-360-machine-internal-corners/",
+   "why": "모서리 반경과 공구 휨을 숫자로 — DFM 제안을 할 때 근거를 대는 법."
+  },
+  {
+   "id": "renishaw",
+   "title": "Process setting (기계 안 프로브)",
+   "by": "Renishaw",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.renishaw.com/en/process-setting--14158",
+   "why": "프로브로 원점을 잡고 공정 중에 보정하는 법. 업무 일곱째 줄 세팅·prove-out 과 우대 '기계 안 측정'."
+  },
+  {
+   "id": "qnet-cam",
+   "title": "Q-Net · 컴퓨터응용가공산업기사 자격 정보",
+   "by": "한국산업인력공단",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.q-net.or.kr",
+   "why": "도면 해독·CAM·머시닝센터를 한국어로 묶어 배우는 국가 자격. 큐넷에서 자격 이름으로 출제기준을 본다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "도면과 G코드 읽기",
+   "time": "3~4주",
+   "goal": "데이텀·윤곽 공차를 말로 풀고, G코드 한 장을 읽어 공구가 어디로 가는지 그린다.",
+   "task": "가상 블레이드 루트 도면(데이텀 3개, 윤곽 공차 0.05)을 그리고, 루트 아래면을 깎는 3축 G코드를 손으로 써 본다.",
+   "resources": [
+    "asme-y145",
+    "smid-handbook",
+    "qnet-cam"
+   ]
+  },
+  {
+   "title": "NX 다축 경로",
+   "time": "4~6주",
+   "goal": "NX 에서 날개 하나의 황삭·포인트 정삭 경로를 만들고 옆 간격과 물결 높이를 맞춘다.",
+   "task": "Siemens 자습서의 임펠러를 따라 한 뒤, 옆 간격 0.2·0.4·0.8mm 로 정삭해 가공 시간과 물결 높이를 표로 비교한다.",
+   "resources": [
+    "nx-tutorials",
+    "nx-training"
+   ]
+  },
+  {
+   "title": "검증과 포스트",
+   "time": "2~3주",
+   "goal": "포스트 출력이 기계와 맞는지 시뮬레이션으로 확인하고, 프로그램·세팅표를 판으로 관리한다.",
+   "task": "2단계 경로를 두 기계 축 구성(머리 기울기·테이블 기울기)으로 포스트해 출력 차이를 비교하고, 프로그램·세팅표에 같은 판 번호를 붙이는 폴더 규칙을 만든다.",
+   "resources": [
+    "vericut",
+    "smid-handbook"
+   ]
+  },
+  {
+   "title": "초합금과 다른 공정",
+   "time": "계속",
+   "goal": "초합금 절삭 조건과 방전·레이저·스템 공정이 무엇을 만드는지 설명한다.",
+   "task": "가상 블레이드 한 장의 공정표(주조품 → 5축 밀링 → 루트 연삭 → 방전 홈 → 냉각 구멍 → 검사)를 쓰고, 단계마다 공구·소모품·재는 값을 적는다.",
+   "resources": [
+    "sandvik-hrsa",
+    "mms-edm",
+    "renishaw",
+    "autodesk-corners"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 금액이 없다 — 같은 회사의 Level 4/5 CNC 프로그래머 공고(캘리포니아)는 Level 4 **시간당 $45.50~$56.00**, Level 5 **$51.00~$63.00** 을 적었다",
+  "rows": [
+   {
+    "label": "이 공고 (Bastrop, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복리후생 문단이 없다 [1]"
+   },
+   {
+    "label": "CNC Programmer (Starship) · 호손 Level 4",
+    "value": "시간당 $45.50 ~ $56.00 (연 약 $94,640 ~ $116,480)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 같은 단계 CNC 프로그래머 [2]. 연 환산은 주 40시간 × 52주로 직접 곱했고 야근 수당은 넣지 않았다"
+   },
+   {
+    "label": "같은 공고 · Level 5",
+    "value": "시간당 $51.00 ~ $63.00 (연 약 $106,080 ~ $131,040)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "[2]"
+   },
+   {
+    "label": "미국 CNC 프로그래머 전체 중앙값",
+    "value": "시간당 $30.50",
+    "basis": "미국 노동통계국(BLS) · 2023년 5월",
+    "peer": true,
+    "note": "직업 분류 51-9162 전국 중앙값 — 회사·지역·숙련도가 섞인 값 [23]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "호손 공고의 보상 문단 — 받을 수 '있다'고만 적었다 [2]"
+   }
+  ],
+  "how": "텍사스 공고에는 금액이 없어 같은 단계(Level 4/5)의 캘리포니아 CNC 프로그래머 공고를 비교로 실었습니다.[2] SpaceX 는 단계와 기본급을 지식·경력으로 사람마다 정한다고 적었고,[2] 지역·팀이 달라 실제 제안과 다를 수 있습니다 {추론}. SpaceX 는 비상장사라 평균 급여 공시가 없습니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없어 [1], 같은 단계 CNC 프로그래머의 호손 공고(2026년) 문단을 옮겼다 [2]. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX Bastrop 시설 (Texas)",
+  "address": "858 FM 1209, Bastrop, Texas, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 Bastrop 카운티",
+  "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Starlink 공장의 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [26]. SpaceX 가 2026년 그 근처에 땅을 더 샀다는 보도가 있어 [4] 블레이드·베인 라인이 같은 주소가 아닐 수 있다 {추론}."
+ }
+}
