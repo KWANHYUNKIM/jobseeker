@@ -1,0 +1,1187 @@
+{
+ "id": "coupang-ai-grc-staff-security-engineer-mtv",
+ "company": "쿠팡",
+ "role": "Staff Security Engineer - AI GRC",
+ "team": "AI GRC(AI 거버넌스·위험 관리·준법) 팀 · Control Assurance 팀과 분업 (마운틴뷰)",
+ "jobs": [
+  "ats-greenhouse:coupang:8319602"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡이 쓰는 AI(사내 모델·외부 LLM·AI SaaS)에 **전사 위험 관리 틀**을 세우고, 그 틀을 **파이프라인이 자동으로 검사하는 정책 코드**와 보증 팀이 돌릴 검증 기준으로 바꾸는 자리입니다. 프롬프트 인젝션·데이터 유출·섀도 AI 같은 AI 위협의 막는 기준과, 모델 도입·개인정보·국외 이전 정책의 주인도 맡습니다.[1]",
+  "env": "공고는 NIST AI RMF·ISO 42001·과기정통부 가이드라인·각국 AI 법을 틀의 기준으로, AWS 를 클라우드로 적었습니다.[1] 쿠팡은 LLM 을 직접 미세조정·서빙하고[5], 2025년 대규모 개인정보 유출 뒤[8] 2026년 9월 외부 전문가 정보보호 자문위원회를 꾸렸습니다.[7] 같은 회사에 AI 보안 설계 자리도 따로 있습니다.[2]",
+  "oneline": "AI 규제를 **엔지니어가 쓸 수 있는 규칙과 코드로 번역하는** 6년 이상 경력의 Staff 자리. 직접 점검은 Control Assurance 팀이, 기준은 이 팀이 씁니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Framework Architecture & Policy-as-Code Strategy: Design and maintain Coupang’s AI Security & Risk Management Framework (mapped to NIST AI RMF, ISO 42001, MSIT guidelines, and global AI Acts). Architect policy-as-code rule sets and security baseline specifications for deployment across AI pipelines.",
+   "short": "여러 AI 기준을 쿠팡 규칙 한 벌로 묶고, 그 규칙을 파이프라인이 자동으로 검사할 코드로 옮기는 일.",
+   "why": "공고는 이 자리를 **복잡한 AI 규제 요건과 보안 아키텍처 사이를 잇는 기술 거버넌스 전략가**라고 소개합니다.[1] 쿠팡은 검색·광고·추천에 ML 을 쓰고 LLM 을 직접 미세조정·서빙합니다[5] — 팀마다 AI 를 따로 붙이면 기준도 따로 놀게 되므로, 미국·한국·EU 의 요구를 한 틀에 대 놓을 필요가 생깁니다 {추론}. 여기서 'MSIT' 는 한국 과학기술정보통신부(과기정통부)이고, AI 기본법(2026-01-22 시행)의 고시·가이드라인을 냅니다.[13][14][15]",
+   "actually": {
+    "intro": "쿠팡 내부 틀은 공개되지 않았습니다. 같은 일을 하는 공개 기준으로 보면 보통 이렇게 생겼습니다.",
+    "items": [
+     "**기준 대조표(crosswalk)** — NIST AI RMF 의 네 기능(다스리기·파악·측정·관리)[10], ISO/IEC 42001 의 AI 경영시스템 조항[12], 한국 AI 기본법의 고영향 AI 사업자 책무[13][14], EU AI 법의 위험 등급[16]을 한 표에 놓고 '쿠팡 통제 하나가 어느 조항들을 채우나'를 적는다.",
+     "**통제 문장** — 'AI 서비스는 출시 전에 위험 등급을 받는다', '외부 LLM 호출에는 입력·출력 필터를 건다' 같은 문장을 통제 번호(AI-01…)와 함께 적는다 {추론}.",
+     "**기준선(baseline) 명세** — 통제를 설정값으로 바꾼다. 예: 모델 저장소는 암호화, 추론 엔드포인트는 사내망만, 프롬프트·응답 로그 보존 기간. NIST SP 800-53 의 CM-2(기준선 설정)가 같은 개념이다.[31]",
+     "**정책 코드** — 기준선 중 기계가 볼 수 있는 것(설정·태그·배포 매니페스트)은 OPA(Rego) 같은 정책 엔진이나 AWS Config 규칙으로 적어 CI/CD·계정에서 자동 판정한다.[25][29]",
+     "**갱신 주기** — 법·기준이 바뀌면(EU 고위험 의무 2027-12, 한국 시행령 개정) 대조표와 코드를 같이 고친다.[14][16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "AI 배포 셋을 통제 다섯 개에 대 보기(가상 데이터)",
+     "body": "배포 목록(공급자 승인·데이터 등급·리전·가드레일·로그·책임 팀)을 규칙 함수로 검사한다. 출력: 사내 모델과 승인된 SaaS 챗봇은 통과, 승인 안 된 HR 요약기는 다섯 통제를 모두 어긴다 — 이게 '섀도 AI' 의 모양이다. 15건 중 5건 위반.",
+     "lang": "python",
+     "code": "deployments = [\n    {\"id\": \"search-rerank\", \"model\": \"in-house\", \"vendor_approved\": True,\n     \"data\": \"internal\", \"region\": \"ap-northeast-2\", \"guardrail\": False, \"prompt_log\": True, \"owner\": \"search\", \"transfer_basis\": None},\n    {\"id\": \"cs-chatbot\", \"model\": \"saas-llm\", \"vendor_approved\": True,\n     \"data\": \"personal\", \"region\": \"us-west-2\", \"guardrail\": True, \"prompt_log\": True, \"owner\": \"cs\", \"transfer_basis\": \"위탁·보관 고지\"},\n    {\"id\": \"hr-summarizer\", \"model\": \"saas-llm\", \"vendor_approved\": False,\n     \"data\": \"personal\", \"region\": \"us-east-1\", \"guardrail\": False, \"prompt_log\": False, \"owner\": None, \"transfer_basis\": None},\n]\nKR = {\"ap-northeast-2\"}\nrules = [\n    (\"AI-01 승인된 공급자만\", lambda d: d[\"model\"] == \"in-house\" or d[\"vendor_approved\"]),\n    (\"AI-02 외부 LLM 은 가드레일\", lambda d: d[\"model\"] == \"in-house\" or d[\"guardrail\"]),\n    (\"AI-03 개인정보 국외 이전 근거\", lambda d: d[\"data\"] != \"personal\" or d[\"region\"] in KR or d[\"transfer_basis\"]),\n    (\"AI-04 프롬프트·응답 기록\", lambda d: d[\"prompt_log\"]),\n    (\"AI-05 책임 팀 지정\", lambda d: d[\"owner\"] is not None),\n]\nfails = 0\nfor d in deployments:\n    bad = [name for name, ok in rules if not ok(d)]\n    fails += len(bad)\n    print(d[\"id\"], \"통과\" if not bad else \"위반: \" + \", \".join(bad))\nprint(f\"검사 {len(rules) * len(deployments)}건, 위반 {fails}건\")\n# search-rerank 통과\n# cs-chatbot 통과\n# hr-summarizer 위반: AI-01 승인된 공급자만, AI-02 외부 LLM 은 가드레일, AI-03 개인정보 국외 이전 근거, AI-04 프롬프트·응답 기록, AI-05 책임 팀 지정\n# 검사 15건, 위반 5건\n"
+    }
+   ],
+   "how_far": "**틀(framework)** 은 회사 규칙의 목차이고, **policy-as-code** 는 그 규칙 중 기계가 판정할 수 있는 것을 코드로 적어 배포 전에 자동으로 걸러 내는 것입니다.[29] 개발자 출신이라면 '규칙을 테스트 케이스로 바꾸는 사람'으로 읽으면 됩니다 {추론}. 모든 기준의 모든 조항을 외울 필요는 없고, 같은 요구가 기준마다 어떻게 이름만 다른지(예: NIST 의 Map 과 ISO 42001 의 위험 평가) 짝지을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    10,
+    12,
+    13,
+    14,
+    15,
+    16,
+    29
+   ],
+   "study": [
+    "nist-ai-rmf",
+    "iso-42001",
+    "ai-basic-act",
+    "opa-docs",
+    "policy-as-code"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assurance Partnering: Define the technical control criteria and validation logic that the Control Assurance team will execute, monitor, and audit.",
+   "short": "통제가 '지켜졌다'를 어떻게 판정할지 기준·검증 로직을 정해 보증 팀에 넘기는 일.",
+   "why": "공고는 AI GRC 팀이 기준을 세우고, 따로 있는 **Control Assurance 팀**이 실행·지속 감시를 맡는다고 나눠 적었습니다.[1] 기준을 만든 사람이 스스로 점검하면 독립성이 없어서, 내부통제에서는 보통 '기준·감독(2선)'과 '독립 보증(3선)'을 떼어 둡니다.[30]",
+   "actually": {
+    "items": [
+     "**판정 기준** — 'AI-02 외부 LLM 가드레일': 증거 = 호출 경로의 가드레일 설정, 통과 = 운영 트래픽의 100% 가 필터를 지남 {추론}.",
+     "**증거 위치** — 클라우드 설정은 AWS Config 규칙 결과[25], 계정 단위 막기는 Control Tower 예방·탐지 통제 기록[26]처럼 사람이 캡처하지 않아도 남는 곳을 고른다.",
+     "**표본·주기** — 매일 자동 판정할 것과 분기 표본 검토할 것을 가른다. NIST SP 800-53 CA-7(지속 모니터링)이 이 구분의 일반형이다.[31]",
+     "**예외 처리** — 위반이 나오면 누가 며칠 안에 고치거나 위험 수용 승인을 받는지 적는다 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "통제 하나가 보증 팀에 넘어가는 길 {추론}",
+     "steps": [
+      "규제·기준 조항 · NIST/ISO/AI 기본법",
+      "통제 문장 · AI GRC 가 씀",
+      "검증 로직 · 증거·통과 기준·주기",
+      "실행·감시 · Control Assurance 팀",
+      "결과·미비점 · 다시 AI GRC 로"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "이 자리는 **검사 규칙의 저자**이지 매일 점검하는 사람이 아닙니다.[1] 최소선은 통제 하나마다 '무엇을 증거로, 어디서 뽑아, 무엇이면 통과인지'를 다른 팀이 그대로 돌릴 수 있게 적는 것입니다 {추론}.",
+   "refs": [
+    1,
+    25,
+    26,
+    30,
+    31
+   ],
+   "study": [
+    "iia-three-lines",
+    "nist-800-53",
+    "aws-config"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "AI Risk Evaluation & Safeguards: Identify, assess, and set mitigation standards for AI-specific threat vectors (e.g., prompt injection,\ntraining data leakage, model extraction, shadow AI, and supply chain vulnerabilities) across internal and third-party AI SaaS/LLM deployments.",
+   "short": "AI 에만 있는 공격(프롬프트 주입·데이터 유출·모델 탈취 등)을 찾아 등급을 매기고 막는 기준을 정하는 일.",
+   "why": "같은 회사의 AI Security Architect 공고도 프롬프트 인젝션·모델 탈취·데이터 오염과 OWASP LLM Top 10 을 요건으로 적었습니다[2] — 쿠팡이 AI 위협을 독립된 보안 영역으로 다룬다는 뜻입니다. 쿠팡은 2025년 3,367만 계정 유출을 겪었고[8], 2026년 9월에는 외부 전문가 정보보호 자문위원회를 꾸렸습니다.[7]",
+   "actually": {
+    "intro": "공고의 다섯 위협을 공개 분류에 대면 이렇습니다.",
+    "items": [
+     "**프롬프트 인젝션** — 입력(또는 읽어 온 문서)에 숨긴 지시로 모델이 규칙을 어기게 만드는 것. OWASP LLM01.[17] 기준 예: 외부 입력과 시스템 지시를 분리, 입력·출력 필터(예: Bedrock Guardrails 의 프롬프트 공격 필터).[27][40]",
+     "**학습 데이터 유출** — 모델이 학습·참조한 개인정보·영업비밀을 답에 내놓는 것. OWASP LLM02(민감정보 노출).[17] 기준 예: 학습 전 개인정보 제거, 출력의 개인정보 가림.[27]",
+     "**모델 추출** — API 를 대량으로 불러 모델을 흉내 낸 사본을 만드는 것. NIST 는 이를 프라이버시 공격 갈래로 분류한다.[20] 기준 예: 호출량 제한·이상 호출 탐지(OWASP LLM10 무제한 소비와 겹친다).[17]",
+     "**섀도 AI** — 승인 안 된 AI SaaS 에 직원이 사내 자료를 넣는 것. 공고가 든 이름이다.[1] 기준 예: 승인 목록·프록시 차단·대체 도구 제공 {추론}.",
+     "**공급망 취약점** — 검증 안 된 공개 모델 가중치·라이브러리·데이터셋. OWASP LLM03.[17] 기준 예: 출처 증명(SLSA)·허용 저장소만 사용.[32]",
+     "공격 기법 사례 목록은 MITRE ATLAS 가 AI 판 ATT&CK 처럼 정리해 둔다.[19]",
+     "한국어로는 OWASP 서울 챕터의 번역판(2025)이 있어 개발팀에 같은 낱말로 설명할 수 있다.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위협 다섯을 가능성 × 영향으로 줄 세우기(가상 점수)",
+     "body": "1~5 점을 곱해 15 이상 높음, 8 이상 중간. 출력: 고객 챗봇의 프롬프트 인젝션과 섀도 AI 가 16 으로 맨 위, 모델 추출은 6 으로 낮음. 점수는 가상이고, 실제로는 데이터 등급·노출 범위로 근거를 단다 {추론}.",
+     "lang": "python",
+     "code": "threats = {\n    \"프롬프트 인젝션(고객 챗봇)\": (4, 4),\n    \"학습 데이터 유출(개인정보)\": (2, 5),\n    \"모델 추출(API 대량 호출)\": (2, 3),\n    \"섀도 AI(승인 안 된 SaaS 에 사내 문서)\": (4, 4),\n    \"공급망(검증 안 된 공개 모델 가중치)\": (3, 4),\n}\nfor name, (l, i) in sorted(threats.items(), key=lambda kv: -kv[1][0] * kv[1][1]):\n    s = l * i\n    level = \"높음\" if s >= 15 else \"중간\" if s >= 8 else \"낮음\"\n    print(f\"{s:>2} {level}  {name}\")\n# 16 높음  프롬프트 인젝션(고객 챗봇)\n# 16 높음  섀도 AI(승인 안 된 SaaS 에 사내 문서)\n# 12 중간  공급망(검증 안 된 공개 모델 가중치)\n# 10 중간  학습 데이터 유출(개인정보)\n#  6 낮음  모델 추출(API 대량 호출)\n"
+    }
+   ],
+   "how_far": "공고가 든 다섯 위협 각각을 **개발자에게 설명하고, 막는 기준(설정·검토 절차)을 문장으로 내릴 수 있으면** 됩니다 {추론}. 직접 레드팀 공격을 하는 자리는 아니고, 평가 기준과 '어느 정도면 출시해도 되나'를 정하는 쪽입니다.[1]",
+   "refs": [
+    1,
+    2,
+    7,
+    8,
+    17,
+    18,
+    19,
+    20,
+    27,
+    32,
+    40
+   ],
+   "study": [
+    "owasp-llm",
+    "owasp-llm-ko",
+    "mitre-atlas",
+    "nist-aml",
+    "llm-playbook",
+    "bedrock-guardrails"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Cross-Functional Engineering Alignment: Partner closely with AI platform teams, infrastructure engineers, and security architects to embed governance and security requirements directly into AI architectures, CI/CD workflows, and runtime environments.",
+   "short": "규칙을 문서로 두지 않고 AI 플랫폼·배포 파이프라인·운영 환경 안에 심도록 팀들과 맞추는 일.",
+   "why": "쿠팡 ML 플랫폼 팀은 모델 학습·서빙을 공통 플랫폼으로 묶어 운영합니다[5] — 거기에 통제를 한 번 넣으면 그 위의 모든 AI 서비스에 적용됩니다 {추론}. 같은 회사 AI Security Architect 공고는 고위험 아키텍처 검토와 자동화된 준법 틀을 업무로 적었는데[2], 이 자리는 그 설계자들에게 **요구 사항**을 주는 쪽입니다.[1]",
+   "actually": {
+    "intro": "보통 세 층에 나눠 넣습니다.",
+    "items": [
+     "**아키텍처(설계 단계)** — 새 AI 서비스 설계 검토에 체크 항목을 넣는다: 데이터 등급, 외부 모델 여부, 사람 검토 단계 {추론}.",
+     "**CI/CD** — 배포 매니페스트·IaC 에 정책 검사를 걸어 기준선을 어기면 병합을 막는다. AWS Config 의 배포 전(proactive) 평가가 한 예다.[25]",
+     "**계정·조직 가드레일** — AWS SCP 로 승인 안 된 리전·서비스 사용을 계정 단위에서 막는다. SCP 는 권한을 주지 않고 최대 권한만 깎는다.[24][38]",
+     "**런타임** — 모델 호출 앞뒤에 입력·출력 필터, 개인정보 가림을 둔다(예: Bedrock Guardrails 를 ApplyGuardrail API 로 어느 모델에든 건다).[27]",
+     "Control Tower 는 이 통제를 예방·탐지·사전 점검 세 종류로 나눠 조직 단위에 건다.[26]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "AI 서비스가 출시되기까지 통제가 걸리는 자리 {추론}",
+     "steps": [
+      "설계 검토 · 위험 등급·데이터 등급",
+      "코드·IaC 병합 · 정책 검사(CI)",
+      "계정 배포 · SCP·Config 규칙",
+      "운영 호출 · 입력/출력 가드레일",
+      "감시 · 로그·지속 모니터링"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "직접 파이프라인을 짜지는 않아도, 요구 사항이 **어느 층에 들어가야 하는지**(계정 SCP·CI 검사·런타임 필터) 고를 수 있어야 합니다 {추론}. 엔지니어가 '이건 어디에 어떻게 넣나요?'라고 물으면 설정 이름으로 답할 수 있는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5,
+    24,
+    25,
+    26,
+    27,
+    38
+   ],
+   "study": [
+    "aws-scp",
+    "aws-config",
+    "bedrock-guardrails",
+    "aws-wa-guardrails"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enterprise AI Policy Ownership: Own the enterprise AI policy lifecycle, establishing clear decision frameworks for AI model adoption, data privacy guardrails, and cross-border data transfer requirements.",
+   "short": "전사 AI 정책의 주인 — 어떤 모델을 들여도 되나, 개인정보·국외 이전은 어디까지인가의 판단 기준을 만드는 일.",
+   "why": "쿠팡은 한국·미국·대만 등에서 사업하고 미국 상장사입니다[1] — 한국 고객 데이터가 미국 리전의 AI 서비스로 가면 한국 개인정보보호법의 국외 이전 조항이 걸립니다.[22] 회사는 AI 규제에 대해 '가벼운 접근(light-touch)'을 선호한다고 공개적으로 밝혔지만[6], 그래서 오히려 회사 안의 자율 기준이 분명해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**모델 도입 결정표** — 공급자 보안 평가 통과, 학습에 우리 데이터를 쓰지 않는다는 계약, 데이터 처리 리전, 사용 목적 위험 등급을 묻는 질문 몇 개로 승인·조건부·거절을 가른다 {추론}.",
+     "**개인정보 가드레일** — 개인정보위의 생성형 AI 안내서는 기획·학습·적용·관리 단계마다 개인정보 처리 기준을 적었다.[23] 사내 정책은 이를 '어느 등급 데이터는 어느 AI 에 넣어도 되나'로 바꾼다 {추론}.",
+     "**국외 이전** — 한국 개인정보보호법 제28조의8 은 별도 동의, 법률·조약, 계약 이행을 위한 위탁·보관(처리방침 공개), 고시한 인증, 국가 단위 동등성 인정 가운데 하나를 근거로 요구한다.[22]",
+     "**생애주기** — 초안 → 이해관계자 검토 → 승인 → 공지·교육 → 예외 신청 → 정기 개정. NIST AI 600-1 은 생성형 AI 정책을 조직의 기존 위험 관리와 잇는 행동을 나열한다.[11]"
+    ]
+   },
+   "how_far": "**정책 문서의 주인**은 이 자리이고, 법률 해석의 최종 판단은 Legal·Privacy 팀과 함께합니다 — 공고가 두 팀과의 협업을 적었습니다.[1] 개발자 쪽에서는 '이 모델·이 데이터·이 리전이면 되나?'에 예/아니오/조건부로 답하는 결정표를 만드는 것으로 보면 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    11,
+    22,
+    23
+   ],
+   "study": [
+    "pipc-genai",
+    "pipc-transfer",
+    "nist-600-1"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science, Information Security, Software Engineering, or a related technical/policy field.",
+   "short": "컴퓨터공학·정보보호·소프트웨어공학 또는 관련 기술·정책 학사.",
+   "why": "공고 원문 요건입니다.[1] '정책(policy)' 전공도 관련 분야로 넣은 것이 눈에 띕니다 — 기술과 규제 양쪽을 잇는 자리라서입니다 {추론}.",
+   "how_far": "학사면 충분합니다. 아래 경력·이해 요건이 실제 거르는 기준입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "6+ years of experience in Information Security, Technical GRC, Security Architecture, or AI/Cloud Governance.",
+   "short": "정보보호·기술 GRC·보안 아키텍처·AI/클라우드 거버넌스 경력 6년 이상.",
+   "why": "Staff 급 자리입니다.[1] 같은 회사 AI Security Architect 공고도 6년 이상을 적었습니다.[2] GRC 는 거버넌스(Governance)·위험 관리(Risk)·준법(Compliance)의 머리글자입니다.",
+   "how_far": "네 갈래 중 하나면 됩니다.[1] 개발자 출신이라면 보안 아키텍처·클라우드 보안 쪽 경력이 가장 가까운 입구입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep understanding of AI/ML security risks, cloud security architecture (AWS), and privacy/data protection principles.",
+   "short": "AI/ML 보안 위험, AWS 클라우드 보안 구조, 개인정보 보호 원칙을 깊이 이해할 것.",
+   "why": "업무의 세 축(AI 위협 평가·클라우드 기준선·개인정보 가드레일)이 그대로 요건이 됐습니다.[1] 공고 기술 태그도 AWS 하나입니다.",
+   "actually": {
+    "items": [
+     "**AI/ML 위험** — OWASP LLM Top 10(2025)의 열 가지를 예와 함께 말할 수 있다.[17]",
+     "**AWS 보안 구조** — 조직·계정 분리, SCP 가드레일[24], 민감 데이터가 어느 S3 에 있는지 Macie 로 찾기[28], 모델 호출 가드레일[27].",
+     "**개인정보 원칙** — 목적 제한·최소 수집·가명처리·국외 이전 근거를 생성형 AI 에 대입한다.[23]"
+    ]
+   },
+   "level": {
+    "basic": "OWASP LLM 열 가지와 AWS IAM·SCP 차이를 설명한다.",
+    "work": "한 AI 서비스의 데이터 흐름도를 받아 위험 다섯 개와 통제를 적는다.",
+    "team": "회사 전체 AI 서비스에 같은 기준을 적용할 계정·파이프라인 층을 고른다 {추론}."
+   },
+   "how_far": "세 가지를 **같은 그림 위에서** 설명할 수 있으면 됩니다: 'S3 의 고객 데이터 → SageMaker/Bedrock → 응답' 경로에서 어디에 어떤 위험과 통제가 있는지 {추론}.",
+   "refs": [
+    1,
+    17,
+    24,
+    27,
+    28,
+    23
+   ],
+   "study": [
+    "owasp-llm",
+    "aws-scp",
+    "macie",
+    "pipc-genai"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong technical literacy to evaluate system architecture diagrams, interpret API/data flow models, and translate policy requirements into technical specifications for engineering and assurance teams.",
+   "short": "구조도·API/데이터 흐름을 읽고, 정책 요구를 엔지니어·보증 팀이 쓸 기술 명세로 옮길 수 있을 것.",
+   "why": "업무 2·4번(보증 팀에 검증 로직, 엔지니어에게 요구 사항)을 하려면 이 번역 능력이 필요합니다.[1]",
+   "actually": {
+    "items": [
+     "정책 문장: '개인정보는 승인 안 된 외부 모델에 보내지 않는다' → 명세: '외부 LLM 게이트웨이 앞에서 개인정보 탐지, 등급 C 이상 필드는 가림, 가림 실패 시 호출 거절·로그' {추론}.",
+     "흐름도에서 RAG(검색해 붙이는 생성)의 문서 저장소는 간접 프롬프트 인젝션의 입구로 표시한다.[17]"
+    ]
+   },
+   "how_far": "구조도를 받으면 **신뢰 경계**(외부 입력이 들어오는 곳, 데이터가 회사 밖으로 나가는 곳)부터 표시할 수 있으면 됩니다 {추론}. Wilson 의 책은 LLM 앱을 신뢰 경계로 나눠 보는 법을 다룹니다.[37]",
+   "refs": [
+    1,
+    37
+   ],
+   "study": [
+    "llm-playbook",
+    "owasp-tm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven track record of architecting governance frameworks (NIST AI RMF, ISO 42001, NIST CSF, PIPA) in tech-driven environments.",
+   "short": "NIST AI RMF·ISO 42001·NIST CSF·PIPA 같은 거버넌스 틀을 실제로 설계해 본 경력.",
+   "why": "업무 1번의 틀 설계를 해 본 사람을 찾는 줄입니다.[1] PIPA 는 한국 개인정보보호법(Personal Information Protection Act)입니다 — 미국 공고에 한국 법이 들어간 것은 데이터의 주인이 한국 고객이라서입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**NIST AI RMF** — 다스리기·파악·측정·관리.[10]",
+     "**ISO/IEC 42001** — AI 경영시스템. 인증을 받을 수 있는 표준이고 ISO 27001 과 같은 조항 뼈대를 쓴다.[12][39]",
+     "**NIST CSF 2.0** — 거버넌스·식별·보호·탐지·대응·복구.[21]",
+     "**PIPA** — 한국 개인정보보호법. 국외 이전은 제28조의8.[22]"
+    ]
+   },
+   "how_far": "네 개를 다 해 봤을 필요는 없고, **하나를 회사 규칙으로 옮겨 본 경험**을 구체적으로 말할 수 있으면 됩니다 {추론}. 개발자라면 ISO 27001 이나 ISMS-P 인증 대응에 참여한 경험이 가까운 출발점입니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    12,
+    21,
+    22,
+    39
+   ],
+   "study": [
+    "nist-ai-rmf",
+    "iso-42001",
+    "nist-csf",
+    "pipc-transfer"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent written and verbal communication skills in English.",
+   "short": "영어로 쓰고 말하는 능력이 뛰어날 것.",
+   "why": "근무지가 마운틴뷰이고[1], 정책 문서·통제 명세가 여러 나라 팀에 읽히는 글이라서입니다 {추론}.",
+   "how_far": "정책 문장을 모호하지 않게 쓰는 것이 핵심입니다 — 'should' 와 'must' 의 차이가 통제의 강도를 바꿉니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience defining policy-as-code specifications, continuous control monitoring logic, or automated compliance guardrails in cloud environments.",
+   "short": "클라우드에서 정책 코드·지속 통제 감시 로직·자동 준법 가드레일을 정의해 본 경험.",
+   "why": "업무 1·2번을 자동화된 형태로 해 본 사람을 우대합니다.[1]",
+   "actually": {
+    "items": [
+     "정책 코드: OPA(Rego)로 배포 매니페스트·IaC 를 판정.[29]",
+     "지속 통제 감시: Config 규칙 결과를 매일 모아 통제별 준수율을 낸다.[25][31]",
+     "자동 준법 가드레일: Control Tower 의 예방·탐지 통제로 조직 단위에 건다.[26]"
+    ]
+   },
+   "how_far": "OPA·AWS Config·SCP 중 하나로 '규칙 → 자동 판정 → 결과 대시보드'를 한 번 끝까지 만들어 본 경험이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    25,
+    26,
+    29,
+    31
+   ],
+   "study": [
+    "opa-docs",
+    "policy-as-code",
+    "aws-config",
+    "aws-scp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on familiarity with AI/ML pipelines, LLM integration architectures, data tokenization techniques, or cloud control planes.",
+   "short": "AI/ML 파이프라인·LLM 연동 구조·데이터 토큰화·클라우드 컨트롤 플레인을 직접 다뤄 본 경험.",
+   "why": "기준을 쓰는 사람이 파이프라인을 만져 봤으면 비현실적인 통제를 덜 쓰게 됩니다 {추론}. 쿠팡 ML 플랫폼은 학습·서빙을 공통 플랫폼에서 돌립니다.[5]",
+   "how_far": "여기서 **데이터 토큰화**는 LLM 의 토큰이 아니라 민감값(카드번호·주민번호)을 의미 없는 대체값으로 바꾸는 보호 기법을 말하는 것으로 읽힙니다 {추론}. **컨트롤 플레인**은 자원을 만들고 설정하는 API 쪽(예: IAM·조직 정책)입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    27
+   ],
+   "study": [
+    "coupang-llm-blog",
+    "bedrock-guardrails",
+    "ai-engineering"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience partnering with operational audit/assurance teams to operationalize GRC metrics and controls.",
+   "short": "운영 감사·보증 팀과 함께 GRC 지표와 통제를 실제로 돌아가게 만든 경험.",
+   "why": "공고가 Control Assurance 팀과의 분업을 따로 적었습니다.[1] 세 줄 모델로 보면 2선(기준)과 3선(독립 보증)이 손발을 맞추는 일입니다.[30]",
+   "how_far": "통제 준수율·미비점 해결 기간 같은 지표를 정의하고 보증 팀이 그 숫자를 내게 해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    30
+   ],
+   "study": [
+    "iia-three-lines"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Relevant industry certifications (e.g., CISM, CRISC, CISSP, or specialized AI security/governance credentials).",
+   "short": "CISM·CRISC·CISSP 또는 AI 보안·거버넌스 전문 자격.",
+   "why": "보안 관리(CISM)·IT 위험(CRISC)·보안 전반(CISSP) 자격입니다.[34][35][36] ISACA 는 2025-08 에 CISM·CISSP 보유자를 위한 AI 보안 관리 자격 AAISM 을 냈습니다.[33]",
+   "how_far": "우대입니다. 이미 CISSP·CISM 이 있다면 AAISM 이 공고의 'AI 보안·거버넌스 전문 자격'에 가장 가깝습니다[33] {추론}.",
+   "refs": [
+    33,
+    34,
+    35,
+    36
+   ],
+   "study": [
+    "aaism",
+    "cissp-osg"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "nist-ai-rmf",
+   "title": "AI Risk Management Framework (AI RMF 1.0)",
+   "by": "미국 NIST · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "why": "공고가 첫 번째로 든 틀. 다스리기·파악·측정·관리 네 기능으로 쿠팡 틀의 목차를 잡는다."
+  },
+  {
+   "id": "nist-600-1",
+   "title": "AI RMF 생성형 AI 프로필 (NIST AI 600-1)",
+   "by": "미국 NIST · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+   "why": "LLM 에만 있는 위험과 대응 행동 목록 — 전사 AI 정책 줄과 모델 도입 결정표의 질문거리."
+  },
+  {
+   "id": "iso-42001",
+   "title": "ISO/IEC 42001 — AI 경영시스템",
+   "by": "ISO/IEC · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.iso.org/standard/81230.html",
+   "why": "인증 가능한 AI 관리체계. 틀 설계 경력 요건에서 NIST 와 짝지을 상대."
+  },
+  {
+   "id": "ai-basic-act",
+   "title": "인공지능 발전과 신뢰 기반 조성 등에 관한 기본법",
+   "by": "국가법령정보센터",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=282791",
+   "why": "공고의 'MSIT guidelines' 가 기대는 한국 법. 고영향 AI 정의와 사업자 책무를 원문으로."
+  },
+  {
+   "id": "eu-ai-act",
+   "title": "EU 인공지능법 (Regulation (EU) 2024/1689)",
+   "by": "유럽연합 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "why": "공고의 'global AI Acts' 중 가장 큰 것. 위험 등급과 단계별 시행일을 대조표에 넣는다."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications 2025",
+   "by": "OWASP Gen AI Security Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "why": "공고가 든 위협(프롬프트 인젝션·민감정보 노출·공급망)의 공용 이름표. AI 위험 평가 줄의 출발점."
+  },
+  {
+   "id": "owasp-llm-ko",
+   "title": "LLM 애플리케이션 Top 10 2025 한국어판",
+   "by": "OWASP 서울 챕터 · 2025",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/www-chapter-seoul/assets/files/LLMAll_ko-KR-2025-04-02.pdf",
+   "why": "위와 같은 내용을 한국어로. 개발팀에 기준을 설명할 때 그대로 쓸 낱말."
+  },
+  {
+   "id": "mitre-atlas",
+   "title": "MITRE ATLAS",
+   "by": "MITRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://atlas.mitre.org/",
+   "why": "AI 공격 기법과 실제 사례 지도. 위협 평가에 '실제로 일어난 일'을 붙일 때."
+  },
+  {
+   "id": "nist-aml",
+   "title": "NIST AI 100-2 E2025 · Adversarial Machine Learning",
+   "by": "NIST · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+   "why": "모델 추출·데이터 오염·회피 공격의 공식 분류. 위험 평가 문서에 쓸 용어."
+  },
+  {
+   "id": "llm-playbook",
+   "title": "The Developer's Playbook for Large Language Model Security",
+   "by": "Steve Wilson · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-developers-playbook/9781098162191/",
+   "why": "LLM 앱의 신뢰 경계와 방어를 개발자 눈높이로. 구조도 읽기 요건과 위협 평가 줄을 위해."
+  },
+  {
+   "id": "bedrock-guardrails",
+   "title": "Amazon Bedrock Guardrails",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+   "why": "런타임 통제(프롬프트 공격 필터·개인정보 가림)가 실제 설정으로 어떻게 생겼나."
+  },
+  {
+   "id": "aws-scp",
+   "title": "Service control policies (SCPs)",
+   "by": "AWS Organizations 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+   "why": "계정 단위 가드레일. 승인 안 된 리전·서비스를 막는 기준선을 코드로."
+  },
+  {
+   "id": "aws-wa-guardrails",
+   "title": "SEC03-BP05 조직에 대한 권한 가드레일 정의",
+   "by": "AWS Well-Architected 보안 요소",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/ko_kr/wellarchitected/2024-06-27/framework/sec_permissions_define_guardrails.html",
+   "why": "가드레일을 왜 조직 단위로 두는지 한국어로."
+  },
+  {
+   "id": "aws-config",
+   "title": "Evaluating Resources with AWS Config Rules",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html",
+   "why": "지속 통제 감시와 배포 전 점검. 보증 팀에 넘길 검증 로직의 대표 도구."
+  },
+  {
+   "id": "macie",
+   "title": "Amazon Macie 사용 설명서",
+   "by": "AWS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "why": "학습 데이터에 개인정보가 섞였는지 찾는 관리형 방식 — 데이터 유출 위협의 예방 통제."
+  },
+  {
+   "id": "opa-docs",
+   "title": "Open Policy Agent 문서",
+   "by": "OPA (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "정책을 Rego 로 적어 판정하는 법. policy-as-code 업무·우대 줄의 실습 도구."
+  },
+  {
+   "id": "policy-as-code",
+   "title": "Policy as Code",
+   "by": "Jimmy Ray · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/",
+   "why": "OPA·Gatekeeper 등으로 정책을 코드로 관리하는 운영까지. 틀을 코드로 옮기는 업무 1번을 위해."
+  },
+  {
+   "id": "nist-800-53",
+   "title": "NIST SP 800-53 Rev. 5",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "why": "통제 문장 쓰는 법의 본보기(CM-2 기준선, CA-7 지속 모니터링)."
+  },
+  {
+   "id": "nist-csf",
+   "title": "NIST Cybersecurity Framework (CSF) 2.0",
+   "by": "NIST · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/cyberframework",
+   "why": "요건에 든 틀. AI 틀을 회사 보안 틀 전체와 잇는 뼈대."
+  },
+  {
+   "id": "iia-three-lines",
+   "title": "The IIA's Three Lines Model",
+   "by": "국제내부감사인협회(IIA) · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.theiia.org/globalassets/site/communication/2020/three-lines-model-updated.pdf",
+   "why": "AI GRC 와 Control Assurance 팀이 왜 나뉘는지 — 보증 파트너링 줄."
+  },
+  {
+   "id": "pipc-genai",
+   "title": "생성형 인공지능(AI) 개발·활용을 위한 개인정보 처리 안내서",
+   "by": "개인정보보호위원회 · 2025-08",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=G010030000&nttId=11439",
+   "why": "한국 고객 데이터를 생성형 AI 에 쓸 때의 기준. 개인정보 가드레일 정책의 바탕."
+  },
+  {
+   "id": "pipc-transfer",
+   "title": "개인정보 국외 이전 안내",
+   "by": "개인정보보호위원회",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://pipc.go.kr/np/default/page.do?mCode=D060040010",
+   "why": "제28조의8 의 다섯 근거. 국외 이전 결정 기준 줄을 위해."
+  },
+  {
+   "id": "coupang-llm-blog",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "쿠팡 ML 플랫폼 팀 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "통제를 걸 대상 — 쿠팡이 LLM 을 어떻게 학습·서빙하는지 회사가 직접 쓴 글."
+  },
+  {
+   "id": "ai-engineering",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+   "why": "LLM 연동 구조(RAG·에이전트·평가)를 한국어로. 파이프라인 경험 우대 줄을 채우는 바탕."
+  },
+  {
+   "id": "owasp-tm",
+   "title": "OWASP Threat Modeling Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "why": "구조도에서 신뢰 경계와 위협을 찾는 순서 — 구조도·데이터 흐름 읽기 요건."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "Staff 급이 여러 팀을 설득해 기준을 심는 법. 교차 조직 정렬 업무의 일하는 방식."
+  },
+  {
+   "id": "aaism",
+   "title": "ISACA AAISM (Advanced in AI Security Management)",
+   "by": "ISACA · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.isaca.org/about-us/newsroom/press-releases/2025/isaca-introduces-first-and-only-ai-centric-security-management-certification",
+   "why": "공고의 'AI 보안·거버넌스 전문 자격'. CISM·CISSP 다음 단계."
+  },
+  {
+   "id": "cissp-osg",
+   "title": "ISC2 CISSP Certified Information Systems Security Professional Official Study Guide",
+   "by": "Mike Chapple 외 · Sybex(Wiley)",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/search?pq=CISSP%20Official%20Study%20Guide",
+   "why": "보안 관리·위험·아키텍처를 영어로 한 번에 — 자격 우대와 영어 소통 요건을 같이."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "AI 위협을 이름으로 말하기",
+   "time": "2주",
+   "goal": "OWASP LLM 열 가지와 공고의 다섯 위협을 예와 함께 설명하고 등급을 매길 수 있다.",
+   "task": "가상의 고객 상담 챗봇(RAG + 외부 LLM) 구조도를 그리고 신뢰 경계·위협 다섯 개·가능성×영향 점수를 표 한 장으로 만든다.",
+   "resources": [
+    "owasp-llm-ko",
+    "owasp-llm",
+    "mitre-atlas",
+    "owasp-tm",
+    "llm-playbook"
+   ]
+  },
+  {
+   "title": "기준 셋을 한 표로",
+   "time": "2~3주",
+   "goal": "NIST AI RMF·ISO 42001·AI 기본법·EU AI 법이 같은 요구를 어떻게 다르게 부르는지 대조할 수 있다.",
+   "task": "통제 열 개(AI-01…AI-10)를 쓰고 각 통제가 어느 기준의 어느 항목을 채우는지 대조표(crosswalk)를 만든다.",
+   "resources": [
+    "nist-ai-rmf",
+    "nist-600-1",
+    "iso-42001",
+    "ai-basic-act",
+    "eu-ai-act"
+   ]
+  },
+  {
+   "title": "규칙을 코드로",
+   "time": "3주",
+   "goal": "통제 몇 개를 정책 코드로 적어 배포 전·운영 중에 자동 판정할 수 있다.",
+   "task": "개인 AWS 계정에서 SCP 로 허용 리전을 막고, Config 규칙과 OPA 로 'AI 엔드포인트 암호화·태그·로그' 세 규칙을 판정해 위반 목록을 낸다.",
+   "resources": [
+    "opa-docs",
+    "policy-as-code",
+    "aws-scp",
+    "aws-config",
+    "bedrock-guardrails"
+   ]
+  },
+  {
+   "title": "개인정보와 국외 이전",
+   "time": "1~2주",
+   "goal": "한국 고객 데이터를 해외 AI 서비스에 보낼 때 무엇을 확인해야 하는지 결정표로 답할 수 있다.",
+   "task": "가상 시나리오 다섯(사내 모델·미국 SaaS·학습용 반출 등)에 대해 승인·조건부·거절과 근거 조항을 적은 결정표를 만든다.",
+   "resources": [
+    "pipc-genai",
+    "pipc-transfer",
+    "macie"
+   ]
+  },
+  {
+   "title": "보증 팀에 넘기기",
+   "time": "1~2주",
+   "goal": "통제마다 증거·통과 기준·주기를 적어 다른 팀이 그대로 돌릴 수 있게 할 수 있다.",
+   "task": "3단계의 규칙 셋을 '증거 위치·통과 기준·주기·예외 처리' 명세서로 쓰고, 준수율 지표 두 개를 정의한다.",
+   "resources": [
+    "iia-three-lines",
+    "nist-800-53",
+    "nist-csf"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 16만 4천 ~ 28만 2천 달러**가 적혀 있다 — 미국 근무지별 생활비를 반영한 범위이고, 기본급은 전체 보상의 일부라고 적었다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $164,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 낮은 지역 시장 기준. 직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $282,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 높은 지역 시장 기준 [1]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 한국 공고와 달리 숫자가 있다 [9]. 공고는 기본급이 전체 보상의 한 부분이라고만 적었고, 보너스·주식 금액은 이 공고에 없다 [1]. 한국 쿠팡(주)의 집계 평균과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "유급 육아휴직(기간 표기 없음)"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰 사무실 무료 전기차 충전소"
+   }
+  ],
+  "note": "이 공고의 'Pay & Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 마운틴뷰 오피스",
+  "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+  "postal": "94043",
+  "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+  "near": "스탠퍼드 대학교·팰로앨토 도심 근처 [3]",
+  "note": "공고 근무지는 'Mountain View, USA'이고[1], 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [3]. 미국 사무실 소개 글도 있다 [4]."
+ },
+ "fit": {
+  "good": [
+   "보안 아키텍처·클라우드 보안을 하다가 규칙을 정하는 쪽으로 넓히고 싶은 사람[1]",
+   "법·표준 문장을 읽고 '그래서 설정값은 뭔데?'로 바꾸는 게 즐거운 사람 {추론}",
+   "LLM 서비스를 만들어 봐서 어디가 새는지 감이 있는 사람[1][17]",
+   "한국 법(PIPA·AI 기본법)과 미국·EU 기준을 같이 다뤄 보고 싶은 사람[1]"
+  ],
+  "hard": [
+   "근무지가 마운틴뷰(미국)다 — 취업 자격 요건은 공고에 적혀 있지 않아 지원 전에 확인한다[1]",
+   "직접 만드는 일보다 기준·문서·설득이 중심이다 {추론}",
+   "AI 규제가 해마다 바뀐다 — EU 고위험 의무는 2027-12, 한국 시행령도 개정 중이다[14][16]",
+   "검증 실행은 다른 팀 몫이라, 기준이 현장에서 어떻게 돌아가는지 간접적으로 보게 된다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "사내 RAG 챗봇에 간접 프롬프트 인젝션이 걱정됩니다. 출시 기준을 어떻게 정하시겠어요?",
+   "a": "AI 위협 평가 줄 — OWASP LLM01 과 입력·출력 가드레일.[17][27]"
+  },
+  {
+   "q": "직원들이 승인 안 된 AI SaaS 에 사내 문서를 넣고 있습니다. 막는 것 말고 무엇을 하나요?",
+   "a": "섀도 AI — 공고가 이름을 든 위협, 승인 목록과 대체 도구.[1]"
+  },
+  {
+   "q": "NIST AI RMF 와 ISO 42001 을 둘 다 맞추라면 통제를 어떻게 짜나요?",
+   "a": "틀 설계 줄 — 대조표 하나로 두 기준을 채운다.[10][12]"
+  },
+  {
+   "q": "한국 고객 데이터를 미국 리전 LLM 으로 보내려는 팀이 있습니다. 무엇을 확인하나요?",
+   "a": "국외 이전 결정 기준 — 개인정보보호법 제28조의8.[22]"
+  },
+  {
+   "q": "'외부 LLM 호출에는 가드레일을 건다'는 통제를 보증 팀이 어떻게 검증하게 하나요?",
+   "a": "보증 파트너링 줄 — 증거 위치·통과 기준·주기.[1][25]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Security Engineer (AI GRC)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8319602",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "역할 소개(AI GRC 팀, 규제와 보안 아키텍처 사이를 잇는 기술 거버넌스), 업무 다섯 줄, 요건·우대, 기본급 $164K~282K·복리후생. 페이지 갱신 2026-12-09"
+  },
+  {
+   "n": 2,
+   "title": "리멤버 · [쿠팡] AI Security Architect (경력직)",
+   "url": "https://career.rememberapp.co.kr/job/posting/341597",
+   "kind": "posting",
+   "note": "같은 회사의 AI 보안 설계 자리 — AI/ML 플랫폼 보안 구조, AI 파이프라인 위협 모델링, AI 위험 지표, 자동화된 준법 틀, LLM 가드레일·에이전트 시스템, 6년 이상"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043 · 스탠퍼드·팰로앨토 도심 근처"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company",
+   "date": "2022-12-28",
+   "note": "미국 사무실(시애틀·마운틴뷰) 소개"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "ML 플랫폼 팀 — 검색·광고·카탈로그·추천에 ML, LLM 미세조정·증류·서빙(Ray+vLLM·Triton)"
+  },
+  {
+   "n": 6,
+   "title": "Coupang · Our Perspectives (AI Technology)",
+   "url": "https://www.aboutcoupang.com/our-perspectives/",
+   "kind": "company",
+   "note": "AI 는 기반 기술, 물류 자동화에 씀, 규제는 가벼운 접근(light-touch)이 낫다는 회사 입장. 날짜 표기 없음"
+  },
+  {
+   "n": 7,
+   "title": "바이라인네트워크 · 쿠팡, 정보보호 자문위원회 출범",
+   "url": "https://byline.network/2026/09/15_coupang/",
+   "kind": "news",
+   "date": "2026-09-15",
+   "note": "외부 전문가 7명, 공동위원장 CPO포럼 의장·쿠팡 CISO, 분기마다 보안 정책 자문"
+  },
+  {
+   "n": 8,
+   "title": "보안뉴스 · [쿠팡 해킹] 서명키 하드코딩 탓에 갱신 못해… 과기정통부가 말하는 쿠팡 해킹의 원인은",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=142059",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 발표 — 3,367만 계정, 서명키를 코드에 박아 퇴사 뒤에도 못 바꿈"
+  },
+  {
+   "n": 9,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 10,
+   "title": "NIST · AI Risk Management Framework (AI RMF 1.0)",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "reference",
+   "date": "2023-01",
+   "note": "다스리기(Govern)·파악(Map)·측정(Measure)·관리(Manage) 네 기능. 2026-12 페이지는 후속 초안(SI RMF) 소개로 바뀌었다"
+  },
+  {
+   "n": 11,
+   "title": "NIST AI 600-1 · Generative AI Profile",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "생성형 AI 고유 위험(정보 보안·데이터 프라이버시·가치사슬과 부품 통합 등)과 대응 행동"
+  },
+  {
+   "n": 12,
+   "title": "ISO/IEC 42001:2023 · AI management system",
+   "url": "https://www.iso.org/standard/81230.html",
+   "kind": "reference",
+   "date": "2023",
+   "note": "AI 경영시스템(AIMS) — 정책·위험 평가·영향 평가·기록을 인증 가능한 관리체계로"
+  },
+  {
+   "n": 13,
+   "title": "국가법령정보센터 · 인공지능 발전과 신뢰 기반 조성 등에 관한 기본법",
+   "url": "https://www.law.go.kr/LSW/lsRvsDocInfoR.do?lsiSeq=282791",
+   "kind": "reference",
+   "note": "2026-01-22 시행. 고영향 AI 정의·사업자 책무·생성형 AI 표시"
+  },
+  {
+   "n": 14,
+   "title": "법률신문 · 인공지능기본법 시행령에 이어 고시 및 가이드라인 초안 공개",
+   "url": "https://www.lawtimes.co.kr/news/articleView.html?idxno=211665",
+   "kind": "news",
+   "date": "2025-09",
+   "note": "과기정통부가 고시 2개·가이드라인 5개 초안 공개(2025-09-17), 고영향 AI 사업자 책무"
+  },
+  {
+   "n": 15,
+   "title": "대한민국 정책브리핑 · 인공지능기본법 시행 안내",
+   "url": "https://korea.kr/news/policyNewsView.do?newsId=148958380",
+   "kind": "news",
+   "date": "2026-01",
+   "note": "과기정통부 — 시행, 생성형 AI 결과물 표시, 과태료 계도기간"
+  },
+  {
+   "n": 16,
+   "title": "Future of Life Institute · EU AI Act Implementation Timeline",
+   "url": "https://artificialintelligenceact.eu/implementation-timeline/",
+   "kind": "reference",
+   "date": "2026-08-31",
+   "note": "2024-08-01 발효, 2025-02-02 금지·AI 문해력, 2025-08-02 범용 AI 모델 의무, 부속서 III 고위험은 2027-12-02, 부속서 I 은 2028-08-02"
+  },
+  {
+   "n": 17,
+   "title": "OWASP · Top 10 for LLM Applications 2025",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference",
+   "date": "2025",
+   "note": "LLM01 프롬프트 인젝션 · LLM02 민감정보 노출 · LLM03 공급망 · LLM04 데이터·모델 오염 · LLM05 출력 처리 · LLM06 과도한 권한 · LLM07 시스템 프롬프트 유출 · LLM08 벡터·임베딩 · LLM09 잘못된 정보 · LLM10 무제한 소비"
+  },
+  {
+   "n": 18,
+   "title": "OWASP 서울 챕터 · LLM 애플리케이션 Top 10 2025 한국어판",
+   "url": "https://owasp.org/www-chapter-seoul/assets/files/LLMAll_ko-KR-2025-04-02.pdf",
+   "kind": "reference",
+   "date": "2025-04-02",
+   "note": "CC BY-SA 4.0 번역본"
+  },
+  {
+   "n": 19,
+   "title": "MITRE ATLAS",
+   "url": "https://atlas.mitre.org/",
+   "kind": "reference",
+   "note": "AI 시스템을 노리는 공격 전술·기법·사례 지도"
+  },
+  {
+   "n": 20,
+   "title": "NIST AI 100-2 E2025 · Adversarial Machine Learning",
+   "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+   "kind": "reference",
+   "date": "2025",
+   "note": "회피·오염·프라이버시(모델 추출·학습 데이터 복원 포함)·오용 공격의 공용 분류"
+  },
+  {
+   "n": 21,
+   "title": "NIST · Cybersecurity Framework 2.0",
+   "url": "https://www.nist.gov/cyberframework",
+   "kind": "reference",
+   "date": "2024-02",
+   "note": "거버넌스·식별·보호·탐지·대응·복구 여섯 기능"
+  },
+  {
+   "n": 22,
+   "title": "개인정보보호위원회 · 개인정보 국외 이전 안내",
+   "url": "https://pipc.go.kr/np/default/page.do?mCode=D060040010",
+   "kind": "reference",
+   "note": "제28조의8 — 별도 동의·법률/조약·계약 이행을 위한 위탁·보관(처리방침 공개)·고시한 인증·국가 단위 동등성 인정 다섯 근거, 처리방침 공개, 안전조치"
+  },
+  {
+   "n": 23,
+   "title": "개인정보보호위원회 · 생성형 인공지능(AI) 개발·활용을 위한 개인정보 처리 안내서",
+   "url": "https://www.pipc.go.kr/np/cop/bbs/selectBoardArticle.do?bbsId=BS217&mCode=G010030000&nttId=11439",
+   "kind": "reference",
+   "date": "2025-08-22",
+   "note": "생성형 AI 의 기획·학습·적용·관리 단계별 개인정보 처리 기준"
+  },
+  {
+   "n": 24,
+   "title": "AWS Organizations · Service control policies (SCPs)",
+   "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+   "kind": "reference",
+   "note": "SCP 는 권한을 주지 않고 계정 안의 최대 권한을 막는 가드레일"
+  },
+  {
+   "n": 25,
+   "title": "AWS Config · Evaluating Resources with AWS Config Rules",
+   "url": "https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config.html",
+   "kind": "reference",
+   "note": "자원 설정을 원하는 설정과 대 봄, 배포 전 확인(proactive) 모드"
+  },
+  {
+   "n": 26,
+   "title": "AWS Control Tower · About controls",
+   "url": "https://docs.aws.amazon.com/controltower/latest/controlreference/controls.html",
+   "kind": "reference",
+   "note": "예방(preventive)·탐지(detective)·사전 점검(proactive) 통제, OU 단위 적용"
+  },
+  {
+   "n": 27,
+   "title": "Amazon Bedrock · Guardrails",
+   "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html",
+   "kind": "reference",
+   "note": "유해 콘텐츠·프롬프트 공격 필터, 금지 주제, 개인정보 가림·차단, 근거 확인, ApplyGuardrail API"
+  },
+  {
+   "n": 28,
+   "title": "Amazon Macie · What is Amazon Macie",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html",
+   "kind": "reference",
+   "note": "S3 의 민감 데이터를 찾아 Security Hub·EventBridge 로 결과를 보냄"
+  },
+  {
+   "n": 29,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "범용 정책 엔진, 정책 언어 Rego"
+  },
+  {
+   "n": 30,
+   "title": "The IIA · The IIA's Three Lines Model",
+   "url": "https://www.theiia.org/globalassets/site/communication/2020/three-lines-model-updated.pdf",
+   "kind": "reference",
+   "date": "2020-07",
+   "note": "1선 현업, 2선 위험 관리·준법의 기준과 감독, 3선 내부감사의 독립 보증"
+  },
+  {
+   "n": 31,
+   "title": "NIST SP 800-53 Rev. 5 · Security and Privacy Controls",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "kind": "reference",
+   "note": "CA-7 지속 모니터링, CM-2 기준선 설정, SR 공급망 위험 관리"
+  },
+  {
+   "n": 32,
+   "title": "SLSA v1.0 Specification",
+   "url": "https://slsa.dev/spec/v1.0/",
+   "kind": "reference",
+   "note": "빌드 출처 증명(provenance) — 산출물이 어디서 어떻게 만들어졌나"
+  },
+  {
+   "n": 33,
+   "title": "ISACA · Introduces First and Only AI-Centric Security Management Certification (AAISM)",
+   "url": "https://www.isaca.org/about-us/newsroom/press-releases/2025/isaca-introduces-first-and-only-ai-centric-security-management-certification",
+   "kind": "reference",
+   "date": "2025-08-19",
+   "note": "CISM·CISSP 보유자가 딸 수 있는 AI 보안 관리 자격, 거버넌스·위험·기술과 통제 세 영역"
+  },
+  {
+   "n": 34,
+   "title": "ISACA · CISM",
+   "url": "https://www.isaca.org/credentialing/cism",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "ISACA · CRISC",
+   "url": "https://www.isaca.org/credentialing/crisc",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "ISC2 · CISSP",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Steve Wilson · The Developer's Playbook for Large Language Model Security (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/the-developers-playbook/9781098162191/",
+   "kind": "reference",
+   "date": "2024-09",
+   "note": "OWASP LLM Top 10 을 만든 사람이 쓴 LLM 신뢰 경계·위험·방어"
+  },
+  {
+   "n": 38,
+   "title": "AWS Well-Architected · SEC03-BP05 조직에 대한 권한 가드레일 정의",
+   "url": "https://docs.aws.amazon.com/ko_kr/wellarchitected/2024-06-27/framework/sec_permissions_define_guardrails.html",
+   "kind": "reference",
+   "note": "가드레일을 조직 단위로 두는 이유"
+  },
+  {
+   "n": 39,
+   "title": "ISO/IEC 27001:2022 · Information security management systems",
+   "url": "https://www.iso.org/standard/27001",
+   "kind": "reference",
+   "note": "정보보호 경영시스템 — 42001 과 같은 뼈대(조항 구조)"
+  },
+  {
+   "n": 40,
+   "title": "AWS Prescriptive Guidance · Prompt engineering best practices to avoid prompt injection attacks on modern LLMs",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/llm-prompt-engineering-best-practices/introduction.html",
+   "kind": "reference",
+   "note": "프롬프트 인젝션을 줄이는 프롬프트 설계 모범 사례"
+  }
+ ],
+ "caveat": "쿠팡의 AI 위험 관리 틀·정책 문서·통제 목록은 공개되지 않았습니다. 회사 근거는 이 공고, 같은 회사의 AI Security Architect 공고, 쿠팡 기술 블로그의 LLM 글(2024), 회사의 AI 정책 입장 페이지, 유출 조사·자문위원회 보도입니다. 같은 이름의 서울 공고(gh 8163774)는 내려가 확인하지 못했습니다. 틀·통제·도구의 모양은 NIST·ISO·OWASP·MITRE·AWS·개인정보위 문서로 '보통 이런 것'을 보였고, 예제의 배포·점수는 가상입니다. ISO 42001 원문 페이지는 자동 접속이 막혀(403) 다른 풀이에 실린 정보로 확인했습니다."
+}
