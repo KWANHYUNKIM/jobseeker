@@ -1,0 +1,1031 @@
+{
+ "id": "mongodb-atlas-iam-fedramp-senior-swe",
+ "company": "MongoDB",
+ "role": "시니어 소프트웨어 엔지니어 · Atlas 신원·접근 관리(IAM, FedRAMP)",
+ "team": "MongoDB Atlas · Identity and Access Management(IAM) 팀",
+ "jobs": [
+  "ats-greenhouse:mongodb:8140620"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 의 클라우드 DB 서비스 Atlas 에 **누가 들어오고(인증: OAuth·SSO·연합 인증) 무엇을 할 수 있는지(권한: RBAC·ABAC)** 정하는 시스템을 만드는 팀의 시니어 자리입니다.[1] 안으로는 다른 개발자가 쓰는 보안 서비스, 밖으로는 고객이 쓰는 로그인·역할·정책 기능을 함께 맡습니다.[1][7][6]",
+  "env": "이름의 **FedRAMP** 는 미국 정부용 클라우드 보안 인증입니다. 정부판 Atlas 가 2026-11 에 최고 등급(Class D, 옛 High)을 받았고[13], 그 경계 안의 고객 데이터에 손대는 사람은 **미국 땅의 미국 시민**이어야 해서 미국 원격 근무로만 뽑습니다.[1]",
+  "oneline": "모든 Atlas 요청이 지나가는 '정문'을 만드는 5년 차 이상 백엔드 개발자. 정부 보안 규칙을 코드로 지키는 일이 더해진다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, architect, build, and deliver core pieces of IAM",
+   "short": "Atlas 에 '누가 들어오나(인증)·무엇을 할 수 있나(권한)'를 정하는 핵심 서비스를 설계부터 출시까지 맡는다.",
+   "why": "이 팀은 Atlas 의 인증(OAuth·SSO·연합 인증)과 권한(RBAC·ABAC) 시스템의 주인입니다. 안으로는 다른 Atlas 개발자가 쓰는 보안 서비스를, 밖으로는 고객이 쓰는 기능을 함께 만드는 '플랫폼이자 제품' 팀입니다.[1][2] 같은 조직의 이사급 공고는 이 영역을 모든 Atlas 고객의 **'정문'**이라고 부르고, 모든 요청의 길목(critical path)에 있다고 적었습니다.[4]",
+   "actually": {
+    "intro": "Atlas 공식 문서에 드러난, 이 팀이 맡는 겉모습입니다(내부 구조는 공개되지 않았습니다).",
+    "items": [
+     "**사람 로그인** — 회사 계정 시스템(IdP: Okta·Entra ID 같은 신원 제공자)과 SAML 로 잇는 연합 인증, 이메일 도메인 → IdP 연결, IdP 그룹 → Atlas 역할 연결.[12][10]",
+     "**다단계 인증(MFA)** — Atlas 계정으로 들어오는 사람은 MFA 가 필수다.[9]",
+     "**프로그램 로그인** — 옛 API 키(HTTP Digest)에서 OAuth 2.0 client credentials 방식의 서비스 계정으로 옮기는 중. 토큰 수명이 짧고 비밀값 교체가 강제된다.[8][9]",
+     "**역할(RBAC)** — 조직·프로젝트 두 층의 역할. 2026-02 에 '인덱스만 관리'·'백업 복원만' 같은 좁은 역할 15개를 새로 냈다.[7][10]",
+     "**정책(ABAC 에 가까운 것)** — 역할 검사를 통과한 요청에 리전·TLS·클러스터 크기 같은 속성 조건을 Cedar 정책으로 한 번 더 건다(Atlas Resource Policies).[6][11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "역할 검사 → 정책 검사 두 겹(직접 돌린 출력)",
+     "body": "Atlas 는 먼저 역할로 '할 수 있는 일인가'를 보고, 통과하면 요청의 속성(리전·TLS 판 등)을 모아 Cedar 평가기에 넘겨 허용/거부 하나를 받습니다.[6] Atlas 정책은 **forbid(금지)만** 쓸 수 있고 허용은 역할이 맡습니다.[11] 그 흐름을 파이썬 20줄로 흉내 냈습니다 {추론}.",
+     "lang": "python",
+     "code": "# RBAC 먼저, 통과하면 forbid 정책(ABAC) — Atlas 흐름을 흉내 낸 장난감\nROLES = {\"alice\": {\"proj-1\": \"PROJECT_CLUSTER_MANAGER\"}, \"bob\": {\"proj-1\": \"PROJECT_READ_ONLY\"}}\nCAN = {\"PROJECT_CLUSTER_MANAGER\": {\"cluster.create\", \"cluster.modify\"}, \"PROJECT_READ_ONLY\": set()}\nPOLICIES = [  # forbid 만 있다(허용은 역할이 한다)\n    (\"EU 리전만\", lambda ctx: any(not r.startswith(\"aws:eu-\") for r in ctx[\"regions\"])),\n    (\"TLS 1.2 이상\", lambda ctx: ctx[\"min_tls\"] < 1.2),\n]\n\ndef decide(user, project, action, ctx):\n    role = ROLES.get(user, {}).get(project)\n    if not role or action not in CAN[role]:\n        return \"DENY (권한 없음)\"\n    for name, hit in POLICIES:\n        if hit(ctx):\n            return f\"DENY (정책 위반: {name})\"\n    return \"ALLOW\"\n\nprint(decide(\"bob\", \"proj-1\", \"cluster.create\", {\"regions\": [\"aws:eu-west-1\"], \"min_tls\": 1.2}))\nprint(decide(\"alice\", \"proj-1\", \"cluster.create\", {\"regions\": [\"aws:us-east-1\"], \"min_tls\": 1.2}))\nprint(decide(\"alice\", \"proj-1\", \"cluster.create\", {\"regions\": [\"aws:eu-west-1\"], \"min_tls\": 1.0}))\nprint(decide(\"alice\", \"proj-1\", \"cluster.create\", {\"regions\": [\"aws:eu-west-1\"], \"min_tls\": 1.2}))\n# 출력\n# DENY (권한 없음)\n# DENY (정책 위반: EU 리전만)\n# DENY (정책 위반: TLS 1.2 이상)\n# ALLOW"
+    }
+   ],
+   "how_far": "무엇을 막고 열지는 제품·보안·컴플라이언스가 함께 정합니다. 시니어 개발자는 **그 결정을 어떤 서비스·데이터 모델·API 로 만들지 설계하고 끝까지 내보내는** 사람입니다 {추론}. 최소선은 OAuth 흐름 하나와 RBAC 표 하나를 직접 만들어 보고 '어디서 검사하나'를 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "atlas-arch-auth",
+    "aws-cedar-blog",
+    "atlas-resource-policies"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead projects from specification to delivery",
+   "short": "요구사항 문서(명세)를 쓰는 데서 시작해 고객에게 나갈 때까지 한 프로젝트를 이끈다.",
+   "why": "IAM 기능은 한 번 내보내면 되돌리기 어렵습니다 — 로그인 방식을 바꾸면 수만 조직의 자동화가 깨질 수 있습니다 {추론}. 그래서 서비스 계정처럼 옛 방식(API 키)을 유지하면서 새 방식을 옆에 붙이는 단계적 출시를 합니다.[8][9]",
+   "actually": {
+    "items": [
+     "명세: 문제·목표·하지 않을 것·대안·맞바꿈을 적은 설계 문서.[31]",
+     "보안 검토: 새 로그인 경로가 생기면 위협(가로채기·재사용·권한 상승)을 먼저 짚는다.[25][34]",
+     "단계 출시: 미리보기 → 정식(GA). 리소스 정책은 2025-02 공개 미리보기를 거쳐 정식이 됐다.[6]",
+     "FedRAMP 환경은 기능 지원 표가 따로 있어, 상용 Atlas 에 낸 기능이 정부판에서도 되는지 따로 챙긴다.[17]"
+    ]
+   },
+   "how_far": "PM 이 '무엇을'을, 이 자리가 '어떻게·언제·무엇을 포기하나'를 맡습니다 {추론}. 6개월 안에 내 프로젝트의 설계와 실행을 이끄는 것이 회사가 적은 기준입니다.[1]",
+   "refs": [
+    1,
+    6,
+    8,
+    9,
+    17,
+    25,
+    31,
+    34
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor and grow other team members",
+   "short": "주니어·동료가 IAM 같은 어려운 영역에서 혼자 설 수 있게 가르친다.",
+   "why": "같은 IAM 조직이 더블린에 새 팀을 꾸리고 토론토에서도 SE3 를 뽑고 있습니다 — 새로 들어온 사람이 많아질 때입니다.[2][3] 같은 팀의 더블린 시니어 공고도 똑같이 멘토링을 적었습니다.[2]",
+   "how_far": "코드 리뷰에서 '왜'를 남기기, 설계 문서에 같이 들어가기, 당번(장애 대응) 때 옆에서 보여 주기 정도가 시작입니다 {추론}. 매니저가 아닌 기술 리더가 동료를 키우는 방식은 공개된 스태프 엔지니어 자료가 잘 정리했습니다.[32]",
+   "refs": [
+    2,
+    3,
+    32
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve our codebase, best practices, and design principles",
+   "short": "인증·권한 검사가 코드 여기저기 흩어지지 않게 구조와 규칙을 다듬는다.",
+   "why": "MongoDB 개발자들이 직접 쓴 글은 권한 로직을 프로비저닝 코드 곳곳에 하드코딩하면 유지·감사·확장이 어려워진다고 했고, 그래서 정책 판단을 Cedar 평가기 한곳으로 떼어 냈습니다.[6]",
+   "actually": {
+    "items": [
+     "권한 판단을 한곳으로: 요청 → 역할 검사 → 속성 모으기 → 정책 평가기.[6]",
+     "기본값은 거부, 검사는 서버 쪽에서 매 요청마다 — OWASP 권한 지침의 기본 원칙.[25]",
+     "최소 권한: 넓은 역할 하나 대신 일에 맞춘 좁은 역할.[7]"
+    ]
+   },
+   "how_far": "새 규칙을 혼자 정하는 게 아니라 팀이 따를 수 있게 문서·린트·공용 라이브러리로 남기는 데까지입니다 {추론}.",
+   "refs": [
+    6,
+    7,
+    25
+   ],
+   "study": [
+    "owasp-authz",
+    "aws-cedar-blog"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define your top priorities and focuses, communicate them, and execute against them",
+   "short": "누가 시키기 전에 내가 할 일의 순서를 정하고, 알리고, 그대로 해낸다.",
+   "why": "IAM 팀은 내부 개발자 요청과 고객 기능 요청을 동시에 받습니다.[1] 모든 걸 다 할 수 없으니 시니어가 스스로 우선순위를 정하고 공유하기를 기대합니다 {추론}.",
+   "how_far": "분기 계획에 내 일 3~5개를 적고, 바뀌면 이유와 함께 알리는 수준이면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead and contribute to complex technical projects and initiatives",
+   "short": "여러 팀이 걸린 큰 일(예: 새 인증 방식, FedRAMP 통제 맞추기)을 이끌거나 그 안에서 큰 몫을 한다.",
+   "why": "이 자리 이름의 **FedRAMP** 는 미국 정부가 클라우드 서비스를 쓰기 전에 보안을 표준 방식으로 심사·승인·감시하는 제도입니다.[1][18] MongoDB 의 정부용 Atlas(Atlas for Government)는 2023년 Moderate 승인을 받았고, 2026-11 에 가장 높은 등급인 **Class D(옛 High)** 인증을 받았습니다.[13][14] Class D 는 접근 관리부터 사고 대응까지 수백 개 통제를 요구합니다.[13]",
+   "actually": {
+    "intro": "정부판 Atlas 문서에 적힌 계정·로그인 규칙입니다. IAM 이 지키게 만들어야 하는 숫자들입니다.[16]",
+    "items": [
+     "로그인 **3번 실패 → 30분 잠금**.",
+     "**15분** 아무것도 안 하면 세션 종료(10분에 경고).",
+     "비밀번호 바꿀 때 **이전 24개** 재사용 금지, 8자 이상.",
+     "로그인 안 한 지 **35일**(비밀번호·MFA 계정) / **90일**(SAML 연합 계정)이면 계정 정지.",
+     "Google·GitHub 계정으로 가입·로그인 불가, 가입은 초대·구매 코드로만.",
+     "데이터베이스 사용자는 SCRAM-SHA-256 만, TLS 는 끌 수 없다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "3회 실패 잠금 + 15분 세션(직접 돌린 출력)",
+     "body": "위 규칙 두 개를 가장 작게 옮긴 것입니다. NIST 보안 통제 목록에서는 각각 '로그인 실패 제한(AC-7)'·'세션 종료(AC-12)' 항목에 해당합니다 {추론}[19]. 일반 서비스의 인증 지침도 실패 제한과 세션 만료를 기본으로 둡니다.[26][34] 실제로는 여러 서버가 같은 계정을 보므로 실패 횟수를 공유 저장소에 둬야 합니다 {추론}.",
+     "lang": "python",
+     "code": "from datetime import datetime, timedelta\n\nclass Login:\n    def __init__(s): s.fails, s.locked_until = 0, None\n    def attempt(s, ok, now):\n        if s.locked_until and now < s.locked_until:\n            return f\"잠김({s.locked_until:%H:%M}까지)\"\n        if ok:\n            s.fails = 0; return \"성공\"\n        s.fails += 1\n        if s.fails >= 3:\n            s.locked_until, s.fails = now + timedelta(minutes=30), 0\n            return \"실패 3회 → 30분 잠금\"\n        return f\"실패 {s.fails}회\"\n\nt = datetime(2026, 12, 10, 9, 0)\nlg = Login()\nfor m, ok in [(0, False), (1, False), (2, False), (10, True), (33, True)]:\n    print(f\"{t + timedelta(minutes=m):%H:%M}\", lg.attempt(ok, t + timedelta(minutes=m)))\n\ndef session_alive(last, now, idle=timedelta(minutes=15)):\n    return now - last < idle\nprint(session_alive(t, t + timedelta(minutes=14)), session_alive(t, t + timedelta(minutes=15)))\n# 출력\n# 09:00 실패 1회\n# 09:01 실패 2회\n# 09:02 실패 3회 → 30분 잠금\n# 09:10 잠김(09:32까지)\n# 09:33 성공\n# True False"
+    }
+   ],
+   "how_far": "어떤 통제를 어떻게 증명할지는 컴플라이언스 팀이 해석해 개발에 넘깁니다 — 같은 회사 FedRAMP 프로그램 매니저 공고가 NIST 800-53 통제를 기술 요구사항으로 옮기는 일을 그 자리에 적었습니다.[5] 개발자는 **그 요구를 코드로 지키고 감사 때 증거(로그·설정)를 낼 수 있게** 만듭니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    13,
+    14,
+    15,
+    16,
+    18,
+    19
+   ],
+   "study": [
+    "atlasgov-access",
+    "nist-800-53",
+    "fedramp-gov"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Candidate Profile",
+   "short": "제목 줄 — 여기부터 지원 자격이다. 마지막 IAM 경험 줄만 '있으면 좋음'이다.",
+   "why": "공고가 자격요건과 우대사항을 한 목록에 섞어 두고 끝에 'a plus'로 우대를 표시했습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years experience of software engineering, primarily focused on backend systems",
+   "short": "주로 백엔드를 만든 5년 이상 경력. IAM 은 결국 '모든 요청이 지나가는 서버'라서.",
+   "why": "인증·권한 서비스는 모든 Atlas 요청의 길목에 있어 느리거나 멈추면 전체가 멈춥니다.[4] 같은 팀 SE3 는 2년 이상 '풀스택 웹' 경력을 요구하지만 시니어는 5년 이상 '백엔드'를 요구합니다 — 단계가 오르며 서버 깊이를 봅니다.[1][3]",
+   "actually": {
+    "items": [
+     "토큰 발급·검증, 세션 저장, 역할 조회처럼 요청마다 불리는 API 의 지연·캐시·장애 대응.{추론}",
+     "여러 서버가 같은 상태(로그인 실패 횟수·세션)를 일관되게 보는 문제.[16]{추론}",
+     "구글 Zanzibar 논문은 권한 확인을 초당 수백만 건, 95% 요청을 10ms 안에 처리한다고 적었다 — 권한 시스템이 얼마나 뜨거운 길목인지 보여 준다.[23]"
+    ]
+   },
+   "how_far": "분산 시스템을 처음부터 만든 경험까지는 아니어도, 운영 중인 서비스의 지연·장애를 직접 잡아 본 경험이 필요합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    16,
+    23
+   ],
+   "study": [
+    "ddia-ko",
+    "zanzibar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficient in a modern compiled programming language (Java, Go, C#, C++, etc.)",
+   "short": "Java·Go·C#·C++ 같은 컴파일 언어 하나를 능숙하게. 팀 언어와 달라도 옮겨 올 수 있으면 된다.",
+   "why": "공고의 기술 목록은 Java·Go·C#·C++ 을 함께 적었고, 서비스 계정을 위한 공식 클라이언트 라이브러리는 Atlas Go SDK 였습니다.[1][8] 어느 언어가 IAM 서비스의 주 언어인지는 공개되지 않았습니다.",
+   "level": {
+    "basic": "타입·예외·컬렉션·동시성 기초로 API 하나를 테스트와 함께 만든다",
+    "work": "스레드 안전·커넥션 풀·타임아웃·재시도를 다룬다",
+    "team": "토큰 서명 검증·비밀값 다루기 같은 보안 코드를 실수 없이 쓴다 {추론}"
+   },
+   "how_far": "'etc.' 라고 적은 대로 특정 언어 경력을 묻지 않습니다. 컴파일 언어 하나로 운영 서비스를 만든 경험이 최소선입니다.[1]",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "oauth-in-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to learn JavaScript and/or TypeScript along with modern frontend technologies (React, Redux, etc.); prior experience a plus",
+   "short": "로그인·권한 화면도 이 팀이 만들어서 React·TypeScript 를 배울 마음이 있어야 한다(해 봤으면 더 좋음).",
+   "why": "IAM 은 고객이 보는 기능도 만듭니다 — 연합 인증 설정 화면(Federation Management), 역할을 고르는 사용자 초대 화면, 정책 편집기가 모두 Atlas UI 에 있습니다.[1][7][12] 같은 팀 SE3 공고는 '풀스택 프로젝트'를 맡는다고 적었습니다.[3]",
+   "how_far": "프런트 전문가일 필요는 없고 기존 React 화면에 입력 칸·검증·오류 표시를 더할 수 있으면 됩니다 {추론}. React 공식 문서의 입력·상태 관리 장이 그 범위입니다.[33]",
+   "refs": [
+    1,
+    3,
+    7,
+    12,
+    33
+   ],
+   "study": [
+    "react-ko",
+    "ts-handbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent communication skills, both written and verbal",
+   "short": "설계 문서와 말로, 보안·제품·다른 팀에 '왜 이렇게 막는지'를 설명할 수 있어야 해서.",
+   "why": "권한 거부는 사용자에게 불편으로 보입니다. MongoDB 는 정책에 막혔을 때 '권한 없음'이 아니라 '어느 정책을 어겼다'고 알려 주는 것을 설계 원칙으로 들었습니다 — 에러 문구도 소통입니다.[6] FedRAMP 일에서는 감사인·컴플라이언스 팀과도 말이 통해야 합니다.[5]",
+   "how_far": "한두 쪽짜리 설계 문서를 쓰고 리뷰에서 반대 의견을 정리할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    5,
+    6
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Desire to collaborate with colleagues and mentor fellow engineers",
+   "short": "혼자 잘하는 것보다 같이 일하고 동료를 키우려는 마음 — 업무의 멘토링 줄과 짝이다.",
+   "why": "업무 목록의 '팀원을 가르치고 키운다'와 같은 이야기입니다.[1] IAM 조직은 미국·토론토·더블린에 흩어져 시간대를 넘어 협업합니다.[3][2]",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Is curious, collaborative, empathetic, and intellectually honest",
+   "short": "궁금해하고, 같이 일하고, 상대 입장을 헤아리고, 모르는 건 모른다고 말하는 사람.",
+   "why": "보안 영역에서 '지적으로 정직함'은 실수를 숨기지 않는 것입니다 — 권한 버그는 감춰지면 사고가 됩니다 {추론}. 같은 표현이 IAM SE3 공고에도 있습니다.[3]",
+   "how_far": "면접에서 내가 틀렸던 설계·사고 하나와 그 뒤에 바꾼 것을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Has a passion for problem solving and learning new things in the domains of computer science and software engineering",
+   "short": "새 기술을 계속 배우는 사람 — IAM 은 지금 AI 에이전트 같은 '사람 아닌 신원' 때문에 바뀌는 중이라서.",
+   "why": "같은 조직의 이사급 공고는 워크로드·서비스·AI 에이전트가 고객 대신 움직이면서 오래된 IAM 원칙이 바뀌어야 한다고 적었습니다.[4] Atlas 도 사람(워크포스)과 애플리케이션(워크로드) 신원을 나눠 따로 인증합니다.[9]",
+   "how_far": "OAuth·OIDC 같은 표준 문서를 직접 읽고 요약할 수 있는 습관이면 충분합니다 {추론}.",
+   "refs": [
+    4,
+    9
+   ],
+   "study": [
+    "rfc6749",
+    "oidc-core"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building identity and access management systems such as authentication (OAuth, SSO), authorization (RBAC, ABAC, ReBAC), and login and registration systems a plus",
+   "short": "OAuth·SSO 인증, RBAC·ABAC·ReBAC 권한, 가입·로그인을 직접 만들어 봤으면 우대.",
+   "why": "이 팀이 맡은 바로 그 목록입니다.[1] 없어도 지원할 수 있지만 있으면 첫 달부터 일할 수 있습니다 {추론}.",
+   "actually": {
+    "intro": "낱말 풀이와 Atlas 에서 어디에 있는지입니다.",
+    "items": [
+     "**OAuth 2.0** — 비밀번호 대신 '토큰'으로 접근을 위임하는 표준. 허가 코드·클라이언트 자격 증명 같은 방식(grant)이 있다.[20] Atlas 서비스 계정은 client credentials 방식이다.[8]",
+     "**SSO·연합 인증** — 회사 IdP 한 번 로그인으로 여러 서비스에. Atlas UI 는 SAML 2.0, DB 는 OIDC(OAuth 위에 '누구인지' 토큰을 더한 표준)로 붙인다.[12][9][21]",
+     "**RBAC** — 역할에 권한을 묶고 사람에게 역할을 준다. Atlas 의 조직·프로젝트 역할.[10]",
+     "**ABAC** — 사람·자원·환경의 속성으로 판단한다(NIST 정의).[22] Atlas 리소스 정책이 리전·TLS·클러스터 속성을 Cedar 언어로 본다.[11][24]",
+     "**ReBAC** — '이 문서의 편집자'처럼 관계로 판단한다. 구글 Zanzibar 가 대표 예.[23] Atlas 가 ReBAC 를 쓰는지는 공개되지 않았다.",
+     "**가입·로그인** — 정부판은 가입을 초대·구매 코드로만 받고 비밀번호 규칙이 따로 있다.[16]"
+    ]
+   },
+   "how_far": "표준을 처음부터 구현할 필요는 없습니다. 토큰을 **검증하는 쪽**(서명·만료·대상 확인)과 **권한 표를 설계하는 쪽**을 직접 해 본 경험이면 강점입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9,
+    10,
+    11,
+    12,
+    16,
+    20,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "opentutorials-oauth",
+    "oauth-in-action",
+    "nist-800-162",
+    "zanzibar",
+    "cedar-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Success Measures",
+   "short": "여기부터 입사 뒤 1주·3개월·6개월에 무엇을 해냈어야 하는지 회사가 적은 기준.",
+   "why": "MongoDB 공고는 성공 기준을 따로 적습니다. 면접에서 '첫 반년에 무엇을 하겠나'의 답안지로 쓸 수 있습니다 {추론}.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 1 week you'll have completed your first pull request",
+   "short": "첫 주에 첫 코드 변경(PR)을 올린다 — 개발 환경과 리뷰 절차부터 익힌다.",
+   "why": "같은 팀의 다른 공고는 '첫 달에 운영 배포'를 적었는데, 이 자리는 '첫 주 PR'입니다.[2][1] FedRAMP 경계 안 일은 미국 시민이 미국 땅에서만 할 수 있어 접근 준비가 따로 필요할 수 있습니다 {추론}.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 3 months, you'll have contributed to a large project",
+   "short": "3개월 안에 큰 프로젝트 하나에 의미 있는 몫을 보탠다.",
+   "why": "IAM 프로젝트는 여러 팀에 걸치는 경우가 많습니다 — 서비스 계정·새 역할·리소스 정책 모두 UI·API·Terraform 까지 함께 나갔습니다.[7][8][11]",
+   "how_far": "큰 프로젝트의 한 조각(예: 새 역할의 API 검사 + 화면)을 맡아 끝내는 수준입니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In 6 months, you’ll be leading the design and execution of your own project",
+   "short": "6개월이면 내 프로젝트의 설계와 실행을 직접 이끈다.",
+   "why": "업무의 '명세부터 출시까지 이끈다'를 반년 안에 혼자 해내라는 뜻입니다.[1] 더블린 시니어 공고도 6개월에 프로젝트 설계·실행·출시를 이끄는 것을 기준으로 적었습니다.[2]",
+   "how_far": "설계 문서 → 리뷰 통과 → 단계 출시 → 운영 지표 확인까지 한 바퀴가 근거가 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "design-docs"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "표준 문서(OAuth·OIDC)를 직접 읽는 게 즐거운 사람[20][21]",
+   "'왜 막혔는지'를 사용자에게 잘 설명하는 설계를 좋아하는 사람[6]",
+   "백엔드와 화면(React)을 같이 만지고 싶은 사람[1][3]",
+   "규정을 귀찮음이 아니라 설계 조건으로 보는 사람 {추론}"
+  ],
+  "hard": [
+   "미국 시민·미국 거주가 사실상 조건이다 — FedRAMP 경계 안 접근 규정[1]",
+   "보안 길목이라 배포·변경마다 검토가 많다 {추론}",
+   "정부판은 상용 Atlas 와 기능·규칙이 달라 두 벌을 챙겨야 한다[15][17]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "역할(RBAC)만으로 '클러스터는 EU 리전에만'을 강제하려면 무엇이 문제인가요?",
+   "a": "역할 조합이 폭발한다 — MongoDB 가 Cedar 정책을 따로 둔 이유.[6]"
+  },
+  {
+   "q": "API 키(HTTP Digest)와 OAuth 서비스 계정은 무엇이 다르고, 옛 방식을 어떻게 단계적으로 걷어 내겠어요?",
+   "a": "짧은 수명 토큰·비밀값 교체, 두 방식 공존.[8][9]"
+  },
+  {
+   "q": "로그인 3회 실패 잠금을 서버 여러 대에서 어떻게 정확히 세나요? 공격자가 남의 계정을 일부러 잠그면요?",
+   "a": "공유 저장소·원자적 증가, 잠금 남용 대책.[16][34]"
+  },
+  {
+   "q": "IdP 그룹 → Atlas 역할 매핑에서 IdP 쪽 그룹이 지워지면 Atlas 권한은 언제 사라져야 하나요?",
+   "a": "연합 인증·역할 매핑·미접속 정지.[10][12][16]"
+  },
+  {
+   "q": "정책 평가기가 느려지거나 죽으면 요청을 허용해야 하나요, 거부해야 하나요?",
+   "a": "기본 거부 원칙과 가용성의 맞바꿈.[25][6]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "atlas-arch-auth",
+   "title": "Atlas Architecture Center · Authentication / Authorization",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/",
+   "why": "이 팀이 만든 제품의 겉모습 — 사람/앱 신원, 연합 인증, MFA, 서비스 계정, 역할 설계 권장안을 한 번에 본다. 업무 1번의 지도."
+  },
+  {
+   "id": "aws-cedar-blog",
+   "title": "Decoupling Authorization at Scale: MongoDB Atlas and Cedar-Based Resource Policies",
+   "by": "MongoDB Atlas 보안 팀·AWS · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/blogs/opensource/decoupling-authorization-at-scale-mongodb-atlas-and-cedar-based-resource-policies/",
+   "why": "이 회사가 권한 설계를 어떻게 결정했는지(역할 늘리기·하드코딩·자체 언어를 버린 이유) 직접 쓴 글. 면접 전에 꼭 읽는다."
+  },
+  {
+   "id": "atlas-resource-policies",
+   "title": "Atlas Resource Policies",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/atlas/atlas-resource-policies/",
+   "why": "forbid 만 허용·기본 허용·속성 목록 등 실제 제품 규칙. ABAC 가 제품으로 어떻게 생겼는지 본다."
+  },
+  {
+   "id": "cedar-docs",
+   "title": "Cedar Policy Language Reference",
+   "by": "Cedar 프로젝트(AWS, CNCF 샌드박스)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.cedarpolicy.com/",
+   "why": "principal·action·resource·context 로 정책을 쓰는 법. 우대사항의 RBAC·ABAC 를 한 언어로 연습한다."
+  },
+  {
+   "id": "atlasgov-access",
+   "title": "AtlasGov User Access",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/government/atlas-access/",
+   "why": "정부판 Atlas 의 잠금·세션·비밀번호·미접속 정지 규칙. FedRAMP 가 IAM 코드에 무엇을 요구하는지 숫자로 본다."
+  },
+  {
+   "id": "fedramp-gov",
+   "title": "FedRAMP.gov",
+   "by": "미국 연방 조달청(GSA) FedRAMP PMO",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.fedramp.gov/",
+   "why": "자리 이름의 FedRAMP 가 무엇이고 어떤 절차로 승인·감시하는지 원본에서 확인한다."
+  },
+  {
+   "id": "nist-800-53",
+   "title": "NIST SP 800-53 Rev. 5",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "why": "FedRAMP 통제의 바탕. 전부 읽지 말고 AC(접근 제어)·IA(식별·인증) 두 묶음만 본다."
+  },
+  {
+   "id": "opentutorials-oauth",
+   "title": "생활코딩 · WEB2 - OAuth 2.0",
+   "by": "생활코딩(이고잉)",
+   "kind": "course",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentutorials.org/course/3405",
+   "why": "OAuth 의 등장인물(사용자·클라이언트·권한 서버·자원 서버)과 흐름을 한국어로 처음 잡는다."
+  },
+  {
+   "id": "oauth-in-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "클라이언트·권한 서버·자원 서버를 직접 구현하며 배운다. 토큰을 발급·검증하는 쪽(이 팀의 일)을 코드로 익힌다."
+  },
+  {
+   "id": "rfc6749",
+   "title": "RFC 6749 · The OAuth 2.0 Authorization Framework",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+   "why": "grant 종류와 오류 응답의 원문. 서비스 계정의 client credentials 흐름(4.4절)을 확인한다."
+  },
+  {
+   "id": "oidc-core",
+   "title": "OpenID Connect Core 1.0",
+   "by": "OpenID Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "why": "Atlas DB 의 워크포스·워크로드 연합 인증이 쓰는 표준. ID 토큰 검증 규칙을 본다."
+  },
+  {
+   "id": "nist-800-162",
+   "title": "NIST SP 800-162 · Guide to ABAC",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "why": "ABAC 의 정의와 구성 요소(정책 결정·집행 지점). 우대사항의 ABAC 를 말로 설명할 수 있게 된다."
+  },
+  {
+   "id": "zanzibar",
+   "title": "Zanzibar: Google's Consistent, Global Authorization System",
+   "by": "Google · USENIX ATC 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+   "why": "ReBAC 와 대규모 권한 확인 시스템의 대표 논문. 권한 검사를 빠르고 일관되게 만드는 법."
+  },
+  {
+   "id": "owasp-authz",
+   "title": "OWASP Authorization Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+   "why": "권한 버그를 만드는 흔한 실수와 원칙(기본 거부·최소 권한·매 요청 검사)."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "세션·실패 횟수·역할 같은 상태를 여러 서버가 일관되게 보는 문제(복제·일관성) 장을 먼저 본다."
+  },
+  {
+   "id": "react-ko",
+   "title": "React 공식 문서(한국어)",
+   "by": "React 팀",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://ko.react.dev/",
+   "why": "자격요건의 React 를 배울 의지 — 입력 폼·상태 관리 장으로 로그인·설정 화면을 만들어 본다."
+  },
+  {
+   "id": "ts-handbook",
+   "title": "TypeScript Handbook",
+   "by": "Microsoft",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+   "why": "컴파일 언어 경험자가 TypeScript 타입 체계로 넘어가는 가장 빠른 길."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "'명세부터 출시까지 이끈다'의 첫 단계인 설계 문서 쓰는 법 — 목표·비목표·대안·맞바꿈."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path (한국어판: 스태프 엔지니어의 길)",
+   "by": "타냐 라일리",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EC%9D%98%20%EA%B8%B8",
+   "why": "매니저가 아닌 시니어가 우선순위를 정하고, 큰 프로젝트를 이끌고, 동료를 키우는 법. 업무 3·5·6번에 해당."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "IAM 낱말과 흐름 잡기",
+   "time": "1~2주",
+   "goal": "인증·인가, OAuth·OIDC·SAML, RBAC·ABAC·ReBAC 를 한 문장씩 설명하고 Atlas 어디에 있는지 짚는다.",
+   "resources": [
+    "opentutorials-oauth",
+    "atlas-arch-auth"
+   ],
+   "task": "Atlas 무료 계정에서 조직·프로젝트 역할을 바꿔 가며 사용자를 초대하고 API 서비스 계정을 만들어 토큰을 받아 본다. 무엇이 막히고 열리는지 표로 적는다."
+  },
+  {
+   "title": "토큰을 직접 발급·검증",
+   "time": "2~3주",
+   "goal": "OAuth 권한 서버의 client credentials 흐름과 토큰 검증(서명·만료·대상)을 코드로 만든다.",
+   "resources": [
+    "oauth-in-action",
+    "rfc6749",
+    "oidc-core"
+   ],
+   "task": "Java 나 Go 로 가상 권한 서버를 만들어 짧은 수명 토큰을 발급하고, 자원 서버가 토큰을 검증해 거부 이유(만료·서명 오류·권한 부족)를 다르게 돌려주게 한다."
+  },
+  {
+   "title": "권한 모델 설계",
+   "time": "2~3주",
+   "goal": "역할 표와 속성 정책을 나눠 설계하고, 판단을 한곳(평가기)으로 모은다.",
+   "resources": [
+    "aws-cedar-blog",
+    "atlas-resource-policies",
+    "cedar-docs",
+    "nist-800-162",
+    "owasp-authz",
+    "zanzibar"
+   ],
+   "task": "가상 조직 3개·프로젝트 10개·사용자 50명으로 RBAC 표를 만들고, '리전은 EU 만'·'TLS 1.2 이상' 같은 forbid 정책 5개를 Cedar 로 써서 플레이그라운드에서 허용/거부를 시험한다."
+  },
+  {
+   "title": "FedRAMP 규칙을 코드로",
+   "time": "1~2주",
+   "goal": "잠금·세션·비밀번호 이력·미접속 정지 규칙을 여러 서버에서 일관되게 지킨다.",
+   "resources": [
+    "atlasgov-access",
+    "nist-800-53",
+    "fedramp-gov",
+    "ddia-ko"
+   ],
+   "task": "2단계 서버에 3회 실패 30분 잠금, 15분 무활동 세션 종료, 비밀번호 24개 이력, 35일 미접속 정지를 넣고 실패 횟수를 Redis 같은 공유 저장소에 둔다. 각 규칙이 NIST 어느 통제(AC-7·AC-12·IA-5·AC-2)에 해당하는지 감사용 표를 만든다."
+  },
+  {
+   "title": "화면과 설계 문서까지",
+   "time": "2주",
+   "goal": "React·TypeScript 로 설정 화면을 붙이고, 한 기능을 설계 문서로 설명한다.",
+   "resources": [
+    "react-ko",
+    "ts-handbook",
+    "design-docs",
+    "staff-path"
+   ],
+   "task": "3단계 정책을 편집하는 화면(검증 오류는 '어느 정책을 어겼나'로 표시)을 만들고, '서비스 계정 비밀값 자동 교체' 기능의 2쪽짜리 설계 문서(목표·비목표·대안·출시 단계)를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $126,000 ~ $248,000**이 적혀 있고 주식·직원 주식 구매가 따로 붙는다. 같은 팀 한 단계 아래(토론토 SE3)는 CA$122,000~170,000",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $126,000",
+    "basis": "공고 · 2026년",
+    "note": "미국 근무자에게만 해당. 오퍼는 기술·경력·자격·근무지에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $248,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고 범위의 상한. 기본급은 총보상의 일부다 [1]"
+   },
+   {
+    "label": "같은 팀 SE3 (토론토)",
+    "value": "연 CA$122,000 ~ 170,000",
+    "basis": "공고 · 2026년 · 캐나다",
+    "peer": true,
+    "note": "한 단계 아래 직급, 캐나다 달러. 나라·직급이 달라 그대로 견줄 수 없다 [3]"
+   },
+   {
+    "label": "MongoDB 직원 중간값 총보상",
+    "value": "연 $290,954",
+    "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+    "note": "전 세계 직원의 가운데 값, 주식 포함 총액이라 기본급과 같은 기준이 아니다 [28]"
+   }
+  ],
+  "how": "근무 후보지에 뉴욕 등 급여 공개 의무가 있는 곳이 있어 범위가 공개됐다 [35]. 범위가 두 배 가까이 넓은 것은 경력과 근무 도시의 차이를 한 공고로 받기 때문으로 보인다 {추론}. 중간값 총보상은 주식을 포함한 회사 전체 값이라 이 자리 기본급과 바로 견주면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "자격이 되는 직원에게 주식(equity) 보상, 직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible PTO)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "성별 구분 없이 20주 전액 유급, 복귀 뒤 4주 유연 근무"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임 치료·입양 지원(Carrot)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "의료",
+    "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 상담, Headspace"
+   },
+   {
+    "name": "점심",
+    "detail": "사무실·허브 사무실에 나가는 날 주 3일까지 점심 제공"
+   }
+  ],
+  "note": "주식·ESPP·PTO·육아 휴직 20주·난임·401(k)·보험·상담은 공고 끝의 미국 근무자용 복지 문단이다 [1]. 복귀 뒤 4주·Carrot·Headspace 는 회사 복지 소개 글(2025-10 갱신) [30], 점심은 미국 복지 페이지 [29]. 이 자리는 원격이라 점심 혜택은 사무실에 갈 때만 해당한다 {추론}. 금액·한도는 공식 자료에서 확인하지 못했다."
+ },
+ "location": {
+  "name": "MongoDB 뉴욕 본사 (이 자리는 미국 원격)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "note": "공고는 미국 안 원격 근무이고, 후보 도시로 오스틴·보스턴·시카고·뉴욕·팰로앨토·필라델피아·샌프란시스코를 적었다 [1]. 주소는 10-K 의 본사 주소다 [27]."
+ },
+ "caveat": "IAM 팀이 직접 쓴 내부 구조(언어·저장소·서비스 배치) 자료는 찾지 못했다. 회사 근거는 Atlas 공식 문서·블로그와, MongoDB Atlas 보안 팀 엔지니어가 AWS 블로그에 같이 쓴 Cedar 글이다(그 글은 IAM 팀이 아니라 Atlas 클러스터 보안 쪽 사람들이 썼다). FedRAMP 규칙의 NIST 통제 대응과 ReBAC·Zanzibar 는 공개 표준으로 '보통 이런 것'을 보인 것이다. FedRAMP 등급 이름은 2026년에 Low·Moderate·High 에서 Class A~D 로 바뀌었다. 2026-12-10 기준.",
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Software Engineer, Identity & Access Management (FedRamp)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8140620",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(플랫폼이자 제품 팀, OAuth·SSO·연합 인증·RBAC·ABAC), FedRAMP 경계 안은 미국 시민·미국 땅, 미국 원격, 기본급 $126,000~$248,000, 복지 문단"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Senior Software Engineer (Atlas IAM, 더블린)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8412394",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 IAM 팀의 더블린 시니어 — 업무에 API 보호, 새 팀 세우기, 1개월 운영 배포·6개월 프로젝트 주도"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 채용 · Software Engineer 3, Identity and Access Management (토론토)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8313374",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "한 단계 아래 자리 — 2년 이상 풀스택, 중간 크기 풀스택 프로젝트, 캐나다 기본급 CA$122,000~170,000"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 채용 · Director, Identity & Access Management Engineering (더블린)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8394208",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Platform Identity 팀 = Atlas 의 '정문'(인증·권한·신원 관리·신원 위협 탐지), 워크로드·AI 에이전트 신원"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 채용 · Program Manager, FedRamp",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8397251",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "FedRAMP High·IL5 심사와 지속 감시, NIST 800-53 통제를 엔지니어링 요구사항으로 옮김, 신원 관리 설정 자문"
+  },
+  {
+   "n": 6,
+   "title": "AWS Open Source 블로그 · Decoupling Authorization at Scale: MongoDB Atlas and Cedar-Based Resource Policies",
+   "url": "https://aws.amazon.com/blogs/opensource/decoupling-authorization-at-scale-mongodb-atlas-and-cedar-based-resource-policies/",
+   "kind": "company",
+   "date": "2026-04-23",
+   "note": "MongoDB Atlas 보안 팀 엔지니어 2명 공저 — RBAC 만으로 못 막는 것, 역할 늘리기·하드코딩·자체 정책 언어를 버린 이유, RBAC → 속성 → Cedar 평가 흐름, 1,562개 조직 사용"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 블로그 · Purpose-Built User Roles Scale MongoDB's Identity Access Management",
+   "url": "https://www.mongodb.com/company/blog/innovation/purpose-built-user-roles-scale-mongodb-identity-access-management",
+   "kind": "company",
+   "date": "2026-02-18",
+   "note": "프로젝트 수준 좁은 역할 15개, 넓은 역할의 과잉 권한 문제, 사용자·팀·API 키·서비스 계정에 부여"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 블로그 · Introducing MongoDB Atlas Service Accounts Via OAuth 2.0",
+   "url": "https://www.mongodb.com/blog/post/introducing-mongodb-atlas-service-accounts-via-oauth-2-0",
+   "kind": "company",
+   "date": "2025-04-02",
+   "note": "API 키(HTTP Digest)와 서비스 계정(OAuth 2.0 client credentials, Atlas 가 IdP·권한 서버), Atlas Go SDK"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB Atlas Architecture Center · Authentication",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/authentication/",
+   "kind": "company",
+   "note": "워크포스/워크로드 신원, UI 는 SAML 연합 인증 + MFA 필수, DB 는 OIDC·AWS IAM·X.509, API 는 서비스 계정 권장"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB Atlas Architecture Center · Authorization",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/auth/authorization/",
+   "kind": "company",
+   "note": "조직·프로젝트 역할, IdP 그룹 → 역할 매핑, 임시 DB 사용자(6시간·1일·1주)"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB Atlas 문서 · Atlas Resource Policies",
+   "url": "https://www.mongodb.com/docs/atlas/atlas-resource-policies/",
+   "kind": "company",
+   "note": "기본 허용, forbid 만 허용(permit 불가), 파일당 정책 하나, 규정 위반 자원 조회 API"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB Atlas 문서 · Configure Federated Authentication",
+   "url": "https://www.mongodb.com/docs/atlas/security/federated-authentication/",
+   "kind": "company",
+   "note": "SAML IdP 연결, 도메인 매핑, 조직·역할 매핑, 연합 IdP 가 켜지면 다른 로그인 방식은 꺼짐"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 블로그 · Atlas for Government: The Only FedRAMP Class D Certified Cross-Cloud Operational Database",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/atlas-for-government-only-fedramp-class-d-certified-cross-cloud-operational-database",
+   "kind": "company",
+   "date": "2026-11-19",
+   "note": "Class D(옛 High) 인증, 2026년 등급 체계 A~D, 미국인이 미국 땅에서 운영, FIPS 140-3, 2023년 Moderate"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB Trust Center · FedRAMP",
+   "url": "https://www.mongodb.com/cloud/trust/compliance/fedramp",
+   "kind": "company",
+   "note": "FedRAMP 설명, Class D 인증, 마켓플레이스·패키지 요청"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB Atlas 문서 · MongoDB Atlas for Government Considerations",
+   "url": "https://www.mongodb.com/docs/atlas/government/overview/atlasgov-considerations/",
+   "kind": "company",
+   "note": "Class C·D 프로젝트 구분, SCRAM-SHA-256 만, TLS 1.2·1.3 끌 수 없음"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB Atlas 문서 · AtlasGov User Access",
+   "url": "https://www.mongodb.com/docs/atlas/government/atlas-access/",
+   "kind": "company",
+   "note": "초대·구매로만 가입, 3회 실패 30분 잠금, 비밀번호 24개 재사용 금지, 35일/90일 미접속 정지, 15분 세션"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB Atlas 문서 · AtlasGov Supported Features",
+   "url": "https://www.mongodb.com/docs/atlas/government/overview/supported-features/",
+   "kind": "company",
+   "note": "상용 Atlas 대비 정부판 기능 지원 표(API 인증·AWS IAM 인증·SCRAM 등)"
+  },
+  {
+   "n": 18,
+   "title": "FedRAMP.gov",
+   "url": "https://www.fedramp.gov/",
+   "kind": "reference",
+   "note": "미국 연방 클라우드 보안 심사·승인 제도"
+  },
+  {
+   "n": 19,
+   "title": "NIST SP 800-53 Rev. 5 · Security and Privacy Controls",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "kind": "reference",
+   "note": "AC-2 계정 관리, AC-6 최소 권한, AC-7 로그인 실패 제한, AC-12 세션 종료, IA-5 인증 수단 관리"
+  },
+  {
+   "n": 20,
+   "title": "IETF RFC 6749 · The OAuth 2.0 Authorization Framework",
+   "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+   "kind": "reference",
+   "date": "2012",
+   "note": "권한 위임 표준, grant 종류"
+  },
+  {
+   "n": 21,
+   "title": "OpenID Connect Core 1.0",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "kind": "reference",
+   "note": "OAuth 2.0 위에 ID 토큰으로 '누구인지'를 더한 표준"
+  },
+  {
+   "n": 22,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference",
+   "note": "주체·객체·환경 속성으로 판단하는 접근 제어"
+  },
+  {
+   "n": 23,
+   "title": "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+   "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+   "kind": "reference",
+   "date": "2019",
+   "note": "관계 기반 권한, 초당 수백만 요청·95% 지연 10ms 미만"
+  },
+  {
+   "n": 24,
+   "title": "Cedar Policy Language Reference",
+   "url": "https://docs.cedarpolicy.com/",
+   "kind": "reference",
+   "note": "Atlas 리소스 정책이 쓰는 정책 언어"
+  },
+  {
+   "n": 25,
+   "title": "OWASP Cheat Sheet · Authorization",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "최소 권한, 기본 거부, 매 요청 서버 쪽 검사"
+  },
+  {
+   "n": 26,
+   "title": "NIST SP 800-63B-4 · Authentication and Authenticator Management",
+   "url": "https://pages.nist.gov/800-63-4/sp800-63b.html",
+   "kind": "reference",
+   "date": "2025",
+   "note": "인증 수단·MFA·비밀번호 규칙 지침"
+  },
+  {
+   "n": 27,
+   "title": "MongoDB, Inc. Form 10-K (2026 회계연도)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "본사 주소 1633 Broadway 38층 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 28,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954(주식 포함, 전 세계) — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 29,
+   "title": "MongoDB Careers · U.S. Benefits",
+   "url": "https://www.mongodb.com/company/careers/benefits/us",
+   "kind": "company",
+   "note": "복지 네 기둥, 유연 PTO, 사무실 출근 시 주 3일까지 점심, 회사가 바꿀 수 있다는 안내"
+  },
+  {
+   "n": 30,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "육아 휴직 20주 + 복귀 4주, Carrot, Headspace, 상담"
+  },
+  {
+   "n": 31,
+   "title": "Design Docs at Google (Malte Ubl)",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "목표·비목표·대안·맞바꿈을 적는 설계 문서"
+  },
+  {
+   "n": 32,
+   "title": "Will Larson · Staff Engineer",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "date": "2021",
+   "note": "매니저가 아닌 기술 리더의 일"
+  },
+  {
+   "n": 33,
+   "title": "React 공식 문서(한국어)",
+   "url": "https://ko.react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "OWASP Cheat Sheet · Authentication",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "로그인·비밀번호·잠금·MFA"
+  },
+  {
+   "n": 35,
+   "title": "New York State DOL · Pay Transparency",
+   "url": "https://dol.ny.gov/pay-transparency",
+   "kind": "reference",
+   "note": "뉴욕주 공고 급여 범위 표기 의무"
+  }
+ ]
+}
