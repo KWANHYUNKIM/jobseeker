@@ -1,0 +1,423 @@
+{
+  "id": "roblox-avatar-personalization-principal",
+  "company": "Roblox",
+  "role": "수석 소프트웨어 엔지니어 — 아바타 개인화",
+  "team": "Avatar Personalization 팀",
+  "jobs": ["ats-greenhouse:roblox:8211933"],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Roblox 게임 엔진 안에서 **아바타를 만들고 꾸미는 시스템과 그 API** 를 설계하는 수석 자리입니다. 공고는 게임 안에서 아바타를 처음부터 만들게 하는 개발자용 API, 아바타의 품질(fidelity)·개성 높이기, 애니메이션·옷·머리카락·셰이딩을 다루는 일을 적었습니다.[1]",
+    "env": "아바타는 블록 모양 R6(6조각)부터 R15(15조각), 손가락까지 있는 고관절 몸까지 섞여 있고, **어떤 옷·액세서리든 어떤 몸에든 맞아야** 합니다.[2][3][4] 같은 아바타가 휴대폰·태블릿·PC·콘솔에서 돌고, 엔진은 C++, 게임 쪽 코드는 Lua(Luau)입니다.[1][20] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "아바타 한 벌을 '예쁘게 만드는' 사람이 아니라, **누가 만든 몸·옷·움직임이든 서로 맞물려 돌아가게 하는 틀(스키마)과 API** 를 만드는 사람. 게임 엔진·게임 경력 8년 이상과 캐릭터 시스템 경험을 요구합니다.[1][2]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Implement groundbreaking features in Roblox game engine to build the best avatar system in the world",
+      "short": "엔진 안의 아바타 기능(몸·얼굴·옷 맞추기·움직임)을 새로 만들어 넣는 일.",
+      "why": "Roblox 는 아바타를 '사람이 3D 공간에서 자기를 나타내는 수단'으로 보고, 블록 모양 클래식부터 사실적인 모습까지 **모든 스타일을 한 기술로** 받치려 합니다.[2] 회사 CTO 는 옛 R6·R15 두 갈래를 하나로 합치고 몸·머리 종류를 늘리겠다고 밝혔습니다.[4]",
+      "actually": {
+        "intro": "회사가 공개한, 지금까지 들어온 아바타 엔진 기능들입니다.",
+        "items": [
+          "**겹쳐 입는 옷(Layered Clothing)** — 옷이 몸 모양에 맞춰 늘고 줄어드는 기능. 케이지(cage, 겉을 감싸는 단순한 그물)를 짝지어 변형합니다.[12]",
+          "**움직이는 얼굴(Dynamic Head)·얼굴 추적** — 카메라로 얼굴 움직임 약 50개(FACS, 얼굴 근육 동작 목록)를 읽어 아바타 얼굴을 움직입니다.[5]",
+          "**자동 설정(Avatar Auto Setup)** — 겉모양 메시 하나만 주면 뼈대(rig)·케이지·부위 나누기·피부 가중치(skinning)를 자동으로 붙입니다. 사람이 하면 아바타 한 벌에 최대 일주일 걸리던 일이 몇 분이 됐습니다.[6][7]",
+          "**새 움직임 체계(2026)** — 어떤 움직임이든 어떤 몸에든 맞게 실행 중에 옮겨 붙이는(retarget) 적응형 애니메이션, 손가락까지 있는 몸, 그래프로 짜는 애니메이션.[3]"
+        ]
+      },
+      "how_far": "수석 자리라 기능 하나를 붙이는 것보다 **새 기능이 옛 아바타(R6·R15)와 이미 팔린 옷·액세서리를 깨지 않게** 들여오는 설계까지가 기대치입니다.[3][4] 회사 사람도 이 일을 '날고 있는 비행기의 날개를 바꾸는 일'에 견줬습니다.[3]",
+      "refs": [2, 3, 4, 5, 6, 7, 12],
+      "study": ["rbx-ep20", "rbx-ep34", "game-engine-arch"]
+    },
+    {
+      "section": "task",
+      "quote": "Build APIs for Roblox developers enabling in-experience creation of Roblox Avatars from scratch",
+      "short": "게임 안에서 플레이어가 아바타 몸을 직접 만들고 사게 하는 개발자용 API 를 만드는 일.",
+      "why": "Roblox 는 게임(experience) 안에서 플레이어가 아바타 몸을 만들고 꾸며서 사면 그 몸이 인벤토리에 저장돼 다른 게임에서도 쓰이게 했습니다.[9] 판 게임 개발자는 판매 수수료를 받습니다(포럼 안내 기준 개발자 쪽 70%).[9][11]",
+      "actually": {
+        "intro": "공식 문서에 적힌 흐름입니다.",
+        "items": [
+          "기본 몸(MeshPart 15개 = 자산 6개)을 불러오고, 조각마다 편집 가능한 이미지(EditableImage)·편집 가능한 메시(EditableMesh)·케이지 변형기(WrapDeformer)를 붙입니다.[9]",
+          "플레이어가 그리기·늘리기 같은 편집을 하면 `AvatarCreationService:PromptCreateAvatarAsync(토큰, 플레이어, HumanoidDescription)` 으로 구매·저장 창을 띄웁니다.[9][10]",
+          "판매 가격은 '생성 토큰'으로 정하고, 만든 몸은 마켓에 다시 팔거나 거래할 수 없습니다.[9]",
+          "같은 서비스에 셀카 → 2D 미리보기 → 3D 아바타 생성 API(2025-09 알파, 13세 이상·동의 필요)와 자동 설정·검사(Validate…) API 가 함께 있습니다.[10][11]",
+          "만든 아바타는 심사(moderation)를 거치고, 결과는 이벤트로 돌아옵니다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "몸 전체 삼각형 상한은 통과해도 부위별 상한에서 걸린다",
+          "body": "공식 사양의 부위별 삼각형 상한(머리 4,000·몸통 1,750·팔다리 각 1,248)으로, 플레이어가 만든 몸을 저장 전에 검사하는 계산입니다.[13] 검사 API 가 따로 있는 이유를 보여 줍니다.[10]",
+          "lang": "python",
+          "code": "budget = {\"머리(DynamicHead)\": 4000, \"몸통(2조각)\": 1750,\n          \"왼팔(3조각)\": 1248, \"오른팔(3조각)\": 1248,\n          \"왼다리(3조각)\": 1248, \"오른다리(3조각)\": 1248}\nprint(\"몸 전체 상한:\", sum(budget.values()), \"삼각형\")\nmine = {\"머리(DynamicHead)\": 4300, \"몸통(2조각)\": 1600,\n        \"왼팔(3조각)\": 1200, \"오른팔(3조각)\": 1200,\n        \"왼다리(3조각)\": 1100, \"오른다리(3조각)\": 1100}\nfor k, v in mine.items():\n    if v > budget[k]:\n        print(f\"초과: {k} {v} > {budget[k]} (+{v - budget[k]})\")\nprint(\"내 합계\", sum(mine.values()), \"→ 합계는 상한 안이어도 부위별 초과면 거절\")",
+          "output": "몸 전체 상한: 10742 삼각형\n초과: 머리(DynamicHead) 4300 > 4000 (+300)\n내 합계 10500 → 합계는 상한 안이어도 부위별 초과면 거절"
+        }
+      ],
+      "how_far": "API 를 '돌아가게' 만드는 것보다 **잘못 쓰기 어렵게** 만드는 것이 이 자리의 일입니다 — 어디까지 클라이언트에서, 어디부터 서버에서 하나(자동 설정은 서버에서만), 실패·심사 거절을 어떻게 돌려주나.[10] {추론} 최소선은 공개 API 하나를 정해 '입력 검사 → 저장 → 심사 → 결과 알림' 흐름과 실패 경우를 문서로 쓸 수 있는 것입니다.{추론}",
+      "flows": [
+        {
+          "caption": "게임 안 아바타 만들기 흐름(공식 문서 기준)",
+          "steps": ["기본 몸 불러오기 · MeshPart 15개", "편집 준비 · EditableImage·EditableMesh·WrapDeformer", "플레이어 편집 · 그리기·늘리기", "검사 · 삼각형·크기·케이지 규칙", "구매·저장 창 · PromptCreateAvatarAsync", "심사 · 결과 이벤트", "인벤토리 · 다른 게임에서도 착용"],
+          "mine_from": 1
+        }
+      ],
+      "refs": [9, 10, 11, 13],
+      "study": ["rbx-iec-docs", "rbx-body-spec"]
+    },
+    {
+      "section": "task",
+      "quote": "Enhance avatar fidelity and uniqueness on Roblox",
+      "short": "아바타를 더 정교하게(얼굴·머리카락·옷 표현), 더 나만의 것으로 만드는 일.",
+      "why": "회사는 사실적인 아바타로 갈수록 사용자의 기대가 높아져 '어색한 계곡(uncanny valley)'에 빠지기 쉽다고 말하고, 정교함과 재미 사이의 균형을 과제로 꼽았습니다.[2] 동시에 '나를 닮은 아바타'(셀카로 만들기)와 '무한한 스타일'을 둘 다 원합니다.[2][11]",
+      "actually": {
+        "intro": "정교함·개성을 위해 회사가 내놓은 것들입니다.",
+        "items": [
+          "**머리카락** — 시뮬레이션한 길잡이 머리카락 몇 가닥으로 두피의 10만~15만 가닥을 보간해 그리는 실시간 기법(SIGGRAPH 2024). 2023년에 사용자가 산 머리 모양은 1억 3,900만 개가 넘습니다.[6]",
+          "**옷·몸 물리** — 탄성 시뮬레이션을 안정시키는 연구(Stabler Neo-Hookean, Vertex Block Descent)를 같은 해 발표했습니다.[6]",
+          "**얼굴** — 얼굴 추적 모델을 빠른 근사(BaseNet)와 다듬기(HiFiNet) 둘로 나눠 느린 기기에서는 앞쪽만 돌립니다.[5]",
+          "**닮은 아바타** — 셀카에서 뼈대·얼굴 표정까지 붙은 사실적 아바타를 만드는 API(알파, 머리·몸만, 옷 없음).[11]"
+        ]
+      },
+      "how_far": "정교함을 올릴 때마다 **가장 약한 기기에서도 도는가**가 같이 따라옵니다 — 회사는 사실적인 아바타를 중·저가 기기에서도 돌리는 것을 여전히 큰 숙제로 꼽았습니다.[2] {추론} 기능마다 '고급 기기에서는 이렇게, 저가 기기에서는 이렇게'를 같이 설계하는 것이 수석의 몫입니다.{추론}",
+      "refs": [2, 5, 6, 11],
+      "study": ["rbx-siggraph24", "rtr4", "ten-minute-physics"]
+    },
+    {
+      "section": "task",
+      "quote": "Use the Roblox game engine to build excellent vertical applications for multiple platforms (mobile, tablet, PC, and console)",
+      "short": "아바타 편집기 같은 앱을 Roblox 엔진으로 만들어 폰·태블릿·PC·콘솔에 내는 일.",
+      "why": "Roblox 는 같은 빌드를 모든 기기에 내는 것을 원칙으로 삼고[20], 2023년부터 플레이스테이션에도 나왔습니다.[19] 아바타 편집기 같은 화면도 엔진 위에서 만들고, 게임 개발자에게도 같은 도구(AvatarEditorService — 옷 검색·의상 저장·아바타 저장 창)를 엽니다.[14]",
+      "actually": {
+        "items": [
+          "'세로(vertical) 앱'은 한 가지 목적의 완성된 화면을 뜻합니다 — 여기서는 아바타 꾸미기·의상 고르기·만들기 화면.{추론}",
+          "같은 편집 화면이 터치(폰)·마우스(PC)·게임패드(콘솔) 입력을 모두 받아야 합니다.[1][19]",
+          "게임 개발자용 `AvatarEditorService` 는 카탈로그 검색, 의상 만들기·고치기·지우기, 아바타 저장 창을 줍니다 — 회사가 만든 기능을 개발자도 쓰게 여는 구조입니다.[14]",
+          "아바타의 모습은 `HumanoidDescription` 한 개(키·너비·머리 크기 비율, 액세서리, 부위별 색, 감정 표현)에 담겨 오갑니다.[15]"
+        ]
+      },
+      "how_far": "{추론} 화면 하나를 예쁘게 만드는 것보다, 그 화면이 쓰는 데이터(HumanoidDescription)와 API 가 기기·입력 방식과 무관하게 같게 돌도록 경계를 정하는 것이 수석의 일입니다.{추론}",
+      "refs": [1, 14, 15, 19, 20],
+      "study": ["rbx-avatar-editor-docs", "rbx-ep26"]
+    },
+    {
+      "section": "task",
+      "quote": "Refactor and improve our existing codebase, and establish architectural standards for system reliability, performance, and test coverage",
+      "short": "오래된 아바타 코드를 고쳐 쓰고, 안정성·성능·테스트 기준을 팀에 세우는 일.",
+      "why": "회사는 지금 아바타 움직임 코드(Humanoid·애니메이션 스크립트)가 오래된 방식이라 개발자가 복잡한 상태 기계를 Lua 로 처음부터 다시 짜야 했다고 말했습니다.[3] 새 체계는 옛 API 의 **상위 집합**으로 만들어, 기본 아바타만 쓰는 게임은 '스위치만 켜면' 넘어가게 했습니다.[3]",
+      "actually": {
+        "intro": "회사가 말한 '옛것을 깨지 않고 바꾸기'의 실제 모습입니다.",
+        "items": [
+          "**호환층** — R6 게임에서 R15 아바타가 돌게 하는 흉내 층(R6→R15 어댑터)을 먼저 냈습니다.[4]",
+          "**상위 집합 API** — 새 움직임 체계는 옛 API 를 다 품고 더하는 꼴이라, 옛 게임을 얼마나 깊게 엮었느냐에 따라 할 일이 달라집니다.[3]",
+          "**동시 실행 상태** — 옛 체계는 상태 기계 하나(한 번에 상태 하나)였고, 새 체계는 달리면서 조준하기처럼 여러 능력이 함께 켜질 수 있습니다.[3]",
+          "**디버그 도구** — 어떤 능력이 켜져 있는지 보는 화면, 움직임을 녹화해 되돌려 보며 그래프 상태를 확인하는 도구를 같이 만들었습니다.[3]"
+        ]
+      },
+      "how_far": "테스트 기준은 회사가 공개하지 않았습니다. 보통 큰 코드베이스에서는 빠른 단위 테스트를 많이, 느린 통합 테스트를 적게 두고, 고친 코드에 테스트가 같이 오게 하는 규칙을 둡니다(구글의 공개 책 기준).[28] {추론} 이 자리에서는 '수천만 명이 쓰는 기본 아바타가 안 깨진다'를 무엇으로 증명할지 정하는 것까지가 기대치입니다.{추론}",
+      "refs": [3, 4, 28],
+      "study": ["swe-at-google", "game-prog-patterns"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with numerous teams to help build the world's best user generated gaming platform",
+      "short": "렌더링·물리·네트워크·마켓·안전 팀과 함께 아바타 기능을 끝까지 내는 일.",
+      "why": "아바타는 움직임·옛 코드·물리와 모두 얽혀 회사가 '가장 복잡한 기술 과제 중 하나'라 불렀습니다.[3] 사용자가 만든 옷·몸이 마켓에서 팔리고(심사·검사 포함)[8][9], 얼굴 추적은 개인정보·나이 규칙과도 맞물립니다.[2][11]",
+      "actually": {
+        "items": [
+          "**엔진 팀** — 레슬링처럼 두 아바타가 맞닿으면 서버가 둘을 같이 시뮬레이션해야 해서, 서버 권한(server authority) 작업과 함께 풀고 있다고 말했습니다.[3][18]",
+          "**AI 팀** — 자동 설정은 Avatar 팀과 CoreAI 팀이 같이 발표했습니다.[6]",
+          "**마켓·안전** — 자동 설정 입력은 정책 위반·가림 처리 없는 메시를 거절하고[8], 만든 아바타는 심사를 거칩니다.[10]",
+          "**크리에이터** — 회사 기본 템플릿을 새 체계로 바꿔 새 게임은 자동으로 받게 합니다.[3]"
+        ]
+      },
+      "how_far": "수석은 권한 없이 여러 팀의 일정·경계를 맞추는 사람입니다.[31] {추론} 최소선은 '아바타 기능 하나가 출시되려면 어느 팀의 무엇이 필요한가'를 한 장으로 그릴 수 있는 것입니다.{추론}",
+      "refs": [2, 3, 6, 8, 9, 10, 11, 18, 31],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Implement systems in a combination of C++ and Lua",
+      "short": "엔진 쪽은 C++, 기능 쪽과 개발자에게 여는 부분은 Lua(Luau)로 짜는 일.",
+      "why": "새 움직임 체계에서 능력(달리기·웅크리기·잡기 등)은 엔진 코드 안에 숨기지 않고 Lua 로 열어, 개발자가 어떻게 만들었는지 보고 자기 능력을 더하게 했습니다.[3] C++ 객체를 Lua 로 내보내는 비용은 회사가 직접 줄여 온 부분입니다.[17]",
+      "actually": {
+        "items": [
+          "C++ — 메시 변형(케이지)·애니메이션 섞기·물리처럼 프레임마다 많이 도는 계산.{추론}",
+          "Lua — 능력 관리자(ability manager)·기본 템플릿·편집기 화면처럼 개발자가 읽고 바꿀 수 있어야 하는 것.[3]",
+          "경계 비용 — C++ 객체를 Lua 에 노출할 때 메서드 호출이 두 번 들어가던 것을 한 번(`__namecall`)으로 줄여 `IsA` 100만 번이 0.785초 → 0.492초가 됐습니다.[17]"
+        ]
+      },
+      "how_far": "C++ 은 '이 팀' 수준(메모리·스레드·성능을 책임지는 엔진 코드), Lua 는 '실무' 수준(개발자에게 여는 API 를 설계하고 쓸 수 있는 정도)입니다.{추론} 무엇을 어느 쪽에 둘지 고르는 기준을 말할 수 있어야 합니다.[3][17]",
+      "level": "이 팀",
+      "refs": [3, 17],
+      "study": ["effective-modern-cpp", "luau-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of professional experience working on a consumer-facing game engine and/or game application",
+      "short": "일반 사용자가 쓰는 게임 엔진이나 게임을 8년 이상 만들어 본 경력.",
+      "why": "수천만 명이 매일 쓰는 아바타라서[4] 실험이 아닌 출시·운영 경험이 필요합니다. 공고 본문은 게임·영화 개발 경험이 이 팀에 특히 잘 옮겨진다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "'소비자용'은 내부 도구가 아니라 일반 이용자가 쓰는 제품이란 뜻입니다.{추론}",
+          "엔진 쪽(엔진 회사·자체 엔진 팀)이든, 게임 쪽(출시한 게임 클라이언트)이든 둘 다 인정합니다.[1]"
+        ]
+      },
+      "how_far": "8년은 문턱이고, 수석 자리라 그중 몇 년은 여러 사람이 쓰는 시스템의 설계를 이끈 경험이어야 설득력이 있습니다.{추론}",
+      "refs": [1, 4],
+      "study": ["game-engine-arch"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficiency with C++, 3D math, data structures, algorithms, and networking",
+      "short": "C++ 와 3D 수학(벡터·행렬·회전), 자료구조·알고리즘, 네트워크를 잘 다루는 실력.",
+      "why": "아바타 일은 뼈대 회전·메시 변형(3D 수학), 수만 개 옷 조합 처리(자료구조), 여러 기기 사이 동기화(네트워크)가 다 들어갑니다.[3][12] 회사는 아바타끼리 맞닿는 장면을 위해 서버 쪽 시뮬레이션과 예측·보정을 같이 풀고 있다고 말했습니다.[3][18]",
+      "actually": {
+        "items": [
+          "**3D 수학** — 관절 회전은 쿼터니언으로 섞습니다. 그냥 숫자를 섞으면 회전이 아니게 됩니다(아래 예).",
+          "**자료구조** — 옷 케이지 점은 위치가 아니라 **UV 좌표로** 짝을 짓습니다. 모양이 달라도 UV 배치가 같으면 맞물립니다.[12]",
+          "**네트워크** — 얼굴 추적은 영상이 아니라 FACS 곡선 값만 보냅니다.[2] 몸 움직임은 예측하고 틀리면 티 나지 않게 고칩니다.[3][29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "관절 회전을 섞을 때 그냥 평균 내면 안 되는 이유",
+          "body": "0°와 170° 회전 사이를 구면 보간(slerp)하면 각도가 고르게 나뉘지만, 쿼터니언 숫자를 그냥 섞으면 길이가 1에서 벗어나 회전이 아닌 값이 됩니다.",
+          "lang": "python",
+          "code": "import math\ndef slerp(q0, q1, t):\n    dot = sum(a*b for a, b in zip(q0, q1))\n    if dot < 0:\n        q1 = tuple(-x for x in q1); dot = -dot\n    th = math.acos(min(1.0, dot))\n    if th < 1e-6:\n        return q0\n    s0 = math.sin((1-t)*th) / math.sin(th); s1 = math.sin(t*th) / math.sin(th)\n    return tuple(s0*a + s1*b for a, b in zip(q0, q1))\ndef yaw(deg):  # y 축 회전 쿼터니언 (w, x, y, z)\n    r = math.radians(deg) / 2\n    return (math.cos(r), 0.0, math.sin(r), 0.0)\nq0, q1 = yaw(0), yaw(170)\nfor t in (0.25, 0.5, 0.75):\n    q = slerp(q0, q1, t)\n    ang = 2*math.degrees(math.atan2(q[2], q[0]))\n    lin = tuple((1-t)*a + t*b for a, b in zip(q0, q1))\n    n = math.sqrt(sum(x*x for x in lin))\n    print(f\"t={t}: slerp {ang:6.1f}°  |  그냥 섞기 길이 {n:.3f} (1이어야 회전)\")",
+          "output": "t=0.25: slerp   42.5°  |  그냥 섞기 길이 0.811 (1이어야 회전)\nt=0.5: slerp   85.0°  |  그냥 섞기 길이 0.737 (1이어야 회전)\nt=0.75: slerp  127.5°  |  그냥 섞기 길이 0.811 (1이어야 회전)"
+        },
+        {
+          "title": "얼굴 움직임을 영상 대신 숫자로 보내면 얼마나 가벼운가",
+          "body": "회사는 얼굴 추적에서 영상이 아니라 FACS 동작 약 50개의 곡선만 보낸다고 했습니다.[2][5] 한 값을 몇 비트로, 초당 몇 번 보내느냐에 따라 대역폭을 거칠게 셈한 것입니다(실제 압축 방식은 비공개).",
+          "lang": "python",
+          "code": "facs = 50\nfor hz, bits in ((30, 8), (30, 16), (60, 16)):\n    bps = facs * hz * bits\n    print(f\"FACS {facs}개 × {hz}Hz × {bits}비트 = {bps/8/1024:.1f} KB/s\")",
+          "output": "FACS 50개 × 30Hz × 8비트 = 1.5 KB/s\nFACS 50개 × 30Hz × 16비트 = 2.9 KB/s\nFACS 50개 × 60Hz × 16비트 = 5.9 KB/s"
+        }
+      ],
+      "how_far": "C++·3D 수학은 '이 팀' 수준 — 뼈대·메시 변형 코드를 직접 짜고 성능을 잴 수 있어야 합니다. 네트워크는 '실무' — 무엇을 보내고 무엇을 예측할지 고를 수 있으면 됩니다.{추론}",
+      "level": "이 팀",
+      "refs": [2, 3, 5, 12, 18, 29],
+      "study": ["math-primer", "game-math-ko", "effective-modern-cpp", "gaffer"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience working on character building and customization systems, editors, and content creation tools",
+      "short": "캐릭터 만들기·꾸미기 시스템이나 편집기, 콘텐츠 제작 도구를 만들어 본 경험.",
+      "why": "이 팀의 일이 곧 '누가 만든 몸·옷이든 맞물리게 하는 꾸미기 시스템'과 그 제작 도구입니다.[1][2] 회사는 크리에이터가 겉모양만 만들면 나머지(뼈대·케이지·얼굴)는 플랫폼이 한다는 방향을 밝혔습니다.[2][7]",
+      "actually": {
+        "intro": "Roblox 꾸미기 시스템에서 실제로 맞물리는 규칙들입니다.",
+        "items": [
+          "**겹쳐 입는 옷** — 옷은 안쪽·바깥쪽 케이지 둘, 몸은 바깥쪽 케이지 하나를 갖고, 옷의 안쪽 케이지를 몸(또는 아래 옷)의 바깥쪽 케이지에 맞춰 변형합니다.[12][16]",
+          "**규격** — 몸은 15조각, 피부 가중치는 점당 뼈 4개까지, 겹쳐 입는 옷은 삼각형 4,000개까지, 텍스처는 2048×2048 까지.[13][16]",
+          "**제작 도구** — 자동 설정은 메시 하나를 받아 뼈대·케이지·부위·가중치를 붙이고, 2024-10 판에서 새 모델로 품질·속도·실패율을 개선했습니다.[8]",
+          "**편집기** — 게임 안 편집은 EditableMesh·EditableImage 로 점을 옮기고 그림을 그립니다.[9]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "몸이 바뀌면 옷이 따라가는 원리(2D 단면, 아주 단순화)",
+          "body": "옷의 점을 '가장 가까운 몸 케이지 점 + 거리'로 기억해 두면, 몸이 좌우로 1.6배 넓어졌을 때 옷도 따라 넓어집니다. 실제 Roblox 는 UV 로 케이지 점을 짝짓고 더 매끄럽게 변형합니다[12] — 여기서는 생각만 보입니다.",
+          "lang": "python",
+          "code": "body_cage = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)]\ncloth = [(1.1, 0.0), (0.0, 1.1), (-1.1, 0.0), (0.0, -1.1)]\nbinding = []\nfor cx, cy in cloth:\n    i = min(range(4), key=lambda k: (body_cage[k][0]-cx)**2 + (body_cage[k][1]-cy)**2)\n    binding.append((i, cx - body_cage[i][0], cy - body_cage[i][1]))\nwide = [(1.6, 0.0), (0.0, 1.0), (-1.6, 0.0), (0.0, -1.0)]  # 좌우만 1.6배\nfor (i, dx, dy) in binding:\n    nx, ny = wide[i][0] + dx, wide[i][1] + dy\n    print(f\"케이지점 {i}: 옷 ({nx:+.1f}, {ny:+.1f})\")",
+          "output": "케이지점 0: 옷 (+1.7, +0.0)\n케이지점 1: 옷 (+0.0, +1.1)\n케이지점 2: 옷 (-1.7, +0.0)\n케이지점 3: 옷 (+0.0, -1.1)"
+        }
+      ],
+      "how_far": "{추론} 다른 회사의 캐릭터 커스터마이징(얼굴 슬라이더·옷 갈아입기·장비 끼우기)을 만들어 봤다면 충분히 옮겨지는 경험입니다. 다만 이 회사는 **옷·몸을 회사가 아니라 사용자가 만든다**는 점이 다르니, '모르는 자산이 들어와도 깨지지 않게' 한 경험을 앞세우는 편이 좋습니다.{추론}",
+      "refs": [1, 2, 7, 8, 9, 12, 13, 16],
+      "study": ["rbx-cage-docs", "rbx-body-spec", "rbx-iec-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building online console or mobile game titles",
+      "short": "온라인 콘솔 게임이나 모바일 게임을 출시해 본 경험.",
+      "why": "Roblox 는 폰·태블릿·PC·콘솔에 같은 빌드를 내고[20] 플레이스테이션·엑스박스에도 있습니다.[19] 아바타 기능은 가장 약한 폰에서도 돌아야 하고, 여러 사람이 한 공간에서 서로의 아바타를 봅니다.[2][3]",
+      "actually": {
+        "items": [
+          "**모바일** — 메모리·발열·배터리 예산 안에서 얼굴 추적·옷 변형을 돌리기. 얼굴 모델을 둘로 나눠 느린 기기에서는 앞쪽만 돌리는 것이 그 예입니다.[5]",
+          "**콘솔** — 플랫폼 인증 규칙, 게임패드 입력.{추론}",
+          "**온라인** — 다른 사람의 아바타를 내 화면에 보여 주고, 지연을 예측으로 감추기.[3][29]"
+        ]
+      },
+      "how_far": "{추론} 출시 경험이 핵심입니다 — 한 기기에서 동작하는 데모가 아니라, 여러 기기에서 성능·메모리 기준을 넘어 출시까지 가 본 경험을 숫자(기기, ms, MB)로 말할 수 있으면 됩니다.{추론}",
+      "refs": [2, 3, 5, 19, 20, 29],
+      "study": ["gaffer", "rbx-ep26"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with game or film character systems such as animation, rigid-body or cloth/hair physics, or shading",
+      "short": "게임·영화의 캐릭터 기술(애니메이션, 강체·옷·머리카락 물리, 셰이딩) 중 하나 이상의 경험.",
+      "why": "공고 본문은 이 팀이 애니메이션·옷·머리카락·셰이딩을 다룬다고 적었습니다.[1] 회사의 움직임 담당 시니어 디렉터는 Pixar 에서 캐릭터 일을 했던 사람이고, 영화는 카메라가 정해져 있어 속일 수 있지만 게임은 모든 각도에서 맞아야 한다는 차이를 짚었습니다.[3]",
+      "actually": {
+        "intro": "넷 중 무엇을 해 봤든 이 팀에서 쓰이는 자리입니다.",
+        "items": [
+          "**애니메이션** — 속도·방향 같은 값으로 여러 클립을 섞는 블렌드 스페이스, 실행 중에 다른 몸으로 옮겨 붙이기(retarget), 그래프로 짜는 애니메이션.[3]",
+          "**강체 물리** — 컵 잡기처럼 물체를 알아보고 손 위치를 정하기, 공중그네처럼 몸과 물체의 물리가 대등한 동작.[3]",
+          "**옷·머리카락 물리** — 길잡이 머리카락 시뮬레이션 + 보간, 안정적인 탄성 시뮬레이션.[6][30]",
+          "**셰이딩** — 아바타가 다른 게임으로 옮겨 가도 조명에 맞게 다시 비춰져야 해서, 빛이 구워진 2D 생성 이미지 방식은 그대로 못 쓴다고 했습니다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "블렌드 스페이스 — 속도로 걷기·조깅·달리기 섞기(1차원)",
+          "body": "회사가 보인 새 움직임 체계는 클립을 차례로 틀지 않고 값(속도·방향 차이)에 따라 여러 클립을 섞습니다.[3] 클립별 기준 속도는 가상의 값입니다.",
+          "lang": "python",
+          "code": "clips = {\"걷기\": 4.0, \"조깅\": 8.0, \"달리기\": 14.0}  # 클립 기준 속도(가상)\ndef weights(speed):\n    names = list(clips); sp = list(clips.values())\n    if speed <= sp[0]:\n        return {names[0]: 1.0}\n    if speed >= sp[-1]:\n        return {names[-1]: 1.0}\n    for a in range(len(sp) - 1):\n        if sp[a] <= speed <= sp[a+1]:\n            t = (speed - sp[a]) / (sp[a+1] - sp[a])\n            return {names[a]: round(1 - t, 2), names[a+1]: round(t, 2)}\nfor s in (3, 6, 11, 16):\n    print(f\"속도 {s:>2} →\", weights(s))",
+          "output": "속도  3 → {'걷기': 1.0}\n속도  6 → {'걷기': 0.5, '조깅': 0.5}\n속도 11 → {'조깅': 0.5, '달리기': 0.5}\n속도 16 → {'달리기': 1.0}"
+        }
+      ],
+      "how_far": "넷 다가 아니라 **하나를 깊게** 해 본 경험을 묻는 줄입니다('such as').[1] {추론} 그 하나를 '어떤 몸·옷이 와도 돈다'로 일반화해 본 적이 있다면 가장 잘 맞습니다.{추론}",
+      "refs": [1, 2, 3, 6, 30],
+      "study": ["rbx-ep34", "ten-minute-physics", "rbx-siggraph24", "rtr4"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+      "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있으며 정규직은 주식 보상과 복지를 따로 받는다고 적었습니다.[1][21] 캘리포니아는 공고에 급여 범위를 적게 합니다.[25] 위 '연봉' 칸에 정리했습니다.",
+      "refs": [1, 21, 25],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "게임이나 영화에서 캐릭터 꾸미기·애니메이션·옷/머리카락 물리 중 하나를 출시까지 맡아 본 사람[1][3]",
+      "모르는 사람이 만든 자산(모드·사용자 콘텐츠)이 들어와도 깨지지 않는 시스템을 설계해 본 사람[2][12]",
+      "옛 API 를 살려 둔 채 새 체계로 옮기는 큰 리팩터링을 이끈 사람[3][4]",
+      "C++ 엔진 코드와 스크립트 API 의 경계를 정해 본 사람[3][17]"
+    ],
+    "hard": [
+      "게임 엔진·게임 경력 8년 이상의 수석 자리 — 웹·서버 경력만으로는 문이 좁다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "한 게임용 캐릭터만 다뤄 봤다면 '어떤 몸·어떤 옷·어떤 움직임이든 서로 맞아야 한다'는 조건이 낯설 수 있다[3]"
+    ]
+  },
+  "interview": [
+    { "q": "사용자가 만든 옷이 다른 사용자가 만든 몸에 맞게 하려면 무엇을 표준으로 정하겠어요?", "a": "케이지·UV 짝짓기·삼각형/가중치 규격 — 회사가 실제로 택한 길.[12][13]" },
+    { "q": "R6 게임에 손가락 있는 몸이 들어오면 무엇이 깨지고, 어떻게 막겠어요?", "a": "호환층·상위 집합 API·실행 중 리타깃팅.[3][4]" },
+    { "q": "게임 안에서 플레이어가 몸을 만드는 API 를 설계한다면, 어디까지 클라이언트에서 하고 어디부터 서버에서 하겠어요?", "a": "편집은 클라이언트, 자동 설정·검사·저장은 서버, 심사 결과는 이벤트.[9][10]" },
+    { "q": "얼굴 추적을 저가 폰에서도 돌리려면?", "a": "모델 나누기(빠른 근사 + 다듬기), 곡선 값만 보내기.[5]" },
+    { "q": "달리면서 조준하기를 상태 기계 하나로 만들면 무엇이 문제인가요?", "a": "상태 조합 폭발 — 동시에 켜지는 능력으로 나누기.[3]" },
+    { "q": "두 아바타가 맞잡았을 때 네트워크에서 무엇이 어렵나요?", "a": "누가 시뮬레이션을 갖나, 서버로 넘겼다 돌려주기, 예측과 부드러운 보정.[3][18]" }
+  ],
+  "sources": [
+    { "n": 1, "title": "Roblox Careers · Principal Software Engineer - Avatar Personalization", "url": "https://careers.roblox.com/jobs/8211933", "kind": "posting", "date": "2026-12-01 수집", "note": "업무 7줄·요건 5줄·팀 소개(애니메이션·옷·머리카락·셰이딩, 게임·영화 경험)·기본급 범위·출근 방식·비자 안내" },
+    { "n": 2, "title": "Roblox Tech Talks EP20: The Evolution of Roblox Avatars", "url": "https://www.youtube.com/watch?v=Uq0UlIw8B8M", "kind": "company", "date": "2023-12-13", "note": "자막 전체 읽음 · CEO 와 아바타·AI 담당자들 · 스타일 무관한 한 스키마, 어떤 옷이든 어떤 몸에든, 메시만 주면 나머지 자동, FACS 약 50개 곡선만 전송, 셀카·프롬프트로 만들기, 재조명 문제, 중·저가 기기" },
+    { "n": 3, "title": "Roblox Tech Talks EP34: Avatar Movement", "url": "https://www.youtube.com/watch?v=w374VDNnido", "kind": "company", "date": "2026-06-05", "note": "자막 전체 읽음 · 시니어 엔지니어링 디렉터 Oren Jacob(전 Pixar)·아바타 움직임 매니저 Vincent Petrella ·R6/R15/손가락 있는 몸, 적응형 애니메이션(실행 중 리타깃팅), 애니메이션 그래프·블렌드 스페이스, 능력 관리자(Lua 로 공개), 옛 API 의 상위 집합, 디버그 도구, 서버 권한과 맞잡기" },
+    { "n": 4, "title": "How Roblox Avatar Tech Is Evolving", "url": "https://about.roblox.com/newsroom/2023/10/how-roblox-avatar-tech-is-evolving", "kind": "company", "date": "2023-10-17", "note": "CTO Daniel Sturman · R6·R15 두 갈래를 하나로, R6→R15 어댑터, 몸·머리 종류 확대, 일일 이용자 6,500만 명 이상" },
+    { "n": 5, "title": "Inside the Tech – Solving for Avatar Facial Expressions", "url": "https://about.roblox.com/newsroom/2023/12/inside-tech-solving-avatar-facial-expressions", "kind": "company", "date": "2023-12-29", "note": "엔지니어링 매니저 Ian Sachs 인터뷰 · FACS 약 50개, 합성 학습 데이터, BaseNet·HiFiNet 분리" },
+    { "n": 6, "title": "Roblox 3D and 4D Breakthroughs at SIGGRAPH 2024", "url": "https://about.roblox.com/newsroom/2024/07/roblox-3d-and-4d-breakthroughs-at-siggraph-2024", "kind": "company", "date": "2024-07-26", "note": "수석 과학자 Morgan McGuire · 몸·얼굴 자동 설정(Avatar·CoreAI 팀, 일주일 → 몇 분), 머리카락 보간(10만~15만 가닥, 2023년 머리 모양 1억 3,900만 개 판매), Stabler Neo-Hookean·Vertex Block Descent" },
+    { "n": 7, "title": "Roblox Introduces AI-Powered Avatar and Texturing Technologies", "url": "https://about.roblox.com/newsroom/2024/03/roblox-introduces-ai-powered-avatar-and-texturing-technologies-to-accelerate-3d-creation", "kind": "company", "date": "2024-03-18", "note": "GDC 발표 · Avatar Auto Setup 알파(뼈대·케이지·부위·가중치 한 번에, 며칠 → 몇 분)" },
+    { "n": 8, "title": "DevForum · Avatar Auto Setup [Beta Release]", "url": "https://devforum.roblox.com/t/avatar-auto-setup-beta-release/2960683", "kind": "company", "date": "2024-05-07 · 2024-10-02 갱신", "note": "메시 하나 입력, 결과물 결함 가능, Roblox 가 만든 아바타로 학습, 정책 위반 메시 거절, 10월 새 모델" },
+    { "n": 9, "title": "Roblox Creator Docs · Avatar in-experience creation", "url": "https://create.roblox.com/docs/avatar/in-experience-creation", "kind": "company", "note": "MeshPart 15개·자산 6개, EditableImage·EditableMesh·WrapDeformer, PromptCreateAvatarAsync, 생성 토큰, 재판매·거래 불가" },
+    { "n": 10, "title": "Roblox Creator Docs · AvatarCreationService", "url": "https://create.roblox.com/docs/reference/engine/classes/AvatarCreationService", "kind": "company", "note": "만들기·생성·자동 설정·검사 메서드 목록, 심사 이벤트, 자동 설정 예제는 서버에서 호출" },
+    { "n": 11, "title": "DevForum · Early Preview: Alpha Release of Photo-to-Avatar APIs", "url": "https://devforum.roblox.com/t/early-preview-alpha-release-of-photo-to-avatar-apis/3931624", "kind": "company", "date": "2025-09-12 · 2025-09-25 갱신", "note": "셀카 → 뼈대·FACS 붙은 사실적 아바타, iOS·안드로이드, 13세 이상·동의, 머리·몸만, 개발자 쪽 70%" },
+    { "n": 12, "title": "Roblox Creator Docs · Cage meshes", "url": "https://create.roblox.com/docs/art/modeling/cage-meshes", "kind": "company", "note": "케이지 정의, WrapTarget·WrapLayer, 안쪽/바깥쪽 케이지, 위치가 아니라 UV 로 점 짝짓기" },
+    { "n": 13, "title": "Roblox Creator Docs · Character body specifications", "url": "https://create.roblox.com/docs/art/characters/specifications", "kind": "company", "note": "15조각 → 자산 6개, 삼각형 머리 4,000·몸통 1,750·팔다리 각 1,248(합 10,742), 텍스처 2048, 점당 뼈 4개" },
+    { "n": 14, "title": "Roblox Creator Docs · AvatarEditorService", "url": "https://create.roblox.com/docs/reference/engine/classes/AvatarEditorService", "kind": "company", "note": "PromptSaveAvatar·의상 만들기/고치기/지우기·카탈로그 검색·인벤토리 읽기" },
+    { "n": 15, "title": "Roblox Creator Docs · HumanoidDescription", "url": "https://create.roblox.com/docs/reference/engine/classes/HumanoidDescription", "kind": "company", "note": "몸 크기 비율 6가지, 액세서리 칸, 부위별 색, 감정 표현" },
+    { "n": 16, "title": "Roblox Creator Docs · Layered accessories specifications", "url": "https://create.roblox.com/docs/avatar/layered-accessories/specifications", "kind": "company", "note": "안쪽·바깥쪽 케이지 이름 규칙, 삼각형 4,000개, 점당 뼈 4개, 텍스처 2048" },
+    { "n": 17, "title": "Optimizing the Lua/C++ Interoperability", "url": "https://about.roblox.com/newsroom/2017/05/optimizing-lua-c-interoperability", "kind": "company", "date": "2017-05-23", "note": "C++ 객체를 Lua 에 노출하는 비용, __namecall 로 한 번에, IsA 100만 번 0.785s → 0.492s" },
+    { "n": 18, "title": "DevForum · Server Authority Studio Beta – Insights from Engineers 외", "url": "https://devforum.roblox.com/t/server-authority-studio-beta-insights-from-engineers/4139321", "kind": "company", "date": "2025-12-09", "note": "서버 권한 베타(같은 회사 다른 풀이에서 확인한 출처) — 되감기·재시뮬레이션, 물리·네트워킹과 연결" },
+    { "n": 19, "title": "DevForum · Roblox available now on PlayStation", "url": "https://devforum.roblox.com/t/roblox-available-now-on-playstation/2641044", "kind": "company", "date": "2023-10-10", "note": "PS4·PS5, 엑스박스 앱 갱신" },
+    { "n": 20, "title": "Roblox Tech Talks EP26: The Roblox Engine", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "kind": "company", "date": "2025-05", "note": "같은 회사 다른 풀이에서 자막 전체 읽음 · 같은 빌드로 모든 기기, 2GB 램 안드로이드, 아바타 통합" },
+    { "n": 21, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "date": "2026-12 확인", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준" },
+    { "n": 22, "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04", "note": "보상·복지 부사장 — 분기 주식, 복지" },
+    { "n": 23, "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "reference", "date": "2026-02", "note": "표지의 본사 주소" },
+    { "n": 24, "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm", "kind": "reference", "date": "2026-04", "note": "2025년 직원 총보상 중간값 $394,921" },
+    { "n": 25, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "공고 급여 범위 표기 의무(2023~)" },
+    { "n": 26, "title": "Roblox Careers · Principal Engineer - ML Platform", "url": "https://careers.roblox.com/jobs/7872401", "kind": "posting", "date": "2026-05-05 게시", "note": "같은 회사 수석 자리 · 기본급 $295,250~$345,040" },
+    { "n": 27, "title": "Roblox Careers · Principal Software Engineer, GPU Compute", "url": "https://careers.roblox.com/jobs/7978492", "kind": "posting", "date": "2026", "note": "같은 회사 수석 자리 · 기본급 $345,040~$399,420" },
+    { "n": 28, "title": "Winters · Manshreck · Wright · Software Engineering at Google (무료 웹판)", "url": "https://abseil.io/resources/swe-book", "kind": "reference", "note": "큰 코드베이스의 테스트 크기·비율, 대규모 변경 — Roblox 자료 아님" },
+    { "n": 29, "title": "Glenn Fiedler · Gaffer On Games — Networked Physics", "url": "https://gafferongames.com/categories/networked-physics/", "kind": "reference", "note": "클라이언트 예측·상태 동기화·보정의 공개 해설 — Roblox 자료 아님" },
+    { "n": 30, "title": "Matthias Müller · Ten Minute Physics", "url": "https://matthias-research.github.io/pages/tenMinutePhysics/", "kind": "reference", "note": "옷·머리카락·연체 시뮬레이션(PBD·XPBD)을 짧은 코드로 — Roblox 자료 아님" },
+    { "n": 31, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "권한 없이 여러 팀의 방향을 정하는 수석 엔지니어의 일 — Roblox 자료 아님" }
+  ],
+  "caveat": "회사 자신의 자료(Tech Talks 두 편의 자막 전체, CTO 글, Inside the Tech, SIGGRAPH 요약, 공식 문서)가 많아 업무 줄은 거의 회사 근거로 썼습니다. 다만 'Avatar Personalization' 팀 이름으로 낸 발표는 못 찾아, 아바타 조직 전체의 발표를 이 팀 일로 읽었습니다. 사진→아바타 API 는 2025-09 알파 기준이라 지금은 달라졌을 수 있습니다.[11] 테스트 기준·네트워크 방식·면접 방식은 회사가 공개하지 않아 다른 곳의 공개 자료나 {추론} 으로 표시했습니다. 코드 예시는 직접 돌린 출력이고, 케이지 예시는 원리만 보이려고 크게 단순화했습니다.",
+  "resources": [
+    { "id": "rbx-ep20", "title": "Roblox Tech Talks EP20: The Evolution of Roblox Avatars", "by": "Roblox · 약 44분 · 2023", "kind": "video", "lang": "en", "free": true, "level": "입문", "url": "https://www.youtube.com/watch?v=Uq0UlIw8B8M", "why": "회사가 말하는 아바타의 방향(한 스키마·어떤 옷이든 어떤 몸에든·자동 설정·얼굴 추적). 업무 1·3줄의 맥락을 회사 말로 먼저 잡는다." },
+    { "id": "rbx-ep34", "title": "Roblox Tech Talks EP34: Avatar Movement", "by": "Roblox · 약 46분 · 2026", "kind": "video", "lang": "en", "free": true, "level": "실무", "url": "https://www.youtube.com/watch?v=w374VDNnido", "why": "지금 아바타 조직이 하는 가장 큰 일 — 적응형 애니메이션·능력 관리자·옛 API 호환. 업무 1·5·7줄과 요건 '캐릭터 시스템' 줄." },
+    { "id": "rbx-siggraph24", "title": "Roblox 3D and 4D Breakthroughs at SIGGRAPH 2024", "by": "Morgan McGuire · Roblox · 2024", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://about.roblox.com/newsroom/2024/07/roblox-3d-and-4d-breakthroughs-at-siggraph-2024", "why": "자동 설정·머리카락 보간·안정적인 탄성 시뮬레이션 논문 목록. 업무 '정교함' 줄과 요건 '옷·머리카락 물리' 줄의 회사 사례." },
+    { "id": "rbx-iec-docs", "title": "Avatar in-experience creation", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://create.roblox.com/docs/avatar/in-experience-creation", "why": "이 팀이 만드는 API 의 실제 모습. 업무 2줄 — 직접 따라 해 보며 API 를 쓰는 쪽에서 불편한 점을 적어 본다." },
+    { "id": "rbx-cage-docs", "title": "Cage meshes", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://create.roblox.com/docs/art/modeling/cage-meshes", "why": "옷이 몸에 맞는 원리(안쪽·바깥쪽 케이지, UV 짝짓기). 요건 '꾸미기 시스템' 줄의 핵심." },
+    { "id": "rbx-body-spec", "title": "Character body specifications", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://create.roblox.com/docs/art/characters/specifications", "why": "몸 15조각·삼각형 예산·가중치 규칙. 사용자가 만든 몸을 무엇으로 검사하나를 안다." },
+    { "id": "rbx-avatar-editor-docs", "title": "AvatarEditorService", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://create.roblox.com/docs/reference/engine/classes/AvatarEditorService", "why": "게임 안 아바타 편집기에 회사가 여는 API. 업무 4줄 — 편집 화면이 쓰는 데이터와 저장 흐름." },
+    { "id": "rbx-ep26", "title": "Roblox Tech Talks EP26: The Roblox Engine", "by": "Roblox · 약 39분 · 2025", "kind": "video", "lang": "en", "free": true, "level": "입문", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "why": "같은 빌드로 모든 기기, 저가 폰 예산. 업무 4줄·요건 '모바일·콘솔' 줄의 맥락." },
+    { "id": "luau-docs", "title": "Luau", "by": "Roblox · luau.org", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://luau.org/", "why": "Roblox 의 Lua 방언. 업무 7줄 — 개발자에게 여는 쪽 코드를 읽고 쓰기." },
+    { "id": "math-primer", "title": "3D Math Primer for Graphics and Game Development (무료 웹판)", "by": "Fletcher Dunn · Ian Parberry", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://gamemath.com/book/", "why": "벡터·행렬·쿼터니언을 처음부터. 요건 '3D 수학' 줄." },
+    { "id": "game-math-ko", "title": "이득우의 게임 수학", "by": "이득우", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EB%93%9D%EC%9A%B0%EC%9D%98%20%EA%B2%8C%EC%9E%84%20%EC%88%98%ED%95%99", "why": "소프트웨어 렌더러를 직접 만들며 3D 수학·회전을 한국어로. 요건 '3D 수학' 줄." },
+    { "id": "game-engine-arch", "title": "Game Engine Architecture", "by": "Jason Gregory · CRC Press", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.gameenginebook.com/", "why": "엔진 전체 지도 — 특히 애니메이션 시스템(뼈대·블렌드·리타깃) 장. 요건 '게임 엔진 경력'·'캐릭터 시스템' 줄." },
+    { "id": "game-prog-patterns", "title": "Game Programming Patterns (무료 웹판)", "by": "Robert Nystrom", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://gameprogrammingpatterns.com/", "why": "상태 패턴·컴포넌트 — 상태 기계 하나가 왜 막히는지(업무 5줄)를 코드 구조로 이해한다." },
+    { "id": "effective-modern-cpp", "title": "이펙티브 모던 C++", "by": "스콧 마이어스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B", "why": "현대 C++ 의 이동·소유권·동시성. 요건 'C++' 줄을 엔진 코드 리뷰에서 쓸 말로." },
+    { "id": "ten-minute-physics", "title": "Ten Minute Physics", "by": "Matthias Müller", "kind": "video", "lang": "en", "free": true, "level": "실무", "url": "https://matthias-research.github.io/pages/tenMinutePhysics/", "why": "옷·머리카락·연체를 짧은 코드로 직접 시뮬레이션. 요건 '옷·머리카락 물리' 줄." },
+    { "id": "rtr4", "title": "Real-Time Rendering, 4th Edition", "by": "Tomas Akenine-Möller 외 · CRC Press · 2018", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.realtimerendering.com/", "why": "피부·머리카락 셰이딩, 스키닝 변형 장. 요건 '셰이딩' 줄." },
+    { "id": "gaffer", "title": "Gaffer On Games — Networked Physics", "by": "Glenn Fiedler", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://gafferongames.com/categories/networked-physics/", "why": "예측·상태 동기화·보정의 기초. 요건 '네트워크'·'온라인 게임' 줄." },
+    { "id": "swe-at-google", "title": "Software Engineering at Google (무료 웹판)", "by": "Titus Winters · Tom Manshreck · Hyrum Wright · O'Reilly", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://abseil.io/resources/swe-book", "why": "큰 코드베이스의 테스트·대규모 변경 원칙. 업무 5줄 '테스트 기준 세우기'." },
+    { "id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "업무 6줄 — 권한 없이 여러 팀과 경계를 정하고 한 기능을 끝까지 끄는 수석의 일." }
+  ],
+  "study_path": [
+    {
+      "title": "회사가 이미 한 말 읽기",
+      "time": "1주",
+      "goal": "Roblox 아바타 시스템의 원칙(한 스키마·어떤 옷이든 어떤 몸에든·옛것 깨지 않기)을 남에게 설명할 수 있다.",
+      "resources": ["rbx-ep20", "rbx-ep34", "rbx-siggraph24"],
+      "task": "영상 두 편과 SIGGRAPH 글을 보고 '몸 → 옷 → 얼굴 → 움직임' 네 칸 표를 만들어, 칸마다 회사가 쓴 기술 이름과 '누가 만든 자산이든 맞물리게 하는 규칙'을 한 줄씩 적는다."
+    },
+    {
+      "title": "3D 수학과 뼈대 직접 짜기",
+      "time": "3~4주",
+      "goal": "쿼터니언 회전·블렌드·간단한 리타깃(팔 길이가 다른 몸에 같은 동작 옮기기)을 직접 구현할 수 있다.",
+      "resources": ["math-primer", "game-math-ko", "game-engine-arch"],
+      "task": "관절 3개짜리 가상의 팔 두 개(길이 1:1.5)를 만들어 같은 '손 뻗기' 동작을 slerp 로 재생하고, 끝점이 목표에 닿도록 간단한 IK(2관절 해석해)로 보정한 결과를 그림·숫자로 남긴다."
+    },
+    {
+      "title": "옷 맞추기와 물리",
+      "time": "3~4주",
+      "goal": "케이지 기반 변형과 간단한 옷·머리카락 시뮬레이션을 만들고 비용을 잴 수 있다.",
+      "resources": ["rbx-cage-docs", "ten-minute-physics", "rtr4"],
+      "task": "가상의 몸 케이지와 치마 메시를 만들어, 몸을 키웠을 때 치마가 따라가게(가장 가까운 점 → 가중 평균 순으로 개선) 하고, 같은 치마를 PBD 로 흔들어 프레임당 시간을 점 수별로 표로 남긴다."
+    },
+    {
+      "title": "Roblox 에서 API 쓰는 쪽 되어 보기",
+      "time": "2~3주",
+      "goal": "게임 안 아바타 만들기·편집 API 를 직접 써 보고 불편한 점을 설계 언어로 말할 수 있다.",
+      "resources": ["rbx-iec-docs", "rbx-avatar-editor-docs", "rbx-body-spec", "luau-docs"],
+      "task": "Roblox Studio 에서 기본 몸의 팔 길이·색을 바꾸는 작은 편집 화면을 만들고, 저장 전 부위별 삼각형·크기 검사를 Luau 로 짠 뒤, 'API 를 이렇게 바꾸면 덜 틀리겠다' 세 가지를 적는다."
+    },
+    {
+      "title": "지원서 정리",
+      "time": "1주",
+      "goal": "내 캐릭터 시스템 경험을 '어떤 자산이 와도 깨지지 않게 무엇을 표준으로 정했나'로 말할 수 있다.",
+      "resources": ["staffeng", "swe-at-google"],
+      "task": "앞 단계 결과로 한 쪽짜리 설계 문서를 쓴다 — 옛 API 호환 계획, 기기 단계별 예산, 테스트로 무엇을 지키나, 함께 일할 팀 목록."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      { "label": "공고 표기 기본급(시작 범위)", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026-12", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]" },
+      { "label": "직원 총보상 중간값(회사 전체)", "value": "$394,921", "basis": "공시 · 2025년", "note": "주주총회 위임장 설명서의 직원 총보상 중간값 — 주식 포함, 전 직군·전 지역이라 이 자리의 기본급과 견줄 값이 아니다.[24]" },
+      { "label": "같은 회사 · ML Platform 수석", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026", "peer": true, "note": "같은 '수석' 직함 자리의 기본급 범위 — 이 공고와 같다.[26]" },
+      { "label": "같은 회사 · GPU Compute 수석", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026", "peer": true, "note": "같은 수석 직함이지만 한 단계 높은 범위.[27]" }
+    ],
+    "how": "공고 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고[1][22], 범위가 적힌 것은 캘리포니아 급여 공개 의무 때문입니다.[25] ML Platform 수석과 같은 범위라 같은 직급대로 매겨진 자리로 보입니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강", "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러" },
+      { "name": "재무", "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급" },
+      { "name": "근무", "detail": "1년에 최대 8주 어디서나 근무" },
+      { "name": "수당", "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스" },
+      { "name": "본사", "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한" },
+      { "name": "휴가", "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가" }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(같은 회사 다른 풀이가 2026-12 확인한 내용).[21][22] 지역·고용 형태에 따라 다르다."
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[21]",
+    "note": "주소는 2025 회계연도 10-K 표지[23], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}
