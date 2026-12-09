@@ -1,0 +1,611 @@
+{
+  "id": "coupang-core-member-staff-backend",
+  "company": "쿠팡",
+  "role": "Staff 백엔드 엔지니어 — 회원·인증 플랫폼 (Core Member)",
+  "team": "eCommerce Engineering · Core Member & Infra Platform 팀",
+  "jobs": [
+    "ats-greenhouse:coupang:8127146",
+    "wanted-392902"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "쿠팡의 모든 서비스가 기대는 **회원(Member) 정보·로그인 인증·그 데이터를 내주는 플랫폼**을 맡는 팀에서, 팀의 기술 방향을 정하고 설계·리뷰를 이끄는 **Staff 엔지니어** 자리입니다.[1] 한국에 더해 대만·일본 사업도 같은 플랫폼이 받칩니다.[1]",
+    "env": "Java·Kotlin·Spring 마이크로서비스를 AWS·쿠버네티스 위에서 돌리고, 데이터 쪽은 Cassandra·Kafka·Spark·Airflow 가 공고에 적혀 있습니다.[1] 2025년 말 회원 3천만 명대 정보 유출 뒤 정부가 **인증 체계 전반의 키 관리·접근 통제**를 고치라고 명령한 바로 그 영역입니다.[7]",
+    "oneline": "로그인·회원 정보가 멈추면 쿠팡 전체가 멈추는 자리. **안 죽게(가용성)·안 새게(개인정보)** 두 가지를 동시에 지키는 설계를 5년 넘은 경력으로 이끄는 기술 리더입니다.[1][6][7]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "개발팀의 메인 개발자이자 아키텍트로써 소프트웨어 개발 및 설계에서 최고 품질을 지향하며 팀과 시스템을 발전시켜 나갑니다.",
+      "short": "팀에서 코드도 제일 많이 보고 구조도 정하는 사람 — 회원·인증 시스템의 '설계 책임자' 역할.",
+      "why": "회원·인증은 쿠팡의 모든 서비스가 기반으로 삼는 영역이라고 공고가 밝혔습니다.[1] 2023년 쿠팡 Staff 엔지니어는 회원·주문·인증 세션 도메인을 묶어 핵심 서비스의 가용성을 높이는 프로젝트를 이끌었다고 소개했습니다 — 이 급이 실제로 맡는 범위입니다.[6]",
+      "actually": {
+        "intro": "'메인 개발자이자 아키텍트'가 하는 일을 쿠팡 자료와 일반 관례로 풀면 이렇습니다.",
+        "items": [
+          "**서비스 경계 정하기** — 회원 정보·로그인 세션·약관 동의·탈퇴 처리를 어느 서비스가 갖고 누가 바꿀 수 있나를 정한다 {추론}.",
+          "**설계 문서 쓰기** — 목표·하지 않을 것·대안 비교를 한 문서에 남기고 리뷰를 받는다.[21]",
+          "**핵심 경로 지키기** — 덜 중요한 기능을 핵심 경로(로그인 → 주문)에서 떼어 놓는 것이 쿠팡의 일하는 방식이다.[5]",
+          "**어려운 코드는 직접** — 성능·보안이 걸린 부분(토큰 검증·캐시)을 본보기로 짠다 {추론}."
+        ]
+      },
+      "how_far": "제품 방향은 Product Owner 가 정하고, 이 자리는 **그걸 어떤 구조로 만들지와 품질 기준**을 책임집니다.[2] 관리자(매니저)가 아니라 개인 기여자로서 이끄는 자리라 코드를 놓지 않습니다 {추론}.",
+      "refs": [1, 2, 5, 6, 21],
+      "study": ["staff-eng-ko", "design-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Product Owner, Stakeholder 그리고 Designer와 협업하여 복잡한 비지니스 문제를 해결하기 위한 중요한 프로젝트들을 리드합니다.",
+      "short": "기획·디자인·다른 팀과 같이 '로그인·가입·회원 정보' 쪽 큰 프로젝트를 끌고 가는 일.",
+      "why": "회원 화면(가입·로그인·내 정보)은 고객이 가장 먼저 만나는 흐름이라 기획·디자인과 떨어져 일할 수 없습니다 {추론}. 최근 실제 사례로, 쿠팡은 2025년 10월 대만에 패스키 로그인을 먼저 넣고 2026년 봄 한국에 적용했습니다 — 회원·인증 팀이 기획·보안·앱과 함께 해야 하는 종류의 프로젝트입니다.[9][10]",
+      "actually": {
+        "items": [
+          "**새 로그인 수단 도입** — 패스키(지문·얼굴·PIN 으로 비밀번호 없이 로그인)를 나라별로 순서 있게 여는 일.[9]",
+          "**요건을 기술 언어로** — '탈퇴하면 정보는 언제 지우나' 같은 정책을 보관 기간·삭제 작업으로 옮긴다.[7][12]",
+          "**나라별 차이 맞추기** — 한국·대만·일본의 가입 절차·본인 확인 방식이 달라 공통 부분과 나라별 부분을 나눈다 {추론}.[1]",
+          "**일정과 위험 공유** — 고객 수가 많은 한국은 도입 과정이 더 복잡하다는 쿠팡 CISO 의 말처럼, 큰 시장은 단계적으로 연다.[9]"
+        ]
+      },
+      "how_far": "무엇을 만들지는 PO 와 함께 정하고, 개발자는 **할 수 있는 범위·위험·순서**를 숫자와 문서로 내놓습니다 {추론}.",
+      "refs": [1, 7, 9, 10, 12],
+      "study": ["staff-eng-ko", "tech-lead-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "시스템 디자인 리뷰 및 코드 리뷰를 리드하고, 팀이 표준을 지키고 좋은 품질의 코드를 유지 할 수 있도록 합니다.",
+      "short": "설계·코드 리뷰를 이끌고 팀의 기준(무엇을 통과시키나)을 세우고 지키는 일.",
+      "why": "쿠팡은 최고 수준 엔지니어가 설계 리뷰와 장애 리뷰에 들어가는 것을 일하는 방식으로 소개합니다.[5] 회원·인증 코드는 한 줄 실수가 개인정보 사고가 되므로 리뷰가 마지막 방어선입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**리뷰 기준 정하기** — '이 변경이 코드 건강을 낫게 하나'를 기준으로 통과를 정한다(구글의 공개 기준).[23]",
+          "**보안 체크 항목** — 개인정보를 로그에 찍지 않나, 비밀 키를 코드·설정에 넣지 않나를 리뷰마다 본다.[38]",
+          "**설계 리뷰** — 장애가 나면 어디까지 번지나, 다시 돌릴 수 있나를 배포 전에 묻는다.[29][30]",
+          "**결정 기록** — 리뷰에서 정한 큰 결정을 한 장짜리 ADR 로 남겨 다음 사람이 이유를 알게 한다.[22]"
+        ]
+      },
+      "how_far": "모든 PR 을 혼자 보는 게 아니라 **기준·체크리스트·자동 검사**를 만들어 팀원이 같은 수준으로 리뷰하게 하는 것까지입니다 {추론}.",
+      "refs": [5, 22, 23, 29, 30, 38],
+      "study": ["eng-review", "adr", "owasp-secrets"]
+    },
+    {
+      "section": "task",
+      "quote": "팀이 담당하고 있는 도메인의 문제점들을 발견하고, dive deep하여 이를 직접 해결하거나, 근본적으로 해결 할 수 있는 solution을 제시합니다.",
+      "short": "회원·인증 영역의 구멍을 먼저 찾아 끝까지 파고, 다시 안 생기게 고치는 일.",
+      "why": "2025년 유출 뒤 개인정보보호위원회는 **퇴사자가 서명 키를 평문으로 볼 수 있었고 퇴사 뒤에도 바뀌지 않은 점**, 비정상 대량 조회와 없는 회원의 토큰 접근을 잡지 못한 점을 지적했습니다.[7] 바로 이 도메인의 '근본 원인'이 무엇이었는지를 보여 주는 공개 사례입니다.",
+      "actually": {
+        "intro": "공개된 지적 사항을 '근본 해결'로 바꾸면 보통 이런 일이 됩니다.",
+        "items": [
+          "**키를 사람이 못 보게** — 서명 키를 키 관리 서비스(KMS·HSM)에 두고 서비스만 쓰게 한다. 쿠팡 CISO 도 하드웨어 기반 키 관리 강화를 밝혔다.[11][38]",
+          "**키를 주기적으로 교체** — 토큰 머리에 키 번호(kid)를 넣어 새 키·옛 키를 함께 받아 주다 옛 키를 끊는다.[37]",
+          "**이상 조회 탐지** — 한 계정·한 키로 회원 정보를 짧은 시간에 많이 읽으면 경보를 낸다.[7][12]",
+          "**없는 회원의 토큰 거절** — 탈퇴·존재하지 않는 회원 번호가 든 토큰은 서명이 맞아도 막는다.[7]",
+          "**사후 분석** — 사람 탓이 아니라 무엇을 바꿀지를 남긴다.[15]"
+        ]
+      },
+      "how_far": "보안팀이 정책을 정하면, 이 자리는 **정책이 코드·구조에서 저절로 지켜지게** 만드는 쪽입니다 {추론}.",
+      "refs": [7, 11, 12, 15, 37, 38],
+      "study": ["owasp-secrets", "jwt-bcp", "postmortem"]
+    },
+    {
+      "section": "task",
+      "quote": "담당하는 도메인 시스템을 확장성있고 안정적으로 발전시키기 위한 long-term roadmap을 계획하고 실행합니다.",
+      "short": "회원·인증 시스템이 1~3년 뒤에도 버티도록 큰 계획을 세우고 실제로 해내는 일.",
+      "why": "팀이 한국뿐 아니라 대만·일본 등 글로벌 사업을 받치며 빠른 성장과 확장을 뒷받침해야 한다고 공고가 적었습니다.[1] 쿠팡은 2025년 1월 일본에서 음식 배달(로켓나우)을 시험하기 시작했습니다.[36]",
+      "actually": {
+        "items": [
+          "**나라 붙이기** — 새 나라가 열릴 때마다 회원 저장소를 나눌지, 한 플랫폼에 칸만 늘릴지 정한다.[29]",
+          "**옛 구조 걷어내기** — 오래된 세션·토큰 방식을 새 방식으로 바꾸는 순서를 짠다 {추론}.",
+          "**목표 숫자** — 로그인 성공률·지연·가용성 목표(SLO)를 정하고 분기마다 본다.[14]",
+          "**보안 과제 묶기** — 키 관리·패스키·접근 통제 같은 시정 과제를 로드맵에 넣는다.[7][9]"
+        ]
+      },
+      "how_far": "계획서만이 아니라 **실행**까지가 공고의 문장입니다 — 분기별 마일스톤과 진행 상황을 이해관계자에게 보고하는 수준 {추론}.",
+      "refs": [1, 7, 9, 14, 29, 36],
+      "study": ["staff-eng-ko", "sre-book", "cell-arch"]
+    },
+    {
+      "section": "task",
+      "quote": "조직 내 다른 팀들과 협업하여 팀의 미션 수행에 필수적인 프로젝트에 대해 이해관계자 및 리드 엔지니어들과의 합의를 도출합니다.",
+      "short": "회원·인증을 쓰는 수많은 팀과 '언제 무엇을 바꿀지' 합의를 끌어내는 일.",
+      "why": "로그인 토큰이나 회원 API 를 바꾸면 그것을 부르는 모든 팀이 영향을 받습니다 {추론}. 쿠팡 2023년 사례에서도 회원·주문·인증 세션 도메인을 묶은 가용성 프로젝트를 한 사람이 이끌었습니다.[6]",
+      "actually": {
+        "items": [
+          "**변경 공지와 이관 기간** — 옛 API 를 언제까지 살려 둘지 정하고 부르는 팀 목록을 만든다 {추론}.",
+          "**계약 테스트** — 부르는 쪽이 기대하는 응답을 계약으로 남겨 바꿔도 안 깨지는지 확인한다.[40]",
+          "**설계 문서로 합의** — 대안과 그 대가를 적어 리드들이 같은 문서를 보고 정하게 한다.[21]"
+        ]
+      },
+      "how_far": "직급 권한으로 밀어붙이는 게 아니라 **근거와 문서로 동의를 얻는 것**이 Staff 의 일입니다.[20]",
+      "refs": [6, 20, 21, 40],
+      "study": ["staff-eng-ko", "pact", "design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "인턴십이 아닌 전문 소프트웨어 개발 경험 5년 이상",
+      "short": "인턴을 뺀 정규 개발 실무 5년 이상 — 원티드 사본은 5~12년으로 적었다.",
+      "why": "Staff 는 팀 기술 방향을 정하는 직급이라 실무 연차를 기본 문턱으로 둡니다.[1] 원티드에 회사가 올린 같은 공고는 경력 범위를 5~12년으로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "인턴·아르바이트·학교 프로젝트는 세지 않는다.[1]",
+          "같은 조직 Interstellar 팀 Staff 공고도 5년 이상이라 eCommerce Engineering 의 Staff 문턱으로 보인다.[39] {추론}"
+        ]
+      },
+      "how_far": "5년은 최소선이고, 아래 줄들(설계 리딩 3년·팀 리딩)을 같이 채워야 합니다.[1]",
+      "refs": [1, 2, 39],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Java or Kotlin 을 활용한 소프트웨어 설계 및 개발 경력 5년 이상",
+      "short": "쿠팡 백엔드의 기본 언어가 Java·Kotlin 이라서 — 둘 중 하나로 5년 넘게 설계까지 해 본 경험.",
+      "why": "공고의 기술 칸과 우대 줄 모두 Java·Kotlin·Spring 을 적었습니다.[1] 쿠팡은 2013년 마이크로서비스로 옮기며 Java 기반 사내 틀을 만들었다고 알려졌습니다.[24]",
+      "actually": {
+        "items": [
+          "**Spring 서비스** — 컨트롤러·서비스·저장소 층, 트랜잭션, 설정 분리.",
+          "**동시성** — 로그인 몰림 때 스레드 풀이 묶이지 않게 제한 시간·풀 크기를 정한다.[30]",
+          "**JVM 이해** — GC 멈춤이 로그인 지연 꼬리(p99)를 늘리는지 로그로 확인한다.[17]"
+        ]
+      },
+      "level": {
+        "basic": "Spring Boot 로 REST API · JPA/JDBC · 예외 처리 · 테스트",
+        "work": "스레드 풀·커넥션 풀 크기 · 제한 시간 · 캐시 · 비동기(Kafka 소비자)",
+        "team": "GC·힙 분석으로 꼬리 지연 잡기 · 보안 라이브러리(서명·암호화) 바르게 쓰기 · 여러 서비스에 걸친 설계"
+      },
+      "how_far": "언어 문법보다 **그 언어로 큰 서비스를 설계·운영해 본 기간**을 봅니다.[1]",
+      "refs": [1, 17, 24, 30],
+      "study": ["spring-boot", "java-thread", "jvm-tuning"]
+    },
+    {
+      "section": "qualification",
+      "quote": "신규 및 기존 시스템의 설계 또는 아키텍처(소프트웨어 설계 패턴, 안정성 및 확장성) 리딩 경험 3년 이상",
+      "short": "새 시스템을 짓거나 있는 시스템을 뜯어고칠 때 구조를 정하는 쪽에 3년 넘게 서 본 경험.",
+      "why": "회원·인증은 새로 짓기보다 **돌고 있는 시스템을 멈추지 않고 바꾸는** 일이 많습니다 {추론}. 쿠팡 핵심 서빙 층도 99.99% 가용성을 목표로 했습니다.[3]",
+      "actually": {
+        "items": [
+          "**설계 패턴** — 나라·로그인 수단처럼 바뀌는 부분을 인터페이스 뒤로 숨긴다 {추론}.",
+          "**안정성** — 제한 시간·재시도 상한·부하 차단으로 연쇄 장애를 막는다.[30]",
+          "**확장성** — 회원 수·요청 수가 늘면 저장소를 나누고(파티션) 캐시를 얹는다.[3][18]",
+          "**운영 중 이관** — 새·옛 저장소에 같이 쓰고 비교한 뒤 읽기를 옮긴다 {추론}."
+        ]
+      },
+      "how_far": "'리딩'은 혼자 짠 것이 아니라 **팀이 따른 설계를 내가 정했다**는 뜻입니다 — 면접에서 그 결정과 대안을 설명할 수 있어야 합니다 {추론}.",
+      "refs": [3, 18, 30],
+      "study": ["ddia", "msa-patterns"]
+    },
+    {
+      "section": "qualification",
+      "quote": "멘토, 테크 리드를 담당하거나 엔지니어링 팀을 리딩한 경험",
+      "short": "후배를 가르쳤거나, 기술 방향을 정하는 테크 리드였거나, 팀을 이끌어 본 경험.",
+      "why": "이 자리는 업계 모범 사례를 들여와 팀의 엔지니어링 수준을 끌어올리는 시니어 리더 역할이라고 공고가 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**멘토** — 주니어의 설계·리뷰를 같이 보고 다음엔 혼자 하게 만든다.[20]",
+          "**테크 리드** — 프로젝트의 기술 결정과 일 나누기를 맡는다.[20]",
+          "**팀 리딩** — 사람 관리까지 해 본 경우도 포함한다.[1]"
+        ]
+      },
+      "how_far": "셋 중 하나면 됩니다.[1] 직함보다 **누가 나 덕분에 무엇을 할 수 있게 됐나**를 예로 말할 수 있으면 충분합니다 {추론}.",
+      "refs": [1, 20],
+      "study": ["tech-lead-ko", "staff-eng-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "기술 비전을 정의하고 미션 크리티컬 프로젝트를 위한 로드맵을 구축한 경험 - 이 과정에서 이해관계자와 리드 엔지니어 사이에서 의견을 조율한 경험",
+      "short": "멈추면 안 되는 시스템의 방향과 계획을 세우고, 관련된 사람들의 생각을 하나로 맞춰 본 경험.",
+      "why": "로그인이 멈추면 주문·결제가 다 멈추므로 회원·인증은 대표적인 '미션 크리티컬' 영역입니다 {추론}. 쿠팡 Staff 는 이런 핵심 도메인의 가용성 프로젝트를 여러 팀에 걸쳐 이끌었습니다.[6]",
+      "actually": {
+        "items": [
+          "**비전 한 장** — '2년 뒤 로그인은 이렇게 된다'를 한 쪽으로 쓴다.[20]",
+          "**로드맵** — 분기별로 무엇을, 왜 그 순서로 하는지.[21]",
+          "**조율** — 보안팀은 빨리 막자, 제품팀은 고객 불편을 줄이자 — 둘의 조건을 함께 만족시키는 안을 낸다 {추론}."
+        ]
+      },
+      "how_far": "면접에서는 **의견이 갈렸던 실제 사례와 그때 쓴 문서**를 말할 수 있어야 합니다 {추론}.",
+      "refs": [6, 20, 21],
+      "study": ["staff-eng-ko", "design-docs", "adr"]
+    },
+    {
+      "section": "qualification",
+      "quote": "마이크로서비스 아키텍처를 다루고 이를 웹 스케일로 확장한 경험",
+      "short": "작게 나눈 서비스들을 직접 다뤄 봤고, 그걸 아주 큰 트래픽까지 키워 본 경험.",
+      "why": "쿠팡은 모든 서비스가 마이크로서비스입니다.[5] 2022년 공개 글로는 핵심 서빙 층의 캐시가 분당 최대 1억 요청을 받았습니다.[4]",
+      "actually": {
+        "intro": "서비스를 잘게 나누면 한 요청이 여러 서비스를 거치고, 가용성은 곱해져 떨어집니다.[16]",
+        "items": [
+          "**직렬 호출 줄이기** — 로그인 경로의 필수 호출 수를 줄이고 나머지는 비동기로.[5]",
+          "**캐시** — 회원 기본 정보처럼 자주 읽고 드물게 바뀌는 값은 캐시에서 읽는다.[3][4]",
+          "**느린 꼬리 관리** — 호출이 많을수록 드문 느린 응답이 전체를 좌우한다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "99.9% 서비스를 줄줄이 부르면",
+          "body": "각각 99.9% 인 서비스를 직렬로 부르면 가용성은 곱해집니다.[16] 직접 돌린 출력 — 10개를 거치면 한 달 7시간 넘게 멈추는 셈이라, 로그인 경로의 필수 호출을 줄이는 것이 설계의 첫 질문이 됩니다.",
+          "lang": "python",
+          "code": "mins = 30 * 24 * 60  # 한 달(30일) 분\nfor n in (1, 5, 10):\n    a = 0.999 ** n\n    print(f\"서비스 {n:2d}개 직렬: 가용성 {a:.4%}, 한 달 멈춤 약 {(1-a)*mins:.0f}분\")\n\n# 서비스  1개 직렬: 가용성 99.9000%, 한 달 멈춤 약 43분\n# 서비스  5개 직렬: 가용성 99.5010%, 한 달 멈춤 약 216분\n# 서비스 10개 직렬: 가용성 99.0045%, 한 달 멈춤 약 430분"
+        }
+      ],
+      "how_far": "'웹 스케일'은 초당 수만 건 이상을 여러 서버·여러 가용 영역에 나눠 받아 본 경험을 뜻합니다 {추론}. 숫자(요청량·지연·가용성)로 말할 수 있어야 합니다.",
+      "refs": [3, 4, 5, 16, 17],
+      "study": ["msa-patterns", "tail-at-scale", "coupang-serving"]
+    },
+    {
+      "section": "qualification",
+      "quote": "크리티컬한 시스템 이슈를 딥다이브하고 처리한 경험",
+      "short": "중요한 시스템에 큰 장애가 났을 때 끝까지 파고들어 원인을 찾고 고친 경험.",
+      "why": "쿠팡은 장애 원인을 '왜'를 다섯 번 물어 찾는 방식을 소개했고[5], 서빙 층 캐시 운영에서 부분 고장·새 복제본이 빈 데이터를 내준 사례를 교훈으로 공개했습니다.[4]",
+      "actually": {
+        "items": [
+          "**증상 → 범위** — 로그인 실패가 한 나라·한 가용 영역·한 버전에만 몰렸나부터 자른다 {추론}.",
+          "**연쇄 장애 끊기** — 재시도 폭증을 막고 덜 중요한 기능을 끈다.[30]",
+          "**캐시 함정** — 캐시 노드 하나가 죽어 원본 저장소로 요청이 몰리는 경우.[4]",
+          "**사후 분석** — 무엇을 바꿔 재발을 막을지 남긴다.[15]"
+        ]
+      },
+      "how_far": "고친 것만이 아니라 **다시 안 생기게 바꾼 구조**를 말할 수 있어야 합니다 {추론}.",
+      "refs": [4, 5, 15, 30],
+      "study": ["coupang-cache", "sre-book", "postmortem"]
+    },
+    {
+      "section": "qualification",
+      "quote": "사내 및 업계의 설계 베스트 프랙티스에 관한 지식 활용",
+      "short": "사내외에서 검증된 설계 방법을 알고, 그걸 내 시스템에 맞게 골라 쓸 줄 아는 것.",
+      "why": "이 자리는 업계 모범 사례를 팀의 소프트웨어 개발에 들여오는 역할이라고 공고가 적었습니다.[1]",
+      "actually": {
+        "intro": "회원·인증 플랫폼에서 자주 쓰는 공개 모범 사례입니다.",
+        "items": [
+          "**토큰 모범 사례** — 서명 알고리즘 고정, 발급자·대상 검증.[37]",
+          "**비밀 정보 관리** — 키 중앙 보관·교체·유출 시 대응.[38]",
+          "**셀 구조** — 장애가 번지는 범위를 칸으로 나눈다.[29]",
+          "**가용성 설계** — 여러 가용 영역, 의존성 줄이기.[16]"
+        ]
+      },
+      "how_far": "모범 사례를 외우는 게 아니라 **우리 상황에서 왜 이걸 골랐고 무엇을 포기했나**를 설명하는 수준입니다 {추론}.",
+      "refs": [1, 16, 29, 37, 38],
+      "study": ["aws-reliability", "cell-arch", "jwt-bcp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "무한한 혁신의 기회를 발굴하고자 다른 엔지니어링 팀들과 협업해 개방적이고 확장가능한 플랫폼을 구축한 경험",
+      "short": "다른 팀이 내 플랫폼 위에 새 기능을 스스로 붙일 수 있게 문을 열어 준 경험.",
+      "why": "회원·인증은 쿠팡의 모든 서비스가 기반으로 삼는 플랫폼입니다.[1] 쿠팡 핵심 서빙 층도 다른 도메인이 쓸 수 있는 틀을 제공하는 것을 목표로 했습니다.[3]",
+      "actually": {
+        "items": [
+          "**스스로 붙는 API** — 새 서비스가 회원 정보를 필요한 만큼만 받도록 범위가 정해진 API 를 연다 {추론}.",
+          "**문서와 계약** — 응답 모양을 계약으로 고정해 플랫폼이 바뀌어도 쓰는 팀이 안 깨지게.[40]",
+          "**최소 권한** — 열되, 팀마다 볼 수 있는 개인정보 항목을 나눈다.[12]"
+        ]
+      },
+      "how_far": "다른 팀이 **우리 팀에 부탁하지 않고도** 기능을 붙인 사례 하나면 이 줄의 뜻을 보여 줄 수 있습니다 {추론}.",
+      "refs": [1, 3, 12, 40],
+      "study": ["msa-patterns", "pact"]
+    },
+    {
+      "section": "preference",
+      "quote": "컴퓨터 과학 학사 및/또는 석사 학위 소지자",
+      "short": "컴퓨터 과학 전공 학사·석사면 더 좋다 — 필수가 아니라 우대.",
+      "why": "자료구조·분산 시스템·암호 같은 바탕 지식을 빠르게 확인하는 신호로 씁니다 {추론}. 자격요건이 아닌 우대사항에 있습니다.[1]",
+      "actually": {
+        "items": [
+          "전공이 아니어도 실무 경력(5년+)과 설계 경험이 자격요건의 중심이다.[1]",
+          "분산 시스템·데이터베이스 바탕은 책으로 메울 수 있다.[18]"
+        ]
+      },
+      "how_far": "없어도 지원할 수 있습니다.[1]",
+      "refs": [1, 18],
+      "study": ["ddia"]
+    },
+    {
+      "section": "preference",
+      "quote": "확장 가능하고 가용성이 높은 분산 멀티 티어(multi-tier) 서비스를 설계, 구축 및 배포한 실무 경험",
+      "short": "화면–API–캐시–저장소처럼 층이 나뉜 분산 서비스를, 잘 안 죽게 만들어 배포까지 해 본 경험.",
+      "why": "쿠팡 핵심 서빙 층은 서비스가 큐로 보낸 데이터를 공용 NoSQL 에 모으고 캐시 층을 얹은 다층 구조였습니다.[3][4]",
+      "actually": {
+        "items": [
+          "**층마다 늘리기** — API 서버는 쿠버네티스로, 캐시는 노드를 늘려, 저장소는 파티션으로.[3][31]",
+          "**층마다 실패 대비** — 캐시가 죽으면 저장소가 견딜 수 있나.[4]",
+          "**여러 가용 영역에 흩기** — 한 곳이 꺼져도 나머지가 받는다.[16][31]"
+        ]
+      },
+      "how_far": "설계만이 아니라 **배포·운영까지** 직접 해 본 경험을 원합니다.[1]",
+      "refs": [1, 3, 4, 16, 31],
+      "study": ["ddia", "coupang-serving", "coupang-cache"]
+    },
+    {
+      "section": "preference",
+      "quote": "대규모 글로벌 시스템 아키텍처 설계 및 개발 경험",
+      "short": "여러 나라에서 같이 도는 큰 시스템을 설계해 본 경험 — 한국·대만·일본을 받쳐서.",
+      "why": "팀이 한국·대만·일본 등 글로벌 사업을 지원한다고 공고가 적었습니다.[1] 대만에서 먼저 패스키를 열고 한국에 뒤따라 적용한 것처럼, 나라마다 기능이 다른 속도로 나갑니다.[9]",
+      "actually": {
+        "items": [
+          "**데이터 위치** — 나라별 개인정보 규정에 맞춰 회원 데이터를 어디 둘지 정한다 {추론}.[12]",
+          "**나라별 기능 스위치** — 같은 코드에서 나라마다 로그인 수단을 켜고 끈다 {추론}.[9]",
+          "**리전 장애 대비** — 한 리전이 멈춰도 다른 나라 서비스가 안 멈추게 칸을 나눈다.[29]"
+        ]
+      },
+      "how_far": "여러 리전·여러 나라를 실제로 운영해 본 경험이면 가장 좋고, 없으면 그런 설계의 대가(지연·일관성)를 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 9, 12, 29],
+      "study": ["cell-arch", "ddia", "aws-reliability"]
+    },
+    {
+      "section": "preference",
+      "quote": "기술 로드맵과 비전을 정의한 경험",
+      "short": "기술 계획과 방향을 직접 글로 정해 본 경험 — 자격요건의 로드맵 줄보다 넓게.",
+      "why": "팀의 기술 비전을 구체화하는 것이 이 자리의 일이라고 공고가 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**문제 → 방향** — 지금 시스템의 가장 큰 약점 셋을 고르고 그걸 없앤 모습을 쓴다.[20]",
+          "**결정 기록** — 방향을 정한 이유를 ADR 로 남긴다.[22]"
+        ]
+      },
+      "how_far": "자격요건의 '로드맵 구축' 줄을 채웠다면 이 줄도 거의 채운 셈입니다 {추론}.",
+      "refs": [1, 20, 22],
+      "study": ["staff-eng-ko", "adr"]
+    },
+    {
+      "section": "preference",
+      "quote": "AWS 클라우드 컴퓨팅 활용 경험",
+      "short": "쿠팡 인프라가 AWS 위에 있어서, AWS 서비스로 띄우고 가용성·비용을 다뤄 본 경험.",
+      "why": "쿠팡은 2017년 IT 인프라를 AWS 로 옮겼다고 보도됐습니다.[25] 공고의 기술 칸에도 AWS 가 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**여러 가용 영역에 배치** — 한 영역이 꺼져도 로그인이 된다.[16]",
+          "**키 관리 서비스** — 서명·암호화 키를 사람이 보지 않게 맡긴다.[38]",
+          "**서비스 한도** — 큰 행사 전에 한도·용량을 미리 확인한다 {추론}."
+        ]
+      },
+      "how_far": "콘솔로 띄워 본 수준이 아니라 **가용성 설계와 장애 대응**을 AWS 위에서 해 본 수준이 좋습니다 {추론}.",
+      "refs": [1, 16, 25, 38],
+      "study": ["aws-reliability"]
+    },
+    {
+      "section": "preference",
+      "quote": "Kubernetes 환경에서의 개발 경험",
+      "short": "서비스를 쿠버네티스(컨테이너 운영 도구) 위에 올리고 늘리고 고쳐 본 경험.",
+      "why": "공고 기술 칸에 Kubernetes 가 있습니다.[1] 쿠팡 ML 플랫폼 글도 서빙을 쿠버네티스 위에서 자동 확장한다고 적었습니다.[34]",
+      "actually": {
+        "items": [
+          "**골고루 흩기** — 파드를 여러 가용 영역에 나눠 놓는다.[31]",
+          "**배포 전략** — 일부에만 먼저 내보내고(카나리) 문제가 없으면 넓힌다.[34]",
+          "**상태 읽기** — Pending·CrashLoopBackOff 원인을 찾는다 {추론}."
+        ]
+      },
+      "how_far": "클러스터를 짓는 쪽이 아니라 **그 위에 서비스를 올리고 운영하는 개발자** 수준입니다 {추론}.",
+      "refs": [1, 31, 34],
+      "study": ["kubernetes", "docker-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "회원 정보, 인증 및 개인정보(PII) 관련 데이터를 처리하는 백엔드 플랫폼 또는 서비스 개발 경험",
+      "short": "이 팀 업무 그 자체 — 회원 정보·로그인·개인정보를 다루는 백엔드를 만들어 본 경험.",
+      "why": "팀이 회원 도메인과 인증을 맡습니다.[1] 2026년 6월 개인정보보호위원회는 쿠팡에 과징금 총 약 6,247억원을 매기며 서명 키 관리·이상 조회 탐지·탈퇴 회원 정보 파기를 지적했고, 인증 체계 전반의 키 관리·접근 통제 강화를 시정명령했습니다.[7] 퇴사자가 복사한 인증 키로 API 를 긁어 간 것이 원인으로 설명됐습니다.[8]",
+      "actually": {
+        "intro": "국내 기준(개인정보의 안전성 확보조치 기준)과 공개 사례로 보면 개발자가 손대는 일은 이렇습니다.[12]",
+        "items": [
+          "**접근 권한 나누기** — 누가 어떤 개인정보 항목을 볼 수 있나를 역할별로, 퇴사·이동 때 바로 회수.[12]",
+          "**접속 기록** — 개인정보를 누가 언제 얼마나 봤는지 남기고 점검한다.[12]",
+          "**암호화·가명 처리** — 저장할 때 암호화하고, 찾기용으로는 원문 대신 키를 건 해시를 쓴다 {추론}.",
+          "**화면에는 가리기** — 전화번호 가운데를 가려 보여 준다 {추론}.",
+          "**보관 기간 지나면 파기** — 탈퇴 회원 정보를 정해진 때 지우는 작업.[7]",
+          "**인증 키 관리** — 서명 키를 KMS·HSM 에 두고 교체한다.[11][37]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "원문 없이 찾고, 가려서 보여 주기",
+          "body": "전화번호로 회원을 찾되 원문을 색인에 두지 않으려면 비밀 키를 건 해시(HMAC)를 씁니다 — 같은 번호는 표기가 달라도 같은 값이 나오고, 키가 없으면 거꾸로 못 풉니다. 직접 돌린 출력입니다. 키를 코드에 두면 안 되는 이유가 위 지적 사항입니다.[7][38]",
+          "lang": "python",
+          "code": "import hmac, hashlib\n\nKEY = b\"demo-key-from-kms\"  # 실제로는 키 관리 서비스(KMS)에서 받는다\n\ndef lookup_token(phone: str) -> str:\n    digits = \"\".join(c for c in phone if c.isdigit())\n    return hmac.new(KEY, digits.encode(), hashlib.sha256).hexdigest()[:16]\n\ndef mask(phone: str) -> str:\n    d = \"\".join(c for c in phone if c.isdigit())\n    return f\"{d[:3]}-****-{d[-4:]}\"\n\nprint(lookup_token(\"010-1234-5678\"))  # 2c137e02fdb46454\nprint(lookup_token(\"01012345678\"))    # 2c137e02fdb46454\nprint(mask(\"010-1234-5678\"))          # 010-****-5678"
+        }
+      ],
+      "how_far": "법 해석은 법무·보안팀이 하고, 개발자는 **그 기준이 코드·데이터 구조에서 빠짐없이 지켜지게** 만듭니다 {추론}. 우대 줄이지만 이 팀 일의 한가운데라 면접에서 깊게 물을 가능성이 큽니다 {추론}.",
+      "refs": [1, 7, 8, 11, 12, 37, 38],
+      "study": ["pipc-guide", "owasp-secrets", "jwt-bcp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Spark, Hadoop, Cassandra, Kafka, Airflow를 사용한 데이터 파이프라인 개발 경험",
+      "short": "회원 데이터를 옮기고(Kafka)·쌓고(Cassandra)·가공하고(Spark·Hadoop)·순서대로 돌린(Airflow) 경험.",
+      "why": "팀이 회원·인증과 함께 **데이터 플랫폼**도 맡는다고 공고가 적었습니다.[1] 쿠팡 데이터 플랫폼은 하루 5천 개 넘는 작업을 Airflow 로 돌린다고 공개했습니다.[26]",
+      "actually": {
+        "items": [
+          "**변경 이벤트** — 회원 정보가 바뀌면 Kafka 로 알려 다른 서비스가 받아 간다. 파티션 안에서만 순서가 지켜진다.[19]",
+          "**분산 저장** — Cassandra 는 키로 데이터를 나눠 여러 노드에 복제하고, 요청마다 일관성 수준을 고른다.[18]",
+          "**일괄 가공** — 탈퇴 회원 정리·통계 같은 큰 작업은 Spark 로.[26]",
+          "**작업 순서** — 매일 도는 작업을 Airflow 로 엮고 실패하면 다시 돌린다.[26]"
+        ]
+      },
+      "how_far": "다섯 개를 다 깊이 알 필요는 없고, **Kafka·Cassandra 로 서비스 데이터 흐름을 만들어 본 경험**이 가장 가깝습니다 {추론}.",
+      "refs": [1, 18, 19, 26],
+      "study": ["kafka-book", "cassandra-model", "airflow-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Java / IntelliJ / Spring 환경에서의 업무 경험",
+      "short": "팀이 쓰는 개발 환경(Java·IntelliJ·Spring)에 바로 익숙하게 일할 수 있어서.",
+      "why": "팀의 개발 환경을 그대로 적은 줄입니다.[1]",
+      "actually": {
+        "items": [
+          "IntelliJ 디버거·프로파일러로 느린 곳 찾기 {추론}.",
+          "Spring 설정·보안 필터 구조 이해 {추론}."
+        ]
+      },
+      "how_far": "자격요건의 Java/Kotlin 5년을 채웠다면 대부분 채운 셈입니다 {추론}.",
+      "refs": [1],
+      "study": ["spring-boot"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "로그인·회원처럼 '안 보이지만 멈추면 다 멈추는' 시스템을 지키는 데서 보람을 느끼는 사람[1]",
+      "보안·개인정보 기준을 귀찮은 규제가 아니라 설계 조건으로 받아들이는 사람[7]",
+      "코드를 놓지 않으면서 여러 팀의 합의를 끌어내는 쪽으로 가고 싶은 사람[2][20]"
+    ],
+    "hard": [
+      "대형 유출 뒤 시정명령을 받은 영역이라 변경마다 보안 검토가 무겁다 {추론}[7]",
+      "화면에 바로 보이는 새 기능보다 이관·키 교체·접근 통제 같은 일이 많다 {추론}",
+      "나라별(한국·대만·일본) 요건이 달라 같은 기능도 여러 번 맞춰야 한다[1][9]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "토큰 서명 키를 서비스를 멈추지 않고 바꾸려면 어떻게 하나요? 퇴사자가 키를 복사해 갔다면요?",
+      "a": "이 회사 유출 사건의 핵심 지적 사항.[7][8][37]"
+    },
+    {
+      "q": "한 계정이 회원 정보를 비정상적으로 많이 조회하는 걸 어떻게 잡겠어요?",
+      "a": "개인정보위가 '탐지하지 못했다'고 지적한 부분.[7][12]"
+    },
+    {
+      "q": "로그인 경로가 서비스 10개를 거친다면 무엇부터 줄이겠어요?",
+      "a": "직렬 가용성의 곱과 핵심 경로 분리.[5][16]"
+    },
+    {
+      "q": "회원 캐시 노드 하나가 죽으면 무슨 일이 일어나나요?",
+      "a": "쿠팡이 공개한 캐시 운영 교훈.[4]"
+    },
+    {
+      "q": "대만에서 먼저 연 로그인 수단을 한국에 열 때 무엇이 더 어려운가요?",
+      "a": "패스키 도입 순서와 CISO 발언.[9][10]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Coupang Careers · Staff Backend Engineer (ECommerce Engineering; Core Member)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8127146", "kind": "posting", "date": "2026-11-26", "note": "이 공고(한국어 본문, 우리 수집본 2026-11-26 처음 봄) — 조직 소개(핵심 데이터 서빙 백엔드), Core Member & Infra Platform 팀(회원 도메인·인증·데이터 플랫폼, 한국·대만·일본), 자격요건 9·우대 9, 기술 칸 AWS·Cassandra·Java·Kafka·Kotlin·Kubernetes·Spring. 주요업무·연봉·복리후생 칸 없음"},
+    {"n": 2, "title": "원티드 · 쿠팡 Staff Back-end Engineer (Core Members)", "url": "https://www.wanted.co.kr/wd/392902", "kind": "posting", "date": "2026-10-16", "note": "같은 자리의 원티드 사본 — 경력 5~12년, 주요업무 6줄, 같은 요건·우대, 복리후생, 근무지 서울 광진구"},
+    {"n": 3, "title": "Coupang Engineering (Medium) · Our backend strategy to handle massive traffic", "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2", "kind": "company", "date": "2022-08", "note": "핵심 서빙 층 — 서비스 → 큐 → 공용 NoSQL, 다른 도메인이 쓰는 틀, 99.99% 목표. Medium 이 자동 접속을 막아(403) 검색 요약과 같은 회사 다른 풀이에서 읽은 값으로 확인"},
+    {"n": 4, "title": "Coupang Engineering (Medium) · Lessons learned from handling massive traffic with cache", "url": "https://medium.com/coupang-engineering/lessons-learned-from-operating-our-data-serving-layer-4e9e4f68fe85", "kind": "company", "date": "2022-08", "note": "캐시 층마다 60~100 노드, 분당 최대 1억 요청, 부분 장애·빠른 복구·새 복제본이 빈 데이터를 낸 사례. 403 — 검색 요약으로 확인"},
+    {"n": 5, "title": "Coupang Careers · The way engineers work at Coupang", "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/the-way-engineers-work-at-coupang/", "kind": "company", "date": "2021-06-17", "note": "모든 서비스가 마이크로서비스, 핵심 경로에서 덜 중요한 서비스 분리, '왜'를 다섯 번, 최고 수준 엔지니어의 설계·장애 리뷰 참여 — 같은 회사 다른 풀이에서 읽은 내용"},
+    {"n": 6, "title": "Coupang Careers · Meet back-end engineers in E-commerce Engineering: Daniel, Toyo, Toby", "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/meet-back-end-engineers-in-e-commerce-engineering-daniel-toyo-toby/", "kind": "company", "date": "2023-10-25", "note": "같은 조직(eCommerce Engineering) Staff 엔지니어 — 그 분기에 회원·주문·인증 세션 도메인을 묶어 핵심 서비스 가용성 개선 프로젝트를 이끈다고 소개. 주문 시스템은 1등급(tier 1) 시스템"},
+    {"n": 7, "title": "디지털데일리 · [개인정보위 쿠팡 제재①] 정보 유출에만 4235억원대 과징금…\"기본 안전조치 소홀\"", "url": "https://www.ddaily.co.kr/page/view/2026061110411439721", "kind": "news", "date": "2026-06-11", "note": "과징금 총 6246억 8100만원(유출 건 4235억 7500만원), 회원 3322만여 명·비회원 433만여 명. 지적: 서명키 평문 열람·퇴사 뒤 미교체, 비정상 대량 조회·없는 회원 토큰 접근 미탐지, 탈퇴 회원 정보 미파기. 시정명령: 인증 체계 전반의 키 관리·접근 통제 강화(같은 회사 다른 풀이에서 읽은 값)"},
+    {"n": 8, "title": "바이라인네트워크 · 청문회로 드러난 쿠팡의 '보안 구멍' 3가지", "url": "https://byline.network/2025/12/18-536/", "kind": "news", "date": "2025-12-19", "note": "쿠팡 CISO 설명 — 퇴사자가 복사한 인증키로 API 크롤링"},
+    {"n": 9, "title": "서울경제 · [단독] 쿠팡, 국내에도 '패스키' 도입…보안 강화 후속 조치 나서", "url": "https://www.sedaily.com/article/20043634", "kind": "news", "date": "2026-05-13", "note": "대만 2025-10 먼저 도입, 국내는 기사 기준 '지난달'(2026-04로 읽힘) 적용 — 지문·얼굴·PIN. CISO: 한국은 고객 수가 많아 도입 과정이 더 복잡"},
+    {"n": 10, "title": "디지털데일리 · [IT백과] 때 아닌 '패스키' 도입 논란…쿠팡에 비난 집중된 이유", "url": "https://www.ddaily.co.kr/page/view/2025120415592678273", "kind": "news", "date": "2025-12-04", "note": "대만에는 넣고 한국에는 미룬 점 지적, 2025-12-03 국회 정무위에서 대표가 도입 검토 답변. 패스키 부재가 유출 원인은 아니라는 반론도 함께"},
+    {"n": 11, "title": "디지털데일리 · 쿠팡 CISO \"개인정보 유출 후 키 관리·모니터링 개선…보안 투자 지속\" [2026 국감]", "url": "https://www.ddaily.co.kr/page/view/2026100616443305036", "kind": "news", "date": "2026-10-06", "note": "키 관리 체계 정비, 하드웨어 기반 키 관리 강화, 패스키 도입(같은 회사 다른 풀이에서 확인)"},
+    {"n": 12, "title": "국가법령정보센터 · 개인정보의 안전성 확보조치 기준", "url": "https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준", "kind": "reference", "note": "접근 권한 관리·접속 기록 보관과 점검·암호화 — 국내 기준"},
+    {"n": 14, "title": "Google SRE Book · Service Level Objectives", "url": "https://sre.google/sre-book/service-level-objectives/", "kind": "reference", "note": "SLI·SLO·오류 예산 — 다른 회사의 공개 책"},
+    {"n": 15, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "사람 탓 하지 않는 사후 분석"},
+    {"n": 16, "title": "AWS Well-Architected · Reliability Pillar — Availability", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html", "kind": "reference", "note": "직렬은 가용성의 곱, 여러 가용 영역. 분 환산은 우리 계산"},
+    {"n": 17, "title": "Dean · Barroso · The Tail at Scale (CACM 2013)", "url": "https://research.google/pubs/the-tail-at-scale/", "kind": "reference", "note": "규모가 크면 드문 느린 응답이 전체 지연을 좌우"},
+    {"n": 18, "title": "Apache Cassandra Docs · Dynamo (분할·복제·조정 가능한 일관성)", "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/dynamo.html", "kind": "reference", "note": "일관된 해싱으로 분할, 복제 계수, 요청마다 고르는 일관성 수준"},
+    {"n": 19, "title": "Apache Kafka Documentation · Message Delivery Semantics", "url": "https://kafka.apache.org/documentation/#semantics", "kind": "reference", "note": "파티션 안 순서, 최소 한 번·최대 한 번·정확히 한 번"},
+    {"n": 20, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "Staff 이상 엔지니어의 역할(방향 설정·권한 없는 합의) — 일반론"},
+    {"n": 21, "title": "Malte Ubl · Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "목표·하지 않는 것·대안이 있는 설계 문서 — 다른 회사 관례"},
+    {"n": 22, "title": "Architectural Decision Records (adr.github.io)", "url": "https://adr.github.io/", "kind": "reference"},
+    {"n": 23, "title": "Google Engineering Practices · Code Review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference", "note": "다른 회사 — 리뷰 기준(코드 건강을 낫게 하나)"},
+    {"n": 24, "title": "Coupang Engineering · How Coupang built a microservice architecture (행복을 찾기 위한 우리의 여정)", "url": "https://medium.com/coupang-tech/행복을-찾기-위한-우리의-여정-94678fe9eb61", "kind": "company", "note": "Medium 이 자동 접속을 막아(403) 검색 요약으로만 확인 — 2013년 MSA 전환 결정, Java 기반 자체 프레임워크"},
+    {"n": 25, "title": "바이라인네트워크 · 쿠팡, IT인프라 전체를 AWS 클라우드로 이전했다", "url": "https://byline.network/2017/08/10-6", "kind": "news", "date": "2017-08", "note": "검색 결과의 제목으로 확인"},
+    {"n": 26, "title": "Coupang Engineering · Data platform 2022: Global expansion in petabytes", "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe", "kind": "company", "date": "2022", "note": "하루 5천 개 넘는 작업, S3 데이터 레이크·Spark 가공, Airflow(같은 회사 다른 풀이에서 읽은 내용)"},
+    {"n": 27, "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)", "url": "https://jasoseol.com/companies/192", "kind": "reference", "note": "쿠팡(주) 값, 기준일 표기 없음. 사이트가 자동 접속을 막아 검색 결과에 실린 값으로 확인(같은 회사 다른 풀이와 같은 값)"},
+    {"n": 28, "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)", "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm", "kind": "company", "date": "2026", "note": "2025 회계연도 전 직원 보수 중간값 — 달러 환산"},
+    {"n": 29, "title": "AWS Whitepaper · Reducing the Scope of Impact with Cell-Based Architecture", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html", "kind": "reference", "note": "셀 구조 — 장애 범위 줄이기"},
+    {"n": 30, "title": "Google SRE Book · Addressing Cascading Failures", "url": "https://sre.google/sre-book/addressing-cascading-failures/", "kind": "reference", "note": "연쇄 장애·재시도 폭증·제한 시간·부하 차단"},
+    {"n": 31, "title": "Kubernetes 문서 · Pod Topology Spread Constraints", "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/topology-spread-constraints/", "kind": "reference"},
+    {"n": 32, "title": "원티드 · 쿠팡 회사 페이지", "url": "https://www.wanted.co.kr/company/53", "kind": "reference", "note": "국민연금 기준 평균 연봉 약 5,856만원·인원 11,053명(2026-09 갱신) — 2026-11-26 수집"},
+    {"n": 33, "title": "공공데이터포털 · 국민연금공단 국민연금 가입 사업장 내역", "url": "https://www.data.go.kr/data/15083277/fileData.do", "kind": "reference", "note": "쿠팡 주식회사(광진구 아차산로) 2026-10 — 가입자 11,138명, 고지 보험료로 거꾸로 셈한 평균 소득 약 5,252만원/년. 소득 상한 때문에 고연봉 회사는 낮게 나온다"},
+    {"n": 34, "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/", "kind": "company", "date": "2023-09-08", "note": "쿠버네티스 위 모델 서빙(자동 확장), 검증·카나리 배포"},
+    {"n": 35, "title": "Coupang Careers · Seoul", "url": "https://www.coupang.jobs/en/locations/seoul/", "kind": "company", "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)·로켓랩(강남구 역삼동), 가까운 역 구의"},
+    {"n": 36, "title": "바이라인네트워크 · 쿠팡은 왜 음식배달로 또 한 번 일본에 진출할까", "url": "https://byline.network/2025/01/21_coupangeats/", "kind": "news", "date": "2025-01-21", "note": "로켓나우 2025-01-14 출시·도쿄 미나토구 시험(같은 회사 다른 풀이에서 읽은 값)"},
+    {"n": 37, "title": "RFC 8725 · JSON Web Token Best Current Practices", "url": "https://www.rfc-editor.org/rfc/rfc8725", "kind": "reference", "note": "알고리즘 고정·대상(aud)·발급자 검증. 키 번호(kid)로 키 고르기는 RFC 7517"},
+    {"n": 38, "title": "OWASP · Secrets Management Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "kind": "reference", "note": "비밀정보 중앙 보관·교체·유출 시 대응"},
+    {"n": 39, "title": "Coupang Careers · Staff Back-end Engineer (eCommerce Engineering; Interstellar)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8076371", "kind": "posting", "date": "2026-11", "note": "같은 조직 다른 팀의 같은 직급 공고 — 기본 요건 5년 이상, 경계·계약·테스트 업무 줄"},
+    {"n": 40, "title": "Pact Docs · Introduction (consumer-driven contract testing)", "url": "https://docs.pact.io/", "kind": "reference", "note": "부르는 쪽이 기대를 계약 파일로 남기고 제공하는 쪽이 다시 돌려 확인 — 다른 곳의 공개 문서. 검색 요약으로 확인"}
+  ],
+  "caveat": "Core Member & Infra Platform 팀이 직접 쓴 기술 글·발표는 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고와 원티드 사본, 같은 조직 직원 소개(2023), 쿠팡의 2022년 서빙 층 글(403 — 검색 요약), 그리고 2025년 유출 사건의 제재·국회 보도입니다. 회원 저장소·토큰 구조·키 관리의 실제 모습은 공개되지 않아 국내 기준·RFC·OWASP 로 '보통 이런 것'을 보였습니다. 같은 조직 Interstellar 풀이와 출처 여럿을 같이 씁니다.",
+  "resources": [
+    {"id": "coupang-serving", "title": "Our backend strategy to handle massive traffic", "by": "Coupang Engineering · Medium · 2022", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2", "why": "이 팀이 속한 조직의 핵심 데이터 서빙 구조를 회사가 직접 설명한 글. 웹 스케일 마이크로서비스 요건을 이 회사 말로 이해한다."},
+    {"id": "coupang-cache", "title": "Lessons learned from handling massive traffic with cache", "by": "Coupang Engineering · Medium · 2022", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://medium.com/coupang-engineering/lessons-learned-from-operating-our-data-serving-layer-4e9e4f68fe85", "why": "캐시 장애 교훈. '크리티컬한 시스템 이슈 딥다이브' 요건과 면접 질문의 바탕."},
+    {"id": "pipc-guide", "title": "개인정보의 안전성 확보조치 기준 안내서", "by": "개인정보보호위원회 · 2024", "kind": "doc", "lang": "ko", "free": true, "level": "실무", "url": "https://www.pipc.go.kr/np/default/page.do?mCode=H010000000", "why": "접근 통제·접속 기록·암호화를 개발자가 무엇으로 지키나. PII 우대 줄과 '근본 해결' 업무 줄의 국내 기준."},
+    {"id": "owasp-secrets", "title": "Secrets Management Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "why": "서명 키·비밀번호를 중앙에 두고 교체하는 법. 이 회사 유출의 지적 사항(키 관리)을 설계로 막는 출발점."},
+    {"id": "jwt-bcp", "title": "RFC 8725 · JSON Web Token Best Current Practices", "by": "IETF", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.rfc-editor.org/rfc/rfc8725", "why": "토큰 검증에서 놓치기 쉬운 것(알고리즘 고정·발급자·대상). 인증 플랫폼 설계 리뷰의 체크리스트."},
+    {"id": "staff-eng-ko", "title": "스태프 엔지니어", "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8", "why": "관리자가 아닌 상급 엔지니어가 방향을 정하고 권한 없이 합의를 끌어내는 법. 로드맵·이해관계자 조율 줄을 위해. 원서는 staffeng.com 에서 무료."},
+    {"id": "tech-lead-ko", "title": "개발자를 넘어 기술 리더로 가는 길", "by": "타냐 라일리 · 디코딩 · 2023", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ridibooks.com/books/443001166", "why": "큰 그림·프로젝트 끌고 가기·남을 키우기. 멘토·테크 리드 요건을 위해."},
+    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "목표·하지 않을 것·대안을 갖춘 설계 문서의 틀. 설계 리딩과 합의 도출 줄."},
+    {"id": "adr", "title": "Architectural Decision Records", "by": "ADR GitHub organization", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://adr.github.io/", "why": "결정 하나를 한 장으로 남기는 형식. 리뷰·비전 줄."},
+    {"id": "eng-review", "title": "Google Engineering Practices · Code Review", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://google.github.io/eng-practices/review/", "why": "리뷰 기준과 코멘트 쓰는 법. 코드 리뷰를 이끄는 업무 줄."},
+    {"id": "sre-book", "title": "사이트 신뢰성 엔지니어링", "by": "벳시 베이어 외 · 제이펍 · 2018 (원서는 sre.google 에서 무료)", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81", "why": "SLO·연쇄 장애·사후 분석. 안정성 로드맵과 장애 딥다이브 요건의 바탕."},
+    {"id": "postmortem", "title": "Postmortem Culture: Learning from Failure", "by": "Google SRE Book 15장", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "사람 탓 없이 무엇을 바꿀지를 남기는 사후 분석. '근본적인 해결책' 업무 줄."},
+    {"id": "tail-at-scale", "title": "The Tail at Scale", "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://research.google/pubs/the-tail-at-scale/", "why": "요청 하나가 여러 서비스를 거칠 때 느린 쪽 지연이 왜 커지나. 웹 스케일 요건의 기본 언어."},
+    {"id": "aws-reliability", "title": "AWS Well-Architected Framework — Reliability Pillar", "by": "AWS 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html", "why": "가용성 계산·여러 가용 영역·서비스 한도. AWS·글로벌 우대 줄."},
+    {"id": "cell-arch", "title": "Reducing the Scope of Impact with Cell-Based Architecture", "by": "AWS 백서", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://docs.aws.amazon.com/wellarchitected/latest/reducing-scope-of-impact-with-cell-based-architecture/reducing-scope-of-impact-with-cell-based-architecture.html", "why": "장애 범위를 칸으로 막는 설계. 한국·대만·일본을 한 플랫폼에 얹을 때 나눌지 합칠지 판단하는 재료."},
+    {"id": "ddia", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 정재부·김영준·이도경 옮김 · 위키북스 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://wikibook.co.kr/data-intensive-applications/", "why": "복제·분할·일관성·스트림. 회원 저장소를 나누고 캐시를 얹는 결정의 바탕."},
+    {"id": "msa-patterns", "title": "마이크로서비스 패턴", "by": "크리스 리처드슨 · 길벗", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%84%9C%EB%B9%84%EC%8A%A4%20%ED%8C%A8%ED%84%B4%20%EB%A6%AC%EC%B2%98%EB%93%9C%EC%8A%A8", "why": "서비스 나누기·데이터 소유·API 조합을 Java·Spring 예제로. 마이크로서비스·개방형 플랫폼 요건."},
+    {"id": "pact", "title": "Pact Docs", "by": "Pact Foundation 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.pact.io/", "why": "소비자 주도 계약 테스트. 회원 API 를 여러 팀이 쓰는 상황에서 바꿔도 안 깨지게 하는 법."},
+    {"id": "cassandra-model", "title": "Apache Cassandra Docs · Data Modeling", "by": "Apache Cassandra 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cassandra.apache.org/doc/latest/cassandra/developing/data-modeling/index.html", "why": "질의 먼저, 파티션 키·정렬 키. Cassandra 우대 줄."},
+    {"id": "airflow-docs", "title": "Apache Airflow Documentation", "by": "Apache Airflow 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://airflow.apache.org/docs/", "why": "작업 흐름(DAG)·재실행·백필. 데이터 파이프라인 우대 줄."},
+    {"id": "kafka-book", "title": "아파치 카프카 애플리케이션 프로그래밍 (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/kafka", "why": "토픽·파티션·키·소비자 그룹을 실제 명령과 레코드로. 회원 변경 이벤트의 순서·중복을 손으로 확인한다."},
+    {"id": "kubernetes", "title": "쿠버네티스 입문 (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/kubernetes", "why": "배포·늘리기·Pending·CrashLoopBackOff 읽기. 쿠버네티스 우대 줄."},
+    {"id": "docker-book", "title": "개발자를 위한 도커 (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/docker", "why": "컨테이너를 실제 명령과 출력으로. 쿠버네티스 앞 단계."},
+    {"id": "spring-boot", "title": "스프링 부트 — 핵심 원리와 활용 (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-boot", "why": "부트가 대신하는 일을 기동 로그로 확인. Java/Spring 요건의 기본기 점검."},
+    {"id": "jvm-tuning", "title": "자바 성능 튜닝 — JVM 과 GC (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "심화", "url": "/wiki/jvm-tuning", "why": "GC 로그와 힙 스냅숏 읽기. 로그인 API 의 꼬리 지연을 JVM 에서 찾을 때."},
+    {"id": "java-thread", "title": "실전 자바 — 멀티스레드와 동시성 (우리 사이트 책)", "by": "우리 서가", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/java-thread", "why": "스레드 풀이 묶여 서비스가 멈추는 상황을 직접 재현. 로그인 몰림 대비의 바탕."}
+  ],
+  "study_path": [
+    {
+      "title": "이 팀의 무대 그리기",
+      "time": "1주",
+      "goal": "쿠팡 서빙 층 구조와 2025년 유출 사건의 지적 사항을 한 장 그림으로 설명할 수 있다.",
+      "resources": ["coupang-serving", "coupang-cache", "pipc-guide"],
+      "task": "가상의 '회원 플랫폼' 그림을 그린다 — 로그인 API·토큰 발급·회원 저장소·캐시·변경 이벤트. 위 PII 줄의 지적 사항 다섯 개가 그림의 어느 칸에서 막혀야 하는지 표시한다."
+    },
+    {
+      "title": "인증 키와 개인정보를 코드로 지키기",
+      "time": "2~3주",
+      "goal": "토큰 서명 키를 KMS 에 두고 무중단으로 교체하고, 개인정보를 가명 색인·마스킹·접속 기록으로 다룬다.",
+      "resources": ["owasp-secrets", "jwt-bcp", "pipc-guide", "spring-boot"],
+      "task": "Spring Boot 로 가상 회원 1만 명 서비스를 만든다. JWT 에 kid 를 넣어 키 두 개를 동시에 받다가 옛 키를 끊고, 전화번호는 HMAC 색인으로만 찾고, 회원 조회마다 접속 기록을 남겨 1분에 100건 넘게 읽는 계정을 경보로 띄운다."
+    },
+    {
+      "title": "웹 스케일로 버티기",
+      "time": "2~4주",
+      "goal": "직렬 호출·캐시·연쇄 장애를 숫자로 설명하고 부하 시험으로 확인한다.",
+      "resources": ["ddia", "tail-at-scale", "sre-book", "java-thread", "jvm-tuning"],
+      "task": "2단계 서비스 앞에 캐시를 두고 부하 시험을 돌린다. 캐시 노드를 끄고 원본으로 몰리는 요청·p99 지연을 기록한 뒤 제한 시간·부하 차단을 넣어 다시 잰다."
+    },
+    {
+      "title": "데이터 흐름과 여러 나라",
+      "time": "2~3주",
+      "goal": "회원 변경을 Kafka 로 흘리고 Cassandra 에 나라별로 나눠 담는 설계를 할 수 있다.",
+      "resources": ["kafka-book", "cassandra-model", "cell-arch", "kubernetes"],
+      "task": "회원 변경 이벤트(가입·정보 수정·탈퇴)를 회원 번호를 키로 Kafka 에 보내고, 소비자가 나라(kr·tw·jp)별 Cassandra 표에 쓴다. 탈퇴 뒤 정해진 날이 지나면 지우는 Airflow 작업을 붙인다."
+    },
+    {
+      "title": "Staff 처럼 쓰고 합의하기",
+      "time": "계속",
+      "goal": "설계 문서·ADR·로드맵으로 여러 팀의 동의를 얻는다.",
+      "resources": ["staff-eng-ko", "tech-lead-ko", "design-docs", "adr", "pact", "eng-review"],
+      "task": "위 결과물로 '패스키를 대만 → 한국 순서로 연다'는 가상 설계 문서(목표·하지 않을 것·대안 둘·위험)와 ADR 한 장, 분기별 로드맵을 쓴다. 회원 API 에 계약 테스트를 붙여 응답을 바꿨을 때 실패하는 것을 확인한다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 연봉이 없다. 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만)·국민연금 기준 평균(약 5,252만~5,856만)은 물류 인력이 섞인 회사 전체 값이라 **5~12년 Staff 연봉과 거리가 멀다**",
+    "rows": [
+      {"label": "쿠팡(주) 신입 초봉", "value": "약 3,531만원", "amount": 3531, "basis": "공공데이터 집계", "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값. 직군 구분이 없다. 사이트가 자동 접속을 막아 검색 결과에 실린 값으로 확인했다 [27]"},
+      {"label": "쿠팡(주) 직원 평균", "value": "약 5,175만원", "amount": 5175, "basis": "공공데이터 집계", "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이다 [27]"},
+      {"label": "국민연금 기준 추정 평균 소득", "value": "약 5,252만원 / 년", "amount": 5252, "basis": "국민연금 가입 사업장 · 2026-10", "note": "쿠팡 주식회사(광진구) 가입자 11,138명, 고지 보험료로 거꾸로 셈한 값. 소득 상한 때문에 고연봉자는 낮게 잡힌다 [33]"},
+      {"label": "원티드 표기 평균 연봉", "value": "약 5,856만원", "amount": 5856, "basis": "국민연금 기준 · 2026-09 갱신", "note": "원티드 회사 페이지의 국민연금 기준 평균(인원 11,053명) [32]"},
+      {"label": "쿠팡 Inc. 전 직원 보수 중간값", "value": "3만 3,831달러 / 년", "basis": "공시(미국 위임장) · 2025년", "note": "CEO 를 뺀 전 세계 직원의 가운데 값 [28]"}
+    ],
+    "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 위 값은 모두 경력·직군이 섞인 회사 전체 값이고 평균은 초봉이 아니다. 공고에 금액이 없어 처우 협의에서 정해진다 [1][2] {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "근무", "detail": "주 5일 유연근무제"},
+      {"name": "교육", "detail": "외국어 및 기타 업무 스킬 교육 무제한 지원, 사내 기술 공유 스터디"},
+      {"name": "보험", "detail": "임직원 단체 상해보험, 직계가족 대상 실손보험 지원"},
+      {"name": "휴게", "detail": "한강 보이는 카페테리아, 300원 음료 자판기"},
+      {"name": "휴가", "detail": "사유 없는 연차 사용"},
+      {"name": "캐시백", "detail": "쿠팡 구매금액의 5% 캐시백 (최대 연간 400만원)"},
+      {"name": "동호회", "detail": "사내 동호회와 동호회비 지원"},
+      {"name": "장비", "detail": "최신 맥북 지원"},
+      {"name": "건강", "detail": "연 1회 건강검진"},
+      {"name": "상여·경조", "detail": "명절 상여금, 경조금·경조휴가"}
+    ],
+    "note": "이 공고의 원티드판 복리후생 칸이다(회사가 직접 올린 글, 2026-10) [2]. 그린하우스판에는 복리후생 칸이 없다 [1]."
+  },
+  "location": {
+    "name": "쿠팡 서울 사무소 (이스트폴 타워)",
+    "address": "서울특별시 광진구 아차산로 412",
+    "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+    "near": "2호선 구의역 [35]",
+    "note": "원티드판 근무지는 '서울 광진구'다 [2]. 쿠팡 채용 사이트가 광진구 서울 사무소로 이스트폴 타워(아차산로 412)를 든다 [35]."
+  }
+}
