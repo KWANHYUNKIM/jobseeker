@@ -1,0 +1,1082 @@
+{
+ "id": "coupang-data-security-staff-sre-bengaluru",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff Site Reliability Engineer (본문: Staff Software Engineer, Security Engineering — 민감 데이터 보호 플랫폼)",
+ "team": "Global Security · 민감 데이터 보호 플랫폼 (벵갈루루)",
+ "jobs": [
+  "ats-greenhouse:coupang:8417787"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "회사 곳곳의 저장소·DB·데이터 웨어하우스·스트림에서 **개인정보 같은 민감 데이터가 어디에 있고, 누가 볼 수 있고, 얼마나 위험한지**를 찾아내고 줄이는 사내 플랫폼과 자동화를 만드는 자리입니다.[1] 제목은 SRE 지만 본문이 찾는 사람은 '보안 엔지니어링 쪽 Staff 소프트웨어 엔지니어'이고, 같은 사무소의 데이터 보안 엔지니어링 공고와 업무 다섯 줄이 글자까지 같습니다.[1][2]",
+  "env": "쿠팡은 2025년 퇴사자가 가지고 나간 인증 서명키로 3천만 명 넘는 개인정보가 빠져나간 사고를 겪었고, 2026년 6월 개인정보보호위원회는 접근 권한 관리 소홀·비정상 대량 조회 미탐지·탈퇴 회원 정보 미파기를 들어 역대 최대 과징금을 매겼습니다.[3][4] 데이터는 S3 데이터 레이크·Hive·Redshift·EMR 위에 있고 사내 데이터 찾기 도구도 있습니다.[7][8]",
+  "oneline": "장애 당번형 SRE 가 아니라, **'민감 데이터 찾기 → 검토 → 권한 정리 → 위험 추적 → 고치기'를 코드로 돌리는 백엔드·데이터 플랫폼**을 짓는 경력 8년 이상 자리입니다. 신뢰성(SLO·자동화)은 우대 칸에 있습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build internal platforms and tools to support sensitive data discovery, review workflows, access governance, risk tracking, and remediation.",
+   "short": "민감 데이터를 찾고·검토받고·권한을 정리하고·위험을 쫓고·고치는 한 줄기 사내 플랫폼을 짓는 일.",
+   "why": "2026년 6월 개인정보보호위원회는 쿠팡이 접근 권한 관리를 소홀히 했고, 개인정보 화면에 대한 비정상 대량 조회를 잡지 못했으며, 탈퇴 회원 정보를 파기하지 않았다고 판단했습니다.[3] 시정명령도 인증 체계 전반의 키 관리·접근 통제를 강화하라는 것이었습니다.[3][4] 이 다섯 단계는 그 지적을 사람이 아니라 시스템으로 매일 막기 위한 칸들입니다 {추론}.",
+   "actually": {
+    "intro": "다섯 단어가 한 흐름입니다. 쿠팡이 내부 구조를 공개하지 않아, 같은 일을 하는 공개 도구(AWS Macie·Presidio)의 방식으로 보였습니다.[9][11]",
+    "items": [
+     "**찾기(discovery)** — 버킷·표·열마다 표본을 떠서 전화번호·카드번호·주소 같은 패턴이 있는지 본다. Macie 는 버킷 목록을 계속 훑으며 대표 표본을 골라 검사한다.[9]",
+     "**검토(review)** — 탐지는 틀린다. '진짜 개인정보인가, 시험용 가짜인가'를 데이터 주인이 확인·예외 처리하는 작업 흐름을 만든다.[11]",
+     "**접근 거버넌스** — 그 데이터를 누가 읽을 수 있고 실제로 누가 읽었나를 붙여 본다. 90일 동안 안 쓴 권한은 회수 후보다.[12][14]",
+     "**위험 추적** — 민감도 × 노출 범위(공개 버킷인지, 권한 가진 사람 수) × 양으로 점수를 매겨 목록으로 쫓는다 {추론}.",
+     "**고치기(remediation)** — 열 가리기·삭제·암호화·권한 회수를 버튼이나 자동 작업으로 실행하고, 다시 스캔해 닫혔는지 확인한다 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "민감 데이터 보호 흐름 — 이 자리는 전 단계를 잇는 플랫폼을 맡는다",
+     "steps": [
+      "찾기 · 저장소·DB·스트림 표본 스캔",
+      "분류 · 개인정보 종류·민감도 꼬리표",
+      "검토 · 데이터 주인이 확인·예외 등록",
+      "권한 대조 · 누가 읽을 수 있나 / 실제로 읽었나",
+      "위험 점수 · 목록으로 추적",
+      "고치기 · 가리기·삭제·권한 회수 → 재스캔"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "examples": [
+    {
+     "title": "표본 스캔의 아주 작은 판 — 정규식 + 검사 자리",
+     "body": "가상 표 두 개를 열 단위로 훑는다. 카드번호 꼴이어도 Luhn 검사 자리가 틀리면 버려 오탐을 줄인다. 실행 결과: orders_raw.memo: {'phone': 1} / 표본 3행 · orders_raw.card: {'card': 1} / 표본 3행 · app_logs.msg: {'email': 2} / 표본 3행. 로그에 이메일이 남는 것 자체가 고칠 대상이다.[35]",
+     "lang": "python",
+     "code": "import re\nPATTERNS = {\n    \"phone\": re.compile(r\"01[016789]-?\\d{3,4}-?\\d{4}\"),\n    \"email\": re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\"),\n    \"card\": re.compile(r\"\\b(?:\\d[ -]?){13,19}\\b\"),\n}\ndef luhn(s):\n    d = [int(c) for c in s if c.isdigit()][::-1]\n    return sum(x if i % 2 == 0 else (x*2-9 if x*2 > 9 else x*2)\n               for i, x in enumerate(d)) % 10 == 0\n# 각 열의 표본 값마다 PATTERNS 를 돌리고, card 는 luhn 이 참일 때만 센다\n# → orders_raw.card: {'card': 1}  (4111 1111 1111 1111 만 통과)"
+    }
+   ],
+   "how_far": "무엇을 민감 정보로 볼지·보관 기간·예외 기준은 보안·개인정보·GRC 쪽이 정합니다.[1] 이 자리는 그 규칙을 **수천 개 저장소에 매일 돌아가는 서비스**로 만들고, 탐지가 틀렸을 때 사람이 고칠 길을 남깁니다. 최소선은 '찾은 것 → 주인 → 조치 → 닫힘'이 한 화면·한 API 로 추적되는 것입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    9,
+    11,
+    12,
+    14,
+    35
+   ],
+   "study": [
+    "data-privacy-runbook",
+    "macie-asdd",
+    "presidio"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop backend services, APIs, data pipelines, and automation workflows that help teams identify, analyze, and reduce sensitive data exposure.",
+   "short": "스캔 결과를 받는 API·집계 파이프라인·자동 조치 작업을 직접 코딩하는 일. 손으로 하는 점검을 없앤다.",
+   "why": "공고는 이 자리를 '확장되는 백엔드 시스템을 즐겨 짓는 소프트웨어 엔지니어'에게 맞는다고 적었습니다.[1] 회사 규모의 데이터를 사람이 엑셀로 점검할 수는 없으니, 다른 팀이 스스로 노출을 확인하고 줄이게 하는 도구가 필요합니다 {추론}.",
+   "actually": {
+    "intro": "보통 이런 부품으로 나뉩니다 {추론}.",
+    "items": [
+     "**수집 API** — 스캐너·클라우드 서비스가 낸 발견 결과를 받아 같은 자원끼리 합친다(같은 열을 매일 다시 찾아도 한 건으로).",
+     "**집계 파이프라인** — 팀·서비스·데이터 종류별로 '노출 건수·위험 점수'를 매일 계산한다.",
+     "**조회 API** — 각 팀이 '우리 서비스가 가진 민감 데이터'를 묻는다.",
+     "**자동 작업** — 공개 버킷 발견 → 담당자 티켓 → 기한 넘기면 자동 차단 같은 규칙 실행.",
+     "**재확인** — 조치 뒤 다시 스캔해 닫혔는지 기록(감사 증적)."
+    ]
+   },
+   "how_far": "Staff 라서 부품 하나가 아니라 이 줄기 전체의 설계·코드 품질을 책임진다고 보는 게 맞습니다 {추론}. 언어는 요건 칸에 Python·Bash·Java·Go·C++ 중 하나 이상이라고 적혀 있습니다.[1]",
+   "level": {
+    "basic": "REST API 하나와 배치 작업 하나를 테스트와 함께 만든다",
+    "work": "중복 합치기(멱등)·재시도·부분 실패를 견디는 수집·집계 파이프라인",
+    "team": "회사 전체 저장소를 매일 도는 규모에서 비용·속도를 맞추고 다른 팀이 셀프서비스로 쓰게 한다 {추론}"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia",
+    "book-kafka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integrate with large-scale data systems such as object storage, databases, data warehouses, streaming platforms, metadata systems, and production services.",
+   "short": "S3·DB·Redshift·Kafka·메타데이터 도구·운영 서비스에 붙어 그 안의 민감 데이터를 읽어 내는 연결을 만드는 일.",
+   "why": "쿠팡 데이터 플랫폼은 S3 위의 데이터 레이크와 Hive 를 중심으로 약 70개 원천에서 하루 2TB 넘게 가져오고 하루 5천 개 넘는 작업을 돌린다고 소개됐습니다.[7] 매출·재무는 Redshift, 검색·추천·피처는 EMR 위 Hadoop 이고, 메타데이터·계보·신선도를 찾는 사내 데이터 찾기 도구가 있습니다.[8] 민감 데이터가 이 모든 곳에 흩어질 수 있으니 각각에 붙어야 합니다 {추론}.",
+   "actually": {
+    "intro": "저장소마다 붙는 방법이 다릅니다.",
+    "items": [
+     "**객체 저장소(S3)** — 버킷 목록을 받아 표본 객체를 읽는다. Macie 같은 관리형 탐지를 쓰거나 직접 스캐너를 돌린다.[9][10]",
+     "**DB·웨어하우스** — 열 이름·자료형부터 보고, 의심 열만 몇 행 표본 조회. 운영 DB 에 부하를 주지 않게 읽기 복제본을 쓴다 {추론}.",
+     "**스트림(Kafka 등)** — 흘러가는 메시지는 되돌아 볼 수 없어서 들어오는 쪽에서 표본을 떠 검사한다 {추론}.",
+     "**메타데이터 시스템** — 이미 있는 데이터 찾기 도구에 '민감도 꼬리표'를 써 넣어 다른 사람도 보게 한다.[8]",
+     "**권한·접근 기록** — Lake Formation 같은 꼬리표 기반 권한, CloudTrail 데이터 이벤트로 실제 읽기 기록을 붙인다.[13][14]"
+    ]
+   },
+   "how_far": "저장소 운영은 데이터 플랫폼 팀 몫이고, 이 자리는 **읽기 권한을 최소로 받아 붙는 쪽**입니다. 스캐너 자체가 가장 많은 민감 데이터를 보는 시스템이 되므로 스캐너의 권한·결과 저장도 보호해야 합니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    9,
+    10,
+    13,
+    14
+   ],
+   "study": [
+    "coupang-data-platform",
+    "macie-asdd",
+    "lakeformation",
+    "book-kafka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with security, data platform, and product engineering teams to translate business and risk requirements into practical engineering solutions.",
+   "short": "'개인정보 접근을 줄여라' 같은 요구를 각 팀이 실제로 돌릴 수 있는 설계·코드로 바꾸는 일.",
+   "why": "법·규제 문장은 '접근 권한을 필요한 만큼만 부여하라', '접속 기록을 보관·점검하라'처럼 추상적입니다.[15] 쿠팡은 사고 뒤 키 관리 체계 정비와 모니터링 개선을 국정감사에서 약속했습니다.[6] 그 약속을 어느 팀이 무엇을 바꾸는 일로 쪼개는 사람이 필요합니다 {추론}.",
+   "actually": {
+    "intro": "보통 이런 번역입니다 {추론}.",
+    "items": [
+     "'필요한 사람만 본다' → 표 단위 권한을 열 단위 꼬리표 권한으로 바꾸는 설계.[13]",
+     "'접속 기록 점검' → 개인정보 표 읽기 기록을 모아 평소와 다른 대량 조회에 경보.[14][15][34]",
+     "'퇴사자 권한 즉시 회수' → 인사 시스템 이벤트 → 권한 자동 회수 작업.",
+     "'보관 기간 지나면 파기' → 꼬리표 + 수명 규칙 + 파기 확인 보고."
+    ]
+   },
+   "how_far": "요구의 '무엇을'은 보안·법무가, '어떻게'를 이 자리가 맡습니다. 설계 문서로 대안·비용·일정을 적어 합의를 받는 것까지가 일입니다.[27] {추론}",
+   "refs": [
+    6,
+    13,
+    14,
+    15,
+    27
+   ],
+   "study": [
+    "pipc-safety",
+    "staff-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with data owners and platform teams to improve how sensitive data is stored, accessed, transformed, shared, and monitored.",
+   "short": "데이터 주인과 함께 민감 데이터의 저장·접근·가공·공유·감시 방식을 고쳐 나가는 일.",
+   "why": "개인정보보호위원회는 쿠팡이 탈퇴 회원 정보를 파기하지 않은 것과 비정상 대량 조회를 탐지하지 못한 것을 따로 지적했습니다.[3] 정부 조사단은 웹 접속 기록 25.6TB 를 분석해야 했습니다.[5] 저장·접근·감시가 처음부터 잘 돼 있어야 사고 때도 빨리 범위를 압니다 {추론}.",
+   "actually": {
+    "intro": "다섯 동사마다 보통 하는 개선입니다 {추론}.",
+    "items": [
+     "**저장** — 암호화, 보관 기간 꼬리표, 필요 없는 사본 지우기.",
+     "**접근** — 사람 대신 역할·임시 자격, 안 쓰는 권한 회수.[12]",
+     "**가공** — 분석용 표에는 가명·마스킹된 열만 내려보내기.[11][33]",
+     "**공유** — 다른 계정·외부로 나가는 데이터 목록과 승인 기록.[12]",
+     "**감시** — 민감 표 읽기 기록·대량 조회 경보·로그에 개인정보 남기지 않기.[14][35]"
+    ]
+   },
+   "how_far": "데이터를 실제로 바꾸는 건 데이터 주인입니다. 이 자리는 '안전한 길이 가장 쉬운 길'이 되게 도구와 기본값을 만듭니다.[21] {추론}",
+   "refs": [
+    3,
+    5,
+    11,
+    12,
+    14,
+    21,
+    35
+   ],
+   "study": [
+    "data-privacy-runbook",
+    "bsrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's, Master's, or PhD in Computer Science, Engineering, or a related technical field.",
+   "short": "컴퓨터공학·공학 계열 학사 이상. 석·박사도 같은 칸이다.",
+   "why": "공고의 기본 자격 첫 줄입니다.[1] 같은 사무소 데이터 보안 공고에는 학위 줄이 없어, 이 공고가 더 높은 직급 쪽으로 적혔다고 볼 수 있습니다 {추론}.[2]",
+   "how_far": "관련 학과면 충족입니다. 비전공이면 지원 전에 채용 담당에게 확인하는 게 안전합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of software engineering, systems engineering, or Site Reliability Engineering experience supporting large-scale production environments.",
+   "short": "대규모 운영 환경을 받친 개발·시스템·SRE 경력 8년 이상.",
+   "why": "공고 직급은 Lv. 6-I(Staff)입니다.[1] 같은 직급의 데이터 보안 공고는 연차를 적지 않았지만, 이 공고는 8년을 못 박았습니다.[1][2]",
+   "how_far": "세 경력 중 무엇이든 '운영 중인 큰 시스템'을 책임진 기간이면 됩니다. 면접에서는 연차보다 직접 운영한 규모(요청 수·데이터 양·장애 대응)를 숫자로 묻기 쉽습니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong technical leadership experience driving complex, cross-functional infrastructure or platform initiatives.",
+   "short": "여러 팀이 걸린 인프라·플랫폼 과제를 기술적으로 앞장서 끝까지 끈 경험.",
+   "why": "업무 다섯 줄 중 두 줄이 보안·데이터 플랫폼·제품 팀, 데이터 주인과의 협업입니다.[1] 권한 회수나 저장 방식 변경은 다른 팀의 일을 바꾸게 하는 일이라 기술 리더십 없이는 안 끝납니다 {추론}.",
+   "actually": {
+    "intro": "Staff 엔지니어의 리더십은 보통 이런 모습으로 설명됩니다.[26]",
+    "items": [
+     "방향 정하기 — 여러 팀이 따를 기술 방향을 문서로 낸다.",
+     "어려운 일 직접 풀기 — 막힌 문제를 코드로 뚫는다.",
+     "합의 끌어내기 — 권한 없이 설득해 다른 팀의 일정에 넣는다.",
+     "사람 키우기 — 리뷰·멘토링으로 팀 수준을 올린다."
+    ]
+   },
+   "how_far": "관리자 경험이 아니라 개인 기여자로 이끈 사례가 필요합니다. '내가 제안 → 몇 팀이 바꿈 → 결과 숫자' 꼴로 두세 개 준비합니다 {추론}.",
+   "refs": [
+    1,
+    26
+   ],
+   "study": [
+    "staff-eng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, building, and operating large-scale distributed systems and cloud-native platforms.",
+   "short": "큰 분산 시스템·클라우드 네이티브 플랫폼을 설계하고 만들고 직접 운영해 본 경험.",
+   "why": "회사 전체 저장소를 매일 스캔하는 일은 그 자체로 분산 작업입니다. 수천 개 버킷·표를 나눠 돌리고, 실패한 조각만 다시 돌리고, 결과를 한곳에 모아야 합니다 {추론}. 쿠팡 데이터 플랫폼만 해도 하루 5천 개 넘는 작업이 돕니다.[7]",
+   "how_far": "'설계·구축·운영' 세 동사가 다 있습니다 — 만들고 넘긴 경험보다 운영하며 고친 경험이 더 직접 닿습니다 {추론}.",
+   "refs": [
+    7
+   ],
+   "study": [
+    "ddia",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of system architecture, networking, operating systems, observability, and performance engineering.",
+   "short": "구조·네트워크·운영체제·관측성·성능을 바닥부터 이해하고 있어야 한다는 줄.",
+   "why": "스캐너는 남의 저장소를 읽습니다. 너무 빨리 읽으면 운영 DB 를 느리게 하고, 너무 느리면 하루 안에 못 끝납니다 {추론}. 어디서 느린지 재고(관측성) 고칠 줄 알아야 합니다.",
+   "actually": {
+    "intro": "이 자리에서 이 지식이 쓰이는 곳입니다 {추론}.",
+    "items": [
+     "네트워크 — 다른 계정·VPC 의 저장소에 붙는 경로와 권한.",
+     "운영체제 — 큰 파일을 표본으로 읽을 때 메모리·파일 핸들.",
+     "관측성 — 스캔 작업마다 처리량·실패율·지연을 지표·추적으로 남김.[20][25]",
+     "성능 — 표본 크기와 탐지 정확도의 맞바꿈, 대상 DB 에 주는 부하 한도."
+    ]
+   },
+   "how_far": "모든 걸 깊게 알 필요는 없고, 성능 문제를 '측정 → 가설 → 고침 → 다시 측정'으로 풀어 본 사례 하나가 있으면 좋습니다 {추론}.",
+   "refs": [
+    20,
+    25
+   ],
+   "study": [
+    "sre-book-ko",
+    "otel"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with cloud platforms, preferably AWS, including compute, storage, networking, containerization, and identity services.",
+   "short": "클라우드(가급적 AWS)의 연산·저장·네트워크·컨테이너·신원 서비스를 다뤄 본 경험.",
+   "why": "쿠팡 데이터 레이크는 AWS S3 위에 있고 분석은 Redshift·EMR 에서 돕니다.[7][8] 민감 데이터 탐지·권한 관리도 AWS 서비스(Macie·Lake Formation·IAM Access Analyzer)와 맞물립니다.[9][12][13]",
+   "how_far": "AWS 자격증보다 S3·IAM·EKS·VPC 를 실제로 설정하고 장애를 낸 뒤 고친 경험이 낫습니다 {추론}. 컨테이너는 스캐너를 쿠버네티스 작업으로 돌리는 데 쓰입니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    9,
+    12,
+    13
+   ],
+   "study": [
+    "access-analyzer",
+    "lakeformation",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience developing automation for deployment, monitoring, incident response, and platform operations.",
+   "short": "배포·모니터링·사고 대응·운영을 사람 손 대신 자동으로 돌게 만든 경험.",
+   "why": "민감 데이터 노출은 '사고'입니다. 공개 버킷이 생기면 누군가 밤에 손으로 막는 대신 자동으로 감지·차단·담당자 호출이 돼야 합니다 {추론}. 손으로 반복하는 운영 일(toil)을 줄이는 것이 SRE 의 기본 일입니다.[18]",
+   "actually": {
+    "intro": "이 자리에 맞춘 예입니다 {추론}.",
+    "items": [
+     "배포 — 스캐너 규칙(새 정규식)을 코드처럼 리뷰·시험 후 배포.",
+     "모니터링 — 스캔 누락(어제 못 돈 저장소)·탐지 급증 경보.[20]",
+     "사고 대응 — 대량 노출 발견 시 지휘·소통 역할을 나눈 절차.[19]",
+     "운영 — 스캔 결과가 쌓인 저장소의 보관·정리 작업."
+    ]
+   },
+   "how_far": "직접 만든 자동화 하나를 '전에는 주당 몇 시간 → 지금은 0' 같은 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "sre-book-ko",
+    "terraform"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Software engineering experience, especially in backend, platform, infrastructure, or distributed systems development.",
+   "short": "백엔드·플랫폼·인프라·분산 시스템 쪽 소프트웨어 개발 경험.",
+   "why": "같은 사무소의 데이터 보안 엔지니어링 공고는 기본 자격 첫 줄로 이 문장을 그대로 씁니다.[2] 이 자리가 보안 '운영'이 아니라 보안 '플랫폼 개발'이라는 신호입니다 {추론}.",
+   "how_far": "보안 경력이 없어도 백엔드·플랫폼 개발 경력이 단단하면 문이 열려 있는 줄로 읽힙니다 — 공고 요건 어디에도 보안 자격증이 없습니다.[1] {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong programming and scripting skills, such as Python, Bash, Java,Go,C++, or similar languages.",
+   "short": "Python·Bash·Java·Go·C++ 같은 언어로 프로그램과 스크립트를 능숙하게 짠다.",
+   "why": "탐지 규칙·자동화는 Python 이 흔하고, 대량 처리 서비스는 Java·Go 로 짜는 경우가 많습니다 {추론}. 공고 기술 칸에도 같은 언어가 올라 있습니다.[1]",
+   "level": {
+    "basic": "Python 으로 정규식 탐지기와 CLI 하나, Bash 로 작업 묶음",
+    "work": "Java 나 Go 로 동시 처리·재시도가 있는 서비스",
+    "team": "여러 팀이 쓰는 라이브러리·SDK 를 설계하고 유지 {추론}"
+   },
+   "how_far": "모든 언어가 아니라 '하나 이상'입니다. 주력 하나 + 스크립트 하나면 충분합니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good understanding of cloud infrastructure, especially AWS services, IAM concepts, permissions, logging, and access patterns.",
+   "short": "AWS 의 IAM·권한·로그·접근 패턴을 읽을 줄 알아야 '누가 무엇을 볼 수 있나'를 계산한다.",
+   "why": "접근 거버넌스는 결국 '이 민감 표를 누가 읽을 수 있고, 실제로 읽었나'입니다. 앞은 IAM 정책을, 뒤는 접근 로그를 읽어야 답이 나옵니다.[12][14] 이 줄은 같은 사무소 데이터 보안 공고에도 글자 그대로 있습니다.[2]",
+   "actually": {
+    "intro": "AWS 에서 보통 이렇게 계산합니다.",
+    "items": [
+     "**IAM 정책** — 사람·역할에 붙은 허용·거부 규칙을 풀어 '읽을 수 있는 자원 목록'을 만든다.",
+     "**Access Analyzer** — 외부 계정에 열린 자원, 안 쓰는 역할·권한을 찾아 준다.[12]",
+     "**CloudTrail 데이터 이벤트** — S3 객체 읽기 같은 데이터 단위 접근 기록(기본으로는 안 켜져 있다).[14]",
+     "**접근 패턴** — 평소 하루 100건 읽던 역할이 10만 건을 읽으면 이상 신호 {추론}."
+    ]
+   },
+   "how_far": "정책 JSON 을 보고 '이 역할이 이 버킷을 읽을 수 있나'를 손으로 판단할 수 있어야 하고, 그 판단을 코드로 대량으로 돌리는 것이 이 자리의 일입니다 {추론}.",
+   "refs": [
+    2,
+    12,
+    14
+   ],
+   "study": [
+    "access-analyzer",
+    "pipc-safety"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating mission-critical services with demanding availability, latency, and scalability requirements.",
+   "short": "멈추면 안 되고 빨라야 하고 계속 커지는 핵심 서비스를 운영해 본 경험(우대).",
+   "why": "권한 회수나 접근 차단을 자동으로 하는 시스템은 잘못 돌면 정상 서비스를 멈춥니다 {추론}. 가용성 목표를 숫자로 다뤄 본 사람이 이런 위험을 압니다.[22]",
+   "how_far": "우대 칸이라 없어도 지원할 수 있습니다. 있다면 '몇 % 가용성, 몇 ms 지연'을 지킨 이야기로 씁니다 {추론}.",
+   "refs": [
+    22
+   ],
+   "study": [
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in Kubernetes, containers, infrastructure as code, CI/CD, and modern observability platforms.",
+   "short": "쿠버네티스·컨테이너·코드형 인프라·CI/CD·관측성 도구를 깊이 다뤄 본 경험(우대).",
+   "why": "스캐너와 자동화 작업을 컨테이너로 돌리고, 계정마다 같은 설정(권한·로그)을 코드로 깔고, 규칙 변경을 CI/CD 로 내보내는 것이 보통의 구성입니다 {추론}. 공고 기술 칸에도 Kubernetes 가 있습니다.[1]",
+   "actually": {
+    "intro": "이 자리에서 쓰일 만한 곳입니다 {추론}.",
+    "items": [
+     "쿠버네티스 — 저장소별 스캔 작업을 배치 작업으로 나눠 돌림.[23]",
+     "코드형 인프라 — 새 계정에 CloudTrail 데이터 이벤트·권한을 Terraform 으로 똑같이.[24]",
+     "CI/CD — 탐지 규칙의 시험(정답 표본에서 놓침·오탐)을 통과해야 배포.",
+     "관측성 — 지표·로그·추적을 OpenTelemetry 로 한 방식으로.[25]"
+    ]
+   },
+   "how_far": "'깊은 전문성'이지만 우대입니다. 하나를 실제 운영 수준으로 해 봤으면 나머지는 배울 수 있다고 말할 근거가 됩니다 {추론}.",
+   "refs": [
+    1,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "book-k8s",
+    "terraform",
+    "otel"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience defining and managing Service Level Objectives (SLOs), Service Level Indicators (SLIs), and reliability engineering practices.",
+   "short": "'얼마나 잘 돌아야 하나'를 지표(SLI)와 목표(SLO)로 정하고 관리해 본 경험(우대).",
+   "why": "SLI 는 서비스 상태를 재는 숫자(성공 요청 비율 등), SLO 는 그 숫자의 목표입니다.[16] 보안 플랫폼에도 '어제 스캔해야 할 저장소 중 몇 %를 실제로 스캔했나' 같은 신뢰성 목표가 필요합니다 {추론}.",
+   "examples": [
+    {
+     "title": "오류 예산과 소진 속도",
+     "body": "30일 가용성 SLO 99.9%, 요청 5천만 건(가상)이면 실패해도 되는 몫(오류 예산)은 5만 건입니다. 지난 1시간 7만 건 중 1,050건이 실패했다면 오류율 1.50% 로 허용치의 15배 속도로 예산을 쓰는 중이고, 이대로면 48시간 만에 예산이 바닥납니다. 이 '소진 속도'로 경보를 거는 것이 보통의 방식입니다.[17] 실행 결과: 오류 예산: 50,000 건 / 1시간 오류율 1.50%, 소진 속도 15.0배 / 이 속도면 예산이 48시간 만에 바닥",
+     "lang": "python",
+     "code": "total, slo = 50_000_000, 0.999\nbudget = total * (1 - slo)          # 50,000\nreq_h, err_h = 70_000, 1_050\nburn = (err_h / req_h) / (1 - slo)  # 15.0\nprint(f\"{budget:,.0f}\", f\"{burn:.1f}\", f\"{30*24/burn:.0f}h\")"
+    }
+   ],
+   "how_far": "SLO 를 정한 뒤 '예산을 다 쓰면 새 기능 대신 안정화'처럼 행동 규칙까지 합의해 본 경험이면 충분합니다.[16][17]",
+   "refs": [
+    16,
+    17
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Track record of improving system reliability, reducing operational burden, and increasing engineering velocity through automation.",
+   "short": "자동화로 안정성을 올리고 운영 부담을 줄이고 개발 속도를 높인 실적(우대).",
+   "why": "보안 점검이 사람 손에 있으면 개발 팀의 속도를 늦춥니다. 자동 탐지·자동 조치는 보안과 속도를 같이 올리는 방법입니다 {추론}. SRE 는 운영 일의 비중을 줄이는 것을 목표로 둡니다.[18]",
+   "how_far": "'실적(track record)'이라 결과 숫자가 필요합니다 — 장애 건수, 처리 시간, 손으로 하던 시간 같은 전·후 비교 {추론}.",
+   "refs": [
+    18
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience driving technical strategy and influencing architecture decisions across multiple teams and organizations.",
+   "short": "여러 팀·조직의 구조 결정에 영향을 주고 기술 전략을 끌어 본 경험(우대).",
+   "why": "민감 데이터를 '어디에 어떻게 저장할지'는 각 팀의 구조 결정입니다. 이 자리가 바꾸려면 그 결정 자리에 들어가야 합니다 {추론}. 큰 회사에서는 설계 문서와 리뷰가 그 통로입니다.[27]",
+   "how_far": "설계 문서를 써서 다른 팀의 구조를 바꾼 사례 하나면 충분합니다 {추론}. 지금 올라와 있는 같은 공고의 고친 판도 설계 문서 작성·발표를 업무로 적었습니다.[1]",
+   "refs": [
+    1,
+    27
+   ],
+   "study": [
+    "staff-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Type of work model",
+   "short": "여기부터는 우대사항이 아니라 근무 형태 안내다.",
+   "why": "쿠팡 공고 양식상 우대사항 칸 뒤에 붙는 근무 방식 설명입니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hybrid - Our Hybrid work model: Coupang hybrid work model is designed to enable a culture of collaboration",
+   "short": "하이브리드 — 주 2일 이상 사무실, 주 3일 재택 가능. 직무에 따라 더 나올 수 있다.",
+   "why": "이 공고는 '최소 주 2일 출근·주 3일 재택'으로 적었습니다.[1] 같은 사무소 데이터 보안 공고는 '주 3일 출근·2일 재택'이라 숫자가 다릅니다 — 실제 조건은 면접 때 확인합니다.[2] {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to consider",
+   "short": "아래는 법에 따른 안내 문구다.",
+   "why": "쿠팡 공고에 공통으로 붙는 마지막 칸입니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Those eligible for employment protection (recipients of veteran",
+   "short": "보훈 대상자·장애인 등은 관련 법에 따라 채용에서 우대받을 수 있다는 표준 문구.",
+   "why": "같은 문구가 같은 사무소의 다른 공고에도 그대로 있습니다.[2]",
+   "refs": [
+    2
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "보안 지식보다 **백엔드·데이터 플랫폼 실력**이 단단한 개발자[1][2]",
+   "'어디에 뭐가 있는지 모르는' 상태를 목록과 숫자로 바꾸는 게 재미있는 사람 {추론}",
+   "사고가 공개된 회사에서 재발을 시스템으로 막는 일을 하고 싶은 사람[3]",
+   "여러 팀을 설득해 저장·권한 방식을 바꾸는 일이 괴롭지 않은 사람[1]"
+  ],
+  "hard": [
+   "제목(SRE)과 본문(보안 소프트웨어 엔지니어)이 달라 실제 범위를 면접에서 꼭 물어야 한다[1]",
+   "경력 8년 이상이 필수다[1]",
+   "근무지가 벵갈루루다 — 취업 자격 요건은 공고에 없어 지원 전에 확인한다[1]",
+   "탐지는 늘 틀린다 — 오탐·놓침을 줄이는 지루한 조율이 일의 큰 몫이다[11] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "S3 버킷 2만 개를 매일 스캔해야 합니다. 비용과 시간을 어떻게 맞추겠어요?",
+   "a": "표본 뜨기·바뀐 것만·위험 높은 곳 먼저 — 찾기 줄.[9]"
+  },
+  {
+   "q": "카드번호 탐지가 하루 3천 건씩 쏟아지는데 대부분 시험 데이터입니다. 어떻게 줄이죠?",
+   "a": "검사 자리·주변 문맥·허용 목록·주인 검토 — 검토 줄.[10][11]"
+  },
+  {
+   "q": "이 민감 표를 '읽을 수 있는 사람'과 '실제로 읽은 사람'을 어떻게 각각 구하나요?",
+   "a": "IAM 정책 풀기 + 데이터 접근 기록 — IAM·로그 줄.[12][14]"
+  },
+  {
+   "q": "어떤 역할이 평소의 1000배로 개인정보 표를 읽습니다. 무엇을 자동으로 하고 무엇을 사람에게 넘기겠어요?",
+   "a": "쿠팡 사고에서 지적된 '비정상 대량 조회 미탐지' — 감시 줄.[3]"
+  },
+  {
+   "q": "이 보안 플랫폼의 SLO 를 하나 정한다면 무엇으로 하겠어요?",
+   "a": "스캔 범위·신선도 같은 지표 — SLO 줄.[16]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Site Reliability Engineer (현재 제목: Staff Security Software Engineer)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8417787",
+   "kind": "posting",
+   "date": "2026-11-25 게시 · 2026-12-07 갱신",
+   "note": "이 공고. 우리가 받은 판은 제목 SRE·본문 'Staff Software Engineer, Security Engineering'(민감 데이터 보호 플랫폼) — 업무 5·기본 10·우대 5, 주 2일 이상 출근. 그린하우스 API(2026-12-10 확인): 부서 Global Security, 직급 Lv. 6-I, 요청 번호 R0082672, 근무지 Bengaluru. 12-07 갱신으로 제목이 'Staff Security Software Engineer'로 바뀌고 본문이 보안·AI 플랫폼 OKR·설계 문서·POC·멘토링, 경력 6년 이상으로 다시 쓰였다. 연봉·복지 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Staff Security Engineer (Data Security Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7938018",
+   "kind": "posting",
+   "date": "2026-05-21 게시 · 2026-12-04 갱신",
+   "note": "같은 사무소의 짝 공고 — 업무 다섯 줄이 이 공고와 글자까지 같다. 그린하우스 API: 부서 Security & Privacy and Data Governance, Lv. 6-I, R0073334. 기본 자격은 백엔드·플랫폼 개발, Python·Java·Go·Scala, AWS IAM·권한·로그 세 줄. 주 3일 이상 출근"
+  },
+  {
+   "n": 3,
+   "title": "디지털데일리 · [개인정보위 쿠팡 제재①] 정보 유출에만 4235억원대 과징금…\"기본 안전조치 소홀\"",
+   "url": "https://www.ddaily.co.kr/page/view/2026061110411439721",
+   "kind": "news",
+   "date": "2026-06-11",
+   "note": "과징금 총 6246억 8100만원(유출 건 4235억 7500만원), 회원 3322만여 명·비회원 433만여 명. 지적: 서명키 평문 열람·퇴사 뒤 미교체(접근 권한 관리 소홀), 개인정보 화면 비정상 대량 조회·없는 회원 토큰 접근 미탐지, 신고 지연, 탈퇴 회원 정보 미파기, 보존 명령 뒤 웹 접속 기록 삭제. 시정명령: 인증 체계 전반의 키 관리·접근 통제 강화"
+  },
+  {
+   "n": 4,
+   "title": "바이라인네트워크 · 쿠팡이 보안에서 실패한 것들",
+   "url": "https://byline.network/2026/06/11-664/",
+   "kind": "news",
+   "date": "2026-06-11",
+   "note": "개인정보위 과징금 6,246억 8,100만원, 배송지 페이지 약 1억 4,800만 회 접근, 시정명령(키 관리·접근 통제) — 다른 풀이에서 확인"
+  },
+  {
+   "n": 5,
+   "title": "뉴시스 · 쿠팡 해킹 개인정보, 제3자 전송 확인 안돼…재발 방지책 마련",
+   "url": "https://www.newsis.com/view/NISX20260210_0003510021",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 — 웹 로그 25.6TB·6,642억 건 분석, 신고 지연·자료 보전 명령 미이행(다른 풀이에서 확인)"
+  },
+  {
+   "n": 6,
+   "title": "디지털데일리 · 쿠팡 CISO \"개인정보 유출 후 키 관리·모니터링 개선…보안 투자 지속\" [2026 국감]",
+   "url": "https://www.ddaily.co.kr/page/view/2026100616443305036",
+   "kind": "news",
+   "date": "2026-10-06",
+   "note": "키 관리 체계 정비, 하드웨어 기반 키 관리 강화, 패스키 도입(다른 풀이에서 확인)"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · Data platform 2022: Global expansion in petabytes",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "kind": "company",
+   "date": "2022",
+   "note": "회사 기술 블로그 — S3 데이터 레이크, Hive 소비 층, 하루 5천 개 넘는 작업, 약 70개 원천에서 하루 2TB 넘게 수집. 본문은 403 으로 막혀 검색 요약으로만 확인(2026-12-10)"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering · Data platform 2022: Transforming bytes to business insights",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-transforming-bytes-to-business-insights-9885ab9dce37",
+   "kind": "company",
+   "date": "2022",
+   "note": "회사 기술 블로그 — 매출·재무 Redshift, EMR 위 Hadoop(검색·추천·피처), 메타데이터·계보·신선도를 찾는 데이터 찾기 도구. 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 9,
+   "title": "Amazon Macie · Performing automated sensitive data discovery",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "kind": "reference",
+   "note": "버킷 목록을 계속 평가해 대표 표본 객체를 골라 검사 — 쿠팡이 쓴다는 근거는 없음"
+  },
+  {
+   "n": 10,
+   "title": "Amazon Macie · Discovering sensitive data with Macie",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/data-classification.html",
+   "kind": "reference",
+   "note": "관리형 탐지기(카드번호·비밀 키·여권 번호 등)·사용자 정의 탐지기·허용 목록"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Presidio · Data Protection and De-identification SDK",
+   "url": "https://microsoft.github.io/presidio/",
+   "kind": "reference",
+   "note": "오픈소스 — 탐지(정규식·NER·검사 자리·문맥)와 가리기를 나눈 구조, 자동 탐지가 전부를 찾는다는 보장은 없다고 밝힘"
+  },
+  {
+   "n": 12,
+   "title": "AWS IAM · What is IAM Access Analyzer?",
+   "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html",
+   "kind": "reference",
+   "note": "외부에 열린 자원·안 쓰는 접근 찾기, 정책 검사"
+  },
+  {
+   "n": 13,
+   "title": "AWS Lake Formation · What is AWS Lake Formation?",
+   "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+   "kind": "reference",
+   "note": "데이터 레이크의 표·열 단위 권한, 꼬리표 기반 접근 통제"
+  },
+  {
+   "n": 14,
+   "title": "AWS CloudTrail · Logging data events",
+   "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/logging-data-events-with-cloudtrail.html",
+   "kind": "reference",
+   "note": "S3 객체 읽기 같은 데이터 단위 접근 기록 — 기본으로는 기록되지 않아 따로 켠다"
+  },
+  {
+   "n": 15,
+   "title": "국가법령정보센터 · 개인정보의 안전성 확보조치 기준",
+   "url": "https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준",
+   "kind": "reference",
+   "note": "접근 권한 관리·접속 기록 보관과 점검 — 국내 기준(이 자리는 인도 근무지만 데이터는 한국 고객 것)"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·SLA 정의"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도(burn rate), 여러 창 경보"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "손으로 반복하는 운영 일을 줄이는 법"
+  },
+  {
+   "n": 19,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "사고 지휘·운영·소통 역할 나누기"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 경보"
+  },
+  {
+   "n": 21,
+   "title": "Google · Building Secure and Reliable Systems (O'Reilly, 2020, 무료 공개)",
+   "url": "https://sre.google/books/",
+   "kind": "reference",
+   "note": "안전한 기본값을 가진 공통 도구로 보안을 지키는 법"
+  },
+  {
+   "n": 22,
+   "title": "AWS Well-Architected · Reliability Pillar — Availability",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/availability.html",
+   "kind": "reference",
+   "note": "가용성 목표와 허용 정지 시간"
+  },
+  {
+   "n": 23,
+   "title": "Kubernetes 문서 · Jobs",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/job/",
+   "kind": "reference",
+   "note": "끝나는 배치 작업, 병렬·재시도"
+  },
+  {
+   "n": 24,
+   "title": "HashiCorp · What is Terraform?",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference",
+   "note": "코드형 인프라"
+  },
+  {
+   "n": 25,
+   "title": "OpenTelemetry 문서",
+   "url": "https://opentelemetry.io/docs/",
+   "kind": "reference",
+   "note": "지표·로그·추적을 한 방식으로 남기는 표준"
+  },
+  {
+   "n": 26,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 역할 — 일반론"
+  },
+  {
+   "n": 27,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "다른 회사의 설계 문서 관례"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · Bengaluru",
+   "url": "https://www.coupang.jobs/en/locations/bengaluru/",
+   "kind": "company",
+   "note": "Coupang Dev Center 벵갈루루 주소(다른 풀이에서 확인)"
+  },
+  {
+   "n": 29,
+   "title": "Coupang Careers · Why Coupang",
+   "url": "https://www.coupang.jobs/en/why-coupang/",
+   "kind": "company",
+   "note": "전 세계 공통 복지 소개 — 직무·지역·자격에 따라 다르다고 적힘, 금액 없음"
+  },
+  {
+   "n": 30,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값(CEO 보수 배율 항목)"
+  },
+  {
+   "n": 31,
+   "title": "Coupang Careers · Staff AI Engineer (Digital Trust, Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8351526",
+   "kind": "posting",
+   "date": "2026-11-12",
+   "note": "같은 직급(Lv. 6-I)·보안 쪽 부서(Security & Privacy and Data Governance)의 미국 공고 — 기본급 $138,000~$297,000, 연 보너스 기본급의 0~20%(다른 풀이에서 확인)"
+  },
+  {
+   "n": 32,
+   "title": "CXOToday · Coupang Expands India Tech Footprint with Hyderabad Office Launch",
+   "url": "https://cxotoday.com/press-release/coupang-expands-india-tech-footprint-with-hyderabad-office-launch-strengthens-global-innovation-leadership/",
+   "kind": "news",
+   "date": "2025-08-20",
+   "note": "회사 보도자료 — 인도 개발 센터 2023년 말 개소"
+  },
+  {
+   "n": 33,
+   "title": "Nishant Bhajaria · Data Privacy: A runbook for engineers (Manning, 2022)",
+   "url": "https://www.manning.com/books/data-privacy",
+   "kind": "reference",
+   "note": "데이터 분류·목록·공유·삭제·접근 요청을 엔지니어 관점에서"
+  },
+  {
+   "n": 34,
+   "title": "개인정보보호위원회 · 개인정보의 안전성 확보조치 기준 안내서",
+   "url": "https://www.pipc.go.kr/np/default/page.do?mCode=H010000000",
+   "kind": "reference",
+   "date": "2024-10",
+   "note": "접근 통제·암호화·접속 기록 해설"
+  },
+  {
+   "n": 35,
+   "title": "OWASP · Logging Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "로그에 남기지 말 것(비밀번호·토큰·개인정보), 로그 보호·접근 기록"
+  }
+ ],
+ "caveat": "우리가 받은 공고 판(제목 SRE, 본문 민감 데이터 보호 플랫폼)을 풀었습니다. 2026-12-07 회사가 같은 번호의 공고를 'Staff Security Software Engineer'로 고쳐 본문을 보안·AI 플랫폼 일반으로 다시 썼으니, 지원할 때는 지금 올라온 본문과 맞춰 봐야 합니다.[1] 쿠팡이 민감 데이터 탐지 플랫폼의 구조를 직접 설명한 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고와 짝 공고, 2022년 데이터 플랫폼 블로그(본문 403 — 검색 요약으로만 확인), 2026년 개인정보보호위원회 제재·국정감사 보도입니다. 탐지·권한·로그의 모양은 AWS·Presidio·Google SRE 문서로 '보통 이런 것'을 보였고, 예제의 표·숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "data-privacy-runbook",
+   "title": "Data Privacy: A runbook for engineers",
+   "by": "Nishant Bhajaria · Manning · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/data-privacy",
+   "why": "데이터 분류·목록 만들기·공유·삭제를 엔지니어가 도구로 푸는 법 — 업무 첫 줄(찾기·검토·고치기)의 바탕."
+  },
+  {
+   "id": "macie-asdd",
+   "title": "Amazon Macie · 자동 민감 데이터 탐지",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/macie/latest/user/discovery-asdd.html",
+   "why": "S3 를 표본으로 훑어 민감 데이터를 찾는 관리형 방식 — 직접 스캐너를 짓기 전에 기준선을 잡는다."
+  },
+  {
+   "id": "presidio",
+   "title": "Microsoft Presidio",
+   "by": "Microsoft · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://microsoft.github.io/presidio/",
+   "why": "정규식·문맥·검사 자리로 개인정보를 찾고 가리는 라이브러리. 탐지기를 직접 추가해 보며 오탐·놓침을 체감한다."
+  },
+  {
+   "id": "access-analyzer",
+   "title": "AWS IAM Access Analyzer",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/what-is-access-analyzer.html",
+   "why": "외부에 열린 자원·안 쓰는 권한 찾기 — 'IAM·권한·접근 패턴' 요건과 접근 거버넌스 업무."
+  },
+  {
+   "id": "lakeformation",
+   "title": "AWS Lake Formation",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/lake-formation/latest/dg/what-is-lake-formation.html",
+   "why": "데이터 레이크의 열 단위·꼬리표 기반 권한 — 민감도 꼬리표를 권한으로 잇는 방법."
+  },
+  {
+   "id": "pipc-safety",
+   "title": "개인정보의 안전성 확보조치 기준 안내서",
+   "by": "개인정보보호위원회 · 2024",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.pipc.go.kr/np/default/page.do?mCode=H010000000",
+   "why": "접근 권한·접속 기록·암호화를 한국 기준으로 — 쿠팡이 제재받은 항목이 무엇을 요구하는지 원문으로 본다."
+  },
+  {
+   "id": "coupang-data-platform",
+   "title": "Data platform 2022 (1·2부)",
+   "by": "Coupang Engineering Blog",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "why": "쿠팡 데이터가 어디(S3·Hive·Redshift·EMR)에 있는지 회사가 직접 설명한 글 — 통합 대상 목록. 한국어 번역본도 있다."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 바이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "구글 SRE 책 한국어판. SLO·운영 일 줄이기·모니터링·사고 관리 — 자격·우대의 신뢰성 줄 전부. 영어 원문은 sre.google 에서 무료."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook",
+   "by": "Google · O'Reilly · 2018 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "why": "SLO 를 실제로 정하고 소진 속도로 경보를 거는 실습서 — SLO·SLI 우대 줄."
+  },
+  {
+   "id": "bsrs",
+   "title": "Building Secure and Reliable Systems",
+   "by": "Google · O'Reilly · 2020 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://sre.google/books/",
+   "why": "보안과 신뢰성을 한 시스템 설계로 — SRE 제목과 보안 본문이 섞인 이 자리에 맞는 책."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "저장소·스트림·배치·분산의 바탕 — 대규모 데이터 시스템에 붙고 파이프라인을 짓는 줄."
+  },
+  {
+   "id": "terraform",
+   "title": "Terraform 문서",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "why": "계정마다 같은 로그·권한 설정을 코드로 까는 법 — 코드형 인프라 우대 줄."
+  },
+  {
+   "id": "otel",
+   "title": "OpenTelemetry 문서",
+   "by": "CNCF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/",
+   "why": "지표·로그·추적을 한 방식으로 — 관측성 요건."
+  },
+  {
+   "id": "staff-eng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "권한 없이 여러 팀의 방향을 잡는 법 — 기술 리더십·전략 줄."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "스캔 작업을 Job 으로 돌리고 실패를 읽는 법 — 컨테이너·쿠버네티스 줄."
+  },
+  {
+   "id": "book-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kafka",
+   "why": "스트리밍 플랫폼에 붙어 레코드를 읽는 법 — 스트림 쪽 민감 데이터 검사의 바탕."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "민감 데이터 찾기",
+   "time": "2주",
+   "goal": "정규식·검사 자리·문맥으로 개인정보를 찾고, 오탐과 놓침을 숫자로 잰다.",
+   "resources": [
+    "data-privacy-runbook",
+    "presidio",
+    "macie-asdd"
+   ],
+   "task": "가상 주문·로그 표 3개(1만 행, 일부러 전화번호·이메일·가짜 카드번호를 섞음)를 만들고, 열 단위 표본 스캐너를 Python 으로 짠다. 정답 표에 대해 정밀도·재현율을 출력한다."
+  },
+  {
+   "title": "누가 볼 수 있나·누가 봤나",
+   "time": "2주",
+   "goal": "IAM 정책과 접근 기록을 붙여 '읽을 수 있음 vs 실제로 읽음'을 계산한다.",
+   "resources": [
+    "access-analyzer",
+    "lakeformation",
+    "pipc-safety"
+   ],
+   "task": "AWS 무료 계정에 버킷 둘·역할 셋을 만들고 CloudTrail 데이터 이벤트를 켠다. 90일 안 쓴 읽기 권한과 평소의 100배 읽은 역할을 찾는 스크립트를 쓴다."
+  },
+  {
+   "title": "플랫폼으로 묶기",
+   "time": "3주",
+   "goal": "찾기 결과 수집 → 위험 점수 → 담당자 티켓 → 조치 → 재스캔을 한 서비스로.",
+   "resources": [
+    "ddia",
+    "book-kafka",
+    "book-k8s",
+    "coupang-data-platform"
+   ],
+   "task": "1·2단계 결과를 받는 API 와 매일 도는 집계 작업을 만들어 쿠버네티스(kind) Job 으로 띄운다. 같은 발견을 두 번 받아도 한 건이 되게(멱등) 시험을 붙인다."
+  },
+  {
+   "title": "신뢰성으로 운영하기",
+   "time": "2주",
+   "goal": "보안 플랫폼에 SLO 를 정하고, 코드형 인프라·관측성으로 운영한다.",
+   "resources": [
+    "sre-book-ko",
+    "sre-workbook",
+    "terraform",
+    "otel"
+   ],
+   "task": "'어제 스캔해야 할 저장소 중 99% 스캔'을 SLO 로 정하고, 지표를 OpenTelemetry 로 내 소진 속도 경보를 건다. 2단계 계정 설정을 Terraform 으로 옮긴다."
+  },
+  {
+   "title": "Staff 로 이끌기 (계속)",
+   "time": "계속",
+   "goal": "다른 팀의 저장·권한 방식을 바꾸는 설계를 문서로 합의한다.",
+   "resources": [
+    "staff-eng",
+    "bsrs"
+   ],
+   "task": "'분석용 표에서 개인정보 열 없애기' 설계 문서 한 장(목표·하지 않을 것·대안·옮기는 순서·SLO·되돌리는 법)을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉은 없고 인도 법인 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2025년 3만 3,831달러)** 뿐이고, 비교로 같은 회사 **같은 직급(Lv. 6-I) 보안 부서의 미국 시애틀 공고 기본급($138,000~$297,000)** 을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 한국 물류·현장 직원이 많이 섞인 값이다 [30]"
+   },
+   {
+    "label": "다른 자리 비교 — 미국 Staff AI Engineer(Lv. 6-I) 기본급",
+    "value": "$138,000 ~ $297,000 / 년",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국 시애틀)",
+    "note": "Security & Privacy and Data Governance 부서의 같은 직급 공고. 기본급만이고 연 보너스 0~20% 는 따로다 [31]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없고, 인도 법인의 보수 공시도 없다 — **인도 숫자 없음**. 중간값은 회사 전체 가운데 값이라 경력 8년 이상 개발자 연봉으로 읽으면 안 된다 {추론}. 미국 공고 금액은 미국 시장의 범위라 인도 금액과 같지 않다. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 주 2일 이상 사무실, 직무에 따라 주 3일 재택(일부 사업은 더 출근)"
+   },
+   {
+    "name": "의료",
+    "detail": "본인과 직계가족을 보장하는 의료보험"
+   },
+   {
+    "name": "경조 휴가",
+    "detail": "축하·애도 때 유급 휴가"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌, 여러 나라가 함께하는 프로젝트"
+   },
+   {
+    "name": "행사·시설",
+    "detail": "팀·회사 행사, 라운지, 하루 세 끼 카페테리아"
+   },
+   {
+    "name": "유연 근무",
+    "detail": "유연한 근무 시간 또는 재택"
+   }
+  ],
+  "note": "근무 방식은 이 공고 [1], 나머지는 쿠팡 채용 사이트 'Why Coupang' 의 전 세계 공통 소개다 [29]. 사이트는 복지가 직무·지역·자격에 따라 다를 수 있다고 적었고 금액·조건은 없다 — 인도 사무소 적용 범위는 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 인도 개발 센터 (Coupang Dev Center) — 벵갈루루",
+  "address": "6th Floor, RMZ Ecoworld, Campus 20, Units 601 & 602, Bhoganahalli Village, Varthur Hobli, Bengaluru Urban, Karnataka, India",
+  "map_url": "https://map.naver.com/p/search/RMZ%20Ecoworld%20Campus%2020%20Bengaluru",
+  "note": "공고 근무지는 'Bengaluru'이고 [1], 주소는 쿠팡 채용 사이트의 벵갈루루 안내다 [28]. 인도 개발 센터는 2023년 말 문을 열었다 [32]."
+ }
+}
