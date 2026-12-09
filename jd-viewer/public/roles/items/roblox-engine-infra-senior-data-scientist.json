@@ -1,0 +1,964 @@
+{
+ "id": "roblox-engine-infra-senior-data-scientist",
+ "company": "Roblox",
+ "role": "Senior Data Scientist — Engine Infra(게임 서버 함대 분석)",
+ "team": "Data Science & Analytics — Engine Infra 팀과 함께(게임 서버·엣지 데이터센터·지역 클라우드)",
+ "jobs": [
+  "ats-greenhouse:roblox:8193712"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 게임이 실제로 도는 **게임 서버 함대(fleet, 서버 전체 묶음)**의 지표를 정하고, 원시 기록(텔레메트리)으로 '코어 하나에 플레이어를 얼마나 더 태울 수 있나·어디서 터지나·지연이 어떤가'를 보이는 자리입니다.[1] 하드웨어 A/B·채널 시험·인과추론으로 서버 묶어 돌리기(멀티플렉싱)·ARM 서버로 넘치기·지역 용량 결정을 증거로 내보내게 합니다.[1]",
+  "env": "게임 서버는 전 세계 엣지 데이터센터(2025년 24곳, 2026년 26곳 이상)에서 돌고[7][10], 몰릴 때는 AWS 지역·Local Zones 로 넘쳐 나가며 여러 세대·여러 프로세서 구조의 서버를 섞어 씁니다.[8] 동시 접속은 최고 4,500만 명입니다.[8] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**게임 서버 텔레메트리 + 실험·인과추론 + 시스템 감각**을 한 사람이. 대학원 학위와 데이터 과학 4년 이상, 대용량 텔레메트리 경험을 원합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Define Metrics — Own Engine Infra metrics, telemetry logging, and validation for the RCC fleet and edge compute. Establish KPIs for game-server efficiency, reliability, and player experience — including CPU and memory, heartbeat, occupancy and multiplexing efficiency, crash and OOM rates, runtime error codes, and latency quality (e.g. DataPing vs RakPing) that directly affect creators and players.",
+   "short": "게임 서버 함대의 효율·안정성·플레이 경험 지표(CPU·메모리·하트비트·점유율·충돌·지연)를 정하고 기록이 맞는지 검증하는 일.",
+   "why": "로블록스 게임은 엣지 데이터센터의 게임 서버에서 돌고[7], 그 서버의 숫자 몇 개가 크리에이터 화면에도 그대로 나갑니다 — 서버 하트비트(초당 프레임, 60 이 상한), 서버 메모리, 서버당 쓰는 코어 수, '계산 효율'.[2][3] 플레이어가 느끼는 지연은 두 가지로 잽니다 — 네트워크 왕복만 잰 핑과, 복제(서버 상태를 클라이언트로 옮기는 일) 대기열까지 포함한 데이터 핑이고 데이터 핑이 늘 같거나 큽니다.[2] 공고의 'DataPing vs RakPing' 은 이 둘의 차이를 지표로 삼겠다는 뜻으로 읽힙니다.{추론}",
+   "actually": {
+    "intro": "공고에 적힌 지표를 회사 공개 문서의 정의에 맞춰 풀면 이렇습니다.",
+    "items": [
+     "**하트비트** — 서버가 1초에 시뮬레이션을 몇 번 돌렸나. 60 이 상한이고, 한 프레임에 CPU 가 16ms 를 넘으면 60 을 못 맞춥니다.[2][3]",
+     "**메모리·OOM** — 서버 메모리 한도는 `6.25GiB + 100MiB × 그 서버에 가장 많이 붙었던 인원`이고, 사람이 나가도 메모리는 돌려받지 않습니다.[2] 한도를 넘으면 서버가 내려가며, 충돌 차트는 메모리 부족(OOM)과 플랫폼(엔진) 충돌을 나눠 셉니다.[4] 회사는 2024년 이 한도를 올려도 부작용이 없는지 실험으로 확인하겠다고 공지했습니다.[6]",
+     "**점유율·멀티플렉싱 효율** — 서버 자리 중 실제로 찬 비율, 그리고 한 기계(또는 한 프로세스)에 여러 게임 서버를 겹쳐 태웠을 때 코어당 플레이어 수가 얼마나 늘었나.{추론} 회사의 '계산 효율'은 플레이 1시간당 서버 계산량을 전체 평균과 견준 값이고, 서버당 최대 인원이 많고 프레임당 CPU 가 적을수록 올라갑니다.[3][5]",
+     "**지연 품질** — 네트워크 핑과 데이터 핑의 차이가 크면 네트워크가 아니라 서버·복제 쪽이 느린 것입니다.[2]",
+     "**기록 검증** — 지표가 맞으려면 로그가 빠짐없이·중복 없이 찍혀야 합니다. 같은 서버가 두 번 보고하거나, 충돌로 마지막 기록이 사라지는 경우를 점검합니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가상 하루치 함대 숫자를 지표로(호스트 40대 × 32코어)",
+     "body": "동시 4만 6천 명을 1,280 코어로 받으면 코어당 35.9명. 충돌은 '건수'가 아니라 서버 운영 1,000시간당으로 바꿔야 날짜·함대 크기가 달라도 비교됩니다.",
+     "lang": "python",
+     "code": "hosts = 40; cores_per_host = 32\nplayers = 46_000\nserver_hours = 12_000\noom = 18; crash = 30\nprint(\"players/core\", round(players / (hosts * cores_per_host), 1))\nprint(\"OOM per 1k server-hours\", round(oom / server_hours * 1000, 2),\n      \"crash per 1k\", round(crash / server_hours * 1000, 2))\n# players/core 35.9\n# OOM per 1k server-hours 1.5 crash per 1k 2.5"
+    }
+   ],
+   "how_far": "어떤 기록을 찍을지는 엔진·인프라 엔지니어와 같이 정하고, 이 자리는 지표의 정의·분모·검증 규칙을 '소유'합니다.[1] 최소선은 지표마다 정의 문서(분자·분모·제외 조건)를 쓰고, 로그 누락·중복을 찾는 점검 쿼리를 직접 만들어 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "study": [
+    "rbx-identify",
+    "rbx-perf-dashboard",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Transform & Visualize Data for Actionable Insights — Access and process raw RCC and engine telemetry, build analytics pipelines, and deliver clear operating views of the fleet.\nTurn per-instance, per-game, datacenter, and channel signals into dashboards and decision systems that help Engine Infra pack more players onto fewer cores,\nallocate CPU and memory correctly, and keep multiplexed and large-server processes healthy.",
+   "short": "게임 서버 원시 기록을 파이프라인으로 다듬어, 코어당 더 많은 플레이어·알맞은 CPU·메모리 배분을 돕는 대시보드를 만드는 일.",
+   "why": "회사는 용량을 최대 2년 앞까지 예측하며 '수요와 서버 활용 효율의 균형'을 맞춘다고 적었고[7], 2026년에는 지역마다 목표 용량과 실제 용량의 차이를 매주 줄 세워 큰 곳부터 옮긴다고 밝혔습니다.[8] 그 판단의 재료가 서버 하나하나·게임 하나하나·데이터센터·채널(배포 갈래) 단위 숫자입니다.[1] 회사 분석 이벤트는 하루 2조 건 규모라[13] 원시 기록을 그대로 보는 게 아니라 집계 파이프라인이 필요합니다.",
+   "actually": {
+    "items": [
+     "**단위별 집계** — 서버 인스턴스 → 게임 → 데이터센터 → 채널 순으로 하트비트·메모리·코어·인원을 묶습니다.[1]",
+     "**평균 말고 분위수** — 지연·프레임은 꼬리가 길어 평균이 상태를 숨깁니다. p50·p95·p99 를 같이 봅니다(아래 예).[28][29]",
+     "**큰 서버 따로 보기** — 서버 메모리 한도가 인원에 따라 커져서[2] 수백 명 서버는 작은 서버와 다른 표로 봐야 합니다.{추론}",
+     "**배분 결정 화면** — '이 게임은 코어를 2개 받아야 하나, 1개로 되나'처럼 서버당 코어 수·메모리 여유를 게임별로 보여 줍니다.[3]",
+     "**결정 시스템** — 대시보드를 넘어 '이 조건이면 이 하드웨어에 배치' 같은 규칙·추천으로 이어집니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "지연 기록 1만 건 — 평균은 54ms 인데 p99 는 253ms(가상)",
+     "body": "95% 는 45ms 근처, 5% 가 200ms 대인 섞인 분포. 평균만 보면 '괜찮다'로 읽히지만 p99 는 다섯 배입니다. 실제 파이프라인에서는 근사 분위수 함수로 같은 값을 냅니다.",
+     "lang": "python",
+     "code": "import random, statistics as st\nrandom.seed(7)\npings = [random.gauss(45, 8) for _ in range(9500)] + [random.gauss(220, 40) for _ in range(500)]\npings = [p for p in pings if 0 < p < 5000]\nq = st.quantiles(pings, n=100)\nprint(\"mean\", round(st.mean(pings)), \"p50\", round(q[49]), \"p95\", round(q[94]), \"p99\", round(q[98]))\n# mean 54 p50 46 p95 98 p99 253"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "게임 서버 기록이 결정이 되기까지(일반적인 흐름)",
+     "steps": [
+      "기록 찍기 · 게임 서버·엔진이 하트비트·메모리·핑을 보낸다",
+      "모으기 · 이벤트 수집·스키마 검사(회사는 이벤트마다 스키마를 둔다)",
+      "다듬기 · 중복·시계 어긋남·이상값 정리, 서버 단위로 묶기",
+      "집계 표 · 서버·게임·데이터센터·채널별 분위수와 비율",
+      "대시보드 · 함대 운영 화면",
+      "결정 · 코어·메모리 배분, 하드웨어 배치, 출시 여부"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "수집 체계(스키마·저장소)는 데이터 엔지니어가 맡고[13], 이 자리는 그 위의 분석용 표·대시보드·결정 규칙을 직접 만듭니다.[1] 최소선은 수억 행 로그에서 분위수 집계 표를 매일 도는 작업으로 만들어 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    8,
+    13,
+    28,
+    29
+   ],
+   "study": [
+    "learning-spark-ko",
+    "tail-at-scale",
+    "rbx-analytics-2t"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design Experiments & Apply Causal Inference — Lead channel tests, hardware A/Bs, and causal analyses for multiplexing, ARM64 bursting, regional capacity, and edge latency.\nMeasure trade-offs among efficiency, stability, and quality; separate host, container, engine, content, and release effects;\nand estimate player-experience impact (including latency-sensitive cohorts, not only global averages) so launches ship on evidence.",
+   "short": "멀티플렉싱·ARM 서버·지역 용량 변화를 하드웨어 A/B·인과추론으로 재서, 효율과 안정·품질의 맞바꿈을 증거로 보이는 일.",
+   "why": "회사는 몰리는 때 클라우드로 넘쳐 나가는(버스팅) 일이 '어떤 기계에서도 게임 서버가 돌 수 있어야' 가능하고, 여러 프로세서 구조·기계 종류를 섞어 이를 해냈다고 밝혔습니다.[8] 같은 게임 서버라도 x86 과 ARM, 자체 엣지와 클라우드에서 성능이 다를 수 있어 바꾸기 전에 재야 합니다.{추론} 다른 게임사는 게임 서버를 ARM(Graviton) 인스턴스로 옮겨 비용을 33% 줄였다고 AWS 사례에 적었습니다[16] — 효율 이득이 큰 만큼 품질 손해가 없는지 증명이 필요합니다.{추론}",
+   "actually": {
+    "items": [
+     "**채널 시험** — 새 엔진 빌드를 일부 채널(배포 갈래)에만 먼저 내고 충돌·하트비트·핑을 비교합니다.{추론}",
+     "**하드웨어 A/B** — 같은 게임의 새 서버를 x86 과 ARM 기계에 무작위로 나눠 배치하고 코어당 인원·하트비트·충돌률을 견줍니다. 배정 단위가 '서버'이므로 분석도 서버 단위로 묶어야 합니다(비율 지표의 분산은 델타 방법으로).[19]{추론}",
+     "**효과 가르기** — 숫자가 나빠졌을 때 기계(호스트)·컨테이너·엔진 빌드·게임 내용(크리에이터 업데이트)·배포 시점 중 무엇 탓인지 나눕니다. 시기가 겹치면 이중차분 같은 준실험을 씁니다.[18]",
+     "**꼬리 집단 따로** — 전체 평균은 그대로여도 지연에 민감한 집단(먼 지역·격투·레이싱 게임)은 크게 나빠질 수 있습니다(아래 예).[1][29]",
+     "**맞바꿈 표** — '코어당 인원 +12%, 충돌 +0.1건/1,000시간, p95 핑 +3ms' 처럼 효율·안정·품질을 한 표에 놓고 출시 기준과 견줍니다.[17]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "전체 평균은 +2ms, 민감 집단은 +40ms(가상 1,000명)",
+     "body": "950명은 그대로, 지연이 원래 높던 50명만 120 → 160ms. 전체 평균은 63 → 65ms 로 '변화 없음'처럼 보입니다. 공고가 '전체 평균만이 아니라'라고 적은 이유입니다.",
+     "lang": "python",
+     "code": "import statistics as st\nbase = [60] * 950 + [120] * 50\ntreat = [60] * 950 + [160] * 50\nprint(\"avg before\", st.mean(base), \"after\", st.mean(treat), \"diff\", st.mean(treat) - st.mean(base))\nprint(\"sensitive cohort before\", 120, \"after\", 160, \"diff\", 40)\n# avg before 63 after 65 diff 2\n# sensitive cohort before 120 after 160 diff 40"
+    }
+   ],
+   "how_far": "출시 여부는 Engine Infra 리더가 정하고, 이 자리는 시험을 설계·주도하고 '얼마나 이득이고 무엇을 잃나'를 숫자로 냅니다.[1] 최소선은 배정 단위(사람이 아니라 서버·호스트)에 맞춘 분석, 사전에 적어 둔 가드레일, 집단별 효과를 직접 해 본 경험입니다.[17][19]{추론}",
+   "refs": [
+    1,
+    8,
+    16,
+    17,
+    18,
+    19,
+    29
+   ],
+   "study": [
+    "kohavi-ko",
+    "delta-method",
+    "the-effect"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive Cross-Functional Collaboration — Partner with Engine Infra, Game Engine, Networking, Matchmaking, Infrastructure, Product, and TPMs,\nand with teams such as Creator Analytics and Growth, to debug ambiguous production issues and open new capacity and quality opportunities.",
+   "short": "엔진·네트워크·매칭·인프라·제품 팀과 같이, 원인이 흐릿한 운영 문제를 풀고 용량·품질 개선 기회를 찾는 일.",
+   "why": "게임 서버 하나의 숫자에는 여러 팀의 일이 겹칩니다. 매칭은 플레이어를 가장 가까운 데이터센터의 알맞은 서버로 보내고[7], 네트워크 팀은 데이터센터 안팎의 패킷 손실·지연을 따로 잽니다.[9] 크리에이터 쪽에는 서버 성능·충돌 차트가 나가므로[3][4] 크리에이터 분석 팀과도 숫자 정의를 맞춰야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**매칭과** — 한 서버에 사람을 얼마나 채워 보내는지가 점유율·코어당 인원을 바꿉니다.[7]{추론}",
+     "**네트워크와** — 핑이 오르면 데이터센터 망 문제인지 서버 쪽인지 가릅니다. 회사 네트워크 팀은 UDP 탐침으로 1분에 6천 개 중 1개 수준의 손실까지 잡는다고 밝혔습니다.[9]",
+     "**게임 엔진과** — 특정 엔진 빌드 뒤 OOM 이 늘면 메모리 스냅숏 범주로 어디서 늘었는지 봅니다.[4]",
+     "**제품·성장과** — 서버 지연·충돌이 잔존·플레이 시간에 얼마나 영향을 주는지 이어 봅니다.{추론}"
+    ]
+   },
+   "how_far": "이 자리는 각 팀의 숫자를 한 그림으로 이어 '어디부터 보자'를 제안합니다.[1] 최소선은 원인이 여러 팀에 걸친 장애를 데이터로 좁혀 담당 팀을 찾아 준 경험입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    7,
+    9
+   ],
+   "study": [
+    "rbx-infra-2026",
+    "rbx-rts"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Shape the Future of Roblox’s Foundation — Influence how Roblox runs live experiences on owned edge and cloud hardware — a more efficient RCC fleet, better regional capacity, lower edge latency, and a platform that stays interactive as we scale toward larger, denser servers.",
+   "short": "자체 엣지와 클라우드에서 게임을 어떻게 돌릴지 — 더 효율적인 함대, 지역 용량, 낮은 지연, 더 큰 서버 — 방향에 영향을 주는 일.",
+   "why": "회사는 주로 자체 데이터센터에서 돌리는 하이브리드 사설 클라우드를 비용과 지연 때문에 골랐다고 밝혔고[11], 2026년에는 지역별 용량을 옮겨 평균 지역 지연을 15~23% 줄였다고 적었습니다.[8] 2026년 4월에는 엣지 옆에 GPU 를 두는 사실적 그래픽 구조를 예고하며 계산 비용을 먼저 풀어야 한다고 했습니다.[10] 서버 한 대에 더 많은 사람을 태우는 '더 크고 빽빽한 서버'는 효율과 품질이 직접 부딪치는 곳입니다.{추론}",
+   "actually": {
+    "intro": "회사 안의 배치 방법은 공개되지 않았습니다. 게임 서버 운영 도구들이 공개한 보통의 방식입니다.",
+    "items": [
+     "**빽빽하게 담기(packing)** — 게임 서버를 되도록 적은 기계에 몰아 담아 빈 기계를 줄이는 방식. 게임 서버 오케스트레이터 Agones 는 이것을 기본 전략으로 두고, 고정된 베어메탈에는 흩어 담기를 권합니다.[14]",
+     "**한 기계에 여러 프로세스** — AWS GameLift 는 인스턴스 하나에 게임 서버 프로세스를 여러 개(최대 50) 띄우도록 설정합니다.[15] 멀티플렉싱도 같은 생각의 연장으로 읽힙니다.{추론}",
+     "**지역 용량** — 예측 오차(wMAPE)로 여유분을 정하고, 목표와 실제의 차이가 큰 지역부터 용량을 옮깁니다.[8]",
+     "**큰 서버** — 서버 메모리 한도가 인원에 비례해 커지므로[2] 수백 명 서버는 기계 하나를 거의 다 차지할 수 있습니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "게임 서버 12개를 8GiB 기계에 담기(큰 것부터 먼저 넣기)",
+     "body": "합계 24.4GiB → 이론상 최소 4대, 큰 것부터 넣으면 4대. 그런데 넷째 기계는 1.2GiB 만 찼습니다 — 이 기계를 비울 수 있게 배치를 바꾸는 것이 '더 적은 코어에 더 많은 플레이어'의 출발점입니다.",
+     "lang": "python",
+     "code": "import math\nmem = [5.1, 4.0, 3.2, 2.5, 2.2, 1.8, 1.5, 1.2, 0.9, 0.8, 0.6, 0.6]\ncap = 8.0\nbins = []\nfor m in sorted(mem, reverse=True):\n    for b in bins:\n        if sum(b) + m <= cap:\n            b.append(m); break\n    else:\n        bins.append([m])\nprint(\"servers\", len(mem), \"total GiB\", round(sum(mem), 1), \"hosts FFD\", len(bins), \"lower bound\", math.ceil(sum(mem) / cap))\nprint([round(sum(b), 1) for b in bins])\n# servers 12 total GiB 24.4 hosts FFD 4 lower bound 4\n# [7.6, 8.0, 7.6, 1.2]"
+    }
+   ],
+   "how_far": "하드웨어 구매·데이터센터 계획은 인프라·용량 조직이 정하고, 이 자리는 '이렇게 바꾸면 효율·품질이 이만큼'이라는 근거로 방향에 영향을 줍니다.[1] 최소선은 배치 규칙을 바꿨을 때 필요한 기계 수와 품질 위험을 함께 추정해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    8,
+    10,
+    11,
+    14,
+    15
+   ],
+   "study": [
+    "agones-sched",
+    "rbx-infra-2026"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Advanced degree in Computer Science, Statistics, Engineering, or a related field with a focus on large-scale system analysis.",
+   "short": "컴퓨터·통계·공학 계열 대학원 학위, 대규모 시스템 분석에 초점이 있으면 좋다.",
+   "why": "실험·인과추론은 대학원 통계에서 훈련받는 분야이고[18], 이 자리는 거기에 시스템(서버·OS·네트워크) 이해가 더해집니다.[1] 같은 회사 다른 시니어 데이터 과학자 공고들도 대학원 학위를 적었습니다.[23][24]",
+   "how_far": "'advanced degree'는 석사 이상입니다. 전공보다 '대규모 시스템 분석'이라는 초점을 따로 적은 것이 이 공고의 특징입니다.[1]",
+   "refs": [
+    1,
+    18,
+    23,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years as a Data Scientist, with a proven track record of working on high-volume telemetry, product quality optimization.",
+   "short": "데이터 과학자 4년 이상, 대용량 텔레메트리와 제품 품질 개선을 다뤄 본 실적.",
+   "why": "같은 회사 광고 시니어 데이터 과학자도 4년 이상에 같은 기본급 범위이고[23], 기기별 앱 시니어는 8년 이상에 한 칸 위 범위입니다.[24] 이 자리는 사용자 행동 로그가 아니라 서버·엔진 텔레메트리(기계가 보내는 측정값)를 다루는 경력을 콕 집었습니다.[1]",
+   "how_far": "'텔레메트리'는 앱 충돌 기록·서버 지표·네트워크 측정처럼 기계가 자동으로 보내는 기록입니다.{추론} 웹 클릭 로그만 다뤘다면 성능·충돌 지표를 다룬 경험을 따로 보여야 합니다.{추론}",
+   "refs": [
+    1,
+    23,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expertise in processing massive, noisy datasets (like crash logs or telemetry pings) and building scalable pipelines for reporting.",
+   "short": "충돌 로그·핑 기록처럼 크고 지저분한 자료를 다루고, 보고용 파이프라인을 키울 수 있게 만든다.",
+   "why": "충돌 차트는 OOM 과 플랫폼 충돌을 나누고, OOM 직전 메모리 스냅숏을 남깁니다[4] — 원본은 서버마다 제각각인 기록입니다. 핑 기록은 꼬리가 길고 이상값이 섞여[29] 정리 규칙이 결과를 바꿉니다.{추론}",
+   "actually": {
+    "items": [
+     "**충돌 묶기** — 주소·스레드 번호 같은 바뀌는 부분을 지워 같은 원인끼리 묶는 '서명'을 만듭니다(아래 예).{추론}",
+     "**이상값 규칙** — 음수 핑, 수 분짜리 핑, 시계가 어긋난 서버를 어떻게 처리할지 문서로 정합니다.{추론}",
+     "**분산 처리** — 수억 행은 Spark 같은 분산 엔진의 근사 분위수로 집계합니다.[30]",
+     "**보고 파이프라인** — 매일 같은 정의로 다시 계산되고, 실패하면 알려 주는 작업 흐름.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "충돌 로그 5건을 서명 2개로(가상)",
+     "body": "주소·번호를 '*' 로 바꾸면 같은 원인이 한 줄로 모입니다. 실제로는 스택 위 몇 프레임을 서명으로 씁니다.",
+     "lang": "python",
+     "code": "import re\nfrom collections import Counter\nlogs = [\"OOM at 0x7f3a12 in Heartbeat#4411\", \"OOM at 0x7f9b03 in Heartbeat#87\",\n        \"SIGSEGV in Physics::step tid=12\", \"SIGSEGV in Physics::step tid=99\",\n        \"OOM at 0x7f0000 in Heartbeat#1\"]\nsig = Counter(re.sub(r\"0x[0-9a-f]+|#\\d+|tid=\\d+\", \"*\", l) for l in logs)\nfor k, v in sig.most_common():\n    print(v, k)\n# 3 OOM at * in Heartbeat*\n# 2 SIGSEGV in Physics::step *"
+    }
+   ],
+   "level": {
+    "basic": "SQL 집계·윈도 함수, pandas 로 분위수·이상값 처리",
+    "work": "Spark 로 수억 행 로그를 서버·날짜 단위로 묶고 매일 도는 작업으로 만든다",
+    "team": "충돌·OOM·핑 기록의 누락·중복·시계 어긋남을 검증 규칙으로 잡는 함대 지표 파이프라인을 운영한다[1][4]"
+   },
+   "how_far": "원천 수집은 데이터 엔지니어가 맡고, 이 자리는 그 위의 정리 규칙과 보고 표를 직접 만듭니다.{추론}",
+   "refs": [
+    1,
+    4,
+    29,
+    30
+   ],
+   "study": [
+    "learning-spark-ko",
+    "rbx-perf-dashboard"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience using first-principles reasoning to debug complex, ambiguous system failures that don't always have a clear cause.",
+   "short": "원인이 뚜렷하지 않은 시스템 장애를, 기본 원리부터 따져 가며 풀어 본 경험.",
+   "why": "회사가 공개한 2021년 73시간 장애 보고서는 원인을 찾기까지 여러 가설을 세웠다 버렸고, 모니터링이 장애 난 시스템에 기대고 있어 더 어려웠다고 적었습니다.[12] 크리에이터 포럼에도 '메모리 한도 아래인데 서버가 죽는다' 같은 원인 불명 충돌 보고가 이어집니다 — 회사 문서도 충돌을 우리가 고칠 OOM 과 엔진 쪽 플랫폼 충돌로 나눕니다.[4]",
+   "actually": {
+    "items": [
+     "**정의부터 확인** — '메모리 한도 아래에서 죽었다'면 한도 공식(최대 인원 기준·돌려받지 않음)부터 맞춰 봅니다(아래 예).[2]",
+     "**하나씩 지우기** — 기계·컨테이너·엔진 빌드·게임 내용·배포 시점 중 어느 축으로 쪼갰을 때 몰리는지 봅니다.[1]",
+     "**가설 기록** — 세운 가설·확인 방법·결과를 시간순으로 남깁니다. 회사 장애 보고서가 그런 형식입니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서버 메모리 한도와 '절반 선'(회사 문서 공식)",
+     "body": "30명 서버는 9.18GiB 가 한도이고 문서는 절반 아래를 권합니다. 인원이 나가도 한도는 최대 인원 기준이라, '지금 10명인데 왜 이렇게 크지'는 공식으로 먼저 풀립니다.",
+     "lang": "python",
+     "code": "for n in (30, 100):\n    gib = 6.25 + 100 * n / 1024\n    print(n, \"players cap GiB\", round(gib, 2), \"50% line\", round(gib / 2, 2))\n# 30 players cap GiB 9.18 50% line 4.59\n# 100 players cap GiB 16.02 50% line 8.01"
+    }
+   ],
+   "how_far": "고치는 것은 엔지니어지만, 이 자리는 데이터로 범위를 좁혀 '어디를 보라'까지 냅니다.[1] 최소선은 원인이 처음엔 안 보였던 장애 하나를 가설 → 확인 → 결론 순서로 설명할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    12
+   ],
+   "study": [
+    "rbx-rts",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience presenting deep technical results to Engineering leaders and using data storytelling to prioritize work and future investment.",
+   "short": "깊은 기술 분석 결과를 엔지니어링 리더에게 설명하고, 데이터로 일의 순서와 투자를 정하게 해 본 경험.",
+   "why": "회사는 매주 용량 회의를 열고[7] 지역별 용량 이동을 매주 정한다고 밝혔습니다.[8] 하드웨어 투자는 금액이 커서 '얼마나 아끼고 무엇이 나빠지나'를 짧게 보여야 결정이 납니다.{추론}",
+   "how_far": "'결론 한 줄 → 근거 그림 하나 → 위험'의 한 쪽 문서를 만들 수 있으면 됩니다.[26]{추론}",
+   "refs": [
+    7,
+    8,
+    26
+   ],
+   "study": [
+    "swd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Direct experience with game engines or systems performance",
+   "short": "게임 엔진이나 시스템 성능을 직접 다뤄 본 경험.",
+   "why": "서버 하트비트·프레임당 CPU 시간·메모리 범주 같은 숫자는 엔진이 프레임을 어떻게 도는지 알아야 해석됩니다.[2][3]",
+   "actually": {
+    "items": [
+     "**프레임 예산** — 60 프레임이면 한 프레임 16.67ms 안에 물리·스크립트·복제를 끝내야 합니다.[2]",
+     "**성능 분석 도구** — 프레임별로 어디에 시간이 쓰였나 보는 프로파일러를 읽을 줄 압니다.[2]",
+     "**시스템 성능 방법** — CPU·메모리·디스크·네트워크 자원마다 사용률·포화·오류를 보는 순서(USE 방법).[27]"
+    ]
+   },
+   "how_far": "우대 사항입니다. 엔진을 만든 경험이 없어도 프레임 예산과 프로파일러를 읽을 줄 알면 대화가 됩니다.{추론}",
+   "refs": [
+    2,
+    3,
+    27
+   ],
+   "study": [
+    "sysperf",
+    "rbx-identify"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in game development or working on real-time interactive systems",
+   "short": "게임 개발이나 실시간 상호작용 시스템을 만들어 본 경험.",
+   "why": "회사는 서버가 권한을 쥐고 클라이언트가 미리 예측해 움직이는 방식으로 지연을 줄인다고 적었습니다.[10] 이런 구조를 알면 '지연이 몇 ms 늘면 플레이어가 무엇을 느끼나'를 숫자와 이어 볼 수 있습니다.{추론}",
+   "how_far": "우대 사항입니다. 작은 멀티플레이 게임 서버를 만들어 핑·틱(초당 갱신)을 재 본 정도면 이야기가 됩니다.{추론}",
+   "refs": [
+    10
+   ],
+   "study": [
+    "mpgame-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A background or interest in memory management, OS-level interactions, or network stack optimization.",
+   "short": "메모리 관리, 운영체제 수준의 동작, 네트워크 스택 최적화에 대한 배경이나 관심.",
+   "why": "업무 지표 중 OOM·메모리 배분은 메모리 관리이고, 멀티플렉싱(한 기계에 여러 서버)은 운영체제의 자원 나누기이며, 핑 차이는 네트워크 스택 이야기입니다.[1][2] 회사 네트워크 팀은 커널 수신 시각으로 데이터센터 안 왕복 50~100마이크로초를 잰다고 밝혔습니다.[9]",
+   "how_far": "우대 사항이고 '관심'도 받습니다.[1] 프로세스 메모리(상주·가상)와 컨테이너 메모리 제한, TCP·UDP 차이를 설명할 수 있으면 출발선입니다.[27]{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    27
+   ],
+   "study": [
+    "sysperf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[22] 범위는 연 22만 1,380 ~ 26만 3,670달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    22
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "앱 충돌률·서버 지표·네트워크 측정 같은 기계 텔레메트리로 품질 지표를 만들어 본 사람[1]",
+   "인프라 변경(하드웨어·배포)을 서버·호스트 단위 실험으로 재 본 사람[19]",
+   "평균 대신 분위수·집단별 효과로 '꼬리'를 보이는 데 익숙한 사람[29]",
+   "원인 불명 장애를 데이터로 좁혀 담당 팀을 찾아 준 경험이 있는 사람[12]"
+  ],
+  "hard": [
+   "대학원 학위와 데이터 과학 4년 이상이 요건이다[1]",
+   "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 채용하지 못할 수 있다고 적었다[1]",
+   "함대 규모·하드웨어 구성·멀티플렉싱 방식은 공개되지 않아 입사 전엔 공개 글로만 짐작할 수 있다[8]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "어제부터 한 데이터센터의 OOM 충돌이 두 배가 됐습니다. 무엇부터 보나요?",
+   "a": "기계·엔진 빌드·게임·배포 시점으로 쪼개기, 메모리 한도 공식 확인.[2][4]"
+  },
+  {
+   "q": "ARM 서버로 게임 서버를 옮길지 하드웨어 A/B 를 설계해 보세요.",
+   "a": "배정 단위(서버), 효율·안정·품질 지표와 가드레일, 비율 지표 분산.[8][17][19]"
+  },
+  {
+   "q": "평균 핑은 그대로인데 불만이 늘었습니다. 무엇을 의심하나요?",
+   "a": "분위수·지연 민감 집단 — 셋째 업무 줄의 예.[29]"
+  },
+  {
+   "q": "데이터 핑과 네트워크 핑의 차이가 커졌다면 무엇을 뜻하나요?",
+   "a": "복제 대기열·서버 쪽 지연.[2]"
+  },
+  {
+   "q": "멀티플렉싱으로 코어당 인원이 15% 늘었지만 충돌이 조금 늘었습니다. 출시를 권하겠어요?",
+   "a": "맞바꿈 표와 사전 출시 기준.[17]"
+  },
+  {
+   "q": "주어진 기계에 게임 서버를 어떻게 담을지 기준을 세워 보세요.",
+   "a": "빽빽하게 담기 vs 흩어 담기, 큰 서버 따로 보기.[14][15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Senior Data Scientist, Engine Infra",
+   "url": "https://careers.roblox.com/jobs/8193712",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Data Science & Analytics·Engine Infra 소개(게임 서버 함대, 멀티플렉싱·ARM 버스팅·텔레메트리·자원 배분·엣지 지연), 업무 5줄·요건 5줄·우대 3줄, 샌머테이오 기본급 $221,380~$263,670, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Creator Docs · Identify performance issues",
+   "url": "https://create.roblox.com/docs/performance-optimization/identify",
+   "kind": "company",
+   "note": "네트워크 핑 vs 데이터 핑(복제 대기열 포함, 늘 같거나 큼), 서버 하트비트 60 상한·16.67ms, 서버 메모리 6.25GiB + 100MiB × 최대 인원, 절반 아래 권장"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Creator Docs · Performance dashboard",
+   "url": "https://create.roblox.com/docs/production/analytics/performance",
+   "kind": "company",
+   "note": "서버 CPU 시간(60프레임이면 16ms 아래), 서버 프레임, 서버 메모리, 서버당 코어 수, 계산 효율(전체 평균 대비), P10·P50·P90"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Creator Docs · Server crashes chart",
+   "url": "https://create.roblox.com/docs/production/analytics/crashes",
+   "kind": "company",
+   "note": "충돌 이유 둘 — 메모리 부족(OOM)과 플랫폼(엔진) 충돌, OOM 직전 메모리 스냅숏"
+  },
+  {
+   "n": 5,
+   "title": "Compute Efficiency: monitor your experience compute performance (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/compute-efficiency-monitor-your-experience-compute-performance-and-view-real-time-metrics-by-hourly-or-daily/2669615",
+   "kind": "company",
+   "date": "2023-10-31",
+   "note": "공지 게시판 — 계산 효율 = 플레이 1시간당 서버 계산량을 전체 평균과 견줌, 서버당 인원·프레임당 CPU 가 좌우"
+  },
+  {
+   "n": 6,
+   "title": "Increasing Server Memory Experiments (Roblox DevForum)",
+   "url": "https://devforum.roblox.com/t/increasing-server-memory-experiments/3105354",
+   "kind": "company",
+   "date": "2024-08-06",
+   "note": "공지 게시판 — 당시 한도 6.4GB, 여러 신호로 정하는 동적 공식으로 한도를 올리는 실험, 부작용 없는지 확인이 목적"
+  },
+  {
+   "n": 7,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "SVP Engineering · 엣지 24·코어 2, 엣지가 게임 서버를 돌림, 가장 가까운 데이터센터·알맞은 인스턴스로 매칭, 2년 앞 용량 예측, 클라우드 버스팅 실험, 매주 용량 검토"
+  },
+  {
+   "n": 8,
+   "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+   "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+   "kind": "company",
+   "date": "2026-12-03",
+   "note": "Ivan Marcin · 동시 최고 4,500만, wMAPE 로 여유 정하기, 자체 + AWS 지역·Local Zones, 여러 세대·프로세서 구조·기계 종류 혼용으로 게임 서버 버스팅, 매주 지역 용량 이동, 평균 지역 지연 15~23% 개선"
+  },
+  {
+   "n": 9,
+   "title": "Network Packet Loss & Latency Monitoring on Roblox Cloud",
+   "url": "https://about.roblox.com/newsroom/2021/04/network-packet-loss-latency-monitoring-roblox-cloud",
+   "kind": "company",
+   "date": "2021-04-08",
+   "note": "Ping Mesh — UDP 탐침, 1분에 6천 개 중 1개 손실까지 감지, 커널 수신 시각으로 데이터센터 안 왕복 50~100마이크로초"
+  },
+  {
+   "n": 10,
+   "title": "Introducing the Roblox Hybrid Architecture (Roblox Reality)",
+   "url": "https://about.roblox.com/newsroom/2026/04/roblox-reality-hybrid-architecture-democratizing-photorealistic-multiplayer-gaming",
+   "kind": "company",
+   "date": "2026-04-30",
+   "note": "엣지 26곳 이상·게임 인스턴스 수백만, 서버 권한 + 클라이언트 예측으로 저지연, 엣지 옆 GPU, 계산 비용이 과제"
+  },
+  {
+   "n": 11,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "date": "2023-12-07",
+   "note": "CTO 외 · 주로 자체 시설의 하이브리드 사설 클라우드(비용·지연 때문), 기계 약 14만 5천 대, 셀 구조"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애 보고서 — 여러 가설을 세웠다 버린 시간표, Consul 원인, 모니터링 순환 의존"
+  },
+  {
+   "n": 13,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "분석 이벤트 하루 2조 건, 이벤트별 스키마"
+  },
+  {
+   "n": 14,
+   "title": "Agones · Scheduling and Autoscaling",
+   "url": "https://agones.dev/site/docs/advanced/scheduling-and-autoscaling/",
+   "kind": "reference",
+   "note": "게임 서버 오케스트레이터 — Packed(적은 노드에 몰아 담기, 기본)·Distributed(고정 베어메탈에 흩어 담기)"
+  },
+  {
+   "n": 15,
+   "title": "Amazon GameLift Servers · Optimize game server runtime configuration",
+   "url": "https://docs.aws.amazon.com/gamelift/latest/developerguide/fleets-multiprocess.html",
+   "kind": "reference",
+   "note": "인스턴스 하나에 게임 서버 프로세스 여러 개(API 기준 최대 50)"
+  },
+  {
+   "n": 16,
+   "title": "Notorious Studios Graviton case study (AWS)",
+   "url": "https://aws.amazon.com/solutions/case-studies/notorious-studios-graviton-case-study",
+   "kind": "reference",
+   "note": "다른 게임사 — 게임 서버를 x86 에서 ARM(Graviton)으로 옮겨 비용 33% 절감"
+  },
+  {
+   "n": 17,
+   "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "OEC·가드레일·사전 결정 규칙·실험 신뢰도"
+  },
+  {
+   "n": 18,
+   "title": "Nick Huntington-Klein · The Effect: An Introduction to Research Design and Causality",
+   "url": "https://theeffectbook.net/",
+   "kind": "reference",
+   "note": "이중차분 등 연구 설계 교재(웹판 무료)"
+  },
+  {
+   "n": 19,
+   "title": "Deng, Knoblich, Lu · Applying the Delta Method in Metric Analytics (KDD 2018)",
+   "url": "https://arxiv.org/abs/1803.06336",
+   "kind": "reference",
+   "note": "배정 단위와 분석 단위가 다를 때 비율 지표의 분산 — 델타 방법"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 22,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Careers · Senior Data Scientist, Ads Systems",
+   "url": "https://careers.roblox.com/jobs/8412794",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 4년 이상·대학원, 기본급 $221,380~$263,670"
+  },
+  {
+   "n": 24,
+   "title": "Roblox Careers · Senior Data Scientist, Consumer Apps",
+   "url": "https://careers.roblox.com/jobs/8127054",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 8년 이상·대학원, 기본급 $263,670~$322,820"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 26,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference",
+   "note": "청중·핵심 한 줄·그림 고르기"
+  },
+  {
+   "n": 27,
+   "title": "Brendan Gregg · Systems Performance, 2nd edition (Pearson, 2020)",
+   "url": "https://www.pearson.com/store/en-us/p/systems-performance/P200000000297/9780136820154",
+   "kind": "reference",
+   "note": "CPU·메모리·네트워크 성능 분석 방법(USE 방법), 리눅스 기준"
+  },
+  {
+   "n": 28,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "지연·트래픽·오류·포화 네 신호, 평균 대신 분포로 보기"
+  },
+  {
+   "n": 29,
+   "title": "Dean, Barroso · The Tail at Scale (Communications of the ACM, 2013)",
+   "url": "https://doi.org/10.1145/2408776.2408794",
+   "kind": "reference",
+   "note": "대규모 서비스에서 꼬리 지연(p99)이 사용자 경험을 좌우함"
+  },
+  {
+   "n": 30,
+   "title": "Apache Spark SQL · Built-in Functions (percentile_approx)",
+   "url": "https://spark.apache.org/docs/latest/api/sql/index.html#percentile_approx",
+   "kind": "reference",
+   "note": "대용량 근사 분위수 함수"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-identify",
+   "title": "Roblox Creator Docs · Identify performance issues",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/performance-optimization/identify",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "하트비트·데이터 핑·서버 메모리 공식 — 지표 정의 줄의 회사 쪽 원본."
+  },
+  {
+   "id": "rbx-perf-dashboard",
+   "title": "Roblox Creator Docs · Performance dashboard",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/analytics/performance",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "크리에이터에게 보이는 서버 지표(CPU 시간·코어·계산 효율)와 분위수 읽는 법 — 대시보드 줄의 본보기."
+  },
+  {
+   "id": "rbx-infra-2026",
+   "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+   "by": "Roblox · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "버스팅·이종 하드웨어·지역 용량 이동·지연 개선 — 이 팀이 재야 할 결정들이 어디서 나오는지."
+  },
+  {
+   "id": "rbx-rts",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "원인 불명 장애를 가설로 좁혀 간 회사 기록 — 첫 원리 디버깅 요건의 실제 사례."
+  },
+  {
+   "id": "rbx-analytics-2t",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사 이벤트 자료가 어떻게 쌓이는지 — 원시 텔레메트리 파이프라인 줄의 바탕."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "가드레일·사전 결정 규칙·실험 신뢰도 — 하드웨어 A/B·채널 시험 줄을 한국어로."
+  },
+  {
+   "id": "the-effect",
+   "title": "The Effect: An Introduction to Research Design and Causality",
+   "by": "Nick Huntington-Klein",
+   "kind": "book",
+   "url": "https://theeffectbook.net/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기계·빌드·게임·배포 효과가 겹칠 때 무엇을 비교군으로 둘지 — 효과 가르기 줄."
+  },
+  {
+   "id": "delta-method",
+   "title": "Applying the Delta Method in Metric Analytics",
+   "by": "Alex Deng 외 · KDD 2018",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1803.06336",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "서버·호스트 단위로 배정하고 플레이어 단위로 재는 비율 지표의 분산 — 하드웨어 A/B 분석의 함정."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013",
+   "kind": "doc",
+   "url": "https://doi.org/10.1145/2408776.2408794",
+   "lang": "en",
+   "level": "실무",
+   "why": "왜 평균이 아니라 p99 를 보나 — 지연 품질·민감 집단 줄."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering · Monitoring Distributed Systems",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지연·트래픽·오류·포화 네 신호로 함대 지표 틀 잡기 — 지표 정의 줄."
+  },
+  {
+   "id": "learning-spark-ko",
+   "title": "러닝 스파크 (개정판)",
+   "by": "쥘 S. 담지 외 · 박종영·이성수 옮김 · 제이펍",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20%EC%8A%A4%ED%8C%8C%ED%81%AC",
+   "lang": "ko",
+   "level": "실무",
+   "why": "수억 행 텔레메트리를 서버·날짜로 묶고 근사 분위수를 내는 법 — 파이프라인 요건."
+  },
+  {
+   "id": "sysperf",
+   "title": "Systems Performance: Enterprise and the Cloud (2nd edition)",
+   "by": "Brendan Gregg · Pearson · 2020",
+   "kind": "book",
+   "url": "https://www.pearson.com/store/en-us/p/systems-performance/P200000000297/9780136820154",
+   "lang": "en",
+   "level": "심화",
+   "why": "CPU·메모리·네트워크를 자원별로 점검하는 순서 — 시스템 성능·메모리·OS 우대 사항과 장애 디버깅."
+  },
+  {
+   "id": "mpgame-ko",
+   "title": "멀티플레이어 게임 프로그래밍",
+   "by": "산제이 마드하브 · 조슈아 글레이저 · 길벗",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754024462",
+   "lang": "ko",
+   "level": "실무",
+   "why": "게임 서버·복제·지연 보상 구조 — 실시간 상호작용 시스템 우대 사항과 핑 지표 해석."
+  },
+  {
+   "id": "agones-sched",
+   "title": "Agones · Scheduling and Autoscaling",
+   "by": "Agones(Google for Games)",
+   "kind": "doc",
+   "url": "https://agones.dev/site/docs/advanced/scheduling-and-autoscaling/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "게임 서버를 기계에 몰아 담을지 흩어 담을지 — '더 적은 코어에 더 많은 플레이어' 줄."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "lang": "en",
+   "level": "입문",
+   "why": "기술 결과를 리더용 한 줄·그림 하나로 — 발표·투자 우선순위 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "게임 서버 지표 사전 만들기",
+   "time": "1주",
+   "goal": "하트비트·서버 메모리·데이터 핑·계산 효율을 회사 문서 정의대로 설명한다.",
+   "task": "크리에이터 문서 두 편과 인프라 글을 읽고, 공고의 지표마다 '분자·분모·단위·나쁠 때 모양'을 적은 지표 사전 한 장을 만든다.",
+   "resources": [
+    "rbx-identify",
+    "rbx-perf-dashboard",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "title": "가상 함대 텔레메트리 파이프라인",
+   "time": "2주",
+   "goal": "수천만 행 가상 서버 기록에서 서버·게임·데이터센터별 분위수 표를 매일 만든다.",
+   "task": "가상 서버 2만 대 × 1분 기록(하트비트·메모리·인원·핑, 일부 중복·이상값 섞기)을 만들어 Spark 로 정리·집계하고, 평균과 p95·p99 가 갈리는 칸을 표시한다.",
+   "resources": [
+    "learning-spark-ko",
+    "tail-at-scale",
+    "rbx-analytics-2t"
+   ]
+  },
+  {
+   "title": "하드웨어 A/B 설계와 분석",
+   "time": "2주",
+   "goal": "서버 단위로 배정한 하드웨어 실험을 가드레일과 올바른 분산으로 분석한다.",
+   "task": "가상 자료에서 서버를 x86/ARM 로 무작위 배정하고 코어당 인원·충돌률·p95 핑을 견준다. 플레이어 단위로 잘못 계산한 신뢰구간과 델타 방법 결과를 나란히 놓는다.",
+   "resources": [
+    "kohavi-ko",
+    "delta-method"
+   ]
+  },
+  {
+   "title": "효과 가르기와 장애 좁히기",
+   "time": "2주",
+   "goal": "기계·엔진 빌드·게임 내용·배포 시점이 겹친 변화를 나눠 설명한다.",
+   "task": "가상 함대에 '새 빌드 배포 + 일부 게임 업데이트'를 같은 주에 넣고 OOM 증가의 원인을 이중차분과 쪼개기로 찾아, 가설 → 확인 → 결론 형식의 장애 보고서를 쓴다.",
+   "resources": [
+    "the-effect",
+    "rbx-rts",
+    "sysperf"
+   ]
+  },
+  {
+   "title": "배치 규칙과 리더용 한 쪽",
+   "time": "1주",
+   "goal": "배치 규칙을 바꿨을 때 줄어드는 기계 수와 품질 위험을 한 쪽으로 보인다.",
+   "task": "가상 게임 서버 메모리·CPU 로 몰아 담기·흩어 담기를 돌려 필요한 기계 수와 p95 핑 위험을 비교하고, 결론 한 줄 + 그림 하나 + 위험의 권고문을 만든다.",
+   "resources": [
+    "agones-sched",
+    "rbx-infra-2026",
+    "swd"
+   ]
+  }
+ ],
+ "caveat": "Engine Infra 데이터 과학 팀 자체의 발표·기술 글은 찾지 못했습니다. 회사 크리에이터 문서(성능·충돌·대시보드)·인프라 글·장애 보고서로 지표와 결정의 배경을 보였고, 멀티플렉싱·하드웨어 배치·ARM 이전은 회사가 방식을 공개하지 않아 Agones·AWS 문서와 다른 게임사 사례로 '보통 이런 것'을 보였습니다. 'RCC'·'RakPing' 의 정확한 정의는 공개 문서에서 확인하지 못해 공고 문맥으로만 풀었습니다. 개발자 포럼 공지 두 편은 작성자가 직원인지 글에서 확인되지 않았지만 공지 게시판에 올라온 글입니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 22만 1,380 ~ 26만 3,670달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 Ads Systems 시니어 데이터 과학자와 같은 범위, Consumer Apps 시니어(8년 이상)보다 한 칸 아래, 신입 엔지니어(15만 3천)의 약 1.4~1.7배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $221,380",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $263,670",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [20]"
+   },
+   {
+    "label": "같은 회사 Ads Systems 시니어 데이터 과학자",
+    "value": "연 $221,380 ~ $263,670",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "4년 이상 요구, 같은 범위 [23]"
+   },
+   {
+    "label": "같은 회사 Consumer Apps 시니어 데이터 과학자",
+    "value": "연 $263,670 ~ $322,820",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "8년 이상 요구 [24]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [25]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [22]. 같은 'Senior' 제목이라도 요구 경력(4·8년)에 따라 범위가 갈린다 [1][23][24]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [20]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [20]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [21]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}
