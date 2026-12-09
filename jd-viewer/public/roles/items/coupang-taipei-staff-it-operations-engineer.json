@@ -1,0 +1,853 @@
+{
+  "id": "coupang-taipei-staff-it-operations-engineer",
+  "company": "쿠팡 (Coupang)",
+  "role": "Staff IT Operations Engineer (타이베이)",
+  "team": "Corporate IT · 타이베이 사무실",
+  "jobs": [
+    "ats-greenhouse:coupang:8219933"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "쿠팡 타이베이 사무실 직원이 쓰는 **노트북·휴대폰·계정·사무실 네트워크**가 매일 문제없이 돌아가게 하는 사내 IT 책임자 자리입니다. 임원 지원, 기기 관리(MDM), 계정 관리, 업체 관리, 절차 개선까지 한 사람이 맡습니다.[1]",
+    "env": "Windows·macOS·iOS·Android 기기를 Intune·Jamf 로 관리하고, 계정은 Active Directory 와 Microsoft Entra ID 로 다룹니다. 본사 인프라·정보보호 팀과 시차를 두고 같이 일합니다.[1]",
+    "oneline": "제품을 만드는 개발자가 아니라 **회사가 일하는 도구를 운영하는 엔지니어**. 7년 이상 경력, 중국어·영어 둘 다 필요합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "1. 使用者與高階主管技術支援",
+      "short": "직원과 임원(VIP)의 IT 문제를 영어로 빠르게 풀어 주는 일. 어려운 건 위로 올려 끝까지 챙긴다.",
+      "why": "공고는 영어를 쓰는 직원과 고위 임원에게 빠르고 질 높은 기술 지원을 하라고 첫 업무로 적었습니다.[1] 타이베이 사무실은 본사(서울)와 여러 나라 직원이 같이 쓰는 곳이라 영어 지원이 따로 적혀 있습니다.[6][8]",
+      "actually": {
+        "items": [
+          "**현장 지원** — 노트북이 안 켜진다, 회의실 화면이 안 나온다, 메일이 안 온다 같은 요청을 받아 그 자리에서 푼다.[2]",
+          "**에스컬레이션(어려운 건을 윗단계로 넘기기)** — 혼자 못 푸는 건은 본사 인프라·보안 팀이나 업체에 넘기고, 끝날 때까지 사용자에게 진행을 알린다.[1]",
+          "**임원 지원** — 출장 전 기기 점검, 중요한 화상회의 전 장비 시험처럼 문제가 나기 전에 챙기는 일이 많다 {추론}."
+        ]
+      },
+      "how_far": "무엇을 먼저 처리할지는 티켓 우선순위 규칙(ITSM)이 정하고, 이 자리는 그 규칙대로 처리하고 기록을 남깁니다. 최소선은 '사용자에게 지금 무슨 상태인지 늘 말해 줄 수 있다'입니다 {추론}.",
+      "refs": [1, 2, 6, 8],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "task",
+      "quote": "2. 終端設備管理（Endpoint Management）",
+      "short": "Windows·Mac·iPhone·안드로이드 기기를 회사 기준(설정·업데이트)에 맞춰 두는 일.",
+      "why": "공고는 Windows PC·macOS·iOS·Android 네 가지를 다 관리하고, 설정·업데이트·동작을 회사 표준에 맞추라고 적었습니다.[1] 기기 하나가 기준에서 벗어나면 그 기기로 들어오는 계정·데이터가 위험해집니다.[14]",
+      "actually": {
+        "items": [
+          "**처음 받는 기기 설정 자동화** — Windows 는 Autopilot, 애플 기기는 자동 기기 등록(ADE)으로 상자에서 꺼내 켜기만 하면 회사 설정이 깔리게 한다.[11][12]",
+          "**업데이트 관리** — OS·앱 업데이트를 몇 일 안에 깔게 할지 정하고, 안 깐 기기를 찾아 독촉한다.[10]",
+          "**준수 여부 보기** — 암호·암호화·OS 버전 기준을 못 맞춘 기기를 목록으로 뽑는다.[10]"
+        ]
+      },
+      "how_far": "같은 회사 한국 물류센터 IT 운영 공고도 Windows Autopilot·Apple DEP 같은 대량 자동 배포 경험을 우대합니다 — 쿠팡 IT 운영이 손으로 하나씩 깔지 않는 쪽을 원한다는 신호입니다.[4]",
+      "refs": [1, 4, 10, 11, 12, 14],
+      "study": ["ms-intune", "apple-deploy"]
+    },
+    {
+      "section": "task",
+      "quote": "3. MDM 與端點安全管理",
+      "short": "Intune·Jamf(기기 관리 도구)와 백신·보안 도구를 운영해 기기를 보안 기준에 맞추는 일.",
+      "why": "공고는 Intune·Jamf 같은 MDM(모바일 기기 관리 — 원격으로 설정을 넣고 잠그고 지우는 시스템)과 엔드포인트 보호·백신 도구 운영을 맡깁니다.[1]",
+      "actually": {
+        "items": [
+          "**정책 배포** — 화면 잠금 시간, 디스크 암호화, 허용 앱 목록을 그룹별로 내려보낸다.[10][13]",
+          "**분실·퇴사 기기 처리** — 원격 잠금·초기화.[10]",
+          "**보안 도구 상태 확인** — 엔드포인트 보호 제품(예: Microsoft Defender for Endpoint)이 모든 기기에서 켜져 있고 최신인지 본다.[14]",
+          "**조건부 접근과 잇기** — 기준을 못 맞춘 기기는 회사 앱에 못 들어오게 막는 규칙과 연결된다.[25]"
+        ]
+      },
+      "how_far": "보안 기준(무엇을 막을지)은 정보보호 팀이 정하고, 이 자리는 그 기준을 도구에 넣고 지켜지는지 확인하는 쪽입니다. 공고도 글로벌 정보보호 팀과 긴밀히 일한다고 적었습니다.[1]",
+      "refs": [1, 10, 13, 14, 25],
+      "study": ["ms-intune", "jamf-docs", "md-102"]
+    },
+    {
+      "section": "task",
+      "quote": "4. 網路與伺服器維運",
+      "short": "계정 시스템(AD·Entra ID)과 사무실 네트워크(LAN·Wi-Fi·스위치·방화벽) 문제를 1차로 푸는 일.",
+      "why": "직원이 로그인하고 인터넷·사내 시스템에 붙는 길이 이 두 가지입니다. 공고는 계정 생애주기 관리와 LAN/Wi-Fi·TCP/IP·스위치·방화벽 기본 장애 대응을 함께 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**계정** — 입사·부서 이동·퇴사에 맞춰 계정과 권한을 만들고 바꾸고 막는다.[9]",
+          "**네트워크** — '와이파이는 잡히는데 인터넷이 안 된다'를 IP 주소·게이트웨이·DNS 순서로 좁힌다 {추론}.",
+          "**업체와 같이 보기** — 스위치·방화벽 설정 변경은 보통 본사 네트워크 팀이나 업체가 하고, 이 자리는 현장 증상과 기록을 넘긴다.[2]"
+        ]
+      },
+      "how_far": "공고 표현이 '협조해 유지·장애 처리'입니다.[1] 네트워크 설계자가 아니라 현장에서 원인을 좁혀 넘길 수 있는 수준이 최소선입니다 {추론}.",
+      "refs": [1, 2, 9],
+      "study": ["infra-book", "network-1pct"]
+    },
+    {
+      "section": "task",
+      "quote": "5. 供應商管理",
+      "short": "하드웨어·소프트웨어·회의실 영상장비(AV) 업체의 계약·품질·SLA를 관리하는 일.",
+      "why": "작은 해외 사무실은 IT 인원이 적어 수리·설치·회선을 업체에 많이 맡깁니다 {추론}. 공고는 계약 이행, 서비스 품질 감시, SLA(약속한 응답·처리 시간) 관리를 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**SLA 숫자 보기** — 업체가 약속한 시간 안에 응답한 비율을 달마다 계산해 회의 때 꺼낸다(아래 예).",
+          "**구매·수리 요청** — 노트북 발주, 고장 수리, 회의실 장비 설치 일정을 조율한다.[1]",
+          "**같은 회사의 기대** — 한국 물류센터 IT 운영 공고도 외부 업체의 SLA·운영 성과 관리를 업무로 적었다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "SLA 지킨 비율 계산",
+          "body": "업체 첫 응답 시간(분) 8건, 목표 30분. 직접 돌린 출력: 6/8 = 75.0% within 30 min",
+          "lang": "python",
+          "code": "first_response_min = [5, 12, 40, 8, 95, 15, 30, 3]\ntarget = 30\nok = sum(m <= target for m in first_response_min)\nprint(f\"{ok}/{len(first_response_min)} = {ok/len(first_response_min):.1%} within {target} min\")"
+        }
+      ],
+      "refs": [1, 4]
+    },
+    {
+      "section": "task",
+      "quote": "6. 流程優化與營運卓越",
+      "short": "자주 막히는 IT 절차를 찾아 고치고, 런북(장애 대응 순서서)·표준 절차서를 만드는 일.",
+      "why": "같은 문의가 반복되면 사람이 아니라 절차를 고쳐야 줄어듭니다 {추론}. 공고는 병목 분석, 런북·SOP 작성·관리, 개선 과제 추진을 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**티켓 통계로 원인 찾기** — 지난달 티켓을 종류별로 세어 '비밀번호 초기화가 30%' 같은 사실을 뽑는다 {추론}.",
+          "**런북** — '회의실 화면이 안 나올 때' 같은 순서서를 써서 누가 와도 같은 순서로 풀게 한다.[1]",
+          "**문제 관리(Problem Management)** — 같은 장애가 다시 안 나게 근본 원인을 찾는 절차. 쿠팡 한국 IT 운영 공고도 이 표현을 쓴다.[4]"
+        ]
+      },
+      "refs": [1, 4],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "task",
+      "quote": "7. IT 專案執行",
+      "short": "사무실 이전·기기 교체·새 도구 도입 같은 지역 IT 프로젝트를 일정과 할 일로 쪼개 끝내는 일.",
+      "why": "공고는 지역 IT 프로젝트의 계획·추적·실행과, 요구사항을 실행 가능한 작업으로 바꾸는 일을 적었습니다.[1]",
+      "how_far": "큰 방향(무엇을 도입할지)은 본사 Corporate IT 가 정하고, 이 자리는 타이베이 현장에서 그것을 실제로 끝내는 쪽입니다. 2025년 공고 사본은 이 자리가 Director IT 에게 바로 보고한다고 적었습니다.[2]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "7 年以上下列相關經驗：",
+      "short": "IT 운영·헬프데스크 쪽 경력 7년 이상. 개발 경력이 아니라 사내 IT 운영 경력을 센다.",
+      "why": "혼자서 사무실 IT 전체를 맡는 자리라 신입처럼 옆에서 가르쳐 줄 사람이 적습니다 {추론}. 예전 같은 자리 공고도 7년 이상을 적었습니다.[2][3]",
+      "how_far": "아래 세 갈래(IT 운영 · IT 운영 엔지니어링 · 기업 헬프데스크) 중 어디서 쌓은 경력이든 '관련 경력'으로 적혀 있습니다.[1]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "IT Operations",
+      "short": "사내 IT(기기·계정·네트워크·업체)를 날마다 굴려 본 경력.",
+      "why": "이 자리의 일 대부분이 이 경력에서 나옵니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "IT Operations Engineering",
+      "short": "운영을 손으로만 하지 않고 도구·스크립트로 바꿔 본 경력.",
+      "why": "'Engineering'이 붙은 것은 반복 작업을 설정·자동화로 바꾸는 쪽을 뜻합니다 {추론}. 우대사항의 자동화 줄과 이어집니다.[1]",
+      "refs": [1],
+      "study": ["powershell"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enterprise Helpdesk Support",
+      "short": "회사 헬프데스크(직원 문의 창구)에서 티켓을 받아 처리해 본 경력.",
+      "why": "직원·임원 지원이 첫 업무이기 때문입니다.[1]",
+      "refs": [1],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "qualification",
+      "quote": "端點設備管理經驗",
+      "short": "노트북·데스크톱·휴대폰 같은 엔드포인트(직원이 손에 쥐는 기기)를 관리해 본 경험.",
+      "why": "업무 2번(엔드포인트 관리)을 맡으려면 필요합니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "具備跨平台終端設備管理與支援經驗：",
+      "short": "Windows·macOS·iOS·Android 네 가지를 모두 관리·지원해 본 경험.",
+      "why": "타이베이 사무실에서 네 운영체제를 다 쓰기 때문입니다.[1] 운영체제마다 등록 방법과 관리 도구가 다릅니다 — Windows 는 Autopilot·Intune, 애플은 ADE·Jamf 처럼 갈립니다.[10][11][12][13]",
+      "actually": {
+        "items": [
+          "**macOS** — Jamf 또는 Intune 으로 설정, FileVault(디스크 암호화) 강제.[12][13]",
+          "**Windows** — Autopilot 등록, Intune 정책, BitLocker 암호화.[10][11]",
+          "**iOS** — ADE 로 회사 기기 등록, 관리 해제를 막는다.[12]",
+          "**Android** — 회사 기기와 개인 기기(업무 프로필)를 나눠 관리한다.[10]"
+        ]
+      },
+      "how_far": "네 가지 모두 '처음 받아 켜서 회사 기기가 되기까지'를 설명할 수 있으면 최소선입니다 {추론}.",
+      "refs": [1, 10, 11, 12, 13],
+      "study": ["ms-intune", "apple-deploy"]
+    },
+    {
+      "section": "qualification",
+      "quote": "熟悉企業級 MDM 解決方案：",
+      "short": "회사용 MDM(원격 기기 관리) 제품을 실무로 써 봤어야 한다 — 이름은 아래 두 개.",
+      "why": "MDM 없이 수십~수백 대를 손으로 관리할 수 없습니다 {추론}. 쿠팡 한국 IT 운영 공고도 Intune·Jamf·SCCM 같은 도구 구축·운영 경험을 요구합니다.[4]",
+      "refs": [4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Microsoft Intune",
+      "short": "마이크로소프트의 클라우드 기기 관리 도구. 주로 Windows·Android, 애플도 된다.",
+      "why": "Intune 은 기기·앱을 클라우드에서 관리하고 기준 준수 여부를 판정합니다.[10] Entra ID 계정·조건부 접근과 붙어 있어 계정 관리 요건과 이어집니다.[25]",
+      "actually": {
+        "items": [
+          "구성 프로필(설정 묶음) · 준수 정책(기준) · 앱 배포 · 원격 초기화.[10]",
+          "준수 못 한 기기는 조건부 접근으로 회사 앱에서 막는다.[25]"
+        ]
+      },
+      "how_far": "마이크로소프트의 Endpoint Administrator 자격(MD-102)이 이 범위를 다룹니다 — 자격이 요건은 아니지만 공부 범위를 잡기 좋습니다.[10]",
+      "refs": [10, 25],
+      "study": ["ms-intune", "md-102"]
+    },
+    {
+      "section": "qualification",
+      "quote": "具備 Endpoint Security 與企業防毒工具管理經驗。",
+      "short": "엔드포인트 보안·백신 제품을 운영(설치·정책·경보 확인)해 본 경험.",
+      "why": "업무 3번이 엔드포인트 보호·백신 도구 운영입니다.[1] 이런 제품은 공격을 막고, 탐지하고, 조사·대응하는 것을 한 콘솔에서 한다.[14]",
+      "actually": {
+        "items": [
+          "모든 기기에 설치됐는지, 꺼진 기기는 없는지 확인한다.[14]",
+          "경보가 뜨면 기기를 격리하고 보안 팀에 넘긴다 {추론}."
+        ]
+      },
+      "how_far": "경보의 원인 분석은 보안 팀 몫이고, 이 자리는 '도구가 모든 기기에서 살아 있게' 하는 쪽입니다 {추론}.",
+      "refs": [1, 14]
+    },
+    {
+      "section": "qualification",
+      "quote": "身分驗證與帳號管理經驗",
+      "short": "로그인(인증)과 계정을 관리해 본 경험 — 아래 다섯 가지.",
+      "why": "업무 4번의 절반이 계정입니다. 퇴사자 계정이 살아 있으면 그대로 사고 통로가 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Active Directory",
+      "short": "사내 계정·컴퓨터·그룹을 모아 둔 마이크로소프트 디렉터리(주소록 겸 출입증 시스템).",
+      "why": "AD DS(Active Directory 도메인 서비스)는 사용자·컴퓨터 정보를 저장하고 인증과 권한에 씁니다.[15] 많은 회사가 사무실 안 PC 로그인과 그룹 정책을 여기서 관리합니다.[15]",
+      "how_far": "사용자 만들기·그룹에 넣기·비밀번호 초기화·잠금 풀기·그룹 정책 적용 확인까지가 일상 일입니다 {추론}.",
+      "refs": [15],
+      "study": ["sc-300"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Microsoft Entra ID（Azure AD）",
+      "short": "AD 의 클라우드판. Microsoft 365·SaaS 로그인과 조건부 접근을 맡는다.",
+      "why": "사내 AD 와 클라우드 Entra ID 를 잇는 '하이브리드 ID'는 한 계정으로 사무실 PC 와 클라우드 앱 둘 다 쓰게 하는 방식입니다.[24]",
+      "actually": {
+        "items": [
+          "AD 의 계정을 Entra ID 로 동기화한다.[24]",
+          "조건부 접근 — 준수 기기·MFA 를 통과해야 앱에 들어오게 한다.[25]",
+          "라이프사이클 워크플로 — 입사·이동·퇴사에 맞춰 할 일을 자동으로 돌린다.[9]"
+        ]
+      },
+      "refs": [9, 24, 25],
+      "study": ["sc-300", "ms-lifecycle"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Single Sign-On（SSO）",
+      "short": "한 번 로그인으로 여러 회사 앱에 들어가게 하는 것. 앱을 붙이고 문제를 푸는 일.",
+      "why": "앱마다 비밀번호가 따로면 퇴사 때 하나씩 막아야 하고 빠뜨리기 쉽습니다. SSO 로 묶으면 계정 하나만 막으면 됩니다 {추론}.",
+      "how_far": "새 SaaS 를 Entra ID 에 붙이고(SSO 설정) '로그인 안 됨' 문의를 1차로 푸는 수준 {추론}.",
+      "refs": [24],
+      "study": ["sc-300"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Multi-Factor Authentication（MFA）",
+      "short": "비밀번호 말고 한 가지 더(앱 승인·보안 키)를 묻는 로그인. 등록·분실 대응을 맡는다.",
+      "why": "MFA 는 계정 탈취를 크게 줄이고, 피싱에 강한 방식(FIDO 보안 키·패스키)을 목표로 삼으라고 미국 CISA 는 권합니다.[17] NIST 인증 지침도 인증 수단과 그 관리를 따로 다룹니다.[16]",
+      "actually": {
+        "items": [
+          "새 직원 첫날 MFA 등록 돕기 — 임시 접근 패스(TAP) 같은 일회용 수단을 쓰기도 한다.[9]",
+          "휴대폰을 잃은 직원 — 본인 확인 뒤 MFA 수단을 다시 등록해 준다. 본인 확인을 허술하게 하면 이 절차가 공격 통로가 된다 {추론}."
+        ]
+      },
+      "refs": [9, 16, 17],
+      "study": ["nist-80063b"]
+    },
+    {
+      "section": "qualification",
+      "quote": "使用者帳號生命週期管理",
+      "short": "입사(joiner)·이동(mover)·퇴사(leaver) 때 계정과 권한을 제때 만들고 바꾸고 막는 일.",
+      "why": "마이크로소프트 문서는 사용자를 입사자(접근이 필요), 이동자(조직 안 이동으로 권한이 바뀜), 퇴사자(접근을 거둬야 함)로 나누고 각 단계 작업을 자동화하라고 설명합니다.[9]",
+      "actually": {
+        "items": [
+          "**입사** — 계정·메일·그룹·라이선스·노트북 준비.[9]",
+          "**이동** — 옛 부서 권한 회수, 새 부서 권한 부여. 회수를 빠뜨려 권한이 쌓이는 일이 흔하다 {추론}.",
+          "**퇴사** — 계정 막기, 로그인 토큰 끊기, 라이선스 회수, 기기 반납·초기화.[9]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "인사 명단과 디렉터리를 대조해 할 일 뽑기",
+          "body": "인사 시스템과 디렉터리를 비교하면 만들 계정·막을 계정·권한 바꿀 계정이 나옵니다. 직접 돌린 출력: joiner: ['chen'] / leaver: ['wang'] / mover : ['lin']",
+          "lang": "python",
+          "code": "hr = {\"kim\": \"Retail\", \"lin\": \"Finance\", \"chen\": \"Eng\"}\nad = {\"kim\": \"Retail\", \"lin\": \"Eng\", \"wang\": \"Eng\"}\nprint(\"joiner:\", sorted(hr.keys() - ad.keys()))\nprint(\"leaver:\", sorted(ad.keys() - hr.keys()))\nprint(\"mover :\", sorted(u for u in hr.keys() & ad.keys() if hr[u] != ad[u]))"
+        }
+      ],
+      "how_far": "인사팀이 '언제 누가 들어오고 나가는지'를 알리고, 이 자리는 그 신호에 맞춰 계정 작업이 빠짐없이 끝났는지 책임집니다 {추론}.",
+      "refs": [9],
+      "study": ["ms-lifecycle"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Wi-Fi 與 LAN 故障排除",
+      "short": "'인터넷이 안 돼요'를 기기 → IP → 게이트웨이 → DNS 순서로 좁혀 원인을 찾는 능력.",
+      "why": "사무실 IT 문의 중 네트워크가 흔하고, 공고는 TCP/IP·Wi-Fi·LAN 장애 처리를 기본 능력으로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "169.254.x.x 주소가 잡혔다 = DHCP(주소 자동 배정)를 못 받았다 → AP·스위치 포트·DHCP 서버를 본다 {추론}.",
+          "주소는 정상인데 다른 대역이다 = VLAN(가상 망 나누기) 설정이 틀렸을 수 있다 {추론}.",
+          "주소·게이트웨이는 되는데 사이트 이름만 안 열린다 = DNS 를 본다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "이 IP 가 우리 사무실 대역인가",
+          "body": "파이썬 표준 ipaddress 로 판정합니다. 직접 돌린 출력: 10.20.30.57 same subnet / 10.20.31.8 other subnet / 169.254.12.7 APIPA - no DHCP / hosts: 254 gateway in net: True",
+          "lang": "python",
+          "code": "import ipaddress\nnet = ipaddress.ip_network(\"10.20.30.0/24\")\ngw = ipaddress.ip_address(\"10.20.30.1\")\nfor ip in [\"10.20.30.57\", \"10.20.31.8\", \"169.254.12.7\"]:\n    a = ipaddress.ip_address(ip)\n    print(ip, \"same subnet\" if a in net else (\"APIPA - no DHCP\" if a.is_link_local else \"other subnet\"))\nprint(\"hosts:\", net.num_addresses - 2, \"gateway in net:\", gw in net)"
+        }
+      ],
+      "refs": [1],
+      "study": ["infra-book", "network-1pct"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Routing & Switching 基礎概念",
+      "short": "스위치(같은 망 안 연결)와 라우터(망과 망 연결)가 무엇을 하는지 기초 개념.",
+      "why": "장애 위치를 '내 자리 · 층 스위치 · 사무실 출구 · 본사 쪽'으로 나눠 말하려면 이 개념이 있어야 합니다 {추론}. 공고는 '기초 개념'이라고 범위를 정했습니다.[1]",
+      "how_far": "라우팅 설계가 아니라 VLAN·서브넷·기본 게이트웨이를 설명하고 증상에서 어느 장비 문제인지 짐작하는 수준입니다 {추론}.",
+      "refs": [1],
+      "study": ["network-1pct"]
+    },
+    {
+      "section": "qualification",
+      "quote": "具備第三方 IT 廠商與外包資源管理經驗。",
+      "short": "IT 업체·외주 인력을 관리해 본 경험 — 계약대로 하는지 보고 일정을 조율하는 것.",
+      "why": "업무 5번(업체 관리)을 위한 요건입니다.[1] 2025년 공고 사본도 업체 관리를 핵심 업무로 적었습니다.[2]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Executive Support 經驗",
+      "short": "임원 전담 IT 지원 경험 — 빠르고 조용하게, 일정에 맞춰.",
+      "why": "임원은 시간이 비싸고 출장·외부 회의가 많아 장애 한 번의 무게가 큽니다 {추론}. 공고 업무 1번에 임원 지원이 따로 적혀 있습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "具備高階主管及 VIP 技術支援經驗。",
+      "short": "고위 임원·VIP 를 직접 지원해 본 경험. 기술보다 말하는 방식과 우선순위가 다르다.",
+      "why": "위 줄과 같은 요건을 문장으로 다시 적은 것입니다.[1]",
+      "how_far": "'이 문제는 언제 끝나고 그 사이엔 이렇게 쓰시면 된다'를 기술 용어 없이 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "以使用者體驗為導向，能有效處理 Helpdesk 與 Ticket 問題。",
+      "short": "사용자 입장에서 생각하고, 헬프데스크 티켓을 빠르게 정리·처리하는 능력.",
+      "why": "티켓 시스템은 '누가 무엇을 언제 요청해 어떻게 끝났나'를 남깁니다. 이 기록이 있어야 업무 6번(절차 개선)을 숫자로 할 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "ITIL 4 는 장애(incident — 되던 것이 안 됨)와 서비스 요청(새 노트북 주세요)을 다른 절차로 다룬다.[19]",
+          "티켓을 닫을 때 원인·해결을 짧게 남겨 다음 사람이 검색할 수 있게 한다 {추론}."
+        ]
+      },
+      "refs": [19],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "qualification",
+      "quote": "中文及英文流利（口說與書寫）。",
+      "short": "중국어(대만)와 영어를 말·글 모두 유창하게. 한국어는 요건에 없다.",
+      "why": "현지 직원·업체와는 중국어, 본사·글로벌 팀과 영어 사용자 지원은 영어로 해야 합니다.[1]",
+      "how_far": "런북·안내문을 두 언어로 쓸 수 있어야 합니다 — 우대사항의 문서 작성 줄과 이어집니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "能與全球團隊、高階主管及跨部門夥伴進行有效溝通。",
+      "short": "글로벌 팀·임원·다른 부서와 말이 통해야 한다 — 기술을 쉬운 말로 바꾸는 능력.",
+      "why": "이 자리는 타이베이 현장과 본사 인프라·보안 팀 사이의 연결 역할입니다.[1] 2025년 공고 사본도 Corporate IT 안 여러 부서와 잘 일하는 사람을 찾았습니다.[2]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "熟悉 IT 流程自動化概念，例如：",
+      "short": "반복 IT 일을 자동으로 돌리는 방법을 알면 좋다 — 아래 세 가지가 예.",
+      "why": "IT 인원이 적은 사무실에서는 자동화가 곧 처리량입니다 {추론}. 쿠팡 한국 IT 운영 공고도 셀프서비스 플랫폼·대량 자동 배포 경험을 우대합니다.[4]",
+      "refs": [4]
+    },
+    {
+      "section": "preference",
+      "quote": "Self-Service Portal",
+      "short": "직원이 비밀번호 초기화·소프트웨어 설치를 스스로 하게 하는 창구.",
+      "why": "비밀번호 초기화 같은 단순 요청을 직원이 직접 처리하면 헬프데스크 티켓이 줄어듭니다 {추론}. ServiceNow 같은 ITSM 제품이 이런 포털을 제공합니다.[20]",
+      "refs": [20, 4]
+    },
+    {
+      "section": "preference",
+      "quote": "Workflow Automation",
+      "short": "입사 처리 같은 여러 단계 일을 정해진 순서로 자동 실행하게 묶는 것.",
+      "why": "Entra 라이프사이클 워크플로는 입사 메일 보내기, 그룹 추가, 퇴사 때 계정 막기 같은 작업을 정해 둔 시점에 자동으로 돌립니다.[9]",
+      "refs": [9],
+      "study": ["ms-lifecycle"]
+    },
+    {
+      "section": "preference",
+      "quote": "Script-assisted Tasks",
+      "short": "PowerShell·셸·파이썬 짧은 스크립트로 손일을 줄이는 것.",
+      "why": "PowerShell 은 Windows·마이크로소프트 서비스 관리용 셸이자 스크립트 언어입니다.[23] 예를 들어 수십 명 계정 속성을 한 번에 바꾸거나 오래된 기기 목록을 뽑습니다 {추론}.",
+      "examples": [
+        {
+          "title": "교체할 노트북·휴대폰 뽑기",
+          "body": "구매일 + 교체 주기(노트북 4년·휴대폰 3년 — 가상의 기준)로 오늘(2026-12-10) 기준 교체 대상을 뽑습니다. 직접 돌린 출력: NB-001 due 2026-11-01 REFRESH NOW / NB-002 448d left / PH-001 due 2026-12-01 REFRESH NOW / NB-003 due 2027-01-20 within 90d",
+          "lang": "python",
+          "code": "from datetime import date\ntoday = date(2026, 12, 10)\nassets = [(\"NB-001\", \"laptop\", date(2022, 11, 1)), (\"NB-002\", \"laptop\", date(2024, 3, 2)),\n          (\"PH-001\", \"phone\", date(2023, 12, 1)), (\"NB-003\", \"laptop\", date(2023, 1, 20))]\ncycle = {\"laptop\": 4, \"phone\": 3}\nfor tag, kind, bought in assets:\n    due = bought.replace(year=bought.year + cycle[kind])\n    left = (due - today).days\n    print(tag, kind, \"due\", due, \"REFRESH NOW\" if left <= 0 else (\"within 90d\" if left <= 90 else f\"{left}d left\"))"
+        }
+      ],
+      "how_far": "개발자 수준의 코드가 아니라, 반복 작업 하나를 스크립트로 바꾸고 남이 읽을 수 있게 주석을 다는 수준이면 충분합니다 {추론}.",
+      "refs": [23],
+      "study": ["powershell"]
+    },
+    {
+      "section": "preference",
+      "quote": "能運用自動化概念減少重複性工作。",
+      "short": "위 자동화로 실제로 반복 일을 줄여 본 결과가 있으면 좋다.",
+      "why": "면접에서 '무엇을 자동화해 무엇이 얼마나 줄었나'를 숫자로 말할 수 있으면 이 줄을 채운 것입니다 {추론}.",
+      "refs": [9]
+    },
+    {
+      "section": "preference",
+      "quote": "具備分析現有流程並推動改善的經驗。",
+      "short": "지금 절차를 분석해 고쳐 본 경험 — 업무 6번의 우대 버전.",
+      "why": "공고 업무 6번이 병목 분석과 개선 과제 추진입니다.[1] 쿠팡 한국 IT 운영 공고도 KPI 모니터링과 운영 성과 분석을 업무로 적었습니다.[4]",
+      "refs": [1, 4]
+    },
+    {
+      "section": "preference",
+      "quote": "能識別營運痛點並落實改善措施。",
+      "short": "어디가 아픈지 찾아내고, 고친 것을 실제로 굴러가게 만드는 능력.",
+      "why": "개선안을 내는 것과 정착시키는 것은 다릅니다 — 절차서를 바꾸고, 사람들에게 알리고, 한 달 뒤 숫자로 확인하는 것까지가 이 줄입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Wiki Knowledge Base",
+      "short": "자주 묻는 문제와 해결법을 위키에 모아 직원·동료가 찾아보게 하는 것.",
+      "why": "지식 문서가 있으면 같은 문의를 사람이 반복해 답하지 않아도 됩니다 {추론}. 공고는 SOP·위키·사용자 안내서·기술 문서 작성을 우대합니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "User Guide",
+      "short": "직원용 안내서 — '새 노트북 첫날 할 일' 같은 쉬운 설명서.",
+      "why": "업무 1번의 문의를 줄이는 가장 싼 방법입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Technical Documentation",
+      "short": "동료 엔지니어용 기술 문서 — 구성·설정값·런북.",
+      "why": "타이베이 IT 를 한 사람이 맡으면 그 사람이 없을 때 다른 나라 팀이 대신 봐야 합니다. 문서가 그 다리입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "全球團隊協作經驗",
+      "short": "여러 나라 팀과 같이 일해 본 경험.",
+      "why": "공고는 글로벌 인프라·정보보호 팀과 긴밀히 협업한다고 적었습니다.[1] 쿠팡은 대만을 해외 성장의 중심지로 키우고 있습니다.[8]",
+      "refs": [1, 8]
+    },
+    {
+      "section": "preference",
+      "quote": "能跨時區、跨文化與全球團隊合作。",
+      "short": "시간대·문화가 다른 팀과 일할 수 있어야 한다 — 서울·미국 등 다른 시간대.",
+      "why": "한국과 대만은 한 시간 차이라 가깝지만, 미국 쪽 팀과는 업무 시간이 거의 안 겹칩니다 {추론}. 그래서 넘길 때 글로 빠짐없이 남기는 습관이 중요합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "具備良好的溝通與協調能力。",
+      "short": "의견이 다른 사람들 사이에서 일정·우선순위를 맞추는 능력.",
+      "why": "업체·임원·본사 팀의 요구가 부딪힐 때 조율하는 일이 업무 5·7번에 들어 있습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "熟悉 IT Service Management（ITSM）架構。",
+      "short": "IT 를 '서비스'로 보고 요청·장애·변경을 정해진 절차로 다루는 틀(ITSM)을 알면 좋다.",
+      "why": "티켓을 그냥 처리하는 것과, 장애·요청·변경·문제를 나눠 측정하고 개선하는 것은 다릅니다.[19] 쿠팡 한국 IT 운영 공고도 Incident·Problem Management 와 변경 요청을 적었습니다.[4]",
+      "refs": [19, 4],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "preference",
+      "quote": "理解 ITIL Best Practice。",
+      "short": "ITSM 의 대표 지침서 ITIL 을 이해하면 좋다 — 보통 ITIL 4 Foundation 자격으로 보인다.",
+      "why": "ITIL 4 Foundation 은 40문항·60분·65% 합격의 입문 자격이고, 장애 관리·서비스 데스크 같은 실천 항목을 다룹니다.[19]",
+      "how_far": "자격증은 요건이 아니라 우대입니다. 용어(incident·problem·change·SLA)를 정확히 쓰고 자기 경험을 그 틀로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [19],
+      "study": ["itil4-foundation"]
+    },
+    {
+      "section": "preference",
+      "quote": "曾使用 ServiceNow 等企業級 Ticketing System。",
+      "short": "ServiceNow 같은 기업용 티켓 시스템을 써 봤으면 좋다.",
+      "why": "ServiceNow 는 대표적인 기업용 ITSM 플랫폼입니다.[20] 회사가 이 제품을 쓴다는 공개 자료는 찾지 못했고, 공고는 '같은 종류'를 써 봤으면 된다고 적었습니다.[1]",
+      "refs": [1, 20]
+    },
+    {
+      "section": "preference",
+      "quote": "利害關係人管理能力",
+      "short": "이해관계자(임원·부서장·업체·본사 팀)를 관리하는 능력.",
+      "why": "IT 결정은 여러 부서에 영향을 주므로 미리 알리고 동의를 받는 일이 프로젝트 성패를 가릅니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "優秀的人際互動與溝通能力。",
+      "short": "사람을 대하는 힘 — 화난 사용자도 차분히 응대할 수 있는가.",
+      "why": "헬프데스크는 일이 막힌 사람을 만나는 자리라 기술만큼 말투가 결과를 바꿉니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "能建立跨部門信任關係，推動專案與業務成果。",
+      "short": "다른 부서의 신뢰를 얻어 프로젝트를 끝까지 밀고 가는 능력.",
+      "why": "공고 업무 7번(지역 IT 프로젝트 실행)과 이어집니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "IT 資產管理（ITAM）",
+      "short": "IT 자산 관리 — 회사 기기·라이선스가 어디에 몇 개 있고 누가 쓰는지 아는 일.",
+      "why": "자산 목록이 틀리면 분실 기기를 못 찾고, 퇴사자 노트북을 못 거두고, 예산도 못 짭니다 {추론}. 쿠팡 한국 IT 운영 공고는 자산 전 생애주기 관리와 정기 감사를 첫 업무로 적었습니다.[4][5]",
+      "refs": [4, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "具備完整 IT Asset Management 經驗，包括：",
+      "short": "자산의 처음부터 끝까지 — 실사·구매·재고·교체·폐기 — 를 다 해 본 경험.",
+      "why": "공고는 자산 실사, 구매 관리, 재고 관리, 기기 교체, 폐기·데이터 파기 절차를 하나씩 적었습니다.[1]",
+      "flows": [
+        {
+          "caption": "기기 한 대의 일생",
+          "steps": [
+            "구매 · 표준 사양 정하고 발주",
+            "입고·등록 · 자산 번호·일련번호를 목록에 넣는다",
+            "배포 · 직원에게 주고 MDM 에 등록",
+            "운영 · 수리·이동·정기 실사로 목록과 실물을 맞춘다",
+            "교체 · 주기가 된 기기를 새것으로",
+            "회수·폐기 · 데이터 파기 확인 뒤 처분"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "refs": [1],
+      "study": ["infra-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "報廢與資料銷毀流程管理",
+      "short": "버리는 기기의 데이터를 복구 못 하게 지우거나 부수고, 그 증거를 남기는 절차.",
+      "why": "폐기한 노트북에서 고객·직원 정보가 나오면 그대로 개인정보 사고입니다 {추론}. NIST SP 800-88 2판(2025-09)은 매체 파기를 기법 표가 아니라 **조직 전체의 파기 프로그램**으로 운영하라고 방향을 바꿨습니다.[18]",
+      "actually": {
+        "items": [
+          "**지우기 수준 고르기** — 지우기(Clear)·완전 제거(Purge)·물리 파괴(Destroy) 중 데이터 민감도에 맞춰 고른다.[18]",
+          "**증명서** — 업체에 맡기면 일련번호별 파기 증명을 받아 자산 목록에 붙인다 {추론}.",
+          "**암호화가 먼저** — 디스크가 처음부터 암호화돼 있으면 키를 지우는 방식(암호학적 삭제)이 가능해진다.[18]"
+        ]
+      },
+      "refs": [18],
+      "study": ["nist-80088"]
+    }
+  ],
+  "resources": [
+    {
+      "id": "ms-intune",
+      "title": "What is Microsoft Intune?",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "MDM 요건의 절반(Intune)을 처음 잡는 문서. 구성 프로필·준수 정책·앱 배포가 각각 무엇인지 여기서 갈라 둔다."
+    },
+    {
+      "id": "md-102",
+      "title": "Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)",
+      "by": "Microsoft Learn",
+      "kind": "course",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Windows 배포(Autopilot)·Intune·업데이트·엔드포인트 보안을 한 묶음으로 공부하는 무료 학습 경로가 붙어 있다. 엔드포인트·MDM 요건의 범위표로 쓴다."
+    },
+    {
+      "id": "sc-300",
+      "title": "Microsoft Certified: Identity and Access Administrator Associate (SC-300)",
+      "by": "Microsoft Learn",
+      "kind": "course",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/identity-and-access-administrator/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Entra ID·SSO·MFA·조건부 접근·ID 거버넌스 — 계정 관리 요건 다섯 줄을 한 번에 덮는 학습 경로."
+    },
+    {
+      "id": "ms-lifecycle",
+      "title": "What are lifecycle workflows?",
+      "by": "Microsoft Learn · Entra ID Governance",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "입사·이동·퇴사(joiner·mover·leaver) 구분과 자동화할 작업 목록. 계정 생애주기와 워크플로 자동화 줄을 위한 문서."
+    },
+    {
+      "id": "apple-deploy",
+      "title": "Apple Platform Deployment",
+      "by": "Apple",
+      "kind": "doc",
+      "url": "https://support.apple.com/guide/deployment/welcome/web",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Mac·iPhone 을 회사 기기로 만드는 공식 안내 — 자동 기기 등록(ADE)·MDM 프로필·FileVault. Jamf 를 쓰든 Intune 을 쓰든 바닥은 이 구조다."
+    },
+    {
+      "id": "jamf-docs",
+      "title": "Jamf Pro Documentation",
+      "by": "Jamf",
+      "kind": "doc",
+      "url": "https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Jamf_Pro_Documentation",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공고가 이름을 든 두 번째 MDM. 스마트 그룹·정책·구성 프로필 장을 먼저 읽는다."
+    },
+    {
+      "id": "itil4-foundation",
+      "title": "ITIL 4 Foundation",
+      "by": "PeopleCert",
+      "kind": "course",
+      "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "why": "ITSM·ITIL 우대 두 줄과 헬프데스크·티켓 요건을 위한 공통 용어(incident·problem·change·SLA). 시험 40문항·60분."
+    },
+    {
+      "id": "nist-80063b",
+      "title": "NIST SP 800-63B-4 Digital Identity Guidelines: Authentication and Authenticator Management",
+      "by": "NIST · 2025",
+      "kind": "doc",
+      "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "MFA 수단의 강도와 분실·재등록 절차의 근거 문서. MFA 줄에서 '본인 확인을 어떻게 하나'를 답할 때 쓴다."
+    },
+    {
+      "id": "nist-80088",
+      "title": "NIST SP 800-88 Rev. 2 Guidelines for Media Sanitization",
+      "by": "NIST · 2025",
+      "kind": "doc",
+      "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "폐기·데이터 파기 줄의 기준 문서. Clear·Purge·Destroy 구분과 파기 프로그램을 어떻게 굴리나."
+    },
+    {
+      "id": "infra-book",
+      "title": "그림으로 공부하는 IT 인프라 구조 (개정판)",
+      "by": "야마자키 야스시 외 · 김완섭 옮김 · 제이펍 · 2020",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B7%B8%EB%A6%BC%EC%9C%BC%EB%A1%9C%20%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94%20IT%20%EC%9D%B8%ED%94%84%EB%9D%BC%20%EA%B5%AC%EC%A1%B0",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "서버·네트워크·저장장치가 어떻게 이어지는지 그림으로. 네트워크·서버 운영 업무의 바탕 그림을 잡는다."
+    },
+    {
+      "id": "network-1pct",
+      "title": "성공과 실패를 결정하는 1%의 네트워크 원리",
+      "by": "Tsutomu Tone · 성안당",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%84%B1%EA%B3%B5%EA%B3%BC%20%EC%8B%A4%ED%8C%A8%EB%A5%BC%20%EA%B2%B0%EC%A0%95%ED%95%98%EB%8A%94%201%25%EC%9D%98%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9B%90%EB%A6%AC",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "브라우저에서 시작한 요청이 LAN·스위치·라우터·인터넷을 지나는 길을 순서대로. TCP/IP·라우팅/스위칭 기초 줄용(서점에서 절판·품절로 나올 수 있어 도서관을 함께 본다)."
+    },
+    {
+      "id": "powershell",
+      "title": "What is PowerShell?",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "스크립트 보조 작업 줄을 위한 출발점. Windows·Entra·Intune 관리를 명령으로 하는 언어."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "1단계 · 티켓과 네트워크의 기본기",
+      "time": "2주",
+      "goal": "장애·요청·변경·문제를 구분해 말하고, '인터넷이 안 돼요'를 IP·게이트웨이·DNS 순서로 좁힌다.",
+      "task": "가상의 사무실(직원 30명) 티켓 20건을 만들어 장애/요청으로 나누고, 그중 네트워크 장애 3건의 원인 좁히기 런북을 한 장씩 쓴다.",
+      "resources": ["itil4-foundation", "network-1pct", "infra-book"]
+    },
+    {
+      "title": "2단계 · 계정: AD·Entra ID·SSO·MFA",
+      "time": "3주",
+      "goal": "입사·이동·퇴사 때 계정에서 무엇을 해야 하는지 빠짐없이 나열하고 자동화할 수 있다.",
+      "task": "Microsoft 365 개발자 체험 테넌트 같은 연습 환경에서 가상 직원 10명을 만들고, 그룹·MFA·라이프사이클 워크플로(퇴사 시 계정 막기)를 설정한 뒤 결과 화면을 기록한다.",
+      "resources": ["sc-300", "ms-lifecycle", "nist-80063b"]
+    },
+    {
+      "title": "3단계 · 기기: Intune·Jamf·자동 등록",
+      "time": "3주",
+      "goal": "Windows 와 Mac 각각 '상자에서 꺼내 켜면 회사 기기가 되는' 흐름을 설명하고 준수 정책을 만든다.",
+      "task": "가상 PC 한 대를 Intune 에 등록하고 암호화·OS 버전 준수 정책을 걸어 '준수 안 함' 상태를 일부러 만든 뒤 고치는 과정을 문서로 남긴다.",
+      "resources": ["md-102", "ms-intune", "apple-deploy", "jamf-docs"]
+    },
+    {
+      "title": "4단계 · 자산과 자동화",
+      "time": "2주",
+      "goal": "자산 목록으로 교체·폐기 대상을 뽑고, 폐기 때 데이터 파기 수준을 고를 수 있다.",
+      "task": "가상 자산 목록(CSV 50줄)에서 교체 대상과 퇴사자 미반납 기기를 뽑는 스크립트를 쓰고, 폐기 절차서(파기 수준·증명서 보관)를 한 장으로 만든다.",
+      "resources": ["powershell", "nist-80088"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 연봉이 없고 대만 법인 공시도 없다. 비교할 공개 숫자는 대만 정부 통계뿐 — 관리·감독직 연평균 NT$131.7만, 전문직 NT$106.2만(2024)이고, 직군·직급이 섞인 값이다",
+    "rows": [
+      {
+        "label": "대만 전문직 연평균 임금",
+        "value": "NT$106.2만",
+        "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+        "note": "114년 조사(2026-05 발표)의 113년 연간 값이다. 모든 업종의 전문직 평균이라 IT 운영 직군만의 값이 아니다 [21]"
+      },
+      {
+        "label": "대만 관리·감독직 연평균 임금",
+        "value": "NT$131.7만",
+        "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+        "note": "같은 조사의 관리·감독직 평균. Staff 는 관리직이 아니라 시니어 실무자 직급이라 위쪽 참고선으로만 본다 [21] {추론}"
+      },
+      {
+        "label": "대만 출판·영상·정보통신업 연간 총급여 중앙값",
+        "value": "NT$80.7만",
+        "basis": "정부 통계 · 2024년",
+        "peer": true,
+        "note": "행정원 주계총처의 피고용인 연간 총급여 중앙값(업종 3위). 업종 전체 직원의 한가운데 값이다 [26]"
+      },
+      {
+        "label": "쿠팡 Inc. 직원 총보상 중앙값 (모회사·전 세계)",
+        "value": "US$33,831",
+        "basis": "공시(위임장) · 2025 회계연도",
+        "peer": true,
+        "note": "CEO 보수 비율 공시의 중앙값 직원이다. 물류 현장 인력이 많은 전 세계 값이라 이 자리 금액과는 거리가 멀다 [22]"
+      }
+    ],
+    "how": "예전 같은 자리 공고는 전형을 서류 검토 → 전화 면접 → 현장(또는 화상) 면접 → 오퍼 순서로 적었고, 금액은 오퍼에서 정해진다 [2]. 쿠팡 대만 법인의 평균 급여 공시는 없다 — **공시 숫자 없음**. 위 통계는 직군·직급을 섞은 평균·중앙값이라 7년 이상 경력자의 실제 금액은 오퍼 단계에서 확인한다 {추론}. 통화가 달라 막대 그래프는 넣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "유연 근무", "detail": "유연 근무 시간 또는 재택" },
+      { "name": "연차", "detail": "입사 첫해부터 유급 연차 15일" },
+      { "name": "의료 보험", "detail": "본인과 직계 가족 의료 보험" },
+      { "name": "배움", "detail": "외국어·소프트 스킬 강좌 참여" },
+      { "name": "휴게 공간·카페테리아", "detail": "쉬는 시간 커피·차·간식" },
+      { "name": "팀·회사 행사", "detail": "사내 행사" },
+      { "name": "열린 문화", "detail": "칸막이·직함 없는 사무실" }
+    ],
+    "note": "쿠팡 채용 사이트의 대만(번체) 'Why Coupang' 페이지에 적힌 항목이다(날짜 표기 없음) [7]. 페이지는 직무·근무지에 따라 복지가 다를 수 있다고 밝혔다 — 처우 때 대만 법인 기준으로 다시 확인한다."
+  },
+  "location": {
+    "name": "쿠팡 타이베이 사무실 (타이베이 101)",
+    "address": "13F, No. 7, Sec. 5, Xinyi Rd., Xinyi Dist., Taipei City, Taiwan (타이베이시 신이구 신이로 5단 7호 13층)",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=13F%2C%20No.%207%2C%20Sec.%205%2C%20Xinyi%20Rd.%2C%20Xinyi%20Dist.%2C%20Taipei%20City",
+    "near": "MRT 타이베이101/세계무역센터역 옆 [6]",
+    "note": "공고 근무지는 'Taipei, Taiwan'이고 [1], 주소는 쿠팡 채용 사이트의 타이베이 근무지 페이지에 적힌 것이다 [6]. 2025년 공고 사본은 출근 근무(in-office)로 적었다 [2]. 해외 주소라 구글 지도 검색 링크를 달았다."
+  },
+  "fit": {
+    "good": [
+      "혼자서 사무실 IT 전체를 책임지는 일이 맞는 사람[2]",
+      "Windows·Mac·휴대폰을 가리지 않고 다뤄 본 사람[1]",
+      "같은 문의를 두 번 받으면 절차·문서·스크립트로 없애고 싶어지는 사람",
+      "중국어·영어로 임원과 현장 직원 양쪽을 응대할 수 있는 사람[1]"
+    ],
+    "hard": [
+      "제품 개발(서비스 코드)을 하고 싶은 사람에게는 맞지 않는다 — 회사 내부 IT 운영 자리다[1]",
+      "출근 근무이고 임원 일정에 맞춰 움직여야 할 때가 있다[2]",
+      "중국어가 유창하지 않으면 지원이 어렵다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "퇴사자가 오늘 나간다면 계정·기기에서 무엇을 어떤 순서로 하겠어요?",
+      "a": "계정 생애주기(leaver) 요건 — 계정 막기·토큰 끊기·라이선스·기기 회수.[9]"
+    },
+    {
+      "q": "Mac 과 Windows 를 각각 새로 받아 회사 기기로 만드는 과정을 설명해 보세요.",
+      "a": "크로스 플랫폼·MDM 요건 — ADE·Autopilot·Intune/Jamf.[11][12]"
+    },
+    {
+      "q": "직원이 휴대폰을 잃어 MFA 를 못 한다고 합니다. 어떻게 본인 확인을 하고 다시 등록하나요?",
+      "a": "MFA 재등록 절차가 공격 통로가 될 수 있어서.[16][17]"
+    },
+    {
+      "q": "와이파이는 잡히는데 인터넷이 안 된다는 문의를 어떻게 좁혀 가나요?",
+      "a": "TCP/IP·Wi-Fi·LAN 장애 처리 요건.[1]"
+    },
+    {
+      "q": "업체가 SLA 를 계속 못 지키면 무엇을 근거로 어떻게 이야기하겠어요?",
+      "a": "업무 5번 — 계약·서비스 품질·SLA 관리.[1][4]"
+    },
+    {
+      "q": "폐기할 노트북의 데이터는 어떻게 지우고 무엇을 남기나요?",
+      "a": "ITAM 의 폐기·데이터 파기 줄.[18]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "Coupang Careers · Staff IT Operations Engineer (Taipei, Taiwan)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8219933", "kind": "posting", "date": "2026-11" },
+    { "n": 2, "title": "Built In · Coupang Staff IT Operations Engineer (Taipei, 2025년 사본)", "url": "https://builtin.com/job/staff-it-operations-engineer/6224737", "kind": "posting", "date": "2025", "note": "2025-11 내려감. Corporate IT, Director IT 보고, 7년 이상, 출근 근무, 전형 순서" },
+    { "n": 3, "title": "Built In · Coupang Staff IT Operations Engineer (Taipei, 2026년 사본)", "url": "https://builtin.com/job/staff-it-operations-engineer/8338993", "kind": "posting", "date": "2026", "note": "2026-03 내려감. 7년 이상" },
+    { "n": 4, "title": "Coupang Careers · Staff IT Operations Engineer (대구 물류센터)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8404550", "kind": "posting" },
+    { "n": 5, "title": "Coupang Careers · Staff IT Operations Engineer (대구3 물류센터)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8436068", "kind": "posting" },
+    { "n": 6, "title": "Coupang Careers · Taipei", "url": "https://www.coupang.jobs/en/locations/taipei/", "kind": "company" },
+    { "n": 7, "title": "Coupang Careers · 為何要加入Coupang？ (대만 페이지)", "url": "https://www.coupang.jobs/tw/why-coupang/", "kind": "company" },
+    { "n": 8, "title": "Korea Times · Coupang turns to Taiwan as key hub for global growth", "url": "https://www.koreatimes.co.kr/business/companies/20260919/coupang-turns-to-taiwan-as-key-hub-for-global-growth", "kind": "news", "date": "2026-09-19" },
+    { "n": 9, "title": "Microsoft Learn · What are lifecycle workflows?", "url": "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows", "kind": "reference" },
+    { "n": 10, "title": "Microsoft Learn · What is Microsoft Intune?", "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune", "kind": "reference" },
+    { "n": 11, "title": "Microsoft Learn · Overview of Windows Autopilot", "url": "https://learn.microsoft.com/en-us/autopilot/overview", "kind": "reference" },
+    { "n": 12, "title": "Apple Support · Automated Device Enrollment and device management", "url": "https://support.apple.com/guide/deployment/intro-to-automated-device-enrollment-dep73069dd57/web", "kind": "reference" },
+    { "n": 13, "title": "Jamf · Jamf Pro Documentation", "url": "https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Jamf_Pro_Documentation", "kind": "reference" },
+    { "n": 14, "title": "Microsoft Learn · Microsoft Defender for Endpoint", "url": "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint", "kind": "reference" },
+    { "n": 15, "title": "Microsoft Learn · Active Directory Domain Services overview", "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview", "kind": "reference" },
+    { "n": 16, "title": "NIST SP 800-63B-4 · Authentication and Authenticator Management", "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final", "kind": "reference", "date": "2025-07" },
+    { "n": 17, "title": "CISA · More than a Password (MFA)", "url": "https://www.cisa.gov/MFA", "kind": "reference" },
+    { "n": 18, "title": "NIST SP 800-88 Rev. 2 · Guidelines for Media Sanitization", "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final", "kind": "reference", "date": "2025-09" },
+    { "n": 19, "title": "PeopleCert · ITIL 4 Foundation", "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565", "kind": "reference" },
+    { "n": 20, "title": "ServiceNow · Product Documentation", "url": "https://www.servicenow.com/docs/", "kind": "reference" },
+    { "n": 21, "title": "대만 노동부 · 114년 직종별 임금 조사 결과", "url": "https://www.mol.gov.tw/1607/1632/1633/90814/", "kind": "reference", "date": "2026-05-29" },
+    { "n": 22, "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A) — CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1834584/000114036126017102/ny20063059x1_def14a.htm", "kind": "company" },
+    { "n": 23, "title": "Microsoft Learn · What is PowerShell?", "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview", "kind": "reference" },
+    { "n": 24, "title": "Microsoft Learn · What is hybrid identity with Microsoft Entra ID", "url": "https://learn.microsoft.com/en-us/entra/identity/hybrid/whatis-hybrid-identity", "kind": "reference" },
+    { "n": 25, "title": "Microsoft Learn · Require device compliance with Conditional Access", "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance", "kind": "reference" },
+    { "n": 26, "title": "104職場力 · 主計總處 113年 受僱員工全年總薪資中位數", "url": "https://blog.104.com.tw/?p=219329", "kind": "news" }
+  ],
+  "caveat": "쿠팡 Corporate IT 가 사내 IT 운영을 직접 설명한 기술 블로그·발표 영상은 찾지 못했습니다(받은 영상 없음). 그래서 팀 모습은 이 공고와 예전 사본(Built In), 같은 회사 한국 물류센터 IT 운영 공고로, 일의 방법은 마이크로소프트·애플·Jamf·NIST·CISA·PeopleCert 공식 문서로 '보통 이런 것'을 보였습니다. 타이베이 사무실이 실제로 쓰는 티켓 시스템·백신 제품·팀 규모는 공개되지 않았습니다. 연봉 통계는 대만 전체 직종 평균이라 이 자리 금액이 아닙니다."
+}
