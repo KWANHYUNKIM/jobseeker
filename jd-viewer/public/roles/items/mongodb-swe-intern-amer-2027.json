@@ -1,0 +1,794 @@
+{
+ "id": "mongodb-swe-intern-amer-2027",
+ "company": "MongoDB",
+ "role": "2027 소프트웨어 엔지니어 인턴 (미국 · 오스틴/뉴욕/샌프란시스코)",
+ "team": "Product & Technology 조직 — 붙는 팀은 합격 뒤 정해진다",
+ "jobs": [
+  "ats-greenhouse:mongodb:8209134"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "2027년 5~6월부터 **12주 동안** MongoDB 제품·기술 조직의 한 팀에 들어가 **실제로 배포되는 코드**를 씁니다. 어느 팀인지는 공고에 없고, 지난 인턴들은 저장 엔진·Atlas API·쿼리·업계 솔루션 팀 등에 흩어졌습니다.[1][2]",
+  "env": "주 40시간, 오스틴·뉴욕·샌프란시스코 사무실에 **주 3~5일 출근**합니다. 팀 멘토 한 명이 주된 도움이고, 인턴 프로그램 담당자가 따로 챙깁니다.[1][2]",
+  "oneline": "정규직으로 가는 가장 큰 문. 요건은 **자료구조·알고리즘·한 언어 능숙**과 **미국 취업 자격** 두 가지가 핵심입니다."
+ },
+ "lines": [
+  {
+   "section": "qualification",
+   "quote": "In the process of receiving a Bachelor’s or Master's degree in Computer Science, Computer Engineering, or a related field.",
+   "short": "컴퓨터공학·관련 전공 학사·석사 **재학생**만 — 인턴이 곧 신입 채용 통로라서.",
+   "why": "MongoDB는 인턴 프로그램이 엔지니어 채용의 약 3분의 1을 맡는다고 밝혔습니다.[3] 인턴십을 '면접의 연장'으로 보고 끝나면 신입으로 전환하는 것이 목표라고 프로그램 담당자가 말했습니다.[4] 그래서 졸업생이 아니라 **곧 졸업할 학생**을 뽑습니다.",
+   "actually": {
+    "items": [
+     "학사·석사 과정 중이면 된다. 박사는 공고에 적혀 있지 않다.[1]",
+     "'관련 전공'의 범위는 공고에 없다. 수학·전자공학처럼 코딩 과목이 많은 전공이 보통 여기에 든다 {추론}.",
+     "같은 회사의 2027 인턴 자리는 영업·재무·세무 등으로 따로 열려 있다 — 이 공고는 소프트웨어 엔지니어 자리다.[6]"
+    ]
+   },
+   "how_far": "전공명보다 아래 둘째 줄(자료구조·알고리즘·설계)을 증명하는 게 중요합니다. 비전공이면 그 과목들을 들었다는 기록(성적표·프로젝트)을 이력서에 드러냅니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "study": [
+    "intern-10years"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a foundation in computer science theory, with proficiencies in data structures, algorithms, and software design.",
+   "short": "면접이 자료구조·알고리즘 문제와 '어떻게 나눠 짤까'를 묻는 자리라서.",
+   "why": "인턴 채용은 채용 담당자 면담 → 현직 팀원 면접 → 매니저·팀원 2~3명과 연달아 보는 마지막 면접 순서입니다.[6] 들어가서는 큰 기존 코드에 손을 대야 합니다 — 한 인턴은 샤딩된 컬렉션(여러 서버에 나눠 담은 데이터)에 대한 집계 파이프라인을 같은 결과로 더 빠르게 바꾸는 일을 했습니다.[5]",
+   "level": {
+    "basic": "배열·해시맵·스택·큐·트리·그래프, 정렬·이분 탐색, 시간 복잡도(빅오)",
+    "work": "BFS/DFS·위상 정렬·힙·동적 계획법, 문제를 듣고 자료구조를 고르는 이유 말하기",
+    "team": "남이 짠 큰 코드 읽기, 함수·모듈 나누기와 테스트 — 설계는 '깊은 모듈, 얕은 인터페이스'처럼 이유를 말할 수 있는 정도"
+   },
+   "actually": {
+    "intro": "면접 문항은 공개되지 않았습니다. 이 회사 일에 자주 나오는 꼴입니다 {추론}.",
+    "items": [
+     "**그래프** — 작업 사이 의존 관계(빌드 → 테스트 → 배포)를 순서대로 세우기.",
+     "**해시맵·트리** — 데이터베이스 색인(인덱스)이 왜 빠른지의 바탕.",
+     "**같은 결과, 다른 비용** — 쿼리 팀 인턴의 일처럼 결과는 그대로 두고 더 싸게 바꾸기.[5]",
+     "**설계** — 마지막 면접에 매니저가 들어오므로 '어떻게 나누고 왜 그렇게 나눴나'를 설명하는 연습이 필요하다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "의존 관계 순서 세우기(위상 정렬) — 직접 돌린 출력",
+     "body": "들어오는 화살표가 없는 작업부터 꺼내고, 꺼낼 때마다 다음 작업의 남은 의존 수를 줄입니다. 출력: ['build', 'package', 'test', 'deploy'].",
+     "lang": "python",
+     "code": "from collections import deque\ndeps = {\"build\": [], \"test\": [\"build\"], \"package\": [\"build\"], \"deploy\": [\"test\", \"package\"]}\nindeg = {k: len(v) for k, v in deps.items()}\nnxt = {k: [] for k in deps}\nfor k, v in deps.items():\n    for d in v:\n        nxt[d].append(k)\nq = deque(sorted(k for k, n in indeg.items() if n == 0))\norder = []\nwhile q:\n    k = q.popleft()\n    order.append(k)\n    for m in sorted(nxt[k]):\n        indeg[m] -= 1\n        if indeg[m] == 0:\n            q.append(m)\nprint(order)  # ['build', 'package', 'test', 'deploy']"
+    }
+   ],
+   "how_far": "학부 자료구조·알고리즘 수업을 듣고 중간 난이도 문제를 말로 설명하며 풀 수 있는 정도가 최소선입니다 {추론}. 'proficiency'라 외운 답보다 **왜 그 자료구조인지** 말하는 게 중요합니다.",
+   "refs": [
+    5,
+    6
+   ],
+   "study": [
+    "coding-test-ndb",
+    "ctci-ko",
+    "clrs",
+    "ousterhout"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Fluent in any one of the following programming languages: Java, Python, Go, C++, Javascript, Node.js - or a comparable object-oriented programming language.",
+   "short": "언어는 하나면 된다 — 팀에 붙으면 그 팀 언어를 들어가서 배운다.",
+   "why": "MongoDB는 팀마다 언어가 다릅니다. 데이터베이스 서버 본체는 C++로 짜여 있고[11], 클러스터를 관리하는 Atlas 쪽 공고는 Java·C#·Go 같은 컴파일 언어를 요구합니다.[12] 화면 쪽은 자바스크립트 계열일 것입니다 {추론}. 어느 팀에 붙을지 모르니 **한 언어를 깊게** 하는 사람을 뽑습니다.",
+   "actually": {
+    "items": [
+     "쿼리 팀 인턴은 C++ 경험이 없었고, 둘째 주에 회사가 며칠짜리 C++ 교육을 열어 배웠다.[5]",
+     "2026년 인턴들은 AI 에이전트 만들기·Atlas Local 용 오픈소스 파이썬 바인딩·저장 계층의 로그 구간을 옮기는 일 등을 했다.[2]",
+     "'능숙'은 문법이 아니라 그 언어로 테스트까지 갖춘 작은 프로그램을 끝까지 만들어 본 경험이다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 쓸 한 언어(파이썬·자바가 흔함)로 표준 자료구조를 막힘없이 쓰고, 예외 처리·테스트를 짤 수 있으면 됩니다. 두 번째 언어는 필요 없습니다 — 회사가 가르칩니다.[5]",
+   "refs": [
+    2,
+    5,
+    11,
+    12
+   ],
+   "study": [
+    "py-tutorial",
+    "go-tour",
+    "mongo-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a minimum of one quarter/semester remaining in university studies after the internship concludes. Graduation date in Fall 2027, Spring 2028, Summer 2028, Fall 2028, Spring 2029 or Summer 2029.",
+   "short": "인턴 뒤 학교로 돌아가 한 학기 이상 남아야 한다 — 끝나고 정규직 제안을 줄 틈이 있어야 해서.",
+   "why": "인턴이 끝나면 정규직 제안을 받을 수 있고[1], 돌아온 신입은 18주 순환 프로그램이나 인턴 팀으로 바로 갑니다.[4] 졸업까지 시간이 남아야 제안을 받고 학교를 마친 뒤 입사하는 흐름이 맞습니다 {추론}.",
+   "actually": {
+    "items": [
+     "받는 졸업 시기는 2027년 가을부터 2029년 여름까지 여섯 개다.[1]",
+     "2027년 봄 졸업은 인턴 전에 졸업이라 대상이 아니다. 2029년 가을 이후도 목록에 없다.",
+     "한국 학기로는 보통 2027년 2학기~2029년 1학기 졸업 예정자에 해당한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "내 졸업 시기가 되나 — 직접 돌린 출력",
+     "body": "공고의 목록 그대로입니다. 출력: Spring 2027 → 대상 아님 / Fall 2027 → 지원 가능 / Spring 2029 → 지원 가능 / Fall 2029 → 대상 아님.",
+     "lang": "python",
+     "code": "OK = {\"Fall 2027\", \"Spring 2028\", \"Summer 2028\", \"Fall 2028\", \"Spring 2029\", \"Summer 2029\"}\nfor grad in (\"Spring 2027\", \"Fall 2027\", \"Spring 2029\", \"Fall 2029\"):\n    print(grad, \"→\", \"지원 가능\" if grad in OK else \"대상 아님\")"
+    }
+   ],
+   "how_far": "지원서의 졸업 예정일이 목록 안에 있어야 합니다. 휴학·교환학생으로 날짜가 바뀌면 학교 증빙으로 설명할 수 있게 해 둡니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "intern-stories"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be authorized to work in the United States.",
+   "short": "미국에서 일할 자격이 있어야 한다 — 유학생은 학교의 실습 허가(CPT) 등으로.",
+   "why": "근무지가 미국 세 도시이고 연봉·복지 안내도 미국 근무자 기준입니다.[1] 공고는 비자 지원을 따로 말하지 않습니다.",
+   "actually": {
+    "intro": "미국 국토안보부 안내 기준입니다. 회사가 어떤 자격을 받는지는 공고에 더 적혀 있지 않습니다.[9]",
+    "items": [
+     "**F-1 유학생** — 전공 과정에 들어간 실습이면 학교가 허가하는 CPT(교과 연계 실습)로 일한다. 허가 전에 일을 시작하면 안 된다.[9]",
+     "**졸업 뒤 실습(OPT)** — 학위와 관련된 일을 졸업 전후로 할 수 있는 다른 길이다.[9]",
+     "**한국 대학 재학생** — 미국 취업 자격이 없으면 이 공고 대상이 아니다. 같은 회사의 더블린 인턴은 유럽 근무 자격을 따로 본다 {추론}[6]."
+    ]
+   },
+   "how_far": "지원서의 취업 자격 문항에 정확히 답하면 됩니다. 유학생은 인턴 시작 전에 학교 국제학생처에서 CPT 절차를 밟아야 합니다.[9]",
+   "refs": [
+    1,
+    6,
+    9
+   ],
+   "study": [
+    "dhs-training"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "What you'll find at MongoDB",
+   "short": "여기부터는 요건이 아니라 회사가 인턴에게 주는 것이다.",
+   "why": "공고가 자격요건 밑에 인턴 혜택 9가지를 붙였습니다.[1] 지원자가 갖출 것이 아니라 **받는 것**이라, 면접 때 무엇을 물어볼지 정하는 데 씁니다 {추론}.",
+   "actually": {
+    "items": [
+     "문화·멘토링·코칭·복지·프로젝트·네트워킹·인턴 모임·이사 지원·정규직 전환의 9줄이다.[1]",
+     "금액·조건은 대부분 공고에 없다 — 합격 통지 때 받는 제안서에서 확인한다 {추론}."
+    ]
+   },
+   "how_far": "읽어만 두면 됩니다. 이사 지원·주거처럼 금액이 걸린 줄은 제안을 받았을 때 서면으로 확인합니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Authentic Culture: A workplace where you are encouraged to bring your whole self to work",
+   "short": "서로 다른 배경이 혁신을 만든다는 회사 가치 — 면접의 태도 질문과 이어진다.",
+   "why": "MongoDB는 회사 가치로 '다름의 힘을 끌어안기' 등을 내걸고 있습니다.[10] 인턴 공고도 같은 말을 씁니다.[1]",
+   "actually": {
+    "items": [
+     "인턴은 원하면 사원 모임(ERG)의 안내자와 짝을 짓는 프로그램에 들어갈 수 있다.[2]",
+     "회사 가치는 '함께 만들기', '책임지기' 같은 말로 정리돼 있다 — 면접에서 경험을 물을 때 이 틀을 쓴다 {추론}[10]."
+    ]
+   },
+   "how_far": "가치 목록을 한 번 읽고, 팀 프로젝트에서 의견이 갈렸을 때 어떻게 했는지 이야기 하나를 준비해 두면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    10
+   ],
+   "study": [
+    "mdb-values"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Personalized Mentorship: Pair up with an engineering Mentor, a Program Advisor from the Early Talent Recruitment Team, and an Employee Resource Group (ERG) Guide to foster your growth.",
+   "short": "팀 멘토 · 인턴 프로그램 담당자 · 사원 모임 안내자, 세 사람이 붙는다.",
+   "why": "2026년 인턴 후기에서 회사는 **팀 멘토가 첫째 도움**이고, 프로그램 담당자와 정기 면담을 하며, 원하면 사원 모임 안내자와 짝을 짓는다고 적었습니다.[2] 2022년 글에도 같은 세 겹 구조가 있습니다.[4]",
+   "actually": {
+    "items": [
+     "팀 멘토와 1:1, 가벼운 커피챗이 이어진다.[2]",
+     "쿼리 팀 인턴은 매주 멘토와 만나 피드백을 받았다.[5]",
+     "프로그램 담당자는 팀 밖에서 진행 상황을 챙기는 사람이다.[2]"
+    ]
+   },
+   "how_far": "멘토가 다 가르쳐 주길 기다리기보다, 막힌 곳을 정리해 1:1 에 가져가는 쪽이 이 구조를 잘 쓰는 법입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    5
+   ],
+   "study": [
+    "intern-2026"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Career Coaching Sessions: Access to a tailored training program designed uniquely for interns’ personal and professional development.",
+   "short": "인턴만을 위한 교육 과정이 따로 있다 — 기술 교육과 진로 코칭.",
+   "why": "기술 쪽은 예가 공개돼 있습니다 — 쿼리 팀 인턴은 둘째 주에 며칠짜리 C++ 교육을 받았습니다.[5] 진로 코칭의 내용은 공고에 더 없습니다.[1]",
+   "actually": {
+    "items": [
+     "팀 언어가 처음이면 초반 교육으로 따라잡는다.[5]",
+     "코칭 회차·주제는 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "따로 준비할 것은 없습니다. 첫 주에 팀 언어의 빌드·테스트 돌리는 법을 익히면 교육을 더 잘 따라갑니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Work-Life Harmony: Embrace \"Bloom for Interns\" with access to mental and physical health benefits, paid time off, free lunch, and more!",
+   "short": "인턴용 복지 묶음 — 정신·신체 건강, 유급 휴가, 점심.",
+   "why": "공고에 이름(Bloom for Interns)과 항목만 적혀 있고 금액·일수는 없습니다.[1] 회사 직원 복지 문단(주식·401k 등)은 '자격이 되는 직원'에게라고만 적어, 인턴에게 어디까지 해당하는지는 공고로는 알 수 없습니다.[1]",
+   "actually": {
+    "items": [
+     "건강 관련 지원, 유급 휴가, 무료 점심이 들어 있다.[1]",
+     "휴가 일수와 점심 제공 요일은 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "제안을 받으면 휴가 일수와 건강 지원 범위를 확인합니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Impactful Projects: Contribute to projects where you can Make it Matter - your meaningful work will see the light of day.",
+   "short": "연습 과제가 아니라 실제로 배포되는 일을 맡는다.",
+   "why": "공고 첫머리에도 인턴이 여름 동안 **실서비스 수준 코드를 배포**한다고 적었습니다.[1] 한 인턴의 결과물은 인턴십 직후 실서비스에 나갔고, 다른 인턴 팀의 일은 회사 비용을 매달 크게 줄였다고 회사 글이 전합니다.[4]",
+   "actually": {
+    "intro": "회사 글에 실린 인턴 프로젝트입니다.",
+    "items": [
+     "2026 · 엔터프라이즈 팀 — 플랫폼 지원을 자동화하는 AI 에이전트를 만들고 시험.[2]",
+     "2026 · Atlas API 팀 — Atlas Local 용 오픈소스 파이썬 바인딩(벡터 검색·RAG 예제 포함).[2]",
+     "2026 · 저장 계층 팀(뉴욕) — 읽기를 멈추지 않고 로그 구간이 가리키는 페이지 서버를 바꾸는 일.[2]",
+     "예전 · 사내 CI 도구 Evergreen 의 새 화면, 드라이버 팀의 파이썬 라이브러리(학회 발표까지).[3]"
+    ]
+   },
+   "how_far": "인턴 한 명이 12주에 설계 → 구현 → 테스트 → 배포까지 한 덩어리를 끝내는 크기로 주어집니다 {추론}. 마지막에 무엇을 했는지 발표할 수 있게 진행 기록을 남겨 둡니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "intern-2026",
+    "intern-stories"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exclusive Networking: Attend \"Speaker Series\" and \"Get to Knows\" to connect with our executives and departmental leaders.",
+   "short": "임원·부서장과 만나는 강연·소개 자리가 인턴 일정에 들어 있다.",
+   "why": "공고가 강연 시리즈와 소개 모임을 적었습니다.[1] 2026년 더블린 인턴 행사에는 최고마케팅책임자(CMO)가 함께했다고 회사 글이 전합니다.[2]",
+   "actually": {
+    "items": [
+     "임원 강연 · 부서장 소개 모임.[1]",
+     "다른 팀이 무엇을 하는지 들을 기회라, 신입으로 돌아올 때 순환 팀을 고르는 데 쓸 수 있다 {추론}[4]."
+    ]
+   },
+   "how_far": "가서 듣고 궁금한 팀 한두 곳 사람과 이야기해 보는 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Vibrant Community: Build connections with fellow interns and join after-work social events, virtual gatherings, and local city activities to create connections and friendships.",
+   "short": "인턴끼리 퇴근 후 모임·도시 행사가 있다.",
+   "why": "2026년 후기에는 첫날 환영 점심, 볼링 나들이, 오스틴의 저녁 모임이 나옵니다.[2] 인턴 수가 2022년에 150명을 넘어[4] 같은 도시에 동기가 여럿입니다.",
+   "actually": {
+    "items": [
+     "첫날 환영 점심.[2]",
+     "인턴 나들이(볼링), 도시별 저녁 행사.[2]",
+     "온라인 모임도 있다.[1]"
+    ]
+   },
+   "how_far": "선택 참여입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Relocation Support: Financial assistance, housing, and a commuting stipend to allow you to comfortably settle into your new location.",
+   "short": "다른 도시에서 오면 이사비·숙소·통근비를 지원한다.",
+   "why": "주 3~5일 사무실에 나와야 하고 근무지가 비싼 도시(뉴욕·샌프란시스코)라, 회사가 옮겨 오는 비용을 돕습니다.[1]",
+   "actually": {
+    "items": [
+     "이사 비용 지원, 숙소, 통근 보조금 세 가지다.[1]",
+     "금액과 '숙소'가 제공인지 보조인지는 공고에 없다 {추론}."
+    ]
+   },
+   "how_far": "제안서에서 금액·지급 방식(현금/숙소 제공)·세금 처리를 확인합니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Path to Full-Time: A chance to see if MongoDB is where you see yourself long term with the possibility of receiving a full time offer at the end of the summer!",
+   "short": "여름이 끝나면 정규직 제안을 받을 수 있다 — 이 인턴십의 진짜 목적.",
+   "why": "회사는 캠퍼스 프로그램 출신이 미국 엔지니어의 약 3분의 1이고, 소프트웨어 엔지니어링 리더의 5분의 1이 인턴·신입 출신이라고 밝혔습니다.[3] 프로그램 담당자는 인턴십을 면접의 연장으로 본다고 했습니다.[4]",
+   "actually": {
+    "intro": "돌아온 신입 소프트웨어 엔지니어가 고르는 길입니다(2022년 글).[4]",
+    "items": [
+     "**전체 순환** — 세 팀을 6주씩, 모두 18주.",
+     "**부서 안 순환** — 한 부서의 세 하위 팀을 18주.",
+     "**인턴 팀으로 바로**."
+    ]
+   },
+   "how_far": "12주 동안의 결과물과 일하는 방식이 곧 평가입니다.[4] 제안 여부의 기준은 공개되지 않았습니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "intern-10years",
+    "intern-stories"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "MongoDB internships are full-time (40 hours/week) for 12 consecutive weeks beginning in May or June and ending in August or September. All interns are considered hybrid employees, designated the \"in office\" working model and are expected to be in their office location 3-5 days a week.",
+   "short": "주 40시간 × 12주, 5~6월 시작. 사무실에 주 3~5일 나와야 한다.",
+   "why": "공고가 정한 근무 조건입니다.[1] 2022년 글은 11주라고 적었는데[4] 이번 공고는 12주입니다.",
+   "actually": {
+    "items": [
+     "근무 도시는 오스틴·뉴욕·샌프란시스코 세 곳 중 하나다.[1][7]",
+     "주 3~5일 출근 — 원격 인턴은 아니다.[1]",
+     "연봉 범위를 12주로 바꾸면 기본급은 약 $19,968~$28,512다(아래 예시, 세전) {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "연 기본급을 12주 인턴 기간으로 — 직접 돌린 출력",
+     "body": "연봉 ÷ 2,080시간(주 40시간 × 52주)으로 시급을 내고 480시간(40 × 12)을 곱했습니다. 출력: 하한 시급 $41.60 · 12주 $19,968 / 상한 시급 $59.40 · 12주 $28,512. 실제 지급 방식(시급·월급)은 공고에 없습니다.",
+     "lang": "python",
+     "code": "low, high = 86_528, 123_552\nhours_year = 40 * 52\nintern_hours = 40 * 12\nfor name, y in ((\"하한\", low), (\"상한\", high)):\n    hourly = y / hours_year\n    print(f\"{name}: 시급 ${hourly:.2f} · 12주 ${hourly * intern_hours:,.0f}\")"
+    }
+   ],
+   "how_far": "학기 일정과 겹치지 않게 시작·끝 날짜를 맞출 수 있어야 합니다(쿼터제 학교는 9월 개강과 겹칠 수 있다) {추론}.",
+   "refs": [
+    1,
+    4,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Due to the high volume of applications our Early Talent Recruitment Team receives, it may take up to six weeks to hear back regarding an update on your application status.",
+   "short": "지원이 많아 결과 연락까지 최대 6주 — 서두르지 말고 다른 곳도 같이 지원한다.",
+   "why": "인턴 채용팀이 지원서를 직접 본다고 공고가 밝혔습니다.[1] 통과하면 채용 담당자 면담 → 팀원 면접 → 매니저·팀원 2~3명 연속 면접 → 평가 → 제안 순서로 갑니다.[6]",
+   "actually": {
+    "items": [
+     "1차: 채용 담당자와 경험·동기 이야기.[6]",
+     "2차: 현직 팀원 면접.[6]",
+     "마지막: 매니저와 팀원 2~3명 연달아.[6]",
+     "각 단계의 문항 형식(코딩 화면 공유인지 등)은 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "지원 뒤 6주 동안 연락이 없어도 탈락은 아닙니다.[1] 그 사이 2번째 줄 공부를 이어 갑니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "mdb-students"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "한 언어를 깊게 쓰고, 처음 보는 언어도 금방 배우는 사람[5]",
+   "남이 짠 큰 코드에 들어가 고치는 게 재미있는 사람 {추론}",
+   "졸업 뒤 정규직 자리까지 생각하는 미국 대학 재학생[3][4]",
+   "사무실에서 멘토·동기와 붙어 일하고 싶은 사람[1][2]"
+  ],
+  "hard": [
+   "미국 취업 자격이 없으면 지원 대상이 아니다[1]",
+   "붙는 팀을 미리 고를 수 없다 — 공고에 팀이 없다[1]",
+   "주 3~5일 출근이라 원격을 원하면 맞지 않는다[1]",
+   "결과 연락까지 최대 6주가 걸린다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "작업들 사이 의존 관계가 주어졌을 때 실행 순서를 어떻게 정하나요? 순환이 있으면요?",
+   "a": "위상 정렬 — 위 둘째 줄의 예시. 다 못 꺼내면 순환이다 {추론}."
+  },
+  {
+   "q": "처음 보는 언어의 큰 코드베이스에 첫 주에 무엇부터 하겠어요?",
+   "a": "빌드·테스트 돌리기부터 — 쿼리 팀 인턴이 C++ 을 들어와서 배운 이야기.[5]"
+  },
+  {
+   "q": "결과는 같게 두고 더 빠르게 바꿨다는 걸 어떻게 증명하겠어요?",
+   "a": "같은 입력으로 옛것·새것 결과 비교 + 시간 측정 — 집계 파이프라인 재작성 인턴의 일.[5]"
+  },
+  {
+   "q": "팀 프로젝트에서 의견이 갈렸던 경험을 말해 주세요.",
+   "a": "회사 가치(함께 만들기 등)로 묻는 태도 질문 {추론}[10]."
+  },
+  {
+   "q": "12주 뒤 무엇을 남기고 싶나요?",
+   "a": "배포된 결과물과 발표 — 인턴 프로젝트가 실서비스에 나간 사례.[4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · 2027 - Software Engineering Intern, AMER",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8209134",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "12주·2027년 5~6월 시작, 자격 5줄·혜택 9줄·근무 조건, 오스틴/뉴욕/샌프란시스코, 미국 기본급 $86,528~$123,552"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 블로그 · From Curiosity to Impact: Inside the MongoDB Intern Experience",
+   "url": "https://mongodb.com/company/blog/culture/from-curiosity-impact-inside-intern-experience",
+   "kind": "company",
+   "date": "2026-09-15",
+   "note": "2026년 인턴 4명의 팀·프로젝트, 팀 멘토·프로그램 담당자·사원 모임 안내자, 인턴 행사"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 블로그 · Celebrating 10 Years of Interns",
+   "url": "https://www.mongodb.com/blog/post/celebrating-10-years-interns-look-back-at-mongodbs-internship-program-over-years",
+   "kind": "company",
+   "date": "2021-05-28",
+   "note": "2011년 시작, 엔지니어 채용의 약 1/3, 미국 엔지니어 1/3이 캠퍼스 출신, 리더 1/5이 인턴·신입 출신, 예전 인턴 프로젝트(2024-09 갱신)"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 블로그 · Launching Your Tech Career at MongoDB: 2 Interns Share Their Stories",
+   "url": "https://mongodb.com/blog/post/launching-tech-career-mongodb-interns-share-stories",
+   "kind": "company",
+   "date": "2022-06-23",
+   "note": "2011년 4명 → 150명+, 11주, 면접의 연장·신입 전환이 목표, 신입 18주 순환 세 가지, 실서비스에 나간 인턴 프로젝트"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 블로그 · Intern Series: Learning from the Experts on MongoDB's Query Team",
+   "url": "https://mongodb.com/blog/post/intern-series-learning-from-experts-mongodbs-query-team-meet-george-wangensteen",
+   "kind": "company",
+   "date": "2020-01-23",
+   "note": "쿼리 팀 인턴 — 샤딩 컬렉션 집계 파이프라인 최적화, C++ 경험 없이 입사해 둘째 주 교육, 매주 멘토 면담"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 채용 · Students & Graduates",
+   "url": "https://www.mongodb.com/careers/students-and-graduates",
+   "kind": "company",
+   "note": "면접 단계(채용 담당자 → 팀원 → 매니저·팀원 2~3명 → 평가 → 제안), 2027 인턴 공고 목록(더블린 포함)"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB · Office Locations",
+   "url": "https://mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "뉴욕 본사·오스틴·샌프란시스코 사무실 주소"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 채용(Built In 사본) · 2026 - Software Engineering Intern, AMER",
+   "url": "https://builtin.com/job/2026-software-engineering-intern-amer/7118855",
+   "kind": "posting",
+   "date": "2026-01",
+   "note": "지난해 같은 자리 — 미국 기본급 $108,160~$112,320 (2026-01 내려감)"
+  },
+  {
+   "n": 9,
+   "title": "미국 국토안보부 Study in the States · Training Opportunities in the United States",
+   "url": "https://studyinthestates.dhs.gov/students/training-opportunities-in-the-united-states",
+   "kind": "reference",
+   "note": "F-1 유학생의 CPT·OPT"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company",
+   "note": "회사 가치 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 11,
+   "title": "GitHub · mongodb/mongo (MongoDB 서버 소스)",
+   "url": "https://github.com/mongodb/mongo",
+   "kind": "company",
+   "note": "데이터베이스 서버 본체, C++"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Clusters Workload Management",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8367902",
+   "kind": "posting",
+   "note": "자격 줄 '컴파일 언어(Java, C#, Go 등)' — 같은 회사 앞선 풀이 mongodb-atlas-clusters-workload-management-se3 에서 확인"
+  }
+ ],
+ "caveat": "이 공고는 팀을 정하지 않은 공통 인턴 공고라 '하는 일'을 회사의 인턴 후기 글(2020~2026)로 보였습니다 — 해마다 팀과 프로젝트는 다릅니다. 프로그램 길이는 2022년 11주에서 이번 공고 12주로 바뀌었듯 글의 숫자는 그때 것입니다. 면접 문항, 혜택 금액, 정규직 제안 기준은 공개되지 않았습니다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "intern-2026",
+   "title": "From Curiosity to Impact: Inside the MongoDB Intern Experience",
+   "by": "MongoDB 블로그 · 2026-09",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://mongodb.com/company/blog/culture/from-curiosity-impact-inside-intern-experience",
+   "why": "가장 최근 인턴 4명이 실제로 맡은 일과 멘토 구조. 지원 동기에 쓸 팀을 고르는 데 먼저 읽는다."
+  },
+  {
+   "id": "intern-stories",
+   "title": "Launching Your Tech Career at MongoDB: 2 Interns Share Their Stories",
+   "by": "MongoDB 블로그 · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://mongodb.com/blog/post/launching-tech-career-mongodb-interns-share-stories",
+   "why": "인턴 → 신입 전환 흐름과 18주 순환 프로그램. '정규직으로 가는 길' 줄을 이해하는 글."
+  },
+  {
+   "id": "intern-10years",
+   "title": "Celebrating 10 Years of Interns",
+   "by": "MongoDB 블로그 · 2021(2024 갱신)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/blog/post/celebrating-10-years-interns-look-back-at-mongodbs-internship-program-over-years",
+   "why": "인턴이 채용에서 차지하는 몫과 지난 인턴 프로젝트 목록."
+  },
+  {
+   "id": "mdb-students",
+   "title": "Students & Graduates",
+   "by": "MongoDB 채용",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/careers/students-and-graduates",
+   "why": "면접 단계가 적힌 공식 페이지. 단계마다 무엇을 준비할지 정하는 데 쓴다."
+  },
+  {
+   "id": "mdb-values",
+   "title": "Our Values",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/values",
+   "why": "태도 질문에 답할 경험을 회사 가치에 맞춰 고르는 데 쓴다."
+  },
+  {
+   "id": "coding-test-ndb",
+   "title": "이것이 취업을 위한 코딩 테스트다 with 파이썬",
+   "by": "나동빈 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EA%B2%83%EC%9D%B4%20%EC%B7%A8%EC%97%85%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EC%BD%94%EB%94%A9%20%ED%85%8C%EC%8A%A4%ED%8A%B8%EB%8B%A4",
+   "why": "그리디·DFS/BFS·정렬·이분 탐색·DP·그래프(위상 정렬 포함)를 유형별로 — 둘째 줄 '자료구조·알고리즘'을 한국어로 처음 잡는 책."
+  },
+  {
+   "id": "ctci-ko",
+   "title": "코딩 인터뷰 완전 분석",
+   "by": "게일 라크만 맥도웰 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BD%94%EB%94%A9%20%EC%9D%B8%ED%84%B0%EB%B7%B0%20%EC%99%84%EC%A0%84%20%EB%B6%84%EC%84%9D",
+   "why": "미국 IT 회사의 화이트보드 면접 방식 — 문제를 말로 풀어 가는 법. 팀원·매니저 면접 대비."
+  },
+  {
+   "id": "clrs",
+   "title": "Introduction to Algorithms (4판)",
+   "by": "Cormen · Leiserson · Rivest · Stein · MIT Press · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://mitpress.mit.edu/9780262046305/introduction-to-algorithms/",
+   "why": "자료구조·그래프 알고리즘의 원전. 필요한 장(해시·트리·그래프)만 골라 증명까지 본다."
+  },
+  {
+   "id": "ousterhout",
+   "title": "A Philosophy of Software Design (2판)",
+   "by": "John Ousterhout · Yaknyam Press · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://web.stanford.edu/~ouster/cgi-bin/book.php",
+   "why": "얇은 책. '깊은 모듈'·복잡도 줄이기 — 둘째 줄의 'software design'을 이유와 함께 말하는 연습."
+  },
+  {
+   "id": "py-tutorial",
+   "title": "파이썬 자습서",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/tutorial/index.html",
+   "why": "면접 언어로 파이썬을 고른다면 자료구조(리스트·딕셔너리·집합)와 클래스까지 정확히."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Atlas 쪽 팀에 붙을 경우를 대비한 두 번째 언어 맛보기. 브라우저에서 바로 돌린다."
+  },
+  {
+   "id": "mongo-repo",
+   "title": "mongodb/mongo",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/mongodb/mongo",
+   "why": "서버 본체 소스. 빌드 안내를 따라 한 번 빌드해 보고 디렉터리 구조를 훑으면 '큰 코드 읽기'를 미리 해 보는 셈이다."
+  },
+  {
+   "id": "dhs-training",
+   "title": "Training Opportunities in the United States",
+   "by": "미국 국토안보부 Study in the States",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://studyinthestates.dhs.gov/students/training-opportunities-in-the-united-states",
+   "why": "F-1 유학생이 인턴을 하려면 CPT·OPT 중 무엇이 필요한지 — '미국 취업 자격' 줄을 위해."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "자격 확인과 회사 이해",
+   "time": "1주",
+   "goal": "내 졸업 시기·취업 자격이 맞는지 확인하고, 지난 인턴들이 어떤 팀에서 무엇을 했는지 말할 수 있다.",
+   "resources": [
+    "dhs-training",
+    "intern-2026",
+    "intern-stories",
+    "mdb-students"
+   ],
+   "task": "인턴 후기 글의 프로젝트 4개를 각각 '무슨 문제 · 무엇을 만들었나 · 어떻게 배포됐을까' 세 줄로 정리하고, 가고 싶은 팀 하나를 이유와 함께 적는다."
+  },
+  {
+   "title": "한 언어 단단히",
+   "time": "2~3주",
+   "goal": "면접 언어로 표준 자료구조와 클래스·테스트를 막힘없이 쓴다.",
+   "resources": [
+    "py-tutorial",
+    "go-tour"
+   ],
+   "task": "가상의 '공고 목록' 데이터(제목·회사·마감일 100개)를 읽어 회사별로 묶고 마감 순으로 정렬하는 작은 프로그램을 짜고, 단위 테스트 5개를 붙인다."
+  },
+  {
+   "title": "자료구조·알고리즘",
+   "time": "4~6주",
+   "goal": "중간 난이도 문제를 말로 설명하며 30~40분 안에 푼다.",
+   "resources": [
+    "coding-test-ndb",
+    "ctci-ko",
+    "clrs"
+   ],
+   "task": "유형별(해시·스택/큐·트리·그래프·DP) 10문제씩 풀고, 매 문제 '왜 이 자료구조인가'를 한 문단으로 남긴다. 위상 정렬로 순환 감지까지 직접 구현한다."
+  },
+  {
+   "title": "설계와 큰 코드 읽기",
+   "time": "2~3주",
+   "goal": "모듈을 나눈 이유를 설명하고, 남의 큰 코드에서 원하는 기능의 흐름을 따라간다.",
+   "resources": [
+    "ousterhout",
+    "mongo-repo"
+   ],
+   "task": "2단계 프로그램을 '읽기 · 묶기 · 정렬 · 출력' 모듈로 다시 나누고 인터페이스를 문서로 적는다. mongodb/mongo 를 받아 한 명령(예: find)이 어느 디렉터리를 지나는지 따라가 그림으로 그린다."
+  },
+  {
+   "title": "모의 면접",
+   "time": "1~2주",
+   "goal": "채용 담당자 → 팀원 → 매니저·팀원 연속 면접 순서를 소리 내어 연습한다.",
+   "resources": [
+    "ctci-ko",
+    "mdb-values"
+   ],
+   "task": "친구와 45분씩 세 번: 동기·경험 이야기 1회, 코딩 문제 2회. 회사 가치에 맞는 팀 프로젝트 경험 이야기 두 개를 2분 안으로 다듬는다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고의 미국 기본급은 연 **$86,528~$123,552**(공고) — 12주로 환산하면 약 **$19,968~$28,512**(세전, 계산값)",
+  "rows": [
+   {
+    "label": "이 공고 기본급(미국, 연 환산)",
+    "value": "$86,528 ~ $123,552",
+    "basis": "공고 · 2026-12",
+    "note": "기본급만이다. 제안 금액은 기술·경력·근무지로 사람마다 정하고, 미국 근무자에게만 해당한다고 공고에 적혀 있다 [1]"
+   },
+   {
+    "label": "12주 인턴 기간 환산",
+    "value": "약 $19,968 ~ $28,512",
+    "basis": "공고 숫자로 계산(2,080시간 기준 시급 × 480시간)",
+    "note": "공고의 연봉 범위와 주 40시간 × 12주로 직접 계산한 값이다. 실제 지급 방식은 공고에 없다 [1] {추론}"
+   },
+   {
+    "label": "지난해(2026) 같은 자리 기본급",
+    "value": "$108,160 ~ $112,320",
+    "basis": "공고 · 2026-01 내려감",
+    "peer": true,
+    "note": "같은 제목의 2026년 인턴 공고 사본 [8]"
+   }
+  ],
+  "how": "공고 숫자는 **1년 일했을 때의 기본급**으로 적은 범위라, 12주 인턴이 실제 받는 돈은 그 일부다 {추론}. 올해 범위는 지난해보다 아래·위로 넓어졌다 — 근무 도시(오스틴·뉴욕·샌프란시스코)에 따라 갈리는 것으로 보인다 {추론}[1][8]. 숙소·이사·통근 지원은 기본급 밖이다 [1]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "멘토링",
+    "detail": "팀 엔지니어 멘토 · 인턴 프로그램 담당자 · 사원 모임(ERG) 안내자"
+   },
+   {
+    "name": "교육",
+    "detail": "인턴 전용 교육·진로 코칭"
+   },
+   {
+    "name": "Bloom for Interns",
+    "detail": "정신·신체 건강 지원, 유급 휴가, 무료 점심"
+   },
+   {
+    "name": "이사 지원",
+    "detail": "이사 비용 지원·숙소·통근 보조금"
+   },
+   {
+    "name": "네트워킹",
+    "detail": "임원 강연(Speaker Series)·부서장 소개 모임"
+   },
+   {
+    "name": "인턴 모임",
+    "detail": "퇴근 후 행사·온라인 모임·도시 행사"
+   },
+   {
+    "name": "정규직 전환",
+    "detail": "여름이 끝날 때 정규직 제안 가능"
+   }
+  ],
+  "note": "이 공고의 'What you'll find at MongoDB' 목록이다 [1]. 공고 끝의 직원 복지 문단(주식·401k·20주 육아휴직 등)은 '자격이 되는 직원'에게라고만 적어 인턴 해당 여부는 알 수 없다 [1]. 금액·일수는 제안서에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 뉴욕 본사 (오스틴·샌프란시스코 사무실 중 한 곳에서 근무)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "near": "맨해튼 미드타운, 브로드웨이 {추론}",
+  "note": "공고 근무지는 오스틴·뉴욕·샌프란시스코이고 주 3~5일 출근이다 [1]. 회사 사무실 목록의 주소 — 오스틴: 3711 S. Mopac Expressway, Building 1, Suite 200, Austin, TX 78746 / 샌프란시스코: 88 Kearny Street, Suite 500, San Francisco, CA 94108 [7]. 어느 도시에 배정되는지는 팀에 따라 정해진다 {추론}."
+ }
+}
