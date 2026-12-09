@@ -1,0 +1,1409 @@
+{
+ "id": "coupang-cic-resource-fabric-sr-staff-us",
+ "company": "쿠팡",
+ "role": "Sr. Staff Software Engineer",
+ "team": "Coupang Intelligent Cloud(CIC) · Resource Fabric Engineering (미국 — 마운틴뷰·시애틀)",
+ "jobs": [
+  "ats-greenhouse:coupang:8070738"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 사내 팀들이 AI 모델을 만들고 돌릴 때 쓰는 **바닥 서비스** — GPU·데이터 같은 자원을 누가 얼마나 쓸지 나눠 주는 '자원 관리자(Resource Manager)', 작업 흐름 편성, 모델 수명주기 도구, 관측 — 를 차세대로 설계하고 이끄는 자리입니다.[1]",
+  "env": "소속은 쿠팡의 AI 클라우드 **CIC**(2025년 GPU 클라우드에 붙인 이름, 사내와 외부 고객에게 GPU 를 빌려줌)이고, 사내 GPU 와 AWS 를 섞어 쓰는 **하이브리드** 환경입니다.[6][10] 직급은 Lv. 6-II, 근무지는 마운틴뷰·시애틀입니다.[1]",
+  "oneline": "모델을 만드는 사람이 아니라 **모델을 만드는 사람들이 쓰는 공장의 배관과 배차**를 설계하는 분산 시스템 시니어. 자원 나누기·이벤트 기반 서비스·정책(누가 어떤 데이터에 닿나)이 핵심입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement the development of next-generation Resource Manager and AI developer tools, enabling efficient, secure, and policy-compliant data access across hybrid environments.",
+   "short": "사내 GPU·클라우드에 흩어진 자원과 데이터를 팀마다 규칙대로 나눠 주는 '자원 관리자'를 새로 짓는 일.",
+   "why": "쿠팡은 사내 GPU·저장 클러스터와 AWS 를 섞어 모델을 학습·서빙한다고 밝혔고, 둘 사이에서 저장소와 네트워크를 맞추는 것을 어려움으로 꼽았습니다.[6][7] 2025년에는 이 GPU 기반을 CIC 로 묶어 사내와 외부 기관에 빌려주기 시작했고[10], 2026년 발표에서는 CIC 위에서 만든 모델로 **GPU 사용률이 65% 에서 95% 로** 올랐다고 했습니다.[8][11] GPU 가 비싸고 모자라니[7] '누가 언제 몇 장을 쓰나'를 정하는 층이 곧 비용입니다.",
+   "actually": {
+    "intro": "쿠팡의 자원 관리자 내부는 공개되지 않았습니다. 쿠버네티스 위에서 같은 일을 하는 공개 도구(Kueue 등)로 보면 보통 이런 일입니다.[23][24]",
+    "items": [
+     "**할당량(quota)** — 팀(대기열)마다 보장받는 GPU 수를 정한다. 쿠버네티스 기본 ResourceQuota 는 이름공간별 상한만 건다.[24]",
+     "**빌려 쓰기·돌려받기** — 남는 몫은 다른 팀이 빌려 쓰고, 주인이 오면 빌린 작업을 밀어낸다(선점). Kueue 는 이를 cohort(대기열 묶음)로 정의한다.[23]",
+     "**승인(admission)** — 작업이 '지금 GPU 4장이 다 확보되면' 한꺼번에 시작하게 한다. 일부만 받아 놓고 기다리면 GPU 가 놀기 때문이다.[23]",
+     "**하이브리드 배치** — 사내 GPU 가 차면 클라우드로, 데이터가 밖으로 나가면 안 되는 작업은 사내에만 {추론}.",
+     "**데이터 접근** — 작업이 어떤 데이터에 닿아도 되나를 정책으로 판정하고 기록한다(아래 우대 '거버넌스' 줄).[35][37]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "GPU 할당량과 빌려 쓰기 — 돌려받기가 없으면 생기는 일",
+     "body": "세 팀이 GPU 20장을 8·8·4 로 나눈 묶음입니다. batch 팀이 남는 4장을 빌려 간 뒤에는 search 팀이 보장 8장 중 6장만 썼는데도 자기 몫 2장조차 받지 못하고 기다립니다 — 그래서 실제 도구는 빌린 작업을 밀어내는 **선점**을 같이 둡니다.[23] 숫자는 가상, 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "# Queue(name, quota, used) · Cohort.admit: 자기 몫 → 묶음의 남는 몫 → 대기 순서로 판정 (정의 생략)\nc = Cohort({t: Queue(t, n) for t, n in [(\"search\", 8), (\"ads\", 8), (\"batch\", 4)]})\nfor team, g in [(\"search\", 6), (\"ads\", 2), (\"batch\", 8), (\"ads\", 4), (\"search\", 4)]:\n    print(c.admit(team, g))\n# search 6장: 자기 몫으로 승인\n# ads 2장: 자기 몫으로 승인\n# batch 8장: 남는 몫을 빌려 승인(빌린 4장)\n# ads 4장: 자기 몫으로 승인\n# search 4장: 대기(남은 GPU 0장)"
+    }
+   ],
+   "how_far": "어떤 팀에 몇 장을 보장할지는 제품·재무 쪽과 정하고, 이 자리는 **그 규칙이 공정하게·빨리·틀림없이 집행되는 시스템**을 설계합니다. 'next-generation'이니 지금 것의 한계(예: 빌려 간 몫을 못 돌려받음)를 짚고 옮겨 가는 계획까지가 몫입니다 {추론}.",
+   "refs": [
+    6,
+    7,
+    8,
+    10,
+    11,
+    23,
+    24,
+    35,
+    37
+   ],
+   "study": [
+    "kueue-docs",
+    "k8s-docs",
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead the design of scalable, event-driven microservices for optimized resource management.",
+   "short": "'GPU 를 받았다·놓았다·작업이 죽었다' 같은 사건을 흘려보내 여러 서비스가 각자 반응하게 설계한다.",
+   "why": "자원 관리에는 상태가 계속 바뀌는 사건이 많습니다 — 작업 제출, 승인, 노드 고장, 반납. 서비스마다 서로를 직접 부르면 하나가 느릴 때 다 같이 느려지고, 사건을 Kafka 같은 기록으로 흘리면 회계·알림·대시보드가 각자 읽어 갑니다.[30] 같은 CIC 부서 공고들은 팀이 Java·Kafka·Kubernetes·gRPC 를 쓴다고 적었습니다.[3][12]",
+   "actually": {
+    "items": [
+     "**사건 알림 vs 상태 전달** — '작업 42가 GPU 를 받았다'만 보낼지, 받는 쪽이 다시 묻지 않게 상태까지 실어 보낼지 고른다.[30]",
+     "**같은 사건이 두 번 와도 안전하게** — Kafka 는 기본이 '적어도 한 번' 배달이라 사건 id 로 중복을 거른다(멱등성).[29]",
+     "**DB 저장과 사건 발행을 같이** — DB 에 쓰고 발행 전에 죽으면 사건이 사라진다. 같은 트랜잭션으로 '보낼 사건' 표에 쓰고 따로 내보내는 outbox 방식.[31]",
+     "**순서** — 같은 작업의 사건은 같은 파티션 키(작업 id)로 보내 순서를 지킨다.[29]",
+     "**다시 맞추기** — 사건을 놓쳐도 결국 실제 상태(쿠버네티스)와 맞추는 주기 점검 루프. 쿠버네티스 컨트롤러가 이렇게 돈다.[51]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "중복 사건을 거르지 않으면 GPU 장부가 틀린다",
+     "body": "같은 'GPU 4장 받음' 사건(e1)이 재전송으로 한 번 더 오면, 거르지 않은 장부는 실제(2장)보다 4장 많게 셉니다. 직접 돌린 출력입니다.[29]",
+     "lang": "python",
+     "code": "events = [\n    {\"id\": \"e1\", \"type\": \"GpuAllocated\", \"gpus\": 4},\n    {\"id\": \"e2\", \"type\": \"GpuReleased\", \"gpus\": 4},\n    {\"id\": \"e1\", \"type\": \"GpuAllocated\", \"gpus\": 4},  # 재전송\n    {\"id\": \"e3\", \"type\": \"GpuAllocated\", \"gpus\": 2},\n]\ndef apply(events, dedupe):\n    seen, in_use = set(), 0\n    for e in events:\n        if dedupe and e[\"id\"] in seen:\n            continue\n        seen.add(e[\"id\"])\n        in_use += e[\"gpus\"] if e[\"type\"] == \"GpuAllocated\" else -e[\"gpus\"]\n    return in_use\nprint(apply(events, False), apply(events, True))  # 6 2"
+    }
+   ],
+   "how_far": "Sr. Staff 의 'Lead the design'은 혼자 다 짜는 것이 아니라 **사건의 이름·모양·주인과 실패 처리 규칙을 정해 여러 팀이 따르게** 하는 것입니다 {추론}. 최소선은 위 다섯 가지를 그림 한 장으로 설명하고 각각 왜 필요한지 말하는 수준입니다.",
+   "refs": [
+    3,
+    12,
+    29,
+    30,
+    31,
+    51
+   ],
+   "study": [
+    "ddia",
+    "kafka-book",
+    "newman-msa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and enhance developer tools that improve workflow orchestration, model management, observability, and operational efficiency.",
+   "short": "모델 만드는 사람이 '데이터 준비 → 학습 → 평가 → 배포'를 버튼·명령 몇 번으로 돌리게 하는 도구를 만든다.",
+   "why": "쿠팡 ML 플랫폼은 노트북·파이프라인 SDK·특성 저장소·쿠버네티스 학습·검증 → 카나리 배포를 묶어 600개 넘는 프로젝트가 쓴다고 밝혔습니다.[6] 2026년 보도자료는 CIC 를 개발자가 인프라를 몰라도 쓰는 **셀프서비스 AI 팩토리**로 소개했습니다.[8][9] 같은 부서에는 GPU·CPU 작업을 서버리스로 돌리는 제품도 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**작업 흐름 편성** — 단계마다 컨테이너를 띄우고 앞 단계 결과를 넘기는 파이프라인. 쿠버네티스 위에서는 Kubeflow Pipelines·Argo Workflows 가 대표다.[26][27] CIC 공고는 팀이 Kubeflow 를 쓴다고 적었다.[3]",
+     "**모델 관리** — 학습된 모델에 버전·단계(실험·운영)·만든 데이터와 코드를 붙여 등록하고, 승격·되돌리기를 기록한다.[28]",
+     "**관측** — 내 작업이 왜 대기 중인지, GPU 를 몇 % 쓰는지, 어디서 느린지를 사용자가 직접 본다.[32]",
+     "**운영 효율** — 노는 GPU 찾기, 실패한 단계만 다시 돌리기, 팀별 사용량 보고 {추론}."
+    ]
+   },
+   "how_far": "도구를 '만드는' 것보다 **쓰는 팀이 실제로 옮겨 오게** 하는 게 어렵습니다. 기존 방식과 나란히 두고, 사용률·실패율·대기 시간 같은 숫자로 나아졌음을 보이는 데까지가 일입니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    6,
+    8,
+    9,
+    26,
+    27,
+    28,
+    32
+   ],
+   "study": [
+    "kubeflow-docs",
+    "mlflow-docs",
+    "ml-sys-design"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor junior engineers and contribute to architectural decisions that shape the future of AI infrastructure.",
+   "short": "아랫사람 코드를 봐 주고, 'AI 인프라를 앞으로 어떤 모양으로 갈까' 결정에 근거를 대는 일.",
+   "why": "쿠팡 채용 사이트의 엔지니어 문화 글은 상위 직급이 설계·장애 리뷰에 들어가고 '왜'를 거듭 묻는 방식을 소개했습니다.[15] Lv. 6-II 는 같은 부서 다른 Staff 공고(6-I)보다 한 칸 위입니다.[1][3]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 문제·목표·버린 대안·위험을 적고 리뷰를 받는다. 구글의 설계 문서 관례가 대표적인 공개 예다.[50]",
+     "**결정 기록** — 'Kueue 를 쓸까 직접 만들까' 같은 결정을 이유와 함께 남겨 나중에 뒤집을 때 근거로 쓴다 {추론}.",
+     "**멘토링** — 코드 리뷰, 장애 대응을 옆에서 같이, 작은 설계를 맡겨 보고 되짚기.[49]"
+    ]
+   },
+   "how_far": "면접에서는 '내가 이끈 설계 결정 하나'를 문제 → 대안 → 고른 이유 → 결과 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    15,
+    49,
+    50
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with Product owner, TPMs, and Compliance teams to define end-to-end ML model development lifecycle experiences.",
+   "short": "모델이 '아이디어 → 데이터 → 학습 → 심사 → 배포 → 은퇴'까지 가는 길을 제품·일정·규정 담당과 함께 정한다.",
+   "why": "CIC 는 사내 팀뿐 아니라 외부 연구기관·스타트업에도 GPU 를 빌려주고[10], 쿠팡은 검색·광고·추천·카탈로그에 모델을 씁니다.[7] 개인정보가 담긴 데이터로 학습한 모델은 어떤 데이터를 썼는지, 누가 승인했는지가 남아야 합니다 — 그래서 협업 상대에 Compliance(규정 준수)가 들어 있습니다.[1]",
+   "flows": [
+    {
+     "caption": "보통의 ML 모델 수명주기 — 쿠팡 ML 플랫폼 글의 단계[6]를 일반화 {추론}",
+     "steps": [
+      "데이터 고르기 · 접근 승인",
+      "특성 만들기",
+      "학습 · 실험 기록",
+      "평가 · 심사",
+      "등록 · 카나리 배포",
+      "감시 · 재학습 · 은퇴"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**제품 담당과** — 사용자(모델 만드는 팀)가 겪는 가장 큰 불편이 무엇인지 순서를 정한다.",
+     "**TPM 과** — 여러 팀이 걸린 이전 계획(옛 도구 → 새 도구)의 일정과 의존 관계.",
+     "**규정 담당과** — 단계마다 남겨야 할 기록(데이터 출처·승인자·모델 버전)과 막아야 할 것을 정해 도구에 자동으로 넣는다.[28][35]"
+    ]
+   },
+   "how_far": "규정 자체는 규정 담당이 정하고, 이 자리는 그 규칙을 **사람이 서류로 챙기지 않아도 도구가 기록하고 막도록** 설계합니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    10,
+    28,
+    35
+   ],
+   "study": [
+    "ml-sys-design",
+    "mlflow-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive operational excellence by improving system reliability, performance, monitoring, and incident management practices.",
+   "short": "자원 관리자가 멈추면 사내 학습·서빙이 다 서므로, 지표·알림·장애 대응 절차를 다듬는다.",
+   "why": "같은 CIC 부서는 GPU 클라우드의 SLO 정의·장애 원인 분석을 맡는 SRE 를 따로 뽑고 있습니다.[5] 쿠팡 ML 플랫폼 글은 모든 플랫폼 서비스에 모니터링을 붙였다고 했습니다.[6]",
+   "actually": {
+    "items": [
+     "**SLO** — 예: '작업 제출 뒤 GPU 승인까지 p95 5분 이내' 같은 사용자 눈의 목표와 오류 예산.[33]",
+     "**증상 알림** — 원인(CPU 높음)보다 증상(대기열이 줄지 않음)에 알림을 건다.[32]",
+     "**사후 검토** — 장애 뒤 탓하지 않는 기록, 재발 방지 항목을 끝까지 추적.[34]",
+     "**성능** — 승인 결정이 수천 개 작업에서도 빨리 나오게(대기열 정렬·캐시) {추론}."
+    ]
+   },
+   "refs": [
+    5,
+    6,
+    32,
+    33,
+    34
+   ],
+   "study": [
+    "sre-book",
+    "observability-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take end-to-end ownership of critical platform initiatives from design through operation and continuous improvement.",
+   "short": "중요한 과제 하나를 설계부터 운영·개선까지 끝까지 책임진다 — 넘겨주고 끝내지 않는다.",
+   "why": "쿠팡은 2017년 인프라 전체를 AWS 로 옮기며 이전 도구를 직접 만들었고[14], 하나의 큰 프로그램을 마이크로서비스로 쪼갤 때도 게이트웨이·장애 차단기를 직접 지었다고 소개했습니다.[13] 큰 이전을 한 사람이 끝까지 끌고 가는 방식입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계** — 목표 숫자(예: GPU 사용률, 대기 시간)를 먼저 정한다.",
+     "**출시** — 일부 팀부터 옮기고, 되돌릴 길을 남긴다.",
+     "**운영** — 당번·대응 문서·대시보드를 자기 손으로 만든다.",
+     "**개선** — 숫자가 목표에 왔는지 보고 다음 단계를 정한다 {추론}."
+    ]
+   },
+   "refs": [
+    13,
+    14
+   ],
+   "study": [
+    "staffeng",
+    "newman-msa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, or related technical field.",
+   "short": "컴퓨터·공학 계열 학사. 미국 공고의 기본 거름 조건이다.",
+   "why": "미국 쿠팡 공고들이 같은 문장을 기본 요건 첫 줄에 둡니다.[1][3]",
+   "how_far": "관련 분야면 됩니다. 경력 줄과 함께 보는 형식 요건입니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10 years of professional software development experience, or 8 years with an advanced degree.",
+   "short": "실무 개발 10년, 석·박사면 8년. 같은 공고의 다른 사본은 8년으로 적혀 있었다.",
+   "why": "Lv. 6-II 는 같은 부서 Staff(6-I)보다 위 직급입니다.[1][3] 같은 채용 번호(R0076195)의 다른 게시판 사본은 경력 8년으로 적혀 있어, 회사 사이트 쪽이 나중에 고친 문장으로 보입니다.[2] {추론}",
+   "how_far": "연차보다 **큰 분산 시스템을 설계·운영해 본 기간**이 중요합니다. 그 기간에 이끈 과제를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, building, and operating large-scale distributed systems in cloud environments.",
+   "short": "여러 서버에 나뉘어 도는 서비스를 클라우드에서 짓고 장애까지 겪어 본 경험.",
+   "why": "자원 관리자는 수많은 작업·노드의 상태를 동시에 다룹니다. 노드는 죽고, 메시지는 늦게 오고, 같은 요청이 두 번 옵니다.[29]",
+   "actually": {
+    "items": [
+     "**합의·리더 선출** — 자원 관리자가 여러 대일 때 한 대만 결정하게 {추론}.",
+     "**일관성 고르기** — 할당 장부는 강하게, 대시보드 숫자는 조금 늦어도 된다 {추론}.",
+     "**꼬리 지연** — 서버가 많으면 드문 느린 응답이 전체를 좌우한다.[52]",
+     "**재시도 폭증 막기** — 층마다 재시도하면 부하가 곱해진다.[53]"
+    ]
+   },
+   "how_far": "운영까지 해 본 경험이 핵심입니다 — 내가 만든 시스템의 장애를 받아 원인을 찾고 고친 이야기가 하나 이상 있어야 합니다 {추론}.",
+   "refs": [
+    29,
+    52,
+    53
+   ],
+   "study": [
+    "ddia",
+    "sysdesign",
+    "tail-at-scale"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in at least one modern programming language such as Java, Go, or Python.",
+   "short": "Java·Go·Python 중 하나는 깊게. 팀 소개 문단에는 Java 가 먼저 나온다.",
+   "why": "같은 CIC 부서 공고의 역할 소개는 팀 기술로 Java·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC 를 적었습니다.[3][12] 쿠버네티스 확장(컨트롤러·Kueue)은 Go 로, 모델 쪽 SDK 는 Python 으로 많이 짜입니다.[23][26]",
+   "level": {
+    "basic": "한 언어로 서비스 하나를 테스트와 함께 짓기",
+    "work": "동시성(스레드·고루틴·asyncio), 메모리·GC, 프로파일링",
+    "team": "Java 서비스 + Go 쿠버네티스 컨트롤러 + Python SDK 를 오가며 읽기"
+   },
+   "refs": [
+    3,
+    12,
+    23,
+    26
+   ],
+   "study": [
+    "java-thread",
+    "effective-go",
+    "jvm-tuning"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with AWS, Azure, GCP, and cloud-native development practices.",
+   "short": "세 클라우드와 컨테이너·쿠버네티스식 개발에 익숙할 것 — 하이브리드라서.",
+   "why": "쿠팡은 사내 GPU 와 AWS 를 섞어 쓰고[6], 다른 AI 인프라 공고는 사내 + AWS·Azure·GCP 하이브리드를 범위로 적었습니다.[54]",
+   "actually": {
+    "items": [
+     "**클라우드 네이티브** — 컨테이너로 묶고, 쿠버네티스로 띄우고, 설정은 코드로, 배포는 자동으로.[51]",
+     "**하이브리드의 어려움** — 클라우드마다 GPU 종류·가격·네트워크가 달라 같은 작업을 어디서 돌릴지 판단이 필요하다 {추론}.",
+     "**관리형 쿠버네티스** — EKS 같은 관리형과 사내 클러스터의 차이(노드 관리·IAM 연결).[55]"
+    ]
+   },
+   "refs": [
+    6,
+    51,
+    54,
+    55
+   ],
+   "study": [
+    "eks-bp",
+    "book-k8s",
+    "book-docker"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong expertise in distributed systems technologies including Kafka, Cassandra, ClickHouse, MongoDB, or similar platforms.",
+   "short": "사건 흐름(Kafka)·대량 쓰기 저장(Cassandra)·분석(ClickHouse)·문서 저장(MongoDB)을 골라 쓸 줄 알 것.",
+   "why": "자원 관리에서는 사건이 쉬지 않고 생기고(작업 상태), 그걸 쌓아 두고(사용 이력), 나중에 팀별로 집계해야(사용량 보고) 합니다 {추론}. 같은 부서 공고는 Kafka 를 팀 기술로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**Kafka** — 사건 기록과 배달 보장(최소 한 번·정확히 한 번).[29]",
+     "**Cassandra** — 쓰기가 많은 시계열·이력을 여러 노드에 나눠 담는다. 질의 모양대로 표를 짠다.[38]",
+     "**ClickHouse** — 열 단위로 저장해 '팀별 지난달 GPU 시간' 같은 큰 집계를 빠르게.[39]",
+     "**MongoDB** — 모양이 자주 바뀌는 설정·메타데이터 문서. 복제 묶음으로 가용성.[40]"
+    ]
+   },
+   "how_far": "넷 다 깊게가 아니라, **어떤 질의·쓰기 양에 어떤 저장소를 고르고 그 대가가 무엇인지** 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    29,
+    38,
+    39,
+    40
+   ],
+   "study": [
+    "ddia",
+    "kafka-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Kubernetes, Docker, gRPC, Spring, and microservices architecture.",
+   "short": "자원 관리자가 쿠버네티스 위에서 돌고 서비스끼리 gRPC 로 말해서.",
+   "why": "같은 CIC 부서 공고들의 팀 기술 목록과 거의 같습니다(Kubernetes·gRPC·Java).[3][12] 쿠팡은 큰 프로그램을 마이크로서비스로 쪼갠 경험을 공개했습니다.[13]",
+   "actually": {
+    "items": [
+     "**쿠버네티스** — GPU 는 장치 플러그인으로 노드에 알려지고 작업이 `nvidia.com/gpu` 처럼 요청한다.[25] 자원 관리자는 그 위에 대기열·할당량을 얹는다.[23]",
+     "**gRPC** — 서비스 사이 호출을 형식(proto)으로 고정하고 마감 시간을 아래로 물려준다.[41]",
+     "**Spring** — Java 서비스의 기본 틀.[42]"
+    ]
+   },
+   "refs": [
+    3,
+    12,
+    13,
+    23,
+    25,
+    41,
+    42
+   ],
+   "study": [
+    "book-k8s",
+    "book-docker",
+    "spring-boot-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building infrastructure, tooling, or platforms supporting machine learning and AI workloads.",
+   "short": "ML 작업은 웹 요청과 달리 길고 GPU 를 통째로 잡아서, 그 특성을 아는 사람이 유리하다.",
+   "why": "쿠팡은 LLM 을 실시간은 EKS 위 Triton, 대량은 Ray + vLLM 으로 돌리고 GPU 부족·비용을 어려움으로 꼽았습니다.[7] 학습 작업은 GPU 여러 장이 동시에 있어야 시작되기 때문에 '일부만 받기'가 낭비가 됩니다.[23]",
+   "actually": {
+    "items": [
+     "**학습** — 몇 시간~며칠, GPU 여러 장을 한꺼번에, 중간 저장(체크포인트)으로 밀려나도 이어서 {추론}.",
+     "**배치 추론** — 큰 데이터를 쪼개 많은 GPU 에 뿌리기(Ray).[7][56]",
+     "**실시간 서빙** — 짧은 요청, 지연 목표, 자동 확장.[6]",
+     "**ML 시스템의 숨은 비용** — 모델 코드보다 주변 인프라(데이터·설정·감시)가 훨씬 크다.[57]"
+    ]
+   },
+   "refs": [
+    6,
+    7,
+    23,
+    56,
+    57
+   ],
+   "study": [
+    "ml-sys-design",
+    "book-ai-eng",
+    "kueue-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience integrating with AI/ML frameworks or pipelines (e.g., TensorFlow, PyTorch, ONNX).",
+   "short": "모델 만드는 사람이 쓰는 도구를 알아야 그들이 바로 쓸 플랫폼을 만든다.",
+   "why": "쿠팡 서빙은 TFServing·Triton 을 쓴다고 밝혔습니다.[6] Triton 은 TensorFlow·PyTorch·ONNX 모델을 한 서버에서 돌립니다.[45]",
+   "actually": {
+    "items": [
+     "**PyTorch·TensorFlow** — 학습 코드가 GPU 를 어떻게 잡는지(분산 학습 시작 방식), 체크포인트 형식.",
+     "**ONNX** — 프레임워크와 상관없이 모델을 담는 공통 형식. 학습은 PyTorch 로, 서빙은 다른 엔진으로 할 때 다리.[44]",
+     "**파이프라인 연결** — 플랫폼 SDK 가 학습 함수를 파이프라인 단계로 감싼다.[26]"
+    ]
+   },
+   "how_far": "모델을 직접 잘 만들 필요는 없습니다. 작은 모델을 PyTorch 로 학습해 ONNX 로 내보내고 서빙 엔진에 올려 본 정도면 대화가 됩니다 {추론}.",
+   "refs": [
+    6,
+    26,
+    44,
+    45
+   ],
+   "study": [
+    "onnx-docs",
+    "kubeflow-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with observability tools (e.g., Prometheus, Grafana, ELK stack).",
+   "short": "지표(Prometheus)·화면(Grafana)·로그(ELK)로 '지금 무슨 일이 일어나나'를 보는 도구.",
+   "why": "공고의 팀 소개가 관측 도구를 팀이 만드는 것 중 하나로 꼽았습니다.[1] 같은 회사 관측성 공고들도 Prometheus·Grafana·ELK 를 적었습니다.[22]",
+   "actually": {
+    "items": [
+     "**Prometheus** — 숫자 지표를 주기적으로 긁어 시계열로 담고 질의한다.[46]",
+     "**Grafana** — 지표·로그를 한 화면에.[48]",
+     "**ELK** — Elasticsearch(검색 저장)·Logstash(수집)·Kibana(화면).[47]",
+     "**이 자리에서는** — 대기 중 작업 수, 팀별 GPU 사용률, 승인까지 걸린 시간 같은 지표를 내보내고 사용자에게도 보여 준다 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    46,
+    47,
+    48
+   ],
+   "study": [
+    "observability-book",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in Java Spring Boot, Hibernate, and RESTful API design.",
+   "short": "관리 API(작업 제출·할당량 조회)를 Java Spring Boot 로 짓고 DB 를 Hibernate 로 다뤄서.",
+   "why": "같은 CIC 부서의 역할 소개는 Java 를 맨 앞에 둡니다.[3][12] 사용자가 부르는 '할당량 보기·작업 올리기' 같은 API 는 보통 REST 로 엽니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Spring Boot** — 설정·실행·지표 끝점을 기본으로 주는 Java 서비스 틀.[42]",
+     "**Hibernate** — 자바 객체와 DB 표를 잇는 ORM. 지연 로딩·N+1 쿼리 같은 함정을 알아야 한다.[43]",
+     "**REST API 설계** — 자원 이름(`/queues/{id}/workloads`), 상태 코드, 페이지 나누기, 버전, 멱등 키.[58]"
+    ]
+   },
+   "refs": [
+    3,
+    12,
+    42,
+    43,
+    58
+   ],
+   "study": [
+    "spring-boot-book",
+    "jpa-book",
+    "book-http"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding data governance, compliance, and access control in distributed systems.",
+   "short": "'누가 어떤 데이터를 어떤 목적으로 어디서 쓸 수 있나'를 규칙으로 판정하고 기록하는 일.",
+   "why": "업무 첫 줄이 '정책을 지키는 데이터 접근'입니다.[1] CIC 는 외부 고객에게도 빌려주므로 고객 사이 격리와 기록이 필요합니다.[10] 쿠버네티스 문서도 여러 고객이 한 클러스터를 쓸 때의 격리를 따로 다룹니다.[59]",
+   "actually": {
+    "items": [
+     "**역할 기반(RBAC) vs 속성 기반(ABAC)** — '이 팀이면 허용'보다 '데이터 등급·목적·위치가 맞으면 허용'이 세밀하다.[37]",
+     "**정책을 코드로** — 규칙을 서비스 코드 밖에 두고 요청마다 판정(OPA).[35]",
+     "**데이터 저장소 쪽 권한** — 표·열 단위 권한과 접근 기록(Apache Ranger 같은 도구).[36]",
+     "**감사 기록** — 누가 언제 무엇에 닿았나를 지울 수 없게 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "데이터 등급·목적·위치로 판정하는 작은 정책",
+     "body": "개인정보(pii) 데이터는 사기 탐지 모델이 사내(onprem)에서만 쓰게 한 가상 규칙입니다. 직접 돌린 출력입니다.[37]",
+     "lang": "python",
+     "code": "POLICIES = [\n    (\"pii\",      {\"fraud-model\"},           {\"onprem\"}),\n    (\"internal\", {\"fraud-model\", \"search\"}, {\"onprem\", \"aws\"}),\n    (\"public\",   {\"*\"},                     {\"onprem\", \"aws\", \"gcp\"}),\n]\ndef decide(cls_, purpose, loc):\n    for c, purposes, locs in POLICIES:\n        if c != cls_:\n            continue\n        ok_p = \"*\" in purposes or purpose in purposes\n        if ok_p and loc in locs:\n            return \"허용\"\n        return f\"거부({'목적' if not ok_p else '위치'})\"\n    return \"거부(정책 없음)\"\n# ('pii', 'fraud-model', 'onprem') -> 허용\n# ('pii', 'fraud-model', 'aws') -> 거부(위치)\n# ('internal', 'ads', 'aws') -> 거부(목적)\n# ('public', 'ads', 'gcp') -> 허용"
+    }
+   ],
+   "how_far": "법·규정 해석은 Compliance 팀 몫입니다. 이 자리는 그 결과를 **판정 지점·기록·예외 승인 흐름**으로 시스템에 넣습니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    35,
+    36,
+    37,
+    59
+   ],
+   "study": [
+    "opa-docs",
+    "nist-abac"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to lead complex technical initiatives and influence cross-functional stakeholders in a fast-paced environment.",
+   "short": "직접 부하가 없어도 여러 팀을 설득해 큰 기술 과제를 끝까지 끌고 간 경험.",
+   "why": "공고 역할 소개가 '여러 플랫폼 팀의 리더와 함께' 일한다고 적었습니다.[1] 전형은 서류 → 직무 적합 면접 → 포커스 면접 → 제안입니다.[1]",
+   "actually": {
+    "items": [
+     "**Staff 이상의 일** — 방향 정하기, 큰 문제 쪼개기, 남의 팀 일을 돕기, 다음 사람 키우기.[49]",
+     "**설득의 재료** — 설계 문서와 숫자(지금 GPU 사용률, 대기 시간).[50]"
+    ]
+   },
+   "refs": [
+    1,
+    49,
+    50
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "쿠버네티스 스케줄러·할당량을 직접 고쳐 본 사람[23][24]",
+   "Kafka 로 사건 기반 서비스를 운영하며 중복·순서 문제를 겪어 본 사람[29]",
+   "ML 팀이 쓰는 플랫폼(파이프라인·모델 등록)을 만들어 본 사람[6][26]",
+   "규정 담당과 같이 접근 정책을 시스템에 넣어 본 사람[35][37]"
+  ],
+  "hard": [
+   "근무지가 미국(마운틴뷰·시애틀)이다[1]",
+   "경력 10년(석·박사 8년)이 기본 요건이다[1]",
+   "자원 관리자의 지금 구조가 공개돼 있지 않아 면접 전에 알 수 있는 게 적다 {추론}",
+   "모델을 만드는 일이 아니라 다른 팀이 모델을 만들게 하는 일이다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "팀마다 GPU 를 보장하면서도 남는 GPU 를 놀리지 않으려면 어떻게 나누겠어요? 빌려 간 팀이 안 돌려주면요?",
+   "a": "할당량·빌려 쓰기·선점 — 위 예시처럼 돌려받기가 없으면 주인이 기다린다.[23]"
+  },
+  {
+   "q": "학습 작업이 GPU 8장을 원하는데 지금 5장만 비었습니다. 5장을 먼저 줄까요?",
+   "a": "한꺼번에 승인(gang) — 부분 할당은 GPU 를 놀리고 교착을 만든다.[23]"
+  },
+  {
+   "q": "'GPU 할당됨' 사건이 두 번 오거나 순서가 뒤집히면 장부가 어떻게 되나요?",
+   "a": "멱등 처리·파티션 키·주기 점검 루프.[29][51]"
+  },
+  {
+   "q": "DB 에 할당을 저장한 직후 사건 발행 전에 서버가 죽으면?",
+   "a": "outbox 방식.[31]"
+  },
+  {
+   "q": "개인정보 데이터로 학습하는 작업이 클라우드 GPU 로 가지 않게 하려면 어디서 막나요?",
+   "a": "승인 단계의 정책 판정 + 기록.[35][37]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Sr. Staff Software Engineer (CIC Resource Fabric Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8070738",
+   "kind": "posting",
+   "date": "2026-07",
+   "note": "이 공고(채용 번호 R0076195). 그린하우스 공고 정보로 직급 Lv. 6-II, 근무지 Mountain View·Seattle, 첫 게시 2026-07-16 · 갱신 2026-11-25. 역할 소개(Resource Fabric 팀 — 자원 관리·작업 흐름 편성·모델 수명주기 도구·관측)·업무·요건·우대·기본급 범위·복리후생·전형"
+  },
+  {
+   "n": 2,
+   "title": "Wellfound · Coupang Staff Software Engineer (같은 채용 번호 사본)",
+   "url": "https://wellfound.com/jobs/4481681-staff-software-engineer",
+   "kind": "posting",
+   "note": "같은 R0076195 의 다른 게시판 사본 — 경력 8년, 기본급 $152,000~$282,000 로 적혀 있음(게시일은 '4개월 전'만 표기)"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Staff Software Engineer (AI Inference Gateway, CIC)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8376965",
+   "kind": "posting",
+   "note": "같은 CIC 부서 공고 — 역할 소개에 팀 기술 Java·AWS·Kafka·Kubernetes·Kubeflow·Argo CD·gRPC, 직급 Lv. 6-I(같은 회사 다른 풀이에서 읽은 공고)"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Group Product Manager (CIC Serverless Compute)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8168817",
+   "kind": "posting",
+   "note": "같은 부서 — GPU·CPU 작업을 인프라를 몰라도 돌리게 하는 서버리스 컴퓨트, 쿠버네티스 기반 스케줄링·대기열·자원 배분"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Senior Staff Site Reliability Engineer (CIC, GPU Cloud)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8436644",
+   "kind": "posting",
+   "note": "같은 부서 — GPU 클라우드의 SLO·SLI, 장애 대응·원인 분석, 용량 계획"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "note": "사내 GPU·저장 클러스터 + AWS, 노트북·파이프라인 SDK·특성 저장소·쿠버네티스 학습·Seldon 서빙(TFServing·Triton)·검증 → 카나리 배포·모니터링, 600+ 프로젝트. 사이트가 자동 접속을 막아 같은 회사 다른 풀이에서 읽은 요지를 다시 씀"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "note": "검색·광고·카탈로그·추천에 LLM, 실시간은 EKS 위 Triton, 대량은 Ray + vLLM, GPU 부족·비용, 사내와 클라우드 사이 저장소·네트워크 맞추기. 같은 회사 다른 풀이의 요지를 다시 씀"
+  },
+  {
+   "n": 8,
+   "title": "바이라인네트워크 · 엔비디아 풀 스택 장착한 쿠팡, AI 팩토리 구축한다",
+   "url": "https://byline.network/2026/03/18_291774/",
+   "kind": "news",
+   "date": "2026-03",
+   "note": "GTC 2026 발표 보도 — CIC 위 셀프서비스 AI 팩토리, GPU 활용률 65% → 95%"
+  },
+  {
+   "n": 9,
+   "title": "About Coupang · Coupang NVIDIA collaboration on AI Factory",
+   "url": "https://www.aboutcoupang.com/coupang-nvidia-ai-logistics-collaboration/",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "회사 보도자료 — 셀프서비스 AI 팩토리"
+  },
+  {
+   "n": 10,
+   "title": "디지털데일리 · 클라우드 사업 공식 진출 나선 쿠팡, '쿠팡 인텔리전트 클라우드' 리브랜딩",
+   "url": "https://www.ddaily.co.kr/page/view/2025070214145140229",
+   "kind": "news",
+   "date": "2025-07",
+   "note": "GPU 클라우드를 CIC 로, 사내 서비스·외부 연구기관·스타트업에 제공"
+  },
+  {
+   "n": 11,
+   "title": "Business Wire · Coupang NVIDIA Collaboration on \"AI Factory\" Is Powering the Future of E-Commerce Logistics",
+   "url": "https://www.businesswire.com/news/home/20260317974705/en/Coupang-NVIDIA-Collaboration-on-AI-Factory-Is-Powering-the-Future-of-E-Commerce-Logistics",
+   "kind": "company",
+   "date": "2026-03-17",
+   "note": "회사 보도자료 원문 — CIC 로 만든 모델이 풀필먼트 일정·적재를 개선, GPU 사용률 65% → 95%, 2026-03-17 엔지니어링 VP 발표"
+  },
+  {
+   "n": 12,
+   "title": "Coupang Careers · Senior Staff Backend Engineer - (K8) (CIC, 벵갈루루)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7912287",
+   "kind": "posting",
+   "note": "같은 부서 공고 — 역할 소개의 팀 기술 문단이 [3] 과 같다"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Engineering · 행복을 찾기 위한 우리의 여정 (마이크로서비스 전환)",
+   "url": "https://medium.com/coupang-engineering/%ED%96%89%EB%B3%B5%EC%9D%84-%EC%B0%BE%EA%B8%B0-%EC%9C%84%ED%95%9C-%EC%9A%B0%EB%A6%AC%EC%9D%98-%EC%97%AC%EC%A0%95-a31fc2d5a572",
+   "kind": "company",
+   "note": "큰 프로그램을 마이크로서비스로 쪼개며 API Gateway·장애 차단기를 직접 만든 이야기(같은 회사 다른 풀이에서 읽음)"
+  },
+  {
+   "n": 14,
+   "title": "바이라인네트워크 · 쿠팡, IT인프라 전체를 AWS 클라우드로 이전했다",
+   "url": "https://byline.network/2017/08/10-6",
+   "kind": "news",
+   "date": "2017-08",
+   "note": "AWS 100% 이전, 이전 자동화 도구 자체 개발"
+  },
+  {
+   "n": 15,
+   "title": "Coupang Careers · The way engineers work at Coupang",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/the-way-engineers-work-at-coupang/",
+   "kind": "company",
+   "note": "상위 직급의 설계·장애 리뷰 참여, '왜'를 거듭 묻기(같은 회사 다른 풀이에서 읽은 글)"
+  },
+  {
+   "n": 16,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043"
+  },
+  {
+   "n": 17,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "720 Olive Way, Suite 600, Seattle, WA 98101"
+  },
+  {
+   "n": 18,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company"
+  },
+  {
+   "n": 19,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위·복리후생 개요(2023년부터)"
+  },
+  {
+   "n": 20,
+   "title": "California DIR · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위(2023년부터)"
+  },
+  {
+   "n": 21,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "note": "2025 회계연도 전 직원 보수 중간값(CEO 보수 배율 항목)"
+  },
+  {
+   "n": 22,
+   "title": "Coupang Careers · Sr. Staff Observability Software Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8107448",
+   "kind": "posting",
+   "note": "같은 회사 미국 관측성 공고 — Prometheus·Grafana·ELK, 기본급 $174,000~$299,000"
+  },
+  {
+   "n": 23,
+   "title": "Kueue 문서 · Overview",
+   "url": "https://kueue.sigs.k8s.io/docs/overview/",
+   "kind": "reference",
+   "note": "쿠버네티스 SIG 의 작업 대기열 — ClusterQueue 할당량, cohort 로 빌려 쓰기, 선점, 한꺼번에 승인"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes 문서 · Resource Quotas",
+   "url": "https://kubernetes.io/docs/concepts/policy/resource-quotas/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Kubernetes 문서 · Schedule GPUs",
+   "url": "https://kubernetes.io/docs/tasks/manage-gpus/scheduling-gpus/",
+   "kind": "reference",
+   "note": "장치 플러그인, nvidia.com/gpu 같은 확장 자원 요청"
+  },
+  {
+   "n": 26,
+   "title": "Kubeflow Pipelines 문서 · Overview",
+   "url": "https://www.kubeflow.org/docs/components/pipelines/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Argo Workflows 문서",
+   "url": "https://argo-workflows.readthedocs.io/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "MLflow 문서 · Model Registry",
+   "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Martin Fowler · What do you mean by \"Event-Driven\"?",
+   "url": "https://martinfowler.com/articles/201701-event-driven.html",
+   "kind": "reference",
+   "note": "사건 알림·상태 전달 사건·사건 소싱·CQRS 구분"
+  },
+  {
+   "n": 31,
+   "title": "microservices.io · Pattern: Transactional outbox",
+   "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Google SRE Workbook · Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "정책을 코드(Rego)로 쓰고 요청마다 판정"
+  },
+  {
+   "n": 36,
+   "title": "Apache Ranger",
+   "url": "https://ranger.apache.org/",
+   "kind": "reference",
+   "note": "Hadoop 계열 저장소의 중앙 권한·감사"
+  },
+  {
+   "n": 37,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "Apache Cassandra 문서",
+   "url": "https://cassandra.apache.org/doc/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "ClickHouse 문서",
+   "url": "https://clickhouse.com/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "MongoDB 문서 · Replication",
+   "url": "https://www.mongodb.com/docs/manual/replication/",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "gRPC 문서 · Core concepts",
+   "url": "https://grpc.io/docs/what-is-grpc/core-concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "Spring Boot 문서",
+   "url": "https://docs.spring.io/spring-boot/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "Hibernate ORM 문서",
+   "url": "https://hibernate.org/orm/documentation/",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "ONNX",
+   "url": "https://onnx.ai/",
+   "kind": "reference",
+   "note": "프레임워크 사이 공통 모델 형식"
+  },
+  {
+   "n": 45,
+   "title": "NVIDIA Triton Inference Server 사용자 안내",
+   "url": "https://docs.nvidia.com/deeplearning/triton-inference-server/user-guide/docs/index.html",
+   "kind": "reference",
+   "note": "TensorFlow·PyTorch·ONNX 등 여러 백엔드"
+  },
+  {
+   "n": 46,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "Elastic · Elastic Stack",
+   "url": "https://www.elastic.co/elastic-stack",
+   "kind": "reference"
+  },
+  {
+   "n": 48,
+   "title": "Grafana 문서",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 49,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 역할 — 일반론"
+  },
+  {
+   "n": 50,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "Kubernetes 문서 · Controllers",
+   "url": "https://kubernetes.io/docs/concepts/architecture/controller/",
+   "kind": "reference",
+   "note": "바라는 상태와 실제 상태를 계속 맞추는 제어 루프"
+  },
+  {
+   "n": 52,
+   "title": "Dean · Barroso · The Tail at Scale (CACM)",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "kind": "reference"
+  },
+  {
+   "n": 53,
+   "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference"
+  },
+  {
+   "n": 54,
+   "title": "Built In · Coupang Principal Backend Engineer (AI Infra)",
+   "url": "https://builtin.com/job/principal-backend-engineer-ai-infra/4076686",
+   "kind": "posting",
+   "note": "같은 회사의 이전 공고(R0052119, 2025-08 내려감) — 사내 + AWS·Azure·GCP 하이브리드에서 ML 작업용 인프라"
+  },
+  {
+   "n": 55,
+   "title": "Amazon EKS Best Practices Guide",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html",
+   "kind": "reference"
+  },
+  {
+   "n": 56,
+   "title": "Ray 문서",
+   "url": "https://docs.ray.io/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 57,
+   "title": "Sculley 외 · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "kind": "reference"
+  },
+  {
+   "n": 58,
+   "title": "Zalando RESTful API Guidelines",
+   "url": "https://opensource.zalando.com/restful-api-guidelines/",
+   "kind": "reference",
+   "note": "다른 회사의 공개 API 설계 지침 — 자원 이름·상태 코드·페이지 나누기·멱등"
+  },
+  {
+   "n": 59,
+   "title": "Kubernetes 문서 · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "Resource Fabric 팀이 자원 관리자를 어떻게 짓는지(어떤 스케줄러·어떤 정책 엔진·어떤 저장소)는 공개된 글이나 발표가 없습니다(받은 영상 없음). 회사 근거는 이 공고와 같은 채용 번호 사본, 같은 CIC 부서 공고들, 2023~2024년 ML 플랫폼·LLM 글, 2025~2026년 CIC·AI 팩토리 보도와 보도자료입니다. 쿠팡 기술 블로그는 자동 접속을 막아 같은 회사 다른 풀이에서 읽은 요지를 다시 썼습니다. 자원 관리·정책의 모양은 Kueue·OPA·NIST 같은 공개 문서로 '보통 이런 것'을 보였고, 쿠팡이 그 도구를 쓴다는 뜻은 아닙니다. 예제의 숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "kueue-docs",
+   "title": "Kueue 문서",
+   "by": "Kubernetes SIG Scheduling",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kueue.sigs.k8s.io/docs/overview/",
+   "why": "업무 첫 줄의 '자원 관리자'가 쿠버네티스에서 보통 어떤 모양인지 — 할당량·빌려 쓰기·선점·한꺼번에 승인을 개념과 설정으로."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "쿠버네티스 공식 문서(한국어)",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "why": "ResourceQuota·GPU 스케줄링·컨트롤러·멀티 테넌시 — 자원 관리자가 얹히는 바닥."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending 을 읽는 법 — 자원이 모자라 작업이 왜 안 뜨는지를 직접 보며 익힌다."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "클라우드 네이티브 요건과 우대의 Docker 줄 — 컨테이너 이미지·실행의 기본."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "분산 시스템 요건과 저장소 우대 줄 — 복제·파티션·일관성·스트림 처리를 한 권으로. Kafka·Cassandra 를 왜 고르나의 바탕."
+  },
+  {
+   "id": "kafka-book",
+   "title": "아파치 카프카 애플리케이션 프로그래밍 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kafka",
+   "why": "이벤트 기반 업무 줄 — 보냈다는 것과 처리됐다는 것 사이의 중복·순서 문제를 직접 돌려 본다."
+  },
+  {
+   "id": "newman-msa",
+   "title": "마이크로서비스 도입, 이렇게 한다",
+   "by": "샘 뉴먼 · 박재호 옮김 · 책만 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=260639815",
+   "why": "옛 시스템을 끊지 않고 조금씩 새 서비스로 옮기는 법 — '차세대' 자원 관리자로의 이전 계획에."
+  },
+  {
+   "id": "sysdesign",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "설계 면접(포커스 면접) 대비 — 처리율 제한·분산 ID·메시지 큐 같은 부품을 말로 풀어 내는 연습."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cacm.acm.org/research/the-tail-at-scale/",
+   "why": "큰 분산 시스템에서 드문 느린 응답이 왜 전체를 좌우하나 — 운영 요건의 기본 감각."
+  },
+  {
+   "id": "kubeflow-docs",
+   "title": "Kubeflow Pipelines 문서",
+   "by": "Kubeflow",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.kubeflow.org/docs/components/pipelines/overview/",
+   "why": "작업 흐름 편성 업무 — 같은 부서 공고가 적은 Kubeflow 로 학습 단계를 파이프라인으로 묶는 법."
+  },
+  {
+   "id": "mlflow-docs",
+   "title": "MLflow Model Registry 문서",
+   "by": "MLflow",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+   "why": "모델 관리·수명주기 업무 — 버전·단계·출처 기록이 무엇을 담아야 하는지의 공개 예."
+  },
+  {
+   "id": "ml-sys-design",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000201212403",
+   "why": "ML 모델 수명주기 전체(데이터 → 학습 → 배포 → 감시)를 플랫폼을 만드는 사람 눈으로 — 수명주기·ML 인프라 우대 줄에."
+  },
+  {
+   "id": "book-ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 · 한빛미디어 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000217939673",
+   "why": "LLM 시대의 추론·평가·비용 — AI 작업을 받치는 플랫폼이 요즘 무엇을 감당해야 하는지."
+  },
+  {
+   "id": "onnx-docs",
+   "title": "ONNX",
+   "by": "ONNX 공식 사이트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://onnx.ai/",
+   "why": "TensorFlow·PyTorch·ONNX 우대 줄 — 학습과 서빙 엔진 사이 공통 형식이 왜 있는지."
+  },
+  {
+   "id": "sre-book",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "Betsy Beyer 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=129407308",
+   "why": "운영 업무 줄 — SLO·증상 알림·사후 검토·과부하 다루기의 원전."
+  },
+  {
+   "id": "observability-book",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "Charity Majors 외 · 노승헌 옮김 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=340536001",
+   "why": "관측 도구 우대 줄 — 지표·로그·추적으로 '왜 대기 중인가'를 사용자가 스스로 찾게 만드는 법."
+  },
+  {
+   "id": "java-thread",
+   "title": "실전 자바 — 멀티스레드와 동시성 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/java-thread",
+   "why": "언어 요건의 Java — 동시에 들어오는 할당 요청을 안전하게 다루는 기본기."
+  },
+  {
+   "id": "jvm-tuning",
+   "title": "자바 성능 튜닝 — JVM 과 GC (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "심화",
+   "url": "/wiki/jvm-tuning",
+   "why": "운영 성능 — Java 서비스가 GC 로 멈출 때 로그로 원인을 찾는 법."
+  },
+  {
+   "id": "effective-go",
+   "title": "Effective Go",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://go.dev/doc/effective_go",
+   "why": "언어 요건의 Go — 쿠버네티스 컨트롤러·Kueue 같은 확장 코드를 읽으려면."
+  },
+  {
+   "id": "eks-bp",
+   "title": "Amazon EKS Best Practices Guide",
+   "by": "AWS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/eks/latest/best-practices/introduction.html",
+   "why": "클라우드 요건 — 쿠팡이 실시간 추론을 올린 EKS 의 확장·보안·비용 관행."
+  },
+  {
+   "id": "spring-boot-book",
+   "title": "스프링 부트 — 핵심 원리와 활용 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/spring-boot",
+   "why": "Spring Boot 우대 줄 — 자동 설정·기동 로그·지표 끝점(Actuator)을 직접 확인."
+  },
+  {
+   "id": "jpa-book",
+   "title": "자바 ORM 표준 JPA 프로그래밍 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/jpa-basic",
+   "why": "Hibernate 우대 줄 — 실제로 나가는 SQL 을 보며 지연 로딩·N+1 을 익힌다."
+  },
+  {
+   "id": "book-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/http-basic",
+   "why": "RESTful API 설계 우대 줄 — 메서드·상태 코드·멱등성을 오간 요청 원문으로."
+  },
+  {
+   "id": "opa-docs",
+   "title": "Open Policy Agent 문서",
+   "by": "OPA (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "업무 첫 줄의 '정책을 지키는 데이터 접근'과 거버넌스 우대 줄 — 규칙을 코드 밖에 두고 판정하는 방식."
+  },
+  {
+   "id": "nist-abac",
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "why": "속성 기반 접근 제어의 정의와 구성 요소 — 데이터 등급·목적·위치로 판정하는 설계의 근거."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://staffeng.com/book",
+   "why": "멘토링·과제 주도·영향력 줄 — Staff 이상이 실제로 하는 일의 공개 일반론."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "아키텍처 결정에 기여하는 줄 — 설계 문서에 무엇을 쓰고 무엇을 빼나."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "쿠버네티스에서 자원 나누기",
+   "time": "2~3주",
+   "goal": "ResourceQuota·GPU 요청·대기열 할당량·빌려 쓰기·선점을 작은 클러스터에서 설명하고 재현할 수 있다.",
+   "resources": [
+    "book-k8s",
+    "k8s-docs",
+    "kueue-docs"
+   ],
+   "task": "kind(로컬 쿠버네티스)에 Kueue 를 깔고 가짜 GPU 대신 CPU 를 자원으로 두 팀 대기열을 만든다. 한 팀이 빌려 쓰는 중에 다른 팀 작업을 넣어 선점이 일어나는지 기록한다."
+  },
+  {
+   "title": "이벤트 기반 서비스",
+   "time": "2~3주",
+   "goal": "중복·순서·발행 유실을 다루는 사건 기반 서비스를 만들 수 있다.",
+   "resources": [
+    "kafka-book",
+    "ddia",
+    "newman-msa"
+   ],
+   "task": "작업 제출 → 승인 → 반납 사건을 Kafka 로 흘리는 Spring Boot(또는 Go) 서비스 둘을 만들고, outbox 표와 사건 id 중복 거르기를 넣은 뒤 같은 사건을 일부러 두 번 보내 장부가 맞는지 확인한다."
+  },
+  {
+   "title": "ML 수명주기 도구",
+   "time": "2주",
+   "goal": "작은 모델을 파이프라인으로 학습·등록·배포하는 흐름을 직접 돌린다.",
+   "resources": [
+    "ml-sys-design",
+    "kubeflow-docs",
+    "mlflow-docs",
+    "onnx-docs"
+   ],
+   "task": "공개 데이터로 PyTorch 작은 모델을 학습해 MLflow 에 등록하고 ONNX 로 내보내는 3단계 파이프라인을 만든다. 각 단계에 사용한 데이터·코드 버전이 기록되는지 본다."
+  },
+  {
+   "title": "정책과 관측",
+   "time": "1~2주",
+   "goal": "데이터 접근을 정책으로 판정하고, 자원 관리자의 SLO 와 지표를 정할 수 있다.",
+   "resources": [
+    "opa-docs",
+    "nist-abac",
+    "sre-book",
+    "observability-book"
+   ],
+   "task": "1단계 클러스터 앞에 OPA 로 '개인정보 등급 데이터는 사내 대기열만' 규칙을 걸고, 대기 작업 수·승인까지 걸린 시간을 Prometheus 로 내보내 Grafana 화면과 p95 SLO 하나를 만든다."
+  },
+  {
+   "title": "설계 문서로 묶기",
+   "time": "1주",
+   "goal": "Staff 면접에서 설계 결정을 문제·대안·근거·숫자로 설명할 수 있다.",
+   "resources": [
+    "design-docs",
+    "staffeng",
+    "sysdesign"
+   ],
+   "task": "1~4단계를 '차세대 자원 관리자' 설계 문서 한 편(목표 숫자·버린 대안·이전 계획·위험)으로 쓰고, 동료에게 30분 리뷰를 받아 질문을 기록한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 18만 6천 ~ 25만 8천 달러**가 적혀 있다 — 미국 근무 지역의 생활비에 따라 달라지는 범위이고, 보너스·주식은 금액이 없다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $186,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 낮은 지역 시장 기준. 지역·직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $258,000",
+    "basis": "공고 · 2026년",
+    "note": "가장 높은 지역 시장 기준 [1]"
+   },
+   {
+    "label": "같은 채용 번호의 다른 사본",
+    "value": "연 $152,000 ~ $282,000",
+    "basis": "공고 · 2026년 (다른 게시판)",
+    "peer": true,
+    "note": "같은 R0076195 의 Wellfound 사본 범위 — 경력 요건도 8년으로 달라, 회사 사이트 쪽이 나중에 고친 것으로 보인다 [2] {추론}"
+   },
+   {
+    "label": "같은 부서 비교 — CIC Staff (AI Inference Gateway) 기본급",
+    "value": "연 $152,000 ~ $261,000",
+    "basis": "공고 · 2026년 (시애틀)",
+    "peer": true,
+    "note": "한 칸 아래 직급(Lv. 6-I) [3]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 한국 물류·현장 직원이 많이 섞여 이 자리 연봉으로 읽으면 안 된다 [21]"
+   }
+  ],
+  "how": "캘리포니아(마운틴뷰)와 워싱턴(시애틀) 모두 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [19][20]. 공고는 기본급이 전체 보상의 한 부분이고 보너스·주식 등 '그 밖의 보상'이 더해질 수 있다고만 적었다 [1] — 금액은 제안 단계에서 확인한다. 전형은 서류 → 직무 적합 면접 → 포커스 면접 → 제안이다 [1]. 한국 쿠팡(주)의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급(기간은 공고에 없음)"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "세전 통근비 혜택"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 마운틴뷰 오피스 (또는 시애틀 오피스)",
+  "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+  "postal": "94043",
+  "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+  "near": "NASA 에임스 연구센터 맞은편 [16]",
+  "note": "공고 근무지는 'Mountain View, USA; Seattle, USA' 둘이다 [1]. 시애틀은 720 Olive Way, Suite 600, Seattle, WA 98101(파이크 플레이스 마켓 근처)이다 [17]. 주소는 쿠팡 채용 사이트의 지역 안내다 [16][17][18]. 출근·재택 방식은 공고에 적혀 있지 않다."
+ }
+}
