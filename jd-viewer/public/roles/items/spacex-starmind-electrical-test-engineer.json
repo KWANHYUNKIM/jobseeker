@@ -1,0 +1,490 @@
+{
+  "id": "spacex-starmind-electrical-test-engineer",
+  "company": "SpaceX",
+  "role": "Electrical Test Engineer, AI Satellites (Starmind)",
+  "team": "Starmind(AI 위성) 전기 시험 — 위성의 전원·고속 디지털·항전·연산 전자 장비를 생산 라인에서 자동으로 시험하는 장비와 코드를 만드는 팀",
+  "jobs": [
+    "ats-greenhouse:spacex:8857314002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드(Starmind)의 **전기 장비를 공장에서 자동으로 시험하는 장비와 프로그램**을 만드는 자리입니다 — 계측기와 직접 만든 시험용 기판으로 신호를 재고, 비행 때와 비슷한 부하를 걸고, 그 과정을 파이썬으로 자동화합니다.[1]",
+    "env": "텍사스 배스트롭(Bastrop) 공장입니다.[1] 스페이스X 는 이 곳을 회사에서 가장 빨리 크는 사업장이자 차세대 위성 기술을 만드는 곳으로 소개합니다.[3] 같은 공장에 스타민드 하드웨어·전력전자·연산 탑재체 시험 자리가 함께 올라와 있습니다.[2][4]",
+    "oneline": "소프트웨어 개발 자리가 아니라 **전기 시험 엔지니어 자리**입니다. 파이썬은 계측기를 조종하는 도구로 매일 쓰지만, 문을 여는 것은 전기공학 기초·하드웨어 시험 경험 1년과 ITAR(미국 수출 통제) 신분 조건입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and develop automated test solutions for complex, space grade hardware",
+      "short": "우주용 전기 장비가 제대로 만들어졌는지 사람 손 없이 확인하는 시험 장비와 절차를 설계하는 일.",
+      "why": "스타민드는 위성 수천 대를 공장에서 찍어 낼 계획이라 시험도 대량으로 돌아야 합니다.[6] 같은 공장의 신입 공고는 시험 팀의 일을 '하루 수만 대를 시험할 수 있는 자동 시험 장비를 설계·개발·프로그래밍하는 것'으로 적었습니다.[3]",
+      "actually": {
+        "intro": "공고 본문과 같은 공장의 다른 공고에서 읽히는 일입니다.",
+        "items": [
+          "**시험 대상** — 공고는 스타민드 전기 장비를 전력전자·고속 디지털·혼합 신호·항전·네트워크·연산 전자 장비로 나눴습니다.[1]",
+          "**자동 시험대** — 장비를 꽂으면 전원 인가 → 측정 → 판정 → 기록이 한 번에 도는 시험대를 만듭니다 {추론}.",
+          "**같은 회사의 예** — 스타링크 하드웨어 시험 공고는 시험 랙·전기 패널·시험 지그·배선·커넥터·기판까지 시험 자산을 직접 설계·제작한다고 적었습니다.[5]",
+          "**우주용(space grade)** — 우주는 진공·온도 변화·방사선이 있는 곳이라 장비의 신뢰성이 땅보다 높아야 합니다.[1][8]"
+        ]
+      },
+      "how_far": "최소선은 시험할 장비 하나의 '무엇을 재고, 어떤 한계로 판정하고, 무엇을 기록하나'를 표로 정하고, 그대로 도는 자동 시험 한 벌을 만드는 것입니다 {추론}.",
+      "refs": [1, 3, 5, 6, 8],
+      "study": ["ni-meas", "smc016"]
+    },
+    {
+      "section": "task",
+      "quote": "Select commercial-off-the-shelf hardware and/or design custom PCBAs to measure signals, apply flight-like loads, and power units under test",
+      "short": "시판 계측 장비를 고르거나 시험용 회로 기판을 직접 설계해, 신호를 재고 비행 때 같은 부하를 걸고 전원을 넣는 일.",
+      "why": "시판 계측기로 안 되는 측정(채널 수·속도·특수 접점)이 있으면 시험용 기판(PCBA, 부품을 붙인 인쇄 회로 기판)을 직접 만듭니다 {추론}. 스타링크 시험 공고에도 같은 문장이 있어 스페이스X 전기 시험 자리의 공통 일로 보입니다.[5]",
+      "actually": {
+        "items": [
+          "**시판 장비(COTS)** — 전원 공급기·전자 부하·멀티미터·오실로스코프·소스 측정 장치(SMU) 등 {추론}.",
+          "**비행 같은 부하** — 전자 부하는 정해진 전류를 끌어가 '위성 안 다른 장비가 전기를 쓰는 상황'을 흉내 냅니다. SMU 는 전원·부하·전압계·전류계를 한 몸에 합친 장비입니다.[11]",
+          "**직접 만든 기판** — 측정점을 여러 개로 나누는 스위치 기판, 신호를 계측기에 맞게 바꾸는 기판 같은 것 {추론}.",
+          "**고르는 기준** — 측정 범위·정확도·속도·채널 수·가격, 그리고 생산 라인에서 몇 대를 깔아야 하나 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "부하를 키우며 출력 전압이 한계 안인지 보기",
+          "body": "가상 전원 장비(12V, 1A 당 0.08V 처짐)에 전자 부하를 0→8A 로 걸어 본 결과입니다. 8A 에서 한계(11.40V) 밑으로 내려가 FAIL — 이 부하가 실제 비행 조건 안인지 따지는 것이 이 줄의 일입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "class FakeLoad:\n    def set_current(self, a): self.a = a\n\nclass FakeDMM:\n    def __init__(self, load, droop): self.load, self.droop = load, droop\n    def measure_v(self): return round(12.00 - self.droop * self.load.a, 3)\n\nload = FakeLoad(); dmm = FakeDMM(load, droop=0.08)\nLO, HI = 11.40, 12.60\nfor amps in (0.0, 2.0, 5.0, 8.0):\n    load.set_current(amps)\n    v = dmm.measure_v()\n    print(f\"load {amps:4.1f} A -> out {v:6.3f} V  {'PASS' if LO <= v <= HI else 'FAIL'}\")\n# load  0.0 A -> out 12.000 V  PASS\n# load  2.0 A -> out 11.840 V  PASS\n# load  5.0 A -> out 11.600 V  PASS\n# load  8.0 A -> out 11.360 V  FAIL"
+        }
+      ],
+      "how_far": "최소선은 계측기 사양서를 읽고 '이 측정에 이 장비면 정확도가 충분한가'를 숫자로 답하는 것과, 간단한 측정용 기판 하나를 회로도부터 조립까지 해 보는 것입니다 {추론}.",
+      "refs": [5, 11],
+      "study": ["aoe", "keysight-smu", "kicad"]
+    },
+    {
+      "section": "task",
+      "quote": "Write automation software in Python to interact with units under test, test equipment, instrumentation, field data, and production documentation systems",
+      "short": "시험 대상 장비·계측기·현장 데이터·생산 기록과 대화하는 자동화 프로그램을 파이썬으로 짜는 일.",
+      "why": "이 공고에서 소프트웨어가 가장 직접 나오는 줄입니다.[1] 같은 공장의 신입 공고와 스타링크 시험 공고에도 거의 같은 문장이 있습니다.[3][5]",
+      "actually": {
+        "items": [
+          "**계측기 조종** — 명령을 보내고 값을 읽습니다. PyVISA 는 GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종하는 라이브러리입니다.[12]",
+          "**시험 대상과 대화** — 장비에 명령을 보내고 상태 값을 받아 판정합니다 {추론}.",
+          "**현장 데이터(field data)** — 스타링크 시험 공고는 궤도와 생산에서 모은 데이터를 분석하는 도구를 만들어 설계를 고친다고 적었습니다.[5]",
+          "**생산 기록** — 결과를 장비 일련번호와 함께 생산 기록 시스템에 남깁니다 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "파일·딕셔너리·함수로 측정 결과를 읽어 한계 판정을 하는 정도",
+        "work": "계측기를 PyVISA 로 조종하고, 장비 클래스로 감싸 시험 순서를 한 스크립트로 돌리는 정도",
+        "team": "여러 시험대가 같은 코드를 쓰도록 계측기 드라이버·시험 순서·기록을 나누어 설계하는 정도 {추론}"
+      },
+      "how_far": "최소선은 계측기 하나를 파이썬으로 조종해 값을 읽고, 한계 판정과 결과 파일까지 자동으로 만드는 스크립트입니다 {추론}.",
+      "refs": [1, 3, 5, 12],
+      "study": ["pyvisa", "jump2py"]
+    },
+    {
+      "section": "task",
+      "quote": "Work closely with and consistently provide feedback to responsible design engineers, manufacturing engineers, and test lab teams to drive design or infrastructure improvements to increase product reliability and yield",
+      "short": "설계·제조·시험실 팀에 시험에서 본 것을 계속 알려, 제품이 덜 고장 나고 합격률이 오르게 만드는 일.",
+      "why": "시험은 불량을 거르는 데서 끝나지 않고, 왜 떨어지는지를 설계·제조에 되돌려 줘야 다음 장비가 덜 떨어집니다 {추론}. 같은 공장 신입 공고는 신뢰성 팀의 일을 '공장을 나가는 모든 하드웨어가 실제로 잘 돌게' 고장 원인을 찾는 것으로 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**수율(yield)** — 만든 것 중 시험을 통과한 비율입니다. 어느 시험 항목에서 많이 떨어지는지 순위를 매깁니다 {추론}.",
+          "**설계에 알리기** — 한계 근처에 몰린 측정값은 설계 여유가 적다는 신호입니다 {추론}.",
+          "**제조에 알리기** — 특정 날짜·라인·부품 묶음에서 실패가 몰리면 공정 문제를 의심합니다 {추론}.",
+          "**원인 찾기** — 우주 업계 가이드는 그럴듯한 원인으로 바로 뛰어드는 것을 큰 함정으로 꼽습니다.[13]"
+        ]
+      },
+      "how_far": "최소선은 시험 결과를 모아 '실패 항목 순위·시간에 따른 변화'를 보여 주고, 그 숫자로 다른 팀에 바꿀 것을 제안하는 것입니다 {추론}.",
+      "refs": [3, 13],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "task",
+      "quote": "Challenge assumptions and work to find simple solutions to complex problems",
+      "short": "당연하다고 여긴 전제를 의심하고, 복잡한 문제에 단순한 해법을 찾는 태도.",
+      "why": "스타링크 시험 공고에도 같은 문장이 있습니다 — 스페이스X 공고의 공통 문구입니다.[5]",
+      "actually": {
+        "items": [
+          "**예** — '이 측정에 꼭 비싼 장비가 필요한가', '이 시험 항목이 실제로 불량을 잡은 적이 있나'를 따져 시험을 줄이거나 바꿉니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '없애거나 단순하게 만든 시험·장비'를 숫자(시간·비용·실패율)와 함께 말할 수 있으면 됩니다 {추론}.",
+      "refs": [5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in electrical engineering or other engineering discipline",
+      "short": "전기공학 또는 다른 공학 분야 학사 학위.",
+      "why": "회로를 읽고 측정을 설계하려면 전기 기초가 필요해서입니다 {추론}. 다만 '다른 공학 분야'도 받으므로 문이 넓습니다.[1]",
+      "how_far": "공학 학사면 됩니다.[1] 전기 전공이 아니면 회로·측정 기초를 따로 다져 두는 편이 좋습니다 {추론}.",
+      "refs": [1],
+      "study": ["aoe"]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience with hardware development or electronics test engineering",
+      "short": "하드웨어 개발이나 전자 장비 시험 일을 1년 이상 해 본 경험.",
+      "why": "이 자리는 첫날부터 계측기와 기판을 만지는 일이라 실제로 해 본 경험을 봅니다 {추론}. 같은 회사 스타링크 시험 공고는 같은 줄에 '인턴 경험도 된다'고 덧붙였습니다.[5]",
+      "how_far": "인턴·학생 팀에서 기판을 만들고 시험해 본 1년이면 이 줄을 채울 수 있습니다.[3][5] 이 공고에 인턴 인정 문구는 없지만 같은 공장의 신입 공고는 동아리 프로젝트도 인정합니다.[3]",
+      "refs": [3, 5],
+      "study": ["kicad", "ni-meas"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+      "short": "임무 일정이 급할 때 연장·주말 근무를 할 수 있어야 한다는 조건.",
+      "why": "첫 시제품 위성이 2027년 초에 날 예정이라 일정이 빠듯합니다.[6] 같은 회사 시험 공고에 공통으로 붙는 조건입니다.[5]",
+      "how_far": "조건 줄입니다. 일정이 몰리는 시기와 평소의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+      "refs": [5, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+      "why": "우주 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[16]",
+      "actually": {
+        "items": [
+          "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+          "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+        ]
+      },
+      "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+      "refs": [1, 16]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+      "why": "미국 회사 공고에 붙는 표준 고용 평등 문구입니다 {추론}.",
+      "how_far": "지원 자격이 아니라 회사의 약속입니다. 준비할 것은 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+      "why": "미국 정부 사업을 하는 회사가 공개하는 고용 안내입니다 {추론}.",
+      "how_far": "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다. 준비할 것은 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree in electrical engineering or related field",
+      "short": "전기공학이나 관련 분야 석사 학위가 있으면 우대.",
+      "why": "측정 오차·회로 분석·신뢰성처럼 이론이 깊은 우대 줄이 많아서로 보입니다 {추론}. 필수는 학사입니다.[1]",
+      "how_far": "우대 줄입니다. 석사가 없으면 만든 시험 장비와 측정 결과로 같은 깊이를 보이면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong grasp of analog control and discrete logic design",
+      "short": "아날로그 제어 회로(연산 증폭기·피드백)와 낱개 논리 소자로 만드는 디지털 회로를 잘 아는 것.",
+      "why": "시험용 기판에는 전류를 일정하게 끄는 회로, 신호를 키우고 거르는 회로, 장비를 켜고 끄는 논리 회로가 들어갑니다 {추론}.",
+      "actually": {
+        "items": [
+          "**아날로그 제어** — 연산 증폭기로 만든 정전류 부하처럼 피드백으로 값을 유지하는 회로 {추론}. 『The Art of Electronics』가 이 부분을 실제 회로로 다룹니다.[14]",
+          "**낱개 논리(discrete logic)** — 마이크로컨트롤러 없이 게이트·플립플롭으로 만드는 보호 회로·연동 회로 {추론}."
+        ]
+      },
+      "how_far": "최소선은 연산 증폭기 피드백 회로 하나와 간단한 논리 회로 하나를 직접 계산하고 시뮬레이션해 동작을 설명하는 것입니다 {추론}.",
+      "refs": [14],
+      "study": ["aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience analyzing circuits and developing functional test plans",
+      "short": "회로를 분석하고, 장비가 할 일을 제대로 하는지 확인하는 기능 시험 계획을 세워 본 경험.",
+      "why": "무엇을 시험할지는 회로를 읽어야 정해집니다 {추론}. 요구 사항마다 시험·분석·검사·시연 중 무엇으로 확인할지 정하는 것이 검증 계획의 기본입니다.[15]",
+      "actually": {
+        "items": [
+          "**기능 시험** — 전원을 넣고 출력 전압, 통신 응답, 보호 회로 동작처럼 '기능'을 확인합니다 {추론}.",
+          "**계획서** — 시험 항목·조건·한계·순서·기록을 적습니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 회로도 한 장을 보고 기능 시험 항목 10개를 한계값과 함께 뽑는 것입니다 {추론}.",
+      "refs": [15],
+      "study": ["nasa-seh", "aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing and troubleshooting PCBAs",
+      "short": "부품을 붙인 회로 기판(PCBA)을 설계하고, 안 될 때 원인을 찾아 고쳐 본 경험.",
+      "why": "업무 둘째 줄에 시험용 기판을 직접 설계하는 일이 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**설계** — 회로도 → 기판 배치 → 제작 의뢰 → 조립 {추론}. KiCad 는 무료 공개 기판 설계 도구입니다.[17]",
+          "**문제 찾기** — 전원부터 켜 보고, 측정점마다 전압을 재고, 오실로스코프로 신호를 봅니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 작은 기판 하나를 직접 설계·주문·조립해 켜 보고, 안 된 부분을 고친 기록을 남기는 것입니다 {추론}.",
+      "refs": [1, 17],
+      "study": ["kicad"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with test equipment and measurement techniques to verify and validate product requirements (oscilloscope, multimeter, electronic load, spectrum analyzer, network analyzer, vector signal generator, source measurement unit, etc.)",
+      "short": "오실로스코프·멀티미터·전자 부하·스펙트럼/네트워크 분석기·신호 발생기·SMU 같은 계측기로 제품 요구를 확인해 본 경험.",
+      "why": "시험 엔지니어의 손발입니다. 스타링크 시험 공고에도 같은 장비 목록이 있습니다.[5]",
+      "actually": {
+        "items": [
+          "**오실로스코프·멀티미터** — 시간에 따른 파형과 전압·전류값 {추론}.",
+          "**전자 부하·SMU** — 전류를 끌어가거나 넣으며 동시에 잽니다.[11]",
+          "**스펙트럼·네트워크 분석기, 신호 발생기** — 고주파 신호와 통신 회로의 특성을 봅니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 멀티미터·오실로스코프·전원 공급기를 능숙하게 쓰고, 나머지 장비는 무엇을 재는 장비인지 설명할 수 있는 것입니다 {추론}.",
+      "refs": [5, 11],
+      "study": ["keysight-smu", "ni-meas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of electrical schematics and electronics manufacturing to analyze and improve test coverage",
+      "short": "회로도와 전자 제조 공정을 알아서, 시험이 어떤 불량을 못 잡는지 찾아 넓히는 능력.",
+      "why": "시험 범위(test coverage)는 '생길 수 있는 불량 중 이 시험이 잡는 비율'입니다 {추론}. 회로도로 부품·연결을 알고, 제조 공정으로 흔한 불량(납땜 끊김·부품 뒤바뀜)을 알아야 빈칸이 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**빈칸 찾기** — 부품마다 '이 부품이 빠지거나 잘못 붙으면 어느 시험 항목이 떨어지나'를 표로 만듭니다 {추론}.",
+          "**넓히기** — 아무 항목에도 안 걸리는 부품이 있으면 측정점이나 시험 항목을 더합니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 작은 회로도 하나로 '부품 × 시험 항목' 표를 만들어 잡히지 않는 부품을 찾는 것입니다 {추론}.",
+      "refs": [],
+      "study": ["aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of metrology, sources of measurement error, and uncertainty analysis",
+      "short": "측정학 — 측정값이 얼마나 틀릴 수 있는지를 원인별로 따지고 숫자로 내는 능력.",
+      "why": "측정값이 한계 바로 옆이면 '장비가 불량인가, 측정이 틀렸나'를 가려야 합니다 {추론}. 미국 표준기술연구소(NIST)의 TN 1297 은 국제 지침(GUM)을 따라 측정 불확도를 계산하고 표기하는 방법을 정리했습니다.[9]",
+      "actually": {
+        "items": [
+          "**오차 원인** — 계측기 정확도, 분해능, 배선 저항, 온도, 반복 측정의 흩어짐 {추론}.",
+          "**불확도 예산** — 원인별 표준불확도를 모아 제곱합의 제곱근으로 합칩니다.[9]",
+          "**보호대역(guard band)** — 판정 한계를 불확도만큼 안쪽으로 당겨 '불량을 합격시킬' 위험을 줄입니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "12V 측정의 불확도 예산과 보호대역",
+          "body": "가상 숫자입니다. 균등분포인 사양 오차는 √3 으로 나눠 표준불확도로 바꾸고, 반복 측정은 표준편차를 √n 으로 나눕니다[9]. 합친 뒤 k=2 를 곱해 약 95% 범위로 씁니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\nbudget = {\"DMM 사양 ±6mV\": 6 / math.sqrt(3), \"분해능 1mV\": 0.5 / math.sqrt(3),\n          \"배선 전압강하\": 2.0, \"반복 10회 산포\": 3.1 / math.sqrt(10)}\nuc = math.sqrt(sum(u ** 2 for u in budget.values()))\nU = 2 * uc\nprint(f\"uc = {uc:.2f} mV, U(k=2) = {U:.2f} mV\")\nprint(f\"보호대역 합격 범위: {11400 + U:.0f} ~ {12600 - U:.0f} mV\")\n# uc = 4.13 mV, U(k=2) = 8.26 mV\n# 보호대역 합격 범위: 11408 ~ 12592 mV"
+        }
+      ],
+      "how_far": "최소선은 자기 측정 하나의 불확도 예산을 표로 쓰고, 그 값이 판정 한계에 견줘 충분히 작은지 말하는 것입니다 {추론}.",
+      "refs": [9],
+      "study": ["nist-1297"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing object-oriented software",
+      "short": "클래스와 객체로 코드를 나눠 짜 본 경험 — 계측기·시험 순서를 부품처럼 갈아 끼우게.",
+      "why": "시험대마다 계측기 모델이 다르면 '전압 재기'를 같은 꼴로 감싸야 시험 코드를 다시 쓰지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**계측기 클래스** — 위 예제처럼 장비마다 같은 메서드(측정·설정)를 가진 클래스를 두고, 실제 장비와 가짜 장비를 갈아 끼워 장비 없이도 시험 코드를 시험합니다 {추론}.",
+          "**파이썬의 클래스** — 공식 자습서가 클래스·상속을 설명합니다.[18]"
+        ]
+      },
+      "how_far": "최소선은 실제 장비 클래스와 가짜 장비 클래스를 같은 꼴로 만들어, 시험 순서 코드를 바꾸지 않고 둘 다 돌려 보는 것입니다 {추론}.",
+      "refs": [18],
+      "study": ["py-class", "jump2py"]
+    },
+    {
+      "section": "preference",
+      "quote": "Thorough understanding of electronics reliability and failure mechanisms",
+      "short": "전자 장비가 시간이 지나며 왜·어떻게 고장 나는지(고장 기구)와 신뢰성을 깊이 아는 것.",
+      "why": "스타민드 위성은 지상 데이터센터용 고성능 칩을 우주에서 돌립니다.[7] 방사선이 당장 칩을 죽이지는 않아도 여러 해에 걸쳐 성능을 깎고 데이터 오류를 늘릴 수 있다는 지적이 있습니다.[7]",
+      "actually": {
+        "items": [
+          "**고장 기구** — 전자 이동(전류가 금속 배선을 깎음), 열 피로(납땜이 온도 변화로 갈라짐), 부식 같은 것. JEDEC JEP122 는 반도체 고장 기구와 가속 계수를 모은 문서입니다.[10]",
+          "**가속 시험** — 높은 온도·전압으로 짧게 시험해 긴 수명을 추정합니다.[10]",
+          "**방사선** — 한 번의 입자 충돌로 비트가 뒤집히는 오류(SEU)와 오래 쌓이는 손상이 있습니다.[7]"
+        ]
+      },
+      "how_far": "최소선은 흔한 고장 기구 5가지를 '원인·가속 요인·잡는 시험'으로 설명할 수 있는 것입니다 {추론}.",
+      "refs": [7, 10],
+      "study": ["nepp-hass", "aero-rca"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding and experience in environmental testing such as HALT/HASS, thermal, vibration and TVAC",
+      "short": "가속 수명·스트레스 선별(HALT/HASS)·열·진동·열진공(TVAC) 같은 환경 시험을 알고 해 본 경험.",
+      "why": "스타민드 위성은 약 600km 궤도에서 액체 방열판으로 열을 빼야 하고, 스타십으로 발사됩니다.[6] 발사 진동과 궤도의 진공·온도를 땅에서 먼저 겪게 하는 것이 환경 시험입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**HALT** — 한계까지 스트레스를 올려 설계의 약점을 찾습니다. **HASS** — 생산품에 열 순환·진동을 걸어 숨은 제작 불량을 끌어냅니다.[8]",
+          "**열·진동** — 발사 진동과 궤도 온도 변화를 흉내 냅니다 {추론}.",
+          "**TVAC(열진공)** — 진공 상자 안에서 온도를 오르내립니다. 진공에서는 공기로 열이 빠지지 않아 땅에서와 다르게 뜨거워집니다 {추론}.",
+          "**인증과 인수** — 우주 시험 기준은 설계를 확인하는 인증 시험과 비행 장비의 제작 불량을 거르는 인수 시험을 나눕니다.[19]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 각 시험이 '어떤 불량을 끌어내려는 것인가'를 설명하고, 학생 팀 등에서 하나라도 돌려 본 기록을 보이는 것입니다 {추론}.",
+      "refs": [6, 8, 19],
+      "study": ["nepp-hass", "smc016"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong understanding of computers and programming languages (Python, C/C++)",
+      "short": "컴퓨터 구조와 파이썬·C/C++ 같은 언어를 잘 아는 것.",
+      "why": "시험 자동화는 파이썬이고[1], 시험 대상 장비의 펌웨어나 시험용 기판의 마이크로컨트롤러는 C/C++ 로 짜는 일이 많습니다 {추론}.",
+      "level": {
+        "basic": "파이썬으로 파일을 읽고 판정하는 스크립트, C 로 간단한 펌웨어 한 개",
+        "work": "파이썬으로 계측기 여러 대를 엮은 시험 순서, C/C++ 로 시험 기판의 통신·측정 코드",
+        "team": "시험 대상 펌웨어를 읽고 시험용 명령을 같이 설계하는 정도 {추론}"
+      },
+      "how_far": "파이썬은 업무 줄에 나오므로 사실상 필요하고, C/C++ 는 읽고 고칠 수 있으면 충분합니다 {추론}.",
+      "refs": [1],
+      "study": ["jump2py", "pyvisa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to work in a highly cross-functional role",
+      "short": "여러 분야 사람과 엮여 일하는 자리를 해낸 경험.",
+      "why": "업무 줄에 설계·제조·시험실 팀과 계속 주고받는 일이 있습니다.[1] 스타링크 시험 공고는 시험 엔지니어가 전기·기계·열·소프트웨어·안테나의 교차점에 있다고 적었습니다.[5]",
+      "how_far": "면접에서 다른 분야 팀과 함께 문제를 닫은 예를 '내가 무엇을 주고 무엇을 받았나'로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 5]
+    }
+  ],
+  "fit": {
+    "good": [
+      "코드가 화면이 아니라 계측기와 실제 장비를 움직이는 것을 보고 싶은 사람[1]",
+      "기판을 직접 설계하고 오실로스코프로 문제를 찾는 게 즐거운 사람[1]",
+      "측정값을 그대로 믿지 않고 오차부터 따지는 사람[9]",
+      "새 사업(우주 AI 데이터센터)을 처음부터 만드는 데 끼고 싶은 사람[6]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][16]",
+      "연장·주말 근무가 조건에 있고 2027년 첫 발사 일정이 빠듯하다[1][6]",
+      "소프트웨어 경력만으로는 '하드웨어 개발·시험 1년' 줄을 채우기 어렵다[1]",
+      "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "8A 부하에서 출력이 한계를 40mV 밑돌았습니다. 장비 불량인지 측정 문제인지 어떻게 가리겠어요?", "a": "우대 '측정 오차와 불확도 분석'.[9]" },
+    { "q": "시험 범위를 어떻게 재고, 못 잡는 부품을 어떻게 찾겠어요?", "a": "우대 '회로도·제조 지식으로 시험 범위 넓히기' {추론}." },
+    { "q": "계측기 모델이 시험대마다 다를 때 시험 코드를 어떻게 짜겠어요?", "a": "업무 '파이썬 자동화'와 우대 '객체 지향'.[12][18]" },
+    { "q": "생산 라인에서 특정 시험 항목의 실패율이 갑자기 늘었습니다. 무엇부터 보겠어요?", "a": "업무 '설계·제조에 되돌려 수율 올리기'.[13]" },
+    { "q": "HALT 와 HASS 는 무엇이 다르고, 각각 무엇을 잡나요?", "a": "우대 '환경 시험'.[8]" }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX Careers · Electrical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002", "kind": "posting", "date": "2026-10-08", "note": "그린하우스 원문(영문) — 스타민드 소개, 업무 5줄·자격 2줄·우대 12줄·추가 조건, 근무지 Bastrop, TX. 연봉·복지 칸 없음" },
+    { "n": 2, "title": "SpaceX Careers · Sr. Electrical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8930991002?gh_jid=8930991002", "kind": "posting", "date": "2026-11-10", "note": "같은 팀 위 등급 — 같은 업무 문장" },
+    { "n": 3, "title": "SpaceX Careers · New Graduate Engineer, Electrical - '26/'27 (Starlink/Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8930370002?gh_jid=8930370002", "kind": "posting", "date": "2026-12-07", "note": "스타민드 = 전력망·땅·냉각 제약 없는 우주 AI 연산, 회사 사상 최대 태양 전지판, 태양 동기 궤도, 스타링크 레이저로 결과 전송. 배스트롭 = 회사에서 가장 빨리 크는 사업장. 시험 팀은 하루 수만 대를 시험하는 자동 시험 장비, 신뢰성 팀은 고장 원인 조사. 동아리 프로젝트 경험 인정" },
+    { "n": 4, "title": "SpaceX Careers · Test Engineer, Compute Payload (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8851669002?gh_jid=8851669002", "kind": "posting", "date": "2026-09-29", "note": "스타민드 팀이 비행 컴퓨터·전원부터 맞춤 연산 전자 장비·메모리·네트워크까지 거의 모두 직접 개발" },
+    { "n": 5, "title": "SpaceX Careers · Hardware Test Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8565090002?gh_jid=8565090002", "kind": "posting", "date": "2026-05-27", "note": "레드먼드 — 시험 랙·패널·지그·배선·기판 설계, 같은 COTS/PCBA·파이썬 문장, 계측기 목록, HALT/HASS·TVAC, 인턴 경험 인정, 연봉 L1 $105k~120k·L2 $115k~145k, 보상·복지 문구" },
+    { "n": 6, "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space", "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html", "kind": "news", "date": "2026-07-11", "note": "스페이스X 스타민드 페이지 인용 — AI1 평균 120kW·최대 150kW 연산, 높이 20m·폭 70m, 약 600km 궤도, 액체 방열판 110m², 레이저 링크, 스타십 발사, 첫 시제품 2027년 초·양산 그해 뒤. 스페이스X 페이지는 522 로 직접 못 읽었다" },
+    { "n": 7, "title": "Engadget · SpaceX to use NVIDIA GPUs for its Starmind project — Here's what they'll face in space", "url": "https://engadget.com/2243934/spacex-use-nvidia-gpu-for-starmind-project", "kind": "news", "date": "2026", "note": "베라 루빈 칩 선택, 방사선으로 인한 데이터 오류·누적 열화 지적(검색 결과로 확인)" },
+    { "n": 8, "title": "JPL · HALT, HASS and Thermal Cycling of COTS Hardware (NEPP ETW 2015)", "url": "https://nepp.nasa.gov/workshops/etw2015/talks/26%20-%20Fri/06-24-2015%20v5_Ram-JPL.pdf", "kind": "reference", "date": "2015-06", "note": "HALT·HASS 는 진동과 열 순환으로 결함을 끌어냄" },
+    { "n": 9, "title": "NIST Technical Note 1297 — Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results", "url": "https://www.nist.gov/pml/pubs/tn1297/index", "kind": "reference", "date": "1994", "note": "GUM 기반 — 표준불확도의 A형·B형 평가, 합성, 포함계수 k=2" },
+    { "n": 10, "title": "JEDEC JEP122 — Failure Mechanisms and Models for Semiconductor Devices", "url": "https://standards.globalspec.com/std/10047309/jedec-jep-122", "kind": "reference", "note": "반도체 고장 기구와 활성화 에너지·가속 계수 목록(최신 H판 2016, 목록 페이지로 확인)" },
+    { "n": 11, "title": "Keysight · Source Measure Units (SMU)", "url": "https://keysight.com/fi/en/learn/hubs/source-measure-units-smu.html", "kind": "reference", "note": "SMU = 전원·전자 부하·전압계·전류계를 합친 장비, 네 사분면 동작" },
+    { "n": 12, "title": "PyVISA documentation", "url": "https://pyvisa.readthedocs.io/en/latest/", "kind": "reference", "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종" },
+    { "n": 13, "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "kind": "reference", "date": "2014", "note": "그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정" },
+    { "n": 14, "title": "The Art of Electronics (3rd ed.)", "url": "https://www.cambridge.org/9780521809269", "kind": "reference", "date": "2015", "note": "Horowitz · Hill — 연산 증폭기·피드백·디지털 논리를 실제 회로로" },
+    { "n": 15, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "검증 방법(시험·분석·검사·시연)" },
+    { "n": 16, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의" },
+    { "n": 17, "title": "KiCad EDA", "url": "https://www.kicad.org/", "kind": "reference", "note": "무료 공개 회로도·기판 설계 도구" },
+    { "n": 18, "title": "Python 자습서 · 9. 클래스", "url": "https://docs.python.org/ko/3/tutorial/classes.html", "kind": "reference", "note": "클래스·상속 공식 설명(한국어)" },
+    { "n": 19, "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "kind": "reference", "date": "2014-09-05", "note": "인증 시험과 인수 시험" },
+    { "n": 20, "title": "SpaceX Careers · Sourcing Manager, AI Satellite Electronics (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8932746002?gh_jid=8932746002", "kind": "posting", "date": "2026-11-05", "note": "레드먼드 공고의 스타민드 자리 — Level 3 $120k~175k" },
+    { "n": 21, "title": "Washington RCW 49.58.110 — Pay transparency", "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110", "kind": "reference", "note": "워싱턴주 공고의 급여 범위 기재 의무" },
+    { "n": 22, "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)", "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619", "kind": "reference", "date": "2026-08-12", "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(검색 결과로 확인)" }
+  ],
+  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 전기 시험 방식·시험 장비·한계값을 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 공장·같은 회사의 다른 공고, 스타민드 소개 페이지를 옮긴 기사뿐이고(스타민드 페이지는 서버 오류로 직접 못 읽었습니다), 측정 불확도·환경 시험·고장 기구는 NIST·JPL·JEDEC·미 공군 기준 등 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 회사 레드먼드 공고의 값을 참고로 실었습니다.",
+  "resources": [
+    { "id": "aoe", "title": "The Art of Electronics (3rd ed.)", "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015", "kind": "book", "url": "https://www.cambridge.org/9780521809269", "lang": "en", "free": false, "level": "실무", "why": "연산 증폭기 피드백·전원·논리 회로를 실제 회로로. 우대 '아날로그 제어·낱개 논리'와 시험용 기판 설계의 바탕." },
+    { "id": "kicad", "title": "KiCad 문서", "by": "KiCad 프로젝트", "kind": "doc", "url": "https://docs.kicad.org/", "lang": "en", "free": true, "level": "입문", "why": "무료 도구로 회로도부터 기판 배치까지. 우대 'PCBA 설계·문제 찾기'를 직접 해 볼 때." },
+    { "id": "keysight-smu", "title": "Source / Measure Units 학습 허브", "by": "Keysight", "kind": "doc", "url": "https://keysight.com/fi/en/learn/hubs/source-measure-units-smu.html", "lang": "en", "free": true, "level": "입문", "why": "SMU·전자 부하가 무엇을 하는지, 네 사분면 동작. 업무 '비행 같은 부하 걸기'와 우대 '계측기 경험'." },
+    { "id": "ni-meas", "title": "Measurement Fundamentals", "by": "NI", "kind": "doc", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "lang": "en", "free": true, "level": "입문", "why": "접지 루프·잡음·샘플링 같은 측정 기초. 시험 장비로 '바르게 재기'." },
+    { "id": "nist-1297", "title": "NIST TN 1297 — Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results", "by": "Taylor · Kuyatt · NIST · 1994", "kind": "doc", "url": "https://www.nist.gov/pml/pubs/tn1297/index", "lang": "en", "free": true, "level": "실무", "why": "불확도 예산을 세우는 짧은 공식 지침. 우대 '측정학·불확도 분석'을 바로 채운다." },
+    { "id": "pyvisa", "title": "PyVISA: Control your instruments with Python", "by": "PyVISA 프로젝트", "kind": "doc", "url": "https://pyvisa.readthedocs.io/en/latest/", "lang": "en", "free": true, "level": "실무", "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 업무 '파이썬 자동화'." },
+    { "id": "py-class", "title": "Python 자습서 · 9. 클래스", "by": "Python 공식 문서(한국어)", "kind": "doc", "url": "https://docs.python.org/ko/3/tutorial/classes.html", "lang": "ko", "free": true, "level": "입문", "why": "클래스·상속. 우대 '객체 지향'으로 계측기 드라이버를 같은 꼴로 감쌀 때." },
+    { "id": "jump2py", "title": "점프 투 파이썬", "by": "박응용 · 위키독스", "kind": "book", "url": "https://wikidocs.net/book/1", "lang": "ko", "free": true, "level": "입문", "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 업무 '파이썬 자동화'의 첫걸음." },
+    { "id": "nepp-hass", "title": "HALT, HASS and Thermal Cycling of COTS Hardware (NEPP ETW 2015 발표)", "by": "JPL · NASA NEPP · 2015", "kind": "doc", "url": "https://nepp.nasa.gov/workshops/etw2015/talks/26%20-%20Fri/06-24-2015%20v5_Ram-JPL.pdf", "lang": "en", "free": true, "level": "실무", "why": "상용 부품을 HALT·HASS·열 순환으로 시험한 실제 예. 우대 '환경 시험'과 '고장 기구'." },
+    { "id": "smc016", "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles", "by": "미 공군 우주미사일체계센터 · 2014", "kind": "doc", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "lang": "en", "free": true, "level": "심화", "why": "인증 시험과 인수 시험, 우주 장비가 거치는 환경 시험의 공개 기준." },
+    { "id": "aero-rca", "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "by": "The Aerospace Corporation · 2014", "kind": "doc", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "lang": "en", "free": true, "level": "실무", "why": "우주 업계용 원인 조사 절차. 업무 '시험 결과로 설계·제조 개선'." },
+    { "id": "nasa-seh", "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "by": "NASA · 2016", "kind": "doc", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "lang": "en", "free": true, "level": "실무", "why": "요구 사항 검증 방법. 우대 '기능 시험 계획'." }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 신분 조건과 학력·경험 줄이 나에게 어떤 뜻인지 판단한다.",
+      "task": "자격 줄을 '신분·학력·경험·근무 조건' 네 칸으로 나눠 내 상황을 적고, 경험 1년을 무엇(인턴·동아리·현업)으로 채울지 적는다.",
+      "resources": ["smc016"]
+    },
+    {
+      "title": "회로와 측정 기초",
+      "time": "3~4주",
+      "goal": "연산 증폭기 피드백·전원 회로를 읽고, 계측기로 무엇을 어떻게 재는지 설명한다.",
+      "task": "정전류 전자 부하 회로(연산 증폭기 + 트랜지스터)를 계산·시뮬레이션하고, 측정할 점과 계측기를 고른 표를 만든다.",
+      "resources": ["aoe", "ni-meas", "keysight-smu"]
+    },
+    {
+      "title": "시험용 기판 만들기",
+      "time": "3~4주",
+      "goal": "작은 시험용 기판을 설계·주문·조립하고 켜서 문제를 고친다.",
+      "task": "KiCad 로 측정점 여러 개를 계측기 하나로 골라 연결하는 릴레이 스위치 기판을 설계해 주문하고, 조립 뒤 켜 본 기록과 고친 것을 남긴다.",
+      "resources": ["kicad", "aoe"]
+    },
+    {
+      "title": "파이썬 시험 자동화",
+      "time": "2~3주",
+      "goal": "계측기 클래스로 감싼 시험 순서를 돌려 판정·기록까지 자동으로 만든다.",
+      "task": "전원·전자 부하·멀티미터를 PyVISA 꼴의 클래스로 감싸고(없으면 가짜 장비 클래스), 부하를 키우며 출력을 재 한계 판정 → CSV 저장까지 한 스크립트로 만든다. 가짜와 진짜 장비를 갈아 끼워도 순서 코드는 그대로 두게 한다.",
+      "resources": ["jump2py", "py-class", "pyvisa"]
+    },
+    {
+      "title": "불확도·신뢰성·환경 시험",
+      "time": "2~3주",
+      "goal": "측정 하나의 불확도 예산을 세우고, 환경 시험이 어떤 고장을 끌어내는지 설명한다.",
+      "task": "4단계 측정의 불확도 예산 표와 보호대역 합격 범위를 만들고, 가상의 열 순환 시험 기록에 고장 하나를 넣어 원인 조사 보고서 한 장을 쓴다.",
+      "resources": ["nist-1297", "nepp-hass", "aero-rca", "nasa-seh"]
+    }
+  ],
+  "pay": {
+    "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 **레드먼드 하드웨어 시험 엔지니어 공고는 연 10만 5천~14만 5천 달러**를 적었다",
+    "rows": [
+      {
+        "label": "같은 회사 Hardware Test Engineer (Starlink) · Level 1",
+        "value": "연 $105,000 ~ $120,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "워싱턴주 레드먼드 근무 기준 기본급. 업무 문장(COTS·PCBA·파이썬)과 계측기 목록이 거의 같다 [5]"
+      },
+      {
+        "label": "같은 회사 Hardware Test Engineer (Starlink) · Level II",
+        "value": "연 $115,000 ~ $145,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 위 등급 [5]"
+      },
+      {
+        "label": "같은 사업 Sourcing Manager, AI Satellite Electronics (Starmind) · Level 3",
+        "value": "연 $120,000 ~ $175,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "스타민드 자리 중 레드먼드 근무 공고라 연봉이 적혔다 — 직무가 달라 참고만 [20]"
+      }
+    ],
+    "how": "텍사스는 공고에 급여를 적을 의무가 없어 이 공고와 같은 배스트롭 스타민드 공고들에는 숫자가 없다 [1][2] {추론}. 워싱턴주는 공고에 급여 범위를 적게 해서 레드먼드 공고에만 숫자가 있다 [21]. 위 값은 근무지가 다른 비슷한 자리의 기본급이라 배스트롭 기본급과 같다고 볼 수 없다 {추론}. 스페이스X 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [5]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상" },
+      { "name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 레드먼드 공고들의 보상·복지 문구를 옮겼다 [5][20] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 배스트롭(Bastrop) 사업장",
+    "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+    "postal": "78602",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽 배스트롭 카운티 — 스타링크 단말 공장이 있는 단지 {추론}",
+    "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [22]. 같은 등록부의 다른 기록에는 우편번호가 다르게 적힌 것도 있어, 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}."
+  }
+}
