@@ -1,0 +1,1012 @@
+{
+ "id": "openai-data-scientist-ads-demand",
+ "company": "OpenAI",
+ "role": "데이터 과학자 — 광고 수요",
+ "team": "Data Science 부서 · 광고(Ads) 쪽 — Ads Sales·Ads Product 리더십과 Marketing Science 를 상대한다",
+ "jobs": [
+  "ats-ashby:OpenAI:1eb32675-b1a0-4c0a-9b57-19ceab07e9e0"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "ChatGPT 광고를 사는 쪽 — **광고주들이 얼마나 쓰고, 계속 남고, 돈값을 하나**(수요 건강) — 를 재는 숫자 체계를 처음부터 짓고, 그 숫자로 영업·제품 리더에게 '무엇을 할지'를 말하는 자리입니다.[1]",
+  "env": "OpenAI 는 2026-02 미국에서 광고 시험을 시작해 2026-05 셀프서비스 광고 관리자(Ads Manager)·클릭당 과금(CPC)을, 2026-10 픽셀·전환 API·외부 측정 협력사·지역 실험을 붙였습니다.[4][5][6] 주 사용자 12억 명 규모의 **아직 1년이 안 된 광고 시장**이라 기준선·벤치마크가 비어 있습니다.[6] 이 공고는 2026-07-30 게시, 기본급 연 $293K~$515K 입니다.[2]",
+  "oneline": "**광고 마켓플레이스의 수요 쪽을 맡는 시니어 분석가**. 모델을 배포하는 자리보다 지표 정의·분해·실험·인과·벤치마크·예측으로 '진짜 변화인가, 착시인가'를 가르는 자리입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Define the North Star metrics, diagnostic framework, and measurement strategy for demand health across the ads system.",
+   "short": "광고 수요가 건강한지를 한 숫자(북극성 지표)와 그 숫자를 쪼개 보는 진단 틀로 정하는 일.",
+   "why": "OpenAI 광고는 2026-02 시험을 시작한 새 시장이라 '잘 되고 있다'를 무엇으로 볼지부터 정해야 합니다.[4] 공고도 이 자리를 수요 건강과 광고주 가치를 이해하는 **측정의 기초를 짓는** 자리로 소개합니다.[1] 같은 시기 광고 쪽 다른 데이터 과학 공고도 북극성 지표를 세우는 일을 첫 줄에 둡니다.[9]",
+   "actually": {
+    "intro": "북극성 지표(North Star metric — 회사가 한 방향을 보게 하는 대표 지표)와 그 밑의 진단 지표를 나무처럼 엮습니다. OpenAI 의 실제 지표 정의는 공개되지 않았고, 아래는 실험 교과서가 권하는 구조입니다.[13] {추론}",
+    "items": [
+     "**대표 지표 고르기** — 예: '돈값을 해서 다음 달에도 광고비를 쓰는 광고주의 광고비'. 광고비만 보면 한두 큰 광고주에 흔들린다.{추론}",
+     "**나무로 쪼개기** — 광고비 = 활성 광고주 수 × 광고주당 광고비, 광고주당 광고비 = 예산 × 예산 소진율. 어느 가지가 움직였는지 바로 보이게.{추론}",
+     "**지켜야 할 선(가드레일 지표)** — 사용자 신뢰·광고 닫기 비율처럼 수요를 늘리려다 깨면 안 되는 숫자. OpenAI 는 시험 중 사용자 신뢰 지표에 영향이 없었고 광고 닫기 비율이 낮다고 밝혔다.[4]",
+     "**측정 전략** — 무엇은 광고 관리자 보고서(노출·클릭·지출·CTR·전환)로, 무엇은 외부 협력사(귀속·증분 실험)로 잴지 정한다.[6][7]",
+     "**좋은 지표의 조건** — 짧은 기간에 움직이고, 장기 가치와 방향이 같고, 조작하기 어려울 것.[13]"
+    ]
+   },
+   "how_far": "대표 지표를 무엇으로 할지는 영업·제품 리더와 함께 정합니다. 데이터 과학자는 **후보 지표를 몇 개 만들어 과거 데이터로 '이 숫자가 오르면 정말 좋은 일이었나'를 검증**하고, 정의서(분자·분모·제외 조건)를 씁니다.{추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7,
+    9,
+    13
+   ],
+   "study": [
+    "kohavi",
+    "oa-new-ways"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build the operating view of demand across spend, active advertisers, retention, budget utilization, delivery, concentration, and mix; identify emerging risks and opportunities.",
+   "short": "광고비·활성 광고주·유지율·예산 소진·노출·쏠림·구성을 한 화면에 모아 매주 위험과 기회를 찾는 일.",
+   "why": "광고 관리자에서 광고주는 예산·입찰·속도(pacing)를 직접 정하고, 시스템이 어느 광고를 언제 낼지 정합니다.[5] 그래서 '돈을 쓰려는 마음(예산)'과 '실제로 쓰인 돈(노출)' 사이가 벌어질 수 있고, 그 틈이 곧 수요 쪽 문제입니다.{추론}",
+   "actually": {
+    "intro": "공고에 적힌 일곱 축을 흔히 이렇게 셉니다. 정의는 일반적인 것이고 OpenAI 내부 정의는 공개되지 않았습니다.{추론}",
+    "items": [
+     "**광고비(spend)** — 기간 내 청구된 금액. OpenAI 보고서의 지출 값은 7~8시간 늦게 반영될 수 있어 '오늘 0원'이 0원이 아니다.[7]",
+     "**활성 광고주** — 그 주에 노출이 1번이라도 난 광고주 수. '가입했다'와 '돈을 썼다'를 가른다.{추론}",
+     "**유지율(retention)** — 첫 집행 달별로 묶은 광고주가 N달 뒤에도 쓰는 비율(코호트).{추론}",
+     "**예산 소진율(budget utilization)** — 실제 지출 ÷ 설정 예산. 낮으면 입찰이 약하거나 노출 자리가 부족하다는 신호.{추론}",
+     "**노출(delivery)** — 원하는 만큼 보였나. 입찰가가 낮으면 노출이 줄 수 있다고 광고 관리자가 안내한다.[7]",
+     "**쏠림(concentration)** — 상위 10곳이 전체 광고비의 몇 %인가. 높으면 한 곳이 빠질 때 크게 흔들린다.{추론}",
+     "**구성(mix)** — 업종·규모·나라·구매 방식(노출당·클릭당)별 비중.[5][7] 업종은 광고 정책이 허용·금지·제한으로 나눠 두어, 정책이 바뀌면 구성도 바뀐다.[12]"
+    ]
+   },
+   "how_far": "대시보드 도구를 만드는 것보다 **숫자 정의를 하나로 맞추고 매주 '무엇이 바뀌었고 왜'를 한 쪽으로 쓰는 것**이 핵심입니다. 같은 부서 다른 공고도 매주 운영 회의용 보고 자동화를 요구합니다.[9]",
+   "refs": [
+    5,
+    7,
+    9,
+    12
+   ],
+   "study": [
+    "oa-help-overview",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose changes in demand through cohort analysis, decomposition, experimentation, and causal methods, translating findings into clear actions for Sales and Product leadership.",
+   "short": "광고비가 왜 바뀌었는지 코호트·분해·실험·인과 방법으로 원인을 찾아 영업·제품에 '할 일'로 바꿔 주는 일.",
+   "why": "'광고비가 5% 올랐다'만으로는 아무도 행동할 수 없습니다. 새 광고주가 늘었는지, 기존 광고주가 줄였는지, 업종 구성이 바뀌었는지를 갈라야 영업은 누구에게 전화할지, 제품은 무엇을 고칠지 압니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**코호트 분석** — 첫 집행 월별로 광고주를 묶어 몇 달째에 줄어드는지 본다. 신규가 늘어 전체가 오르는 동안 기존이 줄고 있을 수 있다.{추론}",
+     "**분해(decomposition)** — 변화량을 '광고주 수 효과 + 광고주당 금액 효과'처럼 더해서 맞아떨어지는 조각으로 나눈다(아래 예).{추론}",
+     "**실험** — 제품 변경은 무작위로 나눠 비교한다. 광고 쪽은 사용자가 아니라 광고주·지역 단위로 나누는 경우가 많다.[13][14]",
+     "**인과 방법** — 실험을 못 할 때 이중차분(전후 × 받은 쪽·안 받은 쪽)·합성 대조군으로 '안 했으면 어땠을까'를 추정한다.[20][21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광고비 변화를 두 조각으로 나누기 (가상 숫자, 직접 돌린 출력)",
+     "body": "광고주는 100명 늘었는데 광고주당 금액이 줄어 전체는 조금만 올랐습니다. '신규 영입은 잘 됐고, 기존 광고주가 덜 쓴다'가 행동으로 이어지는 문장입니다.",
+     "lang": "python",
+     "code": "prev = {\"n\": 1000, \"per\": 2000.0}   # 지난주: 광고주 1,000명 × 평균 $2,000\ncurr = {\"n\": 1100, \"per\": 1900.0}   # 이번주: 1,100명 × $1,900\ns0, s1 = prev[\"n\"]*prev[\"per\"], curr[\"n\"]*curr[\"per\"]\ncount_eff = (curr[\"n\"]-prev[\"n\"]) * prev[\"per\"]\nper_eff   = (curr[\"per\"]-prev[\"per\"]) * curr[\"n\"]\nprint(f\"광고비 {s0:,.0f} -> {s1:,.0f} (변화 {s1-s0:+,.0f})\")\nprint(f\"  광고주 수 효과    {count_eff:+,.0f}\")\nprint(f\"  광고주당 금액 효과 {per_eff:+,.0f}\")\n# 광고비 2,000,000 -> 2,090,000 (변화 +90,000)\n#   광고주 수 효과    +200,000\n#   광고주당 금액 효과 -110,000"
+    }
+   ],
+   "how_far": "방법을 다 아는 것보다 **질문마다 맞는 도구를 고르고, 결론을 '누가 무엇을 하라'는 한 문장으로 끝내는 것**이 이 줄의 뒷부분입니다.[1] 인과 방법은 이름과 가정(무엇이 깨지면 틀리나)을 설명할 수 있으면 출발선입니다.{추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    20,
+    21
+   ],
+   "study": [
+    "facure-free",
+    "kohavi"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the end-to-end view of advertiser outcomes—including delivery, ROAS, conversion performance, retention, and budget efficiency—for individual advertisers and key cohorts.",
+   "short": "광고주 한 곳 한 곳과 주요 묶음이 '낸 돈만큼 얻었나'를 노출부터 전환·재구매까지 끝까지 보는 일.",
+   "why": "광고주는 돈값을 해야 남습니다. OpenAI 도 처음엔 노출당(CPM)만 팔다가 '광고 뒤 행동에 맞춰 쓰게' 클릭당(CPC)을 붙였고, 노출이 아니라 **실제 결과에 책임지는 최적화**를 목표로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**ROAS**(광고비 대비 매출) = 광고로 생긴 전환 매출 ÷ 광고비. 4.0 이면 1달러로 4달러를 벌었다는 뜻.[16]",
+     "**전환 성과** — 구매·가입·리드 같은 행동이 클릭 뒤 정해진 기간(귀속 창) 안에 일어나고 그 클릭과 이어질 때 전환으로 센다.[8]",
+     "**전환 데이터의 구멍** — 클릭 표시(oppref)가 리다이렉트에서 사라지면 못 잇는다. 그래서 픽셀과 서버 전송(전환 API)을 같이 쓰고 같은 이벤트 번호로 중복을 지운다. 못 이은 전환 일부는 모델로 추정해 더한다.[8]",
+     "**예산 효율** — 같은 돈으로 더 많은 전환. 클릭당 입찰은 처음 $3~$5 를 권하고, 입찰이 약하면 노출이 줄 수 있다.[7]",
+     "**왜 숫자가 다른가** — 광고 관리자·광고주 분석 도구·다른 광고 플랫폼은 귀속 방식·기간이 달라 합계가 다르게 나온다.[8]"
+    ]
+   },
+   "how_far": "광고주의 매출 장부를 보는 것이 아니라 **광고주가 보내 준 전환 신호와 우리 쪽 노출·클릭을 이어 본 값**입니다. 데이터 과학자는 '측정이 덜 붙어서 낮아 보이는 것'과 '정말 성과가 낮은 것'을 갈라 말할 수 있어야 합니다.[8] {추론}",
+   "refs": [
+    5,
+    7,
+    8,
+    16
+   ],
+   "study": [
+    "oa-help-conv",
+    "oa-help-overview"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish actionable benchmarks by objective, vertical, advertiser size, geography, maturity, and product adoption, with statistically sound peer comparisons.",
+   "short": "'비슷한 광고주 평균은 이 정도'를 목표·업종·규모·나라·경력·기능 사용별로 통계적으로 믿을 만하게 만드는 일.",
+   "why": "새 광고주는 '이 숫자가 좋은 건가?'를 비교할 기준이 없습니다. 영업이 '같은 업종의 다른 곳은 ROAS 4 쯤 나온다'고 말하려면 같은 조건끼리 묶은 기준이 필요합니다.[1] 광고는 2026-08 한국·일본·영국 등으로 넓어져 나라마다 기준이 따로 있어야 합니다.[4]",
+   "actually": {
+    "items": [
+     "**같은 것끼리** — 노출 목적(Views)과 클릭 목적(Clicks)·전환 목적은 성과가 다르게 나오니 섞지 않는다.[7]",
+     "**작은 표본 다루기** — 클릭 20번에 전환 3건(15%)은 우연일 수 있다. 업종 평균 쪽으로 당겨(경험적 베이즈 축소) 비교한다(아래 예).{추론}",
+     "**범위로 보이기** — 평균 하나 대신 중앙값과 25~75% 구간, 신뢰구간을 같이 낸다.{추론}",
+     "**칸이 너무 잘게 쪼개지면** — 업종 × 규모 × 나라를 다 곱하면 칸마다 몇 곳 안 남는다. 최소 광고주 수를 정하고 못 넘으면 위 단계로 합친다.{추론}",
+     "**가려야 할 것** — 대화는 광고주에게 비공개이고 광고주는 집계만 받는다는 원칙이라, 벤치마크도 다른 광고주가 드러나지 않게 묶어야 한다.[3][4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "작은 광고주의 전환율을 업종 평균 쪽으로 당기기 (가상 숫자, 직접 돌린 출력)",
+     "body": "클릭이 많은 A 는 거의 그대로, 클릭이 적은 B·C 는 업종 평균 4% 쪽으로 크게 당겨집니다. 'B 가 업계 최고'라는 잘못된 말을 막습니다.",
+     "lang": "python",
+     "code": "prior_rate, prior_n = 0.04, 200   # 업종 평균 4%, 클릭 200개만큼의 무게\nads = {\"A(큰 곳)\": (120, 3000), \"B(작은 곳)\": (3, 20), \"C(작은 곳)\": (0, 15)}\nfor name, (conv, clicks) in ads.items():\n    raw = conv / clicks\n    shrunk = (conv + prior_rate*prior_n) / (clicks + prior_n)\n    print(f\"{name}: 그대로 {raw:.1%} -> 당긴 값 {shrunk:.1%} (클릭 {clicks})\")\n# A(큰 곳): 그대로 4.0% -> 당긴 값 4.0% (클릭 3000)\n# B(작은 곳): 그대로 15.0% -> 당긴 값 5.0% (클릭 20)\n# C(작은 곳): 그대로 0.0% -> 당긴 값 3.7% (클릭 15)"
+    }
+   ],
+   "how_far": "'statistically sound'는 **표본이 작으면 넓게, 크면 좁게 말하는 것**입니다. 축소의 무게(위 예의 200)를 데이터로 정하는 법까지 설명할 수 있으면 충분합니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    7
+   ],
+   "study": [
+    "kohavi",
+    "sm-confint"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop early-warning signals and opportunity scoring that help sales teams surface under-delivery, performance risk, and advertiser growth potential.",
+   "short": "'이 광고주는 곧 떠날 것 같다·더 쓸 여력이 있다'를 미리 알려 주는 신호와 점수를 만들어 영업에 주는 일.",
+   "why": "영업은 모든 광고주를 매일 볼 수 없습니다. 같은 광고 조직의 중견 광고주 담당 공고는 **고객 분류·계정 우선순위·다음 행동 추천**으로 영업이 매출 가능성이 큰 곳에 집중하게 하라고 적었습니다.[11]",
+   "actually": {
+    "items": [
+     "**덜 나가는 광고(under-delivery)** — 예산 대비 지출이 며칠째 낮다 → 입찰이 약하거나 소재가 거절됐을 수 있다.[7] {추론}",
+     "**성과 위험** — 전환율·ROAS 가 그 광고주의 평소 범위 밖으로 떨어졌다. 요일·계절을 빼고 본다(STL 같은 분해).[19] {추론}",
+     "**성장 가능성** — 소진율 100%에 성과가 좋다 → 예산을 올릴 여지. 같은 부서 공고는 이를 '성향(propensity)·생애 가치(LTV) 모델'로 부른다.[9]",
+     "**점수는 순서로** — 영업에 0.73 같은 확률보다 '이번 주 먼저 연락할 20곳'과 그 이유 한 줄을 준다.[11] {추론}"
+    ]
+   },
+   "how_far": "운영 시스템으로 올리는 것은 제품·엔지니어링 몫이라고 같은 조직 공고가 선을 긋습니다.[11] 이 자리는 **신호를 정의하고 과거에 실제로 맞았는지(정밀도·재현율) 확인해 영업이 믿고 쓰게** 하는 데까지입니다.{추론}",
+   "refs": [
+    7,
+    9,
+    11,
+    19
+   ],
+   "study": [
+    "stl",
+    "fpp3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set standards for metric definitions, data quality, and interpretation so leaders can separate real marketplace changes from seasonality, selection effects, and measurement artifacts.",
+   "short": "숫자가 움직였을 때 진짜 시장 변화인지, 계절·선택 편향·측정 착시인지 가를 수 있게 정의와 해석 규칙을 세우는 일.",
+   "why": "광고 시장은 연말에 몰리고, 측정 도구가 바뀌면 숫자가 저절로 바뀝니다. OpenAI 는 2026 년에 픽셀·전환 API·모델 추정 전환을 차례로 붙였는데, 측정이 붙는 만큼 '전환'은 시장과 상관없이 늘어납니다.[5][8]",
+   "actually": {
+    "items": [
+     "**계절성** — 블랙프라이데이 주의 상승은 해마다 온다. 작년 같은 주와 비교하거나 계절 성분을 빼고 본다.[19]",
+     "**선택 효과** — '전환 API 를 붙인 광고주가 ROAS 가 높다'는 원래 잘하는 광고주가 붙였기 때문일 수 있다.[20] {추론}",
+     "**측정 착시** — 모델 추정 전환이 켜진 날 전환이 뛰는 것, 지출 반영이 7~8시간 늦어 오늘 숫자가 낮은 것.[7][8]",
+     "**구성 착시(심슨의 역설)** — 업종마다는 다 올랐는데 전체 평균은 내린다(아래 예).[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "업종 구성이 바뀌면 전체 ROAS 가 거꾸로 움직인다 (가상 숫자, 직접 돌린 출력)",
+     "body": "여행·소프트웨어 모두 ROAS 가 올랐지만 ROAS 가 낮은 소프트웨어 광고비 비중이 커져 전체는 4.50 → 3.61 로 내렸습니다.[17]",
+     "lang": "python",
+     "code": "months = {\n  \"지난달\": {\"여행\": (100_000, 500_000), \"소프트웨어\": (20_000, 40_000)},\n  \"이번달\": {\"여행\": (60_000, 330_000),  \"소프트웨어\": (80_000, 176_000)},\n}  # 업종: (광고비, 전환 매출)\nfor w, rows in months.items():\n    spend = sum(s for s, _ in rows.values()); rev = sum(r for _, r in rows.values())\n    per = \", \".join(f\"{k} {r/s:.2f}\" for k, (s, r) in rows.items())\n    print(f\"{w}: 전체 ROAS {rev/spend:.2f} | {per}\")\n# 지난달: 전체 ROAS 4.50 | 여행 5.00, 소프트웨어 2.00\n# 이번달: 전체 ROAS 3.61 | 여행 5.50, 소프트웨어 2.20"
+    }
+   ],
+   "how_far": "규칙 문서(지표 정의서·데이터 품질 검사·'이럴 땐 이렇게 읽는다')를 쓰고 다른 팀이 따르게 하는 것까지입니다. 데이터 파이프라인 자체는 데이터 엔지니어와 나눕니다.{추론}",
+   "refs": [
+    5,
+    7,
+    8,
+    17,
+    19,
+    20
+   ],
+   "study": [
+    "kohavi",
+    "stl"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Marketing Science, Sales, and Product to translate analysis into credible advertiser-facing insights, benchmarks, and best practices.",
+   "short": "분석 결과를 광고주에게 보여 줄 수 있는 믿을 만한 인사이트·기준·잘 쓰는 법으로 바꾸는 일.",
+   "why": "Marketing Science 는 광고주가 광고 성과를 '증명하고 개선하게' 돕는 팀이라고 같은 조직 공고가 설명합니다.[10] OpenAI 는 외부 협력사가 재 준 사례(어느 광고주의 CPA 가 검색 광고보다 15.3% 낮았다 등)를 공식 글에 실었습니다.[6] 광고주 앞에 나가는 숫자라 **틀리면 신뢰를 잃습니다**.{추론}",
+   "actually": {
+    "items": [
+     "**'귀속 결과'와 '인과 효과'를 가른다** — 같은 조직 공고가 측정 품질의 기준으로 이 둘을 구분하고 불확실성을 분명히 말하라고 적었다.[10]",
+     "**사례 연구** — 어떤 측정 방법(귀속·증분 실험·혼합 모델)으로 잰 숫자인지 같이 적는다. OpenAI 글도 협력사·방법을 숫자마다 붙였다.[6]",
+     "**잘 쓰는 법(best practices)** — 예: 제목 16~24자, 전환 신호를 픽셀과 API 로 같이 보내기 — 광고 관리자 도움말에 이미 있는 권고를 데이터로 뒷받침한다.[7][8]"
+    ]
+   },
+   "how_far": "광고주 앞에서 발표하는 것은 Marketing Science·영업이 주로 하고, 이 자리는 **그 숫자가 맞는지·어디까지 말해도 되는지를 보증**하는 쪽입니다.[10] {추론}",
+   "refs": [
+    6,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "oa-measure",
+    "facure-free"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design measurement plans and experiments that quantify how best-practice and product adoption affect delivery, ROAS, retention, and long-term advertiser value.",
+   "short": "'이 기능을 쓰면 정말 성과가 오르나'를 실험으로 재는 계획을 짜는 일.",
+   "why": "'전환 API 를 쓰는 광고주가 성과가 좋다'는 상관일 뿐입니다. OpenAI 는 증분(광고가 없었으면 안 일어났을 전환) 측정이 아직 초기라고 밝히고 지역 단위 실험을 협력사와 시험하고 있습니다.[6]",
+   "actually": {
+    "items": [
+     "**무작위 권유 실험** — 광고주 절반에게만 기능 사용을 권하고(권유를 무작위로), 두 무리의 성과 차이를 잰다. 실제 사용은 강제할 수 없으니 '권유의 효과'부터 잰다.[13] {추론}",
+     "**지역 실험(geo experiment)** — 지역을 나눠 광고를 켜고 끄고 그 지역 매출 차이로 효과를 잰다. 구글 연구진이 2011 년에 정리한 방법이다.[14]",
+     "**합성 대조군** — 실험이 어려우면 비슷하게 움직이던 지역을 섞어 '안 했으면'을 만든다(Meta 의 공개 도구 GeoLift).[21]",
+     "**검정력 계산** — 효과가 작으면 광고주·지역이 많이 필요하다. 시작 전에 몇 곳·몇 주가 필요한지 계산한다.[10][13]",
+     "**장기 가치** — 몇 주짜리 실험이 놓치는 유지율·생애 가치는 오래 따라가는 무리(holdout)로 본다.[13]"
+    ]
+   },
+   "how_far": "실험 설계·분석은 이 자리의 몫, 실험 기능 개발은 엔지니어 몫입니다. **가정(무작위가 잘 됐나·서로 영향을 주지 않나)을 먼저 확인하는 습관**이 최소선입니다.[13] {추론}",
+   "refs": [
+    6,
+    10,
+    13,
+    14,
+    21
+   ],
+   "study": [
+    "kohavi",
+    "google-geo",
+    "geolift"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a systematic feedback loop that converts advertiser input into quantified themes and prioritized product opportunities, then measures whether shipped changes improve outcomes.",
+   "short": "광고주 불만·요청을 주제별로 세고 우선순위를 매겨 제품에 넘기고, 고친 뒤 정말 나아졌는지 재는 일.",
+   "why": "광고주 의견은 영업 메모·지원 문의·회의록에 흩어져 있습니다. 같은 광고 조직 공고는 반복되는 광고주 문제를 도구와 자동화로 바꾸라고 적었고[11], Marketing Science 공고는 반복되는 요구를 제품·엔지니어링의 분명한 요건으로 바꾸라고 적었습니다.[10]",
+   "flows": [
+    {
+     "caption": "피드백 고리 {추론}",
+     "steps": [
+      "모으기 · 영업 메모·문의·회의록",
+      "주제로 묶기 · 사람이 정한 분류 + LLM 분류",
+      "세기 · 주제별 광고주 수·광고비 비중",
+      "우선순위 · 영향 광고비 × 해결 가능성",
+      "출시 뒤 재기 · 그 주제 광고주의 성과 변화"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "items": [
+     "**광고비로 무게 달기** — 불만 건수보다 '그 불만을 낸 광고주들이 쓰는 돈'이 우선순위를 더 잘 말한다.{추론}",
+     "**출시 전후 비교의 함정** — 고친 뒤 성과가 올라도 계절 때문일 수 있다. 그 주제를 겪지 않은 광고주를 대조군으로 쓴다.[20] {추론}"
+    ]
+   },
+   "how_far": "고칠지는 제품이 정합니다. 이 자리는 **'얼마나 많은 광고비가 이 문제에 걸려 있나'와 '고친 뒤 실제로 나아졌나' 두 숫자**를 책임집니다.{추론}",
+   "refs": [
+    10,
+    11,
+    20
+   ],
+   "study": [
+    "facure-free"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Ads Sales leadership to segment demand, size opportunities, forecast outcomes, and inform demand strategies, sales plays, and investments.",
+   "short": "광고주를 무리로 나누고, 무리마다 시장 크기와 앞으로의 매출을 예측해 영업 전략과 투자를 돕는 일.",
+   "why": "OpenAI 는 2026-11 무렵 대형·중견(Scaled)·업종별(여행·금융·리테일·기술) 영업 자리를 대거 열었습니다.[2] 누구를 어떤 방식으로 맡길지 정하려면 무리별 크기와 전망이 필요합니다.{추론}",
+   "actually": {
+    "items": [
+     "**분류(segmentation)** — 규모(광고비)·업종·성장 단계·기능 사용으로 나누고, 영업 방식(직접 담당·대행사·셀프서비스)과 맞춘다.[5] {추론}",
+     "**기회 크기** — 그 무리의 광고주가 다른 플랫폼에 쓰는 돈 × 우리가 가져올 수 있는 비율. 외부 자료와 가정이 섞이니 범위로 낸다.{추론}",
+     "**예측** — 분기·연 목표 대비 광고비 전망. 같은 부서 공고는 지역 확대·채널 추가 같은 지렛대를 시뮬레이션하라고 적었다.[9] 시계열 예측의 기본은 추세·계절·불확실성 구간이다.[18]",
+     "**영업 전략(sales play)** — '전환 API 를 안 붙인 대형 리테일 광고주에게 연동 지원' 같은 구체 행동과 기대 효과.{추론}"
+    ]
+   },
+   "how_far": "예측은 **점 하나가 아니라 구간으로, 가정을 바꾸면 어떻게 바뀌는지와 함께** 냅니다. 새 시장이라 과거가 짧아 가정이 큰 몫을 차지합니다.[18] {추론}",
+   "refs": [
+    2,
+    5,
+    9,
+    18
+   ],
+   "study": [
+    "fpp3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Ads Product leadership to estimate advertiser value, prioritize the roadmap, and measure the business impact of product launches.",
+   "short": "광고주 한 곳의 가치를 추정해 제품 로드맵 순서를 돕고, 새 기능 출시가 매출에 준 영향을 재는 일.",
+   "why": "OpenAI 광고 제품은 1년 사이 클릭당 입찰·전환 목적 캠페인·이미지 광고·상품 피드 광고·제외 문구를 차례로 냈습니다.[5][6][7] 어느 것을 먼저 할지, 낸 것이 효과가 있었는지를 숫자로 답해야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**광고주 가치** — 앞으로 몇 달 동안 쓸 광고비의 기대값(생애 가치). 유지율과 광고주당 금액 추세로 추정한다.[9] {추론}",
+     "**로드맵 우선순위** — 기능별로 '도움받을 광고주의 광고비 × 예상 개선 폭'을 비교한다.{추론}",
+     "**출시 영향** — 경매 쪽 변경은 광고주끼리 서로 영향을 주어(같은 자리를 놓고 경쟁) 단순 A/B 가 흔들린다. 시장 전체를 나누거나 시간대를 번갈아 켠다.[13][15] {추론}"
+    ]
+   },
+   "how_far": "로드맵을 정하는 건 제품 리더, 이 자리는 **근거 숫자와 그 숫자의 불확실성**을 냅니다.{추론}",
+   "refs": [
+    5,
+    6,
+    7,
+    9,
+    13,
+    15
+   ],
+   "study": [
+    "kohavi",
+    "gsp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of experience in data science or analytics within an ads platform, marketplace, or performance-oriented B2B business.",
+   "short": "광고 플랫폼·마켓플레이스·성과형 B2B 에서 데이터 과학·분석 7년 이상 — 같은 부서 공고보다 높은 문턱.",
+   "why": "기초를 처음부터 지을 사람이라 길잡이 없이 일해 본 경험을 봅니다.[1] 같은 날 올라온 같은 광고 쪽 데이터 과학 공고(SMB 광고 성장)는 5년 이상이었고 급여 범위는 같았습니다.[2][9]",
+   "how_far": "'광고 플랫폼'이 아니어도 **양쪽 시장(파는 쪽·사는 쪽)이 있는 마켓플레이스**나 성과로 돈을 받는 B2B 면 인정 범위입니다. 한국이라면 검색·커머스 광고, 배달·숙박 플랫폼의 판매자 쪽 분석이 가까운 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated business impact through advertiser demand growth, improved delivery or ROAS, stronger retention, or decisions that changed product and sales strategy.",
+   "short": "분석으로 광고주 수요·성과·유지율이 실제로 좋아졌거나 전략이 바뀐 사례를 숫자로 말할 수 있어야 한다.",
+   "why": "이 자리의 일은 '찾아낸 것'이 아니라 '바뀐 것'으로 평가됩니다 — 공고가 분석을 행동으로 바꾸라는 말을 업무 곳곳에 넣었습니다.[1] 같은 조직 공고도 성공을 '광고주가 내 추천대로 움직여 성과가 좋아진 것'으로 정의합니다.[11]",
+   "how_far": "이력서·면접에서 **'무엇을 분석했다 → 누가 무엇을 바꿨다 → 숫자가 얼마나 바뀌었다(어떻게 쟀나)'** 세 칸이 다 차 있어야 합니다. 마지막 칸을 실험이나 대조군으로 쟀다면 더 강합니다.[11] {추론}",
+   "refs": [
+    1,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong SQL and Python or R, with depth in measurement, experimentation, causal inference, segmentation, benchmarking, and forecasting.",
+   "short": "SQL 과 Python/R 은 기본기, 깊이는 측정·실험·인과추론·분류·벤치마크·예측에서 본다.",
+   "why": "업무 줄의 방법이 그대로 요건이 됐습니다. 같은 Data Science 부서 공고들도 모두 SQL 과 Python 또는 R 을 요구합니다.[9][10][11]",
+   "level": {
+    "basic": "JOIN · GROUP BY · 윈도우 함수 · 날짜별 집계 / pandas 로 표 다루기",
+    "work": "코호트 표(첫 집행 월 × 경과 월) · 분해 · A/B 검정과 신뢰구간 · 회귀",
+    "team": "광고주·지역 단위 실험 설계와 검정력 · 이중차분·합성 대조군 · 축소 추정 벤치마크 · 구간 예측"
+   },
+   "actually": {
+    "items": [
+     "**측정** — 귀속 창·중복 제거·모델 추정 전환이 숫자를 어떻게 바꾸는지 안다.[8]",
+     "**실험·인과** — 무작위 실험, 그게 안 될 때의 지역 실험·합성 대조군.[13][14][21]",
+     "**분류·벤치마크** — 군집보다 업무 규칙(규모·업종)으로 나누고, 칸마다 표본을 지킨다.{추론}",
+     "**예측** — 추세·계절·불확실성 구간.[18]"
+    ]
+   },
+   "refs": [
+    8,
+    9,
+    10,
+    11,
+    13,
+    14,
+    18,
+    21
+   ],
+   "study": [
+    "kohavi",
+    "facure-free",
+    "fpp3",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exceptional cross-functional communication and influence with both sales and product leaders, plus a hands-on approach to ambiguous, 0-to-1 problems.",
+   "short": "영업·제품 리더 둘 다를 설득하고, 정해진 게 없는 처음부터의 문제에 직접 손을 대는 사람.",
+   "why": "이 자리는 영업 리더십과 제품 리더십 양쪽에 붙어 있습니다.[1] 영업은 '이번 분기 누구를 공략하나', 제품은 '무엇을 먼저 만드나'를 묻습니다 — 같은 숫자를 두 언어로 말해야 합니다.{추론} 광고 사업이 1년이 안 돼 정해진 지표·도구가 없습니다.[4]",
+   "how_far": "'hands-on'은 리더에게 일을 나눠 주는 자리가 아니라 **SQL 을 직접 짜고 첫 대시보드를 직접 만드는** 자리라는 뜻입니다.[1] {추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience at a high-performing ads business where data scientists work broadly across Sales, Marketing Science, and Product rather than in a narrow silo.",
+   "short": "데이터 과학자가 영업·마케팅 과학·제품을 두루 상대하는 큰 광고 회사에서 일해 본 경험.",
+   "why": "OpenAI 광고 조직은 영업(Ads Solutions)·Marketing Science·제품(Applied AI)·마케팅이 따로 있고 이 자리는 그 사이에 있습니다.[1][2] 같은 부서 다른 공고는 Meta·Google·LinkedIn 같은 큰 광고 플랫폼 경험을 우대한다고 이름까지 적었습니다.[9]",
+   "refs": [
+    1,
+    2,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on familiarity with ad delivery, auctions, measurement, attribution, conversion signals, and the advertiser lifecycle.",
+   "short": "광고가 어떻게 골라져 나가고(경매) 성과가 어떻게 이어지는지(귀속·전환 신호)를 손으로 다뤄 본 경험.",
+   "why": "수요 숫자는 경매와 측정의 결과물이라 그 구조를 모르면 숫자를 잘못 읽습니다. OpenAI 는 적격 광고 중에서 **관련도를 반영한 2위 가격 경매**로 고른다고 도움말에 밝혔습니다.[7]",
+   "actually": {
+    "items": [
+     "**노출(delivery)** — 대화의 맥락·의도, 광고 제목·문구·랜딩 페이지, 광고주가 준 맥락 힌트로 관련도와 기대 성과를 보고 고른다. 힌트는 정확히 일치하는 키워드가 아니다.[7]",
+     "**경매** — 2위 가격 경매는 이긴 쪽이 자기 입찰이 아니라 바로 아래 경쟁자를 이길 만큼만 낸다. 검색 광고의 일반화 2위 가격 경매를 분석한 고전 논문이 있다.[15]",
+     "**과금** — 노출당·유효 클릭당. 전환 목적이어도 클릭당이면 전환이 아니라 클릭에 돈을 낸다.[7]",
+     "**귀속·전환 신호** — 클릭 표시(oppref)·픽셀·전환 API·해시한 연락처로 잇기·모델 추정.[8]",
+     "**광고주 생애 주기** — 가입 → 첫 집행 → 측정 연결 → 최적화 → 확대 또는 이탈.{추론}"
+    ]
+   },
+   "refs": [
+    7,
+    8,
+    15
+   ],
+   "study": [
+    "oa-help-overview",
+    "oa-help-conv",
+    "gsp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience turning customer feedback into product priorities and evidence-backed best practices that improve advertiser outcomes.",
+   "short": "고객 의견을 제품 우선순위와 근거 있는 '잘 쓰는 법'으로 바꿔 광고주 성과를 올려 본 경험.",
+   "why": "업무의 피드백 고리 줄과 같은 내용입니다.[1] 같은 조직 공고는 '반복되는 수작업을 도구로 바꾸고, 사람들이 쓰는 걸 보고, 피드백이 가정을 뒤집을 때 고친' 경험을 원한다고 적었습니다.[11]",
+   "how_far": "면접에서는 **'의견 몇 건 → 숫자로 확인 → 제품 변경 → 효과 측정'** 한 사례를 끝까지 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    11
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "숫자가 바뀌면 '왜'를 끝까지 파는 사람",
+   "영업과 제품 양쪽 사람과 이야기하는 게 즐거운 사람[1]",
+   "정해진 게 없는 새 시장에서 첫 기준을 세우고 싶은 사람[4]",
+   "실험과 인과추론을 실제 돈 문제에 써 보고 싶은 사람[6]"
+  ],
+  "hard": [
+   "경력 7년 이상, 광고·마켓플레이스 경험이 첫 요건이다[1]",
+   "모델을 만드는 자리보다 정의·설득·문서가 많다[1]",
+   "광고주 대화는 광고주에게 비공개라, 대화 내용 대신 집계 신호로 일해야 한다[4]",
+   "근무지 샌프란시스코, 미국 기준 급여[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이번 주 광고비가 8% 올랐습니다. 무엇부터 쪼개 보겠어요?",
+   "a": "공고 첫 묶음 — 분해·코호트·진단 틀.[1]"
+  },
+  {
+   "q": "업종마다 ROAS 는 다 올랐는데 전체는 떨어졌어요. 어떻게 설명하나요?",
+   "a": "구성 착시(심슨의 역설)와 측정 착시를 가르는 표준 세우기.[17]"
+  },
+  {
+   "q": "클릭 20번에 전환 3번인 광고주를 업종 벤치마크와 어떻게 비교하나요?",
+   "a": "작은 표본·축소 추정·'통계적으로 믿을 만한 비교'.[1]"
+  },
+  {
+   "q": "전환 API 를 붙인 광고주의 성과가 더 좋습니다. 붙이라고 권해도 될까요?",
+   "a": "선택 효과와 무작위 권유 실험.[13][20]"
+  },
+  {
+   "q": "광고주 단위로 실험을 못 하면 광고 효과를 어떻게 재나요?",
+   "a": "OpenAI 가 협력사와 시험 중인 지역 실험.[6][14]"
+  },
+  {
+   "q": "2위 가격 경매에서 입찰 규칙을 바꾸면 왜 단순 A/B 가 흔들리나요?",
+   "a": "광고주끼리 같은 자리를 놓고 경쟁하는 구조.[7][15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Data Scientist, Ads Demand",
+   "url": "https://jobs.ashbyhq.com/openai/1eb32675-b1a0-4c0a-9b57-19ceab07e9e0",
+   "kind": "posting",
+   "date": "2026-07",
+   "note": "역할 소개·업무 네 묶음·요건·우대"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-11",
+   "note": "기본급 $293K~$515K·주식 제공·부서 Data Science·게시일 2026-07-30, 광고 영업·마케팅 공고 목록"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT",
+   "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+   "kind": "company",
+   "date": "2026-01-16",
+   "note": "광고 원칙 — 답변 독립·대화 비공개·선택권·장기 가치"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Testing ads in ChatGPT",
+   "url": "https://openai.com/index/testing-ads-in-chatgpt/",
+   "kind": "company",
+   "date": "2026-02-09 (2026-08-11 갱신)",
+   "note": "미국 시험 시작, 신뢰 지표 영향 없음·낮은 닫기 비율, 한국·일본·영국 등 확대, 광고주는 집계만 받음"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · New ways to buy ChatGPT ads",
+   "url": "https://openai.com/index/new-ways-to-buy-chatgpt-ads/",
+   "kind": "company",
+   "date": "2026-05-05",
+   "note": "셀프서비스 광고 관리자(예산·입찰·속도), 대행사·기술 협력사, CPM 에서 CPC 로, 픽셀·전환 API"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI Ads Blog · More ways to measure ChatGPT Ads",
+   "url": "https://openai.com/ads/blog/more-ways-to-measure/",
+   "kind": "company",
+   "date": "2026-10-05",
+   "note": "주 12억 명, 귀속 협력사, 증분 측정은 초기 — 지역 실험 시험, 협력사별 초기 결과 숫자"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Help Center · ChatGPT Ads overview for advertisers",
+   "url": "https://help.openai.com/en/articles/20001207",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "노출 결정 신호·맥락 힌트·과금(노출·유효 클릭)·입찰 방식·CPC $3~$5 권고·보고서 지표·지출 반영 지연·관련도 반영 2위 가격 경매"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI Help Center · Measuring conversions for ChatGPT Ads",
+   "url": "https://help.openai.com/en/articles/20001409-measuring-conversions-for-chatgpt-ads",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "전환 인정 조건·oppref·픽셀+전환 API 중복 제거·자동 고급 매칭(SHA-256)·모델 추정 전환·숫자가 다른 이유"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI 채용 · Data Scientist, SMB Ads Growth",
+   "url": "https://jobs.ashbyhq.com/openai/f5dfd3aa-3bf6-49e2-b780-0da281a21533",
+   "kind": "posting",
+   "date": "2026-07",
+   "note": "같은 날 게시된 광고 쪽 데이터 과학 공고 — 북극성 지표·성향/LTV 모델·귀속·증분·예측, 5년+, 큰 광고 플랫폼 우대"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI 채용 · Marketing Science Lead, APAC",
+   "url": "https://jobs.ashbyhq.com/openai/fab4e858-fe9b-4f84-bf33-e41f1455bdb9",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "Ads Marketing Science 팀 소개 — 귀속·증분·브랜드 리프트·MMM, 검정력, 귀속 결과와 인과 효과 구분"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI 채용 · Head of Commercial Intelligence, Scaled - Ads Solutions",
+   "url": "https://jobs.ashbyhq.com/openai/9276dc8b-8c26-4d06-83ec-5804252d193c",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "중견 광고주 조직 — 고객 분류·계정 우선순위·다음 행동 추천, 대조군으로 증분 매출, 운영 시스템은 제품·엔지니어링 몫"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · Ad Policies",
+   "url": "https://openai.com/policies/ad-policies/",
+   "kind": "company",
+   "date": "2026-12",
+   "note": "광고 정책 — 노출 자리·업종 제한·검토"
+  },
+  {
+   "n": 13,
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "Ron Kohavi · Diane Tang · Ya Xu, Cambridge University Press — 지표 고르기·가드레일·검정력·장기 효과·마켓플레이스 간섭"
+  },
+  {
+   "n": 14,
+   "title": "Google Research · Measuring Ad Effectiveness Using Geo Experiments",
+   "url": "https://research.google/pubs/measuring-ad-effectiveness-using-geo-experiments/",
+   "kind": "reference",
+   "date": "2011",
+   "note": "다른 회사의 공개 연구 — 지역 단위로 광고를 켜고 꺼 효과를 재는 방법"
+  },
+  {
+   "n": 15,
+   "title": "Internet Advertising and the Generalized Second-Price Auction (American Economic Review)",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "kind": "reference",
+   "date": "2007",
+   "note": "Edelman · Ostrovsky · Schwarz — 검색 광고 2위 가격 경매의 구조"
+  },
+  {
+   "n": 16,
+   "title": "Google Ads Help · About Target ROAS bidding",
+   "url": "https://support.google.com/google-ads/answer/6268637",
+   "kind": "reference",
+   "note": "다른 회사의 공개 문서 — ROAS 정의(전환 가치 ÷ 광고비)"
+  },
+  {
+   "n": 17,
+   "title": "Wikipedia · Simpson's paradox",
+   "url": "https://en.wikipedia.org/wiki/Simpson%27s_paradox",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Forecasting: Principles and Practice (3판, 무료 온라인)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "Rob J Hyndman · George Athanasopoulos, OTexts"
+  },
+  {
+   "n": 19,
+   "title": "statsmodels · STL (계절·추세 분해)",
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Causal Inference for the Brave and True",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "kind": "reference",
+   "note": "Matheus Facure, 무료 온라인 — 선택 편향·이중차분·합성 대조군"
+  },
+  {
+   "n": 21,
+   "title": "Meta · GeoLift (오픈소스)",
+   "url": "https://github.com/facebookincubator/GeoLift",
+   "kind": "reference",
+   "note": "다른 회사의 공개 도구 — 합성 대조군으로 지역 실험 설계·분석, 검정력 계산"
+  },
+  {
+   "n": 22,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 23,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 24,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  }
+ ],
+ "caveat": "광고 수요 팀 안의 지표 정의·대시보드·모델은 공개되지 않았습니다. 회사 근거는 이 공고, OpenAI 의 광고 원칙·광고 시험·구매 방식·측정 글, 광고 도움말(경매·과금·전환 측정), 같은 광고 조직의 다른 공고 세 건(급여는 채용 게시판 API)입니다. 분해·벤치마크·실험·예측의 '보통 이런 것'은 실험 교과서·구글 지역 실험 연구·Meta GeoLift·예측 교과서로 보였고 그 사실을 문장마다 밝혔습니다. 이 직무에 맞는 OpenAI 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-11 기준.",
+ "resources": [
+  {
+   "id": "oa-new-ways",
+   "title": "New ways to buy ChatGPT ads",
+   "by": "OpenAI · 2026-05",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/new-ways-to-buy-chatgpt-ads/",
+   "why": "광고를 어떻게 사고(대행사·셀프서비스), 무엇에 돈을 내나(노출·클릭) — 수요 지표의 바탕이 되는 판매 구조."
+  },
+  {
+   "id": "oa-measure",
+   "title": "More ways to measure ChatGPT Ads",
+   "by": "OpenAI Ads Blog · 2026-10",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/ads/blog/more-ways-to-measure/",
+   "why": "OpenAI 가 생각하는 측정의 갈래(귀속·증분·브랜드)와 협력사, 광고주 앞에 내놓은 숫자의 모양."
+  },
+  {
+   "id": "oa-help-overview",
+   "title": "ChatGPT Ads overview for advertisers",
+   "by": "OpenAI Help Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://help.openai.com/en/articles/20001207",
+   "why": "노출 결정·경매·과금·입찰·보고서 지표 — 우대사항의 '노출·경매'와 업무의 운영 지표를 읽는 사전."
+  },
+  {
+   "id": "oa-help-conv",
+   "title": "Measuring conversions for ChatGPT Ads",
+   "by": "OpenAI Help Center",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://help.openai.com/en/articles/20001409-measuring-conversions-for-chatgpt-ads",
+   "why": "전환이 언제 인정되고 어디서 새나 — ROAS·전환 성과 줄과 '측정 착시'를 가르는 데 필요."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://experimentguide.com/",
+   "why": "북극성·가드레일 지표 고르기, 검정력, 장기 효과, 마켓플레이스 간섭 — 업무의 측정 전략·실험 줄 전부의 교과서."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠르 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "why": "선택 편향·이중차분·합성 대조군을 파이썬으로 — '인과 방법'과 '선택 효과 가르기' 요건을 한국어로."
+  },
+  {
+   "id": "facure-free",
+   "title": "Causal Inference for the Brave and True",
+   "by": "Matheus Facure",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "why": "위 책의 무료 온라인 판(영어). 이중차분·합성 대조군 장을 먼저."
+  },
+  {
+   "id": "google-geo",
+   "title": "Measuring Ad Effectiveness Using Geo Experiments",
+   "by": "Jon Vaver · Jim Koehler · Google · 2011",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/measuring-ad-effectiveness-using-geo-experiments/",
+   "why": "OpenAI 가 협력사와 시험 중인 지역 실험의 원형. 지역을 나누고 효과를 추정하는 계산."
+  },
+  {
+   "id": "geolift",
+   "title": "GeoLift",
+   "by": "Meta (facebookincubator) · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/facebookincubator/GeoLift",
+   "why": "합성 대조군으로 지역 실험의 검정력 계산·분석을 직접 돌려 볼 수 있는 도구(R)."
+  },
+  {
+   "id": "gsp",
+   "title": "Internet Advertising and the Generalized Second-Price Auction",
+   "by": "Benjamin Edelman · Michael Ostrovsky · Michael Schwarz · American Economic Review · 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "why": "2위 가격 경매에서 광고주가 어떻게 입찰하나 — 경매 변경이 수요 숫자를 어떻게 흔드는지 읽는 바탕."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos · OTexts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://otexts.com/fpp3/",
+   "why": "추세·계절 분해와 구간 예측 — '예측'과 '조기 경보' 줄을 위한 무료 교과서(예제는 R)."
+  },
+  {
+   "id": "stl",
+   "title": "statsmodels · STL",
+   "by": "statsmodels 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html",
+   "why": "파이썬으로 계절·추세를 빼고 남은 이상만 보는 법 — 계절성과 진짜 변화를 가르는 줄."
+  },
+  {
+   "id": "sm-confint",
+   "title": "statsmodels · proportion_confint",
+   "by": "statsmodels 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html",
+   "why": "전환율·유지율 같은 비율의 신뢰구간 — 벤치마크를 범위로 보이는 기본 도구."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "윈도우 함수·CASE 로 코호트 표와 운영 지표를 한 번에 — 'Strong SQL' 요건 연습."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "광고 시장이 어떻게 돌아가나",
+   "time": "1주",
+   "goal": "ChatGPT 광고의 구매 방식·경매·과금·전환 측정을 남에게 설명할 수 있다.",
+   "resources": [
+    "oa-new-ways",
+    "oa-help-overview",
+    "oa-help-conv",
+    "oa-measure"
+   ],
+   "task": "가상 광고주 한 곳의 하루(예산 $100, 클릭당 최대 $4, 클릭 30번, 전환 2건)를 따라가며 보고서의 노출·클릭·지출·CTR·전환이 어떻게 찍히는지 표로 그려 본다."
+  },
+  {
+   "title": "운영 지표와 분해",
+   "time": "2~3주",
+   "goal": "광고주·일별 원장으로 수요 지표 일곱 개를 SQL 로 만들고 변화를 조각으로 나눈다.",
+   "resources": [
+    "sql-levelup",
+    "kohavi"
+   ],
+   "task": "가상 광고주 2,000곳 × 26주 지출 표를 만들어 활성 광고주·코호트 유지율·예산 소진율·상위 10곳 비중을 SQL 로 뽑고, 한 주의 변화를 '광고주 수 × 광고주당 금액'과 업종 구성으로 분해한다."
+  },
+  {
+   "title": "벤치마크와 조기 경보",
+   "time": "2주",
+   "goal": "작은 표본을 다룬 벤치마크와, 계절을 뺀 이상 신호를 만든다.",
+   "resources": [
+    "sm-confint",
+    "stl",
+    "fpp3"
+   ],
+   "task": "업종 × 규모별 전환율 벤치마크를 축소 추정과 신뢰구간으로 만들고, 광고주별 일 지출에서 STL 로 계절을 뺀 뒤 '3일 연속 평소 범위 밑'을 경보로 걸어 과거에 몇 번 맞았는지 센다."
+  },
+  {
+   "title": "실험과 인과",
+   "time": "3~4주",
+   "goal": "기능 사용 효과를 무작위 권유 실험과 지역 실험으로 설계·분석한다.",
+   "resources": [
+    "kohavi",
+    "facure-ko",
+    "facure-free",
+    "google-geo",
+    "geolift"
+   ],
+   "task": "가상 50개 지역 매출 시계열에 10개 지역만 효과 +3% 를 심고, 합성 대조군으로 효과를 되찾아 본다. 같은 데이터로 필요한 지역 수·기간(검정력)을 계산한다."
+  },
+  {
+   "title": "예측과 이야기하기 (선택)",
+   "time": "계속",
+   "goal": "분기 광고비를 구간으로 예측하고, 결과를 영업·제품에 한 쪽짜리 문서로 쓴다.",
+   "resources": [
+    "fpp3",
+    "gsp"
+   ],
+   "task": "2단계 데이터로 다음 분기 광고비를 80% 구간과 함께 예측하고, '지역 하나를 더 열면' 가정을 바꿔 본 결과를 한 쪽 메모(결론 → 근거 → 할 일)로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $293K ~ $515K** 와 **주식 제공**이 적혀 있다 — 같은 날 올라온 SMB 광고 성장 데이터 과학자 공고와 같은 범위이고, Safety·Integrity 데이터 과학자($265K~$380K)보다 높다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $293,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $515,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Data Scientist, SMB Ads Growth",
+    "value": "연 $293,000 ~ $515,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 부서·같은 날(2026-07-30) 게시된 광고 쪽 공고 [2][9]"
+   },
+   {
+    "label": "Data Scientist, FinEng",
+    "value": "연 $293,000 ~ $515,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Data Science 부서, 2026-10 게시 [2]"
+   },
+   {
+    "label": "Data Scientist, Integrity",
+    "value": "연 $265,000 ~ $380,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 부서, 2026-11 게시 [2]"
+   },
+   {
+    "label": "Data Scientist, Core Experimentation",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 부서의 실험 플랫폼 자리, 시애틀 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [22]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 범위가 넓은 것은 경력 수준에 따라 다르게 줄 수 있다는 뜻으로 읽힌다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [23]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 'San Francisco'이고 채용 게시판의 근무 형태 칸은 비어 있다 [2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [24]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
