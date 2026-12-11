@@ -1,0 +1,508 @@
+{
+ "id": "openai-robotics-firmware-engineer",
+ "company": "OpenAI",
+ "role": "Firmware Engineer, Robotics",
+ "team": "Robotics 팀 · 임베디드(펌웨어·저수준 제어·탑재 컴퓨터) (샌프란시스코)",
+ "jobs": [
+  "ats-ashby:OpenAI:3f99bfef-5b1a-48ea-aed0-2dbd57b12722"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "OpenAI 가 직접 만드는 범용 로봇의 **펌웨어 바닥**을 세웁니다 — 새 보드를 처음 켜는 일(bring-up)부터 부팅·실시간 실행·주변장치·전원·통신·현장 진단, 그리고 고장 나면 안전하게 멈추는 장치까지.[1] 팀은 단기로는 숙련 작업자를 돕는 로봇, 장기로는 누구나 갖는 개인 로봇을 목표로 적었습니다.[1]",
+  "env": "펌웨어 스택에 Rust 를 많이 쓴다고 공고가 직접 밝혔습니다.[1] 같은 임베디드 팀의 관리자 공고는 이 팀이 펌웨어·저수준 제어·탑재 컴퓨터 시스템 소프트웨어를 맡고, 실제 로봇에 나가는 변경을 HIL 시험과 타이밍·추종 정확도·고장 복구 측정으로 판정한다고 적었습니다.[2] 사장은 2026년 가을 휴머노이드를 만들겠다고 말했고 2027년 시연을 언급했습니다.[10]",
+  "oneline": "로봇 관절과 센서를 깨우는 Rust 펌웨어의 설계자 겸 실무자 — 빨리 켜 보고, 안전하게 멈추게 하는 것이 두 기둥입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Rapidly bring up new hardware and set execution pace for the team.",
+   "short": "새로 나온 보드를 빨리 처음 켜서 돌게 만들고, 팀이 일하는 속도를 이끈다.",
+   "why": "로봇 팀은 실제 로봇에서 시험해 배운 것으로 다음 설계를 정한다고 적었습니다.[2] 보드가 바뀔 때마다 펌웨어가 늦게 붙으면 그 배움 전체가 멈춥니다 {추론}. 같은 팀은 보드 bring-up·프로그래밍·기능 시험용 시험대를 따로 만들 만큼 보드 개정이 잦습니다.[5]",
+   "actually": {
+    "intro": "bring-up(새 보드 처음 켜기)의 보통 순서입니다. OpenAI 의 실제 절차는 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**전원·클럭 확인** — 전압이 맞게 오르는지, 크리스털이 도는지 오실로스코프로 본다 {추론}.",
+     "**디버거 붙이기** — SWD/JTAG(칩 안을 들여다보는 디버그 포트)로 연결해 코드를 올리고 한 줄씩 멈춰 본다. probe-rs 가 Rust 쪽에서 이 일을 한다.[23][5]",
+     "**첫 출력** — LED 깜박임, 시리얼 한 줄. 여기까지 오면 '살아 있다'.{추론}",
+     "**주변장치 하나씩** — SPI·I²C 센서, CAN 버스, 모터 드라이버 순으로 하나씩 붙이고 값이 맞는지 확인한다.[5]",
+     "**로그 경로** — 작은 칩에서도 빠르게 로그를 남기는 defmt 같은 장치를 일찍 깐다.[22]"
+    ]
+   },
+   "how_far": "'set execution pace'(속도를 정한다)가 붙었습니다 — 혼자 빨리 하는 것보다 **다음 사람이 같은 일을 하루 만에 하게 만드는** 체크리스트·도구까지가 이 줄입니다 {추론}. 최소선은 데이터시트와 회로도만 보고 낯선 보드에서 첫 출력을 받아 본 경험입니다 {추론}.",
+   "refs": [2, 5, 22, 23],
+   "study": ["making-embedded", "probe-rs"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead firmware architecture for embedded systems spanning boot, RTOS/runtime behavior, peripheral control, power management, communications, and field diagnostics.",
+   "short": "부팅·실시간 실행·주변장치·전원·통신·현장 진단까지 펌웨어 전체의 뼈대를 정하고 이끈다.",
+   "why": "로봇 한 대에는 관절·배터리·센서·탑재 컴퓨터마다 작은 칩이 붙고, 이것들이 같은 규칙으로 움직여야 합니다 {추론}. 임베디드 팀 관리자 공고는 보드 bring-up·장치 인터페이스·구동기 제어를 한 덩어리로 다루고, 다른 엔지니어가 하드웨어를 붙이고 명령하고 응답을 이해하게 하는 재사용 가능한 시스템 소프트웨어에 투자한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**부팅** — 부트로더가 펌웨어를 검사하고 올린다. 전원이 끊겨도 깨지지 않게 시험 부팅과 되돌리기를 지원하는 embassy-boot 같은 부트로더가 있다.[12][13]",
+     "**RTOS/런타임** — 일을 언제 누가 하나. 전통적인 RTOS(FreeRTOS 등) 대신 Embassy 는 async 로 협력형 태스크를 돌리고 일이 없으면 코어를 재운다.[12][13][24]",
+     "**주변장치 제어** — 타이머·ADC·SPI·CAN 같은 칩 내부 장치를 HAL(하드웨어 추상화 계층)로 감싼다.[12]",
+     "**전원 관리** — 쓰지 않는 장치를 끄고, 잠잘 수 있을 때 잔다.[13]",
+     "**통신** — 관절끼리, 관절과 주 컴퓨터 사이의 버스(CAN·이더넷 등) 규약.[5]",
+     "**현장 진단** — 출시 뒤 로봇에서 무엇이 어떻게 실패했는지 남기는 기록.[2]"
+    ]
+   },
+   "how_far": "'Lead'(이끈다)입니다 — 모든 모듈을 직접 짜는 게 아니라 **경계(무엇이 무엇을 부르나)와 규칙(타이밍·오류 처리·로그 형식)을 정하고 리뷰하는** 자리입니다.[1] 공고는 이 자리를 '기술 리더이자 직접 만드는 사람'이라고 적었습니다.[1]",
+   "refs": [1, 2, 5, 12, 13, 24],
+   "study": ["embassy-book", "freertos-book", "making-embedded"]
+  },
+  {
+   "section": "task",
+   "quote": "Define engineering standards for reliability, fault tolerance, observability, and maintainability across the firmware stack.",
+   "short": "펌웨어 전체에 신뢰성·고장 견딤·관측성·유지보수성의 기준(코딩·리뷰·로그 규칙)을 세운다.",
+   "why": "공고는 이 자리가 팀 전체의 신뢰성 기준을 올리는 엔지니어링 관행을 만든다고 적었습니다.[1] 관리자 공고도 실제 로봇에 나가는 변경의 기준을 세우는 것을 팀 일로 둡니다.[2]",
+   "actually": {
+    "items": [
+     "**신뢰성** — 경고 없는 빌드, 정적 분석, 모든 오류 값을 처리하기 같은 규칙 {추론}.",
+     "**고장 견딤** — 한 장치가 실패해도 나머지가 계속 돌거나 안전하게 멈추게 {추론}.",
+     "**관측성** — 모든 모듈이 같은 형식으로 로그·카운터를 남긴다. defmt 처럼 문자열을 기기 밖에서 풀어 작은 칩의 부담을 줄이는 방법이 있다.[22]",
+     "**유지보수성** — 칩마다 다른 코드를 HAL 뒤로 숨겨 보드가 바뀌어도 위는 그대로 {추론}.[12]"
+    ]
+   },
+   "how_far": "기준은 문서보다 **CI 가 막아 주는 규칙**일 때 지켜집니다 {추론}. 최소선은 팀에 코딩 규칙이나 리뷰 체크리스트를 만들어 실제로 적용해 본 경험입니다 {추론}.",
+   "refs": [1, 2, 12, 22],
+   "study": ["making-embedded", "effective-rust-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Design and review safety-critical mechanisms, including fault detection, recovery paths, watchdog strategies, redundancy where appropriate, and safe-state behavior.",
+   "short": "고장을 알아채고, 되살리고, 멈추면 다시 켜고(워치독), 필요하면 이중으로 두고, 안 되면 안전한 상태로 멈추게 설계한다.",
+   "why": "로봇은 힘을 쓰는 기계라 펌웨어 고장이 사람·물건을 다치게 할 수 있습니다. 공고는 실패가 의미 있는 결과를 낳는 안전·고위험 시스템 경험을 첫 조건처럼 적었습니다.[1] 산업용 로봇 안전 국제 표준 ISO 10218-1 은 2025년 판에서 기능 안전 요구를 넓혔습니다.[21]",
+   "actually": {
+    "items": [
+     "**고장 감지** — 센서 값이 범위 밖이거나 너무 오래 안 오면, 통신 CRC 가 틀리면 고장으로 본다 {추론}.",
+     "**워치독** — 정해진 시간 안에 '살아 있음'을 알리지 않으면 칩을 리셋하는 타이머. 하드웨어 워치독은 모든 태스크가 체크인했을 때만 먹이고, 인터럽트 안에서 먹이지 않는 것이 권장된다.[17]",
+     "**복구 경로** — 리셋 뒤 어디서 다시 시작하나, 고장 기록을 어디에 남기나 {추론}.",
+     "**이중화** — 위치 센서를 두 개 두고 서로 비교하는 식. 'where appropriate'(필요한 곳에만)라 비용과 맞바꾼다 {추론}.",
+     "**안전 상태** — 토크를 끄고 브레이크를 거는 것처럼, 어떤 고장에서도 갈 수 있는 정해진 상태 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "태스크 워치독 — 다 체크인해야 하드웨어 워치독을 먹인다",
+     "body": "가상의 태스크 셋입니다. 하나라도 체크인하지 않으면 하드웨어 워치독을 먹이지 않아 곧 리셋됩니다.[17] 직접 돌린 출력: `skip feed -> reset soon (missing: comms)` → `feed`.",
+     "lang": "python",
+     "code": "tasks = {\"imu\": True, \"motor_ctrl\": True, \"comms\": False}\ndef feed_hw_watchdog(checked_in):\n    missing = [t for t, ok in checked_in.items() if not ok]\n    return \"feed\" if not missing else \"skip feed -> reset soon (missing: \" + \", \".join(missing) + \")\"\nprint(feed_hw_watchdog(tasks))\ntasks[\"comms\"] = True\nprint(feed_hw_watchdog(tasks))"
+    },
+    {
+     "title": "센서가 늦으면 — 정상 → 줄여 돌기 → 안전 정지",
+     "body": "가상의 문턱(5ms·20ms)입니다. 직접 돌린 출력: `sensor age 1ms -> RUN`, `8ms -> DEGRADED (hold position, slow)`, `30ms -> SAFE_STOP (torque off, brake)`. 실제 문턱은 위험 분석으로 정합니다 {추론}.",
+     "lang": "python",
+     "code": "def step(sensor_age_ms, limit_ms=5, degrade_ms=20):\n    if sensor_age_ms <= limit_ms:\n        return \"RUN\"\n    if sensor_age_ms <= degrade_ms:\n        return \"DEGRADED (hold position, slow)\"\n    return \"SAFE_STOP (torque off, brake)\"\nfor age in (1, 8, 30):\n    print(f\"sensor age {age}ms ->\", step(age))"
+    }
+   ],
+   "how_far": "'Design and review' — 직접 설계하고 남의 설계도 봐야 합니다.[1] 안전 표준(IEC 61508 계열) 인증 담당자가 되라는 말은 아니지만, 위험 분석 → 안전 상태 정의 → 시험으로 보이기의 흐름은 알아야 합니다 {추론}. 관리자 공고가 출시 판정에 '고장 복구'를 측정한다고 적었습니다.[2]",
+   "refs": [1, 2, 17, 21],
+   "study": ["memfault-interrupt", "making-embedded"]
+  },
+  {
+   "section": "task",
+   "quote": "Build quick, scrappy prototypes when speed of learning matters, then harden the right ideas into production-quality systems.",
+   "short": "빨리 배워야 할 땐 거칠게 시제품을 만들고, 맞는 아이디어만 골라 제품 수준으로 단단하게 다시 만든다.",
+   "why": "공고는 어떤 때는 몇 년 갈 구조가, 어떤 때는 오후 안에 돌아가는 시제품이 맞는 답이고, 그 차이를 아는 사람을 찾는다고 적었습니다.[1] 관리자 공고도 '책상 위 빠른 시험으로 답할 때'와 '하중을 걸고 신뢰성을 보여야 할 때'를 구분하라고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**시제품** — 오류 처리·로그를 생략하고 가설 하나(이 모터가 이 속도에서 떨리나)만 확인 {추론}.",
+     "**하드닝** — 그 아이디어가 남으면 오류 처리·시험·워치독·로그를 붙이고 리뷰를 거친다 {추론}.[17]",
+     "**경계 표시** — 시제품 코드가 몰래 제품으로 가지 않게 폴더·이름으로 가른다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '빨리 만든 것을 버린 경험'과 '빨리 만든 것을 제품으로 키운 경험'을 둘 다 말할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 2, 17]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with engineers in hardware, software, and AI research from early prototype through production.",
+   "short": "초기 시제품부터 양산까지 하드웨어·소프트웨어·AI 연구 엔지니어와 붙어서 일한다.",
+   "why": "팀 소개가 로봇 하드웨어와 ML 연구의 공동 설계(co-design)를 기반으로 한다고 적었습니다.[1] 제어 엔지니어 공고는 ML 엔지니어와 강화학습 모델을 구현하고, 기계·전기·소프트웨어 팀과 제어를 센서·구동기에 붙인다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**하드웨어** — 회로·보드 설계자와 핀 배치·시험점·디버그 포트를 정한다. PCBA 시험 공고는 시험을 위한 설계·프로그래밍 인터페이스를 보드 설계자와 같이 정한다고 적었다.[5]",
+     "**탑재 컴퓨터** — AI 추론 칩이 실린 주 컴퓨터와 펌웨어 사이의 통신을 맞춘다.[6]",
+     "**제어·연구** — 학습된 정책(policy)의 명령이 관절까지 몇 ms 안에 어떤 형식으로 가야 하나를 같이 정한다 {추론}.[3]"
+    ]
+   },
+   "how_far": "공통 언어가 필요합니다 — 회로도를 읽고, 제어 쪽 지연 요구를 숫자로 받아 펌웨어 예산으로 바꿀 수 있으면 됩니다 {추론}.",
+   "refs": [1, 3, 5, 6]
+  },
+  {
+   "section": "task",
+   "quote": "Build rigorous bring-up, validation, and release processes for embedded platforms.",
+   "short": "보드 켜기·검증·펌웨어 배포를 매번 같은 방법으로 엄격하게 하는 절차를 만든다.",
+   "why": "관리자 공고는 실제 로봇에 나가는 변경을 설계 리뷰·HIL 시험·타이밍과 추종 정확도·고장 복구 측정으로 판정한다고 적었습니다.[2] PCBA 시험 공고는 결과마다 보드 판·펌웨어 버전·시험 한계·시험대 설정을 함께 기록한다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**bring-up 체크리스트** — 보드 판마다 같은 순서로 확인하고 결과를 남긴다 {추론}.",
+     "**검증** — 요구(지연 ≤ x ms, 고장 시 y ms 안에 안전 상태)마다 시험이 있고 통과 기록이 남는다 {추론}.[4]",
+     "**배포** — 어느 로봇에 어떤 펌웨어 버전이 올라갔는지 추적하고, 새 펌웨어가 실패하면 시험 부팅에서 되돌린다.[13][5]"
+    ]
+   },
+   "how_far": "'rigorous'(엄격)라 사람 기억이 아니라 **기록과 자동화**입니다 {추론}. 펌웨어 버전·보드 판을 결과와 함께 묶어 남기는 습관이 최소선입니다.[5]",
+   "refs": [2, 4, 5, 13],
+   "study": ["embassy-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Establish testing strategies across unit, hardware-in-the-loop, integration, stress, and failure-injection testing.",
+   "short": "단위·실기기 연결(HIL)·통합·부하·일부러 고장 내기 시험까지 무엇을 어디서 시험할지 정한다.",
+   "why": "관리자 공고가 HIL 시험을 출시 판정 수단으로 꼽았고[2], 로봇 시험 엔지니어 공고는 Python·C/C++·AI 코딩 도구로 자동화·HIL 시험을 만드는 경험을 우대합니다.[4]",
+   "actually": {
+    "items": [
+     "**단위** — 하드웨어 없이 PC 에서 로직만 시험한다. 레지스터 접근을 가짜로 바꿔 끼운다.[19]",
+     "**HIL** — 실제 보드를 시험대에 꽂고 센서 신호를 흉내 내 넣은 뒤 출력을 잰다.[4][5]",
+     "**통합** — 관절 여럿·주 컴퓨터를 함께 돌린다 {추론}.",
+     "**부하** — 버스를 꽉 채우고, 온도를 올리고, 오래 돌린다. 시험 엔지니어 공고는 가속 수명·환경 시험을 적었다.[4]",
+     "**고장 주입** — 센서 선을 끊고, 메시지를 버리고, 전원을 흔들어 안전 상태로 가는지 본다 {추론}."
+    ]
+   },
+   "how_far": "모든 층을 혼자 만드는 게 아니라 **어떤 위험을 어느 층에서 잡을지 나누는** 일입니다 {추론}. 시험대 하드웨어는 시험 인프라 엔지니어가 따로 있습니다.[5]",
+   "refs": [2, 4, 5, 19],
+   "study": ["memfault-interrupt"]
+  },
+  {
+   "section": "task",
+   "quote": "Drive root-cause analysis for subtle hardware, firmware, and system interactions.",
+   "short": "하드웨어·펌웨어·시스템이 얽혀 생기는 미묘한 문제의 진짜 원인을 끝까지 찾아낸다.",
+   "why": "관리자 공고는 '구동기가 하중에서 목표를 놓치면 제어 문제인지 펌웨어 문제인지 기계 문제인지 가를 측정을 고르게 돕는다'고 적었습니다.[2]",
+   "actually": {
+    "intro": "임베디드에서 흔한 '얽힌' 원인입니다 {추론}.",
+    "items": [
+     "가끔 멈춤 → HardFault(Cortex-M 의 치명적 예외). 쌓인 레지스터의 PC 와 CFSR(고장 상태 레지스터)로 어느 줄에서 왜 죽었는지 찾는다.[18]",
+     "가끔 값이 튐 → DMA(CPU 없이 메모리로 데이터를 옮기는 장치)가 쓰는 중인 버퍼를 CPU 가 읽었다.",
+     "모터를 켜면 통신이 끊김 → 전원 잡음·접지 문제. 소프트웨어가 아니라 회로 쪽이다.[5]"
+    ]
+   },
+   "how_far": "'Drive'(이끈다)라 원인을 찾고 끝이 아니라 재발 방지까지 정리해 공유합니다. 사람을 탓하지 않는 사후 분석이 업계 관행입니다.[26]",
+   "refs": [2, 5, 18, 26],
+   "study": ["memfault-interrupt", "sre-postmortem"]
+  },
+  {
+   "section": "task",
+   "quote": "Make clear tradeoffs across performance, memory, power, schedule, and safety.",
+   "short": "성능·메모리·전력·일정·안전이 부딪칠 때 무엇을 얼마나 내줄지 분명하게 정한다.",
+   "why": "공고가 이 자리의 핵심을 '그 차이를 알고 결정을 잘 내리는 것'으로 적었습니다.[1] 작은 칩은 RAM 이 수백 KB 수준이라 기능 하나를 넣으면 다른 하나를 빼야 할 때가 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**성능 ↔ 전력** — 클럭을 올리면 빨라지지만 열과 배터리를 먹는다 {추론}.",
+     "**메모리 ↔ 관측성** — 로그를 많이 남길수록 버퍼가 커진다 {추론}.",
+     "**일정 ↔ 안전** — 안전 장치를 빼고 빨리 내는 선택은 하지 않는다. 대신 범위를 줄인다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "통신 예산 — 1kHz 제어 루프에 CAN 하나로 관절 12개가 되나",
+     "body": "가상 조건입니다(CAN 1Mbit/s, 8바이트 표준 프레임 약 111비트·비트 스터핑 제외, 관절마다 명령·응답 2프레임). 직접 돌린 출력: `frame 111us, per cycle 2664us, budget 1000us -> over x2.66`. 버스를 나누거나 더 빠른 버스를 쓰거나 루프를 낮추는 맞바꿈이 필요하다는 뜻입니다 {추론}.",
+     "lang": "python",
+     "code": "bits_per_frame = 111          # standard ID, 8 data bytes, no bit stuffing\nbitrate = 1_000_000\nframe_us = bits_per_frame / bitrate * 1e6\njoints, frames_per_joint = 12, 2\nloop_hz = 1000\nneed_us = joints * frames_per_joint * frame_us\nprint(f\"frame {frame_us:.0f}us, per cycle {need_us:.0f}us, budget {1e6/loop_hz:.0f}us ->\",\n      \"fits\" if need_us <= 1e6 / loop_hz else f\"over x{need_us/(1e6/loop_hz):.2f}\")"
+    }
+   ],
+   "how_far": "'clear'(분명한)가 핵심입니다 — 숫자로 예산을 세워 무엇을 내주는지 적고 동료가 반박할 수 있게 하는 것입니다 {추론}.",
+   "refs": [1],
+   "study": ["making-embedded"]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor firmware engineers and help shape a culture of urgency, technical rigor, practical judgment, and high-quality execution.",
+   "short": "펌웨어 엔지니어를 가르치고, 빠르면서도 엄밀하고 실용적인 팀 문화를 만든다.",
+   "why": "공고는 이 자리가 방향을 정하고 핵심 설계를 리뷰하는 기술 리더라고 적었습니다.[1] 관리자 공고는 경험 많은 엔지니어가 설계를 이끌 자리를 준다고 적었습니다.[2]",
+   "how_far": "관리자가 따로 있습니다.[2] 이 자리는 **코드 리뷰·설계 리뷰·같이 디버깅하기**로 가르치는 시니어 개인 기여자(IC) 쪽입니다 {추론}.",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have extensive experience developing firmware in an iterative environment.",
+   "short": "보드와 요구가 계속 바뀌는 환경에서 펌웨어를 여러 번 고쳐 내 본 경험이 많다.",
+   "why": "로봇 팀은 실물 시험 결과로 다음 설계를 정해서[2] 보드 판이 자주 바뀝니다 {추론}.",
+   "how_far": "'extensive'(많은)라 시니어 급입니다. 기본급 범위로 보아도 그렇습니다.[1] {추론} 보드 판이 바뀌는 동안 같은 펌웨어 줄기를 유지해 본 이야기가 필요합니다 {추론}.",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Get a thrill from bringing up new hardware and taking end-to-end ownership over ensuring it works.",
+   "short": "새 하드웨어를 처음 켜는 일을 즐기고, 그것이 실제로 돌 때까지 처음부터 끝까지 책임진다.",
+   "why": "업무 첫 줄이 새 하드웨어 bring-up 입니다.[1] 탑재 컴퓨터 전기 엔지니어 공고도 보드를 켜고 어려운 고장을 원인까지 쫓는 일을 즐기는 사람을 찾습니다.[6]",
+   "how_far": "'end-to-end' — 펌웨어 탓이 아니라고 밝혀져도 회로·기계 쪽 원인이 고쳐질 때까지 따라가는 태도입니다 {추론}.",
+   "refs": [1, 6]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have led architecture and delivery for complex embedded products that shipped to real users or operated in demanding production environments.",
+   "short": "실제 사용자에게 나갔거나 혹독한 현장에서 돈 복잡한 임베디드 제품의 구조와 출시를 이끈 경험.",
+   "why": "로봇은 단기로 숙련 작업자를 돕는 현장 기계입니다.[1] 시제품이 아니라 '현장에서 버틴' 경험이 안전·진단 설계 감각을 만듭니다 {추론}.",
+   "how_far": "'led'(이끈)입니다 — 한 모듈 담당이 아니라 구조를 정하고 출시까지 책임진 이야기 하나는 있어야 합니다 {추론}. 드론·자동차 ECU·의료기기·산업 장비 등 분야는 열려 있습니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are deeply fluent in low-level languages (we use Rust!) and comfortable working close to hardware under real-time constraints.",
+   "short": "저수준 언어(이 팀은 Rust)에 아주 능숙하고, 실시간 제약 아래 하드웨어 가까이서 일하는 게 편하다.",
+   "why": "공고가 임베디드 스택에 Rust 를 많이 쓴다고 직접 적었습니다.[1] Google 은 안드로이드 새 네이티브 코드에 메모리 안전 언어 비중이 늘며 메모리 안전 취약점 비율이 2019년 76% 에서 2022년 35% 로 줄었다고 밝혔습니다.[25]",
+   "level": {
+    "basic": "no_std(운영체제 없이 도는 Rust), 소유권·빌림, 레지스터 접근을 감싼 PAC/HAL 사용",
+    "work": "인터럽트와 공유 상태(크리티컬 섹션·원자 연산), unsafe 를 좁은 모듈에 가두기, 정적 메모리 배치(힙 없이)",
+    "team": "Embassy 같은 async 런타임에서 태스크·채널 설계, C/C++ 와 섞인 코드베이스(FFI), 실시간 마감 측정"
+   },
+   "how_far": "'(we use Rust!)'라고 했지만 요건은 '저수준 언어'입니다 — C/C++ 에 능숙하면 문이 열려 있고, Rust 는 우대사항에 따로 있습니다.[1] 실시간 제약은 '평균이 빠르다'가 아니라 **최악의 경우에도 마감을 지킨다**는 뜻입니다 {추론}.",
+   "refs": [1, 25],
+   "study": ["rust-book", "embedded-rust-book", "effective-rust-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand embedded systems from first principles, including interrupts, scheduling, memory layout, buses, DMA, timing behavior, and failure modes.",
+   "short": "인터럽트·스케줄링·메모리 배치·버스·DMA·타이밍·고장 방식을 원리부터 이해한다.",
+   "why": "업무의 원인 분석 줄이 바로 이 원리들이 얽혀 생기는 문제입니다.[1] 도구가 답을 주지 않을 때 원리로 가설을 세워야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**인터럽트** — 하드웨어 사건이 지금 하던 일을 끊고 처리기를 부른다. Cortex-M 은 NVIC(인터럽트 조정기)가 우선순위를 정하고, RTIC 는 이 우선순위를 그대로 스케줄러로 쓴다.[16]",
+     "**스케줄링** — 누가 언제 CPU 를 쓰나. 협력형(async, Embassy)과 선점형(RTOS)의 차이.[12][24]",
+     "**메모리 배치** — 스택·정적 변수·DMA 버퍼가 어디 놓이나. 구조체 정렬로 크기가 달라진다(아래 예).",
+     "**버스** — SPI·I²C·CAN·UART 의 속도와 오류 방식.[5]",
+     "**DMA** — CPU 없이 주변장치와 메모리 사이를 옮긴다. 끝나기 전에 버퍼를 건드리면 안 된다 {추론}.",
+     "**고장 방식** — 스택 넘침, 버스 잠김, 정렬 안 된 접근 같은 예외.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "메모리 배치 — 같은 필드, 정렬하면 12바이트, 꽉 채우면 6바이트",
+     "body": "C 구조체를 흉내 낸 Python ctypes 입니다. 직접 돌린 출력: `natural 12 bytes, pos at offset 4` / `packed  6 bytes, pos at offset 1`. 꽉 채우면 작아지지만 정렬 안 된 접근은 느리거나 일부 칩에서 예외가 납니다 {추론}.",
+     "lang": "python",
+     "code": "import ctypes\nclass Msg(ctypes.Structure):\n    _fields_ = [(\"id\", ctypes.c_uint8), (\"pos\", ctypes.c_uint32), (\"flags\", ctypes.c_uint8)]\nclass Packed(ctypes.Structure):\n    _pack_ = 1\n    _fields_ = Msg._fields_\nprint(\"natural\", ctypes.sizeof(Msg), \"bytes, pos at offset\", Msg.pos.offset)\nprint(\"packed \", ctypes.sizeof(Packed), \"bytes, pos at offset\", Packed.pos.offset)"
+    }
+   ],
+   "how_far": "'from first principles'(원리부터)입니다 — 면접에서 '인터럽트 처리기 안에서 왜 오래 일하면 안 되나', 'volatile 이 무엇을 막고 무엇을 못 막나' 같은 질문에 칩 동작으로 답할 수 있어야 합니다 {추론}. 회로도·데이터시트 읽기부터 인터럽트·타이밍·전력까지 한 권으로 묶은 책이 출발점으로 좋습니다.[29]",
+   "refs": [1, 5, 12, 16, 18, 24, 29],
+   "study": ["making-embedded", "embedded-rust-book", "rtic-book"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong instincts for defensive design, fault containment, validation depth, and post-deployment diagnosability.",
+   "short": "방어적으로 설계하고, 고장이 번지지 않게 가두고, 충분히 검증하고, 출시 뒤에도 원인을 진단할 수 있게 만드는 감각.",
+   "why": "공고는 진단 가능성과 우아한 성능 저하(graceful degradation)를 위해 설계하는 것을 이 자리의 조건으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**방어적 설계** — 받은 값을 믿지 않고 범위를 검사한다 {추론}.",
+     "**고장 가두기** — 한 태스크가 죽어도 다른 태스크·관절로 번지지 않게. 메모리 보호 장치(MPU)나 칩 분리 {추론}.",
+     "**출시 뒤 진단** — 죽는 순간의 레지스터·스택을 리셋에도 남는 메모리에 저장해 다음 부팅에 올려 보낸다.[18]"
+    ]
+   },
+   "how_far": "'instincts'(감각)입니다 — 설계 리뷰에서 '이게 실패하면 어떻게 알지?'를 먼저 묻는 습관을 사례로 보이면 됩니다 {추론}.",
+   "refs": [1, 18],
+   "study": ["memfault-interrupt"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Know when to build the durable system and when to produce the fastest credible artifact that unlocks the next decision.",
+   "short": "오래 갈 시스템을 만들 때와, 다음 결정을 위해 가장 빨리 믿을 만한 결과물을 낼 때를 구분한다.",
+   "why": "공고 본문이 같은 말을 따로 강조했습니다 — 몇 년 갈 구조와 오후 안의 시제품, 둘 다 잘하는 사람.[1]",
+   "how_far": "'credible'(믿을 만한)이 붙었습니다 — 빨라도 결론을 낼 수 있을 만큼은 측정이 맞아야 합니다 {추론}. 관리자 공고의 '빠른 책상 시험 vs 하중 아래 신뢰성 입증'과 같은 판단입니다.[2]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate clearly across disciplines and can turn ambiguity into sound technical direction.",
+   "short": "기계·전기·연구 같은 다른 분야와 분명하게 말하고, 흐릿한 요구를 단단한 기술 방향으로 바꾼다.",
+   "why": "공고는 하드웨어·소프트웨어·AI 연구와 시제품부터 양산까지 붙어 일한다고 적었습니다.[1] 시험 엔지니어 공고도 기계·전기·소프트웨어·제어·제조 팀과 위험·대책을 맞추는 일을 적었습니다.[4]",
+   "how_far": "'로봇이 부드럽게 움직이면 좋겠다'를 '관절 명령 지연 2ms 이하, 흔들림 ±0.2ms'처럼 숫자 요구로 바꿔 본 경험이 좋은 사례입니다 {추론}.",
+   "refs": [1, 4]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care about building systems that are not only fast and capable, but also trustworthy.",
+   "short": "빠르고 잘 되는 것만이 아니라 믿을 수 있는 시스템을 만드는 데 마음을 쓴다.",
+   "why": "OpenAI 는 AI 를 안전과 사람의 필요를 중심에 두고 만들어야 한다고 회사 소개에 적었습니다.[1] 사람 옆에서 힘을 쓰는 로봇에서 '믿을 수 있다'는 곧 안전입니다 {추론}.",
+   "how_far": "태도 요건입니다. 일정에 쫓겨도 안전 장치를 빼지 않았던 결정 같은 사례로 보입니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Make heavy use of Codex, Claude Code, or similar AI-assisted coding systems to accelerate implementation, prototyping, debugging, and iteration.",
+   "short": "Codex·Claude Code 같은 AI 코딩 도구를 구현·시제품·디버깅·반복에 많이 써서 속도를 낸다.",
+   "why": "OpenAI 는 Codex 를 자사 AI 코딩 도구로 내놓고 있습니다.[27] 시험 엔지니어 공고도 AI 코딩 도구로 시험을 만드는 경험을 적었습니다.[4] 펌웨어에서도 빨리 배우는 것이 이 자리의 핵심이라[1] 도구 활용을 요건으로 둔 것으로 보입니다 {추론}.",
+   "how_far": "'heavy use'(많이)입니다. 다만 펌웨어는 AI 가 만든 코드의 타이밍·메모리·레지스터 접근을 사람이 검증해야 합니다 {추론}. 데이터시트를 읽혀 드라이버 초안을 받고, 실기기 측정으로 확인하는 흐름을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 4, 27]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Rust in embedded environments.",
+   "short": "운영체제 없는 작은 칩(no_std)에서 Rust 를 써 본 경험.",
+   "why": "팀 스택이 Rust 입니다.[1] 임베디드 Rust 책은 칩 위에서 Rust 를 쓰는 법과 C 와 섞는 법을 다룹니다.[14] 안전 인증이 필요한 곳을 위해 IEC 61508·ISO 26262 인증을 받은 Rust 컴파일러(Ferrocene)도 나와 있습니다.[20]",
+   "how_far": "우대입니다. 개발 보드(STM32·nRF·RP2040 등)에서 센서를 읽고 인터럽트를 다루는 작은 펌웨어를 Rust 로 끝까지 만들어 본 정도면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [1, 14, 20],
+   "study": ["embedded-rust-book", "probe-rs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Embassy or other async embedded Rust frameworks.",
+   "short": "Embassy 같은 임베디드용 async Rust 프레임워크를 써 본 경험.",
+   "why": "Embassy 는 async/await 로 임베디드 코드를 쓰게 하는 프레임워크로, 힙 없이 한 스택에서 돌고 전통적인 RTOS 를 대신할 수 있다고 소개합니다.[12] 공고가 이름을 직접 들었습니다.[1]",
+   "actually": {
+    "items": [
+     "**실행기(executor)** — async 태스크를 협력형으로 돌리고, 할 일이 없으면 코어를 재운다. 우선순위가 다른 실행기를 여럿 둘 수 있다.[12][13]",
+     "**HAL** — STM32·nRF·RP2040 등 칩별 주변장치를 async 로 쓴다.[12]",
+     "**embassy-boot** — 전원이 끊겨도 안전한 펌웨어 업데이트, 시험 부팅·되돌리기.[13]",
+     "**그 밖의 것** — 시간(embassy-time), 네트워크(embassy-net), USB.[12]",
+     "**다른 틀** — RTIC 는 인터럽트 우선순위로 스케줄하는 방식이다.[16]"
+    ]
+   },
+   "how_far": "우대입니다. Embassy 로 태스크 둘(센서 읽기·통신)을 채널로 잇고, 하나가 늦을 때 다른 쪽이 어떻게 되는지 재 본 경험이면 됩니다 {추론}.",
+   "refs": [1, 12, 13, 16],
+   "study": ["embassy-book", "rtic-book"]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with mixed-language firmware architectures, including introducing Rust incrementally into existing C/C++ systems.",
+   "short": "C/C++ 펌웨어에 Rust 를 조금씩 들여오는 것처럼, 여러 언어가 섞인 펌웨어 구조에 익숙하다.",
+   "why": "칩 제조사 SDK·통신 스택은 대부분 C 라 한 번에 바꿀 수 없습니다 {추론}. 임베디드 Rust 책은 C 와 Rust 를 한 프로젝트에 섞는 법을 따로 다룹니다.[14]",
+   "actually": {
+    "items": [
+     "**FFI 경계** — Rust 와 C 가 서로 함수를 부르는 자리. 이 경계는 컴파일러가 안전을 보장하지 못해 unsafe 로 감싼다.[15]",
+     "**바깥부터 하나씩** — 새 드라이버나 파서 하나를 Rust 로 쓰고 C 에서 부른다 {추론}.",
+     "**소유권 약속** — 누가 메모리를 만들고 해제하나를 경계에서 문서로 정한다.[15]"
+    ]
+   },
+   "how_far": "'Familiarity'(익숙함)입니다. 경계를 좁게 두고 그 안의 안전 약속을 설명할 수 있으면 됩니다 {추론}. FFI 경계와 no_std 를 다룬 항목이 있는 한국어 중급 Rust 책도 나와 있습니다.[30]",
+   "refs": [14, 15, 30],
+   "study": ["nomicon-ffi", "effective-rust-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with ARM Cortex-M or Cortex-R platforms, RTOSes, and low-power embedded designs.",
+   "short": "ARM Cortex-M·Cortex-R 칩, RTOS, 저전력 임베디드 설계를 다뤄 본 경험.",
+   "why": "로봇의 관절·센서 보드에는 보통 작은 마이크로컨트롤러가 들어갑니다 {추론}. 이 팀의 Rust 도구(Embassy·RTIC·probe-rs)가 주로 겨냥하는 칩이 Cortex-M 입니다.[12][16][23]",
+   "actually": {
+    "items": [
+     "**Cortex-M** — 마이크로컨트롤러용. NVIC 인터럽트, 고장 레지스터(CFSR) 같은 구조를 공유한다.[16][18]",
+     "**Cortex-R** — 실시간·안전용으로 더 빠르고 예측 가능한 응답을 노린 계열 {추론}.",
+     "**RTOS** — FreeRTOS 같은 선점형 실시간 커널.[24]",
+     "**저전력** — 할 일이 없으면 재우고, 깨우는 사건을 줄인다.[13]"
+    ]
+   },
+   "how_far": "우대입니다. 한 계열 칩에서 인터럽트·저전력 모드를 실제로 다뤘으면 다른 계열로 옮기는 것은 어렵지 않다고 보는 자리로 읽힙니다 {추론}.",
+   "refs": [12, 13, 16, 18, 23, 24],
+   "study": ["freertos-book", "memfault-interrupt"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building firmware for sensor-rich, latency-sensitive, or tightly integrated electromechanical products.",
+   "short": "센서가 많거나, 지연에 민감하거나, 기계와 전기가 촘촘히 엮인 제품의 펌웨어를 만든 경험.",
+   "why": "범용 로봇이 바로 그런 제품입니다. 제어 엔지니어 공고는 실시간 제어·구동기 제어·상태 추정을 맡고[3], 언론은 이 팀의 공고들이 맞춤 전기기계식 구동기(모터·감속기·센서·열)를 다룬다고 전했습니다.[10]",
+   "how_far": "우대입니다. 드론·전동 공구·로봇 팔·자동차 부품 펌웨어 경험이 여기에 맞습니다 {추론}. 센서 값이 늦게 오거나 튈 때 제어가 어떻게 무너지는지 본 경험이 좋은 이야기 거리입니다 {추론}.",
+   "refs": [3, 10],
+   "study": ["making-embedded"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "낯선 보드를 처음 켜서 첫 출력을 받는 순간이 즐거운 사람[1]",
+   "빠른 시제품과 오래 갈 구조를 오가며 판단하는 걸 좋아하는 사람[1]",
+   "Rust 로 마이크로컨트롤러를 다뤄 봤거나 C 펌웨어에 Rust 를 들여 보고 싶은 사람[1]",
+   "안전 상태·워치독·고장 진단을 설계로 다뤄 본 사람[1][17]"
+  ],
+  "hard": [
+   "OpenAI 는 로봇을 아직 발표하지 않았다 — 사장은 2027년 시연을 말했을 뿐 제품·일정이 공개되지 않았다[10]",
+   "같은 팀 공고들은 샌프란시스코 주 4~5일 출근을 적었다 — 실제 로봇 옆에서 일한다[3][4]",
+   "범위가 넓다 — bring-up·구조·안전·시험·멘토링을 한 사람이 맡는다[1]",
+   "로봇 사업은 2024년에 다시 시작된 새 조직이라 방향이 빠르게 바뀔 수 있다[8][9]"
+  ]
+ },
+ "interview": [
+  {"q": "관절 보드가 가끔 리셋됩니다. 현장에서 무엇을 남기고 어떻게 원인을 좁히겠어요?", "a": "HardFault 레지스터와 리셋 원인 기록, 워치독 설계.[18][17]"},
+  {"q": "통신이 끊긴 관절은 어떤 상태로 가야 하나요? 그 판단은 누가 하나요?", "a": "안전 상태 정의와 위험 분석.[1][21]"},
+  {"q": "1kHz 제어 루프에 관절 12개 — 통신 예산을 세워 보세요.", "a": "버스 대역·프레임 크기·지연 예산.[1]"},
+  {"q": "C 로 된 기존 펌웨어에 Rust 를 들인다면 어디부터, 경계는 어떻게?", "a": "FFI 경계와 unsafe 가두기.[14][15]"},
+  {"q": "Embassy 같은 async 실행기와 선점형 RTOS 는 마감 보장 면에서 무엇이 다른가요?", "a": "협력형 스케줄링과 우선순위 실행기.[12][16][24]"},
+  {"q": "오늘 오후에 시제품을 만들지, 제대로 구조를 세울지 어떻게 정했나요? 실제 사례로.", "a": "공고 본문의 두 가지 방식.[1][2]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용 · Firmware Engineer, Robotics", "url": "https://jobs.ashbyhq.com/openai/3f99bfef-5b1a-48ea-aed0-2dbd57b12722", "kind": "posting", "date": "2026-11", "note": "팀 소개·역할·업무·요건·우대·급여 범위($380K–$445K)"},
+  {"n": 2, "title": "OpenAI 채용 · Engineering Manager, Robotics Embedded Systems", "url": "https://jobs.ashbyhq.com/openai/70cfa7de-bf97-41e3-9784-8e123439a1d8", "kind": "posting", "date": "2026-11", "note": "같은 임베디드 팀 — 맡는 범위(펌웨어·저수준 제어·탑재 컴퓨터), 출시 판정 기준"},
+  {"n": 3, "title": "OpenAI 채용 · Control Systems Software Engineer, Robotics", "url": "https://jobs.ashbyhq.com/openai/60573bf4-13ad-4933-aba7-729f428e9f69", "kind": "posting", "date": "2026-09", "note": "같은 로봇 팀 — 실시간 제어, 주 5일 출근"},
+  {"n": 4, "title": "OpenAI 채용 · Robotics Test Engineer", "url": "https://jobs.ashbyhq.com/openai/0369bd4b-bfb1-4c36-90cb-4e3a24365150", "kind": "posting", "date": "2026-11", "note": "같은 로봇 팀 — HIL·가속 수명·환경 시험, AI 코딩 도구"},
+  {"n": 5, "title": "OpenAI 채용 · Electrical Engineer, PCBA Test Infrastructure, Robotics", "url": "https://jobs.ashbyhq.com/openai/83939922-2a95-4cc0-b8ff-e1b15ed5254b", "kind": "posting", "date": "2026-10", "note": "같은 로봇 팀 — 보드 bring-up·프로그래밍 시험대, JTAG/SWD·CAN, 결과마다 보드 판·펌웨어 버전 기록, 주 4일 출근"},
+  {"n": 6, "title": "OpenAI 채용 · Compute Electrical Engineer, Robotics", "url": "https://jobs.ashbyhq.com/openai/eb112d35-cd7e-45a4-8633-5d7ade298a39", "kind": "posting", "date": "2026-10", "note": "같은 로봇 팀 — 휴머노이드용 AI 추론 탑재 컴퓨터"},
+  {"n": 7, "title": "OpenAI 채용 · Robotics Software Engineer", "url": "https://jobs.ashbyhq.com/openai/fabfc6c5-57b5-49ba-aae9-e7dd5d7030ca", "kind": "posting", "date": "2026-06", "note": "같은 로봇 팀 — 데이터 수집 랩, Rust/C++, 급여 비교"},
+  {"n": 8, "title": "TechCrunch · New OpenAI job listings reveal its robotics plans", "url": "https://techcrunch.com/2025/01/10/new-openai-job-listings-reveal-its-robotics-plans/", "kind": "news", "date": "2025-01-10", "note": "로봇 부서를 해체했다 다시 꾸림, 하드웨어 책임자 영입(2024-11)"},
+  {"n": 9, "title": "TMTPost · OpenAI Builds Humanoid Robotics Lab, Expands More Than Fourfold", "url": "https://en.tmtpost.com/news/7853180", "kind": "news", "date": "2026-01-23", "note": "익명 소식통 — 샌프란시스코 랩 4배 넘게 성장, 회사는 논평 안 함"},
+  {"n": 10, "title": "Engadget · OpenAI is building a humanoid robot, but the body isn't the real challenge", "url": "https://engadget.com/2285040/openai-humanoid-robot-sam-altman-statement-real-challenge", "kind": "news", "date": "2026-10-17", "note": "사장 발언(휴머노이드, 2027년 시연), 구동기 공고들"},
+  {"n": 11, "title": "OpenAI Careers · Benefits", "url": "https://openai.com/careers/", "kind": "company", "note": "공식 복지 목록"},
+  {"n": 12, "title": "Embassy — The next-generation framework for embedded applications", "url": "https://embassy.dev/", "kind": "reference", "note": "async 실행기·HAL·embassy-boot·embassy-time·embassy-net"},
+  {"n": 13, "title": "Embassy Book", "url": "https://embassy.dev/book/", "kind": "reference", "note": "유휴 시 코어 재우기, 전원 끊김에 안전한 부트로더(시험 부팅·되돌리기)"},
+  {"n": 14, "title": "The Embedded Rust Book", "url": "https://docs.rust-embedded.org/book/", "kind": "reference", "note": "칩 위의 Rust, C 와 섞기"},
+  {"n": 15, "title": "The Rustonomicon · FFI", "url": "https://doc.rust-lang.org/nomicon/ffi.html", "kind": "reference"},
+  {"n": 16, "title": "RTIC Book (Real-Time Interrupt-driven Concurrency)", "url": "https://rtic.rs/2/book/en", "kind": "reference", "note": "Cortex-M NVIC 우선순위로 정적 스케줄"},
+  {"n": 17, "title": "Interrupt (Memfault) · A Guide to Watchdog Timers for Embedded Systems", "url": "https://interrupt.memfault.com/blog/firmware-watchdog-best-practices", "kind": "reference", "date": "2020-02-18", "note": "태스크 워치독, 인터럽트에서 먹이지 않기, 디버그 빌드에서도 켜 두기"},
+  {"n": 18, "title": "Interrupt (Memfault) · How to debug a HardFault on an ARM Cortex-M MCU", "url": "https://interrupt.memfault.com/blog/cortex-m-hardfault-debug", "kind": "reference", "date": "2019-11-20", "note": "CFSR·HFSR·쌓인 PC 로 원인 찾기"},
+  {"n": 19, "title": "Interrupt (Memfault) · Embedded C/C++ Unit Testing Basics", "url": "https://interrupt.memfault.com/blog/unit-testing-basics", "kind": "reference", "date": "2019-10-08"},
+  {"n": 20, "title": "Ferrocene — 안전 인증 Rust 툴체인", "url": "https://ferrocene.dev/", "kind": "reference", "note": "ISO 26262(ASIL D)·IEC 61508(SIL 3)·IEC 62304 인증"},
+  {"n": 21, "title": "ISO 10218-1:2025 · Robotics — Safety requirements — Part 1: Industrial robots", "url": "https://www.iso.org/standard/73933.html", "kind": "reference", "date": "2025-02", "note": "산업용 로봇 안전 표준 3판 — 기능 안전 요구 확대(유료 표준, 목차·소개만 참고)"},
+  {"n": 22, "title": "defmt — 작은 칩을 위한 로그 틀", "url": "https://defmt.ferrous-systems.com/", "kind": "reference"},
+  {"n": 23, "title": "probe-rs — 임베디드 디버그·플래시 도구", "url": "https://probe.rs/", "kind": "reference"},
+  {"n": 24, "title": "FreeRTOS · Mastering the FreeRTOS Real Time Kernel", "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book", "kind": "reference", "note": "공식 무료 책(PDF·GitHub)"},
+  {"n": 25, "title": "Google Security Blog · Memory Safe Languages in Android 13", "url": "https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html", "kind": "reference", "date": "2022-12"},
+  {"n": 26, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+  {"n": 27, "title": "OpenAI · Codex", "url": "https://openai.com/codex/", "kind": "company"},
+  {"n": 28, "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차", "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade", "kind": "news", "date": "2023"},
+  {"n": 29, "title": "O'Reilly · Making Embedded Systems, 2nd Edition", "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/", "kind": "reference", "date": "2024"},
+  {"n": 30, "title": "교보문고 · 이펙티브 러스트 (한빛미디어)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009194387", "kind": "reference", "date": "2024-10"}
+ ],
+ "caveat": "OpenAI 는 로봇의 펌웨어 구조·칩·버스를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 로봇 팀의 다른 공고, 그리고 언론 보도(사장 발언·익명 소식통)뿐입니다. bring-up 순서·워치독·안전 상태·통신 예산 같은 '보통 이런 것'은 Embassy·RTIC·Memfault Interrupt·ISO 10218 같은 공개 문서와 일반론({추론})으로 보였고, 예시 숫자는 모두 가상입니다.",
+ "resources": [
+  {"id": "embassy-book", "title": "Embassy Book", "by": "Embassy 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://embassy.dev/book/", "why": "공고가 이름을 든 async 임베디드 Rust 틀. 실행기·HAL·부트로더를 직접 돌려 보며 부팅·런타임·전원 관리 줄을 익힌다."},
+  {"id": "embedded-rust-book", "title": "The Embedded Rust Book", "by": "Rust Embedded Working Group", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.rust-embedded.org/book/", "why": "no_std·주변장치 접근·C 와 섞기까지 칩 위 Rust 의 출발점. Rust 요건과 '섞인 언어' 우대사항용."},
+  {"id": "rust-book", "title": "러스트 프로그래밍 언어 (한국어 번역)", "by": "Rust 공식 책 · 한국어 커뮤니티 번역", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://doc.rust-kr.org/", "why": "소유권·빌림·unsafe 를 한국어로. 임베디드 Rust 로 가기 전 언어 자체를 잡는다."},
+  {"id": "effective-rust-ko", "title": "이펙티브 러스트", "by": "데이비드 드라이스데일 · 남기혁 옮김 · 한빛미디어 · 2024", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009194387", "why": "중급 Rust 를 35개 항목으로. FFI 경계를 다루는 법과 no_std 같은 주제가 있어 C 펌웨어에 Rust 를 들이는 우대사항에 맞는다."},
+  {"id": "making-embedded", "title": "Making Embedded Systems (2판)", "by": "Elecia White · O'Reilly · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/", "why": "회로도·데이터시트 읽기, 인터럽트·타이밍·전력·모터·디버깅까지 펌웨어 구조 전반. bring-up·구조·맞바꿈 줄의 뼈대."},
+  {"id": "freertos-book", "title": "Mastering the FreeRTOS Real Time Kernel", "by": "FreeRTOS (공식 무료 책)", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book", "why": "선점형 RTOS 의 태스크·큐·인터럽트 처리를 기본부터. 'RTOS/런타임' 줄과 Embassy 와의 차이를 보는 기준점."},
+  {"id": "memfault-interrupt", "title": "Interrupt 블로그 — 워치독·HardFault 디버깅·단위 시험", "by": "Memfault", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://interrupt.memfault.com/blog/firmware-watchdog-best-practices", "why": "워치독 설계, Cortex-M 고장 레지스터 읽기, 하드웨어 없이 단위 시험하기를 실제 코드로. 안전 장치·원인 분석·시험 전략 줄용."},
+  {"id": "rtic-book", "title": "RTIC Book", "by": "RTIC 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://rtic.rs/2/book/en", "why": "인터럽트 우선순위를 스케줄러로 쓰는 다른 방식. 인터럽트·스케줄링 원리를 Embassy 와 견주며 이해한다."},
+  {"id": "nomicon-ffi", "title": "The Rustonomicon · FFI", "by": "Rust 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://doc.rust-lang.org/nomicon/ffi.html", "why": "C 와 Rust 가 서로 부를 때 지켜야 할 약속. 섞인 언어 구조 우대사항의 핵심 원문."},
+  {"id": "probe-rs", "title": "probe-rs · defmt", "by": "probe-rs 프로젝트 · Ferrous Systems", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://probe.rs/", "why": "Rust 펌웨어를 올리고 디버그하고 로그를 보는 도구. bring-up 첫날 쓰는 연장."},
+  {"id": "sre-postmortem", "title": "Postmortem Culture: Learning from Failure", "by": "Google SRE Book", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "원인 분석 줄에서 '무엇을 적고 어떻게 재발을 막나'의 틀."}
+ ],
+ "study_path": [
+  {"title": "칩 위의 Rust 첫걸음", "time": "3~4주", "goal": "개발 보드에 no_std Rust 펌웨어를 올리고, 디버거로 멈추고, 로그를 볼 수 있다.", "resources": ["rust-book", "embedded-rust-book", "probe-rs"], "task": "값싼 Cortex-M 보드(STM32·nRF·RP2040 중 하나)에 LED 깜박임 → 버튼 인터럽트 → I²C 센서 읽기를 Rust 로 만든다. probe-rs 로 올리고 defmt 로 로그를 찍는다."},
+  {"title": "원리 — 인터럽트·메모리·타이밍", "time": "3~4주", "goal": "인터럽트 우선순위·DMA·구조체 배치·최악 지연을 칩 동작으로 설명하고 재 볼 수 있다.", "resources": ["making-embedded", "freertos-book", "rtic-book"], "task": "타이머 인터럽트로 1kHz 루프를 만들고, GPIO 핀을 토글해 오실로스코프(없으면 로직 분석기)로 지터를 잰다. 우선순위를 바꾸거나 긴 처리를 끼워 넣어 최악 지연이 어떻게 바뀌는지 표로 남긴다."},
+  {"title": "async 펌웨어 구조", "time": "3주", "goal": "Embassy 로 태스크·채널·시간 제한을 설계하고, 저전력 대기를 확인할 수 있다.", "resources": ["embassy-book"], "task": "센서 읽기·제어 계산·통신 세 태스크를 Embassy 채널로 잇는다. 통신이 늦을 때 제어 태스크가 마감을 지키는지 재고, 유휴 시 전류를 USB 전력계로 잰다."},
+  {"title": "안전 장치와 고장 진단", "time": "3주", "goal": "워치독·안전 상태·HardFault 기록을 넣고, 고장을 일부러 내 확인할 수 있다.", "resources": ["memfault-interrupt", "sre-postmortem"], "task": "3단계 펌웨어에 태스크 워치독과 '센서 지연 → 줄여 돌기 → 안전 정지' 상태 기계를 넣는다. 센서 선을 뽑고, 무한 루프와 잘못된 포인터를 심어 리셋 원인·고장 레지스터가 다음 부팅에 남는지 확인하고 사후 분석 한 쪽을 쓴다."},
+  {"title": "C 와 섞기·시험 자동화 (선택)", "time": "계속", "goal": "C 펌웨어에 Rust 모듈을 FFI 로 넣고, PC 단위 시험과 실기기 시험을 CI 로 돌릴 수 있다.", "resources": ["nomicon-ffi", "effective-rust-ko", "memfault-interrupt"], "task": "제조사 C 예제 프로젝트에 Rust 로 쓴 메시지 파서(CRC 검사 포함)를 정적 라이브러리로 붙인다. 파서는 PC 에서 단위 시험, 보드는 시리얼로 결과를 읽는 작은 HIL 스크립트로 시험한다."}
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $380,000 ~ $445,000 + 주식(equity)**이 적혀 있다. 같은 임베디드 팀 관리자 공고($385K~$445K)와 거의 같은 범위다",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $380,000", "amount": 55480, "basis": "공고 · 2026년", "note": "샌프란시스코 근무, 주식 별도. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "amount": 64970, "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 기본급만이고 주식은 따로다 [1]"},
+   {"label": "같은 팀 임베디드 시스템 관리자 공고", "value": "연 $385,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "펌웨어·저수준 제어 팀을 이끄는 관리자 자리 [2]"},
+   {"label": "같은 로봇 팀 제어 소프트웨어 엔지니어 공고", "value": "연 $380,000 ~ $460,000", "basis": "공고 · 2026년", "peer": true, "note": "실시간 제어 담당 [3]"},
+   {"label": "같은 로봇 팀 로봇 소프트웨어 엔지니어 공고", "value": "연 $255,000 ~ $325,000", "basis": "공고 · 2026년", "peer": true, "note": "데이터 수집 랩 소프트웨어, 5년 이상 경력 요구 [7]"}
+  ],
+  "how": "범위는 채용 공고에 적힌 기본급이다 [1]. 데이터 수집 쪽 소프트웨어 공고보다 높고 관리자 공고와 같은 수준이라, 시니어 이상 개인 기여자 자리로 보인다 {추론}. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강", "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"},
+   {"name": "출산·육아 휴가", "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"},
+   {"name": "가족", "detail": "생명·상해 보험, 난임 치료·가족계획 지원"},
+   {"name": "휴가", "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"},
+   {"name": "퇴직", "detail": "회사 후원 퇴직연금"},
+   {"name": "성장", "detail": "연간 학습·성장 지원금, 직원별 국내 컨퍼런스 예산"},
+   {"name": "식사", "detail": "매일 아침·점심·저녁"},
+   {"name": "코칭", "detail": "본인과 부양가족 코칭 6회"},
+   {"name": "출장", "detail": "본인과 동반 가족의 해외 출장 보험"},
+   {"name": "근무 방식", "detail": "이 공고는 현장 근무(OnSite)다. 같은 로봇 팀 공고들은 주 4~5일 출근을 적었다"}
+  ],
+  "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [11]. 출근 일수는 이 공고가 아니라 같은 로봇 팀의 다른 공고에 적힌 것이다 [3][4][5]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 'San Francisco' 다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소다 [28]. 로봇 랩은 샌프란시스코에 있다는 보도만 있고 주소는 공개되지 않았다 [9] — 이 건물인지는 알 수 없다 {추론}."
+ }
+}
