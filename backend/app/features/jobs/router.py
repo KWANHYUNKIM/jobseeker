@@ -7,10 +7,11 @@
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Header, Query
+from fastapi import APIRouter, Depends, Header, Path, Query
 from fastapi.responses import JSONResponse, Response
 
 from app.features.jobs import service
+from app.features.jobs.constants import JOB_KEY_MAX, JOB_KEY_PATTERN
 from app.features.jobs.schemas import JobsQuery, jobs_query
 
 router = APIRouter(prefix="/api/jobs", tags=["jobs"])
@@ -27,6 +28,7 @@ def all_jobs(if_none_match: str | None = Header(None)) -> Response:
 
     크다(본문 포함 수십 MB, gzip 으로 줄어든다). 그래서 ETag 를 붙인다 — 바뀐 게 없으면 304 로
     끝나고 DB 를 훑지도 않는다. 뷰어 화면은 이걸 쓰지 않는다(쪽 단위 /api/jobs).
+    같은 머신(127.0.0.1:8771)에서만 부른다 — 밖으로 여는 nginx·serve_viewer 는 이 주소를 404 로 막는다(SEC-09).
     """
     etag = f'"{service.fingerprint()}"'
     if if_none_match == etag:
@@ -35,12 +37,12 @@ def all_jobs(if_none_match: str | None = Header(None)) -> Response:
 
 
 @router.get("/lookup")
-def lookup(url: str = Query(..., description="공고 원문 URL")) -> dict:
+def lookup(url: str = Query(..., max_length=2048, description="공고 원문 URL")) -> dict:
     """추천 목록은 url 만 들고 있다 — 그 공고의 주소 키를 돌려준다."""
     return service.lookup(url)
 
 
 @router.get("/{key}")
-def get_job(key: str) -> dict:
+def get_job(key: str = Path(..., max_length=JOB_KEY_MAX, pattern=JOB_KEY_PATTERN)) -> dict:
     """공고 한 건(본문 포함). key 는 뷰어 주소의 `/jobs/<사이트>-<번호>` 그 부분이다."""
     return service.get_job(key)

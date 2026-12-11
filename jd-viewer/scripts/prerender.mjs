@@ -185,6 +185,8 @@ const lectureIndex = readJson('lectures/index.json')
 const blogs = readJson('tech_blogs.json')
 
 const jobKey = (j) => `${j.site}-${j.pid}` // src/utils/urls.ts 의 jobKey 와 같은 규칙
+// src/utils/urls.ts 의 paths.job 과 같은 규칙 — 번호를 인코딩한다. 파일은 write() 가 디코딩한 이름으로 깐다.
+const jobPath = (j) => `/jobs/${j.site}-${encodeURIComponent(j.pid)}`
 const openJobs = jobs.filter((j) => j.status !== 'closed')
 // 같은 site-pid 가 두 번 들어오는 공고가 드물게 있다(원본 사이트의 중복 등록).
 // 주소는 하나여야 하므로 먼저 나온 것만 남긴다.
@@ -193,7 +195,7 @@ for (const j of openJobs) if (!byKey.has(jobKey(j))) byKey.set(jobKey(j), j)
 const jobPages = [...byKey.values()].slice(0, JOB_LIMIT)
 
 // 회사 페이지에서 공고로 이어 주려면 원본 URL → 내부 주소 map 이 필요하다.
-const pathByUrl = new Map(jobs.map((j) => [j.url, `/jobs/${jobKey(j)}`]))
+const pathByUrl = new Map(jobs.map((j) => [j.url, jobPath(j)]))
 
 const urls = [] // sitemap 재료: { loc, lastmod, changefreq, priority }
 const add = (loc, lastmod, changefreq, priority) => urls.push({ loc, lastmod, changefreq, priority })
@@ -279,7 +281,7 @@ const NOINDEX = new Set(['/wiki'])
 // 들어가고, 사이트맵에만 있는 주소보다 훨씬 빨리 발견된다.
 const jobLinks = jobPages
   .slice(0, 300)
-  .map((j) => `<li><a href="/jobs/${jobKey(j)}">${esc(j.company)} — ${esc(j.title)}</a></li>`)
+  .map((j) => `<li><a href="${jobPath(j)}">${esc(j.company)} — ${esc(j.title)}</a></li>`)
   .join('')
 
 const companyList = (stacks?.companies ?? []).filter((c) => c.posting_count >= 2)
@@ -355,7 +357,7 @@ for (const [path, seo] of Object.entries(TAB_SEO)) {
 
 // ── 공고 상세 ───────────────────────────────────────────────────────────
 for (const j of jobPages) {
-  const path = `/jobs/${jobKey(j)}`
+  const path = jobPath(j)
   const url = abs(path)
   const stack = (j.tech_stack ?? []).slice(0, 12)
   const head = [j.company, j.career, j.location].filter(Boolean).join(' · ')
