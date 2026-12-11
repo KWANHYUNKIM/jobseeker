@@ -1,0 +1,1150 @@
+{
+ "id": "openai-software-engineer-healthcare",
+ "company": "OpenAI",
+ "role": "Software Engineer, Healthcare (백엔드·풀스택)",
+ "team": "Applied AI · Applied AI Infrastructure — Healthcare 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:4923fd3e-acf2-4551-91ad-5a92ca81455b"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "병원·보험사·의료 IT 회사가 쓰는 **ChatGPT for Healthcare 와 의료용 API** 뒤의 서버 — 전자의무기록(EHR)과 기관 문서를 AI 에 잇는 연결·권한·기록 시스템을 만듭니다.[1][3]",
+  "env": "환자 정보(PHI)를 다루므로 **HIPAA 계약(BAA)·감사 기록·고객 키 암호화·역할별 권한** 같은 조건 안에서 일하고, 병원 시스템은 제각각이라 연결이 자주 끊깁니다.[3][7]",
+  "oneline": "AI 모델보다 **연결·권한·신뢰성**이 중심인 의료 백엔드 자리. 경력 5년 이상, 의료 경험은 '있으면 좋음'입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build backend and full-stack systems powering OpenAI’s healthcare products.",
+   "short": "병원용 ChatGPT·의료 API 가 돌아가는 서버와 화면을 설계하고 만든다.",
+   "why": "OpenAI 는 2026년 1월 의료 기관용 묶음(OpenAI for Healthcare)을 내놓았습니다 — 병원 직원이 쓰는 **ChatGPT for Healthcare** 와 의료 회사가 자기 제품에 붙이는 **API** 두 갈래이고, AdventHealth·Cedars-Sinai·HCA 같은 병원이 첫 고객으로 이름을 올렸습니다.[3] 이 팀은 병원(health system)·보험사·의료 IT 회사를 고객으로 둔다고 적었습니다.[1]",
+   "actually": {
+    "intro": "회사가 밝힌 제품 기능을 뒤에서 받쳐야 하는 것들입니다.",
+    "items": [
+     "**기관 계정 관리** — SAML SSO(회사 로그인으로 들어오기)·SCIM(인사 시스템과 계정 자동 동기화)·역할별 권한.[3]",
+     "**근거 달린 답** — 논문·지침을 근거로 답하고 제목·학술지·발행일을 인용으로 붙인다.[3]",
+     "**기관 문서 연결** — SharePoint 같은 사내 문서에서 그 병원의 승인된 지침을 찾아 답에 쓴다.[3]",
+     "**서식** — 퇴원 요약·환자 안내문·사전 승인(prior authorization) 서류 같은 공용 템플릿.[3]",
+     "**데이터 통제** — 데이터 보관 지역 선택·감사 기록·고객 관리 암호화 키·학습에 안 씀.[3]"
+    ]
+   },
+   "how_far": "제품 방향은 PM·임상 쪽이 정하고, 이 자리는 그걸 **서버·API·필요하면 화면까지** 끝까지 만듭니다. 공고가 '백엔드 또는 풀스택'이라 화면 경험은 필수가 아닙니다.[1]",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "oai-healthcare",
+    "oai-podcast14"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build services, APIs, and data pipelines that connect OpenAI products with healthcare systems and enterprise data.",
+   "short": "병원 안의 여러 시스템·문서를 ChatGPT 가 읽을 수 있게 잇는 API 와 데이터 흐름을 만든다.",
+   "why": "OpenAI 의료 책임자 Nate Gross 는 의료의 어려움으로 **시스템이 갈라져 있다**는 점을 꼽았습니다 — 기관마다, 또 기관 안의 도구마다 따로이고, 수백 개 시스템 중 일부는 종이·비정형·클라우드 밖이라 이를 한 AI 층으로 잇는 일이 아직 풀리지 않았다고 했습니다.[7] 의료 솔루션 페이지는 SharePoint·Outlook 연결과 MCP 서버(외부 자료를 AI 에 붙이는 표준)로 기관 자료를 붙인다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**커넥터** — 문서함·메일·EHR 마다 로그인 방식·속도 제한·데이터 모양이 달라 각각 어댑터를 둔다 {추론}",
+     "**권한 따라가기** — 회사는 '기존 권한 그대로' 확장한다고 적었다 — 원본에서 못 보는 문서는 AI 답에도 안 나와야 한다.[5]",
+     "**색인 파이프라인** — 문서를 받아 쪼개고 검색용 색인을 만들고, 원본이 바뀌거나 지워지면 따라 바꾼다 {추론}",
+     "**API 고객 쪽** — 수천 곳이 API 를 HIPAA 용도로 설정했고 Abridge(진료 대화 기록)·Ambience 같은 회사가 쓴다 — 이들이 기대는 안정성을 지킨다.[3]"
+    ]
+   },
+   "how_far": "어떤 시스템을 먼저 붙일지는 제품·영업이 정하고, 개발자는 **연결 하나를 끝까지 — 인증·동기화·권한·장애 처리까지** 책임지는 수준을 요구받습니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    7
+   ],
+   "study": [
+    "ddia",
+    "oai-podcast14"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop integrations with electronic health records and other healthcare data sources.",
+   "short": "병원 전자의무기록(EHR)·검사기관 데이터를 표준(FHIR)으로 받아 오는 연결을 만든다.",
+   "why": "의료 솔루션 페이지는 'EHR 업무 흐름의 허가된 환자 정보'를 ChatGPT 로 가져온다고 적었습니다.[5] 소비자용 ChatGPT Health 는 b.well 이라는 연결 회사를 통해 미국 의료기관 기록을 붙이고[4], b.well 은 이 연결이 **FHIR API** 를 쓰며 검사·영상 판독·진단·약·예방접종·진료 기록·퇴원 요약이 넘어온다고 했습니다.[9] OpenAI 는 2026년 1월 검사 결과·약·진료 녹음을 한데 모으던 Torch 를 인수했습니다.[10]",
+   "actually": {
+    "intro": "미국 EHR 연결의 표준 방식입니다. 이 팀의 내부 구조는 공개되지 않았습니다.",
+    "items": [
+     "**FHIR** — 환자·검사 결과·처방을 '리소스'라는 JSON 문서로 정하고 REST 로 읽고 찾는다. 예: `GET /MedicationRequest?patient=347` 은 그 환자의 처방 목록.[13]",
+     "**페이지 넘기기** — 검색 결과는 Bundle 로 오고 다음 쪽은 `next` 링크를 따라간다.[13]",
+     "**SMART 인증** — 앱이 OAuth2 로 토큰을 받고 `patient/Observation.rs` 처럼 '이 환자의 검사 결과 읽기·찾기'만 허락받는다.[14]",
+     "**서버끼리 연결** — 사람이 없는 동기화는 개인 키로 서명한 JWT 로 토큰을 받는다(토큰 수명 5분 권장, 새로 고침 토큰 없음).[15]",
+     "**EHR 회사 창구** — Epic 은 개발자용 시험 환경과 앱 등록 창구를 따로 연다.[19]",
+     "**나라 단위 연결** — 미국 정부는 TEFCA(전국 의료 정보 교환 틀)를 2023년 말부터 돌리고[20], CMS 는 네트워크가 FHIR API 로 데이터를 내주게 하는 상호운용 틀을 냈다.[21] Gross 는 'CMS 와 함께 국가 표준을 따른다'고 말했다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SMART scope 로 요청을 거르기 (직접 돌린 출력)",
+     "body": "토큰이 '이 환자의 검사(laboratory) 결과 읽기'만 허락했을 때, 활력징후·다른 환자·쓰기 요청은 막혀야 합니다. scope 문법은 SMART v2 의 꼴을 따랐습니다.[14] 실제 서버는 EHR 이 이 판단을 하지만, 우리 쪽에서도 받은 데이터가 허락 범위를 넘지 않는지 같은 식으로 확인합니다 {추론}.",
+     "lang": "python",
+     "code": "def allowed(scopes, ctx_patient, method, rtype, patient, category):\n    need = {\"GET\": \"rs\", \"POST\": \"c\", \"PUT\": \"u\", \"DELETE\": \"d\"}[method]\n    for s in scopes:\n        who, rest = s.split(\"/\", 1)\n        res, _, q = rest.partition(\"?\")\n        name, perms = res.split(\".\")\n        if name not in (rtype, \"*\") or not set(need) & set(perms):\n            continue\n        if who == \"patient\" and patient != ctx_patient:\n            continue  # 다른 환자의 기록\n        if q and q != f\"category={category}\":\n            continue  # 범위를 좁힌 scope\n        return True\n    return False\n\nscopes = [\"patient/Observation.rs?category=laboratory\", \"patient/Patient.r\"]\nprint(allowed(scopes, \"p1\", \"GET\", \"Observation\", \"p1\", \"laboratory\"))   # True\nprint(allowed(scopes, \"p1\", \"GET\", \"Observation\", \"p1\", \"vital-signs\"))  # False\nprint(allowed(scopes, \"p1\", \"GET\", \"Observation\", \"p2\", \"laboratory\"))   # False\nprint(allowed(scopes, \"p1\", \"POST\", \"Observation\", \"p1\", \"laboratory\"))  # False"
+    }
+   ],
+   "how_far": "공고는 EHR 경험을 '있으면 좋음'에 두었습니다.[1] 최소선은 **FHIR 리소스를 읽고 SMART 로 토큰을 받아 Epic 시험 환경에서 환자 검사 결과를 끌어오는 것**을 직접 해 본 정도입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    9,
+    10,
+    13,
+    14,
+    15,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "fhir-spec",
+    "smart-launch",
+    "epic-fhir",
+    "hapi-fhir",
+    "synthea"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design systems that meet demanding requirements around privacy, security, permissions, compliance, and data governance.",
+   "short": "환자 정보를 누가 언제 무엇을 봤는지 남기고, 필요한 만큼만 보이게 막는 구조를 설계한다.",
+   "why": "병원이 OpenAI 에 환자 정보를 맡기려면 HIPAA 의 업무 위탁 계약(BAA)이 필요하고, OpenAI 는 자격이 되는 고객에게 ChatGPT·API 모두 BAA 를 맺는다고 밝혔습니다.[3][5] 반대로 소비자용 Health 는 BAA 대상이 아니라고 따로 적었습니다 — 같은 회사 안에서도 두 제품의 규칙이 다릅니다.[6]",
+   "actually": {
+    "intro": "미국 법(45 CFR)이 정한 기술 안전장치와, 회사가 밝힌 통제입니다.",
+    "items": [
+     "**접근 통제** — 사람마다 고유 ID, 일정 시간 안 쓰면 자동 로그아웃, 암호화.[16]",
+     "**감사 기록** — 환자 정보에 닿은 활동을 기록하고 살펴볼 수 있게.[16] 회사도 감사 기록을 기능으로 내세웠다.[3]",
+     "**무결성·인증·전송 보안** — 기록이 몰래 바뀌지 않게, 접속한 사람이 맞는지, 네트워크로 갈 때 보호.[16]",
+     "**최소 필요** — 업무에 필요한 만큼만 쓰고 보이게 한다.[17]",
+     "**위탁 계약(BAA)** — 맡은 정보 보호·유출 보고·하청에도 같은 의무·끝나면 반환 또는 파기.[18]",
+     "**회사 쪽 통제** — 보관 지역 선택·고객 관리 암호화 키·학습에 안 씀.[3] 소비자 Health 는 별도 공간·별도 기억·추가 암호화, 연결을 끊으면 30일 안에 동기화 데이터 삭제.[4][6]"
+    ]
+   },
+   "how_far": "무엇이 법적으로 필요한지는 법무·보안·개인정보 팀이 정합니다.[1] 개발자는 그걸 **데이터 모델과 코드에 박아 넣는 것** — 기관별 분리, 권한 검사, 지우기·보관 기간, 감사 기록이 빠지지 않는 경로를 설계하는 일입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "hipaa-312",
+    "oauth-in-action"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own features and systems from early architecture and implementation through deployment, monitoring, and iteration.",
+   "short": "설계부터 배포·감시·고치기까지 한 기능을 한 사람이 끝까지 맡는다.",
+   "why": "공고는 이 자리를 '고객 문제와 복잡한 시스템 설계 사이를 오가는 제품 개발 역할'이라고 적었습니다.[1] 같은 조직(Applied AI)의 소비자 건강 공고도 '처음 시제품부터 출시·측정·개선까지 끝까지 맡는다'고 같은 말을 씁니다.[11]",
+   "actually": {
+    "items": [
+     "설계 문서 → 구현 → 단계적 출시 → 지표·알림 → 고객 반응을 보고 다음 판 {추론}",
+     "출시 기준을 임상·개인정보·안전 쪽과 같이 정하고, 실패를 이해한 뒤에 넓힌다 — 같은 팀 PM 공고의 방식.[12]",
+     "Penda Health 실험은 도구를 쓰는 클리닉의 절반에만 먼저 깔고 비교했다 — 의료에서는 '배포 뒤 측정'이 기능의 일부다.[8]"
+    ]
+   },
+   "how_far": "'누가 이걸 책임지나'에 내 이름이 들어가는 수준. 설계만 하거나 구현만 하는 분업에 익숙하면 맞지 않을 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    11,
+    12
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build reliable systems capable of handling complex data flows, partial failures, and evolving integration requirements.",
+   "short": "병원 시스템이 느리거나 일부만 답해도, 데이터가 빠지거나 두 번 들어가지 않게 만든다.",
+   "why": "연결 상대가 수백 개이고 일부는 클라우드 밖이라[7] 어딘가는 늘 느리거나 실패합니다. 환자 기록에서는 '검사 결과 하나가 조용히 빠진 것'이 큰 문제입니다 {추론}. 소비자 Health 도움말은 기록이 많으면 동기화에 몇 분 이상 걸릴 수 있다고 적었습니다.[6]",
+   "actually": {
+    "intro": "부분 실패를 다루는 일반적인 방법입니다.",
+    "items": [
+     "**시간 제한과 재시도** — 재시도는 간격을 점점 늘리고(지수 백오프) 무작위로 흩어(지터) 모두가 한꺼번에 다시 몰리지 않게.[23]",
+     "**멱등성** — 같은 요청이 두 번 와도 결과가 한 번과 같게. 요청마다 고유 키를 붙여 서버가 중복을 알아본다.[24]",
+     "**이어 받기** — 어디까지 받았는지(커서)를 저장하고 실패하면 거기서부터 {추론}",
+     "**규격 변화** — EHR 회사가 판을 올리면(Epic 시험 환경도 2026년 11월 판으로 올라갔다) 응답 모양이 바뀐다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "끊겨도 이어 받고, 겹쳐도 한 번만 (직접 돌린 출력)",
+     "body": "가짜 EHR 이 2~5번째 요청에 503 을 줍니다. 네 번 실패하면 그 회차는 보류하고, 다음 회차는 저장한 커서부터 이어 받습니다. 두 쪽에 겹쳐 온 obs2 는 한 번만 셉니다. 출력:\n  실패 1회 → 2초쯤 쉬고 같은 쪽부터\n  …\n  보류(다음 회차에 이어서) ['obs1', 'obs2']\n  완료 ['obs1', 'obs2', 'obs3', 'obs4']",
+     "lang": "python",
+     "code": "PAGES = {None: ([\"obs1\", \"obs2\"], \"p2\"), \"p2\": ([\"obs2\", \"obs3\"], \"p3\"), \"p3\": ([\"obs4\"], None)}\ncalls = {\"n\": 0}\n\ndef fetch(cursor):\n    calls[\"n\"] += 1\n    if 2 <= calls[\"n\"] <= 5:\n        raise TimeoutError(\"503\")\n    return PAGES[cursor]\n\ndef sync(saved, max_try=4):\n    cursor, tries = saved.get(\"cursor\"), 0\n    while True:\n        try:\n            rows, nxt = fetch(cursor)\n        except TimeoutError:\n            tries += 1\n            print(f\"  실패 {tries}회 → {min(8, 2 ** tries)}초쯤 쉬고 같은 쪽부터\")\n            if tries >= max_try:\n                return \"보류(다음 회차에 이어서)\"\n            continue\n        tries = 0\n        for r in rows:\n            saved.setdefault(\"seen\", set()).add(r)  # 같은 id 는 한 번만\n        saved[\"cursor\"] = cursor = nxt           # 받은 데까지 기록\n        if nxt is None:\n            return \"완료\"\n\nstate = {}\nprint(sync(state), sorted(state[\"seen\"]))\nprint(sync(state), sorted(state[\"seen\"]))"
+    }
+   ],
+   "how_far": "분산 시스템 이론을 외우는 것보다 **실패한 뒤 상태가 어떻게 되는지를 설계 단계에서 말할 수 있는 것**이 기준입니다 {추론}.",
+   "refs": [
+    6,
+    7,
+    19,
+    23,
+    24
+   ],
+   "study": [
+    "ddia",
+    "aws-retries",
+    "stripe-idem"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with product, research, security, privacy, GTM, and healthcare organizations to translate real-world workflows into scalable products.",
+   "short": "의사·병원의 실제 업무 순서를 듣고, 한 병원용이 아니라 여러 병원이 쓸 기능으로 바꾼다.",
+   "why": "OpenAI 의 의료 연구 리드 Karan Singhal 은 Penda Health 실험에서 연구팀이 케냐 클리닉에 여러 번 가서 의사들의 업무에 도구를 맞췄다('active change management')고 말했습니다.[7] 같은 팀 PM 공고는 고객 배치에서 되풀이되는 필요를 찾아 **다시 쓸 수 있는 기능**으로 만든다고 적었습니다.[12]",
+   "actually": {
+    "items": [
+     "Penda 의 도구는 EHR 안에서 진료 중 몇 순간에 환자 식별 정보를 뺀 기록을 API 로 보내고, 걱정할 게 있을 때만 끼어든다(초록 = 문제 없음, 노랑 = 눌러 볼 수 있는 알림, 빨강 = 보고 넘어가야 하는 창).[8]",
+     "처음엔 빨강 경고를 무시하는 비율이 35~40% 였고, 동료 챔피언·추적·보상을 붙인 뒤 20% 로 줄었다 — 기능만이 아니라 쓰는 방식까지 설계한 것.[8]",
+     "GTM(영업·고객 성공)이 데려온 병원의 요청을 기능 목록으로 바꾸고, 공통 패턴만 제품에 넣는다 {추론}"
+    ]
+   },
+   "how_far": "의학 지식은 필요 없지만, **의사·간호사의 화면과 순서를 직접 보고 질문할 수 있는 태도**가 필요합니다. 공고도 '고객과 직접 일하기'를 바라는 사람 줄에 넣었습니다.[1]",
+   "refs": [
+    1,
+    7,
+    8,
+    12
+   ],
+   "study": [
+    "penda",
+    "oai-podcast14"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the reliability, performance, observability, and operational maturity of production healthcare systems.",
+   "short": "의료 시스템이 잘 도는지 숫자로 보이게 하고, 장애를 줄이고 대응 절차를 다듬는다.",
+   "why": "병원은 AI 답을 '믿을 수 있나'를 먼저 봅니다 — Gross 는 의료진이 매일 AI 를 쓸 때 찾는 게 신뢰라고 했습니다.[7] 그 신뢰의 바닥은 '안 멈추고, 느리지 않고, 틀리면 알아채는 시스템'입니다 {추론}.",
+   "actually": {
+    "intro": "운영 성숙도의 일반적인 틀(구글 SRE)입니다.",
+    "items": [
+     "**SLO** — '연결 동기화 99.9% 성공' 같은 목표를 정하고 남은 오류 예산으로 출시 속도를 조절.[22]",
+     "**관측성** — 요청마다 지연·실패·어느 연결에서 막혔는지를 지표·로그·추적으로. 단, 로그에 환자 정보가 새지 않게 {추론}",
+     "**당직과 장애 대응** — 알림 → 대응 → 비난 없는 사후 검토(포스트모템).[22]",
+     "**사람 행동까지 지표로** — Penda 실험은 '빨강 경고를 남긴 채 넘어간 비율'을 재서 개선했다.[8]"
+    ]
+   },
+   "refs": [
+    7,
+    8,
+    22
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take ownership of ambiguous technical problems and drive them toward practical, durable solutions.",
+   "short": "정답이 정해지지 않은 문제를 맡아, 오래 버티는 현실적인 해법으로 끝낸다.",
+   "why": "의료 AI 연결은 Gross 스스로 '풀렸다고 할 수 없는' 문제라고 했습니다.[7] 제품도 1년 안에 소비자 Health·병원용 ChatGPT·의료 API·의사용 ChatGPT 로 빠르게 갈라졌습니다.[3][4][12]",
+   "actually": {
+    "items": [
+     "'병원 지침을 어디서 가져오나', '어느 EHR 부터 붙이나' 같은 질문에 시제품 → 측정 → 결정으로 답한다 {추론}",
+     "급한 고객 하나를 위한 임시 해법과, 여러 병원이 쓸 구조 사이에서 고른다 {추론}"
+    ]
+   },
+   "how_far": "면접에서 '정의되지 않은 문제를 맡아 끝낸 경험'을 구체적으로 말할 수 있어야 합니다. 요건 줄에도 같은 말이 다시 나옵니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    7,
+    12
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are a strong backend or full-stack engineer who enjoys building durable production systems.",
+   "short": "실제 서비스로 오래 도는 시스템을 만들어 온 백엔드·풀스택 개발자.",
+   "why": "팀 소개 문장 자체가 '백엔드와 풀스택 엔지니어를 찾는다'입니다.[1] 병원 고객은 한 번 붙이면 몇 년을 쓰는 기관이라, 빨리 만들고 버리는 것보다 오래 가는 구조가 중요합니다 {추론}.",
+   "how_far": "AI·의료 전문가가 아니라 **일반 백엔드의 기본기가 탄탄한 사람**입니다. 같은 조직 소비자 건강 공고는 '의료·AI 경험은 필요 없다'고 아예 적었습니다.[11]",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 5+ years of experience writing maintainable, production-quality software.",
+   "short": "실서비스 코드를 5년 넘게 써 온 경력. 남이 이어받아 고칠 수 있는 코드를 쓰는 사람.",
+   "why": "이 자리는 혼자 끝까지 맡는 범위가 넓어(설계 → 운영) 신입 자리가 아닙니다.[1] 같은 조직의 소비자 건강 공고도 같은 5년을 요구합니다.[11]",
+   "how_far": "'5년'보다 그 기간에 **운영 중인 시스템을 바꿔 본 경험**(이관·장애·성능)이 면접에서 확인됩니다 — 아래 요건 줄들이 그 목록입니다.[1]",
+   "refs": [
+    1,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong experience with backend services, APIs, data systems, or distributed systems.",
+   "short": "서버·API·데이터 저장·여러 서버가 같이 도는 시스템 중 하나 이상을 깊게.",
+   "why": "업무 ②(연결 API·데이터 흐름)와 ⑥(부분 실패)이 이 경험 위에 섭니다.[1]",
+   "level": {
+    "basic": "REST API 설계 · 관계형 DB 와 인덱스 · 트랜잭션 · 캐시",
+    "work": "큐·배치 파이프라인 · 재시도와 멱등성 · 페이지네이션 · 스키마 변경",
+    "team": "외부 시스템 수백 개와의 동기화 · 기관별 데이터 분리 · 부분 실패 뒤 일관성 {추론}"
+   },
+   "actually": {
+    "items": [
+     "'또는(or)'이라 넷 다가 아니라 하나라도 깊으면 된다.[1]",
+     "의료 데이터는 같은 환자의 기록이 여러 곳에서 겹쳐 오므로 **중복 제거와 출처 추적**이 데이터 시스템의 핵심 일이 된다 {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia",
+    "sys-design"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable reasoning about system architecture, data models, authentication, permissions, and integration boundaries.",
+   "short": "누가 무엇을 볼 수 있나, 어디까지가 우리 시스템인가를 설계 단계에서 따질 수 있다.",
+   "why": "의료 제품의 기능 대부분이 '권한' 문제입니다 — 기관 SSO·역할별 접근[3], EHR 쪽 SMART scope[14], 원본 권한 그대로 따르기[5]가 한 요청 안에서 겹칩니다.",
+   "actually": {
+    "items": [
+     "**인증과 권한을 가르기** — 로그인(누구인가)과 권한(무엇을 할 수 있나)은 다른 문제다. SMART 는 로그인에 OpenID(`openid fhirUser`)를, 권한에 scope 를 쓴다.[14]",
+     "**연결 경계** — EHR 이 주는 것, 우리가 저장하는 것, 모델에 보내는 것을 따로 정한다. Penda 는 모델에 식별 정보를 뺀 기록만 보냈다.[8]",
+     "**데이터 모델** — 기관(테넌트) → 사용자 → 역할 → 자료 출처 → 문서의 관계를 표로 {추론}"
+    ]
+   },
+   "refs": [
+    3,
+    5,
+    8,
+    14
+   ],
+   "study": [
+    "oauth-in-action",
+    "smart-launch"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience owning production systems at scale, including observability, testing, incident response, migrations, and rollout.",
+   "short": "큰 서비스를 운영하며 감시·테스트·장애 대응·데이터 이관·단계적 출시를 해 본 경험.",
+   "why": "업무 ⑤(끝까지 맡기)·⑧(운영 성숙도)의 경력 판입니다.[1] 의료 고객은 출시를 '켜고 보자'로 못 하니 단계적 출시와 되돌리기가 필수입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**이관** — 옛 구조와 새 구조를 한동안 같이 두고(넓히기 → 옮기기 → 좁히기) 끊김 없이 바꾼다.[26]",
+     "**단계적 출시** — 일부 사용자·기관에 먼저 켜고 지표를 본 뒤 넓힌다.[22]",
+     "**장애 대응** — 비난 없는 포스트모템으로 같은 장애를 막는다.[22]"
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    26
+   ],
+   "study": [
+    "sre-book",
+    "fowler-parallel"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can move between product requirements and technical architecture without losing ownership of either.",
+   "short": "'무엇을 만들까'와 '어떻게 만들까'를 둘 다 놓지 않는다.",
+   "why": "공고가 이 자리를 '고객 문제와 복잡한 시스템 설계 사이를 오가는 제품 개발 역할'이라고 정의했습니다.[1]",
+   "how_far": "PM 이 쓴 요구를 받아 구현만 하는 게 아니라, 기술 제약 때문에 요구를 바꿔야 할 때 **대안을 들고 가서 같이 정하는** 수준입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Operate with high agency and are comfortable taking ambiguous problems from definition through production.",
+   "short": "시키기 전에 움직이고, 문제 정의부터 운영 배포까지 스스로 끌고 간다.",
+   "why": "업무 ⑨와 같은 말입니다.[1] 의료 제품이 1년 사이 여러 갈래로 늘어난 조직이라[3][4][12] 할 일이 정리돼 내려오기를 기다리기 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    12
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy working directly with cross-functional partners and customers to understand complex workflows.",
+   "short": "의사·병원 IT 팀·다른 부서와 직접 만나 복잡한 업무 흐름을 알아내는 걸 즐긴다.",
+   "why": "연구팀은 Penda 실험 때 케냐에 여러 번 가 의사들과 업무를 같이 다듬었습니다.[7] 병원 업무는 기관·지역마다 다르다는 점도 Gross 가 짚었습니다 — 같은 병도 지역마다 다르게 치료하고, 진료 환경마다 가진 자원이 다릅니다.[7]",
+   "refs": [
+    7
+   ],
+   "study": [
+    "penda"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care deeply about reliability, privacy, security, and correctness.",
+   "short": "안 멈추고, 새지 않고, 틀리지 않는 것을 기능만큼 중요하게 여긴다.",
+   "why": "회사는 의료를 '위험이 큰 분야'라 부르고 높은 기준으로 배포한다고 적었습니다.[1] 소비자 Health 는 별도 공간·별도 기억·추가 암호화·학습 미사용을 설계 원칙으로 내세웠습니다.[4]",
+   "actually": {
+    "items": [
+     "**정확성** — 검사 수치·단위·날짜가 원본과 같게. 다른 출처에서 온 같은 기록을 겹치지 않게 {추론}",
+     "**개인정보** — 로그·오류 메시지·분석 데이터에 환자 정보가 새지 않게 {추론}",
+     "**신뢰** — 연결을 끊으면 30일 안에 동기화 데이터를 지운다 같은 약속을 코드가 지키게.[6]"
+    ]
+   },
+   "refs": [
+    1,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are motivated by the opportunity to improve healthcare through AI.",
+   "short": "AI 로 의료를 낫게 만드는 일 자체에 끌리는 사람.",
+   "why": "Gross 는 매주 ChatGPT 사용자 넷 중 하나가 건강 질문을 한다(하루 약 4천만 명)고 했고[7], 회사 발표는 매주 2억 3천만 명 넘게 건강 질문을 한다고 적었습니다.[4] 팀이 스스로를 '환자·의료진·의료 기관을 돕는 AI'로 소개합니다.[1]",
+   "how_far": "면접에서 '왜 의료인가'에 자기 이야기로 답할 수 있으면 됩니다. 회사는 일을 '바닥 올리기(누구나 쓰게)·바닥 쓸기(행정 부담 덜기)·천장 올리기'로 나눈다고 했습니다.[7]",
+   "refs": [
+    1,
+    4,
+    7
+   ],
+   "study": [
+    "oai-podcast14"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building enterprise SaaS products or platforms.",
+   "short": "기관 고객이 쓰는 SaaS — 기관별 분리·SSO·관리자 화면·감사 기록 — 를 만들어 본 경험.",
+   "why": "병원용 ChatGPT 는 기관 단위 제품이라 SAML SSO·SCIM·역할별 권한·감사 기록·보관 지역 선택이 기본으로 붙습니다.[3]",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with distributed systems, backend architecture, or large-scale data pipelines.",
+   "short": "여러 서버·큰 데이터 흐름을 다뤄 본 경험 — 병원 수백 곳의 기록 동기화가 그 크기다.",
+   "why": "b.well 은 연결 가능한 미국 의료기관이 220만 곳이 넘는다고 했습니다.[9] 이런 연결을 기관 고객 단위로 늘리면 동기화가 큰 데이터 파이프라인이 됩니다 {추론}.",
+   "refs": [
+    9
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building integrations with complex third-party systems or APIs.",
+   "short": "남의 시스템(EHR·문서함·인증 서버)에 붙어, 그쪽 규칙·장애·판 올림에 맞춰 온 경험.",
+   "why": "업무 ③(EHR 연결)과 ⑥(바뀌는 연결 요구)의 경력 판입니다.[1] Epic 같은 EHR 회사는 앱 등록·시험 환경 같은 자기 절차가 있습니다.[19]",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "epic-fhir"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with authentication, identity, permissions, or enterprise security.",
+   "short": "OAuth·SSO·권한 모델·기업 보안을 직접 구현해 본 경험.",
+   "why": "기관 SSO·SCIM[3]과 EHR 쪽 SMART(OAuth2 + 개인 키 서명 JWT)[14][15]가 이 일의 두 축입니다.",
+   "actually": {
+    "items": [
+     "SMART 서버 간 인증: 클라이언트가 개인 키로 서명한 JWT(iss·sub = 클라이언트 ID, aud = 토큰 주소, 5분 안 만료, 한 번 쓰는 jti)를 보내 토큰을 받는다.[15]",
+     "SCIM: 병원 인사 시스템에서 퇴사자가 빠지면 우리 쪽 계정도 바로 막힌다.[3]"
+    ]
+   },
+   "refs": [
+    3,
+    14,
+    15
+   ],
+   "study": [
+    "oauth-in-action",
+    "smart-launch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working in regulated industries such as healthcare, finance, or enterprise infrastructure.",
+   "short": "규제가 있는 업계(의료·금융·기업 인프라)에서 일해 본 경험 — 의료가 아니어도 된다.",
+   "why": "공고가 금융·기업 인프라도 같은 줄에 넣었습니다.[1] 감사 기록·접근 통제·위탁 계약 같은 일은 업계가 달라도 비슷한 모양입니다 {추론}.",
+   "how_far": "한국 금융권·공공 시스템에서 개인정보·감사 대응을 해 본 경험도 이 줄에 들어갑니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with healthcare interoperability, EHR systems, or healthcare data standards.",
+   "short": "의료 데이터 표준(FHIR 등)과 EHR 연결을 다뤄 본 경험.",
+   "why": "미국은 정부가 FHIR API 로 데이터를 내주게 하는 쪽으로 가고 있고[20][21], ChatGPT Health 의 기록 연결도 FHIR 위에 있습니다.[9]",
+   "actually": {
+    "items": [
+     "FHIR 리소스(Patient·Observation·MedicationRequest)·Bundle·검색 매개변수.[13]",
+     "SMART App Launch(사람이 있는 앱)·Backend Services(사람 없는 동기화).[14][15]",
+     "TEFCA·QHIN(전국 교환망) 같은 망 구조.[20]"
+    ]
+   },
+   "refs": [
+    9,
+    13,
+    14,
+    15,
+    20,
+    21
+   ],
+   "study": [
+    "fhir-spec",
+    "smart-launch",
+    "synthea"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building HIPAA-compliant products or systems.",
+   "short": "HIPAA(미국 의료 정보 보호법)를 지키는 제품을 만들어 본 경험.",
+   "why": "OpenAI 의 기관용 제품은 BAA 를 맺고 HIPAA 용도로 쓰이는 것이 전제입니다.[3][5] 기술 안전장치(접근 통제·감사·무결성·인증·전송 보안)가 법에 정해져 있습니다.[16]",
+   "refs": [
+    3,
+    5,
+    16
+   ],
+   "study": [
+    "hipaa-312"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building applied AI or conversational products.",
+   "short": "LLM 을 붙인 제품이나 대화형 서비스를 만들어 본 경험.",
+   "why": "의료 API 는 GPT-5.2 계열로 돌고, 차트 요약 같은 용도로 쓰입니다.[3] 대화형 제품에서는 근거 인용·모르면 모른다고 하기·더 물어보기가 중요하다고 연구 리드가 말했습니다.[7]",
+   "actually": {
+    "items": [
+     "HealthBench 는 의사 약 250명과 만든 5,000개 대화·48,500개 채점 기준으로 답을 평가한다.[7]",
+     "'화끈거려요'처럼 짧은 질문에는 바로 답하기보다 맥락을 더 묻는 것이 안전한 답으로 채점된다.[7]"
+    ]
+   },
+   "refs": [
+    3,
+    7
+   ],
+   "study": [
+    "oai-podcast14"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience in healthcare or health technology.",
+   "short": "의료·헬스테크 회사에서 일해 본 경험 — 필수는 아니다.",
+   "why": "'있으면 좋음' 줄의 마지막입니다.[1] 의료 데이터의 낯선 낱말(검사 분류·처방·진료 기록 종류)을 이미 알면 연결 일이 빨라집니다 {추론}.",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "외부 시스템 연동·인증·권한을 깊게 다뤄 본 백엔드 개발자[1]",
+   "규제 산업(금융·의료)에서 감사·개인정보 요건을 코드로 옮겨 본 사람[1]",
+   "의사·고객을 직접 만나 업무를 알아내는 게 즐거운 사람[1][7]",
+   "설계부터 운영까지 한 사람이 끝까지 맡는 방식이 편한 사람[1]"
+  ],
+  "hard": [
+   "경력 5년 이상이 요건이다 — 신입 자리가 아니다[1]",
+   "미국 샌프란시스코 근무(하이브리드)다 — 같은 팀 다른 공고는 주 3일 출근[2][12]",
+   "AI 모델 연구보다 연결·권한·운영이 일의 중심이다 {추론}",
+   "의료 기관 고객이라 출시·변경마다 확인 절차가 많다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "병원 EHR 동기화가 중간에 실패했어요. 다시 돌릴 때 빠짐·중복이 없게 하려면?",
+   "a": "커서 저장·멱등 키·재시도 간격.[23][24]"
+  },
+  {
+   "q": "의사가 사내 문서에서 못 보는 문서가 AI 답의 근거로 나오면 안 됩니다. 어떻게 막나요?",
+   "a": "원본 권한 따라가기와 색인 시점 권한 검사.[5]"
+  },
+  {
+   "q": "patient/Observation.rs?category=laboratory 토큰으로 활력징후를 요청하면?",
+   "a": "SMART v2 scope 문법.[14]"
+  },
+  {
+   "q": "환자 정보에 닿는 기능에 감사 기록을 넣는다면 무엇을 남기고 무엇을 남기지 않나요?",
+   "a": "HIPAA 기술 안전장치와 로그 속 개인정보.[16][17]"
+  },
+  {
+   "q": "기관 수천 곳이 쓰는 API 의 스키마를 끊김 없이 바꾸려면?",
+   "a": "넓히기 → 옮기기 → 좁히기.[26]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Healthcare",
+   "url": "https://jobs.ashbyhq.com/openai/4923fd3e-acf2-4551-91ad-5a92ca81455b",
+   "kind": "posting",
+   "date": "2026-09-15 게시",
+   "note": "Ashby 공개 API 로 확인 — 조직 Applied AI · 팀 Applied AI Infrastructure, 샌프란시스코 하이브리드, 기본급 $347K–$385K + 주식. 팀 소개·업무·요건"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 사이트 · Software Engineer, Healthcare (급여·복지 칸)",
+   "url": "https://openai.com/careers/software-engineer-healthcare-san-francisco/",
+   "kind": "posting",
+   "note": "기본급 범위·주식·복지 목록·이주 지원"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Introducing OpenAI for Healthcare",
+   "url": "https://openai.com/index/openai-for-healthcare/",
+   "kind": "company",
+   "date": "2026-01-08",
+   "note": "ChatGPT for Healthcare·의료 API, 병원 고객, BAA·보관 지역·감사 기록·고객 키, SSO·SCIM, SharePoint 연결, 의사 260명 이상"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Introducing ChatGPT Health",
+   "url": "https://openai.com/index/introducing-chatgpt-health/",
+   "kind": "company",
+   "date": "2026-01-07",
+   "note": "b.well 로 의료 기록 연결, 별도 공간·기억·암호화, 학습 미사용, 매주 2억 3천만 명"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Healthcare 솔루션 페이지",
+   "url": "https://openai.com/solutions/healthcare/",
+   "kind": "company",
+   "note": "BAA 아래 HIPAA 용도, SharePoint·Outlook·MCP 연결, EHR 업무의 허가된 환자 정보, 기존 권한 그대로"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 도움말 · Health in ChatGPT",
+   "url": "https://help.openai.com/en/articles/20001036-what-is-chatgpt-health",
+   "kind": "company",
+   "note": "소비자 Health 는 HIPAA·BAA 대상 아님, 연결 끊으면 30일 안에 삭제, 큰 기록은 동기화 몇 분 이상, 기록에 쓰기 불가"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI Podcast Ep. 14 · Building AI for better healthcare (Nate Gross · Karan Singhal)",
+   "url": "https://www.youtube.com/watch?v=VAzryGwnJW8",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "31분 — 자막 전부 읽음. 시스템이 갈라진 문제, CMS 표준, HealthBench(의사 약 250명·5,000 대화·48,500 기준), Penda 현장 작업, 하루 4천만 명"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Pioneering an AI clinical copilot with Penda Health",
+   "url": "https://openai.com/index/ai-clinical-copilot-penda-health/",
+   "kind": "company",
+   "date": "2025-07-22",
+   "note": "EHR 안 배경 실행·식별 정보 제거·초록/노랑/빨강, 39,849 진료, 진단 오류 16%·치료 오류 13% 감소, 빨강 무시 비율 35~40% → 20%"
+  },
+  {
+   "n": 9,
+   "title": "b.well · Connecting your health records into ChatGPT",
+   "url": "https://resources.icanbwell.com/connecting-your-health-records-into-chatgpt/",
+   "kind": "reference",
+   "date": "2026-01-08",
+   "note": "연결 상대 회사의 글 — FHIR API, 의료기관 220만 곳 이상·보험 300곳 이상, 넘어오는 기록 종류"
+  },
+  {
+   "n": 10,
+   "title": "SiliconANGLE · OpenAI buys Torch to bring unified medical data into ChatGPT Health",
+   "url": "https://siliconangle.com/2026/01/12/openai-buys-torch-bring-unified-medical-data-chatgpt-health/",
+   "kind": "news",
+   "date": "2026-01-12",
+   "note": "검사 결과·약·진료 녹음을 모으던 스타트업 인수 — 검색 결과 요약으로 확인"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI 채용 · Full Stack Software Engineer, Consumer Health",
+   "url": "https://jobs.ashbyhq.com/openai/cc1ea124-47ad-4b81-9e4e-0c69e525b62a",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 조직(Applied AI Infrastructure) 소비자 건강 공고 — 5년 이상, 의료·AI 경험 불필요, $347K–$385K"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI 채용 · Product Manager, Healthcare",
+   "url": "https://jobs.ashbyhq.com/openai/7f925a0c-c808-40ab-8daf-bbd5ea2aae2b",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 Healthcare 팀 PM — ChatGPT for Clinicians, 평가·출시 기준, 재사용 기능, 샌프란시스코 주 3일 출근·이주 지원"
+  },
+  {
+   "n": 13,
+   "title": "HL7 FHIR · Developer's Introduction",
+   "url": "https://www.hl7.org/fhir/overview-dev.html",
+   "kind": "reference",
+   "note": "리소스·REST 상호작용·검색·Bundle 페이지 링크(R5 판)"
+  },
+  {
+   "n": 14,
+   "title": "HL7 SMART App Launch v2.2 · Scopes and Launch Context",
+   "url": "https://hl7.org/fhir/smart-app-launch/scopes-and-launch-context.html",
+   "kind": "reference",
+   "note": "patient/user/system + 리소스 + cruds, 조건으로 좁힌 scope, openid fhirUser"
+  },
+  {
+   "n": 15,
+   "title": "HL7 SMART App Launch v2.2 · Backend Services",
+   "url": "https://hl7.org/fhir/smart-app-launch/backend-services.html",
+   "kind": "reference",
+   "note": "client credentials + 개인 키 서명 JWT(5분 안 만료·jti), 토큰 300초 권장, 새로 고침 토큰 없음"
+  },
+  {
+   "n": 16,
+   "title": "45 CFR § 164.312 · Technical safeguards (Cornell LII)",
+   "url": "https://www.law.cornell.edu/cfr/text/45/164.312",
+   "kind": "reference",
+   "note": "접근 통제·감사·무결성·사람/주체 인증·전송 보안"
+  },
+  {
+   "n": 17,
+   "title": "45 CFR § 164.502 · Uses and disclosures — (b) Minimum necessary (Cornell LII)",
+   "url": "https://www.law.cornell.edu/cfr/text/45/164.502",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "45 CFR § 164.504(e) · Business associate contracts (Cornell LII)",
+   "url": "https://www.law.cornell.edu/cfr/text/45/164.504",
+   "kind": "reference",
+   "note": "위탁 계약에 들어갈 의무 — 보호·보고·하청·반환/파기"
+  },
+  {
+   "n": 19,
+   "title": "Epic on FHIR (개발자 사이트)",
+   "url": "https://fhir.epic.com/",
+   "kind": "reference",
+   "note": "시험 환경·앱 등록·API 문서, 2026년 11월 판 시험 환경"
+  },
+  {
+   "n": 20,
+   "title": "ASTP/ONC · TEFCA",
+   "url": "https://www.healthit.gov/topic/interoperability/policy/trusted-exchange-framework-and-common-agreement-tefca",
+   "kind": "reference",
+   "note": "전국 교환 틀, 2023년 12월 첫 QHIN 지정"
+  },
+  {
+   "n": 21,
+   "title": "CMS · Health Tech Ecosystem Interoperability Framework",
+   "url": "https://www.cms.gov/initiatives/health-technology-ecosystem/overview/interoperability-framework",
+   "kind": "reference",
+   "note": "FHIR API 로 데이터 제공을 요구하는 자발적 틀 — 검색 결과 요약으로 확인"
+  },
+  {
+   "n": 22,
+   "title": "Google · Site Reliability Engineering (온라인 무료판)",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "note": "SLO·오류 예산·장애 대응·포스트모템·출시"
+  },
+  {
+   "n": 23,
+   "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Stripe · Designing robust and predictable APIs with idempotency",
+   "url": "https://stripe.com/blog/idempotency",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "OpenAI · Terms of Use",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "note": "OpenAI OpCo, LLC · 1455 3rd Street, San Francisco, CA 94158 (같은 회사 앞선 풀이에서 확인)"
+  },
+  {
+   "n": 26,
+   "title": "Martin Fowler · Parallel Change",
+   "url": "https://martinfowler.com/bliki/ParallelChange.html",
+   "kind": "reference",
+   "note": "expand → migrate → contract"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI 채용 · Applied AI Architect, Healthcare & Life Sciences",
+   "url": "https://jobs.ashbyhq.com/openai/1baad891-43b8-4e2a-9e6c-f68741e718a4",
+   "kind": "posting",
+   "date": "2026-09",
+   "note": "의료 고객 담당 기술 직무 — $221K–$278K + 주식·커미션"
+  },
+  {
+   "n": 28,
+   "title": "OpenAI 채용 · Research Engineer / Research Scientist, Health",
+   "url": "https://jobs.ashbyhq.com/openai/6785d983-8831-46d0-9c81-443f83664948",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "의료 연구 직무 — $380K–$500K"
+  }
+ ],
+ "caveat": "이 팀(Healthcare · Applied AI Infrastructure)의 내부 구조를 설명한 엔지니어링 발표는 찾지 못했습니다. 회사 근거는 제품 발표 글·도움말·같은 팀의 다른 공고와 의료 책임자·연구 리드의 팟캐스트(자막 전부 읽음)입니다. EHR 연결·인증·HIPAA 의 구체적인 모양은 FHIR·SMART 표준과 미국 법 조문으로 '보통 이런 것'을 보였습니다. HHS 와 Fierce Healthcare 페이지는 접속이 막혀(403) 법 조문은 Cornell LII 판으로, Torch 인수는 다른 기사로 확인했습니다. 예시 코드의 데이터는 가짜입니다. 2026-12-11 기준.",
+ "resources": [
+  {
+   "id": "oai-healthcare",
+   "title": "Introducing OpenAI for Healthcare",
+   "by": "OpenAI · 2026-01",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/openai-for-healthcare/",
+   "why": "이 팀이 만드는 제품(병원용 ChatGPT·의료 API)과 고객·통제 기능을 한 번에. 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "oai-podcast14",
+   "title": "Building AI for better healthcare — the OpenAI Podcast Ep. 14",
+   "by": "OpenAI · Nate Gross · Karan Singhal · 31분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=VAzryGwnJW8",
+   "why": "의료 책임자가 꼽은 어려움(갈라진 시스템·연결)과 연구팀이 평가를 만드는 방식. '왜 의료인가' 답을 준비할 때."
+  },
+  {
+   "id": "penda",
+   "title": "Pioneering an AI clinical copilot with Penda Health",
+   "by": "OpenAI · 2025-07",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/ai-clinical-copilot-penda-health/",
+   "why": "EHR 안에서 AI 가 언제 부르고 어떻게 끼어드는지, 배포 뒤 무엇을 쟀는지 — 업무 ⑤⑦⑧의 실제 사례."
+  },
+  {
+   "id": "fhir-spec",
+   "title": "HL7 FHIR 명세 · Developer's Introduction",
+   "by": "HL7 International",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.hl7.org/fhir/overview-dev.html",
+   "why": "리소스·REST·검색·Bundle — EHR 연결(업무 ③)과 우대사항 '의료 데이터 표준'의 바탕."
+  },
+  {
+   "id": "smart-launch",
+   "title": "SMART App Launch (v2.2)",
+   "by": "HL7 International",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hl7.org/fhir/smart-app-launch/",
+   "why": "EHR 에 붙는 OAuth2 — scope 문법·실행 맥락·서버 간 인증. 인증·권한 요건과 우대사항을 같이 채운다."
+  },
+  {
+   "id": "epic-fhir",
+   "title": "Epic on FHIR",
+   "by": "Epic Systems",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://fhir.epic.com/",
+   "why": "미국 대형 EHR 의 시험 환경과 앱 등록 — 실제 EHR API 를 직접 불러 보는 곳."
+  },
+  {
+   "id": "hapi-fhir",
+   "title": "HAPI FHIR 공개 시험 서버",
+   "by": "HAPI FHIR (Smile Digital Health)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://hapi.fhir.org/",
+   "why": "가입 없이 FHIR 리소스를 올리고 검색해 볼 수 있다. 첫 연습용."
+  },
+  {
+   "id": "synthea",
+   "title": "Synthea — 합성 환자 데이터 생성기",
+   "by": "MITRE · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://synthetichealth.github.io/synthea/",
+   "why": "진짜 환자 정보 없이 FHIR 형식의 가상 환자 기록을 대량으로 만든다. 동기화·중복 제거 연습 데이터."
+  },
+  {
+   "id": "hipaa-312",
+   "title": "45 CFR § 164.312 · HIPAA 기술 안전장치",
+   "by": "미국 연방규정(Cornell LII 판)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.law.cornell.edu/cfr/text/45/164.312",
+   "why": "접근 통제·감사·무결성·인증·전송 보안의 원문. 업무 ④와 우대사항 'HIPAA 제품' 의 체크리스트."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·파티션·트랜잭션·스트림 처리 — '데이터 시스템·분산 시스템' 요건과 부분 실패를 다루는 눈을 기른다."
+  },
+  {
+   "id": "sys-design",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84",
+   "why": "처리율 제한·키-값 저장소·알림 시스템 같은 설계 면접 문제를 단계별로. 설계 면접 대비용."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google (온라인 무료판)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "SLO·오류 예산·당직·포스트모템 — '운영 성숙도'와 '장애 대응·출시' 요건의 원전. 필요한 장만."
+  },
+  {
+   "id": "aws-retries",
+   "title": "Timeouts, retries, and backoff with jitter",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "why": "재시도가 장애를 키우는 경우와 지수 백오프·지터. 부분 실패 업무(⑥)의 기본."
+  },
+  {
+   "id": "stripe-idem",
+   "title": "Designing robust and predictable APIs with idempotency",
+   "by": "Stripe 블로그",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://stripe.com/blog/idempotency",
+   "why": "멱등 키로 '두 번 와도 한 번'을 만드는 법. 동기화·쓰기 API 설계에 그대로 쓴다."
+  },
+  {
+   "id": "oauth-in-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "클라이언트·인가 서버·보호 자원을 직접 만들며 OAuth 2 를 익힌다. SMART 를 이해하는 바탕."
+  },
+  {
+   "id": "fowler-parallel",
+   "title": "Parallel Change",
+   "by": "Martin Fowler · bliki",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/bliki/ParallelChange.html",
+   "why": "넓히기 → 옮기기 → 좁히기로 끊김 없이 인터페이스·스키마를 바꾸는 법. '이관' 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 만드는 것 알기",
+   "time": "2~3일",
+   "goal": "이 팀의 제품 두 갈래(병원용 ChatGPT·의료 API)와 소비자 Health 의 차이를 설명할 수 있다.",
+   "resources": [
+    "oai-healthcare",
+    "oai-podcast14",
+    "penda"
+   ],
+   "task": "세 제품(소비자 Health·ChatGPT for Healthcare·의료 API)을 표로 — 누가 쓰나, 어떤 데이터가 들어오나, BAA 여부, 권한은 누가 정하나."
+  },
+  {
+   "title": "FHIR 로 환자 기록 받아 오기",
+   "time": "1~2주",
+   "goal": "FHIR 서버에서 한 환자의 검사·처방을 검색하고 Bundle 을 끝까지 넘겨 받는다.",
+   "resources": [
+    "fhir-spec",
+    "hapi-fhir",
+    "synthea"
+   ],
+   "task": "Synthea 로 가상 환자 100명을 만들어 HAPI 시험 서버(또는 로컬 HAPI)에 올리고, 환자별 검사 결과를 페이지 끝까지 받아 내 DB 표로 옮긴다."
+  },
+  {
+   "title": "SMART 인증과 권한",
+   "time": "1~2주",
+   "goal": "SMART 로 토큰을 받고, scope 범위 밖 요청이 막히는 것을 확인한다.",
+   "resources": [
+    "smart-launch",
+    "epic-fhir",
+    "oauth-in-action"
+   ],
+   "task": "Epic 시험 환경에 앱을 등록해 Backend Services(개인 키 서명 JWT)로 토큰을 받고, 위 풀이의 scope 검사기를 내 코드에 붙여 허락 밖 데이터가 저장되지 않게 한다."
+  },
+  {
+   "title": "끊겨도 맞는 동기화",
+   "time": "2~3주",
+   "goal": "부분 실패·재시도·중복이 있어도 결과가 같은 동기화 작업을 만든다.",
+   "resources": [
+    "ddia",
+    "aws-retries",
+    "stripe-idem"
+   ],
+   "task": "2단계 동기화에 일부러 503·시간 초과를 섞고(가짜 서버), 커서 저장·지수 백오프·멱등 키로 몇 번을 다시 돌려도 같은 결과가 나오는지 테스트로 증명한다."
+  },
+  {
+   "title": "운영과 규제",
+   "time": "계속",
+   "goal": "감사 기록·SLO·단계적 출시를 갖춘 서비스로 만들고, HIPAA 기술 안전장치에 맞춰 점검한다.",
+   "resources": [
+    "hipaa-312",
+    "sre-book",
+    "fowler-parallel",
+    "sys-design"
+   ],
+   "task": "4단계 서비스에 '누가 어느 환자 기록을 봤나' 감사 표와 동기화 성공률 대시보드를 붙이고, 스키마 하나를 넓히기 → 옮기기 → 좁히기로 바꿔 본다. §164.312 다섯 항목에 내 서비스가 어떻게 답하는지 한 쪽으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $347,000 ~ $385,000 + 주식**이 적혀 있다 — 같은 조직 소비자 건강 엔지니어 공고와 같은 범위",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $347,000",
+    "basis": "공고 · 2026년",
+    "note": "Ashby 공개 API 의 급여 칸, 주식 별도 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $385,000",
+    "basis": "공고 · 2026년",
+    "note": "근무지·기술·경력에 따라 달라질 수 있다고 적었다 [2]"
+   },
+   {
+    "label": "주식(지분)",
+    "value": "제공 (금액 표기 없음)",
+    "basis": "공고 · 2026년",
+    "note": "'Offers Equity' 표기와 보너스 대상자 언급만 있다 [1][2]"
+   },
+   {
+    "label": "Full Stack SWE, Consumer Health",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직(Applied AI Infrastructure) 소비자 건강 공고 [11]"
+   },
+   {
+    "label": "Applied AI Architect, Healthcare & Life Sciences",
+    "value": "연 $221,000 ~ $278,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "의료 고객 담당 기술 직무, 주식·커미션 별도 [27]"
+   },
+   {
+    "label": "Research Engineer / Scientist, Health",
+    "value": "연 $380,000 ~ $500,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "의료 연구 직무 [28]"
+   }
+  ],
+  "how": "미국 공고는 급여 범위를 적는 곳이 많고, 이 공고도 기본급 범위만 적었다 [1][2]. 주식이 보상의 큰 몫일 수 있지만 금액이 없어 비교하지 않았다 {추론}. OpenAI 는 비상장사라 공시된 직원 평균 급여가 없고, 한국 회사의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "본인·가족 의료·치과·안과, 회사가 HSA(건강 저축 계좌)에 적립"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 돌봄 FSA·통근 계좌"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭(비율 표기 없음)"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산 부모 최대 24주, 비출산 부모 20주 유급"
+   },
+   {
+    "name": "의료·간병 휴가",
+    "detail": "최대 8주 유급"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직(exempt) 자율 PTO, 비면제직 연 최대 15일"
+   },
+   {
+    "name": "공휴일",
+    "detail": "유급 공휴일 13일 이상 + 사무실 휴무일, 유급 병가"
+   },
+   {
+    "name": "보험",
+    "detail": "기본 생명·장애 보험 회사 부담"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강·웰니스 지원"
+   },
+   {
+    "name": "학습",
+    "detail": "연간 교육·성장 지원금(금액 표기 없음)"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사 + 배달 식사 크레딧"
+   },
+   {
+    "name": "이사",
+    "detail": "자격이 되는 새 직원 이주 지원"
+   }
+  ],
+  "note": "이 공고의 OpenAI 채용 사이트 복지 칸이다(2026년, 미국 근무자 기준) [2]. 기부 매칭·웰니스 지원금 같은 과세 항목도 있을 수 있다고 적었다 [2]."
+ },
+ "location": {
+  "name": "OpenAI 샌프란시스코 본사 — 공고 근무지: 샌프란시스코, 하이브리드",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco",
+  "near": "샌프란시스코 미션 베이 {추론}",
+  "note": "공고 근무지는 샌프란시스코, 근무 방식은 하이브리드다 [1]. 같은 팀 PM 공고는 주 3일 사무실 출근이라고 적었다 [12]. 주소는 OpenAI 이용약관의 회사 주소다 [25] — 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
