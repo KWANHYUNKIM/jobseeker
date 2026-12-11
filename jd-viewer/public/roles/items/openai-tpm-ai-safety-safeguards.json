@@ -1,0 +1,967 @@
+{
+ "id": "openai-tpm-ai-safety-safeguards",
+ "company": "OpenAI",
+ "role": "Technical Program Manager, AI Safety & Safeguards",
+ "team": "Technical Program Management 부서 · 안전·세이프가드 프로그램",
+ "jobs": [
+  "ats-ashby:OpenAI:3a05c5d7-fdd9-4e0e-823a-2ae08b59958b"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "모델을 ChatGPT·API·기업용·클라우드 파트너에 내보낼 때 붙는 **안전장치**(평가·분류기·감시·집행·사람 검토)를 여러 팀이 제때 만들고 붙이고 운영하도록 **프로그램을 끌고 가는** 자리입니다.[1]",
+  "env": "엔지니어·연구·제품뿐 아니라 법무·정책·운영(T&S)·영업, 그리고 바깥의 클라우드 파트너까지 한 출시에 엮입니다.[1][3] 위험이 큰 출시는 생물 위험 분류기·추론 감시기·계정 집행·버그 바운티가 한꺼번에 준비돼야 나갑니다.[7]",
+  "oneline": "코드를 쓰는 자리가 아니라 **안전장치가 빠짐없이, 제때, 통하게** 붙도록 일정·의존성·위험·결정을 책임지는 기술 PM. 시스템 설계를 엔지니어와 같은 말로 따질 수 있어야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Partner with product, engineering, research, and design to shape technical roadmaps, long-term platform direction, and safeguards priorities across ChatGPT, API, enterprise, and cloud environments.",
+   "short": "제품·엔지니어·연구·디자인과 함께 '어떤 안전장치를 어느 제품에 언제' 붙일지 로드맵을 짠다.",
+   "why": "OpenAI 의 모델은 한 곳에서만 나가지 않습니다 — ChatGPT, 개발자 API, 기업용, 그리고 파트너 클라우드에서 돕니다.[1][3] 같은 위험도 판에 따라 막는 장치가 다릅니다. 예를 들어 API 개발자에게는 무료 Moderation API(입력·출력이 해로운지 점수를 주는 분류기)를 주고[11], Azure 에서는 Microsoft 가 기본 콘텐츠 필터를 따로 겁니다.[13]",
+   "actually": {
+    "intro": "같은 부서 다른 공고·회사 글에서 보이는 로드맵 항목입니다.",
+    "items": [
+     "**판(surface)마다 빈칸 찾기** — ChatGPT 에는 있는데 API·기업용에는 없는 장치가 무엇인지 표로 본다.[4]",
+     "**우선순위** — 지금 급한 안전 요구와 오래 걸리는 연구·플랫폼 투자를 저울질한다(Safety Systems 프로그램 매니저 공고의 표현).[4]",
+     "**공통 플랫폼으로** — 제품마다 따로 만들지 않고 공유 도구·피드백 흐름으로 묶어 모든 판에 같은 기준을 건다.[4]",
+     "**개발자용 장치** — 분류기를 공개 도구로 내놓는 것도 로드맵이다(omni-moderation 2024-09, gpt-oss-safeguard 2025-10).[9][11]"
+    ]
+   },
+   "how_far": "무엇을 만들지는 제품·연구 리드가 정합니다. TPM 은 **목표·순서·의존성·성공 기준**을 한 장으로 만들어 모두가 같은 그림을 보게 합니다.[4] {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    9,
+    11,
+    13
+   ],
+   "study": [
+    "oa-moderation",
+    "azure-guardrails"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate product and safety objectives into execution plans that balance near-term delivery, long-term platform evolution, customer needs, and responsible deployment.",
+   "short": "'안전하게 내보내자'는 목표를 누가·언제·무엇을 하는 실행 계획으로 바꾼다.",
+   "why": "안전 목표는 대개 문장으로 옵니다('이 모델은 생물 위험 높음으로 다룬다'). 그 한 문장이 ChatGPT agent 출시 때는 분류기·감시기·계정 집행·신속 패치 절차·버그 바운티라는 **여러 팀의 일감**으로 바뀌었습니다.[7]",
+   "actually": {
+    "items": [
+     "**목표 → 일감 쪼개기** — 무엇이 끝나야 '안전장치가 있다'고 말할 수 있나를 산출물 목록으로.{추론}",
+     "**지금 vs 나중** — 이번 출시는 임시 규칙으로 막고, 다음 분기에 공통 플랫폼으로 옮기는 식의 두 겹 계획.[4]",
+     "**고객 요구와 맞추기** — 막는 장치가 정상 사용자를 얼마나 불편하게 하나도 계획에 넣는다(과잉 차단).[4]"
+    ]
+   },
+   "refs": [
+    4,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead cross-functional programs end to end—from problem definition and technical design through implementation, launch, iteration, and operational follow-through.",
+   "short": "문제 정의부터 설계·구현·출시·개선·운영까지 한 프로그램을 끝까지 맡는다.",
+   "why": "안전장치는 출시로 끝나지 않습니다. OpenAI 는 출시 뒤에도 감시·버그 바운티·실사용 트래픽에서 찾은 탈옥(jailbreak, 안전장치를 우회하는 요청)을 빨리 막는 **신속 대응 절차**를 둡니다.[7] 같은 조직의 운영 공고도 '시범 → 근거로 확대 결정 → 계속 운영'을 한 사람이 끌고 가라고 적었습니다.[5]",
+   "flows": [
+    {
+     "caption": "안전장치 프로그램의 한 바퀴 [4][5][7]",
+     "steps": [
+      "문제 정의 · 어떤 해를 막나, 성공 기준",
+      "설계 · 분류기·감시·집행·사람 검토 중 무엇을",
+      "구현 · 여러 팀 일정·의존성",
+      "출시 판정 · go/no-go",
+      "운영 · 감시·탈옥 패치·검토 대기량",
+      "개선 · 반복되는 문제를 연구·엔지니어링 과제로"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "TPM 은 모든 칸에 관여하지만 각 칸의 실무는 그 팀 몫입니다. 끝까지 맡는다는 것은 **출시 뒤 운영 담당이 정해질 때까지** 손을 떼지 않는다는 뜻입니다.[6]",
+   "refs": [
+    4,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own milestones, dependencies, risk mitigation, decision-making, and accountability across engineering, infrastructure, integrity, trust and safety, legal, policy, operations, and go-to-market teams.",
+   "short": "여러 팀에 걸친 일정·의존성·위험·결정·책임자를 한 사람이 쥐고 관리한다.",
+   "why": "안전 출시는 팀 하나가 늦어도 멈춥니다. 같은 조직의 운영 공고는 이 일을 위한 도구를 **로드맵·결정 기록·상황 보고·위험 목록(risk register)·운영 회의**로 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**의존성 그래프** — 무엇이 먼저 끝나야 하나를 그리고, 가장 긴 길(critical path)을 찾는다.{추론}",
+     "**위험 목록** — 위험마다 가능성·영향·담당·대응·기한.[6]",
+     "**결정 기록** — 누가 무엇을 왜 정했나. 나중에 '그때 왜 그랬지'를 막는다.[6]",
+     "**책임자 이름 하나** — 일마다 담당 한 명. 공동 책임은 아무도 안 하는 것과 같다.[6] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "의존성으로 가장 이른 출시일 찾기 (가상 일정, 직접 돌린 출력)",
+     "body": "클라우드 통합(4주)이 가장 긴 일처럼 보이지만, 출시를 늦추는 건 분류기 학습 → 평가 → 집행 흐름 연결(3+1+2주)입니다. 줄여야 할 곳은 이 길입니다.",
+     "lang": "python",
+     "code": "from graphlib import TopologicalSorter\ntasks = {  # 일: (걸리는 주, 먼저 끝나야 하는 일)\n    \"분류기 학습\": (3, []),\n    \"평가 세트\": (2, []),\n    \"분류기 평가\": (1, [\"분류기 학습\", \"평가 세트\"]),\n    \"검토 인력 교육\": (2, []),\n    \"집행 흐름 연결\": (2, [\"분류기 평가\"]),\n    \"클라우드 파트너 통합\": (4, []),\n    \"출시 판정(go/no-go)\": (0, [\"집행 흐름 연결\", \"검토 인력 교육\", \"클라우드 파트너 통합\"]),\n}\nfinish = {}\nfor t in TopologicalSorter({k: v[1] for k, v in tasks.items()}).static_order():\n    dur, deps = tasks[t]\n    finish[t] = max((finish[d] for d in deps), default=0) + dur\npath, t = [], \"출시 판정(go/no-go)\"\nwhile True:\n    path.append(t)\n    deps = tasks[t][1]\n    if not deps:\n        break\n    t = max(deps, key=lambda d: finish[d])\nprint(\"출시 가능:\", finish[\"출시 판정(go/no-go)\"], \"주 뒤\")\nprint(\"가장 긴 길:\", \" ← \".join(path))\n# 출시 가능: 6 주 뒤\n# 가장 긴 길: 출시 판정(go/no-go) ← 집행 흐름 연결 ← 분류기 평가 ← 분류기 학습"
+    }
+   ],
+   "how_far": "법무·정책·영업까지 걸쳐 있어 기술만 알아서는 안 됩니다. 각 팀이 **무엇을 받아야 일을 시작할 수 있나**를 알고 미리 넘겨 주는 것이 최소선입니다. {추론}",
+   "refs": [
+    6
+   ],
+   "study": [
+    "berkun",
+    "sre-incident"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with engineers on system architecture, public and internal APIs, cloud deployment patterns, platform integrations, operational failure modes, and technical tradeoffs.",
+   "short": "구조·API·클라우드 배포·장애 방식을 엔지니어와 같은 말로 따지며 맞바꿈을 정한다.",
+   "why": "안전장치는 요청이 지나가는 길 위에 붙습니다. 작은 분류기가 먼저 거르고 큰 추론 모델이 다시 보는 **두 겹 구조**는 지연 시간과 연산비를 씁니다 — OpenAI 는 최근 출시에서 정책 판정 모델(Safety Reasoner)이 전체 연산의 최대 16% 를 썼다고 했습니다.[9] 파트너 클라우드에서는 요청이 OpenAI 서버를 거치지 않을 수 있어 어디에 무엇을 거는지부터 달라집니다.[3][13] {추론}",
+   "actually": {
+    "items": [
+     "**어디에 걸까** — 입력 전·출력 후·대화 전체·계정 단위 중 어느 지점에 분류기를 둘까.[9][11]",
+     "**동기냐 비동기냐** — 응답을 막고 기다릴지, 응답은 보내고 뒤에서 판정해 계정에 조치할지. 지연과 놓침의 맞바꿈.[7] {추론}",
+     "**실패할 때** — 분류기 서버가 죽으면 요청을 막나(fail-closed) 통과시키나(fail-open).{추론}",
+     "**API 계약** — 판정 결과를 응답에 어떤 필드로 돌려주나. OpenAI API 는 응답에 입력·출력 판정 결과를 붙여 준다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 겹 거르기의 맞바꿈 (가상 숫자, 직접 돌린 출력)",
+     "body": "100만 건 중 해로운 것 200건. 빠른 분류기가 2% 를 올리고, 큰 모델은 그 2% 만 봅니다. 큰 모델 연산은 50분의 1 로 줄지만 재현율은 두 겹을 곱한 만큼 떨어지고, 정밀도는 여전히 낮아 사람 검토가 필요합니다.",
+     "lang": "python",
+     "code": "n, bad = 1_000_000, 200\nr1, f1 = 0.96, 0.02    # 1차: 빠른 분류기 — 재현율, 정상을 잘못 올리는 비율\nr2, f2 = 0.85, 0.10    # 2차: 정책을 읽는 큰 모델 — 1차가 올린 것만 본다\ntp1, fp1 = bad * r1, (n - bad) * f1\ntp2, fp2 = tp1 * r2, fp1 * f2\nprint(f\"1차 통과 {tp1+fp1:,.0f}건 (진짜 {tp1:,.0f})\")\nprint(f\"2차 판정 {tp2+fp2:,.0f}건 (진짜 {tp2:,.0f}) · 정밀도 {tp2/(tp2+fp2):.1%} · 전체 재현율 {tp2/bad:.1%}\")\nprint(f\"큰 모델이 보는 양: 전체의 {(tp1+fp1)/n:.2%}\")\n# 1차 통과 20,188건 (진짜 192)\n# 2차 판정 2,163건 (진짜 163) · 정밀도 7.5% · 전체 재현율 81.6%\n# 큰 모델이 보는 양: 전체의 2.02%"
+    }
+   ],
+   "how_far": "설계를 직접 하지는 않습니다. 대신 '이 구조면 무엇이 느려지고 무엇을 놓치나'를 묻고, 그 답을 결정할 사람 앞에 **선택지와 대가**로 놓을 수 있어야 합니다.[3] {추론}",
+   "refs": [
+    3,
+    7,
+    9,
+    11,
+    13
+   ],
+   "study": [
+    "ddia-ko",
+    "sysdesign-ko",
+    "oa-safeguard"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive the development, integration, or rollout of safeguards such as model evaluations, post-training mitigations, classifiers,\nabuse detection, monitoring, enforcement workflows, human review, and agent-assisted review.",
+   "short": "평가·추가 학습·분류기·악용 탐지·감시·집행·사람/에이전트 검토 같은 장치를 만들고 붙여 내보낸다.",
+   "why": "OpenAI 의 안전장치는 겹겹입니다. ChatGPT agent(2025-07)를 생물·화학 '높음'으로 다루면서 모델 안전 학습, 생물 주제 분류기, 위협 분류표로 다시 보는 추론 감시기, 계정 단위 집행(자동 + 전문가 검토, 정지), 탈옥 신속 패치, 버그 바운티를 함께 걸었습니다.[7]",
+   "actually": {
+    "intro": "공고에 적힌 장치가 실제로 무엇인지 — OpenAI 가 공개한 예입니다.",
+    "items": [
+     "**모델 평가** — 출시 전 위험 능력·안전 응답을 재는 시험. 결과는 시스템 카드로 공개하고, 2025-05 부터는 평가 결과를 따로 모아 갱신하는 페이지도 냈다.[7][22]",
+     "**사후 학습 완화(post-training)** — 모델이 위험한 요청을 거절하도록 추가 학습. agent 는 레드팀 질문에서 '안전하지 않은 답이 아님' 비율이 0.879 였다(o4-mini 0.779).[7]",
+     "**분류기** — 생물 주제 분류기는 재현율 0.960·정밀도 0.737, 그 뒤 추론 감시기는 재현율 0.838·정밀도 0.647.[7]",
+     "**집행과 사람 검토** — 위반 계정을 자동 시스템과 전문가가 보고 정지, 극단적이면 수사기관 신고 가능.[7]",
+     "**에이전트 보조 검토** — 정책 문서를 읽고 판정 이유까지 내는 모델로 사람 검토를 돕는다(gpt-oss-safeguard 의 사내판 Safety Reasoner).[9]"
+    ]
+   },
+   "how_far": "장치마다 만드는 팀이 따로 있습니다(연구·엔지니어·운영). TPM 은 **어느 장치가 어느 위험을 덮고 어디가 비었나**(coverage)를 끝까지 알고 있어야 합니다.[4]",
+   "refs": [
+    4,
+    7,
+    9,
+    22
+   ],
+   "study": [
+    "oa-agent-card",
+    "oa-safeguard",
+    "oa-preparedness"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate readiness for sensitive or high-impact deployments, ensuring appropriate safety coverage, escalation paths, operational controls, and alignment with external cloud or enterprise partners.",
+   "short": "위험이 큰 출시 전에 안전장치·보고 경로·운영 통제가 다 갖춰졌는지, 파트너와도 맞췄는지 점검한다.",
+   "why": "회사 위험 기준(Preparedness Framework)은 능력이 문턱을 넘으면 **충분한 안전장치가 있다는 보고**가 있어야 배포하는 구조입니다.[8] 클라우드 파트너 TPM 공고는 이 점검을 출시 체크리스트·막힌 일 추적·양사 공동 go/no-go 회의로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**체크리스트** — 평가 완료·분류기 배포·감시 대시보드·검토 인력·문서가 다 '완료'인가.[3]",
+     "**보고 경로(escalation)** — 밤중에 심각한 악용이 보이면 누구에게 몇 분 안에 알리나.[6] 구글 SRE 는 사고 때 지휘·실무·연락 역할을 미리 나눠 두라고 권한다.[18]",
+     "**운영 통제** — 기능을 끄는 스위치, 점진 출시, 접근을 검증된 사용자로 좁히는 신뢰 접근(trusted access).[4][7]",
+     "**파트너와 맞추기** — 파트너 플랫폼에서도 같은 정책·사고 대응이 돌아가나.[3]"
+    ]
+   },
+   "how_far": "출시 여부는 리더십이 정합니다. TPM 은 **판단에 필요한 근거와 남은 위험을 빠짐없이 한 자리에** 올립니다 — '목표 날짜'와 '믿을 수 있는 출시 계획'의 차이를 말할 수 있어야 합니다.[3][4]",
+   "refs": [
+    3,
+    4,
+    6,
+    7,
+    8,
+    18
+   ],
+   "study": [
+    "oa-preparedness",
+    "oa-agent-card"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify emerging misuse and severe-harm risks; define ownership and response mechanisms across prevention, detection, investigation, enforcement, and continuous improvement.",
+   "short": "새로 생기는 악용·심각한 해를 찾아, 예방·탐지·조사·집행·개선 각 단계의 담당과 대응 방식을 정한다.",
+   "why": "OpenAI 는 2024-02 부터 2025-10 까지 40개 넘는 악용 조직(사기·사이버 공격·여론 조작)을 막았다고 보고했습니다.[10] 같은 조직의 Critical Harm 운영 공고는 국가 안보·폭력 같은 영역의 흐름을 새로 세우는 일을 적었습니다 — 새 위험이 생기면 **담당 팀부터 없는** 경우가 많습니다.[6] 일반론으로는 NIST 의 AI 위험 관리 틀이 위험을 찾고(Map)·재고(Measure)·다루는(Manage) 단계와 책임 체계(Govern)를 공개해 두었습니다.[19]",
+   "flows": [
+    {
+     "caption": "위험 하나에 정하는 다섯 칸 [1][6]",
+     "steps": [
+      "예방 · 모델 학습·정책·접근 제한",
+      "탐지 · 분류기·감시·신고",
+      "조사 · 사람·수사팀이 맥락 확인",
+      "집행 · 경고·정지·신고",
+      "개선 · 놓친 사례를 학습·규칙에 되먹임"
+     ]
+    }
+   ],
+   "how_far": "칸마다 **담당 팀 이름과 넘기는 기준**이 적혀 있으면 됩니다. 비어 있는 칸을 찾아 누가 맡을지 정하게 하는 것이 이 줄의 일입니다.[6]",
+   "refs": [
+    1,
+    6,
+    10,
+    19
+   ],
+   "study": [
+    "oa-threat",
+    "nist-rmf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish meaningful metrics for program delivery, deployment readiness, safety effectiveness, operational quality, and user or developer experience.",
+   "short": "일정·출시 준비도·안전 효과·운영 품질·사용자 경험을 재는 지표를 정한다.",
+   "why": "같은 조직의 운영 공고는 프로그램마다 '무엇을 잡아야 하고, 언제 올리고, **통하는지 어떻게 아나**'를 정하라고 적었습니다.[5] 안전 효과는 한쪽만 재면 안 됩니다 — 놓친 것(과소 차단)과 잘못 막은 것(과잉 차단)을 같이 봅니다.[4]",
+   "actually": {
+    "items": [
+     "**전달** — 마일스톤 달성률, 막힌 일 수와 막힌 기간.{추론} 소프트웨어 쪽 공통 언어로는 DORA 의 네 지표(배포 빈도·리드타임·변경 실패율·복구 시간)가 있다.[20]",
+     "**준비도** — 체크리스트 완료율, 남은 위험 수.[3]",
+     "**안전 효과** — 분류기 재현율·정밀도, 탈옥이 보고된 뒤 막기까지 걸린 시간.[7]",
+     "**운영 품질** — 검토 대기량·판정 일치도. OpenAI 정신 건강 평가에서 임상의끼리 일치도는 71~77% 였다.[12]",
+     "**사용자 경험** — 정상 요청을 잘못 막은 비율, 개발자가 겪는 지연.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 꼬리를 숨긴다 (가상 사건 8건, 직접 돌린 출력)",
+     "body": "탐지부터 조치까지 걸린 시간입니다. 평균 15.4시간만 보면 '하루 안'이지만 중앙값은 4.5시간이고 하루를 넘긴 건이 2개 있습니다 — 심각한 해는 늦은 2건이 문제입니다.",
+     "lang": "python",
+     "code": "detect_to_action = [2, 3, 5, 1, 30, 4, 6, 72]\ns = sorted(detect_to_action)\nmed = (s[3] + s[4]) / 2\nprint(\"평균\", round(sum(s) / len(s), 1), \"시간 · 중앙값\", med,\n      \"시간 · 최댓값\", s[-1], \"시간 · 24시간 넘은 건\", sum(x > 24 for x in s))\n# 평균 15.4 시간 · 중앙값 4.5 시간 · 최댓값 72 시간 · 24시간 넘은 건 2"
+    }
+   ],
+   "how_far": "지표 계산은 데이터 과학자와 같이 합니다. TPM 은 **결정을 바꾸는 지표**인지(숫자가 나빠지면 누가 무엇을 하나)를 정해 둡니다.[5] {추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    7,
+    12,
+    20
+   ],
+   "study": [
+    "dora",
+    "sre-incident"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Represent customer and developer needs in technical and leadership decisions, balancing risk reduction, model usefulness, implementation complexity, speed, and scale.",
+   "short": "안전 결정 자리에서 고객·개발자의 입장을 대변해, 막는 효과와 쓸모·복잡도·속도를 저울질한다.",
+   "why": "막기만 하면 쓸모가 줄어듭니다. 같은 조직의 Safety Systems 공고는 '과잉 판정(overflagging)'을 탈옥과 나란히 고칠 문제로 적었습니다.[4] 개발자에게는 판정 결과를 받아 자기 앱에서 처리할 수 있게 Moderation 결과를 API 응답에 붙여 줍니다.[11]",
+   "how_far": "고객 불편을 '불만이 많다'가 아니라 **잘못 막힌 비율·영향받은 고객 수**로 가져가야 결정 자리에서 힘을 가집니다. {추론}",
+   "refs": [
+    4,
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate program health, risks, recommendations, and consequential tradeoffs clearly to engineering teams, cross-functional partners, and executives.",
+   "short": "프로그램 상태·위험·권고·큰 맞바꿈을 엔지니어·협업 팀·임원에게 각자 맞게 분명히 전한다.",
+   "why": "클라우드 파트너 TPM 공고는 이것을 '고위 리더에게 상태·문제·위험·필요한 결정을 투명하게 보고'로 적었습니다.[3] Safety Systems 공고는 평가 보고서·시스템 카드·결정권자 보고에 **방법·결과·한계·후속 조치**를 담으라고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**주간 상태 보고** — 초록·노랑·빨강 + 왜 + 무엇이 필요한가.[6] {추론}",
+     "**임원용 한 장** — 선택지 2~3개와 각자의 대가, 권고 하나.[3]",
+     "**나쁜 소식 먼저** — 근거가 불완전해도 남은 위험을 숨기지 않고 올린다.[4]"
+    ]
+   },
+   "refs": [
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve delivery and safety outcomes through practical operating mechanisms, scalable tooling, and data- or AI-assisted workflows.",
+   "short": "운영 절차·도구·데이터/AI 보조 흐름을 만들어 전달 속도와 안전 결과를 함께 끌어올린다.",
+   "why": "Critical Harm 운영 공고는 'AI 도구·자동화·가벼운 시스템으로 속도와 일관성을 높이되 사람의 판단은 남겨 두라'고 적었습니다.[6] 정책을 읽고 판정하는 모델(gpt-oss-safeguard)은 재학습 없이 정책만 바꿔 쓸 수 있어 이런 흐름의 재료가 됩니다.[9]",
+   "how_far": "직접 도구를 만들 수 있으면 좋지만 필수는 아닙니다. **데이터 흐름·대시보드·자동화가 어디서 깨지는지**를 따질 수 있으면 됩니다(같은 조직 운영 공고의 표현).[6]",
+   "refs": [
+    6,
+    9
+   ],
+   "study": [
+    "oa-safeguard"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a strong track record of delivering high-impact technical programs across product, platform, API, infrastructure, machine learning, or safety domains.",
+   "short": "제품·플랫폼·API·인프라·ML·안전 중 한 곳에서 큰 기술 프로그램을 끝까지 내놓은 실적.",
+   "why": "같은 부서 공고들이 모두 '복잡한 프로그램을 처음부터 끝까지 맡은 실적'을 첫 요건으로 둡니다.[3] 비슷한 Safety Systems 프로그램 매니저 공고는 5년 이상, Critical Harm 운영 공고는 8년 이상을 적었습니다.[4][6]",
+   "how_far": "이 공고는 연차를 적지 않았지만, 급여 범위($207K~$445K)가 넓어 여러 직급을 같이 뽑는 것으로 보입니다.[2] {추론} 이력서에는 **무엇을 맡았고, 몇 팀이 엮였고, 결과가 숫자로 무엇이었나**를 적습니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring strong technical judgment across distributed systems, cloud deployments, public or internal APIs, developer platforms, production machine learning, or scalable product architecture.",
+   "short": "분산 시스템·클라우드·API·개발자 플랫폼·운영 ML 중 어디선가 기술 판단이 단단해야 한다.",
+   "why": "안전장치는 초당 많은 요청이 지나가는 운영 시스템 위에 붙습니다. ChatGPT 는 2025-10 기준 주 사용자 8억 명이 넘었습니다.[14] 분류기를 한 겹 더 거는 결정은 지연·비용·장애 지점을 바꿉니다.[9]",
+   "level": {
+    "basic": "요청이 지나가는 길(클라이언트 → API 게이트웨이 → 모델 서버) · 동기/비동기 · 캐시와 큐",
+    "work": "지연 백분위(p50·p99) · 장애 격리 · 점진 배포·되돌리기 · 사용량 제한",
+    "team": "추론 서빙 위의 분류기 배치 · 파트너 클라우드의 다른 배포 구조 · 연산비 대 안전 효과"
+   },
+   "refs": [
+    9,
+    14
+   ],
+   "study": [
+    "ddia-ko",
+    "sysdesign-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can engage credibly with engineers on system design, implementation tradeoffs, reliability, deployment constraints, and operational risks.",
+   "short": "설계·구현 맞바꿈·신뢰성·배포 제약·운영 위험을 엔지니어가 믿고 들을 수준으로 이야기한다.",
+   "why": "TPM 은 지시할 권한 없이 일을 움직입니다 — 같은 부서 공고는 '직접 권한 없이 정렬을 만드는 것'을 요건으로 적었습니다.[3] 엔지니어가 '그건 안 된다'고 할 때 이유를 알아들어야 일정이 현실이 됩니다.{추론}",
+   "how_far": "면접에서 시스템 설계 질문에 엔지니어만큼 깊게 답할 필요는 없지만, **어디가 병목이고 무엇이 실패하나**를 스스로 짚을 수 있어야 합니다. {추론}",
+   "refs": [
+    3
+   ],
+   "study": [
+    "sysdesign-ko",
+    "sre-incident"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have delivered platforms or developer-facing capabilities and understand how technical decisions affect customer experience, developer experience, and product usefulness.",
+   "short": "개발자가 쓰는 플랫폼·기능을 내 본 경험 — 기술 결정이 고객·개발자 경험을 어떻게 바꾸는지 안다.",
+   "why": "OpenAI 는 안전장치 일부를 개발자 도구로 내놓습니다 — 무료 Moderation API(2024-09, 이미지까지 보는 모델, 40개 언어 시험에서 42% 개선)[11], 정책을 바꿔 쓰는 공개 분류 모델(2025-10)[9]. 개발자가 쓰기 불편한 안전장치는 안 쓰입니다.{추론}",
+   "refs": [
+    9,
+    11
+   ],
+   "study": [
+    "oa-moderation"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand how safety, integrity, or abuse-prevention systems work, including evaluations, model guardrails, classifiers, monitoring, enforcement, investigations, and incident response.",
+   "short": "평가·가드레일·분류기·감시·집행·조사·사고 대응이 어떻게 맞물려 도는지 안다.",
+   "why": "이 공고의 업무 절반이 이 장치들을 붙이는 일입니다.[1] 한 출시 안에서도 장치마다 성능이 다릅니다 — 생물 주제 분류기 재현율 0.960, 그 뒤 추론 감시기 0.838.[7] 감시기가 98.7% 를 막아도 '막힌 뒤 말을 바꿔 다시 묻는 사람'은 시험에 없어 사람 감시를 같이 둔다고 했습니다.[23]",
+   "level": {
+    "basic": "정밀도·재현율 · 과잉/과소 차단 · 사람 검토의 역할",
+    "work": "다겹 방어 · 계정 단위 집행 · 탈옥 신고와 패치 · 사고 대응 절차",
+    "team": "위험 기준(Preparedness)의 문턱과 안전장치 보고 · 적대적 사용자에 맞춘 평가"
+   },
+   "refs": [
+    1,
+    7,
+    23
+   ],
+   "study": [
+    "oa-agent-card",
+    "oa-preparedness",
+    "nist-rmf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring strong program management discipline and can coordinate multiple workstreams, resolve complex dependencies, and turn ambiguity into accountable execution.",
+   "short": "여러 갈래 일을 동시에 굴리고 얽힌 의존성을 풀어, 모호한 일을 책임자가 있는 실행으로 바꾼다.",
+   "why": "같은 조직 운영 공고는 '많은 움직이는 조각 속에서 중요한 몇 결정을 놓치지 않는 것'을 요건으로 적었습니다.[6]",
+   "how_far": "도구(지라·간트)를 다루는 것보다 **매주 같은 리듬**(상태 점검·위험 목록 갱신·결정 기록)을 지키는 습관을 봅니다.[6] {추론}",
+   "refs": [
+    6
+   ],
+   "study": [
+    "berkun"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrate product judgment and can balance user and customer needs with model usefulness, safety risk, technical complexity, and business priorities.",
+   "short": "사용자 요구·모델 쓸모·안전 위험·기술 복잡도·사업 우선순위 사이에서 제품 감각으로 균형을 잡는다.",
+   "why": "OpenAI 는 생물 능력을 근거가 확정되지 않았는데도 '높음'으로 다뤘고(예방 차원), 대신 검증된 생명과학 연구자는 신뢰 접근으로 열어 주는 방식을 택했습니다.[7] 막는 것과 쓸모를 같이 지키는 설계입니다.",
+   "refs": [
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Communicate clearly and empathetically with engineering teams, executives, policy and legal partners, and external stakeholders.",
+   "short": "엔지니어·임원·정책·법무·외부 파트너와 분명하고 배려 있게 소통한다.",
+   "why": "듣는 사람마다 필요한 말이 다릅니다 — 엔지니어에게는 의존성, 법무에게는 책임 범위, 파트너에게는 양사가 지킬 약속.[3] 정책·법무는 같은 조직 운영 공고에서도 늘 같이 일하는 상대로 적혀 있습니다.[6]",
+   "refs": [
+    3,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable owning high-stakes programs that require executive presence, cross-organizational influence, and sound decisions under uncertainty.",
+   "short": "임원 앞에 서고, 조직을 넘어 설득하며, 근거가 덜 모여도 결정을 내리는 큰 프로그램이 편하다.",
+   "why": "Safety Systems 공고는 '결과가 걱정스럽거나 불완전할 때 판단하고, 남은 위험을 건설적으로 올리라'고 적었습니다.[4] 안전 출시는 날짜·평판·실제 피해가 걸려 있습니다.[8]",
+   "refs": [
+    4,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have relevant experience with sensitive deployments, major cloud providers, or serious-harm domains such as violent misuse, child safety, cybersecurity, or other emerging threats.",
+   "short": "민감한 출시·대형 클라우드 회사·폭력·아동 안전·사이버 같은 심각한 해 영역 경험이 있으면 좋다.",
+   "why": "OpenAI 모델은 Azure 등 파트너 클라우드에서도 나가고, 거기는 파트너의 안전 정책이 따로 걸립니다(Azure 는 증오·폭력·성적·자해 4개 범주를 '중간' 이상에서 기본 차단).[13] 위협 보고서의 사례 다수가 사이버 공격자와 사기 조직입니다.[10] 회사 위험 기준은 사이버보안을 추적 범주로 둡니다.[8]",
+   "how_far": "이런 영역은 무거운 내용을 직접 보게 됩니다 — 같은 조직 공고는 민감한 내용에 노출될 수 있으니 판단력과 회복력이 필요하다고 적었습니다.[5]",
+   "refs": [
+    5,
+    8,
+    10,
+    13
+   ],
+   "study": [
+    "azure-guardrails",
+    "oa-threat"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are hands-on, curious, and motivated to help ensure increasingly capable AI systems are deployed responsibly.",
+   "short": "직접 손을 대고, 궁금해하고, 강해지는 AI 를 책임 있게 내보내는 일에 동기가 있다.",
+   "why": "'hands-on' 은 문서만 돌리지 말고 직접 데이터를 보고 도구를 써 보라는 뜻으로 읽힙니다.{추론} 같은 조직 공고들도 AI 안전을 일하는 이유로 요구합니다.[4]",
+   "refs": [
+    4
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "엔지니어 출신이거나, 엔지니어와 설계를 따져 본 PM[1]",
+   "체크리스트·위험 목록·결정 기록을 꾸준히 지키는 사람[6]",
+   "'막을까 열까'를 숫자와 대가로 말하는 게 편한 사람[4]",
+   "T&S·보안·클라우드 출시 경험이 있는 사람[1]"
+  ],
+  "hard": [
+   "직접 코드를 쓰는 일은 적고 조율·문서·회의가 중심이다 {추론}",
+   "폭력·아동 안전 같은 무거운 내용을 다룰 수 있다[5]",
+   "샌프란시스코 주 3일 출근 — 원격 자리가 아니다[1]",
+   "권한 없이 여러 조직을 움직여야 한다[3]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위험이 큰 모델 출시까지 6주입니다. 분류기 평가가 2주 늦어진다면 무엇을 하겠어요?",
+   "a": "가장 긴 길·임시 통제(접근 축소·점진 출시)·임원에게 선택지 제시.[3][4]"
+  },
+  {
+   "q": "빠른 분류기와 큰 추론 모델을 두 겹으로 걸면 무엇을 얻고 무엇을 잃나요?",
+   "a": "연산비·지연 대 재현율, 연산의 16% 라는 실제 숫자.[9]"
+  },
+  {
+   "q": "새 악용 유형이 보이는데 맡을 팀이 없습니다. 첫 2주에 무엇을 정하겠어요?",
+   "a": "예방·탐지·조사·집행·개선 칸의 담당과 보고 경로.[6]"
+  },
+  {
+   "q": "안전장치가 '통한다'를 무엇으로 재겠어요? 정상 사용자 쪽은요?",
+   "a": "과잉·과소 차단을 같이 보는 지표.[4][5]"
+  },
+  {
+   "q": "파트너 클라우드에서 같은 모델을 낼 때 우리 쪽 출시와 무엇이 다른가요?",
+   "a": "파트너 쪽 필터·공동 go/no-go·사고 대응 맞추기.[3][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Technical Program Manager, AI Safety & Safeguards",
+   "url": "https://jobs.ashbyhq.com/openai/3a05c5d7-fdd9-4e0e-823a-2ae08b59958b",
+   "kind": "posting",
+   "date": "2026-08-18",
+   "note": "팀 소개·업무·요건·근무 형태(주 3일 출근·이사 지원)"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-11",
+   "note": "이 공고와 같은 부서·안전 조직 프로그램 매니저 공고의 기본급 범위"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Technical Program Manager, Cloud AI Partnerships",
+   "url": "https://jobs.ashbyhq.com/openai/db993e24-ce4f-4f55-9187-403726bcb957",
+   "kind": "posting",
+   "date": "2026-08-17",
+   "note": "같은 TPM 부서 — 파트너 클라우드 출시 준비(체크리스트·공동 go/no-go)"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Research Program Manager, Safety Systems",
+   "url": "https://jobs.ashbyhq.com/openai/d769a04e-c300-454a-8c68-1c93d04a6bb6",
+   "kind": "posting",
+   "date": "2026-10-30",
+   "note": "Safety Systems 의 세이프가드 프로그램 — coverage·출시 준비·신뢰 접근"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Model Safety Program Manager, User Safety & Risk Operations",
+   "url": "https://jobs.ashbyhq.com/openai/4444d839-3f58-4369-a241-985acbbbf2f9",
+   "kind": "posting",
+   "date": "2026-11-13",
+   "note": "운영 쪽 안전 프로그램 — 시범·확대 기준·지표"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Program Manager, Critical Harm Operations",
+   "url": "https://jobs.ashbyhq.com/openai/eecf56df-1a74-4497-a8cd-ea3890d4155a",
+   "kind": "posting",
+   "date": "2026-11-24",
+   "note": "심각한 해 영역 집행 체계 — 결정 기록·위험 목록·보고 경로"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · ChatGPT agent System Card",
+   "url": "https://deploymentsafety.openai.com/chatgpt-agent",
+   "kind": "company",
+   "date": "2025-07-17",
+   "note": "생물·화학 '높음' 대응 안전장치와 분류기 성능"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Updating our Preparedness Framework",
+   "url": "https://openai.com/index/updating-our-preparedness-framework/",
+   "kind": "company",
+   "date": "2025-04-15",
+   "note": "추적 범주·안전장치 보고 뒤 배포"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Introducing gpt-oss-safeguard",
+   "url": "https://openai.com/index/introducing-gpt-oss-safeguard/",
+   "kind": "company",
+   "date": "2025-10-29",
+   "note": "정책을 읽는 분류 모델·사내 Safety Reasoner·연산 16%·한계"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Disrupting malicious uses of AI: October 2025",
+   "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai-october-2025",
+   "kind": "company",
+   "date": "2025-10-07",
+   "note": "위협 보고서 — 40개 넘는 조직 차단"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · Upgrading the Moderation API with our new multimodal moderation model",
+   "url": "https://openai.com/index/upgrading-the-moderation-api-with-our-new-multimodal-moderation-model/",
+   "kind": "company",
+   "date": "2024-09-26",
+   "note": "omni-moderation — 무료·이미지·다국어 42% 개선"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · Strengthening ChatGPT's responses in sensitive conversations",
+   "url": "https://openai.com/index/strengthening-chatgpt-responses-in-sensitive-conversations/",
+   "kind": "company",
+   "date": "2025-10-27",
+   "note": "임상의 판정 일치도 71~77%"
+  },
+  {
+   "n": 13,
+   "title": "Microsoft Learn · Default safety policies (Azure OpenAI in Foundry)",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/default-safety-policies",
+   "kind": "reference",
+   "date": "2026-10-09",
+   "note": "다른 회사 — 파트너 클라우드에 걸리는 기본 필터"
+  },
+  {
+   "n": 14,
+   "title": "TechCrunch · Sam Altman says ChatGPT has hit 800M weekly active users",
+   "url": "https://techcrunch.com/2025/10/06/sam-altman-says-chatgpt-has-hit-800m-weekly-active-users",
+   "kind": "news",
+   "date": "2025-10-06"
+  },
+  {
+   "n": 15,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 16,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 17,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference",
+   "note": "다른 회사 — 사고 대응 역할 나누기"
+  },
+  {
+   "n": 19,
+   "title": "NIST · AI Risk Management Framework",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "DORA (DevOps Research and Assessment)",
+   "url": "https://dora.dev/",
+   "kind": "reference",
+   "note": "소프트웨어 전달 지표"
+  },
+  {
+   "n": 21,
+   "title": "OpenAI 채용 · Technical Program Manager, Applied API & Product",
+   "url": "https://jobs.ashbyhq.com/openai/cffa3a8d-918a-4e91-a1c6-3fa84a454408",
+   "kind": "posting",
+   "date": "2026-07-07",
+   "note": "같은 TPM 부서 — 급여 비교"
+  },
+  {
+   "n": 22,
+   "title": "TechCrunch · OpenAI pledges to publish AI safety test results more often",
+   "url": "https://techcrunch.com/2025/05/14/openai-pledges-to-publish-ai-safety-test-results-more-often/",
+   "kind": "news",
+   "date": "2025-05-14",
+   "note": "안전 평가 결과 페이지(Safety evaluations hub) 공개"
+  },
+  {
+   "n": 23,
+   "title": "TechCrunch · OpenAI's latest AI models have a new safeguard to prevent biorisks",
+   "url": "https://techcrunch.com/2025/04/16/openais-latest-ai-models-have-a-new-safeguard-to-prevent-biorisks",
+   "kind": "news",
+   "date": "2025-04-16",
+   "note": "o3·o4-mini 시스템 카드 보도 — 98.7%·사람 감시"
+  }
+ ],
+ "caveat": "이 팀의 내부 로드맵·지표·체크리스트는 공개되지 않았습니다. OpenAI 자신의 글(시스템 카드·위험 기준·분류 모델·위협 보고서)과 같은 부서·안전 조직의 다른 공고 네 건으로 일을 보였고, 파트너 클라우드 쪽은 Microsoft 공식 문서로 '보통 이런 것'을 보였습니다. 공고가 '자리마다 초점이 다르다'고 적었으니 실제 맡는 영역(클라우드·API·심각한 해 등)은 면접에서 확인해야 합니다. OpenAI TPM 이 직접 한 발표 영상은 찾지 못해 쓰지 않았습니다. 코드 예시의 숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "oa-agent-card",
+   "title": "ChatGPT agent System Card",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://deploymentsafety.openai.com/chatgpt-agent",
+   "why": "위험이 큰 출시 하나에 어떤 안전장치가 몇 겹으로, 어떤 성능으로 붙었는지 한 문서에 있다 — 업무 '세이프가드 출시'·'출시 준비' 줄의 실물."
+  },
+  {
+   "id": "oa-preparedness",
+   "title": "Preparedness Framework (v2)",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openai.com/index/updating-our-preparedness-framework/",
+   "why": "어떤 능력 문턱에서 어떤 안전장치 보고가 있어야 배포하나 — 출시 판정의 규칙서."
+  },
+  {
+   "id": "oa-safeguard",
+   "title": "User guide for gpt-oss-safeguard",
+   "by": "OpenAI · ROOST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide",
+   "why": "정책 문서를 읽고 판정하는 분류 모델을 직접 돌려 본다 — '분류기·에이전트 보조 검토'가 무엇인지 손으로 익힌다."
+  },
+  {
+   "id": "oa-moderation",
+   "title": "Moderation 가이드",
+   "by": "OpenAI API 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/api/docs/guides/moderation",
+   "why": "개발자에게 주는 안전장치의 모양(범주·점수·응답 필드) — 개발자 경험 요건을 이해하는 출발점."
+  },
+  {
+   "id": "oa-threat",
+   "title": "Disrupting malicious uses of AI (위협 보고서 모음)",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai/",
+   "why": "실제로 잡힌 악용 사례 — '새 악용·심각한 해를 찾아 담당을 정한다' 줄의 배경지식."
+  },
+  {
+   "id": "azure-guardrails",
+   "title": "Default safety policies (Azure OpenAI in Foundry)",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/default-safety-policies",
+   "why": "파트너 클라우드에서 같은 모델에 어떤 필터가 걸리나 — 클라우드 출시를 맞출 때 알아야 할 상대편 규칙."
+  },
+  {
+   "id": "nist-rmf",
+   "title": "AI Risk Management Framework (AI RMF 1.0)",
+   "by": "NIST · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "why": "AI 위험을 정하고·재고·관리하는 공통 틀(Govern·Map·Measure·Manage) — 위험 담당·지표를 정하는 줄의 일반론."
+  },
+  {
+   "id": "sre-incident",
+   "title": "Site Reliability Engineering — Managing Incidents · Postmortem Culture",
+   "by": "Google · O'Reilly · 2016 (무료 공개판)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "why": "사고 때 역할 나누기·보고 경로·사후 검토 — 보고 경로와 사고 대응 요건을 채운다."
+  },
+  {
+   "id": "berkun",
+   "title": "Making Things Happen: Mastering Project Management",
+   "by": "Scott Berkun · O'Reilly · 2008",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/making-things-happen/9780596517717/",
+   "why": "마이크로소프트 PM 출신이 쓴 일정·결정·권한 없이 이끄는 법 — 프로그램 관리 규율 요건의 기본서."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "분산 시스템의 신뢰성·복제·일관성의 맞바꿈 — '분산 시스템 기술 판단' 요건. 1부와 장애 다루는 장만 먼저."
+  },
+  {
+   "id": "sysdesign-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84",
+   "why": "처리율 제한·큐·캐시 같은 부품으로 설계를 말하는 연습 — 엔지니어와 설계를 따지는 요건."
+  },
+  {
+   "id": "dora",
+   "title": "DORA — 소프트웨어 전달 지표",
+   "by": "DORA (Google Cloud)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://dora.dev/",
+   "why": "배포 빈도·리드타임·변경 실패율·복구 시간 — '프로그램 전달 지표'를 정할 때 쓰는 공통 언어."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "OpenAI 안전장치를 글로 읽기",
+   "time": "1주",
+   "goal": "평가·분류기·감시·집행·사람 검토가 한 출시에서 어떻게 맞물리는지 설명할 수 있다.",
+   "resources": [
+    "oa-agent-card",
+    "oa-preparedness",
+    "oa-threat"
+   ],
+   "task": "ChatGPT agent 시스템 카드의 안전장치를 '예방·탐지·조사·집행·개선' 다섯 칸 표로 옮기고, 칸마다 맡을 법한 팀 이름을 적어 본다."
+  },
+  {
+   "title": "분류기를 직접 걸어 보기",
+   "time": "1~2주",
+   "goal": "분류기 판정과 문턱값이 정상 사용자·놓침에 주는 영향을 숫자로 말한다.",
+   "resources": [
+    "oa-moderation",
+    "oa-safeguard"
+   ],
+   "task": "가상 사용자 메시지 200개(일부 위반)를 만들어 Moderation API 와 gpt-oss-safeguard 에 각각 넣고, 문턱값 3개에서 잘못 막힘·놓침 수를 표로 비교한다."
+  },
+  {
+   "title": "시스템 설계 말하기",
+   "time": "2~3주",
+   "goal": "분류기를 어느 지점에 동기/비동기로 둘지, 실패하면 어떻게 할지 맞바꿈을 설명한다.",
+   "resources": [
+    "sysdesign-ko",
+    "ddia-ko"
+   ],
+   "task": "'채팅 API 앞에 안전 분류기 두 겹'을 그림 한 장으로 설계하고, 지연·비용·장애 지점을 표로 적는다."
+  },
+  {
+   "title": "프로그램 한 벌 만들기",
+   "time": "2주",
+   "goal": "로드맵·의존성·위험 목록·출시 체크리스트·지표를 한 세트로 만든다.",
+   "resources": [
+    "berkun",
+    "sre-incident",
+    "dora",
+    "nist-rmf"
+   ],
+   "task": "가상의 '새 악용 유형 대응' 6주 프로그램을 만든다 — 의존성 그래프(가장 긴 길 표시), 위험 목록 10줄, go/no-go 체크리스트, 주간 상태 보고 한 장."
+  },
+  {
+   "title": "파트너 클라우드 맞추기 (선택)",
+   "time": "계속",
+   "goal": "같은 모델을 파트너 클라우드에 낼 때 달라지는 안전 규칙을 비교할 수 있다.",
+   "resources": [
+    "azure-guardrails",
+    "oa-moderation"
+   ],
+   "task": "Azure 기본 필터 범주와 OpenAI Moderation 범주를 표로 맞대 보고, 어긋나는 칸마다 출시 전에 누구와 무엇을 정해야 하나 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $207K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 TPM 부서의 다른 공고와 같은 범위이고, 범위가 넓어 여러 직급을 같이 뽑는 것으로 보인다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $207,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "TPM, Applied API & Product",
+    "value": "연 $207,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 TPM 부서 [2][21]"
+   },
+   {
+    "label": "TPM, Cloud AI Partnerships",
+    "value": "연 $207,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 TPM 부서 [2][3]"
+   },
+   {
+    "label": "Research Program Manager, Safety Systems",
+    "value": "연 $239,000 ~ $328,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "연구 조직의 안전 프로그램 매니저 [2][4]"
+   },
+   {
+    "label": "Model Safety Program Manager",
+    "value": "연 $252,000 ~ $280,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "운영(User Safety & Risk Operations) 쪽 [2][5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [15]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   },
+   {
+    "name": "이사 지원",
+    "detail": "새로 합류하는 직원에게 이사(relocation) 지원 — 이 공고 본문"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인) [16]. 이사 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 'San Francisco'이고 주 3일 사무실 출근(하이브리드)이다 [1]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [17]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
