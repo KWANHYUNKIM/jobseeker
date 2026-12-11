@@ -6,9 +6,11 @@
  "jobs": [
   "jobkorea-50301680",
   "wanted-395350",
-  "saramin-55552527"
+  "saramin-55552527",
+  "jobkorea-50472565"
  ],
  "researched_at": "2026-11-23",
+ "updated_at": "2026-12-11",
  "tldr": {
   "what": "현대·기아 차 제어기(ECU) 속 **기본 소프트웨어(mobilgene Classic)** 중에서 태스크를 돌리는 **OS**와 시동·절전을 맡는 **Mode(상태 관리)** 모듈을 만들고, 그걸 고객 제어기 보드 위에 통합해 '돌아가는 플랫폼'으로 넘기는 일입니다.[2][4][5]",
   "env": "국제 표준 **Classic AUTOSAR** 위에서, 인피니언·NXP·르네사스·ST 같은 여러 **MCU(작은 차량용 칩)**마다, **기능안전 ISO 26262 ASIL-D** 기준으로 C 코드를 씁니다.[5][6][12]",
@@ -165,6 +167,23 @@
   },
   {
    "section": "qualification",
+   "quote": "OS/Mode 모듈 개발 및 플랫폼 개발",
+   "short": "요건이라기보다 포지션 이름이다. 'OS·Mode 모듈이나 플랫폼 통합을 해 봤나'로 읽으면 된다.",
+   "why": "이 공고는 '포지션 및 자격요건' 머리에 포지션 이름을 적고 그 밑에 업무·자격·우대를 나눠 실었는데, 자격 칸 첫 줄에도 같은 이름이 한 번 더 들어갔습니다.[25] 같은 팀의 다른 사이트 공고는 이 줄 없이 '임베디드 SW 개발 경험'부터 자격을 적었습니다.[1][2] 그래서 새 요건이 생긴 것이 아니라 **포지션 이름이 자격 칸에 함께 실린 것**으로 보는 편이 자연스럽습니다 {추론}.",
+   "actually": {
+    "intro": "그래도 이 줄을 요건처럼 읽는다면, 위 업무 줄 두 갈래 중 하나를 해 본 경험입니다.[25]",
+    "items": [
+     "**OS 쪽** — RTOS 나 AUTOSAR OS 의 태스크·인터럽트·알람 설정, 타이밍·메모리 보호, 멀티코어 배치를 칩 위에서 다뤄 본 것.[13]",
+     "**Mode 쪽** — 켜짐·동작·끄기 전 정리·절전·깨움 순서(EcuM)와 '조건이 맞으면 이 일을 한다'는 모드 규칙(BswM)을 설정하거나 고쳐 본 것.[14][15]",
+     "**플랫폼 쪽** — 여러 기본 소프트웨어 모듈과 칩 드라이버(MCAL)를 한 묶음으로 붙여 고객 보드에서 켜고, 패키지로 넘겨 본 것. 회사 발표가 이 납품 흐름을 단계별로 설명했다.[5]"
+    ]
+   },
+   "how_far": "셋 다 해 봤을 필요는 없습니다. 팀 소개가 OS·Mode 개발과 BSW·MCAL 통합을 함께 적었으니[2][25], 하나를 깊게 해 본 이야기와 나머지와 '어디서 맞물리는지'를 설명할 수 있는 정도면 지원서 첫 문단이 됩니다 {추론}.",
+   "refs": [1, 2, 5, 13, 14, 15, 25],
+   "study": ["webinar", "autosar-os", "autosar-mode"]
+  },
+  {
+   "section": "qualification",
    "quote": "Embedded, Autosar, C, C++",
    "short": "일하는 언어는 사실상 C. AUTOSAR는 '알면 좋다'가 아니라 매일 읽는 규칙서다.",
    "why": "클래식 AUTOSAR 기본 소프트웨어는 C로 쓰고, 코드 대부분이 설정에서 자동 생성되기 때문에 MISRA C(차량용 C 코딩 규칙)를 지키는 것이 중요하다고 회사 행사 기조 발표에서 설명했습니다.[9] 같은 발표는 클래식은 '꽉 짜인 플랫폼', 어댑티브는 C++로 코딩하는 플랫폼이라 서로 전혀 다른 영역이라고 했습니다.[9]",
@@ -198,6 +217,27 @@
    "how_far": "경력 공고라 '수업 과제' 수준이면 약합니다. 실제 제품 또는 그에 준하는 개인 프로젝트에서 **칩을 직접 켜고 RTOS를 올린** 이야기가 있으면 좋습니다 {추론}.",
    "refs": [4, 12, 24],
    "study": ["freertos-book", "making-embedded"]
+  },
+  {
+   "section": "qualification",
+   "quote": "#Embedded #AUTOSAR #C #C++",
+   "short": "검색용 해시태그지만 그대로 요건이다. 매일 쓰는 건 C, 매일 읽는 건 AUTOSAR 표준.",
+   "why": "이전 공고에서 'Embedded, Autosar, C, C++' 로 적혔던 스킬 줄이 이번 공고에서는 해시태그로 바뀌어 자격 칸에 들어갔습니다.[1][25] 클래식 AUTOSAR 기본 소프트웨어는 C 로 쓰고 코드 대부분이 설정에서 자동 생성되므로 MISRA C(차량용 C 코딩 규칙)가 중요하다고 회사 행사 기조 발표가 설명했습니다.[9]",
+   "level": {
+    "basic": "포인터·구조체·비트 연산·volatile·전처리기(#if 로 설정 나누기)",
+    "work": "인터럽트와 공유 변수, 스택 크기, 링커 스크립트로 메모리 배치, MISRA C 규칙",
+    "team": "칩 레지스터 수준 코드, 설정 → C 코드 생성 구조, AUTOSAR 모듈 사이 API"
+   },
+   "actually": {
+    "items": [
+     "**Embedded** — 운영체제가 거의 없는 작은 칩(MCU)에서 시간·메모리가 빠듯한 코드를 돌리는 일. 이 팀은 그 칩 위에 올라가는 OS 자체를 만든다.[4]",
+     "**AUTOSAR** — 모듈 이름·API·설정 항목을 정한 차량 소프트웨어 표준. OS·Mode 모듈은 표준 문서의 요구사항을 하나씩 코드와 테스트로 옮긴다.[13][14]",
+     "**C / C++** — 클래식 플랫폼은 꽉 짜인 C 플랫폼, 어댑티브는 C++ 로 코딩하는 플랫폼이라고 같은 발표가 나눠 설명했다.[9] 이 자리에서 C++ 은 도구·테스트 쪽일 가능성이 크다 {추론}."
+    ]
+   },
+   "how_far": "이번 공고는 경력을 3년 이상으로 적었습니다.[25] 해시태그 넷을 이력서에 나열하기보다 **C 로 칩 위에서 돌린 코드**와 **AUTOSAR 문서를 읽고 설정해 본 일**을 한 문장씩 구체적으로 쓰는 편이 이 줄에 맞습니다 {추론}.",
+   "refs": [1, 4, 9, 13, 14, 25],
+   "study": ["inflearn-autosar", "soffar", "making-embedded"]
   },
   {
    "section": "qualification",
@@ -314,7 +354,8 @@
   {"n": 21, "title": "현대오토에버 채용 · Life(복리후생)", "url": "https://career.hyundai-autoever.com/ko/life", "kind": "company"},
   {"n": 22, "title": "현대오토에버 · 국내 사업장", "url": "https://www.hyundai-autoever.com/kor/about/workplace/domestic/contents.do?cntnSeq=239", "kind": "company"},
   {"n": 23, "title": "현대자동차그룹 뉴스 · 현대오토에버 차량SW플랫폼, 글로벌 최고 수준 안전성 인증", "url": "https://www.hyundaimotorgroup.com/ko/news/CONT0000000000168324", "kind": "company", "date": "2025-01-21", "note": "모빌진 클래식 A-SPICE CL3·ASIL-D, 클래식=MCU / 어댑티브=AP"},
-  {"n": 24, "title": "FreeRTOS · Mastering the FreeRTOS Real Time Kernel (v1.0)", "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book", "kind": "reference", "note": "무료 책 — RTOS 기본 개념"}
+  {"n": 24, "title": "FreeRTOS · Mastering the FreeRTOS Real Time Kernel (v1.0)", "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book", "kind": "reference", "note": "무료 책 — RTOS 기본 개념"},
+  {"n": 25, "title": "잡코리아 · 현대오토에버 OS/Mode 모듈 개발 및 플랫폼 개발 (2026-12 재공고)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50472565", "kind": "posting", "date": "2026-12", "note": "같은 클래식오토사1팀 소개·업무·우대, 자격 칸에 포지션 이름과 해시태그 줄이 따로 실림 · 경력 3년↑ · 마감 2026-12-28"}
  ],
  "caveat": "회사 발표 영상은 2021~2024년 것이라 지원 MCU 수·프로젝트 수 같은 숫자는 지금과 다를 수 있습니다. 팀의 OS 내부 구조·코드 생성기·시험 체계는 공개되지 않아, AUTOSAR 표준 문서와 오픈소스 OS로 '보통 이런 것'을 보였습니다. 우대 사항의 V사·E사가 어느 회사인지는 공고에 적혀 있지 않습니다.",
  "resources": [
