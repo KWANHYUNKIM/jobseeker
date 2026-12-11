@@ -6,10 +6,11 @@
  "jobs": [
   "ats-greenhouse:mongodb:8274765",
   "ats-greenhouse:mongodb:7668289",
-  "ats-greenhouse:mongodb:8278897"
+  "ats-greenhouse:mongodb:8278897",
+  "ats-greenhouse:mongodb:6982487"
  ],
  "researched_at": "2026-12-10",
- "updated_at": "2026-12-10",
+ "updated_at": "2026-12-11",
  "tldr": {
   "what": "MongoDB Atlas(클라우드 데이터베이스 서비스)를 받치는 **서버·컨테이너·쿠버네티스·클라우드 계정을 단단하게 잠그는 장치**를 만듭니다 — 리눅스 커널 기능과 eBPF 로 하드닝, 입장 제어·네트워크 정책, 잘못된 설정·취약점·신원 자동 관리, 실시간 보안 감시.[1]",
   "env": "AWS·Azure·GCP 세 클라우드, 리눅스·쿠버네티스, Terraform, Go·Python 같은 언어.[1] 팀은 승인 문지기가 아니라 **자동 가드레일**을 만드는 SRE 조직입니다.[1] 회사가 공개한 약속(분기 스캔·24시간 접근 회수·6년 로그)이 일감의 바탕입니다.[3]",
@@ -33,7 +34,7 @@
    },
    "flows": [
     {
-     "caption": "한 겹씩 좁히는 순서 {추론 — 공식 문서의 기능을 층으로 정리}",
+     "caption": "한 겹씩 좁히는 순서(공식 문서의 기능을 층으로 정리) {추론}",
      "steps": [
       "머신 이미지 · 쓸데없는 패키지·포트 제거, 하드닝 자동 적용",
       "커널 접근 제어 · SELinux/AppArmor 프로필",
@@ -247,6 +248,33 @@
    "study": [
     "sre-monitoring",
     "container-sec-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record of operating at Staff or Principal scope: defining technical direction, resolving cross-team ambiguity, and personally championing initiatives from conception to delivery",
+   "short": "한 팀을 넘어 기술 방향을 정하고, 팀 사이 애매한 일을 정리하고, 과제를 직접 끝까지 끌고 간 실적 — 스태프 자리라서.",
+   "why": "이 공고는 시니어판과 업무가 같고 경력 10년 이상과 이 줄이 더 붙었습니다.[40][1] 즉 같은 일을 하되 **혼자 잘하는 범위가 아니라 여러 팀에 걸친 범위**로 하라는 뜻입니다 {추론}. MongoDB 의 한 시니어 스태프 엔지니어는 자기 일을 샤딩 단순화, 회사 전체 팀과 가용성 목표(SLO — 서비스가 지켜야 할 수준) 정하기, 연구팀과 복제 방식 검토처럼 팀 경계를 넘는 과제로 설명했고, CTO 의 4대 목표 첫째로 보안을 꼽았습니다.[41]",
+   "actually": {
+    "items": [
+     "**기술 방향 정하기** — 설계 문서 여럿에서 되풀이되는 결정을 묶어 '우리는 이렇게 한다'는 전략을 쓰고, 그 전략들로 2~3년 뒤 모습을 그립니다.[43] 이 팀이라면 '모든 노드에 seccomp 기본 프로필' 같은 방향이 그 예입니다 {추론}.",
+     "**팀 사이 애매함 풀기** — 같은 낱말을 팀마다 다르게 쓰면 먼저 정의부터 맞춥니다. 위 MongoDB 글은 가용성을 실패 요청 수로만 세면 중단을 적게 잡는다며 '정의를 분명히 하는 것'을 첫 단계로 꼽았습니다.[41]",
+     "**끝까지 끌고 가기** — 보안 통제는 다른 팀 서비스에 걸리므로 그 팀들을 설득하고 단계 배포·예외 처리까지 챙깁니다. 업무 줄의 '위협 모델링부터 장기 운영까지'를 스스로 정의한 과제로 해내는 일입니다.[1] {추론}",
+     "**스태프의 모양은 여럿** — 한 팀을 이끄는 테크 리드, 한 기술 영역을 오래 맡는 아키텍트, 급한 난제를 푸는 해결사, 임원의 손발이 되는 오른팔.[42] 이 자리는 보안 영역을 맡는 아키텍트·테크 리드 쪽에 가깝습니다 {추론}."
+    ]
+   },
+   "how_far": "직함보다 **사례**가 기준입니다 — '여러 팀이 걸린 보안 과제를 내가 제안해 방향을 정했고, 반대·애매함을 어떻게 풀었고, 어디까지 배포됐나'를 설계 문서·결과 숫자와 함께 두세 건 말할 수 있어야 합니다 {추론}. 면접에서는 이 줄이 과거 사례를 묻는 행동 질문으로 나올 가능성이 큽니다 {추론}.",
+   "refs": [
+    40,
+    1,
+    41,
+    42,
+    43
+   ],
+   "study": [
+    "staffeng-ko",
+    "staff-path-ko",
+    "staffeng-guides"
    ]
   },
   {
@@ -655,6 +683,37 @@
    "free": true,
    "level": "입문",
    "why": "Go 를 처음 잡는다면 — 고루틴·채널·오류 처리를 손으로."
+  },
+  {
+   "id": "staffeng-ko",
+   "title": "스태프 엔지니어",
+   "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754036152",
+   "lang": "ko",
+   "level": "실무",
+   "why": "스태프 범위 요건 — 스태프의 네 유형과 방향 정하기를 실제 스태프들의 이야기로."
+  },
+  {
+   "id": "staff-path-ko",
+   "title": "개발자를 넘어 기술 리더로 가는 길",
+   "by": "타냐 라일리 · 김그레이스 옮김 · 디코딩 · 2023",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/443001166",
+   "lang": "ko",
+   "level": "실무",
+   "why": "팀 사이 애매함 풀기·과제 끝까지 끌고 가기 — 큰 그림 잡기와 프로젝트 이끌기를 다룬다."
+  },
+  {
+   "id": "staffeng-guides",
+   "title": "StaffEng 가이드 (Staff archetypes · Writing engineering strategy)",
+   "by": "Will Larson",
+   "kind": "doc",
+   "url": "https://staffeng.com/guides/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기술 방향 정하기 — 설계 문서에서 전략을, 전략에서 비전을 쓰는 순서."
   }
  ],
  "study_path": [
@@ -732,6 +791,12 @@
     "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"
    },
    {
+    "label": "같은 팀 스태프 공고 기본급",
+    "value": "연 $151,000 ~ $297,000",
+    "basis": "공고 · 2026년",
+    "note": "경력 10년 이상·스태프 범위를 요구하는 같은 팀 공고, 미국 근무자 기준 [40]"
+   },
+   {
     "label": "같은 팀 중급~스태프 통합 공고",
     "value": "연 $127,000 ~ $249,000",
     "basis": "공고 · 2026년(10월 마감)",
@@ -788,7 +853,7 @@
   "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
   "postal": "10019",
   "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
-  "note": "공고 근무지는 뉴욕·샌프란시스코·시애틀·오스틴·댈러스·덴버·시카고·워싱턴 DC·보스턴이다 [1]. 주소는 회사 사무실 안내의 뉴욕 본사 주소다 [11]. 같은 팀의 앞선 공고는 시니어를 미국 동부·중부 시간대 원격으로 받았는데, 이번 공고는 원격 여부를 적지 않았다 [2] {추론 — 면접에서 확인}."
+  "note": "공고 근무지는 뉴욕·샌프란시스코·시애틀·오스틴·댈러스·덴버·시카고·워싱턴 DC·보스턴이다 [1]. 주소는 회사 사무실 안내의 뉴욕 본사 주소다 [11]. 같은 팀의 앞선 공고는 시니어를 미국 동부·중부 시간대 원격으로 받았는데, 이번 공고는 원격 여부를 적지 않았다 [2]. 같은 팀 스태프 공고는 사무실 또는 미국 내 원격 근무가 된다고 적었다 [40]."
  },
  "fit": {
   "good": [
@@ -1114,6 +1179,36 @@
    "kind": "company",
    "date": "2026-03-02",
    "note": "Atlas 고객 63,900+ — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "title": "MongoDB 채용 · Staff Site Reliability Engineer, Infrastructure Security",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=6982487",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 InfraSec 팀 스태프 공고 — 경력 10년 이상, 스태프·프린시펄 범위 실적 요구, 미국 기본급 $151,000~$297,000, 나머지 업무·우대 줄은 시니어 공고와 같다",
+   "n": 40
+  },
+  {
+   "title": "Staff Engineering at MongoDB: Your Path to Making Broad Impact (Andrew Whitaker)",
+   "url": "https://www.mongodb.com/company/blog/culture/staff-engineering-at-mongodb-your-path-to-making-broad-impact",
+   "kind": "company",
+   "date": "2024-11-20",
+   "note": "시니어 스태프 엔지니어의 글 — 샤딩 단순화, 회사 전체 팀과 가용성 SLO 정의(실패 요청 수만 세면 중단을 과소평가, 첫 단계는 가용성 정의를 분명히), 연구팀과 복제 프로토콜, CTO 의 4대 목표(보안·내구성·가용성·성능). 레벨 정의는 없다",
+   "n": 41
+  },
+  {
+   "title": "StaffEng · Staff archetypes (Will Larson)",
+   "url": "https://staffeng.com/guides/staff-archetypes/",
+   "kind": "reference",
+   "note": "스태프의 네 유형 — 테크 리드·아키텍트·해결사·오른팔",
+   "n": 42
+  },
+  {
+   "title": "StaffEng · Writing engineering strategy (Will Larson)",
+   "url": "https://staffeng.com/guides/engineering-strategy/",
+   "kind": "reference",
+   "note": "설계 문서 다섯 개 → 공통 결정을 묶어 전략, 전략 다섯 개 → 2~3년 비전. 전략은 구체적으로, 이유를 같이",
+   "n": 43
   }
  ],
  "caveat": "InfraSec 팀이 직접 쓴 기술 글·발표 영상은 찾지 못했다(받은 영상 없음). 회사 근거는 이 공고·같은 팀의 앞선 공고·보안 조치 문서·엔지니어링 블로그 두 편·Trust Center·오퍼레이터의 Gatekeeper 문서이고, 도구별 동작은 커널·쿠버네티스·Gatekeeper·Tetragon·Falco·SPIFFE·클라우드 공식 문서로 '보통 이런 것'을 보였다. Atlas 내부에서 어떤 정책·규칙을 쓰는지는 공개되지 않았다. Cilium 문서는 열람이 막혀(429) 설명을 짧게 두었다. 예시 코드의 숫자·기한은 설명용 가짜 값이다. 연봉·복지·위치는 같은 회사 앞선 풀이의 출처를 다시 썼다. 2026-12-10 기준."
