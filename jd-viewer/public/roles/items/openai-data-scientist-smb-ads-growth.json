@@ -1,0 +1,894 @@
+{
+ "id": "openai-data-scientist-smb-ads-growth",
+ "company": "OpenAI",
+ "role": "Data Scientist, SMB Ads Growth",
+ "team": "Data Science · SMB 광고 마케팅 팀과 함께(Lead Data Scientist)",
+ "jobs": [
+  "ats-ashby:OpenAI:f5dfd3aa-3bf6-49e2-b780-0da281a21533"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "ChatGPT 광고를 살 **중소기업(SMB) 광고주를 찾고, 데려오고, 오래 쓰게 하는** 일을 숫자로 설계하는 자리입니다 — 북극성 지표, 성향·LTV 모델, 기여·증분 측정, 매출 예측까지 분석 기능 전체를 처음부터 짓습니다.[1]",
+  "env": "ChatGPT 광고는 2026-02 미국 시험으로 시작해 2026-08 에 40개국 넘게, 광고주 수만 곳, 연환산 매출 10억 달러에 이르렀고 SMB 가 '상당한 몫'입니다.[8][10] 광고주는 셀프서브 광고 관리자·HubSpot·Shopify 로 직접 들어옵니다.[9][11]",
+  "oneline": "광고 상품을 재는 자리가 아니라 **광고주라는 고객을 키우는 성장 분석가** — 깔때기·타깃 목록·실험·예측이 네 기둥입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Full-Funnel Analytics",
+   "short": "첫 묶음 — 광고주가 처음 알게 되는 순간부터 계속 집행하기까지 깔때기 전체를 숫자로 본다.",
+   "why": "공고가 업무를 네 묶음으로 나눴고, 이것이 첫째입니다.[1] 같은 SMB 광고 마케팅 팀은 자기 일을 '기업이 광고 플랫폼을 알게 되고, 성공한 광고주가 되고, 광고비를 늘려 가는 길'을 정하는 것이라고 소개합니다.[4][6]",
+   "refs": [
+    1,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish the foundational growth metrics and North Star KPIs for the SMB Ads ecosystem, optimizing the journey from lead acquisition to long-term retention.",
+   "short": "SMB 광고 사업의 '이 숫자가 오르면 잘되고 있다'는 북극성 지표와 그 밑 지표들을 처음 정한다.",
+   "why": "OpenAI 의 광고는 2026-01 에 원칙을 발표하고 2026-02 에 미국에서 시험을 시작한 **새 사업**입니다.[7][8] 셀프서브(광고주가 직접 가입·집행하는) 광고 관리자는 2026-05 에야 베타로 열렸고[9], 2026-08 에 회사는 SMB(중소기업)가 '사업의 상당한 몫'이 됐다고 했습니다.[10] 지표 체계가 아직 없는 자리라 첫 줄이 '정하기'입니다. 광고 수요를 보는 다른 데이터 과학자 공고도 같은 일(북극성 지표·진단 틀)을 첫 줄에 적었습니다.[3]",
+   "actually": {
+    "intro": "북극성 지표(North Star Metric)는 고객이 얻는 가치와 회사 매출을 같이 대표하는 숫자 하나이고, 그것을 움직이는 '입력 지표' 몇 개로 쪼갭니다.[15]",
+    "items": [
+     "**북극성 후보** — '한 달에 광고를 집행한 SMB 광고주 수'나 '계속 집행하는 광고주의 광고비'처럼 광고주가 성과를 봐서 계속 쓰는 것을 담는 숫자. {추론}",
+     "**입력 지표** — 리드(잠재 광고주) 유입 · 가입 · 결제수단 등록 · 첫 캠페인 집행 · 30·90일 유지 · 광고비 증가.[4][15]",
+     "**지표 정의서** — 무엇을 '활성 광고주'로 셀지(하루 1달러라도 쓰면? 노출이 나가면?), 기간·분모를 문장으로 못 박는다. 같은 광고 조직의 수요 공고도 '지표 정의·데이터 품질 기준'을 업무로 적었다.[3]",
+     "**가드레일 지표** — 광고주 수를 늘리느라 광고 품질이 떨어지지 않게 사용자 쪽 지표도 같이 본다. OpenAI 는 시험 결과로 '소비자 신뢰 지표에 영향 없음'을 보고했다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광고주 깔때기와 한 칸을 고쳤을 때의 값 (가상 숫자, 직접 돌린 출력)",
+     "body": "가장 많이 빠지는 칸은 '결제수단 등록 → 첫 캠페인 집행'(40%)입니다. 여기를 5%p 올리면 계속 집행 광고주가 150곳 늘고 월 광고비가 $135,000 늘어납니다 — 깔때기 숫자를 '돈'으로 바꿔야 우선순위가 정해집니다.",
+     "lang": "python",
+     "code": "funnel = [(\"가입\", 10_000), (\"결제수단 등록\", 6_000),\n          (\"첫 캠페인 집행\", 2_400), (\"30일 뒤 계속 집행\", 1_200)]\nfor (a, n1), (b, n2) in zip(funnel, funnel[1:]):\n    print(f\"{a} → {b}: {n2/n1:.0%}\")\narpa = 900  # 계속 집행하는 광고주의 월 광고비(가상, 달러)\ngain = 6_000 * (0.45 - 0.40) * (1_200 / 2_400) * arpa\nprint(f\"집행 전환 40%→45% 면 월 +${gain:,.0f}\")\n# 가입 → 결제수단 등록: 60%\n# 결제수단 등록 → 첫 캠페인 집행: 40%\n# 첫 캠페인 집행 → 30일 뒤 계속 집행: 50%\n# 집행 전환 40%→45% 면 월 +$135,000"
+    }
+   ],
+   "how_far": "무엇을 북극성으로 할지는 마케팅·제품 리더와 합의하는 일이고, 데이터 과학자는 **후보마다 장단점(조작되기 쉬운가·매출과 같이 움직이나)을 데이터로 보여 주고 정의서를 쓰는 사람**입니다.[15] {추론}",
+   "study": [
+    "amplitude-ns",
+    "growth-ko"
+   ],
+   "refs": [
+    3,
+    7,
+    8,
+    9,
+    10,
+    15
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose funnel friction points through advanced behavioral analysis and quantify the incremental revenue impact of proposed optimizations.",
+   "short": "광고주가 어디서 막혀 떠나는지 행동 데이터로 찾고, 그걸 고치면 매출이 '추가로' 얼마 느는지 잰다.",
+   "why": "같은 팀의 웹 성장 마케팅 공고는 웹 방문 → 가입 → 온보딩 → 첫 캠페인까지의 여정을 분석해 전환을 막는 곳을 찾고, **데이터 과학 팀과 같이** 계측·실험 설계·기여 분석을 정해 '추가로 생긴 활성화'를 재겠다고 적었습니다.[4] 이 자리가 그 짝입니다.",
+   "actually": {
+    "items": [
+     "**단계별 이탈** — 가입 뒤 결제수단 등록, 광고 소재 올리기, 예산·입찰 설정 같은 셀프서브 단계에서 어디서 빠지나.[9]",
+     "**코호트 비교** — 가입한 주·유입 경로·업종별로 첫 집행까지 걸린 날과 유지율을 나눠 본다.[4]",
+     "**행동 순서 분석** — 떠난 광고주가 마지막에 본 화면·오류·도움말 검색을 모아 공통점을 찾는다. {추론}",
+     "**'추가로'의 뜻** — 고친 뒤 늘어난 매출 전부가 아니라, 고치지 않았어도 생겼을 몫을 뺀 값. 그래서 실험(대조군)으로 확인한다.[14]"
+    ]
+   },
+   "how_far": "고치는 일은 제품·엔지니어가 합니다. 데이터 과학자는 **막힌 곳의 순위와 '고치면 얼마'를 숫자로** 내고, 고친 뒤 실험으로 정말 늘었는지 확인합니다.[4]",
+   "study": [
+    "growth-ko",
+    "kohavi"
+   ],
+   "refs": [
+    4,
+    9
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner cross-functionally to transform complex data findings into actionable, high-priority roadmaps for product and marketing stakeholders.",
+   "short": "분석 결과를 '그래서 다음 분기에 무엇부터 할지' 우선순위 목록으로 바꿔 제품·마케팅 팀에 넘긴다.",
+   "why": "공고는 이 자리의 분석이 마케팅·제품·세일즈 엔지니어링의 큰 결정을 이끄는 **주된 계기**가 될 거라고 적었습니다.[1] SMB 광고 마케팅 팀은 제품·광고 엔지니어링·데이터 과학·세일즈와 붙어 일한다고 소개합니다.[6]",
+   "how_far": "로드맵의 주인은 제품·마케팅입니다. 데이터 과학자는 **기회의 크기·확신 정도·검증 방법**을 붙인 목록을 내고, 그 목록이 실제 순서를 바꾸게 하는 데까지 갑니다. {추론}",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Targeting, Segmentation & Propensity Modeling",
+   "short": "둘째 묶음 — 어느 중소기업을 먼저 찾아갈지 고르는 모델과 고객 나누기.",
+   "why": "공고 업무의 두 번째 묶음 제목입니다.[1] 같은 팀에 '광고 잠재 고객 발굴·고객 정보' 리드 자리가 따로 있어, 이 데이터 과학자가 그 플랫폼에 들어갈 점수 모델을 맡는 구조로 읽힙니다.[5] {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineer sophisticated propensity models and look-alike frameworks to identify and capture high-LTV SMB advertisers.",
+   "short": "광고를 살 가능성(성향)과 오래 큰돈을 쓸 가능성(LTV)이 높은 중소기업을 찾는 모델과 '닮은 고객' 찾기를 만든다.",
+   "why": "OpenAI 의 광고주는 2026-08 에 이미 수만 곳이었고[10], 외부 보도는 OpenAI 가 세탁소·세차장 같은 작은 동네 가게까지 노린다고 전했습니다.[12] 세상의 중소기업은 너무 많아서 **누구에게 먼저 영업·광고를 할지** 점수가 필요합니다. 잠재 고객 리드 공고도 '고객 적합도·의도·활동·연락 가능성·성장 가능성'으로 점수와 다음 행동을 정한다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**성향 모델(propensity)** — '앞으로 30일 안에 첫 광고를 집행할 확률'을 업종·규모·웹사이트·쇼핑몰 유무·ChatGPT 사용 흔적 같은 특징으로 예측한다(보통 로지스틱 회귀나 부스팅 트리). {추론}",
+     "**LTV(고객 생애 가치)** — 한 광고주가 앞으로 쓸 광고비의 합. 구매 빈도와 이탈을 따로 모델링하는 BG/NBD 같은 방식이 표준 도구로 공개돼 있다.[17]",
+     "**닮은 고객(look-alike)** — 이미 큰돈을 쓰는 광고주 묶음을 '씨앗'으로 두고 그와 비슷한 회사를 넓게 찾는 것. 광고 플랫폼들은 씨앗과의 유사도로 범위를 넓히고 좁히는 기능을 공개 문서로 설명한다.[16]",
+     "**검증** — 점수 상위 10% 의 실제 전환율이 평균의 몇 배인가(리프트), 그리고 점수대로 연락했을 때 실제로 더 늘었나(실험).[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "성향 점수 상위 10% 는 몇 배 잘 전환하나 (가상 데이터, 직접 돌린 출력)",
+     "body": "가상의 중소기업 2만 곳으로 '광고를 집행할 확률'을 배우고, 배우지 않은 절반에서 점수 상위 10% 만 골랐더니 전환율이 평균의 2.8배였습니다. 영업 인력이 한정될 때 이 배수가 곧 돈입니다.",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nn = 20_000\nweb_visits = rng.poisson(3, n)            # 광고 안내 페이지 방문 수\nhas_shop = rng.random(n) < 0.3            # 온라인 쇼핑몰이 있나\nemployees = rng.lognormal(2, 1, n)        # 직원 수\nlogit = -4 + 0.35*web_visits + 1.2*has_shop + 0.15*np.log(employees)\ny = rng.random(n) < 1/(1+np.exp(-logit))  # 실제로 광고를 집행했나\nX = np.c_[np.ones(n), web_visits, has_shop, np.log(employees)]\ntr, te = slice(0, n//2), slice(n//2, n)   # 앞 절반으로 배우고 뒤 절반으로 잰다\nw = np.zeros(4)\nfor _ in range(25):                        # 로지스틱 회귀(뉴턴법)\n    q = 1/(1+np.exp(-X[tr] @ w))\n    w += np.linalg.solve((X[tr].T * (q*(1-q))) @ X[tr], X[tr].T @ (y[tr] - q))\np, yte = 1/(1+np.exp(-X[te] @ w)), y[te]\ntop = np.argsort(-p)[: len(p)//10]\nprint(f\"전체 전환율 {yte.mean():.1%} · 점수 상위 10% {yte[top].mean():.1%} · 리프트 {yte[top].mean()/yte.mean():.1f}배\")\n# 전체 전환율 12.1% · 점수 상위 10% 33.9% · 리프트 2.8배"
+    }
+   ],
+   "how_far": "공고의 자격 요건이 '사업 지표를 실제로 움직인 성향·LTV 모델을 **배포**해 본 경험'입니다.[1] 노트북 속 정확도가 아니라, 점수가 영업 목록·광고 타깃에 들어가 결과를 바꾼 경험을 말할 수 있어야 합니다.",
+   "study": [
+    "pymc-clv",
+    "facure-ko"
+   ],
+   "refs": [
+    5,
+    10,
+    12,
+    16,
+    17
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the lifecycle of target list construction, including advanced data enrichment, multi-dimensional prioritization, and granular performance tracking.",
+   "short": "영업·마케팅이 연락할 '대상 회사 목록'을 만들고, 정보를 보태고, 순위를 매기고, 결과를 추적하는 전 과정을 맡는다.",
+   "why": "잠재 고객 리드 공고는 이 일의 뼈대를 자세히 적었습니다 — 잠재 고객·계정·연락처·광고주를 한 데이터 모델로 묶고, 신원·품질·출처·최신성·**동의** 기준을 세우고, 정보를 보태고 검증하는 흐름을 설계한다.[5]",
+   "flows": [
+    {
+     "caption": "대상 목록 한 바퀴 (잠재 고객 리드 공고의 순서)[5]",
+     "steps": [
+      "모으기 · 시장·의도·행동·CRM 신호",
+      "보태기 · 업종·규모·웹사이트 같은 정보를 외부 자료로 채움(enrichment)",
+      "검증 · 같은 회사 중복 합치기, 연락처 확인, 동의 여부",
+      "순위 · 성향·LTV·연락 가능성으로 정렬",
+      "보내기 · 영업·광고·파트너 채널로 배분",
+      "되먹임 · 연락·전환·광고비·이탈 결과로 모델을 고침"
+     ],
+     "mine_from": 3
+    }
+   ],
+   "how_far": "데이터 파이프라인과 외부 공급사 선정은 리드·엔지니어가 함께 정합니다.[5] 이 자리는 **순위를 매기는 규칙과 그 성과 추적(어느 순위대가 실제로 전환했나)**의 주인입니다.[1]",
+   "study": [
+    "pymc-clv"
+   ],
+   "refs": [
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop robust segmentation architectures that power hyper-personalized outreach across paid, partnership, and outsourced (BPO) channels.",
+   "short": "중소기업을 쓸모 있게 나눠(세그먼트) 유료 광고·제휴사·외주 영업(BPO) 채널마다 다른 메시지를 보내게 한다.",
+   "why": "OpenAI 는 HubSpot(첫 CRM 파트너)·Shopify(첫 전자상거래 파트너)와 연동해 그 도구 안에서 바로 광고를 만들게 했고[11], 에이전시와 50곳 넘는 기술·측정 파트너를 두었습니다.[10] 같은 팀에는 SMB 대상 에이전시·파트너를 역량·필요·성장 가능성으로 나눠 프로그램을 짜는 자리도 있습니다.[6] 채용 게시판에는 광고 '외주 업체(Vendor) 리드' 자리도 올라 있어 외주 영업 채널이 실제로 쓰입니다.[2]",
+   "actually": {
+    "items": [
+     "**BPO** — Business Process Outsourcing. 전화·메일 영업을 외부 회사에 맡기는 것. 이들에게 '누구에게 무슨 말로' 연락할지 목록과 대본 분류를 넘긴다. {추론}",
+     "**나누는 축** — 업종(쇼핑몰·지역 서비스·앱), 규모, 광고 경험(다른 플랫폼에서 이미 광고하나), 쓰는 도구(Shopify·HubSpot), 성향 점수 구간.[5][11]",
+     "**좋은 세그먼트의 조건** — 나눈 묶음마다 반응이 실제로 다르고, 채널이 그 묶음을 골라 닿을 수 있어야 한다. {추론}"
+    ]
+   },
+   "how_far": "메시지·채널 운영은 마케팅이 합니다. 데이터 과학자는 **나누는 규칙과 '이렇게 나눠 보내니 더 나았나'의 증거**를 냅니다.[6]",
+   "refs": [
+    2,
+    6,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Synthesize market signals to refine our value proposition, ensuring OpenAI remains a key platform for SMB business growth.",
+   "short": "시장 신호(경쟁 플랫폼·업종 동향·광고주 반응)를 모아 'SMB 에게 ChatGPT 광고가 왜 좋은가'를 다듬는다.",
+   "why": "중소기업의 광고비는 이미 Meta·Google 에 깊게 자리 잡아, OpenAI 가 클릭 너머의 실제 행동(방문·구매)을 만든다는 것을 보여야 한다는 업계 분석이 있습니다.[12] 회사는 반대 근거로 한 전자상거래 광고주의 28일 광고 수익률(ROAS) 3배, 한 기술 파트너가 본 '광고로 온 방문의 80% 넘게가 새 고객'을 내놓았습니다.[10]",
+   "how_far": "가치 제안 문장은 제품 마케팅이 씁니다. 이 자리는 **어떤 광고주에게 무슨 성과가 났나를 업종·규모별로** 모아 그 문장의 근거를 대는 쪽입니다.[3] {추론}",
+   "refs": [
+    10,
+    12
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Campaign Analytics & Measurement",
+   "short": "셋째 묶음 — 우리 자신의 광고주 모집 캠페인이 정말 효과가 있었는지 재기.",
+   "why": "공고 업무의 세 번째 묶음 제목입니다.[1] 여기서 '캠페인'은 OpenAI 가 광고주를 모으려고 돌리는 마케팅 캠페인입니다 — 광고 상품 자체의 성과 측정은 광고 수요 데이터 과학자 공고가 따로 맡습니다.[3] {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement rigorous multi-touch attribution and incrementality frameworks to evaluate channel efficacy.",
+   "short": "광고주 한 곳을 데려온 공을 여러 채널에 나눠 주고(기여 분석), 그 채널이 없었으면 정말 안 왔을지(증분)를 잰다.",
+   "why": "같은 팀 마케팅 공고가 데이터 과학 팀과 **기여 분석과 '추가로 생긴' 활성화** 측정을 같이 정한다고 적었습니다.[4] 채널이 유료 광고·웹 검색·생성형 검색 최적화(GEO)·제휴사·외주 영업·HubSpot/Shopify 앱까지 많아서[4][11] 한 광고주가 여러 채널을 거쳐 옵니다.",
+   "actually": {
+    "items": [
+     "**멀티터치 기여(MTA)** — 거쳐 온 채널들에 공을 나누는 규칙. 마지막 클릭에 다 주기, 똑같이 나누기, 데이터로 나누기(데이터 기반 기여)가 있다. Google 은 첫 클릭·선형 같은 규칙 모델을 없애고 데이터 기반 기여를 기본으로 두었다.[13]",
+     "**증분(incrementality)** — 무작위로 일부를 빼 두고(대조군) 두 집단의 전환 차이를 보는 것. 광고 플랫폼들은 이를 '전환 리프트' 실험으로 제공한다.[14]",
+     "**둘의 관계** — 기여 분석은 매일 쓰는 회계, 증분 실험은 그 회계가 맞는지 가끔 맞춰 보는 검산. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 전환, 다른 공 (가상 숫자, 직접 돌린 출력)",
+     "body": "광고주 200곳이 세 가지 경로로 왔습니다. 마지막 클릭으로 세면 웨비나는 0, 영업 메일이 160 입니다. 똑같이 나누면 웨비나가 63 으로 살아납니다. 어느 쪽이 '진짜'인지는 규칙이 아니라 웨비나를 빼 본 실험이 답합니다.",
+     "lang": "python",
+     "code": "paths = [([\"검색광고\", \"웨비나\", \"영업 메일\"], 100),\n         ([\"웨비나\", \"영업 메일\"], 60),\n         ([\"검색광고\"], 40)]\nlast, linear = {}, {}\nfor path, conv in paths:\n    last[path[-1]] = last.get(path[-1], 0) + conv\n    for c in path:\n        linear[c] = linear.get(c, 0) + conv/len(path)\nfor c in [\"검색광고\", \"웨비나\", \"영업 메일\"]:\n    print(f\"{c}: 마지막 클릭 {last.get(c,0):.0f} · 선형 {linear[c]:.0f}\")\n# 검색광고: 마지막 클릭 40 · 선형 73\n# 웨비나: 마지막 클릭 0 · 선형 63\n# 영업 메일: 마지막 클릭 160 · 선형 63"
+    }
+   ],
+   "how_far": "기여 모델을 처음부터 짓기보다, **규칙을 정하고 그 규칙이 틀리는 곳을 실험으로 짚는** 틀을 만드는 것이 이 줄의 일입니다. {추론}",
+   "study": [
+    "google-dda",
+    "google-lift",
+    "kohavi"
+   ],
+   "refs": [
+    4,
+    11,
+    13,
+    14
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead the experimental roadmap: formulate hypotheses, execute A/B and multivariate tests, and communicate results to executive leadership.",
+   "short": "무엇을 어떤 순서로 실험할지 정하고, A/B·다변량 실험을 돌리고, 결과를 경영진에게 전한다.",
+   "why": "SMB 광고 마케팅 팀은 스스로를 '고객 통찰·엄격한 실험·빠른 실행'으로 소개합니다.[6] 웹 성장 공고는 랜딩 페이지·문구·추천 제안·가입 흐름 실험을 로드맵의 근거로 쓴다고 적었습니다.[4]",
+   "level": {
+    "basic": "가설 → 지표 → 표본 크기 → 무작위 배정 → 신뢰구간",
+    "work": "다변량 실험 · 여러 지표 동시 비교 · 실험 기간·초기 엿보기 함정",
+    "team": "광고주 수가 적은 B2B 에서의 검정력 · 광고주 단위 vs 방문 단위 배정 · 경영진용 한 장 요약"
+   },
+   "examples": [
+    {
+     "title": "광고주 실험에 몇 곳이 필요한가 (직접 돌린 출력)",
+     "body": "첫 캠페인 집행률 40% 를 44% 로 올리는 효과를 잡으려면(유의수준 5%, 검정력 80%) 집단마다 약 2,400곳이 필요합니다. 소비자 앱과 달리 B2B 는 이 숫자를 채우는 데 몇 주가 걸려, 무엇을 먼저 실험할지가 중요해집니다.",
+     "lang": "python",
+     "code": "from statistics import NormalDist\nz = NormalDist().inv_cdf\np0, p1 = 0.40, 0.44          # 지금 집행 전환율 → 바라는 값\npbar = (p0+p1)/2\nn = (z(0.975)*(2*pbar*(1-pbar))**0.5 + z(0.8)*(p0*(1-p0)+p1*(1-p1))**0.5)**2 / (p1-p0)**2\nprint(f\"40%→44% 를 잡으려면 집단마다 {n:,.0f}명\")\n# 40%→44% 를 잡으려면 집단마다 2,389명"
+    }
+   ],
+   "how_far": "실험 플랫폼은 회사에 따로 있습니다(Core Experimentation 데이터 과학자 공고가 있다).[2] 이 자리는 **가설과 순서, 해석과 전달**을 맡습니다.",
+   "study": [
+    "kohavi",
+    "growth-ko"
+   ],
+   "refs": [
+    4,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate business-critical reporting and dashboards to provide real-time visibility during weekly operating reviews.",
+   "short": "주간 운영 회의에서 볼 핵심 숫자를 손으로 뽑지 않게 자동 보고서·대시보드로 만든다.",
+   "why": "광고 사업이 빠르게 커서 숫자가 매주 바뀝니다 — 출시 200일이 안 돼 연환산 매출 10억 달러, 40개국 넘게 열렸습니다.[10] 광고 수요 공고도 '광고비·활성 광고주·유지·예산 소진'을 한 화면에 보는 운영 뷰를 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**주간 표** — 새 리드·가입·첫 집행·활성 광고주·광고비, 지난주·목표 대비.[3]",
+     "**채널·나라별 쪼개기** — 새로 연 나라가 많아 나라별 깔때기가 따로 필요하다.[8][10]",
+     "**이상 알림** — 가입이 갑자기 줄면 추적 코드가 깨진 건지 수요가 준 건지부터 가린다(광고 수요 공고의 '측정 오류와 실제 변화 구분').[3]"
+    ]
+   },
+   "how_far": "데이터 엔지니어가 원천 표를 주면, 지표 계산 SQL·정의·대시보드는 이 자리가 짓습니다. 공고가 '데이터 기반과 과정을 직접 만드는' 사람을 요구합니다.[1]",
+   "refs": [
+    3,
+    10
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Forecasting & Planning",
+   "short": "넷째 묶음 — 앞으로 광고주와 매출이 얼마나 될지 예측하고 계획을 돕는다.",
+   "why": "공고 업무의 마지막 묶음 제목입니다.[1] 외부 분석은 OpenAI 의 2026년 광고 매출 목표와 실제 속도의 차이를 따지고 있어[12], 예측은 경영 계획의 한가운데에 있습니다. {추론}",
+   "refs": [
+    1,
+    12
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build high-fidelity revenue and advertiser growth models to project performance against quarterly and annual targets.",
+   "short": "광고주 수와 광고 매출이 분기·연 목표에 닿을지 예측하는 모델을 만든다.",
+   "why": "공고는 '분기·연 목표 대비 성과 예측'을 직접 적었습니다.[1] 광고 수요 공고도 영업 리더와 수요를 나누고 결과를 예측한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**코호트 쌓기** — 달마다 새로 오는 광고주 수 × 몇 달째 남는 비율 × 한 곳당 광고비. 목표에 못 미치면 어느 칸이 모자란지 바로 보인다. {추론}",
+     "**시계열 모델** — 계절성(연말 쇼핑 성수기)과 추세를 나눠 보는 표준 방법은 공개 교재에 정리돼 있다.[21]",
+     "**구간으로 말하기** — '분기 매출 480만 달러'가 아니라 '80% 구간 420만~540만'. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "코호트로 분기 매출 예측 (가상 숫자, 직접 돌린 출력)",
+     "body": "새 광고주가 1,000·1,200·1,400 곳 오고, 둘째 달에 60%, 셋째 달에 50% 가 남는다고 두면 셋째 달 집행 광고주는 2,620곳, 분기 매출은 약 488만 달러입니다. 목표가 600만이면 '새 광고주를 더' 인지 '남는 비율을 더' 인지 칸별로 따질 수 있습니다.",
+     "lang": "python",
+     "code": "new_per_month = [1000, 1200, 1400]   # 이번 분기 달마다 새 광고주\nkeep = [1.0, 0.6, 0.5]               # 가입 뒤 0·1·2개월째 남아 집행하는 비율\nspend = 900                          # 집행 광고주 한 곳의 월 광고비(달러)\nactive = [sum(new_per_month[m-k]*keep[k] for k in range(m+1)) for m in range(3)]\nprint(\"달별 집행 광고주\", [round(a) for a in active], f\"분기 매출 ${sum(active)*spend:,.0f}\")\n# 달별 집행 광고주 [1000, 1800, 2620] 분기 매출 $4,878,000"
+    }
+   ],
+   "how_far": "목표 숫자는 경영진이 정합니다. 데이터 과학자는 **예측과 그 불확실성, 그리고 '목표에 닿으려면 어느 칸이 얼마나 바뀌어야 하나'**를 냅니다. {추론}",
+   "study": [
+    "fpp3",
+    "pymc-clv"
+   ],
+   "refs": [
+    1,
+    3,
+    21
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Simulate the impact of various growth levers—such as regional expansion and channel activation—to drive strategic resource allocation.",
+   "short": "새 나라를 열거나 새 채널을 켜면 얼마나 늘지 미리 계산해, 돈과 사람을 어디에 둘지 정하게 돕는다.",
+   "why": "광고는 미국 시험 뒤 2026-08 에 영국·멕시코·브라질·일본·한국으로 넓어졌고[8], 셀프서브 광고 관리자는 인도·유럽·중동·북아프리카로 열렸습니다.[10] HubSpot·Shopify 앱 같은 새 채널도 생겼습니다.[11] 채용 게시판에는 일본 SMB 광고 마케팅 책임자 자리도 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**나라 열기** — 이미 연 나라의 첫 몇 달 곡선을 새 나라의 시장 크기(중소기업 수·온라인 광고 시장)로 늘려 그려 본다. {추론}",
+     "**채널 켜기** — 시험 운영(파일럿) 결과의 증분 효과 × 넓혔을 때 닿는 광고주 수 − 비용. 같은 팀 프로그램 공고도 '파일럿으로 참여·활성화·광고주 성장·경제성을 재고 넓힐지 접을지' 정한다고 적었다.[6]",
+     "**시나리오 표** — 낙관·기본·비관 세 줄로, 어떤 가정이 결과를 가장 크게 흔드나(민감도)를 같이. {추론}"
+    ]
+   },
+   "how_far": "결정은 리더십이 합니다. 이 자리는 **가정을 드러낸 계산과 민감도**를 내는 데까지입니다. {추론}",
+   "study": [
+    "fpp3"
+   ],
+   "refs": [
+    2,
+    8,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of experience in data science or growth analytics within an ads platform, marketplace, or high-growth B2B environment.",
+   "short": "광고 플랫폼·마켓플레이스·빠르게 크는 B2B 에서 데이터 과학이나 성장 분석을 5년 넘게 한 사람.",
+   "why": "광고주(판매자)와 사용자(구매자)가 만나는 양면 시장의 감각이 필요해서입니다 — 광고주를 늘리는 일이 사용자 경험과 맞물립니다.[7][8] 같은 광고 조직의 수요 데이터 과학자 공고는 7년 넘게를 요구해, 이 자리가 그보다 한 단계 아래 연차로 열려 있습니다.[3] 급여 범위는 두 자리가 같습니다.[2]",
+   "how_far": "'광고' 경력이 아니어도 마켓플레이스(판매자 모집)·B2B SaaS(기업 고객 성장) 경험이면 같은 줄에 들어갑니다 — 공고가 셋을 나란히 적었습니다.[1]",
+   "refs": [
+    2,
+    3,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven track record of deploying machine learning models (propensity, LTV) that significantly moved business metrics.",
+   "short": "성향·LTV 모델을 실제로 배포해 사업 숫자를 눈에 띄게 바꾼 경험.",
+   "why": "업무 둘째 묶음(대상 고르기)의 실력을 미리 증명하라는 줄입니다.[1] 잠재 고객 리드 공고도 점수가 영업·마케팅·제품의 실제 행동으로 이어지고 결과가 되먹임되는 것을 요구합니다.[5]",
+   "level": {
+    "basic": "로지스틱 회귀·부스팅 트리로 전환 확률 · AUC·리프트 · 보정(calibration)",
+    "work": "LTV(BG/NBD·Gamma-Gamma 또는 회귀) · 점수의 운영 배포와 재학습 · 점수대별 성과 추적",
+    "team": "점수대로 연락한 효과를 실험으로 증명 · 점수가 영업 동선을 바꾼 이야기"
+   },
+   "how_far": "면접에서는 모델 구조보다 **'그 모델로 무엇이 얼마나 바뀌었나, 어떻게 증명했나'**를 묻기 쉽습니다. {추론}",
+   "study": [
+    "pymc-clv",
+    "facure-ko"
+   ],
+   "refs": [
+    1,
+    5,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong SQL; proficient in Python or R.",
+   "short": "SQL 은 강하게, Python 이나 R 은 능숙하게 — 원천 표에서 직접 지표를 뽑고 모델을 돌린다.",
+   "why": "광고주 깔때기·코호트·대상 목록은 모두 여러 표(가입·결제·캠페인·노출·영업 기록)를 이어 붙여야 나옵니다.[3][5] 광고 수요 공고도 같은 문장(강한 SQL, Python 또는 R)을 적었습니다.[3]",
+   "level": {
+    "basic": "JOIN · GROUP BY · 윈도우 함수(첫 집행일·누적 광고비) · pandas 집계",
+    "work": "광고주 단위 코호트 표 · 깔때기 단계 시각 계산 · 중복 회사 합치기",
+    "team": "지표 정의를 코드로 고정해 대시보드·실험·예측이 같은 숫자를 쓰게"
+   },
+   "study": [
+    "growth-ko"
+   ],
+   "refs": [
+    3,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience thriving in ambiguous \"0-to-1\" environments, with a hands-on approach to building data infrastructure and processes.",
+   "short": "아무것도 없는 데서 시작하는 환경에서, 데이터 표·파이프라인·일하는 절차까지 손수 만들어 본 경험.",
+   "why": "광고 사업 자체가 2026년에 시작됐고[8][9], 같은 팀 공고들이 모두 '0에서 1을 만드는 기회'라고 적었습니다.[4][6] 공고 첫머리는 이 자리가 분석 기능을 **처음부터 끝까지 설계**한다고 했습니다.[1]",
+   "how_far": "분석가 한 명이 지표 정의·원천 표 정리·첫 대시보드·첫 실험을 모두 하는 상황을 떠올리면 됩니다. 인프라 전담 엔지니어를 기다리지 않는 수준. {추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    8,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior experience at a major scaled ads platform (e.g., Meta, Google, LinkedIn).",
+   "short": "Meta·Google·LinkedIn 같은 큰 광고 플랫폼에서 일해 본 경험 — SMB 광고주 성장의 정석을 안다.",
+   "why": "OpenAI 가 SMB 광고에서 겨루는 상대가 바로 이 플랫폼들입니다.[12] 기여 분석·전환 리프트·닮은 고객 같은 도구도 이들이 먼저 다듬었습니다.[13][14][16] 광고 수요 공고도 '데이터 과학자가 영업·제품 전략을 움직인 광고 사업' 경험을 우대합니다.[3]",
+   "study": [
+    "google-dda",
+    "google-lift"
+   ],
+   "refs": [
+    3,
+    12,
+    13,
+    14,
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working in  0-1 environments",
+   "short": "새 사업을 처음부터 세운 경험 — 자격 요건의 '0에서 1' 줄을 한 번 더 강조한 것.",
+   "why": "자격 요건 넷째 줄과 같은 내용을 우대 사항에 다시 적었습니다.[1] 그만큼 이 자리의 핵심 조건이라는 뜻으로 읽힙니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A deep passion for artificial intelligence and proficiency in leveraging AI tools to accelerate modeling and insight generation.",
+   "short": "AI 에 진심이고, AI 도구로 모델링·분석 속도를 끌어올릴 줄 아는 사람.",
+   "why": "OpenAI 는 광고 관리자 자체에도 AI 를 넣었습니다 — ChatGPT 안에서 말로 캠페인을 만들고, 랜딩 페이지를 읽어 광고 문구·이미지를 제안합니다.[11] 같은 팀 마케팅 공고도 조사·시제품·분석·실험을 AI 로 빠르게 하라고 적었습니다.[4]",
+   "how_far": "AI 가 쓴 SQL·분석을 그대로 믿지 않고 **원 데이터로 검산**하는 습관까지가 실무 수준입니다. {추론}",
+   "refs": [
+    4,
+    11
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "B2B·마켓플레이스에서 '판매자·고객사 늘리기'를 숫자로 해 본 사람[1]",
+   "모델 점수가 영업 목록에 들어가 결과를 바꾼 이야기가 있는 사람[1][5]",
+   "정해진 지표 없이 백지에서 정의서·대시보드를 만드는 게 즐거운 사람[1][6]",
+   "기여 분석 숫자를 실험으로 의심해 보는 사람[13][14]"
+  ],
+  "hard": [
+   "광고 사업이 막 생겨 지표·데이터가 자주 바뀐다[8][9] {추론}",
+   "마케팅·영업과 붙어 일해 숫자를 '설득'하는 일이 많다[1][6]",
+   "5년 넘는 경력이 필수 — 신입 자리가 아니다[1]",
+   "공고에 '리드(Lead) 데이터 과학자'라고 적혀 혼자 기능을 세우는 부담이 있다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "SMB 광고 사업의 북극성 지표를 하나 고른다면 무엇이고, 그 숫자가 속일 수 있는 경우는요?",
+   "a": "업무 첫 줄 — 지표 정의·가드레일.[1][15]"
+  },
+  {
+   "q": "가입한 광고주의 60% 가 첫 캠페인을 안 돌립니다. 무엇부터 보겠어요?",
+   "a": "셀프서브 단계별 이탈과 '고치면 얼마'.[4][9]"
+  },
+  {
+   "q": "성향 모델 상위 10% 의 전환율이 3배라는데, 그 점수로 연락한 게 정말 효과가 있었는지는 어떻게 보이나요?",
+   "a": "점수 ≠ 효과 — 무작위 대조로 증분 확인.[14]"
+  },
+  {
+   "q": "웨비나가 마지막 클릭 기준으로는 0건입니다. 웨비나를 끊어야 하나요?",
+   "a": "기여 규칙의 한계와 증분 실험.[13][14]"
+  },
+  {
+   "q": "다음 분기에 새 나라 세 곳 중 하나만 열 수 있다면 어떻게 고르겠어요?",
+   "a": "지역 확장 시뮬레이션·민감도.[8][10]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Data Scientist, SMB Ads Growth",
+   "url": "https://jobs.ashbyhq.com/openai/f5dfd3aa-3bf6-49e2-b780-0da281a21533",
+   "kind": "posting",
+   "date": "2026-07-30",
+   "note": "이 공고 — 업무 네 묶음·요건·우대"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸과 광고 조직 공고 목록",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-11",
+   "note": "이 공고 기본급 $293K–$515K·주식 제공, 같은 부서 다른 데이터 과학자 공고 범위, 광고 Vendor Lead·일본 SMB 광고 책임자·Core Experimentation 공고"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Data Scientist, Ads Demand",
+   "url": "https://jobs.ashbyhq.com/openai/1eb32675-b1a0-4c0a-9b57-19ceab07e9e0",
+   "kind": "posting",
+   "date": "2026-07-30",
+   "note": "같은 광고 조직의 수요 쪽 데이터 과학자 — 북극성 지표·벤치마크·예측, 7년 이상"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Growth Marketing Manager - Web & Organic, SMB Ads",
+   "url": "https://jobs.ashbyhq.com/openai/9fac9e21-ee83-487a-a537-297a0666a85d",
+   "kind": "posting",
+   "date": "2026-09-14",
+   "note": "같은 SMB 광고 마케팅 팀 — 웹 방문→가입→첫 캠페인 여정, 데이터 과학과 계측·기여·증분"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Lead, Ads Prospecting & Customer Intelligence",
+   "url": "https://jobs.ashbyhq.com/openai/fa5114ae-c6ff-4bbd-9e21-5dcfafd032f7",
+   "kind": "posting",
+   "date": "2026-09-11",
+   "note": "같은 팀 — 잠재 고객 데이터 모델·보강·점수·다음 행동·동의"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Scaled Programs Lead, SMB Ads",
+   "url": "https://jobs.ashbyhq.com/openai/e36955a7-403d-41e4-b54e-37edc7039173",
+   "kind": "posting",
+   "date": "2026-09-11",
+   "note": "같은 팀 소개 문단 — '광고주가 알게 되고·성공하고·광고비를 늘리는 길', 에이전시·파트너 프로그램"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT",
+   "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/",
+   "kind": "company",
+   "date": "2026-01-16",
+   "note": "광고 원칙 — 답과 분리·대화 비공개·18세 미만·건강/정치 주제 제외"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Testing ads in ChatGPT",
+   "url": "https://openai.com/index/testing-ads-in-chatgpt/",
+   "kind": "company",
+   "date": "2026-02-09",
+   "note": "2026-03-26·05-07·08-11 갱신 — 시험 국가 확대, 신뢰 지표 영향 없음, 광고주는 집계 성과만"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · New ways to buy ChatGPT ads",
+   "url": "https://openai.com/index/new-ways-to-buy-chatgpt-ads",
+   "kind": "company",
+   "date": "2026-05-05",
+   "note": "셀프서브 광고 관리자 베타(SMB~글로벌), CPM·CPC, Pixel·Conversions API"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · A milestone in expanding access to AI (ChatGPT Ads)",
+   "url": "https://openai.com/index/expanding-access-to-ai-with-chatgpt-ads/",
+   "kind": "company",
+   "date": "2026-08-31",
+   "note": "연환산 10억 달러·수만 광고주·40개국 넘게·SMB 상당한 몫·파트너 50곳 넘게"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · Reimagining advertising with AI",
+   "url": "https://openai.com/index/reimagining-advertising-with-ai/",
+   "kind": "company",
+   "date": "2026-09-16",
+   "note": "HubSpot(첫 CRM 파트너)·Shopify(첫 전자상거래 파트너), AI 캠페인 만들기"
+  },
+  {
+   "n": 12,
+   "title": "Digiday · OpenAI is coming for SMB advertisers",
+   "url": "https://digiday.com/marketing/openai-is-coming-for-smb-advertisers/",
+   "kind": "news",
+   "note": "SMB 광고 조직의 공고 여섯 건 보도(이 자리 포함)"
+  },
+  {
+   "n": 13,
+   "title": "Google Ads Help · About data-driven attribution",
+   "url": "https://support.google.com/google-ads/answer/6394265",
+   "kind": "reference",
+   "note": "다른 회사 — 데이터 기반 기여가 기본, 규칙 모델 지원 종료"
+  },
+  {
+   "n": 14,
+   "title": "Google Ads Help · About Conversion Lift",
+   "url": "https://support.google.com/google-ads/answer/12003020",
+   "kind": "reference",
+   "note": "다른 회사 — 무작위 대조로 증분 전환을 재는 방식"
+  },
+  {
+   "n": 15,
+   "title": "Amplitude · North Star Playbook",
+   "url": "https://amplitude.com/books/north-star",
+   "kind": "reference",
+   "note": "북극성 지표와 입력 지표를 정하는 공개 안내서"
+  },
+  {
+   "n": 16,
+   "title": "TikTok Ads Manager Help · About lookalike audiences",
+   "url": "https://ads.tiktok.com/resources/help/article/lookalike-audience",
+   "kind": "reference",
+   "note": "다른 광고 플랫폼의 '닮은 고객' 설명"
+  },
+  {
+   "n": 17,
+   "title": "PyMC-Marketing · BG/NBD Model",
+   "url": "https://pymc-marketing.readthedocs.io/en/stable/notebooks/clv/bg_nbd.html",
+   "kind": "reference",
+   "note": "LTV(구매 빈도·이탈) 모델의 공개 구현"
+  },
+  {
+   "n": 18,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 19,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 20,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 21,
+   "title": "Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "Hyndman · Athanasopoulos — 시계열 예측 공개 교재"
+  }
+ ],
+ "caveat": "팀 안의 지표 정의·모델·데이터 구조는 공개되지 않았습니다. OpenAI 자신의 광고 발표 다섯 편과 같은 SMB 광고 팀·광고 조직의 다른 공고로 일을 보였고, 기여 분석·증분 실험·닮은 고객·LTV 의 일반 방식은 다른 광고 플랫폼과 공개 교재로 '보통 이런 것'을 보였습니다. 이 직무에 맞는 회사 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "oa-ads",
+   "title": "Our approach to advertising and expanding access to ChatGPT · A milestone in expanding access to AI",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/index/expanding-access-to-ai-with-chatgpt-ads/",
+   "why": "광고 원칙(무엇을 못 하나)과 지금 규모·SMB 비중·입찰 방식 — 지원 전에 이 사업의 현재를 숫자로 안다."
+  },
+  {
+   "id": "amplitude-ns",
+   "title": "North Star Playbook",
+   "by": "Amplitude",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://amplitude.com/books/north-star",
+   "why": "업무 첫 줄 '북극성 지표 정하기'의 절차 — 지표 하나와 입력 지표로 쪼개는 법."
+  },
+  {
+   "id": "growth-ko",
+   "title": "그로스 해킹",
+   "by": "양승화 · 위키북스 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B7%B8%EB%A1%9C%EC%8A%A4%20%ED%95%B4%ED%82%B9%20%EC%96%91%EC%8A%B9%ED%99%94",
+   "why": "핵심 지표·깔때기·코호트·실험을 한국어로 한 권에 — 깔때기 분석과 실험 로드맵 줄의 바탕."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "A/B 실험·가드레일 지표·실험 함정의 표준서 — '실험 로드맵을 이끈다' 줄을 위해."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "why": "점수가 높은 것과 연락해서 늘어난 것은 다르다 — 성향 점수·증분·이중차분을 한국어로."
+  },
+  {
+   "id": "pymc-clv",
+   "title": "PyMC-Marketing · CLV (BG/NBD) 노트북",
+   "by": "PyMC Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pymc-marketing.readthedocs.io/en/stable/notebooks/clv/bg_nbd.html",
+   "why": "LTV 모델을 직접 돌려 보는 공개 예제 — 자격 요건 '성향·LTV 모델' 줄의 손 연습."
+  },
+  {
+   "id": "google-dda",
+   "title": "About data-driven attribution",
+   "by": "Google Ads 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://support.google.com/google-ads/answer/6394265",
+   "why": "규칙 기여 모델이 왜 밀려났나 — 멀티터치 기여 줄의 출발점."
+  },
+  {
+   "id": "google-lift",
+   "title": "About Conversion Lift",
+   "by": "Google Ads 도움말",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://support.google.com/google-ads/answer/12003020",
+   "why": "광고 플랫폼이 증분을 재는 실제 방식(대조군) — 증분 프레임워크 줄을 위해."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3rd ed.)",
+   "by": "Rob J Hyndman · George Athanasopoulos",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://otexts.com/fpp3/",
+   "why": "추세·계절성·예측 구간을 무료로 — 매출·광고주 성장 예측 줄을 위해."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 사업을 숫자로 읽기",
+   "time": "1주",
+   "goal": "ChatGPT 광고의 원칙·규모·입찰 방식·SMB 진입로를 한 장으로 설명할 수 있다.",
+   "resources": [
+    "oa-ads",
+    "amplitude-ns"
+   ],
+   "task": "OpenAI 광고 발표 다섯 편의 숫자를 날짜순 표로 만들고, 그 표에서 SMB 광고 사업의 북극성 후보 두 개와 입력 지표를 그려 본다."
+  },
+  {
+   "title": "광고주 깔때기와 코호트",
+   "time": "2주",
+   "goal": "SQL 로 단계별 전환·코호트 유지율을 뽑고 '고치면 얼마'를 계산한다.",
+   "resources": [
+    "growth-ko"
+   ],
+   "task": "가상 광고주 1만 곳의 가입·결제수단·첫 집행·월 광고비 표를 만들고, 가입 주별 유지 곡선과 가장 큰 이탈 칸의 매출 영향을 계산한다."
+  },
+  {
+   "title": "성향·LTV 모델과 대상 목록",
+   "time": "2~3주",
+   "goal": "전환 확률과 LTV 를 예측해 순위 목록을 만들고 리프트로 평가한다.",
+   "resources": [
+    "pymc-clv",
+    "facure-ko"
+   ],
+   "task": "가상 중소기업 2만 곳으로 성향 모델을 학습하고, BG/NBD 로 LTV 를 추정한 뒤 '확률 × LTV' 순위 상위 10% 의 리프트를 보고한다."
+  },
+  {
+   "title": "기여 분석과 증분 실험",
+   "time": "2주",
+   "goal": "기여 규칙마다 채널 공이 어떻게 달라지는지 보이고, 실험으로 검산한다.",
+   "resources": [
+    "google-dda",
+    "google-lift",
+    "kohavi"
+   ],
+   "task": "가상 경로 데이터에서 마지막 클릭·선형 기여를 비교하고, 한 채널을 무작위 20% 에서 끈 가상 실험의 증분과 맞춰 본다."
+  },
+  {
+   "title": "예측과 시나리오",
+   "time": "1~2주",
+   "goal": "코호트 기반 매출 예측과 구간을 내고 성장 수단별 민감도를 보인다.",
+   "resources": [
+    "fpp3"
+   ],
+   "task": "새 광고주 유입·유지율·광고비의 가정 세 벌로 다음 분기 매출을 예측하고, 새 나라 하나를 열 때의 낙관·기본·비관 표를 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $293K ~ $515K** 와 **주식 제공**이 적혀 있다 — 같은 광고 조직의 수요 데이터 과학자(7년 이상)와 같은 범위",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $293,000",
+    "amount": 29300,
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $515,000",
+    "amount": 51500,
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Data Scientist, Ads Demand",
+    "value": "연 $293,000 ~ $515,000",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 광고 조직, 7년 이상 요구 [2][3]"
+   },
+   {
+    "label": "Lead Data Scientist, Cloud Distribution & Growth",
+    "value": "연 $347,000 ~ $445,000",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 데이터 과학 부서의 다른 성장 리드 자리 [2]"
+   },
+   {
+    "label": "Data Scientist, Safety",
+    "value": "연 $265,000 ~ $380,000",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 부서, 안전 쪽 데이터 과학자 [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [18]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 범위가 넓은 것은 연차·레벨 차이를 한 공고로 받기 때문으로 보인다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인) [19]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 'San Francisco' 다 [1][2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [20]."
+ }
+}
