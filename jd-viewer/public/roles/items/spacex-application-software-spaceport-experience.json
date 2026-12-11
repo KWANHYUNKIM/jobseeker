@@ -7,7 +7,14 @@
   "greenhouse:spacex:8632106002",
   "ats-greenhouse:spacex:8632106002",
   "ats-greenhouse:spacex:8785507002",
-  "ats-greenhouse:spacex:8643772002"
+  "ats-greenhouse:spacex:8643772002",
+  "ats-greenhouse:spacex:8849598002",
+  "ats-greenhouse:spacex:8934566002",
+  "ats-greenhouse:spacex:8784863002",
+  "ats-greenhouse:spacex:8639573002",
+  "ats-greenhouse:spacex:8837547002",
+  "greenhouse:spacex:8943586002",
+  "ats-greenhouse:spacex:8943586002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -148,6 +155,189 @@
   },
   {
    "section": "task",
+   "quote": "Develop well-architected, responsive, and performant web applications",
+   "short": "Starlink 고객·사내 직원이 쓰는 웹앱을 구조가 깔끔하고, 어느 화면 크기에서도 맞고, 빠르게 만든다.",
+   "why": "이 Starlink 공고는 팀이 항공·해운·기업 고객이 배치한 단말을 관리하는 도구를 만들고, 빠르게 늘어나는 수백만 자산에 관측성(지금 상태를 들여다보는 능력)을 붙인다고 적었습니다.[42] Starlink 는 기업 계정에 계정·단말·서비스를 관리하는 공개 API 를 주는데[43], 웹앱은 같은 일을 화면으로 하는 쪽입니다.{추론}",
+   "actually": {
+    "items": [
+     "**구조(well-architected)** — 화면·API·데이터 층을 나누고, 서비스마다 맡은 일을 하나로 둔다.[48]",
+     "**반응형(responsive)** — 사무실 큰 모니터부터 배 위의 태블릿까지 한 코드로 레이아웃이 맞게.[53]",
+     "**성능(performant)** — 첫 화면 표시·입력 반응·화면 밀림을 Web Vitals 숫자로 잰다.[33]",
+     "**긴 단말 목록** — 수천 대를 한 표에 그릴 때는 페이지 나눔·가상 스크롤로 보이는 줄만 그린다.{추론}"
+    ]
+   },
+   "how_far": "'responsive' 는 '반응이 빠르다'로도 읽히지만, 다음 줄들이 HTML·CSS·최신 브라우저를 말하므로 화면 크기 대응까지 포함해 준비하는 편이 안전합니다.{추론} 최소선은 휴대폰·데스크톱에서 깨지지 않는 화면 하나와, Web Vitals 를 재서 하나를 고쳐 본 경험입니다.[33][53]",
+   "refs": [
+    33,
+    42,
+    43,
+    48,
+    53
+   ],
+   "study": [
+    "mdn-responsive",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop highly reliable and available software systems for Starlink",
+   "short": "고객이 단말 상태를 볼 때 멈추지 않는 시스템 — 일부가 고장 나도 서비스는 이어지게 만든다.",
+   "why": "공고는 Starlink 가 수백만 사용자에게 인터넷을 주고, 회사가 위성·단말·그걸 묶는 소프트웨어를 다 만들고 운영한다고 적었습니다.[42] 팀은 위성과 네트워크가 끊임없이 데이터를 흘려보내서 Starlink 용 텔레메트리 저장소를 .NET 5·Kafka·HBase·Docker·Kubernetes 로 새로 만들었다고 말했습니다.[2] 항공·해운 고객은 운항 중에도 단말을 보므로 이 도구가 멈추면 고객 운영이 눈을 잃습니다.{추론}",
+   "actually": {
+    "items": [
+     "**가용성 목표** — '한 달 99.9%' 처럼 목표를 먼저 정하면 멈춰도 되는 시간(30일에 약 43분)이 나온다.{추론}",
+     "**여러 벌 띄우기** — 한 벌이 죽어도 나머지가 받도록 여러 파드로 돌리고, 준비 안 된 파드에는 요청을 안 보낸다(readiness probe).[50]",
+     "**호출 한도** — Starlink 공개 API 는 계정당 분당 250건이고 넘으면 429 를 준다.[45] 한 고객이 몰아 불러도 다른 고객이 느려지지 않게 하는 장치다.[45]",
+     "**모니터링** — 지연·트래픽·오류·포화 네 신호를 재고 증상에 알림을 건다.[16]"
+    ]
+   },
+   "how_far": "전담 운영 조직이 따로 있더라도, 개발자는 자기 서비스의 상태 검사·지표·알림·되돌리기까지 맡는다고 보는 것이 공고 문구와 맞습니다.{추론} 최소선은 '이 서비스가 죽으면 누가 언제 어떻게 알게 되나'를 답할 수 있는 정도입니다.[16]",
+   "refs": [
+    2,
+    16,
+    42,
+    45,
+    50
+   ],
+   "study": [
+    "sre-book",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement highly available, fault-tolerant networks that operates for long periods of time with minimal maintenance at scale",
+   "short": "서비스끼리 주고받는 연결을, 손대지 않아도 오래 버티고 일부가 고장 나도 돌게 설계한다.",
+   "why": "이 자리는 .NET 서비스와 웹 화면을 만드는 자리라서[42] 'networks' 는 라우터 장비보다 서비스 사이의 연결(요청·메시지 흐름)로 읽는 것이 자연스럽습니다.{추론} 팀은 위성·네트워크 데이터가 쉬지 않고 흘러서 텔레메트리 저장소를 수평으로 늘릴 수 있게 설계했다고 말했습니다.[2] 고객용 Starlink 텔레메트리 API 도 작은 묶음을 계속 다시 요청하는 스트리밍 방식입니다.[44]",
+   "actually": {
+    "items": [
+     "**연쇄 장애 막기** — 한 서비스가 느려지면 기다리는 요청이 쌓여 옆 서비스까지 쓰러진다. 시간 제한·재시도 제한·과부하 때 일부 거절로 끊는다.[51]",
+     "**재시도는 천천히** — 실패하면 기다리는 시간을 늘려 가고 무작위를 섞어, 모두가 같은 순간에 다시 몰리지 않게.[51]",
+     "**대기열로 떼기** — Kafka 같은 메시지 대기열을 두면 받는 쪽이 잠시 죽어도 메시지는 남는다.[2][22]",
+     "**손 안 대고 오래** — Starlink API 토큰은 15분짜리라 만료 전에 코드가 알아서 다시 받아야 한다.[45] 인증서 갱신·디스크 정리도 같은 원리로 사람 손을 뺀다.{추론}"
+    ]
+   },
+   "how_far": "처음부터 전체를 설계하라는 뜻은 아닐 것입니다.{추론} 최소선은 내 서비스가 부르는 곳마다 '실패하거나 느려지면 어떻게 되나'를 그림으로 그리고, 시간 제한·재시도·대기열 중 무엇을 둘지 이유와 함께 말할 수 있는 정도입니다.[51]",
+   "refs": [
+    2,
+    22,
+    42,
+    44,
+    45,
+    51
+   ],
+   "study": [
+    "sre-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deliver expert level Typescript, HTML, and CSS code for modern browsers",
+   "short": "프레임워크 밑바탕인 TypeScript·HTML·CSS 를 최신 브라우저 기준으로 능숙하게 쓴다.",
+   "why": "이 시스템의 화면은 React·Angular 이고[42] Angular 는 TypeScript 를 기본 언어로 씁니다.[26] 'expert level' 을 자격이 아니라 업무 줄에 적었으니 매일 쓰는 도구라는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**타입으로 데이터 모양 묶기** — API 가 주는 단말 상태를 타입으로 정의해 빠진 필드를 컴파일 때 잡는다.[52]",
+     "**뜻이 맞는 HTML** — 표는 table, 버튼은 button 으로 — 키보드·화면 낭독기가 그대로 쓸 수 있다.[54]",
+     "**CSS 레이아웃** — Flexbox·Grid·미디어 쿼리로 화면 크기 대응.[53]",
+     "**최신 브라우저** — 옛 브라우저 호환 코드 없이 표준 기능을 그대로 쓴다는 뜻으로 읽힌다.{추론}"
+    ]
+   },
+   "level": {
+    "basic": "TypeScript 타입·인터페이스·제네릭, 뜻에 맞는 HTML 태그, Flex/Grid 배치",
+    "work": "strict 모드, API 응답 타입 정의, 접근성 검사, 반응형 레이아웃",
+    "team": "수천 줄짜리 표·지도 위 단말처럼 무거운 화면을 브라우저 성능 도구로 재고 고치기"
+   },
+   "how_far": "프레임워크 없이도 작은 화면 하나를 TypeScript·HTML·CSS 로 만들 수 있으면 기본선입니다.{추론} 그 위에 strict 모드에서 오류 없이 도는 코드와 접근성 점검을 보이면 'expert' 쪽으로 갑니다.[52][54]",
+   "refs": [
+    26,
+    42,
+    52,
+    53,
+    54
+   ],
+   "study": [
+    "ts-handbook",
+    "mdn-responsive"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Full stack application development (our system is a .NET Core micro-service architecture running in Kubernetes with a React and Angular frontend)",
+   "short": "Kubernetes 위 .NET Core 마이크로서비스와 React·Angular 화면을 오가며 기능을 끝까지 만든다.",
+   "why": "공고가 스택을 직접 적었습니다.[42] 팀은 예전 AngularJS·C#·MSSQL 단일 앱에서 출발해 컨테이너·마이크로서비스로 옮기고 새 앱은 Angular 로 만든다고 말했습니다.[2] React 와 Angular 가 같이 적힌 것은 앱마다 프레임워크가 다르거나 옛 앱과 새 앱이 섞여 있다는 뜻일 수 있습니다.{추론}",
+   "actually": {
+    "items": [
+     "**.NET 서비스 하나** — ASP.NET Core 웹 API 를 컨테이너 이미지로 만들어 Kubernetes 에 올린다.[48]",
+     "**서비스 사이 통신** — HTTP 요청이나 메시지 대기열로 잇고, 서비스마다 자기 데이터를 따로 갖는다.[48]",
+     "**화면 둘** — 앱마다 React 나 Angular. 한 화면에 둘을 붙이는 마이크로 프런트엔드 방식도 있다.[49]",
+     "**풀스택이란** — 화면 하나를 고치면서 API 와 DB 스키마까지 같이 바꾼다.{추론}"
+    ]
+   },
+   "how_far": "셋을 다 깊게 알 필요는 없습니다. 우대 줄이 '비슷한 객체지향 언어'를 같이 받아 주므로 Java·Go 경험이 있으면 C# 은 옮겨 갈 수 있습니다.[42] 최소선은 .NET API 하나를 Docker 이미지로 만들어 로컬 Kubernetes 에 올리고 React 나 Angular 화면에서 불러 본 것입니다.{추론}",
+   "refs": [
+    2,
+    42,
+    48,
+    49
+   ],
+   "study": [
+    "ms-dotnet-micro",
+    "k8s-docs",
+    "angular-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Craft aesthetically and functionally flawless user experiences",
+   "short": "보기에도 좋고 쓰다가 막히는 곳이 없는 화면 — 빈 값·오류·느린 망까지 다 챙긴다.",
+   "why": "이 도구를 쓰는 사람은 항공·해운·기업 고객과 사내 엔지니어입니다.[42] 공고에 디자이너와의 협업은 적혀 있지 않아, 화면 완성도를 개발자가 직접 다듬을 일이 많을 것으로 보입니다.{추론}",
+   "actually": {
+    "items": [
+     "**상태 보이기** — 단말이 지금 연결됐는지, 마지막 신호가 언제였는지 늘 보이게.[56]",
+     "**오류 막고 풀기** — 잘못 누르기 전에 막고, 오류가 나면 무엇을 하면 되는지 말로 알린다.[56]",
+     "**세 가지 상태** — 데이터 없음·불러오는 중·실패를 모두 그린다.{추론}",
+     "**접근성** — 글자 대비·키보드 조작·화면 낭독.[54]"
+    ]
+   },
+   "how_far": "'flawless(흠 없는)'는 출시 전에 경계 상황(빈 값·아주 긴 이름·느린 망·좁은 화면)을 직접 다 눌러 보는 습관으로 보일 수 있습니다.{추론} 점검표로는 사용성 원칙 열 가지가 가볍습니다.[56]",
+   "refs": [
+    42,
+    54,
+    56
+   ],
+   "study": [
+    "wcag"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with peers on architecture, design, and code reviews",
+   "short": "동료와 구조·설계를 같이 정하고, 서로의 코드를 리뷰한다.",
+   "why": "같은 공고 아래쪽에 'Bring your voice…' 줄이 거의 같은 말로 한 번 더 나옵니다.[42] 리뷰와 설계 토론을 일상 업무로 본다는 뜻으로 읽힙니다.{추론}",
+   "actually": {
+    "items": [
+     "**승인 기준** — 완벽하지 않아도 코드베이스 전체를 나아지게 하면 승인한다.[55]",
+     "**보는 순서** — 설계 → 기능 → 복잡도 → 테스트 → 이름 → 주석.[55]",
+     "**설계 문서** — 큰 변경은 코드보다 짧은 문서로 먼저 맞춘다.[32]"
+    ]
+   },
+   "how_far": "처음에는 작은 변경을 자주 올려 빨리 리뷰받고, 남의 코드에는 이유를 묻는 리뷰를 남기는 것부터입니다.[55]",
+   "refs": [
+    32,
+    42,
+    55
+   ],
+   "study": [
+    "eng-review",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Deep dive into your users’ problems to find and create efficient solutions",
    "short": "숙소·셔틀·식당 현장의 사용자를 직접 만나 진짜 불편을 찾고 그것을 푼다.",
    "why": "같은 팀 매니저는 팀 자리를 공장 조립 라인 옆에 두고, 문제를 이해하려고 라인 작업을 교대로 직접 해 봤다고 말했습니다.[2] Spaceport 의 사용자는 공장 작업자가 아니라 숙소에 사는 직원·운영 직원·손님·셔틀 기사입니다.[7][8][9]",
@@ -202,6 +392,25 @@
    "refs": [
     1,
     5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in a STEM discipline and 1+ years of software development experience (internship and/or project experience is acceptable); OR 3+ years of professional experience building full stack software in lieu of a degree",
+   "short": "이공계 학사 + 개발 경험 1년(인턴·프로젝트 인정), 또는 학위 없이 풀스택 실무 3년.",
+   "why": "같은 회사 Spaceport 공고는 학사 또는 실무 2년이었습니다.[1] 이 Starlink 공고는 학위 쪽에 경험 1년을 더 붙이는 대신 인턴·프로젝트를 인정하고, 학위 없는 쪽은 풀스택 실무 3년을 요구합니다.[42]",
+   "actually": {
+    "items": [
+     "**STEM** — 과학·기술·공학·수학 전공이면 된다. 컴퓨터공학만은 아니다.[42]",
+     "**1년** — 인턴, 개인·팀 프로젝트 경험도 친다고 적혀 있다.[42]",
+     "**학위 없이** — 풀스택 소프트웨어를 만든 실무 3년.[42]",
+     "**시작 단계** — 급여를 Level 1·2 두 범위로 적어, 경력에 따라 시작 단계가 갈린다.[42]"
+    ]
+   },
+   "how_far": "프로젝트로 1년을 인정받으려면 이력서에 기간·맡은 층(화면/API/DB)·실제로 배포했는지를 적어 두는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    42
    ]
   },
   {
@@ -477,6 +686,62 @@
   },
   {
    "section": "preference",
+   "quote": "Strong attention to detail",
+   "short": "단위·시간대·빈 값·바뀐 API 처럼 작은 어긋남을 그냥 넘기지 않는 습관.",
+   "why": "고객이 단말 수천 대의 상태를 보고 판단하는 도구라[42] 숫자 하나의 단위나 시간대가 틀리면 잘못된 조치로 이어집니다.{추론} Starlink API 문서는 응답 필드 순서가 바뀔 수 있으니 열 이름을 응답마다 다시 읽으라고 적었습니다[44] — 그런 한 문장을 놓치지 않는 것이 이 줄입니다.{추론}",
+   "actually": {
+    "items": [
+     "**단위** — Mbps 와 MB, 초와 밀리초를 섞지 않는다.{추론}",
+     "**시간대** — 저장은 UTC, 보여 줄 때만 현지 시각.{추론}",
+     "**경보 이름표** — 경보 번호를 이름으로 바꾸는 표는 응답 메타데이터가 정답이다.[46]",
+     "**API 바뀜** — 엔드포인트 폐기는 60일 전에 알린다 — 공지를 읽고 그 안에 옮긴다.[47]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "압축된 텔레메트리 응답을 단말별 행으로 풀기",
+     "body": "Starlink 텔레메트리 응답처럼 값은 줄로, 열 이름과 경보 이름표는 메타데이터로 오는 가상 응답을 풀어 본 직접 돌린 출력입니다(필드 이름은 예시로 지었습니다).[44][46]{추론} 열 이름을 코드에 박지 않고 응답에서 읽고, 마지막 신호가 5분 넘은 단말을 STALE 로 표시합니다. 출력은 `UT-01 120.5 ['ethernet_slow_10mbps'] ok` 와 `UT-02 0.0 [] STALE`.",
+     "lang": "python",
+     "code": "# 압축 텔레메트리 응답(열 이름은 metadata 쪽) → 단말별 행으로 풀기 + 오래 조용한 단말 찾기\nresp = {\n    \"data\": {\"values\": [\n        [\"u\", \"UT-01\", 1765400000, 120.5, [\"50\"]],\n        [\"u\", \"UT-02\", 1765399100, 0.0, []],\n    ]},\n    \"metadata\": {\"columnNamesByDeviceType\": {\n        \"u\": [\"DeviceType\", \"DeviceId\", \"TsSec\", \"DownlinkMbps\", \"ActiveAlerts\"]},\n        \"enums\": {\"AlertsByDeviceType\": {\"u\": {\"50\": \"ethernet_slow_10mbps\"}}}},\n}\ncols = resp[\"metadata\"][\"columnNamesByDeviceType\"]\nalerts = resp[\"metadata\"][\"enums\"][\"AlertsByDeviceType\"]\nnow = 1765400030\nfor row in resp[\"data\"][\"values\"]:\n    rec = dict(zip(cols[row[0]], row))\n    names = [alerts[row[0]][a] for a in rec[\"ActiveAlerts\"]]\n    stale = now - rec[\"TsSec\"] > 300\n    print(rec[\"DeviceId\"], rec[\"DownlinkMbps\"], names, \"STALE\" if stale else \"ok\")"
+    }
+   ],
+   "how_far": "면접에서 '내가 잡은 작은 버그' 하나를 원인·찾은 방법·다시 안 생기게 한 방법으로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    42,
+    44,
+    46,
+    47
+   ],
+   "study": [
+    "starlink-api"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with UNIX-like operating systems and CI/CD tools",
+   "short": "리눅스 셸에서 일하고, GitHub Actions 같은 CI/CD 도구로 자동 빌드·배포를 만들어 본 경험.",
+   "why": "서비스가 Kubernetes 위 컨테이너로 돌고[42] 그 컨테이너는 보통 리눅스 이미지입니다.{추론} 공고는 CI/CD '개념' 줄과 별도로 이 줄에서 '도구' 경험을 따로 적었습니다.[42]",
+   "actually": {
+    "items": [
+     "**셸 기본** — 로그 찾기(grep·tail), 프로세스·포트 확인, 파일 권한.{추론}",
+     "**컨테이너 안 살피기** — 파드 안에 들어가 환경 변수·파일을 확인한다.{추론}",
+     "**파이프라인 파일** — 푸시마다 테스트 → 이미지 빌드 → 배포를 YAML 로 적는다.[57]",
+     "**CI 원칙** — 자주 합치고, 깨진 빌드부터 고친다.[15]"
+    ]
+   },
+   "how_far": "도구 이름을 많이 아는 것보다 파이프라인 하나를 직접 쓰고, 실패한 빌드를 로그로 고쳐 본 경험이 낫습니다.{추론}",
+   "refs": [
+    15,
+    42,
+    57
+   ],
+   "study": [
+    "fowler-ci",
+    "docker-docs"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience with UNIX-like operating systems and tools like Terraform, Ansible, Puppet for managing them",
    "short": "리눅스 같은 유닉스 계열 서버를 다루고, Terraform·Ansible·Puppet 으로 서버 설정을 코드로 관리해 본 경험.",
    "why": "Terraform 은 서버·네트워크 같은 기반을 코드로 적어 만들고 바꾸는 도구이고[20], Ansible 은 여러 서버에 같은 설정을 반복해서 입히는 도구입니다.[21] 손으로 서버를 만지면 서버마다 설정이 어긋나기 쉽습니다.{추론}",
@@ -577,6 +842,32 @@
    "study": [
     "angular-docs",
     "react-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Front-end experience in React, Angular, or similar JavaScript framework",
+   "short": "React·Angular 같은 자바스크립트 프레임워크로 화면을 만든 경험 — 이 시스템은 둘 다 쓴다.",
+   "why": "업무 줄이 이 시스템의 화면을 'React and Angular' 라고 적었습니다.[42] 팀은 새 앱을 Angular 로 옮겼다고 말했습니다.[2] Spaceport 공고의 같은 줄과는 두 이름의 순서만 다릅니다.[1]",
+   "actually": {
+    "items": [
+     "**고객 화면** — 배·비행기·사업장에 달린 단말의 목록·상태·알림을 보여 준다.[42][43]",
+     "**사내 도구** — 하위 팀에 내부 도구 개발이 따로 있다.[42]",
+     "**둘 다 읽기** — 앱마다 프레임워크가 다를 수 있어 둘 다 읽을 줄 알면 편하다.{추론}"
+    ]
+   },
+   "how_far": "하나를 깊게 하고 다른 하나로 작은 화면 하나를 만들어 보면 충분합니다.{추론} Angular 쪽은 TypeScript·컴포넌트·의존성 주입이 먼저입니다.[26]",
+   "refs": [
+    1,
+    2,
+    26,
+    27,
+    42,
+    43
+   ],
+   "study": [
+    "react-docs",
+    "angular-docs"
    ]
   },
   {
@@ -946,9 +1237,121 @@
    "kind": "news",
    "date": "2020-12",
    "note": "케이프커내버럴 공군기지 → 케이프커내버럴 우주군기지(2020-12-09)"
+  },
+  {
+   "n": 42,
+   "title": "SpaceX 채용 · Full Stack Software Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943586002?gh_jid=8943586002",
+   "kind": "posting",
+   "note": "2026-12-06 처음 봄 · 공고 원문(12-11 확인). 팀 소개(항공·해운·기업 고객의 단말 관측·관리 도구), 하위 팀 셋, 업무 9·자격 1·우대 9, 급여 Level 1~2·복리후생"
+  },
+  {
+   "n": 43,
+   "title": "Starlink API 문서 · Getting Started",
+   "url": "https://starlink.readme.io/docs/getting-started",
+   "kind": "company",
+   "note": "기업 계정에 계정·단말·서비스 관리 API 를 준다. 서비스 계정·관리 API·텔레메트리·항공 안내 목차"
+  },
+  {
+   "n": 44,
+   "title": "Starlink API 문서 · Telemetry Stream API",
+   "url": "https://starlink.readme.io/docs/telemetry-api",
+   "kind": "company",
+   "note": "작은 묶음 반복 요청(batchSize 1000·maxLingerMs 15000) 스트리밍, 열 이름은 응답마다 다시 읽는다"
+  },
+  {
+   "n": 45,
+   "title": "Starlink API 문서 · Rate Limits",
+   "url": "https://starlink.readme.io/docs/rate-limits-1",
+   "kind": "company",
+   "note": "계정당 분당 250건(leaky bucket), 토큰 발급은 IP 당 15분 1000건, 토큰 15분 재사용, 초과 시 429"
+  },
+  {
+   "n": 46,
+   "title": "Starlink API 문서 · Alerts",
+   "url": "https://starlink.readme.io/docs/alerts",
+   "kind": "company",
+   "note": "단말 경보는 직전 15초 안에 한 번이라도 조건이 맞으면 켜진다. 번호→이름 표는 응답 메타데이터가 정답"
+  },
+  {
+   "n": 47,
+   "title": "Starlink API 문서 · 60-Day Deprecation Policy",
+   "url": "https://starlink.readme.io/docs/60-day-deprecation-policy",
+   "kind": "company",
+   "note": "엔드포인트 폐기 전 60일 공지와 옮기는 법을 메일·변경 기록으로 알린다(보안·법적 사유는 예외)"
+  },
+  {
+   "n": 48,
+   "title": "Microsoft Learn · .NET Microservices: Architecture for Containerized .NET Applications",
+   "url": "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/",
+   "kind": "reference",
+   "note": ".NET 서비스를 컨테이너로 나누고 오케스트레이터(Kubernetes)에 올리는 공식 안내서(무료)"
+  },
+  {
+   "n": 49,
+   "title": "Cam Jackson · Micro Frontends (martinfowler.com, 2019)",
+   "url": "https://martinfowler.com/articles/micro-frontends.html",
+   "kind": "reference",
+   "note": "한 화면을 팀·프레임워크별 조각으로 나눠 붙이는 방식과 비용"
+  },
+  {
+   "n": 50,
+   "title": "Kubernetes 문서 · Configure Liveness, Readiness and Startup Probes",
+   "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+   "kind": "reference",
+   "note": "준비 안 된 파드에 요청을 안 보내고, 멈춘 컨테이너를 다시 띄우는 검사"
+  },
+  {
+   "n": 51,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference",
+   "note": "과부하가 옆 서비스로 번지는 연쇄 장애 — 시간 제한·재시도 제한·지수 백오프와 지터·부하 덜기"
+  },
+  {
+   "n": 52,
+   "title": "TypeScript Handbook",
+   "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+   "kind": "reference",
+   "note": "TypeScript 공식 안내서"
+  },
+  {
+   "n": 53,
+   "title": "MDN · Responsive web design",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+   "kind": "reference",
+   "note": "미디어 쿼리·Flexbox·Grid·뷰포트로 화면 크기에 맞추기"
+  },
+  {
+   "n": 54,
+   "title": "W3C · Web Content Accessibility Guidelines (WCAG) 2.2",
+   "url": "https://www.w3.org/TR/WCAG22/",
+   "kind": "reference",
+   "note": "웹 접근성 국제 기준 — 대비·키보드·화면 낭독"
+  },
+  {
+   "n": 55,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준(코드베이스를 나아지게 하면 승인)·보는 순서·작은 변경"
+  },
+  {
+   "n": 56,
+   "title": "Nielsen Norman Group · 10 Usability Heuristics for User Interface Design",
+   "url": "https://www.nngroup.com/articles/ten-usability-heuristics/",
+   "kind": "reference",
+   "note": "상태 보이기·오류 막기·오류에서 빠져나오기 등 화면 점검 열 가지"
+  },
+  {
+   "n": 57,
+   "title": "GitHub Docs · GitHub Actions",
+   "url": "https://docs.github.com/en/actions",
+   "kind": "reference",
+   "note": "저장소에 YAML 로 빌드·테스트·배포 흐름을 적는 CI/CD 도구"
   }
  ],
- "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다.",
+ "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-11 에 Starlink 풀스택 공고(팰로앨토)를 묶으면서 그 공고에만 있는 업무 7줄·자격 1줄·우대 3줄을 더했습니다 — Starlink 쪽 근거는 공고 본문과 Starlink 공개 API 문서이고, 팀이 직접 말한 자료는 같은 2021년 인터뷰뿐입니다.",
  "resources": [
   {
    "id": "so-blog-build",
@@ -1147,6 +1550,83 @@
    "level": "입문",
    "url": "https://kubernetes.io/ko/docs/concepts/",
    "why": "파드·Deployment·리소스 한도·프로브 — 우대 Kubernetes 줄의 '내 서비스 올리고 죽으면 이유 찾기'."
+  },
+  {
+   "id": "starlink-api",
+   "title": "Starlink API Documentation",
+   "by": "Starlink 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://starlink.readme.io/docs/getting-started",
+   "why": "Starlink 기업 고객이 단말·서비스·텔레메트리를 어떻게 다루는지 — 이 팀이 만드는 고객 도구가 화면으로 하는 일의 API 쪽 모습. 호출 한도·폐기 정책까지 공개돼 있다."
+  },
+  {
+   "id": "ts-handbook",
+   "title": "The TypeScript Handbook",
+   "by": "Microsoft · TypeScript 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+   "why": "업무 'expert level TypeScript' 줄 — 타입·인터페이스·제네릭·좁히기를 한 번에."
+  },
+  {
+   "id": "mdn-responsive",
+   "title": "Responsive web design",
+   "by": "MDN Web Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Responsive_Design",
+   "why": "업무 'responsive 웹앱'·'HTML·CSS' 줄 — 미디어 쿼리·Flex·Grid 로 화면 크기 대응."
+  },
+  {
+   "id": "ms-dotnet-micro",
+   "title": ".NET Microservices: Architecture for Containerized .NET Applications",
+   "by": "Microsoft Learn (무료 전자책)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/dotnet/architecture/microservices/",
+   "why": "업무 '.NET Core 마이크로서비스 + Kubernetes' 줄을 그대로 다룬다 — 서비스 나누기·통신·컨테이너 배포."
+  },
+  {
+   "id": "micro-frontends",
+   "title": "Micro Frontends",
+   "by": "Cam Jackson · martinfowler.com · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://martinfowler.com/articles/micro-frontends.html",
+   "why": "React 와 Angular 가 한 시스템에 같이 있을 때 화면을 어떻게 나누고 붙이는지, 그 비용."
+  },
+  {
+   "id": "wcag",
+   "title": "WCAG 2.2",
+   "by": "W3C",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.w3.org/TR/WCAG22/",
+   "why": "업무 '흠 없는 사용자 경험' 줄 — 대비·키보드·화면 낭독의 기준선."
+  },
+  {
+   "id": "eng-review",
+   "title": "Code Review Developer Guide",
+   "by": "Google Engineering Practices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "업무 '동료와 설계·코드 리뷰' 줄 — 리뷰어·작성자 양쪽에서 무엇을 보나."
   }
  ],
  "study_path": [
@@ -1247,6 +1727,22 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "같은 조직의 제목 없는 공고 — 금액이 Employee Experience 와 같다. 막대는 하한 [6]"
+   },
+   {
+    "label": "Full Stack Software Engineer (Starlink) · 팰로앨토 Level 1",
+    "value": "연 $150,000 ~ $175,000",
+    "amount": 20625,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 풀이에 묶인 Starlink 풀스택 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [42]"
+   },
+   {
+    "label": "Full Stack Software Engineer (Starlink) · 팰로앨토 Level 2",
+    "value": "연 $175,000 ~ $210,000",
+    "amount": 24062,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [42]"
    }
   ],
   "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [4]. 이 스타베이스 공고에는 금액이 없어 같은 팀 문구를 쓰는 캘리포니아 공고들을 비교로 실었습니다 — 캘리포니아는 생활비가 높아 텍사스 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [4]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
@@ -1290,7 +1786,7 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "near": "브라운즈빌·사우스 파드레 아일랜드 근처 [13]",
-  "note": "주소는 SEC 에 등록된 회사 주소다 [12]. 공고 근무지는 'Starbase, TX' [1]. 스타베이스는 2025년 시가 됐고 인구 약 600명이다 [11]. 팀 자리가 같은 건물인지는 확인하지 않았다 {추론}. 같은 풀이에 묶인 케이프커내버럴 공고는 근무지가 'Cape Canaveral, FL'(플로리다 발사장 쪽)이고 사무실 주소는 공고에 없다 [36]."
+  "note": "주소는 SEC 에 등록된 회사 주소다 [12]. 공고 근무지는 'Starbase, TX' [1]. 스타베이스는 2025년 시가 됐고 인구 약 600명이다 [11]. 팀 자리가 같은 건물인지는 확인하지 않았다 {추론}. 같은 풀이에 묶인 케이프커내버럴 공고는 근무지가 'Cape Canaveral, FL'(플로리다 발사장 쪽)이고 사무실 주소는 공고에 없다 [36]. 같은 풀이에 묶인 Starlink 풀스택 공고는 근무지가 'Palo Alto, CA' 이고 사무실 주소는 공고에 없다 [42]."
  },
- "updated_at": "2026-12-10"
+ "updated_at": "2026-12-11"
 }
