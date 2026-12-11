@@ -1,0 +1,1344 @@
+{
+  "id": "openai-network-engineer-it-security",
+  "company": "OpenAI",
+  "role": "네트워크 엔지니어 (IT·보안)",
+  "team": "IT and Security · Network Engineering",
+  "jobs": [
+    "ats-ashby:OpenAI:9f78c41f-8d39-46c9-b9c3-c3b075905b24"
+  ],
+  "researched_at": "2026-12-11",
+  "tldr": {
+    "what": "OpenAI 의 사무실·연구실·캠퍼스·PoP·클라우드를 잇는 **회사 망(사람과 기기가 쓰는 망)**을 설계하고 운영합니다 — 라우팅·무선·방화벽·접속 통제부터 당번, 자동화, 로드맵까지 한 사람이 넓게.[1]",
+    "env": "IT·보안 조직 안의 팀이라 보안·계정 팀과 붙어 일합니다. 회사 문서상 내부 접근은 SSO·필수 MFA·RBAC, 방화벽은 허용 흐름만 통과, 업무용 PC 는 단말 관리가 기준입니다.[1][4] GPU 학습망은 Compute 조직이 따로 맡습니다.[6]",
+    "oneline": "운영 신호(장애·티켓·지표)로 다음 할 일을 정하고, 반복되는 일을 코드와 표준으로 없애는 사람. 샌프란시스코 주 3일 출근, 기본급 $347K~$510K.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, implement, and operate secure, scalable enterprise networks across offices, labs, campuses, PoPs, cloud connectivity, and hybrid environments.",
+      "short": "사람·노트북·연구실·클라우드를 잇는 '회사 망'을 그리고, 깔고, 매일 굴리는 일이다.",
+      "why": "이 팀은 IT·보안 조직 안에 있고, OpenAI 의 사무실·연구실·캠퍼스·클라우드 환경·사람·기기를 잇는 연결을 만든다고 공고가 적었습니다.[1] GPU 학습망은 다른 조직(Compute)의 운영팀이 따로 맡습니다 — 이 자리는 **사람이 일하는 쪽의 망**입니다.[1][6]",
+      "actually": {
+        "intro": "공고가 적은 '어디'를 하나씩 보면 이렇습니다.",
+        "items": [
+          "**사무실·캠퍼스** — 층마다 스위치·무선 AP, 건물 사이 백본, 회의실·출입·프린터 같은 기기 망.[1]",
+          "**연구실(lab)** — 하드웨어·기기 시험처럼 사무실 망과 떼어야 하는 구역.[1]",
+          "**PoP**(Point of Presence, 통신사·클라우드와 만나는 중계 거점) — 인터넷 회선과 클라우드 전용선을 받는 곳.[1]",
+          "**클라우드 연결·하이브리드** — 사무실 망과 Azure·AWS 의 가상 망을 사설 경로로 잇는 일.[1][5]",
+          "**'secure'의 뜻** — 회사 문서상 백엔드는 VPN 뒤에 두고, 방화벽은 미리 정한 허용 흐름만 통과시킵니다.[4]"
+        ]
+      },
+      "how_far": "한 사람이 모든 장비를 다 아는 것은 기대하지 않을 것입니다 {추론}. 최소선은 **사무실 한 곳의 망을 처음부터 끝까지**(주소 계획 → VLAN → 라우팅 → 방화벽 → 무선 → 관측) 그려 설명할 수 있는 것입니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "study": [
+        "netbook-ko",
+        "openai-security-measures"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Set strategic direction for network services through architecture, standards, roadmaps, lifecycle planning, capacity strategy, and measurable reliability outcomes.",
+      "short": "장비 교체 시기·표준 설계·증설 계획을 숫자 목표와 함께 정해 망이 갈 방향을 잡는 일이다.",
+      "why": "공고는 이 자리가 '전략적 플랫폼 엔지니어링'과 '운영'을 함께 한다고 적었고, 운영에서 나온 신호로 다음에 무엇을 안정화·단순화·표준화·자동화할지 정한다고 했습니다.[1] 연봉 범위($347K~)가 같은 회사 망 운영직보다 높은 것도 이 '방향을 정하는' 몫 때문으로 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**표준(standard)** — '새 사무실은 이 스위치 모델·이 VLAN 번호·이 설정 틀로' 같은 한 장짜리 규칙.{추론}",
+          "**수명 주기(lifecycle)** — 장비의 판매 종료·지원 종료 날짜를 표로 두고 교체 예산을 몇 분기 앞서 잡는 일.{추론}",
+          "**용량 전략** — 회선 사용률의 95번째 백분위가 몇 % 를 넘으면 증설한다는 문턱을 정하는 일(예시 참조).{추론}",
+          "**재는 신뢰성** — SLO(서비스 수준 목표)를 정하고 '한 달에 몇 분까지 끊겨도 되나'를 오류 예산으로 계산합니다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "SLO 를 분으로 바꾸면",
+          "body": "30일 기준으로 99.9% 는 43.2분, 99.99% 는 4.3분까지 끊겨도 된다는 뜻입니다(직접 돌린 출력). 9 하나가 늘 때마다 허용 시간이 10분의 1 이 됩니다.[10]",
+          "lang": "python",
+          "code": "print(\"--3 availability\")\nfor slo in (0.999, 0.9995, 0.9999):\n    print(f\"{slo:.2%} -> {(1 - slo) * 30 * 24 * 60:.1f} min/30d\")"
+        }
+      ],
+      "how_far": "로드맵을 혼자 정하지는 않습니다 — 보안·업무 공간·연구 팀과 함께 정하고 문서로 남기는 것이 공고의 표현입니다.[1] 처음에는 담당 영역 하나(예: 무선)의 **현재 상태 표 + 1년 교체 계획 + SLO 하나**를 만들 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        10
+      ],
+      "study": [
+        "sre-slo",
+        "netprog-2e"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own production operations, including on-call, incident response, escalations, and time-sensitive delivery, while protecting user experience, security, and business continuity.",
+      "short": "당번을 서며 장애가 나면 앞장서 복구하고, 급한 개통 일정도 책임지는 일이다.",
+      "why": "공고는 이 자리가 설계만 하지 않고 장애·에스컬레이션(상위 담당으로 넘어온 문제)·급한 일정까지 맡는다고 분명히 적었습니다.[1] 회사 문서도 시스템이 제대로 도는지 보고 고장을 보고받는 절차, 보안 사고 대응 계획을 갖췄다고 적습니다.[4]",
+      "actually": {
+        "items": [
+          "**당번(on-call)** — 정해진 주에 알람을 받고 정해진 시간 안에 응답합니다. 구글은 당번 한 번에 사건이 두 건 안팎이 되도록 부담을 맞추라고 권합니다.[14]",
+          "**장애 대응** — 지휘자·소통 담당·작업자로 역할을 나누고, 상태를 한 문서에 계속 적습니다.[15]",
+          "**급한 일정** — 새 사무실 개통 날짜, 회선 개통, 행사 무선처럼 날짜가 못 박힌 일.[1]",
+          "**사업 연속성** — 회선·장비 하나가 죽어도 업무가 이어지게 이중화를 미리 깔아 두는 일.[4][19]"
+        ]
+      },
+      "how_far": "최소선은 '당번 경험이 있고, 장애 하나를 시간 순서로 다시 말할 수 있다'입니다 {추론}. 보안 사고(침입 의심)는 보안 팀이 주도하고 망 엔지니어는 격리·로그 제공을 맡는 것이 보통입니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        14,
+        15,
+        19
+      ],
+      "study": [
+        "sre-oncall",
+        "sre-incidents"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Use incident learning, problem management, ticket trends, and telemetry as roadmap inputs, eliminating recurring failure modes through automation, Infrastructure-as-Code, and safer operating standards.",
+      "short": "같은 장애·같은 티켓이 왜 반복되는지 세어 보고, 자동화·코드로 다시 안 나게 막는 일이다.",
+      "why": "공고는 운영 신호가 다음 할 일을 정한다고 했고, 반복되는 운영 일을 오래가는 플랫폼·도구·표준으로 바꿀 사람을 찾는다고 적었습니다.[1] 같은 조직의 이전 공고도 IaC(코드로 쓰는 인프라)·GitOps·셀프서비스를 요구했습니다.[5]",
+      "actually": {
+        "items": [
+          "**사건에서 배우기** — 탓하지 않는 사후 보고서(포스트모템)에 '다시 안 나게 할 일'을 담당자와 기한까지 적습니다.[11]",
+          "**문제 관리** — 장애 한 건(incident)이 아니라 같은 원인으로 반복되는 묶음(problem)을 따로 추적합니다.{추론}",
+          "**티켓 추세** — 유형별로 세어 상위 몇 가지가 전체의 대부분을 차지하는지 봅니다(예시).{추론}",
+          "**IaC** — 스위치·방화벽 설정을 Git 에 두고 검토·자동 배포해 손 설정 실수를 줄입니다.[5][28]",
+          "**고역(toil) 줄이기** — 손으로, 반복적으로, 자동화할 수 있는데 가치가 쌓이지 않는 일을 재고 줄입니다.[12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "티켓 파레토 — 무엇부터 없앨까",
+          "body": "가상 티켓 100건에서 위 두 유형이 64%, 세 유형이 79% 입니다(직접 돌린 출력). 로드맵 맨 위에 올릴 후보가 숫자로 보입니다.",
+          "lang": "python",
+          "code": "import collections\n\nprint(\"--7 ticket pareto\")\ntickets = collections.Counter({\"wifi-roam\": 41, \"vpn-auth\": 23, \"dhcp-scope\": 15, \"printer-vlan\": 9,\n                               \"circuit-down\": 7, \"other\": 5})\ntot = sum(tickets.values())\ncum = 0\nfor k, v in tickets.most_common():\n    cum += v\n    print(f\"{k:13}{v:4} cum={cum / tot:.0%}\")"
+        }
+      ],
+      "how_far": "숫자로 말할 수 있으면 충분합니다 — '무선 로밍 티켓이 41% 라서 AP 설정 표준을 바꿨더니 몇 건으로 줄었다' 같은 한 문장 {추론}.",
+      "refs": [
+        1,
+        5,
+        11,
+        12,
+        28
+      ],
+      "study": [
+        "sre-postmortem",
+        "sre-toil"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop dashboards, telemetry, alerts, and health checks that provide actionable visibility into network performance and failure domains.",
+      "short": "망 상태를 그래프·알람으로 만들어, 어디가 왜 나빠졌는지 바로 손쓸 수 있게 보이는 일이다.",
+      "why": "회사 문서는 여러 시스템의 로그를 모아 탐지·대응에 쓰고, 시스템이 도는지와 고장을 보고받는 절차를 둔다고 적었습니다.[4] 공고의 'actionable'(손쓸 수 있는)은 사람을 깨우는 알람은 행동이 필요할 때만 울려야 한다는 원칙과 같은 말입니다.[13]",
+      "actually": {
+        "items": [
+          "**텔레메트리** — 인터페이스 오류·사용률·무선 접속 수·DHCP 남은 주소 같은 숫자를 주기적으로 모읍니다.[13][32]",
+          "**헬스 체크** — 사무실마다 DNS·인터넷·VPN 에 일정 간격으로 직접 접속해 보는 시험.{추론}",
+          "**장애 영역(failure domain)** — '이 스위치가 죽으면 3층 전체' 처럼 고장 하나가 미치는 범위를 대시보드에 묶어 보입니다.{추론}",
+          "**알람** — 증상(사용자가 느끼는 것)에 울리고 원인은 대시보드로 찾게 합니다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 포트가 10분에 세 번 꺼지면 알람",
+          "body": "syslog 의 down 줄을 포트별로 모아 최근 10분 안에 3번 이상이면 알람을 냅니다(직접 돌린 출력: Gi1/0/12 ALERT, Te1/1/1 ok).",
+          "lang": "python",
+          "code": "import collections\n\nprint(\"--5 syslog flaps\")\nlogs = [\"09:00:01 Gi1/0/12 down\", \"09:00:04 Gi1/0/12 up\", \"09:03:10 Gi1/0/12 down\", \"09:03:12 Gi1/0/12 up\",\n        \"09:06:55 Gi1/0/12 down\", \"09:06:58 Gi1/0/12 up\", \"09:20:00 Te1/1/1 down\", \"09:20:30 Te1/1/1 up\"]\n\n\ndef sec(t):\n    h, m, s = map(int, t.split(\":\"))\n    return h * 3600 + m * 60 + s\n\n\ndowns = collections.defaultdict(list)\nfor line in logs:\n    t, ifc, st = line.split()\n    if st == \"down\":\n        downs[ifc].append(sec(t))\nfor ifc, ts in downs.items():\n    w = [x for x in ts if ts[-1] - x <= 600]\n    print(ifc, \"downs in 10m:\", len(w), \"ALERT\" if len(w) >= 3 else \"ok\")"
+        }
+      ],
+      "how_far": "도구 이름(Grafana 등)보다 '무엇을 재고 언제 사람을 깨우나'를 설명할 수 있는 것이 최소선입니다.[13]",
+      "refs": [
+        4,
+        13,
+        32
+      ],
+      "study": [
+        "sre-monitoring",
+        "prometheus"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Implement and operate routing, switching, wireless, WAN, Internet edge, firewall, NAC, segmentation, and core network services.",
+      "short": "라우팅·스위칭·무선·광역망·인터넷 출입구·방화벽·접속 통제·망 나누기와 DNS·DHCP 같은 기본 서비스를 직접 다룬다.",
+      "why": "공고가 이 줄에 회사 망의 거의 모든 층을 적었습니다 — 넓게 다루는 '만능형'을 찾는다고도 했습니다.[1] 회사 문서의 '허용된 흐름만 통과'와 '단말 관리'가 방화벽·NAC 줄의 회사 측 근거입니다.[4]",
+      "actually": {
+        "items": [
+          "**라우팅·스위칭** — 층 스위치(L2)와 코어 라우터(L3), 사무실 간 BGP·OSPF.[16][17]",
+          "**무선** — AP 배치, 채널, 로밍, 802.1X 인증 SSID 와 손님 SSID.[24]",
+          "**WAN·인터넷 출입구** — 회선 두 개 이상, 어느 회선으로 나갈지 정하는 BGP 정책.[16]",
+          "**NAC**(망 접속 통제) — 포트에 꽂힌 기기가 누군지 확인한 뒤 맞는 VLAN 에 넣습니다.[24]",
+          "**망 나누기(segmentation)** — 직원·손님·연구실·사물 기기를 서로 다른 구역으로 떼어 놓습니다.[4]",
+          "**기본 서비스** — DNS·DHCP·NTP. OpenAI 는 DNS 리졸버 설정 실수 하나로 연구 모델이 인터넷에 닿은 사건을 공개했습니다 — '기본 서비스'도 보안 경계라는 뜻입니다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "사무실 /20 하나를 구역별로 나누기",
+          "body": "10.40.0.0/20 을 무선 /22, 유선 /23, 손님·연구실 /24, 사물 /26, 관리 /27 로 큰 것부터 나눕니다(직접 돌린 출력). 구역마다 VLAN 하나, 구역 사이는 방화벽 규칙으로만 오갑니다.",
+          "lang": "python",
+          "code": "import ipaddress\n\nprint(\"--1 subnet plan\")\nsite = ipaddress.ip_network(\"10.40.0.0/20\")\nplan = [(\"corp-wired\", 23), (\"corp-wifi\", 22), (\"guest\", 24), (\"lab\", 24), (\"printers-iot\", 26), (\"mgmt\", 27)]\nfree = [site]\nout = []\nfor name, pfx in sorted(plan, key=lambda x: x[1]):\n    for i, blk in enumerate(free):\n        if blk.prefixlen <= pfx:\n            sub = next(blk.subnets(new_prefix=pfx))\n            out.append((name, sub))\n            rest = list(blk.address_exclude(sub))\n            free = free[:i] + sorted(rest) + free[i + 1:]\n            break\nfor n, s in sorted(out, key=lambda x: x[1]):\n    print(f\"{n:13} {s}  hosts={s.num_addresses - 2}\")"
+        }
+      ],
+      "how_far": "다 깊게 알 필요는 없고 **두세 층은 깊게, 나머지는 장애를 쪼갤 만큼**이면 됩니다 {추론}. 아래 '주소 계획'처럼 구역을 숫자로 나눌 수 있으면 출발선입니다.",
+      "refs": [
+        1,
+        3,
+        4,
+        16,
+        17,
+        24
+      ],
+      "study": [
+        "netbook-ko",
+        "rfc4271"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead network changes, migrations, refreshes, site launches, and service improvements from design through validation and operational handoff.",
+      "short": "설정 변경·장비 교체·새 사무실 개통을 설계부터 검증, 운영 인계까지 끝까지 이끄는 일이다.",
+      "why": "공고는 이 일을 '설계부터 검증과 운영 인계까지'라고 범위를 못 박았습니다 — 깔고 떠나는 것이 아니라 남이 운영할 수 있게 넘기는 데까지입니다.[1] OpenAI 는 방화벽 규칙이 실제로 지켜지는지 계속 검사하는 자동 점검을 늘렸다고 밝혔습니다.[3]",
+      "actually": {
+        "items": [
+          "**변경 계획서** — 무엇을, 언제, 영향 범위, 되돌리는 법, 성공 기준.{추론}",
+          "**사전·사후 검사** — 변경 전후에 BGP 이웃 수·경로 수·인터페이스 상태를 떠서 비교합니다. Batfish 같은 도구는 설정 파일만으로 '이 변경 뒤 이 흐름이 막히나'를 미리 계산합니다.[29]",
+          "**이전(migration)** — 예: 오래된 스위치를 새 모델로, 수동 설정을 Meraki 클라우드 관리로.{추론}",
+          "**새 사무실 개통** — 회선 주문(몇 주~몇 달 걸림) → 랙·배선 → 설정 → 시험 → 개통 날.{추론}",
+          "**운영 인계** — 구성도·런북·알람·담당 연락처를 넘기는 체크리스트.{추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "새 사무실 개통(일반적인 순서)",
+          "steps": [
+            "요구 수집 · 인원·층·회의실·보안 등급",
+            "회선 주문 · 통신사 두 곳, 개통일 확인",
+            "설계 · 주소 계획·VLAN·방화벽 규칙·무선 측정",
+            "코드로 설정 · 표준 틀에 값만 채워 Git 검토",
+            "현장 설치 · 랙·배선·AP 설치",
+            "검증 · 사전/사후 검사·장애 넘김 시험",
+            "인계 · 구성도·런북·알람·담당자"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "작은 변경도 '계획 → 사전 검사 → 적용 → 사후 검사 → 되돌림 준비'를 지키는 습관이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        29
+      ],
+      "study": [
+        "batfish",
+        "netprog-2e"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with security and identity teams to apply least privilege, Zero Trust principles, RBAC, device identity, and appropriate access controls.",
+      "short": "보안·계정 팀과 함께 '누가 어느 기기로 무엇에 닿을 수 있나'를 최소한으로 묶는 일이다.",
+      "why": "OpenAI 문서는 내부 접근에 SSO·필수 MFA·역할 기반 접근(RBAC)·정기 접근 감사를 쓰고, 직원 접근은 최소 권한을 따른다고 적었습니다.[4] 이 줄은 그 원칙을 **망 쪽**에서 지키는 일입니다.[1]",
+      "actually": {
+        "items": [
+          "**제로 트러스트** — '회사 망 안에 있으니 믿는다'를 버리고, 요청마다 사용자·기기·상태를 확인합니다.[20]",
+          "**구글 BeyondCorp** — 사내망 특권을 없애고 기기 인증서와 사용자 신원으로 접근을 정한 대표 사례입니다.[21]",
+          "**기기 신원** — 회사가 관리하는 노트북인지(인증서·단말 관리) 확인해 VLAN·정책을 다르게 줍니다. 회사 문서는 모든 업무용 PC 에 단말 관리와 전체 디스크 암호화를 요구한다고 적었습니다.[4]",
+          "**RBAC** — 망 장비 관리 권한도 역할별로: 읽기 전용, 변경 가능, 긴급 권한.[4][5]",
+          "**경계는 겹으로** — OpenAI 는 방화벽·보안 그룹·IAM·사설망을 함께 쓰고, 그 조합이 의도대로 맞물리는지 시험하는 책임이 자신에게 있다고 밝혔습니다.[3]"
+        ]
+      },
+      "how_far": "정책을 정하는 것은 보안·계정 팀, **망이 그 정책을 실제로 강제하게 만드는 것**이 이 자리입니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        4,
+        5,
+        20,
+        21
+      ],
+      "study": [
+        "nist-800-207",
+        "zt-networks-2e",
+        "beyondcorp"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Balance long-term platform improvements with urgent operational priorities through clear ownership, documented decisions, deliberate tradeoffs, and transparent communication.",
+      "short": "급한 불끄기와 긴 개선 사이에서 우선순위를 정하고, 왜 그렇게 정했는지 글로 남겨 공유하는 일이다.",
+      "why": "공고는 신뢰성·보안 사이에서 실용적으로 결정하고 분명히 소통할 사람을 찾는다고 했습니다.[1] 운영 일이 개선 일을 다 먹지 않게 상한을 두라는 것은 구글 SRE 의 원칙이기도 합니다 — 고역은 일의 절반 아래로 두라고 권합니다.[12]",
+      "actually": {
+        "items": [
+          "**결정 기록** — '왜 A 장비를 골랐나, 무엇을 포기했나'를 한 장으로.{추론}",
+          "**시간 나누기** — 이번 분기 당번·티켓에 몇 %, 로드맵에 몇 %.[12]",
+          "**투명한 소통** — 장애 공지·작업 공지를 같은 틀로, 영향 받는 사람이 읽을 수 있는 말로.[15]"
+        ]
+      },
+      "how_far": "평가는 대개 '내가 정한 우선순위를 다른 팀이 납득했나'로 납니다 {추론}. 면접에서는 실제로 미룬 일과 그 이유를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        12,
+        15
+      ],
+      "study": [
+        "sre-toil"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "You may be a fit for this role if you have:",
+      "short": "아래 여덟 줄이 이 자리의 자격요건이고, 그 뒤 다섯 줄(You might thrive…)은 우대 사항이다.",
+      "why": "공고는 요건을 '맞을 수 있는 사람'과 '더 잘할 사람' 두 묶음으로 나눴습니다.[1] 연차 숫자는 어느 줄에도 없습니다.[1]",
+      "actually": {
+        "items": [
+          "**앞 여덟 줄** — 장비·라우팅·장애 해결·관측·보안·자동화·무선/클라우드·소통.[1]",
+          "**뒤 다섯 줄** — 로드맵·광 전송·클라우드 WAN·데이터센터/PoP·내부 플랫폼.[1]",
+          "**연차** — 적혀 있지 않지만 연봉 하한($347K)과 '방향을 정한다'는 업무를 보면 경력이 긴 사람을 가정한 것으로 보입니다 {추론}."
+        ]
+      },
+      "how_far": "여덟 줄을 다 채우지 못해도 지원은 할 수 있습니다 — 장비 경험(첫 줄)과 라우팅 기본기(둘째 줄)가 비면 다른 줄로 메우기 어렵습니다 {추론}. 장비가 없으면 containerlab 같은 실습 환경으로 라우팅을 연습할 수 있습니다.[30]",
+      "refs": [
+        1,
+        30
+      ],
+      "study": [
+        "containerlab"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hands-on experience designing and operating enterprise networks using platforms such as Cisco IOS, Cisco Meraki, Palo Alto, Arista, or equivalent technologies.",
+      "short": "시스코·메라키·팔로알토·아리스타 같은 장비로 회사 망을 직접 설계·운영해 본 경험이다.",
+      "why": "같은 IT 조직의 이전 공고에도 Cisco IOS·Meraki·Palo Alto 가 그대로 적혀 있어 실제로 쓰는 장비군으로 보입니다.[5] 'or equivalent'가 붙어 있어 다른 회사 장비 경험도 인정합니다.[1]",
+      "actually": {
+        "items": [
+          "**Cisco IOS** — 명령줄로 설정하는 전통 스위치·라우터.{추론}",
+          "**Cisco Meraki** — 클라우드 대시보드로 여러 사무실의 스위치·AP·보안 장비를 한 번에 관리.{추론}",
+          "**Palo Alto** — 앱·사용자 단위 정책을 거는 방화벽.{추론}",
+          "**Arista** — 데이터센터·캠퍼스 스위치, 자동화 API 가 강점.{추론}"
+        ]
+      },
+      "level": {
+        "basic": "show 명령으로 상태 읽기 · 인터페이스·VLAN 설정 · 설정 백업",
+        "work": "여러 사무실 표준 설정 · 방화벽 정책 설계 · 장비 업그레이드 계획",
+        "team": "여러 회사 장비가 섞인 망을 한 표준으로 묶고 코드로 관리"
+      },
+      "how_far": "네 장비를 다 써 봤을 필요는 없습니다 {추론}. **명령줄 장비 하나 + 클라우드 관리 장비 하나 + 방화벽 하나**를 실제 운영해 본 이야기가 있으면 맞습니다 {추론}.",
+      "refs": [
+        1,
+        5
+      ],
+      "study": [
+        "netbook-ko",
+        "containerlab"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong routing and switching fundamentals, including BGP, OSPF, VLAN/VRF design, WAN, Internet edge, and high-availability patterns.",
+      "short": "BGP·OSPF·VLAN/VRF·광역망·인터넷 출입구·이중화의 원리를 깊게 아는 것이다.",
+      "why": "사무실·PoP·클라우드를 잇는 망이라 경로를 정하는 규칙(BGP·OSPF)과 구역을 떼는 규칙(VLAN·VRF)이 업무의 바닥입니다.[1]",
+      "actually": {
+        "items": [
+          "**OSPF** — 한 회사 안에서 링크 상태를 모두 알려 최단 경로를 계산합니다.[17]",
+          "**BGP** — 회사와 통신사·클라우드 사이, 또는 큰 망 안에서 '정책'으로 경로를 고릅니다.[16]",
+          "**VLAN** — 같은 스위치 위의 2층 구역 나누기. **VRF** — 라우팅 표 자체를 여러 벌 두어 3층에서도 섞이지 않게 합니다.[18]",
+          "**이중화 패턴** — 게이트웨이 두 대가 가상 주소 하나를 나눠 지는 VRRP, 회선 두 개, 장비 두 대.[19]"
+        ]
+      },
+      "level": {
+        "basic": "VLAN·트렁크·정적 경로·OSPF 단일 영역",
+        "work": "eBGP 회선 두 개 · local-pref/AS-path 로 나가는 길 고르기 · VRF 로 손님 망 분리 · VRRP",
+        "team": "사무실·PoP·클라우드를 하나의 BGP 정책으로 묶고 장애 시 넘김을 시험"
+      },
+      "how_far": "'회선 하나가 끊기면 트래픽이 어느 길로, 몇 초 만에 넘어가나'를 그림으로 설명할 수 있으면 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        16,
+        17,
+        18,
+        19
+      ],
+      "study": [
+        "rfc4271",
+        "netbook-ko",
+        "containerlab"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Production troubleshooting experience across packets, logs, telemetry, configurations, circuits, and physical infrastructure.",
+      "short": "패킷·로그·지표·설정·회선·케이블까지 내려가며 운영 중 장애 원인을 찾아 본 경험이다.",
+      "why": "공고는 근본 원인을 조사하고 끝까지 책임지는 것을 팀의 일하는 방식으로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**패킷** — tcpdump·Wireshark 로 'SYN 은 나갔는데 답이 없다'를 확인.{추론}",
+          "**로그** — syslog 의 시각을 맞춰 순서를 세웁니다.[23]",
+          "**설정** — 변경 이력에서 '어제 누가 무엇을 바꿨나'.{추론}",
+          "**회선** — 통신사에 장애 접수, 회선 오류 카운터.{추론}",
+          "**물리층** — 광 모듈 수신 세기, 케이블 불량, 전원.{추론}"
+        ]
+      },
+      "how_far": "'아래층부터 지우기'(물리 → 링크 → 경로 → 정책 → 앱) 순서로 실제 장애 하나를 다시 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        23
+      ],
+      "study": [
+        "netbook-ko",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with network observability using tools and protocols such as SNMP, syslog, NetFlow, packet capture, ELK, Grafana, or comparable platforms.",
+      "short": "SNMP·syslog·NetFlow·패킷 캡처와 ELK·Grafana 같은 도구로 망을 들여다본 경험이다.",
+      "why": "업무 다섯 번째 줄(대시보드·알람)을 하려면 이 도구들로 숫자를 모을 줄 알아야 합니다.[1] 같은 조직의 이전 공고에도 같은 목록이 있었습니다.[5]",
+      "actually": {
+        "items": [
+          "**SNMP** — 장비에 주기적으로 물어 카운터를 가져옵니다.{추론}",
+          "**syslog** — 장비가 사건(포트 다운, 로그인)을 표준 형식으로 보냅니다.[23]",
+          "**NetFlow** — '누가 누구와 얼마나' 흐름 요약을 내보냅니다.[22]",
+          "**ELK·Grafana** — 로그를 검색하고(ELK), 지표를 그래프로 그립니다(Grafana).{추론}",
+          "**백분위 읽기** — 회선 사용률은 평균이 아니라 95번째 백분위로 봅니다(예시).{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "회선 사용률 95번째 백분위",
+          "body": "하루 5분 간격 290개 표본에서 최대값은 980Mbps 지만 95번째 백분위는 400Mbps — 1Gbps 회선이면 40% 입니다(직접 돌린 출력). 짧은 순간 최대값만 보고 증설하지 않게 해 줍니다.",
+          "lang": "python",
+          "code": "import math\n\nprint(\"--4 95th percentile\")\nsamples = [120] * 270 + [400] * 10 + [900] * 8 + [980] * 2  # Mbps, 5-min samples\ns = sorted(samples)\nidx = math.ceil(0.95 * len(s)) - 1\nprint(\"n\", len(s), \"p95\", s[idx], \"max\", s[-1], \"circuit 1000 -> p95 util\", f\"{s[idx] / 1000:.0%}\")"
+        }
+      ],
+      "how_far": "모든 도구를 다룰 필요는 없고, **지표 하나·로그 하나·흐름 하나**를 모아 그래프와 알람까지 만들어 본 경험이면 됩니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        22,
+        23
+      ],
+      "study": [
+        "prometheus",
+        "sre-monitoring"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong network security fundamentals, including ACLs, firewalls, VPN, 802.1X/NAC, device profiling, segmentation, and least privilege.",
+      "short": "ACL·방화벽·VPN·802.1X 접속 인증·기기 식별·망 나누기·최소 권한의 기본기를 갖추는 것이다.",
+      "why": "회사 문서는 방화벽을 미리 정한 허용 흐름만 통과시키도록 설정하고 나머지는 막는다고 적었습니다.[4] OpenAI 가 공개한 레드팀 결과에서는 방화벽이 허용한 연결을 다시 써서 막힌 곳에 닿는 길이 발견됐습니다 — 허용 규칙 하나도 경계가 됩니다.[3]",
+      "actually": {
+        "items": [
+          "**ACL** — 위에서부터 첫 일치 규칙이 이기고, 끝에는 보이지 않는 '전부 막기'가 있습니다(예시).{추론}",
+          "**802.1X** — 포트에 꽂은 기기가 RADIUS 서버로 인증받아야 망에 들어옵니다.[24]",
+          "**기기 식별(profiling)** — 인증서가 없는 프린터·카메라는 MAC·DHCP 정보로 종류를 짐작해 격리된 구역에 넣습니다.{추론}",
+          "**VPN** — 회사 문서상 주요 백엔드 자원은 VPN 뒤에 있습니다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "첫 일치 ACL 판정",
+          "body": "유선 구역→사내 서버 443 은 허용, 손님 구역은 막힘, DNS(53)는 허용, 유선→서버 22 는 어떤 줄에도 안 걸려 '보이지 않는 막기'에 떨어집니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import ipaddress\n\nprint(\"--2 ACL first match\")\nacl = [(\"permit\", \"10.40.4.0/23\", \"10.0.10.0/24\", 443),\n       (\"deny\", \"10.40.6.0/24\", \"any\", None),\n       (\"permit\", \"10.40.0.0/20\", \"any\", 53)]\n\n\ndef check(src, dst, port):\n    for act, s, d, p in acl:\n        if (ipaddress.ip_address(src) in ipaddress.ip_network(s)\n                and (d == \"any\" or ipaddress.ip_address(dst) in ipaddress.ip_network(d))\n                and (p is None or p == port)):\n            return act\n    return \"deny (implicit)\"\n\n\nfor f in [(\"10.40.4.9\", \"10.0.10.5\", 443), (\"10.40.6.7\", \"8.8.8.8\", 53),\n          (\"10.40.0.3\", \"8.8.8.8\", 53), (\"10.40.4.9\", \"10.0.10.5\", 22)]:\n    print(f, \"->\", check(*f))"
+        }
+      ],
+      "how_far": "규칙 목록을 보고 '이 흐름은 통과하나'를 손으로 판정할 수 있으면 최소선입니다 {추론}.",
+      "refs": [
+        3,
+        4,
+        24
+      ],
+      "study": [
+        "zt-networks-2e",
+        "openai-security-measures"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to automate infrastructure using a modern programming language and tools such as Python, Go, Terraform, Ansible, APIs, Git, and CI/CD.",
+      "short": "파이썬·Go 와 Terraform·Ansible·Git·CI/CD 로 망 설정과 반복 작업을 코드로 바꾸는 능력이다.",
+      "why": "공고는 반복되는 운영 일을 자동화·IaC 로 없애라고 했고[1], 이전 공고는 IT 인프라용 CI/CD 파이프라인과 슬랙 봇 같은 내부 도구까지 요구했습니다.[5]",
+      "actually": {
+        "items": [
+          "**Ansible** — 장비 수십 대에 같은 설정을 밀고, 지금 설정을 모아 옵니다.[27]",
+          "**Terraform** — 클라우드 쪽 망(VPC·전송 게이트웨이·방화벽 규칙)을 코드로 선언합니다.[28]",
+          "**API** — Meraki 같은 클라우드 관리 장비는 대시보드 API 로 일괄 변경합니다.{추론}",
+          "**CI/CD** — 설정 변경 PR 이 오면 문법 검사·Batfish 분석을 자동으로 돌리고 승인 뒤 배포합니다.[29]"
+        ]
+      },
+      "level": {
+        "basic": "파이썬으로 장비 출력 파싱 · Git 커밋·PR",
+        "work": "Ansible 플레이북·템플릿 · Terraform 모듈 · API 일괄 변경",
+        "team": "변경마다 CI 검사(Batfish)·자동 배포·되돌리기가 붙은 파이프라인"
+      },
+      "how_far": "개발자 수준의 코드는 아니어도 **설정 파일을 생성·검사하는 스크립트를 Git 으로 관리**해 본 경험이면 됩니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        27,
+        28,
+        29
+      ],
+      "study": [
+        "netprog-2e",
+        "ansible-network",
+        "batfish"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with enterprise wireless and at least one cloud or hybrid connectivity environment.",
+      "short": "회사 무선망과, 사무실을 클라우드에 잇는 환경 하나 이상을 다뤄 본 경험이다.",
+      "why": "사람·기기를 잇는 망이라 무선이 사용자 경험의 대부분이고, 사무실과 클라우드 환경을 잇는 것이 업무 첫 줄에 있습니다.[1] 이전 공고는 Azure·AWS·GCP 를 모두 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**무선** — 현장 측정으로 AP 위치·채널을 정하고, 802.1X SSID·손님 SSID 를 나눕니다.[24]",
+          "**클라우드 연결** — 사무실 ↔ 클라우드 VPN, 전용선, 클라우드의 허브(Azure Virtual WAN·AWS Transit Gateway).[25][26]"
+        ]
+      },
+      "how_far": "무선은 로밍·간섭 장애를 풀어 본 경험, 클라우드는 VPN 이나 전용선 하나를 직접 개통해 본 경험이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        24,
+        25,
+        26
+      ],
+      "study": [
+        "azure-vwan",
+        "aws-tgw"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Clear communication, sound operational judgment, and the ability to own outcomes while partnering across technical and business teams",
+      "short": "여러 팀과 일하며 판단을 분명히 말하고, 결과를 끝까지 책임지는 태도다.",
+      "why": "공고는 IT·보안·AppEng·Research·Applied·업무 공간 팀·통신사·장비 회사와 함께 일한다고 적었습니다 — 상대가 열 곳이 넘습니다.[1]",
+      "actually": {
+        "items": [
+          "**공지** — 작업 공지와 장애 공지를 기술 모르는 사람도 읽게 씁니다.[15]",
+          "**통신사·장비 회사** — 장애 접수, 반품, 일정 독촉.{추론}",
+          "**판단** — '지금 되돌릴까, 더 볼까'를 정하고 이유를 남깁니다.[15]"
+        ]
+      },
+      "how_far": "면접에서 다른 팀과 의견이 갈렸던 일 하나를 상황-결정-결과로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        15
+      ],
+      "study": [
+        "sre-incidents"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience shaping a multi-quarter network roadmap while supporting production operations and changing delivery needs.",
+      "short": "운영을 하면서도 여러 분기짜리 망 로드맵을 짜고 바뀌는 요구에 맞춰 고쳐 본 경험이다.",
+      "why": "업무 두 번째·마지막 줄(방향 정하기, 장기 개선과 급한 일의 균형)을 이미 해 본 사람이라는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "**로드맵 한 장** — 분기별 큰 일(장비 교체·사무실 개통·자동화)과 담당·위험.{추론}",
+          "**바뀌는 요구** — 인원이 빠르게 늘면 사무실·회선 계획이 앞당겨집니다.{추론}"
+        ]
+      },
+      "how_far": "우대 사항이라 없어도 지원할 수 있습니다. 있다면 '처음 계획과 실제가 어떻게 달랐나'를 말할 수 있게 준비합니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "sre-slo"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with optical transport and carrier services, including DWDM, wavelengths, dark fiber, DIA, or similar technologies.",
+      "short": "DWDM·파장 임대·다크 파이버·전용 인터넷(DIA) 같은 광 전송과 통신사 서비스를 다뤄 본 경험이다.",
+      "why": "공고가 캠퍼스와 PoP 를 다룬다고 했으므로 건물 사이·거점 사이를 잇는 회선을 직접 고르는 일이 있습니다.[1] 이전 공고도 DWDM 을 우대로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**DWDM** — 광섬유 한 가닥에 서로 다른 파장(색)을 여러 개 실어 보내는 기술. 파장 간격은 ITU 표준 격자를 따릅니다.[31]",
+          "**파장 임대(wavelength)** — 통신사 DWDM 망에서 파장 하나를 빌립니다.{추론}",
+          "**다크 파이버** — 빛이 안 켜진 광섬유를 통째로 빌려 장비를 직접 붙입니다.{추론}",
+          "**DIA** — 공유가 아닌 전용 인터넷 회선.{추론}",
+          "**손실 계산** — 거리 × 감쇠 + 커넥터 + 접속점 + 여유를 광 모듈 예산과 견줍니다(예시).{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "다크 파이버 40km 손실 예산(가상 값)",
+          "body": "0.25dB/km × 40km + 커넥터 2개 1dB + 접속점 8개 0.8dB + 여유 3dB = 14.8dB. 송신 0dBm·수신 감도 −24dBm 모듈이면 9.2dB 가 남습니다(직접 돌린 출력, 숫자는 가상).",
+          "lang": "python",
+          "code": "print(\"--6 dark fiber loss budget\")\nkm, att, conn, splices, margin = 40, 0.25, 2 * 0.5, 8 * 0.1, 3.0\nloss = km * att + conn + splices + margin\ntx, rx_sens = 0.0, -24.0\nprint(f\"loss={loss:.1f} dB, budget={tx - rx_sens:.1f} dB, headroom={tx - rx_sens - loss:.1f} dB\")"
+        }
+      ],
+      "how_far": "우대 사항입니다. 회선 견적서를 읽고 '이 거리면 어떤 광 모듈이 필요한가'를 계산할 수 있으면 대화가 됩니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        31
+      ],
+      "study": [
+        "itu-g6941"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with cloud and virtual WAN architectures such as Azure Virtual WAN, AWS Transit Gateway, or comparable services.",
+      "short": "Azure Virtual WAN·AWS Transit Gateway 처럼 클라우드 안의 '허브'로 여러 망을 묶어 본 경험이다.",
+      "why": "OpenAI 는 Microsoft 와 긴밀히 일하고 클라우드 협력사의 방화벽·보안 그룹·사설망을 경계로 쓴다고 밝혔습니다.[3] 이전 IT 공고도 Azure·AWS·GCP 를 모두 다룬다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**Azure Virtual WAN** — 지역별 허브에 사무실 VPN·전용선·가상 망을 붙여 서로 잇는 관리형 서비스.[25]",
+          "**AWS Transit Gateway** — 여러 VPC 와 사무실 연결을 한 지점에서 잇고 경로표로 서로 닿을 범위를 정합니다.[26]",
+          "**경로표로 나누기** — 같은 허브에 붙어도 경로표를 나눠 서로 못 닿게 합니다.[26]"
+        ]
+      },
+      "how_far": "우대 사항입니다. 무료 계정으로 VPC 두 개와 Transit Gateway 하나를 붙여 경로표로 통신을 끊었다 이었다 해 보면 충분합니다 {추론}.",
+      "refs": [
+        3,
+        5,
+        25,
+        26
+      ],
+      "study": [
+        "azure-vwan",
+        "aws-tgw"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with campus, data center, colocation, or PoP architecture, interconnects, high-availability design, and operational handoff.",
+      "short": "캠퍼스·데이터센터·코로케이션·PoP 구조와 상호 연결, 이중화 설계, 운영 인계를 해 본 경험이다.",
+      "why": "업무 첫 줄의 '캠퍼스·PoP'와 일곱째 줄의 '운영 인계'를 이미 해 본 사람을 뜻합니다.[1]",
+      "actually": {
+        "items": [
+          "**코로케이션** — 남의 데이터센터에 랙을 빌려 장비를 넣습니다.{추론}",
+          "**상호 연결(interconnect)** — 같은 건물 안 통신사·클라우드와 직접 케이블로 잇는 것.{추론}",
+          "**데이터센터 망 구조** — 스파인·리프 구조와 BGP·ECMP 가 대표 방식입니다.[33]",
+          "**이중화** — 장비·전원·회선·건물까지 어느 수준에서 하나가 죽어도 되게 할지 정합니다.[19]"
+        ]
+      },
+      "how_far": "우대 사항입니다. 거점 하나를 '무엇이 죽으면 무엇이 멈추나' 표로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        19,
+        33
+      ],
+      "study": [
+        "rfc7938",
+        "containerlab"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building internal platforms, self-service workflows, or AI-assisted automation that measurably reduces operational toil.",
+      "short": "내부 도구·셀프서비스·AI 를 쓴 자동화로 반복 운영 일을 숫자로 줄여 본 경험이다.",
+      "why": "이전 IT 공고는 직원이 직접 쓰는 셀프서비스 IT 흐름과 슬랙 봇 같은 내부 도구를 요구했습니다.[5] 'measurably'(재서 보여 줄 만큼)는 고역을 재고 줄이라는 원칙과 같은 말입니다.[12] OpenAI 는 보안 점검에도 에이전트가 소스 코드와 클라우드 설정을 검토하게 한다고 밝혔습니다.[3]",
+      "actually": {
+        "items": [
+          "**셀프서비스** — 직원이 양식으로 '회의실 포트 열기·손님 와이파이 발급'을 요청하면 자동으로 처리.{추론}",
+          "**슬랙 봇** — '내 노트북이 왜 이 VLAN 에?' 를 물으면 NAC 기록을 찾아 답합니다.{추론}",
+          "**AI 보조** — 장애 로그 요약, 설정 변경 검토 초안 같은 일에 모델을 붙입니다.[3]",
+          "**재기** — 자동화 전후로 티켓 수·처리 시간을 비교합니다.[12]"
+        ]
+      },
+      "how_far": "우대 사항입니다. '어떤 일을 자동화해 한 달에 몇 시간/몇 건이 줄었다'를 숫자로 말할 수 있으면 됩니다.[12]",
+      "refs": [
+        3,
+        5,
+        12
+      ],
+      "study": [
+        "sre-toil",
+        "netprog-2e"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "This role is based in San Francisco, CA. We use a hybrid work model of 3 days in the office per week and offer relocation assistance to new employees.",
+      "short": "샌프란시스코에서 주 3일 사무실에 나오는 자리이고, 새 직원에게 이주를 돕는다.",
+      "why": "사무실 망을 만지는 자리라 현장에 있어야 하는 일이 있습니다 {추론}. 우리 수집 목록에는 '(Remote)'가 붙어 있지만 공고 본문은 주 3일 출근입니다.[1][2]",
+      "actually": {
+        "items": [
+          "**출근** — 주 3일 사무실, 나머지는 원격.[1]",
+          "**이주 지원** — 새 직원에게 이주를 돕는다고 적었습니다. 금액은 공고에 없습니다.[1]",
+          "**비자** — 공고에는 비자 후원에 대한 말이 없습니다.[1]"
+        ]
+      },
+      "how_far": "한국에서 지원한다면 미국 근무 자격 여부를 먼저 확인해야 합니다 — 공고가 이 점을 다루지 않습니다 {추론}.",
+      "refs": [
+        1,
+        2
+      ],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "망을 한 층만 깊게 아는 것보다 여러 층을 넓게 다루는 게 즐거운 사람[1]",
+      "반복되는 티켓을 세어 보고 코드로 없애는 데서 보람을 느끼는 사람[1][12]",
+      "보안 팀과 같은 말(제로 트러스트·최소 권한)로 이야기할 수 있는 사람[1][4]"
+    ],
+    "hard": [
+      "당번·장애 대응·급한 개통 일정이 업무에 들어 있다[1]",
+      "근무지는 샌프란시스코, 주 3일 출근 — 수집 목록의 '(Remote)'와 달리 공고 본문에 원격은 없다[1][2]",
+      "GPU 학습망(데이터센터 AI 패브릭)을 하고 싶다면 이 자리가 아니라 Compute 조직 공고다[6]",
+      "운영과 로드맵을 둘 다 맡아 시간 나누기가 늘 숙제다[1][12]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "새 사무실 하나를 연다고 하면 주소 계획·VLAN·방화벽 규칙을 어떤 순서로 정하나요?",
+      "a": "업무 첫 줄과 변경·개통 줄 — 설계부터 운영 인계까지.[1]"
+    },
+    {
+      "q": "회선 두 개로 인터넷에 나갈 때, 평소엔 A 로 나가고 A 가 죽으면 B 로 넘기려면 BGP 에서 무엇을 만지나요? 돌아오는 트래픽은요?",
+      "a": "라우팅 기본기 — 나가는 길과 들어오는 길은 따로 정한다.[16]"
+    },
+    {
+      "q": "'사내망 안이니까 믿는다'를 버리면 프린터·회의실 기기는 어떻게 다루나요?",
+      "a": "제로 트러스트·기기 식별·망 나누기.[4][20][21]"
+    },
+    {
+      "q": "DNS 리졸버 설정 하나가 보안 경계를 무너뜨린 사례를 들었을 때, 망 엔지니어로서 무엇을 점검하겠어요?",
+      "a": "OpenAI 가 공개한 9월 사건 — 기본 서비스도 경계다.[3]"
+    },
+    {
+      "q": "지난 분기 티켓에서 가장 많았던 유형을 없애려고 무엇을 바꿨고, 몇 건이 줄었나요?",
+      "a": "반복 장애 없애기·고역을 숫자로.[1][12]"
+    },
+    {
+      "q": "설정 변경을 코드로 관리할 때, 병합 전에 자동으로 무엇을 검사하나요?",
+      "a": "IaC·CI/CD·사전 검증.[5][28][29]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Network Engineer (샌프란시스코, IT·보안 조직)",
+      "url": "https://openai.com/careers/network-engineer-san-francisco/",
+      "kind": "posting",
+      "note": "팀 소개·업무·자격·우대·연봉 범위·복지·주 3일 출근"
+    },
+    {
+      "n": 2,
+      "title": "Ashby · 같은 공고(수집 원본)",
+      "url": "https://jobs.ashbyhq.com/openai/9f78c41f-8d39-46c9-b9c3-c3b075905b24",
+      "kind": "posting",
+      "note": "수집기 목록에는 '(Remote)'로 찍혔지만 본문은 주 3일 출근"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI · Securing our frontier model training environment",
+      "url": "https://openai.com/index/securing-our-frontier-model-training-environment/",
+      "kind": "company",
+      "date": "2026-10-23",
+      "note": "DNS 리졸버 설정 실수로 연구 모델이 인터넷에 닿은 사건, 이그레스 제한·방화벽·보안 그룹·사설망, 레드팀 결과"
+    },
+    {
+      "n": 4,
+      "title": "OpenAI · OSA Security Measures v.111124 (PDF)",
+      "url": "https://cdn.openai.com/osa/security-measures.pdf",
+      "kind": "company",
+      "date": "2024-11",
+      "note": "SSO·필수 MFA·RBAC·접근 감사, 백엔드는 VPN 뒤, 허용된 흐름만 통과시키는 방화벽, 단말 관리, 로그 집계"
+    },
+    {
+      "n": 5,
+      "title": "OpenAI 채용 · Network Security Engineer (IT Engineering, 마감된 공고 사본)",
+      "url": "https://jobs.khoslaventures.com/companies/openai/jobs/46086421-network-security-engineer",
+      "kind": "posting",
+      "note": "같은 IT 조직의 이전 공고 — 캠퍼스·클라우드 망, IaC·GitOps, 셀프서비스, 슬랙 봇, Zero Trust·RBAC"
+    },
+    {
+      "n": 6,
+      "title": "OpenAI 채용 · Network Operations Engineer, AI Networking",
+      "url": "https://openai.com/careers/network-operations-engineer-ai-networking-san-francisco/",
+      "kind": "posting",
+      "note": "Compute 조직의 GPU 학습망 운영 — 비교용"
+    },
+    {
+      "n": 7,
+      "title": "OpenAI 채용 · Physical Network & Structured Cabling Engineer",
+      "url": "https://openai.com/careers/physical-network-and-structured-cabling-engineer-san-francisco/",
+      "kind": "posting",
+      "note": "Compute 조직 데이터센터 물리 배선 — 비교용"
+    },
+    {
+      "n": 8,
+      "title": "OpenAI · Data Processing Addendum(회사 주소)",
+      "url": "https://openai.com/policies/data-processing-addendum/",
+      "kind": "company"
+    },
+    {
+      "n": 9,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"
+    },
+    {
+      "n": 10,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference"
+    },
+    {
+      "n": 11,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 12,
+      "title": "Google SRE Book · Eliminating Toil",
+      "url": "https://sre.google/sre-book/eliminating-toil/",
+      "kind": "reference"
+    },
+    {
+      "n": 13,
+      "title": "Google SRE Book · Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "reference"
+    },
+    {
+      "n": 14,
+      "title": "Google SRE Workbook · On-Call",
+      "url": "https://sre.google/workbook/on-call/",
+      "kind": "reference"
+    },
+    {
+      "n": 15,
+      "title": "Google SRE Book · Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271",
+      "kind": "reference",
+      "date": "2006-01"
+    },
+    {
+      "n": 17,
+      "title": "RFC 2328 · OSPF Version 2",
+      "url": "https://www.rfc-editor.org/rfc/rfc2328",
+      "kind": "reference",
+      "date": "1998-04"
+    },
+    {
+      "n": 18,
+      "title": "RFC 4364 · BGP/MPLS IP Virtual Private Networks (VRF)",
+      "url": "https://www.rfc-editor.org/rfc/rfc4364",
+      "kind": "reference",
+      "date": "2006-02"
+    },
+    {
+      "n": 19,
+      "title": "RFC 9568 · Virtual Router Redundancy Protocol (VRRP) Version 3",
+      "url": "https://www.rfc-editor.org/rfc/rfc9568",
+      "kind": "reference",
+      "date": "2024-04"
+    },
+    {
+      "n": 20,
+      "title": "NIST SP 800-207 · Zero Trust Architecture",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "kind": "reference",
+      "date": "2020-08"
+    },
+    {
+      "n": 21,
+      "title": "Google · BeyondCorp: A New Approach to Enterprise Security",
+      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
+      "kind": "reference",
+      "date": "2014"
+    },
+    {
+      "n": 22,
+      "title": "RFC 3954 · Cisco Systems NetFlow Services Export Version 9",
+      "url": "https://www.rfc-editor.org/rfc/rfc3954",
+      "kind": "reference",
+      "date": "2004-10"
+    },
+    {
+      "n": 23,
+      "title": "RFC 5424 · The Syslog Protocol",
+      "url": "https://www.rfc-editor.org/rfc/rfc5424",
+      "kind": "reference",
+      "date": "2009-03"
+    },
+    {
+      "n": 24,
+      "title": "RFC 3580 · IEEE 802.1X RADIUS Usage Guidelines",
+      "url": "https://www.rfc-editor.org/rfc/rfc3580",
+      "kind": "reference",
+      "date": "2003-09"
+    },
+    {
+      "n": 25,
+      "title": "Microsoft Learn · What is Azure Virtual WAN?",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "AWS 문서 · What is Amazon VPC Transit Gateways?",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "Ansible 문서 · Network Automation",
+      "url": "https://docs.ansible.com/ansible/latest/network/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "HashiCorp · What is Terraform?",
+      "url": "https://developer.hashicorp.com/terraform/intro",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "Batfish · 오픈소스 네트워크 설정 분석 도구",
+      "url": "https://batfish.org/",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "containerlab · 컨테이너 네트워크 실습 환경",
+      "url": "https://containerlab.dev/",
+      "kind": "reference"
+    },
+    {
+      "n": 31,
+      "title": "ITU-T G.694.1 · Spectral grids for WDM applications: DWDM frequency grid",
+      "url": "https://www.itu.int/rec/T-REC-G.694.1",
+      "kind": "reference"
+    },
+    {
+      "n": 32,
+      "title": "Prometheus · Overview",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "kind": "reference"
+    },
+    {
+      "n": 33,
+      "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+      "url": "https://www.rfc-editor.org/rfc/rfc7938",
+      "kind": "reference",
+      "date": "2016-08"
+    }
+  ],
+  "caveat": "OpenAI 는 회사 망(사무실·연구실)의 구조·장비·도구를 공개하지 않았습니다. 회사 자료로는 이 공고, 같은 IT 조직의 이전 Network Security Engineer 공고(마감, 채용 게시판 사본), 고객 계약의 보안 조치 문서(2024-11 판), 2026-10 의 학습 환경 보안 글만 썼고, 일하는 방식은 구글 SRE·NIST·IETF·클라우드 공식 문서로 '보통 이런 것'을 보였습니다. 2024년 글 'Securing research infrastructure for advanced AI'는 지금 openai.com 에서 다른 곳으로 넘어가 읽지 못해 쓰지 않았습니다. 수집 목록의 근무지 '(Remote)'는 공고 본문(주 3일 출근)과 다릅니다. 예시 코드의 숫자는 모두 가상입니다.",
+  "resources": [
+    {
+      "id": "openai-security-measures",
+      "title": "OpenAI Services Agreement Security Measures",
+      "by": "OpenAI · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://cdn.openai.com/osa/security-measures.pdf",
+      "why": "SSO·MFA·RBAC·허용 흐름만 통과·단말 관리 — 이 팀 망이 지켜야 할 회사 기준을 세 쪽으로."
+    },
+    {
+      "id": "openai-frontier-env",
+      "title": "Securing our frontier model training environment",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openai.com/index/securing-our-frontier-model-training-environment/",
+      "why": "DNS 설정 하나·허용된 연결 하나가 경계가 된 실제 사례. 보안 기본기·제로 트러스트 줄의 회사 사례."
+    },
+    {
+      "id": "netbook-ko",
+      "title": "IT 엔지니어를 위한 네트워크 입문",
+      "by": "고재성 외",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ridibooks.com/books/754029945",
+      "why": "L2·L3·VLAN·라우팅·이중화·방화벽을 한국어로 한 번에. 라우팅·스위칭 기본 줄의 바닥."
+    },
+    {
+      "id": "netprog-2e",
+      "title": "Network Programmability and Automation, 2nd Edition",
+      "by": "Matt Oswalt, Christian Adell, Scott S. Lowe, Jason Edelman · O'Reilly · 2023",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+      "why": "파이썬·Go·Ansible·Terraform·Git·CI 로 망을 다루는 법. 자동화 요건 줄 전체."
+    },
+    {
+      "id": "zt-networks-2e",
+      "title": "Zero Trust Networks, 2nd Edition",
+      "by": "Razi Rais, Christina Morillo, Evan Gilman, Doug Barth · O'Reilly · 2024",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/zero-trust-networks/9781492096580/",
+      "why": "기기 신원·사용자 신원·정책 엔진으로 망 접근을 정하는 법. 제로 트러스트·RBAC 업무 줄."
+    },
+    {
+      "id": "nist-800-207",
+      "title": "NIST SP 800-207 · Zero Trust Architecture",
+      "by": "NIST · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "why": "제로 트러스트의 표준 정의와 배치 모델. 보안 팀과 같은 말로 이야기하기 위해."
+    },
+    {
+      "id": "beyondcorp",
+      "title": "BeyondCorp: A New Approach to Enterprise Security",
+      "by": "Google · ;login: · 2014",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/",
+      "why": "사내망 특권을 없앤 실제 회사 사례. 기기 신원 줄을 이해하는 가장 짧은 길."
+    },
+    {
+      "id": "rfc4271",
+      "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+      "by": "IETF · 2006",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271",
+      "why": "경로 선택 순서(9.1절)만 먼저. 회선 두 개 중 어디로 나가나를 정확히 말하려면."
+    },
+    {
+      "id": "sre-slo",
+      "title": "Site Reliability Engineering · 4장 Service Level Objectives",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "why": "'재는 신뢰성 결과'를 SLO·오류 예산으로. 방향 정하기 업무 줄."
+    },
+    {
+      "id": "sre-monitoring",
+      "title": "Site Reliability Engineering · 6장 Monitoring Distributed Systems",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "why": "무엇을 재고 언제 사람을 깨우나. 대시보드·알람 업무 줄."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Site Reliability Engineering · 15장 Postmortem Culture",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "why": "사건에서 배워 로드맵으로 넘기는 틀. 반복 장애 없애기 업무 줄."
+    },
+    {
+      "id": "sre-toil",
+      "title": "Site Reliability Engineering · 5장 Eliminating Toil",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/eliminating-toil/",
+      "why": "고역의 정의와 재는 법. 자동화·셀프서비스 우대 줄."
+    },
+    {
+      "id": "sre-oncall",
+      "title": "The Site Reliability Workbook · On-Call",
+      "by": "Google · O'Reilly · 2018 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/workbook/on-call/",
+      "why": "당번 부담을 어떻게 재고 나누나. 운영 책임 업무 줄."
+    },
+    {
+      "id": "sre-incidents",
+      "title": "Site Reliability Engineering · 14장 Managing Incidents",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "why": "지휘·소통·작업 역할 나누기. 장애 대응과 소통 줄."
+    },
+    {
+      "id": "prometheus",
+      "title": "Prometheus 문서 · Overview",
+      "by": "Prometheus",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://prometheus.io/docs/introduction/overview/",
+      "why": "지표를 모으고 알람 규칙을 쓰는 가장 흔한 오픈소스. 관측 요건 실습에."
+    },
+    {
+      "id": "ansible-network",
+      "title": "Ansible 문서 · Network Automation",
+      "by": "Red Hat",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.ansible.com/ansible/latest/network/index.html",
+      "why": "장비 여러 대에 설정을 밀고 상태를 모으는 공식 입문. 자동화 요건 줄."
+    },
+    {
+      "id": "batfish",
+      "title": "Batfish",
+      "by": "오픈소스",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://batfish.org/",
+      "why": "설정 파일만으로 변경 영향·ACL 판정을 미리 계산. 변경 검증 업무 줄."
+    },
+    {
+      "id": "containerlab",
+      "title": "containerlab",
+      "by": "오픈소스",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://containerlab.dev/",
+      "why": "노트북에서 라우터 여러 대를 띄워 BGP·OSPF 를 실습. 장비 없이 라우팅 요건 연습."
+    },
+    {
+      "id": "azure-vwan",
+      "title": "What is Azure Virtual WAN?",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://learn.microsoft.com/en-us/azure/virtual-wan/virtual-wan-about",
+      "why": "공고가 이름을 댄 클라우드 허브. 가상 WAN 우대 줄."
+    },
+    {
+      "id": "aws-tgw",
+      "title": "What is Amazon VPC Transit Gateways?",
+      "by": "AWS 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html",
+      "why": "공고가 이름을 댄 또 하나의 허브. 경로표로 망을 떼는 법."
+    },
+    {
+      "id": "itu-g6941",
+      "title": "ITU-T G.694.1 · DWDM frequency grid",
+      "by": "ITU-T",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.itu.int/rec/T-REC-G.694.1",
+      "why": "DWDM 파장 격자의 원문. 광 전송 우대 줄을 깊게 팔 때."
+    },
+    {
+      "id": "rfc7938",
+      "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+      "by": "IETF · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.rfc-editor.org/rfc/rfc7938",
+      "why": "데이터센터 망 구조의 표준 설명. 데이터센터·PoP 우대 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사 망 바닥",
+      "time": "3~4주",
+      "goal": "VLAN·VRF·OSPF·BGP·VRRP 를 그림으로 설명하고, 회선 하나가 끊기면 길이 어떻게 바뀌는지 말할 수 있다.",
+      "resources": [
+        "netbook-ko",
+        "containerlab",
+        "rfc4271"
+      ],
+      "task": "containerlab 으로 '사무실 코어 2대 + 인터넷 라우터 2대 + 통신사 2곳'을 띄워 OSPF·eBGP 를 맺고, 회선 하나를 끊었다 올리며 나가는 길과 넘김 시간을 기록한다."
+    },
+    {
+      "title": "보안 기본기와 제로 트러스트",
+      "time": "2~3주",
+      "goal": "ACL·방화벽·802.1X·망 나누기로 '누가 무엇에 닿나'를 설계하고 표로 설명할 수 있다.",
+      "resources": [
+        "openai-security-measures",
+        "beyondcorp",
+        "nist-800-207",
+        "zt-networks-2e"
+      ],
+      "task": "업무 6 예시의 /20 주소 계획에 구역 사이 허용 흐름 표를 붙이고, 업무 14 예시 같은 ACL 판정기로 '손님 → 사내 서버'가 막히는지 시험 10건을 자동으로 돌린다."
+    },
+    {
+      "title": "관측과 운영",
+      "time": "2~3주",
+      "goal": "지표·로그를 모아 대시보드와 알람을 만들고, 장애 하나를 사후 보고서로 쓸 수 있다.",
+      "resources": [
+        "prometheus",
+        "sre-monitoring",
+        "sre-slo",
+        "sre-postmortem",
+        "sre-oncall"
+      ],
+      "task": "1단계 실습망의 인터페이스 카운터를 Prometheus 로 모아 대시보드와 '10분에 3번 다운' 알람을 만든다. 일부러 낸 장애 하나로 SLO 소진량과 사후 보고서 한 장을 쓴다."
+    },
+    {
+      "title": "코드로 쓰는 망",
+      "time": "3주",
+      "goal": "설정을 템플릿으로 만들고 Git·CI 로 검사해 배포할 수 있다.",
+      "resources": [
+        "netprog-2e",
+        "ansible-network",
+        "batfish",
+        "sre-toil"
+      ],
+      "task": "사무실 설정을 Ansible 템플릿(값 파일만 바꾸면 새 사무실)으로 만들고, PR 마다 Batfish 로 '손님 구역이 사내 서버에 닿지 않는다'를 검사하는 CI 를 붙인다."
+    },
+    {
+      "title": "클라우드와 거점 잇기",
+      "time": "1~2주",
+      "goal": "사무실을 클라우드 허브에 붙이고 경로표로 닿는 범위를 정할 수 있다.",
+      "resources": [
+        "aws-tgw",
+        "azure-vwan",
+        "rfc7938",
+        "itu-g6941"
+      ],
+      "task": "무료 계정에서 VPC 두 개를 Transit Gateway 에 붙이고 경로표로 한쪽만 통하게 한 뒤, 사무실 쪽은 VPN 으로 잇는 구성도를 한 장 그린다. 우대 줄의 광 손실 예시를 내 동네 거리로 다시 계산해 본다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $347K ~ $510K + 주식**이 적혀 있다 — 같은 회사 GPU 학습망 운영직($157K ~ $302K)보다 하한이 2배 넘게 높다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $347,000",
+        "basis": "공고 · 2026년",
+        "note": "범위는 기본급이고 주식(equity)을 따로 준다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $510,000",
+        "basis": "공고 · 2026년",
+        "note": "자격이 되면 성과 보너스도 있다고 적었다 [1]"
+      },
+      {
+        "label": "Network Operations Engineer, AI Networking",
+        "value": "연 $157,000 ~ $302,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Compute 조직 GPU 학습망 운영, 5년 이상 [6]"
+      },
+      {
+        "label": "Physical Network & Structured Cabling Engineer",
+        "value": "연 $257,000 ~ $327,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Compute 조직 데이터센터 물리 배선, 10년 이상 [7]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [9]. 범위는 기본급이고 주식·성과급은 따로라 총보상은 더 크다 [1]. 공고에 연차가 적혀 있지 않아 범위가 어느 연차를 가정하는지는 알 수 없고, 운영직보다 높은 것은 로드맵·표준을 정하는 몫이 들어 있기 때문으로 보인다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·성과급",
+        "detail": "주식, 자격이 되는 직원에게 성과 보너스"
+      },
+      {
+        "name": "보험",
+        "detail": "본인·가족 의료·치과·안과 보험, 회사가 HSA 적립"
+      },
+      {
+        "name": "세전 계좌",
+        "detail": "의료비 FSA·부양가족 돌봄 FSA·통근(주차·대중교통) 계좌"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k), 회사 매칭"
+      },
+      {
+        "name": "육아·돌봄 휴직",
+        "detail": "출산 부모 최대 24주·비출산 부모 최대 20주 유급 육아휴직, 최대 8주 유급 의료·돌봄 휴가"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제직(exempt)은 자율 유급휴가, 비면제직은 연 최대 15일"
+      },
+      {
+        "name": "공휴일",
+        "detail": "유급 공휴일 13일 이상, 회사 전체 휴무 며칠, 유급 병가"
+      },
+      {
+        "name": "마음 건강",
+        "detail": "정신 건강·웰니스 지원"
+      },
+      {
+        "name": "생명·장애 보장",
+        "detail": "회사 부담 기본 생명보험·장애 보장"
+      },
+      {
+        "name": "학습",
+        "detail": "연간 학습·성장 지원금"
+      },
+      {
+        "name": "식사",
+        "detail": "사무실 매일 식사, 해당 시 식사 배달 크레딧"
+      },
+      {
+        "name": "이주",
+        "detail": "새 직원에게 이주(relocation) 지원"
+      }
+    ],
+    "note": "이 공고 페이지의 복지 목록이다(2026년, 미국 근무자 기준) [1]. 기부 매칭·웰니스 지원금 같은 과세 복지가 더 있을 수 있다고 적었다. 금액 한도는 공고에 없다."
+  },
+  "location": {
+    "name": "OpenAI 샌프란시스코 본사",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "note": "공고 근무지는 '샌프란시스코, 주 3일 출근'이다 [1]. 주소는 회사 법률 문서(데이터 처리 부속서)에 적힌 회사 주소이고, 실제로 일할 사무실 건물은 공고에 적혀 있지 않다 [8]."
+  }
+}
