@@ -1,0 +1,587 @@
+{
+  "id": "openai-ads-integrity-swe",
+  "company": "OpenAI",
+  "role": "Software Engineer, Ads Integrity",
+  "team": "Integrity 팀의 광고(Ads Integrity) 쪽 — 채용 게시판의 부서 칸은 Applied AI (Applied AI Engineering)",
+  "jobs": ["ats-ashby:OpenAI:596e543a-0ab9-471e-a1ff-40fd55c74fce"],
+  "researched_at": "2026-12-11",
+  "tldr": {
+    "what": "ChatGPT 광고에서 **나쁜 광고주·속이는 광고·가짜 클릭을 걸러 내는 백엔드**를 처음부터 짓는 자리입니다. 광고주가 들어오는 문(가입·사업자 확인)부터 광고 문구·랜딩 페이지 검사, 광고가 붙을 대화 고르기, 운영 중 신고·감시·조치까지가 범위입니다.[1][6]",
+    "env": "OpenAI 는 2026-01 광고 원칙을 내고(답변에 영향 없음·대화는 광고주에게 비공개·18세 미만 제외), 2026-02 미국 무료·Go 요금제에서 광고 시험을 시작해 2026-08 한국·일본·영국 등으로 넓혔습니다.[3][4] 광고 정책은 **광고주 · 소재와 랜딩 · 노출 자리** 세 겹을 대부분 LLM·분류기로 자동 검토하고 심각도·확신도에 따라 사람에게 올린다고 밝힙니다.[6] 이 공고는 2026-09-14 게시, 기본급 연 $293K~$385K 입니다.[2]",
+    "oneline": "**규칙 + 모델 점수 + 사람 검토를 하나의 판정 시스템으로 묶는 백엔드 개발자**. ML 전문가 자리가 아니라, ML 팀이 만든 점수를 실시간·비동기 판정에 꽂고 오탐을 재는 쪽입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and build large-scale backend systems that detect and prevent harmful, deceptive, fraudulent, or policy-violating activity across the ads ecosystem.",
+      "short": "광고주·광고·클릭 전 구간에서 해롭거나 속이는 활동을 찾아 막는 큰 백엔드를 짓는다.",
+      "why": "OpenAI 는 2026-02 미국에서 ChatGPT 광고 시험을 시작했고 2026-08 영국·멕시코·브라질·일본·한국으로 넓혔습니다.[4] 공고는 이 보호를 나중에 덧대지 않고 광고 플랫폼에 처음부터 넣겠다고 적었습니다.[1] 광고 정책은 검토를 세 겹(광고주 · 소재와 랜딩 · 노출 자리)으로 나눈다고 밝힙니다.[6]",
+      "actually": {
+        "intro": "정책 문서가 밝힌 검토 단계가 곧 이 시스템이 맡을 칸입니다.[6]",
+        "items": [
+          "**광고주 검토** — 정당한 사업자인가, 자격이 되는가, 확인을 거쳤나, 계정 품질·사기 위험 신호는 어떤가.[6]",
+          "**소재·랜딩 검토** — 제목·문구·이미지·도착 페이지가 금지 업종이거나 기본 기준(속임·과장·ChatGPT 흉내)을 어기나.[6]",
+          "**노출 자리 검사** — 승인된 광고라도 민감한 대화(정신 건강·개인적 어려움 등)에는 붙지 않게 마지막으로 거른다.[6]",
+          "**운영 중 감시** — 사용자 신고·자동 지표·품질 평가로 노출 제한·재검토·삭제·광고주 조치를 건다.[6]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "OpenAI 광고 정책이 밝힌 검토 순서[6]",
+          "steps": ["광고주 가입", "광고주 검토 · 신원·자격·위험 신호", "소재·랜딩 검토", "노출 자리 검사 · 대화별", "운영 중 감시 · 신고·지표", "조치 · 제한·삭제·정지"],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "무엇이 금지인지는 정책팀이 정합니다.[6] 개발자 몫은 그 정책이 **모든 광고에 빠짐없이, 같은 기준으로** 걸리게 하는 시스템입니다. {추론} 최소선은 단계마다 입력·출력·'판단 못 하면 어떻게 하나'를 정하는 것 — 정책은 평가할 수 없는 자산은 아예 나가지 못한다고 적었습니다.[6]",
+      "refs": [1, 4, 6],
+      "study": ["oa-ad-policies", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Build low-latency integrity infrastructure capable of evaluating risk signals and making decisions in or near real time.",
+      "short": "광고를 띄우거나 클릭을 셀 그 순간에 위험 신호를 읽고 판정하는 빠른 서버를 만든다.",
+      "why": "광고는 답변 바로 아래에 대화 주제에 맞춰 붙습니다.[3][4] 그래서 '이 대화에 이 광고를 붙여도 되나'는 답변이 나가는 짧은 순간에 정해야 합니다. {추론} 정책은 노출 자리 검사를 승인된 광고가 나가기 전 마지막 확인으로 둡니다.[6]",
+      "actually": {
+        "intro": "실시간에 가까운 판정이 필요한 자리들입니다.",
+        "items": [
+          "**노출 직전** — 이 대화가 광고에 맞는 자리인가(민감한 주제가 중심인가)를 답변과 함께 판정.[6]",
+          "**클릭·노출 집계 때** — 같은 기기의 연속 클릭처럼 돈을 내면 안 되는 트래픽을 바로 빼기. 구글은 이런 클릭을 보고서와 청구에서 거른다고 밝힙니다.[18]",
+          "**광고주 행동** — 갓 만든 계정이 큰 예산을 한 번에 거는 것 같은 신호에서 즉시 '검토 대기'로 돌리기. {추론}",
+          "**빠른 경로와 느린 경로 나누기** — OpenAI 는 빠르고 놓치지 않는 작은 분류기를 먼저 돌리고, 걸린 것만 큰 추론 모델에 넘기며, 큰 모델은 비동기로 돌려 사용자 체감 지연을 줄인다고 밝혔습니다.[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "1분 안 같은 광고 연속 클릭 세기 (창 크기·한도는 가상)",
+          "body": "같은 기기·같은 광고의 클릭을 60초 창에 담아 3번을 넘으면 '무효'로 셉니다. 직접 돌린 출력입니다 — 75초의 클릭은 창이 비워져 다시 유효입니다.",
+          "lang": "python",
+          "code": "from collections import defaultdict, deque\n\nWINDOW, LIMIT = 60, 3\nseen = defaultdict(deque)\n\ndef valid(device, ad, t):\n    q = seen[(device, ad)]\n    while q and t - q[0] >= WINDOW:\n        q.popleft()\n    q.append(t)\n    return len(q) <= LIMIT\n\nclicks = [(\"d1\", \"ad9\", 0), (\"d1\", \"ad9\", 5), (\"d1\", \"ad9\", 9), (\"d1\", \"ad9\", 12),\n          (\"d1\", \"ad9\", 30), (\"d2\", \"ad9\", 31), (\"d1\", \"ad9\", 75)]\nfor d, a, t in clicks:\n    print(t, d, \"유효\" if valid(d, a, t) else \"무효\")",
+          "output": "0 d1 유효\n5 d1 유효\n9 d1 유효\n12 d1 무효\n30 d1 무효\n31 d2 유효\n75 d1 유효"
+        }
+      ],
+      "how_far": "몇 밀리초 안이어야 하는지는 공개되지 않았습니다. 개발자가 정할 것은 **어떤 판정을 동기(답변을 기다리게 함)로, 어떤 것을 비동기(나중에 고침)로 둘지**와 그 판정 서비스가 느려지거나 죽었을 때의 기본값입니다. {추론} 실제 서비스에서는 메모리 하나가 아니라 Redis 같은 공유 저장소와 Kafka 같은 이벤트 흐름에 올립니다 — 같은 Integrity 쪽 공고는 Kafka·Postgres·Kubernetes 를 쓴다고 적었습니다.[10]",
+      "refs": [3, 4, 6, 7, 10, 18],
+      "study": ["oa-safeguard", "ddia-ko", "sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop scalable risk-signal pipelines, decision systems, rules and enforcement infrastructure across the advertiser and ads lifecycle.",
+      "short": "위험 신호를 모으는 파이프라인, 규칙·판정 엔진, 조치를 거는 장치를 광고 일생 전체에 깐다.",
+      "why": "정책은 조치를 여러 단계로 적었습니다 — 거절·삭제, 노출 제한, 수정 요구, 광고 상품 접근 제한, 심하거나 반복되면 광고주 계정 정지·해지.[6] 이런 사다리를 일관되게 걸려면 신호 → 판정 → 조치가 하나로 이어진 장치가 필요합니다. {추론}",
+      "actually": {
+        "intro": "세 덩어리로 나뉩니다.",
+        "items": [
+          "**신호 파이프라인** — 가입 정보, 결제 수단, 소재 검사 결과, 클릭 기록, 사용자 신고를 광고주·광고 단위로 모아 둔다.[6] {추론}",
+          "**판정 엔진** — 규칙과 모델 점수를 함께 읽고 허용·검토·거절을 낸다. Stripe Radar 의 공개 규칙 문법이 '보통 이런 것'의 예입니다 — '조건이면 막기/검토/허용' 꼴이고 막기 규칙이 검토 규칙보다 먼저 평가됩니다.[14]",
+          "**조치 장치** — 광고 하나 내리기, 노출만 줄이기, 계정 정지처럼 조치의 크기를 고르고 기록한다.[6]",
+          "**그림자 모드** — 새 규칙을 실제로 걸기 전에 '걸었으면 무엇이 막혔을까'만 기록하는 방식. Stripe 는 적용 비율 0% 로 이것을 지원합니다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "규칙 → 모델 점수 → 사람 검토 순서로 가르기 (규칙·문턱은 가상)",
+          "body": "먼저 맞는 규칙이 이기고, 규칙에 안 걸리면 모델 점수 문턱으로 가릅니다. 결과마다 '왜'를 같이 남깁니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "RULES = [\n    (\"금지 업종\", lambda a: a[\"category\"] in {\"gambling\", \"counterfeit\"}, \"REJECT\"),\n    (\"랜딩 주소가 메신저\", lambda a: a[\"landing\"].startswith(\"https://t.me/\"), \"REJECT\"),\n    (\"새 계정 + 큰 예산\", lambda a: a[\"age_days\"] < 2 and a[\"budget_usd\"] > 5000, \"REVIEW\"),\n]\n\ndef decide(a, score):\n    for name, cond, out in RULES:\n        if cond(a):\n            return out, f\"규칙:{name}\"\n    if score >= 0.90:\n        return \"REJECT\", f\"모델 점수 {score:.2f} ≥ 0.90\"\n    if score >= 0.60:\n        return \"REVIEW\", f\"모델 점수 {score:.2f} ≥ 0.60\"\n    return \"ALLOW\", f\"모델 점수 {score:.2f}\"",
+          "output": "ALLOW  | 모델 점수 0.05\nREJECT | 규칙:금지 업종\nREJECT | 규칙:랜딩 주소가 메신저\nREVIEW | 규칙:새 계정 + 큰 예산\nREVIEW | 모델 점수 0.72 ≥ 0.60\nREJECT | 모델 점수 0.95 ≥ 0.90"
+        }
+      ],
+      "how_far": "규칙 내용은 정책·운영팀이 쓰고, 개발자는 **규칙을 코드 배포 없이 더하고 끄고, 시험하고, 바꾼 이력을 남기는 틀**을 맡습니다. {추론} 같은 Integrity 쪽 공고는 Python·Postgres·Kafka·Kubernetes·Terraform·Azure 를 쓴다고 적었습니다.[10] (예시의 메신저 주소 규칙은 정책 v1.8 이 메신저·Instagram 링크를 랜딩으로 못 쓰게 한 것에서 따왔습니다.[6])",
+      "refs": [6, 10, 14],
+      "study": ["stripe-radar", "pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Build advertiser onboarding, business verification, account-risk, fraud-detection, and abuse-prevention capabilities that make it harder for malicious actors to enter or exploit the ecosystem.",
+      "short": "나쁜 광고주가 아예 못 들어오게 가입·사업자 확인·계정 위험·사기 탐지 기능을 만든다.",
+      "why": "정책은 광고주에게 정확한 사업자 신원, 검토 가능한 웹사이트, 필요한 면허 유지를 요구하고, 의료·금융·법률은 면허 증빙을 낼 수 있다고 적었습니다.[6] 2026-08 글은 앞으로 광고주 참여를 의도적으로 고르고 사기·오해 광고를 막겠다고 했습니다.[4]",
+      "actually": {
+        "intro": "입구에서 하는 일입니다.",
+        "items": [
+          "**사업자 확인 흐름** — 회사 이름·서류·웹사이트가 서로 맞는가. 구글은 확인 기한을 주고 못 마치면 계정을 멈추며, 검토에 보통 영업일 5일, 드물게 30일까지 걸린다고 밝힙니다.[17]",
+          "**업종별 추가 확인** — 의료·금융·법률 광고주는 면허 증빙과 사람 검토.[6]",
+          "**계정 위험 점수** — 계정 나이, 결제 수단, 같은 사람이 만든 다른 계정과의 연결. {추론}",
+          "**재가입 막기** — 정지된 광고주가 이름만 바꿔 다시 들어오는 것. 사기 대응 책은 계정 개설 사기를 따로 한 장으로 다룹니다.[21]"
+        ]
+      },
+      "how_far": "확인 서류의 종류와 기준은 정책·법무가 정합니다.[6] {추론} 개발자는 **확인 단계를 상태 기계(대기→제출→검토→통과/거절/기한 초과)로 만들고, 상태마다 광고가 나갈 수 있는지를 한 곳에서 판정**하는 데까지 맡습니다. {추론}",
+      "refs": [4, 6, 17, 21],
+      "study": ["oa-ad-policies", "pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop systems that support ads-specific content safety and enable the detection and enforcement of unsafe, misleading, deceptive, or policy-violating ads.",
+      "short": "광고 문구·이미지·랜딩이 금지 업종이거나 속이는 내용인지 걸러 내리는 시스템을 만든다.",
+      "why": "정책은 출시 단계에 허용 업종을 생활용품·지역 서비스·여행·디지털 상품·교육으로 좁혔고, 도박·술·담배·위조품·정치·개별 채용 공고·부동산 매물 광고를 금지했습니다.[6] 업종과 무관하게 과장된 결과·가짜 추천·랜딩과 다른 광고·ChatGPT 화면 흉내도 금지입니다.[6]",
+      "actually": {
+        "intro": "광고 한 건에서 보는 것들입니다.",
+        "items": [
+          "**문구·이미지** — 금지·제한 업종인가, 근거 없는 효과(다이어트 약 등)를 내세우나.[6]",
+          "**랜딩 페이지** — 광고와 같은 말을 하나, 검토자에게만 다른 페이지를 보이는 숨김(cloaking)이 있나, 메신저·Instagram 으로 바로 보내나.[6]",
+          "**ChatGPT 흉내** — 광고가 답변처럼 보이게 꾸몄나.[3][6]",
+          "**이미지 생성 중 광고** — 2026-10 새 형식이 생겨 검사할 매체가 늘었습니다.[5]"
+        ]
+      },
+      "how_far": "판정 모델은 ML 팀이, 기준은 정책팀이 만듭니다.[1][6] 개발자는 **광고가 바뀔 때마다(문구 수정·랜딩 변경) 다시 검사가 걸리게** 하고, 결과·근거를 저장해 재검토와 이의 제기에 쓰게 하는 데까지입니다. {추론}",
+      "refs": [1, 3, 5, 6],
+      "study": ["oa-ad-policies", "oa-gpt4-moderation"]
+    },
+    {
+      "section": "task",
+      "quote": "Build protections against spam, fraudulent interactions, manipulation, and other adversarial behaviors that threaten the health of the ads ecosystem.",
+      "short": "가짜 클릭·노출 부풀리기·스팸 같은 조작에서 광고 지표와 돈이 새지 않게 막는다.",
+      "why": "광고주는 ChatGPT 광고의 성과를 전환 API·클릭 귀속·증분 실험으로 잽니다.[5] 숫자가 조작되면 광고주가 낸 돈과 판단이 틀어집니다. {추론} 업계에서는 실제 관심 없이 생긴 클릭·노출을 '무효 트래픽'이라 부르고 청구에서 뺍니다.[18]",
+      "actually": {
+        "intro": "업계가 보통 막는 것들입니다(구글의 공개 정의 기준).[18]",
+        "items": [
+          "**봇·자동 도구 클릭** — 사람이 아닌 클릭.[18]",
+          "**경쟁사 예산 태우기** — 남의 광고를 일부러 눌러 예산을 소진시키기. {추론}",
+          "**실수 중복 클릭** — 두 번 누른 것의 두 번째.[18]",
+          "**전환 부풀리기** — 광고주가 보내는 전환 데이터 자체가 가짜인 경우. {추론}"
+        ]
+      },
+      "how_far": "이미 청구된 뒤 찾은 무효 트래픽은 다음 청구에서 빼 주는 식의 처리가 업계 관례입니다.[18] 개발자는 **실시간으로 거를 것과 나중에 모아 다시 셀 것을 나누고, 다시 센 결과를 광고주 보고서·청구에 일관되게 반영**하는 데까지 맡습니다. {추론}",
+      "refs": [5, 18],
+      "study": ["pfp", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with ML teams to integrate classifiers and model-based signals into production integrity systems, including both lightweight real-time protections and more sophisticated asynchronous detection.",
+      "short": "ML 팀의 분류기 점수를 실시간 가벼운 검사와 나중에 도는 무거운 검사 양쪽에 꽂는다.",
+      "why": "광고 정책은 검토가 대부분 LLM 과 분류기로 자동이라고 밝힙니다.[6] OpenAI 는 자기 안전 시스템에서 작고 빠른 분류기를 먼저 돌리고, 걸린 것만 정책을 읽고 추론하는 모델에 넘기며, 그 모델은 비동기로 돌린다고 공개했습니다.[7]",
+      "actually": {
+        "intro": "OpenAI 가 공개한 방식을 광고에 옮기면 이렇습니다.[7] {추론}",
+        "items": [
+          "**가벼운 실시간 검사** — 학습된 작은 분류기. 빠르고 싸지만 정책이 바뀌면 다시 학습해야 합니다.[7]",
+          "**무거운 비동기 검사** — 정책 문서를 그대로 읽고 판단하는 추론 모델(gpt-oss-safeguard 가 공개판). 정책을 바꿔도 다시 학습할 필요가 없지만 느리고 비쌉니다.[7]",
+          "**비용** — OpenAI 는 일부 출시에서 전체 연산의 최대 16% 를 안전 추론에 썼다고 밝혔습니다.[7]",
+          "**큰 모델로 작은 모델 만들기** — 큰 모델의 판정으로 작은 모델을 학습시켜 대량 처리에 쓰는 방식도 공개했습니다.[8]"
+        ]
+      },
+      "how_far": "모델을 만드는 것은 ML 팀입니다.[1] 개발자는 **점수를 받는 API·시간 초과·모델 버전 기록·점수가 안 올 때의 기본값**을 맡습니다. {추론} 최소선은 '모델이 0.72 를 냈다'를 판정 기록에 모델 이름·버전과 함께 남기는 것 — 나중에 왜 막혔는지 설명하려면 필요합니다. {추론}",
+      "refs": [1, 6, 7, 8],
+      "study": ["oa-safeguard", "oa-gpt4-moderation"]
+    },
+    {
+      "section": "task",
+      "quote": "Build feedback loops, review systems, and integrity metrics that improve detection quality while carefully managing false positives and impact on legitimate advertisers and users.",
+      "short": "사람 검토·신고 결과를 탐지에 되먹이고, 정상 광고주를 잘못 막는 비율을 재고 줄인다.",
+      "why": "정책은 사용자가 광고를 신고할 수 있고, 운영 중 감시에 사용자 피드백·자동 지표·품질 평가를 쓴다고 밝힙니다.[6] 오탐(정상인데 막힘)은 광고주에게 바로 손해입니다 — 구글은 2025년 Gemini 로 잘못된 광고주 정지를 80% 줄였다고 내세웠습니다.[16]",
+      "actually": {
+        "intro": "되먹임 고리의 칸들입니다.",
+        "items": [
+          "**사람 검토 큐** — 점수가 애매한 것만 사람에게, 판정 결과는 다시 학습·규칙 조정 재료로.[6]",
+          "**신고 처리** — 사용자가 '이 광고 문제 있다'고 누른 것을 모아 우선순위를 매김.[6]",
+          "**이의 제기** — 막힌 광고주가 다시 봐 달라고 하면 판정 근거를 꺼내 재검토. {추론}",
+          "**지표** — 잡은 비율(재현율)과 막은 것 중 진짜 나쁜 비율(정밀도). Stripe 는 막기 규칙마다 추정 오탐률을 보여 줍니다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "문턱을 올리면 오탐은 줄고 놓치는 것은 는다 (가상 광고 1,000건, 나쁜 것 50건)",
+          "body": "점수 분포를 가상으로 만들어 문턱별로 셌습니다(직접 돌린 출력). 0.6 에서는 나쁜 광고 94% 를 잡지만 정상 13건을 막고, 0.8 에서는 오탐이 없지만 절반을 놓칩니다. 그래서 중간 구간은 '막기'가 아니라 '사람 검토'로 보냅니다.",
+          "lang": "python",
+          "code": "import random\nrandom.seed(7)\nbad = [min(1, max(0, random.gauss(0.80, 0.12))) for _ in range(50)]\ngood = [min(1, max(0, random.gauss(0.25, 0.15))) for _ in range(950)]\nfor t in (0.5, 0.6, 0.7, 0.8, 0.9):\n    tp = sum(s >= t for s in bad)\n    fp = sum(s >= t for s in good)\n    print(f\"{t:.1f}  | {tp:2d}/50 ({tp/50:.0%}) | {fp:3d}/950 | {tp/(tp+fp):.0%}\")",
+          "output": "문턱 | 잡은 나쁜 광고 | 잘못 막은 정상 광고 | 정밀도\n0.5  | 50/50 (100%) |  43/950 | 54%\n0.6  | 47/50 (94%) |  13/950 | 78%\n0.7  | 42/50 (84%) |   0/950 | 100%\n0.8  | 24/50 (48%) |   0/950 | 100%\n0.9  |  7/50 (14%) |   0/950 | 100%"
+        }
+      ],
+      "how_far": "문턱을 어디에 둘지는 정책·제품이 같이 정합니다. {추론} 개발자는 **그 결정을 숫자로 볼 수 있게** — 문턱별 잡은 수·오탐 수·검토 큐 크기를 계산하고, 표본 일부는 막지 않고 두어 실제 오탐률을 재는 장치까지 만듭니다. Stripe 는 일부 결제의 점수를 일부러 바꿔 오탐률과 재현율을 잰다고 밝힙니다.[15]",
+      "refs": [6, 14, 15, 16],
+      "study": ["stripe-radar", "pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Create tooling and infrastructure that enable operations and policy teams to investigate abuse and make fast, consistent, and explainable decisions.",
+      "short": "운영·정책팀이 의심 광고주를 조사하고 같은 기준으로 빨리 판단하게 돕는 내부 도구를 만든다.",
+      "why": "OpenAI 는 광고 전용 Trust & Safety 운영팀(Monetization T&S Operations)을 따로 꾸리고 있고, 그 공고는 정책·위험·기술 제약을 작업 흐름·확대 경로·판단 구조로 바꾸는 일을 적었습니다.[12] OpenAI 의 위협 대응도 자동 탐지 뒤 사람이 맥락을 보고 관련 사례를 잇는 흐름입니다.[9]",
+      "actually": {
+        "intro": "조사 도구에 들어가는 것들입니다.",
+        "items": [
+          "**한 화면 요약** — 광고주의 계정·결제·광고·신고·과거 조치를 한 줄로. {추론}",
+          "**연결 보기** — 같은 결제 수단·도메인·기기를 쓰는 다른 광고주 묶음. OpenAI 위협 보고서도 관련 사례를 잇는 것을 조사 단계로 둡니다.[9]",
+          "**판단 기록** — 어떤 정책 조항으로 무엇을 했는지 고르게 해 같은 사안에 같은 조치가 나오게. {추론}",
+          "**확대 경로** — 심각도·확신도에 따라 위 단계 검토자에게 넘기기.[6]"
+        ]
+      },
+      "how_far": "조사 절차와 판단 기준은 운영·정책팀이 씁니다.[12] 업계 개론도 정책 만들기·집행과 검토 운영을 따로 장으로 다룹니다.[24] 개발자는 **그 절차를 화면과 데이터로 만들고, 모든 판단이 근거와 함께 남게** 하는 데까지입니다. {추론}",
+      "refs": [6, 9, 12],
+      "study": ["tspa"]
+    },
+    {
+      "section": "task",
+      "quote": "Engineer systems that adapt as adversaries change their tactics and support effective experimentation, monitoring, and incident response.",
+      "short": "공격자가 수법을 바꿔도 빨리 따라가도록 규칙 실험·감시·사고 대응이 쉬운 구조를 만든다.",
+      "why": "같은 회사의 사기 대응 공고는 '자원이 많고 끈질긴 상대보다 몇 걸음 앞서기'를 일로 적었습니다.[11] 광고 정책은 심각한 사안은 조사하는 동안 광고를 멈출 수 있다고 밝힙니다.[6] 정책 문서가 2026 년 한 해에 v1.8 까지 고쳐진 것도 기준이 계속 바뀐다는 뜻입니다.[6]",
+      "actually": {
+        "intro": "수법이 바뀔 때 필요한 장치입니다.",
+        "items": [
+          "**규칙 시험** — 새 규칙을 과거 데이터에 돌려 무엇이 걸렸을지 미리 본다. Stripe 는 지난 6개월 결제로 시험하게 합니다.[14]",
+          "**그림자 → 일부 → 전체** — 새 규칙을 기록만 하다가 일부에만, 그다음 전체에 건다.[14]",
+          "**감시** — 거절률·검토 큐·신고 수가 갑자기 뛰면 알림. {추론}",
+          "**사고 대응** — 사기 광고가 퍼졌을 때 광고주 단위로 한 번에 멈추기와 사후 검토.[6][23]"
+        ]
+      },
+      "how_far": "개발자는 **규칙 하나를 몇 분 안에 안전하게 걸고 되돌릴 수 있게** 하고, 사고 때 당직으로 원인을 찾는 데까지 맡습니다. {추론} 같은 Integrity 쪽 공고도 진행 중인 사고 대응과 근본 문제를 푸는 도구 만들기를 같이 적었습니다.[10]",
+      "refs": [6, 10, 11, 14, 23],
+      "study": ["stripe-radar", "sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with Ads Engineering to integrate integrity protections throughout the ads platform without compromising reliability, latency, or product quality.",
+      "short": "광고 엔지니어링팀의 광고 관리·노출 시스템 곳곳에 보호 장치를 넣되 느려지지 않게 한다.",
+      "why": "광고 쪽은 광고주가 캠페인을 만들고 재는 Ads Manager, 전환 API·픽셀, 대행사·애드테크 연동을 새로 짓고 있습니다.[13] 보호 장치는 이 길목마다 들어가야 하고, 공고는 그것을 처음부터 넣는다고 적었습니다.[1]",
+      "actually": {
+        "intro": "광고 플랫폼에서 보호 장치가 붙는 자리입니다.",
+        "items": [
+          "**광고 만들기 화면** — 광고주가 제출할 때 검사 결과·거절 이유를 보여 주기.[13] {추론}",
+          "**광고 API·대행사 연동** — 화면을 거치지 않고 대량으로 들어오는 광고에도 같은 검사.[13] {추론}",
+          "**노출 서버** — 광고 고르기 직전의 대화 적합성 검사.[6]",
+          "**전환 데이터 받기** — 광고주가 보내는 전환 기록의 이상 탐지.[5] {추론}"
+        ]
+      },
+      "how_far": "광고 기능 자체는 Ads 팀 몫입니다.[13] 이 자리는 **검사가 느리거나 죽어도 광고 플랫폼이 멈추지 않게(시간 초과·기본값·대체 경로)** 연결 지점을 설계합니다. {추론}",
+      "refs": [1, 5, 6, 13],
+      "study": ["ddia-ko", "sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Help define the technical strategy and architecture for Ads Integrity as both the product and underlying threat landscape evolve.",
+      "short": "광고 제품과 위협이 둘 다 바뀌는 와중에 광고 무결성의 기술 방향과 구조를 같이 정한다.",
+      "why": "광고는 2026 년에만 시험 시작 → 여러 나라로 확대 → 이미지 생성 중 광고·측정 연동으로 바뀌었습니다.[4][5] 공고는 이 영역을 새롭고 처음부터 정의하는 일이라고 적었습니다.[1]",
+      "actually": {
+        "intro": "구조로 정할 거리입니다.",
+        "items": [
+          "**무엇을 공용으로** — ChatGPT 전체 사기 대응(Integrity Foundations·Scaled Abuse)과 광고 전용 부분을 어디서 나눌까.[10][11] {추론}",
+          "**나라별 차이** — 의료·금융·법률 광고는 미국에서만 조건부 허용이라 나라마다 규칙이 갈립니다.[6]",
+          "**새 형식** — 이미지 생성 중 광고처럼 매체가 늘 때 검사 단계를 어떻게 넓힐까.[5]",
+          "**위협 모델** — 누가, 무엇을 노리고, 어디를 뚫을 수 있나를 먼저 적는 습관.[19][20]"
+        ]
+      },
+      "how_far": "이 줄은 경력자 몫입니다. 설계 문서를 쓰고 다른 팀과 맞추는 것까지 기대합니다. {추론} 최소선은 '지금 구조가 1년 뒤 나라·형식이 세 배가 돼도 버티나'를 말로 설명하는 것입니다. {추론}",
+      "refs": [1, 4, 5, 6, 10, 11, 19],
+      "study": ["owasp-tm", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have significant experience building and operating large-scale backend or distributed systems.",
+      "short": "큰 백엔드·분산 시스템을 만들고 직접 운영(장애 대응 포함)해 본 경력이 핵심이다.",
+      "why": "공고는 이 자리가 ML 전문 자리가 아니며 주된 일은 튼튼한 백엔드·분산 시스템 설계와 운영이라고 못박았습니다.[1] 같은 Integrity 쪽 공고들도 최소 3~5년 백엔드·데이터 시스템 경력을 적었습니다.[10][11]",
+      "actually": {
+        "intro": "이 자리에서 '큰 시스템 운영'이 뜻하는 것입니다.",
+        "items": [
+          "**이벤트 흐름** — 클릭·노출·가입 기록을 Kafka 같은 로그로 흘려 여러 판정기가 읽게 하기.[10] {추론}",
+          "**상태 저장** — 광고주별 확인 상태·조치 이력을 Postgres 에, 빠른 카운터는 메모리 저장소에. {추론}",
+          "**정확히 한 번 반영** — 같은 클릭이 두 번 들어와도 청구에 한 번만. 멱등성(같은 요청을 여러 번 해도 결과가 같음)이 필요합니다.[22]",
+          "**운영** — 당직·장애 검토·용량 계획.[23]"
+        ]
+      },
+      "how_far": "연차는 적혀 있지 않지만 급여 범위와 '상당한 경험'이라는 표현으로 보아 경력자 자리입니다.[1][2] {추론} 면접에서는 직접 운영한 시스템의 규모·장애·고친 것을 구체 숫자로 말할 수 있어야 합니다. {추론}",
+      "refs": [1, 2, 10, 11, 22, 23],
+      "study": ["ddia-ko", "sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have worked on integrity, trust and safety, anti-abuse, fraud, risk, security, business verification, or another domain where systems must operate against sophisticated or evolving adversaries.",
+      "short": "사기·악용·보안처럼 상대가 머리를 쓰며 피해 가는 분야에서 일해 본 경험을 원한다.",
+      "why": "공고 소개 글은 이 자리가 무결성·T&S·악용 방지·사기·위험·보안처럼 적대적인 분야에서 큰 시스템을 만들어 본 사람에게 특히 맞는다고 적었습니다.[1] 상대가 있는 문제는 한 번 막아도 수법이 바뀝니다.[11]",
+      "actually": {
+        "intro": "한국에서 같은 성격의 경력은 이런 곳입니다. {추론}",
+        "items": [
+          "**결제·간편송금 이상 거래 탐지(FDS)**",
+          "**광고 플랫폼의 무효 클릭·어뷰징 대응**",
+          "**쇼핑몰·중고거래 사기 판매자 차단**",
+          "**게임 매크로·작업장 탐지**, 계정 도용 대응",
+          "**사업자 인증·본인 확인(KYC)** 흐름 개발"
+        ]
+      },
+      "how_far": "광고 분야가 아니어도 됩니다 — 광고 경험은 우대 줄에 따로 '필수 아님'으로 적혔습니다.[1] 중요한 것은 **상대가 내 규칙을 알아채고 피해 갔던 경험과 그때 무엇을 바꿨는지** 말할 수 있는 것입니다. {추론}",
+      "refs": [1, 11],
+      "study": ["pfp", "tspa"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have built detection, decisioning, enforcement, verification, investigation, or risk infrastructure in production.",
+      "short": "탐지·판정·조치·확인·조사 중 하나라도 실제 서비스에서 돌아가는 장치를 만들어 봤어야 한다.",
+      "why": "광고 정책이 밝힌 흐름이 탐지(자동 검토) → 판정(허용·검토·거절) → 조치(제한·삭제·정지) → 조사(사람 검토·재검토)입니다.[6] OpenAI 위협 대응도 탐지·조사·차단·공개 네 단계로 설명합니다.[9]",
+      "actually": {
+        "intro": "'실제 서비스에서'가 뜻하는 것입니다. {추론}",
+        "items": [
+          "**탐지** — 실제 트래픽에 규칙·모델을 돌리고 결과를 재 봤다.",
+          "**판정** — 허용·검토·거절을 낸 엔진을 만들고 오탐 불만을 받아 봤다.",
+          "**조치** — 계정 정지·기능 제한을 거는 코드를 만들고 잘못 걸린 것을 되돌려 봤다.",
+          "**조사** — 운영팀이 쓰는 검토 화면이나 사례 연결 도구를 만들었다."
+        ]
+      },
+      "how_far": "여섯 가지를 다 할 필요는 없습니다(공고가 '또는'으로 나열).[1] 한두 칸을 깊이, 나머지 칸과 어떻게 이어지는지를 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 6, 9],
+      "study": ["stripe-radar", "pfp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understand how rules, heuristics, risk signals, ML-based signals, and human review can work together within a dependable production system.",
+      "short": "규칙·경험칙·위험 신호·모델 점수·사람 검토를 한 시스템에서 어떻게 엮는지 안다.",
+      "why": "공고 소개 글은 신호·규칙·모델·사람 검토가 어떻게 하나의 보호 장치가 되는지를 이 자리가 정한다고 적었습니다.[1] 정책도 자동 검토 + 사람 감독 + 심각도·확신도에 따른 확대라는 섞인 구조를 밝힙니다.[6]",
+      "actually": {
+        "intro": "넷은 맡는 일이 다릅니다.",
+        "items": [
+          "**규칙** — 분명한 금지(도박 업종, 메신저 랜딩)는 규칙이 빠르고 설명이 쉽습니다.[6]",
+          "**모델 점수** — 애매한 것(과장인가, 속이는가)은 분류기가 낫습니다.[6][7]",
+          "**사람 검토** — 점수가 중간이거나 심각한 사안. 숙련된 사람은 여전히 모델보다 낫다고 OpenAI 가 밝혔습니다.[8]",
+          "**순서** — Stripe 는 허용 규칙이 다른 모든 판정을 이기므로 아껴 쓰라고 권합니다.[14]"
+        ]
+      },
+      "how_far": "판정 엔진 예시(업무 '위험 신호 파이프라인' 줄)처럼 **규칙 먼저 → 점수 → 중간은 사람**을 직접 짜 보고, 사람 판정이 다시 규칙·모델을 고치는 고리를 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 6, 7, 8, 14],
+      "study": ["stripe-radar", "oa-gpt4-moderation"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable building ML-adjacent infrastructure and partnering closely with ML teams without needing to be an ML domain expert.",
+      "short": "모델을 직접 만들진 않아도, 모델 점수를 받아 쓰는 장치를 만들고 ML 팀과 말이 통해야 한다.",
+      "why": "공고는 ML 전문가 자리가 아니지만 광고 무결성 ML 을 알면 환영이라고, 주된 일은 ML 신호를 받아 운영에 쓰는 시스템이라고 적었습니다.[1]",
+      "actually": {
+        "intro": "'ML 곁의 장치'는 이런 것입니다. {추론}",
+        "items": [
+          "**학습 데이터 모으기** — 사람 검토 결과를 라벨로 쌓아 ML 팀에 넘기기.",
+          "**특징값 제공** — 계정 나이·클릭 속도 같은 값을 학습 때와 서비스 때 똑같이 계산해 주기.",
+          "**모델 서빙 연결** — 점수 API 호출·시간 초과·버전 관리.",
+          "**평가** — 새 모델을 그림자 모드로 돌려 옛 모델과 비교하기."
+        ]
+      },
+      "how_far": "정밀도·재현율·문턱의 뜻을 알고, 학습 때와 서비스 때 값이 어긋나면 왜 문제인지를 설명할 정도면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["oa-safeguard", "pfp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have built low-latency, high-throughput services or data pipelines with demanding reliability, correctness, privacy, and security requirements.",
+      "short": "빠르고 많이 처리하면서도 정확·안정·개인정보·보안 요구가 까다로운 서비스나 파이프라인 경험.",
+      "why": "광고 원칙은 대화 내용을 광고주에게 넘기지 않고, 광고주는 노출·클릭 같은 집계만 본다고 약속합니다.[3][4] 무결성 시스템은 대화를 읽는 판정을 하면서도 이 약속을 지켜야 합니다. {추론}",
+      "actually": {
+        "intro": "이 자리에서 네 요구가 뜻하는 것입니다.",
+        "items": [
+          "**지연** — 노출 직전 검사가 답변을 늦추지 않게.[6] {추론}",
+          "**정확** — 무효 클릭을 빼고 청구에 한 번만 반영.[18]",
+          "**개인정보** — 판정에 쓴 대화 내용이 광고주 보고서·조사 도구 밖으로 새지 않게.[4]",
+          "**보안** — 검사 규칙과 문턱이 바깥에 알려지지 않게(알려지면 피해 간다). {추론}"
+        ]
+      },
+      "how_far": "모든 칸의 전문가일 필요는 없지만, 지난 일에서 **이 넷이 부딪쳤을 때 무엇을 골랐는지** 예를 들어 설명할 수 있어야 합니다. {추론}",
+      "refs": [3, 4, 6, 18],
+      "study": ["ddia-ko", "sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can reason about false positives, adversarial behavior, explainability, auditability, and the operational impact of automated enforcement.",
+      "short": "자동 조치가 정상 광고주를 잘못 막거나 설명 못 하는 일을 미리 따져 볼 수 있어야 한다.",
+      "why": "정책은 조치를 단계별로 두고 심각하거나 반복된 위반에만 계정 정지를 건다고 적었습니다.[6] 구글이 Gemini 로 잘못된 정지를 줄인 것을 성과로 내세운 것처럼, 오탐은 광고 사업에서 크게 다뤄집니다.[16]",
+      "actually": {
+        "intro": "따져 볼 거리입니다.",
+        "items": [
+          "**오탐** — 문턱을 낮추면 잡는 것도 늘지만 정상도 막힌다(업무 '되먹임' 줄의 예시).",
+          "**적대 행동** — 거절 이유를 너무 자세히 알려 주면 공격자가 그만큼만 피해 간다. {추론}",
+          "**설명 가능성** — 막힌 광고주에게 어느 정책 조항인지는 말해 줘야 한다.[6] {추론}",
+          "**감사 가능성** — 누가·언제·어떤 근거·어떤 모델 버전으로 막았는지 나중에 다시 볼 수 있게. {추론}",
+          "**운영 부담** — 규칙이 너무 넓으면 검토 큐가 넘친다. Stripe 도 같은 경고를 합니다.[14]"
+        ]
+      },
+      "how_far": "면접에서 '이 규칙을 걸면 무엇이 일어나나'를 숫자(잡는 수·오탐 수·검토 인력)로 따져 말할 수 있으면 됩니다. {추론}",
+      "refs": [6, 14, 16],
+      "study": ["stripe-radar", "pfp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Think holistically about threat models, system architecture, data quality, observability, user impact, and ecosystem health.",
+      "short": "위협 모델·구조·데이터 품질·관측·사용자 영향·생태계 건강을 한 그림으로 본다.",
+      "why": "광고 원칙의 마지막은 장기 가치 — 사용 시간을 늘리려고 최적화하지 않는다입니다.[3] 무결성 시스템은 광고주(돈), 사용자(신뢰), 회사(원칙) 사이의 균형을 지키는 장치입니다. {추론}",
+      "actually": {
+        "intro": "각 낱말이 이 자리에서 뜻하는 것입니다.",
+        "items": [
+          "**위협 모델** — 무엇을 지키나, 무엇이 잘못될 수 있나, 무엇을 할까, 충분했나의 네 질문.[19]",
+          "**데이터 품질** — 신고가 몰려 들어오는 것 자체가 공격일 수도. {추론}",
+          "**관측** — 판정 엔진의 지연·거절률·검토 큐 길이를 늘 보이게.[23]",
+          "**생태계 건강** — 사용자가 광고를 신뢰하는가. OpenAI 는 초기 시험에서 신뢰 지표에 영향이 없었다고 밝혔습니다.[4]"
+        ]
+      },
+      "how_far": "OWASP 의 네 질문으로 광고주 가입 흐름 하나의 위협 모델을 한 쪽에 써 볼 수 있으면 충분한 출발점입니다. {추론}",
+      "refs": [3, 4, 19, 23],
+      "study": ["owasp-tm", "shostack"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can define technical direction in an ambiguous 0→1 environment and independently drive complex work across teams.",
+      "short": "정해진 것 없는 새 영역에서 스스로 방향을 잡고 여러 팀에 걸친 일을 끌고 간다.",
+      "why": "공고는 광고 무결성을 새롭고 여러 팀이 얽힌 영역이라 했고, 이 자리에 무엇을 어떻게 만들지에 대한 큰 결정권이 있다고 적었습니다.[1] 광고 쪽 다른 공고들도 같은 '0→1' 표현을 씁니다.[13]",
+      "actually": {
+        "intro": "실제 모습입니다. {추론}",
+        "items": [
+          "명세 없이 정책 문서와 사고 사례만 보고 첫 설계를 쓴다.",
+          "설계를 Ads·정책·ML·운영팀과 맞추고 누가 무엇을 맡을지 정한다.",
+          "첫판을 빨리 내고, 실제 공격을 보며 고친다."
+        ]
+      },
+      "how_far": "스스로 시작해 끝낸 일 하나를 '문제 정의 → 선택지 → 고른 이유 → 결과' 순서로 말할 수 있어야 합니다. {추론}",
+      "refs": [1, 13],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communicate clearly and work effectively across engineering, product, policy, safety, security, operations, and machine-learning teams.",
+      "short": "개발·제품·정책·안전·보안·운영·ML 팀과 말이 통하게 일한다.",
+      "why": "공고는 이 팀이 Ads·제품·안전·정책·ML·개인정보·보안·운영팀과 함께 일한다고 적었습니다.[1] 광고 T&S 운영팀 공고도 정책·위험·법무 제약을 작업 흐름으로 바꾸는 일을 적었습니다.[12]",
+      "actually": {
+        "intro": "팀마다 다른 말을 씁니다. {추론}",
+        "items": [
+          "**정책팀** — 조항의 뜻과 예외. 개발자는 '이 조항을 이렇게 판정하면 이런 오탐이 난다'를 보여 준다.",
+          "**운영팀** — 검토 큐 크기·처리 시간. 개발자는 도구로 시간을 줄인다.",
+          "**ML 팀** — 라벨·평가 지표.",
+          "**보안·개인정보** — 어떤 데이터를 어디까지 쓸 수 있나."
+        ]
+      },
+      "how_far": "기술 결정을 비개발자에게 숫자와 예로 설명해 본 경험이면 됩니다. {추론}",
+      "refs": [1, 12],
+      "study": ["tspa"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are excited to build the integrity foundation for a new product area rather than inherit a mature system.",
+      "short": "다 만들어진 시스템을 물려받기보다 새 제품의 무결성 기반을 처음부터 쌓고 싶은 사람.",
+      "why": "광고는 2026 년에 처음 시작했고 정책 문서도 그해에만 여덟 번 고쳐졌습니다.[4][6] 공고는 무결성이 새 광고 생태계에서 어떻게 작동할지를 처음부터 정의할 기회라고 적었습니다.[1]",
+      "actually": {
+        "intro": "새 영역의 좋은 점과 힘든 점입니다. {추론}",
+        "items": [
+          "**좋은 점** — 구조를 처음부터 고르고, 옛 시스템의 빚이 없다.",
+          "**힘든 점** — 기준(정책)이 몇 달마다 바뀌어 만든 것을 자주 고친다.[6]",
+          "**힘든 점** — 데이터가 적어 처음엔 규칙과 사람 검토에 더 기댄다."
+        ]
+      },
+      "how_far": "판단 기준은 없습니다. 지원 동기에서 '왜 성숙한 시스템이 아니라 새 영역인가'를 자기 경험으로 말할 수 있으면 됩니다. {추론}",
+      "refs": [1, 4, 6],
+      "study": ["oa-testing-ads"]
+    },
+    {
+      "section": "preference",
+      "quote": "Have experience with ads, ads integrity, advertiser systems, or ads fraud. This is a plus, but not a requirement.",
+      "short": "광고·광고주 시스템·광고 사기 경험은 있으면 좋지만 필수는 아니다.",
+      "why": "공고가 직접 '필수 아님'이라고 적었습니다.[1] 광고 업계의 무결성 일은 규모가 큽니다 — 구글은 2025년 광고 83억 건 이상을 막거나 내렸고 광고주 계정 2,490만 개를 정지했으며, 그중 사기 관련이 광고 6억 200만 건·계정 400만 개였다고 밝혔습니다.[16]",
+      "actually": {
+        "intro": "광고 경험이 있으면 바로 쓰이는 지식입니다.",
+        "items": [
+          "**광고주 확인** 흐름과 기한·정지 처리.[17]",
+          "**무효 트래픽** 정의와 청구 반영.[18]",
+          "**금지·제한 업종** 운영(업종별 면허 확인).[6]",
+          "**광고 측정** — 전환 API·클릭 귀속·증분 실험.[5]"
+        ]
+      },
+      "how_far": "광고 경험이 없으면 OpenAI 광고 정책 전문과 구글의 광고 안전 보고서를 읽고, 이 영역의 숫자와 낱말(광고주 확인·무효 트래픽·클로킹)을 말할 수 있게 준비하면 됩니다. {추론}",
+      "refs": [1, 5, 6, 16, 17, 18],
+      "study": ["google-ads-safety", "oa-ad-policies"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "결제 FDS·광고 어뷰징·사기 판매자 차단처럼 '상대가 있는' 시스템을 운영해 본 백엔드 개발자[1]",
+      "규칙 엔진·검토 큐·계정 조치를 실제로 만들고 오탐 불만을 받아 본 사람[1][6]",
+      "ML 팀과 점수·라벨·문턱으로 이야기해 본 사람[1]",
+      "정책이 몇 달마다 바뀌는 새 영역을 즐기는 사람[1][6]"
+    ],
+    "hard": [
+      "근무지는 샌프란시스코, 채용 게시판의 근무 형태는 Hybrid 다 — 수집된 표기 'San Francisco (Remote)' 와 다르니 지원 때 확인한다. 이주 지원은 있다[1][2]",
+      "연차는 적혀 있지 않지만 '상당한 경험'과 급여 범위로 보아 경력자 자리다[1][2] {추론}",
+      "ML 모델을 직접 만들고 싶은 사람에게는 맞지 않는다 — 공고가 ML 전문 자리가 아니라고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {"q": "새 광고주가 가입 이틀 만에 하루 예산 $9,000 을 걸었습니다. 어떻게 처리하나요?", "a": "업무 '가입·사업자 확인' 줄과 판정 예시 — 막지 않고 검토로 보내고 확인 상태를 본다.[6][17]"},
+    {"q": "새 분류기를 넣으니 거절률이 두 배가 됐습니다. 출시하나요?", "a": "업무 '되먹임·오탐' 줄 — 그림자 모드로 표본을 사람이 판정해 정밀도부터 잰다.[14][15]"},
+    {"q": "노출 직전 검사 서비스가 느려졌습니다. 광고를 내보내나요, 막나요?", "a": "업무 '실시간 판정' 줄 — 기본값은 정책상 평가 못 한 것은 나가지 않는다는 쪽.[6] 답변 지연과의 균형을 같이 말한다."},
+    {"q": "같은 사기 광고주가 이름만 바꿔 계속 돌아옵니다.", "a": "업무 '조사 도구' 줄 — 결제 수단·도메인·기기로 계정을 잇는다.[9][21]"},
+    {"q": "막힌 광고주가 이유를 묻습니다. 무엇까지 알려 주나요?", "a": "자격 '오탐·설명·감사' 줄 — 정책 조항은 알려 주되 문턱·규칙 세부는 숨긴다.[6]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Software Engineer, Ads Integrity", "url": "https://jobs.ashbyhq.com/openai/596e543a-0ab9-471e-a1ff-40fd55c74fce", "kind": "posting", "date": "2026-09", "note": "팀 소개·역할·업무·이런 사람·ML 전문 자리 아님·이주 지원"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-11", "note": "기본급 $293K~$385K·주식 제공·근무 형태 Hybrid·부서 Applied AI Engineering·게시일 2026-09-14"},
+    {"n": 3, "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT", "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/", "kind": "company", "date": "2026-01-16", "note": "광고 원칙 — 답변 독립·대화 비공개·선택권·장기 가치, 18세 미만·민감 주제 제외"},
+    {"n": 4, "title": "OpenAI · Testing ads in ChatGPT", "url": "https://openai.com/index/testing-ads-in-chatgpt/", "kind": "company", "date": "2026-02-09 (2026-08-11 갱신)", "note": "미국 시험 시작, 한국·일본·영국·멕시코·브라질 확대, 광고주는 집계만 봄, 사기·오해 광고 대비"},
+    {"n": 5, "title": "OpenAI · Advertising designed for how people use AI (새 광고 형식과 측정)", "url": "https://openai.com/index/new-chatgpt-ads-format-and-measurement/", "kind": "company", "date": "2026-10-05", "note": "이미지 생성 중 광고, 전환 API·귀속·증분 실험 연동, 노출 자리 안전장치·자동+사람 검토"},
+    {"n": 6, "title": "OpenAI · Ad Policies", "url": "https://openai.com/policies/ad-policies/", "kind": "company", "date": "2026-12-09 (v1.8)", "note": "노출 자리·허용/금지/제한 업종·기본 기준·광고주 정책·Ad Integrity(세 겹 검토·감시·조치·사고 대응·신고)·변경 이력"},
+    {"n": 7, "title": "OpenAI · Introducing gpt-oss-safeguard", "url": "https://openai.com/index/introducing-gpt-oss-safeguard/", "kind": "company", "date": "2025-10-29", "note": "정책을 읽는 추론 분류기, 작은 분류기 → 추론 모델 순서, 비동기, 연산 최대 16%"},
+    {"n": 8, "title": "OpenAI · Using GPT-4 for content moderation", "url": "https://openai.com/index/using-gpt-4-for-content-moderation/", "kind": "company", "date": "2023-08-15", "note": "정책 반복을 몇 시간으로, 큰 모델 판정으로 작은 모델 학습, 숙련 검토자가 여전히 우위"},
+    {"n": 9, "title": "OpenAI · Disrupting malicious uses of AI", "url": "https://openai.com/index/disrupting-malicious-uses-of-ai/", "kind": "company", "date": "2026", "note": "탐지·조사·차단·공개 네 단계, 자동 탐지 뒤 사람이 사례를 잇는 흐름"},
+    {"n": 10, "title": "OpenAI 채용 · Software Engineer, Integrity Foundations", "url": "https://jobs.ashbyhq.com/openai/991948b7-0305-4125-bb9a-625f5bc24189", "kind": "posting", "date": "2024-06", "note": "같은 부서의 무결성 공고 — 금융 사기·봇 탐지, 3년+, 기술(Terraform·Kubernetes·Azure·Python·Postgres·Kafka), 기본급 $266K~$445K"},
+    {"n": 11, "title": "OpenAI 채용 · Software Engineer, Scaled Abuse", "url": "https://jobs.ashbyhq.com/openai/3c67f712-697d-48d8-b05c-01be896e61da", "kind": "posting", "date": "2026-06", "note": "같은 부서의 사기 대응 공고 — 실시간 탐지·조사·조치, 5년+ 백엔드·2년+ 사기 분석, 기본급 $266K~$445K"},
+    {"n": 12, "title": "OpenAI 채용 · Trust & Safety Ads Operations Analyst, Programs", "url": "https://jobs.ashbyhq.com/openai/c9e9e3a5-fb93-4162-b876-6266016819c0", "kind": "posting", "date": "2026-08", "note": "광고 T&S 운영팀(Monetization T&S Operations) 신설, 정책·위험을 작업 흐름·확대 경로로"},
+    {"n": 13, "title": "OpenAI 채용 · Software Engineer, Ads Manager", "url": "https://jobs.ashbyhq.com/openai/5a4eed17-29d5-41cb-856e-09bfdaffe017", "kind": "posting", "date": "2026-05", "note": "광고주 화면·광고 API·전환 API·픽셀·대행사 연동, 0→1, 기본급 $347K~$445K"},
+    {"n": 14, "title": "Stripe Docs · Radar rules", "url": "https://docs.stripe.com/radar/rules", "kind": "reference", "note": "다른 곳의 공개 문서 — 막기/검토/허용 규칙, 평가 순서, 0% 그림자 적용, 6개월 시험, 추정 오탐률"},
+    {"n": 15, "title": "Stripe Docs · Risk evaluation", "url": "https://docs.stripe.com/radar/risk-evaluation", "kind": "reference", "note": "위험 점수 0~99, 65·75 문턱, 일부 점수를 바꿔 오탐률·재현율 측정"},
+    {"n": 16, "title": "Google · 2025 Ads Safety Report", "url": "https://blog.google/products/ads-commerce/2025-ads-safety-report/", "kind": "reference", "date": "2026-04", "note": "다른 회사의 공개 보고서 — 광고 83억+ 차단·삭제, 광고주 계정 2,490만 정지, 사기 관련 6억 200만·400만, 99%+ 노출 전 차단, 잘못된 정지 80% 감소"},
+    {"n": 17, "title": "Google Ads Help · About advertiser verification", "url": "https://support.google.com/adspolicy/answer/9703665", "kind": "reference", "note": "광고주 확인 — 신원·사업 운영 확인, 검토 영업일 5일(드물게 30일), 기한 넘기면 계정 일시 중지"},
+    {"n": 18, "title": "Google Ads Help · Invalid clicks: Definition", "url": "https://support.google.com/google-ads/answer/42995", "kind": "reference", "note": "무효 클릭 — 봇·자동 도구·실수 중복 클릭, 보고서·청구에서 제외, 청구 뒤 발견 시 크레딧"},
+    {"n": 19, "title": "OWASP · Threat Modeling Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "kind": "reference", "note": "위협 모델의 네 질문, STRIDE, 대응 네 가지"},
+    {"n": 20, "title": "Threat Modeling: Designing for Security", "url": "https://www.wiley.com/en-us/threat-modeling-designing-for-security-p-9781118809990", "kind": "reference", "date": "2014", "note": "Adam Shostack, Wiley"},
+    {"n": 21, "title": "Practical Fraud Prevention", "url": "https://www.oreilly.com/library/view/practical-fraud-prevention/9781492093312/", "kind": "reference", "date": "2022", "note": "Gilit Saporta·Shoshana Maraney, O'Reilly — 계정 개설 사기·마켓플레이스 공격·이상 탐지"},
+    {"n": 22, "title": "데이터 중심 애플리케이션 설계", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "kind": "reference", "date": "2018", "note": "마틴 클레프만, 위키북스 — 스트림 처리·정확히 한 번·멱등성"},
+    {"n": 23, "title": "Google · Site Reliability Engineering (SRE 책, 무료 공개판)", "url": "https://sre.google/sre-book/table-of-contents/", "kind": "reference", "date": "2016", "note": "다른 곳의 공개 문서 — 모니터링·당직·사고 대응·사후 검토"},
+    {"n": 24, "title": "Trust & Safety Professional Association · Trust & Safety Fundamentals", "url": "https://www.tspa.org/curriculum/ts-fundamentals/", "kind": "reference", "note": "T&S 개론 7장 — 정책 만들기와 집행·운영·투명성 보고·자동화 시스템과 AI"},
+    {"n": 25, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "캘리포니아 급여 범위 공개 의무"},
+    {"n": 26, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+    {"n": 27, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+    {"n": 28, "title": "OpenAI 채용 · Software Engineer, Shop/Feed Ads", "url": "https://jobs.ashbyhq.com/openai/4d7145cf-ef4e-4a39-b1ef-b58e4e5c06d2", "kind": "posting", "date": "2026-10", "note": "같은 부서의 광고 개발 공고 — 급여 비교"}
+  ],
+  "caveat": "Ads Integrity 팀 내부 설계(판정 엔진 구조·문턱·지연 목표·데이터 저장 방식)는 공개되지 않았습니다. 회사 근거는 이 공고, OpenAI 의 광고 원칙·광고 시험·새 광고 형식 글과 **광고 정책(Ad Integrity 절)**, 안전 분류기 글 두 편, 같은 부서·광고 쪽의 다른 공고(급여는 채용 게시판 API)입니다. 규칙 엔진·오탐 측정·광고주 확인·무효 클릭의 '보통 이런 것'은 Stripe·Google 의 공개 문서로 보였고 그 사실을 문장마다 밝혔습니다. 이 팀의 발표 영상은 찾지 못했습니다(OpenAI Forum 의 사기 대응 대담은 로그인이 필요해 쓰지 않았습니다). 코드 예시의 숫자·규칙은 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-11 기준.",
+  "resources": [
+    {"id": "oa-ad-policies", "title": "OpenAI Ad Policies", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/policies/ad-policies/", "why": "업무 전체의 기준 — 금지·제한 업종, 광고주 정책, 세 겹 검토와 조치 사다리가 여기 다 있다. 지원 전에 끝까지 읽는다."},
+    {"id": "oa-testing-ads", "title": "Testing ads in ChatGPT", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/testing-ads-in-chatgpt/", "why": "광고가 어디에 누구에게 붙는지, 광고주가 무엇을 못 보는지 — 무결성 시스템이 지켜야 할 약속."},
+    {"id": "oa-safeguard", "title": "Introducing gpt-oss-safeguard", "by": "OpenAI · 2025", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openai.com/index/introducing-gpt-oss-safeguard/", "why": "업무 'ML 신호 연결' 줄 — 빠른 분류기와 느린 추론 모델을 어떻게 나눠 쓰는지 회사가 직접 밝힌 글. 공개 모델로 직접 돌려 볼 수도 있다."},
+    {"id": "oa-gpt4-moderation", "title": "Using GPT-4 for content moderation", "by": "OpenAI · 2023", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/using-gpt-4-for-content-moderation/", "why": "정책 → 라벨 → 모델 판정 → 불일치 검토의 고리 — 사람 검토 결과를 되먹이는 구조의 기본형."},
+    {"id": "stripe-radar", "title": "Stripe Radar 문서 (Rules · Risk evaluation)", "by": "Stripe", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.stripe.com/radar/rules", "why": "업무 '규칙·판정 엔진'과 '오탐 관리' 줄 — 공개된 실제 판정 엔진의 문법·평가 순서·그림자 적용·오탐률 측정을 그대로 볼 수 있다."},
+    {"id": "google-ads-safety", "title": "Google 2025 Ads Safety Report", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://blog.google/products/ads-commerce/2025-ads-safety-report/", "why": "우대 '광고 경험' 줄 — 광고 무결성의 규모와 낱말(광고주 확인·사기 광고·잘못된 정지)을 숫자로 익힌다."},
+    {"id": "owasp-tm", "title": "OWASP Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "자격 '위협 모델' 줄 — 네 질문으로 광고주 가입 흐름의 위협을 한 쪽에 정리하는 법."},
+    {"id": "shostack", "title": "Threat Modeling: Designing for Security", "by": "Adam Shostack · Wiley · 2014", "kind": "book", "lang": "en", "level": "심화", "url": "https://www.wiley.com/en-us/threat-modeling-designing-for-security-p-9781118809990", "why": "위협 모델을 설계 습관으로 — 업무 '기술 방향' 줄에서 구조를 정할 때 쓰는 틀."},
+    {"id": "pfp", "title": "Practical Fraud Prevention", "by": "Gilit Saporta·Shoshana Maraney · O'Reilly · 2022", "kind": "book", "lang": "en", "level": "실무", "url": "https://www.oreilly.com/library/view/practical-fraud-prevention/9781492093312/", "why": "자격 '적대적 분야 경험' 줄을 책으로 채운다 — 계정 개설 사기·마켓플레이스 공격·사기 분석의 실제."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "자격 '큰 분산 시스템'과 '빠르고 정확한 파이프라인' 줄 — 스트림 처리·정확히 한 번·멱등성을 말로 설명하게 해 준다."},
+    {"id": "sre-book", "title": "Site Reliability Engineering (무료 공개판)", "by": "Google · O'Reilly · 2016", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "업무 '감시·사고 대응' 줄 — 판정 엔진을 운영할 때의 모니터링·당직·사후 검토."},
+    {"id": "tspa", "title": "Trust & Safety Fundamentals", "by": "Trust & Safety Professional Association", "kind": "course", "lang": "en", "level": "입문", "url": "https://www.tspa.org/curriculum/ts-fundamentals/", "why": "정책·운영팀이 쓰는 말 — 정책 만들기와 집행, 검토 운영, 자동화와 AI 장을 읽으면 업무 '조사 도구' 줄의 상대가 보인다."}
+  ],
+  "study_path": [
+    {"title": "광고 무결성 읽기", "time": "1주", "goal": "ChatGPT 광고가 어디에 누구에게 붙고, 무엇이 금지이고, 어떤 순서로 검토되는지 설명할 수 있다.", "resources": ["oa-ad-policies", "oa-testing-ads", "google-ads-safety"], "task": "정책 문서를 읽고 '광고주 → 소재·랜딩 → 노출 자리 → 운영 중 감시' 네 칸마다 입력·판정·조치를 표 하나로 정리한다."},
+    {"title": "판정 엔진 만들기", "time": "2~3주", "goal": "규칙 + 모델 점수 + 사람 검토 큐를 가진 판정 서비스를 직접 만든다.", "resources": ["stripe-radar", "pfp"], "task": "가상 광고주 1만 건을 만들고, 코드 배포 없이 규칙을 더하고 끄는 판정 API(FastAPI 등)를 짠다. 모든 판정에 근거·규칙 버전을 남기고, 새 규칙을 그림자 모드로 먼저 돌려 본다."},
+    {"title": "실시간 신호와 무효 클릭", "time": "2주", "goal": "클릭 이벤트 흐름에서 실시간으로 무효 클릭을 거르고, 나중에 다시 세어 청구를 맞춘다.", "resources": ["ddia-ko"], "task": "Kafka(또는 Redpanda)에 가상 클릭을 흘리고, Redis 로 기기별 1분 창 카운터를 만든다. 같은 클릭이 두 번 들어와도 집계가 한 번만 되는지 테스트한다."},
+    {"title": "분류기 붙이기와 오탐 재기", "time": "2주", "goal": "작은 분류기와 느린 추론 모델을 나눠 붙이고 문턱별 정밀도·재현율을 계산한다.", "resources": ["oa-safeguard", "oa-gpt4-moderation"], "task": "가상 광고 문구 500개에 정책 한 쪽을 쓰고, 공개 모델(gpt-oss-safeguard 또는 아무 분류기)로 판정해 사람 라벨과 비교한다. 문턱별 오탐 표를 만든다."},
+    {"title": "위협 모델과 운영 (선택)", "time": "1~2주", "goal": "광고주 가입 흐름의 위협 모델과 사고 대응 절차를 문서로 쓴다.", "resources": ["owasp-tm", "shostack", "sre-book", "tspa"], "task": "네 질문으로 가입·확인 흐름의 위협 모델을 쓰고, '사기 광고 대량 유입' 가상 사고의 감시 지표·알림·되돌리기 절차를 한 쪽으로 정리한다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $293K ~ $385K** 와 **주식 제공**이 적혀 있다 — 같은 부서 무결성 공고($266K~$445K)보다 상한이 낮고 하한은 높다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $293,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $385,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "Software Engineer, Integrity Foundations", "value": "연 $266,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 부서(Applied AI Engineering)의 무결성 공고 [2][10]"},
+      {"label": "Software Engineer, Scaled Abuse", "value": "연 $266,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 부서의 사기 대응 공고 [2][11]"},
+      {"label": "Software Engineer, Ads Manager", "value": "연 $347,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 부서의 광고 개발 공고(시애틀) [2][13]"},
+      {"label": "Software Engineer, Shop/Feed Ads", "value": "연 $347,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 부서의 광고 개발 공고 [2][28]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [25]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+      {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+      {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+      {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+      {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+      {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"},
+      {"name": "이주 지원", "detail": "새 직원에게 샌프란시스코 이주 지원(이 공고에 표기)"}
+    ],
+    "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [26]. 이주 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "note": "공고 근무지는 'San Francisco (Remote)'로 수집됐고, 채용 게시판의 근무 형태 칸은 'Hybrid'다 [2]. 공고 본문도 샌프란시스코 근무라고 적었다 [1]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [27]."
+  }
+}
