@@ -1,0 +1,1105 @@
+{
+ "id": "openai-core-experimentation-infra-em",
+ "company": "OpenAI",
+ "role": "Engineering Manager, Infrastructure - Core Experimentation (실험·출시 인프라 팀장)",
+ "team": "Applied AI Engineering · Core Experimentation(Statsig)",
+ "jobs": [
+  "ats-ashby:OpenAI:ffabb49d-c6cd-42c0-829f-d058ff314d47"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "OpenAI 가 사들인 실험 플랫폼 **Statsig** 의 인프라 두 팀 중 하나 — 하루 1조 건 넘는 이벤트를 받아 세는 **Analytics**, 또는 기능 켜기·끄기 설정을 아주 빠르게 나눠 주는 **Configuration** — 를 이끕니다.[1][9][13] ChatGPT·Codex 를 비롯한 OpenAI 제품이 이 시스템으로 조금씩 내보내고 재고 되돌립니다.[3]",
+  "env": "시애틀(벨뷰) 하이브리드, 매니저·시니어 리더를 둔 조직입니다.[1][3] 2026년 5월 바깥 고객은 Amplitude 가 넘겨받았고 원래 팀은 OpenAI 에 남아 사내 플랫폼을 맡습니다.[11][12] 자기 인프라를 OpenAI 기반 위로 옮기고 붙이는 '인수 후 통합' 시기입니다.[1]",
+  "oneline": "**인수한 회사의 핵심 인프라를 회사 전체의 출시 기둥으로 키우는 팀장** — 분산 시스템 판단과 조직 만들기가 반반입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead one of two teams: Analytics, which builds and scales high-throughput data ingestion pipelines, distributed processing systems, and analytics infrastructure, or Configuration",
+   "short": "두 팀 중 하나를 맡는다 — 실험 데이터를 받아 세는 Analytics, 기능 켜기·끄기 설정을 나눠 주는 Configuration.",
+   "why": "팀 소개가 Statsig 의 심장을 두 시스템으로 적었습니다 — 사용자마다 어떤 판의 기능이 돌지 정하는 Configuration, 그 결정 뒤에 무슨 일이 일어났는지 잇는 Analytics.[1] Statsig 는 OpenAI 가 2025년 9월에 사들인 실험·기능 플래그 회사이고[9], 직원은 OpenAI 직원이 됐습니다.[9] 2026년 5월 바깥 고객과 브랜드는 Amplitude 가 넘겨받았고 원래 팀은 OpenAI 에 남아[11][12], 지금 이 팀은 OpenAI 사내 플랫폼으로서의 Statsig 를 맡습니다 {추론}.",
+   "actually": {
+    "intro": "두 팀이 다루는 것을 회사 글로 보면 이렇습니다.",
+    "items": [
+     "**Analytics** — 하루 1조 건이 넘는 이벤트를 받는 수집 파이프라인(2024년 10월 글 기준, 1년 새 20배).[13] 받은 이벤트를 BigQuery·Spark/Iceberg 로 쌓고 실험 결과를 계산한다 — 하루 100PB 넘게 처리(2025년 2월 글 기준).[14]",
+     "**Configuration** — '이 사용자에게 새 기능을 켤까?'를 아주 빨리 답하는 쪽. 서버 SDK 는 설정 묶음(config spec)을 메모리에 들고 있다가 네트워크 없이 그 자리에서 판정한다.[18]",
+     "**SDK·서버 판정** — 서버 SDK 다섯 개(Node·Python·Elixir·Java·Rust)를 하나의 Rust 엔진(Server Core)으로 합쳤다.[16]",
+     "**분산 제어부(control plane)** — 콘솔에서 바꾼 설정이 수많은 서버·앱에 빨리, 틀림없이 퍼지게 하는 층. 페이스북의 설정 관리 논문이 같은 문제를 다룬다.[20]"
+    ]
+   },
+   "how_far": "인용은 Analytics 설명까지입니다 — 뒤에 Configuration 이 '저지연 설정 전달·SDK 와 서버 판정·분산 제어부를 설계하고 고친다'로 이어집니다.[1] 둘 중 **하나**를 맡습니다.[1] 지원할 때는 내가 깊게 아는 쪽(수집·처리 또는 저지연 설정)을 분명히 정해 말하는 것이 좋습니다 — 자격 첫 줄이 '둘 중 하나는 깊게'를 요구합니다.[1]",
+   "refs": [
+    1,
+    9,
+    11,
+    12,
+    13,
+    14,
+    16,
+    18,
+    20
+   ],
+   "study": [
+    "statsig-ingest",
+    "fb-config",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build, lead, and scale a high-performing infrastructure engineering organization, including engineering managers, senior technical leaders, and infrastructure engineers.",
+   "short": "매니저·시니어 기술 리더·인프라 엔지니어로 된 조직을 뽑고 이끌고 키운다.",
+   "why": "조직에 '엔지니어링 매니저'가 들어 있어 팀장의 팀장(매니저의 매니저) 자리일 수 있다는 뜻입니다.[1] 같은 팀 실무 공고가 여럿 열려 있어(인프라·풀스택·데이터 엔지니어·ML 엔지니어)[3][5][6][7] 이 사람들을 뽑는 것이 첫 일 중 하나가 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**채용** — 회사가 빠르게 크는 중이라 사람을 늘리는 일이 큰 몫이다. 팀은 벨뷰 사무실에서 주 3일 모여 일한다.[3]",
+     "**리더 키우기** — 팀이 커지면 팀장 아래 팀장을 둔다. 『개발 7년차, 매니저 1일차』가 한 팀 관리에서 여러 팀 관리로 가는 단계를 다룬다 {추론}.",
+     "**시니어 기술 리더와의 관계** — 스태프·프린시펄 엔지니어가 기술 방향을 쥐고, 매니저는 사람·우선순위·실행을 쥔다. 자격 줄이 그 둘이 같이 설계하는 장면을 적었다.[1]"
+    ]
+   },
+   "how_far": "'build, lead, and scale' 셋 다입니다.[1] 몇 명을 뽑았고 누구를 리더로 키웠는지 숫자와 함께 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    6,
+    7
+   ],
+   "study": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the technical direction and execution of the infrastructure powering experimentation, feature flags, dynamic configuration, rollout safety, and analytics.",
+   "short": "실험·기능 플래그·동적 설정·안전한 출시·분석을 떠받치는 인프라의 기술 방향과 실행을 책임진다.",
+   "why": "팀 소개의 목표는 '실험을 소프트웨어 만들기의 일부로 만드는 것'입니다 — 에이전트가 기능을 일부에게 내보내고, 오류가 늘면 스스로 끄고, 알아낸 것을 보고하는 모습을 예로 들었습니다.[1] 그러려면 켜고 끄고 재는 인프라가 먼저 단단해야 합니다 {추론}.",
+   "actually": {
+    "intro": "낱말부터 풀면 이렇습니다.",
+    "items": [
+     "**기능 플래그(feature flag)** — 코드는 배포해 두고 기능은 설정으로 켜고 끄는 스위치. 페이스북은 이것을 Gatekeeper 라는 도구로 1% → 10% → 100% 처럼 넓혔다.[20] 판정 API 의 공개 표준(OpenFeature)도 있다.[28]",
+     "**동적 설정(dynamic config)** — 배포 없이 바꾸는 값(예: 한 번에 보여 줄 추천 개수).[20]",
+     "**안전한 출시(rollout safety)** — 조금씩 넓히다가 지표가 나빠지면 멈추거나 되돌린다. 구글은 이것을 카나리 출시로 설명한다.[23]",
+     "**실험(A/B 테스트)** — 사용자를 무작위로 나눠 바꾼 판과 원래 판의 지표를 비교한다. 상관이 아니라 원인을 보는 방법이다.[19][21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "퍼센트 출시 — 같은 사람은 어느 서버에서나 같은 답 (직접 돌린 출력)",
+     "body": "사용자 id 와 기능 이름을 해시해 0~9999 칸에 넣고, 칸 번호가 문턱보다 작으면 켭니다. 네트워크 없이 어느 서버에서 계산해도 같은 답이고, 10% → 50% 로 넓혀도 이미 켜진 사람이 꺼지지 않습니다. Statsig 의 실제 계산식이 이것과 같다는 뜻은 아닙니다 {추론}.",
+     "lang": "python",
+     "code": "import hashlib\n\n# percentage rollout: same user -> same bucket on every server, no network call\ndef bucket(salt, user_id, buckets=10000):\n    h = hashlib.sha256(f\"{salt}.{user_id}\".encode()).digest()\n    return int.from_bytes(h[:8], \"big\") % buckets\n\ndef in_rollout(salt, user_id, pct):\n    return bucket(salt, user_id) < pct * 100  # pct in percent\n\nusers = [f\"user{i}\" for i in range(100_000)]\nfor pct in (1, 10, 50):\n    on = sum(in_rollout(\"new_composer\", u, pct) for u in users)\n    print(f\"rollout {pct:>2}% -> {on/len(users):.2%} of users on\")\n# widening 10% -> 50% keeps everyone who was already on\nwas = {u for u in users if in_rollout(\"new_composer\", u, 10)}\nnow = {u for u in users if in_rollout(\"new_composer\", u, 50)}\nprint(\"users dropped when widening 10%->50%:\", len(was - now))\n\n# rollout  1% -> 0.99% of users on\n# rollout 10% -> 10.00% of users on\n# rollout 50% -> 49.96% of users on\n# users dropped when widening 10%->50%: 0"
+    }
+   ],
+   "how_far": "매니저가 해시 함수를 직접 고르지는 않지만, '넓힐 때 이미 켜진 사람이 꺼지면 실험이 망가진다' 같은 **불변 조건**을 설계 리뷰에서 짚을 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    19,
+    20,
+    21,
+    23
+   ],
+   "study": [
+    "kohavi-toce",
+    "fb-config",
+    "openfeature"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage existing infrastructure primitives and shared platform capabilities to build reliable, reusable systems that support product development across OpenAI.",
+   "short": "회사에 이미 있는 컴퓨트·저장소·데이터 기반을 써서, 처음부터 다시 짓지 않고 믿을 만한 공용 시스템을 만든다.",
+   "why": "Statsig 는 원래 독립 회사로 자기 인프라(Google Cloud 의 Pub/Sub·GCS·BigQuery·Dataproc 등)를 돌렸습니다.[13][14] 인수 뒤에는 OpenAI 의 인프라 위로 옮기거나 붙여야 하므로, '이미 있는 기본 부품(primitive)을 활용하라'는 줄이 들어갔다고 볼 수 있습니다 {추론}. 자격 줄에도 같은 말(기존 컴퓨트·저장·네트워크·데이터 위에 제품 인프라 짓기)이 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**기본 부품(primitive)** — 큐·오브젝트 저장소·데이터 웨어하우스·쿠버네티스 클러스터처럼 회사 인프라 팀이 이미 운영하는 것 {추론}.",
+     "**판단 예** — 수집 파이프라인의 메시지 큐를 직접 운영할지, 사내 표준 큐로 옮길지. 옮기면 운영 부담이 줄지만 이전 작업과 성능 검증이 든다 {추론}.",
+     "Statsig 는 비용 때문에 Databricks → BigQuery → (일부) Spark·Iceberg 로 옮겨 다닌 기록을 공개했다 — 기반을 바꾸는 결정이 이 팀에 익숙한 일이라는 근거다.[14][15]"
+    ]
+   },
+   "how_far": "'새로 짓고 싶은 마음'을 누르고 **무엇을 재사용하고 무엇만 직접 지을지** 설계 문서로 남기는 것이 보통입니다.[27]",
+   "refs": [
+    1,
+    13,
+    14,
+    15,
+    27
+   ],
+   "study": [
+    "design-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish clear technical ownership, engineering standards, planning processes, and execution mechanisms across infrastructure workstreams.",
+   "short": "누가 무엇의 주인인지, 엔지니어링 기준, 계획 절차, 실행 리듬을 여러 작업 줄기에 걸쳐 세운다.",
+   "why": "같은 Statsig 조직의 제품 쪽 매니저 공고도 '분명한 주인·운영 방식·계획 절차·실행 기준'을 거의 같은 말로 적었습니다.[4] 인수 뒤 조직이 커지는 시기라 이 틀을 새로 짜는 것이 두 매니저 공통의 숙제입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**주인(ownership)** — 수집기·처리 작업·설정 배포·SDK 마다 담당 팀과 당번을 적는다. 주인이 없으면 장애 때 아무도 안 움직인다 {추론}.",
+     "**엔지니어링 기준** — 설계 리뷰를 거칠 변경의 크기, 출시 전 점검표, SLO 를 정하는 법.[22][27]",
+     "**계획·리듬** — 분기 계획, 주간 운영 회의, 장애 회고를 정해진 때에 돈다 {추론}."
+    ]
+   },
+   "how_far": "회의를 늘리는 것이 아니라, 팀원이 매니저 없이도 '지금 가장 중요한 게 뭐지?'에 같은 답을 하게 되는 것이 기준입니다 {추론}.",
+   "refs": [
+    4,
+    22,
+    27
+   ],
+   "study": [
+    "elegant-puzzle",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive operational excellence through improvements in system reliability, observability, incident response, capacity planning, performance, and resource efficiency.",
+   "short": "신뢰성·관측·장애 대응·용량 계획·성능·자원 효율을 실제로 끌어올린다.",
+   "why": "실무 공고는 최근 SDK·서버 쪽 작업이 지연·신뢰성·메모리·연산 효율에서 이미 숫자로 된 성과를 냈고, 다음 단계는 그것을 '체계로' 만드는 것이라고 적었습니다.[3] Statsig 는 그런 작업을 글로 남겼습니다.[16][17]",
+   "actually": {
+    "items": [
+     "**메모리** — 62MB 짜리 설정 묶음으로 시험해 Server Core 의 메모리를 줄였다. 반복되는 문자열을 한 번만 저장(interning)하고, 큰 응답을 한꺼번에 읽지 않고 흘려 읽었다.[17]",
+     "**비용** — 이벤트 수집에서 압축을 zlib 에서 zstd 로 바꾸고, 메시지 큐에는 파일 위치만 싣고 본문은 저장소에 두었다.[13]",
+     "**연산 효율** — BigQuery 예약 용량을 고객 크기별로 나눠 약 50% 아꼈고, 큰 조인을 Spark·Iceberg 로 옮겨 또 50% 줄였다.[15]",
+     "**용량 계획** — 연산 수요의 약 70%가 미국 서부 이른 아침에 몰려 미리 사 두는 할인 용량을 쓰기 어렵다는 점을 밝혔다.[14]",
+     "**관측·장애 대응** — SLO·경보·디버깅 도구·장애 대응을 실무 공고가 같은 줄에 적었다.[3] 구글 SRE 책은 목표치(SLO)를 먼저 정하라고 권한다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가용성 목표가 허락하는 멈춤 시간 (직접 돌린 출력)",
+     "body": "Statsig 는 엔터프라이즈 목표로 99.99% 가용성을 들었습니다.[18] 99.99% 면 한 달에 4분 남짓만 멈출 수 있습니다 — 사람이 호출받고 일어나는 사이에 다 써 버리는 크기라, 자동 복구와 '설정 서버가 죽어도 SDK 는 마지막 설정으로 계속 판정'하는 구조가 필요해집니다 {추론}.",
+     "lang": "python",
+     "code": "for slo in (0.999, 0.9999):\n    print(f\"SLO {slo:.2%}: {30*24*60*(1-slo):.1f} min of downtime per 30 days\")\n\n# SLO 99.90%: 43.2 min of downtime per 30 days\n# SLO 99.99%: 4.3 min of downtime per 30 days"
+    }
+   ],
+   "how_far": "매니저는 숫자를 직접 줄이기보다 **어느 숫자를 이번 분기에 줄일지** 고르고, 그 효과를 재는 장치를 갖추게 합니다 {추론}.",
+   "refs": [
+    3,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    22
+   ],
+   "study": [
+    "sre-book",
+    "statsig-ingest"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with product engineering, data, research, and core infrastructure teams to translate evolving product requirements into scalable platform capabilities.",
+   "short": "제품·데이터·연구·코어 인프라 팀과 일해, 계속 바뀌는 제품 요구를 확장되는 플랫폼 기능으로 바꾼다.",
+   "why": "실무 공고는 ChatGPT·Codex·모델 측정·광고·기업 구독·개발자 제품·공용 인프라 팀이 Statsig 로 설정을 판정하고 트래픽을 옮기고 실험 데이터를 넣는다고 적었습니다.[3] 이 팀들이 저마다 다른 것을 원하므로, 매번 따로 해 주지 않고 공용 기능으로 바꾸는 것이 이 줄입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**반복 요구 찾기** — 세 팀이 같은 부탁(예: '모델 버전별로 실험하고 싶다')을 하면 기능으로 만든다 {추론}.",
+     "**연구 쪽** — 같은 회사에 모델 실험 플랫폼 매니저 공고가 따로 있다.[8] 제품 실험과 모델 실험의 경계를 맞추는 일이 생긴다 {추론}.",
+     "**데이터 쪽** — 데이터 엔지니어 공고는 사용자 이벤트를 웨어하우스에 넣고 핵심 지표 테이블을 만드는 일을 적었다.[5]"
+    ]
+   },
+   "refs": [
+    3,
+    5,
+    8
+   ],
+   "study": [
+    "kohavi-toce",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Serve as a senior technical escalation point for complex architectural decisions, infrastructure tradeoffs, scaling challenges, and platform integration.",
+   "short": "복잡한 설계·인프라 트레이드오프·확장 문제·플랫폼 통합에서 마지막으로 판단을 올려받는 시니어 기술 창구가 된다.",
+   "why": "'escalation point'(올려받는 사람)는 팀이 결론을 못 낼 때 최종 판단을 돕는 자리입니다.[1] 인수 뒤 통합(post-acquisition integration)이 자격 줄에 따로 적힌 만큼, 옛 Statsig 구조와 OpenAI 구조가 부딪히는 결정이 자주 올라올 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 트레이드오프의 예** — 설정을 SDK 가 주기적으로 받아 갈지(polling), 서버가 밀어 줄지(streaming). Statsig 는 Forward Proxy 로 바뀐 설정을 흘려 보내는 기능을 내놓았다.[16]",
+     "**일관성과 지연** — 새 설정이 모든 서버에 몇 초 안에 퍼지면 충분한가, 동시에 바뀌어야 하나 {추론}. DDIA 가 이런 일관성 수준을 다룬다.[26]",
+     "**통합** — 수집 파이프라인을 OpenAI 데이터 기반으로 옮기며 기존 고객용 구조를 어디까지 남길지 {추론}."
+    ]
+   },
+   "how_far": "결정을 대신 내리는 것보다 **대안과 근거가 적힌 문서**로 팀이 결정하게 돕는 쪽이 보통입니다.[27]",
+   "refs": [
+    1,
+    16,
+    26,
+    27
+   ],
+   "study": [
+    "ddia-ko",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hire and develop exceptional engineering talent while building a strong technical leadership bench and a culture of engineering rigor and operational ownership.",
+   "short": "뛰어난 엔지니어를 뽑고 키워 기술 리더층을 두껍게 하고, 엄격함과 운영 책임의 문화를 만든다.",
+   "why": "Statsig 발표는 회사가 너무 빨리 커서 데이터 인프라가 반년을 못 버티고 늘 다시 짓게 된다고 말했습니다.[19] 그런 속도에서 구조를 다시 짤 사람(리더층)이 두꺼워야 버팁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**리더층(bench)** — 내가 빠져도 팀을 이끌 사람이 둘셋 있는 상태 {추론}.",
+     "**엄격함(rigor)** — 설계 리뷰·시험·측정을 건너뛰지 않는 습관.[27]",
+     "**운영 책임** — 사람을 탓하지 않는 회고로 재발 방지책을 만들고 끝까지 챙긴다.[25]"
+    ]
+   },
+   "refs": [
+    19,
+    25,
+    27
+   ],
+   "study": [
+    "mgr-path-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have deep experience in at least one of these areas: low-latency configuration management/delivery or large-scale data ingestion and processing.",
+   "short": "저지연 설정 관리·전달, 또는 대규모 데이터 수집·처리 — 둘 중 하나를 깊게 해 본 경험.",
+   "why": "업무 첫 줄의 두 팀(Configuration·Analytics)과 정확히 짝을 이룹니다.[1]",
+   "actually": {
+    "items": [
+     "**저지연 설정** — 서버 메모리에 설정을 들고 판정, 설정 묶음 크기·메모리·갱신 속도, CDN 캐시, 장애 때 마지막 설정으로 버티기.[17][18][20]",
+     "**대규모 수집** — 적어도 한 번 전달(at-least-once)과 중복 제거, 배치·압축, 지연에 둔감한 데이터는 싼 적재 방식으로.[13]"
+    ]
+   },
+   "level": {
+    "basic": "큐·배치 작업·캐시로 하루 수백만 건을 처리하는 서비스를 운영해 봤다",
+    "work": "초당 수만 건 이상 수집이나 밀리초 단위 판정 경로를 설계·운영하고 장애를 겪어 봤다",
+    "team": "하루 1조 건 수집, 회사 모든 제품의 출시 경로에 놓인 설정 판정[13][3]"
+   },
+   "examples": [
+    {
+     "title": "적어도 한 번 전달과 중복 제거 (직접 돌린 출력)",
+     "body": "재시도 때문에 같은 이벤트가 두 번 오면 실험 숫자가 부풀어 오릅니다. Statsig 는 이벤트마다 해시를 캐시에 대 보고 이미 본 것은 버린다고 적었습니다.[13] 아래는 그 생각만 옮긴 작은 예입니다.",
+     "lang": "python",
+     "code": "import hashlib, random\n\n# at-least-once delivery: retries create duplicates; drop them by event id hash\nrandom.seed(7)\nsent = [f\"evt{i}\" for i in range(10_000)]\ndelivered = sent + random.sample(sent, 800)  # 800 retried events arrive twice\nrandom.shuffle(delivered)\nseen, kept = set(), 0\nfor e in delivered:\n    k = hashlib.sha1(e.encode()).hexdigest()[:16]\n    if k in seen:\n        continue\n    seen.add(k)\n    kept += 1\nprint(f\"arrived={len(delivered)} kept={kept} dup_rate={(len(delivered)-kept)/len(delivered):.1%}\")\n\n# arrived=10800 kept=10000 dup_rate=7.4%"
+    }
+   ],
+   "how_far": "'at least one'입니다.[1] 둘 다 깊을 필요는 없고, 맡을 팀 쪽 하나를 **숫자(처리량·지연·비용)로 말할 수 있을 만큼** 알아야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    13,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "statsig-ingest",
+    "fb-config",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can work through a design with staff and principal engineers, engage in architectural reviews, challenge technical assumptions, and guide teams through complex engineering decisions.",
+   "short": "스태프·프린시펄 엔지니어와 함께 설계를 따져 보고, 가정을 반박하고, 어려운 결정을 이끌 수 있는 사람.",
+   "why": "업무의 '시니어 기술 창구' 줄을 할 수 있느냐는 질문입니다.[1] 매니저라도 설계 리뷰에서 기술로 말이 통해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**가정 반박의 예** — '설정 묶음이 커져도 메모리는 괜찮다' → 실제로 62MB 묶음을 넣어 재 보면 어떤가.[17]",
+     "**설계 리뷰 질문** — 이 서비스가 죽으면 SDK 는 어떻게 하나? 중복 이벤트는 어디서 걸러지나? 새 버전과 옛 버전 결과를 어떻게 비교하나(Statsig 는 그림자 파이프라인으로 비교했다).[13]"
+    ]
+   },
+   "how_far": "코드를 직접 쓰지 않아도 **설계 문서를 읽고 위험을 짚는 수준**이 필요합니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    17
+   ],
+   "study": [
+    "design-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have substantial engineering leadership experience, including leading infrastructure, distributed systems, data platform, or backend platform engineering teams.",
+   "short": "인프라·분산 시스템·데이터 플랫폼·백엔드 플랫폼 팀을 이끈 상당한 경험.",
+   "why": "업무의 조직 줄(매니저·시니어 리더 포함)을 해 봤느냐는 질문입니다.[1] 같은 조직 제품 쪽 매니저 공고는 '매니저나 여러 팀을 이끈 경험'을 적었습니다.[4]",
+   "level": {
+    "basic": "한 팀(5~8명)을 2년 넘게 이끌었다",
+    "work": "여러 팀 또는 매니저를 둔 조직을 이끌었다",
+    "team": "매니저·시니어 기술 리더를 포함한 인프라 조직[1]"
+   },
+   "how_far": "공고에 햇수가 없습니다.[1] 급여 범위가 같은 회사 다른 엔지니어링 매니저 공고와 같으므로 비슷한 경력 수준을 본다고 짐작할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring a strong foundation in distributed systems and infrastructure first principles, including scalability, availability, latency, consistency, fault tolerance, and system efficiency.",
+   "short": "분산 시스템의 기본 원리 — 확장성·가용성·지연·일관성·장애 내성·효율 — 에 탄탄한 사람.",
+   "why": "이 줄의 여섯 낱말은 업무와 성공 기준에 다시 나옵니다(지연·가용성·데이터 신선도·정확성·효율).[1]",
+   "actually": {
+    "items": [
+     "**확장성** — 이벤트가 1년에 20배 늘어도 버티나.[13]",
+     "**가용성** — 설정 서버가 죽어도 앱은 돌아야 한다. 서버 SDK 는 받은 설정을 메모리에 두고, 초기화 실패 땐 기본값으로 판정한다.[18]",
+     "**일관성** — 같은 사용자가 서버마다 다른 판을 보면 실험이 깨진다 {추론}.",
+     "**장애 내성** — 한 부분의 과부하가 다른 곳으로 번지는 연쇄 장애를 막는다.[24]",
+     "**효율** — 같은 일을 더 적은 CPU·메모리로.[15][17]"
+    ]
+   },
+   "refs": [
+    1,
+    13,
+    15,
+    17,
+    18,
+    24
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand how to build product infrastructure on top of existing compute, storage, networking, and data infrastructure primitives.",
+   "short": "이미 있는 컴퓨트·저장·네트워크·데이터 기반 위에 제품용 인프라를 올리는 법을 아는 사람.",
+   "why": "업무의 '기존 부품 활용' 줄과 같은 말입니다.[1] Statsig 는 클라우드 관리형 서비스(Pub/Sub·GCS·BigQuery·Dataproc 스팟 노드) 위에 수집·처리 시스템을 쌓았습니다.[13][14]",
+   "actually": {
+    "items": [
+     "**예** — 큐에는 파일 위치만 싣고 본문은 오브젝트 저장소에 두어 비용을 줄인 설계.[13]",
+     "**예** — 값싼 스팟 노드로 Spark 를 돌리되, 끊겨도 다시 돌릴 수 있게 작업을 나눈다.[14]"
+    ]
+   },
+   "refs": [
+    1,
+    13,
+    14
+   ],
+   "study": [
+    "statsig-ingest",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a track record of developing engineering leaders, hiring senior technical talent, and establishing a culture of accountability and operational excellence.",
+   "short": "엔지니어링 리더를 키우고 시니어를 뽑고, 책임지고 운영을 잘하는 문화를 세운 기록.",
+   "why": "업무의 채용·리더층 줄을 실제로 해 봤느냐는 질문입니다.[1]",
+   "how_far": "'track record'(기록)이므로 결과로 말해야 합니다 — 내가 키운 매니저가 지금 무엇을 이끄는지 같은 이야기 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "mgr-path-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable leading through rapid growth, increasing infrastructure demands, and post-acquisition platform integration.",
+   "short": "빠른 성장·늘어나는 인프라 요구·인수 후 플랫폼 통합 속에서 이끄는 것이 편한 사람.",
+   "why": "OpenAI 는 2025년 9월 Statsig 인수를 발표했고[9] 약 11억 달러 규모로 보도됐습니다.[10] 2026년 5월에는 Amplitude 가 Statsig 브랜드·고객을 넘겨받는 협력이 발표됐고 원래 팀은 OpenAI 에 남았습니다.[11][12] 실무 공고는 사내 도입이 빨라지며 시스템이 회사 출시의 '하중을 받는 기둥'이 되고 있다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**인수 후 통합에서 흔한 일** — 계정·권한·배포 도구·관측 도구를 회사 표준으로 옮기기, 두 문화의 운영 방식 맞추기 {추론}.",
+     "**성장** — 벨뷰 사무실은 2026년 3월 문을 열 때 약 250명이 있었고 1,400명까지 앉을 수 있다.[29]"
+    ]
+   },
+   "refs": [
+    3,
+    9,
+    10,
+    11,
+    12,
+    29
+   ],
+   "study": [
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are excited to build infrastructure that directly influences how OpenAI products are developed, launched, measured, and scaled.",
+   "short": "OpenAI 제품이 어떻게 만들어지고 출시되고 측정되는지를 바꾸는 인프라를 만드는 데 설레는 사람.",
+   "why": "팀 소개는 에이전트가 기능을 일부에게 내보내고 오류가 늘면 끄고 보고하는 미래를 목표로 들었습니다.[1] Statsig 창업자는 인수 뒤 OpenAI 의 Applications CTO 가 됐습니다.[9]",
+   "how_far": "동기 줄입니다. 실험 플랫폼을 '남이 쓰는 도구'로 보는 관점을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "A high-performing Statsig Infrastructure Engineering organization operates with clear technical ownership, priorities, and execution mechanisms.",
+   "short": "성공 기준 ① — 인프라 조직이 분명한 주인·우선순위·실행 장치를 갖고 움직인다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] 업무의 '주인·기준·계획' 줄이 이뤄진 모습입니다.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Statsig's data ingestion, analytics, and configuration infrastructure scales reliably alongside OpenAI's growing product adoption and usage.",
+   "short": "성공 기준 ② — 수집·분석·설정 인프라가 OpenAI 제품 사용량이 느는 만큼 안정적으로 따라 커진다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] Statsig 는 이미 1년에 20배 늘어난 이벤트를 받아 낸 기록이 있습니다.[13]",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "statsig-ingest"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "The platform consistently meets high standards for latency, availability, data freshness, correctness, and operational efficiency.",
+   "short": "성공 기준 ③ — 지연·가용성·데이터 신선도·정확성·운영 효율에서 늘 높은 기준을 지킨다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] 다섯 가지는 각각 숫자로 정해 SLO 로 지키는 것이 보통입니다.[22]",
+   "actually": {
+    "items": [
+     "**지연** — 판정 한 번 p99 몇 마이크로초·밀리초 {추론}.",
+     "**신선도** — 이벤트가 들어와 실험 결과에 반영되기까지 걸리는 시간 {추론}.",
+     "**정확성** — 결과가 틀리지 않았나. 실험에서 흔한 점검이 표본 비율 불일치(SRM) — 50:50 으로 나눴는데 실제 숫자가 어긋나면 수집이나 배정에 문제가 있다는 신호다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "표본 비율 불일치(SRM) 점검 (직접 돌린 출력)",
+     "body": "100만 명을 50:50 으로 나눴는데 50.6:49.4 가 나오면 우연으로 보기 어렵습니다(p 가 아주 작음). 이때는 결과를 믿지 말고 수집·배정 경로부터 의심합니다.[21] 데이터 인프라가 정확성으로 평가받는 이유입니다 {추론}.",
+     "lang": "python",
+     "code": "import math\n\n# sample ratio mismatch: a 50/50 test should not land 50.6/49.4 at this size\ndef srm(a, b):\n    exp = (a + b) / 2\n    chi = (a - exp) ** 2 / exp + (b - exp) ** 2 / exp\n    p = math.erfc(math.sqrt(chi / 2))  # chi-square, 1 dof\n    return chi, p\nfor a, b in [(500_300, 499_700), (506_000, 494_000)]:\n    chi, p = srm(a, b)\n    print(f\"control={a} test={b} chi2={chi:.1f} p={p:.2g} ->\", \"SRM! do not trust results\" if p < 0.001 else \"ok\")\n\n# control=500300 test=499700 chi2=0.4 p=0.55 -> ok\n# control=506000 test=494000 chi2=144.0 p=3.6e-33 -> SRM! do not trust results"
+    }
+   ],
+   "refs": [
+    1,
+    21,
+    22
+   ],
+   "study": [
+    "kohavi-toce",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Existing infrastructure is evolved thoughtfully, reducing technical complexity and operational risk while enabling future growth.",
+   "short": "성공 기준 ④ — 기존 인프라를 신중하게 고쳐 가며 복잡함과 운영 위험을 줄이고 앞으로의 성장을 연다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] 실무 공고도 'Statsig 기존 구조의 강점을 지키며' 바꾸라고 적었습니다.[3] Statsig 는 SDK 를 하나의 엔진으로 합칠 때 한동안 옛 SDK 지원과 이전이 겹쳐 일이 늘었다고 밝혔습니다 — 줄이는 작업도 처음엔 부담을 늘립니다.[16]",
+   "actually": {
+    "items": [
+     "**안전하게 바꾸는 법** — 새 파이프라인에 일부 이벤트를 같이 흘려 옛 결과와 표를 비교(그림자 파이프라인).[13]",
+     "**단계 출시** — 새 SDK·새 서버를 일부 트래픽부터.[23]"
+    ]
+   },
+   "refs": [
+    3,
+    13,
+    16,
+    23
+   ],
+   "study": [
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Product engineering teams can depend on Statsig to launch progressively, evaluate changes accurately, and recover safely without introducing unnecessary infrastructure complexity.",
+   "short": "성공 기준 ⑤ — 제품 팀이 Statsig 로 조금씩 내보내고, 정확히 평가하고, 안전하게 되돌릴 수 있다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] '조금씩 내보내기·정확한 평가·안전한 복구' 셋이 이 플랫폼의 쓸모입니다.[1]",
+   "flows": [
+    {
+     "caption": "기능 하나가 출시되는 길 (보통의 흐름 {추론})",
+     "steps": [
+      "코드 배포 · 기능은 꺼진 채로",
+      "설정 변경 · 콘솔에서 1% 켜기",
+      "설정 전달 · 제어부가 모든 서버·SDK 에 퍼뜨림",
+      "판정 · SDK 가 사용자마다 켤지 결정",
+      "노출 기록 · 누가 어떤 판을 봤나 이벤트로 수집",
+      "분석 · 지표 차이·SRM 점검",
+      "결정 · 넓히기 또는 끄기"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "refs": [
+    1,
+    18,
+    20,
+    21
+   ],
+   "study": [
+    "kohavi-toce",
+    "openfeature"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Statsig becomes a trusted, scalable infrastructure foundation for how OpenAI ships safely, learns quickly, and improves products at scale.",
+   "short": "성공 기준 ⑥ — Statsig 가 OpenAI 가 안전하게 내보내고 빨리 배우는 믿을 만한 기반이 된다.",
+   "why": "공고의 '이 역할에서 성공이란' 묶음입니다 — 일을 맡은 뒤 무엇으로 평가받는지를 미리 적은 것입니다.[1] 제품 쪽 매니저 공고는 Statsig 가 회사 전체의 표준이 되어 가는 시점이라고 적었습니다.[4]",
+   "refs": [
+    1,
+    4
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "저지연 설정 전달이나 대규모 이벤트 수집 중 하나를 깊게 운영해 본 인프라 매니저[1]",
+   "스태프 엔지니어와 설계를 두고 따질 수 있을 만큼 기술을 놓지 않은 사람[1]",
+   "인수·합병 뒤 두 조직의 시스템과 문화를 합쳐 본 사람[1]",
+   "실험·A/B 테스트가 왜 정확해야 하는지 관심 있는 사람[1][21]"
+  ],
+  "hard": [
+   "사람 관리 경험이 없는 실무 엔지니어 — 같은 팀 실무 공고가 따로 있다[3][5]",
+   "두 분야(설정·수집) 어디에도 깊이가 없으면 첫 자격 줄이 빈다[1]",
+   "시애틀·벨뷰 사무실 근무가 전제다(실무 공고는 주 3일 출근)[1][3]",
+   "인수 뒤 조직이 빠르게 바뀌는 중이라 역할 범위가 움직일 수 있다[11][12]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "설정 변경이 수만 대 서버에 몇 초 안에 퍼져야 합니다. 받아 가게 할지 밀어 줄지, 설정 서버가 죽으면 무엇이 돌아야 하는지 설계해 보세요.",
+   "a": "Configuration 팀 업무·저지연 자격 줄.[1][18][20]"
+  },
+  {
+   "q": "이벤트가 1년에 20배 늘었습니다. 비용을 지키며 수집 파이프라인을 어떻게 키우겠어요?",
+   "a": "Analytics 팀 업무와 Statsig 의 실제 기록.[1][13][14]"
+  },
+  {
+   "q": "실험 결과가 이상하다는 제보가 왔습니다. 인프라 쪽에서 무엇부터 의심하겠어요?",
+   "a": "정확성 성공 기준, SRM·중복 이벤트.[1][13][21]"
+  },
+  {
+   "q": "인수한 회사의 파이프라인을 회사 표준 인프라로 옮길지 말지 어떻게 정하겠어요?",
+   "a": "기존 부품 활용·인수 후 통합 줄.[1][27]"
+  },
+  {
+   "q": "매니저를 처음 세워 본 경험을 말해 보세요. 그 사람이 지금 무엇을 이끄나요?",
+   "a": "조직·리더층 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Infrastructure - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/ffabb49d-c6cd-42c0-829f-d058ff314d47",
+   "kind": "posting",
+   "date": "2026-12-10",
+   "note": "이 공고 — 팀·역할 소개, 업무·이런 사람·성공 기준. 공개 게시판 API: Applied AI Engineering, 시애틀, 하이브리드·원격 가능 표시, 기본급 $401K~$445K+주식"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 · Engineering Manager, Infrastructure - Core Experimentation",
+   "url": "https://openai.com/careers/engineering-manager-infrastructure-core-experimentation-seattle/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 공고의 회사 채용 페이지 — 급여·복지 목록"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Infrastructure - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/823a05bf-33fb-4d94-9dd8-571723d27b1a",
+   "kind": "posting",
+   "date": "2026-03-17",
+   "note": "같은 팀 실무 공고 — 쓰는 팀 목록, 최근 SDK·서버 성과, 벨뷰 사무실 주 3일, $347K~$385K"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Core Experimentation (Statsig Product)",
+   "url": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
+   "kind": "posting",
+   "date": "2026-07-10",
+   "note": "같은 Statsig 조직의 제품 엔지니어링 매니저 공고 — $510K~$536K"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용(Ashby) · Data Engineer, Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/2796d32a-9f7c-4008-a2c5-50dd53b0f2fe",
+   "kind": "posting",
+   "date": "2026-10-06",
+   "note": "Spark·Flink·Airflow 류, $347K~$385K"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Full-Stack - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/73e56947-5d8b-414d-a0ac-9dc9b04e2406",
+   "kind": "posting",
+   "date": "2026-03-17",
+   "note": "$347K~$445K"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI 채용(Ashby) · Machine Learning Engineer, Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/9d4d2727-27f3-4a63-857c-a96466130645",
+   "kind": "posting",
+   "date": "2026-09-24",
+   "note": "$437K~$485K"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Model Experimentation Platform",
+   "url": "https://jobs.ashbyhq.com/openai/37ee9010-079f-4932-9fc9-45cd9372b6dd",
+   "kind": "posting",
+   "date": "2026-12-09",
+   "note": "샌프란시스코, $401K~$445K"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Vijaye Raji to become CTO of Applications with acquisition of Statsig",
+   "url": "https://openai.com/index/vijaye-raji-to-become-cto-of-applications-with-acquisition-of-statsig/",
+   "kind": "company",
+   "date": "2025-09-02",
+   "note": "인수 발표 — Statsig 직원은 OpenAI 직원, 시애틀 사무실 유지, OpenAI 는 원래 Statsig 고객"
+  },
+  {
+   "n": 10,
+   "title": "TechCrunch · OpenAI acquires product testing startup Statsig and shakes up its leadership team",
+   "url": "https://techcrunch.com/2025/09/02/openai-acquires-product-testing-startup-statsig-and-shakes-up-its-leadership-team/",
+   "kind": "news",
+   "date": "2025-09-02",
+   "note": "약 11억 달러 보도"
+  },
+  {
+   "n": 11,
+   "title": "Amplitude · Amplitude and Statsig Partnership",
+   "url": "https://www.amplitude.com/blog/amplitude-and-statsig-partnership",
+   "kind": "news",
+   "date": "2026-05-05",
+   "note": "Amplitude 가 Statsig 브랜드·고객·플랫폼 유지를 맡고 OpenAI 의 Statsig 팀과 넘겨받기"
+  },
+  {
+   "n": 12,
+   "title": "Statsig 블로그 · Statsig + Amplitude: The drop on Phase 1",
+   "url": "https://statsig.com/blog/statsig-amplitude-phase-1",
+   "kind": "news",
+   "date": "2026-06-17",
+   "note": "Amplitude 쪽 약 50명이 바깥 플랫폼을 맡고, 원래 팀은 OpenAI 에 있다고 밝힘"
+  },
+  {
+   "n": 13,
+   "title": "Statsig 블로그 · How Statsig streams 1 trillion events a day",
+   "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+   "kind": "company",
+   "date": "2024-10-10",
+   "note": "Rust 수집기 → 처리(중복 제거·배치) → 라우팅, Pub/Sub+GCS, zstd, 그림자 파이프라인, 1년 새 20배"
+  },
+  {
+   "n": 14,
+   "title": "Statsig 블로그 · How Statsig's data platform processes hundreds of petabytes daily",
+   "url": "https://statsig.com/blog/statsig-data-platform-process-petabytes-daily",
+   "kind": "company",
+   "date": "2025-02-12",
+   "note": "하루 100PB+, Databricks→BigQuery→Spark/Iceberg 혼합, 자체 오케스트레이터, Dataproc 스팟, 수요 70% 이른 아침"
+  },
+  {
+   "n": 15,
+   "title": "Statsig 블로그 · Balancing scale, cost, and performance in experimentation systems",
+   "url": "https://statsig.com/blog/balancing-scale-cost-performance-experimentation-systems",
+   "kind": "company",
+   "date": "2025-02-11",
+   "note": "예약 용량 분리로 약 50%, Spark·Iceberg 로 또 50% 절감"
+  },
+  {
+   "n": 16,
+   "title": "Statsig 블로그 · Escaping SDK maintenance hell with a core Rust engine",
+   "url": "https://statsig.com/blog/escaping-sdk-maintenance-hell",
+   "kind": "company",
+   "date": "2025-04-19",
+   "note": "SDK 24개를 7명이 관리, 서버 SDK 5개를 Rust 엔진 하나로, 전환기 일 증가"
+  },
+  {
+   "n": 17,
+   "title": "Statsig 블로그 · Profiling Server Core: How we cut memory usage",
+   "url": "https://statsig.com/blog/profiling-server-core-how-we-cut-memory-usage",
+   "kind": "company",
+   "date": "2025-10-27",
+   "note": "62MB 설정 묶음 시험, 문자열 interning·흘려 읽기"
+  },
+  {
+   "n": 18,
+   "title": "Statsig 블로그 · Implementing for optimal reliability and performance",
+   "url": "https://statsig.com/blog/saas-optimal-reliability-and-performance",
+   "kind": "company",
+   "date": "2024-03-05",
+   "note": "서버 SDK 메모리 판정, 기본값·초기화 제한 시간, 99.99% 목표, 데이터 어댑터"
+  },
+  {
+   "n": 19,
+   "title": "Statsig · Scaling Experimentation to 20 Billion Users (Data Council, YouTube B7JBS1P7TJg)",
+   "url": "https://www.youtube.com/watch?v=B7JBS1P7TJg",
+   "kind": "company",
+   "date": "2023-03-30",
+   "note": "Statsig 데이터 과학자 Timothy Chan 발표 14분 — 대본 전부 읽음. 벨뷰·2021년 창업·전 페이스북 팀, 실험 비용을 0 에 가깝게, 데이터 인프라가 반년을 못 버틴다"
+  },
+  {
+   "n": 20,
+   "title": "Tang et al. · Holistic Configuration Management at Facebook (SOSP 2015)",
+   "url": "https://dl.acm.org/doi/10.1145/2815400.2815401",
+   "kind": "reference",
+   "date": "2015",
+   "note": "Configerator·Gatekeeper — 설정을 코드처럼, 단계 출시, 자동 카나리, 배포"
+  },
+  {
+   "n": 21,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 대조 실험 실무서 — 신뢰성 점검(SRM 등)"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "date": "2018"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "마틴 클레프만 · 데이터 중심 애플리케이션 설계 (위키북스)",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "kind": "reference",
+   "date": "2018",
+   "note": "복제·일관성·스트림 처리"
+  },
+  {
+   "n": 27,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "OpenFeature · Specification",
+   "url": "https://openfeature.dev/specification/",
+   "kind": "reference",
+   "note": "기능 플래그 판정 API 의 공개 표준"
+  },
+  {
+   "n": 29,
+   "title": "Downtown Bellevue Network · OpenAI Opens New Engineering Office in Downtown Bellevue",
+   "url": "https://downtownbellevue.com/2026/03/06/openai-opens-new-engineering-office-downtown-bellevue/",
+   "kind": "news",
+   "date": "2026-03-06",
+   "note": "City Center Plaza, 555 110th Avenue Northeast, 약 250명·최대 1,400명"
+  },
+  {
+   "n": 30,
+   "title": "Washington RCW 49.58.110 · 공고의 급여 범위 공개",
+   "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위·복지 요약을 적는다"
+  }
+ ],
+ "caveat": "OpenAI 안에서 Statsig 인프라가 지금 어떤 부품 위에 도는지는 공개되지 않았습니다. 구조 설명은 인수 전·직후 Statsig 가 직접 쓴 블로그(2024~2025)와 Data Council 발표(2023, 14분 대본 전부 읽고 재료 지움)에 기대고, OpenAI 이전 뒤 바뀌었을 수 있습니다. 2026년 5월 Amplitude 와의 협력으로 바깥 Statsig 제품은 Amplitude 쪽이 맡게 되어, 이 공고의 'Statsig' 는 OpenAI 사내 플랫폼을 가리킨다고 보았습니다 {추론}.",
+ "resources": [
+  {
+   "id": "mgr-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "원서 The Manager's Path 의 한국어판. 한 팀에서 매니저의 매니저로 가는 단계 — 조직·채용·리더 키우기 줄에."
+  },
+  {
+   "id": "elegant-puzzle",
+   "title": "An Elegant Puzzle: Systems of Engineering Management",
+   "by": "Will Larson · Stripe Press · 2019",
+   "kind": "book",
+   "url": "https://press.stripe.com/an-elegant-puzzle",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "급성장 회사의 팀 크기·계획·운영 리듬. 주인·기준·계획 줄과 인수 뒤 통합 시기에."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "복제·일관성·스트림 처리·전달 보장. '분산 시스템 기본 원리' 자격 줄과 설계 리뷰 질문의 말이 생긴다."
+  },
+  {
+   "id": "kohavi-toce",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "url": "https://www.cambridge.org/9781108724265",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "실험 플랫폼이 무엇을 정확히 해야 하나(배정·노출 기록·SRM 같은 신뢰성 점검). 인프라 매니저가 '정확성' 기준을 이해하는 데."
+  },
+  {
+   "id": "statsig-ingest",
+   "title": "How Statsig streams 1 trillion events a day",
+   "by": "Statsig 블로그 · 2024",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 팀이 직접 쓴 수집 파이프라인 구조와 비용 절감. 같은 블로그의 데이터 플랫폼·Server Core 글과 같이 읽는다."
+  },
+  {
+   "id": "statsig-core",
+   "title": "Escaping SDK maintenance hell with a core Rust engine",
+   "by": "Statsig 블로그 · 2025",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/escaping-sdk-maintenance-hell",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "설정 판정 쪽(Configuration 팀)의 최근 큰 결정 — SDK 를 하나의 엔진으로 합친 이유와 대가."
+  },
+  {
+   "id": "fb-config",
+   "title": "Holistic Configuration Management at Facebook",
+   "by": "Chunqiang Tang 외 · SOSP 2015",
+   "kind": "doc",
+   "url": "https://dl.acm.org/doi/10.1145/2815400.2815401",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "회사 전체 설정·기능 플래그를 코드처럼 관리하고 퍼뜨리는 구조의 고전. 저지연 설정 전달·분산 제어부 줄에."
+  },
+  {
+   "id": "openfeature",
+   "title": "OpenFeature Specification",
+   "by": "OpenFeature(CNCF)",
+   "kind": "doc",
+   "url": "https://openfeature.dev/specification/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "기능 플래그 판정 API 가 보통 어떤 모양인지(평가 문맥·기본값·훅). 플래그 낱말을 빨리 익힌다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO·연쇄 장애·사후 검토 장. 운영 우수성 업무 줄과 성공 기준의 숫자를 정하는 데."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook",
+   "by": "Google · O'Reilly · 2018(온라인 무료)",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "카나리 출시·SLO 구현. 기존 인프라를 안전하게 바꾸는 절차."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "대안·장단점·하지 않을 것을 적는 설계 문서. 시니어 기술 창구·재사용 판단 줄에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀의 시스템을 회사 글로 그려 보기",
+   "time": "1주",
+   "goal": "Statsig 의 수집 파이프라인과 설정 판정 경로를 한 장 그림으로 설명한다.",
+   "task": "Statsig 블로그 다섯 편을 읽고 '이벤트 한 건'과 '설정 변경 한 번'이 지나가는 길을 그린다. 단계마다 무엇이 깨질 수 있는지 한 줄씩 적는다.",
+   "resources": [
+    "statsig-ingest",
+    "statsig-core"
+   ]
+  },
+  {
+   "title": "실험이 정확하다는 것",
+   "time": "2주",
+   "goal": "배정·노출·SRM·중복 이벤트가 결과를 어떻게 망치는지 안다.",
+   "task": "가상 사용자 10만 명으로 해시 배정을 만들고, 일부러 한쪽 이벤트를 2% 버리는 버그를 넣어 SRM 점검이 잡아내는지 본다(위 예시 두 개를 이어 붙인다).",
+   "resources": [
+    "kohavi-toce",
+    "openfeature"
+   ]
+  },
+  {
+   "title": "분산 시스템 기본기 다시 잡기",
+   "time": "3~4주",
+   "goal": "일관성·전달 보장·장애 내성을 설계 리뷰 질문으로 바꿀 수 있다.",
+   "task": "'설정 변경이 10초 안에 모든 서버에 퍼진다'는 요구로 설계 문서 한 장(대안: 주기적 받아가기 vs 밀어주기, 장애 때 동작, 하지 않을 것)을 쓴다.",
+   "resources": [
+    "ddia-ko",
+    "fb-config",
+    "design-docs"
+   ]
+  },
+  {
+   "title": "운영 기준을 숫자로",
+   "time": "2주",
+   "goal": "지연·가용성·신선도·정확성 SLO 와 경보를 정한다.",
+   "task": "가상 설정 서비스의 SLO 표(판정 p99, 가용성 99.99%, 이벤트 반영 15분 안)와 경보 규칙, 카나리 단계를 한 장으로 만든다.",
+   "resources": [
+    "sre-book",
+    "sre-workbook"
+   ]
+  },
+  {
+   "title": "조직을 운영하는 법",
+   "time": "계속",
+   "goal": "매니저·시니어 리더가 있는 인프라 조직의 주인·계획·리듬을 문서로 갖춘다.",
+   "task": "가상 12명 조직(두 팀)의 주인 표·분기 계획·당번표·채용 계획 한 장을 쓴다.",
+   "resources": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $401K ~ $445K + 주식**이 적혀 있다 — 같은 Statsig 조직의 제품 쪽 매니저($510K~$536K)보다 낮고, 모델 실험 플랫폼 매니저와 같다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $401,000",
+    "amount": 58546,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 지원 페이지·회사 채용 페이지. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1][2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "amount": 64970,
+    "basis": "공고 · 2026년",
+    "note": "주식·자격이 되는 직원의 성과 보너스는 따로라고 적었다 [2]"
+   },
+   {
+    "label": "Engineering Manager, Core Experimentation (Statsig 제품 쪽)",
+    "value": "연 $510,000 ~ $536,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Statsig 조직 제품 엔지니어링 매니저 공고 [4]"
+   },
+   {
+    "label": "Engineering Manager, Model Experimentation Platform",
+    "value": "연 $401,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "샌프란시스코 모델 실험 플랫폼 매니저 공고 [8]"
+   },
+   {
+    "label": "Machine Learning Engineer, Core Experimentation",
+    "value": "연 $437,000 ~ $485,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 ML 엔지니어 공고 [7]"
+   },
+   {
+    "label": "Software Engineer, Infrastructure - Core Experimentation",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 인프라 실무 공고 [3]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 고용주가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [30]. 제품 쪽 매니저 공고가 더 높은 이유는 공고에 없다 — 그쪽은 여러 팀·매니저를 이끄는 조직장 공고라 직급이 다를 수 있다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·성과급",
+    "detail": "주식과 자격이 되는 직원의 성과 보너스"
+   },
+   {
+    "name": "보험",
+    "detail": "본인·가족 의료·치과·안과 보험, HSA 회사 적립, 회사 부담 기본 생명·장애 보장"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 FSA·통근(주차·대중교통)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭"
+   },
+   {
+    "name": "육아·간병 휴가",
+    "detail": "출산 부모 최대 24주·그 밖의 부모 20주 유급, 의료·간병 휴가 최대 8주"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직 유연 PTO(비면제직 연 15일까지), 유급 공휴일 13일 이상과 여러 번의 회사 일괄 휴무, 병가(30시간 일하면 1시간 이상)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강·웰니스 지원"
+   },
+   {
+    "name": "학습",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사, 자격이 되면 식사 배달 크레딧"
+   },
+   {
+    "name": "이주",
+    "detail": "자격이 되는 직원 이주 지원"
+   },
+   {
+    "name": "그 밖의 과세 복지",
+    "detail": "기부 매칭·웰니스 지원금 같은 것이 붙을 수 있다"
+   }
+  ],
+  "note": "이 공고의 회사 채용 페이지 복지 목록이다(2026년, 미국 근무자 기준) [2]. 지원 페이지 본문에는 복지 목록이 없다 [1]."
+ },
+ "location": {
+  "name": "OpenAI 벨뷰 사무실 (City Center Plaza)",
+  "address": "555 110th Avenue NE, Bellevue, WA, USA",
+  "map_url": "https://map.naver.com/p/search/555%20110th%20Avenue%20NE%20Bellevue%20WA",
+  "near": "벨뷰 시내 — 경전철·버스 환승 거점 가까이 {추론}",
+  "note": "공고의 근무지 표기는 시애틀(하이브리드)이다 [1]. 같은 팀 실무 공고는 OpenAI 벨뷰 사무실에서 주 3일 모여 일한다고 적었고 [3], 벨뷰 사무실 주소·규모는 지역 매체 보도에서 왔다 [29]. 이 매니저 자리가 꼭 그 건물인지는 공고에 없다 {추론}."
+ }
+}
