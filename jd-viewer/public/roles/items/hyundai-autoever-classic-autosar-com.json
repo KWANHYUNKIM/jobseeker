@@ -3,8 +3,9 @@
   "company": "현대오토에버",
   "role": "Classic AUTOSAR 통신 스택 개발",
   "team": "클래식오토사3팀 (차량 SW 플랫폼 mobilgene Classic)",
-  "jobs": ["jobkorea-50301694", "wanted-395348", "saramin-55552392"],
+  "jobs": ["jobkorea-50301694", "wanted-395348", "saramin-55552392", "jobkorea-50472618"],
   "researched_at": "2026-11-23",
+  "updated_at": "2026-12-11",
   "tldr": {
     "what": "현대차·기아·제네시스 양산차의 제어기(ECU) 수백 종에 깔리는 회사 자체 차량 SW 플랫폼 **mobilgene Classic** 안에서, 제어기끼리 말을 주고받게 하는 **CAN·LIN·이더넷 통신 모듈**을 새로 만들고 고치고 고객 문의에 답합니다.[2][4][7]",
     "env": "C 로 짠 AUTOSAR 기본 소프트웨어(BSW)가 MCU(작은 차량용 칩) 위에서 돌고, 기능안전 최고 등급(ASIL-D)과 개발 절차 인증(A-SPICE CL3)을 지키는 절차 안에서 일합니다.[2][7][9]",
@@ -82,6 +83,47 @@
       "how_far": "절차 자체는 품질 조직과 인증 체계가 정합니다. 개발자는 **내가 짠 코드가 어느 요구사항에서 왔고 어느 시험으로 확인됐는지**를 남기면 됩니다.{추론} 처음 오는 사람에게 레벨 3 경험까지 요구하지는 않고, 꼬리표 수준(경험 있음)이면 됩니다 — 공고의 자격요건은 임베디드 경험 하나입니다.[1]",
       "refs": [1, 2, 5, 6, 9, 14, 21],
       "study": ["aspice-pam40", "grenning-tdd"]
+    },
+    {
+      "section": "qualification",
+      "quote": "#Embedded #A-SPICE #C, C++",
+      "short": "새 잡코리아 판의 같은 기술 꼬리표 — 임베디드 C 로 짜고 A-SPICE 절차대로 남기는 것이 기본기라서.",
+      "why": "2026년 12월 잡코리아에 다시 올라온 같은 자리의 공고가 자격요건 끝에 이 꼬리표를 해시태그 모양으로 붙였습니다.[29] 앞선 판의 'Embedded, A-SPICE, C, C++' 와 낱말이 같고 표기만 다릅니다.[1][29] 팀 소개도 그대로라서 A-SPICE 인증을 바탕으로 표준화된 개발 절차를 운영한다는 문장이 다시 실렸습니다.[29] 플랫폼은 2024년 A-SPICE 레벨 3 을 받았습니다.[9]",
+      "actually": {
+        "intro": "꼬리표 넷을 이 자리의 일로 옮기면 이렇습니다.",
+        "items": [
+          "**Embedded** — 통신 모듈은 PC 가 아니라 MCU(작은 차량용 칩) 위에서 돈다. Classic 플랫폼은 응용·RTE·BSW 세 층이 마이크로컨트롤러 위에서 돈다고 AUTOSAR 가 설명한다.[30]",
+          "**C** — Classic BSW 의 API 는 C 로 정의돼 있고, 회사 설정 도구가 설정값에서 C 코드를 만들어 컴파일까지 부른다.[5][14]",
+          "**C++** — AUTOSAR 의 다른 갈래인 Adaptive 플랫폼은 POSIX 운영체제 위에서 서비스 지향 통신(ara::com)을 쓴다.[31] 이 자리에서 C++ 을 어디에 쓰는지는 공고·팀 소개에 나오지 않는다.{추론}",
+          "**A-SPICE** — 요구사항 → 설계 → 구현 → 단위·통합·요구사항 시험을 단계마다 남기고 위아래를 추적으로 잇는 절차 모델이다.[21]"
+        ]
+      },
+      "level": {
+        "basic": "C 포인터·비트 연산·구조체 · volatile·인터럽트",
+        "work": "MCU 데이터시트 읽기 · 크로스 컴파일 · 요구사항 ID 로 코드·시험 잇기",
+        "team": "AUTOSAR SWS 요구사항 구현·추적 · MISRA C · A-SPICE 산출물"
+      },
+      "how_far": "자격요건 본문은 '임베디드 SW 개발 경험' 한 줄이고, 꼬리표는 무엇을 써 봤는지 보는 표시입니다.[29] 위의 'Embedded, A-SPICE, C, C++' 줄과 같은 준비 — C 로 MCU 위 모듈 하나를 시험까지 끝내 본 경험 — 이면 됩니다.{추론}",
+      "refs": [1, 5, 9, 14, 21, 29, 30, 31],
+      "study": ["grenning-tdd", "aspice-pam40", "autosar-lsa"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Classic Autosar 통신 스택 개발",
+      "short": "새 잡코리아 판에서 자격요건 칸 맨 위에 실린 포지션 이름 — 자동차 제어기용 AUTOSAR 의 통신 층을 만드는 자리라는 뜻.",
+      "why": "새 판은 '포지션 및 자격요건' 칸 제목에 포지션 이름을 'Classic Autosar 통신 스택 개발'로 적고, 바로 아래 담당업무에 CAN/ETH/LIN BSW 개발을 둡니다.[29] 앞선 잡코리아 판은 같은 칸에 옆 팀 공고 이름('OS/Mode 모듈 개발 및 플랫폼 개발')이 실려 있었는데, 새 판에서 이 자리 이름으로 바로잡혔습니다.[1][24][29] 그러니 요건이라기보다 **이 자리가 무엇인지 알리는 이름**입니다.{추론} 팀은 mobilgene Classic 의 CAN·LIN·ETH 통신 스택 개발과 지원을 맡는다고 소개합니다.[29]",
+      "actually": {
+        "intro": "이름을 세 토막으로 나눠 읽습니다.",
+        "items": [
+          "**Classic** — AUTOSAR 에는 두 갈래가 있다. Classic 은 응용·RTE(런타임 환경)·BSW(기본 SW) 세 층이 마이크로컨트롤러 위에서 돌고, 설정 파일(.arxml)에서 생성기가 RTE 와 BSW(OS 포함)를 만들어 낸다.[30] Adaptive 는 POSIX 운영체제가 도는 고성능 프로세서용으로, 실행 중에 서비스를 찾아 쓰는 서비스 지향 구조다.[31]",
+          "**Autosar** — 완성차·부품사가 함께 정한 차량 SW 표준이다. 표준이 모듈 이름과 API 를 정하므로 회사마다 구현은 달라도 층 구조는 같다.[14]",
+          "**통신 스택** — Com(신호 꾸러미) → PduR(경로 배정) → CanIf·LinIf·SoAd(버스별 인터페이스) → 드라이버로 내려가는 한 묶음과, 버스 상태·잠들기를 맡는 CanSM·CanNm 같은 관리자들이다.[14][15][17][18]",
+          "**두 갈래가 만나는 곳** — AUTOSAR 는 Classic 의 신호를 Adaptive 의 서비스로 바꿔 잇는 장치(Signal-to-Service Translation)를 두고 두 플랫폼이 나란히 돈다고 설명한다.[31] 팀이 DDS 같은 프로토콜과의 융합을 준비한다고 한 것도 이 흐름 위에 있다.[29]{추론}"
+        ]
+      },
+      "how_far": "이 줄을 '통신 스택을 개발해 본 사람만'으로 읽을 필요는 없습니다 — 실제 자격요건은 '임베디드 SW 개발 경험'이고, mobilgene Classic 사용 경험은 우대사항으로 따로 있습니다.[29] 지원 전에는 Classic 과 Adaptive 의 차이, CAN 한 갈래(Com → PduR → CanIf → Can)가 무엇을 맡는지 설명할 수 있는 정도를 출발선으로 잡습니다.{추론}",
+      "refs": [1, 14, 15, 17, 18, 24, 29, 30, 31],
+      "study": ["mathworks-autosar-ko", "autosar-lsa", "soffar-autosar", "hae-webinar"]
     },
     {
       "section": "qualification",
@@ -280,7 +322,10 @@
     {"n": 25, "title": "지디넷코리아 · 현대오토에버, 상반기 매출 2.2조 돌파…SI 부문 26% 급성장", "url": "https://zdnet.co.kr/view/?no=20260814185634", "kind": "news", "date": "2026-08-14", "note": "2026년 반기보고서 기준 직원 수·급여"},
     {"n": 26, "title": "DART · 현대오토에버 2025 사업보고서(직원 등의 현황)", "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318001324", "kind": "company", "date": "2026-03-18"},
     {"n": 27, "title": "현대오토에버 채용 · Life(복리후생)", "url": "https://career.hyundai-autoever.com/ko/life", "kind": "company"},
-    {"n": 28, "title": "현대오토에버 · 국내 사업장", "url": "https://www.hyundai-autoever.com/kor/about/workplace/domestic/contents.do?cntnSeq=239", "kind": "company"}
+    {"n": 28, "title": "현대오토에버 · 국내 사업장", "url": "https://www.hyundai-autoever.com/kor/about/workplace/domestic/contents.do?cntnSeq=239", "kind": "company"},
+    {"n": 29, "title": "잡코리아 · 현대오토에버 Classic Autosar 통신 스택 개발 (2026-12 재게시)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50472618", "kind": "posting", "date": "2026-12-02", "note": "경력 3년↑. 포지션 칸 이름이 이 자리 이름으로 바로잡혔고, 꼬리표를 '#Embedded #A-SPICE #C, C++' 로 적었다"},
+    {"n": 30, "title": "AUTOSAR · Classic Platform", "url": "https://www.autosar.org/standards/classic-platform", "kind": "reference", "note": "응용·RTE·BSW 세 층이 마이크로컨트롤러 위에서 돌고, .arxml 설정에서 생성기가 RTE·BSW 를 만든다"},
+    {"n": 31, "title": "AUTOSAR · Adaptive Platform", "url": "https://www.autosar.org/standards/adaptive-platform", "kind": "reference", "note": "POSIX 운영체제 위 서비스 지향 구조(ara::com), Classic 과의 Signal-to-Service Translation"}
   ],
   "caveat": "회사 웨비나는 2021년 무렵 발표라 모듈 수·지원 MCU·판 번호는 지금 달라졌을 수 있습니다(2025년 기사는 2.0 판 63개 모듈). 팀의 통신 모듈 내부 설계·현대차 특화 사양은 공개되지 않아, 모듈 동작은 AUTOSAR 공개 표준 문서로 '보통 이런 것'을 보였습니다. 잡코리아 판의 'OS/Mode' 줄은 옆 팀 공고 이름이 섞인 것으로 보이며 회사가 확인한 것은 아닙니다."
 }
