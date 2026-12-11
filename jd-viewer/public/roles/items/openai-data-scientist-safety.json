@@ -1,0 +1,476 @@
+{
+ "id": "openai-data-scientist-safety",
+ "company": "OpenAI",
+ "role": "Data Scientist, Safety",
+ "team": "Safety 조직 · Safety Systems · Integrity · Product Policy 중 한 팀",
+ "jobs": [
+  "ats-ashby:OpenAI:90c711dc-5f50-46e3-a5ab-82359a56d683"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "ChatGPT·API 에서 **나쁜 일이 얼마나 자주 일어나나**(유병률)를 재고, 그것을 막는 분류기·규칙·사람 검토가 **무엇을 놓치고 무엇을 잘못 막나**를 숫자로 보여 주는 자리입니다.[1][3][4]",
+  "env": "주 사용자 8억 명 규모라 0.1% 도 수십만 명입니다.[14] 해로운 대화가 워낙 드물어 OpenAI 도 실제 사용량만으로 재지 않고 어려운 사례를 따로 모아 평가합니다.[5]",
+  "oneline": "모델을 만드는 자리가 아니라 **재는 자리**. 통계·실험·SQL·Python 으로 '얼마나 자주·얼마나 막았나·대신 무엇을 잃었나'를 답합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "As a Data Scientist, Safety, you will help solve complex and ambiguous problems where rigorous analysis directly informs critical decisions.",
+   "short": "답이 정해지지 않은 안전 문제를 숫자로 풀고, 그 분석이 출시·차단 같은 큰 결정에 바로 쓰이는 자리다.",
+   "why": "같은 조직의 Integrity 공고는 이 팀이 하는 일을 '어디에 손을 쓸지, 그 조치가 통했는지 정하는 것'이라고 적었습니다. 결제 차단 규칙은 사기를 막지만 정상 결제도 막으니, **양쪽을 다 재는 것**이 일이라고 했습니다.[3]",
+   "how_far": "결정 자체는 제품·정책 쪽이 합니다. 데이터 과학자는 '켜면 무엇을 얻고 무엇을 잃나'를 숫자와 불확실성까지 붙여 내놓는 사람입니다.[3][4]",
+   "refs": [3, 4]
+  },
+  {
+   "section": "task",
+   "quote": "Depending on your background and team alignment, you may work on areas such as:",
+   "short": "아래 아홉 줄을 다 하는 게 아니라, 들어가는 팀(Safety Systems·Integrity·Product Policy)에 따라 고른다.",
+   "why": "한 공고로 여러 팀의 데이터 과학자를 같이 뽑습니다.[1] 같은 회사의 팀별 공고를 보면 Integrity 는 결제·프로모션 악용·계정 탈취를[3], Preparedness(Safety Systems 안)는 생물·사이버 위험을 막는 분류기를 봅니다.[4]",
+   "how_far": "지원서에서 어느 팀 쪽 경험(사기·보안·모델 평가 등)이 강한지 분명히 하는 편이 좋습니다. {추론}",
+   "refs": [1, 3, 4]
+  },
+  {
+   "section": "task",
+   "quote": "Measure harmful or abusive behavior across OpenAI’s products",
+   "short": "해로운 사용이 전체 중 얼마나 되는지(유병률)를 표본을 뽑아 사람이 판정해 추정한다.",
+   "why": "OpenAI 는 2025-10 에 한 주 사용자 중 약 0.15% 가 자살 계획 신호가 있는 대화를, 약 0.07% 가 정신병·조증 신호를 보인다는 **첫 추정치**를 냈습니다. 이렇게 드문 일은 실사용 측정만으로는 부족해 어려운 대화를 모은 평가 세트를 따로 만들었다고 했습니다.[5]",
+   "actually": {
+    "intro": "유병률을 재는 보통 방법입니다(Meta 가 공개한 방식).[13]",
+    "items": [
+     "**분모 정하기** — 사용자 수인가, 대화 수인가, 메시지 수인가. OpenAI 도 사용자 비율과 메시지 비율을 따로 냈다.[5]",
+     "**표본 뽑기** — 전체에서 무작위로 뽑되, 해로운 것이 몰리는 곳은 더 많이 뽑고 나중에 가중치로 되돌린다.[13]",
+     "**사람이 판정** — 정책 기준으로 '해롭다/아니다'를 단다. 판정 교육이 바뀌면 숫자도 바뀐다.[13]",
+     "**구간으로 말하기** — 95% 신뢰구간. 너무 드물면 '이 값보다는 작다'는 상한만 낸다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "층별 표본으로 유병률 추정 (가상 숫자, 직접 돌린 출력)",
+     "body": "점수 높은 대화 2만 건 중 400건, 낮은 대화 998만 건 중 1,600건을 사람이 봤습니다. 구간이 넓은 이유는 거의 다 '점수 낮음' 층의 4건 때문입니다 — 놓친 것을 재는 데 표본이 가장 많이 필요합니다.",
+     "lang": "python",
+     "code": "import math\nstrata = {  # 층: (전체 수, 뽑아 본 수, 해롭다고 단 수)\n    \"점수 높음\": (20_000, 400, 120),\n    \"점수 낮음\": (9_980_000, 1_600, 4),\n}\nN = sum(n for n, _, _ in strata.values())\np_hat = var = 0.0\nfor n, m, k in strata.values():\n    w, p = n / N, k / m\n    p_hat += w * p\n    var += w * w * p * (1 - p) / m\nse = math.sqrt(var)\nprint(f\"{p_hat:.4%} ({p_hat-1.96*se:.4%} ~ {p_hat+1.96*se:.4%})\")\n# 0.3095% (0.0651% ~ 0.5539%)"
+    }
+   ],
+   "how_far": "판정 기준(무엇이 해로운가)은 정책 팀이 정합니다. 데이터 과학자는 **표본 설계·가중치·구간**을 책임지고, 판정자끼리 얼마나 일치하나도 같이 봅니다 — OpenAI 의 임상의 판정 일치도는 71~77% 였습니다.[5]",
+   "refs": [5, 13],
+   "study": ["oa-sensitive", "meta-prevalence", "sm-confint"]
+  },
+  {
+   "section": "task",
+   "quote": "Detect fraud, manipulation, coordinated misuse",
+   "short": "결제 사기·계정 탈취·여러 계정이 짜고 하는 악용을 데이터에서 찾아낸다.",
+   "why": "OpenAI 는 2024-02 부터 2025-10 까지 40개 넘는 악용 조직(사기·사이버 공격·여론 조작)을 찾아 막았다고 보고했고, 이들이 AI 로 새 무기를 얻기보다 **옛 수법을 더 빠르게** 돌린다고 정리했습니다.[8] Integrity 팀 공고는 결제·프로모션 악용, 계정·API 키 탈취, 광고주 악용을 맡는다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**이상한 활동 조사** — 얼마나 흔한가, 누가 당하나, 비용이 얼마인가를 재서 어디에 집중할지 권한다.[3]",
+     "**묶음 찾기** — 같은 결제 수단·같은 기기·비슷한 시간대처럼 계정 사이 연결로 '조직'을 본다. {추론}",
+     "**조치** — 정책 위반이면 계정을 막고, 알게 된 것은 업계 동료와 나눈다.[8]"
+    ]
+   },
+   "how_far": "탐지 시스템을 직접 짓기보다 **찾고·크기를 재고·조치가 통했나 확인**하는 쪽입니다. 수사관·엔지니어와 같이 일합니다.[3][8]",
+   "refs": [3, 8],
+   "study": ["oa-threat"]
+  },
+  {
+   "section": "task",
+   "quote": "Evaluate and improve safety classifiers, rules systems, mitigation systems, and human review workflows",
+   "short": "해로운 것을 거르는 분류기·규칙·사람 검토가 무엇을 놓치고 무엇을 잘못 막는지 재고 고친다.",
+   "why": "OpenAI 의 거르기는 여러 겹입니다. 생물·자해 영역은 작고 빠른 분류기가 먼저 걸러 내고, 정책 문서를 읽고 판단하는 큰 모델(Safety Reasoner)이 다시 봅니다 — 최근 출시에서 이것이 전체 연산의 최대 16% 를 썼습니다.[7] 생물 위험 감시기는 시험에서 위험한 요청의 98.7% 를 거절했지만, 막힌 뒤 말을 바꿔 다시 묻는 사람은 시험에 없어 **사람 감시를 같이 둔다**고 했습니다.[12]",
+   "actually": {
+    "items": [
+     "**표본으로 오류 재기** — 걸러진 것·통과한 것에서 표본을 뽑아 사람이 판정하고, 무엇을 놓쳤고 무엇을 잘못 막았나를 사용자·제품별로 나눠 본다.[3]",
+     "**드문 범주 찾기** — OpenAI 의 콘텐츠 분류 연구는 '애매한 점수'의 표본을 골라 판정받는 방식(능동 학습)으로 드문 해로운 사례를 무작위보다 최대 22배 더 모았다.[6]",
+     "**판정 품질 점검** — 판정 지침과 맞춤 회의, 서로 다른 모델로 잘못 단 라벨 찾기.[6]",
+     "**평가 지표** — 드문 범주는 정확도가 아니라 정밀도-재현율 곡선 아래 넓이(AUPRC)로 본다.[6]",
+     "**사람 검토 흐름** — 검토 대기량·검토 결과를 데이터로 삼아 검토 기준이 어디서 흔들리나 본다.[3]"
+    ]
+   },
+   "how_far": "분류기 학습은 엔지니어·연구자 몫이고, 이 자리는 **평가 설계와 오류 분석**입니다. 최소선은 혼동행렬·정밀도·재현율·문턱값을 손으로 계산하고 '어느 쪽 실수가 더 비싼가'를 말할 수 있는 것.[4]",
+   "refs": [3, 4, 6, 7, 12],
+   "study": ["oa-holistic", "oa-safeguard", "sk-pr"]
+  },
+  {
+   "section": "task",
+   "quote": "Design experiments and causal analyses to understand product, policy, and mitigation impacts",
+   "short": "정책·차단을 켰을 때 정말 효과가 있었는지, 실험(홀드아웃)이나 인과 분석으로 확인한다.",
+   "why": "Integrity 공고는 일부 사용자를 무작위로 빼 두는 **홀드아웃**을 설계하고, 무작위가 어려우면 준실험·관찰 방법을 쓰며, 막은 사기와 함께 정상 사용자·매출·연산비·검토량에 준 영향까지 재라고 적었습니다. 그 결과로 '켜기·넓히기·고치기·끄기'를 권합니다.[3]",
+   "examples": [
+    {
+     "title": "결제 차단 규칙의 홀드아웃 (가상 숫자, 직접 돌린 출력)",
+     "body": "95% 에 켜고 5% 는 꺼 뒀습니다. 사기는 10만 건당 200건 줄었지만 정상 결제도 10만 건당 200건 막혔습니다 — 이 둘을 나란히 놓는 것이 결론입니다.",
+     "lang": "python",
+     "code": "import math\non  = dict(n=190_000, fraud=95, blocked_good=380)\noff = dict(n=10_000,  fraud=25, blocked_good=0)\nr = lambda g, k: g[k] / g[\"n\"]\nd = r(on, \"fraud\") - r(off, \"fraud\")\nse = math.sqrt(r(on,\"fraud\")*(1-r(on,\"fraud\"))/on[\"n\"] + r(off,\"fraud\")*(1-r(off,\"fraud\"))/off[\"n\"])\nprint(f\"차이 {d:.3%} ({d-1.96*se:.3%} ~ {d+1.96*se:.3%})\")\nprint(f\"정상 차단 {r(on,'blocked_good'):.3%}\")\n# 차이 -0.200% (-0.298% ~ -0.102%)\n# 정상 차단 0.200%"
+    }
+   ],
+   "how_far": "A/B 실험의 기본(무작위 배정·표본 크기·신뢰구간)에 더해, 무작위가 안 될 때 쓰는 이중차분·성향점수 같은 방법을 **언제 쓰면 안 되는지까지** 설명할 수 있으면 됩니다.[3]",
+   "refs": [3],
+   "study": ["kohavi", "facure-ko", "facure-free"]
+  },
+  {
+   "section": "task",
+   "quote": "Build prevalence estimators, dashboards, monitoring systems, and executive decision frameworks",
+   "short": "유병률을 매주 자동으로 재는 장치와 대시보드·경보를 만들고, 임원이 바로 결정할 수 있는 틀로 정리한다.",
+   "why": "Preparedness 팀 공고는 이 일을 '평가를 돌리는 것 이상'이라고 했습니다 — 문제를 일찍 잡고, 시간에 따라 효과를 재고, **과잉 차단과 과소 차단을 둘 다 줄이는** 감시 체계를 만드는 것.[4] Integrity 공고도 기준선과 안전 지표(가드레일)를 정하고 악용·사용자 불편·운영 성과의 변화를 띄우는 감시를 요구합니다.[3]",
+   "actually": {
+    "items": [
+     "**유병률 추정기** — 매주 같은 방식으로 표본을 뽑고 판정받아 구간과 함께 낸다.[13]",
+     "**대시보드** — 유병률·차단량·잘못 막은 비율·검토 대기량을 사용자 집단·용도별로.[4]",
+     "**경보** — 기준선에서 벗어나면 알린다. 적대적인 사용자는 우회 방법을 바꾸므로 분포 변화가 잦다.[4]",
+     "**결정 틀** — '이 문턱이면 사기 X 를 막고 정상 Y 를 막는다'처럼 선택지와 대가를 한 장에.[4]"
+    ]
+   },
+   "how_far": "보고서로 끝나지 않고 **결과를 바꾸는** 지표를 만들어 본 경험을 봅니다(Preparedness 공고의 자격 요건 문장).[4]",
+   "refs": [3, 4, 13],
+   "study": ["meta-prevalence", "oa-sensitive"]
+  },
+  {
+   "section": "task",
+   "quote": "Diagnose gaps in safety and integrity systems using behavioral and product data, and help quantify and navigate false positive / false negative tradeoffs",
+   "short": "놓친 것(거짓 음성)과 잘못 막은 것(거짓 양성)을 숫자로 재고, 문턱값을 어디에 둘지 정하게 돕는다.",
+   "why": "OpenAI 는 드문 일을 표시할 때 정밀도와 재현율이 맞바뀐다는 점을 직접 언급했습니다.[5] Preparedness 공고도 '과잉 차단(불필요한 불편)'과 '과소 차단(놓친 해)'의 흐름을 찾고 고객 영향을 재라고 적었습니다.[4]",
+   "examples": [
+    {
+     "title": "드문 일은 정밀도가 무너진다 (직접 돌린 출력)",
+     "body": "유병률 0.15%, 재현율 90%, 정상을 잘못 잡는 비율 1% 인 분류기를 100만 명에 돌리면 — 잡힌 것의 88% 가 정상입니다. 그래서 자동 차단 대신 사람 검토나 두 번째 모델로 넘기는 흐름이 생깁니다.[7]",
+     "lang": "python",
+     "code": "users, prev = 1_000_000, 0.0015\nrecall, fpr = 0.90, 0.01\ntp = users * prev * recall\nfp = users * (1 - prev) * fpr\nprint(f\"진짜 {tp:,.0f} · 잘못 {fp:,.0f} · 정밀도 {tp/(tp+fp):.1%}\")\n# 진짜 1,350 · 잘못 9,985 · 정밀도 11.9%"
+    }
+   ],
+   "how_far": "어느 실수가 더 비싼지는 영역마다 다릅니다(생물 위험은 놓치는 쪽, 결제는 정상 고객을 막는 쪽이 문제가 되기 쉽다). {추론} 데이터 과학자는 **두 비용을 같은 표에** 놓는 일까지 합니다.[3]",
+   "refs": [3, 4, 5, 7],
+   "study": ["sk-pr", "oa-holistic"]
+  },
+  {
+   "section": "task",
+   "quote": "Translate ambiguous safety risks into measurable problems and evidence-based recommendations",
+   "short": "'이게 위험한 것 같다'를 '무엇을, 어떤 분모로, 얼마나 정확히 재면 답이 나오나'로 바꾼다.",
+   "why": "정신 건강 대화 작업에서 OpenAI 는 먼저 원하는 응답과 원하지 않는 응답을 정의하는 분류 기준을 만들고, 그 기준으로 평가 세트와 유병률을 쟀습니다.[5] 막연한 걱정이 지표가 되는 순서입니다.",
+   "actually": {
+    "items": [
+     "**정의** — 무엇이 해로운가를 정책 팀과 문장으로 합의(판정 지침).[5]",
+     "**측정 가능하게** — 사용자 비율·메시지 비율·응답 품질 비율 중 무엇으로 볼지.[5]",
+     "**권고** — 숫자에 불확실성을 붙이고 '그래서 무엇을 하자'로 끝낸다.[3]"
+    ]
+   },
+   "refs": [3, 5],
+   "study": ["oa-sensitive"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Product, Engineering, Policy, Research, and Operations teams to improve safety outcomes",
+   "short": "제품·엔지니어·정책·연구·운영(검토 인력) 팀과 같이 일해 숫자를 실제 변화로 옮긴다.",
+   "why": "분석이 출시·정책·검토 기준을 바꿔야 의미가 있어서입니다. Integrity 공고도 발견을 개선으로 바꾸고 **배포 뒤에 무엇이 일어났나**까지 재라고 적었습니다.[3] 정신 건강 작업에는 임상의 170명 넘게 참여했습니다 — 정책 밖의 전문가와도 일합니다.[5]",
+   "refs": [3, 5]
+  },
+  {
+   "section": "task",
+   "quote": "Build zero-to-one analytical systems in rapidly evolving domains",
+   "short": "정해진 지표·데이터 체계가 없는 새 영역에서 측정 체계를 처음부터 만든다.",
+   "why": "새 위험 영역이 계속 생깁니다. Preparedness 공고는 사이버 위협, 모델의 통제 상실·방해(sabotage) 같은 새 영역으로 감시를 넓힌다고 적었고[4], 회사의 위험 기준(Preparedness Framework)은 2025-04 개정에서 'AI 자기 개선'을 추적 범주로 새로 넣었습니다.[9]",
+   "how_far": "표·지표·판정 지침·대시보드를 백지에서 한 벌 만들어 본 경험이 가장 직접적인 증거입니다. {추론}",
+   "refs": [4, 9],
+   "study": ["oa-preparedness"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ideal Candidate",
+   "short": "여기부터 이 자리가 바라는 사람 — 자격 요건이다.",
+   "why": "아래 7줄이 자격 요건, 그 다음 6줄은 '있으면 도움 되는 배경'입니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "We’re looking for strong Data Scientists who thrive in ambiguous, high-leverage environments.",
+   "short": "문제가 정해지지 않았고 결과가 크게 번지는 환경에서 잘하는 데이터 과학자를 찾는다.",
+   "why": "한 번의 판단이 수억 명에게 적용됩니다 — ChatGPT 주 사용자는 2025-10 기준 8억 명 넘게였습니다.[14] Preparedness 공고는 같은 말을 '문제 문장 하나를 받아 혼자 분석 전체를 짜는 사람'으로 풀었습니다.[4]",
+   "refs": [4, 14]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may be a fit if you have:",
+   "short": "아래 일곱 가지가 맞으면 지원하라는 안내다.",
+   "why": "공고는 연차를 적지 않았습니다. 대신 같은 급여 범위의 Preparedness 공고는 '고위험 영역에서의 상당한 경험'을 요구해, 경력직 자리로 읽힙니다.[4][2] {추론}",
+   "refs": [2, 4]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong statistical reasoning and analytical judgment",
+   "short": "표본·구간·편향을 따져 '이 숫자를 믿어도 되나'를 판단하는 힘.",
+   "why": "Integrity 공고는 이것을 '불완전하거나 치우친 라벨로부터 추론하고, 불확실성이 결정에 어떤 영향을 주는지 설명하는 것'이라고 구체적으로 적었습니다.[3] 판정자 일치도가 71~77% 인 세계에서는 라벨 자체가 흔들립니다.[5]",
+   "level": {
+    "basic": "비율의 신뢰구간 · 가설 검정 · 표본 크기 계산",
+    "work": "층별·가중 표본 추정 · 드문 사건의 상한 · 다중 비교",
+    "team": "치우친 라벨 다루기 · 판정자 불일치 반영 · 불확실성을 결정 언어로"
+   },
+   "examples": [
+    {
+     "title": "하나도 안 나왔을 때 (3의 규칙, 직접 돌린 출력)",
+     "body": "3,000건을 봤는데 해로운 것이 0건이면 '0%'가 아니라 '95% 확률로 약 0.10% 아래'라고 말합니다. Meta 도 드문 위반은 상한만 공개합니다.[13]",
+     "lang": "python",
+     "code": "m = 3000\nprint(f\"{m}건 중 0건 → 95% 상한 약 {3/m:.2%}\")\n# 3000건 중 0건 → 95% 상한 약 0.10%"
+    }
+   ],
+   "refs": [3, 5, 13],
+   "study": ["sm-confint", "kohavi"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with experimentation, causal inference, or observational analysis",
+   "short": "실험(A/B·홀드아웃)이나 인과추론·관찰 분석으로 '이 조치 때문에 바뀌었나'를 답해 본 경험.",
+   "why": "안전 조치는 무작위로 끄기 어려운 경우가 많습니다(위험을 알면서 일부를 열어 둘 수 없다). 그래서 공고들이 실험과 함께 준실험·관찰 분석을 같이 적었습니다.[3][4]",
+   "level": {
+    "basic": "A/B 테스트 설계 · 무작위 배정 · 효과의 신뢰구간",
+    "work": "홀드아웃 · 이중차분 · 성향점수 · 단절 시계열",
+    "team": "끌 수 없는 조치의 효과 추정 · 적대적 사용자가 반응해 바뀌는 효과"
+   },
+   "refs": [3, 4],
+   "study": ["kohavi", "facure-ko", "facure-free"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong SQL and Python skills",
+   "short": "큰 로그를 SQL 로 직접 뽑고, Python 으로 분석·자동화한다 — 남이 뽑아 준 표를 기다리지 않는 수준.",
+   "why": "Integrity 공고는 여기에 한 가지를 더 적었습니다 — AI 도구로 큰 데이터를 빨리 조사하고 반복 분석을 자동화하되, **AI 가 만든 쿼리·코드·결론을 원 데이터로 검증**할 수 있어야 한다.[3]",
+   "level": {
+    "basic": "JOIN · GROUP BY · 윈도우 함수 · pandas 집계",
+    "work": "사용자·세션 단위 지표 정의 · 표본 추출 쿼리 · 재현 가능한 노트북",
+    "team": "AI 가 쓴 쿼리를 숫자로 대조 · 감시 작업을 코드로 상시화"
+   },
+   "refs": [3],
+   "study": ["sk-pr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience working with messy, incomplete, or noisy datasets",
+   "short": "빠진 값·틀린 라벨·치우친 표본이 섞인 데이터에서도 결론을 내 본 경험.",
+   "why": "안전 데이터는 원래 지저분합니다. OpenAI 의 콘텐츠 분류 연구는 라벨 실수를 찾는 단계를 따로 두었고, 질 낮은 합성 데이터를 많이 섞으면 오히려 성능이 떨어졌다고 보고했습니다.[6] 판정이 바뀌면 같은 데이터의 숫자도 바뀝니다.[13]",
+   "refs": [6, 13]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to structure open-ended business or risk problems",
+   "short": "'뭔가 이상하다'는 질문을 가설·지표·데이터·결론 순서의 분석 계획으로 쪼개는 능력.",
+   "why": "Integrity 공고는 '무엇을 잴지 정하는 것부터 행동을 권하고 효과를 확인하는 것까지' 맡는다고 적었습니다.[3]",
+   "how_far": "면접에서 '새 악용이 보인다, 어떻게 접근하겠나' 같은 열린 질문에 순서 있게 답할 수 있으면 됩니다. {추론}",
+   "refs": [3]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent communication with technical and non-technical stakeholders",
+   "short": "엔지니어에게는 방법을, 정책·임원에게는 '그래서 무엇을 할지'와 대가를 짧게 전한다.",
+   "why": "Preparedness 공고는 '결정에 바로 쓰는 지표와 맞바꿈을 담은 짧은 이야기'로 임원에게 전하라고 적었습니다.[4]",
+   "refs": [4]
+  },
+  {
+   "section": "qualification",
+   "quote": "High ownership and comfort operating independently",
+   "short": "지시를 기다리지 않고 문제를 맡아 끝까지 가져가는 사람.",
+   "why": "공고가 이 자리의 매력으로 '드문 수준의 주인의식과 가시성'을 들었습니다.[1] Preparedness 공고는 '매우 자율적인 개인 기여자(IC)'라고 못 박았습니다 — 관리자 자리가 아닙니다.[4]",
+   "refs": [1, 4]
+  },
+  {
+   "section": "preference",
+   "quote": "Helpful backgrounds include:",
+   "short": "여기부터는 필수가 아니라 있으면 도움 되는 배경이다.",
+   "why": "공고가 '도움 되는 배경'으로 따로 묶었습니다. 같은 조직의 Integrity 공고도 이 경험들을 '도움 됨'으로 적었습니다.[1][3]",
+   "refs": [1, 3]
+  },
+  {
+   "section": "preference",
+   "quote": "Trust & Safety / Integrity",
+   "short": "플랫폼의 유해물·악용을 다루는 신뢰·안전(T&S) 팀 경험 — 유병률·검토 흐름을 이미 안다.",
+   "why": "유병률 측정·사람 검토·정책 기준 같은 도구는 소셜 플랫폼 T&S 에서 먼저 다듬어졌습니다(Meta 의 유병률 공개가 예).[13] Preparedness 공고는 T&S 경험이 '도움 되지만 필수는 아니다'라고 적었습니다.[4]",
+   "refs": [4, 13],
+   "study": ["meta-prevalence"]
+  },
+  {
+   "section": "preference",
+   "quote": "Fraud & abuse",
+   "short": "결제 사기·프로모션 악용·계정 탈취를 잡아 본 경험 — Integrity 팀 일과 거의 같다.",
+   "why": "Integrity 팀이 맡는 일이 결제·프로모션 악용, 탈취된 계정·API 키, 광고주 악용입니다.[3]",
+   "refs": [3]
+  },
+  {
+   "section": "preference",
+   "quote": "Security analytics",
+   "short": "보안 로그(텔레메트리)로 공격을 찾는 분석 경험 — 사이버 악용 감시에 바로 쓰인다.",
+   "why": "Preparedness 공고는 사이버보안 데이터 과학 경험을 '강하게 선호'한다고 적었습니다 — 위협 모델링·적대적 행동·보안 로그.[4] 회사의 위험 기준도 사이버보안을 추적 범주로 둡니다.[9] 위협 보고서의 사례 다수가 사이버 공격자입니다.[8]",
+   "refs": [4, 8, 9],
+   "study": ["oa-threat"]
+  },
+  {
+   "section": "preference",
+   "quote": "AI/ML model measurement and evaluation",
+   "short": "모델을 평가 세트·지표로 재 본 경험 — 분류기·LLM 판정기의 성능과 보정(calibration)을 다룬다.",
+   "why": "Preparedness 공고는 분류기 평가·보정·문턱값·대규모 오류 분석 경험과, 적대적 환경(우회·분포 변화·되먹임)의 탐지 시스템 이해를 요구했습니다.[4] Integrity 공고는 LLM 기반 분류기를 평가해 본 경험을 '플러스'로 꼽았습니다.[3]",
+   "refs": [3, 4],
+   "study": ["oa-safeguard", "sk-pr"]
+  },
+  {
+   "section": "preference",
+   "quote": "Alignment and AI safety research",
+   "short": "모델이 의도대로 행동하나(정렬)를 연구해 본 경험 — 모델 자체의 잘못된 행동을 재는 일에 쓰인다.",
+   "why": "OpenAI 는 추론 모델의 생각 과정(chain-of-thought)을 다른 모델이 읽어 보상 해킹 같은 잘못된 행동을 잡을 수 있었다고 발표했습니다. 대신 나쁜 생각에 벌을 주면 모델이 의도를 숨기게 된다고 경고했습니다.[11] 이런 감시가 얼마나 잡는지 재는 것도 측정 문제입니다. {추론}",
+   "refs": [11],
+   "study": ["oa-cot"]
+  },
+  {
+   "section": "preference",
+   "quote": "Biosecurity, synthetic biology, infectious diseases, or computational biology",
+   "short": "생물 보안·합성생물학·감염병·계산생물학 배경 — 생물 위험 질문을 판정할 눈이 있다.",
+   "why": "OpenAI 는 2025-06 에 곧 나올 모델이 생물 분야 '높음' 능력에 이를 것으로 보고 다겹 방어(감시·계정 정지 포함)를 준비한다고 밝혔습니다.[10] 생물·화학은 회사 위험 기준의 추적 범주입니다.[9] 무엇이 위험한 질문인지 아는 사람이 있어야 분류기 오류를 판정할 수 있습니다. {추론}",
+   "refs": [9, 10],
+   "study": ["oa-preparedness"]
+  },
+  {
+   "section": "task",
+   "quote": "Why This Role",
+   "short": "여기부터는 요건이 아니라 회사가 꼽은 이 자리의 매력이다.",
+   "why": "공고 끝에 '왜 이 자리인가'로 다섯 줄을 붙였습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "task",
+   "quote": "Work on mission-critical problems with world-level impact",
+   "short": "회사의 핵심 문제이고, 결과가 전 세계 사용자에게 미친다.",
+   "why": "한 주 8억 명이 넘게 쓰는 제품이라 0.1% 도 80만 명입니다.[14]",
+   "refs": [14]
+  },
+  {
+   "section": "task",
+   "quote": "Help shape how frontier AI systems are deployed safely",
+   "short": "가장 앞선 모델을 어떤 안전장치와 함께 내놓을지 정하는 데 숫자로 참여한다.",
+   "why": "회사 위험 기준은 능력이 문턱을 넘으면 그에 맞는 안전장치를 갖춰야 배포한다는 구조이고, 그 안전장치가 얼마나 통하는지를 보고서로 확인합니다.[9]",
+   "refs": [9]
+  },
+  {
+   "section": "task",
+   "quote": "Operate with unusual ownership and visibility",
+   "short": "맡는 범위가 넓고, 분석이 임원에게 바로 보인다.",
+   "why": "공고들이 '임원 결정 틀'·'임원용 전달'을 업무로 적었습니다.[1][4]",
+   "refs": [1, 4]
+  },
+  {
+   "section": "task",
+   "quote": "Solve novel problems where there are no existing playbooks",
+   "short": "따라 할 선례가 없는 문제 — 측정 방법부터 새로 정한다.",
+   "why": "LLM 대화 속 정신 건강 신호처럼 이전 플랫폼에 없던 문제를 OpenAI 도 '첫 추정치'로 내며 방법을 계속 다듬는다고 했습니다.[5]",
+   "refs": [5]
+  },
+  {
+   "section": "task",
+   "quote": "Join highly collaborative teams working across OpenAI",
+   "short": "회사 곳곳의 팀과 같이 일한다.",
+   "why": "업무 줄의 협업 상대가 제품·엔지니어·정책·연구·운영 다섯 곳입니다.[1]",
+   "refs": [1]
+  }
+ ],
+ "fit": {
+  "good": [
+   "'이 숫자 믿어도 되나'를 먼저 묻는 사람",
+   "사기·보안·T&S 처럼 상대가 머리를 쓰는 데이터를 다뤄 본 사람[3][4]",
+   "백지에서 지표와 판정 기준을 만드는 게 즐거운 사람[1]",
+   "AI 안전에 진심인 사람 — Preparedness 공고가 자격으로 적었다[4]"
+  ],
+  "hard": [
+   "자해·악용·생물 위험 같은 무거운 내용을 데이터로 자주 본다 {추론}",
+   "모델을 만들기보다 재는 일이 중심이다[3]",
+   "공고는 경력 연차를 안 적었지만 급여 범위·요건으로 보면 경력직 자리다[2][4] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "해로운 대화가 0.1% 쯤이라면, 매주 그 비율을 어떻게 재겠어요? 구간은요?",
+   "a": "층별 표본·가중치·드문 경우의 상한.[13]"
+  },
+  {
+   "q": "재현율 90%·오탐 1% 분류기를 유병률 0.15% 에 쓰면 잡힌 것 중 진짜는 몇 %인가요?",
+   "a": "약 12% — 기저율 문제와 다단 거르기.[7]"
+  },
+  {
+   "q": "새 결제 차단 규칙이 통했는지 어떻게 보이겠어요? 무작위로 끌 수 없다면요?",
+   "a": "홀드아웃, 안 되면 준실험. 정상 사용자 비용도 같이.[3]"
+  },
+  {
+   "q": "판정자끼리 70% 쯤만 일치합니다. 이 라벨로 분류기를 어떻게 평가하나요?",
+   "a": "OpenAI 임상의 일치도 71~77%.[5]"
+  },
+  {
+   "q": "분류기를 막자 공격자가 말을 바꿔 다시 옵니다. 평가가 어떻게 달라져야 하나요?",
+   "a": "재시도 사용자는 시험에 없어 사람 감시를 둔 사례.[12]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용 · Data Scientist, Safety", "url": "https://jobs.ashbyhq.com/openai/90c711dc-5f50-46e3-a5ab-82359a56d683", "kind": "posting", "date": "2026-05", "note": "팀 소개·업무·요건·이 자리의 매력"},
+  {"n": 2, "title": "OpenAI 채용 게시판 API · 이 공고의 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-11", "note": "기본급 범위·주식 제공·근무 형태(Hybrid)·같은 부서 다른 공고의 범위"},
+  {"n": 3, "title": "OpenAI 채용 · Data Scientist, Integrity", "url": "https://jobs.ashbyhq.com/openai/f6cada21-0f54-4d8a-884e-e3c64edd4789", "kind": "posting", "date": "2026-11", "note": "같은 Safety 조직의 Integrity 팀 공고 — 업무가 더 구체적이다"},
+  {"n": 4, "title": "OpenAI 채용 · Data Scientist, Preparedness", "url": "https://jobs.ashbyhq.com/openai/bd1ac97f-20f9-4727-9f92-7064035a416f", "kind": "posting", "date": "2026-11", "note": "Safety Systems 안 Preparedness 팀 공고"},
+  {"n": 5, "title": "OpenAI · Strengthening ChatGPT's responses in sensitive conversations", "url": "https://openai.com/index/strengthening-chatgpt-responses-in-sensitive-conversations/", "kind": "company", "date": "2025-10-27", "note": "정신 건강 신호의 유병률 첫 추정·임상의 판정·일치도"},
+  {"n": 6, "title": "OpenAI · A Holistic Approach to Undesired Content Detection in the Real World (AAAI-23)", "url": "https://arxiv.org/abs/2208.03274", "kind": "company", "date": "2022-08", "note": "OpenAI 콘텐츠 분류기 — 능동 학습·라벨 품질·AUPRC"},
+  {"n": 7, "title": "OpenAI · Introducing gpt-oss-safeguard", "url": "https://openai.com/index/introducing-gpt-oss-safeguard/", "kind": "company", "date": "2025-10-29", "note": "내부 Safety Reasoner·다단 거르기·한계"},
+  {"n": 8, "title": "OpenAI · Disrupting malicious uses of AI: October 2025", "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai-october-2025", "kind": "company", "date": "2025-10-07", "note": "위협 보고서 — 40개 넘는 조직 차단"},
+  {"n": 9, "title": "OpenAI · Updating our Preparedness Framework", "url": "https://openai.com/index/updating-our-preparedness-framework/", "kind": "company", "date": "2025-04-15", "note": "추적 범주: 생물·화학, 사이버보안, AI 자기 개선"},
+  {"n": 10, "title": "OpenAI · Preparing for future AI capabilities in biology", "url": "https://openai.com/index/preparing-for-future-ai-capabilities-in-biology", "kind": "company", "date": "2025-06-18"},
+  {"n": 11, "title": "OpenAI · Detecting misbehavior in frontier reasoning models", "url": "https://openai.com/index/chain-of-thought-monitoring/", "kind": "company", "date": "2025-03-10"},
+  {"n": 12, "title": "TechCrunch · OpenAI's latest AI models have a new safeguard to prevent biorisks", "url": "https://techcrunch.com/2025/04/16/openais-latest-ai-models-have-a-new-safeguard-to-prevent-biorisks", "kind": "news", "date": "2025-04-16", "note": "o3·o4-mini 시스템 카드 보도 — 98.7%·사람 감시"},
+  {"n": 13, "title": "Meta Transparency Center · Prevalence metric", "url": "https://transparency.meta.com/policies/improving/prevalence-metric/", "kind": "reference", "note": "다른 회사 — 유병률을 재는 공개된 방식"},
+  {"n": 14, "title": "TechCrunch · Sam Altman says ChatGPT has hit 800M weekly active users", "url": "https://techcrunch.com/2025/10/06/sam-altman-says-chatgpt-has-hit-800m-weekly-active-users", "kind": "news", "date": "2025-10-06"},
+  {"n": 15, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "캘리포니아 급여 범위 공개 의무"},
+  {"n": 16, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+  {"n": 17, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"}
+ ],
+ "caveat": "팀 안의 지표 정의·문턱값·데이터 구조는 공개되지 않았습니다. OpenAI 자신의 글(유병률 추정·분류기 연구·위협 보고서)과 같은 조직의 다른 공고로 일을 보였고, 유병률을 재는 일반 방식은 Meta 의 공개 문서로 '보통 이런 것'을 보였습니다. 코드 예시의 숫자는 가상입니다. 회사 발표 영상은 이 직무에 맞는 것을 찾지 못해 쓰지 않았습니다.",
+ "resources": [
+  {"id": "oa-sensitive", "title": "Strengthening ChatGPT's responses in sensitive conversations", "by": "OpenAI · 2025", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/strengthening-chatgpt-responses-in-sensitive-conversations/", "why": "이 팀이 하는 일의 실물 — 분류 기준 정하기 → 어려운 평가 세트 → 임상의 판정 → 유병률 추정까지 한 글에 있다. 지원 전에 꼭 읽는다."},
+  {"id": "oa-holistic", "title": "A Holistic Approach to Undesired Content Detection in the Real World", "by": "Markov 외 · OpenAI · AAAI-23", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2208.03274", "why": "드문 해로운 사례를 능동 학습으로 모으고, 라벨 품질을 지키고, AUPRC 로 재는 법 — 업무 '분류기 평가·개선' 줄의 교과서."},
+  {"id": "oa-safeguard", "title": "User guide for gpt-oss-safeguard", "by": "OpenAI · ROOST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.openai.com/cookbook/articles/gpt-oss-safeguard-guide", "why": "정책 문서를 읽고 판정하는 LLM 분류기를 직접 돌려 보고 평가할 수 있다 — 'LLM 기반 분류기 평가' 우대 경험을 집에서 만드는 재료."},
+  {"id": "oa-threat", "title": "Disrupting malicious uses of AI (위협 보고서 모음)", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/global-affairs/disrupting-malicious-uses-of-ai/", "why": "어떤 사기·조작·사이버 악용이 실제로 잡혔나 — 'coordinated misuse' 줄이 무슨 뜻인지 사례로 익힌다."},
+  {"id": "oa-preparedness", "title": "Preparedness Framework (v2)", "by": "OpenAI · 2025", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://openai.com/index/updating-our-preparedness-framework/", "why": "어떤 위험을 추적하고 어떤 안전장치를 요구하나 — Safety Systems·생물 보안 쪽 면접의 배경지식."},
+  {"id": "oa-cot", "title": "Detecting misbehavior in frontier reasoning models", "by": "OpenAI · 2025", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://openai.com/index/chain-of-thought-monitoring/", "why": "모델 자체의 잘못된 행동을 감시하는 법과 그 함정 — 정렬 연구 우대 줄의 입구."},
+  {"id": "meta-prevalence", "title": "Prevalence metric", "by": "Meta Transparency Center", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://transparency.meta.com/policies/improving/prevalence-metric/", "why": "유병률의 분모·표본·가중치·상한을 공개한 드문 문서. 업무 '유병률 추정기' 줄을 설계할 때 본보기."},
+  {"id": "sm-confint", "title": "statsmodels · proportion_confint", "by": "statsmodels 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.statsmodels.org/stable/generated/statsmodels.stats.proportion.proportion_confint.html", "why": "비율의 신뢰구간(Wilson·Clopper-Pearson 등)을 한 줄로 — 드문 비율일수록 어떤 방법을 써야 하나 비교해 본다."},
+  {"id": "sk-pr", "title": "scikit-learn · Precision-Recall", "by": "scikit-learn 공식 예제", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_precision_recall.html", "why": "문턱값을 움직이며 정밀도·재현율이 맞바뀌는 것을 그려 본다 — 거짓 양성/음성 맞바꿈 줄의 손 연습."},
+  {"id": "kohavi", "title": "Trustworthy Online Controlled Experiments", "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.cambridge.org/universitypress/subjects/computer-science/knowledge-management-databases-and-data-mining/trustworthy-online-controlled-experiments-practical-guide-b-testing", "why": "A/B 실험·지표·가드레일의 표준서. 홀드아웃과 '지표가 왜 거짓말하나' 장을 먼저."},
+  {"id": "facure-ko", "title": "실무로 통하는 인과추론 with 파이썬", "by": "마테우스 파쿠레 · 한빛미디어 · 2024", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0", "why": "A/B 테스트·성향점수·이중차분·통제집단합성을 파이썬으로. 무작위가 안 될 때의 효과 추정을 한국어로."},
+  {"id": "facure-free", "title": "Causal Inference for the Brave and True", "by": "Matheus Facure", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://matheusfacure.github.io/python-causality-handbook/", "why": "같은 저자의 무료 온라인 책. 잠재적 결과·편향부터 차근차근 — 위 책 전에 맛보기."}
+ ],
+ "study_path": [
+  {"title": "이 팀의 일을 글로 읽기", "time": "1주", "goal": "유병률·분류기 오류·위협 사례가 각각 무엇을 재는지 말로 설명할 수 있다.", "resources": ["oa-sensitive", "oa-threat", "meta-prevalence"], "task": "OpenAI 정신 건강 글의 숫자(사용자 비율·메시지 비율·일치도)를 표 하나로 정리하고, 각 숫자의 분모가 무엇인지 적는다."},
+  {"title": "드문 비율 재기", "time": "2주", "goal": "층별 표본으로 유병률을 추정하고 구간·상한을 낼 수 있다.", "resources": ["sm-confint", "meta-prevalence"], "task": "가상 대화 100만 건(해로운 것 0.2%)을 만들고, 무작위 2,000건과 분류기 점수로 나눈 층별 2,000건 두 방식으로 유병률을 추정해 구간 폭을 비교한다."},
+  {"title": "분류기 평가와 맞바꿈", "time": "2~3주", "goal": "문턱값마다 정밀도·재현율·검토량을 계산하고 하나를 골라 이유를 설명한다.", "resources": ["sk-pr", "oa-holistic", "oa-safeguard"], "task": "공개 유해 텍스트 데이터셋에 작은 분류기(또는 gpt-oss-safeguard)를 돌리고, 오류 50건을 손으로 분류해 '무엇을 놓쳤나' 보고서 한 장을 쓴다."},
+  {"title": "조치의 효과 재기", "time": "3~4주", "goal": "홀드아웃과 준실험으로 조치의 효과와 부작용을 같이 낸다.", "resources": ["kohavi", "facure-free", "facure-ko"], "task": "가상 결제 로그로 차단 규칙의 홀드아웃 분석(막은 사기·막힌 정상)을 하고, 같은 데이터에서 무작위가 없다고 가정한 이중차분 결과와 비교한다."},
+  {"title": "위험 영역 배경 (선택)", "time": "계속", "goal": "생물·사이버·정렬 중 한 영역의 위험 기준과 감시 방식을 설명할 수 있다.", "resources": ["oa-preparedness", "oa-cot"], "task": "고른 영역의 '과잉 차단 vs 과소 차단' 비용을 예시로 들고, 어떤 지표로 매주 감시할지 대시보드 설계를 한 장 그린다."}
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $265K ~ $380K** 와 **주식 제공**이 적혀 있다 — 같은 Safety 조직의 Integrity·Preparedness 데이터 과학자 공고와 같은 범위",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $265,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $380,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"},
+   {"label": "Data Scientist, Integrity", "value": "연 $265,000 ~ $380,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 Safety 조직, 2026-11 게시 [2][3]"},
+   {"label": "Data Scientist, Preparedness", "value": "연 $265,000 ~ $380,000", "basis": "공고 · 2026년", "peer": true, "note": "Safety Systems 안, 2026-11 게시 [2][4]"},
+   {"label": "Data Scientist, Core Experimentation", "value": "연 $347,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 데이터 과학 부서의 실험 플랫폼 자리, 시애틀 [2]"}
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [15]. 기본급만이고 주식은 따로라, 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+   {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+   {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+   {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+   {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+   {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+   {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+   {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+   {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"}
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인) [16]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 'San Francisco (Remote)'이고[1], 채용 게시판의 근무 형태 칸은 'Hybrid'다 [2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [17]."
+ }
+}
