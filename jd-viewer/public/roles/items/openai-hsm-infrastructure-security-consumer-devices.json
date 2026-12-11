@@ -1,0 +1,723 @@
+{
+ "id": "openai-hsm-infrastructure-security-consumer-devices",
+ "company": "OpenAI",
+ "role": "HSM 인프라 보안 소프트웨어 엔지니어 (소비자 기기)",
+ "team": "Consumer Devices · Software",
+ "jobs": [
+  "ats-ashby:OpenAI:a14780e7-0316-478c-8e6a-d7629c31c49d"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "OpenAI 가 만드는 기기에 쓰일 **서명 키를 지키는 금고(HSM, 하드웨어 보안 모듈)와, 그 금고에 '이건 서명해도 된다'를 판단해 넘기는 정책 경계**를 직접 코드로 만듭니다 — 기기 인증서 발급·펌웨어 서명·키 수명 관리·공장 프로비저닝까지.[1]",
+  "env": "HSM 안팎의 펌웨어·드라이버·PKCS#11 같은 C/C++/Rust 코드, 그리고 기기 · 보안 칩 · 정책 서비스 · 백엔드를 잇는 암호 프로토콜. 운영·감사·아키텍처만 하는 자리가 아니라고 공고가 못 박았습니다.[1]",
+  "oneline": "키가 새지 않고, 정해진 것만 서명되게 만드는 손 쓰는 보안 펌웨어 개발자. 임베디드 보안 펌웨어 5년 이상이 최소선입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement security-critical software and firmware for HSMs, secure elements, trusted execution environments, and hardware roots of trust.",
+   "short": "키를 품는 보안 하드웨어 네 종류(HSM·보안 칩·TEE·신뢰의 뿌리) 안쪽에서 도는 코드를 직접 짠다.",
+   "why": "OpenAI 는 2025년 io 를 인수해 첫 자체 기기를 준비 중이고, 법원 서류에서 2027년 2월 전에는 출하하지 않는다고 밝혔습니다.[8][9] 기기가 수백만 대로 나가면 '이 기기가 진짜 OpenAI 기기인가', '이 펌웨어가 진짜 OpenAI 가 낸 것인가'를 모두 키로 증명해야 하고, 그 키가 사는 곳이 이 네 종류의 하드웨어입니다.[1] 회사는 AI 인프라 보안 글에서도 하드웨어 수준의 신뢰(가속기의 신뢰 컴퓨팅)를 첫 번째 대책으로 꼽았습니다.[7]",
+   "actually": {
+    "intro": "네 낱말이 가리키는 것 — 크기와 자리만 다르고 '키는 밖으로 안 나간다'는 같은 약속입니다.",
+    "items": [
+     "**HSM(Hardware Security Module)** — 서버실의 키 금고. 키를 만들고 그 안에서만 서명한다. FIPS 140-3 이 물리적 변조 감지·키 지우기(zeroization)까지 4단계로 등급을 매긴다.[18]",
+     "**보안 칩(secure element)** — 기기 안의 작은 금고 칩. 기기 고유 키와 인증서를 담는다 {추론}.",
+     "**TEE(신뢰 실행 환경)** — 같은 프로세서를 '일반 세계'와 '보안 세계'로 나눠 보안 세계에서만 키를 다룬다. Arm TrustZone 이 대표다.[22]",
+     "**신뢰의 뿌리(root of trust)** — 부팅 때 가장 먼저 돌고 바꿀 수 없는 코드·키. 다음 단계를 검증하는 출발점이다.[17] Apple 의 Secure Enclave 는 자기 부트 ROM 과 소프트웨어가 읽을 수 없는 고유 키(UID)를 따로 둔다.[27]"
+    ]
+   },
+   "how_far": "공고는 배경에 따라 이 중 **일부**를 맡는다고 적었습니다 — HSM 안 앱, 펌웨어 서비스, 암호 메커니즘, 드라이버, PKCS#11, 프로비저닝 프로토콜 중 어느 쪽이든.[1] 네 가지를 다 해 본 사람은 드물어서, 한 곳을 깊게 하고 나머지는 경계(어디서 키가 오가나)를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 7, 8, 9, 17, 18, 22, 27],
+   "study": ["serious-crypto", "apple-platform-sec", "trustzone-guide"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and harden the policy-to-HSM boundary responsible for authorizing certificate issuance and cryptographic signing operations.",
+   "short": "'이 요청은 서명해도 되나'를 판단하는 정책과 실제로 서명하는 HSM 사이의 문을 만들고 단단히 한다.",
+   "why": "공고는 이 경계를 **이 자리의 중심**이라고 불렀습니다 — 어떤 작업이 허용되는지, 무엇을 서명할 수 있는지, 어떤 정책을 통과해야 하는지, 신뢰 소프트웨어·정책을 바꿀 때 누가 승인하는지를 여기서 정합니다.[1] HSM 은 키가 새지 않게 지켜 주지만 '누가 시켰나'까지는 모릅니다 — HSM 에 로그인한 프로그램이 서명을 부르면 서명합니다.[10] 그래서 HSM 앞의 판단이 뚫리면 키가 안전해도 가짜 펌웨어에 진짜 서명이 찍힙니다 {추론}.",
+   "flows": [
+    {
+     "caption": "서명 요청 하나가 지나는 길 {추론}[1][10]",
+     "steps": [
+      "요청 · 빌드 시스템이 펌웨어 해시와 용도를 보냄",
+      "정책 서비스 · 누가·무엇을·어느 키로, 승인 몇 명",
+      "정책-HSM 경계 · 승인 서명을 다시 검증하고 요청을 HSM 명령으로",
+      "HSM · 키를 꺼내지 않고 안에서 서명",
+      "기록 · 무엇에 서명했나를 지울 수 없게 남김"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "actually": {
+    "items": [
+     "**요청을 다시 검사** — 정책 서비스가 '승인됨'이라고 해도 경계는 승인 서명을 자기 손으로 다시 검증한다. 정책 서비스가 뚫렸을 때를 대비하는 것이다 {추론}.",
+     "**HSM 안으로 정책을 넣기** — 가능하면 판단 자체를 HSM 안의 앱(trusted application)으로 옮겨, 바깥 서버가 통째로 뚫려도 정책 밖 서명이 안 나오게 한다. 공고가 '하드웨어 신뢰 경계 안의 서명 정책 강제'를 따로 적은 이유다.[1]",
+     "**정족수** — Google 의 단일 테넌트 Cloud HSM 은 작업을 '제안'으로 올리고 정족수(최소 2명, 전체 3명 이상)의 서명된 승인이 모여야 실행한다. 한 사람이 정족수만큼의 키를 갖지 말라고 권한다.[13]",
+     "**무엇을 서명했나** — 서명 대상(펌웨어 해시·인증서 내용)을 요청서에 넣고 승인자는 그 해시에 서명한다. 해시가 바뀌면 승인이 무효가 된다(아래 예시)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "2명 승인이 모여야 HSM 으로 넘기는 문 (직접 돌린 출력)",
+     "body": "승인자는 요청 전체의 해시에 서명합니다. 승인을 받은 뒤 펌웨어 해시를 바꿔치기하면 승인 수가 0이 됩니다. 실제로는 승인자 키도 토큰이나 HSM 에 둡니다.[13]",
+     "lang": "python",
+     "code": "import hashlib, json\nfrom cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey\nfrom cryptography.exceptions import InvalidSignature\n\napprovers = {n: Ed25519PrivateKey.generate() for n in [\"alice\", \"bob\", \"carol\"]}\nregistry = {n: k.public_key() for n, k in approvers.items()}\nQUORUM = 2\n\ndef digest(req):\n    return hashlib.sha256(json.dumps(req, sort_keys=True).encode()).digest()\n\ndef gate(req, approvals):\n    d = digest(req)\n    ok = set()\n    for name, sig in approvals:\n        try:\n            registry[name].verify(sig, d); ok.add(name)\n        except (KeyError, InvalidSignature):\n            pass\n    if req[\"key\"] != \"fw-signing\" or req[\"profile\"] != \"release\":\n        return \"거부: 정책에 없는 키·용도\"\n    if len(ok) < QUORUM:\n        return f\"거부: 승인 {len(ok)}/{QUORUM}\"\n    return f\"HSM 에 서명 요청 전달(승인자 {sorted(ok)})\"\n\nreq = {\"key\": \"fw-signing\", \"profile\": \"release\", \"image_sha256\": \"ab12...\"}\na = [(n, approvers[n].sign(digest(req))) for n in [\"alice\", \"bob\"]]\nprint(gate(req, a[:1]))   # 거부: 승인 1/2\nprint(gate(req, a))       # HSM 에 서명 요청 전달(승인자 ['alice', 'bob'])\ntampered = dict(req, image_sha256=\"ff99...\")\nprint(gate(tampered, a))  # 거부: 승인 0/2"
+    }
+   ],
+   "how_far": "어떤 키를 어떤 용도에 쓸지, 승인자를 몇 명으로 할지는 보안 아키텍트·정책 담당이 정합니다.[6] 이 자리는 그 규칙이 **코드로 우회되지 않게** 만드는 쪽입니다 — 요청 형식을 엄격히 파싱하고, 승인 검증을 빠뜨리지 않고, 실패하면 서명하지 않는 쪽으로 닫히게(fail-closed) {추론}.",
+   "refs": [1, 6, 10, 13],
+   "study": ["openai-secure-infra", "pkcs11-spec", "bulletproof-tls"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop HSM trusted applications, firmware components, host interfaces, device drivers, SDKs, or cryptographic service integrations.",
+   "short": "HSM 안에서 도는 앱부터 서버가 HSM 을 부르는 드라이버·라이브러리까지, 금고 안팎의 코드를 만든다.",
+   "why": "HSM 은 사서 꽂으면 끝나는 장비가 아니라, 안에 우리 규칙을 담은 앱을 올리고(벤더가 허용하면) 밖에서 그것을 부르는 길을 만들어야 쓸 수 있습니다. 공고가 '어느 쪽이든'(or)으로 나열한 것은 배경에 따라 맡는 층이 다르다는 뜻입니다.[1]",
+   "flows": [
+    {
+     "caption": "HSM 을 부르는 층 {추론}[10][24]",
+     "steps": [
+      "서비스 · 정책·CA·서명 서버",
+      "SDK·라이브러리 · PKCS#11 모듈, OpenSSL provider",
+      "호스트 인터페이스 · 드라이버, PCIe·네트워크",
+      "HSM 펌웨어 · 명령 처리, 세션",
+      "HSM 안 앱 · 우리 정책·메커니즘"
+     ]
+    }
+   ],
+   "actually": {
+    "items": [
+     "**HSM 안 앱(trusted application)** — HSM 안에서 우리 코드로 정책 검사·특수 서명을 한다. TEE 쪽에선 OP-TEE 가 같은 개념의 '신뢰 앱'을 UUID 로 구분해 싣는다.[23]",
+     "**호스트 인터페이스·드라이버** — 서버가 HSM 카드나 네트워크 HSM 과 말하는 통로. 명령을 직렬화하고 응답을 받는다.",
+     "**SDK·라이브러리** — 응용 프로그램은 대개 PKCS#11 같은 표준 API 로 부른다. 벤더 라이브러리가 그 API 를 구현한다.[10][11]",
+     "**암호 서비스 통합** — 기존 서비스(CA·코드 서명)가 파일 키 대신 HSM 키를 쓰도록 바꾸는 일."
+    ]
+   },
+   "how_far": "한 층을 끝까지(예: 드라이버, 또는 PKCS#11 모듈) 만들어 본 경험과, 다른 층이 무엇을 기대하는지 아는 정도가 출발점입니다 {추론}. 처음이라면 SoftHSM(소프트웨어로 흉내 낸 PKCS#11 토큰)으로 위 층을 다 그려 볼 수 있습니다.[30]",
+   "refs": [1, 10, 11, 23, 24, 30],
+   "study": ["pkcs11-spec", "softhsm", "optee-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Implement or extend cryptographic interfaces such as PKCS#11, OpenSSL providers or engines, platform key-storage APIs, or comparable hardware-security interfaces.",
+   "short": "응용 프로그램이 HSM·보안 칩의 키를 '파일 키처럼' 쓰게 해 주는 표준 연결 부품을 만들거나 넓힌다.",
+   "why": "CA·서명 서버·기기 소프트웨어가 각자 HSM 전용 코드를 쓰면 바꾸기도 감사하기도 어렵습니다. 그래서 표준 API 를 가운데 둡니다 — 서버 쪽은 PKCS#11·OpenSSL, 기기 쪽은 플랫폼 키 저장소입니다.[10][24][26]",
+   "actually": {
+    "items": [
+     "**PKCS#11** — 토큰(HSM)·세션·객체·메커니즘으로 짠 C API. 키를 만들고(C_GenerateKeyPair) 서명한다(C_SignInit → C_Sign). 키에 '평문으로 꺼낼 수 없음(CKA_SENSITIVE)'·'밖으로 감싸 내보낼 수 없음(CKA_EXTRACTABLE 거짓)' 같은 속성을 붙인다.[10]",
+     "**속성은 벤더마다 기본값이 다르다** — AWS CloudHSM 문서는 속성별로 설정 가능 여부와 기본값을 표로 적었고[11], Entrust nShield 문서는 SENSITIVE 가 거짓이면(특히 EXTRACTABLE 이 참이면) 보안이 낮다고 경고한다.[12] 확장 작업의 상당 부분이 이런 차이를 맞추는 일이다 {추론}.",
+     "**OpenSSL provider** — OpenSSL 3 은 알고리즘을 provider 에서 가져온다. HSM 키로 서명하는 provider 를 쓰면 OpenSSL 을 쓰는 프로그램이 코드 변경 없이 HSM 을 쓴다. 옛 engine 방식은 3.0 부터 사용 중단(deprecated)이다.[24]",
+     "**플랫폼 키 저장소** — Android Keystore 처럼 기기의 하드웨어 키를 앱에 열어 주는 API. 키 증명(attestation)으로 '이 키가 하드웨어 안에 있다'를 인증서로 보인다.[26]"
+    ]
+   },
+   "how_far": "새 메커니즘(예: 새 서명 알고리즘)을 PKCS#11 모듈에 추가하고, OpenSSL 로 그 키를 써서 인증서에 서명해 보는 수준이면 대화가 됩니다 {추론}. 명세는 길지만 필요한 것은 세션·로그인·객체 속성·서명 함수 몇 개입니다.[10]",
+   "refs": [10, 11, 12, 24, 26],
+   "study": ["pkcs11-spec", "softhsm", "openssl-provider"]
+  },
+  {
+   "section": "task",
+   "quote": "Build firmware and software that cryptographically enforces key generation, provisioning, usage, rotation, recovery, and destruction policies.",
+   "short": "키가 태어나서 쓰이고 바뀌고 되살려지고 지워지는 모든 순간의 규칙을, 사람 약속이 아니라 암호로 강제한다.",
+   "why": "NIST 키 관리 지침은 키가 활성 전 → 활성 → 정지 → 비활성 → 손상 → 폐기 같은 상태를 거치고, 키마다 쓸 수 있는 기간(cryptoperiod)을 정하라고 합니다.[14] 운영 매뉴얼로만 지키면 한 사람의 실수로 무너지므로, 공고는 '암호적으로 강제한다'고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**생성** — 키는 HSM 안에서 만들고 '꺼낼 수 없음' 속성을 붙인다. 만들 때 붙은 속성이 '처음부터 꺼낼 수 없었음' 기록으로 남는다.[10][11]",
+     "**프로비저닝** — 키·인증서를 기기나 다른 HSM 에 옮길 때는 평문이 아니라 감싼(wrap) 키로, 받는 쪽만 풀 수 있게.[14]",
+     "**사용** — 키마다 용도(서명만·발급만)를 고정하고 다른 용도 호출을 거부한다.[14]",
+     "**교체·복구** — 정해진 기간이 끝나면 새 키로 바꾸고, HSM 이 고장 나도 키를 되살릴 수 있도록 백업은 여러 사람이 나눠 든 키로만 풀리게 한다.[13]",
+     "**폐기** — 지울 때는 HSM 안에서 0으로 덮고(zeroization) 그 사실을 남긴다.[18]"
+    ]
+   },
+   "how_far": "키 상태도를 그리고, 상태마다 '어떤 호출이 막혀야 하나'를 테스트로 증명할 수 있으면 됩니다 {추론}. 기간·용도 자체는 정책 담당이 정합니다.[14]",
+   "refs": [1, 10, 11, 13, 14, 18],
+   "study": ["nist-80057", "crypto-eng"]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement HSM-backed certificate authority, code-signing, key-management, and device-identity systems.",
+   "short": "HSM 키로 인증서를 내주는 기관(CA)·펌웨어 서명·키 관리·기기 신분증 시스템을 설계하고 만든다.",
+   "why": "기기 하나하나가 '나는 진짜 OpenAI 기기'를 증명하려면 공장에서 기기 인증서를 받아야 하고, 그 인증서를 내주는 CA 의 키가 HSM 에 있어야 합니다. 펌웨어 업데이트도 HSM 키로 서명돼야 기기가 받아들입니다. 같은 회사의 하드웨어 보안 공고도 펌웨어 서명·기기 신분·증명·키 관리를 한 묶음으로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**CA 계층** — 오프라인에 두는 최상위(root) CA → 발급용 중간 CA → 기기 인증서. 경로 길이 제한·용도 확장으로 '이 인증서는 CA 가 될 수 없다'를 박는다.[15]",
+     "**코드 서명** — 펌웨어 해시에 서명하고, 기기는 ROM 의 공개 키로 확인한다(업무 8의 예시).",
+     "**업데이트 메타데이터** — TUF 는 역할(root·targets·snapshot·timestamp)을 나누고 역할마다 서명 개수(threshold)를 정해 키 하나가 털려도 가짜 업데이트를 못 내게 한다.[19]",
+     "**투명성 기록** — 인증서 투명성(CT)은 발급한 인증서를 덧붙이기만 되는 머클 트리 로그에 올려 몰래 발급을 드러낸다.[28] 펌웨어 서명에도 같은 생각을 쓴다 {추론}."
+    ]
+   },
+   "how_far": "작은 CA(루트 → 중간 → 기기)를 직접 만들어 인증서를 발급하고 폐기해 보는 것이 출발점입니다 {추론}. 웹 인증서 자동 발급 규약(ACME)은 기기 인증서와 다르지만 '발급 요청 → 확인 → 발급' 흐름을 읽기 좋습니다.[31]",
+   "refs": [4, 15, 19, 28, 31],
+   "study": ["bulletproof-tls", "rfc5280", "tuf-spec"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop end-to-end cryptographic protocols spanning devices, secure hardware, policy services, and backend infrastructure.",
+   "short": "기기 → 보안 칩 → 정책 서비스 → 백엔드까지, 중간 누구도 끼어들 수 없는 암호 대화 규칙을 만든다.",
+   "why": "기기가 서버에 '나는 진짜 기기'라고 말할 때, 그 말은 보안 칩의 키로 서명되고, 백엔드는 공장에서 등록한 기록과 맞춰 봐야 합니다. 한 칸이라도 평문이나 약한 검증이 끼면 전체가 무너집니다 {추론}. 같은 회사의 프라이빗 컴퓨팅 팀은 앞으로의 소비자 기기까지 종단 간 암호화를 넓히겠다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**도전-응답** — 서버가 매번 새 난수(nonce)를 보내고 기기는 그것에 서명해 돌려준다. 예전 응답을 다시 써먹는(replay) 공격을 막는다.[16]",
+     "**채널 묶기** — 증명 결과를 TLS 세션과 묶어, 증명한 기기와 대화하는 기기가 같음을 보장한다 {추론}.",
+     "**메시지 형식** — 길이·버전·용도 칸을 서명 범위 안에 넣는다. 같은 키로 서명한 다른 용도 메시지를 바꿔치기하지 못하게 {추론}.",
+     "**키 갱신** — 기기 키·서버 키가 바뀌어도 대화가 끊기지 않는 순서를 정한다.[14]"
+    ]
+   },
+   "how_far": "새 암호 알고리즘을 만드는 자리가 아닙니다 — 검증된 부품(서명·키 교환·인증서)을 **조합하는 규칙**을 설계하고 구현합니다 {추론}. 프로토콜의 공격(재전송·중간자·다운그레이드)을 그림으로 설명할 수 있어야 합니다.",
+   "refs": [5, 14, 16],
+   "study": ["serious-crypto", "crypto-eng"]
+  },
+  {
+   "section": "task",
+   "quote": "Build security capabilities supporting device attestation, secure boot, factory provisioning and restoration, user registration, and authentication.",
+   "short": "기기가 진짜임을 증명하고, 검증된 코드만 부팅하고, 공장에서 키를 심고, 사용자를 등록·인증하는 기능을 만든다.",
+   "why": "기기의 일생 — 공장에서 태어나 부팅하고, 서버에 자신을 증명하고, 사용자와 연결되고, 고장 나면 공장 초기화되는 — 전체에 키가 걸려 있습니다.[1] 같은 회사의 OS 보안 아키텍트 공고도 보안 부팅·코드 서명·증명·안전한 업데이트·복구를 OS 보안의 범위로 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**원격 증명** — IETF RATS 는 증명하는 쪽(Attester)이 증거(Evidence)를 내고, 검증자(Verifier)가 제조사 보증(Endorsement)과 맞춰 판정한 결과를 믿는 쪽(Relying Party)이 쓰는 구조로 정리했다.[16]",
+     "**보안 부팅** — 각 단계가 다음 단계의 서명을 확인하고 넘긴다. 서명이 틀리거나 옛 버전이면 멈춘다(아래 예시).",
+     "**공장 프로비저닝·복원** — 공장에서 기기 키를 만들고 인증서를 받는다. 공장 초기화 때 사용자 데이터 키는 지우되 기기 신분은 남긴다 {추론}.",
+     "**사용자 등록·인증** — 기기 키로 서명한 등록 요청으로 계정과 기기를 묶는다. Android 키 증명은 키 속성과 부팅 상태를 담은 인증서 체인을 준다.[26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서명 확인 + 롤백 막기 (직접 돌린 출력)",
+     "body": "버전을 서명 범위 안에 넣고, 기기는 '최소 버전'보다 낮으면 거부합니다. 서명이 진짜여도 옛 펌웨어는 막아야 알려진 버그로 되돌리는 공격을 막습니다.[20]",
+     "lang": "python",
+     "code": "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey\nfrom cryptography.exceptions import InvalidSignature\nimport struct\n\nkey = Ed25519PrivateKey.generate()          # 실제로는 HSM 안에서만 산다\npub = key.public_key()                      # 기기 ROM 에 박히는 쪽\n\ndef make_image(version, body):\n    header = struct.pack(\">I\", version)     # 버전을 서명 범위 안에 넣는다\n    return header + body, key.sign(header + body)\n\ndef boot(image, sig, min_version):\n    try:\n        pub.verify(sig, image)\n    except InvalidSignature:\n        return \"거부: 서명 불일치\"\n    v = struct.unpack(\">I\", image[:4])[0]\n    if v < min_version:\n        return f\"거부: 롤백(v{v} < 최소 v{min_version})\"\n    return f\"부팅: v{v}\"\n\nimg2, s2 = make_image(2, b\"firmware v2\")\nimg1, s1 = make_image(1, b\"firmware v1 (known bug)\")\nprint(boot(img2, s2, min_version=2))               # 부팅: v2\nprint(boot(img2[:-1] + b\"X\", s2, min_version=2))  # 거부: 서명 불일치\nprint(boot(img1, s1, min_version=2))               # 거부: 롤백(v1 < 최소 v2)"
+    }
+   ],
+   "how_far": "이 자리는 기기 쪽 부트로더를 다 쓰는 자리라기보다, 그 부트로더가 믿는 **키와 서명을 만드는 쪽**(HSM·CA·프로비저닝)에 무게가 있습니다 {추론}[1]. 기기 펌웨어 팀과 형식(서명 위치·버전 칸)을 맞추는 일이 많습니다.",
+   "refs": [1, 6, 16, 20, 26],
+   "study": ["rfc9334", "android-attest", "mcuboot-design"]
+  },
+  {
+   "section": "task",
+   "quote": "Design controls that make trusted software and policy changes verifiable, auditable, and subject to appropriate multi-party authorization.",
+   "short": "신뢰 코드나 서명 정책을 바꿀 때 혼자서는 못 바꾸고, 누가 무엇을 바꿨는지 나중에 검증할 수 있게 한다.",
+   "why": "가장 위험한 순간은 '정책을 바꾸는 순간'입니다 — 정책 자체를 바꿀 수 있으면 어떤 서명이든 허용할 수 있으니까요. 공고 첫머리도 신뢰 소프트웨어·정책 변경을 어떻게 승인하나를 이 경계가 정한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**여러 사람 승인(M-of-N)** — Google Cloud HSM 은 승인자 3명 이상 중 정해진 수(2 이상)가 서명해야 작업을 실행하고, 정족수는 만든 뒤 못 바꾼다. 키를 잃을 때를 대비해 정족수보다 한 명 이상 많게 두라고 한다.[13]",
+     "**검증 가능** — 정책 파일 자체에 서명하고, HSM 안 앱은 서명된 정책만 싣는다 {추론}.",
+     "**감사 가능** — 바꾼 기록을 덧붙이기만 되는 로그(머클 트리)에 남겨 나중에 몰래 지웠는지 드러나게 한다.[28]",
+     "**역할 나누기** — TUF 처럼 '무엇을 낼지 정하는 키'와 '지금 무엇이 최신인지 말하는 키'를 나눠, 하나가 털려도 전체를 못 바꾸게.[19]"
+    ]
+   },
+   "how_far": "승인 흐름을 코드로 만들고, '한 명이 두 번 승인'·'승인 뒤 내용 바꿔치기'·'승인자 키 분실' 같은 경우를 테스트로 막을 수 있으면 됩니다 {추론}. 업무 2의 예시가 가장 작은 형태입니다.",
+   "refs": [1, 13, 19, 28],
+   "study": ["tuf-spec", "gcp-quorum"]
+  },
+  {
+   "section": "task",
+   "quote": "Write, review, test, and audit secure embedded software for resource-constrained environments.",
+   "short": "메모리·속도가 빠듯한 보안 칩·HSM 위의 코드를 쓰고, 남의 코드도 보안 눈으로 검토한다.",
+   "why": "보안 칩·HSM 안은 메모리가 KB~MB 단위이고 운영체제가 없거나 작습니다 {추론}. 최소 자격도 '제약된 환경의 보안 임베디드 펌웨어 5년'입니다.[1]",
+   "actually": {
+    "items": [
+     "**동적 할당 줄이기** — 힙 대신 정해진 크기의 버퍼. 길이 검사를 빠뜨리면 바로 취약점이 된다 {추론}.",
+     "**비밀 지우기** — 키를 쓴 버퍼는 쓰고 나서 0으로 덮는다. 컴파일러가 '안 쓰는 쓰기'라고 지우지 않게 주의한다 {추론}.",
+     "**상수 시간 비교** — 서명·MAC 비교를 앞에서부터 다르면 바로 끝내면 걸린 시간으로 값이 샌다.[21]",
+     "**검토·감사** — 신뢰 경계를 넘는 입력(호스트가 보낸 명령)을 먼저 본다 {추론}."
+    ]
+   },
+   "how_far": "C 로 고정 버퍼 파서를 쓰고, 퍼저(업무 11)로 깨지지 않음을 보이는 정도가 기본입니다 {추론}. Rust 를 쓸 수 있으면 메모리 안전 문제를 언어가 상당 부분 막아 줍니다.",
+   "refs": [1, 21],
+   "study": ["making-embedded", "embedded-rust", "kr-embedded-os"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop test harnesses, emulators, fuzzers, and fault-injection tooling to validate security properties and failure behavior.",
+   "short": "진짜 하드웨어 없이도 돌리는 시험대·에뮬레이터, 이상한 입력을 쏟는 퍼저, 일부러 오류를 넣는 도구를 만든다.",
+   "why": "HSM·보안 칩은 꺼내 볼 수 없고 실수 한 번이 기기 수백만 대에 박힙니다. 그래서 '정상일 때 동작'보다 '이상할 때 어떻게 실패하나'를 미리 시험해야 합니다.[1]",
+   "actually": {
+    "items": [
+     "**에뮬레이터** — HSM 대신 SoftHSM 같은 소프트웨어 토큰으로 같은 PKCS#11 호출을 돌려 CI 에서 시험한다.[30]",
+     "**퍼저** — libFuzzer 는 함수 하나를 진입점으로 받아 입력을 바꿔 가며 수백만 번 돌리고 커버리지가 늘어나는 입력을 모은다.[29] 호스트가 HSM 에 보내는 명령 파서가 첫 대상이다 {추론}.",
+     "**오류 주입** — 전압·클럭 글리치로 '서명 검사 결과' 분기를 건너뛰게 하는 공격이 있다. TF-M 은 중요한 검사를 두 번 하고, 참/거짓 대신 복잡한 상수를 쓰고, 무작위 지연을 넣는다.[21]",
+     "**실패 동작** — 전원이 끊겨도 키 상태가 반쯤 바뀐 채로 남지 않는지, 오류가 나면 '거부'로 닫히는지 {추론}."
+    ]
+   },
+   "how_far": "퍼저를 하나 붙여 실제 버그를 찾아 고친 경험이면 충분히 말이 됩니다 {추론}. 하드웨어 오류 주입 장비까지는 보안 하드웨어 팀과 함께 합니다.",
+   "refs": [1, 21, 29, 30],
+   "study": ["libfuzzer", "tfm-fi", "hhh"]
+  },
+  {
+   "section": "task",
+   "quote": "Threat-model hardware and software trust boundaries and translate findings into concrete engineering improvements.",
+   "short": "'어디서부터 믿고 어디는 안 믿나'를 그려 공격 경로를 찾고, 그걸 실제 코드·설계 수정으로 옮긴다.",
+   "why": "이 자리의 일은 전부 경계(정책 ↔ HSM, 호스트 ↔ 보안 칩, 기기 ↔ 서버) 위에 있습니다.[1] 위협 모델링은 그 경계마다 '누가 무엇을 할 수 있나'를 체계적으로 묻는 방법입니다.",
+   "actually": {
+    "items": [
+     "**그림부터** — 데이터 흐름도에 신뢰 경계를 긋고, 경계를 넘는 화살표마다 위협을 묻는다(STRIDE: 위장·변조·부인·노출·서비스 거부·권한 상승).",
+     "**하드웨어 쪽** — 디버그 포트, 부채널(전력·시간), 오류 주입, 공장 단계의 키 노출.[21]",
+     "**결과를 일감으로** — '위협 목록'이 아니라 '이 검사를 두 번 한다', '이 키는 공장 밖에 없다' 같은 수정 항목으로 끝낸다.[1]"
+    ]
+   },
+   "how_far": "자기가 만든 시스템 하나의 위협 모델을 한 장으로 그려 오면 면접에서 바로 쓰입니다 {추론}.",
+   "refs": [1, 21],
+   "study": ["shostack-tm", "hhh"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with hardware, firmware, infrastructure, application, and security teams to integrate secure-by-default capabilities into production systems.",
+   "short": "하드웨어·펌웨어·인프라·앱·보안 팀이 따로 신경 안 써도 안전하게 쓰도록 기본값을 안전하게 깔아 준다.",
+   "why": "기기 키는 하드웨어 팀이 고른 칩에, 부팅은 펌웨어 팀 코드에, 서명 서버는 인프라 팀 위에, 인증은 앱 팀이 씁니다 — 이 자리는 그 사이의 연결을 맡습니다.[1] 회사에는 같은 영역을 나눠 맡은 공고들(1자 하드웨어 보안·OS 보안 아키텍트·프라이빗 컴퓨팅)이 따로 있습니다.[4][5][6]",
+   "actually": {
+    "items": [
+     "**기본값이 안전** — 서명 라이브러리를 쓰면 자동으로 HSM 키·정족수 승인이 걸리게. 다른 팀이 '안전하게 쓰는 법'을 몰라도 되게 {추론}.",
+     "**인터페이스 합의** — 펌웨어 팀과 서명 형식·버전 칸, 인프라 팀과 HSM 배치·네트워크 경계를 합의한다 {추론}."
+    ]
+   },
+   "refs": [1, 4, 5, 6]
+  },
+  {
+   "section": "task",
+   "quote": "Help establish engineering standards for HSM development, applied cryptography, secure key management, and certificate infrastructure.",
+   "short": "HSM 개발·암호 사용·키 관리·인증서 체계에 대해 회사가 따를 기준을 함께 세운다.",
+   "why": "기기 사업이 새로 시작되는 단계라 기준이 아직 없을 가능성이 큽니다 {추론}[8]. 기준은 보통 공개 표준에 기대어 씁니다 — 키 관리는 NIST SP 800-57[14], 인증서는 RFC 5280[15], 하드웨어 모듈 등급은 FIPS 140-3[18].",
+   "actually": {
+    "items": [
+     "**알고리즘·키 길이 목록** — 무엇을 쓰고 무엇을 금지하나, 언제 바꾸나.[14]",
+     "**인증서 프로필** — 용도별 확장·유효 기간·경로 길이.[15]",
+     "**HSM 코드 규칙** — 비밀 지우기·상수 시간 비교·이중 검사 같은 펌웨어 규칙.[21]"
+    ]
+   },
+   "how_far": "표준을 처음부터 쓰는 게 아니라, 공개 표준을 우리 상황에 맞춰 '이 회사는 이렇게 한다'로 줄이는 일입니다 {추론}.",
+   "refs": [8, 14, 15, 18, 21],
+   "study": ["nist-80057", "rfc5280"]
+  },
+  {
+   "section": "preference",
+   "quote": "A strong track record of designing, implementing, debugging, and shipping production systems software.",
+   "short": "시스템 소프트웨어를 설계부터 실제 출시까지 끝까지 가져가 본 기록이 있으면 좋다.",
+   "why": "공고는 이 자리가 요구사항부터 배포까지 직접 끌고 가는 손 쓰는 자리라고 했습니다.[1] 보안 설계를 문서로만 내는 사람보다, 출시까지 버그와 일정을 버텨 본 사람이 맞습니다 {추론}.",
+   "how_far": "이력서에 '무엇을 냈고, 그게 몇 대·몇 건에서 돌았고, 출시 뒤 무엇이 터져 어떻게 고쳤나'를 적으면 이 줄에 답이 됩니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience developing security-critical software or firmware within, or directly adjacent to, an HSM, secure element, TEE, or hardware root of trust.",
+   "short": "HSM·보안 칩·TEE·신뢰의 뿌리 안이나 바로 옆에서 보안 코드를 직접 짜 본 경험.",
+   "why": "업무 1의 네 가지와 같은 목록입니다. '바로 옆'을 넣은 것은 안쪽 펌웨어가 아니라 그것을 부르는 드라이버·라이브러리 경험도 인정한다는 뜻입니다.[1]",
+   "how_far": "TrustZone 위 OP-TEE 앱, Android Keystore 를 쓰는 기기 코드, 클라우드 HSM 으로 서명하는 서비스 — 이 중 하나라도 직접 짜 봤다면 '바로 옆'에 들어갑니다 {추론}[23][26].",
+   "refs": [1, 23, 26],
+   "study": ["optee-docs", "android-attest"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing one or more of the following:",
+   "short": "아래 일곱 가지 중 하나 이상 — 전부가 아니라 하나를 깊게 해 봤으면 된다는 뜻.",
+   "why": "일곱 항목은 업무 2~6을 경험 쪽에서 다시 적은 것입니다. 공고 첫머리도 배경에 따라 맡는 일이 달라진다고 적었습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "HSM firmware or trusted applications",
+   "short": "HSM 안에서 도는 펌웨어나, 그 위에 올리는 우리 규칙의 앱을 만들어 본 경험.",
+   "why": "정책을 HSM 바깥이 아니라 안쪽에 두려면 HSM 안 앱이 필요합니다(업무 2).[1] 같은 개념의 공개 구현은 OP-TEE 의 신뢰 앱입니다.[23]",
+   "how_far": "HSM 벤더 SDK 는 계약이 있어야 받으므로, 공개 경로로는 OP-TEE 신뢰 앱(QEMU 에서 돌릴 수 있다)으로 연습하는 게 현실적입니다 {추론}.",
+   "refs": [1, 23],
+   "study": ["optee-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Cryptographic mechanisms or hardware-accelerated cryptographic services",
+   "short": "서명·암호 알고리즘(메커니즘)을 직접 구현하거나, 하드웨어 가속기로 돌리게 연결해 본 경험.",
+   "why": "PKCS#11 에서 '메커니즘'은 ECDSA·RSA-PSS 같은 알고리즘 하나하나를 가리킵니다.[10] 새 기기에 새 알고리즘(예: 양자 내성 서명)을 넣으려면 HSM 쪽 메커니즘부터 있어야 합니다 {추론}.",
+   "how_far": "알고리즘을 처음부터 짜는 것보다, 검증된 구현을 가속기·HSM 에 붙이고 시험 벡터로 맞는지 확인하는 일이 대부분입니다 {추론}.",
+   "refs": [10],
+   "study": ["serious-crypto", "pkcs11-spec"]
+  },
+  {
+   "section": "preference",
+   "quote": "HSM device drivers, host libraries, SDKs, or middleware",
+   "short": "서버가 HSM 을 부르는 드라이버·라이브러리·SDK·중간 계층을 만들어 본 경험.",
+   "why": "업무 3의 바깥쪽 층입니다. 서비스는 이 층을 통해서만 HSM 을 만납니다.[1][10]",
+   "how_far": "리눅스 드라이버나 C 라이브러리를 만들어 본 경험에 PKCS#11 을 얹으면 됩니다 {추론}.",
+   "refs": [1, 10],
+   "study": ["pkcs11-spec", "softhsm"]
+  },
+  {
+   "section": "preference",
+   "quote": "PKCS#11 providers, mechanisms, or integrations",
+   "short": "PKCS#11 모듈을 만들거나, 메커니즘을 더하거나, 서비스를 PKCS#11 로 HSM 에 붙여 본 경험.",
+   "why": "PKCS#11 은 HSM 을 부르는 사실상 표준 C API 라서, 어느 벤더 HSM 이든 이걸로 붙습니다.[10] 클라우드 HSM 도 PKCS#11 을 지원합니다.[35]",
+   "how_far": "SoftHSM 에 키를 만들고 PKCS#11 로 서명·검증하는 작은 프로그램을 C 나 Rust 로 써 보는 것이 최소선입니다 {추론}[30].",
+   "refs": [10, 30, 35],
+   "study": ["pkcs11-spec", "softhsm"]
+  },
+  {
+   "section": "preference",
+   "quote": "Secure key-provisioning or key-injection protocols",
+   "short": "공장이나 현장에서 기기·HSM 에 키를 안전하게 심는 절차를 만들어 본 경험.",
+   "why": "기기 키가 공장 라인에서 평문으로 흘러 다니면 그 순간 기기 신분이 위조될 수 있습니다. 같은 회사의 하드웨어 보안 공고도 키 관리·기기 신분을 범위로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**기기 안에서 만들기** — 가장 흔한 방식은 키를 칩 안에서 만들고 공개 키만 밖으로 꺼내 인증서를 받는 것 {추론}.",
+     "**주입이 필요하면** — 받는 칩의 키로 감싼(wrap) 키만 옮긴다.[14]",
+     "**기록** — 어떤 기기에 어떤 인증서가 갔나를 공장 HSM 이 서명해 남긴다 {추론}."
+    ]
+   },
+   "refs": [4, 14],
+   "study": ["nist-80057"]
+  },
+  {
+   "section": "preference",
+   "quote": "HSM-backed certificate authority or code-signing systems",
+   "short": "키를 HSM 에 둔 CA 나 코드 서명 시스템을 만들거나 운영해 본 경험.",
+   "why": "업무 6과 같습니다 — 기기 인증서 발급과 펌웨어 서명이 이 자리의 두 기둥입니다.[1]",
+   "how_far": "OpenSSL 로 루트 → 중간 → 말단 인증서를 만들고, 중간 CA 키를 SoftHSM 에 둔 채 발급해 보면 구조가 다 보입니다 {추론}[24][30].",
+   "refs": [1, 24, 30],
+   "study": ["bulletproof-tls", "rfc5280"]
+  },
+  {
+   "section": "preference",
+   "quote": "Signing-policy enforcement within a hardware-backed trust boundary",
+   "short": "'무엇을 서명해도 되나' 판단을 하드웨어 신뢰 경계 안에서 강제해 본 경험.",
+   "why": "업무 2의 핵심을 경험으로 적은 줄입니다. 정책을 HSM 바깥 서버에만 두면 그 서버가 털리는 순간 정책이 사라집니다 {추론}[1].",
+   "how_far": "HSM 안 앱이나 TEE 안 신뢰 앱에서 서명 전에 요청 형식·승인을 검사해 본 경험이면 딱 맞습니다 {추론}[23].",
+   "refs": [1, 23],
+   "study": ["optee-docs", "gcp-quorum"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong knowledge of applied cryptography, digital signatures, key hierarchies, secure key management, and cryptographic protocol design.",
+   "short": "서명·키 계층·키 관리·프로토콜 설계 같은 '쓰는 쪽' 암호학을 깊게 아는 사람.",
+   "why": "이 자리는 수학으로 새 암호를 만드는 게 아니라 검증된 암호를 **틀리지 않게 쓰는** 자리입니다. 실제 사고는 알고리즘보다 쓰는 법(난수 재사용·검증 빠뜨림)에서 납니다 {추론}.",
+   "level": {
+    "basic": "해시 · 대칭/비대칭 · 서명과 검증 · 난수",
+    "work": "키 계층(루트 키 → 키 암호화 키 → 데이터 키) · 키 감싸기 · 인증서 체인 · 서명 형식",
+    "team": "프로토콜 공격(재전송·다운그레이드) 분석 · 부채널 · 양자 내성 전환 계획"
+   },
+   "actually": {
+    "items": [
+     "**키 계층** — 위 키가 아래 키를 감싸서, 위 키 하나만 HSM 에 두면 아래 키들은 밖에 저장해도 된다.[14]",
+     "**서명의 범위** — 무엇이 서명 안에 들어 있나(버전·용도·길이)가 안전성을 가른다(업무 8 예시)."
+    ]
+   },
+   "refs": [14],
+   "study": ["serious-crypto", "crypto-eng", "nist-80057"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with PKI, X.509 certificates, certificate authorities, certificate issuance, and certificate lifecycle protocols.",
+   "short": "인증서 체계(PKI)·X.509 형식·발급·갱신·폐기까지 인증서의 일생을 다뤄 본 경험.",
+   "why": "기기 신분이 곧 인증서이고, 수백만 대의 인증서를 발급·갱신·폐기해야 합니다(업무 6).[1] X.509 의 경로 검증 규칙은 RFC 5280 에 있습니다.[15]",
+   "actually": {
+    "items": [
+     "**체인 검증** — 서명·유효 기간·기본 제약(CA 인가)·경로 길이·키 용도를 위에서부터 확인.[15]",
+     "**폐기** — 폐기 목록(CRL)이나 상태 조회로 털린 기기 인증서를 막는다.[15]",
+     "**발급 프로토콜** — ACME 처럼 요청 → 확인 → 발급을 자동으로.[31]"
+    ]
+   },
+   "refs": [1, 15, 31],
+   "study": ["bulletproof-tls", "rfc5280"]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with secure boot, measured boot, device identity, remote attestation, or hardware-backed storage.",
+   "short": "보안 부팅·측정 부팅·기기 신분·원격 증명·하드웨어 보호 저장소 가운데 무언가에 익숙한 사람.",
+   "why": "보안 부팅은 '검증 안 되면 멈춘다', 측정 부팅은 '무엇이 돌았는지 기록해 나중에 증명한다'입니다. 둘이 합쳐져야 원격 증명이 됩니다.[16][33]",
+   "examples": [
+    {
+     "title": "측정 부팅 — 해시를 이어 붙이기 (직접 돌린 출력)",
+     "body": "TPM 의 PCR 은 '새 값 = 해시(이전 값 ‖ 측정값)'으로만 바뀝니다. 한 단계라도 다르면 마지막 값이 완전히 달라져, 검증자가 기대값과 비교합니다.[33]",
+     "lang": "python",
+     "code": "import hashlib\npcr = b\"\\x00\" * 32                       # 전원이 들어오면 0\nfor stage in [b\"bootloader v3\", b\"kernel 6.1\", b\"app 2.0\"]:\n    pcr = hashlib.sha256(pcr + hashlib.sha256(stage).digest()).digest()\n    print(stage.decode().ljust(14), pcr.hex()[:16])\n# bootloader v3  48f2e38cea333e13\n# kernel 6.1     382537d2f74ccb84\n# app 2.0        c0ca2c9e13d17cde"
+    }
+   ],
+   "how_far": "'익숙함(familiarity)'이라 직접 만들어 본 것까지는 아니어도, 위 다섯 낱말을 그림 한 장으로 잇고 각자의 실패 상황을 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [16, 33],
+   "study": ["rfc9334", "nist-800193", "apple-platform-sec"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience reasoning about concurrency, memory safety, privilege separation, hardware interfaces, failure modes, and side-channel or physical attack considerations.",
+   "short": "동시성·메모리 안전·권한 분리·하드웨어 인터페이스·고장 상황·부채널/물리 공격을 따져 본 경험.",
+   "why": "HSM 은 여러 서비스가 동시에 부르고(동시성), 호스트가 보낸 바이트를 파싱하고(메모리 안전), 사람 손에 닿는 곳에 있습니다(물리 공격).[18][21]",
+   "actually": {
+    "items": [
+     "**동시성** — 같은 키에 동시에 '교체'와 '서명'이 오면? 세션·잠금 규칙 {추론}.",
+     "**권한 분리** — 관리자(SO)와 사용자 로그인을 나누는 PKCS#11 처럼, 키를 만드는 권한과 쓰는 권한을 나눈다.[10]",
+     "**고장 상황** — 전원 끊김·플래시 쓰기 실패 중에 키 상태가 깨지지 않게 {추론}.",
+     "**부채널·물리** — 시간·전력으로 키가 새는 것, 글리치로 검사를 건너뛰는 것.[21]"
+    ]
+   },
+   "refs": [10, 18, 21],
+   "study": ["hhh", "tfm-fi"]
+  },
+  {
+   "section": "preference",
+   "quote": "The ability to evaluate security designs and personally implement the software required to realize them.",
+   "short": "보안 설계를 평가하는 눈과, 그 설계를 자기 손으로 코드로 만드는 손을 둘 다 가진 사람.",
+   "why": "공고는 이 자리가 아키텍처만 하는 자리가 아니라고 분명히 적었습니다.[1] 같은 회사에는 설계를 맡는 아키텍트 공고가 따로 있습니다.[6]",
+   "how_far": "면접에서 '이 설계의 약점은 여기'와 '그러면 이 함수를 이렇게 바꾼다'를 같이 말할 수 있어야 합니다 {추론}.",
+   "refs": [1, 6]
+  },
+  {
+   "section": "preference",
+   "quote": "Clear communication skills and the ability to collaborate across hardware, firmware, backend, and product teams.",
+   "short": "하드웨어·펌웨어·백엔드·제품 팀 사이에서 보안 결정을 알아듣게 설명하고 맞춰 가는 능력.",
+   "why": "업무 13과 같은 이유입니다 — 이 자리는 여러 팀 사이의 경계 위에 있습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Additional Experience That May Be Helpful",
+   "short": "여기부터는 '있으면 도움이 되는' 경험 — 없다고 지원을 망설일 줄은 아니다.",
+   "why": "공고가 최소 자격(두 줄) · 잘 맞을 사람 · 도움 되는 경험의 세 칸으로 나눴고, 이 칸은 세 번째입니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Firmware development for ARM TrustZone or another trusted execution environment.",
+   "short": "Arm TrustZone 같은 TEE 의 '보안 세계' 쪽 펌웨어를 만들어 본 경험.",
+   "why": "기기 쪽 키는 보안 칩이나 TEE 에 삽니다. TrustZone 은 프로세서를 일반·보안 두 세계로 나누고, 두 세계 사이는 보안 모니터를 거쳐서만 오간다.[22]",
+   "how_far": "QEMU 에서 Trusted Firmware-A + OP-TEE 를 띄우고 신뢰 앱 하나를 만들어 일반 세계에서 불러 보는 것이 공개 자료로 할 수 있는 최선의 연습입니다 {추론}[23].",
+   "refs": [22, 23],
+   "study": ["trustzone-guide", "optee-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with commercial or cloud HSM platforms such as Thales Luna, Entrust/nShield, Utimaco, Marvell LiquidSecurity, AWS CloudHSM, or comparable systems.",
+   "short": "상용 HSM(Thales·Entrust·Utimaco·Marvell)이나 클라우드 HSM(AWS CloudHSM)을 다뤄 본 경험.",
+   "why": "회사가 어떤 HSM 을 쓰는지는 공개되지 않았지만, 공고에 이름을 나열한 것은 이 제품들의 차이를 아는 사람이 도움이 된다는 뜻입니다 {추론}[1]. 제품마다 PKCS#11 속성 기본값·관리 방식이 다릅니다.[11][12]",
+   "how_far": "AWS CloudHSM 은 계정만 있으면 써 볼 수 있는 진짜 HSM 입니다 — PKCS#11·OpenSSL·JCE 로 붙습니다.[35] 비용이 드니 짧게 띄워 서명 한 번 해 보는 정도로도 충분합니다 {추론}.",
+   "refs": [1, 11, 12, 35],
+   "study": ["cloudhsm-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with PKCS#11, KMIP, OpenSSL providers or engines, secure-element APIs, or platform-native key-storage frameworks.",
+   "short": "PKCS#11·KMIP·OpenSSL provider·보안 칩 API·플랫폼 키 저장소 가운데 무언가를 써 본 경험.",
+   "why": "업무 4와 같은 목록에 KMIP 가 더해졌습니다. KMIP 는 키 관리 서버와 말하는 네트워크 프로토콜로, 키 생성·등록·활성화·폐기 같은 작업을 정의합니다.[25]",
+   "refs": [25],
+   "study": ["pkcs11-spec", "openssl-provider"]
+  },
+  {
+   "section": "preference",
+   "quote": "Device manufacturing, secure provisioning, factory restore, or silicon bring-up experience.",
+   "short": "기기 양산·공장 키 심기·공장 초기화·새 칩 처음 깨우기(bring-up)를 해 본 경험.",
+   "why": "첫 기기를 처음 양산하는 단계라 공장 라인에서 키가 어떻게 흐르는지 설계하는 일이 큽니다 {추론}[8]. 업무 8에 '공장 프로비저닝과 복원'이 있습니다.[1]",
+   "refs": [1, 8]
+  },
+  {
+   "section": "preference",
+   "quote": "Secure boot ROM, bootloader, firmware-signing, anti-rollback, or authenticated-update development.",
+   "short": "부트 ROM·부트로더·펌웨어 서명·롤백 막기·인증된 업데이트를 개발해 본 경험.",
+   "why": "기기가 받아들이는 서명을 이 자리가 만들기 때문에, 받는 쪽(부트로더)을 알면 형식을 맞추기 쉽습니다.[1] NIST SP 800-193 은 펌웨어를 보호·탐지·복구의 세 원칙으로 지키라고 정리합니다.[17]",
+   "actually": {
+    "items": [
+     "**MCUboot** — 이미지 끝에 서명을 붙이고, 두 슬롯을 바꿔 시험 부팅 → 확인 → 되돌리기를 한다. 보안 카운터로 롤백을 막는다.[20]",
+     "**인증된 업데이트** — TUF 메타데이터로 '최신이 무엇인가'까지 서명해 옛 버전 고정(freeze) 공격도 막는다.[19]"
+    ]
+   },
+   "refs": [1, 17, 19, 20],
+   "study": ["mcuboot-design", "tuf-spec", "nist-800193"]
+  },
+  {
+   "section": "preference",
+   "quote": "Developing trusted applications or cryptographic services inside an HSM or secure coprocessor.",
+   "short": "HSM 이나 보안 보조 프로세서 안에서 도는 신뢰 앱·암호 서비스를 만들어 본 경험.",
+   "why": "업무 3의 가장 안쪽입니다. 보안 보조 프로세서의 예로 Apple Secure Enclave 는 메인 프로세서와 떨어진 자기 부트 ROM·암호 엔진을 가집니다.[27]",
+   "refs": [27],
+   "study": ["apple-platform-sec", "optee-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Hardware/software co-design involving cryptographic accelerators, secure processors, or custom silicon.",
+   "short": "암호 가속기·보안 프로세서·자체 칩을 하드웨어 팀과 함께 설계해 본 경험.",
+   "why": "OpenAI 하드웨어 조직은 AI 용 자체 칩과 시스템을 만든다고 밝혔습니다.[4] 칩에 어떤 키 저장·가속 기능을 넣을지 정할 때 소프트웨어 쪽 요구를 말해 줄 사람이 필요합니다 {추론}.",
+   "refs": [4]
+  },
+  {
+   "section": "preference",
+   "quote": "Multi-party authorization, quorum-controlled deployments, tamper-resistant audit mechanisms, or attestable policy systems.",
+   "short": "여러 사람 승인·정족수 배포·변조 못 하는 감사 기록·증명 가능한 정책 시스템을 만들어 본 경험.",
+   "why": "업무 9를 경험으로 적은 줄입니다.[1] 공개된 예로 Google Cloud HSM 의 정족수 승인[13], 덧붙이기만 되는 로그(인증서 투명성)[28]가 있습니다.",
+   "refs": [1, 13, 28],
+   "study": ["gcp-quorum", "tuf-spec"]
+  },
+  {
+   "section": "preference",
+   "quote": "Secure or private storage systems based on hardware-protected keys.",
+   "short": "하드웨어가 지키는 키로 데이터를 암호화해 저장하는 시스템을 만들어 본 경험.",
+   "why": "같은 회사의 프라이빗 컴퓨팅 팀은 사용자 데이터를 'OpenAI 로부터도' 비공개로 지키는 것을 목표로, TEE·종단 간 암호화를 소비자 기기까지 넓힌다고 적었습니다.[5] Apple 은 Secure Enclave 의 고유 키로 저장 데이터를 묶는 방식을 공개했습니다.[27]",
+   "refs": [5, 27],
+   "study": ["apple-platform-sec"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience sustaining high-assurance security software in production.",
+   "short": "높은 신뢰가 필요한 보안 소프트웨어를 실제 운영에서 오래 유지해 본 경험.",
+   "why": "HSM 펌웨어·CA 는 한 번 만들고 끝이 아니라 수년 동안 키 교체·인증서 갱신·취약점 대응을 거칩니다 {추론}. FIPS 140-3 같은 인증을 받은 모듈은 바꿀 때마다 다시 검증 부담이 있습니다.[18]",
+   "refs": [18]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years experience building secure embedded firmware for constrained environments",
+   "short": "메모리·전력이 빠듯한 환경의 보안 임베디드 펌웨어 경력 5년 이상 — 이 공고의 첫 문턱.",
+   "why": "최소 자격은 두 줄뿐이고 이것이 첫 줄입니다.[1] 시애틀에서도 같은 공고를 같은 조건으로 받습니다.[3] 같은 회사 1자 하드웨어 보안 공고는 7년 이상을 요구합니다.[4]",
+   "how_far": "'보안' 펌웨어여야 합니다 — 일반 임베디드 5년이면 그중 부트로더·키 저장·암호 모듈을 다룬 부분을 이력서 앞에 세워야 합니다 {추론}.",
+   "refs": [1, 3, 4],
+   "study": ["making-embedded", "kr-embedded-os"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep programming experience in C, C++, or Rust.",
+   "short": "C·C++·Rust 중 하나를 깊게 — 메모리를 직접 다루는 언어로 보안 코드를 짠다.",
+   "why": "HSM·보안 칩 펌웨어와 PKCS#11 은 C API 가 기본이라 이 세 언어가 일의 바탕입니다.[10] 공고의 기술 태그에도 C++·Rust 가 있습니다.[2]",
+   "level": {
+    "basic": "포인터 · 메모리 배치 · 빌드·링크",
+    "work": "고정 버퍼 파싱 · 정의되지 않은 동작 피하기 · C ABI 로 라이브러리 만들기",
+    "team": "no_std Rust 나 MISRA 류 C 로 보안 펌웨어 · 상수 시간 코드 · 퍼징"
+   },
+   "how_far": "'깊은(deep)'은 문법이 아니라 컴파일러가 무엇을 만드는지(최적화가 비밀 지우기를 없애는 것 등)까지 아는 수준입니다 {추론}. Rust 는 임베디드용 공식 책이 있습니다.",
+   "refs": [2, 10],
+   "study": ["rust-book-ko", "embedded-rust"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "암호 코드를 '돌아가게'보다 '틀릴 수 없게' 짜는 게 즐거운 사람",
+   "펌웨어·드라이버와 서버 백엔드 사이를 오가는 게 편한 사람[1]",
+   "처음 만드는 기기 사업에서 기준을 직접 세우고 싶은 사람[1][8]"
+  ],
+  "hard": [
+   "운영·감사·아키텍처만 하고 싶은 사람에게는 맞지 않는다고 공고가 밝혔다[1]",
+   "보안 임베디드 펌웨어 5년이 최소선이라 일반 백엔드 경력만으로는 어렵다[1]",
+   "첫 기기 출시가 2027년으로 미뤄졌다는 보도가 있어 일정이 바뀔 수 있다[8]",
+   "근무지는 샌프란시스코(또는 시애틀 공고) — 한국 원격은 공고에 없다[1][3]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "정책 서비스가 통째로 털렸다고 가정하면, 가짜 펌웨어에 서명이 찍히지 않게 하려면 무엇을 HSM 쪽에 둬야 하나요?",
+   "a": "이 자리의 중심인 정책-HSM 경계.[1]"
+  },
+  {
+   "q": "서명은 진짜인데 옛 펌웨어라면 기기는 어떻게 거부하나요? 버전 정보는 어디에 둬야 하나요?",
+   "a": "롤백 막기와 서명 범위.[20]"
+  },
+  {
+   "q": "PKCS#11 키에 CKA_SENSITIVE 와 CKA_EXTRACTABLE 은 각각 무엇을 막나요? 기본값이 벤더마다 다르면 어떻게 하나요?",
+   "a": "업무 4의 키 속성.[10][11][12]"
+  },
+  {
+   "q": "승인자 3명 중 2명 정족수에서 한 명이 키를 잃어버리면? 처음부터 무엇을 정해 뒀어야 하나요?",
+   "a": "정족수 설계.[13]"
+  },
+  {
+   "q": "서명 검사 분기를 전압 글리치로 건너뛰는 공격을 펌웨어에서 어떻게 막나요?",
+   "a": "오류 주입 대책.[21]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용 · Software Engineer, HSM Infrastructure Security, Consumer Devices (샌프란시스코)", "url": "https://openai.com/careers/software-engineer-hsm-infrastructure-security-consumer-devices-san-francisco/", "kind": "posting", "note": "역할 소개·업무·자격·연봉 범위·복지"},
+  {"n": 2, "title": "Ashby · 같은 공고(수집 원본)", "url": "https://jobs.ashbyhq.com/openai/a14780e7-0316-478c-8e6a-d7629c31c49d", "kind": "posting", "note": "기술 태그는 수집기가 붙인 것"},
+  {"n": 3, "title": "OpenAI 채용 · 같은 공고 (시애틀)", "url": "https://openai.com/careers/software-engineer-hsm-infrastructure-security-consumer-devices-seattle/", "kind": "posting"},
+  {"n": 4, "title": "OpenAI 채용 · Systems Software Engineer, Security, First Party Hardware", "url": "https://openai.com/careers/systems-software-engineer-security-first-party-hardware-san-francisco/", "kind": "posting", "note": "하드웨어 조직 — 보안 부팅·펌웨어 서명·롤백·기기 신분·증명·키 관리, 7년 이상"},
+  {"n": 5, "title": "OpenAI 채용 · Software Engineer, Private Computing", "url": "https://openai.com/careers/software-engineer-private-computing-san-francisco/", "kind": "posting", "note": "TEE·종단 간 암호화를 ChatGPT·API·소비자 기기로"},
+  {"n": 6, "title": "OpenAI 채용 · Software Security Architect, Operating Systems | Consumer Devices", "url": "https://openai.com/careers/software-security-architect-operating-systems-or-consumer-devices-san-francisco/", "kind": "posting", "note": "차세대 OS 보안 아키텍처 — 보안 부팅·코드 서명·증명·업데이트·복구"},
+  {"n": 7, "title": "OpenAI · Reimagining secure infrastructure for advanced AI", "url": "https://openai.com/index/reimagining-secure-infrastructure-for-advanced-ai/", "kind": "company", "date": "2024-05", "note": "여섯 가지 보안 대책 중 첫째가 AI 가속기의 신뢰 컴퓨팅"},
+  {"n": 8, "title": "MacRumors · OpenAI 의 Jony Ive 디자인 기기, 2027년으로 연기", "url": "https://www.macrumors.com/2026/02/10/openais-jony-ive-designed-device-delayed-to-2027/", "kind": "news", "date": "2026-02-10", "note": "상표 소송 법원 서류 — 2027년 2월 말 전 출하 없음, io 이름 안 씀"},
+  {"n": 9, "title": "Axios · OpenAI aims to debut first device in 2026", "url": "https://axios.com/2026/01/19/openai-device-2026-lehane-jony-ive", "kind": "news", "date": "2026-01-19"},
+  {"n": 10, "title": "OASIS · PKCS #11 Specification Version 3.1 (CSD01)", "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/csd01/pkcs11-spec-v3.1-csd01.pdf", "kind": "reference", "date": "2022-02"},
+  {"n": 11, "title": "AWS CloudHSM 문서 · PKCS #11 속성 해석", "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/pkcs11-v3-attributes-interpreting.md", "kind": "reference"},
+  {"n": 12, "title": "Entrust nShield 문서 · PKCS #11 attributes", "url": "https://nshielddocs.entrust.com/security-world-docs/api-pkcs11/attributes.html", "kind": "reference"},
+  {"n": 13, "title": "Google Cloud · Single-tenant Cloud HSM 인스턴스 만들고 관리하기(정족수 승인)", "url": "https://docs.cloud.google.com/kms/docs/create-manage-single-tenant-hsm", "kind": "reference"},
+  {"n": 14, "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management", "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final", "kind": "reference"},
+  {"n": 15, "title": "RFC 5280 · Internet X.509 PKI Certificate and CRL Profile", "url": "https://www.rfc-editor.org/rfc/rfc5280", "kind": "reference"},
+  {"n": 16, "title": "RFC 9334 · Remote ATtestation procedureS (RATS) Architecture", "url": "https://www.rfc-editor.org/rfc/rfc9334", "kind": "reference"},
+  {"n": 17, "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines", "url": "https://csrc.nist.gov/pubs/sp/800/193/final", "kind": "reference"},
+  {"n": 18, "title": "NIST FIPS 140-3 · Security Requirements for Cryptographic Modules", "url": "https://csrc.nist.gov/pubs/fips/140-3/final", "kind": "reference"},
+  {"n": 19, "title": "The Update Framework Specification", "url": "https://theupdateframework.io/specification", "kind": "reference"},
+  {"n": 20, "title": "MCUboot · Bootloader design", "url": "https://docs.mcuboot.com/design.html", "kind": "reference"},
+  {"n": 21, "title": "Trusted Firmware-M · Physical attack mitigation", "url": "https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/tfm_physical_attack_mitigation.html", "kind": "reference"},
+  {"n": 22, "title": "Arm · Learn the architecture — TrustZone for AArch64", "url": "https://developer.arm.com/documentation/102418/latest/", "kind": "reference"},
+  {"n": 23, "title": "OP-TEE 문서", "url": "https://optee.readthedocs.io/en/latest/", "kind": "reference"},
+  {"n": 24, "title": "OpenSSL 3.0 · provider(7)", "url": "https://docs.openssl.org/3.0/man7/provider/", "kind": "reference"},
+  {"n": 25, "title": "OASIS · KMIP Specification Version 2.1", "url": "https://docs.oasis-open.org/kmip/kmip-spec/v2.1/kmip-spec-v2.1.html", "kind": "reference"},
+  {"n": 26, "title": "Android 문서 · Key and ID attestation", "url": "https://source.android.com/docs/security/features/keystore/attestation", "kind": "reference"},
+  {"n": 27, "title": "Apple Platform Security · Secure Enclave", "url": "https://support.apple.com/guide/security/secure-enclave-sec59b0b31ff/web", "kind": "reference"},
+  {"n": 28, "title": "RFC 6962 · Certificate Transparency", "url": "https://www.rfc-editor.org/rfc/rfc6962", "kind": "reference"},
+  {"n": 29, "title": "LLVM · libFuzzer", "url": "https://llvm.org/docs/LibFuzzer.html", "kind": "reference"},
+  {"n": 30, "title": "SoftHSMv2", "url": "https://github.com/softhsm/SoftHSMv2", "kind": "reference"},
+  {"n": 31, "title": "RFC 8555 · Automatic Certificate Management Environment (ACME)", "url": "https://www.rfc-editor.org/rfc/rfc8555", "kind": "reference"},
+  {"n": 32, "title": "OpenAI · Data Processing Addendum(회사 주소)", "url": "https://openai.com/policies/data-processing-addendum/", "kind": "company"},
+  {"n": 33, "title": "Trusted Computing Group · TPM 2.0 Library Specification", "url": "https://trustedcomputinggroup.org/resource/tpm-library-specification/", "kind": "reference"},
+  {"n": 34, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 한다(2023-01-01 시행)"},
+  {"n": 35, "title": "AWS CloudHSM 문서 · What is AWS CloudHSM", "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html", "kind": "reference"}
+ ],
+ "caveat": "OpenAI 의 기기·HSM 내부 구조(어떤 HSM 을 쓰는지, 정책 경계를 어떻게 나눴는지)는 공개되지 않아, 같은 일을 하는 공개 표준(PKCS#11·NIST·RFC)과 다른 회사의 공개 문서(Google Cloud HSM·Apple·Android·Trusted Firmware)로 '보통 이런 것'을 보였습니다. 기기 일정은 2026년 2월 보도 기준이라 그 뒤 바뀌었을 수 있습니다.",
+ "resources": [
+  {"id": "openai-secure-infra", "title": "Reimagining secure infrastructure for advanced AI", "by": "OpenAI · 2024", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/reimagining-secure-infrastructure-for-advanced-ai/", "why": "회사가 하드웨어 수준의 신뢰를 왜 첫 대책으로 꼽는지 — 지원 동기와 면접 대화의 출발점."},
+  {"id": "serious-crypto", "title": "Serious Cryptography (2판)", "by": "Jean-Philippe Aumasson · No Starch Press · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://nostarch.com/serious-cryptography-2nd-edition", "why": "해시·서명·키 교환·난수를 '쓰는 사람' 눈으로, 어디서 깨지는지까지. 응용 암호 요건의 바탕."},
+  {"id": "crypto-eng", "title": "Cryptography Engineering", "by": "Niels Ferguson · Bruce Schneier · Tadayoshi Kohno · Wiley · 2010", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.wiley.com/en-us/Cryptography+Engineering%3A+Design+Principles+and+Practical+Applications-p-9780470474242", "why": "암호 부품을 조합해 프로토콜·키 관리를 설계할 때의 원칙. 업무 7·요건의 프로토콜 설계에."},
+  {"id": "bulletproof-tls", "title": "Bulletproof TLS and PKI (2판)", "by": "Ivan Ristić · Feisty Duck · 2022", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.feistyduck.com/books/bulletproof-tls-and-pki/", "why": "인증서·CA·폐기·인증서 투명성을 실무 사고와 함께. CA·인증서 수명 요건에."},
+  {"id": "rfc5280", "title": "RFC 5280 · X.509 PKI Certificate and CRL Profile", "by": "IETF", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.rfc-editor.org/rfc/rfc5280", "why": "인증서 확장·경로 검증 규칙의 원문. 기기 인증서 프로필을 정할 때 찾아 읽는다."},
+  {"id": "pkcs11-spec", "title": "PKCS #11 Specification Version 3.1", "by": "OASIS", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.oasis-open.org/pkcs11/pkcs11-spec/v3.1/csd01/pkcs11-spec-v3.1-csd01.pdf", "why": "세션·로그인·객체 속성·서명 함수 장만 먼저. PKCS#11 이 나오는 모든 줄에."},
+  {"id": "softhsm", "title": "SoftHSMv2", "by": "OpenDNSSEC 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://github.com/softhsm/SoftHSMv2", "why": "HSM 없이 PKCS#11 을 연습하는 소프트웨어 토큰. 로드맵 과제의 바닥."},
+  {"id": "openssl-provider", "title": "OpenSSL 3.0 · provider(7)", "by": "OpenSSL 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.openssl.org/3.0/man7/provider/", "why": "provider 가 무엇을 구현하고 어떻게 불리는지. OpenSSL provider 요건에."},
+  {"id": "cloudhsm-docs", "title": "AWS CloudHSM 사용 설명서", "by": "AWS 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.aws.amazon.com/cloudhsm/latest/userguide/introduction.html", "why": "진짜 HSM 을 계정 하나로 써 볼 수 있는 길. 상용·클라우드 HSM 경험 줄에."},
+  {"id": "gcp-quorum", "title": "Single-tenant Cloud HSM 인스턴스 만들기와 관리", "by": "Google Cloud 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.cloud.google.com/kms/docs/create-manage-single-tenant-hsm", "why": "정족수 승인·제안·승인자 키 분실 대비가 실제 제품에서 어떻게 생겼나. 여러 사람 승인 줄에."},
+  {"id": "nist-80057", "title": "NIST SP 800-57 Part 1 Rev. 5 · Recommendation for Key Management", "by": "NIST · 2020", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final", "why": "키 상태·사용 기간·키 계층·감싸기의 기준. 키 수명 정책 줄에."},
+  {"id": "nist-800193", "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines", "by": "NIST · 2018", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/193/final", "why": "펌웨어 보호·탐지·복구와 각각의 신뢰의 뿌리. 보안 부팅·복구 줄에."},
+  {"id": "rfc9334", "title": "RFC 9334 · RATS Architecture", "by": "IETF · 2023", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.rfc-editor.org/rfc/rfc9334", "why": "원격 증명의 역할(증명자·검증자·믿는 쪽)과 낱말. 증명 줄을 설명할 공용어."},
+  {"id": "android-attest", "title": "Key and ID attestation", "by": "Android 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://source.android.com/docs/security/features/keystore/attestation", "why": "실제로 수십억 대에 깔린 하드웨어 키 증명의 형식. 기기 신분·증명 설계의 본보기."},
+  {"id": "apple-platform-sec", "title": "Apple Platform Security", "by": "Apple", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://support.apple.com/guide/security/welcome/web", "why": "Secure Enclave·보안 부팅·데이터 보호를 한 회사가 끝까지 설명한 드문 공개 문서. 소비자 기기 보안의 큰 그림."},
+  {"id": "trustzone-guide", "title": "Learn the architecture — TrustZone for AArch64", "by": "Arm", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developer.arm.com/documentation/102418/latest/", "why": "보안 세계·일반 세계·보안 모니터를 그림으로. TrustZone 줄의 출발점."},
+  {"id": "optee-docs", "title": "OP-TEE 문서", "by": "TrustedFirmware.org", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://optee.readthedocs.io/en/latest/", "why": "QEMU 에서 TEE 를 띄우고 신뢰 앱을 만드는 법. HSM 안 앱 경험을 공개 도구로 대신 쌓는 길."},
+  {"id": "tuf-spec", "title": "The Update Framework Specification", "by": "TUF 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://theupdateframework.io/specification", "why": "역할 분리·서명 개수·롤백/고정 공격. 코드 서명·여러 사람 승인 줄에."},
+  {"id": "mcuboot-design", "title": "MCUboot · Bootloader design", "by": "MCUboot 프로젝트 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.mcuboot.com/design.html", "why": "이미지 서명·슬롯·보안 카운터. 기기가 우리 서명을 어떻게 받나 알기 위해."},
+  {"id": "tfm-fi", "title": "Trusted Firmware-M · Physical attack mitigation", "by": "Trusted Firmware 프로젝트 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://trustedfirmware-m.readthedocs.io/en/latest/design_docs/tfm_physical_attack_mitigation.html", "why": "두 번 검사·복잡한 상수·무작위 지연 — 오류 주입 대책을 실제 펌웨어가 어떻게 넣었나."},
+  {"id": "hhh", "title": "The Hardware Hacking Handbook", "by": "Jasper van Woudenberg · Colin O'Flynn · No Starch Press · 2021", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://nostarch.com/hardwarehacking", "why": "글리치·부채널을 공격자 쪽에서 직접 해 보는 책. 위협 모델링과 물리 공격 줄에."},
+  {"id": "shostack-tm", "title": "Threat Modeling: Designing for Security", "by": "Adam Shostack · Wiley · 2014", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990", "why": "데이터 흐름도·신뢰 경계·STRIDE 로 위협을 찾는 법. 업무 12에."},
+  {"id": "libfuzzer", "title": "libFuzzer", "by": "LLVM 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://llvm.org/docs/LibFuzzer.html", "why": "C/C++ 함수 하나에 퍼저를 붙이는 가장 짧은 길. 시험대·퍼저 줄에."},
+  {"id": "making-embedded", "title": "Making Embedded Systems (2판)", "by": "Elecia White · O'Reilly · 2024", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/", "why": "제약된 환경의 펌웨어 구조·디버깅 기본기. 최소 자격 5년 줄의 바닥."},
+  {"id": "kr-embedded-os", "title": "임베디드 OS 개발 프로젝트", "by": "이만우 · 인사이트 · 2019", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160848", "why": "ARM 위에서 부트 코드부터 직접 짓는 한국어 책. 임베디드 펌웨어 감을 한국어로 잡는 출발점."},
+  {"id": "rust-book-ko", "title": "러스트 프로그래밍 언어", "by": "한국 러스트 사용자 그룹 번역", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://doc.rust-kr.org/", "why": "공식 Rust 책의 한국어판. C·C++·Rust 요건 중 Rust 로 가려면 여기서 시작."},
+  {"id": "embedded-rust", "title": "The Embedded Rust Book", "by": "Rust Embedded 작업 그룹", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.rust-embedded.org/book/", "why": "no_std·주변 장치·메모리 배치를 Rust 로. 제약된 환경의 보안 펌웨어를 Rust 로 쓰려면."}
+ ],
+ "study_path": [
+  {"title": "암호를 쓰는 법", "time": "2~3주", "goal": "서명·키 계층·인증서 체인을 그림과 작은 코드로 설명할 수 있다.", "resources": ["serious-crypto", "openai-secure-infra", "nist-80057"], "task": "Ed25519 로 펌웨어 파일에 서명하고 검증하는 프로그램을 만들고, 버전 칸을 서명 범위 안에 넣어 롤백을 거부하게 한다(업무 8 예시를 넓혀서)."},
+  {"title": "PKCS#11 과 HSM 흉내", "time": "2~3주", "goal": "SoftHSM 에 키를 만들고 PKCS#11 로 서명하며, 키 속성의 뜻을 설명할 수 있다.", "resources": ["softhsm", "pkcs11-spec", "openssl-provider", "cloudhsm-docs"], "task": "SoftHSM 에 '꺼낼 수 없는' 서명 키를 만들고, C 나 Rust 로 C_Sign 을 부르는 작은 서명 서버를 짠다. OpenSSL 로 그 키를 써서 CSR 하나에 서명해 본다."},
+  {"title": "작은 CA 와 정책 문", "time": "2~3주", "goal": "루트 → 중간 → 기기 인증서를 발급하고, 정족수 승인을 통과한 요청만 서명하게 만든다.", "resources": ["bulletproof-tls", "rfc5280", "gcp-quorum", "tuf-spec"], "task": "2단계 서명 서버 앞에 업무 2 예시 같은 2-of-3 승인 문을 붙이고, 가상 기기 100대의 인증서를 발급·폐기한다. 승인 후 내용 바꿔치기·한 명 두 번 승인을 테스트로 막는다."},
+  {"title": "보안 세계와 부팅", "time": "3~4주", "goal": "TEE 안 신뢰 앱과 보안 부팅·측정 부팅·증명의 흐름을 직접 돌려 본다.", "resources": ["trustzone-guide", "optee-docs", "mcuboot-design", "rfc9334", "nist-800193"], "task": "QEMU 에서 OP-TEE 를 띄우고, 서명 전에 요청을 검사하는 신뢰 앱을 만든다. 일반 세계에서 불러 정책 밖 요청이 거부되는지 본다."},
+  {"title": "깨 보기", "time": "계속", "goal": "자기 코드의 위협 모델을 그리고, 퍼저와 오류 주입 대책으로 실패 동작을 증명한다.", "resources": ["shostack-tm", "libfuzzer", "tfm-fi", "hhh"], "task": "2단계 서명 서버의 요청 파서에 libFuzzer 를 붙여 하루 돌리고, 서명 검사 분기에 이중 검사·복잡한 상수를 넣어 본다. 위협 모델 한 장을 남긴다."}
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $347K ~ $445K + 주식**이 적혀 있다 — 같은 회사 하드웨어·프라이빗 컴퓨팅 보안 공고($230K ~ $385K)보다 높은 범위다",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $347,000", "basis": "공고 · 2026년", "note": "기본급은 근무지·경력 등에 따라 달라진다고 적었다 [1]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "basis": "공고 · 2026년", "note": "범위와 별도로 주식(equity)을 준다고 적었다 [1]"},
+   {"label": "Systems Software Engineer, Security, First Party Hardware", "value": "연 $230,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 회사 하드웨어 조직의 보안 펌웨어 공고, 7년 이상 [4]"},
+   {"label": "Software Engineer, Private Computing", "value": "연 $230,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 회사 TEE·종단 간 암호화 공고 [5]"},
+   {"label": "Software Security Architect, OS | Consumer Devices", "value": "연 $268,000 ~ $342,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 기기 조직의 OS 보안 아키텍트 공고 [6]"}
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [34]. 범위는 기본급이고 주식·성과급은 따로라 총보상은 더 크다 [1]. 같은 회사 비슷한 보안 공고보다 하한이 높은 것은 HSM 펌웨어 경험자가 드물기 때문으로 보인다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·성과급", "detail": "자격이 되는 직원에게 주식과 성과 보너스"},
+   {"name": "보험", "detail": "의료·치과·안과 보험, 생명·장애 보장"},
+   {"name": "의료비 계좌", "detail": "HSA 회사 적립, FSA"},
+   {"name": "퇴직연금", "detail": "401(k), 회사 매칭"},
+   {"name": "휴가", "detail": "유급 휴가(PTO), 유급 공휴일 13일 이상, 육아 휴직"},
+   {"name": "마음 건강", "detail": "정신 건강 지원"},
+   {"name": "학습", "detail": "학습 지원금"},
+   {"name": "식사", "detail": "사무실 식사 제공"},
+   {"name": "이주", "detail": "이주(relocation) 지원"}
+  ],
+  "note": "이 공고 페이지의 복지 목록이다(2026년, 미국 근무자 기준) [1]. 금액·한도는 공고에 적혀 있지 않다."
+ },
+ "location": {
+  "name": "OpenAI 샌프란시스코 본사",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 '샌프란시스코'이고 같은 공고가 시애틀에도 있다 [1][3]. 주소는 회사 법률 문서(데이터 처리 부속서)에 적힌 회사 주소다 [32]. 기기 팀 자리가 이 건물과 다를 수 있다 {추론}."
+ }
+}
