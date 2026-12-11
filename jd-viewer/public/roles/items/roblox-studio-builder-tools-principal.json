@@ -4,7 +4,8 @@
   "role": "Principal Engineer, Studio Builder Tools",
   "team": "Roblox Studio · Builder Tools(3D 드래거·캐릭터 애니메이션·지형·게임 안 UI 제작 도구)",
   "jobs": [
-    "ats-greenhouse:roblox:7834163"
+    "ats-greenhouse:roblox:7834163",
+    "ats-greenhouse:roblox:8079799"
   ],
   "researched_at": "2026-12-10",
   "tldr": {
@@ -291,6 +292,29 @@
     },
     {
       "section": "qualification",
+      "quote": "5+ years in developing and deploying top of the line user facing applications",
+      "short": "사용자가 직접 만지는 프로그램을 5년 이상 만들고 실제로 내보낸 경험이 있어야 한다.",
+      "why": "이 자리는 Studio 의 핵심 화면 — UI 틀·창 관리·플러그인 생태계 — 을 맡고, 공고는 3D·애니메이션 경험 대신 **큰 데스크톱 앱 경험이면 된다**고 적었습니다.[35] 회사는 오래된 하드웨어 성능과 서드파티 플러그인 크래시를 Studio 의 알려진 문제로 적었습니다.[11]",
+      "actually": {
+        "items": [
+          "편집기·디자인 툴·IDE·오피스 앱처럼 **설치형으로 나가 사용자 기기에서 도는** 큰 프로그램.{추론}",
+          "출시 뒤 멈춤·느려짐을 재서 고친 경험 — Studio 는 2024년 한 해 멈춤의 46% 를 없앴다고 밝혔습니다.[12]",
+          "창 여러 개·도킹·단축키·플러그인처럼 **오래 켜 두고 일하는 화면**을 다뤄 본 경험.{추론}"
+        ]
+      },
+      "how_far": "같은 팀 조직의 수석 공고(8년)보다 낮은 5년이고 C++ 도 1년이면 됩니다.[1][35] 연수보다 **내가 만든 화면을 몇 명이 썼고, 무엇을 재서 고쳤나**를 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        11,
+        12,
+        35
+      ],
+      "study": [
+        "everyday-things"
+      ]
+    },
+    {
+      "section": "qualification",
       "quote": "Bachelor's degree in Computer Science, or a similar technical field (or related work experience)",
       "short": "컴퓨터공학 학사 또는 비슷한 전공이 기본이고, 그만한 실무 경력으로 대신할 수 있다.",
       "why": "공고가 괄호로 관련 경력도 된다고 열어 두었습니다.[1] 도구 팀은 3D 좌표 변환·자료구조를 매일 쓰니 전공 내용 자체는 필요합니다.{추론}",
@@ -421,6 +445,64 @@
         "math-primer",
         "game-engine-arch",
         "curve-post"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficient with industry standards, best practices, testability, and design patterns",
+      "short": "검증된 설계 패턴으로 짜고, 테스트하기 쉬운 코드를 기본으로 쓰는 사람이어야 한다.",
+      "why": "Studio 화면은 Qt/C++ 에서 Luau 로 옮겨 가는 중이라 옛 코드와 새 코드가 오래 같이 삽니다.[11] 로블록스는 Jest 를 Luau 로 옮긴 테스트 틀을 만들어 **내장 Studio 플러그인**까지 테스트한다고 공개했고, 화면 컴포넌트용 테스트 도구도 따로 옮겼습니다.[36][37] 회사 글은 최근 3년 PR 70만 건·리뷰 의견 170만 건을 쌓아 왔다고 적었습니다 — 코드는 리뷰를 거쳐 들어갑니다.[21]",
+      "actually": {
+        "items": [
+          "**설계 패턴** — 되돌리기·다시 하기는 명령 패턴, 도구 모드 전환은 상태 패턴처럼 이름 붙은 해법을 고른다.[33]",
+          "**테스트하기 쉬운 구조** — 화면 코드에서 계산을 떼어 내 화면 없이 돌려 볼 수 있게 한다. 로블록스 쪽 도구는 Jest Roblox·React Testing Library Lua.[36][37]",
+          "**CI 에서 도는 테스트** — Jest Roblox 는 Roblox 안과 CI 용 명령줄 도구 둘 다에서 돈다.[36]",
+          "**업계 표준** — 운영체제의 창·접근성·단축키 관례를 따르는 것. 공고는 OS 연동을 일감으로 적었습니다.[35]",
+          "**리뷰에서 지적받지 않을 기본기** — 이름·작은 함수·변경 범위 좁히기.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "명령 패턴으로 만든 되돌리기 — 화면 없이 테스트한다",
+          "body": "이동 명령을 객체로 만들면 되돌리기 기록을 화면 없이 확인할 수 있습니다.[33] 실행하면 after run: 8 → after undo: 5 → test ok 가 찍힙니다(직접 돌림, 파이썬으로 흉내). 실제 Studio 코드는 C++·Luau 이고 이 구조를 쓰는지는 공개되지 않았습니다.{추론}",
+          "lang": "python",
+          "code": "class UndoStack:\n    def __init__(self): self.done = []\n    def run(self, cmd): cmd.do(); self.done.append(cmd)\n    def undo(self):\n        if self.done: self.done.pop().undo()\n\nclass Move:\n    def __init__(self, part, dx): self.part, self.dx = part, dx\n    def do(self): self.part[\"x\"] += self.dx\n    def undo(self): self.part[\"x\"] -= self.dx\n\npart = {\"x\": 0}; s = UndoStack()\ns.run(Move(part, 5)); s.run(Move(part, 3)); print(\"after run:\", part[\"x\"])\ns.undo(); print(\"after undo:\", part[\"x\"])\nassert part[\"x\"] == 5; print(\"test ok\")\n# after run: 8\n# after undo: 5\n# test ok"
+        }
+      ],
+      "how_far": "패턴 이름을 외우는 것보다 **내 코드에서 이 패턴을 왜 골랐고 테스트를 어떻게 붙였나**를 한 예로 설명할 수 있으면 됩니다.{추론} 시니어 자리라 팀의 테스트·리뷰 관례를 정하는 쪽에도 서게 됩니다 — 업무 줄 '관례·패턴·전략을 정한다'와 같은 이야기입니다.[35]",
+      "refs": [
+        11,
+        21,
+        33,
+        35,
+        36,
+        37
+      ],
+      "study": [
+        "game-patterns",
+        "jest-roblox"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Organized and analytical with the ability to track numerous separate threads to their appropriate resolution",
+      "short": "여러 갈래로 벌어진 일을 놓치지 않고 하나씩 끝까지 닫는 사람이어야 한다.",
+      "why": "이 자리의 일감은 UI 틀·창 관리·코드 생성·AI 기능·플러그인 생태계·백엔드까지 갈래가 여럿이고, 여러 팀·기술과 같이 일한다고 적었습니다.[35] Studio 는 바뀐 것을 베타로 내고 사용자 보고를 받아 되돌리기도 합니다 — 지형 도구 새 구조 베타가 그런 예입니다.[7]",
+      "actually": {
+        "items": [
+          "베타 기능의 사용자 보고·크래시·성능 수치를 따로 쌓지 않고 **한 목록에서 원인별로 묶어** 닫는다.[7]{추론}",
+          "멈춤 같은 문제를 하나씩 재고 없앤 수치로 보고 — Studio 는 장소 열기·협업 멈춤 감시를 새 기능에 붙였다고 밝혔습니다.[12]",
+          "디자이너·PM·다른 팀에 걸친 결정을 누가 언제 닫는지 적어 두기.{추론}"
+        ]
+      },
+      "how_far": "'꼼꼼하다'는 말보다 **동시에 굴러간 일 여럿을 어떻게 기록하고 어디서 끝냈나**를 한 프로젝트로 보여 주면 됩니다 — 면접에서 흔히 묻는 꼴입니다.{추론}",
+      "refs": [
+        7,
+        12,
+        35
+      ],
+      "study": [
+        "staffeng"
       ]
     },
     {
@@ -723,6 +805,27 @@
       "url": "https://gamemath.com/",
       "kind": "reference",
       "note": "Fletcher Dunn·Ian Parberry — 벡터·행렬·회전(오일러·쿼터니언) 교재, 2판 웹 무료 공개"
+    },
+    {
+      "n": 35,
+      "title": "Roblox Careers · Senior Software Engineer - Core UX Studio",
+      "url": "https://careers.roblox.com/jobs/8079799",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Studio 를 대규모 멀티플레이 게임 제작의 주 IDE 로 소개, 일감은 UI 프레임워크·창 관리·코드 생성, 'AI 네이티브' 기능, OS 연동·서드파티 플러그인 생태계, UX 디자이너와 디자인 언어, 중앙 백엔드. 3D·애니메이션 경험은 필요 없고 큰 데스크톱 앱 경험이면 된다. 5년 이상, C++ 1년 이상, 기본급 $196,750~$243,290, 화·수·목 출근"
+    },
+    {
+      "n": 36,
+      "title": "GitHub · Roblox/jest-roblox",
+      "url": "https://github.com/Roblox/jest-roblox",
+      "kind": "company",
+      "note": "Jest 를 Luau 로 옮긴 로블록스 테스트 프레임워크 — 앱·게임 안 코어 스크립트·내장 Studio 플러그인 테스트에 쓰고 Roblox 안과 CI 용 roblox-cli 에서 돈다(읽기 전용 거울, 문서는 roblox.github.io/jest-roblox-internal)"
+    },
+    {
+      "n": 37,
+      "title": "GitHub · Roblox/react-testing-library-lua",
+      "url": "https://github.com/Roblox/react-testing-library-lua",
+      "kind": "company",
+      "note": "React Testing Library 를 Luau 로 옮긴 것 — 화면 컴포넌트를 사용자가 보는 방식으로 테스트"
     }
   ],
   "caveat": "로블록스는 Studio 제작 도구의 내부 구조(드래거 틀의 코드 경계·지형 새 구조의 설계)를 공개 문서로 내지 않았습니다. 그래서 '무엇을 바꿨나'는 회사 DevForum 공지·Creator Docs 에서, '보통 어떻게 하나'는 공개 교재와 직접 돌린 작은 파이썬 예로 보였습니다(C++ 컴파일러가 없어 파이썬으로 흉내). 2020년 드래거 공지는 오래돼 지금 도구와 다를 수 있고, 2024-02 지형 새 구조 베타가 그 뒤 정식으로 나갔는지는 확인하지 않았습니다. 이 팀 자체의 발표 영상은 찾지 못했습니다.",
@@ -891,6 +994,17 @@
       "level": "입문",
       "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
       "why": "에이전트가 Studio 를 쓰게 되면 제작 도구도 사람·AI 둘 다 쓰는 API 가 필요하다는 것을 한 장으로."
+    },
+    {
+      "id": "jest-roblox",
+      "title": "Roblox/jest-roblox",
+      "by": "Roblox · 오픈소스",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/Roblox/jest-roblox",
+      "why": "로블록스가 내장 Studio 플러그인까지 테스트하는 틀. 요건 '테스트하기 쉬운 코드'를 이 회사 도구로 바꿔 본다."
     }
   ],
   "study_path": [
@@ -994,6 +1108,13 @@
         "basis": "공고 · 2026년",
         "peer": true,
         "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [30]"
+      },
+      {
+        "label": "같은 Studio 조직 Senior Software Engineer - Core UX Studio",
+        "value": "연 $196,750 ~ $243,290",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Studio 핵심 화면(UI 틀·창 관리·플러그인) 시니어 — 5년 이상 [35]"
       }
     ],
     "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 같은 '수석' 이름이라도 엔진 Data Model 수석보다 한 칸 위 범위다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
@@ -1058,5 +1179,6 @@
     "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
     "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
     "note": "주소는 회사 SEC 분기보고서 표지다 [26]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [31]."
-  }
+  },
+  "updated_at": "2026-12-11"
 }
