@@ -3,7 +3,7 @@
   "company": "쿠팡",
   "role": "Senior Staff Backend Engineer, Security",
   "team": "Security Infrastructure 팀 · 인증·인가(IAM) 플랫폼 (마운틴뷰)",
-  "jobs": ["ats-greenhouse:coupang:7342961", "ats-greenhouse:coupang:8047690", "ats-greenhouse:coupang:7227610"],
+  "jobs": ["ats-greenhouse:coupang:7342961", "ats-greenhouse:coupang:8047690", "ats-greenhouse:coupang:7227610", "ats-greenhouse:coupang:8461884"],
   "researched_at": "2026-11-25",
   "tldr": {
     "what": "쿠팡의 **모든 서비스가 가져다 쓰는 보안 서비스와 라이브러리**, 그중에서도 고객(shopper)·판매자(seller)·공급사(vendor)가 **누구인지 확인하고(인증) 무엇을 해도 되는지 판정하는(인가)** 플랫폼을 Java·Go 로 직접 설계하고 만드는 자리입니다.[1] 공고는 이 팀의 일이 쿠팡의 **수천 개 마이크로서비스**를 받친다고 적었습니다.[1]",
@@ -408,14 +408,7 @@
       "flows": [
         {
           "caption": "판매자 앱의 주문 조회 한 번이 지나가는 길(보통의 모양)",
-          "steps": [
-            "로그인 · 판매자가 IdP 로 로그인해 접근 토큰을 받는다",
-            "관문 · API 게이트웨이가 토큰 서명·iss·aud·exp 를 확인한다",
-            "메시 · Envoy 사이드카가 ext_authz 로 판정 서비스에 '이 상점 주문 읽기 가능?'을 묻는다",
-            "판정 · 판정 서비스가 역할·상점 관계를 보고 허용/거부를 답한다",
-            "서비스 간 · 주문 서비스가 재고 서비스를 mTLS 로 부른다",
-            "감사 · 누가 무엇을 읽었는지 로그로 남는다"
-          ],
+          "steps": ["로그인 · 판매자가 IdP 로 로그인해 접근 토큰을 받는다", "관문 · API 게이트웨이가 토큰 서명·iss·aud·exp 를 확인한다", "메시 · Envoy 사이드카가 ext_authz 로 판정 서비스에 '이 상점 주문 읽기 가능?'을 묻는다", "판정 · 판정 서비스가 역할·상점 관계를 보고 허용/거부를 답한다", "서비스 간 · 주문 서비스가 재고 서비스를 mTLS 로 부른다", "감사 · 누가 무엇을 읽었는지 로그로 남는다"],
           "mine_from": 1
         }
       ],
@@ -546,6 +539,21 @@
     },
     {
       "section": "preference",
+      "quote": "Application Review - Job Fit Interview - Focus Interview – Offer",
+      "short": "서울 공고의 전형 — 서류 → 직무 적합 면접 → 집중 면접 → 처우 제안.",
+      "why": "서울 공고에 적힌 순서입니다.[40] 같은 일의 마운틴뷰 공고는 '전화 면접 → 현장(화상) 면접'으로 적었고,[35] 같은 조직 디렉터 공고도 서울 공고와 같은 이름을 썼습니다.[3] 이름만 다르고 단계 수(면접 두 번)는 같습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**직무 적합(Job Fit) 면접** — 이름으로 보면 이력과 이 자리(IAM 플랫폼·Java/Go 백엔드)가 맞는지를 보는 첫 면접입니다 {추론}.",
+          "**집중(Focus) 면접** — 설계·코딩·리더십을 여러 면접관이 깊게 보는 단계로 읽힙니다 {추론}. 공고 끝 줄대로 결과에 따라 Staff 직급과 범위가 이때 정해질 수 있습니다.[40]",
+          "일정과 결과는 지원서에 적은 이메일로 옵니다.[40]"
+        ]
+      },
+      "how_far": "두 면접 모두 업무 줄의 말 — 인증·인가 플랫폼 설계, 팀을 가로질러 도입시키기 — 로 자기 경험을 한 번씩 정리해 가면 됩니다. 인증 서버 하나를 화이트보드에 그려 보는 연습이 특히 쓸모 있습니다 {추론}.",
+      "refs": [3, 35, 40]
+    },
+    {
+      "section": "preference",
       "quote": "The exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.",
       "short": "직무나 일정에 따라 전형이 달라질 수 있다는 안내.",
       "why": "공고 끝의 일반 안내입니다.[35]",
@@ -607,6 +615,21 @@
       "short": "법적 채용 자격(여기서는 시민권·영주권)을 못 채우면 채용이 제한될 수 있다.",
       "why": "공고 끝의 일반 안내이고, 이 공고에서는 위 시민권·영주권 줄과 이어집니다.[35] {추론}",
       "refs": [35]
+    },
+    {
+      "section": "preference",
+      "quote": "This is a full-time regular position and includes 12 weeks of probation period; provided, however, the probationary period may be either skipped, shortened or extended if necessary for business purposes.",
+      "short": "정규직이고 처음 12주는 수습 — 회사 사정에 따라 없애거나 줄이거나 늘릴 수 있다.",
+      "why": "서울 공고에만 있는 줄입니다 — 한국 법인(쿠팡 주식회사) 채용이라 붙는 안내입니다.[40] 12주는 3개월에 조금 못 미치는데, 근로기준법은 계속 근로 3개월 미만인 사람에게 30일 전 해고 예고 규정을 적용하지 않습니다.[42]",
+      "actually": {
+        "items": [
+          "수습 중이라도 해고에는 정당한 이유가 필요하다는 원칙(제23조)은 그대로입니다.[42]",
+          "수습 동안 급여·복지를 다르게 하는지는 공고에 없습니다 — 처우 제안을 받을 때 물어볼 항목입니다 {추론}.",
+          "'늘릴 수 있다'는 문구가 있으므로, 연장될 때의 기준과 기간도 같이 확인해 두면 좋습니다 {추론}."
+        ]
+      },
+      "how_far": "지원 조건이 아니라 입사 뒤 안내입니다. 이직할 때 전 직장 퇴사일을 정하기 전에 수습 조건을 서면으로 받아 두는 정도면 충분합니다 {추론}.",
+      "refs": [40, 42]
     }
   ],
   "fit": {
@@ -924,31 +947,261 @@
       "url": "https://www.coupang.jobs/en/locations/",
       "kind": "company",
       "note": "근무지 목록 — 서울·상하이·베이징·선전·홍콩·마운틴뷰·시애틀·리버사이드·타이베이·벵갈루루·싱가포르"
+    },
+    {
+      "n": 40,
+      "title": "Coupang Careers · Staff Backend Engineer, Security",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8461884",
+      "kind": "posting",
+      "date": "2026-12-08",
+      "note": "우리가 처음 본 날 기준. 근무지 Seoul, South Korea — 팀 소개·업무 9줄·우대는 마운틴뷰 공고와 같고 자격요건은 학사 + 백엔드 5년·AWS·고가용 분산 시스템. 전형은 서류 → 직무 적합 면접 → 집중 면접 → 처우 제안, 정규직·수습 12주. 연봉·복지 표기 없음"
+    },
+    {
+      "n": 41,
+      "title": "Coupang Careers · Seoul",
+      "url": "https://www.coupang.jobs/en/locations/seoul/",
+      "kind": "company",
+      "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)·로켓랩(강남구 역삼동), 가까운 역 구의"
+    },
+    {
+      "n": 42,
+      "title": "국가법령정보센터 · 근로기준법(제23조 해고 제한·제26조 해고의 예고)",
+      "url": "https://www.law.go.kr/법령/근로기준법",
+      "kind": "reference",
+      "note": "정당한 이유 없는 해고 금지(제23조), 계속 근로 3개월 미만이면 30일 전 해고 예고 규정 적용 제외(제26조 단서)"
     }
   ],
   "caveat": "쿠팡 Security Infrastructure 팀이 직접 설명한 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고, 같은 보안 인프라 갈래의 다른 공고들, 2018년 MSA 블로그(검색 요약), 2026년 2월 정부 조사 결과 보도입니다. 토큰·키·판정·메시의 모양은 RFC·OIDC·NIST·Istio·Envoy·gRPC 문서와 구글 Zanzibar 논문으로 '보통 이런 것'을 보였고, 예제의 키·계정·숫자는 가상입니다. 공고의 기본급 하한 '$174,00' 은 오타로 보여 $174,000 으로 읽었습니다. 2026-11-25 에 같은 일의 싱가포르 공고(Senior Staff / Staff, 시민권·영주권자 한정)를 붙였습니다 — 그 공고가 밝힌 '동적 권한 엔진' 줄과 리드 경력·전형 안내 줄을 더했고, 연봉·복지는 미국 근무지 기준 그대로입니다. 2026-12-10 에 근무지가 'z-Test & Templates Only' 로 적힌 틀 공고(Tech Infra Engineer, 팀 소개상 Staff)를 붙였습니다 — 플랫폼 세 영역 업무 줄, 'Java·Go 또는 그에 준하는 언어' 자격 줄, 영어·한국어 소통 우대 줄을 더했고 연봉·복지·위치는 바꾸지 않았습니다.",
   "resources": [
-    {"id": "oauth-in-action", "title": "OAuth 2 in Action", "by": "Justin Richer · Antonio Sanso · Manning · 2017", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.manning.com/books/oauth-2-in-action", "why": "인가 서버·클라이언트·보호 자원을 직접 구현하며 흔한 취약점을 본다. 인증 플랫폼을 '내주는 쪽'인 이 자리에 가장 직접 닿는다."},
-    {"id": "wilson-iam", "title": "Solving Identity Management in Modern Applications (2판)", "by": "Yvonne Wilson · Abhishek Hingnikar · Apress · 2022", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/-/9781484282618", "why": "계정 생성부터 OAuth 2·OIDC 로그인, 수명 관리까지 한 권 — 업무 첫 줄과 IdP·RBAC 우대의 바탕."},
-    {"id": "oidc-core", "title": "OpenID Connect Core 1.0", "by": "OpenID Foundation", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openid.net/specs/openid-connect-core-1_0.html", "why": "ID 토큰 발급·검증 절차의 원문 — OIDC 우대 줄의 규칙서."},
-    {"id": "rfc8725", "title": "RFC 8725 · JSON Web Token Best Current Practices", "by": "IETF", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.rfc-editor.org/rfc/rfc8725", "why": "토큰을 받는 쪽이 지킬 규칙 목록 — 수천 서비스가 쓸 검증 라이브러리의 체크리스트."},
-    {"id": "rfc9700", "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security", "by": "IETF · 2025", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.rfc-editor.org/rfc/rfc9700", "why": "OAuth 를 안전하게 내주는 최신 규칙(PKCE·redirect_uri·토큰 수명) — 인가 서버 설계 줄."},
-    {"id": "nist-800-162", "title": "NIST SP 800-162 · ABAC 안내서", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final", "why": "역할 기반과 속성 기반 권한의 차이 — '자기 상점만' 같은 판매자 권한을 설계하는 공통어."},
-    {"id": "zanzibar", "title": "Zanzibar: Google's Consistent, Global Authorization System", "by": "Google · USENIX ATC 2019", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "why": "관계 기반 권한을 전 세계 규모로 빠르게 판정한 구조 — 설계·저지연 줄의 참고 설계."},
-    {"id": "nist-800-207", "title": "NIST SP 800-207 · Zero Trust Architecture", "by": "NIST · 2020", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "why": "요청마다 확인하는 구조와 정책 결정·집행 지점 — 이 조직이 내건 제로 트러스트의 틀."},
-    {"id": "bsrs", "title": "Building Secure and Reliable Systems", "by": "Heather Adkins 외 · Google · O'Reilly · 2020", "kind": "book", "lang": "en", "free": true, "level": "심화", "url": "https://sre.google/books/", "why": "보안과 가용성을 같이 설계하는 법(최소 권한·키 관리·사고 대응) — 전략·운영 줄의 리더 관점."},
-    {"id": "api-sec-action", "title": "API Security in Action", "by": "Neil Madden · Manning · 2020", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.manning.com/books/api-security-in-action", "why": "토큰·인증·권한·서비스 간 인증을 Java 예제로 직접 만든다 — 핵심 부품을 손으로 짜는 줄."},
-    {"id": "owasp-api", "title": "OWASP API Security Top 10 (2023)", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/", "why": "API 가 실제로 뚫리는 10가지 — 객체 권한 결함을 플랫폼으로 막는 RBAC 우대 줄."},
-    {"id": "istio-security", "title": "Istio · Security / External Authorization", "by": "Istio 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://istio.io/latest/docs/concepts/security/", "why": "Istio 에서 mTLS·권한 정책·외부 판정(CUSTOM)을 거는 법 — Kubernetes·gRPC·Istio 우대 줄."},
-    {"id": "grpc-auth", "title": "gRPC Authentication", "by": "gRPC 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://grpc.io/docs/guides/auth/", "why": "gRPC 에 TLS 와 호출 단위 토큰 인증을 붙이는 법 — Java·Go API 줄."},
-    {"id": "k8s-sa", "title": "Kubernetes · Service Accounts", "by": "Kubernetes 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://kubernetes.io/docs/concepts/security/service-accounts/", "why": "파드에 붙는 짧은 토큰과 RBAC — 서비스 신원의 출발점."},
-    {"id": "aws-iam-bp", "title": "AWS IAM · Security best practices", "by": "AWS 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html", "why": "역할·임시 자격·최소 권한 — AWS 요건과 '키를 코드 밖에' 두는 법."},
-    {"id": "ddia", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://wikibook.co.kr/data-intensive-applications/", "why": "복제·분할·일관성 — 고가용 분산 시스템 요건과 권한 데이터를 여러 곳에 두는 설계의 바탕."},
-    {"id": "sre-book", "title": "Site Reliability Engineering", "by": "Google · O'Reilly · 2016 (무료 공개)", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/table-of-contents/", "why": "SLO·장애 대응·회고 — 운영 우수성 줄과 저지연 우대 줄."},
-    {"id": "terraform-ko", "title": "테라폼으로 시작하는 IaC", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005244020", "why": "한국어 테라폼 입문서 — CI/CD·IaC 우대 줄."},
-    {"id": "staff-eng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson · 2021", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://staffeng.com/book", "why": "권한 없이 방향을 정하고 합의를 끌어내는 법 — 협업·도입·본보기 줄."},
-    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "설계 문서에 무엇을 쓰고 리뷰에서 무엇을 보나 — 요구 듣기·API 설계 줄."},
-    {"id": "book-security", "title": "스프링 시큐리티 완전 정복 (우리 사이트 책)", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/spring-security", "why": "OAuth2·OIDC·JWT 가 HTTP 로 실제 어떻게 오가는지 Java 앱 쪽에서 본다 — 인가 서버를 만들 때 반대편이 보인다."}
+    {
+      "id": "oauth-in-action",
+      "title": "OAuth 2 in Action",
+      "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.manning.com/books/oauth-2-in-action",
+      "why": "인가 서버·클라이언트·보호 자원을 직접 구현하며 흔한 취약점을 본다. 인증 플랫폼을 '내주는 쪽'인 이 자리에 가장 직접 닿는다."
+    },
+    {
+      "id": "wilson-iam",
+      "title": "Solving Identity Management in Modern Applications (2판)",
+      "by": "Yvonne Wilson · Abhishek Hingnikar · Apress · 2022",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/-/9781484282618",
+      "why": "계정 생성부터 OAuth 2·OIDC 로그인, 수명 관리까지 한 권 — 업무 첫 줄과 IdP·RBAC 우대의 바탕."
+    },
+    {
+      "id": "oidc-core",
+      "title": "OpenID Connect Core 1.0",
+      "by": "OpenID Foundation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+      "why": "ID 토큰 발급·검증 절차의 원문 — OIDC 우대 줄의 규칙서."
+    },
+    {
+      "id": "rfc8725",
+      "title": "RFC 8725 · JSON Web Token Best Current Practices",
+      "by": "IETF",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.rfc-editor.org/rfc/rfc8725",
+      "why": "토큰을 받는 쪽이 지킬 규칙 목록 — 수천 서비스가 쓸 검증 라이브러리의 체크리스트."
+    },
+    {
+      "id": "rfc9700",
+      "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security",
+      "by": "IETF · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.rfc-editor.org/rfc/rfc9700",
+      "why": "OAuth 를 안전하게 내주는 최신 규칙(PKCE·redirect_uri·토큰 수명) — 인가 서버 설계 줄."
+    },
+    {
+      "id": "nist-800-162",
+      "title": "NIST SP 800-162 · ABAC 안내서",
+      "by": "NIST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+      "why": "역할 기반과 속성 기반 권한의 차이 — '자기 상점만' 같은 판매자 권한을 설계하는 공통어."
+    },
+    {
+      "id": "zanzibar",
+      "title": "Zanzibar: Google's Consistent, Global Authorization System",
+      "by": "Google · USENIX ATC 2019",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+      "why": "관계 기반 권한을 전 세계 규모로 빠르게 판정한 구조 — 설계·저지연 줄의 참고 설계."
+    },
+    {
+      "id": "nist-800-207",
+      "title": "NIST SP 800-207 · Zero Trust Architecture",
+      "by": "NIST · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+      "why": "요청마다 확인하는 구조와 정책 결정·집행 지점 — 이 조직이 내건 제로 트러스트의 틀."
+    },
+    {
+      "id": "bsrs",
+      "title": "Building Secure and Reliable Systems",
+      "by": "Heather Adkins 외 · Google · O'Reilly · 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://sre.google/books/",
+      "why": "보안과 가용성을 같이 설계하는 법(최소 권한·키 관리·사고 대응) — 전략·운영 줄의 리더 관점."
+    },
+    {
+      "id": "api-sec-action",
+      "title": "API Security in Action",
+      "by": "Neil Madden · Manning · 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.manning.com/books/api-security-in-action",
+      "why": "토큰·인증·권한·서비스 간 인증을 Java 예제로 직접 만든다 — 핵심 부품을 손으로 짜는 줄."
+    },
+    {
+      "id": "owasp-api",
+      "title": "OWASP API Security Top 10 (2023)",
+      "by": "OWASP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+      "why": "API 가 실제로 뚫리는 10가지 — 객체 권한 결함을 플랫폼으로 막는 RBAC 우대 줄."
+    },
+    {
+      "id": "istio-security",
+      "title": "Istio · Security / External Authorization",
+      "by": "Istio 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://istio.io/latest/docs/concepts/security/",
+      "why": "Istio 에서 mTLS·권한 정책·외부 판정(CUSTOM)을 거는 법 — Kubernetes·gRPC·Istio 우대 줄."
+    },
+    {
+      "id": "grpc-auth",
+      "title": "gRPC Authentication",
+      "by": "gRPC 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://grpc.io/docs/guides/auth/",
+      "why": "gRPC 에 TLS 와 호출 단위 토큰 인증을 붙이는 법 — Java·Go API 줄."
+    },
+    {
+      "id": "k8s-sa",
+      "title": "Kubernetes · Service Accounts",
+      "by": "Kubernetes 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://kubernetes.io/docs/concepts/security/service-accounts/",
+      "why": "파드에 붙는 짧은 토큰과 RBAC — 서비스 신원의 출발점."
+    },
+    {
+      "id": "aws-iam-bp",
+      "title": "AWS IAM · Security best practices",
+      "by": "AWS 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+      "why": "역할·임시 자격·최소 권한 — AWS 요건과 '키를 코드 밖에' 두는 법."
+    },
+    {
+      "id": "ddia",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "why": "복제·분할·일관성 — 고가용 분산 시스템 요건과 권한 데이터를 여러 곳에 두는 설계의 바탕."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016 (무료 공개)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "SLO·장애 대응·회고 — 운영 우수성 줄과 저지연 우대 줄."
+    },
+    {
+      "id": "terraform-ko",
+      "title": "테라폼으로 시작하는 IaC",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005244020",
+      "why": "한국어 테라폼 입문서 — CI/CD·IaC 우대 줄."
+    },
+    {
+      "id": "staff-eng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://staffeng.com/book",
+      "why": "권한 없이 방향을 정하고 합의를 끌어내는 법 — 협업·도입·본보기 줄."
+    },
+    {
+      "id": "design-docs",
+      "title": "Design Docs at Google",
+      "by": "Malte Ubl",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "why": "설계 문서에 무엇을 쓰고 리뷰에서 무엇을 보나 — 요구 듣기·API 설계 줄."
+    },
+    {
+      "id": "book-security",
+      "title": "스프링 시큐리티 완전 정복 (우리 사이트 책)",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/wiki/spring-security",
+      "why": "OAuth2·OIDC·JWT 가 HTTP 로 실제 어떻게 오가는지 Java 앱 쪽에서 본다 — 인가 서버를 만들 때 반대편이 보인다."
+    }
   ],
   "study_path": [
     {
@@ -990,23 +1243,68 @@
   "pay": {
     "summary": "공고에 **기본급 연 17만 4천 ~ 29만 9천 달러**가 적혀 있다(하한 표기 '$174,00' 은 오타로 보인다) — 미국 여러 지역의 생활비를 반영한 범위이고, 기본급은 전체 보상의 한 부분이다",
     "rows": [
-      {"label": "공고 표기 기본급 (하한)", "value": "연 $174,000", "basis": "공고 · 2026년", "note": "공고 원문은 '$174,00/year' — 자릿수가 빠진 오타로 읽었다. 지역 시장·직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"},
-      {"label": "공고 표기 기본급 (상한)", "value": "연 $299,000", "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한 [1]"},
-      {"label": "그 밖의 보상", "value": "금액 표기 없음", "basis": "공고 · 2026년", "note": "기본급이 전체 보상의 한 부분이라고만 적었다 [1]"},
-      {"label": "이전 보안 백엔드 공고 (마운틴뷰)", "value": "연 $159,000 ~ $324,000", "basis": "공고 · 마감", "peer": true, "note": "같은 회사·같은 근무지의 이전 Senior Staff Backend Security Engineer 공고, 제3자 사이트에 남은 본문 [2]"}
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $174,000",
+        "basis": "공고 · 2026년",
+        "note": "공고 원문은 '$174,00/year' — 자릿수가 빠진 오타로 읽었다. 지역 시장·직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $299,000",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한 [1]"
+      },
+      {
+        "label": "그 밖의 보상",
+        "value": "금액 표기 없음",
+        "basis": "공고 · 2026년",
+        "note": "기본급이 전체 보상의 한 부분이라고만 적었다 [1]"
+      },
+      {
+        "label": "이전 보안 백엔드 공고 (마운틴뷰)",
+        "value": "연 $159,000 ~ $324,000",
+        "basis": "공고 · 마감",
+        "peer": true,
+        "note": "같은 회사·같은 근무지의 이전 Senior Staff Backend Security Engineer 공고, 제3자 사이트에 남은 본문 [2]"
+      }
     ],
     "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 한국 공고와 달리 숫자가 있다 [13]. 범위가 넓은 건 여러 미국 지역 시장을 한 범위에 담았기 때문이라고 공고가 적었다 [1]. 같은 회사 시애틀 공고들은 0~20% 연 보너스를 적었지만 이 공고에는 없어, 오퍼 단계에서 확인한다 {추론}. 한국 쿠팡(주)의 집계 평균과는 나라·기준이 달라 나란히 놓지 않았다. 싱가포르 공고(같은 일, 시민권·영주권자 한정)에는 연봉이 적혀 있지 않다 — 위 숫자는 미국 근무지 기준이라 싱가포르 금액과 같지 않다 [35] {추론}."
   },
   "benefits": {
     "items": [
-      {"name": "보험", "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"},
-      {"name": "의료비 계좌", "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"},
-      {"name": "장단기 장애 보장", "detail": "Long-term/Short-term Disability"},
-      {"name": "직원 지원 프로그램", "detail": "EAP"},
-      {"name": "퇴직연금", "detail": "401K, 회사 매칭"},
-      {"name": "유급 휴가", "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"},
-      {"name": "육아휴직", "detail": "유급 육아휴직(기간 표기 없음)"},
-      {"name": "전기차 충전", "detail": "마운틴뷰(MTV) 사무실 무료 충전소"}
+      {
+        "name": "보험",
+        "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+      },
+      {
+        "name": "의료비 계좌",
+        "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+      },
+      {
+        "name": "장단기 장애 보장",
+        "detail": "Long-term/Short-term Disability"
+      },
+      {
+        "name": "직원 지원 프로그램",
+        "detail": "EAP"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401K, 회사 매칭"
+      },
+      {
+        "name": "유급 휴가",
+        "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+      },
+      {
+        "name": "육아휴직",
+        "detail": "유급 육아휴직(기간 표기 없음)"
+      },
+      {
+        "name": "전기차 충전",
+        "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+      }
     ],
     "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 회사 공통 복지 소개 페이지는 금액 없이 직무·지역에 따라 다르다고 적었다 [32]."
   },
@@ -1016,7 +1314,7 @@
     "postal": "94043",
     "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
     "near": "스탠퍼드 대학교·팰로앨토 도심 근처 [11]",
-    "note": "공고 근무지는 'Mountain View, USA'이고[1], 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [11]. 미국 사무실 소개 글도 있다 [12]. 같은 일의 싱가포르 공고 근무지는 쿠팡 싱가포르 사무실(5 Temasek Boulevard, Suntec Tower 5, 17층, Promenade 역 근처)이다 [35][36]."
+    "note": "공고 근무지는 'Mountain View, USA'이고[1], 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [11]. 미국 사무실 소개 글도 있다 [12]. 같은 일의 싱가포르 공고 근무지는 쿠팡 싱가포르 사무실(5 Temasek Boulevard, Suntec Tower 5, 17층, Promenade 역 근처)이다 [35][36]. 같은 일의 서울 공고 근무지는 'Seoul, South Korea'이고[40], 쿠팡 채용 사이트는 서울 사무소로 이스트폴 타워(광진구 아차산로 412, 2호선 구의역)와 로켓랩(강남구 역삼동)을 든다 [41]. 어느 건물인지는 공고에 없다 {추론}."
   },
-  "updated_at": "2026-12-10"
+  "updated_at": "2026-12-11"
 }
