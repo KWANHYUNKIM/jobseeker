@@ -1,0 +1,997 @@
+{
+  "id": "openai-statsig-product-engineering-manager",
+  "company": "OpenAI",
+  "role": "엔지니어링 매니저 (Core Experimentation · Statsig 제품)",
+  "team": "Applied AI — Statsig(Core Experimentation) 제품 엔지니어링",
+  "jobs": [
+    "ats-ashby:OpenAI:eda0d516-94bd-4257-9679-aded0d709fba"
+  ],
+  "researched_at": "2026-12-11",
+  "tldr": {
+    "what": "OpenAI 가 2025년에 인수한 실험·기능 플래그 회사 **Statsig** 의 제품 엔지니어링 조직을 맡는 **매니저의 매니저** 자리입니다.[1][7] 실험·플래그·동적 설정·배포 안전·분석 다섯 제품을 OpenAI 모든 제품 팀이 쓰는 플랫폼으로 키웁니다.[1]",
+    "env": "쓰는 쪽은 ChatGPT·Codex·모델 측정·광고·구독 팀이고, 같은 조직의 다른 공고들은 벨뷰 사무실·대면 협업을 적었습니다.[2] 인프라(Analytics·Configuration)는 따로 매니저를 뽑고 있어 이 자리는 화면·SDK·제품 쪽입니다.[4] 기본급은 연 $510K–$536K + 주식입니다.[1]",
+    "oneline": "개발자 도구·실험·사내 플랫폼 조직을 키워 본 리더가, 인수된 회사의 제품을 **회사 전체의 출시 방식**으로 바꾸는 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build, lead, and scale a high-performing product engineering organization, including managers, senior technical leaders, and product-platform engineers.",
+      "short": "매니저를 거느리는 큰 조직(매니저·시니어·플랫폼 엔지니어)을 만들고 키우는 일.",
+      "why": "이 자리는 팀 하나가 아니라 **매니저들을 이끄는 조직장**입니다.[1] 같은 Statsig 조직은 인프라 쪽 매니저를 따로 뽑아 Analytics·Configuration 두 팀 중 하나를 맡기고 있어, 제품 쪽과 인프라 쪽이 나뉘어 있습니다.[4] 창업자는 인수 전 Statsig 를 '4년 동안 엔지니어 50명이 이것만 만든 제품'이라고 소개했습니다.[8]",
+      "actually": {
+        "intro": "공고가 든 세 부류의 사람입니다.[1]",
+        "items": [
+          "**매니저** — 팀 하나씩을 맡는 1선 매니저. 이 자리는 그들의 매니저다 {추론}",
+          "**시니어 기술 리더** — 사람을 관리하지 않고 설계 방향을 잡는 스태프급 엔지니어 {추론}",
+          "**제품-플랫폼 엔지니어** — 화면·백엔드·SDK·데이터를 넘나드는 풀스택. 같은 조직 공고가 이 일을 적었다.[2]"
+        ]
+      },
+      "how_far": "조직장이 직접 맡는 것은 사람의 구조입니다 — 매니저를 뽑고, 팀 경계를 긋고, 시니어 기술 리더에게 기술 판단을 맡깁니다 {추론}. 최소선은 '어느 팀이 무엇을 책임지나'를 한 장으로 그릴 수 있는 것입니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        8
+      ],
+      "study": [
+        "managers-path",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define the multi-year product engineering strategy for experimentation, feature flags, dynamic configuration, rollout safety, and analytics.",
+      "short": "실험·기능 플래그·동적 설정·안전한 배포·분석, 다섯 제품의 몇 년짜리 방향을 정하는 일.",
+      "why": "Statsig 는 실험 하나로 시작해 기능 플래그, 제품 분석으로 넓혔다고 창업자가 말했습니다.[8] 인프라 매니저 공고는 이 제품들의 심장을 두 시스템으로 설명합니다 — **설정**(누가 어느 버전을 받나)과 **분석**(그 뒤 무슨 일이 일어났나).[4]",
+      "actually": {
+        "intro": "다섯 낱말의 뜻입니다.",
+        "items": [
+          "**실험(A/B 테스트)** — 사용자를 무작위로 나눠 한쪽만 바꾸고 지표 차이를 잰다.[17]",
+          "**기능 플래그(feature gate)** — 사용자마다 켜짐/꺼짐을 돌려주는 스위치. 코드 배포와 기능 공개를 떼어 놓는다.[11][18]",
+          "**동적 설정(dynamic config)** — 켜짐/꺼짐 대신 값(문구·숫자·모델 이름)을 규칙에 따라 돌려준다.[11]",
+          "**배포 안전(rollout safety)** — 일부에게만 먼저 켜고 지표가 나빠지면 되돌린다.[19]",
+          "**분석** — 켜진 사람과 안 켜진 사람의 행동을 이어서 본다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 사용자는 늘 같은 칸에 — 비율을 올려도 먼저 켠 사람은 남는다",
+          "body": "플래그는 사용자 id 와 플래그 이름(소금값)을 해시해 0~9999 칸에 넣고, 칸 번호가 비율보다 작으면 켠다. 10% → 50% 로 올려도 10% 때 켠 사람은 그대로 켜져 있고, 다른 플래그와는 따로 섞인다(겹침 ≈ 10%). Statsig 도 사용자를 결정적으로 배정한다고 문서에 적었다 — 아래 해시 방식 자체는 설명용이다.[11] {추론}",
+          "lang": "python",
+          "code": "import hashlib\n\ndef bucket(user_id, salt):\n    h = hashlib.sha256(f\"{salt}:{user_id}\".encode()).hexdigest()\n    return int(h[:8], 16) % 10000   # 0~9999\n\ndef gate(user_id, pct, salt=\"new_composer\"):\n    return bucket(user_id, salt) < pct * 100   # pct: 0~100 (%)\n\nusers = [f\"u{i}\" for i in range(100000)]\non10 = {u for u in users if gate(u, 10)}\non50 = {u for u in users if gate(u, 50)}\nprint(\"10% 켠 사람:\", len(on10))\nprint(\"50% 켠 사람:\", len(on50))\nprint(\"10% 때 켠 사람이 50% 에도 남나:\", on10 <= on50)\nother = {u for u in users if gate(u, 10, salt=\"other_flag\")}\nprint(\"다른 플래그와 겹친 비율: %.3f\" % (len(on10 & other) / len(on10)))",
+          "output": "10% 켠 사람: 10124\n50% 켠 사람: 50318\n10% 때 켠 사람이 50% 에도 남나: True\n다른 플래그와 겹친 비율: 0.098"
+        }
+      ],
+      "how_far": "전략 문서는 '3년 뒤 OpenAI 팀이 기능 하나를 내보내는 모습'을 그리고, 그걸 위해 올해 무엇을 만들고 무엇을 안 만드나를 적습니다 {추론}. 인프라 쪽 공고가 그린 장기 그림(에이전트가 기능을 일부에게 켜 보고 오류가 늘면 스스로 끈다)이 출발점입니다.[4]",
+      "refs": [
+        4,
+        8,
+        11
+      ],
+      "study": [
+        "statsig-flags",
+        "fowler-toggles",
+        "kohavi-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Establish clear ownership, operating mechanisms, planning processes, and execution standards across Statsig product workstreams.",
+      "short": "여러 제품 줄기마다 주인·회의 주기·계획 방식·완료 기준을 정해 두는 일.",
+      "why": "인수 뒤 Statsig 는 한동안 따로 움직이며 외부 고객도 계속 받는다고 발표됐습니다.[7] 외부 고객용 제품과 OpenAI 내부 플랫폼을 같이 굴리려면 '누가 무엇의 주인인가'가 흐려지기 쉽습니다 {추론}. 창업자는 시간의 75% 를 핵심 유지에, 25% 를 탐색에 쓰고, 탐색은 '자리 잡거나 빨리 접거나' 둘 중 하나로 끝내야 한다고 했습니다.[8]",
+      "actually": {
+        "items": [
+          "**주인(ownership)** — 기능 플래그·실험 분석·SDK 처럼 줄기마다 장애와 로드맵을 책임지는 팀 {추론}",
+          "**운영 장치** — 주간 지표 검토, 설계 검토, 장애 회고 같은 정해진 회의 {추론}",
+          "**탐색 대 핵심** — 새 아이디어는 작은 팀이 빨리 확인하고, 자리 잡으면 확장 팀이 넘겨받는다.[8]"
+        ]
+      },
+      "how_far": "최소선은 줄기마다 주인 한 명, 분기 계획 한 장, '다 됐다'의 정의(지표·장애 기준)입니다 {추론}. 75/25 같은 시간 나누기를 조직 수준에서 숫자로 정해 보는 것도 방법입니다.[8]",
+      "refs": [
+        7,
+        8
+      ],
+      "study": [
+        "elegant-puzzle",
+        "team-topologies"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with leaders across ChatGPT, Codex, model measurement, ads, subscriptions, developer products, research, data, and infrastructure.",
+      "short": "ChatGPT·Codex·광고·구독·연구 등 Statsig 를 쓰는 팀 리더들과 같이 일하는 일.",
+      "why": "같은 조직 공고들은 ChatGPT·Codex·모델 측정·광고·구독·개발자 제품 팀이 Statsig 로 새 기능을 켜고, 제품과 **모델의 행동을 비교**하고, 되돌린다고 적었습니다.[2][5] OpenAI 는 인수 발표에서 Statsig 가 이미 '빨리 내보내고 배우는 방식'의 한가운데 있었다고 했습니다.[7]",
+      "actually": {
+        "items": [
+          "**ChatGPT·Codex** — 새 기능을 일부 사용자에게 먼저 켜고 지표를 본다.[2]",
+          "**모델 측정** — 모델 두 버전을 실제 사용자에게 나눠 보내 비교한다.[2][22]",
+          "**광고·구독** — 매출 지표가 걸린 실험이라 지표 정의가 특히 중요하다 {추론}",
+          "**데이터 사이언스** — 실험 방법론을 같이 맡는 별도 자리(Experimentation Partnerships)가 샌프란시스코에 있다.[20]"
+        ]
+      },
+      "how_far": "팀마다 '다음 분기에 무엇을 내보내고 무엇을 재고 싶나'를 정기적으로 듣고, 겹치는 요구를 뽑는 것이 최소선입니다 {추론}.",
+      "refs": [
+        2,
+        5,
+        7,
+        14
+      ],
+      "study": [
+        "statsig-ai-companies",
+        "raji-podcast"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Translate recurring launch, measurement, and experimentation needs into durable platform capabilities that serve the broader company.",
+      "short": "여러 팀이 되풀이해 원하는 출시·측정 방식을 회사 전체가 쓰는 기능으로 만드는 일.",
+      "why": "풀스택 공고는 이 팀의 일을 '한 번짜리 요청'이 아니라 회사 전체를 받칠 수 있는 기능으로 바꾸는 것이라고 적었습니다.[2] 창업자는 사용자가 제품을 억지로 구부려 쓰는 모습을 가장 강한 신호로 보고, 그걸 쉽게 만들어 준다고 했습니다.[8]",
+      "actually": {
+        "items": [
+          "**출시 요구** — '유료 사용자에게만 먼저', '국가별로 차례로' 같은 배포 순서 {추론}",
+          "**측정 요구** — 매출·잔존율처럼 팀마다 다시 짜던 지표를 한 곳에서 정의한다. Statsig 데이터 팀도 지표 정의를 한곳에 모으라고 썼다.[10]",
+          "**실험 요구** — 모델 버전 비교, 여러 실험 동시 실행 {추론}"
+        ]
+      },
+      "how_far": "같은 요구가 세 팀 이상에서 나오면 플랫폼 기능 후보로 올리고, 한 팀 요구는 설정·스크립트로 우회시키는 식의 기준이 최소선입니다 {추론}.",
+      "refs": [
+        2,
+        8
+      ],
+      "study": [
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Guide technical direction across frontend, backend, SDK, data, analytics, and infrastructure surfaces.",
+      "short": "화면·서버·SDK·데이터·분석·인프라 전반의 기술 방향을 잡아 주는 일.",
+      "why": "인프라 공고에 따르면 Statsig 는 늘어나는 '평가(누가 어느 값을 받나 계산)' 횟수 아래에서도 빨라야 하고, 실험 데이터를 받아 분석까지 내줘야 합니다.[3] 2024년에 이미 하루 1조 건 넘는 이벤트를 받았고, 한 해에 20배가 늘었다고 Statsig 엔지니어들이 썼습니다.[9]",
+      "actually": {
+        "items": [
+          "**SDK** — 앱 안에서 플래그 값을 돌려주는 라이브러리. 최근 작업으로 지연·메모리·연산을 줄였다고 공고가 적었다.[2]",
+          "**수집** — 요청을 먼저 저장하고 나중에 인증을 확인해 장애 때도 데이터를 잃지 않는다.[9]",
+          "**비용** — 큰 데이터는 저장소에 두고 메시지에는 파일 위치만 실어 보낸다.[9]",
+          "**분석 저장소** — 회사 크기별로 연산 자원을 나눠 비용을 절반으로 줄인 사례.[10]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "Statsig 가 밝힌 이벤트 수집 세 단계[9] — 제품 쪽은 그 위의 화면·SDK 를 맡는다{추론}",
+          "steps": [
+            "SDK 가 이벤트를 보냄",
+            "요청 기록(Rust, 반영구 저장)",
+            "정제(중복 제거·묶기)",
+            "목적지로 보내기(고객·종류별)",
+            "분석·실험 결과 화면"
+          ],
+          "mine_from": 4
+        }
+      ],
+      "how_far": "조직장이 코드를 짜지는 않지만, SDK 가 왜 지연을 늘리는지·이벤트 중복을 어떻게 지우는지 정도는 설계 검토에서 따라갈 수 있어야 합니다 {추론}.",
+      "refs": [
+        3,
+        9,
+        10
+      ],
+      "study": [
+        "statsig-trillion",
+        "statsig-flags"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Balance rapid adoption with reliability, performance, correctness, usability, and safety.",
+      "short": "회사 안에서 빨리 퍼지게 하면서도 안정·속도·정확성·쓰기 쉬움·안전을 지키는 일.",
+      "why": "인프라 공고는 Statsig 가 OpenAI 출시 경로의 '하중을 받는' 시스템이 되고 있다고 적었습니다 — 서비스가 많이 붙을수록 장애 하나가 여러 제품을 멈춥니다.[3] 실험 플랫폼의 '정확성'은 숫자가 틀려도 아무도 모른다는 점에서 특히 어렵습니다.[17]",
+      "actually": {
+        "intro": "정확성의 대표 함정이 '중간에 들여다보기(peeking)'입니다.[13]",
+        "items": [
+          "**들여다보기** — 실험을 매일 보며 '유의하면 멈춤'을 하면 실제 차이가 없어도 차이가 있다고 나오는 일이 크게 는다.[13]",
+          "**순차 검정** — Statsig 는 데이터가 쌓일수록 좁아지는 넓은 신뢰구간(mSPRT)으로 일찍 봐도 되게 한다.[13]",
+          "**표본 비율 불일치** — 50:50 으로 나눴는데 실제로 48:52 면 배정이 깨진 것이다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "차이가 없는 실험(A/A)을 매일 들여다보면",
+          "body": "두 집단을 똑같이 만들고(전환율 10%) 14일 동안 400번 실험했다. 정한 날 한 번만 보면 거짓 양성이 5% 근처지만, 매일 보고 한 번이라도 유의하면 멈추면 네 배쯤 뛴다. 숫자는 이 가짜 데이터 기준이다.[13] {추론}",
+          "lang": "python",
+          "code": "import random, math\nrandom.seed(7)\n\ndef z_test(a, b):\n    ma, mb = sum(a) / len(a), sum(b) / len(b)\n    se = math.sqrt(ma * (1 - ma) / len(a) + mb * (1 - mb) / len(b))\n    return abs(ma - mb) / se if se else 0\n\n# A/A 실험: 두 집단이 똑같다(진짜 차이 0). 하루 1,000명씩 14일.\nRUNS, DAYS, PER_DAY, P = 400, 14, 1000, 0.10\npeek_fp = once_fp = 0\nfor _ in range(RUNS):\n    a, b, hit = [], [], False\n    for d in range(DAYS):\n        a += [random.random() < P for _ in range(PER_DAY)]\n        b += [random.random() < P for _ in range(PER_DAY)]\n        if z_test(a, b) > 1.96:      # 매일 들여다보고 '유의하면 멈춤'\n            hit = True\n    peek_fp += hit\n    once_fp += z_test(a, b) > 1.96   # 정한 날(14일째) 한 번만 본다\nprint(\"한 번만 볼 때 거짓 양성: %.1f%%\" % (100 * once_fp / RUNS))\nprint(\"매일 볼 때 거짓 양성:   %.1f%%\" % (100 * peek_fp / RUNS))",
+          "output": "한 번만 볼 때 거짓 양성: 3.8%\n매일 볼 때 거짓 양성:   18.2%"
+        }
+      ],
+      "how_far": "최소선은 다섯 가지 각각에 지표 하나씩(가용성, SDK 지연, 실험 결과 검증, 첫 실험까지 걸린 시간, 잘못된 롤아웃 수)을 두는 것입니다 {추론}.",
+      "refs": [
+        3,
+        13,
+        17
+      ],
+      "study": [
+        "kohavi-ko",
+        "statsig-sequential",
+        "sre-canary"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Serve as a senior escalation point for complex product-platform tradeoffs, integration decisions, and cross-company prioritization.",
+      "short": "제품 팀과 플랫폼 사이에서 안 풀리는 결정·우선순위 싸움을 마지막으로 정리하는 자리.",
+      "why": "Statsig 하나를 회사 전 제품 팀이 같이 쓰기 때문에 요청끼리 부딪칩니다 {추론}. '통합 결정(integration decisions)'은 인수 뒤 Statsig 를 OpenAI 내부 시스템에 어디까지 붙일지의 결정입니다.[1][7]",
+      "actually": {
+        "items": [
+          "**제품-플랫폼 맞바꿈** — 한 팀만 원하는 기능을 플랫폼에 넣을까, 그 팀이 따로 만들게 둘까 {추론}",
+          "**통합** — 외부 고객용 Statsig 와 OpenAI 내부 데이터·인증·인프라를 어디까지 합칠까.[7] {추론}",
+          "**우선순위** — 광고 팀과 Codex 팀이 같은 분기에 서로 다른 큰 요청을 할 때 {추론}"
+        ]
+      },
+      "how_far": "결정마다 선택지·근거·뒤집을 조건을 한 장으로 남기는 것이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        7
+      ],
+      "study": [
+        "elegant-puzzle",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build a strong leadership bench and create an organization that can scale as Statsig becomes core infrastructure for OpenAI product development.",
+      "short": "다음 매니저 후보들을 길러, Statsig 가 커져도 조직이 버티게 만드는 일.",
+      "why": "리더십 벤치(bench)는 지금 리더가 빠지거나 팀이 늘 때 바로 맡을 수 있는 후보군입니다. 같은 조직은 2026년에도 풀스택·인프라·데이터·ML·인프라 매니저 자리를 잇달아 열고 있습니다.[2][3][4][5][6]",
+      "actually": {
+        "items": [
+          "**뽑기** — 시니어 매니저·스태프 엔지니어 채용 {추론}",
+          "**키우기** — 시니어 엔지니어에게 기술 리드, 기술 리드에게 작은 팀을 맡긴다 {추론}",
+          "**나누기** — 팀이 커지면 둘로 쪼갠다. 인프라 쪽이 이미 Analytics·Configuration 으로 나뉘었다.[4]"
+        ]
+      },
+      "how_far": "매니저마다 대신할 사람 한 명을 정하고, 그 사람에게 작은 팀·프로젝트를 먼저 맡겨 보는 것이 최소선입니다 {추론}.",
+      "refs": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "study": [
+        "managers-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have substantial engineering leadership experience, including leading managers or multiple engineering teams.",
+      "short": "매니저를 거느려 봤거나 여러 엔지니어링 팀을 동시에 이끈 경력.",
+      "why": "첫 업무 줄이 매니저를 포함한 조직을 키우는 일이라서입니다.[1] 기본급 범위가 같은 조직 인프라 매니저 공고보다 높게 적혀 있어 더 큰 범위를 맡는 자리로 읽힙니다.[1][4] {추론}",
+      "how_far": "'매니저의 매니저' 경험이 가장 직접적인 증거입니다. 없다면 팀 두세 개를 기술 리드·매니저로 동시에 맡은 경험을 숫자(인원·팀 수)로 보여야 합니다 {추론}.",
+      "refs": [
+        1,
+        4
+      ],
+      "study": [
+        "managers-path",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have built or scaled product, experimentation, analytics, developer tools, growth platform, or internal platform organizations.",
+      "short": "제품·실험·분석·개발자 도구·그로스·사내 플랫폼 조직을 만들거나 키워 본 경험.",
+      "why": "Statsig 의 고객은 개발자·PM·데이터 팀이고, 지금은 OpenAI 안의 제품 팀이 고객입니다.[2] 사내 플랫폼 조직은 '고객이 동료'라 채택을 강제하지 않고 얻어 내야 한다는 점이 같습니다 {추론}.",
+      "how_far": "여섯 가지 중 하나에서 조직을 키운 경험이면 됩니다. 실험 플랫폼 경험이 없다면 방법론(무작위 배정·지표·들여다보기 문제)을 책 한 권 수준으로 알아 두는 편이 좋습니다.[17] {추론}",
+      "refs": [
+        2,
+        17
+      ],
+      "study": [
+        "kohavi-ko",
+        "team-topologies"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring strong product sense and can turn ambiguous customer workflows into durable platform strategy.",
+      "short": "제품 감각이 있고, 모호한 사용자 작업 방식을 오래 갈 플랫폼 전략으로 바꿀 수 있어야 한다.",
+      "why": "Statsig 창업자는 **제품 직관이 첫걸음이고 데이터·실험은 그 위의 반복**이라고 했습니다 — 데이터만으로는 전체 최고점에 못 간다는 것입니다.[8] 그는 처음에 모든 것을 만들려다 실패하고 실험 하나에 집중한 뒤 넓혔다고 말했습니다.[8]",
+      "how_far": "제품 팀 한 곳의 출시 과정을 처음부터 끝까지 따라가 '어디서 막혔나'를 그림으로 그리고, 그중 플랫폼이 풀 칸을 고르는 연습이 최소선입니다 {추론}.",
+      "refs": [
+        8
+      ],
+      "study": [
+        "raji-podcast"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can set direction across multiple workstreams while giving teams clear ownership and autonomy.",
+      "short": "여러 줄기의 방향은 정하되, 각 팀이 스스로 주인이 되게 맡길 수 있어야 한다.",
+      "why": "창업자는 사람의 약점을 메우기보다 강점을 살려, 탐색에 강한 사람과 확장에 강한 사람을 다르게 쓴다고 했습니다.[8] 방향(무엇을·왜)과 자율(어떻게)을 가르는 것이 조직장의 일입니다 {추론}.",
+      "how_far": "팀마다 분기 목표를 '결과 지표'로 주고, 방법은 팀이 정하게 하는 것이 최소선입니다 {추론}.",
+      "refs": [
+        8
+      ],
+      "study": [
+        "team-topologies",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have a track record of building strong leadership teams, hiring senior talent, and developing managers.",
+      "short": "리더 팀을 꾸리고, 시니어를 뽑고, 매니저를 길러 본 실적.",
+      "why": "업무 줄의 '리더십 벤치'와 같은 요구입니다.[1] 같은 조직이 여러 자리를 동시에 뽑고 있어 채용이 일의 큰 몫입니다.[2][4][5] {추론}",
+      "how_far": "면접에서는 직접 뽑은 시니어 수, 매니저로 올린 사람 수, 그중 남아 있는 사람 수처럼 셀 수 있는 실적을 준비합니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        4,
+        5
+      ],
+      "study": [
+        "managers-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can operate credibly with senior product, engineering, research, data, and infrastructure leaders.",
+      "short": "제품·엔지니어링·연구·데이터·인프라의 시니어 리더들과 믿음을 얻으며 일할 수 있어야 한다.",
+      "why": "Statsig 창업자가 OpenAI 응용 부문 CTO 가 되어 ChatGPT·Codex 제품 엔지니어링을 이끕니다.[7] 이 자리의 상대는 그 아래 각 부문 리더들이고, 연구 쪽은 모델 비교 실험으로 엮입니다.[2] {추론}",
+      "how_far": "상대마다 쓰는 말이 다릅니다 — 연구에는 통계적 근거, 인프라에는 지연·가용성 숫자, 제품에는 출시 속도로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        2,
+        7
+      ],
+      "study": [
+        "kohavi-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understand how to balance product quality, developer experience, reliability, performance, and adoption.",
+      "short": "품질·개발자 경험·안정성·성능·채택률 사이에서 균형을 잡을 줄 알아야 한다.",
+      "why": "Statsig 의 사용자는 개발자입니다. 창업자는 IDE 안에서 에이전트로 플래그를 만들고, 쓰지 않는 플래그를 찾아 지우게 하는 MCP 서버를 소개했습니다 — 개발자 경험이 곧 채택률입니다.[8]",
+      "actually": {
+        "items": [
+          "**개발자 경험** — 설치·첫 플래그·디버깅이 쉬운가 {추론}",
+          "**낡은 플래그** — 다 켜진 뒤 안 지운 플래그는 코드 빚이 된다. 플래그는 수명을 정해 두라는 것이 널리 쓰이는 원칙이다.[18]",
+          "**성능** — 플래그 확인이 요청마다 네트워크를 타면 느려진다. 그래서 SDK 가 규칙을 받아 두고 판정하는 방식이 흔하다.[18] {추론}"
+        ]
+      },
+      "how_far": "SDK 를 쓰는 개발자 입장에서 '처음 플래그 하나 켜기까지 몇 분 걸리나'를 재 보는 습관이 최소선입니다 {추론}.",
+      "refs": [
+        8,
+        18
+      ],
+      "study": [
+        "fowler-toggles",
+        "statsig-flags"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable leading through high ambiguity, organizational change, and post-acquisition integration.",
+      "short": "모호함·조직 변화·인수 후 통합 속에서도 흔들리지 않고 이끌 수 있어야 한다.",
+      "why": "OpenAI 는 2025-09-02 에 Statsig 인수(약 11억 달러, 주식)를 발표했고, Statsig 는 시애틀 사무실에서 따로 고객을 계속 받는다고 했습니다.[7][21] 공고는 이 자리를 Statsig 의 '인수 뒤 여정'을 맡는 조직이라고 적었습니다.[1]",
+      "how_far": "인수 통합에서 흔히 부딪치는 것(외부 고객과 내부 고객의 우선순위, 서로 다른 도구·문화)을 미리 적어 두고 하나씩 결정 기록을 남기는 것이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        21
+      ],
+      "study": [
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Want to shape one of the highest-leverage product platforms inside OpenAI.",
+      "short": "OpenAI 안에서 파급력이 가장 큰 제품 플랫폼 하나를 직접 빚고 싶은 사람이어야 한다.",
+      "why": "인프라 매니저 공고는 장기 목표를 '실험이 소프트웨어 만들기의 일부가 되는 것'으로 적었습니다 — 에이전트가 기능을 일부에게 켜 보고, 오류가 늘면 끄고, 결과를 보고하는 모습입니다.[4] 창업자도 스스로 고치고 스스로 나아지는 제품을 말했습니다.[8]",
+      "how_far": "지원 동기에 '레버리지'를 숫자로 말하면 좋습니다 — 이 플랫폼 하나가 몇 개 제품 팀의 출시를 받치나.[2] {추론}",
+      "refs": [
+        2,
+        4,
+        8
+      ],
+      "study": [
+        "raji-podcast"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "A strong Statsig Product Engineering organization is built with clear leadership, ownership, priorities, and execution mechanisms.",
+      "short": "리더·주인·우선순위·실행 장치가 분명한 Statsig 제품 조직을 세웠나로 잰다.",
+      "why": "성과 기준 첫 줄이 업무 줄 1·3번(조직 만들기·운영 장치)을 그대로 결과로 바꾼 것입니다.[1]",
+      "how_far": "6개월 뒤 '팀 지도·분기 계획·주간 지표 회의·설계 검토'가 돌아가고 있는지로 확인할 수 있습니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "elegant-puzzle",
+        "team-topologies"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Statsig has a coherent product and engineering strategy that serves teams across OpenAI.",
+      "short": "Statsig 에 OpenAI 전체 팀을 위한 하나로 이어지는 제품·기술 전략이 생겼나로 잰다.",
+      "why": "'일관된(coherent)'은 외부 고객용 제품과 내부 플랫폼이 따로 노는 상태를 끝내라는 뜻으로 읽힙니다.[1][7] {추론}",
+      "how_far": "전략 문서 한 장에 '누구를 위해·무엇을·무엇은 안 하나'가 있고, 팀 로드맵이 그 문서를 가리키면 됩니다 {추론}.",
+      "refs": [
+        1,
+        7
+      ],
+      "study": [
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Product teams can launch progressively, measure clearly, and make faster, higher-confidence decisions.",
+      "short": "제품 팀들이 조금씩 켜고, 분명히 재고, 더 빨리 자신 있게 결정하게 됐나로 잰다.",
+      "why": "점진 출시(progressive launch)는 1%·10%·50%·100% 처럼 단계를 밟고 지표를 확인하며 넓히는 것입니다.[19] '분명히 재기'를 돕는 기법으로 Statsig 는 실험 전 행동 데이터로 분산을 줄이는 CUPED 를 모든 실험에 자동으로 쓴다고 적었습니다.[12]",
+      "actually": {
+        "items": [
+          "**CUPED** — 사용자마다 노출 전 7일 행동으로 지표를 보정해 같은 효과를 더 적은 사람·시간으로 잡는다.[12]",
+          "**순차 검정** — 일찍 봐도 거짓 양성이 늘지 않게 한다.[13]",
+          "**자동 되돌리기** — 오류율이 기준을 넘으면 비율을 0 으로 {추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "점진 출시의 흔한 단계[19] — 단계마다 지표를 보고 넘어간다",
+          "steps": [
+            "내부 직원",
+            "1%",
+            "10%",
+            "50%",
+            "100%",
+            "플래그 지우기"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "팀별 '실험 하나 시작해서 결정까지 걸린 날 수'와 '되돌린 출시 수'를 재는 것이 최소선입니다 {추론}. 창업자는 실험 수가 개발 속도와 같이 간다고 보고 그 수를 늘리는 것을 목표로 삼았다고 했습니다.[8]",
+      "refs": [
+        8,
+        12,
+        19
+      ],
+      "study": [
+        "statsig-cuped",
+        "sre-canary"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "The platform becomes more reliable, easier to use, and more valuable as adoption scales.",
+      "short": "쓰는 팀이 늘수록 플랫폼이 더 안정적이고 쉽고 값지게 됐나로 잰다.",
+      "why": "보통 플랫폼은 쓰는 곳이 늘면 장애와 요청도 늘어 나빠지기 쉽습니다 {추론}. 공고는 최근 SDK·서버 작업이 지연·안정성·메모리·연산에서 이미 측정 가능한 개선을 냈다고 적었습니다.[2]",
+      "how_far": "채택(붙은 서비스 수)과 함께 SDK 지연·가용성·지원 요청 수를 한 그래프에 놓고 보는 것이 최소선입니다 {추론}.",
+      "refs": [
+        2
+      ],
+      "study": [
+        "sre-book",
+        "statsig-trillion"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Senior cross-functional partners trust the organization to turn company-wide needs into reusable platform capabilities.",
+      "short": "다른 부문 리더들이 '회사 공통 요구는 이 조직에 맡기면 된다'고 믿게 됐나로 잰다.",
+      "why": "업무 줄 5번(되풀이되는 요구를 플랫폼 기능으로)의 결과 기준입니다.[1] 창업자는 큰 회사에서도 한 팀이 먼저 써 보고 그 팀이 다른 팀에 퍼뜨리게 하는 것이 넓히는 방법이었다고 말했습니다.[8]",
+      "how_far": "제품 팀이 같은 기능을 따로 만들지 않고 이 조직에 요청하는지 — '따로 만든 사내 도구 수'가 줄었는지로 볼 수 있습니다 {추론}.",
+      "refs": [
+        1,
+        8
+      ],
+      "study": [
+        "raji-podcast"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Statsig becomes a core part of how OpenAI ships safely, learns quickly, and improves products at scale.",
+      "short": "Statsig 가 OpenAI 가 안전하게 내보내고 빨리 배우는 방식의 중심이 됐나로 잰다.",
+      "why": "Statsig 는 인수 전부터 OpenAI 고객이었고, Statsig 고객 페이지에는 ChatGPT 엔지니어링 매니저의 추천사가 실려 있습니다.[14] 인수 발표도 같은 말을 했습니다.[7]",
+      "how_far": "새 기능 중 몇 %가 플래그 뒤에서 나가고, 몇 %가 실험으로 결정되나를 재는 것이 최소선입니다 {추론}. 실시간 실험이 인과를 확인하는 최종 기준이라는 점은 ML 쪽 공고도 같이 적었습니다.[5]",
+      "refs": [
+        5,
+        7,
+        14
+      ],
+      "study": [
+        "kohavi-ko"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "실험·분석·개발자 도구 같은 플랫폼 조직을 매니저를 두고 이끌어 본 사람[1]",
+      "A/B 테스트의 함정(들여다보기·표본 불일치)을 말로 설명할 수 있는 사람[13][17]",
+      "다른 팀이 '쓰고 싶게' 만드는 채택 전략을 즐기는 사람[8]",
+      "인수·합병 같은 조직 변화를 겪어 본 사람[1]"
+    ],
+    "hard": [
+      "직접 코딩보다 채용·조직 설계·조율이 대부분이다 {추론}",
+      "외부 고객용 제품과 내부 플랫폼 사이의 우선순위 충돌을 계속 다뤄야 한다[7] {추론}",
+      "실험 결과의 정확성은 틀려도 티가 안 나서 기준을 세우는 일이 무겁다[17]",
+      "같은 조직의 다른 공고들은 대면 협업을 강조한다[2]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "광고 팀과 Codex 팀이 같은 분기에 서로 다른 큰 기능을 원합니다.",
+      "a": "몇 팀이 같은 요구인가, 우회 가능한가, 결정 기록과 뒤집을 조건.[1][8]"
+    },
+    {
+      "q": "PM 들이 실험을 매일 보고 일찍 끝냅니다. 어떻게 하겠어요?",
+      "a": "들여다보기의 거짓 양성을 보이고, 순차 검정을 기본값으로.[13]"
+    },
+    {
+      "q": "인수된 뒤 외부 고객과 내부 팀 중 누구를 먼저 챙기나요?",
+      "a": "공통 기능은 같이, 충돌은 문서로 결정 — 발표된 독립 운영 범위를 기준으로.[7]"
+    },
+    {
+      "q": "플랫폼 채택을 어떻게 늘리겠어요?",
+      "a": "한 팀부터 성공시키고 그 팀이 퍼뜨리게, 첫 플래그까지 시간을 잰다.[8]"
+    },
+    {
+      "q": "매니저를 어떻게 키웠나요?",
+      "a": "후보에게 작은 팀을 먼저, 숫자(뽑은 사람·남은 사람)로.[1]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Engineering Manager, Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
+      "kind": "posting",
+      "date": "2026-07-10 게시",
+      "note": "Ashby 공개 API 로 확인 — 부서 Applied AI, 근무지 Seattle, 하이브리드(원격 표시), 기본급 $510K–$536K + 주식. 본문은 'Engineering Manager, Statsig Product' 로 부른다"
+    },
+    {
+      "n": 2,
+      "title": "OpenAI 채용 · Software Engineer, Full-Stack - Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/73e56947-5d8b-414d-a0ac-9dc9b04e2406",
+      "kind": "posting",
+      "date": "2026-03-17 게시",
+      "note": "같은 Statsig 조직 — 벨뷰 사무실·대면 협업, 쓰는 팀(ChatGPT·Codex·모델 측정·광고·구독), SDK·서버 작업의 지연·메모리 개선, $347K–$445K"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI 채용 · Software Engineer, Infrastructure - Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/823a05bf-33fb-4d94-9dd8-571723d27b1a",
+      "kind": "posting",
+      "date": "2026-03-17 게시",
+      "note": "설정 전달·SDK/서버 평가·제어 평면·수집 파이프라인, '하중을 받는' 출시 인프라, $347K–$385K"
+    },
+    {
+      "n": 4,
+      "title": "OpenAI 채용 · Engineering Manager, Infrastructure - Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/ffabb49d-c6cd-42c0-829f-d058ff314d47",
+      "kind": "posting",
+      "date": "2026-12-10 게시",
+      "note": "인프라 쪽 짝 공고 — Analytics·Configuration 두 팀, 설정과 분석 두 시스템, 에이전트가 켜고 끄는 장기 그림, $401K–$445K"
+    },
+    {
+      "n": 5,
+      "title": "OpenAI 채용 · Machine Learning Engineer, Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/9d4d2727-27f3-4a63-857c-a96466130645",
+      "kind": "posting",
+      "date": "2026-09-24 게시",
+      "note": "생성형 인사이트·예측 실험, 실시간 실험이 인과 확인의 기준, $437K–$485K"
+    },
+    {
+      "n": 6,
+      "title": "OpenAI 채용 · Data Engineer, Core Experimentation",
+      "url": "https://jobs.ashbyhq.com/openai/2796d32a-9f7c-4008-a2c5-50dd53b0f2fe",
+      "kind": "posting",
+      "date": "2026-10-06 게시",
+      "note": "이벤트 파이프라인·표준 데이터셋, 벨뷰 하이브리드, $347K–$385K"
+    },
+    {
+      "n": 7,
+      "title": "OpenAI · Vijaye Raji to become CTO of Applications with acquisition of Statsig",
+      "url": "https://openai.com/index/vijaye-raji-to-become-cto-of-applications-with-acquisition-of-statsig/",
+      "kind": "company",
+      "date": "2025-09-02",
+      "note": "Raji 가 응용 부문 CTO(ChatGPT·Codex 제품 엔지니어링), Statsig 는 시애틀 사무실에서 따로 고객을 계속 받음, OpenAI 는 이미 Statsig 를 써 왔다"
+    },
+    {
+      "n": 8,
+      "title": "Product School · OpenAI CTO of Application on Product Experimentation with AI and $1.1B Statsig Acquisition (Vijaye Raji)",
+      "url": "https://www.youtube.com/watch?v=VdIvRTw-wS0",
+      "kind": "company",
+      "date": "2025-09-12",
+      "note": "36분 대담 — 자막 전부를 읽었다. 실험 하나로 시작해 넓힘, 엔지니어 50명·4년, 한 팀씩 들어가 퍼뜨리기, 좌석이 아닌 사용량 요금, 실험 수 = 속도, 75/25 탐색, AI 네 갈래·MCP 서버, 직관이 먼저"
+    },
+    {
+      "n": 9,
+      "title": "Statsig 블로그 · How Statsig streams 1 trillion events a day",
+      "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+      "kind": "company",
+      "date": "2024-10-10",
+      "note": "Statsig 엔지니어 글 — 하루 1조 건·한 해 20배, 기록 → 정제 → 보내기 세 단계, 파일 위치만 메시지로, 중복 제거"
+    },
+    {
+      "n": 10,
+      "title": "Statsig 블로그 · Balancing scale, cost, and performance in experimentation systems",
+      "url": "https://statsig.com/blog/balancing-scale-cost-performance-experimentation-systems",
+      "kind": "company",
+      "date": "2025-02-11",
+      "note": "활성 실험 7만여 개, 회사 크기별 연산 자원 분리로 비용 50% 절감, 지표 정의를 한곳에"
+    },
+    {
+      "n": 11,
+      "title": "Statsig 문서 · Feature Flags overview",
+      "url": "https://docs.statsig.com/feature-flags/overview",
+      "kind": "company",
+      "note": "Feature Gate(참/거짓)·Dynamic Config(값), 일부 비율에 켜기, 사용자 결정적 배정"
+    },
+    {
+      "n": 12,
+      "title": "Statsig 문서 · CUPED",
+      "url": "https://docs.statsig.com/experiments/statistical-methods/methodologies/cuped",
+      "kind": "company",
+      "note": "노출 전 7일 데이터로 보정, 모든 실험에 자동 적용"
+    },
+    {
+      "n": 13,
+      "title": "Statsig 문서 · Sequential Testing",
+      "url": "https://docs.statsig.com/experiments/advanced-setup/sequential-testing",
+      "kind": "company",
+      "note": "들여다보기가 거짓 양성을 늘린다, mSPRT 로 신뢰구간을 넓혀 보정"
+    },
+    {
+      "n": 14,
+      "title": "Statsig · Customers",
+      "url": "https://statsig.com/customers",
+      "kind": "company",
+      "note": "고객 목록에 OpenAI, ChatGPT 엔지니어링 매니저 추천사"
+    },
+    {
+      "n": 15,
+      "title": "OpenAI · Careers (복지)",
+      "url": "https://openai.com/careers/",
+      "kind": "company",
+      "note": "전 직원 공통 복지 목록 — 같은 회사 앞선 풀이에서 확인한 내용"
+    },
+    {
+      "n": 16,
+      "title": "Downtown Bellevue Network · OpenAI Leases Additional Office Space in Downtown Bellevue",
+      "url": "https://downtownbellevue.com/2026/02/06/openai-leases-additional-office-space-downtown-bellevue-costar-reports/",
+      "kind": "news",
+      "date": "2026-02-06",
+      "note": "CoStar 보도를 옮긴 기사 — City Center Plaza(555 110th Ave NE) 추가 임대"
+    },
+    {
+      "n": 17,
+      "title": "Kohavi·Tang·Xu · Trustworthy Online Controlled Experiments",
+      "url": "https://experimentguide.com/",
+      "kind": "reference",
+      "date": "2020",
+      "note": "Cambridge University Press — 실험 플랫폼·지표·신뢰성 점검(표본 비율 불일치 등). 한국어판 에이콘출판 2022"
+    },
+    {
+      "n": 18,
+      "title": "Pete Hodgson · Feature Toggles (aka Feature Flags)",
+      "url": "https://martinfowler.com/articles/feature-toggles.html",
+      "kind": "reference",
+      "note": "토글 종류·수명·배포와 공개 분리, 토글 정리"
+    },
+    {
+      "n": 19,
+      "title": "Google · The Site Reliability Workbook — Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "kind": "reference",
+      "note": "일부에게 먼저 내보내고 지표로 판단하는 단계적 출시"
+    },
+    {
+      "n": 20,
+      "title": "OpenAI 채용 · Data Scientist, Experimentation Partnerships",
+      "url": "https://jobs.ashbyhq.com/openai/d3a2e1c6-05b1-4fb7-a644-8f77067a3f2b",
+      "kind": "posting",
+      "date": "2026-12-04 게시",
+      "note": "샌프란시스코, 데이터 사이언스 부서, $401K–$445K"
+    },
+    {
+      "n": 21,
+      "title": "TechCrunch · OpenAI acquires product testing startup Statsig and shakes up its leadership team",
+      "url": "https://techcrunch.com/2025/09/02/openai-acquires-product-testing-startup-statsig-and-shakes-up-its-leadership-team/",
+      "kind": "news",
+      "date": "2025-09-02",
+      "note": "약 11억 달러 주식 거래"
+    },
+    {
+      "n": 22,
+      "title": "Statsig 블로그 · How top AI companies are using Statsig to build their products",
+      "url": "https://statsig.com/blog/how-ai-companies-build-products",
+      "kind": "company",
+      "note": "기능 단계 공개·고객별 대상 지정, 기능마다 모델을 실험으로 고르기 — 회사 홍보 글"
+    }
+  ],
+  "caveat": "이 조직(Statsig 제품 엔지니어링) 자체의 조직 발표는 찾지 못해, 같은 조직의 공고 다섯 건과 인수 발표, Statsig 창업자의 대담(자막 전부 읽음)·Statsig 블로그·문서로 일의 모습을 보였다. 공고 본문은 근무지를 적지 않았고 Ashby 표기는 Seattle·하이브리드다. 예시 코드의 숫자는 가짜 데이터로 직접 돌린 값이다. 2026-12-11 기준.",
+  "resources": [
+    {
+      "id": "raji-podcast",
+      "title": "OpenAI CTO of Application on Product Experimentation with AI and $1.1B Statsig Acquisition",
+      "by": "Product School · Vijaye Raji · 36분",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=VdIvRTw-wS0",
+      "why": "Statsig 창업자가 직접 말하는 제품 확장 순서·채택 방식·직관과 데이터. 전략·제품 감각 줄의 바탕."
+    },
+    {
+      "id": "kohavi-ko",
+      "title": "A/B 테스트 — 신뢰도 높은 온라인 통제 실험",
+      "by": "론 코하비·다이앤 탕·야 쉬 · 이기홍·김기영 옮김 · 에이콘출판 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "http://www.acornpub.co.kr/book/trustworthy-abtest",
+      "why": "실험 플랫폼 조직장이 알아야 할 방법론·플랫폼 구조·신뢰성 점검을 한국어로. 정확성·측정 줄에."
+    },
+    {
+      "id": "statsig-flags",
+      "title": "Statsig Feature Flags 문서",
+      "by": "Statsig",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.statsig.com/feature-flags/overview",
+      "why": "이 조직이 만드는 제품 자체 — 게이트·동적 설정·비율 출시."
+    },
+    {
+      "id": "statsig-cuped",
+      "title": "Statsig CUPED 문서",
+      "by": "Statsig",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.statsig.com/experiments/statistical-methods/methodologies/cuped",
+      "why": "'분명히 재기'를 위한 분산 줄이기를 제품이 어떻게 기본값으로 넣었나."
+    },
+    {
+      "id": "statsig-sequential",
+      "title": "Statsig Sequential Testing 문서",
+      "by": "Statsig",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.statsig.com/experiments/advanced-setup/sequential-testing",
+      "why": "빨리 결정하고 싶은 팀과 정확성 사이의 맞바꿈을 제품으로 푼 예."
+    },
+    {
+      "id": "statsig-trillion",
+      "title": "How Statsig streams 1 trillion events a day",
+      "by": "Statsig 블로그 · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+      "why": "물려받을 인프라의 규모와 비용 결정. 기술 방향 줄의 설계 검토 준비."
+    },
+    {
+      "id": "statsig-ai-companies",
+      "title": "How top AI companies are using Statsig to build their products",
+      "by": "Statsig 블로그",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://statsig.com/blog/how-ai-companies-build-products",
+      "why": "AI 제품 팀이 플래그·실험을 쓰는 모습(모델 비교 포함). 협업 상대 팀의 요구를 미리 본다."
+    },
+    {
+      "id": "fowler-toggles",
+      "title": "Feature Toggles (aka Feature Flags)",
+      "by": "Pete Hodgson · martinfowler.com",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://martinfowler.com/articles/feature-toggles.html",
+      "why": "플래그 종류·수명·정리 — 개발자 경험과 코드 빚 줄에."
+    },
+    {
+      "id": "sre-canary",
+      "title": "Canarying Releases (The Site Reliability Workbook)",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "why": "배포 안전·점진 출시를 운영 쪽에서 보는 기준."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google (온라인 무료판)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "회사 전체가 기대는 플랫폼의 장애 대응·에스컬레이션 기본."
+    },
+    {
+      "id": "managers-path",
+      "title": "개발 7년차, 매니저 1일차 (원서 The Manager's Path)",
+      "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+      "why": "'매니저의 매니저' 장이 이 자리의 첫 줄(매니저를 거느리는 조직)과 맞닿는다."
+    },
+    {
+      "id": "elegant-puzzle",
+      "title": "An Elegant Puzzle: Systems of Engineering Management",
+      "by": "Will Larson · Stripe Press · 2019",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://press.stripe.com/an-elegant-puzzle",
+      "why": "팀 크기·조직 나누기·전략 문서 — 조직 설계와 운영 장치 줄에."
+    },
+    {
+      "id": "team-topologies",
+      "title": "Team Topologies",
+      "by": "Matthew Skelton·Manuel Pais · IT Revolution · 2019",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://teamtopologies.com/book",
+      "why": "제품 팀과 플랫폼 팀의 관계(플랫폼을 '제품'으로 다루기)를 설명하는 틀. 주인·자율 줄에."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "실험·플래그의 기본 익히기",
+      "time": "2주",
+      "goal": "무작위 배정·지표·들여다보기 문제·점진 출시를 설명할 수 있다.",
+      "resources": [
+        "kohavi-ko",
+        "statsig-flags",
+        "fowler-toggles"
+      ],
+      "task": "가상 사용자 10만 명으로 해시 배정 플래그를 만들고 10% → 50% 로 올려 먼저 켠 사람이 남는지, A/A 실험을 매일 들여다볼 때 거짓 양성이 얼마나 느는지 직접 돌려 본다."
+    },
+    {
+      "title": "Statsig 제품과 인프라 읽기",
+      "time": "1주",
+      "goal": "Statsig 의 다섯 제품과 이벤트 수집 구조, 통계 기본값(CUPED·순차 검정)을 그림 한 장으로 설명할 수 있다.",
+      "resources": [
+        "raji-podcast",
+        "statsig-trillion",
+        "statsig-cuped",
+        "statsig-sequential",
+        "statsig-ai-companies"
+      ],
+      "task": "'SDK → 수집 → 정제 → 분석 화면' 흐름을 그리고, 각 칸에서 제품 팀이 체감하는 지표(지연·결과 나오는 시간) 하나씩을 적는다."
+    },
+    {
+      "title": "배포 안전과 운영",
+      "time": "1주",
+      "goal": "점진 출시 단계와 되돌리기 기준, 장애 대응 절차를 설계할 수 있다.",
+      "resources": [
+        "sre-canary",
+        "sre-book"
+      ],
+      "task": "가상 기능 하나에 대해 1%·10%·50%·100% 단계별로 볼 지표와 자동으로 되돌릴 기준(오류율·지연)을 한 장으로 쓴다."
+    },
+    {
+      "title": "플랫폼 조직 설계",
+      "time": "계속",
+      "goal": "매니저를 둔 제품-플랫폼 조직의 팀 경계·운영 장치·전략 문서를 쓸 수 있다.",
+      "resources": [
+        "managers-path",
+        "elegant-puzzle",
+        "team-topologies"
+      ],
+      "task": "가상의 엔지니어 30명·매니저 4명으로 Statsig 제품 조직을 나누고, 팀마다 주인 범위·분기 지표, 사내 팀 요청 받는 창구, 75/25 같은 탐색 비율을 담은 1년 전략 문서를 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **연 $510,000 ~ $536,000** + 주식(금액 미표기)",
+    "rows": [
+      {
+        "label": "이 공고 (하한)",
+        "value": "연 $510,000",
+        "basis": "공고 · 2026년 · 미국",
+        "note": "Ashby 공개 API 의 급여 범위, 주식 별도 [1]"
+      },
+      {
+        "label": "이 공고 (상한)",
+        "value": "연 $536,000",
+        "basis": "공고 · 2026년 · 미국",
+        "note": "같은 범위의 상한 [1]"
+      },
+      {
+        "label": "같은 조직 인프라 매니저",
+        "value": "연 $401,000 ~ $445,000",
+        "basis": "공고 · 2026년 · 미국",
+        "peer": true,
+        "note": "Engineering Manager, Infrastructure [4]"
+      },
+      {
+        "label": "같은 조직 풀스택 엔지니어",
+        "value": "연 $347,000 ~ $445,000",
+        "basis": "공고 · 2026년 · 미국",
+        "peer": true,
+        "note": "이 조직이 거느릴 직군 [2]"
+      },
+      {
+        "label": "같은 조직 ML 엔지니어",
+        "value": "연 $437,000 ~ $485,000",
+        "basis": "공고 · 2026년 · 미국",
+        "peer": true,
+        "note": "[5]"
+      }
+    ],
+    "how": "모두 공고에 적힌 기본급이고 주식 금액은 적혀 있지 않다 [1]. 초봉·평균이 아니라 이 자리의 범위다. OpenAI 는 비상장사라 공시 평균 급여가 없다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "육아휴직",
+        "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 복귀 뒤 최대 4주 재택"
+      },
+      {
+        "name": "건강",
+        "detail": "근무 지역에 맞춘 건강·웰빙 혜택, 정신 건강 지원"
+      },
+      {
+        "name": "난임·가족계획",
+        "detail": "난임 치료·가족계획 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "회사 후원 퇴직연금 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "생명·상해(AD&D) 보험, 출장 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "넉넉한 유급 휴가(일수 미표기)"
+      },
+      {
+        "name": "배움",
+        "detail": "연간 학습·성장 지원금, 컨퍼런스 예산"
+      },
+      {
+        "name": "코칭",
+        "detail": "본인·가족 코칭 6회"
+      },
+      {
+        "name": "식사",
+        "detail": "아침·점심·저녁 제공"
+      }
+    ],
+    "note": "OpenAI 채용 페이지의 전 직원 공통 복지 목록이다 [15]. Statsig 출신에게 따로 적용되는 조건은 공식 자료에 없다."
+  },
+  "location": {
+    "name": "OpenAI 벨뷰 사무실 (City Center Plaza) — 공고 근무지: Seattle, 하이브리드",
+    "address": "555 110th Ave NE, Bellevue, WA 98004, USA",
+    "postal": "98004",
+    "map_url": "https://map.naver.com/p/search/555%20110th%20Ave%20NE%20Bellevue%20WA",
+    "near": "벨뷰 시내, 경전철역 옆 {추론}",
+    "note": "주소는 OpenAI 의 벨뷰 City Center Plaza 임대를 다룬 보도의 것이다 [16] — 회사 공식 주소 표기는 찾지 못했다. 같은 Statsig 조직의 다른 공고들은 'OpenAI 벨뷰 사무실'을 근거지로 적었고 [2][6], 이 공고는 Ashby 에 Seattle·하이브리드로 올라 있다 [1]. 인수 발표는 Statsig 가 시애틀 사무실에서 계속 운영된다고 했다 [7]."
+  },
+  "updated_at": "2026-12-11"
+}
