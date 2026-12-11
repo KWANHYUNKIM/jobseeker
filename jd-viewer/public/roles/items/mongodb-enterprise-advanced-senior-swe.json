@@ -4,7 +4,8 @@
  "role": "Senior Software Engineer — Enterprise Advanced (Ops Manager · Automation)",
  "team": "Enterprise Advanced 팀 (유럽·인도에 걸친 팀) · 구르가온",
  "jobs": [
-  "ats-greenhouse:mongodb:8358101"
+  "ats-greenhouse:mongodb:8358101",
+  "ats-greenhouse:mongodb:8332696"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -335,6 +336,74 @@
    ]
   },
   {
+   "section": "qualification",
+   "quote": "Track record of identifying problems, implementing solutions and delivering complex projects in distributed systems or databases",
+   "short": "분산 시스템·DB 에서 '무엇이 문제인지'를 스스로 찾아내고, 고쳐서, 끝까지 내보낸 일을 여러 번 해 본 이력.",
+   "why": "이 스태프 자리는 새 팀에서 분산 시스템 기반의 성능·확장성·안정성을 높이는 **잘 보이는 큰 프로젝트**를 맡는다고 적혀 있습니다.[22] MongoDB 의 한 시니어 스태프 엔지니어도 자기 일을 기능 개발보다 '가용성이란 무엇인가'를 먼저 정의하고 여러 팀과 SLO(서비스 목표 수준)를 정하는 일로 설명했습니다.[23] 그래서 '시킨 기능을 만들었다'보다 '문제를 내가 찾았다'가 이 줄의 핵심입니다 {추론}.",
+   "actually": {
+    "intro": "이 회사 자료에 실린 '문제 찾기 → 고치기 → 내보내기'의 실제 모습입니다.",
+    "items": [
+     "**문제를 숫자로 만들기** — '가끔 느리다'를 '어느 단계가, 몇 번 중 몇 번, 몇 초' 로 바꾼다. 에이전트는 10초마다 멤버 상태를 모으고 연결 시간 초과는 기본 40초라서[5], 이런 숫자가 판단의 기준이 된다.",
+     "**원인 범위 좁히기** — MongoDB 의 자체 CI 는 실패가 나면 건너뛴 커밋 구간을 거꾸로 훑어 원인 커밋을 찾는다.[6] 문제를 찾는 일도 이렇게 '구간을 반으로 줄이는' 반복이다 {추론}.",
+     "**설계와 코드가 같은지 확인하기** — MongoDB 는 복제 프로토콜의 TLA+ 명세(수학적 설계서)와 실제 코드를 대조하려다 한 방법은 실패하고 다른 방법(명세로 테스트 만들기)은 성공한 경험을 공개했다.[10] 실패한 시도를 기록으로 남기는 것도 '이력'이다.",
+     "**작게 나눠 내보내기** — 큰 변경은 버전 짝(서버·에이전트)을 맞춰 여러 번에 나눠 낸다.[8]",
+     "**제품 전체로 넓히기** — 한 팀 버그가 아니라 여러 제품에 걸친 품질·가용성 목표를 정하는 일까지 간다.[23]"
+    ]
+   },
+   "how_far": "면접에서는 이력서 한 줄이 아니라 **사례 2~3개**를 물을 가능성이 큽니다 {추론}. 사례마다 ① 누가 시키기 전에 어떻게 알아챘나 ② 어떤 숫자로 문제를 보였나 ③ 고른 방법과 버린 방법 ④ 어떻게 나눠 내보냈고 결과가 몇이었나를 말할 수 있으면 됩니다 {추론}. '분산 시스템 **또는** 데이터베이스'라서 DB 엔진을 만든 적이 없어도 분산 서비스에서 큰 문제를 푼 경험이면 됩니다.[22]",
+   "refs": [
+    22,
+    23,
+    5,
+    6,
+    8,
+    10
+   ],
+   "study": [
+    "om-troubleshoot",
+    "tla-blog",
+    "staff-eng-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Be a force multiplier in our software development process. Enable teams to deliver great products through leadership and technical contributions",
+   "short": "내가 만든 코드 양보다, 팀 전체가 더 빨리·더 잘 만들게 하는 일로 평가받는 자리라서.",
+   "why": "공고가 이 자리의 일을 '기술 리더십 제공'·'아키텍처·코드 리뷰·개발 관행·개발자 경험을 다듬는 데 기여'·'동료 멘토링'으로 적었습니다.[22] MongoDB 핵심 가치에도 회사 전체의 성공을 개인·팀보다 앞에 두는 '함께 만든다'가 있습니다.[13]",
+   "actually": {
+    "intro": "force multiplier(힘을 몇 배로 늘리는 사람)는 보통 이런 일로 나타납니다.",
+    "items": [
+     "**길 닦기** — 모두가 매일 겪는 불편(느린 테스트·불안정한 빌드·복잡한 배포)을 고친다. MongoDB 는 직렬로 17시간 걸리던 테스트 묶음을 자체 CI 로 나눠 3시간 안에 돌렸다.[6]",
+     "**설계 문서와 리뷰** — 큰 결정을 글로 남기고 여러 팀이 같은 그림을 보게 한다. 공고의 '아키텍처를 다듬는 데 기여'가 이 일이다.[22]",
+     "**코드 리뷰 기준** — 리뷰에서 같은 지적을 반복하지 않도록 규칙·도구·예시로 바꾼다 {추론}.",
+     "**멘토링** — 다른 사람이 다음 큰 일을 맡을 수 있게 키운다. 업계에서는 이것을 스태프의 핵심 일로 본다.[25]",
+     "**역할 모양** — 업계에서 흔히 말하는 스태프의 네 모양(팀을 이끄는 테크 리드·여러 팀의 설계를 맞추는 아키텍트·어려운 문제를 푸는 해결사·임원의 오른팔) 중 이 공고는 '새 팀'의 기술 리더라서 테크 리드에 가깝다.[24] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "테스트를 빠르게 한 일이 팀에 돌려주는 시간 — 직접 돌린 출력",
+     "body": "숫자는 가상입니다(17→3시간만 MongoDB 글[6]의 값). 기다림 중 10%만 손해로 쳐도, 한 사람이 한 일이 팀 여러 명분이 됩니다.",
+     "lang": "python",
+     "code": "engineers = 40            # CI 를 같이 쓰는 개발자 수\nruns_per_day = 2          # 한 사람이 하루에 결과를 기다리는 횟수\nbefore_h, after_h = 17, 3 # 직렬 / 나눠서 병렬 (시간)\nloss = 0.10               # 기다림의 10%만 손해로 친다\n\nsaved = engineers * runs_per_day * (before_h - after_h) * loss\nprint(f\"팀이 하루에 돌려받는 시간: {saved:.0f}시간\")\nprint(f\"하루 8시간으로 치면: {saved / 8:.0f}명분\")\n\n# 팀이 하루에 돌려받는 시간: 112시간\n# 하루 8시간으로 치면: 14명분"
+    }
+   ],
+   "how_far": "관리자가 아니라 **직접 코드도 쓰는 개인 기여자**입니다 — 공고가 '리더십과 기술 기여 둘 다'라고 적었습니다.[22] 증명은 '내가 리뷰·문서·도구·멘토링으로 다른 사람의 결과를 바꾼 사례'입니다. 예: 내가 만든 규칙으로 몇 팀이 무엇을 덜 하게 됐나, 내가 키운 사람이 무엇을 맡게 됐나 {추론}.",
+   "refs": [
+    22,
+    13,
+    6,
+    24,
+    25
+   ],
+   "study": [
+    "staff-eng-path",
+    "staffeng-archetypes",
+    "mdb-values",
+    "evergreen-blog"
+   ]
+  },
+  {
    "section": "preference",
    "quote": "Familiarity running services on Cloud Infrastructure (Amazon AWS, Google Cloud Platform, Microsoft Azure), using containers and/or container orchestration platforms (Docker, Kubernetes, Openshift)",
    "short": "고객이 사설 클라우드·쿠버네티스에 MongoDB 를 깔기 때문에, 그 환경을 직접 다뤄 본 경험이 도움된다.",
@@ -642,9 +711,40 @@
    "url": "https://pdos.csail.mit.edu/6.824/index.html",
    "kind": "reference",
    "note": "Raft·장애 견디는 키값 저장소 실습"
+  },
+  {
+   "n": 22,
+   "kind": "posting",
+   "date": "2026-12",
+   "title": "MongoDB 채용 · Staff Engineer (Enterprise Advanced) — Gurugram",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8332696",
+   "note": "같은 팀의 새 팀을 이끌 스태프 자리 — 12년 이상, 기술 리더십·멘토링·아키텍처·코드 리뷰 관행. 연봉 표기 없음"
+  },
+  {
+   "n": 23,
+   "kind": "company",
+   "date": "2024-11-20",
+   "title": "MongoDB 블로그 · Staff Engineering at MongoDB: Your Path to Making Broad Impact",
+   "url": "https://www.mongodb.com/company/blog/culture/staff-engineering-at-mongodb-your-path-to-making-broad-impact",
+   "note": "시니어 스태프 엔지니어 한 사람의 글(2025-03 갱신). 제품 전반 품질·가용성 SLO 정의·연구팀과 복제 프로토콜 — 직무 정의서는 아님"
+  },
+  {
+   "n": 24,
+   "kind": "reference",
+   "title": "StaffEng · Staff archetypes (Will Larson)",
+   "url": "https://staffeng.com/guides/staff-archetypes/",
+   "note": "스태프 엔지니어의 흔한 네 모양 — 테크 리드·아키텍트·해결사·오른팔"
+  },
+  {
+   "n": 25,
+   "kind": "reference",
+   "date": "2022-09",
+   "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "note": "큰 프로젝트 이끌기·기술 방향·남의 실력 키우기(역할 모델)"
   }
  ],
- "caveat": "Ops Manager·에이전트 내부 코드 구조, 팀 규모, 구르가온 쪽이 맡는 부분은 공개되지 않았습니다. 회사 자신의 자료(공고 둘·공식 문서·엔지니어링 블로그·오픈소스 연산자)로 제품이 어떻게 생겼는지를 보였고, 개발 일과의 연결은 {추론}으로 표시했습니다. 회사 발표 영상은 찾지 못했습니다. 코드 예시는 개념을 흉내 낸 Python 이고 실제 에이전트 코드가 아닙니다. 릴리스 노트는 앞부분(9.0.2·9.0.3)만 직접 확인했습니다.",
+ "caveat": "Ops Manager·에이전트 내부 코드 구조, 팀 규모, 구르가온 쪽이 맡는 부분은 공개되지 않았습니다. 회사 자신의 자료(공고 둘·공식 문서·엔지니어링 블로그·오픈소스 연산자)로 제품이 어떻게 생겼는지를 보였고, 개발 일과의 연결은 {추론}으로 표시했습니다. 회사 발표 영상은 찾지 못했습니다. 코드 예시는 개념을 흉내 낸 Python 이고 실제 에이전트 코드가 아닙니다. 릴리스 노트는 앞부분(9.0.2·9.0.3)만 직접 확인했습니다. 스태프 공고(구르가온, 12년 이상)[22]도 이 풀이에 붙였습니다 — 같은 팀·같은 요건 문장이 대부분이고, 경력 줄의 '7년'은 스태프 공고에서 '12년'이며, 스태프 쪽은 새 팀의 기술 리더십·멘토링이 업무에 더해집니다.",
  "resources": [
   {
    "id": "om-arch",
@@ -854,6 +954,28 @@
    "level": "심화",
    "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs",
    "why": "이 회사가 분산 시스템의 정확성을 어떻게 시험하려 했는지 — 실패와 성공을 함께 적은 글."
+  },
+  {
+   "id": "staff-eng-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "스태프 공고의 두 줄 — 큰 프로젝트를 끝까지 이끌기와 팀의 힘을 키우기(리뷰·멘토링·기술 방향)를 무엇으로 증명하나."
+  },
+  {
+   "id": "staffeng-archetypes",
+   "title": "Staff archetypes",
+   "by": "Will Larson · StaffEng",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://staffeng.com/guides/staff-archetypes/",
+   "why": "스태프의 네 모양 중 이 자리(새 팀의 기술 리더)가 어디에 가까운지 보고 면접 사례를 맞춘다."
   }
  ],
  "study_path": [
@@ -914,6 +1036,17 @@
     "evergreen-blog"
    ],
    "task": "MIT 6.5840 의 Raft 실습(선거 부분)을 끝내고, 4단계 에이전트에 '네트워크 끊김·지연' 을 일부러 넣는 테스트를 붙인다."
+  },
+  {
+   "title": "스태프 공고라면 — 사례 정리",
+   "time": "2~3주",
+   "goal": "문제를 스스로 찾아 끝까지 낸 사례와, 팀 전체를 빠르게 한 사례를 숫자로 말할 수 있다.",
+   "task": "지난 프로젝트 셋을 골라 '알아챈 계기·문제를 보인 숫자·버린 방법·나눠 낸 순서·결과'를 한 쪽씩 적고, 팀 공통 불편 하나(느린 테스트 등)를 고친 전후 시간을 재어 붙인다.",
+   "resources": [
+    "staff-eng-path",
+    "staffeng-archetypes",
+    "mdb-values"
+   ]
   }
  ],
  "pay": {
@@ -984,5 +1117,6 @@
   "postal": "122002",
   "map_url": "https://map.naver.com/p/search/DLF%20Cyber%20City%20Building%2010%20Tower%20C%20Gurugram",
   "note": "공고 근무지는 'Gurugram' 이고 구르가온 거주자 대상 하이브리드 근무다 [1]. MongoDB 채용 사이트는 사무실이 DLF Cyber City 에 있다고 적었다 [19]. 건물·동 번호는 제3자 목록의 주소라 [20] 방문 전에 채용 담당에게 확인한다 {추론}."
- }
+ },
+ "updated_at": "2026-12-11"
 }
