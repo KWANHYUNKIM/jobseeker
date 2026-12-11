@@ -1,0 +1,1018 @@
+{
+  "id": "roblox-creator-principal-data-scientist",
+  "company": "Roblox",
+  "role": "Principal Data Scientist — Creator(크리에이터 데이터 과학 수석)",
+  "team": "Data Science & Analytics — Creator 조직 담당",
+  "jobs": [
+    "ats-greenhouse:roblox:8301234"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 게임을 **만드는 쪽**(크리에이터)의 숫자를 책임지는 수석 데이터 과학자입니다. 글 한 줄로 게임을 만드는 새 도구 Build 의 성공 지표, **남의 게임을 베낀 복제 게임 찾기**, IP 라이선스(유명 작품 사용권)의 효과 측정, 크리에이터 데이터 표의 기초 공사, 분석 일을 AI 로 돕는 체계까지 맡습니다.[1]",
+    "env": "Build 는 2026년 7월 뉴질랜드 알파로 시작해 3분기까지 50만 명 이상이 써서 7만 개 넘는 게임을 올렸고[3], 12월 8일 미국 전체로 넓혔습니다(누적 게시 30만 개 이상).[4] AI 로 만든 게임은 따로 대접하지 않고 다른 게임과 같은 '잔존율 기준 추천'에 들어갑니다.[2][5] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "**지표 설계 + 복제 탐지 모델 + 데이터 기초 + AI 분석 도구**를 혼자 끝까지 끌고 가는 수석 자리. 임원(VP·SVP)과 직접 일한 경험과 '정답 없는 새 분야'를 다뤄 본 경험을 요구합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Drive Build Analytics: Develop and refine the suite of metrics used to track product success for Build — our new platform for generating games directly from user prompts.\nDefine success metrics, guardrail metrics, and directly inform the product direction, from model spec decisions, to UI improvements, to pricing structure.",
+      "short": "글로 게임을 만드는 Build 가 잘 되는지 재는 지표 묶음을 정하고, 모델·화면·가격 결정에 숫자로 답하는 일.",
+      "why": "Build 는 로블록스 앱 안의 새 '만들기' 탭으로, 글(프롬프트)을 넣으면 놀 수 있는 기본 게임을 만들어 줍니다.[2] 회사는 기본판은 무료, 프롬프트를 더 쓰려면 유료 등급을 두겠다고 했습니다[3] — 가격 구조를 숫자로 정해야 하는 이유입니다. 3분기 알파에서 이용자의 75% 이상이 Studio(기존 개발 도구)를 한 번도 연 적 없는 사람이었다고 밝혔으니[3], 기존 크리에이터 지표로는 이 새 사용자를 잴 수 없습니다.{추론}",
+      "actually": {
+        "intro": "Build 의 실제 지표 목록은 공개되지 않았습니다. 회사가 공개한 숫자와 일반적인 실험 지표 설계로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**성공 지표(success metric)** — 회사가 밖에 낸 숫자는 '써 본 사람 수'와 '게시한 게임 수'입니다(알파 50만 명·7만 개[3], 미국 확대 시점 130만 명·30만 개 이상[4]). 안에서는 프롬프트 → 놀 수 있는 게임 → 게시 → 다른 사람이 놀고 다시 옴 단계별 비율로 쪼갭니다.{추론}",
+          "**품질의 잣대는 잔존율** — 로블록스 추천은 2026년 6월부터 1일·2~7일·8~28일 잔존을 직접 재는 28일 창으로 바뀌었고(신호 전체 목록은 회사 공지에 있습니다[6])[5], Build 게임도 같은 후보군·같은 잔존 기준으로 순위가 매겨집니다.[2] 그래서 'Build 게임의 D7 잔존'은 성공 지표 후보 1순위입니다.{추론}",
+          "**가드레일 지표(guardrail)** — 성공 지표를 올리다 망가지면 안 되는 숫자입니다. 신고·심사 탈락 비율, 프롬프트당 비용, 응답 지연이 후보입니다.[16] 회사는 9~12월 사이 프롬프트당 비용·지연을 약 90% 줄였다고 밝혔습니다.[4]",
+          "**모델 사양 결정** — Build 는 계획을 세우는 대장 에이전트와 스크립트·3D 장면·UI 를 맡는 전문 에이전트로 나뉘고, 외부 최신 모델과 자체 모델(Cube 등)을 섞어 씁니다.[4] 어느 모델을 어느 단계에 쓸지는 '품질 대 비용'을 같은 지표로 비교해야 정할 수 있습니다.{추론}",
+          "**가격 구조** — 무료 등급 한도를 바꾸면 게시 수·유료 전환·비용이 같이 움직이므로, 한도별 실험이나 단계적 출시로 비교합니다.{추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "Build 깔때기(가상 구조)",
+          "steps": [
+            "프롬프트 입력 · 사용자가 만들고 싶은 게임을 글로 쓴다",
+            "생성 · 에이전트들이 게임 틀을 만든다[4]",
+            "놀 수 있음 · 오류 없이 실행되는가",
+            "게시 · 심사를 거쳐 공개[2]",
+            "다른 사람이 놀고 다시 옴 · 잔존율(추천 순위의 바탕)[5]"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "가상 1만 개 프롬프트의 깔때기",
+          "body": "성공 지표(게시율·D7 잔존)와 가드레일(게시 1천 건당 신고)을 한 표에 둡니다. 숫자는 지어낸 예입니다.",
+          "lang": "python",
+          "code": "prompts = 10000\nplayable = 7200\npublished = 1400\nd7_players_retained, d7_players = 330, 3000\nreports = 42\nprint(\"playable_rate\", round(playable / prompts, 2))\nprint(\"publish_rate\", round(published / prompts, 3))\nprint(\"d7_retention\", round(d7_players_retained / d7_players, 3))\nprint(\"reports_per_1k_published\", round(reports / published * 1000, 1))\n# playable_rate 0.72\n# publish_rate 0.14\n# d7_retention 0.11\n# reports_per_1k_published 30.0"
+        }
+      ],
+      "how_far": "제품 방향은 PM·임원이 정하고, 이 자리는 '무엇을 성공으로 볼지'의 정의와 그 숫자로 낸 권고를 맡습니다.[1] 최소선은 새 제품 하나의 성공 지표·가드레일을 정의서로 쓰고, 대시보드와 실험으로 결정에 쓰이게 만든 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        16
+      ],
+      "study": [
+        "rbx-build",
+        "rbx-scaling-build",
+        "kohavi-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own Clone Detection: Serve as the primary DS owner for clone detection modeling and consequencing — developing systems that distinguish between derivatives and full-on clones, and informing policies for how to intervene when clones are discovered. Innovate on which signals to use to identify clones in production.",
+      "short": "남의 게임을 통째로 베낀 '복제'와 영향을 받은 '파생작'을 가르는 모델을 만들고, 걸렸을 때 조치 기준을 정하는 일.",
+      "why": "로블록스는 2024년 12월부터 썸네일·제목·설명·게임 파일(placefile)이 기존 게임과 매우 비슷한 게임을 추천에서 빼고 검색에서 덜 보이게 했고, 판단에 모델과 사람 검토를 같이 쓴다고 밝혔습니다.[7] 2026년 8월에는 메시·텍스처·애니메이션이 지나치게 비슷한 아바타 아이템을 지우고 산 사람에게 환불했습니다.[8] AI 로 게임을 쉽게 만들수록 베끼기도 쉬워지므로, 공고는 '복제 방지에 새로운 생각이 필요하다'고 적었습니다.[1]",
+      "actually": {
+        "intro": "회사가 공개한 규칙에서 출발하고, 비슷함을 재는 방법은 공개 문헌으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**신호(signal)** — 회사가 밝힌 것은 겉(썸네일·제목·설명)과 속(게임 파일)입니다.[7] 아이템은 '메시 + 텍스처 조합'을 봅니다.[8] 공고는 '어떤 신호를 쓸지 새로 찾으라'고 적었습니다.[1]",
+          "**비슷함 재기** — 게임이 쓰는 에셋 id·스크립트 조각을 집합으로 보고 겹치는 비율(자카드 유사도)을 잽니다. 수백만 개를 다 짝지을 수 없어 MinHash 같은 요약으로 후보만 추립니다.[15]",
+          "**파생 대 복제** — 같은 장르·같은 규칙만 닮으면 파생작, 에셋·코드까지 대부분 같으면 복제입니다. 그 사이의 경계값을 정하는 게 이 일의 핵심입니다.{추론} 회사는 장르 이름만 같아 걸리는 오탐도 있다는 크리에이터 반발을 겪었습니다.[7]",
+          "**누가 원작인가** — 회사는 생성일이 아니라 '고유한 메타데이터·게임 파일을 먼저 올린 쪽'을 원작으로 본다고 했고, 같은 그룹이 만든 속편·스핀오프는 벌하지 않습니다.[7][8]",
+          "**조치(consequencing)** — 실제로 쓰인 조치는 추천 제외·검색 노출 축소[7], 아이템 삭제·구매자 환불·반복 시 계정 정지[8]입니다. 조치마다 오탐 비용이 다르므로 확신 정도에 따라 단계를 나눕니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "에셋 집합의 자카드 유사도(가상)",
+          "body": "원작과 에셋 8개 중 7개가 같으면 0.78, 몇 개만 빌린 파생작은 0.23. 실제 경계값은 사람 판정 표본으로 정합니다.",
+          "lang": "python",
+          "code": "orig = {\"m101\", \"m102\", \"m103\", \"s201\", \"s202\", \"t301\", \"t302\", \"u401\"}\nderivative = {\"m101\", \"m102\", \"s201\", \"m900\", \"m901\", \"s950\", \"t960\", \"u970\"}\nclone = {\"m101\", \"m102\", \"m103\", \"s201\", \"s202\", \"t301\", \"t302\", \"u999\"}\ndef jaccard(a, b):\n    return len(a & b) / len(a | b)\nprint(\"derivative\", round(jaccard(orig, derivative), 2))\nprint(\"clone\", round(jaccard(orig, clone), 2))\n# derivative 0.23\n# clone 0.78"
+        }
+      ],
+      "how_far": "조치 정책은 정책·법무·신뢰안전 팀이 정하고, 이 자리는 모델과 '이 경계값이면 오탐·미탐이 몇 건'이라는 근거를 냅니다.[1] 최소선은 유사도 모델을 사람 판정 표본으로 평가해 정밀도·재현율로 경계값을 고르고, 그 결과를 정책 문서로 옮겨 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        7,
+        8,
+        15
+      ],
+      "study": [
+        "broder",
+        "rbx-quality-exposure",
+        "rbx-3d-items"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own IP Licensing Measurement: establish framework for tracking adoption and impact of IP licensing. Help define the strategy for broader IP sharing, through avatars and licensed assets.",
+      "short": "유명 작품 사용권(IP 라이선스)을 얼마나 쓰고 무엇이 달라졌는지 재는 틀을 세우고, 아바타·에셋으로 넓히는 전략을 돕는 일.",
+      "why": "로블록스는 2025년 7월 License Manager 를 열어 크리에이터가 오징어 게임·기묘한 이야기 같은 IP 를 정식으로 빌려 게임에 쓰게 했고, 권리자는 자기 IP 사용을 찾아보고 수익 몫을 자동으로 받습니다.[9] 11월에 모든 권리자에게 열었고 수익 몫은 보통 10~25%, 그때까지 사용 신청이 1,500건을 넘었다고 밝혔습니다.[10] 숫자가 생긴 지 얼마 안 된 새 시장이라 '무엇을 성공으로 볼지'부터 정해야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**채택 지표** — 신청 수·승인 수·출시된 라이선스 게임 수·권리자 수.[10]",
+          "**효과 지표** — 라이선스 게임의 방문·잔존·매출이 비슷한 비라이선스 게임보다 높은지. 인기 IP 는 원래 잘될 게임에 붙으므로 단순 비교는 부풀려지고, 짝짓기·이중차분 같은 인과 추론 방법이 필요합니다.[18]{추론}",
+          "**권리자 쪽 지표** — 권리자에게 돌아간 수익 몫, 무단 사용 신고(Rights Manager — 링크 최대 250개씩 삭제 요청)[11]가 라이선스로 바뀐 비율.{추론}",
+          "**복제 탐지와의 연결** — 권리자는 IP 사용을 '찾아볼(scan)' 수 있습니다.[9] 무단 사용 탐지와 라이선스 영업이 같은 유사도 기술을 쓰므로, 복제 탐지 업무와 자연스럽게 이어집니다.{추론}",
+          "**아바타·에셋으로 넓히기** — 지금 공개된 License Manager 는 게임 단위입니다.[9][10] 아바타 아이템·에셋 단위 라이선스는 공고가 '전략을 같이 정한다'고만 적었고 세부는 공개되지 않았습니다.[1]"
+        ]
+      },
+      "how_far": "IP 계약·파트너 관계는 사업 개발 팀이 맡고, 이 자리는 채택·효과를 재는 틀과 '어디로 넓히면 이득인가'의 분석을 냅니다.[1] 최소선은 새 상품의 채택 깔때기와 인과 효과 추정을 한 보고서로 만들어 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        9,
+        10,
+        11,
+        18
+      ],
+      "study": [
+        "rbx-ip-licensing",
+        "facure-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive Creator Data Foundations: Serve as DRI for core creator data infrastructure — documenting all key creator tables, designing trustworthy data contracts, and building the semantic layers and analytical frameworks that enable reliable self-serve analysis across the team.",
+      "short": "크리에이터 데이터 표를 문서로 남기고, 데이터 계약·시맨틱 레이어로 누구나 같은 숫자를 뽑게 만드는 책임자 일.",
+      "why": "로블록스 분석 이벤트는 하루 2조 건 규모로 커졌고, 한 표에 몰아넣던 것을 이벤트마다 스키마(형식)를 둔 표로 나누는 공사를 했습니다.[14] 크리에이터 분석 대시보드는 하루 600만 번 넘는 질의를 받습니다.[13] 표가 많고 크면 같은 '잔존율'도 사람마다 다르게 뽑기 쉽고, 공고는 이 자리를 그 기초의 DRI(Directly Responsible Individual, 끝까지 책임지는 한 사람)로 적었습니다.[1]",
+      "actually": {
+        "intro": "로블록스 크리에이터 표의 실제 목록은 공개되지 않았습니다. 공개 표준으로 '보통 이런 것'을 보입니다.",
+        "items": [
+          "**표 문서화** — 표마다 뜻·한 줄의 단위(게임 1개 × 하루 등)·주인·갱신 시각·알려진 함정을 적습니다.{추론}",
+          "**데이터 계약(data contract)** — 만드는 팀과 쓰는 팀이 '이 표는 이런 열·이런 품질·이런 시각까지'를 문서로 약속하는 것입니다. 공개 표준 ODCS 는 스키마·데이터 품질·서비스 수준(SLA)·팀·역할 칸을 둡니다.[20]",
+          "**시맨틱 레이어(semantic layer)** — 지표를 한 곳에서 한 번만 정의하고 모든 도구가 그 정의를 불러 쓰게 하는 층입니다. 정의를 고치면 쓰는 곳 전부에 반영됩니다.[21]",
+          "**AI 분석의 바탕** — 이 층이 있어야 AI 가 SQL 을 짤 때도 '잔존율'을 같은 뜻으로 씁니다. 공고가 이 일을 AI 분석 업무와 붙여 적은 이유입니다.[1] dbt 는 시맨틱 레이어를 MCP 로 AI 도구에 붙이는 길도 열어 두었습니다.[21]"
+        ]
+      },
+      "how_far": "파이프라인 운영은 데이터 엔지니어링이 맡고, 이 자리는 '어떤 표·어떤 정의가 맞는가'를 정하고 문서·계약으로 굳힙니다.[1] 최소선은 핵심 지표 몇 개를 시맨틱 레이어(dbt 등)로 정의해 팀 전체가 쓰게 바꿔 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        13,
+        14,
+        20,
+        21
+      ],
+      "study": [
+        "odcs",
+        "dbt-sl"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Enable Agentic & AI-Powered Analytics: Lead DS AI enablement for the creator org — building skills, evaluation frameworks, and scalable AI-enabled workflows that reduce analyst toil and elevate the team's analytical capacity.",
+      "short": "분석가의 반복 일을 AI 에이전트가 하게 만들고, 그 답이 맞는지 재는 평가 틀까지 세우는 일.",
+      "why": "로블록스는 크리에이터 쪽에서도 에이전트를 밀고 있습니다 — Studio Assistant 가 계획·만들기·테스트를 하고[12], Build 에 분석 에이전트·실험 에이전트를 붙이겠다고 예고했습니다.[2] 회사 안 분석 팀에도 같은 방식을 들이는 자리입니다.[1]",
+      "actually": {
+        "items": [
+          "**스킬(skill)** — 자주 하는 분석(지표 정의 찾기·표준 쿼리·보고서 틀)을 에이전트가 불러 쓸 수 있는 절차·도구로 만들어 둡니다.{추론}",
+          "**평가 틀** — 질문(과제)마다 정답 기준을 두고 여러 번 돌려 봅니다. 채점은 코드(숫자 일치), 모델(서술 판단), 사람(기준 맞추기) 세 가지를 섞습니다.[22]",
+          "**pass@k 와 pass^k** — k 번 중 한 번이라도 맞으면 pass@k, k 번 모두 맞아야 pass^k 입니다.[22] 분석 답은 한 번 틀려도 잘못된 결정이 나오므로 pass^k 쪽이 더 중요한 경우가 많습니다.{추론}",
+          "**효과 재기** — '분석가 반복 일 감소'를 요청 처리 시간·사람이 고친 비율로 잽니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "10번 돌려 6번 맞힌 분석 에이전트",
+          "body": "한 번에 맞힐 확률 0.6, 세 번 중 한 번이라도 0.97, 세 번 모두 0.22. 같은 결과를 보는 두 잣대가 이렇게 다릅니다.",
+          "lang": "python",
+          "code": "from math import comb\ndef pass_at_k(n, c, k):\n    return 1 - comb(n - c, k) / comb(n, k)\nn, c = 10, 6\nprint(\"pass@1\", round(pass_at_k(n, c, 1), 2))\nprint(\"pass@3\", round(pass_at_k(n, c, 3), 2))\nprint(\"pass^3\", round((c / n) ** 3, 2))\n# pass@1 0.6\n# pass@3 0.97\n# pass^3 0.22"
+        }
+      ],
+      "how_far": "AI 플랫폼 자체는 엔지니어링이 만들고, 이 자리는 데이터 과학 팀의 쓰임새·평가·확산을 이끕니다.[1] 최소선은 텍스트→SQL 같은 분석 에이전트를 정답 세트로 평가해 쓸 만한 범위를 정하고 팀에 들여 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        12,
+        22
+      ],
+      "study": [
+        "anthropic-evals",
+        "dbt-sl"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Create Zero-to-One Frameworks: Define analytical standards and measurement approaches for new, ambiguous product areas — translating complex technical systems into interpretable, movable metrics for product and engineering leadership.",
+      "short": "아직 잣대가 없는 새 제품 영역에 측정 기준을 처음 세우고, 복잡한 시스템을 임원이 움직일 수 있는 지표로 바꾸는 일.",
+      "why": "Build·복제 탐지·IP 라이선스 모두 몇 달~1년 된 새 영역입니다.[2][9][10] 공고는 이 자리를 '높은 주인의식·자율' 자리로 소개했습니다.[1]",
+      "actually": {
+        "items": [
+          "**해석 가능** — 임원이 한 문장으로 이해할 수 있어야 합니다. 예: 'Build 로 만든 게임 중 일주일 뒤에도 사람이 오는 비율'.{추론}",
+          "**움직일 수 있음(movable)** — 팀이 몇 주 안에 바꿀 수 있는 지표여야 합니다. 28일 잔존처럼 느린 지표는 빨리 움직이는 선행 지표(대리 지표)로 받칩니다 — 여러 단기 지표로 장기 결과를 예측하는 '대리 지표(surrogate index)' 방법이 있습니다.[19]",
+          "**지표 위계** — 최상위 목표(OEC, 실험 전체 평가 기준) 하나와 아래 진단 지표·가드레일을 나눕니다.[16]"
+        ]
+      },
+      "how_far": "최소선은 정의 없는 새 기능의 지표 체계를 처음부터 만들어 리더십 회의에서 실제 결정 기준으로 쓰이게 한 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        9,
+        10,
+        16,
+        19
+      ],
+      "study": [
+        "kohavi-en",
+        "kohavi-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Seniority & Breadth: Principal DS experience, with a track record of owning complex, cross-functional data problems end-to-end — from problem framing and data infrastructure through modeling, experimentation, and executive communication.",
+      "short": "문제 정의부터 데이터 기반·모델·실험·임원 보고까지 여러 팀에 걸친 문제를 혼자 끝까지 맡아 본 수석급 경력.",
+      "why": "업무 여섯 줄이 지표 설계·모델·데이터 기반·AI 도구로 서로 다른 기술을 요구합니다.[1] 한 사람이 처음부터 끝까지 맡는다는 전제라 범위가 넓은 경력을 봅니다.{추론}",
+      "actually": {
+        "items": [
+          "**수석(Principal)** — 보통 여러 팀에 영향을 주는 기술 방향을 정하는 단계입니다. 관리자가 아니라 권한 없이 이끄는 사람입니다.[23]",
+          "**끝까지(end-to-end)** — 표가 없으면 표를 만들고, 모델을 만들고, 실험으로 확인하고, 임원에게 결정을 받는 데까지.[1]"
+        ]
+      },
+      "how_far": "숫자로 적힌 연차는 없습니다.[1] 이력서에 '문제 → 데이터 → 모델/실험 → 결정'이 한 사례 안에 다 들어간 프로젝트가 두세 개 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        23
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communication & Influence: Excellent written and verbal communication skills;\nable to translate technical findings into clear product and business recommendations for senior executives.\nExperience interacting directly with VPs and Senior VPs.",
+      "short": "기술 분석을 임원이 바로 결정할 수 있는 권고로 바꿔 말하고 써 본 경험, VP·SVP 와 직접 일한 경험.",
+      "why": "Build 의 가격·모델 결정과 복제 조치 정책은 임원 결정입니다.[1] 이 자리는 그 결정에 숫자로 직접 답합니다.[1]",
+      "actually": {
+        "items": [
+          "**권고 형식** — 결론(무엇을 하라) → 근거 숫자 → 불확실성 → 대안 순서의 한 쪽 문서.{추론}",
+          "**맞바꿈 보이기** — '무료 한도를 반으로 줄이면 비용 −X%, 게시 −Y%' 처럼 선택지마다 얻고 잃는 것을 같은 표에 둡니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 임원이 내 분석을 보고 결정을 바꾼 사례를 구체적으로 말할 수 있는 것입니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfort with Ambiguity: Experience operating independently in zero-to-one environments — defining the problem, building the data, and owning the answer without a playbook.",
+      "short": "정해진 방법이 없는 새 분야에서 문제를 스스로 정의하고, 데이터를 만들고, 답까지 책임져 본 경험.",
+      "why": "Build 는 2026년 7월에 나온 제품이고[2], 미국 출시는 12월입니다.[4] 따라 할 선례가 없는 상태에서 지표를 세워야 합니다.[1]",
+      "actually": {
+        "items": [
+          "**데이터부터 만들기** — 새 제품은 이벤트 로그가 없거나 모자랍니다. 어떤 이벤트를 남길지 정의하는 것부터가 일입니다.{추론}",
+          "**사람 판정 데이터** — 복제 탐지처럼 정답이 없는 문제는 사람이 판정한 표본을 만들어 정답 세트로 씁니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 '처음엔 무엇을 재야 할지도 몰랐는데 이렇게 정했다'는 사례 하나를 처음부터 끝까지 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        4
+      ],
+      "study": [
+        "kohavi-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Technical Leadership: Ideally, someone who can raise the bar for adjacent DS workstreams through mentorship, code review, and cross-functional partnership.",
+      "short": "멘토링·코드 리뷰·다른 팀과의 협업으로 옆 데이터 과학 일들의 수준을 끌어올릴 수 있으면 좋다는 뜻.",
+      "why": "'Ideally'(되면 좋다)로 적힌 줄입니다.[1] 수석은 자기 일뿐 아니라 주변 팀의 품질을 올리는 역할도 맡는 게 보통입니다.[23]",
+      "actually": {
+        "items": [
+          "**코드 리뷰** — 분석 SQL·노트북의 정확성(조인 중복·기간 경계)과 재현 가능성을 봅니다.{추론}",
+          "**기준 세우기** — 실험 보고서 형식·지표 정의 규칙을 팀 표준으로 만듭니다.{추론}"
+        ]
+      },
+      "how_far": "필수는 아닙니다.[1] 후배 분석가의 리뷰를 맡아 실수를 줄인 사례가 있으면 충분합니다.{추론}",
+      "refs": [
+        1,
+        23
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "ML & Generative AI Chops: Proven ability to build, evaluate, and maintain ML models, especially for game generation and asset similarity modeling. Experience with ecosystem or marketplace settings is a strong plus.",
+      "short": "ML 모델을 만들고 평가하고 유지해 본 실력, 특히 게임 생성 평가와 에셋 유사도 모델. 시장(생태계) 경험은 큰 가산점.",
+      "why": "'게임 생성'은 Build[2], '에셋 유사도'는 복제 탐지와 아이템 복제 삭제[8]와 바로 이어집니다. 크리에이터와 플레이어가 만나는 양면 시장이라 시장 경험을 높이 봅니다.[1]",
+      "actually": {
+        "items": [
+          "**게임 생성 평가** — 생성된 게임이 실행되는가, 프롬프트 의도와 맞는가, 사람들이 다시 오는가 — 세 겹으로 잽니다. Studio 의 테스트 에이전트는 '원래 계획과 맞는지'를 확인하는 방식으로 평가합니다.[12]",
+          "**에셋 유사도 모델** — 메시·텍스처를 숫자 벡터(임베딩)로 바꿔 가까움을 재거나, 에셋 id 집합의 겹침을 잽니다.[8][15]",
+          "**유지(maintain)** — 베끼는 쪽이 회피 방법을 바꾸므로 모델을 주기적으로 다시 평가합니다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 유사도·분류 모델 하나를 사람 판정 데이터로 평가하고 운영 후 성능 변화를 추적해 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        8,
+        12,
+        15
+      ],
+      "study": [
+        "broder",
+        "anthropic-evals"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experimentation & Causal Inference: Strong statistical rigor, experimentation design, and causal inference skills — ideally applied in complex, mediated settings where simple A/B tests don't tell the full story.",
+      "short": "실험 설계·인과 추론 실력. 단순 A/B 시험만으로는 다 보이지 않는 '매개된(mediated)' 상황에서 써 봤으면 좋다.",
+      "why": "크리에이터 쪽 변화는 바로 결과가 보이지 않습니다 — 크리에이터 도구를 바꾸면 크리에이터가 다른 게임을 만들고, 그 게임을 플레이어가 하고, 그제야 숫자가 움직입니다.{추론} 회사 추천도 게임끼리 노출을 나눠 갖는 구조라, 한 게임에 준 변화가 다른 게임에 번집니다.[5]",
+      "actually": {
+        "items": [
+          "**매개 분석(mediation)** — 처치 효과를 '직접 효과'와 '중간 변수를 거친 간접 효과'로 나눕니다.[18]",
+          "**양면 시장 간섭** — 크리에이터 반, 플레이어 반으로 나눠 시험하면 두 집단이 같은 시장을 나눠 써서 효과가 부풀거나 줄 수 있습니다.[17]",
+          "**실험이 안 될 때** — IP 라이선스처럼 무작위로 줄 수 없는 경우는 이중차분·짝짓기 같은 관찰 연구 방법을 씁니다.[18]{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "직접 효과 + 매개 효과(가상)",
+          "body": "처치가 플레이 시간을 직접 0.5분 늘리고, Build 사용을 0.3회 늘리며 사용 1회당 2분을 더하면 간접 효과 0.6, 합계 1.1. A/B 결과 1.1 만 보면 어디서 왔는지 모릅니다.",
+          "lang": "python",
+          "code": "direct, a, b = 0.5, 0.30, 2.0\nprint(\"indirect\", round(a * b, 2), \"total\", round(direct + a * b, 2))\n# indirect 0.6 total 1.1"
+        }
+      ],
+      "how_far": "최소선은 A/B 시험을 처음부터 설계(표본 크기·SRM 확인)해 본 것에 더해, 간섭이나 매개 때문에 단순 비교가 틀린 사례를 찾아 고쳐 본 경험입니다.{추론}",
+      "refs": [
+        5,
+        17,
+        18
+      ],
+      "study": [
+        "kohavi-ko",
+        "facure-ko",
+        "johari"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "AI for Analytics: Deep understanding of agentic and self-serve analytics use cases, including how to turn DS workflows into scalable, AI-enabled products. Familiarity with evaluation frameworks for AI outputs.",
+      "short": "에이전트·셀프 분석이 어디에 쓰이는지 알고, 분석 업무를 AI 제품으로 바꾸는 법과 AI 답 평가 틀에 익숙할 것.",
+      "why": "다섯째 업무 줄(AI 분석 도입)의 요건판입니다.[1] AI 답을 평가하지 않으면 틀린 숫자가 그대로 결정에 들어갑니다.{추론}",
+      "actually": {
+        "items": [
+          "**셀프 분석(self-serve)** — PM 이 분석가에게 묻지 않고 직접 '어제 Build 게시 수'를 얻는 것. 정의가 시맨틱 레이어에 있어야 AI 가 같은 답을 냅니다.[21]",
+          "**AI 답 평가** — 과제·시도·채점기(코드·모델·사람)로 구성합니다.[22]"
+        ]
+      },
+      "how_far": "최소선은 LLM 으로 분석 도구를 만들어 정답 세트로 정확도를 재 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        21,
+        22
+      ],
+      "study": [
+        "anthropic-evals",
+        "dbt-sl"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Data Foundation Expertise: Ability to contribute to the data foundation layer for AI — including table documentation, semantic layer design, data contracts, and trustworthy infrastructure for AI-enabled analysis.",
+      "short": "표 문서·시맨틱 레이어·데이터 계약 같은 'AI 가 믿고 쓸 데이터 바닥'을 만들 수 있을 것.",
+      "why": "넷째 업무 줄(데이터 기초)의 요건판입니다.[1]",
+      "actually": {
+        "items": [
+          "**데이터 계약** — 스키마·품질 검사·SLA·담당 팀을 적은 YAML 문서(ODCS).[20]",
+          "**시맨틱 레이어** — 지표를 한 번 정의해 모든 도구가 같이 씀(dbt Semantic Layer).[21]"
+        ]
+      },
+      "how_far": "최소선은 데이터 계약이나 지표 정의 층을 실제 팀에 도입해 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        20,
+        21
+      ],
+      "study": [
+        "odcs",
+        "dbt-sl"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Technical Depth: Expert-level SQL and Python, with enough engineering fluency to work effectively across data pipelines, model outputs, and production-facing systems.",
+      "short": "SQL·파이썬 전문가 수준. 데이터 파이프라인·모델 출력·서비스 시스템을 넘나들 정도의 엔지니어링 감각.",
+      "why": "크리에이터 데이터는 하루 2조 건 이벤트에서 출발합니다.[14] 복제 탐지 모델은 실제 서비스에 붙어 돌아야 합니다.[1]",
+      "level": {
+        "basic": "조인·집계·윈도 함수로 잔존율·깔때기를 정확히 뽑는다",
+        "work": "큰 표에서 비용·시간을 줄이는 쿼리(파티션·근사 집계)를 쓰고, 파이썬으로 모델·평가 스크립트를 만든다",
+        "team": "Spark/Trino 같은 대용량 엔진과 Druid 같은 빠른 분석 DB 의 차이를 알고[13], 운영 모델의 출력이 데이터 파이프라인으로 돌아오는 길을 이해한다"
+      },
+      "how_far": "최소선은 실무 수준입니다 — 데이터 엔지니어 없이 혼자 표를 만들고 검증할 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        13,
+        14
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Academic Background: BS, MSc, or PhD in Computer Science, Statistics, Applied Math, or a related quantitative field.",
+      "short": "컴퓨터공학·통계·응용수학 등 정량 분야의 학사·석사·박사 중 하나.",
+      "why": "학사부터 받습니다.[1] 같은 회사 광고 데이터 과학자 공고가 대학원을 요구한 것과 다릅니다.[29]",
+      "how_far": "학사 이상이면 됩니다.[1]",
+      "refs": [
+        1,
+        29
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급은 연 32만 2,820~37만 3,680달러, 주식 보상·복지는 따로.",
+      "why": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위 표기를 요구합니다.[26]",
+      "actually": {
+        "items": [
+          "**기본급만** — 주식 보상과 복지는 별도입니다.[1][24]",
+          "**범위 밖 가능** — 경력·위치·시장에 따라 범위를 벗어날 수 있다고 적었습니다.[1]"
+        ]
+      },
+      "refs": [
+        1,
+        24,
+        26
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "새 제품의 성공·가드레일 지표를 처음부터 정의해 임원 결정에 쓰이게 한 사람[1][16]",
+      "유사도·중복 탐지 모델을 사람 판정 표본으로 평가해 경계값을 정해 본 사람[8][15]",
+      "양면 시장에서 간섭·매개 때문에 A/B 시험이 틀린 경험을 고쳐 본 사람[17][18]",
+      "시맨틱 레이어·데이터 계약을 팀에 도입하고 LLM 분석 도구를 평가해 본 사람[20][21][22]"
+    ],
+    "hard": [
+      "수석(Principal) 경력과 VP·SVP 와 직접 일한 경험을 요구한다[1]",
+      "업무 범위가 지표·ML·데이터 기초·AI 도구로 매우 넓다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 지원 어렵다고 적었다[1]",
+      "Build·복제 탐지의 실제 지표·모델은 공개되지 않아 입사 전엔 짐작만 할 수 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Build 의 북극성 지표 하나와 가드레일 셋을 고르세요. 무료 등급 한도를 줄이는 안은 어떻게 평가하나요?",
+      "a": "첫 업무 줄 — 성공·가드레일 지표와 가격 구조 결정.[1][3]"
+    },
+    {
+      "q": "인기 게임과 장르·규칙은 같지만 에셋은 전부 새로 만든 게임이 있습니다. 복제인가요? 모델은 어떻게 가르나요?",
+      "a": "파생 대 복제의 경계 — 회사가 장르 이름 오탐 반발을 겪었다.[7][15]"
+    },
+    {
+      "q": "복제 탐지 경계값을 낮추면 미탐은 줄고 오탐은 늘어납니다. 조치 단계마다 경계값을 어떻게 다르게 두겠어요?",
+      "a": "조치(consequencing) — 추천 제외부터 삭제·정지까지 비용이 다르다.[7][8]"
+    },
+    {
+      "q": "IP 라이선스 게임이 일반 게임보다 잔존이 30% 높습니다. 라이선스 효과라고 말할 수 있나요?",
+      "a": "선택 편향 — 인과 추론 요건.[10][18]"
+    },
+    {
+      "q": "분석 에이전트를 팀에 들이기 전에 무엇을 기준으로 '써도 된다'고 판단하겠어요?",
+      "a": "AI 답 평가 틀 — pass@k 대 pass^k, 채점기 종류.[22]"
+    },
+    {
+      "q": "크리에이터 도구 개선의 효과가 플레이어 잔존으로 나타나기까지 몇 주 걸립니다. 실험을 어떻게 설계하나요?",
+      "a": "매개된 상황·대리 지표 — 요건 줄의 'mediated settings'.[18][19]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Data Scientist, Creator",
+      "url": "https://careers.roblox.com/jobs/8301234",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Creator 팀 소개(생성·배포·IP 라이선스·복제 방지), 업무 6줄·요건 10줄, 샌머테이오 기본급 $322,820~$373,680, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "Build Without Limits on Roblox",
+      "url": "https://about.roblox.com/newsroom/2026/07/build-without-limits-on-roblox",
+      "kind": "company",
+      "date": "2026-07-16",
+      "note": "모바일 앱 '만들기' 탭, 공개·자체 모델 혼용, 7월 28일 뉴질랜드 알파, 기본판 무료 + 유료 옵션, 같은 심사·같은 잔존 기준 추천, 분석·실험 에이전트 예고"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Q3 2026 Shareholder Letter (Form 8-K Ex. 99.1)",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068235/ex991-q32026earningsshar.htm",
+      "kind": "company",
+      "date": "2026-10-29",
+      "note": "Build 이용자 50만+·게시 7만+, 75%+ 가 Studio 미사용자, 무료 기본 등급 + 프롬프트 용량 유료 등급, 상위 100 게임 80%+ AI 도구 사용, DAU 1억 3,800만"
+    },
+    {
+      "n": 4,
+      "title": "Scaling Build for the U.S. and Beyond",
+      "url": "https://about.roblox.com/newsroom/2026/12/scaling-build-for-the-us-and-beyond",
+      "kind": "company",
+      "date": "2026-12-08",
+      "note": "미국 전체 출시, 5개국 130만 명·게시 30만+, 대장 에이전트 + 전문 에이전트(스크립트·3D·UI), 외부 모델 + Cube, 프롬프트당 비용·지연 약 90% 감소(9/18~12/7)"
+    },
+    {
+      "n": 5,
+      "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+      "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+      "kind": "company",
+      "date": "2026-06-15",
+      "note": "추천(RFY) 7일 → 28일 창, 1일·2~7일·8~28일 잔존 신호, 플레이 품질·지출 신호 분리"
+    },
+    {
+      "n": 6,
+      "title": "Recommended For You Algorithm Improvements That Better Value Long-Term Retention (DevForum)",
+      "url": "https://devforum.roblox.com/t/recommended-for-you-algorithm-improvements-that-better-value-long-term-retention/4684575",
+      "kind": "company",
+      "date": "2026-06",
+      "note": "[5] 가 신호 전체 목록을 건 회사 공지"
+    },
+    {
+      "n": 7,
+      "title": "Improving user experience by reducing exposure of low quality content (DevForum)",
+      "url": "https://devforum.roblox.com/t/improving-user-experience-by-reducing-exposure-of-low-quality-content/3299107",
+      "kind": "company",
+      "date": "2024-12-09",
+      "note": "회사 공지 — 썸네일·제목·설명·게임 파일이 기존 게임과 비슷하면 추천 제외·검색 축소, 모델 + 사람 검토, 먼저 올린 쪽 우선, 같은 그룹 속편 예외"
+    },
+    {
+      "n": 8,
+      "title": "Protecting Original 3D Items on Marketplace (DevForum)",
+      "url": "https://devforum.roblox.com/t/protecting-original-3d-items-on-marketplace/4820200",
+      "kind": "company",
+      "date": "2026-08-19",
+      "note": "메시·텍스처·애니메이션이 지나치게 비슷한 아이템 삭제, 구매자 7영업일 안 환불, 메시 + 텍스처 조합으로 판단, 반복 시 정지, 탐지 모델을 다른 아이템 종류로 확대 예정"
+    },
+    {
+      "n": 9,
+      "title": "Roblox Launches New Licensing Platform for Experiences",
+      "url": "https://about.roblox.com/newsroom/2025/07/roblox-launches-new-licensing-platform-for-experiences",
+      "kind": "company",
+      "date": "2025-07-15",
+      "note": "License Manager — 라이언스게이트·넷플릭스·세가·고단샤, IP 7개, 권리자의 IP 사용 검색·수익 몫 자동 수령"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Self-Serve IP Licensing",
+      "url": "https://about.roblox.com/newsroom/2025/11/roblox-self-serve-ip-licensing",
+      "kind": "company",
+      "date": "2025-11-11",
+      "note": "모든 권리자에게 개방, 수익 몫 보통 10~25%, 사용 신청 1,500건+"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Creator Docs · Rights Manager",
+      "url": "https://create.roblox.com/docs/production/publishing/rights-manager",
+      "kind": "company",
+      "note": "권리자 등록·소유 확인 후 무단 게임·아이템·에셋 삭제 요청, 요청당 링크 250개, 회사 검토"
+    },
+    {
+      "n": 12,
+      "title": "Roblox Studio is Going Agentic",
+      "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
+      "kind": "company",
+      "date": "2026-04-15",
+      "note": "상위 1,000 크리에이터의 44% 가 Assistant·MCP 사용, 계획 모드, 계획과 맞는지 확인하는 테스트 에이전트 베타"
+    },
+    {
+      "n": 13,
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "크리에이터 분석 — Druid, 하루 질의 600만+, Spark·Trino"
+    },
+    {
+      "n": 14,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06",
+      "note": "단일 표 → 이벤트별 스키마·표, 스키마 저장소·CI"
+    },
+    {
+      "n": 15,
+      "title": "Broder · On the Resemblance and Containment of Documents (1997)",
+      "url": "https://doi.org/10.1109/SEQUEN.1997.666900",
+      "kind": "reference",
+      "note": "집합 겹침(자카드)과 MinHash 로 거의 같은 문서를 찾는 방법"
+    },
+    {
+      "n": 16,
+      "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+      "url": "https://experimentguide.com/",
+      "kind": "reference",
+      "note": "OEC·가드레일 지표·실험 설계"
+    },
+    {
+      "n": 17,
+      "title": "Johari, Li, Liskovich, Weintraub · Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+      "url": "https://arxiv.org/abs/2002.05670",
+      "kind": "reference",
+      "note": "양면 시장에서 수요·공급 쪽 무작위화의 편향"
+    },
+    {
+      "n": 18,
+      "title": "Imai, Keele, Tingley · A General Approach to Causal Mediation Analysis (Psychological Methods, 2010)",
+      "url": "https://doi.org/10.1037/a0020761",
+      "kind": "reference",
+      "note": "직접 효과·간접(매개) 효과 분리"
+    },
+    {
+      "n": 19,
+      "title": "Athey, Chetty, Imbens, Kang · The Surrogate Index",
+      "url": "https://arxiv.org/abs/1603.09326",
+      "kind": "reference",
+      "note": "여러 단기 지표로 장기 결과를 예측해 효과를 빨리 재는 방법"
+    },
+    {
+      "n": 20,
+      "title": "Open Data Contract Standard (ODCS)",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+      "kind": "reference",
+      "note": "YAML 데이터 계약 — 스키마·데이터 품질·SLA·팀·역할"
+    },
+    {
+      "n": 21,
+      "title": "dbt Docs · dbt Semantic Layer",
+      "url": "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl",
+      "kind": "reference",
+      "note": "지표를 한 번 정의해 모든 도구가 같이 씀, MetricFlow, MCP 로 AI 도구 연결"
+    },
+    {
+      "n": 22,
+      "title": "Anthropic · Demystifying evals for AI agents",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "kind": "reference",
+      "date": "2026-01-09",
+      "note": "과제·시도, 코드·모델·사람 채점기, pass@k·pass^k"
+    },
+    {
+      "n": 23,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "Staff 이상 — 기술 방향·권한 없이 이끌기"
+    },
+    {
+      "n": 24,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 26,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 27,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "note": "같은 크리에이터 쪽 수석 엔지니어 — 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 28,
+      "title": "Roblox Careers · Senior Data Scientist, Monetary Policy",
+      "url": "https://careers.roblox.com/jobs/8240745",
+      "kind": "posting",
+      "note": "같은 회사 시니어 데이터 과학자 — 기본급 $263,670~$322,820"
+    },
+    {
+      "n": 29,
+      "title": "Roblox Careers · Senior Data Scientist, Ads Systems",
+      "url": "https://careers.roblox.com/jobs/8412794",
+      "kind": "posting",
+      "note": "같은 회사 시니어 데이터 과학자 — 기본급 $221,380~$263,670, 대학원 학위 요구"
+    },
+    {
+      "n": 30,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-build",
+      "title": "Build Without Limits on Roblox",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/07/build-without-limits-on-roblox",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Build 가 무엇이고 어떤 규칙(심사·잔존 기준 추천·무료/유료)으로 도는지 — 첫 업무 줄의 출발점."
+    },
+    {
+      "id": "rbx-scaling-build",
+      "title": "Scaling Build for the U.S. and Beyond",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/12/scaling-build-for-the-us-and-beyond",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "에이전트 구조와 비용·지연 지표 — 모델 사양 결정을 지표로 다루는 감을 준다."
+    },
+    {
+      "id": "rbx-quality-exposure",
+      "title": "Improving user experience by reducing exposure of low quality content",
+      "by": "Roblox · DevForum · 2024",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/improving-user-experience-by-reducing-exposure-of-low-quality-content/3299107",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 비슷한 게임을 어떤 신호로 보고 어떻게 조치하는지 — 복제 탐지 업무의 현재 규칙."
+    },
+    {
+      "id": "rbx-3d-items",
+      "title": "Protecting Original 3D Items on Marketplace",
+      "by": "Roblox · DevForum · 2026",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/protecting-original-3d-items-on-marketplace/4820200",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "에셋 유사도 탐지가 실제로 어떤 예외·조치·환불과 묶이는지 — 에셋 유사도 요건."
+    },
+    {
+      "id": "rbx-ip-licensing",
+      "title": "Roblox Self-Serve IP Licensing",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/11/roblox-self-serve-ip-licensing",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "IP 라이선스의 구조(권리자·크리에이터·수익 몫)와 공개된 채택 숫자 — 측정 틀을 짤 재료."
+    },
+    {
+      "id": "kohavi-ko",
+      "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+      "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+      "lang": "ko",
+      "level": "실무",
+      "why": "OEC·가드레일 지표·실험 설계 — Build 지표 묶음과 새 영역 측정 기준을 한국어로."
+    },
+    {
+      "id": "kohavi-en",
+      "title": "Trustworthy Online Controlled Experiments",
+      "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+      "kind": "book",
+      "url": "https://experimentguide.com/",
+      "lang": "en",
+      "level": "실무",
+      "why": "같은 책 원서 — 지표 위계(OEC·진단·가드레일)를 원문 용어로."
+    },
+    {
+      "id": "facure-ko",
+      "title": "실무로 통하는 인과추론 with 파이썬",
+      "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+      "kind": "book",
+      "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+      "lang": "ko",
+      "level": "실무",
+      "why": "이중차분·짝짓기 등 실험 없이 효과 재기 — IP 라이선스 효과와 인과 추론 요건."
+    },
+    {
+      "id": "johari",
+      "title": "Experimental Design in Two-Sided Platforms: An Analysis of Bias",
+      "by": "Ramesh Johari · Hannah Li · Inessa Liskovich · Gabriel Y. Weintraub",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2002.05670",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "크리에이터·플레이어 양면 시장에서 A/B 시험이 왜 틀어지나 — 'simple A/B tests don't tell the full story' 요건."
+    },
+    {
+      "id": "broder",
+      "title": "On the Resemblance and Containment of Documents",
+      "by": "Andrei Z. Broder · 1997",
+      "kind": "doc",
+      "url": "https://doi.org/10.1109/SEQUEN.1997.666900",
+      "lang": "en",
+      "level": "심화",
+      "why": "자카드 유사도와 MinHash — 수백만 게임에서 거의 같은 짝을 찾는 복제 탐지의 기본기."
+    },
+    {
+      "id": "odcs",
+      "title": "Open Data Contract Standard (ODCS)",
+      "by": "Bitol (Linux Foundation AI & Data)",
+      "kind": "doc",
+      "url": "https://bitol-io.github.io/open-data-contract-standard/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "데이터 계약에 무엇을 적나(스키마·품질·SLA·팀) — 데이터 기초 업무 줄."
+    },
+    {
+      "id": "dbt-sl",
+      "title": "dbt Semantic Layer",
+      "by": "dbt Labs",
+      "kind": "doc",
+      "url": "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "지표를 한 번 정의해 셀프 분석·AI 도구가 같은 숫자를 내게 하는 법 — 시맨틱 레이어 요건."
+    },
+    {
+      "id": "anthropic-evals",
+      "title": "Demystifying evals for AI agents",
+      "by": "Anthropic · 2026",
+      "kind": "doc",
+      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "에이전트 평가의 과제·채점기·pass@k — AI 분석 도구와 게임 생성 평가 요건."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "심화",
+      "why": "권한 없이 여러 팀을 이끄는 수석의 일 — 수석 경력·기술 리더십·임원 소통 요건."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 크리에이터 쪽 지도 그리기",
+      "time": "1주",
+      "goal": "Build·복제 조치·IP 라이선스가 각각 어떤 규칙으로 돌고 무엇을 숫자로 공개했는지 한 장으로 설명할 수 있다.",
+      "task": "회사 공지 다섯 개에서 규칙·지표·숫자를 뽑아 '제품 → 지금 공개된 숫자 → 내가 재고 싶은 숫자' 표를 만든다.",
+      "resources": [
+        "rbx-build",
+        "rbx-scaling-build",
+        "rbx-quality-exposure",
+        "rbx-ip-licensing"
+      ]
+    },
+    {
+      "title": "새 제품 지표 체계 세우기",
+      "time": "2주",
+      "goal": "성공 지표·진단 지표·가드레일을 나누고 깔때기 대시보드로 만든다.",
+      "task": "가상 '글로 게임 만들기' 로그(프롬프트 5만 건·게시·플레이 잔존)를 만들어 깔때기와 D7 잔존, 프롬프트당 비용 가드레일을 계산하는 SQL·노트북을 짜고 한 쪽 지표 정의서를 쓴다.",
+      "resources": [
+        "kohavi-ko",
+        "kohavi-en"
+      ]
+    },
+    {
+      "title": "유사도 기반 복제 탐지",
+      "time": "2주",
+      "goal": "MinHash 로 후보를 추리고 사람 판정 표본으로 경계값을 정한다.",
+      "task": "가상 게임 2만 개(에셋 id 집합, 일부는 원작을 70~100% 베낀 복제·20~40% 빌린 파생작)를 만들어 MinHash + LSH 로 후보쌍을 뽑고, 경계값별 정밀도·재현율 표와 '조치 단계별 경계값' 제안을 낸다.",
+      "resources": [
+        "broder",
+        "rbx-3d-items"
+      ]
+    },
+    {
+      "title": "매개·간섭이 있는 실험과 관찰 연구",
+      "time": "2주",
+      "goal": "단순 A/B 가 틀리는 경우를 보이고 다른 설계로 고친다.",
+      "task": "크리에이터·플레이어 양면 모의 시장에서 크리에이터 쪽 처치를 줘 직접·간접 효과를 나누고, 'IP 라이선스 게임' 효과를 단순 비교와 이중차분으로 각각 추정해 차이를 설명한다.",
+      "resources": [
+        "johari",
+        "facure-ko"
+      ]
+    },
+    {
+      "title": "데이터 바닥 + AI 분석 평가",
+      "time": "2주",
+      "goal": "지표를 한 곳에 정의하고, 그 위에서 도는 분석 에이전트를 정답 세트로 평가한다.",
+      "task": "dbt 로 지표 다섯 개를 시맨틱 레이어에 정의하고 핵심 표 하나에 ODCS 데이터 계약을 쓴 뒤, LLM 텍스트→SQL 도구에 질문 30개를 다섯 번씩 돌려 pass@1·pass^5 를 낸다.",
+      "resources": [
+        "dbt-sl",
+        "odcs",
+        "anthropic-evals"
+      ]
+    }
+  ],
+  "caveat": "이 팀(Creator DS) 자체의 발표·기술 블로그는 찾지 못했습니다. Build 공지(2026-07·12월)·3분기 주주 서한·추천 개편 글, 비슷한 게임·아이템 조치 공지, IP 라이선스 공지로 이 자리가 다루는 규칙과 숫자를 보였고, 지표·모델·데이터 계약의 세부는 공개되지 않아 공개 논문·표준(실험 설계·MinHash·매개 분석·ODCS·dbt·에이전트 평가)으로 '보통 이런 것'을 보였습니다. Build 유료 등급의 가격은 공개되지 않았습니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 32만 2,820 ~ 37만 3,680달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 시니어 데이터 과학자(Monetary Policy)의 상한이 이 자리의 하한이고, 신입 엔지니어(15만 3천)의 약 2.1~2.4배다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $322,820",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $373,680",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내에 주식 보상 방식이 있다 [24]"
+      },
+      {
+        "label": "같은 회사 Creator Analytics 수석 엔지니어",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 크리에이터 쪽 데이터 시스템 수석 [27]"
+      },
+      {
+        "label": "같은 회사 Monetary Policy 시니어 데이터 과학자",
+        "value": "연 $263,670 ~ $322,820",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "한 단계 아래 데이터 과학 직급 [28]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [30]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [26]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [24]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [24]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [25]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}

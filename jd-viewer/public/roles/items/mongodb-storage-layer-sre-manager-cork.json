@@ -1,0 +1,1004 @@
+{
+ "id": "mongodb-storage-layer-sre-manager-cork",
+ "company": "MongoDB",
+ "role": "Manager, Site Reliability Engineering - Storage Layer Service (저장층 서비스 SRE 매니저)",
+ "team": "Storage Layer Services(SLS) 조직 · Atlas Infinite 공용 저장층의 SRE 팀 (아일랜드 코크, 하이브리드)",
+ "jobs": [
+  "ats-greenhouse:mongodb:7957589"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 의 새 클라우드 구조 **Atlas Infinite** 밑에 깔린 **여러 고객 공용 저장층**을 '안 멈추고 안 잃게' 지키는 SRE(사이트 신뢰성 엔지니어링) 팀을 처음부터 꾸리고 이끄는 매니저입니다.[1][2] 저장 서비스를 만드는 팀과 함께 SLO(서비스 수준 목표)를 정하고 용량 계획을 세웁니다.[1]",
+  "env": "저장층은 로그·페이지·객체 색인 서비스로 이뤄진 Rust 공용 서비스이고 셀(cell)로 나뉘어 영역(AZ)에 퍼져 있습니다.[2] 공고 요건은 쿠버네티스·Terraform/Crossplane/Operator 같은 코드형 인프라입니다.[1] 2026-09-29 공개 미리보기, 2026-12 에 99.995% 가용성 약정을 걸었습니다.[3][8] 코크 거주 전제 하이브리드입니다.[1]",
+  "oneline": "6~8명 SRE 팀의 **첫 매니저** — 사람 관리 + 저장층 신뢰성 로드맵 + 직접 설계 리뷰·PR 리뷰까지. 10년+ 경력·2년+ 관리."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and lead a team of 6-8 engineers, fostering a positive culture, handling career growth and performance conversations, and proactively removing blockers",
+   "short": "SRE 6~8명 팀을 새로 꾸려 이끌고, 성장·평가 면담을 하고, 일을 막는 것을 먼저 치워 주는 일.",
+   "why": "공고는 SLS 가 비교적 새 팀이고, 이 자리가 작은 시니어 SRE 팀을 키워 이 조직의 '창립 멤버'로 이끈다고 적었습니다.[1] MongoDB 는 2026-04 코크 사무실을 새로 열고 아일랜드 인원을 2027년까지 500명 넘게 늘린다고 발표해, 팀원 상당수를 새로 뽑아야 할 가능성이 큽니다 {추론}.[10]",
+   "actually": {
+    "items": [
+     "**채용** — 팀이 아직 다 차지 않았다면 면접 기준을 정하고 사람을 뽑는 데 시간이 많이 듭니다 {추론}.[1]",
+     "**1:1 과 성장 면담** — 매주 한 사람씩 무엇이 막혔나·어디로 크고 싶나를 듣고, 평가 시즌에 그 기록으로 성과 대화를 합니다.[34]",
+     "**막힘 치우기(removing blockers)** — 다른 팀 승인·권한·장비·우선순위 다툼처럼 엔지니어가 혼자 못 푸는 것을 매니저가 대신 풉니다 {추론}.",
+     "**당번 부담 나누기** — SRE 팀은 당번이 곧 문화입니다. 한 사람에게 밤 호출이 몰리지 않게 순번과 인원을 맞춥니다.[20]"
+    ]
+   },
+   "how_far": "새 팀이라 '물려받은 팀을 유지'가 아니라 **팀을 처음 세우는** 일입니다.[1] 최소선은 첫 6개월 안에 채용 기준·당번 순번·1:1 주기를 정해 돌리는 것입니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    20,
+    34
+   ],
+   "study": [
+    "managers-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and drive a clear technical vision and comprehensive roadmap for our multi-tenant distributed storage systems, balancing long-term strategic infrastructure goals with immediate engineering needs",
+   "short": "여러 고객이 같이 쓰는 분산 저장층의 신뢰성 방향과 로드맵을 정하고, 먼 목표와 당장 급한 일을 저울질한다.",
+   "why": "공고는 이 팀이 MongoDB 클라우드 저장 구조의 '여러 해짜리 로드맵'을 실행한다고 적었습니다.[1] 새 저장층은 2026-09 미리보기로 나왔고 12월에 99.995% 약정이 붙어, 정식 서비스 수준의 운영 체계를 빨리 갖춰야 합니다 {추론}.[3][8]",
+   "actually": {
+    "items": [
+     "**SLO 정하기** — 공고 첫 문단이 '저장 서비스를 만드는 팀과 함께 SLO 를 정한다'입니다.[1] SLO 는 '얼마나 믿을 만해야 하나'를 숫자로 적은 것이고, 100% 에서 SLO 를 뺀 몫이 허락된 실패(오류 예산)입니다.[16]",
+     "**용량 계획** — 디스크·네트워크·서버를 언제 얼마나 늘릴지 미리 셈합니다.[1] 저장층은 객체 저장소를 바닥에 두고 그 위 페이지 서버가 캐시처럼 동작하므로, 무엇이 먼저 모자라는지가 일반 DB 와 다릅니다 {추론}.[2]",
+     "**당장 급한 일** — 장애 후속 조치·시끄러운 알림·수작업 같은 것. 이것만 하면 로드맵이 안 나가고, 로드맵만 하면 당번이 무너집니다 {추론}.",
+     "**공용(multi-tenant) 특유의 숙제** — 한 고객이 이웃을 느리게 만들지 않게 가두는 것. 회사 저장층은 셀로 장애 범위를 가두고 열 지도로 부하를 옮깁니다.[2] 고객을 무작위 조합으로 나눠 피해 범위를 줄이는 셔플 샤딩도 공개된 방법입니다.[26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류 예산을 얼마나 빨리 쓰고 있나(직접 돌린 출력)",
+     "body": "SLO 99.95%(30일)에서 오류율별 예산 소진 속도입니다. 출력: `normal: error 0.03% -> burn x0.6, budget gone in 50.0 days` / `slow incident: error 0.25% -> burn x5.0, budget gone in 6.0 days` / `big incident: error 4.00% -> burn x80.0, budget gone in 0.4 days`. 한 시간에 예산 2%(소진 속도 14.4배)를 쓰면 사람을 깨우라는 것이 SRE 워크북의 출발점입니다.[17] 99.95% 는 예시로 고른 숫자이고 이 팀의 실제 SLO 는 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "# 오류 예산 소진 속도(burn rate) — SLO 99.95%, 30일 창\nslo = 99.95\nbudget = 1 - slo / 100\nfor name, err_ratio in ((\"normal\", 0.0003), (\"slow incident\", 0.0025), (\"big incident\", 0.04)):\n    burn = err_ratio / budget\n    days = 30 / burn\n    print(f\"{name}: error {err_ratio*100:.2f}% -> burn x{burn:.1f}, budget gone in {days:.1f} days\")\nprint(\"page if 1h burn > 14.4 (= 2% of 30-day budget in 1h)\")"
+    }
+   ],
+   "how_far": "매니저가 로드맵을 혼자 쓰지는 않지만, '이번 분기 무엇을 안 하나'를 정하고 설명하는 사람입니다 {추론}. SLO·오류 예산 정책(예산이 바닥나면 누가 무엇을 멈추나)을 저장 서비스 팀과 합의해 문서로 남기는 것이 첫 결과물로 맞습니다.[16] 다른 회사들이 SLO 를 정한 사례는 같은 워크북의 사례 장에 모여 있습니다.[31]",
+   "refs": [
+    1,
+    2,
+    3,
+    8,
+    16,
+    17,
+    26
+   ],
+   "study": [
+    "sre-workbook",
+    "infinite-blog",
+    "builders-library"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute through hands-on technical work, such as leading architectural design reviews, reviewing PRs, and stepping in to guide the team through complex operational challenges",
+   "short": "관리만 하지 않고 설계 리뷰를 이끌고 PR 을 리뷰하며, 어려운 장애 때는 직접 들어가 팀을 이끈다.",
+   "why": "공고가 '직접 손을 대는 기술 일'을 업무로 따로 적었습니다.[1] 같은 회사 저장 쪽 매니저 공고도 장애 당번과 프로젝트 공동 리드를 첫 3개월 목표로 둬, MongoDB 저장 조직의 매니저는 기술에서 멀어지지 않는 편입니다.[28]",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 저장 서비스 팀이 새 기능을 낼 때 '고장 나면 어떻게 보이나·어떻게 되돌리나·무엇을 재나'를 묻는 운영 관점 리뷰입니다 {추론}. 목표·비목표·버린 대안을 적은 설계 문서가 리뷰의 재료입니다.[27]",
+     "**PR 리뷰** — Terraform·쿠버네티스 매니페스트·오퍼레이터 코드·알림 규칙 같은 팀 코드 {추론}.[1]",
+     "**복잡한 장애** — 장애 지휘(누가 무엇을 하나·누가 밖에 알리나)를 맡거나, 원인이 저장층과 계산 노드 경계에 걸쳤을 때 판단을 돕습니다 {추론}.[2]",
+     "**사후 검토** — 탓하지 않는 사후 검토를 쓰고 후속 조치를 끝까지 추적합니다.[19]"
+    ]
+   },
+   "how_far": "매니저의 '직접 손'은 기능 개발을 떠안는 것이 아니라 리뷰와 장애 때의 판단입니다 {추론}. 면접에서 내가 리뷰로 막은 설계 실수나 지휘한 장애 하나를 시간 순서로 말할 수 있으면 됩니다.",
+   "refs": [
+    1,
+    2,
+    19,
+    27,
+    28
+   ],
+   "study": [
+    "design-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Act as the primary liaison for the Storage Layer Services SRE team, collaborating closely with other engineering leaders to ensure platform alignment and manage stakeholder expectations",
+   "short": "SLS SRE 팀의 대표 창구가 되어 다른 엔지니어링 리더들과 플랫폼 방향을 맞추고 기대치를 관리한다.",
+   "why": "새 저장층은 저장 서비스 팀(같은 SLS 조직의 소프트웨어 엔지니어), mongod 를 원격 저장에 맞춘 데이터베이스 팀, 관제 평면 팀으로 나뉘어 있습니다.[2][7] 같은 조직 시니어 엔지니어 공고는 데이터베이스·클라우드·인프라 팀과 같이 장애를 조사한다고 적었습니다.[7] 저장 엔진 쪽 일부는 시드니 팀이 맡는다는 보도도 있어 시간대가 섞입니다.[32]",
+   "actually": {
+    "items": [
+     "**짝 팀** — 저장 서비스를 짜는 SLS 엔지니어 팀과 '누가 무엇을 운영하나'(당번 경계)를 정합니다 {추론}.[7]",
+     "**플랫폼 맞추기** — 쿠버네티스·배포·관측 도구를 회사 공용 플랫폼과 따로 놀지 않게 맞춥니다 {추론}.[1]",
+     "**기대치 관리** — '이 날짜까지 정식 출시 가능한 운영 수준'처럼 요청을 받으면, SLO·남은 위험·필요 인원을 숫자로 돌려줍니다 {추론}."
+    ]
+   },
+   "how_far": "팀을 대표해 '안 됩니다'와 '이렇게 하면 됩니다'를 근거와 함께 말할 수 있어야 합니다 {추론}. 여러 리더가 걸린 일을 글로 정리해 합의를 받아 본 경험이 기준입니다.",
+   "refs": [
+    1,
+    2,
+    7,
+    32
+   ],
+   "study": [
+    "elegant-puzzle",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may be a good fit if you",
+   "short": "여기부터 지원 자격 — 경력·관리·고객 마인드·효율·자동화·쿠버네티스/IaC·저장 시스템·로드맵·책임감·소통.",
+   "why": "공고가 '이런 분이면 잘 맞는다' 제목 아래 아홉 줄을 적었습니다. 아래 줄마다 따로 풉니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 10+ years of experience working on software and operating distributed systems, with 2+ years managing engineering teams",
+   "short": "소프트웨어·분산 시스템 운영 10년 이상, 그중 엔지니어 팀을 관리한 지 2년 이상.",
+   "why": "팀을 새로 세우고 저장층 신뢰성 방향을 정하는 자리라 첫 매니저 자리로 열지 않았습니다.[1] 같은 회사 저장 쪽 시니어 매니저 공고는 8년+·관리 2년+를 요구해, 이 공고가 경력 연수는 더 높습니다.[28]",
+   "actually": {
+    "items": [
+     "**분산 시스템 운영** — 만든 경력이 아니라 '운영한' 경력을 적었습니다 — 당번·장애·용량을 직접 겪은 시간입니다.[1]",
+     "**관리 2년** — 채용·평가·저성과 대화를 한 바퀴 이상 돌려 본 기간입니다 {추론}.[34]"
+    ]
+   },
+   "how_far": "'managing engineering teams' 는 직접 보고를 받은 팀을 뜻합니다. 테크 리드만 했다면 평가·채용 경험이 빈칸으로 보입니다 {추론}.",
+   "refs": [
+    1,
+    28,
+    34
+   ],
+   "study": [
+    "managers-path-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Possess a customer-focused mindset, treating internal developers as your primary users",
+   "short": "사내 개발자를 '첫째 고객'으로 대하는 고객 중심 사고.",
+   "why": "이 SRE 팀의 직접 고객은 저장층 위에서 일하는 사내 팀(저장 서비스·데이터베이스·관제 평면 팀)입니다 {추론}.[1][2] 그 너머의 최종 고객은 99.995% 약정을 받은 Atlas 사용자입니다.[8]",
+   "actually": {
+    "items": [
+     "**셀프서비스** — 사내 팀이 티켓 없이 스스로 배포·확인·되돌리기를 할 수 있게 도구를 만듭니다 {추론}.",
+     "**고객 목소리 듣기** — 사내 팀이 무엇 때문에 느려지는지(대기·승인·수작업)를 재고 그것부터 줄입니다 {추론}."
+    ]
+   },
+   "how_far": "사내 플랫폼을 '제품'처럼 다뤄 본 사례 — 사용자 불편을 재고, 바꾸고, 다시 잰 이야기 하나면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Value efficiency in processes and operations, and have a track record of optimizing team workflows",
+   "short": "절차와 운영의 효율을 중시하고, 팀 일하는 방식을 실제로 개선해 본 실적.",
+   "why": "6~8명 팀이 수천 테넌트를 받치는 공용 저장층을 지켜야 해서, 사람 수가 아니라 방식으로 버텨야 합니다 {추론}.[1][2]",
+   "actually": {
+    "items": [
+     "**당번 인수인계** — 교대 때 무엇이 진행 중인지 글로 넘기는 틀 {추론}.",
+     "**알림 정리** — 조치가 필요 없는 알림은 지웁니다. 사람을 깨우는 알림은 '지금 사람이 해야 할 일이 있을 때'만이어야 합니다.[18]",
+     "**사후 검토의 후속 조치 추적** — 적어 놓고 안 하는 조치가 쌓이지 않게 합니다.[19] MongoDB 엔지니어링 글은 장애와 아슬아슬했던 일을 매주 돌아보는 검토를 운영 원칙으로 적었습니다.[6]",
+     "**팀 크기와 절차** — Will Larson 은 매니저 한 명이 맡기 좋은 인원을 6~8명으로 봅니다 — 공고의 팀 크기와 같습니다.[33] 사람이 늘면 절차보다 팀을 나누는 쪽을 먼저 봅니다 {추론}."
+    ]
+   },
+   "how_far": "'실적(track record)'이라 했으니 전후 숫자가 필요합니다 — 예: 당번 한 주 호출 수, 배포 대기 시간이 얼마에서 얼마로 줄었나 {추론}.",
+   "refs": [
+    1,
+    2,
+    18,
+    19
+   ],
+   "study": [
+    "sre-book",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Prefer automation over manual processes, fostering a culture of building software solutions to eliminate toil",
+   "short": "손으로 하는 일보다 자동화를 고르고, 반복 수작업(toil)을 소프트웨어로 없애는 문화를 만든다.",
+   "why": "SRE 책은 toil 을 '서비스 운영에 딸린 손으로·반복적으로·자동화할 수 있고·당장만 쓸모 있고·서비스가 커지면 같이 커지는 일'로 정의하고, 운영 일을 SRE 시간의 50% 아래로 두라고 합니다.[15] 수천 테넌트 공용 저장층에서 수작업은 테넌트 수만큼 늘어납니다 {추론}.[2]",
+   "actually": {
+    "items": [
+     "**장부부터** — 누가 어떤 수작업에 몇 시간을 쓰는지 몇 주 기록합니다 {추론}.",
+     "**큰 것부터 자동화** — 디스크 교체·용량 증설·테넌트 이동 승인 같은 반복 일을 오퍼레이터나 파이프라인으로 옮깁니다.[21]",
+     "**자동화의 위험** — 자동화가 잘못되면 한꺼번에 많이 망가지므로, 셀 하나씩·작은 범위부터 돌립니다 {추론}.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "팀 수작업 장부(직접 돌린 출력)",
+     "body": "7명 × 주 40시간 팀의 가상 장부입니다. 출력: `toil 130h / 280h = 46% (goal < 50%)` / `automate first: manual deploy checks 34h/week` / `automate first: tenant move approval 30h/week`. 50% 문턱은 SRE 책의 목표이고, 항목과 시간은 지어낸 예입니다.[15]",
+     "lang": "python",
+     "code": "# 수작업(toil) 장부 — 팀 7명, 주 40시간\ntoil = {\"manual capacity add\": 22, \"disk swap tickets\": 18, \"tenant move approval\": 30,\n        \"alerts with no action\": 26, \"manual deploy checks\": 34}\nteam_hours = 7 * 40\ntotal = sum(toil.values())\nprint(f\"toil {total}h / {team_hours}h = {total/team_hours:.0%} (goal < 50%)\")\nfor k, v in sorted(toil.items(), key=lambda x: -x[1])[:2]:\n    print(f\"automate first: {k} {v}h/week\")"
+    }
+   ],
+   "how_far": "매니저의 몫은 자동화할 시간을 로드맵에 '보장'해 주는 것입니다 — 수작업 비율을 재고, 넘으면 새 일을 멈추는 규칙을 두는 수준 {추론}.[15]",
+   "refs": [
+    2,
+    15,
+    21
+   ],
+   "study": [
+    "sre-book",
+    "k8s-docs-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have deep technical familiarity with Kubernetes ecosystems, containerization technologies, and modern IaC tooling (e.g., Terraform, Crossplane, or Operators) so you can effectively guide the team's technical decisions",
+   "short": "쿠버네티스·컨테이너와 Terraform·Crossplane·Operator 같은 코드형 인프라를 깊이 알아 팀의 기술 결정을 이끌 수 있다.",
+   "why": "공고가 이유를 같이 적었습니다 — '팀의 기술 결정을 이끌 수 있게'.[1] 저장 서비스가 쿠버네티스 위에서 돌고 인프라를 코드로 관리한다는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**IaC(Infrastructure as Code)** — 서버·네트워크·클라우드 자원을 손으로 만들지 않고 코드로 적어 리뷰·되돌리기를 합니다. Terraform 은 그 대표 도구입니다.[23]",
+     "**Crossplane** — 쿠버네티스를 '관제 평면'으로 써서 클라우드 자원까지 쿠버네티스 방식으로 다루는 틀(CNCF 졸업 프로젝트)입니다.[22]",
+     "**Operator** — '원하는 상태'를 적으면 컨트롤러가 지금 상태를 계속 맞추는 패턴. 상태 있는 저장 서비스의 설치·교체·업그레이드를 자동화하는 흔한 방법입니다.[21]",
+     "**상태 있는 서비스** — 저장 서버처럼 고정 이름·자기 디스크가 필요한 것은 StatefulSet 으로 돌립니다.[24]"
+    ]
+   },
+   "level": {
+    "basic": "파드·디플로이먼트·서비스, Terraform plan/apply 와 상태 파일의 뜻",
+    "work": "StatefulSet·PV, 오퍼레이터의 조정 루프, Terraform 모듈·Crossplane 합성으로 팀 공용 틀 만들기",
+    "team": "수천 테넌트 저장 서비스를 셀 단위로 배포·교체하는 오퍼레이터와 IaC 의 맞바꿈을 판단하는 수준"
+   },
+   "how_far": "매니저가 직접 오퍼레이터를 다 짜지는 않지만 'Terraform 으로 할까, Crossplane 으로 할까, 오퍼레이터를 짤까'의 맞바꿈(상태 관리 위치·되돌리기·드리프트)을 팀과 따져 결정할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "k8s-docs-ko",
+    "wiki-k8s",
+    "crossplane-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have operated or supported stateful storage or database systems at scale and are comfortable with durability, consistency and recovery trade-offs",
+   "short": "큰 규모의 상태 있는 저장소·DB 를 운영해 봤고, 내구성·일관성·복구의 맞바꿈을 다룰 줄 안다.",
+   "why": "공고 첫 문단이 '저장층의 신뢰성·내구성·운영 안전'을 이 자리의 책임으로 적었습니다.[1] 저장층은 세 영역에 걸친 로그 복제본 과반이 받아야 쓰기를 확인하고, 객체 저장소를 내구성의 바닥으로 씁니다.[2][4]",
+   "actually": {
+    "items": [
+     "**내구성(durability)** — 확인한 쓰기를 잃지 않는 것. 몇 벌을 어느 영역에 두나가 핵심입니다.[2]",
+     "**일관성(consistency)** — 쓰기 확인 수준(write concern)을 높이면 덜 잃는 대신 느려집니다. Atlas Infinite 에서 w:majority 는 저장층 과반을 뜻합니다.[4][30]",
+     "**복구(recovery)** — 고장 난 저장 서버를 다시 채우는 동안 부하·위험이 커집니다. 회사 저장층은 여러 곳에서 여러 곳으로 나눠 복구합니다.[2]",
+     "**데이터 무결성** — 백업이 있어도 '되살릴 수 있나'를 주기적으로 시험해야 합니다. 조용한 손상은 늦게 발견될수록 복구가 어렵습니다.[29]"
+    ]
+   },
+   "how_far": "'편하다(comfortable)'의 기준은 장애 때 '지금 쓰기를 멈추고 데이터를 지킬까, 계속 받을까'를 근거로 결정해 본 경험입니다 {추론}. Aurora 처럼 로그를 저장층에 보내는 구조를 그림으로 설명할 수 있으면 좋습니다.[25]",
+   "refs": [
+    1,
+    2,
+    4,
+    25,
+    29,
+    30
+   ],
+   "study": [
+    "ddia-ko",
+    "aurora-paper",
+    "infinite-blog"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excel at translating complex business and engineering requirements into actionable, phased technical roadmaps",
+   "short": "복잡한 사업·기술 요구를 실행할 수 있는 단계별 기술 로드맵으로 바꾸는 데 뛰어나다.",
+   "why": "미리보기 → 가용성 약정 → 다른 클라우드·더 많은 고객처럼 사업 단계가 이어지고, 그때마다 운영 수준이 따라가야 합니다 {추론}.[3][5][8]",
+   "actually": {
+    "items": [
+     "**요구를 숫자로** — '99.995% 약정'을 영역 장애 때 몇 분 안에 회복·몇 벌 복제·당번 인원 같은 일감으로 바꿉니다 {추론}.[8]",
+     "**단계(phase)** — 각 단계가 끝났다고 볼 기준(SLO 달성·수작업 비율·시험 통과)을 미리 적습니다 {추론}.",
+     "**설계 문서** — 단계마다 목표·비목표·대안을 적어 리뷰를 받습니다.[27]"
+    ]
+   },
+   "how_far": "면접에서 '모호한 요청 → 3단계 로드맵 → 무엇을 뺐나'를 실제 사례로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    8,
+    27
+   ],
+   "study": [
+    "design-docs",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a high level of empathy, responsibility, ownership, and accountability",
+   "short": "공감·책임감·주인 의식·결과에 대한 책임이 높다.",
+   "why": "공용 저장층의 장애는 곧 수많은 고객의 장애라 '내 일 아님'이 통하지 않습니다 {추론}.[2] SRE 문화의 사후 검토는 사람을 탓하지 않고 구조를 고치는 쪽입니다 — 공감과 책임을 같이 요구하는 이유입니다.[19]",
+   "actually": {
+    "items": [
+     "**공감** — 새벽 호출을 받은 팀원·장애를 겪은 사내 고객의 입장을 먼저 듣습니다 {추론}.",
+     "**책임** — 팀이 낸 장애의 사후 검토와 후속 조치를 매니저가 끝까지 챙깁니다.[19]"
+    ]
+   },
+   "how_far": "면접에서 실수를 숨기지 않고 '내 판단이 틀렸던 일과 그 뒤 바꾼 것'을 말하는 것이 이 줄의 확인 방법입니다 {추론}.",
+   "refs": [
+    2,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent verbal and written technical communication skills",
+   "short": "말과 글로 기술 내용을 잘 전하는 능력.",
+   "why": "대표 창구·로드맵·설계 리뷰·사후 검토 모두 글과 말입니다.[1] 시간대가 다른 팀과 일할 가능성이 있어 글이 더 중요합니다 {추론}.[32]",
+   "actually": {
+    "items": [
+     "**장애 중 소통** — 짧게: 지금 아는 것·영향·다음 보고 시각 {추론}.",
+     "**사후 검토·설계 문서** — 읽는 사람이 회의 없이 결정할 수 있게 씁니다.[19][27]"
+    ]
+   },
+   "how_far": "영어 면접이 전제입니다. 기술 결정 하나를 비전문가 리더에게 5분 안에 설명할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    19,
+    27,
+    32
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong candidates may also have experience with",
+   "short": "여기부터 있으면 좋은 것 — 큰 저장 구조 전환·멀티 클라우드·안전한 멀티테넌트 실행 환경.",
+   "why": "공고가 '이런 경험도 있으면 강한 후보'라며 세 줄을 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Leading major architectural shifts, such as moving from legacy storage stacks to new multi-tenant storage architectures,\nincluding planning and executing large-scale data and workload migrations with tight availability and durability requirements",
+   "short": "옛 저장 구조에서 새 멀티테넌트 저장 구조로 옮기는 큰 전환 — 가용성·내구성을 지키며 데이터·부하를 대규모로 옮겨 본 경험.",
+   "why": "공고 첫 문단이 SLS 가 'MongoDB 클라우드 저장층을 다시 설계'하고 있고 새 서비스가 '지금의 Atlas 저장 구조를 보강한다'고 적었습니다.[1] 지금 Atlas Infinite 는 기존 Atlas 와 나란한 새 배포 선택지로 나왔고, 옮기는 길은 공개되지 않았습니다 {추론}.[2][5]",
+   "actually": {
+    "items": [
+     "**물결(wave) 이동** — 소수 테넌트로 먼저 옮기고, 검사(데이터 대조·지연·되돌리기 길)를 통과하면 범위를 넓힙니다 {추론}.",
+     "**되돌리기 길** — 옮기는 동안 옛 저장 구조로 돌아갈 수 있어야 '가용성 빠듯함'을 지킵니다 {추론}.",
+     "**데이터 대조** — 옮긴 뒤 체크섬 같은 방법으로 원본과 같은지 확인합니다. 조용한 손상은 나중에 알수록 비쌉니다.[29]",
+     "**공개된 원형** — 로그만 저장층에 보내고 저장층이 페이지를 만드는 구조는 Aurora 논문이 먼저 공개했습니다.[25]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "테넌트를 물결로 옮기기(직접 돌린 출력)",
+     "body": "가상 1,000 테넌트를 1% → 5% → 20% → 나머지로 옮기고, 물결마다 관문을 둡니다. 출력: `wave 1:   10 tenants (total   10) -> gate: checksum match, p99 ok, rollback ready` … `wave 4:  740 tenants (total 1000) -> ...`. 비율과 관문은 원리를 보인 예이고 MongoDB 의 실제 이동 계획은 공개되지 않았습니다 {추론}.",
+     "lang": "python",
+     "code": "# 옛 저장층 -> 새 저장층 옮기기 물결(wave)\ntenants = 1000\nmoved = 0\nfor i, w in enumerate([0.01, 0.05, 0.20, 0.74], 1):\n    n = round(tenants * w)\n    moved += n\n    print(f\"wave {i}: {n:4d} tenants (total {moved:4d}) -> gate: checksum match, p99 ok, rollback ready\")"
+    }
+   ],
+   "how_far": "우대 줄이지만 이 팀의 앞날과 가장 가깝습니다 {추론}. 큰 이전을 이끈 적이 없다면, 작은 이전이라도 '단계·관문·되돌리기·결과 숫자'로 말할 수 있게 정리해 두는 것이 좋습니다.",
+   "refs": [
+    1,
+    2,
+    5,
+    25,
+    29
+   ],
+   "study": [
+    "aurora-paper",
+    "ddia-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Managing and scaling infrastructure across multi-cloud environments (AWS, GCP, or Azure)",
+   "short": "AWS·GCP·Azure 여러 클라우드에 걸친 인프라를 관리하고 키워 본 경험.",
+   "why": "Atlas 는 세 클라우드를 다 지원하지만 Atlas Infinite 미리보기는 AWS 만 됩니다.[3][5] 회사 글은 바닥 저장소로 S3·Google Cloud Storage·Azure Blob 을 함께 들어, 다른 클라우드로 넓힐 일이 남았다고 읽힙니다 {추론}.[2]",
+   "actually": {
+    "items": [
+     "**같은 코드 다른 바닥** — IaC 모듈을 클라우드마다 나눠 쓰고, 차이(영역 구성·객체 저장소 요청 한도·요금)는 문서로 남깁니다 {추론}.[23]",
+     "**용량 계획이 클라우드마다** — 기계 종류·예약 방식이 달라 같은 계획을 그대로 못 씁니다 {추론}."
+    ]
+   },
+   "how_far": "둘 이상의 클라우드에서 같은 서비스를 운영해 본 경험이면 충분합니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    5,
+    23
+   ],
+   "study": [
+    "infinite-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Designing secure, multi-tenant runtime environments at scale",
+   "short": "여러 고객이 같이 쓰는 실행 환경을 안전하게 설계해 본 경험 — 서로 못 보고 서로 못 해치게.",
+   "why": "저장층은 여러 고객의 데이터를 같은 서비스에서 다룹니다.[2] 문서는 클러스터마다 고유 키로 암호화한다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**격리** — 한 테넌트가 다른 테넌트의 데이터·자원에 닿지 못하게 이름 공간·권한·네트워크를 나눕니다 {추론}.",
+     "**폭주 가두기** — 셀·셔플 샤딩으로 한 고객의 문제가 퍼지는 범위를 줄입니다.[2][26]",
+     "**암호화** — 테넌트(클러스터)마다 다른 키 {추론}.[4]"
+    ]
+   },
+   "how_far": "보안 전문가 수준이 아니라 '공용 환경에서 무엇이 새어 나갈 수 있나'를 목록으로 만들고 막아 본 경험이 기준입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    26
+   ],
+   "study": [
+    "builders-library",
+    "k8s-docs-ko"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "infinite-blog",
+   "title": "The Ground Beneath the Database (Atlas Infinite 저장층 1부)",
+   "by": "Abhishek Chauhan · MongoDB 엔지니어링 블로그 · 2026",
+   "kind": "doc",
+   "url": "https://www.mongodb.com/company/blog/engineering/ground-beneath-database",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 팀이 지킬 저장층의 부품·셀·열 관리·복구를 회사가 직접 설명한 글 — 신뢰성 로드맵을 그리기 전에 먼저 읽는다."
+  },
+  {
+   "id": "infinite-docs",
+   "title": "MongoDB Atlas Infinite 문서 (Overview · Architecture)",
+   "by": "MongoDB",
+   "kind": "doc",
+   "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-architecture/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "고객이 받는 약속(과반 확인·키 암호화·미리보기 한도·지원 클라우드) — SLO 를 정할 때 바깥 약속부터 안다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (Google SRE Book)",
+   "by": "Google · O'Reilly · 웹 무료 공개",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "수작업 없애기·모니터링·당번·사후 검토·데이터 무결성 장 — 자동화·운영 효율·내구성 줄에 바로 쓰인다."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook (Implementing SLOs · Alerting on SLOs)",
+   "by": "Google · O'Reilly · 웹 공개",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO·오류 예산 정책·소진 속도 알림을 실제로 정하는 절차 — 공고 첫 문단의 'SLO 를 정한다'의 교과서."
+  },
+  {
+   "id": "k8s-docs-ko",
+   "title": "쿠버네티스 문서 (한국어)",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "StatefulSet·오퍼레이터 패턴 — 쿠버네티스 생태계 요건의 기본."
+  },
+  {
+   "id": "wiki-k8s",
+   "title": "쿠버네티스 입문 (우리 사이트의 책)",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "kubectl 이 돌려준 것을 읽는 연습 — 팀 PR 과 장애를 리뷰하려면 먼저 손에 익어야 한다."
+  },
+  {
+   "id": "crossplane-docs",
+   "title": "Crossplane 문서",
+   "by": "Crossplane 프로젝트(CNCF)",
+   "kind": "doc",
+   "url": "https://docs.crossplane.io/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "쿠버네티스를 관제 평면으로 써서 클라우드 자원을 다루는 법 — 공고가 IaC 예로 든 도구."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform 문서 · What is Terraform?",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "인프라를 코드로 적고 plan/apply 로 바꾸는 기본 — IaC 요건과 멀티 클라우드 우대 줄."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 정재부·김영준·이도경 옮김 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "level": "실무",
+   "why": "복제·일관성·부분 고장 — 내구성·일관성·복구의 맞바꿈 줄을 한국어로 한 권에."
+  },
+  {
+   "id": "aurora-paper",
+   "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases",
+   "by": "Verbitski 외 · SIGMOD 2017",
+   "kind": "doc",
+   "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "계산과 저장을 떼고 로그를 저장층에 보내는 구조의 공개된 원형 — 저장 구조 전환 우대 줄의 바탕."
+  },
+  {
+   "id": "builders-library",
+   "title": "Amazon Builders' Library (셔플 샤딩 등)",
+   "by": "Amazon",
+   "kind": "doc",
+   "url": "https://aws.amazon.com/builders-library/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공용 서비스에서 한 고객의 문제를 가두는 실무 글 — 멀티테넌트 저장·실행 환경 줄."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · 2020",
+   "kind": "doc",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "설계 리뷰를 이끌고 로드맵을 단계로 쪼개는 데 쓰는 문서 틀(목표·비목표·대안)."
+  },
+  {
+   "id": "managers-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 권원상·한민주 옮김 · 한빛미디어",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "level": "입문",
+   "why": "원서 The Manager's Path. 1:1·성과 대화·팀 꾸리기 — 팀 리드·관리 경험 줄의 기본기."
+  },
+  {
+   "id": "elegant-puzzle",
+   "title": "An Elegant Puzzle: Systems of Engineering Management",
+   "by": "Will Larson · Stripe Press · 2019",
+   "kind": "book",
+   "url": "https://lethain.com/elegant-puzzle/",
+   "lang": "en",
+   "level": "실무",
+   "why": "팀 크기·계획·절차 개선을 시스템으로 다루는 법 — 로드맵·대표 창구·효율 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "저장층 구조와 약속 읽기",
+   "time": "1주",
+   "goal": "Atlas Infinite 저장층의 부품과 고장 대응, 고객 약속을 그림 한 장으로 설명한다",
+   "task": "회사 글·문서를 읽고 계산 노드 → 로그 서비스 → 페이지 서버 → 객체 저장소 흐름을 그린 뒤, 영역 하나·서버 하나·셀 하나가 꺼질 때 고객에게 무엇이 보이는지 표로 적는다",
+   "resources": [
+    "infinite-blog",
+    "infinite-docs",
+    "aurora-paper"
+   ]
+  },
+  {
+   "title": "SLO 와 오류 예산 정책 쓰기",
+   "time": "2주",
+   "goal": "가상 저장 서비스의 SLO·소진 속도 알림·예산 정책을 문서로 만든다",
+   "task": "가상 키-값 저장 서비스에 읽기 지연·쓰기 성공률 SLO 두 개를 정하고, 1시간/6시간 소진 속도 알림 규칙과 '예산이 바닥나면 배포를 멈춘다' 정책 한 쪽을 쓴다",
+   "resources": [
+    "sre-workbook",
+    "sre-book"
+   ]
+  },
+  {
+   "title": "쿠버네티스·IaC 로 상태 있는 서비스 돌리기",
+   "time": "3~4주",
+   "goal": "StatefulSet 저장 서비스를 Terraform 또는 Crossplane 과 함께 코드로 세우고 바꾼다",
+   "task": "kind 클러스터에 StatefulSet 3개짜리 저장 서비스를 올리고, 바깥 자원(버킷 하나)을 Terraform 과 Crossplane 으로 각각 만들어 본 뒤 두 방식의 맞바꿈(상태 위치·되돌리기·드리프트)을 한 쪽으로 정리한다",
+   "resources": [
+    "k8s-docs-ko",
+    "wiki-k8s",
+    "terraform-docs",
+    "crossplane-docs"
+   ]
+  },
+  {
+   "title": "수작업 없애기와 이전 계획",
+   "time": "2~3주",
+   "goal": "수작업 장부로 자동화 순서를 정하고, 테넌트 이전을 물결·관문·되돌리기로 설계한다",
+   "task": "가상 팀의 한 달 수작업 장부를 만들어 50% 넘는 항목을 골라 자동화 계획을 쓰고, 가상 테넌트 1,000개를 옛 저장소에서 새 저장소로 옮기는 4단계 이전 계획(관문·데이터 대조·되돌리기)을 설계 문서로 쓴다",
+   "resources": [
+    "sre-book",
+    "design-docs",
+    "ddia-ko",
+    "builders-library"
+   ]
+  },
+  {
+   "title": "팀을 세우는 매니저 연습",
+   "time": "꾸준히",
+   "goal": "6~8명 SRE 팀의 첫 6개월 계획(채용·당번·1:1·로드맵)을 설명한다",
+   "task": "가상 팀의 채용 기준표·당번 순번표·첫 분기 로드맵(급한 일 대 먼 목표 비율 포함)을 만들고, 면접용으로 '내가 이끈 장애 하나·내가 고친 절차 하나'를 숫자와 함께 정리한다",
+   "resources": [
+    "managers-path-ko",
+    "elegant-puzzle"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 **없고**(급여 칸은 비어 있다) 아일랜드 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2026 회계연도 29만 954달러, 주식 포함)** 뿐이고, 비교로 아일랜드 정보통신업 평균 주급(통계청)을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장 DEF 14A) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·주식 부여 가치를 합친 총액이라 기본급과 같은 기준이 아니다 [11]"
+   },
+   {
+    "label": "아일랜드 정보통신업 평균 주급(비교)",
+    "value": "€1,730.61 / 주",
+    "basis": "아일랜드 통계청(CSO) · 2026년 2분기 잠정",
+    "peer": true,
+    "note": "정보통신업(NACE J-K) 전체 평균. 1분기 확정치는 €1,846.81, 전체 산업 평균은 €1,046.88 [12]. 회사·직급 구분이 없는 업종 평균이다"
+   }
+  ],
+  "how": "공고 본문에 금액이 없고, 채용 시스템의 급여 범위 칸도 0으로 비어 있다 [1] — **아일랜드 숫자 없음**. 업종 평균 주급에 52를 곱하면 연 약 9만 유로지만 직급 구분이 없는 업종 평균이라 10년 차 이상 매니저의 연봉으로 읽으면 안 된다 {추론}. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "민간 건강보험·치과·안과"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험, 소득 보장(income protection)"
+   },
+   {
+    "name": "휴가",
+    "detail": "연차 27일(더블린 글), 전 세계 공통 유연 휴가 제도도 있다"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 뒤 4주 전액 유급 유연 근무(지역·근속에 따라 자격 다름)"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "Headspace 무료(가족 포함), 직원 지원 프로그램 무료 상담 3회, 웰니스 프로그램 Bloom"
+   },
+   {
+    "name": "운동",
+    "detail": "Gympass 할인"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 이 자리는 코크 거주자 기준"
+   }
+  ],
+  "note": "의료·보험·연차 27일·ESPP·Gympass·Bloom 은 MongoDB 공식 블로그의 더블린 사무실 소개(2026-02-27)다 [13] — 코크 사무실에 똑같이 적용되는지는 따로 확인하지 못했다. 육아 휴직·Carrot·상담 3회·Headspace·유연 휴가는 전 세계 복지 소개 글(2023-02 글, 2025-10 갱신) [14], 근무 방식은 이 공고다 [1]. 공고 자체는 난임 지원·육아 휴직만 짧게 언급한다 [1]."
+ },
+ "location": {
+  "name": "MongoDB 코크 사무실",
+  "address": "1st floor, Two Penrose Dock, Penrose Quay, Cork, Y23 YY09, Ireland",
+  "postal": "Y23 YY09",
+  "map_url": "https://map.naver.com/p/search/Two%20Penrose%20Dock%20Penrose%20Quay%20Cork",
+  "near": "코크 시내 리 강(River Lee) 북쪽 펜로즈 부두 {추론}",
+  "note": "공고 근무지는 코크이고 코크에 사는 지원자와 하이브리드로 일하고 싶다고 적었다 [1]. 주소는 MongoDB 사무실 목록 페이지다 [9]. 코크 사무실은 2026-04 아일랜드 확장 발표 때 새로 연다고 밝힌 곳이다 [10]."
+ },
+ "fit": {
+  "good": [
+   "큰 저장소·DB 를 직접 운영하며 당번을 서 본 뒤 SRE·인프라 팀을 2년 넘게 맡아 온 매니저",
+   "쿠버네티스·Terraform/오퍼레이터로 상태 있는 서비스를 굴려 본 사람",
+   "팀을 처음부터 세우고 SLO·당번·로드맵을 정하는 일을 좋아하는 사람"
+  ],
+  "hard": [
+   "아일랜드 코크 거주 전제 하이브리드 — 한국에서 바로 지원하기는 어렵다[1]",
+   "10년 이상 + 관리 2년 이상 — 경력 문턱이 높다[1]",
+   "새 팀이라 정해진 절차가 적고, 채용과 운영 체계를 동시에 세워야 한다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 공용 저장 서비스에 SLO 를 처음 정한다면 무엇을 재고 몇으로 정하겠나? 예산이 바닥나면 무엇이 멈추나?",
+   "a": "로드맵 줄과 공고 첫 문단 'SLO 를 정한다' [1][16][17]"
+  },
+  {
+   "q": "팀 시간의 절반 이상이 수작업이다. 첫 분기에 무엇을 하겠나?",
+   "a": "자동화·toil 줄 — SRE 책의 50% 목표 [15]"
+  },
+  {
+   "q": "Terraform, Crossplane, 직접 짠 오퍼레이터 중 무엇으로 저장 서버 교체를 자동화하겠나? 맞바꿈은?",
+   "a": "쿠버네티스·IaC 요건 [1][21][22][23]"
+  },
+  {
+   "q": "옛 저장 구조에서 새 구조로 수천 테넌트를 옮기는 계획을 짜 달라 — 단계·관문·되돌리기.",
+   "a": "저장 구조 전환 우대 줄 [1][25][29]"
+  },
+  {
+   "q": "성과가 기대에 못 미치는 팀원과 나눈 대화, 그리고 그 뒤 어떻게 됐는지 말해 달라.",
+   "a": "팀 리드·관리 경험 줄 [1][34]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB Careers · Manager, Site Reliability Engineering - Storage Layer Service",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7957589",
+   "kind": "posting",
+   "date": "2026-12-08",
+   "note": "Greenhouse 공고(처음 게시 2026-05-26, 갱신 2026-12-08) · 코크 하이브리드. 팀 소개 2문단·업무 4줄·자격 9줄·우대 3줄. 급여 범위 칸 비어 있음"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 엔지니어링 블로그 · The Ground Beneath the Database",
+   "url": "https://www.mongodb.com/company/blog/engineering/ground-beneath-database",
+   "kind": "company",
+   "date": "2026-10-08",
+   "note": "Abhishek Chauhan(Distinguished Engineer). Rust 저장층·로그/페이지/객체 색인 서비스·셀·열 관리 스케줄러·세 영역 과반·11나인·여러 곳에서 여러 곳으로 복구. SLO·쿠버네티스·이전 경로는 언급 없음"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 보도자료 · MongoDB 9.0 과 Atlas Infinite 출시",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-mongodb-9-0-the-best-version-ever-built-and-atlas-infinite-for-ai-scale-demand",
+   "kind": "company",
+   "date": "2026-09-29"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 문서 · Atlas Infinite: Architecture",
+   "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-architecture/",
+   "kind": "company",
+   "note": "w:majority 는 저장층 과반, 클러스터마다 고유 키 암호화 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 문서 · Atlas Infinite: Overview",
+   "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-landing/",
+   "kind": "company",
+   "note": "공개 미리보기 한도 — AWS 만"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 엔지니어링 블로그 · Carrying Complexity, Delivering Agility",
+   "url": "https://www.mongodb.com/company/blog/engineering/carrying-complexity-delivering-agility",
+   "kind": "company",
+   "date": "2025-09-25",
+   "note": "TLA+ 명세·결정적 시뮬레이션·주간 사건 검토"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 채용 · Senior Software Engineer, Storage Layer Services",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7947560",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 SLS 조직의 엔지니어 공고(뉴욕) — 관제 평면 서비스, 데이터베이스·클라우드·인프라 팀과 장애 조사"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 블로그 · MongoDB Atlas Infinite Is Now Backed by a 99.995% Uptime SLA",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/atlas-infinite-now-backed-by-99-point-995-percent-uptime-sla",
+   "kind": "company",
+   "date": "2026-12-08",
+   "note": "제목·날짜 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "코크 1st floor, Two Penrose Dock, Penrose Quay, Cork, Y23 YY09"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 보도자료 · €74M Ireland Expansion, 200 Jobs, and New Cork Office",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-74m-ireland-expansion-200-jobs-and-new-cork-office",
+   "kind": "company",
+   "date": "2026-04-23",
+   "note": "7,400만 유로 투자, 약 200자리, 2027년까지 500명 이상(더블린 국제 본사 + 코크) — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954"
+  },
+  {
+   "n": 12,
+   "title": "CSO · Earnings and Labour Costs Q1 2026 (Final) Q2 2026 (Preliminary Estimates)",
+   "url": "https://www.cso.ie/en/releasesandpublications/ep/p-elcq/earningsandlabourcostsq12026finalq22026preliminaryestimates/",
+   "kind": "reference",
+   "date": "2026-08-25",
+   "note": "정보통신업(J-K) 주급 2분기 잠정 €1,730.61, 1분기 확정 €1,846.81, 전체 €1,046.88"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth",
+   "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth",
+   "kind": "company",
+   "date": "2026-02-27",
+   "note": "아일랜드 복지(민간 의료·생명보험·소득 보장·ESPP·연차 27일·Gympass·Bloom)"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신 — 육아 휴직 20주+4주, Carrot 90%·미국 밖 2만 달러 상당, Headspace, 상담 3회"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "toil 의 정의(손으로·반복·자동화 가능·전술적·오래 남는 가치 없음·서비스와 함께 커짐), 운영 일 50% 아래 목표"
+  },
+  {
+   "n": 16,
+   "title": "Google SRE Workbook · Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference",
+   "note": "SLO·오류 예산(100% − SLO)·이해관계자가 승인한 오류 예산 정책"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "소진 속도(burn rate) 알림 — 1시간에 예산 2% = 14.4배"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 사람을 부르는 알림은 행동이 필요할 때만"
+  },
+  {
+   "n": 19,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "당번 부담·인원"
+  },
+  {
+   "n": 21,
+   "title": "Kubernetes 문서 · Operator pattern",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Crossplane 문서",
+   "url": "https://docs.crossplane.io/latest/",
+   "kind": "reference",
+   "note": "'플랫폼 엔지니어링을 위한 관제 평면 프레임워크', CNCF 졸업 프로젝트"
+  },
+  {
+   "n": 23,
+   "title": "HashiCorp · What is Terraform?",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes 문서 · StatefulSets",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases (SIGMOD 2017)",
+   "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Amazon Builders' Library · Workload isolation using shuffle-sharding",
+   "url": "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "date": "2020-07-06"
+  },
+  {
+   "n": 28,
+   "title": "MongoDB Careers · Senior Engineering Manager, Storage Execution",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8163002",
+   "kind": "posting",
+   "date": "2026-12-08",
+   "note": "같은 회사 저장 쪽 매니저 공고 — 8년+·관리 2년+, 첫 3개월에 당번·프로젝트 공동 리드"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Data Integrity: What You Read Is What You Wrote",
+   "url": "https://sre.google/sre-book/data-integrity/",
+   "kind": "reference",
+   "note": "백업보다 복구, 조용한 손상은 일찍 찾아야"
+  },
+  {
+   "n": 30,
+   "title": "MongoDB 매뉴얼 · Write Concern",
+   "url": "https://www.mongodb.com/docs/manual/reference/write-concern/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Workbook · Table of Contents",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "kind": "reference",
+   "note": "CC BY-NC-ND 4.0 로 웹 공개 — Managing Load·SLO Engineering Case Studies 장"
+  },
+  {
+   "n": 32,
+   "title": "iTWire · Aussie Engineers at the Heart of MongoDB Atlas Infinite Launch",
+   "url": "https://www.itwire.com/guest-articles/company-news/aussie-engineers-at-the-heart-of-mongodb-atlas-infinite-launch.html",
+   "kind": "news",
+   "date": "2026-10-02",
+   "note": "시드니 엔지니어 — 회사 소식 기고"
+  },
+  {
+   "n": 33,
+   "title": "Will Larson · An Elegant Puzzle: Systems of Engineering Management",
+   "url": "https://lethain.com/elegant-puzzle/",
+   "kind": "reference",
+   "date": "2019"
+  },
+  {
+   "n": 34,
+   "title": "카미유 푸르니에 · 개발 7년차, 매니저 1일차 (The Manager's Path 번역)",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "kind": "reference",
+   "note": "1:1·성과 대화·팀 관리"
+  }
+ ],
+ "caveat": "이 팀이 직접 한 발표·영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고·같은 조직 엔지니어 공고·같은 회사 저장 쪽 매니저 공고·엔지니어링 블로그 두 편·보도자료·Atlas Infinite 문서·사무실/확장 발표이고, 이 팀의 실제 SLO·용량 계획·이전 계획은 공개되지 않았습니다 — 그 부분은 Google SRE 책·워크북, 쿠버네티스·Crossplane·Terraform 문서, Aurora 논문 같은 공개 문서로 '보통 이런 것'을 보였습니다. 쿠버네티스 위에서 돈다는 것은 공고 요건에서 읽은 것입니다 {추론}. 아일랜드 연봉은 공개 숫자가 없습니다. 예시 코드의 숫자는 가상입니다. 2026-12-10 기준."
+}

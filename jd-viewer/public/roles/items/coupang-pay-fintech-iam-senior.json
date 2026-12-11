@@ -1,0 +1,1245 @@
+{
+ "id": "coupang-pay-fintech-iam-senior",
+ "company": "쿠팡페이",
+ "role": "Sr. Security Engineer (핀테크 IAM)",
+ "team": "Coupang Pay IAM(Identity & Access Management) 팀",
+ "jobs": [
+  "ats-greenhouse:coupang:8364741"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "결제 회사 직원이 **누구로 로그인하고(AD·Okta), 무엇을 열 수 있고(RBAC·IGA), 서버·DB 에는 어떤 관문으로만 들어가는지(PAM·접근제어)**를 만들고 운영합니다. 금융 규제 때문에 **망분리·망연계·VDI** 같은 국내 금융 특유의 장비도 같이 맡습니다.[1][2]",
+  "env": "쿠팡페이는 금융감독원이 직접 감독하는 전자금융업자이고[9], 2025년 쿠팡 유출 사고에서 퇴사자의 서명 키가 바뀌지 않은 것이 원인으로 지목된 뒤[6] 접근 통제 강화 시정명령이 나왔습니다.[7] 2026년 11월엔 전 금융권 보안 전수점검이 시작됐습니다.[10]",
+  "oneline": "코드보다 **계정·권한·관문·감사 증적**이 중심인 금융 보안 엔지니어. 같은 자리의 앞선 공고는 10년 이상·차부장급이었고, 이번 공고는 5년 이상입니다.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Coupang Pay IAM(Identity & Access Management) 팀은 핀테크 비즈니스 및 규제 요구사항을 충족하기 위해 IAM 운영 환경과 보안 운영 체계를 설계·구축·개선합니다.",
+   "short": "\"누가 무엇에 들어갈 수 있나\"를 정하는 시스템과, 그것이 규제대로 돌아가는지 지키는 운영 절차를 같이 만드는 팀이라서.",
+   "why": "IAM(신원·접근 관리)은 계정을 만들고, 로그인을 확인하고, 권한을 주고, 필요 없어지면 거두는 일 전체입니다.[34] 결제 회사는 여기에 **규제가 정한 최소선**이 붙습니다 — 전자금융감독규정 제13조는 사용자 계정을 개인별로 주고, 업무별로 권한을 나누고, 전출·퇴직 때 지체 없이 막으라고 적었습니다.[14]",
+   "actually": {
+    "intro": "같은 일을 하는 표준·규정으로 본 'IAM 운영 체계'의 뼈대입니다. 쿠팡페이 내부 구조는 공개되지 않았습니다.",
+    "items": [
+     "**계정의 일생** — 입사 → 부서 이동 → 퇴사에 맞춰 계정·권한이 따라 바뀐다(NIST AC-2).[34]",
+     "**최소 권한·직무 분리** — 일에 필요한 만큼만, 한 사람이 만들고 승인하고 배포까지 하지 못하게(AC-5·AC-6).[34]",
+     "**정기 검토** — 권한 부여·변경·삭제 이력을 남기고 주기적으로 맞는지 본다(ISMS-P 2.5.6).[22]",
+     "**증적** — 권한 내역은 최소 3년, 개인정보 시스템 접속기록은 1~2년 보관.[17][18]"
+    ]
+   },
+   "how_far": "정책 문장은 보안 정책·준법 조직이 정하고, 이 자리는 그것을 **시스템 설정과 자동 절차로 바꾸고 매일 돌게** 하는 쪽입니다 {추론}.",
+   "refs": [
+    14,
+    17,
+    18,
+    22,
+    34
+   ],
+   "study": [
+    "wilson-iam",
+    "nist-800-53",
+    "kisa-ismsp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "빠르게 변화하는 비즈니스 환경과 강력한 금융 규제 체계 속에서 사용자 및 시스템의 안전한 접근 관리를 지원하며, IAM 솔루션의 운영, 모니터링, 장애 대응 및 지속적인 개선을 수행합니다.",
+   "short": "Okta·AD 가 멈추면 전 직원이 로그인을 못 하니, 이 솔루션들을 24시간 살아 있게 지키고 고치는 일.",
+   "why": "IAM 은 모든 업무 시스템의 앞문이라 장애가 곧 전사 장애입니다 {추론}. 예를 들어 Okta 가 AD 비밀번호를 확인할 때는 사내에 둔 **AD 에이전트**가 도메인 컨트롤러에 대신 물어봅니다 — 에이전트가 죽으면 로그인이 실패합니다.[28][29] '사용자 및 **시스템**'이라 적은 것은 사람 계정뿐 아니라 배치·서비스 계정도 대상이라는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**이중화** — Okta AD 에이전트를 여러 대 두면 Okta 가 아무 에이전트에나 일을 나눠 준다. 에이전트는 도메인 컨트롤러가 아닌 서버에 둔다.[29]",
+     "**모니터링** — 로그인 실패 급증·에이전트 연결 끊김·동기화 지연을 경보로 건다 {추론}.",
+     "**장애 대응** — Okta 가 안 될 때 쓰는 비상 계정(break-glass)과 절차를 미리 정한다.[38]",
+     "**개선** — 손으로 하던 계정 생성·회수를 자동 연동(SCIM)으로 바꾼다.[30][31]"
+    ]
+   },
+   "refs": [
+    28,
+    29,
+    30,
+    31,
+    38
+   ],
+   "study": [
+    "okta-help",
+    "aws-sra"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "또한 사내 보안 정책과 표준, 금융 규제 요건 및 업계 모범 사례를 기반으로 적절한 보안 통제 체계를 적용하여 Coupang Pay의 비즈니스 성장을 안전하고 안정적으로 지원합니다.",
+   "short": "규정 문장(\"퇴사 즉시 회수\", \"분기마다 비밀번호 변경\")을 시스템 설정과 점검 항목으로 바꾸는 일.",
+   "why": "같은 접근 통제에 규칙이 여러 겹 겹칩니다 — 전자금융감독규정(국내 금융)[14], ISMS-P(국내 인증)[21], PCI DSS(카드 정보)[24], SOX(모회사가 미국 상장사라 재무 시스템 내부통제)[26]. 한 통제를 만들어 여러 규정의 증적으로 같이 쓰는 것이 일을 줄이는 길입니다 {추론}.",
+   "actually": {
+    "intro": "규정 문장 → 시스템 통제로 옮긴 예입니다.",
+    "items": [
+     "\"접속 오류가 정한 횟수 넘으면 사용 제한(5회 이내)\" → AD·Okta 잠금 정책.[14]",
+     "\"전출·퇴직 때 지체 없이 계정 삭제·중지\" → 인사 시스템 퇴사 이벤트가 Okta·AD·Saviynt 비활성화를 부른다.[14][30]",
+     "\"카드 정보 환경 접근은 모두 MFA\"(PCI DSS 8.4.2, 2025-03-31 부터 필수) → 해당 서버·콘솔 앞에 MFA.[24]",
+     "\"모든 사용자 계정·권한을 6개월마다 검토\"(PCI DSS 7.2.4) → Saviynt 검토 캠페인.[25][32]"
+    ]
+   },
+   "refs": [
+    14,
+    21,
+    24,
+    25,
+    26,
+    30,
+    32
+   ],
+   "study": [
+    "kisa-ismsp",
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "본 포지션은 논리적·물리적 망분리 환경에서 망연계 솔루션, 서버 및 데이터베이스 접근제어 시스템, VDI(Virtual Desktop Infrastructure) 환경을 구축·운영하며, 금융 규제 및 내·외부 보안 통제 기준을 충족하는 보안 운영 체계를 설계하고 관리합니다.",
+   "short": "인터넷과 끊긴 업무망 안에서 파일이 건너는 다리(망연계), 서버·DB 의 관문, 가상 PC(VDI)를 짓고 돌린다.",
+   "why": "전자금융감독규정 제15조는 내부 업무용 시스템과 전산실 시스템을 인터넷 같은 외부망과 분리하라고 합니다.[12][13] 분리하면 일이 안 되니 **건너는 길**(망연계), **원격 업무 PC**(VDI), **서버·DB 로 가는 단 하나의 문**(접근제어)이 필요해집니다. 같은 자리의 앞선 공고 첫 줄도 이 넷이었습니다.[2]",
+   "flows": [
+    {
+     "caption": "직원이 운영 DB 를 조회하기까지 — 보통 이런 경로 {추론}",
+     "steps": [
+      "로그인 · Okta/AD 로 본인 확인 + MFA",
+      "VDI · 업무망 가상 PC 에 접속(인터넷 분리)",
+      "접근제어 관문 · 허용된 서버·DB·명령만 통과",
+      "DB · 쿼리 실행",
+      "기록 · 누가 언제 무엇을 조회했나 1년 이상 보관"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**물리적 망분리** — 업무망과 인터넷을 아예 다른 선·PC 로. **논리적 망분리** — 한 PC 에서 가상화(VDI 등)로 나눈다.[16]",
+     "**망연계** — 분리된 두 망 사이로 파일을 옮길 때 승인을 받고, 악성코드 검사·유출 방지(DLP)·무해화(CDR)를 거쳐 넘긴다.[15][16]",
+     "**서버·DB 접근제어** — 프록시(게이트웨이)를 세워 모든 접속을 한 관문으로 모으고 작업을 기록한다. 관문을 우회한 직접 접속은 서버 쪽 에이전트로 막는다.[19][20]",
+     "**VDI** — 서버에 가상 PC 를 두고 화면만 보낸다. 가상 머신·네트워크·스토리지가 다 장애 지점이라 용량과 이중화를 같이 본다 {추론}.",
+     "**규제 변화** — 2024년 망분리 개선 로드맵[11], 2026년 SaaS 예외(보완 통제 조건)[13], 'Post 망분리' 방향[10] — 분리 자체보다 **대신하는 통제**를 증명하는 쪽으로 가고 있다."
+    ]
+   },
+   "how_far": "제품을 처음부터 만드는 자리가 아니라, 상용 솔루션을 **설계·설치·정책 설정·장애 대응·감사 증적**까지 책임지는 자리입니다. 우대사항에 각각 '2년 이상'이 붙은 이유입니다.[1]",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16,
+    19,
+    20
+   ],
+   "study": [
+    "fsec-cloud-guide",
+    "infosec-yang"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "또한 Active Directory(AD), Okta, Saviynt 등의 IAM 솔루션을 활용하여 Identity Lifecycle Management, Single Sign-On(SSO), Role-Based Access Control(RBAC), Multi-Factor Authentication(MFA), Privileged Access Management(PAM) 환경을 구축·운영하고, AD 기반 인증 체계 설계 및 보안 정책 수립을 통해 안전하고 효율적인 접근 관리 환경을 제공합니다.",
+   "short": "AD=사내 계정 장부, Okta=한 번 로그인으로 여러 앱(SSO·MFA), Saviynt=권한 신청·검토(IGA). 셋을 엮는다.",
+   "why": "쿠팡 본사 IAM 조직도 Okta·SGNL 로 로그인과 동적 권한을[5], Saviynt 로 권한 검토 캠페인을 돌립니다.[4] 쿠팡페이는 같은 제품군을 쓰면서 금융 규제를 더 얹는 구조입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Identity Lifecycle** — 입사 때 계정과 기본 권한, 이동 때 바꾸고, 퇴사 때 거둔다. Okta 는 앱 사이 표준 SCIM 으로 자동화한다.[30][31]",
+     "**SSO** — Okta 한 번 로그인으로 여러 앱. AD 비밀번호는 Okta AD 에이전트가 도메인 컨트롤러에 대신 확인(위임 인증)하고, AD 에서 비밀번호를 바꾸거나 막으면 Okta 에 바로 반영된다.[28]",
+     "**RBAC** — 사람에게 권한을 직접 붙이지 않고 '역할'에 붙인다(결제-개발자, 정산-DBA …). 역할이 너무 잘게 늘어나는 것(role explosion)이 흔한 실패다 {추론}.",
+     "**MFA** — 피싱에 강한 방식(FIDO2·패스키)을 권한이 큰 계정부터.[35][36]",
+     "**PAM** — 관리자·DBA 계정은 평소엔 잠가 두고, 신청·승인 뒤 정해진 시간만 쓰고, 세션을 녹화한다.[37][49]",
+     "**AD 기반 인증 체계** — 도메인·조직단위(OU)·그룹 정책(GPO)으로 업무망 PC·서버의 로그인 규칙을 건다.[33]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "인사 기록과 AD 그룹을 맞대 보기 — 접근 검토의 최소형",
+     "body": "가상 데이터입니다. 퇴사자 계정, 주인 없는 계정, 직무 분리 위반 조합을 찾습니다(직접 돌린 출력). Saviynt 같은 IGA 는 이것을 규칙·캠페인으로 매일 돌립니다.[32]",
+     "lang": "python",
+     "code": "hr = {\"kim\": \"재직\", \"lee\": \"퇴사\", \"park\": \"재직\"}          # 인사 시스템\nad = {\"kim\": [\"pay-dev\"], \"lee\": [\"pay-dba\"], \"park\": [\"pay-dev\", \"pay-deploy\"], \"svc_batch\": [\"pay-dba\"]}\nTOXIC = [{\"pay-dev\", \"pay-deploy\"}]                          # 직무 분리: 만든 사람이 직접 배포하면 안 된다\n\nfor user, groups in ad.items():\n    state = hr.get(user)\n    if state is None:\n        print(f\"{user}: 인사 기록 없음 → 주인 확인 필요(서비스 계정?)\")\n    elif state == \"퇴사\":\n        print(f\"{user}: 퇴사자 계정 살아 있음 → 즉시 비활성화 {groups}\")\n    for combo in TOXIC:\n        if combo <= set(groups):\n            print(f\"{user}: 직무 분리 위반 {sorted(combo)}\")\n\n# lee: 퇴사자 계정 살아 있음 → 즉시 비활성화 ['pay-dba']\n# park: 직무 분리 위반 ['pay-deploy', 'pay-dev']\n# svc_batch: 인사 기록 없음 → 주인 확인 필요(서비스 계정?)"
+    }
+   ],
+   "how_far": "제품마다 관리 콘솔 설정은 기본이고, **세 제품 사이를 잇는 흐름**(인사 → AD → Okta → 앱, 신청 → 승인 → 부여 → 검토 → 회수)을 그릴 수 있어야 합니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    28,
+    30,
+    31,
+    32,
+    33,
+    35,
+    36,
+    37,
+    49
+   ],
+   "study": [
+    "ad-desmond",
+    "okta-help",
+    "saviynt-scaip",
+    "scim-rfc",
+    "nist-63b"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "이를 통해 Coupang Pay의 비즈니스와 정보자산을 보호하고, 변화하는 보안 위협 및 규제 요구사항에 선제적으로 대응합니다.",
+   "short": "훔친 정상 계정으로 들어오는 공격과 계속 바뀌는 금융 보안 규정, 둘 다 먼저 막아 두는 일.",
+   "why": "2025년 쿠팡 유출은 퇴사자가 가진 서명 키가 바뀌지 않아 '정상처럼 보이는' 접근이 통과된 사건으로 발표됐고[6], 개인정보위는 접근 통제 강화를 명령했습니다.[7] 금융당국은 2026년 11월 약 580개사 보안 전수점검과 Post 망분리 방향을 냈고[10], 쿠팡페이는 별도로 금감원 검사를 받았습니다.[8][9]",
+   "actually": {
+    "items": [
+     "정상 계정 악용(MITRE T1078)은 탐지가 어렵다 — 퇴사·이동 때 권한을 늦게 거두는 것이 가장 흔한 틈이다.[34]",
+     "규정 개정 예고(IT 자산 식별·관리 의무 등)를 읽고 통제를 미리 맞춘다.[10]"
+    ]
+   },
+   "refs": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    34
+   ],
+   "study": [
+    "identity-attack-vectors"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Security Engineer 또는 IAM(Identity & Access Management) 관련 업무 경력 5년 이상을 보유하신 분",
+   "short": "혼자 솔루션 하나를 책임지고 감사까지 받아 본 경력선. 같은 자리 앞선 공고는 10년 이상이었다.",
+   "why": "리멤버에 올라온 같은 자리(쿠팡페이 보안 엔지니어 IAM)는 경력 10년 이상·차부장급이었습니다.[2] 이번 공고는 Sr. 직급에 5년 이상으로 문을 넓혔습니다.[1]",
+   "how_far": "'Security Engineer 또는 IAM' 이라 보안 운영·인프라 보안 경력도 됩니다. 다만 아래 줄들이 IAM 운영 경력을 따로 요구하니, 5년 중 상당 부분이 계정·권한 일이어야 유리합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "금융권 망분리 규제를 포함한 최신 보안 규제 및 컴플라이언스 요구사항에 대한 이해와 실무 경험을 보유하신 분",
+   "short": "\"이 서버는 인터넷에 붙어도 되나\"에 조항 번호로 답할 수 있어야 해서. 2024~2026년 규제가 계속 바뀌었다.",
+   "why": "망분리는 2013년 무렵 금융 전산센터에 의무화된 뒤[16], 2024년 개선 로드맵(생성형 AI·SaaS·연구개발 환경)[11], 2026년 SaaS 예외와 별표7 보완 통제[13], 같은 해 11월 Post 망분리·IT 자산 관리 의무 예고[10]로 계속 바뀌었습니다.",
+   "actually": {
+    "items": [
+     "제15조(해킹 등 방지대책) — 내부 업무 시스템·전산실 시스템의 외부망 분리.[12]",
+     "제13조(전산자료 보호) — 개인별 계정, 업무별 권한, 접속 오류 5회 이내 제한, 퇴직 시 지체 없이 차단, 가동기록 1년 이상.[14]",
+     "SaaS 예외 — 평가를 통과한 SaaS, 단말 보호대책, 다중 인증 같은 보완 통제를 전제로.[13]",
+     "클라우드 이용 — 금융보안원 가이드의 이용 절차와 망분리 고려사항(권고 문서).[40]"
+    ]
+   },
+   "how_far": "법률가처럼 해석할 필요는 없고, **조항 → 통제 → 증적**을 표 한 장으로 이을 수 있는 수준이 최소선입니다 {추론}.",
+   "refs": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    16,
+    40
+   ],
+   "study": [
+    "fsec-cloud-guide",
+    "kisa-ismsp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Public Cloud 환경(AWS)에서 보안 아키텍처를 설계·구축·운영한 경험이 있으신 분",
+   "short": "직원이 AWS 계정들에 Okta 로그인 한 번으로, 역할만큼만 들어가게 하는 구조를 짜야 해서.",
+   "why": "공고의 기술 칸은 AWS 하나입니다.[1] AWS 보안 참조 구조(SRA)는 여러 계정 환경에서 직원 접근을 IAM Identity Center 로 모으고, 기존 SAML 신원 공급자(Okta 등)를 붙이라고 권합니다.[38]",
+   "actually": {
+    "items": [
+     "사람은 오래 사는 액세스 키 대신 SSO 로 받은 임시 자격 증명을 쓴다.[39]",
+     "Identity Center 는 조직 관리 계정·공유 서비스 계정에서 위임 관리한다.[38]",
+     "비상 접근(break-glass) 계정은 따로 두고 절차를 정한다.[38]",
+     "쓰지 않는 권한·계정을 찾아 지운다.[39]"
+    ]
+   },
+   "refs": [
+    1,
+    38,
+    39
+   ],
+   "study": [
+    "aws-sra",
+    "aws-iam-bp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Okta 및 IGA(Identity Governance & Administration) 솔루션 구축 및 운영 경험을 보유하신 분",
+   "short": "Okta 가 '들어오는 문'이라면 IGA 는 '누가 왜 그 권한을 가졌나'를 신청·승인·검토로 관리하는 장부라서.",
+   "why": "IGA 는 권한 신청 → 승인 → 부여 → 정기 검토 → 회수를 기록으로 남기는 시스템입니다. 쿠팡 본사 IAM 공고도 Saviynt 검토 캠페인과 퇴사 즉시 회수를 요구했습니다.[4]",
+   "actually": {
+    "items": [
+     "Okta Lifecycle Management 로 앱 계정을 자동 생성·회수(SCIM).[30][31]",
+     "Saviynt 접근 검토 종류 — 관리자가 부하 권한을, 권한 주인이 그 권한 보유자를, 서비스 계정 주인이 그 계정을 검토.[32]",
+     "REST 커넥터로 사내 앱을 붙여 계정을 관리.[32]"
+    ]
+   },
+   "refs": [
+    4,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "okta-help",
+    "okta-cert",
+    "saviynt-scaip"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "PCI-DSS, SOX 등 국제 보안·컴플라이언스 규제 대응 경험과 금융감독원 검사, ISMS 인증 심사 대응 경험이 있으신 분",
+   "short": "심사원이 \"퇴사자 권한이 언제 회수됐는지 보여 달라\"고 할 때 바로 꺼낼 증적을 평소에 쌓아 두는 일.",
+   "why": "네 규제가 모두 접근 통제를 봅니다. PCI DSS 는 카드 정보 환경 접근 전부에 MFA(8.4.2)[24]와 6개월마다 계정 검토(7.2.4)[25]를, SOX 404 감사는 재무 시스템 접근 통제를[26], ISMS-P 는 2.5 인증·권한관리와 2.6 접근통제를[22][23] 봅니다. 쿠팡페이는 금감원 검사도 받았습니다.[9]",
+   "actually": {
+    "items": [
+     "SOX 감사에서 가장 많이 시험되는 통제가 사용자 접근 검토다. 감사인은 검토 범위가 빠짐없는지, '지우기로 한 권한이 실제로 지워졌는지'까지 본다.[27]",
+     "ISMS-P 2.5.6 — 계정·권한 변경 이력을 남기고 주기적으로 검토.[22]",
+     "개인정보 시스템 접속기록 — 1년 이상, 5만 명 이상이거나 고유식별·민감정보면 2년 이상.[18]"
+    ]
+   },
+   "how_far": "'대응 경험'은 심사원 질문에 맞는 증적(설정 화면·로그·검토 결과)을 내고, 지적이 나오면 고쳐 다시 증명한 경험입니다 {추론}.",
+   "refs": [
+    9,
+    18,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "pci-dss",
+    "kisa-ismsp",
+    "nist-800-53"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Active Directory(AD), Single Sign-On(SSO), IAM 환경의 운영 및 유지보수 경험 2년 이상을 보유하신 분",
+   "short": "망분리된 업무망 PC·서버 로그인은 여전히 AD 가 맡아서. AD 를 직접 만져 본 경력이 필요하다.",
+   "why": "업무 기능의 첫 갈래가 'AD 기반 인증 체계 설계'입니다.[1] 앞선 공고도 AD·SSO 운영 2년을 따로 요구했습니다.[2]",
+   "level": {
+    "basic": "도메인·OU·그룹·GPO 개념, 계정 잠금·비밀번호 정책",
+    "work": "도메인 컨트롤러 복제·DNS·Kerberos 장애 읽기, 그룹 설계, PowerShell 로 일괄 작업",
+    "team": "Okta AD 에이전트 이중화·위임 인증, 망분리 환경에서 업무망/인터넷망 AD 설계"
+   },
+   "refs": [
+    1,
+    2,
+    28,
+    33
+   ],
+   "study": [
+    "ad-desmond",
+    "okta-help"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Saviynt 등 IGA 솔루션 운영 경험을 포함하여 권한 관리 및 접근 통제 체계 운영 경력 5년 이상을 보유하신 분",
+   "short": "권한 장부를 몇 해 돌려 봐야 생기는 문제(역할 난립·검토 형식화·주인 없는 계정)를 다뤄 본 사람이라서.",
+   "why": "'Saviynt **등**'이라 다른 IGA(SailPoint 등) 경험도 됩니다. 쿠팡 본사 IAM 공고도 Saviynt 를 필수로 두지 않았습니다.[4]",
+   "actually": {
+    "items": [
+     "검토 캠페인이 '전부 승인' 누르기로 끝나지 않게 — 위험한 권한부터, 쓰지 않은 권한 표시.[27][32]",
+     "직무 분리(SoD) 규칙 — 같이 가지면 안 되는 권한 조합을 정해 신청 단계에서 막는다.[34]",
+     "주인 없는 서비스 계정을 찾아 주인을 붙인다 {추론}."
+    ]
+   },
+   "refs": [
+    4,
+    27,
+    32,
+    34
+   ],
+   "study": [
+    "saviynt-scaip",
+    "identity-attack-vectors"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "역할 기반 접근제어(RBAC), Multi-Factor Authentication(MFA), Privileged Access Management(PAM) 등 IAM 핵심 영역에 대한 이해와 운영 경험을 보유하신 분",
+   "short": "권한은 역할로(RBAC), 로그인은 두 겹으로(MFA), 관리자 권한은 잠가 두고 빌려 쓰게(PAM).",
+   "why": "PCI DSS 는 카드 정보 환경 접근 전부에 MFA 를 요구하고[24], 전자금융감독규정은 관리자 권한에 통제 장치와 이중 확인·모니터링을 요구합니다.[14]",
+   "actually": {
+    "items": [
+     "**RBAC** — 역할 = 권한 묶음. 사람은 역할만 받는다.[34]",
+     "**MFA** — 문자·OTP 보다 피싱에 강한 FIDO2 를 권장.[35][36]",
+     "**PAM** — 관리자 비밀번호를 금고에 두고 꺼낼 때마다 바꾸고 세션을 녹화한다(CyberArk 같은 제품).[37] 평소엔 자격만 두고 쓸 때 활성화하는 JIT 방식도 있다.[49]"
+    ]
+   },
+   "refs": [
+    14,
+    24,
+    34,
+    35,
+    36,
+    37,
+    49
+   ],
+   "study": [
+    "nist-63b",
+    "entra-pim",
+    "wilson-iam"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "다양한 이해관계자와 원활히 협업하고 보안 요구사항을 효과적으로 전달할 수 있는 커뮤니케이션 역량을 갖추신 분",
+   "short": "개발·인사·준법·감사인 사이에서 \"왜 이 권한을 줄 수 없는지\"를 각자 말로 설명해야 해서.",
+   "why": "계정 회수는 인사 이벤트에, 권한 검토는 각 팀장에게, 증적은 준법·감사 조직에 걸립니다 {추론}. 보안 통제가 일을 막으면 우회로가 생깁니다 {추론}.",
+   "refs": []
+  },
+  {
+   "section": "preference",
+   "quote": "Public Cloud 환경(AWS)에서 보안 아키텍처를 설계, 구축 및 운영한 경험이 있으신 분",
+   "short": "자격요건과 같은 줄이 우대에도 있다 — 그만큼 AWS 접근 구조 경험을 크게 본다는 뜻.",
+   "why": "자격요건 셋째 줄과 문장이 거의 같습니다.[1] 앞선 공고에서는 이 줄이 우대에만 있었습니다.[2] 클라우드 이용은 금융보안원 가이드의 절차와 망분리 고려사항도 같이 따라야 합니다.[40]",
+   "refs": [
+    1,
+    2,
+    40
+   ],
+   "study": [
+    "aws-sra",
+    "fsec-cloud-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "VDI(Virtual Desktop Infrastructure) 및 망연계 솔루션 구축·운영 경험 2년 이상을 보유하신 분",
+   "short": "망분리 금융사의 일상 장비라서. 일반 IT 회사 IAM 경력자에게 가장 없기 쉬운 경험이다.",
+   "why": "앞선 공고는 이 줄이 자격요건(필수)이었습니다.[2] 망연계는 승인·반출 기능과 함께 APT·DRM·DLP·CDR·백신과 연동되는 것이 보통입니다.[15]",
+   "actually": {
+    "items": [
+     "VDI — 서버당 사용자 수·로그인 몰림(출근 시간) 용량, 이미지 패치, 프린트·클립보드 통제 {추론}.",
+     "망연계 — 파일 반출 승인 결재선, 검사 실패 파일 처리, 전송 기록 보관.[15][16]"
+    ]
+   },
+   "refs": [
+    2,
+    15,
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "서버 및 데이터베이스(DB) 접근제어 시스템 구축·운영 경험 2년 이상을 보유하신 분",
+   "short": "운영 서버·DB 에 누가 어떤 명령을 쳤는지 남기는 관문이라서. 금융·개인정보 감사의 단골 질문이다.",
+   "why": "전자금융감독규정은 이용자 정보 조회 기록(사용자·일시·내용·접속 방법) 1년 이상 보관을[14], 개인정보 기준은 접속기록 1~2년 보관을[18] 요구합니다. 앞선 공고에선 필수였습니다.[2]",
+   "actually": {
+    "items": [
+     "**게이트웨이(프록시)** — 모든 접속을 한 관문으로. 가상 계정만 받은 사람이 들어온다.[19][20]",
+     "**에이전트** — DB·서버에 설치해 관문을 우회한 직접 접속까지 잡는다.[20]",
+     "**정책** — 시간대·명령(DROP·대량 SELECT) 제한, 결재 뒤 허용, 개인정보 칸 가리기 {추론}."
+    ]
+   },
+   "refs": [
+    2,
+    14,
+    18,
+    19,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "금융, 핀테크 또는 규제 산업 환경에서 보안 운영 체계 및 IAM 플랫폼 운영 경험이 있으신 분",
+   "short": "규제 산업은 '되게 하는 법'보다 '증명하는 법'이 먼저라서. 그 습관이 몸에 밴 사람을 원한다.",
+   "why": "쿠팡페이는 금감원이 직접 감독하는 전자금융업자입니다.[9] 금감원 검사·ISMS-P·PCI DSS 를 한 해에 다 받습니다.[1]",
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "뛰어난 문제 해결 능력을 보유하고 있으며, 복잡한 기술적 이슈를 비기술 이해관계자에게도 명확하고 쉽게 설명할 수 있는 분",
+   "short": "로그인 장애·감사 지적이 터지면 원인과 영향을 경영진·준법팀 말로 바꿔 보고해야 해서.",
+   "why": "2026년 금융당국 방안은 보안 사고와 내부통제에 경영진(CEO·CISO) 책임을 강조했습니다.[10] 결정권자에게 기술 위험을 설명하는 일이 늘어납니다 {추론}.",
+   "refs": [
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "다양한 조직 및 이해관계자와 효과적으로 협업할 수 있는 우수한 대인관계 및 커뮤니케이션 역량을 보유하신 분",
+   "short": "권한 회수·검토는 다른 팀의 손이 있어야 끝나는 일이라서.",
+   "why": "검토는 각 팀장이 누르고, 회수는 인사 이벤트에서 시작합니다 {추론}. 감사인은 검토 결정이 실제 회수로 이어졌는지 봅니다.[27]",
+   "refs": [
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "국문 및 영문 커뮤니케이션(구술·작문)이 원활하며 글로벌 조직과 협업한 경험이 있으신 분",
+   "short": "쿠팡 본사·해외 IAM 조직과 같은 제품(Okta·Saviynt)을 같이 쓰고, 대만 사업도 있어서.",
+   "why": "쿠팡페이는 한국과 대만에서 결제 서비스를 합니다.[3] 쿠팡 IAM 공고는 서울·마운틴뷰·벵갈루루에 흩어져 있습니다.[4][5]",
+   "refs": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "높은 수준의 오너십을 바탕으로 독립적이고 주도적으로 업무를 수행하여 성과를 창출한 경험이 있으신 분",
+   "short": "솔루션 하나를 맡으면 설계부터 장애·감사까지 혼자 끝까지 책임지는 구조라서.",
+   "why": "앞선 공고에도 '독립적·능동적 업무 성과' 문구가 있었습니다.[2] 면접에서 맡았던 시스템과 바꾼 숫자(회수 시간, 검토 완료율)를 물을 가능성이 큽니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "빠르게 변화하는 비즈니스 및 기술 환경 속에서도 우선순위를 효과적으로 관리하며 업무를 수행할 수 있는 분",
+   "short": "규정 개정·감사 일정·신규 서비스 연동이 겹치니 무엇부터 막을지 정해야 해서.",
+   "why": "2026년에만 SaaS 망분리 예외(4월 시행 보도)[13], 11월 전수점검[10]이 있었습니다. 위험이 큰 권한(관리자·카드 정보)부터 처리하는 것이 보통의 순서입니다 {추론}.",
+   "refs": [
+    10,
+    13
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "보안 자동화, 운영 효율화 또는 IAM 프로세스 개선 프로젝트를 주도한 경험이 있으신 분",
+   "short": "손으로 하는 계정 생성·회수·검토는 늦고 빠진다 — 그걸 이벤트로 자동화해 본 사람을 원한다.",
+   "why": "쿠팡 유출 사고의 원인이 '퇴사 뒤 키를 안 바꾼 것'으로 발표됐습니다.[6] 퇴사 이벤트 하나로 모든 계정·키가 회수되는 자동화가 가장 직접적인 개선입니다 {추론}.",
+   "actually": {
+    "items": [
+     "Okta Workflows·SCIM 으로 입사·퇴사 자동화.[30][31]",
+     "Saviynt 사용자 갱신 규칙으로 부서 이동 때 검토 자동 발송.[32]",
+     "위 예제처럼 인사 기록과 계정 목록을 매일 대조하는 작업 {추론}."
+    ]
+   },
+   "refs": [
+    6,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "scim-rfc",
+    "okta-help"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "규정 조항을 설정 화면과 로그로 바꾸는 일이 즐거운 사람",
+   "AD·Okta 장애를 새벽에도 침착하게 읽는 사람",
+   "망분리 금융사에서 VDI·망연계·DB 접근제어를 직접 돌려 본 사람[2]",
+   "손으로 하던 계정 일을 자동화해 본 사람[1]"
+  ],
+  "hard": [
+   "새 기능 개발보다 운영·감사 대응 비중이 크다 {추론}",
+   "금감원 검사·ISMS-P·PCI DSS·SOX 가 겹쳐 증적 일이 많다[1][9]",
+   "앞선 공고는 10년 이상·차부장급 — 실제 기대 수준이 높을 수 있다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "직원이 퇴사하면 어떤 시스템에서 무엇이 몇 분 안에 꺼져야 하나요? 빠진 곳은 어떻게 찾나요?",
+   "a": "제13조 '지체 없이'와 쿠팡 사고 원인.[6][14]"
+  },
+  {
+   "q": "Okta 로그인이 AD 비밀번호를 확인하는 경로를 그려 보세요. 에이전트가 하나 죽으면?",
+   "a": "위임 인증과 에이전트 이중화.[28][29]"
+  },
+  {
+   "q": "업무망에 있는 DBA 가 운영 DB 에 쿼리를 날리기까지 어떤 통제를 지나나요?",
+   "a": "VDI → 접근제어 관문 → 기록 보관.[14][19]"
+  },
+  {
+   "q": "6개월마다 하는 권한 검토가 '전부 승인'으로 끝나지 않게 하려면?",
+   "a": "PCI DSS 7.2.4 와 SOX 감사가 실제로 보는 것.[25][27]"
+  },
+  {
+   "q": "망분리 SaaS 예외를 쓰려면 어떤 보완 통제가 필요한가요?",
+   "a": "2026년 시행세칙 개정.[13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · [쿠팡페이] Sr. Security Engineer (Fintech Identity & Access Management)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8364741",
+   "kind": "posting",
+   "note": "근무지 Seoul, 기술 칸 AWS. 회사·직무 소개·업무·자격 9·우대 10, 전형 서류 → 직무 적합성 → 핵심 역량 → 최종. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "리멤버 · [쿠팡페이] 보안 엔지니어(IAM) 경력직",
+   "url": "https://career.rememberapp.co.kr/job/posting/232946",
+   "kind": "posting",
+   "note": "같은 자리의 앞선 공고 — 경력 10년 이상, 차·부장, 필수로 VDI·망연계 2년·서버/DB 접근제어 2년·AD/SSO 2년, 우대에 AWS·Okta·PCI-DSS/SOX·금감원/ISMS. 연봉협의, 근무지 서울 송파구"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Coupang Pay 팀 소개",
+   "url": "https://www.coupang.jobs/en/teams/coupang-pay/",
+   "kind": "company",
+   "note": "한국·대만, 쿠페이·와우카드·판매자 BaaS"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Staff IAM Engineer (IAM Architecture & Governance)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8172668",
+   "kind": "posting",
+   "note": "쿠팡 본사 서울 IAM — IGA·NHI, Saviynt 검토 캠페인, 퇴사 즉시 회수, Saviynt 필수 아님(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 5,
+   "title": "리멤버 · [쿠팡] Senior Security Engineer (Enterprise Auth Engineering)",
+   "url": "https://career.rememberapp.co.kr/job/posting/246963",
+   "kind": "posting",
+   "note": "쿠팡 본사 — SSO·MFA·동적 권한·PAM, Okta·SGNL(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 6,
+   "title": "보안뉴스 · [쿠팡 해킹] 서명키 하드코딩 탓에 갱신 못해… 과기정통부가 말하는 쿠팡 해킹의 원인은",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=142059",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 — 퇴사자의 서명 키 미교체. 쿠팡(주) 사고이고 쿠팡페이 시스템 얘기는 아니다"
+  },
+  {
+   "n": 7,
+   "title": "바이라인네트워크 · 쿠팡이 보안에서 실패한 것들",
+   "url": "https://byline.network/2026/06/11-664/",
+   "kind": "news",
+   "date": "2026-06-11",
+   "note": "개인정보위 의결 — 시정명령(키 관리 정비·접근 통제 강화)"
+  },
+  {
+   "n": 8,
+   "title": "아이뉴스24 · 금감원, '쿠팡페이' 제재 절차 돌입…'원아이디' 적정성 쟁점",
+   "url": "https://www.inews24.com/view/wnrd/1974121",
+   "kind": "news",
+   "note": "쿠팡–쿠팡페이 정보 송수신 적정성(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 9,
+   "title": "노컷뉴스 · 금감원 쿠팡페이 현장점검 → 검사 전환",
+   "url": "https://www.nocutnews.co.kr/news/6454387",
+   "kind": "news",
+   "note": "금감원장 '쿠팡페이만 금감원 감독 대상 전자금융업자' 국회 답변(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 10,
+   "title": "대한민국 정책브리핑 · AI 시대 금융권 보안체계 혁신방안",
+   "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975098",
+   "kind": "news",
+   "date": "2026-11-05",
+   "note": "약 580개사 전수점검, 경영진 책임, Post 망분리"
+  },
+  {
+   "n": 11,
+   "title": "금융위원회 · 금융분야 망분리 개선 로드맵",
+   "url": "https://www.fsc.go.kr/po010101/82885",
+   "kind": "reference",
+   "date": "2024-08-13"
+  },
+  {
+   "n": 12,
+   "title": "위키문헌 · 전자금융감독규정 (제2025-4호)",
+   "url": "https://ko.wikisource.org/wiki/전자금융감독규정_(제2025-4호)",
+   "kind": "reference",
+   "note": "제15조 제1항 제3·5호 — 내부 업무 시스템·전산실 시스템의 외부망 분리. 현행 문언은 국가법령정보센터에서 다시 확인 필요"
+  },
+  {
+   "n": 13,
+   "title": "법률신문 · 금융회사 내부망 SaaS 이용 허용 – 전자금융감독규정 시행세칙 개정",
+   "url": "https://www.lawtimes.co.kr/news/articleView.html?idxno=220412",
+   "kind": "news",
+   "date": "2026",
+   "note": "법무법인 해설 — SaaS 망분리 예외, 별표7 보완 통제(평가 통과 SaaS·단말 보호·다중 인증), 2026-04-20 시행 보도"
+  },
+  {
+   "n": 14,
+   "title": "IT위키 · 전자금융감독규정 제13조 (전산자료 보호대책)",
+   "url": "https://itwiki.kr/w/전자금융감독규정_제13조",
+   "kind": "reference",
+   "note": "개인별 계정, 업무별 권한, 접속 오류 5회 이내 제한, 퇴직 시 지체 없이 차단, 가동기록·조회기록 1년 이상, 관리자 권한 통제. 위키 편집본 — 원문 대조 필요"
+  },
+  {
+   "n": 15,
+   "title": "보안뉴스 · [2025 망분리·망연계 솔루션 리포트] 2025년 기점으로 급성장의 기회 온다",
+   "url": "https://m.boannews.com/html/detail.html?idx=135396",
+   "kind": "news",
+   "date": "2025",
+   "note": "망연계 — 승인·반출 기능, APT·DRM·DLP·CDR·안티 멀웨어 연동"
+  },
+  {
+   "n": 16,
+   "title": "디지털데일리 · [강화되는 전자금융서비스 보안②] 금융권, 올해 망분리 시스템 본격 구축",
+   "url": "https://www.ddaily.co.kr/page/view/2014010308240727578",
+   "kind": "news",
+   "date": "2014-01-03",
+   "note": "물리적·논리적 망분리, 망간 이동 승인 프로세스 — 2014년 기사라 현행과 다를 수 있다"
+  },
+  {
+   "n": 17,
+   "title": "국가법령정보센터 · 개인정보의 안전성 확보조치 기준",
+   "url": "https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준",
+   "kind": "reference",
+   "note": "제5조 — 권한 부여·변경·말소 내역 최소 3년 보관"
+  },
+  {
+   "n": 18,
+   "title": "IT위키 · 개인정보의 안전성 확보조치 기준 제8조 (접속기록 보관)",
+   "url": "https://itwiki.kr/w/개인정보의_안전성_확보조치_기준_제8조",
+   "kind": "reference",
+   "note": "1년 이상, 5만 명 이상·고유식별·민감정보 시스템은 2년 이상. 2025-10-31 개정으로 점검 주기를 내부 관리계획으로"
+  },
+  {
+   "n": 19,
+   "title": "네이버클라우드 가이드 · DB & Server Access Control 개념",
+   "url": "https://guide.ncloud-docs.com/docs/dsac-info",
+   "kind": "reference",
+   "note": "다른 회사 제품 — 프록시로 모든 접속 경로를 한 관문으로, 서버·DB 작업 기록"
+  },
+  {
+   "n": 20,
+   "title": "보안뉴스 · [특집] DB에 대한 모든 접근과 사용자 권한 제어",
+   "url": "https://m.boannews.com/html/detail.html?idx=22145",
+   "kind": "news",
+   "note": "DB 접근제어 방식 — 스니핑·게이트웨이·서버 에이전트, 혼용 가능. 오래된 기사(2010년 무렵)"
+  },
+  {
+   "n": 21,
+   "title": "KISA · ISMS-P 인증제도",
+   "url": "https://isms.kisa.or.kr/main/ispims/intro/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "IT위키 · ISMS-P 인증 기준 2.5 인증 및 권한관리",
+   "url": "https://itwiki.kr/w/ISMS-P_인증_기준_2.5.인증_및_권한관리",
+   "kind": "reference",
+   "note": "등록·해지·권한 부여 절차, 2.5.5 특수 계정 및 권한 관리, 2.5.6 접근권한 검토"
+  },
+  {
+   "n": 23,
+   "title": "IT위키 · ISMS-P 인증 기준 2.6 접근통제",
+   "url": "https://itwiki.kr/w/ISMS-P_인증_기준_2.6.접근통제",
+   "kind": "reference",
+   "note": "네트워크 영역 분리(DMZ·서버팜·DB존), 정보시스템·DB 접근"
+  },
+  {
+   "n": 24,
+   "title": "BDO · PCI DSS version 4.0 Multi-factor Authentication",
+   "url": "https://www.bdo.com/insights/digital/pci-dss-version-4-0-multi-factor-authentication",
+   "kind": "reference",
+   "note": "8.4.2 카드 정보 환경(CDE) 접근 전부 MFA, 2025-03-31 부터 필수 — 심사 기관 해설"
+  },
+  {
+   "n": 25,
+   "title": "Teleport · What PCI DSS 4.0 Requires for Infrastructure Identity and Access Evidence",
+   "url": "https://goteleport.com/blog/pci-dss-infrastructure-evidence",
+   "kind": "reference",
+   "note": "7.2.4 사용자 계정·권한 6개월마다 검토, 7.2.5.1 시스템 계정 주기 — 다른 회사 해설"
+  },
+  {
+   "n": 26,
+   "title": "PCAOB · AS 2201 An Audit of Internal Control Over Financial Reporting",
+   "url": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201",
+   "kind": "reference",
+   "note": "SOX 404 내부통제 감사 기준"
+  },
+  {
+   "n": 27,
+   "title": "Zluri · SOX ITGC",
+   "url": "https://www.zluri.com/blog/sox-itgc",
+   "kind": "reference",
+   "note": "다른 회사(벤더) 해설 — 사용자 접근 검토가 가장 많이 시험되는 통제, 검토 범위의 완전성"
+  },
+  {
+   "n": 28,
+   "title": "Okta Help · Delegated authentication with Active Directory",
+   "url": "https://help.okta.com/oie/en-us/content/topics/directory/directory_ad_delegated_authentication.htm",
+   "kind": "reference",
+   "note": "AD 에이전트가 도메인 컨트롤러에 확인, AD 비밀번호 변경·비활성화가 바로 반영"
+  },
+  {
+   "n": 29,
+   "title": "Okta · Bridging the gap between AD and the cloud (백서)",
+   "url": "https://www.okta.com/resources/whitepapers/bridging-the-gap-between-ad-and-the-cloud/",
+   "kind": "reference",
+   "note": "에이전트는 바깥으로 HTTPS 연결, 여러 에이전트에 무작위 배분, 도메인 컨트롤러에 설치하지 않기"
+  },
+  {
+   "n": 30,
+   "title": "Okta Help · Provision apps (Lifecycle Management)",
+   "url": "https://help.okta.com/oie/en-us/content/topics/apps/provisioning_deprovisioning_overview.htm",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "RFC 7644 · System for Cross-domain Identity Management: Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc7644",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Saviynt · Certified Advanced IGA Professional (SCAIP) 시험 준비 안내서",
+   "url": "https://saviynt.com/hubfs/Saviynt%20Certified%20Advanced%20IGA%20Professional%20(SCAIP)%20Exam%20Preparation%20Guide%20(1).pdf?hsLang=en",
+   "kind": "reference",
+   "note": "접근 검토 종류(사용자-관리자·권한 주인·서비스 계정·역할 주인), REST 커넥터(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 33,
+   "title": "Microsoft Learn · Active Directory Domain Services overview",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "NIST SP 800-53 Rev. 5 · Security and Privacy Controls",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "kind": "reference",
+   "note": "AC-2 계정 관리·AC-5 직무 분리·AC-6 최소 권한"
+  },
+  {
+   "n": 35,
+   "title": "NIST SP 800-63B-4 · Authentication and Authenticator Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+   "kind": "reference",
+   "date": "2025-08"
+  },
+  {
+   "n": 36,
+   "title": "CISA · Implementing Phishing-Resistant MFA (fact sheet)",
+   "url": "https://www.cisa.gov/sites/default/files/publications/fact-sheet-implementing-phishing-resistant-mfa-508c.pdf",
+   "kind": "reference",
+   "date": "2022-10"
+  },
+  {
+   "n": 37,
+   "title": "CyberArk · Privileged Access Manager",
+   "url": "https://www.cyberark.com/products/privileged-access-manager/",
+   "kind": "reference",
+   "note": "다른 회사 제품 — 특권 계정·자격 증명 관리, 특권 세션 격리·감시"
+  },
+  {
+   "n": 38,
+   "title": "AWS Prescriptive Guidance · Workforce identity management (AWS SRA)",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/workforce-identity-management.html",
+   "kind": "reference",
+   "note": "여러 계정 환경의 직원 접근은 IAM Identity Center 권장, 기존 SAML 신원 공급자 연결, break-glass 절차"
+  },
+  {
+   "n": 39,
+   "title": "AWS IAM · Security best practices",
+   "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "금융보안원 · 금융분야 클라우드컴퓨팅서비스 이용 가이드",
+   "url": "https://www.smallake.kr/wp-content/uploads/2022/12/금융분야-클라우드컴퓨팅서비스-이용-가이드-FN.pdf",
+   "kind": "reference",
+   "date": "2022-11",
+   "note": "권고 문서 — 이용 절차, 별첨 망분리·SaaS 고려사항. 링크는 개인 블로그에 올라온 사본(원본은 금융보안원 자료마당)"
+  },
+  {
+   "n": 41,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "모회사 쿠팡(주) 값 — 쿠팡페이 법인 아님. 같은 회사 다른 풀이와 같은 값"
+  },
+  {
+   "n": 42,
+   "title": "원티드 · 쿠팡 회사 페이지",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "date": "2026-11-26",
+   "note": "국민연금 기반 평균 연봉 58,563,884원·인원 11,053명(2026-09-28 갱신) — 같은 회사 다른 풀이에서 확인"
+  },
+  {
+   "n": 43,
+   "title": "캐치 · 쿠팡페이 기업 정보",
+   "url": "https://www.catch.co.kr/Comp/CompSummary/E94228",
+   "kind": "reference",
+   "note": "사원 278명(2025-12). 초봉·평균 칸 가려짐 — 같은 회사 다른 풀이에서 확인"
+  },
+  {
+   "n": 44,
+   "title": "리멤버 · [쿠팡페이] Staff Back-end Engineer (Fintech Platform)",
+   "url": "https://career.rememberapp.co.kr/job/posting/308250",
+   "kind": "posting",
+   "note": "연봉 1억 5,000만~2억 6,000만원 표기, 경력 10년 이상(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 45,
+   "title": "원티드 · 쿠팡 Staff Back-end Engineer (Rocket Pay)",
+   "url": "https://www.wanted.co.kr/wd/381767",
+   "kind": "posting",
+   "note": "같은 쿠팡페이 다른 공고 — 복리후생 칸"
+  },
+  {
+   "n": 46,
+   "title": "리멤버 · [쿠팡페이] Sr~Staff, 보안 엔지니어",
+   "url": "https://career.rememberapp.co.kr/job/posting/321669",
+   "kind": "posting",
+   "note": "같은 쿠팡페이 보안 공고 — 근무지 서울 광진구, 복리후생(유연근무·재택근무·경조금·식대·저녁·성과급·임신/출산·사내대출·카페테리아·도서 구입비)"
+  },
+  {
+   "n": 47,
+   "title": "사람인 · [쿠팡페이] Senior Backend Engineer(계약직)",
+   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55234567",
+   "kind": "posting",
+   "note": "근무지 서울 광진구 아차산로 412 업무시설(A동)(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 48,
+   "title": "Coupang Careers · Seoul",
+   "url": "https://www.coupang.jobs/en/locations/seoul/",
+   "kind": "company",
+   "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)"
+  },
+  {
+   "n": 49,
+   "title": "Microsoft Learn · What is Microsoft Entra Privileged Identity Management?",
+   "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure",
+   "kind": "reference",
+   "note": "다른 회사 제품 — 자격만 두고 쓸 때 활성화(JIT)"
+  }
+ ],
+ "caveat": "쿠팡페이 IAM 팀이 직접 쓴 글·발표는 찾지 못했습니다(받은 영상 없음). 업무 구조는 같은 자리의 앞선 공고[2]와 쿠팡 본사 IAM 공고, 그리고 전자금융감독규정·ISMS-P·PCI DSS·NIST·제품 공식 문서로 '보통 이런 것'을 보였습니다. 쓰는 망연계·VDI·DB 접근제어 제품 이름은 공고에 없습니다. 규정 조문 일부는 IT위키·위키문헌·해설 기사로 읽었고 국가법령정보센터 원문 대조가 필요합니다. 2025년 유출 사고는 쿠팡(주)의 일입니다.",
+ "resources": [
+  {
+   "id": "kisa-ismsp",
+   "title": "ISMS-P 인증 제도 안내",
+   "by": "한국인터넷진흥원(KISA)",
+   "kind": "doc",
+   "url": "https://isms.kisa.or.kr/main/ispims/intro/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "인증 기준 2.5(인증·권한관리)·2.6(접근통제)이 이 자리 통제의 국내판 목록이다. 심사 대응 줄을 위해 항목 이름부터 외운다."
+  },
+  {
+   "id": "infosec-yang",
+   "title": "정보보안개론 — 한권으로 배우는 핵심보안이론",
+   "by": "양대일 · 한빛아카데미 · 2021",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002921513",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "접근 통제·인증·네트워크 보안의 기초를 한국어로 한 번에. IAM 경력이 짧다면 용어 정리용."
+  },
+  {
+   "id": "fsec-cloud-guide",
+   "title": "금융분야 클라우드컴퓨팅서비스 이용 가이드",
+   "by": "금융보안원 · 2022",
+   "kind": "doc",
+   "url": "https://www.smallake.kr/wp-content/uploads/2022/12/금융분야-클라우드컴퓨팅서비스-이용-가이드-FN.pdf",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "금융사가 AWS 를 쓸 때의 절차와 망분리·SaaS 고려사항. 망분리 규제·AWS 줄을 같이 채운다(최신판은 금융보안원 자료마당에서 확인)."
+  },
+  {
+   "id": "ad-desmond",
+   "title": "Active Directory (5판) — Designing, Deploying, and Running Active Directory",
+   "by": "Brian Desmond · Joe Richards · Robbie Allen · Alistair G. Lowe-Norris · O'Reilly · 2013",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/active-directory-5th/9781449361211/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "도메인·사이트·복제·그룹 정책 설계의 표준서. 'AD 기반 인증 체계 설계' 줄을 위한 것(Windows Server 2012 기준이라 최신 기능은 공식 문서로)."
+  },
+  {
+   "id": "okta-help",
+   "title": "Okta Help Center · Delegated authentication with Active Directory · Lifecycle Management",
+   "by": "Okta",
+   "kind": "doc",
+   "url": "https://help.okta.com/oie/en-us/content/topics/directory/directory_ad_delegated_authentication.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "AD 연동(위임 인증·에이전트)과 앱 계정 자동화(LCM·SCIM) — Okta 운영 줄의 공식 설명."
+  },
+  {
+   "id": "okta-cert",
+   "title": "Okta Certification (Professional·Administrator·Consultant)",
+   "by": "Okta",
+   "kind": "doc",
+   "url": "https://www.okta.com/services/certification/",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "Okta 경험을 증명할 공식 자격. Professional → Administrator 순서."
+  },
+  {
+   "id": "saviynt-scaip",
+   "title": "Saviynt Certified Advanced IGA Professional (SCAIP) 시험 준비 안내서",
+   "by": "Saviynt",
+   "kind": "doc",
+   "url": "https://saviynt.com/hubfs/Saviynt%20Certified%20Advanced%20IGA%20Professional%20(SCAIP)%20Exam%20Preparation%20Guide%20(1).pdf?hsLang=en",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "검토 캠페인 종류·커넥터 등 Saviynt 운영에서 다루는 범위가 목차로 정리돼 있다. IGA 운영 줄의 체크리스트."
+  },
+  {
+   "id": "scim-rfc",
+   "title": "RFC 7644 · SCIM Protocol",
+   "by": "IETF",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc7644",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "계정 생성·수정·비활성화를 앱 사이에서 주고받는 표준. 계정 수명 자동화의 바탕."
+  },
+  {
+   "id": "nist-63b",
+   "title": "NIST SP 800-63B-4 · Authentication and Authenticator Management",
+   "by": "NIST · 2025",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "MFA 방식별 강도와 피싱 저항성. MFA 줄에서 '무엇을 어디에 쓰나'를 정할 근거."
+  },
+  {
+   "id": "nist-800-53",
+   "title": "NIST SP 800-53 Rev. 5",
+   "by": "NIST",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "AC(접근 통제) 계열만 먼저 — 계정 관리·직무 분리·최소 권한을 통제 문장으로 쓰는 법."
+  },
+  {
+   "id": "pci-dss",
+   "title": "PCI DSS v4.0.1 (PCI SSC 문서 라이브러리)",
+   "by": "PCI Security Standards Council",
+   "kind": "doc",
+   "url": "https://www.pcisecuritystandards.org/document_library/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "요건 7(권한 제한)·8(식별·인증)·10(기록)이 이 자리 몫이다. 해설 대신 원문으로 확인한다."
+  },
+  {
+   "id": "aws-sra",
+   "title": "AWS Security Reference Architecture (AWS SRA)",
+   "by": "AWS Prescriptive Guidance",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/security-reference-architecture/welcome.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "여러 AWS 계정의 보안 계정 구성과 직원 접근(Identity Center) 배치. AWS 보안 아키텍처 줄의 기준 그림."
+  },
+  {
+   "id": "aws-iam-bp",
+   "title": "AWS IAM · Security best practices",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "임시 자격 증명·최소 권한·미사용 권한 제거 — AWS 쪽 IAM 의 최소선."
+  },
+  {
+   "id": "entra-pim",
+   "title": "Microsoft Entra Privileged Identity Management",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "관리자 권한을 평소엔 잠가 두고 신청·승인 뒤 시간 한정으로 쓰는 PAM(JIT) 흐름을 무료 문서로 익힌다."
+  },
+  {
+   "id": "wilson-iam",
+   "title": "Solving Identity Management in Modern Applications (2판)",
+   "by": "Yvonne Wilson · Abhishek Hingnikar · Apress · 2022",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9781484282618",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "SSO(SAML·OIDC)·계정 수명·권한 부여를 한 흐름으로. IAM 운영 전체 그림을 잡는다."
+  },
+  {
+   "id": "identity-attack-vectors",
+   "title": "Identity Attack Vectors (2판)",
+   "by": "Morey J. Haber · Darran Rolls · Apress · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/identity-attack-vectors/9798868802331/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "계정·권한이 실제로 어떻게 악용되나와 IGA·PAM 으로 막는 법. '선제적 대응' 줄의 공격자 쪽 시각."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "규정과 통제 목록 익히기",
+   "time": "1~2주",
+   "goal": "전자금융감독규정 제13·15조, ISMS-P 2.5·2.6, PCI DSS 7·8 을 '통제 문장'으로 말할 수 있다.",
+   "resources": [
+    "kisa-ismsp",
+    "pci-dss",
+    "fsec-cloud-guide",
+    "infosec-yang"
+   ],
+   "task": "조항 → 통제 → 증적(무슨 화면·로그) 세 칸 표를 20줄 만든다. 예: '퇴직 시 지체 없이 차단' → 퇴사 이벤트 자동 비활성화 → 퇴사일·비활성화 시각 비교표."
+  },
+  {
+   "title": "AD 와 Okta 손으로 붙이기",
+   "time": "2~3주",
+   "goal": "테스트 AD 도메인과 Okta 개발자 계정을 위임 인증으로 잇고 SSO·MFA 를 건다.",
+   "resources": [
+    "ad-desmond",
+    "okta-help",
+    "nist-63b"
+   ],
+   "task": "가상 PC 에 Windows Server 평가판으로 도메인을 만들고 OU·그룹 3개, 가상 직원 10명을 넣는다. Okta AD 에이전트를 두 대 깔아 한 대를 꺼도 로그인이 되는지 확인한다."
+  },
+  {
+   "title": "계정 수명과 접근 검토 자동화",
+   "time": "2~3주",
+   "goal": "입사·이동·퇴사가 계정에 자동 반영되고, 6개월 검토 보고서를 뽑을 수 있다.",
+   "resources": [
+    "scim-rfc",
+    "saviynt-scaip",
+    "nist-800-53"
+   ],
+   "task": "위 풀이의 파이썬 예제를 늘려 가상 인사 CSV 와 AD 그룹 목록을 매일 대조하고, 퇴사자·주인 없는 계정·직무 분리 위반을 CSV 로 내는 작업을 만든다."
+  },
+  {
+   "title": "특권 접근과 AWS",
+   "time": "2주",
+   "goal": "관리자 권한을 시간 한정으로 빌려 쓰는 흐름과 AWS 다계정 SSO 를 설계할 수 있다.",
+   "resources": [
+    "entra-pim",
+    "aws-sra",
+    "aws-iam-bp"
+   ],
+   "task": "AWS 무료 계정 두 개를 Organizations 로 묶고 IAM Identity Center 에 Okta 를 붙인다. 'DBA 역할은 승인 뒤 1시간'을 그림과 문서 한 장으로 설계한다."
+  },
+  {
+   "title": "망분리 환경 그려 보기 (선택)",
+   "time": "1주",
+   "goal": "업무망·인터넷망·VDI·망연계·DB 접근제어가 어디에 놓이는지 그리고 설명할 수 있다.",
+   "resources": [
+    "fsec-cloud-guide",
+    "identity-attack-vectors"
+   ],
+   "task": "위 풀이의 '직원이 운영 DB 를 조회하기까지' 흐름을 네트워크 그림으로 바꾸고, 각 칸에서 남는 기록과 보관 기간을 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고는 연봉을 적지 않았다(앞선 같은 자리 공고도 '연봉협의'). 같은 쿠팡페이 Staff 개발 공고는 1억 5,000만~2억 6,000만원을 적었고, 모회사 쿠팡(주) 국민연금 기반 평균은 약 5,856만원이다 — 모두 이 자리의 숫자는 아니다",
+  "rows": [
+   {
+    "label": "같은 회사 Staff 개발 공고 표기 연봉 (10년 이상)",
+    "value": "1억 5,000만 ~ 2억 6,000만원",
+    "amount": 15000,
+    "basis": "공고 · 리멤버 표기",
+    "note": "쿠팡페이 Staff Back-end Engineer (Fintech Platform) 공고의 범위다. 직군·연차가 달라 Sr. 보안 엔지니어(5년 이상)에 그대로 대면 안 된다 [44] {추론}"
+   },
+   {
+    "label": "쿠팡(주) 평균 연봉 (모회사, 국민연금 기반)",
+    "value": "58,563,884원",
+    "amount": 5856,
+    "basis": "국민연금 기반 집계 · 2026-09",
+    "peer": true,
+    "note": "원티드가 국민연금 가입 정보로 낸 쿠팡(주) 값, 인원 11,053명. 쿠팡페이 법인이 아니고, 국민연금 상한 때문에 고연봉일수록 낮게 잡힌다 [42]"
+   },
+   {
+    "label": "쿠팡(주) 신입 초봉 (모회사)",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "자소설닷컴 집계, 직군 구분 없음 [41]"
+   },
+   {
+    "label": "쿠팡(주) 직원 평균 (모회사)",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이다 [41]"
+   }
+  ],
+  "how": "쿠팡페이는 비상장 자회사라 사업보고서 평균 급여가 없고, 집계 사이트에서도 초봉·평균이 가려져 있다(사원 278명, 2025-12) [43]. 공고는 직급과 업무 범위를 후보자 경력에 따라 바꿀 수 있다고 적었다 [1]. 앞선 같은 자리 공고는 차·부장급이었다 [2]. 모회사 평균은 경력직과 현장 인력이 섞인 값이라 초봉도 이 자리 금액도 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "교육",
+    "detail": "외국어·업무 스킬 교육 무제한 지원, 사내 기술 공유 스터디"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+   },
+   {
+    "name": "식사",
+    "detail": "무료 조식·석식"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없는 연차 사용"
+   },
+   {
+    "name": "쇼핑 캐시백",
+    "detail": "쿠팡 구매 금액의 5% (연 최대 400만원)"
+   },
+   {
+    "name": "휴양 시설",
+    "detail": "임직원가 휴양 콘도"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조 휴가"
+   },
+   {
+    "name": "근무 형태",
+    "detail": "유연근무제·재택근무제 (보안 엔지니어 공고 표기)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "사내대출, 임신·출산 지원, 도서 구입비, 카페테리아, 성과급 (보안 엔지니어 공고 표기)"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 앞의 8개는 같은 쿠팡페이 다른 공고(원티드, Rocket Pay)의 복리후생 칸이고 [45], 뒤의 2개는 쿠팡페이 Sr~Staff 보안 엔지니어 공고(리멤버)의 표기다 [46]. 망분리 환경 자리라 재택근무가 실제로 되는지는 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 구의오피스 (이스트폴 타워 A동)",
+  "address": "서울특별시 광진구 아차산로 412 (업무시설 A동)",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 근처 {추론}",
+  "note": "이 공고의 근무지는 'Seoul, South Korea'뿐이다 [1]. 도로명 주소는 같은 쿠팡페이의 다른 공고에 적힌 것이고 [47], 쿠팡 서울 사무소 안내와 같다 [48]. 같은 자리의 앞선 공고는 '서울 송파구'였다 [2] — 그 뒤 옮긴 것으로 보인다 {추론}."
+ }
+}

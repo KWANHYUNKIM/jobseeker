@@ -5,7 +5,11 @@
   "team": "쿠팡페이 제품 엔지니어링(Coupang Pay Tech)",
   "jobs": [
     "ats-greenhouse:coupang:8194393",
-    "wanted-391099"
+    "wanted-391099",
+    "ats-greenhouse:coupang:8146512",
+    "wanted-389686",
+    "ats-greenhouse:coupang:8345064",
+    "wanted-396175"
   ],
   "researched_at": "2026-11-25",
   "tldr": {
@@ -50,6 +54,26 @@
     },
     {
       "section": "task",
+      "quote": "사용 기술 및 환경: Swift, UIKit, SwiftUI, VIPER, Clean Architecture, MVVM, Combine, Swift Concurrency (async/await), SPM, Tuist, RESTful API, Alamofire, XCTest, Instruments, Bitrise",
+      "short": "화면(UIKit·SwiftUI)·구조(VIPER·MVVM)·비동기·모듈·네트워크·테스트·성능·CI 까지 iOS 앱 한 벌의 도구 목록.",
+      "why": "같은 쿠팡페이의 iOS 공고들 가운데 기술 목록을 적은 것이 이 Core Payment 공고입니다.[52][40] 구조 패턴이 셋(VIPER·Clean Architecture·MVVM), 화면 기술이 둘(UIKit·SwiftUI), 비동기가 둘(Combine·async/await) 적혀 있어 시기가 다른 코드가 한 앱에 같이 있는 것으로 읽힙니다. {추론}",
+      "actually": {
+        "intro": "목록을 하는 일별로 묶으면 이렇습니다.",
+        "items": [
+          "**화면** — UIKit(기존 화면)·SwiftUI(새 화면). SwiftUI 를 UIKit 안에 넣을 수 있다.[44]",
+          "**화면 구조** — VIPER 는 화면 하나를 View·Interactor(업무 규칙)·Presenter·Entity·Router(화면 이동)로 나눠 거대한 뷰 컨트롤러를 막고 테스트를 쉽게 하려고 나온 Clean Architecture 의 iOS 판이다.[58] MVVM 은 화면 상태를 ViewModel 하나에 모은다.",
+          "**비동기** — Combine(값의 흐름을 연산자로 잇기)·Swift Concurrency(async/await, 취소).[43][41]",
+          "**모듈과 프로젝트** — SPM 으로 기능을 패키지로 떼고,[45] Tuist 는 모듈 그래프를 Swift 코드로 선언해 Xcode 프로젝트를 만들어 프로젝트 파일 충돌을 줄인다.[53]",
+          "**네트워크** — RESTful API 를 Alamofire 로 부른다. 요청에 토큰을 붙이고 실패 시 재시도하는 가로채기(interceptor)를 둘 수 있다.[54]",
+          "**테스트·성능·배포** — XCTest(단위·UI 테스트),[55] Instruments(CPU·메모리 측정),[56] Bitrise(테스트·코드 서명·배포를 돌리는 모바일 CI).[57]"
+        ]
+      },
+      "how_far": "열다섯 개를 다 깊게 알 필요는 없습니다. 지원자는 **VIPER·MVVM 중 하나로 실제 화면을 만들어 본 경험**과 SPM 모듈 나누기, XCTest 로 결제 상태를 시험해 본 경험을 말할 수 있으면 되고, Tuist·Bitrise 는 '무엇을 풀려고 쓰는 도구인지' 정도면 출발선입니다. {추론} Staff 자리라 '세 구조 패턴이 섞인 앱을 어느 쪽으로 몰고 갈지'를 묻는 질문에 대비합니다. {추론}",
+      "refs": [40, 41, 43, 44, 45, 52, 53, 54, 55, 56, 57, 58],
+      "study": ["viper-objcio", "swiftpm", "tuist-doc", "alamofire", "xctest-doc", "xcode-perf", "bitrise-ios"]
+    },
+    {
+      "section": "task",
       "quote": "쿠팡페이 Product 앱들의 설계를 리드하고 구현합니다.",
       "short": "결제 기능을 어떤 모듈·계층으로 나눌지 정하고, 가장 어려운 부분은 직접 짜는 일.",
       "why": "쿠팡 안드로이드 앱은 이미 큰 하나의 앱이라 결제 기능도 그 안의 모듈로 들어갑니다. 쿠팡은 2018년에 앱 모듈 하나와 핵심(core) 모듈 13개로 나누고 모듈마다 단위 테스트 커버리지 80%를 지켰다고 썼습니다.[6] 2022년 글에서는 기능 하나 고치려면 여러 모듈을 건드리고 전체 회귀 테스트를 해야 했던 결합 문제를 메시지 버스로 풀었다고 했습니다.[4]",
@@ -89,6 +113,42 @@
       "how_far": "바로 위 줄의 풀이(계층·모듈 경계·통신·상태 모델)를 그대로 봅니다.",
       "refs": [1, 2],
       "study": ["android-arch-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Coupang Pay 및 Rocket Pay iOS 애플리케이션의 아키텍처 설계 및 개발을 주도합니다.",
+      "short": "쿠페이·로켓페이 결제 화면이 도는 iOS 코드의 구조를 정하고 직접 만드는 일 — 안드로이드 자리의 iOS 짝.",
+      "why": "안드로이드 공고와 같은 조직·같은 문장 틀에서 플랫폼만 iOS 로 바꾼 짝 공고입니다.[38][1] 제목과 이 줄에 **Rocket Pay** 가 들어간 것이 다릅니다 — 로켓페이는 쿠팡 밖 가맹점으로 넓히는 새 이름이고, 첫 외부 가맹점에서도 결제는 쿠팡 앱으로 넘어와 이뤄졌습니다.[8][9] 그래서 다른 앱에서 들어와 결제를 마치고 돌아가는 흐름까지 이 구조가 받아야 합니다. {추론}",
+      "actually": {
+        "intro": "iOS 결제 앱 구조에서 보통 정하는 것들입니다.",
+        "items": [
+          "**화면 구조 패턴** — 같은 쿠팡페이의 다른 iOS 공고는 VIPER·Clean Architecture·MVVM 을 기술 목록에 적었다 — 한 가지로 통일됐는지는 공개되지 않았다.[40]",
+          "**모듈 나누기** — 결제·충전·카드 등록을 Swift 패키지(모듈)로 떼어 한 팀의 변경이 다른 기능을 깨지 않게. 같은 공고 목록에 SPM·Tuist 가 있다.[40][45]",
+          "**외부에서 들어오는 결제** — 다른 앱에서 로켓페이를 누르면 쿠팡 앱이 열리고 결제 뒤 돌아간다 — 들어온 주소(딥링크)를 검증하고 결과를 돌려주는 입구가 필요하다.[9] {추론}",
+          "**UIKit 과 SwiftUI 섞기** — 기존 UIKit 화면 안에 새 SwiftUI 화면을 넣는 방법을 정한다.[44]"
+        ]
+      },
+      "how_far": "안드로이드 자리 풀이의 '설계를 리드' 줄과 같은 수준입니다 — 계층·모듈 경계·통신·상태 모델을 정하고 설계 문서로 남깁니다. 앱 안의 실제 패턴은 공개되지 않았으니 면접에서는 '왜 그 패턴을 고르나'를 결제 흐름 하나로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 8, 9, 38, 40, 44, 45],
+      "study": ["swiftpm", "rocketpay-news"]
+    },
+    {
+      "section": "task",
+      "quote": "Coupang Pay 서비스의 iOS 애플리케이션의 아키텍처 설계 및 개발을 주도합니다.",
+      "short": "쿠페이 결제가 도는 iOS 코드의 구조를 정하고 직접 만드는 일 — Rocket Pay 판 줄의 Core Payment 판.",
+      "why": "Rocket Pay iOS 공고의 같은 자리 줄에서 'Rocket Pay' 만 빠진 문장입니다.[38][52] 제목의 **Core Payment** 는 쿠페이 결제의 몸통(결제 수단·승인·결과 처리)을 맡는 팀으로 읽힙니다 — 팀 구성은 공고에 적혀 있지 않습니다. {추론} 쿠페이는 쿠팡 앱 안에서 원터치 결제로 돌고, 한국과 대만에서 쓰입니다.[52][3]",
+      "actually": {
+        "intro": "결제 몸통을 맡는 iOS 구조에서 보통 정하는 것들입니다.",
+        "items": [
+          "**결제 상태 모델** — 대기·진행·성공·실패·'확인 필요'를 한 타입으로 묶고 화면이 그 상태만 보게 한다. {추론}",
+          "**화면 패턴 통일** — 기술 목록에 VIPER·Clean Architecture·MVVM 이 같이 있다 — 새 화면을 어느 패턴으로 만들지 정한다.[52][58]",
+          "**모듈 경계** — 결제·충전·카드 등록을 SPM 패키지로 떼고 Tuist 로 프로젝트를 만든다.[45][53]",
+          "**네트워크 계층** — 결제 API 호출에 토큰·멱등 키를 붙이고 재시도 규칙을 한 곳에 둔다.[54][24]"
+        ]
+      },
+      "how_far": "Rocket Pay 판 줄과 같은 수준입니다 — 계층·모듈 경계·상태 모델을 정하고 설계 문서로 남깁니다. 면접에서는 결제 버튼을 누른 뒤 응답이 끊긴 경우 하나로 상태 모델과 화면을 설명할 수 있으면 됩니다. {추론}",
+      "refs": [3, 24, 38, 45, 52, 53, 54, 58],
+      "study": ["swiftpm", "tuist-doc", "viper-objcio", "stripe-idem"]
     },
     {
       "section": "task",
@@ -240,6 +300,41 @@
       "study": ["nia", "android-modularization", "effective-kotlin"]
     },
     {
+      "section": "task",
+      "quote": "iOS 플랫폼의 기술 방향성 및 Best Practice를 정의하고 조직 전반에 확산합니다.",
+      "short": "Swift 버전·화면 기술·모듈 규칙을 정하고, 틀과 검사 도구로 다른 iOS 개발자도 같은 길로 가게 하는 일.",
+      "why": "안드로이드 짝 공고에도 같은 줄이 있습니다.[38][2] iOS 쪽에서 지금 정해야 할 방향은 분명한 편입니다 — Swift 6 이 데이터 경합(여러 스레드가 같은 값을 동시에 고치는 것)을 컴파일 단계에서 막기 시작해 큰 앱은 모듈마다 단계적으로 옮겨야 하고,[46] UIKit 과 SwiftUI 를 어디까지 섞을지도 정해야 합니다.[44]",
+      "actually": {
+        "items": [
+          "**언어 전환 순서** — Swift 6 의 엄격한 동시성 검사를 어느 모듈부터 켤지, 경고를 오류로 바꾸는 시점.[46]",
+          "**화면 기술 기준** — 새 화면은 SwiftUI, 기존 화면은 UIKit 유지처럼 경계를 정한다. {추론}",
+          "**비동기 기준** — 완료 핸들러·Combine·async/await 가 섞여 있으면 새 코드는 무엇으로 쓸지 정한다.[41][43]",
+          "**모듈 틀** — 새 기능 모듈을 같은 모양으로 찍어 내는 템플릿(Tuist·SPM).[40][45]"
+        ]
+      },
+      "how_far": "안드로이드 줄 풀이와 같습니다 — 기준은 문서보다 **기본값과 도구**(템플릿·린트·CI 검사)로 퍼집니다. 안드로이드 Staff 와 같이 '두 플랫폼이 같은 결제 상태 모델을 쓰게' 맞추는 것도 이 자리의 몫일 것입니다. {추론}",
+      "refs": [2, 38, 40, 41, 43, 44, 45, 46],
+      "study": ["swift-migration", "swiftpm"]
+    },
+    {
+      "section": "task",
+      "quote": "팀이 담당하는 웹 제품들의 품질과 생산성을 제고하고 팀 엔지니어들이 좋은 품질의 아키텍쳐 및 디자인을 만들 수 있도록 가이드합니다.",
+      "short": "iOS 공고지만 '웹 제품'이라고 적힌 줄 — 팀 산출물의 품질·개발 속도를 올리고 설계 리뷰로 끌어 주는 일.",
+      "why": "iOS 자리 공고에 '웹 제품들'이라는 말이 들어 있습니다.[52][40] 쿠팡페이의 프론트엔드 공고 문장을 가져다 쓴 것인지, 결제 화면 일부가 앱 안의 웹 화면이라 그걸 같이 보는 것인지는 공고만으로는 알 수 없습니다. {추론} 로켓페이 외부 가맹점 결제도 가맹점 쪽에서 쿠팡 앱으로 넘어오는 흐름이라 앱과 웹 화면이 맞물립니다.[9]",
+      "actually": {
+        "intro": "'품질과 생산성을 올린다'가 보통 가리키는 일입니다.",
+        "items": [
+          "**자동 검사** — 테스트(XCTest)를 CI(Bitrise)에서 돌려 깨진 코드가 합쳐지지 않게.[55][57]",
+          "**빌드 속도** — 모듈을 나눠 바뀐 부분만 다시 빌드되게.[45][53]",
+          "**설계 리뷰** — 리뷰 기준을 정하고 설계 문서를 같이 본다.[25]",
+          "**앱 안 웹 화면** — 결제 약관·이벤트처럼 웹으로 띄우는 화면이 있으면 앱과 웹 사이 주고받는 값(브리지)의 규칙을 정한다. {추론}"
+        ]
+      },
+      "how_far": "면접 전에 이 줄이 실제로 웹 화면까지 맡는다는 뜻인지 물어볼 만한 줄입니다. {추론} 준비는 '팀 빌드 시간·테스트 실패율을 이렇게 줄였다' 같은 전후 숫자 하나면 됩니다. {추론}",
+      "refs": [9, 25, 40, 45, 52, 53, 55, 57],
+      "study": ["bitrise-ios", "xctest-doc", "google-eng"]
+    },
+    {
       "section": "qualification",
       "quote": "팀 플레이어",
       "short": "혼자 빛나는 사람보다 리뷰·설계·장애 대응을 같이 하는 사람을 찾는다는 뜻.",
@@ -283,6 +378,36 @@
       "why": "원티드 사본은 경력 6년 이상으로 같습니다.[2]",
       "refs": [2],
       "study": ["kia2"]
+    },
+    {
+      "section": "qualification",
+      "quote": "iOS 애플리케이션 개발 경력 6년 이상",
+      "short": "iOS 앱을 6년 넘게 직접 만든 사람 — Staff 자리의 최소선.",
+      "why": "안드로이드 짝 공고의 '6년 이상'과 같은 기준이고,[2][38] 같은 쿠팡페이의 다른 iOS Staff 공고(Core Payment)도 6년입니다.[40] 원티드 사본은 '경력 6년 이상'으로 적었습니다.[39]",
+      "level": {
+        "basic": "UIKit 수명주기·Auto Layout·네트워크 호출로 화면 하나를 만든다.[41]",
+        "work": "모듈 나누기·의존성 주입·오류/재시도 처리·테스트까지 기능 하나를 출시한다.[45]",
+        "team": "여러 팀이 같이 쓰는 결제 앱에서 구조 기준을 정하고 공통 기반(네트워크 층·인증)을 고쳐 다른 팀까지 좋아지게 한다. {추론}"
+      },
+      "how_far": "햇수 자체보다 그동안 **큰 앱에서 무엇을 설계했나**를 봅니다 — 경력서에는 맡은 모듈·바꾼 구조·전후 숫자(충돌률·시작 시간)를 적습니다. {추론}",
+      "refs": [2, 38, 39, 40, 41, 45],
+      "study": ["swift-book", "advanced-swift"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Swift 기반 서비스 개발 경험이 풍부한 분",
+      "short": "Objective-C 가 아니라 Swift 로 실제 서비스를 오래 만들어 봤다는 뜻.",
+      "why": "같은 쿠팡페이 iOS 공고의 기술 목록 첫 줄이 Swift 이고,[40] 이 공고 기술 태그도 Swift·iOS·Flutter 입니다.[38] '풍부한'은 문법을 아는 것보다 Swift 다운 설계 — 값 타입·프로토콜·제네릭·옵셔널로 오류를 막는 코드 — 를 가리킵니다. {추론}",
+      "actually": {
+        "items": [
+          "**값 타입으로 상태 담기** — 결제 상태를 enum(연관값)으로 묶어 '승인 중인데 실패 메시지도 있는' 상태를 아예 못 만들게.[51] {추론}",
+          "**프로토콜로 경계 긋기** — 네트워크·저장소를 프로토콜 뒤로 숨겨 테스트에서 가짜로 바꾼다.[51]",
+          "**동시성 안전** — Sendable·actor 로 여러 스레드에서 건드리는 값을 보호한다.[41][46]"
+        ]
+      },
+      "how_far": "기본은 문법·표준 라이브러리, 실무는 프로토콜·제네릭으로 모듈 경계를 짜는 것, 이 팀 수준은 Swift 6 이관처럼 언어 변화에 맞춰 큰 코드베이스를 옮기는 계획을 세우는 것입니다. {추론}",
+      "refs": [38, 40, 41, 46, 51],
+      "study": ["yagom-swift", "swift-book", "advanced-swift"]
     },
     {
       "section": "qualification",
@@ -343,6 +468,32 @@
     },
     {
       "section": "qualification",
+      "quote": "UIKit, SwiftUI, Combine, Async/Await 등 최신 iOS 기술 스택에 대한 높은 이해도를 보유한 분",
+      "short": "옛 화면 기술(UIKit)과 새 기술(SwiftUI), 두 비동기 방식(Combine·async/await)을 다 쓰고 섞을 줄 아는 사람.",
+      "why": "같은 쿠팡페이 iOS 공고의 기술 목록에도 UIKit·SwiftUI·Combine·Swift Concurrency 가 함께 적혀 있습니다.[40] 넷을 같이 적은 것은 오래된 코드와 새 코드가 한 앱에 섞여 있다는 뜻으로 읽힙니다. {추론}",
+      "actually": {
+        "intro": "네 낱말이 가리키는 것입니다.",
+        "items": [
+          "**UIKit** — 화면을 객체로 직접 만들고 고치는 오래된 방식. 큰 앱의 기존 화면 대부분.",
+          "**SwiftUI** — 상태를 바꾸면 화면이 다시 그려지는 선언형 방식. UIKit 화면 안에 UIHostingController 로 넣을 수 있다.[44]",
+          "**Combine** — 시간에 따라 오는 값(입력·응답)을 연산자로 잇는 틀. 입력 검증·버튼 활성화에 자주 쓴다.[43]",
+          "**async/await** — 기다리는 코드를 위에서 아래로 읽히게 쓰는 방식. 화면이 닫히면 작업을 **취소**할 수 있다.[41][42]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "결제 요청 중 화면이 닫히면 — 취소를 받는 쪽 (파이썬 asyncio 로 옮겨 돌림)",
+          "body": "Swift 의 Task 도 취소되면 기다리던 자리에서 멈추고 정리 코드로 갑니다.[41] 결제에서는 취소돼도 서버 쪽 결제는 진행됐을 수 있으므로 '결과 조회'로 넘겨야 합니다. {추론} 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "import asyncio\n\nasync def pay_request(log):\n    try:\n        log.append(\"결제 요청 보냄\")\n        await asyncio.sleep(1.0)\n        log.append(\"결제 결과 화면에 표시\")\n    except asyncio.CancelledError:\n        log.append(\"화면이 닫혀 취소됨 → 결과 조회로 넘김\")\n        raise\n\nasync def main():\n    log = []\n    t = asyncio.create_task(pay_request(log))\n    await asyncio.sleep(0.3)   # 사용자가 0.3초 만에 뒤로 가기\n    t.cancel()\n    try:\n        await t\n    except asyncio.CancelledError:\n        pass\n    print(log)\n\nasyncio.run(main())\n# ['결제 요청 보냄', '화면이 닫혀 취소됨 → 결과 조회로 넘김']"
+        }
+      ],
+      "how_far": "넷 다 '써 봤다'가 기본선이고, 이 자리는 **섞인 코드를 어디로 몰고 갈지** — 예: Combine 체인을 async 함수로 바꿀 곳과 남길 곳 — 를 정할 수 있어야 합니다. {추론}",
+      "refs": [40, 41, 42, 43, 44],
+      "study": ["swiftui-intro", "combine-doc", "swift-concurrency", "wwdc-async"]
+    },
+    {
+      "section": "qualification",
       "quote": "모바일 앱 성능 최적화, 메모리 관리, 네트워크 처리, 앱 아키텍처 설계 경험이 있는 분",
       "short": "느린 시작·메모리 부족·끊기는 네트워크·엉킨 구조를 직접 재고 고쳐 본 경험.",
       "why": "원티드 사본에만 있는 줄로, 이 자리가 실제로 볼 기술 네 가지를 이름으로 적었습니다.[2] 결제 화면은 결제 직전에 뜨기 때문에 느리거나 죽으면 바로 결제 포기로 이어집니다. {추론}",
@@ -398,6 +549,40 @@
     },
     {
       "section": "preference",
+      "quote": "Computer Science 또는 관련 분야 학사 학위 이상 소지자",
+      "short": "컴퓨터공학이나 가까운 전공 학사 — 이 공고에서는 자격요건이 아니라 우대사항이다.",
+      "why": "안드로이드 짝 공고 원문은 같은 내용을 자격요건에 두었지만, 이 iOS 공고와 원티드 사본은 우대사항에 두었습니다.[1][38][39]",
+      "how_far": "없어도 지원할 수 있습니다. 비전공이면 자료구조·운영체제(스레드·메모리) 기초를 면접에서 설명할 수 있게 준비합니다. {추론}",
+      "refs": [1, 38, 39]
+    },
+    {
+      "section": "preference",
+      "quote": "SDK 관련 설계 및 개발 경험이 있는 분",
+      "short": "다른 앱·다른 팀이 가져다 쓰는 결제 모듈을 만들어 본 경험 — 바깥 사람이 쓰는 API 를 설계하는 일.",
+      "why": "로켓페이는 쿠팡 밖 가맹점으로 넓히고 있고, 첫 가맹점에서는 가맹점 앱에서 로켓페이를 고르면 쿠팡 앱으로 넘어가 결제했습니다.[8][9] 가맹점이 붙일 연동 도구(SDK)를 내는지, 쿠팡 안 다른 앱(쿠팡이츠 등)에 결제 모듈을 나눠 주는 뜻인지는 공개된 연동 문서가 없어 알 수 없습니다(2026-12 검색). {추론}",
+      "actually": {
+        "intro": "SDK 를 만들 때 앱 개발과 달라지는 것들입니다.",
+        "items": [
+          "**공개 API 이름** — 쓰는 사람 자리에서 뜻이 분명한 이름. Swift 는 공식 이름 짓기 기준이 있다.[60]",
+          "**바꿔도 안 깨지게** — 바이너리로 따로 배포하면 '더하기만' 해야 하고, 그러려면 BUILD_LIBRARY_FOR_DISTRIBUTION 을 켠다. 대신 성능과 enum switch 쪽 비용이 생긴다.[59]",
+          "**버전 규칙** — 깨는 변경은 큰 번호를 올리고 옛 API 는 한동안 남겨 둔다. {추론}",
+          "**결제 흐름 되돌려 주기** — 다른 앱에서 들어온 결제를 끝내고 결과를 그 앱으로 돌려주는 입구.[9] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "SDK 버전을 올릴 때 — 무엇이 '깨는 변경'인가 (직접 돌린 출력)",
+          "body": "공개 API 목록을 옛판·새판으로 비교해 빠진 것이 있으면 큰 번호를, 더하기만 했으면 작은 번호를 올리는 규칙을 코드로 옮긴 것입니다. 규칙은 일반적인 유의적 버전 관례이고 쿠팡페이 방식은 공개되지 않았습니다. {추론}",
+          "lang": "python",
+          "code": "def next_version(ver, old_api, new_api):\n    major, minor, patch = map(int, ver.split('.'))\n    removed = old_api - new_api\n    added = new_api - old_api\n    if removed:\n        return f\"{major+1}.0.0\", sorted(removed)\n    if added:\n        return f\"{major}.{minor+1}.0\", sorted(added)\n    return f\"{major}.{minor}.{patch+1}\", []\n\nv1 = {'pay(amount:)', 'cancel(id:)'}\nprint(next_version('1.4.2', v1, v1 | {'refund(id:)'}))\nprint(next_version('1.4.2', v1, {'pay(amount:currency:)', 'cancel(id:)'}))\n# ('1.5.0', ['refund(id:)'])\n# ('2.0.0', ['pay(amount:)'])"
+        }
+      ],
+      "how_far": "우대 사항이라 없어도 됩니다. 있다면 '남이 쓰는 모듈을 냈고, 그걸 깨지 않고 고친 방법'을 예 하나로 말하면 됩니다. 사내 공용 모듈(디자인 시스템·네트워크 모듈)을 여러 팀에 나눠 준 경험도 같은 결로 볼 수 있습니다. {추론}",
+      "refs": [8, 9, 59, 60],
+      "study": ["swift-api-guide", "library-evolution", "swiftpm"]
+    },
+    {
+      "section": "preference",
       "quote": "Payment 도메인에서 근무 경력.",
       "short": "결제·PG·간편결제를 만들어 봐서 승인·취소·환불·인증 흐름을 이미 아는 사람.",
       "why": "결제에는 다른 앱에 없는 규칙이 많습니다 — 승인과 매입(실제 돈이 오가는 확정)의 차이, 부분 취소, 인증 단계. 쿠팡페이는 전자결제대행(PG)이고 외부 가맹점 수수료까지 공개하며 넓히는 중입니다.[1][8] 원티드 사본에도 같은 줄이 있습니다.[2]",
@@ -411,6 +596,30 @@
       "how_far": "결제 경험이 없으면 결제사 공개 문서로 흐름을 따라 만들어 보는 것으로 상당 부분 메울 수 있습니다(아래 로드맵 2단계). {추론}",
       "refs": [1, 2, 8, 22, 23, 24],
       "study": ["stripe-idem", "masvs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Payment, Fintech, Banking, Wallet 서비스 개발 경험이 있는 분",
+      "short": "결제·금융·은행·지갑 앱을 만들어 봐서 돈이 오가는 화면의 규칙(금액·상태·재시도)을 아는 사람.",
+      "why": "쿠팡페이는 간편결제(쿠페이)·제휴 카드·판매자 금융(BaaS)을 운영하고,[3] 로켓페이로 계좌·카드·충전금 결제를 쿠팡 밖까지 넓히는 중입니다.[8] 안드로이드 짝 공고의 'Payment 도메인' 줄을 금융·은행·지갑까지 넓혀 적었습니다.[2][38]",
+      "actually": {
+        "items": [
+          "**금액은 정수로** — 원 단위 정수로 다루고 소수 계산(부동소수점)을 피한다. 할인·나눠 내기의 끝전 처리 규칙을 정한다. {추론}",
+          "**결제 상태** — 요청 → 인증 → 승인 → 취소/부분 취소를 앱 상태로 옮긴다. 응답이 끊기면 '확인 필요'로 두고 조회한다.[24] {추론}",
+          "**지갑** — iOS 의 Apple Pay 는 카드 번호 대신 토큰을 결제사로 넘긴다 — 지갑형 결제의 공개 예다(쿠팡페이가 쓴다는 근거는 아니다).[50]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "돈은 왜 정수로 — 부동소수점과 끝전",
+          "body": "Swift 의 Double 도 같은 문제를 가집니다(같은 IEEE 754 배정밀도). 원 단위 정수로 계산하고, 나눠 낼 때 남는 끝전을 어느 회차에 붙일지 규칙으로 정합니다. {추론} 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "from decimal import Decimal\nprint(\"float  :\", 0.1 + 0.2)\nprint(\"Decimal:\", Decimal(\"0.1\") + Decimal(\"0.2\"))\nprice_won = 19_900\nprint(\"10% 할인(정수 원):\", price_won * 90 // 100, \"원\")\nprint(\"3개월로 나누기:\", [price_won // 3 + (1 if i < price_won % 3 else 0) for i in range(3)])\n# float  : 0.30000000000000004\n# Decimal: 0.3\n# 10% 할인(정수 원): 17910 원\n# 3개월로 나누기: [6634, 6633, 6633]"
+        }
+      ],
+      "how_far": "우대사항이라 결제 경험이 없어도 됩니다. 결제사 공개 문서로 '중복 결제 막기·끊긴 응답 조회'를 가상 앱에 만들어 보면 상당 부분 메워집니다(로드맵 3단계). {추론}",
+      "refs": [2, 3, 8, 24, 38, 50],
+      "study": ["stripe-idem", "apple-pay-doc"]
     },
     {
       "section": "preference",
@@ -432,6 +641,23 @@
     },
     {
       "section": "preference",
+      "quote": "Flutter 기반 Cross-Platform 개발 경험이 있는 분",
+      "short": "한 코드로 iOS·안드로이드를 같이 만드는 Flutter 를 써 봤으면 좋다는 뜻 — iOS 앱에 붙이는 쪽이 핵심.",
+      "why": "이 공고 기술 태그에 Flutter 가 Swift·iOS 와 함께 붙어 있고,[38] 안드로이드 짝 공고에도 같은 우대가 있습니다.[1] 쿠팡 안에는 쿠팡이츠 배달파트너·스토어앱처럼 Flutter 로 만든 앱이 이미 있습니다.[11][12] 쿠팡페이 앱에서 Flutter 를 어디까지 쓰는지는 공고에 없습니다.[38]",
+      "actually": {
+        "intro": "기존 iOS 앱에 Flutter 를 붙일 때(add-to-app) 보통 마주치는 것입니다.[20]",
+        "items": [
+          "**Flutter 를 프레임워크로** — iOS 앱에 CocoaPods 나 프레임워크 파일로 넣고, 화면 일부나 전체를 Flutter 로 띄운다.",
+          "**첫 화면 지연** — 엔진을 미리 띄워 두지 않으면 화면을 열 때 엔진 시작 비용을 다 낸다.",
+          "**네이티브와 대화** — 플랫폼 채널로 메시지를 주고받는다. Face ID 승인·키체인 같은 기기 기능은 네이티브 쪽에 남는 경우가 많다. {추론}"
+        ]
+      },
+      "how_far": "안드로이드 줄 풀이와 같은 선입니다 — Swift 앱에 Flutter 화면 하나를 붙이고 채널로 결과를 돌려받는 데까지 해 보면 면접 이야기가 됩니다. {추론}",
+      "refs": [1, 11, 12, 20, 38],
+      "study": ["flutter-add-to-app"]
+    },
+    {
+      "section": "preference",
       "quote": "빠르게 변화하는 환경에서 여러 경쟁 우선 순위를 처리 할 수있는 능력",
       "short": "외부 가맹점 일정·보안 점검·장애 대응이 겹칠 때 무엇부터 할지 정하는 능력.",
       "why": "로켓페이는 2026년 하반기 외부 확장을 발표한 뒤 가맹점을 하나씩 붙이는 중이라 일정이 다른 회사와 엮입니다.[8][9] {추론}",
@@ -444,6 +670,14 @@
       "short": "위 줄과 같은 뜻 — 원티드 사본의 표현.",
       "why": "그린하우스 원문과 같은 우대사항입니다.[1][2]",
       "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "빠르게 변화하는 환경에서 다양한 팀과 여러가지 우선순위 업무들을 처리할 수 있는 능력이 있으신 분",
+      "short": "PM·디자인·백엔드·가맹점 일정이 엇갈릴 때 여러 팀과 순서를 맞추는 능력 — 앞 줄에 '다양한 팀'이 붙은 판.",
+      "why": "안드로이드·Rocket Pay 판의 '여러 우선순위' 줄에 **다양한 팀과**가 더해졌습니다.[52][1] 같은 공고의 업무에 PM·디자이너·백엔드 엔지니어와의 협업이 따로 적혀 있고,[52] 로켓페이 외부 가맹점이 붙을 때는 일정이 다른 회사와도 엮입니다.[8][9] {추론}",
+      "how_far": "여러 팀이 한 번에 요청한 일을 어떤 기준(결제 장애 > 규제 마감 > 기능)으로 줄 세웠고 누구와 합의했는지 예 하나면 됩니다. {추론}",
+      "refs": [1, 8, 9, 52]
     },
     {
       "section": "preference",
@@ -476,6 +710,72 @@
       "why": "그린하우스 원문과 같은 우대사항입니다.[1][2]",
       "refs": [1, 2],
       "study": ["scrum"]
+    },
+    {
+      "section": "preference",
+      "quote": "인증(Authentication), 보안(Security), 결제(Payment Processing) 관련 경험이 있는 분",
+      "short": "로그인·생체 인증, 토큰 보관·앱 위변조 확인, 결제 처리 흐름을 iOS 앱에서 만들어 본 경험.",
+      "why": "같은 쿠팡페이의 Core Payment iOS 공고에도 같은 우대가 있어 쿠팡페이 iOS 자리의 공통 요구로 보입니다.[40][38] 결제 앱은 모바일 보안 기준(MASVS)의 인증·저장·위변조 방지 묶음이 그대로 적용되는 곳입니다.[21]",
+      "actually": {
+        "intro": "iOS 결제 앱에서 세 낱말이 가리키는 일입니다.",
+        "items": [
+          "**인증** — Face ID·Touch ID 로 결제를 승인한다(Local Authentication). 생체 결과만 믿지 말고 서버가 확인할 서명과 묶는다.[48] {추론}",
+          "**보관** — 토큰·키는 UserDefaults 가 아니라 키체인에 둔다.[47][21]",
+          "**앱 무결성** — App Attest 로 '변조 안 된 우리 앱에서 온 요청'을 서버가 확인한다(안드로이드 Play Integrity 의 짝).[49][23]",
+          "**결제 처리** — 중복 탭·재시도에 같은 멱등 키를 붙여 두 번 결제를 막는다.[24]"
+        ]
+      },
+      "how_far": "앱 개발자는 이 장치들을 **올바르게 붙이는 것**까지 맡고, 위협 분석·모의해킹은 보안 조직이 따로 봅니다(쿠팡에는 모바일 보안 자리가 따로 있다). {추론} 최소선은 MASVS 묶음별로 내 앱 점검표를 써 보는 것입니다.[21]",
+      "refs": [21, 23, 24, 38, 40, 47, 48, 49],
+      "study": ["ios-keychain", "local-auth", "app-attest", "masvs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Tech Lead 또는 Staff Engineer 역할 수행 경험이 있는 분",
+      "short": "팀의 기술 결정을 책임지고 끌고 가 본 경험 — 사람 관리가 아니라 기술 방향을 맡는 자리.",
+      "why": "이 자리 이름이 Staff 이고, 업무에 '시스템 디자인 및 기술 의사결정을 리드'·'Mission Critical 프로젝트에서 기술 리더'가 있습니다.[38] 안드로이드 짝 공고에는 이 우대 줄이 따로 없지만 업무 문장은 같습니다.[2]",
+      "actually": {
+        "items": [
+          "**큰 그림** — 몇 분기 뒤 앱 구조가 어디로 가야 하나를 글로 쓴다.[26]",
+          "**설계 문서와 리뷰** — 대안과 버린 이유를 남기고 다른 사람 설계를 검토한다.[25][26]",
+          "**프로젝트 끌고 가기** — 여러 팀이 걸린 일(예: 외부 가맹점 결제 입구)을 쪼개고 막힌 곳을 푼다.[26] {추론}"
+        ]
+      },
+      "how_far": "직함이 없었어도 '내가 정해서 팀이 따른 기술 결정' 한두 개를 배경·대안·결과 숫자로 말할 수 있으면 됩니다. {추론}",
+      "refs": [2, 25, 26, 38],
+      "study": ["staff-path"]
+    },
+    {
+      "section": "preference",
+      "quote": "주니어 엔지니어 멘토링 및 조직 영향력 발휘 경험이 있는 분",
+      "short": "후배를 키우고, 내 팀 밖까지 기준·도구를 퍼뜨려 본 경험.",
+      "why": "업무의 '멘토링하고 성장시킵니다'와 'Best Practice 를 조직 전반에 확산'을 경험으로 다시 적은 줄입니다.[38] 안드로이드 짝 공고의 멘토링 줄과 같은 내용입니다.[2]",
+      "actually": {
+        "items": [
+          "**멘토링** — 코드 리뷰에서 이유를 설명하고, 주니어에게 범위가 정해진 기능 하나를 통째로 맡긴다.[25] {추론}",
+          "**조직 영향력** — 공통 모듈·템플릿·문서를 만들어 다른 팀이 가져다 쓰게 한다.[26]"
+        ]
+      },
+      "how_far": "안드로이드 줄 풀이와 같습니다 — 사례 하나를 '무엇을 바꿨고 무엇이 나아졌나'로 말할 수 있으면 됩니다. {추론}",
+      "refs": [2, 25, 26, 38],
+      "study": ["staff-path", "google-eng"]
+    },
+    {
+      "section": "preference",
+      "quote": "E-commerce, O2O 도메인에서 근무 경력이 있으신 분",
+      "short": "쇼핑몰·배달(온라인 주문 → 오프라인 서비스) 앱을 해 본 경험 — 쿠팡·쿠팡이츠 결제가 이 팀을 지나서.",
+      "why": "쿠팡페이는 쿠팡 앱에서 사는 고객, 마켓플레이스 판매자, 쿠팡이츠 음식점주에게 결제·금융을 제공한다고 공고가 소개합니다.[52] O2O(Online to Offline, 온라인으로 주문하고 오프라인에서 받는 서비스)는 쿠팡이츠 같은 배달이 대표이고, 로켓페이는 오프라인 매장으로도 넓힌다고 발표했습니다.[8]",
+      "actually": {
+        "intro": "두 도메인의 결제에서 보통 다른 점입니다.",
+        "items": [
+          "**E-commerce** — 장바구니 여러 상품·쿠폰·포인트(와우카드 적립)를 한 번에 결제하고, 부분 취소·부분 환불이 잦다.[52] {추론}",
+          "**O2O(배달)** — 주문 뒤 가게가 거절하거나 배달이 취소되면 바로 취소·환불돼야 해서 '결제 승인'과 '주문 확정' 시점이 갈린다. {추론}",
+          "**오프라인 결제** — 매장에서는 바코드·QR 화면을 빠르게 띄우는 쪽이 중요해진다(로켓페이 오프라인 확장 계획).[8] {추론}"
+        ]
+      },
+      "how_far": "우대 사항입니다. 없으면 쿠팡·쿠팡이츠에서 주문 → 부분 취소 → 환불을 직접 해 보고 결제 상태가 어떻게 바뀌는지 그려 가는 것으로 대신할 수 있습니다. {추론}",
+      "refs": [8, 52],
+      "study": ["rocketpay-news"]
     }
   ],
   "fit": {
@@ -505,14 +805,8 @@
       "q": "새 버전을 낸 뒤 특정 기기에서만 비정상 종료가 늘었습니다. 무엇부터 보고, 무엇으로 막나요?",
       "a": "Android vitals 의 기기별 비율(8% 경고 기준) · 단계적 출시 멈춤 · 원격 설정 끄기.[15][33][34]"
     },
-    {
-      "q": "결제 모듈을 앱의 다른 모듈과 어떻게 나누고, 무엇만 밖에 공개하겠습니까?",
-      "a": "공개 인터페이스만 노출, 나머지 internal — 너무 잘게/너무 크게의 비용.[6][14]"
-    },
-    {
-      "q": "기존 네이티브 결제 앱에 Flutter 화면을 붙이자는 제안이 왔습니다. 무엇을 따져 보나요?",
-      "a": "엔진 시작 비용·메모리·네이티브 인증 기능과의 채널.[20]"
-    },
+    { "q": "결제 모듈을 앱의 다른 모듈과 어떻게 나누고, 무엇만 밖에 공개하겠습니까?", "a": "공개 인터페이스만 노출, 나머지 internal — 너무 잘게/너무 크게의 비용.[6][14]" },
+    { "q": "기존 네이티브 결제 앱에 Flutter 화면을 붙이자는 제안이 왔습니다. 무엇을 따져 보나요?", "a": "엔진 시작 비용·메모리·네이티브 인증 기능과의 채널.[20]" },
     {
       "q": "결제용 키와 토큰을 앱의 어디에 두고, 위조된 앱은 어떻게 걸러 내나요?",
       "a": "Android Keystore · Play Integrity · MASVS 의 저장/변조 방지 묶음.[21][22][23]"
@@ -704,12 +998,7 @@
       "kind": "reference",
       "note": "큰 그림·프로젝트 끌고 가기·기준 올리기"
     },
-    {
-      "n": 27,
-      "title": "The Scrum Guide",
-      "url": "https://scrumguides.org/scrum-guide.html",
-      "kind": "reference"
-    },
+    { "n": 27, "title": "The Scrum Guide", "url": "https://scrumguides.org/scrum-guide.html", "kind": "reference" },
     {
       "n": 28,
       "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
@@ -770,6 +1059,168 @@
       "url": "https://github.com/android/nowinandroid",
       "kind": "reference",
       "note": "구글의 모듈화·아키텍처 기준 예제 앱"
+    },
+    {
+      "n": 38,
+      "title": "Coupang Careers · [쿠팡페이] Staff iOS Engineer (Rocket Pay)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8146512",
+      "kind": "posting",
+      "date": "2026-11-26",
+      "note": "그린하우스 원문(한국어) — 안드로이드 자리와 같은 조직의 iOS 짝 공고. 업무 7·요건 8·우대 9, 전형(서류 → 전화 → 대면/화상), 정규직 수습 12주. 연봉·복지 칸 없음"
+    },
+    {
+      "n": 39,
+      "title": "원티드 · [쿠팡페이] Staff iOS Engineer (Rocket Pay)",
+      "url": "https://www.wanted.co.kr/wd/389686",
+      "kind": "posting",
+      "note": "같은 자리의 사본(마감) — 문장이 그린하우스 원문과 같다, 경력 6년 이상, 서울 광진구, 혜택·복지 칸(쿠팡 구매 5% 캐시백 최대 연 400만 원·최신 맥북 등)"
+    },
+    {
+      "n": 40,
+      "title": "원티드 · [쿠팡][쿠팡페이] Staff iOS Engineer (Core Payment)",
+      "url": "https://www.wanted.co.kr/wd/396175",
+      "kind": "posting",
+      "note": "같은 쿠팡페이의 다른 iOS 자리 — 요건 8줄이 이 공고와 같고 우대에 'SDK 설계·개발', 'E-commerce·O2O'. 기술 목록 Swift·UIKit·SwiftUI·VIPER·Clean Architecture·MVVM·Combine·Swift Concurrency·SPM·Tuist·Alamofire·XCTest·Instruments·Bitrise(같은 회사 다른 풀이에서 읽은 목록)"
+    },
+    {
+      "n": 41,
+      "title": "The Swift Programming Language · Concurrency",
+      "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/",
+      "kind": "reference",
+      "note": "async/await·Task·취소·actor"
+    },
+    {
+      "n": 42,
+      "title": "Apple WWDC21 · Meet async/await in Swift",
+      "url": "https://developer.apple.com/videos/play/wwdc2021/10132/",
+      "kind": "reference",
+      "note": "완료 핸들러를 async 함수로 바꾸는 법 — 세션 페이지 설명으로 확인(영상은 받지 않음)"
+    },
+    {
+      "n": 43,
+      "title": "Apple Developer · Combine",
+      "url": "https://developer.apple.com/documentation/combine",
+      "kind": "reference",
+      "note": "시간에 따라 오는 값을 Publisher·Subscriber 로 다루는 프레임워크"
+    },
+    {
+      "n": 44,
+      "title": "Apple Developer · UIHostingController",
+      "url": "https://developer.apple.com/documentation/swiftui/uihostingcontroller",
+      "kind": "reference",
+      "note": "UIKit 화면 안에 SwiftUI 화면을 넣는 방법"
+    },
+    {
+      "n": 45,
+      "title": "Swift.org · Swift Package Manager",
+      "url": "https://www.swift.org/documentation/package-manager/",
+      "kind": "reference",
+      "note": "모듈(패키지) 나누기와 의존성 관리"
+    },
+    {
+      "n": 46,
+      "title": "Swift.org · Migrating to Swift 6",
+      "url": "https://www.swift.org/migration/documentation/migrationguide/",
+      "kind": "reference",
+      "note": "데이터 경합 안전성, 모듈별 단계적 이관"
+    },
+    {
+      "n": 47,
+      "title": "Apple Developer · Keychain services",
+      "url": "https://developer.apple.com/documentation/security/keychain-services",
+      "kind": "reference",
+      "note": "토큰·비밀번호 같은 작은 비밀을 기기의 암호화된 저장소에"
+    },
+    {
+      "n": 48,
+      "title": "Apple Developer · Local Authentication",
+      "url": "https://developer.apple.com/documentation/localauthentication",
+      "kind": "reference",
+      "note": "Face ID·Touch ID·기기 암호로 사용자 확인(LAContext)"
+    },
+    {
+      "n": 49,
+      "title": "Apple Developer · Establishing your app's integrity (App Attest)",
+      "url": "https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity",
+      "kind": "reference",
+      "note": "기기에서 키 생성 → Apple 에 키 증명 → 요청마다 증거, 서버가 검증"
+    },
+    {
+      "n": 50,
+      "title": "Apple Developer · Apple Pay (PassKit)",
+      "url": "https://developer.apple.com/documentation/passkit/apple-pay",
+      "kind": "reference",
+      "note": "iOS 지갑 결제의 공개 예 — 쿠팡페이가 쓴다는 근거는 아니다"
+    },
+    {
+      "n": 51,
+      "title": "Advanced Swift (Chris Eidhof · Ole Begemann · Florian Kugler · Ben Cohen, objc.io)",
+      "url": "https://www.objc.io/books/advanced-swift/",
+      "kind": "reference",
+      "note": "값/참조 타입·제네릭·프로토콜·동시성 — Swift 를 깊게 쓰는 사람용 교재"
+    },
+    {
+      "n": 52,
+      "title": "Coupang Careers · [쿠팡페이] Staff iOS Engineer (Core Payment)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8345064",
+      "kind": "posting",
+      "note": "이 공고 — 사용 기술 목록·업무·우대(SDK·E-commerce/O2O). 원티드 사본은 [40]"
+    },
+    {
+      "n": 53,
+      "title": "Tuist 공식 문서 · Generated Xcode projects",
+      "url": "https://docs.tuist.dev/en/guides/develop/projects",
+      "kind": "reference",
+      "note": "Swift 로 모듈 그래프를 선언하고 tuist generate 로 Xcode 프로젝트를 만든다 — .pbxproj 충돌을 피한다"
+    },
+    {
+      "n": 54,
+      "title": "GitHub · Alamofire/Alamofire",
+      "url": "https://github.com/Alamofire/Alamofire",
+      "kind": "reference",
+      "note": "Swift HTTP 네트워킹 라이브러리 — 요청 재시도(RequestInterceptor)·응답 검증"
+    },
+    {
+      "n": 55,
+      "title": "Apple Developer · XCTest",
+      "url": "https://developer.apple.com/documentation/xctest",
+      "kind": "reference",
+      "note": "단위·UI·성능 테스트 틀"
+    },
+    {
+      "n": 56,
+      "title": "Apple Developer · Performance and metrics (Xcode·Instruments)",
+      "url": "https://developer.apple.com/documentation/xcode/performance-and-metrics",
+      "kind": "reference",
+      "note": "Instruments 로 CPU·메모리·출시 앱 지표를 재는 안내 모음"
+    },
+    {
+      "n": 57,
+      "title": "Bitrise Docs · Getting started with iOS projects",
+      "url": "https://docs.bitrise.io/en/bitrise-ci/getting-started/quick-start-guides/getting-started-with-ios-projects",
+      "kind": "reference",
+      "note": "모바일 CI — 저장소 연결·Xcode 테스트·코드 서명·IPA 배포"
+    },
+    {
+      "n": 58,
+      "title": "objc.io Issue 13 · Architecting iOS Apps with VIPER (Jeff Gilbert · Conrad Stoll, 2014)",
+      "url": "https://www.objc.io/issues/13-architecture/viper/",
+      "kind": "reference",
+      "note": "Clean Architecture 를 iOS 에 옮긴 VIPER(View·Interactor·Presenter·Entity·Router) — 거대한 뷰 컨트롤러와 테스트 어려움을 풀려고"
+    },
+    {
+      "n": 59,
+      "title": "Swift.org Blog · Library Evolution in Swift",
+      "url": "https://www.swift.org/blog/library-evolution/",
+      "kind": "reference",
+      "note": "바이너리 프레임워크를 앱과 따로 배포할 때 — BUILD_LIBRARY_FOR_DISTRIBUTION, 더하기만 하는 변경, enum switch 비용"
+    },
+    {
+      "n": 60,
+      "title": "Swift.org · API Design Guidelines",
+      "url": "https://www.swift.org/documentation/api-design-guidelines/",
+      "kind": "reference",
+      "note": "쓰는 자리에서 뜻이 분명한 이름 — 공개 API 이름 짓기 기준"
     }
   ],
   "caveat": "쿠팡페이 안드로이드 팀을 다룬 회사 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음 — 드로이드나이츠 등에서도 쿠팡 발표를 못 찾음). 회사 근거는 공고 두 판, 쿠팡페이 팀 소개, 쿠팡 엔지니어링 블로그의 안드로이드 글 네 편이 전부입니다 — 2022년 메시지 버스 글은 웹 아카이브로 전부 읽었고, 2018년 구조 3부작은 본문이 막혀 검색 요약으로만 확인했습니다. 블로그 글은 쿠팡 앱 전체 이야기라 쿠팡페이 팀 구조와 같다는 보장은 없습니다. 결제·보안·Flutter 부분은 Android·Flutter·OWASP·Stripe 공식 문서로 '보통 이런 것'을 보였습니다. 그린하우스 원문과 원티드 사본은 문장이 달라 두 판의 줄을 모두 풀었습니다. 코드 예시는 이 실행 환경에서 Kotlin 을 돌릴 수 없어 같은 로직을 파이썬으로 옮겨 돌려 출력을 확인했습니다.",
@@ -1036,6 +1487,237 @@
       "level": "입문",
       "url": "https://scrumguides.org/scrum-guide.html",
       "why": "애자일의 대표 틀을 짧게. 우대 '애자일' 줄의 공통 말."
+    },
+    {
+      "id": "swift-book",
+      "title": "The Swift Programming Language",
+      "by": "Apple · Swift.org",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.swift.org/swift-book/",
+      "why": "요건 'Swift 기반 서비스 개발'의 바닥 — 옵셔널·값 타입·프로토콜·오류 처리를 공식 문법으로 다시 확인한다."
+    },
+    {
+      "id": "yagom-swift",
+      "title": "스위프트 프로그래밍 (3판)",
+      "by": "야곰 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%EC%9C%84%ED%94%84%ED%8A%B8%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D%20%EC%95%BC%EA%B3%B0",
+      "why": "Swift 문법과 프로토콜 지향 설계를 한국어로 한 권에. 안드로이드에서 넘어오는 사람이 먼저 읽기 좋다."
+    },
+    {
+      "id": "advanced-swift",
+      "title": "Advanced Swift (5판)",
+      "by": "Chris Eidhof · Ole Begemann · Florian Kugler · Ben Cohen · objc.io",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.objc.io/books/advanced-swift/",
+      "why": "'Swift 경험이 풍부한 분'의 Staff 수준 — 값·참조 타입의 비용, 제네릭·프로토콜 설계, 동시성을 깊게."
+    },
+    {
+      "id": "swift-concurrency",
+      "title": "The Swift Programming Language · Concurrency",
+      "by": "Swift 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/",
+      "why": "요건의 Async/Await — Task·취소·actor 를 공식 설명으로."
+    },
+    {
+      "id": "wwdc-async",
+      "title": "Meet async/await in Swift (WWDC21)",
+      "by": "Apple",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/videos/play/wwdc2021/10132/",
+      "why": "완료 핸들러로 짠 네트워크 코드를 async 함수로 옮기는 과정을 Apple 엔지니어가 직접 보여 준다."
+    },
+    {
+      "id": "combine-doc",
+      "title": "Combine",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/documentation/combine",
+      "why": "요건의 Combine — 입력값 검증·화면 상태 묶기에 쓰는 Publisher 연산자."
+    },
+    {
+      "id": "swiftui-intro",
+      "title": "Introducing SwiftUI",
+      "by": "Apple 공식 튜토리얼",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://developer.apple.com/tutorials/swiftui",
+      "why": "요건의 SwiftUI — 상태로 화면을 그리는 방식을 공식 예제로 따라 만든다."
+    },
+    {
+      "id": "swiftpm",
+      "title": "Swift Package Manager",
+      "by": "Swift.org",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.swift.org/documentation/package-manager/",
+      "why": "업무 '아키텍처 설계' — 결제 기능을 패키지(모듈)로 떼는 도구. 같은 회사 iOS 공고에 SPM·Tuist 가 적혀 있다."
+    },
+    {
+      "id": "swift-migration",
+      "title": "Migrating to Swift 6",
+      "by": "Swift.org",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.swift.org/migration/documentation/migrationguide/",
+      "why": "업무 '기술 방향성' — 데이터 경합 검사를 모듈별로 켜 가는 순서를 정할 때 기준이 된다."
+    },
+    {
+      "id": "ios-keychain",
+      "title": "Keychain services",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/documentation/security/keychain-services",
+      "why": "우대 '인증·보안' — 결제 토큰을 어디에 어떻게 두나."
+    },
+    {
+      "id": "local-auth",
+      "title": "Local Authentication",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/documentation/localauthentication",
+      "why": "우대 '인증' — Face ID·Touch ID 로 결제를 승인하는 흐름."
+    },
+    {
+      "id": "app-attest",
+      "title": "Establishing your app's integrity (App Attest)",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://developer.apple.com/documentation/devicecheck/establishing-your-app-s-integrity",
+      "why": "우대 '보안' — 서버가 '진짜 우리 앱에서 온 요청'인지 확인하는 iOS 쪽 방법(안드로이드의 Play Integrity 짝)."
+    },
+    {
+      "id": "apple-pay-doc",
+      "title": "Apple Pay (PassKit)",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/documentation/passkit/apple-pay",
+      "why": "우대 'Wallet' — iOS 지갑 결제가 앱·서버·결제사 사이에서 토큰을 주고받는 공개 예."
+    },
+    {
+      "id": "viper-objcio",
+      "title": "Architecting iOS Apps with VIPER",
+      "by": "Jeff Gilbert · Conrad Stoll · objc.io Issue 13 (2014)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.objc.io/issues/13-architecture/viper/",
+      "why": "기술 목록의 VIPER — 화면 하나를 다섯 역할로 나누는 이유를 처음 제안한 글에서."
+    },
+    {
+      "id": "tuist-doc",
+      "title": "Tuist · Generated Xcode projects",
+      "by": "Tuist 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.tuist.dev/en/guides/develop/projects",
+      "why": "기술 목록의 Tuist — 모듈이 수십 개인 앱의 프로젝트 파일을 코드로 선언하고 만드는 법."
+    },
+    {
+      "id": "alamofire",
+      "title": "Alamofire",
+      "by": "Alamofire Software Foundation · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/Alamofire/Alamofire",
+      "why": "기술 목록의 Alamofire — 요청 가로채기(토큰 붙이기)·재시도·응답 검증을 결제 API 에 거는 자리."
+    },
+    {
+      "id": "xctest-doc",
+      "title": "XCTest",
+      "by": "Apple Developer",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://developer.apple.com/documentation/xctest",
+      "why": "기술 목록의 XCTest — 결제 상태 전이·금액 계산을 단위 테스트로 묶는 기본 틀."
+    },
+    {
+      "id": "xcode-perf",
+      "title": "Performance and metrics",
+      "by": "Apple Developer (Xcode)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://developer.apple.com/documentation/xcode/performance-and-metrics",
+      "why": "기술 목록의 Instruments·자격 '성능 최적화' — 재는 도구와 출시 앱 지표 읽는 법."
+    },
+    {
+      "id": "bitrise-ios",
+      "title": "Getting started with iOS projects",
+      "by": "Bitrise Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.bitrise.io/en/bitrise-ci/getting-started/quick-start-guides/getting-started-with-ios-projects",
+      "why": "기술 목록의 Bitrise — 테스트·서명·배포를 CI 로 돌리는 흐름."
+    },
+    {
+      "id": "swift-api-guide",
+      "title": "API Design Guidelines",
+      "by": "Swift.org",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.swift.org/documentation/api-design-guidelines/",
+      "why": "우대 'SDK 설계' — 남이 쓸 공개 API 의 이름·인자 기준."
+    },
+    {
+      "id": "library-evolution",
+      "title": "Library Evolution in Swift",
+      "by": "Swift.org Blog",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.swift.org/blog/library-evolution/",
+      "why": "우대 'SDK 설계' — 바이너리로 나간 SDK 를 앱을 다시 빌드시키지 않고 고치는 규칙."
     }
   ],
   "study_path": [
@@ -1118,5 +1800,6 @@
     "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
     "near": "2호선 구의역 근처 {추론}",
     "note": "원티드 사본의 근무지 칸이다 [2]. 쿠팡페이 팀 안내는 잠실 오피스를 주 근무지로 적어 그 뒤 옮긴 것으로 보인다 [3] {추론}."
-  }
+  },
+  "updated_at": "2026-12-10"
 }

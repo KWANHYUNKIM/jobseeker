@@ -1,0 +1,1062 @@
+{
+ "id": "coupang-search-ml-infra-offline-training-sr-staff-mtv",
+ "company": "쿠팡",
+ "role": "Sr. Staff ML 인프라 엔지니어 — 오프라인 인프라·학습",
+ "team": "Search & Discovery 조직 · ML 인프라 (마운틴뷰)",
+ "jobs": [
+  "ats-greenhouse:coupang:8081184"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 검색·추천 모델이 먹는 **데이터(행동 로그 → 학습 데이터)와 학습 파이프라인**을 한 사람이 책임지고 정리·키우는 자리입니다. 공고는 사용자 행동 기록 수십억 건과 PB(페타바이트) 단위 원본 로그를 엔지니어·과학자가 바로 쓰는 데이터로 바꾸고, 모델을 실시간으로 서빙하는 일까지 적었습니다.[1]",
+  "env": "쿠팡 검색 랭킹 모델은 1년 넘는 구매 기록으로 학습하고 GPU 에서 P99 32ms 로 돕니다.[3] 학습 데이터 원본은 아시아·태평양 지역 객체 저장소 데이터 레이크에 있고, 학습은 AWS 여러 지역과 사내 쿠버네티스 GPU 클러스터에서 돌며 그 사이에 분산 캐시를 둡니다.[6][7] 데이터 처리는 Hive·Spark·Presto·Airflow 입니다.[1][9]",
+  "oneline": "모델을 만드는 사람보다 **모델이 먹을 데이터와 학습이 도는 길을 믿을 수 있게 만드는** 사람. 검색 매출의 절반이 이 길 위에 있습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Proactively drive the execution of end-to-end data platform, data quality roadmap for Search & Discovery ML efforts",
+   "short": "검색·추천 ML 이 쓰는 데이터의 '무엇을 언제 고칠지' 계획(로드맵)을 직접 세우고 끝까지 밀고 가는 일.",
+   "why": "공고는 쿠팡 매출의 절반 넘게가 검색과 추천에서 바로 나온다고 적었습니다.[1] 모델이 아무리 좋아도 학습 데이터가 빠지거나 틀리면 순위가 조용히 나빠집니다. 쿠팡 데이터 플랫폼 팀은 로그 명세가 없어서 지표를 믿을 수 없게 된 일을 겪고, 그 뒤 로그 스키마 등록·품질 검사를 만들었다고 썼습니다.[8]",
+   "actually": {
+    "intro": "'데이터 품질 로드맵' 에 보통 들어가는 항목입니다. 쿠팡 자료에 있는 것은 번호를 달았습니다.",
+    "items": [
+     "**로그 계약** — 앱·웹이 남기는 행동 기록(노출·클릭·장바구니·구매)마다 스키마·주인·받아 쓰는 팀을 등록한다.[8]",
+     "**품질 검사** — 행 수·중복 키·NULL 비율·값 범위를 매일 재고, 벗어나면 알린다. 쿠팡은 이걸로 데이터 유실을 찾는 시간을 3일에서 2시간으로 줄였다.[8]",
+     "**마감 시각(SLA)** — '학습 데이터는 매일 몇 시까지 준비' 같은 약속과 늦어질 때의 조기 경보.[8]",
+     "**학습/서빙 어긋남 줄이기** — 서빙 때 쓴 특징 값을 그대로 남겨 학습에 쓰는 방식으로 옮기기.[16][17]",
+     "**우선순위** — 위 항목들을 '모델 지표에 얼마나 영향을 주나'로 줄 세워 분기 계획으로 만든다. {추론}"
+    ]
+   },
+   "how_far": "Sr. Staff 는 검사 코드를 짜는 사람이 아니라 **무엇을 재고 무엇부터 고칠지 정하고 여러 팀을 그 순서로 맞추는** 사람입니다.[25] 면접에서는 '데이터 문제로 모델 지표가 흔들린 일을 어떻게 찾고 막았나'를 숫자로 말할 수 있어야 합니다. {추론}",
+   "refs": [1, 8, 16, 17, 25],
+   "study": ["cp-dp-2019", "tfdv", "huyen-mlsd", "staff-path"]
+  },
+  {
+   "section": "task",
+   "quote": "Take ownership, consolidate and optimize the Search & Discovery core data logging, processing, and ML model training pipelines",
+   "short": "팀마다 따로 만든 로그 수집·가공·학습 파이프라인을 하나로 모아 주인이 되고, 더 빠르고 싸게 만드는 일.",
+   "why": "'consolidate(통합)'라는 말은 지금 비슷한 파이프라인이 여러 벌 있다는 뜻입니다. {추론} 쿠팡 ML 플랫폼 글은 사내 ML 작업이 한 해 10만 회를 넘고 프로젝트가 600개가 넘는다고 적었고[4], 검색 랭킹 논문은 모델 하나를 1년 치 데이터로, 매일 이어서 학습한다고 적었습니다.[3]",
+   "flows": [
+    {
+     "caption": "검색 랭킹 학습 데이터가 만들어지는 길(보통 모양) {추론}[3][8][9]",
+     "steps": [
+      "행동 로그 수집 · 노출·클릭·구매, 분당 수백만 건",
+      "원본 저장 · S3 데이터 레이크·Hive 표",
+      "정답 붙이기 · 노출 줄에 7일 안 구매 여부",
+      "특징 붙이기 · 노출 시각 기준 값",
+      "학습 데이터 · 날짜별 파티션 파일",
+      "학습 · GPU 클러스터, 매일 이어서",
+      "검증·배포 · 지표 확인 후 서빙"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**로그 수집** — 쿠팡 데이터 플랫폼은 2022년 분당 710만 건의 로그를 받았다.[11]",
+     "**정답 정의** — 쿠팡 랭킹 논문의 정답은 '검색 결과에서 본 상품을 7일 안에 샀나'다. 그러니 오늘 노출 데이터는 7일 뒤에야 완성된다.[3]",
+     "**긴 기간 데이터** — 같은 논문에서 학습 기간을 300일 → 500일로 늘리자 지표가 계속 올랐다. 데이터가 길수록 파이프라인 비용이 커진다.[3]",
+     "**이어 학습** — 매일 처음부터 다시 학습하지 않고 어제 모델에 새 날짜를 더 먹인다. 논문은 이어 학습과 처음부터 학습의 비용 차이(+36% 대 +264%)를 비교했다.[3]",
+     "**학습 데이터 옮기기 없애기** — 쿠팡은 학습 전에 데이터를 GPU 클러스터로 복사·검증하느라 하루가 걸리던 단계를 분산 캐시로 없앴다.[6][7]"
+    ]
+   },
+   "how_far": "모든 걸 새로 짜는 게 아니라 **겹치는 파이프라인을 찾아 하나로 줄이고, 이관 중에도 모델 학습이 멈추지 않게** 하는 것이 핵심입니다. 옛 결과와 새 결과를 나란히 돌려 같은지 대조하는 단계가 꼭 들어갑니다. {추론}",
+   "refs": [3, 4, 6, 7, 8, 9, 11],
+   "study": ["coupang-cvr", "coupang-cache", "cp-dp-2019", "fde-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and scale data infrastructure that powers batch and real-time data processing, monitoring, and debugging for ML experiments",
+   "short": "하루 단위(배치)와 초 단위(실시간) 데이터 처리를 모두 받쳐, ML 실험을 돌리고·지켜보고·고칠 수 있게 하는 일.",
+   "why": "검색 랭킹은 A/B 실험으로 판정합니다. 쿠팡은 동시에 실험을 약 800개 돌리고[11], 실험 지표를 Hive 하루 배치 → Spark 4시간 배치 + 실시간으로 바꿔 왔습니다.[13] 실험이 많을수록 '왜 이 모델 점수가 이상하지?'를 데이터로 따라가 보는 도구가 필요합니다.",
+   "actually": {
+    "items": [
+     "**배치** — 매일 밤 Spark 로 학습 데이터·실험 지표 표를 만든다.[9][13]",
+     "**실시간** — 방금 일어난 클릭·구매를 몇 초 안에 특징(예: 최근 1시간 클릭 수)으로 만든다. 쿠팡이츠 데이터 플랫폼은 30초 안팎 준실시간과 1초 미만 실시간 길을 따로 두고 Spark 처리 결과를 Kafka 로 흘린다.[28]",
+     "**감시** — 특징 분포가 어제와 달라졌는지, 로그 양이 줄었는지 매일 재고 알린다.[8][18]",
+     "**디버깅** — 한 검색 요청이 받은 특징 값·모델 점수·최종 순위를 남겨 두고 나중에 다시 꺼내 보는 도구. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "로그 양이 갑자기 줄었나 — 중앙값 기준 경보",
+     "body": "지난 7일 행 수(백만)의 중앙값과 MAD(중앙값에서 떨어진 거리의 중앙값)로 오늘 값을 잽니다. 평균·표준편차보다 튀는 날에 덜 흔들립니다. 숫자는 가상입니다(직접 돌린 출력: median=412 MAD=6 robust_z=-12.5 → ALERT).",
+     "lang": "python",
+     "code": "import statistics as st\nhist = [412, 405, 420, 398, 415, 409, 418]\ntoday = 301\nmed = st.median(hist)\nmad = st.median(abs(x - med) for x in hist)\nz = (today - med) / (1.4826 * mad)\nprint(f\"median={med} MAD={mad} robust_z={z:.1f}\")\nprint(\"ALERT: row count drop\" if abs(z) > 5 else \"ok\")"
+    }
+   ],
+   "how_far": "Kafka·Flink 클러스터를 직접 운영하는 것은 데이터 플랫폼 팀 몫일 가능성이 큽니다. 이 자리는 **그 위에 검색 ML 용 배치·실시간 길을 설계하고, 둘이 같은 숫자를 내는지** 책임집니다. {추론}",
+   "refs": [8, 9, 11, 13, 18, 28],
+   "study": ["ddia", "spark-guide", "airflow-book", "tfdv"]
+  },
+  {
+   "section": "task",
+   "quote": "Drive design and implementation of scalable ML based ranking system and online ML inference services",
+   "short": "학습한 랭킹 모델이 검색 요청마다 수십 ms 안에 점수를 내도록, 실시간 추론 서비스를 설계·구현하는 일.",
+   "why": "공고 제목은 '오프라인·학습'이지만 업무에는 온라인 서빙도 있습니다.[1] 쿠팡 랭킹 논문은 모델을 8배 키운 뒤 CPU 와 GPU 가 할 일을 나눠 P99 지연을 82ms → 32ms 로 줄였고, 서버 묶음 처리량을 4.2k → 13.6k QPS(50ms 기준)로 올렸다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**3단계 검색** — 검색어 이해 → 후보 찾기 → 순위. 랭킹 신호는 색인 플랫폼으로 넘긴다.[12]",
+     "**서빙 도구** — 쿠팡 ML 플랫폼은 Seldon·TFServing·Triton 을 쓰고, 배포 전에 모델 크기·학습/서빙 어긋남을 검사한 뒤 일부 트래픽에만 먼저 내보낸다(카나리).[4]",
+     "**CPU-GPU 나누기** — 특징 가공은 CPU, 큰 행렬 계산은 GPU 로 나눠 꼬리 지연을 줄인다.[3]",
+     "**꼬리 지연** — 요청 하나가 여러 하위 호출을 기다리면, 하위 하나가 가끔만 느려도 전체가 자주 느려진다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "하위 호출이 많을수록 꼬리가 길어진다",
+     "body": "하위 호출 하나가 1% 확률로 느리다고 할 때, 요청 하나가 N개를 모두 기다리면 그중 하나라도 느릴 확률은 1 − 0.99^N 입니다(직접 돌린 출력). 그래서 P99 를 따로 잽니다.[20]",
+     "lang": "python",
+     "code": "for n in (1, 10, 50, 100):\n    print(n, f\"{1 - 0.99**n:.1%}\")\n# 1 1.0%\n# 10 9.6%\n# 50 39.5%\n# 100 63.4%"
+    }
+   ],
+   "how_far": "랭킹 모델 구조는 랭킹 엔지니어가 정합니다. 이 자리는 **그 모델을 정해진 지연·비용 안에서 돌게 하는 시스템과, 학습 때와 같은 특징이 서빙에도 들어가게 하는 길**을 맡습니다. {추론}",
+   "refs": [1, 3, 4, 12, 20],
+   "study": ["coupang-cvr", "coupang-mlp", "tail-at-scale", "huyen-mlsd"]
+  },
+  {
+   "section": "task",
+   "quote": "Build strong cross-functional partnerships with Data Scientists, Analysts, Product Managers, Indexing Platform Engineers, Ranking Engineers and Data Platform Engineers",
+   "short": "데이터 과학자·분석가·PM·색인·랭킹·데이터 플랫폼 엔지니어 — 이 데이터를 쓰거나 만드는 여섯 무리와 손발을 맞추는 일.",
+   "why": "이 자리의 데이터는 위(데이터 플랫폼)에서 받아 옆(색인·랭킹)과 아래(과학자·분석가)로 나갑니다. 공고가 여섯 직군을 하나씩 이름으로 적은 이유입니다.[1]",
+   "actually": {
+    "items": [
+     "**데이터 플랫폼** — 원본 로그·레이크·스케줄러를 운영한다. 쿠팡 데이터 플랫폼은 데이터 세트 15만 개, 하루 작업 12만 개 규모다.[11]",
+     "**색인 플랫폼** — 상품 정보와 랭킹 신호를 검색 엔진에 넣는다.[12]",
+     "**랭킹 엔지니어** — 모델을 만든다. 새 특징이 필요하면 이 자리에 요청한다. {추론}",
+     "**과학자·분석가·PM** — 실험 결과를 읽고 다음에 무엇을 할지 정한다.[11][13]"
+    ]
+   },
+   "how_far": "회의를 많이 하는 게 아니라, **누가 어떤 데이터를 언제까지 무슨 품질로 주고받는지를 글로 정해 두는 것**(데이터 계약·마감 시각)이 실제 산출물입니다.[8] {추론}",
+   "refs": [1, 8, 11, 12, 13],
+   "study": ["staff-path", "tech-writing"]
+  },
+  {
+   "section": "task",
+   "quote": "to understand both the offline and online needs and deliver on those needs",
+   "short": "오프라인(학습·분석)과 온라인(실시간 서빙)이 각각 무엇을 원하는지 알아내고 실제로 만들어 주는 일.",
+   "why": "오프라인은 '많이·정확히·다시 돌릴 수 있게', 온라인은 '빠르게·끊기지 않게'를 원합니다. 둘이 같은 특징을 서로 다른 코드로 계산하면 학습 때와 서빙 때 값이 달라져 모델이 조용히 나빠집니다.[16][17]",
+   "actually": {
+    "items": [
+     "**오프라인 요구** — 과거 어느 날짜든 그날 기준으로 학습 데이터를 다시 만들 수 있어야 한다(백필).[8]",
+     "**온라인 요구** — 같은 특징을 수 ms 안에 꺼내야 한다. 쿠팡은 오프라인·온라인 저장소를 같이 가진 Feast 특징 저장소를 쓴다.[4][19]",
+     "**한 정의, 두 길** — 특징 정의를 한 곳에 두고 배치·실시간 계산을 거기서 만들게 한다.[19][24]"
+    ]
+   },
+   "how_far": "요구를 받아 적는 데서 끝나지 않고 **'이 특징은 오프라인·온라인 값이 99.9% 같다' 같은 확인 가능한 약속**으로 바꿔 넘겨야 합니다. {추론}",
+   "refs": [4, 8, 16, 17, 19, 24],
+   "study": ["feast-docs", "rules-ml", "huyen-mlsd"]
+  },
+  {
+   "section": "task",
+   "quote": "Research, analyze and select technical approaches for solving difficult and challenging development and integration problems, coach and mentor other engineers in process and methodologies",
+   "short": "어려운 기술 문제의 풀이 방법을 조사·비교해 고르고, 다른 엔지니어가 그 방식으로 일하도록 가르치는 일.",
+   "why": "공고 소개는 이 자리를 'Staff Software Engineer' 로 부르고, 해결사(problem solver)를 원한다고 적었습니다.[1] Staff 이상은 혼자 잘하는 것보다 **방향을 고르고 그 결정을 글로 남겨 팀이 따라오게** 하는 직급입니다.[25]",
+   "actually": {
+    "items": [
+     "**고르기의 예** — 학습 데이터를 GPU 클러스터로 미리 복사할지, 클라우드 병렬 파일 시스템을 쓸지, 분산 캐시를 둘지. 쿠팡은 캐시를 골랐고 병렬 파일 시스템보다 입출력이 약 40% 빨랐다.[6]",
+     "**설계 문서** — 대안 2~3개, 비용·위험, 고른 이유를 남긴다.[25]",
+     "**코칭** — 코드 리뷰·설계 리뷰·장애 회고로 같은 실수가 반복되지 않게 한다.[25]"
+    ]
+   },
+   "how_far": "면접에서는 '대안을 어떻게 비교했고, 무엇을 버렸고, 결과가 숫자로 어땠나'를 한 사례로 깊게 말할 수 있어야 합니다. {추론}",
+   "refs": [1, 6, 25],
+   "study": ["staff-path", "coupang-cache"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, electrical engineering, mathematics, statistics or\nclosely related fields",
+   "short": "컴퓨터·전자·수학·통계 또는 가까운 전공의 학사 학위.",
+   "why": "미국 쿠팡 공고의 기본 문구입니다. 같은 조직 이전 공고도 같은 전공 목록을 적었습니다.[1][2]",
+   "how_far": "석·박사는 요구하지 않습니다. 이 직급에서는 전공보다 아래 경력·우대 요건이 훨씬 무겁게 보입니다. {추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "5 years of professional experience in applied machine learning",
+   "short": "응용 ML(실제 서비스에 들어간 머신러닝) 실무 5년 이상.",
+   "why": "같은 일을 적은 이전 Senior Staff 공고(R0069890, 2026-07 내려감)는 **8년**을 요구했습니다. 이번 공고는 5년으로 낮췄고 업무·우대 문장은 같습니다.[1][2]",
+   "how_far": "'응용 ML' 이라 연구 경력보다 **모델이 실제 서비스에 들어가 매출·지표를 바꾼 경험**이 들어가야 합니다. Sr. Staff 라 5년은 최소선이고, 실제 뽑히는 사람은 데이터·학습 인프라를 이끈 경험이 더 길 수 있습니다. {추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in machine learning, deep learning, and statistical modeling",
+   "short": "인프라를 맡아도 모델을 이해해야 해서 — 머신러닝·딥러닝·통계 모델링 경험.",
+   "why": "학습 파이프라인을 고치려면 모델이 무엇을 먹고 무엇을 맞히는지 알아야 합니다. 쿠팡 랭킹 모델은 목록 단위 손실(softmax), 클릭·장바구니 보조 목표, 임베딩 특징을 쓰는 딥러닝 모델입니다.[3]",
+   "actually": {
+    "items": [
+     "**정답의 뜻** — '7일 안 구매'로 정답을 정하면 7일이 지나야 데이터가 완성된다. 파이프라인 설계가 바로 바뀐다.[3]",
+     "**데이터 새는 것(누수)** — 노출 뒤에 생긴 값을 특징으로 쓰면 오프라인 점수만 좋고 실제로는 나빠진다.[16][17]",
+     "**통계** — 실험 지표의 분산·신뢰구간을 알아야 '이 파이프라인 변경이 모델을 망쳤나'를 가린다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "특징을 '노출 시각 기준' 으로 붙여야 하는 이유",
+     "body": "상품 A 의 7일 클릭 수가 9시 10 → 12시 25 → 18시 90 으로 바뀌었습니다. 11시·13시 노출 줄에 '지금 값(90)'을 붙이면 미래가 새고, 노출 직전 값을 붙여야 맞습니다(직접 돌린 출력: 11시 wrong=90 right=10, 13시 wrong=90 right=25). 특징 저장소의 point-in-time 조인이 하는 일입니다.[19]",
+     "lang": "python",
+     "code": "import bisect\nfeat_ts, feat_val = [9, 12, 18], [10, 25, 90]\nfor ts, bought in [(11, 0), (13, 1)]:\n    wrong = feat_val[-1]\n    right = feat_val[bisect.bisect_right(feat_ts, ts) - 1]\n    print(ts, bought, wrong, right)\n# 11 0 90 10\n# 13 1 90 25"
+    }
+   ],
+   "how_far": "새 모델 구조를 연구할 수준은 아닙니다. **손실·정답·특징·평가 지표가 데이터에서 어떻게 나오는지 설명하고, 데이터 버그가 모델에 어떤 증상으로 보이는지** 알면 됩니다. {추론}",
+   "refs": [3, 13, 16, 17, 19],
+   "study": ["d2l", "islr", "coupang-cvr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in Python and/or Java, with experience in building production grade ML\nsystems",
+   "short": "Python 이나 Java 로 실제 서비스에 들어가는(운영 수준) ML 시스템을 만들어 본 경험.",
+   "why": "쿠팡 ML 플랫폼은 Python SDK·주피터로 학습을 다루고[4], 공고의 기술 목록에는 Python·Java·Scala 가 함께 있습니다.[1] 데이터 처리는 Spark(Scala·Java·Python), 서빙 쪽은 Java 서비스가 섞인 환경으로 보입니다. {추론}",
+   "level": {
+    "basic": "Python 자료구조·클래스·테스트, Java 기본 문법·컬렉션",
+    "work": "PySpark/Spark 작업, 패키지·의존성 관리, 로깅·지표, 단위·통합 테스트",
+    "team": "운영 수준 — 재시도·멱등(다시 돌려도 결과가 같음)·모니터링·롤백까지 갖춘 파이프라인과 서비스"
+   },
+   "actually": {
+    "items": [
+     "**운영 수준의 뜻** — 실패하면 알리고, 다시 돌리면 같은 결과가 나오고, 학습/서빙 어긋남을 배포 전에 검사한다.[4][17]",
+     "**ML 시스템 코드의 대부분은 모델이 아니다** — 데이터 수집·검증·특징·서빙·감시 코드가 훨씬 크다.[17]"
+    ]
+   },
+   "how_far": "두 언어 다 잘할 필요는 없고 'and/or' 입니다. 다만 Spark·서빙 코드를 읽고 고칠 정도로는 둘 다 읽혀야 편합니다. {추론}",
+   "refs": [1, 4, 17],
+   "study": ["tech-debt", "huyen-mlsd", "rules-ml"]
+  },
+  {
+   "section": "preference",
+   "quote": "Computer science fundamentals: data structures, algorithms, performance complexity, and implications of computer architecture on software performance (e.g., I/O and memory tuning)",
+   "short": "PB 데이터와 GPU 학습에서는 입출력·메모리가 병목이라, 자료구조·알고리즘과 하드웨어가 성능에 주는 영향을 알아야 해서.",
+   "why": "쿠팡은 학습 데이터를 느린 저장소에 두면 GPU 가 놀았고, 빠른 병렬 파일 시스템은 비싸고 잘 안 커졌다고 했습니다. 그래서 NVMe 디스크에 자주 쓰는 데이터만 올리는 분산 캐시를 두었습니다.[6][7]",
+   "actually": {
+    "items": [
+     "**입출력이 GPU 를 굶긴다** — 데이터를 읽는 속도가 GPU 계산보다 느리면 비싼 GPU 가 기다린다.[6]",
+     "**열(column) 저장** — 300개 특징 중 20개만 읽을 때 Parquet 같은 열 저장 형식은 필요한 열만 읽는다.[26]",
+     "**메모리** — Spark 셔플·조인에서 한 키에 데이터가 몰리면(치우침) 한 작업만 메모리가 넘친다.[21]",
+     "**정밀도** — float32 를 bf16 으로 바꾸면 같은 데이터가 반으로 준다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "학습 데이터 크기를 머리로 재 보기",
+     "body": "행 10억 × 특징 300개면 float32 로 1.2 TB, bf16 으로 0.6 TB 입니다. 1 GB/s 로 한 번 훑으면 0.33시간, 10 GB/s 면 0.03시간(직접 돌린 출력). 하루에 여러 모델이 여러 번 훑으면 저장소 속도가 곧 학습 속도입니다. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "rows, feats = 1_000_000_000, 300\nfor name, b in ((\"float32\", 4), (\"bf16\", 2)):\n    print(name, f\"{rows*feats*b/1e12:.1f} TB\")\nfor gbps in (1, 10):\n    print(f\"{gbps} GB/s -> {rows*feats*4/(gbps*1e9)/3600:.2f} h\")\n# float32 1.2 TB / bf16 0.6 TB / 1 GB/s -> 0.33 h / 10 GB/s -> 0.03 h"
+    }
+   ],
+   "how_far": "알고리즘 문제 풀이보다 **'이 작업이 왜 느린가'를 CPU·메모리·디스크·네트워크 중 어디서 막히는지로 쪼개 설명하는 능력**이 이 줄의 뜻입니다. {추론}",
+   "refs": [6, 7, 21, 26],
+   "study": ["csapp", "sys-perf", "parquet-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Big Data tools and ETL frameworks (Hadoop, Hive, Presto, Spark, Scala, Apache Airflow, etc.)",
+   "short": "쿠팡 데이터 플랫폼이 바로 이 도구들(Hive·Presto·Spark·Airflow) 위에 서 있어서.",
+   "why": "쿠팡 데이터 플랫폼은 MySQL → Hive 로 시작해 S3 데이터 레이크 위에서 Hive·Spark·Presto 를 쓰고[9], 분석 마트를 Hive 에서 EMR 위 Spark 로 옮겼습니다.[10] 작업 순서는 Airflow 로 걸고, 메타데이터로 DAG 를 만들어 백필·SLA 감지를 자동화했습니다.[8]",
+   "actually": {
+    "items": [
+     "**Hive** — 데이터 레이크 위 표 정의(날짜 파티션).[9]",
+     "**Spark** — 학습 데이터·마트 만들기. Scala 나 PySpark 로 쓴다.[9][10]",
+     "**Presto** — 큰 표를 빠르게 대화식으로 조회.[9]",
+     "**Airflow** — '로그 적재가 끝나면 정답 붙이기, 그다음 특징 붙이기' 같은 순서와 재실행.[8][22]",
+     "**규모** — 2022년 쿠팡 데이터 플랫폼은 31.5PB, 하루 작업 12만·조회 50만, 하루 EMR 노드 5만 5천 개였다.[11]"
+    ]
+   },
+   "how_far": "도구 사용법보다 **큰 표를 다룰 때 파티션·셔플·치우침을 다루는 감각과, 실패한 날짜만 골라 다시 돌리는 파이프라인 설계**가 중요합니다.[21][22]",
+   "refs": [8, 9, 10, 11, 21, 22],
+   "study": ["spark-guide", "spark-docs", "airflow-book", "cp-dp-2022a"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with ML frameworks such as Tensorflow and Pytorch",
+   "short": "학습 파이프라인 끝에서 실제로 데이터를 먹는 것이 TensorFlow·PyTorch 학습 코드라서.",
+   "why": "쿠팡 ML 플랫폼은 쿠버네티스 위에서 PyTorch 분산 학습(DDP·FSDP)을 돌리고 TFServing·Triton 으로 서빙합니다.[4] 큰 모델은 Kubeflow PyTorchJob·DeepSpeed 로 학습합니다.[5]",
+   "actually": {
+    "items": [
+     "**데이터 로더** — 파일을 읽어 GPU 로 묶음(batch)을 넘기는 부분. 여기가 느리면 GPU 가 논다.[6]",
+     "**분산 학습** — GPU 여러 장이 같은 모델을 나눠 학습하고 기울기를 맞춘다(DDP).[23]",
+     "**체크포인트** — 이어 학습을 하려면 어제 모델과 옵티마이저 상태를 저장·복원해야 한다.[3]"
+    ]
+   },
+   "how_far": "모델 코드를 처음부터 쓰기보다 **학습 코드가 데이터를 어떻게 읽고, 어디서 느려지고, 여러 GPU 에서 어떻게 나뉘는지** 알면 됩니다. {추론}",
+   "refs": [3, 4, 5, 6, 23],
+   "study": ["ddp-docs", "d2l", "coupang-llm"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with deploying highly robust and scalable data pipelines processing petabytes of data",
+   "short": "이 자리가 다루는 원본 로그가 PB 단위라서 — 그 규모에서 안 끊기는 파이프라인을 올려 본 경험.",
+   "why": "공고는 PB 단위 원본 로그를 직접 언급합니다.[1] 쿠팡 데이터 플랫폼은 로그 데이터가 1년 새 약 3배가 됐고, 스팟 인스턴스가 중간에 회수돼 99.9% 적재 약속을 놓친 일도 적었습니다.[10]",
+   "actually": {
+    "items": [
+     "**튼튼함** — 노드가 죽어도 그 작업만 다시 돌고, 다시 돌려도 같은 결과(멱등).[10][22]",
+     "**늘어남** — 데이터가 3배가 돼도 코드를 다시 짜지 않고 노드만 늘린다.[10]",
+     "**비용** — PB 규모에서는 같은 데이터를 여러 벌 두는 것 자체가 비용이다. 쿠팡은 학습용 사본을 캐시로 바꿔 중복 저장과 지역 간 전송을 줄였다.[6][7]"
+    ]
+   },
+   "how_far": "면접에서는 '하루 몇 TB 를 몇 시간 안에, 실패율 얼마로' 같은 숫자로 자기 파이프라인을 설명할 수 있어야 합니다. {추론}",
+   "refs": [1, 6, 7, 10, 22],
+   "study": ["ddia", "fde-book", "cp-dp-2022a"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in managing mission critical services with high throughput and low latency",
+   "short": "검색이 멈추면 매출이 멈춰서 — 요청이 많고 빨라야 하는 핵심 서비스를 운영해 본 경험.",
+   "why": "매주 수백만 명이 검색하고, 그중 3분의 1 넘게가 구매합니다.[1] 쿠팡 랭킹 서빙은 50ms 안에서 QPS 를 재고 P99 를 32ms 까지 낮췄습니다.[3]",
+   "actually": {
+    "items": [
+     "**처리량과 지연을 같이** — 묶음 처리를 키우면 처리량은 오르지만 지연도 늘어난다. 둘의 균형점을 찾는다.[3]",
+     "**꼬리 지연 줄이기** — 느린 하위 호출에 예비 요청을 보내는 식의 방법.[20]",
+     "**안전한 배포** — 일부 트래픽에만 먼저 내보내고(카나리) 지표를 본 뒤 늘린다.[4]"
+    ]
+   },
+   "how_far": "이 줄은 우대지만, 업무 4번째 줄(온라인 추론 서비스)을 맡으려면 사실상 필요합니다. {추론}",
+   "refs": [1, 3, 4, 20],
+   "study": ["tail-at-scale", "sre-book"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with integrating applications and platforms with cloud technologies (i.e, AWS and GCP)",
+   "short": "쿠팡 ML 이 클라우드(AWS 여러 지역)와 사내 GPU 를 섞어 쓰는 환경이라서.",
+   "why": "쿠팡 학습 인프라는 AWS 아시아·태평양·미국 지역 GPU 클러스터와 사내 데이터센터를 섞어 씁니다 — GPU 가 모자라서이기도 합니다.[5][7] 데이터 플랫폼은 S3·EMR 위에 있습니다.[9][11] GCP 를 어디에 쓰는지는 공개 자료에서 찾지 못했습니다.",
+   "actually": {
+    "items": [
+     "**지역 사이 데이터** — 데이터 레이크는 아시아·태평양에 있고 GPU 는 미국에도 있어, 지역 간 전송비·지연이 생긴다.[6][7]",
+     "**쿠버네티스** — 클라우드는 관리형, 사내는 직접 운영하는 쿠버네티스에 같은 방식으로 캐시를 깐다.[7]",
+     "**같은 경로** — 어느 클러스터에서 돌든 데이터 경로가 같아야 학습 코드를 안 고치고 빈 GPU 로 옮길 수 있다.[6]"
+    ]
+   },
+   "how_far": "클라우드 자격증보다 **저장소·네트워크·권한을 지역과 회사 데이터센터에 걸쳐 묶어 본 경험**이 이 자리에 맞습니다. {추론} 클라우드마다 학습 파이프라인을 자동화하는 표준 그림이 있으니(예: Google Cloud 의 MLOps 단계[31]) 그 말로 자기 경험을 설명할 수 있으면 됩니다.",
+   "refs": [5, 6, 7, 9, 11, 31],
+   "study": ["aws-ml-lens", "gcp-mlops", "coupang-cache"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong verbal and written communication skills",
+   "short": "여섯 직군과 일하고 설계를 글로 결정하는 직급이라, 말과 글이 곧 일의 도구라서.",
+   "why": "업무 줄에 여섯 직군과의 협업과 다른 엔지니어 코칭이 들어 있습니다.[1] Staff 이상의 일은 설계 문서·결정 기록으로 남습니다.[25]",
+   "how_far": "영어 근무지라 영어 회의·문서가 기본입니다. {추론}",
+   "refs": [1, 25],
+   "study": ["tech-writing", "staff-path"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to conduct meetings and make professional presentations, and explain complex concepts and technical material to non-technical users",
+   "short": "PM·분석가처럼 기술이 주업이 아닌 사람에게 '왜 이 데이터 작업이 매출에 중요한가'를 설명해야 해서.",
+   "why": "데이터 품질 로드맵은 눈에 안 보이는 일이라, 왜 지금 사람을 써야 하는지를 비개발자에게 설명해야 일정이 잡힙니다. {추론} 공고는 PM·분석가를 협업 대상으로 적었습니다.[1]",
+   "how_far": "발표 기술보다 **'이걸 고치면 지표가 얼마나, 안 고치면 무엇이 깨지나'를 숫자 하나로 말하는 습관**이 핵심입니다. {추론}",
+   "refs": [1],
+   "study": ["tech-writing"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with machine learning platform for search & discovery related rankings is a strong plus",
+   "short": "검색·추천 랭킹은 노출·클릭 로그와 목록 단위 학습이라는 고유한 데이터 문제가 있어서 '큰 가산점'.",
+   "why": "검색 랭킹 데이터는 일반 표 데이터와 다릅니다. 보여 준 것만 클릭될 수 있어 위치 치우침이 생기고, 한 검색 결과 목록을 통째로 학습 단위로 씁니다.[3] 쿠팡은 랭킹에 100개 넘는 기준을 쓴다고 소개했습니다.[27]",
+   "actually": {
+    "items": [
+     "**목록 단위 데이터** — 한 검색 요청의 결과 목록을 묶어 학습한다(listwise).[3]",
+     "**노출 로그** — 클릭만 남기면 '보고도 안 누른 것'을 모른다. 노출까지 남겨야 학습이 된다. {추론}",
+     "**검색 엔진과의 연결** — 랭킹 신호를 색인 플랫폼으로 보내 검색 엔진이 쓰게 한다.[12]"
+    ]
+   },
+   "how_far": "가산점이지 필수가 아닙니다. 다른 분야 ML 플랫폼 경험이 있다면 '검색 로그라면 무엇이 달라지나'를 미리 정리해 가면 됩니다. {추론}",
+   "refs": [3, 12, 27],
+   "study": ["coupang-cvr", "iir-book"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "모델보다 데이터가 깨끗한지에 더 신경이 쓰이는 사람",
+   "PB 규모 파이프라인을 줄이고 합쳐 본 경험이 있는 사람[1]",
+   "입출력·메모리 병목을 숫자로 쪼개 보는 것을 즐기는 사람[6]",
+   "여러 팀의 요구를 한 설계로 묶는 일을 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "제목은 '오프라인·학습'이지만 온라인 서빙 업무도 있어 범위가 넓다[1]",
+   "데이터 레이크(아시아·태평양)와 GPU 가 지역을 넘나들어 시차·지역 간 문제가 생긴다[6][7]",
+   "사무실 근무다(같은 일의 이전 공고 기준)[2]",
+   "부서 이름이 상시 채용용 요청 번호라, 실제 배치 팀은 면접에서 확인해야 한다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "학습 데이터를 GPU 클러스터로 복사하느라 하루가 걸린다면 어떻게 고치겠어요?",
+   "a": "쿠팡이 실제로 겪고 분산 캐시로 푼 문제.[6][7]"
+  },
+  {
+   "q": "오늘 학습 데이터의 행 수가 30% 줄었습니다. 어디부터 보나요?",
+   "a": "로그 명세·품질 검사·이상 알림을 만든 쿠팡 데이터 플랫폼의 경험.[8]"
+  },
+  {
+   "q": "정답이 '7일 안 구매'일 때 매일 이어 학습하는 파이프라인을 어떻게 설계하나요?",
+   "a": "쿠팡 랭킹 논문의 정답 정의와 이어 학습.[3]"
+  },
+  {
+   "q": "같은 특징이 학습 때와 서빙 때 값이 다르면 어떻게 찾고 막나요?",
+   "a": "배포 전 어긋남 검사와 서빙 특징 기록.[4][16]"
+  },
+  {
+   "q": "랭킹 모델을 8배 키웠는데 P99 를 지키려면?",
+   "a": "CPU-GPU 나누기로 82ms → 32ms.[3]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Sr. Staff ML Infra Engineer - Offline Infra & Training",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8081184",
+   "kind": "posting",
+   "date": "2026-10-29",
+   "note": "첫 게시일(갱신 2026-11-25). 그린하우스 공고 정보: 요청 번호 8925, 부서 'zz-Evergreen Requisition', 직급 칸 비어 있음, 근무지 Mountain View. 역할 소개(본문은 'Staff Software Engineer' 로 부름, 매주 수백만 명 검색·3분의 1 넘게 구매·매출 절반 넘게 검색+추천, 행동 기록 수십억 건·PB 로그·실시간 서빙)·업무 6·요건 4·우대 9, 기본급 '$174,000K~$299,000K'(K 가 겹친 표기)·그 밖의 보상·복리후생·전형(서류 → 전화 → 현장/화상 → 오퍼)"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Senior Staff Machine Learning Infrastructure Engineer – Search & Discovery (Coupang)",
+   "url": "https://builtin.com/job/senior-staff-ml-infra-engineer-search-discovery/8376841",
+   "kind": "posting",
+   "date": "2026-07-20",
+   "note": "내려간 날. 같은 일의 이전 공고(R0069890, 마운틴뷰, 사무실 근무) — 업무·우대 문장이 이 공고와 같고 경력 요건만 8년, 기본급 표기 같음"
+  },
+  {
+   "n": 3,
+   "title": "Pak 외 16명(Coupang) · On the Practice of Scaling Search Conversion Rate Prediction (arXiv 2605.29232)",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "kind": "company",
+   "date": "2026-05-28",
+   "note": "쿠팡 검색 랭킹 논문 — 정답은 7일 안 구매, 목록 단위 softmax 손실, 학습 기간 300/400/500일, 이어 학습 비용 +36% 대 처음부터 +264%, CPU-GPU 나누기 P99 82→32ms, 서버 묶음 4.2k→13.6k QPS(50ms). 같은 회사 개인화 랭킹 풀이에서 전문을 읽은 값"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "주피터·Python SDK, Feast 특징 저장소(오프라인·온라인), 쿠버네티스 학습(DDP·FSDP), Seldon·TFServing·Triton, 배포 전 크기·학습/서빙 어긋남 검사 후 카나리, 작업 10만 회+/년·프로젝트 600+ (같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "Kubeflow PyTorchJob·Polyaxon·DeepSpeed, Zeppelin → 쿠버네티스 위 Spark, 아시아·태평양·미국 여러 지역 GPU, GPU 부족·비용 (같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 6,
+   "title": "Alluxio · How Coupang Leverages Distributed Cache to Accelerate Machine Learning Model Training",
+   "url": "https://www.alluxio.io/blog/how-coupang-leverages-distributed-cache-to-accelerate-machine-learning-model-training",
+   "kind": "company",
+   "date": "2025-04-25",
+   "note": "쿠팡 Staff Backend Engineer 의 발표(2025-04-22)를 캐시 제품 회사가 요약한 글 — 검색·추천 모델 학습 인프라, 학습 전 데이터 복사 단계 제거, 같은 데이터 경로로 빈 GPU 어디서든 학습, 클라우드 병렬 파일 시스템보다 입출력 약 40% 향상(성능 시험 기준), 비용 숫자 없음. 발표 영상은 등록 양식 뒤에 있어 받지 못함"
+  },
+  {
+   "n": 7,
+   "title": "SlideShare · How Coupang Leverages Distributed Cache to Accelerate ML Model Training (발표 자료)",
+   "url": "https://www.slideshare.net/slideshow/how-coupang-leverages-distributed-cache-to-accelerate-ml-model-training/278290290",
+   "kind": "company",
+   "date": "2025-04-22",
+   "note": "AWS 아시아·태평양·미국 GPU 클러스터 + 사내 데이터센터, 데이터 레이크는 아시아·태평양에 수 PB, 복사·검증에 하루, 디스크 가득 참으로 학습 실패, 캐시는 NVMe·FUSE 로 붙이고 없을 때만 레이크에서 읽음, 관리형·사내 쿠버네티스에 같은 방식으로 배치. 자료에 '발표자 개인 의견' 문구가 있다"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering · Evolving the Coupang Data Platform",
+   "url": "https://medium.com/coupang-engineering/evolving-the-coupang-data-platform-308e305a9c45",
+   "kind": "company",
+   "date": "2019-11-13",
+   "note": "로그 명세가 없어 지표 신뢰가 깨진 일 → 스키마 등록·주인·구독자를 둔 로깅 플랫폼, 행 수·행 해시·기본 키·NULL 품질 검사, 유실 발견 3일 → 2시간, 메타데이터로 Airflow DAG 생성·백필·SLA 조기 감지. 미디엄이 자동 접속을 막아 같은 회사 다른 풀이의 메모로 확인"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Engineering · Data platform 2022: Global expansion in petabytes",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "kind": "company",
+   "date": "2022-06-17",
+   "note": "MySQL → Hive 로 시작, S3 레이크·Hive·Spark·Presto, 원천 70여 개 자동 수집. 접근은 [8] 과 같음"
+  },
+  {
+   "n": 10,
+   "title": "Coupang Engineering · Data platform 2022: Transforming bytes to business insights",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-transforming-bytes-to-business-insights-9885ab9dce37",
+   "kind": "company",
+   "date": "2022-06-24",
+   "note": "Hive → EMR 위 Spark 마트, 스팟 회수로 99.9% 적재 약속을 놓친 일, 로그 데이터 1년 약 3배. 접근은 [8] 과 같음"
+  },
+  {
+   "n": 11,
+   "title": "AWS re:Invent 2022 · STG222 쿠팡 데이터 분석·실험 플랫폼 발표 자료(PDF)",
+   "url": "https://d1.awsstatic.com/events/Summits/reinvent2022/STG222_Using-data-analytics-to-improve-product-quality-and-customer-satisfaction.pdf",
+   "kind": "company",
+   "date": "2022-12",
+   "note": "31.5PB, 하루 작업 12만·조회 50만, 분당 로그 710만 건, 하루 EMR 노드 5만 5천, 데이터 세트 15만, 동시 실험 약 800개 (같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 12,
+   "title": "Coupang Engineering (Medium) · Fueling the Coupang search engine",
+   "url": "https://medium.com/coupang-tech/the-evolution-of-search-discovery-indexing-platform-fa43e41305f9",
+   "kind": "company",
+   "date": "2020",
+   "note": "검색어 이해 → 후보 찾기 → 순위, 랭킹 신호를 색인 플랫폼으로. 403 이라 검색 요약으로만 확인"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Engineering · 쿠팡의 A/B 테스트 지표 연산 — 지표 연산 프레임워크의 아키텍처와 그 변천사",
+   "url": "https://medium.com/coupang-engineering/calculating-a-b-test-metrics-d3f6dff14c73",
+   "kind": "company",
+   "note": "Hive 하루 단위 → Spark 4시간 배치 + 매일 보정 + 실시간. 403 이라 검색 요약으로 확인(같은 회사 다른 풀이)"
+  },
+  {
+   "n": 14,
+   "title": "Coupang Careers · Mountain View",
+   "url": "https://www.coupang.jobs/en/locations/mountain-view/",
+   "kind": "company",
+   "note": "605 Fairchild Dr, Mountain View, CA 94043 — NASA 에임스 연구센터 맞은편, 다운타운 환승센터 가까움, 주차 무제한 (같은 회사 다른 풀이에서 읽은 페이지)"
+  },
+  {
+   "n": 15,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 16,
+   "title": "Martin Zinkevich · Rules of Machine Learning (Google)",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "다른 회사 — 서빙 때 쓴 특징을 남겨 학습에 쓰기, 학습/서빙 어긋남"
+  },
+  {
+   "n": 17,
+   "title": "Sculley 외 · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "kind": "reference",
+   "note": "ML 시스템에서 모델 코드는 작은 부분, 데이터 의존·파이프라인 정글"
+  },
+  {
+   "n": 18,
+   "title": "TensorFlow Data Validation 안내",
+   "url": "https://www.tensorflow.org/tfx/guide/tfdv",
+   "kind": "reference",
+   "note": "스키마 추론, 이상값·분포 변화(drift)·학습/서빙 어긋남 검사"
+  },
+  {
+   "n": 19,
+   "title": "Feast 공식 문서",
+   "url": "https://docs.feast.dev/",
+   "kind": "reference",
+   "note": "오프라인·온라인 저장소, 시점 기준(point-in-time) 조인으로 미래 값이 새지 않게 학습 데이터 만들기"
+  },
+  {
+   "n": 20,
+   "title": "Dean · Barroso · The Tail at Scale (CACM 2013)",
+   "url": "https://research.google/pubs/the-tail-at-scale/",
+   "kind": "reference",
+   "note": "하위 호출이 많을수록 꼬리 지연이 커지는 이유와 예비 요청"
+  },
+  {
+   "n": 21,
+   "title": "Apache Spark · Spark SQL Performance Tuning",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "kind": "reference",
+   "note": "적응형 실행·치우친 조인 처리·파티션 합치기"
+  },
+  {
+   "n": 22,
+   "title": "Apache Airflow 공식 문서",
+   "url": "https://airflow.apache.org/docs/",
+   "kind": "reference",
+   "note": "DAG·재실행·백필"
+  },
+  {
+   "n": 23,
+   "title": "PyTorch · Distributed Data Parallel",
+   "url": "https://pytorch.org/docs/stable/notes/ddp.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Uber · Meet Michelangelo: Uber's Machine Learning Platform",
+   "url": "https://www.uber.com/blog/michelangelo-machine-learning-platform/",
+   "kind": "reference",
+   "note": "다른 회사 — 특징을 한 곳에 정의하고 배치·온라인 저장소에 같이 채우기"
+  },
+  {
+   "n": 25,
+   "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly, 2022)",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "kind": "reference",
+   "note": "Staff 이상 직급의 일 — 큰 그림·실행·팀 키우기"
+  },
+  {
+   "n": 26,
+   "title": "Apache Parquet 공식 문서",
+   "url": "https://parquet.apache.org/docs/",
+   "kind": "reference",
+   "note": "열 저장 형식 — 필요한 열만 읽기"
+  },
+  {
+   "n": 27,
+   "title": "About Coupang · The Coupang AI & Data Science students learned about",
+   "url": "https://www.aboutcoupang.com/?p=1364",
+   "kind": "company",
+   "date": "2024-06-03",
+   "note": "검색 조직 랭킹 엔지니어 발표 — 수천만 상품에서 후보를 고르고 100개 넘는 기준으로 순위(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Engineering (Medium) · Eats data platform: Empowering businesses with data",
+   "url": "https://medium.com/coupang-engineering/eats-data-platform-empowering-businesses-with-data-3cc00fa9968d",
+   "kind": "company",
+   "note": "같은 회사 다른 조직(쿠팡이츠) — ML 특징·대시보드용 준실시간(30초 안팎)·실시간(1초 미만) 길, Spark 처리 → Kafka. 403 이라 검색 요약으로 확인"
+  },
+  {
+   "n": 29,
+   "title": "Coupang Careers · Senior Staff ll, Machine Learning Engineer - Search Relevance",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8090443",
+   "kind": "posting",
+   "note": "같은 조직 같은 직급대(마운틴뷰) — 기본급 $187,000~$322,000 (같은 회사 다른 풀이에서 읽은 공고)"
+  },
+  {
+   "n": 30,
+   "title": "Coupang Careers · Senior Staff Ranking Engineer, Personalization",
+   "url": "https://www.coupang.jobs/en/jobs/7977000/senior-staff-ranking-engineer-personalization/",
+   "kind": "posting",
+   "note": "같은 조직(마운틴뷰) — 기본급 $152,000~$277,000('Staff position' 범위라고 적음), 연 보너스 0~20% (같은 회사 다른 풀이에서 읽은 공고)"
+  },
+  {
+   "n": 31,
+   "title": "Google Cloud · MLOps: Continuous delivery and automation pipelines in machine learning",
+   "url": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+   "kind": "reference",
+   "note": "다른 회사 — 학습 파이프라인 자동화 단계(수동 → 파이프라인 자동화 → CI/CD)"
+  }
+ ],
+ "caveat": "이 자리의 팀이 직접 한 발표는 찾지 못했습니다. 가장 가까운 회사 근거는 쿠팡 검색 랭킹 논문(2026), 검색·추천 학습용 분산 캐시 발표(2025, 영상은 등록 양식 뒤라 받지 못해 요약 글과 발표 자료로 읽음), 데이터 플랫폼 글(2019·2022, 미디엄이 막혀 다른 풀이의 메모와 검색 요약으로 확인)입니다. 실시간 데이터 길은 쿠팡이츠 조직의 글이라 검색 조직과 같은지 모릅니다. GCP 사용처는 공개 자료에 없습니다. 예시 숫자는 모두 가상 값입니다.",
+ "resources": [
+  {
+   "id": "coupang-cvr",
+   "title": "On the Practice of Scaling Search Conversion Rate Prediction",
+   "by": "쿠팡 검색 팀 · arXiv · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "why": "이 자리가 데이터를 대는 바로 그 랭킹 모델 — 정답 정의·학습 기간·이어 학습·서빙 지연이 다 나온다. 업무 2·4줄의 회사 근거."
+  },
+  {
+   "id": "coupang-cache",
+   "title": "How Coupang Leverages Distributed Cache to Accelerate Machine Learning Model Training",
+   "by": "Alluxio 블로그 · 2025 (쿠팡 엔지니어 발표 요약)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.alluxio.io/blog/how-coupang-leverages-distributed-cache-to-accelerate-machine-learning-model-training",
+   "why": "검색·추천 학습 데이터가 레이크에서 GPU 까지 어떻게 가는지와 그 병목. 입출력·클라우드 우대 줄의 실제 사례."
+  },
+  {
+   "id": "coupang-mlp",
+   "title": "Meet Coupang's Machine Learning Platform",
+   "by": "쿠팡 엔지니어링 블로그 · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "why": "특징 저장소·분산 학습·서빙·배포 검사 — 이 자리가 그 위에서 일할 사내 플랫폼의 전체 그림."
+  },
+  {
+   "id": "coupang-llm",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "쿠팡 엔지니어링 블로그 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "PyTorchJob·DeepSpeed·여러 지역 GPU — 큰 모델 학습 환경과 GPU 부족 문제."
+  },
+  {
+   "id": "cp-dp-2019",
+   "title": "Evolving the Coupang Data Platform",
+   "by": "쿠팡 엔지니어링 · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://medium.com/coupang-engineering/evolving-the-coupang-data-platform-308e305a9c45",
+   "why": "로그 명세·품질 검사·SLA 감지 — 업무 1줄 '데이터 품질 로드맵'의 쿠팡판 앞 이야기."
+  },
+  {
+   "id": "cp-dp-2022a",
+   "title": "Data platform 2022: Global expansion in petabytes",
+   "by": "쿠팡 엔지니어링 · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "why": "Hive·Spark·Presto·S3 레이크 — 빅데이터 우대 줄의 도구가 쿠팡에서 어떻게 쓰이는지."
+  },
+  {
+   "id": "huyen-mlsd",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음 · 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "학습 데이터·특징·분포 변화·배포·감시를 한 권으로. 이 공고 업무 줄 거의 전부를 덮는 지도."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "배치와 스트림 처리, 다시 돌려도 같은 결과(멱등), 파티션 — 배치·실시간·PB 파이프라인 줄의 이론."
+  },
+  {
+   "id": "fde-book",
+   "title": "견고한 데이터 엔지니어링",
+   "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%AC%EA%B3%A0%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "수집 → 저장 → 변환 → 제공의 수명 주기로 파이프라인 통합·소유를 생각하는 틀."
+  },
+  {
+   "id": "spark-guide",
+   "title": "스파크 완벽 가이드",
+   "by": "빌 체임버스 · 마테이 자하리아 · 한빛미디어 · 2019",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%8C%8C%ED%81%AC%20%EC%99%84%EB%B2%BD%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "DataFrame·조인·집계·파티션. 학습 데이터 만들기의 기본기(스파크 2 기준이라 최신은 공식 문서로)."
+  },
+  {
+   "id": "spark-docs",
+   "title": "Spark SQL Performance Tuning",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "why": "치우친 조인·셔플 파티션·적응형 실행 — 큰 표가 느릴 때 고치는 법."
+  },
+  {
+   "id": "airflow-book",
+   "title": "Apache Airflow 기반의 데이터 파이프라인",
+   "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+   "why": "DAG 작성·의존성·백필·테스트 — '정답 → 특징 → 학습' 순서를 거는 법."
+  },
+  {
+   "id": "tfdv",
+   "title": "TensorFlow Data Validation",
+   "by": "TensorFlow 공식 안내",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.tensorflow.org/tfx/guide/tfdv",
+   "why": "스키마·이상값·분포 변화·학습/서빙 어긋남 검사를 실제 도구로 — 데이터 품질 로드맵의 재료."
+  },
+  {
+   "id": "feast-docs",
+   "title": "Feast 공식 문서",
+   "by": "Feast",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.feast.dev/",
+   "why": "쿠팡이 쓰는 특징 저장소. 오프라인·온라인 저장소와 시점 기준 조인 — '오프라인과 온라인 요구' 줄의 실물."
+  },
+  {
+   "id": "rules-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "학습/서빙 어긋남·특징 기록·파이프라인 먼저 — ML 인프라가 왜 필요한지 짧은 규칙으로."
+  },
+  {
+   "id": "tech-debt",
+   "title": "Hidden Technical Debt in Machine Learning Systems",
+   "by": "Sculley 외 · NeurIPS 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "why": "'운영 수준 ML 시스템'에서 모델 밖 코드가 얼마나 큰지 — 자격요건 Python/Java 줄의 뜻."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/the-tail-at-scale/",
+   "why": "P99 가 왜 중요한지와 줄이는 방법 — 온라인 추론·저지연 서비스 줄."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/books/",
+   "why": "SLO·경보·장애 대응 — 핵심 서비스를 운영해 본 경험을 말로 정리하는 틀."
+  },
+  {
+   "id": "ddp-docs",
+   "title": "Distributed Data Parallel",
+   "by": "PyTorch 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pytorch.org/docs/stable/notes/ddp.html",
+   "why": "여러 GPU 가 한 모델을 나눠 학습하는 방식 — 쿠팡 플랫폼이 쓰는 DDP 의 원리."
+  },
+  {
+   "id": "d2l",
+   "title": "Dive into Deep Learning",
+   "by": "Zhang · Lipton · Li · Smola (온라인 무료, 한국어판 있음)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://d2l.ai/",
+   "why": "딥러닝 기초를 코드와 함께 — 인프라 쪽 사람이 모델이 무엇을 먹는지 이해하는 최소선."
+  },
+  {
+   "id": "islr",
+   "title": "An Introduction to Statistical Learning",
+   "by": "James · Witten · Hastie · Tibshirani (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.statlearning.com/",
+   "why": "회귀·분류·검증 — 자격요건의 '통계 모델링'을 채우는 교과서."
+  },
+  {
+   "id": "csapp",
+   "title": "Computer Systems: A Programmer's Perspective",
+   "by": "Randal E. Bryant · David R. O'Hallaron · Pearson",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://csapp.cs.cmu.edu/",
+   "why": "메모리 계층·캐시·입출력이 프로그램 속도를 어떻게 바꾸는지 — 우대 첫 줄 'I/O and memory tuning'의 바탕."
+  },
+  {
+   "id": "sys-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Pearson · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "CPU·메모리·디스크·네트워크 중 어디서 막히는지 재는 방법론 — 학습이 느릴 때 원인 쪼개기."
+  },
+  {
+   "id": "parquet-docs",
+   "title": "Apache Parquet 문서",
+   "by": "Apache",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://parquet.apache.org/docs/",
+   "why": "열 저장·행 묶음·압축 — 학습 데이터 파일 형식을 고를 때."
+  },
+  {
+   "id": "iir-book",
+   "title": "Introduction to Information Retrieval",
+   "by": "Manning · Raghavan · Schütze · Cambridge · 2008 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nlp.stanford.edu/IR-book/",
+   "why": "색인·검색·순위 평가의 기본 — 검색 랭킹 ML 플랫폼 우대 줄을 위한 바탕."
+  },
+  {
+   "id": "aws-ml-lens",
+   "title": "Machine Learning Lens — AWS Well-Architected Framework",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/machine-learning-lens/machine-learning-lens.html",
+   "why": "AWS 위 ML 학습·데이터·비용 설계 점검표 — 쿠팡이 주로 쓰는 클라우드."
+  },
+  {
+   "id": "gcp-mlops",
+   "title": "MLOps: Continuous delivery and automation pipelines in machine learning",
+   "by": "Google Cloud 아키텍처 센터",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning",
+   "why": "학습 파이프라인 자동화 단계를 그림으로 — 공고가 적은 GCP 쪽 관점."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "로드맵 세우기·기술 결정·코칭 — Sr. Staff 업무 1·7줄이 요구하는 일하는 방식."
+  },
+  {
+   "id": "tech-writing",
+   "title": "Technical Writing Courses",
+   "by": "Google for Developers (무료)",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/tech-writing",
+   "why": "설계 문서·결정 기록을 짧고 분명하게 — 의사소통·발표 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "쿠팡 검색 ML 의 길 읽기",
+   "time": "1주",
+   "goal": "로그 → 학습 데이터 → 학습 → 서빙이 쿠팡에서 어떤 도구·숫자로 도는지 말로 설명할 수 있다.",
+   "resources": ["coupang-cvr", "coupang-mlp", "coupang-cache", "cp-dp-2019"],
+   "task": "위 풀이의 '학습 데이터가 만들어지는 길' 7단계마다 쿠팡 자료의 숫자 하나씩(분당 로그, 7일 구매, 500일, 32ms 등)을 붙여 한 장짜리 그림으로 그린다."
+  },
+  {
+   "title": "학습 데이터를 바르게 만들기",
+   "time": "2~3주",
+   "goal": "미래 값이 새지 않는 학습 데이터와 품질 검사를 직접 만든다.",
+   "resources": ["huyen-mlsd", "feast-docs", "tfdv", "rules-ml"],
+   "task": "가상 검색 로그(노출 10만 줄·클릭·구매)와 상품별 특징 이력을 만들고, 노출 시각 기준으로 특징을 붙인 표와 '지금 값'을 붙인 표로 각각 모델을 학습해 오프라인 점수 차이를 본다. 행 수·NULL 비율 경보를 붙인다."
+  },
+  {
+   "title": "Spark·Airflow 로 키우기",
+   "time": "3~4주",
+   "goal": "날짜 파티션 학습 데이터를 매일 만들고, 실패한 날짜만 다시 돌리는 파이프라인을 만든다.",
+   "resources": ["spark-guide", "spark-docs", "airflow-book", "ddia"],
+   "task": "2단계를 PySpark 로 옮겨 Parquet 날짜 파티션으로 쓰고, Airflow DAG 로 '로그 → 정답(7일 기다림) → 특징 → 학습 데이터' 를 건다. 한 상품에 데이터를 몰아 치우친 조인을 일부러 만들고 고친다."
+  },
+  {
+   "title": "학습 입출력과 서빙 지연",
+   "time": "2~3주",
+   "goal": "학습이 느린 원인을 입출력·메모리로 쪼개고, 서빙 P99 를 잰다.",
+   "resources": ["ddp-docs", "sys-perf", "parquet-docs", "tail-at-scale"],
+   "task": "PyTorch 데이터 로더로 3단계 파일을 읽어 GPU(없으면 CPU) 사용률과 묶음당 시간을 재고, 열 줄이기·worker 수·파일 크기를 바꿔 비교한다. 학습한 모델을 작은 HTTP 서버에 올려 부하를 주고 P50·P99 를 기록한다."
+  },
+  {
+   "title": "Sr. Staff 처럼 결정하고 쓰기",
+   "time": "계속",
+   "goal": "대안 비교와 로드맵을 글로 써서 다른 사람을 설득할 수 있다.",
+   "resources": ["staff-path", "tech-writing", "aws-ml-lens", "gcp-mlops"],
+   "task": "'학습 데이터를 GPU 클러스터로 복사 vs 병렬 파일 시스템 vs 분산 캐시' 설계 문서를 두 쪽으로 쓴다 — 비용·속도·운영 부담 표와 고른 이유, 분기별 데이터 품질 로드맵 한 장을 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 17만 4천 ~ 29만 9천 달러**가 적혀 있다(표기는 '$174,000K' 처럼 K 가 겹쳤다) — 보너스·주식은 금액 없이 따로다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $174,000",
+    "basis": "공고 · 2026년",
+    "note": "원문은 '$174,000K/year' 로 K 가 겹쳐 있다. 근무지 시장·직무 지식·경력에 따라 다르다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $299,000",
+    "basis": "공고 · 2026년",
+    "note": "원문 '$299,000K/year' [1]"
+   },
+   {
+    "label": "그 밖의 보상",
+    "value": "보너스·주식 등 (금액 표기 없음)",
+    "basis": "공고 · 2026년",
+    "note": "'Other Compensation' 칸 — 급여 범위에 더해 줄 수 있다고만 적었다 [1]"
+   },
+   {
+    "label": "같은 일 이전 공고 (8년 요구)",
+    "value": "연 $174,000 ~ $299,000",
+    "basis": "공고 · 2026년",
+    "note": "Senior Staff ML Infra Engineer – Search & Discovery, R0069890, 2026-07 내려감 — 같은 표기 [2]"
+   },
+   {
+    "label": "같은 조직 Sr. Staff II 관련성 ML",
+    "value": "연 $187,000 ~ $322,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Search Relevance, 마운틴뷰 [29]"
+   },
+   {
+    "label": "같은 조직 Sr. Staff 개인화 랭킹",
+    "value": "연 $152,000 ~ $277,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "'Staff 자리 범위'라고 적었고 연 보너스 0~20% 표기 [30]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [15]. 범위는 미국 여러 지역 시장을 한 줄에 담은 값이라 실제 제안은 마운틴뷰 시장 쪽으로 정해질 것이다 {추론}. 경력 요건이 8년에서 5년으로 내려갔는데 범위는 그대로라, 직급(Sr. Staff)에 붙은 범위로 보인다 [1][2] {추론}. 한국 쿠팡(주)의 평균 급여와는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "보험", "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"},
+   {"name": "의료비 계좌", "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"},
+   {"name": "장단기 장애 보장", "detail": "Long-term/Short-term Disability"},
+   {"name": "직원 지원 프로그램", "detail": "EAP(상담 등)"},
+   {"name": "퇴직연금", "detail": "401K, 회사 매칭"},
+   {"name": "유급 휴가", "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"},
+   {"name": "육아 휴직", "detail": "유급(기간은 공고에 없음)"},
+   {"name": "출퇴근", "detail": "세전 통근비 혜택"},
+   {"name": "전기차 충전", "detail": "마운틴뷰(MTV) 사무실 무료 충전소"},
+   {"name": "주차", "detail": "사무실 무제한 주차"}
+  ],
+  "note": "주차를 뺀 항목은 이 공고의 복리후생 칸이다(2026년 공고, 미국 근무자 기준) [1]. 주차는 쿠팡 채용 사이트의 마운틴뷰 안내다 [14]. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 마운틴뷰 오피스",
+  "address": "605 Fairchild Dr, Mountain View, CA 94043, USA",
+  "postal": "94043",
+  "map_url": "https://map.naver.com/p/search/605%20Fairchild%20Dr%20Mountain%20View",
+  "near": "NASA 에임스 연구센터 맞은편, 다운타운 환승센터(칼트레인·VTA) 가까움 [14]",
+  "note": "공고 근무지는 'Mountain View, USA' 다 [1]. 주소는 쿠팡 채용 사이트의 마운틴뷰 안내다 [14]. 같은 일의 이전 공고는 사무실 근무였다 [2]."
+ }
+}

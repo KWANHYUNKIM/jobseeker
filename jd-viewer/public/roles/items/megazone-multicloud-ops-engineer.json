@@ -4,9 +4,11 @@
  "role": "AWS/멀티 클라우드 운영 엔지니어",
  "team": "한 공고에 두 자리 — Cloud Engineer(고객사 상주 운영, 경력 4~15년) · Multi Cloud Managed Engineer(경력 8~10년)",
  "jobs": [
-  "saramin-55340311"
+  "saramin-55340311",
+  "saramin-55728600"
  ],
  "researched_at": "2026-11-23",
+ "updated_at": "2026-12-10",
  "tldr": {
   "what": "고객 회사가 빌려 쓰는 클라우드(AWS와 네이버·카카오·삼성·NHN 클라우드)를 **고객 대신 지켜보고, 고치고, 바꾸고, 보고하는** 일입니다. 한 자리는 분당 고객사에 상주하며 AWS를, 다른 자리는 여러 국내 클라우드를 맡습니다.[1]",
   "env": "메가존클라우드는 고객의 클라우드를 대신 설계·운영하는 회사(MSP, 관리 서비스 회사)입니다.[34] 24시간 관제 센터와 지원 창구를 두고[11], 자체 운영 플랫폼(SpaceONE)으로 여러 클라우드의 자산·비용·알람을 한곳에 모읍니다.[2]",
@@ -569,6 +571,47 @@
     21,
     35,
     38
+   ],
+   "study": [
+    "nw-intro",
+    "cloudneta-aws-nw"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "TCP/IP, Routing, Firewall, Load Balancer 등 Network 기본 지식을 보유해야 해요.",
+   "short": "‘접속이 안 돼요’라는 연락을 받았을 때 길(라우팅)·문(방화벽)·창구(로드 밸런서) 중 어디서 막혔는지 스스로 좁힐 수 있어야 한다는 뜻.",
+   "why": "12월에 새로 올라온 Multi Cloud Managed Engineer 공고가 이 문장을 자격요건(리눅스·윈도 서버 운영 경험 다음)에 두었고[45], 앞선 공고에도 같은 문장이 있었습니다 — 멀티 클라우드 운영 자리의 고정 조건입니다.[1] 어느 클라우드든 네트워크는 주소 범위·라우팅 표·방화벽 규칙·로드 밸런서로 이뤄지고[21][35][38], 고객 장애 대응이 이 자리의 일이라 연결 문제를 먼저 가를 줄 알아야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**증상부터 가른다** — TCP 연결은 세 갈래로 끝난다: 연결됨, 거부됨(상대가 RST로 ‘그 포트엔 아무도 없다’고 답함), 시간 초과(답이 아예 안 옴).[43][44]",
+     "**거부됨이면** 길과 방화벽은 통과한 것이다 — 서버 프로그램이 꺼졌거나 다른 포트에서 듣고 있는지 본다.{추론}",
+     "**시간 초과면** 패킷이 중간에서 버려진 것이다 — 보안 그룹·네트워크 ACL 규칙[35], 서브넷의 라우팅 표, 고객 사내 방화벽 순서로 본다.{추론}",
+     "**로드 밸런서 뒤라면** 대상 서버가 상태 검사에 실패해 요청이 안 가는지 먼저 확인한다.[38]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "연결 실패를 세 갈래로 가르기",
+     "body": "파이썬 표준 라이브러리로 직접 돌린 출력입니다. 10.255.255.1 은 아무도 답하지 않는 사설 주소, 127.0.0.1:1 은 듣는 프로그램이 없는 내 컴퓨터 포트입니다.",
+     "lang": "python",
+     "code": "import socket\n\ndef check(host, port, timeout):\n    try:\n        with socket.create_connection((host, port), timeout=timeout):\n            return \"연결됨 - 길·방화벽·서버 모두 통과\"\n    except TimeoutError:\n        return \"시간 초과 - 패킷이 버려짐(방화벽·보안 그룹·라우팅 의심)\"\n    except ConnectionRefusedError:\n        return \"거부됨 - 호스트엔 닿았지만 그 포트에 듣는 프로그램이 없음\"\n\nprint(\"example.com:80 \", check(\"example.com\", 80, 5))\nprint(\"10.255.255.1:22\", check(\"10.255.255.1\", 22, 2))\nprint(\"127.0.0.1:1    \", check(\"127.0.0.1\", 1, 5))\n# example.com:80  연결됨 - 길·방화벽·서버 모두 통과\n# 10.255.255.1:22 시간 초과 - 패킷이 버려짐(방화벽·보안 그룹·라우팅 의심)\n# 127.0.0.1:1     거부됨 - 호스트엔 닿았지만 그 포트에 듣는 프로그램이 없음"
+    }
+   ],
+   "how_far": "‘기본 지식’이라고 적었지만 경력 9년 내외 자리라, 망을 설계하기보다 **고객 망에서 막힌 지점을 순서대로 좁혀 원인을 말할 수 있는** 정도를 봅니다. 면접에서는 ‘웹 접속이 안 될 때 무엇부터 보나’ 같은 질문으로 확인하기 쉽습니다.{추론}",
+   "level": {
+    "basic": "IP·서브넷·포트·TCP 3단계 연결과 RST·DNS",
+    "work": "연결됨/거부됨/시간 초과 구분 · 보안 그룹과 네트워크 ACL 차이 · 라우팅 표 · 로드 밸런서 상태 검사",
+    "team": "여러 클라우드·고객 사내망·VPN이 섞인 경로에서 구간을 나눠 막힌 곳을 짚고 고객에게 설명하기"
+   },
+   "refs": [
+    1,
+    21,
+    35,
+    38,
+    43,
+    44,
+    45
    ],
    "study": [
     "nw-intro",
@@ -1449,7 +1492,29 @@
    "title": "AWS Support 사용 설명서 · 지원 사례 만들기와 심각도",
    "url": "https://docs.aws.amazon.com/awssupport/latest/user/case-management.html",
    "kind": "reference"
-  }
+  },
+  {
+   "n": 43,
+   "title": "Python 문서 · socket.create_connection",
+   "url": "https://docs.python.org/3/library/socket.html#socket.create_connection",
+   "kind": "reference",
+   "note": "시간 초과는 TimeoutError, 상대가 거부하면 ConnectionRefusedError"
+  },
+  {
+   "n": 44,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference",
+   "note": "듣는 쪽이 없는 포트로 온 연결 요청에는 RST로 답한다"
+  },
+   {
+    "n": 45,
+    "title": "사람인 · [메가존클라우드] Multi Cloud Managed Engineer",
+    "url": "https://www.saramin.co.kr/zf_user/jobs/view?rec_idx=55728600",
+    "kind": "posting",
+    "date": "2026-12",
+    "note": "Multi Cloud Managed Engineer 한 자리로 다시 낸 공고 — 앞선 공고의 같은 자리와 업무·자격 줄이 거의 같고, 문장 끝만 '~해요'체로 바꿔 적음"
+   }
  ],
  "caveat": "회사 운영 조직(관제 인원·교대 방식·야간 대응 보상)과 상주할 분당 고객사의 이름은 공개 자료가 없습니다. 운영 방식은 회사 발표·제품 소개와, 같은 일을 하는 곳의 공개 문서(AWS·Google SRE)로 ‘보통 이런 일’을 보였습니다. 회사 채용 사이트(career.megazone.com)는 본문을 읽지 못했습니다."
 }

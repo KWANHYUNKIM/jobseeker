@@ -1,0 +1,1057 @@
+{
+ "id": "coupang-taiwan-staff-mle-mlops",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff 머신러닝 엔지니어 — MLOps (타이베이)",
+ "team": "쿠팡 대만 · 데이터 과학 협업 (팀 이름은 공고에 없음)",
+ "jobs": [
+  "ats-greenhouse:coupang:8124216"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 대만의 데이터 과학자가 만든 예측 모델을 **실제 운영 시스템에 올리고 계속 돌아가게** 하는 자리입니다. 배포 절차·모델 버전·데이터 파이프라인·특성 저장소 같은 기초를 처음부터 깝니다.[1]",
+  "env": "Python·SQL·Spark/Hive, Docker·Kubernetes, FastAPI 같은 API 서버. 쿠팡 본사에는 Feast 특성 저장소·쿠버네티스 학습·Seldon 추론을 갖춘 회사 공통 ML 플랫폼이 있습니다.[1][2]",
+  "oneline": "모델을 만드는 사람보다 **모델을 운영으로 옮기는 사람**. 공급망·이커머스 예측을 다룰 줄 알면 더 좋습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Collaborate closely with Data Scientists and Data Analysts to translate experimental code into production-ready architectures, driving code refactoring, model hosting decisions, and seamless integration.",
+   "short": "데이터 과학자가 노트북에서 만든 실험 코드를, 다른 시스템이 매일 불러 쓸 수 있는 운영 코드·서비스로 바꾸는 일.",
+   "why": "공고는 이 자리를 **데이터 과학과 운영 시스템 사이의 틈을 잇는 사람**으로 소개하고, 기초를 처음부터 깔아야 한다고 적었습니다.[1] 쿠팡 ML 플랫폼 팀도 플랫폼이 생기기 전에는 모델 하나를 실시간 트래픽에 올리는 데 **몇 주**가 걸렸고, 팀마다 성능 시험·자동 확장·보안·되돌리기를 따로 만들었다고 썼습니다.[2] 구글 연구진은 실제 ML 시스템에서 모델 코드는 아주 작은 부분이고, 그 둘레를 잇는 코드와 엉킨 파이프라인이 빚(기술 부채)으로 쌓인다고 정리했습니다.[13]",
+   "actually": {
+    "items": [
+     "**리팩터링** — 노트북 셀의 전역 변수·하드코딩된 파일 경로·셀 실행 순서 의존을 함수와 설정 파일로 빼고, 같은 입력에 같은 출력이 나오는지 테스트를 붙인다 {추론}.",
+     "**학습·서비스 코드 한 벌** — 특성(모델 입력값) 계산을 학습 쪽과 서비스 쪽이 따로 짜면 값이 어긋난다(training-serving skew). 구글 ML 규칙은 두 파이프라인이 코드를 최대한 같이 쓰라고 한다.[25] 쿠팡 플랫폼도 배포 전에 이 어긋남을 검사한다.[2]",
+     "**호스팅 정하기** — 미리 계산해 표에 넣어 두는 배치 예측인가, 요청이 올 때 계산하는 실시간 API 인가.[12] 쿠팡 입고 예측 모델은 판매자가 예약할 때 예약 시스템이 모델 엔드포인트(SageMaker)를 부르는 실시간 방식이다.[4]",
+     "**붙이기(통합)** — 부르는 쪽 시스템과 입력·출력 형식, 응답 시간, 모델이 죽었을 때 돌려줄 기본값을 합의한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "노트북 셀 → 테스트 있는 함수",
+     "body": "직전 3일 평균을 특성으로 만드는 셀을 함수로 빼고 assert 로 기대값을 고정했습니다(직접 돌린 출력). 이렇게 해 두면 학습과 서비스가 같은 함수를 import 해서 씁니다.",
+     "lang": "python",
+     "code": "def make_features(rows, window=3):\n    \"\"\"rows: [(day, qty)] 날짜순. 직전 window 일의 평균을 특성으로.\"\"\"\n    out = []\n    for i, (day, _) in enumerate(rows):\n        prev = [q for _, q in rows[max(0, i - window):i]]\n        out.append((day, sum(prev) / len(prev) if prev else None))\n    return out\n\nrows = [(\"d1\", 3), (\"d2\", 6), (\"d3\", 9), (\"d4\", 12)]\ngot = make_features(rows)\nassert got == [(\"d1\", None), (\"d2\", 3.0), (\"d3\", 4.5), (\"d4\", 6.0)], got\nprint(got)\nprint(\"test passed\")\n# [('d1', None), ('d2', 3.0), ('d3', 4.5), ('d4', 6.0)]\n# test passed"
+    }
+   ],
+   "how_far": "어떤 모델·특성을 쓸지는 데이터 과학자가 정합니다. 이 자리는 **그 결과가 운영에서도 똑같이 나오게** 만들고, 어디에 어떻게 올릴지(호스팅)를 같이 결정합니다.[1] 최소선은 노트북 하나를 받아 테스트가 있는 패키지 + 컨테이너 이미지로 만들고, 노트북과 같은 입력에 같은 예측이 나온다는 것을 보여 주는 것입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    12,
+    13,
+    25
+   ],
+   "study": [
+    "cd4ml",
+    "rules-of-ml",
+    "hidden-debt",
+    "pytest-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and formalize end-to-end model deployment processes, establishing standardized workflows for model versioning management to ensure reproducibility and reliability in production.",
+   "short": "모델이 학습에서 운영까지 가는 길을 정해진 절차로 만들고, 어느 버전이 언제 나갔는지 언제든 다시 만들 수 있게 남기는 일.",
+   "why": "쿠팡 ML 플랫폼이 꼽은 목표가 **운영까지 걸리는 시간 줄이기**와 **ML 개발에 CI/CD 넣기**입니다. 그곳의 배포 작업은 모델 크기·학습-예측 어긋남 같은 검사를 통과한 뒤 일부 트래픽에 먼저 내보내고(카나리) 차츰 넓힙니다.[2] 구글 MLOps 문서는 자동화 정도를 0단계(사람이 손으로) · 1단계(학습 파이프라인 자동화) · 2단계(파이프라인 자체의 CI/CD)로 나눕니다.[12] 공고가 '처음부터 기초를 깐다'고 했으니 {추론} 대만 조직은 0단계에서 출발할 가능성이 있습니다.[1]",
+   "flows": [
+    {
+     "caption": "보통의 모델 배포 길 — 쿠팡 플랫폼의 검사·카나리[2] + 구글 MLOps 단계[12]",
+     "steps": [
+      "실험 · 데이터 과학자의 노트북",
+      "학습 파이프라인 · 같은 코드로 다시 학습",
+      "등록 · 버전 번호 + 데이터·코드·설정 + 지표",
+      "배포 전 검사 · 크기·지연·어긋남·이전 버전 대비 성능",
+      "카나리 · 일부 트래픽",
+      "전체 배포 · 문제 있으면 이전 버전으로",
+      "모니터링 · 다시 학습할지 판단"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "actually": {
+    "items": [
+     "**버전 = 데이터 + 코드 + 설정** — 셋 중 하나만 바뀌어도 다른 모델이다. 마틴 파울러 사이트의 CD4ML 글은 이 세 가지가 함께 바뀌는 것을 ML 배포가 어려운 이유로 든다.[24]",
+     "**모델 레지스트리** — 버전마다 번호·별칭(예: 지금 운영 중인 것)·태그·어느 학습 실행에서 나왔는지(계보)를 남긴다. MLflow 레지스트리가 이 구조다.[16]",
+     "**배포 전 검사** — 크기·학습-예측 어긋남 검사 뒤 카나리.[2]",
+     "**되돌리기** — 쿠버네티스 Deployment 는 새 버전을 조금씩 바꿔 끼우고(롤링 업데이트), 문제가 나면 이전 리비전으로 되돌린다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "데이터·코드·설정으로 버전 번호 만들기",
+     "body": "세 가지를 정렬된 JSON 으로 묶어 해시하면, 설정 순서만 다른 건 같은 번호, 값이 바뀌면 다른 번호가 나옵니다(직접 돌린 출력). 실제로는 레지스트리가 번호를 주고 이 해시를 태그로 붙입니다 {추론}.",
+     "lang": "python",
+     "code": "import hashlib, json\n\ndef version_id(data_hash, code_commit, params):\n    raw = json.dumps({\"data\": data_hash, \"code\": code_commit, \"params\": params}, sort_keys=True)\n    return hashlib.sha256(raw.encode()).hexdigest()[:12]\n\nprint(version_id(\"d41d8cd9\", \"a1b2c3d\", {\"lr\": 0.05, \"num_leaves\": 31}))  # 391c72bbef02\nprint(version_id(\"d41d8cd9\", \"a1b2c3d\", {\"num_leaves\": 31, \"lr\": 0.05}))  # 391c72bbef02 (순서만 다름 → 같은 모델)\nprint(version_id(\"d41d8cd9\", \"a1b2c3d\", {\"lr\": 0.1, \"num_leaves\": 31}))   # cce22760cad8 (설정이 바뀜 → 다른 모델)"
+    }
+   ],
+   "how_far": "쿠팡 본사에는 이미 회사 공통 ML 플랫폼이 있습니다.[2] 대만 조직이 그것을 그대로 쓸지, 가벼운 자체 절차를 둘지는 공개되지 않았습니다 {추론}. 최소선은 **\"지금 운영 중인 예측은 어느 데이터·커밋·설정에서 나왔나\"에 바로 답할 수 있고, 한 명령으로 이전 버전으로 돌릴 수 있는 상태**입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    12,
+    16,
+    19,
+    24
+   ],
+   "study": [
+    "gcp-mlops",
+    "mlflow-registry",
+    "cd4ml",
+    "k8s-deploy"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain robust data pipelines leveraging modern big data and distributed processing ecosystems,",
+   "short": "모델이 먹을 데이터를 Spark 같은 분산 처리로 매일 만들고, 끊기거나 틀리지 않게 지키는 일.",
+   "why": "쿠팡 데이터 플랫폼은 S3 데이터 레이크 위에서 Hive·Spark·Presto 를 씁니다.[5] 예전에 로그 명세가 없어 지표를 믿을 수 없던 일을 겪은 뒤 품질 검사와 메타데이터로 Airflow 작업을 만드는 방식을 들였습니다.[6] LLM 작업에서도 데이터 준비는 Zeppelin 노트북이 쿠버네티스 위 Spark 에 맡깁니다.[3]",
+   "actually": {
+    "items": [
+     "**일 배치** — 주문·재고·입고 같은 원천 표 → 정제 → 모델용 특성 표를 매일 만든다 {추론}.",
+     "**품질 검사** — 행 수·NULL·키 중복을 확인하고 이상하면 알린다. 쿠팡 데이터 플랫폼은 이 검사로 데이터 유실 발견을 3일에서 2시간으로 줄였다.[6]",
+     "**느린 작업 고치기** — Spark 의 셔플(데이터를 노드 사이로 다시 나누기) 파티션 수, 작은 표를 통째로 보내는 broadcast 조인 같은 조정.[20]"
+    ]
+   },
+   "how_far": "데이터 레이크와 클러스터 자체는 데이터 플랫폼 팀이 운영할 가능성이 큽니다 {추론}.[5] 이 자리는 그 위에서 **ML 용 표와 파이프라인**을 맡습니다.[1]",
+   "refs": [
+    1,
+    3,
+    5,
+    6,
+    20
+   ],
+   "study": [
+    "pyspark-docs",
+    "spark-tuning"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "while establishing standardized Data Science development environments to boost cross-functional team productivity.",
+   "short": "(앞 줄에 이어서) 데이터 과학자들이 같은 이미지·라이브러리·템플릿으로 일하게 맞춰, '내 컴퓨터에선 되는데'를 없애는 일.",
+   "why": "쿠팡 ML 플랫폼은 CPU·GPU 를 고를 수 있는 컨테이너형 Jupyter 노트북과, 주요 ML 라이브러리를 미리 넣고 통합 시험을 거친 **표준 도커 이미지**를 줍니다. 이유로 의존성 꼬임을 피하고 같은 파이프라인을 반복할 수 있게 하는 것을 들었습니다.[2]",
+   "actually": {
+    "items": [
+     "**버전 고정 이미지** — 파이썬·라이브러리 버전을 고정한 기본 이미지를 팀이 같이 쓴다.[2][18]",
+     "**공통 유틸 패키지** — 데이터 읽기·특성 조회·모델 등록 같은 반복 코드를 한곳에.[2]",
+     "**노트북·프로젝트 템플릿** — 폴더 구조·설정·테스트가 들어간 시작 틀 {추론}."
+    ]
+   },
+   "how_far": "공고는 원문에서 한 문장으로 이어진 앞 줄의 뒷부분입니다.[1] 최소선은 새로 온 데이터 과학자가 명령 하나로 같은 환경을 띄워 남의 노트북을 그대로 돌릴 수 있는 상태입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    18
+   ],
+   "study": [
+    "docker-multistage",
+    "wiki-docker",
+    "cp-mlplatform"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement foundational ML infrastructure and standards, including feature store integration and data versioning management, tailored to support scalable business growth.",
+   "short": "학습 때와 서비스 때 같은 특성 값을 쓰도록 특성 저장소를 붙이고, 학습에 쓴 데이터를 버전으로 남기는 일.",
+   "why": "쿠팡 ML 플랫폼의 특성 저장소(feature store — 모델 입력값을 계산해 모아 두고 여러 모델이 같이 쓰는 곳)는 오픈소스 **Feast** 위에 있습니다. 학습용으로 특성을 나눠 쓰는 오프라인 모드와, 빠른 추론용 온라인 모드가 있고, 온라인 저장소를 무거운 모델의 응답 캐시로도 씁니다.[2]",
+   "actually": {
+    "items": [
+     "**시점 맞춘 조인(point-in-time join)** — 학습 데이터의 각 줄에는 '그 시각까지 알 수 있던' 특성 값만 붙인다. 아니면 미래 정보가 새어 들어가 학습 점수만 좋고 운영에서 틀린다.[14]",
+     "**오프라인·온라인 두 벌** — 학습은 큰 표에서, 서비스는 빠른 저장소에서 같은 정의의 값을 읽는다.[2]",
+     "**데이터 버전** — DVC 는 큰 데이터 파일을 git 밖 저장소에 두고, git 에는 그 파일을 가리키는 작은 메타 파일만 커밋해 코드와 데이터를 같이 되돌린다.[15]",
+     "**규모에 맞추기** — 공고는 '사업 성장에 맞춰'라고 적었다.[1] 처음부터 큰 시스템을 짓기보다 지금 모델 수에 맞는 크기로 시작한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "미래 값이 새어 들어가는 조인 vs 시점 맞춘 조인",
+     "body": "12월 2일 판매 줄에 '지금 가격(80)'을 붙이면 그날은 알 수 없던 값입니다. 그날까지의 마지막 값(100)을 붙여야 합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import bisect\n\nprice_log = [(\"2026-12-01\", 100), (\"2026-12-04\", 90), (\"2026-12-06\", 80)]  # 가격이 바뀐 날\nlabels = [(\"2026-12-02\", 7), (\"2026-12-05\", 3)]                            # (판매일, 판매량)\n\ndef latest_wrong(_day):          # 지금 값을 그냥 붙임\n    return price_log[-1][1]\n\ndef as_of(day):                  # 그날까지 알 수 있던 값만\n    days = [d for d, _ in price_log]\n    return price_log[bisect.bisect_right(days, day) - 1][1]\n\nfor day, sold in labels:\n    print(day, sold, \"wrong:\", latest_wrong(day), \"as_of:\", as_of(day))\n# 2026-12-02 7 wrong: 80 as_of: 100\n# 2026-12-05 3 wrong: 80 as_of: 90"
+    }
+   ],
+   "how_far": "특성 저장소를 직접 개발하라는 뜻이 아니라 **붙이고(integration) 팀 규칙으로 만드는** 일입니다.[1] 최소선은 시점 맞춘 조인을 손으로 짜서 누수가 왜 생기는지 설명하고, 학습에 쓴 데이터 버전을 모델 버전과 묶어 두는 것입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14,
+    15
+   ],
+   "study": [
+    "feast-pit",
+    "dvc-docs",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and operationalize predictive solutions using appropriate statistical, analytical, or heuristic approaches, when business needs require, bridging analytical insights with operational execution.",
+   "short": "필요하면 직접 예측(통계·규칙 포함)을 만들어 현장 업무 시스템에 붙이는 일 — 꼭 딥러닝일 필요는 없다.",
+   "why": "공고는 방법을 '통계·분석·휴리스틱(경험 규칙)'으로 열어 두었습니다.[1] 쿠팡 ML 플랫폼 팀은 회사의 예측 모델이 대부분 통계 기반이고 점점 딥러닝을 쓰며, 풀필먼트 센터가 100곳이 넘어 예측이 중요하다고 썼습니다.[3] 쿠팡의 입고 예측 사례가 이 줄의 좋은 예입니다 — 판매자가 몇 대의 트럭으로 올지 예측해 하역장 자리를 잡는 문제로, 2년 넘는 약 80만 건으로 LightGBM 을 학습해 **모자라게 잡은 비율 2.53%·넘치게 잡은 비율 5.04%**(판매자 스스로 적던 때 8.71%·44.45%)를 냈고, 자리가 없어 날짜를 바꾼 경우가 67.9% 줄었습니다.[4]",
+   "actually": {
+    "items": [
+     "**기준선부터** — 지난주 같은 요일 값, 이동평균 같은 단순한 예측을 먼저 두고 모델이 그보다 나은지 본다.[21]",
+     "**틀리는 방향의 값이 다르다** — 입고 예측은 모자라면 입고가 늦고 넘치면 자리가 낭비된다. 그래서 관련 부서와 합의해 넘치는 쪽을 줄이되 모자라는 쪽은 허용 범위 안에 두었다.[4]",
+     "**운영에 붙이기** — 예측을 예약 시스템 화면에 바로 보여 주었다.[4]",
+     "**주기적 갱신** — 입고 모델은 매달 새 데이터로 하이퍼파라미터를 다시 찾는다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모자람과 넘침을 따로 재기",
+     "body": "오차 하나로 뭉뚱그리지 않고 실제 합계 대비 모자란 몫과 넘친 몫을 따로 봅니다(직접 돌린 출력). 쿠팡 입고 글이 성과를 이 두 숫자로 적었습니다.[4]",
+     "lang": "python",
+     "code": "actual = [10, 12, 8, 15, 9]   # 실제 필요한 트럭 수\npred   = [11, 13, 9, 13, 10]  # 예측\ntot = sum(actual)\nunder = sum(max(a - p, 0) for a, p in zip(actual, pred)) / tot  # 모자라게 잡은 몫\nover  = sum(max(p - a, 0) for a, p in zip(actual, pred)) / tot  # 넘치게 잡은 몫\nprint(f\"under={under:.1%} over={over:.1%}\")\n# under=3.7% over=7.4%"
+    }
+   ],
+   "how_far": "'business needs require' — 필요할 때만입니다.[1] 주 업무는 데이터 과학자의 모델을 운영에 올리는 것이고, 직접 만드는 모델은 우대사항 말대로 **가볍거나 중간 정도 복잡도**(예측·분류·회귀)면 됩니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    21
+   ],
+   "study": [
+    "fpp3",
+    "cp-inbound"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor, maintain, and optimize existing deployed solutions, proactively identifying bottlenecks, addressing technical debt, and ensuring high availability of production models.",
+   "short": "올라간 모델이 느려지거나, 틀려지거나, 멈추지 않는지 지켜보고 미리 고치는 일.",
+   "why": "쿠팡 ML 플랫폼은 추론 서비스의 메모리 사용량과 **예측 점수**를 지켜보고, 학습 쪽에는 멈춘·놀고 있는 작업과 메모리 급증 알림을 둡니다. 2023년 글 기준으로 데이터 품질(이상·분포 변화) 검사는 아직 계획 단계라고 적었습니다.[2] 모델은 코드가 그대로여도 들어오는 데이터가 바뀌면 조용히 틀려집니다.[13]",
+   "actually": {
+    "items": [
+     "**서비스 건강** — 응답 지연·오류율·메모리. 쿠버네티스의 준비(readiness)·생존(liveness) 검사로 죽은 인스턴스를 빼고 다시 띄운다.[22]",
+     "**입력 분포 변화(드리프트)** — 학습 때와 지금의 입력 분포를 견준다. 흔히 PSI(분포 안정성 지수)로 잰다 {추론}. 분포 변화의 종류와 감지는 칩 후옌 책이 한 장을 들여 다룬다.[23]",
+     "**예측 점수 분포** — 예측값 자체의 분포가 갑자기 바뀌는지 본다.[2]",
+     "**기술 부채 갚기** — 안 쓰는 특성, 죽은 실험 코드 경로, 손으로 고친 설정을 걷어 낸다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "입력 분포가 움직였는지 숫자로 보기 (PSI)",
+     "body": "학습 데이터로 10칸을 나누고 지금 데이터가 각 칸에 얼마나 들어가는지 견줍니다. 분포가 같으면 0 에 가깝고, 평균이 10 오르면 크게 뜁니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import bisect, math, random\n\ndef psi(expected, actual, n_bins=10):\n    s = sorted(expected)\n    cuts = [s[int(len(s) * k / n_bins)] for k in range(1, n_bins)]  # 학습 데이터 기준 10칸\n    def dist(xs):\n        c = [0] * n_bins\n        for x in xs:\n            c[bisect.bisect_right(cuts, x)] += 1\n        return [max(v / len(xs), 1e-6) for v in c]\n    e, a = dist(expected), dist(actual)\n    return sum((ai - ei) * math.log(ai / ei) for ai, ei in zip(a, e))\n\nrandom.seed(0)\ntrain   = [random.gauss(100, 10) for _ in range(10_000)]\nsame    = [random.gauss(100, 10) for _ in range(10_000)]\nshifted = [random.gauss(110, 10) for _ in range(10_000)]  # 평균이 10 올라감\nprint(round(psi(train, same), 3), round(psi(train, shifted), 3))\n# 0.003 0.921"
+    }
+   ],
+   "how_far": "최소선은 **대시보드 + 알림 + 되돌리기 절차(런북)** 세 가지입니다 {추론}. '높은 가용성'까지 맡으므로 모델 서비스가 여러 대로 떠 있고 한 대가 죽어도 답이 나가게 하는 데까지입니다.[1][22]",
+   "refs": [
+    1,
+    2,
+    13,
+    22,
+    23
+   ],
+   "study": [
+    "huyen-ko",
+    "k8s-probes",
+    "hidden-debt"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's/Master's degree in computer science, software engineering, industrial engineering, or any other quantitative disciplines, with 5+ years of relevant software/ML engineering experience in industry",
+   "short": "컴퓨터·소프트웨어·산업공학 같은 정량 전공 학사·석사 + 실무 5년 이상. 산업공학이 들어간 건 물류·공급망 문제를 다뤄서.",
+   "why": "학위와 연차는 공고 그대로입니다.[1] 전공 목록에 산업공학이 있고 우대사항에 공급망 도메인이 있는 것으로 보아, 수요 예측·물류 같은 운영 문제를 다룰 것으로 보입니다 {추론}.[1] 쿠팡 대만 사업은 로켓배송(익일 배송)·로켓직구(해외 직배송)입니다.[1]",
+   "how_far": "Staff 직급이고 기초를 처음부터 깐다고 했으니 [1], 연차보다 **운영 중인 모델을 직접 배포하고 운영해 본 경험**이 핵심입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "cp-mlplatform"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience in MLOps and model deployment lifecycle, including code refactoring, containerization (Docker, Kubernetes), and model hosting strategies (e.g., FastAPI, REST APIs, or cloud-native endpoints)",
+   "short": "모델을 도커 이미지에 담아 쿠버네티스나 클라우드 엔드포인트에 올리고 API 로 부르게 해 본 경험.",
+   "why": "쿠팡에서 쓰인 세 가지 방식이 공고 예시와 그대로 겹칩니다 — 쿠버네티스 위 Seldon 으로 모델마다 자동 확장되는 서비스[2], AWS EKS 위 Triton 실시간 추론[3], 입고 모델의 SageMaker 엔드포인트[4].",
+   "actually": {
+    "items": [
+     "**도커** — 빌드 도구는 빌드 단계에만 두고 실행 이미지는 가볍게 만드는 멀티 스테이지 빌드.[18] 모델 파일을 이미지에 넣을지 실행 때 받을지도 정한다 {추론}.",
+     "**FastAPI** — 파이썬 타입 힌트로 요청을 검증하고 API 문서를 자동으로 만든다. 가벼운 모델 서버로 많이 쓴다.[17]",
+     "**쿠버네티스** — Deployment 로 여러 개 띄우고 롤링 업데이트[19], 준비·생존 검사[22].",
+     "**호스팅 전략 고르기** — 배치 예측(미리 계산) vs 온라인 예측(요청 때 계산)[12], 직접 띄운 API vs 클라우드 관리형 엔드포인트[4] {추론}."
+    ]
+   },
+   "how_far": "쿠버네티스 클러스터를 짓고 운영하는 것이 아니라 **그 위에 모델 서비스를 올리고 고칠 줄 아는** 수준입니다 {추론}. 최소선: FastAPI 모델 서버를 이미지로 만들어 Deployment 로 띄우고, 새 버전을 롤링으로 바꿨다가 되돌려 본 경험.",
+   "refs": [
+    2,
+    3,
+    4,
+    12,
+    17,
+    18,
+    19,
+    22
+   ],
+   "study": [
+    "fastapi-ko",
+    "docker-multistage",
+    "wiki-docker",
+    "wiki-k8s",
+    "k8s-deploy"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Solid proficiency in Python, SQL, and distributed data processing frameworks (e.g., Spark, Hive, or equivalent big data technologies), with proven experience in building and maintaining scalable data pipelines",
+   "short": "파이썬·SQL 은 기본이고, 한 대에 안 들어가는 데이터를 Spark·Hive 로 나눠 처리하는 파이프라인을 운영해 봤어야 한다.",
+   "why": "쿠팡 데이터 플랫폼의 바닥이 S3 데이터 레이크 위 Hive·Spark 이고[5], ML 쪽 데이터 준비도 쿠버네티스 위 Spark 로 돕니다.[3]",
+   "level": {
+    "basic": "JOIN · GROUP BY · 서브쿼리 · CASE · NULL 처리 / 파이썬 함수·모듈·가상환경",
+    "work": "윈도우 함수(LAG·이동평균 — 시계열 특성 만들기) · 파티션 나눈 표 · PySpark DataFrame",
+    "team": "셔플·파티션 수·broadcast 조인으로 느린 작업 고치기 · 날짜별로 다시 채우기(백필) · 품질 검사 붙이기"
+   },
+   "actually": {
+    "items": [
+     "**시계열 특성** — '직전 7일 판매 평균', '지난주 같은 요일' 같은 값을 SQL 윈도우 함수로 만든다 {추론}.",
+     "**성능 조정** — Spark SQL 은 셔플 파티션 수, broadcast 조인 기준, 적응형 실행(AQE)으로 조정한다.[20]",
+     "**품질 검사** — 행 수·NULL·키 중복.[6]"
+    ]
+   },
+   "how_far": "'proven experience' — 운영해 본 경험을 말할 수 있어야 합니다.[1] 최소선은 날짜로 파티션된 표에서 특성 표를 만드는 PySpark 작업을 짜고, 느릴 때 실행 계획(explain)을 보고 이유를 찾는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    6,
+    20
+   ],
+   "study": [
+    "pyspark-docs",
+    "spark-tuning"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Practical experience in setting up and standardizing ML foundations, such as feature stores, data versioning tools (e.g., DVC), and model registry/versioning management systems",
+   "short": "특성 저장소·데이터 버전 도구(DVC)·모델 레지스트리를 직접 깔고, 팀이 다 같이 쓰는 규칙으로 만들어 본 경험.",
+   "why": "업무 2·4번(배포 절차·버전, 특성 저장소·데이터 버전)을 할 수 있다는 증거를 묻는 줄입니다.[1] 쿠팡 본사 플랫폼은 Feast 로 특성 저장소를 운영합니다.[2]",
+   "actually": {
+    "items": [
+     "**특성 저장소** — 특성 정의를 코드로 등록하고, 오프라인 표에서 시점 맞춘 조인으로 학습 데이터를 뽑는다.[14]",
+     "**데이터 버전(DVC)** — 데이터 파일은 원격 저장소에, git 에는 메타 파일만.[15]",
+     "**모델 레지스트리** — 버전 번호·별칭·태그·계보.[16]",
+     "**표준화** — 도구를 까는 것보다 '모든 운영 모델은 레지스트리를 거친다' 같은 팀 규칙과 템플릿을 만드는 쪽이 일의 중심이다 {추론}."
+    ]
+   },
+   "how_far": "도구 이름(Feast·DVC·MLflow)보다 **각각이 무엇을 막는지**(학습-서빙 어긋남·데이터 유실·어느 모델이 나갔는지 모름)를 설명하고 하나씩은 직접 깔아 봤으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "feast-pit",
+    "dvc-docs",
+    "mlflow-registry"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong software engineering best practices, including version control (Git), CI/CD pipelines, code testing, and clean architecture design",
+   "short": "ML 코드도 일반 서비스처럼 git·자동 빌드/배포·테스트·계층을 나눈 구조로 다룬다는 뜻.",
+   "why": "쿠팡 ML 플랫폼은 'ML 개발에 CI/CD 넣기'를 이유 중 하나로 들었고, 모델마다 독립 서비스로 배포해 회사의 표준 CI/CD 에 맞춘다고 했습니다.[2] CD4ML 글은 ML 에서는 코드·모델·데이터 세 가지가 모두 바뀌므로 셋 다 파이프라인에서 검사해야 한다고 설명합니다.[24]",
+   "actually": {
+    "items": [
+     "**테스트 세 겹** — 특성 함수 단위 테스트, 데이터 스키마·범위 검사, 모델 품질 기준(이전 버전보다 나쁘면 배포 막기).[24]",
+     "**CI/CD** — 커밋하면 테스트 → 이미지 빌드 → 스테이징 배포가 자동으로 돈다.[12]",
+     "**구조 나누기** — 데이터 읽기·특성 계산·모델·API 를 층으로 나눠 모델을 바꿔도 API 코드는 그대로 두게 한다 {추론}."
+    ]
+   },
+   "how_far": "최소선: pytest 로 특성 함수 테스트를 쓰고, 그것이 PR 마다 자동으로 도는 파이프라인을 직접 만들어 본 경험 {추론}.",
+   "refs": [
+    2,
+    12,
+    24
+   ],
+   "study": [
+    "cd4ml",
+    "pytest-docs",
+    "gcp-mlops"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent written and verbal communication skills to effectively collaborate with Data Scientists, product managers, and software engineering stakeholders",
+   "short": "데이터 과학자·PM·개발자 사이에서 '무엇을, 언제까지, 어떤 품질로'를 글과 말로 합의하는 능력.",
+   "why": "첫 업무부터 데이터 과학자·분석가와의 협업입니다.[1] 쿠팡 입고 예측에서도 모자람·넘침 중 무엇을 더 줄일지는 관련 부서와 합의해서 정했습니다.[4]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 모델 서비스의 입력·출력·지연 목표·실패 시 동작을 한 장으로 {추론}.",
+     "**기준 합의** — 어떤 오차를 얼마까지 허용할지 현업과 숫자로 정하기.[4]",
+     "**런북** — 장애 때 누가 무엇을 하는지 {추론}."
+    ]
+   },
+   "how_far": "공고는 영어로 쓰였고 본사(서울)·여러 나라 팀과 일하는 구조라, 영어 문서·회의가 기본일 것으로 보입니다 {추론}. 중국어 요건은 이 공고에 적혀 있지 않습니다.[1]",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "cp-inbound"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated experience working side-by-side with Data Scientists in an applied research or advanced analytics environment",
+   "short": "데이터 과학자 옆자리에서 실험 단계부터 같이 일해 본 경험 — 넘겨받기만 한 경험보다 낫다.",
+   "why": "이 자리의 일 대부분이 데이터 과학자의 결과물을 운영으로 옮기는 것입니다.[1] 쿠팡 ML 플랫폼 글은 데이터 과학자가 확정한 큰 모델을 그대로 쓰지 않고, 작은 모델로 줄이거나(증류) 임베딩만 뽑아 작은 모델에 넣는 방식으로 운영에 올린다고 설명합니다.[3] 실험 단계에서 같이 있어야 이런 결정을 일찍 할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "cp-llm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with building and deploying lightweight or moderate-complexity machine learning models (e.g., forecasting, classification, or regression tasks)",
+   "short": "수요 예측·분류·회귀 같은 가벼운 모델을 직접 만들어 올려 본 경험.",
+   "why": "업무 5번(직접 예측 만들기)을 위한 줄입니다.[1] 쿠팡 입고 예측(LightGBM, 트럭 수 회귀)[4]과 실시간 가격·수요 예측 모델을 플랫폼 서빙으로 옮긴 사례[2]가 이 크기의 모델입니다.",
+   "actually": {
+    "items": [
+     "**예측(forecasting)** — 날짜·요일·행사를 특성으로 수요를 맞힌다. 기준선과 견준다.[21]",
+     "**트리 기반 부스팅** — 범주형 특성이 많을 때 LightGBM 이 빠르다(쿠팡 입고 글이 고른 이유).[4]",
+     "**검증** — 시계열은 무작위로 섞지 않고 시간 순서대로 나눠 검증한다.[21]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    4,
+    21
+   ],
+   "study": [
+    "fpp3",
+    "cp-inbound"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience evaluating and implementing internal tooling and lightweight frameworks to streamline DS workflows and accelerate time-to-market",
+   "short": "데이터 과학자의 반복 작업을 줄이는 사내 도구·작은 프레임워크를 골라 들이거나 만들어 본 경험.",
+   "why": "쿠팡 ML 플랫폼이 '배터리 포함(batteries-included)'을 내건 이유가 같습니다 — 예전에는 모델 하나 학습하려 해도 설정과 반복 코드에 몇 시간이 들었고, 그래서 데이터 가져오기·특성 저장소·학습·추론을 부르는 파이썬 SDK 를 만들었습니다.[2] 이 플랫폼은 1년에 600개 넘는 ML 프로젝트에서 10만 번 넘게 작업을 돌렸습니다.[2]",
+   "actually": {
+    "items": [
+     "**프로젝트 템플릿** — 폴더 구조·테스트·도커파일·CI 가 들어간 시작 틀 {추론}.",
+     "**공통 SDK** — 데이터 읽기·특성 조회·모델 등록을 함수 한 줄로.[2]",
+     "**도구 평가** — 새 도구를 들일지 고를 때 기존 플랫폼과 겹치는지, 누가 운영하는지 {추론}."
+    ]
+   },
+   "refs": [
+    2
+   ],
+   "study": [
+    "cp-mlplatform"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A deep understanding of the e-commerce or supply chain domain, with a track record of driving scalable engineering solutions that deliver measurable business impact",
+   "short": "이커머스·공급망(재고·입고·배송)을 알고, 만든 것의 효과를 숫자로 말해 본 경험.",
+   "why": "쿠팡 대만 사업이 로켓배송·로켓직구이고[1], 쿠팡은 풀필먼트 센터가 100곳 넘어 예측이 중요하다고 했습니다.[3] '측정 가능한 효과'의 예가 입고 예측 글입니다 — 날짜 변경 67.9% 감소처럼 현장 지표로 성과를 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**공급망 예측 대상** — 상품 수요, 입고 물량, 센터 작업량 {추론}.",
+     "**효과 말하기** — 모델 지표(오차)와 현장 지표(지연·낭비)를 같이.[4]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "cp-inbound",
+    "fpp3"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "노트북 코드를 보면 테스트·패키지·이미지로 정리하고 싶어지는 사람",
+   "'어느 모델이 언제 나갔나'에 바로 답할 수 있는 상태를 좋아하는 사람",
+   "빈 곳에 기초를 처음부터 까는 일이 맞는 사람[1]",
+   "물류·재고 같은 현장 숫자로 효과를 내고 싶은 사람[4]"
+  ],
+  "hard": [
+   "새 모델 연구가 주 업무가 아니다 — 직접 모델은 필요할 때 가벼운 것만[1]",
+   "본사 플랫폼과 대만 조직 사이를 잇는 일이라 시차·영어 소통이 따른다 {추론}",
+   "만들어 둔 것을 계속 지키는 운영 업무(모니터링·부채 갚기)가 한 축이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "데이터 과학자가 노트북을 넘겨주면 운영까지 무엇을 어떤 순서로 하겠어요?",
+   "a": "업무 1·2번 — 리팩터링·호스팅 결정·버전·배포 절차.[1][2]"
+  },
+  {
+   "q": "학습 때는 잘 맞았는데 운영에서 틀리는 모델, 원인 후보를 말해 보세요.",
+   "a": "학습-서빙 어긋남·시점 안 맞은 조인·입력 분포 변화.[2][14][25]"
+  },
+  {
+   "q": "지금 운영 중인 예측이 어느 데이터·코드에서 나왔는지 어떻게 보장하나요?",
+   "a": "데이터·모델 버전 관리 요건.[15][16][24]"
+  },
+  {
+   "q": "트럭 수 예측에서 모자라게 잡는 것과 넘치게 잡는 것, 어느 쪽을 더 줄이겠어요?",
+   "a": "쿠팡 입고 예측이 실제로 부서와 합의한 부분.[4]"
+  },
+  {
+   "q": "모델 서빙을 FastAPI 로 직접 띄울 때와 관리형 엔드포인트를 쓸 때 무엇을 보고 고르나요?",
+   "a": "호스팅 전략 요건 — 쿠팡에서는 둘 다 쓰였다.[2][4]"
+  },
+  {
+   "q": "본사에 ML 플랫폼이 이미 있는데 대만 조직의 기초를 따로 깔 필요가 있나요?",
+   "a": "공고의 '처음부터 기초'와 본사 플랫폼의 관계.[1][2]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Machine Learning Engineer (Taipei, Taiwan)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8124216",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "회사 소개(대만 로켓배송·로켓직구)·역할 소개(데이터 과학과 운영 사이, 처음부터 기초)·업무·요건·우대·전형. 12-10 확인 때 모집중"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "동기(운영까지 시간·CI/CD·연산 효율), 노트북·파이프라인 SDK, Feast 특성 저장소, 쿠버네티스 학습, Seldon 추론·검사·카나리, 모니터링, 600+ 프로젝트·10만+ 실행, 가격·수요 예측 모델 이전 사례"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "date": "2024-10-15",
+   "note": "ML 플랫폼 팀. 모델 세 갈래(추천·콘텐츠 이해·예측), 풀필먼트 센터 100곳+, Zeppelin→쿠버네티스 위 Spark, 운영 경로(증류·임베딩), EKS 위 Triton"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Engineering · Optimizing the inbound process with a machine learning model",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "kind": "company",
+   "date": "2023-03-09",
+   "note": "트럭 수 예측, LightGBM·베이지안 최적화(매월), 약 80만 건, 과소 2.53%·과대 5.04%(이전 8.71%·44.45%), 날짜 변경 67.9% 감소, SageMaker 엔드포인트"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Data platform 2022: Global expansion in petabytes",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-global-expansion-in-petabytes-3dbbbf27f6fe",
+   "kind": "company",
+   "date": "2022-06-17",
+   "note": "S3 레이크·Hive·Spark·Presto. 미디엄 원문은 자동 접속이 막혀 같은 사이트의 다른 쿠팡 풀이에 적힌 메모로 확인"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Evolving the Coupang Data Platform",
+   "url": "https://medium.com/coupang-engineering/evolving-the-coupang-data-platform-308e305a9c45",
+   "kind": "company",
+   "date": "2019-11-13",
+   "note": "로그 명세·품질 검사(행 수·해시·키·NULL), 유실 발견 3일→2시간, 메타데이터로 Airflow DAG 생성. 원문 접근은 [5] 와 같음"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Careers · Taipei",
+   "url": "https://www.coupang.jobs/en/locations/taipei/",
+   "kind": "company"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Careers · 為何要加入Coupang？ (대만 페이지)",
+   "url": "https://www.coupang.jobs/tw/why-coupang/",
+   "kind": "company"
+  },
+  {
+   "n": 9,
+   "title": "대만 노동부 · 114년 직종별 임금 조사 결과",
+   "url": "https://www.mol.gov.tw/1607/1632/1633/90814/",
+   "kind": "reference",
+   "date": "2026-05-29"
+  },
+  {
+   "n": 10,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A) — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company"
+  },
+  {
+   "n": 11,
+   "title": "104職場力 · 主計總處 113年 受僱員工全年總薪資中位數",
+   "url": "https://blog.104.com.tw/?p=219329",
+   "kind": "news"
+  },
+  {
+   "n": 12,
+   "title": "Google Cloud · MLOps: 머신러닝의 지속적 배포 및 자동화 파이프라인",
+   "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning?hl=ko",
+   "kind": "reference",
+   "note": "MLOps 0·1·2단계, 배치·온라인 예측"
+  },
+  {
+   "n": 13,
+   "title": "Sculley 외 · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Feast 문서 · Point-in-time joins",
+   "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "DVC Documentation",
+   "url": "https://dvc.org/doc",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "MLflow 문서 · Model Registry",
+   "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "FastAPI 공식 문서 (한국어)",
+   "url": "https://fastapi.tiangolo.com/ko/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Docker 문서 · Multi-stage builds",
+   "url": "https://docs.docker.com/build/building/multi-stage/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Kubernetes 문서 · Deployments",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Apache Spark 문서 · Spark SQL Performance Tuning",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Hyndman · Athanasopoulos · Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Kubernetes 문서 · Liveness, Readiness, and Startup Probes",
+   "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "칩 후옌 · 머신러닝 시스템 설계 (한빛미디어, 2023)",
+   "url": "https://product.kyobobook.co.kr/detail/S000201212403",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Sato · Wider · Windheuser · Continuous Delivery for Machine Learning (martinfowler.com)",
+   "url": "https://martinfowler.com/articles/cd4ml.html",
+   "kind": "reference",
+   "date": "2019"
+  },
+  {
+   "n": 25,
+   "title": "Google for Developers · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "학습·서빙 파이프라인 코드 재사용 규칙"
+  }
+ ],
+ "caveat": "쿠팡 대만 데이터 과학·ML 조직을 직접 소개한 글이나 발표는 찾지 못했습니다(받은 영상 없음). 그래서 회사 근거는 이 공고와 쿠팡 본사 엔지니어링 블로그(ML 플랫폼 2023, LLM 2024, 입고 예측 2023)이고, 대만 팀이 본사 플랫폼을 그대로 쓰는지는 공개되지 않았습니다. 일하는 방법은 구글·MLflow·Feast·DVC·쿠버네티스 공식 문서와 CD4ML 글로 '보통 이런 것'을 보였습니다. 블로그는 2023~2024년 것이라 지금은 달라졌을 수 있습니다. 연봉 통계는 대만 전체 직종 평균이라 이 자리 금액이 아닙니다.",
+ "resources": [
+  {
+   "id": "cp-mlplatform",
+   "title": "Meet Coupang's Machine Learning Platform",
+   "by": "Coupang Engineering · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "why": "쿠팡 본사의 노트북·특성 저장소·학습·추론·모니터링이 어떻게 생겼는지. 지원 전에 꼭 읽을 회사 글 — 면접에서 '본사 플랫폼과 대만 기초를 어떻게 잇겠나'의 바탕."
+  },
+  {
+   "id": "cp-inbound",
+   "title": "Optimizing the inbound process with a machine learning model",
+   "by": "Coupang Engineering · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "why": "공급망의 가벼운 예측 모델을 만들고 운영 시스템에 붙여 숫자로 효과를 낸 쿠팡 사례. 업무 5번·우대 2·4번의 본보기."
+  },
+  {
+   "id": "cp-llm",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "Coupang ML Platform 팀 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "데이터 과학자의 모델이 운영으로 가는 길(증류·임베딩·배치/실시간 추론)과 쿠팡 ML 개발 주기."
+  },
+  {
+   "id": "gcp-mlops",
+   "title": "MLOps: 머신러닝의 지속적 배포 및 자동화 파이프라인",
+   "by": "Google Cloud 아키텍처 센터",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning?hl=ko",
+   "why": "0·1·2단계로 자동화 수준을 나누는 지도. '배포 절차를 표준화한다'를 어디서 어디까지로 잡을지 정할 때."
+  },
+  {
+   "id": "cd4ml",
+   "title": "Continuous Delivery for Machine Learning",
+   "by": "Danilo Sato · Arif Wider · Christoph Windheuser · martinfowler.com · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://martinfowler.com/articles/cd4ml.html",
+   "why": "코드·모델·데이터 세 가지를 버전 관리하고 테스트하는 CI/CD 를 예제 프로젝트로. 업무 1·2번과 'Git·CI/CD·테스트' 요건."
+  },
+  {
+   "id": "rules-of-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Google for Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "학습·서빙 어긋남, 단순한 기준선부터, 파이프라인 모니터링 같은 운영 원칙 모음. 실험 코드를 운영으로 옮길 때 체크리스트."
+  },
+  {
+   "id": "hidden-debt",
+   "title": "Hidden Technical Debt in Machine Learning Systems",
+   "by": "Sculley 외 · NeurIPS 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "why": "접착 코드·파이프라인 정글·죽은 실험 경로 — '기술 부채를 갚는다'는 업무 6번이 무엇을 말하는지."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000201212403",
+   "why": "특성 엔지니어링·데이터 누수, 배포 방식(배치/온라인), 분포 변화 감지와 모니터링 장. 이 공고 업무 대부분을 한 권으로 훑는다."
+  },
+  {
+   "id": "feast-pit",
+   "title": "Feast — Point-in-time joins",
+   "by": "Feast 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.feast.dev/getting-started/concepts/point-in-time-joins",
+   "why": "쿠팡 본사 특성 저장소가 쓰는 Feast 의 핵심 개념. 시점 맞춘 조인이 왜 필요한지 그림으로."
+  },
+  {
+   "id": "dvc-docs",
+   "title": "DVC Documentation",
+   "by": "Iterative",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://dvc.org/doc",
+   "why": "공고가 이름을 든 데이터 버전 도구. Get Started 의 데이터 버전·파이프라인 장을 따라 해 본다."
+  },
+  {
+   "id": "mlflow-registry",
+   "title": "MLflow 문서 · Model Registry",
+   "by": "MLflow",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mlflow.org/docs/latest/ml/model-registry/",
+   "why": "모델 버전·별칭·태그·계보를 다루는 대표적인 레지스트리. '모델 레지스트리/버전 관리' 요건을 손으로 익힌다."
+  },
+  {
+   "id": "fastapi-ko",
+   "title": "FastAPI 공식 문서 (한국어)",
+   "by": "FastAPI",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://fastapi.tiangolo.com/ko/",
+   "why": "공고가 예로 든 모델 호스팅 방식. 자습서의 요청 본문·응답 모델·배포(도커) 장."
+  },
+  {
+   "id": "docker-multistage",
+   "title": "Docker 문서 · Multi-stage builds",
+   "by": "Docker",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.docker.com/build/building/multi-stage/",
+   "why": "모델 서버 이미지를 가볍고 재현 가능하게 만드는 법. 컨테이너화 요건과 표준 개발 환경 업무."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "실제로 친 명령과 출력으로 도커를 처음부터. 컨테이너화 요건의 기초."
+  },
+  {
+   "id": "wiki-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "kubectl 출력을 읽으며 Deployment·Pod·Pending·CrashLoopBackOff 를 익힌다. 모델 서비스를 쿠버네티스에 올리는 요건의 기초."
+  },
+  {
+   "id": "k8s-deploy",
+   "title": "Kubernetes 문서 · Deployments",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/workloads/controllers/deployment/",
+   "why": "롤링 업데이트와 이전 리비전으로 되돌리기 — 모델 배포 절차의 마지막 칸."
+  },
+  {
+   "id": "k8s-probes",
+   "title": "Kubernetes 문서 · Liveness, Readiness, and Startup Probes",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/configuration/liveness-readiness-startup-probes/",
+   "why": "모델을 다 읽기 전에 트래픽이 들어오지 않게(준비 검사) — 운영 모델의 가용성 업무."
+  },
+  {
+   "id": "pyspark-docs",
+   "title": "PySpark Documentation",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/api/python/index.html",
+   "why": "파이썬으로 Spark 파이프라인을 짜는 공식 안내. 파이썬·분산 처리 요건."
+  },
+  {
+   "id": "spark-tuning",
+   "title": "Spark SQL Performance Tuning",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "why": "셔플 파티션·broadcast 조인·AQE — 느린 특성 파이프라인을 고치는 법."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://otexts.com/fpp3/",
+   "why": "무료 온라인 예측 교과서. 단순 기준선·시계열 교차검증·예측 오차 재기 — 업무 5번과 우대 2번."
+  },
+  {
+   "id": "pytest-docs",
+   "title": "pytest 문서",
+   "by": "pytest",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/",
+   "why": "리팩터링한 특성 함수에 테스트를 붙이는 도구. 'code testing' 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "쿠팡 ML 이 어떻게 생겼나",
+   "time": "1주",
+   "goal": "쿠팡 본사 ML 플랫폼의 구성(노트북·특성 저장소·학습·추론·모니터링)과 MLOps 0·1·2단계를 말로 설명할 수 있다.",
+   "task": "쿠팡 글 세 편을 읽고, 이 공고의 업무 6줄을 각각 플랫폼의 어느 칸에 해당하는지 표 한 장으로 정리한다.",
+   "resources": [
+    "cp-mlplatform",
+    "cp-llm",
+    "cp-inbound",
+    "gcp-mlops"
+   ]
+  },
+  {
+   "title": "노트북을 운영 코드로",
+   "time": "2~3주",
+   "goal": "실험 노트북을 테스트 있는 패키지와 FastAPI 서버, 도커 이미지로 바꿀 수 있다.",
+   "task": "가상 판매 데이터(상품 20개 × 1년 일별)로 노트북에서 LightGBM 이나 선형회귀 수요 예측을 만든 뒤, 특성 함수를 패키지로 빼 pytest 를 붙이고 FastAPI 예측 API 를 멀티 스테이지 이미지로 만든다.",
+   "resources": [
+    "rules-of-ml",
+    "pytest-docs",
+    "fastapi-ko",
+    "docker-multistage",
+    "wiki-docker"
+   ]
+  },
+  {
+   "title": "버전과 배포 절차",
+   "time": "2~3주",
+   "goal": "데이터·코드·모델 버전을 묶고, 커밋하면 테스트→이미지→배포가 도는 파이프라인과 되돌리기를 만든다.",
+   "task": "2단계 프로젝트에 DVC 로 데이터를, MLflow 레지스트리로 모델을 버전 관리하고, CI 에서 '이전 버전보다 오차가 크면 배포 중단' 검사를 붙인다. 로컬 쿠버네티스(kind 등)에 Deployment 로 올리고 새 버전 롤링·되돌리기를 기록한다.",
+   "resources": [
+    "cd4ml",
+    "dvc-docs",
+    "mlflow-registry",
+    "k8s-deploy",
+    "wiki-k8s"
+   ]
+  },
+  {
+   "title": "특성 파이프라인과 특성 저장소",
+   "time": "2~3주",
+   "goal": "PySpark 로 특성 표를 만들고 시점 맞춘 조인으로 누수 없는 학습 데이터를 뽑는다.",
+   "task": "가상 주문·가격 변경 로그로 PySpark 일 배치를 만들어 '직전 7일 평균' 특성을 계산하고, Feast 로컬 저장소에 등록해 학습 데이터를 시점 맞춘 조인으로 뽑는다. 일부러 미래 값을 붙인 버전과 검증 점수를 비교한다.",
+   "resources": [
+    "pyspark-docs",
+    "spark-tuning",
+    "feast-pit",
+    "huyen-ko"
+   ]
+  },
+  {
+   "title": "운영 모니터링",
+   "time": "1~2주",
+   "goal": "서비스 건강·입력 분포 변화·예측 분포를 보는 대시보드와 알림, 런북을 갖춘다.",
+   "task": "3단계 서비스에 준비·생존 검사를 넣고, 매일 입력 특성의 PSI 를 계산해 기준을 넘으면 알리는 작업과 '재학습/되돌리기' 런북 한 장을 만든다.",
+   "resources": [
+    "k8s-probes",
+    "hidden-debt",
+    "huyen-ko",
+    "fpp3"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 대만 법인 공시도 없다. 비교할 공개 숫자는 대만 정부 통계뿐 — 관리·감독직 연평균 NT$131.7만, 전문직 NT$106.2만(2024)이고, 직군·직급이 섞인 값이다",
+  "rows": [
+   {
+    "label": "대만 전문직 연평균 임금",
+    "value": "NT$106.2만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "114년 조사(2026-05 발표)의 113년 연간 값이다. 모든 업종의 전문직 평균이라 ML 엔지니어만의 값이 아니다 [9]"
+   },
+   {
+    "label": "대만 관리·감독직 연평균 임금",
+    "value": "NT$131.7만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "같은 조사의 관리·감독직 평균. Staff 는 관리직이 아니라 시니어 실무자 직급이라 위쪽 참고선으로만 본다 [9] {추론}"
+   },
+   {
+    "label": "대만 출판·영상·정보통신업 연간 총급여 중앙값",
+    "value": "NT$80.7만",
+    "basis": "정부 통계 · 2024년",
+    "peer": true,
+    "note": "행정원 주계총처의 피고용인 연간 총급여 중앙값(업종 3위). 업종 전체 직원의 한가운데 값이다 [11]"
+   },
+   {
+    "label": "쿠팡 Inc. 직원 총보상 중앙값 (모회사·전 세계)",
+    "value": "US$33,831",
+    "basis": "공시(위임장) · 2025 회계연도",
+    "peer": true,
+    "note": "CEO 보수 비율 공시의 중앙값 직원이다. 물류 현장 인력이 많은 전 세계 값이라 이 자리 금액과는 거리가 멀다 [10]"
+   }
+  ],
+  "how": "공고는 전형을 서류 검토 → 전화 면접 → 현장(또는 화상) 면접 → 오퍼 순서로 적었고 [1], 금액은 오퍼에서 정해진다 {추론}. 쿠팡 대만 법인의 평균 급여 공시는 없다 — **공시 숫자 없음**. 위 통계는 직군·직급을 섞은 평균·중앙값이라 5년 이상 경력 Staff ML 엔지니어의 실제 금액은 오퍼 단계에서 확인한다 {추론}. 통화가 달라 막대 그래프는 넣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "유연 근무",
+    "detail": "유연 근무 시간 또는 재택"
+   },
+   {
+    "name": "연차",
+    "detail": "입사 첫해부터 유급 연차 15일"
+   },
+   {
+    "name": "의료 보험",
+    "detail": "본인과 직계 가족 의료 보험"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌 참여"
+   },
+   {
+    "name": "휴게 공간·카페테리아",
+    "detail": "쉬는 시간 커피·차·간식"
+   },
+   {
+    "name": "팀·회사 행사",
+    "detail": "사내 행사"
+   },
+   {
+    "name": "열린 문화",
+    "detail": "칸막이·직함 없는 사무실"
+   }
+  ],
+  "note": "쿠팡 채용 사이트의 대만(번체) 'Why Coupang' 페이지에 적힌 항목이다(날짜 표기 없음) [8]. 페이지는 직무·근무지에 따라 복지가 다를 수 있다고 밝혔다 — 처우 때 대만 법인 기준으로 다시 확인한다."
+ },
+ "location": {
+  "name": "쿠팡 타이베이 사무실 (타이베이 101)",
+  "address": "13F, No. 7, Sec. 5, Xinyi Rd., Xinyi Dist., Taipei City, Taiwan (타이베이시 신이구 신이로 5단 7호 13층)",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=13F%2C%20No.%207%2C%20Sec.%205%2C%20Xinyi%20Rd.%2C%20Xinyi%20Dist.%2C%20Taipei%20City",
+  "near": "MRT 타이베이101/세계무역센터역 옆 [7]",
+  "note": "공고 근무지는 'Taipei, Taiwan'이고 [1], 주소는 쿠팡 채용 사이트의 타이베이 근무지 페이지에 적힌 것이다 [7]. 팀 자리가 이 사무실인지는 공고에 따로 적혀 있지 않다 {추론}. 해외 주소라 구글 지도 검색 링크를 달았다."
+ }
+}

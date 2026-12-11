@@ -1,0 +1,1370 @@
+{
+ "id": "coupang-staff-web-security-engineer-seattle",
+ "company": "쿠팡",
+ "role": "Staff 웹 보안 엔지니어 (시애틀)",
+ "team": "보안 조직 · Detection Operations 팀",
+ "jobs": [
+  "ats-greenhouse:coupang:8283587"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡의 바깥에 열린 웹사이트·API 앞에 서 있는 **WAF(웹 방화벽)·봇 차단·디도스 방어 서비스의 정책을 설계·운영**하고, 그 정책이 진짜 공격만 막고 진짜 손님은 통과시키도록 로그로 계속 다듬습니다.[1]",
+  "env": "웹·네트워크·이메일·엔드포인트 보안을 한 팀이 나눠 맡고, 장비와 **클라우드 SaaS 보안 서비스**를 함께 씁니다.[1] 쿠팡 보안 조직은 200명이 넘습니다.[10] 같은 팀의 웹·네트워크 자리가 서울에도 있어 시애틀과 서울이 함께 일합니다.[2][4] 2025년 고객정보 유출 뒤라 비정상 접속 탐지와 로그 보존이 정부 권고 항목입니다.[11]",
+  "oneline": "서울 웹 보안 자리(5년)의 시애틀 Staff 판. 필수는 4년이지만 우대는 **10년 이상**이고, 기본급이 공고에 **연 13.8만~29.7만 달러**로 적혀 있습니다.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, deploy, and manage security controls that protect externally facing web and API services from a wide range of cyber threats using industry-leading security platforms and services.",
+   "short": "직접 만든 방어기가 아니라 외부 웹 보안 서비스(WAF·CDN·봇 차단)에 정책을 설계해 걸고 관리하는 일.",
+   "why": "팀 소개가 이 팀이 운영하는 것을 보안 장비·엔드포인트 보호와 **클라우드 SaaS 보안 서비스**라고 적었습니다.[1] 웹 방어는 보통 사이트 앞단(CDN — 전 세계에 흩어진 캐시 서버)에 붙은 서비스로 하기 때문에, 이 자리의 일은 코드를 짜는 것보다 **그 서비스의 정책을 정확히 거는 것**입니다 {추론}. 같은 팀 서울 공고는 같은 줄을 ‘3rd Party 서비스/솔루션 활용’이라고 적었습니다.[2]",
+   "actually": {
+    "intro": "회사가 어떤 제품을 쓰는지는 공개되지 않았습니다. 공개 문서로 보면 ‘정책’은 보통 이런 칸으로 이뤄집니다.[18][20][34]",
+    "items": [
+     "**관리형 규칙** — 서비스 회사가 만들어 주는 SQL 주입·XSS 같은 공격 규칙 묶음. 켜고 끄고, 민감도를 고른다.[18][19]",
+     "**직접 만든 규칙** — 특정 경로·국가·헤더·요청 빈도로 막거나 허용한다.[20]",
+     "**봇 규칙** — 검색 엔진처럼 착한 봇은 통과, 사람인 척하는 봇은 차단·확인 문제(CAPTCHA).[34]",
+     "**적용 범위** — 어느 도메인·어느 API 에 어떤 규칙 묶음을 걸지. 새 서비스가 열리면 빠지지 않게 붙인다 {추론}.",
+     "**배포 절차** — 바로 막지 않고 ‘세기만 하는(count)’ 상태로 먼저 걸어 영향을 본 뒤 차단으로 바꾼다.[35]"
+    ]
+   },
+   "how_far": "‘Design’이 첫 낱말입니다 — Staff 자리라 콘솔을 다루는 데서 끝나지 않고 **어느 서비스에 어떤 층의 방어를 둘지 구조를 정하는 것**까지 기대합니다 {추론}. 최소선은 규칙이 손님 요청에 미칠 영향을 배포 전에 숫자로 말하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    18,
+    19,
+    20,
+    34,
+    35
+   ],
+   "study": [
+    "aws-waf-docs",
+    "crs-docs",
+    "web-app-sec-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze and tune Web Application Firewall (WAF) detections to reduce false positives and false negatives, improve security coverage, deploy security policies, and respond to emerging vulnerabilities and CVEs.",
+   "short": "WAF 가 막은 것이 진짜 공격인지(정탐) 손님인지(오탐), 못 막은 공격(미탐)은 없는지 보고 규칙을 고친다.",
+   "why": "WAF 의 오탐은 곧 **결제·리뷰 작성이 막힌 손님**입니다. 한 국내 대형 오픈마켓(쿠팡 아님)의 공개 사례도 이전 방어가 오탐으로 실제 구매를 막은 것을 문제로 꼽았습니다.[32] 같은 회사의 이전 웹 보안 공고도 WAF 정/오탐 구분을 첫 업무로 적었습니다.[7]",
+   "actually": {
+    "intro": "OWASP 의 공개 WAF 규칙 묶음(CRS)은 요청마다 점수를 매겨 문턱을 넘으면 막고, 규칙의 ‘예민함 단계(paranoia level)’를 올릴수록 오탐이 늘어난다고 설명합니다.[18][19]",
+    "items": [
+     "**오탐 찾기** — 막힌 요청을 규칙 × 경로로 묶어 센다. 한 경로에 몰려 있으면 그 경로의 정상 입력이 규칙과 닮은 것이다.",
+     "**좁게 예외** — 규칙을 끄지 않고 ‘이 경로의 이 칸만’ 검사에서 뺀다. 규칙 전체를 끄면 다른 경로의 공격도 통과한다 {추론}.",
+     "**미탐 찾기** — 사고·위협 헌팅·외부 제보로 들어온 공격 요청을 로그에서 찾아 ‘왜 안 걸렸나’를 본다.",
+     "**CVE 대응** — 새 취약점(CVE — 공개 취약점 번호)이 나오면 패치 전까지 WAF 에 임시 차단 규칙(가상 패치)을 건다 {추론}. 무엇부터 할지는 실제 악용 여부로 고른다.[25][26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오탐이 한 경로에 몰리는지 보기 (가상 숫자, SQLite, 직접 돌린 출력)",
+     "body": "SQL 주입 규칙에 걸린 155건 중 143건이 리뷰 작성 API 였고, 그중 140건이 정상 리뷰(본문의 ‘select’ 같은 낱말)였다고 합시다. 규칙을 끄는 대신 /api/review 의 본문 칸만 예외로 빼면, 검색 API 의 진짜 공격 12건은 계속 막힙니다. 리뷰 쪽 진짜 공격 3건은 다른 방어(입력 검증)로 넘겨야 합니다 {추론}.",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE waf(rule TEXT, uri TEXT, verdict TEXT)\")\nrows  = [(\"SQLi-body\", \"/api/review\", \"fp\")] * 140\nrows += [(\"SQLi-body\", \"/api/search\", \"tp\")] * 12\nrows += [(\"SQLi-body\", \"/api/review\", \"tp\")] * 3\nrows += [(\"XSS-query\", \"/product\", \"tp\")] * 25\ndb.executemany(\"INSERT INTO waf VALUES (?,?,?)\", rows)\nq = \"\"\"SELECT rule, uri, COUNT(*) n, SUM(verdict='fp') fp,\n       ROUND(100.0*SUM(verdict='fp')/COUNT(*),1) fp_pct\nFROM waf GROUP BY rule, uri ORDER BY fp DESC\"\"\"\nfor r in db.execute(q):\n    print(r)\n# ('SQLi-body', '/api/review', 143, 140, 97.9)\n# ('SQLi-body', '/api/search', 12, 0, 0.0)\n# ('XSS-query', '/product', 25, 0, 0.0)"
+    }
+   ],
+   "how_far": "정·오탐 판정을 근거(요청 원문·사용자 흐름)와 함께 남기고, 예외를 **가장 좁은 범위**로 거는 것까지가 이 줄입니다 {추론}.",
+   "refs": [
+    7,
+    18,
+    19,
+    25,
+    26,
+    32
+   ],
+   "study": [
+    "crs-docs",
+    "portswigger",
+    "kev",
+    "epss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Detect and mitigate automated and malicious bot activity, continuously improving detection logic, policy effectiveness, and overall bot defense capabilities.",
+   "short": "가격 긁기·계정 털기·한정 상품 싹쓸이 같은 자동화 요청을 사람·착한 봇과 갈라 막는 일.",
+   "why": "OWASP 는 웹 자동화 공격을 따로 목록으로 만들었습니다 — 계정 대입(크리덴셜 스터핑), 싹쓸이(스캘핑), 긁기(스크래핑) 등.[16] 상품·가격·재고가 핵심인 쇼핑몰은 이 목록의 많은 항목이 해당합니다 {추론}. 봇은 웹 공격 규칙(SQL 주입 등)에 걸리지 않는 **정상 모양의 요청**이라 따로 다뤄야 합니다 {추론}.",
+   "actually": {
+    "intro": "봇 판별 신호는 보통 여러 겹입니다.[34]",
+    "items": [
+     "**신원 신호** — 사용자 에이전트, 출발지(데이터센터 IP 인가 가정집인가), 검색 엔진처럼 확인 가능한 착한 봇인가.",
+     "**브라우저 확인** — 자바스크립트로 진짜 브라우저인지 시험하고, 애매하면 확인 문제를 낸다.",
+     "**행동 신호** — 한 세션이 1초에 상품 100개를 본다, 로그인 실패가 수백 계정에 고르게 퍼진다.",
+     "**대응 단계** — 세기만·확인 문제·속도 늦추기·차단 중 손님 피해가 적은 쪽부터.",
+     "**착한 봇 예외** — 검색 엔진·제휴사·우리 앱의 자동 호출이 막히면 그게 오탐이다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "IP 당 횟수 제한이 분산 계정 대입을 못 잡는 이유 (가상 숫자, 직접 돌린 출력)",
+     "body": "IP 50개가 10분 동안 분당 한 번씩 서로 다른 계정으로 로그인을 시도합니다. IP 마다 10번이라 ‘IP 당 10분에 10번 넘으면 차단’에 하나도 안 걸립니다. 그런데 전체로 보면 실패 503건이 501개 계정에 퍼져 있습니다 — 이 모양이 계정 대입입니다. 그래서 IP 기준 말고 **계정 수·실패율 같은 전체 지표**를 같이 봅니다.[17]",
+     "lang": "python",
+     "code": "from collections import Counter\nbot = [(m, f\"198.51.100.{i}\", f\"user{m*50+i}\") for m in range(10) for i in range(50)]\nhuman = [(m, \"203.0.113.7\", \"kim\") for m in (2, 2, 3)]\nfails = bot + human\nLIMIT = 10  # IP 하나당 10분에 10번 넘으면 차단\nper_ip = Counter(ip for _, ip, _ in fails)\nprint(\"IP 기준 차단:\", sum(1 for c in per_ip.values() if c > LIMIT), \"개 IP\")\nper_min = Counter(m for m, _, _ in fails)\naccounts = len({a for _, _, a in fails})\nprint(\"전체 실패\", len(fails), \"건 · 서로 다른 계정\", accounts, \"개 · 분당 최대\", max(per_min.values()), \"건\")\n# IP 기준 차단: 0 개 IP\n# 전체 실패 503 건 · 서로 다른 계정 501 개 · 분당 최대 52 건"
+    }
+   ],
+   "refs": [
+    16,
+    17,
+    34
+   ],
+   "study": [
+    "owasp-oat",
+    "cred-stuffing-cs",
+    "aws-waf-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Strengthen detection and mitigation capabilities against Distributed Denial-of-Service (DDoS) attacks through continuous monitoring, analysis, and policy optimization.",
+   "short": "트래픽 폭주로 사이트를 쓰러뜨리려는 공격을 앞단에서 거르고, 웹 요청 폭주는 빈도 규칙으로 막는다.",
+   "why": "디도스는 층에 따라 막는 자리가 다릅니다. 네트워크를 채우는 대용량 공격은 CDN·클라우드 앞단이 흡수하고, 정상 모양의 웹 요청을 쏟아붓는 공격(L7)은 WAF 의 빈도 규칙으로 막는다고 AWS 백서가 설명합니다.[22] 같은 팀의 네트워크 보안 자리는 데이터센터 쪽 디도스 장비를 맡습니다.[4]",
+   "actually": {
+    "items": [
+     "**빈도 규칙(rate-based)** — ‘한 출발지가 정해진 시간 안에 몇 번’을 넘으면 막는다. AWS WAF 는 그 시간을 1·2·5·10분 중에서 고르고[20], 2024년부터 문턱을 10건까지 낮출 수 있다.[21]",
+     "**묶는 기준** — IP 만이 아니라 헤더·쿠키·경로별로 셀 수 있다.[20] 봇넷은 IP 가 많아 IP 기준만으로는 새어 나간다 {추론}.",
+     "**평소 기준선** — 행사·특가 때 손님 폭주와 공격 폭주를 가르려면 평소와 행사 때 요청량을 알고 있어야 한다 {추론}.",
+     "**흡수 구조** — 정적 파일은 CDN 캐시가 받게 해서 원본 서버까지 오는 요청을 줄인다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "빈도 문턱을 지난 행사 날 숫자로 정하기 (가상 숫자, 직접 돌린 출력)",
+     "body": "지난 특가 날, 5분 동안 IP 하나가 보낸 요청 수를 IP 1만 개에 대해 모았다고 합시다. 회사망(NAT — 여러 사람이 IP 하나를 같이 씀) 뒤의 손님 때문에 정상 최대가 180 입니다. 문턱을 100 으로 걸면 정상 IP 5개가 막히고, 200 이면 하나도 안 막힙니다. AWS WAF 같은 서비스는 창 길이와 문턱을 고르게 해 줄 뿐[20] 숫자는 운영자가 정합니다 {추론}.",
+     "lang": "python",
+     "code": "normal = [3] * 9000 + [12] * 800 + [40] * 150 + [95] * 45 + [180] * 5\nnormal.sort()\np999 = normal[int(len(normal) * 0.999)]\nprint(\"정상 IP 수\", len(normal), \"99.9% 지점\", p999, \"최대\", max(normal))\nfor limit in (100, 200, 400):\n    blocked = sum(1 for x in normal if x > limit)\n    print(f\"문턱 {limit}/5분 → 정상 IP 중 막히는 수 {blocked}\")\n# 정상 IP 수 10000 99.9% 지점 95 최대 180\n# 문턱 100/5분 → 정상 IP 중 막히는 수 5\n# 문턱 200/5분 → 정상 IP 중 막히는 수 0\n# 문턱 400/5분 → 정상 IP 중 막히는 수 0"
+    }
+   ],
+   "how_far": "문턱을 정할 때 **지난 행사 날의 정상 최대치**를 근거로 대는 것이 최소선입니다. 숫자 없이 정한 문턱은 행사 날 손님을 막습니다 {추론}.",
+   "refs": [
+    4,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "aws-ddos-wp",
+    "aws-waf-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct proactive web threat hunting activities to identify emerging attack patterns, strengthen detection capabilities, and improve preventive controls.",
+   "short": "경보가 울리기를 기다리지 않고 접근 로그를 먼저 뒤져, 아직 안 잡힌 공격 흔적을 찾아 규칙으로 바꾼다.",
+   "why": "같은 보안 조직의 탐지·CTEM 자리는 탐지 빈칸을 찾고 ATT&CK 으로 범위를 잰다고 적었습니다.[5][6] 쿠팡 위협 관리 팀장은 공격자가 들어와 머무는 시간을 줄이는 것을 목표로 말했고[8], 쿠팡 보안 조직은 레드팀이 찾은 ‘탐지 안 된 약점’을 탐지로 되먹인다고 발표했습니다.[9] 웹 쪽 헌팅의 결과물은 **새 WAF·봇 규칙**입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**가설에서 시작** — 예: ‘최근 공개된 CVE 를 노린 탐색 요청이 우리 도메인에도 왔나?’ → 그 경로 패턴으로 접근 로그 검색 {추론}.",
+     "**드문 것 찾기** — 처음 보는 경로, 평소 안 쓰는 HTTP 메서드, 404 가 한 IP 에 몰리는 것(경로 훑기) {추론}.",
+     "**통과한 것 보기** — WAF 가 막은 것보다 **통과시킨 것** 중 수상한 것이 헌팅 대상이다 {추론}.",
+     "**결과 남기기** — 찾은 것을 규칙으로 만들고 공격 기법 번호(ATT&CK — 예: 외부 노출 앱 공격 T1190)를 붙인다.[27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "경로 훑기를 로그에서 찾기 (가상 숫자, 직접 돌린 출력)",
+     "body": "손님 2,000명 중 50명은 지운 상품 주소로 404 를 한 번씩 냅니다. 한 IP 는 없는 경로 300개를 두드리고 그중 하나(/admin/login)에서 200 을 받았습니다. ‘404 가 20번 넘고 요청의 절반 넘게가 404’로 거르면 그 하나만 남습니다 — 다음 할 일은 200 을 받은 경로가 무엇인지 보는 것입니다 {추론}.",
+     "lang": "python",
+     "code": "from collections import defaultdict\nlog = []\nfor i in range(2000):  # 손님\n    ip = f\"10.0.{i // 250}.{i % 250}\"\n    log += [(ip, \"/product/123\", 200)] * 3\n    if i % 40 == 0:\n        log.append((ip, \"/product/999999\", 404))\nscanner = \"203.0.113.50\"  # 경로 훑기\nfor k in range(300):\n    log.append((scanner, f\"/.env.bak{k}\" if k % 3 == 0 else f\"/admin{k}/login\", 404))\nlog.append((scanner, \"/admin/login\", 200))\nby_ip = defaultdict(lambda: [0, 0, set()])\nfor ip, path, st in log:\n    by_ip[ip][0] += 1\n    if st == 404:\n        by_ip[ip][1] += 1\n        by_ip[ip][2].add(path)\nfor ip, (n, e, p) in by_ip.items():\n    if e >= 20 and e / n > 0.5:\n        print(\"의심 IP\", ip, \"요청\", n, \"404\", e, \"서로 다른 없는 경로\", len(p))\nprint(\"404 를 낸 IP 수\", sum(1 for v in by_ip.values() if v[1]), \"/ 전체 IP\", len(by_ip))\n# 의심 IP 203.0.113.50 요청 301 404 300 서로 다른 없는 경로 300\n# 404 를 낸 IP 수 51 / 전체 IP 2001"
+    }
+   ],
+   "refs": [
+    5,
+    6,
+    8,
+    9,
+    27
+   ],
+   "study": [
+    "attack",
+    "tde-ko",
+    "athena-waf",
+    "coupang-isec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain operational procedures, documentation, and automation workflows to increase efficiency and scalability across security operations.",
+   "short": "규칙 배포·예외 요청·CVE 대응 같은 반복 일을 누가 해도 같게 문서로 만들고, 그 흐름을 스크립트로 돌린다.",
+   "why": "같은 회사의 이전 웹 보안 공고도 SOP(표준 운영 절차)와 자동화를 같은 줄에 묶었습니다.[7] 규칙 하나를 잘못 배포하면 전 사이트 손님이 막히므로 **배포 순서가 문서로 정해져 있어야** 합니다 {추론}. 같은 조직의 시애틀 자리는 경보 조사 자체를 자동화하는 일을 따로 뽑고 있습니다.[43]",
+   "actually": {
+    "items": [
+     "**규칙 변경 SOP** — 요청 → 세기만 모드 적용 → 영향 확인(몇 건이 걸리나) → 차단 전환 → 기록 → 되돌리기 방법.[35]",
+     "**예외 요청 SOP** — 다른 팀이 ‘우리 API 가 막혀요’라고 할 때 받는 양식(경로·시간·요청 ID) {추론}.",
+     "**자동화 예** — 서비스 API 로 차단 IP 목록 일괄 반영, 매일 규칙별 차단 수를 집계해 급변하면 알림 {추론}.",
+     "**규칙을 코드로** — 콘솔 클릭 대신 설정 파일로 관리하면 누가 언제 무엇을 바꿨는지 남는다. 같은 조직 탐지 엔지니어링이 탐지 로직을 코드처럼 관리한다고 적었다.[5]"
+    ]
+   },
+   "refs": [
+    5,
+    7,
+    35,
+    43
+   ],
+   "study": [
+    "palantir-ads",
+    "aws-waf-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze API security events and continuously improve detection, investigation, and response workflows to enhance API security posture.",
+   "short": "앱·웹이 부르는 API 에서 남의 주문 보기·대량 조회 같은 이상 호출을 찾아 대응 순서를 다듬는다.",
+   "why": "API 공격은 이상한 문자열이 아니라 **정상 모양의 호출**로 남의 데이터를 꺼내는 경우가 많습니다. OWASP API 보안 Top 10(2023) 의 1번이 ‘객체 단위 권한 확인 실패(남의 번호로 바꿔 부르면 남의 데이터가 나옴)’입니다.[15] 2025년 쿠팡 사고도 위·변조한 출입 토큰으로 정상 접근처럼 들어온 것이었고, 조사단은 비정상 접속을 탐지·차단하지 못했다고 지적했습니다.[11][12]",
+   "actually": {
+    "items": [
+     "**한 토큰·한 계정의 조회량** — 평소 몇 건을 보는 사용자가 하루에 수만 건을 본다 {추론}.",
+     "**번호 훑기** — 주문 번호·회원 번호를 1씩 바꿔 가며 부른다(API1).[15]",
+     "**업무 흐름 남용** — 쿠폰 받기·재고 잡기처럼 사업상 민감한 흐름을 자동으로 반복한다(API6).[15]",
+     "**목록에 없는 API** — 문서에 없거나 옛 버전 API 가 열려 있다(API9 — 자산 관리 실패).[15]",
+     "**대응 흐름** — 탐지 → 토큰·계정 차단 → 서비스 팀에 권한 확인 수정 요청 → 같은 모양 재발 규칙 {추론}."
+    ]
+   },
+   "how_far": "권한 확인 자체는 서비스 개발 팀의 코드입니다. 이 자리는 **이상 호출을 찾아 알리고 임시로 막는 쪽**이고, 근본 수정을 요청할 근거(로그·재현 순서)를 만들어 넘깁니다 {추론}.",
+   "refs": [
+    11,
+    12,
+    15
+   ],
+   "study": [
+    "owasp-api",
+    "portswigger"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform large-scale analysis of SIEM, security telemetry, and web access logs to identify trends, investigate incidents, and provide actionable security insights through reports and metrics.",
+   "short": "WAF·접근 로그를 SIEM·SQL 로 모아 무엇이 몇 건 막혔고 무엇이 늘었는지 숫자로 보고한다.",
+   "why": "2025년 사고 조사에서 정부는 웹 로그 25.6TB·6,642억 건을 분석했고[13], 로그 보존 설정 때문에 웹 로그 약 5개월치가 지워진 것이 문제가 됐습니다.[11] ‘large-scale’이 과장이 아닙니다. 이 공고의 우대 사항도 SIEM·AWS Athena(파일로 쌓인 로그를 SQL 로 바로 묻는 서비스)·Splunk·Elastic 을 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**쌓기** — WAF 로그를 저장소(S3 등)에 날짜별로 쌓고, 날짜로 나눠(파티션) 묻는 범위를 줄인다. 나누지 않으면 비용·속도가 나빠진다고 AWS 문서가 권한다.[23]",
+     "**묻기** — 규칙별 차단 수, 차단이 많은 IP·국가·경로, 특정 시간대 요청.[24]",
+     "**통계** — 주간 차단 추이, 오탐으로 판정된 비율, 새로 만든 규칙의 효과 {추론}.",
+     "**보존** — 사고 분석에 충분한 기간을 정한다. 조사단 권고 항목이다.[11][31]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "규칙별 차단 수를 지난 6일 평균과 견주기 (SQLite, 직접 돌린 출력)",
+     "body": "매일 아침 리포트의 첫 줄은 ‘평소보다 몇 배 늘었나’입니다. 윈도우 함수로 규칙마다 지난 6일 평균을 깔고 오늘 값을 나누면, 스크래핑 봇 규칙만 8배로 튄 것이 바로 보입니다. Athena·SIEM 에서도 같은 모양의 질의를 씁니다 {추론}.",
+     "lang": "sql",
+     "code": "WITH daily AS (\n  SELECT day, rule, COUNT(*) n FROM waf\n  WHERE action = 'BLOCK' GROUP BY day, rule),\nw AS (\n  SELECT day, rule, n,\n         AVG(n) OVER (PARTITION BY rule ORDER BY day\n                      ROWS BETWEEN 6 PRECEDING AND 1 PRECEDING) base\n  FROM daily)\nSELECT day, rule, n, ROUND(base, 1), ROUND(n * 1.0 / base, 1) ratio\nFROM w WHERE day = '2026-12-07' ORDER BY ratio DESC;\n-- ('2026-12-07', 'BotCtl-Scraper', 2400, 300.0, 8.0)\n-- ('2026-12-07', 'SQLi', 120, 120.0, 1.0)\n-- ('2026-12-07', 'XSS', 35, 40.0, 0.9)"
+    }
+   ],
+   "how_far": "‘actionable’이 핵심입니다 — 숫자를 나열하는 데서 끝나지 않고 **그래서 어느 규칙을 바꾸자**까지 적는 리포트입니다 {추론}.",
+   "refs": [
+    1,
+    11,
+    13,
+    23,
+    24,
+    31
+   ],
+   "study": [
+    "athena-waf",
+    "sql-levelup",
+    "nist-800-92"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with engineering, infrastructure, and security teams to investigate security incidents, improve operational processes, and drive cross-functional security initiatives.",
+   "short": "웹 공격이 사고로 커지면 서비스·인프라·관제 팀과 함께 막고, 다음엔 덜 아프도록 절차를 고친다.",
+   "why": "팀 소개가 근본 원인 분석으로 재발을 막는 것을 사명으로 적었습니다.[1] 2025년 사고에서는 법정 신고 시간(24시간)을 넘겨 과태료 대상이 됐습니다[13] — 사고 때는 기술만큼 보고 절차가 중요합니다. ‘drive … initiatives’는 Staff 에게 붙는 말로, 여러 팀에 걸친 개선을 앞장서 끌고 가라는 뜻입니다 {추론}.",
+   "actually": {
+    "intro": "NIST 사고 대응 지침(2025 개정)의 순서를 웹 쪽에 대입하면 이렇습니다.[30]",
+    "items": [
+     "**증거 보전** — 해당 시간대 WAF·접근 로그를 따로 떠 둔다(보존 기간이 지나 지워지지 않게).",
+     "**임시 차단** — 공격 패턴 규칙을 넣되 손님 영향을 서비스 팀과 확인.",
+     "**넘기기** — 사고 대응·관제 팀에 무엇을 봤고 무엇을 못 봤는지 같이 넘긴다.[7]",
+     "**회고** — ‘이걸 잡을 규칙은 무엇이었나’를 이 팀의 개선 목록으로."
+    ]
+   },
+   "refs": [
+    1,
+    7,
+    13,
+    30
+   ],
+   "study": [
+    "nist-800-61",
+    "cisa-playbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and maintain monitoring use cases, detection logic, playbooks, and response procedures to improve security visibility and response effectiveness.",
+   "short": "‘이런 공격이면 이런 경보가 뜬다’(유스케이스)와 ‘뜨면 누가 무엇을 하나’(플레이북)를 만들고 고쳐 간다.",
+   "why": "같은 팀의 네트워크 보안 자리도 시나리오·플레이북 작성을 업무로 적었습니다.[4] 플레이북이 있어야 새벽에 경보가 떠도 사람마다 다르게 대응하지 않습니다 {추론}.",
+   "actually": {
+    "intro": "Palantir 의 공개 탐지 전략 틀(ADS)과 CISA 플레이북 순서가 흔한 뼈대입니다.[28][29]",
+    "items": [
+     "**유스케이스** — 예: ‘로그인 실패가 10분에 300개 넘는 계정에 퍼짐’ → 계정 대입 의심 {추론}.",
+     "**사각지대·오탐** — 이 경보가 못 잡는 경우, 정상인데 울리는 경우(대규모 비밀번호 초기화 공지 날).[28]",
+     "**판단 기준** — 성공한 로그인이 섞였나, 같은 출발지가 다른 API 에도 왔나 {추론}.",
+     "**조치** — 확인 문제로 올리기 → 차단 → 성공 로그인 계정은 회원 보호 쪽에 넘기기.[29]"
+    ]
+   },
+   "refs": [
+    4,
+    28,
+    29
+   ],
+   "study": [
+    "palantir-ads",
+    "cisa-playbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelors Degree in Computer Science or a related field",
+   "short": "필수 요건은 컴퓨터공학 등 관련 학사. 우대 요건에는 ‘또는 동등한 실무 경험’이 따로 붙어 있다.",
+   "why": "필수 칸은 학위만 적었지만 우대 칸에는 ‘또는 동등한 실무 경험’이 붙어 있습니다.[1] 같은 자리의 서울 공고는 처음부터 ‘학사 또는 동등한 실무 경험’ 하나로 적었습니다.[2]",
+   "how_far": "학위가 없다면 우대 칸의 ‘동등한 실무 경험’ 문구에 기대게 됩니다. 미국 채용에서 필수 칸이 실제로 얼마나 엄격한지는 공고만으로 알 수 없습니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4 years of experience in Security Engineering or Cybersecurity",
+   "short": "필수는 보안 경력 4년이지만, 우대 칸은 10년 이상이다 — 제목이 Staff 라 실제 기대치는 우대 쪽에 가깝다.",
+   "why": "필수 칸은 4년, 우대 칸은 ‘웹 보안·보안 운영·위협 탐지·사고 대응 10년 이상’입니다.[1] 같은 팀의 Staff 네트워크 보안 자리는 필수부터 10년이었고[42], 서울 웹 보안(Senior~Staff) 공고는 5년이었습니다.[2] 기본급 범위가 13.8만~29.7만 달러로 두 배 넘게 벌어져 있어 경력에 따라 직급이 갈리는 것으로 보입니다 {추론}.",
+   "how_far": "4~9년이면 문은 열려 있지만 Staff 로 들어갈지는 면접이 정합니다 {추론}. ‘보안 엔지니어링’에는 관제·WAF 운영·취약점 진단이 다 들어갈 수 있으니, 이 공고와 가장 가까운 **WAF·봇·디도스 정책 운영** 경험을 이력서 앞에 둡니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    42
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to analyze security telemetry, access logs, and detection events to identify root causes, troubleshoot complex issues, and drive effective remediation.",
+   "short": "접근 로그(누가 무엇을 불렀나)와 탐지 로그(무엇이 왜 걸렸나)를 엮어 원인을 찾고 고치게 만드는 능력.",
+   "why": "업무 줄의 절반(오탐 분석·헌팅·API 이상 호출·리포트)이 이 로그들을 읽는 일입니다.[1] 탐지 로그만 보면 ‘막았다’까지만 알고, 접근 로그를 같이 봐야 ‘그 전후에 무엇을 했나’가 보입니다 {추론}.",
+   "level": {
+    "basic": "HTTP 요청 줄·상태 코드·헤더 읽기 · 시간대로 거르기 · 한 IP·한 세션 따라가기",
+    "work": "WAF 로그의 규칙 ID·동작·매칭된 칸 읽기 · 접근 로그와 요청 ID 로 엮기",
+    "team": "수억 건에서 SQL·SIEM 검색으로 한 공격의 앞뒤를 재구성하고 고칠 팀까지 움직이기"
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "nist-800-92",
+    "athena-waf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong communication and stakeholder management skills, with the ability to influence decisions, build alignment, and communicate security risks and recommendations through data-driven insights.",
+   "short": "‘이 규칙을 켜자’ ‘이 예외는 안 된다’를 차단 숫자와 손님 영향으로 설득해 결정을 끌어내는 능력.",
+   "why": "WAF 규칙을 바꾸면 서비스 팀의 API 가 영향을 받습니다. 서비스 팀은 손님 불편을, 보안 팀은 공격을 봅니다 — 둘을 같은 숫자로 보여 줘야 합의가 됩니다 {추론}. 전형에 ‘Focus Interview’가 따로 있습니다.[1]",
+   "how_far": "면접에서 ‘숫자로 다른 팀의 결정을 바꾼 경험’ 하나를 상황·근거·결과로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bachelor's degree in Computer Science, Cybersecurity, Information Security, or a related field, or equivalent practical experience.",
+   "short": "학위 우대 줄 — 정보보안 전공도 되고, 학위가 없으면 그만한 실무 경험으로 갈음할 수 있다.",
+   "why": "필수 칸의 학사 요건을 우대 칸에서 넓혀 적었습니다 — 전공 범위가 사이버보안·정보보안으로 늘고, ‘동등한 실무 경험’이 붙었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience securing large-scale web environments, including DNS, DDoS mitigation, web application attacks, bot management, vulnerability response, and security event investigations.",
+   "short": "이 팀의 실제 일 목록이다 — DNS·디도스·웹 공격·봇·새 취약점·사건 조사를 큰 사이트에서 직접 해 본 경험.",
+   "why": "DNS 가 쓰러지면 사이트 주소를 못 찾아 **WAF 앞에서 이미 끝납니다**. AWS 백서는 DNS 서비스가 요청을 가까운 거점으로 흩는 방식(애니캐스트)과 고객마다 다른 서버 묶음을 주는 방식(셔플 샤딩)으로 DNS 디도스를 견딘다고 설명합니다.[22] 서울 공고는 같은 줄에 Route53(AWS 의 DNS 서비스)을 이름으로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**DNS** — 어느 도메인이 어느 CDN·WAF 를 거치는지. 원본 서버 주소가 DNS 기록으로 새면 WAF 를 건너뛰고 직접 공격받는다 {추론}.",
+     "**디도스** — 빈도 규칙과 CDN 흡수.[20][22]",
+     "**웹 공격** — OWASP Top 10 분류로 말할 수 있는 수준.[14]",
+     "**봇** — 계정 대입·긁기·싹쓸이.[16]",
+     "**취약점 대응** — 실제 악용 목록(CISA KEV)과 악용 가능성 점수(EPSS)로 순서를 정한다.[25][26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "CVE 를 무엇부터 막나 — 점수(CVSS)만 보면 순서가 틀린다 (가상 값, 직접 돌린 출력)",
+     "body": "CVSS 9.8 이라도 우리 밖에 안 열린 시스템이면 뒤로 갑니다. 실제 악용이 확인됐고(KEV) 바깥에 열린 7.5 짜리가 먼저입니다. KEV 는 이미 악용된 목록, EPSS 는 30일 안에 악용될 확률 추정입니다.[25][26]",
+     "lang": "python",
+     "code": "cves = [  # (CVE, CVSS, EPSS, KEV 등재, 우리 외부 노출)\n    (\"CVE-A\", 9.8, 0.02, False, False),\n    (\"CVE-B\", 7.5, 0.91, True,  True),\n    (\"CVE-C\", 9.1, 0.40, False, True),\n    (\"CVE-D\", 5.3, 0.01, False, True),\n]\ndef rank(c):\n    _, cvss, epss, kev, exposed = c\n    return (exposed, kev, epss, cvss)\nfor c in sorted(cves, key=rank, reverse=True):\n    print(c[0], \"노출\" if c[4] else \"내부\", \"KEV\" if c[3] else \"-\", f\"EPSS {c[2]:.2f}\", f\"CVSS {c[1]}\")\n# CVE-B 노출 KEV EPSS 0.91 CVSS 7.5\n# CVE-C 노출 - EPSS 0.40 CVSS 9.1\n# CVE-D 노출 - EPSS 0.01 CVSS 5.3\n# CVE-A 내부 - EPSS 0.02 CVSS 9.8"
+    }
+   ],
+   "refs": [
+    2,
+    14,
+    16,
+    20,
+    22,
+    25,
+    26
+   ],
+   "study": [
+    "aws-ddos-wp",
+    "owasp-top10",
+    "kev",
+    "epss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "10+ years of experience in Web Security, Security Operations, Threat Detection, Incident Response, or a related cybersecurity discipline.",
+   "short": "Staff 의 실제 기대치 — 웹 보안·보안 운영·탐지·사고 대응 중 어디서든 10년 이상.",
+   "why": "필수 칸(4년)과 달리 여기서 10년을 적었고[1], 같은 팀 Staff 네트워크 보안 자리도 10년이었습니다.[42] 웹 보안만이 아니라 보안 운영·탐지·사고 대응 경력도 같이 쳐 준다는 점이 서울 공고(웹 보안 5년)와 다릅니다.[2]",
+   "how_far": "10년 중 웹 앞단(WAF·CDN·봇) 경험이 얼마인지가 면접의 첫 질문이 될 가능성이 큽니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    42
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to travel internationally as required, with no restrictions on obtaining and maintaining necessary travel documentation.",
+   "short": "한국·대만 등 해외 거점과 일할 때 출장을 갈 수 있어야 한다.",
+   "why": "쿠팡 보안 조직에는 한국·미국·대만 팀이 있고 위협 관리 팀도 대만으로 넓힐 계획이라고 했습니다.[8] 같은 팀의 서울 공고들도 같은 요건을 적었습니다.[2][4]",
+   "refs": [
+    2,
+    4,
+    8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-recognized cybersecurity certifications such as CISSP, GIAC, GSEC, GCIH, GCIA, Security+, or equivalent.",
+   "short": "자격증은 우대일 뿐이다. 관리(CISSP)·실무(GIAC 계열)·입문(Security+)이 한 줄에 같이 있다.",
+   "why": "CISSP 는 ISC2 의 보안 관리 자격으로 8개 영역·실무 5년을 요구합니다.[33] GIAC 는 실무 자격 묶음이고, 그중 GSEC 는 보안 기초, GCIH 는 사고 대응, GCIA 는 침입 탐지·패킷 분석입니다.[39] Security+ 는 CompTIA 의 입문 자격입니다.[40] 서울 공고는 같은 줄에 정보보안기사 같은 국내 자격을 적었습니다.[2]",
+   "how_far": "이 업무와 가장 가까운 것은 GCIH·GCIA 입니다 {추론}. 자격증보다 WAF·봇 운영 경험이 먼저입니다 {추론}.",
+   "refs": [
+    2,
+    33,
+    39,
+    40
+   ],
+   "study": [
+    "cissp",
+    "giac",
+    "security-plus"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with Web Security CDN, WAF, Bot Management, or DDoS protection platforms in production environments.",
+   "short": "WAF·봇 차단·디도스 방어가 붙은 CDN 서비스를 실제 운영 환경에서 다뤄 본 경험.",
+   "why": "업무 첫 줄이 외부 보안 서비스로 웹 정책을 거는 것입니다.[1] 요즘 웹 보안 서비스는 대개 CDN 위에 얹혀 있어서 캐시·원본 보호·WAF 를 한 콘솔에서 다룹니다 {추론}. AWS 백서도 CDN(CloudFront)·WAF·디도스 방어(Shield)를 한 묶음으로 설명합니다.[22]",
+   "actually": {
+    "items": [
+     "**원본 보호** — 원본 서버는 CDN 에서 온 요청만 받게 막는다. 아니면 WAF 를 돌아서 직접 공격당한다 {추론}.",
+     "**캐시와 보안의 순서** — 캐시가 먼저 답하는 요청은 원본까지 안 간다. 어떤 검사가 캐시 앞에서 도는지 알아야 한다 {추론}.",
+     "**설정 범위** — 도메인·경로별로 다른 규칙 묶음 {추론}."
+    ]
+   },
+   "how_far": "‘in production’이 붙었습니다 — 실습이 아니라 진짜 손님 트래픽 앞에서 규칙을 바꿔 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "aws-ddos-wp",
+    "aws-waf-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience analyzing large datasets using SQL and security analytics platforms such as SIEM solutions, AWS Athena, Splunk, Elastic, or similar technologies.",
+   "short": "WAF·접근 로그를 SQL(Athena)이나 SIEM 검색어(Splunk·Elastic)로 집계하는 능력.",
+   "why": "업무에 대규모 로그 분석·리포트가 있고[1], AWS 는 WAF 로그를 Athena 로 묻는 표 정의와 예시 질의를 공식 문서로 줍니다.[23][24] Elastic 은 파이프(|)로 이어 쓰는 질의 언어 ES|QL 을 공식 문서로 둡니다.[41] 같은 조직의 탐지 엔지니어 자리도 SQL·SPL(Splunk 검색어)을 적었습니다.[5]",
+   "level": {
+    "basic": "SELECT · WHERE · GROUP BY · COUNT(DISTINCT) · 시간 조건",
+    "work": "중첩된 로그 칸(JSON) 펼치기 · 파티션(날짜)으로 범위 좁히기 · 윈도우 함수로 평소 대비 비교",
+    "team": "같은 탐지를 SIEM 검색어와 SQL 두 가지로 써 보고 결과를 맞춰 보기"
+   },
+   "refs": [
+    1,
+    5,
+    23,
+    24,
+    41
+   ],
+   "study": [
+    "athena-waf",
+    "esql",
+    "sql-levelup"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in one or more programming or scripting languages such as Python, JavaScript, Go, or Bash for automation and security engineering.",
+   "short": "자동화용 Python·Go·Bash 중 하나, 그리고 봇 판별 코드를 읽을 JavaScript.",
+   "why": "업무에 자동화 워크플로가 있고[1], 같은 회사 이전 웹 보안 공고도 Python·Go·JavaScript 를 적었습니다.[7] 봇 차단 서비스는 브라우저에서 도는 자바스크립트로 진짜 브라우저인지 확인하므로[34], 그 코드가 우리 페이지에서 어떻게 도는지 읽을 수 있어야 문제를 가를 수 있습니다 {추론}.",
+   "how_far": "서비스 개발 수준이 아니라 **API 호출·JSON 처리·로그 파싱·스케줄 실행**이 되면 됩니다. 위 예제들을 스스로 짤 수 있는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    34
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience investigating and responding to web security incidents within large-scale e-commerce, technology, or internet-facing environments.",
+   "short": "쇼핑몰·대형 서비스만의 공격 — 계정 털기·쿠폰·재고 싹쓸이·가격 긁기·특가 날 폭주 — 를 겪어 본 경험.",
+   "why": "OWASP 자동화 위협 목록의 많은 항목(계정 대입·싹쓸이·긁기·카드 도용 시험)이 쇼핑몰의 일상입니다.[16] 한 국내 대형 오픈마켓(쿠팡 아님)의 공개 사례도 봇·디도스·SQL 주입과 오탐으로 막힌 실제 구매를 함께 문제로 꼽았습니다.[32]",
+   "actually": {
+    "items": [
+     "**특가·한정판 날** — 손님 폭주와 봇 폭주가 동시에 온다. 둘을 가르는 기준을 미리 준비 {추론}.",
+     "**계정 대입** — 다른 사이트에서 샌 비밀번호로 로그인 시도. 다단계 인증이 가장 강한 대책이라고 OWASP 가 적었다.[17]",
+     "**긁기** — 가격·리뷰·상품 정보를 대량으로 가져가는 봇.[16]",
+     "**결제 흐름 보호** — 오탐 하나가 매출 손실이라 결제 경로는 차단보다 확인을 먼저 쓴다 {추론}."
+    ]
+   },
+   "refs": [
+    16,
+    17,
+    32
+   ],
+   "study": [
+    "owasp-oat",
+    "cred-stuffing-cs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of web application security principles, common attack techniques, and industry frameworks such as OWASP Top 10 and MITRE ATT&CK.",
+   "short": "웹 공격 분류(OWASP)와 공격자 기법 사전(ATT&CK)으로 ‘우리가 무엇을 막고 못 막나’를 말하는 능력.",
+   "why": "OWASP Top 10 은 웹 애플리케이션 위험의 표준 목록이고 지금 판은 2025년판입니다.[14] 같은 조직의 공격 표면 관리(CTEM) 팀은 ATT&CK 으로 탐지 범위를 잰다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "OWASP Top 10·API Top 10·자동화 위협 목록을 각각 WAF·API·봇 규칙의 분류표로 쓴다.[14][15][16]",
+     "ATT&CK — 외부 노출 앱 공격(T1190) 같은 기법 번호로 ‘이 규칙이 잡는다’ 표를 만든다.[27]"
+    ]
+   },
+   "refs": [
+    6,
+    14,
+    15,
+    16,
+    27
+   ],
+   "study": [
+    "owasp-top10",
+    "owasp-api",
+    "attack",
+    "portswigger"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing security automation, operational workflows, detection logic, playbooks, or response procedures.",
+   "short": "업무의 SOP·자동화·유스케이스·플레이북 줄을 이미 해 본 경험 — 넷 중 하나면 된다(‘or’).",
+   "why": "업무 줄의 절차·자동화(여섯째)와 유스케이스·플레이북(열째)을 우대 칸에서 다시 적었습니다.[1] 같은 조직 탐지 엔지니어링은 탐지 로직을 코드처럼 관리하고[5], 시애틀의 보안 자동화 자리는 경보 조사 자체를 자동화합니다.[43]",
+   "how_far": "면접에서 꺼낼 결과물 하나 — 직접 쓴 플레이북이나, 손으로 하던 일을 없앤 스크립트(전후 시간) — 가 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    28,
+    43
+   ],
+   "study": [
+    "palantir-ads",
+    "cisa-playbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills with the ability to effectively collaborate across engineering, infrastructure, product, and security teams.",
+   "short": "SOP·플레이북·예외 안내처럼 다른 팀이 읽고 따라 할 글을 쓰고, 여러 팀과 말로 맞추는 능력.",
+   "why": "업무에 절차 문서화·플레이북·여러 팀과의 사고 대응이 있습니다.[1] 서비스 팀이 ‘왜 막혔나’를 스스로 확인할 수 있는 안내가 있으면 문의가 줄어듭니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Korean language proficiency is a plus but not required.",
+   "short": "한국어는 필수가 아니다. 다만 같은 팀의 서울 자리들과 문서·대화를 나누면 한국어가 도움이 된다.",
+   "why": "같은 Detection Operations 팀의 웹·네트워크 자리가 서울에서 한국어 공고로도 올라와 있습니다.[2][3][4] 서울 웹 보안 공고는 거꾸로 ‘영어 커뮤니케이션’을 우대로 적었습니다[2] — 두 거점이 영어로 일하되 한국어가 보탬이 되는 구조로 보입니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    4
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "WAF·CDN·봇 차단 서비스를 운영하며 오탐과 씨름해 본 사람",
+   "로그를 SQL·SIEM 으로 뒤져 숫자로 말하고, 그 숫자로 다른 팀을 움직여 본 사람",
+   "쇼핑몰의 특가 날·계정 대입 같은 공격을 겪어 봤고 그 경험을 규칙으로 바꾸고 싶은 사람",
+   "웹 밖의 네트워크·이메일·엔드포인트 보안으로 넓히고 싶은 사람 — 팀 소개가 꼽은 장점[1]"
+  ],
+  "hard": [
+   "필수는 4년이지만 우대는 10년 이상이라 실제 문턱은 높다[1]",
+   "규칙 하나의 실수가 전 사이트 손님을 막을 수 있어 배포마다 긴장이 따른다 {추론}",
+   "큰 사고 뒤라 규제·감사 대응과 보고 압박이 크다[11][13]",
+   "서울 팀과 시차를 두고 일하고 해외 출장이 요건에 있다[1][8]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "리뷰 작성 API 에서 SQL 주입 규칙 오탐이 하루 수백 건입니다. 어떻게 하겠어요?",
+   "a": "규칙을 끄지 않고 경로·칸으로 좁게 예외, 남는 위험은 다른 방어로 — 업무 둘째 줄.[18]"
+  },
+  {
+   "q": "IP 당 빈도 제한을 걸었는데 계정 대입이 계속됩니다. 왜일까요?",
+   "a": "분산 봇넷은 IP 당 횟수가 낮다 — 계정 수·실패율로 본다.[17]"
+  },
+  {
+   "q": "특가 행사 날 요청이 평소의 20배입니다. 디도스인지 손님인지 어떻게 가르겠어요? 빈도 문턱은 얼마로 하겠어요?",
+   "a": "지난 행사 날 기준선, 행동 신호, 확인 문제 단계.[20][22][34]"
+  },
+  {
+   "q": "새 CVE 가 아침에 공개됐습니다. 패치 전까지 무엇을 하겠어요?",
+   "a": "노출 여부·KEV·EPSS 로 순서, WAF 가상 패치, 세기만 모드로 영향 확인.[25][26][35]"
+  },
+  {
+   "q": "정상 토큰으로 남의 주문을 대량 조회하는 호출을 어떻게 찾겠어요?",
+   "a": "API1·API6, 한 토큰의 조회량·번호 훑기 — 2025년 사고 조사단 지적.[11][15]"
+  },
+  {
+   "q": "보안 팀의 권고를 서비스 팀이 거절했던 경험과, 숫자로 결정을 바꾼 경험을 말해 주세요.",
+   "a": "우대 둘째 줄(stakeholder·data-driven) — Staff 에게 묻는 영향력 질문.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Web Security Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8283587",
+   "kind": "posting",
+   "date": "2026-10-15",
+   "note": "팀 소개·업무·필수(학사·4년)·우대(10년 이상)·기본급 범위·연 보너스·복리후생·전형(Application Review → Job Fit Interview → Focus Interview → Offer). Greenhouse 공개 API 로 게시일(2026-10-15)·수정일(2026-12-08) 확인"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Senior~Staff, Security Engineer (Web Security)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8206706",
+   "kind": "posting",
+   "note": "같은 팀 서울 자리(한국어) — 웹 보안 5년, Route53·DNS·DDoS·Bot·CVE, 학사 또는 동등 경험, 영어 우대, 출장 요건"
+  },
+  {
+   "n": 3,
+   "title": "원티드 · [쿠팡] Senior~Staff, Security Engineer (Web Security)",
+   "url": "https://www.wanted.co.kr/wd/394615",
+   "kind": "posting",
+   "note": "같은 서울 자리 — 경력 5~20년, 근무지 아차산로 412 이스트폴 타워 A"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Senior, Network Security Engineer (Detection Operations)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8203405",
+   "kind": "posting",
+   "note": "같은 팀 네트워크 보안 자리 — 데이터센터 보안 장비·디도스 장비·플레이북, 출장 요건"
+  },
+  {
+   "n": 5,
+   "title": "원티드 · [쿠팡] Sr. Threat Detection Engineer (Detection Engineering)",
+   "url": "https://www.wanted.co.kr/wd/388331",
+   "kind": "posting",
+   "note": "같은 보안 조직 — Detection-as-Code, SIEM 룰(SQL·Python·SPL), AWS 보안 로그"
+  },
+  {
+   "n": 6,
+   "title": "원티드 · [쿠팡] CTEM Platform Engineer (GHOST)",
+   "url": "https://www.wanted.co.kr/wd/390009",
+   "kind": "posting",
+   "note": "같은 조직 — ATT&CK 탐지 범위, 탐지 빈칸 분석, SQL, 영어"
+  },
+  {
+   "n": 7,
+   "title": "원티드 · [쿠팡] Web Security Engineer (Blue Operations, 마감)",
+   "url": "https://www.wanted.co.kr/wd/327332",
+   "kind": "posting",
+   "note": "이전 웹 보안 공고 — WAF 정/오탐 구분, BOT 탐지·차단, SOP·자동화, Python/Go/JavaScript, SOC·DART 협업"
+  },
+  {
+   "n": 8,
+   "title": "Forrester · Inside An E-Commerce Giant’s Threat Intelligence Strategy",
+   "url": "https://www.forrester.com/blogs/inside-an-e-commerce-giants-threat-intelligence-strategy/",
+   "kind": "company",
+   "date": "2025-10-05",
+   "note": "쿠팡 위협 관리 팀장 인터뷰 — 체류 시간 단축, 한국·미국·대만, 대만 확장"
+  },
+  {
+   "n": 9,
+   "title": "보안뉴스 · [ISEC 2025] 쿠팡 ‘레드팀-위협정보팀 협업 기반 선제적 보안’",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=138898",
+   "kind": "company",
+   "date": "2025-08-26",
+   "note": "쿠팡 디렉터 키노트 기사 — 레드팀이 탐지 안 된 약점 찾기, 위협 정보로 탐지·제거"
+  },
+  {
+   "n": 10,
+   "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리",
+   "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k",
+   "kind": "reference",
+   "date": "2026-02-26",
+   "note": "보안 조직 200명 이상, ISO 27001·ISMS-P"
+  },
+  {
+   "n": 11,
+   "title": "바이라인네트워크 · 쿠팡 3367만건 고객정보 유출 공식 확인",
+   "url": "https://byline.network/2026/02/10-611/",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 — 위·변조 출입 토큰으로 게이트웨이 통과, 비정상 접속 미탐지, 웹 로그 약 5개월 삭제, 권고: 비정상 접속 탐지 강화·로그 보존"
+  },
+  {
+   "n": 12,
+   "title": "머니투데이 · 조사단이 밝힌 쿠팡의 잘못",
+   "url": "https://www.mt.co.kr/tech/2026/02/10/2026021013535454383",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "위·변조 출입증 접속 미탐지·미차단"
+  },
+  {
+   "n": 13,
+   "title": "뉴시스 · 쿠팡 해킹 개인정보, 제3자 전송 확인 안돼…재발 방지책 마련",
+   "url": "https://www.newsis.com/view/NISX20260210_0003510021",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "웹 로그 25.6TB·6,642억 건 분석, 24시간 넘겨 신고 → 과태료"
+  },
+  {
+   "n": 14,
+   "title": "OWASP Top 10",
+   "url": "https://owasp.org/www-project-top-ten/",
+   "kind": "reference",
+   "note": "현재 2025년판"
+  },
+  {
+   "n": 15,
+   "title": "OWASP API Security Top 10 (2023)",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "API1 객체 단위 권한 확인 실패 · API6 민감한 업무 흐름 무제한 접근 · API9 부적절한 자산 관리 등 10개"
+  },
+  {
+   "n": 16,
+   "title": "OWASP Automated Threats to Web Applications",
+   "url": "https://owasp.org/www-project-automated-threats-to-web-applications/",
+   "kind": "reference",
+   "note": "웹 자동화 위협 목록(OAT) — 계정 대입 OAT-008, 싹쓸이 OAT-005 등"
+  },
+  {
+   "n": 17,
+   "title": "OWASP Cheat Sheet · Credential Stuffing Prevention",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "다단계 인증이 가장 강한 대책, 보조 대책들"
+  },
+  {
+   "n": 18,
+   "title": "OWASP CRS · Anomaly Scoring",
+   "url": "https://coreruleset.org/docs/concepts/anomaly_scoring",
+   "kind": "reference",
+   "note": "요청마다 점수를 쌓아 문턱으로 차단"
+  },
+  {
+   "n": 19,
+   "title": "OWASP CRS · Paranoia Levels",
+   "url": "https://coreruleset.org/docs/concepts/paranoia_levels",
+   "kind": "reference",
+   "note": "PL1(기본)~PL4, 올릴수록 오탐이 늘어남"
+  },
+  {
+   "n": 20,
+   "title": "AWS WAF 개발자 안내서 · Rate-based rule high-level settings",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based-high-level-settings.html",
+   "kind": "reference",
+   "note": "평가 창 60·120·300·600초, 묶는 기준(IP·헤더 등)"
+  },
+  {
+   "n": 21,
+   "title": "AWS What’s New · AWS WAF enhances rate-based rules to support lower rate limits",
+   "url": "https://aws.amazon.com/about-aws/whats-new/2024/08/aws-waf-rate-based-rules-lower-rate-limits",
+   "kind": "reference",
+   "date": "2024-08",
+   "note": "최소 문턱 100 → 10"
+  },
+  {
+   "n": 22,
+   "title": "AWS Best Practices for DDoS Resiliency · Using Route 53 for DNS availability",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/using-route53-for-dns-availability.html",
+   "kind": "reference",
+   "note": "셔플 샤딩·애니캐스트로 DNS 디도스 견디기, CloudFront·WAF·Shield 묶음"
+  },
+  {
+   "n": 23,
+   "title": "Amazon Athena · Create a table for AWS WAF S3 logs using partition projection",
+   "url": "https://docs.aws.amazon.com/athena/latest/ug/create-waf-table-partition-projection.html",
+   "kind": "reference",
+   "note": "WAF 로그 표 정의, 파티션 없는 표는 비용·성능상 권하지 않음"
+  },
+  {
+   "n": 24,
+   "title": "Amazon Athena · Example queries for AWS WAF logs",
+   "url": "https://docs.aws.amazon.com/athena/latest/ug/query-examples-waf-logs.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "CISA · Known Exploited Vulnerabilities Catalog",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "kind": "reference",
+   "note": "실제 악용이 확인된 CVE 목록"
+  },
+  {
+   "n": 26,
+   "title": "FIRST · Exploit Prediction Scoring System (EPSS)",
+   "url": "https://www.first.org/epss/",
+   "kind": "reference",
+   "note": "30일 안 악용 확률 추정(0~1)"
+  },
+  {
+   "n": 27,
+   "title": "MITRE ATT&CK · T1190 Exploit Public-Facing Application",
+   "url": "https://attack.mitre.org/techniques/T1190/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Palantir · Alerting and Detection Strategy Framework",
+   "url": "https://github.com/palantir/alerting-detection-strategy-framework",
+   "kind": "reference",
+   "note": "룰마다 목적·사각지대·오탐·검증 칸"
+  },
+  {
+   "n": 29,
+   "title": "CISA · Federal Government Cybersecurity Incident and Vulnerability Response Playbooks",
+   "url": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations and Considerations",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "kind": "reference",
+   "date": "2025-04-03"
+  },
+  {
+   "n": 31,
+   "title": "NIST SP 800-92 · Guide to Computer Security Log Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "kind": "reference",
+   "date": "2006-09"
+  },
+  {
+   "n": 32,
+   "title": "Cloudflare 고객 사례 · Major South Korean ecommerce marketplace",
+   "url": "https://www.cloudflare.com/case-studies/major-south-korean-ecommerce-marketplace",
+   "kind": "reference",
+   "note": "회사 이름 비공개 오픈마켓(쿠팡 아님) — 봇·디도스·SQL 주입, 오탐으로 실제 구매 차단. 판매사 자료"
+  },
+  {
+   "n": 33,
+   "title": "ISC2 · CISSP",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "kind": "reference",
+   "note": "8개 영역, 실무 경력 5년"
+  },
+  {
+   "n": 34,
+   "title": "AWS WAF 개발자 안내서 · AWS WAF Bot Control",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-bot-control.html",
+   "kind": "reference",
+   "note": "착한 봇 확인·브라우저 확인·행동 기반 판별, 차단·확인 문제 단계"
+  },
+  {
+   "n": 35,
+   "title": "AWS WAF 개발자 안내서 · Testing and tuning your AWS WAF protections",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/web-acl-testing.html",
+   "kind": "reference",
+   "note": "세기만(count) 모드로 먼저 걸어 영향 확인 후 차단"
+  },
+  {
+   "n": 36,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "720 Olive Way, Suite 600, Seattle, WA 98101 — 파이크 플레이스 마켓 근처"
+  },
+  {
+   "n": 37,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company",
+   "note": "시애틀 사무실(2015 WeWork 시작, 2018 자체 사무실)·마운틴뷰(MTV)"
+  },
+  {
+   "n": 38,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복리후생 개요를 적어야 한다(2023-01-01 시행)"
+  },
+  {
+   "n": 39,
+   "title": "GIAC Certifications",
+   "url": "https://www.giac.org/certifications/",
+   "kind": "reference",
+   "note": "GSEC(보안 기초)·GCIH(사고 대응)·GCIA(침입 탐지 분석) 등 실무 자격 목록"
+  },
+  {
+   "n": 40,
+   "title": "CompTIA Security+",
+   "url": "https://www.comptia.org/certifications/security",
+   "kind": "reference",
+   "note": "입문 보안 자격"
+  },
+  {
+   "n": 41,
+   "title": "Elastic Docs · ES|QL",
+   "url": "https://www.elastic.co/docs/reference/query-languages/esql",
+   "kind": "reference",
+   "note": "파이프로 이어 쓰는 Elasticsearch 질의 언어"
+  },
+  {
+   "n": 42,
+   "title": "Coupang Careers · Staff, Network Security Engineer (Detection Operations)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8199951",
+   "kind": "posting",
+   "note": "같은 팀 Staff 자리 — 필수 10년 이상"
+  },
+  {
+   "n": 43,
+   "title": "Coupang Careers · Security Automation Engineer",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8207116",
+   "kind": "posting",
+   "note": "같은 보안 조직 시애틀 자리(L5) — 경보 조사 자동화, 기본급 $152,000~$169,000, 같은 복리후생 칸"
+  }
+ ],
+ "caveat": "쿠팡 Detection Operations 팀이 어떤 WAF·CDN·봇 차단 제품을 쓰는지, 규칙을 어떻게 관리하는지는 공개 발표가 없습니다(회사 기술 블로그·발표에서 웹 보안 글을 찾지 못했다). 같은 팀의 서울 공고·같은 보안 조직의 다른 공고·인터뷰·키노트 기사와 2026년 2월 정부 조사 결과로 이 팀이 놓인 상황을 보였고, 규칙·봇·디도스·CVE 대응은 OWASP·AWS·CISA·FIRST 공개 문서로 ‘보통 이런 것’을 보였습니다. AWS 문서를 많이 쓴 것은 요건에 Athena 가, 서울 공고에 Route53 이 나오기 때문이고 쿠팡이 AWS WAF 를 쓴다는 뜻은 아닙니다. 32번 사례는 쿠팡이 아닌 다른 국내 오픈마켓입니다. coupang.jobs 는 자동 요청을 막아(403) 공고 본문은 Greenhouse 공개 API 로 확인했습니다.",
+ "resources": [
+  {
+   "id": "coupang-isec",
+   "title": "[ISEC 2025] 쿠팡 ‘레드팀-위협정보팀 협업 기반 선제적 보안’",
+   "by": "보안뉴스 · 2025-08",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=138898",
+   "why": "이 팀이 속한 보안 조직이 미탐을 어떻게 찾아 탐지로 되먹이는지 — 면접 전에 읽는다."
+  },
+  {
+   "id": "web-app-sec-ko",
+   "title": "웹 애플리케이션 보안: 정찰, 공격, 방어 세 단계로 배우는 웹 애플리케이션 보안의 모든 것",
+   "by": "앤드루 호프먼 · 최용 옮김 · 한빛미디어 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/web-aepeulrikeisyeon-boan/9791162243930/",
+   "why": "웹 공격이 어떻게 생기고 어떻게 막는지를 한국어로 한 흐름에 — WAF 규칙이 무엇을 노리는지 이해하는 바탕."
+  },
+  {
+   "id": "portswigger",
+   "title": "Web Security Academy",
+   "by": "PortSwigger",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://portswigger.net/web-security",
+   "why": "무료 실습실에서 SQL 주입·XSS·권한 우회·API 공격을 직접 해 본다 — 정탐/오탐을 가르려면 공격 요청이 어떻게 생겼는지 손으로 알아야 한다."
+  },
+  {
+   "id": "owasp-top10",
+   "title": "OWASP Top 10 (2025)",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/www-project-top-ten/",
+   "why": "웹 위험 분류의 공용어 — 우대 요건이자 WAF 규칙 분류표."
+  },
+  {
+   "id": "owasp-api",
+   "title": "OWASP API Security Top 10 (2023)",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "why": "API 보안 탐지 업무의 기준 — 정상 모양의 호출로 남의 데이터를 꺼내는 공격들."
+  },
+  {
+   "id": "owasp-oat",
+   "title": "OWASP Automated Threats to Web Applications",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://owasp.org/www-project-automated-threats-to-web-applications/",
+   "why": "봇 업무의 분류표 — 계정 대입·싹쓸이·긁기를 이름으로 나눠 말하게 된다."
+  },
+  {
+   "id": "cred-stuffing-cs",
+   "title": "Credential Stuffing Prevention Cheat Sheet",
+   "by": "OWASP Cheat Sheet Series",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+   "why": "쇼핑몰에서 가장 흔한 봇 공격의 대책 목록 — 빈도 제한만으로 안 되는 이유."
+  },
+  {
+   "id": "crs-docs",
+   "title": "OWASP CRS Documentation",
+   "by": "OWASP CRS Project",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://coreruleset.org/docs/",
+   "why": "공개 WAF 규칙 묶음의 점수제·예민함 단계·예외 거는 법 — 상용 WAF 의 관리형 규칙도 같은 생각으로 돈다."
+  },
+  {
+   "id": "aws-waf-docs",
+   "title": "AWS WAF Developer Guide",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-chapter.html",
+   "why": "관리형 규칙·빈도 규칙·봇 차단·세기만 모드 — 웹 보안 서비스의 정책이 어떤 칸으로 이뤄지는지 공식 문서로 본다."
+  },
+  {
+   "id": "aws-ddos-wp",
+   "title": "AWS Best Practices for DDoS Resiliency",
+   "by": "AWS 백서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/aws-best-practices-ddos-resiliency.html",
+   "why": "Route53·CDN·WAF 로 층마다 디도스를 막는 구조 — 요건의 Route53·DNS·DDoS 를 한 번에."
+  },
+  {
+   "id": "athena-waf",
+   "title": "Querying AWS WAF logs (Amazon Athena)",
+   "by": "AWS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/athena/latest/ug/query-examples-waf-logs.html",
+   "why": "WAF 로그를 SQL 로 묻는 표 정의와 예시 질의 — 우대 요건의 Athena 그대로."
+  },
+  {
+   "id": "kev",
+   "title": "Known Exploited Vulnerabilities Catalog",
+   "by": "CISA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "why": "실제로 악용된 CVE 목록 — CVE 대응 순서를 정하는 첫 기준."
+  },
+  {
+   "id": "epss",
+   "title": "Exploit Prediction Scoring System (EPSS)",
+   "by": "FIRST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.first.org/epss/",
+   "why": "악용될 확률 점수 — CVSS 점수만으로 정한 순서를 바로잡는다."
+  },
+  {
+   "id": "tde-ko",
+   "title": "실전 위협 탐지 엔지니어링",
+   "by": "메건 로디 · 제이슨 데이알싱 · 게리 J. 캐츠 · 서도현 옮김 · 에이콘출판 · 2026",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000012746248",
+   "why": "탐지 규칙의 설계·검증·효과 측정 — 정/오탐/미탐 분석과 헌팅을 규칙으로 바꾸는 일."
+  },
+  {
+   "id": "palantir-ads",
+   "title": "Alerting and Detection Strategy Framework",
+   "by": "Palantir",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/palantir/alerting-detection-strategy-framework",
+   "why": "규칙마다 목적·사각지대·오탐·검증을 적는 양식 — 유스케이스·SOP 문서화."
+  },
+  {
+   "id": "attack",
+   "title": "MITRE ATT&CK",
+   "by": "MITRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://attack.mitre.org/",
+   "why": "공격 기법 사전 — 우대 요건, 헌팅 결과에 번호 붙이기."
+  },
+  {
+   "id": "cisa-playbook",
+   "title": "Cybersecurity Incident & Vulnerability Response Playbooks",
+   "by": "CISA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisa.gov/resources-tools/resources/federal-government-cybersecurity-incident-and-vulnerability-response-playbooks",
+   "why": "플레이북이 실제로 어떻게 생겼나 — Usecase/Playbook 업무의 본보기."
+  },
+  {
+   "id": "nist-800-61",
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations",
+   "by": "NIST · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "why": "최신 사고 대응 지침 — 유관 부서와의 사건 대응·회고."
+  },
+  {
+   "id": "nist-800-92",
+   "title": "NIST SP 800-92 · Guide to Computer Security Log Management",
+   "by": "NIST · 2006",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "why": "로그 수집·보존·분석 체계 — 로그 분석 요건과 보존 기간 정하기."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "CASE·윈도우 함수로 한 번에 집계하기 — 로그 통계와 SQL 우대 요건."
+  },
+  {
+   "id": "cissp",
+   "title": "CISSP",
+   "by": "ISC2",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "why": "우대 자격증 — 8개 영역으로 보안 전반을 한 번 훑는다. 실무 5년 조건이 있다."
+  },
+  {
+   "id": "esql",
+   "title": "ES|QL",
+   "by": "Elastic 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.elastic.co/docs/reference/query-languages/esql",
+   "why": "우대 요건의 Elastic — SQL 로 쓴 로그 집계를 SIEM 검색어로 옮겨 보는 연습."
+  },
+  {
+   "id": "giac",
+   "title": "GIAC Certifications (GCIH · GCIA · GSEC)",
+   "by": "GIAC",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.giac.org/certifications/",
+   "why": "우대 자격증 — 이 자리 업무와 가장 가까운 것은 사고 대응(GCIH)과 침입 탐지 분석(GCIA)."
+  },
+  {
+   "id": "security-plus",
+   "title": "CompTIA Security+",
+   "by": "CompTIA",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.comptia.org/certifications/security",
+   "why": "우대 자격증 중 입문 — 보안 용어 전반을 한 번 정리하는 용도."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "공격 요청을 손으로 알기",
+   "time": "2~4주",
+   "goal": "SQL 주입·XSS·권한 우회·API 번호 훑기 요청이 실제로 어떻게 생겼는지 알아보고, OWASP 분류로 이름을 붙인다.",
+   "resources": [
+    "portswigger",
+    "web-app-sec-ko",
+    "owasp-top10",
+    "owasp-api"
+   ],
+   "task": "Web Security Academy 의 SQL 주입·XSS·접근 제어·API 실습을 풀고, 푼 요청마다 ‘정상 요청과 어디가 다른가’를 한 줄씩 적은 표를 만든다."
+  },
+  {
+   "title": "WAF 규칙 걸고 오탐 줄이기",
+   "time": "2~3주",
+   "goal": "공개 WAF 규칙 묶음을 세기만 모드로 걸어 오탐을 찾고, 경로·칸 단위로 좁게 예외를 건다.",
+   "resources": [
+    "crs-docs",
+    "aws-waf-docs"
+   ],
+   "task": "로컬에 작은 리뷰 게시판을 띄우고 CRS 를 붙인 뒤, 정상 리뷰 문장 100개와 1단계 공격 요청을 흘려 규칙별 정탐·오탐을 위 SQLite 예제처럼 집계한다. 예외 하나 전후를 비교한다."
+  },
+  {
+   "title": "봇과 디도스 숫자로 가르기",
+   "time": "1~2주",
+   "goal": "IP 당 빈도 제한이 어디서 새는지 보이고, 계정 수·실패율 같은 전체 지표로 봇을 잡는다.",
+   "resources": [
+    "owasp-oat",
+    "cred-stuffing-cs",
+    "aws-ddos-wp"
+   ],
+   "task": "가상 로그인 로그(사람·단일 IP 봇·분산 봇·특가 날 폭주)를 만들어, IP 기준·계정 기준·실패율 기준 규칙이 각각 무엇을 잡고 놓치는지 표로 만들고, 위 예제처럼 지난 행사 날 숫자로 빈도 문턱을 정해 본다."
+  },
+  {
+   "title": "로그로 헌팅하고 보고하기",
+   "time": "2~3주",
+   "goal": "WAF·접근 로그를 SQL 로 묻고, 통과한 요청 중 수상한 것을 찾아 규칙과 주간 리포트로 바꾼다.",
+   "resources": [
+    "athena-waf",
+    "esql",
+    "sql-levelup",
+    "nist-800-92",
+    "tde-ko",
+    "attack"
+   ],
+   "task": "2단계 로그를 날짜별 파일로 쌓아 SQLite 나 DuckDB 로 묻고, 위 ‘경로 훑기’·‘평소 대비 급증’ 질의로 찾은 것을 ATT&CK 번호와 함께 규칙으로 적은 뒤, 같은 질의 하나를 ES|QL 로도 옮겨 써서 주간 차단 통계 한 장을 만든다."
+  },
+  {
+   "title": "CVE 대응과 플레이북 (계속)",
+   "time": "계속",
+   "goal": "새 CVE 의 순서를 KEV·EPSS·노출로 정하고, 경보 하나의 대응을 문서로 만든다.",
+   "resources": [
+    "kev",
+    "epss",
+    "palantir-ads",
+    "cisa-playbook",
+    "nist-800-61"
+   ],
+   "task": "이번 달 KEV 에 오른 웹 관련 CVE 3개를 골라 가상 자산 목록과 대조해 순서를 매기고, 하나는 가상 패치 규칙·세기만 확인·차단 전환까지 SOP 로, ‘분산 계정 대입’은 ADS 양식 플레이북으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 13만 8천 ~ 29만 7천 달러**와 **연 보너스 기본급의 0~20%** 가 적혀 있다 — 미국 근무지별 생활비를 반영한 범위이고, 주식 등 다른 보상은 따로다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $138,000",
+    "basis": "공고 · 2026년",
+    "note": "근무 지역 시장·직무 지식·기술·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $297,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위쪽 끝 [1]"
+   },
+   {
+    "label": "연 보너스",
+    "value": "기본급의 0~20%",
+    "basis": "공고 · 2026년",
+    "note": "복리후생 칸 첫 줄. 기본급 하한이면 최대 $27,600, 상한이면 최대 $59,400 (직접 계산) [1]"
+   },
+   {
+    "label": "그 밖의 보상",
+    "value": "보너스·주식 등 (금액 표기 없음)",
+    "basis": "공고 · 2026년",
+    "note": "'Other Compensation' 칸 — 급여에 더해 줄 수 있다고만 적었다 [1]"
+   },
+   {
+    "label": "같은 조직 시애틀 보안 자동화 엔지니어(L5) 기본급",
+    "value": "연 $152,000 ~ $169,000",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 보안 조직의 다른 시애틀 공고 — 같은 기준(공고 표기 기본급) [43]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복리후생 개요를 적게 한다(2023년부터) — 그래서 한국 공고와 달리 숫자가 있다 [38]. 범위가 두 배 넘게 벌어진 것은 공고가 말한 지역 시장 차이에 더해, 필수 4년~우대 10년 이상을 한 공고로 뽑아 경력에 따라 직급이 갈리기 때문으로 보인다 {추론}. 미국 근무라 한국 쿠팡(주)의 집계 평균·국민연금 값과는 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "연 보너스",
+    "detail": "기본급의 0~20%"
+   },
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "유급 육아휴직"
+   },
+   {
+    "name": "통근",
+    "detail": "세전 통근비 혜택(Pre-tax commuter benefits)"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 같은 조직 시애틀 공고도 같은 칸을 적었다 [43]. 전기차 충전은 'MTV'로 적혀 있어 마운틴뷰 사무실 것으로 읽었다 [37] {추론}. 한국 쿠팡 공고의 복지(쇼핑 캐시백·식사 등)와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 시애틀 오피스",
+  "address": "720 Olive Way, Suite 600, Seattle, WA 98101, USA",
+  "postal": "98101",
+  "map_url": "https://map.naver.com/p/search/720%20Olive%20Way%20Seattle",
+  "near": "시애틀 도심 파이크 플레이스 마켓 근처 [36]",
+  "note": "공고 근무지는 'Seattle, USA'이고[1], 주소는 쿠팡 채용 사이트의 시애틀 안내다 [36]. 시애틀 사무실은 2015년 WeWork 에서 시작해 2018년 자체 사무실을 열었다 [37]. 같은 팀 서울 자리의 근무지는 아차산로 412 이스트폴 타워 A 다 [3]."
+ }
+}

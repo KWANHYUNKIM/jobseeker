@@ -1,0 +1,1098 @@
+{
+ "id": "roblox-genai-platform-principal-engineer",
+ "company": "Roblox",
+ "role": "GenAI Platform 수석 소프트웨어 엔지니어",
+ "team": "Foundation AI — 회사 전체의 ML·생성형 AI·에이전트 플랫폼",
+ "jobs": [
+  "ats-greenhouse:roblox:8287614"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스의 모든 팀이 AI 모델을 부를 때 지나가는 **공통 바닥** — 여러 공급자의 LLM 을 한 입구로 묶는 게이트웨이, 팀별 사용량·예산, 에이전트가 쓸 검색 기반 — 의 방향을 정하고 가장 어려운 문제를 직접 푸는 수석 자리입니다.[1][2]",
+  "env": "추론 파이프라인 300개 넘게[5], GPU 1,000개 넘게와 CPU 수만 개, vLLM 기반 LLM 플랫폼이 주 약 40억 토큰을 처리합니다.[2] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+  "oneline": "AI 기능이 늘수록 커지는 **비용·장애·검색 문제를 플랫폼 기본값으로 막아 주는** 사람 — 모델보다 그 둘레의 시스템이 주제입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Define the multi-year technical vision and architecture for platforms and services that power machine learning, generative AI, and agentic experiences across Roblox.",
+   "short": "몇 년 뒤까지 회사 전체의 ML·생성형 AI·에이전트 기능이 올라탈 플랫폼의 큰 그림을 그린다.",
+   "why": "공고는 이 팀(Foundation AI)이 학습·추론, LLM 서비스, 에이전트 기반, 데이터, 실험·평가, 개발 도구까지 회사의 ML·생성형 AI 바닥을 만든다고 적었습니다.[1] 이 바닥은 이미 크고 빨리 자랍니다 — 추론 파이프라인이 2023년 초 50개 미만에서 2024년 9월 약 250개[2], 2025년 6월 300개 넘게 늘었습니다.[5] 같은 조직의 ML 플랫폼 공고는 이 플랫폼이 발견(추천)·안전·경제·창작에 걸쳐 수백 가지 용도와 하루 수십억 건 추론을 받친다고 적었습니다.[10]",
+   "actually": {
+    "intro": "회사가 공개한 플랫폼의 층입니다. '여러 해 그림'은 이 층들을 어떻게 키우고 무엇을 새로 얹을지 정하는 일입니다.",
+    "items": [
+     "**학습·파이프라인** — Kubeflow 위 노트북·파이프라인, 사내 파이썬 라이브러리 `roblox-ml` 이 노트북 코드를 파이프라인으로 바꾼다.[2]",
+     "**피처 저장소** — 오픈소스 Feast 로 다시 만들었고 Flink 로 실시간 피처를 계산한다. 피처 900개 넘게, 하루 약 700억 건을 p99 50ms 로 내준다.[2]",
+     "**모델 서빙** — KServe(쿠버네티스 위 모델 서버) + Triton 런타임으로 GPU·CPU 양쪽에 올린다. 대량 일괄 추론은 Ray 로 옮겼다.[2]",
+     "**LLM 층** — 모든 큰 모델의 단일 입구인 ML 게이트웨이와, vLLM 을 엔진으로 쓰는 LLMOps 플랫폼.[2]",
+     "**에이전트 층** — Studio 의 Assistant 가 MCP(모델이 바깥 도구를 부르는 공개 규약)로 외부 LLM·앱과 이어져 여러 단계 일을 한다.[7] 같은 회사의 Build 플랫폼 공고는 에이전트 실행 틀·도구·평가 틀을 따로 만든다고 적었다.[11]"
+    ]
+   },
+   "how_far": "수석(Principal) 자리라 '이 층을 다음 2~3년 어떻게 바꾸나'를 문서로 쓰고 여러 팀이 그대로 따르게 만드는 것까지가 일입니다.[1][28] 최소선은 **지금 구조의 병목(비용·지연·운영 부담)을 숫자로 짚고, 바꿀 순서를 단계별로 제안하는 설계 문서**를 쓸 수 있는 것입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    7,
+    10,
+    11,
+    28
+   ],
+   "study": [
+    "rbx-inference",
+    "ai-eng-ko",
+    "ml-sys-design-ko",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive the hardest, most ambiguous, highest-leverage problems on the platform from framing through production on multi-provider inference resiliency and scaling information retrieval infrastructure\nfor agentic use and be accountable for the outcomes.",
+   "short": "외부·자체 모델 여러 곳을 써도 한 곳이 죽으면 바로 넘어가게 하고, 에이전트용 검색 기반을 키우는 가장 어려운 문제를 맡는다.",
+   "why": "공고가 이 자리의 '가장 어려운 문제' 두 개를 이름으로 적었습니다 — **여러 공급자에 걸친 추론의 회복력**과 **에이전트가 쓸 정보 검색 기반의 확장**입니다.[1] 회사의 ML 게이트웨이는 이미 클라우드·자체 데이터센터의 CPU·GPU 에 걸친 모든 큰 모델을 한 입구로 묶고, 지연을 보고 지역 사이에 부하를 나눕니다.[2] Assistant 가 외부 LLM 과도 이어지면서[7] 공급자가 늘었고, 한 곳의 장애가 기능 전체 장애가 되지 않게 해야 합니다.",
+   "actually": {
+    "intro": "회사는 넘어가기 규칙을 공개하지 않았습니다. 공개된 게이트웨이 도구들이 하는 '보통 이런 것'입니다.",
+    "items": [
+     "**대체 순서(fallback)** — 1순위 공급자가 오류·시간 초과를 내면 미리 정한 2·3순위 모델로 같은 요청을 다시 보낸다.[23][29]",
+     "**차단기(circuit breaker)** — 계속 실패하는 공급자는 잠깐 아예 안 부른다. 회사 플랫폼 전반도 서킷 브레이커·재시도 버리기를 쓴다.[5][14]",
+     "**품질 차이 관리** — 대체 모델은 답 품질·말투·토큰 한도가 다르다. 넘어가도 되는 기능과 안 되는 기능을 나눈다. {추론}",
+     "**검색 기반 확장** — 에이전트가 쓰는 검색은 사람 검색보다 한 일에서 여러 번 부른다. 회사는 벡터 DB 로 멀티모달 검색·위반 콘텐츠 찾기를 이미 하고 있고[2], 검색에 임베딩 기반 유사도 검색을 쓴다.[6]",
+     "**끝까지 책임** — 'framing through production' — 문제 정의부터 운영까지 맡고 결과로 평가받는다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "공급자 셋, 한 곳이 장애일 때",
+     "body": "1순위 A 가 40% 실패하는 장애 중입니다. 연달아 3번 실패하면 A 를 끊고 B·자체 모델로 넘깁니다(직접 돌린 출력). 실제 차단기는 일정 시간 뒤 조금씩 다시 열어 보는 '반쯤 열림' 단계가 있는데 여기선 뺐습니다.[14]",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nclass Breaker:                      # 연달아 3번 실패하면 그 공급자를 끊는다\n    def __init__(self, limit=3):\n        self.fails, self.limit = 0, limit\n    @property\n    def open(self):\n        return self.fails >= self.limit\n    def record(self, ok):\n        self.fails = 0 if ok else self.fails + 1\n\nproviders = {\"A\": 0.40, \"B\": 0.02, \"self-hosted\": 0.01}   # 장애 중 실패 확률(가상)\nbreakers = {p: Breaker() for p in providers}\nserved, skipped = {p: 0 for p in providers}, 0\nfor _ in range(1000):\n    for p in (\"A\", \"B\", \"self-hosted\"):   # 우선순위 순서로 시도\n        if breakers[p].open:\n            skipped += 1\n            continue\n        ok = random.random() > providers[p]\n        breakers[p].record(ok)\n        if ok:\n            served[p] += 1\n            break\nprint(served, \"A 차단 후 건너뜀:\", skipped)\n\n# {'A': 7, 'B': 970, 'self-hosted': 23} A 차단 후 건너뜀: 984"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "여러 공급자 추론 요청 한 건의 길 {추론}[2][23]",
+     "steps": [
+      "요청 · 팀 키 확인",
+      "한도 확인 · 토큰 수 예약",
+      "라우팅 · 1순위 공급자",
+      "실패 · 차단기 → 2순위",
+      "응답 · 실제 토큰 기록"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "어느 기능이 어느 대체 모델로 넘어가도 되는지는 제품 팀과 같이 정합니다. 이 자리는 **넘어가기·차단·재시도 규칙을 플랫폼 기본값으로 만들어 모든 팀이 공짜로 받게** 하는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    7,
+    14,
+    23,
+    29
+   ],
+   "study": [
+    "rbx-inference",
+    "sre-book-ko",
+    "litellm-docs",
+    "envoy-ai-gw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish the standards, paved paths, and guardrails that make the platform self-serve for every team at Roblox — multi-tenant usage attribution and metering, built-in spend controls, and fast, ticket-free onboarding.",
+   "short": "어느 팀이 얼마 썼는지 재고, 예산 한도를 걸고, 티켓 없이 바로 붙여 쓰게 하는 '표준 길'을 깐다.",
+   "why": "공고가 표준 길(paved path — 다들 따라오면 알아서 안전한 기본 경로)의 내용을 세 개로 적었습니다: 여러 팀의 사용량 귀속·계량, 기본 예산 통제, 티켓 없는 빠른 시작.[1] 회사 게이트웨이도 중앙 API 키 관리·사용량 추적·토큰 기준 속도 제한을 이미 맡고 있습니다.[2] 같은 조직 공고는 '플랫폼을 제품처럼' 다뤄 새 ML 아이디어가 몇 주 안에 운영에 닿게 하겠다고 적었습니다.[10]",
+   "actually": {
+    "items": [
+     "**귀속(attribution)** — 요청마다 팀·기능·모델 꼬리표를 달아, 월말 청구서를 팀별로 나눈다.[2][24]",
+     "**계량(metering)** — 입력·출력 토큰 수, GPU 시간을 센다. 모델마다 입력과 출력 단가가 다르다.[24]",
+     "**예산 통제** — 팀별 한도를 넘으면 거절·저가 모델로 낮추기·경고 중 하나. 공개 게이트웨이(LiteLLM)는 키·팀별 예산과 초기화 주기를 둔다.[24]",
+     "**티켓 없는 시작** — 키 발급·한도·대시보드가 셀프서비스로 나온다. 플랫폼 팀이 사람 손으로 승인하지 않는다.[26]",
+     "**다중 테넌트(multi-tenant)** — 한 시스템을 여러 팀이 나눠 쓰되 서로의 한도·데이터에 영향이 없게 한다.[31]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "팀별 토큰 계량과 예산 거절",
+     "body": "요청마다 입력·출력 토큰을 단가로 바꿔 팀 누적에 더하고, 한도를 넘는 요청은 거절합니다(가상 단가, 직접 돌린 출력). 실제로는 응답 전에 예상 토큰으로 먼저 잡아 두고 끝나면 실제 값으로 고칩니다. {추론}",
+     "lang": "python",
+     "code": "PRICE = {\"big\": (3.00, 15.00), \"small\": (0.25, 1.25)}  # 100만 토큰당 $ (입력, 출력) — 가상 단가\nbudget = {\"assistant\": 50.0, \"safety\": 12.0}              # 팀(테넌트)별 월 한도\nspent = {t: 0.0 for t in budget}\ncalls = [(\"assistant\", \"big\", 2_000_000, 400_000),\n         (\"safety\", \"small\", 30_000_000, 1_000_000),\n         (\"assistant\", \"big\", 5_000_000, 1_500_000),\n         (\"safety\", \"small\", 20_000_000, 500_000)]\nfor tenant, model, tin, tout in calls:\n    pin, pout = PRICE[model]\n    cost = tin / 1e6 * pin + tout / 1e6 * pout\n    if spent[tenant] + cost > budget[tenant]:\n        print(f\"{tenant}: ${cost:.2f} 거절 (이미 ${spent[tenant]:.2f} / 한도 ${budget[tenant]:.0f})\")\n        continue\n    spent[tenant] += cost\n    print(f\"{tenant}: {model} ${cost:.2f} 기록 -> 누적 ${spent[tenant]:.2f}\")\n\n# assistant: big $12.00 기록 -> 누적 $12.00\n# safety: small $8.75 기록 -> 누적 $8.75\n# assistant: big $37.50 기록 -> 누적 $49.50\n# safety: $5.62 거절 (이미 $8.75 / 한도 $12)"
+    }
+   ],
+   "how_far": "단가·한도 숫자는 재무·리더십이 정합니다. 이 자리는 **계량이 빠짐없이 정확하고(청구와 맞고), 한도가 실시간으로 걸리고, 새 팀이 사람 없이 붙는 구조**를 설계합니다. {추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    24,
+    26,
+    31
+   ],
+   "study": [
+    "litellm-docs",
+    "cncf-platforms",
+    "rbx-inference"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make foundational trade-offs in quality, latency, reliability, cost, and responsible data use for systems operating at Roblox scale — treating instrumentation and observability as a first principle of the architecture, not an afterthought.",
+   "short": "품질·지연·안정성·비용·데이터 책임을 저울질해 바닥 구조를 정하고, 처음부터 측정이 박힌 구조로 짓는다.",
+   "why": "회사 글들은 이 저울질의 실제 사례입니다. 개인화 추론은 CPU 로 자체 데이터센터에 옮기고 결과를 캐시해 비용을 줄였고[2], 3D 생성 모델은 기성 엔진이 안 맞아 직접 구현해 추론을 7.8배 빠르게 했습니다.[3] 안전 쪽 텍스트 필터는 최고 초당 25만 요청을 받습니다.[5] 공고는 측정(instrumentation)과 관측을 '나중에 붙이는 것'이 아니라 구조의 첫 원칙으로 두라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**품질 ↔ 비용** — 큰 모델은 답이 낫지만 비싸다. 작은 모델·양자화·캐시로 얼마나 잃고 얼마나 아끼나를 숫자로 본다.[19]",
+     "**지연 ↔ 처리량** — 한 번에 많이 묶으면 GPU 는 바쁘게 쓰이지만 요청 하나는 느려진다(아래 우대 줄 예시).[17]",
+     "**어디서 돌리나** — 클라우드 GPU 와 자체 데이터센터 CPU·GPU 중 어디에 둘지. 회사는 서비스마다 GPU·CPU 추론 비율을 고른다.[2][5]",
+     "**책임 있는 데이터 사용** — 학습·검색에 쓰는 데이터의 동의·보관·안전. 회사는 사람 검토자가 다툼 있는 추론을 다시 본다.[2] {추론}",
+     "**측정이 먼저** — 요청마다 모델·토큰 수·첫 토큰 시간·전체 시간·오류를 같은 이름으로 남긴다. OpenTelemetry 에 생성형 AI 용 표준 이름이 있다.[22]"
+    ]
+   },
+   "how_far": "결정 하나하나를 '왜 이쪽인가'와 숫자로 남기는 결정 기록을 쓰는 것이 최소선입니다. 측정 이름·대시보드 기본형을 플랫폼이 정해 두면 모든 팀이 같은 눈금으로 비교할 수 있습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    5,
+    17,
+    19,
+    22
+   ],
+   "study": [
+    "rbx-3d",
+    "otel-genai",
+    "ai-eng-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the operational standard for the platform at scale — SLOs, capacity planning, on-call, and incident response and design for graceful degradation and fast recovery, not just steady-state correctness.",
+   "short": "SLO·용량 계획·당번·장애 대응의 기준을 정하고, 일부가 망가져도 덜 좋게나마 돌고 빨리 돌아오게 설계한다.",
+   "why": "회사 서비스는 주말 기록 경신 때마다 최고 부하를 맞고, 플랫폼 전반이 적응형 동시성 제어·서킷 브레이커·재시도 버리기·카오스 시험으로 대비합니다.[5] AI 기능도 같은 부하를 받습니다 — Assistant 하나로 주 15억 토큰을 넘었고 vLLM 으로 옮긴 뒤 주 약 40억 토큰입니다.[2] 공고는 '정상일 때 맞게 도는 것'만이 아니라 우아한 성능 저하와 빠른 복구를 설계하라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**SLO** — 사용자에게 약속하는 목표치(예: 30일간 99.9% 성공). 허용 실패분이 '오류 예산'이다.[12]",
+     "**경보** — 오류 예산이 타는 속도로 경보를 건다. 한 시간에 며칠치를 태우면 사람을 깨운다.[15]",
+     "**용량 계획** — GPU 는 빨리 못 늘린다. 행사·출시 전에 토큰 수요를 예측해 미리 잡는다. {추론}",
+     "**우아한 저하** — 과부하 때 중요하지 않은 요청부터 버리거나 작은 모델로 답한다.[13] 회사의 우선순위는 창작 자유와 사용자 안전을 지키는 것이다.[5]",
+     "**당번·장애 대응** — 지휘자·기록자를 나누고 끝나면 비난 없는 회고를 쓴다.[30]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SLO 를 분으로, 오류율을 남은 날로",
+     "body": "30일 기준 허용 실패 시간과, 지금 오류율이면 예산이 며칠 만에 바닥나는지입니다(직접 돌린 출력).[12][15]",
+     "lang": "python",
+     "code": "def budget_minutes(slo, days=30):\n    return (1 - slo) * days * 24 * 60\nfor slo in (0.99, 0.999, 0.9999):\n    print(f\"SLO {slo:.2%}: 30일 허용 실패 {budget_minutes(slo):.1f}분\")\nburn = 0.004 / (1 - 0.999)\nprint(f\"지금 오류율 0.4% -> 소진 속도 {burn:.0f}배, 예산이 {30/burn:.1f}일 만에 바닥\")\n\n# SLO 99.00%: 30일 허용 실패 432.0분\n# SLO 99.90%: 30일 허용 실패 43.2분\n# SLO 99.99%: 30일 허용 실패 4.3분\n# 지금 오류율 0.4% -> 소진 속도 4배, 예산이 7.5일 만에 바닥"
+    }
+   ],
+   "how_far": "AI 플랫폼의 SLO 는 '성공률' 하나로 끝나지 않습니다 — 첫 토큰까지 시간, 초당 토큰, 넘어가기 비율을 같이 봅니다. 그 지표 정의와 당번 규칙을 정하는 것이 이 자리의 몫입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    12,
+    13,
+    15,
+    30
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-workbook-slo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify high-impact opportunities and risks ahead, and build alignment across engineering and leadership to act on them.",
+   "short": "앞으로 올 큰 기회와 위험을 먼저 보고, 엔지니어와 경영진을 설득해 움직이게 한다.",
+   "why": "공고는 이 자리가 엔지니어링·제품·연구·데이터·인프라·안전·크리에이터·엔진·발견·경제 조직과 같이 일한다고 적었습니다.[1] 회사 AI 기능은 빨리 늘고(파이프라인 50→300개[2][5], 텍스트·음성·4D 생성 API[7]) 그만큼 비용·안전 위험도 커집니다.",
+   "actually": {
+    "items": [
+     "**기회 찾기** — 여러 팀이 따로 만드는 같은 기능(예: 검색·평가)을 공통 플랫폼으로 묶을 자리. {추론}",
+     "**위험 찾기** — 한 공급자 의존, GPU 부족, 비용 급증, 안전 사고. {추론}",
+     "**정렬** — 설계 문서와 숫자로 경영진의 결정을 받아 낸다. 스태프·수석 엔지니어의 일로 흔히 꼽힌다.[28]"
+    ]
+   },
+   "how_far": "수석 자리의 평가는 '내가 짠 코드'보다 **내가 짚은 문제를 회사가 실제로 움직여 풀었나**로 갈립니다.[28] 지원할 때는 이런 사례를 하나 이상 숫자와 함께 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    7,
+    28
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Multiply the impact of other engineers through technical mentorship, design and code review, and setting the bar for engineering excellence.",
+   "short": "멘토링·설계 리뷰·코드 리뷰로 다른 엔지니어의 결과를 키우고, 잘한 일의 기준을 세운다.",
+   "why": "공고가 수석의 몫으로 '다른 엔지니어의 영향력을 곱하는 일'을 따로 적었습니다.[1] 플랫폼은 여러 팀이 기대는 바닥이라 한 사람의 판단보다 여러 팀의 설계 수준이 결과를 정합니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — 새 시스템의 장애 방식·비용·측정을 시작 전에 묻는다. {추론}",
+     "**코드 리뷰** — 재시도·시간 제한·지표 이름 같은 플랫폼 규칙을 리뷰에서 지킨다. {추론}",
+     "**멘토링** — 시니어가 수석으로 크도록 문제 정의·문서 쓰기를 같이 한다.[28]"
+    ]
+   },
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "An undergraduate/graduate degree in computer science, a related technical field, or equivalent practical experience.",
+   "short": "컴퓨터공학 등 관련 학위 — 또는 그만한 실무 경험이면 된다.",
+   "why": "'or equivalent practical experience' 가 붙어 학위 없이 경력으로 대신할 수 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of experience building and operating large-scale production software, distributed systems, cloud services, or related infrastructure.",
+   "short": "큰 규모의 운영 소프트웨어·분산 시스템·클라우드 인프라를 8년 넘게 만들고 굴려 본 경력.",
+   "why": "'building and operating' — 만들기만이 아니라 운영(당번·장애)까지 해 본 햇수를 봅니다.[1] 업무⑤의 SLO·당번 기준을 정하려면 직접 겪어 봐야 합니다.",
+   "how_far": "연차보다 '어느 규모를 얼마나 오래 책임졌나'(초당 요청, 서버 수, 장애 횟수와 복구)로 이력서에 적는 것이 좋습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A sustained track record of designing and owning foundational systems or platforms with organization- or company-wide impact.",
+   "short": "조직 전체·회사 전체가 기대는 바닥 시스템을 설계하고 오래 책임져 온 실적.",
+   "why": "이 팀이 만드는 것이 회사 전체 AI 기능의 바닥이기 때문입니다.[1][2] 'sustained' — 한 번 만든 것이 아니라 여러 해 굴린 실적을 봅니다.",
+   "how_far": "몇 팀이 썼는지, 사용량이 몇 배로 늘 때 무엇을 바꿨는지, 옛 판에서 새 판으로 어떻게 옮겼는지를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "staffeng",
+    "cncf-platforms"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise in one or more of machine learning, generative AI, distributed systems, data infrastructure, or developer platforms, with the breadth to reason across all of them.",
+   "short": "ML·생성형 AI·분산 시스템·데이터 인프라·개발자 플랫폼 중 하나는 깊게, 나머지도 넓게 생각할 줄 알아야 한다.",
+   "why": "이 팀이 학습·추론·LLM·에이전트·데이터·실험·평가·개발 도구를 다 맡기 때문에[1], 한 분야 전문가라도 나머지와의 경계를 이해해야 합니다.",
+   "level": {
+    "basic": "모델 학습과 추론의 차이 · 임베딩 · REST/gRPC · 복제·분할(파티셔닝) · 쿠버네티스 기본",
+    "work": "모델 서빙(KServe·Triton·vLLM) · 피처 저장소 · 벡터 검색 · 사용량 계량 · SLO 운영",
+    "team": "여러 공급자 LLM 게이트웨이 · GPU 효율(배칭·양자화) · 에이전트 검색 기반 · 다중 테넌트 플랫폼 설계"
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "ai-eng-ko",
+    "ml-sys-design-ko",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expert proficiency in one or more of Go, Python, or Rust, and the judgment to choose the right tools for durable systems.",
+   "short": "Go·Python·Rust 중 하나는 전문가 수준으로 쓰고, 오래 갈 시스템에 맞는 도구를 고를 줄 알아야 한다.",
+   "why": "공고 기술 칸이 이 세 언어입니다.[1] 회사 ML 쪽은 파이썬 라이브러리(`roblox-ml`)·Ray 기반이 많고[2][4], 게이트웨이처럼 요청이 몰리는 서버는 동시성이 강한 언어가 흔히 쓰입니다. {추론}",
+   "actually": {
+    "items": [
+     "**Python** — 모델·파이프라인·Ray 쪽. 회사는 파이썬 멀티프로세싱을 Ray 액터로 바꿔 CPU 사용 약 50%를 줄였다.[4]",
+     "**Go** — 게이트웨이·프록시·쿠버네티스 연동 도구에 흔하다. {추론}",
+     "**Rust** — 메모리 안전과 속도가 같이 필요한 곳(토크나이저·빠른 경로). {추론}"
+    ]
+   },
+   "how_far": "'expert' 는 문법이 아니라 그 언어의 동시성·메모리·프로파일링을 운영에서 다뤄 본 수준입니다. 나머지 둘은 읽고 리뷰할 정도면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "effective-go",
+    "rust-book-ko",
+    "rbx-ray"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A history of setting technical direction across multiple teams and driving large, cross-organizational efforts to completion.",
+   "short": "여러 팀에 걸친 기술 방향을 정하고, 조직을 넘는 큰 과제를 끝까지 끌고 간 이력.",
+   "why": "업무①⑥과 같은 요구입니다.[1] 플랫폼을 바꾸면 쓰는 팀 모두가 움직여야 해서, 혼자 만드는 것보다 끝까지 옮기는 것이 어렵습니다. {추론}",
+   "how_far": "관리자 직함이 아니라 설계 문서·결정 기록·여러 팀 이전을 이끈 사례로 증명합니다.[28]",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exceptional communication and influence skills, with the ability to align engineers, product, and leadership around a technical strategy.",
+   "short": "엔지니어·제품·경영진을 한 기술 전략으로 맞출 만큼 말하고 쓰고 설득하는 힘.",
+   "why": "공고가 협업 조직을 열 가지 넘게 적었습니다.[1] 비용·안전처럼 기술 밖 사람이 결정해야 하는 문제가 많은 자리입니다. {추론}",
+   "how_far": "같은 결정을 엔지니어에게는 구조·숫자로, 경영진에게는 비용·위험·일정으로 바꿔 한 장에 쓸 수 있어야 합니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or operating an LLM gateway, inference-serving, or model-routing layer — multi-provider failover, rate limiting, and token/cost accounting at scale.",
+   "short": "LLM 게이트웨이·추론 서빙·모델 라우팅 층을 만들거나 굴려 본 경험 — 넘어가기·속도 제한·토큰 비용 계산까지.",
+   "why": "업무②③을 이미 해 본 사람이라는 뜻입니다.[1] 회사 게이트웨이의 일이 정확히 이 목록입니다 — 단일 입구, 토큰 기준 속도 제한, 지역 간 부하 분산, 키 관리, 사용량 추적.[2] 회사는 이 게이트웨이를 오픈소스로 내려 한다고도 밝혔습니다.[2]",
+   "actually": {
+    "items": [
+     "**라우팅** — 요청 종류·지연·비용으로 모델과 지역을 고른다.[2][29]",
+     "**속도 제한** — 요청 수가 아니라 토큰 수로 건다. 흔한 방식은 토큰 버킷(일정 속도로 채워지는 통에서 꺼내 쓰기).[25]",
+     "**토큰·비용 회계** — 위 업무③ 예시처럼 입력·출력 토큰을 모델 단가로 바꿔 팀별로 쌓는다.[24]",
+     "**서빙 엔진** — 회사는 vLLM 을 주 엔진으로 쓰고 옮긴 뒤 지연·처리량이 약 2배 나아졌으며, 추측 디코딩(작은 모델이 먼저 쓰고 큰 모델이 검사)을 쓴다.[2][16][18]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    16,
+    18,
+    24,
+    25,
+    29
+   ],
+   "study": [
+    "rbx-inference",
+    "vllm-docs",
+    "litellm-docs",
+    "envoy-ai-gw"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on work with vector databases, similarity search, or knowledge graphs, and with RAG or agentic systems (retrieval pipelines, agent memory, context management, evaluating non-deterministic systems).",
+   "short": "벡터 DB·유사도 검색·지식 그래프와 RAG·에이전트(검색 파이프라인·기억·문맥 관리·흔들리는 답 평가)를 직접 다뤄 본 경험.",
+   "why": "업무②의 '에이전트용 정보 검색 기반'입니다.[1] 회사는 벡터 DB 로 멀티모달 검색과 위반 콘텐츠 찾기를 하고[2], 검색에 BERT 계열 임베딩과 사내 유사도 검색을 씁니다.[6] Assistant 가 여러 단계 일을 하는 에이전트가 되면서[7] 검색·기억·평가가 플랫폼 일이 됐습니다.",
+   "actually": {
+    "items": [
+     "**RAG** — 답하기 전에 관련 문서를 찾아 문맥에 넣는 방식.[20]",
+     "**유사도 검색** — 임베딩(뜻을 숫자 벡터로 바꾼 것) 사이 코사인 유사도로 가까운 것을 찾는다. 수억 개면 HNSW 같은 근사 색인을 쓴다.[21]",
+     "**지식 그래프** — 개체와 관계를 그래프로 두고 여러 단계 질문에 쓴다(GraphRAG 가 공개 예).[32]",
+     "**에이전트 기억·문맥 관리** — 긴 작업에서 무엇을 문맥에 남기고 무엇을 요약·버릴지. {추론}",
+     "**흔들리는 시스템 평가** — 같은 입력에도 답이 달라서, 여러 번 돌려 통과율로 보고 사람·모델 채점을 섞는다.[27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 가까운 문서 두 개 찾기",
+     "body": "질문과 문서를 같은 공간의 벡터로 두고 코사인 유사도로 상위 2개를 고릅니다(가상 3차원 벡터, 직접 돌린 출력). 실제는 수백~수천 차원이고 근사 색인을 씁니다.[21]",
+     "lang": "python",
+     "code": "import math\ndocs = {                                   # 문서마다 가상 임베딩(실제는 수백~수천 차원)\n    \"DataStore 저장 한도\": [0.9, 0.1, 0.0],\n    \"물리 엔진 충돌 그룹\": [0.1, 0.9, 0.2],\n    \"MemoryStore 만료 시간\": [0.7, 0.2, 0.3],\n    \"UI 버튼 만들기\": [0.0, 0.2, 0.9],\n}\ndef cos(a, b):\n    dot = sum(x * y for x, y in zip(a, b))\n    return dot / (math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(y * y for y in b)))\nq = [0.8, 0.1, 0.2]   # \"플레이어 데이터를 어디에 저장하나\" 의 가상 임베딩\nfor name, v in sorted(docs.items(), key=lambda kv: -cos(q, kv[1]))[:2]:\n    print(f\"{cos(q, v):.3f}  {name}\")\n\n# 0.978  MemoryStore 만료 시간\n# 0.970  DataStore 저장 한도"
+    }
+   ],
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    20,
+    21,
+    27,
+    32
+   ],
+   "study": [
+    "rag-paper",
+    "hnsw-paper",
+    "effective-agents",
+    "ai-eng-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing multi-tenant platforms — usage attribution, metering, spend controls, and self-serve onboarding.",
+   "short": "여러 팀이 나눠 쓰는 플랫폼을 설계해 본 경험 — 사용량 귀속·계량·예산 통제·셀프서비스 시작.",
+   "why": "업무③과 같은 목록입니다.[1] 회사 게이트웨이는 사용량 추적과 '권한(entitlement)'까지 다루려 한다고 밝혔습니다.[2]",
+   "actually": {
+    "items": [
+     "**격리** — 한 팀의 폭주가 다른 팀을 굶기지 않게 팀별 한도·우선순위를 둔다.[31]",
+     "**셀프서비스** — 키·한도·대시보드를 사람 승인 없이 받는다.[26]",
+     "**청구 대조** — 우리 계량 합계가 공급자 청구서와 맞는지 매달 맞춰 본다. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    26,
+    31
+   ],
+   "study": [
+    "cncf-platforms",
+    "litellm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in GPU infrastructure or ML inference efficiency (batching, quantization, accelerator utilization, cost optimization).",
+   "short": "GPU 인프라나 ML 추론 효율(묶어 처리·양자화·가속기 활용·비용 줄이기)을 다뤄 본 경험.",
+   "why": "회사는 GPU 1,000개 넘게와 CPU 수만 개로 추론을 돌리고[2], 3D 생성 모델에서 CUDA Graphs 와 KV 캐시로 토큰당 시간을 60.5ms → 7.8ms 로 줄였습니다.[3] 다음 단계로 양자화와 하드웨어별 조정을 꼽았습니다.[3]",
+   "actually": {
+    "items": [
+     "**배칭** — 요청 여러 개를 한 번에 GPU 에 올린다. LLM 은 요청마다 끝나는 때가 달라서, 단계마다 새 요청을 끼워 넣는 연속 배칭(continuous batching)을 쓴다.[17]",
+     "**KV 캐시 관리** — 앞 토큰 계산 결과를 들고 있는 메모리. vLLM 은 이것을 쪽(page) 단위로 나눠 낭비를 줄인다.[16]",
+     "**양자화** — 가중치를 16비트에서 4·8비트로 줄여 메모리·비용을 아끼고 품질 손실을 잰다.[19]",
+     "**가속기 활용률** — GPU 가 노는 시간을 줄인다. 회사 3D 모델은 CPU 쪽 커널 실행 준비가 GPU 를 놀게 한 것이 병목이었다.[3]",
+     "**CPU 로 내리기** — 작은 모델은 CPU 가 더 싸다. 회사의 신뢰·안전 NLP 모델은 CPU 로 하루 수십억 건을 처리한다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "묶을수록 전체는 빨라지고 하나는 느려진다",
+     "body": "한 단계 시간이 묶음 크기에 따라 조금씩 늘어난다고 두면, 전체 초당 토큰은 늘고 요청 하나가 받는 속도는 줄어듭니다(가상 숫자, 직접 돌린 출력). 이 사이의 선을 SLO 로 정합니다. {추론}",
+     "lang": "python",
+     "code": "def tokens_per_sec(batch, step_ms_base=20.0, per_seq_ms=0.5):\n    step = step_ms_base + per_seq_ms * batch   # 한 단계(요청마다 토큰 1개) 시간 — 가상 숫자\n    return batch * 1000 / step, step\nfor b in (1, 8, 32, 128):\n    tps, step = tokens_per_sec(b)\n    print(f\"batch {b:>3}: 단계 {step:5.1f}ms, 초당 {tps:7.0f} 토큰, 요청 하나는 초당 {1000/step:4.1f} 토큰\")\n\n# batch   1: 단계  20.5ms, 초당      49 토큰, 요청 하나는 초당 48.8 토큰\n# batch   8: 단계  24.0ms, 초당     333 토큰, 요청 하나는 초당 41.7 토큰\n# batch  32: 단계  36.0ms, 초당     889 토큰, 요청 하나는 초당 27.8 토큰\n# batch 128: 단계  84.0ms, 초당    1524 토큰, 요청 하나는 초당 11.9 토큰"
+    }
+   ],
+   "refs": [
+    2,
+    3,
+    4,
+    16,
+    17,
+    19
+   ],
+   "study": [
+    "rbx-3d",
+    "rbx-ray",
+    "vllm-paper",
+    "vllm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 연 $328,610~$362,280, 주식 보상·복지는 따로다.",
+   "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $328,610~$362,280(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 위 '연봉' 칸에 정리했습니다.",
+   "refs": [
+    1,
+    8
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "게이트웨이·프록시처럼 모든 요청이 지나가는 서버를 굴려 본 사람[2]",
+   "GPU 사용률·토큰 비용을 숫자로 줄여 본 사람[3]",
+   "RAG·벡터 검색을 운영 규모로 올려 본 사람[2][6]",
+   "남의 팀이 쓰는 플랫폼을 '제품처럼' 다뤄 본 사람[10]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "8년 넘는 운영 경력과 회사 전체 규모 시스템 실적을 요구하는 수석 자리다[1]",
+   "AI 쪽 도구가 빨리 바뀌어, 오늘 고른 구조를 몇 년 버티게 하는 판단이 어렵다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "1순위 LLM 공급자가 30분째 오류의 40%를 냅니다. 게이트웨이는 무엇을 해야 하나요?",
+   "a": "차단기·대체 순서·재시도 예산·기능별 대체 허용 범위 — 업무② 그대로.[2][14][23]"
+  },
+  {
+   "q": "어느 팀이 하룻밤에 한 달 예산을 다 썼습니다. 이걸 어떻게 막고 어떻게 알았어야 하나요?",
+   "a": "요청 전 예상 토큰 예약, 팀별 한도, 소진 속도 경보.[24][15]"
+  },
+  {
+   "q": "LLM 서비스의 SLO 를 정한다면 어떤 지표를 고르겠어요?",
+   "a": "성공률만이 아니라 첫 토큰 시간·초당 토큰·대체 비율 — 업무⑤.[12][22]"
+  },
+  {
+   "q": "같은 GPU 로 처리량을 두 배로 올리라면 무엇부터 보겠어요?",
+   "a": "GPU 가 노는 시간(회사 3D 사례), 연속 배칭, KV 캐시, 양자화.[3][16][17][19]"
+  },
+  {
+   "q": "에이전트가 쓰는 검색이 사람 검색과 무엇이 다르고, 품질은 어떻게 재나요?",
+   "a": "한 일에 여러 번 부름·문맥 한도·답이 흔들림 — 여러 번 돌린 통과율.[20][27]"
+  },
+  {
+   "q": "여러 해 뒤 이 플랫폼의 모양을 그린다면 지금 무엇을 먼저 바꾸겠어요?",
+   "a": "수석 자리의 핵심 질문 — 숫자로 짚은 병목과 단계별 이전 계획.[1][28]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, GenAI Platform",
+   "url": "https://careers.roblox.com/jobs/8287614",
+   "kind": "posting",
+   "date": "2026-10-27 게시 · 2026-12-01 수정",
+   "note": "기본급 범위는 그린하우스 공개 API 의 같은 공고"
+  },
+  {
+   "n": 2,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "Anupam Singh·Karun Channa — 파이프라인 약 250개·GPU 1,000개+·Feast·KServe/Triton·Ray·벡터 DB·ML 게이트웨이·vLLM"
+  },
+  {
+   "n": 3,
+   "title": "Accelerating AI Inference for 3D Creation on Roblox",
+   "url": "https://about.roblox.com/newsroom/2025/06/accelerating-ai-inference-roblox-3d-creation",
+   "kind": "company",
+   "date": "2025-06-02",
+   "note": "Cube 3D — CUDA Graphs·KV 캐시로 7.8배, H100"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Guest Blog: Fast and Efficient Online Model Serving",
+   "url": "https://www.anyscale.com/blog/roblox-guest-blog-fast-and-efficient-online-model-serving",
+   "kind": "company",
+   "date": "2024-09-19",
+   "note": "Roblox Principal ML Engineer 기고 — Ray 액터로 CPU 약 50% 절감"
+  },
+  {
+   "n": 5,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "추론 파이프라인 300개+·텍스트 필터 초당 25만 요청·서킷 브레이커"
+  },
+  {
+   "n": 6,
+   "title": "Inside the Tech – Solving for Multilingual & Semantic Search",
+   "url": "https://about.roblox.com/newsroom/2023/11/inside-the-tech-solving-for-multilingual-semantic-search",
+   "kind": "company",
+   "date": "2023-11-08",
+   "note": "BERT 계열 임베딩·사내 유사도 검색"
+  },
+  {
+   "n": 7,
+   "title": "RDC 2025",
+   "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025",
+   "kind": "company",
+   "date": "2025-09-05",
+   "note": "Assistant 의 MCP 연결·4D 생성·음성/텍스트 API"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "date": "2026-12 확인",
+   "note": "미국 직무 기준"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "reference",
+   "date": "2026-02",
+   "note": "표지의 본사 주소"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Careers · Principal Machine Learning Platform Engineer, Foundation AI",
+   "url": "https://careers.roblox.com/jobs/8233722",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 조직 — ML 플랫폼이 수백 용도·하루 수십억 추론"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Careers · Principal AI Infrastructure Engineer, Build Platform",
+   "url": "https://careers.roblox.com/jobs/8221568",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "에이전트 실행 틀·여러 공급자 라우팅·평가"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · Addressing Cascading Failures",
+   "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Kwon et al. · Efficient Memory Management for LLM Serving with PagedAttention (SOSP 2023)",
+   "url": "https://arxiv.org/abs/2309.06180",
+   "kind": "reference",
+   "date": "2023",
+   "note": "vLLM 논문"
+  },
+  {
+   "n": 17,
+   "title": "Yu et al. · Orca: A Distributed Serving System for Transformer-Based Generative Models (OSDI 2022)",
+   "url": "https://www.usenix.org/conference/osdi22/presentation/yu",
+   "kind": "reference",
+   "date": "2022",
+   "note": "반복 단위 스케줄링(연속 배칭)"
+  },
+  {
+   "n": 18,
+   "title": "Leviathan et al. · Fast Inference from Transformers via Speculative Decoding",
+   "url": "https://arxiv.org/abs/2211.17192",
+   "kind": "reference",
+   "date": "2022"
+  },
+  {
+   "n": 19,
+   "title": "Lin et al. · AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration",
+   "url": "https://arxiv.org/abs/2306.00978",
+   "kind": "reference",
+   "date": "2023"
+  },
+  {
+   "n": 20,
+   "title": "Lewis et al. · Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 21,
+   "title": "Malkov & Yashunin · HNSW (Hierarchical Navigable Small World graphs)",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "kind": "reference",
+   "date": "2016"
+  },
+  {
+   "n": 22,
+   "title": "OpenTelemetry · Semantic conventions for generative AI systems",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "LiteLLM Docs · Proxy — Fallbacks, Load Balancing, Retries",
+   "url": "https://docs.litellm.ai/docs/proxy/reliability",
+   "kind": "reference",
+   "note": "공개 LLM 게이트웨이의 대체 순서"
+  },
+  {
+   "n": 24,
+   "title": "LiteLLM Docs · Budgets, Rate Limits (users·teams)",
+   "url": "https://docs.litellm.ai/docs/proxy/users",
+   "kind": "reference",
+   "note": "키·팀별 예산·토큰 한도"
+  },
+  {
+   "n": 25,
+   "title": "Stripe Blog · Scaling your API with rate limiters",
+   "url": "https://stripe.com/blog/rate-limiters",
+   "kind": "reference",
+   "date": "2017",
+   "note": "토큰 버킷"
+  },
+  {
+   "n": 26,
+   "title": "CNCF TAG App Delivery · Platforms White Paper",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "kind": "reference",
+   "note": "셀프서비스 플랫폼·표준 길"
+  },
+  {
+   "n": 27,
+   "title": "Anthropic · Building effective agents",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "kind": "reference",
+   "date": "2024-12"
+  },
+  {
+   "n": 28,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Envoy AI Gateway",
+   "url": "https://aigateway.envoyproxy.io/",
+   "kind": "reference",
+   "note": "오픈소스 LLM 게이트웨이 — 공급자 라우팅·토큰 기준 제한"
+  },
+  {
+   "n": 30,
+   "title": "Google SRE Book · Managing Incidents",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Kubernetes Docs · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Microsoft Research · GraphRAG",
+   "url": "https://microsoft.github.io/graphrag/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "GenAI Platform 팀 자체의 발표 영상은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 추론 플랫폼·3D 추론 가속·Ray 서빙·인프라·검색 글과 같은 조직 공고 둘로 이 팀의 바닥(게이트웨이·vLLM·벡터 DB·파이프라인 수)을 보였고, 회사가 공개하지 않은 넘어가기 규칙·계량·예산 방식은 공개 게이트웨이 문서와 SRE·논문으로 '보통 이런 것'을 보인 뒤 {추론} 으로 표시했습니다. 회사 숫자는 글마다 시점이 달라(2024-09 파이프라인 약 250개, 2025-06 300개+) 시점을 같이 적었습니다. 코드 예시의 단가·확률·시간은 모두 가상 숫자입니다.",
+ "resources": [
+  {
+   "id": "rbx-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "why": "이 팀 플랫폼의 지금 모양(피처 저장소·서빙·게이트웨이·vLLM). 지원 전에 가장 먼저 읽을 글."
+  },
+  {
+   "id": "rbx-3d",
+   "title": "Accelerating AI Inference for 3D Creation on Roblox",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2025/06/accelerating-ai-inference-roblox-3d-creation",
+   "why": "프로파일링으로 GPU 가 노는 원인을 찾고 CUDA Graphs·KV 캐시로 줄인 과정 — 'GPU·추론 효율' 우대를 회사 말로."
+  },
+  {
+   "id": "rbx-ray",
+   "title": "Roblox Guest Blog: Fast and Efficient Online Model Serving",
+   "by": "Anyscale Blog · Roblox 기고 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.anyscale.com/blog/roblox-guest-blog-fast-and-efficient-online-model-serving",
+   "why": "CPU 추론을 Ray 액터로 바꿔 자원을 절반으로 줄인 실제 설정 — Python 전문가 요건의 깊이."
+  },
+  {
+   "id": "ai-eng-ko",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 · 한국어판 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/6071000005",
+   "why": "평가·RAG·에이전트·추론 최적화를 한 권으로. 이 공고의 우대 줄 대부분을 한국어로 훑는다."
+  },
+  {
+   "id": "ml-sys-design-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84",
+   "why": "피처·배포·모니터링 같은 ML 플랫폼 기본기 — '머신러닝·데이터 인프라' 요건의 바닥."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "분산 시스템 기초(복제·분할·일관성) — 8년 운영 경력 요건이 묻는 기본기."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "SLO·과부하 처리·연쇄 장애·장애 관리 — 업무⑤의 운영 기준을 한국어로. 원서는 sre.google 에 무료 공개."
+  },
+  {
+   "id": "sre-workbook-slo",
+   "title": "The Site Reliability Workbook · Alerting on SLOs",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "why": "오류 예산 소진 속도로 경보를 거는 계산 — AI 플랫폼 SLO 를 실제로 걸어 보는 데."
+  },
+  {
+   "id": "vllm-paper",
+   "title": "Efficient Memory Management for Large Language Model Serving with PagedAttention",
+   "by": "Kwon et al. · SOSP 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2309.06180",
+   "why": "회사가 주 엔진으로 쓰는 vLLM 의 핵심 아이디어(KV 캐시를 쪽으로 나누기)."
+  },
+  {
+   "id": "vllm-docs",
+   "title": "vLLM Documentation",
+   "by": "vLLM 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.vllm.ai/",
+   "why": "서빙·배칭·양자화·추측 디코딩 설정을 직접 띄워 보는 공식 문서."
+  },
+  {
+   "id": "litellm-docs",
+   "title": "LiteLLM Proxy Docs",
+   "by": "BerriAI · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.litellm.ai/docs/simple_proxy",
+   "why": "여러 공급자 대체·팀별 예산·토큰 제한을 갖춘 공개 게이트웨이 — 업무②③을 손으로 만져 보는 데."
+  },
+  {
+   "id": "envoy-ai-gw",
+   "title": "Envoy AI Gateway",
+   "by": "Envoy 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://aigateway.envoyproxy.io/",
+   "why": "Envoy 위의 LLM 게이트웨이 — 공급자 라우팅·토큰 기준 제한을 인프라 쪽에서 보는 구조."
+  },
+  {
+   "id": "otel-genai",
+   "title": "OpenTelemetry Semantic Conventions for Generative AI",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://opentelemetry.io/docs/specs/semconv/gen-ai/",
+   "why": "모델·토큰·지연을 어떤 이름으로 남기나 — '측정이 구조의 첫 원칙' 업무의 공용어."
+  },
+  {
+   "id": "cncf-platforms",
+   "title": "CNCF Platforms White Paper",
+   "by": "CNCF TAG App Delivery",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://tag-app-delivery.cncf.io/whitepapers/platforms/",
+   "why": "셀프서비스·표준 길·플랫폼을 제품처럼 — 업무③과 다중 테넌트 우대의 틀."
+  },
+  {
+   "id": "rag-paper",
+   "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+   "by": "Lewis et al. · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2005.11401",
+   "why": "RAG 라는 말이 나온 논문 — 검색 파이프라인 우대의 출발점."
+  },
+  {
+   "id": "hnsw-paper",
+   "title": "Efficient and robust approximate nearest neighbor search using HNSW graphs",
+   "by": "Malkov & Yashunin",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1603.09320",
+   "why": "벡터 DB 대부분이 쓰는 근사 색인의 원리 — 검색 기반 확장 업무의 바닥."
+  },
+  {
+   "id": "effective-agents",
+   "title": "Building effective agents",
+   "by": "Anthropic · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.anthropic.com/engineering/building-effective-agents",
+   "why": "에이전트를 단순한 틀부터 쌓는 법과 평가 — 에이전트 기억·평가 우대의 입문."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석·스태프가 방향을 정하고 여러 팀을 움직이는 방식 — 업무①⑥⑦과 리더십 요건."
+  },
+  {
+   "id": "effective-go",
+   "title": "Effective Go",
+   "by": "Go 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/doc/effective_go",
+   "why": "Go 의 관용 표현과 고루틴·채널 — 게이트웨이 같은 동시성 서버를 Go 로 쓸 때."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Rust 공식 책 · 한국 러스트 사용자 그룹 번역",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "소유권·동시성을 한국어로 — 세 언어 중 Rust 를 고를 때."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 바닥 읽기",
+   "time": "1주",
+   "goal": "로블록스 AI 플랫폼의 층(피처·서빙·게이트웨이·vLLM·에이전트)과 숫자를 설명할 수 있다.",
+   "resources": [
+    "rbx-inference",
+    "rbx-3d",
+    "rbx-ray"
+   ],
+   "task": "세 글을 읽고 층별로 '무엇을 쓰나 · 숫자 · 내가 바꾸고 싶은 점'을 한 장 그림으로 정리한다."
+  },
+  {
+   "title": "게이트웨이를 직접",
+   "time": "2~3주",
+   "goal": "여러 공급자 대체·토큰 기준 제한·팀별 예산이 있는 작은 게이트웨이를 만들 수 있다.",
+   "resources": [
+    "litellm-docs",
+    "envoy-ai-gw",
+    "effective-go"
+   ],
+   "task": "가짜 모델 서버 셋(하나는 일부러 40% 실패)을 띄우고 Go 나 Python 으로 게이트웨이를 짠다 — 차단기·대체 순서·팀별 토큰 버킷·월 예산 거절을 넣고 부하를 걸어 결과 표를 만든다."
+  },
+  {
+   "title": "서빙 효율을 숫자로",
+   "time": "2~3주",
+   "goal": "배칭·KV 캐시·양자화가 지연과 처리량을 어떻게 바꾸는지 재서 말할 수 있다.",
+   "resources": [
+    "vllm-paper",
+    "vllm-docs",
+    "ai-eng-ko"
+   ],
+   "task": "작은 공개 모델을 vLLM 으로 띄우고 동시 요청 수·양자화 여부를 바꿔 첫 토큰 시간·초당 토큰 표를 만든다(GPU 가 없으면 클라우드 시간제)."
+  },
+  {
+   "title": "에이전트용 검색",
+   "time": "2~3주",
+   "goal": "벡터 검색 기반 RAG 를 만들고, 답이 흔들리는 시스템을 평가할 수 있다.",
+   "resources": [
+    "rag-paper",
+    "hnsw-paper",
+    "effective-agents"
+   ],
+   "task": "공개 개발 문서 수백 쪽을 쪼개 임베딩하고 HNSW 색인으로 찾게 한다. 질문 30개 정답셋을 만들어 같은 질문을 5번씩 돌린 통과율을 잰다."
+  },
+  {
+   "title": "운영 기준과 결정 문서",
+   "time": "계속",
+   "goal": "AI 플랫폼의 SLO·경보·당번 기준과 여러 해 방향을 문서로 쓸 수 있다.",
+   "resources": [
+    "sre-book-ko",
+    "sre-workbook-slo",
+    "otel-genai",
+    "staffeng"
+   ],
+   "task": "2단계 게이트웨이에 OpenTelemetry 지표를 달고 SLO 와 소진 속도 경보를 건 뒤, '다음 2년 이 게이트웨이를 어떻게 키우나' 설계 문서 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 연 $328,610~$362,280(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(시작 범위)",
+    "value": "연 $328,610 ~ $362,280",
+    "basis": "공고 · 2026-12",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+   }
+  ],
+  "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받습니다.[1][8] 회사 전체 평균 연봉 공시는 싣지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "재무",
+    "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+   },
+   {
+    "name": "근무",
+    "detail": "1년에 최대 8주 어디서나 근무"
+   },
+   {
+    "name": "수당",
+    "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인). 지역·고용 형태에 따라 다르다.[8]"
+ },
+ "location": {
+  "name": "Roblox 본사",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+  "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[8]",
+  "note": "주소는 2025 회계연도 10-K 표지[9], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+ }
+}

@@ -1,0 +1,898 @@
+{
+ "id": "roblox-phd-early-career-senior-mle",
+ "company": "Roblox",
+ "role": "[2027] Senior Machine Learning Engineer - PhD Early Career (박사 신입 시니어 ML 엔지니어)",
+ "team": "공고에 팀 이름 없음 — 연구 분야(비전·그래픽스·멀티모달·NLP·추천)에 맞춰 배치",
+ "jobs": [
+  "ats-greenhouse:roblox:8242623"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "박사(또는 박사 과정)가 신입으로 들어와 **연구를 실제 제품 기능으로 옮기는** 자리입니다. 아이디어부터 배포, 학회 논문까지 한 과제를 끝까지 맡는다고 공고가 적었습니다.[1]",
+  "env": "회사에는 박사 100명 넘게 연구·응용 팀에 퍼져 있고[4], 3D 생성 모델 Cube[6]·음성/채팅 안전 모델[10][11]·실시간 번역[13]·게임 추천[14]처럼 **연구가 곧 서비스가 된 사례**가 공개돼 있습니다. 회사 논문 목록에는 98편이 올라 있습니다.[3]",
+  "oneline": "**논문을 쓸 줄 아는 사람이 서빙·지연·비용까지 책임지는 자리.** 샌머테이오 본사, 기본급 $196,750~$243,290 입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Prototype and implement advanced AI and machine learning solutions that drive core platform features and innovation at scale.",
+   "short": "새 AI 기능을 먼저 작게 만들어 보고(프로토타입), 되면 플랫폼 핵심 기능으로 직접 구현하는 일.",
+   "why": "공고는 '고급 연구는 제품 안에 있어야 한다'고 적고, 이 자리가 과제를 **아이디어부터 배포·논문까지** 맡는다고 했습니다.[1] 회사 연구 팀 소개도 학회 발표·오픈소스와 함께 '결과를 제품으로 옮기는 것'을 일로 꼽습니다.[4]",
+   "actually": {
+    "intro": "회사가 공개한, 연구에서 시작해 플랫폼 기능이 된 예입니다.",
+    "items": [
+     "**3D 생성** — 회사 자체 3D 기초 모델 Cube 로 글로 물체 모양을 만들고, 그 기능을 크리에이터용 API 로 열었다.[6] 모양 토크나이저와 글→모양 모델의 코드·가중치도 공개했다.[7][8]",
+     "**실시간 채팅 번역** — 16개 언어 어느 짝이든 한 모델로 옮기고, 약 100ms(0.1초) 안에 답하며 초당 5,000건 넘는 채팅을 감당해야 했다.[13]",
+     "**음성 안전** — 큰 음성 인식 모델을 스승으로 써서 4,800만 파라미터(모델 안의 숫자 개수)짜리 작은 모델을 가르쳐 자체 CPU 에서 돌린다.[10]",
+     "**게임 추천** — 게임 안의 글자로 LLM 이 '게임 프로필'을 만들고 상위 후보를 다시 정렬하는 방법을 논문으로 냈다.[14]"
+    ]
+   },
+   "how_far": "프로토타입은 '데모가 돈다'가 끝이 아닙니다. **오프라인 지표와 비교할 기준 모델(베이스라인)을 같이 내고, 제품에 넣으면 무엇이 좋아지는지 한 문장으로** 말할 수 있어야 다음 단계로 갑니다.{추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7,
+    8,
+    10,
+    13,
+    14
+   ],
+   "study": [
+    "rbx-pubs",
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and deploy cutting-edge models (e.g., deep learning, generative AI, multimodal architectures) to solve complex, high-impact technical challenges.",
+   "short": "딥러닝·생성형·멀티모달(글+그림+소리) 모델을 만들고, 실제 서비스에 내보내는 일까지.",
+   "why": "회사 AI 페이지는 이 일을 두 갈래로 소개합니다 — 크리에이터를 돕는 **생성형 AI**(Cube)와 사람들을 지키는 **안전 AI**(음성 유해성 탐지, LLM 가드레일).[5] 공고 본문도 비전·그래픽스, 멀티모달, NLP, 추천을 연구 분야로 들었습니다.[1]",
+   "actually": {
+    "intro": "'배포까지'가 실제로 무엇이었는지 회사 글에서 옮겼습니다.",
+    "items": [
+     "**3D 모양을 토큰으로** — Cube 는 3D 메시를 잠재 표현으로 바꿨다가 '안이냐 밖이냐'(점유 필드)로 되살리는 인코더–디코더로, 모양을 낱말처럼 다룬다.[7] 3D 학습 데이터는 글·그림보다 훨씬 적다는 것이 회사가 밝힌 어려움이다.[7]",
+     "**배포 뒤 속도** — Cube 3D 추론을 CUDA Graphs(GPU 작업 묶어 한 번에 보내기)·KV 캐시(앞에서 계산한 값 재사용)로 7.8배 빠르게 했다.[16]",
+     "**멀티모달 안전** — 하루 채팅 61억 건·음성 110만 시간을 거르고, 글 필터는 초당 75만 건 넘게 처리한다.[11]",
+     "**작게 만들기(증류)** — 큰 번역 모델을 작은 모델(6억 5천만 파라미터 아래)로 옮겨 지연을 맞췄다.[13] 큰 모델의 출력 분포를 작은 모델이 따라 배우는 방법이다.[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "증류 — 온도를 올리면 스승의 '덜 확실한 답'까지 배운다 (직접 돌린 출력)",
+     "body": "증류에서는 스승과 제자의 확률을 온도 T 로 부드럽게 만든 뒤 차이(KL)를 줄입니다.[17] T 가 크면 1등이 아닌 답의 비율도 드러나서 제자가 배울 것이 많아집니다. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "import math\n\ndef softmax(z, T=1.0):\n    e = [math.exp(x / T) for x in z]\n    s = sum(e)\n    return [x / s for x in e]\n\nteacher = [4.0, 2.5, 0.5]   # 큰 모델 점수(로짓)\nstudent = [3.0, 2.8, 0.2]   # 작은 모델 점수\nfor T in (1.0, 4.0):\n    p = softmax(teacher, T)\n    q = softmax(student, T)\n    kl = sum(pi * math.log(pi / qi) for pi, qi in zip(p, q))\n    print(f\"T={T}: 스승 {[round(x, 2) for x in p]} 제자 {[round(x, 2) for x in q]} KL={kl:.4f}\")\n# T=1.0: 스승 [0.8, 0.18, 0.02] 제자 [0.53, 0.44, 0.03] KL=0.1569\n# T=4.0: 스승 [0.48, 0.33, 0.2] 제자 [0.41, 0.39, 0.2] KL=0.0105"
+    }
+   ],
+   "how_far": "모든 모델 종류를 다 하라는 뜻이 아닙니다. 'e.g.'(예를 들어)입니다. **내 박사 분야의 모델 하나를 깊게 + 그 모델을 작게·빠르게 만드는 법(증류·양자화·배치) 하나**를 설명할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    11,
+    13,
+    16,
+    17
+   ],
+   "study": [
+    "cube-paper",
+    "rbx-cube-code",
+    "d2l",
+    "hinton-kd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with applied researchers, engineers, and product teams to translate advanced research concepts into production-ready systems.",
+   "short": "연구자·엔지니어·제품 팀 사이에서 '논문 속 방법'을 '돌아가는 시스템'으로 바꾸는 다리 역할.",
+   "why": "회사 연구 조직은 기초 연구 팀과 데이터 과학·사용자 연구·엔지니어링 R&D 같은 응용 팀으로 나뉘어 있고, 연구를 엔지니어링으로 옮기는 일을 따로 맡는 사람까지 소개했습니다.[4] 이 자리는 그 사이에 섭니다.[1]",
+   "actually": {
+    "items": [
+     "**연구자와** — 논문의 실험 조건(데이터·지표)이 우리 데이터에서도 맞는지 확인한다. 예: 추천 논문은 실험용 데이터로 NDCG@10 이 4.90% 올랐다고 보고했지만, 실서비스 효과는 따로 재야 한다.[14]{추론}",
+     "**엔지니어와** — 모델은 ML 게이트웨이(큰 모델들의 단일 입구)와 vLLM 기반 LLM 플랫폼 같은 공통 서빙 위에 올린다.[9] 모델 팀이 서버를 처음부터 만들지 않는다.",
+     "**제품 팀과** — '지연 0.1초·초당 5,000건' 같은 제품 조건이 모델 크기를 정한다.[13]",
+     "**ML 코드는 작은 조각** — 실제 ML 시스템에서 모델 코드는 일부이고 데이터 수집·설정·서빙·감시가 대부분이라는 것이 업계에서 널리 인용되는 관찰이다.[18]"
+    ]
+   },
+   "how_far": "박사 신입이라도 '연구만 하고 넘기는' 자리가 아닙니다. **엔지니어가 받아 갈 수 있게 코드를 정리하고(테스트·재현 스크립트), 제품 팀이 고를 수 있게 선택지를 '품질 대 비용' 표로** 낼 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    4,
+    9,
+    13,
+    14,
+    18
+   ],
+   "study": [
+    "hidden-debt",
+    "dmls-ko",
+    "rbx-hybrid"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate complex research into scalable, robust infrastructure that directly impacts hundreds of millions of daily active users.",
+   "short": "연구 결과를 하루 수억 명이 써도 버티는(느려지지도 죽지도 않는) 시스템으로 만드는 일.",
+   "why": "규모 때문입니다. 회사가 밝힌 숫자로 채팅 하루 61억 건, PII(개인 정보) 필터가 초당 37만 건을 처리합니다.[11] 이 규모에서는 정확도가 같아도 비용·지연이 모델 선택을 바꿉니다.{추론}",
+   "actually": {
+    "intro": "회사 글에 나온 '규모에 맞추기' 방법들입니다.",
+    "items": [
+     "**작은 모델을 CPU 에** — 음성 안전 모델은 15초 창으로 끊어 듣고, 입력 1초당 약 50ms 로 처리하며 자체 CPU 서버에서 초당 2,000건 넘게 돈다.[10]",
+     "**하이브리드 클라우드** — 자체 데이터센터와 클라우드를 함께 쓰고 큰 모델은 한 입구(ML 게이트웨이)로 부른다.[9]",
+     "**미리 걸러내기** — Sentinel 은 1분 단위 대화 묶음을 임베딩(숫자 벡터)으로 바꿔 알려진 위반 예와 가까운지 재고, 사람 분석가가 본 결과를 다시 되먹인다.[12]",
+     "**GPU 추론 가속** — 같은 GPU 로 더 많은 요청을 받게 하는 일(CUDA Graphs·KV 캐시).[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "지연과 처리량으로 필요한 자리 수 재기 (직접 돌린 출력)",
+     "body": "리틀의 법칙: 동시에 처리 중인 요청 수 = 초당 요청 × 한 요청 시간. 번역 글의 '초당 5,000건·약 100ms'를 넣으면 동시에 500건을 들고 있어야 합니다.[13] 한 장이 몇 건을 묶어 처리하는지는 가정입니다.",
+     "lang": "python",
+     "code": "import math\nrps = 5_000\nlatency = 0.100\nprint(f\"동시에 처리 중인 요청 = {rps} x {latency} = {rps * latency:.0f}개\")\nper_gpu = 64\nprint(f\"한 장이 {per_gpu}개씩 묶어 처리하면 최소 {math.ceil(rps * latency / per_gpu)}장\")\n# 동시에 처리 중인 요청 = 5000 x 0.1 = 500개\n# 한 장이 64개씩 묶어 처리하면 최소 8장"
+    }
+   ],
+   "how_far": "인프라 팀처럼 서버를 직접 굴리라는 뜻은 아닙니다. **내 모델의 지연(p50·p99)·처리량·메모리·비용을 재서 표로 내고, 목표를 넘으면 무엇을 줄일지(모델 크기·배치·정밀도) 고를 수 있는** 정도가 필요합니다.{추론}",
+   "refs": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    16
+   ],
+   "study": [
+    "rbx-voice",
+    "rbx-hybrid",
+    "dmls-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work backward from user and product needs to architecture, and deliver ML solutions that improve platform engagement, safety, and content ecosystem growth.",
+   "short": "'사용자에게 무엇이 좋아져야 하나'에서 거꾸로 모델 구조를 정해, 참여·안전·콘텐츠 성장을 올리는 일.",
+   "why": "공고가 꼽은 세 목표(참여·안전·콘텐츠 생태계)는 회사가 공개한 큰 ML 과제와 그대로 맞습니다 — 추천(참여·성장)[15], 안전 모델[11][12], 크리에이터용 생성 AI[6].",
+   "actually": {
+    "items": [
+     "**참여** — 회사는 추천 목표를 짧은 대리 지표(7일)에서 더 긴 관점(28일) 쪽으로 옮겼다.[15] 무엇을 목표로 학습하느냐가 먼저 정해진다.",
+     "**콘텐츠 생태계** — 새 게임은 기록이 적어 추천에서 밀린다(콘텐츠 공백). 게임 안 글자로 프로필을 만들어 메웠다.[14]",
+     "**안전** — 놓치면 안 되는 쪽(재현율)과 잘못 막으면 안 되는 쪽(정밀도) 사이에서 AI 와 사람 검토를 나눈다.[11]",
+     "**목표 고르기** — 처음엔 단순하고 관찰 가능한 목표로 시작하고, 학습 때와 서빙 때 입력이 같은지 기록하라는 것이 구글의 공개 지침이다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "재순위가 NDCG 를 얼마나 올리나 (직접 돌린 출력)",
+     "body": "NDCG 는 '좋은 것이 위에 있을수록' 높은 순위 지표입니다. 회사 추천 논문도 이 지표(NDCG@10)로 보고했습니다.[14] 숫자는 가상(0=안 놂, 1=조금, 2=많이)입니다.",
+     "lang": "python",
+     "code": "import math\n\ndef dcg(rels):\n    return sum(r / math.log2(i + 2) for i, r in enumerate(rels))\n\ndef ndcg(rels, k):\n    ideal = sorted(rels, reverse=True)\n    return dcg(rels[:k]) / dcg(ideal[:k])\n\nbefore = [0, 1, 0, 2, 1, 0, 0]\nafter = [2, 1, 0, 1, 0, 0, 0]\nprint(f\"재순위 전 {ndcg(before, 5):.3f} -> 뒤 {ndcg(after, 5):.3f}\")\n# 재순위 전 0.600 -> 뒤 0.978"
+    }
+   ],
+   "how_far": "제품 지표를 정하는 것은 제품·데이터 쪽과 같이 합니다. 이 자리는 **'이 지표를 올리려면 어떤 모델·어떤 학습 목표인가'를 설계하고, 오프라인 지표와 A/B 결과가 어긋날 때 이유를 찾는** 쪽입니다.{추론}",
+   "refs": [
+    6,
+    11,
+    12,
+    14,
+    15,
+    19
+   ],
+   "study": [
+    "rules-ml",
+    "rbx-llm-rec"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Possess or pursuing a PhD in computer science, engineering, or a related field, with a thesis aligned to Roblox’s research areas.",
+   "short": "컴퓨터공학 등 박사(졸업 또는 재학) — 학위 논문 주제가 로블록스 연구 분야와 맞아야 한다.",
+   "why": "제목의 'PhD Early Career'가 이 조건입니다. '연구 분야'는 공고 본문이 든 비전·그래픽스, 멀티모달, NLP, 추천이고[1], 회사 논문 목록에는 3D 생성·손 동작 데이터셋·동시 음성 번역·실험 인과 추론·에이전트 보안 논문이 올라 있습니다.[3]",
+   "actually": {
+    "intro": "회사가 공개한 연구 갈래(논문·발표 기준)입니다.",
+    "items": [
+     "**3D·그래픽스** — Cube(3D 기초 모델)[7], 부분을 고를 수 있는 3D 생성(CubePart, SIGGRAPH 2026)[3], 기하 처리·3D 머신러닝 연구자.[4]",
+     "**음성·언어** — 동시 음성 번역(Interspeech 2026)[3], 음성 인식·화자 인식 연구자[4], 채팅 번역.[13]",
+     "**추천** — LLM 게임 프로필·재순위.[14]",
+     "**안전** — 음성 유해성 탐지·LLM 가드레일[5], Sentinel.[12]",
+     "**실험·인과 추론** — 실험 결과를 사이트 전체 효과로 비교 가능하게 만드는 논문(CODE@MIT 2026).[3]"
+    ]
+   },
+   "how_far": "논문 주제가 꼭 '게임'일 필요는 없습니다.{추론} 다만 지원서와 면접에서 **'내 논문의 방법이 로블록스의 어느 문제(위 갈래 중 하나)에 어떻게 쓰일지'를 한 문단으로** 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "rbx-pubs",
+    "rbx-research"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise and curiosity in a relevant technical domain, such as deep learning, computer vision, NLP, reinforcement learning, or distributed systems.",
+   "short": "딥러닝·비전·NLP·강화학습·분산 시스템 중 한 분야를 박사 수준으로 깊게 — 다 할 필요는 없다.",
+   "why": "'such as'(예를 들어)라서 하나면 됩니다. 분산 시스템이 같이 들어간 것은, 회사 ML 이 하루 수십억 건을 처리하는 시스템 위에서 돌기 때문으로 보입니다.[11]{추론}",
+   "level": {
+    "basic": "내 분야의 대표 모델 구조와 손실 함수를 식으로 설명하고, 처음부터 구현할 수 있다",
+    "work": "최신 논문을 읽고 재현해 우리 데이터로 비교 실험을 설계한다",
+    "team": "그 분야 지식으로 제품 제약(지연·메모리·안전)에 맞는 방법을 고른다 — 예: 3D 는 데이터가 적다는 제약[7]"
+   },
+   "actually": {
+    "items": [
+     "**딥러닝·비전** — 3D 모양 토큰화·생성.[7]",
+     "**NLP** — 다국어 번역, 정답 번역 없이 품질을 재는 평가 모델.[13]",
+     "**강화학습** — 공고가 분야로 들었다. 회사 사례는 공개 자료에서 찾지 못했다.[1]",
+     "**분산 시스템** — 하이브리드 클라우드 서빙.[9]"
+    ]
+   },
+   "how_far": "면접에서는 내 분야를 **처음 듣는 엔지니어에게 5분 안에 설명하고, 깊은 질문에는 수식과 실험 결과로** 답할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    7,
+    9,
+    11,
+    13
+   ],
+   "study": [
+    "d2l",
+    "rbx-translate"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in one or more programming languages (e.g., Python, C++, Go, Java) and experience building and optimizing large-scale systems.",
+   "short": "파이썬·C++·Go·Java 중 하나 이상 능숙 + 큰 시스템을 만들고 빠르게 해 본 경험.",
+   "why": "모델은 보통 파이썬으로 만들지만{추론}, 같은 회사 신입 공고는 회사에서 쓰는 언어로 C#·Lua·Java·Go·Python·C++·Swift 등을 듭니다.[24] 연구 코드에 그치지 않고 '큰 시스템을 최적화'한 경험을 따로 적은 것은 위 업무의 배포·규모 줄과 맞물립니다.[1]",
+   "level": {
+    "basic": "파이썬으로 데이터 처리·학습 루프·테스트를 막힘없이",
+    "work": "프로파일러로 병목을 찾고, GPU 메모리·배치·데이터 로딩을 조정한다",
+    "team": "C++·CUDA 수준의 추론 가속(CUDA Graphs·KV 캐시)을 읽고 고칠 수 있다[16]"
+   },
+   "actually": {
+    "items": [
+     "**학습 쪽** — 여러 GPU 로 학습하고, 데이터 파이프라인이 GPU 를 굶기지 않게 한다.{추론}",
+     "**서빙 쪽** — 같은 GPU 로 7.8배 많이 처리하게 만든 Cube 추론 가속이 회사 사례다.[16]",
+     "**CPU 서빙** — 작은 모델을 자체 CPU 서버에서 초당 2,000건 넘게.[10]"
+    ]
+   },
+   "how_far": "'one or more'입니다. **파이썬 하나를 깊게 + 내 연구 코드에서 실제로 무언가를 N배 빠르게 만든 경험 하나(무엇을 재고 무엇을 바꿨나)**를 숫자로 말할 수 있으면 충분합니다.{추론}",
+   "refs": [
+    1,
+    10,
+    16,
+    24
+   ],
+   "study": [
+    "rbx-cube-infer",
+    "dmls-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A strong research track record, evidenced by multiple publications and presentations in rigorous peer-reviewed venues.",
+   "short": "심사를 거친 학회·저널에 논문과 발표가 여럿 — 연구 실적이 서류의 중심이다.",
+   "why": "이 자리는 성과에 '학회 논문'까지 들어갑니다.[1] 회사 연구자들은 학회 발표·오픈소스·데이터 공개를 일로 하고[4], 실제로 SIGGRAPH·NeurIPS·Interspeech·ASPLOS 워크숍 논문을 목록에 올립니다.[3]",
+   "actually": {
+    "items": [
+     "**'peer-reviewed'** — 심사(동료 평가)를 거친 곳. arXiv 에만 올린 글과 구분된다.{추론}",
+     "**'multiple'** — 여러 편. 몇 편인지는 공고가 정하지 않았다.[1]",
+     "**'presentations'** — 학회 구두·포스터 발표, 초청 강연도 실적으로 적는다.{추론}",
+     "**회사가 내는 곳** — 그래픽스(SIGGRAPH), ML(NeurIPS), 음성(Interspeech), 시스템(ASPLOS 워크숍), 실험(CODE@MIT).[3]"
+    ]
+   },
+   "how_far": "편수보다 **'어느 논문의 어떤 결과가 이 자리의 문제와 이어지나'**가 읽혀야 합니다. 이력서 맨 위에 대표 논문 두세 편을 한 줄 요약과 함께 두는 편이 낫습니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "rbx-pubs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may redact age, date of birth, and dates of attendance/graduation from your resume.",
+   "short": "이력서에서 나이·생년월일·재학·졸업 날짜를 지워도 된다는 안내 — 요건이 아니다.",
+   "why": "나이로 걸러지는 것을 막으려는 안내로 보입니다.{추론} 회사는 표준화된 평가로 사람의 편향을 줄이려 한다고 설명합니다.[2][27]",
+   "actually": {
+    "items": [
+     "**한국 이력서와 다른 점** — 미국에서는 사진·생년월일을 넣지 않는 것이 관례다.{추론}",
+     "**박사 이력서에서** — 날짜 대신 논문·발표 목록과 연구 주제를 앞에 둔다.{추론}"
+    ]
+   },
+   "how_far": "할 일은 없습니다. 지우고 싶으면 지우면 됩니다.[1]",
+   "refs": [
+    1,
+    2,
+    27
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "As you apply, you can find more information about our process by signing up for Speak_. You'll gain access to our practice assessment, comprehensive guides, FAQs, and modules designed to help you ace the hiring process.",
+   "short": "회사의 면접 준비 공간(Speak_)에 가입하면 연습 평가·안내서를 준다는 안내 — 요건이 아니다.",
+   "why": "회사 신입 채용 페이지에 따르면 Speak_ 는 평가·면접 안내서와 워크숍을 주고, 지난 1년 신입 합격자의 **절반 넘게** 이걸로 준비했습니다.[2]",
+   "actually": {
+    "items": [
+     "**평가가 첫 면접** — 신입 기술 지원자는 게임으로 된 문제 해결·업무 상황 판단·코딩과 알고리즘 추론 평가를 받는다.[2][27]",
+     "**연습 게임** — 시간 제한 없이 반복할 수 있다.[2]",
+     "**박사라도** — 박사 신입 공고에도 같은 Speak_ 안내가 붙어 있어, 같은 신입 절차를 거치는 것으로 보인다.{추론}"
+    ]
+   },
+   "how_far": "가입하고 연습 평가를 한 번씩 끝까지 해 봅니다. 논문 실적이 강해도 **코딩 평가는 따로 준비**하는 편이 안전합니다.{추론}",
+   "refs": [
+    2,
+    27
+   ],
+   "study": [
+    "rbx-early-career"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — $196,750~$243,290, 주식 보상·복지는 따로 붙는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 실렸습니다.[23] 이 공고의 범위는 **연 $196,750~$243,290** 입니다.[1]",
+   "actually": {
+    "items": [
+     "**같은 회사 학사·석사 신입 SWE** — $153,000 한 값.[24] 박사·'Senior' 직급이라 더 높다.{추론}",
+     "**주식 보상** — 정규직은 주식 보상 대상. 금액은 공고에 없다.[1] 회사는 주식이 분기마다 들어온다고 설명한다.[21]",
+     "**출근** — 화·수·목 사무실, 월·금은 선택.[1]",
+     "**비자** — 일부 미국 비자 종류는 고용하지 못하거나 H-1B 후원을 못 할 수 있다고 적었다.[1]"
+    ]
+   },
+   "how_far": "실제 기본급은 '범위 밖일 수 있다'고만 적었습니다.[1] 한국에서 지원한다면 비자 줄을 먼저 확인합니다.{추론}",
+   "refs": [
+    1,
+    21,
+    23,
+    24
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "박사 논문 주제가 3D·그래픽스, 음성·언어, 추천, 안전 중 하나와 맞는 사람[1][3]",
+   "논문 코드에서 멈추지 않고 서빙·지연·비용까지 직접 재 보고 싶은 사람[1][16]",
+   "모델을 작게·빠르게 만드는 일(증류·양자화·추론 가속)을 좋아하는 사람[10][13][16]",
+   "회사에서도 학회 논문을 계속 쓰고 싶은 사람[1][4]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 채용하지 못할 수 있다[1]",
+   "공고에 팀이 적혀 있지 않아 어떤 문제를 맡을지 지원할 때는 모른다[1]",
+   "연구 실적에 더해 대규모 시스템 최적화 경험까지 요구한다[1]",
+   "강화학습은 분야로 적혔지만 회사의 공개 사례는 찾지 못했다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "당신의 박사 논문 방법을 로블록스의 문제 하나에 적용한다면 무엇이고, 무엇으로 성공을 재겠어요?",
+   "a": "'연구 분야와 맞는 논문' 요건과 '사용자·제품에서 거꾸로' 줄을 같이 본다.[1][3]"
+  },
+  {
+   "q": "큰 모델은 정확하지만 지연이 300ms 입니다. 목표가 100ms·초당 5,000건이면 무엇부터 하겠어요?",
+   "a": "회사 번역 모델이 실제로 겪은 조건 — 증류·배치·하드웨어 계산.[13][17]"
+  },
+  {
+   "q": "오프라인 NDCG 는 올랐는데 A/B 실험에서 참여가 안 올랐습니다. 무엇을 의심하겠어요?",
+   "a": "추천 목표(짧은 대리 지표 vs 장기 지표)와 학습·서빙 불일치.[14][15][19]"
+  },
+  {
+   "q": "음성 유해성 모델을 CPU 에서 돌려야 합니다. 큰 음성 인식 모델을 어떻게 활용하겠어요?",
+   "a": "스승–제자 증류와 15초 창 처리.[10]"
+  },
+  {
+   "q": "3D 학습 데이터는 글·그림보다 훨씬 적습니다. 3D 생성 모델을 어떻게 학습시키겠어요?",
+   "a": "Cube 보고서가 밝힌 데이터 부족과 모양 토큰화.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · [2027] Senior Machine Learning Engineer - PhD Early Career",
+   "url": "https://careers.roblox.com/jobs/8242623",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문, 크롤 2026-11-27 처음 봄·원본 확인 모집중) — 연구 분야(비전·그래픽스·멀티모달·NLP·추천), 아이디어→배포→학회 논문, 업무 5줄·요건 4줄, Speak_ 안내, 샌머테이오 기본급 $196,750~$243,290, 화·수·목 출근, 일부 비자 불가"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Careers · Early Career",
+   "url": "https://careers.roblox.com/early-career",
+   "kind": "company",
+   "note": "평가가 첫 면접 — 문제 해결(게임)·의사결정·코딩 + 알고리즘 추론, 연습 게임, Speak_(신입 합격자 절반 넘게 사용)(같은 회사 신입 SWE 풀이에서 가져옴, 2026-12 확인)"
+  },
+  {
+   "n": 3,
+   "title": "Roblox · Publications",
+   "url": "https://about.roblox.com/publications",
+   "kind": "company",
+   "note": "회사 논문 목록 98편(2026-12 확인) — 첫 쪽: CubePart(SIGGRAPH 2026), RoMo Hands(NeurIPS 2026), 동시 음성 번역(Interspeech 2026), 사이트 전체 효과 추정·인과 매개(CODE@MIT 2026), Grimlock(ASPLOS 2026 워크숍), AI 코드 리뷰·에이전트 코딩 사후 학습"
+  },
+  {
+   "n": 4,
+   "title": "Spotlight: Roblox Research",
+   "url": "https://about.roblox.com/newsroom/2022/08/spotlight-roblox-research",
+   "kind": "company",
+   "date": "2022-08-10",
+   "note": "박사 100명 이상이 기초 연구 팀과 응용 팀(데이터 과학·사용자 연구·엔지니어링 R&D)에, 학회 발표·오픈소스·대학 협력·제품으로 옮기기, 연구자별 분야(애니메이션·기하 처리·3D ML·음성·인과 추론)"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Engineering · AI + ML",
+   "url": "https://about.roblox.com/engineering/ai-ml",
+   "kind": "company",
+   "note": "생성형 AI(Cube 3D)와 안전 AI(음성 유해성 탐지·LLM 가드레일·대규모 검열) 두 갈래, Foundation AI 공고 10개(2026-12 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Introducing Roblox Cube: Our Core Generative AI System for 3D and 4D",
+   "url": "https://about.roblox.com/newsroom/2025/03/introducing-roblox-cube",
+   "kind": "company",
+   "date": "2025-03-17",
+   "note": "회사 자체 3D 생성 모델, Mesh Generation API(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "Cube: A Roblox View of 3D Intelligence (arXiv 2503.15475)",
+   "url": "https://arxiv.org/abs/2503.15475",
+   "kind": "company",
+   "date": "2025-03-19 (v3 2025-07-18)",
+   "note": "Foundation AI 팀 — 3D 모양의 이산 토큰화, 메시 → 잠재 표현 → 점유 필드 인코더–디코더, 3D 학습 데이터가 글·그림·영상보다 훨씬 적다"
+  },
+  {
+   "n": 8,
+   "title": "GitHub · Roblox/cube",
+   "url": "https://github.com/Roblox/cube",
+   "kind": "company",
+   "note": "모양 토크나이저와 글→모양 생성 모델 코드·가중치 공개"
+  },
+  {
+   "n": 9,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "큰 모델의 단일 입구 ML 게이트웨이, vLLM 기반 LLM 플랫폼, 자체 데이터센터 + 클라우드(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "Deploying ML for Voice Safety",
+   "url": "https://about.roblox.com/newsroom/2024/06/deploying-ml-for-voice-safety",
+   "kind": "company",
+   "date": "2024-07-08",
+   "note": "하루 수백만 분 음성, Whisper 스승 → 4,800만 파라미터 학생 모델, 15초 창, 입력 1초당 50ms, 자체 CPU 에서 초당 2,000건+(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "How Roblox Uses AI to Moderate Content on a Massive Scale",
+   "url": "https://about.roblox.com/newsroom/2025/07/roblox-ai-moderation-massive-scale",
+   "kind": "company",
+   "date": "2025-07-09",
+   "note": "안전 엔지니어링 부사장 — 하루 채팅 61억·음성 110만 시간, 글 필터 초당 75만+, PII 필터 초당 37만, AI/사람 나눔(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "Open-Sourcing Roblox Sentinel: Our Approach to Preemptive Risk Detection",
+   "url": "https://about.roblox.com/newsroom/2025/08/open-sourcing-roblox-sentinel-preemptive-risk-detection",
+   "kind": "company",
+   "date": "2025-08-07",
+   "note": "1분 스냅숏·대조 학습 임베딩·두 색인(위반 예 13,000개)·분석가 검토 되먹임(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 13,
+   "title": "Breaking Down Language Barriers with a Multilingual Translation Model",
+   "url": "https://about.roblox.com/newsroom/2024/02/breaking-down-language-barriers-with-a-multilingual-translation-model",
+   "kind": "company",
+   "date": "2024-02",
+   "note": "16개 언어 아무 짝이나 한 트랜스포머 모델, 약 100ms, 초당 5,000+ 채팅, 큰 스승 모델 → 6억 5천만 파라미터 아래로 증류, 정답 번역 없이 품질을 재는 자체 평가 모델"
+  },
+  {
+   "n": 14,
+   "title": "Wang 외 · Solving the Content Gap in Roblox Game Recommendations: LLM-Based Profile Generation and Reranking (arXiv 2502.06802)",
+   "url": "https://arxiv.org/abs/2502.06802",
+   "kind": "company",
+   "date": "2025-02",
+   "note": "로블록스 연구진 — 게임 안 글자로 LLM 게임 프로필, 상위 30개 재순위, NDCG@10 +4.90%(실험용 데이터)(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 15,
+   "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 — 추천 목표를 7일 대리 지표에서 28일 관점으로(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 16,
+   "title": "Accelerating AI Inference for 3D Creation on Roblox",
+   "url": "https://about.roblox.com/newsroom/2025/06/accelerating-ai-inference-roblox-3d-creation",
+   "kind": "company",
+   "date": "2025-06-02",
+   "note": "Cube 3D 추론 — CUDA Graphs·KV 캐시로 7.8배, H100(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 17,
+   "title": "Hinton, Vinyals, Dean · Distilling the Knowledge in a Neural Network (arXiv 1503.02531)",
+   "url": "https://arxiv.org/abs/1503.02531",
+   "kind": "reference",
+   "date": "2015",
+   "note": "온도로 부드럽게 만든 스승 확률을 제자가 따라 배우는 증류 — 로블록스 자료 아님(보통 이런 것)"
+  },
+  {
+   "n": 18,
+   "title": "Sculley et al. · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "kind": "reference",
+   "date": "2015",
+   "note": "ML 코드는 시스템의 작은 조각 — 둘레의 설정·데이터·서빙이 대부분. 로블록스 자료 아님"
+  },
+  {
+   "n": 19,
+   "title": "Google · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "목표 고르기, 학습·서빙 불일치, 서빙 때 쓴 피처 기록 — 로블록스 자료 아님"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "회사 복지 안내 — 미국 근무자 기준(2026-12 확인, 같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 21,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 본사 식사, 분기 주식"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 23,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 24,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 학사·석사 신입 — 기본급 $153,000 한 값, 쓰는 언어 목록(C#·Lua·Java·Go·Node.js·Ruby·Python·C++·Swift)(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Early Career - Safety",
+   "url": "https://careers.roblox.com/jobs/8384186",
+   "kind": "posting",
+   "note": "같은 회사 박사 신입 데이터 과학자 — 기본급 $185,860~$221,380(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Intern",
+   "url": "https://careers.roblox.com/jobs/8242619",
+   "kind": "posting",
+   "note": "같은 회사 박사 인턴 — 시급 $66(같은 회사 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "Fair Play: Roblox's Game-Based Talent Assessment",
+   "url": "https://about.roblox.com/newsroom/2025/07/fair-play-robloxs-game-based-talent-assessment",
+   "kind": "company",
+   "date": "2025-07-29",
+   "note": "서류 검토 대신 평가, 통과자는 모두 면접, 공장 흐름·로봇 만들기 과제(같은 회사 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "공고에 팀 이름이 없어 '이 팀의 일'을 특정할 수 없습니다. 공고가 든 연구 분야에 맞춰 회사의 연구 소개(2022)·논문 목록·AI 페이지와 Cube·번역·음성 안전·검열·Sentinel·추천 글로 들어갈 환경을 보였습니다. 증류·ML 시스템 부채·ML 규칙은 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 강화학습 쪽 회사 사례는 찾지 못했습니다. 공고 페이지는 이번에 열리지 않아(시간 초과) 크롤 본문(2026-11-27 처음 봄, 원본 확인 모집중)으로 썼습니다.",
+ "resources": [
+  {
+   "id": "rbx-pubs",
+   "title": "Roblox · Publications (회사 논문 목록)",
+   "by": "Roblox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/publications",
+   "why": "'연구 분야와 맞는 논문' 요건을 확인하는 첫 자리 — 내 주제와 가까운 회사 논문 두세 편을 골라 읽는다."
+  },
+  {
+   "id": "rbx-research",
+   "title": "Spotlight: Roblox Research",
+   "by": "Roblox Newsroom · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2022/08/spotlight-roblox-research",
+   "why": "연구 조직이 어떻게 나뉘고, 연구가 제품으로 어떻게 넘어가는지 — 협업 줄의 바탕."
+  },
+  {
+   "id": "cube-paper",
+   "title": "Cube: A Roblox View of 3D Intelligence",
+   "by": "Roblox Foundation AI · arXiv 2503.15475 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2503.15475",
+   "why": "회사 생성형 AI 의 중심 모델 — 데이터가 적은 분야에서 기초 모델을 만드는 방법과 회사가 연구 보고서를 쓰는 방식."
+  },
+  {
+   "id": "rbx-cube-code",
+   "title": "Roblox/cube (GitHub)",
+   "by": "Roblox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/Roblox/cube",
+   "why": "공개 코드·가중치로 글→3D 모양을 직접 돌려 보며 '배포된 연구'의 코드 구조를 본다."
+  },
+  {
+   "id": "rbx-cube-infer",
+   "title": "Accelerating AI Inference for 3D Creation on Roblox",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://about.roblox.com/newsroom/2025/06/accelerating-ai-inference-roblox-3d-creation",
+   "why": "'큰 시스템을 최적화' 요건의 회사 사례 — 같은 GPU 로 7.8배."
+  },
+  {
+   "id": "rbx-hybrid",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "why": "내 모델이 올라갈 공통 서빙(ML 게이트웨이·vLLM)을 미리 안다."
+  },
+  {
+   "id": "rbx-voice",
+   "title": "Deploying ML for Voice Safety",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2024/06/deploying-ml-for-voice-safety",
+   "why": "연구 모델을 CPU 서빙 크기로 줄인 전 과정(스승–제자·창 크기·처리량)."
+  },
+  {
+   "id": "rbx-translate",
+   "title": "Breaking Down Language Barriers with a Multilingual Translation Model",
+   "by": "Roblox Newsroom · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2024/02/breaking-down-language-barriers-with-a-multilingual-translation-model",
+   "why": "NLP 분야 지원자에게 — 지연 0.1초 조건에서 모델 구조·증류·품질 평가를 고른 실제 사례."
+  },
+  {
+   "id": "rbx-llm-rec",
+   "title": "Solving the Content Gap in Roblox Game Recommendations",
+   "by": "Roblox · arXiv 2502.06802 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2502.06802",
+   "why": "추천 분야 지원자에게 — '콘텐츠 생태계 성장' 목표를 모델로 푼 회사 논문."
+  },
+  {
+   "id": "rbx-early-career",
+   "title": "Roblox Careers · Early Career (평가·Speak_ 안내)",
+   "by": "Roblox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://careers.roblox.com/early-career",
+   "why": "신입 평가(게임·코딩)가 어떻게 진행되는지 — 논문 실적과 별개로 준비할 관문."
+  },
+  {
+   "id": "hinton-kd",
+   "title": "Distilling the Knowledge in a Neural Network",
+   "by": "Hinton · Vinyals · Dean · 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1503.02531",
+   "why": "회사 번역·음성 모델이 쓴 '큰 모델 → 작은 모델' 방법의 원전. 짧다."
+  },
+  {
+   "id": "hidden-debt",
+   "title": "Hidden Technical Debt in Machine Learning Systems",
+   "by": "Sculley 외 · NeurIPS 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+   "why": "연구 코드를 '제품 시스템'으로 옮길 때 무엇이 빚이 되는지 — 협업·배포 줄의 바탕."
+  },
+  {
+   "id": "rules-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "제품 목표에서 거꾸로 모델을 설계할 때의 규칙 — 목표 고르기·학습/서빙 불일치."
+  },
+  {
+   "id": "dmls-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+   "why": "데이터·피처·배포·감시·지속 학습까지 — 박사 연구 경험에 비어 있기 쉬운 '제품 ML' 칸을 한 권으로."
+  },
+  {
+   "id": "d2l",
+   "title": "Dive into Deep Learning",
+   "by": "Zhang · Lipton · Li · Smola",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://d2l.ai/",
+   "why": "내 분야 밖(비전↔NLP↔추천)의 기본 구조를 코드와 함께 빠르게 채운다 — 면접의 넓은 질문 대비."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 연구와 내 논문 잇기",
+   "time": "1~2주",
+   "goal": "내 박사 주제와 가장 가까운 회사 연구 갈래를 고르고, 이어지는 지점을 한 문단으로 말한다.",
+   "resources": [
+    "rbx-pubs",
+    "rbx-research"
+   ],
+   "task": "회사 논문 목록에서 가까운 논문 세 편을 골라 각각 '문제·데이터·지표·내 방법이면 무엇이 달라지나'를 표로 정리한다."
+  },
+  {
+   "title": "회사 사례 하나를 직접 돌려 보기",
+   "time": "2~3주",
+   "goal": "회사가 공개한 모델 하나를 내 손으로 돌리고 속도·메모리를 잰다.",
+   "resources": [
+    "cube-paper",
+    "rbx-cube-code",
+    "rbx-cube-infer"
+   ],
+   "task": "Roblox/cube 를 받아 글 몇 개로 모양을 만들고, 배치 크기를 바꿔 가며 한 건 지연과 GPU 메모리를 표로 남긴다."
+  },
+  {
+   "title": "작게·빠르게 만들기",
+   "time": "2~3주",
+   "goal": "큰 모델을 작은 모델로 증류하고, 품질과 지연의 맞바꿈을 숫자로 보인다.",
+   "resources": [
+    "hinton-kd",
+    "rbx-voice",
+    "rbx-translate"
+   ],
+   "task": "공개 데이터(가상 채팅 문장 분류)로 큰 모델을 스승 삼아 작은 모델을 증류하고, 온도 T 를 바꿔 정확도·CPU 지연·처리량을 비교한다."
+  },
+  {
+   "title": "제품 ML 의 빈칸 채우기",
+   "time": "3~4주",
+   "goal": "목표 지표 고르기, 학습/서빙 불일치, 감시를 설명하고 작은 시스템으로 보인다.",
+   "resources": [
+    "dmls-ko",
+    "hidden-debt",
+    "rules-ml",
+    "rbx-hybrid"
+   ],
+   "task": "가상 게임 추천 데이터로 후보 → 순위 모델을 만들어 API 로 띄우고, 오프라인 NDCG 와 가상 A/B 로그의 '참여 시간'이 어긋나는 경우를 만들어 원인을 적는다."
+  },
+  {
+   "title": "신입 평가 대비",
+   "time": "2~4주",
+   "goal": "연습 평가를 끝내고, 코딩 문제를 시간 복잡도를 말하며 푼다.",
+   "resources": [
+    "rbx-early-career",
+    "d2l"
+   ],
+   "task": "연습 게임을 해 보고 전략을 세 줄로 적는다. 자료구조·알고리즘 문제를 주제별로 풀고, 내 분야 밖 모델 하나(비전이면 트랜스포머 언어 모델)를 d2l 로 구현해 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 본사 **기본급 $196,750~$243,290** 이 적혀 있다 — 같은 회사 학사·석사 신입($153,000)보다 높고, 정규직이라 주식 보상이 따로 붙는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급",
+    "value": "연 $196,750 ~ $243,290",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준, 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 학사·석사 신입 SWE",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 '[2027] Early Career' 계열, 범위가 아닌 한 값 [24]"
+   },
+   {
+    "label": "같은 회사 박사 신입 데이터 과학자(Safety)",
+    "value": "연 $185,860 ~ $221,380",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 '[2027] PhD Early Career' 계열 [25]"
+   },
+   {
+    "label": "같은 회사 박사 인턴(데이터 과학)",
+    "value": "시간당 $66",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "인턴은 시급 [26]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) [23]. 줄은 모두 주식 보상을 뺀 기본급이다 — 정규직은 주식 보상 대상이고 회사는 주식이 분기마다 들어온다고 설명한다 [1][21]. 한국 연봉과는 나라·세금·물가가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, 건강·영양 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)와 보상·복지 부사장 글이다 [20][21]. 이 공고는 정규직 모두가 '이 페이지에 적힌 복지' 대상이라고 적었다 [1]."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [20]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [22]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

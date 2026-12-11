@@ -1,0 +1,408 @@
+{
+  "id": "mongodb-cluster-to-cluster-sync-senior-swe",
+  "company": "MongoDB",
+  "role": "Senior Software Engineer — Cluster to Cluster Synchronization · 이관 도구 (더블린)",
+  "team": "Cluster to Cluster Synchronization 팀 — mongosync(클러스터 동기화)와 MongoDB Database Tools(mongodump 등 명령줄 도구)를 맡는다",
+  "jobs": ["ats-greenhouse:mongodb:8349239"],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "**두 MongoDB 클러스터를 똑같이 맞춰 주는 도구 mongosync** 와 mongodump·mongoimport 같은 **명령줄 도구 묶음**을 만드는 시니어 자리입니다. 회사 안에서 우선순위가 가장 높은 도구로, 고객을 자체 서버에서 클라우드 Atlas 로 옮기는 데 쓰입니다.[1] Atlas 의 '실시간 이관(Live Migration)'도 속에서 mongosync 를 씁니다.[8]",
+    "env": "더블린 거주자를 찾는 **하이브리드** 근무입니다.[1] 두 도구 모두 **Go** 로 짜여 있고(명령줄 도구는 공개 저장소)[10], 공고는 컴파일 언어 하나 + Go 에 관심을 요구합니다.[1]",
+    "oneline": "핵심은 **'복사하는 동안 계속 바뀌는 데이터를 하나도 빠뜨리지 않고 옮기는 것'** — 복제·트랜잭션·장애 견디기 같은 분산 시스템 경험과 데이터베이스를 만들어 본 경험이 문턱입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build mongosync, a database migration and syncing tool. This tool is heavily used by MongoDB Atlas (our Database-as-a-Service), as well as by on-prem customers",
+      "short": "mongosync — 원본 클러스터를 복사하고, 그동안 생긴 변경까지 따라 적용하는 도구를 만든다.",
+      "why": "팀 소개가 mongosync 를 '회사의 최우선 과제'라고 적고, 자체 서버(on-prem)의 고객을 Atlas 로 데려오는 통로라고 밝힙니다.[1] Atlas 의 실시간 이관 문서도 '이 과정은 mongosync 를 쓴다'고 적습니다.[8] 즉 클라우드 매출로 들어오는 문이 이 도구입니다 {추론}.",
+      "actually": {
+        "items": [
+          "상태 기계(state machine) — 대기(IDLE) → 실행(RUNNING) → 일시 정지(PAUSED) → 마무리(COMMITTING) → 완료(COMMITTED), 거꾸로 돌리기(REVERSING)까지 HTTP 요청(`/start`·`/pause`·`/commit`·`/reverse`)으로 움직인다.[2]",
+          "실행 단계는 둘이다. ① **컬렉션 복사** — 원본 컬렉션을 조각(partition)으로 나눠 병렬로 옮긴다. ② **변경 적용(CEA)** — 원본에 change stream(변경 알림 흐름)을 열고 복사하는 동안 쌓인 변경부터 차례로 적용한다.[2][13]",
+          "마무리 때는 원본 쓰기를 막고, 마지막 원본 시각까지 변경을 다 적용한 뒤 잠시 바꿔 둔 설정을 되돌린다.[2]",
+          "동기화 중에는 일부러 바꿔 두는 것이 있다 — 고유 색인은 고유 아님으로, TTL(만료) 시간은 최대값으로. 쓰기 순서를 바꾸고 합치기 때문에 중간에 고유 조건이 잠깐 깨질 수 있어서다.[3]",
+          "샤딩 클러스터는 mongos 하나에 붙거나, 샤드마다 mongosync 하나씩 띄운다(샤드 수와 같아야 한다).[5]",
+          "할 수 없는 것도 길다 — 사용자·역할은 안 옮기고, 시계열 컬렉션·동기화 중 버전 변경은 지원하지 않는다. 이런 제한을 줄이는 것이 기능 개발이다 {추론}[6].",
+          "최근 판(1.23)은 MongoDB 9.0 의 스캔 크기 제한에 걸리지 않게 쿼리 힌트를 넣었고, 1.22 는 대상 디스크 공간을 미리 잰다(1.25배 여유).[3][7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "복사 중에 바뀐 문서를 변경 이벤트로 따라잡기 (가상 3건)",
+          "body": "한 건씩 복사하는 동안 아직 안 옮긴 문서가 고쳐지고, 이미 옮긴 문서가 지워진다. 복사만 끝낸 시점엔 원본과 다르고, 쌓인 이벤트를 적용하면 같아진다. 이벤트를 두 번 적용해도 결과가 같게(멱등) 짜야 재시작에 안전하다. 출력: `복사 직후 같은가: False` / `이벤트 적용 뒤 같은가: True {2: {'n': 'b'}, 3: {'n': 'C'}}`.",
+          "lang": "python",
+          "code": "src = {1: {\"n\": \"a\"}, 2: {\"n\": \"b\"}, 3: {\"n\": \"c\"}}\ndst, events = {}, []\n\ndef write(op, _id, doc=None):\n    if op == \"delete\": src.pop(_id, None)\n    else: src[_id] = doc\n    events.append((op, _id, doc))\n\nfor i, _id in enumerate(sorted(src)):\n    if _id in src: dst[_id] = dict(src[_id])\n    if i == 0: write(\"update\", 3, {\"n\": \"C\"})\n    if i == 1: write(\"delete\", 1)\nprint(\"복사 직후 같은가:\", dst == src)\nfor _ in range(2):\n    for op, _id, doc in events:\n        if op == \"delete\": dst.pop(_id, None)\n        else: dst[_id] = doc\nprint(\"이벤트 적용 뒤 같은가:\", dst == src, dst)"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "mongosync 한 번의 이관 {추론: 공식 문서의 상태를 순서대로 놓은 것}[2][4]",
+          "steps": [
+            "연결 · 원본·대상 클러스터에 붙는다(IDLE)",
+            "시작 · /start, 대상 쓰기 막기",
+            "컬렉션 복사 · 조각으로 나눠 병렬 복사",
+            "변경 적용 · change stream 이벤트를 따라 적용, 지연(lag) 줄이기",
+            "검증 · 내장 검증기가 문서를 대조",
+            "마무리 · /commit, 원본 쓰기 막고 마지막 변경까지 적용",
+            "완료 · 앱을 대상 클러스터로 돌린다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "이관을 '시작하고 지켜보는' 사람은 고객·지원팀이고, 개발자는 **상태 기계·복사·변경 적용·검증 코드 자체**를 맡습니다 {추론}. 최소선은 문서의 상태·단계·제한 목록을 읽고 '왜 고유 색인을 잠시 풀어야 하나'를 설명하는 것입니다.[2][3]",
+      "refs": [1, 2, 3, 5, 6, 7, 8, 13],
+      "study": ["mongosync-docs", "change-streams-docs", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop the MongoDB Database Tools, a set of CLI utilities for working with a MongoDB deployment. It includes tools for importing, exporting, and diagnostics",
+      "short": "mongodump·mongorestore·mongoimport·mongostat 같은 명령줄 도구 묶음을 고치고 키운다.",
+      "why": "같은 팀이 이관 도구 전체를 가지므로, 작은 데이터 옮기기(덤프·복원·가져오기)도 이 팀 몫입니다.[1] 도구들은 공개 저장소 하나에 Go 로 모여 있고 버그는 Jira TOOLS 프로젝트로 받습니다.[10]",
+      "actually": {
+        "items": [
+          "도구 목록 — bsondump(BSON 파일 읽기), mongoimport/mongoexport(JSON·CSV 가져오기·내보내기), mongodump/mongorestore(백업·복원), mongostat/mongotop(실시간 상태·컬렉션별 시간), mongofiles(GridFS 파일).[10][12]",
+          "빌드는 저장소의 자체 스크립트(`./make build`)로 하고 의존성은 저장소 안에 담아(vendored) 둔다.[10]",
+          "서버 새 버전이 나오면 새 자료형·명령을 도구가 이해하게 맞추는 일이 따라온다 {추론}.",
+          "덤프·복원은 '그 순간의 사진'이고, 계속 바뀌는 데이터를 끊김 없이 옮기는 것은 mongosync 쪽이다 — 같은 팀이 두 방법을 다 가진다 {추론}[2][12]."
+        ]
+      },
+      "how_far": "고객 질문이 자주 오는 도구라 **명령줄 옵션의 의미·오류 메시지·대용량에서의 속도**까지 책임집니다 {추론}. 시작은 저장소를 빌드해 mongodump → mongorestore 한 바퀴를 돌려 보고, 열린 이슈 하나를 재현해 보는 것입니다.[10]",
+      "refs": [1, 2, 10, 12],
+      "study": ["mongo-tools-repo", "db-tools-docs", "learning-go"]
+    },
+    {
+      "section": "task",
+      "quote": "Work closely with product, support, and engineers across the organization to collectively build features that our customers love",
+      "short": "PM·기술 지원·서버 팀과 같이 기능을 정한다 — 이관 문제는 고객 현장에서 먼저 터져서.",
+      "why": "mongosync 는 고객 클러스터 두 개 사이에서 돌기 때문에 실패 신고가 지원팀을 거쳐 옵니다 {추론}. Atlas 실시간 이관이 이 도구를 쓰므로 Atlas 팀과도 맞물립니다.[8] 서버의 change stream·샤딩 동작이 바뀌면 도구도 바뀌어야 합니다(예: 9.0 스캔 제한 대응).[3][7]",
+      "actually": {
+        "items": [
+          "지원팀이 가져온 고객 로그로 '왜 지연(lag)이 안 줄어드나'를 같이 찾는다 {추론}.",
+          "PM 과 '다음에 풀 제한'을 고른다 — 예: 1.8 의 베타로 대상에 데이터가 이미 있을 때·여러 원본을 하나로 합칠 때를 다뤘다.[9]",
+          "서버 팀과 새 버전의 DDL(컬렉션 만들기·이름 바꾸기 같은 구조 변경) 이벤트를 어떻게 받을지 맞춘다 {추론}[6].",
+          "Atlas 이관 화면 쪽과 검증·마무리 타이밍을 맞춘다 {추론}[8]."
+        ]
+      },
+      "how_far": "무엇을 만들지는 PM 이 정하지만, **시니어는 '그 기능이 데이터를 잃을 위험이 있나'를 판단해 설계 단계에서 말해야** 합니다 {추론}. 리더십 원칙의 고객 집착·분명한 소통과 같은 방향입니다.[23]",
+      "refs": [3, 6, 7, 8, 9, 23],
+      "study": ["mongosync-docs", "live-migrate-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor and contribute to the growth of team members",
+      "short": "후배 엔지니어의 설계·코드를 봐 주고 키운다 — 시니어 자리의 몫이라서.",
+      "why": "공고는 자격 줄에서도 '주니어 엔지니어를 멘토링하려는 마음'을 다시 요구하고, 12개월 목표에 '새 엔지니어 멘토링'을 넣었습니다.[1]",
+      "actually": {
+        "items": [
+          "코드 리뷰 — 정확성(데이터를 잃지 않나)부터, 다음이 읽기 쉬움 {추론}[24].",
+          "새로 온 사람이 상태 기계·재시작 흐름을 이해하도록 설계 글을 남긴다 {추론}.",
+          "작은 기능 하나를 맡기고 설계 리뷰를 같이 한다 — 6개월 목표의 '작은 기능 이끌기'를 다음 사람에게 넘기는 일 {추론}[1]."
+        ]
+      },
+      "how_far": "관리자 자리가 아닙니다. 리뷰·짝 작업·설계 글로 **다른 사람이 혼자 고칠 수 있게 만드는 것**까지입니다 {추론}[24].",
+      "refs": [1, 24],
+      "study": ["eng-practices"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Candidate Profile",
+      "short": "여기부터 지원 자격 — 6줄 모두 '경험'과 '태도'를 묻는다.",
+      "why": "자격 줄이 경력 연수·데이터베이스·분산 시스템·언어·소통·배움 순으로 이어집니다.[1] 우대사항 칸은 따로 없습니다.[1]",
+      "actually": {
+        "items": [
+          "기술 요건 셋(데이터베이스·분산 시스템·컴파일 언어)과 사람 요건 둘(소통·배움)로 나뉜다.[1]",
+          "학위 요건은 적혀 있지 않다.[1]"
+        ]
+      },
+      "how_far": "아래 줄마다 '증명할 이야기' 하나씩을 준비하면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years of hands-on experience designing, building, testing, and maintaining industrial-strength software",
+      "short": "운영 중인 소프트웨어를 설계부터 유지보수까지 5년 넘게 해 본 경험.",
+      "why": "고객 데이터를 옮기는 도구라 실수가 곧 데이터 손실입니다 — 그래서 '만들기'만이 아니라 시험·유지보수까지 적었습니다.[1] 회사가 분산 프로토콜을 TLA+ 명세와 대조해 시험하려 한 글이 있을 만큼 정확성 시험을 무겁게 봅니다.[25]",
+      "actually": {
+        "items": [
+          "'industrial-strength' 는 실제 사용자·장애·버전 호환이 있는 제품을 뜻한다 {추론}.",
+          "유지보수 — 여러 판(1.20~1.23)을 동시에 지원하고 판마다 동작 차이를 문서로 관리한다.[7]",
+          "시험 — 재시작·중단·네트워크 끊김 같은 경우를 일부러 만드는 시험이 필요하다 {추론}[3]."
+        ]
+      },
+      "how_far": "연수보다 **'내가 설계하고 시험하고 운영해서 고친' 시스템 하나를 끝까지 이야기할 수 있는지**가 중요합니다 {추론}.",
+      "level": {
+        "basic": "기능을 만들고 단위 시험을 붙인다",
+        "work": "설계 문서를 쓰고, 운영 장애를 원인까지 고친다",
+        "team": "여러 판을 동시에 지원하며 데이터 정확성을 시험으로 보증한다"
+      },
+      "refs": [1, 3, 7, 25],
+      "study": ["tla-blog", "eng-practices"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with building databases or core components for data processing systems",
+      "short": "데이터베이스나 데이터 처리 시스템의 핵심 부품을 만들어 본 경험 — 도구가 DB 속을 건드려서.",
+      "why": "mongosync 는 색인·컬렉션 설정·샤드 키·트랜잭션 같은 데이터베이스 내부 개념을 그대로 옮겨야 합니다.[3][6] 그래서 '쓰는 사람'이 아니라 '만드는 사람'의 경험을 묻습니다 {추론}.",
+      "actually": {
+        "items": [
+          "색인을 언제 만드나 — 복사 뒤에 만들면(`afterDataCopy`) 빠르지만 이름 바꾸기 이벤트 처리가 실패할 수 있다.[6]",
+          "샤딩 컬렉션은 미리 90조각으로 나눠 두고, 동기화 동안 밸런서(자동 조각 이동)를 끈다.[3]",
+          "검증 — 내장 검증기는 원본 문서 100만 건당 메모리를 따로 잡는다. 검증 자체가 대용량 데이터 처리다.[3]",
+          "migration-verifier 는 데이터를 400MB 조각으로 나눠 바이트 비교 → 다르면 필드 단위 비교를 한다.[11]"
+        ]
+      },
+      "how_far": "MongoDB 서버를 만들어 봤을 필요는 없습니다. **저장 엔진·질의 처리·스트림 처리(예: Kafka 소비자, ETL 엔진) 중 하나의 '속'을 만든 경험**이면 이 줄에 맞습니다 {추론}.",
+      "refs": [3, 6, 11],
+      "study": ["database-internals", "migration-verifier-repo"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with distributed systems such as data replication, distributed transactions, scalability, and fault tolerance",
+      "short": "복제·분산 트랜잭션·확장·장애 견디기 — 두 클러스터 사이를 맞추는 일 자체가 분산 문제라서.",
+      "why": "원본은 복제 세트이고 변경은 oplog(복제용 작업 기록) 범위 안에서만 다시 읽을 수 있습니다.[2][14] 동기화 중엔 트랜잭션이 대상에서 원자적이지 않을 수 있다고 문서가 밝히므로, 마무리 시점에 맞춰야 합니다.[3][15]",
+      "actually": {
+        "items": [
+          "복제 — 원본 oplog 가 복사 시간을 버티지 못하면 이관을 처음부터 다시 해야 한다.[3]",
+          "분산 트랜잭션 — 원본의 다중 문서 트랜잭션을 대상에 어떻게 나눠 적용해도 마무리 땐 같아야 한다.[3][15]",
+          "확장 — 샤드마다 mongosync 한 개씩, 같은 요청을 모두에게 보내고 각자 마무리한다.[5]",
+          "장애 견디기 — 상태를 대상 클러스터에 남겨 두고 같은 옵션으로 다시 켜면 이어서 간다.[3]",
+          "멱등성 — 같은 이벤트를 두 번 적용해도 결과가 같아야 재시작이 안전하다 {추론}(첫 줄 예시)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "oplog 가 복사 시간을 버티나 (가상 숫자)",
+          "body": "데이터 2,000GB 를 시간당 150GB 로 복사하면 13.3시간. 그동안 시간당 4GB 씩 바뀌면 53GB 를 oplog 가 들고 있어야 한다. oplog 50GB 면 모자라서 처음부터 다시. 출력: `복사 13.3시간 · 그 사이 변경 53GB · oplog 50GB → 부족: 처음부터 다시` / `여유 20% 를 두면 oplog 64GB 이상`. 실제 산정법은 mongosync 문서의 oplog 크기 안내를 따른다.[2]",
+          "lang": "python",
+          "code": "data_gb, copy_gb_per_h, write_gb_per_h, oplog_gb = 2000, 150, 4, 50\ncopy_h = data_gb / copy_gb_per_h\nneed = copy_h * write_gb_per_h\nok = \"충분\" if oplog_gb >= need else \"부족: 처음부터 다시\"\nprint(f\"복사 {copy_h:.1f}시간 · 그 사이 변경 {need:.0f}GB · oplog {oplog_gb}GB → {ok}\")\nprint(f\"여유 20% 를 두면 oplog {need * 1.2:.0f}GB 이상\")"
+        }
+      ],
+      "how_far": "네 낱말 모두 '해 봤다'일 필요는 없지만, **복제 지연·재시도·멱등성·부분 실패 중 둘 이상을 실제 장애로 겪고 고친 이야기**가 있어야 시니어 면접을 버팁니다 {추론}. 기초는 DDIA 의 복제·트랜잭션 장, 손 실습은 MIT 6.5840 의 Raft 과제입니다.[26]",
+      "level": {
+        "basic": "복제 세트·oplog·change stream 이 무엇인지 설명한다",
+        "work": "재시작해도 안전한(멱등) 소비자를 짜고, 지연을 잰다",
+        "team": "원본·대상 두 클러스터의 일관성을 마무리 시점에 보증하고 검증한다"
+      },
+      "refs": [2, 3, 5, 14, 15, 26],
+      "study": ["ddia-ko", "mit-6-5840", "change-streams-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience in at least one compiled language, and interest in working with Go",
+      "short": "컴파일 언어 하나 + Go 를 배울 마음 — 팀 도구가 Go 로 되어 있어서.",
+      "why": "Database Tools 저장소는 Go 이고[10], 같은 팀이 맡는 검증 도구 migration-verifier 도 Go 모듈(go.mod)입니다.[11] Go 경험 자체는 요건이 아니라 '관심'으로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "고루틴·채널로 여러 조각을 동시에 복사하고, 오류 하나가 나면 나머지를 멈추는 코드 {추론}.",
+          "context 로 시간 제한·취소를 전파한다 — 일시 정지(/pause) 같은 요청이 여기로 이어진다 {추론}[2].",
+          "같은 회사 다른 팀 공고도 '컴파일 언어(Java, C#, Go 등)'를 같은 식으로 적는다.[27]"
+        ]
+      },
+      "how_far": "Java·C++·Rust·C# 중 하나를 깊게 썼다면 충분합니다. 지원 전에 **Go 투어를 끝내고 mongo-tools 를 빌드해 작은 수정 하나를 해 보면** '관심'을 보여 줄 수 있습니다 {추론}.",
+      "level": {
+        "basic": "Go 문법·슬라이스·맵·에러 처리",
+        "work": "고루틴·채널·context 로 동시 작업과 취소를 짠다",
+        "team": "대용량 복사의 동시성·메모리를 잰다(검증기 메모리 산정이 그 예)[3]"
+      },
+      "refs": [1, 2, 3, 10, 11, 27],
+      "study": ["go-tour", "learning-go", "mongo-tools-repo"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Excellent verbal and written technical communication skills and a desire to collaborate with colleagues and mentor junior engineers",
+      "short": "말·글로 기술을 잘 설명하고 주니어를 이끌 마음 — 설계 리뷰와 고객 대응이 글로 돌아서.",
+      "why": "6개월 목표가 '코드와 새 기능 설계를 리뷰'이고, 12개월 목표가 큰 기능 설계를 이끄는 것입니다.[1] 회사 리더십 원칙도 분명한 소통을 듭니다.[23]",
+      "actually": {
+        "items": [
+          "설계 글 — 이 기능이 어떤 경우에 데이터를 잃을 수 있고 어떻게 막는지 {추론}.",
+          "문서·릴리스 노트 — 판마다 바뀐 동작을 고객이 알게 쓴다(예: 1.20 의 capped 컬렉션 옵션).[7]",
+          "고객 장애 회고에서 원인을 기술 모르는 사람에게도 설명한다 {추론}."
+        ]
+      },
+      "how_far": "영어로 일하는 자리입니다. **자기 설계를 한 쪽짜리 글로 쓰고 15분 동안 질문을 받는 연습**이 면접 준비의 큰 부분입니다 {추론}.",
+      "refs": [1, 7, 23],
+      "study": ["eng-practices"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Curiosity, willingness, and ability to quickly learn new things in the domains of computer science and software engineering",
+      "short": "새 것을 빨리 배우는 힘 — 서버가 바뀔 때마다 도구도 따라 배워야 해서.",
+      "why": "서버 새 판(예: 9.0 의 스캔 크기 제한)이 나오면 도구가 곧바로 맞춰야 했습니다.[7] 지원 범위도 6.0 이전 원본(1.10)·내장 검증기(1.9)처럼 계속 넓어집니다.[3][7]",
+      "actually": {
+        "items": [
+          "새 서버 기능(시계열·새 색인 종류)이 나오면 '옮길 수 있나'를 처음부터 따져야 한다 {추론}[6].",
+          "형식 검증·속성 기반 시험 같은 방법을 새로 들이는 일 — 회사의 TLA+ 대조 시험 글이 그런 예다.[25]"
+        ]
+      },
+      "how_far": "최근 몇 달 사이 새로 배운 기술 하나를 '어떻게 배웠고 어디에 썼는지'로 이야기할 수 있으면 됩니다 {추론}.",
+      "refs": [3, 6, 7, 25],
+      "study": ["tla-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Success Measures",
+      "short": "여기부터 입사 뒤 3·6·12개월에 기대하는 것 — 성장 단계가 공고에 적혀 있다.",
+      "why": "공고가 3개월(배우기·버그 수정) → 6개월(리뷰·작은 기능) → 12개월(큰 기능 설계·멘토링)로 기대치를 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "같은 회사 다른 시니어 공고도 같은 틀로 성공 기준을 적는다.[28]"
+        ]
+      },
+      "how_far": "면접에서 '첫 3개월 계획'을 물으면 이 순서를 그대로 쓰면 됩니다 {추론}.",
+      "refs": [1, 28]
+    },
+    {
+      "section": "task",
+      "quote": "In three months you’ll have learned about how MongoDB and mongosync works. You’ll have contributed to an ongoing project and fixed a few bugs in existing code",
+      "short": "3개월 — MongoDB·mongosync 구조를 익히고, 진행 중 과제에 기여하며 버그 몇 개를 고친다.",
+      "why": "도구가 서버의 복제·샤딩·change stream 위에 서 있어서 이 바탕부터 익혀야 합니다.[2][13][14]",
+      "actually": {
+        "items": [
+          "상태 기계·두 단계(복사·변경 적용)·마무리 흐름을 코드에서 따라간다.[2]",
+          "제한 목록과 동작 문서를 읽고, 버그가 '제한'인지 '결함'인지 가른다 {추론}[3][6].",
+          "검증 방법 다섯(내장 검증기·문서 수·해시·migration-verifier·직접 스크립트)의 차이를 익힌다.[4]"
+        ]
+      },
+      "how_far": "입사 전에 **로컬에 복제 세트 두 개를 띄워 mongosync 로 한 번 옮기고 마무리까지** 해 보면 첫 달이 훨씬 빠릅니다 {추론}[2].",
+      "refs": [2, 3, 4, 6, 13, 14],
+      "study": ["mongosync-docs", "change-streams-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "In six months, you’ll be reviewing code and new feature designs. You're involved in the design and implementation of a major project, and leading development of smaller features",
+      "short": "6개월 — 코드·설계를 리뷰하고, 큰 과제에 참여하며 작은 기능은 직접 이끈다.",
+      "why": "팀이 판을 자주 내고(1.20~1.23) 판마다 새 동작이 붙으므로, 리뷰할 사람이 빨리 늘어야 합니다 {추론}[7].",
+      "actually": {
+        "items": [
+          "작은 기능의 예 — 대상 디스크 공간 미리 재기(1.22)처럼 시작 전에 실패를 알려 주는 검사.[3]",
+          "큰 과제의 예 — 거꾸로 동기화(reverse), 여러 원본을 하나로(베타) 같은 흐름 전체를 바꾸는 일 {추론}[2][9].",
+          "설계 리뷰에서 '재시작하면?', 'oplog 가 넘치면?'을 묻는 사람이 된다 {추론}[3]."
+        ]
+      },
+      "how_far": "이 단계의 기준은 **혼자 끝까지 내놓은 작은 기능 하나**입니다 {추론}.",
+      "refs": [2, 3, 7, 9],
+      "study": ["eng-practices", "migration-verifier-repo"]
+    },
+    {
+      "section": "task",
+      "quote": "In twelve months, you’re leading the design and development of major new features and are helping to mentor new engineers on the team. You have strong familiarity with the products the team owns and are able to work across the codebase",
+      "short": "12개월 — 큰 기능 설계를 이끌고, 새 사람을 가르치며, mongosync·도구 코드 전체를 다룬다.",
+      "why": "팀이 맡는 것이 mongosync 와 Database Tools 둘이라 '코드베이스 전체'는 두 제품을 다 뜻합니다.[1][10]",
+      "actually": {
+        "items": [
+          "큰 기능 — 지금 제한(시계열 미지원·사용자/역할 미동기화 등) 가운데 하나를 푸는 설계를 낸다 {추론}[6].",
+          "Atlas 실시간 이관의 조건(원본 5.0~9.0 → 대상 7.0~9.0)이 넓어질 때 도구 쪽을 맞춘다 {추론}[8].",
+          "새 엔지니어의 첫 3개월 길잡이를 맡는다 {추론}[1]."
+        ]
+      },
+      "how_far": "시니어 다음 단계(스태프)로 가는 기준과 같습니다 — **팀 밖에서도 '이관이면 이 사람'이 되는 것** {추론}.",
+      "refs": [1, 6, 8, 10],
+      "study": ["ddia-ko", "database-internals"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "복제·CDC(변경 데이터 포착)·ETL 엔진의 속을 만들어 본 백엔드·인프라 개발자[1][13]",
+      "'데이터를 하나도 잃지 않는다'를 시험으로 증명하는 일이 즐거운 사람[4][25]",
+      "Go 를 쓰고 싶거나 이미 쓰는 컴파일 언어 개발자[1][10]",
+      "고객 장애 신고를 끝까지 따라가 원인을 찾는 것을 좋아하는 사람 {추론}[8]"
+    ],
+    "hard": [
+      "더블린 거주·하이브리드 근무가 조건이다[1]",
+      "공고에 연봉이 없고 아일랜드 숫자도 공개되지 않았다[1]",
+      "팀 엔지니어가 직접 쓴 설계 글·발표는 찾지 못했다 — 내부 구조는 공식 문서의 동작 설명으로만 짐작할 수 있다",
+      "화면 개발은 거의 없다 — 명령줄·HTTP 요청으로 움직이는 도구다[2][10]"
+    ]
+  },
+  "interview": [
+    {"q": "복사하는 동안 원본이 계속 바뀝니다. 어떻게 빠뜨리지 않고 옮기겠어요?", "a": "복사 시작 전 시점부터 change stream 을 열고, 복사 뒤 쌓인 이벤트를 멱등하게 적용 — mongosync 의 두 단계.[2]"},
+    {"q": "이관 도중 프로세스가 죽었습니다. 다시 켜면 어디서부터 하나요?", "a": "진행 상태를 대상에 남겨 두고 같은 옵션으로 재시작, oplog 범위를 넘으면 처음부터.[3]"},
+    {"q": "고유 색인이 있는 컬렉션을 옮길 때 무엇이 문제인가요?", "a": "쓰기 순서를 바꾸면 중간에 중복이 잠깐 생길 수 있어 동기화 중엔 고유 조건을 풀고 마무리 때 되돌린다.[3]"},
+    {"q": "옮긴 데이터가 맞는지 어떻게 증명하겠어요?", "a": "문서 수·해시·조각 단위 바이트 비교 + 바뀐 문서 재확인 세대 — 내장 검증기·migration-verifier 비교.[4][11]"},
+    {"q": "샤드 10개짜리 클러스터를 옮겨야 합니다. 어떻게 나누겠어요?", "a": "샤드마다 인스턴스 하나, 같은 명령을 모두에게, 마무리는 각자 — 밸런서는 끈다.[3][5]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "MongoDB 채용 · Senior Software Engineer, Cluster to Cluster Synchronization, Migration Tooling", "url": "https://www.mongodb.com/careers/job/?gh_jid=8349239", "kind": "posting", "date": "2026-12", "note": "팀 소개(mongosync 최우선 과제·Atlas 이관), 할 일 4줄·자격 6줄·성공 기준 3줄, 더블린 하이브리드, 연봉 표기 없음 (우리 크롤 2026-12-01 처음 봄)"},
+    {"n": 2, "title": "MongoDB 문서 · About mongosync", "url": "https://www.mongodb.com/docs/mongosync/current/about-mongosync/", "kind": "company", "note": "v1.23. 상태(IDLE·RUNNING·PAUSED·COMMITTING·COMMITTED·REVERSING), 컬렉션 복사 → 변경 적용(CEA), 마무리 순서, 원본·대상 쓰기 막기"},
+    {"n": 3, "title": "MongoDB 문서 · mongosync Behavior", "url": "https://www.mongodb.com/docs/mongosync/current/reference/mongosync-behavior/", "kind": "company", "note": "중간 일관성 없음·트랜잭션 비원자 적용, 고유 색인·TTL 임시 변경, 재시작, 내장 검증기(1.9~), 밸런서 끄기·90조각 미리 나누기, 1.22 디스크 사전 점검"},
+    {"n": 4, "title": "MongoDB 문서 · Verify Data Transfer (mongosync)", "url": "https://www.mongodb.com/docs/mongosync/current/reference/verification/", "kind": "company", "note": "검증 방법 다섯 — 내장 검증기·문서 수·해시(dbHash)·Migration Verifier·직접 스크립트"},
+    {"n": 5, "title": "MongoDB 문서 · Use Multiple mongosync Instances", "url": "https://www.mongodb.com/docs/mongosync/current/topologies/multiple-mongosyncs/", "kind": "company", "note": "샤드 수만큼 인스턴스, 같은 요청을 모두에, 마무리는 인스턴스마다"},
+    {"n": 6, "title": "MongoDB 문서 · mongosync Limitations", "url": "https://www.mongodb.com/docs/mongosync/current/reference/limitations/", "kind": "company", "note": "사용자·역할 미동기화, 시계열 미지원, 버전 변경 금지, 샤딩 제한, afterDataCopy 와 이름 바꾸기"},
+    {"n": 7, "title": "MongoDB 문서 · mongosync Release Notes", "url": "https://www.mongodb.com/docs/mongosync/current/release-notes/", "kind": "company", "note": "현재 1.23(9.0 스캔 제한 대응 힌트), 1.22·1.21·1.20(capped 옵션) — 날짜 표기 없음"},
+    {"n": 8, "title": "MongoDB Atlas 문서 · Live Migration", "url": "https://www.mongodb.com/docs/atlas/live-migration/", "kind": "company", "note": "'이 과정은 Mongosync 를 쓴다', 원본 5.0~9.0 → 대상 7.0~9.0, 대상은 비어 있어야"},
+    {"n": 9, "title": "MongoDB 문서 · mongosync Beta Program", "url": "https://mongodb.com/docs/cluster-to-cluster-sync/current/reference/beta-program", "kind": "company", "note": "1.8.0 부터 베타 — 데이터 있는 대상, 데이터베이스 이름 바꾸기, 여럿을 하나로"},
+    {"n": 10, "title": "GitHub · mongodb/mongo-tools", "url": "https://github.com/mongodb/mongo-tools", "kind": "company", "note": "Go, 의존성 vendored, ./make build, 도구 8종, 버그는 Jira TOOLS"},
+    {"n": 11, "title": "GitHub · mongodb-labs/migration-verifier", "url": "https://github.com/mongodb-labs/migration-verifier", "kind": "company", "note": "Go 모듈, 400MB 조각·바이트 → 필드 비교, change stream 으로 재확인 세대, DDL 은 기본 실패"},
+    {"n": 12, "title": "MongoDB 문서 · The MongoDB Database Tools", "url": "https://www.mongodb.com/docs/database-tools/", "kind": "company", "note": "가져오기·내보내기·백업·진단 도구 안내"},
+    {"n": 13, "title": "MongoDB 매뉴얼 · Change Streams", "url": "https://www.mongodb.com/docs/manual/changeStreams/", "kind": "company", "note": "변경 알림 흐름, 재개 토큰"},
+    {"n": 14, "title": "MongoDB 매뉴얼 · Replication", "url": "https://www.mongodb.com/docs/manual/replication/", "kind": "company", "note": "주·보조, 선거, oplog"},
+    {"n": 15, "title": "MongoDB 매뉴얼 · Transactions", "url": "https://www.mongodb.com/docs/manual/core/transactions/", "kind": "company"},
+    {"n": 16, "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth", "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth", "kind": "company", "date": "2026-02-27", "note": "국제 본사, 볼스브리지·Lansdowne DART, 복지(민간 의료·생명보험·소득 보장·ESPP·연차 27일·Gympass·Bloom)"},
+    {"n": 17, "title": "MongoDB 채용 · Ireland 지역 페이지", "url": "https://www.mongodb.com/careers/locations/dublin", "kind": "company", "note": "셸본 로드·아비바 스타디움, 국제 본사, 하이브리드"},
+    {"n": 18, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "더블린 Building 2, Number 1 Ballsbridge, Shelbourne Road, D04 Y3X9"},
+    {"n": 19, "title": "MongoDB 보도자료 · €74M Ireland Expansion, 200 Jobs, and New Cork Office", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-74m-ireland-expansion-200-jobs-and-new-cork-office", "kind": "company", "date": "2026-04-23", "note": "7,400만 유로 투자, 약 200자리, 2027년까지 아일랜드 500명 이상"},
+    {"n": 20, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10-04", "note": "육아 휴직 20주+4주, Carrot 90%·미국 밖 2만 달러 상당, Headspace, 상담 3회, 유연 휴가"},
+    {"n": 21, "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"},
+    {"n": 22, "title": "CSO · Earnings and Labour Costs Q1 2026 (Final) Q2 2026 (Preliminary Estimates)", "url": "https://www.cso.ie/en/releasesandpublications/ep/p-elcq/earningsandlabourcostsq12026finalq22026preliminaryestimates/", "kind": "reference", "date": "2026-08-25", "note": "정보통신업(J-K) 주급 2분기 잠정 €1,730.61, 1분기 확정 €1,846.81, 전체 €1,046.88"},
+    {"n": 23, "title": "MongoDB · Leadership Principles", "url": "https://www.mongodb.com/company/leadership-principles", "kind": "company", "note": "고객 집착·주인의식·분명한 소통 등"},
+    {"n": 24, "title": "Google Engineering Practices · Code Review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference", "note": "리뷰에서 볼 것·리뷰 받는 법 — 다른 회사의 공개 지침"},
+    {"n": 25, "title": "MongoDB 엔지니어링 블로그 · Conformance Checking at MongoDB: Testing That Our Code Matches Our TLA+ Specs", "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs", "kind": "company", "note": "분산 프로토콜 코드와 명세를 대조하려 한 시도 — 같은 회사 앞선 풀이에서 확인"},
+    {"n": 26, "title": "MIT 6.5840 Distributed Systems", "url": "https://pdos.csail.mit.edu/6.824/index.html", "kind": "reference", "note": "Raft·장애 견디는 키값 저장소 실습"},
+    {"n": 27, "title": "MongoDB 채용 · Software Engineer 3, Atlas Clusters Workload Management", "url": "https://www.mongodb.com/careers/job/?gh_jid=8367902", "kind": "posting", "note": "자격 줄 '컴파일 언어(Java, C#, Go 등)' — 같은 회사 앞선 풀이에서 확인"},
+    {"n": 28, "title": "MongoDB 채용 · Senior Software Engineer (Atlas IAM, Dublin)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8412394", "kind": "posting", "date": "2026-12", "note": "같은 더블린 시니어 공고 — 성공 기준을 기간별로 적는 같은 틀"}
+  ],
+  "caveat": "팀 엔지니어가 직접 쓴 설계 글·컨퍼런스 발표는 찾지 못했습니다(2022년 출시 발표 글만 있음). '하는 일'은 mongosync 공식 문서(v1.23)·공개 저장소(mongo-tools·migration-verifier)·Atlas 이관 문서로 보였고, 내부 구조는 문서의 동작 설명에서 짐작한 것이라 {추론} 을 달았습니다. 예시 숫자는 가상입니다. 2026-12-10 기준.",
+  "resources": [
+    {"id": "mongosync-docs", "title": "Cluster-to-Cluster Sync (mongosync) 문서", "by": "MongoDB Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/mongosync/current/", "why": "팀 제품의 공식 설명서. 상태·단계·동작·제한 네 쪽이 첫 줄과 3개월 목표의 바탕이다."},
+    {"id": "live-migrate-docs", "title": "Atlas Live Migration", "by": "MongoDB Atlas Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/atlas/live-migration/", "why": "고객이 mongosync 를 실제로 만나는 화면의 조건·제약 — 협업 줄과 Atlas 쪽 요구를 이해하는 데."},
+    {"id": "change-streams-docs", "title": "Change Streams", "by": "MongoDB Manual", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.mongodb.com/docs/manual/changeStreams/", "why": "변경 적용 단계가 읽는 흐름. 재개 토큰으로 다시 이어 읽는 법이 재시작 안전성의 출발점."},
+    {"id": "db-tools-docs", "title": "The MongoDB Database Tools", "by": "MongoDB Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/database-tools/", "why": "둘째 줄 도구들의 옵션과 쓰임 — 고객이 무엇을 기대하는지 먼저 본다."},
+    {"id": "mongo-tools-repo", "title": "mongodb/mongo-tools", "by": "MongoDB · GitHub", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/mongodb/mongo-tools", "why": "팀이 맡는 공개 Go 코드. 빌드하고 이슈 하나를 재현해 보면 Go 관심과 도구 이해를 함께 보여 준다."},
+    {"id": "migration-verifier-repo", "title": "mongodb-labs/migration-verifier", "by": "MongoDB Labs · GitHub", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://github.com/mongodb-labs/migration-verifier", "why": "이관 검증을 조각·세대로 나눠 하는 공개 Go 코드 — 데이터 처리 핵심 부품 줄의 실제 예."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://wikibook.co.kr/data-intensive-applications/", "why": "복제·트랜잭션·스트림 처리·CDC 장이 분산 시스템 줄을 한국어로 덮는다."},
+    {"id": "database-internals", "title": "Database Internals", "by": "Alex Petrov · O'Reilly · 2019", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/", "why": "저장 엔진과 분산 합의를 한 권으로 — '데이터베이스를 만들어 본 경험' 줄을 깊게."},
+    {"id": "go-tour", "title": "A Tour of Go", "by": "Go 공식", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://go.dev/tour/", "why": "Go 관심 줄의 첫걸음 — 고루틴·채널까지 하루 이틀이면 끝난다."},
+    {"id": "learning-go", "title": "러닝 Go", "by": "존 보드너 · 윤대석 옮김 · 한빛미디어 · 2022", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/reoning-go/9791162245309/", "why": "Go 다운 코드와 context·동시성 — 다른 컴파일 언어 개발자가 팀 코드를 읽게 되는 데까지."},
+    {"id": "mit-6-5840", "title": "MIT 6.5840 Distributed Systems", "by": "MIT PDOS", "kind": "course", "lang": "en", "free": true, "level": "심화", "url": "https://pdos.csail.mit.edu/6.824/index.html", "why": "Go 로 Raft·복제 키값 저장소를 직접 짜는 과제 — 분산 시스템 줄과 Go 줄을 한 번에."},
+    {"id": "tla-blog", "title": "Conformance Checking at MongoDB", "by": "MongoDB 엔지니어링 블로그", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.mongodb.com/company/blog/engineering/conformance-checking-at-mongodb-testing-our-code-matches-our-tla-specs", "why": "이 회사가 분산 코드의 정확성을 어떻게 시험하려 했는지 — 시험·유지보수 줄의 회사 쪽 기준."},
+    {"id": "eng-practices", "title": "Google Engineering Practices — Code Review", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://google.github.io/eng-practices/review/", "why": "6개월 목표의 리뷰·멘토링 줄을 위한 공통 말."}
+  ],
+  "study_path": [
+    {"title": "팀 제품 이해", "time": "1주", "goal": "mongosync 의 상태·두 단계·마무리·제한을 남에게 설명한다.", "resources": ["mongosync-docs", "live-migrate-docs", "change-streams-docs"], "task": "로컬에 복제 세트 두 개를 띄워 가상 컬렉션(문서 10만 건)을 mongosync 로 옮기며 중간에 쓰기를 계속 넣고, /progress 로 지연을 보다가 마무리한 뒤 문서 수를 비교해 한 쪽으로 정리한다."},
+    {"title": "Go 와 도구 코드", "time": "2~3주", "goal": "Go 로 동시 작업·취소를 짜고 mongo-tools 를 빌드해 읽는다.", "resources": ["go-tour", "learning-go", "mongo-tools-repo", "db-tools-docs"], "task": "가상 JSON 파일 하나를 조각 4개로 나눠 고루틴으로 동시에 읽고 줄 수를 세는 명령줄 도구를 짜고, Ctrl+C 를 누르면 context 로 모두 멈추게 한다."},
+    {"title": "복제·변경 적용·멱등성", "time": "3~4주", "goal": "재시작해도 결과가 같은 변경 소비자를 만든다.", "resources": ["ddia-ko", "change-streams-docs", "mit-6-5840"], "task": "change stream 을 읽어 다른 컬렉션에 적용하는 작은 프로그램을 짜고, 재개 토큰을 저장해 중간에 죽였다 살려도 결과가 같은지 시험으로 확인한다."},
+    {"title": "검증과 데이터베이스 속", "time": "3~4주", "goal": "옮긴 데이터를 조각 단위로 대조하고, 왜 그렇게 하는지 설명한다.", "resources": ["migration-verifier-repo", "database-internals", "tla-blog"], "task": "위 3단계의 원본·대상을 _id 범위 조각으로 나눠 해시로 비교하고, 다른 조각만 문서 단위로 다시 비교하는 검증기를 만든다."},
+    {"title": "시니어 면접 준비", "time": "1~2주", "goal": "설계 하나를 글과 말로 방어하고, 장애 이야기 둘을 다듬는다.", "resources": ["eng-practices"], "task": "'샤드 10개 클러스터를 멈춤 없이 옮기기' 설계를 한 쪽으로 쓰고 45분 모의 설계 면접을 한 뒤, 받은 질문으로 글을 고친다."}
+  ],
+  "pay": {
+    "summary": "공고에 연봉이 **없고** 아일랜드 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2026 회계연도 29만 954달러, 주식 포함)** 뿐이고, 비교로 아일랜드 정보통신업 평균 주급(통계청)을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+    "rows": [
+      {"label": "MongoDB 전 직원 보수 중간값", "value": "$290,954 / 년", "basis": "공시(미국 위임장 DEF 14A) · 회계연도 2026", "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총액이라 기본급과 같은 기준이 아니다 [21]"},
+      {"label": "아일랜드 정보통신업 평균 주급(비교)", "value": "€1,730.61 / 주", "basis": "아일랜드 통계청(CSO) · 2026년 2분기 잠정", "peer": true, "note": "정보통신업(NACE J-K) 전체 평균. 1분기 확정치는 €1,846.81, 전체 산업 평균은 €1,046.88 [22]. 회사·직급 구분이 없는 업종 평균이다"}
+    ],
+    "how": "이 공고에는 금액이 없다 [1] — **아일랜드 숫자 없음**. 업종 평균 주급에 52를 곱하면 연 약 9만 유로지만 직급 구분이 없는 값이라 5년 차 이상 시니어의 연봉으로 읽으면 안 된다 {추론}. 전 직원 중간값도 경력직이 섞인 회사 전체 값이다. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "의료", "detail": "민간 건강보험·치과·안과"},
+      {"name": "보험", "detail": "생명보험, 소득 보장(income protection)"},
+      {"name": "휴가", "detail": "연차 27일(더블린 글), 전 세계 공통 유연 휴가 제도도 있다"},
+      {"name": "주식", "detail": "직원 주식 구매 제도(ESPP)"},
+      {"name": "육아 휴직", "detail": "최대 20주 전액 유급 + 복귀 뒤 4주 전액 유급 유연 근무(지역·근속에 따라 자격 다름)"},
+      {"name": "난임·입양", "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"},
+      {"name": "마음 건강", "detail": "Headspace 무료(가족 포함), 직원 지원 프로그램 무료 상담 3회, 웰니스 프로그램 Bloom"},
+      {"name": "운동", "detail": "Gympass 할인"},
+      {"name": "근무 방식", "detail": "하이브리드 — 이 자리는 더블린 거주자를 찾는다"}
+    ],
+    "note": "의료·보험·연차 27일·ESPP·Gympass·Bloom 은 MongoDB 공식 블로그의 더블린 사무실 소개(2026-02-27) [16]. 육아 휴직·Carrot·상담 3회·Headspace·유연 휴가는 전 세계 복지 소개 글(2025-10 갱신) [20], 하이브리드는 이 공고와 아일랜드 채용 페이지 [1][17]. 공고의 복지 문단도 난임 지원·육아 휴직을 든다 [1]. 연금 같은 아일랜드만의 조건과 금액은 공개 자료에서 확인하지 못했다."
+  },
+  "location": {
+    "name": "MongoDB 더블린 사무실(국제 본사)",
+    "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+    "postal": "D04 Y3X9",
+    "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+    "near": "DART 랜즈다운(Lansdowne) 역에서 걸어서 가깝고, 아비바 스타디움이 내려다보인다",
+    "note": "주소는 MongoDB 사무실 목록 페이지의 더블린 주소다 [18]. 역·경기장 이야기는 더블린 사무실 블로그와 아일랜드 채용 페이지 [16][17]. 2026-04 발표로 2027년까지 아일랜드 인원을 500명 넘게 늘린다 [19]. 이 공고는 더블린 하이브리드다 [1]."
+  }
+}

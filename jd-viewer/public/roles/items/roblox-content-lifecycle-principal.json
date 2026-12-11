@@ -1,0 +1,985 @@
+{
+ "id": "roblox-content-lifecycle-principal",
+ "company": "Roblox",
+ "role": "수석 소프트웨어 엔지니어 — Content Lifecycle",
+ "team": "Roblox Studio · Content Lifecycle(재사용 콘텐츠를 만들고·나누고·관리하는 흐름)",
+ "jobs": [
+  "ats-greenhouse:roblox:7650307"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 게임 제작 프로그램 **Roblox Studio** 에서 크리에이터와 **AI 에이전트**가 함께 **다시 쓸 수 있는 콘텐츠**(모델·스크립트 묶음)를 만들고, 나누고, 버전을 관리하는 작업 흐름의 구조를 이끄는 수석 자리입니다.[1] 지금 그 흐름의 중심은 **패키지**(한 번 발행해 여러 장소에 넣고, 새 버전을 한꺼번에 받는 재사용 단위)·초안과 실시간 공동 스크립팅·장소 버전 기록입니다.[4][8][9][11]",
+  "env": "엔진과 Studio 는 큰 C++ 코드베이스이고, 같은 빌드가 모바일·PC·콘솔·서버에서 돕니다.[16] 콘텐츠는 디스크 파일이 아니라 로블록스 클라우드에 자산 번호(asset ID)로 저장되고, 기기마다 맞는 모양으로 클라우드에서 바꿔 내려보냅니다.[15][19] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**게임 제작판의 Git·패키지 관리자를 만드는 사람.** 버전 관리의 속 구조, 큰 C++ 엔진, 파일 저장·네트워크를 다 알아야 '수백 명과 에이전트가 같이 만들어도 안 깨지는' 흐름을 설계할 수 있습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Plan and deliver complex technical features E2E in our game engine and in the Roblox Studio that will allow developers to grow in our community",
+   "short": "엔진 안쪽부터 Studio 화면까지, 콘텐츠 공유·버전 기능 하나를 처음부터 끝까지 계획하고 내보낸다.",
+   "why": "공고는 이 자리가 Studio 와 플랫폼 위에서 크리에이터와 AI 에이전트가 **재사용 콘텐츠를 만들고·나누고·관리하는** 작업 흐름의 구조와 설계를 이끈다고 적었습니다.[1] 패키지 하나만 봐도 엔진의 데이터(패키지 연결 정보를 담은 PackageLink 객체), Studio 화면(탐색기 아이콘·메뉴), 클라우드 자산 저장소가 함께 움직여야 합니다.[4][5]",
+   "actually": {
+    "intro": "회사가 공개한 이 영역의 기능들입니다 — 모두 '엔진 데이터 + Studio 화면 + 클라우드'가 엮인 기능입니다.",
+    "items": [
+     "**패키지 발행·갱신** — 묶음을 패키지로 바꾸면 PackageLink 가 붙고, 발행하면 새 버전이 생긴다. 자동 갱신을 켠 사본은 장소를 Studio 에서 열 때 새 버전을 받고, '모두 갱신'은 고친 사본을 건너뛴다.[4]",
+     "**상태 보이기** — 2024-07 탐색기에 패키지 상태 6가지(자동 갱신 켬/끔, 새 버전 있음, 안 올린 수정 있음, 수정 때문에 자동 갱신 막힘 등)를 아이콘으로 표시. 한 번 되돌렸다가 08-07 다시 냈다.[5]",
+     "**버전 비교** — 패키지 버전 사이를 화면 요약·속성·스크립트 탭으로 비교하고 옛 버전으로 되돌린다.[4]",
+     "**장소 버전 기록 개편** — 2026-02 버전 메모·검색·날짜·저장 종류·협업자 필터를 넣은 새 창.[11]",
+     "**바깥 저장소 → 패키지** — 2024-10 로블록스 직원이 GitHub 같은 저장소의 내용을 패키지로 밀어 넣는 API 를 만드는 중이라고 답했다.[6]"
+    ]
+   },
+   "how_far": "무엇을 만들지는 제품 책임자·디자이너와 정하고, 이 자리는 **엔진·Studio·클라우드 중 어디에 무엇을 둘지**와 **옛 장소·옛 패키지가 깨지지 않게 넘어가는 길**을 정합니다.{추론} 수석이라 기능 하나보다 여러 팀에 걸친 기능을 맡습니다.{추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    11
+   ],
+   "study": [
+    "packages-doc",
+    "version-history-post"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish the foundational architecture and technical direction that will enable Studio to keep expanding its capabilities",
+   "short": "협업·공유 기능이 계속 늘어나도 버틸 수 있게, Studio 의 바탕 구조와 기술 방향을 정한다.",
+   "why": "Studio 는 이미 한 번 바탕을 갈아엎고 있습니다 — 옛 화면이 낡은 패턴과 얽혀 멈춤·크래시를 냈고, 화면을 Qt/C++ 에서 Luau 로 옮기는 새 틀을 2024-07 에 공개했습니다.[34] 2026-04 에는 Studio 안 AI 비서가 계획을 세우고 일을 나눠 하는 단계로 갔고, **여러 에이전트를 나란히 돌리는 것·클라우드에서 오래 도는 에이전트**를 다음 일로 꼽았습니다.[14] 사람 여럿과 에이전트 여럿이 같은 장소를 고치면 누가 무엇을 바꿨는지, 어떻게 합칠지가 바탕 구조의 문제가 됩니다.{추론}",
+   "actually": {
+    "intro": "지금 공개된 협업 방식이 세 갈래라, 바탕 구조를 정할 때 이것들을 어떻게 한 모델로 묶을지가 질문이 됩니다.{추론}",
+    "items": [
+     "**Team Create** — 같은 장소를 여러 사람이 실시간으로 편집. 세션 중 4분마다 클라우드에 자동 저장.[10]",
+     "**Drafts(초안) 모드** — 스크립트 수정은 나만 보는 초안으로 로컬에 남고, '커밋'해야 모두에게 간다. 서버본과 비교·병합 도구가 있다(2019-12, 처음 이름은 Collaborative Editing).[8][10]",
+     "**Live Scripting** — 스크립트도 실시간으로 같이 쓴다. 5분마다·닫을 때 자동 저장, 저장마다 스크립트 버전 기록에 남는다(2023-10 베타, 지금 문서는 기본값이라고 적음).[9][10]",
+     "**버전의 단위가 여럿** — 장소 버전, 스크립트 버전, 패키지 버전, 자산 버전이 따로 있다.[4][11][12][13]"
+    ]
+   },
+   "how_far": "새 협업 기능마다 따로 저장·병합 규칙을 만들지 않게, **공통 바탕(버전·변경 기록·병합)을 먼저 세우고 다른 팀이 그 위에 얹게** 하는 것이 이 줄의 뜻으로 읽힙니다.{추론} 설계 문서를 쓰고 여러 팀의 동의를 얻는 일이 코드만큼 큽니다.{추론}",
+   "refs": [
+    4,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    34
+   ],
+   "study": [
+    "collab-doc",
+    "local-first",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work cross functionally, across teams and technology platforms to deliver high quality and amazing user functionality",
+   "short": "엔진·Studio·클라우드 자산 저장소·웹(크리에이터 대시보드) 팀과 함께 한 기능을 완성한다.",
+   "why": "콘텐츠의 일생은 한 팀 안에서 끝나지 않습니다. 업로드된 콘텐츠는 백엔드 콘텐츠 플랫폼에 저장되고, 기기에 맞는 모양은 요청이 올 때 클라우드에서 만들어 캐시합니다.[15] 바깥 도구에서 자산을 올리고 버전을 되돌리는 Open Cloud API 도 따로 있습니다.[13] 패키지 권한은 친구·그룹·그룹 역할 단위로 주고, Team Create 접근에는 나이 확인 규칙까지 걸립니다.[4][10]",
+   "actually": {
+    "items": [
+     "**Studio ↔ 자산 저장소** — 패키지 발행이 새 자산 버전을 만들고, 장소 발행과는 따로 논다.[4][7]",
+     "**Open Cloud** — 자산 만들기·고치기·버전 목록·옛 버전으로 되돌리기 API(베타). 내용을 고쳐 새 버전을 만들 수 있는 건 지금 .fbx 뿐이라고 적혀 있다.[13]",
+     "**전달** — 원본은 보관하고, 안드로이드·iOS·고성능 PC 용 모양은 요청 때 만들어 캐시해 다음 기기는 다시 계산하지 않는다.[15]",
+     "**권한·안전** — 패키지 권한 회수는 이미 넣은 사본을 지우지 않는다.[4] 협업자는 나이 확인을 해야 한다.[10]"
+    ]
+   },
+   "how_far": "다른 팀에 일을 시킬 권한은 없지만, **인터페이스(API·데이터 형식)를 먼저 맞추고 일정의 의존 관계를 정리**하는 쪽은 이 자리가 끌고 갑니다.{추론}",
+   "refs": [
+    4,
+    7,
+    10,
+    13,
+    15
+   ],
+   "study": [
+    "assets-api-doc",
+    "techtalk30",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead by example and mentor engineers to implement technological best practices, patterns, and strategies",
+   "short": "직접 좋은 코드·설계를 보여 주고, 팀원들이 같은 패턴으로 짜도록 키운다.",
+   "why": "같은 회사의 다른 수석 공고들도 같은 문장을 씁니다 — 로블록스 수석 자리의 공통 몫입니다.[2][3] 로블록스는 약 20년 쌓인 코드와 최근 3년 PR 70만 건·리뷰 의견 170만 건을 가진 회사이고, 레거시 C++ 를 AI 도 어려워하는 경우로 꼽았습니다.[17] 큰 레거시 위에서는 '좋은 패턴'을 퍼뜨리는 사람이 따로 필요합니다.{추론}",
+   "actually": {
+    "items": [
+     "설계 문서와 코드 리뷰로 기준을 보인다 — 엔진 리더들은 지금도 C++ 코드 리뷰를 한다고 말했다.[16]",
+     "협업·버전 기능에서는 **되돌릴 수 있게·옛 데이터가 읽히게·조용히 덮어쓰지 않게** 같은 원칙을 팀 습관으로 만든다 — 패키지 '모두 갱신'이 고친 사본을 건너뛰는 것이 그런 원칙의 예다.[4]{추론}",
+     "후배가 맡은 기능을 쪼개 주고, 막힐 때 같이 디버깅한다.{추론}"
+    ]
+   },
+   "how_far": "관리자가 아니라 **기술로 이끄는 사람(IC)** 입니다 — 사람 평가가 아니라 설계 판단과 코드 품질로 팀을 끕니다.[24]{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    16,
+    17,
+    24
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the product quality by fostering automation testing",
+   "short": "병합·버전·동기화처럼 사람이 손으로 다 못 보는 경우를 자동 테스트로 지킨다.",
+   "why": "버전과 병합은 경우의 수가 많고, 틀리면 남의 작업이 사라집니다. 로블록스 문서도 되돌리기 직후 다른 협업자의 자동 저장이 되돌린 것을 덮을 수 있으니 협업을 먼저 끄라고 적었습니다.[10] Studio 팀은 2024년 한 해 멈춤의 46% 를 없애고 새 기능에 멈춤 감시를 붙였다고 밝혔습니다.[18]",
+   "actually": {
+    "items": [
+     "**병합 규칙 표 테스트** — 공통 조상·내 것·상대 것의 조합(안 바꿈/바꿈/지움)마다 결과를 표로 정해 전부 돌린다.{추론}",
+     "**옛 파일 읽기 테스트** — 몇 년 전 저장된 장소·패키지가 새 코드에서도 똑같이 열리는지.{추론}",
+     "**동시 편집 흉내** — 클라이언트 둘이 같은 객체를 동시에 고치는 순서를 무작위로 섞어 결과가 같은지.{추론}",
+     "**작은·중간·큰 테스트 나누기** — 단위 테스트를 대부분으로, 끝단 테스트는 적게. 불안정한 테스트는 비율이 1% 근처면 가치를 잃는다.[23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "속성 단위 3-way 병합 — 패키지 새 버전과 내가 고친 사본",
+     "body": "공통 조상(base)과 비교해 '누가 바꿨나'를 보면 대부분은 자동으로 합쳐지고, 둘 다 다르게 바꾼 칸만 충돌로 남습니다. 로블록스가 실제로 패키지를 이렇게 합친다는 공개 자료는 없습니다 — 지금 공식 동작은 고친 사본을 아예 갱신하지 않는 것입니다.[4] Drafts 의 스크립트 병합은 충돌마다 내 것·서버 것·직접 편집 중 고르게 합니다.[8] 아래는 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "def merge3(base, mine, theirs):\n    out, conflicts = {}, []\n    for k in sorted(set(base) | set(mine) | set(theirs)):\n        b, m, t = base.get(k), mine.get(k), theirs.get(k)\n        if m == t:   out[k] = m                          # 둘이 같다\n        elif m == b: out[k] = t                          # 나는 안 바꿨다 → 상대 것\n        elif t == b: out[k] = m                          # 상대는 안 바꿨다 → 내 것\n        else:        out[k] = b; conflicts.append(k)     # 둘 다 다르게 바꿨다\n    return out, conflicts\nbase   = {\"Color\": \"gray\", \"Size\": 4, \"Material\": \"Wood\"}\nmine   = {\"Color\": \"red\",  \"Size\": 4, \"Material\": \"Wood\"}   # 내 사본: 색만 바꿈\ntheirs = {\"Color\": \"gray\", \"Size\": 6, \"Material\": \"Metal\"}  # 새 패키지 버전\nprint(merge3(base, mine, theirs))\ntheirs2 = {\"Color\": \"blue\", \"Size\": 6, \"Material\": \"Metal\"}\nprint(merge3(base, mine, theirs2))\n# ({'Color': 'red', 'Material': 'Metal', 'Size': 6}, [])\n# ({'Color': 'gray', 'Material': 'Metal', 'Size': 6}, ['Color'])"
+    }
+   ],
+   "how_far": "테스트 담당이 따로 있어도, 이 줄은 **테스트를 쓰기 쉬운 구조로 만들고 팀이 쓰게 하는** 몫입니다(fostering = 북돋우기).{추론}",
+   "refs": [
+    4,
+    8,
+    10,
+    18,
+    23
+   ],
+   "study": [
+    "swe-book-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in building the world's best professional application for massively multiplayer game development",
+   "short": "혼자 노는 툴이 아니라, 큰 팀이 대규모 멀티플레이 게임을 같이 만드는 전문가용 프로그램을 만든다.",
+   "why": "Studio 는 처음 게임을 만드는 사람부터 큰 전문 스튜디오까지 같은 프로그램을 씁니다.[2] 큰 팀일수록 'Git 같은 커밋 기록'을 원하고, 커뮤니티는 장소 전체의 변경을 보고·되돌리고·메모하는 커밋 기록을 기능 요청으로 올렸습니다(2025-10).[20] 회사는 2026-02 장소 버전 기록을 메모·필터로 고쳐 일부 답했습니다.[11]",
+   "actually": {
+    "items": [
+     "**전문가는 파일로 일하고 싶어 한다** — 회사 문서도 VS Code 같은 바깥 편집기를 Script Sync 나 Rojo(커뮤니티 동기화 도구)로 붙이라고 안내한다.[19]",
+     "**무거운 장소 열기** — Studio 팀은 장소 열기·Team Create 를 35% 빠르게 했다고 밝혔다.[18]",
+     "**에이전트도 사용자** — 상위 크리에이터 1,000명 중 44% 가 Studio 의 AI 도구(Assistant·MCP)를 쓴다고 회사가 밝혔다.[14]"
+    ]
+   },
+   "how_far": "'참여'라 Studio 전체가 아니라 그중 콘텐츠 흐름 몫입니다. 다만 그 몫이 큰 팀의 일하는 방식(브랜치·리뷰·배포)에 직접 닿습니다.{추론}",
+   "refs": [
+    2,
+    11,
+    14,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "version-history-post",
+    "techtalk26"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "At least 8+ years experience and you've worked on deep and challenging problems with large scale systems in C++ codebases",
+   "short": "수백만 줄짜리 C++ 위에서 어려운 문제를 풀어 본 8년 이상의 경력이 필요하다.",
+   "why": "로블록스 엔진과 Studio 는 C++ 이고, 같은 빌드가 iOS·안드로이드·PC·맥·Xbox·PlayStation·Meta Quest·서버에서 돕니다.[16] 회사는 약 20년 된 코드를 가졌고, 레거시 C++ 와 템플릿 인스턴스화를 다루기 어려운 경우로 꼽았습니다.[17] 엔진 쪽 같은 등급 수석 공고도 C++ 8년 이상을 요구합니다.[3]",
+   "level": {
+    "basic": "RAII · 스마트 포인터 · 이동 의미론 · 템플릿 기본 · 가상 함수",
+    "work": "큰 코드베이스에서 디버거·프로파일러로 원인 찾기 · 스레드와 잠금 · 직렬화·역직렬화 · ABI·빌드 시간 감각",
+    "team": "옛 데이터·옛 API 를 깨지 않고 바탕 구조를 바꾸기 · 여러 플랫폼(모바일·콘솔)에서 같은 코드가 돌게 하기"
+   },
+   "how_far": "'deep and challenging' 이 핵심입니다 — 연차보다 **큰 C++ 시스템에서 무엇을 어떻게 고쳤나**를 설명할 수 있어야 합니다.{추론}",
+   "refs": [
+    3,
+    16,
+    17
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "game-engine-arch"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Worked on the internals of a multi-player game engine, solving problems related to scale, performance, latency, and throughput in client/server environments",
+   "short": "멀티플레이 엔진 안쪽에서 규모·성능·지연·처리량 문제를 클라이언트/서버 구조로 풀어 본 경험.",
+   "why": "Team Create 는 여러 사람이 한 장소를 실시간으로 고치는 기능이라, 게임 속 플레이어 동기화와 같은 문제를 풉니다.[10]{추론} 엔진의 새 복제(서버가 클라이언트에 데이터를 보내는 방식)는 관련도가 높은 것부터 보내고 속성 갱신 순서를 보장하지 않습니다.[25] 콘텐츠 전달도 서버가 중요도를 매기고 클라이언트가 기기 성능에 맞는 품질로 받아 갑니다.[15]",
+   "actually": {
+    "items": [
+     "**규모** — 큰 장소를 여는 데 걸리는 시간, 협업자 수가 늘 때의 동기화 양.[18]{추론}",
+     "**지연** — 다른 사람이 고친 것이 내 화면에 뜨기까지의 시간, 내 편집이 '먼저 보이고 나중에 확정'되는 방식.{추론}",
+     "**처리량** — 한꺼번에 수백 개 패키지를 갱신하거나 큰 모델을 올릴 때.[4][13]",
+     "**서버가 기준** — 게임에서는 서버가 정답을 쥐고 클라이언트를 맞춘다.[25] 편집 세션에서도 누가 정답을 쥐나를 정해야 한다.{추론}"
+    ]
+   },
+   "how_far": "게임 엔진의 네트워킹 층을 **안에서** 만져 봤어야 한다는 뜻입니다 — 그 엔진을 쓰기만 한 경험은 약합니다.{추론}",
+   "refs": [
+    4,
+    10,
+    13,
+    15,
+    18,
+    25
+   ],
+   "study": [
+    "game-engine-arch",
+    "hpbn"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience delivering end-to-end on features that span multiple teams and technology platforms",
+   "short": "여러 팀·여러 기술(엔진·데스크톱 앱·웹 서비스)에 걸친 기능을 끝까지 내 본 경험.",
+   "why": "업무 첫째·셋째 줄을 해 본 적이 있느냐는 요건입니다.[1] 패키지 하나가 엔진 객체·Studio 화면·자산 저장소·권한 체계에 걸쳐 있습니다.[4] 패키지 상태 표시도 한 번 내보냈다가 되돌리고 다시 냈습니다 — 여러 층에 걸친 기능은 내보내기 자체가 일입니다.[5]",
+   "how_far": "면접에서는 **누구와 무엇을 합의했고, 어디서 막혔고, 어떻게 단계적으로 내보냈나**(기능 플래그·베타·되돌리기)를 묻게 됩니다.{추론}",
+   "refs": [
+    1,
+    4,
+    5
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A Bachelor's degree in Computer Science or a similar technical field, or equivalent practical experience",
+   "short": "컴퓨터공학 학사 또는 그에 맞먹는 실무 경험이면 된다.",
+   "why": "'equivalent practical experience' 가 붙어 학위가 없어도 길이 열려 있습니다.[1] 같은 회사 다른 엔지니어 공고들도 같은 문장을 씁니다.[3]",
+   "how_far": "8년 이상 경력 요건이 이 자리에서는 더 무겁습니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiar with how version control systems work under the hood",
+   "short": "Git 을 쓰는 법이 아니라, 버전을 어떻게 저장·비교·병합하는지 속 구조를 알아야 해서.",
+   "why": "이 자리가 만드는 것이 곧 게임 콘텐츠용 버전 관리입니다 — 패키지 버전·스크립트 커밋·장소 버전·자산 버전 되돌리기.[4][11][12][13] 커뮤니티가 원하는 것도 'Git 같은' 커밋 기록이고[20], 회사는 바깥 저장소의 내용을 패키지로 밀어 넣는 API 를 만든다고 했습니다.[6]",
+   "level": {
+    "basic": "커밋·브랜치·병합·충돌이 무엇인지 · diff 를 읽는다",
+    "work": "Git 의 객체(blob·tree·commit)와 내용 해시 · 3-way 병합 · 큰 파일 다루기(LFS 같은 방식)",
+    "team": "텍스트가 아닌 **객체 나무(장소·모델)** 의 diff·병합 설계 · 실시간 협업(동시 편집)과 커밋 기록을 한 모델로 · 옛 버전을 오래 보관하는 저장 비용"
+   },
+   "actually": {
+    "items": [
+     "**내용으로 이름 붙이기** — Git 은 파일 내용의 해시를 그 내용의 이름으로 쓴다. 같은 내용은 한 번만 저장되고, 한 글자만 달라도 이름이 바뀐다.[21]",
+     "**3-way 병합** — 두 결과만 비교하지 않고 공통 조상과 비교해 누가 바꿨나를 본다(업무 다섯째 줄의 예).",
+     "**잠금 대 병합** — 옛 Team Create 는 스크립트를 잠갔고, Drafts 는 잠금을 없애고 병합 도구를 줬다.[8]",
+     "**실시간 협업 자료구조** — 서버 없이도 동시 편집을 자동으로 합치는 CRDT 같은 방식이 공개 연구로 정리돼 있다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "Git 이 파일 내용에 붙이는 이름 — 직접 계산해 git 과 맞춰 보기",
+     "body": "\"blob <크기>\\0\" + 내용의 SHA-1 이 Git 의 blob 이름입니다.[21] 첫 줄 출력은 같은 내용을 `git hash-object --stdin` 에 넣었을 때와 똑같이 `b376c99…` 가 나왔습니다(직접 돌림).",
+     "lang": "python",
+     "code": "import hashlib\ndef blob_id(data: bytes) -> str:\n    return hashlib.sha1(b\"blob %d\\0\" % len(data) + data).hexdigest()\na = b\"print('hello')\\n\"\nb = b\"print('hello!')\\n\"\nprint(blob_id(a))\nprint(blob_id(a) == blob_id(bytes(a)))   # 같은 내용 → 같은 이름(한 번만 저장)\nprint(blob_id(b))                        # 한 글자만 달라도 다른 이름\n# b376c9941fda362c8d2c5c8ddb35db3e0b003402\n# True\n# 0df117e334e7fc0f081465177bf3aca40ef57a5b"
+    }
+   ],
+   "how_far": "Git 을 다시 만들 정도는 아니어도, **객체 저장·해시·병합 알고리즘이 왜 그렇게 생겼는지 설명하고, 그것을 '파일이 아닌 3D 장면'에 옮기면 무엇이 달라지는지** 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    4,
+    6,
+    8,
+    11,
+    12,
+    13,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "pro-git-ko",
+    "local-first"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiar with 3D scene and game development tools and workflows",
+   "short": "3D 장면이 어떻게 생겼고, 게임 팀이 그 위에서 어떤 순서로 일하는지 알아야 해서.",
+   "why": "로블록스 장소는 Instance 를 상속한 객체 나무(데이터 모델)이고, 장소의 진실은 이 나무에 있습니다.[19] 스크립트를 복사하면 원본을 가리키는 게 아니라 완전히 따로 노는 사본이 됩니다 — 그래서 재사용 단위(패키지)가 따로 필요합니다.[19] 모델·애니메이션은 같은 자산 번호로 갱신되지만 이미지·소리는 새로 올려야 합니다.[19]",
+   "actually": {
+    "items": [
+     "**장면 = 객체 나무** — 부모·자식·속성. 패키지는 이 나무의 한 가지를 재사용 단위로 묶은 것이다.[4][19]",
+     "**중첩** — 패키지 안의 패키지를 고치면 바깥 패키지도 '수정됨'이 되고, 안쪽을 먼저 발행해야 한다.[4]",
+     "**게임 팀의 흐름** — 아트(모델·텍스처) → 레벨 배치 → 스크립트 → 테스트 → 발행. 바깥 도구(Blender·VS Code)와 Studio 를 오간다.[13][19]{추론}",
+     "**무엇이 '수정'인가** — 패키지 뿌리의 이름·위치·회전을 바꾸는 건 수정으로 치지 않는다 — 배치는 사본마다 다른 게 당연해서다.[4]"
+    ]
+   },
+   "how_far": "3D 아티스트일 필요는 없지만, Unity·Unreal·Roblox 중 하나로 **장면을 직접 꾸려 팀과 공유해 본** 정도의 감각이 필요합니다.{추론}",
+   "refs": [
+    4,
+    13,
+    19
+   ],
+   "study": [
+    "packages-doc",
+    "game-engine-arch"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiar with file storage systems or network protocols",
+   "short": "콘텐츠가 어디에 어떻게 저장되고 어떤 길로 기기에 내려가는지를 다루는 자리라서.",
+   "why": "로블록스는 업로드된 콘텐츠를 백엔드 콘텐츠 플랫폼에 저장하고 원본을 남겨 두며, 기기에 맞는 모양은 요청이 올 때 만들어 캐시합니다.[15] 바깥에서 올릴 때는 Open Cloud 자산 API 를 쓰고, 파일 종류마다 크기·길이 한도와 '갱신 가능 여부'가 다릅니다.[13]",
+   "actually": {
+    "items": [
+     "**버전마다 따로 저장** — 자산·패키지는 번호 붙은 버전으로 쌓이고 옛 버전으로 되돌린다.[4][13]",
+     "**한 번 만들고 캐시** — 안드로이드용으로 바꾼 결과를 저장해 다음 안드로이드 기기는 다시 계산하지 않는다.[15]",
+     "**업로드 한도** — 자산 생성·갱신은 요청당 하나, 파일은 최대 20MB(영상 같은 예외가 표에 따로 있다).[13]",
+     "**전송 규약** — 큰 파일을 나눠 올리기, 끊기면 이어 올리기, 요청 수 제한 같은 HTTP 수준의 일.[13] 지연은 대역폭보다 왕복 횟수에 더 묶인다는 것이 네트워크 성능의 기본이다.[33]"
+    ]
+   },
+   "how_far": "'or' 라 둘 중 하나면 됩니다. 저장 쪽이면 내용 해시·중복 제거·캐시 무효화, 네트워크 쪽이면 지연·대역폭·재시도를 설명할 수 있는 정도.{추론}",
+   "refs": [
+    4,
+    13,
+    15,
+    26,
+    33
+   ],
+   "study": [
+    "ddia-ko",
+    "hpbn",
+    "techtalk30"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 근무 기본급은 연 $295,250~$345,040, 주식 보상·복지는 따로 — 요건이 아니라 연봉 안내다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[30] 공고 끝에 범위가 적혀 있고, 정규직은 주식 보상과 복지 페이지의 혜택을 받는다고 했습니다.[1][26]",
+   "how_far": "범위 밖이 될 수 있다고 적었으니 경력·면접 결과에 따라 협상합니다.[1] 아래 '연봉' 칸에 같은 회사 다른 자리와 견준 값이 있습니다.",
+   "refs": [
+    1,
+    26,
+    30
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "게임 엔진 에디터·DCC 도구(3D 제작 툴)·버전 관리 시스템을 안에서 만들어 본 사람[1]",
+   "'남의 작업이 조용히 사라지는 일'을 못 참는 사람 — 병합·되돌리기·옛 데이터 호환이 일의 절반[4][10]",
+   "Git·Perforce 같은 도구의 속 구조를 파 본 사람[1]",
+   "AI 에이전트가 사람처럼 콘텐츠를 고치는 세상의 협업 모델을 설계하고 싶은 사람[1][14]"
+  ],
+  "hard": [
+   "C++ 8년 + 멀티플레이 엔진 내부 경험 — 웹 백엔드 경력만으로는 맞추기 어렵다[1]",
+   "Team Create·패키지 저장 구조는 공개 설계 문서가 없어 준비는 공식 문서·DevForum 공지로 할 수밖에 없다[4][10]",
+   "미국 본사 주 3일 출근, 일부 비자는 지원이 어렵다고 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "패키지 새 버전이 나왔는데 내 사본은 색을 바꿔 둔 상태입니다. 무엇을 자동으로 하고 무엇을 사람에게 묻겠어요?",
+   "a": "지금 공식 동작(고친 사본은 건너뜀)과 3-way 병합의 차이.[4]"
+  },
+  {
+   "q": "Git 은 파일 내용을 어떻게 저장하고, 같은 파일이 두 번 커밋되면 어떻게 되나요?",
+   "a": "내용 해시를 이름으로 쓰는 객체 저장.[21]"
+  },
+  {
+   "q": "실시간 공동 편집(Live Scripting)과 초안·커밋(Drafts)을 한 제품에 둘 다 두는 이유는?",
+   "a": "로블록스가 두 모드를 함께 두는 까닭과 각자의 저장 시점.[8][9]"
+  },
+  {
+   "q": "에이전트 열 개가 한 장소를 동시에 고친다면 무엇이 먼저 깨지나요?",
+   "a": "회사가 다음 일로 꼽은 병렬 에이전트.[14]"
+  },
+  {
+   "q": "같은 3D 모델을 안드로이드와 고성능 PC 에 다르게 보내려면 저장·캐시를 어떻게 하나요?",
+   "a": "원본 보관 + 요청 때 변환 + 캐시.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer - Content Lifecycle",
+   "url": "https://careers.roblox.com/jobs/7650307",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Studio·플랫폼에서 크리에이터와 AI 에이전트가 재사용 콘텐츠를 만들고·나누고·관리하는 흐름의 구조·설계, 기본급 $295,250~$345,040, 화·수·목 출근, 일부 비자 지원 어려움"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Careers · Principal Engineer, Studio Builder Tools",
+   "url": "https://careers.roblox.com/jobs/7834163",
+   "kind": "posting",
+   "note": "같은 Studio 조직 수석 — 처음 개발자부터 전문 스튜디오까지, 후배를 이끄는 문장, 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Careers · Principal Software Engineer, Engine Tools (Data Model)",
+   "url": "https://careers.roblox.com/jobs/7744272",
+   "kind": "posting",
+   "note": "엔진 쪽 수석 — C++ 8년 이상, 같은 리더십·테스트 문장, 기본급 $295,250~$345,040(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Creator Docs · Packages",
+   "url": "https://create.roblox.com/docs/projects/assets/packages",
+   "kind": "company",
+   "note": "PackageLink, 발행 = 새 버전, 자동 갱신은 Studio 에서 장소를 열 때, 수정하면 자동 갱신 꺼짐, 뿌리 이름·위치·회전은 수정 아님, '모두 갱신'은 고친 사본을 건너뜀, 중첩 패키지 규칙, 권한(사용·보기/편집), 버전 비교(화면·속성·스크립트)와 되돌리기"
+  },
+  {
+   "n": 5,
+   "title": "DevForum · Improved Visibility of Package State and Actions",
+   "url": "https://devforum.roblox.com/t/improved-visibility-of-package-state-and-actions/3065472",
+   "kind": "company",
+   "date": "2024-07-12",
+   "note": "공식 공지 — 탐색기 패키지 상태 6가지, 3D 화면 우클릭 메뉴, 되돌린 뒤 2024-08-07 다시 배포, 다음 일로 발행 메모·오픈소스 코드 배포용 발행 API"
+  },
+  {
+   "n": 6,
+   "title": "DevForum · YOU Should use Packages. Yes, YOU!",
+   "url": "https://devforum.roblox.com/t/you-should-use-packages-yes-you/3182086",
+   "kind": "company",
+   "date": "2024-10-04",
+   "note": "Roblox Staff 게시판 — 일괄 갱신·자동 갱신·권한·중첩·되돌리기. 11번 답글(로블록스 직원)이 GitHub 같은 저장소 내용을 패키지로 밀어 넣는 API 를 만드는 중이라고 답함"
+  },
+  {
+   "n": 7,
+   "title": "DevForum · Packages Phase 2: Advanced Updates [LIVE!]",
+   "url": "https://devforum.roblox.com/t/packages-phase-2-advanced-updates-live/280679",
+   "kind": "company",
+   "date": "2019-06-03",
+   "note": "자동 갱신(기본 꺼짐)·일괄 갱신 도입. 갱신은 장소를 발행하지 않아 실서버는 손으로 발행해야 함, 자동 발행은 실게임에 '매우 위험'해 분리"
+  },
+  {
+   "n": 8,
+   "title": "DevForum · Collaborative Editing has arrived",
+   "url": "https://devforum.roblox.com/t/collaborative-editing-has-arrived/401676",
+   "kind": "company",
+   "date": "2019-12-05",
+   "note": "스크립트 잠금 해제, 나만 보는 초안, 커밋하면 모두에게, 서버본과 비교, 충돌마다 내 것·서버 것·직접 편집 선택"
+  },
+  {
+   "n": 9,
+   "title": "DevForum · Live Scripting Beta",
+   "url": "https://devforum.roblox.com/t/live-scripting-beta/2640607",
+   "kind": "company",
+   "date": "2023-10-10",
+   "note": "실시간 공동 스크립팅, 5분마다·닫을 때 자동 저장, 저장이 스크립트 버전 기록에 남음, Collaborative Editing 은 Drafts 로 이름을 바꿔 남김"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Creator Docs · Collaboration",
+   "url": "https://create.roblox.com/docs/projects/collaboration",
+   "kind": "company",
+   "note": "Team Create, 협업자 나이 확인, 권한(소유자·편집·플레이·없음), 세션 중 4분마다 클라우드 자동 저장, Live scripting 기본·Drafts 는 설정으로, 되돌리기 전 협업을 끄라는 주의"
+  },
+  {
+   "n": 11,
+   "title": "DevForum · Redesigned Place Version History in Studio",
+   "url": "https://devforum.roblox.com/t/redesigned-place-version-history-in-studio/4451086",
+   "kind": "company",
+   "date": "2026-02-27",
+   "note": "버전 메모·검색, 날짜·저장 종류·발행·협업자 필터, 도킹 창. 2026-03-06 갱신으로 발행 때 메모를 선택으로"
+  },
+  {
+   "n": 12,
+   "title": "DevForum · Script Version History Phased Rollout",
+   "url": "https://devforum.roblox.com/t/script-version-history-phased-rollout/1079061",
+   "kind": "company",
+   "date": "2021-03-01",
+   "note": "커밋·적용·저장 때 스크립트 버전 생성, 버전 번호·시각·작성자, 이전 버전과 비교"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Creator Docs · Open Cloud Assets API (usage guide · v1 reference)",
+   "url": "https://create.roblox.com/docs/cloud/guides/usage-assets",
+   "kind": "company",
+   "note": "자산 만들기·고치기·버전 목록·버전 되돌리기(베타), 요청당 자산 하나·최대 20MB, 파일 종류별 한도, 내용 갱신은 지금 .fbx 만. 참조 https://create.roblox.com/docs/reference/cloud/assets/v1"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Studio is Going Agentic",
+   "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic",
+   "kind": "company",
+   "date": "2026-04-15",
+   "note": "Nick Tornow(엔지니어링 SVP) — 계획 모드, 상위 1,000 크리에이터 중 44% 가 AI 도구 사용, 다음 일로 병렬 에이전트·클라우드 장시간 에이전트"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Tech Talks EP30: SLIM and Cloud Transcoding",
+   "url": "https://about.roblox.com/newsroom/2025/12/roblox-tech-talks-episode-30-slim-and-cloud-transcoding",
+   "kind": "company",
+   "date": "2025-12-01",
+   "note": "데이비드 바수츠키와 Varun Mani·Sergey Makeev·Tsvetan Tsvetanov, 페이지의 대본 전부 확인 — 업로드는 백엔드 콘텐츠 플랫폼에 저장, 원본 보관, 요청 때 변환(lazy)·기기별 모양·캐시, 서버가 중요도를 매기고 클라이언트가 기기에 맞게 받음"
+  },
+  {
+   "n": 16,
+   "title": "Tech Talks EP26: The Roblox Engine (YouTube 1MTslC_-_Cc)",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "kind": "company",
+   "date": "2025-05-29",
+   "note": "엔진 리더들 — 같은 C++ 빌드를 모바일·PC·콘솔·VR·서버에, 지금도 C++ 코드 리뷰(같은 회사 다른 풀이가 자막 전부 확인)"
+  },
+  {
+   "n": 17,
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "kind": "company",
+   "date": "2026-01-12",
+   "note": "약 20년 코드 기록, 최근 3년 PR 70만·리뷰 의견 170만, 레거시 C++·템플릿 인스턴스화가 어려운 경우(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 18,
+   "title": "DevForum · Studio improvements to reduce the frequency of hangs",
+   "url": "https://devforum.roblox.com/t/studio-improvements-to-reduce-the-frequency-of-hangs/3427096",
+   "kind": "company",
+   "date": "2025-01-30",
+   "note": "장소 열기·팀 협업 35%, 2024년 멈춤 46% 제거, 새 기능 멈춤 감시(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Creator Docs · Onboarding for developers",
+   "url": "https://create.roblox.com/docs/onboarding/developers",
+   "kind": "company",
+   "note": "자산은 전역 고유 자산 번호, 모델·애니메이션은 제자리 갱신·이미지·소리는 새로 업로드, 스크립트 복사는 독립 사본, 바깥 편집기는 Script Sync·Rojo. 데이터 모델은 https://create.roblox.com/docs/projects/data-model"
+  },
+  {
+   "n": 20,
+   "title": "DevForum · Commit History and Better Version Control (기능 요청)",
+   "url": "https://devforum.roblox.com/t/commit-history-and-better-version-control/3992449",
+   "kind": "reference",
+   "date": "2025-10-12",
+   "note": "커뮤니티 기능 요청 — Git 같은 장소 전체 커밋 기록(보기·되돌리기·메모)과 그래프 API. 회사 공지가 아니다"
+  },
+  {
+   "n": 21,
+   "title": "Pro Git 2판 · 10장 Git의 내부 — Git 개체",
+   "url": "https://git-scm.com/book/ko/v2/Git%EC%9D%98-%EB%82%B4%EB%B6%80-Git-%EA%B0%9C%EC%B2%B4",
+   "kind": "reference",
+   "note": "blob·tree·commit 개체, 내용의 SHA-1 해시로 이름 붙이는 저장소"
+  },
+  {
+   "n": 22,
+   "title": "Ink & Switch · Local-first software",
+   "url": "https://www.inkandswitch.com/local-first/",
+   "kind": "reference",
+   "date": "2019",
+   "note": "Kleppmann 등 — 클라우드 앱과 협업, CRDT 로 동시 편집을 자동으로 합치는 방식의 장단점"
+  },
+  {
+   "n": 23,
+   "title": "Software Engineering at Google · 11장 Testing Overview",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "kind": "reference",
+   "note": "테스트 크기(작은·중간·큰)와 비율, 불안정 테스트의 비용"
+  },
+  {
+   "n": 24,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기·후배 키우기"
+  },
+  {
+   "n": 25,
+   "title": "DevForum · Server Authority Studio Beta – Insights from Engineers",
+   "url": "https://devforum.roblox.com/t/server-authority-studio-beta-insights-from-engineers/4139321",
+   "kind": "company",
+   "date": "2025-12-09",
+   "note": "새 복제는 관련도 우선, 속성 갱신 순서 보장 없음, 서버가 기준(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 27,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 28,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식"
+  },
+  {
+   "n": 29,
+   "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+   "kind": "company",
+   "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 30,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 31,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 32,
+   "title": "PocketGamer.biz · Roblox workforce grows 24% to over 3,000 full-time staff",
+   "url": "https://www.pocketgamer.biz/roblox-workforce-grows-24-to-over-3000-full-time-staff/",
+   "kind": "news",
+   "note": "연차보고서 기준 2025-12-31 정규직 3,065명"
+  },
+  {
+   "n": 33,
+   "title": "Ilya Grigorik · High Performance Browser Networking",
+   "url": "https://hpbn.co/",
+   "kind": "reference",
+   "note": "지연·대역폭·TCP·TLS·HTTP 의 성능 — O'Reilly 책, 웹에서 무료 공개"
+  },
+  {
+   "n": 34,
+   "title": "DevForum · Next Gen Studio UI Preview is here! [Beta]",
+   "url": "https://devforum.roblox.com/t/next-gen-studio-ui-preview-is-here-beta/3075390",
+   "kind": "company",
+   "date": "2024-07-18",
+   "note": "옛 화면이 낡은 패턴과 얽혀 멈춤·크래시, 여러 스레드 Modular Studio Framework, UI 를 Qt/C++ → Luau 로(같은 회사 다른 풀이에서 확인)"
+  }
+ ],
+ "caveat": "로블록스는 Content Lifecycle 팀의 범위와 Team Create·패키지의 내부 저장·병합 구조를 공개 문서로 내지 않았습니다. 그래서 '무엇이 있나'는 Creator Docs·DevForum 공식 공지·Tech Talks 대본에서, '보통 어떻게 하나'(내용 해시·3-way 병합·CRDT)는 Pro Git·Ink & Switch 같은 공개 자료와 직접 돌린 작은 파이썬 예로 보였습니다 — 로블록스가 그렇게 한다는 뜻이 아닙니다. 2019~2021년 공지는 오래돼 지금 동작과 다를 수 있고(예: Live Scripting 은 2023년 베타 공지와 지금 문서의 기본값 표기가 다름), 이 팀 자체의 발표 영상은 찾지 못했습니다. SIGGRAPH 2026 SLIM 발표 자료는 파일이 커서 읽지 못했습니다.",
+ "resources": [
+  {
+   "id": "packages-doc",
+   "title": "Packages",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/projects/assets/packages",
+   "why": "이 팀이 다루는 재사용 단위의 지금 규칙 — 발행·자동 갱신·수정 상태·중첩·권한·버전 비교. Studio 를 깔고 직접 따라 해 본다."
+  },
+  {
+   "id": "collab-doc",
+   "title": "Collaboration (Team Create · Live scripting · Drafts)",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/projects/collaboration",
+   "why": "같은 장소를 여럿이 고치는 세 가지 방식과 저장 시점·되돌리기 주의. 업무 둘째 줄 '바탕 구조'가 묶어야 할 대상."
+  },
+  {
+   "id": "version-history-post",
+   "title": "Redesigned Place Version History in Studio",
+   "by": "Roblox DevForum 공식 공지 · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/redesigned-place-version-history-in-studio/4451086",
+   "why": "가장 최근의 버전 기능 공지와 댓글의 요청들 — 크리에이터가 버전 관리에 무엇을 원하는지 감을 잡는다."
+  },
+  {
+   "id": "assets-api-doc",
+   "title": "Open Cloud · Assets API",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://create.roblox.com/docs/cloud/guides/usage-assets",
+   "why": "바깥 도구가 자산을 올리고 버전을 되돌리는 API 와 파일별 한도. 요건 '파일 저장·네트워크 규약'을 이 회사 말로 본다."
+  },
+  {
+   "id": "techtalk30",
+   "title": "Roblox Tech Talks EP30: SLIM and Cloud Transcoding",
+   "by": "Roblox · 2025-12",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/12/roblox-tech-talks-episode-30-slim-and-cloud-transcoding",
+   "why": "업로드된 콘텐츠가 저장·변환·캐시돼 기기로 가는 길을 회사 엔지니어들이 직접 설명한다. 페이지에 대본이 있다."
+  },
+  {
+   "id": "techtalk26",
+   "title": "Tech Talks EP26: The Roblox Engine",
+   "by": "Roblox · 2025-05",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "why": "엔진 리더들이 말하는 C++ 엔진의 원칙(같은 빌드를 모든 기기에) — 요건 첫 줄의 '큰 C++ 시스템'이 어떤 곳인지."
+  },
+  {
+   "id": "pro-git-ko",
+   "title": "Pro Git 2판 (한국어) — 10장 Git의 내부",
+   "by": "Scott Chacon · Ben Straub · git-scm.com",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "요건 '버전 관리의 속 구조'를 바로 채운다 — 개체·해시·참조·팩 파일. 10장을 손으로 따라 치며 .git 폴더를 열어 본다."
+  },
+  {
+   "id": "local-first",
+   "title": "Local-first software: You own your data, in spite of the cloud",
+   "by": "Martin Kleppmann 외 · Ink & Switch · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.inkandswitch.com/local-first/",
+   "why": "실시간 협업과 오프라인 편집을 어떻게 합치나 — CRDT·Git 식 병합·클라우드 앱의 장단점 비교. 업무 둘째 줄의 설계 질문을 넓게 본다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·충돌 해결·인코딩과 스키마 진화(옛 데이터 읽기) 장이 이 자리의 저장·동기화 문제와 그대로 겹친다."
+  },
+  {
+   "id": "hpbn",
+   "title": "High Performance Browser Networking",
+   "by": "Ilya Grigorik · O'Reilly",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hpbn.co/",
+   "why": "지연·대역폭·TCP·HTTP 의 성능을 숫자로. 요건 '네트워크 규약'과 '지연·처리량'을 설명할 말이 생긴다."
+  },
+  {
+   "id": "game-engine-arch",
+   "title": "게임 엔진 아키텍처",
+   "by": "제이슨 그레고리 · 에이콘출판",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98",
+   "why": "엔진·에디터·자산 파이프라인·멀티플레이어가 어떻게 나뉘는지. 요건 '멀티플레이 엔진 내부'와 '3D 장면·제작 흐름'의 지도."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "현대 C++ 의 소유권·이동·동시성 기본기. 요건 'C++ 8년'을 설계 검토에서 쓸 말로 바꾼다."
+  },
+  {
+   "id": "swe-book-testing",
+   "title": "Software Engineering at Google · Testing Overview",
+   "by": "Titus Winters 외 · O'Reilly(웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "why": "테스트 크기·비율·불안정 테스트 — 업무 다섯째 줄 '자동 테스트를 북돋운다'를 팀 규칙으로 만드는 법."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "권한 없이 여러 팀을 맞추고 후배를 키우는 수석의 일. 업무 셋째·넷째 줄과 요건 '여러 팀에 걸친 기능'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Studio 에서 직접 협업해 보기",
+   "time": "1주",
+   "goal": "패키지·Team Create·Drafts·버전 기록이 지금 어떻게 동작하는지 손으로 안다.",
+   "resources": [
+    "packages-doc",
+    "collab-doc",
+    "version-history-post"
+   ],
+   "task": "계정 두 개로 Team Create 장소를 만들고, 상자 모델을 패키지로 발행해 두 장소에 넣는다. 한쪽 사본의 색을 바꾼 뒤 새 버전을 발행해 '모두 갱신'이 무엇을 건너뛰는지, 버전 비교 화면에 무엇이 뜨는지 기록한다."
+  },
+  {
+   "title": "버전 관리의 속 구조",
+   "time": "2주",
+   "goal": "Git 의 개체 저장과 3-way 병합을 손으로 설명하고 작은 판을 만들 수 있다.",
+   "resources": [
+    "pro-git-ko"
+   ],
+   "task": "Pro Git 10장을 따라 .git 개체를 직접 만들어 본 뒤, 위 예처럼 파이썬으로 '내용 해시 저장소 + 커밋 + 3-way 병합' 장난감을 200줄 안에 짠다. 텍스트 대신 JSON 객체 나무(부모·자식·속성)를 병합하게 바꿔 본다."
+  },
+  {
+   "title": "동시 편집과 동기화",
+   "time": "2~3주",
+   "goal": "실시간 공동 편집과 커밋식 협업의 차이·충돌 처리 방식을 설계 문서로 쓸 수 있다.",
+   "resources": [
+    "local-first",
+    "ddia-ko"
+   ],
+   "task": "2단계 장난감에 웹소켓 서버를 붙여 클라이언트 둘이 같은 객체 나무를 고치게 하고, '마지막 쓰기가 이김'과 속성 단위 병합을 둘 다 구현해 같은 편집 순서에서 결과를 비교한다."
+  },
+  {
+   "title": "저장·전송 다루기",
+   "time": "1~2주",
+   "goal": "큰 자산을 버전별로 저장하고, 기기에 맞는 형태로 캐시해 보내는 흐름을 그릴 수 있다.",
+   "resources": [
+    "assets-api-doc",
+    "techtalk30",
+    "hpbn"
+   ],
+   "task": "가상 3D 파일(큰 바이트 덩어리)을 내용 해시로 저장하고 중복을 없애는 작은 서버를 만든다. 요청 때 '저화질판'을 만들어 캐시하고, 두 번째 요청이 계산을 건너뛰는지 로그로 확인한다."
+  },
+  {
+   "title": "엔진·수석의 시야 (계속)",
+   "time": "계속",
+   "goal": "C++ 엔진 구조와 여러 팀을 끄는 방식을 면접에서 자기 경험과 엮어 말할 수 있다.",
+   "resources": [
+    "game-engine-arch",
+    "effective-modern-cpp",
+    "techtalk26",
+    "swe-book-testing",
+    "staffeng"
+   ],
+   "task": "지금까지 만든 것을 한 장짜리 설계 문서(목표·대안·옛 데이터 호환·테스트 계획·단계별 배포)로 정리하고, 병합 규칙 표 테스트를 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 엔진 쪽 수석과 같은 칸, 같은 Studio 조직의 Builder Tools 수석보다 한 칸 아래다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 글",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [28]"
+   },
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $394,921",
+    "basis": "공시 · 2025 회계연도",
+    "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [29]"
+   },
+   {
+    "label": "같은 회사 Principal Software Engineer, Engine Tools (Data Model)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "엔진 쪽 수석 — 이 자리와 같은 범위 [3]"
+   },
+   {
+    "label": "같은 Studio 조직 Principal Engineer, Studio Builder Tools",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "드래거·애니메이션·지형 도구 수석 [2]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [31]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [30]. 같은 '수석' 이름이라도 Studio Builder Tools 수석보다 한 칸 아래 범위다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [26]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [28]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [26]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [27]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [32]."
+ }
+}

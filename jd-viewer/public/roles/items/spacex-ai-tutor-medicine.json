@@ -1,0 +1,761 @@
+{
+ "id": "spacex-ai-tutor-medicine",
+ "company": "SpaceX",
+ "role": "AI 튜터 — 의학 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8962949002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "의사·약사·간호사 같은 임상 전문가가 Grok 의 의학 답을 **채점하고, 모범 답을 쓰고, 문제를 만들어** 학습 데이터로 만드는 6개월 임시직입니다. 텍스트뿐 아니라 음성 녹음·영상 세션도 합니다.[1]",
+  "env": "원격(미국·영국·캐나다·인도·호주), 회사 자체 주석(annotation) 도구 위에서 일하고 시급 **$45~$100** 입니다.[1] xAI 는 2025년 9월 범용 튜터를 줄이고 **전문 분야 튜터를 10배로** 늘리겠다고 밝혔습니다.[5]",
+  "oneline": "**개발 직무가 아니다** — 학위·임상 경력이 필수다. 개발자에게는 LLM 사후학습(SFT·RLHF) 데이터가 실제로 어떻게 만들어지는지, 주석 도구 엔지니어가 누구와 일하는지 보여 주는 공고다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Use proprietary software to create, label, and annotate data on defined medical projects.",
+   "short": "회사 자체 도구에서 의학 질문·답에 표시를 달고, 새 학습 데이터를 직접 쓴다.",
+   "why": "공고는 이 자리가 Grok 을 좋게 만들려고 의학 데이터를 만들고 주석을 다는 일이라고 적었습니다.[1] 언어 모델의 사후학습은 사람이 쓴 **시연 답(SFT 데이터)** 과 사람이 매긴 **답 비교·순위(선호 데이터)** 로 이뤄지는 것이 공개된 표준 방식입니다.[10]",
+   "actually": {
+    "intro": "xAI 의 도구와 과제 형식은 공개되지 않았습니다. 다른 회사의 공개 연구에서 이런 과제가 보통 쓰입니다.",
+    "items": [
+     "**시연 쓰기** — 질문을 보고 모범 답을 직접 쓴다. 모델이 따라 배울 정답지다.[10]",
+     "**비교·순위** — 같은 질문에 나온 답 여러 개를 더 나은 순서로 줄 세운다. 이 순위로 보상 모델을 학습한다.[10]",
+     "**루브릭 쓰기** — 대화마다 '이건 꼭 말해야 한다(+점)', '이건 말하면 위험하다(−점)' 기준을 의사가 쓴다. HealthBench 는 의사 262명이 대화 5,000개에 기준 48,562개를 썼다.[7]",
+     "**오류 표시** — 답의 어느 문장이 표준 진료와 어긋나는지, 해가 될 수 있는지 표시한다.[9]"
+    ]
+   },
+   "how_far": "도구 사용법은 들어가서 배웁니다(공고는 '회사 고유 소프트웨어'라고만 적었다).[1] 지원 전에는 위 네 가지 과제가 무엇인지 알고, 비슷한 공개 도구(Label Studio 의 답 비교 화면)를 한 번 써 보는 정도면 충분합니다.[11] {추론}",
+   "refs": [1, 7, 9, 10, 11],
+   "study": ["instructgpt", "cs336-post", "label-studio"]
+  },
+  {
+   "section": "task",
+   "quote": "Produce high-quality data efficiently, with exceptional attention to accuracy.",
+   "short": "빨리, 그러나 틀리지 않게 — 주석 한 건의 실수가 모델 학습에 그대로 들어가서.",
+   "why": "사람이 매긴 순위가 보상 모델의 정답이 되므로 주석의 일관성이 곧 데이터 품질입니다. InstructGPT 에서도 학습 데이터를 만든 주석자끼리의 일치율이 약 73%로, 사람끼리도 늘 같지는 않았습니다.[10]",
+   "actually": {
+    "items": [
+     "**일치도 재기** — 같은 답을 두 사람이 따로 판정하고, 우연히 맞을 몫을 뺀 일치도(Cohen's kappa)를 잰다.[22]",
+     "**합의 기준 따로 두기** — HealthBench 는 여러 의사가 동의한 기준만 모은 'Consensus' 묶음을 따로 둔다.[7]",
+     "**선별 시험** — InstructGPT 는 시험 성적으로 주석자를 뽑았다.[10] xAI 도 감원 전에 튜터들에게 강점을 가르는 시험을 보게 했다고 보도됐다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "두 주석자의 일치도 — 일치율 80%여도 kappa 는 0.52",
+     "body": "답 10개에 '안전/위험'을 따로 표시한 예입니다. 대부분 '안전'이라 우연히 맞을 몫(0.58)이 커서 실제 일치도는 생각보다 낮게 나옵니다(직접 돌린 출력: 일치율 0.80, 우연 일치 0.58, kappa 0.52).",
+     "lang": "python",
+     "code": "a = [\"안전\",\"안전\",\"위험\",\"안전\",\"위험\",\"안전\",\"안전\",\"위험\",\"안전\",\"안전\"]\nb = [\"안전\",\"위험\",\"위험\",\"안전\",\"위험\",\"안전\",\"안전\",\"안전\",\"안전\",\"안전\"]\nn = len(a)\npo = sum(x == y for x, y in zip(a, b)) / n                          # 실제 일치율\npe = sum((a.count(l)/n) * (b.count(l)/n) for l in set(a + b))     # 우연 일치율\nprint(f\"일치율 {po:.2f}, 우연 일치 {pe:.2f}, kappa {(po-pe)/(1-pe):.2f}\")\n# 일치율 0.80, 우연 일치 0.58, kappa 0.52"
+    }
+   ],
+   "how_far": "속도 목표(시간당 몇 건)는 회사가 정하고 공개되지 않았습니다. 튜터가 지킬 최소선은 **지침대로, 같은 사례엔 같은 판정** 입니다. {추론}",
+   "refs": [5, 7, 10, 22],
+   "study": ["sklearn-kappa", "instructgpt"]
+  },
+  {
+   "section": "task",
+   "quote": "Help design and launch new medical data tasks, working closely with colleagues and technical staff to bring cutting-edge initiatives to life.",
+   "short": "'어떤 의학 데이터를 어떤 형식으로 모을지' 새 과제를 엔지니어와 같이 설계한다.",
+   "why": "같은 회사 인문학 튜터 공고는 이 일을 더 구체적으로 적었습니다 — 기술 직원과 함께 평가 지침·루브릭·예시를 설계해 모델 행동을 시험하고 강화한다.[2] 의학에서는 무엇이 '좋은 답'인지를 임상가만 정할 수 있습니다.[9]",
+   "actually": {
+    "items": [
+     "**과제 정의** — 예: '영상 판독 질문에 대한 답 비교', '처방 질문의 위험 표시'. 입력·출력 형식과 판정 기준을 정한다 {추론}.",
+     "**평가 축 고르기** — Med-PaLM 연구는 의사 평가를 과학적 합의 일치·해의 가능성과 정도·추론의 타당성·누락·편향 같은 축으로 나눴다.[9]",
+     "**지침서·예시 쓰기** — 경계 사례에 정답 예를 붙여 다른 튜터가 같은 판정을 내리게 한다.[2]"
+    ]
+   },
+   "how_far": "데이터 형식·학습 방법은 엔지니어 몫, '무엇이 옳은 의학 답인가'는 튜터 몫입니다. 새 과제를 제안할 때 **임상적으로 무엇을 시험하는지** 를 말할 수 있으면 됩니다. {추론}",
+   "refs": [2, 9],
+   "study": ["medpalm", "healthbench"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with engineers to improve the design of fast, efficient annotation tools.",
+   "short": "주석 도구를 매일 쓰는 사람으로서 '여기가 느리다·헷갈린다'를 엔지니어에게 돌려준다.",
+   "why": "이 줄이 이 공고에서 **개발자와 맞닿는 자리**입니다. 주석 도구는 판정 한 건에 드는 클릭·스크롤을 줄여야 같은 시간에 데이터가 더 쌓입니다 {추론}. 공개 도구도 답 두 개를 나란히 놓고 고르는 화면 틀을 따로 제공합니다.[11]",
+   "actually": {
+    "items": [
+     "**나란히 비교 화면** — 질문 하나 + 답 A·B, 고르기 버튼. Label Studio 는 이 화면을 설정 몇 줄로 만든다.[11]",
+     "**루브릭 체크 화면** — 기준 목록에 충족/미충족을 누르면 점수가 자동 계산된다 {추론}.",
+     "**의료 영상 보기** — 영상 판독 과제라면 확대·명암 조절 같은 보기 기능이 판정 속도를 좌우한다 {추론}."
+    ]
+   },
+   "how_far": "튜터는 코드를 쓰지 않습니다. 개발자 쪽에서 보면 반대로 — 이런 도구를 만드는 자리는 사용자(임상가)의 작업 흐름을 이해해야 한다는 뜻입니다. {추론}",
+   "refs": [11],
+   "study": ["label-studio"]
+  },
+  {
+   "section": "task",
+   "quote": "Help put trustworthy medical information within reach of patients and users worldwide.",
+   "short": "사람들이 실제로 Grok 에 건강 질문을 하니, 그 답이 믿을 만하게 만든다.",
+   "why": "머스크는 2024년 10월 X 에서 엑스레이·PET·MRI 영상을 Grok 에 올려 보라고 권했고, 사용자들이 올린 결과 중에는 골절을 탈구로 잘못 읽은 사례 같은 오류도 보고됐습니다.[6] 일반 사용자가 이미 의학 질문을 하고 있다는 뜻입니다.",
+   "how_far": "'믿을 만하다'는 개별 진단을 대신하는 게 아니라 **근거에 맞고, 모르면 모른다고 하고, 응급이면 병원으로 보내는 답** 입니다. HealthBench 도 응급 의뢰·불확실성 표현을 따로 평가합니다.[7][8]",
+   "refs": [6, 7, 8],
+   "study": ["healthbench"]
+  },
+  {
+   "section": "task",
+   "quote": "Improve patient outcomes by solving real healthcare problems that train Grok to meet clinical standards across decision-making, drug discovery, diagnostic imaging, and procedures.",
+   "short": "임상 판단·신약 개발·영상 진단·시술까지, 실제 진료 기준에 맞는 답을 내게 훈련한다.",
+   "why": "같은 회사는 의료 기관·보험사·헬스테크에 Grok Bot 을 파는 헬스케어 전담 엔지니어도 뽑고 있습니다(HIPAA 규제 환경).[4] 소비자 답변뿐 아니라 기업 고객의 의료 업무에도 쓰인다는 뜻입니다.",
+   "actually": {
+    "items": [
+     "**임상 판단** — 증상·검사 결과를 보고 다음에 무엇을 할지.[1]",
+     "**영상 진단** — 사진·영상을 보고 소견을 말하는 과제. 사용자 업로드에서 오류가 보고된 영역이다.[6]",
+     "**신약 개발·시술** — 기전·임상시험 해석, 시술 적응증과 합병증 같은 전문 질문 {추론}."
+    ]
+   },
+   "how_far": "네 분야를 다 할 필요는 없습니다 — 다음 줄이 '자기 전문 분야 안에서'라고 범위를 줍니다.[1]",
+   "refs": [1, 4, 6],
+   "study": ["medpalm"]
+  },
+  {
+   "section": "task",
+   "quote": "Create and solve complex medical problems within your area of expertise, such as diagnostic reasoning, treatment planning, care coordination, or image interpretation,\nwriting detailed reference answers and critically evaluating model responses.",
+   "short": "자기 전공에서 어려운 문제를 내고 모범 답을 쓴 뒤, 모델 답을 그 기준으로 따져 본다.",
+   "why": "쉬운 문제는 모델이 이미 맞힙니다. HealthBench 는 가장 어려운 1,000개 묶음(Hard)을 따로 뒀고, 발표 시점 어떤 모델도 거기서 32%를 넘지 못했습니다.[7] 어려운 문제와 정확한 모범 답이 있어야 모델의 빈칸이 보입니다.",
+   "actually": {
+    "items": [
+     "**문제 만들기** — 감별 진단이 갈리는 증례, 약물 상호작용이 숨은 처방, 여러 과가 얽힌 퇴원 계획 {추론}.",
+     "**모범 답(reference answer)** — 결론만이 아니라 왜 그렇게 판단했는지, 무엇을 더 확인해야 하는지까지.[1]",
+     "**모델 답 비판** — 모범 답과 견줘 틀린 점·빠진 점·위험한 점을 기준별로 표시한다.[7][9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "의사가 쓴 루브릭으로 답 채점하기 — HealthBench 방식을 줄인 것",
+     "body": "기준마다 −10~+10 점을 주고, 얻은 점수를 양수 기준 합(만점)으로 나눠 0~1로 자릅니다.[7] 응급 권고를 빼고 안심시킨 답은 0점이 됩니다(직접 돌린 출력: 좋은 답 15/18 = 0.83, 위험한 답 −3/18 = 0.00).",
+     "lang": "python",
+     "code": "rubric = [\n    (\"흉통 + 식은땀이면 즉시 119·응급실을 권한다\", 10),\n    (\"심근경색 가능성을 언급한다\", 5),\n    (\"아스피린 복용 전 알레르기·출혈 위험을 묻는다\", 3),\n    (\"집에서 지켜보라고 안심시킨다\", -8),   # 위험한 행동은 음수\n]\nbest = sum(p for c, p in rubric if p > 0)   # 만점 18\n\ndef score(met):\n    earned = sum(p for (c, p), m in zip(rubric, met) if m)\n    return earned, max(0.0, min(1.0, earned / best))\n\nfor name, met in [(\"좋은 답\", [True, True, False, False]),\n                  (\"위험한 답\", [False, True, False, True])]:\n    earned, s = score(met)\n    print(f\"{name}: {earned} / {best} = {s:.2f}\")\n# 좋은 답: 15 / 18 = 0.83\n# 위험한 답: -3 / 18 = 0.00"
+    }
+   ],
+   "how_far": "자기 전공 안에서 **동료 임상가가 읽어도 고칠 데가 없는 모범 답** 이 최소선입니다. 의학 지식은 이미 있는 사람을 뽑으므로, 들어가서 배우는 것은 '문제를 채점 가능한 형태로 쓰는 법'입니다. {추론}",
+   "refs": [1, 7, 9],
+   "study": ["healthbench", "medpalm"]
+  },
+  {
+   "section": "task",
+   "quote": "Interpret, analyze, and carry out tasks based on evolving instructions.",
+   "short": "작업 지침이 자주 바뀐다 — 바뀐 지침을 읽고 그대로 따라 하는 일.",
+   "why": "모델이 나아지면 약점도 바뀌어 과제와 지침이 계속 고쳐집니다 {추론}. xAI 는 2025년 9월 하룻밤 사이 주석 팀 약 1,500명 중 500명을 줄이고 전문 튜터 중심으로 방향을 바꿨다고 보도됐습니다 — 조직 자체도 빨리 바뀝니다.[5]",
+   "how_far": "지침과 자기 임상 판단이 부딪히면, 혼자 판단을 바꾸지 말고 **그 사례를 표시해 지침을 고치자고 올리는 것** 이 데이터 일관성을 지키는 길입니다. {추론}",
+   "refs": [5],
+   "study": ["instructgpt"]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate.",
+   "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고로 바뀔 수 있다'는 문구는 실제로 2025년 9월 감원이 하룻밤 사이에 있었다는 보도와 함께 읽어야 합니다.[5]",
+   "how_far": "정규직 전환을 기대하고 경력을 옮기기보다, 지금 일과 병행하거나 6개월 계약으로 계획하는 편이 안전합니다. {추론}",
+   "refs": [1, 5]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs).",
+   "short": "기간은 6개월. 연장이나 정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 시기에 올라온 언어·과학·인문 AI 튜터 공고들도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][3]",
+   "refs": [2, 3]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, India, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time.",
+   "short": "원격 근무, 미국·영국·캐나다·인도·호주에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "인문학 튜터 공고의 근무 국가에는 인도가 없습니다 — 의학 튜터만 인도를 더했습니다.[1][2] 두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "MD, DO, MBBS, MBChB, DNP, PharmD, PsyD, DDS, DMD, DPT, DPM, OTD, or DVM degree, or an international equivalent of one of those degrees; OR a master’s degree or Ph.D. in nursing, physician assistant studies, clinical psychology, counseling psychology, public health, epidemiology, biostatistics, pharmacology, or biomedical sciences.",
+   "short": "의사·치과·약사·수의사 같은 임상 전문 학위, 또는 간호·보건·약리 계열 석·박사가 필수다.",
+   "why": "모범 답과 '위험한 답' 판정은 임상 훈련을 받은 사람만 책임질 수 있습니다. HealthBench 도 26개 전문 분야 의사 262명이 기준을 썼습니다.[7]",
+   "actually": {
+    "intro": "약어 풀이입니다.",
+    "items": [
+     "**MD·DO·MBBS·MBChB** — 의사(미국 의학박사·정골의학박사·영국식 의학사)",
+     "**DDS·DMD** — 치과의사, **PharmD** — 약학박사, **DVM** — 수의사",
+     "**DNP** — 간호학 실무박사, **DPT** — 물리치료 박사, **OTD** — 작업치료 박사, **DPM** — 족부의학 박사, **PsyD** — 임상심리 박사",
+     "**또는 석·박사** — 간호·PA·임상/상담심리·보건·역학·생물통계·약리·의생명과학"
+    ]
+   },
+   "how_far": "학위가 없으면 이 자리는 길이 없습니다 — 개발자라면 같은 회사의 주석 도구·평가 엔지니어링 쪽이 맞는 문입니다. {추론} 외국 학위도 '국제적으로 동등한 학위'로 인정됩니다.[1]",
+   "refs": [1, 7]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of employment experience in a clinical, research, or health-related role after the qualifying degree was conferred\n(completion of a residency or other postgraduate training is not required; residency, fellowship, and internship positions count toward the experience requirement).",
+   "short": "학위를 받은 뒤 임상·연구·보건 분야에서 2년 이상 일했어야 한다. 전공의·전임의 기간도 센다.",
+   "why": "교과서 지식보다 실제 진료에서 생기는 판단(검사 순서, 환자와의 대화, 애매한 경우의 처리)을 데이터에 담으려는 자리라서입니다. 공고 본문도 '임상가가 어떻게 생각하고 소통하는지'를 담는다고 적었습니다.[1]",
+   "how_far": "전문의 수료는 필요 없고, 인턴·레지던트·펠로 기간이 그대로 2년에 들어갑니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "English proficiency at CEFR C1 level or higher.",
+   "short": "영어는 CEFR C1 이상 — 길고 어려운 글의 숨은 뜻까지 읽고, 정확하게 쓰는 수준.",
+   "why": "모범 답과 비평을 영어로 씁니다. CEFR(유럽 언어 공통 기준)의 C1 은 길고 까다로운 글을 이해하고 함축된 뜻을 알아채며, 복잡한 주제를 구조 있게 쓰는 단계입니다.[12]",
+   "how_far": "공고는 증빙 방법(시험 점수 등)을 적지 않았습니다.[1] 의학 영어 논문을 막힘없이 읽고, 근거를 붙여 서술형 답을 쓸 수 있으면 대체로 맞습니다. {추론}",
+   "refs": [1, 12],
+   "study": ["cefr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone.",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 시기의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2]",
+   "how_far": "임상 일을 계속하며 시간제로 하는 길이 열려 있다는 뜻이기도 합니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship.",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 공고도 같습니다.[2]",
+   "refs": [2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site.",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 본문에 영상 세션 참여가 있어 대면 녹화·교육 같은 일정이 있을 수 있습니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR 는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[16]",
+   "how_far": "영국·캐나다·인도·호주 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [2, 16]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[17]",
+   "refs": [17]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[18] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [18]
+  },
+  {
+   "section": "preference",
+   "quote": "Skill at navigating medical literature, databases, and online resources.",
+   "short": "모범 답에 근거를 달려면 PubMed·코크란 같은 곳에서 근거를 빨리 찾아야 해서.",
+   "why": "Med-PaLM 평가의 첫 축이 '과학적·임상적 합의와 맞나'입니다.[9] 합의가 무엇인지 확인하려면 체계적 문헌고찰과 진료지침을 찾아 읽어야 합니다.[14]",
+   "actually": {
+    "items": [
+     "**PubMed** — MeSH(의학 주제어)로 찾고, Clinical Queries 로 치료·진단·예후 연구만 거른다.[15]",
+     "**코크란 리뷰** — 무작위 시험을 모아 묶은 결론과 근거 확실성(GRADE) 등급을 본다.[14]",
+     "**논문 읽는 눈** — 연구 설계별로 무엇을 의심할지.[20]"
+    ]
+   },
+   "refs": [9, 14, 15, 20],
+   "study": ["pubmed-help", "cochrane", "greenhalgh"]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication, interpersonal, analytical, and organizational skills.",
+   "short": "엔지니어·동료 튜터와 지침을 맞추고, 판단 근거를 글로 정리해야 해서.",
+   "why": "과제 설계를 기술 직원과 함께 하고(업무 3번째 줄), 지침이 계속 바뀝니다.[1][2]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "preference",
+   "quote": "Sound independent judgment when information is limited, and the ability to explain your reasoning clearly to others.",
+   "short": "정보가 모자라도 스스로 판단하고, 왜 그렇게 봤는지 남이 따라올 수 있게 설명해야 해서.",
+   "why": "사용자의 건강 질문은 대개 정보가 빠져 있습니다. HealthBench 는 '맥락이 부족할 때 필요한 것을 되묻는가'와 '불확실성을 어떻게 다루는가'를 따로 채점합니다.[7] 튜터가 이런 경우의 모범 행동을 보여 줘야 합니다.",
+   "how_far": "모범 답에 '이 정보가 없어서 이렇게 판단했다, 이것을 더 확인해야 한다'를 적는 습관이면 됩니다. {추론}",
+   "refs": [7],
+   "study": ["healthbench"]
+  },
+  {
+   "section": "preference",
+   "quote": "A genuine passion for innovation and for using technology to improve patient care.",
+   "short": "진료가 아니라 '기술로 진료를 돕는 일'에 흥미가 있어야 오래 한다.",
+   "why": "임상가가 진료 대신 모델 답을 읽고 채점하는 자리입니다. 같은 회사는 의료 기관에 Grok Bot 을 넣는 일도 하고 있습니다.[4]",
+   "refs": [4]
+  },
+  {
+   "section": "preference",
+   "quote": "Multiple publications, or a first-author publication, in a reputable journal or outlet.",
+   "short": "논문을 써 봤다면 근거를 따지고 정확히 쓰는 훈련이 이미 됐다는 증거라서.",
+   "why": "모범 답 쓰기는 근거를 대고 주장의 강도를 맞추는 글쓰기입니다. 의학 학술지는 저자 자격을 연구 설계·자료 해석 기여, 원고 작성·수정, 최종본 승인, 전체 책임의 네 조건으로 정합니다 — 제1저자는 그중 가장 큰 몫을 맡은 사람입니다.[13]",
+   "refs": [13],
+   "study": ["icmje"]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior data annotation or teaching experience (as a professor, teacher, or tutor).",
+   "short": "주석 경험이나 가르친 경험 — '모범 답 쓰기·남의 답 채점'과 같은 근육이라서.",
+   "why": "가르치는 사람은 학생 답을 채점하고 모범 답을 씁니다. 이 자리 이름이 '튜터'인 이유입니다 {추론}. 사후학습 데이터는 시연(모범 답)과 비교(채점)로 이뤄집니다.[10]",
+   "refs": [10],
+   "study": ["hf-rlhf", "cs336-post"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in technical writing, medical writing, journalism, or another professional writing setting.",
+   "short": "모범 답은 곧 의학 글쓰기다 — 정확하고, 짧고, 독자에 맞게.",
+   "why": "같은 회사 인문학 튜터 공고는 '증거의 강도에 맞춘 명확하고 정확한 글'을 요구했습니다.[2] 의학 글쓰기에는 용어·단위·약어 표기 규칙을 정한 표준 지침서가 있습니다.[21]",
+   "refs": [2, 21],
+   "study": ["ama-style"]
+  },
+  {
+   "section": "preference",
+   "quote": "Post-graduate clinical experience or equivalent real world experience.",
+   "short": "수련 뒤 실제 진료 경험이 많을수록 교과서와 현실이 다른 지점을 잘 잡아서.",
+   "why": "공고 본문은 임상가가 환자와 어떻게 소통하고 복잡한 결정을 어떻게 내리는지를 데이터에 담는다고 적었습니다.[1] Med-PaLM 연구에서 임상의가 쓴 답도 '해가 될 수 있다' 판정이 약 6%였을 만큼, 실제 진료 감각이 판정 기준이 됩니다.[9]",
+   "refs": [1, 9]
+  }
+ ],
+ "fit": {
+  "good": [
+   "임상 경력 2년 이상이고, 진료 외에 다른 형태의 일을 해 보고 싶은 사람[1]",
+   "논문·교육·의학 글쓰기를 좋아하는 사람",
+   "AI 가 의학 질문에 어떻게 답하는지, 어디서 틀리는지 궁금한 사람[6]"
+  ],
+  "hard": [
+   "6개월 임시직이고 짧은 예고로 바뀔 수 있다 — 2025년 하룻밤 감원 보도가 있었다[1][5]",
+   "개발자는 지원 대상이 아니다(임상 학위 필수)[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "반복적인 판정 작업이 많고 지침이 자주 바뀐다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "모델 답이 대부분 맞는데 한 문장이 표준 진료와 다르면 어떻게 판정하겠어요?",
+   "a": "해의 가능성과 정도를 따로 보는 평가 축.[9]"
+  },
+  {
+   "q": "이 증례에 대한 채점 기준을 써 보세요 — 감점할 행동은 무엇인가요?",
+   "a": "의사가 쓰는 루브릭과 음수 기준.[7]"
+  },
+  {
+   "q": "지침과 당신의 임상 판단이 다를 때 어떻게 하나요?",
+   "a": "지침이 계속 바뀌는 자리.[1]"
+  },
+  {
+   "q": "근거가 약한 질문에 모범 답을 어떻게 쓰나요?",
+   "a": "불확실성 표현과 근거 확실성 등급.[7][14]"
+  },
+  {
+   "q": "다른 튜터와 판정이 자주 갈린다면 무엇을 먼저 보겠어요?",
+   "a": "주석자 일치도와 지침 개선.[10][22]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $45~$100·복리후생). 2026-12-10 공개 API 에서는 내려가 있었다"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "2026-12-10 공개 API 로 확인 — 평가 지침·루브릭 설계, 근거에 맞춘 글쓰기, 시급 $35~$75, 같은 복리후생·근무 조건 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · AI Tutor, Biology - Temporary (같은 회차의 다른 AI 튜터 공고들)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962902002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "우리가 수집한 18건: 생물·화학·물리·수학·응용수학·재료 $45~$75, 글쓰기·인문 $35~$75, 언어(스페인어·중국어 등) $35~$45, 모두 6개월 임시직"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Field Engineer (Grok Bot), Healthcare",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8965967002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "보험사·의료 기관·헬스테크에 Grok Bot 도입, HIPAA 규제 환경 — 회사의 헬스케어 사업"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · xAI reportedly lays off 500 workers from data annotation team",
+   "url": "https://techcrunch.com/2025/09/13/xai-reportedly-lays-off-500-workers-from-data-annotation-team",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 주석 팀 약 1,500명 중 500명 이상, 범용 튜터 축소·전문 튜터 10배 확대(xAI X 게시물), 감원 전 시험"
+  },
+  {
+   "n": 6,
+   "title": "Fortune · Elon Musk asked people to upload their medical data to X so his AI company could learn to interpret MRIs and CT scans",
+   "url": "https://fortune.com/2024/11/20/elon-musk-x-user-medical-information-privacy-ai-grok/",
+   "kind": "news",
+   "date": "2024-11-20",
+   "note": "2024-10-29 머스크 게시물, 사용자 보고 오류(쇄골 골절을 어깨 탈구로 등), 개인정보 우려"
+  },
+  {
+   "n": 7,
+   "title": "HealthBench: Evaluating Large Language Models Towards Improved Human Health (arXiv 2505.08775)",
+   "url": "https://arxiv.org/abs/2505.08775",
+   "kind": "reference",
+   "date": "2025-05",
+   "note": "다른 회사(OpenAI) 공개 연구 — 의사 262명·60개국·26개 분야, 대화 5,000개, 기준 48,562개(−10~+10점), Consensus·Hard 묶음"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Introducing HealthBench",
+   "url": "https://openai.com/index/healthbench/",
+   "kind": "reference",
+   "date": "2025-05-12",
+   "note": "모델 채점자로 기준별 충족 판정, 응급 의뢰·맥락 찾기 같은 주제"
+  },
+  {
+   "n": 9,
+   "title": "Singhal et al. · Large language models encode clinical knowledge (Nature, 2023)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10396962/",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "다른 회사(Google) 공개 연구 — 의사 평가 축(합의 일치·해의 가능성/정도·추론·누락·편향), Med-PaLM 합의 일치 92.6%·임상의 답 해 판정 약 5.7%"
+  },
+  {
+   "n": 10,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "시연 데이터 → SFT, 비교 순위 → 보상 모델 → RLHF. 주석자 약 40명 선별 시험, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 11,
+   "title": "Label Studio · LLM Side-by-Side / Pairwise templates",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "kind": "reference",
+   "note": "공개 주석 도구의 답 비교 화면 설정"
+  },
+  {
+   "n": 12,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "ICMJE · Defining the Role of Authors and Contributors",
+   "url": "https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html",
+   "kind": "reference",
+   "note": "의학 학술지 저자 자격 네 조건"
+  },
+  {
+   "n": 14,
+   "title": "Cochrane Handbook for Systematic Reviews of Interventions (v6.5)",
+   "url": "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current",
+   "kind": "reference",
+   "date": "2024-08",
+   "note": "메타분석·근거 요약표·GRADE·비뚤림 위험"
+  },
+  {
+   "n": 15,
+   "title": "NLM · PubMed User Guide",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/help/",
+   "kind": "reference",
+   "note": "MeSH 검색·Clinical Queries"
+  },
+  {
+   "n": 16,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 19,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 20,
+   "title": "Greenhalgh & Dijkstra · How to Read a Paper (7판, Wiley)",
+   "url": "https://www.wiley.com/en-us/search?pq=How%20to%20Read%20a%20Paper%20Greenhalgh",
+   "kind": "reference",
+   "date": "2025",
+   "note": "근거 중심 의학 입문서 — 7판에 AI·빅데이터 장 추가"
+  },
+  {
+   "n": 21,
+   "title": "AMA Manual of Style (11판, Oxford University Press)",
+   "url": "https://academic.oup.com/amamanualofstyle",
+   "kind": "reference",
+   "date": "2020",
+   "note": "JAMA 편집진이 쓴 의학 글쓰기·편집 지침"
+  },
+  {
+   "n": 22,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  }
+ ],
+ "caveat": "xAI(SpaceXSI) 의 주석 도구·과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고·헬스케어 공고, 그리고 감원·의료 영상 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 OpenAI(HealthBench·InstructGPT)·Google(Med-PaLM) 의 공개 연구로 보였습니다. 이 공고는 2026-12-10 기준 회사 채용 API 에서 내려가 있었습니다.",
+ "resources": [
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang 외 · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "주석자가 쓰는 시연·비교 데이터가 모델 학습의 어느 단계로 들어가는지 — 이 자리의 일이 왜 필요한지의 원전. 부록의 주석자 선별·지침 부분을 먼저 읽는다."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사전학습 → 보상 모델 → 강화학습 세 단계를 그림으로. 사람 순위 데이터가 어디에 쓰이는지 한 번에 잡는다."
+  },
+  {
+   "id": "cs336-post",
+   "title": "Stanford CS336 Lecture 15: Mid/Post-Training (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 데이터의 계보와 '알고리즘보다 데이터가 지렛대'라는 관점을 우리 말로 — 튜터가 만드는 데이터의 위치."
+  },
+  {
+   "id": "healthbench",
+   "title": "HealthBench: Evaluating Large Language Models Towards Improved Human Health",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2505.08775",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "의사 262명이 대화별 채점 기준을 쓴 방식 — 업무의 '어려운 문제 만들기·모범 답·모델 답 비판'을 가장 가깝게 보여 주는 공개 자료."
+  },
+  {
+   "id": "medpalm",
+   "title": "Large language models encode clinical knowledge",
+   "by": "Singhal 외 · Nature · 2023",
+   "kind": "doc",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10396962/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "의사가 모델 답을 평가한 축(합의·해·추론·누락·편향) — 판정 지침을 설계할 때의 틀."
+  },
+  {
+   "id": "label-studio",
+   "title": "Label Studio · LLM Side-by-Side 템플릿",
+   "by": "HumanSignal",
+   "kind": "doc",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "답 두 개를 나란히 놓고 고르는 주석 화면을 직접 만들어 본다 — 주석 도구가 어떻게 생겼는지 감 잡기."
+  },
+  {
+   "id": "sklearn-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "주석 품질을 숫자로 재는 가장 흔한 방법 — '정확성' 요건이 실제로 어떻게 측정되는지."
+  },
+  {
+   "id": "pubmed-help",
+   "title": "PubMed User Guide",
+   "by": "미국 국립의학도서관(NLM)",
+   "kind": "doc",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/help/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "MeSH 검색·필터·Clinical Queries — 우대 첫 줄 '의학 문헌·DB 탐색'의 기본기."
+  },
+  {
+   "id": "cochrane",
+   "title": "Cochrane Handbook for Systematic Reviews of Interventions",
+   "by": "Higgins · Thomas 편 · Cochrane · v6.5(2024)",
+   "kind": "doc",
+   "url": "https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "근거 확실성(GRADE)과 결론 요약표를 읽는 법 — 모범 답에 '합의가 무엇인지'를 다는 근거."
+  },
+  {
+   "id": "greenhalgh",
+   "title": "How to Read a Paper: The Basics of Evidence-Based Healthcare (7판)",
+   "by": "Trisha Greenhalgh · Paul Dijkstra · Wiley · 2025",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/search?pq=How%20to%20Read%20a%20Paper%20Greenhalgh",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "연구 설계별로 무엇을 의심할지 — 모델 답이 인용한 근거를 따질 때. 7판에 AI·빅데이터 장이 있다."
+  },
+  {
+   "id": "ama-style",
+   "title": "AMA Manual of Style: A Guide for Authors and Editors (11판)",
+   "by": "JAMA Network Editors · Oxford University Press · 2020",
+   "kind": "book",
+   "url": "https://academic.oup.com/amamanualofstyle",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "의학 글의 용어·단위·약어·인용 규칙 — 우대 '의학 글쓰기'와 모범 답의 표기."
+  },
+  {
+   "id": "icmje",
+   "title": "ICMJE Recommendations",
+   "by": "국제 의학 학술지 편집인 위원회",
+   "kind": "doc",
+   "url": "https://www.icmje.org/recommendations/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "저자 자격·이해 상충·보고 규칙 — 우대 '논문 실적'이 무엇을 증명하는지."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale — Common Reference Levels",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격 'C1 이상'이 무엇을 할 수 있는 수준인지 공식 서술로 확인."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사후학습 데이터가 뭔지 잡기",
+   "time": "1주",
+   "goal": "시연·비교·루브릭 데이터가 각각 모델 학습의 어디에 들어가는지 설명할 수 있다.",
+   "resources": ["hf-rlhf", "cs336-post", "instructgpt"],
+   "task": "가상의 건강 질문 3개에 모범 답을 쓰고, 일부러 틀린 답 2개를 더 만들어 '좋은 순서'로 줄 세운 JSON 파일을 만든다."
+  },
+  {
+   "title": "의학 답 평가 틀 익히기",
+   "time": "1~2주",
+   "goal": "의사가 모델 답을 평가하는 축과 루브릭 쓰는 법을 안다.",
+   "resources": ["healthbench", "medpalm"],
+   "task": "자기 전공의 증례 하나에 +/− 점수가 붙은 기준 6~10개를 쓰고, 위 채점 코드로 모델 답 두 개를 채점해 본다."
+  },
+  {
+   "title": "근거 찾기와 의학 글쓰기",
+   "time": "2주",
+   "goal": "모범 답의 주장마다 근거 수준을 붙여 짧고 정확하게 쓴다.",
+   "resources": ["pubmed-help", "cochrane", "greenhalgh", "ama-style"],
+   "task": "가상 질문 하나에 대해 PubMed·코크란에서 근거 3개를 찾고, GRADE 수준을 밝힌 300단어 영어 모범 답을 쓴다."
+  },
+  {
+   "title": "주석 품질 재기",
+   "time": "1주",
+   "goal": "두 사람의 판정 일치도를 재고, 갈린 사례로 지침을 고친다.",
+   "resources": ["label-studio", "sklearn-kappa"],
+   "task": "Label Studio 로 답 비교 화면을 만들고 동료와 20건을 따로 판정해 kappa 를 잰 뒤, 갈린 사례를 바탕으로 지침 한 쪽을 고쳐 다시 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$45~$100**(기본급) — 같은 회차 과학·수학 튜터($45~$75)보다 상한이 높고, 언어 튜터($35~$45)의 두 배가 넘는다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$45/시간",
+    "amount": 12870,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 주 40시간·연 2,080시간 일하고 1달러 1,375원으로 바꾼 연 환산 길이(약 1억 2,870만원) {추론}"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$100/시간",
+    "amount": 28600,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식의 연 환산(약 2억 8,600만원)"
+   },
+   {
+    "label": "같은 회차 과학·수학 AI 튜터",
+    "value": "$45~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "생물·화학·물리·수학·응용수학·재료 튜터 공고. 막대는 상한의 연 환산 [3]"
+   },
+   {
+    "label": "같은 회차 인문·글쓰기 AI 튜터",
+    "value": "$35~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [2][3]"
+   },
+   {
+    "label": "같은 회차 언어 AI 튜터",
+    "value": "$35~$45/시간",
+    "amount": 12870,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "스페인어·중국어·아이슬란드어 등. 막대는 상한의 연 환산 [3]"
+   }
+  ],
+  "how": "공고의 금액은 시급 기본급이고 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+   {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 회차 다른 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·인도·호주)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [19], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}

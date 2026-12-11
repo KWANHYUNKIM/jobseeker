@@ -1,0 +1,1488 @@
+{
+ "id": "coupang-sg-logistics-security-architect-staff",
+ "company": "쿠팡 (Coupang)",
+ "role": "스태프 보안 엔지니어 — 물류·운송 보안 아키텍트 (Staff Security Engineer, 싱가포르)",
+ "team": "Global Operations and Transportation(한국·대만 물류·운송) 보안 · 싱가포르 근무",
+ "jobs": [
+  "ats-greenhouse:coupang:8336136"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "한국·대만의 **물류센터·배송 거점·데이터센터**와 그 위에서 도는 앱·API·컨테이너의 보안 설계를 맡습니다 — 망을 어디서 끊을지부터 코드 리뷰까지.[1]",
+  "env": "현장에는 AGV·로봇 포장기 같은 **창고 자동화 설비(OT)**가 있고[2][3], 서비스는 클라우드에 있어 **둘 사이 연결**이 핵심 검토 대상입니다.[1]",
+  "oneline": "망 보안과 앱 보안을 **둘 다** 하는 보기 드문 아키텍트 자리. 싱가포르 시민권자·영주권자만 지원 가능합니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "On-premises network security: Design and review security architectures for fulfillment centers, logistics and transportation facilities, and data centers.",
+   "short": "물류센터·배송 거점·데이터센터의 사내망을 어디서 끊고 무엇만 통과시킬지 설계·검토하는 일.",
+   "why": "이 자리는 한국·대만의 물류·운송 사업(Global Operations and Transportation)을 맡는 보안 아키텍트이고, 범위가 센터·거점·데이터센터와 그 사이 연결이라고 공고가 직접 적었습니다[1]. 쿠팡 센터에는 PDA 작업 지시·AGV(자동 운반 로봇)·자동 포장기가 돌고[2] 로봇 도입이 늘고 있으며[3], 대만에도 물류센터가 4곳 생겼습니다[4]. 장비가 늘수록 망 하나가 뚫렸을 때 번지는 범위가 커집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**망 나누기(segmentation)** — 사무용 PC, 창고관리 서버, 컨베이어·로봇 제어망, CCTV·출입통제, 손님 Wi-Fi 를 서로 다른 구역으로 나눈다[12].",
+     "**신뢰 경계(trust boundary)** — 구역과 구역이 만나는 선. 여기에 방화벽을 두고 '누가 누구에게 어떤 포트로'만 허용한다(기본 거부)[14].",
+     "**원격 접속** — 장비 업체가 고장 난 로봇을 원격으로 볼 때 제어망에 바로 붙지 않고 중간 점프 서버까지만 오게 한다[12].",
+     "**관리 평면(management plane) 보호** — 스위치·방화벽 자체의 관리 화면·SSH 를 별도 관리망에서만 열어 둔다 {추론}.",
+     "**센터 ↔ 클라우드 연결** — 센터 장비가 클라우드 서비스를 부를 때 쓰는 VPN·전용선 경로와 그 끝의 허용 범위를 정한다[45]."
+    ],
+    "intro": "보안 설계의 정본은 OT 보안 지침과 방화벽 지침이 말하는 '구역을 나누고, 통로만 허용'입니다[12][14]."
+   },
+   "examples": [
+    {
+     "title": "구역·통로 허용표 — 적히지 않은 흐름은 거부",
+     "lang": "python",
+     "code": "# 구역(zone)과 허용 통로(conduit) 표 — 적히지 않은 흐름은 전부 거부(default deny)\nALLOW = {\n    (\"corp_it\", \"wms_app\"): {443},          # 사무망 → 창고관리 앱 화면\n    (\"wms_app\", \"ot_dmz\"): {8443},          # 창고관리 앱 → OT DMZ 중계 서버\n    (\"ot_dmz\", \"ot_cell\"): {502},           # 중계 서버 → 컨베이어 제어기(Modbus/TCP)\n    (\"vendor_vpn\", \"ot_dmz\"): {22},         # 장비업체 원격 접속은 DMZ 점프 서버까지만\n}\n\ndef check(src, dst, port):\n    return \"ALLOW\" if port in ALLOW.get((src, dst), set()) else \"DENY\"\n\nfor flow in [(\"corp_it\", \"wms_app\", 443), (\"corp_it\", \"ot_cell\", 502),\n             (\"vendor_vpn\", \"ot_cell\", 22), (\"ot_dmz\", \"ot_cell\", 502)]:\n    print(flow, check(*flow))\n# ('corp_it', 'wms_app', 443) ALLOW\n# ('corp_it', 'ot_cell', 502) DENY\n# ('vendor_vpn', 'ot_cell', 22) DENY\n# ('ot_dmz', 'ot_cell', 502) ALLOW",
+     "body": "적어 둔 통로만 열고 나머지는 막는다. 502는 Modbus/TCP 가 흔히 쓰는 포트다. 구역 이름·규칙은 가상이다 {추론}."
+    }
+   ],
+   "how_far": "장비를 직접 설정하는 일은 같은 회사 물류 네트워크 조직이 따로 합니다[35]. 이 자리는 **어떤 구역·규칙이어야 하나를 정하고 설계를 검토**하는 쪽이며, 최소선은 방화벽 규칙표를 읽고 '이 규칙은 왜 넓은가'를 짚을 수 있는 수준입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    12,
+    14,
+    35,
+    45
+   ],
+   "study": [
+    "nist-800-82",
+    "isa-zones",
+    "nist-800-41"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Application and API code security: Conduct risk-based source code reviews using the CWE Top 25 Most Dangerous Software Weaknesses, OWASP Top 10, and OWASP API Security Top 10 to guide coverage and remediation priorities.",
+   "short": "물류 앱·API 소스를 직접 읽어 흔한 약점 목록(CWE·OWASP)으로 구멍을 찾고 고칠 순서를 정하는 일.",
+   "why": "세 목록은 '실제로 사고가 많이 난 약점'을 모은 것이라 리뷰 범위를 정하는 기준이 됩니다. CWE Top 25 2025판은 2024~2025년 공개 취약점 약 3만 9천 건의 원인을 세어 순위를 냈고[16], OWASP Top 10 2025판은 접근 통제 실패를 1위로 두었습니다[17]. API 목록은 1위가 객체 단위 권한(BOLA)입니다[18]. 쿠팡 사고도 인증 토큰과 서명 키에서 났습니다[7][8].",
+   "actually": {
+    "items": [
+     "**인증** — 토큰 서명을 검증하는가, 키가 코드에 박혀 있지 않은가(쿠팡 조사에서 지적된 지점)[7].",
+     "**객체 단위 권한** — 주문 번호만 바꾸면 남의 배송지가 보이는가[18].",
+     "**기능 단위 권한** — 기사용 앱 토큰으로 관리자 API 를 부를 수 있는가[18].",
+     "**입력 검증·주입** — SQL·명령어에 사용자 입력이 그대로 붙는가[16].",
+     "**비밀값·암호** — 로그에 토큰이 찍히는가, 직접 만든 암호를 쓰는가[17].",
+     "**민감정보** — 응답에 필요 없는 주소·전화번호가 통째로 나가는가[18]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "객체 단위 권한(BOLA) — 로그인만 보고 주인은 안 볼 때",
+     "lang": "python",
+     "code": "ORDERS = {101: {\"owner\": \"alice\", \"addr\": \"Seoul\"}, 102: {\"owner\": \"bob\", \"addr\": \"Taipei\"}}\n\ndef get_order_bad(user, order_id):\n    return ORDERS[order_id]                      # 로그인만 확인, 주인은 안 본다\n\ndef get_order_good(user, order_id):\n    o = ORDERS.get(order_id)\n    if o is None or o[\"owner\"] != user:          # 객체 단위 권한 확인\n        return {\"status\": 404}\n    return o\n\nprint(\"bad :\", get_order_bad(\"alice\", 102))\nprint(\"good:\", get_order_good(\"alice\", 102))\nprint(\"good:\", get_order_good(\"alice\", 101))\n# bad : {'owner': 'bob', 'addr': 'Taipei'}\n# good: {'status': 404}\n# good: {'owner': 'alice', 'addr': 'Seoul'}",
+     "body": "번호만 맞으면 남의 배송지를 준다 — OWASP API1(BOLA).[18] 데이터는 가상이다."
+    }
+   ],
+   "how_far": "모든 코드를 다 읽는 게 아니라 **위험이 큰 곳부터(risk-based)** 읽습니다 — 인터넷에 열린 API, 개인정보를 다루는 곳, 권한을 판정하는 곳이 먼저입니다 {추론}. 고치는 코드는 개발팀이 쓰고, 이 자리는 원인·고칠 방향·확인 방법을 줍니다[1].",
+   "refs": [
+    1,
+    7,
+    8,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "cwe-top25",
+    "owasp-top10",
+    "owasp-api"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Platform and application architecture review: Assess new solutions and significant changes through threat modeling, design reviews, and security assessments.",
+   "short": "새 시스템·큰 변경이 만들어지기 전에 설계 문서를 보고 위협을 찾아 보안 요건을 정하는 일.",
+   "why": "공고의 성공 기준 첫 줄이 '보안 요건이 설계 초기에 들어간다'입니다[1]. 다 만든 뒤 고치면 비싸기 때문입니다. 위협 모델링은 '무엇을 만드나·무엇이 잘못될 수 있나·어떻게 막나·잘했나' 네 질문으로 데이터 흐름과 신뢰 경계를 따라갑니다[19].",
+   "actually": {
+    "items": [
+     "설계 문서의 데이터 흐름도에 신뢰 경계(인터넷 ↔ API, 서비스 ↔ DB, 센터 ↔ 클라우드)를 긋는다[19].",
+     "경계마다 STRIDE(위장·변조·부인·노출·서비스 거부·권한 상승)로 위협을 적는다[19].",
+     "분산 서비스끼리 부를 때 누가 누구인지(서비스 신원)와 무엇을 허락할지 요건으로 적는다[15].",
+     "결과를 위험 목록과 고칠 일로 문서화하고 출시까지 따라간다[1]."
+    ]
+   },
+   "how_far": "설계를 대신 짜지 않습니다. 개발팀 설계 문서에 **보안 요건과 위험을 덧붙이고, 출시 전에 됐는지 확인**하는 데까지입니다[1][42].",
+   "refs": [
+    1,
+    15,
+    19,
+    42
+   ],
+   "study": [
+    "owasp-tm",
+    "shostack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Application security: Establish secure development practices and integrate security into engineering workflows and CI/CD pipelines. Combine manual review with SAST, DAST, software composition analysis, secret scanning, and Coupang Business-Internal User Only",
+   "short": "개발 흐름과 배포 파이프라인에 보안 검사(정적·동적·의존성·비밀값)를 끼워 넣는 일.",
+   "why": "사람 리뷰만으로는 모든 변경을 볼 수 없어서 자동 검사를 배포 길목에 둡니다. 미국 NIST 의 안전한 개발 지침(SSDF)이 같은 틀입니다[20]. 쿠팡 조사에서 서명 키가 코드·노트북에 있었다는 점이 지적됐는데[7][8], 비밀값 검사가 정확히 그런 것을 잡는 도구입니다 {추론}. 줄 끝의 'Coupang Business-Internal User Only'는 공고 원문에 섞인 문서 등급 표시로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**SAST(정적 분석)** — 소스를 실행하지 않고 위험한 패턴을 찾는다.",
+     "**DAST(동적 분석)** — 띄워 둔 앱에 실제 요청을 보내 반응을 본다.",
+     "**SCA(구성 요소 분석)** — 가져다 쓴 라이브러리의 알려진 취약점·라이선스를 찾는다[17].",
+     "**비밀값 검사** — 커밋에 키·비밀번호가 들어가면 막는다[20].",
+     "검사가 많으면 개발이 느려져 무시당하므로, 어떤 결과에서 배포를 막고 어떤 결과는 경고만 할지 정한다 {추론}."
+    ]
+   },
+   "how_far": "도구를 직접 만들 필요는 없습니다. **어떤 도구를 어느 단계에 두고 무엇을 막을지** 정하고, 오탐을 줄여 개발자가 믿게 만드는 것이 일입니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    17,
+    20
+   ],
+   "study": [
+    "ssdf",
+    "owasp-top10"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "API security testing. Validate findings and work with developers to implement and verify fixes, including business logic flaws beyond standard vulnerability lists.",
+   "short": "검사 결과가 진짜인지 확인하고, 목록에 없는 업무 흐름 구멍까지 개발자와 고치고 다시 확인하는 일.",
+   "why": "자동 검사 결과에는 오탐이 섞여 있어 확인 없이 넘기면 개발자가 신뢰를 잃습니다 {추론}. 또 '쿠폰을 두 번 쓰기', '배송 상태를 건너뛰기' 같은 업무 논리 구멍은 도구가 못 찾습니다 — OWASP API 목록도 민감한 업무 흐름의 무제한 접근을 따로 꼽았습니다[18].",
+   "actually": {
+    "items": [
+     "결과마다 실제로 재현되는지 요청을 보내 본다.",
+     "물류 업무 흐름(입고 → 출고 → 배송 완료)에서 순서를 건너뛰거나 남의 건을 바꿀 수 있는지 본다[18].",
+     "고친 뒤 같은 요청을 다시 보내 막혔는지 확인한다[1]."
+    ]
+   },
+   "how_far": "'찾았다'로 끝나지 않고 **고친 것을 확인할 때까지**가 이 줄입니다[1].",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "owasp-api",
+    "api-sec-action"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Application container security: Define security requirements for containerized applications and Kubernetes environments",
+   "short": "컨테이너 이미지를 만들고 쿠버네티스에 올리는 전 과정의 보안 요건을 정하는 일.",
+   "why": "공고는 안전한 빌드·이미지 출처·의존성·레지스트리 접근·워크로드 격리·실행 권한·네트워크 정책·비밀값·실행 중 통제를 꼽았습니다[1]. 이는 NIST 컨테이너 지침이 나눈 이미지·레지스트리·오케스트레이터·컨테이너·호스트 위험과 거의 같은 목록입니다[21].",
+   "actually": {
+    "items": [
+     "**이미지 출처** — 누가 어디서 빌드했는지 증명(provenance)하고 서명된 이미지만 받는다[23][24].",
+     "**레지스트리 접근** — 이미지 저장소에 누가 올리고 받을 수 있나[21].",
+     "**실행 권한** — root·privileged 로 뜨는 파드를 막는다(Pod Security Standards 의 Restricted)[22].",
+     "**네트워크 정책** — 파드끼리도 필요한 통신만 허용한다[40].",
+     "**비밀값** — 이미지·환경변수에 키를 굽지 않는다[21]."
+    ]
+   },
+   "how_far": "클러스터 운영은 플랫폼 팀 몫이고, 이 자리는 **요건과 기준(무엇이 통과·차단인가)**을 정하고 지켜지는지 검토합니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22,
+    23,
+    24,
+    40
+   ],
+   "study": [
+    "nist-800-190",
+    "container-sec",
+    "k8s-pss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operational technology interfaces: Review trust boundaries and connectivity between enterprise IT, applications, and warehouse automation or operational technology environments",
+   "short": "사무 IT·앱과 창고 자동화 설비(OT)가 만나는 연결 지점을 검토하는 일.",
+   "why": "OT(운영 기술)는 컨베이어·분류기·로봇처럼 물건을 실제로 움직이는 설비를 다루는 시스템입니다. NIST OT 지침은 범위를 운송·건물 자동화까지 넓혔습니다[12]. 쿠팡 센터에는 AGV·로봇 포장기가 있고[2][3], 이 설비들은 창고관리 시스템(WMS)에서 작업 지시를 받으므로 IT 와 연결될 수밖에 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "IT 와 OT 사이에 중간 구역(DMZ)을 두고, 양쪽이 직접 붙지 않고 중계 서버를 거치게 한다[12].",
+     "ISA/IEC 62443 식으로 보안 요구가 같은 설비끼리 구역(zone)을 묶고, 구역 사이 통로(conduit)만 정의한다[13].",
+     "OT 장비는 패치·재부팅이 어려워 '고쳐라'보다 '격리하라'가 현실적인 경우가 많다[12]."
+    ]
+   },
+   "how_far": "공고가 '관련 엔지니어링 팀과 함께'라고 적었습니다[1]. 설비를 직접 만지지 않고, **연결 경계를 검토하고 요건을 주는** 쪽입니다.",
+   "refs": [
+    1,
+    2,
+    3,
+    12,
+    13
+   ],
+   "study": [
+    "nist-800-82",
+    "isa-zones"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Security standards and patterns: Develop reusable reference architectures, secure design patterns, and technical standards that teams can apply consistently.",
+   "short": "팀마다 매번 묻지 않도록 '이렇게 만들면 통과'하는 표준 설계와 패턴을 만드는 일.",
+   "why": "성공 기준에 '재사용 가능한 패턴이 일관성을 높이고 검토 시간을 줄인다'가 있습니다[1]. 한국·대만의 여러 센터를 아키텍트 한 사람이 다 볼 수 없으니 패턴으로 늘리는 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "예: '센터 표준 망 구성도'(구역·방화벽 위치·원격 접속 경로) 한 장[13].",
+     "예: '외부 API 표준' — 인증 방식·객체 권한 확인·요청 제한을 기본으로 깐 틀[34].",
+     "예: '컨테이너 기본선' — Restricted 파드·서명 이미지·기본 거부 네트워크 정책[22][40]."
+    ]
+   },
+   "how_far": "문서로 끝나지 않고 팀이 **그대로 가져다 쓸 수 있는 형태**(템플릿·정책 코드)일수록 좋습니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    22,
+    34,
+    40
+   ],
+   "study": [
+    "asvs",
+    "policy-as-code"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Risk and remediation: Prioritize findings based on exploitability, exposure, business impact, and operational constraints. Agree on remediation plans, validate fixes, and support documented exception decisions.",
+   "short": "찾은 문제를 악용 가능성·노출·사업 영향·현장 사정으로 줄 세우고, 못 고치는 건 예외로 문서화하는 일.",
+   "why": "심각도 점수(CVSS)만 보면 점수 높은 내부 문제가 실제 악용 중인 외부 문제보다 앞설 수 있습니다. 그래서 실제 악용 목록(KEV)·악용 확률(EPSS)을 같이 봅니다[25][26][27]. 물류센터는 설비를 멈추면 배송이 멈추므로 '당장 패치' 대신 격리·예외 결정이 자주 필요합니다[12].",
+   "actually": {
+    "items": [
+     "실제 악용(KEV) → 인터넷 노출 → 악용 확률 → 심각도 순으로 줄 세운다[25][26][27].",
+     "고칠 계획을 개발·운영과 합의하고, 고친 뒤 다시 확인한다[1].",
+     "못 고치는 이유(설비 교체 주기 등)와 대신 거는 통제, 만료일을 적은 예외 문서를 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 High 라도 먼저 고칠 것 — 악용·노출을 먼저 본다",
+     "lang": "python",
+     "code": "# 같은 'High' 라도 먼저 고칠 것: 실제 악용(KEV) > 인터넷 노출 > 악용 확률(EPSS) > 심각도(CVSS)\nfindings = [\n    {\"id\": \"F1\", \"cvss\": 9.8, \"epss\": 0.02, \"kev\": False, \"internet\": False, \"what\": \"사내 배치 서버 라이브러리\"},\n    {\"id\": \"F2\", \"cvss\": 7.5, \"epss\": 0.91, \"kev\": True,  \"internet\": True,  \"what\": \"외부 API 게이트웨이\"},\n    {\"id\": \"F3\", \"cvss\": 8.1, \"epss\": 0.10, \"kev\": False, \"internet\": True,  \"what\": \"기사용 앱 API 객체 권한 누락\"},\n    {\"id\": \"F4\", \"cvss\": 6.5, \"epss\": 0.01, \"kev\": False, \"internet\": False, \"what\": \"센터 PC 관리 페이지\"},\n]\norder = sorted(findings, key=lambda f: (f[\"kev\"], f[\"internet\"], f[\"epss\"], f[\"cvss\"]), reverse=True)\nfor rank, f in enumerate(order, 1):\n    print(rank, f[\"id\"], f[\"cvss\"], f[\"epss\"], \"KEV\" if f[\"kev\"] else \"-\", \"외부\" if f[\"internet\"] else \"내부\", f[\"what\"])\n# 1 F2 7.5 0.91 KEV 외부 외부 API 게이트웨이\n# 2 F3 8.1 0.1 - 외부 기사용 앱 API 객체 권한 누락\n# 3 F1 9.8 0.02 - 내부 사내 배치 서버 라이브러리\n# 4 F4 6.5 0.01 - 내부 센터 PC 관리 페이지",
+     "body": "CVSS가 가장 높은 것이 1등이 아니다.[25][26] 값은 설명용 가상값이다 {추론}."
+    }
+   ],
+   "how_far": "예외를 **승인하는 사람은 따로 있고**, 이 자리는 결정에 필요한 근거를 문서로 만드는 쪽입니다('support documented exception decisions')[1].",
+   "refs": [
+    1,
+    12,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "kev",
+    "epss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Cross-functional partnership: Collaborate with security operations, incident response, infrastructure, application engineering, and business teams to address systemic risks",
+   "short": "보안 관제·사고 대응·인프라·개발·사업 팀과 함께 반복되는 위험을 고치고 사고 교훈을 설계에 넣는 일.",
+   "why": "공고는 사고에서 나온 결과를 다음 설계에 넣으라고 적었습니다[1]. 사고 대응 지침도 대응을 끝내는 게 아니라 배운 것을 개선으로 되돌리는 순환으로 봅니다[43]. 쿠팡은 2025년 유출 뒤 키 관리·접근 통제 정비를 시정명령으로 받았고[6], CISO 가 키 관리·모니터링 개선을 밝혔습니다[9].",
+   "actually": {
+    "items": [
+     "사고 보고서의 원인(예: 키 미교체)을 '모든 새 설계에 키 교체 절차 필수' 같은 요건으로 바꾼다[6][7].",
+     "관제팀이 탐지할 수 있게 설계 단계에서 로그 남길 곳을 정한다 {추론}."
+    ]
+   },
+   "how_far": "혼자 고치는 자리가 아니라 **여러 팀이 같은 방향으로 움직이게 하는** 자리입니다. 스태프급에게 기대되는 몫입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    9,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Basic Qualification\n\nDegree in Information Security, Computer Science or related field",
+   "short": "정보보호·컴퓨터공학 계열 학위. 아래 줄부터가 자격요건이다.",
+   "why": "공고가 자격요건 첫 줄로 적었습니다[1]. '관련 분야'라고 열어 두어 전공 이름보다 실무 경력이 더 중요하게 읽힙니다 {추론}.",
+   "how_far": "학위 이름이 정확히 맞을 필요는 없고, 전공이 다르면 경력·자격증으로 메웁니다 — 자격증 줄이 '또는 같은 수준의 실무 경험'을 허용합니다[1].",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience supporting logistics, transportation, e-commerce, fulfillment center, and data center environments.",
+   "short": "물류·운송·이커머스·물류센터·데이터센터 중 하나 이상의 현장을 보안으로 지원해 본 경험.",
+   "why": "이 자리의 범위가 바로 그 현장들입니다[1]. 물류 현장은 24시간 돌고 장비를 멈추기 어려워, 사무실 IT 보안 방식이 그대로 안 통합니다[12].",
+   "how_far": "다섯 가지를 다 해 봤을 필요는 없습니다 — 'and'로 나열됐지만 현장 하나에서 '멈추면 안 되는 환경'을 다뤄 본 경험이 핵심입니다 {추론}.",
+   "refs": [
+    1,
+    12
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with warehouse automation, industrial networks, or IT/OT segmentation.",
+   "short": "창고 자동화·산업용 네트워크·IT/OT 망 분리 중 하나에 익숙할 것.",
+   "why": "업무의 OT 연결 검토를 하려면 산업 설비가 어떻게 통신하는지 알아야 합니다[1]. 산업 프로토콜(Modbus 등)은 인증이 없는 경우가 많아 망 분리가 주된 방어입니다[12].",
+   "actually": {
+    "items": [
+     "Purdue 모델처럼 층(현장 장비 → 제어 → 운영 → 사무)으로 나눠 보는 법[12].",
+     "구역·통로로 나누는 62443 방식[13]."
+    ]
+   },
+   "how_far": "'or'이고 'Familiarity'라서 깊은 OT 전문성까지는 아닙니다. **IT/OT 분리를 왜·어떻게 하는지 설명**할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    13
+   ],
+   "study": [
+    "nist-800-82",
+    "isa-zones"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with AWS or other cloud platforms and hybrid infrastructure.",
+   "short": "AWS 같은 클라우드와 사내 설비가 섞인 하이브리드 환경 경험.",
+   "why": "센터 장비는 현장에 있고 서비스는 클라우드에 있어 둘 사이 연결이 업무 범위입니다[1]. 공고의 기술 태그에도 AWS 가 있습니다[1].",
+   "actually": {
+    "items": [
+     "클라우드 계정·권한(IAM), 네트워크(VPC)·보안 그룹의 기본[45].",
+     "사내와 클라우드를 잇는 VPN·전용선 경로에서 어디까지 열리는지[45]."
+    ]
+   },
+   "how_far": "클라우드 엔지니어 수준이 아니라 **하이브리드 연결을 보안 관점에서 검토**할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    45
+   ],
+   "study": [
+    "aws-sec-pillar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with infrastructure as code, policy as code, software supply chain security, and artifact signing.",
+   "short": "인프라·정책을 코드로 관리하는 법과, 빌드 결과물 서명 같은 공급망 보안에 익숙할 것.",
+   "why": "OWASP Top 10 2025판이 소프트웨어 공급망 실패를 새 항목(3위)으로 넣었습니다[17]. 인프라·정책을 코드로 두면 보안 기준을 리뷰·자동 검사할 수 있습니다[41].",
+   "actually": {
+    "items": [
+     "**IaC** — 방화벽·네트워크 설정을 코드로 두고 변경을 리뷰로 받는다.",
+     "**정책 코드** — 'privileged 파드 금지' 같은 규칙을 OPA 같은 도구로 자동 검사한다[41].",
+     "**결과물 서명** — 빌드한 이미지에 서명하고 배포할 때 서명을 확인한다[24].",
+     "**출처 증명** — 어떤 소스·빌드에서 나왔는지 기록한다(SLSA)[23]."
+    ]
+   },
+   "how_far": "'Familiarity'라 직접 시스템을 만든 경험까지는 아니어도, **각 개념이 무엇을 막는지와 기본 도구**를 알아야 합니다 {추론}.",
+   "refs": [
+    17,
+    23,
+    24,
+    41
+   ],
+   "study": [
+    "slsa",
+    "sigstore",
+    "policy-as-code"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience supporting security or privacy requirements in South Korea and Taiwan.",
+   "short": "한국·대만의 보안·개인정보 법규 요건을 맞춰 본 경험.",
+   "why": "이 자리는 싱가포르에 있지만 대상은 한국·대만입니다[1]. 쿠팡은 한국에서 ISMS-P 인증을 받았고[10], 2025년 유출로 한국 개인정보위의 과징금과 시정명령을 받았으며[6], 대만 계정도 영향을 받아 대만 당국도 들여다봤습니다[11].",
+   "actually": {
+    "items": [
+     "한국 — 개인정보 보호법의 안전조치 의무, ISMS-P 인증 기준[31][32].",
+     "대만 — 개인정보보호법(個人資料保護法)의 수집·처리·국제 전송 규정[33].",
+     "대만 법인은 별도 보안 책임자를 두고 규제 대응을 한다[44]."
+    ]
+   },
+   "how_far": "법 해석은 법무·컴플라이언스 몫입니다. 이 자리는 **법 요건이 설계의 어떤 통제(암호화·접근 기록 등)로 바뀌는지** 아는 수준입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    10,
+    11,
+    31,
+    32,
+    33,
+    44
+   ],
+   "study": [
+    "kisa-ismsp",
+    "pipa",
+    "tw-pdpa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Relevant certifications such as CISSP, CCSP, CSSLP, or equivalent practical experience.",
+   "short": "CISSP(보안 전반)·CCSP(클라우드)·CSSLP(개발 보안) 같은 자격증 또는 그만한 실무 경험.",
+   "why": "세 자격증은 이 자리 범위와 맞춰져 있습니다 — 보안 전반[28], 클라우드[29], 소프트웨어 개발 수명주기 보안[30].",
+   "how_far": "'or equivalent practical experience'라 필수는 아닙니다[1]. CISSP 는 5년 실무 경력이 있어야 정식 취득이 됩니다[28].",
+   "refs": [
+    1,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "cissp-osg"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of on-premises network security, including segmentation, firewalls, routing, secure remote access, data center network controls, and hybrid connectivity.",
+   "short": "망 분리·방화벽·라우팅·안전한 원격 접속·데이터센터 망 통제를 깊이 알 것.",
+   "why": "업무 첫 줄(센터·데이터센터 망 설계)을 하려면 필요한 지식입니다[1]. 이 줄만 'Strong'이라 비중이 큽니다[1].",
+   "actually": {
+    "items": [
+     "방화벽 규칙을 읽고 너무 넓은 규칙(any → any)을 찾는다[14].",
+     "라우팅을 알아야 '방화벽을 우회하는 경로'가 있는지 본다 {추론}.",
+     "VPN 하나로 내부 전체에 붙게 하지 않고, 사용자·장비마다 필요한 곳만 열어 주는 방향(제로 트러스트)[15]."
+    ]
+   },
+   "how_far": "네트워크 엔지니어처럼 장비를 설정하지 않아도 되지만 **구성도와 규칙표를 보고 위험을 짚는** 수준은 필요합니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    15
+   ],
+   "study": [
+    "nist-800-41",
+    "nist-zt",
+    "zt-networks"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to review source code in one or more commonly used application languages and explain vulnerabilities and remediation approaches to developers.",
+   "short": "자주 쓰는 언어 하나 이상으로 코드를 읽고 취약점과 고치는 법을 개발자에게 설명할 수 있을 것.",
+   "why": "업무에 직접 소스 리뷰가 있습니다[1]. 성공 기준이 '개발팀이 배포 전에 고친다'라서 설명해서 고치게 만드는 능력까지 요구합니다[1].",
+   "how_far": "한 언어면 됩니다('one or more'). 리뷰 결과를 '이 줄이 왜 위험하고 이렇게 바꾸면 된다'로 **코드와 함께** 쓸 수 있어야 합니다 {추론}.",
+   "level": "실무",
+   "refs": [
+    1
+   ],
+   "study": [
+    "owasp-top10",
+    "api-sec-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Practical knowledge of the CWE Top 25, OWASP Top 10, and OWASP API Security Top 10, with demonstrated ability to apply them to application design, source code review, API assessment, and remediation.",
+   "short": "세 가지 약점 목록을 설계·코드 리뷰·API 점검·조치에 실제로 써 본 경험.",
+   "why": "업무 둘째 줄의 기준 목록과 같습니다[1]. 목록을 외우는 게 아니라 '설계·리뷰·점검·조치'에 적용해 봤는지를 묻습니다[1].",
+   "actually": {
+    "items": [
+     "CWE 는 원인 약점(예: 권한 확인 누락), OWASP Top 10 은 웹 위험 범주, API Top 10 은 API 특유 위험이다[16][17][18].",
+     "2025판 CWE 에서 권한 확인 누락이 4위로 올랐다[16]."
+    ]
+   },
+   "how_far": "면접에서 '이 코드는 몇 번 항목인가'보다 **그 항목을 실제로 찾고 고친 사례**를 묻게 될 가능성이 큽니다 {추론}.",
+   "refs": [
+    1,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "cwe-top25",
+    "owasp-top10",
+    "owasp-api"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience conducting threat modeling and security architecture reviews for distributed applications, APIs, and shared platforms, including identifying business logic flaws and application-specific attack paths.",
+   "short": "분산 서비스·API·공용 플랫폼을 위협 모델링하고 업무 논리 구멍·공격 경로를 찾아 본 경험.",
+   "why": "업무의 설계 검토 줄과 짝입니다[1]. 공격 경로는 '외부 API → 내부 서비스 → DB' 처럼 약점 여러 개를 이어 붙인 길이라, 하나씩 보는 도구로는 안 보입니다 {추론}.",
+   "how_far": "데이터 흐름도에 신뢰 경계를 긋고 STRIDE 로 위협을 적는 것을 **실제 시스템에 해 본 결과물**이 있으면 좋습니다[19].",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "owasp-tm",
+    "shostack"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Knowledge of application security principles, including identity, access control, session management, data protection, and secure service-to-service communication.",
+   "short": "신원·접근 통제·세션·데이터 보호·서비스 간 안전한 통신 같은 앱 보안 원칙을 알 것.",
+   "why": "쿠팡 사고는 서명 키로 만든 토큰이 그대로 통과한 것이 원인이었습니다[7]. 신원·세션은 이 회사가 가장 아프게 배운 부분입니다 {추론}.",
+   "actually": {
+    "items": [
+     "토큰 검증·만료·키 교체[7].",
+     "서비스끼리도 서로 인증(mTLS 등)하고 필요한 권한만 준다[15].",
+     "개인정보는 저장·전송 중 암호화하고 접근 기록을 남긴다[32]."
+    ]
+   },
+   "how_far": "원칙을 설명하고 설계에서 빠진 곳을 짚을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    7,
+    15,
+    32
+   ],
+   "study": [
+    "asvs",
+    "api-sec-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Practical experience securing Docker containers and Kubernetes environments, including build pipelines, registries, workload configuration, and runtime controls.",
+   "short": "Docker·쿠버네티스를 빌드부터 실행까지 실제로 보안 설정해 본 경험.",
+   "why": "업무의 컨테이너 보안 줄과 짝입니다[1]. 'Practical'이라 문서만 읽은 것보다 실제 설정 경험을 봅니다[1].",
+   "actually": {
+    "items": [
+     "파드를 root 없이·읽기 전용으로 띄워 본다(Restricted)[22].",
+     "기본 거부 네트워크 정책을 걸고 필요한 통신만 연다[40].",
+     "이미지 취약점 검사와 서명 검증을 파이프라인에 넣는다[21][24]."
+    ]
+   },
+   "how_far": "**직접 클러스터에 걸어 보고 무엇이 깨지는지 본 경험**이 기준입니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22,
+    24,
+    40
+   ],
+   "study": [
+    "book-docker",
+    "book-k8s",
+    "container-sec",
+    "k8s-pss"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience integrating security into CI/CD pipelines and working with vulnerability assessment and software dependency analysis tools.",
+   "short": "배포 파이프라인에 보안 검사를 넣고, 취약점·의존성 분석 도구를 써 본 경험.",
+   "why": "업무의 앱 보안 줄(SAST·DAST·SCA)과 짝입니다[1]. 의존성 문제는 2025판 OWASP 공급망 항목의 중심입니다[17].",
+   "how_far": "도구 이름보다 **결과를 어떻게 걸러 개발자에게 넘겼나**(오탐 처리·차단 기준)를 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "ssdf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to balance security requirements with availability, performance, scalability, and operational needs.",
+   "short": "보안과 가용성·성능·확장성·현장 운영 사이에서 균형을 잡을 수 있을 것.",
+   "why": "물류센터는 망을 막으면 출고가 멈춥니다. 성공 기준에도 '보안 개선이 안정적이고 확장 가능한 물류 운영을 돕는다'고 적었습니다[1]. OT 지침도 가용성을 최우선으로 두는 환경이라고 설명합니다[12].",
+   "how_far": "'안 된다'가 아니라 **'이렇게 하면 된다'는 대안**을 내는 능력입니다 {추론}.",
+   "refs": [
+    1,
+    12
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong written and verbal communication skills in English, with the ability to collaborate across countries and explain technical risks to engineering teams and business stakeholders.",
+   "short": "영어로 쓰고 말하며 여러 나라 팀과 일하고, 기술 위험을 개발자·사업 쪽에 설명할 수 있을 것.",
+   "why": "근무지는 싱가포르, 대상은 한국·대만이라 업무 언어가 영어입니다[1]. 위험을 사업 쪽에 설명해야 예외·투자 결정이 납니다 {추론}.",
+   "how_far": "이 줄만 'Strong'이 붙은 소통 요건입니다. 설계 문서·위험 보고서를 영어로 쓰는 것이 일상입니다[42] {추론}.",
+   "refs": [
+    1,
+    42
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "What Success Looks Like\n\nSecurity requirements are incorporated early into platform and application designs.",
+   "short": "성공 기준 ① 보안 요건이 설계 초기부터 들어가 있다.",
+   "why": "업무의 설계 검토 줄이 내는 결과입니다[1]. 늦게 발견할수록 고치는 비용이 커진다는 것이 안전한 개발 지침의 전제입니다[20].",
+   "how_far": "측정은 '출시 직전에 막힌 건수가 줄었나' 같은 것으로 할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operational sites and data centers have clear trust boundaries and appropriate network segmentation.",
+   "short": "성공 기준 ② 센터·데이터센터의 신뢰 경계와 망 분리가 분명하다.",
+   "why": "업무 첫 줄(사내망)과 OT 연결 줄의 결과입니다[1]. 경계가 분명하면 한 장비가 뚫려도 번지는 범위가 작습니다[12][13].",
+   "how_far": "센터마다 '구역 목록과 허용 통로 표'가 있고 실제 방화벽 규칙과 맞는지가 확인 기준이 됩니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    13
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineering teams resolve significant code, API, application, and container risks before production deployment.",
+   "short": "성공 기준 ③ 중대한 코드·API·앱·컨테이너 위험을 운영 배포 전에 고친다.",
+   "why": "운영 중에 발견되면 사고가 됩니다. 쿠팡 사례처럼 키 하나가 수천만 계정 유출로 이어질 수 있습니다[6][7].",
+   "how_far": "이 자리가 고치는 게 아니라 **개발팀이 배포 전에 고치게** 만드는 것이 성공입니다[1].",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Reusable security patterns improve consistency and reduce review turnaround time.",
+   "short": "성공 기준 ④ 재사용 패턴 덕에 일관성이 높아지고 검토가 빨라진다.",
+   "why": "업무의 표준·패턴 줄의 결과입니다[1]. 패턴을 따른 설계는 검토가 빨라 개발 속도를 덜 잡아먹습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Security improvements support reliable, scalable logistics, transportation, fulfillment center, and data center operations across South Korea and Taiwan.",
+   "short": "성공 기준 ⑤ 보안 개선이 한국·대만 물류 운영의 안정·확장을 돕는다.",
+   "why": "쿠팡은 대만 물류센터를 늘리고 있고[4], 대만 법인은 물류 데이터 마스킹·통관 전자서명 같은 '디지털 신뢰' 계획을 해마다 발표했습니다[5]. 보안이 확장의 발목을 잡지 않는 것이 기준입니다 {추론}.",
+   "refs": [
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Details to consider\n\nThis job is open to Singapore Citizen and PR only.\n\nThis job posting may be closed prior to the stated end date for application if all openings are filled.",
+   "short": "싱가포르 시민권자·영주권자만 지원 가능. 자리가 차면 마감일 전에 닫힐 수 있다.",
+   "why": "공고가 지원 자격으로 못박았습니다[1]. 한국 국적자는 싱가포르 영주권이 없으면 이 공고로는 지원할 수 없습니다 {추론}.",
+   "how_far": "같은 조직(Global Operation & Transportation)의 서울 근무 Staff Security Engineer 공고가 따로 올라온 적이 있어[46], 한국에서 지원한다면 그쪽을 보는 편이 현실적입니다 {추론}.",
+   "refs": [
+    1,
+    46
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "네트워크 구성도와 소스 코드를 둘 다 읽는 사람[1]",
+   "공장·물류 현장처럼 '멈추면 안 되는' 환경을 다뤄 본 사람[1]",
+   "보안을 막는 말보다 대안으로 설명하는 사람[1]",
+   "영어로 여러 나라 팀과 일하는 게 익숙한 사람[1]"
+  ],
+  "hard": [
+   "범위가 넓다 — 사내망·OT·앱·API·컨테이너·법규가 한 공고에 다 있다[1]",
+   "싱가포르 시민권·영주권이 없으면 지원할 수 없다[1]",
+   "회사가 큰 유출 사고 뒤라 규제·시정명령 이행 압박 속에서 일한다[6]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "물류센터에 로봇 업체가 원격 접속해야 합니다. 망을 어떻게 나누고 무엇만 열겠어요?",
+   "a": "IT/OT 사이 DMZ와 점프 서버, 구역·통로 표.[12][13]"
+  },
+  {
+   "q": "주문 조회 API 코드에서 무엇부터 보겠어요?",
+   "a": "객체 단위 권한(BOLA) — API 목록 1위.[18]"
+  },
+  {
+   "q": "CVSS 9.8 내부 취약점과 7.5 외부 KEV 취약점, 무엇을 먼저 고치나요?",
+   "a": "실제 악용·노출이 먼저.[25][26]"
+  },
+  {
+   "q": "쿠버네티스 파드의 실행 권한 기준을 어떻게 정하겠어요?",
+   "a": "Pod Security Standards 의 Restricted 와 기본 거부 네트워크 정책.[22][40]"
+  },
+  {
+   "q": "서명 키가 코드에 박혀 있던 사고를 설계 단계에서 어떻게 막겠어요?",
+   "a": "비밀값 검사와 키 교체 요건 — 쿠팡 조사 결과.[7][8]"
+  }
+ ],
+ "caveat": "쿠팡이 물류 보안 아키텍처를 직접 발표한 자료는 찾지 못했습니다. 센터 자동화·대만 확장은 쿠팡 채용 사이트와 보도로, 망 분리·코드 리뷰·컨테이너 보안의 구체적인 모습은 NIST·OWASP·ISA 같은 공개 기준으로 '보통 이런 것'을 보였습니다. 2025년 유출 관련 내용은 정부 조사·보도 기준입니다.",
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Security Engineer (Singapore, gh_jid 8336136)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8336136",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "직무 소개(한국·대만 Global Operations and Transportation 보안 아키텍트)·업무·자격·성공 기준·싱가포르 시민권자·영주권자 한정. 연봉·복지 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · A symphony of people and technology: an inside look at a Coupang fulfillment center",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/coupang-news/a-symphony-of-people-and-technology-an-inside-look-at-a-coupang-fulfillment-center/",
+   "kind": "company",
+   "date": "2022-11-20",
+   "note": "PDA로 작업 지시, AGV 운반, 자동 포장기"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Inside Coupang's Robotics Operations team",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/inside-coupang-s-robotics-operations-team-driving-advanced-automation-to-wow-customers/",
+   "kind": "company",
+   "date": "2025-07-08",
+   "note": "상자 운반 로봇·로봇 포장기 도입, 장비 업체·운영·자동화 팀 협업"
+  },
+  {
+   "n": 4,
+   "title": "The Korea Times · Coupang turns to Taiwan as key hub for global growth",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260919/coupang-turns-to-taiwan-as-key-hub-for-global-growth",
+   "kind": "news",
+   "date": "2026-09-19",
+   "note": "대만 물류센터 4곳·로켓배송 약 70% 지역·투자 확대"
+  },
+  {
+   "n": 5,
+   "title": "自由財經 · 쿠팡 대만, 디지털 신뢰 계획 3년째 — 통관 전자서명",
+   "url": "https://ec.ltn.com.tw/article/breakingnews/5585115",
+   "kind": "news",
+   "date": "2026-09-24",
+   "note": "2024 물류 데이터 마스킹, 2025 패스키 로그인, 2026 직구 통관 전자서명"
+  },
+  {
+   "n": 6,
+   "title": "바이라인네트워크 · 쿠팡이 보안에서 실패한 것들",
+   "url": "https://byline.network/2026/06/11-664/",
+   "kind": "news",
+   "date": "2026-06-11",
+   "note": "개인정보위 의결 — 과징금, 서명 키 보호 미흡·퇴사 뒤 미교체, 배송지 페이지 대량 접근, 시정명령(키 관리·접근 통제)"
+  },
+  {
+   "n": 7,
+   "title": "보안뉴스 · [쿠팡 해킹] 서명키 하드코딩 탓에 갱신 못해… 과기정통부가 말하는 쿠팡 해킹의 원인은",
+   "url": "https://www.boannews.com/news/articleView.html?idxno=142059",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "민관합동조사단 — 서명 키 하드코딩·미교체, 관문은 서명만 맞으면 통과"
+  },
+  {
+   "n": 8,
+   "title": "머니투데이 · \"퇴사자가 로그인 키 따로 노트북 저장\"…조사단이 밝힌 쿠팡의 잘못",
+   "url": "https://www.mt.co.kr/tech/2026/02/10/2026021013535454383",
+   "kind": "news",
+   "date": "2026-02-10",
+   "note": "개발자 노트북에 서명 키, 개발과 운영이 나뉘지 않음"
+  },
+  {
+   "n": 9,
+   "title": "디지털데일리 · 쿠팡 CISO \"개인정보 유출 후 키 관리·모니터링 개선…보안 투자 지속\" [2026 국감]",
+   "url": "https://www.ddaily.co.kr/page/view/2026100616443305036",
+   "kind": "news",
+   "date": "2026-10-06",
+   "note": "키 관리체계 정비·모니터링 강화·외부 자문위원회·패스키"
+  },
+  {
+   "n": 10,
+   "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리",
+   "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k",
+   "kind": "reference",
+   "date": "2026-02-26",
+   "note": "보안 조직 200명 이상, ISO 27001·ISMS-P 등 인증"
+  },
+  {
+   "n": 11,
+   "title": "數位時代 · 쿠팡 개인정보 유출의 대만 영향",
+   "url": "https://www.bnext.com.tw/article/90150/coupang-data-breach-impact-on-taiwan-market",
+   "kind": "news",
+   "date": "2026-02-25",
+   "note": "대만 계정 20만여 개 영향, 처음 발표를 조사 뒤 정정"
+  },
+  {
+   "n": 12,
+   "title": "NIST SP 800-82 Rev. 3 · Guide to Operational Technology (OT) Security",
+   "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+   "kind": "reference",
+   "date": "2023-09",
+   "note": "OT 범위(건물 자동화·운송 등)·전형적 구조·위협·대책, 800-53 OT 오버레이"
+  },
+  {
+   "n": 13,
+   "title": "ISA Global Cybersecurity Alliance · How to Define Zones and Conduits",
+   "url": "https://gca.isa.org/blog/how-to-define-zones-and-conduits",
+   "kind": "reference",
+   "note": "ISA/IEC 62443 의 구역(zone)·통로(conduit) 정의와 나누는 법"
+  },
+  {
+   "n": 14,
+   "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "kind": "reference",
+   "date": "2009-09",
+   "note": "기본 거부, 정책 작성·검토"
+  },
+  {
+   "n": 15,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020-08",
+   "note": "망 위치만으로 신뢰를 주지 않는다"
+  },
+  {
+   "n": 16,
+   "title": "MITRE · 2025 CWE Top 25 Most Dangerous Software Weaknesses",
+   "url": "https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html",
+   "kind": "reference",
+   "date": "2025-12",
+   "note": "2024-06~2025-06 CVE 약 3만 9천 건의 원인 약점 순위. XSS 1위, 권한 확인 누락 4위"
+  },
+  {
+   "n": 17,
+   "title": "OWASP Top 10:2025 · Introduction",
+   "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/",
+   "kind": "reference",
+   "date": "2025-11",
+   "note": "A01 접근 통제 실패 유지(SSRF 흡수), A03 소프트웨어 공급망 실패 신설"
+  },
+  {
+   "n": 18,
+   "title": "OWASP API Security Top 10 · 2023",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "API1 객체 단위 권한(BOLA), API5 기능 단위 권한(BFLA), API6 민감 업무 흐름 남용"
+  },
+  {
+   "n": 19,
+   "title": "OWASP · Threat Modeling Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "데이터 흐름도·신뢰 경계·STRIDE·네 질문"
+  },
+  {
+   "n": 20,
+   "title": "NIST SP 800-218 · Secure Software Development Framework (SSDF)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "kind": "reference",
+   "date": "2022-02",
+   "note": "안전한 개발 실천을 조직·보호·생산·대응 네 묶음으로"
+  },
+  {
+   "n": 21,
+   "title": "NIST SP 800-190 · Application Container Security Guide",
+   "url": "https://csrc.nist.gov/pubs/sp/800/190/final",
+   "kind": "reference",
+   "date": "2017-09",
+   "note": "이미지·레지스트리·오케스트레이터·컨테이너·호스트 위험과 대책"
+  },
+  {
+   "n": 22,
+   "title": "Kubernetes · Pod Security Standards",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "kind": "reference",
+   "note": "Privileged·Baseline·Restricted 세 단계, enforce·audit·warn"
+  },
+  {
+   "n": 23,
+   "title": "SLSA v1.0 Specification",
+   "url": "https://slsa.dev/spec/v1.0/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "빌드 출처 증명(provenance)과 단계"
+  },
+  {
+   "n": 24,
+   "title": "Sigstore documentation",
+   "url": "https://docs.sigstore.dev/",
+   "kind": "reference",
+   "note": "결과물 서명·검증(cosign)"
+  },
+  {
+   "n": 25,
+   "title": "CISA · Known Exploited Vulnerabilities Catalog",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "kind": "reference",
+   "note": "실제 악용이 확인된 취약점 목록"
+  },
+  {
+   "n": 26,
+   "title": "FIRST · Exploit Prediction Scoring System (EPSS)",
+   "url": "https://www.first.org/epss/",
+   "kind": "reference",
+   "note": "앞으로 30일 안에 악용될 확률 추정"
+  },
+  {
+   "n": 27,
+   "title": "FIRST · CVSS v4.0",
+   "url": "https://www.first.org/cvss/v4-0/",
+   "kind": "reference",
+   "note": "취약점 심각도 점수"
+  },
+  {
+   "n": 28,
+   "title": "ISC2 · CISSP",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "kind": "reference",
+   "note": "8개 영역, 실무 경력 5년"
+  },
+  {
+   "n": 29,
+   "title": "ISC2 · CCSP",
+   "url": "https://www.isc2.org/certifications/ccsp",
+   "kind": "reference",
+   "note": "클라우드 보안 자격"
+  },
+  {
+   "n": 30,
+   "title": "ISC2 · CSSLP",
+   "url": "https://www.isc2.org/certifications/csslp",
+   "kind": "reference",
+   "note": "소프트웨어 개발 수명주기 보안 자격"
+  },
+  {
+   "n": 31,
+   "title": "KISA · ISMS-P 인증 제도 안내",
+   "url": "https://isms.kisa.or.kr/",
+   "kind": "reference",
+   "note": "한국 정보보호·개인정보보호 관리체계 인증"
+  },
+  {
+   "n": 32,
+   "title": "국가법령정보센터 · 개인정보 보호법",
+   "url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8%EB%B2%95",
+   "kind": "reference",
+   "note": "안전조치 의무·국외 이전"
+  },
+  {
+   "n": 33,
+   "title": "全國法規資料庫 · 個人資料保護法 (대만 개인정보보호법)",
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=I0050021",
+   "kind": "reference",
+   "note": "수집·처리·이용·국제 전송 정의, 정보주체 권리"
+  },
+  {
+   "n": 34,
+   "title": "OWASP Application Security Verification Standard 5.0",
+   "url": "https://asvs.owasp.org/",
+   "kind": "reference",
+   "date": "2025-05",
+   "note": "웹·API 보안 검증 항목 표준"
+  },
+  {
+   "n": 35,
+   "title": "Coupang Careers · Staff Network Engineer (Fulfillment and Logistics Network Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8413602",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 물류센터 네트워크 조직 — 센터 망·방화벽 운영"
+  },
+  {
+   "n": 36,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "전 직원 보수 중간값"
+  },
+  {
+   "n": 37,
+   "title": "Coupang Careers · Why Coupang (Culture and benefits)",
+   "url": "https://www.coupang.jobs/en/why-coupang/",
+   "kind": "company",
+   "note": "전 세계 공통 문화·복지 소개"
+  },
+  {
+   "n": 38,
+   "title": "Coupang Careers · Singapore 근무지",
+   "url": "https://www.coupang.jobs/en/locations/singapore/",
+   "kind": "company",
+   "note": "Suntec Tower 5 주소, Promenade 역"
+  },
+  {
+   "n": 39,
+   "title": "Career.com · Coupang Senior Staff Backend Security Engineer (Mountain View)",
+   "url": "https://www.career.com/job/coupang/senior-staff-backend-security-engineer/j202601060417582102743",
+   "kind": "posting",
+   "date": "2026-03",
+   "note": "미국 기본급 범위"
+  },
+  {
+   "n": 40,
+   "title": "Kubernetes · Network Policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "kind": "reference",
+   "note": "파드 사이 통신 허용 규칙"
+  },
+  {
+   "n": 41,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "정책을 코드(Rego)로 적고 검사"
+  },
+  {
+   "n": 42,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "목표·하지 않을 것·대안을 적는 설계 문서"
+  },
+  {
+   "n": 43,
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations and Considerations",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "kind": "reference",
+   "date": "2025-04",
+   "note": "사고에서 배운 것을 개선으로 되돌리는 순환"
+  },
+  {
+   "n": 44,
+   "title": "Coupang Careers · Director, Security Engineering, Taiwan",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8300309",
+   "kind": "posting",
+   "date": "2026",
+   "note": "대만 보안 엔지니어링 책임자 공고 — 대만 규제 대응"
+  },
+  {
+   "n": 45,
+   "title": "AWS Well-Architected · Security Pillar",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html",
+   "kind": "reference",
+   "note": "클라우드 보안 설계 원칙"
+  },
+  {
+   "n": 46,
+   "title": "Coupang Careers · Staff Security Engineer (Global Operation & Transportation, Seoul)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7948448",
+   "kind": "posting",
+   "note": "같은 조직의 서울 근무 공고"
+  }
+ ],
+ "resources": [
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "이미지·컨테이너를 실제 명령과 출력으로 익힌다 — 컨테이너 보안 요건의 바탕.",
+   "by": "우리 사이트의 책"
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "파드·서비스·네임스페이스를 손으로 띄워 본다 — Pod Security·네트워크 정책을 걸기 전 단계.",
+   "by": "우리 사이트의 책"
+  },
+  {
+   "id": "owasp-top10",
+   "title": "OWASP Top 10:2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/Top10/2025/0x00_2025-Introduction/",
+   "why": "코드 리뷰 업무와 자격요건의 기준 목록. 2025판의 접근 통제·공급망 항목을 먼저 읽는다.",
+   "by": "OWASP"
+  },
+  {
+   "id": "owasp-api",
+   "title": "OWASP API Security Top 10 — 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://owasp.org/API-Security/editions/2023/en/0x11-t10/",
+   "why": "객체·기능 단위 권한, 업무 흐름 남용 — API 점검 줄의 점검표.",
+   "by": "OWASP"
+  },
+  {
+   "id": "cwe-top25",
+   "title": "2025 CWE Top 25 Most Dangerous Software Weaknesses",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cwe.mitre.org/top25/archive/2025/2025_cwe_top25.html",
+   "why": "실제 취약점 원인 순위. 리뷰 범위를 정하는 근거로 쓴다.",
+   "by": "MITRE · CISA"
+  },
+  {
+   "id": "asvs",
+   "title": "OWASP Application Security Verification Standard 5.0",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://asvs.owasp.org/",
+   "why": "앱 보안 요건을 검증 항목으로 — 표준 API 패턴·앱 보안 원칙 줄을 문서로 만들 때 틀.",
+   "by": "OWASP · 2025"
+  },
+  {
+   "id": "owasp-tm",
+   "title": "Threat Modeling Cheat Sheet",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "why": "네 질문·데이터 흐름도·STRIDE를 짧게. 설계 검토 업무의 첫 자료.",
+   "by": "OWASP Cheat Sheet Series"
+  },
+  {
+   "id": "shostack",
+   "title": "Threat Modeling: Designing for Security",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/threat-modeling-designing/9781118810057/",
+   "why": "위협 모델링의 원전. 분산 서비스 설계 검토 경험 요건을 채우는 연습 교재.",
+   "by": "Adam Shostack · Wiley · 2014"
+  },
+  {
+   "id": "api-sec-action",
+   "title": "API Security in Action",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/api-security-in-action",
+   "why": "인증·인가·토큰·서비스 사이 인증을 API 하나를 만들며 익힌다 — 앱 보안 원칙과 코드 리뷰 줄.",
+   "by": "Neil Madden · Manning · 2020"
+  },
+  {
+   "id": "ssdf",
+   "title": "NIST SP 800-218 · Secure Software Development Framework",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "why": "안전한 개발 실천을 어떤 단계에 넣나 — CI/CD 보안 통합 업무의 뼈대.",
+   "by": "NIST · 2022"
+  },
+  {
+   "id": "nist-800-190",
+   "title": "NIST SP 800-190 · Application Container Security Guide",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/190/final",
+   "why": "이미지·레지스트리·오케스트레이터·호스트 위험 목록. 컨테이너 보안 요건을 빠짐없이 적는 기준.",
+   "by": "NIST · 2017"
+  },
+  {
+   "id": "container-sec",
+   "title": "컨테이너 보안 — 컨테이너화된 애플리케이션을 보호하는 보안 기초",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/keonteineo-boan-keonteineohwadoen/9791162243923/",
+   "why": "격리가 커널에서 어떻게 되는지부터 권한·비밀값까지 한국어로. Docker·쿠버네티스 보안 경험 줄.",
+   "by": "리즈 라이스 지음 · 류광 옮김 · 한빛미디어 · 2021"
+  },
+  {
+   "id": "k8s-pss",
+   "title": "Kubernetes · Pod Security Standards",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "why": "Privileged·Baseline·Restricted 의 항목별 기준. 실행 권한 요건을 정할 때 그대로 쓴다.",
+   "by": "Kubernetes 공식 문서"
+  },
+  {
+   "id": "slsa",
+   "title": "SLSA v1.0 Specification",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://slsa.dev/spec/v1.0/",
+   "why": "빌드 출처 증명 — 공급망 보안·이미지 출처 줄.",
+   "by": "OpenSSF"
+  },
+  {
+   "id": "sigstore",
+   "title": "Sigstore documentation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.sigstore.dev/",
+   "why": "결과물 서명·검증을 cosign으로 따라 한다 — artifact signing 줄.",
+   "by": "OpenSSF Sigstore"
+  },
+  {
+   "id": "policy-as-code",
+   "title": "Policy as Code",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/",
+   "why": "OPA·Gatekeeper로 규칙을 코드로 두고 자동 검사 — 정책 코드·재사용 표준 줄.",
+   "by": "Jimmy Ray · O'Reilly · 2024"
+  },
+  {
+   "id": "nist-800-82",
+   "title": "NIST SP 800-82 Rev. 3 · Guide to OT Security",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+   "why": "OT 구조·위협·대책과 IT/OT 분리 — 창고 자동화 연결 검토 줄의 기준 문서.",
+   "by": "NIST · 2023"
+  },
+  {
+   "id": "isa-zones",
+   "title": "How to Define Zones and Conduits",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://gca.isa.org/blog/how-to-define-zones-and-conduits",
+   "why": "IEC 62443 의 구역·통로 개념을 짧게. 센터 망 분리를 설명하는 낱말.",
+   "by": "ISA Global Cybersecurity Alliance"
+  },
+  {
+   "id": "nist-800-41",
+   "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "why": "방화벽 정책 작성·검토 원칙(기본 거부) — 사내망 보안 줄.",
+   "by": "NIST · 2009"
+  },
+  {
+   "id": "nist-zt",
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "why": "망 위치로 신뢰하지 않는 원칙 — 원격 접속·서비스 간 통신 설계.",
+   "by": "NIST · 2020"
+  },
+  {
+   "id": "zt-networks",
+   "title": "Zero Trust Networks (2판)",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/zero-trust-networks/9781492096580/",
+   "why": "VPN 하나로 다 여는 대신 사용자·장비마다 여는 설계를 사례로.",
+   "by": "Razi Rais 외 · O'Reilly · 2024"
+  },
+  {
+   "id": "aws-sec-pillar",
+   "title": "AWS Well-Architected · Security Pillar",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html",
+   "why": "클라우드 보안 설계 원칙 — AWS·하이브리드 요건.",
+   "by": "AWS"
+  },
+  {
+   "id": "kev",
+   "title": "Known Exploited Vulnerabilities Catalog",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "why": "실제 악용 중인 취약점 — 우선순위 줄의 첫 기준.",
+   "by": "CISA"
+  },
+  {
+   "id": "epss",
+   "title": "Exploit Prediction Scoring System (EPSS)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.first.org/epss/",
+   "why": "악용 확률로 줄 세우기 — 심각도만 볼 때의 빈칸을 메운다.",
+   "by": "FIRST"
+  },
+  {
+   "id": "cissp-osg",
+   "title": "ISC2 CISSP Official Study Guide",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/search?pq=CISSP%20Official%20Study%20Guide",
+   "why": "자격증 줄 — 보안 전 영역을 영어 낱말로 정리. 영어로 위험을 설명하는 연습도 된다.",
+   "by": "Mike Chapple 외 · Sybex(Wiley)"
+  },
+  {
+   "id": "kisa-ismsp",
+   "title": "ISMS-P 인증 제도 안내",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://isms.kisa.or.kr/",
+   "why": "한국 요건 줄 — 쿠팡이 받은 인증의 기준.",
+   "by": "한국인터넷진흥원"
+  },
+  {
+   "id": "pipa",
+   "title": "개인정보 보호법",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8%EB%B2%95",
+   "why": "안전조치 의무·국외 이전 조항 — 한국 개인정보 요건.",
+   "by": "국가법령정보센터"
+  },
+  {
+   "id": "tw-pdpa",
+   "title": "個人資料保護法 (대만 개인정보보호법)",
+   "kind": "doc",
+   "lang": "zh",
+   "free": true,
+   "level": "입문",
+   "url": "https://law.moj.gov.tw/LawClass/LawAll.aspx?PCode=I0050021",
+   "why": "대만 요건 줄 — 수집·처리·국제 전송 정의를 원문으로.",
+   "by": "대만 법무부 全國法規資料庫"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "목록으로 눈 맞추기",
+   "time": "2~3주",
+   "goal": "OWASP Top 10·API Top 10·CWE Top 25 항목을 코드 예로 설명할 수 있다.",
+   "resources": [
+    "owasp-top10",
+    "owasp-api",
+    "cwe-top25"
+   ],
+   "task": "가상의 '배송 조회 API'(주문·배송지·기사 배정)를 작게 만들고 일부러 BOLA·SQL 주입·토큰 미검증을 넣은 뒤, 직접 찾아 고치고 고친 전후 요청 결과를 남긴다."
+  },
+  {
+   "title": "설계를 위협 모델로 읽기",
+   "time": "2주",
+   "goal": "데이터 흐름도에 신뢰 경계를 긋고 STRIDE로 위협과 요건을 적는다.",
+   "resources": [
+    "owasp-tm",
+    "shostack",
+    "asvs"
+   ],
+   "task": "1단계 API + 창고관리 서버 + 컨베이어 제어기로 된 가상 물류 시스템의 흐름도를 그리고, 경계마다 위협 3개·대책·남는 위험을 표로 쓴다."
+  },
+  {
+   "title": "센터 망을 구역으로 나누기",
+   "time": "2~3주",
+   "goal": "IT/OT 구역·통로 표와 방화벽 규칙표를 만들고 넓은 규칙을 찾는다.",
+   "resources": [
+    "nist-800-82",
+    "isa-zones",
+    "nist-800-41",
+    "nist-zt"
+   ],
+   "task": "가상 물류센터(사무 PC·WMS·OT 셀·CCTV·업체 VPN)의 구역 목록과 허용 통로 표를 만들고, 위 예시처럼 기본 거부 검사기를 짜서 금지돼야 할 흐름 5개가 막히는지 확인한다."
+  },
+  {
+   "title": "파이프라인과 컨테이너",
+   "time": "3~4주",
+   "goal": "빌드 → 서명 → 배포 길목에 검사를 넣고 Restricted 파드·네트워크 정책을 건다.",
+   "resources": [
+    "book-docker",
+    "book-k8s",
+    "nist-800-190",
+    "container-sec",
+    "k8s-pss",
+    "ssdf",
+    "sigstore",
+    "slsa"
+   ],
+   "task": "1단계 API를 이미지로 만들고 의존성 검사·비밀값 검사·서명을 CI에 붙인 뒤, 로컬 쿠버네티스에 Restricted 네임스페이스와 기본 거부 정책으로 올려 무엇이 막히는지 기록한다."
+  },
+  {
+   "title": "우선순위·규제·영어 문서",
+   "time": "계속",
+   "goal": "결과를 KEV·EPSS로 줄 세우고 한국·대만 요건과 엮어 영어 보고서로 쓴다.",
+   "resources": [
+    "kev",
+    "epss",
+    "kisa-ismsp",
+    "pipa",
+    "tw-pdpa",
+    "cissp-osg"
+   ],
+   "task": "1~4단계에서 찾은 문제를 우선순위 표로 만들고, 못 고치는 하나에 대해 예외 문서(이유·대체 통제·만료일)를 영어로 한 쪽 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "싱가포르 공고에는 연봉이 없다. 같은 회사 미국 보안 백엔드 Senior Staff 공고는 기본급 **US$159,000~324,000**을 적었다. 회사 전체 중위 보수 **US$33,831**(공시)은 물류 인력이 섞인 값이라 이 자리와 거리가 멀다",
+  "rows": [
+   {
+    "label": "같은 회사 보안 백엔드 Senior Staff 기본급 (미국)",
+    "value": "US$159,000 ~ 324,000 / 년",
+    "basis": "공고 · 2026년 (미국)",
+    "peer": true,
+    "note": "마운틴뷰 Senior Staff Backend Security Engineer 공고. 이 자리(Staff)보다 한 단계 위 직급이고 미국 시장 기준이다 [39]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 중위 보수",
+    "value": "US$33,831 / 년",
+    "basis": "공시 · 2025년",
+    "note": "미국 SEC 위임장 설명서의 CEO 보수 배율 공시. 한국 물류·현장 직원이 대부분인 회사 전체의 가운데 값이다 [36]"
+   }
+  ],
+  "how": "싱가포르 공고에는 연봉이 적혀 있지 않다 [1]. 싱가포르 법인의 평균 급여 공시는 찾지 못했다 — **공시 숫자 없음**. 미국 공고 숫자는 미국 시장·다른 직급 기준이라 싱가포르 금액과 같지 않다 {추론}. 중위 보수는 초봉이 아니고 회사 전체 가운데 값이라 이 자리 연봉으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료 보험",
+    "detail": "본인과 직계 가족"
+   },
+   {
+    "name": "가족 휴가",
+    "detail": "경조사 유급 휴가"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌"
+   },
+   {
+    "name": "글로벌 프로젝트",
+    "detail": "직무에 따라 여러 나라 팀과 협업"
+   },
+   {
+    "name": "행사",
+    "detail": "팀·회사 행사"
+   },
+   {
+    "name": "사내 시설",
+    "detail": "커피·차·간식 라운지, 카페테리아"
+   },
+   {
+    "name": "유연 근무",
+    "detail": "유연 근무 시간 또는 재택"
+   },
+   {
+    "name": "열린 문화",
+    "detail": "칸막이·직급 대신 열린 협업"
+   }
+  ],
+  "note": "쿠팡 채용 사이트 'Why Coupang'의 전 세계 공통 소개다 [37]. 이 공고에는 복리후생 칸이 없고 [1], 금액·조건이 적혀 있지 않다 — 싱가포르 사무실에 어느 항목이 그대로 적용되는지는 처우 제안 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 싱가포르 사무실 (Suntec Tower 5)",
+  "address": "5 Temasek Boulevard, Suntec Tower 5, 17층, Singapore",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=Suntec%20Tower%205%2C%205%20Temasek%20Boulevard%2C%20Singapore",
+  "near": "Promenade 역 걸어서 약 3분 [38]",
+  "note": "공고 근무지는 'Singapore' [1]. 주소와 가까운 역은 쿠팡 채용 사이트의 싱가포르 근무지 안내 [38]. 일의 대상은 한국·대만 현장이라 출장이 있을 수 있다 {추론}."
+ }
+}

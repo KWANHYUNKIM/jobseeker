@@ -1,0 +1,1158 @@
+{
+ "id": "mongodb-ai-framework-integrations-se3",
+ "company": "MongoDB",
+ "role": "Software Engineer 3 — AI Framework Integrations",
+ "team": "AI Builders Experience(ABX) · AI 프레임워크 통합 팀(구르가온 신설)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8127772"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "LangChain·LangGraph·LlamaIndex·n8n·Mastra 같은 **AI 프레임워크 안에서 MongoDB 를 바로 쓸 수 있게 하는 연결 패키지(통합)**를 만들고 고칩니다.[1]",
+  "env": "구르가온에 새로 세우는 팀의 창립 멤버. Python·TypeScript 가 중심이고, 코드의 상당 부분이 **MongoDB 것이 아닌 오픈소스 저장소에 보내는 PR** 입니다.[1]",
+  "oneline": "같은 팀 시니어 자리(7년)의 아래 칸 — **3년 이상, 범위가 정해진 일을 맡아 점점 혼자 해내는** 성장형 자리입니다.[1][28]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build, test, and ship MongoDB integrations across a broad AI framework ecosystem that includes technologies like LangChain, LangGraph, LlamaIndex, n8n, and Mastra",
+   "short": "LangChain·LlamaIndex·n8n 같은 AI 프레임워크에서 MongoDB 를 바로 쓰게 하는 연결 패키지를 만들어 내보낸다.",
+   "why": "개발자가 이미 고른 AI 도구 안에 MongoDB 가 있어야 쓰인다는 것이 이 팀을 새로 세운 이유입니다.[1] MongoDB 문서의 AI 통합 목록에는 프레임워크만 수십 개가 있습니다.[4]",
+   "actually": {
+    "intro": "공고가 이름을 든 다섯 곳에 지금 있는 MongoDB 통합입니다.",
+    "items": [
+     "**LangChain(Python)** — `langchain-mongodb` 저장소 하나에 벡터 저장소·LangGraph 체크포인터·장기 기억 스토어 패키지 셋이 모여 있다.[6]",
+     "**LangGraph** — 대화 한 턴마다의 상태를 저장하는 `MongoDBSaver`(체크포인터), 여러 대화에 걸친 기억을 두는 `MongoDBStore`.[5][10]",
+     "**LlamaIndex** — `llama-index-vector-stores-mongodb` 패키지, 작성자 칸이 'The MongoDB Python Team' 이다.[13]",
+     "**n8n** — 코드 없이 흐름을 그리는 도구의 'MongoDB Atlas Vector Store' 노드.[12]",
+     "**Mastra(TypeScript)** — 저장소의 `stores` 폴더에 MongoDB 어댑터가 있다.[14]"
+    ]
+   },
+   "how_far": "시니어 공고는 같은 줄에 '설계'와 '시험판부터 유지보수까지 소유'를 더 적었습니다.[28] 이 자리는 만들고·시험하고·내보내는 쪽이 중심이고, 큰 설계는 시니어·매니저가 가까이서 같이 봅니다.[1]",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    10,
+    12,
+    13,
+    14,
+    28
+   ],
+   "study": [
+    "mdb-ai-integrations",
+    "langchain-mongodb-repo",
+    "mdb-langgraph-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own well-scoped projects end to end on weekly-to-quarterly timelines, taking responsibility for the scope, schedule, and quality of your own work and communicating progress and trade-offs clearly",
+   "short": "범위가 정해진 일을 주~분기 단위로 맡아 일정·품질을 책임지고, 진행과 맞바꾼 것을 분명히 알린다.",
+   "why": "팀이 넓은 포트폴리오를 옆자리 엔지니어들과 나눠 맡는 구조라, 한 사람이 '내 몫'을 끝까지 들고 가야 합니다.[1] 프레임워크 변화와 고객 요구로 우선순위가 바뀐다고도 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "'LlamaIndex 통합에 필터 검색 옵션 추가 — 2주' 같은 크기의 일을 받는다. {추론}",
+     "시작할 때 무엇을 하고 무엇을 안 하는지(범위)를 한 단락으로 적어 둔다. {추론}",
+     "일정이 밀리면 '무엇을 빼면 제때 되는지'를 같이 말한다 — 이것이 공고의 '맞바꾼 것(trade-off)'이다. {추론}"
+    ]
+   },
+   "how_far": "'잘 정해진(well-scoped)' 범위가 핵심입니다 — 범위를 정하는 일은 시니어·매니저와 같이 하고, 이 자리는 그 안에서 일정과 품질을 지킵니다.[1][28]",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Solve day-to-day technical problems with growing independence, using the team's established patterns and past practice to guide your decisions, and seeking guidance on non-standard problems",
+   "short": "일상 문제는 팀이 해 온 방식대로 점점 혼자 풀고, 처음 보는 문제는 도움을 청한다.",
+   "why": "공고는 이 자리를 'AI 분야로 성장하고 싶은 엔지니어'의 자리로 소개하고, 시니어와 매니저가 가까이 있다고 적었습니다.[1] 같은 팀의 창립 엔지니어링 매니저 자리도 구르가온에서 함께 뽑고 있습니다.[2] 같은 팀 시니어 공고의 '최소한의 지도로 혼자'와 대비되는 줄입니다.[28]",
+   "actually": {
+    "items": [
+     "새 통합을 만들 때 기존 통합의 폴더 구조·테스트 방식을 그대로 따라 한다 — `langchain-mongodb` 처럼 한 저장소에 패키지 여러 개를 같은 틀로 두는 식이다.[6]",
+     "막히면 '무엇을 해 봤고 어디서 막혔나'를 적어서 묻는다. {추론}",
+     "같은 질문이 두 번 나오면 팀 문서에 답을 남긴다. {추론}"
+    ]
+   },
+   "how_far": "'어디까지 혼자, 언제 묻나'의 판단이 이 줄의 평가 대상입니다 — 자격요건의 '도움을 청할 때를 아는 판단'과 같은 말입니다.[1]",
+   "refs": [
+    1,
+    2,
+    6,
+    28
+   ],
+   "study": [
+    "swe-google-ko",
+    "langchain-mongodb-repo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to exploratory work on new frameworks: help evaluate an integration's feasibility, build a first working version of the piece you own, and share what you learn with the team",
+   "short": "새 프레임워크에 붙일 수 있나 시험하고, 맡은 부분의 첫 동작판을 만들어 배운 것을 팀에 나눈다.",
+   "why": "회사가 모든 프레임워크를 직접 맡을 수는 없어서 문서 목록도 MongoDB·파트너가 만든 것과 커뮤니티가 관리하는 것을 나눠 둡니다.[4] 같은 조직의 PM 공고도 '직접 만들기 · 파트너에게 맡기기 · 손 떼기'를 가르는 일을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "프레임워크의 **확장 지점**(벡터 저장소·기억·도구 인터페이스)을 찾는다 — 통합은 대개 이 인터페이스 하나를 구현하는 일이다. {추론}",
+     "**맡은 조각의 첫 판** — 예: 벡터 저장소 하나 + 돌아가는 예제 하나. LangGraph 통합이 체크포인터와 스토어를 따로 낸 것처럼 기능 단위로 쪼갠다.[5]",
+     "**배운 것 나누기** — 막힌 곳, 프레임워크의 릴리스 속도, 문서 상태를 짧게 적어 팀에 공유한다. {추론}"
+    ]
+   },
+   "how_far": "시니어 공고는 '더 투자할지 분명한 권고'까지 적었고[28], 이 자리는 '가능성 평가를 돕고 맡은 조각을 만드는' 데까지입니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    28
+   ],
+   "study": [
+    "mdb-ai-integrations",
+    "langgraph-academy"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute high-quality code upstream to repositories MongoDB doesn't own, following the team's contribution practices and maintaining a high standard of professionalism and courtesy through external",
+   "short": "MongoDB 것이 아닌 오픈소스 저장소에 PR 을 보내고, 외부 관리자 리뷰를 예의 있게 통과시킨다.",
+   "why": "공고는 일의 많은 부분이 공개된 곳 — 남의 저장소로 보내는 PR, 외부 관리자 리뷰, 개발자 커뮤니티 — 에서 일어난다고 적었습니다.[1] `langchain-mongodb` 도 LangChain 조직의 저장소입니다.[6]",
+   "actually": {
+    "items": [
+     "PR 을 열기 전에 그 저장소의 기여 안내·린트·테스트 규칙부터 맞춘다.[20]",
+     "PR 은 작게, '왜 필요한가'와 테스트를 같이 보낸다 — 리뷰어가 한 번에 판단할 수 있는 크기.[19]",
+     "리뷰 지적은 방어하지 않고 고치거나 이유를 설명한다. 관리자는 자원봉사자일 때가 많아 답이 늦는 것을 전제로 계획한다.[20]",
+     "공고는 '팀의 기여 관행을 따라'라고 적었다 — 팀이 쌓아 둔 방식(PR 양식·누가 먼저 보나)이 있다는 뜻이다.[1]"
+    ]
+   },
+   "how_far": "석 달 목표에 '업스트림 기여 하나를 머지시키기'가 적혀 있습니다.[1] 시니어와 달리 외부 관리자와의 관계를 만드는 것까지는 요구하지 않습니다.[28]",
+   "refs": [
+    1,
+    6,
+    19,
+    20,
+    28
+   ],
+   "study": [
+    "producing-oss",
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work within and improve the team's engineering practices: CI/CD, automated testing across framework and server versions, version compatibility checks, and release steps. Suggest improvements where",
+   "short": "프레임워크·DB 서버 버전 조합마다 도는 자동 테스트·배포 틀 안에서 일하고, 자꾸 걸리는 곳을 고치자고 한다.",
+   "why": "통합 패키지는 언어 버전·프레임워크 버전·DB 서버 버전에 동시에 기댑니다. {추론} `langchain-mongodb` 의 CI 는 파이썬 3.11·3.13 두 판으로 돌고, 로컬 Atlas 를 띄워 통합 테스트를 하며, 의존성을 가장 낮은 허용 버전으로 맞춘 시험도 따로 돌립니다.[7]",
+   "actually": {
+    "items": [
+     "**행렬 테스트** — 버전 목록을 적으면 조합마다 작업이 하나씩 생긴다(GitHub Actions matrix).[18]",
+     "**단위/통합 분리** — 단위는 DB 없이, 통합은 컨테이너로 띄운 Atlas 에 붙여서.[7]",
+     "**양 끝 시험** — 허용하는 가장 낮은 의존성 버전과 최신 버전을 둘 다 돌린다.[7]",
+     "**릴리스 단계** — 바뀐 폴더만 골라 테스트·배포하고, 버전 번호로 호환 여부를 알린다.[7][17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "조합이 너무 많을 때 줄이기 (가상 버전 목록)",
+     "body": "파이썬 4 × 프레임워크 2 × 서버 3 = 24개 작업. 양 끝 파이썬은 전부, 가운데 파이썬은 최신 조합 하나만 돌리면 14개로 준다. 출력: `전부: 24` / `줄인 것: 14`.",
+     "lang": "python",
+     "code": "from itertools import product\npy=[\"3.10\",\"3.11\",\"3.12\",\"3.13\"]\nfw=[\"langchain-core 0.3\",\"langchain-core 1.0\"]\nsrv=[\"7.0\",\"8.0\",\"atlas-local\"]\nfull=list(product(py,fw,srv))\nprint(\"전부:\",len(full))\nkeep={(p,f,s) for p,f,s in full if p in (\"3.10\",\"3.13\")}\nkeep|={(p,\"langchain-core 1.0\",\"atlas-local\") for p in py}\nprint(\"줄인 것:\",len(keep))"
+    }
+   ],
+   "how_far": "시니어는 이 틀을 '만들고 유지'하고[28], 이 자리는 틀 '안에서' 일하며 반복되는 불편을 찾아 고치자고 제안하는 데까지입니다.[1]",
+   "refs": [
+    1,
+    7,
+    17,
+    18,
+    28
+   ],
+   "study": [
+    "gha-matrix",
+    "semver-ko",
+    "langchain-mongodb-repo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help keep the integrations you work on healthy: monitor for upstream breaking changes, handle upgrades, triage incoming issues, and follow through after release",
+   "short": "상대 프레임워크가 호환을 깨는지 지켜보고, 업그레이드·이슈 분류·출시 뒤 마무리를 돕는다.",
+   "why": "통합은 내가 안 바꿔도 상대 프레임워크가 바뀌면 깨집니다. {추론} 공고는 프레임워크가 빠르게 바뀌어 우선순위가 흔들린다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "상대 프레임워크의 새 판이 나오면 CI 가 먼저 깨지는지 본다 — 사용자보다 먼저 아는 것이 목표. {추론}",
+     "주 버전(MAJOR, 맨 앞 숫자)이 오르면 호환이 깨질 수 있다는 것이 유의적 버전의 약속이다.[17]",
+     "없앨 기능은 먼저 '사용 중단' 표시를 한 부 버전으로 내고, 다음 주 버전에서 지운다.[17]",
+     "이슈가 오면 재현 → 원인 위치(우리 코드/프레임워크/서버) → 라벨 → 답. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "새 판이 우리 약속 범위 밖인가 (가상 버전 목록)",
+     "body": "우리 패키지가 langchain-core 를 0.3 이상 2.0 미만으로 지원한다고 적어 뒀을 때, 새로 나온 판을 하나씩 대 본다. 출력: `0.3.79 범위 안` · `1.0.0 범위 안` · `1.2.5 범위 안` · `2.0.0 범위 밖 -> 새 주 버전, CI 를 먼저 돌려 본다`.",
+     "lang": "python",
+     "code": "def v(s):\n    return tuple(int(x) for x in s.split(\".\"))\n\nlo, hi = \"0.3.0\", \"2.0.0\"   # 약속한 범위 (>=0.3, <2.0)\nreleases = [\"0.3.79\", \"1.0.0\", \"1.2.5\", \"2.0.0\"]\nfor r in releases:\n    ok = v(lo) <= v(r) < v(hi)\n    print(r, \"범위 안\" if ok else \"범위 밖 -> 새 주 버전, CI 를 먼저 돌려 본다\")"
+    }
+   ],
+   "how_far": "'돕는다(help)'가 붙은 줄입니다 — 내가 만든 통합의 건강을 지키고, 포트폴리오 전체의 운영 책임은 시니어 쪽에 있습니다.[1][28]",
+   "refs": [
+    1,
+    17,
+    28
+   ],
+   "study": [
+    "semver-ko",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate with adjacent teams, including DBX, when your work depends on driver, platform, or product capability, and escalate cross-team dependencies and risks early rather than working around them",
+   "short": "드라이버·DB 기능이 필요하면 DBX 팀과 맞추고, 남의 팀에 걸린 위험은 우회하지 말고 일찍 올린다.",
+   "why": "공고는 통합 밑에 새 드라이버·플랫폼·제품 기능이 필요할 때 DBX(Database Experience) 조직과 같이 일한다고 적었습니다.[1] 통합이 쓸 수 있는 검색 기능은 서버 버전과 드라이버에 묶여 있습니다.[9]",
+   "actually": {
+    "intro": "통합이 기대는 DB 쪽 기능의 예입니다.",
+    "items": [
+     "**`$vectorSearch`** — 집계 파이프라인(데이터를 단계별로 거르는 쿼리)의 첫 단계여야 한다.[9]",
+     "**차원 한도** — 임베딩은 8192 차원 이하.[9]",
+     "**자동 임베딩** — 인덱스를 `autoEmbed` 종류로 만들면 DB 가 임베딩을 만든다.[9]",
+     "**드라이버 이름표** — 통합이 MongoDB 클라이언트에 'Langchain' 같은 이름을 붙이는 기능은 드라이버가 준다(`DriverInfo`).[8]"
+    ]
+   },
+   "how_far": "공고가 '우회하지 말고 일찍 올려라'를 따로 적었습니다.[1] 기능을 만드는 쪽은 DBX 이고, 이 자리는 필요와 위험을 빨리 알리는 쪽입니다 — 요구를 설득하는 일은 시니어 줄에 있습니다.[28]",
+   "refs": [
+    1,
+    8,
+    9,
+    28
+   ],
+   "study": [
+    "mdb-vector-search"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with product management, product design, and other partners to understand what users need from an integration and how your work connects to the team's objectives",
+   "short": "PM·디자인과 같이 사용자가 통합에서 무엇을 원하는지, 내 일이 팀 목표와 어떻게 잇는지 이해한다.",
+   "why": "같은 프레임워크 묶음을 맡는 PM 자리가 따로 있습니다.[3] 통합은 상대 회사와 함께 발표되기도 합니다 — LangChain 은 2026-03 MongoDB 파트너십을 발표하며 하이브리드 검색·배포용 체크포인터를 내세웠습니다.[11]",
+   "actually": {
+    "items": [
+     "PM 은 누구를 위해 무엇을 먼저 할지, 엔지니어는 무엇이 기술적으로 가능한지와 비용을 낸다.[3] {추론}",
+     "디자인은 문서·예제·오류 메시지처럼 개발자가 처음 만나는 화면을 같이 본다. {추론}"
+    ]
+   },
+   "how_far": "'이해한다'까지가 이 자리이고, 첫 판의 범위를 정하는 일은 시니어 공고에 있습니다.[1][28]",
+   "refs": [
+    1,
+    3,
+    11,
+    28
+   ],
+   "study": [
+    "mdb-ai-integrations"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write clear documentation, give useful code reviews, share what you know with teammates, and follow through on your commitments",
+   "short": "문서를 분명히 쓰고, 쓸모 있는 코드 리뷰를 하고, 아는 것을 나누고, 약속을 지킨다.",
+   "why": "통합은 남이 설치해서 쓰는 라이브러리라 문서가 곧 제품의 일부입니다. {추론} 팀원끼리 서로 코드를 리뷰한다고 공고가 적었습니다.[1]",
+   "actually": {
+    "intro": "구글의 공개 리뷰 지침이 보는 것들입니다(일반론).[19]",
+    "items": [
+     "설계가 맞나 · 기능이 사용자에게 맞게 도나 · 필요 이상으로 복잡한가 · 테스트가 있나 · 이름과 주석이 분명한가.",
+     "코드베이스 전체 건강을 조금이라도 낫게 하면 승인한다 — 완벽을 기다리지 않는다.",
+     "리뷰 답은 빨리 — 하루를 넘기지 않는 것을 목표로."
+    ]
+   },
+   "how_far": "시니어 공고는 같은 자리에 '멘토링·설계 방식 정하기'를 적었고[28], 이 자리는 동료 수준의 리뷰와 문서까지입니다.[1]",
+   "refs": [
+    1,
+    19,
+    28
+   ],
+   "study": [
+    "eng-practices",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop specialized knowledge of the Python or TypeScript AI builder ecosystems — frameworks, agent and retrieval patterns, vector search — and bring interesting developments back to the team",
+   "short": "파이썬이나 타입스크립트 AI 도구 생태계 중 한쪽을 깊게 알고 새 소식을 팀에 가져온다.",
+   "why": "MongoDB 통합 목록에는 LangChain 외에도 Claude Agent SDK·Google ADK·Vercel AI SDK·Spring AI 같은 프레임워크가 함께 올라 있습니다.[4] 회사는 2026-08 에 에이전트 코딩 도구용 관리형 MCP 서버도 발표했습니다.[16]",
+   "actually": {
+    "items": [
+     "주요 프레임워크의 릴리스 노트·변경 예정 문서를 정기적으로 읽는다. {추론}",
+     "새로 뜬 도구를 직접 써 보고 MongoDB 를 붙일 자리가 있는지 메모한다. {추론}",
+     "통합 목록에서 '커뮤니티 관리'인 것 중 사용이 늘어나는 것을 눈여겨본다.[4]"
+    ]
+   },
+   "how_far": "Python 이나 TypeScript 중 '한쪽'이라고 적었습니다.[1] 둘 다 깊을 필요는 없습니다.",
+   "refs": [
+    1,
+    4,
+    16
+   ],
+   "study": [
+    "ai-eng-ko",
+    "mdb-ai-integrations"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience building backend systems, libraries, or other developer-facing software, with solid proficiency in Python and/or TypeScript",
+   "short": "백엔드나 개발자용 라이브러리 3년 이상, 파이썬이나 타입스크립트를 잘 쓰는 것.",
+   "why": "팀의 일이 대부분 Python 과 TypeScript 입니다.[1] LangChain·LangGraph 통합이 Python 판과 JS/TS 판 두 벌로 있고, Mastra 는 TypeScript 프레임워크입니다.[4][14]",
+   "level": {
+    "basic": "타입 힌트·비동기(async/await)·패키지 구조를 읽고 쓴다.",
+    "work": "남이 설치해서 쓰는 패키지를 만들어 봤다 — 의존성 범위, 공개 인터페이스, 테스트.",
+    "team": "기존 통합 저장소의 틀(동기/비동기 두 벌, 타입 공개)에 맞춰 새 기능을 넣는다. {추론}"
+   },
+   "how_far": "시니어는 7년 이상·'강한' 숙련을 요구하고[28], 이 자리는 3년 이상·'탄탄한' 숙련입니다.[1]",
+   "refs": [
+    1,
+    4,
+    14,
+    28
+   ],
+   "study": [
+    "effective-ts",
+    "langchain-mongodb-repo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, writing, testing, and debugging software in a shared, long-lived code base, with an eye for the tests and documentation that make it maintainable",
+   "short": "여럿이 오래 같이 쓰는 코드베이스에서 설계·작성·테스트·디버깅을 해 보고, 테스트·문서를 챙기는 눈.",
+   "why": "LangChain 같은 프레임워크는 크고 오래된 오픈소스 코드베이스이고, 통합은 그 규칙 안에서 움직여야 합니다.[6] {추론}",
+   "actually": {
+    "items": [
+     "남의 코드에서 확장 지점을 찾고, 기존 테스트를 깨지 않고 기능을 넣는다. {추론}",
+     "고친 것마다 테스트 하나와 문서 한 줄을 같이 남긴다 — 다음 사람이 유지할 수 있게. {추론}"
+    ]
+   },
+   "how_far": "시니어 요건에 있는 '성능 튜닝'은 이 자리 요건에 없습니다.[1][28]",
+   "refs": [
+    1,
+    6,
+    28
+   ],
+   "study": [
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Track record of delivering scoped projects reliably and on time, with growing independence and good judgment about when to ask for help",
+   "short": "정해진 범위의 일을 제때 믿을 만하게 끝내 온 기록, 언제 도움을 청할지 아는 판단.",
+   "why": "업무 둘째·셋째 줄(범위 있는 일을 끝까지, 처음 보는 문제는 묻기)을 해 본 사람인지 묻는 요건입니다.[1]",
+   "how_far": "면접에서는 '맡은 일을 어떻게 끝냈고, 어디서 막혀 누구에게 물었나'를 상황 → 한 일 → 결과로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ability to work on several projects at once and keep quality and commitments intact as priorities shift",
+   "short": "여러 일을 동시에 하면서 우선순위가 바뀌어도 품질과 약속을 지키는 능력.",
+   "why": "팀이 넓은 포트폴리오를 나눠 맡아 한 사람이 여러 통합을 갖게 됩니다.[1] 문서 목록만 봐도 통합할 프레임워크·플랫폼이 수십 개입니다.[4]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Clear interest in modern AI builder workflows and the developer tooling landscape: AI frameworks, agentic patterns, RAG and retrieval, embedding, or vector search",
+   "short": "AI 앱 만드는 흐름(프레임워크·에이전트·RAG·임베딩·벡터 검색)에 대한 분명한 관심.",
+   "why": "통합이 하는 일이 바로 이 흐름의 저장 칸 — 벡터 검색, 에이전트의 기억 — 을 MongoDB 로 채우는 것입니다.[5][10]",
+   "actually": {
+    "items": [
+     "**RAG** — 질문을 임베딩(숫자 벡터)으로 바꿔 가까운 문서를 찾고, 그 문서를 붙여 모델에게 묻는다.[9]",
+     "**하이브리드 검색** — 벡터 순위와 키워드 순위를 합친다. LangChain 파트너십 발표가 내세운 기능 중 하나다.[11]",
+     "**에이전트 기억** — 대화 중 상태(단기)와 대화를 넘는 기억(장기)을 나눠 저장한다.[5][10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "벡터 순위와 키워드 순위 합치기 (RRF, 가상 문서 3개)",
+     "body": "질문 벡터와의 코사인 유사도는 d1 0.984 · d2 0.88 · d3 0.057. 키워드 순위가 d2 · d3 · d1 일 때 RRF(순위 역수 합, k=60)로 합치면 d2 0.03252 · d1 0.03227 · d3 0.032 — 두 순위에서 고르게 높은 d2 가 1위가 된다.",
+     "lang": "python",
+     "code": "import math\ndocs={\"d1\":[0.9,0.1,0.0],\"d2\":[0.7,0.7,0.0],\"d3\":[0.0,0.2,0.98]}\nq=[1.0,0.3,0.0]\ncos=lambda a,b:sum(x*y for x,y in zip(a,b))/math.sqrt(sum(x*x for x in a)*sum(y*y for y in b))\nfor k,v in sorted(docs.items(),key=lambda kv:-cos(q,kv[1])): print(k,round(cos(q,v),3))\nvec=[\"d1\",\"d2\",\"d3\"]; kw=[\"d2\",\"d3\",\"d1\"]\nrrf={d:sum(1/(60+r.index(d)+1) for r in (vec,kw)) for d in docs}\nfor d,s in sorted(rrf.items(),key=lambda x:-x[1]): print(\"RRF\",d,round(s,5))"
+    }
+   ],
+   "how_far": "시니어는 '강하고 증명된' 관심이고 이 자리는 '분명한' 관심입니다.[1][28] 작은 RAG 앱이나 에이전트를 직접 만들어 본 저장소 하나가 가장 분명한 증거입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    9,
+    10,
+    11,
+    28
+   ],
+   "study": [
+    "ai-eng-ko",
+    "mdb-vector-search",
+    "dlai-langgraph",
+    "langgraph-academy"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Solid verbal and written technical communication, including the ability to write things down clearly for teammates and partners you won't always overlap with in real time",
+   "short": "말과 글로 기술을 잘 설명하고, 실시간으로 겹치지 않는 동료를 위해 분명히 적어 두는 능력.",
+   "why": "팀은 구르가온에 있지만 같은 묶음을 맡는 PM 자리는 더블린에 있습니다.[1][3] PR 설명과 리뷰 답도 전부 글입니다.[19]",
+   "how_far": "PR 설명, 이슈 답, 짧은 설계 메모를 '읽는 사람이 질문 없이 따라올 수 있게' 쓰는 수준. {추론}",
+   "refs": [
+    1,
+    3,
+    19
+   ],
+   "study": [
+    "eng-practices"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoys collaboration and being part of a close-knit team; is approachable, curious, and intellectually honest",
+   "short": "가까운 팀에서 함께 일하기를 즐기고, 다가가기 쉽고 호기심 있고 지적으로 정직한 사람.",
+   "why": "옆자리 엔지니어와 어려운 문제를 같이 풀고 서로 리뷰하며 포트폴리오를 나눈다고 공고가 적었습니다.[1] 지적 정직성은 회사가 꼽은 가치에도 들어 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Eager to learn, with a strong technical foundation and an interest in deepening it",
+   "short": "탄탄한 기술 바탕 위에서 더 깊게 배우고 싶어 하는 사람.",
+   "why": "공고가 이 자리를 'AI 분야로 성장하고 싶은 엔지니어'에게 맞는 자리로 소개했습니다.[1] 다루는 프레임워크도 계속 늘고 바뀝니다.[4]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Open source contributions, especially any work that landed in a repository you don't own",
+   "short": "오픈소스 기여, 특히 내 것이 아닌 저장소에 받아들여진 것.",
+   "why": "업무 다섯째 줄(업스트림 기여)을 이미 해 본 사람이라는 증거입니다.[1]",
+   "how_far": "규모보다 '관리자와 몇 차례 주고받아 머지까지 간' 기록이 중요합니다. 시니어처럼 '의미 있는' 기여까지는 적지 않았으니[28] 작은 버그 수정·문서 PR 도 이야깃거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "producing-oss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building AI or framework integrations, MCP servers, agent skills, or plugins for agentic applications, professionally or as side projects",
+   "short": "AI·프레임워크 통합, MCP 서버, 에이전트 스킬·플러그인을 일로든 개인 프로젝트로든 만들어 본 경험.",
+   "why": "MongoDB 는 공식 MCP 서버(에이전트가 DB 를 도구로 부르는 서버)를 오픈소스로 내고 있고[15], 같은 ABX 조직의 다른 팀이 MCP 서버·Agent Skills 를 맡습니다.[27]",
+   "actually": {
+    "items": [
+     "**MCP** — 에이전트가 외부 도구·데이터에 붙는 공개 규약.[15]",
+     "**관리형 MCP 서버** — 에이전트 코딩 도구가 Atlas 의 실제 데이터를 읽게 한다(2026-08 발표).[16]"
+    ]
+   },
+   "how_far": "시니어는 '일로(professional)' 만든 경험이고, 이 자리는 개인 프로젝트도 된다고 적었습니다.[1][28]",
+   "refs": [
+    1,
+    15,
+    16,
+    27,
+    28
+   ],
+   "study": [
+    "mcp-spec",
+    "mcp-server-repo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with the agentic AI tooling ecosystem (AI IDEs, CLIs, and assistants) and how developers integrate with it",
+   "short": "AI IDE·CLI·어시스턴트 같은 에이전트 도구와 개발자가 그걸 어떻게 붙여 쓰는지 아는 것.",
+   "why": "MongoDB 가 관리형 MCP 서버를 에이전트 코딩 흐름용으로 내놓은 것처럼, 개발자가 일하는 도구 안에 DB 가 보이는 것이 이 조직의 방향입니다.[16]",
+   "refs": [
+    16
+   ],
+   "study": [
+    "mcp-spec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with CI/CD and automated testing for libraries that support multiple versions or platforms",
+   "short": "여러 버전·플랫폼을 지원하는 라이브러리의 CI/CD·자동 테스트를 다뤄 본 경험.",
+   "why": "업무 여섯째 줄과 같은 내용 — 실제 통합 저장소가 Python 버전 행렬·로컬 Atlas·최소 버전 시험을 돌립니다.[7]",
+   "refs": [
+    7
+   ],
+   "study": [
+    "gha-matrix"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with databases; familiarity with MongoDB query patterns",
+   "short": "DB 를 다뤄 본 경험, MongoDB 쿼리 모양(문서 찾기·집계 파이프라인)에 익숙한 것.",
+   "why": "통합이 내는 쿼리가 곧 고객 앱의 쿼리입니다. {추론} 벡터 검색도 집계 파이프라인의 한 단계(`$vectorSearch`)로 들어갑니다.[9]",
+   "actually": {
+    "items": [
+     "문서(JSON 꼴) 저장·찾기·고치기, 그리고 단계를 이어 붙이는 집계 파이프라인. {추론}",
+     "`$vectorSearch` 는 파이프라인 첫 단계여야 하고, 그 뒤 단계에서 필요한 필드만 남기거나 더 거른다.[9]"
+    ]
+   },
+   "how_far": "시니어는 'DB 내부·쿼리 최적화'까지 요구하고[28], 이 자리는 쿼리 패턴에 익숙한 정도입니다.[1]",
+   "refs": [
+    1,
+    9,
+    28
+   ],
+   "study": [
+    "mongo-guide-ko",
+    "mdb-vector-search"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to vector search, embedding pipelines, or index management",
+   "short": "벡터 검색, 임베딩 만들기 흐름, 검색 인덱스 관리를 접해 본 것.",
+   "why": "통합의 기본 기능이 벡터 저장소입니다.[5][12][13] MongoDB 는 근사(HNSW)·정확 검색, 최대 8192 차원, 자동 임베딩 인덱스를 지원합니다.[9]",
+   "how_far": "'접해 본(exposure)' 정도입니다 — 벡터 인덱스를 하나 만들어 검색해 본 경험이면 이야기할 수 있습니다. {추론}",
+   "refs": [
+    5,
+    9,
+    12,
+    13
+   ],
+   "study": [
+    "mdb-vector-search",
+    "ai-eng-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of Java, Go, C#, or Rust",
+   "short": "Java·Go·C#·Rust 중 하나를 쓸 줄 아는 것.",
+   "why": "MongoDB 통합 목록에는 LangChain4j(Java)·LangChainGo·Semantic Kernel(C#)·Spring AI 가 올라 있고, Rust 프레임워크 Rig 는 커뮤니티 관리로 있습니다.[4]",
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with containerization tools (e.g. Docker, Kubernetes) and with AI frameworks and libraries",
+   "short": "Docker·Kubernetes 같은 컨테이너 도구와 AI 프레임워크·라이브러리를 다뤄 본 경험.",
+   "why": "통합 테스트가 컨테이너로 로컬 Atlas 를 띄워 돌아가고, 임베딩 모델(Ollama)도 CI 안에서 같이 띄웁니다.[7]",
+   "refs": [
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Jira and related tools",
+   "short": "Jira 같은 일감 관리 도구에 익숙한 것.",
+   "why": "회사 안 일감은 Jira 로 관리하는 것으로 보입니다 — 공고가 이름을 들었습니다.[1] 외부 저장소 일은 GitHub 이슈로 오가므로 두 곳을 같이 봅니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Success measures",
+   "short": "입사 뒤 1·3·6·12개월에 무엇을 해냈으면 하는지 회사가 적어 둔 기준이다.",
+   "why": "공고가 기간별 기대치를 따로 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In the first month, you will understand the team's scope, how our integrations are structured, where the relevant repositories and pipelines live, and how we build, test, and release. You'll have",
+   "short": "1개월: 팀 범위·통합 구조·저장소와 빌드·테스트·릴리스 방식을 알고, 첫 코드 기여를 넣는다.",
+   "why": "막혔을 때 누구에게 물을지 아는 것까지가 첫 달 목표에 들어 있습니다.[1]",
+   "how_far": "입사 전에 공개 통합 저장소의 구조와 CI 를 읽어 두면 첫 달이 빨라집니다.[7] {추론}",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "langchain-mongodb-repo"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In three months, you will be delivering scoped work on one or more integrations with growing independence, will have landed an upstream contribution, and will be comfortable running the team's",
+   "short": "3개월: 통합 일을 점점 혼자 해내고, 업스트림 기여 하나를 넣고, 내 변경의 테스트·릴리스를 직접 돌린다.",
+   "why": "업무 둘째·다섯째·여섯째 줄이 석 달 안에 한 번씩 돌아야 한다는 뜻입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In six months, you will own a well-defined area or project end to end, deliver against quarterly objectives with limited oversight, and have made at least one concrete improvement to the quality or",
+   "short": "6개월: 한 영역·프로젝트를 처음부터 끝까지 맡고, 팀이 일하는 방식을 한 가지 이상 낫게 만든다.",
+   "why": "분기 목표를 적은 감독으로 해내는 것이 기대치입니다.[1] 업무 여섯째 줄의 '반복되는 불편을 고치자고 제안'이 여기서 결과로 나와야 합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "In twelve months, you will be a dependable owner of a piece of the portfolio, will have delivered multiple meaningful features or integrations, will be handling upstream and customer issues in your",
+   "short": "12개월: 포트폴리오 한 조각의 믿을 만한 주인이 되어 기능·통합을 여럿 내고, 동료에게 내 영역을 가르친다.",
+   "why": "시니어의 1년 뒤가 '기술 책임자·전략에 영향'이라면[28], 이 자리의 1년 뒤는 '한 조각의 믿을 만한 주인'입니다.[1]",
+   "refs": [
+    1,
+    28
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Python 이나 TypeScript 로 백엔드·라이브러리를 3년쯤 만들어 본 사람[1]",
+   "오픈소스에 작은 PR 이라도 넣어 본 사람[1]",
+   "RAG·에이전트를 개인 프로젝트로 만들어 보며 저장 칸을 고민해 본 사람[1][5]",
+   "구르가온에 살거나 옮길 수 있는 사람 — 하이브리드 근무다[1]"
+  ],
+  "hard": [
+   "DB 엔진 내부를 깊게 파고 싶은 사람 — 이 자리는 DB 바깥의 연결층이다[1]",
+   "우선순위가 자주 바뀌는 게 싫은 사람 — 프레임워크 변화에 따라 바뀐다고 적혀 있다[1]",
+   "공개된 곳에서 일하는 게 부담스러운 사람 — PR·리뷰가 모두 공개다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "남의 저장소에 보낸 PR 하나를 설명해 주세요. 리뷰에서 무슨 말을 들었고 어떻게 고쳤나요?",
+   "a": "업무 다섯째 줄과 우대사항 첫 줄 — 업스트림 기여.[1]"
+  },
+  {
+   "q": "맡은 일이 일정보다 늦어지고 있다는 걸 알았을 때 어떻게 했나요?",
+   "a": "업무 둘째 줄 — 진행과 맞바꾼 것을 분명히 알리기.[1]"
+  },
+  {
+   "q": "어디까지 혼자 풀고, 언제 도움을 청하나요? 예를 들어 주세요.",
+   "a": "업무 셋째 줄과 자격요건 셋째 줄.[1]"
+  },
+  {
+   "q": "상대 프레임워크가 주 버전을 올렸습니다. 우리 통합에서 무엇부터 확인하겠어요?",
+   "a": "업무 일곱째 줄 — 호환 깨짐 대응, 유의적 버전.[1][17]"
+  },
+  {
+   "q": "에이전트의 단기 기억과 장기 기억을 MongoDB 에 어떻게 나눠 저장하겠어요?",
+   "a": "LangGraph 통합의 체크포인터와 스토어.[5][10]"
+  },
+  {
+   "q": "벡터 검색 결과와 키워드 검색 결과를 하나로 합치려면 어떻게 하겠어요?",
+   "a": "자격요건 다섯째 줄 — 하이브리드 검색·RRF.[11]"
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 인도 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(회계연도 2026 기준 29만 954달러)** 뿐이다 — 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·목표 보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 이다 [21]. 직원 5,636명 중 2,927명이 미국 밖에 있다 [23]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값 (전년)",
+    "value": "$216,544 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2025",
+    "note": "기준일 2024-12-01 [22]"
+   }
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고, 인도 법인 보수 공시도 없다 — **인도 숫자 없음**. 공고 데이터의 연봉 범위 칸도 비어 있다 [1]. 중간값은 미국 직원과 주식 보상이 섞인 회사 전체 가운데 값이라 구르가온 SE3 연봉으로 읽으면 안 된다 {추론}. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 구르가온에 사는 지원자를 찾는다"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"
+   },
+   {
+    "name": "난임·입양 지원",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "휴가",
+    "detail": "전 세계 공통 유연 휴가(Flexible PTO)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 직원 지원 프로그램 무료 상담 3회, Headspace 무료"
+   },
+   {
+    "name": "의료",
+    "detail": "의료·치과·안과 보장 패키지"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "기타",
+    "detail": "직원 모임(affinity groups), 기부 수수료 지원(Bright Funds)"
+   }
+  ],
+  "note": "근무 방식·난임·육아 휴직·직원 모임은 이 공고의 회사 소개 문단 [1], 나머지는 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [24]. 인도에만 해당하는 조건·금액은 글에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 구르가온 사무실 (DLF Cyber City)",
+  "address": "Building 10, Tower C, DLF Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India",
+  "postal": "122002",
+  "map_url": "https://map.naver.com/p/search/DLF%20Cyber%20City%20Building%2010%20Tower%20C%20Gurugram",
+  "note": "공고 근무지는 'Gurugram', 하이브리드 [1]. MongoDB 채용 사이트는 사무실이 DLF Cyber City 에 있다고 적었다 [25]. 건물·동 번호는 제3자 목록의 주소라 [26] 방문 전에 채용 담당에게 확인한다 {추론}."
+ },
+ "resources": [
+  {
+   "id": "mdb-ai-integrations",
+   "title": "AI Integrations (Atlas 문서)",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/ai-integrations/",
+   "why": "이 팀이 맡을 통합 전체 지도 — MongoDB·파트너 것과 커뮤니티 관리가 갈려 있다. 업무 첫 줄·셋째 줄의 출발점."
+  },
+  {
+   "id": "langchain-mongodb-repo",
+   "title": "langchain-ai/langchain-mongodb",
+   "by": "GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/langchain-ai/langchain-mongodb",
+   "why": "실제 통합 코드·CI·릴리스 흐름. 첫 달 목표 '저장소와 파이프라인 파악'을 입사 전에 해 둘 수 있다."
+  },
+  {
+   "id": "mdb-langgraph-docs",
+   "title": "Integrate MongoDB with LangGraph",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/atlas/ai-integrations/langgraph/",
+   "why": "체크포인터·스토어로 에이전트 기억을 저장하는 법 — 통합이 무엇을 제공하는지의 본보기."
+  },
+  {
+   "id": "mdb-vector-search",
+   "title": "MongoDB Vector Search Overview",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/",
+   "why": "ANN·ENN·$vectorSearch·차원 한도 — 벡터 검색·인덱스 관리 우대사항과 DBX 협업 줄을 위해."
+  },
+  {
+   "id": "mongo-guide-ko",
+   "title": "몽고DB 완벽 가이드 (3판)",
+   "by": "크리스티나 초도로 외 · 한빛미디어 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.yes24.com/product/goods/97980005",
+   "why": "집계 파이프라인·인덱스·실행 계획 — 'DB 내부·쿼리 최적화' 우대사항의 기본서."
+  },
+  {
+   "id": "ai-eng-ko",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 · 한빛미디어 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000217939673",
+   "why": "RAG·에이전트·평가를 한 권으로 — 'AI 빌더 흐름에 대한 관심' 자격요건을 말로 설명할 바탕."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000061352347",
+   "why": "오래 사는 코드·남이 의존하는 코드·의존성 관리·코드 리뷰 — 자격요건 셋째 줄과 업무 아홉째 줄."
+  },
+  {
+   "id": "effective-ts",
+   "title": "이펙티브 타입스크립트 (2판)",
+   "by": "댄 밴더캄 · 인사이트 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000218789214",
+   "why": "TypeScript 라이브러리를 남이 쓰기 좋게 — 타입 설계. Mastra·LangChain JS 통합을 위해."
+  },
+  {
+   "id": "producing-oss",
+   "title": "Producing Open Source Software",
+   "by": "Karl Fogel",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://producingoss.com/",
+   "why": "오픈소스 프로젝트가 기여를 어떻게 받아들이나 — 업스트림 기여·관리자 리뷰 줄을 위해."
+  },
+  {
+   "id": "semver-ko",
+   "title": "유의적 버전 2.0.0",
+   "by": "semver.org",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://semver.org/lang/ko/",
+   "why": "버전 번호로 호환 여부를 약속하는 규칙 — 호환 깨짐 대응·릴리스 줄을 위해."
+  },
+  {
+   "id": "gha-matrix",
+   "title": "Running variations of jobs in a workflow (matrix)",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs",
+   "why": "버전 조합마다 테스트를 도는 CI 를 짜는 법 — 업무 다섯째 줄과 우대사항 넷째 줄."
+  },
+  {
+   "id": "eng-practices",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰하는 법과 리뷰받는 PR 을 쓰는 법 — 업스트림 PR·팀 리뷰 줄을 위해."
+  },
+  {
+   "id": "langgraph-academy",
+   "title": "Introduction to LangGraph",
+   "by": "LangChain Academy",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://academy.langchain.com/courses/intro-to-langgraph",
+   "why": "LangGraph 의 상태·기억 구조를 프레임워크 쪽에서 배운다 — 체크포인터 통합이 무엇에 붙는지 이해."
+  },
+  {
+   "id": "dlai-langgraph",
+   "title": "AI Agents in LangGraph",
+   "by": "DeepLearning.AI · Harrison Chase · Rotem Weiss",
+   "kind": "course",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.deeplearning.ai/short-courses/ai-agents-in-langgraph/",
+   "why": "짧은 강의로 에이전트 패턴을 손으로 — 'agentic patterns' 자격요건."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol",
+   "by": "modelcontextprotocol.io",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/",
+   "why": "MCP 서버를 만드는 규약 — 'MCP 서버·에이전트 플러그인' 우대사항."
+  },
+  {
+   "id": "mcp-server-repo",
+   "title": "mongodb-js/mongodb-mcp-server",
+   "by": "MongoDB · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "why": "MongoDB 가 직접 만든 MCP 서버 코드 — 에이전트 도구 생태계에 DB 를 붙이는 실물."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "통합 지도 그리기",
+   "time": "1주",
+   "goal": "MongoDB AI 통합을 프레임워크·언어·관리 주체·기능별로 표 하나에 정리할 수 있다.",
+   "task": "공식 통합 목록에서 15개를 골라 '프레임워크 · 언어 · 관리 주체 · 벡터/기억/도구 중 무엇' 표를 만든다.",
+   "resources": [
+    "mdb-ai-integrations",
+    "mdb-vector-search"
+   ]
+  },
+  {
+   "title": "직접 붙여 보기",
+   "time": "1~2주",
+   "goal": "LangGraph 에이전트에 MongoDB 체크포인터·스토어를 붙여 기억하는 에이전트를 돌릴 수 있다.",
+   "task": "무료 Atlas 클러스터(또는 로컬 Atlas 컨테이너)에 가상 문서 100개를 넣어 RAG 를 만들고, 벡터 검색과 키워드 검색을 RRF 로 합친 결과를 비교한다.",
+   "resources": [
+    "langgraph-academy",
+    "dlai-langgraph",
+    "mdb-langgraph-docs",
+    "ai-eng-ko"
+   ]
+  },
+  {
+   "title": "통합 패키지 하나 만들기",
+   "time": "2주",
+   "goal": "작은 프레임워크의 저장소 인터페이스를 구현한 패키지를 테스트와 함께 배포 가능한 꼴로 만들 수 있다.",
+   "task": "가상 프레임워크의 'VectorStore' 인터페이스(add·search·delete)를 MongoDB 로 구현하고, 단위 테스트(DB 없이)와 통합 테스트(컨테이너 DB)를 나눠 GitHub Actions 행렬로 Python 두 판에서 돌린다.",
+   "resources": [
+    "langchain-mongodb-repo",
+    "gha-matrix",
+    "semver-ko",
+    "effective-ts"
+   ]
+  },
+  {
+   "title": "업스트림에 보내 보기",
+   "time": "계속",
+   "goal": "남의 저장소에 PR 을 보내 리뷰를 받고 머지까지 가 본 경험을 말할 수 있다.",
+   "task": "자주 쓰는 오픈소스 프로젝트에서 '좋은 첫 이슈' 하나를 골라 기여 안내대로 PR 을 보내고, 리뷰 주고받은 내용을 한 장으로 정리한다.",
+   "resources": [
+    "producing-oss",
+    "eng-practices",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "title": "에이전트 도구 쪽 넓히기",
+   "time": "1~2주",
+   "goal": "MCP 서버가 무엇이고 프레임워크 통합과 어떻게 다른지 설명할 수 있다.",
+   "task": "가상 데이터베이스를 읽는 도구 두 개짜리 MCP 서버를 만들어 AI IDE 에 붙여 보고, MongoDB MCP 서버 코드와 구조를 비교한 메모를 쓴다.",
+   "resources": [
+    "mcp-spec",
+    "mcp-server-repo",
+    "mongo-guide-ko"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Software Engineer 3, AI Framework Integrations (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8127772",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개·업무 11·자격 8·우대 9·1/3/6/12개월 기대치, Req ID 426377. 연봉 범위 없음"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Engineering Manager, AI Builder Experience",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8106167",
+   "kind": "posting",
+   "note": "같은 팀의 창립 매니저 — LangChain·LangGraph·LlamaIndex·n8n·Mastra, 구르가온"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 채용 · Manager, Product - AI Builder Experience",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8325493",
+   "kind": "posting",
+   "date": "2026-10-29",
+   "note": "같은 프레임워크 묶음의 PM 자리(더블린)"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 문서 · AI Integrations",
+   "url": "https://www.mongodb.com/docs/atlas/ai-integrations/",
+   "kind": "company",
+   "note": "프레임워크·플랫폼·도구 통합 목록, '커뮤니티 관리' 표시 구분"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 문서 · Integrate MongoDB with LangGraph",
+   "url": "https://www.mongodb.com/docs/atlas/ai-integrations/langgraph/",
+   "kind": "company",
+   "note": "MongoDBSaver·MongoDBStore"
+  },
+  {
+   "n": 6,
+   "title": "GitHub · langchain-ai/langchain-mongodb",
+   "url": "https://github.com/langchain-ai/langchain-mongodb",
+   "kind": "reference",
+   "note": "패키지 3개(langchain-mongodb·langgraph-checkpoint-mongodb·langgraph-store-mongodb), MIT, langchain-community 의 MongoDB 통합을 대신"
+  },
+  {
+   "n": 7,
+   "title": "GitHub · langchain-mongodb CI (_test.yml)",
+   "url": "https://github.com/langchain-ai/langchain-mongodb/blob/main/.github/workflows/_test.yml",
+   "kind": "reference",
+   "note": "Python 3.11·3.13, 로컬 Atlas 스크립트, Ollama 설치, 단위/통합 테스트, lowest-direct 의존성 시험"
+  },
+  {
+   "n": 8,
+   "title": "GitHub · langchain-mongodb utils.py (DriverInfo)",
+   "url": "https://github.com/langchain-ai/langchain-mongodb/blob/main/libs/langchain-mongodb/langchain_mongodb/utils.py",
+   "kind": "reference",
+   "note": "DriverInfo(name='Langchain') 를 클라이언트 메타데이터에 붙인다"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 문서 · Vector Search Overview",
+   "url": "https://www.mongodb.com/docs/atlas/atlas-vector-search/vector-search-overview/",
+   "kind": "company",
+   "note": "ANN(HNSW)·ENN, $vectorSearch 첫 단계, 8192 차원, autoEmbed"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 블로그 · Powering Long-Term Memory for Agents With LangGraph and MongoDB",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/powering-long-term-memory-for-agents-langgraph",
+   "kind": "company",
+   "date": "2025-08-20"
+  },
+  {
+   "n": 11,
+   "title": "LangChain 블로그 · Announcing the LangChain + MongoDB Partnership",
+   "url": "https://www.langchain.com/blog/announcing-the-langchain-mongodb-partnership-the-ai-agent-stack-that-runs-on-the-database-you-already-trust",
+   "kind": "news",
+   "date": "2026-03-31",
+   "note": "하이브리드 검색·배포용 체크포인터 등"
+  },
+  {
+   "n": 12,
+   "title": "n8n 문서 · MongoDB Atlas Vector Store node",
+   "url": "https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.vectorstoremongodbatlas/",
+   "kind": "reference",
+   "note": "넣기·찾기·에이전트 도구 모드"
+  },
+  {
+   "n": 13,
+   "title": "PyPI · llama-index-vector-stores-mongodb",
+   "url": "https://pypi.org/project/llama-index-vector-stores-mongodb/",
+   "kind": "reference",
+   "note": "0.12.0(2026-11-14), 작성자 The MongoDB Python Team, Python 3.11 이상"
+  },
+  {
+   "n": 14,
+   "title": "GitHub · mastra-ai/mastra stores",
+   "url": "https://github.com/mastra-ai/mastra/tree/main/stores",
+   "kind": "reference",
+   "note": "mongodb 저장소 어댑터 폴더"
+  },
+  {
+   "n": 15,
+   "title": "GitHub · mongodb-js/mongodb-mcp-server",
+   "url": "https://github.com/mongodb-js/mongodb-mcp-server",
+   "kind": "company"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB 보도자료 · MongoDB Brings Live Operational Data to the Agentic Coding Stack",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-brings-live-operational-data-to-the-agentic-coding-stack",
+   "kind": "company",
+   "date": "2026-08-13",
+   "note": "관리형 MCP 서버"
+  },
+  {
+   "n": 17,
+   "title": "유의적 버전 2.0.0",
+   "url": "https://semver.org/lang/ko/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "GitHub Docs · Running variations of jobs in a workflow",
+   "url": "https://docs.github.com/en/actions/using-jobs/using-a-matrix-for-your-jobs",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Karl Fogel · Producing Open Source Software",
+   "url": "https://producingoss.com/",
+   "kind": "reference",
+   "note": "온라인 2판"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "기준일 2025-12-01"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "기준일 2024-12-01"
+  },
+  {
+   "n": 23,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "직원 5,636명 중 미국 밖 2,927명"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신"
+  },
+  {
+   "n": 25,
+   "title": "MongoDB 채용 · Gurugram",
+   "url": "https://www.mongodb.com/company/careers/locations/gurugram",
+   "kind": "company",
+   "note": "DLF Cyber City 사무실"
+  },
+  {
+   "n": 26,
+   "title": "Built In Delhi · MongoDB Offices",
+   "url": "https://builtindelhi.in/company/mongodb/offices",
+   "kind": "reference",
+   "note": "구르가온 사무실 상세 주소 — 제3자 목록"
+  },
+  {
+   "n": 27,
+   "title": "MongoDB 채용 · Senior Software Engineer, AI Builder Experience (ABX)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8106099",
+   "kind": "posting",
+   "note": "같은 조직의 AI Interfaces 팀 — MCP 서버·Agent Skills"
+  },
+  {
+   "n": 28,
+   "title": "MongoDB 채용 · Senior Software Engineer, AI Framework Integrations (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8107301",
+   "kind": "posting",
+   "note": "같은 팀의 시니어 자리 — 7년 이상, 같은 줄의 요구 수준 비교"
+  }
+ ],
+ "caveat": "이 팀은 새로 세우는 팀이라 팀 자체의 발표·블로그가 아직 없습니다. 같은 팀 시니어 공고와 같은 조직의 다른 공고, MongoDB 공식 문서, 실제 공개 통합 저장소(코드·CI)로 일의 모양을 보였습니다. CI 구성은 2026-12 에 읽은 것이라 바뀔 수 있습니다. 예시의 버전 목록·문서 벡터는 가상 숫자입니다. 공고에 인도 연봉 범위가 없습니다."
+}

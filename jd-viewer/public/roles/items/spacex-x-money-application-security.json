@@ -1,0 +1,1475 @@
+{
+ "id": "spacex-x-money-application-security",
+ "company": "SpaceX",
+ "role": "Application Security Engineer, X Money",
+ "team": "SpaceXSI · X Money",
+ "jobs": [
+  "ats-greenhouse:spacex:8946183002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "X 앱 안의 송금·결제·예금 서비스 **X Money** 의 코드와 배포 과정을 지켜, 고객 돈이 무단으로 움직이지 않게 합니다 — 코드 리뷰·위협 모델링·버그 바운티·공급망(SBOM)·AI 보안 도구까지.[1]",
+  "env": "2026년 7월 미국 Premium 구독자 전체로 열린 서비스이고[8], 백엔드는 Rust·Go·Python·Java 마이크로서비스, 클라우드는 AWS 입니다.[1][3]",
+  "oneline": "일반 웹 보안에 **\"돈이 새는 길\"** 을 더한 자리. 코드를 읽고 개발자를 움직이는 앱 보안 엔지니어."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Conduct in-depth code reviews and static analysis to identify and mitigate security vulnerabilities in financial applications",
+   "short": "송금·결제 코드를 사람 눈과 자동 도구로 읽어, 돈이 잘못 움직일 구멍을 배포 전에 막는 일.",
+   "why": "X Money 는 송금·결제·예금·카드가 한 앱에 들어간 서비스이고, 2026년 7월 미국 Premium 구독자 전체로 열렸습니다.[7][8] 같은 팀 개발 공고는 이 서비스를 6억 명 넘는 사용자를 받을 결제망으로 소개하며 마이크로서비스로 짓는다고 적었습니다.[3] 코드의 실수 하나가 곧 고객 돈의 실수라서 리뷰가 업무 첫 줄에 있습니다.",
+   "actually": {
+    "intro": "금융 앱의 코드 리뷰에서 보통 찾는 것입니다. X Money 의 실제 리뷰 목록은 공개되지 않았습니다.",
+    "items": [
+     "**권한 검사 빠짐** — 남의 계좌 번호만 바꿔 넣으면 그 계좌 내역이 보이는 API. OWASP Top 10:2025 의 1위(접근 통제 실패)다.[9]",
+     "**확인과 사용 사이의 틈(경쟁 조건)** — 잔액을 읽고 나서 빼는 사이에 같은 요청이 또 들어오면 잔액보다 많이 보낼 수 있다.[12]",
+     "**주입** — 사용자 입력을 SQL 문자열에 이어 붙이는 코드.[9]",
+     "**예외 처리** — 외부 결제망이 시간 초과로 실패했을 때 '실패'로 둘지 '모름'으로 둘지. 2025판에 새로 들어온 10위 항목(예외 상황 처리 실패)이다.[9]",
+     "**정적 분석(SAST)** — Semgrep·CodeQL 같은 도구가 위 꼴을 자동으로 찾고, 사람은 도구가 못 보는 업무 규칙(한도·수수료·환불)을 읽는다.[37]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SQL 에 입력을 이어 붙이면 남의 거래까지 나온다",
+     "body": "리뷰에서 가장 먼저 잡는 꼴입니다. 같은 입력을 자리표시자(?)로 넘기면 아무것도 안 나옵니다(직접 돌린 출력: 첫 줄은 alice·bob 두 건, 둘째 줄은 빈 목록).",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE tx(owner TEXT, memo TEXT, cents INTEGER)\")\ndb.executemany(\"INSERT INTO tx VALUES(?,?,?)\", [(\"alice\", \"rent\", 120000), (\"bob\", \"salary\", 500000)])\n\nuser = \"alice\"\nmemo = \"x' OR '1'='1\"          # 공격자가 검색창에 넣은 값\n\nbad = f\"SELECT owner, cents FROM tx WHERE owner='{user}' AND memo='{memo}'\"\nprint(\"문자열 이어 붙이기:\", db.execute(bad).fetchall())\n\ngood = \"SELECT owner, cents FROM tx WHERE owner=? AND memo=?\"\nprint(\"자리표시자(?):   \", db.execute(good, (user, memo)).fetchall())"
+    }
+   ],
+   "how_far": "모든 줄을 보안팀이 읽을 수는 없습니다. 돈이 움직이는 경로(송금·충전·출금·환불·권한)를 먼저 읽고, 나머지는 도구 규칙으로 걸러 개발팀이 스스로 고치게 하는 것이 보통의 분담입니다. {추론}",
+   "refs": [
+    3,
+    7,
+    8,
+    9,
+    12,
+    37
+   ],
+   "study": [
+    "psa",
+    "owasp-top10",
+    "hoffman-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement secure coding guidelines and best practices for development teams",
+   "short": "개발자가 매번 묻지 않아도 안전하게 짜도록 '이렇게 짜라' 규칙과 예시 코드를 만드는 일.",
+   "why": "보안 담당자 몇 명이 모든 개발자의 코드를 따라갈 수 없으니, 처음부터 안전한 방식이 기본값이 되게 해야 합니다. X Money 는 백엔드에 Rust·Go·Python·Java 를 쓴다고 적어 언어마다 규칙이 필요합니다.[3]",
+   "actually": {
+    "items": [
+     "**검증 목록을 기준으로** — OWASP ASVS(앱 보안 검증 기준)처럼 '인증·세션·접근 통제·입력 검증' 항목별로 무엇을 해야 하는지 적은 표를 회사 규칙의 뼈대로 쓴다.[36]",
+     "**돈 규칙** — 금액은 실수(float) 대신 정수 센트로, 같은 요청 재전송은 멱등 키로 한 번만 처리.[13]",
+     "**언어별 규칙** — Rust 는 unsafe 블록과 의존 크레이트 점검(RustSec), Python 은 Bandit 이 잡는 위험 함수 목록.[25][26]",
+     "**규칙을 도구로** — 문서로만 두지 않고 정적 분석 규칙으로 만들어 CI 에서 자동으로 지적되게 한다.[37] {추론}"
+    ]
+   },
+   "how_far": "규칙집을 새로 쓰기보다 ASVS·OWASP 치트시트를 회사 언어·프레임워크에 맞게 줄이고, 예시 코드와 '왜'를 붙이는 수준입니다.[36] {추론}",
+   "refs": [
+    3,
+    13,
+    25,
+    26,
+    36,
+    37
+   ],
+   "study": [
+    "owasp-asvs",
+    "owasp-cheatsheets",
+    "alice-bob"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with development teams to integrate security practices throughout the CI/CD pipeline",
+   "short": "코드가 올라가고 배포되는 길(CI/CD) 곳곳에 자동 보안 검사를 끼워 넣는 일.",
+   "why": "공고 소개 문장이 '코드 보안·CI/CD 파이프라인·고객 돈을 움직이고 보관하는 시스템'을 이 자리의 중심으로 꼽았습니다.[1] 2025 OWASP Top 10 은 빌드 시스템과 CI/CD 를 포함한 '공급망 실패'를 3위로 새로 올렸습니다.[9]",
+   "flows": [
+    {
+     "caption": "보통 이렇게 끼운다 {추론}",
+     "steps": [
+      "커밋 · 비밀값(키) 유출 검사",
+      "풀 리퀘스트 · 정적 분석·의존성 취약점",
+      "빌드 · SBOM 만들기·서명",
+      "배포 전 · 동적 검사(ZAP)·IaC 검사",
+      "운영 · 버그 바운티·모니터링"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**토큰 권한 줄이기** — GitHub Actions 의 기본 토큰을 읽기 전용으로 두고 필요한 작업에만 쓰기 권한을 준다.[16]",
+     "**스크립트 주입 막기** — PR 제목 같은 외부 입력을 run 스크립트에 바로 넣지 말고 환경 변수로 넘긴다.[16]",
+     "**남의 코드 실행 주의** — 외부 기여자의 PR 이 비밀값이 있는 작업을 자동으로 돌리지 않게 한다.[16]",
+     "**검사 결과를 막는 문으로** — 심각도가 높은 발견이 있으면 병합을 막고, 낮으면 표시만 한다. {추론}"
+    ]
+   },
+   "how_far": "파이프라인을 직접 소유하는 것은 플랫폼팀이고, 이 자리는 '무엇을 어느 단계에서 막을지'를 정하고 개발팀이 귀찮아하지 않을 만큼 빠르게 만드는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    16
+   ],
+   "study": [
+    "gha-hardening",
+    "slsa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform threat modeling and risk assessments for payments, wallets, ledgers, and related product surfaces, and develop mitigation strategies for fraud, abuse, and unauthorized movement of funds or credits",
+   "short": "송금·지갑·원장에서 '누가 어떻게 돈을 빼낼 수 있나'를 미리 그려 보고 막을 방법을 정하는 일.",
+   "why": "투자설명서는 Money 제품의 위험으로 거래 오류·고객 분쟁 처리 비용과 사용자·개발자·직원·제3자의 사기를 직접 적었습니다.[5] 미국에서 고객이 승인하지 않은 전자 이체는 고객 책임이 50달러·500달러로 묶여 있어, 막지 못한 돈은 대부분 회사가 떠안습니다.[21] 공고가 '돈이나 크레딧의 무단 이동'을 콕 집은 이유입니다.[1]",
+   "actually": {
+    "intro": "위협 모델링의 표준 절차입니다(OWASP·Microsoft). X Money 의 실제 모델은 공개되지 않았습니다.",
+    "items": [
+     "**네 질문** — 무엇을 만드나 · 무엇이 잘못될 수 있나 · 무엇을 하나 · 충분했나.[10]",
+     "**그림부터** — 앱·API·원장 DB·카드사·제휴 은행 사이의 데이터 흐름과 신뢰 경계를 그린다.[10] X Money 예금은 Cross River Bank 에 있고 카드는 Visa 와 함께 낸다.[7][8]",
+     "**STRIDE 로 훑기** — 사칭·변조·부인·정보 노출·서비스 거부·권한 상승을 흐름마다 묻는다.[11]",
+     "**돈 쪽 공격** — 같은 송금을 동시에 여러 번 보내 한도·잔액을 넘기기(경쟁 조건), 환불·취소를 되풀이해 돈 만들기, 탈취한 계정으로 빼가기.[12]",
+     "**막는 법** — 조건부 갱신·멱등 키·이체 한도·새 기기 추가 인증·이상 거래 보류.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "잔액 1만 센트로 2만 센트를 보내는 법, 그리고 막는 법",
+     "body": "'읽고 → 확인하고 → 쓴다' 사이에 같은 요청이 끼면 둘 다 통과합니다(PortSwigger 가 말하는 한도 초과 경쟁 조건).[12] 조건부 UPDATE 한 문장과 멱등 키로 고친 쪽은 재전송·잔액 부족을 둘 다 막습니다(직접 돌린 출력: 나쁜 코드 bob 20000, 고친 코드 bob 10000).",
+     "lang": "python",
+     "code": "import sqlite3\n\ndef setup():\n    db = sqlite3.connect(\":memory:\", isolation_level=None)\n    db.execute(\"CREATE TABLE acct(id TEXT PRIMARY KEY, bal INTEGER NOT NULL)\")  # 센트 단위 정수\n    db.execute(\"CREATE TABLE xfer(idem TEXT PRIMARY KEY, src TEXT, dst TEXT, amt INTEGER)\")\n    db.executemany(\"INSERT INTO acct VALUES(?,?)\", [(\"alice\", 10000), (\"bob\", 0)])\n    return db\n\n# 1) 나쁜 코드: 잔액을 읽고(check) → 나중에 쓴다(use). 두 요청이 사이에 끼면 둘 다 통과한다.\ndb = setup()\nreqs = [(\"alice\", \"bob\", 10000), (\"alice\", \"bob\", 10000)]\nseen = [db.execute(\"SELECT bal FROM acct WHERE id=?\", (r[0],)).fetchone()[0] for r in reqs]  # 두 요청이 동시에 읽음\nfor (src, dst, amt), bal in zip(reqs, seen):\n    if bal >= amt:\n        db.execute(\"UPDATE acct SET bal=? WHERE id=?\", (bal - amt, src))\n        db.execute(\"UPDATE acct SET bal=bal+? WHERE id=?\", (amt, dst))\nprint(\"나쁜 코드:\", dict(db.execute(\"SELECT id, bal FROM acct\")))\n\n# 2) 고친 코드: 조건부 UPDATE 한 문장 + 멱등 키(같은 요청 재전송은 한 번만)\ndef transfer(db, idem, src, dst, amt):\n    try:\n        db.execute(\"BEGIN IMMEDIATE\")\n        db.execute(\"INSERT INTO xfer VALUES(?,?,?,?)\", (idem, src, dst, amt))\n        cur = db.execute(\"UPDATE acct SET bal=bal-? WHERE id=? AND bal>=?\", (amt, src, amt))\n        if cur.rowcount != 1:\n            db.execute(\"ROLLBACK\"); return \"잔액 부족\"\n        db.execute(\"UPDATE acct SET bal=bal+? WHERE id=?\", (amt, dst))\n        db.execute(\"COMMIT\"); return \"완료\"\n    except sqlite3.IntegrityError:\n        db.execute(\"ROLLBACK\"); return \"이미 처리된 요청\"\n\ndb = setup()\nprint(transfer(db, \"k1\", \"alice\", \"bob\", 10000))\nprint(transfer(db, \"k1\", \"alice\", \"bob\", 10000))\nprint(transfer(db, \"k2\", \"alice\", \"bob\", 10000))\nprint(\"고친 코드:\", dict(db.execute(\"SELECT id, bal FROM acct\")))"
+    }
+   ],
+   "how_far": "사기 탐지 모델 자체는 사기·리스크 팀 몫이고, 이 자리는 **설계 단계에서 돈이 새는 길**을 찾아 개발 요구사항으로 바꾸는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    8,
+    10,
+    11,
+    12,
+    13,
+    21
+   ],
+   "study": [
+    "tm-cheatsheet",
+    "ms-tm-learn",
+    "shostack-tm",
+    "psa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage vulnerability tracking and remediation efforts, providing guidance to development teams",
+   "short": "찾은 취약점을 목록으로 관리하고, 누가 언제까지 고칠지 정해 끝까지 따라가는 일.",
+   "why": "찾는 것보다 고치게 하는 것이 어렵습니다. 미국 금융회사 보호 규칙(GLBA Safeguards Rule)은 지속 감시가 없으면 해마다 침투 시험, 6개월마다 취약점 평가를 하라고 적었습니다 — 결과를 기록하고 고친 것을 보여야 합니다.[22]",
+   "actually": {
+    "items": [
+     "**심각도 매기기** — CVSS 4.0 점수(공격 경로·복잡도·필요 권한·영향)로 같은 잣대를 쓴다.[18]",
+     "**우선순위** — 점수만이 아니라 '돈이 움직이는 경로인가'를 더한다. {추론}",
+     "**기한** — 심각도별 수정 기한을 정하고 넘기면 위로 올린다. {추론}",
+     "**재발 막기** — 같은 꼴이 또 나오면 정적 분석 규칙이나 공통 라이브러리로 막는다.[37] {추론}"
+    ]
+   },
+   "how_far": "고치는 사람은 개발팀입니다. 이 자리는 재현 방법·고치는 법·확인 방법을 붙여 넘기고 고쳐졌는지 다시 확인합니다. {추론}",
+   "refs": [
+    18,
+    22,
+    37
+   ],
+   "study": [
+    "cvss",
+    "owasp-cheatsheets"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage the bug bounty program, including intake, triage, researcher communication, and coordinated disclosure",
+   "short": "외부 해커의 제보를 받아 진짜인지 가리고, 보상과 공개 시점을 정하는 버그 바운티를 운영하는 일.",
+   "why": "SpaceXSI(xAI·X 를 합친 조직)는 HackerOne 에서 공개 버그 바운티를 운영합니다. 보상은 심각도별로 Low $100~500, Medium $500~2,000, High $2,500~7,000, Critical $7,500~20,000 이고, 보고서에 CVSS 값을 붙이라고 요구합니다.[6]",
+   "actually": {
+    "intro": "회사가 공개한 규칙에서 운영자가 하는 일이 보입니다.[6]",
+    "items": [
+     "**받기(intake)** — 범위 밖 제보를 거른다. 예: 물리 접근이 필요한 것, 검증 안 된 자동 도구 결과, 계정 존재 여부 확인, 서비스 거부.[6]",
+     "**가리기(triage)** — 재현되는지, 영향이 있는지 본다. 영상만 있는 개념 증명은 받지 않는다.[6] 쓸모없는 제보가 많은 것이 바운티 운영의 대표적 어려움이다.[17]",
+     "**연구자와 소통** — 같은 문제가 여러 번 오면 가장 먼저 온 유효 제보만 보상한다.[6]",
+     "**조율된 공개** — 회사 동의 전 공개 금지가 규칙이다.[6] 업계에서는 90일 안에 고치고 공개하는 Project Zero 식 기한이 흔한 기준이다.[17]",
+     "**AI 모델 문제는 따로** — 프롬프트 주입·탈옥은 보안 창구가 아니라 AI 안전팀(safety@x.ai)으로 보낸다.[6]"
+    ]
+   },
+   "how_far": "보상 금액과 정책 최종 결정은 회사가 합니다.[6] 운영자는 빠르고 일관되게 판정하고, 결제 쪽 제보를 개발팀으로 넘겨 고치게 합니다. {추론}",
+   "refs": [
+    6,
+    17
+   ],
+   "study": [
+    "xai-bounty",
+    "vd-cheatsheet",
+    "bughunting"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support incident response activities related to application security",
+   "short": "앱 보안 사고가 터지면 원인 코드와 피해 범위를 찾아 막고 고치는 쪽을 돕는 일.",
+   "why": "투자설명서는 보안 사고 대응 절차를 갖췄지만 공격을 제때 막는다고 보장할 수 없다고 적었습니다.[5] 결제 서비스에서는 사고가 곧 고객 돈 문제라 앱을 아는 사람이 대응에 붙어야 합니다.[5]",
+   "actually": {
+    "items": [
+     "**어디가 뚫렸나** — 로그에서 공격 요청을 찾아 어느 API·어느 코드 줄인지 짚는다. 로그와 경보 부족은 OWASP Top 10:2025 의 9위다.[9]",
+     "**급한 불** — 기능 끄기(킬 스위치)·특정 패턴 차단·키 교체. {추론}",
+     "**피해 범위** — 같은 꼴로 움직인 돈과 계정을 원장에서 다시 센다. {추론}",
+     "**재발 막기** — 고친 뒤 같은 꼴을 찾는 규칙을 CI 에 넣는다. {추론}"
+    ]
+   },
+   "how_far": "'Support'라 지휘는 보안 운영(사고 대응)팀이 하고, 이 자리는 앱 쪽 원인 분석과 수정을 맡는 것으로 읽힙니다. {추론}",
+   "refs": [
+    5,
+    9
+   ],
+   "study": [
+    "owasp-top10",
+    "aws-wa-sec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay current on emerging threats against financial and cloud-native systems, and continuously strengthen our controls",
+   "short": "금융·클라우드를 노리는 새 공격 기법을 계속 읽고, 우리 방어에 빠진 곳을 메우는 일.",
+   "why": "공격 기법은 해마다 바뀝니다. 2025판 OWASP Top 10 은 공급망 실패(3위)와 예외 처리 실패(10위)를 새로 넣었습니다.[9] 경쟁 조건처럼 오래된 줄 알았던 버그도 새 기법(한 번에 여러 요청 보내기)으로 다시 쉬워졌습니다.[12]",
+   "actually": {
+    "items": [
+     "**읽을 곳** — OWASP Top 10·치트시트 갱신, PortSwigger 연구, 의존성 취약점 공지(RustSec 등).[9][12][25]",
+     "**규제 변화** — 결제 카드 기준(PCI DSS v4.x)처럼 지켜야 할 기준이 바뀐다.[23]",
+     "**우리 코드에 대보기** — 새 기법이 나오면 같은 꼴이 우리 코드에 있는지 찾는 규칙을 만든다. {추론}"
+    ]
+   },
+   "refs": [
+    9,
+    12,
+    23,
+    25
+   ],
+   "study": [
+    "psa",
+    "owasp-top10"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Evaluate and secure software supply chains, including producing and maintaining Software Bills of Materials (SBOMs)",
+   "short": "우리 소프트웨어에 든 남의 부품 목록(SBOM)을 만들고, 그 부품에 구멍이 나면 바로 찾는 일.",
+   "why": "2025 OWASP Top 10 은 의존 라이브러리·빌드 시스템·배포 경로 문제를 '소프트웨어 공급망 실패'로 묶어 3위에 올렸습니다.[9] 미국 정부는 2021년 대통령 행정명령에 따라 SBOM 의 최소 요소를 정했습니다.[14]",
+   "actually": {
+    "items": [
+     "**SBOM 이란** — 소프트웨어에 들어간 부품과 그 관계를 적은 공식 기록.[14] 최소 항목은 공급자·부품 이름·버전·고유 식별자·의존 관계·작성자·작성 시각이다.[14]",
+     "**만들기** — Syft 같은 도구가 컨테이너 이미지·파일 시스템에서 SBOM 을 뽑는다.[40] 형식은 CycloneDX·SPDX.[39]",
+     "**대조하기** — 새 취약점 공지가 나오면 SBOM 으로 '그 버전을 쓰는 서비스'를 바로 찾는다. Rust 는 RustSec 공지를 cargo audit 이 대조한다.[25]",
+     "**빌드 출처 증명** — SLSA 는 '누가 어떤 과정으로 빌드했나'(provenance)를 남기고 서명하는 단계를 L1~L3 으로 나눈다.[15]"
+    ]
+   },
+   "how_far": "SBOM 을 한 번 뽑는 것은 쉽고, **빌드마다 자동으로 만들고 취약점 공지와 계속 대조하는 체계**가 일입니다. {추론}",
+   "refs": [
+    9,
+    14,
+    15,
+    25,
+    39,
+    40
+   ],
+   "study": [
+    "ntia-sbom",
+    "slsa",
+    "cyclonedx"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement agentic and LLM-based solutions that help detect, investigate, or prevent security problems",
+   "short": "LLM 과 AI 에이전트로 취약점 찾기·제보 분류·조사를 자동화하는 보안 도구를 만드는 일.",
+   "why": "공고 회사는 Grok 모델을 만드는 SpaceXSI 이고, 공고 머리말이 '더 많은 연산 → 더 좋은 모델 → 더 쓸모 있는 제품'을 회사 방향으로 적었습니다.[1] 같은 회사의 선임 앱 보안 공고도 AI 로 보안 작업을 자동화하는 데 관심을 우대합니다.[4]",
+   "actually": {
+    "intro": "다른 곳의 공개 사례로 본 '보통 이런 것'입니다.",
+    "items": [
+     "**코드에서 취약점 찾기** — Google 의 Big Sleep 에이전트는 SQLite 에서 실제로 악용 가능한 메모리 버그를 찾아 정식 배포 전에 고쳤다.[19]",
+     "**제보 분류** — 버그 바운티 제보를 읽고 범위 밖·중복·재현 정보 부족을 먼저 가르는 일. {추론}",
+     "**조사 돕기** — 경보가 뜨면 로그·코드·과거 사고를 모아 요약. {추론}",
+     "**AI 자체의 위험** — 에이전트가 프롬프트 주입에 속아 권한을 남용하지 않게 해야 한다(OWASP LLM Top 10).[20] 선임 공고는 이 목록을 직접 언급한다.[4]"
+    ]
+   },
+   "how_far": "모델을 학습시키는 일이 아니라 **있는 모델에 도구·권한을 붙여 보안 일을 줄이는** 쪽입니다. 사람이 최종 판단하게 두는 설계가 기본입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    19,
+    20
+   ],
+   "study": [
+    "llm-top10",
+    "bigsleep"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, cybersecurity, or scientific discipline",
+   "short": "컴퓨터공학·보안·이공계 학사. 미국 채용 공고의 기본 조건이다.",
+   "why": "같은 회사의 다른 보안 공고(선임 앱 보안)도 같은 학위 조건을 둡니다.[4]",
+   "how_far": "전공보다 아래 경력 3년 조건이 실제 거름망입니다. {추론}",
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience in application security, with a focus on code security practices",
+   "short": "앱 보안 3년 이상, 특히 코드를 읽고 고치게 하는 쪽 경험이 필요해서.",
+   "why": "업무 첫 줄이 코드 리뷰·정적 분석이고[1], 같은 회사 선임 앱 보안 공고는 5년 이상을 요구합니다 — 이 자리는 그보다 한 단계 아래입니다.[4]",
+   "how_far": "침투 시험만 해 본 사람보다 **개발자 옆에서 코드를 고치게 해 본** 경험이 맞습니다. 개발 경력에서 넘어오는 사람도 흔한 길입니다. {추론}",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "alice-bob",
+    "psa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in payments, money transmission, digital wallets, or other financial platforms",
+   "short": "결제·송금·지갑 같은 금융 서비스 경험 — 돈이 새는 방식은 일반 웹 버그와 다르다.",
+   "why": "공고 소개가 '사기·악용·무단 이체가 늘 걱정인 플랫폼' 경험을 강하게 원한다고 적었습니다.[1] X Payments LLC 는 41개 주와 DC 의 송금업 면허로 영업해, 주마다 감독을 받습니다.[8]",
+   "actually": {
+    "items": [
+     "**원장의 규칙** — 돈은 한쪽에서 빠진 만큼 다른 쪽에 들어가야 한다(복식부기).",
+     "**재시도와 중복** — 네트워크가 끊겨 다시 보낸 요청이 두 번 처리되지 않게.[13]",
+     "**규제** — 무단 이체 책임 한도(Reg E)[21], 고객 정보 보호(GLBA)[22], 카드 데이터 기준(PCI DSS)[23]."
+    ]
+   },
+   "how_far": "금융회사 재직이 아니어도 결제·포인트·쿠폰처럼 '값이 오가는' 기능을 지켜 본 경험이면 설명할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    8,
+    13,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "psa",
+    "stripe-idem"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 그래서 X Money 처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[31]",
+   "refs": [
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[32]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep understanding of secure coding practices, application security frameworks, and common vulnerabilities (e.g., OWASP Top 10)",
+   "short": "OWASP Top 10 같은 흔한 취약점과 그것을 막는 코딩 방법을 깊이 아는 것.",
+   "why": "업무의 리뷰·규칙 만들기가 모두 이 지식 위에 섭니다. 2025판 순위는 접근 통제 실패·보안 설정 오류·공급망 실패·암호 실패·주입 순입니다.[9]",
+   "level": {
+    "basic": "10개 항목 이름과 대표 예 하나씩 말하기",
+    "work": "각 항목을 코드에서 찾아 고치는 법, ASVS 로 점검표 만들기",
+    "team": "결제 흐름의 접근 통제·경쟁 조건·예외 처리를 설계에서 막기"
+   },
+   "refs": [
+    9,
+    36
+   ],
+   "study": [
+    "owasp-top10",
+    "owasp-asvs",
+    "psa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in Python or Rust and experience with secure coding practices in these languages",
+   "short": "Python 이나 Rust 를 잘 쓰고, 그 언어에서 안전하게 짜는 법을 아는 것.",
+   "why": "X Money 백엔드가 쓰는 언어 목록에 Rust 와 Python 이 들어 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**Python** — SQL 이어 붙이기·pickle·eval·shell=True 같은 위험한 꼴을 Bandit 이 잡는다.[26]",
+     "**Rust** — 메모리 안전은 언어가 지키지만 unsafe 블록과 의존 크레이트는 따로 본다. cargo audit 이 RustSec 공지와 대조한다.[25]",
+     "**둘 다** — 돈은 정수(센트)나 십진 자료형으로. {추론}"
+    ]
+   },
+   "refs": [
+    3,
+    25,
+    26
+   ],
+   "study": [
+    "bandit",
+    "rustsec",
+    "anssi-rust"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience securing CI/CD pipelines and implementing DevSecOps practices",
+   "short": "CI/CD 를 지키고 개발 과정에 보안 검사를 녹이는(DevSecOps) 경험.",
+   "why": "업무 셋째 줄(CI/CD 에 보안 넣기)을 해 본 사람이면 바로 일할 수 있어서입니다.[1]",
+   "actually": {
+    "items": [
+     "**파이프라인 자체를 지키기** — 토큰 최소 권한, 외부 입력 스크립트 주입 막기, 외부 PR 의 비밀값 접근 막기.[16]",
+     "**빌드 출처 남기기** — SLSA Build L2 는 호스팅된 빌드 플랫폼이 서명한 출처 기록을 요구한다.[15]"
+    ]
+   },
+   "refs": [
+    1,
+    15,
+    16
+   ],
+   "study": [
+    "gha-hardening",
+    "slsa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with software supply chain security and SBOM generation tools",
+   "short": "공급망 보안과 SBOM 만드는 도구(Syft·CycloneDX 등)에 익숙한 것.",
+   "why": "업무 아홉째 줄을 이 도구로 합니다.[1][14]",
+   "actually": {
+    "items": [
+     "Syft 로 이미지에서 SBOM 뽑기.[40]",
+     "CycloneDX·SPDX 형식 읽기.[39]",
+     "Dependency-Track 같은 곳에 SBOM 을 올려 새 취약점 공지와 계속 대조하기. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    14,
+    39,
+    40
+   ],
+   "study": [
+    "cyclonedx",
+    "ntia-sbom"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with security testing tools (e.g., Burp Suite, OWASP ZAP) and static/dynamic code analysis",
+   "short": "Burp Suite·OWASP ZAP 으로 돌아가는 앱을 찔러 보고, 정적·동적 분석 도구를 쓸 줄 아는 것.",
+   "why": "코드 리뷰(정적)로 못 찾는 문제는 실제 요청을 보내 봐야(동적) 보입니다. Burp 에는 경쟁 조건을 시험하는 도구가 들어 있습니다.[12][38]",
+   "actually": {
+    "items": [
+     "**동적(DAST)** — Burp 로 요청을 가로채 값을 바꿔 보내기, ZAP 으로 자동 스캔.[38]",
+     "**정적(SAST)** — Semgrep·CodeQL 규칙 쓰기.[37]",
+     "**같이 쓰기** — 정적 도구가 의심한 곳을 동적으로 확인해 오탐을 줄인다. {추론}"
+    ]
+   },
+   "refs": [
+    12,
+    37,
+    38
+   ],
+   "study": [
+    "psa",
+    "juice-shop"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience securing payments, wallets, ledgers, or other high-value transaction systems, including controls against fraud, abuse, and integrity issues",
+   "short": "결제·지갑·원장처럼 큰돈이 오가는 시스템을 사기·악용·숫자 틀어짐으로부터 지켜 본 경험.",
+   "why": "업무 넷째 줄과 같은 내용이고, 공고 소개가 가장 강하게 원한 경험입니다.[1] 투자설명서도 거래 오류와 사기를 Money 제품의 위험으로 꼽았습니다.[5]",
+   "actually": {
+    "items": [
+     "**원장 정합성** — 거래마다 들어간 돈과 나간 돈의 합이 0인지 늘 검사한다(복식부기).",
+     "**중복 처리 막기** — 멱등 키로 재전송을 한 번만.[13]",
+     "**한도와 속도** — 계정·기기·수신자별 이체 한도, 짧은 시간 많은 이체 보류. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "원장에서 '돈이 새로 생긴' 거래 찾기",
+     "body": "복식부기 원장은 거래마다 줄의 합이 0 입니다. 반대편 줄 없이 들어온 t3 를 바로 찾습니다(직접 돌린 출력: {'t3': 9999}, 전체 합 9999).",
+     "lang": "python",
+     "code": "from collections import defaultdict\n\n# 복식부기 원장: 거래마다 줄(entry)의 합이 0 이어야 한다(돈이 생기거나 사라지지 않는다)\nentries = [\n    (\"t1\", \"alice\", -5000), (\"t1\", \"bob\", +5000),      # 정상 송금\n    (\"t2\", \"bob\", -2000), (\"t2\", \"carol\", +2000),      # 정상 송금\n    (\"t3\", \"mallory\", +9999),                           # 반대편 줄 없이 돈만 생긴 거래\n]\nby_tx = defaultdict(int)\nfor tx, acct, cents in entries:\n    by_tx[tx] += cents\nbroken = {tx: s for tx, s in by_tx.items() if s != 0}\nprint(\"합이 0이 아닌 거래:\", broken)\n\nbal = defaultdict(int)\nfor tx, acct, cents in entries:\n    bal[acct] += cents\nprint(\"전체 잔액 합:\", sum(bal.values()), \"(0이 아니면 어딘가에서 돈이 새로 생겼다)\")"
+    }
+   ],
+   "refs": [
+    1,
+    5,
+    13
+   ],
+   "study": [
+    "stripe-idem",
+    "api-sec-action"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and implementing agentic and LLM-based solutions for security problems",
+   "short": "LLM·에이전트로 보안 문제를 푸는 도구를 직접 설계·구현해 본 경험.",
+   "why": "업무 마지막 줄과 같습니다.[1] 회사가 Grok 을 만드는 곳이라 사내 모델을 보안에 쓰는 일이 자연스럽습니다.[1] {추론}",
+   "how_far": "챗봇 데모보다 **실제 일(제보 분류·코드 검색)을 줄인 숫자**를 말할 수 있으면 좋습니다. 에이전트가 프롬프트 주입에 넘어가지 않게 권한을 좁힌 설계도 같이.[20] {추론}",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "llm-top10",
+    "bigsleep"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills, able to explain complex security issues to both technical and non-technical audiences",
+   "short": "어려운 보안 문제를 개발자에게도, 비개발자에게도 알아듣게 설명하는 능력.",
+   "why": "취약점을 고치는 사람은 개발팀이고, 위험을 받아들일지 정하는 사람은 사업·규제 쪽입니다. 버그 바운티 연구자와의 소통도 업무에 들어 있습니다.[1]",
+   "how_far": "'이 버그로 누가 얼마를 빼갈 수 있나'를 한 문장으로 말하는 연습이 핵심입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience securing applications on AWS; familiarity with other cloud platforms is a plus",
+   "short": "AWS 위 앱을 직접 지켜 본 경험. 다른 클라우드도 알면 더 좋다.",
+   "why": "공고 기술 목록에 AWS 가 있고, 업무에 '클라우드 네이티브 시스템' 위협이 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**권한(IAM) 최소화** — 서비스마다 필요한 권한만.[24]",
+     "**탐지** — 계정 설정 점검·경보를 한곳에 모으는 서비스(Security Hub 등).[24]",
+     "**데이터 보호** — 저장·전송 중 암호화. 미국 금융 보호 규칙도 이를 요구한다.[22]"
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    24
+   ],
+   "study": [
+    "aws-wa-sec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Relevant security certifications (e.g., BSCP, OSCP, OSWE)",
+   "short": "BSCP·OSCP·OSWE 같은 실습형 보안 자격증.",
+   "why": "셋 다 시험장에서 실제로 공격해야 붙는 자격입니다. BSCP 는 Burp 로 웹 취약점을 찾는 시험[27], OSWE 는 소스 코드를 읽고 웹 공격을 만드는 48시간 시험[28], OSCP 는 일반 침투 시험(PEN-200)입니다.[29]",
+   "how_far": "이 자리에 가장 가까운 것은 **코드를 읽는 OSWE 와 웹 중심 BSCP** 입니다. {추론}",
+   "refs": [
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "psa",
+    "bscp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience managing bug bounty programs",
+   "short": "버그 바운티 프로그램을 운영해 본 경험.",
+   "why": "업무 여섯째 줄입니다. 회사가 HackerOne 에서 공개 프로그램을 운영합니다.[6]",
+   "how_far": "운영 경험이 없다면 **제보하는 쪽**(공개 프로그램에서 받아들여진 보고서)도 판정 기준을 아는 증거가 됩니다. {추론}",
+   "refs": [
+    6,
+    17
+   ],
+   "study": [
+    "xai-bounty",
+    "bughunting"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in data privacy and compliance relevant to financial products and cloud-native applications",
+   "short": "금융 상품과 클라우드 앱에 걸린 개인정보·규제 준수 지식.",
+   "why": "X Money 는 주마다 송금업 면허를 받아 영업하고[8], 투자설명서는 자금세탁 방지·송금·전자 이체·소비자 보호 법률을 적용 대상으로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**GLBA 보호 규칙** — 고객 정보 암호화, 다중 인증, 침투 시험·취약점 평가.[22]",
+     "**Reg E** — 무단 이체 신고와 고객 책임 한도.[21]",
+     "**PCI DSS** — 카드 데이터를 다루면 지켜야 할 기준.[23]"
+    ]
+   },
+   "how_far": "법을 해석하는 것은 법무·컴플라이언스 몫이고, 이 자리는 그 요구를 **코드와 설정에 들어갈 통제**로 옮깁니다. {추론}",
+   "refs": [
+    5,
+    8,
+    21,
+    22,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with GitOps and infrastructure-as-code security",
+   "short": "GitOps·코드로 만든 인프라(IaC)의 보안 경험.",
+   "why": "인프라를 코드(Terraform 등)로 바꾸면 인프라 설정 실수도 코드 리뷰와 자동 검사 대상이 됩니다. 보안 설정 오류는 2025판 2위입니다.[9]",
+   "actually": {
+    "items": [
+     "**IaC 검사** — Checkov 같은 도구가 공개된 저장소·열린 포트·암호화 꺼짐을 배포 전에 잡는다.[33]",
+     "**GitOps** — 저장소가 곧 운영 상태라 저장소 쓰기 권한이 곧 운영 권한이다. {추론}"
+    ]
+   },
+   "refs": [
+    9,
+    33
+   ],
+   "study": [
+    "checkov"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building custom security tooling to enhance and automate security processes",
+   "short": "보안 일을 자동화하는 사내 도구를 직접 만들어 본 경험.",
+   "why": "몇 명이 많은 개발팀을 덮으려면 도구가 필요합니다. 같은 회사 선임 앱 보안 공고도 같은 줄이 있습니다.[4]",
+   "actually": {
+    "items": [
+     "회사 전용 정적 분석 규칙.[37]",
+     "SBOM ↔ 취약점 공지 자동 대조.[25]",
+     "버그 바운티 제보 자동 분류. {추론}"
+    ]
+   },
+   "refs": [
+    4,
+    25,
+    37
+   ],
+   "study": [
+    "semgrep"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Contributions to open-source security projects or tools",
+   "short": "오픈소스 보안 프로젝트·도구에 기여한 기록.",
+   "why": "공개된 코드는 실력을 바로 보여 주는 증거입니다. 같은 회사 선임 앱 보안 공고에도 같은 줄이 있습니다.[4]",
+   "how_far": "큰 기여가 아니어도 정적 분석 규칙 추가·취약점 공지(RustSec 등) 제출이면 충분히 말할 거리가 됩니다.[25] {추론}",
+   "refs": [
+    4,
+    25
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "코드를 읽으며 \"이 값이 두 번 들어오면?\"을 먼저 떠올리는 사람",
+   "찾는 것보다 고치게 하는 데서 보람을 느끼는 사람",
+   "결제·포인트·쿠폰처럼 값이 오가는 기능을 만들거나 지켜 본 사람[1]",
+   "LLM 으로 반복 업무를 줄이는 도구를 만들고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][30]",
+   "면허를 주마다 받는 규제 산업이라 속도와 통제 사이에서 자주 조율해야 한다[5][8]",
+   "공개 버그 바운티는 쓸모없는 제보도 많이 받는다 — 판정이 반복 업무가 된다[17]",
+   "오스틴 공고에는 급여가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "잔액 100달러인 계좌에서 100달러 송금 요청이 동시에 두 번 오면 어떻게 되나요? 코드로 어떻게 막나요?",
+   "a": "업무 ④의 한도 초과 경쟁 조건과 멱등 키.[12][13]"
+  },
+  {
+   "q": "송금 기능 하나를 위협 모델링해 보세요. 어디에 신뢰 경계를 긋나요?",
+   "a": "네 질문과 STRIDE, 제휴 은행·카드사와의 경계.[8][10][11]"
+  },
+  {
+   "q": "버그 바운티 제보가 왔는데 영상만 있고 재현 단계가 없어요. 어떻게 하나요?",
+   "a": "회사 규칙이 영상만 있는 PoC 를 받지 않는다.[6]"
+  },
+  {
+   "q": "라이브러리 하나에 심각한 취약점 공지가 떴습니다. 우리 서비스 중 어디가 영향받는지 어떻게 30분 안에 아나요?",
+   "a": "SBOM 과 취약점 공지 대조.[14][25]"
+  },
+  {
+   "q": "PR 제목을 쓰는 GitHub Actions 작업이 왜 위험할 수 있나요?",
+   "a": "스크립트 주입과 토큰 권한.[16]"
+  },
+  {
+   "q": "LLM 으로 제보를 자동 분류하면 공격자는 무엇을 할까요?",
+   "a": "제보 본문에 숨긴 프롬프트 주입.[20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Application Security Engineer, X Money (Austin, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946183002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 급여 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Application Security Engineer, X Money (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957005002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 제목·같은 본문 + 급여 범위·복리후생 문단. 뉴욕·워싱턴 DC 공고(8957003002·8957009002)도 같은 금액"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "6억 명 넘는 사용자 결제망 · 마이크로서비스 · 결제·사기 탐지·컴플라이언스 · Rust/Go/Python/Java"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Sr. Application Security Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946203002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 회사 선임 앱 보안 — 경력 5년, OWASP LLM Top 10, AI 로 보안 자동화"
+  },
+  {
+   "n": 5,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "Money 제품 2025-11 베타 · 결제 면허 취득 · 거래 오류·분쟁·사기 위험 · 자금세탁 방지·송금·전자 이체 법률 · 사고 대응 한계"
+  },
+  {
+   "n": 6,
+   "title": "SpaceXSI security.txt — 버그 바운티(HackerOne) 규칙",
+   "url": "https://x.ai/security.txt",
+   "kind": "company",
+   "date": "2026-12-10 조회",
+   "note": "범위 밖 목록 · CVSS 요구 · 심각도별 보상 · AI 모델 문제는 safety@x.ai · 동의 전 공개 금지"
+  },
+  {
+   "n": 7,
+   "title": "TechCrunch · X taps William Shatner to give out invites to X Money",
+   "url": "https://techcrunch.com/2026/03/04/x-taps-william-shatner-to-give-out-invites-to-its-payments-service-x-money/",
+   "kind": "news",
+   "date": "2026-03-04",
+   "note": "외부 베타 · Visa 카드 · Cross River Bank 예금 · 40개 넘는 주 송금 면허"
+  },
+  {
+   "n": 8,
+   "title": "Tech Times · X Money Goes Nationwide",
+   "url": "https://www.techtimes.com/articles/321772/20260728/x-money-goes-nationwide-backed-bank-fdic-has-twice-cited-unsafe-practices.htm",
+   "kind": "news",
+   "date": "2026-07-28",
+   "note": "2026-07-27 미국 Premium 전체 · X Payments LLC 41개 주 + DC 면허, 뉴욕·매사추세츠 없음 · 송금·카드·급여 입금·청구서·송금(wire)"
+  },
+  {
+   "n": 9,
+   "title": "OWASP Top 10:2025",
+   "url": "https://owasp.org/Top10/2025/",
+   "kind": "reference",
+   "date": "2025",
+   "note": "A01 접근 통제 실패 ~ A10 예외 상황 처리 실패"
+  },
+  {
+   "n": 10,
+   "title": "OWASP Cheat Sheet · Threat Modeling",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "네 질문 · 데이터 흐름도·신뢰 경계 · 클라우드 위협 모델링"
+  },
+  {
+   "n": 11,
+   "title": "Microsoft Learn · Threat Modeling Tool threats (STRIDE)",
+   "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "PortSwigger Web Security Academy · Race conditions",
+   "url": "https://portswigger.net/web-security/race-conditions",
+   "kind": "reference",
+   "note": "한도 초과 경쟁 조건 — 기프트카드 재사용·잔액보다 많이 이체 · TOCTOU · Black Hat USA 2023 연구"
+  },
+  {
+   "n": 13,
+   "title": "Stripe API Reference · Idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "kind": "reference",
+   "note": "멱등 키로 재시도해도 두 번 처리되지 않게 — 다른 결제 회사의 공개 문서"
+  },
+  {
+   "n": 14,
+   "title": "NTIA · The Minimum Elements For a Software Bill of Materials (SBOM)",
+   "url": "https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom",
+   "kind": "reference",
+   "date": "2021-07-12",
+   "note": "행정명령 14028 · SBOM 정의와 최소 요소"
+  },
+  {
+   "n": 15,
+   "title": "SLSA · Security levels",
+   "url": "https://slsa.dev/spec/v1.0/levels",
+   "kind": "reference",
+   "note": "Build L1 출처 기록 · L2 호스팅 플랫폼 서명 · L3 강화된 빌드"
+  },
+  {
+   "n": 16,
+   "title": "GitHub Docs · Secure use reference (Actions)",
+   "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+   "kind": "reference",
+   "note": "GITHUB_TOKEN 최소 권한 · 스크립트 주입 · 신뢰 못 할 코드 체크아웃"
+  },
+  {
+   "n": 17,
+   "title": "OWASP Cheat Sheet · Vulnerability Disclosure",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "조율된 공개 · Project Zero 90일 · 바운티 운영의 어려움(분류 인력·쓸모없는 제보)"
+  },
+  {
+   "n": 18,
+   "title": "FIRST · CVSS v4.0",
+   "url": "https://www.first.org/cvss/v4.0/specification-document",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Google Project Zero · From Naptime to Big Sleep",
+   "url": "https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html",
+   "kind": "reference",
+   "date": "2024-10",
+   "note": "AI 에이전트가 SQLite 의 악용 가능한 메모리 버그를 배포 전에 찾음 — 다른 회사 사례"
+  },
+  {
+   "n": 20,
+   "title": "OWASP GenAI Security Project · LLM Top 10",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "eCFR · 12 CFR 1005.6 (Regulation E — 무단 전자 이체의 고객 책임)",
+   "url": "https://www.ecfr.gov/current/title-12/chapter-X/part-1005/subpart-A/section-1005.6",
+   "kind": "reference",
+   "note": "2영업일 안 신고 시 $50, 늦으면 $500 한도"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 16 CFR 314.4 (FTC Safeguards Rule)",
+   "url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314/section-314.4",
+   "kind": "reference",
+   "note": "고객 정보 암호화 · 다중 인증 · 지속 감시가 없으면 연 1회 침투 시험·6개월마다 취약점 평가"
+  },
+  {
+   "n": 23,
+   "title": "PCI Security Standards Council · PCI DSS",
+   "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
+   "kind": "reference",
+   "note": "v4.x"
+  },
+  {
+   "n": 24,
+   "title": "AWS Well-Architected Framework · Security Pillar",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "RustSec Advisory Database · cargo-audit",
+   "url": "https://rustsec.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Bandit documentation",
+   "url": "https://bandit.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "Python 보안 정적 분석"
+  },
+  {
+   "n": 27,
+   "title": "PortSwigger · Burp Suite Certified Practitioner",
+   "url": "https://portswigger.net/web-security/certification",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "OffSec · WEB-300 / OSWE",
+   "url": "https://www.offsec.com/courses/web-300/",
+   "kind": "reference",
+   "note": "소스 코드 분석 · 48시간 감독 시험"
+  },
+  {
+   "n": 29,
+   "title": "OffSec · PEN-200 / OSCP",
+   "url": "https://www.offsec.com/courses/pen-200/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 31,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 33,
+   "title": "Checkov",
+   "url": "https://www.checkov.io/",
+   "kind": "reference",
+   "note": "IaC 보안 정적 분석"
+  },
+  {
+   "n": 34,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 35,
+   "title": "The Real Deal · xAI takes over Seaholm office sublease in Austin",
+   "url": "https://therealdeal.com/texas/2026/04/16/musks-xai-takes-over-seaholm-office-sublease-in-austin/",
+   "kind": "news",
+   "date": "2026-04-16",
+   "note": "오스틴 시내 800 W Cesar Chavez St 약 11만 2천 제곱피트 전대"
+  },
+  {
+   "n": 36,
+   "title": "OWASP Application Security Verification Standard (ASVS)",
+   "url": "https://owasp.org/www-project-application-security-verification-standard/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "CodeQL documentation · Semgrep Docs",
+   "url": "https://codeql.github.com/docs/",
+   "kind": "reference",
+   "note": "정적 분석 규칙 — Semgrep 은 https://semgrep.dev/docs/"
+  },
+  {
+   "n": 38,
+   "title": "OWASP ZAP · Burp Suite",
+   "url": "https://www.zaproxy.org/",
+   "kind": "reference",
+   "note": "동적 검사 도구 — Burp 는 https://portswigger.net/burp"
+  },
+  {
+   "n": 39,
+   "title": "CycloneDX · SPDX",
+   "url": "https://cyclonedx.org/",
+   "kind": "reference",
+   "note": "SBOM 형식 — SPDX 는 https://spdx.dev/"
+  },
+  {
+   "n": 40,
+   "title": "anchore/syft",
+   "url": "https://github.com/anchore/syft",
+   "kind": "reference",
+   "note": "이미지·파일 시스템에서 SBOM 만들기"
+  }
+ ],
+ "caveat": "X Money 보안팀의 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 공고 넷, 투자설명서, 버그 바운티 규칙(security.txt)이고, 위협 모델링·공급망·CI/CD 의 구체적 방법은 OWASP·NTIA·SLSA·GitHub 등 공개 기준으로 \"보통 이런 것\"을 보였습니다. 서비스 지역·면허 수는 보도(2026-07) 기준이라 지금은 다를 수 있습니다.",
+ "resources": [
+  {
+   "id": "psa",
+   "title": "Web Security Academy",
+   "kind": "course",
+   "url": "https://portswigger.net/web-security",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무료 실습실로 접근 통제·주입·경쟁 조건을 직접 공격해 본다. 업무 ①④와 BSCP 준비를 한 번에.",
+   "by": "PortSwigger"
+  },
+  {
+   "id": "owasp-top10",
+   "title": "OWASP Top 10:2025",
+   "kind": "doc",
+   "url": "https://owasp.org/Top10/2025/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 첫 줄의 그 목록. 항목마다 예방법과 관련 CWE 가 있어 리뷰 점검표의 출발점이 된다.",
+   "by": "OWASP"
+  },
+  {
+   "id": "hoffman-ko",
+   "title": "웹 애플리케이션 보안",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9B%B9%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EB%B3%B4%EC%95%88%20%ED%98%B8%ED%94%84%EB%A8%BC",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "정찰·공격·방어 세 단계로 웹 취약점을 설명하는 한국어 번역서. 방어 편이 업무 ②(안전한 코딩 규칙)와 맞닿는다.",
+   "by": "앤드루 호프먼 · 최용 옮김 · 한빛미디어 · 2021"
+  },
+  {
+   "id": "owasp-asvs",
+   "title": "Application Security Verification Standard",
+   "kind": "doc",
+   "url": "https://owasp.org/www-project-application-security-verification-standard/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "인증·세션·접근 통제 등 항목별 점검 기준. 회사 코딩 규칙(업무 ②)의 뼈대로 쓴다.",
+   "by": "OWASP"
+  },
+  {
+   "id": "owasp-cheatsheets",
+   "title": "OWASP Cheat Sheet Series",
+   "kind": "doc",
+   "url": "https://cheatsheetseries.owasp.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "주제별 짧은 방어 지침 모음. 개발자에게 줄 예시 코드를 고를 때 쓴다.",
+   "by": "OWASP"
+  },
+  {
+   "id": "alice-bob",
+   "title": "Alice and Bob Learn Application Security",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/Alice+and+Bob+Learn+Application+Security-p-9781119687405",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "개발 과정 전체에 보안을 넣는 법을 개발자 눈높이로. 자격요건 ②(앱 보안 경력)의 큰 그림.",
+   "by": "Tanya Janca · Wiley"
+  },
+  {
+   "id": "tm-cheatsheet",
+   "title": "Threat Modeling Cheat Sheet",
+   "kind": "doc",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "네 질문·데이터 흐름도·STRIDE 로 위협 모델링 한 번을 끝까지 하는 절차. 업무 ④.",
+   "by": "OWASP"
+  },
+  {
+   "id": "ms-tm-learn",
+   "title": "Threat Modeling Security Fundamentals",
+   "kind": "course",
+   "url": "https://learn.microsoft.com/en-us/training/paths/tm-threat-modeling-fundamentals/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "데이터 흐름도 그리기와 STRIDE 를 짧은 모듈로 연습한다.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "shostack-tm",
+   "title": "Threat Modeling: Designing for Security",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "위협 모델링 교과서. 팀에 위협 모델링을 정착시키는 법까지 다룬다.",
+   "by": "Adam Shostack · Wiley · 2014"
+  },
+  {
+   "id": "juice-shop",
+   "title": "OWASP Juice Shop",
+   "kind": "doc",
+   "url": "https://owasp.org/www-project-juice-shop/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "일부러 취약하게 만든 쇼핑몰. Burp·ZAP 으로 찔러 보는 연습장(우대 ⑤).",
+   "by": "OWASP"
+  },
+  {
+   "id": "gha-hardening",
+   "title": "Secure use reference (GitHub Actions)",
+   "kind": "doc",
+   "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "파이프라인 자체를 지키는 법 — 토큰 권한·스크립트 주입·외부 PR. 업무 ③·우대 ③.",
+   "by": "GitHub Docs"
+  },
+  {
+   "id": "slsa",
+   "title": "SLSA specification",
+   "kind": "doc",
+   "url": "https://slsa.dev/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "빌드 출처 기록과 서명 단계. 업무 ⑨ 공급망 보안의 기준.",
+   "by": "OpenSSF"
+  },
+  {
+   "id": "ntia-sbom",
+   "title": "The Minimum Elements For a Software Bill of Materials",
+   "kind": "doc",
+   "url": "https://www.ntia.gov/report/2021/minimum-elements-software-bill-materials-sbom",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "SBOM 에 무엇이 꼭 들어가야 하나. 업무 ⑨의 정의.",
+   "by": "NTIA · 2021"
+  },
+  {
+   "id": "cyclonedx",
+   "title": "CycloneDX specification",
+   "kind": "doc",
+   "url": "https://cyclonedx.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SBOM 형식 하나. Syft 로 만든 결과를 읽을 줄 알아야 한다(우대 ④).",
+   "by": "OWASP CycloneDX"
+  },
+  {
+   "id": "cvss",
+   "title": "CVSS v4.0 Calculator",
+   "kind": "doc",
+   "url": "https://www.first.org/cvss/calculator/4.0",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "심각도 점수를 직접 매겨 본다. 회사 버그 바운티가 보고서에 CVSS 값을 요구한다.",
+   "by": "FIRST"
+  },
+  {
+   "id": "xai-bounty",
+   "title": "SpaceXSI security.txt (버그 바운티 규칙)",
+   "kind": "doc",
+   "url": "https://x.ai/security.txt",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 회사 바운티의 범위 밖 목록·보상 표·보고서 요건. 업무 ⑥을 할 곳의 실제 규칙.",
+   "by": "SpaceXSI"
+  },
+  {
+   "id": "vd-cheatsheet",
+   "title": "Vulnerability Disclosure Cheat Sheet",
+   "kind": "doc",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "조율된 공개와 바운티 운영의 어려움을 제보자·회사 양쪽에서.",
+   "by": "OWASP"
+  },
+  {
+   "id": "bughunting",
+   "title": "Real-World Bug Hunting",
+   "kind": "book",
+   "url": "https://nostarch.com/bughunting",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "실제 공개된 바운티 보고서(트위터 포함)로 버그 종류를 익힌다. 제보를 판정하는 눈.",
+   "by": "Peter Yaworski · No Starch Press · 2019"
+  },
+  {
+   "id": "stripe-idem",
+   "title": "Idempotent requests",
+   "kind": "doc",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "재시도해도 한 번만 처리되는 결제 API 설계. 송금 중복을 막는 기본기.",
+   "by": "Stripe API Reference"
+  },
+  {
+   "id": "api-sec-action",
+   "title": "API Security in Action",
+   "kind": "book",
+   "url": "https://www.manning.com/books/api-security-in-action",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "API 인증·권한·토큰 설계. 마이크로서비스 결제망의 접근 통제.",
+   "by": "Neil Madden · Manning"
+  },
+  {
+   "id": "bandit",
+   "title": "Bandit",
+   "kind": "doc",
+   "url": "https://bandit.readthedocs.io/en/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Python 코드의 위험한 꼴을 잡는 규칙 목록. 우대 ②.",
+   "by": "PyCQA"
+  },
+  {
+   "id": "rustsec",
+   "title": "RustSec Advisory Database",
+   "kind": "doc",
+   "url": "https://rustsec.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Rust 크레이트 취약점 공지와 cargo audit. 우대 ②·업무 ⑨.",
+   "by": "Rust Secure Code WG"
+  },
+  {
+   "id": "anssi-rust",
+   "title": "Secure Rust Guidelines",
+   "kind": "doc",
+   "url": "https://anssi-fr.github.io/rust-guide/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "프랑스 사이버보안청의 Rust 안전 코딩 지침 — unsafe·정수 넘침·의존성.",
+   "by": "ANSSI"
+  },
+  {
+   "id": "semgrep",
+   "title": "Semgrep Docs",
+   "kind": "doc",
+   "url": "https://semgrep.dev/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사 전용 정적 분석 규칙을 직접 쓴다. 업무 ①·우대 ⑭.",
+   "by": "Semgrep"
+  },
+  {
+   "id": "checkov",
+   "title": "Checkov",
+   "kind": "doc",
+   "url": "https://www.checkov.io/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Terraform 등 IaC 의 설정 실수를 배포 전에 잡는다. 우대 ⑬.",
+   "by": "Prisma Cloud"
+  },
+  {
+   "id": "aws-wa-sec",
+   "title": "AWS Well-Architected — Security Pillar",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/welcome.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "IAM·탐지·데이터 보호·사고 대응을 AWS 기준으로. 우대 ⑨.",
+   "by": "AWS"
+  },
+  {
+   "id": "llm-top10",
+   "title": "OWASP Top 10 for LLM Applications",
+   "kind": "doc",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "보안 에이전트를 만들 때 그 에이전트 자체가 뚫리지 않게. 업무 ⑩.",
+   "by": "OWASP GenAI Security Project"
+  },
+  {
+   "id": "bigsleep",
+   "title": "From Naptime to Big Sleep",
+   "kind": "doc",
+   "url": "https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "LLM 에이전트로 실제 취약점을 찾은 과정. 업무 ⑩의 본보기.",
+   "by": "Google Project Zero · 2024"
+  },
+  {
+   "id": "bscp",
+   "title": "Burp Suite Certified Practitioner",
+   "kind": "course",
+   "url": "https://portswigger.net/web-security/certification",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "공고가 꼽은 자격 중 웹·Burp 중심. Web Security Academy 실습이 곧 준비다.",
+   "by": "PortSwigger"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "웹 취약점을 손으로",
+   "time": "3~4주",
+   "goal": "OWASP Top 10 항목을 직접 공격해 보고 왜 생기는지 코드로 설명할 수 있다.",
+   "resources": [
+    "psa",
+    "owasp-top10",
+    "hoffman-ko",
+    "juice-shop"
+   ],
+   "task": "Juice Shop 을 띄워 Burp 로 접근 통제·주입 문제를 5개 찾고, 문제마다 원인 코드 한 줄과 고친 코드를 노트에 쓴다."
+  },
+  {
+   "title": "돈이 오가는 코드",
+   "time": "2~3주",
+   "goal": "송금 API 의 경쟁 조건·중복 처리·원장 정합성을 막는 코드를 짤 수 있다.",
+   "resources": [
+    "psa",
+    "stripe-idem",
+    "api-sec-action"
+   ],
+   "task": "가상 계좌 3개로 송금 API 를 만들고, 같은 요청을 동시에 20번 보내 잔액이 음수가 되는지 시험한다. 조건부 UPDATE·멱등 키·원장 합 0 검사로 고친 뒤 다시 돌린다."
+  },
+  {
+   "title": "위협 모델링",
+   "time": "1~2주",
+   "goal": "결제 기능 하나의 데이터 흐름도를 그리고 STRIDE 로 위협 목록과 대책을 낼 수 있다.",
+   "resources": [
+    "tm-cheatsheet",
+    "ms-tm-learn",
+    "shostack-tm"
+   ],
+   "task": "2단계 송금 API + 가상 카드사·은행으로 데이터 흐름도를 그리고 신뢰 경계마다 STRIDE 위협 10개와 대책을 표로 만든다."
+  },
+  {
+   "title": "파이프라인과 공급망",
+   "time": "2~3주",
+   "goal": "CI 에 정적 분석·SBOM·취약점 대조를 붙이고 파이프라인 자체를 지킬 수 있다.",
+   "resources": [
+    "gha-hardening",
+    "semgrep",
+    "bandit",
+    "rustsec",
+    "ntia-sbom",
+    "cyclonedx",
+    "slsa"
+   ],
+   "task": "2단계 저장소에 GitHub Actions 를 붙인다: 토큰 읽기 전용, Bandit·Semgrep(직접 쓴 \"금액 float 금지\" 규칙 하나), Syft 로 SBOM 만들기. 일부러 옛 버전 라이브러리를 넣어 잡히는지 본다."
+  },
+  {
+   "title": "바운티와 AI 도구",
+   "time": "계속",
+   "goal": "제보를 CVSS 로 판정하고, LLM 으로 분류를 돕는 작은 도구를 만들 수 있다.",
+   "resources": [
+    "xai-bounty",
+    "vd-cheatsheet",
+    "cvss",
+    "bughunting",
+    "llm-top10",
+    "bigsleep"
+   ],
+   "task": "가짜 제보 20건(범위 밖·중복·진짜 섞어서)을 만들어 회사 규칙대로 직접 분류한 뒤, LLM 분류 결과와 견준다. 틀린 것과 프롬프트 주입이 섞인 제보를 어떻게 걸렀는지 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "오스틴 공고에는 급여가 없고, 같은 제목의 팰로앨토·뉴욕·DC 공고에 **기본급 $100,000~$198,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "같은 자리 공고 표기 기본급(하한)",
+    "value": "$100,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "같은 제목·같은 본문의 팰로앨토 공고. 뉴욕·워싱턴 DC 공고도 같은 범위다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [2]"
+   },
+   {
+    "label": "같은 자리 공고 표기 기본급(상한)",
+    "value": "$198,000",
+    "amount": 27225,
+    "basis": "공고 · 2026년",
+    "note": "수준(level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [2]"
+   },
+   {
+    "label": "같은 회사 Sr. Application Security Engineer",
+    "value": "$152,000~$258,000",
+    "amount": 20900,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 자리, 팰로앨토. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 팀 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X Money 백엔드 선임, 경력 5년 이상. 막대는 하한 [3]"
+   }
+  ],
+  "how": "오스틴(텍사스) 공고에는 급여 칸이 없고 같은 제목의 캘리포니아·뉴욕·DC 공고에만 있다 [1][2] — 급여 범위를 공고에 적게 하는 주·지역 법 때문으로 보인다 {추론}. 범위가 두 배 가까이 넓어 수준에 따라 크게 갈린다 [2]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [5]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "같은 제목 팰로앨토 공고의 '보상과 복리후생' 문단이다(2026-11 게시) [2]. 오스틴 공고에는 이 문단이 없다 [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [2]."
+ },
+ "location": {
+  "name": "SpaceX 본사 (Starbase, 텍사스) — 이 공고 근무지는 Austin, TX",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "본사 주소는 SEC 에 등록된 회사 주소다 [34]. 공고 근무지는 오스틴이지만 사무실 주소는 공고에 없다 [1]. xAI 가 2026년 4월 오스틴 시내 Seaholm(800 W Cesar Chavez St) 사무실을 전대했다는 보도가 있으나 [35], X Money 팀이 그곳에 앉는지는 확인되지 않았다 {추론}."
+ }
+}

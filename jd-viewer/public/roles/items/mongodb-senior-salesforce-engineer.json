@@ -1,0 +1,1355 @@
+{
+ "id": "mongodb-senior-salesforce-engineer",
+ "company": "MongoDB",
+ "role": "시니어 Salesforce 엔지니어",
+ "team": "IT SaaS Engineering 팀 · Sales Apps",
+ "jobs": [
+  "ats-greenhouse:mongodb:7991447",
+  "ats-greenhouse:mongodb:8008794"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 영업 조직이 매일 쓰는 **Salesforce(CRM)를 코드·자동화·연동으로 만들고 운영**합니다. 설계부터 배포·운영 장애까지 한 사람이 끝까지 맡고, 주니어와 관리자를 이끄는 시니어 자리입니다.[1]",
+  "env": "Apex·LWC·Flow·SOQL·API, CI/CD, AI 개발 도구(Copilot·Claude Code·Cursor·Agentforce). 미국 여러 도시 또는 원격 근무, 같은 문장의 공고가 인도 구르가온에도 있습니다.[1][2]",
+  "oneline": "영업용 Salesforce 의 '주인'이 되는 6년 차 이상 개발자. **PD II 자격증을 강하게 선호**합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and maintain scalable Salesforce solutions across the core CRM platform, including custom development, automation, and integrations",
+   "short": "영업 조직이 매일 쓰는 Salesforce 에 코드·자동화·연동을 만들어 붙이고 계속 돌보는 일이다.",
+   "why": "이 팀(IT SaaS Engineering)은 Salesforce 로 MongoDB 의 영업 과정을 다듬고, 영업·매출 운영·보안·컴플라이언스와 함께 일한다고 공고가 밝힙니다.[1] 영업 조직은 Salesforce 데이터를 사내 도구(AI 작업 공간 Holly, 계정 계획 앱 Argos)로도 끌어다 쓰기 때문에[4][5], 그 원본인 CRM(고객 관계 관리 시스템)이 튼튼해야 위 도구도 맞는 값을 봅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**맞춤 개발** — Apex(Salesforce 안에서 도는 Java 비슷한 언어) 클래스·트리거, 화면은 LWC(Lightning Web Components, 웹 표준 기반 화면 부품).",
+     "**자동화** — 레코드가 바뀌면 도는 Flow(클릭으로 만드는 자동화)와 승인 과정.[9]",
+     "**연동** — 회계·계약·제품 사용 데이터 같은 바깥 시스템과 Salesforce 사이를 API 로 잇는다.[10]",
+     "**'확장 가능'의 뜻** — 영업 담당자 수와 레코드가 늘어도 한도(거버너 한도)에 안 걸리게 짠다.[7]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "요청 하나가 운영에 들어가기까지 — 이 자리가 맡는 칸 {추론}[1][13]",
+     "steps": [
+      "요청 · 영업·매출 운영이 바라는 것",
+      "설계 · 설정(Flow)인가 코드(Apex)인가",
+      "개발 · 샌드박스에서 만들기",
+      "테스트 · Apex 테스트·UAT",
+      "배포 · 파이프라인으로 운영 반영",
+      "운영 · 장애·문의 대응"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "무엇을 만들지는 영업·매출 운영 쪽 요청과 팀 우선순위가 정하고, 개발자는 설정으로 할지 코드로 할지 고르고 만들고 운영까지 맡습니다.[1][9] 시니어 공고라 '어떻게 만들지'를 혼자 정할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "sf-trailhead",
+    "mdb-holly"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with business stakeholders, program managers, and technical teams to understand requirements and translate them into secure, maintainable, and scalable technical solutions",
+   "short": "영업 쪽 말('이 필드 자동으로 채워 줘')을 안전하고 오래 가는 Salesforce 설계로 바꾸는 일이다.",
+   "why": "공고는 이 팀이 영업 운영·매출 운영·보안·컴플라이언스·엔지니어링 조직과 가까이 일한다고 적었습니다.[1] 요청하는 사람은 대개 개발자가 아니라서, 요청 그대로 만들면 권한이 새거나 한도에 걸리는 설계가 나오기 쉽습니다 {추론}.",
+   "actually": {
+    "items": [
+     "요청을 '언제·어느 레코드에·무엇이 바뀌나'로 다시 묻는다 {추론}.",
+     "**안전** — 이 필드·레코드를 누가 봐도 되는지 공유 규칙·권한 집합으로 정한다.[24]",
+     "**유지 보수** — 같은 객체에 Flow 와 트리거를 섞지 않고 진입점 하나로 모은다.[9]",
+     "**확장** — 지금 100건이 1년 뒤 10만 건이 돼도 버티는지 본다.[7][11]",
+     "선택지를 둘 이상 들고 가서 비용·위험을 말로 설명한다.[23]"
+    ]
+   },
+   "how_far": "업무 규칙은 요청한 쪽이 정하고, 개발자는 그 규칙을 구현할 방법과 위험(권한·한도·유지 비용)을 제시하고 고릅니다 {추론}. 시니어는 '이건 안 하는 게 낫다'고 말할 근거까지 준비합니다.[23] {추론}",
+   "refs": [
+    1,
+    7,
+    9,
+    11,
+    23,
+    24
+   ],
+   "study": [
+    "sf-data-security",
+    "sf-well-architected"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own delivery across the full solution lifecycle, including design, development, testing, deployment, documentation, and production support",
+   "short": "설계부터 운영 장애 대응까지, 맡은 기능 하나를 처음부터 끝까지 책임진다.",
+   "why": "공고는 '전체 수명 주기'를 맡는다고 못 박고, 6개월 안에 중요한 과제를 하나 이상 끝내라고 성과 기준을 걸었습니다.[1] 넘겨받을 다른 담당(QA·운영 전담)이 있다고 가정하지 말라는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계** — 데이터 모델·자동화 위치·권한을 문서 한 장으로.",
+     "**테스트** — Apex 테스트로 운영 배포 조건(전체 75% 커버리지)을 넘기고, 요청자와 UAT(사용자 확인 테스트).[8]",
+     "**배포** — 샌드박스 → 통합 → UAT → 운영으로 단계 승격.[13]",
+     "**문서** — 무엇을 왜 바꿨나, 되돌리는 법.",
+     "**운영 지원** — 배포 뒤 오류 로그·사용자 문의를 받아 고친다."
+    ]
+   },
+   "how_far": "범위·일정은 프로그램 매니저와 합의하고, 그 안의 기술 결정과 완성도는 개발자 몫입니다 {추론}. 최소선은 '내가 배포한 것이 깨지면 내가 원인을 찾을 수 있다'입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    13
+   ],
+   "study": [
+    "th-devops-center",
+    "sfdx-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with globally distributed engineering teams to deliver reliable, secure, and well-governed solutions in an Agile environment",
+   "short": "미국·인도 등 시간대가 다른 팀과 같은 Salesforce 조직을 함께 고치며 애자일로 일한다.",
+   "why": "같은 업무·자격 문장의 공고가 미국(여러 도시)과 인도 구르가온에 동시에 올라와 있습니다.[1][2] MongoDB 직원 5,636명 중 2,927명이 미국 밖에 있습니다.[21] 한 Salesforce 조직을 여러 대륙이 같이 고친다는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "시간대가 겹치는 몇 시간에 회의를 몰고, 나머지는 글(티켓·설계 문서·PR 설명)로 넘긴다 {추론}.",
+     "같은 객체를 두 팀이 고치면 배포가 서로 덮으므로, 작업 단위·브랜치를 나눈다.[13]",
+     "'잘 관리된(well-governed)' = 누가 무엇을 바꿀 수 있고 바꾼 기록이 남는 상태.[23]",
+     "스프린트 계획·데일리·회고 같은 애자일 의식에 참여 {추론}."
+    ]
+   },
+   "how_far": "회의 방식은 팀이 정합니다. 개발자는 내 변경이 다른 시간대 팀의 작업과 부딪히지 않게 미리 알리고, 넘길 때 글로 충분히 남기면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    13,
+    21,
+    23
+   ],
+   "study": [
+    "th-devops-center"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive strong engineering practices across code quality, documentation, release management, and platform governance",
+   "short": "코드 검사·문서·배포 절차·변경 권한 규칙을 팀에 세우고 지키게 만드는 일이다.",
+   "why": "Salesforce 는 클릭으로도 운영 조직을 바꿀 수 있어서, 절차가 없으면 누가 무엇을 바꿨는지 모르게 됩니다.[13][23] 공고는 이 '관행을 이끄는(drive)' 일을 시니어 몫으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**코드 품질** — Code Analyzer(PMD 규칙)를 PR·CI 에 걸어 SOQL 반복문 같은 실수를 막는다.[14]",
+     "**테스트 기준** — 커버리지 75% 는 하한일 뿐, 경계값·대량(200건) 테스트를 요구한다.[8]",
+     "**릴리스 관리** — 변경은 소스 관리와 파이프라인으로만 운영에 간다.[12][13]",
+     "**플랫폼 거버넌스** — 운영 조직에서 누가 설정을 바꿀 수 있나, 관리자 변경도 기록되나.[23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "커버리지 75% 는 '전체' 기준이다",
+     "body": "운영 배포는 조직 전체 Apex 커버리지 75% 를 요구합니다.[8] 아래처럼 한 클래스가 51% 여도 전체가 넘으면 배포는 됩니다 — 그래서 팀 기준을 따로 둡니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "classes = {\"LeadRouter\": (120, 112), \"QuoteSync\": (80, 41), \"Util\": (30, 30)}\ntot = sum(c for c, _ in classes.values()); cov = sum(v for _, v in classes.values())\nfor k, (lines, hit) in classes.items():\n    print(f\"{k:10s} {hit}/{lines} = {hit/lines:.0%}\")\nprint(f\"전체 {cov}/{tot} = {cov/tot:.1%} -> {'배포 가능' if cov/tot >= 0.75 else '배포 막힘'}\")\n\n# LeadRouter 112/120 = 93%\n# QuoteSync  41/80 = 51%\n# Util       30/30 = 100%\n# 전체 183/230 = 79.6% -> 배포 가능"
+    }
+   ],
+   "how_far": "팀 규칙을 혼자 정하지는 않지만, 시니어는 규칙 초안을 내고 자동 검사로 강제하는 쪽까지 갑니다 {추론}. 최소선은 내 코드가 그 규칙을 지키는 것입니다.",
+   "refs": [
+    1,
+    8,
+    12,
+    13,
+    14,
+    23
+   ],
+   "study": [
+    "code-analyzer",
+    "sf-well-architected"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify opportunities to improve system performance, simplify architecture, reduce technical debt, and strengthen the overall Salesforce operating model",
+   "short": "느린 화면·겹친 자동화·안 쓰는 필드를 찾아 줄이고, 운영 방식 자체를 다듬는 일이다.",
+   "why": "오래 쓴 Salesforce 조직에는 시기마다 다른 사람이 만든 Flow·트리거·옛 자동화가 같은 객체에 쌓입니다. Salesforce 설계 안내서는 객체가 복잡해지면 진입점을 Flow 나 Apex 트리거 하나로 정하라고 권합니다.[9]",
+   "actually": {
+    "items": [
+     "객체마다 자동화 개수를 세어 '섞인 곳'부터 정리한다.[9]",
+     "저장 전(before-save) 자동화로 같은 레코드 필드 갱신을 옮겨 저장 횟수를 줄인다.[9]",
+     "느린 SOQL 은 선택적 조건(인덱스 필드)으로 바꾼다.[7] {추론}",
+     "안 쓰는 필드·화면·권한을 걷어 낸다 {추론}.",
+     "**운영 모델** — 요청 접수·우선순위·관리자와 개발자의 경계를 정한다.[23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "객체별 자동화 밀도 세기",
+     "body": "결정 안내서가 말하는 '밀도'를 가상의 숫자로 센 것입니다.[9] Flow 와 트리거가 섞인 객체가 첫 정리 대상입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "objs = {\"Opportunity\": {\"flows\": 7, \"triggers\": 2}, \"Lead\": {\"flows\": 2, \"triggers\": 0}, \"Quote\": {\"flows\": 1, \"triggers\": 1}}\nfor o, d in objs.items():\n    n = d[\"flows\"] + d[\"triggers\"]\n    warn = \"섞임\" if d[\"flows\"] and d[\"triggers\"] else \"-\"\n    print(f\"{o:12s} 자동화 {n}개 (플로 {d['flows']}, 트리거 {d['triggers']}) 진입점 {warn}\")\n\n# Opportunity  자동화 9개 (플로 7, 트리거 2) 진입점 섞임\n# Lead         자동화 2개 (플로 2, 트리거 0) 진입점 -\n# Quote        자동화 2개 (플로 1, 트리거 1) 진입점 섞임"
+    }
+   ],
+   "how_far": "무엇부터 갚을지는 팀이 함께 정합니다. 개발자는 숫자(자동화 개수·실패 건수·느린 화면)로 후보를 만들어 오는 데까지가 최소선입니다 {추론}.",
+   "refs": [
+    7,
+    9,
+    23
+   ],
+   "study": [
+    "rt-guide",
+    "fawcett"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot complex technical and production issues and deliver sustainable, long-term fixes",
+   "short": "운영에서 난 오류의 진짜 원인을 찾아, 같은 일이 다시 안 나게 고친다.",
+   "why": "Salesforce 장애의 흔한 꼴은 한도 초과 예외입니다 — 한 트랜잭션에서 SOQL 100번, DML 150번을 넘기면 그 저장 전체가 실패합니다.[7] 데이터가 적을 때 잘 돌던 코드가 대량 처리에서만 깨지므로 '오래 가는 수정'은 집합 처리로 다시 쓰는 일이 됩니다.[7]",
+   "actually": {
+    "items": [
+     "디버그 로그로 어느 트리거·Flow 가 몇 번 돌았나 본다 {추론}.",
+     "반복문 안의 SOQL 을 빼서 한 번에 묻도록 바꾼다(아래 예).[7]",
+     "Flow·트리거가 서로를 다시 부르는 재귀를 끊는다.[9] {추론}",
+     "연동 오류는 재시도해도 한 건만 남게(외부 ID upsert) 고친다.[10]",
+     "고친 뒤 200건 대량 테스트를 남겨 같은 실수를 막는다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "반복문 안 SOQL 은 200건에서 깨진다",
+     "body": "동기 트랜잭션의 SOQL 한도 100번을 흉내 낸 것입니다.[7] 50건일 땐 두 방식이 모두 통과하지만, 200건(트리거가 한 번에 받는 묶음 크기)에서 한 건씩 묻는 쪽만 깨집니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "LIMIT = 100\ndef per_record(records):\n    q = 0\n    for r in records:\n        q += 1  # SELECT ... WHERE Id = :r.AccountId\n        if q > LIMIT:\n            return f\"{len(records)}건: 쿼리 {q}번째에서 LimitException\"\n    return f\"{len(records)}건: 쿼리 {q}번 OK\"\ndef bulk(records):\n    ids = {r % 37 for r in records}  # 계정 id 모으기\n    return f\"{len(records)}건: 쿼리 1번(계정 {len(ids)}개) OK\"\nfor n in (50, 200):\n    print(per_record(list(range(n))), \"|\", bulk(list(range(n))))\n\n# 50건: 쿼리 50번 OK | 50건: 쿼리 1번(계정 37개) OK\n# 200건: 쿼리 101번째에서 LimitException | 200건: 쿼리 1번(계정 37개) OK"
+    }
+   ],
+   "how_far": "임시 조치(데이터 손으로 고치기)와 근본 수정을 구분해 둘 다 하는 것이 이 줄의 요구입니다.[1] 원인 설명을 글로 남기는 데까지가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "apex-limits",
+    "th-apex-triggers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay current with Salesforce platform capabilities, engineering best practices, and emerging technologies, and apply them thoughtfully to improve delivery quality",
+   "short": "1년에 세 번 바뀌는 Salesforce 새 기능을 따라가고, 쓸 만한 것만 골라 들인다.",
+   "why": "Salesforce 는 해마다 봄·여름·겨울 세 번 정기 릴리스를 내고, 운영 반영 몇 주 전에 샌드박스를 먼저 올려 줍니다.[15][26] 새 기능이 기존 자동화·연동을 깨지 않는지도 그때 확인해야 합니다.[26]",
+   "actually": {
+    "items": [
+     "릴리스 노트에서 우리 조직에 닿는 변경(사라지는 기능·보안 강제)을 고른다 {추론}.",
+     "미리 보기 샌드박스에서 Apex 테스트·연동을 돌려 본다.[26]",
+     "옛 자동화를 Flow 로 옮기는 것처럼 플랫폼 방향에 맞춰 정리한다.[9] {추론}",
+     "'신중히(thoughtfully)' — 새 기능은 작은 범위로 먼저 써 본다 {추론}."
+    ]
+   },
+   "how_far": "릴리스 대응 일정은 팀이 정하고, 개발자는 자기가 맡은 영역의 영향 점검을 합니다 {추론}. 최소선은 릴리스마다 우리 코드가 깨지는지 확인하는 것입니다.",
+   "refs": [
+    9,
+    15,
+    26
+   ],
+   "study": [
+    "sf-trailhead"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage AI-powered engineering tools such as GitHub Copilot, Agentforce, Claude Code, Cursor, and similar capabilities to improve productivity",
+   "short": "Copilot·Claude Code·Cursor·Agentforce 로 코드·테스트·문서를 빠르게 쓰되, 보안 판단은 사람이 한다.",
+   "why": "이 공고는 AI 개발 도구 이름을 업무와 자격 양쪽에 적었습니다.[1] MongoDB 개발 생산성 조직은 사내 에이전트 플랫폼(Sage)을 만들어 쓴다는 업체 사례가 있습니다.[6] Salesforce 도 자기 AI 개발 환경(Agentforce Vibes)과, 조직 메타데이터를 Claude Code·Cursor 에 붙이는 DX MCP 서버를 내놓았습니다.[18][19]",
+   "actually": {
+    "items": [
+     "트리거·핸들러·테스트 클래스 초안을 AI 로 쓰고 사람이 한도·권한을 검토한다.[18]",
+     "실제 객체·필드 이름을 MCP 로 읽게 해 지어낸 필드명을 막는다.[18]",
+     "디버그 로그·오류를 요약시켜 원인 후보를 좁힌다 {추론}.",
+     "**보안·개인정보** — 고객 데이터가 담긴 레코드·로그를 바깥 AI 에 붙여 넣지 않는다 {추론}.",
+     "허용된 조직만 에이전트가 접근하게 한다.[18]"
+    ]
+   },
+   "how_far": "어떤 도구를 쓸지·어떤 데이터를 넣을지는 회사 보안 규칙이 정합니다 {추론}. 개발자는 AI 가 쓴 코드를 내 코드처럼 리뷰하고 테스트하는 것까지 맡습니다.",
+   "refs": [
+    1,
+    6,
+    18,
+    19
+   ],
+   "study": [
+    "afv-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop, test, document, and deploy high-quality Salesforce solutions aligned with business needs and engineering best practices",
+   "short": "기능 하나를 만들고 테스트하고 문서로 남기고 운영에 배포하는 매일의 일이다.",
+   "why": "공고는 위 업무(What you'll do) 뒤에 책임(Responsibilities)을 한 번 더 적었고, 첫 줄이 이 '만들고 내보내기'입니다.[1] Salesforce 는 운영 배포 때 Apex 테스트를 돌리고 커버리지가 모자라면 배포를 거부합니다.[8]",
+   "actually": {
+    "items": [
+     "Apex 테스트는 자기 테스트 데이터를 만들어 쓴다(운영 데이터에 기대지 않는다).[8]",
+     "LWC 는 Jest 로 화면 부품을 단위 테스트한다 {추론}.",
+     "배포는 소스 관리의 메타데이터로 — 손으로 운영 조직을 고치지 않는다.[12][13]",
+     "변경마다 '무엇·왜·되돌리기'를 문서에 남긴다 {추론}."
+    ]
+   },
+   "how_far": "'좋은 품질'의 기준은 팀이 정하고, 개발자는 그 기준을 넘긴 변경만 올립니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    12,
+    13
+   ],
+   "study": [
+    "th-apex-triggers",
+    "sfdx-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support enhancements, break/fix issues, and ongoing maintenance across Salesforce applications and related integrations",
+   "short": "새 기능 요청과 '고장 났어요' 요청을 같이 받아 처리하는 운영 일이다.",
+   "why": "공고가 기능 개선·고장 수리·유지 보수를 한 줄에 묶었습니다.[1] Salesforce 는 연동된 바깥 시스템(계약·과금·마케팅)과 맞물려 돌아서, 고장의 상당수가 Salesforce 밖에서 시작됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "작은 개선 — 필드 추가, 화면 배치, 승인 단계 수정.",
+     "고장 — 연동 사용자 비밀번호·인증서 만료, API 버전 변경, 한도 초과.[7][10] {추론}",
+     "유지 보수 — 정기 릴리스 대응, 쓰지 않는 코드 정리.[15]"
+    ]
+   },
+   "how_far": "티켓 우선순위는 팀이 정하고, 개발자는 처리와 재발 방지까지 맡습니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    10,
+    15
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate technical and integration issues and work closely with development, operations, admin, and business teams to resolve them effectively",
+   "short": "연동이 어긋났을 때 어느 쪽 문제인지 가르고, 관리자·운영·현업과 함께 푼다.",
+   "why": "연동 패턴마다 오류를 다루는 법이 다릅니다 — 요청-응답은 바로 실패를 알지만, 발사 후 잊기·일괄 동기화는 나중에 실패를 찾아야 합니다.[10] 공고는 이 조사를 개발·운영·관리자·현업과 함께 하라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "어느 시점 이후 데이터가 안 맞나 — 양쪽 시스템의 마지막 성공 시각을 비교한다 {추론}.",
+     "Bulk API 작업의 실패 레코드 목록을 받아 원인별로 묶는다.[11]",
+     "관리자(admin)가 바꾼 검증 규칙이 연동 저장을 막았는지 본다 {추론}.",
+     "현업에 '언제부터 무엇이 안 보였나'를 묻는다 {추론}."
+    ]
+   },
+   "how_far": "원인 판정과 기술 수정은 개발자, 데이터 보정 승인은 현업·운영이 합니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    11
+   ],
+   "study": [
+    "sf-integration",
+    "bulk-api"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Communicate clearly with stakeholders and teammates on delivery status, technical challenges, and solution options",
+   "short": "진행 상황·막힌 점·선택지를 개발자 아닌 사람도 알아듣게 말한다.",
+   "why": "이 팀의 고객은 영업·매출 운영 조직이라[1], '한도 때문에 안 된다'를 '하루 몇 건까지는 되고 그 이상은 이렇게 해야 한다'로 바꿔 말해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "선택지마다 비용·기간·위험을 한 줄씩 적어 고르게 한다.[23] {추론}",
+     "지연은 생기는 즉시 알린다 {추론}.",
+     "기술 용어는 업무 말로 바꾼다(예: '재시도해도 한 건만 남게').[10]"
+    ]
+   },
+   "how_far": "결정은 이해관계자가, 결정에 필요한 정보는 개발자가 냅니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    23
+   ],
+   "study": [
+    "sf-well-architected"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage multiple priorities effectively while ensuring high-quality and timely delivery",
+   "short": "개발 과제·장애·문의가 동시에 와도 순서를 정하고 품질을 지킨다.",
+   "why": "한 사람이 새 기능 개발과 고장 수리·유지 보수를 같이 맡는 구조라고 공고가 적었습니다.[1] 운영 장애는 기다려 주지 않으므로 개발 일정이 자주 끊깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "운영 장애 > 마감 있는 과제 > 개선 요청 순으로 먼저 정해 둔다 {추론}.",
+     "작업을 작게 쪼개 끊겨도 이어 하기 쉽게 한다 {추론}.",
+     "바쁠수록 테스트를 빼지 않는다 — 배포 조건이기도 하다.[8]"
+    ]
+   },
+   "how_far": "우선순위 최종 결정은 매니저·프로그램 매니저와 함께, 개발자는 충돌을 일찍 알리는 데까지 {추론}.",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "th-devops-center"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Research new platform capabilities, prototypes, and engineering approaches that can improve the Salesforce ecosystem",
+   "short": "새 기능·새 방식을 작게 시험해 보고 들일지 말지 근거를 만든다.",
+   "why": "MongoDB 영업 조직은 시판 도구로 안 되는 것을 사내에서 직접 만들어 온 이력이 있습니다(Argos·Holly).[4][5] Salesforce 쪽에서도 같은 판단 — 사서 쓸지·설정할지·만들지 — 이 반복됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "새 릴리스 기능을 샌드박스에서 시제품(prototype)으로 만들어 본다.[26]",
+     "Flow 로 될지 Apex 가 필요한지 결정 안내서 기준으로 비교한다.[9]",
+     "AI 기능(Agentforce)을 업무에 붙일 수 있는지 작게 시험한다.[18] {추론}"
+    ]
+   },
+   "how_far": "들일지 결정은 팀·이해관계자가, 개발자는 시제품과 비교표를 냅니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    9,
+    18,
+    26
+   ],
+   "study": [
+    "rt-guide",
+    "afv-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide mentorship and technical guidance to junior engineers and administrators where needed",
+   "short": "주니어 개발자와 관리자(admin)에게 설계·코드 리뷰로 방향을 잡아 준다.",
+   "why": "공고는 시니어 자리에 주니어 엔지니어와 **관리자(admin, 클릭으로 Salesforce 를 설정하는 사람)** 지도를 맡겼습니다.[1] 관리자가 만든 Flow 와 개발자가 만든 트리거가 같은 객체에 섞이는 것을 막는 데 이 지도가 쓰입니다.[9] {추론}",
+   "actually": {
+    "items": [
+     "코드 리뷰에서 한도·권한·테스트를 짚어 준다.[7][8]",
+     "관리자에게 '이건 Flow 로, 이건 Apex 로'의 기준을 공유한다.[9]",
+     "자주 나오는 실수를 팀 문서로 남긴다 {추론}."
+    ]
+   },
+   "how_far": "'필요할 때(where needed)'라 전담 매니저 역할은 아닙니다.[1] 리뷰와 질문 답변이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "rt-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build strong working relationships across teams and contribute positively to a culture of ownership, collaboration, and continuous improvement",
+   "short": "여러 팀과 믿고 일하는 관계를 만들고, 맡은 일을 끝까지 챙기는 문화에 보탠다.",
+   "why": "공고 끝의 회사 소개는 '리더십 약속(Leadership Commitment)'을 결정 기준으로 든다고 적었습니다.[1] 12개월 목표에도 '부서를 넘는 협력 관계'가 들어 있습니다.[1]",
+   "actually": {
+    "items": [
+     "다른 팀의 요청을 끝까지 추적해 닫는다 {추론}.",
+     "회고에서 개선점을 내고 직접 고친다 {추론}."
+    ]
+   },
+   "how_far": "평가는 사람마다 다르지만, 12개월 목표에 들어간 만큼 실제로 보는 항목입니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s or Master’s degree in Computer Science, Information Systems, or a related field",
+   "short": "컴퓨터공학·정보시스템 등 관련 학사 이상.",
+   "why": "공고의 최소 요건 첫 줄입니다.[1] 'related field'라 전공이 정확히 같을 필요는 없다고 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "컴퓨터공학·정보시스템이 대표, 관련 전공도 포함.[1]",
+     "6년 경력 요건이 따로 있어 실제 판단은 경력 쪽이 무겁다 {추론}."
+    ]
+   },
+   "how_far": "학위 대체(동등 경력) 문구는 이 공고에 없습니다.[1] 애매하면 채용 담당에게 묻습니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "6+ years of experience in Salesforce development and enterprise application engineering",
+   "short": "Salesforce 개발과 기업용 애플리케이션 개발 경력 6년 이상.",
+   "why": "시니어 자리이고, 같은 회사의 다른 Salesforce 개발자 공고(인도, Developer III)는 4년 이상을 요구했습니다.[2] {추론} 6년은 혼자 설계를 정하고 남을 지도할 수준을 뜻합니다 {추론}.",
+   "actually": {
+    "items": [
+     "Salesforce 개발(Apex·LWC·연동) 경력이 중심.[1]",
+     "'enterprise application engineering' — Salesforce 밖의 사내 시스템 개발 경력도 함께 본다 {추론}."
+    ]
+   },
+   "how_far": "연차보다 '대량 데이터·운영 장애·연동을 혼자 맡아 본 경험'을 이력서에 숫자로 보이는 것이 중요합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong hands-on experience with Apex, Lightning Web Components (LWC), JavaScript, Flows, SOQL, APIs, and Salesforce platform customization",
+   "short": "Apex·LWC·JavaScript·Flow·SOQL·API 를 직접 써서 Salesforce 를 맞춤 개발해 본 경험.",
+   "why": "이 팀이 만드는 것이 코드(Apex·LWC)와 설정(Flow)과 연동(API)에 걸쳐 있어서 셋을 다 요구합니다.[1][9][10]",
+   "actually": {
+    "items": [
+     "**Apex** — 트리거·서비스 클래스·비동기(Queueable·Batch).[7]",
+     "**SOQL** — Salesforce 전용 조회 문법, 관계 조회와 집계.",
+     "**LWC·JavaScript** — 화면 부품, Apex 메서드 호출.",
+     "**Flow** — 레코드 트리거 Flow, 화면 Flow, Apex 호출 액션.[9]",
+     "**API** — REST·SOAP·Bulk API, 바깥 호출(callout).[10][11]"
+    ]
+   },
+   "level": {
+    "basic": "SOQL 로 관계 조회(계정 → 기회)와 집계를 쓰고, 트리거 하나를 테스트와 함께 만든다.",
+    "work": "집합 처리 트리거 + 핸들러 클래스, LWC 에서 Apex 호출, Flow 에서 호출형 Apex 를 부른다.",
+    "team": "객체마다 진입점을 정하고, 대량 처리는 비동기 Apex·Bulk API 로 나눠 한도 안에서 돌린다.[7][9][11]"
+   },
+   "how_far": "이 팀 수준은 '둘 중 하나'가 아니라 같은 요구를 Flow 와 Apex 중 무엇으로 할지 고르는 판단입니다.[9]",
+   "refs": [
+    1,
+    7,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "sf-apex-inflearn",
+    "th-apex-triggers",
+    "th-lwc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of Salesforce architecture, governor limits, declarative automation, integration patterns, and scalable solution design",
+   "short": "Salesforce 구조·거버너 한도·클릭 자동화·연동 패턴·확장 설계를 깊이 이해할 것.",
+   "why": "Salesforce 는 여러 회사가 한 인프라를 나눠 쓰는 구조(멀티테넌트)라서, 한 트랜잭션이 쓸 수 있는 자원에 한도를 겁니다.[7] 이 한도를 모르면 설계가 운영에서 깨집니다.[7]",
+   "actually": {
+    "items": [
+     "**거버너 한도** — 동기 기준 SOQL 100·DML 150·조회 50,000행·CPU 10초.[7]",
+     "**선언형 자동화** — Flow 를 언제 쓰고 언제 Apex 로 넘기나(자동화 밀도).[9]",
+     "**연동 패턴** — 요청-응답·발사 후 잊기·일괄 동기화·원격 호출·UI 갱신·데이터 가상화.[10]",
+     "**확장 설계** — 대량은 Bulk API·비동기로, 레코드가 늘어도 같은 속도.[11]"
+    ]
+   },
+   "how_far": "면접에서 한도 숫자를 외워 말하기보다 '이 설계가 어느 한도에 먼저 걸리나'를 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    7,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "apex-limits",
+    "rt-guide",
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with CI/CD, deployment processes, code refactoring, and performance optimization in Salesforce environments",
+   "short": "Salesforce 에서 CI/CD·배포 절차·리팩터링·성능 개선을 해 본 경험.",
+   "why": "Salesforce 배포는 메타데이터(객체·필드·코드 정의)를 조직 사이로 옮기는 일입니다. 소스 관리 기반으로 하면 스크래치 조직·패키지·자동 검증을 쓸 수 있습니다.[12] 클릭으로 하는 DevOps Center 도 단계마다 환경 하나·브랜치 하나를 묶습니다.[13]",
+   "actually": {
+    "items": [
+     "**CI** — PR 마다 스크래치 조직이나 검증 배포로 Apex 테스트와 Code Analyzer 를 돌린다.[12][14]",
+     "**CD** — 통합 → UAT → 운영 단계 승격.[13]",
+     "**리팩터링** — 트리거 로직을 핸들러·서비스 클래스로 옮긴다 {추론}.",
+     "**성능** — 반복문 SOQL 제거, 선택적 조회, 비동기 처리.[7]"
+    ]
+   },
+   "how_far": "파이프라인 도구(GitHub Actions·DevOps Center·상용 도구)는 팀이 정해 둔 것을 씁니다 {추론}. 시니어는 파이프라인이 깨졌을 때 고칠 수 있어야 합니다 {추론}.",
+   "refs": [
+    7,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "sfdx-guide",
+    "th-devops-center",
+    "code-analyzer"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience integrating Salesforce with enterprise systems using APIs, ETL tools, and automation platforms",
+   "short": "API·ETL 도구·자동화 플랫폼으로 Salesforce 와 사내 시스템을 이어 본 경험.",
+   "why": "영업 데이터는 Salesforce 밖의 사내 도구로도 흘러갑니다 — MongoDB 의 영업 도구 Holly 는 Salesforce 를 캘린더·Zoom·Salesloft 와 함께 읽습니다.[4] 사내 도구 조직도 Salesforce 를 데이터 층으로 쓴다고 밝혔습니다.[3]",
+   "actually": {
+    "items": [
+     "**API** — 건별 실시간은 REST, 2,000건 넘는 대량은 Bulk API 2.0.[11]",
+     "**ETL** — 밤마다 수십만 건을 넣고 빼는 작업, 1만 건마다 배치로 나뉜다(아래 예).[11]",
+     "**자동화 플랫폼** — 미들웨어가 이벤트를 받아 Salesforce 에 넣는다.[10] {추론}",
+     "재시도해도 중복이 안 생기게 외부 ID 로 upsert 한다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "Bulk API 2.0 — 몇 개로 나뉘나",
+     "body": "Bulk API 2.0 은 1만 건마다 배치를 만들고, 내부에서는 200건씩 처리하며 묶음마다 5분 제한이 있습니다.[11] 직접 돌린 계산입니다.",
+     "lang": "python",
+     "code": "import math\nfor n in (1_200_000, 8_500):\n    batches = math.ceil(n / 10_000); chunks = math.ceil(n / 200)\n    print(f\"{n:,}건 -> 배치 {batches}개, 내부 묶음(200건) {chunks:,}개\")\n\n# 1,200,000건 -> 배치 120개, 내부 묶음(200건) 6,000개\n# 8,500건 -> 배치 1개, 내부 묶음(200건) 43개"
+    },
+    {
+     "title": "외부 ID upsert — 재시도해도 한 건",
+     "body": "같은 이벤트가 두 번 와도 외부 ID 가 같으면 갱신만 됩니다.[10] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "db = {}\ndef upsert(ext_id, rec):\n    created = ext_id not in db\n    db[ext_id] = {**db.get(ext_id, {}), **rec}\n    return \"created\" if created else \"updated\"\nprint(upsert(\"ERP-1001\", {\"Amount\": 500}))\nprint(upsert(\"ERP-1001\", {\"Amount\": 500}))  # 재시도\nprint(len(db), \"건\")\n\n# created\n# updated\n# 1 건"
+    }
+   ],
+   "how_far": "연동 상대 시스템의 담당 팀과 데이터 계약(필드·주기·오류 처리)을 정하는 데까지가 개발자 몫입니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    10,
+    11
+   ],
+   "study": [
+    "bulk-api",
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Salesforce Platform Developer II certification strongly preferred; additional certifications such as JavaScript Developer, Advanced Administrator, Application Architect, or System Architect are a plus",
+   "short": "PD II 자격증을 '강하게 선호'한다. 필수는 아니지만 있으면 서류에서 크게 유리하다.",
+   "why": "PD II 는 고급 프로그래밍·데이터 모델링 자격이고 PD I 을 먼저 따야 합니다.[16][25] 같은 회사 인도 Developer III 공고는 PD I 이상을 '필수'로 적었는데[2], 이 시니어 공고는 PD II 를 '강한 선호'로 둡니다.[1]",
+   "actually": {
+    "items": [
+     "**PD I** — 60문항·105분·합격선 68%.[25]",
+     "**PD II 영역 비중** — 자동화·로직·연동 27%, UI 20%, 테스트·디버깅·배포 20%, 성능 18%, 고급 기초 15%.[17]",
+     "**더하면 좋은 것** — JavaScript Developer, Advanced Administrator, Application·System Architect.[1]"
+    ]
+   },
+   "how_far": "자격증 없이 지원은 되지만, 6년 경력자라면 PD II 가 경력을 증명하는 가장 짧은 길입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    16,
+    17,
+    25
+   ],
+   "study": [
+    "pd1-prep",
+    "pd2-trailmix"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good understanding of AI-powered and agentic development tools such as Cursor, Claude Code, Agentforce, and similar platforms",
+   "short": "Cursor·Claude Code·Agentforce 같은 AI·에이전트 개발 도구를 실제로 써서 성과를 낸 경험.",
+   "why": "업무 줄과 같은 도구 이름을 자격에도 다시 적었습니다.[1] Salesforce 는 DX MCP 서버로 이런 도구가 조직의 실제 객체·필드를 읽고 테스트를 돌리게 해 줍니다.[18][19]",
+   "actually": {
+    "items": [
+     "AI 로 Apex 테스트 클래스 초안 → 사람이 경계값 추가 {추론}.",
+     "MCP 로 조직 메타데이터를 붙여 실제 API 이름으로 코드 생성.[18]",
+     "생성 규칙에 '집합 처리·한도 확인'을 걸어 둔다.[18]",
+     "디버그 로그 요약·문서 초안 작성 {추론}."
+    ]
+   },
+   "how_far": "도구 이름을 아는 것보다 '어디까지 맡기고 무엇을 사람이 검토했나'를 면접에서 예로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    18,
+    19
+   ],
+   "study": [
+    "afv-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Success Measures",
+   "short": "제목 줄 — 밑의 세 줄이 입사 3·6·12개월에 기대하는 성과다.",
+   "why": "MongoDB 공고는 자격 뒤에 성과 기준(Success Measures)을 붙여 입사 뒤 기대치를 시기별로 적습니다.[1] 같은 문장이 인도 공고에도 있습니다.[2]",
+   "actually": {
+    "items": [
+     "3개월 — 이해, 6개월 — 큰 과제 하나 전달, 12개월 — 믿고 맡기는 사람.[1]"
+    ]
+   },
+   "how_far": "면접에서 '처음 90일 계획'을 물으면 이 세 줄에 맞춰 답하면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "In 3 months, you will: Develop a strong understanding of MongoDB’s Salesforce ecosystem, business processes, and current implementations by working closely with senior engineers and stakeholders",
+   "short": "첫 3개월은 MongoDB 의 Salesforce 구성·영업 과정·지금 구현을 익히는 기간이다.",
+   "why": "영업 데이터가 Salesforce 에서 사내 도구(Holly·Argos)와 사내 도구 조직의 데이터 층으로 흘러가기 때문에[3][4][5], 무엇이 어디에 기대는지 아는 데 시간이 듭니다 {추론}.",
+   "actually": {
+    "items": [
+     "객체·자동화·연동 목록을 직접 그려 본다 {추론}.",
+     "영업 과정(리드 → 기회 → 계약)을 현업에게 듣는다 {추론}.",
+     "작은 고장 수리 티켓으로 배포 파이프라인을 한 바퀴 돌아 본다.[13] {추론}"
+    ]
+   },
+   "how_far": "공고 표현대로 시니어 엔지니어·이해관계자와 붙어서 배우는 기간입니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    13
+   ],
+   "study": [
+    "mdb-ts-tools",
+    "mdb-holly"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "In 6 months, you will: Successfully deliver one or more critical Salesforce initiatives and establish yourself as a trusted technical contributor within the Sales Apps team",
+   "short": "6개월 안에 중요한 Salesforce 과제를 하나 이상 끝내고 Sales Apps 팀에서 믿을 만한 사람이 된다.",
+   "why": "공고가 팀 이름을 'Sales Apps'로 적은 곳이 여기입니다 — 이 자리가 영업 쪽 애플리케이션을 맡는다는 단서입니다.[1]",
+   "actually": {
+    "items": [
+     "'critical' — 영업 과정에 바로 닿는 과제(예: 견적·승인·영역 배정) {추론}.",
+     "설계·테스트·배포·운영 인계까지 끝낸 것이 '전달'.[1]"
+    ]
+   },
+   "how_far": "과제 선정은 팀이 하고, 개발자는 그 과제를 끝까지 책임집니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "In 12 months, you will: Become a go-to engineer for key Salesforce solutions, build strong cross-functional partnerships, and contribute meaningfully to the scalability",
+   "short": "1년 뒤에는 핵심 Salesforce 기능의 '그건 이 사람에게' 담당이 되고 확장성·품질에 기여한다.",
+   "why": "12개월 목표는 특정 영역의 주인, 부서를 넘는 협력, CRM 플랫폼의 확장성·품질·장기 발전에 대한 기여 셋입니다.[1]",
+   "actually": {
+    "items": [
+     "핵심 영역 하나를 문서·코드·운영까지 가장 잘 아는 사람 {추론}.",
+     "기술 부채 정리·거버넌스 개선을 제안하고 실행 {추론}.[9][23]"
+    ]
+   },
+   "how_far": "1년 차 평가에서 이 세 가지를 예로 보일 수 있게 기록을 남겨 두면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    23
+   ],
+   "study": [
+    "fawcett"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "설계부터 운영까지 내 손으로 끝내는 일이 맞는 사람[1]",
+   "영업·매출 운영 사람들의 말을 설계로 옮기는 게 즐거운 사람 {추론}",
+   "Flow 와 Apex 사이에서 '무엇으로 할지'를 따지는 걸 좋아하는 사람[9]",
+   "AI 도구를 이미 일에 쓰고 있는 사람[1]"
+  ],
+  "hard": [
+   "Salesforce 개발 경력 6년이 없으면 서류부터 어렵다[1]",
+   "새 기능 개발 사이사이 고장 수리·운영 문의가 끊임없이 끼어든다[1]",
+   "시간대가 다른 인도 팀과 같은 조직을 고치므로 글로 넘기는 일이 많다 {추론}",
+   "미국 근무 또는 원격(미국) — 한국에서 지원하기는 어렵다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "트리거가 데이터 적재 때만 'Too many SOQL queries'로 실패합니다. 어떻게 고치겠어요?",
+   "a": "반복문 SOQL 과 집합 처리.[7]"
+  },
+  {
+   "q": "같은 객체에 Flow 7개와 트리거 2개가 있습니다. 어떻게 정리하겠어요?",
+   "a": "자동화 밀도와 진입점 하나.[9]"
+  },
+  {
+   "q": "밤마다 계약 시스템에서 수십만 건을 넣는데 일부가 실패합니다. 설계를 설명해 주세요.",
+   "a": "Bulk API 2.0 과 실패 레코드 처리.[11]"
+  },
+  {
+   "q": "연동이 재시도로 같은 레코드를 두 번 보내면?",
+   "a": "외부 ID upsert.[10]"
+  },
+  {
+   "q": "커버리지 75% 를 넘겼는데도 운영에서 깨졌습니다. 무엇이 빠졌을까요?",
+   "a": "커버리지는 하한, 대량·경계 테스트.[8]"
+  },
+  {
+   "q": "AI 도구로 만든 Apex 를 그대로 올려도 되나요? 무엇을 확인하나요?",
+   "a": "한도·권한·테스트 검토와 데이터 보호.[1][18]"
+  },
+  {
+   "q": "입사 3개월 동안 무엇을 하겠어요?",
+   "a": "공고의 3개월 기대치 그대로.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Salesforce Engineer (미국)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7991447",
+   "kind": "posting",
+   "date": "2026",
+   "note": "IT SaaS Engineering 팀 소개·업무·자격·3/6/12개월 기대치·미국 기본급 범위·복지 문단"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Senior Salesforce Developer (구르가온)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8008794",
+   "kind": "posting",
+   "date": "2026",
+   "note": "업무·자격·성과 기준 줄이 미국 공고와 글자까지 같다(쉼표 하나 차이) — 근무지만 인도 구르가온"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 블로그 · Technical Services Tools: Embracing Modern Frameworks and Influencing Efficiency",
+   "url": "https://www.mongodb.com/blog/post/technical-services-tools-embracing-modern-frameworks-influencing-efficiency",
+   "kind": "company",
+   "date": "2024-07-22",
+   "note": "사내 도구 팀이 5개 POD(프런트·백엔드·AI·Salesforce·인프라)로 나뉘고 Salesforce 를 데이터 층으로 쓴다고 적은 글(2025-03 갱신)"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 고객 사례 · Holly (영업 내부 AI 작업 공간)",
+   "url": "https://www.mongodb.com/solutions/customer-case-studies/holly",
+   "kind": "company",
+   "note": "영업 조직이 직접 만든 도구 — Salesforce·캘린더·Zoom·Salesloft 데이터를 읽는다"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 블로그 · Building on Atlas to Accelerate Sales Efficiency (Argos)",
+   "url": "https://www.mongodb.com/company/blog/innovation/building-atlas-accelerate-sales-efficiency",
+   "kind": "company",
+   "date": "2022-02-09",
+   "note": "영업 계정·영역 계획 사내 앱 — 시판 도구로 안 돼서 직접 만들었다"
+  },
+  {
+   "n": 6,
+   "title": "Mastra 고객 사례 · How MongoDB Built Sage, Its Internal Agent Platform",
+   "url": "https://mastra.ai/customers/mongodb",
+   "kind": "reference",
+   "note": "업체가 쓴 사례 — MongoDB 개발 생산성 조직의 사내 에이전트 플랫폼"
+  },
+  {
+   "n": 7,
+   "title": "Apex 개발자 안내서 · Execution Governors and Limits",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm",
+   "kind": "reference",
+   "note": "동기 트랜잭션당 SOQL 100·DML 150·조회 50,000행·CPU 10초"
+  },
+  {
+   "n": 8,
+   "title": "Apex 개발자 안내서 · Code Coverage Best Practices",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_best_pract.htm",
+   "kind": "reference",
+   "note": "운영 배포에 Apex 전체 75% 커버리지, 트리거는 1% 이상"
+  },
+  {
+   "n": 9,
+   "title": "Salesforce Architects · Record-Triggered Automation 결정 안내서",
+   "url": "https://architect.salesforce.com/docs/architect/decision-guides/guide/record-triggered",
+   "kind": "reference",
+   "note": "자동화 밀도(개수·물량·의존)로 Flow / Flow+호출형 Apex / Apex 트리거를 고르고, 객체마다 진입점 하나"
+  },
+  {
+   "n": 10,
+   "title": "Salesforce Architects · Integration Patterns",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "kind": "reference",
+   "note": "요청-응답·발사 후 잊기·일괄 동기화·원격 호출·UI 갱신·데이터 가상화"
+  },
+  {
+   "n": 11,
+   "title": "Bulk API 2.0 개발자 안내서 · Understanding Bulk API 2.0 Ingest",
+   "url": "https://developer.salesforce.com/docs/platform/api-asynch/guide/datafiles-understanding-bulk2-ingest.html",
+   "kind": "reference",
+   "note": "1만 건마다 배치, 하루 1억 5천만 건, 내부 200건 묶음·묶음당 5분, 2,000건 넘으면 Bulk 권장"
+  },
+  {
+   "n": 12,
+   "title": "Salesforce DX 개발자 안내서 · Workflow for Unlocked Packages",
+   "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-unlocked-pkg-workflow.html",
+   "kind": "reference",
+   "note": "DX 프로젝트 → 스크래치 조직 → 패키지 버전 → 설치·검증"
+  },
+  {
+   "n": 13,
+   "title": "Trailhead · DevOps Center — Build Your Release Pipeline",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/devops-center-setup/build-your-release-pipeline",
+   "kind": "reference",
+   "note": "단계마다 환경 하나·브랜치 하나, 기본 개발→통합→UAT→스테이징→운영"
+  },
+  {
+   "n": 14,
+   "title": "Salesforce Code Analyzer",
+   "url": "https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/code-analyzer.html",
+   "kind": "reference",
+   "note": "PMD 등 정적 분석 엔진을 묶은 Salesforce CLI 도구 — 기본 Apex·Visualforce 규칙"
+  },
+  {
+   "n": 15,
+   "title": "Trailhead · Salesforce Releases (sf_releases)",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/sf_releases/sf_releases_start",
+   "kind": "reference",
+   "note": "해마다 봄·여름·겨울 세 번의 정기 릴리스, 샌드박스 미리 보기"
+  },
+  {
+   "n": 16,
+   "title": "Trailhead · Salesforce Certified Platform Developer II",
+   "url": "https://trailhead.salesforce.com/credentials/platformdeveloperii",
+   "kind": "reference",
+   "note": "고급 프로그래밍·데이터 모델링 자격, PD I 이 먼저 있어야 한다"
+  },
+  {
+   "n": 17,
+   "title": "Trailhead Trailmix · Prepare for Your Salesforce Platform Developer II Credential",
+   "url": "https://trailhead.salesforce.com/en/users/strailhead/trailmixes/prepare-for-your-salesforce-platform-developer-ii-credential",
+   "kind": "reference",
+   "note": "시험 영역 비중 — 자동화·로직·연동 27%, UI 20%, 테스트·디버깅·배포 20%, 성능 18%, 고급 기초 15%"
+  },
+  {
+   "n": 18,
+   "title": "Agentforce Vibes 개발자 안내서 · MCP Servers",
+   "url": "https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-mcp-servers.html",
+   "kind": "reference",
+   "note": "Salesforce DX MCP 서버 — 조직 메타데이터·테스트·코드 분석 도구를 에이전트에 붙인다"
+  },
+  {
+   "n": 19,
+   "title": "Salesforce Developers 블로그 · Agentforce Vibes: Vibe Coding for the Enterprise",
+   "url": "https://developer.salesforce.com/blogs/2025/10/unleash-your-innovation-with-agentforce-vibes-vibe-coding-for-the-enterprise",
+   "kind": "reference",
+   "date": "2025-10",
+   "note": "DX MCP 서버를 Claude Code·Cursor 에도 붙일 수 있다"
+  },
+  {
+   "n": 20,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "전 직원 보수 중간값, 기준일 2025-12-01"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "본사 주소, 직원 5,636명 중 미국 밖 2,927명"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신 — 전 세계 복지"
+  },
+  {
+   "n": 23,
+   "title": "Salesforce Well-Architected",
+   "url": "https://architect.salesforce.com/well-architected/overview",
+   "kind": "reference",
+   "note": "신뢰(안전·신뢰성)·쉬움·적응성 — 설계 판단 기준"
+  },
+  {
+   "n": 24,
+   "title": "Trailhead · Data Security",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/data_security",
+   "kind": "reference",
+   "note": "조직·객체·필드·레코드 단위 접근 제어"
+  },
+  {
+   "n": 25,
+   "title": "Trailhead · Platform Developer I Certification Prep",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/platform-developer-i-certification-prep-fundamentals-and-database-modeling",
+   "kind": "reference",
+   "note": "60문항·105분·합격선 68%"
+  },
+  {
+   "n": 26,
+   "title": "Salesforce Admins 블로그 · Salesforce Release Best Practices",
+   "url": "https://admin.salesforce.com/blog/2021/salesforce-release-overview",
+   "kind": "reference",
+   "date": "2021",
+   "note": "운영 반영 4~6주 전 샌드박스 미리 보기에서 자동화·연동·Apex 를 확인"
+  }
+ ],
+ "caveat": "MongoDB 가 이 팀의 Salesforce 구성(객체·자동화 수·배포 도구·연동 상대)을 공개한 자료는 없습니다. 회사 자신의 자료는 공고 두 건과 영업·사내 도구 관련 글(Holly·Argos·Technical Services Tools)뿐이라, 일의 모양은 Salesforce 공식 문서로 '보통 이런 것'을 보였습니다. 팀 발표 영상은 찾지 못했습니다. PD II 시험 비중은 Trailhead 준비 묶음의 표기이고 시험 개편 때 바뀔 수 있습니다.",
+ "resources": [
+  {
+   "id": "sf-trailhead",
+   "title": "Trailhead (Salesforce 무료 학습)",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/ko",
+   "why": "Apex·Flow·LWC·보안을 손으로 해 보는 무료 실습장. 아래 Trailhead 모듈이 모두 여기 있다."
+  },
+  {
+   "id": "sf-devorg",
+   "title": "Salesforce Developer Edition (무료 개발 조직)",
+   "by": "Salesforce Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.salesforce.com/signup",
+   "why": "트리거·배포·연동을 직접 만들어 볼 무료 조직. 로드맵 과제를 전부 여기서 한다."
+  },
+  {
+   "id": "sf-apex-inflearn",
+   "title": "Salesforce APEX 초급",
+   "by": "SFTC · 인프런",
+   "kind": "course",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.inflearn.com/course/salesforce-apex-초급",
+   "why": "한국어로 Apex 첫걸음 — 영어 Trailhead 전에 문법과 SOQL 감을 잡는다."
+  },
+  {
+   "id": "th-apex-triggers",
+   "title": "Trailhead · Apex Triggers",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/apex_triggers",
+   "why": "트리거와 집합 처리(bulkification) — 'Apex·SOQL' 요건과 한도 줄의 바탕."
+  },
+  {
+   "id": "th-lwc",
+   "title": "Trailhead · Lightning Web Components Basics",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/lightning-web-components-basics",
+   "why": "LWC·JavaScript 요건 — 영업 화면에 붙는 컴포넌트를 만든다."
+  },
+  {
+   "id": "apex-limits",
+   "title": "Apex 개발자 안내서 · Execution Governors and Limits",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm",
+   "why": "거버너 한도 표 — '아키텍처·한도' 요건과 장애 추적 줄에서 가장 자주 펴 보는 문서."
+  },
+  {
+   "id": "rt-guide",
+   "title": "Salesforce Architects · Record-Triggered Automation 결정 안내서",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://architect.salesforce.com/docs/architect/decision-guides/guide/record-triggered",
+   "why": "Flow 로 할지 Apex 로 할지 — 선언형 자동화 요건과 기술 부채 줄의 판단 기준."
+  },
+  {
+   "id": "sf-integration",
+   "title": "Salesforce Architects · Integration Patterns",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "why": "연동 패턴과 오류 처리 — '연동 패턴'·'엔터프라이즈 연동' 요건."
+  },
+  {
+   "id": "bulk-api",
+   "title": "Bulk API 2.0 and Bulk API Developer Guide",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.salesforce.com/docs/platform/api-asynch/guide/datafiles-understanding-bulk2-ingest.html",
+   "why": "ETL 도구가 대량 데이터를 넣을 때 쓰는 API — ETL 연동 줄."
+  },
+  {
+   "id": "sfdx-guide",
+   "title": "Salesforce DX Developer Guide",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-unlocked-pkg-workflow.html",
+   "why": "소스 기반 개발·스크래치 조직·패키지 — CI/CD 요건."
+  },
+  {
+   "id": "th-devops-center",
+   "title": "Trailhead · DevOps Center Setup",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/devops-center-setup",
+   "why": "작업 항목·단계별 승격 — 릴리스 관리 줄을 클릭으로 먼저 이해한다."
+  },
+  {
+   "id": "code-analyzer",
+   "title": "Salesforce Code Analyzer",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.salesforce.com/docs/platform/salesforce-code-analyzer/guide/code-analyzer.html",
+   "why": "Apex 정적 분석 — 코드 품질 줄과 CI 에 거는 검사."
+  },
+  {
+   "id": "sf-data-security",
+   "title": "Trailhead · Data Security",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/data_security",
+   "why": "'안전한 솔루션' — 누가 어느 레코드·필드를 보나."
+  },
+  {
+   "id": "sf-well-architected",
+   "title": "Salesforce Well-Architected",
+   "by": "Salesforce Architects",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://architect.salesforce.com/well-architected/overview",
+   "why": "설계·거버넌스·운영 모델 줄의 기준 — 시니어가 설계를 설명할 때 쓰는 말."
+  },
+  {
+   "id": "pd1-prep",
+   "title": "Trailhead · Platform Developer I Certification Prep",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/platform-developer-i-certification-prep-fundamentals-and-database-modeling",
+   "why": "PD II 의 전제인 PD I 시험 형식과 영역."
+  },
+  {
+   "id": "pd2-trailmix",
+   "title": "Trailmix · Prepare for Your Salesforce Platform Developer II Credential",
+   "by": "Salesforce Trailhead",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://trailhead.salesforce.com/en/users/strailhead/trailmixes/prepare-for-your-salesforce-platform-developer-ii-credential",
+   "why": "'강하게 선호'하는 PD II 의 영역별 비중과 공식 준비 묶음."
+  },
+  {
+   "id": "afv-docs",
+   "title": "Agentforce Vibes 개발자 안내서",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.salesforce.com/docs/platform/agentforcevibes/guide/afv-mcp-servers.html",
+   "why": "공고가 이름을 든 AI 도구 — Salesforce 조직 정보를 에이전트에 붙이는 법."
+  },
+  {
+   "id": "sf-apex-book",
+   "title": "Mastering Apex Programming (2판)",
+   "by": "Paul Battisson · Packt · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://packtpub.com/en-ch/product/mastering-apex-programming-9781837638352",
+   "why": "한도·비동기·테스트·성능 — Apex 요건과 성능 최적화 줄을 실무 눈높이로."
+  },
+  {
+   "id": "fawcett",
+   "title": "Salesforce Platform Enterprise Architecture (4판)",
+   "by": "Andrew Fawcett · Packt · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.packtpub.com/en-gr/product/salesforce-platform-enterprise-architecture-9781804619773",
+   "why": "관심사 분리·서비스 층·단위 테스트·패키지 — '확장 가능한 설계'와 리팩터링 줄을 깊게."
+  },
+  {
+   "id": "mdb-ts-tools",
+   "title": "MongoDB 블로그 · Technical Services Tools",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/blog/post/technical-services-tools-embracing-modern-frameworks-influencing-efficiency",
+   "why": "이 회사 사내 도구 조직에서 Salesforce 가 어떤 자리인지 — 지원 전 회사 맥락."
+  },
+  {
+   "id": "mdb-holly",
+   "title": "MongoDB 고객 사례 · Holly",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/solutions/customer-case-studies/holly",
+   "why": "이 회사 영업 조직이 Salesforce 데이터를 어디에 쓰는지 — 3개월 목표 '생태계 이해'의 출발점."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Apex·SOQL 과 한도",
+   "time": "3~4주",
+   "goal": "200건이 한 번에 들어와도 한도에 안 걸리는 트리거를 쓰고 대량 테스트로 증명한다.",
+   "resources": [
+    "sf-devorg",
+    "sf-apex-inflearn",
+    "th-apex-triggers",
+    "apex-limits"
+   ],
+   "task": "가상 계정 40개·기회 300건을 만들고, 기회 금액이 바뀌면 계정 합계를 갱신하는 트리거를 집합 처리로 쓴 뒤 200건 테스트와 반복문 SOQL 버전의 실패를 나란히 남긴다."
+  },
+  {
+   "title": "Flow 냐 Apex 냐",
+   "time": "2주",
+   "goal": "같은 요구를 Flow·호출형 Apex·트리거로 만들어 보고 밀도 기준으로 고른다.",
+   "resources": [
+    "rt-guide",
+    "th-lwc",
+    "sf-data-security"
+   ],
+   "task": "할인 승인 요구를 레코드 트리거 Flow 와 Apex 트리거 두 벌로 만들고, 결정 안내서 기준으로 어느 쪽을 남길지 한 쪽짜리 설계 메모를 쓴다. 승인자만 보는 LWC 화면과 권한 집합을 붙인다."
+  },
+  {
+   "title": "배포 파이프라인",
+   "time": "2~3주",
+   "goal": "PR 마다 테스트·정적 분석이 돌고 단계 승격으로 배포되는 흐름을 만든다.",
+   "resources": [
+    "sfdx-guide",
+    "th-devops-center",
+    "code-analyzer"
+   ],
+   "task": "1~2단계 코드를 DX 프로젝트로 옮겨 GitHub 에 올리고, GitHub Actions 에서 스크래치 조직 생성 → Apex 테스트 → Code Analyzer 를 돌리는 워크플로를 만든다."
+  },
+  {
+   "title": "연동과 대량 데이터",
+   "time": "2주",
+   "goal": "외부 ID upsert 와 Bulk API 2.0 으로 재시도에 안전한 연동을 만든다.",
+   "resources": [
+    "sf-integration",
+    "bulk-api",
+    "sf-apex-book"
+   ],
+   "task": "가상의 계약 시스템 CSV 10만 건을 Bulk API 2.0 으로 upsert 하고, 일부러 틀린 행을 섞어 실패 레코드를 받아 원인별로 세는 스크립트를 쓴다."
+  },
+  {
+   "title": "PD II 와 AI 도구",
+   "time": "4~6주",
+   "goal": "PD I → PD II 를 준비하고, AI 도구로 만든 코드를 리뷰 기준으로 검증한다.",
+   "resources": [
+    "pd1-prep",
+    "pd2-trailmix",
+    "afv-docs",
+    "fawcett",
+    "sf-well-architected"
+   ],
+   "task": "PD II 다섯 영역을 1~4단계 결과물과 짝지어 노트로 정리하고, AI 도구로 테스트 클래스를 생성한 뒤 빠진 경계값을 직접 찾아 고친 전후를 기록한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 미국 기본급 **연 $126,000~$248,000** 이 적혀 있다 — 주식·주식 할인 구매는 따로. 인도(구르가온) 공고는 금액이 없다",
+  "rows": [
+   {
+    "label": "이 공고 기본급(미국)",
+    "value": "연 $126,000 ~ $248,000",
+    "amount": 17325,
+    "basis": "공고 · 2026년",
+    "note": "미국 근무자에게만 해당. 기술·경력·자격·근무 도시에 따라 사람마다 정한다고 적혀 있다 [1]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 [20]. 직원 5,636명 중 2,927명이 미국 밖 [21]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 · 직원 주식 구매 프로그램 · 401(k)",
+    "basis": "공고 · 2026년",
+    "note": "자격이 되는 미국 직원 대상이라고 적혀 있다 [1]"
+   }
+  ],
+  "how": "막대(amount)는 하한 $126,000 을 1달러 1,375원으로 바꾼 값이다 {추론}. 중간값은 주식 보상이 섞인 회사 전체 가운데 값이라 이 자리 기본급과 견주면 안 된다 {추론}. 같은 문장의 구르가온 공고에는 금액이 없다 [2] — 인도 숫자 없음."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "휴가",
+    "detail": "유연한 유급 휴가(flexible PTO)"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "성별 무관 20주, 급여 100%"
+   },
+   {
+    "name": "가족",
+    "detail": "난임 치료·입양 지원"
+   },
+   {
+    "name": "주식",
+    "detail": "주식 보상, 직원 주식 구매 프로그램"
+   },
+   {
+    "name": "은퇴",
+    "detail": "401(k) 퇴직연금"
+   },
+   {
+    "name": "건강",
+    "detail": "건강보험(트랜스젠더 포괄 보장 포함), 정신 건강 상담"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 직원 지원 프로그램 무료 상담, Headspace 무료"
+   },
+   {
+    "name": "사내 문화",
+    "detail": "직원 모임(affinity groups)"
+   }
+  ],
+  "note": "앞의 여섯 줄과 직원 모임은 이 공고의 복리후생 문단이고 미국 근무자·자격이 되는 직원에게만 적용된다고 적혀 있다 [1]. 마음 건강 줄은 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [22]."
+ },
+ "location": {
+  "name": "MongoDB 본사(뉴욕)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "note": "주소는 SEC 에 낸 연차보고서(10-K)의 본사 주소다 [21]. 이 공고 근무지는 오스틴·보스턴·샬럿·댈러스·마이애미·뉴욕·샌프란시스코·워싱턴 DC 중 한 곳이거나 미국 원격이다 [1]. 같은 문장의 인도 공고는 구르가온이다 [2]. 뉴욕 외 사무실 주소는 확인하지 않았다."
+ }
+}

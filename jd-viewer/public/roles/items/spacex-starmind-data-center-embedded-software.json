@@ -1,0 +1,936 @@
+{
+ "id": "spacex-starmind-data-center-embedded-software",
+ "company": "SpaceX",
+ "role": "임베디드 소프트웨어 엔지니어, 데이터센터 엔지니어링",
+ "team": "Starmind · Data Center Engineering — 학습·추론용 GPU 클러스터를 처음부터 설계하는 기계·전기·광학·소프트웨어 혼합 팀 · 텍사스 배스트롭",
+ "jobs": [
+  "ats-greenhouse:spacex:8871006002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "GPU 수십만 개를 묶은 AI 학습·추론 클러스터를 **사람 손 없이 관리하는 코드** — GPU 서버 판·관리 칩(BMC)·네트워크 스위치·랙 장비 위의 C/C++ 프로그램 — 와, 그 코드를 진짜 장비로 시험하는 자동 시험대를 만드는 자리입니다.[1]",
+  "env": "스타민드(Starmind, 우주에서 태양광으로 AI 연산을 돌리는 위성 사업) 조직의 지상 데이터센터 팀이고, 근무지는 위성 공장(기가샛)을 짓고 있는 텍사스 배스트롭입니다.[1][4][6] 스페이스X 는 2026년 2월 xAI 를 합병했습니다.[5]",
+  "oneline": "웹 백엔드가 아니라 **하드웨어 가까이의 C/C++ 와 리눅스 분산 시스템** 자리. 출장 최대 30%, 미국 시민·영주권자 등만 지원 가능(ITAR)."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable, real-time software designed to run on compute tray host systems, baseboard management controllers, network switches, and peripheral rack hardware.",
+   "short": "GPU 서버 본체·관리 칩(BMC)·네트워크 스위치·랙 장비 안에서 쉬지 않고 도는 제어 프로그램을 만든다.",
+   "why": "이 팀은 학습·추론용 GPU 클러스터를 처음부터 직접 설계하고, 이 자리의 코드가 **서로 묶인 GPU 수십만 개**를 사람 손 없이 관리하게 하겠다고 적었습니다.[1] 스타민드 팀은 비행 컴퓨터·전원부터 맞춤 연산 전자 장비·메모리·네트워크까지 거의 모두 직접 개발한다고 밝혔습니다 — 남이 만든 서버를 사서 꽂는 게 아니라서 그 위에서 돌 소프트웨어도 직접 써야 합니다.[3]",
+   "actually": {
+    "intro": "공고가 꼽은 네 곳에서 보통 이런 프로그램이 돕니다. 스페이스X 의 실제 구성은 공개되지 않아 엔비디아 GB200 NVL72(GPU 72개를 한 덩어리로 묶은 랙)와 공개 BMC 프로젝트로 보였습니다.[8][9][11]",
+    "items": [
+     "**연산 트레이 호스트(compute tray host)** — GPU·CPU 가 꽂힌 서버 판(트레이)의 리눅스. NVL72 한 랙에는 연산 트레이 18개와 스위치 트레이 9개가 들어갑니다.[8][9] 여기서 GPU 상태를 읽고, 오류가 나면 기록하고 작업을 빼는 데몬(늘 떠 있는 프로그램)이 돕니다.",
+     "**BMC(baseboard management controller, 보드 관리 칩)** — 서버 본체 전원이 꺼져 있어도 따로 살아 있는 작은 컴퓨터. 온도·전압·팬을 읽고, 전원을 켜고 끄고, 펌웨어를 올립니다. 공개 판 OpenBMC 는 프로그램끼리 D-Bus(한 기계 안의 메시지 통로)로 말하고, 바깥에는 bmcweb 이 Redfish(서버 관리용 HTTP·JSON 표준)를 엽니다.[10][11]",
+     "**네트워크 스위치** — GPU 끼리 데이터를 주고받는 길. 포트가 깜빡이며 붙었다 떨어졌다 하는 것(link flap)을 잡아 알리는 감시 코드가 붙습니다 {추론}.",
+     "**주변 랙 장비** — 전원 선반·냉각(액체 냉각 펌프·유량계)·센서. 랙 단위로 전력과 열을 한도 안에 두는 제어 루프 {추론}.",
+     "**'real-time'(실시간)** — 빨리 도는 것이 아니라 **정해진 시간 안에 반드시** 답하는 것. 리눅스는 6.12 부터 본체에 PREEMPT_RT(거의 모든 곳에서 끼어들기 허용)가 들어가 최악 지연을 줄일 수 있습니다.[15]"
+    ]
+   },
+   "how_far": "어떤 칩·보드를 쓰는지는 하드웨어 엔지니어가 정합니다. 이 자리는 **그 보드 위에서 하루 종일 죽지 않고 돌고, 고장 나면 스스로 알리고 물러서는 코드**를 맡습니다.[1] 신입 수준이면 리눅스 위 C/C++ 데몬 하나를 만들어 센서 값을 읽고 문턱을 넘으면 알리는 정도부터 시작합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    8,
+    9,
+    10,
+    11,
+    15
+   ],
+   "study": [
+    "openbmc-docs",
+    "redfish-spec",
+    "nvl72",
+    "kernel-rt",
+    "mastering-embedded-linux"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in and lead architecture, design, and code reviews.",
+   "short": "설계를 문서로 내놓고 서로 코드를 읽어 주는 자리에 들어가고, 경험이 쌓이면 그 자리를 이끈다.",
+   "why": "팀이 기계·전기·광학·소프트웨어 엔지니어가 섞인 곳이라 한 사람의 코드가 다른 분야의 하드웨어를 움직입니다.[1] 같은 회사 소프트웨어 공고에도 '구조·설계·코드 리뷰에 목소리를 내라'는 줄이 공통으로 있습니다.[18]",
+   "actually": {
+    "items": [
+     "**설계 리뷰** — '랙 하나가 통째로 꺼지면 무슨 일이 일어나나' 같은 고장 경우를 표로 만들고, 각 경우에 소프트웨어가 무엇을 하는지 적어 본다 {추론}.",
+     "**코드 리뷰** — C/C++ 에서는 메모리 소유권·경계 검사·타임아웃·재시도 횟수처럼 하드웨어를 망가뜨릴 수 있는 줄을 먼저 본다 {추론}.",
+     "**'lead'** — 경력자에게 기대하는 부분. 신입은 참여, 몇 년 차는 자기 모듈의 리뷰를 이끄는 식입니다 {추론}."
+    ]
+   },
+   "how_far": "리뷰에서 '왜 이렇게 했나'를 숫자·고장 경우로 설명할 수 있으면 됩니다 {추론}. 지원서에 리뷰에서 받은 지적으로 설계를 바꾼 경험을 적어 두면 이 줄에 답이 됩니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes and manage experiments to prove out key design concepts.",
+   "short": "'이 방식이 진짜 되나'를 작은 시제품과 실험으로 먼저 확인한다.",
+   "why": "이 팀은 열·전기·광학 시스템을 '물리의 한계까지' 밀어붙이고, 그 한계를 경험으로 정하겠다고 적었습니다.[1] 스타민드 위성은 첫 시제품이 2027년 초로 잡혀 있어 큰 결정 전에 빨리 확인하는 일이 많습니다.[4]",
+   "actually": {
+    "items": [
+     "**작게 만들어 재 보기** — 예: GPU 상태를 1초마다 읽던 걸 0.1초로 줄이면 BMC CPU 가 버티나 {추론}.",
+     "**실험 관리** — 바꾼 것 하나, 잰 값, 조건(온도·전력·펌웨어 판)을 기록해 다시 돌릴 수 있게 {추론}.",
+     "**환경 시험 자동화와 연결** — 공고 머리글은 열·방사선·전력 시험 환경을 자동화한다고 적었습니다.[1]"
+    ]
+   },
+   "how_far": "가설 → 측정 → 결론을 한 장으로 남기는 습관이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools for software development and deployment, data analysis and visualization, and test execution across multiple environments, including hardware-in-the-loop regression testbeds and in-field testing.",
+   "short": "개발·배포 도구, 데이터 분석·그래프 도구, 그리고 진짜 장비를 물린 자동 시험대를 만든다.",
+   "why": "공고 머리글에 기계·전기·광학 엔지니어와 함께 열·방사선·전력 시험 환경을 자동화한다는 일이 따로 적혀 있습니다.[1] 진짜 장비로 돌려 보지 않으면 펌웨어 하나가 수십만 GPU 에 퍼진 뒤에야 문제가 드러납니다 {추론}.",
+   "actually": {
+    "intro": "HIL(hardware-in-the-loop, 실제 장비를 물린 시험)은 진짜 제어 장치를 시뮬레이션·실제 입출력에 연결해 제품 안에 있는 것처럼 돌리는 시험입니다.[16]",
+    "items": [
+     "**HIL 회귀 시험대** — 실제 트레이·BMC·스위치를 랙에 꽂아 두고, 새 코드가 올라올 때마다 같은 시험을 자동으로 돌린다. 고장을 일부러 넣는(fault insertion) 시험도 포함.[16]",
+     "**현장 시험(in-field)** — 데이터센터에 깔린 장비에서 돌려 보기. 그래서 출장 30% 조건이 붙습니다.[1]",
+     "**분석·시각화 도구** — 온도·전력·오류 로그를 모아 그래프로. 엔비디아 Xid(드라이버가 남기는 GPU 오류 번호)처럼 오류 번호별로 원인과 할 일을 정리한 표를 도구가 읽게 한다.[12]",
+     "**개발·배포 도구** — 빌드·서명·펌웨어 올리기를 한 줄 명령으로 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "고장 빈도를 클러스터 크기로 늘려 보기 (직접 돌린 출력)",
+     "body": "메타는 GPU 16,384개로 54일 학습하는 동안 예정에 없던 중단이 419번 있었다고 공개했습니다.[7] 같은 비율로 키우면 이 공고가 말한 '수십만' 규모에서는 15분마다 한 번입니다 — 사람이 매번 보지 못하니 도구와 자동화가 필요합니다. 고장률이 규모에 비례한다는 단순 가정입니다 {추론}.",
+     "lang": "python",
+     "code": "unexpected, days, gpus = 419, 54, 16384\nper_day = unexpected / days\nfor n in (16384, 100000, 200000):\n    d = per_day * n / gpus\n    print(f\"GPU {n:>7,}개: 하루 {d:5.1f}번, {24*60/d:5.1f}분에 한 번\")\n# GPU  16,384개: 하루   7.8번, 185.6분에 한 번\n# GPU 100,000개: 하루  47.4번,  30.4분에 한 번\n# GPU 200,000개: 하루  94.7번,  15.2분에 한 번"
+    }
+   ],
+   "how_far": "시험대 하드웨어(배선·계측기)는 전기 엔지니어와 함께 짓고, 이 자리는 **시험을 돌리는 코드와 결과를 읽는 도구**를 맡습니다 {추론}. 파이썬 등으로 장비를 조종해 결과를 모아 본 경험이면 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    12,
+    16
+   ],
+   "study": [
+    "ni-hil",
+    "nvidia-xid",
+    "llama3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deploy reliable software, test execution, and data analysis as part of a continuous integration and release system.",
+   "short": "코드·시험·분석이 CI(자동 빌드·시험) 안에서 돌아, 통과한 것만 장비로 나가게 한다.",
+   "why": "수십만 GPU 를 관리하는 코드는 한 번 잘못 나가면 클러스터 전체가 멈춥니다 {추론}. 같은 회사 소프트웨어 공고도 테스트·CI·빌드·배포·모니터링에 대한 깊은 이해를 우대합니다.[18]",
+   "flows": [
+    {
+     "caption": "펌웨어가 장비로 나가는 보통의 길 {추론}[22]",
+     "steps": [
+      "코드 리뷰 · 병합",
+      "빌드 · 같은 입력이면 같은 결과물",
+      "단위 시험 · 시뮬레이션",
+      "HIL 시험대 · 진짜 보드",
+      "일부 랙에 먼저(카나리아)",
+      "전체 배포 · 되돌리기 준비"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**재현 가능한 빌드** — 언제 빌드해도 같은 결과가 나오게. 구글 SRE 책은 릴리스 엔지니어링의 원칙으로 자동화·밀폐된 빌드·정책을 꼽는다.[22]",
+     "**펌웨어 무결성** — 올리기 전에 서명·해시를 확인하고, 실패하면 이전 판으로 돌아가게. NIST SP 800-193 은 펌웨어를 '보호·탐지·복구' 세 기능으로 지키라고 한다.[17]",
+     "**시험 결과도 산출물** — 통과·실패와 그때의 측정값을 빌드 번호에 묶어 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "A/B 슬롯 — 해시가 맞는 펌웨어로 부팅 (직접 돌린 출력)",
+     "body": "펌웨어 칩에 두 벌(A·B)을 두고, 하나가 깨졌으면 다른 쪽으로 부팅하는 흔한 방식을 작게 흉내 낸 것입니다. 실제 BMC 는 서명 검증을 하드웨어 신뢰 뿌리에서 시작합니다.[17]",
+     "lang": "python",
+     "code": "import hashlib\ngood = b\"bmc-fw v2.1\"\nslots = {\"A\": b\"bmc-fw v2.1\\x00corrupt\", \"B\": good}\nexpected = hashlib.sha256(good).hexdigest()\nfor name in (\"A\", \"B\"):\n    ok = hashlib.sha256(slots[name]).hexdigest() == expected\n    print(f\"슬롯 {name}: {'일치 → 부팅' if ok else '불일치 → 건너뜀'}\")\n    if ok:\n        break\n# 슬롯 A: 불일치 → 건너뜀\n# 슬롯 B: 일치 → 부팅"
+    }
+   ],
+   "how_far": "CI 서버를 직접 짓기보다, **자기 코드의 시험을 CI 에 붙이고 실패 원인을 읽는 것**이 최소선입니다 {추론}.",
+   "refs": [
+    17,
+    18,
+    22
+   ],
+   "study": [
+    "sre-book",
+    "nist-800-193"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or science discipline; OR 2+ years of professional experience in software development in lieu of a degree (internship experience is applicable).",
+   "short": "컴퓨터·공학·수학·과학 학사, 아니면 학위 대신 개발 경력 2년(인턴 포함)이면 된다.",
+   "why": "스페이스X 소프트웨어 공고에 공통으로 붙는 학력 줄입니다 — 학위가 없어도 경력 2년으로 바꿀 수 있게 열어 둡니다.[1][18]",
+   "how_far": "이 공고는 인턴 경험도 경력으로 친다고 적었습니다.[1] 전공보다 아래 줄들(C/C++, 리눅스, 분산 시스템)이 실제 관문입니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in C, C++, or assembly.",
+   "short": "BMC·스위치·펌웨어는 C/C++ 로 짜고, 부팅 첫 부분이나 디버깅에서는 어셈블리를 읽어야 해서.",
+   "why": "이 자리의 코드는 펌웨어 칩부터 클러스터 네트워크까지 걸칩니다.[1] 공개 BMC 판 OpenBMC 의 웹·Redfish 서버(bmcweb)도 C++ 로 쓰였습니다.[11]",
+   "level": {
+    "basic": "포인터·메모리 할당·구조체·비트 연산, 컴파일·링크 과정",
+    "work": "C++ RAII(자원은 객체 수명에 묶기)·스마트 포인터·이동 의미론, 동시성(스레드·원자 연산), 경계·오류 처리",
+    "team": "동적 할당 없이 도는 코드, 하드웨어 레지스터·인터럽트, 크로스 컴파일, 덤프·어셈블리 읽고 원인 찾기 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**C** — 레지스터 읽기·쓰기, I2C·SPI 같은 칩 간 통신으로 센서 값을 읽는 드라이버 {추론}.",
+     "**C++** — 데몬·서비스. OpenBMC 처럼 프로그램끼리 D-Bus 로 메시지를 주고받는 구조.[11]",
+     "**어셈블리** — 직접 많이 쓰기보다, 멈춘 지점의 기계어를 읽어 원인을 찾을 때 {추론}."
+    ]
+   },
+   "how_far": "공고는 '개발 경험'만 요구합니다.[1] 학교·개인 프로젝트로 C/C++ 데몬이나 마이크로컨트롤러 펌웨어를 만들어 본 정도가 최소선, 실무 C/C++ 는 우대 줄에서 따로 봅니다.[1]",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "mastering-embedded-linux"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with application development and distributed systems architecture in a Linux environment.",
+   "short": "리눅스 위에서 여러 기계가 서로 메시지를 주고받으며 같이 일하는 프로그램을 만들어 봤어야 한다.",
+   "why": "수십만 GPU 를 '하나의 연산 덩어리(compute fabric)'로 묶어 관리하려면 트레이·랙·클러스터 단계마다 상태를 모으고 명령을 내려보내는 분산 프로그램이 필요합니다.[1] 같은 회사 스타링크 공고도 분산 시스템 지식으로 '사람 없이 돌아가야 하는' 시스템을 만든다고 적었습니다.[19]",
+   "actually": {
+    "items": [
+     "**상태 모으기** — 트레이 → 랙 → 클러스터로 센서·오류를 올려 보낸다(공고의 '클러스터 집계 네트워킹').[1]",
+     "**누가 죽었나 가리기** — 응답이 없을 때 노드가 죽은 건지 길이 끊긴 건지 구분. 패킷 유실만으로 멀쩡한 노드를 격리하지 않게 다른 경로(BMC)로 한 번 더 확인 {추론}.",
+     "**정해진 동작** — 같은 명령이 두 번 와도 결과가 같게(멱등), 재시도·타임아웃을 정해 둔다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "하트비트만 보면 생기는 착각 (직접 돌린 출력)",
+     "body": "트레이 둘이 1초마다 UDP 로 순번을 보내고, 3초 동안 소식이 없으면 '응답 없음'으로 봅니다. tray-02 는 5초부터 정말 멈췄지만, 멀쩡한 tray-01 도 패킷 유실(20%)이 겹치자 '응답 없음'이 떴습니다 — 순번으로 유실 4개를 셌어도 시간 기준만으로는 둘을 못 가립니다. 실제로는 다른 경로로 한 번 더 묻고 격리합니다 {추론}.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nTIMEOUT = 3\nlast_seen, last_seq, lost = {}, {}, {}\nfor t in range(10):\n    for node in (\"tray-01\", \"tray-02\"):\n        if node == \"tray-02\" and t >= 5:   # tray-02 멈춤\n            continue\n        if random.random() < 0.2:          # UDP 유실\n            continue\n        if node in last_seq and t != last_seq[node] + 1:\n            lost[node] = lost.get(node, 0) + t - last_seq[node] - 1\n        last_seq[node], last_seen[node] = t, t\n    for node in (\"tray-01\", \"tray-02\"):\n        if t - last_seen.get(node, 0) >= TIMEOUT:\n            print(f\"t={t}s {node} 응답 없음 → 격리 후보\")\nprint(\"잃은 패킷:\", lost)\n# t=5s tray-01 응답 없음 → 격리 후보\n# t=6s tray-01 응답 없음 → 격리 후보\n# t=7s tray-02 응답 없음 → 격리 후보\n# t=8s tray-02 응답 없음 → 격리 후보\n# t=9s tray-02 응답 없음 → 격리 후보\n# 잃은 패킷: {'tray-01': 4}"
+    }
+   ],
+   "how_far": "리눅스에서 프로세스·소켓·로그를 다룰 줄 알고, 두 대 이상이 통신하는 프로그램을 만들어 고장 경우를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "ddia",
+    "tlpi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "임무 마감이 급할 때 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "스타민드는 첫 시제품 위성을 2027년 초로 잡았고, 배스트롭에 대형 위성 공장(기가샛)을 짓는 중입니다.[4][6] 같은 회사 공고에 공통으로 붙는 조건입니다.[2][18]",
+   "how_far": "조건 줄입니다. 바쁜 시기와 평소의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    6,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to travel to up to 30% to support on-site testing at data center facilities",
+   "short": "데이터센터 현장 시험을 위해 일하는 시간의 최대 30% 출장을 갈 수 있어야 한다.",
+   "why": "이 자리의 시험은 실험실 시험대에서 끝나지 않고 깔린 데이터센터 장비에서도 돌립니다(공고의 in-field testing).[1] 스페이스X 는 xAI 를 합병했고, xAI 는 멤피스에서 데이터센터 두 곳을 운영해 왔습니다.[5] 어느 시설로 가는지는 공고에 없습니다 {추론}.",
+   "how_far": "조건 줄입니다. 출장지·기간을 면접 때 확인합니다 {추론}.",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "우주 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[21]",
+   "actually": {
+    "items": [
+     "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+     "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+    ]
+   },
+   "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 회사 공고에 붙는 표준 고용 평등 문구입니다 {추론}.",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다. 준비할 것은 없습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 안내 주소로 연락하라는 안내.",
+   "why": "미국 정부 사업을 하는 회사가 공개하는 고용 안내입니다 {추론}.",
+   "how_far": "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다. 준비할 것은 없습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong first-principles problem-solving skills and a focus on designing bug-free, maintainable software;",
+   "short": "'남들이 이렇게 하니까'가 아니라 물리·숫자에서 출발해 풀고, 버그 없고 고치기 쉬운 코드를 짜는 사람.",
+   "why": "'제1원리(first principles)'는 이 팀 소개의 첫 문장입니다 — 클러스터를 처음부터 물리 한계까지 설계한다고 적었습니다.[1] 관리 코드의 버그 하나가 수십만 GPU 를 멈출 수 있어 '버그 없는'이 같이 붙었습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**숫자로 시작하기** — 위 예처럼 '고장이 몇 분마다 나나'를 먼저 계산하고 설계를 정한다.[7]",
+     "**고치기 쉬운 코드** — 작은 함수, 분명한 오류 처리, 시험이 붙은 코드 {추론}."
+    ]
+   },
+   "how_far": "면접에서 문제를 받으면 가정과 숫자부터 적고 푸는 모습이면 이 줄에 답이 됩니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong professional experience writing C, C++ or assembly in a production environment.",
+   "short": "실제 제품에 들어간 C·C++·어셈블리 코드를 업무로 써 본 경력이 있으면 우대.",
+   "why": "자격 줄의 '개발 경험'보다 한 단계 위 — 출시된 코드의 유지보수·장애 대응까지 해 봤느냐입니다.[1]",
+   "how_far": "우대 줄입니다. 업무 경력이 없으면 오픈소스(OpenBMC 등)에 패치를 올려 리뷰를 통과한 기록이 가까운 대체물입니다 {추론}[11].",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "openbmc-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed, debugged and deployed software that has been used in real world hardware applications/projects, especially those for high performance computing infrastructure.",
+   "short": "실제 하드웨어에서 돌아간 소프트웨어를 개발·디버깅·배포해 본 경험, 특히 HPC(대규모 연산) 장비면 더 좋다.",
+   "why": "이 자리의 코드는 실제 GPU 트레이·스위치·랙에서 돕니다.[1] 대규모 클러스터는 고장이 일상이라 — 메타의 54일 기록에서 예정 밖 중단의 58.7%가 GPU 문제였습니다 — 장비 위에서 디버깅해 본 경험이 중요합니다.[7]",
+   "actually": {
+    "items": [
+     "**GPU 노드 가리기** — 엔비디아는 먼저 DCGM(데이터센터 GPU 관리 도구) 진단으로 하드웨어 문제인지 확인하고, 아니면 Xid 오류 문서로 소프트웨어를 보라고 안내한다.[13][14]",
+     "**메모리 오류** — Xid 48·63·64·92·94·95 는 GPU 메모리 관련 오류로 분류된다.[12]",
+     "**HPC 경험이 없으면** — 라즈베리 파이 같은 보드에서 센서를 읽고 원격으로 펌웨어를 올려 본 경험도 '실제 하드웨어'입니다 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다. 하드웨어 위 버그를 어떻게 찾았는지(로그·계측·재현) 한 가지 이야기를 준비하면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "nvidia-xid",
+    "llama3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals.",
+   "short": "문제를 새롭게 풀고, 분석력이 뛰어나고, 공학 기초가 탄탄한 사람.",
+   "why": "열·전기·광학 엔지니어와 같이 일하니 소프트웨어 밖의 기초(전력·열)도 읽어야 합니다.[1] 스타민드 위성 하나가 평균 120kW·최대 150kW 를 연산에 쓴다고 알려져 전력·열 숫자가 늘 따라옵니다.[4]",
+   "how_far": "태도 줄입니다. 면접에서 자료를 보고 원인을 좁혀 가는 과정을 말로 보이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills both written and verbal.",
+   "short": "글과 말로 분명하게 전하는 능력이 뛰어나면 우대.",
+   "why": "여러 분야가 섞인 팀이라 설계 문서·리뷰·장애 보고가 다른 분야 사람에게 읽혀야 합니다.[1]",
+   "how_far": "태도 줄입니다. 설계 문서나 장애 보고를 한 장으로 써 본 예를 준비합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements.",
+   "short": "요구가 자주 바뀌는 환경에서도 일을 해낼 수 있는 사람.",
+   "why": "스타민드는 2026년에 발표된 새 사업이고, 위성 공장 건설·엔비디아와의 협력이 같은 해에 이어졌습니다.[4][6] 계획이 바뀌는 속도가 빠를 수밖에 없습니다 {추론}.",
+   "how_far": "태도 줄입니다. 요구가 바뀌었을 때 무엇을 버리고 무엇을 지켰는지 예를 준비합니다 {추론}.",
+   "refs": [
+    4,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with networking protocols (UDP, TCP/IP, etc.) and distributed systems.",
+   "short": "UDP·TCP/IP 같은 네트워크 규약과 분산 시스템을 다뤄 본 경험이 있으면 우대.",
+   "why": "이 자리의 소프트웨어는 펌웨어 칩부터 '클러스터 집계 네트워킹'까지 걸칩니다.[1] BMC 관리 표준 Redfish 도 HTTP 위의 규약입니다.[10]",
+   "actually": {
+    "items": [
+     "**UDP** — 순서·도착을 보장하지 않지만 가볍다. 센서 값·하트비트처럼 잃어도 다음 값이 오는 데이터에 {추론}.",
+     "**TCP** — 순서·재전송을 보장. 펌웨어 전송·명령처럼 빠지면 안 되는 데이터에 {추론}.",
+     "**관리망과 데이터망** — BMC 는 GPU 데이터가 흐르는 길과 따로 된 관리 네트워크로 붙는 것이 보통이다 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다. 소켓으로 UDP·TCP 프로그램을 짜 보고 유실·지연을 일부러 넣어 동작을 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "tcpip-socket",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in security issues associated with distributed systems and internet services.",
+   "short": "분산 시스템·인터넷 서비스의 보안 문제를 다뤄 본 경험이 있으면 우대.",
+   "why": "BMC 는 서버 전원과 펌웨어를 바꿀 수 있어 뚫리면 장비를 못 쓰게 만들 수 있습니다 — NIST 는 그래서 펌웨어를 '보호·탐지·복구' 세 겹으로 지키라고 합니다.[17] 같은 배스트롭 사업장의 스타링크 임베디드 보안 공고도 우주·지상 시스템 전체의 보안을 다룹니다.[23]",
+   "actually": {
+    "items": [
+     "**펌웨어 서명 검증** — 서명이 맞는 판만 올리고, 깨지면 복구.[17]",
+     "**관리 접속 인증** — Redfish 는 HTTPS 위에서 세션·권한으로 접근을 나눈다.[10]",
+     "**비밀 다루기** — 키·비밀번호를 코드에 넣지 않는다 {추론}."
+    ]
+   },
+   "how_far": "우대 줄입니다. TLS·인증·서명 검증의 원리를 설명하고 하나를 직접 구현해 본 정도면 됩니다 {추론}.",
+   "refs": [
+    10,
+    17,
+    23
+   ],
+   "study": [
+    "nist-800-193",
+    "redfish-spec"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "펌웨어·리눅스·네트워크를 한꺼번에 만지고 싶은 사람",
+   "고장을 숫자로 계산하고 자동으로 막는 게 즐거운 사람",
+   "하드웨어 엔지니어와 같은 책상에서 일하는 게 좋은 사람[1]",
+   "인턴 경력도 경력으로 쳐 주는 자리를 찾는 사람[1]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][21]",
+   "연장·주말 근무와 출장 30% 조건이 있다[1]",
+   "텍사스 공고라 연봉이 적혀 있지 않다[1]",
+   "새 사업이라 계획과 요구가 자주 바뀐다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "GPU 20만 개 클러스터에서 고장은 얼마나 자주 날까요? 그걸 보고 무엇을 설계하겠어요?",
+   "a": "공개된 메타 수치로 계산해 보는 제1원리 질문.[7]"
+  },
+  {
+   "q": "노드가 3초 동안 응답이 없습니다. 죽은 건가요, 길이 끊긴 건가요? 어떻게 가리나요?",
+   "a": "분산 시스템 자격 줄과 '고장을 우아하게 다룬다'는 공고 문장.[1]"
+  },
+  {
+   "q": "BMC 펌웨어를 수만 대에 올리다 일부가 깨지면 어떻게 되돌리나요?",
+   "a": "CI·배포 업무 줄과 펌웨어 복구 원칙.[17][22]"
+  },
+  {
+   "q": "'실시간 소프트웨어'에서 평균 지연과 최악 지연 중 무엇을 보나요? 리눅스에서 어떻게 재나요?",
+   "a": "업무 첫 줄의 real-time.[15]"
+  },
+  {
+   "q": "Xid 79(GPU 가 버스에서 떨어짐)가 떴을 때 자동화는 무엇을 해야 하나요?",
+   "a": "하드웨어 디버깅 우대 줄 — 엔비디아는 노드를 빼고 보고하라고 안내한다.[12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Embedded Software Engineer, Data Center Engineering (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8871006002?gh_jid=8871006002",
+   "kind": "posting",
+   "date": "2026-12 조회",
+   "note": "그린하우스 원문(영문) — 팀 소개(학습·추론 클러스터, 수십만 GPU, 열·방사선·전력 시험 자동화), 업무 5·자격 3·우대 8·추가 조건 2·ITAR, 근무지 Bastrop, TX. 연봉·복지 칸 없음. 이 세션은 그린하우스 API 를 못 불러 우리 수집 원문 기준"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Electrical Test Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002",
+   "kind": "posting",
+   "date": "2026-10-08",
+   "note": "같은 배스트롭 스타민드 조직 — 같은 연장 근무 조건"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Automation and Controls Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8727884002?gh_jid=8727884002",
+   "kind": "posting",
+   "note": "스타민드 팀이 비행 컴퓨터·전원부터 맞춤 연산 전자 장비·메모리·네트워크까지 거의 모두 직접 개발"
+  },
+  {
+   "n": 4,
+   "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space",
+   "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html",
+   "kind": "news",
+   "date": "2026-07-11",
+   "note": "스페이스X 스타민드 페이지 인용 — AI1 평균 120kW·최대 150kW 연산, 첫 시제품 2027년 초"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · Elon Musk's SpaceX officially acquires xAI, with plan to build data centers in space",
+   "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/",
+   "kind": "news",
+   "date": "2026-02-02",
+   "note": "합병, 우주 데이터센터 계획. 같은 시기 보도들은 xAI 가 멤피스에서 데이터센터 두 곳을 운영한다고 전함(검색 결과로 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Tom's Hardware · SpaceX unveils 11 million square foot Gigasat factory",
+   "url": "https://www.tomshardware.com/tech-industry/big-tech/spacex-unveils-11-million-square-foot-gigasat-factory-a-new-manufacturing-facility-for-space-based-data-centers-aims-for-1-gw-year-of-space-ai-compute-by-late-2027-from-its-satellites",
+   "kind": "news",
+   "date": "2026-06",
+   "note": "배스트롭 기가샛 공장, 2027년 말까지 연 1GW 우주 AI 연산 목표(검색 결과로 확인)"
+  },
+  {
+   "n": 7,
+   "title": "The Llama 3 Herd of Models (arXiv 2407.21783)",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "메타 — GPU 16,384개 54일 사전 학습 중 중단 466번(예정 47·예정 밖 419), 예정 밖의 58.7%가 GPU 문제, 사람이 손댄 것은 3번"
+  },
+  {
+   "n": 8,
+   "title": "NVIDIA · GB200 NVL72",
+   "url": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+   "kind": "reference",
+   "note": "GPU 72개를 한 NVLink 영역으로 묶은 랙 — 다른 회사 제품, 스페이스X 지상 클러스터 구성은 공개되지 않음"
+  },
+  {
+   "n": 9,
+   "title": "NVIDIA DGX GB200 User Guide · Hardware",
+   "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html",
+   "kind": "reference",
+   "note": "연산 트레이·NVLink 스위치 트레이 구성"
+  },
+  {
+   "n": 10,
+   "title": "DMTF DSP0266 · Redfish Specification 1.23.0",
+   "url": "https://www.dmtf.org/sites/default/files/standards/documents/DSP0266_1.23.0.pdf",
+   "kind": "reference",
+   "date": "2025-09-05",
+   "note": "서버 관리용 HTTP·JSON 표준"
+  },
+  {
+   "n": 11,
+   "title": "OpenBMC docs · Interface overview",
+   "url": "https://gerrit.openbmc.org/plugins/gitiles/openbmc/docs/+/735d3187fead258ddc18d926a5f82c87871e513d/architecture/interface-overview.md",
+   "kind": "reference",
+   "note": "프로그램 간 통신은 D-Bus, bmcweb 이 웹·Redfish 제공 — 스페이스X 가 OpenBMC 를 쓴다는 뜻 아님"
+  },
+  {
+   "n": 12,
+   "title": "NVIDIA · Working with Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/latest/working-with-xid-errors.html",
+   "kind": "reference",
+   "note": "Xid = 드라이버의 GPU 오류 번호, 메모리 관련 48·63·64·92·94·95"
+  },
+  {
+   "n": 13,
+   "title": "NVIDIA GPU Debug Guidelines · GPU Node Triage",
+   "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/latest/gpu-node-triage.html",
+   "kind": "reference",
+   "note": "DCGM 진단으로 하드웨어 여부 확인 → Xid 문서, Xid 79 는 노드를 빼고 보고"
+  },
+  {
+   "n": 14,
+   "title": "NVIDIA DCGM · Automating Responses to DCGM Diagnostic Failures",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/diag-errors.html",
+   "kind": "reference",
+   "note": "ECC·PCIe·대역폭 등 GPU 건강 진단"
+  },
+  {
+   "n": 15,
+   "title": "Linux kernel docs · Real-time preemption",
+   "url": "https://docs.kernel.org/core-api/real-time/index.html",
+   "kind": "reference",
+   "note": "PREEMPT_RT — 6.12 부터 본체에 합쳐짐(Arch Wiki 로 교차 확인)"
+  },
+  {
+   "n": 16,
+   "title": "NI · What Is Hardware-in-the-Loop (HIL)?",
+   "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html",
+   "kind": "reference",
+   "note": "실제 제어기를 시뮬레이션·실제 입출력에 연결해 시험, 고장 주입"
+  },
+  {
+   "n": 17,
+   "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "kind": "reference",
+   "date": "2018-05",
+   "note": "펌웨어 보호·탐지·복구"
+  },
+  {
+   "n": 18,
+   "title": "SpaceX Careers · Application Software Engineer, Flight Software",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8899128002?gh_jid=8899128002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "호손 — 같은 학력 줄, 리뷰·CI 우대, 연봉 L1 $125k~160k·L2 $145k~195k, 보상·복지 문단"
+  },
+  {
+   "n": 19,
+   "title": "SpaceX Careers · Backend Software Engineer, GNC (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8753321002?gh_jid=8753321002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "레드먼드 — 분산 시스템으로 사람 없이 도는 임무 시스템, 연봉 L1 $125k~165k·L2 $145k~200k"
+  },
+  {
+   "n": 20,
+   "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)",
+   "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619",
+   "kind": "reference",
+   "date": "2026-08-12",
+   "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(같은 회사 다른 풀이에서 재사용)"
+  },
+  {
+   "n": 21,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "자동화·밀폐 빌드·정책 — 스페이스X 방식이라는 뜻 아님"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX Careers · Embedded Security Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8719863002?gh_jid=8719863002",
+   "kind": "posting",
+   "note": "같은 배스트롭 — 우주·지상 시스템 소프트웨어 보안"
+  }
+ ],
+ "resources": [
+  {
+   "id": "openbmc-docs",
+   "title": "OpenBMC docs (architecture)",
+   "by": "OpenBMC 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/openbmc/docs",
+   "why": "업무① 의 BMC 소프트웨어가 보통 어떻게 생겼나 — D-Bus 로 말하는 데몬들, Redfish 서버, 센서·전원 관리. 공개 판으로 구조를 익히고 패치를 올려 볼 수 있다."
+  },
+  {
+   "id": "redfish-spec",
+   "title": "Redfish Specification (DSP0266)",
+   "by": "DMTF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "why": "서버 관리 API 표준. 업무①·보안 우대 줄 — 자원 모델·세션 인증·이벤트를 원문으로."
+  },
+  {
+   "id": "nvl72",
+   "title": "NVIDIA GB200 NVL72",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nvidia.com/en-us/data-center/gb200-nvl72/",
+   "why": "'연산 트레이·스위치 트레이·랙'이 무엇인지 그림으로 잡기. 공고의 하드웨어 낱말을 읽는 바탕."
+  },
+  {
+   "id": "kernel-rt",
+   "title": "Linux kernel docs — Real-time preemption",
+   "by": "kernel.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.kernel.org/core-api/real-time/index.html",
+   "why": "업무①의 '실시간' — PREEMPT_RT 가 무엇을 바꾸고 최악 지연을 무엇이 늘리는지."
+  },
+  {
+   "id": "mastering-embedded-linux",
+   "title": "Mastering Embedded Linux Programming (3판)",
+   "by": "Frank Vasquez · Chris Simmonds · Packt · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.packtpub.com/product/mastering-embedded-linux-programming-third-edition/9781789530384",
+   "why": "크로스 컴파일·부트로더·Yocto·장치 드라이버·실시간 — BMC 같은 임베디드 리눅스 보드를 만드는 과정 전체(OpenBMC 도 Yocto 로 짓는다). 4판이 나와 있으니 최신 판을 고른다."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "C++11·14 의 스마트 포인터·이동·람다·동시성 — 자격·우대의 C++ 를 '실무' 수준으로 끌어올리는 책."
+  },
+  {
+   "id": "tlpi",
+   "title": "The Linux Programming Interface",
+   "by": "Michael Kerrisk · No Starch Press · 2010",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://man7.org/tlpi/",
+   "why": "리눅스 위 프로세스·시그널·소켓·타이머 — 자격 줄의 '리눅스 환경의 애플리케이션 개발'을 시스템 호출 수준에서."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "8장 '분산 시스템의 골칫거리'가 하트비트·타임아웃·부분 장애를 다룬다 — 분산 시스템 자격 줄과 위 하트비트 예의 바탕."
+  },
+  {
+   "id": "tcpip-socket",
+   "title": "윤성우의 열혈 TCP/IP 소켓 프로그래밍",
+   "by": "윤성우",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%97%B4%ED%98%88%20TCP%2FIP%20%EC%86%8C%EC%BC%93%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+   "why": "C 로 TCP·UDP 소켓을 직접 짜 보는 책. 네트워크 우대 줄의 출발점."
+  },
+  {
+   "id": "nvidia-xid",
+   "title": "NVIDIA GPU Debug Guidelines · Xid Errors",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.nvidia.com/deploy/gpu-debug-guidelines/latest/gpu-node-triage.html",
+   "why": "GPU 노드가 고장 났을 때 무엇부터 보는지 — 업무④의 분석 도구와 하드웨어 디버깅 우대 줄."
+  },
+  {
+   "id": "llama3",
+   "title": "The Llama 3 Herd of Models",
+   "by": "Meta · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "why": "3장 인프라 부분에 대규모 GPU 클러스터의 실제 고장 통계와 자동 복구 이야기가 있다. 이 자리가 왜 필요한지를 숫자로."
+  },
+  {
+   "id": "ni-hil",
+   "title": "What Is Hardware-in-the-Loop (HIL)?",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html",
+   "why": "업무④의 HIL 회귀 시험대가 무엇인지, 고장 주입이 왜 필요한지."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "릴리스 엔지니어링·장애 보고(포스트모템)·자동화 장 — 업무⑤의 CI·배포와 리뷰·소통 줄."
+  },
+  {
+   "id": "nist-800-193",
+   "title": "NIST SP 800-193 Platform Firmware Resiliency Guidelines",
+   "by": "NIST · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "why": "펌웨어를 보호·탐지·복구로 지키는 원칙. 보안 우대 줄과 펌웨어 배포 설계의 기준."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스 위 C/C++ 기초 다지기",
+   "time": "3~4주",
+   "goal": "리눅스에서 C++ 데몬을 만들고 로그·시그널·타이머를 다룬다.",
+   "task": "가짜 센서(난수 온도) 값을 1초마다 읽어 문턱을 넘으면 경고 로그를 남기는 C++ 데몬을 만들고, SIGTERM 을 받으면 깔끔하게 끝나게 한다.",
+   "resources": [
+    "effective-modern-cpp",
+    "tlpi"
+   ]
+  },
+  {
+   "title": "네트워크와 분산 시스템",
+   "time": "3~4주",
+   "goal": "UDP·TCP 로 여러 노드가 상태를 주고받고, 유실·지연·죽음을 가린다.",
+   "task": "노드 3개가 UDP 하트비트를, 관리자가 TCP 명령을 보내는 작은 시스템을 만들고, 일부러 패킷 유실 20%를 넣어 위 예처럼 '오판'이 나는지 본 뒤 두 번째 경로 확인으로 고친다.",
+   "resources": [
+    "tcpip-socket",
+    "ddia"
+   ]
+  },
+  {
+   "title": "BMC 와 서버 관리 표준",
+   "time": "2~3주",
+   "goal": "BMC 가 무엇을 하고 Redfish 로 어떻게 다루는지 설명한다.",
+   "task": "OpenBMC 를 QEMU 가상 보드로 띄워(공식 문서의 방법) Redfish 로 센서 값을 읽고 전원 명령을 보내 본다. 응답 JSON 을 파이썬으로 모아 표로 만든다.",
+   "resources": [
+    "openbmc-docs",
+    "redfish-spec",
+    "nvl72"
+   ]
+  },
+  {
+   "title": "시험대와 배포",
+   "time": "2~3주",
+   "goal": "코드 변경마다 자동 시험이 돌고, 깨진 펌웨어를 되돌리는 흐름을 만든다.",
+   "task": "1단계 데몬을 CI(GitHub Actions 등)로 빌드·시험하고, A/B 두 벌 중 해시가 맞는 쪽을 고르는 가짜 업데이트 스크립트를 붙인다. 고장 주입(센서 값 끊김) 시험을 하나 넣는다.",
+   "resources": [
+    "ni-hil",
+    "sre-book",
+    "nist-800-193"
+   ]
+  },
+  {
+   "title": "대규모 GPU 클러스터 감각 (선택)",
+   "time": "계속",
+   "goal": "GPU 고장 통계와 오류 번호를 읽고 자동 대응 규칙을 설계한다.",
+   "task": "Llama 3 논문의 고장 표를 옮겨 클러스터 크기별 하루 고장 수를 계산하고, Xid 번호 몇 개에 대해 '노드 빼기/재시작/보고' 규칙표를 만든다.",
+   "resources": [
+    "llama3",
+    "nvidia-xid",
+    "kernel-rt",
+    "mastering-embedded-linux"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 소프트웨어 공고(캘리포니아·워싱턴)는 **Level 1 연 12만 5천 달러부터** 적었다",
+  "rows": [
+   {
+    "label": "같은 회사 Application Software Engineer, Flight Software · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 호손 근무 기준 기본급. 학력 줄(학사 또는 경력 2년)이 이 공고와 같다 [18]"
+   },
+   {
+    "label": "같은 회사 Application Software Engineer, Flight Software · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [18]"
+   },
+   {
+    "label": "같은 회사 Backend Software Engineer, GNC (Starlink) · Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "워싱턴주 레드먼드 — 분산 시스템으로 임무 시스템을 만드는 자리 [19]"
+   },
+   {
+    "label": "같은 회사 Backend Software Engineer, GNC (Starlink) · Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [19]"
+   }
+  ],
+  "how": "텍사스 배스트롭 공고에는 급여 범위가 없다 [1]. 위 값은 근무지·직무가 다른 같은 회사 소프트웨어 자리의 기본급이라 이 자리와 같다고 볼 수 없다 {추론}. 스페이스X 공고는 등급과 기본급을 지식·기술·학력·경력으로 사람마다 정하고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [18]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정의 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 소프트웨어 공고의 보상·복지 문단을 옮겼다(2026-11) [18] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 — 스타링크 단말 공장과 기가샛 위성 공장이 있는 곳 [6] {추론}",
+  "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [20]. 데이터센터 팀의 실제 건물과 출장지는 면접 때 확인한다 {추론}."
+ },
+ "caveat": "스타민드 지상 데이터센터 팀이 직접 한 발표·글은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 조직·같은 회사의 다른 공고, 스타민드·합병·공장 보도뿐입니다. 스페이스X 가 지상 클러스터에 어떤 서버·BMC·스위치를 쓰는지는 공개되지 않아 엔비디아 NVL72·OpenBMC·DMTF Redfish·NIST·구글 SRE·메타 Llama 3 논문 같은 공개 문서로 '보통 이런 것'을 보였습니다 — 그 회사들이 스페이스X 의 공급자라는 뜻이 아닙니다. 예제 코드는 파이썬으로 직접 돌린 작은 흉내이고 숫자는 가상(Llama 3 비율만 공개값)입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 주 공고의 값을 참고로 실었습니다. 2026-12-10 기준."
+}

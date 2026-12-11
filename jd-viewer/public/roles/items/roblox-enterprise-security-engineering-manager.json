@@ -1,0 +1,527 @@
+{
+  "id": "roblox-enterprise-security-engineering-manager",
+  "company": "Roblox",
+  "role": "Engineering Manager — Enterprise Security",
+  "team": "Information Security · Enterprise Security 팀(직원 기기·사내 네트워크·공급망 — 엔터프라이즈 보안·IAM 시니어 매니저 아래)",
+  "jobs": [
+    "ats-greenhouse:roblox:8036430"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 **직원 쪽 보안**(회사 노트북·사내 네트워크·들여오는 소프트웨어와 SaaS·외주 인력)을 지키는 소프트웨어를 만드는 팀을 **뽑고 키우며 직접 설계에도 들어가는 매니저** 자리입니다.[1] 사내 AI 에이전트를 안전하게 쓰게 하는 규칙과, 거꾸로 AI 로 보안 일을 빠르게 하는 방향도 이 자리가 정합니다.[1]",
+    "env": "같은 팀에 수석·시니어 엔지니어 자리가 따로 열려 있고[2][3], 직원 로그인은 Okta 로 묶여 있습니다.[8] 회사는 사내 AI 코드 도구를 샌드박스에서 먼저 시험한 뒤 허가하고[5], 보안 팀이 AI 에이전트로 탐지 규칙을 쓰는 틀을 발표했습니다.[7] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "보안 제품을 고르는 관리자보다 **설계 문서와 PR 안에 들어가 있으면서 보안 엔지니어 팀을 키우는 '플레이어 코치'**."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead and grow the team: Hire, coach, and develop a team of security software engineers. Own performance, career growth, and the technical culture of the team.",
+      "short": "보안 소프트웨어 엔지니어를 뽑고 키우고, 평가·성장·팀의 기술 문화를 책임져서.",
+      "why": "공고는 이 자리를 '이 소프트웨어를 쓰고 돌리는 팀을 만들고 이끈다'로 소개했습니다 — 팀원이 보안 운영자가 아니라 **보안 소프트웨어 엔지니어**입니다.[1] 회사 보안 조직은 28명에서 100명 넘게 커졌다고 적었고, 같은 팀에는 시니어·수석 자리가 따로 열려 있습니다.[4][2][3]",
+      "actually": {
+        "intro": "엔지니어링 매니저가 맡는 사람 일의 보통 꼴입니다(회사 내부 절차는 공개되지 않았습니다).",
+        "items": [
+          "**채용** — 뽑을 자리의 요건을 쓰고, 면접 질문(예: SSO 연동 설계, 위협 모델링)을 만들고, 면접관을 맞춘다.[42]{추론}",
+          "**1:1·코칭** — 팀원마다 주기적으로 만나 막힌 일·성장 목표를 듣는다.[42]",
+          "**성과 관리** — 기대치를 미리 적고, 평가 시기에 근거(낸 설계·고친 위험)로 이야기한다.[42]{추론}",
+          "**경력 성장** — 시니어가 수석으로 가려면 무엇을 더 보여야 하나를 같이 정한다. 회사 보상 글은 기여 수준 1~36 의 연속 단계를 쓴다고 적었습니다.[45]",
+          "**기술 문화** — 설계 문서를 먼저 쓰고 검토받는 습관, 보안 검토 기준을 팀이 같이 쓰는 것.[41]{추론}"
+        ]
+      },
+      "how_far": "팀 규모는 공고에 없습니다. **사람을 뽑고 내보내는 결정, 평가 의견을 직접 쓰는 것**이 매니저의 몫이고, 보상 금액·등급 틀은 인사·상위 관리자와 같이 정합니다.[45]{추론} 요건에 '관리 2년 이상·채용과 팀 성장 기록'이 붙은 까닭입니다.[1]",
+      "refs": [1, 2, 3, 4, 41, 42, 45],
+      "study": ["managers-path-ko", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Own the Enterprise Security roadmap: Define and drive strategy across the team's domains, balancing near-term risk reduction with durable platform investment.",
+      "short": "팀이 맡은 영역의 계획을 정하되, 당장 위험 줄이기와 오래 갈 플랫폼 투자를 저울질해서.",
+      "why": "로블록스 보안 조직에서 엔터프라이즈 보안은 **직원 신원·엔드포인트(직원 PC·폰)·SaaS·외부 지원 인력의 보안**을 맡는다고 적었습니다.[4] 이 공고는 그중 엔드포인트·네트워크·공급망 보안 시스템을 이 팀의 영역으로 적었습니다.[1] CISO 는 성과를 막은 사고 수·안전하게 내보내는 속도·사내 플랫폼 채택률로 잰다고 했습니다.[5]",
+      "actually": {
+        "intro": "'당장 위험 줄이기'와 '오래 갈 플랫폼'은 이렇게 갈립니다.",
+        "items": [
+          "**당장 위험 줄이기** — 퇴사자 계정 남은 것 지우기, 다단계 인증 안 쓰는 SaaS 계정 찾아 막기, 위험한 브라우저 확장 차단.{추론}",
+          "**오래 갈 플랫폼** — 기기 상태를 모든 로그인에 붙이는 공통 신호, 사내 앱이 그냥 붙이면 되는 인증·로그 모듈. CISO 는 '안전한 선택이 기본값으로 이미 있게' 만든다고 했습니다.[5]",
+          "**순서 정하기** — 같은 인원으로 둘 중 무엇을 먼저 하나. 위험의 크기(사고가 났을 때 피해 × 가능성)와 플랫폼이 줄여 줄 반복 일을 같이 놓고 본다.{추론}",
+          "**같은 팀 수석과 나누기** — 수석 공고도 같은 네 갈래 로드맵을 '기술 방향'으로 맡는다고 적었습니다. 매니저는 사람·일정·우선순위 쪽 결정이 더 무겁습니다.[2]{추론}"
+        ]
+      },
+      "how_far": "로드맵은 혼자 쓰지 않습니다. **분기마다 '무엇을 하고 무엇을 안 하나'와 그 이유를 한 장으로 쓰고, 상위 관리자·수석과 합의한 뒤 지표로 진척을 보고하는 것**이 최소선입니다.[5]{추론}",
+      "refs": [1, 2, 4, 5],
+      "study": ["rbx-securing", "rbx-ecosystem"]
+    },
+    {
+      "section": "task",
+      "quote": "Security for AI, and AI for security: Set direction for how AI is deployed safely at Roblox: agent sandboxing, tool and MCP server access, scoped and short-lived credentials, and control over the data agents can reach.\nThen turn it around and use AI to accelerate the security work itself, from triage and investigation to code and configuration review.",
+      "short": "사내 AI 에이전트를 가두고 권한·자격 증명을 좁히는 방향을 정하고, 거꾸로 AI 로 보안 일을 빠르게 해서.",
+      "why": "회사는 AI 도입을 '시험 → 통제 → 믿고 감시'로 다루며, 사내 AI 코드 도구를 허가하기 전에 샌드박스를 먼저 만들었다고 했습니다.[5] 같은 회사 보안 엔지니어들은 GitHub 이슈에 숨긴 지시문 하나로 코딩 에이전트가 자격 증명을 공개 저장소에 올린 내부 시험과 여러 겹 샌드박스를, 그리고 **AI 에이전트가 탐지 규칙을 쓰고 위협을 찾는 틀**을 블랙햇에서 발표했습니다.[7]",
+      "actually": {
+        "intro": "앞 절반(AI 를 안전하게)과 뒤 절반(AI 로 보안을)을 나누면 이렇습니다.",
+        "items": [
+          "**에이전트 샌드박스** — 에이전트가 도는 곳의 파일·네트워크를 막는다. 회사 발표에서는 EDR(기기 보안 탐지)이 '평범한 프로세스의 평범한 네트워크 요청'이라 못 잡았다고 했습니다.[7]",
+          "**도구·MCP 서버 접근** — 승인한 MCP 서버만 붙이고, 서버는 자기 앞으로 발급된 토큰인지(audience) 확인한다.[9]",
+          "**범위 좁고 짧은 자격 증명** — '지라 읽기만, 15분'. 위임 토큰은 '누구 대신'과 '실제로 움직이는 쪽'을 따로 적는다.[10]",
+          "**에이전트가 닿는 데이터** — 내부 데이터 읽기·믿을 수 없는 글 읽기·밖으로 보내기를 한 에이전트에 다 주면 주입 한 번으로 데이터가 샌다('치명적 삼박자').[13] OWASP LLM 위험 목록 1번이 이 프롬프트 주입입니다.[11]",
+          "**AI 로 보안 일** — 회사 탐지 팀은 조사·빈틈 분석·규칙 작성·적대적 검토·실환경 검증 다섯 단계를 에이전트로 나눈 틀을 발표했습니다.[7] 이 팀이라면 경보 분류, 새 SaaS 연동 권한 검토, 설정 파일 검토에 붙일 수 있다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "범위·만료가 있는 에이전트 토큰과 호출 기록",
+          "body": "사용자 kim 대신 triage-bot 에 '지라 읽기·드라이브 읽기, 15분'만 준다. 외부 공유를 시도하면 범위 밖, 15분 뒤에는 만료로 막히고 셋 다 기록에 남는다.",
+          "lang": "python",
+          "code": "def issue(user, agent, scopes, ttl_s, now):\n    return {\"sub\": user, \"act\": agent, \"scope\": set(scopes), \"exp\": now + ttl_s}\n\ndef call(tok, tool, now, log):\n    ok = now < tok[\"exp\"] and tool in tok[\"scope\"]\n    why = \"ok\" if ok else (\"만료\" if now >= tok[\"exp\"] else \"범위 밖\")\n    log.append((now, tok[\"sub\"], tok[\"act\"], tool, why))\n    return ok\n\nlog, t0 = [], 1_000\ntok = issue(\"kim@corp\", \"triage-bot\", [\"jira:read\", \"drive:read\"], 900, t0)\ncall(tok, \"jira:read\", t0 + 60, log)\ncall(tok, \"drive:share_external\", t0 + 120, log)\ncall(tok, \"drive:read\", t0 + 901, log)\nfor row in log: print(row)\n\n# 출력\n# (1060, 'kim@corp', 'triage-bot', 'jira:read', 'ok')\n# (1120, 'kim@corp', 'triage-bot', 'drive:share_external', '범위 밖')\n# (1901, 'kim@corp', 'triage-bot', 'drive:read', '만료')"
+        }
+      ],
+      "how_far": "매니저는 **방향(무엇을 허락하고 무엇을 막나)과 순서를 정하고, 팀이 만든 통제를 설계 검토에서 본다**.[1]{추론} MCP 인가 규격·OWASP 에이전트 위험 목록처럼 표준이 아직 자주 바뀌는 영역이라, 도구보다 원칙(최소 권한·짧은 토큰·기록)을 먼저 정해 둡니다.[9][12]{추론}",
+      "refs": [5, 7, 9, 10, 11, 12, 13],
+      "study": ["rbx-blackhat", "mcp-auth", "owasp-agentic", "lethal-trifecta", "rfc8693"]
+    },
+    {
+      "section": "task",
+      "quote": "Secure the enterprise supply chain: Own supply chain risk across software, SaaS, and people:\npackages and applications installed on endpoints, SaaS platforms and integrations with standing access to corporate data, and contractors and BPO with access to critical Roblox data and operations.",
+      "short": "직원 기기에 깔리는 것, 회사 데이터에 늘 붙어 있는 SaaS 연동, 외주·BPO 인력까지 바깥에서 오는 위험을 맡아서.",
+      "why": "공고는 공급망을 코드 패키지에 그치지 않고 **소프트웨어·SaaS·사람** 셋으로 잡았습니다.[1] 회사 보안 페이지도 GRC(관리·위험·준수) 조직의 과제로 제3자·공급망 위험을 들었습니다.[6] 바깥 사례로, 2022년 Okta 는 외주 고객지원 회사 직원의 PC 한 대가 25분 동안 공격자 손에 있었고 그사이 고객 테넌트 두 곳에 접근됐다고 결론을 냈습니다.[30]",
+      "actually": {
+        "intro": "세 갈래가 실제로 다루는 것입니다.",
+        "items": [
+          "**기기에 깔리는 소프트웨어** — 직원이 설치하는 앱·패키지·브라우저 확장을 목록으로 보고 위험한 것은 막는다. 2024년 xz utils 에 몇 년에 걸쳐 들어온 뒷문(CVE-2024-3094)이 오픈소스 패키지 위험의 대표 사례입니다.[28]",
+          "**늘 붙어 있는 SaaS 연동** — 외부 앱이 구글 드라이브·깃허브·슬랙에 받은 OAuth 권한. 쓰지 않는데 권한만 남은 연동이 위험이다.[31]{추론}",
+          "**SaaS 자체** — 2024년 스노우플레이크 고객 사고는 다단계 인증이 꺼진 계정이 훔친 비밀번호로 열린 경우였습니다.[29]",
+          "**외주·BPO(업무 위탁) 인력** — 회사 핵심 데이터에 닿는 바깥 사람의 계정·기기·권한 범위를 정하고 끝나면 회수한다.[26][30]",
+          "**틀** — NIST SP 800-161 은 공급망 위험을 조직 단위로 찾고·평가하고·줄이는 절차를 적었고[26], SLSA 는 빌드 과정의 증명 단계를 정했습니다.[27]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "회사 데이터에 늘 붙어 있는 외부 연동 찾기",
+          "body": "외부 앱 연동 목록에서 넓은 권한을 가진 것만 골라, 90일 넘게 안 쓴 것은 회수 후보로, 쓰는 것은 범위 줄이기 검토로 보낸다(가상 데이터).",
+          "lang": "python",
+          "code": "apps = [\n    {\"app\": \"slack-bot-notes\", \"vendor\": \"외부\", \"scopes\": [\"channels:history\"], \"last_used_days\": 3},\n    {\"app\": \"drive-pdf-tool\", \"vendor\": \"외부\", \"scopes\": [\"drive\"], \"last_used_days\": 210},\n    {\"app\": \"gh-ci-helper\", \"vendor\": \"외부\", \"scopes\": [\"repo\", \"admin:org\"], \"last_used_days\": 1},\n    {\"app\": \"hr-sync\", \"vendor\": \"사내\", \"scopes\": [\"directory.read\"], \"last_used_days\": 0},\n]\nBROAD = {\"drive\", \"admin:org\", \"repo\"}\nfor a in apps:\n    broad = sorted(BROAD & set(a[\"scopes\"]))\n    if a[\"vendor\"] == \"외부\" and broad:\n        act = \"회수 후보(90일 미사용)\" if a[\"last_used_days\"] > 90 else \"범위 줄이기 검토\"\n        print(f\"{a['app']:16} {broad} -> {act}\")\n\n# 출력\n# drive-pdf-tool   ['drive'] -> 회수 후보(90일 미사용)\n# gh-ci-helper     ['admin:org', 'repo'] -> 범위 줄이기 검토"
+        }
+      ],
+      "how_far": "모든 업체를 이 팀이 심사하지는 않습니다 — 회사 GRC 조직이 업체 보안 심사를 자동화했다고 적었습니다.[4] 이 팀은 **기기·SaaS 연동·외주 계정에서 위험을 찾아내고 막는 소프트웨어**를 맡고, 계약·심사 절차는 GRC·구매와 나눕니다.[1][4]{추론}",
+      "refs": [1, 4, 6, 26, 27, 28, 29, 30, 31],
+      "study": ["nist-800-161", "slsa", "scuba"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive security across boundaries: Partner with Corporate Engineering, DevOps, IT, and product teams to build security controls into enterprise systems, developer workflows, and AI tooling,\nand report risk and progress clearly to senior leadership.",
+      "short": "사내 엔지니어링·DevOps·IT·제품 팀과 같이 보안 장치를 시스템에 넣고, 위험과 진척을 윗선에 분명히 보고해서.",
+      "why": "회사 보안 조직의 원칙은 '마찰이 아니라 기본값으로 안전하게'이고, 일상 일은 자동 가드레일·셀프서비스로 처리한다고 적었습니다.[4] CISO 는 '요구 사항만 던지고 구현은 다른 팀에 맡기는 보안 팀은 실패한다'며 플랫폼 자체를 기본값으로 안전하게 만든다고 했습니다.[5]",
+      "actually": {
+        "items": [
+          "**사내 시스템** — 사내 엔지니어링(Corporate Engineering)이 기기 표준을 만들 때 디스크 암호화·보안 에이전트를 처음부터 넣는다. 회사는 직원 로그인에 기기 건강 검사를 넣었습니다.[4]",
+          "**개발 흐름** — 회사는 자격 증명이 자동으로 바뀌게 해서 엔지니어가 갱신을 기억할 필요가 없게 했다고 적었습니다.[5]",
+          "**AI 도구** — 새 AI 도구는 시범 → 통제 → 감시 순서를 거쳐 허가된다.[5]",
+          "**보고** — 팀별 보안 점수표처럼 상태를 숫자로 보이고[5], 윗선에는 '남은 위험·줄인 위험·다음 분기에 할 것'을 짧게 쓴다.{추론}"
+        ]
+      },
+      "how_far": "남의 시스템에 **직접 넣는 사람은 그 팀**이고, 이 팀은 기본값(모듈·템플릿·정책)을 주고 막을 때는 대안을 같이 줍니다.[4]{추론} 보고는 기술 용어보다 '사고가 나면 무엇이 얼마나 새나'로 씁니다.{추론}",
+      "refs": [4, 5],
+      "study": ["rbx-securing", "rbx-ecosystem"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years combining software engineering and security, including 2+ years managing engineers with a track record of hiring and growing strong technical teams",
+      "short": "개발과 보안을 합쳐 8년 이상, 그중 엔지니어 관리 2년 이상과 채용·팀 성장 기록이 있어야 해서.",
+      "why": "같은 팀 시니어는 4년 이상, 수석은 보안 10년 이상을 적었고 이 매니저 자리는 8년 이상에 관리 2년입니다.[3][2][1] '소프트웨어 엔지니어링과 보안을 합쳐'라고 적은 것은 팀이 보안 도구를 **만드는** 팀이기 때문입니다.[1]",
+      "actually": {
+        "items": [
+          "보안 운영만 했다면 개발 경력을, 개발만 했다면 보안 경력을 따로 보여 줘야 한다.[1]{추론}",
+          "'채용과 팀 성장 기록' — 몇 명을 뽑았나, 그중 누가 승진했나, 팀이 무엇을 새로 할 수 있게 됐나.{추론}",
+          "관리 2년은 직함보다 실제로 평가·채용 결정을 해 본 기간으로 본다.[42]{추론}"
+        ]
+      },
+      "how_far": "이력서에는 **팀 규모·뽑은 인원·키운 사람의 결과·팀이 낸 보안 결과 숫자**를 적습니다.{추론}",
+      "refs": [1, 2, 3, 42],
+      "study": ["managers-path-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Current proficiency in at least one systems or backend language: Python, Go, or Rust",
+      "short": "파이썬·Go·러스트 중 하나는 지금도 실무 수준으로 써야 해서 — 코드 리뷰에 직접 들어가니까.",
+      "why": "공고는 매니저가 '설계 문서와 PR 안에 있다'고 적었습니다 — 코드를 읽고 의견을 낼 수 있어야 합니다.[1] '현재(current)' 숙련을 적은 것은 예전에 썼던 것으로는 부족하다는 뜻입니다.[1]{추론}",
+      "actually": {
+        "items": [
+          "**파이썬** — 보안 자동화·SaaS API 연동·데이터 맞대기 스크립트.{추론}",
+          "**Go** — 기기 에이전트·사내 프록시·CLI 같은 배포가 쉬운 단일 실행 파일.{추론}",
+          "**러스트** — 기기 위에서 도는, 메모리 안전이 중요한 에이전트.{추론}",
+          "공고는 셋 중 하나면 된다고 적었습니다 — 로블록스가 이 팀에서 어느 언어를 주로 쓰는지는 공개되지 않았습니다.[1]"
+        ]
+      },
+      "level": {
+        "basic": "팀원의 PR 을 읽고 로직·에러 처리를 지적한다.",
+        "work": "보안 관련 실수(비밀을 로그에 찍기, 토큰 검증 빠뜨리기)를 리뷰에서 잡는다.",
+        "team": "작은 시제품(새 SaaS 연동 점검기)을 직접 짜서 방향을 보인다.{추론}"
+      },
+      "how_far": "매니저가 주력 개발자일 필요는 없지만 **리뷰에서 '이 코드는 위험하다'를 근거로 말할 수 있는 수준**이 최소선입니다.[1]{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong background across two or more of endpoint security, network security, enterprise application security, and identity and access management",
+      "short": "기기·네트워크·사내 앱·신원과 권한(IAM) 넷 중 둘 이상은 깊이 해 봐야 해서.",
+      "why": "이 팀의 영역이 엔드포인트·네트워크·공급망이고[1], 같은 상위 관리자 아래 IAM 이 있습니다.[1] 네 갈래가 서로 붙어 있어서(기기 상태가 로그인 판단에 쓰인다) 둘 이상을 알아야 경계에서 판단할 수 있습니다.[4]{추론}",
+      "actually": {
+        "items": [
+          "**엔드포인트** — 디스크 암호화·OS 버전·EDR. CIS 벤치마크가 OS 별 설정 기준을 공개하고[38], osquery 는 기기 상태를 SQL 표로 묻는 오픈소스 에이전트입니다.[39]",
+          "**네트워크** — 사내망을 믿지 않고 요청마다 사람·기기를 본다(제로 트러스트).[24] 로블록스 보안 팀은 컨테이너가 많은 환경에서 바깥으로 나가는 트래픽이 어느 서비스에서 왔는지 가리는 방법을 발표했습니다.[7]",
+          "**사내 앱 보안** — 사내에서 만든 업무 앱과 SaaS 의 로그인·권한·API 연동.[20]",
+          "**IAM** — 누가 어떤 앱에 어떤 권한으로 들어오나, 입사·이동·퇴사 때 맞게 바뀌나. 로블록스는 Okta Workflows 로 이 흐름을 300개 넘게 자동화했다고 업체 사례에 적혔습니다.[8]"
+        ]
+      },
+      "how_far": "두 갈래에서는 **통제를 직접 설계·운영해 본 경험**, 나머지는 팀원의 설계를 검토할 수 있는 정도면 됩니다.{추론}",
+      "refs": [1, 4, 7, 8, 20, 24, 38, 39],
+      "study": ["zt-networks", "osquery-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Working understanding of human and machine identity and authentication protocols (OAuth 2.0, OIDC, SAML 2.0, SCIM 2.0), and experience threat modeling the systems built on them",
+      "short": "사람·기계의 신원 규격(OAuth·OIDC·SAML·SCIM)을 알고, 그 위에 지은 시스템을 위협 모델링해 봤어야 해서.",
+      "why": "직원 로그인이 Okta(SSO) 위에 있고[8], 이 공고가 맡는 AI 에이전트·SaaS 연동이 모두 OAuth 토큰으로 움직입니다.[1][9] 수석 공고도 같은 낱말들을 요건으로 적었습니다.[2]",
+      "actually": {
+        "intro": "규격마다 한 줄 풀이입니다.",
+        "items": [
+          "**OAuth 2.0** — '이 프로그램이 무엇을 해도 되나'를 토큰으로 주는 규격.[14] 보안 모범 사례는 RFC 9700 으로 따로 나왔습니다.[18]",
+          "**OIDC** — OAuth 위에 '이 사람이 누구인가'(ID 토큰)를 얹은 규격.[15]",
+          "**SAML 2.0** — 회사 IdP 가 앱에 '이 사람이 맞다'는 XML 어설션을 넘기는 오래된 규격.[16]",
+          "**SCIM 2.0** — 계정을 앱에 자동으로 만들고 지우는 표준 API.[17]",
+          "**기계 신원** — 서비스·스크립트·AI 에이전트의 신원. 서비스마다 짧게 사는 신원 문서를 주는 SPIFFE 같은 표준이 있다.[50]",
+          "**위협 모델링** — '무엇을 만드나 · 무엇이 잘못될 수 있나 · 어떻게 막나 · 잘했나' 네 질문과 데이터 흐름도.[40]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "OIDC ID 토큰에서 꼭 보는 칸",
+          "body": "서명 확인 뒤에도 발급자(iss)·대상(aud)·만료(exp)·nonce 를 봐야 다른 앱용 토큰이나 재사용된 토큰을 막는다(서명 검증은 라이브러리 몫이라 뺐다).",
+          "lang": "python",
+          "code": "def check_id_token(c, now, client_id=\"corp-portal\", issuer=\"https://idp.corp.example\", nonce=\"n-123\"):\n    errs = []\n    if c[\"iss\"] != issuer: errs.append(\"iss 다름\")\n    aud = c[\"aud\"] if isinstance(c[\"aud\"], list) else [c[\"aud\"]]\n    if client_id not in aud: errs.append(\"aud 에 우리 앱 없음\")\n    if now >= c[\"exp\"]: errs.append(\"만료\")\n    if c.get(\"nonce\") != nonce: errs.append(\"nonce 다름(재사용 의심)\")\n    return errs or [\"통과\"]\nnow = 1_700_000_000\ngood = {\"iss\": \"https://idp.corp.example\", \"aud\": \"corp-portal\", \"exp\": now + 300, \"nonce\": \"n-123\", \"sub\": \"kim\"}\nother_app = dict(good, aud=\"wiki-app\")\nreplayed = dict(good, exp=now - 10, nonce=\"n-999\")\nfor name, c in ((\"정상\", good), (\"다른 앱용 토큰\", other_app), (\"재사용된 토큰\", replayed)):\n    print(name, check_id_token(c, now))\n\n# 출력\n# 정상 ['통과']\n# 다른 앱용 토큰 ['aud 에 우리 앱 없음']\n# 재사용된 토큰 ['만료', 'nonce 다름(재사용 의심)']"
+        }
+      ],
+      "level": {
+        "basic": "SSO 로그인 한 번에 IdP·앱·브라우저가 무엇을 주고받는지 그림으로 설명한다.",
+        "work": "새 SaaS 에 SAML 또는 OIDC SSO 와 SCIM 을 붙이고, 퇴사 처리 뒤 계정이 실제로 꺼지는지 시험한다.",
+        "team": "사람·서비스·AI 에이전트 세 종류의 신원을 한 체계로 묶는 설계를 위협 모델과 함께 낸다.[1]{추론}"
+      },
+      "how_far": "'실무 이해(working understanding)'라 구현자일 필요는 없지만, 아래 'Protocol Fluent' 줄이 **RFC 수준에서 인증 문제를 디버깅**하길 바라므로 토큰·어설션을 열어 보고 무엇이 틀렸는지 말할 수 있어야 합니다.[1]{추론}",
+      "refs": [1, 2, 8, 9, 14, 15, 16, 17, 18, 40, 50],
+      "study": ["oauth-in-action", "oidc-core", "scim-rfc", "owasp-tm"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proficiency with security-relevant system design: session management, authorization, audit logging, rate limiting, secret storage",
+      "short": "세션·권한 판단·감사 로그·요청 수 제한·비밀 보관을 시스템 설계에 제대로 넣을 줄 알아야 해서.",
+      "why": "이 팀은 보안 '제품을 고르는' 팀이 아니라 보안 소프트웨어를 쓰고 돌리는 팀이라, 자기 시스템부터 이 다섯 가지가 맞아야 합니다.[1] 회사는 자격 증명이 자동으로 바뀌게 했다고 적었습니다 — 비밀 보관의 실제 예입니다.[5]",
+      "actually": {
+        "intro": "다섯 낱말이 설계 검토에서 묻는 것입니다.",
+        "items": [
+          "**세션 관리** — 로그인 뒤 세션 ID 를 새로 주고, 쉬는 시간·최대 시간에 끝내고, 로그아웃 때 서버에서 지운다.[19]",
+          "**권한 판단(authorization)** — 요청마다 서버에서 '이 사람이 이 대상에 이 일을 해도 되나'를 확인하고, 기본은 거부.[20]",
+          "**감사 로그** — 누가·언제·무엇을·결과를 남기되 비밀번호·토큰은 찍지 않는다.[21]",
+          "**요청 수 제한(rate limiting)** — 로그인 시도·API 호출이 몰리면 막는다. 제한이 없으면 무차별 대입·비용 폭증이 생긴다.[23]",
+          "**비밀 보관** — 키·토큰을 코드·설정 파일이 아니라 비밀 저장소에 두고, 자동으로 바꾸고, 누가 꺼냈는지 기록한다.[22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "토큰 버킷 — 초당 1회, 몰아서 3회까지",
+          "body": "처음 세 번은 통과, 바로 이어진 요청은 막힌다. 시간이 지나 토큰이 다시 차면 통과한다. 로그인 시도 제한의 가장 흔한 꼴이다.",
+          "lang": "python",
+          "code": "class Bucket:\n    def __init__(self, rate, cap):\n        self.rate, self.cap, self.tokens, self.t = rate, cap, cap, 0.0\n    def allow(self, t):\n        self.tokens = min(self.cap, self.tokens + (t - self.t) * self.rate)\n        self.t = t\n        if self.tokens >= 1:\n            self.tokens -= 1\n            return True\n        return False\nb = Bucket(rate=1, cap=3)\ntimes = [0, 0.1, 0.2, 0.3, 0.4, 1.5, 1.6, 4.0]\nprint(\" \".join(f\"{t}s:{'O' if b.allow(t) else 'X'}\" for t in times))\n\n# 출력\n# 0s:O 0.1s:O 0.2s:O 0.3s:X 0.4s:X 1.5s:O 1.6s:X 4.0s:O"
+        }
+      ],
+      "level": {
+        "basic": "다섯 낱말 각각이 빠지면 어떤 사고가 나는지 예를 든다.",
+        "work": "사내 API 하나를 설계하며 다섯 칸을 모두 채운 설계 문서를 쓴다.",
+        "team": "팀이 만드는 모든 서비스가 같은 인증·로그·비밀 저장 모듈을 쓰게 기본값을 만든다.[5]{추론}"
+      },
+      "how_far": "팀원의 설계 문서를 받았을 때 **이 다섯 칸이 비어 있으면 바로 짚을 수 있는 것**이 최소선입니다.[1]{추론}",
+      "refs": [1, 5, 19, 20, 21, 22, 23],
+      "study": ["owasp-cheatsheets"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understanding of Zero Trust architecture and least-privilege access patterns, including device trust and identity-aware network access",
+      "short": "사내망을 믿지 않고 사람·기기를 매번 확인하는 제로 트러스트와 최소 권한을 알아야 해서.",
+      "why": "회사 보안 페이지는 제로 트러스트와 최소 권한을 원칙으로 적었고[6], 직원 로그인에 기기 건강 검사를 넣었습니다.[4] 로블록스 인프라 쪽은 VPN 이 자동화하기 어렵다며 신원 기반 접근으로 옮긴 이야기를 발표했습니다.[49]",
+      "actually": {
+        "items": [
+          "**제로 트러스트** — 요청마다 정책 결정 지점이 사람·기기·상황을 보고 허락한다(NIST SP 800-207).[24] 구글 BeyondCorp 가 사내망 신뢰를 없앤 대표 사례입니다.[25]",
+          "**기기 신뢰** — 암호화·OS 버전·보안 에이전트가 맞는 회사 기기에서만 민감한 앱을 연다.[4][25]",
+          "**신원 기반 네트워크 접근** — VPN 으로 망 전체를 여는 대신 사람·앱 단위로 연다.[49]",
+          "**최소 권한** — 필요한 권한만, 필요한 동안만. 관리자 권한은 요청해서 잠깐 받는다.{추론}"
+        ]
+      },
+      "how_far": "제품 이름보다 **'이 요청을 허락할 때 무엇을 보나(사람·기기·상황)'를 설계로 설명할 수 있으면** 됩니다.[24]{추론}",
+      "refs": [4, 6, 24, 25, 49],
+      "study": ["zt-networks"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bonus, not required: policy-as-code or fine-grained authorization frameworks (OPA/Rego, Cedar, Zanzibar/ReBAC), FIDO2/WebAuthn and passkey deployments, endpoint security controls (EDR, device management, OS hardening),\nnetwork segmentation patterns, or experience securing enterprise SaaS and internally built business applications and their API integrations.",
+      "short": "가산점 — 정책을 코드로 쓰는 권한 틀, 패스키 도입, 기기 보안 통제, 망 분리, 사내 앱·SaaS 연동 보안.",
+      "why": "공고 스스로 '필수 아님'이라 적었습니다.[1] 다만 다섯 가지 모두 이 팀이 실제로 맡는 영역(에이전트 권한·직원 로그인·기기·네트워크·SaaS 연동)의 구현 방법입니다.[1]{추론}",
+      "actually": {
+        "intro": "가산점 다섯 묶음을 한 줄씩 풀면 이렇습니다.",
+        "items": [
+          "**정책을 코드로·세밀한 권한** — OPA(Rego 언어)는 권한 규칙을 코드로 써서 서비스 밖에서 판단하고[32], Cedar 는 AWS 가 만든 권한 정책 언어입니다.[33] 구글 잔지바르는 '누가 무엇과 어떤 관계인가'로 권한을 판단하는 시스템입니다(ReBAC).[34]",
+          "**FIDO2·WebAuthn·패스키** — 기기에 든 열쇠로 서명해 가짜 사이트에 속아도 쓸 수 없는 로그인.[35][36] NIST 는 이것을 피싱 저항 인증으로 분류합니다.[37]",
+          "**기기 보안 통제** — EDR(이상 행동 탐지), 기기 관리(MDM), OS 강화 설정(CIS 벤치마크).[38]",
+          "**망 분리** — 망을 잘게 나눠 한 곳이 뚫려도 옆으로 못 번지게.[24]",
+          "**사내 앱·SaaS API 연동** — 연동 토큰의 범위·수명·저장 위치.[18][22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "관계로 권한 판단하기(잔지바르식, 아주 작게)",
+          "body": "문서의 viewer 는 sec 그룹 멤버이고, owner 는 viewer 도 된다. 그룹에 넣은 에이전트도 viewer 가 되지만 owner 는 아니다.",
+          "lang": "python",
+          "code": "tuples = {\n    (\"doc:roadmap\", \"owner\", \"user:kim\"),\n    (\"doc:roadmap\", \"viewer\", \"group:sec#member\"),\n    (\"group:sec\", \"member\", \"user:lee\"),\n    (\"group:sec\", \"member\", \"agent:triage-bot\"),\n}\nIMPLIES = {\"viewer\": [\"owner\"]}\ndef check(obj, rel, subj, depth=0):\n    if depth > 5: return False\n    for (o, r, s) in tuples:\n        if o != obj or r not in [rel] + IMPLIES.get(rel, []):\n            continue\n        if s == subj: return True\n        if \"#\" in s:\n            g, grel = s.split(\"#\")\n            if check(g, grel, subj, depth + 1): return True\n    return False\nfor subj in (\"user:kim\", \"user:lee\", \"agent:triage-bot\", \"user:park\"):\n    print(subj, \"viewer?\", check(\"doc:roadmap\", \"viewer\", subj), \"owner?\", check(\"doc:roadmap\", \"owner\", subj))\n\n# 출력\n# user:kim viewer? True owner? True\n# user:lee viewer? True owner? False\n# agent:triage-bot viewer? True owner? False\n# user:park viewer? False owner? False"
+        }
+      ],
+      "how_far": "다섯 중 **하나라도 직접 도입·운영해 본 이야기**가 있으면 강점이 됩니다. 없다면 OPA·Cedar 놀이터나 WebAuthn 예제로 작은 것을 만들어 보는 것이 출발점입니다.[32][33]{추론}",
+      "refs": [1, 18, 22, 24, 32, 33, 34, 35, 36, 37, 38],
+      "study": ["opa-docs", "cedar", "zanzibar", "webauthn", "nist-800-63b"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A Player Coach: You lead from inside the work. You are in the design docs and the pull requests, and your engineers grow faster because of it — without you becoming the bottleneck.",
+      "short": "설계 문서와 PR 안에서 같이 일하며 팀원을 키우되, 내가 병목이 되지는 않는 매니저라서.",
+      "why": "공고 소개도 이 자리를 '설계·구현·전략에 손을 대는' 매니저로 적었습니다.[1] 보안 조직이 빠르게 커지는 중이라[4] 매니저가 기술 판단에서 빠지면 품질이, 모든 판단을 쥐면 속도가 떨어집니다.{추론}",
+      "actually": {
+        "items": [
+          "설계 문서에 의견을 달되 결정은 담당 엔지니어가 내리게 한다.[41]{추론}",
+          "리뷰 대기열에서 매니저 승인을 필수로 두지 않는다 — 병목을 만들지 않는 법.{추론}",
+          "직접 짜는 일은 팀의 주 경로가 아닌 시제품·도구 정도로.[42]{추론}"
+        ]
+      },
+      "how_far": "면접에서는 **'최근에 직접 리뷰한 PR·설계에서 무엇을 짚었나'와 '내가 빠졌을 때 팀이 어떻게 돌았나'**를 같이 묻기 쉽습니다.{추론}",
+      "refs": [1, 4, 41, 42],
+      "study": ["managers-path-ko", "staffeng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Engineer First: You approach problems with code and systems thinking, building reliable security platforms that engineering teams can depend on.",
+      "short": "문제를 코드와 시스템으로 풀고, 다른 팀이 믿고 기댈 수 있는 보안 플랫폼을 만드는 사람이라서.",
+      "why": "CISO 는 '수천 명의 엔지니어가 보안 통제를 손으로 넣는 것은 비효율'이라며 플랫폼을 기본값으로 안전하게 만든다고 했고, 사내 플랫폼 채택률을 성과로 잰다고 했습니다.[5]",
+      "actually": {
+        "items": [
+          "보안 정책을 문서가 아니라 자동 점검·차단 코드로 만든다.[5]",
+          "그 플랫폼이 멈추면 직원 로그인이 막히므로 가용성·장애 대응을 일반 서비스처럼 설계한다.{추론}",
+          "다른 팀이 쓰는 문서·API·셀프서비스를 갖춘다.[4]"
+        ]
+      },
+      "how_far": "'보안 도구를 운영했다'보다 **'다른 팀이 의존한 보안 서비스를 만들고 장애 없이 돌렸다'**는 이야기가 이 줄에 맞습니다.[5]{추론}",
+      "refs": [4, 5],
+      "study": ["rbx-ecosystem"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Protocol Fluent: You have hands-on experience implementing identity standards and can navigate RFC-level details to debug complex authentication and authorization issues.",
+      "short": "신원 표준을 직접 구현해 봤고, 꼬인 인증 문제를 RFC 원문까지 내려가 풀 수 있어서.",
+      "why": "직원 로그인·SaaS 연동·AI 에이전트 토큰이 모두 OAuth·OIDC·SAML·SCIM 위에서 움직여, 문제가 생기면 규격 원문으로 판단해야 합니다.[1][9]",
+      "actually": {
+        "intro": "'RFC 수준 디버깅'이 실제로 부딪히는 예입니다.",
+        "items": [
+          "SAML 어설션의 Audience·NotOnOrAfter·서명 위치가 맞나 보기.[16]",
+          "OIDC ID 토큰의 aud·nonce 가 틀려 로그인이 실패하거나, 거꾸로 막혀야 할 토큰이 통과하는 경우.[15]",
+          "OAuth 리다이렉트 주소를 정확히 비교하지 않아 토큰이 새는 문제 — RFC 9700 이 정확한 문자열 비교를 권합니다.[18]",
+          "MCP 서버가 다른 서버용 토큰을 받아들이는 문제 — 규격은 토큰 대상 확인을 요구합니다.[9]",
+          "에이전트가 사람 대신 움직일 때의 위임 토큰(누구 대신·누가).[10]"
+        ]
+      },
+      "how_far": "규격을 외울 필요는 없습니다. **문제 상황에서 해당 RFC 의 어느 절을 찾아 읽어야 하는지 알고, 토큰을 직접 열어 대조할 수 있는 것**이 기준입니다.{추론}",
+      "refs": [1, 9, 10, 15, 16, 18],
+      "study": ["oauth-in-action", "oauth-bcp", "oidc-core", "mcp-auth"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A Strategic Thinker: You define clear technical requirements and assess commercial solutions to inform build vs. buy decisions, balancing security rigor with engineering pragmatism.",
+      "short": "요건을 분명히 쓰고, 상용 제품을 평가해 만들까 살까를 정하고, 엄격함과 실용을 저울질해서.",
+      "why": "같은 팀 수석·시니어 공고 모두 업체 제품 평가·도입을 일로 적었습니다 — 이 팀은 사는 것과 만드는 것을 섞어 씁니다.[2][3] 로블록스는 직원 신원에 Okta 를 사서 쓰면서 그 위에 흐름 300개를 직접 만들었습니다.[8]",
+      "actually": {
+        "items": [
+          "**요건표 먼저** — SSO·SCIM 지원, 감사 로그 내보내기, API, 데이터 위치, 업체 보안 보고서.[2]{추론}",
+          "**만들까 살까** — 3년 총비용과 '우리만의 요건이 얼마나 되나'. 만들면 당번·업데이트·감사 대응이 따라온다.{추론}",
+          "**엄격함 조절** — 고객 데이터에 닿는 앱과 사내 점심 메뉴 앱의 통제 수준을 다르게.{추론}"
+        ]
+      },
+      "how_far": "결론 문서(요건·후보·시범 결과·위험·비용·추천)를 쓰는 것이 매니저의 몫이고, 계약·가격 협상은 구매·법무가 합니다.{추론}",
+      "refs": [2, 3, 8]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 범위 안내 — 경력 등으로 범위 밖일 수 있고 주식은 따로라서.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 했습니다(2023년부터).[47] 그래서 공고 끝에 기본급 범위 연 29만 3,800~34만 3,340달러가 붙습니다(2026-12-10 확인, 게시 이후 그대로).[1]",
+      "actually": {
+        "items": [
+          "적힌 것은 **기본급**만이고, 주식 보상과 복지는 따로입니다.[1][45]",
+          "같은 팀 수석 공고는 게시 뒤 범위가 올랐지만 이 공고는 바뀌지 않았습니다.[2][1]"
+        ]
+      },
+      "how_far": "아래 '연봉' 칸에 같은 팀·같은 회사 다른 매니저 공고와 나란히 놓았습니다.",
+      "refs": [1, 2, 45, 47]
+    }
+  ],
+  "fit": {
+    "good": [
+      "사람을 키우는 일과 설계·코드 리뷰를 둘 다 놓고 싶지 않은 사람[1]",
+      "AI 에이전트를 직접 공격해 보며 '어디까지 맡겨도 되나'를 정하고, AI 로 보안 일을 줄이고 싶은 사람[7]",
+      "신원 규격(OAuth·OIDC·SAML)을 원문까지 파고드는 것을 즐기는 사람[1]"
+    ],
+    "hard": [
+      "개발+보안 8년 이상에 엔지니어 관리 2년 이상, 채용 기록까지 필요하다[1]",
+      "공급망 범위가 소프트웨어·SaaS·외주 인력까지 넓어 기술 밖의 조율이 많다[1]",
+      "미국 본사 주 3일 출근, 미국 비자 후원이 어려울 수 있다고 적었다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "직원들이 MCP 서버를 마음대로 붙여 쓰고 있습니다. 첫 30일에 팀에 무엇을 시키겠어요?",
+      "a": "업무 'AI 를 안전하게' — 샌드박스·도구 접근·짧은 자격 증명·데이터 범위, 회사의 '시험 → 통제 → 감시'.[1][5][9]"
+    },
+    {
+      "q": "외주 지원 회사 직원 PC 가 털렸다는 연락이 왔습니다. 무엇부터 보겠어요?",
+      "a": "공급망의 '사람' 갈래와 Okta 2022 사례.[1][30]"
+    },
+    {
+      "q": "SAML 로그인이 특정 앱에서만 간헐적으로 실패합니다. 어떻게 좁혀 가겠어요?",
+      "a": "'Protocol Fluent' — 어설션의 대상·유효 시간·시계 차이.[1][16]"
+    },
+    {
+      "q": "가장 잘하는 엔지니어가 모든 리뷰를 혼자 하다 병목이 됐습니다. 어떻게 하겠어요?",
+      "a": "'Player Coach' — 병목이 되지 않기.[1][41]"
+    },
+    {
+      "q": "당장 고칠 위험 목록과 1년짜리 플랫폼 작업, 다음 분기에 어떻게 나누겠어요?",
+      "a": "로드맵 줄 — 위험 줄이기와 플랫폼 투자의 균형, CISO 의 성과 지표.[1][5]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Engineering Manager, Enterprise Security", "url": "https://careers.roblox.com/jobs/8036430", "kind": "posting", "date": "2026-06-29", "note": "그린하우스 공개 API 로 원문 확인(2026-12-01 수정본, 2026-12-10 조회) — 엔드포인트·네트워크·공급망 보안 시스템, 엔터프라이즈 보안·IAM 시니어 매니저 보고, AI 를 안전하게·AI 로 보안을, 공급망(기기 패키지·SaaS 연동·외주/BPO), 경력 8년+(관리 2년+), 파이썬·Go·러스트, 플레이어 코치, 샌머테이오 기본급 $293,800~$343,340, 화·수·목 출근, 비자 후원 어려울 수 있음"},
+    {"n": 2, "title": "Roblox Careers · Principal Security Engineer, Enterprise Security", "url": "https://careers.roblox.com/jobs/7983905", "kind": "posting", "note": "같은 팀 수석 — 엔드포인트·SaaS·공급망·IAM 로드맵, AI 에이전트·MCP 거버넌스, 업체 평가, 보안 경력 10년+, 기본급 $372,620~$452,060(2026-12-10 확인)"},
+    {"n": 3, "title": "Roblox Careers · Senior Enterprise Security Engineer", "url": "https://careers.roblox.com/jobs/8397868", "kind": "posting", "note": "같은 팀 시니어 — 업체 제품 평가·도입, 자동화 스크립트, 경력 4년+, 기본급 $196,750~$243,290(2026-12-10 확인)"},
+    {"n": 4, "title": "Securing Roblox: How Our Security Organization Enables Innovation, Trust, and Scale", "url": "https://about.roblox.com/newsroom/2025/06/securing-roblox-how-our-security-organization-enables-innovation-trust-and-scale", "kind": "company", "date": "2025-07-01", "note": "엔터프라이즈 보안 = 직원 신원·엔드포인트·SaaS·외부 지원 인력, 직원 로그인에 기기 건강 검사, 업체 보안 심사 자동화, 28명 → 100명+, 자동 가드레일·셀프서비스, '마찰이 아니라 기본값으로'"},
+    {"n": 5, "title": "Securing an Ecosystem Unlike Any Other", "url": "https://about.roblox.com/newsroom/2026/10/securing-an-ecosystem-unlike-any-other", "kind": "company", "date": "2026-10-02", "note": "CISO — 규정 준수 중심 모델은 끝났다, 요구만 던지는 보안 팀은 실패, 자격 증명 자동 교체, 팀별 보안 점수표, AI 는 시험 → 통제 → 신뢰·감시, AI 코드 도구 허가 전 샌드박스, 성과 지표(막은 사고·안전한 배포 속도·사내 플랫폼 채택)"},
+    {"n": 6, "title": "Roblox · Security (보안 조직 소개)", "url": "https://about.roblox.com/security", "kind": "company", "note": "제로 트러스트·최소 권한, GRC 의 제3자/공급망 위험(같은 회사 다른 풀이에서 확인)"},
+    {"n": 7, "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas", "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas", "kind": "company", "date": "2026-07-31", "note": "2026-12-10 원문 확인 — 'Caging the Agent'(GitHub 이슈의 숨은 지시문으로 코딩 에이전트가 자격 증명을 공개 저장소에 올림, EDR 미탐, 여러 겹 샌드박스), 'From Prompts to Pipelines'(AI Detection Engineer 다섯 단계·Threat Hunter Graph), BSides 'Egress Domain Governance'(바깥 트래픽의 출처 서비스 가리기)"},
+    {"n": 8, "title": "Okta · Granting Robloxians secure, day-1 access to their most important applications", "url": "https://www.okta.com/customers/roblox/", "kind": "company", "note": "Okta 고객 사례(업체가 쓴 글, 날짜 표기 없음) — 직원 2,500명+, FastPass, Workflows 300개+ 로 수명 주기 자동화"},
+    {"n": 9, "title": "Model Context Protocol · Authorization (2025-06-18)", "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization", "kind": "reference", "date": "2025-06-18", "note": "MCP 서버 = OAuth 자원 서버, 토큰 대상 확인. 이후 판으로 개정됨"},
+    {"n": 10, "title": "RFC 8693 · OAuth 2.0 Token Exchange", "url": "https://www.rfc-editor.org/rfc/rfc8693", "kind": "reference", "date": "2020-01", "note": "위임 — subject 와 actor"},
+    {"n": 11, "title": "OWASP Top 10 for LLM Applications 2025", "url": "https://genai.owasp.org/llm-top-10/", "kind": "reference", "note": "프롬프트 주입·민감 정보 노출·지나친 권한"},
+    {"n": 12, "title": "OWASP Top 10 for Agentic Applications for 2026", "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/", "kind": "reference", "date": "2025-12-09"},
+    {"n": 13, "title": "Simon Willison · The lethal trifecta for AI agents", "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", "kind": "reference", "date": "2025-06-16"},
+    {"n": 14, "title": "RFC 6749 · The OAuth 2.0 Authorization Framework", "url": "https://www.rfc-editor.org/rfc/rfc6749", "kind": "reference", "date": "2012-10"},
+    {"n": 15, "title": "OpenID Connect Core 1.0", "url": "https://openid.net/specs/openid-connect-core-1_0.html", "kind": "reference", "note": "ID 토큰의 iss·aud·exp·nonce 검증"},
+    {"n": 16, "title": "OASIS · Assertions and Protocols for the SAML V2.0", "url": "https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf", "kind": "reference", "date": "2005-03", "note": "어설션의 조건(Audience·NotOnOrAfter)"},
+    {"n": 17, "title": "RFC 7644 · SCIM Protocol", "url": "https://www.rfc-editor.org/rfc/rfc7644", "kind": "reference", "date": "2015-09"},
+    {"n": 18, "title": "RFC 9700 · Best Current Practice for OAuth 2.0 Security", "url": "https://www.rfc-editor.org/rfc/rfc9700", "kind": "reference", "date": "2025-01", "note": "리다이렉트 주소 정확 비교, 토큰 범위·대상 제한"},
+    {"n": 19, "title": "OWASP Session Management Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html", "kind": "reference"},
+    {"n": 20, "title": "OWASP Authorization Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html", "kind": "reference", "note": "요청마다 서버에서 확인, 기본 거부, 최소 권한"},
+    {"n": 21, "title": "OWASP Logging Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html", "kind": "reference"},
+    {"n": 22, "title": "OWASP Secrets Management Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html", "kind": "reference"},
+    {"n": 23, "title": "OWASP API Security Top 10 2023 · API4 Unrestricted Resource Consumption", "url": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/", "kind": "reference"},
+    {"n": 24, "title": "NIST SP 800-207 · Zero Trust Architecture", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "kind": "reference", "date": "2020-08"},
+    {"n": 25, "title": "Google Research · BeyondCorp: A New Approach to Enterprise Security", "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/", "kind": "reference", "date": "2014"},
+    {"n": 26, "title": "NIST SP 800-161 Rev. 1 · Cybersecurity Supply Chain Risk Management Practices", "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/final", "kind": "reference"},
+    {"n": 27, "title": "SLSA · Supply-chain Levels for Software Artifacts", "url": "https://slsa.dev/", "kind": "reference"},
+    {"n": 28, "title": "NVD · CVE-2024-3094 (xz utils)", "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094", "kind": "reference", "date": "2024-03"},
+    {"n": 29, "title": "Google Cloud (Mandiant) · UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion", "url": "https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion", "kind": "reference", "date": "2024-06"},
+    {"n": 30, "title": "Okta · Okta Concludes its Investigation Into the January 2022 Compromise", "url": "https://www.okta.com/blog/2022/04/okta-concludes-its-investigation-into-the-january-2022-compromise/", "kind": "reference", "date": "2022-04", "note": "외주 지원 회사(Sitel) 엔지니어 PC 한 대를 25분 동안 장악, 고객 테넌트 두 곳 접근"},
+    {"n": 31, "title": "CISA · Secure Cloud Business Applications (SCuBA) Project", "url": "https://www.cisa.gov/resources-tools/services/secure-cloud-business-applications-scuba-project", "kind": "reference", "note": "M365·구글 워크스페이스 보안 설정 기준선(연동 앱 허용 설정 포함)"},
+    {"n": 32, "title": "Open Policy Agent documentation", "url": "https://www.openpolicyagent.org/docs", "kind": "reference"},
+    {"n": 33, "title": "Cedar policy language", "url": "https://www.cedarpolicy.com/", "kind": "reference"},
+    {"n": 34, "title": "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "kind": "reference", "date": "2019"},
+    {"n": 35, "title": "W3C · Web Authentication Level 2", "url": "https://www.w3.org/TR/webauthn-2/", "kind": "reference"},
+    {"n": 36, "title": "FIDO Alliance · Passkeys", "url": "https://fidoalliance.org/passkeys/", "kind": "reference"},
+    {"n": 37, "title": "NIST SP 800-63B-4 · Authentication and Authenticator Management", "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final", "kind": "reference", "note": "피싱 저항 인증"},
+    {"n": 38, "title": "CIS Benchmarks", "url": "https://www.cisecurity.org/cis-benchmarks", "kind": "reference", "note": "OS·앱별 보안 설정 기준"},
+    {"n": 39, "title": "osquery documentation", "url": "https://osquery.readthedocs.io/", "kind": "reference"},
+    {"n": 40, "title": "OWASP Threat Modeling Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "kind": "reference", "note": "네 질문, 데이터 흐름도·신뢰 경계"},
+    {"n": 41, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference"},
+    {"n": 42, "title": "개발 7년차, 매니저 1일차 (카미유 푸르니에, 한빛미디어)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "kind": "reference", "note": "The Manager's Path 한국어판 — 1:1·채용·팀 관리"},
+    {"n": 43, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"},
+    {"n": 44, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "date": "2026-11", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"},
+    {"n": 45, "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04-28", "note": "정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식, 기여 수준 1~36"},
+    {"n": 46, "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm", "kind": "company", "date": "2026-04-16", "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"},
+    {"n": 47, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 48, "title": "Roblox Careers · Engineering Manager - Reliability Engineering", "url": "https://careers.roblox.com/jobs/8283711", "kind": "posting", "note": "같은 회사 다른 엔지니어링 매니저 — 기본급 $295,250~$345,040(2026-12-10 확인)"},
+    {"n": 49, "title": "HashiCorp · Secure Access Management with Boundary and the HashiCorp Stack (HashiConf Europe 2021, Roblox)", "url": "https://www.hashicorp.com/resources/secure-access-management-with-boundary-and-the-hashicorp-stack", "kind": "company", "date": "2021-06", "note": "로블록스 발표 — VPN 은 자동화가 어렵다, 신원 기반 접근(같은 회사 다른 풀이에서 확인)"},
+    {"n": 50, "title": "SPIFFE · Secure Production Identity Framework for Everyone", "url": "https://spiffe.io/", "kind": "reference"}
+  ],
+  "caveat": "이 팀 자체의 발표·글은 찾지 못했습니다 — 팀 범위는 이 공고와 같은 팀 수석·시니어 공고, 회사 보안 조직 글로 보였습니다. 팀 규모, 주로 쓰는 언어, Okta 말고 어떤 기기·SaaS 보안 제품을 쓰는지는 공개되지 않아 다른 곳의 공개 문서(OWASP·NIST·IETF·CISA)로 '보통 이런 것'을 적었습니다. 매니저의 사람 일(채용·평가)은 회사 절차가 공개되지 않아 일반적인 엔지니어링 매니저 자료로 적었습니다. MCP·에이전트 보안 표준은 빠르게 바뀌고 있어 2026-12 기준입니다.",
+  "resources": [
+    {"id": "rbx-securing", "title": "Securing Roblox: How Our Security Organization Enables Innovation, Trust, and Scale", "by": "Roblox · 2025", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://about.roblox.com/newsroom/2025/06/securing-roblox-how-our-security-organization-enables-innovation-trust-and-scale", "why": "엔터프라이즈 보안 팀이 무엇을 맡고 이미 무엇을 했는지(기기 건강 검사), 회사 보안 원칙. 로드맵 줄의 출발점."},
+    {"id": "rbx-ecosystem", "title": "Securing an Ecosystem Unlike Any Other", "by": "Nicole Grinstead · Roblox · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://about.roblox.com/newsroom/2026/10/securing-an-ecosystem-unlike-any-other", "why": "CISO 의 성과 지표와 AI 도입 순서 — 로드맵·보고·AI 방향 줄의 회사 기준."},
+    {"id": "rbx-blackhat", "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas", "by": "Roblox · 2026-07", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas", "why": "에이전트 샌드박스(AI 를 안전하게)와 AI 탐지 엔지니어(AI 로 보안을) — 업무 셋째 줄의 양쪽 실제 예."},
+    {"id": "mcp-auth", "title": "Model Context Protocol — Authorization", "by": "MCP 규격", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization", "why": "MCP 서버에 토큰을 어떻게 주고 확인하나. 업무 '도구·MCP 서버 접근'(최신 판도 같이 본다)."},
+    {"id": "rfc8693", "title": "RFC 8693 OAuth 2.0 Token Exchange", "by": "IETF · 2020", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.rfc-editor.org/rfc/rfc8693", "why": "'누구 대신 누가'를 토큰에 담는 위임 규격. 에이전트 자격 증명 설계."},
+    {"id": "owasp-agentic", "title": "OWASP Top 10 for Agentic Applications for 2026", "by": "OWASP GenAI Security Project · 2025-12", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications/", "why": "에이전트 고유 위험 목록 — 팀이 만들 통제의 점검표."},
+    {"id": "lethal-trifecta", "title": "The lethal trifecta for AI agents", "by": "Simon Willison · 2025", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/", "why": "에이전트가 닿는 데이터를 왜 나눠야 하나를 세 조건으로."},
+    {"id": "oauth-in-action", "title": "OAuth 2 in Action", "by": "Justin Richer, Antonio Sanso · Manning · 2017", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.manning.com/books/oauth-2-in-action", "why": "OAuth 서버·클라이언트를 직접 짜며 익힌다. 요건 '신원 표준 구현 경험'의 바탕."},
+    {"id": "oauth-bcp", "title": "RFC 9700 Best Current Practice for OAuth 2.0 Security", "by": "IETF · 2025", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.rfc-editor.org/rfc/rfc9700", "why": "OAuth 를 쓸 때 실제로 터지는 공격과 막는 법. 'RFC 수준 디버깅'의 기준 문서."},
+    {"id": "oidc-core", "title": "OpenID Connect Core 1.0", "by": "OpenID Foundation", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://openid.net/specs/openid-connect-core-1_0.html", "why": "ID 토큰 검증 절차(3.1.3.7 절). 직원 SSO 문제를 원문으로 푸는 법."},
+    {"id": "scim-rfc", "title": "RFC 7644 SCIM Protocol", "by": "IETF · 2015", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.rfc-editor.org/rfc/rfc7644", "why": "계정 자동 생성·삭제 API. 퇴사자·외주 인력 계정 회수의 원리."},
+    {"id": "owasp-tm", "title": "OWASP Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "요건 '신원 규격 위에 지은 시스템을 위협 모델링'의 첫걸음."},
+    {"id": "owasp-cheatsheets", "title": "OWASP Cheat Sheet Series (Session Management · Authorization · Logging · Secrets Management)", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cheatsheetseries.owasp.org/", "why": "요건 '세션·권한·감사 로그·비밀 보관' 다섯 칸을 설계 검토 점검표로 바꿀 때."},
+    {"id": "zt-networks", "title": "Zero Trust Networks (2판)", "by": "Razi Rais, Christina Morillo, Evan Gilman, Doug Barth · O'Reilly · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/zero-trust-networks/9781492096580/", "why": "기기 신뢰·신원 기반 접근을 처음부터. 요건 '제로 트러스트'와 네트워크 보안."},
+    {"id": "osquery-docs", "title": "osquery documentation", "by": "osquery 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://osquery.readthedocs.io/", "why": "기기 상태를 SQL 로 묻기. 엔드포인트 보안 갈래를 직접 만져 보는 출발점."},
+    {"id": "nist-800-161", "title": "NIST SP 800-161 Rev. 1 C-SCRM", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/final", "why": "공급망 위험을 업체·외주 인력까지 조직 절차로 관리하는 기준."},
+    {"id": "slsa", "title": "SLSA", "by": "OpenSSF", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://slsa.dev/", "why": "소프트웨어 빌드 증명 단계. 공급망의 '소프트웨어' 갈래."},
+    {"id": "scuba", "title": "CISA SCuBA Secure Configuration Baselines", "by": "CISA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.cisa.gov/resources-tools/services/secure-cloud-business-applications-scuba-project", "why": "구글 워크스페이스·M365 설정 기준선. 공급망의 'SaaS' 갈래 점검표."},
+    {"id": "opa-docs", "title": "Open Policy Agent documentation", "by": "OPA 프로젝트(CNCF)", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.openpolicyagent.org/docs", "why": "가산점 '정책을 코드로'. 권한 규칙을 서비스 밖에서 판단해 보기."},
+    {"id": "cedar", "title": "Cedar policy language", "by": "Cedar 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.cedarpolicy.com/", "why": "가산점 'Cedar'. 웹 놀이터에서 정책을 바로 써 볼 수 있다."},
+    {"id": "zanzibar", "title": "Zanzibar: Google's Consistent, Global Authorization System", "by": "Google · USENIX ATC 2019", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "why": "가산점 'ReBAC'의 원조 논문 — 관계로 권한을 판단하는 구조."},
+    {"id": "webauthn", "title": "Web Authentication Level 2", "by": "W3C", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.w3.org/TR/webauthn-2/", "why": "가산점 'FIDO2·WebAuthn·패스키' 의 규격 원문."},
+    {"id": "nist-800-63b", "title": "NIST SP 800-63B-4 Authentication and Authenticator Management", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/63/b/4/final", "why": "패스키·피싱 저항 인증을 등급으로. 직원 로그인 강화를 설명할 때."},
+    {"id": "managers-path-ko", "title": "개발 7년차, 매니저 1일차", "by": "카미유 푸르니에 · 한빛미디어 · 2020", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "why": "The Manager's Path 한국어판. 1:1·채용·성과 관리·기술 리더 역할 — 업무 첫 줄과 '플레이어 코치' 줄."},
+    {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "같은 팀 수석과 일을 나누는 법, 설계 문서 문화. 매니저가 기술 리더를 어떻게 키우나."}
+  ],
+  "study_path": [
+    {"title": "회사가 말한 보안 읽기", "time": "1주", "goal": "로블록스 엔터프라이즈 보안의 범위, AI 도입 순서, 성과 지표를 내 말로 설명한다.", "resources": ["rbx-securing", "rbx-ecosystem", "rbx-blackhat"], "task": "세 글과 같은 팀 수석·시니어 공고를 읽고 '엔드포인트·네트워크·공급망·AI' 네 칸에 회사가 이미 한 것과 이 공고가 새로 찾는 것을 한 장 표로 정리한다."},
+    {"title": "신원 규격을 원문으로", "time": "3주", "goal": "OAuth·OIDC·SAML·SCIM 흐름을 직접 붙이고, 토큰·어설션을 열어 틀린 칸을 찾는다.", "resources": ["oauth-in-action", "oidc-core", "oauth-bcp", "scim-rfc"], "task": "무료 IdP 개발자 계정에 가상 앱 둘을 OIDC·SAML 로 붙이고, aud·nonce·유효 시간을 일부러 틀린 토큰 세 개를 만들어 어느 RFC 절에서 막히는지 적는다. SCIM 으로 가상 직원 5명을 만들고 지운다."},
+    {"title": "보안 시스템 설계 다섯 칸", "time": "2주", "goal": "세션·권한·감사 로그·요청 제한·비밀 보관을 모두 채운 설계 문서를 쓴다.", "resources": ["owasp-cheatsheets", "owasp-tm", "zt-networks"], "task": "가상 '외주 인력 접근 포털'을 파이썬·Go 중 하나로 작게 만들고, 다섯 칸과 데이터 흐름도·위협 모델을 담은 2쪽 설계 문서를 쓴다."},
+    {"title": "공급망과 기기", "time": "2주", "goal": "기기 소프트웨어·SaaS 연동·외주 인력 세 갈래의 위험을 찾는 점검을 만든다.", "resources": ["nist-800-161", "slsa", "scuba", "osquery-docs"], "task": "내 노트북에 osquery 를 깔아 설치된 앱·브라우저 확장 목록을 뽑고, 가상 SaaS 연동 목록에서 넓은 권한·오래 안 쓴 연동을 골라내는 스크립트를 짜서 주간 보고 한 장을 만든다."},
+    {"title": "AI 를 안전하게, AI 로 보안을", "time": "3주", "goal": "사내 에이전트의 샌드박스·도구 허용·짧은 토큰 표준을 설계하고, 반대로 에이전트로 경보 분류를 해 본다.", "resources": ["mcp-auth", "rfc8693", "owasp-agentic", "lethal-trifecta", "opa-docs"], "task": "가상 MCP 서버 셋(드라이브 읽기·메일 읽기·웹 가져오기)에 숨긴 지시문 메일로 유출을 시험하고, 15분 토큰·도구 허용 목록(OPA 정책)·호출 기록을 붙인 뒤 다시 시험한다. 같은 기록을 에이전트에 주고 '이상한 호출' 분류를 시켜 사람 판단과 비교한다."}
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 29만 3,800 ~ 34만 3,340달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 신뢰성 엔지니어링 매니저와 거의 같은 띠다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $293,800", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급, 2026-12-10 확인 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $343,340", "basis": "공고 · 2026년", "note": "게시(2026-06) 이후 바뀌지 않았다 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 글", "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [45]"},
+      {"label": "직원 중간값 총보상", "value": "연 $394,921", "basis": "공시 · 2025 회계연도", "note": "위임장 설명서의 CEO 보수 비율 항목 — 주식까지 더한 총보상 중간값이라 기본급과 기준이 다르다 [46]"},
+      {"label": "같은 팀 수석 엔지니어", "value": "연 $372,620 ~ $452,060", "basis": "공고 · 2026년", "peer": true, "note": "Principal Security Engineer, Enterprise Security — 매니저보다 위 [2]"},
+      {"label": "같은 팀 시니어 엔지니어", "value": "연 $196,750 ~ $243,290", "basis": "공고 · 2026년", "peer": true, "note": "Senior Enterprise Security Engineer [3]"},
+      {"label": "같은 회사 신뢰성 엔지니어링 매니저", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026년", "peer": true, "note": "Engineering Manager - Reliability Engineering [48]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 [47]. 회사 보상 글은 기여 수준 1~36 의 연속 단계와 공식으로 급여를 정한다고 적었다 [45]. 같은 팀에서 수석(개인 기여자)의 범위가 매니저보다 높게 적혀 있다 [1][2]. 직원 중간값은 주식을 포함한 총보상이라 공고 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"},
+      {"name": "건강 측정", "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "주식 보상", "detail": "분기마다 새로 주는 방식"},
+      {"name": "생활비 계좌", "detail": "연 1,200달러"},
+      {"name": "휴대폰 지원", "detail": "연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [43]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [45]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [43]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [44]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}

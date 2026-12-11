@@ -1,0 +1,1098 @@
+{
+ "id": "mongodb-competitive-benchmarking",
+ "company": "MongoDB",
+ "role": "Senior Software Engineer, Competitive Benchmarking",
+ "team": "PM Benchmarking 팀 (멕시코시티)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8177031"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 를 PostgreSQL·MySQL·Aurora·Cassandra 같은 경쟁 DB 와 **같은 조건에서 견주는 성능 시험**을 설계·코딩·실행·분석하고, 그 일을 반복 가능하게 만드는 도구를 짓습니다.[1]",
+  "env": "AWS·Azure·GCP 클라우드 위에서 파이썬으로. 결과는 엔지니어링·제품·영업이 씁니다.[1]",
+  "oneline": "'우리가 더 빠르다'를 반박당하지 않게 증명하는 개발자. **공정성·잡음·재현성**이 일의 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design performance and benchmarking workloads that reflect realistic customer or product scenarios",
+   "short": "\"실제 고객이 이렇게 쓴다\"를 흉내 내는 부하(어떤 요청을 어떤 비율·크기로)를 설계한다.",
+   "why": "이 팀은 MongoDB 를 다른 데이터베이스와 견주는 성능 시험을 설계하고 돌리는 곳입니다.[1] MongoDB 자신도 YCSB·Linkbench·TPC-C·TPC-H 같은 업계 표준 벤치마크와 함께 **실제 고객 부하를 본뜬 자체 벤치마크**를 돌린다고 밝혔습니다.[2] 표준만 쓰면 \"그 숫자가 우리 고객 일과 무슨 상관이냐\"는 질문에 답할 수 없어서입니다. {추론}",
+   "actually": {
+    "items": [
+     "**요청 섞기** — YCSB 는 읽기 50·쓰기 50(A), 읽기 95·쓰기 5(B), 읽기만(C), 최근 것 읽기(D), 짧은 범위 훑기(E), 읽고-고쳐-쓰기(F)로 부하를 나눈다. 고객 시나리오도 이런 비율로 적는다.[10]",
+     "**데이터 모양** — 문서 크기·중첩 깊이·인덱스 수, 그리고 같은 데이터를 관계형에선 어떤 표로 나눌지까지 정한다. TPC-C 를 MongoDB 로 옮길 때 '정규화(나눔)'와 '비정규화(한 문서에 묶음)'를 설정으로 고를 수 있게 했다.[8]",
+     "**트랜잭션 포함 여부** — MongoDB 는 여러 문서 트랜잭션 성능을 재려고 TPC-C 구현(py-tpcc)에 트랜잭션을 넣어 2019년 VLDB 에 냈다.[8][9]",
+     "**부하 크기** — 동시 사용자 수(클라이언트), 데이터 양(창고 수), 시간 길이를 정한다. py-tpcc 예시는 클라이언트 100·창고 21·10분처럼 돈다.[8]"
+    ]
+   },
+   "how_far": "어떤 질문(\"결제 트랜잭션이 많은 고객에게 우리가 빠른가\")을 풀지는 제품·영업과 함께 정하고, 개발자는 그 질문을 **비율·데이터 모양·동시성이 적힌 재현 가능한 부하 정의**로 바꿉니다. {추론}",
+   "refs": [
+    1,
+    2,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "ycsb-wiki",
+    "py-tpcc",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and improve production-quality internal tooling, test harnesses, automation, and reusable workload components",
+   "short": "벤치마크를 손으로 돌리지 않도록 — 띄우고·돌리고·모으는 도구와 재사용할 부하 조각을 만든다.",
+   "why": "공고는 이 팀이 성능 시험뿐 아니라 그 일을 오래 키울 **도구·프레임워크·공학 관행**을 같이 만든다고 적었습니다.[1] MongoDB 성능팀은 클러스터를 띄우고, 시험을 돌리고, 반복 가능하게 조정하고, 결과를 모으는 과정을 끝까지 자동화한 DSI 를 만들어 매일 200개 가까운 벤치마크를 돌렸습니다.[6]",
+   "actually": {
+    "items": [
+     "**환경 띄우기** — 클라우드 장비를 만들고 여러 노드 클러스터를 배치(DSI 가 한 일).[6]",
+     "**부하 생성기** — MongoDB 는 C++ 로 만든 부하 생성기 Genny 를 DSI 와 함께 썼다.[6] 재사용 부품은 '연결·데이터 적재·요청 비율·측정'을 나눠 조립하는 꼴이 된다. {추론}",
+     "**카나리(점검용) 시험** — MongoDB 와 무관한 CPU·네트워크 시험을 같이 돌려, 이것까지 느려지면 환경 탓으로 보고 다시 돌린다.[3]",
+     "**결과 저장** — 회차·버전·설정·장비를 키로 결과를 남겨야 나중에 비교된다. {추론}"
+    ]
+   },
+   "how_far": "'production-quality' 라고 적힌 만큼, 한 번 돌리고 버리는 스크립트가 아니라 **테스트·리뷰·문서가 있는 코드**를 기대합니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    6
+   ],
+   "study": [
+    "dsi-paper",
+    "mdb-ec2-series"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write and maintain code primarily in Python, while adapting to adjacent tools and technologies as needed",
+   "short": "주 언어는 파이썬 — 다만 각 DB 의 드라이버·셸·클라우드 명령까지 그때그때 쓴다.",
+   "why": "비교 대상이 PostgreSQL·MySQL·Aurora·Cassandra 처럼 여럿이라[1] 드라이버와 도구가 매번 바뀝니다. MongoDB 의 TPC-C 구현도 파이썬(pymongo)으로 짜여 있고 PostgreSQL JSONB 드라이버를 같이 둡니다.[8]",
+   "actually": {
+    "items": [
+     "파이썬으로 부하 스크립트·결과 분석(백분위·그래프)을 쓴다.[8]",
+     "MongoDB 쪽 부하 생성기는 C++(Genny)라, 읽고 고칠 일이 생길 수 있다.[6] {추론}",
+     "클라우드 자원은 각 사의 명령줄 도구나 코드형 인프라로 만든다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 시험을 5번 — 잡음부터 잰다",
+     "body": "MongoDB 성능팀은 잡음을 (최댓값 − 최솟값) ÷ 중앙값으로 쟀고, 10% 아래를 목표로 해 5% 아래까지 내렸습니다.[3] 가상 숫자로 계산하면 이렇습니다(직접 돌린 출력: before 30.7%, after 3.1%).",
+     "lang": "python",
+     "code": "import statistics as st\n\n# 같은 벤치마크를 5번 돌린 처리량(ops/sec) — 가상 숫자\nruns = {\"before\": [41200, 52800, 47900, 38100, 50500],\n        \"after\":  [44100, 45300, 44800, 43900, 45000]}\nfor name, xs in runs.items():\n    med = st.median(xs)\n    noise = (max(xs) - min(xs)) / med\n    print(f\"{name}: median={med:.0f} ops/s, noise={noise:.1%}\")\n# before: median=47900 ops/s, noise=30.7%\n# after: median=44800 ops/s, noise=3.1%\n"
+    }
+   ],
+   "how_far": "파이썬을 \"잘\" 쓰는 기준은 재사용 가능한 모듈·테스트·타입이 있는 도구 코드입니다. 다른 언어는 읽고 작게 고칠 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    6,
+    8
+   ],
+   "study": [
+    "py-tpcc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Run benchmarks across cloud environments and database platforms, with attention to fairness, noise reduction, cost, and repeatability",
+   "short": "여러 클라우드·여러 DB 에서 돌리되, 공정하게·잡음 적게·싸게·다시 해도 같은 숫자가 나오게.",
+   "why": "경쟁 비교 숫자는 회사 밖으로 나가 영업 자료가 됩니다.[1] 상대 DB 를 불리하게 설정했다는 의심을 받으면 숫자 전체가 무너지고, 잡음이 크면 차이가 진짜인지 말할 수 없습니다. {추론} MongoDB 성능팀은 같은 날 결과가 20~30% 흔들리던 것을 5% 아래로 줄이는 데 실험 여러 편을 썼습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**잡음 재기** — 설정 하나만 바꾸고 5번 × 5개 클러스터 = 25개 값으로 (최대−최소)/중앙값을 본다.[3]",
+     "**디스크** — 장비에 붙은 임시 SSD 가 가장 나빴고, 성능을 약속한 EBS(Provisioned IOPS)로 바꾸자 흔들림이 크게 줄었다.[3]",
+     "**CPU** — 한 소켓만 쓰기·하이퍼스레딩 끄기·주파수 고정·유휴 상태 고정으로 약 5% 까지. 대신 절대 처리량은 떨어졌다 — 이들은 최고 숫자보다 **반복되는 숫자**를 택했다.[4]",
+     "**장비 탓인가** — '좋은/나쁜 EC2 장비'는 통계상 없었다(이 시스템에서는).[3]",
+     "**공정성** — 같은 장비·같은 데이터·같은 내구성(쓰기 확인 수준) 설정으로 맞춘다. MongoDB 의 TPC-C 구현은 트랜잭션을 'majority'(과반 복제 확인)로 커밋한다 — 상대 DB 도 같은 수준으로 맞춰야 공정하다. {추론}[8]",
+     "**비용** — 클라우드 장비 시간은 돈이라, 같은 결론을 더 짧은 실행·작은 장비로 내는 것도 일이다. {추론}"
+    ]
+   },
+   "how_far": "숫자를 낼 때 **장비·버전·설정·반복 횟수·잡음 크기**를 같이 적을 수 있으면 최소선입니다. TPC 벤치마크 결과를 공식 이름으로 내려면 TPC 규정을 따라야 한다는 점도 알아 둡니다.[16]",
+   "refs": [
+    1,
+    3,
+    4,
+    8,
+    16
+   ],
+   "study": [
+    "mdb-ec2-series",
+    "systems-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze latency, throughput, scalability, and infrastructure signals to identify bottlenecks and explain results clearly",
+   "short": "\"몇 배 빠르다\"에서 멈추지 않고, 왜 그런지 — 어디가 막혔는지(CPU·디스크·잠금·네트워크)를 찾아 설명한다.",
+   "why": "결과를 제품 결정과 현장 가치로 잇는 것이 이 자리의 산출물입니다.[1] 원인을 모르면 숫자를 믿을 수도, 고칠 수도 없습니다. MongoDB 8.0 성능 작업도 VTune·Linux perf·트레이스로 병목을 찾아 고쳤습니다.[2]",
+   "actually": {
+    "items": [
+     "**지연은 평균이 아니라 백분위** — 평균은 느린 꼬리를 숨긴다. 아래 예에서 평균 2.37ms 인데 p99 는 24.67ms 다.",
+     "**처리량 곡선** — 동시 사용자를 늘리며 처리량이 평평해지고 지연이 치솟는 지점(포화)을 찾는다. {추론}",
+     "**자원별 점검(USE)** — CPU·메모리·디스크·네트워크마다 사용률·포화(대기열)·오류를 본다.[11]",
+     "**DB 안쪽** — 실행 계획(explain)에서 훑은 인덱스 키·문서 수와 돌려준 수를 비교한다.[13]",
+     "**환경 탓 가르기** — 카나리 시험이 같이 떨어지면 DB 가 아니라 환경이다(2018년 1월 AWS 마이크로코드 갱신으로 약 30% 하락 사례).[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 꼬리를 숨긴다",
+     "body": "요청 1% 가 디스크를 기다리는 가상 데이터입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random, statistics as st\n\nrandom.seed(7)\n# 요청 10,000개의 지연(ms): 대부분 2ms 근처, 1%는 디스크를 기다려 40ms 근처 — 가상 데이터\nlat = [random.gauss(2.0, 0.3) for _ in range(9900)] + [random.gauss(40, 5) for _ in range(100)]\nq = st.quantiles(lat, n=1000)\nprint(f\"mean={st.mean(lat):.2f}ms  p50={q[499]:.2f}ms  p99={q[989]:.2f}ms  p99.9={q[998]:.2f}ms\")\n# mean=2.37ms  p50=2.01ms  p99=24.67ms  p99.9=45.32ms\n"
+    }
+   ],
+   "how_far": "병목 '후보'를 자원 지표로 좁히고, 한 가지를 바꿔 다시 재서 **확인**하는 데까지입니다. DB 엔진 코드를 고치는 것은 엔진 팀 몫입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    11,
+    13
+   ],
+   "study": [
+    "systems-perf",
+    "use-method",
+    "mdb-perf-tuning"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate broad business or engineering questions into scoped technical plans, success criteria, and execution milestones",
+   "short": "\"우리가 X 보다 빠른가?\" 같은 넓은 질문을 범위·성공 기준·일정이 있는 시험 계획으로 바꾼다.",
+   "why": "공고는 모호한 기술 질문을 분명한 계획과 반복 가능한 시스템으로 바꾸는 사람을 찾는다고 적었습니다.[1] 질문이 넓으면 어떤 부하·어떤 설정·몇 번 돌릴지가 정해지지 않아 결과가 쓸모없어집니다. {추론}",
+   "actually": {
+    "items": [
+     "**범위** — 어떤 고객 시나리오, 어떤 버전, 어떤 클라우드·장비 크기, 어떤 내구성 설정. {추론}",
+     "**성공 기준** — 'p99 지연 10ms 아래에서 처리량' 처럼 비교 지표를 미리 정한다. MongoDB 는 7.0 출시 조건을 '주요 벤치마크에서 6.0 이상'으로 미리 박았다.[2]",
+     "**통계 기준** — 차이가 잡음보다 큰지(MongoDB 는 Z 점수 1 이하는 의미 없는 개선으로 봤다).[2]",
+     "**마일스톤** — 부하 정의 → 소규모 시운전(잡음 확인) → 본 실행 → 분석 → 보고. {추론}"
+    ]
+   },
+   "how_far": "계획서 한 장에 질문·가설·지표·기준·환경·일정이 들어가면 됩니다. 무엇을 비교할지(경쟁사 선택)는 제품·영업과 같이 정합니다.[1] {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with Engineering, Product, Sales, and other stakeholders to ensure testing work is relevant and actionable",
+   "short": "엔지니어링·제품·영업이 실제로 쓸 결과가 나오도록 처음부터 같이 정한다.",
+   "why": "팀 이름이 'PM Benchmarking' 이고[1], 비교 결과는 제품 결정과 영업 현장에서 쓰입니다.[1] MongoDB 는 벤치마크 결과를 백서로 내 왔고(YCSB 로 3.0 이 2.6 보다 7~10배라는 주장 등) 외부 기관 시험도 소개합니다.[14]",
+   "actually": {
+    "items": [
+     "영업이 받은 고객 질문 → 시험 질문으로. {추론}",
+     "엔지니어링에는 \"여기가 상대보다 느리다\"를 재현 가능한 부하로 넘긴다 — 엔진 팀이 고칠 수 있게. {추론}",
+     "경쟁사도 자기 벤치마크를 낸다(예: ClickHouse 의 JSON 벤치마크는 MongoDB·PostgreSQL·Elasticsearch 등을 함께 비교).[15] 그런 숫자에 대응할 근거를 만드는 것도 이 일이다. {추론}"
+    ]
+   },
+   "how_far": "회의를 이끄는 것보다, 요청을 **시험 가능한 질문으로 되묻는 능력**이 핵심입니다. {추론}",
+   "refs": [
+    1,
+    14,
+    15
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Produce clear technical documents, reports, and summaries that connect findings to product decisions and field value",
+   "short": "결과를 읽는 사람별로(엔지니어·제품·영업) 다르게 써서, 무엇을 결정하면 되는지까지 잇는다.",
+   "why": "공고는 설계·코딩·실행·분석에 이어 **결과 전달**까지를 한 사람의 일로 적었습니다.[1] 숫자만 던지면 오해되거나 과장되기 쉽습니다. {추론}",
+   "actually": {
+    "items": [
+     "엔지니어용 — 환경·설정·원시 데이터·재현 방법. {추론}",
+     "제품용 — 어디서 이기고 지는지, 그 이유와 고칠 곳. {추론}",
+     "현장용 — 한 쪽 요약과 '이 숫자를 이렇게 말하면 안 된다'는 한계. {추론}",
+     "MongoDB 자신도 공개 성능 글에서 \"결과는 부하에 따라 다를 수 있다\"고 단서를 단다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help shape team standards for documentation, onboarding, prioritization, and benchmark execution as the team continues to mature",
+   "short": "아직 커 가는 팀이라 — 문서·신입 적응·우선순위·실행 방식의 기준을 같이 만든다.",
+   "why": "공고는 팀이 \"계속 성숙해 가는 중\"이라고 적었습니다.[1] 기준이 없으면 사람마다 다르게 돌려 결과끼리 비교가 안 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "실행 점검표 — 버전·설정·장비·반복 수·잡음 기준을 매번 같은 양식으로. {추론}",
+     "MongoDB 성능팀이 한 것처럼 '설정 하나만 바꾸고 25번' 같은 실험 규칙을 팀 표준으로 적는다.[3]"
+    ]
+   },
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "mdb-ec2-series"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor peers where appropriate and contribute to a collaborative, low-ego engineering culture",
+   "short": "시니어로서 동료를 돕고, 내 결과를 고집하지 않는 문화에 보탠다.",
+   "why": "벤치마크 결과는 늘 \"이 설정이 틀렸다\"는 반박을 받습니다. 남의 지적을 받아 다시 돌리는 문화가 있어야 숫자가 단단해집니다. {추론} 공고는 '낮은 자존심(low-ego)' 문화를 직접 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In your first 30 days",
+   "short": "아래 세 줄은 첫 30일 목표 — 파악하고 적응하고 작게 기여하기.",
+   "why": "공고는 입사 뒤 30일·90일·6개월·12개월에 기대하는 것을 단계로 적었습니다.[1] 면접에서 \"첫 90일에 무엇을 하겠나\"를 물으면 이 표가 답의 뼈대입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a clear understanding of the team’s current workloads, tooling, roadmap, and stakeholder landscape",
+   "short": "팀이 지금 돌리는 부하·도구·로드맵, 그리고 누가 결과를 쓰는지 파악한다.",
+   "why": "새 사람이 가장 먼저 틀리는 것은 '이 결과를 누가 왜 기다리나'입니다. {추론} 이 팀의 결과는 엔지니어링·제품·영업이 씁니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Complete onboarding and identify the main technical systems, docs, and knowledge gaps relevant to your work",
+   "short": "온보딩을 마치고, 주요 시스템·문서와 내가 모르는 부분을 목록으로 만든다.",
+   "why": "MongoDB 성능 인프라(DSI 등)는 공개된 부분만 해도 클라우드 배치·시험 실행·결과 분석까지 넓습니다.[6] 모르는 것을 먼저 적어 두는 것이 빠른 적응법입니다. {추론}",
+   "refs": [
+    6
+   ],
+   "study": [
+    "dsi-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Start contributing code, review feedback, and execution support on active benchmark efforts",
+   "short": "첫 달부터 진행 중인 벤치마크에 코드·리뷰·실행 지원으로 손을 보탠다.",
+   "why": "공고는 실제로 코드를 쓰는 시간이 많은 자리라고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In your first 90 days",
+   "short": "아래 세 줄은 90일 목표 — 혼자서 여러 벤치마크를 처음부터 끝까지.",
+   "why": "30일의 '따라가기'에서 '혼자 맡기'로 넘어가는 단계입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Independently contribute to the design, coding, execution, and analysis of multiple benchmark initiatives",
+   "short": "여러 벤치마크를 설계·코딩·실행·분석까지 스스로 해낸다.",
+   "why": "이 팀의 한 사이클(설계 → 코드 → 실행 → 분석 → 전달)을 혼자 돌릴 수 있어야 한다는 뜻입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve at least one area of the team’s tooling, documentation, or execution workflow",
+   "short": "도구·문서·실행 절차 가운데 하나는 눈에 띄게 낫게 만든다.",
+   "why": "MongoDB 성능 인프라도 처음엔 '10% 넘게 바뀌면 경보'라는 단순 규칙이었고, 이게 작은 회귀를 놓치고 거짓 경보가 많아 변화점 탐지로 바꿨습니다.[5] 이런 개선이 이 팀이 기대하는 일입니다. {추론}",
+   "refs": [
+    5
+   ],
+   "study": [
+    "cpd-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build strong working relationships with key cross-functional partners",
+   "short": "엔지니어링·제품·영업의 핵심 상대와 신뢰를 쌓는다.",
+   "why": "결과를 쓰는 사람들이 팀 밖에 있기 때문입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In your first 6 months",
+   "short": "아래 세 줄은 6개월 목표 — 범위를 정하는 데서 결과를 내는 데까지 맡기.",
+   "why": "90일의 '혼자 하기'에서 '책임지기(own)'로 넘어갑니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own meaningful benchmark or tooling work from scoping through delivery",
+   "short": "의미 있는 벤치마크·도구 하나를 범위 정하기부터 전달까지 책임진다.",
+   "why": "업무 여섯째 줄(질문 → 계획)과 여덟째 줄(결과 → 문서)을 한 사람이 잇는 것입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve repeatability, clarity, or efficiency in how the team designs, runs, or reports on tests",
+   "short": "시험을 설계·실행·보고하는 방식의 반복성·명확성·효율 중 하나를 끌어올린다.",
+   "why": "반복성은 MongoDB 성능팀이 가장 오래 매달린 주제입니다 — 최고 숫자보다 반복되는 숫자를 택했습니다.[4]",
+   "actually": {
+    "items": [
+     "잡음 지표를 결과 보고에 붙이기.[3]",
+     "회귀 판정을 고정 문턱 대신 변화점 탐지로.[5][7]"
+    ]
+   },
+   "refs": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "study": [
+    "mdb-ec2-series",
+    "cpd-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to mentorship, documentation, or process improvements that increase team autonomy",
+   "short": "팀이 사람에게 덜 기대도 돌아가게 — 멘토링·문서·절차 개선.",
+   "why": "작은 팀에서 한 사람만 아는 절차는 병목이 됩니다. {추론} 공고는 '팀 자율성'을 목표로 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "In your first 12 months",
+   "short": "아래 세 줄은 1년 목표 — 믿고 맡기는 사람, 일의 방향을 정하는 사람.",
+   "why": "1년 뒤에는 기술 리더십과 더 넓은 책임을 기대합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Be a trusted technical contributor across benchmark design, tooling, and analysis",
+   "short": "설계·도구·분석 어디서든 \"이 사람 숫자는 믿는다\"는 평을 받는다.",
+   "why": "경쟁 비교에서 신뢰는 방법을 공개하고 재현되게 하는 데서 나옵니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Influence how the team prioritizes and scales its work",
+   "short": "무엇을 먼저 시험할지, 일을 어떻게 키울지에 목소리를 낸다.",
+   "why": "요청이 많은 팀이라 우선순위가 곧 영향력입니다. {추론}[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Expand your scope through technical leadership, cross-functional collaboration, and deeper ownership of systems and processes",
+   "short": "기술 리더십·협업·시스템 책임을 넓혀 맡는 범위를 키운다.",
+   "why": "시니어 다음 단계(스태프)로 가는 길을 공고가 미리 보여 준 것입니다. {추론}[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "MongoDB is committed to providing any necessary accommodations for individuals with disabilities within our application and interview process. To request an accommodation, please inform your recruiter.",
+   "short": "업무가 아니라 안내 — 장애가 있으면 지원·면접 과정의 편의 지원을 리크루터에게 요청할 수 있다.",
+   "why": "공고 본문 끝의 회사 공통 문구입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of experience building, debugging, and improving distributed and/or highly concurrent software systems",
+   "short": "여러 노드·여러 스레드가 동시에 도는 시스템을 5년 넘게 만들고 고쳐 본 경험.",
+   "why": "비교 대상이 모두 분산 데이터베이스(복제·샤딩)이고, 벤치마크 자체도 클라이언트 수백 개가 동시에 요청을 보내는 동시성 프로그램입니다.[8] 복제 확인 수준·잠금·재시도가 결과를 바꾸는 이유를 알아야 공정한 설정을 고릅니다. {추론}",
+   "how_far": "'5년'보다 중요한 것은 **동시성 버그(경합·교착)와 분산 장애(복제 지연·분할)를 직접 디버깅해 본 이야기**입니다. {추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong software engineering fundamentals, including writing maintainable code, profiling performance, and debugging complex issues",
+   "short": "유지보수되는 코드, 프로파일링(어디서 시간이 드나 재기), 어려운 버그 잡기 — 기본기.",
+   "why": "도구를 '제품 수준'으로 만들어야 하고[1], 성능 원인을 프로파일러로 찾아야 합니다. MongoDB 8.0 작업은 Intel VTune·Linux perf·LLVM XRay·Perfetto 를 썼습니다.[2]",
+   "actually": {
+    "items": [
+     "CPU 프로파일러(perf)로 뜨거운 함수 찾기.[2]",
+     "시간 대신 **명령어 수**를 세면 잡음 없는 회귀 시험이 된다 — MongoDB 는 ping 명령의 명령어 수를 0.2% 허용치로 CI 에서 본다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "systems-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience with MongoDB architecture, MongoDB Query Language (MQL), and MongoDB performance tuning",
+   "short": "MongoDB 구조(복제·샤딩·저장 엔진), 질의 언어(MQL), 성능 튜닝을 직접 해 본 경험.",
+   "why": "자기 제품을 가장 좋은 설정으로 돌리지 못하면 비교가 불공정해지고(이번엔 우리 쪽으로), 결과를 설명할 수도 없습니다. {추론}",
+   "actually": {
+    "items": [
+     "**MQL** — find·update·aggregate 파이프라인, 트랜잭션. {추론}",
+     "**인덱스 설계** — 복합 인덱스 키를 같음(E) → 정렬(S) → 범위(R) 순으로 두는 ESR 지침. 범위 조건이 아주 좁으면 정렬 앞에 둔다.[12]",
+     "**실행 계획** — explain('executionStats') 의 돌려준 문서 수 대비 훑은 키·문서 수, 실행 시간을 본다.[13]",
+     "**스키마** — 같은 데이터를 문서에 묶을지(비정규화) 나눌지가 TPC-C 결과를 바꾼다.[8]",
+     "**8.0 에서 바뀐 것** — 단순 _id 조회용 빠른 경로, 보조 노드 쓰기 확인 시점 변경 등.[2]"
+    ]
+   },
+   "level": {
+    "basic": "CRUD·인덱스·집계 파이프라인·explain 읽기",
+    "work": "ESR 로 인덱스 설계 · 복제 세트/샤딩 · 쓰기 확인 수준(writeConcern)과 읽기 설정",
+    "team": "버전별 성능 변화를 알고, 상대 DB 와 같은 조건으로 맞춘 설정을 설명할 수 있다"
+   },
+   "how_far": "MongoDB 엔진 내부를 고칠 필요는 없지만, **같은 부하를 가장 잘 돌리는 스키마·인덱스·설정을 고르고 그 이유를 설명**할 수 있어야 합니다. {추론}",
+   "refs": [
+    2,
+    8,
+    12,
+    13
+   ],
+   "study": [
+    "mongodb-guide-ko",
+    "mdb-perf-tuning",
+    "esr-docs",
+    "mdb-university"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience with performance testing methodologies such as load, stress, latency, or scalability testing",
+   "short": "부하·스트레스·지연·확장성 시험을 직접 설계해 본 경험.",
+   "why": "같은 '성능 시험'이라도 질문이 다릅니다. {추론}",
+   "actually": {
+    "items": [
+     "**부하 시험** — 예상 수준의 요청에서 지연·처리량. {추론}",
+     "**스트레스 시험** — 한계를 넘겨 어디서 무너지나. {추론}",
+     "**지연 시험** — 처리량을 고정하고 백분위 지연(p50·p99). {추론}",
+     "**확장성 시험** — 노드·샤드를 늘릴 때 처리량이 얼마나 따라오나. MongoDB 성능 시험은 단일 노드·3노드 복제 세트·샤드 클러스터 세 가지 꼴로 돈다.[3]"
+    ]
+   },
+   "refs": [
+    3
+   ],
+   "study": [
+    "systems-perf",
+    "ycsb-wiki"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing and implementing benchmarking or performance-validation workflows",
+   "short": "벤치마크·성능 검증 흐름(언제 돌리고, 무엇과 비교해, 무엇을 경보하나)을 만들어 본 경험.",
+   "why": "MongoDB 는 커밋마다 성능 시험을 돌려 수십만 개 결과를 내고, 변화점 탐지로 성능을 바꾼 커밋을 찾아 담당 개발자에게 넘깁니다.[5] 주요 부하에서 5% 넘게 느려진 커밋은 되돌립니다.[2]",
+   "flows": [
+    {
+     "caption": "MongoDB 의 성능 검증 흐름[2][5]",
+     "steps": [
+      "커밋 · 개발자가 코드를 올린다",
+      "CI 시험 · 성능 시험이 매 커밋 돈다",
+      "변화점 탐지 · 성능이 바뀐 지점을 찾는다",
+      "분류 · 전담 팀이 원인 커밋을 좁힌다",
+      "조치 · 담당자 배정, 5% 넘는 회귀는 되돌림"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "이 팀은 자사 회귀 감시보다 **경쟁 비교 실행**이 중심이지만, 같은 흐름(자동 실행 → 저장 → 통계 판정 → 보고)을 만들 줄 알면 됩니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    7
+   ],
+   "study": [
+    "cpd-paper",
+    "dsi-paper"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong coding skills in Python or a similar language, plus the ability to learn new stacks quickly",
+   "short": "파이썬(또는 비슷한 언어)을 잘 쓰고, 새 기술 묶음을 빨리 익힌다.",
+   "why": "업무 셋째 줄과 같은 이유 — 비교 대상 DB 마다 드라이버·설정·도구가 다릅니다.[1][8]",
+   "level": {
+    "basic": "표준 라이브러리 · 가상환경 · 패키지",
+    "work": "동시성(threading·asyncio·multiprocessing) · 통계 분석(백분위) · 테스트",
+    "team": "여러 DB 드라이버를 같은 인터페이스 뒤에 숨기는 부하 도구 설계(py-tpcc 의 드라이버 구조처럼)"
+   },
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "py-tpcc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong hands-on experience with at least one of the three major cloud providers used for this role, AWS, Azure or GCP, including the practical trade-offs involved in running reliable applications at scale",
+   "short": "AWS·Azure·GCP 중 하나를 깊게 — 특히 장비·디스크·네트워크 선택이 성능과 비용에 주는 영향.",
+   "why": "MongoDB Atlas 는 세 클라우드 모두에서 돌고[1], 벤치마크 숫자는 클라우드 선택에 크게 흔들립니다. MongoDB 성능팀은 EC2 에서 디스크 종류(임시 SSD vs EBS Provisioned IOPS)와 CPU 설정이 잡음을 좌우한다는 것을 실험으로 보였습니다.[3][4]",
+   "actually": {
+    "items": [
+     "장비 종류·크기 고르기(같은 vCPU 라도 세대가 다르면 결과가 다르다 — c3 가 c4 보다 잡음이 적었다).[4]",
+     "디스크 성능 약속(IOPS) 여부.[3]",
+     "상대 DB 의 관리형 서비스(Aurora 등)와 같은 급 장비로 맞추기. {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "mdb-ec2-series"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong hands-on experience with PostgreSQL, MySQL, Aurora, Cassandra, or other competing data platforms",
+   "short": "비교 상대(PostgreSQL·MySQL·Aurora·Cassandra 등)도 실무 수준으로 다룰 줄 안다.",
+   "why": "상대 DB 를 기본 설정으로 돌리면 \"일부러 느리게 했다\"는 반박을 받습니다. {추론} 반대로 경쟁사가 낸 비교(예: EDB 후원·ClickHouse 의 벤치마크)에서 MongoDB 설정이 맞았는지 따지는 것도 이 지식이 있어야 합니다.[15] {추론}",
+   "actually": {
+    "items": [
+     "PostgreSQL — 메모리 설정, JSONB 와 GIN 인덱스(문서형 비교 때). py-tpcc 에는 PostgreSQL JSONB 드라이버도 있다.[8]",
+     "Cassandra — 쓰기·읽기 일관성 수준과 파티션 키. {추론}",
+     "Aurora — 관리형이라 조정 가능한 손잡이가 적다. {추론}"
+    ]
+   },
+   "how_far": "각 DB 의 **공식 성능 가이드대로 튜닝했다고 말할 수 있는** 수준. 그 DB 전문가일 필요는 없습니다. {추론}",
+   "refs": [
+    8,
+    15
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to reason about relational and document data models, distributed systems behavior, and infrastructure bottlenecks",
+   "short": "관계형과 문서형 모델의 차이, 분산 시스템의 동작, 인프라 병목을 따져 설명할 수 있다.",
+   "why": "같은 TPC-C 라도 문서형에서는 주문과 주문 줄을 한 문서에 묶을지 결정해야 하고, 이것이 결과를 바꿉니다.[8] 공정한 비교는 '각자 가장 잘 하는 모델'로 맞추는 것입니다. {추론}",
+   "refs": [
+    8,
+    11
+   ],
+   "study": [
+    "ddia-ko",
+    "use-method"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong written and verbal communication skills, especially when explaining technical findings to different audiences",
+   "short": "같은 결과를 엔지니어·제품·영업에게 각자 알아듣게 설명한다.",
+   "why": "업무 여덟째 줄과 같은 이유입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work with ambiguity, define structure where needed, and operate with a high degree of ownership and autonomy",
+   "short": "정해진 답이 없는 요청에서 스스로 틀을 세우고 끝까지 책임진다.",
+   "why": "공고는 이 자리를 '모호한 기술 질문을 분명한 계획으로 바꾸는' 사람에게 맞는다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in Computer Science or a related field, or equivalent practical experience",
+   "short": "컴퓨터공학 학사 또는 그에 맞먹는 실무 경험.",
+   "why": "'또는 같은 수준의 실무 경험'이라 학위가 절대 조건은 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with CI/CD systems and integrating automated tests into engineering workflows",
+   "short": "벤치마크를 CI 에 붙여 사람이 안 눌러도 돌게 해 본 경험.",
+   "why": "MongoDB 성능 시험은 자체 CI(Evergreen)에서 매일·매 커밋 돕니다.[3][5] 경쟁 비교도 새 버전이 나올 때마다 다시 돌려야 해 자동화가 곧 확장입니다. {추론}",
+   "refs": [
+    3,
+    5
+   ],
+   "study": [
+    "dsi-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience creating reusable technical documentation, runbooks, or internal playbooks",
+   "short": "누가 해도 같은 결과가 나오게 — 실행 절차서(런북)·내부 지침을 써 본 경험.",
+   "why": "반복성은 도구만이 아니라 절차에서도 나옵니다. MongoDB 성능팀은 장비·디스크·CPU 설정을 실험으로 정해 글로 남겼습니다.[3][4]",
+   "refs": [
+    3,
+    4
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "숫자가 왜 그렇게 나왔는지 끝까지 파고드는 사람",
+   "여러 DB 를 두루 만져 보는 게 즐거운 사람",
+   "모호한 질문을 계획서로 바꾸는 걸 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "멕시코 거주가 조건인 하이브리드 근무다[1]",
+   "결과가 영업 자료로 쓰이는 만큼, 방법을 의심받고 다시 돌리는 일이 잦을 수 있다 {추론}",
+   "엔진 코드를 직접 고치는 자리는 아니다 — 찾아서 넘기는 쪽 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 벤치마크를 다섯 번 돌렸더니 20% 씩 흔들립니다. 무엇부터 보겠어요?",
+   "a": "MongoDB 성능팀이 디스크·CPU 설정을 하나씩 바꿔 5% 로 줄인 과정.[3][4]"
+  },
+  {
+   "q": "MongoDB 와 PostgreSQL 을 TPC-C 로 비교할 때 공정하게 맞춰야 할 설정은?",
+   "a": "스키마(정규화/비정규화)·트랜잭션·내구성 수준.[8]"
+  },
+  {
+   "q": "평균 지연은 같은데 고객이 느리다고 합니다. 왜일까요?",
+   "a": "백분위 지연과 꼬리. 이 풀이의 업무 다섯째 줄 예시."
+  },
+  {
+   "q": "10% 넘게 느려지면 경보를 울리는 규칙의 문제는?",
+   "a": "MongoDB 가 버리고 변화점 탐지로 바꾼 이유.[5][7]"
+  },
+  {
+   "q": "이 복합 인덱스 순서가 왜 느린지 explain 으로 보여 주세요.",
+   "a": "ESR 지침과 executionStats.[12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Software Engineer, Competitive Benchmarking",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8177031",
+   "kind": "posting",
+   "note": "PM Benchmarking 팀 · 멕시코시티 · 하이브리드"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 블로그 · MongoDB 8.0: Improving Performance, Avoiding Regressions",
+   "url": "https://www.mongodb.com/company/blog/engineering/mongodb-8-0-improving-performance-avoiding-regressions",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "Mark Benvenuto"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 블로그 · Reducing Variability in Performance Tests on EC2: Setup and Key Results",
+   "url": "https://mongodb.com/blog/post/reducing-variability-performance-tests-ec2-setup-key-results",
+   "kind": "company",
+   "date": "2019-04",
+   "note": "Henrik Ingo · David Daly"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 블로그 · Repeatable Performance Tests: CPU Options Are Best Disabled",
+   "url": "https://mongodb.com/blog/post/repeatable-performance-tests-cpu-options-best-disabled",
+   "kind": "company",
+   "date": "2019-04"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 블로그 · Using Change Point Detection to Find Performance Regressions",
+   "url": "https://www.mongodb.com/blog/post/using-change-point-detection-find-performance-regressions",
+   "kind": "company",
+   "date": "2023-01",
+   "note": "David Daly"
+  },
+  {
+   "n": 6,
+   "title": "Automated System Performance Testing at MongoDB (DSI)",
+   "url": "https://arxiv.org/abs/2004.08425",
+   "kind": "company",
+   "date": "2020-04",
+   "note": "MongoDB 성능팀 논문 · 초록 기준"
+  },
+  {
+   "n": 7,
+   "title": "Change Point Detection in Software Performance Testing",
+   "url": "https://arxiv.org/abs/2003.00584",
+   "kind": "company",
+   "date": "2020-03",
+   "note": "MongoDB 성능팀 · ICPE 2020"
+  },
+  {
+   "n": 8,
+   "title": "mongodb-labs/py-tpcc — MongoDB Adaptation of PyTPCC",
+   "url": "https://github.com/mongodb-labs/py-tpcc",
+   "kind": "company",
+   "note": "README·설정 예시"
+  },
+  {
+   "n": 9,
+   "title": "Adapting TPC-C Benchmark to Measure Performance of Multi-Document Transactions in MongoDB (PVLDB 12)",
+   "url": "https://www.vldb.org/pvldb/vol12/p2254-kamsky.pdf",
+   "kind": "company",
+   "date": "2019",
+   "note": "제목·학회만 인용"
+  },
+  {
+   "n": 10,
+   "title": "YCSB Core Workloads",
+   "url": "https://github.com/brianfrankcooper/YCSB/wiki/Core-Workloads",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 문서 · The ESR (Equality, Sort, Range) Guideline",
+   "url": "https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 문서 · Explain Results",
+   "url": "https://www.mongodb.com/docs/manual/reference/explain-results/",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB · Performance Benchmarks 백서 소개",
+   "url": "https://www.mongodb.com/resources/compare/mongodb-benchmark",
+   "kind": "company"
+  },
+  {
+   "n": 15,
+   "title": "ClickHouse 블로그 · JSONBench: ClickHouse vs MongoDB·Elasticsearch·DuckDB·PostgreSQL",
+   "url": "https://clickhouse.com/ko/blog/json-bench-clickhouse-vs-mongodb-elasticsearch-duckdb-postgresql",
+   "kind": "reference",
+   "note": "경쟁사가 낸 비교의 예 — 결과는 인용하지 않음"
+  },
+  {
+   "n": 16,
+   "title": "TPC · Terms of Service (결과 사용은 TPC 정책을 따른다)",
+   "url": "https://www.tpc.org/information/terms_of_service5.asp",
+   "kind": "reference",
+   "date": "2025-03"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB, Inc. · DEF 14A 위임장 설명서(2025 회계연도) — CEO 보수 비율",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 채용 · Senior Software Engineer, Query Optimization (뉴욕 등)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7870876",
+   "kind": "posting"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 채용 · Senior Software Engineer, Storage Layer Services (뉴욕)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7947560",
+   "kind": "posting"
+  },
+  {
+   "n": 20,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB 블로그 · MongoDB Atlas Expands Cloud Availability to Mexico",
+   "url": "https://www.mongodb.com/company/blog/mongodb-atlas-expands-cloud-availability-to-mexico",
+   "kind": "company",
+   "date": "2025-03-24"
+  }
+ ],
+ "resources": [
+  {
+   "id": "mdb-ec2-series",
+   "title": "Reducing Variability in Performance Tests on EC2 (연재)",
+   "by": "Henrik Ingo · David Daly · MongoDB 블로그 · 2019",
+   "kind": "doc",
+   "url": "https://mongodb.com/blog/post/reducing-variability-performance-tests-ec2-setup-key-results",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공정성·잡음·반복성 줄의 원본. 잡음을 어떻게 재고, 디스크·CPU 설정을 하나씩 바꿔 5% 까지 줄였는지 — 이 팀 일의 교과서."
+  },
+  {
+   "id": "dsi-paper",
+   "title": "Automated System Performance Testing at MongoDB",
+   "by": "Henrik Ingo · David Daly · DBTest 2020",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2004.08425",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "클러스터 배치 → 실행 → 조정 → 결과 분석을 자동화한 DSI 의 구조. 도구·하네스 줄을 위해."
+  },
+  {
+   "id": "cpd-paper",
+   "title": "Change Point Detection in Software Performance Testing",
+   "by": "David Daly 외 · ICPE 2020",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2003.00584",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "잡음 속에서 '성능이 바뀐 지점'을 통계로 찾는 법. 고정 문턱(10%)이 왜 실패했는지."
+  },
+  {
+   "id": "py-tpcc",
+   "title": "py-tpcc (MongoDB Adaptation of PyTPCC)",
+   "by": "mongodb-labs · GitHub",
+   "kind": "doc",
+   "url": "https://github.com/mongodb-labs/py-tpcc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "MongoDB 가 실제로 쓴 파이썬 벤치마크 코드. 정규화/비정규화·트랜잭션 설정, PostgreSQL JSONB 드라이버 — 직접 돌려 볼 첫 재료."
+  },
+  {
+   "id": "ycsb-wiki",
+   "title": "YCSB Core Workloads",
+   "by": "YCSB 프로젝트 위키",
+   "kind": "doc",
+   "url": "https://github.com/brianfrankcooper/YCSB/wiki/Core-Workloads",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "읽기·쓰기 비율로 부하를 나누는 업계 표준. 부하 설계 줄의 출발점."
+  },
+  {
+   "id": "mongodb-guide-ko",
+   "title": "몽고DB 완벽 가이드 (3판)",
+   "by": "크리스티나 초도로우 외 · 한빛미디어 · 2021",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/6071000462",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "MQL·인덱스·집계·복제·샤딩을 한국어로 한 번에. v4.x 기준이라 8.0 변화는 공식 문서로 보충."
+  },
+  {
+   "id": "mdb-perf-tuning",
+   "title": "MongoDB Performance Tuning",
+   "by": "Guy Harrison · Michael Harrison · Apress · 2021",
+   "kind": "book",
+   "url": "https://www.apress.com/us/book/9781484268780",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "질의·인덱스·스키마·메모리·디스크·샤딩 튜닝을 위에서 아래로 반복 가능한 절차로. MongoDB 성능 튜닝 요건에 바로."
+  },
+  {
+   "id": "esr-docs",
+   "title": "The ESR (Equality, Sort, Range) Guideline",
+   "by": "MongoDB 공식 문서",
+   "kind": "doc",
+   "url": "https://www.mongodb.com/docs/manual/tutorial/equality-sort-range-guideline/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "복합 인덱스 키 순서 규칙과 예외. explain 결과 문서와 함께 본다."
+  },
+  {
+   "id": "mdb-university",
+   "title": "MongoDB University",
+   "by": "MongoDB",
+   "kind": "course",
+   "url": "https://learn.mongodb.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 직접 만든 무료 강의. MQL·인덱스·집계 기초를 손으로 익힌다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "관계형 vs 문서형 모델, 복제·분할·트랜잭션 — 상대 DB 와 공정하게 견주려면 알아야 할 바탕."
+  },
+  {
+   "id": "systems-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Pearson · 2020",
+   "kind": "book",
+   "url": "https://brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "벤치마크 방법론·CPU·메모리·디스크·네트워크 분석과 perf 같은 도구. 병목 분석 줄의 기본서."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자원마다 사용률·포화·오류를 보는 점검법. 인프라 병목을 빠짐없이 훑는 체크리스트."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "MongoDB 를 손에 익히기",
+   "time": "2~3주",
+   "goal": "MQL·인덱스·집계를 쓰고 explain 으로 질의가 왜 느린지 말할 수 있다.",
+   "task": "가상 주문 100만 건을 넣고 같은 질의를 인덱스 없이 / ESR 순서 인덱스로 돌려 explain 의 훑은 문서 수와 실행 시간을 표로 비교한다.",
+   "resources": [
+    "mdb-university",
+    "mongodb-guide-ko",
+    "esr-docs"
+   ]
+  },
+  {
+   "title": "표준 벤치마크 돌려 보기",
+   "time": "2주",
+   "goal": "YCSB·TPC-C 부하가 무엇을 재는지 알고 직접 돌려 결과를 읽는다.",
+   "task": "py-tpcc 를 로컬 MongoDB 와 PostgreSQL(JSONB)에 각각 돌리고, 정규화/비정규화 설정을 바꿨을 때 처리량이 어떻게 바뀌는지 적는다.",
+   "resources": [
+    "ycsb-wiki",
+    "py-tpcc"
+   ]
+  },
+  {
+   "title": "잡음과 공정성",
+   "time": "1~2주",
+   "goal": "같은 시험을 반복해 잡음을 재고, 설정을 하나씩 바꿔 줄일 수 있다.",
+   "task": "같은 벤치마크를 5번씩 돌려 (최대−최소)/중앙값을 구하고, 클라우드 장비의 디스크 종류 하나만 바꿔 다시 잰 보고서 한 쪽을 쓴다.",
+   "resources": [
+    "mdb-ec2-series",
+    "ddia-ko"
+   ]
+  },
+  {
+   "title": "병목 찾기",
+   "time": "2~3주",
+   "goal": "백분위 지연·처리량 곡선과 자원 지표로 병목을 짚고 하나를 바꿔 확인한다.",
+   "task": "동시 클라이언트를 1→256 으로 늘리며 처리량·p99 곡선을 그리고, 꺾이는 지점에서 CPU·디스크 지표를 USE 방식으로 정리한다.",
+   "resources": [
+    "use-method",
+    "systems-perf",
+    "mdb-perf-tuning"
+   ]
+  },
+  {
+   "title": "자동화와 판정",
+   "time": "계속",
+   "goal": "벤치마크를 CI 에서 돌리고 결과 이력에서 성능 변화를 통계로 찾는다.",
+   "task": "앞 단계 벤치마크를 GitHub Actions 같은 CI 에 붙여 결과를 쌓고, 가짜로 5% 느린 버전을 섞어 변화점이 잡히는지 본다.",
+   "resources": [
+    "dsi-paper",
+    "cpd-paper"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "멕시코 공고에는 연봉이 없다 — 회사 전체 직원 중간값 총보상은 **연 21만 6,544달러**(주식 포함, 공시), 미국 같은 직급 공고는 기본급 10만~27만 달러대",
+  "rows": [
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $216,544",
+    "basis": "공시 · 2025 회계연도",
+    "note": "SEC 위임장 설명서의 CEO 보수 비율 항목(73:1). 2024-12-01 기준 전 세계 정규·비정규 직원 급여 기록에서 고른 중간값이고 주식 보상을 포함한 총보상이다 [17]"
+   },
+   {
+    "label": "미국 · Senior SWE, Query Optimization",
+    "value": "연 $101,000 ~ $273,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 같은 직급(Senior) 다른 팀 공고의 기본급 범위, 뉴욕 등 미국 근무 [18]"
+   },
+   {
+    "label": "미국 · Senior SWE, Storage Layer Services",
+    "value": "연 $126,000 ~ $248,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 직급 다른 팀, 뉴욕 근무 [19]"
+   }
+  ],
+  "how": "이 공고(멕시코)는 금액을 적지 않았다 [1]. 미국 공고의 범위는 미국 근무 기준이라 멕시코 처우와 같지 않고, 직원 중간값은 주식까지 더한 전 세계 값이라 기본급과 나란히 읽으면 안 된다 {추론}. 멕시코 현지 공시·집계 숫자는 찾지 못했다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "육아 휴가",
+    "detail": "최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"
+   },
+   {
+    "name": "난임·입양 지원",
+    "detail": "Carrot 을 통해 비용의 90% 환급, 미국 외 직원은 평생 2만 달러 상당(나라마다 다름)"
+   },
+   {
+    "name": "유연 휴가(PTO)",
+    "detail": "전 세계 적용, 일수 표기 없음"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 상담 프로그램(EAP) 무료 3회, Headspace 무료"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "있음(조건 표기 없음)"
+   },
+   {
+    "name": "기부",
+    "detail": "Bright Funds 기부 수수료 회사 부담"
+   }
+  ],
+  "note": "회사 블로그의 복지 소개 글(2025-10 갱신)이다 [20]. 글은 지역마다 다르고 보장이 아니라고 적었고, 멕시코만의 항목은 따로 없다. 공고도 난임 지원과 육아 휴가를 들었다 [1]."
+ },
+ "location": {
+  "name": "MongoDB 멕시코시티 사무소",
+  "address": "IOS OFFICES, Virreyes, Pedregal 24, Col. Molino del Rey, Miguel Hidalgo, Ciudad de México 11040, Mexico",
+  "postal": "11040",
+  "map_url": "https://map.naver.com/p/search/Pedregal%2024%20Molino%20del%20Rey%20Ciudad%20de%20Mexico",
+  "note": "주소는 회사 사무소 목록이다 [21]. 2016년에 연 사무소로, 라틴아메리카 스페인어권 본부다 [22]. 공고는 멕시코 거주자 대상 하이브리드 근무라고 적었다 [1]."
+ },
+ "caveat": "PM Benchmarking 팀이 직접 낸 발표·글은 찾지 못했습니다. 회사 근거는 MongoDB 성능팀(자사 회귀 감시 쪽)의 2019~2025년 블로그·논문과 TPC-C 구현이라, 경쟁 비교 팀의 실제 도구·절차와 다를 수 있습니다. 경쟁 비교 결과 자체는 인용하지 않았습니다."
+}

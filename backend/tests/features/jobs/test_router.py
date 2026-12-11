@@ -118,7 +118,7 @@ def test_pages_do_not_overlap(client):
 
 
 def test_page_past_the_end_is_empty(client):
-    d = jobs(client, site="none", page=9999)
+    d = jobs(client, site="none", page=5000)  # PAGE_MAX
     assert d["items"] == []
 
 
@@ -150,11 +150,61 @@ def test_detail_key_with_colons(client):
 
 @pytest.mark.parametrize("path, code", [
     ("/api/jobs/wanted-999999999999", 404),
-    ("/api/jobs/nokey", 400),
+    ("/api/jobs/nokey", 422),   # 주소 키 모양(<사이트>-<번호>)이 아니면 들어오는 자리에서 막는다
+    ("/api/jobs/bogus-123", 404),  # 모르는 사이트는 DB 에 묻지 않고 404
     ("/api/jobs/lookup?url=https://example.com/none", 404),
 ])
 def test_missing(client, path, code):
     assert client.get(path).status_code == code
+
+
+# ── 입력 상한(AppSec SEC-09) ─────────────────────────────────────────────
+
+@pytest.mark.parametrize("key", ["wanted-" + "1" * 300, "wanted-1%20OR%201", "wanted-<script>", "Wanted-1"])
+def test_detail_key_shape_is_422(client, key):
+    assert client.get(f"/api/jobs/{key}").status_code == 422
+
+
+def test_404_does_not_echo_key(client):
+    key = "wanted-zz9secretprobe9zz"
+    r = client.get(f"/api/jobs/{key}")
+    assert r.status_code == 404 and "zz9secretprobe9zz" not in r.text
+
+
+def test_missing_key_is_not_cached(client, monkeypatch):
+    from app.utils import cache
+    monkeypatch.setattr(cache, "ttl_override", 60)
+    cache.clear()
+    assert client.get("/api/jobs/wanted-zz9missing9zz").status_code == 404
+    assert ("job", "wanted", "zz9missing9zz") not in cache._cache
+
+
+def test_every_existing_key_passes_the_key_pattern():
+    """상세 키 정규식이 지금 DB 에 있는 공고를 하나도 막지 않는다."""
+    import re
+    from app.db.session import cursor
+    from app.features.jobs.constants import JOB_KEY_MAX, JOB_KEY_PATTERN, JOB_SITES
+    rx = re.compile(JOB_KEY_PATTERN)
+    with cursor() as cur:
+        cur.execute("SELECT site::text AS site, pid FROM job")
+        keys = [f"{r['site']}-{r['pid']}" for r in cur.fetchall()]
+    assert keys
+    bad = [k for k in keys if not rx.match(k) or len(k) > JOB_KEY_MAX or k.split("-", 1)[0] not in JOB_SITES]
+    assert bad == [], bad[:5]
+
+
+@pytest.mark.parametrize("params", [
+    {"stack": [f"s{i}" for i in range(51)]},
+    {"stack": ",".join(f"s{i}" for i in range(51))},   # 쉼표로 묶어도 풀어서 센다
+    {"district": [f"d{i}" for i in range(51)]},
+    {"page": 5001},
+])
+def test_over_caps_are_422(client, params):
+    assert client.get("/api/jobs", params=params).status_code == 422
+
+
+def test_lookup_url_too_long_is_422(client):
+    assert client.get("/api/jobs/lookup", params={"url": "https://x.example/" + "a" * 2100}).status_code == 422
 
 
 # ── 파일 내보내기와 같은 모집단 ─────────────────────────────────────────
@@ -198,3 +248,4 @@ def test_all_matches_file_export_shape_and_etag(client):
     assert len(rows) == jobs(client, closed="show")["all_total"]
     again = client.get("/api/jobs/all", headers={"If-None-Match": r.headers["etag"]})
     assert again.status_code == 304
+

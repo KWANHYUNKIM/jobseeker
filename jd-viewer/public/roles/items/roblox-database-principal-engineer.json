@@ -1,0 +1,1036 @@
+{
+  "id": "roblox-database-principal-engineer",
+  "company": "Roblox",
+  "role": "Principal Software Engineer — Roblox Database",
+  "team": "Storage 조직 데이터베이스 팀(Technical Director for Storage 직속)",
+  "jobs": [
+    "ats-greenhouse:roblox:8036892"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스의 모든 온라인 데이터(서비스가 실시간으로 읽고 쓰는 데이터)를 받치는 **다중 테넌트(여러 서비스가 한 플랫폼을 나눠 쓰는) 데이터베이스 플랫폼**을 만드는 팀의 수석 자리입니다.[1] 엔진 안쪽(인덱스·저장 형식·WAL·복제·샤딩·쿼리 플래너)과, 그 위에서 클러스터를 늘리고 고치고 옮기는 제어 평면을 같이 맡습니다.[1]",
+    "env": "로블록스는 대부분 자체 데이터센터(코어 2곳 + 엣지 24곳)에서 돌고 클라우드를 덧붙여 씁니다.[2][6] 저장 데이터는 1엑사바이트 가까이 되고, 동시 접속 4,500만 명을 받아 본 규모입니다.[2] 언어는 C/C++·Go·Rust, 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "**PostgreSQL·RocksDB 안쪽을 고칠 줄 아는 사람**이, 수천만 동접이 몰려도 멈추지 않는 자체 분산 DB 를 설계·운영·자동화하는 자리."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and implement new engine features—indexing, storage formats, WAL and replication protocols, sharding, and query-planner enhancements—that push latency, throughput, and availability boundaries.",
+      "short": "DB 엔진 자체에 인덱스·저장 형식·WAL·복제·샤딩·쿼리 플래너 기능을 새로 넣는 일이다.",
+      "why": "이 팀은 로블록스의 모든 온라인 데이터 작업을 받치는 차세대 다중 테넌트 DB 플랫폼을 만든다고 공고가 적었습니다.[1] 같은 Storage 조직의 디렉터 공고는 '기성 제품을 까는 것만이 아니라 자체 DB 시스템을 만들고 운영한 경험'을 요구하고, 대부분을 직접 만든다고 밝힙니다.[2] 그래서 이 자리는 DB 를 '쓰는' 쪽이 아니라 엔진 코드를 고치는 쪽입니다.",
+      "actually": {
+        "intro": "공고에 나온 다섯 낱말이 각각 엔진의 한 층입니다. 로블록스의 내부 설계는 공개되지 않아, 아래는 PostgreSQL 같은 공개 DB 가 같은 일을 하는 방식입니다.",
+        "items": [
+          "**인덱스** · 책 찾아보기처럼 값 → 행 위치를 빨리 찾는 구조. 보통 B-트리(정렬된 다단 트리)다[29]",
+          "**저장 형식** · 행을 디스크 페이지에 어떻게 담나 — 페이지에 덮어쓰는 B-트리형과, 쓰기를 모아 정렬된 파일로 내리는 LSM형(RocksDB)이 대표다[18][29]",
+          "**WAL(write-ahead log, 미리 쓰는 기록)** · 데이터를 바꾸기 전에 바뀔 내용을 기록부터 남겨, 전원이 나가도 기록을 다시 적용해 되살린다[12]",
+          "**복제 프로토콜** · 그 WAL 을 다른 서버로 보내 같은 상태를 만든다 — 기록 흐름이 곧 복제 흐름이다[12]",
+          "**샤딩** · 데이터를 여러 DB 로 나눠 담기. 샤드를 늘릴 때 데이터가 얼마나 옮겨지나가 설계의 핵심이다(아래 예시)[27]",
+          "**쿼리 플래너** · 같은 SQL 을 어느 인덱스·어떤 조인 순서로 돌릴지 고르는 부분[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "WAL — 기록부터 남기면 꺼져도 되살린다",
+          "lang": "python",
+          "code": "wal = []; data = {}\ndef write(k, v):\n    wal.append((\"SET\", k, v))     # 1) 기록 먼저\n    data[k] = v                   # 2) 그다음 본 데이터\nwrite(\"coins\", 100); write(\"gems\", 5)\nwal.append((\"SET\", \"coins\", 150)) # 기록만 남기고 본 데이터 반영 전에 전원이 꺼짐\ndata = {}                         # 재시작: 메모리가 날아감\nfor op, k, v in wal: data[k] = v  # 기록을 처음부터 다시 적용\nprint(data)\n# {'coins': 150, 'gems': 5}",
+          "body": "PostgreSQL 문서가 설명하는 WAL 의 생각을 아주 작게 흉내 낸 것입니다(실제 엔진 코드가 아님).[12] 실제로는 기록을 디스크에 확실히 내린(fsync) 뒤에야 '저장됨'이라고 답합니다."
+        },
+        {
+          "title": "샤드를 4개 → 5개로 늘리면 몇 %가 이사하나",
+          "lang": "python",
+          "code": "import hashlib, bisect\nkeys = [f\"user{i}\" for i in range(100000)]\nh = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16)\nmod = sum(h(k) % 4 != h(k) % 5 for k in keys) / len(keys)\ndef ring(n, v=100):\n    return sorted((h(f\"s{s}-{i}\"), s) for s in range(n) for i in range(v))\ndef owner(pts, k):\n    i = bisect.bisect(pts, (h(k),)); return pts[i % len(pts)][1]\nr4, r5 = ring(4), ring(5)\ncon = sum(owner(r4, k) != owner(r5, k) for k in keys) / len(keys)\nprint(f\"샤드 4→5: 나머지 방식 {mod:.0%} 이동, 해시 고리 {con:.0%} 이동\")\n# 샤드 4→5: 나머지 방식 80% 이동, 해시 고리 21% 이동",
+          "body": "키 10만 개로 직접 돌린 결과입니다. 단순 나머지(hash % N)로 나누면 샤드 하나를 더할 때 80% 가 옮겨 가고, 해시 고리(consistent hashing)는 새 샤드 몫인 약 20% 만 옮깁니다.[27] 실제 DB 들은 범위 분할·미리 잘게 나눈 칸 같은 다른 방법도 씁니다.{추론}"
+        }
+      ],
+      "how_far": "수석은 이 기능들 중 무엇을 먼저 할지 정하고 설계 문서와 핵심 코드를 쓰는 사람입니다.{추론} 최소선은 PostgreSQL 이나 RocksDB 같은 실제 엔진의 WAL·인덱스 코드를 읽고 '이 변경이 지연·처리량·가용성 중 무엇을 얼마나 바꾸나'를 측정으로 보일 수 있는 수준입니다.[1][29]",
+      "refs": [
+        1,
+        2,
+        12,
+        18,
+        27,
+        29
+      ],
+      "study": [
+        "cmu-15445",
+        "db-internals",
+        "pg-docs",
+        "rocksdb-wiki"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Evolve the control plane to deliver elastic scaling, autonomous healing, and zero-downtime schema or tenant moves across global regions.",
+      "short": "DB 를 늘리고·고치고·옮기는 관리 층을 사람 손 없이, 멈춤 없이 돌게 만드는 일이다.",
+      "why": "로블록스는 2021년 73시간 장애 뒤 두 번째 데이터센터를 다른 지역에 세웠고, 처음엔 한쪽만 쓰다가(active/passive) 두 곳을 같이 쓰는 active/active 로 가는 중이라고 밝혔습니다.[3][4] 서비스는 셀(약 1,400대 묶음) 단위로 쪼개 배포합니다.[4] 지역·셀이 늘수록 DB 를 사람이 손으로 옮기고 늘리는 방식은 버티지 못합니다.{추론}",
+      "actually": {
+        "intro": "제어 평면(control plane)은 데이터를 직접 나르지 않고, 데이터를 나르는 서버들을 관리하는 층입니다.",
+        "items": [
+          "**탄력 확장** · 한 테넌트(DB 를 쓰는 서비스 하나)가 커지면 샤드를 쪼개 새 서버로 옮긴다{추론}",
+          "**자동 치유** · 복제본 하나가 죽으면 새 복제본을 띄우고 WAL 로 따라잡게 한 뒤 투입한다{추론}",
+          "**무중단 스키마 변경** · 큰 표의 열을 바꿀 때 그림자 표를 만들고 변경분을 따라 쓰다가 순간 바꿔치기하는 방식이 공개 도구(gh-ost)의 방법이다[25]",
+          "**테넌트 이전** · 캐시 팀이 공개한 순서와 같은 꼴 — 이중 쓰기 → 일치 확인 후 읽기 전환 → 옛 클러스터 정리[8]",
+          "**지역 간** · 코어 데이터센터 2곳 + 클라우드 지역으로 용량을 옮겨 쓴다[6][9]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "테넌트 하나를 다른 지역 클러스터로 옮기는 보통의 순서(캐시 팀 공개 순서를 DB 에 맞춰 본 것)",
+          "steps": [
+            "계획 · 옮길 테넌트·용량·시점 결정",
+            "복사 · 스냅숏을 새 클러스터에 붓고 WAL 로 따라잡기[12]",
+            "이중 쓰기 · 두 곳에 같이 쓰며 일치율 확인[8]",
+            "읽기 전환 · 새 쪽에서 읽기, 문제 생기면 되돌리기[8]",
+            "정리 · 옛 클러스터 해제[8]"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "'자동'의 기준은 사람이 버튼을 누르지 않아도 되고, 중간에 실패해도 안전하게 멈추거나 되돌아가는 것입니다.{추론} 면접에서는 옮기는 도중 쓰기가 들어올 때 어떻게 잃지 않나, 전환 순간 몇 초 멈추나를 숫자로 말할 수 있어야 합니다.{추론}",
+      "refs": [
+        3,
+        4,
+        6,
+        8,
+        9,
+        12,
+        25
+      ],
+      "study": [
+        "ddia-ko",
+        "rbx-cache",
+        "k8s-statefulset"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Profile and optimize critical code paths using kernel-level tracing and advanced performance tooling; drive systematic tail-latency reductions.",
+      "short": "eBPF 같은 커널 추적 도구로 느린 경로를 찾아, 가장 느린 1% 응답을 체계적으로 줄이는 일이다.",
+      "why": "로블록스 백엔드는 2,000개 넘는 서비스가 서로를 부르고, 인프라 팀은 패킷 유실을 줄이려 eBPF 를 시험한다고 밝혔습니다.[5] 한 요청이 여러 서버를 거칠수록 '가끔 느린' 서버 하나가 전체를 느리게 만듭니다 — 구글이 'The Tail at Scale' 에서 정리한 현상입니다.[16]",
+      "actually": {
+        "items": [
+          "**꼬리 지연(tail latency)** · 평균이 아니라 p99(가장 느린 1%)·p999 를 본다[16]",
+          "**커널 수준 추적** · eBPF(커널 안에 작은 프로그램을 넣어 관찰하는 기술)·perf 로 디스크 I/O 대기, 락, 스케줄러 지연을 함수 단위로 잰다[17]",
+          "**흔한 원인** · 체크포인트·압축(compaction) 같은 배경 작업, 가비지 정리(VACUUM), 디스크 fsync 몰림{추론}[18]",
+          "**줄이는 법** · 배경 작업 속도 조절, 느린 복제본을 피해 다른 쪽에 다시 묻기(hedged request)[16]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "느린 1% 가 왜 '모든 요청' 문제가 되나",
+          "lang": "python",
+          "code": "for n in (1, 10, 100):\n    print(f\"서버 {n}대: 느린 1%를 하나라도 만날 확률 {1 - 0.99 ** n:.0%}\")\n# 서버 1대: 느린 1%를 하나라도 만날 확률 1%\n# 서버 10대: 느린 1%를 하나라도 만날 확률 10%\n# 서버 100대: 느린 1%를 하나라도 만날 확률 63%",
+          "body": "한 요청이 샤드 100개에 동시에 물으면, 각 샤드가 99% 빠르더라도 63% 확률로 느린 답 하나를 기다리게 됩니다. 'The Tail at Scale' 의 계산을 그대로 돌려 본 것입니다.[16]"
+        }
+      ],
+      "how_far": "프로파일 결과(플레임 그래프)를 보고 '이 지연은 어디서 왔고 고치면 p99 가 얼마나 줄 것'을 말하고, 고친 뒤 실제 수치로 확인하는 경험이 필요합니다.[17] 공고의 'systematic' 은 한 번 고치기가 아니라 꼬리 지연을 계속 재고 줄이는 체계를 만든다는 뜻으로 읽힙니다.{추론}",
+      "refs": [
+        5,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "systems-perf",
+        "tail-at-scale"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Establish engineering best practices by leading design reviews, performance benchmarks, failure drills, and post-incident retrospectives.",
+      "short": "설계 리뷰·성능 벤치마크·장애 훈련·사후 회고를 이끌어 팀의 기준을 세우는 일이다.",
+      "why": "로블록스는 매주 월요일 장애 리뷰, 화요일 용량 계획, 상시 카오스 테스트(일부러 고장을 넣는 시험), 목요일 큰 업데이트 리뷰를 돌린다고 공개했습니다.[6] 운영 환경에 무작위로 고장을 넣고 프로세스를 죽이는 카오스 플랫폼도 2025년에 만들었습니다.[6]",
+      "actually": {
+        "items": [
+          "**설계 리뷰** · 다른 팀 수석 글에 따르면 아키텍처 리뷰에서 이중화·실패 대비를 본다[7]",
+          "**벤치마크** · 바꾸기 전과 후를 같은 부하로 재서 p50·p99·처리량을 비교한다{추론}",
+          "**장애 훈련** · 복제본·지역 하나를 일부러 끊어 자동 전환이 되는지 본다 — 로블록스는 'TACO Tuesday' 로 운영 중 일부 서비스 용량을 일부러 줄여 본다[6]",
+          "**사후 회고** · 장애마다 보고서를 쓰고 서비스별 월간 신뢰성 보고서를 낸다[7] — 사람 탓 없는 회고가 보통의 방식이다[22]"
+        ]
+      },
+      "how_far": "회고 문서 한 편을 처음부터 끝까지(타임라인·원인·재발 방지·담당) 쓸 줄 알고, 장애 훈련 계획을 직접 짜서 돌려 본 경험이면 됩니다.[22]{추론}",
+      "refs": [
+        6,
+        7,
+        22
+      ],
+      "study": [
+        "rbx-outage",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Automate everything: develop frameworks for testing, CI/CD, rollout safety, observability, and autoscaling so that the platform operates hands-off at scale.",
+      "short": "시험·배포·관측·자동 확장을 틀로 만들어 사람 손 없이 DB 플랫폼이 돌게 하는 일이다.",
+      "why": "2021년 장애는 새 기능(Consul 스트리밍)을 서비스에 차례로 켜던 중에 시작됐고, 끄는 설정이 퍼지기까지 사흘 가까이 걸렸습니다.[3] DB 처럼 모두가 기대는 층은 배포 하나가 전체 장애가 되므로 '안전하게 나눠 내보내는 틀'이 필수입니다.{추론}",
+      "actually": {
+        "items": [
+          "**시험** · 노드를 죽이고 네트워크를 끊으며 데이터가 일관되는지 보는 시험 — 공개 사례로는 Jepsen 분석이 대표다[26]",
+          "**CI/CD** · 빌드마다 커버리지·정적 분석 같은 품질 지표를 낸다는 것이 다른 팀의 공개 사례다[7]",
+          "**배포 안전** · 셀 단위로 나눠(striping) 배포하는 도구를 쓴다[4]",
+          "**관측** · 장애 뒤 텔레메트리와 Consul 사이의 순환 의존을 없앴다 — 관측 시스템이 관측 대상에 기대면 장애 때 눈이 먼다[3]",
+          "**자동 확장** · 용량 예측 모델로 미리 늘린다(DORA)[9]"
+        ]
+      },
+      "how_far": "'내가 손으로 하던 일 중 무엇을 없앴나'를 숫자(당직 호출 수·배포 시간)로 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        3,
+        4,
+        7,
+        9,
+        26
+      ],
+      "study": [
+        "sre-book",
+        "jepsen"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor and unblock engineers, fostering deep database craftsmanship and disseminating knowledge across Storage, Platform, and product teams.",
+      "short": "팀원들의 막힌 곳을 풀어 주고, DB 지식을 Storage·플랫폼·제품 팀에 퍼뜨리는 일이다.",
+      "why": "DB 플랫폼은 모든 제품 팀이 쓰므로, 제품 팀이 쿼리·스키마를 잘못 쓰면 플랫폼이 흔들립니다.{추론} 수석의 일 중 큰 부분은 혼자 코드를 쓰는 것보다 여러 팀의 결정을 좋게 만드는 것입니다.[23]",
+      "actually": {
+        "items": [
+          "팀원 설계 문서·코드 리뷰에서 동시성·복구 경로 같은 DB 특유의 실수를 잡는다{추론}",
+          "제품 팀에 '이 접근 패턴이면 이런 인덱스·샤드 키를 써라'를 안내 문서로 남긴다{추론}",
+          "다른 팀 수석이 쓴 글처럼, 자기 팀의 신뢰성 방법을 사내외 글로 정리한다[7]"
+        ]
+      },
+      "how_far": "'누구를 어떻게 도왔고, 그 뒤 그 사람·팀이 무엇을 혼자 하게 됐나'를 사례로 말할 수 있으면 됩니다.[23]",
+      "refs": [
+        7,
+        23
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Engage with the open-source community—upstreaming patches, presenting learnings, and influencing the future of Postgres, RocksDB and related ecosystems.",
+      "short": "PostgreSQL·RocksDB 에 패치를 올리고 발표해서 오픈소스 쪽 방향에 목소리를 내는 일이다.",
+      "why": "공고가 Postgres 와 RocksDB 를 이름으로 꼽았습니다.[1] 회사가 자체 DB 를 이 두 오픈소스 위에서 만든다는 공식 설명은 찾지 못했지만, 고친 내용을 원본에 올리지 않으면 새 판이 나올 때마다 자기 수정분을 다시 맞춰야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**PostgreSQL** · 메일링 리스트(pgsql-hackers)에 패치를 올리고, 커밋페스트(정기 검토 회차)에 등록해 리뷰를 받는다[19]",
+          "**RocksDB** · GitHub 저장소에 풀 리퀘스트를 낸다 — 위키에 설계 문서가 모여 있다[18]",
+          "**발표** · PGConf 같은 커뮤니티 행사에서 운영 경험을 나눈다{추론}"
+        ]
+      },
+      "how_far": "패치가 받아들여진 경험이 있으면 가장 좋고(우대 줄과 같다), 없어도 리뷰 절차를 알고 작은 버그 수정부터 올려 본 경험이면 출발선입니다.[19]{추론}",
+      "refs": [
+        1,
+        18,
+        19
+      ],
+      "study": [
+        "pg-docs",
+        "rocksdb-wiki"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of experience in software engineering or a relevant field",
+      "short": "소프트웨어 개발 경력 8년 이상.",
+      "why": "수석(Principal) 직급의 연차 기준입니다.[1] 같은 조직 디렉터 공고는 저장·인프라 10년 이상을 요구합니다.[2]",
+      "how_far": "연차보다 그 기간에 DB·저장 시스템 안쪽을 얼마나 만졌나가 아래 줄들에서 다시 검증됩니다.{추론}",
+      "refs": [
+        1,
+        2
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep experience with building and operating large-scale distributed databases or storage engines (e.g., PostgreSQL, MySQL/InnoDB, RocksDB, Spanner, Aurora, AlloyDB).",
+      "short": "대규모 분산 DB 나 저장 엔진을 '만들고 운영해 본' 깊은 경험이 필요하다.",
+      "why": "같은 Storage 조직은 '기성 제품을 까는 것이 아니라 자체 DB 를 만들고 운영한 경험'을 따로 요구합니다.[2] 이 팀이 만드는 것이 전사 공용 DB 플랫폼이기 때문입니다.[1]",
+      "actually": {
+        "intro": "예로 든 여섯은 계보가 셋입니다.",
+        "items": [
+          "**단일 노드 RDB** · PostgreSQL, MySQL/InnoDB — 페이지·B-트리·WAL 기반[12][29]",
+          "**저장 엔진 라이브러리** · RocksDB — LSM 트리, 다른 DB 의 밑단으로 끼워 쓴다[18]",
+          "**분산·클라우드 DB** · Spanner(전 세계 복제 + 강한 일관성), Aurora(로그만 저장 층으로 보내고 저장을 따로 떼어 냄), AlloyDB(구글의 PostgreSQL 호환 클라우드 DB)[15][20]"
+        ]
+      },
+      "level": {
+        "basic": "RDB 를 운영하며 복제·백업·장애 전환을 설정해 본다",
+        "work": "샤딩된 DB 클러스터를 운영하며 데이터 재배치·업그레이드를 무중단으로 한다",
+        "team": "엔진이나 제어 평면 코드를 직접 고쳐 여러 테넌트가 쓰는 DB 플랫폼을 낸다[1][2]"
+      },
+      "how_far": "'운영'은 장애 당직과 용량 관리까지, '만들고'는 엔진·플랫폼 코드 기여까지입니다. 둘 중 하나만 있으면 약하다고 보는 편이 맞습니다.{추론}",
+      "refs": [
+        1,
+        2,
+        12,
+        15,
+        18,
+        20,
+        29
+      ],
+      "study": [
+        "ddia-ko",
+        "aurora-paper",
+        "spanner-paper",
+        "real-mysql"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep expertise in database internals—B-trees, MVCC, WAL, query optimization, buffer management—and strong skills in C/C++, GO or Rust.",
+      "short": "B-트리·MVCC·WAL·쿼리 최적화·버퍼 관리 같은 DB 안쪽 원리와 C/C++·Go·Rust 실력.",
+      "why": "업무 첫 줄의 엔진 기능을 만들려면 이 다섯이 바닥입니다.[1] PostgreSQL·RocksDB 는 C/C++ 로 쓰여 있어, 엔진을 고치려면 그 언어를 읽고 써야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**B-트리** · 정렬된 페이지들의 다단 트리, 찾기·범위 조회가 빠르다[29]",
+          "**MVCC(다중 버전 동시성 제어)** · 값을 덮지 않고 새 버전을 만들어, 읽는 쪽이 쓰는 쪽을 기다리지 않게 한다(아래 예시)[13]",
+          "**WAL** · 위 업무 줄 예시 참고[12]",
+          "**쿼리 최적화** · 통계로 비용을 어림해 실행 계획을 고른다[29]",
+          "**버퍼 관리** · 디스크 페이지를 메모리에 올려 두고 무엇을 내보낼지 정한다(교체 정책)[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "MVCC — 같은 행이 시점마다 다르게 보인다",
+          "lang": "python",
+          "code": "rows = [{\"v\": 100, \"xmin\": 1, \"xmax\": None}]\ndef visible(snap):\n    return [r[\"v\"] for r in rows\n            if r[\"xmin\"] <= snap and (r[\"xmax\"] is None or r[\"xmax\"] > snap)]\nrows[0][\"xmax\"] = 2; rows.append({\"v\": 150, \"xmin\": 2, \"xmax\": None})\nprint(\"1번 시점:\", visible(1), \"2번 시점:\", visible(2), \"행 버전 수:\", len(rows))\n# 1번 시점: [100] 2번 시점: [150] 행 버전 수: 2",
+          "body": "PostgreSQL 은 행마다 '만든 트랜잭션(xmin)·지운 트랜잭션(xmax)'을 달아 이렇게 고릅니다(실제 규칙은 커밋 여부까지 봄).[13] 옛 버전이 쌓이는 것이 VACUUM 이 필요한 이유입니다."
+        }
+      ],
+      "level": {
+        "basic": "다섯 개념을 그림으로 설명한다",
+        "work": "실행 계획·잠금 대기·버퍼 적중률을 보고 느린 쿼리 원인을 찾는다",
+        "team": "엔진 소스(C/C++)에서 해당 부분을 찾아 고치고 성능 차이를 잰다[1]"
+      },
+      "how_far": "CMU 15-445 수준의 과제(버퍼 풀·B+트리·동시성 제어를 직접 구현)를 끝까지 해 본 정도가 출발선이고, 실제 엔진 코드 수정 경험이 있으면 이 줄을 넘습니다.[29]{추론}",
+      "refs": [
+        1,
+        12,
+        13,
+        29
+      ],
+      "study": [
+        "cmu-15445",
+        "db-internals",
+        "pg-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hands-on experience with consensus algorithms (Raft, Paxos) and multi-region replication models that deliver strong consistency and high availability.",
+      "short": "Raft·Paxos 같은 합의 알고리즘과, 여러 지역에 복제하면서 강한 일관성을 지키는 설계 경험.",
+      "why": "로블록스는 지역이 다른 두 번째 데이터센터를 두고 active/active 로 가는 중입니다.[4] 2021년 장애의 한 원인은 Raft 로 묶인 Consul 클러스터(투표 서버 5대)의 저장소 BoltDB 였습니다 — 합의 시스템이 멈추면 그 위의 모든 것이 멈춥니다.[3]",
+      "actually": {
+        "items": [
+          "**합의(consensus)** · 여러 서버가 같은 순서로 같은 기록을 갖기로 합의 — Raft 는 리더 하나가 기록을 받아 과반이 받으면 확정한다[14]",
+          "**과반 규칙** · 복제본 n 개면 (n−1)/2 개 고장까지 견딘다(아래 예시)[14]",
+          "**지역 간 비용** · 과반이 다른 지역에 있으면 쓰기마다 지역 간 왕복 시간이 붙는다 — Spanner 가 이 비용을 시계(TrueTime)와 배치로 다룬다[15]",
+          "**강한 일관성 vs 가용성** · 지역이 끊기면 소수 쪽은 쓰기를 멈춰야 한다 — 다른 로블록스 팀은 일부러 반대(가용성 우선)를 골랐다고 적었다[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "복제본 수와 견디는 고장 수",
+          "lang": "python",
+          "code": "for n in (3, 5, 7):\n    print(f\"복제본 {n}개: 과반 {n // 2 + 1}, 견디는 고장 {(n - 1) // 2}\")\n# 복제본 3개: 과반 2, 견디는 고장 1\n# 복제본 5개: 과반 3, 견디는 고장 2\n# 복제본 7개: 과반 4, 견디는 고장 3",
+          "body": "Raft 논문의 과반 규칙입니다.[14] 지역 3곳에 1·1·1 로 두면 지역 하나가 통째로 나가도 버티지만, 쓰기마다 다른 지역의 응답을 기다려야 합니다.{추론}"
+        }
+      ],
+      "how_far": "Raft 를 직접 구현해 리더 선출·기록 복제·고장 시험까지 돌려 본 경험(MIT 6.5840 과제 수준)이 출발선입니다.[14] 이 팀 수준은 운영 중인 합의 시스템의 장애(리더 교체 폭주, 디스크 지연)를 다뤄 본 것입니다.[3]{추론}",
+      "refs": [
+        3,
+        4,
+        7,
+        14,
+        15
+      ],
+      "study": [
+        "raft-paper",
+        "mit-6824",
+        "spanner-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven success shipping high-QPS, low-latency services on container orchestration stacks (Kubernetes or Nomad) with comprehensive observability.",
+      "short": "Kubernetes 나 Nomad 위에서 초당 요청이 많고 빠른 서비스를 관측까지 갖춰 낸 경험.",
+      "why": "로블록스는 Nomad 로 컨테이너를 배치하고 Consul 로 서비스를 찾는 구조였다고 공개했고[3], 이후 셀 단위 컨테이너 구조로 옮기는 중입니다.[4][5] 같은 Storage 조직의 캐시 층은 초당 13.8억 건을 받습니다.[8]",
+      "actually": {
+        "items": [
+          "**DB 를 컨테이너에** · 상태가 있는 서비스라 이름·디스크가 고정된 배치(Kubernetes 의 StatefulSet 같은)가 필요하다[24]",
+          "**높은 QPS** · 연결 수 관리, 배치 처리, 핫 키(한 키에 몰림) 대응 — 캐시 팀은 핫 키 감지·재시도 예산·속도 제한을 썼다[8]",
+          "**관측** · 지연 분포(p50·p99)·오류율·복제 지연을 지표로, 요청 하나의 경로를 추적으로 본다[21]"
+        ]
+      },
+      "level": {
+        "basic": "서비스를 컨테이너로 올리고 지표·대시보드를 단다",
+        "work": "초당 수만 건 서비스를 p99 목표로 운영하고 경보를 건다",
+        "team": "상태 있는 DB 를 오케스트레이터 위에서 자동 교체·확장한다[24]{추론}"
+      },
+      "how_far": "'proven success' 는 실제로 내놓아 운영한 서비스의 QPS·p99 숫자를 말하라는 뜻입니다.{추론}",
+      "refs": [
+        3,
+        4,
+        5,
+        8,
+        21,
+        24
+      ],
+      "study": [
+        "k8s-statefulset",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to turn ambiguous product requirements into a clear technical roadmap and influence cross-functional stakeholders.",
+      "short": "흐릿한 요구를 분명한 기술 로드맵으로 바꾸고 여러 팀을 설득하는 능력.",
+      "why": "'모든 온라인 데이터 작업을 받치는 플랫폼'이라는 목표는 범위가 넓어, 어떤 테넌트부터 옮길지·어떤 기능을 먼저 낼지를 이 자리가 정해야 합니다.[1]{추론}",
+      "actually": {
+        "items": [
+          "제품 팀의 '빨라야 한다'를 p99 목표·용량·일관성 수준으로 바꿔 적는다[21]",
+          "여러 해짜리 이전 계획을 분기 단위 단계로 쪼갠다[23]",
+          "디렉터·제품 팀과 맞바꿈(비용 vs 지연)을 문서로 합의한다{추론}"
+        ]
+      },
+      "how_far": "직접 쓴 설계 문서·로드맵이 실제로 다른 팀의 결정을 바꾼 사례 하나면 됩니다.[23]",
+      "refs": [
+        1,
+        21,
+        23
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Passion for automation, rigorous testing, and data-driven decision-making that raises the reliability and efficiency bar.",
+      "short": "자동화·철저한 시험·숫자에 기댄 결정으로 신뢰성과 효율을 끌어올리는 태도.",
+      "why": "로블록스는 월간 사용자 가동률 99.99% 를 목표로 내걸었고, 2023년 상반기에 전년 대비 월 1억 2,500만 이용 시간의 손실을 줄였다고 숫자로 보고합니다.[4] 효율도 숫자로 봅니다 — 사설 클라우드가 이 규모에서 더 싸다는 판단입니다.[5]",
+      "actually": {
+        "items": [
+          "가동률 99.99% 는 한 달에 약 4분의 멈춤 예산이다[21]",
+          "결정 근거를 벤치마크·장애 기록 같은 측정값으로 남긴다{추론}"
+        ]
+      },
+      "how_far": "'숫자를 보고 결정을 바꾼' 사례를 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        4,
+        5,
+        21
+      ],
+      "study": [
+        "sre-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bonus: upstream contributions to PostgreSQL, RocksDB or other OSS databases; familiarity with disaggregated storage, HTAP workloads, or custom query languages.",
+      "short": "우대: 오픈소스 DB 기여, 저장 분리 구조·HTAP·자체 쿼리 언어를 알면 좋다.",
+      "why": "업무의 오픈소스 줄과 짝을 이룹니다.[1] 나머지 셋은 '차세대' DB 들이 쓰는 설계 방향입니다.{추론}",
+      "actually": {
+        "items": [
+          "**저장 분리(disaggregated storage)** · 계산 서버와 저장 서버를 떼어 따로 늘린다 — Aurora 는 DB 가 로그만 저장 층에 보내고 페이지는 저장 층이 만든다[20]",
+          "**HTAP** · 거래(OLTP)와 분석(OLAP)을 한 시스템에서 — TiDB 는 행 저장 복제본과 열 저장 복제본을 Raft 로 같이 둔다[28]",
+          "**자체 쿼리 언어** · SQL 대신 팀이 정한 질의 문법·API 를 낸다{추론}"
+        ]
+      },
+      "how_far": "셋 다 깊게 알 필요는 없고, 하나라도 논문 수준으로 설명하면 우대 줄을 채웁니다.{추론}",
+      "refs": [
+        1,
+        20,
+        28
+      ],
+      "study": [
+        "aurora-paper",
+        "tidb-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 기본급 안내 — 연 $293,800~$343,340, 주식 보상은 따로다.",
+      "why": "자격요건이 아니라 연봉 안내 문단이 같은 칸에 붙은 것입니다.[1] 공고 원문의 기본급 범위는 연 $293,800~$343,340 입니다.[1]",
+      "actually": {
+        "items": [
+          "기본급만의 범위이고 경력·지역·시장에 따라 벗어날 수 있다[1]",
+          "정규직은 주식 보상과 복지를 따로 받는다[1][10]"
+        ]
+      },
+      "how_far": "위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        10
+      ],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "PostgreSQL·MySQL·RocksDB 같은 엔진 코드를 직접 고쳐 본 사람[1]",
+      "Raft 기반 시스템을 운영하며 장애를 겪어 본 사람[3][14]",
+      "커널 추적 도구로 p99 를 줄여 본 사람[17]",
+      "무중단 이전·스키마 변경을 큰 규모에서 해 본 사람[8][25]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어려울 수 있다고 공고가 적었다[1]",
+      "DB 를 '쓰기만' 한 경력은 맞지 않는다 — 엔진·플랫폼을 만든 경험을 본다[2]",
+      "자체 DB 의 내부 설계는 공개되지 않아 입사 전 미리 볼 자료가 적다"
+    ]
+  },
+  "interview": [
+    {
+      "q": "WAL 을 쓰는데도 데이터가 사라질 수 있는 경우는?",
+      "a": "fsync 전에 '저장됨'을 답한 경우, 디스크가 쓰기를 거짓으로 확인한 경우, 복제 전에 리더가 죽은 경우 — 기록·확정·복제 순서를 묻는 질문.[12][14]"
+    },
+    {
+      "q": "지역 셋에 걸친 강한 일관성 DB 에서 쓰기 지연을 줄이려면?",
+      "a": "리더 배치, 과반 구성, 읽기 전용 복제본, Spanner 식 시계 활용의 맞바꿈.[15][14]"
+    },
+    {
+      "q": "테넌트 하나를 무중단으로 다른 클러스터로 옮기는 절차를 설계해 보세요.",
+      "a": "스냅숏 + WAL 따라잡기 → 이중 쓰기·일치 확인 → 읽기 전환 → 정리. 회사 캐시 팀이 공개한 순서와 견준다.[8][12]"
+    },
+    {
+      "q": "p99 가 갑자기 두 배가 됐습니다. 무엇부터 보나요?",
+      "a": "배경 작업(압축·VACUUM)·디스크 대기·락·한 샤드 쏠림을 커널 추적으로 가르는 순서.[16][17][18]"
+    },
+    {
+      "q": "합의 시스템이 장애의 원인이었던 사례를 아나요?",
+      "a": "로블록스 2021년 장애 — Consul(Raft)의 저장소 BoltDB 와 스트리밍 기능이 겹친 사례와 그 뒤 바꾼 것.[3]"
+    },
+    {
+      "q": "PostgreSQL 에 패치를 올려 본 적이 있나요? 없다면 어떤 순서로 하겠어요?",
+      "a": "메일링 리스트·커밋페스트 절차를 아는지, 받아들여지게 하는 설득 방식을 묻는 질문.[19]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer - Roblox Database",
+      "url": "https://careers.roblox.com/jobs/8036892",
+      "kind": "posting",
+      "date": "2026-12 확인",
+      "note": "기본급 범위는 공고(그린하우스 공개 데이터의 같은 공고)"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Careers · Engineering Director, Storage",
+      "url": "https://careers.roblox.com/jobs/8204659",
+      "kind": "posting",
+      "date": "2026-12 확인",
+      "note": "같은 Storage 조직의 디렉터 공고 — 1엑사바이트·동접 4,500만·대부분 자체 구축"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01-20",
+      "note": "Consul(Raft)·BoltDB·Nomad, 73시간 장애"
+    },
+    {
+      "n": 4,
+      "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+      "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+      "kind": "company",
+      "date": "2023-12-07",
+      "note": "셀·두 번째 데이터센터·active/active·99.99%"
+    },
+    {
+      "n": 5,
+      "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+      "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+      "kind": "company",
+      "date": "2024-07-16"
+    },
+    {
+      "n": 6,
+      "title": "The Infrastructure Supporting Record-Breaking Experiences",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+      "kind": "company",
+      "date": "2025-06-24",
+      "note": "주간 운영 리듬·카오스 테스트·TACO Tuesday"
+    },
+    {
+      "n": 7,
+      "title": "Delivering Large-Scale Platform Reliability",
+      "url": "https://about.roblox.com/newsroom/2022/04/delivering-large-scale-platform-reliability",
+      "kind": "company",
+      "date": "2022-04-29",
+      "note": "다른 팀(계정) 수석 엔지니어의 글"
+    },
+    {
+      "n": 8,
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "kind": "company",
+      "date": "2026-03-24"
+    },
+    {
+      "n": 9,
+      "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+      "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+      "kind": "company",
+      "date": "2026-12-03"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "미국 직무 기준"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "reference",
+      "date": "2026-02",
+      "note": "표지의 본사 주소"
+    },
+    {
+      "n": 12,
+      "title": "PostgreSQL 문서 · Write-Ahead Logging (WAL)",
+      "url": "https://www.postgresql.org/docs/current/wal-intro.html",
+      "kind": "reference"
+    },
+    {
+      "n": 13,
+      "title": "PostgreSQL 문서 · Concurrency Control — Introduction (MVCC)",
+      "url": "https://www.postgresql.org/docs/current/mvcc-intro.html",
+      "kind": "reference"
+    },
+    {
+      "n": 14,
+      "title": "Ongaro · Ousterhout · In Search of an Understandable Consensus Algorithm (Raft, USENIX ATC 2014)",
+      "url": "https://raft.github.io/raft.pdf",
+      "kind": "reference",
+      "date": "2014"
+    },
+    {
+      "n": 15,
+      "title": "Corbett 외 · Spanner: Google's Globally-Distributed Database (OSDI 2012)",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf",
+      "kind": "reference",
+      "date": "2012"
+    },
+    {
+      "n": 16,
+      "title": "Dean · Barroso · The Tail at Scale (CACM 2013)",
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "kind": "reference",
+      "date": "2013"
+    },
+    {
+      "n": 17,
+      "title": "Brendan Gregg · Linux Extended BPF (eBPF) Tracing Tools",
+      "url": "https://www.brendangregg.com/ebpf.html",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "RocksDB Wiki",
+      "url": "https://github.com/facebook/rocksdb/wiki",
+      "kind": "reference"
+    },
+    {
+      "n": 19,
+      "title": "PostgreSQL Wiki · Submitting a Patch",
+      "url": "https://wiki.postgresql.org/wiki/Submitting_a_Patch",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Verbitski 외 · Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases (SIGMOD 2017)",
+      "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases",
+      "kind": "reference",
+      "date": "2017"
+    },
+    {
+      "n": 21,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference"
+    },
+    {
+      "n": 22,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "Kubernetes 문서 · StatefulSets",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "github/gh-ost — GitHub's online schema migration for MySQL",
+      "url": "https://github.com/github/gh-ost",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Jepsen · Analyses",
+      "url": "https://jepsen.io/analyses",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly)",
+      "url": "https://dataintensive.net/",
+      "kind": "reference",
+      "note": "6장 파티셔닝 — 재조정 방식"
+    },
+    {
+      "n": 28,
+      "title": "Huang 외 · TiDB: A Raft-based HTAP Database (VLDB 2020)",
+      "url": "https://www.vldb.org/pvldb/vol13/p3072-huang.pdf",
+      "kind": "reference",
+      "date": "2020"
+    },
+    {
+      "n": 29,
+      "title": "CMU 15-445/645 Intro to Database Systems",
+      "url": "https://15445.courses.cs.cmu.edu/",
+      "kind": "reference",
+      "note": "버퍼 풀·B+트리·쿼리 최적화·동시성 제어 강의"
+    }
+  ],
+  "resources": [
+    {
+      "id": "cmu-15445",
+      "title": "CMU 15-445/645 Intro to Database Systems",
+      "by": "Carnegie Mellon University · Andy Pavlo",
+      "kind": "course",
+      "url": "https://15445.courses.cs.cmu.edu/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "DB 안쪽 요건(B-트리·버퍼 관리·쿼리 최적화·MVCC)을 직접 구현 과제로 채웁니다."
+    },
+    {
+      "id": "db-internals",
+      "title": "Database Internals",
+      "by": "Alex Petrov · O'Reilly · 2019",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/",
+      "lang": "en",
+      "level": "심화",
+      "why": "저장 엔진(B-트리·LSM)과 분산 합의 안쪽 — 업무 첫 줄과 내부 요건을 한 권으로 다룹니다."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "복제·파티셔닝·트랜잭션·일관성 — 샤딩·이전·지역 간 복제 줄을 한국어로 잡습니다."
+    },
+    {
+      "id": "real-mysql",
+      "title": "Real MySQL 8.0",
+      "by": "백은빈 · 이성욱 · 위키북스",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=Real%20MySQL%208.0",
+      "lang": "ko",
+      "level": "실무",
+      "why": "InnoDB 의 버퍼 풀·리두 로그·잠금·실행 계획을 한국어로 — 예로 든 MySQL/InnoDB 운영 경험을 보강합니다."
+    },
+    {
+      "id": "pg-docs",
+      "title": "PostgreSQL 공식 문서 · Internals (WAL·MVCC·Planner)",
+      "by": "PostgreSQL Global Development Group",
+      "kind": "doc",
+      "url": "https://www.postgresql.org/docs/current/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공고가 이름으로 꼽은 Postgres 의 WAL·MVCC·플래너를 원본 문서로 읽습니다."
+    },
+    {
+      "id": "rocksdb-wiki",
+      "title": "RocksDB Wiki",
+      "by": "Meta · RocksDB 프로젝트",
+      "kind": "doc",
+      "url": "https://github.com/facebook/rocksdb/wiki",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "LSM 저장 형식·압축·튜닝 — RocksDB 기여 줄의 출발점입니다."
+    },
+    {
+      "id": "raft-paper",
+      "title": "In Search of an Understandable Consensus Algorithm (Raft)",
+      "by": "Diego Ongaro · John Ousterhout · USENIX ATC 2014",
+      "kind": "doc",
+      "url": "https://raft.github.io/raft.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "합의 알고리즘 요건 — 리더 선출·기록 복제·과반 규칙을 원 논문으로."
+    },
+    {
+      "id": "mit-6824",
+      "title": "MIT 6.5840 Distributed Systems",
+      "by": "MIT",
+      "kind": "course",
+      "url": "https://pdos.csail.mit.edu/6.824/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "Raft 를 Go 로 직접 구현하고 샤딩된 키-값 저장소까지 만드는 과제 — 합의·샤딩 줄을 손으로 채웁니다."
+    },
+    {
+      "id": "spanner-paper",
+      "title": "Spanner: Google's Globally-Distributed Database",
+      "by": "Corbett 외 · OSDI 2012",
+      "kind": "doc",
+      "url": "https://static.googleusercontent.com/media/research.google.com/en//archive/spanner-osdi2012.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "여러 지역 복제 + 강한 일관성을 실제로 만든 설계 — 지역 간 복제 줄의 기준점입니다."
+    },
+    {
+      "id": "aurora-paper",
+      "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases",
+      "by": "Verbitski 외 · SIGMOD 2017",
+      "kind": "doc",
+      "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "저장 분리(disaggregated storage) 우대 줄 — '로그가 곧 DB' 설계를 봅니다."
+    },
+    {
+      "id": "tidb-paper",
+      "title": "TiDB: A Raft-based HTAP Database",
+      "by": "Huang 외 · VLDB 2020",
+      "kind": "doc",
+      "url": "https://www.vldb.org/pvldb/vol13/p3072-huang.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "HTAP 우대 줄 — 행·열 저장 복제본을 Raft 로 같이 두는 구조."
+    },
+    {
+      "id": "systems-perf",
+      "title": "Systems Performance: Enterprise and the Cloud, 2nd Edition",
+      "by": "Brendan Gregg · Addison-Wesley · 2020",
+      "kind": "book",
+      "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+      "lang": "en",
+      "level": "심화",
+      "why": "커널 수준 추적·프로파일링 업무 줄 — perf·eBPF 로 지연 원인을 찾는 방법론."
+    },
+    {
+      "id": "tail-at-scale",
+      "title": "The Tail at Scale",
+      "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013",
+      "kind": "doc",
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "꼬리 지연을 줄이는 업무 줄 — 왜 생기고 어떤 기법(중복 요청 등)으로 줄이나."
+    },
+    {
+      "id": "jepsen",
+      "title": "Jepsen Analyses",
+      "by": "Kyle Kingsbury",
+      "kind": "doc",
+      "url": "https://jepsen.io/analyses",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "분산 DB 를 고장 속에서 시험하는 법 — '철저한 시험'·장애 훈련 줄의 실제 예."
+    },
+    {
+      "id": "k8s-statefulset",
+      "title": "Kubernetes 문서 · StatefulSets",
+      "by": "Kubernetes",
+      "kind": "doc",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "상태 있는 DB 를 컨테이너 오케스트레이터에 올리는 기본 단위."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016 (온라인 무료)",
+      "kind": "book",
+      "url": "https://sre.google/books/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "가동률 목표·사후 회고·자동화 — 운영 관련 업무 줄 셋을 운영 언어로 바꿉니다."
+    },
+    {
+      "id": "rbx-outage",
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "by": "Roblox · 2022",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사가 직접 쓴 사후 분석 — Raft·저장소(BoltDB) 문제가 플랫폼 전체를 멈춘 사례입니다."
+    },
+    {
+      "id": "rbx-cache",
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "같은 Storage 조직의 무중단 이전·핫 키 대응 — 제어 평면 줄의 회사 사례."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "실무",
+      "why": "멘토링·로드맵·여러 팀 설득 — 수석의 일 세 줄을 사례로 설명합니다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "DB 엔진 안쪽 다지기",
+      "time": "6~8주",
+      "goal": "버퍼 풀·B+트리·MVCC·WAL 을 직접 구현해 보고 설명할 수 있다.",
+      "task": "CMU 15-445 과제를 따라 작은 저장 엔진을 만들고, 가상 쓰기 10만 건 중간에 프로세스를 죽인 뒤 WAL 로 복구되는지 확인한다.",
+      "resources": [
+        "cmu-15445",
+        "db-internals",
+        "real-mysql"
+      ]
+    },
+    {
+      "title": "실제 엔진 읽기",
+      "time": "3~4주",
+      "goal": "PostgreSQL·RocksDB 의 WAL·MVCC·압축 코드를 찾아 읽고 설정이 성능에 주는 영향을 잰다.",
+      "task": "로컬 PostgreSQL 에 가상 주문 표를 만들고 VACUUM·체크포인트 설정을 바꿔 가며 p99 쓰기 지연 차이를 표로 남긴다.",
+      "resources": [
+        "pg-docs",
+        "rocksdb-wiki"
+      ]
+    },
+    {
+      "title": "합의와 샤딩",
+      "time": "6주",
+      "goal": "Raft 를 구현하고, 샤드를 옮기는 키-값 저장소를 만들 수 있다.",
+      "task": "MIT 6.5840 의 Raft·샤드 KV 과제를 끝내고, 노드를 무작위로 죽이는 시험에서 데이터가 일관되는지 확인한다.",
+      "resources": [
+        "raft-paper",
+        "mit-6824",
+        "ddia-ko",
+        "spanner-paper",
+        "jepsen"
+      ]
+    },
+    {
+      "title": "성능과 꼬리 지연",
+      "time": "3주",
+      "goal": "eBPF·perf 로 지연 원인을 찾아 p99 를 줄이고 전후를 숫자로 보인다.",
+      "task": "위 PostgreSQL 실험에 부하를 걸고 플레임 그래프를 떠 가장 큰 지연 원인 하나를 고친 뒤 p50·p99 를 비교한다.",
+      "resources": [
+        "systems-perf",
+        "tail-at-scale"
+      ]
+    },
+    {
+      "title": "운영과 수석의 일",
+      "time": "2~3주",
+      "goal": "무중단 이전 계획과 사후 회고를 문서로 쓰고, 로드맵으로 설득할 수 있다.",
+      "task": "로블록스 2021 장애 글을 한 장 회고 양식으로 다시 쓰고, '테넌트 하나를 다른 지역으로 옮기기' 설계 문서를 두 쪽으로 쓴다.",
+      "resources": [
+        "rbx-outage",
+        "rbx-cache",
+        "sre-book",
+        "k8s-statefulset",
+        "staffeng",
+        "aurora-paper",
+        "tidb-paper"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $293,800~$343,340(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(시작 범위)",
+        "value": "연 $293,800 ~ $343,340",
+        "basis": "공고 · 2026-12",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+      },
+      {
+        "label": "같은 Storage 조직 디렉터 공고",
+        "value": "연 $399,420 ~ $457,970",
+        "basis": "공고 · 2026-12",
+        "note": "Engineering Director, Storage 공고의 시작 기본급 — 직급이 다른 같은 조직 비교용.[2]"
+      }
+    ],
+    "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고, 회사는 같은 직무·레벨·지역·성과면 같은 보상 목표를 둔다고 밝힙니다.[10] 같은 'Principal' 제목이라도 공고마다 범위가 다릅니다(예: 크리에이터 저장 수석 공고는 $345,040~) — 내부 레벨이 다를 수 있습니다.{추론} 미국 상장사 공시에는 한국식 '직원 평균 급여'가 없어 평균 줄은 싣지 않았습니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "재무",
+        "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+      },
+      {
+        "name": "근무",
+        "detail": "1년에 최대 8주 어디서나 근무"
+      },
+      {
+        "name": "수당",
+        "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사의 다른 풀이와 같은 출처). 지역·고용 형태에 따라 다르다.[10]"
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[10]",
+    "note": "주소는 2025 회계연도 10-K 표지[11], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  },
+  "caveat": "로블록스 데이터베이스 팀이 직접 쓴 기술 글·발표는 찾지 못했습니다(받은 영상 없음 — 회사 인프라 페이지의 'Active/Active and Data Storage' 팟캐스트는 내용을 확인하지 못해 쓰지 않았습니다). 회사 근거는 같은 Storage 조직의 디렉터 공고와 인프라·장애·캐시 글이고, 엔진 안쪽(WAL·MVCC·합의·샤딩)은 PostgreSQL 문서·Raft·Spanner 논문 같은 공개 자료로 '보통 이런 것'을 보였습니다. 자체 DB 가 PostgreSQL·RocksDB 를 바탕으로 하는지는 공고의 이름 언급뿐이라 단정하지 않았습니다."
+}

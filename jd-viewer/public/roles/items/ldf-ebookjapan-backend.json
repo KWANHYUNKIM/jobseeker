@@ -1,0 +1,549 @@
+{
+ "id": "ldf-ebookjapan-backend",
+ "company": "LINE Digital Frontier",
+ "role": "ebookjapan 백엔드 엔지니어 (일본 도쿄 근무)",
+ "team": "ebookjapan 백엔드 (구매·결제 / 웹 서비스 / 입고·상품 데이터 3팀)",
+ "jobs": [
+  "wanted-377334"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "일본 전자책 판매 서비스 **ebookjapan**의 서버 — 결제·쿠폰·책장 API, 웹 서비스 API·검색, 출판사에서 들어오는 책 데이터 — 를 만들고 운영합니다. 100% 자사 서비스·사내 개발이고, 세 팀 중 하나에 경험·희망을 보고 배치됩니다.[1][2]",
+  "env": "구매·결제 팀은 Kotlin/Spring Boot + AWS ECS, 웹 서비스 팀은 PHP/Symfony + OpenSearch, 입고·상품 데이터 팀은 PHP/Symfony + Python 배치입니다. DB는 Aurora(MySQL)·Redis·Cassandra, 앞단 CDN은 Akamai입니다.[2]",
+  "oneline": "**틀리면 안 되는 결제와, 커지는 데이터를 버티는 DB를 다루는 서버 개발자.** 서버 경력 3년 이상, 일본어 비즈니스 수준과 일본 이주가 조건입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "・ebookjapanサービスの新機能開発やサーバサイドAPI設計",
+   "short": "책을 사고·쿠폰을 쓰고·책장에 쌓는 기능의 서버 API를 설계하고 만드는 일 — 기획 단계부터 들어간다.",
+   "why": "ebookjapan은 만화 중심 **160만 권 넘는** 전자책을 파는 서비스이고, 백엔드는 세 영역으로 나뉩니다.[2] 회사 채용 페이지는 이 자리를 '보수·운영만 맡는 자리가 아니다'라고 적었고, 과제 발견·제안·사양 검토·요건 정의·설계·개발·출시·운영을 희망에 따라 맡을 수 있다고 했습니다.[1][2] 2024년 운영사(이북이니셔티브재팬)가 LDF에 합병되면서 같은 회사가 LINEマンガ와 ebookjapan을 함께 운영합니다.[6]",
+   "actually": {
+    "intro": "회사가 밝힌 팀별 일입니다.[2]",
+    "items": [
+     "**구매·결제** — 결제·쿠폰·책장(산 책 목록)처럼 독자가 직접 쓰는 기능의 API. Kotlin/Spring Boot, AWS ECS(컨테이너를 띄워 주는 AWS 서비스)[2][26]",
+     "**웹 서비스** — ebookjapan 웹의 API, 기획팀이 낸 기능 개선, 검색 기능 개발·운영. PHP/Symfony, OpenSearch(전문 검색 엔진)[2][20]",
+     "**입고·상품 데이터** — 출판사가 보내는 전자책을 받는 입고 시스템, 서지(책 제목·저자·권 정보)·상품 데이터 관리, 사내 API와 배치. 이 데이터는 ebookjapan과 LINEマンガ가 같이 쓴다[2]",
+     "두 서비스가 백엔드 업무를 합치기로 한 것은 2021년 발표 때부터다 — 입고·관리·조달·제공을 공통화한다고 했다[7]",
+     "사업 분석팀이 매출·이용자 수를 매일 보므로, 출시한 기능의 효과를 데이터로 확인할 수 있다[2]"
+    ]
+   },
+   "how_far": "어느 팀이든 **기획과 사양을 맞추고 API를 설계·구현·테스트·출시까지 혼자 끌고 가는 것**이 최소선입니다. {추론} 기능의 우선순위는 기획(PdM)이 정하고, 이 자리는 그 사양을 API 모양과 데이터 구조로 바꾸는 쪽을 맡습니다.[2][9]",
+   "refs": [1, 2, 6, 7, 9, 20, 26],
+   "study": ["hrmos-ldf-be", "webapi-good-parts", "spring-boot-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "・企画/フロントエンドチームとの仕様検討",
+   "short": "기획이 원하는 기능을 화면팀과 함께 'API가 무엇을 주고받나'로 바꾸는 일.",
+   "why": "LDF에서 백엔드와 프론트엔드는 **다른 팀**이고, 기술 선택은 팀에서 이야기해 정합니다.[2] 같은 서비스 프론트엔드 인터뷰에서는 연재(화 단위 판매)·23시간 타이머 무료 같은 기능을 기획·디자이너·백엔드와 조건표를 맞춰 가며 만들었다고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "기획서의 조건(누가·언제 무료인가·어떤 쿠폰이 겹치나)을 표로 풀어 빠진 경우를 묻는다. {추론}",
+     "화면이 한 번에 필요한 값을 묶어 줄지, 나눠 줄지 — 호출 수와 캐시를 같이 정한다. 프론트엔드가 열람 이력 호출을 세션당 한 번으로 줄인 일이 있다[4]",
+     "API 명세(요청·응답 모양, 오류 코드)를 먼저 쓰고 양쪽이 그걸 기준으로 동시에 만든다. 회사는 AI로 API 명세와 구현의 어긋남을 검사한다고 적었다[2]",
+     "회의·명세·리뷰가 모두 일본어다[2]"
+    ]
+   },
+   "how_far": "사양의 '무엇'은 기획이 정하고, 이 자리는 **'어떻게 주고받나'와 '안 되는 경우'를 먼저 짚는 것**까지입니다. {추론}",
+   "refs": [2, 4],
+   "study": ["webapi-good-parts", "techplay-ebj"]
+  },
+  {
+   "section": "task",
+   "quote": "・システムの安定稼働、リファクタリング",
+   "short": "서비스가 멈추지 않게 지키고, 오래된 코드를 기능을 바꾸지 않은 채 조금씩 고쳐 쓰는 일.",
+   "why": "회사가 밝힌 팀별 과제가 곧 이 줄입니다 — 구매·결제는 데이터가 늘어나도 성능 유지, 웹 서비스는 **PHP 버전 올리기**, 입고 팀은 '낡은 시스템의 정리·재작성과 내재화'.[2] 장애가 나면 개인 책임을 묻기보다 설계·구조를 다시 보는 쪽을 중시한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**PHP 버전 올리기** — PHP는 버전마다 보안 지원 기한이 정해져 있어 기한이 지나기 전에 옮겨야 한다[19]",
+     "**조금씩 바꾸기** — 옛 기능 앞에 새 구현을 세우고 요청을 조금씩 옮기는 방식(교살자 무화과 패턴)이 흔하다[30]",
+     "리팩터링 전에 지금 동작을 고정하는 테스트를 먼저 붙인다. {추론}",
+     "장애 뒤에는 원인·재발 방지를 문서로 남긴다(사람 탓 없는 회고).[2]"
+    ]
+   },
+   "how_far": "운영 플랫폼(공통 인프라)은 따로 있고, 이 자리는 **자기 팀 서비스의 경보를 보고 원인을 찾고, 큰 재작성 대신 작은 단계로 고쳐 나가는 것**이 최소선입니다. {추론}",
+   "refs": [2, 19, 30],
+   "study": ["strangler-fig", "php-versions"]
+  },
+  {
+   "section": "task",
+   "quote": "・コードレビューによる品質担保",
+   "short": "동료 PR을 읽고 버그·설계·성능 문제를 짚어, 결제처럼 틀리면 안 되는 코드를 지키는 일.",
+   "why": "구매·결제 팀은 회사 표현으로 '틀리면 안 되는 영역'입니다.[2] 회사는 PR 리뷰에도 AI를 쓴다고 밝혔지만, 사람 리뷰를 없앤다는 말은 없습니다.[2]",
+   "actually": {
+    "items": [
+     "같은 요청이 두 번 와도 한 번만 결제되나(멱등성) — 결제 코드 리뷰의 단골 질문이다[10]",
+     "새 쿼리가 인덱스를 타나, 반복문 안에서 쿼리를 부르지 않나(N+1). {추론}",
+     "트랜잭션 범위가 외부 결제 호출까지 감싸지 않나. {추론}",
+     "리뷰는 '코드 건강을 나아지게 하면 승인'이 기본 기준이다[21]"
+    ]
+   },
+   "how_far": "결제·DB 변경 PR에서 **위험한 곳을 근거와 함께 짚을 수 있는 정도**가 최소선입니다. {추론}",
+   "refs": [2, 10, 21, 22],
+   "study": ["google-review"]
+  },
+  {
+   "section": "task",
+   "quote": "・DB設計およびチューニング",
+   "short": "책장·구매 기록처럼 계속 쌓이는 표를 설계하고, 느린 쿼리를 인덱스·쿼리 수정으로 빠르게 하는 일.",
+   "why": "구매·결제 팀 과제가 '데이터가 늘어나도 성능 유지·향상'과 '기존 데이터 구조를 살린 기능 추가'입니다.[2] 결제와 DB 성능 개선을 하고 싶은 사람을 찾는다고 적었습니다.[2]",
+   "actually": {
+    "intro": "MySQL 공식 문서의 일반 방법입니다. ebookjapan의 실제 표 구조는 공개되지 않았습니다.[11][12]",
+    "items": [
+     "`EXPLAIN`으로 실행 계획을 보고 전체 훑기(full scan)·정렬용 임시 표를 찾는다[12]",
+     "'이 사용자의 최근 구매 20권'처럼 조건 + 정렬이 함께 있으면 **(user_id, purchased_at) 복합 인덱스** 하나로 찾기와 정렬을 같이 끝낸다[11]",
+     "책장처럼 사용자마다 수천 권이 쌓이는 표는 페이지 넘기기를 OFFSET 대신 '마지막으로 본 값 다음부터'로 바꾼다. {추론}",
+     "Aurora(AWS의 MySQL 호환 DB)에서는 읽기 전용 복제본으로 조회를 나눈다[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "복합 인덱스 하나로 바뀌는 실행 계획 (가상 데이터 20만 건, 파이썬 sqlite3로 실행)",
+     "body": "가상 구매 기록 20만 건에서 '사용자 1명의 최근 20권'을 200번 조회했습니다. 인덱스 전에는 표 전체를 훑고(SCAN) 정렬용 임시 B-트리를 만들었고, (user_id, purchased_at) 인덱스를 만든 뒤에는 인덱스로 바로 찾았습니다(SEARCH … USING INDEX). 이 PC에서 **547ms → 1.3ms**였습니다. MySQL에서도 EXPLAIN으로 같은 차이를 봅니다.[11][12]",
+     "lang": "python",
+     "code": "q = \"select book_id from purchase where user_id=? order by purchased_at desc limit 20\"\n# 인덱스 전: SCAN purchase / USE TEMP B-TREE FOR ORDER BY\ndb.execute(\"create index ix_user_time on purchase(user_id,purchased_at)\")\n# 인덱스 후: SEARCH purchase USING INDEX ix_user_time (user_id=?)\n# 200번 조회 547ms → 1.3ms"
+    }
+   ],
+   "level": {
+    "basic": "정규화로 표를 나누고, WHERE·JOIN·GROUP BY를 쓰고, 기본 키·외래 키를 정한다.",
+    "work": "EXPLAIN을 읽고 복합 인덱스 순서를 정하며, 큰 표에 컬럼·인덱스를 서비스 중단 없이 더한다.",
+    "team": "늘어나는 구매·책장 데이터에서 성능을 유지하고, 기존 구조를 깨지 않고 기능을 얹는다.[2]"
+   },
+   "how_far": "DB 운영(백업·장애 조치)은 인프라 쪽과 나누고, 이 자리는 **자기 서비스의 표 설계·인덱스·쿼리를 책임지는 것**이 최소선입니다. {추론}",
+   "refs": [2, 11, 12, 13],
+   "study": ["real-mysql", "sql-jissen", "mysql-optimization"]
+  },
+  {
+   "section": "task",
+   "quote": "＜開発環境（言語やアーキテクチャ、開発手法、利用ツールなど）＞ ・言語: Java, Kotlin, PHP, Python",
+   "short": "팀마다 주력 언어가 다르다 — 결제는 Kotlin, 웹·입고는 PHP, 배치는 Python.",
+   "why": "회사 채용 페이지는 '팀에 따라 주 언어가 다르다'고 적었습니다 — 구매·결제는 Kotlin, 웹 서비스·입고는 PHP, 배치는 Python, 그리고 Java.[2]",
+   "actually": {
+    "items": [
+     "Kotlin은 JVM 위에서 돌아 Java 라이브러리를 그대로 쓰고, Spring Boot를 공식 지원한다[18]",
+     "PHP는 Symfony 프레임워크와 짝을 이룬다[16]",
+     "Python은 입고 팀의 배치 작업에 쓴다[2]"
+    ]
+   },
+   "how_far": "넷을 다 할 필요는 없습니다 — 자격요건은 Java·Kotlin·PHP **중 하나**입니다.[1] 배치될 팀의 언어를 입사 후 익히는 것으로 보입니다. {추론}",
+   "refs": [1, 2, 16, 18],
+   "study": ["kotlin-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "・フレームワーク: Spring Boot, Symfony",
+   "short": "Kotlin 쪽은 Spring Boot, PHP 쪽은 Symfony — 둘 다 API 서버를 짜는 틀이다.",
+   "why": "구매·결제 팀이 Kotlin/Spring Boot, 웹 서비스·입고 팀이 PHP/Symfony입니다.[2]",
+   "actually": {
+    "items": [
+     "Spring Boot — 설정을 자동으로 잡아 주는 스프링. 컨트롤러·서비스·리포지토리로 층을 나눈다[17]",
+     "Symfony — 라우팅·의존성 주입·Doctrine(DB 매핑) 같은 부품을 묶은 PHP 프레임워크[16]",
+     "둘 다 '요청 → 컨트롤러 → 서비스 → DB' 구조라, 한쪽을 알면 다른 쪽 코드를 읽는 데 오래 걸리지 않는다. {추론}"
+    ]
+   },
+   "refs": [2, 16, 17],
+   "study": ["spring-boot-docs", "symfony-docs", "wiki-spring-boot"]
+  },
+  {
+   "section": "task",
+   "quote": "・DB: MySQL/Aurora, Redis, Cassandra",
+   "short": "주 저장소는 MySQL(Aurora), 빠른 임시 저장은 Redis, 아주 많이 쌓이는 기록은 Cassandra.",
+   "why": "회사가 적은 DB·검색 목록은 Aurora(MySQL)·ElastiCache·OpenSearch·Redis·Cassandra입니다.[2] 어느 데이터를 어디에 두는지는 공개되지 않았습니다.",
+   "actually": {
+    "intro": "각 저장소가 보통 맡는 일입니다(공식 문서 기준).",
+    "items": [
+     "**Aurora(MySQL)** — 구매·결제처럼 정확해야 하는 기록. 트랜잭션이 된다[13]",
+     "**Redis(ElastiCache)** — 자주 읽는 값을 잠깐 담는 캐시. 키마다 유효 시간(TTL)을 건다[14]",
+     "**Cassandra** — 여러 서버에 나눠 쓰기가 빠른 DB. 조회 방식(어떤 키로 읽나)을 먼저 정하고 표를 그에 맞춰 만든다[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "캐시 적중률이 DB 요청을 얼마나 줄이나 (가상 값, 파이썬)",
+     "body": "초당 5,000건의 조회가 올 때 캐시 적중률이 0%면 DB에 5,000건, 80%면 1,000건, 95%면 **250건**이 갑니다. 적중률 몇 %p가 DB 부담을 몇 배로 가릅니다.",
+     "lang": "python",
+     "code": "rps = 5000\nfor hit in (0, 0.8, 0.95):\n    print(f\"적중률 {hit:.0%}: DB 초당 {rps*(1-hit):.0f}건\")\n# 0%: 5000건 / 80%: 1000건 / 95%: 250건"
+    }
+   ],
+   "refs": [2, 13, 14, 15],
+   "study": ["real-mysql", "cassandra-docs", "redis-expire"]
+  },
+  {
+   "section": "task",
+   "quote": "インフラ: AWS, Akamai, Private Cloud",
+   "short": "서버는 AWS와 사내 클라우드, 사용자 앞단은 Akamai(CDN)가 받는다.",
+   "why": "회사가 적은 AWS 서비스는 ECS·EC2·S3·Lambda·Athena·CloudWatch·CloudFormation·CodeDeploy입니다.[2] 'Private Cloud'는 사내 클라우드이고, ebookjapan은 Yahoo! JAPAN(지금 LINE야후) 계열 서비스로 운영돼 왔습니다.[8] 어떤 시스템이 어디에 있는지는 공개되지 않았습니다.",
+   "actually": {
+    "items": [
+     "**Akamai** — 전 세계에 둔 캐시 서버(CDN)가 정적 파일·일부 응답을 대신 내줘 원 서버 부담을 줄인다[25]",
+     "**ECS** — 도커 컨테이너를 띄우고 수를 늘리는 AWS 서비스. 구매·결제 API가 여기서 돈다[2][26]",
+     "**CloudWatch** — 지표·로그·경보. 장애를 처음 알아채는 곳이다[2]",
+     "**Athena** — S3에 쌓인 로그를 SQL로 조회한다[2]"
+    ]
+   },
+   "how_far": "인프라 전담이 아니어도 **자기 서비스의 배포·로그·경보를 혼자 볼 수 있는 정도**가 최소선으로 보입니다. {추론}",
+   "refs": [2, 8, 25, 26],
+   "study": ["aws-ecs-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "・CI/CD: CodePipeline, GitHub Actions",
+   "short": "코드를 올리면 테스트·빌드·배포가 자동으로 도는 파이프라인 — AWS CodePipeline과 GitHub Actions.",
+   "why": "회사는 개발 도구로 Docker·GitHub·Jira·CodePipeline·GitHub Actions를 적었고, AI로 출시 준비를 자동화한다고 했습니다.[2]",
+   "actually": {
+    "items": [
+     "GitHub Actions — PR마다 테스트·정적 검사를 돌린다(YAML로 단계 정의)[24]",
+     "CodePipeline — 소스 → 빌드 → 배포 단계를 잇는 AWS 서비스. CodeDeploy·ECS 배포와 이어진다[23]",
+     "흔한 흐름: PR 테스트 → 병합 → 이미지 빌드 → 검증 환경 → 운영 배포. {추론}"
+    ]
+   },
+   "refs": [2, 23, 24],
+   "study": ["gha-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "・開発端末: 入社前に希望スペックを確認の上、社内規程に基づき手配/外部モニターや検証端末の貸与あり",
+   "short": "입사 전에 원하는 사양을 물어 개발 장비를 맞춰 주고, 모니터·검증용 기기도 빌려준다.",
+   "why": "같은 회사 프론트엔드 공고에도 같은 문장이 있습니다 — 회사 공통 제도입니다.[1][34]",
+   "refs": [1, 34]
+  },
+  {
+   "section": "qualification",
+   "quote": "・サーバーサイド開発経験 3年以上",
+   "short": "실서비스 서버를 만들고 운영해 본 3년 — 혼자 기능 하나를 끝까지 맡을 수 있는 연차라서.",
+   "why": "회사 채용 페이지의 첫 요건이고, 원티드 공고는 경력 3~15년으로 올렸습니다.[1][2] 보수만이 아니라 과제 발견부터 운영까지 맡는 자리라서입니다.[2]",
+   "how_far": "연차보다 **운영 중인 서비스의 API를 설계·출시하고 장애를 겪어 본 경험**이 핵심으로 보입니다. {추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Java, Kotlin, PHP いずれかの開発経験",
+   "short": "셋 중 하나면 된다 — Java·Kotlin이면 결제 팀, PHP면 웹·입고 팀에 바로 맞는다.",
+   "why": "팀마다 주 언어가 달라서입니다(결제 Kotlin, 웹·입고 PHP).[2]",
+   "level": {
+    "basic": "컬렉션·예외·클래스로 웹 API 하나를 만든다.",
+    "work": "프레임워크(Spring Boot 또는 Symfony)로 트랜잭션·테스트까지 갖춘 API를 운영한다.",
+    "team": "Java 출신이 Kotlin으로, PHP 출신이 Symfony 최신 버전으로 옮겨 가며 일한다. {추론}"
+   },
+   "refs": [2],
+   "study": ["kotlin-docs", "symfony-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "・RDBMS (MySQL等) の設計・運用経験",
+   "short": "표를 직접 설계하고, 운영 중에 느린 쿼리·잠금 문제를 고쳐 본 경험.",
+   "why": "DB 설계·튜닝이 주요 업무에 따로 있고, 결제 팀 과제가 데이터 증가 속 성능 유지입니다.[1][2]",
+   "actually": {
+    "items": [
+     "느린 쿼리 로그에서 범인 찾기 → EXPLAIN → 인덱스·쿼리 수정[12]",
+     "큰 표의 스키마 변경을 서비스 멈춤 없이 하기(온라인 DDL)[11]",
+     "트랜잭션 격리 수준과 잠금 대기 이해. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "JOIN·GROUP BY·서브쿼리, 기본 키·인덱스 설계.",
+    "work": "EXPLAIN으로 실행 계획을 읽고 복합 인덱스를 고른다, 잠금 대기·데드락을 읽는다.",
+    "team": "수천만 건 단위 구매·책장 데이터에서 성능을 지킨다. {추론}"
+   },
+   "refs": [1, 2, 11, 12],
+   "study": ["real-mysql", "sql-jissen", "wiki-spring-db-1"]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Web API設計・開発経験",
+   "short": "주소·요청·응답·오류 코드를 정하고, 화면과 다른 팀이 쓸 API를 만들어 본 경험.",
+   "why": "웹 서비스 팀은 웹용 API, 입고 팀은 사내용 API를 만듭니다.[2]",
+   "actually": {
+    "items": [
+     "자원 이름으로 주소 짓기(/users/{id}/bookshelf), HTTP 메서드·상태 코드 바로 쓰기[37]",
+     "목록의 페이지 넘기기·버전 관리·오류 응답 모양 정하기[37]",
+     "결제처럼 다시 보내기가 위험한 요청에 멱등 키 받기[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "멱등 키로 '두 번 눌러도 한 번 결제' (파이썬, 가상 값)",
+     "body": "네트워크가 끊겨 앱이 같은 결제 요청을 다시 보내도, 같은 멱등 키면 처음 결과를 돌려주고 새 결제를 만들지 않습니다. 실행해 보면 두 번 불러도 결제 번호는 1, 원장 건수도 1입니다. Stripe 같은 결제 API가 쓰는 방식입니다.[10]",
+     "lang": "python",
+     "code": "charges, ledger = {}, []\ndef pay(key, user, amount):\n    if key in charges:\n        return charges[key]\n    r = {\"charge_id\": len(ledger) + 1, \"user\": user, \"amount\": amount}\n    ledger.append(r); charges[key] = r\n    return r\na = pay(\"k-123\", \"u1\", 660); b = pay(\"k-123\", \"u1\", 660)\nprint(a[\"charge_id\"], b[\"charge_id\"], len(ledger))  # 1 1 1"
+    }
+   ],
+   "refs": [2, 10, 37],
+   "study": ["webapi-good-parts", "wiki-http-basic"]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Git/GitHubでのチーム開発経験",
+   "short": "브랜치·PR·리뷰·충돌 해결로 여럿이 한 저장소를 다뤄 본 기본기.",
+   "why": "개발 도구가 GitHub이고 PR 리뷰로 품질을 지킵니다.[2] PR에 승인·변경 요청을 남기는 리뷰 흐름이 기본입니다.[22]",
+   "refs": [2, 22]
+  },
+  {
+   "section": "qualification",
+   "quote": "・日本語レベル: ビジネス",
+   "short": "회의·명세·리뷰가 모두 일본어라서 — 지원서도 일본어 이력서·직무경력서로 낸다.",
+   "why": "회사는 팀 안의 대화가 일본어라고 적었고, 원티드 공고는 일본어 이력서·직무경력서를 안 내면 서류에서 뺀다고 했습니다.[1][2]",
+   "how_far": "JLPT 급수를 적지는 않았습니다. 업무 문서와 회의를 따라가는 수준은 보통 N1~N2 기준으로 설명됩니다.[32] {추론}",
+   "refs": [1, 2, 32],
+   "study": ["jlpt"]
+  },
+  {
+   "section": "qualification",
+   "quote": "・日本国内への移住が必要",
+   "short": "도쿄 롯폰기 사무실 근무라 일본으로 옮겨 살아야 한다 — 취업 비자도 필요하다.",
+   "why": "회사 채용 페이지는 '원칙 출근, 월 8회까지 재택'이라고 적었습니다.[2] 원티드 공고는 LAPRAS Global Bridge를 거친 일본 현지 채용이고, 전형과 고용 계약은 LDF가 직접 합니다.[1]",
+   "actually": {
+    "items": [
+     "외국인 개발자는 보통 재류 자격 '기술·인문지식·국제업무'로 일한다[31]",
+     "전형은 서류 → 코딩 테스트 → 1차 면접 → 최종 면접[1][2]"
+    ]
+   },
+   "refs": [1, 2, 31]
+  },
+  {
+   "section": "preference",
+   "quote": "・大規模Webサービス(BtoC)の開発・運用経験",
+   "short": "일반 독자가 몰리는 큰 서비스를 운영해 본 경험 — 할인·신간 날 트래픽이 확 뛰어서.",
+   "why": "ebookjapan은 160만 권 넘는 책을 파는 일본 최대급 전자책 서점이고 PayPay·Yahoo! JAPAN ID와 이어져 있습니다.[2][38] 회사 채용 페이지의 환영 요건에도 같은 경험이 있습니다.[2]",
+   "refs": [2, 38]
+  },
+  {
+   "section": "preference",
+   "quote": "・高トラフィック対策・パフォーマンスチューニング",
+   "short": "요청이 몰려도 느려지거나 쓰러지지 않게 캐시·연결 수·쿼리를 다듬어 본 경험.",
+   "why": "웹 서비스 팀 과제가 서비스 성장에 따른 성능 개선이고, 결제 팀도 데이터 증가 속 성능 유지가 과제입니다.[2]",
+   "actually": {
+    "items": [
+     "앞단 CDN·Redis 캐시로 원 서버까지 오는 요청을 줄인다[14][25]",
+     "DB 연결 풀 크기는 크게 잡을수록 좋은 게 아니다 — 작게 잡고 재며 늘린다[33]",
+     "과부하 때는 일부 요청을 일찍 거절해 전체가 쓰러지는 연쇄 장애를 막는다[36]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "응답이 느려지면 필요한 동시 연결이 몇 배가 되나 (리틀의 법칙, 파이썬)",
+     "body": "동시에 붙잡힌 연결 수 = 초당 요청 수 × 평균 응답 시간입니다. 초당 2,000건에서 응답이 20ms면 40개면 되지만, DB가 느려져 200ms가 되면 **400개**가 필요합니다 — 그래서 느린 쿼리 하나가 연결 풀을 바닥내고 장애로 번집니다.[33][36]",
+     "lang": "python",
+     "code": "for lat in (0.02, 0.2):\n    print(f\"초당 2000건 × {lat*1000:.0f}ms = 동시 {2000*lat:.0f}개 연결\")\n# 20ms → 40개 / 200ms → 400개"
+    }
+   ],
+   "refs": [2, 14, 25, 33, 36],
+   "study": ["system-design-interview", "sre-overload"]
+  },
+  {
+   "section": "preference",
+   "quote": "・AWS/GCP等のクラウドインフラ経験",
+   "short": "ECS·S3·CloudWatch 같은 클라우드 서비스로 서버를 띄우고 지켜본 경험.",
+   "why": "회사가 쓰는 AWS 서비스가 많고(ECS·EC2·S3·Lambda·Athena·CloudWatch·CloudFormation·CodeDeploy), 환영 요건에 AWS 구축 경험이 있습니다.[2]",
+   "refs": [2, 26],
+   "study": ["aws-ecs-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "・コンテナ技術(Docker/K8s)の利用経験",
+   "short": "앱을 도커 이미지로 묶고 컨테이너 플랫폼에 올려 본 경험 — 결제 API가 ECS에서 돌아서.",
+   "why": "개발 도구에 Docker가 있고 구매·결제 API는 ECS(컨테이너 서비스)에서 돕니다.[2] 공고는 Kubernetes도 적었지만 회사 페이지의 인프라 목록에는 ECS만 있습니다.[1][2] 도커 이미지 만들기·실행이 기본이고[28], Kubernetes는 여러 서버에 컨테이너를 나눠 띄우고 되살리는 판입니다.[27]",
+   "refs": [1, 2, 26, 27, 28],
+   "study": ["wiki-docker", "wiki-kubernetes"]
+  },
+  {
+   "section": "preference",
+   "quote": "・マイクロサービス/アーキテクチャ設計経験",
+   "short": "큰 시스템을 작은 서비스로 나누고, 그 사이의 경계·통신을 설계해 본 경험.",
+   "why": "ebookjapan 백엔드는 이미 구매·결제 / 웹 서비스 / 입고·상품 데이터로 나뉘어 있고, 입고 데이터는 LINEマンガ와 같이 씁니다.[2][7] 입고 팀 과제는 낡은 시스템의 재작성입니다.[2]",
+   "actually": {
+    "items": [
+     "서비스마다 자기 데이터를 갖고 API로만 통신한다는 것이 마이크로서비스의 기본 생각이다[29]",
+     "옛 시스템을 한 번에 버리지 않고 기능 단위로 새 서비스에 옮긴다[30]",
+     "두 서비스가 같은 상품 데이터를 쓰면, 그 데이터의 주인을 한 곳으로 정한다. {추론}"
+    ]
+   },
+   "refs": [2, 7, 29, 30],
+   "study": ["ddia", "strangler-fig"]
+  },
+  {
+   "section": "preference",
+   "quote": "・リーダーシップ経験",
+   "short": "작은 프로젝트라도 일정·설계 결정·리뷰를 이끌어 본 경험.",
+   "why": "기술 선택을 팀에서 이야기해 정하는 곳이라, 논의를 정리하고 결정을 끌어내는 사람이 필요합니다.[2] {추론}",
+   "refs": [2]
+  },
+  {
+   "section": "preference",
+   "quote": "＜求める人物像＞ ・チームワーク重視でコミュニケーションが取れる方",
+   "short": "기획·프론트엔드·QA와 계속 맞추는 일이라서 — 혼자 잘하기보다 같이 맞추는 사람.",
+   "why": "백엔드·프론트엔드가 다른 팀이고, 기능은 기획 → 사양 검토 → 개발 → 출시로 여러 팀을 지나갑니다.[2][4]",
+   "refs": [2, 4]
+  },
+  {
+   "section": "preference",
+   "quote": "・ユーザーファーストを徹底できる方",
+   "short": "독자가 겪는 불편(결제 실패·책장 느림)을 먼저 보고 고치는 사람.",
+   "why": "회사 미션이 '만화의 미래를 만드는 것'이고, 같은 서비스 프론트엔드 팀은 연재 열람 화면을 직접 써 보며 다시 만들었습니다.[4][6]",
+   "refs": [4, 6]
+  },
+  {
+   "section": "preference",
+   "quote": "・技術向上意欲が高く品質を追求できる方",
+   "short": "AI 도구를 포함한 새 기술을 스스로 써 보고, 테스트·리뷰로 품질을 끌어올리는 사람.",
+   "why": "회사는 구현·테스트 코드 작성·PR 리뷰·출시 준비·주간 보고·API 명세 어긋남 검사에 AI를 쓴다고 밝혔습니다.[2]",
+   "refs": [2]
+  },
+  {
+   "section": "preference",
+   "quote": "・ビジネスマインドを持ち成長に貢献できる方",
+   "short": "만든 기능이 매출·이용자 수에 어떻게 이어지나를 데이터로 확인하는 사람.",
+   "why": "사업 분석팀이 매출·이용자 수를 매일 분석하고, 출시한 기능의 효과를 데이터로 볼 수 있다고 적었습니다.[2] 공고에는 회사 실적에 따른 인센티브도 있습니다.[1]",
+   "refs": [1, 2]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Spring Boot(Java·Kotlin)나 PHP 프레임워크로 실서비스 API를 3년 넘게 운영한 사람[1]",
+   "결제·쿠폰처럼 틀리면 안 되는 로직과 DB 성능을 깊게 파고 싶은 사람[2]",
+   "오래된 시스템을 조금씩 새로 만드는 일을 즐기는 사람[2]",
+   "만화·전자책을 즐겨 보고, 일본에서 일해 볼 사람[1]"
+  ],
+  "hard": [
+   "일본어 비즈니스 수준과 일본 이주가 필수이고, 지원서도 일본어다[1]",
+   "원칙 출근(월 8회까지 재택)이다 — 원티드 공고의 '리모트 가능'보다 회사 페이지가 더 구체적이다[1][2]",
+   "어느 팀에 배치될지는 경험·희망을 보고 정해서, 원하는 언어(Kotlin/PHP)가 아닐 수 있다[2]",
+   "구체적인 표 구조·트래픽 숫자·팀 인원은 공개되지 않았다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "결제 API에 같은 요청이 두 번 들어왔습니다. 두 번 결제되지 않게 어떻게 하겠어요?",
+   "a": "구매·결제 팀이 '틀리면 안 되는 영역'이라서 — 멱등 키·DB 유일 제약.[2][10]"
+  },
+  {
+   "q": "책장 조회가 사용자 책이 늘수록 느려집니다. 어디부터 보나요?",
+   "a": "결제 팀 과제가 데이터 증가 속 성능 유지 — EXPLAIN·복합 인덱스·페이지 넘기기.[2][11][12]"
+  },
+  {
+   "q": "PHP 버전을 올려야 하는데 테스트가 부족합니다. 어떻게 진행하겠어요?",
+   "a": "웹 서비스 팀이 밝힌 과제 그대로.[2][19]"
+  },
+  {
+   "q": "ebookjapan과 LINEマンガ가 같은 상품 데이터를 씁니다. 한쪽 요구로 스키마를 바꿀 때 무엇을 조심하나요?",
+   "a": "입고·상품 데이터 팀의 데이터가 두 서비스 공용.[2][7]"
+  },
+  {
+   "q": "DB 응답이 20ms에서 200ms가 됐더니 API 전체가 멈췄습니다. 왜 그런가요?",
+   "a": "고트래픽 대응 우대사항 — 연결 풀과 연쇄 장애.[33][36]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "원티드 · [LINE Digital Frontier] ebookjapan 백엔드 엔지니어 _ 근무지 일본", "url": "https://www.wanted.co.kr/wd/377334", "kind": "posting", "note": "LAPRAS Global Bridge 채용 · 업무·요건·개발 환경·급여 750만~900만 엔·근무지·전형(서류 → 코딩 테스트 → 1차 → 최종)"},
+  {"n": 2, "title": "LDF 채용(HRMOS) · [ebookjapan] 백엔드 엔지니어 — 구매·웹 서비스·입고 3영역", "url": "https://hrmos.co/pages/ldf/jobs/0000121", "kind": "posting", "date": "2026-12 확인", "note": "회사 자신의 채용 페이지 — 3팀의 일·기술·과제, 전체 기술 목록, AI 활용, 원칙 출근·월 8회 재택, 160만 권"},
+  {"n": 3, "title": "리크루트 에이전트 · LINE Digital Frontier ebookjapan 백엔드 엔지니어", "url": "https://www.r-agent.com/viewjob/jk0f8ad364435aa3c4/", "kind": "posting", "date": "2026-12-02 게재", "note": "같은 자리의 중개 게재 — 연봉 700만~1,200만 엔(고정 잔업 월 42시간분 포함), 모집 1명, 연간 휴일 120일"},
+  {"n": 4, "title": "TECH PLAY · 프론트엔드에 갇히지 않는 기술자로 — ebookjapan의 엔지니어", "url": "https://techplay.jp/column/2067", "kind": "company", "date": "2026-02 (내용은 2025-12 기준)", "note": "같은 서비스 프론트엔드 엔지니어 인터뷰 — 연재·타이머 무료·API 호출 줄이기·협업 상대. 백엔드 인터뷰는 찾지 못했다"},
+  {"n": 5, "title": "LDF 채용 · 복리후생과 근무 환경", "url": "https://ldfcorp.com/ja/careers/benefits/", "kind": "company", "note": "페이지에 날짜 없음(2026-11 앞 풀이에서 확인한 내용)"},
+  {"n": 6, "title": "LINE Digital Frontier 홈페이지 · 미션·연혁", "url": "http://ldfcorp.com/ja", "kind": "company", "note": "2022 ebookjapan 운영사 자회사화 · 2024 합병"},
+  {"n": 7, "title": "Impress Watch · LINEマンガとebookjapan、バックエンド共通化へ", "url": "https://www.watch.impress.co.jp/docs/news/1328787.html", "kind": "news", "date": "2021-06-02", "note": "두 회사 업무 제휴 — 전자책 배송 백엔드 시스템 개발, 콘텐츠 입고·관리·조달·제공을 공통화"},
+  {"n": 8, "title": "ebookjapan 서비스 사이트", "url": "https://ebookjapan.yahoo.co.jp/", "kind": "company", "note": "LINE야후와 LINE Digital Frontier가 운영(2026-11 앞 풀이에서 확인)"},
+  {"n": 9, "title": "LDF 채용(HRMOS) · 모집 직무 목록", "url": "https://hrmos.co/pages/ldf/jobs", "kind": "posting", "note": "ebookjapan 백엔드·PdM·웹 프론트엔드가 따로 있다(2026-12 확인)"},
+  {"n": 10, "title": "Stripe API 문서 · Idempotent requests", "url": "https://docs.stripe.com/api/idempotent_requests", "kind": "reference", "note": "같은 멱등 키의 다시 보내기는 처음 결과를 돌려준다"},
+  {"n": 11, "title": "MySQL 8.0 Reference · Multiple-Column Indexes", "url": "https://dev.mysql.com/doc/refman/8.0/en/multiple-column-indexes.html", "kind": "reference"},
+  {"n": 12, "title": "MySQL 8.0 Reference · EXPLAIN Output Format", "url": "https://dev.mysql.com/doc/refman/8.0/en/explain-output.html", "kind": "reference"},
+  {"n": 13, "title": "Amazon Aurora 사용 설명서 · Aurora MySQL", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.AuroraMySQL.html", "kind": "reference", "note": "MySQL 호환 · 읽기 복제본"},
+  {"n": 14, "title": "Redis 공식 문서 · EXPIRE", "url": "https://redis.io/docs/latest/commands/expire/", "kind": "reference", "note": "키에 유효 시간(TTL)을 거는 명령"},
+  {"n": 15, "title": "Apache Cassandra 공식 문서", "url": "https://cassandra.apache.org/doc/latest/", "kind": "reference", "note": "데이터 모델링 장 — 조회 방식을 먼저 정하고 표를 만든다"},
+  {"n": 16, "title": "Symfony 공식 문서", "url": "https://symfony.com/doc/current/index.html", "kind": "reference"},
+  {"n": 17, "title": "Spring Boot 공식 문서", "url": "https://docs.spring.io/spring-boot/index.html", "kind": "reference"},
+  {"n": 18, "title": "Kotlin 공식 문서 · Kotlin for server side", "url": "https://kotlinlang.org/docs/server-overview.html", "kind": "reference"},
+  {"n": 19, "title": "PHP · Supported Versions", "url": "https://www.php.net/supported-versions.php", "kind": "reference", "note": "버전마다 활발한 지원·보안 지원 기한"},
+  {"n": 20, "title": "OpenSearch 공식 문서", "url": "https://docs.opensearch.org/latest/", "kind": "reference"},
+  {"n": 21, "title": "Google Engineering Practices · How to do a code review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference"},
+  {"n": 22, "title": "GitHub Docs · About pull request reviews", "url": "https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews", "kind": "reference"},
+  {"n": 23, "title": "AWS CodePipeline 사용 설명서", "url": "https://docs.aws.amazon.com/codepipeline/latest/userguide/welcome.html", "kind": "reference"},
+  {"n": 24, "title": "GitHub Actions 문서", "url": "https://docs.github.com/en/actions", "kind": "reference"},
+  {"n": 25, "title": "Akamai · What is a CDN?", "url": "https://www.akamai.com/glossary/what-is-a-cdn", "kind": "reference"},
+  {"n": 26, "title": "Amazon ECS 개발자 안내서", "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html", "kind": "reference"},
+  {"n": 27, "title": "Kubernetes 공식 문서 · 개요", "url": "https://kubernetes.io/docs/concepts/overview/", "kind": "reference"},
+  {"n": 28, "title": "Docker 공식 문서 · Get started", "url": "https://docs.docker.com/get-started/", "kind": "reference"},
+  {"n": 29, "title": "Martin Fowler · Microservices", "url": "https://martinfowler.com/articles/microservices.html", "kind": "reference", "date": "2014"},
+  {"n": 30, "title": "Martin Fowler · Strangler Fig Application", "url": "https://martinfowler.com/bliki/StranglerFigApplication.html", "kind": "reference"},
+  {"n": 31, "title": "출입국재류관리청 · 재류 자격 '기술·인문지식·국제업무' 명확화 자료", "url": "https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan69.html", "kind": "reference"},
+  {"n": 32, "title": "JLPT 공식 · N1~N5 인정 기준", "url": "https://www.jlpt.jp/about/levelsummary.html", "kind": "reference"},
+  {"n": 33, "title": "HikariCP Wiki · About Pool Sizing", "url": "https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing", "kind": "reference", "note": "연결 풀은 작게 — 큰 풀이 오히려 느리다"},
+  {"n": 34, "title": "원티드 · [LINE Digital Frontier] ebookjapan 웹 프론트엔드 엔지니어 _ 근무지 일본", "url": "https://www.wanted.co.kr/wd/377335", "kind": "posting", "note": "같은 서비스 다른 직무 — 급여 비교"},
+  {"n": 35, "title": "원티드 · [LINE Digital Frontier] LINE 만화 데이터 사이언티스트_근무지 일본", "url": "https://www.wanted.co.kr/wd/377332", "kind": "posting", "note": "같은 회사 다른 직무 — 급여 비교"},
+  {"n": 36, "title": "Google SRE Book · Handling Overload", "url": "https://sre.google/sre-book/handling-overload/", "kind": "reference"},
+  {"n": 37, "title": "水野貴明 · Web API: The Good Parts (オライリー・ジャパン, 2014)", "url": "https://www.oreilly.com/library/view/-/9784873116860/", "kind": "reference"},
+  {"n": 38, "title": "Business Insider Japan · LINE Digital Frontier 대표 인터뷰(스폰서 콘텐츠)", "url": "https://www.businessinsider.jp/article/2512-line-digital-frontier-line-manga-webtoon/", "kind": "company", "date": "2025-12-26", "note": "회사가 낸 기사형 광고 — ebookjapan은 Yahoo! JAPAN ID와 이어진 국내 최대급 품揃え, PayPay 경제권 1위를 노린다"}
+ ],
+ "caveat": "ebookjapan 백엔드 팀의 기술 블로그 글·발표 영상은 찾지 못했다(받은 영상 재료 없음). 회사 근거는 회사 채용 페이지(HRMOS)의 3팀 설명·원티드 공고·같은 서비스 프론트엔드 인터뷰·2021년 백엔드 공통화 보도가 전부이고, 표 구조·트래픽 숫자·Cassandra를 어디에 쓰는지·팀 인원은 공개되지 않았다. 그 부분은 공식 문서와 {추론}으로 '보통 이런 것'을 보였다. 코드 예시는 가상 데이터로 이 PC에서 돌렸다(sqlite 시간은 PC마다 다르다). 원티드 공고(750만~900만 엔·리모트 가능)와 회사 페이지·중개 게재(700만~1,200만 엔·원칙 출근 월 8회 재택)가 다르다 — 지원 전에 확인할 것. 금액은 일본 엔 그대로다.",
+ "resources": [
+  {"id": "hrmos-ldf-be", "title": "[ebookjapan] バックエンドエンジニア｜購買・Webサービス・入稿の3領域で、電子書籍サービスを自社開発", "by": "LINE Digital Frontier 채용 페이지", "kind": "doc", "lang": "ja", "free": true, "level": "입문", "url": "https://hrmos.co/pages/ldf/jobs/0000121", "why": "세 팀이 각각 무엇을 어떤 기술로 하고 무엇이 과제인지 — 지원 전에 가장 먼저 읽고, 원하는 팀을 정할 글."},
+  {"id": "techplay-ebj", "title": "AI時代、フロントエンドに閉じない技術者へ——越境で価値をつくるebookjapanのエンジニア", "by": "TECH PLAY · 2026", "kind": "doc", "lang": "ja", "free": true, "level": "입문", "url": "https://techplay.jp/column/2067", "why": "같은 서비스 프론트엔드가 백엔드와 어떻게 사양을 맞췄나(연재·타이머 무료·API 호출 줄이기) — 사양 검토 줄의 실제 모습."},
+  {"id": "webapi-good-parts", "title": "Web API: The Good Parts", "by": "水野貴明 · オライリー・ジャパン · 2014", "kind": "book", "lang": "ja", "free": false, "level": "입문", "url": "https://www.oreilly.com/library/view/-/9784873116860/", "why": "Web API 설계 요건용 — 주소·응답 형식·오류·버전 관리를 일본어 용어로. 일본어 면접 준비를 겸한다."},
+  {"id": "real-mysql", "title": "Real MySQL 8.0 (1·2권)", "by": "백은빈 · 이성욱 · 위키북스 · 2021", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=Real%20MySQL%208.0", "why": "RDBMS 설계·운영과 DB 튜닝 업무용 — 인덱스·실행 계획·잠금·트랜잭션을 MySQL 기준으로."},
+  {"id": "sql-jissen", "title": "SQL実践入門 ──高速でわかりやすいクエリの書き方", "by": "ミック · 技術評論社 · 2015 (改訂新版 2025)", "kind": "book", "lang": "ja", "free": false, "level": "실무", "url": "https://gihyo.jp/book/2015/978-4-7741-7301-6", "why": "실행 계획으로 '왜 이 쿼리가 빠른가'를 설명하는 책 — 튜닝 업무와 일본어 리뷰 용어를 같이 얻는다."},
+  {"id": "mysql-optimization", "title": "MySQL 8.0 Reference Manual · Optimization", "by": "Oracle", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://dev.mysql.com/doc/refman/8.0/en/optimization.html", "why": "EXPLAIN·복합 인덱스·온라인 DDL의 원본 — 책을 읽다 막힌 곳을 확인한다."},
+  {"id": "spring-boot-docs", "title": "Spring Boot 공식 문서", "by": "Spring", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.spring.io/spring-boot/index.html", "why": "구매·결제 팀의 프레임워크. Kotlin 지원 장을 같이 본다."},
+  {"id": "kotlin-docs", "title": "Kotlin for server side", "by": "JetBrains", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://kotlinlang.org/docs/server-overview.html", "why": "Java 출신이 Kotlin으로 결제 팀에 가려면 — 널 안전·데이터 클래스·코루틴."},
+  {"id": "symfony-docs", "title": "Symfony 공식 문서", "by": "Symfony", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://symfony.com/doc/current/index.html", "why": "웹 서비스·입고 팀의 프레임워크 — 라우팅·서비스 컨테이너·Doctrine."},
+  {"id": "php-versions", "title": "PHP Supported Versions", "by": "php.net", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.php.net/supported-versions.php", "why": "PHP 버전 올리기 과제의 기한표 — 왜 지금 옮겨야 하나."},
+  {"id": "cassandra-docs", "title": "Apache Cassandra 공식 문서 · Data Modeling", "by": "Apache Software Foundation", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cassandra.apache.org/doc/latest/", "why": "개발 환경의 Cassandra — 조회 방식부터 정하는 표 설계가 MySQL과 어떻게 다른가."},
+  {"id": "redis-expire", "title": "Redis 공식 문서 · EXPIRE", "by": "Redis", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://redis.io/docs/latest/commands/expire/", "why": "캐시의 기본인 유효 시간 — 고트래픽 대응 우대사항의 첫 도구."},
+  {"id": "aws-ecs-docs", "title": "Amazon ECS 개발자 안내서", "by": "AWS", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html", "why": "결제 API가 도는 곳 — 작업 정의·서비스·배포 방식."},
+  {"id": "gha-docs", "title": "GitHub Actions 문서", "by": "GitHub", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.github.com/en/actions", "why": "CI/CD 줄 — PR마다 테스트를 돌리는 워크플로를 직접 써 본다."},
+  {"id": "google-review", "title": "Google Engineering Practices · Code Review", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://google.github.io/eng-practices/review/", "why": "코드 리뷰 업무용 — 무엇을 어떤 순서로 보고 언제 승인하나."},
+  {"id": "system-design-interview", "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초", "by": "알렉스 쉬 · 이병준 옮김 · 인사이트 · 2021", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88", "why": "고트래픽 대응 우대사항 — 캐시·CDN·DB 나누기를 한 흐름으로."},
+  {"id": "ddia", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 정재부 외 옮김 · 위키북스 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "마이크로서비스·아키텍처 설계 우대사항 — MySQL·Cassandra 같은 저장소의 차이와 서비스 사이 데이터 흐름."},
+  {"id": "strangler-fig", "title": "Strangler Fig Application", "by": "Martin Fowler", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://martinfowler.com/bliki/StranglerFigApplication.html", "why": "리팩터링·낡은 시스템 재작성 과제 — 한 번에 갈아엎지 않고 옮기는 방법."},
+  {"id": "sre-overload", "title": "Google SRE Book · Handling Overload", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://sre.google/sre-book/handling-overload/", "why": "고트래픽 때 일찍 거절해 전체를 살리는 법 — 안정 운영 줄."},
+  {"id": "wiki-spring-db-1", "title": "스프링 DB 1편", "by": "우리 사이트 책장", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/spring-db-1", "why": "커넥션·트랜잭션이 실제 로그로 어떻게 보이나 — 결제 트랜잭션 범위를 짚는 바탕."},
+  {"id": "wiki-spring-boot", "title": "스프링 부트 — 핵심 원리와 활용", "by": "우리 사이트 책장", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/spring-boot", "why": "Spring Boot가 대신 해 주는 설정을 기동 로그로 — 결제 팀 코드를 읽는 바탕."},
+  {"id": "wiki-http-basic", "title": "모든 개발자를 위한 HTTP 웹 기본 지식", "by": "우리 사이트 책장", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/http-basic", "why": "Web API 설계 요건 — 메서드·상태 코드·캐시 헤더."},
+  {"id": "wiki-docker", "title": "개발자를 위한 도커", "by": "우리 사이트 책장", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/docker", "why": "컨테이너 우대사항 — API 서버를 이미지로 묶어 본다."},
+  {"id": "wiki-kubernetes", "title": "쿠버네티스 입문", "by": "우리 사이트 책장", "kind": "internal", "lang": "ko", "free": true, "level": "실무", "url": "/wiki/kubernetes", "why": "K8s 우대사항 — 배포·확장·장애 상태 읽기."},
+  {"id": "jlpt", "title": "JLPT 인정 기준", "by": "일본국제교육지원협회 · 국제교류기금", "kind": "doc", "lang": "ja", "free": true, "level": "입문", "url": "https://www.jlpt.jp/about/levelsummary.html", "why": "일본어 비즈니스 요건을 가늠하는 잣대."}
+ ],
+ "study_path": [
+  {"title": "이 자리 알기 · 팀 고르기", "time": "3일", "goal": "세 팀(구매·결제 / 웹 서비스 / 입고)의 일과 과제를 일본어로 설명하고, 내 경험이 맞는 팀을 고른다.", "resources": ["hrmos-ldf-be", "techplay-ebj"], "task": "ebookjapan을 일주일 써 보며 책 사기·쿠폰·책장·검색 화면마다 서버가 무엇을 돌려줘야 하나를 API 목록(주소·응답 필드)으로 적어 본다."},
+  {"title": "API 서버 하나 끝까지", "time": "3~4주", "goal": "Spring Boot(Kotlin) 또는 Symfony로 책장·구매 API를 테스트까지 갖춰 만든다.", "resources": ["spring-boot-docs", "kotlin-docs", "symfony-docs", "webapi-good-parts", "wiki-spring-boot", "wiki-http-basic"], "task": "가상 책 1만 권·사용자 1천 명으로 '구매'(멱등 키 필수)·'내 책장 목록'(커서 페이지 넘기기) API를 만들고, 같은 구매 요청을 두 번 보내도 한 건만 생기는 테스트를 붙인다."},
+  {"title": "DB 설계와 튜닝", "time": "3주", "goal": "EXPLAIN을 읽고 복합 인덱스로 느린 쿼리를 고친다.", "resources": ["real-mysql", "sql-jissen", "mysql-optimization", "wiki-spring-db-1"], "task": "2단계 표에 구매 기록 100만 건을 넣고 '최근 20권'·'작품별 판매 수' 쿼리를 인덱스 전후로 EXPLAIN과 시간을 재 표로 남긴다."},
+  {"title": "캐시·트래픽·배포", "time": "3주", "goal": "Redis 캐시와 컨테이너 배포로 부하를 버티는 구성을 만든다.", "resources": ["redis-expire", "wiki-docker", "aws-ecs-docs", "gha-docs", "system-design-interview", "sre-overload"], "task": "작품 상세 API 앞에 Redis(TTL 60초)를 두고 부하 도구로 초당 요청을 올리며 적중률·DB 요청 수·응답 시간을 잰다. 도커 이미지로 묶어 GitHub Actions에서 PR마다 테스트를 돌린다."},
+  {"title": "아키텍처와 리뷰 (우대)", "time": "계속", "goal": "낡은 기능을 조금씩 옮기는 설계를 하고, 남의 PR에 근거 있는 리뷰를 단다.", "resources": ["ddia", "strangler-fig", "cassandra-docs", "google-review", "php-versions"], "task": "2단계 API의 '구매 기록 조회'를 별도 서비스로 떼어 내는 계획(경계·데이터 주인·옮기는 순서)을 한 쪽으로 쓰고, 오픈소스 Spring/Symfony 저장소 PR 3개에 리뷰 코멘트를 써 본다."}
+ ],
+ "pay": {
+  "summary": "원티드 공고는 **연 750만~900만 엔**, 회사 페이지를 옮긴 중개 게재는 **700만~1,200만 엔**(고정 잔업 월 42시간분 포함)이다 — LDF는 비상장사라 평균 급여 공시가 없다",
+  "rows": [
+   {"label": "공고 표기 연봉 (원티드)", "value": "750만~900만 엔", "amount": 900, "basis": "공고 · 2026년", "note": "연봉제, 기술·경험·능력으로 협의해 정하고 12분의 1씩 매달 준다. 수습 3개월도 같은 조건 [1]"},
+   {"label": "공고 표기 연봉 (중개 게재)", "value": "700만~1,200만 엔", "amount": 1200, "basis": "공고 · 2026-12", "note": "기본급 439,216엔~, 고정 잔업수당 월 144,117엔~(월 42시간분) 포함. 퇴직금 없음 [3]"},
+   {"label": "인센티브", "value": "별도 (금액 없음)", "basis": "공고 · 2026년", "note": "회사 실적·본인 평가·재직 기간에 따라 줄 수 있고, 지급일에 재직 중이어야 한다. 급여 개정은 1년에 한 번 [1][2]"},
+   {"label": "같은 서비스 웹 프론트엔드", "value": "600만~900만 엔", "amount": 900, "basis": "공고 · 2026년", "peer": true, "note": "ebookjapan 웹 프론트엔드 엔지니어 원티드 공고 [34]"},
+   {"label": "같은 회사 데이터 사이언티스트", "value": "600만~900만 엔", "amount": 900, "basis": "공고 · 2026년", "peer": true, "note": "LINEマンガ 데이터 사이언티스트 원티드 공고 — 재량근로제 [35]"}
+  ],
+  "how": "금액은 일본 엔이다(원화로 바꾸지 않았다). LDF는 상장사가 아니어서 유가증권보고서의 평균 급여가 없다 — 공시 숫자 없음. 같은 자리라도 원티드 공고와 중개 게재의 범위가 다르고, 중개 게재 금액에는 월 42시간분 고정 잔업수당이 들어 있다(넘는 잔업은 따로) [1][3]. 이 자리는 플렉스 근무(코어 11:00~16:00)·하루 실근로 7.5시간이다 [1]."
+ },
+ "benefits": {
+  "items": [
+   {"name": "LDF Benefit Plan", "detail": "자기계발·휴식·의료·돌봄·육아 등에 쓰는 복지비. 레벨별 정해진 금액을 매달 급여 계좌로"},
+   {"name": "통신비 보조", "detail": "재택에 필요한 통신비, 매달 급여 계좌로"},
+   {"name": "근무 방식", "detail": "플렉스 타임(코어 11:00~16:00), 하루 실근로 7.5시간(휴게 60분), 원칙 출근·월 8회까지 재택"},
+   {"name": "LDF 카페테리아", "detail": "아침·점심·저녁 무료, 월 1회 뷔페식 스페셜 런치"},
+   {"name": "휴일", "detail": "토·일 완전 주휴 2일, 공휴일, 연말연시, 경조·특별 휴가(연간 휴일 120일)"},
+   {"name": "적립 유급휴가", "detail": "사라질 연차를 최대 40일까지 모아 질병·가족 돌봄에 사용"},
+   {"name": "리프레시 휴가", "detail": "입사 후 3년마다 10일, 보조금 30만 엔"},
+   {"name": "건강", "detail": "건강검진 재검사 비용 회사 부담(상한 2만 엔)"},
+   {"name": "임신 준비 지원", "detail": "불임 치료 유급 휴가 연 최대 10일, 본인 부담의 절반(연 상한 10만 엔)"},
+   {"name": "육아", "detail": "베이비시터 할인권·이용료 보조"},
+   {"name": "어학·연수", "detail": "업무 전후 영어·한국어·일본어 강좌 전액 회사 부담(일부 조건), 외부 비즈니스 연수"},
+   {"name": "업무 지원", "detail": "통역·번역, 해외 지원(출장·주거·긴급·비자), 사무 지원 센터"},
+   {"name": "장비", "detail": "입사 전 희망 사양을 물어 개발 단말 지급, 외부 모니터·검증 단말 대여"},
+   {"name": "그 밖의 제도", "detail": "교통비, 재형저축, 동호회, 사내 교류비, 4대 사회보험"}
+  ],
+  "note": "공고의 급여·휴일·복리후생 칸[1], 회사 채용 페이지[2], 회사 복지 페이지[5], 중개 게재의 연간 휴일[3]을 합친 것이다(2026-11~12 확인). 복지 페이지에는 날짜가 없고 Benefit Plan 금액은 밝히지 않았다."
+ },
+ "location": {
+  "name": "LINE Digital Frontier (도쿄 미드타운 타워, 롯폰기 오피스)",
+  "address": "東京都港区赤坂九丁目7番1号 ミッドタウン・タワー11F",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E9%83%BD%E6%B8%AF%E5%8C%BA%E8%B5%A4%E5%9D%82%E4%B9%9D%E4%B8%81%E7%9B%AE7%E7%95%AA1%E5%8F%B7",
+  "near": "도에이 오에도선 롯폰기역 8번 출구 직결 · 히비야선 롯폰기역 지하 통로 직결 · 지요다선 노기자카역 3번 출구 걸어서 약 3분 · 난보쿠선 롯폰기잇초메역 약 10분 [1]",
+  "note": "공고의 근무지[1]와 회사 채용 페이지[2]가 같은 주소다. 당분간 전근 없음[3]. 일본 주소라 구글 지도 검색 링크를 달았다."
+ }
+}

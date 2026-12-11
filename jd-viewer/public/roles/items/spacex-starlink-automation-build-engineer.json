@@ -1,0 +1,1078 @@
+{
+ "id": "spacex-starlink-automation-build-engineer",
+ "company": "SpaceX",
+ "role": "자동화 설비 빌드 엔지니어 — 스타링크 개발 운영팀",
+ "team": "Starlink Development Operations",
+ "jobs": [
+  "ats-greenhouse:spacex:8696881002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타링크 공장에 들어갈 **자동화 설비(셀)를 원자재 주문부터 조립·설정·설치까지 만들어 생산팀에 넘기는** 자리입니다. 그 사이에 조립 절차서·생산용 부품표(BOM)를 쓰고, 지그·공구를 설계하고, 불량이 나면 원인을 찾아 막습니다.[1] 같은 팀의 제조 엔지니어 공고는 이 팀이 '스타링크 하드웨어를 어떻게 만들지'를 맡는다고 적었습니다.[2]",
+  "env": "텍사스 Bastrop 의 스타링크 공장입니다 — 2023년 말 문을 연 뒤 10개월 만에 표준 단말 키트 100만 개를 만들었고[9], 2025년 초 하루 1만 5천 개를 만든다는 회사 영상 보도가 있습니다.[8] 주 정부 지원을 받아 100만 제곱피트를 더 짓고 있고[7], 회사는 이곳이 미국 최대 PCB(인쇄회로기판) 공장이 될 것이라고 말했습니다.[11] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "소프트웨어 자리가 아니라 **공장 설비를 짓고 넘기는 제조 엔지니어** 자리입니다. 개발자에게 닿는 곳은 우대사항의 **SQL·SPC(공정 데이터 통계)** — 불량·수율 데이터를 직접 뽑아 판단하는 일입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Act as the primary liaison between automation, supply chain, production, and development operations to ensure factory infrastructure is built and deployed to meet program milestones",
+   "short": "자동화·구매·생산·개발 운영팀 사이의 연락 창구가 되어, 공장 설비가 일정 안에 지어지고 깔리게 하는 일.",
+   "why": "공고는 이 자리가 스타링크 제품팀·공급망·자재 관리·리더십과 함께 일하며 여러 팀에 걸친 책임을 조율하고, 일정과 프로그램 이정표를 지키는 데 '극단적 주인의식'을 가져야 한다고 적었습니다.[1] 공장이 빠르게 커지는 중이라 설비가 늦으면 생산 증설이 늦습니다 — 주 정부 발표는 3년 동안 100만 제곱피트를 넓혀 스타링크 키트와 부품을 만든다고 했습니다.[7]",
+   "actually": {
+    "items": [
+     "**자동화팀** — 설비의 제어(PLC·로봇) 쪽을 맡는다. 같은 회사 스타링크 자동화 공고는 이 팀을 'Tooling and Automation' 이라 부른다.[6]",
+     "**공급망** — 원자재·구매품이 언제 오는지. 늦으면 셀 조립 일정이 밀린다. {추론}",
+     "**생산** — 설비를 받아 실제로 돌릴 팀. 언제 라인을 세울 수 있는지 맞춘다. {추론}",
+     "**이정표 표** — 설비마다 '조립 끝·시운전·인수' 날짜를 한 표로 들고 매일 맞춰 본다. {추론}"
+    ]
+   },
+   "how_far": "모든 팀의 일을 대신하지 않습니다 — 누가 언제 무엇을 넘겨야 설비가 제때 서는지 쫓고, 막히는 곳을 먼저 알리는 사람입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ideate and implement new manufacturing processes and workflows within the development operations team to increase shop throughput, efficiency and personnel safety",
+   "short": "개발 운영팀 작업장에서 더 많이·더 빨리·더 안전하게 만들 새 공정과 작업 흐름을 고안하고 적용하는 일.",
+   "why": "공고 소개 문단은 이 자리가 표준 절차를 만들고 제작·통합 공정을 최적화해 작업장 효율을 끌어올린다고 적었습니다.[1] 같은 팀 공고는 처리량·품질·안전을 함께 올리는 공정 설계라고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**병목 찾기** — 한 개를 만드는 데 가장 오래 걸리는 단계가 전체 속도를 정한다. 그 단계를 먼저 줄인다.[23]",
+     "**설비 효율(OEE)** — 가동률 × 성능 × 양품률로 설비가 실제로 얼마나 일했는지 잰다.[22]",
+     "**안전** — 설비를 손볼 때 전원·압력을 잠그고 표시하는 절차(잠금·표지).[30]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "병목 한 칸을 늘리면 시간당 몇 개가 더 나오나 (직접 돌린 출력)",
+     "body": "네 단계 공정의 한 개당 시간(초)은 설명용 가짜 숫자입니다. 가장 느린 단계가 하루 생산량을 정하고, 그 칸을 두 배로 늘리면 다음 병목이 드러납니다.[23]",
+     "lang": "python",
+     "code": "steps = {\"dispense\": 42, \"place\": 38, \"cure\": 95, \"test\": 60}  # 초/개\nb = max(steps, key=steps.get)\nprint(f\"bottleneck={b} {steps[b]}s -> {3600/steps[b]:.1f} units/h, {3600*20/steps[b]:.0f} units/20h day\")\nsteps[\"cure\"] = 95 / 2  # 경화 오븐 칸을 두 배로\nb = max(steps, key=steps.get)\nprint(f\"after 2x cure: bottleneck={b} {steps[b]}s -> {3600/steps[b]:.1f} units/h\")\n# bottleneck=cure 95s -> 37.9 units/h, 758 units/20h day\n# after 2x cure: bottleneck=test 60s -> 60.0 units/h"
+    }
+   ],
+   "study": [
+    "iso22400"
+   ],
+   "refs": [
+    1,
+    2,
+    22,
+    23,
+    30
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage the build, configuration and instillation of all modular automation assets within the team’s catalog from raw material purchase to complete cell build and handoff to automation/production",
+   "short": "팀 목록에 있는 모듈식 자동화 설비를 원자재 구매부터 셀 완성·인계까지 처음부터 끝까지 맡는 일.",
+   "why": "이 줄이 직무 이름의 'Automation Build' 입니다.[1] 같은 팀 공고는 같은 일을 '셀 조립·통합 후 자동화·생산팀에 인계'로 적고, 우대사항에 자동화 셀 시운전과 이해관계자 인수(buyoff) 경험을 넣었습니다.[2]",
+   "flows": [
+    {
+     "caption": "자동화 셀 한 대가 만들어져 넘어가는 순서 [1][2]",
+     "steps": [
+      "원자재·구매품 주문",
+      "부품 가공·외주 제작",
+      "셀 조립(프레임·배선·공압)",
+      "설정(제어·안전 장치)",
+      "현장 설치·시운전",
+      "인수(buyoff) 후 자동화·생산팀에 인계"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "intro": "셀(cell)은 한 공정을 맡는 설비 한 덩어리입니다 — 로봇·지그·센서·안전 울타리·제어반이 한 묶음입니다. {추론}",
+    "items": [
+     "**모듈식** — 같은 설계의 셀을 여러 번 짓는다. 그래서 '팀 목록(catalog)'이 있다.[1] {추론}",
+     "**설정** — 셀마다 제어 프로그램·안전 장치 값을 넣는다. 로봇 셀은 미국 산업용 로봇 안전 기준(ANSI/A3 R15.06)을 따른다.[31]",
+     "**인수** — 정한 속도·품질로 도는지 생산 쪽과 함께 확인하고 서명한다.[2]"
+    ]
+   },
+   "how_far": "제어 프로그램 자체는 자동화팀이 쓰고, 이 자리는 셀이 **완성된 물건으로 제때 서는 것**을 책임집니다.[1][6] {추론}",
+   "study": [
+    "a3-r1506"
+   ],
+   "refs": [
+    1,
+    2,
+    6,
+    31
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with peer engineering and support teams to drive design updates in response to manufacturing issues, part obsolescence, and system requirement changes",
+   "short": "만들다 생긴 문제·단종 부품·요구 변경이 생기면 설계팀과 함께 설계를 고치게 하는 일.",
+   "why": "공장이 커지는 동안 설계는 계속 바뀝니다. 같은 팀 공고는 같은 줄에 '공구 제약'을 더 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**제조 문제** — 조립할 때마다 같은 곳에서 걸리면 설계 변경 요청을 낸다. {추론}",
+     "**단종(obsolescence)** — 쓰던 부품이 더 안 나오면 대체품을 찾고 설계를 바꾼다. 방산·항공에서는 이를 DMSMS(부품 단종·자재 부족) 관리라 부른다.[19]",
+     "**변경 기록** — 무엇을 왜 바꿨는지 설계 변경 지시(ECO)로 남기고 도면·부품표를 함께 고친다.[24]"
+    ]
+   },
+   "refs": [
+    2,
+    19,
+    24
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Prepare engineering documentation necessary for the transition from development to production including assembly procedures, integration instruction and manufacturing bills of materials",
+   "short": "개발품을 양산으로 넘길 때 필요한 조립 절차서·통합 지시서·생산용 부품표(MBOM)를 쓰는 일.",
+   "why": "공고가 문서 종류까지 적었습니다.[1] 같은 팀 공고는 이를 '작업 지시서(work instructions)'라 부릅니다.[2] 다른 사람이 그대로 따라 해도 같은 셀이 나와야 모듈식으로 여러 번 지을 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 부품표(EBOM)와 생산 부품표(MBOM)** — 설계 부품표는 설계자가 본 구조, 생산 부품표는 실제로 조립하는 순서와 단위(부분 조립품·소모품 포함)로 다시 묶은 것.[18]",
+     "**조립 절차서** — 단계마다 사진·체결 토크·확인 항목. {추론}",
+     "**통합 지시서** — 셀을 현장에 놓고 전기·공압·통신을 잇는 순서. {추론}"
+    ]
+   },
+   "how_far": "문서가 있어야 다른 기술자가 다음 셀을 지을 수 있습니다 — 이 자리가 쓰고, 기술자가 써 보며 고칩니다. {추론}",
+   "study": [
+    "dfma-book"
+   ],
+   "refs": [
+    1,
+    2,
+    18
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with supplier and internal vendors to fabricate piece parts and sub-assemblies at rate to meet production needs or supplement internal capacity",
+   "short": "사내 가공장과 외부 업체를 써서 부품·부분 조립품을 필요한 속도로 만들어 오게 하는 일.",
+   "why": "공고 소개 문단이 지역 업체와의 전략적 협력을 직접 적었고[1], 추가 요건에 외부 업체 출장(최대 10%)이 있습니다.[1] 같은 팀 공고는 '직접 만들까 살까(make-versus-buy)'를 판단하는 제조 전략을 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**속도(at rate)** — 한 번 만드는 게 아니라 생산 속도에 맞춰 계속 공급되는지.[1]",
+     "**업체 능력 평가** — 그 업체가 공차·수량·납기를 지킬 수 있는지 미리 본다(다음 줄의 '공급사 능력 평가').[1]",
+     "**사내 대 외주** — 사내 가공장이 꽉 차면 외주로 보낸다.[1][2]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to design reviews acting as an expert in design for manufacturability, design for reliability, design for maintenance, supplier capabilities assessments, quality control, etc.",
+   "short": "설계 검토 자리에서 '만들기 쉬운가·오래 가나·고치기 쉬운가·업체가 만들 수 있나'를 짚는 제조 전문가 역할.",
+   "why": "설계가 굳은 뒤 고치면 비쌉니다. 제조성 설계(DFM)·조립성 설계(DFA)는 설계 단계에서 부품 수와 조립 시간을 줄여 원가를 낮추는 방법입니다.[16]",
+   "actually": {
+    "items": [
+     "**제조성(DFM)** — 이 공차를 우리 장비·업체가 낼 수 있나, 가공을 한 번에 끝낼 수 있나.[16]",
+     "**조립성(DFA)** — 부품 수를 줄이고, 한 방향에서 끼우고, 거꾸로 못 끼우게.[16]",
+     "**신뢰성·정비성** — 자주 닳는 부품은 손이 닿는 곳에, 교체 시간을 짧게. {추론}",
+     "**품질 관리** — 어디서 무엇을 재서 불량을 걸러 낼지. {추론}"
+    ]
+   },
+   "study": [
+    "dfma-book"
+   ],
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Spearhead cost reduction efforts and implement initiatives to meet and exceed departmental objectives while not compromising on quality",
+   "short": "품질은 지키면서 설비·부품 원가를 깎는 일을 앞장서 이끄는 일.",
+   "why": "공고 문장 그대로입니다.[1] 같은 팀 공고는 사이클 타임과 '만들까 살까'를 같은 줄에 적고, 장비 구매 때 투자 회수(ROI) 계산을 하라고 적었습니다.[2]",
+   "examples": [
+    {
+     "title": "공구 하나 사서 부품 단가를 낮추면 몇 달에 본전인가 (직접 돌린 출력)",
+     "body": "숫자는 모두 설명용 가짜입니다. 연 1만 2천 개를 쓰는 부품의 단가를 $18.40 → $11.90 으로 낮추려고 $45,000 짜리 공구를 산다고 가정합니다.",
+     "lang": "python",
+     "code": "old, new, qty = 18.40, 11.90, 12000  # 부품 단가 $, 연 수량\ntool = 45000\nsave = (old - new) * qty\nprint(f\"saving/yr=${save:,.0f}  payback={tool/save*12:.1f} months\")\n# saving/yr=$78,000  payback=6.9 months"
+    }
+   ],
+   "how_far": "절감 숫자를 계산하고, 품질이 안 떨어졌다는 근거(불량률·공정 능력)를 같이 내는 데까지입니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, develop, validate, and implement tooling to ensure repeatability and efficiency",
+   "short": "누가 해도 같은 결과가 나오게 지그·고정구·게이지 같은 공구를 설계·검증해 현장에 넣는 일.",
+   "why": "같은 팀 공고는 이 줄을 '생산 공구'로 적고, 우대사항에 고정구·작업물 고정·게이지·실수 방지(poka-yoke) 기능 설계를 넣었습니다.[2]",
+   "actually": {
+    "items": [
+     "**고정구(fixture)** — 부품을 늘 같은 자리·자세로 잡아 준다. {추론}",
+     "**게이지** — 맞다/틀리다를 바로 가르는 확인 공구. {추론}",
+     "**실수 방지(poka-yoke)** — 잘못 넣으면 아예 안 들어가거나 바로 알려 주게 만드는 장치.[20]",
+     "**검증** — 공구로 여러 개를 만들어 치수를 재고, 공정 능력(Cpk)으로 반복성을 확인한다.[13]"
+    ]
+   },
+   "study": [
+    "nx",
+    "nist-spc"
+   ],
+   "refs": [
+    2,
+    13,
+    20
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Primary point of contact for non-conforming product (cells, panels & tooling), troubleshooting, root cause, failure investigations and corrective actions",
+   "short": "셀·패널·공구에 규격 밖 불량이 나면 첫 창구가 되어 원인을 찾고 다시 안 나게 고치는 일.",
+   "why": "공고가 불량 대상을 셀·패널·공구로 적었습니다.[1] 셀은 이 팀이 짓는 자동화 설비이고, 패널은 그 셀의 제어반을 가리킨다고 보입니다. {추론} 같은 Bastrop 의 공장 빌드 엔지니어 공고도 불량 처리(nonconformance resolution)를 대량 생산의 기본 업무 절차로 적었습니다.[3]",
+   "actually": {
+    "intro": "흔히 쓰는 틀은 8D 입니다 — 포드가 1987년 만든 팀 단위 문제 해결 절차로, 문제 정의 → 임시 조치 → 근본 원인 → 영구 대책 → 재발 방지 순서입니다.[15]",
+    "items": [
+     "**불량 기록(NCR)** — 무엇이 규격에서 얼마나 벗어났나, 몇 개, 어디서. {추론}",
+     "**임시 조치** — 일단 불량이 더 안 퍼지게 격리·전수 검사. [15]",
+     "**근본 원인** — '왜'를 거듭 물어 사람 실수가 아니라 그 실수를 허용한 공정·설계를 찾는다.[15]",
+     "**시정·예방 조치(CAPA)** — 원인을 없애는 조치와 비슷한 곳에 같은 일이 안 나게 하는 조치.[34]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "불량 기록에서 가장 많은 원인부터 뽑기 — SQL (직접 돌린 출력)",
+     "body": "가짜 불량 기록 6건을 SQLite 에 넣고, 대상·원인별 건수와 비율을 윈도우 함수로 냈습니다.[25] 비율이 큰 원인부터 대책을 세웁니다.",
+     "lang": "sql",
+     "code": "SELECT kind, cause, COUNT(*) AS n,\n       ROUND(100.0*COUNT(*)/SUM(COUNT(*)) OVER (), 1) AS pct\nFROM ncr GROUP BY kind, cause ORDER BY n DESC;\n-- ('cell', 'loose terminal', 3, 50.0)\n-- ('tooling', 'pin wear', 2, 33.3)\n-- ('panel', 'wrong breaker', 1, 16.7)"
+    }
+   ],
+   "study": [
+    "asq-8d"
+   ],
+   "refs": [
+    1,
+    3,
+    15,
+    25,
+    34
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop training requirements for built technician personnel and work to elevate overall team capability and productivity",
+   "short": "셀을 짓는 기술자들이 무엇을 할 줄 알아야 하는지 교육 기준을 만들고 팀 실력을 끌어올리는 일.",
+   "why": "같은 팀 공고는 같은 줄에 '안전'을 더 적었습니다.[2] 셀을 모듈식으로 여러 번 지으려면 사람이 바뀌어도 같은 품질이 나와야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**교육 항목 표** — 기술자마다 할 수 있는 작업(배선·공압·체결·시운전)을 표로 적고 빈칸을 채운다. {추론}",
+     "**작업 가르치는 법** — 2차대전 때 미국이 만든 TWI(산업 내 훈련)의 '작업 지도' 방식: 준비 → 보여 주기 → 해 보게 하기 → 확인.[21]"
+    ]
+   },
+   "refs": [
+    2,
+    21
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work creatively and innovate to support SpaceX's goals by always being prepared to challenge the status quo",
+   "short": "지금 방식이 최선인지 늘 의심하고 새 방법을 내는 태도.",
+   "why": "같은 팀 공고는 같은 줄을 '요구 사항에 도전하고, 막힌 것을 치우고, 일정을 앞당긴다'로 적었습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in an engineering discipline",
+   "short": "공학 계열 학사 — 전공은 묻지 않는다.",
+   "why": "공고는 '공학 분야'라고만 적었습니다.[1] 같은 팀 제조 엔지니어 공고는 제조·기계·산업공학 등을 적었습니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience in design, manufacturing, and/or production of mechanical or electrical hardware systems (internship and collegiate extracurricular engineering project experience qualifies)",
+   "short": "기계·전기 하드웨어를 설계·제조·생산해 본 경험 2년 이상 — 인턴·학생 공학 동아리도 친다.",
+   "why": "공고가 괄호로 인턴과 학생 공학 프로젝트를 인정한다고 적었습니다.[1] 같은 Bastrop 공장 빌드 엔지니어 공고는 Formula SAE·Baja SAE·Design Build Fly 같은 학생 대회를 예로 들었습니다.[3]",
+   "how_far": "내가 만든 하드웨어 하나를 '무엇을 만들었고, 무엇이 안 됐고, 어떻게 고쳤나'로 한 장에 설명할 수 있게 정리합니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and/or overtime as needed",
+   "short": "필요하면 연장 근무·초과 근무를 해야 한다.",
+   "why": "공고의 추가 요건에 그대로 있습니다.[1] 설비 일정이 생산 이정표에 묶여 있어서입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Some travel to outside vendors may be required (up to 10%)",
+   "short": "외부 업체로 근무 시간의 10% 까지 출장이 있을 수 있다.",
+   "why": "공고의 추가 요건입니다.[1] 부품·부분 조립품을 외부 업체에서 만들어 오는 업무가 있기 때문입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[26] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 허가는 국무부 방산 무역 통제국(DDTC)이 맡습니다.[27] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    26,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[28]",
+   "refs": [
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[28]",
+   "refs": [
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of experience implementing design for manufacture for electromechanical systems",
+   "short": "전기기계 시스템(모터·센서·배선이 섞인 장치)에 제조성 설계를 적용해 본 경험 2년 이상.",
+   "why": "업무에 설계 검토의 제조 전문가 역할이 있습니다.[1] 같은 팀 공고는 이 줄을 제조성·조립성 설계(DFM·DFA)를 이끈 경험으로 적었습니다.[2]",
+   "study": [
+    "dfma-book"
+   ],
+   "refs": [
+    1,
+    2,
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of professional experience in design and/or production of mechanical or electronics hardware systems",
+   "short": "회사에서 기계·전자 하드웨어를 설계하거나 생산해 본 경력 2년 이상.",
+   "why": "기본 자격과 달리 '직장 경력(professional)'입니다 — 인턴·동아리만으로는 우대가 아니라 기본선입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to create and deliver presentations for design and manufacturing readiness reviews",
+   "short": "설계 검토·양산 준비 검토 자리에서 쓸 발표 자료를 만들고 직접 발표하는 능력.",
+   "why": "업무에 설계 검토 참여와 개발→양산 이관이 있습니다.[1] 미국 국방부는 양산 준비가 얼마나 됐는지를 1~10 단계의 제조 준비 수준(MRL)으로 따지고, 기술 준비 수준(TRL)과 짝지어 봅니다.[17]",
+   "actually": {
+    "items": [
+     "**설계 검토** — 이 설계를 우리 공장·업체가 만들 수 있나, 위험은 무엇인가. {추론}",
+     "**양산 준비 검토** — 공구·절차서·부품표·교육·공급이 다 준비됐나를 항목별로. MRL 이 그 점검 틀의 한 예다.[17]"
+    ]
+   },
+   "study": [
+    "mrl"
+   ],
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience transitioning products from design to manufacturing as part of a cross-functional team in a fast-paced iterative design environment",
+   "short": "설계가 자주 바뀌는 환경에서 여러 팀과 함께 제품을 설계에서 양산으로 넘겨 본 경험(NPI).",
+   "why": "같은 팀 공고는 이를 신제품 도입(NPI)이라고 적었습니다.[2] 스타링크는 표준 키트를 열 달 만에 100만 개 만들 만큼 빨리 양산을 올렸습니다.[9]",
+   "refs": [
+    2,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience modeling with 3D CAD software such as: NX, Catia, Solidworks or equivalent",
+   "short": "NX·CATIA·SolidWorks 같은 3D CAD 로 모델링해 본 경험.",
+   "why": "공구 설계와 셀 조립 도면이 업무에 있습니다.[1] NX 는 지멘스의 설계 소프트웨어로, 같은 회사 다른 Bastrop 공고들도 NX 를 적었습니다.[29][6]",
+   "how_far": "'or equivalent' 라서 어느 CAD 든 됩니다. 제작 도면(치수·공차)을 낼 수 있는지가 핵심입니다. {추론}",
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1,
+    6,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working proficiency with DFMEA and PFMEA methodology and implementation",
+   "short": "설계(DFMEA)·공정(PFMEA)에서 무엇이 어떻게 고장 날지 미리 적고 위험 순서대로 막는 방법을 실제로 써 본 것.",
+   "why": "FMEA(고장 모드·영향 분석)는 고장이 나기 전에 고장 방식과 영향을 적어 두는 방법입니다. 자동차 업계의 AIAG·VDA 가 2019년 하나로 합친 핸드북이 설계·공정 FMEA 를 7단계로 정리했습니다.[12]",
+   "actually": {
+    "items": [
+     "**세 점수** — 심각도(S)·발생도(O)·검출도(D)를 1~10 으로 매긴다.[12]",
+     "**RPN 의 문제** — 예전엔 S×O×D 를 곱했는데, 아주 다른 위험이 같은 점수가 된다(아래 예).[12]",
+     "**조치 우선순위(AP)** — 2019 핸드북은 곱 대신 심각도를 가장 무겁게 보는 표로 높음·중간·낮음을 매긴다.[12]",
+     "**설계 대 공정** — DFMEA 는 '부품이 이렇게 설계돼 고장 난다', PFMEA 는 '이 조립 단계에서 이렇게 잘못 만든다'. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "RPN 이 같아도 위험은 다르다 (직접 돌린 출력)",
+     "body": "A 는 고장 나면 치명적(S=10)이지만 잘 잡히고, B 는 사소하지만(S=2) 거의 안 잡힙니다. 곱하면 둘 다 120 입니다 — 그래서 심각도를 먼저 보는 AP 로 바뀌었습니다.[12]",
+     "lang": "python",
+     "code": "for name, s, o, d in [(\"A\", 10, 6, 2), (\"B\", 2, 6, 10)]:\n    print(f\"{name}: S={s} O={o} D={d} RPN={s*o*d}\")\n# A: S=10 O=6 D=2 RPN=120\n# B: S=2 O=6 D=10 RPN=120"
+    }
+   ],
+   "study": [
+    "aiag-fmea"
+   ],
+   "refs": [
+    12
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "SPC (Statistical Process Control) knowledge and experience applying statistical methods to track process capability",
+   "short": "공정 데이터를 통계로 지켜보는 SPC 와, 공정이 규격 안에서 얼마나 여유 있게 도는지(Cp·Cpk) 재는 일.",
+   "why": "같은 팀 공고에도 같은 줄이 있습니다.[2] 공정 능력 지수는 관리 상태의 공정이 규격 한계 안에 얼마나 넉넉히 드는지 견주는 숫자입니다.[13] SPC 교과서는 관리도·공정 능력·실험 계획을 한 흐름으로 다룹니다.[32]",
+   "actually": {
+    "items": [
+     "**관리도** — 시간 순으로 측정값을 찍고 관리 한계를 넘거나 이상한 패턴이 보이면 멈춰 본다.[33]",
+     "**Cp** — 규격 폭 ÷ (6 × 표준편차). 공정이 가운데 있다고 칠 때의 여유.[13]",
+     "**Cpk** — 평균에서 가까운 규격 한계까지 거리 ÷ (3 × 표준편차). 가운데서 벗어나면 Cp 보다 작아진다.[13]",
+     "**흔한 기준** — 기존 공정 1.33, 새 공정 1.50 이상(AIAG 권고를 옮긴 위키 기준).[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "지그 위치 10개로 Cp·Cpk 내기 (직접 돌린 출력)",
+     "body": "가짜 측정값 10개, 규격 2.00±0.10mm 입니다. Cpk 1.14 는 흔한 기준 1.33 에 못 미칩니다 — 평균이 위로 0.011 치우쳐 있고 흩어짐도 큽니다.[13][14]",
+     "lang": "python",
+     "code": "import statistics as st\nx = [2.02, 1.98, 2.05, 2.01, 1.97, 2.03, 2.00, 2.04, 1.99, 2.02]  # mm (가짜)\nLSL, USL = 1.90, 2.10\nm, s = st.mean(x), st.stdev(x)\ncp = (USL - LSL) / (6 * s)\ncpk = min(USL - m, m - LSL) / (3 * s)\nprint(f\"mean={m:.3f} s={s:.4f} Cp={cp:.2f} Cpk={cpk:.2f}\")\n# mean=2.011 s=0.0260 Cp=1.28 Cpk=1.14"
+    }
+   ],
+   "how_far": "표본 10개는 감을 잡는 정도입니다 — 실제로는 공정이 관리 상태인지 관리도로 먼저 확인한 뒤 Cpk 를 믿습니다.[13]",
+   "study": [
+    "nist-spc",
+    "montgomery-sqc"
+   ],
+   "refs": [
+    2,
+    13,
+    14,
+    33
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Competency with SQL databases",
+   "short": "불량·수율·설비 데이터를 SQL 로 직접 뽑아 볼 줄 아는 것 — 개발자에게 가장 가까운 줄.",
+   "why": "같은 팀 공고는 이 줄을 'SQL 과 AI 도구로 데이터를 모아 공학 판단을 내린다'로 적었습니다.[2] 같은 Bastrop 의 공장 빌드 엔지니어 공고도 데이터베이스 구조·SQL 과 생산·품질 지표 추적을 적었습니다.[3]",
+   "level": {
+    "basic": "SELECT · WHERE · GROUP BY · JOIN 으로 설비별 불량 건수를 센다.",
+    "work": "윈도우 함수로 비율·누적·순위를 내고(파레토), 날짜별 추이를 뽑는다.",
+    "team": "공고는 '능숙(competency)'이라 적었다 — 데이터 엔지니어 수준이 아니라 내 판단의 근거를 스스로 뽑는 수준이다.[2] {추론}"
+   },
+   "actually": {
+    "items": [
+     "**불량 파레토** — 원인별 건수와 비율로 무엇부터 막을지 정한다(위 불량 처리 줄의 예).[25]",
+     "**수율·사이클 타임** — 공정 단계별 통과 수와 걸린 시간. {추론}",
+     "**SPC 재료** — 관리도·Cpk 에 넣을 측정값을 기간·설비별로 뽑는다. {추론}"
+    ]
+   },
+   "study": [
+    "sqlite-window",
+    "sql-levelup"
+   ],
+   "refs": [
+    2,
+    3,
+    25
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated experience designing tooling in a manufacturing environment",
+   "short": "실제 생산 현장에서 쓰인 공구(지그·고정구·게이지)를 설계해 본 사례.",
+   "why": "업무에 공구 설계·검증·적용이 있습니다.[1] 같은 팀 공고는 고정구·작업물 고정·게이지·실수 방지 기능의 설계와 출도(release)를 적었습니다.[2]",
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1,
+    2,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on engineer with a passion for continuous improvement",
+   "short": "직접 손으로 만지고, 한 번 끝낸 공정도 계속 더 낫게 고치는 사람.",
+   "why": "공고는 공정·절차·계획을 매일 바꿔 제작·통합 흐름을 개선한다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Capable of solving complex problems with little to no supervision on schedule as an individual or as a member of an integrated team",
+   "short": "누가 지켜보지 않아도 혼자든 팀으로든 일정 안에 복잡한 문제를 푸는 사람.",
+   "why": "공고는 큰 프로젝트를 이끌고 산출물·일정을 스스로 책임진다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills, both written and verbal",
+   "short": "글과 말로 잘 전달하는 능력 — 절차서와 여러 팀 조율이 일의 절반이라서.",
+   "why": "업무에 여러 팀 사이 연락 창구·문서 작성·교육 기준 만들기가 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "학생 대회 팀에서 차·로켓을 직접 만들고 공장 일정까지 챙겨 본 사람[1][3]",
+   "불량을 보면 원인을 끝까지 파고드는 사람[1]",
+   "SQL·파이썬으로 공정 데이터를 직접 뽑아 판단하는 걸 좋아하는 사람[2]",
+   "만들기 쉬운 설계를 고민하는 사람[16]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][26]",
+   "소프트웨어 개발 자리가 아니다 — 하드웨어 경력 2년이 기본 요건이다[1]",
+   "연장·초과 근무와 업체 출장(최대 10%)이 요건에 있다[1]",
+   "Texas 공고라 급여 범위가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "자동화 셀 한 대를 원자재 주문부터 인계까지 어떻게 일정 관리하겠어요?",
+   "a": "단계별 이정표와 인수(buyoff) 기준.[1][2]"
+  },
+  {
+   "q": "RPN 이 같은 두 고장 모드 중 무엇부터 막나요?",
+   "a": "심각도를 먼저 보는 조치 우선순위(AP).[12]"
+  },
+  {
+   "q": "Cp 는 1.5 인데 Cpk 가 0.9 면 무엇이 문제인가요?",
+   "a": "흩어짐이 아니라 평균이 치우친 것.[13]"
+  },
+  {
+   "q": "같은 셀에서 단자 풀림 불량이 반복되면 무엇부터 하겠어요?",
+   "a": "격리·임시 조치 → 근본 원인 → 영구 대책(8D).[15]"
+  },
+  {
+   "q": "쓰던 부품이 단종되면 무엇을 바꾸고 누구에게 알리나요?",
+   "a": "대체품·설계 변경 지시·부품표 갱신.[19][24]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Automation Build Engineer, Development (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696881002?gh_jid=8696881002",
+   "kind": "posting",
+   "date": "2026-08-19",
+   "note": "그린하우스 원문(API 로 확인 — 2026-08-19 게시, 11-25 갱신). Bastrop, TX. Development Operations 팀 소개·업무 12·자격·우대 12. 급여·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Manufacturing Engineer (Starlink Development)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934049002?gh_jid=8934049002",
+   "kind": "posting",
+   "date": "2026-11-06",
+   "note": "같은 Development Operations 팀(Bastrop) — 업무 문장이 거의 같고, 작업 지시서·make-vs-buy·장비 구매 ROI·셀 시운전과 buyoff·고정구·게이지·poka-yoke·SQL 과 AI 도구가 더 적혀 있다. 급여 칸 없음"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Factory Build Engineer (Starlink Production)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8978844002?gh_jid=8978844002",
+   "kind": "posting",
+   "date": "2026-12-09",
+   "note": "Bastrop 생산 공장 — 연 수백만 대 단말·칩 패키징·태양전지 공장 설계, 불량 처리·추적성·공정 관리 업무 절차, SQL, 학생 대회(Formula SAE·Baja SAE·DBF) 인정"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Build Engineer (Enterprise Products)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8969606002?gh_jid=8969606002",
+   "kind": "posting",
+   "date": "2026-12-02",
+   "note": "레드먼드(WA) 스타링크 Transit 빌드 엔지니어 — Level 1 $105,000~$145,000·Level 2 $120,000~$175,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Build Engineer (Starship Mechanisms)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8728763002?gh_jid=8728763002",
+   "kind": "posting",
+   "note": "호손(CA) — Level 1 $100,000~$130,000·Level 2 $115,000~$160,000"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Automation & Controls Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8676957002",
+   "kind": "posting",
+   "date": "2026-08-07",
+   "note": "레드먼드 Starlink Tooling and Automation 팀 — Level 1 $100,000~$135,000·Level 2 $115,000~$165,000"
+  },
+  {
+   "n": 7,
+   "title": "Governor Abbott Announces Texas Semiconductor Innovation Fund Grant To SpaceX",
+   "url": "https://gov.texas.gov/news/post/governor-abbott-announces-texas-semiconductor-innovation-fund-grant-to-spacex",
+   "kind": "news",
+   "date": "2025-03",
+   "note": "텍사스 주지사실 — 1,730만 달러 보조금, 400+ 일자리, 3년간 100만 제곱피트 확장해 Starlink 키트와 부품 생산"
+  },
+  {
+   "n": 8,
+   "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day (video)",
+   "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video",
+   "kind": "news",
+   "date": "2025-03-18",
+   "note": "SpaceX 가 X 에 올린 Bastrop 공장 영상 보도 — 영상은 X 에만 있어 자막을 받지 못했다"
+  },
+  {
+   "n": 9,
+   "title": "Starlink · 2024 Progress Report",
+   "url": "https://www.starlink.com/public-files/starlinkProgressReport_2024.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "Bastrop 공장 첫 10개월에 새 Standard 키트 100만 개"
+  },
+  {
+   "n": 10,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 11,
+   "title": "Aviation Week · SpaceX Makes 1M Starlink Terminals At Texas Factory In 10 Months",
+   "url": "https://aviationweek.com/space/commercial-space/spacex-makes-1m-starlink-terminals-texas-factory-10-months",
+   "kind": "news",
+   "date": "2024-09",
+   "note": "Bastrop 이 미국 최대 PCB 공장이 될 것이라는 회사 말을 옮김"
+  },
+  {
+   "n": 12,
+   "title": "AIAG · FMEA (AIAG & VDA FMEA Handbook)",
+   "url": "https://aiag.org/FMEA",
+   "kind": "reference",
+   "note": "2019 통합 핸드북 — DFMEA·PFMEA·FMEA-MSR, 7단계, RPN 대신 조치 우선순위(AP)"
+  },
+  {
+   "n": 13,
+   "title": "NIST/SEMATECH e-Handbook · 6.1.6 What is Process Capability?",
+   "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "kind": "reference",
+   "note": "Cp·Cpk 정의"
+  },
+  {
+   "n": 14,
+   "title": "Wikipedia · Process capability index",
+   "url": "https://en.wikipedia.org/wiki/Process_capability_index",
+   "kind": "reference",
+   "note": "AIAG 권고 최소값 기존 1.33·새 공정 1.50"
+  },
+  {
+   "n": 15,
+   "title": "ASQ · What is 8D? Eight Disciplines Problem Solving",
+   "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+   "kind": "reference",
+   "note": "포드 1987년, D0~D8"
+  },
+  {
+   "n": 16,
+   "title": "Boothroyd · Dewhurst · Knight · Product Design for Manufacture and Assembly (3판)",
+   "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271",
+   "kind": "reference",
+   "date": "2010"
+  },
+  {
+   "n": 17,
+   "title": "Wikipedia · Manufacturing readiness level",
+   "url": "https://en.wikipedia.org/wiki/Manufacturing_readiness_level",
+   "kind": "reference",
+   "note": "미국 국방부 MRL 1~10, TRL 과 짝"
+  },
+  {
+   "n": 18,
+   "title": "Wikipedia · Bill of materials",
+   "url": "https://en.wikipedia.org/wiki/Bill_of_materials",
+   "kind": "reference",
+   "note": "설계 BOM(EBOM)과 생산 BOM(MBOM)"
+  },
+  {
+   "n": 19,
+   "title": "Wikipedia · Diminishing manufacturing sources and material shortages",
+   "url": "https://en.wikipedia.org/wiki/Diminishing_manufacturing_sources_and_material_shortages",
+   "kind": "reference",
+   "note": "부품 단종 관리(DMSMS)"
+  },
+  {
+   "n": 20,
+   "title": "Wikipedia · Poka-yoke",
+   "url": "https://en.wikipedia.org/wiki/Poka-yoke",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Training Within Industry",
+   "url": "https://en.wikipedia.org/wiki/Training_Within_Industry",
+   "kind": "reference",
+   "note": "작업 지도(Job Instruction) 4단계"
+  },
+  {
+   "n": 22,
+   "title": "ISO 22400-2:2014 · Key performance indicators for manufacturing operations management",
+   "url": "https://www.iso.org/standard/54497.html",
+   "kind": "reference",
+   "note": "OEE 등 생산 지표 정의"
+  },
+  {
+   "n": 23,
+   "title": "Wikipedia · Bottleneck (production)",
+   "url": "https://en.wikipedia.org/wiki/Bottleneck_(production)",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Wikipedia · Engineering change order",
+   "url": "https://en.wikipedia.org/wiki/Engineering_change_order",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "SQLite · Window Functions",
+   "url": "https://www.sqlite.org/windowfunctions.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "U.S. Department of State · Directorate of Defense Trade Controls",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "U.S. Department of Labor · OFCCP",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 평등 고용·재향군인·장애인 의무"
+  },
+  {
+   "n": 29,
+   "title": "Siemens · NX",
+   "url": "https://plm.sw.siemens.com/en-US/nx/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "OSHA 29 CFR 1910.147 · The control of hazardous energy (lockout/tagout)",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "A3 · New ANSI/A3 R15.06-2025 American National Standard for Industrial Robot Safety",
+   "url": "https://www.automate.org/robotics/news/new-ansi-a3-r15-06-2025-american-national-standard-for-industrial-robot-safety-now-available-for-purchase",
+   "kind": "reference",
+   "date": "2025-09"
+  },
+  {
+   "n": 32,
+   "title": "Wiley · Introduction to Statistical Quality Control (8판) — Douglas C. Montgomery",
+   "url": "https://www.wiley.com/en-us/search?pq=Introduction%20to%20Statistical%20Quality%20Control%20Montgomery",
+   "kind": "reference",
+   "date": "2024"
+  },
+  {
+   "n": 33,
+   "title": "Wikipedia · Control chart",
+   "url": "https://en.wikipedia.org/wiki/Control_chart",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Wikipedia · Corrective and preventive action",
+   "url": "https://en.wikipedia.org/wiki/Corrective_and_preventive_action",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "SpaceX 개발 운영팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 팀·같은 공장의 다른 공고, 스타링크 진행 보고서, 텍사스 주 정부 발표, 회사 영상을 옮긴 보도(영상은 X 에만 있어 자막을 받지 못함)입니다. FMEA·SPC·8D·DFM·MRL 은 업계 표준과 공식 문서로 '보통 이런 것'을 보였고, 이 팀이 실제로 어떤 양식·기준값을 쓰는지는 확인하지 않았습니다. '패널'을 제어반으로 읽은 것은 추론입니다. 예제 숫자는 모두 가상이고, 급여·복리후생은 다른 주 공고에서 옮긴 것입니다.",
+ "resources": [
+  {
+   "id": "dfma-book",
+   "title": "Product Design for Manufacture and Assembly (3판)",
+   "by": "Geoffrey Boothroyd · Peter Dewhurst · Winston Knight · CRC Press · 2010",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271",
+   "why": "설계 검토의 제조성·조립성 전문가 줄과 DFM 우대사항을 위해 — 부품 수·조립 시간으로 설계를 점수 매기는 법을 장마다 문제로 연습한다."
+  },
+  {
+   "id": "aiag-fmea",
+   "title": "AIAG & VDA FMEA Handbook",
+   "by": "AIAG · VDA · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://aiag.org/FMEA",
+   "why": "DFMEA·PFMEA 우대사항의 원전 — 7단계 절차와 심각도·발생도·검출도 표, 조치 우선순위(AP)."
+  },
+  {
+   "id": "nist-spc",
+   "title": "NIST/SEMATECH e-Handbook of Statistical Methods — 6장 Process or Product Monitoring and Control",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+   "why": "SPC·공정 능력 우대사항을 위해 — 관리도와 Cp·Cpk 를 무료로, 예제 숫자와 함께."
+  },
+  {
+   "id": "montgomery-sqc",
+   "title": "Introduction to Statistical Quality Control (8판)",
+   "by": "Douglas C. Montgomery · Wiley · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/search?pq=Introduction%20to%20Statistical%20Quality%20Control%20Montgomery",
+   "why": "SPC 교과서. 관리도 종류·공정 능력·실험 계획을 깊게 — 필요한 장만 골라 읽는다."
+  },
+  {
+   "id": "asq-8d",
+   "title": "What is 8D? Eight Disciplines Problem Solving",
+   "by": "ASQ",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+   "why": "불량 처리·근본 원인·시정 조치 업무 줄을 위해 — 8단계 절차와 보고서 양식."
+  },
+  {
+   "id": "mrl",
+   "title": "Manufacturing readiness level",
+   "by": "Wikipedia",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://en.wikipedia.org/wiki/Manufacturing_readiness_level",
+   "why": "양산 준비 검토 발표 우대사항을 위해 — 양산 준비를 단계로 나눠 점검하는 틀을 본다."
+  },
+  {
+   "id": "iso22400",
+   "title": "ISO 22400-2:2014 Key performance indicators for manufacturing operations management",
+   "by": "ISO",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.iso.org/standard/54497.html",
+   "why": "처리량·효율 개선 업무 줄을 위해 — OEE 같은 생산 지표의 표준 정의."
+  },
+  {
+   "id": "a3-r1506",
+   "title": "ANSI/A3 R15.06-2025 Industrial Robot Safety",
+   "by": "A3",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.automate.org/robotics/news/new-ansi-a3-r15-06-2025-american-national-standard-for-industrial-robot-safety-now-available-for-purchase",
+   "why": "자동화 셀 빌드·인계 업무 줄을 위해 — 로봇 셀을 넘기기 전에 갖춰야 할 안전 요건의 미국 기준."
+  },
+  {
+   "id": "nx",
+   "title": "NX",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://plm.sw.siemens.com/en-US/nx/",
+   "why": "3D CAD·공구 설계 우대사항을 위해 — 공고에 이름이 나온 CAD 의 기능과 체험판."
+  },
+  {
+   "id": "sqlite-window",
+   "title": "SQLite Window Functions",
+   "by": "SQLite 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.sqlite.org/windowfunctions.html",
+   "why": "SQL 우대사항을 위해 — 설치 없이 파이썬 sqlite3 로 불량 파레토·비율을 바로 연습한다."
+  },
+  {
+   "id": "sql-levelup",
+   "title": "SQL 레벨업",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+   "why": "SQL 우대사항을 위해 — CASE·윈도우 함수로 집계를 한 번에 하는 법을 한국어로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "공장 말 익히기",
+   "time": "1~2주",
+   "goal": "셀·고정구·MBOM·NCR·병목·OEE 가 무엇인지 작은 숫자로 설명할 수 있다.",
+   "resources": [
+    "iso22400",
+    "mrl"
+   ],
+   "task": "가상의 4단계 조립 라인(단계별 초/개)을 정하고 병목·시간당 생산량·OEE 를 계산하는 파이썬 스크립트를 만든다."
+  },
+  {
+   "title": "만들기 쉬운 설계",
+   "time": "3~4주",
+   "goal": "부품 하나를 CAD 로 그리고 DFM·DFA 관점으로 부품 수와 조립 단계를 줄일 수 있다.",
+   "resources": [
+    "dfma-book",
+    "nx"
+   ],
+   "task": "부품 6개짜리 가상 고정구를 그린 뒤 DFA 질문으로 부품을 4개로 줄이고, 바꾼 이유를 한 장으로 정리한다."
+  },
+  {
+   "title": "FMEA 와 불량 처리",
+   "time": "2주",
+   "goal": "공정 하나의 PFMEA 를 쓰고, 불량 한 건을 8D 보고서로 닫을 수 있다.",
+   "resources": [
+    "aiag-fmea",
+    "asq-8d"
+   ],
+   "task": "1단계 조립 라인의 PFMEA 표(고장 모드 10개, S·O·D, AP)를 쓰고, 가장 높은 항목으로 가상 불량 8D 보고서를 한 장 쓴다."
+  },
+  {
+   "title": "SQL 과 SPC 로 판단하기",
+   "time": "2~3주",
+   "goal": "불량·측정 데이터를 SQL 로 뽑아 파레토와 관리도·Cpk 로 판단할 수 있다.",
+   "resources": [
+    "sqlite-window",
+    "sql-levelup",
+    "nist-spc",
+    "montgomery-sqc"
+   ],
+   "task": "가상 불량 기록 500건·측정값 200개를 SQLite 에 넣고, 원인별 파레토와 주별 Cpk 추이를 뽑아 그래프 한 장과 결론 세 줄을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "이 Texas 공고에는 금액이 없다 — 같은 회사의 빌드·자동화 엔지니어 공고(다른 주)는 Level 1 기본급 **연 10만~14만 5천 달러**, Level 2 **11만 5천~17만 5천 달러**를 적었다",
+  "rows": [
+   {
+    "label": "이 공고 (Bastrop, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여 칸이 없다 [1]"
+   },
+   {
+    "label": "Build Engineer (Enterprise Products) · 레드먼드 Level 1",
+    "value": "연 $105,000 ~ $145,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "스타링크 빌드 엔지니어 [4]"
+   },
+   {
+    "label": "Build Engineer (Enterprise Products) · 레드먼드 Level 2",
+    "value": "연 $120,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 다음 단계 [4]"
+   },
+   {
+    "label": "Build Engineer (Starship Mechanisms) · 호손 Level 1~2",
+    "value": "연 $100,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Level 1 $100,000~$130,000, Level 2 $115,000~$160,000 [5]"
+   },
+   {
+    "label": "Automation & Controls Engineer (Starlink) · 레드먼드 Level 1~2",
+    "value": "연 $100,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Level 1 $100,000~$135,000, Level 2 $115,000~$165,000 — 셀을 넘겨받는 자동화 쪽 [6]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "레드먼드 빌드 엔지니어 공고의 보상 문단 — 받을 수 '있다'고 적었다 [4]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·경력·학력으로 사람마다 정한다고 썼습니다.[4] 이 Bastrop 공고에는 금액이 없어 같은 직군의 다른 주 공고를 비교로 실었습니다 — 지역이 달라 실제 제안과 다를 수 있습니다.{추론} 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 Bastrop 공고에는 복리후생 문단이 없어 [1], 같은 회사 레드먼드 빌드 엔지니어 공고(2026-12)의 보상·복리후생 문단을 옮겼다 [4]. 워싱턴주 병가·시애틀 셔틀처럼 그 지역에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX Starlink 공장 (Bastrop, Texas)",
+  "address": "858 FM 1209, Bastrop, Texas, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴에서 동쪽으로 약 30마일 [8]",
+  "note": "주소는 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [10]. 공고 근무지는 'Bastrop, TX' [1]. 개발 운영팀 작업장이 같은 건물에 있는지는 확인하지 않았다 {추론}."
+ }
+}

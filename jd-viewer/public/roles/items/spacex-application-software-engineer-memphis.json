@@ -1,0 +1,1194 @@
+{
+ "id": "spacex-application-software-engineer-memphis",
+ "company": "SpaceX",
+ "role": "Application Software Engineer - Memphis",
+ "team": "Application Software · 멤피스(AI 슈퍼컴퓨터 Colossus 가 있는 곳)",
+ "jobs": [
+  "ats-greenhouse:spacex:8611191002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "SpaceX 안에서 쓰는 **사내 업무 프로그램(웹 화면 + 서버 + DB)을 처음부터 끝까지 만드는 풀스택 개발자** 자리입니다.[1] 이 팀은 공급망·제조·재고·작업 지시·품질 같은 회사 거의 모든 사람이 쓰는 시스템을 만들어 왔습니다.[2] 근무지 멤피스는 SpaceX 가 2026년 2월 xAI 를 합친 뒤[9] 운영하는 AI 슈퍼컴퓨터 Colossus I·II 가 있는 곳입니다.[8]",
+  "env": "멤피스 상주 근무(재택·혼합 없음), 발사 일정에 따라 늦게·주말에도 일할 수 있어야 합니다.[1] 같은 팀은 C#·.NET·Angular·PostgreSQL 로 사내 앱을 만들고 메시지 대기열(ActiveMQ·Kafka)과 Docker·Kubernetes 를 썼다고 말했습니다.[2] 공고 우대사항도 같은 도구들을 적었습니다.[1]",
+  "oneline": "**사내 앱 풀스택 + '내가 끝까지 맡는' 제품 개발자**. 멤피스에서 무엇을 만드는지는 공고에 없어 면접에서 꼭 물어야 한다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable software solutions that are used across SpaceX",
+   "short": "회사 곳곳에서 매일 쓰는 프로그램이라, 멈추면 일이 멈추는 만큼 튼튼하게 만든다.",
+   "why": "이 팀은 스스로를 'SpaceX 의 중추 신경계'라고 부르고, 발사체 생산·비행과 스타링크 운영에 쓰이는 핵심 앱을 만든다고 적었습니다.[1] 팀 매니저들은 회사 거의 모든 사람이 이 팀의 시스템(공급망·제조·재고·작업 지시·품질·변경 관리)을 쓴다고 말했습니다.[2]",
+   "actually": {
+    "intro": "'highly reliable(매우 믿을 만한)'은 보통 이런 것들로 재고 지킵니다. 이 팀이 쓰는 기준은 공개되지 않았습니다.{추론}",
+    "items": [
+     "**가용성 목표** — 한 달에 몇 분까지 멈춰도 되는지 정하고(SLO, 서비스 수준 목표) 지켰는지 잰다.[12]",
+     "**네 가지 신호 감시** — 응답 지연·요청량·오류율·자원 포화를 늘 본다.[12]",
+     "**작게 자주 배포** — 한 번에 바꾸는 양을 줄여, 문제가 나면 바로 되돌린다.[14]",
+     "**데이터 지키기** — 작업 기록·검사 결과 같은 업무 데이터는 잃으면 다시 만들 수 없어 백업·되살리기를 시험한다.{추론}"
+    ]
+   },
+   "how_far": "인프라 자체는 SRE 가 맡지만[15], 이 자리는 **자기 앱의 장애를 먼저 알아채고 고치는 사람**이어야 합니다.{추론} 최소선은 자기가 만든 기능에 테스트·로그·알림을 붙여 내보내는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    12,
+    14,
+    15
+   ],
+   "study": [
+    "so-blog-build",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create new applications that improve how SpaceX operates",
+   "short": "엑셀·종이·손으로 하던 회사 일을 새 앱으로 바꿔 더 빠르고 덜 틀리게 만든다.",
+   "why": "이 팀은 큰 한 덩어리 사내 ERP(Warp Drive)에서 시작해, 스타링크 공장용 제조 실행 시스템(MES — 공장에서 작업·검사 기록을 관리하는 프로그램)을 따로 세웠습니다.[2] 공고도 Starship 의 빠른 제작·재사용을 돕는 시스템과 스타링크 공장용 차세대 제조 소프트웨어를 만들고 있다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**작업 지시 앱** — 어떤 부품을 어느 순서로 만들지 화면에 띄우고 작업자가 완료를 찍는다.[2]",
+     "**재고·부품 추적** — 부품이 어디 있는지, 몇 개 남았는지.[2]",
+     "**품질·변경 관리** — 불량을 기록하고, 설계가 바뀌면 영향받는 작업을 찾는다.[2]",
+     "**데이터센터 쪽 예** — 멤피스에서는 수십만 대 GPU 를 둔 시설을 짓고 늘리는 중이라[8], 장비 입고·설치·점검을 추적하는 앱도 같은 모양의 일입니다.{추론}"
+    ]
+   },
+   "how_far": "무엇을 만들지는 사용자(공장·운영 팀)와 함께 정하고, 개발자는 **화면부터 DB 까지 직접 설계해 첫 판을 내놓는 것**까지 맡습니다.[1][2] 멤피스 팀이 실제로 어떤 앱을 맡는지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    8
+   ],
+   "study": [
+    "so-blog-build"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build prototypes to prove out key design concepts and quantify technical constraints",
+   "short": "크게 만들기 전에 작은 시제품으로 '이 설계가 되나, 한계가 어디인가'를 숫자로 확인한다.",
+   "why": "SpaceX 소프트웨어 조직은 빨리 만들어 보고 시험으로 확인하는 방식으로 일한다고 소개됐습니다.[3] 팀 매니저들은 주 단위 배포가 너무 느려 큰 시스템을 서비스로 나눴다고 말했는데[2], 이런 구조 결정 전에 작은 시제품으로 감당할 양을 재 보는 것이 보통입니다.{추론}",
+   "actually": {
+    "items": [
+     "**처리량 재기** — '초당 메시지 1만 건을 대기열이 버티나'를 가짜 데이터로 쏴 본다.{추론}",
+     "**지연 재기** — 바코드를 찍고 화면이 뜨기까지 몇 ms 인지 95번째 백분위로 본다.[12]",
+     "**한계 찾기** — 동시 사용자 수를 늘려 가며 어디서 느려지는지(DB 잠금·메모리) 기록한다.{추론}",
+     "**버릴 코드로 만들기** — 시제품은 질문에 답하면 버린다. 그대로 운영에 올리지 않는다.{추론}"
+    ]
+   },
+   "how_far": "시제품의 결과물은 코드가 아니라 **'이 방식은 초당 몇 건까지, 그 다음은 이게 막힌다'는 숫자와 짧은 글**입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    12
+   ],
+   "study": [
+    "ddia",
+    "gregg-flame"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own all aspects of software engineering and product development",
+   "short": "요구 듣기·설계·코딩·테스트·배포·운영까지 한 사람이 끝까지 맡는다 — 분업이 얇다.",
+   "why": "공고는 '어려운 문제를 온전히 맡는다'고 적었습니다.[1] 팀 매니저들은 엔지니어가 사용자 요구부터 운영까지 맡는 스타트업 같은 방식이라고 설명했고[2], 다른 소프트웨어 조직도 한 엔지니어가 문제를 재현·수정·시험까지 끝내는 책임 엔지니어 방식이라고 소개했습니다.[3]",
+   "actually": {
+    "items": [
+     "**제품 쪽** — 사용자와 이야기해 무엇이 먼저인지 정한다.[2]",
+     "**설계·코드** — 화면(Angular·React)·서버(C#·Go·Python)·DB(PostgreSQL)를 다 손댄다.[1]",
+     "**배포·운영** — 자동 빌드·배포를 걸고, 나간 뒤 지표와 오류를 본다.[1]",
+     "**뒷정리** — 문서·사용자 교육·장애 사후 검토.{추론}"
+    ]
+   },
+   "how_far": "모든 걸 혼자 짓는 게 아니라 **자기 기능에 대해 '누구 일인지 모르는 빈칸'이 없게** 하는 것이 'own' 입니다.{추론} 신입이면 작은 기능 하나를 요구부터 운영까지 끝낸 경험을 보여 주면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "so-blog-build",
+    "so-blog-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deep dive into your users’ problems to find and create efficient solutions",
+   "short": "앱을 쓰는 현장 사람 옆에서 직접 일을 보고, 진짜 불편을 찾아 고친다.",
+   "why": "한 매니저는 팀 자리가 스타링크 조립 라인 바로 옆이고, 엔지니어들이 라인 작업을 교대로 직접 해 봤다고 말했습니다.[2] 공고는 항공우주 경험은 필요 없고 문제 풀기를 좋아하는 사람을 찾는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**따라다니기** — 작업자가 앱을 쓰는 모습을 옆에서 보고, 몇 번 누르는지·어디서 멈추는지 적는다.{추론}",
+     "**숫자로 확인** — '느리다'는 말을 화면별 응답 시간·클릭 수로 바꿔 본다.[12]",
+     "**작게 고쳐 보기** — 가장 자주 막히는 한 화면을 먼저 고치고 다시 잰다.{추론}"
+    ]
+   },
+   "how_far": "사용자 조사 전문가가 될 필요는 없습니다. **'무엇이 불편한가'를 직접 확인하고, 고친 뒤 나아졌는지 숫자로 보여 주는 것**까지가 최소선입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    12
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Bring your voice to the table in team collaborations on architecture, design, and code reviews",
+   "short": "구조·설계 회의와 코드 리뷰에서 가만히 있지 말고 근거를 들어 의견을 낸다.",
+   "why": "공고는 서로 다른 관점의 엔지니어들과 함께 설계하고, 동료를 공정하고 존중하며 대하는 사람을 찾는다고 적었습니다.[1] 회사 소프트웨어 조직은 코드가 리뷰와 자동 시험을 거쳐야 들어간다고 소개됐습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계 글** — 큰 변경 전에 1~2쪽으로 '무엇을, 왜, 다른 안은'을 적어 돌린다.{추론}",
+     "**리뷰** — 동작·테스트·읽기 쉬움을 본다. 취향보다 근거(성능 숫자·버그 가능성)로 말한다.{추론}",
+     "**작게 나눈 변경** — 리뷰하기 쉬운 크기로 나눠 올린다.[13]"
+    ]
+   },
+   "how_far": "신입이라도 **리뷰에서 질문하고, 자기 변경에 왜 이렇게 했는지 설명을 붙이는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    13
+   ],
+   "study": [
+    "refactoring"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience building software in lieu of a degree",
+   "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 소프트웨어 실무 2년 — 둘 중 하나.",
+   "why": "'OR' 이라 학위가 없어도 실무 2년으로 갈음됩니다.[1] 같은 팀 Data Engineer 공고는 실무 1년으로 갈음해, 이 공고의 문턱이 1년 더 높습니다.[4]",
+   "how_far": "학위가 있으면 신입도 지원할 수 있습니다. 다만 아래 '풀스택 1년' 줄이 따로 있어 학교·개인 프로젝트만으로는 모자랄 수 있습니다.[1]{추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in full stack development",
+   "short": "화면(프론트엔드)과 서버·DB(백엔드)를 둘 다 만들어 본 경력 1년 이상.",
+   "why": "업무가 '앱을 처음부터 끝까지' 맡는 것이라, 한쪽만 할 줄 알면 다른 사람을 기다려야 합니다.[1] 이 팀의 앱은 Angular 화면, C#·.NET 서버, PostgreSQL DB 로 짜여 왔습니다.[2]",
+   "level": {
+    "basic": "화면에서 폼을 받아 API 로 보내고, 서버가 DB 에 저장·조회해 돌려주는 기능 하나를 혼자 완성",
+    "work": "로그인·권한, 목록 페이지 나누기, 입력 검증, 에러 처리, 테스트, 자동 배포까지 붙인 서비스 운영",
+    "team": "공장·운영 사용자가 하루 종일 쓰는 업무 앱 — 많은 표 화면, 바코드 입력, 메시지 대기열로 다른 서비스와 연동[2]"
+   },
+   "how_far": "'1년'은 회사 경력이 가장 확실하지만, 실제 사용자가 있는 프로젝트를 1년 운영한 경험도 이야기거리가 됩니다.{추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "react-learn",
+    "angular-docs",
+    "pg-explain"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may be asked to work extended hours/weekends dependent on launch cadence",
+   "short": "발사 일정에 맞춰 늦게까지, 주말에도 일할 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 추가 요건입니다.[1][4] 이 팀의 앱은 유인 발사·Starship 비행·스타링크 망 변경에 맞춰 함께 바뀐다고 공고가 적었습니다.[1]",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 팀의 당직·주말 근무 방식을 물어보는 것이 좋습니다.{추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Remote and/or hybrid work will not be considered",
+   "short": "멤피스 현장 출근이 필수 — 재택·혼합 근무는 아예 안 된다.",
+   "why": "이 팀은 사용자 옆에 앉아 일하는 방식을 택했습니다.[2] 멤피스에서 SpaceX 는 Colossus I(약 7만 3천㎡, GPU 22만 개 이상)과 Colossus II 를 운영·확장하고 있고, 2026년 말까지 멤피스·사우스헤이븐에 정규직 700명을 더 뽑겠다고 밝혔습니다.[8]",
+   "how_far": "멤피스에 살거나 옮겨야 합니다. 이사 지원이 있는지는 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    2,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서 외국인에게 통제된 기술 자료를 보여 주는 것도 수출로 칩니다.[16] 이 팀의 앱은 발사체 생산·비행 데이터에 닿습니다.[1]",
+   "how_far": "영주권이 없으면 국무부 허가를 받아야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[17]",
+   "refs": [
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[18]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    18
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Python, C#.NET, Go, Scala, Java, or similar object-oriented language",
+   "short": "서버 쪽 언어 하나는 깊게 — 이 팀은 C#·.NET 이 오래 중심이었다.",
+   "why": "팀 매니저들은 사내 앱을 C#·.NET 으로 만들었고, 스타링크 텔레메트리 저장소도 .NET 5 로 새로 썼다고 말했습니다.[2] 회사 소프트웨어 전달 조직은 빌드·테스트 도구를 파이썬으로 짠다고 했습니다.[3] 'or similar' 라 하나를 깊게 하면 됩니다.[1]",
+   "level": {
+    "basic": "클래스·인터페이스·예외 처리, 표준 컬렉션(리스트·딕셔너리·집합)의 차이",
+    "work": "웹 API 서버 하나를 테스트와 함께 만들고, DB 연결·트랜잭션을 다룬다",
+    "team": "C# 코드를 읽고 고칠 수 있다 — 다른 언어 출신이면 첫 몇 주에 익힐 각오{추론}"
+   },
+   "how_far": "자바·파이썬 경험이 있으면 C# 은 문법이 비슷해 옮겨 가기 쉽습니다.{추론} 면접에서는 언어 이름보다 **그 언어로 무엇을 만들어 운영했나**를 묻습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ years of rigorous experience building single page web applications",
+   "short": "페이지를 새로 받지 않고 한 화면 안에서 바뀌는 웹 앱(SPA)을 1년 이상 제대로 만들어 본 경험.",
+   "why": "SPA(Single Page Application)는 처음 한 번만 페이지를 받고, 그 뒤로는 데이터만 받아 화면을 바꾸는 웹 앱입니다.[19] 이 팀의 화면은 Angular 로 만들어 왔습니다.[2]",
+   "actually": {
+    "items": [
+     "**화면 상태** — 표에서 고른 줄, 필터, 입력 중인 값을 어디에 둘지.[20]",
+     "**주소(라우팅)** — 화면이 바뀌어도 새로고침·뒤로가기가 맞게 동작하게.[19]",
+     "**데이터 불러오기** — 로딩·실패·빈 결과 화면을 모두 만든다.{추론}",
+     "**큰 표** — 수천 줄 표를 느리지 않게 — 페이지 나누기·가상 스크롤.{추론}"
+    ]
+   },
+   "how_far": "'rigorous(제대로)'는 예제 수준이 아니라 **테스트·에러 처리·성능까지 챙긴 실사용 화면**을 뜻합니다.{추론}",
+   "refs": [
+    2,
+    19,
+    20
+   ],
+   "study": [
+    "mdn-spa",
+    "react-learn",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with version control, continuous integration, and continuous delivery concepts",
+   "short": "Git 으로 코드를 관리하고, 올릴 때마다 자동으로 빌드·시험(CI)하고 언제든 내보낼 수 있게(CD) 해 본 경험.",
+   "why": "지속적 통합(CI)은 모두가 자주(적어도 하루 한 번) 주 줄기에 합치고 그때마다 자동 빌드·시험을 돌리는 것입니다.[13] 지속적 전달(CD)은 그 결과를 언제든 운영에 내보낼 수 있는 상태로 두는 것입니다.[14] 회사 소프트웨어 조직은 코드가 들어갈 때마다 자동 시험을 돌린다고 소개됐습니다.[3]",
+   "actually": {
+    "items": [
+     "**브랜치와 리뷰** — 짧게 딴 브랜치를 리뷰 받고 합친다.[21]",
+     "**CI** — 올릴 때마다 빌드·단위 테스트·정적 검사가 돌고, 깨지면 바로 고친다.[13]",
+     "**CD** — 같은 산출물을 시험 환경 → 운영 순서로 내보낸다.[14]",
+     "**되돌리기** — 문제 생긴 배포를 바로 이전 판으로 돌린다.{추론}"
+    ]
+   },
+   "how_far": "CI 도구(GitHub Actions·Jenkins 등)를 고르는 것보다, **빨간불이 켜지면 다른 일보다 먼저 고치는 습관**과 배포·되돌리기를 직접 해 본 경험이 핵심입니다.[13]{추론}",
+   "refs": [
+    3,
+    13,
+    14,
+    21
+   ],
+   "study": [
+    "fowler-ci",
+    "git-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in designing software systems",
+   "short": "기능 하나가 아니라 여러 서비스·DB·대기열이 어떻게 맞물릴지 설계하는 능력.",
+   "why": "이 팀은 큰 한 덩어리 ERP 를 서비스로 나누고, 스타링크 MES 는 서비스끼리 메시지 대기열로 비동기 호출하게 세웠다고 말했습니다.[2] 'Expertise' 라 우대 중에서도 경력자 쪽 요구입니다.{추론}",
+   "actually": {
+    "items": [
+     "**나누는 선** — 어떤 기능을 한 서비스에 둘지, 누가 어떤 데이터의 주인인지.[2]",
+     "**동기 vs 비동기** — 바로 답이 필요하면 API, 나중에 처리해도 되면 대기열.[22]",
+     "**실패를 전제로** — 다른 서비스가 죽어도 내 화면이 어떻게 버틸지.[22]",
+     "**데이터 모양** — 표 설계, 인덱스, 기록이 바뀐 이력을 남길지.[22]"
+    ]
+   },
+   "how_far": "면접에서 '공장 작업 지시 시스템을 설계해 보라' 같은 질문이 나올 수 있습니다.{추론} **요구 → 데이터 → 서비스 나누기 → 실패할 때**를 순서대로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2,
+    22
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep understanding of testing, continuous integration, build, deployment & monitoring",
+   "short": "테스트·자동 빌드·배포·운영 감시를 하나로 이어서 이해하는 것 — 코드를 짠 뒤의 모든 단계.",
+   "why": "공고가 '매우 믿을 만한 소프트웨어'를 첫 업무로 적었고[1], 회사 소프트웨어 조직은 시험을 자동으로 돌리고 결과를 그래프·자동 판정 보고서로 만드는 사내 서비스를 운영한다고 소개됐습니다.[3]",
+   "actually": {
+    "items": [
+     "**테스트 피라미드** — 빠른 단위 테스트를 많이, 느린 화면 끝단 테스트는 적게.[23]",
+     "**빌드** — 같은 코드에서 늘 같은 산출물이 나오게.[24]",
+     "**배포** — 자동으로, 같은 절차로, 되돌릴 수 있게.[14]",
+     "**감시** — 사용자가 겪는 증상(느림·오류)을 기준으로 알림을 건다.[12]"
+    ]
+   },
+   "how_far": "각 도구 전문가가 아니라 **'이 버그는 어느 단계에서 잡혔어야 했나'를 말할 수 있는 수준**이 목표입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    14,
+    23,
+    24
+   ],
+   "study": [
+    "fowler-test-pyramid",
+    "fowler-ci",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in profiling and improving application performance",
+   "short": "앱이 어디서 느린지 도구로 재서(프로파일링) 찾고, 고친 뒤 빨라졌는지 다시 잰다.",
+   "why": "공장 작업자는 화면이 뜰 때까지 기다리는 동안 일을 못 합니다.{추론} 이 팀 사용자들은 하루 종일 같은 화면을 쓰므로 한 화면의 1초가 크게 쌓입니다.[2]{추론}",
+   "actually": {
+    "items": [
+     "**재기 먼저** — 짐작하지 말고 프로파일러로 어느 함수가 시간을 쓰는지 본다. 플레임 그래프는 그걸 한 장으로 보여 준다.[25]",
+     "**DB 쿼리** — 느린 쿼리는 EXPLAIN 으로 실행 계획을 보고 인덱스·조인을 고친다.[26]",
+     "**자료 구조** — 리스트에서 하나씩 찾던 것을 집합·딕셔너리로 바꾸는 것만으로 수백 배 빨라지기도 한다(아래 예).",
+     "**화면** — 불필요한 다시 그리기, 한꺼번에 받는 큰 데이터를 줄인다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스캔한 부품이 목록에 있나 — 리스트 대신 집합 (파이썬, 가상 데이터)",
+     "body": "부품 2만 개 목록에서 스캔 2만 건을 찾습니다. 결과는 둘 다 10000 건으로 같은데, 이 PC 에서 직접 돌린 출력은 리스트 검색 `slow 0.99 s`, 집합 검색 `fast 0.0012 s` 였습니다(기계마다 숫자는 다릅니다). 리스트의 `in` 은 처음부터 하나씩 비교하고, 집합은 해시로 바로 찾기 때문입니다.",
+     "lang": "python",
+     "code": "import timeit\n\nparts = [f\"P{i}\" for i in range(20000)]\nscanned = [f\"P{i}\" for i in range(0, 40000, 2)]\n\ndef slow():\n    return sum(1 for s in scanned if s in parts)        # 리스트 검색: 매번 처음부터\n\ndef fast():\n    known = set(parts)\n    return sum(1 for s in scanned if s in known)        # 집합 검색: 바로 찾기\n\nprint(slow(), fast())\nprint(\"slow\", round(timeit.timeit(slow, number=1), 2), \"s\")\nprint(\"fast\", round(timeit.timeit(fast, number=1), 4), \"s\")"
+    }
+   ],
+   "how_far": "**'고치기 전 숫자 → 원인 → 고친 뒤 숫자'** 세 가지를 갖춘 경험 하나를 설명할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2,
+    20,
+    25,
+    26
+   ],
+   "study": [
+    "gregg-flame",
+    "pg-explain"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with build systems (Make, Bazel/Pants/Buck, Gradle) and package management tools (pip, npm)",
+   "short": "코드를 컴파일·묶는 빌드 도구와 외부 라이브러리를 받는 패키지 도구를 다뤄 본 경험.",
+   "why": "Bazel·Pants·Buck 은 큰 저장소에서 바뀐 부분만 다시 빌드하고 같은 입력이면 같은 결과를 내게 하는 빌드 도구입니다.[24] pip 은 파이썬, npm 은 자바스크립트 라이브러리를 받고 판(버전)을 고정합니다.[27][28] 공고에 화면(npm)·파이썬(pip)·여러 언어가 함께 적혀 있어 여러 빌드 도구를 오가게 됩니다.[1]{추론}",
+   "actually": {
+    "items": [
+     "**판 고정** — 잠금 파일(package-lock.json·requirements 고정)로 누구 컴퓨터에서나 같은 판을 받는다.[27][28]",
+     "**바뀐 것만 다시** — 빌드 도구가 의존 관계를 알아 필요한 부분만 다시 만든다.[24]",
+     "**빌드가 깨질 때** — 판 충돌·캐시 문제를 읽고 고친다.{추론}"
+    ]
+   },
+   "how_far": "Bazel 같은 도구를 처음부터 깔 일은 드뭅니다.{추론} **있는 빌드 설정을 읽고, 새 모듈·의존성을 더하고, 깨진 빌드를 고칠 수 있으면** 충분합니다.{추론}",
+   "refs": [
+    1,
+    24,
+    27,
+    28
+   ],
+   "study": [
+    "bazel-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with UNIX-like operating systems and tools like Terraform, Ansible, Puppet for managing them",
+   "short": "리눅스 서버를 다루고, 서버·설정을 손 대신 코드로 만들고 맞추는 도구(Terraform·Ansible)를 써 본 경험.",
+   "why": "Terraform 은 서버·네트워크 같은 기반을 코드로 적어 만들고 바꾸는 도구이고[29], Ansible 은 여러 서버의 설정을 같은 상태로 맞추는 도구입니다.[30] 이 팀은 서비스를 Docker·Kubernetes 위에 올렸다고 말했습니다.[2]",
+   "actually": {
+    "items": [
+     "**리눅스 기본** — 로그 보기, 프로세스·디스크·네트워크 확인, 권한.{추론}",
+     "**기반을 코드로** — 서버·DB 를 손으로 만들지 않고 코드로 적어 리뷰하고 되풀이한다.[29]",
+     "**설정 맞추기** — 서버 여러 대에 같은 패키지·설정을 한 번에.[30]"
+    ]
+   },
+   "how_far": "기반 전체 관리는 SRE·인프라 몫입니다.[15] 이 자리는 **자기 서비스에 필요한 설정을 그 코드에 직접 더하고 리뷰받을 수 있는 수준**이면 됩니다.{추론}",
+   "refs": [
+    2,
+    15,
+    29,
+    30
+   ],
+   "study": [
+    "terraform-intro",
+    "ansible-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with in-stream data processing using Apache Kafka, RabbitMQ, ActiveMQ, or similar technologies",
+   "short": "메시지 대기열로 들어오는 데이터를 들어오는 대로 처리해 본 경험 — 이 팀이 실제로 쓰는 도구들이다.",
+   "why": "이 팀의 스타링크 MES 는 서비스끼리 ActiveMQ 로 비동기 호출하고, 텔레메트리 저장소는 Kafka 로 받는다고 말했습니다.[2] 공고도 늘 켜져 있는 수많은 장비에서 동시에 들어오는 데이터 흐름을 다룬다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**보내는 쪽·받는 쪽 떼기** — 받는 서비스가 잠깐 죽어도 메시지는 대기열에 남는다.[31][32]",
+     "**같은 메시지가 두 번** — 재전송은 흔해서, 메시지 번호로 한 번만 처리한다(아래 예).[31]",
+     "**순서** — Kafka 는 한 파티션 안에서만 순서를 지킨다. 같은 부품의 메시지는 같은 키로 보낸다.[31]",
+     "**밀림 감시** — 받는 쪽이 얼마나 뒤처졌는지(lag)를 지표로 본다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "재전송된 메시지를 한 번만 처리하기 (파이썬, 가상 데이터)",
+     "body": "같은 m2 가 두 번 와도 작업 기록에는 한 번만 남습니다. 직접 돌린 출력은 `skip m2` 와 `[('A1', 'weld'), ('A1', 'test'), ('A2', 'weld')]` 입니다. 실제 서비스에서는 처리한 번호를 메모리가 아니라 DB 에 같이 저장해야 서버가 다시 떠도 안 잊습니다.{추론}",
+     "lang": "python",
+     "code": "msgs = [\n    {\"id\": \"m1\", \"unit\": \"A1\", \"step\": \"weld\"},\n    {\"id\": \"m2\", \"unit\": \"A1\", \"step\": \"test\"},\n    {\"id\": \"m2\", \"unit\": \"A1\", \"step\": \"test\"},   # 재전송으로 한 번 더 옴\n    {\"id\": \"m3\", \"unit\": \"A2\", \"step\": \"weld\"},\n]\nseen, done = set(), []\nfor m in msgs:\n    if m[\"id\"] in seen:\n        print(\"skip\", m[\"id\"])\n        continue\n    seen.add(m[\"id\"])\n    done.append((m[\"unit\"], m[\"step\"]))\nprint(done)"
+    }
+   ],
+   "how_far": "대기열 하나로 **보내기·받기·실패 재시도·중복 처리**를 직접 해 본 경험이면 됩니다. 대기열 클러스터 운영은 이 자리의 일이 아닙니다.{추론}",
+   "refs": [
+    1,
+    2,
+    31,
+    32
+   ],
+   "study": [
+    "kafka-docs",
+    "rabbitmq-tut",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Production experience with Docker and Kubernetes",
+   "short": "앱을 컨테이너로 묶어(Docker) 여러 서버에 띄우고 관리하는 도구(Kubernetes)로 실제 운영해 본 경험.",
+   "why": "이 팀은 텔레메트리 저장소를 Docker·Kubernetes 위에 올렸다고 말했습니다.[2] 같은 조직의 Bastrop 공장 SRE 공고도 Docker·Kubernetes 를 적었습니다.[15]",
+   "actually": {
+    "items": [
+     "**이미지 만들기** — 앱과 필요한 것을 Dockerfile 로 묶는다.[33]",
+     "**배포** — 이미지 판을 바꿔 차례로 교체하고, 문제가 나면 되돌린다.[34]",
+     "**자원 한도** — 메모리 한도를 넘으면 컨테이너가 죽는다 — 이유를 이벤트에서 읽는다.[34]",
+     "**상태 검사** — 살아 있나·받을 준비가 됐나를 따로 알려 준다.[34]"
+    ]
+   },
+   "how_far": "'Production(운영)' 이 붙어 있어, 혼자 띄워 본 것보다 **운영에서 문제가 났을 때 로그·이벤트를 보고 원인을 찾아 본 경험**을 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    2,
+    15,
+    33,
+    34
+   ],
+   "study": [
+    "docker-docs",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Front-end experience in Angular, React, or similar JavaScript framework",
+   "short": "화면을 만드는 자바스크립트 틀 하나 — 이 팀은 Angular 를 써 왔고 React 도 받는다.",
+   "why": "팀 매니저들은 사내 앱 화면을 Angular 로 만든다고 말했습니다.[2] 공고는 'Angular, React, or similar' 라 하나면 됩니다.[1] 둘 다 화면을 작은 부품(컴포넌트)으로 나눠 만들고 데이터가 바뀌면 화면을 다시 그립니다.[20][35]",
+   "level": {
+    "basic": "컴포넌트·상태·이벤트 처리, API 호출로 목록 화면 만들기",
+    "work": "라우팅, 폼 검증, 공용 상태, 컴포넌트 테스트",
+    "team": "데이터가 많은 업무 화면(큰 표·필터·바코드 입력) — Angular 를 처음 보면 익힐 각오{추론}"
+   },
+   "how_far": "React 만 해 봤어도 지원할 수 있습니다.[1] 면접 전 Angular 공식 튜토리얼로 구조(컴포넌트·서비스·의존성 주입)를 한 번 보고 가면 좋습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    20,
+    35
+   ],
+   "study": [
+    "react-learn",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Database experience with PostgreSQL, SQL Server, or similar database technologies",
+   "short": "관계형 DB 로 표를 설계하고 쿼리를 짜 본 경험 — 이 팀은 SQL Server 에서 PostgreSQL 로 옮겨 왔다.",
+   "why": "팀 매니저들은 사내 앱이 MS SQL Server 에서 PostgreSQL 로 옮겨 가는 중이라고 말했습니다.[2] 작업 지시·재고·품질 기록은 서로 얽힌 표라 관계형 DB 가 맞습니다.{추론}",
+   "level": {
+    "basic": "표 설계·기본키·외래키, JOIN·GROUP BY, 트랜잭션",
+    "work": "인덱스, EXPLAIN 으로 느린 쿼리 고치기, 마이그레이션(표 구조 바꾸기)",
+    "team": "운영 중인 큰 표의 구조를 멈추지 않고 바꾸기, 두 DB 사이 옮기기[2]{추론}"
+   },
+   "actually": {
+    "items": [
+     "**표 설계** — 부품·작업 지시·검사 결과를 나누고 잇는다.{추론}",
+     "**느린 쿼리** — EXPLAIN 으로 전체 훑기(Seq Scan)를 찾고 인덱스를 단다.[26]",
+     "**동시에 쓰기** — 여러 작업자가 같은 재고를 바꿀 때 트랜잭션으로 지킨다.[22]"
+    ]
+   },
+   "how_far": "DB 관리자가 아니라 **앱 개발자로서 표를 설계하고 느린 쿼리를 스스로 고칠 수 있으면** 됩니다.{추론}",
+   "refs": [
+    2,
+    22,
+    26
+   ],
+   "study": [
+    "pg-explain",
+    "ddia"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "화면부터 DB 까지 혼자 끝까지 만들어 보고 싶은 풀스택 개발자[1]",
+   "공장·데이터센터 현장 사람 옆에서 진짜 불편을 직접 보고 고치는 게 좋은 사람[2]",
+   "C#·.NET 이나 비슷한 언어로 사내 업무 앱을 만들어 본 사람[2]",
+   "항공우주 경험이 없어도 괜찮다 — 공고가 그렇게 적었다[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][16]",
+   "멤피스 상주, 재택·혼합 없음, 발사 일정에 따라 늦게·주말에도[1]",
+   "테네시 공고라 급여 범위가 적혀 있지 않다[1]",
+   "멤피스 팀이 무엇을 만드는지(데이터센터용인지, 회사 공용 앱인지)는 공고에 없다 — 면접에서 확인해야 한다{추론}",
+   "팀 자체 발표는 2021년 인터뷰가 거의 전부라 지금의 도구는 면접에서 확인해야 한다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "공장 작업자가 '이 화면이 가끔 느리다'고 합니다. 무엇부터 하겠어요?",
+   "a": "업무⑤ 사용자 문제 파고들기 + 우대 프로파일링 — 재기 먼저, 원인, 고친 뒤 다시 재기.[25][26]"
+  },
+  {
+   "q": "작업 지시·부품·검사 결과를 다루는 시스템을 설계해 보세요.",
+   "a": "우대 시스템 설계 줄 — 데이터 주인, 동기/비동기, 실패할 때.[2][22]"
+  },
+  {
+   "q": "대기열에서 같은 메시지가 두 번 오면 어떻게 하나요? 받는 서비스가 1시간 죽었다 살아나면요?",
+   "a": "우대 스트림 처리 줄 — 메시지 번호로 한 번만, 밀린 메시지 따라잡기.[31]"
+  },
+  {
+   "q": "새 앱 설계를 정하기 전에 무엇을 확인하려고 시제품을 만들겠어요?",
+   "a": "업무③ 시제품 — 처리량·지연·한계를 숫자로.[12]"
+  },
+  {
+   "q": "배포 뒤 오류율이 올랐습니다. 다음 5분에 무엇을 하나요?",
+   "a": "우대 CI/CD·감시 줄 — 되돌리기 먼저, 그다음 원인.[12][14]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Application Software Engineer - Memphis (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8611191002?gh_jid=8611191002",
+   "kind": "posting",
+   "date": "2026-06-26 게시",
+   "note": "12-10 공개 API 로 확인(12-02 갱신). 팀 소개·업무 6·자격 2·우대 12·추가 요건. 급여·복리후생 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "news",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 세 명 인터뷰 — Warp Drive ERP, C#·.NET·Angular, MSSQL→PostgreSQL, 스타링크 MES(ActiveMQ), 텔레메트리 저장소(.NET 5·Kafka·HBase·Docker·Kubernetes), 조립 라인 옆 자리"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "news",
+   "date": "2021-05-11",
+   "note": "SpaceX Software Delivery Engineering 엔지니어 인터뷰 — 책임 엔지니어 방식, 자동 시험, 파이썬, 사내 보고 서비스"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Data Engineer, Application Software (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957969002?gh_jid=8957969002",
+   "kind": "posting",
+   "date": "2026-11-30 수집",
+   "note": "같은 Application Software 조직 — 학위 대신 실무 1년, 같은 추가 요건"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Application Software Engineer (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8675909002",
+   "kind": "posting",
+   "date": "2026-08-04 게시",
+   "note": "12-10 공개 API 로 확인 — 같은 직무명. 급여 Level 1 $125,000~$160,000 · Level 2 $145,000~$195,000, 보상·복리후생 문단"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Application Software Engineer, Launch Software (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8915956002",
+   "kind": "posting",
+   "date": "2026-10-25 게시",
+   "note": "12-10 공개 API 로 확인 — 같은 급여 범위"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Application Software Engineer (Cape Canaveral, FL)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8643772002",
+   "kind": "posting",
+   "date": "2026-07-21 게시",
+   "note": "12-10 공개 API 로 확인 — 플로리다 공고도 급여 칸 없음"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX · Memphis Local Impact Report",
+   "url": "https://content.spacex.com/cms-assets/sites-assets/Memphis-Local-Impact-Report.pdf",
+   "kind": "company",
+   "date": "2026",
+   "note": "12-10 직접 읽음 — Colossus I(785,000 제곱피트, GPU 220,000개 이상)·Colossus II(Macrohard·Minihard), 2026년 말까지 멤피스·사우스헤이븐 정규직 700명 추가, 협력업체 약 7,500명"
+  },
+  {
+   "n": 9,
+   "title": "TechCrunch · SpaceX acquires xAI",
+   "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/",
+   "kind": "news",
+   "date": "2026-02-02",
+   "note": "같은 회사 다른 풀이(spacex-construction-safety-engineer-ai-supercomputer)에서 쓴 출처"
+  },
+  {
+   "n": 10,
+   "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)",
+   "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park",
+   "kind": "news",
+   "note": "Colossus I 주소 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 11,
+   "title": "SpaceXSI · Our commitment (Memphis)",
+   "url": "https://x.ai/memphis/our-commitment",
+   "kind": "company",
+   "note": "옛 일렉트로룩스 공장 자리 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 증상 기준 알림, 백분위"
+  },
+  {
+   "n": 13,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험, 깨진 빌드는 즉시 고치기"
+  },
+  {
+   "n": 14,
+   "title": "Atlassian · Continuous integration vs. delivery vs. deployment",
+   "url": "https://www.atlassian.com/continuous-delivery/principles/continuous-integration-vs-delivery-vs-deployment",
+   "kind": "reference",
+   "note": "CI·지속적 전달·지속적 배포의 차이"
+  },
+  {
+   "n": 15,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8930443002",
+   "kind": "posting",
+   "date": "2026-11-04 게시",
+   "note": "Application Software 팀 SRE — 연산·저장·네트워크, Docker·Kubernetes (같은 회사 다른 풀이에서 쓴 출처)"
+  },
+  {
+   "n": 16,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 17,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 19,
+   "title": "MDN · SPA (Single-page application)",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "React · Learn React",
+   "url": "https://react.dev/learn",
+   "kind": "reference",
+   "note": "컴포넌트·상태·다시 그리기"
+  },
+  {
+   "n": 21,
+   "title": "Pro Git (한국어판)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference",
+   "note": "브랜치·병합·협업 흐름"
+  },
+  {
+   "n": 22,
+   "title": "마틴 클레프만 · 데이터 중심 애플리케이션 설계",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "kind": "reference",
+   "note": "데이터 모델·트랜잭션·메시지 전달·장애 대비"
+  },
+  {
+   "n": 23,
+   "title": "Martin Fowler (Ham Vocke) · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Bazel · Intro to Bazel",
+   "url": "https://bazel.build/about/intro",
+   "kind": "reference",
+   "note": "바뀐 것만 다시 빌드, 같은 입력 같은 결과"
+  },
+  {
+   "n": 25,
+   "title": "Brendan Gregg · Flame Graphs",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "kind": "reference",
+   "note": "프로파일 결과를 한 장으로 보는 법"
+  },
+  {
+   "n": 26,
+   "title": "PostgreSQL · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "pip · User Guide",
+   "url": "https://pip.pypa.io/en/stable/user_guide/",
+   "kind": "reference",
+   "note": "requirements 파일·판 고정"
+  },
+  {
+   "n": 28,
+   "title": "npm Docs · About npm",
+   "url": "https://docs.npmjs.com/about-npm",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "HashiCorp · What is Terraform?",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "kind": "reference",
+   "note": "기반을 코드로(IaC)"
+  },
+  {
+   "n": 30,
+   "title": "Ansible · Getting started",
+   "url": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Apache Kafka · Documentation",
+   "url": "https://kafka.apache.org/documentation/",
+   "kind": "reference",
+   "note": "토픽·파티션 안 순서·소비자 그룹·전달 보장"
+  },
+  {
+   "n": 32,
+   "title": "RabbitMQ · Tutorials",
+   "url": "https://www.rabbitmq.com/tutorials",
+   "kind": "reference",
+   "note": "작업 대기열·확인 응답(ack)"
+  },
+  {
+   "n": 33,
+   "title": "Docker Docs · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Kubernetes · 개념(Concepts)",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference",
+   "note": "디플로이먼트·리소스 한도·프로브"
+  },
+  {
+   "n": 35,
+   "title": "Angular · Overview",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "Application Software 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부이고(발표 영상은 찾지 못해 받은 영상 없음), 공고 본문은 여러 지역 공고에 공통인 팀 소개입니다 — 멤피스 팀이 무엇을 만드는지는 공개되지 않아, 멤피스의 회사 사정(Colossus)은 회사 보고서로만 밝히고 일과의 연결은 {추론}으로 두었습니다. 신뢰성·CI/CD·프로파일링·대기열 처리는 공식 문서와 널리 쓰이는 글로 '보통 이런 것'을 보였습니다. 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 직무명의 캘리포니아 공고에서 옮긴 것입니다.",
+ "resources": [
+  {
+   "id": "so-blog-build",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "이 팀이 무엇을 만들고(ERP·MES·텔레메트리) 어떤 도구(C#·Angular·PostgreSQL·대기열)로 어떻게 일하는지 회사 사람 입으로 듣는다. 지원 전에 꼭 읽을 글."
+  },
+  {
+   "id": "so-blog-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "책임 엔지니어 방식과 자동 시험 — 업무④ '끝까지 맡기'와 우대 테스트·CI 줄의 회사 쪽 배경."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (웹 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "6장(모니터링)만 먼저. 업무① '매우 믿을 만한'을 무엇으로 재고 언제 알릴지."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "2장(데이터 모델)·7장(트랜잭션)·11장(스트림) — 우대 시스템 설계·DB·대기열 줄의 바탕."
+  },
+  {
+   "id": "refactoring",
+   "title": "리팩터링 2판",
+   "by": "마틴 파울러",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%ED%8C%A9%ED%84%B0%EB%A7%81%202%ED%8C%90",
+   "why": "코드 리뷰에서 '왜 이렇게 고치자'를 이름 붙여 말하는 법 — 업무⑥ 리뷰에 목소리 내기."
+  },
+  {
+   "id": "mdn-spa",
+   "title": "SPA (Single-page application)",
+   "by": "MDN Web Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
+   "why": "우대 SPA 줄의 낱말 뜻부터 — 한 페이지 앱이 무엇이고 무엇이 어려운지."
+  },
+  {
+   "id": "react-learn",
+   "title": "Learn React",
+   "by": "React 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://react.dev/learn",
+   "why": "컴포넌트·상태·데이터 흐름 — 우대 프론트엔드·SPA 줄을 React 로 채울 때."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular Overview",
+   "by": "Angular 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://angular.dev/overview",
+   "why": "이 팀이 써 온 화면 틀. React 경험자라면 컴포넌트·서비스·의존성 주입 구조만 먼저 본다."
+  },
+  {
+   "id": "pg-explain",
+   "title": "Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "느린 쿼리의 실행 계획 읽기 — 우대 DB·프로파일링 줄."
+  },
+  {
+   "id": "gregg-flame",
+   "title": "Flame Graphs",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "why": "프로파일 결과를 한 장으로 읽는 법 — 우대 성능 줄의 '재기 먼저'."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "why": "CI 가 도구가 아니라 습관이라는 것 — 우대 버전 관리·CI/CD 줄."
+  },
+  {
+   "id": "fowler-test-pyramid",
+   "title": "The Practical Test Pyramid",
+   "by": "Ham Vocke · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "why": "단위·통합·화면 테스트를 어디에 얼마나 — 우대 테스트·빌드·배포·감시 줄."
+  },
+  {
+   "id": "git-book",
+   "title": "Pro Git (한국어판)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "브랜치·병합·협업 흐름 — 우대 버전 관리 줄."
+  },
+  {
+   "id": "bazel-intro",
+   "title": "Intro to Bazel",
+   "by": "Bazel 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://bazel.build/about/intro",
+   "why": "우대 빌드 시스템 줄 — 큰 저장소에서 바뀐 것만 다시 빌드하는 원리."
+  },
+  {
+   "id": "terraform-intro",
+   "title": "What is Terraform?",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "why": "우대 Terraform 줄 — 기반을 코드로 적는다는 게 무슨 뜻인지."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Getting started with Ansible",
+   "by": "Ansible 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.ansible.com/ansible/latest/getting_started/index.html",
+   "why": "우대 Ansible 줄 — 여러 서버 설정을 한 번에 맞추기."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/",
+   "why": "이 팀 텔레메트리의 입구. 토픽·파티션·소비자 그룹·전달 보장 — 우대 스트림 처리 줄."
+  },
+  {
+   "id": "rabbitmq-tut",
+   "title": "RabbitMQ Tutorials",
+   "by": "RabbitMQ 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.rabbitmq.com/tutorials",
+   "why": "작업 대기열·확인 응답을 직접 따라 해 본다 — ActiveMQ 와 비슷한 메시지 대기열 감 잡기."
+  },
+  {
+   "id": "docker-docs",
+   "title": "Docker overview",
+   "by": "Docker 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "why": "이미지·컨테이너 — 우대 Docker 줄."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 개념",
+   "by": "Kubernetes 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "why": "디플로이먼트·리소스 한도·프로브까지만 — 우대 Kubernetes 줄의 '운영에서 죽으면 이유 찾기'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "팀과 일 이해하기",
+   "time": "3~5일",
+   "goal": "이 팀이 무엇을 만들고 어떤 도구로, 어떻게 일하는지 말로 설명할 수 있다.",
+   "resources": [
+    "so-blog-build",
+    "so-blog-test"
+   ],
+   "task": "두 글을 읽고 '공장 사내 앱' 하나(작업 지시)를 골라 사용자·화면·데이터·다른 시스템과의 연결을 한 장 그림으로 그린다."
+  },
+  {
+   "title": "풀스택 앱 하나 끝까지",
+   "time": "4~6주",
+   "goal": "화면(SPA)·서버·DB 로 된 업무 앱을 혼자 완성하고 배포한다.",
+   "resources": [
+    "mdn-spa",
+    "react-learn",
+    "angular-docs",
+    "pg-explain"
+   ],
+   "task": "가상 공장의 '작업 지시 앱'을 만든다 — 부품 목록·작업 지시 만들기·완료 찍기·불량 기록. 서버는 C#·Java·Python 중 하나, DB 는 PostgreSQL. 가상 데이터 10만 건을 넣고 느린 목록 쿼리를 EXPLAIN 으로 찾아 인덱스로 고친 전후 숫자를 적는다."
+  },
+  {
+   "title": "테스트·CI·배포",
+   "time": "2주",
+   "goal": "올릴 때마다 자동으로 빌드·시험되고, 컨테이너로 배포·되돌리기를 할 수 있다.",
+   "resources": [
+    "fowler-ci",
+    "fowler-test-pyramid",
+    "git-book",
+    "docker-docs",
+    "k8s-docs"
+   ],
+   "task": "2단계 앱에 단위·통합 테스트를 붙이고 GitHub Actions 로 CI 를 건다. Docker 이미지로 묶어 로컬 Kubernetes(kind·minikube)에 띄우고, 일부러 버그를 넣은 판을 배포했다가 되돌린다."
+  },
+  {
+   "title": "대기열과 성능",
+   "time": "2~3주",
+   "goal": "다른 서비스와 메시지 대기열로 연결하고, 중복·밀림을 처리하고, 느린 곳을 재서 고친다.",
+   "resources": [
+    "rabbitmq-tut",
+    "kafka-docs",
+    "ddia",
+    "gregg-flame"
+   ],
+   "task": "'검사 장비' 가짜 서비스가 검사 결과를 대기열로 보내게 하고, 앱이 받아 저장한다. 같은 메시지를 일부러 두 번 보내 한 번만 저장되는지, 받는 쪽을 10분 멈췄다 켜서 따라잡는지 확인한다. 프로파일러로 가장 느린 함수 하나를 찾아 고친 전후 숫자를 남긴다."
+  },
+  {
+   "title": "설계 글과 기반 코드 (선택)",
+   "time": "1~2주",
+   "goal": "설계를 글로 설명하고, 배포 기반을 코드로 적는다.",
+   "resources": [
+    "refactoring",
+    "terraform-intro",
+    "ansible-docs",
+    "bazel-intro"
+   ],
+   "task": "지금까지 만든 것을 2쪽 설계 글(요구·데이터·서비스 나누기·실패할 때)로 쓰고, DB·앱 배포를 Terraform 또는 Ansible 로 적어 다시 만들어 본다."
+  }
+ ],
+ "pay": {
+  "summary": "이 테네시 공고에는 금액이 없다 — 같은 직무명의 캘리포니아(호손) 공고는 기본급 Level 1 **연 12만 5천~16만 달러**, Level 2 **14만 5천~19만 5천 달러**를 적었다",
+  "rows": [
+   {
+    "label": "이 공고 (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "Application Software Engineer · 호손 Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 직무명 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [5]"
+   },
+   {
+    "label": "Application Software Engineer · 호손 Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 단계. 막대는 하한 [5]"
+   },
+   {
+    "label": "Application Software Engineer, Launch Software · 호손 Level 1~2",
+    "value": "연 $125,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 $125,000~$160,000, Level 2 $145,000~$195,000 — 같은 범위. 막대는 하한 [6]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [5]. 이 멤피스 공고와 플로리다 같은 직무명 공고에는 금액이 없어 [1][7] 캘리포니아 공고를 비교로 실었습니다 — 지역이 달라 실제 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [5]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 규정에 따른 유급 병가"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 멤피스 공고에는 복리후생 문단이 없어 [1], 같은 직무명의 호손 공고(2026-08 게시, 12-10 확인)의 보상·복리후생 문단을 옮겼다 [5]. 테네시 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceXAI Colossus I (멤피스)",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "옛 일렉트로룩스 공장 자리, 남부 멤피스 [11]",
+  "note": "공고 근무지는 'Memphis, TN' 뿐이다 [1]. 주소는 멤피스의 대표 시설인 Colossus I 건물(CoStar 보도)이다 [10]. 이 팀 자리가 이 건물인지, Colossus II(Macrohard·Minihard) 쪽인지는 확인하지 못했다 [8] {추론}."
+ }
+}

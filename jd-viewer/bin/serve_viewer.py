@@ -51,7 +51,9 @@ def _security_headers() -> list[tuple[str, str]]:
 SECURITY_HEADERS = _security_headers()
 # 뷰어 API 중 밖에 열 이유가 없는 것 — FastAPI 의 자동 문서(엔드포인트 목록). 화면이 쓰는
 # /api/docs/<경로>(엔진 문서)는 막지 않는다. 정확히 이 주소만 막는다.
-API_BLOCKED = {"/api/docs", "/api/docs/", "/api/openapi.json", "/api/redoc"}
+# /api/jobs/all(공고 전량 ~137MB, 캐시 없음)은 같은 머신의 admin·agent-mcp 가 127.0.0.1:8771 로 직접 부른다 —
+# 밖에서 부르면 backend 메모리가 터진다(AppSec SEC-09). nginx.conf 와 같은 목록.
+API_BLOCKED = {"/api/docs", "/api/docs/", "/api/openapi.json", "/api/redoc", "/api/jobs/all", "/api/jobs/all/"}
 
 
 # ── 호출량 제한(뷰어 API) ───────────────────────────────────────────────

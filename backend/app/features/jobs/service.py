@@ -4,7 +4,7 @@ from __future__ import annotations
 from app.core.exceptions import BadRequest, NotFound
 from app.features.jobs import repository
 from app.features.jobs.constants import (
-    COMPANY_SIZES, HEAVY_FIELDS, MAX_QUERY_CHARS, REGION_OPTIONS, SEMANTIC_HITS,
+    COMPANY_SIZES, HEAVY_FIELDS, JOB_SITES, MAX_QUERY_CHARS, REGION_OPTIONS, SEMANTIC_HITS,
 )
 from app.features.jobs.mapping import row_to_job
 from app.features.jobs.schemas import JobsQuery
@@ -108,9 +108,13 @@ def split_key(key: str) -> tuple[str, str]:
 
 def get_job(key: str) -> dict:
     site, pid = split_key(key)
-    r = cached(("job", site, pid), lambda: repository.find_by_key(site, pid))
+    # 없는 사이트는 DB 에 묻지 않는다. 없는 공고(None)는 캐시에 담지 않는다 — 아무 키나 찍어
+    # 캐시를 채워 쓸모 있는 항목을 밀어내지 못하게(AppSec SEC-09). 응답에 key 를 되싣지 않는다.
+    if site not in JOB_SITES:
+        raise NotFound("공고를 찾지 못했습니다")
+    r = cached(("job", site, pid), lambda: repository.find_by_key(site, pid), keep=bool)
     if not r:
-        raise NotFound(f"공고 {key} 을(를) 찾지 못했습니다")
+        raise NotFound("공고를 찾지 못했습니다")
     return to_job(r)
 
 

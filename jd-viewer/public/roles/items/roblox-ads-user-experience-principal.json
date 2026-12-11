@@ -1,0 +1,904 @@
+{
+ "id": "roblox-ads-user-experience-principal",
+ "company": "Roblox",
+ "role": "Principal Software Engineer — Ads User Experience(게임 엔진 속 광고 수석)",
+ "team": "Ads User Experience — 로블록스 게임 엔진(C++) 안에 광고 형식을 만드는 팀, 영상부터",
+ "jobs": [
+  "ats-greenhouse:roblox:8201883"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 **게임 세계 안에 걸리는 광고**(광고판·포털·영상)를 **C++ 게임 엔진 속에서** 그리고, 보였는지 세고, 게임을 느리게 하지 않게 만드는 자리입니다.[1][2] 첫 과제는 영상 광고입니다.[1]",
+  "env": "영상 광고는 2023년 시험 → 2024년 정식 → 2025년 보상형 영상 전면 개방으로 커졌고, 다음은 게임 시작 전 프리롤이 예고돼 있습니다.[3][4][6][10] 엔진은 2GB 안드로이드부터 콘솔까지 같은 빌드로 돕니다.[11] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**큰 C++ 코드 6년 + 숫자(지표·정확한 집계)에 강한 사람.** 광고 기술보다 엔진·성능·데이터 정확성이 중심인 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Help build a first-of-its-kind ads system within the Roblox Game Engine",
+   "short": "게임 엔진(C++) 안에 광고판·영상 광고를 그리고 세는 장치를 처음부터 짓는 일.",
+   "why": "로블록스 광고는 웹 페이지가 아니라 3D 게임 세계 안에 걸립니다 — 크리에이터가 게임 속 블록에 광고판(AdGui)을 붙이면 로블록스가 광고를 채워 넣습니다.[2] 공고는 이 팀의 초점을 '게임 엔진 안의 처음 보는 광고 시스템'이라고 적었습니다.[1] 엔진은 C++ 로 짜여 있고 모든 기기에 같은 빌드가 나갑니다.[11]",
+   "actually": {
+    "intro": "회사 문서에 적힌, 엔진 안 광고가 하는 일입니다.",
+    "items": [
+     "**광고 자리 만들기** — 블록 한 면에 AdGui 를 붙이면 광고 단위가 됩니다. 크기는 8×4.5 ~ 32×18 스터드(로블록스 길이 단위), 같은 면에 다른 화면 부품이 있으면 안 됩니다.[2]",
+     "**상태 바꾸기** — 광고 단위는 켜짐(광고 나옴) · 꺼짐(대신 기본 그림 — 대상 아님·빈도 제한·수요 부족) · 잘못됨 세 상태를 오갑니다.[2]",
+     "**포털 광고** — 사용자가 문을 지나면 광고주의 게임으로 순간이동하고, 잘못된 상태면 문이 벽으로 바뀝니다.[2]",
+     "**보이는지 재기** — 매 프레임 광고판이 화면에서 얼마나·어떤 각도로·얼마나 가려졌는지를 재서 노출을 셉니다(아래 예).[2]",
+     "**누구에게 안 보일지** — 13세 미만 등 광고 대상이 아닌 사용자에겐 광고를 내보내지 않고, 게임 쪽은 AreAdsAllowed 값으로 이를 압니다.[2][15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "프레임마다 '보이는지' 재서 노출 세기(가상 60프레임)",
+     "body": "회사 기준(화면 1.5% 이상·각도 55도 이하·픽셀 50% 이상, 0.5초)[2]을 그대로 옮긴 장난감 판입니다. 처음 0.33초는 보이다가 각도가 70도로 꺾여 끊기고, 다시 0.58초 이어 보여 노출 1번이 됩니다(직접 돌린 출력). 실제 엔진은 C++ 이고 내부 구현은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "# 한 프레임마다 광고판이 '보이는지' 재고, 연속 0.5초가 쌓이면 노출 1번\ndef visible(screen_share, angle_deg, pixel_ratio):\n    return screen_share >= 0.015 and angle_deg <= 55 and pixel_ratio >= 0.5\n\nframes = [(0.02, 30, 0.9)] * 20 + [(0.02, 70, 0.9)] * 5 + [(0.03, 20, 0.8)] * 35\ndt, run, impressions = 1 / 60, 0.0, 0\nfor f in frames:\n    if visible(*f):\n        run += dt\n        if run >= 0.5 and impressions == 0:\n            impressions = 1\n    else:\n        run = 0.0\nprint(\"visible_seconds_last_run\", round(run, 3), \"impressions\", impressions)\n# visible_seconds_last_run 0.583 impressions 1"
+    }
+   ],
+   "how_far": "'첫 번째'라는 말대로 정해진 설계를 따르는 자리가 아니라 설계를 정하는 자리입니다.{추론} 최소선은 엔진의 프레임 순환(입력 → 갱신 → 그리기) 안에서 무거운 일을 어디에 끼워야 프레임이 안 떨어지는지 아는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    15
+   ],
+   "study": [
+    "rbx-immersive",
+    "game-engine-arch",
+    "techtalk26"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop new ad formats and integrations, starting with video",
+   "short": "영상 광고부터 — 게임 속 광고판에서 자동 재생·클릭 재생·보상형 영상을 돌리는 일.",
+   "why": "회사는 2023년 11월 게임 속 영상 광고를 시험으로 열었고[3], 2024년 6월부터 정식 자격 조건을 붙여 모든 광고주에게 열었습니다.[4] 2025년엔 최대 30초 전면 '보상형 영상'(보면 게임 아이템을 주는 광고)을 키웠고[8], 2025년 11월 모든 자격 있는 크리에이터에게 열었습니다.[6] 다음은 게임에 들어가기 전에 나오는 프리롤 광고가 예고돼 있습니다.[10]",
+   "actually": {
+    "items": [
+     "**자동 재생** — 사용자가 광고판을 보면 소리 없이 재생하고, 눈을 돌리면 멈춥니다. 소리 켜기·전체 화면 버튼이 있습니다.[2][4]",
+     "**클릭 재생** — 누르면 전체 화면·소리 켠 채로 재생, 15초를 봐야 수입이 됩니다.[2][4]",
+     "**보상형** — 광고가 있는지 먼저 묻고(GetAdAvailabilityNowAsync), 끝까지 보면 개발자 상품으로 보상합니다. 로벅스로는 못 줍니다.[6]",
+     "**광고 사건** — 불러옴·보상 지급·내림 같은 사건을 게임 스크립트에 알려 줍니다(OnAdEvent).[4]",
+     "**거리에 따라 소리** — 2023년 시험 때는 소리를 켠 뒤 멀어지면 작아지게 했습니다.[3]",
+     "**영상 부품의 한계** — 일반 영상 부품(VideoFrame)은 동시에 둘까지만 재생됩니다. 광고 영상이 이 수에 들어가는지는 문서에 없습니다.[7]"
+    ]
+   },
+   "how_far": "새 형식마다 '엔진이 할 일(재생·측정·사건)'과 '크리에이터가 할 일(자리 놓기·보상 주기)'의 경계를 API 로 긋는 일이 이 자리 몫입니다.{추론} 최소선은 영상 해독(디코딩)·텍스처 올리기·오디오가 프레임 시간에 주는 부담을 설명하는 것.{추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "rbx-video-format",
+    "rbx-rewarded",
+    "iab-video"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to the design and performance of systems that scale across all Roblox experiences",
+   "short": "모든 게임에서 돌아가도록 광고 장치를 가볍고 빠르게 설계하는 일.",
+   "why": "광고 장치는 크리에이터가 만든 수많은 게임 어디에나 들어가고[2], 그 게임들은 2GB 램 안드로이드부터 PC·콘솔·VR 까지 같은 빌드로 돕니다.[11] 엔진 팀은 플랫폼 전용 코드를 줄이고 같은 코드 경로로 모아 한 번에 최적화하는 쪽을 택했다고 말했습니다.[11]",
+   "actually": {
+    "items": [
+     "**프레임 예산** — 60fps 면 한 프레임이 16.67ms 이고, 그 안에 클라이언트 CPU 일을 끝내야 합니다.[12] 광고 장치가 쓰는 시간은 게임이 쓸 시간에서 빠집니다(아래 예).",
+     "**재는 도구** — MicroProfiler 로 프레임 그래프를 보고[13], 메모리 할당·플레임 그래프·덤프 비교·모바일 원격 캡처로 범인을 찾습니다.[14]",
+     "**메모리** — 엔진 팀은 자체 메모리 할당기로 바꿔 크래시율·프레임·끊김을 줄였다고 밝혔습니다.[11] 영상 버퍼는 메모리가 작은 기기에서 특히 무겁습니다.{추론}",
+     "**게임 수만큼 곱해지는 비용** — 광고판이 많은 게임, 광고판이 없는 게임 모두에서 비용이 0 에 가까워야 합니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "광고 장치가 프레임 예산에서 차지하는 몫(가상 측정값)",
+     "body": "60fps 기준 16.67ms 중 광고가 1.35ms 를 쓰면 8.1% 입니다(직접 돌린 출력). 이 숫자는 예시이고 로블록스의 실제 값은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "budget_ms = 1000 / 60\nfor name, ms in [(\"ads_visibility_check\", 0.15), (\"video_decode_upload\", 1.2), (\"ads_total\", 1.35)]:\n    print(name, ms, \"ms =\", round(ms / budget_ms * 100, 1), \"% of\", round(budget_ms, 2), \"ms frame\")\n# ads_visibility_check 0.15 ms = 0.9 % of 16.67 ms frame\n# video_decode_upload 1.2 ms = 7.2 % of 16.67 ms frame\n# ads_total 1.35 ms = 8.1 % of 16.67 ms frame"
+    }
+   ],
+   "how_far": "'기여한다(Contribute)'라고 적혔으니 엔진 전체 설계는 엔진 팀과 같이 정합니다.[1] 최소선은 내 변경 전후를 같은 기기에서 재서 프레임·메모리 차이를 숫자로 보이는 습관입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "microprofiler",
+    "rbx-perf-dash",
+    "techtalk26"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Play a foundational role in shaping a multi-billion dollar Ads business",
+   "short": "아직 작은 로블록스 광고 사업이 수십억 달러로 크는 바닥을 까는 역할.",
+   "why": "공고는 로블록스 광고가 '여정의 시작'이고 처음부터 수십억 달러 사업을 만든다고 적었습니다.[1] 회사는 2026년 1월 홈 화면 광고·자동 거래 파트너를 넓혔고[9], 2026년 3분기엔 상위 100개 수입 게임의 70% 넘게가 스폰서 광고를, 보상형 영상을 단 게임 20% 넘게가 수입의 10% 이상을 광고로 번다고 밝혔습니다.[10]",
+   "actually": {
+    "items": [
+     "**광고는 경제 조직의 한 갈래** — 마켓플레이스·광고·개발자 수익화·결제와 사기 넷 중 하나입니다.[19]",
+     "**파는 길** — 구글 애드 매니저를 붙여 자동 거래·직접 판매를 열었고[8], 아마존 DSP 등 파트너가 늘었습니다.[9]",
+     "**측정 협력사** — 닐슨·칸타·IAS·DoubleVerify 등 외부 측정사가 붙습니다[8] — 엔진이 세는 숫자를 바깥에서도 믿을 수 있어야 합니다.{추론}"
+    ]
+   },
+   "how_far": "사업 목표는 경영진이 정하고, 이 자리는 '광고 형식을 하나 더 붙일 때 다시 짓지 않아도 되는' 엔진 쪽 바탕을 남기는 것으로 보입니다.{추론}",
+   "refs": [
+    1,
+    8,
+    9,
+    10,
+    19
+   ],
+   "study": [
+    "rbx-immersive",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build with an emphasis on user experience, performance, and platform integrity",
+   "short": "광고가 게임 경험을 망치지 않고, 빠르고, 속임수에 뚫리지 않게 만든다.",
+   "why": "공고는 성능과 함께 커뮤니티에 대한 존중을 강조했습니다.[1] 회사는 자리를 비운 상태(AFK)에서 영상 광고를 돌리는 것을 광고 사기로 보고, 지급 회수·자격 박탈·계정 정지까지 한다고 적었습니다.[4][2]",
+   "actually": {
+    "items": [
+     "**사용자 경험** — 자동 재생은 소리 없이 시작, 보지 않으면 멈춤[2]; 13세 미만은 광고를 안 보고, 보상형도 13세 미만 금지 정책이 2026년에 생겼습니다.[15]",
+     "**사기 막기(무결성)** — 노출·완료는 플레이어가 실제로 활동 중일 때만 세고, 서버에서 대기 상태를 조작해 부풀리면 시험에서 뺐습니다.[3]",
+     "**검증된 숫자** — 노출을 셀 수 있는 것은 엔진뿐이라(화면 비율·각도·가려짐), 클라이언트가 보낸 신호를 서버가 믿어도 되는지 따지는 설계가 필요합니다.{추론}",
+     "**업계 기준과 다름** — 업계(MRC) 영상 노출은 픽셀 50% 이상이 연속 2초[16][17]인데, 로블록스는 3D 공간이라 각도 조건을 더하고 0.5초를 씁니다.[2]"
+    ]
+   },
+   "how_far": "무엇이 사기인지 정책은 회사가 정하고, 이 자리는 그 정책을 엔진이 '증거 있는 사건'으로 남기게 하는 쪽입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "mrc-viewability",
+    "iab-video",
+    "rbx-video-format"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with cross-functional teams to deliver thoughtful, community-respecting ad solutions",
+   "short": "광고 서버·Ads Manager·정책·데이터 팀과 함께 '사람들이 받아들일 광고'를 낸다.",
+   "why": "엔진 안 광고는 혼자 끝나지 않습니다 — 광고주는 Ads Manager 로 캠페인을 걸고, 광고 과학 팀이 효과를 재고, 정책 팀이 13세 미만 규칙을 정합니다.[15][25] 같은 광고 조직에 광고 경험 팀장·광고 ML 인프라 수석 공고가 같은 시기에 열려 있었습니다.[25][26]",
+   "actually": {
+    "items": [
+     "**크리에이터 쪽** — DevForum 공지로 형식·자격을 알리고 댓글로 질문을 받습니다(예: 영상 광고가 VideoFrame 두 개 한도에 들어가나).[3][6]",
+     "**정책 쪽** — 광고 연동 정책·13세 미만 규칙이 바뀌면 엔진의 서빙 조건이 같이 바뀝니다.[15]",
+     "**데이터 쪽** — 노출·완료 사건이 광고주 보고와 크리에이터 지급(다음 달 25일)으로 이어집니다.[2]"
+    ]
+   },
+   "how_far": "수석이라 다른 팀에 '이렇게 하자'를 권한 없이 설득하는 일이 많습니다.{추론}[28]",
+   "refs": [
+    2,
+    3,
+    6,
+    15,
+    25,
+    26,
+    28
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience: 6+ years working in deep, complex C++ codebases on challenging technical problems",
+   "short": "크고 오래된 C++ 코드(게임 엔진)에서 6년 이상 어려운 문제를 풀어 본 경험.",
+   "why": "로블록스 엔진은 약 20년 쌓인 C++ 코드이고, 회사 스스로 오래된 C++ 와 템플릿 인스턴스화를 AI 도 어려워하는 곳으로 꼽았습니다.[20] 엔진은 C++ 객체를 스크립트(Luau)에 내보내는 층도 직접 깎아 왔습니다.[21]",
+   "level": {
+    "basic": "스마트 포인터·이동·RAII·템플릿을 읽고 쓴다",
+    "work": "프로파일러로 병목을 찾고 메모리 할당·캐시를 줄여 본 적 있다",
+    "team": "수백만 줄 엔진에서 다른 팀 코드를 깨지 않고 새 하위 시스템을 붙여 봤다[11][20]"
+   },
+   "how_far": "'deep, complex'라고 적었으니 앱 수준 C++ 보다는 엔진·브라우저·OS·DB 같은 큰 C++ 코드 경험이 맞습니다.{추론}",
+   "refs": [
+    11,
+    20,
+    21
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "game-engine-arch"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Analytical skills: Strong background with app metrics, analytics, or data science — with the ability to interpret and act on insights",
+   "short": "앱 지표·분석을 읽고, 숫자가 말하는 대로 고칠 줄 안다.",
+   "why": "광고는 숫자로 돌아갑니다 — 크리에이터 화면에는 요청·채움·노출·보상·채움률·EPM(노출 1,000회당 수입)이 뜨고[5][6], 회사는 보상형 영상 완료율이 80%를 넘는다고 밝혔습니다.[8] 엔진 쪽 지표(프레임·크래시율 = 크래시 ÷ 끝난 세션)도 같이 봅니다.[12]",
+   "actually": {
+    "items": [
+     "**광고 깔때기** — 요청 → 채움 → 시작 → 완료. 단계마다 떨어지는 곳이 엔진 문제인지 수요 문제인지 가릅니다.[5][6]",
+     "**성능 지표** — 광고를 켠 게임과 끈 게임의 프레임·크래시율 차이.[12]{추론}",
+     "**사용자당 광고 수** — 노출 ÷ 광고 대상 일 사용자 수로 광고가 너무 많은지 봅니다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "영상 광고 깔때기(가상 숫자)",
+     "body": "요청 1만 번 중 7,200번 채움(72%), 채운 것의 95.8% 가 재생 시작, 시작한 것의 80% 가 끝까지(직접 돌린 출력). 시작률이 떨어지면 재생 준비(불러오기·해독)를, 채움률이 떨어지면 수요를 의심합니다.{추론}",
+     "lang": "python",
+     "code": "requests, filled, started, completed = 10_000, 7_200, 6_900, 5_520\nprint(\"fill_rate\", round(filled / requests, 3))\nprint(\"start_rate\", round(started / filled, 3))\nprint(\"completion_rate\", round(completed / started, 3))\n# fill_rate 0.72\n# start_rate 0.958\n# completion_rate 0.8"
+    }
+   ],
+   "how_far": "데이터 과학자 수준의 통계까지는 아니어도, A/B 결과를 읽고 '이 차이가 진짜인가'를 물을 줄 아는 수준입니다.{추론}",
+   "refs": [
+    5,
+    6,
+    8,
+    12
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-perf-dash"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passion for data: High standards for accuracy and a deep understanding of reliable data systems",
+   "short": "돈이 걸린 숫자라 한 건도 틀리지 않게 세는 데이터 시스템을 안다.",
+   "why": "엔진이 센 노출·완료가 그대로 광고주 청구와 크리에이터 지급(다음 달 25일)이 됩니다.[2] 회사는 '초과 전달' 보정으로 EPM 이 바뀔 수 있다고 적었습니다[2] — 나중에 고치는 숫자까지 맞아야 합니다.",
+   "actually": {
+    "items": [
+     "**중복 없이** — 재전송·재접속으로 같은 사건이 두 번 와도 한 번만 셉니다(멱등 키).[18]",
+     "**빠짐 없이** — 기기가 꺼지기 전 사건은 저장해 두었다가 다시 보냅니다.[18]",
+     "**늦게 와도** — 지표는 48시간 뒤에 뜹니다[2] — 늦게 온 사건을 제 날짜에 붙여 다시 계산합니다.[18]",
+     "**대사** — 엔진이 보낸 수, 서버가 받은 수, 청구한 수를 매일 맞춰 봅니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 노출이 두 번 와도 한 번만 세기",
+     "body": "세션·광고·순번으로 만든 사건 id 를 기억해 두면 4건 중 중복 1건이 빠집니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "events = [\n    (\"s1-ad7-1\", \"impression\"),\n    (\"s1-ad7-1\", \"impression\"),  # 재전송으로 같은 사건이 두 번\n    (\"s1-ad7-2\", \"complete\"),\n    (\"s2-ad7-1\", \"impression\"),\n]\nseen, counts = set(), {}\nfor eid, kind in events:\n    if eid in seen:\n        continue\n    seen.add(eid)\n    counts[kind] = counts.get(kind, 0) + 1\nprint(\"raw\", len(events), \"deduped\", counts)\n# raw 4 deduped {'impression': 2, 'complete': 1}"
+    }
+   ],
+   "how_far": "광고 서버·데이터 파이프라인 자체는 다른 팀 것이어도, 엔진에서 나가는 사건이 '한 번만·빠짐없이'를 지킬 수 있는 모양(id·순번·시각)인지는 이 자리가 책임집니다.{추론}",
+   "refs": [
+    2,
+    18
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Responsibility: Proven ability to build and maintain robust, production-quality systems",
+   "short": "실서비스에서 버티는 시스템을 만들고 계속 돌봐 온 경험.",
+   "why": "엔진 빌드는 모든 기기·모든 게임에 한꺼번에 나갑니다.[11] 광고 장치 버그 하나가 수많은 게임의 크래시율로 번질 수 있습니다.{추론} 회사는 기능 플래그와 병합 전 CI 평가를 쓰고 있다고 적었습니다.[20]",
+   "actually": {
+    "items": [
+     "**기능 플래그로 천천히** — 새 광고 형식은 13세 이상 일부 사용자 시험부터 열었습니다(2023 → 2024 정식).[3][4]",
+     "**테스트** — 작은 단위 테스트를 많이, 큰 끝단 테스트를 적게.[29]",
+     "**지표로 지키기** — 출시 뒤 크래시율·프레임을 광고 켠 쪽과 끈 쪽으로 견줍니다.[12]{추론}"
+    ]
+   },
+   "how_far": "수석이면 '내가 만든 것'을 넘어 팀의 출시 절차(플래그·단계 출시·되돌리기)를 정하는 쪽까지 기대됩니다.{추론}",
+   "refs": [
+    3,
+    4,
+    11,
+    12,
+    20,
+    29
+   ],
+   "study": [
+    "swe-book-testing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Curiosity: Eagerness to learn and stay at the forefront of emerging technologies",
+   "short": "새 기술을 계속 배우고 앞서가려는 사람.",
+   "why": "로블록스는 엔진 코드 리뷰에 AI 를 붙여 수락률을 약 30% 에서 60% 넘게 올렸다고 밝혔고[20], 광고 쪽도 2026년 생성형 AI 광고 소재를 냈습니다.[9] 광고 형식(영상 → 프리롤)도 계속 늘어납니다.[10]",
+   "how_far": "면접에서 '최근에 새로 배워 실제 일에 쓴 것'을 하나 구체적으로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    9,
+    10,
+    20
+   ],
+   "study": [
+    "techtalk26"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[24] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식은 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    24
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "게임 엔진·브라우저처럼 큰 C++ 코드에서 성능을 다뤄 본 사람[1]",
+   "프레임·메모리를 숫자로 재고 줄여 본 사람[13][14]",
+   "돈이 걸린 사건 집계(중복·누락)를 맞춰 본 사람[2][18]",
+   "처음부터 설계를 정하는 일을 좋아하는 사람 — 공고가 '바닥부터'라고 적었다[1]"
+  ],
+  "hard": [
+   "C++ 6년 이상이 요건이고, 공고 제목은 Principal 인데 본문엔 'Senior Engineer'도 섞여 있어 급을 면접에서 확인해야 한다[1]",
+   "로블록스 엔진 안 광고의 내부 구현은 공개되지 않아 입사 전엔 크리에이터 문서로만 짐작할 수 있다{추론}",
+   "미국 샌머테이오 근무, 화·수·목 출근이고 일부 비자는 지원이 어렵다고 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "3D 공간의 광고판이 '보였다'는 것을 프레임마다 어떻게 재겠어요? 비용은요?",
+   "a": "화면 비율·각도·가려진 픽셀 기준과 프레임 예산 — 업무 1·3줄.[2][12]"
+  },
+  {
+   "q": "자동 재생 영상 광고를 넣었더니 저가 안드로이드에서 프레임이 떨어집니다. 무엇부터 재나요?",
+   "a": "MicroProfiler 프레임 그래프·메모리 할당 — 성능 업무 줄.[13][14]"
+  },
+  {
+   "q": "같은 노출 사건이 재접속 때문에 두 번 왔습니다. 크리에이터 지급이 틀리지 않게 하려면?",
+   "a": "멱등 키·대사 — 정확한 데이터 요건.[2][18]"
+  },
+  {
+   "q": "업계 영상 노출 기준(픽셀 50%·2초)과 로블록스 기준(0.5초·각도 55도)은 왜 다를까요?",
+   "a": "3D 공간의 측정 — 무결성 업무 줄.[2][16]"
+  },
+  {
+   "q": "사용자가 자리를 비운 사이 광고가 계속 재생돼 노출이 쌓인다면?",
+   "a": "활동 중일 때만 세기·AFK 사기 규칙.[3][4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer, Ads User Experience",
+   "url": "https://careers.roblox.com/jobs/8201883",
+   "kind": "posting",
+   "date": "2026-09-29",
+   "note": "그린하우스 원문(영문) — 게임 엔진 안 광고 시스템, 영상부터, 업무 6줄·요건 5줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근. 본문에 'Senior Engineer'라는 말도 섞여 있다"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Creator Docs · Immersive ads",
+   "url": "https://create.roblox.com/docs/production/monetization/immersive-ads",
+   "kind": "company",
+   "note": "광고판(영상·이미지)·포털, 영상 최대 30초·자동/클릭 재생, 노출 기준(0.5초·화면 1.5%·55도·픽셀 50%), 블록 8×4.5~32×18 스터드, 켜짐/꺼짐/잘못됨 상태, AreAdsAllowed, 사기 시 회수, 다음 달 25일 지급, 지표 48시간 뒤, 초과 전달 보정"
+  },
+  {
+   "n": 3,
+   "title": "Immersive Ads: Video Ad Format (DevForum)",
+   "url": "https://devforum.roblox.com/t/immersive-ads-video-ad-format/2672309",
+   "kind": "company",
+   "date": "2023-11-01",
+   "note": "13세 이상 시험, EnableVideoAds, 0.5초 본 뒤 소리 없이 재생·전체 화면이면 소리·멀어지면 작아짐, 시험 때 노출은 2초 재생, 완료는 15초, 활동 중일 때만 — 대기 조작 시 제외, 댓글에 VideoFrame 두 개 한도 질문"
+  },
+  {
+   "n": 4,
+   "title": "Immersive Ads: Video Ads Launch and Publisher Eligibility Requirements (DevForum)",
+   "url": "https://devforum.roblox.com/t/immersive-ads-video-ads-launch-and-publisher-eligibility-requirements/2953428",
+   "kind": "company",
+   "date": "2024-05",
+   "note": "클릭 재생(15초 시청)·자동 재생, OnAdEvent 의 RewardedAdLoaded/Grant/Unloaded, 2024-06-01 자격 조건(월 순방문 2,000 등), AFK 영상 광고는 사기 — 지급 회수·자격 박탈·정지"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Creator Docs · Rewarded video ads",
+   "url": "https://create.roblox.com/docs/production/promotion/rewarded-video-ads",
+   "kind": "company",
+   "note": "6~30초, 수입 = EPM × 노출, AdService 함수, 요청·채움·노출·보상 지표(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Rewarded Video ads are now available to all ads eligible creators (DevForum)",
+   "url": "https://devforum.roblox.com/t/rewarded-video-ads-are-now-available-to-all-ads-eligible-creators/4063278",
+   "kind": "company",
+   "date": "2025-11-11",
+   "note": "모든 자격 크리에이터에게 개방, 보상은 개발자 상품(로벅스 불가), GetAdAvailabilityNowAsync, EPM·채움률 보고, 노출 ÷ 광고 대상 DAU, 2026-02-18 AI 상호작용 게임도 허용"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Creator Docs · Video frames",
+   "url": "https://create.roblox.com/docs/ui/video-frames",
+   "kind": "company",
+   "note": "동시 재생 최대 2개, ScreenGui·SurfaceGui·BillboardGui 아래에서만, 업로드 mp4/mov·5분·4096×2160"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Scales Video Ads, Partners with Google",
+   "url": "https://about.roblox.com/newsroom/2025/04/roblox-scales-video-ads-partners-with-google",
+   "kind": "company",
+   "date": "2025-04-01",
+   "note": "보상형 동영상, 구글 애드 매니저로 자동 거래·직접 판매, 측정 협력사(닐슨·칸타 등)"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Expands Advertising Platform as Essential Channel for the Next Generations",
+   "url": "https://about.roblox.com/newsroom/2026/01/roblox-expands-advertising-platform",
+   "kind": "company",
+   "date": "2026-01-06",
+   "note": "CES — 홈 화면 광고(CPM, 비공개 시험), 보상형 동영상 400개 게임·1,000개 브랜드·완료율 90%↑, DSP 아마존·Liftoff, SSP Index Exchange·Magnite·PubMatic, DAU 1억 5,100만(2025 3분기), 위키드 약 80억 노출"
+  },
+  {
+   "n": 10,
+   "title": "Q3: Roblox Boosts Revenue, Bets On AI Game Creation (MediaPost)",
+   "url": "https://www.mediapost.com/publications/article/419134/",
+   "kind": "news",
+   "date": "2026-11",
+   "note": "2026년 3분기 — 상위 100 수입 게임 70% 이상 스폰서 광고, 보상형 영상 게임 20% 이상이 수입 10% 이상을 광고에서, 건너뛸 수 있는 프리롤 예고(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Tech Talks EP26: The Roblox Engine",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "kind": "company",
+   "date": "2025-05-29",
+   "note": "엔진 리더 대담 약 39분(자막 전체는 같은 회사 다른 풀이에서 읽음) — C++ 엔진, 모든 기기 같은 빌드·2GB 안드로이드, 자체 메모리 할당기로 크래시율·프레임·끊김 개선, 플랫폼 전용 코드 최소화"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Creator Docs · Performance dashboard",
+   "url": "https://create.roblox.com/docs/production/analytics/performance",
+   "kind": "company",
+   "note": "클라이언트 fps·크래시율(크래시 ÷ 끝난 세션), 60fps 면 CPU 16ms 안, 메모리 관련 크래시는 일부 놓칠 수 있음"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Creator Docs · MicroProfiler",
+   "url": "https://create.roblox.com/docs/performance-optimization/microprofiler",
+   "kind": "company",
+   "note": "프레임 그래프, 프레임 시간과 프레임률은 역수, 고른 프레임 시간이 중요"
+  },
+  {
+   "n": 14,
+   "title": "DevForum · MicroProfiler memory profiling, flame graphs, diffs, and much more",
+   "url": "https://devforum.roblox.com/t/microprofiler-memory-profiling-flame-graphs-diffs-and-much-more/3226801",
+   "kind": "company",
+   "date": "2024-10-24",
+   "note": "CPU 구간에 할당 겹쳐 보기, 덤프 비교, 안드로이드·iOS 원격 캡처"
+  },
+  {
+   "n": 15,
+   "title": "New Advertising Policies & Standards (DevForum)",
+   "url": "https://devforum.roblox.com/t/new-advertising-policies-standards/4527365",
+   "kind": "company",
+   "date": "2026-03-20",
+   "note": "2026-05-04 광고 연동 정책, 13세 미만 보상형 금지·업종 제한·자동 거래 미사용(맥락 광고만), 게재 5영업일 전 등록, 노출 추적 API, 수익 배분 2027-03-01(12-04 갱신)"
+  },
+  {
+   "n": 16,
+   "title": "IAB · Anatomy of a Video Impression",
+   "url": "https://www.iab.com/wp-content/uploads/2024/12/IAB_Anatomy_of_a_Video_Impression_December_2024.pdf",
+   "kind": "reference",
+   "date": "2024-12",
+   "note": "MRC 영상 노출 = 픽셀 50% 이상이 연속 2초"
+  },
+  {
+   "n": 17,
+   "title": "MRC · Viewable Ad Impression Measurement Guideline v2.0",
+   "url": "https://mediaratingcouncil.org/sites/default/files/Standards/081815%20Viewable%20Ad%20Impression%20Guideline_v2.0_Final.pdf",
+   "kind": "reference",
+   "date": "2015-08",
+   "note": "업계 노출 측정 기준 원문(본문 일부만 확인)"
+  },
+  {
+   "n": 18,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://dataintensive.net/",
+   "kind": "reference",
+   "note": "스트림 처리·정확히 한 번 처리·멱등성·늦게 도착하는 사건"
+  },
+  {
+   "n": 19,
+   "title": "The Team Behind the Tech: Economy Group",
+   "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group",
+   "kind": "company",
+   "date": "2023-04-04",
+   "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"
+  },
+  {
+   "n": 20,
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "kind": "company",
+   "date": "2026-01-12",
+   "note": "약 20년 코드 기록, 수락률 약 30% → 60%+, 레거시 C++·템플릿 인스턴스화가 어려움, 기능 플래그 정리, 병합 전 CI 평가(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 21,
+   "title": "Optimizing the Lua/C++ Interoperability",
+   "url": "https://about.roblox.com/newsroom/2017/05/optimizing-lua-c-interoperability",
+   "kind": "company",
+   "date": "2017-05-23",
+   "note": "C++ 객체를 스크립트에 내보내는 층 최적화(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · Engineering Manager, Ads Experience",
+   "url": "https://careers.roblox.com/jobs/7655813",
+   "kind": "posting",
+   "date": "2026-03-03",
+   "note": "같은 광고 조직 팀장 — 기본급 $295,250~$345,040(같은 범위)"
+  },
+  {
+   "n": 26,
+   "title": "Roblox Careers · Principal Machine Learning Infrastructure Engineer, Ads",
+   "url": "https://careers.roblox.com/jobs/8090079",
+   "kind": "posting",
+   "date": "2026-07-28",
+   "note": "광고 ML 인프라 수석 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 27,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 28,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기"
+  },
+  {
+   "n": 29,
+   "title": "Software Engineering at Google · 11장 Testing Overview",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "kind": "reference",
+   "note": "테스트 크기(작은·중간·큰)와 비율"
+  }
+ ],
+ "caveat": "이 팀(Ads User Experience) 자체의 기술 발표·블로그는 찾지 못했습니다. 회사의 크리에이터 문서·DevForum 광고 공지(2023~2026)·뉴스룸으로 엔진 속 광고가 따르는 규칙을 보였고, 엔진 내부 구현은 공개되지 않아 업계 측정 기준(MRC·IAB)과 클레프만 책으로 '보통 이런 것'을 보였습니다. 예시 코드는 개념을 보이는 파이썬 장난감 판이고 실제 엔진 코드가 아닙니다.",
+ "resources": [
+  {
+   "id": "rbx-immersive",
+   "title": "Roblox Creator Docs · Immersive ads",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/monetization/immersive-ads",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "엔진 안 광고의 실제 규칙(자리 크기·상태·노출 기준·사기 처리) — 업무 1·5줄을 읽는 바탕."
+  },
+  {
+   "id": "rbx-video-format",
+   "title": "Immersive Ads: Video Ad Format / Video Ads Launch (DevForum)",
+   "by": "Roblox · 2023~2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/immersive-ads-video-ad-format/2672309",
+   "why": "영상 광고를 엔진에 붙일 때 정한 재생·소리·노출·완료 규칙과 개발자 질문 — 업무 2줄의 실제 결정들."
+  },
+  {
+   "id": "rbx-rewarded",
+   "title": "Roblox Creator Docs · Rewarded video ads",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/promotion/rewarded-video-ads",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "보상형 영상의 API(가용 확인·보상 사건)와 깔때기 지표 — 업무 2줄과 지표 요건."
+  },
+  {
+   "id": "techtalk26",
+   "title": "Tech Talks EP26: The Roblox Engine",
+   "by": "Roblox · 약 39분 · 2025",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "why": "엔진 리더가 말하는 우선순위 — 모든 기기 같은 빌드·메모리 할당기·한 코드 경로. 성능 업무 줄의 배경."
+  },
+  {
+   "id": "microprofiler",
+   "title": "MicroProfiler",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://create.roblox.com/docs/performance-optimization/microprofiler",
+   "why": "로블록스 엔진이 프레임 시간을 보여 주는 도구 — 광고 장치가 프레임을 얼마나 먹는지 재는 법."
+  },
+  {
+   "id": "rbx-perf-dash",
+   "title": "Performance dashboard",
+   "by": "Roblox Creator Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://create.roblox.com/docs/production/analytics/performance",
+   "why": "회사가 쓰는 성능 지표의 정의(fps·크래시율) — 앱 지표 요건."
+  },
+  {
+   "id": "mrc-viewability",
+   "title": "MRC Viewable Ad Impression Measurement Guideline",
+   "by": "Media Rating Council · 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://mediaratingcouncil.org/sites/default/files/Standards/081815%20Viewable%20Ad%20Impression%20Guideline_v2.0_Final.pdf",
+   "why": "업계가 '광고가 보였다'를 어떻게 정의하나 — 로블록스 3D 노출 기준과 견줘 읽는다."
+  },
+  {
+   "id": "iab-video",
+   "title": "Anatomy of a Video Impression",
+   "by": "IAB · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.iab.com/wp-content/uploads/2024/12/IAB_Anatomy_of_a_Video_Impression_December_2024.pdf",
+   "why": "영상 광고 노출이 요청부터 완료까지 어떤 사건으로 쪼개지는지 — 영상 형식 업무 줄."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "심화",
+   "why": "중복 없이·빠짐없이·늦게 와도 세는 법(멱등성·스트림) — '정확한 데이터 시스템' 요건."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "광고를 켠 쪽과 끈 쪽을 견줘 숫자로 판단하기 — 분석 요건."
+  },
+  {
+   "id": "effective-modern-cpp",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "스마트 포인터·이동·람다가 실제로 무엇을 만드는지 — C++ 6년 요건의 기본기 점검."
+  },
+  {
+   "id": "game-engine-arch",
+   "title": "게임 엔진 아키텍처",
+   "by": "제이슨 그레고리",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B2%8C%EC%9E%84%20%EC%97%94%EC%A7%84%20%EC%95%84%ED%82%A4%ED%85%8D%EC%B2%98",
+   "why": "프레임 순환·메모리 할당기·렌더링·오디오가 엔진 안에서 엮이는 법 — 광고 장치를 어디에 끼울지."
+  },
+  {
+   "id": "swe-book-testing",
+   "title": "Software Engineering at Google · Testing Overview",
+   "by": "Titus Winters 외 · O'Reilly",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+   "why": "큰 코드에서 테스트 크기·비율 — 실서비스 품질 요건."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석이 권한 없이 여러 팀의 방향을 맞추는 법 — 협업·사업 바탕 업무 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "엔진 속 광고 규칙 지도",
+   "time": "1주",
+   "goal": "광고판·포털·영상(자동·클릭·보상형)이 무엇을 언제 세는지 한 장으로 설명한다.",
+   "task": "크리에이터 문서와 DevForum 공지를 읽고 '광고 자리 → 상태 → 재생 → 노출 → 완료 → 지급' 흐름도와 단계별 기준 숫자 표를 만든다.",
+   "resources": [
+    "rbx-immersive",
+    "rbx-video-format",
+    "rbx-rewarded"
+   ]
+  },
+  {
+   "title": "C++ 와 엔진 바탕 다지기",
+   "time": "3~4주",
+   "goal": "프레임 순환 안에 새 하위 시스템을 끼우고 메모리·수명을 관리한다.",
+   "task": "작은 C++ 프로그램으로 가상 3D 장면(사각형 광고판 몇 개와 카메라)을 만들고, 매 프레임 화면 비율·각도를 계산해 노출을 세는 클래스를 짠다.",
+   "resources": [
+    "effective-modern-cpp",
+    "game-engine-arch",
+    "techtalk26"
+   ]
+  },
+  {
+   "title": "성능 재기",
+   "time": "1~2주",
+   "goal": "내 변경이 프레임 시간에 주는 영향을 숫자로 보인다.",
+   "task": "2단계 프로그램에 광고판 수를 10·100·1,000개로 늘려 프레임당 시간을 재고, 화면 밖 광고판을 건너뛰는 최적화 전후를 표로 남긴다. 로블록스 Studio 에서 MicroProfiler 로 영상 부품 하나의 비용도 재 본다.",
+   "resources": [
+    "microprofiler",
+    "rbx-perf-dash"
+   ]
+  },
+  {
+   "title": "틀리지 않는 집계",
+   "time": "2주",
+   "goal": "중복·지연·유실이 있는 사건으로 정확한 노출·완료 수를 낸다.",
+   "task": "가상 노출 사건 10만 건(일부 중복·일부 2일 지연·일부 유실 후 재전송)을 만들어 일별 집계와 월말 지급액을 계산하고, 보낸 수와 받은 수를 맞추는 대사 검사를 짠다.",
+   "resources": [
+    "ddia-ko",
+    "iab-video",
+    "mrc-viewability"
+   ]
+  },
+  {
+   "title": "숫자로 판단하기",
+   "time": "1주",
+   "goal": "광고를 켠 쪽과 끈 쪽의 성능·참여 차이를 읽고 결론을 낸다.",
+   "task": "가상 A/B 데이터(광고 켬/끔 × fps·크래시율·체류 시간)로 차이와 신뢰구간을 계산하고 '출시해도 되나'를 한 쪽으로 쓴다.",
+   "resources": [
+    "kohavi-ko",
+    "staffeng"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 광고 조직의 팀장·ML 인프라 수석 공고와 같은 범위이고, 신입 엔지니어(15만 3천)의 약 1.9~2.3배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [22]"
+   },
+   {
+    "label": "같은 회사 광고 경험 팀장",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직 관리 트랙 [25]"
+   },
+   {
+    "label": "같은 회사 광고 ML 인프라 수석 엔지니어",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 광고 조직 [26]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [27]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [24]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [22]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [22]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [23]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

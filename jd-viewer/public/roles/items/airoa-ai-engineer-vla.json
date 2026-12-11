@@ -1,0 +1,1305 @@
+{
+  "id": "airoa-ai-engineer-vla",
+  "company": "AI Robot Association (AIRoA)",
+  "role": "AI 엔지니어 — VLA(로봇 기반 모델) 학습·배포",
+  "team": "R&D (연구개발)",
+  "jobs": [
+    "wanted-400787"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "사진·말 지시를 읽는 큰 모델(VLM)을 로봇용으로 **미세 조정하고, 학습·평가 파이프라인과 GPU 학습·추론 환경을 만들어 실제 로봇에 올리는** 엔지니어 자리입니다.[1] 같은 회사 연구원 공고가 논문을 요구하는 것과 달리, 이 공고는 **서비스 환경에서 모델을 운영해 본 경험**을 필수로 봅니다.[1][31]",
+    "env": "도요타 등 일본 기업이 모여 만든 로봇 협회로, 일본 정부(NEDO)가 205억 엔을 댄 2025~2029년도 로봇 데이터·기반 모델 사업의 실행 기관입니다.[16] 2025년 5월부터 GMO GPU 클라우드(H200)를 계산 기반으로 쓰고[9], 2026년 11월 자체 VLA 'AIRoA-0'과 학습·추론 코드를 공개했습니다.[2][3][14][15] 도쿄 오타구 헤이와지마 출근 근무입니다.[1]",
+    "oneline": "**로봇 AI를 '돌아가게' 만드는 ML 엔지니어**. 데이터 → 미세 조정 → 오류 분석 → GPU 인프라 → 로봇 위 추론까지, 연구원 옆에서 반복 개선 고리를 굴리는 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "・Develop Vision-Language models, or equivalent multimodal models, with a view toward applications in the robotics domain",
+      "short": "사진과 말을 같이 읽는 모델(VLM)을 로봇에 쓸 수 있게 개발하는 일.",
+      "why": "이 회사의 VLA(Vision-Language-Action)는 VLM에 **행동을 내는 머리**를 붙인 것입니다 — AIRoA-0은 PaliGemma(이미지 인코더 SigLIP + 언어 모델 Gemma 2B) 위의 π0.5 구조에서 출발했습니다.[2][18] 회사가 연 내부 개발 경진의 한 팀은 Qwen2.5-VL을 뼈대로 쓰고 Gr00t식 행동 머리를 붙였습니다.[11] 즉 VLM을 고르고 로봇 데이터에 맞추는 것이 출발점입니다.",
+      "flows": [
+        {
+          "caption": "VLA 한 판이 로봇에 올라가기까지 — 이 자리는 거의 전 구간 {추론}[1][2]",
+          "steps": [
+            "VLM 고르기 · PaliGemma·Qwen2.5-VL 등",
+            "데이터 정리 · 영상·말·관절·행동을 한 격자로",
+            "미세 조정 · 공개 가중치에서 출발",
+            "평가 · 시뮬레이션 묶음과 실물 로봇",
+            "오류 분석 · 어느 과제·단계에서 떨어지나",
+            "인프라 · GPU 학습·추론 서버",
+            "로봇 위 배포 · ROS 2로 실시간 실행"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "actually": {
+        "items": [
+          "**VLM 뼈대 고르기** — 크기(30억 대)·입력 해상도·라이선스를 본다. AIRoA-0 가중치는 Gemma 이용 약관을 따른다.[5][14]",
+          "**로봇 데이터에 먼저 맞추기** — 경진의 한 팀은 VLM을 로봇 데이터에 먼저 정렬한 뒤 VLM을 얼리고 행동 머리만 학습시켰다.[11]",
+          "**잊어버림 막기** — 로봇 데이터만 넣으면 원래의 그림·말 이해가 망가질 수 있어 일반 영상-질문 데이터를 섞는다(같은 팀이 Robo2VLM·The Cauldron을 섞었다).[11]",
+          "**행동 내는 방식** — 행동을 글자처럼 토큰으로 내기(OpenVLA) vs 흐름 맞추기(잡음에서 행동으로 가는 길을 배우는 방법, π0).[17][19]"
+        ]
+      },
+      "how_far": "VLM을 처음부터 사전 학습하는 일은 아닙니다 {추론}. 최소선은 **공개 VLM 하나를 불러 이미지·말 입력을 넣고, 그 위에 작은 출력 머리를 붙여 학습해 본 것**입니다. 연구원 자리와 달리 새 구조 발명보다 '잘 돌게 만들기'가 무게 중심입니다 {추론}[1][31].",
+      "refs": [
+        1,
+        2,
+        5,
+        11,
+        14,
+        17,
+        18,
+        19,
+        31
+      ],
+      "study": [
+        "pi0",
+        "pi05",
+        "openvla",
+        "lec-cs231n-robot"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Fine-tune existing models, conduct evaluations, perform error analysis, and improve performance",
+      "short": "있는 모델을 우리 데이터로 다시 학습시키고, 재고, 왜 틀렸나 찾아 고치는 일.",
+      "why": "AIRoA-0은 공개 π0.5 체크포인트에서 출발해 사전 학습한 뒤 과제마다 3.3~25.8시간 데이터로 2만 번 갱신하는 사후 학습을 했고, H200 8장 한 대에서 4시간 안쪽이었다고 밝혔습니다.[2] HSR(가정용 이동 로봇)용 모델도 π0.5를 이어 학습한 것입니다.[5]",
+      "actually": {
+        "items": [
+          "**미세 조정 방식** — 전부 학습(가중치 전체) vs 일부만(LoRA처럼 작은 행렬만 더해 학습). HSR 모델은 언어 모델을 얼리고 영상 인코더에 LoRA를 썼다.[5][30]",
+          "**설정값 바꿔 보기** — 경진 한 팀은 행동 묶음 길이(1·5·10·50)와 정규화 방법(평균-표준편차·최소-최대·분위수)을 바꿔 성공률을 비교했다.[12]",
+          "**오류 분석** — 과제별·단계별로 쪼개 본다. AIRoA-0 평균 78% 안에서 이어폰 넣기는 30%로 크게 낮았다.[2]",
+          "**개선** — 데이터를 더 모을지, 거를지, 설정을 바꿀지 고른다. 회사는 1단계 경진에서 데이터 품질이 가장 큰 걸림돌이었다고 정리했다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "평균 하나만 보면 결론이 뒤집힌다 — 회사 경진 팀의 행동 묶음 표",
+          "body": "회사 블로그에 실린 SimplerEnv 4과제 성공률(%)로 계산했습니다. 묶음 5가 4과제 중 3과제에서 가장 높지만, 평균은 묶음 1(36.25)이 묶음 5(34.0)보다 높습니다 — 가지(eggplant) 한 과제가 평균을 끌어올린 것입니다(직접 돌린 출력).[12]",
+          "lang": "python",
+          "code": "t = {\"spoon\": [32, 37, 12, 7], \"carrot\": [26, 33, 20, 2],\n     \"stack\": [11, 20, 8, 2], \"eggplant\": [76, 46, 17, 4]}\nfor i, c in enumerate([1, 5, 10, 50]):\n    print(c, sum(v[i] for v in t.values()) / 4)\n# 1 36.25\n# 5 34.0\n# 10 14.25\n# 50 3.75"
+        },
+        {
+          "title": "LoRA로 학습하는 숫자는 얼마나 줄어드나",
+          "body": "2048×2048 행렬 하나를 통째로 학습하면 419만 개, 순위 16짜리 LoRA는 6만 5천 개(1.56%)만 학습합니다(직접 돌린 출력).[30]",
+          "lang": "python",
+          "code": "d, r = 2048, 16\nprint(d * d, 2 * d * r, round(2 * d * r / (d * d) * 100, 2))\n# 4194304 65536 1.56"
+        }
+      ],
+      "how_far": "최소선은 **공개 VLA(π0·OpenVLA 등)를 내 데이터로 미세 조정하고, 설정 하나를 바꿔 과제별 성공률 표를 만든 뒤 '왜'를 한 문단으로 설명한 경험**입니다.[14][20] 평균만 보고하지 않고 과제·반복 횟수를 같이 적는 습관이 오류 분석의 시작입니다 {추론}.",
+      "refs": [
+        2,
+        5,
+        10,
+        12,
+        14,
+        20,
+        30
+      ],
+      "study": [
+        "airoa-0-code",
+        "openpi",
+        "lora",
+        "zenn-group5"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Build training pipelines using real-world data, design evaluation metrics, and operate iterative improvement cycles",
+      "short": "실제 로봇 기록으로 학습 흐름을 만들고, 잴 기준을 정하고, 고치고-재는 고리를 계속 돌리는 일.",
+      "why": "회사는 1단계 경진 뒤 '데이터 품질이 병목'이라고 보고, 모은 데이터를 데이터 검증 팀의 거르기와 사람 확인을 거쳐 학습에 넣는 Rebake 파이프라인을 만들었습니다.[10] 2단계 경진은 HSR 실물로 여러 과제를 돌려 **성공률과 동작 품질 채점표** 두 가지로 매깁니다.[10]",
+      "actually": {
+        "items": [
+          "**실제 데이터 흐름** — ROS bag(로봇 녹화 파일) → 중간본 → LeRobot 데이터셋으로 바꾸고, 회차·동작·신호 세 단으로 거른다.[4]",
+          "**평가 지표 설계** — 성공/실패만이 아니라 단계별 부분 점수, 동작 품질(흔들림·멈칫) 채점표를 둔다.[2][10]",
+          "**반복 고리** — 실패 회차를 모아 원인별로 세고 → 데이터 보강 또는 설정 변경 → 같은 시험으로 다시 잰다 {추론}.",
+          "**규모 법칙** — 데이터를 두 배로 늘릴 때마다 손실이 약 2.4% 준다는 곡선을 다음 수집 계획의 근거로 쓴다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "프레임으로 나누면 시험 문제가 새어 나간다",
+          "body": "10개 회차 × 100프레임을 프레임 단위로 섞어 80:20으로 나누면 검증용 회차 10개가 전부 학습에도 들어갑니다. 회차 단위로 나누면 0개입니다(직접 돌린 출력). 로봇 기록은 붙은 프레임끼리 거의 같아서 프레임 단위 분할은 점수를 부풀립니다 {추론}.",
+          "lang": "python",
+          "code": "import random\nrandom.seed(0)\nframes = [(e, f) for e in range(10) for f in range(100)]\nrandom.shuffle(frames)\ntr, va = frames[:800], frames[800:]\nprint(len({e for e, _ in va} & {e for e, _ in tr}))\ntrain_eps = set(range(8))\nva2 = [x for x in frames if x[0] not in train_eps]\nprint(len({e for e, _ in va2} & train_eps))\n# 10\n# 0"
+        }
+      ],
+      "how_far": "수집 장치·변환 도구는 데이터 엔지니어와 나누고 {추론}, 이 자리는 **학습 → 평가 → 개선이 사람 손 덜 타고 다시 돌게** 만드는 쪽입니다. 최소선은 공개 로봇 데이터셋으로 '데이터 버전 → 학습 → 평가 점수'가 한 줄로 이어지는 스크립트를 만들어 본 것입니다 {추론}[25][39].",
+      "refs": [
+        2,
+        4,
+        10,
+        25,
+        39
+      ],
+      "study": [
+        "airoa-moma-paper",
+        "lerobot-docs",
+        "zenn-stage2",
+        "ml-design-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Prepare and preprocess data, and build training environments for image, video, language, and action data",
+      "short": "영상·말·행동처럼 모양이 다른 데이터를 학습에 넣을 수 있게 다듬고 학습 환경을 짓는 일.",
+      "why": "로봇 기록은 흐름마다 빠르기가 다릅니다. AIRoA는 이를 10Hz 격자에 맞추고 100Hz 힘·관절 값은 칸마다 묶으며, 값마다 '얼마나 최신인가' 표시를 붙인다고 공개했습니다.[4] 경진의 한 팀은 InternVL3로 장면 설명을 달고 Grounding DINO·SAM2로 물체를 찾아 따라가는 식으로 말 꼬리표를 만들었습니다.[11]",
+      "actually": {
+        "items": [
+          "**영상** — 크기 맞추기·압축 풀기. LeRobot 형식은 영상을 프레임마다 풀어 회차가 길수록 읽기가 느려진다는 병목을 회사 경진 팀이 짚었다.[11]",
+          "**말** — 과제 지시와 하위 동작 지시를 구간마다 붙인다. AIRoA-0 데이터는 평균 5.5초짜리 하위 동작 1,065만 개다.[2]",
+          "**행동** — 관절·손 자세 값의 범위를 정규화한다. 경진 팀 실험에서는 평균-표준편차 정규화가 4과제 모두 가장 좋았다.[12]",
+          "**학습 환경** — Python 3.10·transformers 같은 판 번호를 고정한 환경과 데이터 읽기 속도를 맞춘다.[12]"
+        ]
+      },
+      "how_far": "최소선은 **영상 + 관절 + 말이 든 회차 하나를 LeRobot 데이터셋으로 바꾸고, 데이터 로더가 GPU를 놀리지 않는지 재 본 것**입니다 {추론}[25]. 사람 손 꼬리표 도구까지 만들 필요는 없지만, 자동 꼬리표를 어떻게 검증하는지는 설명할 수 있어야 합니다 {추론}.",
+      "refs": [
+        2,
+        4,
+        11,
+        12,
+        25
+      ],
+      "study": [
+        "lerobot-docs",
+        "airoa-moma-paper",
+        "zenn-group2",
+        "oxe"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Research the latest trends in technologies and academic studies, select appropriate technologies, and incorporate findings into model improvements",
+      "short": "새 논문·기술을 읽고 쓸 만한 것을 골라 우리 모델 개선에 실제로 넣는 일.",
+      "why": "이 분야는 몇 달마다 기준 모델이 바뀝니다 — RT-2 → OpenVLA → π0 → π0.5로 이어졌고, AIRoA-0도 π0.5에서 출발했습니다.[2][17][18][19] 같은 회사 연구원들은 2026년 CoRL에 S2·CounterAlign 등 세 편을 냈습니다.[6]",
+      "actually": {
+        "items": [
+          "**사내 연구를 제품으로** — S2(이미지 토큰 20%만 보게 하는 '시각 증거 예산')처럼 연구원이 낸 방법을 학습 파이프라인에 붙여 본다.[8]",
+          "**바깥 방법 들이기** — 실시간 행동 묶음 이어 붙이기(RTC) 같은 공개 기법을 추론에 넣는다.[24]",
+          "**고르는 기준** — 공개 코드·라이선스가 있나, 우리 GPU·로봇에서 돌아가나, 시험 묶음으로 비교했나 {추론}."
+        ]
+      },
+      "how_far": "논문을 쓰는 자리는 아닙니다(그건 연구원 공고).[31] 최소선은 **새 논문 하나를 읽고 공개 코드로 재현해 우리 기준 시험에서 숫자를 비교한 경험**입니다 {추론}.",
+      "refs": [
+        2,
+        6,
+        8,
+        17,
+        18,
+        19,
+        24,
+        31
+      ],
+      "study": [
+        "s2-page",
+        "rtc",
+        "airoa-0-paper"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Establish training infrastructure, inference infrastructure, and experimental environments for real-world model deployment",
+      "short": "GPU 학습 서버·추론 서버·실험 환경을 세워서 모델이 실제 로봇에서 돌게 하는 일.",
+      "why": "AIRoA는 2025년 5월부터 GMO GPU 클라우드(H200 + 고속 네트워크, 여러 노드)를 계산 기반으로 씁니다.[9] HSR 모델은 H200 64장으로 학습했고[5], 경진 팀은 H200 32장으로 약 일주일 사전 학습했습니다.[11] 추론은 따로 공개한 openarm-pipeline이 ROS 2·Docker 위에서 돌립니다.[15]",
+      "actually": {
+        "items": [
+          "**학습 인프라** — 여러 GPU 분산 학습(torchrun), bf16 혼합 정밀도, 실험 기록(wandb). 회사 경진 튜토리얼이 GMO 클라우드용으로 이렇게 짜였다.[12]",
+          "**추론 인프라** — AIRoA-0은 H200 한 장에서 한 번 묻는 데 약 60ms. 로봇 옆 GPU에서 정책 서버를 띄우고 로봇은 그 답을 받아 움직인다.[2][20]",
+          "**실험 환경** — 시뮬레이션 묶음(SimplerEnv·LIBERO)과 실물 평가를 같은 코드로 돌릴 수 있게 한다.[12][21]",
+          "**비용 계산** — 모델 크기 × 바이트로 GPU 메모리를 미리 어림한다(아래 예)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "33.6억 가중치 모델, H200(141GB) 한 장에 올라가나",
+          "body": "가중치만 bf16으로 6.7GB, 전부 미세 조정(AdamW·혼합 정밀도, 가중치당 약 16바이트)이면 53.8GB입니다. 여기에 중간 계산값(활성값)이 배치 크기만큼 더 붙으므로 여러 장으로 나누거나 LoRA를 씁니다(직접 돌린 출력, 활성값 제외).[5][9]",
+          "lang": "python",
+          "code": "params = 3.36e9\nfor name, b in [(\"bf16 inference\", 2), (\"full FT AdamW mixed\", 16),\n                (\"LoRA (frozen bf16 base)\", 2)]:\n    print(name, round(params * b / 1e9, 1), \"GB\")\nprint(\"H200\", 141, \"GB\")\n# bf16 inference 6.7 GB\n# full FT AdamW mixed 53.8 GB\n# LoRA (frozen bf16 base) 6.7 GB\n# H200 141 GB"
+        }
+      ],
+      "how_far": "클라우드 계약·데이터센터 운영은 이 자리 몫이 아닙니다 {추론}. 맡는 것은 **GPU 노드 위에서 분산 학습이 끝까지 돌고, 학습한 가중치가 추론 서버로 넘어가 로봇에서 제 속도로 도는 것**까지입니다 {추론}[12][15].",
+      "refs": [
+        2,
+        5,
+        9,
+        11,
+        12,
+        15,
+        20,
+        21
+      ],
+      "study": [
+        "zenn-group5",
+        "openpi",
+        "pytorch-ddp",
+        "lec-cs336-pytorch"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Collaborate with related teams such as software engineers and robotics engineers to define requirements, design validation plans, and drive development",
+      "short": "소프트웨어·로봇 엔지니어와 함께 요구사항을 정하고, 검증 계획을 세워 개발을 끌고 가는 일.",
+      "why": "같은 회사에 저수준 모터 제어·펌웨어·시스템 통합 자리가 따로 있습니다.[40] 모델이 내는 행동이 로봇의 제어 주기·관절 한계와 맞아야 하므로 둘 사이의 약속(몇 Hz로, 어떤 좌표로, 실패하면 어떻게)을 함께 정해야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**요구사항** — 제어 주기(예: 20Hz), 행동의 좌표(절대/상대), 비상 정지 조건을 문서로 맞춘다. AIRoA-0은 손 자세를 '지금 자세 기준 상대값'으로 내서 팔이 달라도 같은 모델을 쓰게 했다.[2]",
+          "**검증 계획** — 몇 과제를 몇 번 돌리고 무엇을 성공으로 칠지 미리 정한다. AIRoA-0은 10과제 × 15회, 부분 점수까지 매겼다.[2]",
+          "**통합** — 추론 파이프라인의 비상 정지·통신 끊김 처리를 로봇 팀과 같이 시험한다.[15]"
+        ]
+      },
+      "how_far": "모든 대화가 영어입니다.[1] 최소선은 '모델 쪽 요구사항'을 상대 팀이 읽을 수 있는 한 쪽 문서로 쓰고, 합의한 시험을 끝까지 돌려 보고한 경험입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        15,
+        40
+      ],
+      "study": [
+        "ros2-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience leading machine learning models from deployment to improvement and operation in a production service environment",
+      "short": "실제 서비스에서 ML 모델을 배포하고 운영하며 개선까지 주도해 본 경험 — 이 공고의 핵심 필수 요건.",
+      "why": "같은 회사의 VLA 연구원 공고들은 최상위 학회 1저자 논문을 요구하지만, 이 공고는 그 자리에 **서비스 운영 경험**을 둡니다.[1][31] 로봇 모델도 결국 배포 → 현장 실패 수집 → 재학습의 운영 고리를 탄다는 뜻으로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**배포** — 모델 판 번호 관리, 이전 판으로 되돌리기, 추론 지연 감시 {추론}.",
+          "**운영** — 입력 분포가 바뀌는지(데이터 드리프트) 보고, 실패 사례를 모아 다음 학습에 넣는다 {추론}.",
+          "**ML 시스템의 빚** — 모델 코드보다 주변(데이터 의존·설정·감시)이 더 큰 유지 비용이 된다는 고전적 지적이 있다.[38]"
+        ]
+      },
+      "how_far": "로봇이 아니어도 됩니다 — 추천·검색·비전 서비스에서 **모델을 내보내고 지표로 개선한** 이야기가 있으면 이 줄을 채운다고 보는 게 자연스럽습니다 {추론}. '주도(leading)'라 남이 만든 것을 돌린 것보다 본인이 결정한 부분을 말할 수 있어야 합니다 {추론}.",
+      "refs": [
+        1,
+        31,
+        38
+      ],
+      "study": [
+        "ml-design-ko",
+        "tech-debt"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience implementing, training, and evaluating machine learning models using Python and PyTorch",
+      "short": "파이썬과 파이토치로 모델을 직접 짜고 학습·평가해 본 경험.",
+      "why": "공고의 기술 칸이 Python·PyTorch입니다.[1] 회사 경진 팀은 파이토치 기반 LeRobot 저장소로 π0를 학습했고(torchrun·bf16·그래디언트 누적)[12], AIRoA-0 사후 학습 코드는 openpi를 끼워 넣은 파이썬 저장소입니다.[14]",
+      "how_far": "모델을 불러 쓰는 수준을 넘어 **여러 GPU 학습·혼합 정밀도·그래디언트 누적·데이터 로더 병목**까지 다뤄 봤다고 말할 수 있으면 안전합니다 {추론}[12][27]. openpi 원본은 JAX라 둘 다 읽을 수 있으면 좋습니다.[12][20]",
+      "level": "실무",
+      "refs": [
+        1,
+        12,
+        14,
+        20,
+        27
+      ],
+      "study": [
+        "pytorch-ddp",
+        "handson-ml-ko",
+        "lec-cs336-pytorch"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Hands-on experience fine-tuning Vision-Language models, or equivalent multimodal models",
+      "short": "사진·말을 같이 읽는 모델(또는 비슷한 다중 입력 모델)을 직접 미세 조정해 본 경험.",
+      "why": "업무 2번 그대로입니다.[1] HSR 모델 카드에는 언어 모델을 얼리고 영상 인코더에 LoRA를 거는 식의 미세 조정 설정이 공개돼 있습니다.[5]",
+      "how_far": "VLA가 아니라 VLM(예: 이미지 질문 답하기) 미세 조정이어도 이 줄은 채웁니다 — VLA 경험은 우대 1번입니다.[1] 어떤 층을 얼리고 무엇을 학습시켰는지, 왜 그랬는지 설명할 수 있어야 합니다 {추론}.",
+      "refs": [
+        1,
+        5
+      ],
+      "study": [
+        "lora",
+        "openvla",
+        "lec-cs336-post"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience building training pipelines with real-world data, designing evaluations, conducting error analysis, and operating improvement loops",
+      "short": "실제 데이터로 학습 흐름을 만들고, 평가를 설계하고, 오류를 분석하며 개선 고리를 돌려 본 경험.",
+      "why": "업무 3번을 해 본 증거를 봅니다.[1] 회사가 공개한 MoMa 논문의 3단 거르기[4]와 경진 2단계의 성공률 + 동작 품질 채점[10]이 이 고리의 회사 사례입니다.",
+      "how_far": "깨끗한 공개 시험 데이터만 다뤄 본 것으로는 약합니다 {추론}. **잡음·빠진 값·꼬리표 오류가 있는 실제 데이터**에서 거르기 규칙을 만들고, 그 규칙이 점수를 바꿨다는 것을 보여 줄 수 있어야 합니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        10
+      ],
+      "study": [
+        "airoa-moma-paper",
+        "zenn-stage2",
+        "ml-design-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Ability to understand the latest research and technology trends and translate them into model improvements and practical product applications",
+      "short": "최신 연구를 이해하고 그것을 모델 개선·실제 제품에 옮길 수 있는 능력.",
+      "why": "회사는 연구 성과와 공개 모델을 한 몸으로 냅니다 — AIRoA-0은 논문과 함께 가중치·학습 코드·추론 코드를 공개했습니다.[2][3] 연구원의 방법을 실제 파이프라인으로 옮기는 사람이 필요합니다 {추론}.",
+      "how_far": "VLA 계보(RT-2 → OpenVLA → π0 → π0.5 → AIRoA-0)와 행동을 내는 두 방식(토큰 vs 흐름 맞추기)의 차이를 말할 수 있는 것이 최소선입니다 {추론}[17][18][19].",
+      "refs": [
+        2,
+        3,
+        17,
+        18,
+        19
+      ],
+      "study": [
+        "pi0",
+        "pi05",
+        "airoa-0-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Business Level English",
+      "short": "업무 영어. 모든 업무가 영어로 진행된다.",
+      "why": "원티드 공고는 영어 전용 자리라고 못 박고 영문 이력서만 받습니다 — 국문·일문 이력서만 내거나 영어 소통이 안 되면 통보 없이 서류에서 떨어뜨린다고 적었습니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Relocation to Japan required",
+      "short": "일본으로 이주해야 한다. 원격 근무가 아니다.",
+      "why": "근무지는 도쿄 오타구 헤이와지마 사무실이고[1][34], 실물 로봇 평가·배포가 업무에 있습니다.[1]",
+      "how_far": "비자는 보통 '기술·인문지식·국제업무'입니다.[36] 채용은 라프라스(LAPRAS Global Bridge)가 이어 줍니다.[1]",
+      "refs": [
+        1,
+        34,
+        36
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience developing Vision-Language-Action (VLA) models or multimodal models for robotics",
+      "short": "로봇용 VLA(보고·듣고·움직이는 모델)나 로봇용 다중 입력 모델을 만들어 본 경험.",
+      "why": "회사의 주력 산출물이 VLA입니다 — AIRoA-0은 실물 10과제 평균 78%로 π0.5(27%)를 앞섰다고 밝혔습니다.[2] 사내 경진 팀들도 π0·Gr00t 계열을 학습했습니다.[11][12][13]",
+      "actually": {
+        "items": [
+          "**행동 묶음(chunk)** — 한 번에 여러 칸의 행동을 내고 로봇이 차례로 실행한다. 묶음 길이가 성공률을 크게 바꾼다(묶음 50이면 4과제 평균 3.75%).[12]",
+          "**여러 몸(embodiment)** — 같은 모델을 Franka·TX-G2·OpenArm·UR 팔에서 시험했다.[2]"
+        ]
+      },
+      "refs": [
+        2,
+        11,
+        12,
+        13
+      ],
+      "study": [
+        "pi0",
+        "openpi",
+        "airoa-0-code",
+        "zenn-group5"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with robot control, ROS / ROS 2, C++, and real-world hardware evaluation",
+      "short": "로봇 제어, ROS/ROS 2, C++, 실제 하드웨어로 평가해 본 경험.",
+      "why": "이 회사의 데이터는 ROS bag으로 녹화되고[4], AIRoA-0 추론 파이프라인은 ROS 2 Humble·ros2_control 위에서 돕니다.[15] 실물 평가가 업무에 있습니다.[1]",
+      "how_far": "토픽·메시지·bag 녹화/재생과 시각 도장(timestamp)을 다룰 수 있으면 출발선입니다 {추론}[28]. C++는 실시간 제어 노드 쪽이라 모델 엔지니어는 읽고 고칠 수 있는 수준이면 충분할 가능성이 큽니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        15,
+        28
+      ],
+      "study": [
+        "ros2-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Knowledge of or experience in sensor integration, actuator control, action generation, and low-level control",
+      "short": "센서 붙이기, 모터(구동기) 제어, 행동 생성, 저수준 제어를 알거나 해 봤다.",
+      "why": "VLA가 '어디로'를 정해도, 그 명령을 모터 토크로 바꾸는 것은 아래 제어기입니다 {추론}. 같은 회사에 저수준 제어 자리가 따로 있어[40] 이 줄은 **두 층 사이를 이해하는가**로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**센서 통합** — 카메라 30Hz와 힘·관절 100Hz를 한 격자에 맞춘다. AIRoA는 값마다 최신성 표시를 붙인다.[4]",
+          "**행동 생성** — 모델은 손 자세·관절 목표를 내고, 제어기가 그것을 따라간다.[2]",
+          "**저수준 제어** — 위치 오차에 강성을 곱해 힘을 내는 임피던스 제어 같은 방법이 물체 접촉을 부드럽게 한다.[29]"
+        ]
+      },
+      "refs": [
+        2,
+        4,
+        29,
+        40
+      ],
+      "study": [
+        "modern-robotics"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Familiarity with training and evaluation using simulators, Sim2Real, and domain adaptation",
+      "short": "시뮬레이터로 학습·평가하고, 시뮬레이션→실물 옮기기(Sim2Real)와 도메인 적응을 다뤄 봤다.",
+      "why": "실물 평가는 느리고 비쌉니다 — AIRoA-0은 과제마다 15번씩 실제 로봇으로 돌렸습니다.[2] 회사 경진 팀들은 SimplerEnv(실제 로봇 영상과 비슷하게 꾸민 시뮬레이션)로 먼저 비교했습니다.[11][12] 같은 회사 논문들은 LIBERO 시뮬레이션과 실물을 둘 다 보고합니다.[7][8]",
+      "actually": {
+        "items": [
+          "**시뮬레이션 묶음** — LIBERO·SimplerEnv에서 수백 번 돌려 빠르게 비교한다. 경진 팀은 과제당 100회·시드 고정으로 쟀다.[12][21][22]",
+          "**도메인 무작위화** — 시뮬레이션의 색·마찰·질량을 일부러 흔들어 실물 차이에 덜 흔들리게 한다.[23]",
+          "**도메인 적응** — 시뮬레이션·다른 로봇 데이터로 배운 모델을 적은 실물 데이터로 맞춘다 {추론}.",
+          "**처음 고를 시뮬레이터** — MuJoCo는 빠른 물리 계산이 강점이라 로봇 없이 시작하기 좋다.[26]"
+        ]
+      },
+      "refs": [
+        2,
+        7,
+        8,
+        11,
+        12,
+        21,
+        22,
+        23,
+        26
+      ],
+      "study": [
+        "libero",
+        "simpler",
+        "domain-rand",
+        "mujoco-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience building training and inference infrastructure in cloud environments such as AWS or GCP",
+      "short": "AWS·GCP 같은 클라우드에 학습·추론 인프라를 세워 본 경험.",
+      "why": "업무 6번의 인프라를 클라우드 위에서 만들어 봤는지 봅니다.[1] 회사가 현재 공개적으로 밝힌 계산 기반은 일본 국내 GMO GPU 클라우드(H200)입니다.[9] AWS·GCP는 공고가 든 예시이고, 실제로 어떤 클라우드를 섞어 쓰는지는 공개되지 않았습니다 {추론}.",
+      "how_far": "특정 클라우드 이름보다 **GPU 노드 잡기·분산 학습 띄우기·체크포인트를 저장소에 남기기·추론 서버 띄우기**를 한 번 끝까지 해 본 것이 핵심입니다 {추론}[12].",
+      "refs": [
+        1,
+        9,
+        12
+      ],
+      "study": [
+        "pytorch-ddp",
+        "docker-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with reproducible and operationally robust development practices such as Docker, CI/CD, and MLOps",
+      "short": "Docker·CI/CD·MLOps처럼 남이 다시 돌려도 같은 결과가 나오고 운영에 강한 개발 습관.",
+      "why": "회사가 공개한 추론 파이프라인은 Docker로 묶여 있고[15], AIRoA-0 학습 저장소에는 설정 파일·테스트·문서가 같이 있습니다.[14] 경진 튜토리얼도 라이브러리 판 번호를 고정해 환경을 맞췄습니다.[12]",
+      "actually": {
+        "items": [
+          "**재현성** — 컨테이너 이미지·라이브러리 판·시드·데이터 판을 고정한다.[12][37]",
+          "**CI/CD** — 코드를 올릴 때마다 단위 시험과 작은 학습(몇 걸음)을 자동으로 돌려 깨짐을 일찍 잡는다 {추론}.",
+          "**MLOps** — 실험 기록(wandb)·모델 저장소·평가 점수를 한곳에 남겨 어느 판이 로봇에 올라갔는지 추적한다.[12]"
+        ]
+      },
+      "refs": [
+        12,
+        14,
+        15,
+        37
+      ],
+      "study": [
+        "docker-docs",
+        "tech-debt",
+        "ml-design-ko"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "서비스 ML 운영 경험을 로봇으로 넓히고 싶은 엔지니어[1]",
+      "논문보다 '모델이 실제로 돌게 만드는 일'이 더 재미있는 사람 {추론}",
+      "모델·데이터·코드를 공개하는 곳에서 일하고 싶은 사람[3][14]",
+      "H200 GPU와 수천~수만 시간 로봇 데이터를 다뤄 보고 싶은 사람[2][9]"
+    ],
+    "hard": [
+      "경력 5~20년, 서비스 환경 운영 경험이 필수다[1]",
+      "영어 전용이고 일본으로 이주해야 한다[1]",
+      "정부 사업(2025~2029년도 계획)으로 돈을 받는 조직이라 사업 기간 뒤 계획은 공고에 없다[16]",
+      "연구원 자리와 업무가 겹쳐 역할 경계는 입사 뒤 정해질 가능성이 있다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "π0.5를 우리 HSR 데이터로 미세 조정했더니 시뮬레이션은 좋은데 실물에서 떨어집니다. 어디부터 보시겠어요?",
+      "a": "업무 2·3번. 정규화 통계, 카메라 시각 어긋남, 학습/검증 분할(회차 단위인가)부터.[4][12]"
+    },
+    {
+      "q": "행동 묶음 길이 1과 5 중 무엇을 고르시겠어요? 평균은 1이, 과제별로는 5가 이깁니다.",
+      "a": "업무 2번 — 과제별 분포·반복 횟수를 같이 본다.[12]"
+    },
+    {
+      "q": "33억 가중치 VLA를 H200 8장으로 미세 조정하려 합니다. 메모리 계획을 세워 보세요.",
+      "a": "업무 6번 — 가중치·옵티마이저·활성값, LoRA·분산 학습.[2][5]"
+    },
+    {
+      "q": "서비스에서 배포한 모델의 성능이 조용히 떨어진 경험과, 어떻게 알아차리고 고쳤는지 말해 주세요.",
+      "a": "자격요건 1번 — 감시 지표·되돌리기·재학습 고리.[38]"
+    },
+    {
+      "q": "로봇 팀과 '모델이 내는 행동'의 약속을 정한다면 무엇을 문서에 적겠어요?",
+      "a": "업무 7번 — 제어 주기·좌표·비상 정지·검증 횟수.[2][15]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "원티드 · [AI Robot Association (AIRoA)] R&D-029 AI Engineer (VLAs)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400787",
+      "kind": "posting",
+      "note": "LAPRAS Global Bridge 채용 — 회사 소개·업무·요건·우대·연봉 800만~2,000만 엔·복지·근무지·영어 전용 안내, 경력 5~20년"
+    },
+    {
+      "n": 2,
+      "title": "AIRoA-0: Long-Horizon, Precise, Cross-Embodiment Manipulation from Handheld Data (arXiv 2611.03815)",
+      "url": "https://arxiv.org/abs/2611.03815",
+      "kind": "company",
+      "date": "2026-11-02",
+      "note": "π0.5 구조, 1만 6,151시간 데이터, 사후 학습 H200 8장 4시간 안쪽, 실물 10과제 × 15회 평균 78%, 추론 약 60ms"
+    },
+    {
+      "n": 3,
+      "title": "AIRoA · 로봇 기반 모델 AIRoA-0 공개",
+      "url": "https://airoa.org/updates/20261106/832/",
+      "kind": "company",
+      "date": "2026-11-06",
+      "note": "가중치·사후 학습 코드·추론 코드 공개"
+    },
+    {
+      "n": 4,
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training (arXiv 2611.40310)",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "kind": "company",
+      "date": "2026-11-30",
+      "note": "rebake 변환, 10Hz 격자·100Hz 힘/관절 묶음·최신성 표시, 3단 품질 거르기"
+    },
+    {
+      "n": 5,
+      "title": "Hugging Face · airoa-org/airoa-pi05-hsr-base 모델 카드",
+      "url": "https://huggingface.co/airoa-org/airoa-pi05-hsr-base",
+      "kind": "company",
+      "note": "π0.5 이어 학습, HSR, H200 64장, 언어 모델 고정·영상 인코더 LoRA, Gemma 이용 약관"
+    },
+    {
+      "n": 6,
+      "title": "AIRoA · CoRL 2026 논문 3편·시연 채택",
+      "url": "https://airoa.org/updates/20261028/797/",
+      "kind": "company",
+      "date": "2026-10-28"
+    },
+    {
+      "n": 7,
+      "title": "CounterAlign: Counterfactual Supervision for Vision-Language-Action Models (프로젝트 페이지)",
+      "url": "https://counteralign.airoa.io/",
+      "kind": "company",
+      "note": "LIBERO-PRO·TX-G2 실물"
+    },
+    {
+      "n": 8,
+      "title": "S2: See Less, Specify More — Visual Evidence Budgets for Generalizable VLAs (프로젝트 페이지)",
+      "url": "https://s2.airoa.io/",
+      "kind": "company",
+      "note": "시각 토큰 20% 예산·단계별 지시, LIBERO·실물"
+    },
+    {
+      "n": 9,
+      "title": "GMO Internet · \"GMO GPU Cloud\" adopted by AI Robot Association (AIRoA)",
+      "url": "https://internet.gmo/en/news/article/45/",
+      "kind": "news",
+      "date": "2025-05-07",
+      "note": "2025년 5월부터 AIRoA의 계산 기반, NVIDIA H200 + Spectrum-X, 여러 노드 구성"
+    },
+    {
+      "n": 10,
+      "title": "AIRoA 테크 블로그(Zenn) · ロボット基盤モデル開発コンペ Stage2始動",
+      "url": "https://zenn.dev/airoa/articles/e3417d4d959f05",
+      "kind": "company",
+      "date": "2026-03-17",
+      "note": "1단계 6개 팀 → 2단계 2개 팀, HSR 실물 다과제 평가(성공률 + 동작 품질 채점표), 데이터 품질 병목 → Rebake 파이프라인·데이터 검증 팀"
+    },
+    {
+      "n": 11,
+      "title": "AIRoA 테크 블로그(Zenn) · Group2: 成果報告",
+      "url": "https://zenn.dev/airoa/articles/f8f1440a4eadf8",
+      "kind": "company",
+      "date": "2025-11-07",
+      "note": "Qwen2.5-VL + Gr00t식 행동 머리, 2단계 학습, H200 32장 약 1주, InternVL3·Grounding DINO·SAM2 꼬리표, LeRobot 영상 읽기 병목"
+    },
+    {
+      "n": 12,
+      "title": "AIRoA 테크 블로그(Zenn) · Group5: 成果報告",
+      "url": "https://zenn.dev/airoa/articles/e1abe9f7f45e8a",
+      "kind": "company",
+      "date": "2025-11-27",
+      "note": "LeRobot(파이토치)로 π0 학습 — torchrun 8 GPU·bf16·그래디언트 누적·wandb, GMO 클라우드용 튜토리얼, SimplerEnv 4과제 × 100회, 행동 묶음·정규화 비교표"
+    },
+    {
+      "n": 13,
+      "title": "AIRoA 테크 블로그(Zenn) · Group4: 成果報告",
+      "url": "https://zenn.dev/airoa/articles/105a182b18dbce",
+      "kind": "company",
+      "date": "2025-12-10",
+      "note": "세계 모델 시도, π0를 fractal·droid로 미세 조정해 제출"
+    },
+    {
+      "n": 14,
+      "title": "airoa-org/AIRoA-0 (GitHub)",
+      "url": "https://github.com/airoa-org/AIRoA-0",
+      "kind": "company",
+      "note": "사후 학습 코드, vendor/openpi·configs·tests·docs, LeRobot v3.0 데이터 읽기"
+    },
+    {
+      "n": 15,
+      "title": "airoa-org/openarm-pipeline (GitHub)",
+      "url": "https://github.com/airoa-org/openarm-pipeline",
+      "kind": "company",
+      "note": "AIRoA-0 추론 — ROS 2 Humble·ros2_control·Docker, 비상 정지·통신 끊김 처리"
+    },
+    {
+      "n": 16,
+      "title": "NEDO 보도자료 · 로보틱스 분야 생성 AI 기반 모델용 데이터 플랫폼 개발",
+      "url": "https://www.nedo.go.jp/news/press/AA5_101877.html",
+      "kind": "news",
+      "date": "2025-08-08",
+      "note": "205억 엔, 2025~2029년도, 실행 기관 AIRoA"
+    },
+    {
+      "n": 17,
+      "title": "π0: A Vision-Language-Action Flow Model for General Robot Control (arXiv 2410.24164)",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 18,
+      "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization (arXiv 2504.16054)",
+      "url": "https://arxiv.org/abs/2504.16054",
+      "kind": "reference",
+      "date": "2025"
+    },
+    {
+      "n": 19,
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model (arXiv 2406.09246)",
+      "url": "https://arxiv.org/abs/2406.09246",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 20,
+      "title": "Physical-Intelligence/openpi (GitHub)",
+      "url": "https://github.com/Physical-Intelligence/openpi",
+      "kind": "reference",
+      "note": "π0·π0.5 체크포인트, 정규화 통계, 미세 조정·정책 서버 예제(JAX·파이토치)"
+    },
+    {
+      "n": 21,
+      "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning (arXiv 2306.03310)",
+      "url": "https://arxiv.org/abs/2306.03310",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 22,
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (SIMPLER, arXiv 2405.05941)",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 23,
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World (arXiv 1703.06907)",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "kind": "reference",
+      "date": "2017"
+    },
+    {
+      "n": 24,
+      "title": "Real-Time Execution of Action Chunking Flow Policies (arXiv 2506.07339)",
+      "url": "https://arxiv.org/abs/2506.07339",
+      "kind": "reference",
+      "date": "2025"
+    },
+    {
+      "n": 25,
+      "title": "Hugging Face · LeRobot 문서",
+      "url": "https://huggingface.co/docs/lerobot/index",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "MuJoCo 공식 문서",
+      "url": "https://mujoco.readthedocs.io/",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "PyTorch · Getting Started with Distributed Data Parallel",
+      "url": "https://pytorch.org/tutorials/intermediate/ddp_tutorial.html",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "ROS 2 Documentation (Humble)",
+      "url": "https://docs.ros.org/en/humble/",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "Lynch · Park — Modern Robotics (무료 PDF, 11장 로봇 제어)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models (arXiv 2106.09685)",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "kind": "reference",
+      "date": "2021"
+    },
+    {
+      "n": 31,
+      "title": "원티드 · [AIRoA] R&D-011 Senior Research Scientist (VLAs)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400780",
+      "kind": "posting",
+      "note": "같은 회사 VLA 연구원 — 1저자 최상위 학회 논문 필수, 연봉 600만~1,500만 엔"
+    },
+    {
+      "n": 32,
+      "title": "원티드 · [AIRoA] R&D-012 Research Scientist (VLAs)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400781",
+      "kind": "posting",
+      "note": "같은 회사 VLA 연구원 — 연봉 800만~2,000만 엔"
+    },
+    {
+      "n": 33,
+      "title": "国税庁 · 令和6年分 民間給与実態統計調査",
+      "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2024/minkan.htm",
+      "kind": "reference",
+      "date": "2025-09",
+      "note": "1년 근무 급여소득자 평균 478만 엔"
+    },
+    {
+      "n": 34,
+      "title": "AIRoA · About",
+      "url": "https://airoa.org/about/",
+      "kind": "company",
+      "note": "주소 도쿄유통센터 A동"
+    },
+    {
+      "n": 35,
+      "title": "東京流通センター · アクセス",
+      "url": "https://www.lnews.jp/trc/access.html",
+      "kind": "reference",
+      "note": "도쿄 모노레일 류쓰센터역 도보 1분"
+    },
+    {
+      "n": 36,
+      "title": "일본 출입국재류관리청 · 재류자격 '기술·인문지식·국제업무'",
+      "url": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+      "kind": "reference"
+    },
+    {
+      "n": 37,
+      "title": "Docker Docs",
+      "url": "https://docs.docker.com/",
+      "kind": "reference"
+    },
+    {
+      "n": 38,
+      "title": "Sculley 외 · Hidden Technical Debt in Machine Learning Systems (NeurIPS 2015)",
+      "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+      "kind": "reference",
+      "date": "2015"
+    },
+    {
+      "n": 39,
+      "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models (arXiv 2310.08864)",
+      "url": "https://arxiv.org/abs/2310.08864",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 40,
+      "title": "원티드 · [AIRoA] Robotics Control Engineer (Low-Level)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400792",
+      "kind": "posting",
+      "note": "같은 회사 저수준 모터 제어 자리"
+    }
+  ],
+  "caveat": "원본 채용 페이지(Workable)는 화면 스크립트로만 그려져 원티드 공고를 원문으로 썼습니다. 회사 근거는 AIRoA-0·MoMa 논문, 모델 카드, 공개 저장소, 회사 테크 블로그(Zenn)의 내부 경진 보고, GMO 발표에서만 가져왔고 — 경진 보고는 사내 팀의 실험이지 이 직무의 업무 기록이 아닙니다. 공고가 든 AWS·GCP를 회사가 실제로 쓰는지는 공개 자료로 확인하지 못했습니다. 발표 영상은 찾지 못했습니다(받은 영상 없음). 연봉은 엔화 그대로 실었습니다.",
+  "resources": [
+    {
+      "id": "airoa-0-paper",
+      "title": "AIRoA-0: Long-Horizon, Precise, Cross-Embodiment Manipulation from Handheld Data",
+      "by": "AIRoA · arXiv · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2611.03815",
+      "why": "이 회사가 VLA를 어떻게 학습·평가·배포하는지 한 편에. 업무 2·3·6번을 이 논문의 표와 대어 본다."
+    },
+    {
+      "id": "airoa-0-code",
+      "title": "airoa-org/AIRoA-0",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/airoa-org/AIRoA-0",
+      "why": "사후 학습 코드. 설정 파일 하나로 공개 가중치를 내 LeRobot 데이터에 미세 조정해 보는 연습(업무 2번·VLM 미세 조정 요건)."
+    },
+    {
+      "id": "airoa-moma-paper",
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+      "by": "AIRoA · arXiv · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "why": "업무 3·4번(실제 데이터 파이프라인·전처리)의 회사 답안 — 변환·시각 맞추기·3단 거르기."
+    },
+    {
+      "id": "zenn-stage2",
+      "title": "ロボット基盤モデル開発コンペ Stage2始動",
+      "by": "AIRoA 테크 블로그(Zenn) · 2026",
+      "kind": "doc",
+      "lang": "ja",
+      "free": true,
+      "level": "입문",
+      "url": "https://zenn.dev/airoa/articles/e3417d4d959f05",
+      "why": "회사가 평가 지표(성공률 + 동작 품질)와 데이터 품질 고리를 어떻게 잡았는지. 업무 3번의 회사 맥락."
+    },
+    {
+      "id": "zenn-group5",
+      "title": "Group5: 成果報告",
+      "by": "AIRoA 테크 블로그(Zenn) · 2025",
+      "kind": "doc",
+      "lang": "ja",
+      "free": true,
+      "level": "실무",
+      "url": "https://zenn.dev/airoa/articles/e1abe9f7f45e8a",
+      "why": "회사 GPU 클라우드에서 π0를 학습한 실제 명령·설정과 행동 묶음·정규화 비교표. 업무 2·6번을 그대로 따라 해 볼 수 있다."
+    },
+    {
+      "id": "zenn-group2",
+      "title": "Group2: 成果報告",
+      "by": "AIRoA 테크 블로그(Zenn) · 2025",
+      "kind": "doc",
+      "lang": "ja",
+      "free": true,
+      "level": "실무",
+      "url": "https://zenn.dev/airoa/articles/f8f1440a4eadf8",
+      "why": "VLM 뼈대 고르기·자동 꼬리표·데이터 읽기 병목. 업무 1·4번."
+    },
+    {
+      "id": "pi0",
+      "title": "π0: A Vision-Language-Action Flow Model for General Robot Control",
+      "by": "Physical Intelligence · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "why": "VLM에 흐름 맞추기 행동 머리를 붙이는 구조. AIRoA-0의 뿌리."
+    },
+    {
+      "id": "pi05",
+      "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization",
+      "by": "Physical Intelligence · arXiv · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2504.16054",
+      "why": "AIRoA-0·HSR 모델이 출발한 체크포인트."
+    },
+    {
+      "id": "openvla",
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model",
+      "by": "Kim 외 · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2406.09246",
+      "why": "행동을 토큰으로 내는 쪽의 대표. 공개 코드로 미세 조정 연습을 하기 좋다."
+    },
+    {
+      "id": "openpi",
+      "title": "Physical-Intelligence/openpi",
+      "by": "Physical Intelligence · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/Physical-Intelligence/openpi",
+      "why": "π0·π0.5 미세 조정·정규화 통계·정책 서버 예제. 학습과 추론 서버를 한 저장소에서 본다."
+    },
+    {
+      "id": "lora",
+      "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+      "by": "Hu 외 · arXiv · 2021",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2106.09685",
+      "why": "적은 GPU로 큰 모델을 미세 조정하는 표준 방법. HSR 모델도 영상 인코더에 썼다."
+    },
+    {
+      "id": "oxe",
+      "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models",
+      "by": "Open X-Embodiment Collaboration · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2310.08864",
+      "why": "여러 로봇 데이터를 한 형식으로 모은 공개 데이터셋. 전처리 연습 재료."
+    },
+    {
+      "id": "lerobot-docs",
+      "title": "LeRobot Documentation",
+      "by": "Hugging Face",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://huggingface.co/docs/lerobot/index",
+      "why": "AIRoA 데이터가 나가는 형식과 정책 학습·평가 스크립트. 로봇 없이 시뮬레이션 과제로 시작한다."
+    },
+    {
+      "id": "libero",
+      "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning",
+      "by": "Liu 외 · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2306.03310",
+      "why": "회사 논문들이 쓰는 시뮬레이션 시험 묶음. 우대 시뮬레이터 줄."
+    },
+    {
+      "id": "simpler",
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (SIMPLER)",
+      "by": "Li 외 · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "why": "회사 경진 팀들이 쓴 SimplerEnv. 시뮬레이션 점수가 실물 순위를 따라가는지 재는 법."
+    },
+    {
+      "id": "domain-rand",
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+      "by": "Tobin 외 · arXiv · 2017",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "why": "Sim2Real의 고전. 우대 Sim2Real 줄."
+    },
+    {
+      "id": "rtc",
+      "title": "Real-Time Execution of Action Chunking Flow Policies",
+      "by": "Black 외 · arXiv · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2506.07339",
+      "why": "추론이 느려도 묶음 사이를 끊김 없이 잇는 법. 추론 인프라를 로봇 속도에 맞출 때."
+    },
+    {
+      "id": "s2-page",
+      "title": "S2: See Less, Specify More",
+      "by": "AIRoA · CoRL 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://s2.airoa.io/",
+      "why": "사내 연구원의 방법을 모델 개선에 들이는 예(업무 5번)."
+    },
+    {
+      "id": "mujoco-docs",
+      "title": "MuJoCo Documentation",
+      "by": "Google DeepMind",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://mujoco.readthedocs.io/",
+      "why": "로봇 없이 정책을 학습·평가해 볼 첫 물리 시뮬레이터."
+    },
+    {
+      "id": "ros2-docs",
+      "title": "ROS 2 Documentation (Humble)",
+      "by": "Open Robotics",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.ros.org/en/humble/",
+      "why": "토픽·bag·시각 도장. 회사 추론 파이프라인이 Humble 위에서 돈다."
+    },
+    {
+      "id": "modern-robotics",
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "by": "Kevin M. Lynch · Frank C. Park · Cambridge University Press · 2017",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "why": "11장 로봇 제어 — 저수준 제어·힘 제어의 바탕. 저자 페이지에서 무료 PDF."
+    },
+    {
+      "id": "pytorch-ddp",
+      "title": "Getting Started with Distributed Data Parallel",
+      "by": "PyTorch 공식 튜토리얼",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://pytorch.org/tutorials/intermediate/ddp_tutorial.html",
+      "why": "torchrun으로 여러 GPU 학습을 띄우는 기본. 업무 6번 학습 인프라."
+    },
+    {
+      "id": "docker-docs",
+      "title": "Docker Docs",
+      "by": "Docker",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.docker.com/",
+      "why": "학습·추론 환경을 이미지로 묶어 재현성을 지킨다. 회사 추론 파이프라인도 Docker로 묶였다."
+    },
+    {
+      "id": "tech-debt",
+      "title": "Hidden Technical Debt in Machine Learning Systems",
+      "by": "Sculley 외 · NeurIPS · 2015",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://papers.nips.cc/paper/5656-hidden-technical-debt-in-machine-learning-systems",
+      "why": "서비스 ML 운영에서 무엇이 빚이 되는지. 자격요건 1번·MLOps 우대 줄을 면접에서 말할 틀."
+    },
+    {
+      "id": "ml-design-ko",
+      "title": "머신러닝 시스템 설계",
+      "by": "칩 후옌 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+      "why": "데이터 분할·평가 설계·배포·감시·재학습까지 운영 고리를 한국어로. 자격요건 1·4번."
+    },
+    {
+      "id": "handson-ml-ko",
+      "title": "핸즈온 머신러닝(3판)",
+      "by": "오렐리앙 제롱 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%ED%95%B8%EC%A6%88%EC%98%A8%20%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%203%ED%8C%90",
+      "why": "모델 구현·학습·평가의 기본기를 한국어로 훑는다. 파이토치 요건 전의 바탕."
+    },
+    {
+      "id": "lec-cs231n-robot",
+      "title": "Stanford CS231N · Lecture 17: Robot Learning (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/lectures/XSfmOH_xVSU",
+      "why": "로봇 학습의 큰 그림(따라 하기·강화학습·VLA)을 한국어로 먼저 훑는다."
+    },
+    {
+      "id": "lec-cs336-post",
+      "title": "Stanford CS336 · Lecture 15: Mid/Post-Training (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "url": "/lectures/2oH6PWPrYFo",
+      "why": "사전 학습 뒤 미세 조정의 순서를 언어 모델 쪽 말로. VLM 미세 조정 요건."
+    },
+    {
+      "id": "lec-cs336-pytorch",
+      "title": "Stanford CS336 · Lecture 2: PyTorch (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "url": "/lectures/kuYAsz7zspQ",
+      "why": "파이토치 텐서·메모리·연산량 어림. 업무 6번 GPU 메모리 계산의 바탕."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사와 VLA 지도 그리기",
+      "time": "1주",
+      "goal": "VLA가 무엇이고 AIRoA-0이 π0.5에서 무엇을 바꿨는지, 회사 경진 팀들이 무엇을 시도했는지 말할 수 있다.",
+      "resources": [
+        "lec-cs231n-robot",
+        "pi0",
+        "airoa-0-paper",
+        "zenn-stage2"
+      ],
+      "task": "AIRoA-0 논문과 Zenn 경진 보고 셋을 읽고 '데이터 → 학습 → 평가 → 배포' 표 한 장에 정리해, 칸마다 이 공고 업무 줄 번호를 단다."
+    },
+    {
+      "title": "데이터 파이프라인 손으로",
+      "time": "2주",
+      "goal": "속도가 다른 로봇 기록을 LeRobot 형식으로 바꾸고 회차 단위로 나눈다.",
+      "resources": [
+        "lerobot-docs",
+        "airoa-moma-paper",
+        "oxe",
+        "zenn-group2"
+      ],
+      "task": "가상 회차 20개(카메라 30Hz·관절 100Hz·말 지시)를 만들어 20Hz LeRobot 데이터셋으로 바꾸고, 짧은 회차·튀는 값 거르기와 회차 단위 학습/검증 분할을 붙인다."
+    },
+    {
+      "title": "공개 VLA 미세 조정과 오류 분석",
+      "time": "3~4주",
+      "goal": "공개 가중치를 미세 조정하고 과제별 성공률·실패 유형으로 다음 개선안을 낸다.",
+      "resources": [
+        "openpi",
+        "airoa-0-code",
+        "zenn-group5",
+        "lora",
+        "simpler",
+        "libero"
+      ],
+      "task": "SimplerEnv나 LIBERO 과제 넷으로 π0(또는 OpenVLA)를 LoRA 미세 조정하고, 행동 묶음 길이 두 값을 바꿔 과제별 성공률 표(반복 횟수 포함)와 실패 영상 유형 집계를 만든다."
+    },
+    {
+      "title": "학습·추론 인프라",
+      "time": "2~3주",
+      "goal": "여러 GPU 학습과 추론 서버를 컨테이너로 재현 가능하게 띄운다.",
+      "resources": [
+        "pytorch-ddp",
+        "docker-docs",
+        "lec-cs336-pytorch",
+        "rtc",
+        "ros2-docs"
+      ],
+      "task": "앞 단계의 학습을 Docker 이미지 + torchrun 2 GPU로 다시 돌리고, 체크포인트를 받아 정책 서버로 띄워 20Hz 가짜 로봇 노드(ROS 2)가 묶음을 받아 실행하게 만든 뒤 지연을 잰다."
+    },
+    {
+      "title": "운영 고리와 면접 이야기",
+      "time": "계속",
+      "goal": "내 서비스 ML 경험을 '배포 → 감시 → 실패 수집 → 재학습' 틀로 말할 수 있다.",
+      "resources": [
+        "ml-design-ko",
+        "tech-debt",
+        "handson-ml-ko",
+        "domain-rand",
+        "modern-robotics",
+        "mujoco-docs"
+      ],
+      "task": "CI에서 단위 시험 + 10걸음 학습 + 작은 평가가 자동으로 도는 저장소를 만들고, 과거 서비스 경험 하나를 같은 틀로 영어 한 쪽에 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 **연 800만~2,000만 엔**. 같은 회사 VLA 연구원(R&D-012)과 같은 범위이고, 일본 급여소득자 평균(478만 엔)보다 높다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉",
+        "value": "800만~2,000만 엔",
+        "basis": "공고 · 2026년",
+        "note": "원티드 공고의 연봉 범위. 수습 3개월도 같은 조건 [1]"
+      },
+      {
+        "label": "같은 회사 VLA 연구원(R&D-012) 공고",
+        "value": "800만~2,000만 엔",
+        "basis": "공고 · 2026년",
+        "note": "[32]"
+      },
+      {
+        "label": "같은 회사 시니어 VLA 연구원(R&D-011) 공고",
+        "value": "600만~1,500만 엔",
+        "basis": "공고 · 2026년",
+        "note": "[31]"
+      },
+      {
+        "label": "일본 급여소득자 평균",
+        "value": "478만 엔",
+        "basis": "공공 통계 · 2024년",
+        "note": "일본 국세청 민간급여실태통계, 모든 업종·연령의 평균이라 이 자리와 직접 비교하는 값은 아니다 [33]"
+      }
+    ],
+    "how": "AIRoA는 비영리 법인(일반사단법인)이라 사업보고서 평균 급여 같은 공시 숫자가 없다 {추론}. 범위 안 어디가 될지는 면접 뒤 정해진다 {추론}. 원화 값은 환율에 따라 크게 달라 싣지 않았다 — 일본 생활비·세금·통근수당(월 5만 엔까지)을 같이 따져 본다 [1]."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "근무 시간",
+        "detail": "플렉스타임(하루 8시간·휴게 1시간), 코어 타임 11:00~16:00. 잔업 있음"
+      },
+      {
+        "name": "휴일",
+        "detail": "주 2일(토·일)"
+      },
+      {
+        "name": "교육",
+        "detail": "OJT, 해외 포함 외부 컨퍼런스 참가, 외부 교육 지원, 컴플라이언스·보안 교육"
+      },
+      {
+        "name": "평가",
+        "detail": "반년마다 연 2회"
+      },
+      {
+        "name": "공부",
+        "detail": "사내 스터디·사내 도서관, 도서 구입 지원"
+      },
+      {
+        "name": "식사",
+        "detail": "점심·간식 보조, 음료 무료"
+      },
+      {
+        "name": "통근",
+        "detail": "통근수당 월 5만 엔까지"
+      },
+      {
+        "name": "행사",
+        "detail": "매달 전사 행사(AIRoA Circle·친목), 패밀리 데이, AIRoA 셔츠 등 지급"
+      },
+      {
+        "name": "보험",
+        "detail": "사회보험 전부 가입"
+      },
+      {
+        "name": "수습",
+        "detail": "3개월, 정규와 같은 조건"
+      }
+    ],
+    "note": "원티드 공고의 복리후생 칸이다 [1]. 사내 금연."
+  },
+  "location": {
+    "name": "AIRoA 도쿄 사무실 (도쿄유통센터 A동)",
+    "address": "東京都大田区平和島6-1-1 東京流通センターA棟 AW4-5・AW4-6 (도쿄도 오타구 헤이와지마 6-1-1)",
+    "postal": "143-0006",
+    "map_url": "https://map.naver.com/p/search/%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%92%8C%E5%B3%B66-1-1%20%E6%9D%B1%E4%BA%AC%E6%B5%81%E9%80%9A%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC",
+    "near": "도쿄 모노레일 류쓰센터역 도보 1분 [35]",
+    "note": "공고의 근무지와 회사 사이트의 주소가 같다 [1][34]."
+  }
+}

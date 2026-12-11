@@ -1,0 +1,966 @@
+{
+ "id": "roblox-senior-data-center-engineer",
+ "company": "Roblox",
+ "role": "시니어 데이터센터 엔지니어",
+ "team": "엣지 데이터센터 팀(Technical Lead, Edge Data Center Engineer 에게 보고) · 시카고",
+ "jobs": [
+  "ats-greenhouse:roblox:8287825"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "전 세계 **엣지 데이터센터**(게임 서버를 사용자 가까이 둔 전산실)의 서버·네트워크·전원·냉각을 직접 깔고(설치), 고장 나면 고치고(고장 수리), 다 쓰면 빼는(폐기) 일을 맡고, 그 일을 절차서와 자동화로 바꿉니다.[1][2]",
+  "env": "Roblox 는 핵심 데이터센터 2곳과 엣지 24곳에서 13만 5천 대가 넘는 자체 서버를 돌리고, 데이터센터는 미국·유럽·아시아·남미·호주에 빌린 공간입니다.[2][4][5] 시카고에도 데이터센터 시설이 있습니다.[5]",
+  "oneline": "클라우드 콘솔이 아니라 **실제 랙 앞에 서는** 하드웨어 운영 엔지니어 — 출장 25~50%, 당번 포함. 코드를 짜기보다 무엇을 자동화할지 정하고 요구하는 쪽입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop and maintain the Edge Data Center and hardware infrastructure to meet the large scale and real-time requirements of our Imagination Platform™ to ensure our community has an awesome experience anywhere in the world. This includes all aspects of the server, network infrastructure, power, and environmental life cycles.",
+   "short": "게임 서버가 도는 전 세계 엣지 데이터센터의 서버·네트워크·전원·냉각을 깔고 지키는 일.",
+   "why": "Roblox 는 게임 서버를 전 세계 **엣지 데이터센터**(사용자 가까이에 둔 작은 전산실) 24곳에서 돌리고, 사용자는 가장 가까운 곳으로 붙습니다 — 멀면 지연(lag)이 커지기 때문입니다.[2] 웹사이트·추천·경제 같은 중앙 서비스는 훨씬 큰 **코어 데이터센터** 2곳에 있습니다.[2] 서버는 모두 합쳐 13만 5천 대가 넘습니다.[4] 10-K 에는 미국 8개 주와 프랑스·독일·홍콩·일본·싱가포르·네덜란드·인도·호주·브라질·영국에 빌린 데이터센터가 나열돼 있습니다.[5]",
+   "actually": {
+    "intro": "'생애 주기(life cycle)'란 장비가 들어와서 나갈 때까지의 모든 단계입니다.",
+    "items": [
+     "**서버** — 받아서 랙에 꽂고, 켜고, 고장 나면 부품을 바꾸고, 수명이 다하면 뺀다.[1][3]",
+     "**네트워크** — 스위치·라우터·광케이블을 깔고 엣지와 코어를 잇는 사설망에 붙인다. Roblox 의 엣지는 코어를 지키는 방화벽 역할도 한다.[2]",
+     "**전원** — 랙마다 들어오는 전력(kW)을 넘지 않게 장비를 배치한다. 데이터센터 큰 장애의 절반 이상이 전원 문제다.[12]",
+     "**환경(냉각·온도)** — 장비가 만드는 열을 빼는 공조와 온도 감시. 전력과 냉각이 데이터센터 비용과 설계를 정한다.[22]",
+     "**새 사이트 짓기** — 새 엣지(예: 브라질)는 몇 해 앞서 계획되고, 엔지니어가 현장에 가서 장비를 올린다.[1][2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "새 서버를 이 랙에 꽂아도 되나 (가상 숫자, 직접 돌린 출력)",
+     "body": "랙마다 쓸 수 있는 전력이 정해져 있어서, 빈 칸이 있어도 전력이 모자라면 못 꽂습니다. '여유 20%' 는 설명용 가상 규칙이고 Roblox 의 실제 기준은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "rack_budget_kw = 12.0                       # 가상: 이 랙에 계약된 전력\nin_rack_w = [650, 650, 700, 700, 650, 900, 900, 1100, 1100, 1100, 1100]\nnew_w = 1100\ncur = sum(in_rack_w) / 1000\nafter = cur + new_w / 1000\nprint(f\"지금 {cur:.2f}kW / 계약 {rack_budget_kw}kW\")\nprint(f\"하나 더 꽂으면 {after:.2f}kW ->\",\n      \"가능\" if after <= rack_budget_kw * 0.8 else \"다른 랙으로 (여유 20% 를 남긴다)\")\n# 지금 9.55kW / 계약 12.0kW\n# 하나 더 꽂으면 10.65kW -> 다른 랙으로 (여유 20% 를 남긴다)"
+    }
+   ],
+   "how_far": "건물 자체(전기 인입·발전기·공조 설비)는 보통 코로케이션(데이터센터 임대) 회사가 운영하고, Roblox 는 공간을 빌립니다.[5] 이 자리는 **빌린 공간 안의 랙과 그 안의 장비**를 책임진다고 보면 됩니다 {추론}. 전력 계산은 덧셈 수준이면 충분하고, 어떤 장비가 열·전력을 얼마나 쓰는지 감이 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    12,
+    22
+   ],
+   "study": [
+    "roblox-records",
+    "infra-ko",
+    "dc-as-computer"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own efforts to track and mitigate systemic issues preventing hosts from returning to service.",
+   "short": "고장으로 빠진 서버가 왜 다시 못 돌아오는지, 여러 대에 공통된 원인을 찾아 없애는 일.",
+   "why": "큰 시스템에서는 작은 고장이 하루에도 여러 번 나고, 서버 한 대를 빼는 건 감당할 만하다고 Roblox 는 썼습니다.[3] 문제는 빠진 서버가 쌓이는 것입니다 — 예비 서버 없이 기존 서버를 지우고 다시 설치해 셀(서버 묶음)을 만들었을 만큼 장비는 빠듯했습니다.[3] 부품 공급이 늦어 고장 장비 교체가 밀릴 수 있다는 점도 10-K 위험 요인에 적혀 있습니다.[5]",
+   "actually": {
+    "intro": "'systemic(체계적인)' 은 한 대의 고장이 아니라 **같은 원인이 여러 대에 걸친 것**입니다. 다른 회사가 공개한 방식은 이렇습니다.",
+    "items": [
+     "**목록 만들기** — 수리(Repair) 상태인 서버를 사이트·원인·빠진 날짜로 모은다. Cloudflare 는 서버 상태를 내부 데이터베이스에 두고 수리 상태를 따로 관리한다.[11]",
+     "**공통 원인 찾기** — 같은 펌웨어(장비 안의 기본 소프트웨어)·같은 부품 묶음·같은 랙에 몰려 있으면 체계적인 문제다 {추론}.",
+     "**복귀 막는 것 없애기** — 진단을 통과한 서버는 다시 설치해 서비스로 돌려보내고, 부품을 바꿔야 하는 서버만 현장 작업으로 넘긴다.[11]",
+     "**되돌아오는 서버 세기** — 고쳐서 돌려보낸 서버가 다시 고장 나는 비율을 따로 센다. Cloudflare 는 이것을 오류 예산(허용 실패 수)으로 묶어 자동 복구를 멈추게 했다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "빠진 서버를 원인별로 묶기 (가상 데이터, 직접 돌린 출력)",
+     "body": "한 대씩 보면 '랜카드 고장 4건'이지만, 묶으면 '펌웨어 2.1 을 쓴 두 사이트의 4대'가 보입니다 — 부품을 바꾸기 전에 펌웨어부터 의심하게 됩니다.",
+     "lang": "python",
+     "code": "from collections import Counter\nfrom datetime import date\n\nrepair = [  # (호스트, 사이트, 원인, 수리 상태로 들어간 날) — 가상 데이터\n    (\"e01-r03-h07\", \"FRA\", \"NIC 펌웨어 2.1 링크 끊김\", date(2026, 11, 2)),\n    (\"e01-r05-h11\", \"FRA\", \"NIC 펌웨어 2.1 링크 끊김\", date(2026, 11, 3)),\n    (\"e02-r01-h02\", \"SIN\", \"메모리 ECC 오류\", date(2026, 11, 20)),\n    (\"e02-r07-h09\", \"SIN\", \"NIC 펌웨어 2.1 링크 끊김\", date(2026, 11, 4)),\n    (\"e03-r02-h04\", \"GRU\", \"부팅 디스크 고장\", date(2026, 11, 28)),\n    (\"e01-r08-h01\", \"FRA\", \"NIC 펌웨어 2.1 링크 끊김\", date(2026, 11, 5)),\n]\ntoday = date(2026, 12, 10)\nfor cause, n in Counter(c for _, _, c, _ in repair).most_common():\n    days = [(today - d).days for _, _, c, d in repair if c == cause]\n    sites = sorted({s for _, s, c, _ in repair if c == cause})\n    print(f\"{cause}: {n}대 · 사이트 {sites} · 가장 오래 빠진 것 {max(days)}일\")\n# NIC 펌웨어 2.1 링크 끊김: 4대 · 사이트 ['FRA', 'SIN'] · 가장 오래 빠진 것 38일\n# 메모리 ECC 오류: 1대 · 사이트 ['SIN'] · 가장 오래 빠진 것 20일\n# 부팅 디스크 고장: 1대 · 사이트 ['GRU'] · 가장 오래 빠진 것 12일"
+    }
+   ],
+   "how_far": "자동화 도구를 직접 만드는 쪽은 소프트웨어 팀이고, 이 자리는 **문제를 찾고 숫자로 보여 주고 끝까지 따라가는 주인(owner)** 입니다.[1] 스프레드시트나 간단한 스크립트로 묶어 볼 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    11
+   ],
+   "study": [
+    "cf-phoenix",
+    "roblox-cells"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and solve critical problems and prevent them from re-occurring via root cause analysis and giving recommendations to improve automation.",
+   "short": "큰 고장을 고친 뒤 근본 원인을 밝혀 다시 안 나게 하고, 자동화로 막을 곳을 제안하는 일.",
+   "why": "Roblox 는 2021년 10월 73시간 장애의 원인을 길게 공개했고, 한 데이터센터의 한 부품에서 시작한 문제가 전체로 번졌다고 썼습니다.[6][3] 그 뒤 데이터센터를 둘로 나누고 셀로 벽을 세웠습니다.[3] 원인을 끝까지 파서 구조를 바꾸는 것이 이 회사의 방식입니다.",
+   "actually": {
+    "items": [
+     "**근본 원인 분석(RCA)** — '디스크가 고장 났다'에서 멈추지 않고 '왜 그 디스크만, 왜 지금, 왜 감지가 늦었나'까지 묻는다.[17]",
+     "**사람 탓을 하지 않는 사후 분석** — 누가 잘못했나가 아니라 어떤 시스템·절차가 실수를 허용했나를 쓴다.[17]",
+     "**자동화 제안** — 같은 원인이 또 나면 사람 대신 감지·조치할 수 있는 지점을 적어 소프트웨어 팀에 넘긴다.[1][11]",
+     "**절차 고치기** — 사람 실수로 난 장애의 85% 가 절차를 안 지켰거나 절차 자체가 틀린 탓이라는 업계 조사가 있다 — 그래서 결론이 '절차서 수정'인 경우가 많다.[12]"
+    ]
+   },
+   "how_far": "사후 분석 문서를 쓰고, 원인·영향·조치·재발 방지 항목을 채울 수 있으면 됩니다.[17] 자동화 '구현'이 아니라 '권고(recommendations)'라고 적혀 있습니다.[1]",
+   "refs": [
+    1,
+    3,
+    6,
+    11,
+    12,
+    17
+   ],
+   "study": [
+    "sre-book",
+    "roblox-outage"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate with peers to establish and uphold best practices related to breakfix, install, decom and all other aspects of datacenter operations.",
+   "short": "고장 수리·설치·폐기 같은 현장 작업의 표준 방식을 동료들과 정하고 지키게 하는 일.",
+   "why": "같은 일을 사이트마다 다르게 하면 기록이 어긋나고 사고가 납니다 {추론}. Roblox 는 서버를 빼서 지우고 다시 설치하며 셀을 옮겼는데, 빈 서버가 여러 데이터 홀에 흩어져 생기는 문제까지 겪었습니다 — 설치·폐기가 질서 있게 돌아야 하는 이유입니다.[3]",
+   "actually": {
+    "intro": "세 낱말의 뜻:",
+    "items": [
+     "**breakfix(고장 수리)** — 고장 난 서버의 부품(디스크·메모리·전원 장치·랜카드)을 바꿔 다시 살린다.",
+     "**install(설치)** — 새 서버·스위치를 랙에 올리고, 선을 꽂고, 켜서 쓸 수 있는 상태로 만든다.",
+     "**decom(폐기, decommission)** — 서비스에서 빼고, 데이터를 지우고, 장비를 떼서 기록을 정리한다.",
+     "**상태 기록** — 장비마다 지금 어느 단계인지 기록한다. 오픈소스 DCIM(데이터센터 기록 시스템) NetBox 는 장비에 운영 상태 칸을 두고, 필요한 상태를 더 정의할 수 있게 한다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "상태 이동 규칙 (가상 규칙, 직접 돌린 출력)",
+     "body": "수리 중인 서버가 검사 없이 바로 '운영'으로 가거나, 폐기 중인 서버가 되살아나는 일을 규칙으로 막습니다. 상태 이름은 설명용이고 Roblox 의 실제 상태 목록은 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "ALLOWED = {\n    \"planned\": {\"staged\"},\n    \"staged\": {\"active\", \"failed\"},\n    \"active\": {\"repair\", \"decommissioning\"},\n    \"repair\": {\"staged\", \"decommissioning\"},\n    \"failed\": {\"staged\", \"decommissioning\"},\n    \"decommissioning\": {\"offline\"},\n}\ndef move(host, cur, new):\n    ok = new in ALLOWED.get(cur, set())\n    print(f\"{host}: {cur} -> {new}\", \"OK\" if ok else \"거절 (규칙에 없는 이동)\")\nmove(\"h07\", \"repair\", \"staged\")            # h07: repair -> staged OK\nmove(\"h07\", \"repair\", \"active\")            # h07: repair -> active 거절 (규칙에 없는 이동)\nmove(\"h11\", \"decommissioning\", \"active\")   # h11: decommissioning -> active 거절 (규칙에 없는 이동)"
+    }
+   ],
+   "how_far": "시니어라 '하는 사람'을 넘어 **방식을 정하는 사람**입니다.[1] 디스크 교체 하나에도 순서(서비스에서 빼기 → 교체 → 검사 → 복귀 → 기록)를 적고 동료가 그대로 따르게 만들 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    16
+   ],
+   "study": [
+    "netbox-docs",
+    "roblox-cells"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create, influence, and improve the development platform, infrastructure, standards (Runbooks, SOPs, MOPs), and methods to ensure the goal of scalability and high availability can be achieved.",
+   "short": "런북·SOP·MOP 같은 작업 절차서를 만들고 고쳐서, 사이트가 늘어도 안 멈추게 하는 일.",
+   "why": "데이터센터 업계 조사에서 큰 장애를 겪은 조직의 약 40% 가 사람 실수를 원인으로 꼽았고, 그중 85% 가 절차를 안 지켰거나 절차가 잘못된 경우였습니다.[12] 사이트가 24곳을 넘고 출장으로 다른 사람이 일하는 구조에서는 문서가 곧 품질입니다.[2] {추론}",
+   "actually": {
+    "intro": "세 문서는 쓰임이 다릅니다(업계 정의).[13]",
+    "items": [
+     "**SOP(표준 운영 절차)** — 평소에 일을 어떻게 하는지 정한 큰 틀. 여러 MOP 를 묶는다.[13]",
+     "**MOP(작업 절차서)** — 운영 중인 장비에 손대는 작업 하나의 단계별 순서(예: 살아 있는 랙의 전원 장치 교체). 되돌리는 방법까지 적는다.[13]",
+     "**EOP(비상 절차)** — 장애가 났을 때 꼭 필요한 것만 짧게 적은 대응 순서.[13]",
+     "**런북(Runbook)** — 경보가 울렸을 때 당번이 따라 하는 확인·조치 순서. 소프트웨어 운영(SRE)에서 쓰는 말이다.[18]"
+    ]
+   },
+   "how_far": "문서를 '처음부터 많이' 쓰는 것보다, 실제로 해 본 작업을 **남이 그대로 따라 해도 같은 결과가 나오게** 적는 것이 기준입니다 {추론}. MOP 한 장(목적·영향 범위·사전 점검·단계·되돌리기·확인)을 쓸 수 있으면 됩니다.[13]",
+   "refs": [
+    2,
+    12,
+    13,
+    18
+   ],
+   "study": [
+    "uptime-mops",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage partnerships across teams to automate maintenance actions which do not require physical intervention.",
+   "short": "손이 안 가도 되는 정비(재부팅·재설치·진단)는 다른 팀과 함께 자동화로 넘기는 일.",
+   "why": "엣지는 전 세계에 흩어져 있어서 사람이 갈 때마다 비용과 시간이 듭니다 {추론}. Roblox 는 코어와 엣지 전체를 리눅스·컨테이너 기반의 공통 제어 체계로 옮기고 있다고 썼고,[4] 같은 그룹 SRE 공고는 클러스터의 관리와 생애 주기를 자동화하는 일을 적었습니다.[9]",
+   "actually": {
+    "intro": "보통 이런 것들이 '물리적 개입이 필요 없는' 정비입니다.",
+    "items": [
+     "**원격 전원 껐다 켜기** — 서버의 관리용 칩(BMC)에 네트워크로 명령한다. Redfish 는 이런 관리를 웹 API 로 하게 하는 업계 표준이다.[15]",
+     "**진단 부팅** — 검사용 이미지로 부팅해 부품을 점검하고 결과를 기계가 읽는 형식으로 남긴다.[11]",
+     "**다시 설치(재프로비저닝)** — 진단을 통과한 서버를 지우고 다시 설치해 서비스로 돌려보낸다.[11]",
+     "**펌웨어 올리기** — 같은 그룹 하드웨어 공고는 BIOS·BMC 펌웨어 검증과 배포 자동화를 적었다.[7]"
+    ]
+   },
+   "how_far": "자동화를 만드는 건 소프트웨어 팀(partnerships across teams)이고, 이 자리는 **어떤 정비가 자동화돼도 안전한지 정하고 요구 사항을 주는 쪽**입니다.[1] Python·Bash 로 Redfish API 를 한두 번 불러 본 경험이 있으면 대화가 쉽습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    9,
+    11,
+    15
+   ],
+   "study": [
+    "redfish",
+    "cf-phoenix",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Encourage an environment of continuous improvement and learning among engineering staff.",
+   "short": "동료들이 계속 배우고 일하는 방식을 조금씩 고치도록 분위기를 만드는 일.",
+   "why": "시니어 자리라 혼자 잘하는 것보다 팀 전체의 수준을 올리는 몫이 있습니다.[1] 사후 분석을 처벌이 아닌 배움으로 쓰는 문화가 그 바탕입니다.[17]",
+   "actually": {
+    "items": [
+     "사후 분석을 팀 전체가 읽고 이야기하는 자리 만들기[17]",
+     "새로 온 사람이 절차서만 보고 첫 설치를 끝낼 수 있게 문서 다듬기 {추론}",
+     "반복되는 수작업을 세어 '자동화 후보'로 올리기 — Google SRE 는 이런 일을 토일(toil, 손으로 반복하는 일)이라 부르고 줄일 대상으로 본다.[19]"
+    ]
+   },
+   "how_far": "관리자 자리는 아닙니다(보고 대상은 테크 리드).[1] 경험을 문서·리뷰로 나누는 수준이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    19
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist in coordinating vendors and ensuring quality of outsourced projects",
+   "short": "장비 납품 업체·현장 외주 업체와 일정을 맞추고, 맡긴 작업이 제대로 됐는지 확인하는 일.",
+   "why": "서버·네트워크 장비 공급이 막혀 데이터센터 설치가 늦어진 적이 있다고 10-K 에 적혀 있습니다.[5] 해외 엣지에서는 설치·배선을 현지 업체나 데이터센터의 현장 대행(스마트 핸즈)에 맡기는 일이 많습니다.[1][14]",
+   "actually": {
+    "items": [
+     "**납품 일정** — 장비가 언제 어느 사이트에 도착하는지 맞추고, 늦으면 설치 계획을 바꾼다.[5]",
+     "**작업 지시** — 외주 업체에 랙 위치·배선표·라벨 규칙을 담은 작업 지시서를 준다 {추론}.",
+     "**검수** — 사진·체크리스트·원격 점검으로 선이 맞게 꽂혔는지, 장비가 켜지는지 확인한다 {추론}."
+    ]
+   },
+   "how_far": "'Assist(돕는다)'라 계약은 다른 사람이 맡고, 이 자리는 **현장 품질 확인**을 맡습니다.[1]",
+   "refs": [
+    1,
+    5,
+    14
+   ],
+   "study": [
+    "equinix-smart-hands"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in the on-call rotation for our critical infrastructure.",
+   "short": "돌아가며 맡는 당번(온콜)에 들어가 밤·주말에도 하드웨어 장애에 대응하는 일.",
+   "why": "Roblox 는 주말에 큰 게임 업데이트가 몰리고, 금요일에 클라우드로 임시 엣지를 더 띄울지 정할 만큼 주말이 바쁩니다.[2] 하드웨어 문제도 그 시간에 납니다 {추론}.",
+   "actually": {
+    "items": [
+     "경보를 받으면 런북대로 확인하고, 원격으로 안 되면 현장 대행이나 직접 출동을 정한다.[14][18]",
+     "당번 일이 너무 많으면 문제가 있는 것 — Google SRE 는 당번 시간에 처리하는 사건 수에 상한을 두라고 권한다.[18]",
+     "당번이 끝나면 다음 사람에게 넘길 기록을 남긴다 {추론}."
+    ]
+   },
+   "how_far": "얼마나 자주, 몇 명이 도는지는 공개되지 않았습니다. 경보를 받고 첫 30분 안에 무엇을 확인할지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    14,
+    18
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Travel: Domestic and international travel will be required 25-50% of the time to support the physical deployment and scaling of our core/edge data center infrastructure at both domestic and global locations.",
+   "short": "일하는 시간의 25~50% 는 국내외 데이터센터 현장 출장이다 — 1년에 약 13~26주.",
+   "why": "엣지는 미국 여러 주와 유럽·아시아·남미·호주에 있습니다.[5] 새 사이트(예: 브라질)는 몇 해 앞서 계획되고 장비는 결국 사람이 올립니다.[2]",
+   "actually": {
+    "items": [
+     "52주 × 25% = 13주, × 50% = 26주 — 많으면 반년이 출장이다 {추론}.",
+     "새 사이트 구축·대규모 장비 교체 때 현장에 가서 설치를 이끌거나 검수한다.[1]",
+     "평소 작은 고장은 현장 대행(스마트 핸즈)이 맡고, 사람이 꼭 가야 하는 일만 출장이 된다 {추론}."
+    ]
+   },
+   "how_far": "협상 대상이 아니라 조건입니다.[1] 해외 출장에 비자·여권 제약이 없는지 먼저 확인해야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "At minimum 4+ years of experience working in large-scale Data Center Infrastructure environments, including experience with remote edge deployments and coordinating with \"smart hands\" or third-party contractors.",
+   "short": "큰 데이터센터 인프라 경력 4년 이상 — 멀리 있는 사이트를 현장 대행·외주와 함께 깔아 본 경험 포함.",
+   "why": "엣지 사이트에는 늘 우리 사람이 있지 않아서, 현장 일을 남에게 맡기고 원격으로 이끄는 능력이 핵심입니다.[1][2]",
+   "actually": {
+    "items": [
+     "**스마트 핸즈(smart hands)** — 코로케이션 회사의 현장 기술자가 대신 해 주는 작업(전원 껐다 켜기, 부품 교체, 설치, 원격 콘솔 연결). Equinix 는 이것을 24시간 상품으로 판다.[14]",
+     "**원격 배포** — 장비를 먼저 보내고 현지 인력이 랙에 올리면, 원격으로 켜고 설정한다 {추론}.",
+     "**작업 요청 쓰기** — 현장 기술자가 처음 보는 장비라도 틀리지 않게 위치·순서·확인 방법을 적는다 {추론}."
+    ]
+   },
+   "how_far": "4년은 최소선입니다.[1] '큰 규모(large-scale)'라 사내 전산실 몇 랙보다는 코로케이션·클라우드 회사의 여러 사이트 경험이 맞습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14
+   ],
+   "study": [
+    "equinix-smart-hands"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Extensive experience installing, monitoring, and maintaining server and network equipment. This includes brand new server and network provisioning.",
+   "short": "서버·네트워크 장비를 설치·감시·정비해 본 경험이 많고, 새 장비를 처음부터 쓸 수 있게 만들어 봤다.",
+   "why": "Roblox 는 서버를 지우고 다시 설치해 셀을 만들 만큼 재설치가 일상입니다.[3] 같은 그룹 하드웨어 공고는 새 서버 플랫폼의 첫 가동부터 대량 배포까지를 적었습니다.[7]",
+   "actually": {
+    "intro": "**프로비저닝(provisioning)** 은 새 장비를 '쓸 수 있는 상태'로 만드는 과정입니다.",
+    "items": [
+     "랙에 올리고 전원·네트워크 선을 꽂고 라벨을 붙인다.",
+     "BMC(원격 관리 칩)에 주소를 주고 펌웨어 버전을 맞춘다.[7][15]",
+     "네트워크 부팅으로 운영체제를 깔고 기록 시스템에 등록한다.[16] {추론}",
+     "스위치에 설정을 넣고 위쪽 네트워크와 연결을 확인한다 {추론}.",
+     "**감시** — 온도·전력·부품 오류 같은 하드웨어 상태를 계속 지켜본다.[7]"
+    ]
+   },
+   "how_far": "손으로 해 본 경험이 기본이고, 수백 대를 한 번에 할 때 무엇을 자동으로 돌려야 하는지 말할 수 있으면 시니어입니다 {추론}.",
+   "refs": [
+    3,
+    7,
+    15,
+    16
+   ],
+   "study": [
+    "infra-ko",
+    "net-ko",
+    "redfish"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "In-depth knowledge of data center environments, servers, and network equipment.",
+   "short": "데이터센터 환경(전력·냉각·배선)과 서버·네트워크 장비를 깊이 안다.",
+   "why": "고장 원인은 서버 안(부품)일 수도, 밖(전원·온도·케이블·스위치)일 수도 있습니다.[1] 데이터센터 큰 장애의 원인은 전원이 가장 많고 냉각이 다음입니다.[12]",
+   "actually": {
+    "items": [
+     "**서버** — CPU·메모리·디스크(NVMe)·PCIe 카드·전원 장치가 어떻게 연결되고 어디서 자주 고장 나나.[7]",
+     "**네트워크** — 랙 위 스위치, 위쪽 스위치, 광 모듈과 케이블. 같은 그룹 네트워크 공고는 물리·광·라우팅 층을 넘나들며 진단하는 능력을 요구한다.[8]",
+     "**환경** — 랙 전력 한도, 이중 전원(A/B 피드), 뜨거운 공기와 찬 공기의 통로 {추론}."
+    ]
+   },
+   "how_far": "설계자 수준은 아니어도, 증상(서버가 꺼졌다)을 듣고 '전원 장치인가, 피드인가, 랙 전체인가'를 가를 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    12
+   ],
+   "study": [
+    "infra-ko",
+    "net-ko",
+    "dc-as-computer"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven experience executing on multiple tasks simultaneously.",
+   "short": "여러 일을 동시에 굴려 본 경험 — 설치·수리·출장·당번이 한꺼번에 온다.",
+   "why": "같은 주에 새 사이트 설치, 다른 사이트의 고장 수리, 당번이 겹칠 수 있는 자리입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "급한 고장(서비스 영향)과 미룰 수 있는 작업(새 장비 설치)을 나눠 순서를 정한다 {추론}.",
+     "현장 대행에 맡길 일과 직접 갈 일을 가른다.[14] {추론}"
+    ]
+   },
+   "how_far": "면접에서 실제로 동시에 굴린 일 몇 개와 어떻게 순서를 정했는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    14
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You have installed various equipment that commonly resides in the data center environment and are able to lift 75 pounds occasionally.",
+   "short": "데이터센터 장비를 직접 설치해 봤고, 가끔 약 34kg 을 들 수 있다.",
+   "why": "현장 일이 실제로 몸을 쓰는 자리라는 뜻입니다.[1] 75파운드는 약 34kg 입니다.",
+   "actually": {
+    "items": [
+     "서버·스위치·전원 장치·케이블 관리대 같은 장비를 랙에 올린다.[1]",
+     "참고로 미국 NIOSH(국립산업안전보건연구원)의 들기 공식은 조건이 가장 좋을 때 기준 무게를 51파운드(23kg)로 둔다 — 그보다 무거운 짐은 두 사람이나 장비로 드는 게 보통이다.[20] {추론}"
+    ]
+   },
+   "how_far": "'occasionally(가끔)'입니다.[1] 혼자 들라는 뜻이라기보다 그런 장비를 다루는 일이라는 안내로 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Someone who is ready for action, willing to travel and get on-site to build our Domestic and global edge data centers. You wield a wealth of server and network hardware troubleshooting knowledge to support Roblox’s systems.",
+   "short": "현장에 가서 국내외 엣지를 직접 짓는 걸 마다하지 않고, 하드웨어 고장 진단을 잘하는 사람.",
+   "why": "엣지 사이트가 여러 대륙에 있고, 출장이 일의 25~50% 입니다.[1][5]",
+   "actually": {
+    "items": [
+     "진단 순서: 증상 → 로그(BMC 이벤트 로그·커널 로그) → 부품 바꿔 끼워 보기 → 원인 확정 {추론}.",
+     "같은 그룹 하드웨어 공고는 커널 로그·하드웨어 레지스터까지 보며 원격으로 서버를 디버깅하는 능력을 적었다 — 이 자리는 그보다 현장 쪽이다.[7] {추론}"
+    ]
+   },
+   "how_far": "'고장 → 원인 → 조치'를 실제 사례로 두세 개 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excited about getting in front of complex problems, and can effectively organize your work to overcome emergent high-impact issues.",
+   "short": "복잡한 문제에 먼저 뛰어들고, 갑자기 터진 큰 장애 앞에서 일을 정리해 풀어 나가는 사람.",
+   "why": "Roblox 는 2021년 장애에서 작은 문제가 빠르게 퍼지면 손쓰기 전에 전체가 멈출 수 있다는 걸 겪었습니다.[3][6]",
+   "actually": {
+    "items": [
+     "장애 중에는 '지금 막기'와 '원인 찾기'를 나눈다 {추론}.",
+     "무엇을 했는지 시간 순으로 적어 두면 사후 분석이 쉬워진다.[17]"
+    ]
+   },
+   "how_far": "장애 대응 경험 하나를 '무엇이 터졌고, 무엇부터 했고, 무엇을 바꿨나' 순서로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Someone who enjoys building processes and procedures for the day to execute our workload and for developing new capabilities as a team.",
+   "short": "날마다 쓸 작업 절차를 만들고, 팀이 새로운 일을 할 수 있게 방식을 짜는 걸 좋아하는 사람.",
+   "why": "주요업무의 절차서(SOP·MOP·런북) 줄과 같은 요구입니다.[1] 절차가 사람 실수 장애의 대부분을 가른다는 업계 조사가 근거입니다.[12]",
+   "actually": {
+    "items": [
+     "한 번 해 본 작업을 MOP 로 옮겨 다음 사람이 그대로 하게 한다.[13]",
+     "새 장비 종류(예: GPU 서버)가 들어오면 설치 절차를 새로 만든다 {추론}."
+    ]
+   },
+   "how_far": "직접 쓴 절차서가 있으면 이름·회사 정보를 지우고 구조를 보여 줄 수 있게 준비해 두면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    13
+   ],
+   "study": [
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Someone who asks the right questions to solve issues within your expertise and you use data to test your theories.\nYou are able to formulate and identify problems, generate and evaluate a variety of solutions (some of which are novel), and implement the best one(s).",
+   "short": "감으로 고치지 않고 데이터로 가설을 확인하고, 여러 해법을 견줘 가장 나은 것을 고르는 사람.",
+   "why": "같은 문장이 Roblox 의 다른 인프라 공고(SRE)에도 있습니다 — 회사 공통의 문제 푸는 방식입니다.[9] 고장이 '여러 대에 걸친 원인'인지 가리려면 데이터가 필요합니다.[1]",
+   "actually": {
+    "items": [
+     "'랜카드가 문제다' → 같은 펌웨어를 쓴 서버의 고장률을 다른 펌웨어와 비교해 본다 {추론}.",
+     "해법을 여럿 놓고(부품 교체·펌웨어 되돌리기·공급사 문의) 비용과 시간을 견준다 {추론}."
+    ]
+   },
+   "how_far": "스프레드시트·SQL·간단한 스크립트로 고장 기록을 묶어 본 경험이면 충분합니다 {추론}. 위 '빠진 서버를 원인별로 묶기' 예시 정도입니다.",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "cf-phoenix"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Someone who is committed to demonstrating professionalism in all interactions with partners both inside and outside Roblox to ensure continued success in cross-functional initiatives.\nYou are able to foster trust and uphold the reputation of the team and company.",
+   "short": "사내 팀과 바깥 업체 모두에게 믿을 만하게 일해서 팀과 회사의 평판을 지키는 사람.",
+   "why": "이 자리는 코로케이션 회사·현장 대행·장비 공급사와 자주 부딪힙니다.[1][14] 바깥 사람이 보는 Roblox 가 곧 이 엔지니어입니다 {추론}.",
+   "actually": {
+    "items": [
+     "업체 작업이 잘못됐을 때 사실과 기록으로 이야기한다 {추론}.",
+     "사내 소프트웨어 팀에는 현장 제약(부품 납기·출입 절차)을 알기 쉽게 전한다 {추론}."
+    ]
+   },
+   "how_far": "면접에서는 업체·다른 팀과 갈등을 어떻게 풀었는지 사례로 묻는 경우가 많습니다 {추론}.",
+   "refs": [
+    1,
+    14
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 기본급 범위 연 $162,950~$195,900, 주식 보상은 따로.",
+   "why": "자격요건이 아니라 급여 안내 문단이 같은 칸에 붙은 것입니다.[1] 문구는 '샌머테이오 본사 기준'이지만 이 공고 근무지는 시카고입니다.[1] 일리노이주도 2025년부터 직원 15명 이상 회사의 공고에 급여 범위를 적게 했습니다.[21]",
+   "how_far": "실제 기본급은 경력·지역·시장에 따라 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    21
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "roblox-records",
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "by": "Roblox · 2025-06",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "엣지 24곳·코어 2곳, 사설망, 2년 앞 계획, '12시간 안에 랙을 못 채운다'는 말까지 — 이 공고가 맡는 엣지가 무엇인지 회사가 직접 설명한다."
+  },
+  {
+   "id": "roblox-cells",
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "by": "Roblox · 2023-12",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "예비 서버 없이 서버를 지우고 다시 설치해 셀을 만든 이야기. 설치·폐기·재설치가 왜 중요한지(고장 서버 복귀 요건) 회사 사례로 본다."
+  },
+  {
+   "id": "roblox-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022-01",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "73시간 장애의 사후 분석. 근본 원인 분석 요건 — 원인을 어디까지 파고 어떻게 쓰는지 본보기로 읽는다."
+  },
+  {
+   "id": "cf-phoenix",
+   "title": "Autonomous hardware diagnostics and recovery at scale",
+   "by": "Cloudflare · 2024-03",
+   "kind": "doc",
+   "url": "https://blog.cloudflare.com/autonomous-hardware-diagnostics-and-recovery-at-scale",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "수리 상태 서버를 찾아 진단·재설치·복귀시키는 자동화의 공개 사례. '서버가 서비스로 못 돌아오는 문제'와 '손 안 가는 정비 자동화' 요건에 그대로 맞는다."
+  },
+  {
+   "id": "uptime-mops",
+   "title": "Roundtable recap: MOPs, SOPs and EOPs",
+   "by": "Uptime Institute",
+   "kind": "doc",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "lang": "en",
+   "level": "입문",
+   "why": "SOP·MOP·EOP 가 어떻게 다르고 몇 개쯤 두는지 업계 기준. 절차서 요건의 낱말을 정확히 쓰게 해 준다."
+  },
+  {
+   "id": "equinix-smart-hands",
+   "title": "Equinix 문서 — Smart Hands",
+   "by": "Equinix",
+   "kind": "doc",
+   "url": "https://docs.equinix.com/smart-hands/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'스마트 핸즈'가 실제로 무엇을 해 주는 상품인지(전원 껐다 켜기·설치·원격 콘솔·작업 종류). 현장 대행과 일해 본 경험 요건을 미리 그려 본다."
+  },
+  {
+   "id": "redfish",
+   "title": "DMTF Redfish",
+   "by": "DMTF",
+   "kind": "doc",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "서버를 웹 API 로 켜고 끄고 상태를 읽는 업계 표준. 원격 정비 자동화와 새 서버 프로비저닝 요건의 기본기."
+  },
+  {
+   "id": "netbox-docs",
+   "title": "NetBox 문서 — Device 모델",
+   "by": "NetBox Labs",
+   "kind": "doc",
+   "url": "https://netboxlabs.com/docs/netbox/models/dcim/device/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "오픈소스 DCIM 이 장비·랙·상태를 어떻게 기록하는지. 설치·수리·폐기 표준을 '기록' 쪽에서 익힌다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering — 5장 Eliminating Toil · 11장 Being On-Call · 15장 Postmortem Culture",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사람 탓 없는 사후 분석, 당번 운영, 반복 수작업 줄이기 — 근본 원인 분석·온콜·자동화 권고 요건을 한 책에서 본다(공개 무료)."
+  },
+  {
+   "id": "dc-as-computer",
+   "title": "The Datacenter as a Computer: Designing Warehouse-Scale Machines (3판)",
+   "by": "Luiz André Barroso · Urs Hölzle · Parthasarathy Ranganathan · Springer · 2019",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "데이터센터의 전력·냉각·고장·비용을 한 권으로. '전력·환경 생애 주기'와 데이터센터 환경 지식 요건의 깊은 배경."
+  },
+  {
+   "id": "infra-ko",
+   "title": "그림으로 공부하는 IT 인프라 구조 (개정판)",
+   "by": "제이펍 · 2021",
+   "kind": "book",
+   "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchWord=%EA%B7%B8%EB%A6%BC%EC%9C%BC%EB%A1%9C+%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94+IT+%EC%9D%B8%ED%94%84%EB%9D%BC+%EA%B5%AC%EC%A1%B0",
+   "lang": "ko",
+   "level": "입문",
+   "why": "서버 구조·이중화·네트워크를 그림으로 설명하는 한국어 입문서. 서버·네트워크 장비 지식 요건을 처음 채울 때."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "level": "입문",
+   "why": "스위치·라우터·이중화 같은 네트워크 장비를 실무 눈높이로 설명한다(저자 고재성 — 커뮤니티 '네트워크 전문가 따라잡기' 운영). 네트워크 설치·진단 요건의 한국어 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Roblox 엣지 지도 그리기",
+   "time": "1주",
+   "goal": "코어·엣지·클라우드 임시 엣지가 각각 무엇을 맡고, 엣지가 왜 사용자 가까이 있어야 하는지 설명할 수 있다.",
+   "task": "Roblox 글 세 편을 읽고 10-K 에 나온 데이터센터 나라들을 세계 지도에 찍은 뒤, 사용자 → 엣지 → 사설망 → 코어 흐름을 한 장으로 그린다.",
+   "resources": [
+    "roblox-records",
+    "roblox-cells",
+    "roblox-outage"
+   ]
+  },
+  {
+   "title": "서버·네트워크 하드웨어 기초",
+   "time": "2~3주",
+   "goal": "서버 부품과 랙·스위치 배선을 보고 어디가 고장 날 수 있는지 말할 수 있다.",
+   "task": "가상 엣지 사이트 하나(랙 4개, 서버 80대, 랙 위 스위치 4대)의 장비 목록·배선표·랙 전력 표를 만든다.",
+   "resources": [
+    "infra-ko",
+    "net-ko",
+    "dc-as-computer"
+   ]
+  },
+  {
+   "title": "기록과 상태 — 설치부터 폐기까지",
+   "time": "2주",
+   "goal": "장비의 설치·운영·수리·폐기 상태를 기록하고, 규칙에 없는 이동을 막을 수 있다.",
+   "task": "NetBox 를 로컬에 띄워 2단계 사이트를 넣고, 상태 이동 규칙 검사와 '새 서버를 이 랙에 꽂아도 되나(전력)' 검사 스크립트를 만든다.",
+   "resources": [
+    "netbox-docs"
+   ]
+  },
+  {
+   "title": "손 안 대고 고치기 — 원격 정비와 자동 복구",
+   "time": "2주",
+   "goal": "원격으로 할 수 있는 정비와 사람이 가야 하는 정비를 가르고, 빠진 서버를 원인별로 묶어 체계적인 문제를 찾을 수 있다.",
+   "task": "가상 수리 기록 100건(사이트·원인·펌웨어·날짜)을 만들어 원인별로 묶고, Redfish 형식의 가상 JSON 응답을 읽어 전원 상태를 판정하는 스크립트를 쓴다. Cloudflare 글처럼 '진단 → 재설치 → 복귀' 순서를 상태 흐름으로 그린다.",
+   "resources": [
+    "redfish",
+    "cf-phoenix"
+   ]
+  },
+  {
+   "title": "절차서·현장 대행·사후 분석",
+   "time": "1주",
+   "goal": "MOP 한 장과 현장 대행 작업 요청, 사람 탓 없는 사후 분석을 쓸 수 있다.",
+   "task": "'운영 중인 랙의 전원 장치 교체' MOP(사전 점검·단계·되돌리기·확인)와 같은 작업의 스마트 핸즈 요청서, 가상 장애 하나의 사후 분석을 쓴다.",
+   "resources": [
+    "uptime-mops",
+    "equinix-smart-hands",
+    "sre-book"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $162,950 ~ $195,900** 가 적혀 있고(문구는 샌머테이오 기준, 근무지는 시카고), 정규직은 따로 **주식 보상**을 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $162,950",
+    "basis": "공고 · 2026년",
+    "note": "범위 문구는 '샌머테이오 본사 근무' 기준으로 적혀 있고 이 공고 근무지는 시카고다. 경력·지역·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $195,900",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 정규직은 주식 보상 대상이다 [1]"
+   },
+   {
+    "label": "같은 그룹 시니어 하드웨어 엔지니어(인프라) 기본급",
+    "value": "연 $243,290 ~ $295,250",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Senior Hardware Engineer - Infrastructure(샌머테이오) — 서버 플랫폼 검증·펌웨어 쪽 [7]"
+   },
+   {
+    "label": "같은 그룹 시니어 네트워크 엔지니어(백본·엣지) 기본급",
+    "value": "연 $223,340 ~ $271,040",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "애시번 데이터센터 근무 기준으로 적힌 범위 [8]"
+   }
+  ],
+  "how": "일리노이주는 2025년부터 직원 15명 이상 회사가 그 주에서 하는 일의 공고에 급여 범위와 복리후생을 적게 했다 [21]. Roblox 는 직무·레벨·지역·성과 구간이 같으면 같은 연봉을 주는 공식형 보상을 쓰고, 주식은 분기마다 새로 준다고 밝혔다 [10]. 같은 그룹의 시니어 공고들보다 범위가 낮은데, 이 자리가 현장 운영 직무라서로 보인다 {추론}. 10-K 에는 직원 평균 급여가 나오지 않아 회사 평균 줄은 싣지 않았다 [5]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식 보상",
+    "detail": "정규직 모두 대상. 연간 목표를 분기마다 나눠 새 주식으로 준다"
+   },
+   {
+    "name": "공식형 보상",
+    "detail": "직무·레벨·지역·성과 구간이 같으면 같은 연봉"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·치과·안과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401k 제도"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 휴가 제도, 유연 근무 정책(Roflex)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "직원과 부양가족 1인당 연 25회 상담·치료 지원"
+   },
+   {
+    "name": "출근",
+    "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택(따로 적은 경우 제외)"
+   }
+  ],
+  "note": "주식 대상과 출근 요일은 이 공고 [1], 건강보험·401k·휴가·Roflex 는 같은 회사 애시번 데이터센터 근무 공고의 복리후생 목록(2026-12) [8], 분기 주식·공식형 보상·상담 지원은 보상·복지 책임자의 2025년 4월 공식 글 [10]이다. 같은 목록의 무료 점심·사내 운동 시설·CalTrain 패스는 본사(샌머테이오) 한정이라 뺐다 [8]."
+ },
+ "location": {
+  "name": "Roblox 본사 (샌머테이오) — 이 공고 근무지는 시카고 데이터센터",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "note": "공고 근무지는 'Chicago, Illinois, United States' 이고 [1], 10-K 는 시카고에 데이터센터 시설이 있다고만 적었다 — 시설 주소는 공개되지 않아 본사 주소(10-K 표지)를 싣는다 [5]. 출장이 일의 25~50% 다 [1]."
+ },
+ "fit": {
+  "good": [
+   "화면보다 실제 장비 앞이 편하고, 고장을 손으로 찾아 고치는 데서 보람을 느끼는 사람[1]",
+   "해외 출장이 반갑거나 적어도 부담스럽지 않은 사람[1]",
+   "한 번 한 일을 절차서로 남겨 남이 그대로 하게 만드는 걸 좋아하는 사람[1][13]",
+   "반복되는 수작업을 보면 '이건 자동화로 넘기자'고 말하는 사람[1][19]"
+  ],
+  "hard": [
+   "일하는 시간의 25~50% 가 국내외 출장이다[1]",
+   "가끔 약 34kg 장비를 다뤄야 한다[1]",
+   "밤·주말 당번이 있다[1][2]",
+   "코드를 주로 짜는 소프트웨어 개발 자리를 원하면 맞지 않는다 — 자동화는 다른 팀과 같이 만든다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "수리 상태로 빠진 서버가 한 달째 30대 쌓여 있습니다. 무엇부터 보겠어요?",
+   "a": "'서비스로 못 돌아오는 체계적인 문제' 업무 그대로.[1][11]"
+  },
+  {
+   "q": "해외 엣지에서 서버 한 대가 꺼졌는데 우리 사람은 없습니다. 원격으로 무엇을 확인하고, 현장 대행에게 무엇을 요청하겠어요?",
+   "a": "원격 배포·스마트 핸즈 요건.[1][14][15]"
+  },
+  {
+   "q": "운영 중인 랙의 전원 장치를 바꾸는 MOP 를 쓴다면 어떤 칸을 넣겠어요?",
+   "a": "절차서 업무와 업계 정의.[1][13]"
+  },
+  {
+   "q": "같은 랜카드 고장이 세 사이트에서 났습니다. 부품 문제인지 펌웨어 문제인지 어떻게 가르겠어요?",
+   "a": "'데이터로 가설을 확인한다'는 요건.[1][9]"
+  },
+  {
+   "q": "어떤 정비는 자동화해도 되고, 어떤 정비는 사람이 해야 하나요? 기준은?",
+   "a": "손 안 가는 정비 자동화 업무와 Cloudflare 의 오류 예산 사례.[1][11]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox 채용 · Senior Data Center Engineer (Chicago)",
+   "url": "https://careers.roblox.com/jobs/8287825",
+   "kind": "posting",
+   "date": "2026-10 게시, 2026-12 갱신",
+   "note": "엣지 데이터센터 팀 · 설치·고장 수리·폐기·절차서·출장 25~50%·급여 범위. Greenhouse 공개 API 로 원문 확인"
+  },
+  {
+   "n": 2,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "date": "2025-06",
+   "note": "엣지 24·코어 2, 사설망, 2년 앞 계획(브라질), 주말 클라우드 임시 엣지"
+  },
+  {
+   "n": 3,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "date": "2023-12",
+   "note": "작은 고장은 하루에도 여러 번, 서버 지우고 재설치해 셀 만들기, 데이터 홀에 흩어진 서버"
+  },
+  {
+   "n": 4,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07",
+   "note": "서버 13만 5천 대 이상, 데이터센터도 Infra 그룹 몫, 코어·엣지 공통 제어 체계"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Corporation Form 10-K (2025 회계연도)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "company",
+   "date": "2026-02",
+   "note": "데이터센터 임대 지역, 애시번·시카고 데이터센터 시설, 부품 공급 지연 위험, 본사 주소"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애 사후 분석"
+  },
+  {
+   "n": 7,
+   "title": "Roblox 채용 · Senior Hardware Engineer - Infrastructure",
+   "url": "https://careers.roblox.com/jobs/7947153",
+   "kind": "posting",
+   "date": "2026-05 게시",
+   "note": "같은 인프라 하드웨어 팀 · 첫 가동·BIOS/BMC 펌웨어·원격 디버깅·급여 범위"
+  },
+  {
+   "n": 8,
+   "title": "Roblox 채용 · Senior Network Engineer, Backbone/Edge Network (Ashburn)",
+   "url": "https://careers.roblox.com/jobs/8448466",
+   "kind": "posting",
+   "date": "2026-12 게시",
+   "note": "애시번 데이터센터 근무 · 물리·광·라우팅 진단 · 복리후생 목록 · 급여 범위"
+  },
+  {
+   "n": 9,
+   "title": "Roblox 채용 · Senior Site Reliability Engineer, Compute",
+   "url": "https://careers.roblox.com/jobs/8042554",
+   "kind": "posting",
+   "date": "2026-07 게시",
+   "note": "사설 클라우드·클러스터 생애 주기 자동화, '데이터로 가설 확인' 같은 문장"
+  },
+  {
+   "n": 10,
+   "title": "Health, Wealth, Happiness (Roblox Total Rewards)",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "공식형 보상, 분기 주식, 복지"
+  },
+  {
+   "n": 11,
+   "title": "Autonomous hardware diagnostics and recovery at scale (Cloudflare)",
+   "url": "https://blog.cloudflare.com/autonomous-hardware-diagnostics-and-recovery-at-scale",
+   "kind": "reference",
+   "date": "2024-03",
+   "note": "고장 서버 진단·재설치·복귀 자동화(Phoenix) — Roblox 자료 아님"
+  },
+  {
+   "n": 12,
+   "title": "Uptime Announces Annual Outage Analysis Report 2025",
+   "url": "https://www.businesswire.com/news/home/20250506733553/en/Uptime-Announces-Annual-Outage-Analysis-Report-2025",
+   "kind": "reference",
+   "date": "2025-05",
+   "note": "큰 장애 원인 전원 54%, 사람 실수 장애의 85% 가 절차 문제 — 업계 설문"
+  },
+  {
+   "n": 13,
+   "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "kind": "reference",
+   "note": "세 절차서의 쓰임과 관계"
+  },
+  {
+   "n": 14,
+   "title": "Equinix 문서 · Smart Hands",
+   "url": "https://docs.equinix.com/smart-hands/",
+   "kind": "reference",
+   "note": "코로케이션 현장 대행 상품 — Roblox 가 Equinix 를 쓴다는 뜻 아님"
+  },
+  {
+   "n": 15,
+   "title": "DMTF · Redfish",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "kind": "reference",
+   "note": "서버 원격 관리 웹 API 표준"
+  },
+  {
+   "n": 16,
+   "title": "NetBox 문서 · Device 모델",
+   "url": "https://netboxlabs.com/docs/netbox/models/dcim/device/",
+   "kind": "reference",
+   "note": "장비 운영 상태 칸 — Roblox 가 쓰는 도구라는 뜻 아님"
+  },
+  {
+   "n": 17,
+   "title": "Site Reliability Engineering 15장 · Postmortem Culture (Google)",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "사람 탓 없는 사후 분석"
+  },
+  {
+   "n": 18,
+   "title": "Site Reliability Engineering 11장 · Being On-Call (Google)",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "당번 운영 원칙"
+  },
+  {
+   "n": 19,
+   "title": "Site Reliability Engineering 5장 · Eliminating Toil (Google)",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference",
+   "note": "반복 수작업 줄이기"
+  },
+  {
+   "n": 20,
+   "title": "NIOSH · Applications Manual for the Revised NIOSH Lifting Equation (94-110)",
+   "url": "https://www.cdc.gov/niosh/docs/94-110/",
+   "kind": "reference",
+   "note": "들기 공식의 기준 무게 51파운드(23kg)"
+  },
+  {
+   "n": 21,
+   "title": "Illinois Department of Labor · Equal Pay Act Salary Transparency FAQ",
+   "url": "https://labor.illinois.gov/faqs/equal-pay-act-salary-transparency-faq.html",
+   "kind": "reference",
+   "note": "2025-01-01 부터 공고에 급여 범위·복리후생 표기"
+  },
+  {
+   "n": 22,
+   "title": "The Datacenter as a Computer (3판)",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2",
+   "kind": "reference",
+   "date": "2019",
+   "note": "Google · 전력·냉각·고장·비용"
+  }
+ ],
+ "caveat": "Roblox 데이터센터 운영 팀이 직접 한 발표 영상·글은 찾지 못해 받은 영상이 없다. 회사 근거는 이 공고, 같은 그룹 공고 셋, Roblox 뉴스룸 인프라 글 셋·장애 보고서·10-K·보상 글이다. 사이트 수·상태 이름·절차서 형식·자동화 도구·현장 대행 업체는 공개되지 않아 Cloudflare·Uptime Institute·Equinix·NetBox·DMTF·Google 의 공개 문서로 '보통 이런 것'을 보였다. 엣지 수는 2025-06 글 기준 24곳이다. 예시 숫자는 모두 가상이다. 2026-12-10 기준."
+}

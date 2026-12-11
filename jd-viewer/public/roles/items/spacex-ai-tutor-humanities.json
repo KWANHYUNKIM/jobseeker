@@ -1,0 +1,997 @@
+{
+ "id": "spacex-ai-tutor-humanities",
+ "company": "SpaceX",
+ "role": "AI 튜터 — 인문학 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946343002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "언어학·역사·고전·문학·철학·윤리·예술 전공자가 Grok 의 인문학 답을 **사실·논리·출처 사용으로 따져 채점하고, 모범 답과 평가 기준(루브릭)을 쓰는** 6개월 임시직입니다. 공고는 '창작이 아니라 학자의 판단'이라고 못 박았습니다.[1]",
+  "env": "원격(미국·영국·캐나다·호주), 회사 자체 주석 도구 위에서 일하고 시급 **$35~$75** 입니다.[1] xAI 는 2025년 9월 범용 튜터를 줄이고 전문 분야 튜터를 10배로 늘리겠다고 밝혔습니다.[4]",
+  "oneline": "**개발 직무가 아니다** — 인문학 학위가 필수다. 개발자에게는 '모델의 답이 그럴듯하지만 틀렸다'를 사람이 어떻게 잡아 학습·평가 데이터로 만드는지, 평가(eval)·주석 도구 엔지니어가 누구와 일하는지 보여 주는 공고다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Evaluate model outputs in your field for factual accuracy, logical coherence, fallacious reasoning, and hidden assumptions",
+   "short": "모델 답을 사실이 맞나·논리가 이어지나·오류 추론이나 숨은 전제가 있나로 하나씩 따져 채점한다.",
+   "why": "공고는 이 자리의 목표를 Grok 이 '정확히 추론하고, 증거를 신중히 저울질하고, 불확실성을 정직하게 말하게' 만드는 것이라고 적었습니다.[1] 언어 모델의 사후학습은 사람이 매긴 **답 비교·순위** 와 사람이 쓴 **모범 답** 으로 이뤄지는 것이 공개된 표준 방식입니다.[5]",
+   "actually": {
+    "intro": "xAI 의 채점 형식은 공개되지 않았습니다. 논리학의 공개 정의로 보면 네 축은 이렇게 갈립니다.",
+    "items": [
+     "**사실 정확성** — 연도·인물·인용이 기록과 맞는가. 그럴듯한 거짓을 잡는 공개 시험(TruthfulQA)도 있다.[14]",
+     "**논리적 일관성** — 앞 문장과 뒤 문장이 서로 부딪히지 않는가 {추론}.",
+     "**오류 추론(fallacy)** — 형식이 틀린 추론(후건 긍정 등)과, 형식은 멀쩡해 보이지만 기만적으로 나쁜 논증(허수아비·권위 호소 등)을 구분한다.[9]",
+     "**숨은 전제** — 결론을 내려면 필요하지만 말하지 않은 가정. 이걸 드러내야 '타당하지만 건전하지 않은' 논증이 보인다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "타당성 검사 — 참·거짓을 전부 넣어 반례를 찾는다",
+     "body": "전제가 모두 참인데 결론이 거짓이 되는 경우가 하나라도 있으면 타당하지 않습니다.[8] '비가 오면 땅이 젖는다, 땅이 젖었다, 그러므로 비가 왔다'(후건 긍정)는 p=거짓·q=참 에서 깨집니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from itertools import product\ndef valid(premises, conclusion):\n    for p, q in product([True, False], repeat=2):\n        if all(f(p, q) for f in premises) and not conclusion(p, q):\n            return False, (p, q)   # 반례\n    return True, None\nimp = lambda p, q: (not p) or q   # p 이면 q\nprint(\"전건 긍정(p→q, p ⊢ q):\", valid([imp, lambda p, q: p], lambda p, q: q))\nprint(\"후건 긍정(p→q, q ⊢ p):\", valid([imp, lambda p, q: q], lambda p, q: p))\n# 전건 긍정(p→q, p ⊢ q): (True, None)\n# 후건 긍정(p→q, q ⊢ p): (False, (False, True))"
+    }
+   ],
+   "how_far": "자기 전공에서 '사실 틀림 / 논리 틀림 / 전제가 숨음'을 **따로 이름 붙여** 표시할 수 있으면 됩니다. 판정 칸과 점수 배분은 회사 지침이 정합니다. {추론} 논증을 짧게 짜고 평가하는 규칙은 입문 규칙서 한 권으로 잡힙니다.[22]",
+   "refs": [
+    1,
+    5,
+    8,
+    9,
+    14,
+    22
+   ],
+   "study": [
+    "iep-validity",
+    "sep-fallacies",
+    "weston-rulebook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Flag confident-sounding errors, anachronism, misused sources, ideological slant, and claims that outrun the evidence",
+   "short": "자신 있게 말한 오류·시대착오·출처 오용·이념 편향·증거보다 앞서간 주장에 표시를 단다.",
+   "why": "언어 모델은 사람들이 흔히 믿는 오해를 그대로 따라 말하는 경향이 있고, 모델이 클수록 그럴듯한 거짓이 늘기도 했습니다.[14] 모델이 '얼마나 확신하는지'와 '실제로 맞는지'가 어긋나는 것(보정 실패)도 공개 연구 주제입니다.[15] Grok 은 2025년 7월 시스템 지시문 변경 뒤 편향된 답으로 보도됐습니다.[12][13]",
+   "actually": {
+    "items": [
+     "**자신 있는 오류** — 출처 없이 단정한 틀린 연도·인용 {추론}.",
+     "**시대착오(anachronism)** — 그 시대에 없던 개념·말로 과거를 설명한다. 예: 1215년 마그나 카르타를 '민주주의 헌장'으로 부르기 {추론}.",
+     "**출처 오용** — 2차 연구서의 해석을 원 사료가 말한 것처럼 옮기거나, 인용을 맥락에서 떼어 낸다.[10]",
+     "**이념 편향** — 한쪽 해석만 사실처럼 말하고 반대 견해를 지운다 {추론}.",
+     "**증거보다 앞선 주장** — '일부 사료가 시사한다'를 '확실하다'로 키운다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "'확실하다'고 한 답이 실제로 얼마나 맞았나 — 브라이어 점수",
+     "body": "확신 표현을 확률로 바꿔 실제 정답(1/0)과의 차이를 제곱해 평균합니다(낮을수록 좋다).[25] '확실'이라 한 4개 중 2개만 맞아, 말투가 증거를 앞섰습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "level = {\"확실\": 0.95, \"아마\": 0.7, \"불확실\": 0.5}\nanswers = [(\"확실\", 1), (\"확실\", 0), (\"확실\", 0), (\"아마\", 1), (\"불확실\", 1), (\"확실\", 1)]\nbrier = sum((level[c] - y) ** 2 for c, y in answers) / len(answers)\nsure = [y for c, y in answers if c == \"확실\"]\nprint(f\"'확실' 이라고 한 답 {len(sure)}개 중 맞은 것 {sum(sure)}개 ({sum(sure)/len(sure):.0%})\")\nprint(f\"브라이어 점수 {brier:.3f}\")\n# '확실' 이라고 한 답 4개 중 맞은 것 2개 (50%)\n# 브라이어 점수 0.358"
+    }
+   ],
+   "how_far": "'편향'은 판정이 갈리기 쉬운 칸이라 **어느 문장이, 어떤 근거와 어긋나서** 편향인지 적는 것이 최소선입니다 — 자기 견해와 다르다는 이유만으로는 표시하지 않습니다. {추론}",
+   "refs": [
+    10,
+    12,
+    13,
+    14,
+    15,
+    25
+   ],
+   "study": [
+    "truthfulqa",
+    "kadavath",
+    "loc-primary"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create exemplary responses and datasets that show intellectual honesty, careful source evaluation, and a clear distinction between primary evidence, secondary interpretation, and speculation",
+   "short": "1차 사료·2차 해석·추측을 섞지 않고 구분해 쓴 모범 답과 데이터셋을 만든다.",
+   "why": "모델은 사람이 쓴 시연(모범 답)을 따라 배웁니다.[5] 미국 의회도서관은 1차 자료를 '그 시대에 만들어진 원래 문서·물건', 2차 자료를 '시간·장소를 두고 그것을 다시 말하고 해석한 글'로 나눕니다.[10] 모범 답이 이 구분을 지키면 모델도 그 구분을 배웁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**문장마다 근거 종류 달기** — 사료가 말한 것 / 학자의 해석 / 내 추측을 표시한다.[10]",
+     "**말투 맞추기** — 1차 근거는 단정, 해석은 '~로 본다', 추측은 '~였을 수 있다' {추론}.",
+     "**데이터셋 만들기** — 같은 질문에 좋은 답·나쁜 답을 짝지어 비교 데이터로 만든다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "근거 종류와 말투가 어긋난 문장 골라내기",
+     "body": "문장마다 근거(1차·2차·없음)와 말투(단정·추정)를 달아 두면, 근거 없는 단정과 해석을 사실처럼 쓴 문장이 기계적으로 걸러집니다(직접 돌린 출력). 실제 표시는 튜터가 손으로 합니다 {추론}.",
+     "lang": "python",
+     "code": "claims = [\n    {\"text\": \"1215년 마그나 카르타에 국왕 인장이 찍혔다\", \"basis\": \"primary\", \"tone\": \"단정\"},\n    {\"text\": \"존 왕은 민주주의를 세우려 했다\", \"basis\": \"none\", \"tone\": \"단정\"},\n    {\"text\": \"마그나 카르타는 귀족의 이익을 지키려는 문서였다\", \"basis\": \"secondary\", \"tone\": \"단정\"},\n    {\"text\": \"인장을 찍은 곳은 러니미드였을 것이다\", \"basis\": \"secondary\", \"tone\": \"추정\"},\n]\nfor c in claims:\n    if c[\"basis\"] == \"none\" and c[\"tone\"] == \"단정\":\n        print(\"근거 없는 단정:\", c[\"text\"])\n    elif c[\"basis\"] == \"secondary\" and c[\"tone\"] == \"단정\":\n        print(\"해석을 사실처럼:\", c[\"text\"])\n# 근거 없는 단정: 존 왕은 민주주의를 세우려 했다\n# 해석을 사실처럼: 마그나 카르타는 귀족의 이익을 지키려는 문서였다"
+    }
+   ],
+   "how_far": "모범 답 한 편에서 **어느 문장이 사료이고 어느 문장이 해석인지 독자가 바로 알 수 있으면** 됩니다. 각주 형식은 회사 지침을 따릅니다. {추론}",
+   "refs": [
+    5,
+    10
+   ],
+   "study": [
+    "loc-primary",
+    "craft-research",
+    "chicago"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Steel-man opposing views before criticizing them, and mark what is settled, contested, or unknown",
+   "short": "반대 견해를 가장 강한 형태로 세운 뒤 비판하고, 정설·논쟁 중·미지수를 표시한다.",
+   "why": "'스틸맨'은 허수아비 논증(상대 주장을 약하게 바꿔 놓고 공격하기)의 반대입니다. 대니얼 데닛은 비판 전에 상대 견해를 상대가 '그렇게 말하고 싶었다'고 할 만큼 다시 말하라는 라포포트의 규칙을 소개했습니다.[16] 허수아비는 대표적인 비형식 오류입니다.[9]",
+   "actually": {
+    "items": [
+     "**상대 견해 다시 쓰기** — 그 학파가 실제로 쓰는 가장 좋은 근거로 정리한다.[16]",
+     "**동의하는 점 먼저** — 어디까지 맞는지 밝힌 뒤 갈리는 지점만 비판한다.[16]",
+     "**세 칸 표시** — 학계 합의(settled) / 논쟁 중(contested) / 자료가 없어 모름(unknown) {추론}."
+    ]
+   },
+   "how_far": "모범 답에서 반대 견해를 그 쪽 학자가 읽어도 고칠 데 없게 쓰는 것이 최소선입니다. 무엇이 '정설'인지는 전공의 개론서·사전 수준의 합의로 판단합니다. {추론}",
+   "refs": [
+    9,
+    16
+   ],
+   "study": [
+    "dennett",
+    "sep-fallacies"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ground annotations and reference answers in primary sources whenever they exist, then weigh secondary scholarship against that record",
+   "short": "1차 사료가 있으면 그것부터 근거로 삼고, 2차 연구는 그 기록과 견줘 저울질한다.",
+   "why": "1차·2차의 구분은 묻는 질문에 따라 달라집니다 — 같은 글이 어떤 질문에선 1차, 다른 질문에선 2차가 됩니다.[10] 그래서 '이 질문에서 원 기록이 무엇인가'를 먼저 정해야 해석을 견줄 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**원 기록 찾기** — 원문·필사본·초판·당대 신문·녹음. 의회도서관 같은 공개 디지털 컬렉션이 출발점이다.[10]",
+     "**해석 견주기** — 연구서의 주장이 원 기록의 어느 부분에 기대는지, 빠뜨린 기록은 없는지 확인한다.[10]",
+     "**번역 확인** — 번역본만 보고 판단하지 않고 원어 표현을 함께 본다 {추론}."
+    ]
+   },
+   "how_far": "모든 질문에 원 사료를 찾을 수는 없습니다 — 공고도 '있는 경우에'라고 적었습니다.[1] 없으면 그 사실을 답에 밝히는 것까지가 일입니다. {추론}",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "loc-primary",
+    "craft-research"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with technical staff to design evaluation guidelines, rubrics, and examples that test and strengthen Grok's behavior and personality in the humanities",
+   "short": "엔지니어와 함께 인문학 질문용 평가 지침·채점 기준·예시를 설계해 Grok 의 답 습관을 시험한다.",
+   "why": "이 줄이 이 공고에서 **개발자와 맞닿는 자리**입니다. 같은 회사 의학 튜터 공고도 엔지니어와 함께 새 데이터 과제를 설계하고 주석 도구를 개선한다고 적었습니다.[2] Grok 의 '행동과 성격'은 학습 데이터뿐 아니라 회사가 GitHub 에 공개하는 시스템 지시문으로도 정해집니다.[11]",
+   "actually": {
+    "items": [
+     "**평가 지침** — 어떤 답을 좋다고 볼지 문장으로 정한다(예: 논쟁 중인 해석은 양쪽을 밝힌다) {추론}.",
+     "**루브릭** — 기준마다 점수를 붙여 채점을 기계화한다. 다른 분야에선 전문가가 대화마다 기준을 쓰는 방식이 공개돼 있다.[2]",
+     "**시험 문제** — 쉬운 문제는 모델이 이미 맞힌다. Humanity's Last Exam 은 인문학을 포함한 수십 과목 전문가에게서 검색으로 바로 못 푸는 약 3천 문항을 모았고, 최신 모델의 정확도·보정이 낮았다.[7]",
+     "**나란히 비교 화면** — 답 두 개를 놓고 고르는 주석 화면은 공개 도구로도 설정 몇 줄이면 만든다.[6]"
+    ]
+   },
+   "how_far": "튜터는 코드를 쓰지 않습니다. 지침을 **엔지니어가 자동 채점으로 옮길 수 있을 만큼 구체적으로**(무엇이 감점인지 예와 함께) 쓰면 됩니다. 개발자 쪽에서 보면 이런 평가 도구·채점기를 만드는 자리가 짝이 됩니다. {추론}",
+   "refs": [
+    2,
+    6,
+    7,
+    11
+   ],
+   "study": [
+    "hle",
+    "label-studio",
+    "cs336-post"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Help define what good model behavior looks like in contested humanistic questions: precise, sourced, proportionately confident, and resistant to fashionable or motivated readings",
+   "short": "논쟁적인 인문학 질문에서 '좋은 답'의 기준 — 정확·출처·증거만큼의 확신·유행 해석에 안 휩쓸림 — 을 정한다.",
+   "why": "Grok 의 공개 시스템 지시문은 2025년 7월 '근거가 충분하면 정치적으로 올바르지 않은 주장도 피하지 말라'는 문구를 넣었다가 논란 뒤 뺐다고 보도됐습니다.[12][13] 논쟁 주제에서 답의 기준이 실제로 흔들려 온 영역입니다.",
+   "actually": {
+    "items": [
+     "**정확(precise)** — 넓은 일반화 대신 시대·지역·문헌을 좁혀 말한다 {추론}.",
+     "**출처(sourced)** — 주장마다 근거를 단다.[10]",
+     "**비례한 확신** — 증거가 강한 만큼만 단정한다. 확신과 정답률이 맞는지가 '보정'이다.[15]",
+     "**동기화된 해석에 저항** — 결론을 먼저 정하고 근거를 끌어오는 읽기를 가려낸다 {추론}."
+    ]
+   },
+   "how_far": "튜터 개인의 정치·가치 판단을 기준에 넣는 것이 아니라, **증거와 말투가 맞는지** 를 기준으로 삼는 것이 이 줄의 요지입니다. {추론}",
+   "refs": [
+    10,
+    12,
+    13,
+    15
+   ],
+   "study": [
+    "kadavath",
+    "truthfulqa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate",
+   "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] '짧은 예고로 바뀔 수 있다'는 문구는 2025년 9월 주석 팀 감원이 하룻밤 사이에 있었다는 보도와 함께 읽어야 합니다.[4]",
+   "how_far": "정규직 전환을 기대하고 경력을 옮기기보다, 지금 일과 병행하거나 6개월 계약으로 계획하는 편이 안전합니다. {추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs)",
+   "short": "기간은 6개월. 연장이나 정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 시기에 올라온 의학·과학·언어 AI 튜터 공고들도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][3]",
+   "refs": [
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time",
+   "short": "원격 근무, 미국·영국·캐나다·호주에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "의학 튜터 공고는 여기에 인도를 더했지만 인문학 튜터에는 없습니다.[1][2] 두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in linguistics, history, classical studies, literature, poetry, philosophy, ethics, visual arts, performing arts, or humanities field",
+   "short": "언어학·역사·고전·문학·시·철학·윤리·시각/공연 예술 등 인문 계열 학사가 필수다.",
+   "why": "공고는 이 일이 '창작 글쓰기가 아니라 학자의 판단'에 기댄다고 적었습니다.[1] 사료를 다루는 법·논증을 평가하는 법은 전공 훈련에서 나옵니다 {추론}.",
+   "how_far": "필수는 학사이고 박사는 우대입니다.[1] 학위가 없으면 이 자리는 길이 없습니다 — 개발자라면 같은 회사의 평가·주석 도구 엔지니어링 쪽이 맞는 문입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 시기의 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2]",
+   "how_far": "강의·연구를 계속하며 시간제로 하는 길이 열려 있다는 뜻이기도 합니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 공고도 같습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 교육·대면 작업 같은 일정이 있을 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR 는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[17]",
+   "how_far": "영국·캐나다·호주 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [
+    2,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[18]",
+   "refs": [
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[19] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ph.D. in one of the listed fields, or equivalent demonstrated scholarly depth",
+   "short": "박사이거나 그만한 연구 깊이를 보여 줄 수 있으면 유리하다 — 어려운 문제를 낼 수 있어서.",
+   "why": "모델이 이미 맞히는 쉬운 문제로는 빈칸이 안 보입니다. Humanity's Last Exam 도 대학원 이상 전문가에게서 검색으로 바로 못 푸는 문제를 모았습니다.[7]",
+   "how_far": "'동등한 깊이'는 박사 학위 대신 출판·강의 실적으로 보일 수 있다는 뜻입니다(다음 줄들).[1]",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "hle"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Published analytical work, such as peer-reviewed articles, monographs, critical editions, catalog essays, or other rigorously sourced scholarship",
+   "short": "동료 심사 논문·단행본·비판 정본·도록 해설처럼 출처를 엄격히 단 글을 낸 적이 있으면 좋다.",
+   "why": "모범 답 쓰기는 근거를 달고 주장의 강도를 맞추는 학술 글쓰기와 같은 일입니다 {추론}. 인문학 각주·인용 규칙을 정리한 표준 지침서가 있습니다.[23]",
+   "actually": {
+    "items": [
+     "**단행본(monograph)** — 한 주제를 깊게 다룬 학술서 {추론}.",
+     "**비판 정본(critical edition)** — 여러 필사본·판본을 대조해 원문을 다시 세운 판본 {추론}.",
+     "**도록 해설(catalog essay)** — 전시 도록에 실리는 작품·작가 연구 글 {추론}."
+    ]
+   },
+   "refs": [
+    23
+   ],
+   "study": [
+    "chicago",
+    "craft-research"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in teaching, academic peer review, archival research, textual criticism, historiography, or formal argument analysis",
+   "short": "가르치기·논문 심사·문서고 조사·본문 비평·사학사·형식 논증 분석 경험 — 모두 '남의 글 채점'과 같은 근육이라서.",
+   "why": "가르치는 사람은 학생 답을 채점하고 모범 답을 씁니다 — 이 자리 이름이 '튜터'인 이유입니다 {추론}. 사후학습 데이터는 시연(모범 답)과 비교(채점)로 이뤄집니다.[5]",
+   "actually": {
+    "items": [
+     "**문서고 조사** — 원 사료를 직접 찾는 일. 1차 근거 줄과 닿는다.[10]",
+     "**형식 논증 분석** — 전제·결론을 기호로 나눠 타당성을 따진다.[8]",
+     "**동료 심사** — 남의 주장이 근거를 앞서는지 따지는 일 {추론}."
+    ]
+   },
+   "refs": [
+    5,
+    8,
+    10
+   ],
+   "study": [
+    "instructgpt",
+    "iep-validity"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Range across more than one listed field, or across historically and culturally distinct canons within a field",
+   "short": "여러 분야, 또는 한 분야 안에서도 서로 다른 시대·문화권 고전을 넘나들 수 있으면 좋다.",
+   "why": "Grok 은 전 세계 사용자에게 답합니다.[1] 한 문화권의 기준만으로 다른 전통을 판정하면 그것 자체가 편향이 됩니다 {추론}.",
+   "how_far": "예컨대 서양 철학 전공이 동아시아 고전 질문의 1차 사료를 알아보는 정도. 다른 언어 원문을 읽을 수 있으면 강점입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to assess arguments for validity, soundness, hidden premises, and category errors, not only for surface correctness",
+   "short": "겉으로 맞는지만이 아니라 타당성·건전성·숨은 전제·범주 오류까지 따질 수 있어야 한다.",
+   "why": "타당성은 '전제가 참이면 결론이 거짓일 수 없는' 형식의 성질이고, 건전성은 거기에 전제가 실제로 참이라는 조건이 더해진 것입니다.[8] 그럴듯한 답은 대개 형식은 맞고 전제가 틀립니다 {추론}.",
+   "actually": {
+    "items": [
+     "**타당하지만 건전하지 않다** — 형식은 맞지만 전제 하나가 거짓.[8]",
+     "**숨은 전제** — 결론에 필요한데 말하지 않은 가정을 드러낸다 {추론}.",
+     "**범주 오류** — 어떤 성질을 그 성질을 가질 수 없는 종류의 것에 붙이는 실수(예: 숫자가 '무겁다') {추론}."
+    ]
+   },
+   "how_far": "첫 업무 줄의 예시처럼 반례 하나로 '타당하지 않다'를 보여 줄 수 있으면 됩니다. 기호 논리 증명까지는 공고가 요구하지 않습니다. {추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "iep-validity",
+    "weston-rulebook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent analytical writing in English: clear, precise, and calibrated to the strength of the evidence",
+   "short": "영어로 분명하고 정확하게, 증거가 강한 만큼만 확신해서 쓰는 분석 글 실력.",
+   "why": "모범 답과 비평을 영어로 씁니다.[1] '증거의 강도에 맞춘다'는 모델이 배워야 할 보정을 튜터 글이 먼저 보여 줘야 한다는 뜻입니다.[15] 연구 글쓰기 교본은 주장·근거·그 둘을 잇는 전제·반론 인정을 글의 뼈대로 둡니다.[24]",
+   "how_far": "'아마·시사한다·확립됐다' 같은 말을 증거 수준에 맞게 골라 쓰는 습관이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    15,
+    24
+   ],
+   "study": [
+    "craft-research",
+    "chicago"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Comfort working from evolving instructions to produce annotations, critiques, and reference answers at a consistently high standard",
+   "short": "자주 바뀌는 지침을 따라가면서도 주석·비평·모범 답의 수준을 고르게 지켜야 해서.",
+   "why": "모델이 나아지면 약점도 바뀌어 과제와 지침이 계속 고쳐집니다 {추론}. xAI 는 2025년 9월 주석 팀 약 1,500명 중 500명을 줄이고 전문 튜터 중심으로 방향을 바꿨다고 보도됐습니다.[4] 사람끼리의 판정도 늘 같지 않아(InstructGPT 주석자 일치 약 73%) 일관성 관리가 따로 필요합니다.[5]",
+   "how_far": "지침과 자기 학문적 판단이 부딪히면 혼자 판단을 바꾸지 말고 **그 사례를 표시해 지침을 고치자고 올리는 것** 이 데이터 일관성을 지키는 길입니다. {추론} 일치도는 코헨 카파 같은 지표로 잽니다.[21]",
+   "refs": [
+    4,
+    5,
+    21
+   ],
+   "study": [
+    "sklearn-kappa",
+    "instructgpt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with evaluating AI or LLM outputs, building benchmarks, or creating training data",
+   "short": "AI 답 평가·벤치마크 만들기·학습 데이터 제작을 해 봤으면 바로 일에 들어갈 수 있어서.",
+   "why": "이 자리의 일 자체입니다 — 시연·비교 데이터가 모델 학습의 어디에 들어가는지 알면 지침의 이유가 보입니다.[5] 공개 벤치마크의 문제 수집·검수 방식도 참고가 됩니다.[7]",
+   "actually": {
+    "items": [
+     "**시연 데이터** → 지도 미세조정(SFT).[5]",
+     "**비교 순위** → 보상 모델 → 강화학습(RLHF).[5]",
+     "**벤치마크** — 정답이 분명하고 자동 채점 가능한 문제 묶음.[7]"
+    ]
+   },
+   "refs": [
+    5,
+    7
+   ],
+   "study": [
+    "hf-rlhf",
+    "instructgpt",
+    "cs336-post",
+    "label-studio"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Public writing or lectures that make difficult humanistic material accurate without flattening it",
+   "short": "어려운 인문학 내용을 납작하게 만들지 않고 정확하게 대중에게 풀어 본 경험 — 사용자 답이 그런 글이라서.",
+   "why": "Grok 사용자 대부분은 전공자가 아닙니다 {추론}. 쉬운 말로 쓰되 논쟁 지점과 불확실성을 지우지 않는 것이 앞의 '좋은 답' 기준과 같습니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "인문학 학위가 있고 사료·논증을 따지는 일을 좋아하는 사람[1]",
+   "강의·논문 심사·편집처럼 남의 글을 채점해 본 사람",
+   "AI 가 인문학 질문에 어떻게 답하고 어디서 틀리는지 궁금한 사람[7][14]"
+  ],
+  "hard": [
+   "6개월 임시직이고 짧은 예고로 바뀔 수 있다 — 2025년 하룻밤 감원 보도가 있었다[1][4]",
+   "개발자는 지원 대상이 아니다(인문 학위 필수)[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "논쟁적 주제의 판정 기준이 회사 방침에 따라 바뀌어 온 영역이다[12][13]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이 모델 답에서 오류 추론과 숨은 전제를 찾아 보세요.",
+   "a": "타당성·건전성과 비형식 오류의 구분.[8][9]"
+  },
+  {
+   "q": "논쟁 중인 해석 질문에 모범 답을 어떻게 쓰겠어요?",
+   "a": "스틸맨과 정설·논쟁·미지수 표시.[16]"
+  },
+  {
+   "q": "1차 사료가 없는 질문이면 근거를 어떻게 다나요?",
+   "a": "1차·2차 자료의 정의와 질문에 따라 달라지는 구분.[10]"
+  },
+  {
+   "q": "답이 '편향됐다'고 판정할 때 기준은 무엇인가요?",
+   "a": "증거와 말투의 일치, 보정.[15]"
+  },
+  {
+   "q": "다른 튜터와 판정이 자주 갈리면 무엇을 먼저 보겠어요?",
+   "a": "주석자 일치도와 지침 개선.[5][21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "이 공고 원문(업무·자격·우대·근무 조건·시급 $35~$75·복리후생). 2026-12-10 공개 API 로 게시 확인"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "같은 팀 의학 튜터 — 엔지니어와 새 데이터 과제 설계·주석 도구 개선, 근무 국가에 인도 추가, 시급 $45~$100, 같은 근무 조건 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · AI Tutor, Biology - Temporary (같은 회차의 다른 AI 튜터 공고들)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962902002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "우리가 수집한 18건: 생물·화학·물리·수학·응용수학·재료 $45~$75, 글쓰기·인문 $35~$75, 언어(스페인어·중국어 등) $35~$45, 의학 $45~$100, 모두 6개월 임시직"
+  },
+  {
+   "n": 4,
+   "title": "TechCrunch · xAI reportedly lays off 500 workers from data annotation team",
+   "url": "https://techcrunch.com/2025/09/13/xai-reportedly-lays-off-500-workers-from-data-annotation-team",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 주석 팀 약 1,500명 중 500명 이상, 범용 튜터 축소·전문 튜터 10배 확대"
+  },
+  {
+   "n": 5,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "다른 회사(OpenAI) 공개 연구 — 시연 데이터 → SFT, 비교 순위 → 보상 모델 → RLHF, 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 6,
+   "title": "Label Studio · LLM Side-by-Side / Pairwise templates",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "kind": "reference",
+   "note": "공개 주석 도구의 답 비교 화면 설정"
+  },
+  {
+   "n": 7,
+   "title": "Phan et al. · Humanity's Last Exam (arXiv 2501.14249)",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "kind": "reference",
+   "date": "2025-01 (v9 2025-09)",
+   "note": "Center for AI Safety·Scale AI — 수학·인문학·자연과학 등 수십 과목 약 3천 문항, 검색으로 바로 못 푸는 전문가 문제, 최신 모델의 낮은 정확도·보정"
+  },
+  {
+   "n": 8,
+   "title": "Internet Encyclopedia of Philosophy · Validity and Soundness",
+   "url": "https://iep.utm.edu/val-snd/",
+   "kind": "reference",
+   "note": "타당성(형식) · 건전성(타당 + 전제가 참)"
+  },
+  {
+   "n": 9,
+   "title": "Stanford Encyclopedia of Philosophy · Fallacies (Hans Hansen)",
+   "url": "https://plato.stanford.edu/entries/fallacies/",
+   "kind": "reference",
+   "note": "형식적 오류와 비형식적 오류, '기만적으로 나쁜 논증'으로서의 오류"
+  },
+  {
+   "n": 10,
+   "title": "Library of Congress · Getting Started with Primary Sources",
+   "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/",
+   "kind": "reference",
+   "note": "1차 자료(당대에 만들어진 원 문서·물건)와 2차 자료(시간·장소를 두고 다시 말하고 해석한 글), 구분은 질문에 따라 달라진다"
+  },
+  {
+   "n": 11,
+   "title": "xai-org/grok-prompts (GitHub)",
+   "url": "https://github.com/xai-org/grok-prompts",
+   "kind": "company",
+   "date": "2025-05~",
+   "note": "회사가 공개하는 Grok 시스템 지시문 저장소 — 2025년 5월 무단 지시문 변경 사건 뒤 공개"
+  },
+  {
+   "n": 12,
+   "title": "Fortune · Elon Musk's Grok AI and system prompt changes",
+   "url": "https://fortune.com/2025/07/08/elon-musk-grok-ai-conservative-bias-system-prompt/",
+   "kind": "news",
+   "date": "2025-07-08",
+   "note": "근거가 있으면 '정치적으로 올바르지 않은' 주장도 피하지 말라는 지시문 추가 보도"
+  },
+  {
+   "n": 13,
+   "title": "TechCrunch · Grok 4 seems to consult Elon Musk to answer controversial questions",
+   "url": "https://techcrunch.com/2025/07/10/grok-4-seems-to-consult-elon-musk-to-answer-controversial-questions/",
+   "kind": "news",
+   "date": "2025-07-10",
+   "note": "논란 뒤 '정치적으로 올바르지 않아도 된다' 지시문을 뺀 것으로 보인다는 보도"
+  },
+  {
+   "n": 14,
+   "title": "Lin, Hilton, Evans · TruthfulQA: Measuring How Models Mimic Human Falsehoods (arXiv 2109.07958)",
+   "url": "https://arxiv.org/abs/2109.07958",
+   "kind": "reference",
+   "date": "2021-09",
+   "note": "흔한 오해를 따라 말하는 그럴듯한 거짓을 재는 공개 시험"
+  },
+  {
+   "n": 15,
+   "title": "Kadavath et al. · Language Models (Mostly) Know What They Know (arXiv 2207.05221)",
+   "url": "https://arxiv.org/abs/2207.05221",
+   "kind": "reference",
+   "date": "2022-07",
+   "note": "다른 회사(Anthropic) 공개 연구 — 모델 확신과 정답률의 보정"
+  },
+  {
+   "n": 16,
+   "title": "Daniel C. Dennett · Intuition Pumps and Other Tools for Thinking (W. W. Norton)",
+   "url": "https://mitpressbookstore.mit.edu/book/9780393348781",
+   "kind": "reference",
+   "date": "2013",
+   "note": "비판 전에 상대 견해를 다시 말하라는 라포포트의 규칙"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 20,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 21,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  },
+  {
+   "n": 22,
+   "title": "Anthony Weston · A Rulebook for Arguments (5판, Hackett)",
+   "url": "https://blackwells.co.uk/bookshop/product/A-Rulebook-for-Arguments-by-Anthony-Weston/9781624666544",
+   "kind": "reference",
+   "date": "2018",
+   "note": "짧은 논증 규칙서 — 5판에 공개 토론 장 추가"
+  },
+  {
+   "n": 23,
+   "title": "The Chicago Manual of Style (University of Chicago Press)",
+   "url": "https://www.chicagomanualofstyle.org/",
+   "kind": "reference",
+   "note": "인문학 각주·인용·참고문헌 표기 표준"
+  },
+  {
+   "n": 24,
+   "title": "Booth, Colomb, Williams 외 · The Craft of Research (University of Chicago Press)",
+   "url": "https://press.uchicago.edu/search-results.html?q=The+Craft+of+Research",
+   "kind": "reference",
+   "note": "주장·근거·전제(warrant)·반론 인정으로 연구 글을 짜는 법"
+  },
+  {
+   "n": 25,
+   "title": "scikit-learn · brier_score_loss",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.brier_score_loss.html",
+   "kind": "reference",
+   "note": "확률 예측과 실제 결과의 제곱 오차 평균"
+  }
+ ],
+ "caveat": "xAI(SpaceXSI) 의 주석 도구·인문학 과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고, 공개 시스템 지시문 저장소, 감원·지시문 변경 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 OpenAI(InstructGPT·TruthfulQA)·Anthropic(보정)·CAIS·Scale AI(Humanity's Last Exam) 의 공개 연구와 철학 사전·의회도서관 자료로 보였습니다. 팀 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang 외 · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "튜터가 쓰는 모범 답·비교 데이터가 모델 학습의 어느 단계로 들어가는지 — 이 자리의 일이 왜 필요한지의 원전."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사전학습 → 보상 모델 → 강화학습 세 단계를 그림으로. 우대 'AI 학습 데이터 제작'의 기본 그림."
+  },
+  {
+   "id": "cs336-post",
+   "title": "Stanford CS336 Lecture 15: Mid/Post-Training (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 데이터의 계보를 우리 말로 — 튜터가 만드는 데이터의 위치."
+  },
+  {
+   "id": "hle",
+   "title": "Humanity's Last Exam",
+   "by": "Center for AI Safety · Scale AI · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "전문가가 '모델이 못 푸는 어려운 문제'를 어떻게 내고 검수하는지 — 업무의 평가 예시·우대 '벤치마크 만들기'에 가장 가까운 공개 자료."
+  },
+  {
+   "id": "truthfulqa",
+   "title": "TruthfulQA: Measuring How Models Mimic Human Falsehoods",
+   "by": "Lin · Hilton · Evans · 2021",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2109.07958",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'자신 있게 말한 오류'가 어떤 모양인지 질문 예로 본다 — 업무 둘째 줄의 표시 대상."
+  },
+  {
+   "id": "kadavath",
+   "title": "Language Models (Mostly) Know What They Know",
+   "by": "Kadavath 외 · Anthropic · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2207.05221",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "확신과 정답률이 맞는지(보정)를 재는 법 — '증거에 비례한 확신' 기준을 숫자로 이해한다."
+  },
+  {
+   "id": "iep-validity",
+   "title": "Validity and Soundness",
+   "by": "Internet Encyclopedia of Philosophy",
+   "kind": "doc",
+   "url": "https://iep.utm.edu/val-snd/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '타당성·건전성·숨은 전제' 줄의 정의를 짧게 확인한다."
+  },
+  {
+   "id": "sep-fallacies",
+   "title": "Fallacies",
+   "by": "Hans Hansen · Stanford Encyclopedia of Philosophy",
+   "kind": "doc",
+   "url": "https://plato.stanford.edu/entries/fallacies/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "형식·비형식 오류의 분류와 그 한계 — '오류 추론' 표시를 이름 붙여 할 수 있게."
+  },
+  {
+   "id": "weston-rulebook",
+   "title": "A Rulebook for Arguments (5판)",
+   "by": "Anthony Weston · Hackett · 2018",
+   "kind": "book",
+   "url": "https://blackwells.co.uk/bookshop/product/A-Rulebook-for-Arguments-by-Anthony-Weston/9781624666544",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "논증을 짜고 평가하는 규칙을 120쪽 안에 — 모델 답의 논리를 짧게 따지는 연습용."
+  },
+  {
+   "id": "dennett",
+   "title": "Intuition Pumps and Other Tools for Thinking",
+   "by": "Daniel C. Dennett · W. W. Norton · 2013",
+   "kind": "book",
+   "url": "https://mitpressbookstore.mit.edu/book/9780393348781",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "why": "라포포트의 규칙 — 업무 '반대 견해를 스틸맨한 뒤 비판'의 출처가 되는 사고 도구."
+  },
+  {
+   "id": "loc-primary",
+   "title": "Getting Started with Primary Sources",
+   "by": "Library of Congress",
+   "kind": "doc",
+   "url": "https://www.loc.gov/programs/teachers/getting-started-with-primary-sources/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "1차·2차 자료의 정의와 사료 분석 질문 — 업무 '1차 증거·2차 해석·추측 구분'의 기준."
+  },
+  {
+   "id": "craft-research",
+   "title": "The Craft of Research",
+   "by": "Booth · Colomb · Williams 외 · University of Chicago Press",
+   "kind": "book",
+   "url": "https://press.uchicago.edu/search-results.html?q=The+Craft+of+Research",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "주장·근거·반론 인정으로 글을 짜는 법 — 모범 답을 '증거 강도에 맞춘 분석 글'로 쓰는 연습."
+  },
+  {
+   "id": "chicago",
+   "title": "The Chicago Manual of Style",
+   "by": "University of Chicago Press",
+   "kind": "doc",
+   "url": "https://www.chicagomanualofstyle.org/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "인문학 각주·인용 표기 — 모범 답에 출처를 달 때의 표준."
+  },
+  {
+   "id": "label-studio",
+   "title": "Label Studio · LLM Side-by-Side 템플릿",
+   "by": "HumanSignal",
+   "kind": "doc",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "답 두 개를 나란히 놓고 고르는 주석 화면을 직접 만들어 본다 — 주석 도구가 어떻게 생겼는지 감 잡기."
+  },
+  {
+   "id": "sklearn-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "'고르게 높은 수준'이 실제로 어떻게 측정되는지 — 두 튜터 판정의 일치도."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사후학습 데이터가 뭔지 잡기",
+   "time": "1주",
+   "goal": "모범 답·비교·루브릭 데이터가 각각 모델 학습의 어디에 들어가는지 설명할 수 있다.",
+   "resources": [
+    "hf-rlhf",
+    "cs336-post",
+    "instructgpt"
+   ],
+   "task": "가상의 역사 질문 3개에 모범 답을 쓰고, 일부러 틀린 답(시대착오·출처 오용) 2개를 더 만들어 '좋은 순서'로 줄 세운 JSON 파일을 만든다."
+  },
+  {
+   "title": "논증 따지기",
+   "time": "1~2주",
+   "goal": "모델 답에서 타당성·건전성·숨은 전제·오류 이름을 붙여 표시할 수 있다.",
+   "resources": [
+    "iep-validity",
+    "sep-fallacies",
+    "weston-rulebook",
+    "dennett"
+   ],
+   "task": "가상의 철학 질문에 대한 답 하나를 전제-결론으로 나누고, 위 타당성 검사 코드로 반례를 찾은 뒤 반대 견해의 스틸맨을 한 문단 쓴다."
+  },
+  {
+   "title": "사료와 해석 가르기",
+   "time": "2주",
+   "goal": "모범 답의 문장마다 1차·2차·추측을 구분하고 출처를 단다.",
+   "resources": [
+    "loc-primary",
+    "craft-research",
+    "chicago"
+   ],
+   "task": "의회도서관 공개 컬렉션에서 1차 자료 하나를 골라 300단어 영어 모범 답을 쓰고, 문장마다 근거 종류를 표시한 표를 붙인다."
+  },
+  {
+   "title": "평가 기준과 확신 재기",
+   "time": "1~2주",
+   "goal": "논쟁 질문용 루브릭을 쓰고, 확신 표현이 증거와 맞는지 숫자로 잰다.",
+   "resources": [
+    "hle",
+    "truthfulqa",
+    "kadavath",
+    "label-studio",
+    "sklearn-kappa"
+   ],
+   "task": "논쟁적 인문학 질문 하나에 +/− 기준 6~8개를 쓰고, Label Studio 로 답 비교 화면을 만들어 동료와 20건을 따로 판정한 뒤 카파와 브라이어 점수를 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$35~$75**(기본급) — 같은 회차 과학·수학 튜터($45~$75)와 상한이 같고, 의학 튜터($45~$100)보다 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$35/시간",
+    "amount": 10010,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 주 40시간·연 2,080시간 일하고 1달러 1,375원으로 바꾼 연 환산 길이(약 1억 10만원) {추론}"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$75/시간",
+    "amount": 21450,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식의 연 환산(약 2억 1,450만원)"
+   },
+   {
+    "label": "같은 회차 의학 AI 튜터",
+    "value": "$45~$100/시간",
+    "amount": 28600,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [2]"
+   },
+   {
+    "label": "같은 회차 과학·수학 AI 튜터",
+    "value": "$45~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "생물·화학·물리·수학·응용수학·재료 튜터 공고. 막대는 상한의 연 환산 [3]"
+   },
+   {
+    "label": "같은 회차 언어 AI 튜터",
+    "value": "$35~$45/시간",
+    "amount": 12870,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "스페인어·중국어·아이슬란드어 등. 막대는 상한의 연 환산 [3]"
+   }
+  ],
+  "how": "공고의 금액은 시급 기본급이고 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. SpaceX 공시 자료에서 직원 평균 급여를 찾지 못해 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 확인) [1]. 같은 회차 다른 튜터 공고도 같은 문단이다 [2]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·호주)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [20], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}

@@ -1,0 +1,706 @@
+{
+ "id": "roblox-capacity-planning-director",
+ "company": "Roblox",
+ "role": "용량 계획·엔지니어링 디렉터",
+ "team": "Infrastructure 그룹 · 약 20명, 네 갈래(용량 계획 · 배치·납품 · 데이터센터 자동화 · FinOps)",
+ "jobs": [
+  "ats-greenhouse:roblox:8186634"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "\"몇 달 뒤 동시 접속이 얼마나 될까\"라는 예측을 **서버·랙·데이터센터 주문서**로 바꾸고, 그 장비가 제때 꽂혀 켜지게 하고, 그 과정을 소프트웨어(DCIM — 데이터센터의 랙·장비·전원 기록 시스템)로 자동화하고, 클라우드와 자체 서버의 돈을 관리하는 약 20명 조직을 이끕니다.[1]",
+  "env": "Roblox 는 서비스 대부분을 **직접 빌린 데이터센터의 자체 서버**(핵심 2곳 + 전 세계 엣지 24~26곳 이상, 서버 13만 5천 대 이상)에서 돌리고, 주말 피크 같은 순간에만 클라우드를 빌립니다.[3][4][6]",
+  "oneline": "쿠버네티스 위가 아니라 **그 아래 — 전기·랙·서버 주문·감가상각**을 책임지는 인프라 공급망의 장. 개발자에게는 \"수요 예측을 하드웨어로 바꾸는 소프트웨어\"를 만드는 팀의 장입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Translate platform demand forecasts into hardware requirements",
+   "short": "\"동시 접속 3천만 명\" 같은 예측을 서버 몇 대·어떤 사양·어느 데이터센터로 바꾸는 일.",
+   "why": "Roblox 의 최대 동시 접속은 2025년 4월 1,390만에서 6월 3,060만으로 두 달 만에 두 배가 넘었고, 한 게임(Dead Rails)이 동시 100만 명을 찍었을 때 쓸 수 있는 CPU 를 다 썼습니다.[4] 이 수요는 결국 서버 대수로 바뀌어야 합니다. 회사는 예전엔 1년에 한 번 1~2년 앞을 계획했고, 지금은 **최대 2년 앞**까지 내다보며 데이터센터 확보·서버 교체·네트워크를 계획한다고 썼습니다.[4]",
+   "actually": {
+    "intro": "보통 이런 순서입니다 — Google 이 자기 용량 계획 도구를 설명한 방식과 같습니다.[12]",
+    "items": [
+     "**수요 단위 정하기** — 동시 접속·초당 요청·추론 토큰처럼 사업이 말하는 숫자를 고른다.",
+     "**변환 계수** — 서버 1대가 감당하는 인원·요청 수를 부하 시험과 과거 기록으로 잰다.[4]",
+     "**여유분** — 갑작스런 몰림(인기 게임 업데이트), 고장으로 빠지는 서버, 네트워크 선이 끊길 때 쓸 예비(회사가 말한 'dark' 용량)를 더한다.[4]",
+     "**사양 나누기** — 게임 서버(엣지)·중앙 서비스(코어)·GPU 추론처럼 종류별로 따로 센다.[4][5]",
+     "**시점 맞추기** — 주문해서 꽂기까지 걸리는 시간만큼 앞당겨 주문한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "예측 → 서버 대수 (가상 숫자, 직접 돌린 출력)",
+     "body": "동시 3천만 명, 서버당 400명이면 7만 5천 대. 여유 25%와 고장 몫 5%를 더하면 약 9만 8천 대가 목표가 되고, 모자라는 몫은 납기만큼 미리 주문해야 합니다. 숫자는 설명용이고 Roblox 의 실제 계수는 공개되지 않았습니다.",
+     "lang": "python",
+     "code": "import math\npeak_ccu = 30_000_000\nplayers_per_server = 400\nheadroom, failure_spare = 0.25, 0.05\nneed = peak_ccu / players_per_server\ntotal = math.ceil(need * (1 + headroom) * (1 + failure_spare))\nprint(\"최대 부하에 필요한 서버:\", math.ceil(need))   # 75000\nprint(\"여유 포함 목표:\", total)                     # 98438\nprint(\"모자라는 서버:\", total - 80_000)              # 18438"
+    }
+   ],
+   "how_far": "계수(서버당 인원)는 각 서비스 팀과 하드웨어 팀이 재고, 디렉터는 **그 계수가 믿을 만한지 묻고 최종 주문 숫자에 서명**합니다 {추론}. 개발자가 이 조직에 들어가면 이 변환을 손 계산 대신 도구로 만드는 쪽을 맡습니다.[1]",
+   "refs": [4, 5, 12],
+   "study": ["roblox-records", "sre-auxon", "art-capacity"]
+  },
+  {
+   "section": "task",
+   "quote": "Own the supply-demand matching process end-to-end, working closely with Data Center, Hardware Engineering, and Supply Chain teams",
+   "short": "필요한 장비(수요)와 들어올 장비(공급)를 맞춰, 모자라거나 남지 않게 끝까지 챙기는 일.",
+   "why": "수요는 게임 팀에서, 공급은 데이터센터(자리·전기)·하드웨어(사양 검증)·구매(주문·납기) 팀에서 옵니다. 공고가 세 팀을 다 적은 이유입니다.[1] Roblox 는 2023년 셀 구조로 옮길 때 **놀고 있는 예비 서버가 없어서** 성장용으로 산 서버를 먼저 쓰고, 이후엔 기존 서버를 지워 다시 깔며 옮겼다고 썼습니다 — 공급이 빠듯하다는 뜻입니다.[2]",
+   "actually": {
+    "items": [
+     "**대조표** — 분기·데이터센터·서버 종류별로 '필요 대수 대 들어올 대수'를 놓고 빈칸을 찾는다 {추론}.",
+     "**모자랄 때** — 주문 앞당기기, 다른 데이터센터에서 옮기기, 클라우드로 임시로 채우기 중에 고른다.[4]",
+     "**남을 때** — 옛 서버 폐기를 늦추거나 새 주문을 미룬다 {추론}.",
+     "**흩어진 자리 정리** — 빈 서버가 여러 전산실에 흩어져 있으면 쓸 수 있는 묶음이 안 나와, Roblox 는 '하드웨어 조각 모음'을 따로 했다.[2]"
+    ]
+   },
+   "how_far": "끝까지(end-to-end)라는 말은 예측부터 장비가 켜져 쓰이는 순간까지가 이 자리의 책임이라는 뜻입니다.[1] 개발자 몫은 이 대조를 자동으로 해 주는 데이터·대시보드입니다 {추론}.",
+   "refs": [1, 2, 4],
+   "study": ["roblox-cells", "art-capacity"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and refine capacity models that give the business confidence in infrastructure availability months ahead",
+   "short": "몇 달 뒤에도 서버가 충분할지 숫자로 보여 주는 모델을 만들고 계속 고치는 일.",
+   "why": "서버는 12시간 안에 랙에 꽂을 수 없다고 회사가 직접 썼습니다 — 그래서 몇 달 앞을 봐야 합니다.[4] 매주 화요일이 용량 계획, 목요일은 큰 게임 업데이트의 용량 검토, 금요일은 주말 클라우드 추가 여부를 정하는 날입니다.[4]",
+   "actually": {
+    "items": [
+     "**추세** — 지난 기록으로 동시 접속·자원 사용의 성장률을 뽑는다.",
+     "**사건** — 연휴·큰 업데이트·새 기능(예: AI 추론 파이프라인이 2023년 50개 미만 → 2024년 약 250개 → 2025년 300개 이상)처럼 추세 밖의 튀는 값을 따로 얹는다.[4][5]",
+     "**시나리오** — 낙관·기본·비관 세 가지로 돌려 각각 언제 모자라는지 본다 {추론}.",
+     "**맞춰 보기** — 지난 예측과 실제를 비교해 계수를 고친다(refine) {추론}."
+    ]
+   },
+   "how_far": "모델의 정확도보다 **사업이 믿고 돈을 쓸 수 있게 설명되는지**가 문장의 핵심입니다(give the business confidence).[1] 최소선은 스프레드시트를 넘어 재현 가능한 코드·데이터로 돌리는 것입니다 {추론}.",
+   "refs": [1, 4, 5],
+   "study": ["art-capacity", "sre-auxon"]
+  },
+  {
+   "section": "task",
+   "quote": "Oversee hardware lifecycle from procurement through physical installation and software provisioning.",
+   "short": "서버를 사서 → 랙에 꽂고 → OS·설정을 깔아 서비스에 넣기까지 전 과정을 관리한다.",
+   "why": "Roblox 서버는 2021년 6월 약 3만 6천 대에서 2023년 말 약 14만 5천 대로 2년 만에 세 배가 됐습니다.[2] 이만큼 들이려면 구매·설치·설정이 한 줄로 이어져야 합니다. 같은 Infrastructure 그룹의 하드웨어 엔지니어 공고는 펌웨어 검증부터 서버군 투입까지를 맡는다고 적었습니다.[9]",
+   "flows": [
+    {
+     "caption": "서버 한 대의 일생(보통 이런 순서)",
+     "steps": [
+      "사양 검증 · 새 부품·펌웨어가 우리 환경에서 도는지 시험[9]",
+      "구매 · 대수·납기를 정해 주문",
+      "입고·설치 · 랙에 꽂고 전원·네트워크 연결[10]",
+      "프로비저닝 · OS·설정을 자동으로 깔고 서비스에 등록",
+      "운영·고장 처리 · 고장 나면 고치고 다시 투입[10]",
+      "폐기 · 데이터 지우고 빼서 자리를 비움[10]"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "디렉터는 단계마다 시간이 얼마나 걸리고 어디서 막히는지를 봅니다. 개발 쪽 몫은 3~6단계를 사람 손 없이 이어 주는 자동화입니다.[1][10]",
+   "refs": [1, 2, 9, 10],
+   "study": ["dc-as-computer", "netbox-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with platform and data center operations teams to bring new capacity online reliably and on schedule.",
+   "short": "새로 들어온 서버가 약속한 날에 문제없이 서비스에 붙도록 운영 팀들과 맞추는 일.",
+   "why": "Roblox 는 서비스를 '셀'(약 1,400대 묶음) 단위로 옮기는 중이고, 셀은 코드로 정의돼 자동 도구로 처음부터 다시 지을 수 있습니다.[2] 새 용량은 이런 플랫폼의 틀에 맞춰 들어가야 해서 플랫폼 팀과의 협업이 필요합니다.[3]",
+   "actually": {
+    "items": [
+     "**받아들이기 시험** — 꽂힌 서버가 부하 시험·네트워크 시험을 통과해야 서비스에 넣는다 {추론}.",
+     "**셀 단위로 넣기** — 서버를 한 대씩이 아니라 셀 하나 분량으로 묶어 붙인다.[2]",
+     "**일정 공유** — 언제 몇 대가 켜지는지 플랫폼 팀이 미리 알아야 서비스 배치를 계획한다 {추론}."
+    ]
+   },
+   "how_far": "reliably(문제없이)와 on schedule(제때) 두 기준이 다 붙어 있습니다 — 늦어도 실패, 켰다가 장애가 나도 실패입니다.[1]",
+   "refs": [1, 2, 3],
+   "study": ["roblox-cells"]
+  },
+  {
+   "section": "task",
+   "quote": "Own delivery execution for major milestones including new data center buildout (Q4).",
+   "short": "새 데이터센터를 짓는 것 같은 큰 일정을 약속한 분기 안에 끝내는 책임.",
+   "why": "공고가 이번 4분기 새 데이터센터 구축을 직접 적었습니다.[1] 회사는 브라질 새 데이터센터를 몇 년 앞서 계획한다고 썼고[4], 엣지 데이터센터 수는 2025년 6월 24곳에서 2026년 4월 26곳 이상으로 늘었습니다.[4][6] 2025년 설비투자(서버·장비 구매)는 4억 4,100만 달러였습니다.[7]",
+   "actually": {
+    "intro": "새 데이터센터 하나를 여는 일은 보통 이런 묶음입니다.",
+    "items": [
+     "**자리** — 임대 계약(Roblox 는 데이터센터 공간을 임대해 쓰고, 2041년까지 가는 계약도 있다).[7]",
+     "**전기·냉각** — 계약 전력과 랙당 전력 한도가 받을 수 있는 서버 수를 정한다.[17]",
+     "**네트워크** — 다른 데이터센터와 잇는 사설망 회선(엣지는 사설망으로 코어와 이어진다).[4]",
+     "**장비** — 서버·스위치 주문과 납기 맞추기.",
+     "**서비스 넣기** — 설치 → 시험 → 셀로 묶어 트래픽 받기.[2]"
+    ]
+   },
+   "how_far": "디렉터 몫은 일정표의 주인 노릇 — 어느 줄이 늦어지는지 먼저 보고 막는 것입니다.[1] 건물·전기 공사 자체는 데이터센터 업체와 시설 팀이 합니다 {추론}.",
+   "refs": [1, 2, 4, 6, 7, 17],
+   "study": ["dc-as-computer", "roblox-records"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead a software engineering sub-team that builds and maintains DCIM (Data Center Infrastructure Management) systems.",
+   "short": "어느 랙에 무슨 서버가 있고 전기를 얼마나 먹는지 기록·관리하는 시스템을 만드는 개발 팀을 이끈다.",
+   "why": "서버가 십몇만 대, 데이터센터가 스무 곳이 넘으면 '어디에 무엇이 있나'를 사람 기억이나 엑셀로 관리할 수 없습니다.[3][4] 공고가 이 팀을 '소프트웨어 엔지니어링' 이라고 괄호로 따로 적었습니다 — 이 조직에서 개발자가 가장 많이 일하는 자리입니다.[1]",
+   "actually": {
+    "intro": "DCIM 이 기록하는 것 — 오픈소스 DCIM 도구 NetBox 의 데이터 구조를 예로 듭니다(Roblox 가 무엇을 쓰는지는 공개되지 않았습니다).[13]",
+    "items": [
+     "**사이트·전산실·랙** — 랙마다 높이(보통 42~48U), 위치, 역할.",
+     "**장비** — 랙의 몇 번째 칸(U)에 어떤 모델이 꽂혔나, 앞뒤 어느 쪽인가.",
+     "**부품·포트** — 전원 포트, 네트워크 포트, 콘솔 포트.",
+     "**연결** — 어느 포트가 어느 스위치·전원 분배기에 꽂혔나(케이블).",
+     "**전력** — 랙별 전력 한도와 쓰는 양 — 자리가 남아도 전기가 모자라면 못 꽂는다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "자리는 있는데 전기가 없다 — DCIM 기록으로 검사 (가상 랙, 직접 돌린 출력)",
+     "body": "A01 랙은 칸이 12개 남았지만 전력 상한의 80%를 넘어서 1U 서버 4대도 못 들어갑니다. 수랭 GPU 랙(B07)만 받을 수 있습니다.",
+     "lang": "python",
+     "code": "racks = {\n    \"SJC-A01\": {\"u_total\": 42, \"u_used\": 30, \"kw_cap\": 17.0, \"kw_used\": 13.2},\n    \"SJC-A02\": {\"u_total\": 42, \"u_used\": 20, \"kw_cap\": 17.0, \"kw_used\": 15.9},\n    \"SJC-B07\": {\"u_total\": 48, \"u_used\": 8,  \"kw_cap\": 132.0, \"kw_used\": 0.0},\n}\ndef fits(rack, u, kw):\n    r = racks[rack]\n    if r[\"u_used\"] + u > r[\"u_total\"]:\n        return \"공간 부족\"\n    if r[\"kw_used\"] + kw > r[\"kw_cap\"] * 0.8:\n        return \"전력 부족\"\n    return \"가능\"\nfor rack in racks:\n    print(rack, fits(rack, 4, 2.4))\n# SJC-A01 전력 부족\n# SJC-A02 전력 부족\n# SJC-B07 가능"
+    }
+   ],
+   "how_far": "디렉터는 직접 코드를 짜기보다 **무엇을 기록하고 어떤 결정에 쓰나**(주문·배치·폐기)를 정합니다. 그 아래 개발자는 장비 기록의 정확성(실제와 기록이 같은가)과 다른 시스템(구매·프로비저닝)과의 연동을 맡습니다 {추론}.",
+   "refs": [1, 3, 4, 13],
+   "study": ["netbox-docs", "dc-as-computer"]
+  },
+  {
+   "section": "task",
+   "quote": "Drive automation for rack delivery, decommissioning, and capacity planning tooling.",
+   "short": "랙 입고·장비 폐기·용량 계획 도구에서 사람이 손으로 하던 단계를 자동으로 바꾼다.",
+   "why": "같은 그룹의 엣지 데이터센터 엔지니어 공고는 물리 작업이 필요 없는 정비를 자동화하고, 설치·고장 처리·폐기 절차를 맞추는 일을 적었습니다.[10] 이 자동화의 도구 쪽을 디렉터 조직의 개발 팀이 만듭니다.[1]",
+   "actually": {
+    "items": [
+     "**랙 입고** — 랙째로 배송된 서버를 DCIM 기록과 대조하고, 켜지면 자동으로 OS 를 깔아 시험한다 {추론}.",
+     "**폐기** — 서비스에서 빼기 → 데이터 지우기 → 기록 갱신 → 현장 작업 요청까지 순서대로 진행되는 흐름 {추론}.",
+     "**고장 서버 되살리기** — 서비스로 못 돌아오는 서버의 공통 원인을 찾아 자동 조치로 바꾼다.[10]",
+     "**용량 도구** — 매주 화요일 용량 회의의 숫자를 사람이 모으지 않게 대시보드로 만든다 — 팀별 CPU 용량을 보는 C3 대시보드 같은 것.[4]"
+    ]
+   },
+   "how_far": "개발자 기준 최소선은 **장비 상태를 바꾸는 흐름(상태 기계)을 안전하게 짜는 것** — 엉뚱한 서버를 지우지 않게 단계마다 확인을 거는 일입니다 {추론}.",
+   "refs": [1, 4, 10],
+   "study": ["netbox-docs", "sre-auxon"]
+  },
+  {
+   "section": "task",
+   "quote": "Identify opportunities to scale automation coverage as Roblox's 25+ global data centers expand.",
+   "short": "데이터센터가 25곳 넘게 늘어나는 만큼, 아직 손으로 하는 곳을 찾아 자동화 범위를 넓힌다.",
+   "why": "회사는 엣지 데이터센터 24곳과 코어 2곳을 운영한다고 썼고, 2026년에는 엣지가 26곳 이상이라고 했습니다.[4][6] 미국 8개 주와 프랑스·독일·홍콩·일본·싱가포르·네덜란드·인도·호주·브라질·영국에 임대 데이터센터가 있습니다.[7] 사람을 곳곳에 둘 수 없으니 현장 작업은 외부 '스마트 핸즈'(현장 대행 인력)에 맡기고 나머지를 자동화합니다.[10]",
+   "actually": {
+    "items": [
+     "**어디가 손으로 도나 세기** — 작업 종류별로 사람 손이 몇 번 가는지 재고 많은 것부터 자동화한다 {추론}.",
+     "**모든 곳에 같은 틀** — 코어와 엣지가 같은 제어 평면(common control plane)을 쓰게 옮기는 중이라, 자동화도 한 벌로 여러 곳에 쓴다.[3]",
+     "**클라우드 엣지** — 주말엔 클라우드에 가상 엣지 데이터센터를 세웠다 내리는데, 목표는 이것까지 완전 자동.[4]"
+    ]
+   },
+   "how_far": "\"기회를 찾는다\"는 우선순위를 정하는 일입니다 — 디렉터는 어디부터 자동화할지 고르고, 팀이 만듭니다.[1]",
+   "refs": [1, 3, 4, 6, 7, 10],
+   "study": ["roblox-records", "roblox-cells"]
+  },
+  {
+   "section": "task",
+   "quote": "Oversee cloud spend optimization and on-prem vs. cloud allocation decisions.",
+   "short": "클라우드 비용을 줄이고, 어떤 일을 자체 서버에, 어떤 일을 클라우드에 둘지 정한다.",
+   "why": "Roblox 는 규모가 크고 흩어진 서비스라 **자체 사설 클라우드가 공용 클라우드보다 싸다**고 밝혔습니다.[3] AI 쪽은 CPU 추론을 전부 자체 데이터센터로 옮겼습니다.[5] 반대로 주말 피크처럼 짧게 튀는 수요는 서버를 12시간 안에 꽂을 수 없어서 클라우드를 빌립니다.[4] 10-K 는 GPU 를 자체 데이터센터와 공용 클라우드 양쪽에서 늘리겠다고 적었습니다.[7]",
+   "actually": {
+    "items": [
+     "**늘 쓰는 몫은 자체 서버** — 하루 종일 켜 두는 서비스는 사서 쓰는 쪽이 싸다.",
+     "**잠깐 튀는 몫은 클라우드** — 주말 몇 시간만 필요하면 빌리는 쪽이 싸다.[4]",
+     "**손익분기 가동률** — 한 달에 몇 시간 넘게 쓰면 사는 쪽이 이기는지 계산한다(아래 예).",
+     "**돈 아닌 기준도** — 지연 시간·개인정보(자체 추론으로 옮긴 이유)도 같이 본다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "늘 켜는 몫 vs 주말 몫 (가상 단가, 직접 돌린 출력)",
+     "body": "서버값을 36개월로 나누고 전기·자리값을 더한 자체 서버와, 시간당 0.9달러 클라우드 서버를 비교했습니다. 가동률 31%가 갈림길입니다. 단가는 설명용입니다.",
+     "lang": "python",
+     "code": "own_monthly = 3_000 / 36 + 120\ncloud_hourly = 0.90\nfor name, hours in [(\"늘 켜 둠\", 730), (\"주말 피크만\", 2 * 12 * 4.3)]:\n    cloud = cloud_hourly * hours\n    print(name, round(own_monthly), round(cloud))\nprint(round(own_monthly / cloud_hourly), \"시간 넘으면 자체가 싸다\")\n# 늘 켜 둠 203 657\n# 주말 피크만 203 93\n# 226 시간 넘으면 자체가 싸다"
+    }
+   ],
+   "how_far": "결정은 디렉터와 재무가 하지만 근거 숫자(가동률·단가·감가상각)는 데이터로 나와야 합니다.[1][14] 개발자는 서비스별 실제 사용 시간을 모으는 쪽을 맡습니다 {추론}.",
+   "refs": [1, 3, 4, 5, 7, 14],
+   "study": ["cloud-finops-ko", "finops-dc"]
+  },
+  {
+   "section": "task",
+   "quote": "Grow and develop the FinOps function, which is lean today but increasing in strategic importance as cloud spend scales.",
+   "short": "지금은 몇 명 안 되는 클라우드 비용 관리(FinOps) 조직을 키운다.",
+   "why": "공고가 직접 지금은 작지만(lean) 클라우드 지출이 늘며 중요해진다고 적었습니다.[1] 클라우드를 주말 피크와 GPU 에 더 쓰게 되면서 지출이 커지는 흐름입니다.[4][7]",
+   "actually": {
+    "intro": "FinOps 는 클라우드 비용을 엔지니어·재무·사업이 같이 보고 책임지는 방식입니다. FinOps Foundation 은 2025년부터 **자체 데이터센터 비용도** 같은 틀로 다룹니다.[14]",
+    "items": [
+     "**보이게** — 비용을 팀·서비스별로 나눠 붙인다(태그 규칙). 자체 서버에도 같은 태그를 강제한다.[14]",
+     "**예산·예측** — 다음 분기 지출을 미리 잡고 실제와 비교한다.[14]",
+     "**이상 감지** — 갑자기 튄 비용을 바로 알린다.[14]",
+     "**줄이기** — 놀고 있는 자원 끄기, 약정 할인 사기 {추론}."
+    ]
+   },
+   "how_far": "\"키운다\"는 채용과 역할 정의입니다 — 몇 명을, 어떤 사람(재무 쪽 vs 엔지니어 쪽)으로 뽑을지 디렉터가 정합니다 {추론}.",
+   "refs": [1, 4, 7, 14],
+   "study": ["cloud-finops-ko", "finops-dc"]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Finance to ensure infrastructure spend is visible, justified, and optimized.",
+   "short": "인프라에 쓴 돈이 어디로 갔는지 보이고, 왜 썼는지 설명되고, 낭비가 없게 재무와 맞춘다.",
+   "why": "인프라·안전(Infrastructure and trust & safety) 비용은 2025년 11억 5,345만 달러로 매출의 24%였고, 그중 늘어난 몫의 1억 8,630만 달러가 데이터센터·기술 인프라(감가상각 포함)였습니다.[7] 회사 비용에서 이만큼 큰 줄은 재무가 늘 설명을 요구합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**visible** — 서비스·팀별로 서버·클라우드 비용을 나눠 보이기.[14]",
+     "**justified** — 새 주문마다 어떤 수요 예측 때문인지 연결하기 — 위 용량 모델과 이어진다.[1]",
+     "**optimized** — 엔게이지먼트(이용 시간)당 비용 같은 단위 비용 지표를 추적하기. 회사는 2023년 상반기에 전년 대비 월 1억 2,500만 이용 시간분을 아꼈다고 썼다.[2]",
+     "**감가상각** — 서버값은 몇 년에 나눠 비용이 되므로 '언제 사나'가 분기 실적에 영향을 준다 {추론}."
+    ]
+   },
+   "how_far": "개발자가 알아야 할 최소선은 **설비투자(한 번에 사서 나눠 비용 처리)와 운영비(쓴 만큼 바로 비용)의 차이**입니다 {추론}.",
+   "refs": [1, 2, 7, 14],
+   "study": ["cloud-finops-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Own a critical piece of infrastructure for a platform used by hundreds of millions of people worldwide.",
+   "short": "수억 명이 쓰는 서비스의 바닥 — 서버가 모자라면 게임이 안 열린다.",
+   "why": "2025년 한 게임(Grow a Garden)이 동시 2,160만 명을 기록했고 플랫폼 최대 동시 접속은 3천만 명을 넘었습니다.[4] 2026년 자료는 최대 4,500만 명 이상이라고 적었습니다.[6] 2021년엔 한 데이터센터의 한 구성 요소에서 시작된 장애가 73시간 서비스를 멈췄습니다.[8]",
+   "how_far": "이 자리가 실패하는 모습은 '서버가 모자라 접속이 막히는 것'입니다 — Dead Rails 때 쓸 수 있는 CPU 를 다 쓴 일이 그 예입니다.[4]",
+   "refs": [4, 6, 8],
+   "study": ["roblox-records", "roblox-outage"]
+  },
+  {
+   "section": "task",
+   "quote": "Scale the team to support ongoing growth and new product features.",
+   "short": "서비스가 커지고 새 기능(특히 AI)이 붙는 만큼 팀도 키운다.",
+   "why": "새 기능이 새 종류의 장비를 부릅니다. AI 추론 파이프라인은 2023년 초 50개 미만에서 2024년 약 250개로 늘었고, 2026년 발표한 실사 그래픽 기능은 엣지 데이터센터 옆에 H200/B200급 GPU 를 둔다고 했습니다.[5][6]",
+   "how_far": "약 20명 조직에서 출발합니다.[1] 어느 갈래(용량·배치·자동화·FinOps)에 먼저 사람을 넣을지가 디렉터의 판단입니다 {추론}.",
+   "refs": [1, 5, 6],
+   "study": ["roblox-records"]
+  },
+  {
+   "section": "task",
+   "quote": "Drive improvements in partnership with other engineering teams across Roblox",
+   "short": "용량 문제는 대부분 다른 팀 서비스에서 생기니, 그 팀들과 같이 고친다.",
+   "why": "Roblox 는 1,600개가 넘는 마이크로서비스의 피크 사용 데이터를 모으고, 'TACO Tuesday' 라는 이름으로 일부 서비스의 용량을 실제 운영에서 일부러 줄여 시험합니다.[4] 서버를 더 사는 것보다 서비스가 덜 쓰게 고치는 쪽이 쌀 때가 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**용량 시험** — 서비스 용량을 줄여 보고 버티는지 확인한다(TACO Tuesday).[4]",
+     "**팀별 용량 보기** — 각 팀이 자기 CPU 용량을 관리하는 대시보드(C3).[4]",
+     "**큰 업데이트 검토** — 목요일에 인기 게임 업데이트의 용량을 미리 본다.[4]"
+    ]
+   },
+   "refs": [4],
+   "study": ["roblox-records", "art-capacity"]
+  },
+  {
+   "section": "task",
+   "quote": "Create a culture and practice of production excellence, security, and cost-efficiency",
+   "short": "운영 품질·보안·비용 효율을 습관으로 만드는 일 — 셋 다 지표로 잰다.",
+   "why": "Infrastructure 그룹은 가용성·서비스 원가·생산성을 핵심 지표로 삼는다고 밝혔습니다.[3] 목표는 월간 사용자 가동률 99.99%입니다.[2] 매주 월요일 장애 회고로 한 주를 시작합니다.[4]",
+   "actually": {
+    "items": [
+     "**production excellence** — 장애 회고, 상시 카오스 시험(일부러 장애를 내 보는 시험).[4]",
+     "**security** — 엣지 데이터센터가 코어 서비스 앞의 방화벽 역할을 한다.[4] 폐기 장비의 데이터 삭제도 여기 든다 {추론}.",
+     "**cost-efficiency** — 서비스 원가를 지표로 본다.[3]"
+    ]
+   },
+   "refs": [2, 3, 4],
+   "study": ["sre-auxon", "roblox-outage"]
+  },
+  {
+   "section": "task",
+   "quote": "Hire and develop senior engineers, managers, and leaders",
+   "short": "시니어 엔지니어·매니저·리더를 뽑고 키운다 — 디렉터 일의 큰 몫.",
+   "why": "약 20명이 네 갈래로 나뉘어 있어 갈래마다 이끌 사람이 필요합니다.[1] Roblox 는 직무·레벨·지역·성과 구간이 같으면 연봉이 같은 공식형 보상을 쓴다고 밝혔습니다 — 사람을 뽑고 올릴 때 레벨 판단이 곧 보상입니다.[11]",
+   "how_far": "매니저 밑에 매니저가 있는 구조(관리자의 관리자)를 다뤄 본 경험을 보는 문장입니다 {추론}.",
+   "refs": [1, 11]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborative, low-ego environment where candid feedback is welcomed and acted on.",
+   "short": "솔직한 피드백을 반기고 실제로 반영하는 분위기 — 지원자 성향 칸에 적힌 문장.",
+   "why": "공고의 '당신은(You are)' 칸에 이 한 줄만 있습니다.[1] 용량 계획은 수요 팀·구매·재무·데이터센터 사이에서 숫자를 두고 이견이 늘 생기는 자리라, 남의 숫자를 반박하고 자기 숫자를 반박당하는 일이 잦습니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience in infrastructure, data center operations, or related fields, with at least 3 years in a director-level or senior leadership role.",
+   "short": "인프라·데이터센터 경력 10년 이상, 그중 디렉터급 리더 3년 이상.",
+   "why": "약 20명을 이끌고 분기 단위 데이터센터 구축을 책임지는 자리입니다.[1] 기본급이 연 39만~45만 달러대로, 같은 그룹 시니어 하드웨어 엔지니어 공고(24만~29만 달러대)보다 한 단계 위입니다.[1][9]",
+   "how_far": "숫자는 거르는 기준입니다. 경력이 모자라면 같은 조직의 개발 자리(DCIM·자동화)나 하드웨어·데이터센터 엔지니어 자리가 현실적인 입구입니다.[9][10] {추론}",
+   "refs": [1, 9, 10]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise in capacity planning and supply-demand analysis for large-scale infrastructure environments.",
+   "short": "큰 인프라에서 수요와 공급을 맞추는 용량 계획을 깊이 해 본 사람.",
+   "why": "업무 첫 갈래가 용량 계획입니다.[1] Roblox 는 피크 동시 접속이 두 달 만에 두 배가 되는 서비스라 예측이 틀리면 바로 접속이 막힙니다.[4]",
+   "actually": {
+    "items": [
+     "**수요 예측** — 추세 + 사건(업데이트·연휴)을 나눠 본다.",
+     "**공급 계획** — 납기·전력·자리 제약 안에서 주문을 짠다.",
+     "**제약 기반 계획** — Google 은 '서버 몇 대'가 아니라 '어떤 조건을 지켜야 하나(지연·이중화)'를 적으면 도구가 배치를 계산하는 방식을 썼다.[12]"
+    ]
+   },
+   "how_far": "'깊이' 는 숫자를 내 본 것을 넘어 **틀렸을 때 왜 틀렸는지 설명하고 모델을 고쳐 본 경험**입니다 {추론}.",
+   "refs": [1, 4, 12],
+   "study": ["art-capacity", "sre-auxon"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on familiarity with DCIM systems and data center automation — this role is lower in the stack than platform software (not Kubernetes/cloud-native).",
+   "short": "DCIM·데이터센터 자동화를 직접 다뤄 본 사람. 쿠버네티스가 아니라 그 아래(랙·전원·서버) 층이다.",
+   "why": "공고가 이례적으로 '쿠버네티스·클라우드 네이티브가 아니다' 라고 못 박았습니다.[1] 수집된 공고 데이터의 기술 태그에 Kubernetes 가 붙어 있지만 그건 이 부정문에서 나온 것입니다. Roblox 는 쿠버네티스 대신 HashiCorp Nomad 를 베어메탈(자체 서버)에 올려 썼다고 알려져 있고[18], 이 자리는 그보다도 아래 — 물리 장비 층입니다.[1]",
+   "actually": {
+    "items": [
+     "**DCIM 데이터 모델** — 사이트·랙·장비·포트·케이블·전력.[13]",
+     "**프로비저닝 자동화** — 새 서버가 켜지면 OS·펌웨어를 자동으로 깔기 {추론}.",
+     "**장비 상태 흐름** — 입고 → 시험 → 운영 → 수리 → 폐기 상태를 기록과 맞추기.[10]"
+    ]
+   },
+   "how_far": "hands-on 이 붙어 있어 도구를 써 본 수준이 아니라 **직접 만들거나 고쳐 본 경험**을 봅니다.[1] 공부로 채우려면 NetBox 를 설치해 가상 데이터센터 하나를 기록해 보는 것이 가장 빠릅니다 {추론}.",
+   "refs": [1, 10, 13, 18],
+   "study": ["netbox-docs", "dc-as-computer"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience working across supply chain systems, hardware procurement, and deployment execution.",
+   "short": "구매·공급망 시스템, 하드웨어 주문, 현장 설치까지 이어서 해 본 경험.",
+   "why": "업무 둘째 갈래(배치·납품)가 구매부터 설치·설정까지입니다.[1] 2025년 설비투자 4억 4,100만 달러 대부분이 이 줄을 지나갑니다.[7]",
+   "actually": {
+    "items": [
+     "**공급망 시스템** — 주문·납기·재고를 관리하는 ERP 같은 시스템과 DCIM 을 잇기 {추론}.",
+     "**하드웨어 구매** — 사양 확정 → 업체 견적 → 주문 → 납기 추적 {추론}.",
+     "**배치 실행** — 입고·설치·시험을 일정대로.[10]"
+    ]
+   },
+   "how_far": "세 단계를 '가로질러(across)' 본 경험 — 한 단계만 해 본 사람보다 단계 사이의 빈틈(주문한 수량과 꽂힌 수량이 다른 것)을 아는 사람을 찾습니다 {추론}.",
+   "refs": [1, 7, 10],
+   "study": ["dc-as-computer"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven ability to lead and scale cross-functional teams including software engineers, planners, and operations specialists.",
+   "short": "개발자·계획 담당·운영 전문가가 섞인 팀을 이끌고 키워 본 실적.",
+   "why": "네 갈래의 사람 종류가 다릅니다 — 자동화 갈래는 개발자, 용량 갈래는 계획 담당, 배치 갈래는 운영, FinOps 는 재무 쪽입니다.[1]",
+   "how_far": "proven(증명된)이 붙어 있어 면접에서 팀 규모·성과를 숫자로 묻습니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong analytical and communication skills; comfortable translating complex infrastructure decisions for C-suite audiences.",
+   "short": "복잡한 인프라 결정을 경영진(CEO·CFO)이 알아듣게 숫자로 설명하는 능력.",
+   "why": "데이터센터 하나·GPU 묶음 하나가 분기 실적에 보이는 돈입니다 — 2025년 설비투자 4억 4,100만 달러, 데이터센터 임대 고정 지급액 9억 9,040만 달러.[7] Roblox 는 임원도 주말 당번을 서는 회사라고 썼습니다.[4]",
+   "actually": {
+    "items": [
+     "**한 장으로** — '지금 사지 않으면 몇 월에 접속이 막힌다' 처럼 결과로 말한다 {추론}.",
+     "**선택지와 값** — 자체 구매·클라우드·미루기 세 가지의 비용과 위험을 나란히 {추론}."
+    ]
+   },
+   "refs": [4, 7],
+   "study": ["cloud-finops-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with AI/GPU infrastructure - Roblox is actively building GPU factory capacity aligned with NVIDIA's next-generation hardware roadmap.",
+   "short": "GPU 인프라를 아는 사람 — Roblox 가 NVIDIA 다음 세대 GPU 로 'GPU 공장'을 짓는 중이라서.",
+   "why": "2024년 기준 GPU 1,000개 넘게를 데이터센터 두 곳과 클라우드에 두고 AI 추론을 돌렸고[5], 2026년 실사 그래픽 기능은 엣지 옆 H200/B200급 GPU 에서 돈다고 했습니다.[6] 10-K 는 GPU 인프라를 자체 데이터센터와 클라우드 양쪽에서 늘리겠다고 적었습니다.[7] 같은 그룹의 GPU 하드웨어 엔지니어 공고는 NVIDIA HGX/MGX 플랫폼·NVLink·HBM·고발열 장비 수랭을 요구합니다.[9]",
+   "actually": {
+    "intro": "용량 계획 입장에서 GPU 가 CPU 서버와 다른 점입니다.",
+    "items": [
+     "**랙 하나가 전기를 훨씬 많이 먹는다** — NVIDIA GB200 NVL72 랙 하나가 약 120kW 입니다.[15] 공랭 일반 서버 랙은 보통 그 몇 분의 1이라 같은 전산실에 그냥 못 넣는다 {추론}.",
+     "**납기가 길고 세대가 빨리 바뀐다** — 다음 세대 로드맵에 맞춰 주문 시점을 잡는다.[1]",
+     "**묶음으로 산다** — GPU 끼리 고속으로 잇는 망(NVLink·InfiniBand)까지 한 묶음.[9]"
+    ]
+   },
+   "how_far": "공고의 두 번째 목록(이름 없이 '자격' 바로 뒤에 붙은 네 줄)에 있습니다 — 첫 목록과 따로 묶인 것으로 보아 있으면 좋은 쪽으로 읽힙니다 {추론}. 용량 계획 관점의 차이(전력·냉각·납기)를 설명할 수 있으면 됩니다.",
+   "refs": [1, 5, 6, 7, 9, 15],
+   "study": ["nvidia-gb200", "dc-as-computer"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience managing a FinOps function or cloud cost optimization at scale.",
+   "short": "큰 규모에서 FinOps 조직을 맡았거나 클라우드 비용을 줄여 본 경험.",
+   "why": "업무 넷째 갈래가 FinOps 이고, 그 조직을 키우는 것이 과제입니다.[1]",
+   "actually": {
+    "items": [
+     "**비용 배분** — 팀·서비스별 태그로 나누기.[14]",
+     "**예측과 예산** — 클라우드 지출을 분기 앞서 잡기.[14]",
+     "**최적화** — 쓰지 않는 자원 정리, 약정 할인, 자체 서버로 옮길 몫 고르기.[5][14]"
+    ]
+   },
+   "how_far": "두 번째 목록이라 우대에 가깝게 읽힙니다 {추론}. 없으면 FinOps Foundation 의 틀(보이게 → 최적화 → 운영)로 내가 해 본 비용 절감을 다시 설명할 수 있으면 됩니다.[14]",
+   "refs": [1, 5, 14],
+   "study": ["cloud-finops-ko", "finops-dc"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Background in hyperscale, colocation, or edge data center environments.",
+   "short": "초대형(하이퍼스케일)·임대형(코로케이션)·엣지 데이터센터 중 어디서든 일해 본 배경.",
+   "why": "Roblox 의 데이터센터는 임대 계약으로 운영되고(코로케이션)[7], 게임 서버는 전 세계 엣지 데이터센터에서 돕니다.[4] 셋 다 이 자리와 맞닿아 있습니다.",
+   "actually": {
+    "items": [
+     "**하이퍼스케일** — 수십만 대 규모, 서버를 한 대가 아니라 랙·전산실 단위로 다룬다.[17]",
+     "**코로케이션** — 건물·전기·냉각은 업체가, 랙 안은 우리가. 계약 전력이 곧 용량 한도.[7] {추론}",
+     "**엣지** — 작은 사이트가 많고 현장 인력이 없어 원격·자동화가 핵심.[10]"
+    ]
+   },
+   "how_far": "세 가지 중 하나면 됩니다(or).[1]",
+   "refs": [1, 4, 7, 10, 17],
+   "study": ["dc-as-computer"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exposure to liquid cooling infrastructure for high-density compute.",
+   "short": "고밀도 장비(GPU)를 물로 식히는 수랭 설비를 접해 본 경험.",
+   "why": "GPU 랙 하나가 약 120kW 를 쓰고 그 열을 직접 수랭(칩 위에 냉각판을 대고 물을 돌리는 방식)으로 뺍니다.[15][16] 같은 그룹 GPU 하드웨어 공고도 수랭 지식을 요구합니다.[9]",
+   "actually": {
+    "items": [
+     "**냉각 분배 장치(CDU)** — 건물 냉각수와 랙 안 냉각수 사이에서 열을 주고받는 장치 — 랙 안·줄 단위가 있다.[16]",
+     "**전산실 개조** — 바닥 하중·배관·전력 버스바가 공랭 전산실과 다르다.[16] {추론}",
+     "**용량 계획 영향** — 수랭 칸이 몇 개 있느냐가 GPU 를 몇 랙 들일 수 있느냐를 정한다 {추론}."
+    ]
+   },
+   "how_far": "exposure(접해 봄)라 설계자일 필요는 없습니다.[1] 왜 수랭이 필요한지(공랭으로는 랙당 열을 못 뺀다)와 용량 계획에 무엇이 바뀌는지를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [1, 9, 15, 16],
+   "study": ["nvidia-gb200", "dc-as-computer"]
+  }
+ ],
+ "resources": [
+  {
+   "id": "roblox-records",
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "by": "Anupam Singh · Roblox · 2025-06",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 공고의 배경 그 자체. 엣지 24곳·코어 2곳, 2년 앞 용량 계획, 요일별 용량 회의, 주말 클라우드 버스팅을 회사가 직접 설명한다."
+  },
+  {
+   "id": "roblox-cells",
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "by": "Daniel Sturman · Max Ross · Michael Wolf · Roblox · 2023-12",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "서버 3만 6천 → 14만 5천 대, 예비 서버 없이 셀로 옮긴 방법, 하드웨어 조각 모음 — 공급이 빠듯할 때 수요·공급을 맞춘 실제 사례."
+  },
+  {
+   "id": "roblox-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022-01",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "73시간 장애 보고서. 더 빠른 서버로 바꿔도 안 풀린 이유(NUMA)까지 — '장비를 더 넣으면 된다'가 늘 답이 아니라는 운영 감각."
+  },
+  {
+   "id": "sre-auxon",
+   "title": "Site Reliability Engineering — 18장 Software Engineering in SRE (Auxon 사례)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/software-engineering-in-sre/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "용량 계획을 손 계산에서 '조건을 적으면 배치를 계산하는' 도구로 바꾼 Google 사례. 용량 계획 도구 자동화 요건에 바로 맞는다."
+  },
+  {
+   "id": "art-capacity",
+   "title": "The Art of Capacity Planning (2판)",
+   "by": "Arun Kejariwal · John Allspaw · O'Reilly · 2017",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/the-art-of/9781491939192/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "측정 → 추세 예측 → 배치 → 자동 확장 순서로 용량 계획을 정리한 책. 용량 모델·수요 공급 분석 요건의 교과서."
+  },
+  {
+   "id": "dc-as-computer",
+   "title": "The Datacenter as a Computer: Designing Warehouse-Scale Machines (3판)",
+   "by": "Luiz André Barroso · Urs Hölzle · Parthasarathy Ranganathan · Springer · 2019",
+   "kind": "book",
+   "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "데이터센터를 한 대의 컴퓨터로 보는 Google 의 책(공개 무료). 전력·냉각·가동률·비용(TCO) 장이 하이퍼스케일·전력 제약 요건에 맞는다."
+  },
+  {
+   "id": "netbox-docs",
+   "title": "NetBox 문서 — DCIM 데이터 모델(사이트·랙·장비·케이블·전력)",
+   "by": "NetBox Labs",
+   "kind": "doc",
+   "url": "https://netboxlabs.com/docs/netbox/models/dcim/rack",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "오픈소스 DCIM 의 데이터 구조. DCIM 시스템을 만들고 유지하는 요건을 손으로 익히는 가장 빠른 길(직접 설치해 기록해 본다)."
+  },
+  {
+   "id": "cloud-finops-ko",
+   "title": "Cloud FinOps, 제 2판 (한국어판)",
+   "by": "J.R. Storment · Mike Fuller · O'Reilly · 2025 (AI 번역판)",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9798341653559/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "FinOps 조직을 만드는 법(보이게 → 최적화 → 운영)과 예측 장. FinOps 기능을 키우는 업무·요건에 맞는다. 원서 2판은 2023년."
+  },
+  {
+   "id": "finops-dc",
+   "title": "FinOps Framework — Data Center 범위",
+   "by": "FinOps Foundation",
+   "kind": "doc",
+   "url": "https://www.finops.org/framework/scope/data-center/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자체 데이터센터 비용을 클라우드처럼 '쓴 만큼'으로 보이게 하는 방법(태그 규칙·예산·예측). 자체 서버 대 클라우드 배분 결정의 근거 만들기."
+  },
+  {
+   "id": "nvidia-gb200",
+   "title": "NVIDIA DGX GB200 User Guide — Hardware",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "GPU 랙 하나의 전력·냉각 사양. AI/GPU 인프라·수랭 요건에서 용량 계획이 왜 달라지는지 숫자로 본다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Roblox 인프라 지도 그리기",
+   "time": "1주",
+   "goal": "코어·엣지·클라우드가 각각 무엇을 맡고, 왜 자체 서버 위주인지 설명할 수 있다.",
+   "task": "Roblox 글 세 편을 읽고 코어 2곳·엣지 20여 곳·클라우드 버스팅을 한 장 그림으로 그린 뒤, 요일별 용량 회의(월~금)를 표로 정리한다.",
+   "resources": ["roblox-records", "roblox-cells", "roblox-outage"]
+  },
+  {
+   "title": "용량 모델 만들기",
+   "time": "2~3주",
+   "goal": "수요 예측을 서버 대수와 주문 시점으로 바꾸는 모델을 코드로 돌린다.",
+   "task": "가상 동시 접속 2년치(주말 피크·업데이트 튐 포함)를 만들어 추세 + 사건으로 예측하고, 서버당 인원·여유분·납기를 넣어 '언제 몇 대를 주문해야 하나' 표를 뽑는다. 지난 3개월은 예측 대 실제를 비교한다.",
+   "resources": ["art-capacity", "sre-auxon"]
+  },
+  {
+   "title": "DCIM 직접 써 보기",
+   "time": "2주",
+   "goal": "랙·장비·케이블·전력을 기록하고, 그 기록으로 배치 가능 여부를 계산할 수 있다.",
+   "task": "NetBox 를 로컬에 띄워 가상 전산실(랙 10개·서버 200대)을 넣고, API 로 '자리와 전력이 남는 랙'을 찾는 스크립트와 폐기 단계(서비스 제외 → 삭제 → 기록 갱신)를 상태 흐름으로 만든다.",
+   "resources": ["netbox-docs", "dc-as-computer"]
+  },
+  {
+   "title": "돈으로 보기 — FinOps 와 자체/클라우드 배분",
+   "time": "1~2주",
+   "goal": "가동률·감가상각으로 자체 서버와 클라우드의 손익분기를 계산하고 경영진용 한 장으로 설명한다.",
+   "task": "2단계의 가상 수요를 '늘 쓰는 몫'과 '주말 몫'으로 나눠 각각 자체·클라우드 비용을 계산하고, 팀별 태그로 비용을 나눈 대시보드 한 장을 만든다.",
+   "resources": ["cloud-finops-ko", "finops-dc"]
+  },
+  {
+   "title": "GPU·수랭 (선택)",
+   "time": "1주",
+   "goal": "GPU 랙이 전력·냉각·납기 면에서 CPU 랙과 어떻게 다른지 숫자로 말할 수 있다.",
+   "task": "3단계 가상 전산실에 120kW GPU 랙 4개를 넣는다고 할 때 전력·수랭 칸이 얼마나 필요한지 계산해 본다.",
+   "resources": ["nvidia-gb200", "dc-as-computer"]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $399,420 ~ $457,970**(샌머테이오 본사 기준)이 적혀 있고, 정규직은 따로 **주식 보상**을 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $399,420",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 시작 기본급. 경력·지역·시장 상황에 따라 범위 밖일 수도 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $457,970",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 정규직은 주식 보상 대상이다 [1]"
+   },
+   {
+    "label": "같은 그룹 시니어 하드웨어 엔지니어(GPU) 기본급",
+    "value": "연 $243,290 ~ $295,250",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Infrastructure 그룹의 Senior Hardware Engineer - GPU & AI Infrastructure 공고(샌머테이오) [9]"
+   },
+   {
+    "label": "같은 그룹 시니어 데이터센터 엔지니어 기본급",
+    "value": "연 $162,950 ~ $195,900",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "시카고 근무 공고인데 범위 문구는 '샌머테이오 본사 기준'으로 적혀 있어 시카고에 그대로 맞는지는 불확실하다 [10]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 미국 공고에는 숫자가 있다 [19]. Roblox 는 직무·레벨·지역·성과 구간이 같으면 같은 연봉을 주는 공식형 보상을 쓰고, 주식은 분기마다 나눠 새로 준다고 밝혔다 [11]. 그래서 범위 안 위치는 협상보다 레벨 판정으로 정해진다 {추론}. 10-K 에는 직원 평균 급여가 나오지 않아 회사 평균 줄은 싣지 않았다 [7]."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식 보상", "detail": "정규직 모두 대상. 분기마다 새 주식을 주는 방식(연간 목표를 네 번에 나눠 줌), 기대 이상 성과에 재량 주식(Roblox Recognition Award)"},
+   {"name": "공식형 보상", "detail": "직무·레벨·지역·성과 구간이 같으면 같은 연봉"},
+   {"name": "사내 식사", "detail": "아침·점심·간식·음료를 사내 식당에서"},
+   {"name": "건강 측정", "detail": "사내 생체 검사·DEXA(체성분) 촬영, 착용형 기기 비용 지원"},
+   {"name": "운동", "detail": "사내·온라인 1:1 건강 코칭"},
+   {"name": "마음 건강", "detail": "직원과 부양가족 1인당 연 25회 상담·치료 지원"},
+   {"name": "출근", "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택"}
+  ],
+  "note": "주식 대상과 출근 요일은 이 공고 [1], 나머지는 Roblox 보상·복지 책임자가 쓴 2025년 4월 공식 글 [11]이다. 글에 지역 범위가 적혀 있지 않고, 채용 사이트의 보상 안내는 지역·고용 형태마다 자격이 다르다고 적었다 [20]. 의료보험·퇴직연금(401k) 세부는 공식 자료에서 확인하지 못해 싣지 않았다."
+ },
+ "location": {
+  "name": "Roblox 본사 (샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "note": "공고 근무지는 'San Mateo, CA, United States' 이고 [1], 주소는 2025년 10-K 표지의 본사 주소다 [7]. 미국 비자 일부 종류는 고용이 어렵고 H-1B 신규 후원도 지금은 못 할 수 있다고 공고가 적었다 [1]."
+ },
+ "fit": {
+  "good": [
+   "숫자로 미래를 약속하고 그 약속을 지키는 데서 보람을 느끼는 사람",
+   "쿠버네티스 아래 — 전기·랙·서버 주문이 궁금한 사람[1]",
+   "엑셀로 하던 계획을 코드·도구로 바꾸는 걸 좋아하는 사람[1][12]",
+   "재무·구매·엔지니어 사이에서 통역하는 게 편한 사람[1]"
+  ],
+  "hard": [
+   "디렉터 자리 — 경력 10년·리더 3년이 기준이다[1]",
+   "클라우드 네이티브 플랫폼 일을 원하면 맞지 않는다고 공고가 직접 적었다[1]",
+   "주말 피크 대응이 잦다 — 임원도 당번을 선다[4]",
+   "미국 비자 지원이 제한적이다[1]"
+  ]
+ },
+ "interview": [
+  {"q": "피크 동시 접속이 두 달 만에 두 배가 됐습니다. 다음 분기 서버 주문 숫자를 어떻게 정하겠어요?", "a": "2025년 4~6월 실제로 있었던 일.[4]"},
+  {"q": "서버는 12시간 안에 못 꽂습니다. 주말 피크를 어떻게 넘기죠? 그 비용은요?", "a": "회사가 클라우드 가상 엣지로 푼 문제.[4]"},
+  {"q": "어떤 서비스를 자체 서버에, 어떤 걸 클라우드에 두나요? 기준은?", "a": "자체 사설 클라우드가 싸다고 한 근거와 CPU 추론 이전.[3][5]"},
+  {"q": "자리는 남는데 전기가 모자란 전산실에 GPU 를 넣어야 한다면?", "a": "GPU 랙 120kW 와 수랭 요건.[9][15]"},
+  {"q": "DCIM 기록과 실제 랙이 다르면 어떻게 알아채고 어떻게 맞추겠어요?", "a": "DCIM 팀을 이끄는 업무와 장비 상태 흐름.[1][13]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "Roblox 채용 · Director, Capacity Planning & Engineering", "url": "https://careers.roblox.com/jobs/8186634", "kind": "posting", "date": "2026-09 게시, 2026-12 갱신", "note": "업무 네 갈래·자격·급여 범위·약 20명 팀. Greenhouse 공개 API 로 원문 구조(목록 두 개)를 확인"},
+  {"n": 2, "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient", "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient", "kind": "company", "date": "2023-12", "note": "CTO 외 · 서버 수 변화, 셀, 하드웨어 조각 모음, 99.99%"},
+  {"n": 3, "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox", "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox", "kind": "company", "date": "2024-07", "note": "서버 13만 5천 대 이상, 사설 클라우드가 싸다는 판단, 핵심 지표"},
+  {"n": 4, "title": "The Infrastructure Supporting Record-Breaking Experiences", "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games", "kind": "company", "date": "2025-06", "note": "SVP Engineering · 엣지 24·코어 2, 2년 앞 계획, 요일별 용량 회의, 클라우드 버스팅"},
+  {"n": 5, "title": "Running AI Inference at Scale in the Hybrid Cloud", "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud", "kind": "company", "date": "2024-09", "note": "GPU 1,000개 이상, CPU 추론 자체 데이터센터 이전"},
+  {"n": 6, "title": "Introducing the Roblox Hybrid Architecture (Roblox Reality)", "url": "https://about.roblox.com/newsroom/2026/04/roblox-reality-hybrid-architecture-democratizing-photorealistic-multiplayer-gaming", "kind": "company", "date": "2026-04", "note": "엣지 26곳 이상, 최대 4,500만 동시, 엣지 옆 H200/B200급 GPU"},
+  {"n": 7, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "date": "2026-02", "note": "데이터센터 위치·임대, 인프라·안전 비용, 설비투자 4억 4,100만 달러, GPU 확대, 본사 주소"},
+  {"n": 8, "title": "Roblox Return to Service 10/28-10/31 2021", "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021", "kind": "company", "date": "2022-01", "note": "73시간 장애 보고서"},
+  {"n": 9, "title": "Roblox 채용 · Senior Hardware Engineer - GPU & AI Infrastructure", "url": "https://careers.roblox.com/jobs/7463674", "kind": "posting", "date": "2025-12 게시", "note": "같은 Infrastructure 그룹 · HGX/MGX·NVLink·수랭·급여 범위"},
+  {"n": 10, "title": "Roblox 채용 · Senior Data Center Engineer (Chicago)", "url": "https://careers.roblox.com/jobs/8287825", "kind": "posting", "date": "2026-10 게시", "note": "엣지 데이터센터 · 설치·고장 처리·폐기, 스마트 핸즈, 자동화"},
+  {"n": 11, "title": "Health, Wealth, Happiness (Roblox Total Rewards)", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04", "note": "VP Total Rewards · 공식형 보상, 분기 주식, 복지"},
+  {"n": 12, "title": "Site Reliability Engineering 18장 · Auxon 사례 (Google)", "url": "https://sre.google/sre-book/software-engineering-in-sre/", "kind": "reference", "note": "용량 계획 자동화의 공개 사례 — Roblox 자료 아님"},
+  {"n": 13, "title": "NetBox 문서 · DCIM 모델", "url": "https://netboxlabs.com/docs/netbox/models/dcim/rack", "kind": "reference", "note": "오픈소스 DCIM 의 데이터 구조 — Roblox 가 쓰는 도구라는 뜻 아님"},
+  {"n": 14, "title": "FinOps Foundation · FinOps Framework Data Center 범위", "url": "https://www.finops.org/framework/scope/data-center/", "kind": "reference", "note": "2025년 틀 개정 때 범위(Scopes) 추가"},
+  {"n": 15, "title": "NVIDIA DGX GB200 User Guide · Hardware", "url": "https://docs.nvidia.com/dgx/dgxgb200-user-guide/hardware.html", "kind": "reference", "note": "랙 전력 약 120kW"},
+  {"n": 16, "title": "NVIDIA Contributes NVIDIA GB200 NVL72 Designs to Open Compute Project", "url": "https://developer.nvidia.com/blog/nvidia-contributes-nvidia-gb200-nvl72-designs-to-open-compute-project", "kind": "reference", "date": "2024-10", "note": "수랭 랙·버스바 설계 공개"},
+  {"n": 17, "title": "The Datacenter as a Computer (3판)", "url": "https://link.springer.com/book/10.1007/978-3-031-01761-2", "kind": "reference", "date": "2019", "note": "Google · 전력·냉각·비용"},
+  {"n": 18, "title": "HashiCorp 사례 · Roblox", "url": "https://hashicorp.com/case-studies/roblox", "kind": "reference", "note": "업체 사례 글 — Nomad 를 베어메탈에 올린 이야기"},
+  {"n": 19, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "공고 급여 범위 표기 의무(2023~)"},
+  {"n": 20, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "복지 자격은 지역·고용 형태별로 다르다는 안내"}
+ ],
+ "caveat": "Roblox 용량 계획 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 회사 근거는 Roblox 뉴스룸의 엔지니어링 글 다섯 편·장애 보고서·10-K·같은 그룹 공고 둘이다. 용량 모델의 계수, DCIM 도구 이름, FinOps 조직 구성은 공개되지 않아 Google·NetBox·FinOps Foundation 의 공개 문서로 '보통 이런 것'을 보였다. 데이터센터 수는 자료마다 24·25+·26+ 로 시점에 따라 다르다. 예시 숫자는 모두 가상이다. 2026-12-10 기준."
+}

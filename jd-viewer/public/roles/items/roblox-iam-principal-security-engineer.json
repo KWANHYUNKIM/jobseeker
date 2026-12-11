@@ -1,0 +1,1295 @@
+{
+ "id": "roblox-iam-principal-security-engineer",
+ "company": "Roblox",
+ "role": "Principal Security Software Engineer — IAM",
+ "team": "Security 그룹 · Production IAM 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8099958"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 운영 인프라에서 **누가(사람·서비스·서버·AI 에이전트) 무엇에 닿을 수 있나**를 정하는 신원·접근 체계 — 서비스 사이 mTLS(SPIFFE/SPIRE), 중앙 인가 엔진, 운영 PKI, 엔지니어의 때맞춤 특권 접근 — 의 기술 방향을 정하고 가장 어려운 부분을 직접 만드는 수석 자리입니다.[1]",
+  "env": "자체 데이터센터 + 클라우드[4], 2020년 발표 기준 Vault 로 작업별 인증서·거점별 CA[6]. 회사는 에이전트에게 자격 증명 대신 짧은 신원과 중개 토큰을 주는 구조를 논문으로 냈습니다(하루 약 8,400 토큰).[2] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "보안 도구를 설정하는 사람보다 **회사 전체의 '신원과 권한' 인프라를 분산 시스템으로 설계·구현하는 사람**. 인증서·인가 모델·장애 때도 열리는 접근·AI 에이전트 신원이 일의 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead the architecture for production identity and access. Define and evolve the end-to-end design for machine, workload, human, and AI-agent identity\nacross our hybrid on-prem and cloud fleet, making secure access invisible when it can be and intuitive when it needs attention.",
+   "short": "기계·서비스·사람·AI 에이전트가 '나는 누구'를 증명하는 방식을 자체 데이터센터와 클라우드 전체에 하나로 설계해서.",
+   "why": "이 팀은 기계·워크로드 신원 플랫폼, 중앙 인가 엔진, 운영 접근 관리 플랫폼, 운영 PKI(인증서 발급 체계), 엔지니어의 때맞춤 특권 접근을 책임진다고 공고가 적었습니다.[1] 로블록스는 자체 데이터센터와 클라우드를 같이 쓰고, CISO 는 서비스 사이 통신을 '기본으로 인증된' 상태로 만드는 것을 목표로 삼았다고 썼습니다.[4] 2020년 발표 기준으로 Nomad 컨테이너 약 5만 개·클러스터 24개를 Vault 인증서로 묶고 있었습니다.[6]",
+   "actually": {
+    "intro": "신원의 종류마다 '무엇으로 증명하나'가 다릅니다. 공개된 일반 구조로 보입니다.",
+    "items": [
+     "**사람(직원)** — 사내 업무 앱은 Okta 로 들어오고, 피싱에 강한 비밀번호 없는 인증을 2,500명 넘게 쓴다.[9] 운영 인프라 접근은 이 신원을 이어받아 따로 판단한다 {추론}.",
+     "**워크로드(서비스)** — 사람 대신 서비스가 '나는 결제 서비스'라고 증명. SPIFFE 는 이를 `spiffe://신뢰영역/경로` 꼴 이름과 짧은 인증서로 표준화했다.[20]",
+     "**기계(서버)** — 서버가 진짜 우리 서버인지. 2020년 로블록스는 거점(데이터센터)마다 따로 인증 기관(CA)을 두었다.[6]",
+     "**AI 에이전트** — 엔지니어 대신 일하는 프로그램. 로블록스는 에이전트마다 그 엔지니어에 묶인 짧은 신원을 준다.[2]",
+     "**섞인 환경** — 온프레미스와 클라우드는 신원 체계가 달라서(클라우드는 자체 IAM), 둘을 한 이름 체계로 잇는 게 설계의 큰 몫이다. 우버는 클라우드 넷·호스트 수십만 대를 SPIRE 하나로 묶었다.[22]"
+    ]
+   },
+   "how_far": "수석은 전체 그림(누가 어떤 신원을 어디서 받고, 어떤 신뢰 영역으로 나누나)을 문서로 정하고, 가장 어려운 조각은 직접 만듭니다.[1] 신뢰 영역을 어디서 나누고 기존 시스템과 어떻게 잇나는 SPIFFE 를 만든 사람들의 책이 한 장씩 다룹니다.[21] '보이지 않게 안전하게, 필요할 때만 알기 쉽게'가 공고의 기준이라 개발자 손이 덜 가는 쪽이 좋은 설계입니다.[1] 지원자로서 최소선은 이 네 가지 신원을 한 장 그림으로 그리고 각각의 증명 수단·수명·폐기 방법을 말할 수 있는 것입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    9,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "rbx-ecosystem",
+    "nist-207",
+    "bottom-turtle",
+    "beyondprod"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive mTLS and workload identity to full production enforcement. Lead the technical strategy for our SPIFFE/SPIRE-based identity platform,\nservice-mesh integration, managed service accounts, and certificate issuance, storage, and rotation.",
+   "short": "서비스끼리 서로 인증서를 보여 주고 대화하는 mTLS 를 '켜 볼 수 있음'에서 '안 켜면 못 붙음'까지 밀어서.",
+   "why": "CISO 가 서비스 사이 기본 인증을 목표로 적었고[4] 공고가 이 일을 '완전한 운영 강제'까지 끌고 가라고 했습니다 — 아직 일부는 강제 전이라는 뜻으로 읽힙니다.[1] {추론} 2020년에는 Vault 가 작업마다 인증서를 주고 TLS 인증서를 며칠~1주마다 바꿨으며, 침해가 의심되면 CA 까지 30분 안에 바꿀 수 있었다고 인프라 디렉터가 말했습니다.[6]",
+   "actually": {
+    "intro": "mTLS(상호 TLS — 서버만이 아니라 부르는 쪽도 인증서를 보여 주는 TLS)를 운영 전체에 강제하는 흔한 순서입니다.",
+    "items": [
+     "**신원 발급** — SPIRE 서버가 서명 기관 노릇을 하고, 각 노드의 SPIRE 에이전트가 '이 프로세스가 정말 그 서비스인가'를 확인(증명)한 뒤 짧은 인증서(SVID)를 준다.[20]",
+     "**서비스 메시 연결** — 앱 코드를 고치지 않고 옆에 붙은 프록시가 인증서를 받아 mTLS 를 대신 건다. 메시 밖 서비스는 라이브러리로 직접 건다.[20][26]",
+     "**관리형 서비스 계정** — 사람이 만든 공유 계정·고정 비밀번호를 없애고, 서비스마다 플랫폼이 관리하는 계정으로 바꾼다 {추론}.",
+     "**발급·보관·교체** — 수명을 시간 단위로 짧게 해서 폐기 목록에 기대지 않고 만료로 끝낸다. Vault PKI 문서도 짧은 수명을 권한다.[23]",
+     "**강제로 넘기기** — '관찰만(허용 + 기록)' → '서비스별 강제' → '기본 거부' 순서로, 인증서 없는 호출이 0 이 된 서비스부터 잠근다 {추론}.",
+     "**큰 규모의 함정** — 우버는 노드 25만+ 에서 SPIRE 서버 부하를 캐시로 40% 줄여야 했다.[22]"
+    ]
+   },
+   "how_far": "강제 전환의 위험은 '인증서 발급이 멈추면 서비스가 다 멈춘다'입니다 — 그래서 발급 체계 자체의 가용성이 설계의 중심입니다.[1][10] 개발자에게 필요한 최소선: TLS 핸드셰이크에서 상호 인증이 어디서 일어나는지, 인증서 이름 칸에 무엇을 넣는지, 만료 전에 어떻게 갈아 끼우는지를 직접 해 보는 것.",
+   "refs": [
+    1,
+    4,
+    6,
+    10,
+    20,
+    22,
+    23,
+    26
+   ],
+   "study": [
+    "spiffe-overview",
+    "bottom-turtle",
+    "uber-spire",
+    "vault-pki"
+   ],
+   "examples": [
+    {
+     "title": "SPIFFE 식 짧은 인증서 하나 만들어 보기 (Python cryptography)",
+     "lang": "python",
+     "code": "import datetime as dt\nfrom cryptography import x509\nfrom cryptography.x509.oid import NameOID\nfrom cryptography.hazmat.primitives import hashes\nfrom cryptography.hazmat.primitives.asymmetric import ec\n\nnow = dt.datetime(2026, 12, 10, 9, 0, tzinfo=dt.timezone.utc)\nca_key = ec.generate_private_key(ec.SECP256R1())\nca_name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, \"example-ca\")])\nca = (x509.CertificateBuilder().subject_name(ca_name).issuer_name(ca_name)\n      .public_key(ca_key.public_key()).serial_number(1)\n      .not_valid_before(now).not_valid_after(now + dt.timedelta(days=1))\n      .add_extension(x509.BasicConstraints(ca=True, path_length=None), True)\n      .sign(ca_key, hashes.SHA256()))\nkey = ec.generate_private_key(ec.SECP256R1())\nspiffe_id = \"spiffe://example.org/ns/payments/sa/checkout\"\nsvid = (x509.CertificateBuilder().subject_name(x509.Name([]))\n        .issuer_name(ca_name).public_key(key.public_key()).serial_number(2)\n        .not_valid_before(now).not_valid_after(now + dt.timedelta(hours=1))\n        .add_extension(x509.SubjectAlternativeName(\n            [x509.UniformResourceIdentifier(spiffe_id)]), True)\n        .sign(ca_key, hashes.SHA256()))\nca_key.public_key().verify(svid.signature, svid.tbs_certificate_bytes,\n                           ec.ECDSA(hashes.SHA256()))\nsan = svid.extensions.get_extension_for_class(x509.SubjectAlternativeName).value\nprint(\"ID:\", san.get_values_for_type(x509.UniformResourceIdentifier)[0])\nlife = svid.not_valid_after_utc - svid.not_valid_before_utc\nhalf = svid.not_valid_before_utc + life / 2\nprint(\"수명:\", life, \"| 갱신 시각(절반):\", half.strftime(\"%H:%M\"))\nprint(\"서명 검증: 통과\")\n",
+     "body": "인증서 이름 칸(URI SAN)에 서비스 신원을 넣고 수명을 1시간으로. 실제 SPIRE 는 에이전트가 이걸 자동으로 받고 만료 전에 갈아 끼운다[20]. 수명 절반에서 갱신은 흔한 기본값을 따라 해 본 것이다 {추론}.\n\n실행 결과:\nID: spiffe://example.org/ns/payments/sa/checkout\n수명: 1:00:00 | 갱신 시각(절반): 09:30\n서명 검증: 통과"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Advance just-in-time, least-privilege access for engineers. Architect just-in-time, least-privilege, and break-glass access to production, replacing\nstatic, long-lived credentials with short-lived, auditable access that stays reliable even during dependency or identity-provider outages.",
+   "short": "엔지니어가 운영 서버에 들어갈 때 상시 권한 대신 이유·승인·만료가 붙은 잠깐짜리 권한을 받게 해서.",
+   "why": "공고는 고정된 오래 사는 자격 증명을 짧고 감사 가능한 접근으로 바꾸고, 신원 제공자(IdP)나 다른 의존 시스템이 죽어도 접근이 되게 하라고 적었습니다.[1] 2021년 로블록스 SRE 는 국외 직원의 운영 접근을 VPN 으로 하는데 자동화가 어렵다고 했고, 접근 시점에 만드는 만료형 자격 증명을 목표로 Boundary 를 시험했습니다.[7] 2020년에는 이미 짧게 사는 SSH 인증서를 썼다고 말했습니다.[6]",
+   "actually": {
+    "intro": "때맞춤(JIT)·최소 권한·비상 접근을 묶은 일반 구조입니다.",
+    "items": [
+     "**요청** — '무엇을·왜(장애 번호)·얼마나'를 적고 요청. 승인은 본인이 아닌 다른 사람.",
+     "**발급** — 승인되면 그 시간만큼만 사는 SSH 인증서·DB 계정·쿠버네티스 역할을 즉석에서 만든다(Vault 가 이런 동적 자격 증명을 만든다).[23]",
+     "**기록** — 누가 언제 무엇을 했는지 세션째 남겨 나중에 검토.",
+     "**비상(break-glass)** — 승인자도 IdP 도 없는 큰 장애 때 쓰는 문. 마이크로소프트는 비상 계정을 최소 둘 두고, 평소 차단 정책에서 빼며, 쓰일 때마다 경보를 걸고, 90일마다 점검하라고 권한다.[29]",
+     "**의존성 끊기** — 2021년 73시간 장애는 많은 서비스가 기댄 Consul 이 무너지며 커졌다.[10] 접근 시스템이 바로 그 장애난 시스템에 기대면 고치러 들어갈 수도 없다 — 그래서 공고가 '장애 중에도'를 적었다 {추론}."
+    ]
+   },
+   "how_far": "만료·승인 규칙(몇 분, 누가 승인)은 보안·운영 리더와 같이 정하고, 이 자리는 그 규칙이 돌아가는 시스템과 '장애 때도 열리는 문'을 설계합니다.[1][32] 최소선: 아래 예처럼 권한이 시간에 묶여 사라지는 것과 비상 경로의 경보를 설명할 수 있는 것.",
+   "refs": [
+    1,
+    6,
+    7,
+    10,
+    23,
+    29,
+    32
+   ],
+   "study": [
+    "bsrs",
+    "ms-breakglass",
+    "vault-pki",
+    "rbx-boundary"
+   ],
+   "examples": [
+    {
+     "title": "때맞춤(JIT) 접근과 비상 접근(break-glass)",
+     "lang": "python",
+     "code": "import datetime as dt\n\nT0 = dt.datetime(2026, 12, 10, 14, 0)\ngrants = []\n\n\ndef request(user, role, minutes, reason, approver=None, breakglass=False):\n    if not breakglass and approver in (None, user):\n        return \"거부: 다른 사람 승인 필요\"\n    until = T0 + dt.timedelta(minutes=minutes)\n    grants.append(dict(user=user, role=role, until=until, reason=reason))\n    tail = \" (비상 — 경보 발송, 사후 검토)\" if breakglass else f\" (승인 {approver})\"\n    return f\"허용: {role} ~{until:%H:%M}\" + tail\n\n\ndef allowed(user, role, at):\n    return any(g[\"user\"] == user and g[\"role\"] == role and at < g[\"until\"] for g in grants)\n\n\nprint(request(\"kim\", \"db-admin\", 60, \"INC-42\", approver=\"kim\"))\nprint(request(\"kim\", \"db-admin\", 60, \"INC-42\", approver=\"lee\"))\nprint(\"14:30 접근:\", allowed(\"kim\", \"db-admin\", T0 + dt.timedelta(minutes=30)))\nprint(\"15:05 접근:\", allowed(\"kim\", \"db-admin\", T0 + dt.timedelta(minutes=65)))\nprint(request(\"park\", \"prod-root\", 30, \"IdP 장애\", breakglass=True))\n",
+     "body": "권한은 늘 있는 게 아니라 이유·승인·만료 시각과 함께 잠깐 생긴다. 비상 접근은 승인 없이 열리지만 쓰는 순간 경보가 나간다[29].\n\n실행 결과:\n거부: 다른 사람 승인 필요\n허용: db-admin ~15:00 (승인 lee)\n14:30 접근: True\n15:05 접근: False\n허용: prod-root ~14:30 (비상 — 경보 발송, 사후 검토)"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Evolve the centralized authorization engine and a secure golden path. Mature our centralized authorization engine and the access-control models\nbehind it (RBAC/ABAC and risk-based access) so decisions are consistent, fine-grained, and testable.",
+   "short": "'이 요청을 허락하나'를 서비스마다 따로 짜지 않고 한 엔진이 같은 규칙으로 정하게, 규칙은 시험할 수 있게 만들어서.",
+   "why": "공고는 이미 있는 중앙 인가 엔진과 그 뒤의 접근 모델(RBAC·ABAC·위험 기반)을 키워, 결정이 일관되고 잘게 나뉘며 시험 가능하게 하라고 적었습니다.[1] 로블록스 보안 조직은 안전한 길을 기본값(골든 패스)으로 주는 방식을 말해 왔습니다.[5][8]",
+   "actually": {
+    "intro": "중앙 인가 엔진은 보통 이렇게 생겼습니다(로블록스 내부 구조는 공개되지 않았습니다).",
+    "items": [
+     "**결정과 집행 떼기** — 서비스(집행 지점)는 '허락?'만 묻고, 엔진(결정 지점)이 답한다. 제로 트러스트 기준 문서의 PDP/PEP 구조다.[24]",
+     "**RBAC** — 역할에 권한 묶음을 단다('결제 당번은 결제 DB 읽기'). 단순하지만 역할이 폭발하기 쉽다.",
+     "**ABAC** — 주체·대상·환경의 속성(팀, 데이터 등급, 시간, 기기)으로 정한다.[25]",
+     "**위험 기반** — 낯선 위치·관리 안 되는 기기면 추가 인증을 요구하거나 막는다.",
+     "**관계 기반** — 구글 Zanzibar 는 '이 문서의 소유자 그룹의 구성원'처럼 관계로 권한을 풀고, 한 서비스가 수많은 서비스의 판단을 맡는다.[27]",
+     "**시험 가능** — OPA 처럼 정책을 코드로 두고 단위 시험을 붙이면 규칙을 바꿔도 회귀를 잡는다.[35]"
+    ]
+   },
+   "how_far": "규칙 내용(누가 무엇을)은 각 서비스 팀과 보안이 정하고, 이 자리는 **모델·엔진·골든 패스**(팀이 별 고민 없이 쓰는 기본 연동)를 맡습니다.[1] 엔진은 모든 요청 앞에 서므로 지연 시간·캐시·엔진이 죽었을 때 열지 닫을지(fail-open/closed)가 설계 질문입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    8,
+    24,
+    25,
+    27,
+    35
+   ],
+   "study": [
+    "nist-162",
+    "zanzibar",
+    "opa",
+    "api-sec-action"
+   ],
+   "examples": [
+    {
+     "title": "역할(RBAC) 위에 속성·위험(ABAC·위험 기반)을 얹은 결정",
+     "lang": "python",
+     "code": "ROLES = {\"oncall-payments\": {(\"read\", \"payments-db\"), (\"restart\", \"payments-svc\")}}\n\n\ndef rbac(user, action, res):\n    return any((action, res) in ROLES[r] for r in user[\"roles\"])\n\n\ndef decide(user, action, res, ctx):\n    if not rbac(user, action, res):\n        return \"거부(역할 없음)\"\n    if res.endswith(\"-db\") and not ctx[\"ticket\"]:\n        return \"거부(티켓 없음)\"\n    if not ctx[\"managed\"]:\n        return \"거부(관리 안 되는 기기)\"\n    if ctx[\"risk\"] >= 70:\n        return \"추가 인증 요구(위험 점수 %d)\" % ctx[\"risk\"]\n    return \"허용\"\n\n\nu = {\"name\": \"kim\", \"roles\": [\"oncall-payments\"]}\ncases = [\n    (\"read\", \"payments-db\", dict(ticket=\"INC-42\", managed=True, risk=10)),\n    (\"read\", \"payments-db\", dict(ticket=None, managed=True, risk=10)),\n    (\"restart\", \"payments-svc\", dict(ticket=None, managed=False, risk=10)),\n    (\"restart\", \"payments-svc\", dict(ticket=None, managed=True, risk=85)),\n    (\"drop\", \"payments-db\", dict(ticket=\"INC-42\", managed=True, risk=0)),\n]\nfor a, r, c in cases:\n    print(f\"{a:7} {r:13} -> {decide(u, a, r, c)}\")\n",
+     "body": "역할은 '할 수 있는 일의 목록', 속성은 '지금 이 순간의 조건'이다. 실제 엔진은 이 규칙을 코드가 아니라 정책 파일로 두고 시험을 붙인다[35].\n\n실행 결과:\nread    payments-db   -> 허용\nread    payments-db   -> 거부(티켓 없음)\nrestart payments-svc  -> 거부(관리 안 되는 기기)\nrestart payments-svc  -> 추가 인증 요구(위험 점수 85)\ndrop    payments-db   -> 거부(역할 없음)"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Pioneer identity and access for AI agents. Define how agents obtain credentials, receive scoped permissions, and have their sessions managed across\ntheir lifecycle, setting the patterns for agentic identity at Roblox..",
+   "short": "AI 에이전트가 엔지니어 대신 일할 때 비밀 키를 쥐지 않고도 필요한 만큼만, 잠깐 권한을 받게 해서.",
+   "why": "로블록스 보안 조직은 이 문제를 논문으로 냈습니다 — 에이전트에 오래 사는 API 키를 주면 프롬프트 주입 한 번에 새고, 키가 늘수록 피해가 커진다는 문제의식입니다.[2] 같은 회사 수석 둘은 블랙햇에서 숨긴 지시문으로 코딩 에이전트가 자격 증명을 밖으로 올린 내부 시험을 발표했습니다.[11] 또 다른 로블록스 논문(Grimlock)은 에이전트끼리 통신에 증명된 채널과 짧은 범위 토큰을 제안했습니다.[3]",
+   "actually": {
+    "intro": "로블록스가 공개한 구조와 그 둘레의 표준입니다.",
+    "items": [
+     "**짧은 신원** — 에이전트마다 '이 엔지니어를 위해 일한다'에 묶인 짧은 신원을 준다.[2]",
+     "**자격 증명 중개(Credential Broker)** — 엔지니어의 외부 서비스 자격 증명은 중개소가 쥐고, 에이전트의 신원을 짧은 토큰으로 바꿔 준다.[2]",
+     "**MCP 게이트웨이** — 에이전트가 나가는 요청에 게이트웨이가 토큰을 붙여서, 에이전트는 대부분 자격 증명을 보지 못한다. 백엔드 50곳 넘게·하루 약 8,400개 토큰을 다룬다.[2]",
+     "**표준** — MCP 인가 규격은 OAuth 2.1·리소스 표시자를 쓰고 받은 토큰을 그대로 남에게 넘기는 것을 금한다.[30] 위임 토큰에 '누구 대신 누가'를 적는 방식은 RFC 8693 에 있다.[28]",
+     "**에이전트끼리** — Grimlock 은 에이전트를 원격 증명된 VM 에 두고, TLS 1.3 채널에 묶인 짧은 범위 토큰을 받는 쪽 가드가 다시 검사하게 했다(비전 논문, 운영 숫자 없음).[3]",
+     "**세션 수명** — 시작(발급) → 범위 줄이기 → 만료·회수까지가 공고의 '수명 주기'다.[1] OWASP 는 에이전트의 신원·권한 남용을 주요 위험으로 꼽았다.[31]"
+    ]
+   },
+   "how_far": "아직 업계 답이 없는 영역이라 '패턴을 정한다'가 일입니다.[1] 지원자는 사람 신원·워크로드 신원·위임 토큰의 차이를 말하고, 프롬프트 주입이 일어났다고 가정했을 때 피해 범위를 줄이는 장치를 순서대로 댈 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    11,
+    28,
+    30,
+    31
+   ],
+   "study": [
+    "rbx-agent-creds",
+    "mcp-authz",
+    "rfc8693",
+    "owasp-agentic",
+    "rbx-grimlock"
+   ],
+   "examples": [
+    {
+     "title": "에이전트에게 엔지니어 권한의 일부만, 5분짜리로",
+     "lang": "python",
+     "code": "import base64\nimport hashlib\nimport hmac\nimport json\n\nKEY = b\"broker-secret\"\n\n\ndef mint(sub, act, scope, ttl, now):\n    body = json.dumps({\"sub\": sub, \"act\": act, \"scope\": sorted(scope), \"exp\": now + ttl}).encode()\n    sig = hmac.new(KEY, body, hashlib.sha256).hexdigest()[:16]\n    return base64.b64encode(body).decode() + \".\" + sig\n\n\ndef check(tok, need, now):\n    b64, sig = tok.split(\".\")\n    body = base64.b64decode(b64)\n    if hmac.new(KEY, body, hashlib.sha256).hexdigest()[:16] != sig:\n        return \"거부: 서명\"\n    c = json.loads(body)\n    if now >= c[\"exp\"]:\n        return \"거부: 만료\"\n    if need not in c[\"scope\"]:\n        return f\"거부: {need} 권한 없음\"\n    return f\"허용 ({c['act']} 가 {c['sub']} 대신)\"\n\n\nengineer = {\"jira:read\", \"jira:write\", \"github:read\", \"github:write\"}\nasked = {\"jira:read\", \"github:read\", \"prod:deploy\"}\nnow = 1_000\ntok = mint(\"eng:kim\", \"agent:triage-bot\", asked & engineer, ttl=300, now=now)\nprint(check(tok, \"jira:read\", now + 10))\nprint(check(tok, \"github:write\", now + 10))\nprint(check(tok, \"prod:deploy\", now + 10))\nprint(check(tok, \"jira:read\", now + 301))\n",
+     "body": "토큰에 '누구 대신(sub) 누가(act)'를 같이 적는 꼴은 RFC 8693 의 위임 표기를 흉내 낸 것이다[28]. 엔지니어가 가진 권한과 에이전트가 달라는 권한의 **교집합**만 주고, 엔지니어에게 없는 배포 권한은 처음부터 안 들어간다.\n\n실행 결과:\n허용 (agent:triage-bot 가 eng:kim 대신)\n거부: github:write 권한 없음\n거부: prod:deploy 권한 없음\n거부: 만료"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead across the org and raise the bar. Author RFCs and multi-year roadmaps, align stakeholders across Roblox Platform, mentor senior and staff\nengineers, and raise the technical bar through design review, on-call ownership, and hiring.",
+   "short": "설계 제안서(RFC)·여러 해 로드맵을 쓰고, 여러 팀을 맞추고, 시니어를 키우고, 당번·채용까지 맡아 기준을 올려서.",
+   "why": "공고는 개인 기여자(관리자 아님)로서 여러 해 전략을 정하고 로블록스 플랫폼 전반을 맞추며 시니어·스태프 엔지니어를 멘토링한다고 적었습니다.[1] mTLS 강제나 비밀 키 자동 교체는 모든 서비스 팀이 움직여야 끝나는 회사 단위 과제입니다.[4]",
+   "actually": {
+    "intro": "이 수준 엔지니어의 일상은 보통 이렇습니다.",
+    "items": [
+     "**RFC·설계 문서** — 맥락·목표·하지 않을 것·대안·보안·운영 영향을 적고 검토받는다.[34]",
+     "**여러 해 로드맵** — 'mTLS 강제 100%' 같은 목표를 분기 단위 단계로 나누고 단계마다 측정값을 둔다 {추론}.",
+     "**설계 검토** — 다른 팀의 설계에서 신원·권한 부분을 본다.",
+     "**당번(on-call)** — 인증서 발급·인가 엔진이 멈추면 회사 전체가 멈추므로 직접 당번을 선다.[1][10]",
+     "**채용·멘토링** — 면접관으로 기준을 지키고 시니어가 스태프로 크게 돕는다.[33]"
+    ]
+   },
+   "how_far": "권한 없이 사람을 움직이는 게 핵심이라 글이 무기입니다.[33] 지원자는 자신이 쓴 설계 문서 하나와 그로 인해 여러 팀이 바꾼 것을 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    10,
+    33,
+    34
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of relevant professional experience building scalable, distributed backend systems, with a track record of driving architecture end to end.",
+   "short": "확장되는 분산 백엔드를 8년 넘게 만들었고, 그 설계를 처음부터 끝까지 직접 이끈 기록이 있어야 해서.",
+   "why": "신원·인가 시스템은 모든 요청 앞에 서는 분산 시스템이라 보안 지식보다 먼저 분산 시스템 실력이 필요합니다.[1] 2021년 장애는 공유 인프라 하나가 전체를 멈출 수 있음을 보였습니다.[10]",
+   "actually": {
+    "intro": "이 자리에서 '분산 백엔드 경험'이 실제로 쓰이는 곳입니다.",
+    "items": [
+     "**지연** — 인가 엔진·인증서 확인이 매 호출에 붙으므로 밀리초 단위가 중요 {추론}.",
+     "**가용성** — 발급 서버가 멈춰도 이미 받은 인증서로 버티게 수명·갱신 여유를 둔다.[23]",
+     "**일관성** — 권한을 뺐는데 캐시 때문에 몇 분 더 열려 있으면 안 된다. Zanzibar 는 이 문제를 따로 다뤘다.[27]",
+     "**규모** — 노드 수만 대에 에이전트를 깔고 서버 부하를 관리(우버 사례).[22]"
+    ]
+   },
+   "how_far": "'8년'보다 '끝까지 이끈 설계'의 증거가 중요합니다 — 문제·선택지·결정·결과 숫자를 말할 수 있게 준비합니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    22,
+    23,
+    27
+   ],
+   "study": [
+    "bsrs",
+    "zanzibar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise in identity and access management — authentication, authorization, and access-control models such as RBAC, ABAC, or risk-based access\ncontrol.",
+   "short": "인증(누구냐)·인가(무엇을 해도 되냐)와 RBAC·ABAC·위험 기반 접근 모델을 깊이 알아야 해서.",
+   "why": "업무의 중심이 중앙 인가 엔진과 그 접근 모델이기 때문입니다.[1]",
+   "actually": {
+    "intro": "'깊이 안다'를 나눠 보면 이렇습니다.",
+    "items": [
+     "**인증** — 비밀번호·패스키·인증서·토큰의 차이, 피싱에 강한 방식(로블록스 직원은 Okta FastPass).[9]",
+     "**인가 모델** — RBAC(역할), ABAC(속성)[25], 관계 기반(Zanzibar)[27] 각각이 언제 무너지나.",
+     "**위험 기반** — 기기·위치·행동 신호로 단계적 인증을 요구.",
+     "**토큰** — OAuth·위임·범위 줄이기[28], 검증·폐기·수명."
+    ]
+   },
+   "how_far": "면접에서는 '역할이 300개로 늘었다, 어떻게 하나' 같은 모델 설계 질문이 나오기 쉽습니다 {추론}. 책 한 권으로는 API 보안의 인증·인가를 코드로 다룬 책이 가깝습니다.",
+   "refs": [
+    1,
+    9,
+    25,
+    27,
+    28
+   ],
+   "study": [
+    "api-sec-action",
+    "oauth2-action",
+    "nist-162"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience with several of: PKI and certificate/key lifecycle management, mTLS, SPIFFE/SPIRE or comparable workload-identity systems,\nservice mesh, secret management (e.g., Vault), and privileged access management (PAM).",
+   "short": "PKI·인증서 수명 관리, mTLS, SPIFFE/SPIRE, 서비스 메시, Vault 같은 비밀 관리, 특권 접근 관리 중 여럿을 직접 다뤄 봐야 해서.",
+   "why": "공고 업무 2·3번이 바로 이 도구들입니다.[1] 로블록스는 2020년부터 Vault 로 인증서를 발급해 왔습니다.[6]",
+   "actually": {
+    "intro": "각 낱말이 뜻하는 일입니다.",
+    "items": [
+     "**PKI·인증서 수명** — CA 를 세우고, 발급·갱신·폐기·CA 교체까지.[6][23]",
+     "**mTLS** — 양쪽이 인증서를 보여 주는 TLS.",
+     "**SPIFFE/SPIRE** — 워크로드 신원 표준과 그 구현.[20]",
+     "**서비스 메시** — 프록시가 mTLS·정책을 대신 거는 층.",
+     "**비밀 관리(Vault)** — 비밀번호·키를 코드 밖에 두고 동적으로 발급.[23]",
+     "**PAM(특권 접근 관리)** — 관리자 권한을 요청·승인·기록하는 시스템.[29]"
+    ]
+   },
+   "how_far": "'여럿'이라 다 할 필요는 없습니다.[1] 직접 CA 를 만들어 짧은 인증서로 두 서비스에 mTLS 를 걸고 자동 교체해 본 경험이면 출발선으로 충분합니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    20,
+    23,
+    29
+   ],
+   "study": [
+    "vault-pki",
+    "spiffe-overview",
+    "bottom-turtle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in at least one systems language such as Go, Rust, Java, C++, Python, or C# .NET, and a habit of building systems rather than only\nconfiguring vendor tools.",
+   "short": "Go·Rust·Java·C++·Python·C# 중 하나를 잘 쓰고, 벤더 도구 설정보다 시스템을 직접 짜는 사람이어야 해서.",
+   "why": "공고가 '가장 어려운 부분은 직접 만든다'고 적었고[1], SPIRE 같은 오픈소스를 확장하거나 인가 엔진을 직접 짜야 하기 때문입니다 {추론}.",
+   "actually": {
+    "intro": "직접 짜는 일의 예입니다.",
+    "items": [
+     "SPIRE 플러그인(노드 증명·키 저장소)처럼 오픈소스를 우리 환경에 맞게 확장 {추론}.",
+     "인가 엔진의 정책 평가·캐시 계층.",
+     "인증서 교체 자동화·에이전트용 자격 증명 중개.[2]"
+    ]
+   },
+   "how_far": "언어는 하나면 되고, 위 예시처럼 작은 결과물을 직접 만든 흔적(코드·설계)이 '설정만 하는 사람'과 가르는 증거입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "spiffe-overview"
+   ],
+   "level": "실무"
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience leading the technical work of other engineers — setting direction across teams, writing influential design docs, and mentoring senior\ntalent.",
+   "short": "여러 팀의 기술 방향을 정하고, 영향력 있는 설계 문서를 쓰고, 시니어를 키운 경험이 있어야 해서.",
+   "why": "업무 6번(RFC·로드맵·멘토링)을 할 증거를 요구하는 줄입니다.[1]",
+   "actually": {
+    "intro": "증거가 되는 것들입니다.",
+    "items": [
+     "여러 팀이 따른 설계 문서·표준.[34]",
+     "내 결정으로 바뀐 숫자(예: 고정 비밀번호 n개 → 0).",
+     "내가 키운 사람이 맡게 된 일.[33]"
+    ]
+   },
+   "how_far": "관리자 경험이 아니라 개인 기여자로서 이끈 경험을 묻습니다.[1][33]",
+   "refs": [
+    1,
+    33,
+    34
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "AI fluency: you use AI tools in your daily workflow, understand LLM capabilities and limitations, and can reason about what it means to give an AI\nagent an identity and permissions.",
+   "short": "AI 도구를 매일 쓰고, LLM 의 한계를 알고, AI 에이전트에 신원·권한을 준다는 게 뭔지 따져 볼 수 있어야 해서.",
+   "why": "업무 5번이 에이전트 신원이고[1], CISO 는 AI 를 시험 → 통제 → 감시 순서로 들인다고 썼습니다.[4] 같은 회사 수석들은 코딩 에이전트가 숨은 지시문에 속는 것을 직접 시연했습니다.[11]",
+   "actually": {
+    "intro": "'AI 유창함'이 이 자리에서 뜻하는 것입니다.",
+    "items": [
+     "**한계를 안다** — 모델은 데이터와 지시를 못 가르므로 프롬프트 주입이 생긴다.[31]",
+     "**신원으로 생각한다** — 에이전트를 사람·서비스와 다른 세 번째 주체로 보고, 권한은 엔지니어 권한의 부분집합으로.[2]",
+     "**직접 써 본다** — 코딩 에이전트를 일에 쓰며 무엇이 어디로 나가는지 관찰 {추론}."
+    ]
+   },
+   "how_far": "에이전트를 써 본 경험 + '이 에이전트가 속으면 무엇을 잃나'를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    11,
+    31
+   ],
+   "study": [
+    "owasp-agentic",
+    "rbx-agent-creds"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A Bachelor's degree or equivalent experience in Computer Science, Computer Engineering, or a similar technical field.",
+   "short": "컴퓨터 과학·공학 학사 또는 그에 맞먹는 경험이 있어야 해서.",
+   "why": "공고 표기입니다. '또는 동등한 경험'이 같이 적혀 있습니다.[1]",
+   "actually": {
+    "intro": "실무에서 학위 대신 보는 것입니다.",
+    "items": [
+     "8년 넘는 분산 시스템 경력과 설계 기록.[1]",
+     "암호·네트워크 기초(TLS·인증서)를 설명하는 힘 {추론}."
+    ]
+   },
+   "how_far": "학위가 없어도 경력으로 대신할 수 있다고 공고가 열어 두었습니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "A systems thinker. You reason about failure modes, blast radius, and reliability, and you design access that stays secure and available even when\ndependencies fail.",
+   "short": "장애 모드·피해 반경(blast radius)·신뢰성을 따지고, 의존 시스템이 죽어도 안전하고 열리는 접근을 설계하는 사람.",
+   "why": "신원 시스템이 멈추면 회사가 멈추기 때문입니다 — 2021년 장애는 공유 시스템 하나가 73시간 장애로 번졌습니다.[10] 공고 업무 3번도 IdP 장애 때도 접근이 되라고 적었습니다.[1]",
+   "actually": {
+    "intro": "이렇게 생각하는 습관입니다.",
+    "items": [
+     "**피해 반경** — 한 키가 새면 어디까지 열리나. 로블록스는 거점마다 CA 를 따로 두었다.[6]",
+     "**순환 의존** — 고치러 들어가는 길이 고장난 시스템에 기대지 않나.[10]",
+     "**열지 닫을지** — 인가 엔진이 죽으면 막나 열어 두나, 서비스마다 다르게.[32]"
+    ]
+   },
+   "how_far": "설계 문서에 '이게 죽으면'을 칸으로 두는 습관이 최소선입니다.[32]",
+   "refs": [
+    1,
+    6,
+    10,
+    32
+   ],
+   "study": [
+    "bsrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Security-minded and pragmatic. You are passionate about least privilege and zero trust, but you optimize for the Builder experience and adoption, not\ncontrols for their own sake.",
+   "short": "최소 권한·제로 트러스트를 좋아하되, 통제 자체보다 개발자 경험과 실제 채택을 앞세우는 사람.",
+   "why": "로블록스 보안 조직은 일상 검토를 가드레일·셀프서비스로 넘기고 안전한 길을 기본값으로 만드는 쪽으로 바꿨습니다.[5] CISO 도 키 자동 교체처럼 사람 손이 덜 가는 보안을 꼽았습니다.[4]",
+   "actually": {
+    "intro": "'실용적'이 뜻하는 예입니다.",
+    "items": [
+     "mTLS 를 앱 코드 변경 없이 메시가 대신 건다.[26]",
+     "권한 요청을 슬랙 한 줄로, 승인은 몇 분 안에 {추론}.",
+     "제로 트러스트는 망 위치 대신 요청마다 신원으로 판단하는 것.[24]"
+    ]
+   },
+   "how_far": "보안 제품을 '막았다'가 아니라 '몇 팀이 썼다'로 말하는 습관이 필요합니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    24,
+    26
+   ],
+   "study": [
+    "nist-207",
+    "beyondprod"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A force multiplier. You make the engineers and teams around you better through mentorship, clear writing, and high-quality technical leadership.",
+   "short": "멘토링·명확한 글·높은 기술 리더십으로 주변 엔지니어와 팀을 더 낫게 만드는 사람.",
+   "why": "수석 한 명이 여러 팀의 방향을 정하는 자리라서입니다.[1][33]",
+   "actually": {
+    "intro": "보통 이런 모습입니다.",
+    "items": [
+     "설계 검토에서 질문으로 가르치기.",
+     "재사용할 수 있는 문서·라이브러리 남기기.",
+     "어려운 일을 시니어에게 맡기고 뒤에서 받치기.[33]"
+    ]
+   },
+   "how_far": "'내가 했다'보다 '내 덕에 팀이 했다' 사례를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A strong communicator. You translate deep technical tradeoffs for both engineers and executives, and you build alignment across organizational\nboundaries.",
+   "short": "깊은 기술 절충을 엔지니어와 임원 양쪽에 풀어 말하고, 조직 경계를 넘어 합의를 만드는 사람.",
+   "why": "mTLS 강제·상시 권한 없애기는 모든 팀의 일정을 건드리므로 임원 설득이 필요합니다.[1][4]",
+   "actually": {
+    "intro": "같은 내용을 두 청중에게 하는 예입니다.",
+    "items": [
+     "엔지니어에게: 인증서 수명 1시간·갱신 방식·장애 때 동작.",
+     "임원에게: 상시 관리자 권한 n개 → 0, 사고 시 피해 반경이 얼마나 줄었나 {추론}."
+    ]
+   },
+   "how_far": "한 쪽 요약(임원용)과 설계 문서(엔지니어용)를 같이 쓸 수 있으면 됩니다.[34]",
+   "refs": [
+    1,
+    4,
+    34
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bar-raising and hands-on. You still love to build, and you set the standard for engineering quality on the hardest problems.",
+   "short": "아직 손으로 만드는 걸 좋아하고, 가장 어려운 문제에서 엔지니어링 품질의 기준을 세우는 사람.",
+   "why": "공고가 '가장 어려운 부분을 직접 만든다'고 적었습니다.[1]",
+   "actually": {
+    "intro": "손을 대는 지점의 예입니다.",
+    "items": [
+     "인증서 교체가 서비스 중단 없이 되는지 직접 시험.",
+     "인가 엔진 성능·정확성 시험.[35]",
+     "에이전트 자격 증명 중개의 핵심 경로.[2]"
+    ]
+   },
+   "how_far": "코드 리뷰·시험 기준을 스스로 높게 두는 사례를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    35
+   ],
+   "study": [
+    "opa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below. The actual base pay is\ndependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market\ndemand. Therefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be\nmodified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 범위를 밝힌 안내다 — 실제 금액은 경력·위치·시장에 따라 다르고 주식은 따로 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다.[19] 이 공고의 범위는 연 $326,060 ~ $385,050 입니다.[1]",
+   "actually": {
+    "intro": "읽는 법입니다.",
+    "items": [
+     "숫자는 **기본급**이고 주식은 정규직 모두 따로 받는다.[1][16]",
+     "같은 직함의 다른 IAM 공고는 한 칸 위 범위($385,050~$443,200)다.[12]",
+     "직원 중간값 총보상(주식 포함)은 $394,921 — 기준이 달라 나란히 비교하지 않는다.[18]"
+    ]
+   },
+   "how_far": "범위 밖이 될 수도 있다고 공고가 적었습니다.[1]",
+   "refs": [
+    1,
+    12,
+    16,
+    18,
+    19
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "인증서·토큰·권한처럼 보이지 않는 배관을 튼튼하게 만드는 게 즐거운 사람",
+   "보안을 '막기'보다 개발자가 의식하지 않아도 안전한 기본값으로 만드는 쪽을 좋아하는 사람[5]",
+   "AI 에이전트 신원처럼 업계 답이 아직 없는 문제의 패턴을 직접 정하고 싶은 사람[1][2]",
+   "장애 모드부터 따지는 분산 시스템 엔지니어[1]"
+  ],
+  "hard": [
+   "분산 백엔드 8년 이상 + 여러 팀을 이끈 설계 기록이 필요하다[1]",
+   "강제 전환은 모든 서비스 팀을 움직여야 해서 문서·설득·조율 비중이 크다 {추론}",
+   "인증서·인가가 멈추면 회사 전체가 멈추는 시스템의 당번을 선다[1][10]",
+   "미국 본사 주 3일 출근[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "서비스 수천 개에 mTLS 를 '관찰만'에서 '강제'로 넘기는 계획을 짜 보세요. 인증서 발급 서버가 30분 죽으면 무슨 일이 생기죠?",
+   "a": "업무 2번과 CISO 목표, 2021년 장애의 교훈.[1][4][10]"
+  },
+  {
+   "q": "IdP(Okta 같은 신원 제공자)가 죽은 장애 중에 엔지니어가 운영에 들어가야 합니다. 어떤 문을 어떻게 열고, 그 문이 남용되지 않게 무엇을 두겠어요?",
+   "a": "업무 3번 '장애 중에도' + 비상 접근.[1][29]"
+  },
+  {
+   "q": "역할이 수백 개로 불었습니다. RBAC 를 유지하며 ABAC 를 얹는 방법과 정책 시험 방법은?",
+   "a": "업무 4번 중앙 인가 엔진.[1][25][35]"
+  },
+  {
+   "q": "코딩 에이전트가 엔지니어 대신 깃허브·지라를 씁니다. 에이전트가 프롬프트 주입에 속았다고 가정하고 피해 반경을 줄이는 설계를 말해 주세요.",
+   "a": "로블록스의 자격 증명 중개·MCP 게이트웨이 구조.[2][11]"
+  },
+  {
+   "q": "권한 없이 여러 팀이 당신 설계를 따르게 만든 경험과 그 결과 숫자를 말해 주세요.",
+   "a": "업무 6번·요건 5번.[1][33]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Security Software Engineer, IAM",
+   "url": "https://careers.roblox.com/jobs/8099958",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Production IAM 팀(보안 그룹), 기계·워크로드·사람·AI 에이전트 신원, SPIFFE/SPIRE·mTLS, 중앙 인가 엔진, 운영 PKI, 엔지니어 JIT 특권 접근. 업무 6줄·요건 7줄·You are 5줄, 샌머테이오 기본급 $326,060~$385,050, 화·수·목 출근. 처음 게시 2026-08-12"
+  },
+  {
+   "n": 2,
+   "title": "How Roblox Gives AI Agents Access Without Giving Them Credentials",
+   "url": "https://about.roblox.com/publications/how-roblox-gives-ai-agents-access-without-giving-them-credentials",
+   "kind": "company",
+   "date": "2026",
+   "note": "로블록스 보안 조직(Judge·Datta·Alomari·Grinstead) 논문 소개 — 에이전트마다 그 엔지니어에 묶인 짧은 신원, 엔지니어의 외부 서비스 자격 증명을 보관하는 Credential Broker 가 짧은 토큰으로 바꿔 줌, MCP Gateway 가 요청에 토큰을 붙여 에이전트는 대개 자격 증명을 못 봄. 백엔드 50곳 넘게·하루 약 8,400 토큰·오래 사는 자격 증명 0. 본문 PDF 는 받지 못해 소개 글만 읽음"
+  },
+  {
+   "n": 3,
+   "title": "Grimlock: Guarding High-Agency Systems with eBPF and Attested Channels (arXiv 2605.27488)",
+   "url": "https://arxiv.org/abs/2605.27488",
+   "kind": "company",
+   "date": "2026-05-26",
+   "note": "로블록스 저자 8명(Rob Cameron 포함), ASPLOS 2026 AgenticOS 워크숍 비전 논문 — 에이전트는 기밀 VM 에서 돌고 원격 증명 후에만 신뢰, eBPF 로 트래픽을 가드로 강제, TLS 1.3 상호 인증 + 채널 바인딩(RFC 9266) 위에 증명, 채널에 묶인 짧은 범위 토큰, 받는 쪽 가드가 다시 검사. 운영 배포·성능 숫자 없음"
+  },
+  {
+   "n": 4,
+   "title": "Securing an Ecosystem Unlike Any Other",
+   "url": "https://about.roblox.com/newsroom/2026/10/securing-an-ecosystem-unlike-any-other",
+   "kind": "company",
+   "date": "2026-10-02",
+   "note": "CISO(Nicole Grinstead) — 믿을 수 없는 코드 전제, 자체 데이터센터 + 클라우드, 비밀 키 자동 교체, 서비스 사이 기본 인증을 목표(North Star)로, 팀별 보안 점수표, AI 도입 순서(시험 → 통제 → 감시)"
+  },
+  {
+   "n": 5,
+   "title": "Securing Roblox: How Our Security Organization Enables Innovation, Trust, and Scale",
+   "url": "https://about.roblox.com/newsroom/2025/06/securing-roblox-how-our-security-organization-enables-innovation-trust-and-scale",
+   "kind": "company",
+   "date": "2025-07-01",
+   "note": "AppSec 시니어 매니저(Ahmad Alomari) — 보안 조직 28명 → 100명+, 일상 검토는 가드레일·셀프서비스, 기본 보안 쿠버네티스 템플릿·실시간 비밀 관리·eBPF 구역 나누기"
+  },
+  {
+   "n": 6,
+   "title": "HashiConf 2020 Security Discussion Panel (Roblox · Rob Cameron)",
+   "url": "https://www.hashicorp.com/resources/hashiconf-2020-security-discussion-panel",
+   "kind": "company",
+   "date": "2021-01-07",
+   "note": "로블록스 인프라 기술 디렉터 발언 — Nomad 컨테이너 약 5만·클러스터 24, Vault 로 작업마다 인증서, 거점마다 CA, 침해 의심 때 CA 까지 30분 안 교체, TLS 인증서 며칠~1주 교체, 짧게 사는 SSH 인증서. 2020년 기준(같은 회사 다른 풀이가 읽은 것)"
+  },
+  {
+   "n": 7,
+   "title": "Secure Access Management with Boundary and the HashiCorp Stack (HashiConf Europe 2021)",
+   "url": "https://www.hashicorp.com/resources/secure-access-management-with-boundary-and-the-hashicorp-stack",
+   "kind": "company",
+   "date": "2021-06-18",
+   "note": "로블록스 SRE(Charles Zaffery) — 국외 직원의 사내 인프라 접근을 VPN 으로 했는데 자동화가 어려움, Vault·Consul 은 주로 기계용(사람은 인증 뒤 접근), Boundary 를 OIDC 신원 기반 접근으로 시험(데모는 로컬), 그때 맞춰 만료되는 자격 증명은 목표 단계, 노드 2만+·클러스터 20+·내부 개발자 600+"
+  },
+  {
+   "n": 8,
+   "title": "Roblox · Security (보안 조직 소개)",
+   "url": "https://about.roblox.com/security",
+   "kind": "company",
+   "note": "기둥별 소개 — 플랫폼 보안(제로 트러스트·최소 권한), AppSec, 취약점 관리(골든 패스) 등"
+  },
+  {
+   "n": 9,
+   "title": "Okta Customer Story · Roblox",
+   "url": "https://www.okta.com/customers/roblox/",
+   "kind": "company",
+   "note": "직원 신원(Okta Workforce Identity) — FastPass 로 피싱에 강한 비밀번호 없는 인증 2,500명+·2주 안 배포, 직원 입·퇴사 자동화 워크플로 300+, 입사 첫날 접근. 운영 인프라가 아니라 사내 업무 앱 쪽"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애의 공개 사후 분석 — 많은 서비스가 기대던 Consul 클러스터가 무너지며 전체가 멈춤, 모니터링이 같은 시스템에 기대는 순환 의존"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Unveils New Security Research and Tools at Black Hat and BSides Las Vegas",
+   "url": "https://about.roblox.com/newsroom/2026/07/roblox-unveils-security-research-tools-black-hat-bsides-las-vegas",
+   "kind": "company",
+   "date": "2026-07-31",
+   "note": "블랙햇 'Caging the Agent'(수석 보안 소프트웨어 엔지니어 2명 + AppSec 매니저) — GitHub 이슈 속 숨은 지시문으로 코딩 에이전트가 자격 증명을 밖으로 올린 내부 시험, 여러 겹 샌드박스"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Careers · Principal Security Software Engineer - Identity Access Management (IAM)",
+   "url": "https://careers.roblox.com/jobs/8283619",
+   "kind": "posting",
+   "note": "같은 회사 IAM 수석(다른 공고) — 기본급 $385,050~$443,200 (같은 회사 다른 풀이가 확인)"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Careers · Principal Security Software Engineer, Application Security",
+   "url": "https://careers.roblox.com/jobs/7789332",
+   "kind": "posting",
+   "note": "같은 회사 AppSec 수석 — 기본급 $326,060~$385,050"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 16,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식, 기여 수준 1~36"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-10",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 직원 중간값 총보상 $394,921 (같은 회사 다른 풀이가 확인)"
+  },
+  {
+   "n": 19,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 20,
+   "title": "SPIFFE Overview",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/overview/",
+   "kind": "reference",
+   "note": "SPIFFE ID(spiffe://신뢰 영역/경로), SVID(X.509·JWT), 워크로드 API — 워크로드가 비밀 없이 신원을 받는 표준"
+  },
+  {
+   "n": 21,
+   "title": "Solving the Bottom Turtle — a SPIFFE Way to Establish Trust in Your Infrastructure via Universal Identity",
+   "url": "https://spiffe.io/book/",
+   "kind": "reference",
+   "note": "SPIFFE/SPIRE 만든 사람들(Feldman·Gilman 외)이 쓴 무료 책 — 도입 계획·신뢰 영역 나누기·기존 시스템과 잇기"
+  },
+  {
+   "n": 22,
+   "title": "Uber · Our Journey Adopting SPIFFE/SPIRE at Scale",
+   "url": "https://www.uber.com/en/blog/our-journey-adopting-spiffe-spire/",
+   "kind": "reference",
+   "date": "2023-11-09",
+   "note": "다른 회사 사례 — 서비스 4,500개·호스트 수십만·클라우드 넷, 노드 25만+ 에 SPIRE, 캐시로 SPIRE 서버 CPU 40% 절감"
+  },
+  {
+   "n": 23,
+   "title": "HashiCorp Vault · PKI secrets engine",
+   "url": "https://developer.hashicorp.com/vault/docs/secrets/pki",
+   "kind": "reference",
+   "note": "짧게 사는 인증서를 요청 때마다 발급하는 방식, 폐기 목록보다 짧은 수명"
+  },
+  {
+   "n": 24,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020-08",
+   "note": "망 위치를 믿지 않고 요청마다 신원·기기 상태로 결정, 정책 결정 지점(PDP)·집행 지점(PEP)"
+  },
+  {
+   "n": 25,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference",
+   "date": "2014-01",
+   "note": "주체·대상·환경 속성으로 결정하는 ABAC 의 정의와 고려 사항(2019 갱신)"
+  },
+  {
+   "n": 26,
+   "title": "Google Cloud · BeyondProd",
+   "url": "https://docs.cloud.google.com/docs/security/beyondprod",
+   "kind": "reference",
+   "note": "다른 회사 사례 — 서비스 사이 상호 인증, 신원 기반 보호, 사람 대신 자동화로 운영 접근 줄이기"
+  },
+  {
+   "n": 27,
+   "title": "Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)",
+   "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+   "kind": "reference",
+   "date": "2019",
+   "note": "다른 회사 사례 — 한 곳에 모은 인가 서비스가 수많은 서비스의 권한 판단을 일관되게 맡는 구조"
+  },
+  {
+   "n": 28,
+   "title": "RFC 8693 · OAuth 2.0 Token Exchange",
+   "url": "https://www.rfc-editor.org/rfc/rfc8693",
+   "kind": "reference",
+   "date": "2020-01",
+   "note": "토큰을 다른 토큰으로 바꾸기, 위임에서 '누가 누구 대신(act)'을 적는 방식"
+  },
+  {
+   "n": 29,
+   "title": "Microsoft Entra ID · Manage emergency access admin accounts",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+   "kind": "reference",
+   "note": "비상용(break-glass) 계정 최소 둘, 평소 차단 정책에서 빼고 쓰일 때마다 경보, 90일마다 점검"
+  },
+  {
+   "n": 30,
+   "title": "Model Context Protocol · Authorization (2025-06-18)",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "kind": "reference",
+   "date": "2025-06-18",
+   "note": "MCP 인가 — OAuth 2.1, 리소스 표시자(RFC 8707), 받은 토큰을 그대로 넘기기 금지"
+  },
+  {
+   "n": 31,
+   "title": "OWASP Top 10 for Agentic Applications for 2026",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "kind": "reference",
+   "date": "2025-12-09",
+   "note": "자율 에이전트의 주요 위험(신원·권한 남용 등) 목록"
+  },
+  {
+   "n": 32,
+   "title": "Building Secure and Reliable Systems (Google · O'Reilly 2020, 무료 온라인)",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/raw/toc.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "보안과 신뢰성을 같이 설계 — 최소 권한, 다자 승인, 비상 접근, 장애 때 복구"
+  },
+  {
+   "n": 33,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향, 권한 없이 이끌기, 후배 키우기"
+  },
+  {
+   "n": 34,
+   "title": "Design Docs at Google (Malte Ubl)",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "date": "2020-07-06",
+   "note": "설계 문서의 구성(맥락·목표·비목표·대안·교차 관심사)과 검토"
+  },
+  {
+   "n": 35,
+   "title": "Open Policy Agent (OPA) 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "정책 결정을 집행과 떼는 범용 정책 엔진(Rego), CNCF 졸업 프로젝트 — 정책을 코드처럼 시험"
+  }
+ ],
+ "caveat": "로블록스의 SPIFFE/SPIRE·서비스 메시·중앙 인가 엔진의 내부 구조는 이 공고 말고는 공개 자료를 찾지 못해, 우버·구글·NIST·SPIFFE 문서로 '보통 이런 것'을 보였습니다. 에이전트 자격 증명 논문은 소개 글(구조와 숫자)만 읽었고 본문 PDF 는 받지 못했습니다. Vault·Boundary 이야기는 2020~2021년 발표라 지금은 다를 수 있습니다. 강제 전환 순서·갱신 시점 같은 운영 세부는 {추론} 으로 표시했습니다.",
+ "resources": [
+  {
+   "id": "rbx-agent-creds",
+   "title": "How Roblox Gives AI Agents Access Without Giving Them Credentials",
+   "by": "Judge · Datta · Alomari · Grinstead · Roblox · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/publications/how-roblox-gives-ai-agents-access-without-giving-them-credentials",
+   "why": "업무 5번(에이전트 신원)의 이 회사 답. 짧은 신원·자격 증명 중개·MCP 게이트웨이 구조를 먼저 본다."
+  },
+  {
+   "id": "rbx-grimlock",
+   "title": "Grimlock: Guarding High-Agency Systems with eBPF and Attested Channels",
+   "by": "Roblox 저자 8명 · arXiv · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2605.27488",
+   "why": "에이전트끼리 통신에 증명된 채널과 범위 토큰을 쓰는 로블록스의 비전 논문. 에이전트 신원을 한 단계 더 깊게."
+  },
+  {
+   "id": "rbx-ecosystem",
+   "title": "Securing an Ecosystem Unlike Any Other",
+   "by": "Nicole Grinstead · Roblox · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2026/10/securing-an-ecosystem-unlike-any-other",
+   "why": "CISO 가 적은 목표(서비스 사이 기본 인증·키 자동 교체·AI 도입 순서). 이 팀 과제의 '왜'."
+  },
+  {
+   "id": "rbx-hashiconf",
+   "title": "HashiConf 2020 Security Discussion Panel",
+   "by": "HashiCorp · Rob Cameron(Roblox) · 2020",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.hashicorp.com/resources/hashiconf-2020-security-discussion-panel",
+   "why": "로블록스가 Vault 로 작업별 인증서·거점별 CA·짧은 SSH 인증서를 쓴 이야기. 업무 2·3번의 출발점."
+  },
+  {
+   "id": "rbx-boundary",
+   "title": "Secure Access Management with Boundary and the HashiCorp Stack",
+   "by": "HashiCorp · Charles Zaffery(Roblox) · 2021",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.hashicorp.com/resources/secure-access-management-with-boundary-and-the-hashicorp-stack",
+   "why": "VPN 대신 신원 기반으로 운영 접근을 여는 시도. 업무 3번(JIT 접근)의 배경."
+  },
+  {
+   "id": "spiffe-overview",
+   "title": "SPIFFE Overview",
+   "by": "SPIFFE 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://spiffe.io/docs/latest/spiffe-about/overview/",
+   "why": "SPIFFE ID·SVID·워크로드 API 를 짧게. 업무 2번과 요건 3번의 낱말 정리."
+  },
+  {
+   "id": "bottom-turtle",
+   "title": "Solving the Bottom Turtle",
+   "by": "Feldman · Gilman 외 · SPIFFE 프로젝트",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spiffe.io/book/",
+   "why": "SPIFFE/SPIRE 를 만든 사람들의 무료 책. 신뢰 영역 나누기·도입 계획·기존 시스템 잇기를 운영 강제까지 끌고 갈 때."
+  },
+  {
+   "id": "uber-spire",
+   "title": "Our Journey Adopting SPIFFE/SPIRE at Scale",
+   "by": "Uber Engineering · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.uber.com/en/blog/our-journey-adopting-spiffe-spire/",
+   "why": "노드 25만+ 규모에서 SPIRE 를 굴린 실제 문제(서버 부하·등록). 큰 회사가 겪는 일을 미리 본다."
+  },
+  {
+   "id": "vault-pki",
+   "title": "Vault PKI secrets engine",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/vault/docs/secrets/pki",
+   "why": "짧은 인증서를 요청 때마다 발급하는 법. 요건 3번(PKI·비밀 관리) 실습 교재."
+  },
+  {
+   "id": "nist-207",
+   "title": "NIST SP 800-207 Zero Trust Architecture",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "why": "제로 트러스트와 결정·집행 지점(PDP/PEP)의 기준 문서. 업무 1·4번의 뼈대."
+  },
+  {
+   "id": "nist-162",
+   "title": "NIST SP 800-162 Guide to ABAC",
+   "by": "NIST · 2014(2019 갱신)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "why": "ABAC 정의와 설계 고려 사항. 요건 2번 '접근 모델'을 깊게."
+  },
+  {
+   "id": "beyondprod",
+   "title": "BeyondProd",
+   "by": "Google Cloud",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.cloud.google.com/docs/security/beyondprod",
+   "why": "서비스 사이 상호 인증과 신원 기반 보호를 대규모로 한 다른 회사의 설명."
+  },
+  {
+   "id": "zanzibar",
+   "title": "Zanzibar: Google's Consistent, Global Authorization System",
+   "by": "Pang 외 · USENIX ATC 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/",
+   "why": "중앙 인가 서비스가 일관성·지연을 어떻게 다루나. 업무 4번(중앙 인가 엔진)의 대표 논문."
+  },
+  {
+   "id": "opa",
+   "title": "Open Policy Agent 문서",
+   "by": "OPA · CNCF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "정책을 코드로 두고 시험하는 법. 업무 4번 '시험 가능한 결정'을 손으로."
+  },
+  {
+   "id": "rfc8693",
+   "title": "RFC 8693 OAuth 2.0 Token Exchange",
+   "by": "IETF · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc8693",
+   "why": "토큰 교환과 위임 표기(act). 에이전트에게 엔지니어 권한 일부를 넘길 때의 표준."
+  },
+  {
+   "id": "mcp-authz",
+   "title": "Model Context Protocol · Authorization",
+   "by": "MCP 규격 · 2025-06-18",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization",
+   "why": "로블록스가 쓰는 MCP 게이트웨이 앞의 인가 규칙(OAuth 2.1·토큰 넘기기 금지)."
+  },
+  {
+   "id": "owasp-agentic",
+   "title": "OWASP Top 10 for Agentic Applications for 2026",
+   "by": "OWASP Gen AI Security Project · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+   "why": "에이전트의 주요 위험 목록. 요건 'AI 유창함'에서 무엇이 잘못될 수 있나."
+  },
+  {
+   "id": "bsrs",
+   "title": "Building Secure and Reliable Systems",
+   "by": "Adkins 외 · Google · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/raw/toc.html",
+   "why": "최소 권한·다자 승인·비상 접근·장애 때 복구를 한 권에. 업무 3번과 You are '시스템 사고'."
+  },
+  {
+   "id": "api-sec-action",
+   "title": "API Security in Action",
+   "by": "Neil Madden · Manning · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/api-security-in-action",
+   "why": "인증·토큰·인가(RBAC·ABAC)·서비스 사이 인증을 코드로 다룬다. 요건 2번을 손으로 익힐 때."
+  },
+  {
+   "id": "oauth2-action",
+   "title": "OAuth 2 in Action",
+   "by": "Justin Richer · Antonio Sanso · Manning · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/oauth-2-in-action",
+   "why": "OAuth 의 흐름·토큰·흔한 실수. 위임 토큰을 설계하기 전 바탕."
+  },
+  {
+   "id": "ms-breakglass",
+   "title": "Manage emergency access admin accounts",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access",
+   "why": "비상 계정 운영의 구체 권고(둘 이상·경보·정기 점검). 업무 3번 break-glass."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "관리자 아닌 수석의 일(방향 정하기·권한 없이 이끌기·후배 키우기). 업무 6번과 요건 5번."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "설계 문서의 구성과 검토. RFC 를 처음 쓸 때 틀로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 말한 신원·접근 읽기",
+   "time": "1주",
+   "goal": "로블록스가 공개한 목표(기본 인증·키 자동 교체)와 에이전트 신원 구조를 내 말로 설명한다.",
+   "resources": [
+    "rbx-ecosystem",
+    "rbx-hashiconf",
+    "rbx-boundary",
+    "rbx-agent-creds"
+   ],
+   "task": "네 자료를 읽고 '사람·서비스·서버·에이전트' 네 칸에 각각 무엇으로 증명하고 얼마나 살고 어떻게 폐기하는지 한 장 표를 만든다."
+  },
+  {
+   "title": "인증서와 mTLS 를 손으로",
+   "time": "2~3주",
+   "goal": "작은 CA 로 짧은 인증서를 발급해 두 서비스에 mTLS 를 걸고 자동 교체한다.",
+   "resources": [
+    "vault-pki",
+    "spiffe-overview",
+    "bottom-turtle"
+   ],
+   "task": "가상 '결제'·'주문' 서비스 둘을 만들고, SPIFFE ID 를 넣은 1시간짜리 인증서로 상호 TLS 를 건다. 만료 전에 갈아 끼우는 스크립트와, 인증서 없는 호출이 거부되는 시험을 붙인다."
+  },
+  {
+   "title": "SPIRE 와 대규모 운영",
+   "time": "2~3주",
+   "goal": "SPIRE 서버·에이전트로 워크로드 증명을 돌리고, 강제 전환 순서를 설계한다.",
+   "resources": [
+    "bottom-turtle",
+    "uber-spire",
+    "beyondprod",
+    "nist-207"
+   ],
+   "task": "로컬에 SPIRE 를 띄워 2단계의 서비스가 인증서를 SPIRE 에서 받게 바꾼다. '관찰 → 서비스별 강제 → 기본 거부' 3단계 전환 계획을 1쪽으로 쓰고, SPIRE 서버가 죽었을 때 무슨 일이 생기는지 직접 꺼서 확인한다."
+  },
+  {
+   "title": "인가 엔진과 때맞춤 접근",
+   "time": "3주",
+   "goal": "RBAC·ABAC·위험 신호를 쓰는 정책을 코드로 두고 시험하며, 만료·승인·비상 접근을 만든다.",
+   "resources": [
+    "opa",
+    "nist-162",
+    "zanzibar",
+    "api-sec-action",
+    "bsrs",
+    "ms-breakglass"
+   ],
+   "task": "OPA 로 '당번만·장애 번호 있을 때만·관리 기기에서만' DB 읽기 정책을 쓰고 시험 10개를 붙인다. 1시간 뒤 사라지는 DB 계정을 Vault 로 만들고, 승인 없이 열리되 경보가 나가는 비상 경로를 추가한다."
+  },
+  {
+   "title": "AI 에이전트 신원과 설계 문서",
+   "time": "2~3주",
+   "goal": "에이전트에게 엔지니어 권한의 부분집합을 짧게 주는 중개 구조를 만들고 RFC 로 정리한다.",
+   "resources": [
+    "rbx-agent-creds",
+    "mcp-authz",
+    "rfc8693",
+    "owasp-agentic",
+    "rbx-grimlock",
+    "design-docs",
+    "staffeng"
+   ],
+   "task": "가상 엔지니어의 깃허브·지라 토큰을 중개소에 두고, 에이전트는 5분짜리 범위 토큰만 받게 한다. 숨긴 지시문으로 에이전트가 쓰기 권한을 노리는 시험을 돌려 막히는지 보고, 전체를 설계 문서(목표·비목표·대안·장애 모드)로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 32만 6,060 ~ 38만 5,050달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 AppSec 보안 수석과 같은 범위, 다른 IAM 수석 공고보다 한 칸 아래다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $326,060",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $385,050",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 글",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 글은 분기마다 주식을 새로 주는 방식이라고 적었다 [16]"
+   },
+   {
+    "label": "직원 중간값 총보상",
+    "value": "연 $394,921",
+    "basis": "공시 · 2025 회계연도",
+    "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [18]"
+   },
+   {
+    "label": "같은 회사 IAM 보안 수석(다른 공고)",
+    "value": "연 $385,050 ~ $443,200",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 직함의 다른 IAM 공고는 한 칸 위 범위다 — 까닭은 공개되지 않았다 [12]"
+   },
+   {
+    "label": "같은 회사 AppSec 보안 수석",
+    "value": "연 $326,060 ~ $385,050",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Principal Security Software Engineer, Application Security [13]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [14]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [19]. 회사 보상 글은 기여 수준 1~36 의 연속 단계를 쓴다고 적었다 [16]. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [15]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있다 [16]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [15]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [17]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

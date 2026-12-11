@@ -1,0 +1,885 @@
+{
+ "id": "roblox-discovery-ux-principal-frontend",
+ "company": "Roblox",
+ "role": "Principal Frontend Software Engineer - Discovery",
+ "team": "Discovery UX — 홈·검색·차트·게임 상세 화면(웹·앱), Discovery UX 엔지니어링 매니저에게 보고",
+ "jobs": [
+  "ats-greenhouse:roblox:8052466"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스에 들어온 사람이 **처음 보는 화면 — 홈·검색·차트·게임 상세 페이지 — 의 프론트엔드**를 웹과 앱 모두에서 설계하는 수석 자리입니다.[1] 화면을 만드는 데서 끝나지 않고 A/B 실험으로 '이 바뀐 화면이 정말 게임 입장을 늘렸나'를 데이터로 확인하고, 필요하면 백엔드·데이터 파이프라인까지 내려갑니다.[1]",
+  "env": "하루 사용자 1억 3,200만 명(2026년 1분기)[14], 홈이 Discovery 트래픽의 90% 넘게 차지합니다.[13] 웹(www.roblox.com)은 React·Next.js[4], 앱 화면은 엔진 안에서 도는 Lua 판 React(react-luau)로 만들어 온 회사입니다.[7][8] 샌머테이오 본사, 화·수·목 출근, 기본급 연 29만 5,250~34만 5,040달러입니다.[1]",
+  "oneline": "React 를 잘 쓰는 사람보다 **'여러 기기에서 같은 화면을 한 벌의 구조로 빠르게 내고, 실험으로 효과를 증명하는' 판을 짜는 사람**을 찾는 공고입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and ship features that define the discovery journey for millions of users.",
+   "short": "사람이 로블록스에 들어와 게임에 입장하기까지 지나는 화면(홈·검색·차트·상세)의 기능을 설계해 내보내는 일.",
+   "why": "공고는 모든 사용자가 홈에서 여정을 시작하고, 모든 제작자는 맞는 관객을 찾아야 한다고 적었습니다 — 이 팀은 그 둘을 잇는 화면을 맡습니다.[1] 홈은 Discovery 트래픽의 90% 넘게, 하루 노출 75억 회가 넘습니다.[13] 화면 하나의 작은 차이가 수천만 명의 첫 경험과 제작자 수입을 동시에 움직입니다.{추론}",
+   "actually": {
+    "intro": "이 팀이 최근 몇 년 사이 낸 변화들입니다(같은 조직의 공개 공지).",
+    "items": [
+     "**웹 홈을 추천 피드로** — 장르 묶음이던 웹 홈을 앱과 같은 추천 피드로 바꿨고, 시험에서 게임 노출 수가 25% 늘었다(2024-01).[9]",
+     "**홈 섹션 순서 개인화** — '아는 사람'·'이어 하기' 줄의 자리를 사용자 행동에 따라 바꾸고, 검색에 '최근 방문' 줄을 더했다(2025-01, 앱 먼저·웹은 뒤에).[10]",
+     "**차트(Charts) 페이지** — 개인화하지 않은 인기·재방문 순위, 각 순위 제목 옆에 '왜 여기 있나' 설명, 나중에 나라·기기 필터.[11]",
+     "**타일 부제 실험** — 게임 타일 밑에 평점 대신 장르·'급상승' 같은 문구를 보여 주는 실험을 작은 집단부터.[12]"
+    ]
+   },
+   "how_far": "무엇을 바꿀지는 제품·디자인·데이터 팀과 같이 정하고, 수석은 **그걸 여러 기기에 안전하게 실험·출시할 수 있는 구조**와 핵심 구현을 맡습니다.{추론} 최소선은 수백만 명 규모 소비자 화면을 기획부터 출시·지표 확인까지 끌고 간 경험입니다(요건 셋째 줄).[1]",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "rbx-discovery-vision",
+    "rbx-recfeed"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect universal solutions for delivering high-performance features across a range of platforms and devices",
+   "short": "웹·PC·폰·태블릿·콘솔에서 같은 기능을 한 벌의 설계로 빠르게 돌게 만드는 구조를 짜는 일.",
+   "why": "이 팀의 화면은 로블록스 웹과 앱 둘 다입니다.[1] 회사는 2018년부터 앱의 주요 화면을 엔진 안 Lua 페이지로 옮겨 왔고[7], 그 위에서 쓰는 React 17 의 Luau 번역판(react-luau)을 공개해 두었습니다.[8] 웹 쪽은 React·Next.js 입니다.[4] 즉 **같은 홈을 서로 다른 두 기술로 그린다**는 것이 '보편적 해법'을 요구하는 까닭입니다.{추론}",
+   "actually": {
+    "items": [
+     "**한 화면, 두 렌더러** — 웹(React DOM)과 앱(엔진 안 react-luau)에서 같은 컴포넌트 구조·데이터 모양을 쓰게 맞춘다.{추론}[4][8]",
+     "**저사양 폰 성능** — 2025년 회사가 게임 안 UI 쪽에서 React 프레임 시간 95번째 백분위를 약 30% 줄였다고 밝혔고, 다음 일로 '보이지 않는 UI가 뒤에서 일하지 않게'를 꼽았다.[15]",
+     "**목록 그리기 줄이기** — 2021년 이 회사 첫 프론트엔드 엔지니어가 홈의 게임 캐러셀(약 20줄 × 60개 넘는 타일)에서 보이는 창 + 다음 창만 그려 메모리 증가를 9.7MB → 0.3MB 로 줄였다.[6]",
+     "**측정 먼저** — 같은 글은 화면을 고칠 때마다 성능 기준값을 남기자고 했다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "캐러셀 — 보이는 창과 앞뒤 창만 그린다",
+     "body": "로블록스 글의 방식(커서 위치를 따라 그릴 칸 범위만 채운다)[6]을 계산만 옮긴 것입니다. 타일 120개 중 늘 27개 이하만 그립니다(직접 돌린 출력). 실제 화면에서는 React 컴포넌트가 이 범위의 항목만 map 합니다.",
+     "lang": "python",
+     "code": "def render_range(cursor, visible, total):\n    start = max(0, cursor - visible)          # 뒤로 넘길 때를 위해 이전 창 하나\n    end = min(total, cursor + visible * 2)    # 지금 창 + 다음 창\n    return start, end\n\ntotal, visible = 120, 9   # 타일 120개, 한 화면 9개\nfor cursor in (0, 9, 54, 108):\n    s, e = render_range(cursor, visible, total)\n    print(f\"cursor={cursor:>3} -> 그리는 칸 [{s}, {e}) = {e - s}개 / 전체 {total}개\")\n\n# cursor=  0 -> 그리는 칸 [0, 18) = 18개 / 전체 120개\n# cursor=  9 -> 그리는 칸 [0, 27) = 27개 / 전체 120개\n# cursor= 54 -> 그리는 칸 [45, 72) = 27개 / 전체 120개\n# cursor=108 -> 그리는 칸 [99, 120) = 21개 / 전체 120개"
+    }
+   ],
+   "how_far": "수석에게 기대하는 것은 컴포넌트 하나가 아니라 **팀 전체가 따라 쓸 공통 틀**(데이터 모양·컴포넌트 규칙·성능 예산)입니다.{추론} 최소선은 웹과 모바일(또는 서로 다른 렌더러)에 같은 기능을 낸 경험, 그리고 느린 화면을 측정 도구로 찾아 숫자로 고친 경험입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7,
+    8,
+    15
+   ],
+   "study": [
+    "rbx-carousel",
+    "react-luau",
+    "web-vitals",
+    "inflearn-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Influence our core client-server orchestration and how we deploy and render code dynamically across the global Roblox ecosystem",
+   "short": "화면 구성을 서버가 정해 내려보내고, 앱 출시 없이 새 화면을 바꿔 그리는 구조의 방향을 잡는 일.",
+   "why": "같은 팀 시니어 공고는 '클라이언트·서버 상호작용을 다듬는 데 열정'을 원했고[2], 홈 백엔드 팀은 홈·상세 페이지의 콘텐츠 배포를 맡는다고 적었습니다.[5] 홈의 줄 순서를 사용자마다 바꾸는 일(2025)[10]처럼 **화면 배치가 서버 결정**이 되면, 클라이언트는 '받은 설명대로 그리는' 쪽이 됩니다.{추론} 로블록스가 이 구조를 어떻게 구현했는지는 공개되지 않았습니다.",
+   "actually": {
+    "intro": "같은 문제를 공개한 다른 회사의 방식입니다 — '보통 이런 것'.",
+    "items": [
+     "**서버 주도 UI(Server-Driven UI)** — 에어비앤비는 화면을 '섹션'(무엇을)·'화면'(어디에 어떻게)·'액션'(누르면 무엇을)으로 나눈 한 벌의 스키마를 웹·iOS·안드로이드가 같이 쓰게 했다. 서버가 섹션 목록을 내려주면 각 플랫폼이 미리 가진 부품으로 그린다.[16]",
+     "**React 서버 컴포넌트** — 웹에서는 컴포넌트 일부를 서버에서 미리 렌더해 결과만 보내는 방식이 React 에 들어왔다.[27] 로블록스 웹이 쓰는 Next.js 가 이 방식을 지원한다.[4][27]",
+     "**앱 쪽 '동적 배포'** — 앱 화면이 엔진 안 Lua 코드라는 것[7]은 화면 코드를 앱과 따로 갱신할 여지가 있다는 뜻입니다. 로블록스가 실제로 그렇게 배포하는지는 공개 자료에서 확인하지 못했습니다.{추론}",
+     "**지켜야 할 것** — 서버가 모르는 부품을 내려줄 때(옛 앱 버전)의 대체 화면, 응답 모양의 버전 관리, 실험별로 다른 배치.{추론}[16]"
+    ]
+   },
+   "how_far": "'Influence' — 혼자 결정하는 게 아니라 플랫폼·백엔드 팀의 핵심 구조에 **설득력 있는 설계 문서로 영향**을 주는 수준입니다.{추론} 최소선은 서버 응답이 화면 배치를 정하는 시스템을 만들어 보거나 운영해 본 경험, 그리고 그 장단점(유연함 대 디버깅·버전 문제)을 말할 수 있는 정도입니다.{추론}",
+   "refs": [
+    2,
+    4,
+    5,
+    7,
+    10,
+    16,
+    27
+   ],
+   "study": [
+    "airbnb-sdui",
+    "react-rsc",
+    "nextjs-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive UX improvements through rigorous A/B testing and deep-dive analysis of experiment results",
+   "short": "화면 변경을 A/B 실험으로 내보내고, 결과 숫자를 직접 파고들어 '정말 나아졌나'를 증명하는 일.",
+   "why": "이 팀의 변화는 거의 다 실험으로 나갑니다 — 웹 추천 피드는 시험에서 노출 +25%를 확인하고 전원에 켰고[9], 타일 부제도 작은 집단 실험부터 시작했습니다.[12] 같은 팀의 신입 공고에도 이 줄이 그대로 들어 있어[3], 직급과 상관없이 **'만든 사람이 실험까지 본다'**가 팀 방식입니다.",
+   "actually": {
+    "items": [
+     "**무엇을 잴지** — 홈 화면이면 노출·클릭·입장률·플레이 품질 같은 지표. 타일 부제 실험은 참여·입장 비율·플레이 품질을 목표로 적었다.[12]",
+     "**표본 크기** — 작은 개선(예: 3%)은 수십만 명이 있어야 우연과 가를 수 있다(아래 예시).",
+     "**추천 실험의 함정** — 기존 시스템이 만든 데이터로 새 모델을 평가하거나 작은 실험군에만 켜면, 결과가 전면 배포 때와 크게 달라질 수 있다는 연구가 있다.[17]",
+     "**신뢰할 수 있는 실험** — 실험군 비율이 설계와 어긋나는지(SRM), 처음 며칠만 반짝 오르는 신기함 효과, 여러 지표를 동시에 볼 때의 오탐을 점검한다.[18]",
+     "**제작자에게도** — 회사는 제작자용 실험 도구에 지표가 기준 밑으로 떨어지면 거의 실시간으로 알리는 기능을 넣었다(2026-08).[26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "입장률 3% 상승 — 몇 명이 있어야 믿나",
+     "body": "가상의 숫자입니다. 대조군 입장률 10.0%, 실험군 10.3%(상대 +3%). 같은 차이도 그룹당 2만 명이면 우연과 구별되지 않고(p≈0.32), 20만 명이면 구별됩니다(p≈0.002). 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "from math import sqrt, erf, ceil\n\ndef z_test(c1, n1, c2, n2):\n    p1, p2 = c1 / n1, c2 / n2\n    p = (c1 + c2) / (n1 + n2)\n    z = (p2 - p1) / sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\n    pval = 2 * (1 - 0.5 * (1 + erf(abs(z) / sqrt(2))))\n    return p2 / p1 - 1, z, pval\n\nfor n in (20_000, 200_000):\n    lift, z, p = z_test(int(n * 0.100), n, int(n * 0.103), n)\n    print(f\"그룹당 {n:>7,}명: 상승 {lift:+.1%}, z={z:.2f}, p={p:.4f}\")\n\np1, p2 = 0.100, 0.103\npbar = (p1 + p2) / 2\nn = ((1.96 * sqrt(2 * pbar * (1 - pbar)) + 0.8416 * sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2) / (p2 - p1) ** 2\nprint(f\"필요 표본: 그룹당 약 {ceil(n):,}명\")\n\n# 그룹당  20,000명: 상승 +3.0%, z=0.99, p=0.3205\n# 그룹당 200,000명: 상승 +3.0%, z=3.14, p=0.0017\n# 필요 표본: 그룹당 약 159,068명"
+    }
+   ],
+   "how_far": "실험 플랫폼을 만드는 자리는 아닙니다. **실험을 설계(무엇을·몇 명·몇 주)하고, 결과가 이상하면 데이터를 직접 쿼리해 이유를 찾는** 수준입니다.{추론} 데이터 과학자와 같은 말로 이야기할 수 있어야 합니다 — 같은 조직에 Discovery 데이터 과학자 자리가 따로 있습니다.{추론}",
+   "refs": [
+    3,
+    9,
+    12,
+    17,
+    18,
+    26
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with teams across Roblox to ensure a coherent user experience and technical designs that are scalable for long-term success",
+   "short": "다른 팀 화면과 어긋나지 않게 맞추고, 몇 년 뒤에도 버틸 기술 설계를 여러 팀과 합의하는 일.",
+   "why": "홈 하나에도 추천 ML 팀·홈 백엔드 팀·웹 플랫폼 팀·데이터 팀이 함께 붙습니다.[5][4] 같은 팀 신입 공고는 이 줄을 '웹과 앱에 걸쳐 일관된 경험'으로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**웹과 앱의 같은 모양** — 2024년 웹 홈을 바꾼 이유 자체가 앱과 웹의 '동등함'이었다.[9]",
+     "**출시 순서 맞추기** — 2025년 홈 개인화는 앱에 먼저 나가고 웹은 몇 달 뒤로 잡혔다 — 플랫폼마다 일정이 다르니 맞춰야 한다.[10]",
+     "**설계 문서와 합의** — Staff 이상 엔지니어의 일로 기술 방향 문서를 쓰고, 권한 없이 여러 팀을 설득하는 것을 든다.[19]"
+    ]
+   },
+   "how_far": "수석의 '협업'은 회의 참석이 아니라 **다른 팀이 채택할 설계를 내고 그 결정을 끝까지 지는 것**입니다.[19] 최소선은 두 팀 이상이 같이 쓰는 컴포넌트·API 를 제안하고 채택시킨 경험입니다.{추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    9,
+    10,
+    19
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of experience in software development",
+   "short": "소프트웨어 개발 8년 이상 — 같은 팀 시니어(3년)보다 훨씬 위인 수석 직급이라서.",
+   "why": "같은 Discovery UX 팀의 직급별 공고가 동시에 열려 있습니다 — 신입급 1~3년[3], 시니어 3년 이상[2], 이 자리 8년 이상.[1] 급여 범위도 그만큼 올라갑니다(아래 연봉 칸).[1][2][3]",
+   "how_far": "햇수보다 **8년 동안 무엇을 끝까지 책임졌나**를 봅니다 — 다음 줄들(대규모 소비자 기능 출시, 여러 기기 구조)이 그 내용입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of experience with web or app technologies (React, Typescript, Javascript)",
+   "short": "React·TypeScript 로 웹이나 앱을 8년 넘게 — 렌더링이 어떻게 도는지 속까지 아는 수준.",
+   "why": "공고는 React 와 최신 기술로 여러 기기에서 효율적으로 만드는 일을 이 자리에 맡겼습니다.[1] 웹은 React·Next.js 이고[4], 앱 쪽도 React 를 Luau 로 옮긴 라이브러리 위에 있습니다.[8] React 의 원리(재조정·스케줄러)를 알면 두 쪽에 같이 통합니다.{추론}",
+   "level": {
+    "basic": "함수 컴포넌트 · 훅(useState·useEffect·useMemo) · props/상태 흐름 · TypeScript 타입",
+    "work": "리렌더 원인 찾기(Profiler) · 목록 가상화 · 코드 분할 · 데이터 패칭·캐시 · 서버 렌더링(Next.js)",
+    "team": "재조정·스케줄러 원리로 프레임 끊김 잡기 · 웹/앱 두 렌더러에 같은 구조 · 서버가 정한 배치를 그리는 틀"
+   },
+   "actually": {
+    "items": [
+     "**React 를 '다른 바닥'에서** — react-luau 는 React 17 을 Luau 로 옮기면서 다시 그리지 않고 값만 바꾸는 '바인딩'처럼 일부를 일부러 다르게 했다.[8]",
+     "**프레임 시간** — 회사는 React 프레임 시간 개선과 더 빠른 React 스케줄러를 성능 과제로 적었다.[15]",
+     "**웹 성능 지표** — 첫 화면이 그려지는 시간(LCP)·누른 뒤 반응(INP)·화면 밀림(CLS)이 웹 품질의 공통 잣대다.[28]"
+    ]
+   },
+   "refs": [
+    1,
+    4,
+    8,
+    15,
+    28
+   ],
+   "study": [
+    "modern-react",
+    "inflearn-perf",
+    "web-vitals",
+    "react-luau"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven track record building and launching complex, consumer-facing features",
+   "short": "복잡한 소비자용 기능을 실제로 만들어 출시까지 해 낸 기록이 있어야 해서.",
+   "why": "이 팀 화면은 하루 1억 명 넘게 지나가는 첫 화면입니다.[14][13] 출시는 실험 → 단계 확대 → 전원 순으로 나가고[9][12], 개선 하나에 제작자들의 반응(DevForum 공지·답글)이 바로 붙습니다.[11]",
+   "how_far": "'Proven' 이라 이력서에 **출시한 기능 이름과 숫자(사용자 수·지표 변화)**가 있어야 합니다.{추론} 최소선은 수십만 명 이상이 쓰는 기능을 기획부터 출시·사후 지표 확인까지 끌고 간 사례 둘 이상입니다.{추론}",
+   "refs": [
+    9,
+    11,
+    12,
+    13,
+    14
+   ],
+   "study": [
+    "rbx-recfeed"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Degree or equivalent experience in Computer Science, Applied Math, Physics, Engineering, Statistics, or other technical field is a plus",
+   "short": "컴퓨터·수학·통계 같은 전공(또는 같은 수준의 경험)이 있으면 좋다 — 필수는 아니다.",
+   "why": "같은 회사 엔지니어 공고에 공통으로 붙는 문장이고[2][3] 'a plus'(가산점)입니다.[1] 통계가 목록에 있는 것은 이 자리가 실험 결과를 직접 읽기 때문으로 보입니다.{추론}",
+   "how_far": "학위가 없어도 지원할 수 있습니다. 대신 **실험 통계(표본 크기·유의성)**를 말로 설명할 수 있으면 이 줄의 뜻을 채웁니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passionate about users: You are sensitive to the needs of our users and strive to build the best possible experience for our community",
+   "short": "사용자(대부분 어린 플레이어와 제작자)가 무엇을 불편해하는지 예민하게 듣는 사람.",
+   "why": "이 팀은 플레이어와 제작자 둘 다를 사용자로 둡니다.[1] 차트 페이지를 만들 때 회사는 사용자의 40% 넘게가 유튜브·틱톡 같은 바깥에서 게임을 찾는다는 조사로 시작했고[11], 개편마다 DevForum 에 공지하고 제작자 답글에 답합니다.[11][10]",
+   "how_far": "사용자 조사·피드백을 읽고 화면 결정에 반영해 본 경험을 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Versatile: You possess a full-stack mindset and the flexibility to navigate other areas like backend or data infrastructure as needed to achieve project goals",
+   "short": "프론트엔드가 주력이어도, 기능을 끝내려면 백엔드·데이터 파이프라인까지 직접 들어가는 사람.",
+   "why": "공고는 '프론트엔드 전문가지만 백엔드나 데이터 파이프라인에 뛰어드는 걸 두려워하지 않는' 사람이라고 적었습니다.[1] 홈 화면의 데이터는 홈 백엔드·데이터 엔지니어 팀이 만드는 시스템에서 옵니다.[5]",
+   "how_far": "백엔드를 대신 맡는 게 아니라 **화면에 필요한 API 를 직접 고치거나 실험 지표용 로그를 파이프라인에 넣을 줄 아는** 정도입니다.{추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Analytical: You tackle large, ambiguous problems systematically and thoroughly, ensuring solutions are robust and well-considered",
+   "short": "'홈을 더 좋게' 같은 막연한 문제를 쪼개고 재서, 튼튼한 해법으로 바꾸는 사람.",
+   "why": "회사는 홈 추천이 무엇을 최적화할지를 7일 지표에서 28일 관점으로 바꾸는 식의 큰 질문을 공개적으로 다뤄 왔습니다.[14] 수석은 그런 모호한 목표를 화면 단위 작업으로 내립니다.{추론}",
+   "how_far": "문제 정의 → 측정 → 가설 → 실험 → 결정의 기록(설계 문서)을 보여 줄 수 있으면 됩니다.{추론}[19]",
+   "refs": [
+    14,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Data-Curious: You are driven to understand the results of your work, diving into data to uncover hidden insights",
+   "short": "내가 만든 기능이 숫자로 어떻게 됐는지 궁금해서 데이터를 직접 파는 사람.",
+   "why": "공고는 '실험 뒤의 왜'를 알려고 데이터를 파는 호기심을 따로 적었습니다.[1] 실험 평균만 보면 기기·나라·신규/기존 사용자별로 반대 방향인 결과를 놓칩니다.[18]",
+   "how_far": "SQL 로 실험 결과를 집단별로 나눠 보고, 이상한 숫자의 원인(로그 누락·실험군 쏠림)을 찾아 본 경험이 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Innovative: You craft creative long-term solutions and stay in touch with industry developments;",
+   "short": "그때그때 땜질보다 오래 갈 해법을 만들고, 업계 흐름(서버 렌더링·서버 주도 UI 등)을 따라가는 사람.",
+   "why": "웹 플랫폼 팀은 React·Next.js 위에서 업계 흐름을 앞서 따라가는 것을 요구했고[4], 서버 컴포넌트[27]·서버 주도 UI[16] 같은 바뀐 방식이 이 자리의 '동적 렌더링' 업무와 바로 닿습니다.{추론}",
+   "how_far": "새 기술을 도입하자고 할 때 **바꿔서 얻는 것과 잃는 것**을 숫자·사례로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    4,
+    16,
+    27
+   ],
+   "study": [
+    "airbnb-sdui",
+    "react-rsc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Team-oriented: You respect the ideas of others and are comfortable advocating for the right technical path.",
+   "short": "남의 생각을 존중하면서도, 옳다고 보는 기술 방향은 분명히 주장하는 사람.",
+   "why": "수석은 지시할 권한 없이 여러 팀의 기술 방향에 영향을 줘야 합니다 — 업무 셋째·다섯째 줄.[1] Staff 이상 엔지니어의 핵심 일로 '권한 없이 이끌기'가 꼽힙니다.[19]",
+   "how_far": "반대 의견을 받아 설계를 바꿨던 경험과, 반대를 설득해 밀고 나갔던 경험을 하나씩 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[24] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식은 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    24
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "화면을 만든 뒤 숫자가 어떻게 바뀌었는지 직접 확인해야 직성이 풀리는 사람[1]",
+   "웹과 앱(또는 서로 다른 렌더러)에 같은 기능을 내본 사람[1][7]",
+   "프론트엔드에서 시작해 API·데이터 로그까지 내려가는 데 거리낌 없는 사람[1]",
+   "느린 목록·끊기는 프레임을 측정해서 고치는 게 재미있는 사람[6][15]"
+  ],
+  "hard": [
+   "앱 쪽 화면은 브라우저가 아니라 엔진 안 Lua 판 React 라 웹 React 경험이 그대로 옮겨지지 않는다[7][8]",
+   "변경이 실험으로 판가름 나서, 내가 좋다고 생각한 개선이 숫자로 지는 일이 잦다{추론}",
+   "화·수·목 샌머테이오 출근, 미국 비자 후원이 어려울 수 있다고 공고가 적었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "20줄 × 60개 타일이 있는 홈이 스크롤할수록 느려진다면 어떻게 찾고 고치겠어요?",
+   "a": "이 회사 첫 프론트엔드 엔지니어가 실제로 푼 문제 — 힙 스냅숏으로 재고, 보이는 창만 그렸다.[6]"
+  },
+  {
+   "q": "같은 홈을 웹(React)과 앱(엔진 안 Lua)에서 그려야 한다면 무엇을 공유하고 무엇을 따로 두겠어요?",
+   "a": "업무 둘째 줄 '보편적 해법'과 두 렌더러 환경.[4][7][8]"
+  },
+  {
+   "q": "서버가 홈 줄 순서를 정해 내려준다면, 옛 버전 앱이 모르는 줄을 받았을 때는요?",
+   "a": "서버 주도 UI 의 버전·대체 화면 문제.[16]"
+  },
+  {
+   "q": "타일 문구 실험에서 클릭은 늘었는데 플레이 시간은 줄었다면 출시하겠어요?",
+   "a": "이 팀이 클릭률과 플레이 품질을 같이 목표로 둔 실험.[12]"
+  },
+  {
+   "q": "실험군이 작을 때 새 추천이 지는 것처럼 보이는 이유는?",
+   "a": "추천 실험의 알고리즘 적응 편향.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Frontend Software Engineer - Discovery",
+   "url": "https://careers.roblox.com/jobs/8052466",
+   "kind": "posting",
+   "date": "2026-08-04",
+   "note": "그린하우스 원문(영문, API 로 확인 — 2026-08-04 게시, 12-01 갱신) — Discovery UX(홈·검색·차트·게임 상세, 웹·앱), 업무 5줄·요건 4줄·자질 6줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 미국 비자 후원 어려울 수 있음"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Careers · Senior Frontend Engineer, Discovery UX",
+   "url": "https://careers.roblox.com/jobs/8168346",
+   "kind": "posting",
+   "date": "2026-09-25",
+   "note": "같은 팀 시니어 — 홈 등 고트래픽 화면, 클라이언트·서버 상호작용, 3년 이상, 모바일·게임 개발 가산, 기본급 $196,750~$243,290"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Careers · Software Engineer, Discovery UX",
+   "url": "https://careers.roblox.com/jobs/8304210",
+   "kind": "posting",
+   "date": "2026-10-30",
+   "note": "같은 팀 1~3년차 — 웹·앱에 걸친 일관된 경험, 엄격한 A/B 실험, 기본급 $153,120~$196,750"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Careers · Senior Software Engineer, Web Platform",
+   "url": "https://careers.roblox.com/jobs/8350725",
+   "kind": "posting",
+   "date": "2026-11-10",
+   "note": "www.roblox.com 의 핵심 웹 플랫폼 — React·Next.js, 빌드·CI/CD, Lua 경험 가산, 기본급 $243,290~$295,250"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Careers · Engineering Manager, Home & Discovery Infrastructure",
+   "url": "https://careers.roblox.com/jobs/7905464",
+   "kind": "posting",
+   "date": "2026-05-08",
+   "note": "홈·게임 상세·Moments 의 백엔드·데이터 시스템, 콘텐츠 배포·개인화·실험과 맞닿음"
+  },
+  {
+   "n": 6,
+   "title": "Improving Front-End Memory Usage by 30x on Carousel Loading",
+   "url": "https://about.roblox.com/newsroom/2021/05/improving-front-end-memory-usage-30x-carousel-loading",
+   "kind": "company",
+   "date": "2021-05-27",
+   "note": "Ying Jiang(로블록스 첫 프론트엔드 엔지니어, 수석) — 2020년 2분기 게임 페이지를 React + REST API 로, 캐러셀 약 20줄 × 60개+, 힙 스냅숏 9.7MB → 0.3MB, 보이는 창 + 다음 창만 렌더"
+  },
+  {
+   "n": 7,
+   "title": "DevForum · Introducing the New Lua Game Details Page",
+   "url": "https://devforum.roblox.com/t/introducing-the-new-lua-game-details-page/206814",
+   "kind": "company",
+   "date": "2018-12-18",
+   "note": "공지 게시판(직원만 글쓰기) — 1년 반 동안 앱의 주요 화면을 Lua 로 옮기는 중, Lua 홈·게임 화면 모바일 100%, 웹뷰도 Lua 페이지로"
+  },
+  {
+   "n": 8,
+   "title": "Roblox/react-luau (GitHub)",
+   "url": "https://github.com/Roblox/react-luau",
+   "kind": "company",
+   "note": "React 17.x 의 Luau 번역판(MIT) — 바인딩 등 JS React 와 일부러 다른 곳. 내부 사용처는 README 에 없음"
+  },
+  {
+   "n": 9,
+   "title": "DevForum · Launch of Recommendation Feed on Roblox Web",
+   "url": "https://devforum.roblox.com/t/launch-of-recommendation-feed-on-roblox-web/2809942",
+   "kind": "company",
+   "date": "2024-01-26",
+   "note": "직원 공지 — 장르 묶음이던 웹 홈을 앱과 같은 추천 피드로, 시험에서 게임 노출 +25%, 1월 29일 전원"
+  },
+  {
+   "n": 10,
+   "title": "DevForum · Building the Future of Roblox Home and Search: Introducing Personalized Discovery",
+   "url": "https://devforum.roblox.com/t/building-the-future-of-roblox-home-and-search-introducing-personalized-discovery/3432124",
+   "kind": "company",
+   "date": "2025-01-31",
+   "note": "Discovery 팀 — 홈 줄 순서 개인화, 검색 '최근 방문', 모바일·태블릿·PC 먼저 웹은 몇 달 뒤"
+  },
+  {
+   "n": 11,
+   "title": "DevForum · Testing an Enhanced Discover Page: Top Charts and New Sorts",
+   "url": "https://devforum.roblox.com/t/testing-an-enhanced-discover-page-top-charts-and-new-sorts/2954676",
+   "kind": "company",
+   "date": "2024-05-02",
+   "note": "Discovery 팀 — 사용자 40%+ 가 외부에서 게임 탐색, Discover 트래픽 5% 미만, 비개인화 순위·설명 툴팁, 2024-11 나라·기기 필터"
+  },
+  {
+   "n": 12,
+   "title": "DevForum · [Upcoming Tests] Improving Game Discovery With Relevant Information",
+   "url": "https://devforum.roblox.com/t/upcoming-tests-improving-game-discovery-with-relevant-information/3907203",
+   "kind": "company",
+   "date": "2025-08-29",
+   "note": "직원 공지 — 타일 부제에 장르·'급상승' 문구 실험, 작은 집단·추천 줄부터, 참여·입장 비율·플레이 품질 목표"
+  },
+  {
+   "n": 13,
+   "title": "DevForum · Discovery on Roblox: Past, Present, and Future Vision",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "kind": "company",
+   "date": "2024-02-28",
+   "note": "홈이 Discovery 트래픽 90%+, 하루 노출 75억+(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 14,
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 — 하루 사용자 1억 3,200만(2026년 1분기), 7일 지표 → 28일 관점(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 15,
+   "title": "DevForum · Providing You More Control and Better Performance",
+   "url": "https://devforum.roblox.com/t/providing-you-more-control-and-better-performance/3591429",
+   "kind": "company",
+   "date": "2025-04-02",
+   "note": "공지 — 게임 안 기본 UI 의 React 프레임 시간 p95 약 30% 개선, 다음 과제로 더 빠른 React 스케줄러·보이지 않는 UI 작업 멈추기"
+  },
+  {
+   "n": 16,
+   "title": "Airbnb Engineering · A Deep Dive into Airbnb's Server-Driven UI System",
+   "url": "https://medium.com/airbnb-engineering/a-deep-dive-into-airbnbs-server-driven-ui-system-842244c5f5",
+   "kind": "reference",
+   "date": "2021",
+   "note": "다른 회사 — Ghost Platform, 웹·iOS·안드로이드가 같이 쓰는 GraphQL 스키마, 섹션·화면·액션"
+  },
+  {
+   "n": 17,
+   "title": "Zheng·Zhao · Algorithm Adaptation Bias in Recommendation System Online Experiments (arXiv 2509.00199)",
+   "url": "https://arxiv.org/abs/2509.00199",
+   "kind": "reference",
+   "date": "2025-08",
+   "note": "추천 A/B 실험이 기존 시스템 데이터·작은 실험군 때문에 전면 배포 효과와 어긋날 수 있다. 저자 소속은 초록 페이지에서 확인 못 함"
+  },
+  {
+   "n": 18,
+   "title": "Kohavi·Tang·Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 실험의 통계·함정(SRM·신기함 효과·여러 지표), 한국어판 있음"
+  },
+  {
+   "n": 19,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 기록·권한 없이 이끌기"
+  },
+  {
+   "n": 20,
+   "title": "Health, Wealth, and Happiness (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 생체·DEXA 검사, 본사 식사, 분기 주식, 기여 수준 1~36"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025년 직원 총보상 중간값 $394,921, 401(k) 1:1 매칭 IRS 한도 50%까지, ESPP 15% 할인(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 23,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 24,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 25,
+   "title": "Roblox Careers · Senior Frontend Software Engineer - Marketplace",
+   "url": "https://careers.roblox.com/jobs/8414771",
+   "kind": "posting",
+   "note": "같은 회사 다른 팀 시니어 프론트엔드 — 기본급 $243,290~$295,250(2026-12 API 확인)"
+  },
+  {
+   "n": 26,
+   "title": "Optimize Testing and Live Updates with Roblox's Analytics and Experimentation Platform",
+   "url": "https://about.roblox.com/newsroom/2026/08/optimize-testing-live-updates-roblox-analytics-experimentation-platform",
+   "kind": "company",
+   "date": "2026-08-24",
+   "note": "제품 시니어 디렉터 — 제작자용 실험: 집단 지정, 지표가 기준 밑이면 거의 실시간 경보"
+  },
+  {
+   "n": 27,
+   "title": "React 공식 문서 · Server Components",
+   "url": "https://react.dev/reference/rsc/server-components",
+   "kind": "reference",
+   "note": "컴포넌트를 서버에서 미리 렌더해 결과만 보내는 방식"
+  },
+  {
+   "n": 28,
+   "title": "web.dev · Web Vitals",
+   "url": "https://web.dev/articles/vitals",
+   "kind": "reference",
+   "note": "LCP·INP·CLS — 웹 사용자 경험의 핵심 지표"
+  }
+ ],
+ "caveat": "로블록스가 앱 화면을 지금도 어떤 비율로 react-luau 로 그리는지, 화면 구성을 서버가 어떻게 내려보내는지(업무 셋째 줄의 '동적 배포·렌더')는 공개 자료가 없어 다른 회사(에어비앤비)·React 공식 문서로 '보통 이런 것'을 보였습니다. 2018·2021년 글은 지금과 다를 수 있습니다. 팀 자체의 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "rbx-carousel",
+   "title": "Improving Front-End Memory Usage by 30x on Carousel Loading",
+   "by": "Ying Jiang · Roblox · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2021/05/improving-front-end-memory-usage-30x-carousel-loading",
+   "why": "이 팀 화면(게임 캐러셀)의 실제 성능 문제를 어떻게 재고 고쳤는지 — 업무 둘째 줄의 출발점. 한국어 번역판도 있다."
+  },
+  {
+   "id": "rbx-discovery-vision",
+   "title": "Discovery on Roblox: Past, Present, and Future Vision",
+   "by": "Roblox DevForum · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "why": "홈·검색이 무엇을 목표로 하는지(참여·수익·생태계) — 업무 첫째 줄 '발견 여정'의 큰 그림."
+  },
+  {
+   "id": "rbx-recfeed",
+   "title": "Launch of Recommendation Feed on Roblox Web",
+   "by": "Roblox DevForum · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://devforum.roblox.com/t/launch-of-recommendation-feed-on-roblox-web/2809942",
+   "why": "이 팀이 웹 홈을 실험(+25% 노출)으로 바꿔 전원에 켠 실제 사례. 공지 글의 구성 자체가 '출시한 기능' 설명의 본보기."
+  },
+  {
+   "id": "react-luau",
+   "title": "react-luau",
+   "by": "Roblox · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/Roblox/react-luau",
+   "why": "앱 쪽 화면이 기대는 Lua 판 React. 웹 React 와 어디가 같고 다른지(바인딩 등) 보면 '두 렌더러' 업무가 구체적으로 보인다."
+  },
+  {
+   "id": "airbnb-sdui",
+   "title": "A Deep Dive into Airbnb's Server-Driven UI System",
+   "by": "Airbnb Engineering",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://medium.com/airbnb-engineering/a-deep-dive-into-airbnbs-server-driven-ui-system-842244c5f5",
+   "why": "업무 셋째 줄(클라이언트·서버 조율, 동적 렌더)을 공개한 대표 사례 — 웹·iOS·안드로이드가 한 스키마로 화면을 그리는 법."
+  },
+  {
+   "id": "react-rsc",
+   "title": "Server Components",
+   "by": "React 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://react.dev/reference/rsc/server-components",
+   "why": "웹에서 렌더링 일부를 서버로 옮기는 React 의 공식 방식. 서버 주도 UI 와 견줘 볼 것."
+  },
+  {
+   "id": "nextjs-docs",
+   "title": "Next.js Docs",
+   "by": "Vercel · 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nextjs.org/docs",
+   "why": "로블록스 웹이 쓰는 프레임워크 — 서버 렌더링·스트리밍·캐시가 이 자리의 웹 쪽 바닥."
+  },
+  {
+   "id": "web-vitals",
+   "title": "Web Vitals",
+   "by": "Google · web.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://web.dev/articles/vitals",
+   "why": "'고성능 기능'을 숫자로 말하는 공통 잣대(LCP·INP·CLS)와 재는 법."
+  },
+  {
+   "id": "modern-react",
+   "title": "모던 리액트 Deep Dive",
+   "by": "김용찬 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%AA%A8%EB%8D%98%20%EB%A6%AC%EC%95%A1%ED%8A%B8%20Deep%20Dive",
+   "why": "React 의 렌더링·재조정 원리부터 Next.js·성능 분석까지 — React 8년 요건의 '속까지 아는 수준'을 한국어로 채운다."
+  },
+  {
+   "id": "inflearn-perf",
+   "title": "프론트엔드 개발자를 위한, 실전 웹 성능 최적화(feat. React) - Part. 1",
+   "by": "유동균 · 인프런",
+   "kind": "course",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.inflearn.com/course/웹-성능-최적화-리액트-1",
+   "why": "React 서비스의 성능을 측정 도구로 재고 고치는 실습 — 업무 둘째 줄 '고성능 기능'의 손기술."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000005201885",
+   "why": "업무 넷째 줄 '엄격한 A/B 실험'의 교과서 — 표본 크기·SRM·지표 고르기·흔한 함정."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://staffeng.com/book",
+   "why": "수석(Principal)이 하는 일 — 설계 문서로 여러 팀을 움직이고 권한 없이 이끄는 법. 업무 셋째·다섯째 줄과 Team-oriented."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀의 화면과 문제 알기",
+   "time": "1주",
+   "goal": "홈·검색·차트·상세 화면이 무엇을 목표로 바뀌어 왔는지 말할 수 있다.",
+   "resources": [
+    "rbx-discovery-vision",
+    "rbx-recfeed",
+    "rbx-carousel"
+   ],
+   "task": "DevForum 공지 넷을 읽고 '바꾼 것 · 잰 지표 · 결과 · 출시 순서'를 표 한 장으로 정리한다."
+  },
+  {
+   "title": "React 를 속까지",
+   "time": "2~4주",
+   "goal": "리렌더 원인을 Profiler 로 찾고, 큰 목록을 가상화해 숫자로 개선을 보인다.",
+   "resources": [
+    "modern-react",
+    "inflearn-perf",
+    "web-vitals"
+   ],
+   "task": "가상 게임 타일 1,200개(20줄 × 60개) 홈을 React 로 만들고, 가상화 전후의 힙 크기·INP 를 크롬 개발자 도구로 재서 비교한다."
+  },
+  {
+   "title": "서버가 정하는 화면",
+   "time": "2~3주",
+   "goal": "서버 응답(섹션 목록)대로 그리는 홈과, 모르는 섹션을 받았을 때의 대체 화면을 만든다.",
+   "resources": [
+    "airbnb-sdui",
+    "react-rsc",
+    "nextjs-docs"
+   ],
+   "task": "Next.js 로 '/api/home' 이 섹션 순서·종류를 사용자별로 내려주고 화면이 그대로 그리게 만든다. 섹션 종류 하나를 버전 2로 바꿔 옛 클라이언트가 깨지지 않는지 확인한다."
+  },
+  {
+   "title": "실험으로 증명하기",
+   "time": "2주",
+   "goal": "실험 설계(지표·표본·기간)와 결과 해석(유의성·SRM·집단별)을 혼자 할 수 있다.",
+   "resources": [
+    "kohavi-ko"
+   ],
+   "task": "3단계 홈에 타일 부제 두 가지를 무작위로 나눠 보여 주는 가상 실험을 만들고, 가상 로그 20만 건으로 입장률 차이·p값·실험군 비율 점검을 계산하는 노트를 쓴다."
+  },
+  {
+   "title": "두 렌더러와 수석의 일 (선택)",
+   "time": "계속",
+   "goal": "같은 컴포넌트 구조를 다른 렌더러로 옮기는 감을 잡고, 설계 문서로 제안할 수 있다.",
+   "resources": [
+    "react-luau",
+    "staffeng"
+   ],
+   "task": "Roblox Studio 에서 react-luau 로 3단계의 홈 섹션 하나를 다시 그리고, '웹·앱 공통 홈 구조' 설계 문서(문제·대안·결정·위험) 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외) — 같은 팀 시니어(19만 6,750~24만 3,290달러)보다 한 급 위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급 범위. 주식 보상은 금액 없이 '받을 수 있다'고만 적혔다 [1]"
+   },
+   {
+    "label": "직원 총보상 중간값",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "2026년 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 포함 총보상이라 기본급과 기준이 다르다 [22]"
+   },
+   {
+    "label": "같은 팀 Senior Frontend Engineer",
+    "value": "연 $196,750 ~ $243,290",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Discovery UX 시니어(3년 이상) [2]"
+   },
+   {
+    "label": "같은 팀 Software Engineer",
+    "value": "연 $153,120 ~ $196,750",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Discovery UX 1~3년차 [3]"
+   },
+   {
+    "label": "같은 회사 Senior Software Engineer · Web Platform",
+    "value": "연 $243,290 ~ $295,250",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "www.roblox.com 웹 플랫폼 시니어(6년 이상) — 위 끝이 이 공고의 아래 끝과 같다 [4]"
+   },
+   {
+    "label": "같은 회사 Senior Frontend · Marketplace",
+    "value": "연 $243,290 ~ $295,250",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "다른 팀 시니어 프론트엔드 [25]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [24]. 같은 팀 세 직급의 범위가 이어 붙어 있어(신입급 위 끝 = 시니어 아래 끝) 직급 사다리가 보인다 [2][3]. 회사는 직원의 기여 단계(1~36)에 보수를 묶는다고 밝혔다 [20]. 직원 중간값은 주식까지 더한 총보상이라 공고 기본급과 나란히 읽으면 안 되고, 한국 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "건강 측정",
+    "detail": "본사 생체 검사·DEXA(체성분) 검사, 웨어러블 기기 지원"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식(목표를 네 번에 나눠)"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식·음료, 체육관, 1:1 건강 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [21]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 정신 건강·건강 측정·식사·분기 주식은 2025-04 회사 보상 글에도 있고 [20], 401(k)·ESPP 는 2026년 위임장에도 있다 [22]. 지역·고용 형태마다 적용이 다르다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [21]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [23]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

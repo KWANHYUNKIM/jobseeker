@@ -1,0 +1,698 @@
+{
+  "id": "coupang-pay-fraud-strategy-staff-ds",
+  "company": "쿠팡페이",
+  "role": "Staff Data Scientist - Fraud Strategy",
+  "team": "쿠팡페이(Coupang Pay) · 사기 대응(Fraud Strategy)",
+  "jobs": [
+    "ats-greenhouse:coupang:8273424"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "쿠팡페이(앞으로 로켓페이)에서 **어떤 결제를 통과시키고, 어떤 결제에 추가 인증을 걸고, 어떤 결제를 막을지** 정하는 규칙과 모델 전략을 세우고, 그 전략이 사기 손실과 결제 승인율을 어떻게 바꿨는지 숫자로 책임지는 자리입니다. 계정 탈취(남의 아이디로 로그인해 결제)와 결제 악용까지 맡습니다.[1]",
+    "env": "2025년 쿠팡 개인정보 유출 뒤 '쿠팡페이로 모르는 결제가 됐다'는 신고와 금감원 점검·검사가 이어졌고[4][26], 같은 해 간편결제 부정결제 피해액의 86%가 쿠팡페이·스마일페이 같은 이커머스 자체 페이에서 나왔다는 국회 자료가 나왔습니다.[3] 2026년부터는 쿠팡 밖 가맹점으로 결제를 넓히고 있습니다.[18][19]",
+    "oneline": "모델을 만드는 사람보다 **'막을 것과 살릴 것'의 기준을 정하고 그 기준의 손익을 증명하는 사람**. 사기 대응 경력 8년 이상, 영어로 경영진에게 보고하는 Staff 자리입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead Coupang Pay's fraud strategy by identifying emerging risks and developing scalable prevention and detection solutions across the payment lifecycle.",
+      "short": "결제가 시작될 때부터 끝날 때까지 단계마다 새로 생기는 사기를 찾아, 막는 방법을 설계하는 일.",
+      "why": "공고는 이 자리가 사기·계정 탈취·결제 악용·새 금융범죄로부터 고객과 결제 생태계를 지키는 '사기 책임자'라고 적었습니다.[1] 쿠팡은 개인정보 유출 뒤 쿠팡페이 FDS(이상거래 탐지 시스템) 전문 인력을 상시 채용하고 있다고 보도됐습니다.[3]",
+      "actually": {
+        "intro": "'결제 일생(payment lifecycle)'의 단계마다 막는 방법이 다릅니다 {추론}.",
+        "items": [
+          "**가입·카드 등록** — 남의 카드를 등록하려는 시도. 카카오페이도 결제 전 단계(새 카드 등록 등)를 따로 감시하는 시스템(ADS)을 만들었다고 발표했다.[6]",
+          "**로그인** — 유출된 아이디·비밀번호를 대량으로 넣어 보는 공격(크리덴셜 스터핑). 새 기기·새 IP에서만 2차 인증을 거는 방법이 표준이다.[15]",
+          "**결제 순간** — 점수로 통과·추가 인증·차단을 고른다. 결제 사기 판정은 보통 100ms 안에 끝나야 한다.[11]",
+          "**결제 뒤** — 카드 회사를 통해 들어오는 이의 제기(차지백)와 고객 신고. 정답이 몇 주~몇 달 뒤에 온다.[13]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "결제 한 건의 일생과 막는 자리 {추론}[6][13][15]",
+          "steps": [
+            "가입 · 본인 확인",
+            "카드·계좌 등록 · 남의 카드인지",
+            "로그인 · 계정 탈취인지",
+            "결제 시도 · 점수 → 통과/추가 인증/차단",
+            "정산·배송 · 이상하면 보류",
+            "신고·차지백 · 정답이 늦게 돌아옴",
+            "원인 분석 · 규칙·모델 고치기"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "'Lead'라 남이 만든 규칙을 운영하는 쪽이 아니라 **어느 단계에 무엇을 둘지 전체 그림을 제안하는 쪽**입니다.[1] 탐지 시스템 자체를 만드는 일은 엔지니어링 조직 몫입니다.[8][9]",
+      "refs": [1, 3, 6, 8, 9, 11, 13, 15],
+      "study": ["saporta-pfp", "radar-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Design, implement, and optimize fraud controls, decisioning strategies, and risk policies to reduce fraud losses while maximizing payment approval rates and customer experience.",
+      "short": "사기 손실은 줄이고 정상 결제는 최대한 통과시키는, 그 사이의 기준선을 정하는 일.",
+      "why": "막는 기준을 낮추면 사기도 막지만 정상 고객도 막힙니다. 공고가 '사기 손실을 줄이면서 승인율·고객 경험을 최대화'를 한 문장에 넣은 이유입니다.[1] Stripe 는 사기 탐지의 핵심 지표로 정밀도(막은 것 중 진짜 사기 비율)와 재현율(사기 중 막은 비율)을 같이 본다고 설명합니다.[12]",
+      "actually": {
+        "items": [
+          "**통제(control)** — 규칙 한 줄. 예: '위험 점수가 높고 금액이 크면 3DS(카드사 추가 인증) 요청'.[14]",
+          "**결정 전략** — 점수 구간마다 통과·검토·추가 인증·차단을 나누는 표. 추가 인증은 막지 않고 한 번 더 묻는 중간 칸이다.[14][16]",
+          "**정책** — 예: 처음 쓰는 기기에서 하루 결제 한도 {추론}.",
+          "**최적화** — 기준선을 옮겨 가며 '놓친 사기 손실 + 막힌 정상 결제의 손실'이 가장 작은 곳을 찾는다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "막는 점수를 바꾸면 무엇이 바뀌나 (가상 결제 10만 건, 직접 돌린 출력)",
+          "body": "기준을 0.3까지 내리면 사기 297건 중 296건을 막지만 정상 결제 7,825건이 막혀 순손실이 가장 큽니다. 0.8로 올리면 정상 고객은 거의 안 막히지만 사기 손실이 커집니다. 이 가상 숫자에서는 0.5 부근이 가장 쌉니다 — 실제 값은 결제 이익률과 고객 이탈 비용에 따라 달라집니다 {추론}.\n\n```\n막는 점수 | 승인율 | 잡은 사기 | 놓친 사기 손실 | 막힌 정상 | 순손실\n  0.3    | 91.88% | 296/297 |       4만 |  7825건 |   3678만\n  0.4    | 97.35% | 285/297 |      88만 |  2362건 |   1202만\n  0.5    | 99.19% | 268/297 |     310만 |   543건 |    553만\n  0.6    | 99.67% | 234/297 |     666만 |    98건 |    709만\n  0.7    | 99.81% | 177/297 |    1326만 |     9건 |   1330만\n  0.8    | 99.90% |  99/297 |    2206만 |     2건 |   2207만\n```",
+          "lang": "python",
+          "code": "import random\nrandom.seed(7)\ntx = []\nfor _ in range(100_000):\n    fraud = random.random() < 0.003          # 사기 0.3% (가상)\n    amt = random.choice([15_000, 40_000, 120_000, 300_000])\n    s = random.betavariate(5, 2) if fraud else random.betavariate(1.2, 8)\n    tx.append((s, fraud, amt))\nmargin = 0.04   # 정상 결제 하나를 막으면 잃는 이익 = 결제액의 4% (가상)\nn_fraud = sum(1 for t in tx if t[1])\nprint(\"막는 점수 | 승인율 | 잡은 사기 | 놓친 사기 손실 | 막힌 정상 | 순손실\")\nfor th in [0.3, 0.4, 0.5, 0.6, 0.7, 0.8]:\n    passed = [t for t in tx if t[0] < th]\n    blocked = [t for t in tx if t[0] >= th]\n    caught = sum(1 for t in blocked if t[1])\n    loss = sum(a for s, f, a in passed if f)\n    good = [a for s, f, a in blocked if not f]\n    lost = sum(good) * margin\n    print(f\"  {th:.1f}    | {len(passed)/len(tx):6.2%} | {caught:3d}/{n_fraud} | {loss/1e4:7.0f}만 | {len(good):5d}건 | {(loss+lost)/1e4:6.0f}만\")"
+        }
+      ],
+      "how_far": "기준선의 숫자를 이 자리가 제안하고 근거를 댑니다. 손실 한도·고객 경험 목표 같은 상위 목표는 경영진과 합의합니다 {추론}. 최소선은 **'이 기준이면 사기 몇 원을 막고 정상 결제 몇 건을 잃는다'를 한 표로 보여 주는 것**입니다.",
+      "refs": [1, 12, 14, 16],
+      "study": ["radar-guide", "stripe-rules", "saporta-pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze large-scale transaction, behavioral, and fraud datasets to identify emerging attack patterns, vulnerabilities, and opportunities for risk mitigation.",
+      "short": "결제·행동 기록과 사기 판정 기록을 대량으로 뒤져 새 공격 수법과 빈틈을 먼저 찾아내는 일.",
+      "why": "사기범은 막히면 수법을 바꿉니다. 카카오페이는 다시 학습하지 않는 모델이 새 공격 앞에서 탐지율이 33%까지 떨어졌다고 발표했습니다.[6] 규칙과 모델이 따라잡기 전에 데이터에서 먼저 변화를 보는 사람이 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**거래 데이터** — 금액·가맹점·카드·시각·결제 수단.",
+          "**행동 데이터** — 로그인 기기·IP·접속 위치·로그인에서 결제까지 걸린 시간·페이지 이동 순서.[15]",
+          "**사기 데이터** — 차지백·고객 신고·운영팀 판정. 결제 뒤 늦게 붙는 정답이다.[13]",
+          "**패턴 찾기** — 예: 한 기기에서 한 시간 안에 서로 다른 카드 여러 장이 쓰이는 '속도(velocity)' 이상 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 기기에서 지난 1시간에 쓴 카드 수 (가상 결제 6건, 직접 돌린 출력)",
+          "body": "기기 A에서 6분 사이에 카드 네 장이 쓰였습니다. 훔친 카드 번호를 하나씩 넣어 보는 전형적인 모습이라, 셋째 결제부터 추가 인증을 거는 규칙을 생각할 수 있습니다 {추론}.\n\n```\n(1, 'dev:A', 1)\n(2, 'dev:A', 2)\n(3, 'dev:A', 3) ← 3장 이상: 추가 인증\n(4, 'dev:A', 4) ← 3장 이상: 추가 인증\n(5, 'dev:B', 1)\n(6, 'dev:B', 1)\n```",
+          "lang": "sql",
+          "code": "SELECT p.id, p.device,\n       (SELECT COUNT(DISTINCT q.card) FROM pay q\n         WHERE q.device = p.device\n           AND q.ts > datetime(p.ts, '-1 hour') AND q.ts <= p.ts) AS cards_1h\nFROM pay p ORDER BY p.id;"
+        }
+      ],
+      "refs": [6, 13, 15],
+      "study": ["baesens-fraud", "sql-levelup"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with Product, Engineering, Data Science, Fraud Operations, and Compliance teams to translate insights into production-ready rules, models, and fraud prevention capabilities.",
+      "short": "찾아낸 수법을 실제로 돌아가는 규칙·모델로 바꾸려고 제품·개발·모델·운영·준법팀을 엮는 일.",
+      "why": "분석 결과는 시스템에 들어가야 결제를 막습니다. 쿠팡에는 실시간 판정 플랫폼을 만드는 Risk, Fraud & Trust Engineering 조직이 따로 있고[8], 쿠팡페이도 FDS·AML(자금세탁 방지) 시스템을 만드는 리스크 엔지니어링 백엔드를 뽑았습니다.[9]",
+      "actually": {
+        "items": [
+          "**Product** — 추가 인증 화면을 언제, 어떻게 보일지(고객 경험).",
+          "**Engineering** — 규칙 엔진에 넣고, 판정 시간 안에 피처를 계산하게 한다.[8]",
+          "**Data Science** — 점수 모델을 만들고 다시 학습한다. 쿠팡은 피처 저장소·모델 서빙·카나리 배포를 갖춘 사내 ML 플랫폼이 있다고 밝혔다.[10]",
+          "**Fraud Operations** — 검토 대기열에 쌓인 결제를 사람이 보고 판정한다. 그 판정이 다시 정답이 된다 {추론}.",
+          "**Compliance** — 막는 기준이 법·감독 기준에 맞는지. 2026년 7월 금감원과 PG사들이 부정결제 대응협의체를 만들고 표준 실무지침을 준비하기로 했다.[5]"
+        ]
+      },
+      "how_far": "규칙 문법·우선순위를 이해하고, 새 규칙을 **먼저 그림자 모드(적용하지 않고 결과만 기록)로 돌려 본 뒤 일부에만 켜는** 순서를 요구할 수 있어야 합니다. Stripe 규칙 엔진도 0% 적용(그림자)과 일부 적용을 지원합니다.[14] 코드 구현은 엔지니어링 몫입니다.[8]",
+      "refs": [5, 8, 9, 10, 14],
+      "study": ["stripe-rules", "coupang-ml"]
+    },
+    {
+      "section": "task",
+      "quote": "Evaluate and leverage machine learning, AI, graph analytics, and other advanced technologies to enhance fraud detection, investigation, and operational efficiency.",
+      "short": "ML·AI·그래프 분석 같은 기술이 사기를 더 잘 잡고 조사를 빠르게 하는지 따져 보고 들여오는 일.",
+      "why": "규칙만으로는 새 수법을 늦게 잡고, 모델만으로는 왜 막았는지 설명하기 어렵습니다. 카카오페이는 10년 쌓은 규칙을 유지하면서 모델을 합친 하이브리드로 정밀도를 20배 높였다고 발표했습니다.[6] Stripe 도 모델을 키울수록 설명이 어려워지는 대가를 적었습니다.[11]",
+      "actually": {
+        "items": [
+          "**ML** — 결제마다 사기 확률 점수. 사기는 전체의 아주 작은 비율이라 불균형 데이터를 다루는 법이 따로 있다.[12]",
+          "**그래프 분석** — 계정·기기·카드·주소를 점으로, '같이 쓴 것'을 선으로 이어 한 무리(사기 조직)를 찾는다.[27]",
+          "**AI·LLM** — 조사 메모 요약, 고객 신고 글 분류 같은 운영 효율 쪽 {추론}.",
+          "**평가** — 새 기술을 그림자 모드로 돌려 기존보다 몇 건을 더 잡고 몇 건을 잘못 막는지 비교한다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 기기·같은 카드로 이어진 계정 묶기 (가상, 직접 돌린 출력)",
+          "body": "u1 은 차지백이 확인된 계정입니다. u2 는 u1 과 기기를, u3 은 u2 와 카드를, u4 는 u3 과 기기를 같이 썼습니다. 하나씩 보면 멀쩡한 계정도 **이어 놓으면 한 무리**입니다 — 그래프 분석이 찾는 것이 이것입니다.\n\n```\n['u1', 'u2', 'u3', 'u4'] ← 차지백 계정과 이어짐\n['u6', 'u7']\n['u5']\n```",
+          "lang": "python",
+          "code": "edges = [(\"u1\", \"dev:A\"), (\"u2\", \"dev:A\"), (\"u2\", \"card:9911\"), (\"u3\", \"card:9911\"),\n         (\"u3\", \"dev:B\"), (\"u4\", \"dev:B\"), (\"u5\", \"dev:C\"), (\"u6\", \"card:5521\"), (\"u7\", \"card:5521\")]\nparent = {}\ndef find(x):\n    parent.setdefault(x, x)\n    while parent[x] != x:\n        parent[x] = parent[parent[x]]\n        x = parent[x]\n    return x\nfor a, b in edges:\n    parent[find(a)] = find(b)\ngroups = {}\nfor a, _ in edges:\n    groups.setdefault(find(a), set()).add(a)\nchargeback = {\"u1\"}\nfor g in sorted(groups.values(), key=len, reverse=True):\n    print(sorted(g), \"← 차지백 계정과 이어짐\" if g & chargeback else \"\")"
+        }
+      ],
+      "how_far": "'Evaluate and leverage' — 직접 모델을 다 만들 필요는 없지만 **들여올지 말지를 숫자로 판단**해야 합니다. 모델 개발은 Data Science 팀이 협업 상대로 따로 적혀 있습니다.[1]",
+      "refs": [1, 6, 11, 12, 14, 27],
+      "study": ["baesens-fraud", "stripe-radar", "radar-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Assess fraud risks associated with new products, payment methods, and business initiatives, and recommend appropriate risk controls.",
+      "short": "새 상품·새 결제 수단·새 사업을 열기 전에 어디로 사기가 들어올지 미리 보고 막을 장치를 권하는 일.",
+      "why": "쿠팡페이는 2026년 로켓페이로 이름을 바꾸고 쿠팡 밖 온라인 가맹점(첫 곳은 마이리얼트립)으로, 이어 오프라인으로 넓히겠다고 밝혔습니다.[18][19] 유출 사고 뒤에는 외부 가맹점 확대가 보안성 검증 문제로 늦어질 수 있다는 보도도 나왔습니다.[3]",
+      "actually": {
+        "items": [
+          "**새 결제처** — 쿠팡 밖 가맹점은 쿠팡이 상품·배송을 모른다. 배송지·구매 이력 같은 신호가 줄어든다 {추론}.",
+          "**새 결제 수단** — 상품권·충전형 캐시는 현금처럼 빼 가기 쉬워 사기범이 먼저 노린다. 2025년 실제 피해 사례도 상품권 결제였다.[3]",
+          "**새 나라** — 쿠팡페이는 대만에서도 결제를 하고, 대만 광군제 때 평소의 약 20배 트래픽을 받았다고 발표했다.[2][28]",
+          "**권고** — 출시 첫 달 한도 낮추기, 첫 결제 추가 인증, 정해 둔 사기율을 넘으면 멈추는 조건 {추론}."
+        ]
+      },
+      "how_far": "출시 전 위험 평가서 한 장(예상 공격·막을 장치·멈춤 조건)을 쓰고, 출시 뒤 그 조건을 실제로 감시하는 데까지입니다 {추론}.",
+      "refs": [2, 3, 18, 19, 28],
+      "study": ["saporta-pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Monitor fraud performance metrics and key business outcomes, driving continuous improvements through experimentation, analysis, and data-driven decision making.",
+      "short": "사기율·승인율 같은 지표를 매일 보고, 바꾼 규칙이 정말 나아졌는지 실험으로 확인하는 일.",
+      "why": "카드 결제에서는 카드 브랜드가 가맹점·매입사의 사기·분쟁 비율을 감시합니다. Visa 는 2025년부터 사기와 분쟁을 한 비율로 묶어 보는 VAMP 제도를 시행했습니다.[17] 이 비율이 넘으면 수수료·제재가 붙으니, 회사 안에서 먼저 보는 지표가 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**사기 지표** — 사기 손실액·건수(결제액 대비), 차지백 비율, 계정 탈취 건수.",
+          "**사업 지표** — 승인율, 추가 인증을 받은 뒤 결제를 마친 비율, 잘못 막혀 고객센터에 들어온 문의 {추론}.",
+          "**실험** — 바꾼 규칙을 일부 결제에만 켜고(챌린저) 나머지(챔피언)와 비교한다.[14][20]",
+          "**늦은 정답** — 차지백은 결제 뒤 보통 120일 안에 들어온다.[13] 한 주 만에 본 사기율은 진짜보다 훨씬 낮다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "결제 며칠 뒤에 보느냐에 따라 사기율이 달라 보인다 (가상, 직접 돌린 출력)",
+          "body": "진짜 사기율 0.4%인 결제를 7일 뒤에 보면 0.11%로 보입니다. 규칙을 바꾸고 일주일 만에 '사기가 줄었다'고 말하면 안 되는 이유입니다 — 같은 경과일끼리 비교해야 합니다.\n\n```\n결제   7일 뒤: 보이는 사기율 0.110% (진짜의 27.4%)\n결제  14일 뒤: 보이는 사기율 0.183% (진짜의 45.8%)\n결제  30일 뒤: 보이는 사기율 0.282% (진짜의 70.5%)\n결제  60일 뒤: 보이는 사기율 0.368% (진짜의 92.1%)\n결제  90일 뒤: 보이는 사기율 0.393% (진짜의 98.2%)\n결제 120일 뒤: 보이는 사기율 0.398% (진짜의 99.5%)\n```",
+          "lang": "python",
+          "code": "import random\nrandom.seed(3)\ntrue_rate = 0.004\nn = 200_000\ndelays = [int(random.expovariate(1 / 25)) for _ in range(int(n * true_rate))]  # 판명까지 걸린 날(가상)\nfor d in [7, 14, 30, 60, 90, 120]:\n    known = sum(1 for x in delays if x <= d)\n    print(f\"결제 {d:3d}일 뒤: 보이는 사기율 {known / n:.3%} (진짜의 {known / len(delays):5.1%})\")"
+        }
+      ],
+      "refs": [13, 14, 17, 20],
+      "study": ["kohavi-ko", "fico-cc", "stripe-disputes"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead root-cause analyses of significant fraud incidents and provide strategic recommendations to strengthen Coupang Pay's fraud defenses.",
+      "short": "큰 사기 사고가 나면 어디로 뚫렸는지 끝까지 파고, 같은 일이 다시 안 생기게 바꿀 것을 제안하는 일.",
+      "why": "2025년 12월~2026년 1월 시민단체에 쿠팡 무단결제 피해 7건이 접수됐고 1건은 경찰이 수사했습니다. 회사는 이전 주문과 같은 기기에서 이뤄진 정상 결제라고 반박했습니다.[4] 이런 사건에서 '무엇이 일어났나'를 기록으로 증명하는 일이 바로 이 줄입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**재구성** — 그 계정의 로그인·기기·IP·결제 순서를 시간순으로 붙인다.",
+          "**뚫린 자리** — 로그인이 뚫렸나(계정 탈취), 결제 단계 규칙이 놓쳤나, 사람 검토에서 통과됐나 {추론}.",
+          "**범위** — 같은 기기·IP·카드로 이어진 다른 계정이 있나(그래프).[27]",
+          "**제안** — 규칙 추가, 모델 재학습, 추가 인증 위치 변경 같은 고칠 거리와 효과 추정."
+        ]
+      },
+      "how_far": "사고 보고서는 경영진·준법팀이 감독 당국에 설명할 자료가 되기도 합니다. 금감원은 2025년 12월부터 쿠팡페이를 점검했고 부정결제 경로는 수사 영역이라고 밝혔습니다.[4][26] 그래서 **추측과 확인된 사실을 갈라 적는 것**이 최소선입니다 {추론}.",
+      "refs": [4, 26, 27],
+      "study": ["saporta-pfp"]
+    },
+    {
+      "section": "task",
+      "quote": "Communicate fraud trends, risks, business impacts, and strategic priorities to leadership and cross-functional stakeholders.",
+      "short": "사기 흐름과 그 돈의 크기, 다음에 무엇부터 할지를 경영진과 관련 팀이 알아듣게 전하는 일.",
+      "why": "공고가 영어 업무 능력을 요건에 넣었고, 쿠팡은 한국·미국·인도 등 여러 나라 조직이 같이 일합니다.[1][8] 사기 대응은 '얼마를 막고 얼마를 잃었나'로 경영진이 투자를 정하는 일이라 숫자를 돈으로 바꿔 말해야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**흐름** — 이번 달 늘어난 수법과 그 크기.",
+          "**영향** — 손실액, 막힌 정상 결제 금액, 고객 불만.",
+          "**우선순위** — 다음 분기에 무엇을 먼저 고칠지와 그 이유 {추론}."
+        ]
+      },
+      "refs": [1, 8],
+      "study": ["storytelling"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of experience in fraud strategy, fraud risk management, fraud analytics, payments risk, or related fields.",
+      "short": "사기 전략·사기 위험 관리·사기 분석·결제 위험 중 한 분야에서 8년 넘게 일한 사람.",
+      "why": "Staff 직급이고, 사기범의 수법 변화와 늦게 오는 정답(차지백 120일)을 여러 번 겪어야 판단이 섭니다.[1][13] 그 경험을 햇수로 적은 것입니다 {추론}.",
+      "how_far": "다섯 분야 중 하나면 됩니다. 모델링만 했다면 **모델 점수를 막는 기준·정책으로 바꿔 본 경험**을 따로 보여 줘야 합니다 {추론}. 직급·직무 이름은 경력에 따라 바뀔 수 있다고 공고가 적었습니다.[1]",
+      "refs": [1, 13]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience leading fraud strategy initiatives in e-commerce, payments, fintech, card, or financial services environments.",
+      "short": "쇼핑몰·결제·핀테크·카드·금융 회사에서 사기 대응 과제를 앞장서 이끈 사람.",
+      "why": "쿠팡페이는 쇼핑(쿠팡)과 결제(전자금융업자)가 한데 붙은 회사입니다.[2][26] 쇼핑몰 쪽 사기(배송·상품권 되팔기)와 결제 쪽 사기(도용 카드·계정 탈취)를 둘 다 만납니다 {추론}.",
+      "how_far": "'leading' — 참여가 아니라 과제를 맡아 끝낸 사례가 면접에서 나올 것입니다 {추론}.",
+      "refs": [2, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong analytical, problem-solving, and technical skills,",
+      "short": "분석력·문제 해결력·기술력 — 아래 조각이 그 기술이 무엇인지 적었다.",
+      "why": "공고의 한 문장이 길어 두 조각으로 나눴습니다(문장은 원문 그대로). 이 앞 조각은 다음 조각의 머리말입니다.[1]",
+      "how_far": "분석·문제 해결은 업무 줄 '근본 원인 분석'과 '실험'에서, 기술은 다음 조각의 데이터·ML·실시간 판정에서 확인됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "with the ability to leverage large- scale data, machine learning, and real-time decisioning systems to develop scalable fraud prevention solutions and drive business impact.",
+      "short": "대용량 데이터·머신러닝·실시간 판정 시스템을 다룰 줄 알아야 사기 대책을 크게 굴릴 수 있어서.",
+      "why": "결제 사기 판정은 결제 순간 짧은 시간 안에 끝나야 합니다.[11] 카카오페이 FDS 는 한 달에 약 3억 3,000만 건을 처리한다고 발표했습니다.[6] 이 규모에서 규칙 하나가 얼마나 많은 결제를 건드릴지 미리 계산할 수 있어야 합니다 {추론}.",
+      "level": {
+        "basic": "통계(비율·신뢰구간)·정밀도와 재현율·불균형 데이터에서의 평가",
+        "work": "점수 분포로 기준선 정하기, 그림자 모드 결과 비교, 피처가 판정 순간에 계산 가능한지 따지기",
+        "team": "실시간 판정 시스템의 지연 예산·피처 저장소 구조를 이해하고 엔지니어와 같은 말로 설계를 논의하는 수준 {추론}[8][10]"
+      },
+      "refs": [6, 8, 10, 11],
+      "study": ["radar-guide", "dmls"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience developing, implementing, and optimizing fraud prevention and detection strategies.",
+      "short": "사기를 미리 막는 전략과 들어온 사기를 찾는 전략을 만들고 넣고 고쳐 본 사람.",
+      "why": "업무의 '설계·구현·최적화' 줄을 요건으로 다시 적은 것입니다.[1] 막기(prevention)는 결제 전에, 찾기(detection)는 결제 뒤에 하는 일이라 둘 다 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**막기** — 로그인 추가 인증, 결제 3DS, 새 기기 한도.[15][16]",
+          "**찾기** — 이미 지나간 결제에서 사기 무리를 찾아 계정 정지·정산 보류 {추론}."
+        ]
+      },
+      "refs": [1, 15, 16],
+      "study": ["saporta-pfp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven ability to influence stakeholders and drive cross-functional initiatives across Product, Engineering, Data Science, Fraud Operations, and Compliance organizations.",
+      "short": "권한이 없어도 다섯 조직을 설득해 사기 대책을 실제로 굴러가게 만든 경험.",
+      "why": "업무 넷째 줄의 협업 상대 다섯을 요건으로 다시 적었습니다.[1] 추가 인증 하나를 넣어도 제품팀은 결제 전환율을, 준법팀은 규정을, 운영팀은 검토 인력을 걱정합니다 {추론}.",
+      "how_far": "'Proven' — 반대하던 팀을 설득해 바꾼 사례 하나를 숫자(전후 승인율·손실)와 함께 말할 수 있어야 합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Professional proficiency in English with excellent verbal and written communication skills.",
+      "short": "영어로 말하고 글을 써서 경영진과 다른 나라 동료에게 보고할 수 있어야 해서.",
+      "why": "공고 자체가 영어이고 경영진 보고가 업무에 있습니다.[1] 같은 회사 사기 탐지 엔지니어링 조직은 인도 벵갈루루에도 있습니다.[8]",
+      "refs": [1, 8]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in Computer Science, Data Science, Statistics, Mathematics, Engineering, or a related quantitative field; advanced degree preferred.",
+      "short": "컴퓨터·데이터·통계·수학·공학 등 숫자를 다루는 전공 학사 이상, 석사 이상이면 더 좋다.",
+      "why": "직무 이름이 Data Scientist 라 통계·모델의 기초를 전공으로 확인하려는 것입니다 {추론}.",
+      "how_far": "석사는 우대일 뿐 요건이 아닙니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience applying advanced fraud techniques, including graph analytics, device intelligence, behavioral analytics, identity risk assessment, account takeover detection, AI/LLMs, or intelligent automation.",
+      "short": "그래프 분석·기기 식별·행동 분석·본인 위험 평가·계정 탈취 탐지 같은 기법을 써 본 사람.",
+      "why": "쿠팡 유출 사건 뒤 문제가 된 것은 카드 정보가 아니라 **남의 계정으로 들어와 등록된 수단으로 결제하는 것**이었습니다.[3][4][7] 그래서 계정 탈취·기기 식별이 이 자리의 핵심 기법입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**그래프 분석** — 계정·기기·카드를 이어 사기 무리 찾기(업무 다섯째 줄 예시).[27]",
+          "**기기 식별(device intelligence)** — 브라우저·OS·화면·글꼴 등으로 같은 기기를 알아본다. 위조될 수 있다는 한계도 있다.[15]",
+          "**행동 분석** — 로그인부터 결제까지의 속도·순서가 평소와 다른가 {추론}.",
+          "**계정 탈취 탐지** — 비밀번호는 맞았는데 새 기기·새 나라에서 들어온 로그인에 2차 인증, 사용자에게 알림.[15]",
+          "**AI/LLM** — 조사 보조·신고 분류 {추론}."
+        ]
+      },
+      "refs": [3, 4, 7, 15, 27],
+      "study": ["owasp-cs", "baesens-fraud"]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience with data analysis and programming tools such as Python, SQL, HIVE, or similar large-scale analytics platforms.",
+      "short": "Python·SQL·Hive 로 대용량 데이터를 직접 뽑고 분석할 수 있으면 좋아서.",
+      "why": "Staff 자리여도 'Hands-on'을 적었습니다.[1] 새 수법이 보이면 그날 바로 데이터를 쪼개 봐야 규칙을 빨리 넣을 수 있습니다 {추론}.",
+      "level": {
+        "basic": "JOIN · GROUP BY · CASE · 날짜 계산, pandas 로 표 다루기",
+        "work": "윈도우 함수·시간 창 집계(같은 기기의 지난 1시간 카드 수), 경과일별 사기율 표",
+        "team": "수억 건 결제 표에서 규칙 후보를 혼자 뽑고 그림자 모드 결과와 대조하는 수준 {추론}"
+      },
+      "refs": [1],
+      "study": ["sql-levelup", "py-data-analysis"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proven track record of optimizing fraud prevention strategies while balancing fraud loss, payment approval rates, customer experience, and business growth objectives.",
+      "short": "사기 손실·승인율·고객 경험·성장을 같이 놓고 저울질해 전략을 고쳐 본 실적.",
+      "why": "업무 둘째 줄의 균형을 실적으로 보여 달라는 것입니다.[1] 2025년 간편결제 부정결제 보도처럼 막지 못하면 신뢰를 잃고[3], 너무 막으면 외부 가맹점 확대라는 성장 목표가 늦어집니다.[18] {추론}",
+      "how_far": "'이 기준을 바꿔 손실을 몇 % 줄이고 승인율은 몇 %p 지켰다' 같은 전후 숫자가 있는 사례 {추론}.",
+      "refs": [1, 3, 18],
+      "study": ["kohavi-ko", "radar-guide"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building and scaling fraud capabilities in large, high-growth, data-driven organizations.",
+      "short": "크고 빨리 크는 회사에서 사기 대응 조직·체계를 새로 만들고 키워 본 사람.",
+      "why": "쿠팡은 유출 뒤 쿠팡페이 FDS 인력을 상시 채용하고 있다고 보도됐고[3], 결제를 쿠팡 밖으로 넓히는 중입니다.[18][19] 사기 대응 체계를 함께 키울 사람이 필요하다는 뜻으로 읽힙니다 {추론}.",
+      "refs": [3, 18, 19]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with card payments, issuer/acquirer risk management, chargeback management, or broader payment fraud ecosystems.",
+      "short": "카드 결제 구조(발급사·매입사)와 차지백 처리를 알면 좋아서.",
+      "why": "카드 결제에는 카드를 내준 발급사(issuer)와 가맹점 쪽 매입사(acquirer)가 있고, 고객이 이의를 걸면 발급사를 거쳐 차지백이 돌아옵니다.[13] 카드 브랜드는 사기·분쟁 비율로 가맹점과 매입사를 감시합니다.[17]",
+      "actually": {
+        "items": [
+          "**차지백 흐름** — 고객 이의 → 발급사 → 가맹점 대응(보통 7~21일) → 발급사 판정(60~75일). 전체 2~3개월.[13]",
+          "**사기 조기 경보** — Visa TC40·Mastercard SAFE 보고에서 나오는 경보로, 환불하지 않으면 그 일부가 사기 분쟁이 된다.[13]",
+          "**3DS** — 위험이 낮으면 그냥 통과, 높으면 카드사가 추가 인증을 요구하는 프로토콜.[16]",
+          "**VAMP** — Visa 가 사기와 분쟁을 묶어 비율로 보는 감시 제도.[17]"
+        ]
+      },
+      "refs": [13, 16, 17],
+      "study": ["stripe-disputes", "emv-3ds"]
+    },
+    {
+      "section": "preference",
+      "quote": "Recruitment Process and Others\nRecruitment Process\nApplication Review - 1st Interview - 2nd Interview - Offer\nThe exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.\nInterview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+      "short": "전형은 서류 → 1차 면접 → 2차 면접 → 처우 제안. 일정·결과는 지원 때 쓴 이메일로.",
+      "why": "쿠팡 공고에 공통으로 붙는 전형 안내입니다.[1]",
+      "actually": {
+        "intro": "단계별로 보통 이렇습니다 {추론}.",
+        "items": [
+          "서류 — 사기 대응 연수(8년)와 결제·카드·핀테크 경험을 먼저 본다.[1]",
+          "1차·2차 면접 — 기준선 고르기·사고 원인 분석·이해관계자 설득 사례가 나올 만하다(아래 면접 질문).",
+          "처우 제안 — 직급·연봉이 여기서 정해진다."
+        ]
+      },
+      "how_far": "직무·일정에 따라 전형이 바뀔 수 있다고 적었습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Details to Consider\nThis job posting may be closed prior to the stated end date for application if all openings are filled.\nCoupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process.\nThose eligible for employment protection (recipients of veteran’s benefits, the disabled, etc.) may receive preferential treatment for employment in accordance with applicable laws.\nJob titles and responsibilities may be subject to change depending on the candidate’s overall experience, etc. This will be communicated to the candidate at the appropriate time before the offer.\nHiring may be restricted in case the legal qualifications required for hiring and work performance is not met.\nThis is a full-time regular position and includes 12 weeks of probation period; provided, however, the probationary period may be either skipped, shortened or extended if necessary for business purposes",
+      "short": "자리가 차면 일찍 닫히고, 거짓 정보는 합격 취소. 직무 이름은 경력 따라 바뀔 수 있고 정규직·수습 12주.",
+      "why": "쿠팡 공고 공통 안내입니다.[1]",
+      "actually": {
+        "intro": "읽을 점입니다.",
+        "items": [
+          "마감일 전에도 닫힐 수 있다 — 관심 있으면 빨리 낸다.[1]",
+          "경력·학위를 사실대로 적는다. 거짓이면 합격을 취소할 수 있다.[1]",
+          "보훈 대상·장애인 우대는 법을 따른다.[1]",
+          "직무 이름·업무는 경력에 따라 바뀔 수 있고, 제안 전에 알려 준다.[1]",
+          "정규직이고 수습 12주 — 회사 필요에 따라 건너뛰거나 줄이거나 늘릴 수 있다.[1]"
+        ]
+      },
+      "how_far": "지원자가 따로 준비할 것은 없습니다.",
+      "refs": [1]
+    }
+  ],
+  "resources": [
+    {
+      "id": "saporta-pfp",
+      "title": "Practical Fraud Prevention",
+      "by": "Gilit Saporta · Shoshana Maraney · O'Reilly · 2022",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/practical-fraud-prevention/9781492093312/",
+      "why": "사기 분석가가 쓴 실무서 — 사기범 유형, 도용 카드·계정 탈취·가짜 신원, 이커머스·은행·마켓플레이스 사기. 업무 줄 전반의 '어떤 수법이 있나'를 채운다."
+    },
+    {
+      "id": "baesens-fraud",
+      "title": "Fraud Analytics Using Descriptive, Predictive, and Social Network Techniques",
+      "by": "Bart Baesens · Véronique Van Vlasselaer · Wouter Verbeke · Wiley · 2015",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.oreilly.com/library/view/fraud-analytics-using/9781119133124/",
+      "why": "사기 데이터 준비부터 모델, **연결망(그래프) 분석**, 운영 뒤 관리까지. 업무 '그래프 분석'과 우대 첫 줄."
+    },
+    {
+      "id": "radar-guide",
+      "title": "A primer on machine learning for fraud detection",
+      "by": "Stripe",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://stripe.com/radar/guide",
+      "why": "불균형 데이터·정밀도와 재현율·늦게 오는 정답·규칙과 모델을 같이 쓰는 이유를 한 번에. 업무 둘째 줄의 기준선 문제의 출발점."
+    },
+    {
+      "id": "stripe-radar",
+      "title": "How we built it: Stripe Radar",
+      "by": "Stripe 엔지니어링 블로그",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://stripe.com/blog/how-we-built-it-stripe-radar",
+      "why": "결제 사기 판정 모델을 키워 온 과정과 설명 가능성의 대가. 업무 'ML·AI 평가' 줄."
+    },
+    {
+      "id": "stripe-rules",
+      "title": "Fraud prevention rules (Stripe Radar 문서)",
+      "by": "Stripe",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.stripe.com/radar/rules",
+      "why": "통과·검토·차단·3DS 요청 규칙의 문법과 우선순위, 그림자(0%)·일부 적용. 규칙을 '제품 수준'으로 쓰는 감을 잡는다."
+    },
+    {
+      "id": "stripe-disputes",
+      "title": "How disputes work (Stripe 문서)",
+      "by": "Stripe",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.stripe.com/disputes/how-disputes-work",
+      "why": "차지백 기간·수수료·사기 조기 경보. 우대 '차지백 관리' 줄과 늦게 오는 정답 문제."
+    },
+    {
+      "id": "owasp-cs",
+      "title": "Credential Stuffing Prevention Cheat Sheet",
+      "by": "OWASP",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html",
+      "why": "계정 탈취를 막는 방어(조건부 2차 인증·기기 지문·IP 평판·알림)를 한 장에. 우대 '계정 탈취 탐지·기기 식별' 줄."
+    },
+    {
+      "id": "emv-3ds",
+      "title": "EMV® 3-D Secure",
+      "by": "EMVCo",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.emvco.com/emv-technologies/3-d-secure/",
+      "why": "카드사 추가 인증의 그냥 통과·추가 확인 두 흐름. '막기 대신 한 번 더 묻기' 칸이 어떻게 돌아가는지."
+    },
+    {
+      "id": "coupang-ml",
+      "title": "Meet Coupang's Machine Learning Platform",
+      "by": "쿠팡 엔지니어링 블로그 · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+      "why": "쿠팡이 피처 저장소·모델 서빙·카나리 배포를 어떻게 하는지 직접 밝힌 글. 분석을 운영 규칙·모델로 넘기는 상대 조직을 이해한다."
+    },
+    {
+      "id": "dmls",
+      "title": "머신러닝 시스템 설계",
+      "by": "칩 후옌 · 한빛미디어 · 2023",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+      "why": "불균형 데이터·데이터 누수·분포 변화 감시·실시간 예측. 요건 '머신러닝·실시간 판정 시스템' 줄."
+    },
+    {
+      "id": "kohavi-ko",
+      "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+      "by": "론 코하비 · 다이앤 탕 · 야 쉬 · 에이콘출판 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+      "why": "실험 크기·지표·가드레일·흔한 함정. 업무 '실험으로 개선' 줄 — 규칙 챌린저 시험에도 같은 원칙을 쓴다."
+    },
+    {
+      "id": "fico-cc",
+      "title": "The Benefits of Champion/Challenger Testing in Decision Management",
+      "by": "FICO",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://marketplace.fico.com/blogs/benefits-championchallenger-testing-decision-management",
+      "why": "결정 시스템 안에서 현재 전략과 새 전략을 나눠 돌리는 법. 규칙 변경을 안전하게 시험할 때."
+    },
+    {
+      "id": "sql-levelup",
+      "title": "SQL 레벨업",
+      "by": "미크 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+      "why": "CASE·윈도우 함수로 한 번에 집계하기 — 시간 창 속도 지표·경과일별 사기율 표를 직접 뽑는 우대 줄."
+    },
+    {
+      "id": "py-data-analysis",
+      "title": "파이썬 라이브러리를 활용한 데이터 분석 (3판)",
+      "by": "웨스 맥키니 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EB%A5%BC%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B6%84%EC%84%9D",
+      "why": "pandas 로 결제 표를 다루는 기본기. 우대 'Python' 줄의 시뮬레이션을 짜기 전에."
+    },
+    {
+      "id": "storytelling",
+      "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+      "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+      "why": "경영진에게 숫자 하나로 결론을 전하는 그림·문장. 업무 마지막 줄 '경영진 보고'."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "결제 사기의 말 익히기",
+      "time": "1~2주",
+      "goal": "계정 탈취·도용 카드·속도 지표·3DS·차지백·사기 조기 경보를 각각 한 문장과 숫자 예로 설명할 수 있다.",
+      "task": "위 '결제 한 건의 일생' 단계마다 그 단계에서 일어나는 사기 하나와 막는 장치 하나를 가상 예로 적는다.",
+      "resources": ["radar-guide", "stripe-disputes", "emv-3ds", "owasp-cs"]
+    },
+    {
+      "title": "SQL 로 사기 신호 뽑기",
+      "time": "2주",
+      "goal": "결제·로그인 표에서 시간 창 속도 지표와 경과일별 사기율 표를 직접 뽑는다.",
+      "task": "가상 결제 10만 건·로그인 기록을 만들고, 기기별 지난 1시간 카드 수·계정별 새 기기 로그인 뒤 첫 결제까지 걸린 시간·결제월 × 경과일 사기율 표를 SQL 로 만든다.",
+      "resources": ["sql-levelup", "py-data-analysis"]
+    },
+    {
+      "title": "기준선 고르기",
+      "time": "2주",
+      "goal": "점수 분포에서 '놓친 사기 손실 + 막힌 정상 결제 손실'이 가장 작은 기준과, 추가 인증 구간을 정한다.",
+      "task": "업무 둘째 줄 예시를 고쳐 통과·추가 인증·차단 세 구간을 만들고, 추가 인증 이탈률을 10·30·50%로 바꿔 가며 최적 구간이 어떻게 움직이는지 표로 낸다.",
+      "resources": ["radar-guide", "stripe-rules", "saporta-pfp"]
+    },
+    {
+      "title": "그래프로 사기 무리 찾기",
+      "time": "2주",
+      "goal": "계정·기기·카드 연결망에서 사기 계정과 이어진 무리를 찾고 그 무리의 크기·위험을 잰다.",
+      "task": "가상 계정 1,000개에 공유 기기·카드를 섞어 만들고, 업무 다섯째 줄 예시를 넓혀 무리별 '차지백 계정 비율'을 계산해 위험 무리 상위 5개를 보고서로 쓴다.",
+      "resources": ["baesens-fraud"]
+    },
+    {
+      "title": "규칙 시험과 보고",
+      "time": "2주",
+      "goal": "새 규칙을 그림자 → 일부 적용으로 시험하고, 늦은 정답을 감안해 결과를 경영진용 한 장으로 쓴다.",
+      "task": "가상 규칙 하나를 그림자 모드로 돌렸다고 치고 막았을 결제·그중 사기를 세고, 10% 적용 시험 계획서(지표·기간 — 차지백 성숙 기간 포함·멈춤 조건)를 한 장으로 쓴다.",
+      "resources": ["kohavi-ko", "fico-cc", "storytelling"]
+    }
+  ],
+  "pay": {
+    "summary": "쿠팡페이 자체의 연봉 공개 숫자는 없다 — 비상장 자회사라 공시 평균이 없고 집계 사이트도 가려 놨다. 모회사 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만)는 물류 인력이 섞여 8년 이상 Staff 자리와 거리가 멀다",
+    "rows": [
+      {
+        "label": "쿠팡(주) 신입 초봉 (모회사)",
+        "value": "약 3,531만원",
+        "amount": 3531,
+        "basis": "공공데이터 집계",
+        "peer": true,
+        "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값이다. 쿠팡페이 법인이 아니고 직군 구분도 없다. 사이트가 자동 접속을 막아 검색 결과에 실린 값으로 확인했다 [22]"
+      },
+      {
+        "label": "쿠팡(주) 직원 평균 (모회사)",
+        "value": "약 5,175만원",
+        "amount": 5175,
+        "basis": "공공데이터 집계",
+        "peer": true,
+        "note": "같은 집계의 평균. 물류·현장 직원이 많은 회사 전체 값이라 8년 이상 사기 대응 경력자 연봉으로 읽으면 안 된다 [22]"
+      }
+    ],
+    "how": "공고에 연봉은 없고, 직무 이름과 업무 범위는 후보자 경력에 따라 바뀔 수 있으며 합격 전에 알려 준다고 적었다(정규직, 수습 12주) [1]. 쿠팡페이(사원 278명, 2025-12)는 집계 사이트에서도 초봉·평균이 가려져 있다 [23]. 모회사 집계는 회사 전체 평균이라 이 자리 금액과 다르다 — 실제 금액은 합격 뒤 협의에서 확인한다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "교육", "detail": "외국어·업무 스킬 교육 무제한 지원, 사내 기술 공유 스터디" },
+      { "name": "보험", "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원" },
+      { "name": "식사", "detail": "무료 조식·석식" },
+      { "name": "휴게 공간", "detail": "한강 전망 카페테리아, 음료 300원 자판기" },
+      { "name": "휴가", "detail": "사유 없는 연차 사용" },
+      { "name": "쇼핑 캐시백", "detail": "쿠팡 구매 금액의 5% (연 최대 400만원)" },
+      { "name": "동호회", "detail": "사내 동호회와 동호회비 지원" },
+      { "name": "휴양 시설", "detail": "임직원가 휴양 콘도" },
+      { "name": "건강", "detail": "연 1회 건강검진" },
+      { "name": "상여·경조", "detail": "명절 상여금, 경조금·경조 휴가" }
+    ],
+    "note": "이 공고에는 복리후생 칸이 없다 [1]. 같은 쿠팡페이의 다른 공고(원티드, Rocket Pay 백엔드) 복리후생 칸을 옮겼다 [24]. 쿠팡 채용 사이트는 복지가 직무·지역에 따라 다를 수 있다고 적었다 [21]. 데이터 과학 직군에도 같은지와 금액·조건이 바뀌었는지는 협의 때 확인한다 {추론}."
+  },
+  "location": {
+    "name": "쿠팡 구의오피스 (이스트폴 타워 A동)",
+    "address": "서울특별시 광진구 아차산로 412 (이스트폴 타워 A)",
+    "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+    "near": "2호선 구의역 근처 {추론}",
+    "note": "이 공고의 근무지는 'Seoul, South Korea'뿐이다 [1]. 도로명 주소는 같은 쿠팡페이의 Staff Backend Engineer 공고에 적힌 근무지다 [25]. 데이터 과학 조직이 같은 건물인지는 확인하지 못했다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "기준선 하나를 옮겼을 때 '막은 사기'와 '잃은 정상 결제'를 둘 다 돈으로 계산하는 게 편한 사람[1][12]",
+      "계정 탈취·기기 식별처럼 보안과 데이터 분석이 겹치는 문제에 흥미가 있는 사람[15]",
+      "사고가 났을 때 로그를 시간순으로 붙여 끝까지 원인을 찾는 사람[4]"
+    ],
+    "hard": [
+      "8년 이상 사기 대응 경력이 요건이라 신입·주니어는 지원 대상이 아니다[1]",
+      "유출 사고 뒤 감독 당국·국회·언론의 관심을 받는 회사라 결정마다 외부 설명 부담이 있다[3][4][26]",
+      "정답(차지백)이 몇 달 늦게 와서 바꾼 규칙의 효과를 오래 기다려야 한다[13]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "사기 손실과 승인율이 부딪힐 때 막는 기준선을 어디에 두겠어요? 무엇을 같이 봐요?",
+      "a": "업무 둘째 줄과 우대 셋째 줄이 같은 질문이다.[1][12]"
+    },
+    {
+      "q": "비밀번호는 맞았고 이전에 쓰던 기기에서 들어온 결제인데 고객은 자기가 안 했다고 해요. 어떻게 확인하겠어요?",
+      "a": "실제 무단결제 신고에서 회사가 '같은 기기의 정상 결제'라고 반박한 사례.[4]"
+    },
+    {
+      "q": "새 규칙을 넣고 일주일 뒤 사기율이 절반이 됐어요. 성공이라고 말할 수 있어요?",
+      "a": "차지백은 결제 뒤 보통 120일 안에 들어온다 — 늦은 정답.[13]"
+    },
+    {
+      "q": "쿠팡 밖 가맹점에서 결제가 시작되면 쿠팡 안에서 쓰던 신호 중 무엇을 잃고, 무엇으로 메우겠어요?",
+      "a": "로켓페이 외부 가맹점 확대.[18][19]"
+    },
+    {
+      "q": "그래프로 찾은 무리 안에 정상 고객이 섞여 있으면 어떻게 하겠어요?",
+      "a": "우대 첫 줄의 그래프 분석과 잘못 막는 비용.[27]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "Coupang Careers · [Coupang Pay] Staff Data Scientist - Fraud Strategy", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8273424", "kind": "posting", "date": "2026-11-23", "note": "역할 소개(사기·계정 탈취·결제 악용·금융범죄)·업무·요건·우대, 전형(서류 → 1차 → 2차 → 오퍼), 정규직 수습 12주, 직무 이름·업무 조정 가능" },
+    { "n": 2, "title": "Coupang Careers · Coupang Pay 팀 소개", "url": "https://www.coupang.jobs/en/teams/coupang-pay/", "kind": "company", "note": "한국·대만, 쿠페이·와우카드·판매자 BaaS" },
+    { "n": 3, "title": "아이뉴스24 · \"앞다퉈 내놓더니\"⋯부정결제 통로 된 '이커머스 페이'", "url": "https://www.inews24.com/view/1920822", "kind": "news", "date": "2025-12-24", "note": "2025년 1~8월 간편결제 부정결제 피해 2억 2,076만원 중 86%가 스마일페이·쿠팡페이 등 이커머스 자체 페이(50건 중 29건, 이양수 의원실·금감원 자료), 도용 계정·등록 카드로 상품권 결제 사례, 자체 FDS 는 법적 의무 아님, 유출 뒤 쿠팡페이 FDS 인력 상시 채용, 외부 가맹점 확대 제동 가능성" },
+    { "n": 4, "title": "뉴스토마토 · 쿠팡 무단결제 의혹 손 못 댄 금감원…\"경찰 수사 영역\"", "url": "https://newstomato.com/ReadNews.aspx?no=1294656", "kind": "news", "date": "2026-03-18", "note": "피해신고센터 무단결제 7건(2025-12-04~2026-01-04), 1건 경찰 수사, 회사는 이전 주문과 같은 기기의 정상 결제라고 반박, 금감원 2025-12 현장 점검 → 2026-01-12 정식 검사, 부정결제 경로는 수사 영역" },
+    { "n": 5, "title": "SBS Biz · PG사 부정결제 예방…부정결제 대응협의체 출범", "url": "https://biz.sbs.co.kr/amp/article/20000322600", "kind": "news", "date": "2026-07-15", "note": "금감원·핀테크산업협회·주요 PG사, FDS·AML 분과, 하반기 표준 실무지침" },
+    { "n": 6, "title": "바이라인네트워크 · 카카오페이 이상거래 탐지 시스템 진화기", "url": "https://byline.network/2025/10/01_291928/", "kind": "news", "date": "2025-10-01", "note": "다른 회사 — 카카오페이 리스크관리플랫폼팀 발표(2025 금융테크 컨퍼런스): FDS·AML·ADS, 월 약 3억 3,000만 건, 재학습 안 한 모델은 새 공격에 탐지율 33%, 적응형 95% 이상, 규칙+모델 하이브리드로 정밀도 20배, 카드 등록 등 결제 전 단계 감시" },
+    { "n": 7, "title": "바이라인네트워크 · 3370만건 고객정보 털린 쿠팡, 뭐가 문제였을까?", "url": "https://byline.network/2025/12/1-1389/", "kind": "news", "date": "2025-12", "note": "인증 서명 키 관리 미흡 보도, 결제 정보는 유출 안 됐다는 회사 발표 — 수사 결과 전 보도 기준" },
+    { "n": 8, "title": "Coupang Careers · Senior Staff Backend Engineer - Fraud Detection (Bengaluru)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8064140", "kind": "posting", "date": "2026-11", "note": "같은 회사 — Risk, Fraud & Trust Engineering 조직, 실시간 판정 플랫폼, 데이터 과학과 엔지니어링의 다리" },
+    { "n": 9, "title": "Wellfound · [Coupang Pay] Staff, Back-end Engineer (Risk Engineering)", "url": "https://wellfound.com/jobs/2886751-coupang-pay-staff-back-end-engineer-risk-engineering", "kind": "posting", "note": "같은 회사 — FDS·AML 등 리스크 시스템에 AI·ML 접목. 사본의 검색 요약으로 확인했고 게시 상태는 모른다" },
+    { "n": 10, "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/", "kind": "company", "date": "2023-09-08", "note": "피처 저장소·모델 서빙·카나리 배포 — 사기 탐지는 언급 없음" },
+    { "n": 11, "title": "Stripe · How we built it: Stripe Radar", "url": "https://stripe.com/blog/how-we-built-it-stripe-radar", "kind": "reference", "note": "다른 회사 — 100ms 안 판정, 모델이 커질수록 설명이 어려워지는 대가" },
+    { "n": 12, "title": "Stripe · A primer on machine learning for fraud detection", "url": "https://stripe.com/radar/guide", "kind": "reference", "note": "불균형 데이터, 정밀도·재현율, 늦게 오는 정답, 규칙과 모델" },
+    { "n": 13, "title": "Stripe 문서 · How disputes work", "url": "https://docs.stripe.com/disputes/how-disputes-work", "kind": "reference", "note": "카드 소지자 이의 보통 120일, 가맹점 응답 7~21일, 발급사 판정 60~75일, 전체 2~3개월, 사기 조기 경보(Visa TC40·Mastercard SAFE)" },
+    { "n": 14, "title": "Stripe 문서 · Fraud prevention rules", "url": "https://docs.stripe.com/radar/rules", "kind": "reference", "note": "Block·Review·Allow·Request 3DS, 규칙 문법, 0% 그림자·일부 적용, 규칙 200개 한도" },
+    { "n": 15, "title": "OWASP · Credential Stuffing Prevention Cheat Sheet", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Credential_Stuffing_Prevention_Cheat_Sheet.html", "kind": "reference", "note": "조건부 2차 인증, 기기·연결 지문(위조 가능), IP 평판, 이상 로그인 알림, 방어를 겹쳐 쓰기" },
+    { "n": 16, "title": "EMVCo · EMV® 3-D Secure", "url": "https://www.emvco.com/emv-technologies/3-d-secure/", "kind": "reference", "note": "카드 비대면 결제 인증 프로토콜 — 위험이 낮으면 그냥 통과, 높으면 추가 인증" },
+    { "n": 17, "title": "Visa · Visa Acquirer Monitoring Program (VAMP) Fact Sheet 2025", "url": "https://corporate.visa.com/content/dam/VCOM/corporate/visa-perspectives/security-and-trust/documents/visa-acquirer-monitoring-program-fact-sheet-2025.pdf", "kind": "reference", "date": "2025", "note": "카드 비대면 결제의 사기·분쟁을 한 비율로 보는 감시 제도. PDF 본문을 직접 추출하지 못해 비율 정의·시행 시기는 검색 요약으로 확인했다 — 기준 수치는 싣지 않았다" },
+    { "n": 18, "title": "뉴데일리 · 쿠팡, 로켓페이로 간편 결제 출사표", "url": "https://biz.newdaily.co.kr/site/data/html/2026/07/10/2026071000246.html", "kind": "news", "date": "2026-07-10", "note": "쿠팡페이 → 로켓페이 개편, 외부 온라인 → 오프라인, 24시간 감시" },
+    { "n": 19, "title": "바이라인네트워크 · 쿠팡 로켓페이, 마이리얼트립 시작으로 외부 확장 시동", "url": "https://byline.network/2026/08/28_182763/", "kind": "news", "date": "2026-08-29", "note": "첫 외부 가맹점, 결제는 쿠팡 앱에서" },
+    { "n": 20, "title": "FICO · The Benefits of Champion/Challenger Testing in Decision Management", "url": "https://marketplace.fico.com/blogs/benefits-championchallenger-testing-decision-management", "kind": "reference", "date": "2025-12-19", "note": "결정 관리 시스템 회사 글 — 챌린저 보통 10% 미만" },
+    { "n": 21, "title": "Coupang Careers · Why Coupang", "url": "https://www.coupang.jobs/en/why-coupang/", "kind": "company", "note": "그룹 공통 안내 — 복지가 직무·지역에 따라 다를 수 있음" },
+    { "n": 22, "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)", "url": "https://jasoseol.com/companies/192", "kind": "reference", "note": "모회사 쿠팡(주) 값 — 쿠팡페이 법인 아님. 검색 결과에 실린 값으로 확인" },
+    { "n": 23, "title": "캐치 · 쿠팡페이 기업 정보", "url": "https://www.catch.co.kr/Comp/CompSummary/E94228", "kind": "reference", "note": "사원 278명(2025-12), 초봉·평균 가려짐" },
+    { "n": 24, "title": "원티드 · 쿠팡 Staff Back-end Engineer (Rocket Pay)", "url": "https://www.wanted.co.kr/wd/381767", "kind": "posting", "note": "같은 회사 다른 공고 — 복리후생 칸" },
+    { "n": 25, "title": "원티드 · [쿠팡] Staff Backend Engineer (Coupang Pay)", "url": "https://www.wanted.co.kr/wd/384796", "kind": "posting", "note": "같은 회사 다른 공고(마감 표시) — 근무지 서울 광진구 아차산로 412, 이스트폴 타워 A" },
+    { "n": 26, "title": "SBS Biz · 금감원, 이번 주 쿠팡페이·파이낸셜에 검사의견서 발송", "url": "https://biz.sbs.co.kr/amp/article/20000317106", "kind": "news", "date": "2026-06-17", "note": "검사의견서 → 소명 → 제재심의위원회. 최종 제재 결과는 확인 못 함" },
+    { "n": 27, "title": "Baesens·Van Vlasselaer·Verbeke · Fraud Analytics Using Descriptive, Predictive, and Social Network Techniques (Wiley, 2015)", "url": "https://www.oreilly.com/library/view/fraud-analytics-using/9781119133124/", "kind": "reference", "date": "2015-08", "note": "사기 분석 전 과정 — 연결망(그래프) 분석 포함. 출판사 소개로 확인" },
+    { "n": 28, "title": "AWS 대만 · Coupang Pay 인터뷰(2025 AWS 금융 포럼)", "url": "https://aws.amazon.com/tw/events/taiwan/interviews/coupangpay", "kind": "company", "note": "쿠팡페이 제품 책임자 — 2024 광군제 평소의 약 20배 트래픽" }
+  ],
+  "caveat": "쿠팡페이의 사기 대응 규칙·모델·지표를 회사가 직접 설명한 기술 블로그·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고와 같은 회사 공고, 유출 사고 뒤 보도(국회·금감원 자료)뿐이고, 기준선·속도 지표·그래프·차지백·3DS 같은 일반 방법은 Stripe·OWASP·EMVCo·카카오페이 발표로 '보통 이런 것'을 보였습니다. 무단결제 신고의 원인과 금감원 검사의 최종 결과는 이 글을 쓴 시점(2026-12)에 확인하지 못했습니다. Visa VAMP 의 기준 수치는 원문을 직접 읽지 못해 싣지 않았습니다. 예시 숫자는 모두 가상 값입니다."
+}

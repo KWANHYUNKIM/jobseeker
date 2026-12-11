@@ -1,0 +1,1142 @@
+{
+  "id": "airoa-robotics-simulation-engineer",
+  "company": "AI Robot Association (AIRoA)",
+  "role": "로보틱스 시뮬레이션 엔지니어(근무지 일본)",
+  "team": "R&D {추론}",
+  "jobs": [
+    "wanted-400790"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "휴머노이드·이동 로봇·서비스 로봇을 **시뮬레이터 안에 다시 만들고**, 코드가 바뀔 때마다 그 안에서 자동으로 시험·채점하는 기반을 만듭니다.[1] 실물 로그와 시뮬레이션 결과가 얼마나 다른지 재서 그 틈을 줄이는 것까지 맡습니다.[1]",
+    "env": "로봇 100대 이상으로 휴머노이드 조작 데이터 약 100만 시간을 모으고 VLA(그림·말을 보고 동작을 내는 AI 모델)를 만드는 205억 엔 정부 과제입니다.[1] 이 회사는 이미 MuJoCo(물리 시뮬레이터) + 3D 가우시안 스플래팅 배경으로 정책을 평가하는 도구를 공개했습니다.[9][10] 2024년 12월 토요타 등 회원사가 세운 사단법인으로,[12] 로봇 데이터를 대규모로 모아 로봇용 생성 AI 기반 모델을 만드는 것을 목적으로 내세웁니다.[3] 영어로 일하고 도쿄 헤이와지마로 출근합니다.[1]",
+    "oneline": "로봇 연구 전체가 같이 쓰는 '시험장'을 짓는 사람. 시뮬레이터·평가 시나리오·CI·실물과의 차이 측정이 한 몸입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "・Simulation infrastructure: Design and implement simulation environments, scenarios, evaluation tools, and log replay functions for humanoids, mobile robots, and service robots.",
+      "short": "휴머노이드·이동·서비스 로봇용 시뮬레이션 환경과 평가 도구·로그 다시 틀기를 만드는 일.",
+      "why": "AIRoA 는 데이터·모델뿐 아니라 벤치마크와 평가 환경까지 되도록 공개해 연구자·기업이 같이 쓰게 하겠다고 밝혔고, 그러려면 로봇 동작·센서·접촉을 정확히 재현하는 시뮬레이션 기반이 필요하다고 공고에 적었습니다.[1] 데이터는 토요타 HSR(이동 조작 로봇) 수십 대 함대에서 오고,[4] 모델은 쌍팔 로봇 여러 종에서 돕니다.[6]",
+      "actually": {
+        "items": [
+          "**환경** — 로봇 모델(관절·질량·마찰), 방·물체, 카메라 위치를 시뮬레이터 장면 파일로 만듭니다. 공개된 예는 Franka FR3 팔 + 컵·접시 장면입니다.[9]",
+          "**시나리오** — '컵을 접시에 올려라'처럼 작업 하나를 시작 상태·제한 시간(300프레임=10Hz 로 30초)·성공 판정으로 묶습니다.[9]",
+          "**평가 도구** — 같은 정책을 여러 번(예: 10회) 돌려 성공 수를 세고 프레임별 기록을 남깁니다.[9]",
+          "**로그 다시 틀기** — 실물에서 녹화한 관측을 정책에 다시 넣어 낸 동작을 시연자의 동작과 비교합니다. AIRoA 공개 도구는 위치 2cm·각도 5도·집게 0.05rad 로 나눈 오차를 평균합니다.[8]",
+          "로봇 종류가 셋(휴머노이드·이동·서비스)이라 한 장면 형식으로 여러 로봇을 갈아 끼울 수 있게 짜는 것이 일의 절반입니다 {추론}."
+        ]
+      },
+      "flows": [
+        {
+          "caption": "시뮬레이션 평가 한 번의 흐름[9]",
+          "steps": [
+            "설정 · 로봇·장면·작업 YAML",
+            "장면 불러오기 · MuJoCo 모델 + 배경",
+            "정책 실행 · 관측 → 동작, N회",
+            "기록 · 프레임별 로그(jsonl)",
+            "요약 · 성공 수·신뢰구간"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "무엇을 평가할지(작업·성공 기준)는 연구 팀과 같이 정하고, 이 자리는 **설정만 바꿔 같은 평가를 누구나 다시 돌릴 수 있게** 만드는 것까지 맡습니다 {추론}. 최소선은 장면 하나·작업 하나를 명령 한 줄로 N회 돌리고 결과 파일이 남는 것입니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        6,
+        8,
+        9
+      ],
+      "study": [
+        "yubi-real2sim",
+        "umi-arena-eval",
+        "mujoco-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Automated testing and CI: Establish simulation-based software testing, automated regression testing, and CI/CD integration to detect performance degradation and safety issues caused by software changes at an early stage.",
+      "short": "코드가 바뀔 때마다 시뮬레이터 시험을 자동으로 돌려 성능 저하·안전 문제를 일찍 잡는 일.",
+      "why": "공고는 소프트웨어 변경이 부른 성능 저하와 안전 문제를 **초기에** 잡으라고 적었습니다.[1] 실물 로봇 시험은 시간과 사람이 들기 때문에 먼저 시뮬레이터에서 거르는 것입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**두 층** — GPU 없는 공용 CI 에서는 빠른 시험만, GPU 가 드는 무거운 시험은 따로 돕니다. AIRoA 공개 저장소도 CI 에서 `gpu`·`heavy`·`assets` 표시 시험을 빼고 돌립니다.[9]",
+          "**회귀 시험** — 바꾸기 전과 후의 성공 수를 견줍니다. 출력 파일이 비트 단위로 같기를 기대하지 말고 **성공 수를 견주라**고 회사 문서가 적었습니다(GPU 종류마다 결과가 조금씩 다름).[9]",
+          "**우연과 진짜 저하 가르기** — 10회 중 5회 성공의 95% 신뢰구간은 24~76% 로 넓습니다.[9] 그래서 '2회 이상이면 설치 정상'처럼 우연히 틀릴 확률(약 1.1%)을 계산해 문턱을 정합니다.[9]",
+          "**안전 검사** — 관절 한계 넘김·충돌·너무 빠른 동작 같은 사건을 로그에서 세어 0이 아니면 실패로 칩니다 {추론}.",
+          "ROS 패키지는 industrial_ci 같은 공개 도구로 빌드·단위 시험을 CI 에 붙이는 방법이 흔합니다.[25]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "성공 10회 중 5회는 얼마나 믿을 만한가",
+          "body": "윌슨 신뢰구간으로 재면 5/10 은 24~76%, 40/50 은 67~89% 입니다. 성공률 50% 인 정상 설치가 10회 중 2회 미만으로 떨어질 확률은 1.07% — 회사 문서의 '약 1.1%'와 같습니다.[9]",
+          "lang": "python",
+          "code": "import math\ndef wilson(k, n, z=1.96):\n    p = k / n; d = 1 + z*z/n\n    c = (p + z*z/(2*n)) / d\n    h = z*math.sqrt(p*(1-p)/n + z*z/(4*n*n)) / d\n    return round((c-h)*100), round((c+h)*100)\nprint(wilson(5, 10), wilson(40, 50))\nprint(round(sum(math.comb(10, i) * 0.5**10 for i in range(2)), 4))\n# (24, 76) (67, 89)\n# 0.0107"
+        }
+      ],
+      "how_far": "통과·실패 문턱(몇 회 중 몇 회)은 연구 쪽과 합의하고, 이 자리는 그 시험이 PR 마다 저절로 돌고 결과가 보고서로 남게 만드는 것까지 합니다 {추론}. 시험 횟수가 적으면 숫자가 흔들린다는 것을 설명할 수 있어야 합니다.[9]",
+      "refs": [
+        1,
+        9,
+        25
+      ],
+      "study": [
+        "yubi-real2sim",
+        "industrial-ci",
+        "practical-testing"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Evaluation scenarios: Build a scenario library and benchmark suite that reproduce real-world tasks, failure cases, sensor abnormalities, contact, crowded environments, robot state transitions, and related situations.",
+      "short": "실제 작업·실패 사례·센서 이상·접촉·붐비는 곳·상태 전환을 재현하는 시나리오 모음과 벤치마크를 만드는 일.",
+      "why": "AIRoA 의 실물 평가는 작업 10종 × 15회처럼 정해진 묶음으로 성공률을 냅니다.[6] 같은 묶음을 시뮬레이터에서도 돌리려면 시나리오가 '모음'으로 관리돼야 합니다 {추론}. 데이터셋 논문에도 실패 에피소드가 약 6.6% 섞여 있다고 적혀 있어, 실패 사례가 실제로 쌓입니다.[5]",
+      "actually": {
+        "items": [
+          "**작업** — 집기·놓기·서랍 열기처럼 실물 평가와 같은 작업을 장면으로 만듭니다.[6] {추론}",
+          "**실패 사례** — 실물에서 실패한 에피소드의 시작 상태를 가져와 시뮬레이터에서 다시 엽니다 {추론}.",
+          "**센서 이상** — 카메라 프레임 빠짐·지연·잡음, 관절 값 튐을 일부러 넣습니다. AIRoA 함대에서도 로봇별 영점·잡음 같은 결함을 고쳤습니다.[4]",
+          "**접촉·붐빔·상태 전환** — 물체가 미끄러지는 접촉, 사람이 지나가는 통로, '대기→자율→정지' 같은 모드 바뀜을 각각 시나리오 한 칸으로 둡니다 {추론}.",
+          "**벤치마크** — 시나리오마다 판(버전)을 붙여 점수끼리 비교할 수 있게 합니다. 공개 평가 도구는 데이터셋 판(커밋 해시)을 고정해 둡니다.[8]"
+        ]
+      },
+      "how_far": "어떤 실패가 중요한지는 실물을 돌리는 팀이 알려 주고, 이 자리는 그것을 **이름·판이 붙은 시나리오**로 만들어 모음에 넣습니다 {추론}. 최소선은 정상 작업 + 실패 사례 + 센서 이상, 세 갈래가 하나씩 들어간 모음입니다 {추론}.",
+      "refs": [
+        4,
+        5,
+        6,
+        8
+      ],
+      "study": [
+        "moma-paper",
+        "simplerenv",
+        "umi-arena-eval"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Synthetic data and sensor simulation: Prepare synthetic data, sensor simulation, domain randomization, and log-derived scenarios for use in perception, navigation, and VLA evaluation.",
+      "short": "인식·주행·VLA 평가에 쓸 합성 데이터, 센서 흉내, 무작위 바꾸기, 로그에서 만든 시나리오를 준비하는 일.",
+      "why": "실물 데이터를 아무리 모아도 드문 상황(어두운 방, 반사, 처음 보는 물체)은 적습니다 {추론}. AIRoA 는 손목 카메라를 어안 렌즈 모형(KB4)으로 흉내 내고, 실제 방을 찍은 3D 가우시안 배경을 깔아 카메라 그림을 실물에 가깝게 만듭니다.[9]",
+      "actually": {
+        "items": [
+          "**합성 데이터** — 시뮬레이터에서 그림·깊이·정답(물체 위치)을 같이 뽑습니다. Isaac Sim 은 이런 센서·정답 출력을 제공합니다.[14]",
+          "**센서 흉내** — 실제 렌즈의 일그러짐(어안)·해상도·주기를 맞춥니다. 공개 도구의 손목 카메라 기본값이 실측 렌즈 값입니다.[9]",
+          "**도메인 랜덤화** — 마찰·무게·조명·카메라 지연 같은 값을 매번 무작위로 바꿔, 모델이 한 가지 시뮬레이터 모습에만 맞춰지지 않게 합니다.[18]",
+          "**로그에서 만든 시나리오** — 실물 녹화(ROS bag)에서 시작 자세·물체 배치를 읽어 장면을 만듭니다. AIRoA 는 bag 을 한 번 풀어 데이터베이스처럼 묻는 도구를 공개했습니다.[31]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "도메인 랜덤화 설정 뽑기",
+          "body": "범위만 정해 두고 회차마다 값을 새로 뽑습니다. 씨앗(seed)을 고정하면 같은 값을 다시 얻어 실패를 재현할 수 있습니다 {추론}.",
+          "lang": "python",
+          "code": "import random\nrandom.seed(0)\nfor i in range(3):\n    print(dict(friction=round(random.uniform(0.5, 1.2), 2),\n               mass_kg=round(random.uniform(0.18, 0.26), 3),\n               light=round(random.uniform(0.6, 1.4), 2),\n               cam_delay_ms=random.choice([0, 33, 66])))\n# {'friction': 1.09, 'mass_kg': 0.241, 'light': 0.94, 'cam_delay_ms': 33}\n# {'friction': 1.18, 'mass_kg': 0.219, 'light': 1.33, 'cam_delay_ms': 33}\n# {'friction': 1.18, 'mass_kg': 0.209, 'light': 1.31, 'cam_delay_ms': 0}"
+        }
+      ],
+      "how_far": "모델을 학습시키는 일은 연구 팀이 하고, 이 자리는 **바꿀 값의 범위와 센서 모형을 실측에 맞춰 두는 것**까지 맡습니다 {추론}. 범위가 너무 넓으면 쓸모없는 장면이, 좁으면 효과 없는 데이터가 나온다는 판단이 필요합니다.[18] {추론}",
+      "refs": [
+        9,
+        14,
+        18,
+        31
+      ],
+      "study": [
+        "domain-rand",
+        "isaac-sim-docs",
+        "isaac-lab-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "・Sim-to-real analysis: Measure differences between physical robot logs and simulation results, and improve models, sensors, control systems, environment representations, and evaluation metrics.",
+      "short": "실물 로그와 시뮬레이션 결과의 차이를 재고, 그 차이를 줄이도록 모델·센서·제어·환경·지표를 고치는 일.",
+      "why": "시뮬레이터 점수가 실물을 못 따라가면 평가가 쓸모없어집니다.[13] AIRoA 연구진의 YUBI-Real2Sim 논문은 장면·작업 비교 9개 중 8개에서 시뮬레이터가 실물의 정책 순위를 재현했다고 보고했고, 아직 일반적인 '장면 합격 규칙'은 못 세웠다고 밝혔습니다.[10]",
+      "actually": {
+        "items": [
+          "**궤적 차이** — 같은 명령을 실물과 시뮬레이터에 주고 관절 각도 기록을 시간축으로 맞춰 오차(RMSE·최대)를 냅니다 {추론}.",
+          "**순위 일치** — 정책 A·B 의 성공률 순서가 실물과 시뮬레이터에서 같은지 봅니다. 절대 점수보다 순서가 맞는 것이 평가에는 더 중요합니다.[10][13]",
+          "**원인 칸 고르기** — 오차가 접촉 순간에만 크면 마찰·접촉 모형, 처음부터 어긋나면 질량·관절 모형, 그림만 다르면 센서·배경을 의심합니다 {추론}.",
+          "**배경 결함** — 3D 가우시안 배경의 구멍·떠다니는 점·휨이 점수에 어떤 영향을 주는지도 따로 잽니다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "관절 하나의 실물–시뮬레이션 차이",
+          "body": "가상의 실물·시뮬레이터 관절 각도(라디안)를 비교했습니다. 시간이 갈수록 차이가 벌어지면(0→0.05) 마찰·감속기 모형처럼 쌓이는 원인을 먼저 봅니다 {추론}.",
+          "lang": "python",
+          "code": "import math\nreal = [0.00, 0.10, 0.21, 0.33, 0.42, 0.50]\nsim  = [0.00, 0.11, 0.24, 0.37, 0.47, 0.55]\nrmse = math.sqrt(sum((a-b)**2 for a, b in zip(real, sim)) / len(real))\nprint('rmse rad', round(rmse, 4), 'max', round(max(abs(a-b) for a, b in zip(real, sim)), 3))\n# rmse rad 0.0356 max 0.05"
+        }
+      ],
+      "how_far": "모든 칸을 혼자 고치는 것이 아니라 **차이를 재는 지표와 대시보드를 만들고, 어느 팀 몫인지 짚어 주는 것**이 중심입니다 {추론}. 시뮬레이터 쪽 모형(마찰·질량·센서) 보정은 직접 합니다 {추론}.",
+      "refs": [
+        10,
+        13
+      ],
+      "study": [
+        "yubi-paper",
+        "simplerenv",
+        "modern-robotics"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Professional experience working with robotic arms and robotic hands",
+      "short": "실무에서 로봇 팔과 로봇 손을 다뤄 본 경력.",
+      "why": "AIRoA 의 모델은 쌍팔 로봇(Franka·OpenArm·UR 등)에서 물체를 집고 옮기는 일을 합니다.[6] 시뮬레이터 안의 팔·손이 실물처럼 움직이는지 판단하려면 실물을 만져 본 감각이 있어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "팔의 관절 한계·속도·토크, 집게·손가락의 잡는 힘이 어떻게 생겼는지 압니다 {추론}.",
+          "손끝 자세를 관절 각도로 바꾸는 역기구학을 다뤄 봤습니다. AIRoA-0 은 집게 자세를 내고, 실행 쪽이 그것을 관절 명령으로 바꿉니다.[6][7] 그 계산은 Modern Robotics 같은 교재 한 권 범위입니다.[30]",
+          "시뮬레이터에서는 이 지식이 로봇 모델 파일(관절·질량·접촉면) 값으로 들어갑니다.[15]"
+        ]
+      },
+      "how_far": "직접 팔을 설계할 필요는 없고, **실물 팔에 명령을 보내고 기록을 읽어 본 경험**이 최소선입니다 {추론}.",
+      "refs": [
+        6,
+        7,
+        15,
+        30
+      ],
+      "study": [
+        "modern-robotics",
+        "openarm-pipeline"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience developing and operating robotics, factory automation (FA), or physics simulation environments",
+      "short": "로봇·공장 자동화(FA)·물리 시뮬레이션 환경을 만들고 운영해 본 경력.",
+      "why": "이 자리의 결과물은 한 번 만들고 끝나는 데모가 아니라 여러 팀이 계속 쓰는 시험장이라, **운영**까지 해 본 경험을 따로 적었다고 읽힙니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "FA 에서는 생산 라인을 시뮬레이터에 먼저 만들어 동선·충돌을 검증하는 '가상 시운전'이 흔합니다 {추론}.",
+          "운영은 시뮬레이터 판 올리기, 깨진 장면 고치기, 느려진 시험 찾기 같은 일입니다 {추론}.",
+          "AIRoA 공개 도구는 도커 이미지(CUDA 12.8)와 버전을 못박아 같은 환경을 되살립니다 — 운영의 기본기입니다.[9]"
+        ]
+      },
+      "how_far": "로봇·FA·시뮬레이션 **셋 중 하나**면 됩니다.[1] 남이 계속 쓴 환경을 맡아 본 경험이 있으면 강점입니다 {추론}.",
+      "refs": [
+        1,
+        9
+      ],
+      "study": [
+        "mujoco-docs",
+        "isaac-sim-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Hands-on professional experience using simulators such as NVIDIA Isaac Sim and MuJoCo",
+      "short": "Isaac Sim·MuJoCo 같은 시뮬레이터를 실무에서 직접 써 본 경력.",
+      "why": "AIRoA 의 공개 평가 도구는 MuJoCo(+robosuite) 위에서 돌아갑니다.[9] Isaac Sim 은 카메라·라이다 같은 센서가 달린 장면과 합성 데이터에 강해 업무 4줄과 맞닿습니다.[14]",
+      "actually": {
+        "items": [
+          "**MuJoCo** — 접촉이 많은 조작에 쓰는 물리 엔진. 장면은 XML(MJCF) 로 적고 Python 으로 한 걸음씩 돌립니다.[15]",
+          "**Isaac Sim** — 사실적인 그림·센서·ROS 2 연결이 강점. 그 위의 Isaac Lab 은 GPU 로 수천 개 환경을 한꺼번에 돌려 강화학습에 씁니다.[14][16]",
+          "**GPU 판 MuJoCo** — MuJoCo Playground 처럼 GPU 에서 병렬로 돌려 학습을 빠르게 하는 공개 도구도 있습니다.[17]"
+        ]
+      },
+      "level": {
+        "basic": "예제 장면을 불러와 로봇을 움직이고 관절 값을 읽는다",
+        "work": "로봇 모델·물체·카메라를 직접 넣은 장면을 만들고 접촉 파라미터를 맞춘다",
+        "team": "MuJoCo 장면 + 3D 가우시안 배경 + 정책 서버를 묶어 N회 평가를 자동으로 돌린다[9]"
+      },
+      "how_far": "둘 다 깊게 알 필요는 없고, **하나는 실무 수준 + 다른 하나는 예제를 돌려 본 정도**가 현실적인 최소선입니다 {추론}.",
+      "refs": [
+        9,
+        14,
+        15,
+        16,
+        17
+      ],
+      "study": [
+        "mujoco-docs",
+        "isaac-sim-docs",
+        "isaac-lab-docs",
+        "mujoco-playground"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience using Python for evaluation pipelines, data processing, simulation tools, log analysis, visualization, and test automation",
+      "short": "평가 파이프라인·데이터 처리·로그 분석·시각화·시험 자동화를 Python 으로 해 본 경력.",
+      "why": "AIRoA 의 공개 평가·시뮬레이션 도구가 Python 으로 짜여 있고(uv·PyTorch 고정), 결과를 jsonl 로그와 요약 파일로 남깁니다.[9] 정책 어댑터도 Python 클래스 하나입니다.[8]",
+      "actually": {
+        "items": [
+          "**평가 파이프라인** — 설정 YAML 을 읽어 N회 돌리고 요약 JSON 을 씁니다.[9]",
+          "**로그 분석** — 프레임별 jsonl 을 pandas 로 읽어 실패 프레임을 찾습니다 {추론}.",
+          "**시각화** — 성공률 막대, 실물–시뮬레이션 궤적 겹쳐 그리기. 공개 도구는 대화형 보고서를 만듭니다.[8]",
+          "**시험 자동화** — pytest 표시(marker)로 무거운 시험을 나눠 CI 에서 고릅니다.[9]"
+        ]
+      },
+      "level": {
+        "basic": "pandas·matplotlib 으로 로그를 읽고 그래프를 그린다",
+        "work": "pytest 표시로 시험을 나누고 CLI 하나로 평가를 돌린다",
+        "team": "고정한 환경(uv·도커)에서 GPU 평가를 돌리고 요약·보고서를 자동으로 남긴다[9]"
+      },
+      "how_far": "데이터 과학 수준의 Python 보다 **도구를 남이 쓸 수 있게 패키지로 만드는 힘**이 더 중요합니다 {추론}.",
+      "refs": [
+        8,
+        9
+      ],
+      "study": [
+        "yubi-real2sim",
+        "umi-arena-eval",
+        "practical-testing"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Experience designing systems continuously used by development teams, such as test cases, evaluation metrics, log replay, benchmarks, CI pipelines, and automated reporting",
+      "short": "시험·지표·로그 다시 틀기·벤치마크·CI·자동 보고처럼 개발 팀이 계속 쓰는 시스템을 설계해 본 경력.",
+      "why": "공고는 이 플랫폼이 여러 연구 개발 팀이 계속 쓰는 공용 기반이라고 적었습니다.[1] 남이 쓰는 도구는 '내 컴퓨터에서만 되는' 순간 버려집니다 {추론}.",
+      "actually": {
+        "items": [
+          "**지표 정의** — 공개 평가 도구는 오차를 2cm·5도·0.05rad 로 나눠 평균하고, 숫자 하나만으로는 의미가 약하니 '가만히 있기' 기준선을 먼저 돌리라고 안내합니다.[8]",
+          "**제출 점검** — 정책 이미지가 연결·동작 묶음·시간·재연결을 지키는지 검사해 통과 0 / 실패 1 로 끝나는 도구.[8]",
+          "**자동 보고** — PR·야간 작업마다 성공률 표와 실패 영상 링크를 남깁니다 {추론}.",
+          "**판 관리** — 데이터셋 판(커밋 해시)과 도구 버전을 고정해 점수를 견줄 수 있게 합니다.[8][9]"
+        ]
+      },
+      "how_far": "다른 팀이 **설명서만 보고 혼자 돌릴 수 있는** 수준이 목표입니다 {추론}. 회사의 공개 저장소 두 곳이 그 수준의 본보기입니다.[8][9]",
+      "refs": [
+        1,
+        8,
+        9
+      ],
+      "study": [
+        "umi-arena-eval",
+        "yubi-real2sim",
+        "industrial-ci"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Ability to understand at least one of the following areas and translate it into simulation requirements: sensors, control systems, state transitions, navigation, manipulation, or physical hardware constraints",
+      "short": "센서·제어·상태 전환·주행·조작·하드웨어 제약 중 하나를 이해해 시뮬레이션 요건으로 옮기는 능력.",
+      "why": "시뮬레이터가 무엇을 흉내 내야 하는지는 그 분야를 아는 사람만 말할 수 있습니다 {추론}. AIRoA 는 데이터를 카메라 30Hz·관절 100Hz 처럼 서로 다른 주기로 기록합니다 — 시뮬레이터도 그 주기를 맞춰야 합니다.[5]",
+      "actually": {
+        "items": [
+          "**센서** — 카메라 주기·지연·렌즈 일그러짐을 숫자로 적어 센서 모형 요건으로 만듭니다.[5][9]",
+          "**제어** — 실물 제어가 1kHz 로 돌면 시뮬레이터 한 걸음의 길이도 거기에 맞춰야 합니다.[7] {추론}",
+          "**상태 전환** — 대기·자율·정지 같은 모드가 바뀔 때 로봇이 해야 할 일을 시나리오 판정으로 옮깁니다 {추론}.",
+          "**하드웨어 제약** — 관절 한계·최대 토크·배터리를 모델 파일 값과 안전 검사로 옮깁니다 {추론}."
+        ]
+      },
+      "how_far": "여섯 중 **하나를 깊게** 알면 됩니다.[1] 나머지는 그 팀에게 물어 요건 문서로 받는 쪽입니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        7,
+        9
+      ],
+      "study": [
+        "modern-robotics",
+        "ros2-tutorials"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Business Level English",
+      "short": "업무는 모두 영어. 영문 이력서가 없으면 서류에서 빠진다.",
+      "why": "공고 안내에 모든 업무가 영어로 진행되고, 국문·일문 이력서만 내거나 영어 소통이 안 되면 통보 없이 제외된다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "영문 이력서(CV) 필수, 면접도 영어입니다.[1]",
+          "회사 논문·공개 저장소 문서도 영어입니다.[9][10]"
+        ]
+      },
+      "how_far": "시험 결과·장애 원인을 영어로 설명하고 요건을 받아 적을 수 있는 정도 {추론}.",
+      "refs": [
+        1,
+        9,
+        10
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "・Relocation to Japan required",
+      "short": "일본(도쿄)으로 옮겨 와 출근해야 한다.",
+      "why": "근무지는 도쿄 오타구 헤이와지마 사무실입니다.[1] 실물 로봇 로그와 시뮬레이션을 맞대는 일이라 로봇 곁에 있어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "LAPRAS Global Bridge 를 거친 일본 현지 채용입니다.[1]",
+          "일본 취업 비자(기술·인문지식·국제업무)는 학력 또는 실무 경력 조건을 봅니다.[28]"
+        ]
+      },
+      "how_far": "이주 일정·비자 지원 범위는 제안 단계에서 확인해야 합니다 {추론}.",
+      "refs": [
+        1,
+        28
+      ],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "・Ability to organize requirements across multiple teams such as Autonomy, VLA, Navigation, Integration, and Hardware, and implement simulation environments as a shared platform.",
+      "short": "자율·VLA·주행·통합·하드웨어 팀의 요구를 모아 시뮬레이션을 공용 플랫폼으로 만드는 능력.",
+      "why": "같은 회사에 VLA 연구, 시스템 통합, 원격 조종 자리가 따로 있습니다.[2] 팀마다 시뮬레이터를 따로 만들면 결과를 견줄 수 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "팀별로 '무엇을 시험하고 싶나'를 받아 공통(로봇 모델·장면)과 팀 전용(센서 설정·판정)으로 나눕니다 {추론}.",
+          "VLA 팀은 성공률, 주행 팀은 경로·충돌, 하드웨어 팀은 토크·온도처럼 보는 지표가 다릅니다 {추론}.",
+          "공용 플랫폼은 플러그인처럼 끼우는 구조로 짭니다. 공개 평가 도구가 정책을 어댑터 클래스 하나로 받는 방식이 한 예입니다.[8]"
+        ]
+      },
+      "how_far": "우대 사항입니다. 두 팀 이상이 같이 쓴 도구를 만들어 본 경험이면 이야깃거리가 됩니다 {추론}.",
+      "refs": [
+        2,
+        8
+      ],
+      "study": [
+        "umi-arena-eval"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with cloud-based simulation infrastructure, GPU-accelerated simulation, containerization, distributed execution, and job management.",
+      "short": "클라우드 시뮬레이션·GPU 가속·컨테이너·분산 실행·작업 관리를 해 본 경험.",
+      "why": "AIRoA 의 시뮬레이션 평가는 GPU 한 장(16GB 목표)과 NVIDIA 컨테이너 도구가 필요하고 컨테이너 준비에 약 55GB 가 듭니다.[9] 시나리오가 늘면 이것을 여러 대에 나눠 돌려야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**컨테이너** — CUDA·컴파일러·Python 판을 못박은 도커 이미지로 어디서나 같은 결과를 냅니다.[9]",
+          "**GPU 가속** — Isaac Lab·MuJoCo Playground 처럼 GPU 하나에서 수천 개 환경을 같이 돌립니다.[16][17]",
+          "**분산·작업 관리** — 시나리오 × 회차를 작업으로 쪼개 여러 GPU 기계에 나눠 맡기고, 끝나면 결과를 모읍니다 {추론}.",
+          "정책 추론도 컨테이너로 돌려 `--gpus all` 로 띄웁니다.[8]"
+        ]
+      },
+      "how_far": "우대 사항입니다. 도커로 GPU 시뮬레이션을 띄워 본 정도면 출발점입니다 {추론}.",
+      "refs": [
+        8,
+        9,
+        16,
+        17
+      ],
+      "study": [
+        "isaac-lab-docs",
+        "mujoco-playground",
+        "yubi-real2sim"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with imitation learning, reinforcement learning, ML policy training, VLA evaluation, or synthetic data pipelines.",
+      "short": "모방학습·강화학습·정책 학습·VLA 평가·합성 데이터 파이프라인 경험.",
+      "why": "AIRoA-0 은 사람이 조종한 시연 데이터로 배운 VLA 이고, 같은 데이터로 학습한 다른 VLA 4종과 실물에서 견줬습니다(평균 78% 대 27%).[6] 시뮬레이터는 이 견주기를 싸게 미리 해 보는 곳입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**모방학습** — 사람 시연(관측→동작)을 그대로 따라 하게 배웁니다. AIRoA 데이터는 리더–팔로워 원격 조종으로 모읍니다.[5]",
+          "**강화학습** — 시뮬레이터에서 보상을 주며 스스로 시도하게 합니다. GPU 병렬 시뮬레이터가 이것을 빠르게 합니다.[16][29]",
+          "**VLA 평가** — π0.5 계열 정책을 시뮬레이터에서 10회씩 돌려 성공 수를 셉니다.[9]",
+          "학습을 직접 하기보다 **학습된 정책을 받아 공정하게 채점**하는 쪽이 이 자리에 가깝습니다 {추론}."
+        ]
+      },
+      "how_far": "우대 사항입니다. 공개 정책(예: openpi)을 내려받아 시뮬레이터에서 돌리고 점수를 내 본 정도면 충분히 말할 거리가 됩니다 {추론}.",
+      "refs": [
+        5,
+        6,
+        9,
+        16,
+        29
+      ],
+      "study": [
+        "openpi",
+        "lerobot-docs",
+        "sutton-barto"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with ROS/ROS2, bag/log replay, Nav2, MoveIt, robot descriptions, sensor plugins, or simulation-to-real integration.",
+      "short": "ROS/ROS 2·bag 재생·Nav2·MoveIt·로봇 기술 파일·센서 플러그인·시뮬레이션–실물 연결 경험.",
+      "why": "AIRoA 의 실물 쪽은 ROS 2 Humble·ros2_control 로 돌고,[7] 녹화는 ROS bag 으로 남습니다.[31] 시뮬레이터가 같은 ROS 2 토픽을 내면 실물 코드를 그대로 시험할 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**bag 재생** — rosbag2 로 녹화한 토픽을 같은 시간 간격으로 다시 흘려 노드를 시험합니다.[19]",
+          "**Nav2·MoveIt** — 주행 스택과 팔 동작 계획 스택. 시뮬레이터에서 둘을 띄워 경로·충돌을 시험합니다.[20][21]",
+          "**로봇 기술 파일** — URDF 로 링크·관절·질량을 적고 시뮬레이터 형식(MJCF·USD)으로 바꿉니다.[22] {추론}",
+          "**센서 플러그인** — 시뮬레이터 안의 카메라·라이다가 ROS 2 토픽을 내도록 붙입니다.[14]"
+        ]
+      },
+      "how_far": "우대 사항입니다. ROS 2 로 bag 을 녹화·재생해 보고 URDF 하나를 시뮬레이터에 올려 본 경험이면 됩니다 {추론}.",
+      "refs": [
+        7,
+        14,
+        19,
+        20,
+        21,
+        22,
+        31
+      ],
+      "study": [
+        "ros2-tutorials",
+        "ros2-book-ko",
+        "nav2-docs",
+        "moveit-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "・Experience with Gaussian splatting, NeRF, world models, learned sensor models, diffusion-based methods, or neural rendering.",
+      "short": "가우시안 스플래팅·NeRF·월드 모델·학습형 센서 모형·확산 모델·뉴럴 렌더링 경험.",
+      "why": "AIRoA 는 실제 방을 200도 어안 카메라로 찍어 3D 가우시안 스플래팅(3DGS — 사진 여러 장으로 장면을 작은 색 점구름으로 다시 만드는 방법)으로 만들고, 그 배경에서 정책을 평가합니다.[9][10] 이 우대 줄은 그 일과 바로 닿습니다.",
+      "actually": {
+        "items": [
+          "**3DGS** — 사진 여러 장으로 장면을 재구성해 실시간으로 새 시점 그림을 냅니다.[23]",
+          "**NeRF** — 같은 목적을 신경망 하나로 푸는 앞선 방법입니다.[24]",
+          "**결함 다루기** — 재구성의 구멍·떠다니는 점·휨이 평가를 얼마나 흔드는지가 AIRoA 논문의 주제입니다.[10]",
+          "**라이선스 주의** — 공개 도구가 쓰는 렌더러는 비상업 라이선스라 전체 흐름을 상업용으로 못 씁니다.[9]"
+        ]
+      },
+      "how_far": "우대 사항입니다. 공개 3DGS 코드로 방 하나를 재구성해 시뮬레이터 배경으로 띄워 본 경험이면 이 회사 연구와 바로 이어집니다 {추론}.",
+      "refs": [
+        9,
+        10,
+        23,
+        24
+      ],
+      "study": [
+        "yubi-paper",
+        "3dgs-paper",
+        "nerf-paper"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "yubi-real2sim",
+      "title": "airoa-org/yubi-real2sim",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/airoa-org/yubi-real2sim",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "MuJoCo + 3DGS 배경으로 정책을 10회 평가하는 회사의 실제 도구. 업무 1·2·4 와 Python·컨테이너 요건의 본보기."
+    },
+    {
+      "id": "yubi-paper",
+      "title": "YUBI-Real2Sim: 3DGS Scene Verification for Reliable Policy Evaluation",
+      "by": "Nishizawa 외 · arXiv · 2026",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2610.17521",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "시뮬레이터가 실물 순위를 얼마나 재현하나(9개 중 8개). 업무 5(sim-to-real)와 3DGS 우대 줄."
+    },
+    {
+      "id": "umi-arena-eval",
+      "title": "airoa-org/umi-arena-evaluation",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/airoa-org/umi-arena-evaluation",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "로그 다시 틀기 지표·제출 점검·컨테이너 추론. 남이 계속 쓰는 평가 시스템(자격 5줄)의 실물 예."
+    },
+    {
+      "id": "moma-paper",
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+      "by": "AIRoA 외 · arXiv · 2026",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "로봇 함대에서 실제로 나온 결함 목록 — 센서 이상 시나리오(업무 3)의 재료."
+    },
+    {
+      "id": "openarm-pipeline",
+      "title": "airoa-org/openarm-pipeline",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/airoa-org/openarm-pipeline",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "VLA 가 실물 팔을 움직이는 사슬(ROS 2·ros2_control 1kHz). 시뮬레이터가 흉내 내야 할 대상."
+    },
+    {
+      "id": "mujoco-docs",
+      "title": "MuJoCo 문서",
+      "by": "Google DeepMind",
+      "kind": "doc",
+      "url": "https://mujoco.readthedocs.io/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사 평가 도구의 물리 엔진. MJCF 장면·접촉 파라미터 — 시뮬레이터 요건의 첫 번째."
+    },
+    {
+      "id": "isaac-sim-docs",
+      "title": "Isaac Sim 문서",
+      "by": "NVIDIA",
+      "kind": "doc",
+      "url": "https://docs.isaacsim.omniverse.nvidia.com/latest/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "센서 흉내·합성 데이터·ROS 2 연결. 업무 4와 시뮬레이터 요건."
+    },
+    {
+      "id": "isaac-lab-docs",
+      "title": "Isaac Lab 문서",
+      "by": "NVIDIA",
+      "kind": "doc",
+      "url": "https://isaac-sim.github.io/IsaacLab/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "GPU 병렬 환경·도메인 랜덤화·강화학습. GPU 가속 우대와 업무 4."
+    },
+    {
+      "id": "mujoco-playground",
+      "title": "MuJoCo Playground",
+      "by": "Zakka 외 · arXiv · 2025",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2502.08844",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "GPU 위 MuJoCo 로 휴머노이드·손 조작을 빠르게 학습·평가하는 공개 도구."
+    },
+    {
+      "id": "domain-rand",
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+      "by": "Josh Tobin 외 · IROS 2017",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "도메인 랜덤화의 출발점 논문. 업무 4의 '무엇을 얼마나 흔드나'."
+    },
+    {
+      "id": "simplerenv",
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (SIMPLER)",
+      "by": "Xuanlin Li 외 · CoRL 2024",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "시뮬레이터 점수가 실물 순위를 따라가게 만드는 방법. 업무 3·5."
+    },
+    {
+      "id": "3dgs-paper",
+      "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering",
+      "by": "Bernhard Kerbl 외 · SIGGRAPH 2023",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2308.04079",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "회사가 배경에 쓰는 재구성 방법의 원 논문. 뉴럴 렌더링 우대 줄."
+    },
+    {
+      "id": "nerf-paper",
+      "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis",
+      "by": "Ben Mildenhall 외 · ECCV 2020",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2003.08934",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "3DGS 이전의 대표 방법. 뉴럴 렌더링 우대 줄의 배경."
+    },
+    {
+      "id": "ros2-tutorials",
+      "title": "ROS 2 Documentation · Tutorials",
+      "by": "Open Robotics",
+      "kind": "doc",
+      "url": "https://docs.ros.org/en/rolling/Tutorials.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "토픽·launch·bag·URDF 를 직접 해 본다. ROS 우대 줄의 최소선."
+    },
+    {
+      "id": "ros2-book-ko",
+      "title": "ROS 2로 시작하는 로봇 프로그래밍",
+      "by": "표윤석 · 임태훈",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=ROS%202%EB%A1%9C%20%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94%20%EB%A1%9C%EB%B4%87%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+      "lang": "ko",
+      "level": "입문",
+      "why": "한국어 ROS 2 입문. bag·launch·시뮬레이터 연결의 바탕."
+    },
+    {
+      "id": "nav2-docs",
+      "title": "Nav2 문서",
+      "by": "Open Navigation",
+      "kind": "doc",
+      "url": "https://docs.nav2.org/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "주행 스택을 시뮬레이터에서 띄워 보는 튜토리얼. Nav2 우대와 주행 시나리오."
+    },
+    {
+      "id": "moveit-docs",
+      "title": "MoveIt 2 문서",
+      "by": "PickNik Robotics",
+      "kind": "doc",
+      "url": "https://moveit.picknik.ai/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "팔 동작 계획을 시뮬레이터와 붙여 보는 튜토리얼. MoveIt 우대 줄."
+    },
+    {
+      "id": "industrial-ci",
+      "title": "ros-industrial/industrial_ci",
+      "by": "ROS-Industrial · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/ros-industrial/industrial_ci",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "ROS 패키지를 CI 에서 빌드·시험하는 공개 도구. 업무 2."
+    },
+    {
+      "id": "openpi",
+      "title": "Physical-Intelligence/openpi",
+      "by": "Physical Intelligence · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/Physical-Intelligence/openpi",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 평가가 쓰는 π0.5 정책이 공개된 곳. 정책을 받아 시뮬레이터에서 채점하는 연습."
+    },
+    {
+      "id": "lerobot-docs",
+      "title": "LeRobot 문서",
+      "by": "Hugging Face",
+      "kind": "doc",
+      "url": "https://huggingface.co/docs/lerobot",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "모방학습 정책을 시뮬레이터 환경에서 학습·평가해 보기 쉬운 도구. 모방학습 우대 줄."
+    },
+    {
+      "id": "sutton-barto",
+      "title": "Reinforcement Learning: An Introduction (2판)",
+      "by": "Richard S. Sutton · Andrew G. Barto · MIT Press · 2018",
+      "kind": "book",
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "강화학습의 기본 교재(저자 공개본). 강화학습 우대 줄."
+    },
+    {
+      "id": "modern-robotics",
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "by": "Kevin M. Lynch · Frank C. Park · Cambridge University Press · 2017",
+      "kind": "book",
+      "url": "http://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "기구학·동역학·접촉 — 시뮬레이터 모델 값과 sim-to-real 원인 가르기의 수학. 한국어판(에이콘)도 있다."
+    },
+    {
+      "id": "practical-testing",
+      "title": "Practical Testing — 실용적인 테스트 가이드",
+      "by": "우리 사이트 책장",
+      "kind": "internal",
+      "url": "/wiki/practical-testing",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "언어는 자바지만 빠른 시험·느린 시험을 나누는 감각은 시뮬레이션 CI 에 그대로 옮겨진다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "이 회사가 시뮬레이터를 어떻게 쓰나",
+      "time": "3~5일",
+      "goal": "AIRoA 의 실물 평가·로그 다시 틀기·시뮬레이터 평가가 각각 무엇을 재는지 그림 한 장으로 설명한다.",
+      "task": "yubi-real2sim·umi-arena-evaluation README 와 YUBI-Real2Sim 초록을 읽고, 업무 다섯 줄을 세 평가 방식의 칸에 붙인다.",
+      "resources": [
+        "yubi-real2sim",
+        "umi-arena-eval",
+        "yubi-paper",
+        "moma-paper"
+      ]
+    },
+    {
+      "title": "MuJoCo 로 팔 장면 하나",
+      "time": "2~3주",
+      "goal": "MJCF 로 팔 + 컵 + 접시 장면을 만들고 Python 으로 N회 돌려 성공 수를 센다.",
+      "task": "가상의 '컵을 접시에 올리기' 작업에 손으로 짠 스크립트 정책을 붙이고, 마찰·질량을 바꿔 가며 10회씩 성공 수와 윌슨 구간을 표로 낸다.",
+      "resources": [
+        "mujoco-docs",
+        "modern-robotics"
+      ]
+    },
+    {
+      "title": "센서와 무작위 바꾸기",
+      "time": "2주",
+      "goal": "Isaac Sim 이나 Isaac Lab 에서 카메라 그림·정답을 뽑고 도메인 랜덤화 범위를 설정한다.",
+      "task": "조명·마찰·카메라 지연 세 값을 무작위로 바꾼 장면 100개를 만들어 씨앗별로 다시 재현되는지 확인한다.",
+      "resources": [
+        "isaac-sim-docs",
+        "isaac-lab-docs",
+        "domain-rand"
+      ]
+    },
+    {
+      "title": "로그 다시 틀기와 실물–시뮬레이션 차이",
+      "time": "2주",
+      "goal": "ROS 2 bag 을 재생해 시뮬레이터에 같은 명령을 넣고 관절 오차를 잰다.",
+      "task": "가상의 관절 기록(bag)을 만들어 시뮬레이터 결과와 시간축을 맞추고 RMSE·최대 오차·순위 일치를 보고서로 낸다.",
+      "resources": [
+        "ros2-tutorials",
+        "ros2-book-ko",
+        "simplerenv"
+      ]
+    },
+    {
+      "title": "CI 와 자동 보고",
+      "time": "1~2주",
+      "goal": "PR 마다 빠른 시험이 돌고, GPU 시험은 따로 돌아 성공률 표가 남는다.",
+      "task": "2단계 저장소에 pytest 표시(gpu/heavy)를 나누고 GitHub Actions 로 빠른 시험을, 도커 GPU 컨테이너로 야간 평가를 돌려 HTML 보고서를 남긴다.",
+      "resources": [
+        "industrial-ci",
+        "practical-testing",
+        "yubi-real2sim"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 연봉 **800만~1,500만 엔** — 일본 급여소득자 평균(478만 엔)·소프트웨어 작성자 평균(약 574만 엔)보다 아래끝부터 높다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉",
+        "value": "800만~1,500만 엔",
+        "basis": "공고",
+        "note": "연봉 범위, 경력 5~20년. 수습 3개월도 같은 조건 [1]"
+      },
+      {
+        "label": "일본 급여소득자 평균",
+        "value": "478만 엔",
+        "basis": "공시 · 2024년",
+        "peer": true,
+        "note": "일본 국세청 민간 급여 실태 조사, 1년 내내 일한 급여소득자 전체 [26]"
+      },
+      {
+        "label": "일본 소프트웨어 작성자 평균",
+        "value": "약 574만 엔",
+        "basis": "공시 · 2024년",
+        "peer": true,
+        "note": "후생노동성 임금구조기본통계(10인 이상 사업장, 평균 38.0세)를 옮긴 집계 [27]"
+      }
+    ],
+    "how": "같은 회사 시스템 통합 공고(600만~1,200만 엔)보다 범위가 위에 있고 경력 요구도 5년 이상입니다.[1][2] 비교 줄은 직군·연령이 섞인 나라 전체 평균이라 이 회사 직원 연봉이 아닙니다 — 사단법인이라 회사 평균 공시 숫자는 없습니다 {추론}. 엔화는 환율에 따라 원화 값이 크게 달라지니 제안을 받을 때 원화로 다시 계산합니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "근무 시간",
+        "detail": "플렉스타임(하루 표준 8시간, 휴게 1시간), 코어 타임 11:00~16:00"
+      },
+      {
+        "name": "휴일",
+        "detail": "주 2일(토·일)"
+      },
+      {
+        "name": "통근 수당",
+        "detail": "월 최대 5만 엔"
+      },
+      {
+        "name": "식사",
+        "detail": "점심·간식 보조, 음료 무료"
+      },
+      {
+        "name": "교육",
+        "detail": "OJT, 해외 포함 외부 컨퍼런스 참가, 외부 교육 지원, 사내 스터디·사내 도서관, 도서 구입 지원"
+      },
+      {
+        "name": "평가",
+        "detail": "반기마다 1회(연 2회)"
+      },
+      {
+        "name": "보험",
+        "detail": "사회보험 완비"
+      },
+      {
+        "name": "행사",
+        "detail": "월 1회 전사 행사(AIRoA Circle 등), 패밀리 데이, 회사 티셔츠 등 지급"
+      },
+      {
+        "name": "수습",
+        "detail": "3개월, 조건 변화 없음"
+      }
+    ],
+    "note": "공고의 복리후생 원문을 우리 말로 옮겼다(2026-12 게재) [1]. 잔업은 '있음', 사내 금연으로 적혀 있다 [1]."
+  },
+  "location": {
+    "name": "AIRoA 사무실(도쿄 류쓰센터 A동)",
+    "address": "東京都大田区平和島6-1-1 東京流通センター A棟 AW4-5/4-6 (Tokyo Ryutsu Center A Bldg., 6-1-1 Heiwajima, Ota-ku, Tokyo)",
+    "postal": "143-0006",
+    "map_url": "https://www.google.com/maps/search/Tokyo+Ryutsu+Center+6-1-1+Heiwajima+Ota-ku",
+    "near": "도쿄 모노레일 류쓰센터역 앞 {추론}",
+    "note": "공고의 근무지와 회사가 연구·법인 기능을 헤이와지마로 모은다는 보도자료의 주소가 같다 [1][11]."
+  },
+  "fit": {
+    "good": [
+      "시뮬레이터를 '한 번 돌려 본' 것이 아니라 여러 사람이 계속 쓰게 운영해 본 사람[1]",
+      "실물 로봇 기록과 시뮬레이션 결과를 맞대 원인을 찾는 일을 좋아하는 사람[1][10]",
+      "만든 평가 도구·논문이 공개 저장소로 나가는 일을 원하는 사람[8][9]",
+      "영어로 일하며 일본으로 옮길 수 있는 사람[1]"
+    ],
+    "hard": [
+      "경력 5년 이상에 로봇 팔·손 실무 경력이 필수라 시뮬레이션만 해 온 사람은 문턱이 있다[1]",
+      "영어가 업무 수준이 아니면 서류에서 빠진다[1]",
+      "현장 출근·이주가 필수다[1]",
+      "자율·VLA·주행·통합·하드웨어 여러 팀의 요구 사이에서 조율할 일이 많다[1] {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "새 코드로 시뮬레이터 성공 수가 10회 중 6회에서 4회로 떨어졌어요. 저하라고 말할 수 있나요?",
+      "a": "업무 2 — 10회 표본의 신뢰구간이 넓다는 것, 회사 문서가 '성공 수를 견주라'고 한 이유.[9]"
+    },
+    {
+      "q": "시뮬레이터에서는 정책 A 가, 실물에서는 정책 B 가 더 잘합니다. 무엇부터 의심하겠어요?",
+      "a": "업무 5 — 순위 일치를 평가 신뢰의 기준으로 삼는 YUBI-Real2Sim·SIMPLER 의 문제의식.[10][13]"
+    },
+    {
+      "q": "도메인 랜덤화 범위를 어떻게 정하나요? 너무 넓으면 무엇이 문제죠?",
+      "a": "업무 4 — 실측값에서 출발해 범위를 잡는 방법.[18]"
+    },
+    {
+      "q": "로봇 함대에서 몇 대만 카메라가 가끔 프레임을 빠뜨립니다. 이것을 시나리오로 어떻게 만들겠어요?",
+      "a": "업무 3 — 실제로 함대에서 고친 센서 결함과 주기(30Hz/100Hz).[4][5]"
+    },
+    {
+      "q": "GPU 가 없는 CI 와 GPU 평가를 어떻게 나누겠어요?",
+      "a": "업무 2 — 공개 저장소가 marker 로 시험을 나누는 방식.[9]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "원티드 · [AIRoA] R&D-033 Robotics Simulation Engineer_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400790",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "회사 소개·업무·요건·우대·연봉·복지·근무지·언어 안내. LAPRAS Global Bridge 채용"
+    },
+    {
+      "n": 2,
+      "title": "원티드 · [AIRoA] Robotics Engineer (System Integration)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400786",
+      "kind": "posting",
+      "note": "같은 회사 통합 공고 — 연봉 600만~1,200만 엔, 협업 팀"
+    },
+    {
+      "n": 3,
+      "title": "AIRoA · About(설립 취지·임원·주소)",
+      "url": "https://airoa.org/about/",
+      "kind": "company"
+    },
+    {
+      "n": 4,
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "kind": "company",
+      "date": "2026-11-30",
+      "note": "AIRoA 저자 논문 — HSR 함대 구조·결함"
+    },
+    {
+      "n": 5,
+      "title": "AIRoA MoMa Dataset: A Large-Scale Hierarchical Dataset for Mobile Manipulation",
+      "url": "https://arxiv.org/abs/2509.25032",
+      "kind": "company",
+      "date": "2025-09-29",
+      "note": "센서·주기(30Hz/100Hz)·리더–팔로워·실패 약 6.6%"
+    },
+    {
+      "n": 6,
+      "title": "AIRoA · 로봇 기반 모델 AIRoA-0 공개",
+      "url": "https://airoa.org/updates/20261106/832/",
+      "kind": "company",
+      "date": "2026-11-06",
+      "note": "Franka/TX-G2/OpenArm/UR·10작업×15회 평균 78%(다른 VLA 최고 27%)"
+    },
+    {
+      "n": 7,
+      "title": "airoa-org/openarm-pipeline (GitHub)",
+      "url": "https://github.com/airoa-org/openarm-pipeline",
+      "kind": "company",
+      "note": "ROS 2 Humble·ros2_control 1kHz·추론 서버"
+    },
+    {
+      "n": 8,
+      "title": "airoa-org/umi-arena-evaluation (GitHub)",
+      "url": "https://github.com/airoa-org/umi-arena-evaluation",
+      "kind": "company",
+      "note": "정책 어댑터·컨테이너 추론·check.py·replay 오차(2cm·5도·0.05rad)·hold 기준선·데이터셋 판 고정"
+    },
+    {
+      "n": 9,
+      "title": "airoa-org/yubi-real2sim (GitHub)",
+      "url": "https://github.com/airoa-org/yubi-real2sim",
+      "kind": "company",
+      "note": "MuJoCo+robosuite·Franka FR3·π0.5·300프레임×10회·2회 이상 통과(오판 약 1.1%)·5/10 의 윌슨 24~76%·KB4 어안·3DGS 배경·도커 CUDA 12.8·CI 에서 gpu/heavy 제외"
+    },
+    {
+      "n": 10,
+      "title": "YUBI-Real2Sim: 3DGS Scene Verification for Reliable Policy Evaluation (arXiv:2610.17521)",
+      "url": "https://arxiv.org/abs/2610.17521",
+      "kind": "company",
+      "date": "2026-10-13",
+      "note": "200도 어안 촬영·3DGS·MuJoCo, 9개 비교 중 8개 순위 재현, 장면 합격 규칙은 아직"
+    },
+    {
+      "n": 11,
+      "title": "PR TIMES · AIRoA、研究開発と法人機能を平和島拠点へ集約",
+      "url": "https://prtimes.jp/main/html/rd/p/000000015.000158322.html",
+      "kind": "company",
+      "date": "2026-08-04",
+      "note": "주소"
+    },
+    {
+      "n": 12,
+      "title": "PC Watch · 토요타 등 24사가 범용 로봇에 도전하는 'AI 로봇 협회' 활동 시작",
+      "url": "https://pc.watch.impress.co.jp/docs/news/2001880.html",
+      "kind": "news",
+      "date": "2025-03-27"
+    },
+    {
+      "n": 13,
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (arXiv:2405.05941)",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "kind": "reference",
+      "note": "SIMPLER, CoRL 2024"
+    },
+    {
+      "n": 14,
+      "title": "Isaac Sim 문서",
+      "url": "https://docs.isaacsim.omniverse.nvidia.com/latest/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 15,
+      "title": "MuJoCo 문서",
+      "url": "https://mujoco.readthedocs.io/",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "Isaac Lab 문서",
+      "url": "https://isaac-sim.github.io/IsaacLab/",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "MuJoCo Playground (arXiv:2502.08844)",
+      "url": "https://arxiv.org/abs/2502.08844",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World (arXiv:1703.06907)",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "kind": "reference"
+    },
+    {
+      "n": 19,
+      "title": "ros2/rosbag2 (GitHub)",
+      "url": "https://github.com/ros2/rosbag2",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Nav2 문서",
+      "url": "https://docs.nav2.org/",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "MoveIt 2 문서",
+      "url": "https://moveit.picknik.ai/",
+      "kind": "reference"
+    },
+    {
+      "n": 22,
+      "title": "ROS 2 Documentation · URDF 튜토리얼",
+      "url": "https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/URDF-Main.html",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "3D Gaussian Splatting for Real-Time Radiance Field Rendering (arXiv:2308.04079)",
+      "url": "https://arxiv.org/abs/2308.04079",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "NeRF: Representing Scenes as Neural Radiance Fields for View Synthesis (arXiv:2003.08934)",
+      "url": "https://arxiv.org/abs/2003.08934",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "ros-industrial/industrial_ci (GitHub)",
+      "url": "https://github.com/ros-industrial/industrial_ci",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "국세청(일본) · 2024년분 민간 급여 실태 통계 조사 개요",
+      "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan/gaiyou/2024.htm",
+      "kind": "reference",
+      "date": "2025-09",
+      "note": "1년 근무 급여소득자 평균 478만 엔"
+    },
+    {
+      "n": 27,
+      "title": "베네세 · 프로그래머 연봉(후생노동성 2024 임금구조기본통계 '소프트웨어 작성자')",
+      "url": "https://manabi.benesse.ne.jp/shokugaku/job/list/197/income/",
+      "kind": "reference",
+      "note": "10인 이상 사업장 평균 574만 1,200엔, 평균 38.0세"
+    },
+    {
+      "n": 28,
+      "title": "일본 출입국재류관리청 · 재류자격 '기술·인문지식·국제업무'",
+      "url": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "Reinforcement Learning: An Introduction (2판, 저자 공개본)",
+      "url": "http://incompleteideas.net/book/the-book-2nd.html",
+      "kind": "reference"
+    },
+    {
+      "n": 30,
+      "title": "Modern Robotics (Lynch · Park)",
+      "url": "http://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "kind": "reference"
+    },
+    {
+      "n": 31,
+      "title": "airoa-org/rebake (GitHub)",
+      "url": "https://github.com/airoa-org/rebake",
+      "kind": "company",
+      "note": "ROS bag 을 한 번 풀어 데이터베이스처럼 묻는 도구"
+    }
+  ],
+  "caveat": "AIRoA 는 시뮬레이션 팀의 조직·도구 선택을 따로 발표하지 않았다. 시뮬레이터 쪽 구조는 회사 공개 저장소(yubi-real2sim·umi-arena-evaluation)와 AIRoA 연구진 논문(YUBI-Real2Sim)에서 가져왔고, CI·도메인 랜덤화·GPU 병렬 같은 일반 방법은 공식 문서·논문으로 '보통 이런 것'을 보였다. 공개 도구는 쌍팔 Franka 장면이라 휴머노이드·이동 로봇 시뮬레이션은 다를 수 있다 {추론}. 발표 영상은 찾지 못했다."
+}

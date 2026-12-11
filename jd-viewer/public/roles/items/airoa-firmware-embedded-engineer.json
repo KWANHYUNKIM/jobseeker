@@ -1,0 +1,921 @@
+{
+  "id": "airoa-firmware-embedded-engineer",
+  "company": "AIRoA (AI로봇협회)",
+  "role": "펌웨어·임베디드 소프트웨어 엔지니어",
+  "team": "도쿄 오타구 본부 · 로봇 하드웨어(연구·로보틱스·기계·전기 팀과 협업)",
+  "jobs": [
+    "wanted-400788"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "AI 로봇 모델을 훈련할 **실제 로봇 데이터**를 모으는 로봇·장치 — 휴머노이드, 양팔 로봇, 로봇 손, 사람이 잡고 움직이는 리더 장치 — 안에서 도는 **펌웨어와 통신·기록·진단**을 만듭니다.[1][8]",
+    "env": "일본 정부 연구기관 NEDO 가 205억 엔을 댄 국가 프로젝트입니다(2025~2029년도).[15] 장비는 토요타 HSR 56대(8곳), 양팔 로봇 OpenArm·Franka·UR·TX-G2, 손잡이 그리퍼 YUBI이고, 그 위에서 CAN-FD·USB 시리얼·ROS 2 를 씁니다.[8][7][12]",
+    "oneline": "모터·센서 바로 위의 코드가 데이터 품질을 정하는 자리입니다. **C/C++ · 통신 버스 · 실물 디버깅**이 중심이고, 일본어(JLPT N2)와 영어를 둘 다 요구합니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, implement, and verify firmware and embedded software for humanoids, dual-arm robots, robotic hands, and teleoperation systems",
+      "short": "휴머노이드·양팔 로봇·로봇 손·원격조작 장치 안에서 도는 펌웨어를 만들고 검증하는 일.",
+      "why": "AIRoA 는 로봇 파운데이션 모델(여러 로봇·작업에 두루 쓰는 큰 AI 모델)을 만들려고 실제 로봇 데이터를 대규모로 모으는 일본 단체입니다.[5][15] 지금까지 토요타 HSR 56대로 8곳에서 8만 시간 넘게 모았고[8], 2026-11 공개한 모델 AIRoA-0 은 양팔 로봇 네 종류에서 돌렸습니다.[7] 공고는 남이 만든 로봇을 연구에 쓰면서 **휴머노이드·양팔 로봇·로봇 손·데이터 수집 장치를 직접 만들고 있다**고 적었습니다.[1] 직접 만드는 기계마다 그 안의 펌웨어(장치 안 칩에서 도는 프로그램)가 필요합니다.",
+      "actually": {
+        "intro": "AIRoA 가 공개한 장치들에서 펌웨어가 맡는 자리입니다.",
+        "items": [
+          "**리더 장치의 각도 읽기** — HSR 용 리더 장치 THSR 은 Dynamixel 서보로 사람 팔의 관절각을 재서 PC 로 보내고, PC 가 네트워크로 로봇에 넘깁니다.[9]",
+          "**그리퍼 센서 보드** — YUBI 그리퍼마다 AS5601 자기 엔코더(회전각 센서) 보드가 하나씩 있고, 턱 벌어진 각도를 USB 시리얼로 초당 약 200줄 보냅니다.[13]",
+          "**모터 쪽 통신** — OpenArm 은 팔마다 Damiao 모터 7개를 CAN-FD 버스 하나에 묶어 1kHz(1초에 1,000번)로 명령합니다.[12]",
+          "**리눅스 쪽** — CAN 어댑터·USB 장치를 리눅스 드라이버와 ROS 2 노드로 받는 부분.[12][20]",
+          "**검증** — 책상 위 시험대에서 먼저, 그다음 실제 로봇에서 {추론}."
+        ]
+      },
+      "how_far": "모터의 전류·토크 제어 루프(FOC, 벡터 제어) 설계는 같은 회사의 **저수준 제어 엔지니어** 공고가 따로 맡습니다.[2] 이 자리는 그보다 넓게 — 여러 장치를 잇고, 통신·기록·진단을 만들고, 고장을 잡는 쪽입니다 {추론}.",
+      "refs": [1, 2, 5, 7, 8, 9, 12, 13, 15, 20],
+      "study": ["making-embedded", "freertos-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Control devices such as motors, sensors, actuators, and communication modules",
+      "short": "모터·센서·구동기·통신 모듈에 명령을 보내고 값을 읽어 오는 코드를 짜는 일.",
+      "why": "AI 정책이 내는 것은 그리퍼의 목표 위치·자세이고, 그것을 실제 관절 움직임으로 바꾸는 것은 로봇마다의 제어 시스템입니다.[7] 그 맨 아래 층이 모터·센서를 직접 다루는 코드입니다.",
+      "actually": {
+        "items": [
+          "**MIT 모드 모터 명령** — OpenArm 은 목표 위치·속도·kp(위치 강성)·kd(감쇠)·앞먹임 토크를 한 번에 보내는 방식으로 Damiao 모터를 움직입니다.[12]",
+          "**서보 버스** — YUBI 손가락은 Dynamixel 모터 2개를 U2D2(USB↔서보 버스 어댑터) 하나에 달고 dynamixel_sdk 로 움직입니다.[12] 서보와 주고받는 패킷 형식은 제조사 프로토콜 문서에 있습니다.[30]",
+          "**센서 읽기** — HSR 손목의 6축 힘·토크 센서와 관절각은 100Hz, 카메라는 30Hz 로 들어옵니다.[9]",
+          "**영점** — MoMa 에서는 로봇마다 엔코더 영점(오프셋)이 달라 정책이 천천히 틀어졌고, 로봇별 보정으로 없앴습니다.[8]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "모터 명령 8바이트 묶기",
+          "body": "위치 16비트·속도·kp·kd·토크 각 12비트를 CAN 데이터 8바이트에 꽉 채우는 흔한 배치입니다. 범위(±12.5rad 등)는 예시값이고, 실제 범위와 배치는 모터 설명서·설정을 따릅니다 {추론}. 출력: `85 1e 7f f0 f5 33 37 ff` / 위치 한 칸 = 0.000381 rad, 토크 한 칸 = 0.0049 Nm / 범위 밖 20rad 요청 → `ff ff …`(12.5 로 잘림).",
+          "lang": "python",
+          "code": "def f2u(x, lo, hi, bits):\n    x = min(max(x, lo), hi)\n    return int((x - lo) * ((1 << bits) - 1) / (hi - lo))\n\ndef pack(p, v, kp, kd, t, P=12.5, V=30.0, T=10.0):\n    pi, vi = f2u(p, -P, P, 16), f2u(v, -V, V, 12)\n    kpi, kdi, ti = f2u(kp, 0, 500, 12), f2u(kd, 0, 5, 12), f2u(t, -T, T, 12)\n    b = [pi >> 8, pi & 0xFF, vi >> 4, ((vi & 0xF) << 4) | (kpi >> 8), kpi & 0xFF,\n         kdi >> 4, ((kdi & 0xF) << 4) | (ti >> 8), ti & 0xFF]\n    return bytes(b)\n\nprint(pack(0.5, 0.0, 30.0, 1.0, 0.0).hex(\" \"))   # 85 1e 7f f0 f5 33 37 ff"
+        }
+      ],
+      "how_far": "장치 설명서의 레지스터 표·패킷 표를 읽고, 보내는 바이트와 돌아오는 바이트를 맞출 수 있으면 됩니다 {추론}.",
+      "refs": [7, 8, 9, 12, 30],
+      "study": ["dxl-protocol2", "socketcan-doc"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop robotics control platforms using MCUs, SoCs, Linux-based embedded systems, RTOS, and related technologies",
+      "short": "작은 칩(MCU)·리눅스 보드(SoC)·실시간 OS 중 맞는 것을 골라 로봇 제어 바탕을 짜는 일.",
+      "why": "1kHz 처럼 주기가 빡빡한 일은 MCU 와 RTOS(실시간 운영체제)가, 카메라·ROS 2·네트워크·저장은 리눅스가 잘합니다 {추론}. AIRoA 의 OpenArm 파이프라인은 리눅스 PC 의 ROS 2 Humble·ros2_control 위에서 제어 루프를 1kHz 로 돌립니다.[12]",
+      "actually": {
+        "items": [
+          "**MCU + RTOS** — 작업(task)·큐·우선순위로 '1ms 마다 반드시' 도는 일을 나눕니다(FreeRTOS 가 대표).[25]",
+          "**리눅스 SoC** — 카메라·USB·네트워크·기록을 맡는 보드 {추론}.",
+          "**실시간 리눅스** — 일반 커널에 PREEMPT_RT 를 써서 지연을 줄이고, cyclictest 로 최악 지연을 잽니다.[26]",
+          "**나누기** — 빠른 루프는 MCU, 느린 계획·기록은 리눅스에 두는 구성이 흔합니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "일반 OS 에서 1ms 루프의 흔들림",
+          "body": "이 글을 쓴 윈도우 PC 에서 파이썬 sleep 으로 1ms 주기를 2,000번 잰 실제 출력입니다: `평균 1.000ms 표준편차 0.093ms 최소 0.469 최대 1.503` / `1.5ms 넘은 주기: 1 / 1999`. 평균은 맞아도 한 주기가 절반이 되기도, 1.5배가 되기도 합니다. 이 흔들림(지터)을 줄이려고 RTOS·실시간 커널을 씁니다.",
+          "lang": "python",
+          "code": "import time, statistics\nts, nxt = [], time.perf_counter()\nfor _ in range(2000):\n    nxt += 0.001\n    d = nxt - time.perf_counter()\n    if d > 0:\n        time.sleep(d)\n    ts.append(time.perf_counter())\nper = [(b - a) * 1000 for a, b in zip(ts, ts[1:])]\nprint(f\"평균 {statistics.mean(per):.3f}ms  최대 {max(per):.3f}\")"
+        }
+      ],
+      "how_far": "공고 문장이 '또는'으로 나열합니다 — 넷 중 하나에서 실무 경험이 있으면 됩니다.[1]",
+      "refs": [1, 12, 25, 26],
+      "study": ["freertos-book", "rt-wiki", "making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Design and implement inter-device communication using CAN, UART, SPI, I2C, USB, Ethernet, and other protocols",
+      "short": "보드끼리, 보드와 PC 사이의 통신선(CAN·UART·SPI·I2C·USB·이더넷)을 설계하고 구현하는 일.",
+      "why": "AIRoA 장치에 실제로 쓰인 선만 해도 여럿입니다 — 모터는 CAN-FD[12], 엔코더 보드와 서보 어댑터는 USB 시리얼[13][12], 카메라는 USB[13], 리더 장치에서 로봇까지는 네트워크[9].",
+      "actually": {
+        "items": [
+          "**CAN** — 장치 여러 개가 두 가닥 선을 나눠 쓰고, ID 가 작은 프레임이 먼저 나갑니다. 리눅스에서는 SocketCAN 으로 can0 같은 네트워크 장치처럼 다룹니다.[20]",
+          "**CAN-FD** — 데이터 구간만 더 빠르게 보냅니다. OpenArm 은 중재 1Mbit/s·데이터 5Mbit/s 로 씁니다.[12]",
+          "**UART** — 보레이트(초당 비트), 줄 끝·체크섬으로 프레임 경계를 정합니다 {추론}.",
+          "**SPI·I2C** — 보드 안에서 엔코더·IMU·ADC 같은 칩을 읽는 짧은 선 {추론}.",
+          "**대역폭 계산** — 모터 수 × 주기 × 프레임 길이가 버스 용량을 넘지 않는지 미리 셉니다(아래 예시)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "1kHz 로 모터를 몇 개까지 한 버스에 달 수 있나",
+          "body": "모터마다 명령 1프레임 + 응답 1프레임(데이터 8바이트)을 1kHz 로 주고받을 때의 버스 점유율입니다(비트 채우기를 뺀 어림값 {추론}). 출력: `CAN 2.0 1Mbit 모터 7개: 155.4%` · `CAN-FD 1M/5M 모터 7개: 68.3%` · `CAN-FD 모터 14개: 136.6%`. 보통 CAN 으로는 팔 하나도 안 되고, CAN-FD 로도 두 팔을 한 버스에 못 싣습니다 — OpenArm 이 **팔마다 CAN-FD 버스를 따로** 두는 이유가 숫자로 보입니다.[12]",
+          "lang": "python",
+          "code": "CLASSIC_BITS = 111\ndef classic_us(bitrate=1_000_000): return CLASSIC_BITS / bitrate * 1e6\ndef fd_us(nominal=1_000_000, data=5_000_000):\n    slow, fast = 30, 4 + 4 + 64 + 4 + 17 + 1\n    return slow / nominal * 1e6 + fast / data * 1e6\nfor name, us in [(\"CAN 2.0 1Mbit\", classic_us()), (\"CAN-FD 1M/5M\", fd_us())]:\n    for motors in (7, 14):\n        load = motors * 2 * 1000 * us / 1e6\n        print(f\"{name} 모터 {motors}개: {load*100:.1f}%\")"
+        }
+      ],
+      "level": {
+        "basic": "UART·I2C 로 센서 하나를 읽고 값을 PC 로 보낸다.",
+        "work": "CAN 버스 점유율·ID 우선순위를 설계하고, 끊겼을 때 다시 붙는 처리를 넣는다.",
+        "team": "모터 14개 이상을 1kHz 로 돌리도록 버스를 나누고, 리더–팔로워·데이터 기록까지 시각을 맞춘다 {추론}."
+      },
+      "how_far": "프로토콜마다 프레임 모양을 손으로 그릴 수 있고, 로직 분석기로 찍은 파형을 읽어 '어느 바이트가 틀렸나'를 말할 수 있으면 실무선입니다 {추론}.",
+      "refs": [9, 12, 13, 20],
+      "study": ["socketcan-doc", "making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop logging and diagnostic functions for sensor values, joint angles, torque, current, temperature, error states, and other system data",
+      "short": "센서값·관절각·토크·전류·온도·오류 상태를 빠짐없이 기록하고, 고장을 알아채는 기능을 만드는 일.",
+      "why": "AIRoA 가 내놓는 것은 데이터입니다. 공고는 로봇이 안정적으로 돌지 않으면 좋은 데이터를 못 모으고, 센서·구동기가 불안정하면 모델을 제대로 평가·훈련할 수 없다고 직접 적었습니다.[1] MoMa 플랫폼은 신호 끊김·프레임 손실·멈칫거림·미세 떨림을 감시해 결함 네 가지를 원천에서 없앴습니다.[8]",
+      "actually": {
+        "items": [
+          "**기록 형식** — HSR 데이터는 ROS bag 으로 남겼고[9], YUBI 앱은 회차마다 MCAP(ROS 2 메시지를 담는 기록 파일)과 메타 파일을 남깁니다.[13]",
+          "**어디에 쓰나** — 무선으로 흘려 보내면 네트워크 흔들림에 프레임이 빠져서, 로봇 안 저장장치에 쓰도록 바꿨습니다.[8]",
+          "**보호 진단** — 과전류·과온·워치독(멈춤 감시)·저전압 보호는 저수준 제어 공고에도 같이 나옵니다.[2]",
+          "**오류 기록** — 오류 코드와 함께 직전 몇 초의 값을 고리 버퍼(가장 오래된 것부터 덮어쓰는 버퍼)에서 꺼내 남기는 방식이 흔합니다 {추론}."
+        ]
+      },
+      "how_far": "무엇을 기록할지는 연구·데이터 팀과 정하고, 이 자리는 그 값이 **시각과 함께, 빠짐없이** 남게 만드는 쪽입니다 {추론}.",
+      "refs": [1, 2, 8, 9, 13],
+      "study": ["rebake", "making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Design interfaces between low-level control layers and higher-level robotics software platforms such as ROS / ROS 2",
+      "short": "펌웨어와 ROS 2(로봇 소프트웨어 틀) 사이의 연결 — 토픽·메시지·하드웨어 인터페이스 — 을 설계하는 일.",
+      "why": "OpenArm 파이프라인은 관절 14개 상태(/joint_states)·팔별 자세 궤적 명령·그리퍼 상태를 ROS 2 토픽으로 주고받고, 모터와의 연결은 ros2_control 하드웨어 드라이버가 맡습니다.[12] 같은 회사의 시스템 통합 엔지니어 공고는 ROS 2 모듈 통합·상태 관리를 따로 맡습니다.[3]",
+      "actually": {
+        "items": [
+          "**ros2_control 하드웨어 인터페이스** — 제어 주기마다 read()(장치에서 읽기)·write()(장치로 쓰기)를 부르는 클래스를 짭니다.[23]",
+          "**micro-ROS** — MCU 위에서 ROS 2 노드를 돌려 토픽을 바로 내보내는 방법.[24]",
+          "**시각 약속** — 궤적 점은 메시지 시각 + 시작부터 걸린 시간에 도착해야 합니다.[12]",
+          "**단위·좌표계·관절 순서** — 펌웨어와 상위가 같은 뜻으로 읽도록 문서로 고정 {추론}."
+        ]
+      },
+      "how_far": "ros2_control 하드웨어 인터페이스를 하나 직접 써 보고, 토픽 주기·지연을 재 본 수준이면 됩니다 {추론}.",
+      "refs": [3, 12, 23, 24],
+      "study": ["ros2-control-docs", "ros2-book-ko", "micro-ros-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Ensure the stability and reproducibility required for teleoperation, leader–follower systems, and data collection pipelines",
+      "short": "사람이 리더 장치로 로봇을 움직이는 원격조작이 매번 같은 결과로 안정적으로 돌게 하는 일.",
+      "why": "HSR 데이터는 THSR 이라는 리더–팔로워 장치로 모았습니다 — 사람이 잡은 리더 팔의 관절을 로봇 관절에 1:1 로 옮깁니다.[9][8] 공고는 실제 로봇의 신뢰성·재현성(같은 조건이면 같은 결과)이 AI 플랫폼의 가치와 바로 이어진다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**관절 1:1 옮기기** — 리더 관절각을 그대로 로봇 관절 위치 명령으로 보냅니다. 역기구학(손 위치 → 관절각 계산)이 필요 없습니다.[8][9]",
+          "**리더 무게 덜기** — 리더 팔에 정하중 스프링과 소프트웨어 중력 보상을 넣어 사람이 덜 힘들게 했습니다.[9]",
+          "**영점·한계·속도 제한** — 리더와 로봇의 영점 차이를 빼고, 관절 한계로 자르고, 한 주기 이동량을 묶습니다(아래 예시).",
+          "**값싼 리더–팔로워** — ALOHA 처럼 값싼 장치로 정밀한 양팔 시연을 모으는 방식이 연구에서 널리 쓰입니다.[28]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "리더 각도 → 로봇 명령",
+          "body": "영점 보정 → 관절 한계 → 한 주기(10ms) 최대 0.02rad. 출력: `리더 [0.031, 0.5, 0.2] → 명령 [0.0, 0.02, 0.02]` · 다음 주기 `[0.0, 0.04, 0.04]` · `[0.0, 0.06, 0.06]`. 리더가 갑자기 크게 움직여도 로봇은 한 주기 0.02rad 씩만 따라가고, 첫 관절은 한계(0.0)에서 멈춥니다. 숫자는 예시값입니다 {추론}.",
+          "lang": "python",
+          "code": "offset = [0.031, -0.012, 0.0]\nlo, hi = [-2.6, -1.9, -1.9], [0.0, 3.6, 1.2]\nMAX_STEP, prev = 0.02, [0.0, 0.0, 0.0]\nfor leader in ([0.031, 0.5, 0.2], [0.5, 1.2, 2.0], [0.5, 1.2, 2.0]):\n    cmd = []\n    for i, raw in enumerate(leader):\n        q = min(max(raw - offset[i], lo[i]), hi[i])\n        q = prev[i] + max(-MAX_STEP, min(MAX_STEP, q - prev[i]))\n        cmd.append(round(q, 3))\n    prev = cmd\n    print(\"리더\", leader, \"→ 명령\", cmd)"
+        }
+      ],
+      "how_far": "제어 이득·속도 한계 값은 제어·로보틱스 쪽과 같이 정하고, 이 자리는 그 값이 장치마다 똑같이 적용되고 기록되게 합니다 {추론}.",
+      "refs": [1, 8, 9, 28],
+      "study": ["aloha-paper", "airoa-moma"]
+    },
+    {
+      "section": "task",
+      "quote": "Conduct real-robot testing, failure analysis, root-cause investigation, and design improvements to prevent recurrence",
+      "short": "실제 로봇으로 시험하고, 고장 원인을 끝까지 찾아 다시 안 나게 설계를 고치는 일.",
+      "why": "같은 공고의 과제 목록에도 '실제 하드웨어에서 생긴 문제의 분석·재현·수정·항구 대책'이 한 번 더 나옵니다.[1] MoMa 에서 정책이 서서히 틀어진 원인은 로봇별 엔코더 영점 차이였습니다[8] — AI 쪽 증상의 원인이 하드웨어 층에 있던 예입니다.",
+      "actually": {
+        "items": [
+          "**재현 조건 찾기** — 몇 시간 돌린 뒤·특정 자세·온도가 오를 때처럼 '언제 나나'부터 {추론}.",
+          "**로그와 파형 같이 보기** — 기록된 값과 오실로스코프·로직 분석기 파형을 시각으로 맞춰 봅니다 {추론}.",
+          "**층 나누기** — 전기(전원 꺼짐·잡음)인지, 기계(유격·케이블)인지, 소프트웨어(타이밍·버퍼)인지 {추론}.",
+          "**고친 뒤 같은 시험 다시** — 그리고 무엇이·왜·어떻게 막았는지 기록 {추론}."
+        ]
+      },
+      "how_far": "'고쳤다'가 아니라 '원인이 이것이고, 이 시험으로 다시 안 나는 것을 확인했다'까지 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 8],
+      "study": ["tdd-embedded-c", "making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Integrate systems in collaboration with Mechanical, Electrical, AI, ・・・Robotics, and Cloud teams",
+      "short": "기계·전기·AI·로보틱스·클라우드 팀과 맞물려 장치들을 한 대의 로봇으로 합치는 일.",
+      "why": "역할 소개가 연구·로보틱스·기계·전기 팀과 가까이 일한다고 적었습니다.[1] YUBI 는 하드웨어 설계를 토요타 프런티어연구센터가, 수집 소프트웨어를 AIRoA 가 맡았습니다.[7] 정회원만 토요타·히타치·덴소·파나소닉 등 30곳입니다.[17]",
+      "actually": {
+        "items": [
+          "**전기 팀과** — 커넥터·핀 배치·전원 켜는 순서·접지 {추론}.",
+          "**기계 팀과** — 엔코더 붙이는 자리, 케이블 지나가는 길, 유격 {추론}.",
+          "**AI·데이터 팀과** — 기록 주기와 형식. 데이터는 결국 30Hz 로 맞춰 학습에 씁니다.[10]",
+          "**클라우드 팀과** — 로봇에서 모은 기록을 올리고 변환하는 흐름.[8]"
+        ]
+      },
+      "how_far": "남의 영역을 다 알 필요는 없고, 회로도·기구 도면을 읽고 '내 코드가 기대는 가정'을 문서로 맞추면 됩니다 {추론}.",
+      "refs": [1, 7, 8, 10, 17],
+      "study": ["making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Improve the reliability, operability, and scalability of robotic systems used in research projects",
+      "short": "연구용 로봇이 덜 고장 나고, 다루기 쉽고, 여러 대로 늘려도 돌게 만드는 일.",
+      "why": "HSR 은 56대가 8곳에서 돌았고[8], YUBI 데이터는 책상 44곳에서 363명이 6개월 동안 모았습니다.[10] 2026-09 부터는 가정 35곳에 로봇을 두고 약 7,000시간을 모으는 계획이 있습니다.[16][6] 대수가 늘면 한 대씩 손보는 방식으로는 못 따라갑니다 {추론}.",
+      "actually": {
+        "items": [
+          "**버전 기록** — 데이터에 로봇 ID·조작자·소프트웨어 버전을 같이 남깁니다.[9]",
+          "**끊기지 않게** — 저장장치가 차면 바꿔 끼우며 세션을 이어 갑니다.[8]",
+          "**원격 업데이트·자가 진단** — 수십 대의 펌웨어를 한 번에 올리고, 켤 때 스스로 점검 {추론}.",
+          "**설정은 파일로** — 장치마다 다른 영점·포트 이름을 코드가 아니라 설정 파일에 둡니다(OpenArm 은 서보 포트를 설정 파일에 둔다).[12]"
+        ]
+      },
+      "refs": [6, 8, 9, 10, 12, 16],
+      "study": ["airoa-moma"]
+    },
+    {
+      "section": "task",
+      "quote": "#What You Will Work On",
+      "short": "아래 8줄은 위 업무를 '실제로 맡을 과제' 단위로 다시 적은 목록이다.",
+      "why": "공고가 업무(무엇을 하나) 다음에 과제(무엇을 만드나)를 따로 붙였습니다.[1] 줄마다 위 업무 줄과 짝지어 읽으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Development of low-level control platforms for humanoids and dual-arm robots",
+      "short": "휴머노이드·양팔 로봇의 저수준 제어 바탕(모터 통신·제어 주기·안전 정지)을 만드는 과제.",
+      "why": "AIRoA-0 은 같은 가중치로 Franka·TX-G2(휴머노이드)·OpenArm·UR 양팔 로봇에서 돌았습니다.[11] 모델은 그리퍼 자세를 20Hz 간격으로 내고[11], 관절 움직임으로 바꾸는 것은 각 로봇의 제어 시스템입니다.[7]",
+      "actually": {
+        "items": [
+          "OpenArm 은 팔마다 7자유도, Damiao 모터, 1kHz 제어 루프입니다.[12]",
+          "모델 명령(20Hz) 과 모터 루프(1kHz) 사이를 잇는 보간·궤적 처리 {추론}.",
+          "모터가 응답을 멈추면 팔 힘을 빼는 처리.[12]"
+        ]
+      },
+      "refs": [7, 11, 12],
+      "study": ["ros2-control-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Firmware development to integrate robotic hands, arms, and sensor systems",
+      "short": "로봇 손·팔·센서를 한 시스템으로 묶는 펌웨어를 만드는 과제.",
+      "why": "AIRoA 가 쓰는 손은 YUBI 손가락처럼 서보로 움직이고[12], 손목에는 카메라와 힘·토크 센서가 붙습니다.[9]",
+      "actually": {
+        "items": [
+          "손가락 서보 2개를 같은 버스에 ID 로 나눠 달기.[12]",
+          "손목 카메라·힘 센서·관절값을 같은 시계로 찍기.[10]",
+          "손·팔이 다른 회사 제품이면 서로 다른 프로토콜을 한 인터페이스로 감싸기 {추론}."
+        ]
+      },
+      "refs": [9, 10, 12],
+      "study": ["dxl-protocol2"]
+    },
+    {
+      "section": "task",
+      "quote": "Development of communication and control interfaces required for teleoperation and leader–follower systems",
+      "short": "원격조작·리더–팔로워 장치가 로봇에 명령을 보내는 통신과 제어 연결을 만드는 과제.",
+      "why": "THSR 은 리더 서보값과 조이스틱 입력을 PC 에서 처리해 네트워크로 HSR 에 보냅니다.[9] 공고 업무 7번 줄과 같은 일입니다.[1]",
+      "actually": {
+        "items": [
+          "팔 관절은 리더 각도를 그대로, 이동 바퀴는 조이스틱 속도로 — 입력마다 다른 방식.[9]",
+          "바닥 위치는 주행 기록(오도메트리)이 부정확해 절대값 대신 변화량으로만 남겼습니다.[9]",
+          "통신이 끊기거나 늦으면 로봇이 마지막 명령을 계속 따르지 않게 막기 {추론}."
+        ]
+      },
+      "refs": [1, 9],
+      "study": ["aloha-paper"]
+    },
+    {
+      "section": "task",
+      "quote": "Development of logging, diagnostic, and synchronization functions to collect high-quality real-world data from research robots",
+      "short": "카메라·관절·힘 센서 값을 같은 시각 기준으로 맞춰 기록하는 기능을 만드는 과제.",
+      "why": "센서마다 속도가 다릅니다 — HSR 은 카메라 30Hz, 관절·힘 100Hz 이고 이를 30Hz 로 맞춰 묶었습니다.[9] YUBI 는 각 값을 **나온 자리에서, 같은 시계로** 시각을 찍습니다.[10]",
+      "actually": {
+        "items": [
+          "빠진 값은 숨기지 않고 '묵은 값'으로 표시합니다.[9]",
+          "AIRoA 의 변환 도구 rebake 는 직전 값 유지·가장 가까운 값 방식으로 맞추고 줄마다 '새 값인가' 표시를 붙입니다.[14]",
+          "시계 맞추기 — 카메라 시각을 QR 코드 영상으로 맞추는 식의 보정 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "100Hz 관절값을 30Hz 카메라에 맞추기",
+          "body": "0.20~0.30초 사이 관절 스트림이 끊긴 상황. 출력 중 일부: `cam 0.200s 관절 19 새 값` · `cam 0.233s 관절 19 묵은 값 ← 끊김` · `cam 0.267s 관절 19 묵은 값 ← 끊김` · `cam 0.300s 관절 30 새 값`. 직전 값을 그대로 쓰면 숫자는 채워지지만, '묵은 값' 표시가 없으면 학습 쪽은 로봇이 멈췄다고 오해합니다 {추론}.",
+          "lang": "python",
+          "code": "joint = [(round(i * 0.01, 2), i) for i in range(50) if not (20 <= i < 30)]\ncam = [round(k / 30, 3) for k in range(15)]\nj = 0\nfor t in cam:\n    while j + 1 < len(joint) and joint[j + 1][0] <= t:\n        j += 1\n    jt, v = joint[j]\n    fresh = (t - jt) <= 0.02\n    print(f\"cam {t:.3f}s 관절 {v:2d}\", \"새 값\" if fresh else \"묵은 값 ← 끊김\")"
+        }
+      ],
+      "refs": [9, 10, 14],
+      "study": ["rebake", "airoa-moma"]
+    },
+    {
+      "section": "task",
+      "quote": "Evaluation, integration, and customization of third-party robot hardware",
+      "short": "남이 만든 로봇(HSR·Franka·UR·OpenArm 등)을 평가하고, 붙이고, 필요하면 고쳐 쓰는 과제.",
+      "why": "AIRoA 는 토요타 HSR 로 데이터를 모았고[8], AIRoA-0 은 Franka·TX-G2·OpenArm·UR 에서 돌렸습니다.[11] OpenArm 파이프라인은 공개 하드웨어 드라이버를 가져와 자체 수정분을 덧대어 씁니다.[12]",
+      "actually": {
+        "items": [
+          "제조사 드라이버·SDK 를 받아 실제 주기·지연을 재 보기 {추론}.",
+          "드라이버에 수정분(패치)을 따로 두어 원본이 바뀌어도 다시 적용하기.[12]",
+          "공개 하드웨어(OpenArm 2.0 은 CAN-FD 1M/5M·1kHz 를 권장)를 문서대로 설정하기.[31]"
+        ]
+      },
+      "refs": [8, 11, 12, 31],
+      "study": ["openarm-readme"]
+    },
+    {
+      "section": "task",
+      "quote": "Design of embedded architectures for the development of AIRoA’s proprietary robotic systems",
+      "short": "AIRoA 가 직접 만드는 로봇의 보드·칩·통신 구성을 처음부터 설계하는 과제.",
+      "why": "공고는 휴머노이드·양팔 로봇·로봇 손·데이터 수집 장치를 직접 만들고 있다고 했고[1], 목표는 수백 대의 로봇에서 휴머노이드 조작 데이터 100만 시간을 모으는 것이라고 밝혔습니다.[5]",
+      "actually": {
+        "items": [
+          "어떤 일을 MCU 에, 어떤 일을 리눅스에 둘지 나누기 {추론}.",
+          "버스를 몇 개로 나눌지 — 위 대역폭 계산처럼 숫자로.[12]",
+          "수백 대로 늘었을 때의 업데이트·진단·부품 수급까지 처음부터 생각하기 {추론}."
+        ]
+      },
+      "refs": [1, 5, 12],
+      "study": ["making-embedded"]
+    },
+    {
+      "section": "task",
+      "quote": "Analysis, reproduction, correction, and permanent countermeasures for issues that occur on real hardware",
+      "short": "실물에서 난 문제를 분석하고, 다시 일으켜 보고, 고치고, 재발을 막는 과제.",
+      "why": "업무 8번 줄(실물 시험·원인 분석·재발 방지)과 같은 일입니다.[1] MoMa 는 타임스탬프 지연·관절 급변·길이 이상·영상 손상을 걸러 내는 단계를 따로 두었습니다.[8]",
+      "actually": {
+        "items": [
+          "데이터 쪽에서 먼저 보이는 이상(시각 지연·관절 급변)을 하드웨어 원인으로 거슬러 올라가기.[8]",
+          "재현 시험을 자동으로 돌릴 수 있게 만들어 두기 {추론}."
+        ]
+      },
+      "refs": [1, 8],
+      "study": ["tdd-embedded-c"]
+    },
+    {
+      "section": "task",
+      "quote": "Preparation of implementation and verification environments to ensure research outcomes can be reproduced on real-world robots",
+      "short": "연구 결과가 실제 로봇에서도 똑같이 나오도록 구현·검증 환경을 갖추는 과제.",
+      "why": "OpenArm 파이프라인은 ROS 2 Humble 을 Docker(같은 환경을 상자에 담아 어디서나 똑같이 띄우는 도구)로 묶어 배포합니다.[12]",
+      "actually": {
+        "items": [
+          "실제 로봇에 올리기 전 책상 위 시험대(모터 1~2개 + 보드)로 먼저 확인 {추론}.",
+          "펌웨어·드라이버·설정의 버전을 한 묶음으로 고정 {추론}.",
+          "안전 장치를 먼저 — 모터 전원이 들어와 있을 때는 비상 정지 버튼에 손을 둡니다.[12]"
+        ]
+      },
+      "refs": [12],
+      "study": ["openarm-readme"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Practical experience in embedded software or firmware development using C / C++",
+      "short": "C 나 C++ 로 임베디드·펌웨어를 실무에서 짜 본 경험.",
+      "why": "MCU 펌웨어는 대부분 C, 리눅스 쪽 드라이버·ROS 2 노드는 C/C++ 입니다 {추론}. OpenArm 파이프라인도 그리퍼 제어 노드를 C++ 로 썼습니다.[12]",
+      "level": {
+        "basic": "포인터·비트 연산·구조체로 레지스터와 패킷을 다룬다.",
+        "work": "인터럽트·DMA·버퍼에서 생기는 경쟁 상태를 피하고, 메모리를 동적으로 잡지 않는 코드를 쓴다.",
+        "team": "C++ 로 ros2_control 하드웨어 인터페이스를 쓰고, 1kHz 루프 안에서 멈추지 않게 짠다 {추론}."
+      },
+      "how_far": "'실무 경험'이라 학교 과제만으로는 약합니다. 직접 만든 보드·장치 코드가 있으면 그걸 보여 줍니다 {추론}.",
+      "refs": [12],
+      "study": ["making-embedded", "tdd-embedded-c"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Development experience using MCUs, SoCs, Linux-based embedded systems, or RTOS",
+      "short": "MCU·SoC·임베디드 리눅스·RTOS 중 하나 이상에서 개발해 본 경험.",
+      "why": "업무 3번 줄과 같은 기술 목록입니다.[1] '또는'이라 하나면 됩니다.",
+      "how_far": "예: STM32·ESP32 같은 MCU 에 FreeRTOS 작업 몇 개를 나눠 돌려 봤거나[25], 리눅스 보드에서 장치 드라이버·데몬을 올려 봤으면 됩니다 {추론}.",
+      "refs": [1, 25],
+      "study": ["freertos-book", "ldd3"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience developing software that controls real hardware such as sensors, actuators, and motors",
+      "short": "센서·구동기·모터 같은 실물을 움직이는 소프트웨어를 만들어 본 경험.",
+      "why": "시뮬레이션과 달리 실물은 잡음·지연·영점 차이가 있습니다. MoMa 의 엔코더 영점 문제처럼[8] 실물에서만 보이는 문제를 다뤄 본 사람을 찾습니다 {추론}.",
+      "how_far": "모터 하나를 위치·속도 명령으로 움직이고, 엔코더 값을 읽어 기록해 본 수준이 최소선입니다 {추론}.",
+      "refs": [8],
+      "study": ["dxl-protocol2"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with implementation or real-hardware debugging using communication interfaces",
+      "short": "통신 인터페이스를 직접 구현했거나, 실물에서 통신 문제를 디버깅해 본 경험.",
+      "why": "업무 4번 줄의 CAN·UART·SPI·I2C·USB·이더넷 그대로입니다.[1] 리눅스에서는 candump 같은 도구로 CAN 프레임을 그대로 볼 수 있습니다.[20]",
+      "how_far": "'프레임이 안 온다'를 배선·종단 저항·보레이트·ID 충돌·소프트웨어 버퍼 중 어디인지 좁혀 본 이야기가 있으면 됩니다 {추론}.",
+      "refs": [1, 20],
+      "study": ["socketcan-doc"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience debugging real hardware using oscilloscopes, logic analyzers, debuggers, and similar tools",
+      "short": "오실로스코프·로직 분석기·디버거로 실물을 디버깅해 본 경험.",
+      "why": "로그에 안 남는 문제(전압이 순간 떨어짐, 신호 모서리가 뭉개짐, 타이밍 어긋남)는 계측기로만 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**오실로스코프** — 전압이 시간에 따라 어떻게 바뀌나(전원 꺼짐·잡음) {추론}.",
+          "**로직 분석기** — 디지털 선 여러 개를 동시에 찍고 UART·SPI·I2C·CAN 을 글자로 풀어 줍니다 {추론}.",
+          "**디버거(JTAG·SWD)** — 칩을 멈추고 레지스터·메모리를 봅니다 {추론}."
+        ]
+      },
+      "refs": [],
+      "study": ["making-embedded"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience analyzing and improving issues in systems involving electrical, mechanical, and software components",
+      "short": "전기·기계·소프트웨어가 얽힌 시스템의 문제를 분석해 고쳐 본 경험.",
+      "why": "업무 8·9번 줄의 근거입니다 — 원인이 한 층에만 있지 않습니다.[1] 데이터에서 보인 문제(정책이 서서히 틀어짐)의 원인이 엔코더 영점이었던 MoMa 의 예가 그렇습니다.[8]",
+      "how_far": "면접에서 '증상 → 의심한 층 → 확인 방법 → 진짜 원인 → 재발 방지'를 한 사례로 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 8],
+      "study": ["making-embedded"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Business-level Japanese proficiency (equivalent to JLPT N2 or above)",
+      "short": "업무에 쓸 일본어 — 일본어능력시험 N2 이상 수준.",
+      "why": "N2 는 일상 장면의 일본어에 더해 더 넓은 장면의 일본어를 어느 정도 이해하는 수준입니다.[19] 그런데 원티드 공고 머리말은 **영어 전용 포지션**이라 모든 업무를 영어로 하고 영문 이력서만 받는다고 적었습니다.[1] 두 문장이 엇갈립니다.",
+      "how_far": "면접·처우 단계에서 실제 업무 언어를 묻는 것이 안전합니다. 일본 회원사·협력사(토요타 등)와의 일, 생활에는 일본어가 쓰입니다 {추론}.",
+      "refs": [1, 19],
+      "study": ["jlpt"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Business Level Japanese",
+      "short": "위 줄(JLPT N2 이상)을 다시 적은 것 — 일본어로 업무 대화가 되는 수준.",
+      "why": "같은 요건이 자격요건 끝에 한 번 더 적혀 있습니다.[1]",
+      "refs": [1],
+      "study": ["jlpt"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Business Level English",
+      "short": "영어로 업무 — 서류는 전부 영어, 업무도 영어로 진행.",
+      "why": "공고는 모든 서류를 영어로 내라고 했고, 국문·일문 이력서만 내면 서류에서 떨어진다고 적었습니다.[1] AIRoA 의 논문·코드 설명도 영어입니다.[8][12]",
+      "refs": [1, 8, 12]
+    },
+    {
+      "section": "qualification",
+      "quote": "Relocation to Japan required",
+      "short": "일본(도쿄 오타구)으로 이주해야 한다 — 원격 근무 자리가 아니다.",
+      "why": "근무지는 도쿄 오타구 헤이와지마의 도쿄유통센터 A동입니다.[1][5] 실물 로봇을 만지는 자리라 현장 근무가 기본입니다 {추론}.",
+      "how_far": "공고에 이주 비용·비자 지원 문구는 없습니다.[1] 통근수당은 월 5만 엔까지입니다.[1]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing hardware products with moving mechanisms, such as robots, factory automation equipment, mobility products, home appliances, medical devices, industrial equipment, drones, and precision devices",
+      "short": "로봇이 아니어도 '움직이는 기계' 제품(공장 자동화·가전·의료기기·드론 등)을 만들어 본 경험.",
+      "why": "움직이는 기계에는 모터 제어·안전 정지·마모·진동 같은 공통 문제가 있습니다 {추론}. 로봇 경력만 찾지 않고 넓게 연 것이라, 가전·드론 펌웨어 경력도 쓸 수 있다는 뜻입니다 {추론}.",
+      "refs": []
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with brushless DC motors, servo motors, stepper motors, and actuator control",
+      "short": "BLDC·서보·스테핑 모터와 구동기를 제어해 본 경험.",
+      "why": "AIRoA 장비에는 Damiao BLDC 관절 모터(OpenArm)와 Dynamixel 서보(리더 장치·손가락)가 함께 쓰입니다.[12][9] BLDC 의 FOC 전류 제어 자체는 저수준 제어 공고가 맡습니다.[2]",
+      "actually": {
+        "items": [
+          "**BLDC** — 브러시 없는 모터. 전류 벡터를 돌려 토크를 냅니다(FOC).[2]",
+          "**서보** — 모터·감속기·엔코더·제어기가 한 덩어리. 버스로 목표 위치만 보냅니다.[30]",
+          "**스테핑** — 펄스 한 번에 정해진 각도만큼. 엔코더 없이도 위치를 알지만 부하가 크면 걸음을 놓칩니다 {추론}."
+        ]
+      },
+      "refs": [2, 9, 12, 30],
+      "study": ["dxl-protocol2"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing robotic arms, robotic hands, humanoids, dual-arm robots, or mobile robots",
+      "short": "로봇 팔·손·휴머노이드·양팔·이동 로봇 중 하나라도 개발해 본 경험.",
+      "why": "AIRoA 장비 그대로입니다 — HSR 은 이동 로봇 위의 팔[9], TX-G2 는 휴머노이드, Franka·OpenArm·UR 은 양팔입니다.[11]",
+      "refs": [9, 11]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing robotic systems using ROS / ROS 2, micro-ROS, DDS, and related technologies",
+      "short": "ROS·ROS 2·micro-ROS·DDS 로 로봇 시스템을 만들어 본 경험.",
+      "why": "AIRoA 의 기록·제어가 ROS 2 위에 있습니다 — YUBI 는 모든 값을 ROS 2 그래프의 토픽으로 두고 rosbag2 로 남기며[10], OpenArm 은 ROS 2 Humble·ros2_control 입니다.[12]",
+      "actually": {
+        "items": [
+          "**DDS** — ROS 2 아래에서 메시지를 실어 나르는 통신 층. 신뢰성·보관 개수 같은 QoS(전달 품질) 설정이 여기서 나옵니다.[32]",
+          "**micro-ROS** — MCU 를 ROS 2 그래프에 바로 붙입니다.[24]"
+        ]
+      },
+      "refs": [10, 12, 24, 32],
+      "study": ["ros2-book-ko", "micro-ros-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with motion control using EtherCAT, CANopen, CiA 402, and related protocols",
+      "short": "EtherCAT·CANopen·CiA 402 같은 산업용 모션 제어 프로토콜을 써 본 경험.",
+      "why": "같은 회사 저수준 제어 공고도 CAN(FD)·EtherCAT 구현을 요구합니다.[2] 산업용 서보 드라이브 대부분이 이 규격을 씁니다 {추론}.",
+      "actually": {
+        "items": [
+          "**CiA 402** — 서보 드라이브·인버터·스테핑 제어기의 공통 규격. 제어어·상태어로 '켜기 → 운전 → 고장' 상태를 오가고, 위치·속도·토크 모드를 고릅니다.[21]",
+          "**EtherCAT** — 이더넷 프레임 하나가 장치들을 줄줄이 지나가며 읽고 씁니다. 분산 시계로 장치 시계를 맞춥니다.[22]"
+        ]
+      },
+      "refs": [2, 21, 22],
+      "study": ["cia402"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of real-time control, control cycle design, latency reduction, and jitter reduction",
+      "short": "실시간 제어 — 제어 주기를 정하고, 지연과 주기 흔들림(지터)을 줄이는 지식.",
+      "why": "AIRoA 의 실제 숫자가 세 겹입니다 — 모델 명령 20Hz[11], 모터 루프 1kHz[12], 기록 30Hz[10]. 층마다 주기가 달라 그 사이를 잇는 설계가 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**주기 정하기** — 모터 1kHz 루프 안에서 명령을 받고 보내는 일이 1ms 안에 끝나야 합니다.[12]",
+          "**지연 재기** — 실시간 리눅스에서 cyclictest 로 최악 지연을 잽니다.[26]",
+          "**지터 줄이기** — CPU 를 한 작업에 묶기, 메모리를 미리 잡기, 우선순위 높이기 {추론}."
+        ]
+      },
+      "refs": [10, 11, 12, 26],
+      "study": ["rt-wiki", "freertos-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing safety functions, fail-safe mechanisms, anomaly detection, and emergency stop systems",
+      "short": "안전 기능·고장 시 안전한 쪽으로 멈추기·이상 감지·비상 정지를 설계해 본 경험.",
+      "why": "AIRoA 의 OpenArm 안내는 **모터 전원을 끊는 비상 정지 버튼**을 조작자 손 닿는 곳에 두고, 전원이 있을 때는 늘 손을 얹어 두라고 합니다 — 소프트웨어가 대신할 수 없다고 적었습니다.[12] 소프트웨어 쪽은 명령보다 관절이 너무 뒤처지면 멈추고, 모터가 응답을 멈추면 힘을 뺍니다(이 처리는 아직 실물 검증 전이라고 밝힘).[12]",
+      "actually": {
+        "items": [
+          "**정지 범주** — 0: 전원을 바로 끊음, 1: 제어하며 멈춘 뒤 끊음, 2: 멈추고도 전원 유지. 비상 정지에 어느 것을 쓸지는 위험성 평가로 정합니다.[27]",
+          "**통신 끊김 감시** — 몇 주기 연속 응답이 없으면 안전 상태로(아래 예시).[12]",
+          "**한계 감시** — 과전류·과온·워치독·저전압.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "연속 누락 3번이면 힘 빼기",
+          "body": "한 번 놓친 것과 끊긴 것을 가릅니다. 출력: 2·5·6·8·9번 주기의 누락은 넘어가고 `10 없음 연속누락=3 RELAX` 에서 넘어간 뒤, 12번에 응답이 다시 와도 `RELAX` 로 남습니다 — 다시 켜는 것은 사람이 확인한 뒤에 하도록 {추론}.",
+          "lang": "python",
+          "code": "LINK_FAULT_CYCLES = 3\nreplies = [1, 1, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1]\nmiss, state = 0, \"RUN\"\nfor cyc, ok in enumerate(replies):\n    miss = 0 if ok else miss + 1\n    if state == \"RUN\" and miss >= LINK_FAULT_CYCLES:\n        state = \"RELAX\"\n    print(cyc, \"응답\" if ok else \"없음\", f\"연속누락={miss}\", state)"
+        }
+      ],
+      "refs": [2, 12, 27],
+      "study": ["openarm-readme"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing RTOS, Linux drivers, Linux kernel modules, and related software",
+      "short": "RTOS 나 리눅스 드라이버·커널 모듈을 직접 만들어 본 경험.",
+      "why": "CAN 어댑터·USB 장치·자체 보드를 리눅스에서 쓰려면 드라이버가 필요합니다. 리눅스 CAN 은 SocketCAN 이라는 커널 하위 시스템으로 들어옵니다.[20] 실시간 커널 패치 PREEMPT_RT 도 이 층입니다.[26]",
+      "refs": [20, 26],
+      "study": ["ldd3", "socketcan-doc"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with log analysis, test automation, and test tool development using Python or similar languages",
+      "short": "파이썬 등으로 로그를 분석하고, 시험을 자동화하고, 시험 도구를 만들어 본 경험.",
+      "why": "AIRoA 의 기록 변환 도구 rebake 는 Rust 로 만들고 파이썬 패키지로도 씁니다.[14] 데이터 품질 검사 — 신호 유효성·움직임 확인·길이 이상 — 도 이 단계에서 돕니다.[8]",
+      "actually": {
+        "items": [
+          "기록 파일에서 시각 간격이 주기의 몇 배를 넘는 구간 찾기(위 30Hz 맞추기 예시와 같은 생각).[14]",
+          "책상 위 시험대에서 펌웨어 시험을 밤새 자동으로 돌리고 결과 표 만들기 {추론}."
+        ]
+      },
+      "refs": [8, 14],
+      "study": ["rebake"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to read technical documentation in English and communicate technically with overseas vendors in English",
+      "short": "영어 기술 문서를 읽고, 해외 부품 회사와 영어로 기술 대화를 할 수 있는 능력.",
+      "why": "AIRoA 가 쓰는 하드웨어는 여러 나라 회사 것입니다 — 중국 Damiao 모터, 한국 ROBOTIS 의 Dynamixel, 독일 Franka, 덴마크 UR.[12][11][30] 드라이버 문제는 제조사에 영어로 물어야 풀리는 일이 많습니다 {추론}.",
+      "refs": [11, 12, 30]
+    }
+  ],
+  "resources": [
+    {
+      "id": "airoa-moma",
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+      "by": "AIRoA · arXiv · 2026",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이 회사가 HSR 56대로 데이터를 모으며 겪은 문제(프레임 손실·엔코더 영점·무선 끊김)와 해결이 3~4장에 있다. 업무 5·7·8줄의 실제 사례."
+    },
+    {
+      "id": "openarm-readme",
+      "title": "openarm-pipeline (README)",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/airoa-org/openarm-pipeline",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "CAN-FD 설정·MIT 모드·1kHz 루프·비상 정지·통신 끊김 처리까지, 이 팀이 실제로 양팔 로봇을 어떻게 붙였는지 한 장에 보인다."
+    },
+    {
+      "id": "rebake",
+      "title": "rebake",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "url": "https://github.com/airoa-org/rebake",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "ROS bag·MCAP 을 학습용 데이터로 바꾸며 서로 다른 주기를 맞추는 방법(직전 값 유지·새 값 표시). 로깅·동기화 과제에서 펌웨어가 무엇을 남겨야 하는지 거꾸로 보인다."
+    },
+    {
+      "id": "making-embedded",
+      "title": "Making Embedded Systems, 2nd Edition",
+      "by": "Elecia White · O'Reilly · 2024",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "why": "펌웨어 구조 잡기·인터럽트·통신·디버깅·전력까지 임베디드 실무 전체를 한 번 훑는다. C/C++ 펌웨어 요건과 업무 1·3·4줄의 바탕."
+    },
+    {
+      "id": "freertos-book",
+      "title": "Mastering the FreeRTOS Real Time Kernel",
+      "by": "Richard Barry · FreeRTOS",
+      "kind": "doc",
+      "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "작업·큐·세마포어·인터럽트 처리를 예제로 익힌다. 'MCU 또는 RTOS' 요건을 채우는 가장 빠른 길."
+    },
+    {
+      "id": "tdd-embedded-c",
+      "title": "Test-Driven Development for Embedded C",
+      "by": "James W. Grenning · Pragmatic Bookshelf",
+      "kind": "book",
+      "url": "https://pragprog.com/titles/jgade/test-driven-development-for-embedded-c/",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "하드웨어 없이 펌웨어 로직을 시험하는 법. 재현·재발 방지 과제와 시험 자동화 우대사항에 쓴다."
+    },
+    {
+      "id": "ldd3",
+      "title": "Linux Device Drivers, Third Edition",
+      "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly",
+      "kind": "book",
+      "url": "https://lwn.net/Kernel/LDD3/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "리눅스 드라이버·커널 모듈 우대사항의 고전. 커널 버전은 오래됐지만 문자 장치·인터럽트·USB 구조를 잡는 데 좋다."
+    },
+    {
+      "id": "socketcan-doc",
+      "title": "SocketCAN - Controller Area Network",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/networking/can.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "리눅스에서 CAN·CAN-FD 를 소켓으로 다루는 공식 문서. OpenArm 처럼 USB-CAN 어댑터로 모터를 붙일 때 그대로 쓴다."
+    },
+    {
+      "id": "dxl-protocol2",
+      "title": "DYNAMIXEL Protocol 2.0",
+      "by": "ROBOTIS e-Manual",
+      "kind": "doc",
+      "url": "https://emanual.robotis.com/docs/en/dxl/protocol2/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "리더 장치·손가락에 쓰는 서보의 패킷 형식(헤더·ID·명령·CRC). 서보 버스를 손으로 읽어 보는 첫 연습 재료."
+    },
+    {
+      "id": "ros2-book-ko",
+      "title": "ROS 2로 시작하는 로봇 프로그래밍",
+      "by": "표윤석 · 임태훈",
+      "kind": "book",
+      "url": "https://www.yes24.com/Product/Search?query=ROS%202%EB%A1%9C%20%EC%8B%9C%EC%9E%91%ED%95%98%EB%8A%94%20%EB%A1%9C%EB%B4%87%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "TurtleBot3 개발자가 쓴 한국어 ROS 2 입문서. 토픽·서비스·액션과 QoS 를 파이썬·C++ 로 — ROS 2 연결 업무와 우대사항의 첫걸음."
+    },
+    {
+      "id": "ros2-control-docs",
+      "title": "ros2_control Documentation",
+      "by": "ros-controls",
+      "kind": "doc",
+      "url": "https://control.ros.org/humble/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "하드웨어 인터페이스(read/write)와 컨트롤러 구조. 저수준 제어와 ROS 2 를 잇는 업무 6줄이 바로 이것."
+    },
+    {
+      "id": "micro-ros-docs",
+      "title": "micro-ROS documentation",
+      "by": "micro-ROS",
+      "kind": "doc",
+      "url": "https://micro.ros.org/docs/overview/features/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "MCU 를 ROS 2 그래프에 바로 붙이는 방법. micro-ROS 우대사항용."
+    },
+    {
+      "id": "rt-wiki",
+      "title": "Real-Time Linux (PREEMPT_RT) wiki",
+      "by": "The Linux Foundation",
+      "kind": "doc",
+      "url": "https://wiki.linuxfoundation.org/realtime/start",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "실시간 리눅스 설정과 cyclictest 로 지연 재기. 실시간 제어·지터 우대사항용."
+    },
+    {
+      "id": "cia402",
+      "title": "CiA 402 series: CANopen device profile for drives and motion control",
+      "by": "CAN in Automation",
+      "kind": "doc",
+      "url": "https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "서보 드라이브 상태 기계·운전 모드의 원본 설명. EtherCAT·CANopen 우대사항용."
+    },
+    {
+      "id": "aloha-paper",
+      "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware",
+      "by": "Tony Z. Zhao 외 · arXiv · 2023",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2304.13705",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "값싼 리더–팔로워 양팔 장치(ALOHA)로 시연을 모으는 방법. 원격조작 업무가 왜 데이터의 시작인지 감을 잡는다."
+    },
+    {
+      "id": "jlpt",
+      "title": "N1~N5: 認定の目安 (일본어능력시험 수준 설명)",
+      "by": "国際交流基金 · 日本国際教育支援協会",
+      "kind": "doc",
+      "url": "https://www.jlpt.jp/about/levelsummary.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "N2 가 읽기·듣기에서 어느 정도를 뜻하는지 공식 기준. 일본어 요건을 가늠할 때."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "MCU 하나와 친해지기",
+      "time": "2~3주",
+      "goal": "MCU 에서 타이머·UART·I2C 를 쓰고, RTOS 작업 두세 개로 일을 나눌 수 있다.",
+      "task": "싼 MCU 보드(STM32·ESP32 등)에 FreeRTOS 를 올려 ① 1ms 마다 가상 센서값을 만들고 ② 10ms 마다 UART 로 '시각,값' 줄을 보내고 ③ 줄 끝에 체크섬을 붙인다. PC 쪽 파이썬으로 받아 빠진 줄 수를 센다.",
+      "resources": ["making-embedded", "freertos-book"]
+    },
+    {
+      "title": "서보 버스와 CAN 손으로 읽기",
+      "time": "2~3주",
+      "goal": "서보 패킷·CAN 프레임을 바이트 단위로 만들고 읽으며, 버스 점유율을 계산할 수 있다.",
+      "task": "위 MIT 모드 묶기·CAN 점유율 예시를 직접 돌린다. 리눅스에서 가상 CAN(vcan0)을 만들어 7개 '가상 모터'가 1kHz 로 응답하는 파이썬 흉내를 짜고, candump 로 찍어 실제 주기를 잰다.",
+      "resources": ["socketcan-doc", "dxl-protocol2", "openarm-readme"]
+    },
+    {
+      "title": "ROS 2 에 붙이기",
+      "time": "2~4주",
+      "goal": "장치 값을 ROS 2 토픽으로 내고, ros2_control 하드웨어 인터페이스 하나를 짤 수 있다.",
+      "task": "2단계의 가상 모터를 ros2_control 하드웨어 인터페이스(read/write)로 감싸 /joint_states 를 내고, rosbag2 로 1분 기록한 뒤 주기·빠진 값을 세는 파이썬 스크립트를 쓴다.",
+      "resources": ["ros2-book-ko", "ros2-control-docs", "micro-ros-docs"]
+    },
+    {
+      "title": "기록·동기화·안전",
+      "time": "2주",
+      "goal": "주기가 다른 값을 한 시각 기준으로 맞추고, 통신 끊김에 안전하게 멈추는 처리를 넣을 수 있다.",
+      "task": "3단계 기록에 30Hz 가상 카메라 시각을 더해 '새 값/묵은 값' 표시로 맞춘 표를 만든다. 가상 모터가 연속 3번 응답을 안 하면 RELAX 로 넘어가는 감시를 넣고, 일부러 끊어 동작을 확인한다.",
+      "resources": ["airoa-moma", "rebake", "openarm-readme"]
+    },
+    {
+      "title": "실시간·드라이버 (선택)",
+      "time": "계속",
+      "goal": "실시간 리눅스에서 지연을 재고, 간단한 리눅스 드라이버를 이해한다.",
+      "task": "PREEMPT_RT 커널과 일반 커널에서 cyclictest 를 같은 부하로 돌려 최악 지연을 비교한 표를 만든다.",
+      "resources": ["rt-wiki", "ldd3", "tdd-embedded-c", "cia402"]
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 **연 600만~1,200만 엔** — 같은 회사 저수준 제어 공고와 같은 폭이고, 원격조작·시뮬레이션 공고(800만~1,500만 엔)보다 아래 끝이 낮다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉",
+        "value": "600만~1,200만 엔",
+        "basis": "공고",
+        "note": "원티드 공고의 회사 표기. 수습 3개월, 수습 중 조건 같음 [1]"
+      },
+      {
+        "label": "같은 회사 · 저수준 제어 엔지니어",
+        "value": "600만~1,200만 엔",
+        "basis": "공고",
+        "note": "모터 FOC·전류 루프를 맡는 이웃 자리. 경력 3~20년 [2]"
+      },
+      {
+        "label": "같은 회사 · 원격조작/UMI 로보틱스 엔지니어",
+        "value": "800만~1,500만 엔",
+        "basis": "공고",
+        "note": "같은 시기 원티드에 올라온 AIRoA 공고. 경력 5~20년 [4]"
+      },
+      {
+        "label": "일본 급여소득자 평균(참고)",
+        "value": "478만 엔",
+        "basis": "통계 · 2024년",
+        "note": "일본 국세청 민간급여실태통계조사, 1년 내내 근무한 급여소득자 전체 평균. 공고 숫자와 기준이 달라 견주기만 한다 [18]"
+      }
+    ],
+    "how": "숫자는 모두 엔화이고, 원화 환산은 환율에 따라 달라 싣지 않았습니다 {추론}. AIRoA 는 일반사단법인이라 상장사 사업보고서 같은 평균 급여 공시가 없습니다 {추론}. 평가는 반기마다 한 번씩, 1년에 두 번입니다 [1]. 폭이 넓어 경력·면접 결과로 정해질 것으로 보이니 처우 단계에서 확인합니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "근무 형태", "detail": "정규직, 수습 3개월(조건 같음)" },
+      { "name": "휴일", "detail": "주 2일(토·일)" },
+      { "name": "근무 시간", "detail": "플렉스타임 — 표준 하루 8시간(휴게 1시간), 핵심 시간 11:00~16:00 · 초과 근무 있음" },
+      { "name": "교육", "detail": "OJT, 해외 포함 외부 학회 참가, 준법·보안 교육, 외부 교육 지원" },
+      { "name": "사내 제도", "detail": "반기마다 평가(연 2회), 사내 스터디, 사내 도서관" },
+      { "name": "책", "detail": "도서 구입 지원" },
+      { "name": "식사", "detail": "점심·간식 보조, 음료 무료" },
+      { "name": "통근수당", "detail": "월 5만 엔까지" },
+      { "name": "행사", "detail": "매달 전사 행사(AIRoA Circle·친목), 패밀리 데이, AIRoA 셔츠 등 지급" },
+      { "name": "보험", "detail": "사회보험 완비" },
+      { "name": "흡연", "detail": "사업장 안 금연" }
+    ],
+    "note": "원티드 공고에 회사가 적은 복리후생이다 [1]. 작성 날짜가 없어 기준 시점은 알 수 없다. 이주 비용·주거·비자 지원은 적혀 있지 않다 {추론}."
+  },
+  "location": {
+    "name": "AIRoA 본부 (도쿄유통센터 A동 AW4-5/4-6)",
+    "address": "東京都大田区平和島6-1-1 東京流通センター A棟 AW4-5/4-6 (도쿄도 오타구 헤이와지마 6-1-1)",
+    "postal": "143-0006",
+    "map_url": "https://map.naver.com/p/search/%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%92%8C%E5%B3%B66-1-1",
+    "near": "도쿄 모노레일 류쓰센터역 걸어서 1분",
+    "note": "공고 근무지[1]와 AIRoA 회사 소개의 주소[5]가 같다. 가까운 역은 도쿄유통센터 안내[29]. 일본 주소는 도로명이 아니라 지번(정·번지)으로 쓴다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "보드에 직접 선을 꽂고 파형을 찍어 보는 게 즐거운 사람",
+      "내가 만든 장치가 AI 모델의 학습 데이터가 되는 걸 보고 싶은 사람[1]",
+      "'왜 가끔 틀리나'를 끝까지 파는 사람 — 엔코더 영점 같은 원인이 데이터 품질을 좌우한다[8]",
+      "논문·공개 코드로 실적을 남기고 싶은 사람 — 공고가 논문·학회 활동을 권한다[1]"
+    ],
+    "hard": [
+      "일본 이주가 필수이고, 일본어 N2·영어 업무를 둘 다 요구한다(공고 머리말은 '영어 전용'이라 엇갈린다)[1]",
+      "경력 5년 이상 자리다[1]",
+      "펌웨어만이 아니라 리눅스·ROS 2·기록 파이프라인까지 폭이 넓다[1]",
+      "국가 프로젝트 기간(2025~2029년도) 이후의 계획은 공개 자료에 없다[15]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "팔 하나에 모터 7개를 1kHz 로 돌리려면 CAN 버스를 어떻게 구성하겠어요?",
+      "a": "이 팀이 OpenArm 에서 팔마다 CAN-FD 버스를 나눈 이유 — 점유율 계산.[12]"
+    },
+    {
+      "q": "카메라 30Hz, 관절 100Hz, 힘 센서 100Hz 를 한 데이터로 묶을 때 시각을 어떻게 맞추고, 빠진 값은 어떻게 표시하나요?",
+      "a": "HSR 데이터를 30Hz 로 맞추고 빠진 값을 표시한 방법.[9][14]"
+    },
+    {
+      "q": "학습된 정책이 몇 시간 뒤 서서히 한쪽으로 틀어진다면 하드웨어 쪽에서 무엇을 의심하겠어요?",
+      "a": "MoMa 에서 로봇별 엔코더 영점이 원인이었다.[8]"
+    },
+    {
+      "q": "모터가 응답을 멈췄을 때 소프트웨어는 어떻게 하고, 비상 정지 버튼과는 무엇이 다른가요?",
+      "a": "OpenArm 의 통신 끊김 처리와 '소프트웨어는 비상 정지를 대신하지 못한다'는 원칙.[12][27]"
+    },
+    {
+      "q": "MCU 에 둘 일과 리눅스에 둘 일을 어떻게 나누겠어요?",
+      "a": "1kHz 루프와 카메라·기록·ROS 2 의 서로 다른 요구.[12][26]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "원티드 · [AI Robot Association (AIRoA)] Firmware / Embedded Software Engineer_근무지 일본", "url": "https://www.wanted.co.kr/wd/400788", "kind": "posting", "note": "역할 소개·업무·과제·요건·연봉·복지·근무지 · LAPRAS Global Bridge 채용건" },
+    { "n": 2, "title": "원티드 · [AIRoA] Robotics Control Engineer (Low-Level)_근무지 일본", "url": "https://www.wanted.co.kr/wd/400792", "kind": "posting", "note": "같은 회사 이웃 자리 — FOC·전류 루프·CAN(FD)·EtherCAT·보호 기능, 연 600만~1,200만 엔" },
+    { "n": 3, "title": "원티드 · [AIRoA] Robotics Engineer (System Integration)_근무지 일본", "url": "https://www.wanted.co.kr/wd/400786", "kind": "posting", "note": "ROS/ROS 2 통합·상태 관리를 맡는 이웃 자리" },
+    { "n": 4, "title": "원티드 · [AIRoA] Robotics Engineer (Teleoperation / UMI)_근무지 일본", "url": "https://www.wanted.co.kr/wd/400793", "kind": "posting", "note": "연 800만~1,500만 엔" },
+    { "n": 5, "title": "AIRoA · About", "url": "https://airoa.org/about/", "kind": "company", "note": "주소(Tokyo Ryutsu Center Bldg. A, AW4-5/4-6, 143-0006), 이사회 · 채용 페이지의 '휴머노이드 조작 데이터 100만 시간' 목표는 Workable 회사 소개(https://jobs.workable.com/company/v8qrYaS4XwiGjTwJP7YPzf/jobs-at-ai-robot-association)" },
+    { "n": 6, "title": "AIRoA · Project", "url": "https://airoa.org/project/", "kind": "company", "note": "HSR 데이터 약 8만 시간 · 가정 데이터 프로젝트" },
+    { "n": 7, "title": "AIRoA · AIRoA Releases 'AIRoA-0' Robot Foundation Model", "url": "https://airoa.org/updates/20261106/832/", "kind": "company", "date": "2026-11-06", "note": "YUBI 데이터 16,151시간, 네 가지 양팔 로봇, 출력은 그리퍼 자세 · YUBI 하드웨어 설계는 토요타 프런티어연구센터" },
+    { "n": 8, "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training (arXiv 2611.40310)", "url": "https://arxiv.org/abs/2611.40310", "kind": "company", "date": "2026-11-30", "note": "HSR 56대·8곳·8만 시간 · 로봇 안 저장 · 결함 4가지·엔코더 영점 보정 · 1~5.1장 원문 확인" },
+    { "n": 9, "title": "AIRoA MoMa Dataset: A Large-Scale Hierarchical Dataset for Mobile Manipulation (arXiv 2509.25032)", "url": "https://arxiv.org/abs/2509.25032", "kind": "company", "date": "2025-09-29", "note": "THSR 리더–팔로워 · 카메라 30Hz·관절/힘 100Hz → 30Hz · 묵은 값 표시 · ROS bag · 로봇 ID·버전 기록" },
+    { "n": 10, "title": "YUBI: Yielding Universal Bidigital Interface for Bimanual Dexterous Manipulation at Scale (arXiv 2606.10244)", "url": "https://arxiv.org/abs/2606.10244", "kind": "company", "date": "2026-11 (v2)", "note": "값마다 나온 자리에서 같은 시계로 시각 · ROS 2 그래프·rosbag2 → 30Hz · 책상 44곳·363명·6개월" },
+    { "n": 11, "title": "AIRoA-0: Long-Horizon, Precise, Cross-Embodiment Manipulation from Handheld Data (arXiv 2611.03815)", "url": "https://arxiv.org/abs/2611.03815", "kind": "company", "date": "2026-11-02", "note": "Franka·TX-G2·OpenArm·UR · 20Hz 행동 간격" },
+    { "n": 12, "title": "airoa-org/openarm-pipeline (GitHub README)", "url": "https://github.com/airoa-org/openarm-pipeline", "kind": "company", "note": "팔마다 Damiao 모터 7개·CAN-FD 1M/5M·MIT 모드·1kHz · Dynamixel+U2D2 · ROS 2 Humble·ros2_control·Docker · 비상 정지·통신 끊김 처리" },
+    { "n": 13, "title": "airoa-org/yubi-go · manual", "url": "https://github.com/airoa-org/yubi-go/blob/main/docs/manual.md", "kind": "company", "note": "그리퍼마다 AS5601 보드, USB 시리얼 초당 약 200줄 · 회차마다 signals.mcap + meta.json" },
+    { "n": 14, "title": "airoa-org/rebake (GitHub)", "url": "https://github.com/airoa-org/rebake", "kind": "company", "note": "ROS bag/MCAP → LeRobot · 직전 값 유지·가장 가까운 값·is_fresh · Rust + 파이썬" },
+    { "n": 15, "title": "ビジネス+IT · AIRoA の 205億円 ロボット基盤モデル事業", "url": "https://www.sbbit.jp/article/st/170330", "kind": "news", "date": "2025-08-20", "note": "NEDO 위탁, 2025~2029년도, 205억 엔, 2024-12 설립" },
+    { "n": 16, "title": "PR TIMES · AIRoA、GENIAC 採択 — 実家庭におけるロボット動作データ", "url": "https://prtimes.jp/main/html/rd/p/000000013.000158322.html", "kind": "company", "date": "2026-07-02", "note": "가정 35곳·약 7,000시간, 2026-09~2027-08 계획 · 본사 오타구 헤이와지마" },
+    { "n": 17, "title": "AIRoA · Members", "url": "https://airoa.org/members/", "kind": "company", "note": "정회원 30곳(토요타·히타치·덴소·파나소닉 등)" },
+    { "n": 18, "title": "일본 국세청 · 2024년분 민간급여실태통계조사 결과", "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan/gaiyou/2024.htm", "kind": "reference", "note": "1년 근무한 급여소득자 평균 478만 엔" },
+    { "n": 19, "title": "JLPT · N1~N5: 認定の目安", "url": "https://www.jlpt.jp/about/levelsummary.html", "kind": "reference" },
+    { "n": 20, "title": "Linux kernel · SocketCAN - Controller Area Network", "url": "https://docs.kernel.org/networking/can.html", "kind": "reference" },
+    { "n": 21, "title": "CAN in Automation · CiA 402 series", "url": "https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control", "kind": "reference" },
+    { "n": 22, "title": "Kollmorgen · EtherCAT Distributed Clock (Synchronization)", "url": "https://webhelp.kollmorgen.com/kas4.02/Content/3.UnderstandKAS/EtherCAT/EtherCAT%20Distributed%20Clock.htm", "kind": "reference", "note": "분산 시계로 장치 시계 맞추기" },
+    { "n": 23, "title": "ros2_control Documentation", "url": "https://control.ros.org/humble/index.html", "kind": "reference" },
+    { "n": 24, "title": "micro-ROS · Features", "url": "https://micro.ros.org/docs/overview/features/", "kind": "reference" },
+    { "n": 25, "title": "FreeRTOS · Mastering the FreeRTOS Real Time Kernel", "url": "https://www.freertos.org/Documentation/02-Kernel/07-Books-and-manual/01-RTOS_book", "kind": "reference" },
+    { "n": 26, "title": "The Linux Foundation · Real-Time Linux wiki", "url": "https://wiki.linuxfoundation.org/realtime/start", "kind": "reference", "note": "PREEMPT_RT · cyclictest" },
+    { "n": 27, "title": "Eaton · Emergency stop and emergency switching off", "url": "https://eaton.com/gb/en-gb/markets/machine-building/service-and-support-machine-building-moem-service-eaton/blogs/emergency-stop-and-emergency-switching-off---blogs---eaton.html", "kind": "reference", "note": "IEC 60204-1 정지 범주 0·1·2, 비상 정지 범주는 위험성 평가로" },
+    { "n": 28, "title": "Learning Fine-Grained Bimanual Manipulation with Low-Cost Hardware (ALOHA, arXiv 2304.13705)", "url": "https://arxiv.org/abs/2304.13705", "kind": "reference" },
+    { "n": 29, "title": "東京流通センター · アクセス", "url": "https://www.lnews.jp/trc/access.html", "kind": "reference", "note": "〒143-0006 大田区平和島6-1-1, 도쿄 모노레일 류쓰센터역 걸어서 1분" },
+    { "n": 30, "title": "ROBOTIS e-Manual · DYNAMIXEL Protocol 2.0", "url": "https://emanual.robotis.com/docs/en/dxl/protocol2/", "kind": "reference" },
+    { "n": 31, "title": "CNX Software · OpenArm 2.0 open-source 7-DoF robot arm", "url": "https://www.cnx-software.com/2026/09/30/openarm-2-0-an-open-source-7-dof-robot-arm-with-qdd-joints-bilateral-force-feedback-in-hand-camera/", "kind": "news", "date": "2026-09-30", "note": "CAN-FD 1M/5M·1kHz 권장, Damiao 모터" },
+    { "n": 32, "title": "ROS 2 Humble · About Quality of Service settings", "url": "https://docs.ros.org/en/humble/Concepts/Intermediate/About-Quality-of-Service-Settings.html", "kind": "reference" }
+  ],
+  "caveat": "AIRoA 가 직접 만드는 휴머노이드·로봇 손의 펌웨어 구조(MCU 종류·버스 구성)는 공개 자료가 없습니다. 공개된 것은 HSR·YUBI·OpenArm 의 논문과 코드라서, 그 숫자로 '이 팀이 다루는 것'을 보이고 나머지는 일반 문서로 '보통 이런 것'을 보였습니다. AIRoA 공식 유튜브 영상 두 편(HSR·YUBI 소개)은 음악뿐이라 근거로 쓰지 않았습니다. 공고는 일본어 N2 를 요구하면서 머리말에는 '영어 전용 포지션'이라고 적어, 실제 업무 언어는 지원 과정에서 확인해야 합니다."
+}

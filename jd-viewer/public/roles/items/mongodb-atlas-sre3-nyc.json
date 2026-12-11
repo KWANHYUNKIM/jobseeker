@@ -1,0 +1,898 @@
+{
+  "id": "mongodb-atlas-sre3-nyc",
+  "company": "MongoDB",
+  "role": "Site Reliability Engineer 3 (Atlas 사이트 신뢰성 엔지니어)",
+  "team": "Site Reliability Engineering 팀 · MongoDB Atlas 전 세계 인프라 (뉴욕)",
+  "jobs": [
+    "ats-greenhouse:mongodb:7821316"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "MongoDB 의 클라우드 데이터베이스 서비스 **Atlas** 가 올라가는 전 세계 인프라 — 수십만 개 클러스터, 하루 10억 개 지표, 백업으로 복제되는 수백억 건의 쓰기 — 를 설계·자동화·감시하고 당번을 섭니다.[1]",
+    "env": "AWS·Google Cloud·Azure 세 클라우드에 걸쳐 돌고[1][6], 팀은 **코드형 인프라(infrastructure-as-code)와 스스로 고쳐지는 시스템(self-healing)**을 믿는다고 밝혔습니다.[1] 같은 회사 SRE 공고는 쿠버네티스·Terraform·Crossplane·오퍼레이터를 요건으로 듭니다.[7] 뉴욕 거주 전제 하이브리드입니다.[1]",
+    "oneline": "운영을 **코드로 없애는** SRE. 리눅스에서 큰 서비스를 3년+ 돌려 본 경험 + 스크립트를 넘는 프로그래밍 + HTTP·TLS·DNS + 매주 돌아오는 당번."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and build the infrastructure for a global cloud service that comprises hundreds of thousands of MongoDB clusters,\nprocesses a billion metrics per day, and replicates tens of billions of database writes to our backup service",
+      "short": "수십만 클러스터·하루 10억 지표·수백억 건 백업 복제가 도는 Atlas 의 바닥 인프라를 설계하고 짓는 일.",
+      "why": "팀 소개는 고객이 커지고 여러 나라로 퍼지면서 **전 세계 어디서나 짧은 응답 시간**과 **나라별 데이터 보관 규정(data sovereignty)**을 함께 맞춰야 한다고 적었습니다.[1] 숫자 세 개가 이 자리의 규모를 그대로 보여 줍니다 — 고객 클러스터 수, 그 클러스터들이 보내는 감시 지표, 백업으로 보내는 쓰기 기록입니다.[1]",
+      "actually": {
+        "intro": "숫자 셋을 인프라 일로 바꾸면 이렇습니다. 실제 구성은 공개되지 않아 일반적인 짜임으로 적습니다 {추론}.",
+        "items": [
+          "**클러스터 수십만 개** — 고객이 버튼을 누르면 서버·디스크·네트워크가 만들어지고 MongoDB 가 깔립니다. 그 만드는 길(관제 평면, control plane)이 수십만 번 틀리지 않고 돌아야 합니다 {추론}.",
+          "**하루 10억 개 지표** — 평균 초당 약 1만 1,600개입니다(아래 계산). 모으고·저장하고·알림을 거는 파이프라인 자체가 하나의 큰 서비스입니다.[15]",
+          "**백업 복제 수백억 건** — Atlas 백업은 스냅숏과 oplog(쓰기 기록)를 다른 지역으로 복사해 한 지역이 내려가도 복구할 수 있게 합니다.[21] 그 쓰기 흐름이 끊기지 않게 지키는 것이 인프라 몫입니다 {추론}.",
+          "**클러스터마다 여러 영역** — Atlas 클러스터는 처음부터 서로 다른 가용 영역에 복제본을 두고, 장애 시 몇 초 안에 새 주 노드를 뽑습니다.[2] 인프라는 그 영역 배치를 보장해야 합니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "하루 10억 지표는 초당 얼마인가(직접 돌린 출력)",
+          "body": "출력: `avg 11,574 metrics/s` / `peak x3 -> 34,722 metrics/s` / `100 B each -> 100 GB/day raw`. 하루 평균이 아니라 몰리는 시간(여기선 가정한 3배)을 받아야 하고, 지표 하나 100바이트만 잡아도 하루 100GB 가 쌓입니다. 3배·100바이트는 예시로 고른 가상 숫자입니다.",
+          "lang": "python",
+          "code": "per_day = 1_000_000_000\nper_sec = per_day / 86_400\nprint(f\"avg {per_sec:,.0f} metrics/s\")\nprint(f\"peak x3 -> {per_sec*3:,.0f} metrics/s\")\nprint(f\"100 B each -> {per_day*100/1e9:,.0f} GB/day raw\")"
+        }
+      ],
+      "how_far": "SRE 3 은 혼자 전체 구조를 정하는 자리가 아니라 **한 부분(예: 지표 수집, 백업 전송 경로)을 맡아 설계하고 끝까지 짓는** 수준으로 보입니다 {추론}. 최소선은 어떤 숫자(초당 처리량·저장량·지연)가 먼저 한계에 닿는지 계산으로 설명할 수 있는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        15,
+        21
+      ],
+      "study": [
+        "sre-book",
+        "ddia-ko",
+        "atlas-arch-automation"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Design, implement, and troubleshoot the automation and monitoring of services that seamlessly spans the globe - including several cloud providers",
+      "short": "세 클라우드에 걸친 서비스를 사람 손 없이 굴리는 자동화와 감시를 만들고, 깨지면 원인을 찾는 일.",
+      "why": "Atlas 는 AWS·Google Cloud·Azure 세 곳에서 돌고 각 클라우드의 지역이 수십 개씩입니다.[6] 클라우드마다 API·장애 양상이 달라서, 손으로 하면 지역 수 × 클라우드 수만큼 일이 늘어납니다 {추론}. 팀 소개도 운영 부담을 줄이고 시스템 건강을 더 잘 보이게 하는 것을 사명으로 들었습니다.[1]",
+      "actually": {
+        "items": [
+          "**자동화** — 서버 교체·인증서 갱신·지역 추가 같은 일을 코드로 만듭니다. 원하는 상태를 적어 두면 프로그램이 실제 상태를 계속 맞추는 방식(쿠버네티스 오퍼레이터의 원리)이 기본 틀입니다.[18]",
+          "**감시** — 지연(latency)·처리량(traffic)·오류(errors)·포화(saturation) 네 신호를 보고, 사람을 부르는 알림은 사람이 행동해야 할 때만 겁니다.[15]",
+          "**SLO 기반 알림** — 오류 예산을 너무 빨리 쓰고 있을 때만 깨우는 소진 속도(burn rate) 알림이 공개된 표준 방법입니다.[16]",
+          "**고장 찾기(troubleshoot)** — 한 클라우드·한 지역만 이상할 때 그것이 우리 코드인지, 클라우드 쪽인지 가르는 일입니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "스스로 고쳐지는 자동화의 뼈대(직접 돌린 출력)",
+          "body": "원하는 상태와 실제 상태를 견주어 차이만 고칩니다. 출력: `start 2 x metrics-ingest` / `stop 1 x backup-shipper`, 다 맞춘 뒤 다시 돌리면 `['nothing to do']` — 여러 번 돌려도 결과가 같은 것(멱등성)이 자동화의 조건입니다.[18] 서비스 이름과 숫자는 가상입니다.",
+          "lang": "python",
+          "code": "desired = {\"web\": 3, \"metrics-ingest\": 5, \"backup-shipper\": 2}\nactual = {\"web\": 3, \"metrics-ingest\": 3, \"backup-shipper\": 3}\n\ndef reconcile(desired, actual):\n    actions = []\n    for svc, want in desired.items():\n        have = actual.get(svc, 0)\n        if have < want:\n            actions.append(f\"start {want-have} x {svc}\")\n        elif have > want:\n            actions.append(f\"stop {have-want} x {svc}\")\n    return actions or [\"nothing to do\"]\n\nfor a in reconcile(desired, actual):\n    print(a)\nactual = dict(desired)\nprint(reconcile(desired, actual))"
+        }
+      ],
+      "how_far": "맡은 서비스의 자동화를 **직접 코드로 쓰고**, 알림이 왜 울렸는지·왜 안 울렸는지 설명할 수 있어야 합니다 {추론}. 감시 도구 이름보다 '무엇을 재고 언제 사람을 깨우나'를 정하는 것이 중심입니다.[15][16]",
+      "refs": [
+        1,
+        6,
+        15,
+        16,
+        18
+      ],
+      "study": [
+        "sre-book",
+        "sre-workbook",
+        "k8s-docs-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Become an expert in infrastructure performance, helping us optimize from the application level all the way through the firmware",
+      "short": "느린 원인을 앱 코드에서 OS·하드웨어·펌웨어까지 내려가며 찾아 고치는 성능 전문가가 되는 일.",
+      "why": "MongoDB 는 성능을 회사 차원에서 챙깁니다. 8.0 판을 만들 때 주요 벤치마크가 5% 넘게 느려지는 커밋은 되돌렸고, 그보다 작은 후퇴는 리눅스 `perf_event_open` 으로 CPU 명령어 수를 세어 0.2% 단위까지 잡았습니다.[3] 서버 쪽 성능을 그렇게 다듬어도 그 밑의 클라우드 서버·디스크·커널 설정이 맞지 않으면 고객에게 닿지 않습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**층을 따라 내려가기** — 쿼리 → MongoDB 프로세스 → 리눅스 커널(스케줄러·메모리·파일시스템) → 디스크·네트워크 장치 → 펌웨어 순으로 어디서 시간이 새는지 봅니다 {추론}.",
+          "**USE 방법** — 자원마다 사용률(Utilization)·포화(Saturation)·오류(Errors)를 차례로 확인하는 공개된 점검법입니다.[20]",
+          "**재는 도구** — MongoDB 엔지니어들은 Intel VTune 과 리눅스 perf 로 성능 후퇴를 찾았습니다.[3]",
+          "**인스턴스 고르기** — Atlas 는 AWS 의 m8g·r8g(Graviton) 같은 인스턴스 계열을 씁니다.[6] 어떤 계열·디스크가 같은 값에 더 빠른지 재는 것도 인프라 성능 일입니다 {추론}."
+        ]
+      },
+      "how_far": "'펌웨어까지'는 목표 표현이고, 입사 때 필요한 최소선은 **리눅스에서 CPU·메모리·디스크·네트워크 병목을 도구로 재고 가를 수 있는 것**입니다 {추론}. 우대 줄의 'OS 성능 튜닝 경험'이 이 줄과 이어집니다.[1]",
+      "refs": [
+        1,
+        3,
+        6,
+        20
+      ],
+      "study": [
+        "gregg-sysperf",
+        "use-method"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build for resilience. Our goal is that nobody’s pager goes off, ever. Are we there yet? No. Are we really close? Very. While we work on that - participate in a weekly on-call rotation",
+      "short": "장애가 나도 알아서 견디게 만들어 호출이 아예 안 울리게 하는 것이 목표 — 그때까지는 주 단위 당번을 선다.",
+      "why": "MongoDB 는 엔지니어·당번·PM·리더가 매주 시스템을 함께 검토하고, **자동화 하나가 사고 한 종류를 통째로 없앨 수 있다**고 썼습니다.[2] 호출이 안 울리게 하는 길은 같은 사고를 두 번 손으로 고치지 않는 것입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**주 단위 당번(weekly on-call rotation)** — 한 주씩 돌아가며 호출을 받습니다. 공고는 이 점을 숨기지 않고 적었습니다.[1]",
+          "**당번의 부담 줄이기** — 구글 SRE 책은 당번 한 번에 처리할 사건 수를 적게 두고, 운영 일을 엔지니어 시간의 절반 아래로 두라고 권합니다.[14]",
+          "**사후 검토(postmortem)** — 사람을 탓하지 않고 무엇이 왜 일어났는지·무엇을 고칠지 적습니다.[17] 후속 조치가 자동화가 되면 그 호출은 다시 안 울립니다 {추론}.",
+          "**견디는 설계** — 여러 영역 복제와 자동 장애 조치처럼, 한 부분이 죽어도 서비스가 이어지게 합니다.[2]"
+        ]
+      },
+      "how_far": "당번은 빠질 수 없는 조건입니다.[1] 최소선은 호출이 오면 **영향 범위를 먼저 막고(완화), 원인은 그다음에** 찾는 순서를 지키고, 끝나면 사후 기록과 후속 자동화로 마무리하는 것입니다.[14][17]",
+      "refs": [
+        1,
+        2,
+        14,
+        17
+      ],
+      "study": [
+        "sre-book",
+        "sre-book-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Improve our infrastructure capabilities, optimizing for cost, simplicity, and maintainability",
+      "short": "인프라를 더 싸게, 더 단순하게, 고치기 쉽게 다듬는 일.",
+      "why": "수십만 클러스터 규모에서는 서버 한 대당 작은 낭비가 큰 돈이 됩니다 {추론}. 팀 소개도 인프라가 복잡해지는 만큼 운영 부담을 계속 낮추는 것을 사명으로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**비용** — 놀고 있는 서버·디스크 줄이기, 인스턴스 계열 바꾸기, 지역 간 데이터 전송량 줄이기 같은 일입니다 {추론}.",
+          "**단순함** — 같은 일을 하는 도구 둘을 하나로 합치거나, 손으로 하던 절차를 지우는 일입니다. 구글 SRE 책은 반복·수작업·자동화 가능한 일을 toil(고된 잡일)이라 부르고 줄이라고 합니다.[13]",
+          "**유지보수성** — MongoDB 는 Atlas API 가 나오고 Terraform 자원이 따라오기까지 4~10주 걸리던 것을, API 명세가 바뀔 때마다 CI 가 코드를 만들어 PR 을 여는 방식으로 줄였다고 밝혔습니다(자원당 1~1.5주 → 1~2일).[4] 사람이 손으로 맞추던 것을 생성기로 바꾼 사례입니다."
+        ]
+      },
+      "how_far": "비용 목표는 위에서 정하고, SRE 는 **어디서 돈·시간이 새는지 숫자로 보여 주고 고치는 변경을 직접 내는** 쪽입니다 {추론}.",
+      "refs": [
+        1,
+        4,
+        13
+      ],
+      "study": [
+        "sre-book",
+        "terraform-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of experience running a mission critical service at scale in a Linux environment",
+      "short": "리눅스 위에서 멈추면 안 되는 큰 서비스를 3년 넘게 직접 운영해 봤어야 해서.",
+      "why": "업무 줄의 규모(수십만 클러스터)와 주간 당번을 바로 맡으려면 큰 서비스가 실제로 어떻게 깨지는지 겪어 본 사람이 필요합니다 {추론}.[1] '3' 이 붙은 직급 이름도 신입이 아닌 경력 자리임을 보여 줍니다 {추론}.",
+      "level": {
+        "basic": "systemd·로그(journalctl)·프로세스·파일 권한·네트워크 명령(ss·ip·dig·curl)을 막힘없이 쓴다",
+        "work": "실제 장애에서 top·vmstat·iostat·perf 로 병목을 가르고, 커널 파라미터·파일시스템 설정의 영향을 설명한다",
+        "team": "사용자가 많은 서비스의 당번을 서며 사후 기록을 써 본 경험 — '운영(running)' 이 핵심 낱말이다"
+      },
+      "how_far": "'running' 이 요점입니다 — 만들기만이 아니라 **운영하며 호출을 받아 본** 경험을 말할 수 있어야 합니다 {추론}. 면접에서는 직접 겪은 장애 하나를 영향·원인·후속 조치 순서로 설명하는 것이 기본입니다.[17]",
+      "refs": [
+        1,
+        17
+      ],
+      "study": [
+        "gregg-sysperf",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Firm grasp of at least one modern programming language, beyond basic scripting",
+      "short": "셸 스크립트 수준을 넘어 서비스·도구를 제대로 짤 수 있는 언어 하나가 필요해서.",
+      "why": "팀이 '자동화로 운영을 없앤다'를 사명으로 삼기 때문에[1] 자동화가 곧 소프트웨어입니다. 오퍼레이터나 관제 서비스처럼 계속 도는 프로그램은 테스트·오류 처리·동시성이 필요합니다.[18]",
+      "level": {
+        "basic": "Python 이나 Go 로 API 를 부르고 JSON 을 다루며, 실패하면 재시도·시간 제한을 거는 도구를 쓴다",
+        "work": "테스트가 붙은 CLI·서비스를 만들고, 동시성(고루틴·스레드)과 오류 전파를 다룬다",
+        "team": "쿠버네티스 오퍼레이터나 관제 평면처럼 원하는 상태를 계속 맞추는 장기 실행 프로그램을 짜고 리뷰한다 {추론}"
+      },
+      "how_far": "공고는 언어를 정하지 않았습니다.[1] 같은 회사 저장층 SRE 쪽은 오퍼레이터·Crossplane 을 쓰므로[7] 쿠버네티스 생태계의 Go 가 유리할 수 있습니다 {추론}. 최소선은 '스크립트 이상'의 증거 — 테스트가 있는 작은 도구 하나 — 입니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        18
+      ],
+      "study": [
+        "python-devops",
+        "k8s-docs-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Familiarity with web and network protocols and standards (HTTP, TLS, DNS, etc)",
+      "short": "세계 곳곳의 고객이 접속하는 길(HTTP·TLS·DNS)이 깨질 때 어디서 깨졌는지 읽어 내야 해서.",
+      "why": "팀 소개는 전 세계 어디서나 짧은 응답 시간을 맞춰야 한다고 했습니다.[1] 고객 요청은 DNS 로 주소를 찾고, TLS 로 암호 연결을 맺고, HTTP 나 데이터베이스 프로토콜로 오갑니다 — 이 중 하나만 어긋나도 '접속이 안 된다'는 똑같은 증상으로 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**DNS** — 이름을 주소로 바꾸는 단계. 레코드 TTL(캐시 시간) 때문에 바꾼 주소가 바로 안 퍼지는 일이 흔합니다.[23]",
+          "**TLS** — 인증서 만료·체인 누락·지원 버전 차이가 자주 나는 장애입니다. TLS 1.3 은 왕복 한 번에 연결을 맺습니다.[22]",
+          "**HTTP** — 상태 코드·헤더·재시도 규칙을 알아야 관제 API 와 지표 수집 경로를 진단합니다.[24]",
+          "**지연 쪼개기** — 접속 시간 = DNS + TCP 연결 + TLS 핸드셰이크 + 요청 처리. `curl -w` 같은 도구로 단계별 시간을 나눠 봅니다 {추론}."
+        ]
+      },
+      "how_far": "'익숙함(familiarity)'이라 표준을 외우는 수준이 아니라 **패킷·로그를 보고 어느 단계가 실패했는지 말할 수 있는** 정도입니다 {추론}.",
+      "refs": [
+        1,
+        22,
+        23,
+        24
+      ],
+      "study": [
+        "hpbn",
+        "wiki-http"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in Computer Science or equivalent experience",
+      "short": "컴퓨터공학 학사, 또는 그만큼의 실무 경험.",
+      "why": "운영체제·네트워크·분산 시스템 기초가 업무 줄 전체에 깔려 있습니다 {추론}. '또는 그에 준하는 경험'이 붙어 있어 학위가 절대 조건은 아닙니다.[1]",
+      "how_far": "학위가 없다면 위 요건(리눅스 운영 3년+, 프로그래밍, 프로토콜)을 경력으로 보여 주면 됩니다.[1]",
+      "refs": [
+        1
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience writing automation tools & eagerness to \"automate all the things\"",
+      "short": "손으로 두 번 한 일은 도구로 만드는 습관이 이 팀의 기본이라서.",
+      "why": "팀은 운영 부담을 계속 낮추는 것을 사명으로 적었고[1], 회사는 자동화 하나로 사고 한 종류를 없앤다고 썼습니다.[2] 구글 SRE 책도 반복 수작업(toil)을 줄여 엔지니어링 시간을 지키라고 합니다.[13]",
+      "actually": {
+        "items": [
+          "**무엇부터** — 자주 하고·오래 걸리고·실수하기 쉬운 일부터 고릅니다.[13]",
+          "**MongoDB 자신의 예** — Terraform 자원 코드를 손으로 짜던 것을 생성기 + CI(GitHub Actions)로 바꿨고, API 계약이 모호하면 억지로 맞추지 않고 오류를 내며 멈추게 했습니다.[4]",
+          "**안전장치** — 미리 보기(dry-run), 한 번에 바꿀 양 제한, 되돌리기가 있어야 자동화가 사고를 키우지 않습니다 {추론}."
+        ]
+      },
+      "how_far": "자기가 만든 자동화 도구 하나를 **무엇을 얼마나 줄였는지 숫자로** 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        4,
+        13
+      ],
+      "study": [
+        "sre-book",
+        "python-devops"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building large applications from scratch, complete with CI/CD infrastructure",
+      "short": "큰 프로그램을 처음부터 만들고 빌드·테스트·배포 파이프라인까지 깔아 본 경험이 있으면 좋다.",
+      "why": "SRE 팀이 만드는 자동화·관제 도구도 결국 큰 프로그램이고, 배포가 안전해야 인프라 변경이 사고가 되지 않습니다 {추론}. MongoDB 는 성능 벤치마크와 결정적 시뮬레이션을 CI 에서 돌려 회귀를 막는다고 밝혔습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**CI** — 커밋마다 빌드·테스트·정적 검사. MongoDB 는 주요 벤치마크가 5% 넘게 느려지면 커밋을 되돌립니다.[3]",
+          "**CD** — 한 번에 전부가 아니라 조금씩 퍼뜨리고, 지표가 나빠지면 멈추고 되돌리는 배포입니다.[25]",
+          "**생성 코드 파이프라인** — 명세가 바뀌면 CI 가 코드를 다시 만들어 PR 을 엽니다.[4]"
+        ]
+      },
+      "refs": [
+        2,
+        3,
+        4,
+        25
+      ],
+      "study": [
+        "sre-book",
+        "wiki-docker"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in networking, security, hardware or OS performance tuning",
+      "short": "네트워크·보안·하드웨어·OS 중 하나라도 깊게 성능을 다뤄 봤으면 좋다.",
+      "why": "업무 줄의 '앱부터 펌웨어까지' 성능 최적화와 바로 이어집니다.[1] 네 영역 중 '하나'만 있어도 된다는 뜻으로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**OS** — 커널 파라미터, 파일시스템·I/O 스케줄러, 메모리(스왑·페이지 캐시) 조정 {추론}.",
+          "**네트워크** — TCP 버퍼·혼잡 제어, 지역 간 지연 {추론}.[22]",
+          "**하드웨어** — 인스턴스 계열·디스크 종류 비교.[6]",
+          "**방법** — 감으로 바꾸지 않고 USE 방법처럼 재고 → 바꾸고 → 다시 잽니다.[20]"
+        ]
+      },
+      "refs": [
+        1,
+        6,
+        20,
+        22
+      ],
+      "study": [
+        "gregg-sysperf",
+        "use-method",
+        "hpbn"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with at least one of the major cloud providers (Amazon Web Services, Google Compute, Microsoft Azure)",
+      "short": "Atlas 가 도는 세 클라우드(AWS·GCP·Azure) 중 하나는 깊이 써 봤으면 좋다.",
+      "why": "Atlas 는 이 세 클라우드에 모두 올라가고, 한 복제 세트가 세 클라우드에 걸칠 수도 있습니다.[2][6] 클라우드마다 지역·인스턴스·디스크 복제 방식이 달라서(예: 백업 스냅숏을 AWS 는 세 영역 이상, Azure 는 ZRS 지원 지역에서 ZRS) 차이를 알아야 합니다.[21]",
+      "how_far": "'하나 이상'입니다.[1] 한 클라우드의 계산·네트워크(VPC)·권한(IAM)·저장소를 깊게 알면 나머지는 같은 개념의 다른 이름으로 익힐 수 있습니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        6,
+        21
+      ],
+      "study": [
+        "terraform-docs",
+        "atlas-arch-automation"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience managing kubernetes clusters or some other container orchestration infrastructure",
+      "short": "쿠버네티스 같은 컨테이너 운영 플랫폼을 직접 관리해 봤으면 좋다.",
+      "why": "같은 회사 저장층 SRE 공고는 쿠버네티스 생태계와 Terraform·Crossplane·오퍼레이터를 요건으로 적었습니다.[7] Atlas 가 고객에게 내놓은 자동화 수단에도 쿠버네티스 오퍼레이터가 들어 있습니다.[5]",
+      "actually": {
+        "items": [
+          "**클러스터 관리** — 업그레이드·노드 교체·용량 늘리기를 서비스 중단 없이 하는 일 {추론}.",
+          "**상태 있는 서비스** — 데이터베이스 같은 서비스는 StatefulSet 으로 이름과 디스크를 고정해 돌립니다.[26]",
+          "**오퍼레이터** — 사람 운영자가 하던 판단을 코드로 옮겨 클러스터 안에서 계속 돌립니다.[18]"
+        ]
+      },
+      "how_far": "'관리(managing)'라서 앱을 올려 본 수준이 아니라 **클러스터 자체를 운영한** 경험을 봅니다 {추론}.",
+      "refs": [
+        5,
+        7,
+        18,
+        26
+      ],
+      "study": [
+        "k8s-docs-ko",
+        "wiki-k8s"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with observability of large scale distributed systems",
+      "short": "큰 분산 시스템 안에서 무슨 일이 일어나는지 지표·로그·추적으로 들여다본 경험이 있으면 좋다.",
+      "why": "이 팀이 다루는 지표만 하루 10억 개이고[1], 팀 사명에 '시스템 건강을 내부에서 더 잘 보이게'가 들어 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**지표(metrics)·로그(logs)·추적(traces)** — 세 가지 신호를 모으고 서로 잇는 것이 관측(observability)의 기본 틀입니다.[19]",
+          "**카디널리티** — 지표에 붙는 라벨(클러스터 id 같은) 조합이 수십만 개로 늘면 저장·조회 비용이 터집니다 {추론}.",
+          "**무엇을 볼까** — 네 가지 황금 신호와 SLO 부터 정하고, 그다음 세부 지표를 붙입니다.[15][16]"
+        ]
+      },
+      "refs": [
+        1,
+        15,
+        16,
+        19
+      ],
+      "study": [
+        "observability-eng",
+        "otel-docs",
+        "sre-workbook"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (Google SRE Book)",
+      "by": "Google · O'Reilly · 웹 무료 공개",
+      "kind": "book",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "toil 줄이기·감시·당번·사후 검토 장이 자동화·당번·감시 업무 줄에 바로 쓰인다."
+    },
+    {
+      "id": "sre-book-ko",
+      "title": "사이트 신뢰성 엔지니어링",
+      "by": "벳시 베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+      "lang": "ko",
+      "level": "실무",
+      "why": "위 SRE 책의 한국어판 — 당번·사후 검토·toil 개념을 한국어로 먼저 잡는다."
+    },
+    {
+      "id": "sre-workbook",
+      "title": "The Site Reliability Workbook (Implementing SLOs · Alerting on SLOs)",
+      "by": "Google · O'Reilly · 웹 공개",
+      "kind": "book",
+      "url": "https://sre.google/workbook/table-of-contents/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "SLO·오류 예산·소진 속도 알림을 실제로 정하는 절차 — 감시 자동화와 관측 우대 줄."
+    },
+    {
+      "id": "gregg-sysperf",
+      "title": "Systems Performance: Enterprise and the Cloud, 2nd Edition",
+      "by": "Brendan Gregg · Addison-Wesley · 2020",
+      "kind": "book",
+      "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+      "lang": "en",
+      "level": "심화",
+      "why": "리눅스에서 CPU·메모리·파일시스템·디스크·네트워크 성능을 재고 가르는 법 — '앱부터 펌웨어까지' 성능 줄과 리눅스 운영 요건."
+    },
+    {
+      "id": "use-method",
+      "title": "The USE Method",
+      "by": "Brendan Gregg",
+      "kind": "doc",
+      "url": "https://www.brendangregg.com/usemethod.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "자원마다 사용률·포화·오류를 차례로 보는 점검표 — 성능 튜닝 우대 줄의 첫걸음."
+    },
+    {
+      "id": "hpbn",
+      "title": "High Performance Browser Networking",
+      "by": "Ilya Grigorik · O'Reilly · 2013 · 웹 무료 공개",
+      "kind": "book",
+      "url": "https://hpbn.co/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "TCP·TLS·HTTP 가 지연에 무엇을 더하나를 숫자로 설명 — 프로토콜 요건과 네트워크 성능 우대 줄."
+    },
+    {
+      "id": "wiki-http",
+      "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트의 책)",
+      "kind": "internal",
+      "url": "/wiki/http-basic",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "와이어에 실제로 오간 요청·응답으로 HTTP 를 읽는 연습 — 프로토콜 요건의 기본."
+    },
+    {
+      "id": "k8s-docs-ko",
+      "title": "쿠버네티스 문서 (한국어)",
+      "by": "Kubernetes 프로젝트",
+      "kind": "doc",
+      "url": "https://kubernetes.io/ko/docs/home/",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "StatefulSet·오퍼레이터 패턴·클러스터 관리 — 쿠버네티스 우대 줄과 자동화 업무."
+    },
+    {
+      "id": "wiki-k8s",
+      "title": "쿠버네티스 입문 (우리 사이트의 책)",
+      "kind": "internal",
+      "url": "/wiki/kubernetes",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "kubectl 이 돌려준 Pending·CrashLoopBackOff 를 읽는 연습 — 클러스터를 관리하려면 먼저 손에 익힌다."
+    },
+    {
+      "id": "wiki-docker",
+      "title": "개발자를 위한 도커 (우리 사이트의 책)",
+      "kind": "internal",
+      "url": "/wiki/docker",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "이미지 빌드·실행을 명령과 출력으로 익힌다 — CI/CD 우대 줄의 바탕."
+    },
+    {
+      "id": "terraform-docs",
+      "title": "Terraform 문서 · What is Terraform?",
+      "by": "HashiCorp",
+      "kind": "doc",
+      "url": "https://developer.hashicorp.com/terraform/intro",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "인프라를 코드로 적고 plan/apply 로 바꾸는 기본 — 코드형 인프라를 믿는 팀과 클라우드 우대 줄."
+    },
+    {
+      "id": "atlas-arch-automation",
+      "title": "MongoDB Atlas Architecture Center · Guidance for Atlas Automated Infrastructure Provisioning",
+      "by": "MongoDB",
+      "kind": "doc",
+      "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Atlas 를 Admin API·CLI·Terraform·쿠버네티스 오퍼레이터로 다루는 회사 공식 안내 — Atlas 가 무엇을 자동화하게 내놓는지 안다."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 정재부·김영준·이도경 옮김 · 위키북스 · 2018",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "복제·장애 조치·부분 고장 — 수십만 클러스터와 백업 복제를 떠받치는 분산 시스템 기초."
+    },
+    {
+      "id": "python-devops",
+      "title": "Python for DevOps",
+      "by": "Noah Gift · Kennedy Behrman · Alfredo Deza · Grig Gheorghiu · O'Reilly · 2019",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/python-for-devops/9781492057680/",
+      "lang": "en",
+      "level": "실무",
+      "why": "파이썬으로 자동화 도구·CLI·클라우드 작업을 짜는 법 — '스크립트를 넘는 언어'와 자동화 도구 요건."
+    },
+    {
+      "id": "observability-eng",
+      "title": "Observability Engineering",
+      "by": "Charity Majors · Liz Fong-Jones · George Miranda · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/observability-engineering/9781492076438/",
+      "lang": "en",
+      "level": "실무",
+      "why": "큰 분산 시스템을 지표·이벤트·추적으로 들여다보는 법 — 관측 우대 줄."
+    },
+    {
+      "id": "otel-docs",
+      "title": "OpenTelemetry 문서 · Observability primer",
+      "by": "OpenTelemetry 프로젝트(CNCF)",
+      "kind": "doc",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "지표·로그·추적의 뜻과 잇는 법을 짧게 — 관측 우대 줄의 낱말 정리."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "리눅스 운영과 성능 재기",
+      "time": "3~4주",
+      "goal": "리눅스 서버에서 CPU·메모리·디스크·네트워크 병목을 도구로 가르고 설명한다",
+      "task": "가상 머신 하나에 일부러 CPU·디스크 부하를 거는 스크립트를 돌리고, USE 점검표대로 vmstat·iostat·perf 출력을 읽어 '무엇이 포화됐나' 한 쪽 보고서를 쓴다",
+      "resources": [
+        "use-method",
+        "gregg-sysperf"
+      ]
+    },
+    {
+      "title": "프로토콜 실패를 단계별로 가르기",
+      "time": "1~2주",
+      "goal": "접속 실패가 DNS·TCP·TLS·HTTP 중 어디서 났는지 말한다",
+      "task": "로컬에 만료된 인증서와 잘못된 DNS 레코드를 가진 가상 서비스를 띄우고, curl·dig·openssl 로 단계별 시간과 오류를 찍어 표로 정리한다",
+      "resources": [
+        "hpbn",
+        "wiki-http"
+      ]
+    },
+    {
+      "title": "자동화 도구를 소프트웨어로 만들기",
+      "time": "2~3주",
+      "goal": "테스트가 붙은, 여러 번 돌려도 같은 결과를 내는 자동화 도구를 만든다",
+      "task": "가상 서비스 목록(원하는 개수)과 실제 상태를 읽어 차이만 고치는 reconcile CLI 를 Python 또는 Go 로 만들고, dry-run 옵션과 단위 테스트를 붙인다",
+      "resources": [
+        "python-devops",
+        "terraform-docs",
+        "atlas-arch-automation"
+      ]
+    },
+    {
+      "title": "쿠버네티스 위에서 감시와 SLO",
+      "time": "3~4주",
+      "goal": "작은 클러스터에 서비스를 올리고 SLO·소진 속도 알림까지 건다",
+      "task": "kind 클러스터에 StatefulSet 데이터베이스 3개와 지표 수집기를 올리고, 쓰기 성공률 SLO 하나와 1시간·6시간 소진 속도 알림 규칙을 만든 뒤 일부러 파드 하나를 죽여 알림이 어떻게 반응하는지 기록한다",
+      "resources": [
+        "k8s-docs-ko",
+        "wiki-k8s",
+        "sre-workbook",
+        "otel-docs"
+      ]
+    },
+    {
+      "title": "당번과 사후 검토 연습",
+      "time": "꾸준히",
+      "goal": "장애 하나를 완화 → 원인 → 후속 자동화 순서로 설명한다",
+      "task": "앞 단계에서 일으킨 장애로 비난 없는 사후 기록(타임라인·영향·원인·후속 조치)을 쓰고, 후속 조치 하나를 실제 자동화 코드로 만든다",
+      "resources": [
+        "sre-book",
+        "sre-book-ko",
+        "observability-eng"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $111,000 ~ $218,000**이 적혀 있고 주식·직원 주식 구매 등이 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $111,000",
+        "amount": 14985,
+        "basis": "공고 · 2026년",
+        "note": "미국 근무자 기준. 오퍼는 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $218,000",
+        "amount": 29430,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"
+      },
+      {
+        "label": "MongoDB 직원 중간값 총보상",
+        "value": "연 $290,954",
+        "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+        "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 포함 총액이고 전 세계 직원 기준이라 이 자리 기본급과 같은 기준이 아니다 [10]"
+      }
+    ],
+    "how": "뉴욕시는 2022-11-01 부터 시 안에서 일할 자리의 공고에 급여 범위(최저·최고)를 적게 한다 [11]. 범위가 두 배 가까이 넓은 것은 근무 경험·지역에 따라 다른 값을 한 공고로 받기 때문으로 보인다 {추론}. 원화 막대(amount)는 $1 = 1,350원으로 어림한 값이다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식",
+        "detail": "자격이 되는 직원에게 주식(equity) 보상"
+      },
+      {
+        "name": "직원 주식 구매",
+        "detail": "직원 주식 구매 프로그램(ESPP) 참여"
+      },
+      {
+        "name": "휴가",
+        "detail": "유연 유급 휴가(flexible paid time off)"
+      },
+      {
+        "name": "육아휴직",
+        "detail": "성별 구분 없이 20주 전액 유급"
+      },
+      {
+        "name": "난임·입양",
+        "detail": "난임·입양 지원(Carrot — 비용 90% 환급)"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k)"
+      },
+      {
+        "name": "마음 건강",
+        "detail": "정신 건강 상담, Headspace 무료"
+      },
+      {
+        "name": "의료",
+        "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"
+      },
+      {
+        "name": "근무 방식",
+        "detail": "하이브리드 — 뉴욕 거주자 기준"
+      }
+    ],
+    "note": "공고 끝의 복지 문단이고 미국 근무자에게만 해당한다고 밝혔다(2026-12 기준) [1]. Carrot 90% 환급·Headspace 는 회사 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [12]. 근무 방식은 같은 공고다 [1]. 한도·금액은 미국 기준을 확인하지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "MongoDB 본사(뉴욕)",
+    "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+    "postal": "10019",
+    "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+    "near": "맨해튼 미드타운 브로드웨이 {추론}",
+    "note": "공고 근무지는 New York City 이고 뉴욕에 사는 지원자와 하이브리드로 일하고 싶다고 적었다 [1]. 주소는 SEC 에 낸 연례 보고서(10-K)의 본사 주소다 [9]. 팀 자리가 본사와 다를 수 있다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "리눅스에서 사용자가 많은 서비스를 몇 년 운영하며 당번을 서 본 엔지니어",
+      "반복 운영을 Python·Go 도구로 바꿔 온 사람 — 무엇을 얼마나 줄였는지 숫자로 말할 수 있는 사람",
+      "쿠버네티스·Terraform 과 클라우드 하나를 깊게 다뤄 본 사람"
+    ],
+    "hard": [
+      "뉴욕 거주 전제 하이브리드 — 한국에서 바로 지원하기는 어렵다[1]",
+      "매주 돌아가는 당번이 조건이다[1]",
+      "리눅스 위 큰 서비스 운영 3년 이상 — 개발만 해 온 경력은 운영 경험으로 따로 보여 줘야 한다 {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "하루 10억 개 지표를 받는 파이프라인을 설계한다면 무엇이 먼저 한계에 닿나? 몰리는 시간은 어떻게 받나?",
+      "a": "첫 업무 줄의 숫자 [1][15]"
+    },
+    {
+      "q": "직접 겪은 장애 하나를 영향·완화·원인·후속 조치 순서로 설명해 달라. 후속 조치로 무엇을 자동화했나?",
+      "a": "당번·resilience 줄과 리눅스 운영 3년 요건 [1][14][17]"
+    },
+    {
+      "q": "어떤 쿼리가 갑자기 느려졌다. 앱부터 커널·디스크까지 어떤 순서로 무엇을 재겠나?",
+      "a": "'앱부터 펌웨어까지' 성능 줄 [1][3][20]"
+    },
+    {
+      "q": "사용자가 '접속이 안 된다'고 한다. DNS·TLS·HTTP 중 어디서 깨졌는지 어떻게 가르나?",
+      "a": "프로토콜 요건 [1][22][23][24]"
+    },
+    {
+      "q": "자동화가 오히려 사고를 키운 적이 있나? 자동화에 어떤 안전장치를 두나?",
+      "a": "'automate all the things' 요건과 회사의 생성기 사례 [1][2][4]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "MongoDB Careers · Site Reliability Engineer 3",
+      "url": "https://www.mongodb.com/careers/job/?gh_jid=7821316",
+      "kind": "posting",
+      "date": "2026-12-08",
+      "note": "Greenhouse 공고(처음 게시 2026-04-21, 갱신 2026-12-08) · 뉴욕 하이브리드. 팀 소개(전 세계 저지연·데이터 보관 규정, 코드형 인프라·자가 치유, 다른 팀과 경계가 부드럽다)·업무 5줄·자격 5줄·우대 5줄·미국 기본급 $111,000—$218,000·복지 문단"
+    },
+    {
+      "n": 2,
+      "title": "MongoDB 엔지니어링 블로그 · Carrying Complexity, Delivering Agility",
+      "url": "https://www.mongodb.com/company/blog/engineering/carrying-complexity-delivering-agility",
+      "kind": "company",
+      "date": "2025-09-25",
+      "note": "Akshat Vig(Distinguished Engineer)·Ashish Kumar(Technical Fellow). 클러스터는 여러 가용 영역의 복제 세트로 시작, 몇 초 안에 장애 조치. 엔지니어·당번·PM·리더의 주간 검토, '자동화 하나가 사고 한 종류를 없앤다'. TLA+·결정적 시뮬레이션을 CI 회귀 관문으로. 한 복제 세트가 AWS·GCP·Azure 에 걸칠 수 있다"
+    },
+    {
+      "n": 3,
+      "title": "MongoDB 엔지니어링 블로그 · MongoDB 8.0: Improving Performance, Avoiding Regressions",
+      "url": "https://www.mongodb.com/company/blog/engineering/mongodb-8-0-improving-performance-avoiding-regressions",
+      "kind": "company",
+      "date": "2025-04-02",
+      "note": "Mark Benvenuto(Senior Staff Engineer). 주요 벤치마크 5% 넘는 후퇴는 커밋을 되돌림, perf_event_open 으로 CPU 명령어 수를 세어 0.2% 허용, Intel VTune·Linux perf 로 후퇴 추적"
+    },
+    {
+      "n": 4,
+      "title": "MongoDB 블로그 · How Auto-Generating Terraform Improved Our APIs and Customer Experience",
+      "url": "https://www.mongodb.com/company/blog/technical/how-auto-generating-terraform-improved-our-apis-customer-experience",
+      "kind": "company",
+      "date": "2026-06-25",
+      "note": "Agustin Bettati·Marco Suma. API 출시 → Terraform 자원까지 4~10주, OpenAPI 명세가 바뀔 때마다 CI·GitHub Actions 가 생성기를 돌려 PR. 자원당 1~1.5주 → 1~2일, 계약이 모호하면 오류로 멈춤"
+    },
+    {
+      "n": 5,
+      "title": "MongoDB 문서 · Guidance for Atlas Automated Infrastructure Provisioning (Atlas Architecture Center)",
+      "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/",
+      "kind": "company",
+      "note": "Admin API·Atlas CLI·Terraform 공급자·Go SDK·CloudFormation·Atlas Kubernetes Operator"
+    },
+    {
+      "n": 6,
+      "title": "MongoDB 문서 · Atlas Cloud Providers",
+      "url": "https://www.mongodb.com/docs/atlas/reference/cloud-providers/",
+      "kind": "company",
+      "note": "AWS·Google Cloud·Azure 세 곳, 클라우드마다 지역 수십 개. AWS 전용 클러스터 2세대는 m8g·r8g 인스턴스"
+    },
+    {
+      "n": 7,
+      "title": "MongoDB 채용 · Manager, Site Reliability Engineering - Storage Layer Service",
+      "url": "https://www.mongodb.com/careers/job/?gh_jid=7957589",
+      "kind": "posting",
+      "date": "2026-12-08",
+      "note": "같은 회사 SRE 조직의 매니저 공고(코크). 쿠버네티스 생태계·Terraform·Crossplane·Operator, SLO·용량 계획 — 같은 회사 앞선 풀이에서 확인"
+    },
+    {
+      "n": 8,
+      "title": "MongoDB 엔지니어링 블로그 · The Ground Beneath the Database",
+      "url": "https://www.mongodb.com/company/blog/engineering/ground-beneath-database",
+      "kind": "company",
+      "date": "2026-10-08",
+      "note": "Atlas Infinite 저장층 — 같은 회사 앞선 풀이에서 확인. 이 풀이에서는 배경으로만"
+    },
+    {
+      "n": 9,
+      "title": "SEC EDGAR · MongoDB 10-K(2026 회계연도)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+      "kind": "company",
+      "date": "2026-03",
+      "note": "본사 주소 1633 Broadway, 38th Floor, New York — 같은 회사 앞선 풀이에서 확인"
+    },
+    {
+      "n": 10,
+      "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+      "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+      "kind": "company",
+      "date": "2026-05",
+      "note": "2026 회계연도 직원 중간값 총보상 $290,954"
+    },
+    {
+      "n": 11,
+      "title": "NYC Commission on Human Rights · Salary Transparency in Job Advertisements",
+      "url": "https://www.nyc.gov/site/cchr/media/pay-transparency.page",
+      "kind": "reference",
+      "note": "2022-11-01 시행"
+    },
+    {
+      "n": 12,
+      "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+      "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+      "kind": "company",
+      "date": "2025-10-04",
+      "note": "2023-02 글, 2025-10 갱신 — Carrot 90%, Headspace"
+    },
+    {
+      "n": 13,
+      "title": "Google SRE Book · Eliminating Toil",
+      "url": "https://sre.google/sre-book/eliminating-toil/",
+      "kind": "reference",
+      "note": "toil — 손으로·반복·자동화 가능·오래 남는 가치 없음·서비스와 함께 커짐"
+    },
+    {
+      "n": 14,
+      "title": "Google SRE Book · Being On-Call",
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "kind": "reference",
+      "note": "당번 부담, 운영 일을 엔지니어 시간의 절반 아래로"
+    },
+    {
+      "n": 15,
+      "title": "Google SRE Book · Monitoring Distributed Systems",
+      "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+      "kind": "reference",
+      "note": "네 가지 황금 신호, 사람을 부르는 알림은 행동이 필요할 때만"
+    },
+    {
+      "n": 16,
+      "title": "Google SRE Workbook · Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "kind": "reference",
+      "note": "오류 예산 소진 속도(burn rate) 알림"
+    },
+    {
+      "n": 17,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Kubernetes 문서 · Operator pattern",
+      "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+      "kind": "reference"
+    },
+    {
+      "n": 19,
+      "title": "OpenTelemetry 문서 · Observability primer",
+      "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Brendan Gregg · The USE Method",
+      "url": "https://www.brendangregg.com/usemethod.html",
+      "kind": "reference",
+      "note": "자원마다 사용률·포화·오류"
+    },
+    {
+      "n": 21,
+      "title": "MongoDB 문서 · Back Up Your Cluster (Cloud Backup overview)",
+      "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/",
+      "kind": "company",
+      "note": "M10 이상, 클라우드 자체 스냅숏. 여러 지역 스냅숏 배포는 스냅숏과 oplog 를 다른 지역에 복사. AWS 세 영역 이상·Azure ZRS(지원 지역)·GCP 여러 영역"
+    },
+    {
+      "n": 22,
+      "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+      "url": "https://www.rfc-editor.org/rfc/rfc8446",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "RFC 1034 · Domain Names - Concepts and Facilities",
+      "url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "kind": "reference",
+      "note": "TTL 과 캐시"
+    },
+    {
+      "n": 24,
+      "title": "RFC 9110 · HTTP Semantics",
+      "url": "https://www.rfc-editor.org/rfc/rfc9110",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "Google SRE Book · Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Kubernetes 문서 · StatefulSets",
+      "url": "https://kubernetes.io/docs/concepts/workloads/controllers/statefulset/",
+      "kind": "reference"
+    }
+  ],
+  "caveat": "이 팀이 직접 한 발표·영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고·같은 회사 SRE 매니저 공고·엔지니어링 블로그 세 편(복잡함을 떠안기·8.0 성능·Terraform 자동 생성)·Atlas 문서(자동화·클라우드·백업)이고, 이 팀의 실제 도구·SLO·당번 규모는 공개되지 않았습니다 — 그 부분은 Google SRE 책·워크북, 쿠버네티스·OpenTelemetry 문서, Brendan Gregg 의 USE 방법, RFC 같은 공개 문서로 '보통 이런 것'을 보였습니다. 새 구조 Atlas Infinite 의 공용 저장층은 따로 SRE 매니저 공고가 있어[7][8] 이 자리는 그보다 넓은 Atlas 전체 인프라 쪽으로 보입니다 {추론}. 첫 업무 줄 원문은 220자를 넘어 화면 검사 때문에 줄바꿈 하나만 넣었습니다. 예시 코드의 숫자는 가상입니다. 2026-12-10 기준."
+}

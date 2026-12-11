@@ -1,0 +1,396 @@
+{
+  "id": "roblox-principal-rendering-engineer",
+  "company": "Roblox",
+  "role": "수석 렌더링 엔지니어",
+  "team": "Engine · Rendering 팀",
+  "jobs": ["ats-greenhouse:roblox:8036287"],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Roblox 가 처음부터 직접 만든 렌더링 엔진에서 **새 그래픽 기법을 조사·구현하고, 성능·안정성을 끌어올리는** 수석 자리입니다. 공고는 이 엔진이 DirectX 9/11·OpenGL·GNM(플레이스테이션)·Metal·Vulkan 을 모두 받친다고 적었습니다.[1]",
+    "env": "제작자가 만든 세계를 **2GB 램 안드로이드부터 고성능 PC·콘솔·VR 까지 같은 빌드로** 돌립니다.[3][10] 미리 굽기(bake)·손 최적화를 허용하지 않고 모든 물체가 언제든 움직일 수 있어서[2][4], 회사는 캐싱·증분 계산·우아한 품질 낮추기(graceful degradation)로 버틴다고 직접 말합니다.[1][2] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "AAA 게임처럼 '한 기기용으로 가장 예쁘게'가 아니라, **누가 만들었는지 모를 장면을 10만 종 기기에서 안 죽고 최대한 예쁘게** 그리는 사람. 실시간 렌더링 6년 이상과 GPU API·셰이더·메모리 감각을 요구합니다.[1][2]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Help investigate and implement rendering techniques to make ROBLOX graphics more immersive and expressive",
+      "short": "조명·그림자·재질 같은 새 그래픽 기법을 조사해 Roblox 엔진에 직접 넣는 일.",
+      "why": "공고는 '흔히 쓰는 렌더링 기법이 이 플랫폼에는 그대로 안 맞아 새 해법이 필요하다'고 적었습니다.[1] 이유는 세 가지입니다 — 장면을 미리 계산해 둘 수 없고(모든 물체가 움직일 수 있음), 제작자가 기술별 설정(그림자 바이어스 같은 것)을 만지지 않게 하며, 같은 장면이 가장 약한 기기에서도 돌아야 합니다.[2][4]",
+      "actually": {
+        "intro": "회사가 발표로 공개한, 지금까지 이 팀이 들여온 기법의 실제 모습입니다.",
+        "items": [
+          "**복셀 조명** — 장면을 작은 상자(복셀) 격자로 바꿔 CPU 에서 빛을 계산하고, 매 프레임 몇 덩어리만 다시 계산해 GPU 로 올립니다. 가장 약한 기기에서도 도는 바닥 조명입니다.[4]",
+          "**그림자 지도(Shadow map)** — 해 그림자를 1~4단 계단식(cascade)으로 나누고, 먼 단은 타일로 쪼개 바뀐 타일만 다시 그립니다. 부드러운 그림자는 EVSM(지수 분산 그림자 지도)으로 냅니다.[4]",
+          "**Forward+** — 화면을 타일로 나눠 타일마다 닿는 조명만 계산해 모든 국소 조명에 그림자를 답니다. 가장 높은 품질 단계입니다.[2]",
+          "**조명 설정 통합(Unified Lighting, 2025)** — 기술 이름(Voxel·ShadowMap·Future) 대신 '사실적/부드러운' 스타일과 '품질 우선' 두 값만 고르게 바꿨습니다. 기기에 맞게 엔진이 알아서 고르게 하려는 것입니다.[7]",
+          "**가려진 물체 빼기(Occlusion culling, 2024~)** — 제작자 손 없이 클라이언트가 가려진 물체를 안 그립니다. 공포 게임 한 곳에서 저가 안드로이드 프레임 시간이 약 33% 줄었다고 밝혔습니다.[8] 이 공고와 같은 직함(수석 렌더링 엔지니어)의 사람이 2026년 GDC 에서 이 주제로 발표했습니다.[11]"
+        ]
+      },
+      "how_far": "수석 자리라 '논문 하나 구현'보다 **이 기법을 어느 기기 단계에서 켜고, 못 켜는 기기에서는 무엇으로 대신할지**까지 설계하는 것이 기대치입니다.[2][4] {추론} 최소선은 기법 하나를 가장 높은 품질 단계와 가장 낮은 단계 양쪽에서 설명할 수 있는 것입니다.{추론}",
+      "refs": [1, 2, 4, 7, 8, 11],
+      "study": ["rbx-reac", "rbx-pvr-talk", "rtr4"]
+    },
+    {
+      "section": "task",
+      "quote": "Learn about our community and work with technical artists to understand the present and future needs of our creators",
+      "short": "제작자·테크니컬 아티스트가 실제로 무엇을 만들고 무엇이 막히는지 듣고 기능 방향을 정하는 일.",
+      "why": "Roblox 는 미술을 직접 만들지 않고 스타일도 정하지 않습니다 — 세계는 제작자가 만듭니다.[2] 그래서 렌더링 기능은 '제작자가 높은 수준의 개념으로 만들면 엔진이 기기에 맞게 그린다'는 약속 위에 있고, 제작자에게 허용하는 것은 '이 물체가 얼마나 중요한가' 같은 힌트 정도입니다.[2] 이 경계를 정하려면 제작자 쪽 사정을 알아야 합니다.",
+      "actually": {
+        "intro": "회사 발표와 공지에서 보이는 '제작자 요구 → 렌더링 결정'의 예입니다.",
+        "items": [
+          "회사는 매일 메시 약 120만 개·이미지 약 160만 개가 올라오고, 상위 1,000개 게임의 약 26%가 그날 업데이트를 낸다고 밝혔습니다 — 무엇이 올지 모르는 입력입니다.[3]",
+          "발표자가 직접 카탈로그 자산을 수천 개 이어 붙여 만든 시험 장면은 약 17만 2천 개 객체·5,940만 삼각형·그리기 호출 약 3,500번이었습니다. 일반 제작자의 장면이 이렇다는 뜻입니다.[3]",
+          "조명 설정을 기술 이름에서 '스타일' 두 값으로 바꾼 것은 제작자가 기술을 몰라도 되게 하려는 결정입니다.[7]",
+          "아바타 옷·애니메이션을 어떤 아바타에도 맞게 하려고 아바타를 한 덩어리로 굽지 않는다고 경영진이 말했습니다 — 렌더링 최적화가 이 약속을 깨면 안 됩니다.[10]"
+        ]
+      },
+      "how_far": "테크니컬 아티스트(그래픽 기술과 미술 사이를 잇는 사람)와 **같은 말로 이야기할 수 있는 정도** — 재질·조명 매개변수가 화면에서 무엇을 바꾸는지, 왜 어떤 설정은 제작자에게 열지 않는지를 설명할 수 있으면 됩니다.[2][7] {추론}",
+      "refs": [2, 3, 7, 10],
+      "study": ["rbx-slim-talk", "rbx-techtalk26"]
+    },
+    {
+      "section": "task",
+      "quote": "Help improve the performance and stability of our game engine",
+      "short": "느린 프레임과 크래시를 줄이는 일 — 특히 저가 모바일에서.",
+      "why": "회사 원칙 첫 줄이 '성능은 무엇보다 확장성'이고 '절대 죽지 않는다'입니다.[2] 기기가 약 10만 종이고 대부분 저전력·오래된 기기라서[2], 한 장면을 고성능 PC 와 2GB 램 안드로이드가 같이 돌려야 합니다.[10]",
+      "actually": {
+        "intro": "회사가 공개한 성능·안정성 작업입니다.",
+        "items": [
+          "**FrameRateManager** — 기기 성능을 지켜보며 렌더링 단계(해만 있는 조명 ~ 모든 동적 조명 + 그림자), 그리는 거리, 후처리, 시간·메모리 예산을 자동으로 바꿉니다.[2]",
+          "**시간 나눠 하기** — 그림자 지도·복셀·심지어 정점 버퍼 만들기까지 프레임마다 정해진 예산만큼만 합니다.[2]",
+          "**메모리 할당기 교체** — 기기마다 다른 OS 할당기 위에 자기 할당기를 얹어 크래시율·프레임·흔들림(jitter)이 나아졌다고 말했습니다.[10]",
+          "**Vulkan 이식** — 안드로이드 시험 장면(그리기 호출 840번)에서 GLES 38ms → Vulkan 13ms 로 CPU 시간이 줄었습니다.[5]",
+          "**SLIM** — 같은 장면을 데스크톱 470만·태블릿 240만·폰 110만 삼각형으로 낮춰, 기준 대비 삼각형 최대 98%·그리기 호출 74% 를 줄였습니다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "그리기 호출을 묶지 않으면 CPU 가 먼저 터진다 (발표 숫자로 거칠게)",
+          "lang": "python",
+          "code": "parts = 100_000\nper_draw_us = {\"GLES(발표 측정)\": 38_000 / 840, \"Vulkan(발표 측정)\": 13_000 / 840}\nfor api, us in per_draw_us.items():\n    print(f\"{api}: 호출당 {us:.1f}µs\")\n    for ratio in (1, 10, 100):\n        draws = parts // ratio\n        print(f\"  {ratio:>3}:1 로 묶으면 호출 {draws:>6}번 → CPU {draws * us / 1000:8.1f} ms\")",
+          "output": "GLES(발표 측정): 호출당 45.2µs\n    1:1 로 묶으면 호출 100000번 → CPU   4523.8 ms\n   10:1 로 묶으면 호출  10000번 → CPU    452.4 ms\n  100:1 로 묶으면 호출   1000번 → CPU     45.2 ms\nVulkan(발표 측정): 호출당 15.5µs\n    1:1 로 묶으면 호출 100000번 → CPU   1547.6 ms\n   10:1 로 묶으면 호출  10000번 → CPU    154.8 ms\n  100:1 로 묶으면 호출   1000번 → CPU     15.5 ms",
+          "note": "호출당 시간은 발표의 '프레임 전체 시간 ÷ 호출 수'라 실제 호출 비용보다 큽니다.[5] 그래도 회사가 물체 100개를 호출 1번으로 묶는 것을 목표로 삼는 이유는 보입니다.[2]"
+        }
+      ],
+      "how_far": "MicroProfiler 같은 프레임 분석 도구로 **'CPU 쪽 렌더 준비가 문제인지, GPU 가 문제인지'를 먼저 가르는 것**이 출발점입니다.[13] 회사도 기기·게임·설정 조합이 너무 많아 '배포해 보면 전체 그래프에서 평균에 묻힌다'고 털어놨습니다 — 기기 시험과 현장 지표를 같이 읽는 힘이 필요합니다.[2]",
+      "refs": [2, 3, 5, 10, 13],
+      "study": ["microprofiler", "rbx-vulkan-talk", "rbx-reac"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with other engineering and art teams",
+      "short": "물리·스트리밍·아바타·클라우드 팀과, 미술 쪽 팀 사이에서 렌더링 몫을 맞추는 일.",
+      "why": "Roblox 엔진은 렌더링만 따로 있지 않습니다. 세계 데이터(DataModel)는 서버가 소유하고 클라이언트는 필요한 부분만 받으며[3], 렌더링은 그 데이터의 바뀐 부분만 읽어 자기 구조를 만듭니다.[2] 자산 변환은 클라우드에서, 프레임 예산은 기기에서 정합니다.[3]",
+      "actually": {
+        "intro": "회사 발표에 나온 다른 팀과의 접점입니다.",
+        "items": [
+          "**엔진·스크립트 팀과** — 메인 스레드가 DataModel 을 잠그고 바뀐 것만 넘기면 렌더 스레드가 다음 프레임 시뮬레이션과 나란히 그립니다. 이 경계를 가볍게 유지해야 합니다.[2]",
+          "**클라우드·자산 팀과** — 텍스처 압축·메시 LOD 를 클라우드 변환기(transcoder)가 필요할 때 만들고 캐시합니다. 초당 요청 약 1,200만, 변환 서버 960대 규모입니다.[3]",
+          "**아바타 팀과** — 아바타도 다른 물체와 같은 길(LOD·가려진 물체 빼기)을 타게 합치는 작업을 말했습니다.[10]",
+          "**콘솔·VR 팀과** — 퀘스트와 안드로이드가 코드를 거의 같이 써서 한쪽을 빠르게 하면 다른 쪽도 빨라졌다고 했습니다.[10]"
+        ]
+      },
+      "how_far": "다른 팀의 시스템을 직접 고치기보다 **렌더링이 받을 데이터 모양과 예산을 계약처럼 정하는 일**이 수석의 몫입니다.[3][25] {추론}",
+      "refs": [2, 3, 10, 25],
+      "study": ["staffeng", "rbx-slim-talk"]
+    },
+    {
+      "section": "task",
+      "quote": "Take ownership of a project throughout its full lifecycle",
+      "short": "기능 하나를 조사 → 베타 → 전체 공개 → 옛 방식 정리까지 끝까지 맡는 일.",
+      "why": "Roblox 렌더링 기능은 단계별로 나갑니다. 조명 통합은 2025년 1월 Studio 베타로 시작해 7월에 모든 게임에 켜졌고, 옛 설정은 자동으로 새 값에 대응시킨 뒤 폐기 예고했습니다.[7] 가려진 물체 빼기도 윈도 PC → 안드로이드 뺀 전체 → 안드로이드 → 지형 지원 순으로 넓혔습니다.[8]",
+      "actually": {
+        "intro": "한 기능의 '전체 생애'에 들어가는 일입니다.",
+        "items": [
+          "조사·시제품 — 어떤 기기 단계에서 켤지, 못 켜는 기기에서 무엇으로 대신할지.[2][4]",
+          "Studio 베타 — 제작자 반응을 받아 설정 이름·기본값을 다듬기.[7]",
+          "단계적 공개 — 플랫폼별로 켜며 크래시·프레임 지표를 보기.[8]",
+          "호환성 — 예전 게임이 그대로 보이게 옛 설정을 새 설정에 대응시키기. 회사는 '과거에 만든 게임과 자산이 오늘도 돌아야 한다'고 공고에 적었습니다.[1][7]",
+          "정리 — 옛 경로 폐기. 메시 형식이 한때 10가지까지 늘었던 것을 변환기로 정리한 사례가 있습니다.[3]"
+        ]
+      },
+      "how_far": "설계 문서·공개 일정·지표 판단까지 혼자 끌고 가는 것이 기대치입니다. 코드만 넣고 손을 떼는 방식은 이 자리의 뜻과 다릅니다.[1] {추론}",
+      "refs": [1, 2, 3, 4, 7, 8],
+      "study": ["staffeng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Knowledge of C++ and shading languages",
+      "short": "엔진은 C++, 셰이더는 HLSL 로 한 번 쓰고 여러 API 용으로 바꿔 쓴다.",
+      "why": "Roblox 셰이더는 HLSL 로 쓰고, 자체 셰이더 컴파일러가 HLSL·SPIR-V·Metal 셰이딩 언어·GLSL 로 바꿉니다.[2] 셰이더 조합(permutation) 수는 일부러 적게, 손으로 정해 둡니다.[2] 엔진 본체는 C++ 이고 경영진도 C++ 코드 리뷰를 계속 본다고 말했습니다.[10]",
+      "actually": {
+        "intro": "이 엔진에서 C++·셰이더 지식이 쓰이는 곳입니다.",
+        "items": [
+          "HLSL → SPIR-V → MSL 로 바꾸는 도구 사슬(glslang·SPIRV-Tools·SPIRV-Cross).[6]",
+          "같은 셰이더를 모바일 GPU 에서 16비트 실수(mediump)로 돌려 레지스터 압력을 줄이기 — 공개 실험에서 PBR 셰이더 사이클이 9~20% 줄었습니다.[4]",
+          "C++ 쪽은 '바뀐 것만 다시 계산' 구조 — 물체 속성이 바뀌면 렌더 구조를 무효화 대기열에 넣는 방식.[2]",
+          "조명 계산은 저가 기기용 근사(Spherical Gaussian)와 고급 근사(GGX)를 같이 둡니다.[2]"
+        ]
+      },
+      "how_far": "C++ 은 '실무' — 메모리 배치·소유권·스레드 경계를 다룰 수 있어야 합니다. 셰이더는 '이 팀' 수준 — 하나의 셰이더가 여러 API·정밀도에서 같은 그림을 내게 쓸 수 있어야 합니다.[2][4]",
+      "level": "이 팀",
+      "refs": [2, 4, 6, 10],
+      "study": ["learnopengl", "effective-modern-cpp", "rbx-pvr-talk"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Knowledge of 3D math and computer graphics related algorithms",
+      "short": "행렬 변환·평면·오차 계산처럼 렌더링 알고리즘 밑바닥의 수학을 손으로 다룰 수 있어야 한다.",
+      "why": "이 팀의 대표 작업들이 수학 그 자체입니다. SLIM 은 부품마다 위치·회전·크기를 한 좌표계로 구워 합치고, 광선을 쏴 밖으로 안 보이는 삼각형을 지우고, 이차 오차(quadric error)로 메시를 줄입니다.[3] 회사는 지저분한 사용자 메시를 줄이는 방법을 논문으로도 냈습니다.[15][26]",
+      "actually": {
+        "intro": "회사 발표에 나온 수학입니다.",
+        "items": [
+          "**좌표 변환** — 부품 하나하나의 변환 행렬을 모델 공간으로 구워 경계를 지웁니다.[3]",
+          "**가시성** — 삼각형 위에 점을 뿌리고 여러 방향으로 광선을 쏴 하나라도 빠져나가면 남깁니다(보수적 규칙).[3]",
+          "**메시 줄이기** — 이차 오차 + 넓이 손실 벌점, 날카로운 모서리·UV 왜곡은 비용을 올립니다.[3] 바탕은 1997년 Garland·Heckbert 의 방법입니다.[24]",
+          "**그림자** — 화면 점마다 어느 계단(cascade)에 드는지 점-구 판정으로 고릅니다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "이차 오차 — 점이 원래 면에서 얼마나 벗어났나를 4×4 행렬 하나로",
+          "lang": "python",
+          "code": "import numpy as np\n\ndef plane_quadric(a, b, c, d):          # 평면 ax+by+cz+d=0\n    p = np.array([a, b, c, d], float)\n    return np.outer(p, p)\n\n# 정육면체 모서리 (1,1,1) 에 모이는 세 면: x=1, y=1, z=1\nQ = plane_quadric(1, 0, 0, -1) + plane_quadric(0, 1, 0, -1) + plane_quadric(0, 0, 1, -1)\n\nfor v in [(1, 1, 1), (1, 1, 0.9), (0.9, 0.9, 0.9), (0.5, 0.5, 0.5)]:\n    x = np.array([*v, 1.0])\n    print(v, \"오차 =\", round(float(x @ Q @ x), 4))",
+          "output": "(1, 1, 1) 오차 = 0.0\n(1, 1, 0.9) 오차 = 0.01\n(0.9, 0.9, 0.9) 오차 = 0.03\n(0.5, 0.5, 0.5) 오차 = 0.75",
+          "note": "오차 = 세 면까지 거리 제곱의 합입니다. 모서리를 합칠 때 이 값이 가장 작은 쪽부터 합치는 것이 기본 방법입니다.[24] Roblox 는 여기에 넓이 손실·UV 왜곡 벌점을 더했습니다.[3]"
+        }
+      ],
+      "how_far": "벡터·행렬·평면·광선-삼각형 판정을 **종이에 직접 풀 수 있는 정도**가 최소선입니다. 수석이면 '이 오차 기준이 왜 이 장면에서 틀리나'를 말할 수 있어야 합니다.[3] {추론}",
+      "level": "실무",
+      "refs": [3, 4, 15, 24, 26],
+      "study": ["math-primer", "game-math-ko", "qem-paper", "rbx-simplify-paper"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Knowledge of one or more GPU APIs (OpenGL, DirectX and similar)",
+      "short": "GPU 에 일을 시키는 API 하나는 깊이 — Roblox 는 7가지 API 를 한 추상층 뒤에 둔다.",
+      "why": "Roblox 는 DirectX 9·11, 엑스박스용 DX11, OpenGL 2·3, OpenGL ES 2·3, Metal, Vulkan 을 하나의 공통 하드웨어 추상층(GfxCore) 뒤에 둡니다.[2] 공고는 플레이스테이션용 GNM 도 적었습니다.[1] 회사는 렌더러를 Vulkan 에 맞게 갈아엎지 않고, 단순한 즉시 모드 인터페이스로 각 API 를 바로 부른다고 밝혔습니다.[5]",
+      "actually": {
+        "intro": "API 지식이 실제로 쓰인 자리입니다.",
+        "items": [
+          "**Metal 이식(2016)** — 첫 동작판까지 약 10시간, 다듬기 약 2주. 그리기 준비 시간이 OpenGL 대비 2~3배 줄었습니다.[6]",
+          "**Vulkan 이식** — 2016년 11월 시작, 2018년 3월 전체 공개. 패스 경계에서만 이미지 상태를 바꾸고, 로드/스토어 설정으로 동기화를 추론합니다.[5]",
+          "**설명자(descriptor) 관리** — 세트를 2개까지만 쓰고, 풀 비율을 실제 장면 데이터로 정해 수십 MB 를 아꼈습니다.[5]",
+          "**모바일 타일 GPU** — MSAA 를 화면 메모리 밖으로 안 내보내고 칩 안에서 바로 합치기(on-chip resolve).[4][5]"
+        ]
+      },
+      "how_far": "API 하나(DX11·Vulkan·Metal 중)를 **렌더 패스·자원 상태·동기화까지** 설명할 수 있으면 출발선입니다. 나머지 API 는 '추상층이 무엇을 숨기고 무엇을 못 숨기나'를 알면 됩니다.[5] {추론}",
+      "level": "실무",
+      "refs": [1, 2, 4, 5, 6],
+      "study": ["vulkan-tutorial", "arm-vk-bp", "rbx-vulkan-talk"]
+    },
+    {
+      "section": "qualification",
+      "quote": "The ability to reason about code performance and memory consumption",
+      "short": "이 코드가 몇 ms·몇 MB 를 먹는지 미리 계산하고 측정으로 확인하는 힘.",
+      "why": "Roblox 는 렌더링·메모리·네트워크를 모두 **고정 예산**으로 다룹니다 — SLIM 은 GPU 메모리를 고정된 바이트 풀로 두고, '더한 바이트당 줄어드는 화면 오차'가 큰 것부터 올립니다.[3] 2GB 램 기기가 여전히 팔리는 시장도 대상입니다.[10]",
+      "actually": {
+        "intro": "회사 발표에 나온 '숫자로 따지기'의 예입니다.",
+        "items": [
+          "인스턴스 하나당 112바이트 — 하드웨어 인스턴싱 묶음(InstanceCluster)의 크기입니다.[2]",
+          "720p 4배 MSAA 색+깊이 = 28MB — 일시(transient) 첨부로 만들면 타일 GPU 에서 이 메모리를 아예 안 씁니다.[5]",
+          "그림자 모멘트를 모바일은 2개(RG16F), 데스크톱은 4개(RGBA16F)로 나눕니다.[4]",
+          "복셀 조명 덩어리 하나 32×32×16 = 128KB, 한 프레임에 1~4개 올립니다.[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "렌더 타깃·그림자·조명 데이터의 크기를 손으로 셈하기",
+          "lang": "python",
+          "code": "MiB = 1024 * 1024\nw, h, samples = 1280, 720, 4\ncolor, depth = 4, 4            # RGBA8 4바이트, D24S8 4바이트\nmsaa = w * h * samples * (color + depth)\nprint(f\"720p 4xMSAA 색+깊이: {msaa / MiB:.1f} MiB\")\n\nside = 2048                    # 그림자 지도 한 변\nrg16f, rgba16f = 4, 8          # 모멘트 2개 / 4개\nprint(f\"그림자 {side}² RG16F: {side*side*rg16f / MiB:.0f} MiB, RGBA16F: {side*side*rgba16f / MiB:.0f} MiB\")\n\nvoxels = 32 * 32 * 16\nchunk = 128 * 1024             # 발표: 덩어리 하나 = 128KB\nprint(f\"복셀 덩어리 {voxels}개 = {chunk // 1024} KiB → 복셀당 {chunk // voxels} 바이트, 한 프레임 1~4개 = {chunk//1024}~{4*chunk//1024} KiB\")\n\nfor fps in (30, 60, 72, 120):\n    print(f\"{fps}fps 한 프레임 예산: {1000 / fps:.2f} ms\")",
+          "output": "720p 4xMSAA 색+깊이: 28.1 MiB\n그림자 2048² RG16F: 16 MiB, RGBA16F: 32 MiB\n복셀 덩어리 16384개 = 128 KiB → 복셀당 8 바이트, 한 프레임 1~4개 = 128~512 KiB\n30fps 한 프레임 예산: 33.33 ms\n60fps 한 프레임 예산: 16.67 ms\n72fps 한 프레임 예산: 13.89 ms\n120fps 한 프레임 예산: 8.33 ms",
+          "note": "MSAA 28MB 는 발표 숫자와 맞습니다.[5] 그림자 지도 크기 2048 은 예로 든 값입니다(회사가 공개한 크기 아님). {추론}"
+        }
+      ],
+      "how_far": "**계산 → 측정 → 비교**를 한 바퀴 돌릴 수 있어야 합니다. 손으로 MB·ms 를 셈하고, 기기에서 MicroProfiler 로 잰 값과 맞춰 보는 것까지가 최소선입니다.[13] {추론}",
+      "level": "이 팀",
+      "refs": [2, 3, 4, 5, 10, 13],
+      "study": ["microprofiler", "arm-vk-bp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "6+ years experience in real-time rendering",
+      "short": "실시간 렌더링을 6년 넘게 — 게임·엔진에서 실제 출시한 그래픽 기능이 있어야 한다.",
+      "why": "수석 자리입니다. 렌더링 팀을 이끈 사람의 발표에 따르면 팀은 오래 엔지니어 한 명이었다가 2018년 약 4명, 2021년 약 15명으로 늘었습니다[2] — 사람 수에 비해 기기·API 범위가 넓어 혼자 큰 덩어리를 끌 경험이 필요합니다.{추론}",
+      "actually": {
+        "intro": "'실시간 렌더링 경력'으로 보통 보는 것들입니다. 회사가 기준을 공개하지 않아 일반적인 예입니다.{추론}",
+        "items": [
+          "출시한 게임·엔진에서 맡은 렌더링 기능(그림자·조명·후처리·LOD 등)과 그 성능 숫자.",
+          "프레임 분석 도구(RenderDoc·벤더 프로파일러)로 병목을 찾아 고친 경험 — 회사 발표도 벤더 도구 사용을 강조합니다.[4][5]",
+          "여러 플랫폼·API 에 같은 기능을 낸 경험.[2]"
+        ]
+      },
+      "how_far": "년수 자체보다 **'내가 만든 렌더링 기능이 몇 ms 였고 어느 기기에서 무엇을 포기했나'**를 숫자로 말할 수 있는지가 핵심입니다.{추론}",
+      "refs": [2, 4, 5],
+      "study": ["rtr4", "rtr4-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Interest in creating creative rendering techniques",
+      "short": "교과서 기법이 안 맞을 때 캐싱·증분 계산 같은 '꼼수'를 새로 만들어 내는 성향.",
+      "why": "공고 본문이 직접 말합니다 — 약한 기기용 단순한 그림조차 캐싱·증분 계산·우아한 품질 낮추기를 중심으로 한 창의적 아이디어로 된다고요.[1] 회사는 미리 굽기 대신 '대부분 프레임에 몇 개만 바뀐다'고 가정하고 최적화를 캐시합니다.[2]",
+      "actually": {
+        "intro": "회사가 공개한 '창의적 기법'의 실제 예입니다.",
+        "items": [
+          "**캐시되는 타일 그림자** — 먼 그림자는 타일로 쪼개 바뀐 타일만 다시 그리고, 흐림까지 타일 단위로 캐시합니다. 다만 해 방향이 바뀌면 캐시가 깨지고 '아직 좋은 해법을 못 찾았다'고 적었습니다.[4]",
+          "**그림자 MSAA** — 그림자 모멘트가 걸러질 수 있다는 점을 이용해 4배 MSAA 로 해상도를 2×2 줄이고 흐림을 작게 했습니다.[4]",
+          "**SLIM** — 한 자산이 아니라 세계 한 부분을 '변환 입력'으로 바꿔 합치고·줄이고·캐시합니다. 모양이 같은 모델은 해시가 같아 다른 게임 사이에서도 재사용됩니다.[3]",
+          "**품질 낮추기의 기준** — 게임 진행에 영향이 없으면 효과를 끄고, 아니면 시간을 나눠 늦게 갱신합니다.[2][4]"
+        ]
+      },
+      "how_far": "면접에서는 **'이 기법을 쓸 수 없는 조건(미리 계산 불가·약한 기기)에서 무엇으로 바꾸겠나'**를 스스로 설계해 보이는 것이 핵심일 가능성이 큽니다.{추론}",
+      "refs": [1, 2, 3, 4],
+      "study": ["rbx-pvr-talk", "rbx-slim-talk"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Passion about the state-of-the-art in rendering research",
+      "short": "SIGGRAPH·논문 같은 최신 렌더링 연구를 읽고 회사 문제에 맞게 옮기는 관심.",
+      "why": "Roblox 렌더링 팀은 연구 발표를 직접 합니다 — 2021년 엔진 구조 발표[2], 2026년 SIGGRAPH 실시간 렌더링 고급 과정의 SLIM 발표[3], 메시 줄이기 논문[15][26]. 회사는 사진 같은 그림을 플랫폼의 목표로 말하고 있습니다.[10][12]",
+      "actually": {
+        "intro": "회사가 말한 '다음 연구 방향'입니다(출시 기능이 아님을 회사가 밝혔습니다).[3]",
+        "items": [
+          "먼 SLIM 을 삼각형 대신 점 구름·가우시안 스플랫·임포스터로 그리기.[3]",
+          "전역 조명(GI)·가시성 같은 렌더링 일을 서버·클라우드에서 계산해 캐시하기.[3]",
+          "생성형 AI 로 자산을 키우기(up-sampling).[3][9]",
+          "Roblox Reality — 엣지 GPU 의 영상 세계 모델이 최종 화면을 만드는 하이브리드 구조. 2K·60Hz 목표지만 아직 실시간이 아니라고 회사가 밝혔습니다.[12]"
+        ]
+      },
+      "how_far": "최신 논문을 '읽었다'보다 **'우리 조건(미리 계산 불가·10만 종 기기)에 그대로 못 쓰는 이유와 바꿀 점'**을 말할 수 있어야 합니다.[2] {추론}",
+      "refs": [2, 3, 9, 10, 12, 15, 26],
+      "study": ["rbx-slim-talk", "rbx-simplify-paper"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Mobile or console development experience",
+      "short": "타일 구조 모바일 GPU 나 콘솔에서 그래픽을 내 본 경험 — 사용자의 큰 몫이 거기 있다.",
+      "why": "회사는 사용자 기기 분포가 PC·iOS·안드로이드 대략 3등분이라고 밝혔습니다.[2] 2023년 10월부터는 플레이스테이션 4·5 에서도 돌고(엑스박스는 그전부터)[14], 메타 퀘스트도 받칩니다.[10]",
+      "actually": {
+        "intro": "모바일·콘솔에서 이 팀이 다룬 일입니다.",
+        "items": [
+          "타일 GPU(PowerVR·Mali)에서 렌더 패스의 로드/스토어를 정확히 적어 메모리 대역폭 아끼기.[4][5] Arm 이 같은 주제를 예제와 측정으로 공개해 두었습니다.[23]",
+          "셰이더를 16비트 정밀도로 돌려 코어 사용률 올리기.[4]",
+          "그림자 흐림을 컴퓨트 셰이더로 옮겨 5×5 흐림에서 프레임이 40% 오른 PowerVR 측정.[4]",
+          "GLES2 기기에서 3D 텍스처가 없어 2D 아틀라스 두 번 읽기로 흉내 내기.[4]",
+          "콘솔: 엑스박스용 DX11 과 플레이스테이션용 GNM 백엔드.[1][2]"
+        ]
+      },
+      "how_far": "모바일이면 **타일 GPU 가 데스크톱과 무엇이 다른지**(대역폭·발열·메모리 없는 첨부)를 설명하고 고친 경험, 콘솔이면 고정 하드웨어에서 프레임을 맞춘 경험이 있으면 됩니다.[4][5] {추론}",
+      "refs": [1, 2, 4, 5, 10, 14],
+      "study": ["arm-vk-bp", "rbx-vulkan-talk", "rbx-pvr-talk"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+      "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있으며 정규직은 주식 보상과 복지를 따로 받는다고 적었습니다.[1][16] 캘리포니아는 공고에 급여 범위를 적게 합니다.[20] 위 '연봉' 칸에 정리했습니다.",
+      "refs": [1, 16, 20],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "실시간 렌더러에서 그림자·조명·LOD 같은 기능을 출시하고 ms 단위로 다듬어 본 사람[1][4]",
+      "Vulkan·Metal·DX 중 하나를 렌더 패스·동기화 수준까지 다뤄 본 사람[5][6]",
+      "저가 모바일·콘솔에서 '무엇을 포기할지'를 정해 본 사람[2][4]",
+      "미리 굽기 없이 동적 장면을 캐싱·증분 계산으로 버텨 본 사람[1][2]"
+    ],
+    "hard": [
+      "실시간 렌더링 6년 이상의 수석 자리 — 렌더링 전문 경력이 짧으면 문이 좁다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "AAA 식 '한 기기 최고 화질' 경험만으로는 부족하다 — 손 최적화·굽기 금지가 원칙이다[2]"
+    ]
+  },
+  "interview": [
+    {"q": "모든 물체가 언제든 움직이는 장면에서 해 그림자를 싸게 유지하려면?", "a": "계단식 + 먼 단 타일 캐시, 바뀐 타일만 다시. 해 방향 변화가 약점.[4]"},
+    {"q": "GLES2 폰과 고성능 PC 에 같은 조명 기능을 어떻게 내겠어요?", "a": "단계별 대체(복셀 → 그림자 지도 → Forward+), 자동 품질 조절.[2][4]"},
+    {"q": "부품 5만 개짜리 장면에서 그리기 호출을 어떻게 줄이겠어요?", "a": "공간 묶음·인스턴싱, 대부분은 안 바뀐다는 가정, 증분 재묶음.[2]"},
+    {"q": "모바일 타일 GPU 에서 MSAA 를 거의 공짜로 쓰려면?", "a": "일시 첨부 + 렌더 패스 안 해상(resolve), 스토어 안 하기.[5]"},
+    {"q": "메시 줄이기 결과에서 UV 가 찢어졌습니다. 무엇을 보겠어요?", "a": "속성 경계 처리·UV 왜곡 비용·비다양체 위상.[3][15]"},
+    {"q": "새 기능을 켰더니 전체 지표에 변화가 안 보입니다. 어떻게 판단하겠어요?", "a": "기기·게임·설정별로 쪼개 보기, 기기 시험·프로파일러.[2][13]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Principal Rendering Engineer", "url": "https://careers.roblox.com/jobs/8036287", "kind": "posting", "date": "2026-12-01 수집", "note": "업무 5줄·요건 9줄·엔진 소개(DX9/11·OpenGL·GNM·Metal·Vulkan)·기본급 범위·출근 방식"},
+    {"n": 2, "title": "Angelo Pesce · The (rendering) Architecture of Roblox (REAC 2021)", "url": "https://enginearchitecture.realtimerendering.com/downloads/reac2021_the_rendering_architecture_of_roblox.pdf", "kind": "company", "date": "2021", "note": "렌더링 팀장 발표 · 팀 규모, 약 10만 종 기기, 굽기 금지, FrameRateManager, 클러스터(FastCluster·InstanceCluster 112바이트), 지원 API, 셰이더 컴파일러, 조명 단계"},
+    {"n": 3, "title": "Sergey Makeev · SLIM: Scaling User-Generated 3D Worlds on Roblox (SIGGRAPH 2026 Advances in Real-Time Rendering)", "url": "https://www.advances.realtimerendering.com/s2026/content/SMAK_SIG26_SLIM-Scaling_User-Generated_3D_Worlds_on_Roblox_8_Aug_2026.pdf", "kind": "company", "date": "2026-08", "note": "발표 노트 전체 · 자산·세계 변환기, 기기별 삼각형 예산(470만/240만/110만), 메모리 예산, 메시 줄이기, 한계와 연구 방향"},
+    {"n": 4, "title": "Arseny Kapoulkine · David Hamill · Rendering Roblox: Vulkan Optimisations on PowerVR (GDC 2020)", "url": "https://zeux.io/data/gdc2020_pvr.pdf", "kind": "company", "date": "2020", "note": "품질 슬라이더, 복셀 조명, 캐시되는 타일 계단식 그림자, EVSM, 그림자 MSAA, 컴퓨트 흐림, 16비트 셰이더"},
+    {"n": 5, "title": "Arseny Kapoulkine · Joe Rozek · Getting Faster and Leaner on Mobile: Optimizing Roblox with Vulkan", "url": "https://zeux.io/data/reboot2019.pdf", "kind": "company", "date": "2019", "note": "Vulkan 이식 일정·점유율, 즉시 모드 추상층, 렌더 패스·설명자 관리, 840 호출 GLES 38ms → Vulkan 13ms, MSAA 28MB"},
+    {"n": 6, "title": "3 Years of Metal", "url": "https://about.roblox.com/newsroom/2020/05/3-years-metal", "kind": "company", "date": "2020-05-21", "note": "Metal 이식 회고 · 약 10시간 첫 동작판, 그리기 준비 2~3배, HLSL→SPIR-V→MSL 도구 사슬"},
+    {"n": 7, "title": "Let There Be (Unified) Light! Unified Lighting", "url": "https://devforum.roblox.com/t/let-there-be-unified-light-unified-lighting-enters-studio-beta/3401512", "kind": "company", "date": "2025-01-21 베타 · 2025-07-23 전체 공개", "note": "Roblox Rendering Team · LightingStyle·PrioritizeLightingQuality, 옛 Technology 대응·폐기"},
+    {"n": 8, "title": "Occlusion Culling Now Live in Roblox Client", "url": "https://devforum.roblox.com/t/occlusion-culling-now-live-in-roblox-client/3300953", "kind": "company", "date": "2024-12-10 · 2025 갱신", "note": "Roblox Rendering Team · 플랫폼 단계 공개, 저가 안드로이드 프레임 시간 약 33% 개선, 한계 목록"},
+    {"n": 9, "title": "Introducing SLIM: Scalable Lightweight Interactive Models", "url": "https://about.roblox.com/newsroom/2025/12/introducing-roblox-slim-scalable-lightweight-interactive-models", "kind": "company", "date": "2025-12-05", "note": "Varun Mani · 예시 장면 삼각형 2,000만 → 335만, 세 구역, Harmony, 앞으로 할 일"},
+    {"n": 10, "title": "Roblox Tech Talks EP26: The Roblox Engine", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "kind": "company", "date": "2025-05", "note": "자막 전체 읽음 · 같은 빌드로 모든 기기, 2GB 램 안드로이드, 메모리 할당기 교체, LOD·오케스트레이터, 아바타 통합, 사진 같은 그림 목표"},
+    {"n": 11, "title": "GDC 2026 · Optimizing a Large, Time-Critical Problem: Occlusion Culling at Roblox", "url": "https://schedule.gdconf.com/session/optimizing-a-large-time-critical-problem-occlusion-culling-at-roblox/914816", "kind": "company", "date": "2026-03-09", "note": "Earl Hammon(Principal Rendering Engineer) · 손 작업 없는 완전 동적 가려짐 판정(검색 요약으로 확인, 페이지 본문은 열리지 않음)"},
+    {"n": 12, "title": "Introducing the Roblox Hybrid Architecture (Roblox Reality)", "url": "https://about.roblox.com/newsroom/2026/04/roblox-reality-hybrid-architecture-democratizing-photorealistic-multiplayer-gaming", "kind": "company", "date": "2026-04-30", "note": "엣지 GPU 영상 세계 모델, 2K·60Hz 목표, 아직 실시간 아님"},
+    {"n": 13, "title": "Roblox Creator Docs · MicroProfiler", "url": "https://create.roblox.com/docs/performance-optimization/microprofiler", "kind": "reference", "note": "프레임 그래프 색(작업/렌더/GPU 대기), 모바일 기기에서 잡는 법"},
+    {"n": 14, "title": "Roblox available now on PlayStation", "url": "https://devforum.roblox.com/t/roblox-available-now-on-playstation/2641044", "kind": "company", "date": "2023-10-10", "note": "PS4·PS5, 엑스박스 앱 갱신"},
+    {"n": 15, "title": "Liu · Zhang · Yuksel · Simplifying Textured Triangle Meshes in the Wild", "url": "https://arxiv.org/abs/2409.15458", "kind": "reference", "date": "2024 공개 · 2025 학술지", "note": "Roblox 소속 저자 · 비다양체·여러 조각 메시를 이차 오차로 줄이기"},
+    {"n": 16, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "date": "2026-12 확인", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준"},
+    {"n": 17, "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04", "note": "보상·복지 부사장 — 분기 주식, 복지"},
+    {"n": 18, "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "reference", "date": "2026-02", "note": "표지의 본사 주소"},
+    {"n": 19, "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm", "kind": "reference", "date": "2026-04", "note": "2025년 직원 총보상 중간값 $394,921"},
+    {"n": 20, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "공고 급여 범위 표기 의무(2023~)"},
+    {"n": 21, "title": "Roblox Careers · Principal Software Engineer, GPU Compute", "url": "https://careers.roblox.com/jobs/7978492", "kind": "posting", "date": "2026", "note": "같은 회사 수석 자리 · 기본급 $345,040~$399,420"},
+    {"n": 22, "title": "Roblox Careers · Principal Engineer - ML Platform", "url": "https://careers.roblox.com/jobs/7872401", "kind": "posting", "date": "2026-05-05 게시", "note": "같은 회사 수석 자리 · 기본급 $295,250~$345,040"},
+    {"n": 23, "title": "Arm · Vulkan Best Practice for Mobile Developers", "url": "https://github.com/ARM-software/vulkan_best_practice_for_mobile_developers", "kind": "reference", "note": "Roblox 2019 발표가 함께 소개한 Arm 의 모바일 Vulkan 예제·설명"},
+    {"n": 24, "title": "Garland · Heckbert · Surface Simplification Using Quadric Error Metrics (SIGGRAPH 1997)", "url": "https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf", "kind": "reference", "date": "1997", "note": "이차 오차 메시 줄이기의 원 논문 (Roblox 자료 아님)"},
+    {"n": 25, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "권한 없이 여러 팀의 방향을 정하는 수석 엔지니어의 일 (Roblox 자료 아님)"},
+    {"n": 26, "title": "Controlling Quadric Error Simplification with Line Quadrics (SGP 2025)", "url": "https://about.roblox.com/publications/controlling-quadric-error-simplification-line-quadrics", "kind": "company", "date": "2025", "note": "Roblox 연구 · 이차 오차에 선 항을 더해 메시 줄이기를 조절"}
+  ],
+  "caveat": "렌더링 팀의 자기 발표가 많아(2019·2020·2021·2026 슬라이드, Tech Talks 자막) 업무 줄은 거의 회사 근거로 썼습니다. 다만 공개된 발표는 대부분 2019~2021년 것이라 지금 내부 구조는 바뀌었을 수 있습니다(예: 조명 설정은 2025년에 통합됨[7]). 2026년 GDC 가려짐 판정 발표는 일정 페이지 요약만 확인했고 본문은 읽지 못했습니다.[11] 경력 기준·면접 방식은 회사가 공개하지 않아 {추론} 으로 표시했습니다. 코드 예시는 직접 돌린 출력이고, 그리기 호출당 시간은 발표의 프레임 시간을 호출 수로 나눈 거친 값입니다.",
+  "resources": [
+    {"id": "rbx-reac", "title": "The (rendering) Architecture of Roblox (REAC 2021 슬라이드)", "by": "Angelo Pesce · Roblox · 2021", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://enginearchitecture.realtimerendering.com/downloads/reac2021_the_rendering_architecture_of_roblox.pdf", "why": "이 팀의 원칙(굽기 금지·안 죽기·시간 나누기)과 엔진 구조 한 장 그림. 업무 1·3·4줄을 회사 말로 먼저 잡는다."},
+    {"id": "rbx-slim-talk", "title": "SLIM: Scaling User-Generated 3D Worlds on Roblox (SIGGRAPH 2026)", "by": "Sergey Makeev · Roblox · 2026", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.advances.realtimerendering.com/s2026/content/SMAK_SIG26_SLIM-Scaling_User-Generated_3D_Worlds_on_Roblox_8_Aug_2026.pdf", "why": "지금 이 팀이 푸는 가장 큰 문제 — 기기별 예산·메시 줄이기·캐시. 요건 '연구'·'메모리' 줄의 실제 사례."},
+    {"id": "rbx-vulkan-talk", "title": "Getting Faster and Leaner on Mobile: Optimizing Roblox with Vulkan", "by": "Arseny Kapoulkine · Joe Rozek · 2019", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://zeux.io/data/reboot2019.pdf", "why": "여러 API 를 한 추상층 뒤에 두는 법과 Vulkan 렌더 패스·설명자 관리. 요건 'GPU API' 줄."},
+    {"id": "rbx-pvr-talk", "title": "Rendering Roblox: Vulkan Optimisations on PowerVR (GDC 2020)", "by": "Arseny Kapoulkine · David Hamill · 2020", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://zeux.io/data/gdc2020_pvr.pdf", "why": "복셀 조명·캐시 그림자·EVSM·모바일 셰이더 최적화를 숫자와 함께. 업무 1줄·요건 '창의적 기법'·'모바일' 줄."},
+    {"id": "rbx-techtalk26", "title": "Roblox Tech Talks EP26: The Roblox Engine", "by": "Roblox · 약 39분 · 2025", "kind": "video", "lang": "en", "free": true, "level": "입문", "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc", "why": "경영진이 말하는 엔진 목표(같은 빌드·즉시 입장·사진 같은 그림). 지원 전 회사 맥락 잡기."},
+    {"id": "microprofiler", "title": "MicroProfiler", "by": "Roblox Creator Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://create.roblox.com/docs/performance-optimization/microprofiler", "why": "Roblox 클라이언트의 프레임을 직접 쪼개 보는 도구. 폰에서 잡는 법까지 — 요건 '성능·메모리' 줄의 연습 도구."},
+    {"id": "rtr4", "title": "Real-Time Rendering, 4th Edition", "by": "Tomas Akenine-Möller 외 · CRC Press · 2018", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.realtimerendering.com/", "why": "그림자·조명·가속 알고리즘의 표준 교과서. Roblox 렌더링 팀장 발표 소개에도 이 책이 적혀 있다.[2]"},
+    {"id": "rtr4-ko", "title": "Real-Time Rendering 4판 한국어판", "by": "토마스 아케닌-묄러 외 · 2023", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://product.kyobobook.co.kr/detail/S000203170741", "why": "같은 교과서를 한국어로 — 경력 줄을 채우며 빈 장(그림자·가시성·성능)을 메울 때."},
+    {"id": "learnopengl", "title": "LearnOpenGL", "by": "Joey de Vries", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://learnopengl.com/", "why": "셰이더·그림자 지도·PBR 을 코드로 처음부터. 요건 'C++ 와 셰이딩 언어' 줄의 바닥."},
+    {"id": "vulkan-tutorial", "title": "Vulkan Tutorial", "by": "Alexander Overvoorde", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://vulkan-tutorial.com/", "why": "Vulkan 의 렌더 패스·동기화·설명자를 직접 짜 보기. 요건 'GPU API' 줄."},
+    {"id": "arm-vk-bp", "title": "Vulkan Best Practice for Mobile Developers", "by": "Arm", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/ARM-software/vulkan_best_practice_for_mobile_developers", "why": "타일 GPU 에서 로드/스토어·MSAA·설명자를 바꿨을 때 대역폭이 어떻게 달라지나를 예제로. 요건 '모바일'·'메모리' 줄."},
+    {"id": "math-primer", "title": "3D Math Primer for Graphics and Game Development (무료 웹판)", "by": "Fletcher Dunn · Ian Parberry", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://gamemath.com/book/", "why": "벡터·행렬·좌표 변환을 처음부터. 요건 '3D 수학' 줄."},
+    {"id": "game-math-ko", "title": "이득우의 게임 수학", "by": "이득우", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EB%93%9D%EC%9A%B0%EC%9D%98%20%EA%B2%8C%EC%9E%84%20%EC%88%98%ED%95%99", "why": "소프트웨어 렌더러를 직접 만들며 3D 수학을 한국어로. 요건 '3D 수학' 줄."},
+    {"id": "qem-paper", "title": "Surface Simplification Using Quadric Error Metrics", "by": "Michael Garland · Paul Heckbert · SIGGRAPH 1997", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf", "why": "SLIM 메시 줄이기의 바탕 알고리즘. 요건 '그래픽스 알고리즘' 줄의 고전."},
+    {"id": "rbx-simplify-paper", "title": "Simplifying Textured Triangle Meshes in the Wild", "by": "Hsueh-Ti Derek Liu · Xiaoting Zhang · Cem Yuksel", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2409.15458", "why": "Roblox 소속 저자들이 지저분한 사용자 메시를 줄이는 법. 요건 '최신 연구' 줄을 회사 문제로."},
+    {"id": "effective-modern-cpp", "title": "이펙티브 모던 C++", "by": "스콧 마이어스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B", "why": "현대 C++ 의 이동·소유권·동시성. 요건 'C++' 줄을 엔진 코드 리뷰에서 쓸 말로."},
+    {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "업무 4·5줄 — 권한 없이 여러 팀과 경계를 정하고 한 기능을 끝까지 끄는 수석의 일."}
+  ],
+  "study_path": [
+    {"title": "회사가 이미 한 말 읽기", "time": "1주", "goal": "Roblox 렌더링의 원칙(굽기 금지·안 죽기·시간 나누기)과 품질 단계를 남에게 설명할 수 있다.", "resources": ["rbx-techtalk26", "rbx-reac", "rbx-pvr-talk"], "task": "발표 셋을 읽고 '가장 낮은 단계 → 가장 높은 단계' 조명·그림자 사다리를 한 장 표로 그린 뒤, 단계마다 '무엇을 포기했나'를 한 줄씩 적는다."},
+    {"title": "셰이더와 그림자 직접 짜기", "time": "3~4주", "goal": "그림자 지도·계단식 그림자·PCF/VSM 흐림을 직접 구현하고 비용 차이를 잴 수 있다.", "resources": ["learnopengl", "math-primer", "game-math-ko", "rtr4"], "task": "가상의 상자 장면 1,000개를 띄우고 계단 1단·4단 그림자를 각각 켠 프레임 시간을 RenderDoc 이나 GPU 타이머로 재서 표로 남긴다. 먼 단은 '바뀐 타일만 다시 그리기'를 흉내 내 본다."},
+    {"title": "API 하나 깊게 — Vulkan 과 모바일", "time": "3~4주", "goal": "렌더 패스·로드/스토어·일시 첨부·설명자 관리를 직접 고르고 그 이유를 숫자로 말할 수 있다.", "resources": ["vulkan-tutorial", "arm-vk-bp", "rbx-vulkan-talk"], "task": "앞 단계 장면을 Vulkan 으로 옮겨 MSAA 를 '스토어 함/안 함' 두 가지로 돌리고, 손으로 셈한 메모리(예: 720p 4배 = 약 28MB)와 도구가 보여 주는 값을 맞춰 본다."},
+    {"title": "예산 아래에서 줄이기 — LOD·묶기", "time": "2~3주", "goal": "이차 오차로 메시를 줄이고, 고정 삼각형 예산에 맞춰 LOD 를 고르는 규칙을 만들 수 있다.", "resources": ["qem-paper", "rbx-simplify-paper", "rbx-slim-talk"], "task": "공개 무료 메시 몇 개로 이차 오차 줄이기를 구현해 단계별 삼각형 수·오차를 기록하고, '전체 100만 삼각형' 예산 안에서 화면 크기 대비 오차가 큰 물체부터 높은 단계를 주는 선택기를 만든다."},
+    {"title": "지원서 정리", "time": "1주", "goal": "내 렌더링 작업을 'ms·MB·어느 기기에서 무엇을 포기했나'로 말할 수 있다.", "resources": ["staffeng", "microprofiler"], "task": "앞 단계 결과로 한 쪽짜리 설계 문서를 쓴다 — 목표 기기 세 단계, 단계별 예산, 기능별 대체 경로, 측정 표."}
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $295,250~$345,040(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {"label": "공고 표기 기본급(시작 범위)", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026-12", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"},
+      {"label": "직원 총보상 중간값(회사 전체)", "value": "$394,921", "basis": "공시 · 2025년", "note": "주주총회 위임장 설명서의 직원 총보상 중간값 — 주식 포함, 전 직군·전 지역이라 이 자리의 기본급과 견줄 값이 아니다.[19]"},
+      {"label": "같은 회사 · ML Platform 수석", "value": "연 $295,250 ~ $345,040", "basis": "공고 · 2026", "peer": true, "note": "같은 '수석' 직함 자리의 기본급 범위 — 이 공고와 같다.[22]"},
+      {"label": "같은 회사 · GPU Compute 수석", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026", "peer": true, "note": "같은 수석 직함이지만 한 단계 높은 범위.[21]"}
+    ],
+    "how": "공고 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고[1][17], 범위가 적힌 것은 캘리포니아 급여 공개 의무 때문입니다.[20] ML Platform 수석과 같은 범위라 같은 직급대로 매겨진 자리로 보입니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"},
+      {"name": "재무", "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"},
+      {"name": "근무", "detail": "1년에 최대 8주 어디서나 근무"},
+      {"name": "수당", "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"},
+      {"name": "본사", "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"},
+      {"name": "휴가", "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(같은 회사 다른 풀이가 2026-12 확인한 내용).[16][17] 지역·고용 형태에 따라 다르다."
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[16]",
+    "note": "주소는 2025 회계연도 10-K 표지[18], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}

@@ -1,0 +1,1484 @@
+{
+ "id": "spacex-starlink-gateways-automation-controls",
+ "company": "SpaceX",
+ "role": "Automation and Controls Engineer, Gateways",
+ "team": "Starlink · Bastrop 공장 자동화·제어 — 게이트웨이(지상국 안테나) 생산 라인",
+ "jobs": [
+  "ats-greenhouse:spacex:8814584002",
+  "ats-greenhouse:spacex:8727884002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "Starlink 의 **게이트웨이**(위성과 지상 인터넷을 잇는 지상국 안테나)를 만드는 공장 기계를 구상하고, PLC·안전 장치·전기·화면까지 붙여 **목표 생산 속도로 돈다는 걸 증명**한 뒤 운영팀에 넘기는 자리입니다.[1][3] 게이트웨이는 세계 곳곳에 세워 Starlink 망을 지상 인터넷에 잇는 안테나입니다.[11]",
+  "env": "텍사스 Bastrop 의 Starlink 공장 — 단말 키트를 하루 1만 5천 개 만들고 100만 제곱피트를 더 짓는 중입니다.[8][10] 미국 안전·전기 기준(ANSI/RIA R15.06·OSHA·NEC·NFPA 79·UL 508A)을 지켜야 하고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "공장 기계 한 대를 처음부터 끝까지 혼자 책임지는 제어 엔지니어. 개발자라면 **PLC(TwinCAT ST)·HMI·산업 통신**부터 채우고 전기·기계 기초를 배워 가는 자리입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, develop, and manage automation projects - this includes initial factory ideation, machine commissioning, and proof of rate capability, and eventual hand-off to operational\nteams",
+   "short": "공장 설비를 구상부터 '목표 속도로 돈다'를 증명하고 운영팀에 넘기기까지 맡는 일.",
+   "why": "SpaceX 는 설계와 생산을 모두 회사 안에서 해서 되먹임이 빠르다고 공고에 적었습니다.[1] Bastrop 공장은 Starlink 단말 키트를 하루 1만 5천 개 만든다고 회사 영상이 말했고, 원재료부터 직접 만드는 쪽으로 100만 제곱피트를 더 짓고 있습니다.[8][10] 이 자리는 그 공장 가운데 **게이트웨이**(위성과 지상 인터넷을 잇는 지상국 안테나)를 만드는 줄을 맡습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**구상** — 손으로 조립하던 공정을 어디까지 기계로 바꿀지, 한 대에 몇 초 걸려야 하는지(목표 사이클 타임)를 정한다.",
+     "**기계 시운전(커미셔닝)** — 배선·센서·로봇이 설계대로 움직이는지 하나씩 확인하고 PLC 프로그램을 실제 기계에 맞춘다.",
+     "**속도 증명(proof of rate)** — 일정 시간 실제로 돌려 정해진 생산량이 나오는지 숫자로 보인다. 멈춘 시간·느려진 시간·불량을 같이 센다.",
+     "**인계** — 운영·정비팀이 혼자 고칠 수 있게 화면·도면·고장 대응 문서를 넘긴다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "속도 증명 — 이상 사이클은 목표보다 빠른데 왜 모자라나",
+     "body": "주 140시간에 500대가 필요하면 한 대당 1,008초(택트 타임) 안에 나와야 합니다. 기계의 이상 사이클 900초는 그보다 빠르지만, 하루 20시간 중 17시간만 돌고(가동률 0.85) 느려지고(성능 0.88) 불량 3대(품질 0.95)가 섞이면 OEE 0.71 — 주 399대로 목표에 못 미칩니다. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "need=500; hours=20*7; takt=hours*3600/need\nrun,plan,total,good=17.0,20.0,60,57\nA=run/plan; P=total*900/3600/run; Q=good/total\nprint(f'takt {takt:.0f}s', f'OEE={A*P*Q:.2f}', 'good/week', good*7)\n# takt 1008s OEE=0.71 good/week 399"
+    }
+   ],
+   "how_far": "한 사람이 기계 한 대의 처음부터 끝까지를 책임집니다.[1] 신입 수준이라도 같은 Bastrop 조립 라인 공고는 경력 1년(인턴·동아리 프로젝트 포함)을 최소선으로 적었습니다.[5] '속도 증명'에 쓰는 설비종합효율(OEE) 같은 지표 정의는 국제 표준 ISO 22400-2 에 있습니다.[38]",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    8,
+    10,
+    38
+   ],
+   "study": [
+    "lamb-ia",
+    "hugh-jack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, develop, and manage automation projects - this includes initial factory ideation, machine commissioning, proof of rate capability, and eventual hand-off to operational teams",
+   "short": "AI 위성에 들어갈 컴퓨팅 장비의 생산 라인을 구상부터 속도 증명·운영팀 인계까지 맡는 일.",
+   "why": "문장은 게이트웨이 공고의 첫 줄과 같지만, 이 공고가 만드는 것은 **Starmind**(태양광으로 우주에서 AI 연산을 돌리는 위성 무리)의 컴퓨팅 하드웨어입니다.[39] 공고는 이 자리가 그 하드웨어 생산 라인 전체를 맡고, 컴퓨팅 전자부품·메모리·네트워크 장비의 조립·통합·시험에 걸친다고 적었습니다.[39] 위성마다 NVIDIA GPU·CPU 가 들어가고 Bastrop 의 Gigasat 공장에서 2027년부터 양산을 노린다고 보도됐습니다.[40] FCC 는 2026-11-25 최대 100만 기를 허가했습니다.[41]",
+   "actually": {
+    "items": [
+     "**구상** — 사람이 하던 보드 장착·케이블 연결·나사 체결 가운데 어디까지 기계로 바꿀지, 한 대에 몇 초를 줄지 정한다.{추론}",
+     "**시운전(커미셔닝)** — 조립·시험 장비의 배선·센서·로봇이 설계대로 움직이는지 하나씩 확인하고 PLC 프로그램을 맞춘다.{추론}",
+     "**속도 증명(proof of rate)** — 일정 시간 실제로 돌려 목표 생산량이 나오는지 숫자로 보인다 — 설비종합효율(OEE) 같은 지표 정의는 ISO 22400-2 에 있다.[38]",
+     "**시험 칸** — 공고가 조립·통합과 함께 시험을 적었으므로[39], 시험 장비가 합격·불합격과 측정값을 남기게 하는 일도 라인 설계에 들어간다.{추론}",
+     "**인계** — 운영·정비팀이 혼자 고칠 수 있게 화면·도면·고장 대응 문서를 넘긴다.{추론}"
+    ]
+   },
+   "how_far": "속도 증명 계산은 바로 위 게이트웨이 줄의 예와 같습니다.[1][39] 다른 점은 다루는 물건이 큰 안테나가 아니라 GPU·메모리·네트워크 장비가 든 컴퓨팅 부품이라는 것이어서, 정밀 조립·정전기 관리·전기 시험의 비중이 더 클 것입니다.{추론} 라인 전체의 주인이라는 점은 공고가 직접 적었습니다.[39]",
+   "refs": [
+    1,
+    38,
+    39,
+    40,
+    41
+   ],
+   "study": [
+    "lamb-ia",
+    "hugh-jack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Architect, write, and debug PLC code with an emphasis on generating code that is organized, structured, documented, maintainable, and reusable for high-volume manufacturing applications",
+   "short": "PLC 코드를 남이 읽고 다음 기계에 다시 쓸 수 있게 짜고, 현장에서 고쳐 나가는 일.",
+   "why": "공장은 같은 종류의 기계를 여러 대 늘려 갑니다. 그래서 공고는 '정리된·구조화된·문서화된·재사용 가능한' 코드를 강조합니다.[1] 우대사항은 Beckhoff TwinCAT 의 구조적 텍스트(ST)를 적었는데[1], ST 는 PLC 언어 국제 표준 IEC 61131-3 의 다섯 언어 가운데 하나로 파스칼처럼 생긴 글자 언어입니다.[19][20]",
+   "actually": {
+    "items": [
+     "**상태 기계** — 기계 한 대를 '대기 → 고정 → 가공 → 풀기 → 고장' 같은 상태로 나누고, PLC 가 몇 밀리초마다 입력을 읽고(스캔) 다음 상태를 고른다.",
+     "**기능 블록 재사용** — 실린더·컨베이어·축 하나를 기능 블록 하나로 만들어 기계마다 가져다 쓴다(객체지향 확장도 TwinCAT 3 가 지원한다).[20]",
+     "**고장 처리** — 센서가 정해진 시간 안에 안 들어오면 고장 상태로 가고 HMI 에 원인을 띄운다.",
+     "**디버깅** — 실제 기계에 붙어 변수를 실시간으로 보고(온라인 모니터링) 고친다."
+    ]
+   },
+   "level": {
+    "basic": "래더·ST 로 타이머·카운터·인터록을 짠다",
+    "work": "상태 기계 + 기능 블록 라이브러리로 기계 한 대를 짠다",
+    "team": "여러 라인이 같이 쓰는 표준 블록을 만들고 남이 고쳐도 안 깨지게 한다"
+   },
+   "examples": [
+    {
+     "title": "스캔마다 도는 상태 기계 (PLC 흉내를 파이썬으로)",
+     "body": "두 번째 사이클에서 고정 센서가 끝내 안 들어와 4스캔 뒤 고장으로 갑니다. TwinCAT ST 라면 CASE 문 한 개가 같은 일을 합니다.",
+     "lang": "python",
+     "code": "IDLE,CLAMP,PRESS,RELEASE,FAULT=range(5)\nnames=['IDLE','CLAMP','PRESS','RELEASE','FAULT']\nstate,timer=IDLE,0\nseq=[(1,0,0)]+[(0,1,0)]*2+[(0,1,1)]+[(0,0,0)]+[(1,0,0)]+[(0,0,0)]*4\nfor scan,(start,clamped,pos_ok) in enumerate(seq):\n    prev=state\n    if state==IDLE and start: state,timer=CLAMP,0\n    elif state==CLAMP:\n        timer+=1\n        if clamped: state=PRESS\n        elif timer>3: state=FAULT\n    elif state==PRESS and pos_ok: state=RELEASE\n    elif state==RELEASE and not clamped: state=IDLE\n    if state!=prev: print(f'scan {scan}: {names[prev]} -> {names[state]}')\n# scan 0: IDLE -> CLAMP ... scan 9: CLAMP -> FAULT"
+    }
+   ],
+   "how_far": "소프트웨어 개발자에게 익숙한 것은 함수·상태·버전 관리이고, 새로 배울 것은 **스캔 주기**(코드가 위에서 아래로 끝없이 반복 실행된다)와 실제 I/O 입니다.{추론} 이 팀은 '기계 한 대의 PLC 를 처음부터 끝까지 혼자 설계'하는 수준을 기대합니다.[1]",
+   "refs": [
+    1,
+    19,
+    20
+   ],
+   "study": [
+    "beckhoff-tc3",
+    "plcopen-61131",
+    "hugh-jack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Keep our factory safe and reliable by implementing ANSI/RIA15.06/OSHA compliant systems for robots, gantries, conveyors, and other manufacturing equipment",
+   "short": "로봇·갠트리·컨베이어 주변에 사람이 다치지 않게 미국 안전 기준대로 막고 멈추는 장치를 넣는 일.",
+   "why": "미국 산업용 로봇 안전 기준은 ANSI/RIA R15.06 이고 2025년 개정판(ANSI/A3 R15.06-2025)이 나왔습니다 — 국제 기준 ISO 10218 을 미국판으로 받은 것입니다.[12] 미국 산업안전보건청(OSHA)은 로봇 사고가 주로 정비·프로그래밍처럼 사람이 울타리 안에 들어갈 때 난다고 설명하고[13], 기계 방호(1910.212)와 에너지 차단(잠금·표지, 1910.147)을 법으로 요구합니다.[14][15]",
+   "actually": {
+    "items": [
+     "**위험성 평가** — 기계마다 누가, 언제, 어떤 위험(끼임·충돌·낙하)에 닿는지 적고 위험도를 매긴다.",
+     "**방호 장치 배치** — 울타리·문 스위치·라이트 커튼(빛 차단 센서)·안전 매트. 라이트 커튼은 기계가 멈추는 시간 동안 손이 못 닿을 거리에 둔다(ISO 13855).[34]",
+     "**안전 기능 등급** — 그 정지 회로가 얼마나 믿을 만해야 하는지(성능 등급 PL)를 ISO 13849-1 로 정한다.[33]",
+     "**잠금·표지(LOTO)** — 정비할 때 전원·공압을 끊고 자물쇠를 거는 절차를 기계마다 만든다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "라이트 커튼을 기계에서 얼마나 떨어뜨리나 (ISO 13855 식)",
+     "body": "S = K×T + C, C = 8×(해상도 − 14). K 는 2000mm/s 로 계산해 500mm 를 넘으면 1600 으로 다시 계산합니다. 정지 시간이 0.3초에서 0.45초로 늘면 240mm 더 멀어져야 합니다 — 그래서 시운전 때 정지 시간을 실제로 잽니다.",
+     "lang": "python",
+     "code": "def S(T,d):\n    C=8*(d-14); s=2000*T+C\n    if s>500: s=max(500,1600*T+C)\n    return max(s,100)\nfor T,d in [(0.15,14),(0.30,30),(0.45,30)]:\n    print(f'T={T}s d={d}mm -> S={S(T,d):.0f} mm')\n# 300 / 608 / 848 mm"
+    }
+   ],
+   "how_far": "기준 원문은 유료이고 회사 내부 절차는 공개되지 않았습니다. 개발자 출신이 맡는 몫은 **안전 PLC 프로그램과 정지 시간 측정**이고, 위험성 평가 서명은 보통 안전 담당과 같이 합니다.{추론}",
+   "refs": [
+    12,
+    13,
+    14,
+    15,
+    33,
+    34
+   ],
+   "study": [
+    "osha-otm-robot",
+    "a3-r1506",
+    "iso13849"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Generate aesthetically simple HMI screens to make complex machines easy to understand, operate, and troubleshoot",
+   "short": "복잡한 기계도 작업자가 한눈에 상태를 보고 직접 고칠 수 있는 단순한 조작 화면을 만드는 일.",
+   "why": "인계 뒤에 기계를 돌리는 사람은 생산 기술자입니다 — 게이트웨이 생산 기술자 공고는 장비 켜고 끄기·고장 원인 되먹임·정지 시간 줄이기를 그들의 일로 적었습니다.[4] 화면이 복잡하면 그 일이 엔지니어 호출로 바뀝니다.{추론} 공정 산업의 HMI 설계 기준 ISA-101 은 화면 계층·색 쓰는 법을 표준으로 정했습니다.[27]",
+   "actually": {
+    "items": [
+     "**회색 바탕 + 이상할 때만 색** — 정상은 무채색, 경보만 빨강·노랑으로 눈에 띄게 한다(고성능 HMI 원칙).",
+     "**화면 계층** — 라인 전체 → 기계 → 장치 → 고장 진단 순으로 내려간다.",
+     "**고장 안내** — '센서 S12 가 3초 안에 안 켜짐 → 실린더 공기압 확인' 처럼 다음 할 일을 띄운다.",
+     "**수동 조작 화면** — 정비 때 축 하나·실린더 하나를 따로 움직이는 화면, 권한·안전 조건을 건다."
+    ]
+   },
+   "how_far": "화면 도구는 회사마다 다르고(TwinCAT HMI·Ignition 등) 이 팀이 무엇을 쓰는지는 공고에 없습니다.[1] 기준은 '처음 보는 작업자가 설명 없이 재시작할 수 있나'입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    27
+   ],
+   "study": [
+    "hp-hmi",
+    "isa101"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design electrical systems compliant to NEC, NFPA, & UL508A regulations",
+   "short": "제어반·배선을 미국 전기 규정(NEC·NFPA 79·UL 508A)에 맞게 설계하는 일.",
+   "why": "미국에서 공장 기계의 전기는 세 기준이 겹칩니다 — 건물 배선 전체의 NEC(NFPA 70)[17], 산업 기계 전기 장비의 NFPA 79[16], 산업용 제어반 제작의 UL 508A[18]. 검사관과 보험이 이 기준으로 보므로 공장을 빨리 짓더라도 피할 수 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "**부하 계산** — 모터·히터·전원 장치 전류를 더해 차단기와 주전원 선 굵기를 정한다.",
+     "**제어반 단락 정격(SCCR)** — 제어반이 견딜 수 있는 고장 전류를 UL 508A 방식으로 계산해 명판에 적는다.[18]",
+     "**도면** — 결선도·단선도·부품 목록. 공고는 EPLAN 을 우대한다.[1][32]",
+     "**접지·색 구분·비상정지 회로** — NFPA 79 가 정한 선 색과 비상정지 범주."
+    ]
+   },
+   "how_far": "도면을 그리고 계산하는 것까지가 이 자리이고, 실제 제작은 사내외 제어반 업체가 합니다.{추론} 컴퓨터공학 출신이라면 이 줄이 가장 새로 배울 몫입니다 — 공고도 한 분야만 잘해도 되고 나머지는 기초를 배우려는 사람을 찾는다고 적었습니다.[1]",
+   "refs": [
+    1,
+    16,
+    17,
+    18,
+    32
+   ],
+   "study": [
+    "nfpa79",
+    "ul508a"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay organized by creating schedules and budgets, and then motivate the team to achieve them",
+   "short": "일정과 예산을 직접 짜고, 같이 일하는 기술자·업체를 그 일정에 맞춰 끌고 가는 일.",
+   "why": "공장 증설이 일정에 묶여 있습니다 — Bastrop 은 3년 안에 100만 제곱피트를 늘린다고 주 정부가 발표했습니다.[8] 엔지니어 한 명이 기계 프로젝트 하나를 맡으니(업무 첫 줄) 그 일정과 돈도 그 사람 몫입니다.[1]",
+   "actually": {
+    "items": [
+     "**일정** — 설계 확정 → 부품 발주(긴 납기 부품 먼저) → 제작 → 시운전 → 속도 증명 날짜.",
+     "**예산** — 로봇·서보·제어반·안전 장치 견적을 모아 기계 한 대 원가를 잡는다.",
+     "**사람 움직이기** — 기술자·외주 제작 업체·운영팀에 날짜를 맞추고 막히는 곳을 먼저 치운다."
+    ]
+   },
+   "how_far": "프로젝트 관리 자격증을 요구하지 않습니다.[1] '긴 납기 부품부터 주문'처럼 일정이 밀리는 이유를 미리 보는 정도가 최소선입니다.{추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in an engineering, physics, or computer science discipline",
+   "short": "공학·물리·컴퓨터공학 학사면 된다 — 전기·기계 전공이 아니어도 지원할 수 있다.",
+   "why": "공고는 공학·물리·컴퓨터공학 학사를 기본 자격으로 적었습니다.[1] 같은 Bastrop 의 조립 라인 자동화 공고는 여기에 경력 1년(인턴·수업 밖 프로젝트도 인정)을 더 적었고[5], 레드먼드의 같은 직무는 전기·기계·컴퓨터공학 또는 다른 이공계를 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "컴퓨터공학 출신은 PLC·HMI·데이터 쪽에서 바로 일하고 전기·기계 기초를 배워 간다.",
+     "학교 로봇 대회·자작 자동화 장치처럼 '움직이는 걸 만들어 본 경험'이 경력 1년을 대신한다.[5]"
+    ]
+   },
+   "how_far": "이 공고 자체에는 경력 연수가 없습니다.[1] 대신 우대사항에서 한 분야 경험을 묻습니다.",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in industrial or factory automation design and implementation or involvement with a project team designing and building electro-mechanical/robotic/automated systems or products",
+   "short": "공장 자동화 경력 1년, 또는 기계·로봇·자동화 장치를 만드는 프로젝트 팀 경험이면 된다.",
+   "why": "Starmind 공고는 학사 외에 이 줄을 기본 자격으로 더 적었습니다.[39] 같은 Bastrop 의 조립 라인 자동화 공고도 같은 1년을 적었습니다.[5] 기계 한 대를 처음부터 끝까지 맡기는 자리라 '움직이는 물건을 실제로 만들어 본 경험'을 최소선으로 둔 것으로 보입니다.{추론}",
+   "actually": {
+    "items": [
+     "**산업 경력** — 공장 자동화 설계·설치·시운전을 1년 이상 해 본 것.[39]",
+     "**프로젝트 팀** — 경력이 아니어도 전기기계·로봇·자동화 장치를 설계·제작하는 팀에 있었던 것 — 문장이 '또는'으로 이어져 있다.[39]",
+     "예: 학교 로봇 대회 팀, 자작 컨베이어 분류기, 졸업 과제의 자동 시험 장치.{추론}"
+    ]
+   },
+   "how_far": "'또는' 뒤쪽 덕분에 신입도 지원할 수 있습니다.[39] 면접에서는 그 프로젝트에서 내가 맡은 칸(배선·PLC·기구)과 실제로 돌려 본 결과를 숫자로 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    5,
+    39
+   ],
+   "study": [
+    "hugh-jack",
+    "lamb-ia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work long hours and weekends as necessary to support critical milestones",
+   "short": "중요한 일정 앞에서는 밤늦게·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공장 시운전과 속도 증명은 날짜가 정해져 있고 기계는 생산이 멈춘 시간에만 손댈 수 있습니다.{추론} 공고는 이것을 별도 '추가 조건'으로 적었습니다.[1]",
+   "how_far": "상시인지 마감 앞인지 공고는 '필요할 때'라고만 적었습니다.[1] 면접에서 교대 근무·주말 빈도를 직접 물어보는 것이 좋습니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under\n8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 사실상 지원할 수 있다.",
+   "why": "SpaceX 는 로켓·위성 기술을 다루므로 미국 국무부의 국제 무기 거래 규정(ITAR)을 따릅니다.[1][35] ITAR 기술 자료를 외국인에게 보여 주는 것도 수출로 보고 허가가 필요하며, 그 허가는 국무부 국방무역통제국(DDTC)이 다룹니다.[36]",
+   "actually": {
+    "items": [
+     "지원 조건 넷 — 미국 시민·국민, 영주권자, 난민(8 U.S.C. §1157), 망명자(§1158).",
+     "그 밖의 사람은 국무부 허가를 받을 수 있어야 하는데, 회사가 허가를 받아 주는지는 공고에 없다.[1]"
+    ]
+   },
+   "how_far": "한국 국적만 있는 지원자에게는 **사실상 막힌 공고**입니다{추론}. 공고 원문 그대로 읽으면 '허가 대상이 될 수 있으면' 길이 있지만 회사가 그 절차를 밟아 준다는 말은 없습니다.[1]",
+   "refs": [
+    1,
+    35,
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color,\nreligion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "SpaceX 는 차별 없이 실력으로 뽑는다는 평등 고용 안내 — 요건이 아니다.",
+   "why": "미국 연방 계약을 받는 회사는 평등 고용과 차별 금지를 지키고 알려야 합니다. 연방 계약 회사의 이 의무는 노동부 연방계약준수국(OFCCP)이 감독합니다.[37]",
+   "how_far": "지원자가 갖출 것은 없습니다.",
+   "refs": [
+    1,
+    37
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의를 요청하려면 메일로 연락하라는 안내.",
+   "why": "연방 계약 회사는 재향군인(VEVRAA)과 장애인(재활법 503조) 고용에 관한 적극적 고용 계획을 두어야 합니다 — OFCCP 소관입니다.[37] 공고는 그 사본 요청과 면접 편의 요청 창구를 적었습니다.[1]",
+   "how_far": "지원자가 갖출 것은 없습니다. 면접에서 편의가 필요하면 공고에 적힌 창구로 미리 요청합니다.[1]",
+   "refs": [
+    1,
+    37
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excited by a quick and iterative design and manufacturing role",
+   "short": "설계하고 만들고 고치는 것을 빠르게 여러 번 되풀이하는 일을 즐기는 사람.",
+   "why": "Bastrop 공장은 두 해가 안 돼 주 7만 개를 만드는 수준까지 올라왔다고 회사 영상이 말했습니다.[10] 같은 게이트웨이 기계 설계 공고도 '빠르게 설계·분석·시험을 되풀이'하는 것을 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "첫 기계를 완벽하게 만들기보다 빨리 돌려 보고 다음 판에서 고친다.",
+     "제품(게이트웨이 안테나) 설계가 바뀌면 설비도 같이 바뀐다 — 설계팀과 생산 라인을 같은 건물에서 같이 만든다.[3]"
+    ]
+   },
+   "how_far": "공고의 성향 줄이라 정해진 기준은 없습니다. 면접에서 '두 번째 판에서 무엇을 바꿨나' 이야기를 준비합니다.{추론}",
+   "refs": [
+    3,
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to solve complex problems with simple solutions in both design and implementation stages",
+   "short": "어려운 문제를 단순한 방법으로 푼 경험 — 설계 단계와 현장 적용 단계 둘 다에서.",
+   "why": "같은 직무의 레드먼드 공고도 '복잡한 문제를 단순한 해법으로'를 첫 우대 조건으로 적었습니다.[2] 공장 기계는 단순할수록 고장이 적고 운영팀에 넘기기 쉽습니다.{추론}",
+   "actually": {
+    "items": [
+     "센서 세 개 대신 기구(지그) 하나로 위치를 맞춘다.",
+     "로봇 대신 공압 실린더 두 개로 충분한 동작은 실린더로 한다.",
+     "PLC 코드의 특수 경우를 늘리기보다 상태를 하나 더 둬서 흐름을 곧게 만든다."
+    ]
+   },
+   "how_far": "면접에서 '처음 안 vs 최종 안'을 숫자(부품 수·사이클 시간·고장 수)로 비교해 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills, with the ability to make plans and directional recommendations collaboratively and cross-functionally",
+   "short": "말과 글로 계획을 세우고 다른 팀과 같이 방향을 정할 수 있는 소통 능력.",
+   "why": "기계 하나에 기구 설계·전기·소프트웨어·운영팀이 같이 붙습니다.[1] 게이트웨이 기계 설계 공고도 협력팀과 같이 생산 라인을 만든다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "설계 검토 회의에서 '이 공정은 왜 자동화하나 / 왜 아직 사람이 하나'를 숫자로 설명한다.",
+     "인계 문서 — 운영·정비팀이 읽을 작동 설명·고장 대응표.",
+     "부품 업체·제어반 업체와 사양을 글로 맞춘다."
+    ]
+   },
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to engineer creative, new approaches to problems while adhering to ANSI/RIA15.06/OSHA safety requirements to keep a factory safe",
+   "short": "안전 기준(ANSI/RIA R15.06·OSHA)을 지키면서도 새로운 방법으로 문제를 푸는 능력.",
+   "why": "업무 세 번째 줄과 같은 기준입니다.[1][12] 빨리 만드는 공장일수록 '울타리를 치우고 싶다'는 압박이 있으니, 기준 안에서 빠른 방법을 찾는 사람이 필요합니다.{추론} 2025년 개정 기준은 사람과 로봇이 같은 공간에서 일하는 협동 적용과 사람이 손으로 물건을 넣고 빼는 작업 지침을 새로 담았습니다.[12]",
+   "actually": {
+    "items": [
+     "울타리 대신 영역 감지 스캐너로 사람이 가까이 오면 느려지고, 더 가까이 오면 멈추게 한다.",
+     "사람이 부품을 넣는 자리는 턴테이블로 로봇 쪽과 나눈다.",
+     "속도·힘을 제한한 협동 적용으로 울타리를 없앤다(위험성 평가가 허락할 때)."
+    ]
+   },
+   "refs": [
+    1,
+    12
+   ],
+   "study": [
+    "a3-r1506",
+    "osha-otm-robot"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with electromechanical systems",
+   "short": "모터·센서·실린더처럼 전기와 기계가 함께 움직이는 장치를 다뤄 본 경험.",
+   "why": "공고는 이 라인이 컴퓨팅 전자부품의 조립·통합·시험을 한다고 적었습니다.[39] 그 일을 하는 장비는 모터·공압·센서로 움직이고 PLC 가 그것들을 묶습니다.{추론} 게이트웨이 공고에는 없던 줄로, 바로 아래 줄들(모터·회로 보호 크기 계산·안전 회로·제어반)의 바탕입니다.[39]",
+   "actually": {
+    "items": [
+     "**구동** — 모터·서보·공압 실린더가 정해진 위치·힘으로 움직이게 한다.{추론}",
+     "**감지** — 근접·광·레이저 센서로 부품이 제자리에 있는지 확인한다.{추론}",
+     "**묶기** — 둘을 PLC 입출력에 연결해 순서대로 돌리고, 고장 나면 안전한 쪽으로 멈추게 한다.{추론}"
+    ]
+   },
+   "how_far": "개발자 출신이라면 작은 장치 하나(모터 + 센서 + 컨트롤러)를 직접 배선하고 프로그램해 본 경험이 최소선입니다.{추론} 센서·공압·모터·제어반을 한 권으로 훑는 자료는 아래 공부 자료의 'Industrial Automation: Hands On' 입니다.{추론}",
+   "refs": [
+    39
+   ],
+   "study": [
+    "lamb-ia",
+    "hugh-jack"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with at least one of the specific disciplines listed below. The ideal candidate is interested in learning at least the fundamentals of the other areas they are not yet strong\nin",
+   "short": "기계·전기·산업 소프트웨어 셋 중 하나는 잘하고, 나머지도 기초는 배우려는 사람.",
+   "why": "공고가 직접 그렇게 적었습니다 — 셋 중 적어도 하나의 경험, 나머지는 기초라도 배우려는 사람.[1] 레드먼드 같은 직무 공고도 같은 문장 구조입니다.[2] 기계 한 대를 한 사람이 끝까지 맡기 때문입니다.[1]",
+   "actually": {
+    "items": [
+     "소프트웨어 출신 — PLC·HMI·네트워크·데이터를 맡고, 모터 크기 계산·도면 읽기를 배운다.",
+     "기계 출신 — 기구·동작 설계를 맡고, PLC 기초를 배운다.",
+     "전기 출신 — 제어반·안전 회로를 맡고, 코드 구조화를 배운다."
+    ]
+   },
+   "how_far": "아래 세 묶음(기계 6줄·전기 7줄·산업 소프트웨어 6줄)이 그 목록입니다. 개발자라면 '산업 소프트웨어' 묶음부터 채웁니다.{추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Mechanical:\nMachine design with focus on speed, reliability, maintainability, and safety",
+   "short": "[기계] 빠르고 고장 적고 고치기 쉽고 안전한 기계를 설계해 본 경험.",
+   "why": "공장 기계는 한 대가 서면 라인 전체가 섭니다. 생산 기술자 공고가 '정지 시간 줄이기'를 일로 적은 이유입니다.[4]",
+   "actually": {
+    "items": [
+     "**속도** — 동작을 겹쳐서(로봇이 옮기는 동안 다음 부품 고정) 사이클을 줄인다.",
+     "**신뢰성** — 마모 부품을 줄이고, 센서를 더러워지지 않는 자리에 둔다.",
+     "**정비성** — 소모품을 공구 없이 5분 안에 갈 수 있게 한다.",
+     "**안전** — 끼임 지점을 덮개로 막는다."
+    ]
+   },
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "lamb-ia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Motion system sizing and implementation (gantries, robotics, conveyance, motors, actuators, pneumatics/hydraulics, sensor selection and integration, etc.)",
+   "short": "[기계] 갠트리·로봇·컨베이어·모터·공압 같은 움직이는 장치의 크기를 고르고 붙이는 일.",
+   "why": "자동화 기계의 대부분은 '물건을 정해진 시간에 정해진 자리로 옮기는' 일입니다.{추론} 회사도 이 팀의 일을 기계 설계·로봇·동작 시스템이라고 소개했습니다.[1]",
+   "actually": {
+    "items": [
+     "**모터 고르기** — 옮길 질량·가속도·속도로 필요한 토크를 계산하고 여유를 둔다.",
+     "**공압** — 실린더 지름과 공기압으로 힘을 계산한다.",
+     "**센서** — 근접 센서·레이저 거리 센서·비전 중에서 정밀도와 값에 맞게 고른다.",
+     "**구동 방식** — 벨트·볼스크루·리니어 모터를 속도·정밀도로 고른다."
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "lamb-ia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Fundamental structures hand calculations and ability to design for strength and stiffness",
+   "short": "[기계] 손 계산으로 구조물이 버티고 덜 휘는지 확인하는 기초 역학 능력.",
+   "why": "해석 프로그램을 돌리기 전에 손 계산으로 크기를 먼저 잡으면 설계가 빨라집니다.{추론} 공고는 '강도와 강성을 위한 설계'를 함께 적었습니다 — 부러지지 않는 것(강도)과 덜 휘는 것(강성)은 다릅니다.[1]",
+   "actually": {
+    "items": [
+     "외팔보 처짐 δ = PL³/3EI — 길이를 절반으로 줄이면 처짐은 1/8.",
+     "볼트 하중, 용접부 응력의 대략 계산.",
+     "정밀 기계는 강성이 먼저다 — 처짐이 위치 오차가 되므로."
+    ]
+   },
+   "examples": [
+    {
+     "title": "알루미늄 외팔보 끝 처짐",
+     "body": "끝에 200N, 단면 2차 모멘트 8×10⁻⁸ m⁴ 라고 가정합니다(가상). 1m 면 약 12mm, 0.5m 면 1.5mm.",
+     "lang": "python",
+     "code": "E=69e9; I=8.0e-8; P=200\nfor L in (1.0,0.5):\n    print(f'L={L}m tip deflection {P*L**3/(3*E*I)*1000:.2f} mm')\n# 12.08 / 1.51 mm"
+    }
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "CAD and product lifecycle management programs to generate detailed designs and drawing packages utilizing geometric dimensioning and tolerancing, preferred Siemens NX and Teamcenter",
+   "short": "[기계] CAD·PLM(설계 관리)로 공차까지 적은 도면을 만드는 능력 — Siemens NX·Teamcenter 우대.",
+   "why": "기계 부품을 외주 가공에 맡기려면 치수와 허용 오차(공차)가 정확한 도면이 필요합니다. 미국에서 공차 표기법 표준은 ASME Y14.5(GD&T)입니다.[31] 공고는 Siemens NX 를 우대했습니다.[1][30]",
+   "actually": {
+    "items": [
+     "3D 모델 → 2D 도면 → 공차 표기(평면도·위치도 등).",
+     "PLM 에 부품 번호·개정 이력을 남겨 누가 어떤 판을 쓰는지 관리한다."
+    ]
+   },
+   "refs": [
+    1,
+    30,
+    31
+   ],
+   "study": [
+    "asme-y145"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with manufacturing processes and how to design for manufacturability",
+   "short": "[기계] 만드는 공정을 알고 만들기 쉬운 설계(DFM)를 할 줄 아는 것.",
+   "why": "SpaceX 는 원재료부터 직접 만드는 쪽으로 공정을 계속 안으로 들이고 있다고 회사 영상이 말했습니다.[10] 레드먼드 같은 직무 공고는 다룰 공정으로 접착·납땜·초음파 용접·사출·다이캐스팅을 예로 들었습니다.[2]",
+   "actually": {
+    "items": [
+     "가공 부품은 한 번에 고정해 깎을 수 있게 설계한다.",
+     "판금은 굽힘 반경·구멍 위치 규칙을 지킨다.",
+     "조립 순서를 생각해 나사를 한 방향에서 조인다."
+    ]
+   },
+   "refs": [
+    2,
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to some variety of production machinery, industrial sensors, and equipment (motion systems, dispense systems, temperature controllers, laser distance sensors, injection molders,\ndie casters, etc.)",
+   "short": "[기계] 생산 기계·산업 센서·장비(동작·도포·온도·레이저 거리·사출·다이캐스팅)를 다뤄 본 경험.",
+   "why": "게이트웨이는 복합재·진공 전자 부품·정밀 구동 장치가 들어간 큰 안테나라서 공정 종류가 많습니다.[3] 이 장비들을 묶어 한 라인으로 돌리는 것이 자동화 엔지니어의 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**도포(디스펜스)** — 접착제를 정해진 양만큼 정해진 경로로 바른다.",
+     "**온도 제어** — 경화 오븐·히터를 PID 로 유지한다.",
+     "**레이저 거리 센서** — 높이·평탄도를 재서 합격·불합격을 가린다."
+    ]
+   },
+   "how_far": "써 본 장비 목록보다 '처음 보는 장비의 통신·입출력을 붙여 본 경험'이 중요합니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Electrical:\nElectrical sizing of motors, cables, circuit protection, VFDs, motor starters, various other motion systems",
+   "short": "[전기] 모터·케이블·차단기·인버터(VFD)·모터 기동기의 전기 용량을 계산해 고르는 일.",
+   "why": "모터 회로는 NEC 430조가 선 굵기와 보호 장치를 정합니다 — 연속 운전 모터의 전선은 정격 전류의 125% 이상이어야 합니다.[17] 산업 기계 쪽은 NFPA 79 가 같은 범위를 다룹니다.[16]",
+   "actually": {
+    "items": [
+     "모터 정격 전류 → 전선 허용 전류 → 차단기·과부하 계전기 크기.",
+     "인버터(VFD) — 모터 속도를 바꾸는 장치. 정격 전류·과부하 능력으로 고른다.",
+     "전압 강하 — 긴 케이블은 굵기를 올린다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "모터 전선은 정격 전류의 125%",
+     "body": "460V 3상 10마력(정격 14A)·25마력(정격 34A) 모터의 전선 최소 허용 전류입니다. 정격 전류는 NEC 표값을 쓴다고 가정했습니다.",
+     "lang": "python",
+     "code": "for hp,flc in [(10,14),(25,34)]:\n    print(f'{hp}hp FLC {flc}A -> conductor >= {flc*1.25:.1f}A')\n# 17.5A / 42.5A"
+    }
+   ],
+   "refs": [
+    16,
+    17
+   ],
+   "study": [
+    "nfpa79"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Design of fail-safe electrical circuits using both safety logic controllers and safety-rated relays",
+   "short": "[전기] 고장 나도 안전한 쪽으로 멈추는 회로를 안전 컨트롤러·안전 릴레이로 설계하는 일.",
+   "why": "비상정지·문 스위치 회로는 부품 하나가 고장 나도 기계가 멈춰야 합니다. 그 믿음의 정도를 ISO 13849-1 이 성능 등급(PL a~e)과 구조 범주로 정합니다.[33] NFPA 79 는 비상정지의 정지 범주를 정합니다.[16]",
+   "actually": {
+    "items": [
+     "**이중화** — 비상정지 스위치 접점 두 개를 따로 읽고, 둘이 다르면 고장으로 본다.",
+     "**안전 릴레이** — 접점이 붙어 버리는 고장을 스스로 감시한다.",
+     "**안전 컨트롤러** — 문·라이트 커튼·비상정지를 묶어 프로그램으로 처리한다(아래 산업 소프트웨어 줄과 이어진다)."
+    ]
+   },
+   "refs": [
+    16,
+    33
+   ],
+   "study": [
+    "iso13849"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience troubleshooting industrial electrical systems using tools like multimeters, oscilloscopes, EMI probes",
+   "short": "[전기] 멀티미터·오실로스코프·EMI 프로브로 공장 전기 문제를 직접 찾아 고친 경험.",
+   "why": "시운전 중 가장 흔한 문제는 배선·접지·노이즈입니다.{추론} 생산 기술자 공고도 고장 원인을 엔지니어와 같이 찾는 것을 일로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "멀티미터 — 24V 가 센서까지 오는지, 접지가 끊기지 않았는지.",
+     "오실로스코프 — 엔코더 신호가 깨지는지, 인버터 노이즈가 섞이는지.",
+     "EMI 프로브 — 인버터 케이블 근처의 전자기 잡음을 찾아 차폐·배선을 고친다."
+    ]
+   },
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in understanding and creating electrical schematics and single line diagrams (EPLAN preferred)",
+   "short": "[전기] 전기 도면·단선도를 읽고 그리는 능력 — EPLAN 우대.",
+   "why": "제어반은 도면이 곧 사양입니다. 공고는 EPLAN(전기 설계 전용 CAD)을 우대했습니다.[1][32]",
+   "actually": {
+    "items": [
+     "결선도 — 단자 번호·선 번호까지.",
+     "단선도 — 주전원에서 각 기계까지 전기가 어떻게 나뉘는지 한 줄로.",
+     "부품 목록·단자대 표를 도면에서 자동으로 뽑는다(EPLAN 의 장점)."
+    ]
+   },
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Field bus networks, serial communication, and Ethernet communication",
+   "short": "[전기] 필드버스·시리얼·이더넷 통신으로 장치를 잇는 일.",
+   "why": "PLC 가 서보·센서·로봇과 대화하는 길입니다. 레드먼드 같은 직무는 EtherCAT·PROFINET·EtherNet/IP·Modbus 를 예로 들었습니다.[2] 소프트웨어 묶음의 프로토콜 줄과 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "주소·노드 설정, 통신 주기와 대역 계산.",
+     "시리얼(RS-232/485) 장비 — 오래된 계측기·바코드 리더.",
+     "이더넷 — 공장 네트워크와 제어 네트워크를 나눈다."
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "ethercat-etg"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience designing and commissioning high quality electrical panels and electro-mechanical systems with appropriate safety considerations in mind",
+   "short": "[전기] 품질 좋은 제어반과 전기·기계 장치를 직접 설계하고 시운전해 본 경험.",
+   "why": "도면만이 아니라 만든 제어반을 켜 보고 안전 기능까지 확인한 경험을 묻습니다.[1] 제어반을 만들어 UL 표지를 붙이려면 UL 508A 를 따릅니다.[18]",
+   "actually": {
+    "items": [
+     "처음 전원을 넣기 전 — 절연·접지·단락 확인.",
+     "I/O 점검 — 센서 하나씩 눌러 PLC 입력이 맞게 들어오는지.",
+     "안전 기능 시험 — 비상정지·문 열림이 실제로 멈추는지, 정지 시간이 설계값 안인지."
+    ]
+   },
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "ul508a"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of NEC, NFPA, UL508A codes with ability to ensure compliance with control system safety standards",
+   "short": "[전기] NEC·NFPA·UL508A 를 알고 제어 시스템 안전 기준을 지키는지 확인할 수 있는 것.",
+   "why": "업무 다섯 번째 줄과 같은 기준입니다.[1] NEC 는 건물 배선, NFPA 79 는 기계 전기, UL 508A 는 제어반 제작입니다.[16][17][18]",
+   "how_far": "조항을 외울 필요는 없고, 설계를 검토할 때 '어느 기준 어디를 봐야 하는지' 아는 것이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "nfpa79",
+    "ul508a"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industrial Software:\nPLC programming, preferably Beckhoff TwinCAT structured text programming",
+   "short": "[소프트웨어] PLC 프로그래밍 — 특히 Beckhoff TwinCAT 의 구조적 텍스트(ST).",
+   "why": "TwinCAT 3 는 PC 위에서 돌아가는 PLC 이고 비주얼 스튜디오 안에서 짭니다.[20] ST 는 IEC 61131-3 의 글자 언어라 소프트웨어 개발자가 가장 빨리 익히는 PLC 언어입니다.[19]",
+   "actually": {
+    "items": [
+     "변수 선언·기능 블록·CASE 문 상태 기계.",
+     "객체지향 확장(인터페이스·메서드)으로 장치 라이브러리를 만든다.[20]",
+     "EtherCAT 장치와 같은 도구 안에서 I/O 를 묶는다."
+    ]
+   },
+   "level": {
+    "basic": "ST 로 타이머·인터록",
+    "work": "기능 블록 라이브러리·상태 기계",
+    "team": "여러 라인 표준 블록, 버전 관리"
+   },
+   "refs": [
+    19,
+    20
+   ],
+   "study": [
+    "beckhoff-tc3",
+    "plcopen-61131"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming and implementing machine safety software through the use of safety PLC’s",
+   "short": "[소프트웨어] 안전 PLC 로 기계 안전 기능을 프로그램하고 적용하는 일.",
+   "why": "안전 PLC 는 일반 PLC 와 따로 검증된 하드웨어·프로그램으로 비상정지·문·라이트 커튼을 처리합니다. 프로그램 하나에 안전 등급(PL)이 걸리므로 ISO 13849-1 의 절차를 따릅니다.[33] TwinCAT 은 TwinSAFE, PROFINET 계열은 PROFIsafe 로 같은 일을 합니다.[20][22]",
+   "actually": {
+    "items": [
+     "안전 입력 → 안전 논리(검증된 블록만) → 안전 출력(모터 토크 차단 등).",
+     "변경할 때마다 체크섬·검증 기록을 남긴다.",
+     "일반 PLC 와는 상태만 주고받고, 안전 판단은 안전 PLC 가 한다."
+    ]
+   },
+   "refs": [
+    20,
+    22,
+    33
+   ],
+   "study": [
+    "iso13849",
+    "profisafe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "HMI, SCADA, IoT (MQTT, OPC-UA), ignition systems with focus on user friendly navigation and machine health monitoring and control",
+   "short": "[소프트웨어] HMI·SCADA·IoT(MQTT·OPC-UA)·Ignition 으로 기계 상태를 보이고 감시하는 일.",
+   "why": "회사는 이 팀이 '공장 상태 감시'까지 한다고 소개했습니다.[1] OPC UA 는 장비 데이터를 구조째 주고받는 산업 표준[24], MQTT 는 가벼운 발행·구독 메시지 규약이고[25], Sparkplug 는 MQTT 위에 산업 장비용 주제·상태 규칙을 얹은 명세입니다.[26] Ignition 은 이들을 받아 화면·기록을 만드는 SCADA 플랫폼입니다.[28]",
+   "actually": {
+    "items": [
+     "PLC 상태(가동·정지·고장 코드)를 OPC UA 로 읽어 기록한다.",
+     "기계 상태 변화를 MQTT 로 보내 대시보드·경보로 쓴다.",
+     "가동률·사이클 타임·고장 순위를 자동으로 집계해 '어느 기계를 먼저 고칠까'를 보인다."
+    ]
+   },
+   "how_far": "웹·백엔드 개발자에게 가장 가까운 줄입니다.{추론} 이 팀이 Ignition 을 쓰는지는 공고에 '우대'로만 적혀 있습니다.[1]",
+   "refs": [
+    1,
+    24,
+    25,
+    26,
+    28
+   ],
+   "study": [
+    "opcua-mqtt",
+    "inductive-u"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Field Bus Networking protocols, preferably EtherCAT, Profinet, Profisafe, Ethernet/IP",
+   "short": "[소프트웨어] 필드버스 프로토콜 — EtherCAT·PROFINET·PROFIsafe·EtherNet/IP 우대.",
+   "why": "EtherCAT 은 Beckhoff 가 만든 실시간 이더넷 규약으로 TwinCAT 과 짝입니다[21], PROFIsafe 는 PROFINET 위의 안전 통신층입니다.[22] EtherNet/IP 는 ODVA 가 관리하는 다른 계열입니다.[23] 장비 업체마다 쓰는 규약이 달라 공장에는 여럿이 섞입니다.{추론}",
+   "actually": {
+    "items": [
+     "EtherCAT — 프레임 하나가 장치들을 줄지어 지나가며 데이터를 읽고 쓴다(마이크로초 단위 동기).[21]",
+     "PROFIsafe — 일반 통신 위에 순번·감시 시간을 더해 안전 데이터가 깨지거나 늦으면 멈춘다.[22]",
+     "게이트웨이 장치로 서로 다른 규약을 잇는다."
+    ]
+   },
+   "refs": [
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "ethercat-etg",
+    "profisafe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Robotics programming, preferably ABB",
+   "short": "[소프트웨어] 로봇 프로그래밍 — ABB 로봇 우대.",
+   "why": "ABB 로봇은 RAPID 라는 자체 언어로 짭니다.[29] 공장에서는 PLC 가 로봇에 '어느 작업을 하라'를 보내고 로봇 프로그램이 움직임을 맡습니다.{추론}",
+   "actually": {
+    "items": [
+     "좌표계(공구·작업물) 설정, 점 가르치기.",
+     "PLC 와 신호 주고받기 — 작업 번호·완료·고장.",
+     "시뮬레이션(RobotStudio)으로 사이클 시간과 충돌을 미리 본다."
+    ]
+   },
+   "refs": [
+    29
+   ],
+   "study": [
+    "abb-rapid"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industrial software application to mechanical assemblies, electrical systems, sensors, pneumatics/hydraulics, including how to safely checkout these interdisciplinary systems prior to production implementation",
+   "short": "[소프트웨어] 기계·전기·센서·공압을 한데 묶어 생산 전에 안전하게 점검(체크아웃)하는 능력.",
+   "why": "기계는 소프트웨어만 맞아도, 배선만 맞아도 돌지 않습니다. 업무 첫 줄의 '시운전'이 바로 이 줄입니다.[1] 점검 중 기계에 손을 넣을 때는 에너지 차단(LOTO) 절차를 따릅니다.[15]",
+   "actually": {
+    "items": [
+     "**I/O 점검** — 센서·밸브 하나씩 켜 보며 PLC 와 도면이 맞는지.",
+     "**저속 동작** — 축·실린더를 낮은 속도로 하나씩 움직여 간섭을 본다.",
+     "**안전 기능 확인** — 비상정지·문·라이트 커튼이 정말 멈추게 하는지.",
+     "**연속 운전** — 정해진 시간 동안 돌려 속도 증명으로 넘어간다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "기계 한 대를 생산에 넣기까지",
+     "steps": [
+      "설계 검토 · 기계·전기·소프트웨어 사양 맞추기",
+      "조립·배선 · 제어반 설치",
+      "I/O 점검 · 도면과 실제가 맞나",
+      "저속·단동 시험 · 축 하나씩",
+      "안전 기능 확인 · 정지 시간 측정",
+      "연속 운전·속도 증명 · OEE",
+      "운영팀 인계 · 화면·문서"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "osha-otm-robot"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "hugh-jack",
+   "title": "Automating Manufacturing Systems with PLCs",
+   "by": "Hugh Jack",
+   "kind": "book",
+   "lang": "en",
+   "level": "입문",
+   "url": "https://www.lulu.com/shop/hugh-jack/automating-manufacturing-systems-with-plcs/paperback/product-1q66yep4.html",
+   "why": "PLC 의 스캔·래더·ST·상태 기계를 처음부터. 업무 'PLC 코드 설계·디버그'의 바닥을 깐다(저자가 PDF 를 무료로 공개해 왔다)."
+  },
+  {
+   "id": "lamb-ia",
+   "title": "Industrial Automation: Hands On",
+   "by": "Frank Lamb · McGraw-Hill · 2013",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.mheducation.com/highered/mhp/product/industrial-automation-hands.html",
+   "why": "센서·공압·모터·제어반·안전까지 자동화 기계 한 대에 들어가는 것을 한 권으로. 기계·전기 묶음 우대사항을 고루 훑는다."
+  },
+  {
+   "id": "beckhoff-tc3",
+   "title": "TwinCAT 3 PLC (Beckhoff Information System)",
+   "by": "Beckhoff",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://infosys.beckhoff.com/english.php?content=../content/1033/tc3_plc_intro/2529415819.html",
+   "why": "우대 'TwinCAT 구조적 텍스트'의 공식 문서. 무료 개발 환경을 받아 PC 에서 바로 돌려 볼 수 있다."
+  },
+  {
+   "id": "plcopen-61131",
+   "title": "IEC 61131-3 (PLCopen)",
+   "by": "PLCopen",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://plcopen.org/iec-61131-3",
+   "why": "다섯 PLC 언어와 기능 블록 개념. 회사가 달라도 통하는 공통어."
+  },
+  {
+   "id": "hp-hmi",
+   "title": "The High Performance HMI Handbook",
+   "by": "Bill Hollifield · Dana Oliver · Ian Nimmo · Eddie Habibi · PAS · 2008",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://search.worldcat.org/title/high-performance-hmi-handbook/oclc/968981236",
+   "why": "업무 '단순한 HMI 화면'의 원칙 — 회색 바탕, 이상할 때만 색, 화면 계층."
+  },
+  {
+   "id": "isa101",
+   "title": "ISA-101 Human-Machine Interfaces",
+   "by": "ISA",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-standards-committees/isa101",
+   "why": "HMI 설계 표준 위원회 — 화면 수명 주기와 스타일 가이드."
+  },
+  {
+   "id": "inductive-u",
+   "title": "Inductive University",
+   "by": "Inductive Automation",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://inductiveuniversity.com/",
+   "why": "우대 'Ignition·SCADA'의 무료 공식 강의. 화면·태그·기록·경보를 직접 만들어 본다."
+  },
+  {
+   "id": "osha-otm-robot",
+   "title": "OSHA Technical Manual — Industrial Robot Systems and Industrial Robot System Safety",
+   "by": "OSHA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.osha.gov/otm/section-4-safety-hazards/chapter-4",
+   "why": "업무 'ANSI/RIA·OSHA 준수'의 무료 입문 — 로봇 사고가 어디서 나고 어떻게 막나."
+  },
+  {
+   "id": "a3-r1506",
+   "title": "ANSI/A3 R15.06-2025 Industrial Robot Safety",
+   "by": "A3 · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.automate.org/robotics/news/new-ansi-a3-r15-06-2025-american-national-standard-for-industrial-robot-safety-now-available-for-purchase",
+   "why": "공고가 적은 로봇 안전 기준의 최신판(유료). 실무에서 확인할 원문."
+  },
+  {
+   "id": "iso13849",
+   "title": "ISO 13849-1:2023 Safety of machinery — Safety-related parts of control systems",
+   "by": "ISO",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.iso.org/standard/73481.html",
+   "why": "우대 '안전 회로·안전 PLC'에서 성능 등급(PL)을 정하는 기준."
+  },
+  {
+   "id": "nfpa79",
+   "title": "NFPA 79 Electrical Standard for Industrial Machinery",
+   "by": "NFPA",
+   "kind": "doc",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.nfpa.org/codes-and-standards/nfpa-79-standard-development/79",
+   "why": "업무 'NEC·NFPA 준수 전기 설계'의 기계 쪽 기준. NFPA 사이트에서 무료 열람 판을 제공한다."
+  },
+  {
+   "id": "ul508a",
+   "title": "UL 508A Industrial Control Panels",
+   "by": "UL Standards & Engagement",
+   "kind": "doc",
+   "lang": "en",
+   "level": "심화",
+   "url": "https://www.shopulstandards.com/ProductDetail.aspx?productId=UL508A",
+   "why": "제어반 설계·단락 정격 계산 기준."
+  },
+  {
+   "id": "ethercat-etg",
+   "title": "EtherCAT Technology",
+   "by": "EtherCAT Technology Group",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ethercat.org/en/technology.html",
+   "why": "우대 'EtherCAT'의 동작 원리를 공식 설명으로."
+  },
+  {
+   "id": "profisafe",
+   "title": "PROFIsafe",
+   "by": "PROFIBUS & PROFINET International",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.profibus.com/technology/profisafe/",
+   "why": "우대 'Profisafe·안전 PLC' — 안전 데이터를 일반 통신 위로 보내는 방법."
+  },
+  {
+   "id": "opcua-mqtt",
+   "title": "Eclipse Sparkplug Specification",
+   "by": "Eclipse Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sparkplug.eclipse.org/",
+   "why": "우대 'IoT(MQTT)'로 기계 상태를 보내는 산업용 규칙."
+  },
+  {
+   "id": "abb-rapid",
+   "title": "RAPID overview — Technical reference manual (3HAC050947-001)",
+   "by": "ABB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://library.abb.com/d/3HAC050947-001",
+   "why": "우대 'ABB 로봇 프로그래밍'의 언어 공식 설명."
+  },
+  {
+   "id": "asme-y145",
+   "title": "ASME Y14.5 Dimensioning and Tolerancing",
+   "by": "ASME",
+   "kind": "doc",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing",
+   "why": "우대 'GD&T 도면'의 표준."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "PLC 와 스캔 주기",
+   "time": "2~3주",
+   "goal": "ST 로 상태 기계·타이머·인터록을 짜고 스캔 주기를 설명한다.",
+   "task": "TwinCAT 3 무료 개발 환경에서 가상의 '고정 → 가공 → 풀기' 기계를 상태 기계로 짜고, 센서가 안 들어오면 고장으로 가게 한다.",
+   "resources": [
+    "hugh-jack",
+    "beckhoff-tc3",
+    "plcopen-61131"
+   ]
+  },
+  {
+   "title": "안전 기준 읽기",
+   "time": "2주",
+   "goal": "로봇 셀 하나의 위험성 평가와 방호 장치 거리 계산을 한다.",
+   "task": "가상 로봇 셀 도면에 울타리·문 스위치·라이트 커튼을 배치하고, 정지 시간 0.3초일 때 라이트 커튼 거리를 계산해 적는다.",
+   "resources": [
+    "osha-otm-robot",
+    "iso13849",
+    "a3-r1506"
+   ]
+  },
+  {
+   "title": "전기 기초와 제어반",
+   "time": "3주",
+   "goal": "모터 회로의 전선·차단기 크기를 고르고 간단한 결선도를 그린다.",
+   "task": "모터 3대·센서 10개짜리 가상 기계의 부하표·단선도·안전 릴레이 비상정지 회로를 그린다.",
+   "resources": [
+    "lamb-ia",
+    "nfpa79",
+    "ul508a"
+   ]
+  },
+  {
+   "title": "통신과 화면",
+   "time": "2~3주",
+   "goal": "EtherCAT·OPC UA·MQTT 로 기계 상태를 화면과 기록으로 옮긴다.",
+   "task": "1단계 PLC 상태를 MQTT 로 내보내고, Ignition 체험판이나 간단한 웹 화면으로 회색 바탕 HMI 와 가동률 집계를 만든다.",
+   "resources": [
+    "ethercat-etg",
+    "opcua-mqtt",
+    "inductive-u",
+    "hp-hmi"
+   ]
+  },
+  {
+   "title": "로봇과 속도 증명",
+   "time": "2주",
+   "goal": "로봇과 PLC 신호를 주고받고, OEE 로 생산 속도를 증명한다.",
+   "task": "RobotStudio 로 집어 옮기기 프로그램을 만들고, 가상 가동 기록으로 택트 타임·OEE 를 계산해 '목표 달성/미달' 보고서를 쓴다.",
+   "resources": [
+    "abb-rapid",
+    "lamb-ia"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 Bastrop 공고에는 금액이 없다 — 같은 직무의 레드먼드·호손 공고는 Level 1 기본급 **연 10만~13만 5천 달러**, Level 2 **11만 5천~16만 5천 달러**를 적었다",
+  "rows": [
+   {
+    "label": "이 공고 (Bastrop, TX)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여 칸이 없다 [1]"
+   },
+   {
+    "label": "같은 직무 Automation & Controls Engineer (Starlink) · 레드먼드 Level 1",
+    "value": "연 $100,000 ~ $135,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Starlink 자동화 직무, 경력 1년+ [2]"
+   },
+   {
+    "label": "같은 직무 · 레드먼드 Level 2",
+    "value": "연 $115,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 다음 단계 [2]"
+   },
+   {
+    "label": "Automation & Controls Engineer (Facilities) · 호손 Level 1~2",
+    "value": "연 $100,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Level 1 $100,000~$130,000, Level 2 $115,000~$160,000 [7]"
+   },
+   {
+    "label": "Sr. Automation and Controls Engineer (Starlink) · 레드먼드 Level 3",
+    "value": "연 $135,000 ~ $220,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "시니어 비교용 [6]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "같은 직무 레드먼드 공고의 보상 문단 — 받을 수 '있다'고 적었다 [2]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·경력·학력으로 사람마다 정한다고 썼습니다.[2] 이 Bastrop 공고에는 금액이 없어 같은 직무의 다른 주 공고를 비교로 실었습니다 — 지역이 달라 실제 제안과 다를 수 있습니다.{추론}"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 Bastrop 공고에는 복리후생 문단이 없어 [1], 같은 직무 레드먼드 공고(2026-08)의 보상·복리후생 문단을 옮겼다 [2]. 워싱턴주 병가·셔틀처럼 그 지역에만 해당하는 항목은 뺐다. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX Starlink 공장 (Bastrop, Texas)",
+  "address": "858 FM 1209, Bastrop, Texas, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴에서 동쪽으로 약 30마일 [10]",
+  "note": "주소는 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [9]. 공고 근무지는 'Bastrop, TX' [1]."
+ },
+ "fit": {
+  "good": [
+   "코드가 실제 기계를 움직이는 걸 직접 보고 싶은 사람[1]",
+   "기계·전기·소프트웨어를 다 조금씩 만지는 게 즐거운 사람[1]",
+   "'목표 속도가 나오나'를 숫자로 증명하는 데서 보람을 느끼는 사람[1]",
+   "공장 현장에서 손에 기름 묻히는 걸 꺼리지 않는 사람{추론}"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 사실상 지원이 어렵다[1]",
+   "마감 앞에서는 밤늦게·주말 근무를 요구한다[1]",
+   "미국 전기·안전 기준(NEC·NFPA 79·UL 508A·R15.06)을 새로 배워야 한다[16][17][18][12]",
+   "공고에 급여가 없어 제안을 받기 전까지 금액을 알 수 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "기계의 이상 사이클은 목표보다 빠른데 주간 생산량이 모자랍니다. 무엇부터 보겠어요?",
+   "a": "업무 '속도 증명(proof of rate)' — 가동률·성능·품질 중 어디서 새는지 가르기.[1][38]"
+  },
+  {
+   "q": "다음 라인에서도 쓸 수 있게 PLC 코드를 어떻게 나누겠어요?",
+   "a": "업무 '정리·구조화·재사용 가능한 PLC 코드'와 TwinCAT ST 우대.[1][20]"
+  },
+  {
+   "q": "라이트 커튼 정지 시간이 시운전 때 설계값보다 길게 나왔습니다. 어떻게 하겠어요?",
+   "a": "업무 'ANSI/RIA·OSHA 준수 안전 시스템', ISO 13855 거리 계산.[1][34]"
+  },
+  {
+   "q": "작업자가 고장 때마다 엔지니어를 부릅니다. 화면에서 무엇을 바꾸겠어요?",
+   "a": "업무 '단순한 HMI 로 운전·고장 진단 쉽게'와 생산 기술자 공고의 고장 되먹임 일.[1][4]"
+  },
+  {
+   "q": "비상정지 회로를 안전 릴레이와 안전 PLC 중 무엇으로 하겠어요? 이유는?",
+   "a": "우대 '안전 컨트롤러·안전 릴레이로 고장 안전 회로', ISO 13849-1.[1][33]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Automation and Controls Engineer, Gateways (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8814584002",
+   "kind": "posting",
+   "date": "2026-09-18",
+   "note": "그린하우스 원문(영문, API 로 확인 — 2026-09-18 게시, 11-25 갱신). Bastrop, TX. 업무 6줄·기본 자격·우대(기계·전기·산업 소프트웨어). 연봉 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Automation & Controls Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8676957002",
+   "kind": "posting",
+   "date": "2026-08-07",
+   "note": "같은 직무 레드먼드(WA) 공고 — Starlink Tooling and Automation 팀, 경력 1년+, EtherCAT·PROFINET·EtherNet/IP·Modbus, 접착·납땜·초음파 용접 등 공정, Level 1 $100,000~$135,000·Level 2 $115,000~$165,000, 복리후생 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Mechanical Design Engineer, Gateways (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8947952002",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "게이트웨이 = 지상에서 위성으로 인터넷을 보내는 지상국 안테나, 정밀·저가·모든 기후·장기 신뢰성, 복합재·RF 진공 전자·정밀 지향 구동, 빠른 반복, 사내 생산 라인"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Production Technician, Gateways (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8952119002",
+   "kind": "posting",
+   "date": "2026-11-20",
+   "note": "게이트웨이 생산 기술자 — 장비 기동·정지, 기능 시험, 고장 원인 되먹임, 정지 시간 줄이기, 장비 교정·예방 정비"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Automation & Controls Engineer, Assembly Manufacturing (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8922445002",
+   "kind": "posting",
+   "date": "2026-10-29",
+   "note": "같은 Bastrop 조립 라인 공고 — 업무 문장이 같고 기본 자격에 경력 1년+(인턴·수업 밖 프로젝트 포함)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Sr. Automation and Controls Engineer, Satellites (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8692083002",
+   "kind": "posting",
+   "note": "레드먼드 시니어 — Level 3 $135,000~$220,000"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX Careers · Automation & Controls Engineer (Facilities)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8911675002",
+   "kind": "posting",
+   "note": "호손(CA) 시설 자동화 — Level 1 $100,000~$130,000·Level 2 $115,000~$160,000"
+  },
+  {
+   "n": 8,
+   "title": "Governor Abbott Announces Texas Semiconductor Innovation Fund Grant To SpaceX",
+   "url": "https://gov.texas.gov/news/post/governor-abbott-announces-texas-semiconductor-innovation-fund-grant-to-spacex",
+   "kind": "news",
+   "date": "2025-03",
+   "note": "텍사스 주지사실 — 1,730만 달러 보조금, 400+ 일자리, 2억 8천만 달러 투자, 3년간 100만 제곱피트 확장해 Starlink 키트와 부품 생산"
+  },
+  {
+   "n": 9,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 10,
+   "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day (video)",
+   "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video",
+   "kind": "news",
+   "date": "2025-03-18",
+   "note": "SpaceX·Starlink 가 X 에 올린 공장 영상 보도 — 하루 1만 5천 개, 두 해 안 돼 주 7만 개+, 직원 1,000명+, 100만 제곱피트 증설·공정 사내화(Starlink 생산 담당 시니어 디렉터 발언). 영상은 X 에만 있어 자막을 받지 못했다"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX Careers · Sr. Gateway Site Development Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577318002",
+   "kind": "posting",
+   "date": "2026-06-04",
+   "note": "게이트웨이 = Starlink 망의 백홀 안테나, 세계 곳곳에 사이트를 짓는다"
+  },
+  {
+   "n": 12,
+   "title": "A3 · New ANSI/A3 R15.06-2025 American National Standard for Industrial Robot Safety",
+   "url": "https://www.automate.org/robotics/news/new-ansi-a3-r15-06-2025-american-national-standard-for-industrial-robot-safety-now-available-for-purchase",
+   "kind": "reference",
+   "date": "2025-09",
+   "note": "ANSI/RIA R15.06-2012 를 대체, ISO 10218-1·2 의 미국판, 엔드이펙터·수동 적재 작업·협동 적용·사이버보안 추가"
+  },
+  {
+   "n": 13,
+   "title": "OSHA Technical Manual · Section IV Chapter 4: Industrial Robot Systems and Industrial Robot System Safety",
+   "url": "https://www.osha.gov/otm/section-4-safety-hazards/chapter-4",
+   "kind": "reference",
+   "note": "로봇 사고 유형·방호 방법"
+  },
+  {
+   "n": 14,
+   "title": "OSHA 29 CFR 1910.212 · General requirements for all machines",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.212",
+   "kind": "reference",
+   "note": "기계 방호 일반 요건"
+  },
+  {
+   "n": 15,
+   "title": "OSHA 29 CFR 1910.147 · The control of hazardous energy (lockout/tagout)",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147",
+   "kind": "reference",
+   "note": "정비 중 에너지 차단"
+  },
+  {
+   "n": 16,
+   "title": "NFPA 79 · Electrical Standard for Industrial Machinery",
+   "url": "https://www.nfpa.org/codes-and-standards/nfpa-79-standard-development/79",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "NFPA 70 · National Electrical Code (NEC)",
+   "url": "https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70",
+   "kind": "reference",
+   "note": "430조 모터 회로(연속 운전 모터 전선 125%)"
+  },
+  {
+   "n": 18,
+   "title": "UL 508A · Industrial Control Panels",
+   "url": "https://www.shopulstandards.com/ProductDetail.aspx?productId=UL508A",
+   "kind": "reference",
+   "note": "제어반 제작·단락 정격(SCCR)"
+  },
+  {
+   "n": 19,
+   "title": "PLCopen · IEC 61131-3",
+   "url": "https://plcopen.org/iec-61131-3",
+   "kind": "reference",
+   "note": "PLC 언어 표준 — ST 포함"
+  },
+  {
+   "n": 20,
+   "title": "Beckhoff Information System · TwinCAT 3 PLC",
+   "url": "https://infosys.beckhoff.com/english.php?content=../content/1033/tc3_plc_intro/2529415819.html",
+   "kind": "reference",
+   "note": "TwinCAT 3 PLC — IEC 61131-3, 객체지향 확장, 비주얼 스튜디오 통합, TwinSAFE"
+  },
+  {
+   "n": 21,
+   "title": "EtherCAT Technology Group · EtherCAT Technology",
+   "url": "https://www.ethercat.org/en/technology.html",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "PI · PROFIsafe",
+   "url": "https://www.profibus.com/technology/profisafe/",
+   "kind": "reference",
+   "note": "PROFIBUS·PROFINET 위의 안전 통신층(IEC 61784-3)"
+  },
+  {
+   "n": 23,
+   "title": "ODVA · EtherNet/IP",
+   "url": "https://www.odva.org/technology-standards/key-technologies/ethernet-ip/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "OPC Foundation · OPC Unified Architecture",
+   "url": "https://opcfoundation.org/about/opc-technologies/opc-ua/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "MQTT.org · MQTT: The Standard for IoT Messaging",
+   "url": "https://mqtt.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Eclipse Sparkplug",
+   "url": "https://sparkplug.eclipse.org/",
+   "kind": "reference",
+   "note": "MQTT 위의 산업 장비 주제·상태 규칙"
+  },
+  {
+   "n": 27,
+   "title": "ISA101 · Human-Machine Interfaces committee",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-standards-committees/isa101",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Inductive Automation · Ignition",
+   "url": "https://inductiveautomation.com/ignition/",
+   "kind": "reference",
+   "note": "SCADA·IIoT 플랫폼"
+  },
+  {
+   "n": 29,
+   "title": "ABB Library · RAPID overview, Technical reference manual (3HAC050947-001)",
+   "url": "https://library.abb.com/d/3HAC050947-001",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Siemens · NX",
+   "url": "https://plm.sw.siemens.com/en-US/nx/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "ASME Y14.5 · Dimensioning and Tolerancing",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "EPLAN",
+   "url": "https://www.eplan.com/us-en/",
+   "kind": "reference",
+   "note": "전기 설계 CAD"
+  },
+  {
+   "n": 33,
+   "title": "ISO 13849-1:2023 · Safety-related parts of control systems",
+   "url": "https://www.iso.org/standard/73481.html",
+   "kind": "reference",
+   "note": "성능 등급(PL)"
+  },
+  {
+   "n": 34,
+   "title": "ISO 13855:2010 · Positioning of safeguards with respect to the approach speeds of parts of the human body",
+   "url": "https://www.iso.org/standard/42845.html",
+   "kind": "reference",
+   "note": "방호 장치 최소 거리 S = K×T + C"
+  },
+  {
+   "n": 35,
+   "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "U.S. Department of State · Directorate of Defense Trade Controls",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "U.S. Department of Labor · OFCCP",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 평등 고용·재향군인(VEVRAA)·장애인(503조) 의무"
+  },
+  {
+   "n": 38,
+   "title": "ISO 22400-2:2014 · Key performance indicators for manufacturing operations management",
+   "url": "https://www.iso.org/standard/54497.html",
+   "kind": "reference",
+   "note": "OEE 등 생산 지표 정의"
+  },
+  {
+   "n": 39,
+   "title": "SpaceX Careers · Automation and Controls Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8727884002",
+   "kind": "posting",
+   "date": "2026-11-27",
+   "note": "그린하우스 원문(영문, 우리 크롤이 2026-11-27 처음 봄). Bastrop, TX. Starmind 팀 — 궤도 AI 연산 하드웨어(컴퓨팅 전자부품·메모리·네트워크) 생산 라인 전체의 조립·통합·시험. 업무 6줄은 게이트웨이 공고와 같고, 기본 자격에 경력 1년 줄·우대에 전기기계 시스템 줄이 더 있다. 연봉 표기 없음"
+  },
+  {
+   "n": 40,
+   "title": "Not a Tesla App · SpaceX Partners With Nvidia for New Data Centers in Space",
+   "url": "https://www.notateslaapp.com/news/4537/spacex-partners-with-nvidia-for-starmind-ai-satellites",
+   "kind": "news",
+   "date": "2026-08-05",
+   "note": "SpaceX 의 X 발표 보도 — Starmind 위성마다 NVIDIA Rubin GPU·Vera CPU, Bastrop 의 Gigasat 공장에서 2027년부터 양산·초기 배치 목표, Starlink 와 레이저 광통신으로 잇는다. 전력·방열판 수치는 다른 보도와 달라 싣지 않는다"
+  },
+  {
+   "n": 41,
+   "title": "Data Center Knowledge · SpaceX Approval Boosts the Push for Orbital Data Centers",
+   "url": "https://www.datacenterknowledge.com/edge-data-centers/spacex-approval-boosts-the-push-for-orbital-data-centers",
+   "kind": "news",
+   "date": "2026-12-07",
+   "note": "FCC 가 2026-11-25 Starmind 데이터센터 위성 최대 100만 기를 허가, 2027년 발사 시작 계획"
+  }
+ ],
+ "caveat": "SpaceX 는 Bastrop 게이트웨이 생산 라인과 자동화 팀의 내부 방식(쓰는 HMI·SCADA 도구, 안전 절차)을 공개하지 않았습니다. 회사 근거는 이 공고·같은 회사의 자동화·게이트웨이 공고·주 정부 발표·회사 공장 영상 보도뿐이고(영상은 X 에만 있어 자막을 받지 못했습니다), 안전·전기·통신의 구체 규칙은 미국·국제 표준과 업체 공식 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 급여·복리후생은 다른 주 공고에서 옮긴 것입니다.",
+ "updated_at": "2026-12-10"
+}

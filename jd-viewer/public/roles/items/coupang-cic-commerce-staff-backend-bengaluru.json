@@ -1,0 +1,1419 @@
+{
+ "id": "coupang-cic-commerce-staff-backend-bengaluru",
+ "company": "쿠팡",
+ "role": "Staff Backend Engineer - Intelligent Cloud",
+ "team": "쿠팡 인텔리전트 클라우드(CIC) · Commerce 팀 — 가격·청구·사용량 계량 (벵갈루루)",
+ "jobs": [
+  "ats-greenhouse:coupang:7916740"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡의 AI 클라우드(CIC)에서 **고객이 쓴 GPU·자원을 세고, 값을 매기고, 청구서로 만드는 시스템**(계량·가격·청구·매출)을 설계하고 직접 만드는 자리입니다.[1] 공고는 이 팀을 클라우드 사업의 '등뼈'라고 불렀습니다.[1]",
+  "env": "CIC 는 쿠팡이 2025년 7월 AI 인프라에 붙인 이름이고, 사내 서비스와 외부 연구기관·스타트업에 GPU 를 빌려줍니다.[4][5] 이 팀은 고객 사용 이벤트와 쿠버네티스 인프라 신호를 받아 처리하며, 이벤트가 수억~수십억 건까지 늘 것으로 봅니다.[1] 필수 언어는 Java, 기술 목록에 Go·AWS·Kubernetes 가 있습니다.[1] 근무지는 벵갈루루, 주 3일 이상 출근하는 하이브리드입니다.[1]",
+  "oneline": "빠른 시스템이 아니라 **틀리지 않는** 시스템 — 같은 이벤트가 두 번 와도, 서버가 죽어도 1원도 어긋나지 않게 세는 사람. 백엔드 8년 이상.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and build scalable backend systems for pricing, billing, and usage metering",
+   "short": "고객이 GPU·자원을 얼마나 썼는지 세고(계량), 값을 매기고(가격), 청구서로 만드는 백엔드를 짓는다.",
+   "why": "공고의 팀 소개는 Commerce 팀이 쿠팡 클라우드 플랫폼의 **가격·청구·사용량 계량·매출**을 만드는 '클라우드 사업의 등뼈'라고 적었습니다.[1] CIC 는 사내 서비스뿐 아니라 외부 연구기관·스타트업에도 GPU 를 빌려주는 사업이라[4][5] 쓴 만큼 정확히 받는 장치가 있어야 사업이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**계량(metering)** — 'GPU 8장을 1시간 썼다' 같은 사용 기록을 빠짐없이, 두 번 세지 않고 모은다.[1][19]",
+     "**집계** — 고객·자원 종류·시간 칸(시간별·일별)으로 더한다. 다른 클라우드는 초 단위로 세고 최소 60초를 받는다.[22]",
+     "**가격 매기기(rating)** — 집계된 양에 요금표를 곱한다. 구간 요금·약정 할인이 여기서 붙는다.[19]",
+     "**청구(invoicing)** — 기간을 닫고 청구서를 만들어 결제·회계로 넘긴다.[19]",
+     "**명세 보이기** — 고객이 '무엇에 얼마'를 자원·태그 단위로 볼 수 있게 한다(AWS 사용 보고서가 보통 그 모양).[21]"
+    ],
+    "intro": "CIC 의 청구 구조는 공개되지 않아, 공고가 적은 칸을 다른 곳의 공개 문서로 '보통 이런 것'을 보입니다."
+   },
+   "flows": [
+    {
+     "caption": "사용 기록이 청구서가 되기까지 — 일반적인 모양 {추론}[19][21]",
+     "steps": [
+      "발생 · 파드가 뜨고 GPU 를 잡는다",
+      "계량 · 사용 이벤트를 남긴다",
+      "수집 · 이벤트 스트림으로 모은다",
+      "집계 · 고객 × 자원 × 시간 칸으로 더한다",
+      "가격 · 요금표·할인·통화 적용",
+      "청구 · 기간 마감, 청구서·매출 기록",
+      "보이기 · 고객 화면·API 에 사용량과 금액"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "중복을 버리고, 구간 요금표와 할인을 곱한다",
+     "body": "재전송된 이벤트 e2 는 한 번만 셉니다. t-b 는 처음 100시간 2.00달러, 나머지 30시간 1.60달러, 약정 할인 10% — (200+48)×0.9 = 223.20. 마지막 줄은 돈을 float 로 다루면 안 되는 이유입니다(직접 돌린 출력, 숫자는 가상).[17][28]",
+     "lang": "python",
+     "code": "from decimal import Decimal, ROUND_HALF_UP\nevents = [  # (event_id, tenant, gpu_hours)\n    (\"e1\", \"t-a\", Decimal(\"10.5\")), (\"e2\", \"t-a\", Decimal(\"4.5\")),\n    (\"e2\", \"t-a\", Decimal(\"4.5\")),   # 재전송된 같은 이벤트\n    (\"e3\", \"t-b\", Decimal(\"130\")),\n]\nseen, usage = set(), {}\nfor eid, t, h in events:\n    if eid in seen:\n        continue                      # 멱등: 같은 id 는 한 번만 센다\n    seen.add(eid)\n    usage[t] = usage.get(t, Decimal(0)) + h\n# 구간 요금표: 처음 100시간 2.00, 그 위 1.60 (USD/GPU-hour)\ntiers = [(Decimal(100), Decimal(\"2.00\")), (None, Decimal(\"1.60\"))]\ndef rate(h):\n    total, left, prev = Decimal(0), h, Decimal(0)\n    for cap, price in tiers:\n        span = left if cap is None else min(left, cap - prev)\n        total += span * price\n        left -= span\n        if cap is not None:\n            prev = cap\n        if left <= 0:\n            break\n    return total\ndiscount = {\"t-b\": Decimal(\"0.10\")}   # 약정 할인 10%\nfor t, h in sorted(usage.items()):\n    amt = rate(h) * (1 - discount.get(t, Decimal(0)))\n    print(t, h, \"GPU-h\", amt.quantize(Decimal(\"0.01\"), ROUND_HALF_UP), \"USD\")\nprint(0.1 + 0.2, Decimal(\"0.1\") + Decimal(\"0.2\"))\n# t-a 15.0 GPU-h 30.00 USD\n# t-b 130 GPU-h 223.20 USD\n# 0.30000000000000004 0.3"
+    }
+   ],
+   "how_far": "얼마를 받을지(요금표)는 사업·제품이 정합니다. 이 자리는 그 결정이 **틀림없이, 늦지 않게** 청구서까지 가는 길을 설계하고 짭니다 {추론}. 최소선은 계량 → 집계 → 가격 → 청구를 그림으로 그리고 각 단계에서 무엇이 틀릴 수 있는지(중복·누락·늦게 온 이벤트) 말하는 것입니다.",
+   "refs": [
+    1,
+    4,
+    5,
+    17,
+    19,
+    21,
+    22,
+    28
+   ],
+   "study": [
+    "stripe-usage",
+    "aws-cur",
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop event-driven architectures to process large volumes of real-time usage and infrastructure data",
+   "short": "사용 기록과 인프라 신호를 이벤트로 흘려 보내고, 받는 쪽이 각자 처리하는 구조를 만든다.",
+   "why": "공고는 이 시스템이 고객 사용 이벤트와 **쿠버네티스가 내는 인프라 신호**를 대량으로 받아 처리하는 이벤트 기반 구조라고 적었습니다.[1] 같은 CIC 의 쿠버네티스 공고도 Kafka 를 쓰는 팀이라고 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**이벤트 스트림** — 생산자(계량 수집기)가 쓰고 소비자(집계·알림·명세)가 각자 읽는다. 순서가 필요한 단위(고객 id)를 키로 삼아 같은 파티션에 넣는다.[16]",
+     "**전달 보장** — 보통 '최소 한 번'이라 같은 이벤트가 두 번 온다. 받는 쪽이 이벤트 id 로 거른다(멱등).[16][18]",
+     "**아웃박스** — DB 에 쓰는 것과 이벤트 내기를 한 트랜잭션처럼 묶어 하나만 되는 일을 막는다(다른 회사 사례).[37]",
+     "**다시 계산** — 이벤트를 원본으로 남겨 두면 요금표가 틀렸을 때 다시 돌려 청구를 고칠 수 있다.[29]"
+    ]
+   },
+   "how_far": "메시지 큐를 고르는 것보다 **두 번 온 것·늦게 온 것·빠진 것**을 어떻게 다룰지 정하는 게 이 자리의 몫입니다 {추론}. 최소선은 Kafka 의 파티션·소비자 그룹·오프셋 커밋과 '최소 한 번'의 뜻을 설명하는 것입니다.[16]",
+   "refs": [
+    1,
+    9,
+    16,
+    18,
+    29,
+    37
+   ],
+   "study": [
+    "kafka-docs",
+    "wiki-kafka",
+    "kafka-guide",
+    "woowa-kafka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build systems that provide real-time visibility into customer usage and billing metrics",
+   "short": "고객이 '지금까지 얼마 썼고 얼마 나올지'를 기다리지 않고 볼 수 있게 한다.",
+   "why": "팀 소개는 고객에게 실시간 사용량을 보이는 것과 정확한 청구를 둘 다 해야 한다고 적었습니다.[1] GPU 는 비싸서 고객이 월말 청구서로 처음 알면 분쟁이 납니다 {추론}.",
+   "actually": {
+    "items": [
+     "**두 갈래 숫자** — 화면용 '추정치'(몇 초~몇 분 늦음)와 청구용 '확정치'(기간 마감 뒤)를 따로 두고, 화면에 어느 쪽인지 적는다 {추론}.",
+     "**미리 더해 두기** — 요청마다 이벤트를 다시 더하지 않고 고객 × 시간 칸 합계를 갱신해 둔다.[30]",
+     "**신선도 지표** — '마지막 이벤트가 화면에 닿기까지 몇 초'를 재고 목표(SLO)를 건다.[32]",
+     "**예산 알림** — 정해 둔 금액을 넘으면 알린다(다른 클라우드의 흔한 기능) {추론}."
+    ]
+   },
+   "how_far": "실시간이라도 금액은 틀리면 안 됩니다. 최소선은 추정치와 확정치가 왜 다를 수 있는지(늦게 온 이벤트) 설명하고, 그 차이를 줄이는 방법을 말하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    30,
+    32
+   ],
+   "study": [
+    "sre-data-pipelines",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design components for rate cards, pricing plans, discounting, and multi-currency transactions",
+   "short": "요금표·요금제·할인·여러 통화 거래를 다루는 부품을 설계한다.",
+   "why": "공고가 직접 적은 업무입니다.[1] 해외 연구기관·스타트업까지 고객으로 삼는다면 원화가 아닌 통화로 청구할 일이 생깁니다 {추론}.[4]",
+   "actually": {
+    "items": [
+     "**요금표(rate card)** — 자원 종류(GPU 모델별)·단위(시간)·단가. 바뀐 날짜를 같이 남겨 '그때의 값'으로 계산한다 {추론}.",
+     "**요금제** — 쓴 만큼·약정(예약)·구간 요금. 같은 사용량도 요금제에 따라 금액이 다르다.[19]",
+     "**할인** — 약정 할인·크레딧. 어떤 순서로 적용하나가 금액을 바꾼다 {추론}.",
+     "**통화** — 통화마다 소수 자리가 다르다(원 0자리, 달러 2자리).[27] 금액은 십진수 타입으로, 반올림 방식을 정해 둔다.[28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "반올림을 어디서 하나에 따라 1원이 달라진다",
+     "body": "세 줄을 줄마다 원화로 바꿔 반올림하면 1384원, 더한 뒤 한 번 바꾸면 1385원(가상 환율, 직접 돌린 출력). 어느 쪽이 맞는지는 회계 규칙이 정하고, 코드는 한 군데서만 정하게 만든다.[27][28]",
+     "lang": "python",
+     "code": "from decimal import Decimal, ROUND_HALF_UP\n# 가상 환율 1달러 = 1384.5원. 원은 소수 0자리, 달러는 2자리\nminor = {\"USD\": 2, \"KRW\": 0, \"INR\": 2}\ndef to(amount_usd, cur, fx):\n    q = Decimal(1).scaleb(-minor[cur])\n    return (amount_usd * fx).quantize(q, ROUND_HALF_UP)\nlines = [Decimal(\"0.333\"), Decimal(\"0.333\"), Decimal(\"0.334\")]\nfx = Decimal(\"1384.5\")\nprint(\"줄마다 바꾸고 더하기:\", sum(to(x, \"KRW\", fx) for x in lines))\nprint(\"더한 뒤 한 번 바꾸기:\", to(sum(lines), \"KRW\", fx))\n# 줄마다 바꾸고 더하기: 1384\n# 더한 뒤 한 번 바꾸기: 1385"
+    }
+   ],
+   "how_far": "요금·할인 정책은 사업·재무가 정합니다. 이 자리는 정책이 바뀌어도 코드를 고치지 않게 **데이터로 표현하는 모형**과, 반올림·환율 시점 같은 규칙을 한 곳에 모으는 일을 맡습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    19,
+    27,
+    28
+   ],
+   "study": [
+    "stripe-usage",
+    "bigdecimal",
+    "effective-java"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work on distributed systems that support exponential growth in customers and usage events",
+   "short": "고객과 이벤트가 몇 배씩 늘어도 버티는 분산 시스템을 만든다.",
+   "why": "팀 소개는 플랫폼이 초기 도입에서 대규모로 넓어지며 이벤트가 **수억~수십억 건**까지 갈 수 있다고 적었습니다.[1] AI 팩토리 발표에서 회사는 GPU 활용률을 65%에서 95%로 올렸다고 밝혔습니다 — 같은 장비에서 기록할 사용량이 그만큼 늘어난다는 뜻입니다 {추론}.[2][3]",
+   "actually": {
+    "items": [
+     "**나누기(파티셔닝)** — 고객 id 로 나눠 한 곳에 몰리지 않게 한다. 큰 고객 하나가 한 칸을 막는 '뜨거운 키'를 따로 다룬다.[30]",
+     "**늘리기** — 소비자 수를 파티션 수까지 늘린다. 파티션 수는 나중에 바꾸기 어려워 처음에 넉넉히 잡는다.[16]",
+     "**줄이기** — 원시 이벤트는 싸게 쌓고, 계산은 미리 더한 칸으로 한다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 '이벤트가 10배가 되면 어디가 먼저 막히나'를 숫자로 따져 보는 것입니다(초당 건수 × 크기 → 파티션·DB 쓰기량) {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    16,
+    30
+   ],
+   "study": [
+    "ddia-ko",
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with product, infrastructure, and platform teams to build cloud-native commerce capabilities",
+   "short": "제품·인프라·플랫폼 팀과 함께 클라우드의 '파는 기능'을 만든다.",
+   "why": "사용 기록은 인프라 팀의 쿠버네티스에서 나오고[9], 고객 신원은 Identity 팀이 맡습니다.[10] 청구는 이 둘을 잇는 자리라 혼자 정할 수 있는 게 적습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**인프라 팀과** — 어떤 신호를 어떤 형식으로 내줄지(이벤트 약속, 스키마).[9]",
+     "**Identity 팀과** — 청구 단위인 고객·조직·프로젝트를 누가 정의하나.[10]",
+     "**제품과** — 요금제·할인이 화면에서 어떻게 보이나.[1]"
+    ]
+   },
+   "how_far": "설계 문서로 여러 팀의 합의를 받는 일이 큽니다.[34] 최소선은 이벤트 스키마를 문서로 정하고 바꿀 때 하위 호환을 지키는 것입니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    34
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure high levels of accuracy, reliability, and scalability in revenue-critical systems",
+   "short": "돈이 걸린 시스템이라 금액이 틀리지 않고, 멈추지 않고, 커져도 버티게 한다.",
+   "why": "팀 소개는 청구·가격·매출 계산의 정확성·일관성·정합성을 보장하는 **금융급 시스템**을 이 팀의 핵심으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**멱등** — 같은 요청·이벤트를 다시 받아도 한 번만 반영한다(요청 id·멱등 키).[17][18]",
+     "**원장** — 금액이 바뀐 일을 지우지 않고 기록으로 쌓아, 어디서 틀렸는지 따라갈 수 있게 한다(다른 회사 사례).[20]",
+     "**대사(reconciliation)** — 원시 이벤트 합계와 청구 합계를 따로 계산해 맞는지 정기적으로 견준다.[20]",
+     "**목표 숫자** — 정확성·신선도에 SLO 를 걸고 어기면 알린다.[31][32]"
+    ]
+   },
+   "how_far": "최소선은 '같은 이벤트가 두 번 오면', '중간에 서버가 죽으면' 금액이 어떻게 되는지 끝까지 따라가 설명하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    18,
+    20,
+    31,
+    32
+   ],
+   "study": [
+    "stripe-idem",
+    "builders-idem",
+    "stripe-ledger",
+    "sre-slo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to architecture decisions and drive engineering best practices",
+   "short": "구조를 정하는 데 참여하고 코드 리뷰·테스트·문서 같은 팀의 기준을 끌고 간다.",
+   "why": "공고 역할 소개는 이 자리를 복잡한 사업 요구를 구조로 옮기는 **기술 리더**라고 적었습니다.[1] 쿠팡 엔지니어 소개 글은 설계·장애 리뷰에서 '왜'를 거듭 묻는 문화를 적었습니다.[38]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 목표·하지 않을 것·대안·결정 이유를 남긴다.[34]",
+     "**기준 세우기** — 금액 계산 코드에는 어떤 테스트가 있어야 하나(경계값·반올림·중복) {추론}.",
+     "**사람 키우기** — Staff 는 자기 코드보다 팀이 내는 결과로 평가받는 일이 많다(일반론).[33]"
+    ]
+   },
+   "how_far": "Staff 는 관리자가 아닌 개인 기여자 자리입니다. 최소선은 자기가 내린 설계 결정 하나를 대안과 함께 설명하는 것입니다 {추론}.[33]",
+   "refs": [
+    1,
+    33,
+    34,
+    38
+   ],
+   "study": [
+    "staffeng",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of backend engineering experience",
+   "short": "백엔드 개발 경력 8년 이상.",
+   "why": "공고의 유일한 경력 요건입니다.[1] 같은 CIC 의 Senior Staff 자리는 12년 이상을 요구해[9] 이 자리는 그 한 단계 아래입니다.",
+   "actually": {
+    "items": [
+     "**세는 법** — 백엔드 개발 경력이 기준이다. 운영·데이터 일만 한 기간은 설명이 필요할 수 있다 {추론}.",
+     "**보여 줄 것** — 몇 년보다 '규모가 커질 때 구조를 바꿔 본 경험' 한두 개가 면접에서 쓰인다 {추론}."
+    ]
+   },
+   "how_far": "숫자는 문턱일 뿐입니다. 이력서에는 트래픽·이벤트 규모와 맡은 범위를 숫자로 적는 게 낫습니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong proficiency in Java-based backend development",
+   "short": "Java 백엔드 개발을 잘해야 한다.",
+   "why": "공고가 이름을 박은 유일한 언어 요건입니다.[1] 같은 CIC 쿠버네티스 공고도 팀 도구에 Java 를 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**돈 계산** — BigDecimal 과 반올림 방식(RoundingMode).[28]",
+     "**동시성** — 여러 스레드가 같은 고객 합계를 고칠 때의 경쟁 조건 {추론}.",
+     "**메시지 소비** — Kafka 소비자의 커밋·재시도를 Java 로 다룬다.[16]"
+    ]
+   },
+   "level": {
+    "basic": "컬렉션·예외·불변 객체를 쓰고 BigDecimal 로 금액을 다룬다.",
+    "work": "스레드 풀·동시성 자료구조, Kafka 소비자 재시도·커밋을 직접 짠다.",
+    "team": "초당 수만 건 이벤트를 받는 서비스의 지연·메모리·GC 를 잡는다 {추론}."
+   },
+   "how_far": "최소선은 '기본' 줄입니다. 면접에서는 금액을 double 로 다루면 왜 안 되는지, 동시에 들어온 두 이벤트가 합계를 어떻게 망가뜨리는지 정도를 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    16,
+    28
+   ],
+   "study": [
+    "effective-java",
+    "bigdecimal",
+    "wiki-java-thread"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building event-driven architectures and distributed systems",
+   "short": "이벤트 기반 구조와 분산 시스템을 만들어 본 경험.",
+   "why": "업무 둘째·다섯째 줄을 해 본 사람을 찾는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**보일 것** — 생산자·소비자를 나눈 이유, 순서·중복을 어떻게 다뤘나.[16]",
+     "**흔한 함정** — 'DB 저장은 됐는데 이벤트는 안 나감' 같은 반쪽 성공.[37]"
+    ]
+   },
+   "how_far": "해 본 시스템 하나를 '이벤트가 두 번 오면 / 안 오면'으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    16,
+    37
+   ],
+   "study": [
+    "ddia-ko",
+    "woowa-kafka"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and scaling high-throughput systems handling large volumes of events",
+   "short": "많은 이벤트를 받는 고처리량 시스템을 설계하고 키워 본 경험.",
+   "why": "공고는 이벤트가 수억~수십억 건까지 늘 수 있다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**묶어 처리** — 한 건씩이 아니라 묶음으로 읽고 쓰기.[16]",
+     "**병목 찾기** — 파티션·소비자·DB 쓰기 중 어디가 막히나를 지표로 본다 {추론}."
+    ]
+   },
+   "how_far": "'초당 몇 건을 받았고 무엇을 바꿔 몇 배로 늘렸나'를 숫자로 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "kafka-guide",
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with AWS-managed databases (e.g., Aurora or similar OLTP systems)",
+   "short": "Aurora 같은 AWS 관리형 거래용 DB 를 써 본 경험.",
+   "why": "공고가 Aurora 를 예로 들었습니다.[1] 청구 상태(요금표·청구서·결제 상태)는 한 건씩 정확히 바뀌어야 해서 거래용 DB 에 두는 게 보통입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Aurora** — MySQL·PostgreSQL 과 호환되는 관리형 DB, 저장소를 여러 가용 영역에 복제한다.[23]",
+     "**OLTP** — 짧은 거래를 많이, 정확하게. 대량 집계는 다른 저장소로 빼는 경우가 많다 {추론}.",
+     "**알아 둘 것** — 읽기 복제본은 약간 늦을 수 있어 금액 확정에는 쓰지 않는다 {추론}."
+    ]
+   },
+   "how_far": "관리형이라도 인덱스·트랜잭션 격리 수준·장애 조치 시간은 개발자가 알아야 합니다 {추론}.",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "aurora-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with containerized systems and Kubernetes ecosystems",
+   "short": "컨테이너와 쿠버네티스 생태계를 알면 좋다.",
+   "why": "이 팀이 받는 인프라 신호가 쿠버네티스에서 나오고[1], 같은 CIC 가 쿠버네티스 위에서 작업을 돌립니다.[9][7]",
+   "actually": {
+    "items": [
+     "**계량의 원천** — 파드가 언제 떴고 몇 장의 GPU 를 잡았나가 곧 사용량이다 {추론}.",
+     "**자기 서비스** — 이 팀의 서비스도 쿠버네티스에 올라간다 {추론}."
+    ]
+   },
+   "how_far": "쿠버네티스를 운영할 필요는 없지만 파드·노드·자원 요청(requests)·이벤트의 뜻은 알아야 신호를 읽습니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    9
+   ],
+   "study": [
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building real-time systems (e.g., usage tracking, billing, metering pipelines)",
+   "short": "사용량 추적·청구·계량 파이프라인 같은 실시간 시스템을 만들어 본 경험.",
+   "why": "업무 첫째·셋째 줄과 같은 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**다른 회사 모양** — 계량 이벤트를 받아 집계·가격을 매기는 흐름(Stripe 사용량 기반 청구).[19]",
+     "**늦게 온 이벤트** — 기간이 닫힌 뒤 온 기록을 다음 청구에 넣나, 정정하나 {추론}."
+    ]
+   },
+   "how_far": "청구가 아니어도 '광고 클릭 집계'·'API 호출 수 세기'처럼 실시간 집계를 해 봤다면 같은 문제를 겪어 본 것입니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "stripe-usage",
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of system design, scalability, and reliability principles",
+   "short": "시스템 설계·확장성·신뢰성 원리를 깊이 이해한다.",
+   "why": "Staff 자리는 구조를 정하는 사람이라 면접에서 설계 문제가 나올 가능성이 큽니다 {추론}.[1]",
+   "actually": {
+    "items": [
+     "**확장성** — 나누기·복제·캐시.[30]",
+     "**신뢰성** — 목표(SLO)와 오류 예산.[31]",
+     "**재시도** — 멱등이 없으면 재시도가 중복 청구가 된다.[18]"
+    ]
+   },
+   "how_far": "'GPU 사용 청구 시스템을 설계하라'를 화이트보드에서 처음부터 그릴 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    18,
+    30,
+    31
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-slo",
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong problem-solving skills with focus on efficiency and correctness",
+   "short": "효율과 정확성을 둘 다 챙기며 문제를 푼다.",
+   "why": "청구 시스템은 빠르면서 틀리지 않아야 한다는 것이 공고 전체의 요구입니다.[1]",
+   "actually": {
+    "items": [
+     "**정확성 먼저** — 금액 계산에서 빠른 근사(float)는 쓰지 않는다.[28]",
+     "**효율** — 같은 계산을 반복하지 않게 미리 더해 둔다.[30]"
+    ]
+   },
+   "how_far": "코딩 면접에서 답만이 아니라 경계값(0, 음수 크레딧, 기간 경계)을 먼저 짚는 습관이 보이면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    28,
+    30
+   ],
+   "study": [
+    "effective-java"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience collaborating with cross-functional teams",
+   "short": "여러 직군·팀과 함께 일해 본 경험.",
+   "why": "업무 여섯째 줄처럼 제품·인프라·플랫폼 팀과 일하고[1], 같은 플랫폼 팀은 인도·미국이 함께 일합니다.[10]",
+   "actually": {
+    "items": [
+     "**문서로 일하기** — 시차가 있는 팀과는 설계 문서·결정 기록이 대화를 대신한다.[34]"
+    ]
+   },
+   "how_far": "다른 팀을 설득해 무언가를 바꾼 경험 하나를 구체적으로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    34
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Golang for backend development",
+   "short": "Go 로 백엔드를 개발해 본 경험.",
+   "why": "공고 기술 목록에 Golang 이 있습니다.[1] 쿠버네티스 쪽 도구·수집기는 Go 로 쓰인 것이 많아 인프라 신호를 받는 부품에 쓰일 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Java 와 다른 점** — 고루틴·채널, 예외 대신 오류 값 반환.[36]"
+    ]
+   },
+   "how_far": "필수는 Java 이고 Go 는 우대입니다.[1] 작은 수집기 하나를 Go 로 짜 본 정도면 이야기거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    36
+   ],
+   "study": [
+    "learning-go"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in AWS ecosystem (compute, storage, distributed services)",
+   "short": "AWS 의 계산·저장·분산 서비스를 깊이 안다.",
+   "why": "쿠팡은 사내 GPU 와 AWS 를 섞어 쓰고[7], AWS 비용을 줄인 글을 직접 썼습니다.[8]",
+   "actually": {
+    "items": [
+     "**계산** — EC2·EKS, 초 단위 과금.[22]",
+     "**저장** — 관리형 DB(Aurora)·객체 저장소.[23]",
+     "**청구 감각** — AWS 사용 보고서가 자원·태그·시간 단위로 사용량을 보이는 방식은 이 팀이 만들 것의 좋은 본보기다.[21]"
+    ]
+   },
+   "how_far": "AWS 를 '쓰는' 것을 넘어 AWS 가 고객에게 청구하는 방식을 읽어 보면 이 자리에 바로 쓰입니다 {추론}.",
+   "refs": [
+    7,
+    8,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "aws-cur",
+    "coupang-finops",
+    "aurora-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing large-scale event processing systems (hundreds of millions to billions of events)",
+   "short": "수억~수십억 건 규모의 이벤트 처리 시스템을 설계해 본 경험.",
+   "why": "공고가 팀 소개에서 그대로 적은 숫자입니다.[1]",
+   "actually": {
+    "items": [
+     "**하루 10억 건이면** — 초당 평균 약 1만 1,600건, 몰리는 시간은 그 몇 배 {추론}.",
+     "**정확히 한 번** — Kafka 는 멱등 생산자·트랜잭션으로 Kafka 안에서의 정확히 한 번을 주지만, 바깥 DB 까지는 직접 맞춰야 한다.[16]"
+    ]
+   },
+   "how_far": "규모 숫자를 이력서에 적었다면 그 규모에서 무엇이 깨졌고 어떻게 고쳤는지를 물을 것입니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "kafka-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building cloud commerce platforms, billing systems, or pricing engines",
+   "short": "클라우드 커머스 플랫폼·청구 시스템·가격 엔진을 만들어 본 경험.",
+   "why": "이 팀 일 그 자체입니다.[1] 쿠팡 커머스 쪽에도 가격 팀이 있지만 그쪽은 상품 가격이고 이쪽은 클라우드 자원 가격입니다 {추론}.[39]",
+   "actually": {
+    "items": [
+     "**다른 회사 본보기** — 사용량 기반 청구(Stripe), 원장으로 돈 흐름 검증(Stripe).[19][20]"
+    ]
+   },
+   "how_far": "청구 경험이 없으면 결제·정산·포인트처럼 '돈이 맞아야 하는' 시스템 경험으로 대신 설명할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    19,
+    20,
+    39
+   ],
+   "study": [
+    "stripe-usage",
+    "stripe-ledger"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with real-time usage metering, invoicing, or revenue systems",
+   "short": "실시간 계량·청구서·매출 시스템을 안다.",
+   "why": "업무 첫째 줄과 일곱째 줄을 낱말로 다시 적은 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**청구서** — 기간을 닫고, 그 뒤에 바뀌면 정정 청구서를 낸다 {추론}.",
+     "**매출 인식** — 언제 매출로 잡나는 회계가 정하고, 시스템은 그 근거 기록을 남긴다 {추론}."
+    ]
+   },
+   "how_far": "회계 규칙을 외울 필요는 없고, 청구서가 '나간 뒤에는 고치지 않고 정정으로 덮는다'는 감각이면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "stripe-ledger"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with Kubernetes-based observability signals (logs, infra events, metrics)",
+   "short": "쿠버네티스의 로그·인프라 이벤트·지표 신호를 다뤄 본 경험.",
+   "why": "공고는 이 팀이 쿠버네티스가 내는 인프라 신호를 받는다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**이벤트** — '파드 스케줄됨·종료됨' 같은 기록. 오래 남지 않아 따로 모아야 한다.[24]",
+     "**지표** — 노드·파드의 자원 사용량.[25]",
+     "**로그** — 컨테이너 출력이 노드에 쌓이고 수집기가 모은다.[26]",
+     "**사용 시간 계산** — 시작·종료 이벤트 짝을 맞춰 GPU 시간을 센다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "파드 시작·종료 이벤트로 GPU 시간 세기",
+     "body": "p1 은 GPU 8장 × 1시간 = 8 GPU-시간, p2 는 2장 × 1시간 = 2. 늦게 다시 온 종료 이벤트는 열린 짝이 없어 무시됩니다(직접 돌린 출력, 가상 데이터). 실제로는 종료 이벤트가 아예 안 오는 경우도 대비해야 합니다 {추론}.",
+     "lang": "python",
+     "code": "from collections import defaultdict\n# 파드 수명 이벤트(초 단위 시각)로 GPU 사용 시간을 센다\nevents = [\n    (\"p1\", \"t-a\", \"start\", 0, 8), (\"p2\", \"t-b\", \"start\", 600, 2),\n    (\"p1\", \"t-a\", \"stop\", 3600, 8),\n    (\"p2\", \"t-b\", \"stop\", 4200, 2),\n    (\"p1\", \"t-a\", \"stop\", 3600, 8),   # 늦게 다시 온 중복\n]\nopen_, gpu_sec = {}, defaultdict(int)\nfor pod, tenant, kind, ts, gpus in sorted(events, key=lambda e: e[3]):\n    if kind == \"start\":\n        open_[pod] = (tenant, ts, gpus)\n    elif pod in open_:\n        t, st, g = open_.pop(pod)\n        gpu_sec[t] += (ts - st) * g\nfor t, s in sorted(gpu_sec.items()):\n    print(t, s / 3600, \"GPU-hours\")\n# t-a 8.0 GPU-hours\n# t-b 2.0 GPU-hours"
+    }
+   ],
+   "how_far": "관측 신호는 원래 '보기'용이라 빠지기도 합니다. 돈을 셀 근거로 쓸 때 무엇을 보완해야 하는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    25,
+    26
+   ],
+   "study": [
+    "book-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to high-growth systems scaling from early stage to large production scale",
+   "short": "초기 단계에서 대규모로 커지는 시스템을 겪어 본 경험.",
+   "why": "CIC 는 2025년에 이름을 얻은 사업이고[5] 같은 해 정부 GPU 인프라 사업에도 도전했습니다.[6] 공고는 초기 도입에서 대규모로 넓어지는 단계라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**처음엔 단순하게** — 고객 몇이면 배치 집계로도 되지만, 커지면 스트림으로 바꿔야 한다 {추론}.",
+     "**바꿀 때** — 옛 계산과 새 계산을 나란히 돌려 금액이 같은지 견준다 {추론}."
+    ]
+   },
+   "how_far": "'작게 시작해 다시 짰던 경험'과 그때 무엇을 처음부터 했으면 좋았을지를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6
+   ],
+   "study": [
+    "system-design-2"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building multi-tenant, customer-facing cloud platforms",
+   "short": "여러 고객이 함께 쓰는 고객용 클라우드 플랫폼을 만들어 본 경험.",
+   "why": "공고는 멀티테넌트 클라우드 환경을 지원하는 서비스를 짓는다고 적었습니다.[1] CIC 는 외부 기관·스타트업도 고객으로 받습니다.[4]",
+   "actually": {
+    "items": [
+     "**가르기** — 고객마다 따로(사일로)·함께(풀)·섞어서(브리지) 중 고른다.[35]",
+     "**공정성** — 한 고객의 폭주가 다른 고객 처리를 늦추지 않게 한다.[35]",
+     "**보안** — 다른 고객의 사용량·금액이 보이면 안 된다 {추론}."
+    ]
+   },
+   "how_far": "모든 쿼리에 고객 id 조건이 빠짐없이 붙는 구조를 어떻게 강제할지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    35
+   ],
+   "study": [
+    "saas-isolation"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Type of work model",
+   "short": "아래는 근무 방식 안내의 머리글이다.",
+   "why": "쿠팡 공고에 공통으로 붙는 안내 머리글입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hybrid / Onsite / Remote working",
+   "short": "근무 방식은 하이브리드·출근·원격 중 직무에 따라 정한다.",
+   "why": "공고 아래 설명이 하이브리드 방식을 풀어 줍니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Our Hybrid work model: Coupang hybrid work model is designed to enable a culture of collaboration that acts a catalyst to enrich the experience of employees.",
+   "short": "주 3일 이상 사무실, 직무에 따라 주 2일 재택. 일부 사업은 더 출근한다.",
+   "why": "공고 원문의 하이브리드 설명입니다.[1] 근무지는 벵갈루루 개발 센터입니다.[13]",
+   "refs": [
+    1,
+    13
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to consider",
+   "short": "아래는 공통 참고 안내의 머리글이다.",
+   "why": "쿠팡 공고에 공통으로 붙는 안내 머리글입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Those eligible for employment protection (recipients of veteran’s benefits, the disabled, etc.) may receive preferential treatment for employment in accordance with applicable laws.",
+   "short": "보훈 대상자·장애인 등은 법에 따라 우대받을 수 있다는 공통 안내.",
+   "why": "쿠팡 공고에 공통으로 붙는 문구입니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "결제·정산·포인트처럼 '돈이 맞아야 하는' 시스템을 만들어 본 Java 개발자[1]",
+   "Kafka 로 대량 이벤트를 받아 중복·순서 문제를 직접 풀어 본 사람[1][16]",
+   "초기 사업이 커지는 단계에서 구조를 다시 짜 본 사람[1][5]",
+   "인도·미국 팀과 문서로 일하는 데 익숙한 사람[10]"
+  ],
+  "hard": [
+   "주 3일 이상 벵갈루루 출근[1]",
+   "청구 규칙(요금표·할인·통화)은 사업·재무가 정해 혼자 정할 수 있는 게 적다 {추론}",
+   "공고는 CIC 의 요금 구조·고객 규모를 밝히지 않았고 공개 요금표도 찾지 못했다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 사용 이벤트가 두 번 들어오면 청구가 어떻게 되나요? 막는 방법은?",
+   "a": "Kafka 의 '최소 한 번' 전달과 멱등 처리 — 업무 일곱째 줄.[16][17][18]"
+  },
+  {
+   "q": "기간을 닫은 뒤 늦게 도착한 사용 기록은 어떻게 처리하겠어요?",
+   "a": "실시간 화면(추정)과 청구(확정)를 가르는 설계 — 업무 셋째 줄 {추론}."
+  },
+  {
+   "q": "구간 요금과 약정 할인, 통화 변환을 어떤 순서로 적용하나요? 반올림은 어디서?",
+   "a": "요금표·할인·다중 통화 업무 줄. 예시처럼 순서에 따라 금액이 달라진다.[27][28]"
+  },
+  {
+   "q": "하루 10억 건 이벤트를 고객별 시간 합계로 만들려면 파티션은 무엇으로 나누겠어요?",
+   "a": "고객 id 키·뜨거운 키 — 규모 우대 줄.[16][30]"
+  },
+  {
+   "q": "쿠버네티스 파드 시작·종료 이벤트로 GPU 사용 시간을 세면 무엇이 틀릴 수 있나요?",
+   "a": "관측 신호를 돈의 근거로 쓸 때의 빈틈 — 쿠버네티스 신호 우대 줄.[24][25]"
+  },
+  {
+   "q": "청구 합계가 맞는지 어떻게 매일 확인하겠어요?",
+   "a": "원장·대사 — 금융급 정확성 요구.[1][20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Backend Engineer - Intelligent Cloud",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7916740",
+   "kind": "posting",
+   "date": "2026",
+   "note": "CIC 의 Commerce 팀 — 가격·청구·사용량 계량·매출, 고객 사용 이벤트와 쿠버네티스 인프라 신호, 수억~수십억 이벤트, 금융급 정확성, 멀티테넌트, 하이브리드(주 3일 이상 출근). 근무지 Bengaluru, 연봉·복지 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "바이라인네트워크 · 엔비디아 풀 스택 장착한 쿠팡, AI 팩토리 구축한다",
+   "url": "https://byline.network/2026/03/18_291774/",
+   "kind": "news",
+   "date": "2026-03-18",
+   "note": "GTC 2026 발표 — CIC 위 셀프서비스 AI 팩토리, CLI·API·UI, GPU 활용률 65% → 95%"
+  },
+  {
+   "n": 3,
+   "title": "About Coupang · Coupang NVIDIA collaboration on AI Factory",
+   "url": "https://www.aboutcoupang.com/coupang-nvidia-ai-logistics-collaboration/",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "회사 보도자료 — 세 층 셀프서비스 구조"
+  },
+  {
+   "n": 4,
+   "title": "디지털데일리 · 클라우드 사업 공식 진출 나선 쿠팡, '쿠팡 인텔리전트 클라우드' 리브랜딩",
+   "url": "https://www.ddaily.co.kr/page/view/2025070214145140229",
+   "kind": "news",
+   "date": "2025-07-02",
+   "note": "GPU 클라우드를 CIC 로, 사내 서비스·외부 연구기관·스타트업에 제공. 턴키·자체 클러스터링 방식. 요금표는 없음"
+  },
+  {
+   "n": 5,
+   "title": "Coupang IR · Coupang Unveils Rebranding of AI Cloud Computing Service",
+   "url": "https://ir.aboutcoupang.com/news-events/news/news-details/2025/Coupang-Unveils-Rebranding-of-AI-Cloud-Computing-Service/default.aspx",
+   "kind": "company",
+   "date": "2025-07-01",
+   "note": "회사 발표 — AI 클라우드 서비스 이름을 Coupang Intelligent Cloud 로"
+  },
+  {
+   "n": 6,
+   "title": "디지털데일리 · [IT클로즈업] 정부 GPU 사업 도전한 '쿠팡 클라우드'의 의미",
+   "url": "https://www.ddaily.co.kr/page/view/2025073010055574814",
+   "kind": "news",
+   "date": "2025-07",
+   "note": "정부 GPU 인프라 사업 도전 — 외부 고객을 받는 클라우드 사업으로 가는 흐름"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "쿠버네티스 위 학습·서빙, 사내 GPU 클러스터 + AWS 혼합"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering · Cloud expenditure optimization for cost efficiency",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/cloud-expenditure-optimization-for-cost-efficiency/",
+   "kind": "company",
+   "date": "2024-03-21",
+   "note": "팀별 클라우드 사용량·비용을 보이게 하고 줄인 사례"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Careers · Senior Staff Backend Engineer - (K8)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7912287",
+   "kind": "posting",
+   "date": "2026",
+   "note": "같은 CIC 의 다른 자리(벵갈루루) — Java·AWS·Kafka·Kubernetes·gRPC 로 작업·서비스 관리 인프라"
+  },
+  {
+   "n": 10,
+   "title": "Coupang Careers · Senior Staff Backend Engineer (IAM)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8068982",
+   "kind": "posting",
+   "date": "2026-10-31",
+   "note": "같은 AI 클라우드 플랫폼의 Identity 팀(벵갈루루) — 사람·기계 신원, 인도·미국 협업"
+  },
+  {
+   "n": 11,
+   "title": "Coupang Careers · Senior Staff Backend Engineer - Cloud Infrastructure (Seattle)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=7438944",
+   "kind": "posting",
+   "note": "다른 조직·다른 직급(Senior Staff) — 기본급 $174,000~$299,000, 연 보너스 0~20%"
+  },
+  {
+   "n": 12,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값(CEO 보수 배율 항목)"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Careers · Bengaluru",
+   "url": "https://www.coupang.jobs/en/locations/bengaluru/",
+   "kind": "company",
+   "note": "Coupang Dev Center 벵갈루루 주소"
+  },
+  {
+   "n": 14,
+   "title": "Coupang Careers · Why Coupang",
+   "url": "https://www.coupang.jobs/en/why-coupang/",
+   "kind": "company",
+   "note": "전 세계 공통 복지 소개 — 직무·지역·자격에 따라 다르다고 적힘, 금액 없음"
+  },
+  {
+   "n": 15,
+   "title": "CXOToday · Coupang Expands India Tech Footprint with Hyderabad Office Launch",
+   "url": "https://cxotoday.com/press-release/coupang-expands-india-tech-footprint-with-hyderabad-office-launch-strengthens-global-innovation-leadership/",
+   "kind": "news",
+   "note": "회사 보도자료 — 인도 개발 센터 2023년 말 개소"
+  },
+  {
+   "n": 16,
+   "title": "Apache Kafka Documentation · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference",
+   "note": "최소 한 번·최대 한 번·정확히 한 번, 멱등 생산자·트랜잭션"
+  },
+  {
+   "n": 17,
+   "title": "Stripe API · Idempotent requests",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "kind": "reference",
+   "note": "같은 키로 다시 보내면 같은 결과 — 재시도 안전"
+  },
+  {
+   "n": 18,
+   "title": "Amazon Builders' Library · Making retries safe with idempotent APIs",
+   "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+   "kind": "reference",
+   "note": "AWS 가 요청 id 로 중복 처리를 막는 방법"
+  },
+  {
+   "n": 19,
+   "title": "Stripe 문서 · Usage-based billing",
+   "url": "https://docs.stripe.com/billing/subscriptions/usage-based",
+   "kind": "reference",
+   "note": "다른 회사 — 계량 이벤트 → 집계 → 가격(구간·묶음) → 청구서"
+  },
+  {
+   "n": 20,
+   "title": "Stripe 블로그 · Ledger: Stripe's system for tracking and validating money movement",
+   "url": "https://stripe.com/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+   "kind": "reference",
+   "note": "다른 회사 — 돈의 움직임을 원장으로 남기고 대사로 검증"
+  },
+  {
+   "n": 21,
+   "title": "AWS 문서 · What are AWS Cost and Usage Reports?",
+   "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html",
+   "kind": "reference",
+   "note": "다른 클라우드 — 시간·자원·태그 단위 사용량과 요금 명세"
+  },
+  {
+   "n": 22,
+   "title": "AWS · Amazon EC2 On-Demand Pricing",
+   "url": "https://aws.amazon.com/ec2/pricing/on-demand/",
+   "kind": "reference",
+   "note": "다른 클라우드 — 초 단위 과금(최소 60초)"
+  },
+  {
+   "n": 23,
+   "title": "AWS 문서 · What is Amazon Aurora?",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html",
+   "kind": "reference",
+   "note": "MySQL·PostgreSQL 호환 관리형 관계형 DB, 여러 가용 영역 저장소"
+  },
+  {
+   "n": 24,
+   "title": "Kubernetes 문서 · Event (events.k8s.io/v1)",
+   "url": "https://kubernetes.io/docs/reference/kubernetes-api/cluster-resources/event-v1/",
+   "kind": "reference",
+   "note": "클러스터에서 일어난 일의 기록 — 이유·대상·횟수"
+  },
+  {
+   "n": 25,
+   "title": "Kubernetes 문서 · Resource metrics pipeline",
+   "url": "https://kubernetes.io/docs/tasks/debug/debug-cluster/resource-metrics-pipeline/",
+   "kind": "reference",
+   "note": "노드·파드의 CPU·메모리 사용량을 모으는 길"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes 문서 · Logging Architecture",
+   "url": "https://kubernetes.io/docs/concepts/cluster-administration/logging/",
+   "kind": "reference",
+   "note": "컨테이너 로그가 노드에 쌓이고 모이는 방식"
+  },
+  {
+   "n": 27,
+   "title": "ISO · ISO 4217 Currency codes",
+   "url": "https://www.iso.org/iso-4217-currency-codes.html",
+   "kind": "reference",
+   "note": "통화 코드와 소수 자리 표준"
+  },
+  {
+   "n": 28,
+   "title": "Java SE 21 API · BigDecimal",
+   "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html",
+   "kind": "reference",
+   "note": "정확한 십진수와 반올림 방식(RoundingMode)"
+  },
+  {
+   "n": 29,
+   "title": "Martin Fowler · Event Sourcing",
+   "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+   "kind": "reference",
+   "note": "상태 대신 바뀐 일의 기록을 남기고 다시 계산"
+  },
+  {
+   "n": 30,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "note": "스트림 처리·정확히 한 번·분할·복제"
+  },
+  {
+   "n": 31,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Workbook · Data Processing Pipelines",
+   "url": "https://sre.google/workbook/data-processing/",
+   "kind": "reference",
+   "note": "파이프라인의 신선도·정확성 SLO"
+  },
+  {
+   "n": 33,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 역할 — 일반론"
+  },
+  {
+   "n": 34,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "다른 회사의 설계 문서 관례"
+  },
+  {
+   "n": 35,
+   "title": "AWS 백서 · SaaS Tenant Isolation Strategies",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html",
+   "kind": "reference",
+   "note": "여러 고객이 한 시스템을 나눠 쓸 때 데이터·자원을 가르는 방식(사일로·풀·브리지)"
+  },
+  {
+   "n": 36,
+   "title": "Effective Go",
+   "url": "https://go.dev/doc/effective_go",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "우아한형제들 기술블로그 · 우리 팀은 카프카를 어떻게 사용하고 있을까",
+   "url": "https://techblog.woowahan.com/20078/",
+   "kind": "reference",
+   "date": "2024",
+   "note": "다른 회사 — 아웃박스·CDC·키로 이벤트를 나르는 실제 구성"
+  },
+  {
+   "n": 38,
+   "title": "Coupang Careers · The way engineers work at Coupang",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/the-way-engineers-work-at-coupang/",
+   "kind": "company",
+   "date": "2021",
+   "note": "설계·장애 리뷰, '왜'를 다섯 번"
+  },
+  {
+   "n": 39,
+   "title": "Coupang Engineering (Medium) · Our backend strategy to handle massive traffic",
+   "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2",
+   "kind": "company",
+   "note": "쿠팡 커머스 백엔드의 대량 트래픽 전략"
+  }
+ ],
+ "caveat": "CIC 의 요금 구조·청구 시스템을 쿠팡이 직접 설명한 기술 글이나 발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고의 팀 소개, CIC 출범·AI 팩토리 보도와 보도자료, 2023년 ML 플랫폼 글, 같은 CIC 의 다른 공고입니다. 계량 → 집계 → 가격 → 청구의 모양, 멱등·원장·대사, 멀티테넌트 가르기는 Stripe·AWS·Kafka·쿠버네티스 문서로 '보통 이런 것'을 보였고 쿠팡이 그렇게 만든다는 뜻은 아닙니다. 예제의 요금·환율은 가상입니다. 연봉은 인도 숫자가 없어 미국 공시 중간값과 다른 직급의 미국 공고만 실었습니다.",
+ "resources": [
+  {
+   "id": "coupang-mlp",
+   "title": "Meet Coupang's Machine Learning Platform",
+   "by": "Coupang Engineering · 2023",
+   "kind": "doc",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "청구할 대상(학습·서빙 작업)이 쿠팡에서 쿠버네티스 위에 어떻게 도는지 회사가 직접 쓴 글. 계량 신호가 어디서 나오는지 감을 잡는다."
+  },
+  {
+   "id": "coupang-finops",
+   "title": "Cloud expenditure optimization for cost efficiency",
+   "by": "Coupang Engineering · 2024",
+   "kind": "doc",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/cloud-expenditure-optimization-for-cost-efficiency/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "쿠팡이 클라우드 사용량·비용을 어떻게 보고 줄였나 — 이번엔 그 반대편(파는 쪽)을 만드는 자리라 고객의 눈을 먼저 본다."
+  },
+  {
+   "id": "stripe-usage",
+   "title": "Usage-based billing (Stripe 문서)",
+   "by": "Stripe",
+   "kind": "doc",
+   "url": "https://docs.stripe.com/billing/subscriptions/usage-based",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "업무 첫째·넷째 줄 — 계량 이벤트·집계·구간 요금·청구서가 한 제품에서 어떻게 이어지는지 낱말을 얻는다."
+  },
+  {
+   "id": "aws-cur",
+   "title": "What are AWS Cost and Usage Reports?",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/cur/latest/userguide/what-is-cur.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "큰 클라우드가 고객에게 사용량을 자원·태그·시간 단위로 어떻게 보이는지 — 업무 셋째 줄 '사용량 보이기'의 본보기."
+  },
+  {
+   "id": "stripe-idem",
+   "title": "Stripe API · Idempotent requests",
+   "by": "Stripe",
+   "kind": "doc",
+   "url": "https://docs.stripe.com/api/idempotent_requests",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "재시도해도 한 번만 처리되는 장치를 짧게 — 업무 일곱째 줄 '정확성'."
+  },
+  {
+   "id": "builders-idem",
+   "title": "Making retries safe with idempotent APIs",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "AWS 가 요청 id 로 중복을 막는 설계와 그 함정. 돈이 걸린 API 의 재시도 설계."
+  },
+  {
+   "id": "stripe-ledger",
+   "title": "Ledger: Stripe's system for tracking and validating money movement",
+   "by": "Stripe 블로그",
+   "kind": "doc",
+   "url": "https://stripe.com/blog/ledger-stripe-system-for-tracking-and-validating-money-movement",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "원장과 대사로 '금액이 맞나'를 지표로 지키는 법 — 우대 '청구·매출 시스템' 줄."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation · Message Delivery Semantics",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "최소 한 번·정확히 한 번의 정확한 정의 — 두 번 온 사용 이벤트를 어떻게 다룰지의 출발점."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kafka",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "명령을 직접 치고 오간 레코드를 본다. '보냈다'와 '처리됐다' 사이 — 중복과 누락이 생기는 자리."
+  },
+  {
+   "id": "kafka-guide",
+   "title": "카프카 핵심 가이드 (개정증보판)",
+   "by": "그웬 샤피라 외 · 제이펍 · 2023",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%ED%95%B5%EC%8B%AC%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "파티션·소비자 그룹·전달 보장·운영. 이벤트 기반·고처리량 우대 줄."
+  },
+  {
+   "id": "woowa-kafka",
+   "title": "우리 팀은 카프카를 어떻게 사용하고 있을까",
+   "by": "우아한형제들 기술블로그 · 2024",
+   "kind": "doc",
+   "url": "https://techblog.woowahan.com/20078/",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "국내 회사가 아웃박스·키·Kafka Streams 로 상태 이벤트를 나르는 실제 구성 — 업무 둘째 줄의 '보통 이런 것'."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "why": "분할·복제·스트림 처리·정확히 한 번 장 — 분산·대량 이벤트 우대 줄의 바탕."
+  },
+  {
+   "id": "system-design-2",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초 2",
+   "by": "알렉스 쉬·산 람 · 인사이트",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88%202",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "광고 클릭 이벤트 집계·결제 시스템 장 — 수십억 이벤트를 정확히 세고 대사하는 설계를 면접 형식으로."
+  },
+  {
+   "id": "bigdecimal",
+   "title": "Java SE 21 API · BigDecimal",
+   "by": "Oracle",
+   "kind": "doc",
+   "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/math/BigDecimal.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Java 요건 + 여러 통화 줄 — 금액의 자릿수(scale)와 반올림 방식."
+  },
+  {
+   "id": "effective-java",
+   "title": "이펙티브 자바 (3판)",
+   "by": "조슈아 블로크 · 인사이트",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EC%9E%90%EB%B0%94",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "Java 요건 — 불변 객체·정확한 계산에는 float/double 을 피하라는 항목 등 금액 코드를 리뷰할 기준."
+  },
+  {
+   "id": "wiki-java-thread",
+   "title": "실전 자바 — 멀티스레드와 동시성",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/java-thread",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "Java 요건 — 여러 스레드가 같은 합계를 고칠 때 무엇이 깨지는지 직접 돌려 본다."
+  },
+  {
+   "id": "learning-go",
+   "title": "Learning Go (2판)",
+   "by": "Jon Bodner · O'Reilly · 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/learning-go-2nd/9781098139285/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "Go 우대 줄 — Java 개발자가 Go 의 동시성·오류 처리로 넘어올 때."
+  },
+  {
+   "id": "aurora-docs",
+   "title": "What is Amazon Aurora?",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/CHAP_AuroraOverview.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Aurora 우대 줄 — 관리형 DB 가 맡는 것과 개발자가 맡는 것."
+  },
+  {
+   "id": "book-k8s",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "쿠버네티스 우대 줄 — 파드·이벤트를 읽는 법. 계량 신호의 원천을 이해한다."
+  },
+  {
+   "id": "saas-isolation",
+   "title": "SaaS Tenant Isolation Strategies",
+   "by": "AWS 백서",
+   "kind": "doc",
+   "url": "https://docs.aws.amazon.com/whitepapers/latest/saas-tenant-isolation-strategies/saas-tenant-isolation-strategies.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "멀티테넌트 우대 줄 — 고객끼리 데이터·자원을 가르는 세 방식과 고르는 기준."
+  },
+  {
+   "id": "sre-slo",
+   "title": "Google SRE Book · Service Level Objectives",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "정확성·신뢰성 줄을 숫자(SLI·SLO)로 말하기."
+  },
+  {
+   "id": "sre-data-pipelines",
+   "title": "SRE Workbook · Data Processing Pipelines",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://sre.google/workbook/data-processing/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "파이프라인에 신선도·정확성 목표를 거는 법 — 실시간 사용량 화면 줄."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "url": "https://staffeng.com/book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "Staff 자리가 실제로 무엇을 하나 — 구조 결정·기준 세우기 줄."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "여러 팀과 합의하는 설계 문서 쓰는 법 — 협업·구조 결정 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사와 청구의 바닥",
+   "time": "1주",
+   "goal": "CIC 가 무엇을 팔고, 청구가 어떤 단계로 이뤄지는지 그림으로 설명할 수 있다.",
+   "resources": [
+    "coupang-mlp",
+    "coupang-finops",
+    "stripe-usage",
+    "aws-cur"
+   ],
+   "task": "가상 GPU 클라우드의 '발생 → 계량 → 수집 → 집계 → 가격 → 청구 → 보이기' 그림을 그리고, 단계마다 틀릴 수 있는 일(중복·누락·늦음)을 한 줄씩 적는다."
+  },
+  {
+   "title": "돈 계산을 정확하게",
+   "time": "1~2주",
+   "goal": "Java 로 구간 요금·할인·다중 통화를 틀림없이 계산한다.",
+   "resources": [
+    "bigdecimal",
+    "effective-java",
+    "wiki-java-thread"
+   ],
+   "task": "요금표(GPU 종류별 구간 단가)를 JSON 으로 두고, 사용량을 넣으면 USD·KRW·INR 청구액을 내는 Java 모듈을 짠다. 반올림 위치를 바꿔 금액이 달라지는 테스트를 일부러 만든다."
+  },
+  {
+   "title": "이벤트로 세기",
+   "time": "2~3주",
+   "goal": "Kafka 로 사용 이벤트를 받아 중복 없이 고객별 시간 합계를 낸다.",
+   "resources": [
+    "wiki-kafka",
+    "kafka-docs",
+    "kafka-guide",
+    "woowa-kafka",
+    "builders-idem",
+    "stripe-idem"
+   ],
+   "task": "로컬 Kafka 에 가상 파드 시작·종료 이벤트 100만 건(중복 1% 섞음)을 넣고, 소비자가 이벤트 id 로 거르며 Postgres 에 고객 × 시간 합계를 쓰게 한다. 소비자를 중간에 죽였다 살려도 합계가 같은지 확인한다."
+  },
+  {
+   "title": "규모와 검증",
+   "time": "2주",
+   "goal": "규모가 10배일 때의 병목을 찾고, 합계가 맞는지 매일 대사한다.",
+   "resources": [
+    "ddia-ko",
+    "system-design-2",
+    "stripe-ledger",
+    "sre-data-pipelines",
+    "aurora-docs",
+    "saas-isolation"
+   ],
+   "task": "3단계 결과에 '원시 이벤트로 다시 더한 값 vs 합계 표' 대사 작업과 신선도 지표를 붙이고, 이벤트 양을 10배로 늘려 어디가 먼저 느려지는지 기록한다."
+  },
+  {
+   "title": "Staff 로 일하기 (계속)",
+   "time": "계속",
+   "goal": "청구 구조의 결정을 설계 문서로 남기고 여러 팀과 합의한다.",
+   "resources": [
+    "design-docs",
+    "staffeng",
+    "sre-slo",
+    "book-k8s",
+    "learning-go"
+   ],
+   "task": "'늦게 온 사용 이벤트 처리 정책' 설계 문서(목표·하지 않을 것·대안 둘·결정)를 쓰고, 인프라 팀에 보낼 이벤트 스키마 약속을 함께 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉은 없고 인도 법인 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(2025년 3만 3,831달러)** 뿐이고, 비교로 같은 회사 **한 단계 위 직급(Senior Staff)의 미국 시애틀 공고 기본급($174,000~$299,000)** 을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 한국 물류·현장 직원이 많이 섞인 값이다 [12]"
+   },
+   {
+    "label": "다른 자리 비교 — 미국 Senior Staff Backend 기본급",
+    "value": "$174,000 ~ $299,000 / 년",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국 시애틀)",
+    "note": "Cloud Infrastructure 조직, 이 자리(Staff)보다 한 단계 위 직급. 기본급만이고 연 보너스 0~20% 는 따로다 [11]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없고, 인도 법인의 보수 공시도 없다 — **인도 숫자 없음**. 중간값은 회사 전체 가운데 값이라 경력 8년 이상 개발자 연봉으로 읽으면 안 된다 {추론}. 미국 공고 금액은 미국 시장·다른 직급의 범위라 인도의 이 자리 금액과 같지 않다 [11]. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 주 3일 이상 사무실, 직무에 따라 주 2일 재택(일부 사업은 더 출근)"
+   },
+   {
+    "name": "의료",
+    "detail": "본인과 직계가족을 보장하는 의료보험"
+   },
+   {
+    "name": "경조 휴가",
+    "detail": "축하·애도 때 유급 휴가"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌, 여러 나라가 함께하는 프로젝트"
+   },
+   {
+    "name": "행사·시설",
+    "detail": "팀·회사 행사, 라운지, 카페테리아"
+   }
+  ],
+  "note": "근무 방식은 이 공고 [1], 나머지는 쿠팡 채용 사이트 'Why Coupang' 의 전 세계 공통 소개다 [14]. 사이트는 복지가 직무·지역·자격에 따라 다를 수 있다고 적었고 금액·조건은 없다 — 인도 사무소 적용 범위는 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 인도 개발 센터 (Coupang Dev Center) — 벵갈루루",
+  "address": "6th Floor, RMZ Ecoworld, Campus 20, Units 601 & 602, Bhoganahalli Village, Varthur Hobli, Bengaluru Urban, Karnataka, India",
+  "map_url": "https://map.naver.com/p/search/RMZ%20Ecoworld%20Campus%2020%20Bengaluru",
+  "note": "공고 근무지는 'Bengaluru'이고 [1], 주소는 쿠팡 채용 사이트의 벵갈루루 안내다 [13]. 인도 개발 센터는 2023년 말 문을 열었다 [15]."
+ }
+}

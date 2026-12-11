@@ -1,0 +1,849 @@
+{
+ "id": "roblox-data-scientist-phd-intern",
+ "company": "Roblox",
+ "role": "Data Scientist — PhD Intern(2027, 인과추론·실험·ML)",
+ "team": "Data Science & Analytics — Foundation AI·Economy·Growth·Ads and Brands·Infrastructure 중 한 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8242619"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 데이터 과학 조직에서 박사 과정생이 2027년 여름 동안 **인과추론·실험 설계·ML** 로 실제 제품 과제(게임 안 실험·친구 추천·게임 서버 자원 배분) 하나를 맡아 결과를 발표하는 인턴입니다.[1] 팀은 AI 평가·경제·성장·광고·인프라 중 하나입니다.[1]",
+  "env": "하루 2조 건 이벤트가 Hive 표에 쌓이고[9], 실험 플랫폼에서 매일 수백 개 시험이 돕니다.[3] 모든 사용자 실험은 예약 매출·총 플레이 시간·DAU·강제 종료율을 같이 봅니다.[3] 샌머테이오 본사 화·수·목 출근, 시급 $66 입니다.[1]",
+  "oneline": "**박사 연구 방법을 로블록스 제품 숫자에.** 인과추론·ML·실험 설계 중 하나를 1년 이상, SQL·Python 과 Spark/Hive 를 씁니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Collaborate with data scientists and engineers to research and develop advanced data analytics, causal inference, experiment design and machine learning solutions to power the business and product innovations.",
+   "short": "정규직 데이터 과학자·엔지니어 옆에서 분석·인과추론·실험 설계·ML 로 제품 결정을 돕는 일.",
+   "why": "공고는 이 조직의 일을 '데이터로 더 빨리·자주·정확히 결정하게 하는 것'이라 적고, 분석 데이터 엔지니어링·제품 분석·인과추론·경제학·통계 모형·ML 을 모두 다룬다고 했습니다.[1] 이 조직의 방법 연구 팀장은 자기 팀이 매일 수백 개 시험이 도는 실험 플랫폼과 예측·이상 탐지용 시계열 플랫폼을 만든다고 발표했습니다.[3] 인턴은 이 도구 상자 중 한 칸을 맡아 실제 팀 과제에 붙습니다.{추론}",
+   "actually": {
+    "items": [
+     "**어느 팀에 붙나** — 공고가 적은 팀은 다섯입니다: AI 평가 모델(Foundation AI), 제작자 시장 구조·가격(Economy), 사용자 경험·참여(Growth), 제작자의 장기 가치(Ads and Brands), 데이터센터·클라우드 용량(Infrastructure).[1]",
+     "**인과추론** — A/B 를 못 하는 곳에선 지난 실험의 무작위 배정을 '도구변수'(결과에는 원인을 통해서만 닿는 변수)로 써서 효과를 잽니다. 회사 글은 상점 추천 실험 배정으로 '상점 참여 1% ↑ → 게임 시간 0.08% ↑'를 냈습니다.[2]",
+     "**실험 결과를 회사 숫자로** — 한 화면의 실험 리프트에 그 화면의 '사이트 커버리지'(전체 지표 중 그 화면 방문자 몫)를 곱해야 팀끼리 비교가 됩니다.[3]",
+     "**장기 효과** — 실험은 보통 2~4주라, 반년짜리 5% 홀드아웃(새 기능을 안 받는 집단)으로 누적 효과를 따로 잽니다.[3]",
+     "**ML** — 친구 추천·서버 배분 같은 과제에 모델을 붙이는 일(아래 줄).[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실험 리프트를 회사 숫자로 — 사이트 커버리지 곱하기(가상 숫자)",
+     "body": "알림 실험은 총 플레이 시간 +1%, 홈 추천 실험은 +0.1% 였습니다. 발표의 예처럼 알림 화면 커버리지를 7%, 홈을 80% 로 두면 사이트 전체로는 홈이 오히려 조금 큽니다.[3]",
+     "lang": "python",
+     "code": "for name, lift, cov in [(\"notification\", 0.010, 0.07), (\"homepage\", 0.001, 0.80)]:\n    print(name, \"sitewide lift %.4f%%\" % (lift * cov * 100))\n# notification sitewide lift 0.0700%\n# homepage sitewide lift 0.0800%"
+    }
+   ],
+   "how_far": "과제 주제는 멘토·팀이 정하고, 인턴은 문제 정의 → 자료 → 방법 → 결과 발표까지 한 바퀴를 혼자 돌리는 것이 보통입니다.{추론} 최소선은 '이 질문엔 왜 이 방법인가'(A/B·도구변수·이중차분 중)를 말로 설명할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "rbx-bridging-talk",
+    "rbx-iv",
+    "facure-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct in-depth research to address complex data-related challenges.",
+   "short": "정답이 없는 자료 문제를 논문 쓰듯 깊게 파고드는 일 — 가정·한계까지 밝힌다.",
+   "why": "회사의 인과추론 글과 발표는 모두 '가정이 어디서 깨지나'로 끝납니다 — 도구변수 추정은 일부 사용자(LATE, 도구에 반응한 사람들의 평균 효과)에만 맞을 수 있고[2], 홀드아웃으로 성장을 나누는 식은 실제 성장률을 12% 낮게·15% 높게 맞혀 아직 개선 중이라고 했습니다.[3] 박사 인턴을 따로 뽑는 이유가 이런 열린 문제라고 봅니다.{추론}",
+   "actually": {
+    "items": [
+     "**대리 지표 문제** — 2주 실험으로 1년 효과를 짐작하려면 '단기 지표가 장기를 대신한다'는 가정이 필요한데, 발표자는 많은 실험에서 그 가정이 깨진 것을 확인했다고 말했습니다.[3]",
+     "**지표 간 맞바꿈** — 총 플레이 시간(강도)과 DAU(빈도), 참여와 매출이 반대로 움직일 때 무엇을 고를지.[3]",
+     "**이질적 효과** — 같은 처치가 가입 1주 미만 신규에게 훨씬 크게 나타난 회사 사례처럼, 누구에게 효과가 큰지 쪼개 보기.[2]",
+     "**결과물** — 방법 메모(가정·검증·한계), 재현 가능한 노트북, 다음에 쓸 수 있는 함수.{추론}"
+    ]
+   },
+   "how_far": "연구 깊이는 박사 과정 수준을 기대하지만, 끝은 '그래서 제품 팀이 무엇을 하면 되나'입니다.{추론} 최소선은 내 방법의 가정을 하나씩 적고 그 가정을 자료로 점검(위약 검정·민감도 분석)해 보는 것입니다.[22]",
+   "refs": [
+    2,
+    3,
+    22
+   ],
+   "study": [
+    "the-effect",
+    "rbx-bridging-talk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work on projects that have a real impact on our products, services, and business strategy.",
+   "short": "연습 과제가 아니라 실제 제품·사업 결정에 들어가는 과제를 맡는다는 뜻.",
+   "why": "조직 소개는 분석으로 '제품 로드맵과 우선순위를 바꾸고 영향을 잰다'고 적었습니다.[1] 회사가 실험마다 재는 공통 지표는 예약 매출·총 플레이 시간·DAU·강제 종료율 넷이고[3], 회사 전체 DAU 는 2026년 3분기 1억 3,800만 명입니다.[13] 작은 리프트도 회사 규모에선 큰 숫자가 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**결정에 들어가는 길** — 제품 계획 회의에서 '어느 팀에 더 투자하나'를 비교할 때 실험 결과를 공통 단위로 바꿔 넣는 일.[3]",
+     "**공통 지표 넷을 늘 같이 본다** — 내 과제가 한 지표만 올리고 다른 지표를 깎지 않는지.[3]",
+     "**사업 전략 쪽** — 인프라 팀의 경우 데이터센터·클라우드 투자 수익을 따지는 용량 계획.[1][7]"
+    ]
+   },
+   "how_far": "결정은 제품·사업 책임자가 하고, 인턴의 몫은 근거(숫자·신뢰구간·가정)를 만드는 것입니다.{추론} 최소선은 결과를 공통 지표 넷으로 다시 적어 '이 숫자가 회사에 무엇을 뜻하나'를 한 줄로 말하는 것입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    7,
+    13
+   ],
+   "study": [
+    "rbx-bridging-talk"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply your work to expedite product innovations, including in-experience experiments, friend recommendations, and dynamic resource allocation for experience servers",
+   "short": "게임 안 실험·친구 추천·게임 서버 자원 배분 — 회사가 적은 세 과제 예에 방법을 붙이는 일.",
+   "why": "세 예 모두 회사가 공개한 시스템이 있습니다. 게임 안 실험은 제작자가 쓰는 실험 도구(대조+변형 2개, 14~60일, SRM 경보)[4]와 2026년에 붙은 세그먼트 배정·초기 피해 감지[5], 친구 추천은 2022년부터 홈 화면에 뜨는 '알 수도 있는 사람' 목록(13세 이상)[6], 서버 자원은 엣지 데이터센터·요일별 용량 회의·클라우드 버스팅[7]과 놀고 있는 서버를 모아 쓰는 조각 모음[8]입니다.",
+   "actually": {
+    "items": [
+     "**게임 안 실험** — 배정 비율이 어긋났나(SRM), 표본이 충분한가(MDE), 초반에 피해가 나나를 점검하는 규칙과 통계를 다듬기.[4][5]",
+     "**친구 추천** — 보통은 친구 그래프·연락처에서 후보 수십만을 뽑고 가벼운 모형으로 순위를 매깁니다(Snap 사례, 로블록스 자료 아님).[21] 친구 추천은 사용자끼리 이어지므로 '나만 처치받는' A/B 가정이 깨지기 쉽습니다(네트워크 효과).[11]",
+     "**친구가 왜 중요한가** — 로블록스가 게임 서버를 고르는 기본 점수에서 '친구가 있는 서버'의 가중치가 15로 가장 큽니다.[20]",
+     "**서버 자원 배분** — 시간대·요일별 동시 접속을 예측해 서버를 미리 띄우거나 줄이는 규칙을 만들고, 그 효과(대기 시간·비용)를 재기.[7][8]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "게임 안 실험 — 군당 몇 명이 필요한가(가상)",
+     "body": "7일 잔존 40% 에서 +1%p 를 잡으려면(양측 5%, 검정력 80%) 군마다 약 3만 8천 명이 필요합니다. 작은 게임이라면 기간을 늘리거나 CUPED 로 분산을 줄입니다.[11][12]",
+     "lang": "python",
+     "code": "from math import ceil\np, mde = 0.40, 0.01\nzA, zB = 1.959964, 0.841621\nprint(\"n per arm\", ceil(2 * (zA + zB) ** 2 * p * (1 - p) / mde ** 2))\n# n per arm 37675"
+    }
+   ],
+   "how_far": "세 과제 중 하나를 팀이 정해 줍니다.{추론} 최소선은 각 과제가 어떤 통계 문제인지(실험 = 검정·분산, 친구 추천 = 그래프 순위·간섭, 자원 배분 = 예측·최적화) 구분해 말하는 것입니다.{추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    11,
+    20,
+    21
+   ],
+   "study": [
+    "rbx-experiments",
+    "kohavi-ko",
+    "rbx-infra-records"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Present your findings and recommendations to both technical and non-technical stakeholders.",
+   "short": "같은 결과를 데이터 과학자에겐 방법으로, 제품 담당에겐 '그래서 무엇을'로 두 번 말하는 일.",
+   "why": "발표자는 팀마다 '1% 올렸다'·'0.1% 올렸다'를 질적인 말(도달 범위·기준값)로 다투던 것을 하나의 숫자로 바꾼 것이 일의 핵심이었다고 했습니다.[3] 숫자를 만든 사람과 쓰는 사람이 다르기 때문입니다.",
+   "actually": {
+    "items": [
+     "**기술 청중** — 가정·추정식·검증(위약 검정, 신뢰구간)을 적은 문서와 코드 검토.[22]",
+     "**비기술 청중** — 결론 한 줄 → 그림 하나 → 권고(무엇을, 얼마나 확신하나).[23]",
+     "**인턴 끝 발표** — 과제 결과를 팀·조직에 발표하는 것이 일반적입니다.{추론}"
+    ]
+   },
+   "how_far": "최소선은 같은 결과를 5분짜리(결론·권고)와 30분짜리(방법·한계) 두 판으로 만들어 보는 것입니다.{추론}",
+   "refs": [
+    3,
+    22,
+    23
+   ],
+   "study": [
+    "swd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Possessing or pursuing a PhD degree in a quantitative field such as Statistics, Applied Math, Computer Science, Economics, or Computational Social Science.",
+   "short": "통계·응용수학·컴퓨터과학·경제학·계산사회과학 등 정량 분야 박사(과정 포함).",
+   "why": "조직이 다루는 일에 인과추론·경제학·통계 모형·ML 이 다 들어가고[1], 뽑는 팀에 시장 구조·가격(Economy)이 있어 경제학 박사도 맞습니다.[1] 공고 제목이 '[2027]'이라 2027년 여름 인턴입니다.[1]",
+   "actually": {
+    "items": [
+     "**분야보다 방법** — 학과 이름보다 인과추론·실험·ML 중 하나를 연구로 깊게 해 본 것이 다음 줄 요건입니다.[1]",
+     "**계산사회과학** — 친구 관계망·사회적 행동 연구는 친구 추천·사교형 게임 과제와 바로 닿습니다.[1][6]{추론}"
+    ]
+   },
+   "how_far": "학위 과정 중이면 됩니다.[1] 같은 회사 박사 신입 정규직 공고가 따로 있어, 인턴이 그 길로 이어지는 통로로 보입니다.[17]{추론}",
+   "refs": [
+    1,
+    6,
+    17
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "At least 1 year of experience doing causal inference or machine learning or experiment design via research or prior internship.",
+   "short": "인과추론·ML·실험 설계 중 하나를 연구나 인턴으로 1년 이상 해 봤어야 한다.",
+   "why": "이 조직은 A/B 를 할 수 있으면 A/B, 못 하면 도구변수 같은 준실험으로 갑니다 — 회사 글이 그 순서를 직접 적었습니다.[2] 방법을 골라 쓸 줄 아는 사람이 필요합니다.",
+   "actually": {
+    "items": [
+     "**실험 설계** — 무작위 단위(사용자·서버·게임), 표본, 가드레일, SRM 점검.[11]",
+     "**인과추론** — 도구변수·이중차분·회귀 불연속·합성 대조 중 하나를 실제 자료에 써 본 것.[22]",
+     "**ML** — 예측 모형을 만들고 검증·배포 전 평가까지."
+    ]
+   },
+   "examples": [
+    {
+     "title": "단순 회귀 vs 도구변수 — 숨은 변수가 있을 때(가상 20만 명)",
+     "body": "'열성'이라는 숨은 변수가 상점 참여와 플레이 시간을 함께 올리면 단순 기울기가 1.24 로 부풀고, 무작위 배정(추천 실험)을 도구로 쓰면 참값 0.30 근처(0.29)가 나옵니다. 회사 글과 같은 구조의 가상 예입니다.[2]",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nn = 200_000\nz = rng.integers(0, 2, n)\nu = rng.normal(0, 1, n)\nshop = 1.0 + 0.5 * z + 0.8 * u + rng.normal(0, 1, n)\nplay = 10 + 0.3 * shop + 2.0 * u + rng.normal(0, 1, n)\nnaive = np.polyfit(shop, play, 1)[0]\nwald = (play[z == 1].mean() - play[z == 0].mean()) / (shop[z == 1].mean() - shop[z == 0].mean())\nprint(\"naive slope %.2f  IV(Wald) %.2f  true 0.30\" % (naive, wald))\n# naive slope 1.24  IV(Wald) 0.29  true 0.30"
+    }
+   ],
+   "how_far": "1년은 학위 연구로 채워도 됩니다.[1] 최소선은 '내 연구에서 무엇이 원인이라고 말할 수 있었고 왜'를 3분 안에 설명하는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    22
+   ],
+   "study": [
+    "facure-ko",
+    "the-effect",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in one or more programming languages (e.g.,SQL,Python or R)",
+   "short": "SQL·Python·R 중 하나 이상을 막힘없이 — 실제로는 SQL 과 Python 둘 다 쓰게 된다.",
+   "why": "공고가 기술로 Python 하나를 붙였고[1], 분석 자료는 Hive 표에 쌓이므로 SQL 없이 자료를 꺼낼 수 없습니다.[9]",
+   "actually": {
+    "items": [
+     "**SQL** — 이벤트 표에서 사용자·날짜별 지표 만들기, 실험 배정 표와 조인.[9]",
+     "**Python/R** — 추정·시뮬레이션·그림(pandas·statsmodels·scikit-learn 또는 R 의 같은 도구).{추론}"
+    ]
+   },
+   "level": {
+    "basic": "SELECT·JOIN·GROUP BY 로 사용자별 하루 지표를 만든다",
+    "work": "윈도 함수로 잔존·코호트, 실험 배정 표와 조인해 군별 평균·분산",
+    "team": "수십억 행 이벤트 표에서 파티션을 골라 읽고 결과를 재현 가능한 노트북으로 남긴다{추론}"
+   },
+   "how_far": "최소선은 SQL 로 실험 군별 지표 표를 직접 뽑고, Python/R 로 신뢰구간을 내는 것까지입니다.{추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "facure-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in big data query/processing languages and tools such as SQL, Hive, Spark, or Airflow.",
+   "short": "큰 자료를 다루는 도구(SQL·Hive·Spark·Airflow) — 회사 분석 자료가 그 위에 있어서.",
+   "why": "로블록스는 하루 2조 건의 분석 이벤트를 이벤트별 스키마로 Hive 표에 쌓고, 적재 지연을 평균 약 15분으로 줄였다고 밝혔습니다.[9] 같은 회사 분석 플랫폼 공고는 Kafka·Flink·Spark/Hive·Airflow 를 적었습니다.[10]",
+   "actually": {
+    "items": [
+     "**Hive/Spark SQL** — 날짜 파티션을 골라 읽고 사용자 단위로 줄이기.[9]",
+     "**Spark** — SQL 로 안 되는 계산(사용자별 시계열 특징, 그래프 이웃 세기)을 분산으로.[10]",
+     "**Airflow** — 매일 도는 지표·모형 작업을 DAG(작업 순서도)로.[24]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "실험 하나를 분석하는 자료 흐름(보통 이런 것)",
+     "steps": [
+      "이벤트 기록 · 게임·앱이 보낸 이벤트가 Hive 표에 쌓인다[9]",
+      "배정 표 · 누가 어느 군인지",
+      "사용자 단위 집계 · Spark/Hive SQL 로 사용자·날짜별 지표",
+      "추정 · Python/R 로 리프트·신뢰구간·SRM 점검",
+      "매일 다시 · Airflow DAG 로 갱신"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "how_far": "인턴은 플랫폼을 만들지 않고 쓰는 쪽입니다.{추론} 최소선은 Spark 로 수천만 행을 사용자 단위로 집계해 본 경험이고, Airflow 는 DAG 를 읽고 고칠 수 있으면 됩니다.{추론}",
+   "refs": [
+    9,
+    10,
+    24
+   ],
+   "study": [
+    "learning-spark-ko",
+    "airflow-book",
+    "rbx-analytics-2t"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passion for applying scientific rigor to advance dynamic consumer products.",
+   "short": "빨리 바뀌는 사용자 제품에서도 과학적 엄밀함을 놓지 않는 태도.",
+   "why": "회사는 실험 플랫폼에 초기 피해 감지(플레이 시간·ARPU·전환이 문턱 밑이면 알림)를 붙일 만큼 빨리 출시하고 빨리 거둡니다.[5] 빠른 출시 속에서 '정말 효과가 있었나'를 지키는 것이 이 조직의 몫입니다.[1]",
+   "actually": {
+    "items": [
+     "**엄밀함의 예** — 사전에 성공 지표를 정하기, 여러 번 들여다봐 생기는 거짓 양성 막기, 배정 비율 점검.[11]",
+     "**제품 감각** — 지표가 왜 움직였는지 실제 화면·사용 흐름으로 설명하기.{추론}"
+    ]
+   },
+   "how_far": "면접에서 '결과가 좋게 나왔는데 의심스러운 점'을 찾아내는 질문으로 확인하는 것이 흔합니다.{추론}",
+   "refs": [
+    1,
+    5,
+    11
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience in developing production solutions is a plus.",
+   "short": "분석으로 끝나지 않고 매일 도는 코드·서비스로 만들어 본 경험이 있으면 좋다.",
+   "why": "이 조직은 일회성 분석 외에 '데이터 제품'을 만든다고 적었고[1], 방법 연구 팀은 실험·시계열 플랫폼 자체를 만듭니다.[3]",
+   "actually": {
+    "items": [
+     "**예** — 실험 분석을 함수·패키지로 만들어 다른 팀이 쓰게 하기, 매일 도는 지표 작업, 모형 점수를 표로 내보내는 배치.[3][24]",
+     "**기본기** — 버전 관리, 테스트, 코드 검토, 실행 일정.{추론}"
+    ]
+   },
+   "how_far": "우대 사항입니다.[1] 최소선은 연구 코드를 남이 다시 돌릴 수 있게(환경·데이터 경로·테스트) 정리해 본 것입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    24
+   ],
+   "study": [
+    "airflow-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with ML modeling",
+   "short": "예측 모형을 만들고 평가해 본 경험 — 친구 추천·AI 평가 과제에 필요하다.",
+   "why": "뽑는 팀 중 Foundation AI 는 AI 평가 모델을 만들고 개선하며[1], 업무 예에 친구 추천이 있습니다.[1] 회사는 상점 추천 실험처럼 ML 기능의 효과를 실험으로 재 왔습니다.[2]",
+   "actually": {
+    "items": [
+     "**지도 학습 기본** — 특징 만들기, 학습·검증 나누기, 과적합 점검, 지표(AUC·정밀도·재현율).",
+     "**순위 모형** — 친구 추천처럼 후보를 뽑아 순서를 매기는 2단계 구조.[21]",
+     "**평가** — 오프라인 지표와 온라인 실험 결과가 다를 수 있다는 것.[11]"
+    ]
+   },
+   "how_far": "모형을 배포하는 것은 ML 엔지니어 몫이고, 이 자리는 모형의 효과를 재고 평가 기준을 세우는 쪽에 가깝습니다.{추론} 최소선은 scikit-learn 수준 모형을 만들어 오프라인 평가와 'A/B 로 어떻게 확인할지'를 함께 말하는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    11,
+    21
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may redact age, date of birth, and dates of attendance/graduation from your resume if you prefer.",
+   "short": "이력서에서 나이·생년월일·재학·졸업 날짜를 지워도 된다는 안내 — 요건이 아니다.",
+   "why": "나이로 걸러지는 것을 막으려는 안내로 보입니다.{추론} 같은 회사 공고는 차별 금지 문구를 함께 적습니다.[1]",
+   "actually": {
+    "items": [
+     "**한국 이력서와 다른 점** — 사진·생년월일을 넣지 않는 것이 미국 관례입니다.{추론}",
+     "**대신 넣을 것** — 박사 과정 연차 대신 연구 주제·논문·방법을 앞에.{추론}"
+    ]
+   },
+   "how_far": "할 일은 없습니다. 지우고 싶으면 지우면 됩니다.[1]",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual hourly rate could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nPlease note that not all benefits shown on this page are applicable to internship opportunities.",
+   "short": "샌머테이오 본사 기준 시급 안내 — 공고 아래에 $66 이 적혀 있고, 복지 일부는 인턴에게 안 된다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 실렸습니다.[16] 이 공고의 표기는 시급 $66 하나입니다.[1]",
+   "actually": {
+    "items": [
+     "**시급 $66** — 주 40시간 12주면 약 3만 1,680달러, 1년(2,080시간)으로 늘리면 약 13만 7,280달러에 해당합니다(계산, 세전).[1]",
+     "**복지 일부 미적용** — 회사 복지 안내의 항목 중 무엇이 인턴에게 되는지는 공고에 없습니다.[1][14]"
+    ]
+   },
+   "how_far": "공고는 실제 시급이 '범위 밖일 수 있다'고만 적었습니다.[1] 인턴 기간(주 수)은 공고에 없어 12주는 가정입니다.{추론}",
+   "refs": [
+    1,
+    14,
+    16
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "박사 연구에서 도구변수·이중차분 같은 준실험을 실제 자료에 써 본 사람[2][22]",
+   "온라인 실험(A/B)의 검정력·SRM·분산 줄이기를 다뤄 본 사람[11][12]",
+   "사회 관계망·그래프 자료를 연구한 계산사회과학·CS 박사 — 친구 추천 과제[6][21]",
+   "수요 예측·최적화를 해 본 OR·응용수학 박사 — 서버 자원 배분 과제[7]{추론}"
+  ],
+  "hard": [
+   "박사 과정(또는 학위)이 있어야 한다[1]",
+   "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 채용하지 못할 수 있다고 적었다[1]",
+   "어느 팀에 배정될지 공고만으로는 모른다 — 다섯 팀 중 하나[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "알림 실험은 총 플레이 시간 +1%, 홈 추천 실험은 +0.1% 입니다. 알림에 더 투자해야 할까요?",
+   "a": "사이트 커버리지를 곱해 공통 단위로 — 이 조직 발표의 첫 사례.[3]"
+  },
+  {
+   "q": "아바타 상점이 플레이 시간을 늘리는지 알고 싶은데, 상점을 꺼 보는 실험은 못 합니다. 어떻게 재겠어요?",
+   "a": "지난 상점 실험 배정을 도구변수로, LATE 한계까지.[2]"
+  },
+  {
+   "q": "친구 추천을 A/B 로 시험하면 무엇이 문제가 되나요?",
+   "a": "처치군과 대조군 사용자가 서로 이어져 있어 효과가 새어 나감(네트워크 효과) — 군집 배정 등.[11]"
+  },
+  {
+   "q": "2주 실험에서 플레이 시간은 오르고 DAU 는 내렸습니다. 출시하겠어요?",
+   "a": "공통 지표 넷 간 맞바꿈과 장기 효과·대리 지표 가정 — 발표자가 아직 풀고 있다고 말한 문제.[3]"
+  },
+  {
+   "q": "작은 게임의 실험이라 표본이 모자랍니다. 무엇을 하겠어요?",
+   "a": "MDE 계산, CUPED, 기간 늘리기.[4][12]"
+  },
+  {
+   "q": "주말 저녁 동시 접속이 몰릴 때 게임 서버를 얼마나 미리 띄울지 어떻게 정하겠어요?",
+   "a": "요일·시간대 예측과 부족·남는 비용의 비대칭 — 회사의 요일별 용량 회의·클라우드 버스팅.[7]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Intern",
+   "url": "https://careers.roblox.com/jobs/8242619",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Data Science & Analytics 조직 소개, 뽑는 팀 다섯(Foundation AI·Economy·Growth·Ads and Brands·Infrastructure), 업무 5줄·요건 7줄, 샌머테이오 시급 $66, 화·수·목 출근, 인턴에게 일부 복지 미적용"
+  },
+  {
+   "n": 2,
+   "title": "Causal Inference Using Instrumental Variables (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2021/09/causal-inference-using-instrumental-variables",
+   "kind": "company",
+   "note": "Avatar Shop 담당 시니어 데이터 과학자 글 — 1년 전 'Recommended For You' A/B 배정을 도구변수로, 1단계 F 15,000+, 상점 참여 1% ↑ → 게임 시간 0.08% ↑(SE 0.008%), 가입 1주 미만 신규에서 훨씬 큼, LATE 한계",
+   "date": "2021-09-28"
+  },
+  {
+   "n": 3,
+   "title": "Wenjing Zheng (Roblox) · Causal Inference Methods for Bridging Experiments and Strategic Impact (AI Council 발표, 영상 xlgY5f3OHmA)",
+   "url": "https://www.aicouncil.com/talks/causal-inference-methods-for-bridging-experiments-and-strategic-impact",
+   "kind": "company",
+   "note": "자막 전부 읽음 — 방법 연구·실험 플랫폼(매일 수백 개 시험)·시계열 플랫폼(예측·감시·이상 탐지·원인 분석) 담당 팀, 사이트 전체 리프트 = 실험 리프트 × 사이트 커버리지(홈 약 80%·알림 한 자릿수), 반년 5% 홀드아웃으로 전년 대비 성장 분해, 모든 사용자 실험의 공통 지표 넷(예약 매출·총 플레이 시간·DAU·강제 종료율), 실험 2~4주, 장기 효과·대리 지표 가정이 깨지는 문제"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Creator Docs · Experiments",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "kind": "company",
+   "note": "크리에이터용 게임 안 A/B — 대조 + 변형 최대 2, 14~60일, 첫 배정 고정, D1·D7 잔존·플레이 시간·ARPU, 초기 피해 감지, SRM 경보, MDE 표시"
+  },
+  {
+   "n": 5,
+   "title": "Optimize Testing and Live Updates with Roblox's Analytics and Experimentation Platform",
+   "url": "https://about.roblox.com/newsroom/2026/08/optimize-testing-live-updates-roblox-analytics-experimentation-platform",
+   "kind": "company",
+   "note": "제품 시니어 디렉터 글 — Adopt Me! 사례, 세그먼트(게임 안 활동·참여 수준·가입 기간·지출), 버전별 강제 종료율·메모리·프레임, 실험 세그먼트 배정·초기 피해 감지(플레이 시간·ARPU·전환이 문턱 밑이면 알림), 조건부 설정",
+   "date": "2026-08-24"
+  },
+  {
+   "n": 6,
+   "title": "Introducing Contact Importer and Friend Recommendations (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2022/12/introducing-contact-importer-and-friend-recommendations",
+   "kind": "company",
+   "note": "홈 화면 친구 추천 — 13세 이상, 함께 아는 친구 수 같은 이유 표시, 연락처 가져오기(선택·전화 인증), 당시 DAU 5,800만",
+   "date": "2022-12-10"
+  },
+  {
+   "n": 7,
+   "title": "The Infrastructure Supporting Record-Breaking Experiences (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "kind": "company",
+   "note": "SVP Engineering 글 — 엣지 데이터센터 24·코어 2, 2년 앞 용량 계획, 요일별 용량 회의, 클라우드 버스팅",
+   "date": "2025-06"
+  },
+  {
+   "n": 8,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "note": "CTO 외 — 셀 구조, 하드웨어 조각 모음(놀고 있는 서버 모아 쓰기), 99.99% 목표",
+   "date": "2023-12"
+  },
+  {
+   "n": 9,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "note": "이벤트별 스키마·Hive 표, Schema Registry, 적재 지연 3시간 SLA → 평균 약 15분",
+   "date": "2025-06-05"
+  },
+  {
+   "n": 10,
+   "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+   "url": "https://careers.roblox.com/jobs/8310779",
+   "kind": "posting",
+   "note": "같은 회사 분석 플랫폼 — Kafka·Flink·Spark/Hive·Airflow·Druid·StarRocks"
+  },
+  {
+   "n": 11,
+   "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "OEC·가드레일·검정력·SRM·실험 신뢰도"
+  },
+  {
+   "n": 12,
+   "title": "Deng, Xu, Kohavi, Walker · Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (WSDM 2013)",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "kind": "reference",
+   "note": "CUPED — 실험 전 자료로 분산 줄이기"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Q3 2026 Earnings Shareholder Letter",
+   "url": "https://s27.q4cdn.com/984876518/files/content_files/Q3-2026-Earnings-Shareholder-Letter.pdf",
+   "kind": "company",
+   "note": "DAU 1억 3,800만, 채팅·음성 DAU 전 분기 +24%, 장기 잔존 최적화"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "회사 복지 안내 — 미국 근무자 기준(2026-12 확인), 지역·고용 형태마다 다름"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 16,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Early Career - Safety",
+   "url": "https://careers.roblox.com/jobs/8384186",
+   "kind": "posting",
+   "note": "같은 회사 박사 신입 데이터 과학자(정규직) — 기본급 $185,860~$221,380"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Careers · [2027] Senior Machine Learning Engineer - PhD Early Career",
+   "url": "https://careers.roblox.com/jobs/8242623",
+   "kind": "posting",
+   "note": "같은 회사 박사 신입 ML 엔지니어 — 기본급 $196,750~$243,290"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 학사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Creator Docs · Server scoring (Matchmaking)",
+   "url": "https://create.roblox.com/docs/matchmaking/scoring",
+   "kind": "company",
+   "note": "서버 고르기 점수의 기본 가중치 — 친구 15·핑 3·텍스트 채팅 3·인원 2 등, 친구가 가장 무겁다"
+  },
+  {
+   "n": 21,
+   "title": "Lessons Learnt from Building Friend Recommendation Systems (WSDM 2024)",
+   "url": "https://zariable.github.io/files/wsdm_2024.pdf",
+   "kind": "reference",
+   "note": "Snap 저자 — 친구 그래프·연락처 그래프에서 후보 수십만 → 순위·거르기, 그래프 신경망 임베딩이 나았다. 로블록스 자료 아님",
+   "date": "2024"
+  },
+  {
+   "n": 22,
+   "title": "Nick Huntington-Klein · The Effect: An Introduction to Research Design and Causality",
+   "url": "https://theeffectbook.net/",
+   "kind": "reference",
+   "note": "이중차분·도구변수·회귀 불연속 등 연구 설계 교재(웹판 무료)"
+  },
+  {
+   "n": 23,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference",
+   "note": "청중·핵심 한 줄·그림 고르기"
+  },
+  {
+   "n": 24,
+   "title": "Apache Airflow 문서 · Core Concepts",
+   "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+   "kind": "reference",
+   "note": "DAG·작업·일정 — 매일 도는 지표 작업"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-bridging-talk",
+   "title": "Causal Inference Methods for Bridging Experiments and Strategic Impact",
+   "by": "Wenjing Zheng · Roblox · AI Council",
+   "kind": "video",
+   "url": "https://www.youtube.com/watch?v=xlgY5f3OHmA",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 조직의 방법 연구 팀이 실험 결과를 회사 전체 숫자로 옮기는 법(사이트 커버리지·홀드아웃)을 25분에 — 업무 첫 줄과 '발표' 줄의 실제 모습."
+  },
+  {
+   "id": "rbx-iv",
+   "title": "Causal Inference Using Instrumental Variables",
+   "by": "Roblox Newsroom · 2021",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2021/09/causal-inference-using-instrumental-variables",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "A/B 를 할 수 없을 때 지난 실험 배정을 도구변수로 쓰는 회사 사례 — 인과추론 요건을 회사 자료로."
+  },
+  {
+   "id": "rbx-experiments",
+   "title": "Roblox Creator Docs · Experiments",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "게임 안 실험(in-experience experiments)을 회사가 어떻게 설계해 내놓는지(배정·기간·SRM·초기 피해 감지)."
+  },
+  {
+   "id": "rbx-infra-records",
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "게임 서버 자원 배분 과제의 배경 — 엣지 데이터센터·요일별 용량 회의·클라우드 버스팅."
+  },
+  {
+   "id": "rbx-analytics-2t",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "인턴이 SQL·Hive 로 읽게 될 이벤트 표가 어떻게 쌓이고 얼마나 늦게 오는지."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "실험 설계 요건 — OEC·가드레일·검정력·SRM·네트워크 효과를 한국어로."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "lang": "ko",
+   "level": "실무",
+   "why": "인과추론 요건 — 도구변수·이중차분·CUPED·이질적 효과를 파이썬 코드로."
+  },
+  {
+   "id": "the-effect",
+   "title": "The Effect: An Introduction to Research Design and Causality",
+   "by": "Nick Huntington-Klein",
+   "kind": "book",
+   "url": "https://theeffectbook.net/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "연구 설계 교재(웹판 무료) — 박사 과정 연구를 회사 문제 틀로 옮길 때 용어를 맞춘다."
+  },
+  {
+   "id": "cuped",
+   "title": "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data",
+   "by": "Alex Deng 외 · WSDM 2013",
+   "kind": "doc",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "lang": "en",
+   "level": "심화",
+   "why": "짧은 실험(2~4주)에서 표본을 아끼는 대표 방법 — 실험 설계 면접의 단골."
+  },
+  {
+   "id": "learning-spark-ko",
+   "title": "러닝 스파크 (개정판)",
+   "by": "쥘 S. 담지 외 · 박종영·이성수 옮김 · 제이펍",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20%EC%8A%A4%ED%8C%8C%ED%81%AC",
+   "lang": "ko",
+   "level": "실무",
+   "why": "Spark·Spark SQL 요건 — 수억 행 이벤트 표를 다루는 기본기."
+  },
+  {
+   "id": "airflow-book",
+   "title": "Apache Airflow 기반의 데이터 파이프라인",
+   "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+   "lang": "ko",
+   "level": "실무",
+   "why": "Airflow 요건과 '제품으로 만든 경험' 우대 — 분석을 매일 도는 작업으로 바꾸는 법."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "lang": "en",
+   "level": "입문",
+   "why": "비기술 청중 발표 줄 — 결론 한 줄과 그림 하나로 줄이는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 쓰는 방법 읽기",
+   "time": "1주",
+   "goal": "로블록스 데이터 과학 조직이 실험·준실험을 어떻게 쓰는지 설명할 수 있다.",
+   "task": "도구변수 글과 AI Council 발표를 읽고 '질문 → 방법 → 가정 → 한계'를 한 장 표로 만든다.",
+   "resources": [
+    "rbx-iv",
+    "rbx-bridging-talk",
+    "rbx-experiments"
+   ]
+  },
+  {
+   "title": "큰 자료에서 실험 지표 뽑기",
+   "time": "2주",
+   "goal": "가상 이벤트 로그에서 실험 군별 사용자 지표를 Spark SQL 로 만든다.",
+   "task": "가상 사용자 50만 명의 세션·결제 이벤트와 배정 표를 만들어 Spark SQL 로 군별 7일 잔존·플레이 시간 표를 내고, Airflow DAG 로 매일 돌린다.",
+   "resources": [
+    "learning-spark-ko",
+    "airflow-book",
+    "rbx-analytics-2t"
+   ]
+  },
+  {
+   "title": "실험 설계와 분산 줄이기",
+   "time": "2주",
+   "goal": "표본 계산·SRM 점검·CUPED 를 갖춘 실험 분석을 직접 한다.",
+   "task": "2단계 자료에 +1% 효과를 심고, 필요한 표본을 계산하고, 일부러 배정 비율을 어긋나게 해 SRM 을 잡아내고, CUPED 로 신뢰구간이 얼마나 좁아지는지 보인다.",
+   "resources": [
+    "kohavi-ko",
+    "cuped",
+    "rbx-experiments"
+   ]
+  },
+  {
+   "title": "실험을 못 할 때 — 도구변수·이중차분",
+   "time": "2주",
+   "goal": "숨은 변수가 있는 자료에서 단순 회귀와 도구변수 추정의 차이를 보인다.",
+   "task": "가상 '추천 실험 배정 → 상점 참여 → 플레이 시간' 자료를 만들어 단순 회귀·도구변수·신규/기존 사용자별 효과를 비교하고 가정을 적는다.",
+   "resources": [
+    "facure-ko",
+    "the-effect",
+    "rbx-iv"
+   ]
+  },
+  {
+   "title": "두 판짜리 발표",
+   "time": "1주",
+   "goal": "같은 결과를 제품 담당용 5분과 데이터 과학자용 30분으로 나눠 말한다.",
+   "task": "4단계 결과로 결론 한 줄·그림 하나·권고를 담은 5분 판과, 가정·검증을 담은 30분 판을 만든다.",
+   "resources": [
+    "swd"
+   ]
+  }
+ ],
+ "caveat": "이 인턴 자리 자체의 소개 글은 없습니다. 같은 조직의 방법 연구 팀장 발표(AI Council, 자막 전부 읽음)·회사의 도구변수 글·실험 플랫폼 글·친구 추천 출시 글·인프라 글로 일을 보였습니다. 친구 추천 모형의 내부 구조는 공개되지 않아 Snap 의 공개 논문으로 '보통 이런 것'을 보였습니다. 인턴 기간과 인턴에게 되는 복지 항목은 공고에 없습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 본사 **시급 66달러**가 적혀 있다 — 1년으로 늘리면 약 13만 7천 달러로, 같은 회사 박사 신입 데이터 과학자 정규직 기본급(18만 5,860달러~)보다 낮고 학사 신입 엔지니어(15만 3천)보다 조금 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 시급",
+    "value": "시간당 $66",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준. 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "1년 환산(계산)",
+    "value": "약 $137,280",
+    "basis": "공고 시급 × 2,080시간 · 계산",
+    "note": "주 40시간 52주로 늘린 값, 세전. 실제 인턴 기간은 공고에 없다 [1]"
+   },
+   {
+    "label": "같은 회사 박사 신입 데이터 과학자(Safety, 정규직)",
+    "value": "연 $185,860 ~ $221,380",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "인턴 뒤 이어질 수 있는 자리의 기본급 [17]"
+   },
+   {
+    "label": "같은 회사 박사 신입 시니어 ML 엔지니어",
+    "value": "연 $196,750 ~ $243,290",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 '[2027] PhD' 계열 [18]"
+   },
+   {
+    "label": "같은 회사 학사 신입 소프트웨어 엔지니어",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 [19]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) [16]. 인턴은 시급이라 1년 환산은 비교용 계산일 뿐이고, 정규직 줄은 주식 보상을 뺀 기본급이다. 한국 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, 건강·영양 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [14]. **이 공고는 '이 페이지의 복지가 모두 인턴에게 되는 것은 아니다'라고 적었다** [1] — 어느 항목이 인턴에게 되는지는 공개되지 않았다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [14]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [15]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

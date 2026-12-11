@@ -1,0 +1,580 @@
+{
+  "id": "mongodb-atlas-infinite-backup-em",
+  "company": "MongoDB",
+  "role": "Engineering Manager, Atlas Infinite Backup (공고 제목 Lead, Engineering Backup — 저장층 백업 팀 매니저)",
+  "team": "Backup and Object Storage Services 조직 · Atlas Infinite Backup 팀(엔지니어 6명, Rust·Java)",
+  "jobs": ["ats-greenhouse:mongodb:8353315"],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "MongoDB 의 새 클라우드 구조 **Atlas Infinite**(계산 서버와 저장소를 떼어 낸 판)에서, 데이터가 클라우드 객체 저장소(S3 같은 곳)에 내려앉은 뒤의 모든 일 — 이어 붙는 백업, 원하는 시각으로 되돌리기(PITR), 스냅숏 보관, 복구, 오래된 이력 정리, 백업 요금 — 을 맡는 팀의 매니저입니다.[1][2] 사람 관리(6명)와 저장 시스템 설계 판단을 같이 합니다.[1]",
+    "env": "저장층은 Rust 로 새로 만든 여러 고객 공용 서비스(로그 서비스·페이지 서비스·객체 저장소)이고, 백업·복구·PITR 은 그 저장층에서 돌아갑니다.[2][4] 2026-09-29 공개 미리보기로 나왔고 지금은 AWS 만, 클러스터당 논리 데이터 128TB 까지입니다.[3][5][8] 공고는 정식 출시(GA)까지 이끄는 일을 적었습니다.[1]",
+    "oneline": "백업 '기능'을 붙이는 팀이 아니라 **저장층 자체의 이력·보관·비용을 설계하는 팀**의 매니저. 분산 저장 경력 8년 + 관리 2년 + '1GB 에 얼마' 감각을 같이 봅니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Continuous backup of log and page data to object storage, and the indexing that lets a cluster's full history be located and read efficiently",
+      "short": "쓰기 기록(로그)과 페이지를 객체 저장소로 계속 올리고, 어느 시각 데이터가 어디 있는지 찾는 색인을 만든다.",
+      "why": "Atlas Infinite 에서는 백업이 따로 도는 복사 프로그램이 아니라 저장층의 성질입니다 — 팀 소개가 그렇게 적었습니다.[1] 회사 엔지니어링 블로그에 따르면 페이지 머티리얼라이저(로그를 읽어 페이지로 만드는 서비스)가 로그를 객체 저장소로 계속 올리고, 객체 색인 서비스(Object Index Service)가 그 위를 정리합니다.[2]",
+      "actually": {
+        "intro": "회사 블로그가 공개한 흐름입니다.[2]",
+        "items": [
+          "**두 가지 로그** — 쓰기는 먼저 oplog(무엇이 바뀌었나를 적은 논리 기록)로 로그 서비스에 가고, 세 가용 영역(AZ, 같은 지역 안의 떨어진 데이터센터) 중 과반이 받으면 확정됩니다.[2]",
+          "**체크포인트 때 phylog** — WiredTiger(MongoDB 저장 엔진)가 체크포인트(메모리의 바뀐 페이지를 한꺼번에 내려 쓰는 시점)마다 페이지 그림이나 바뀐 조각(델타)을 담은 물리 로그를 냅니다.[2] WiredTiger 는 보통 60초마다 체크포인트를 만듭니다.[20]",
+          "**객체 저장소로 올리기** — 머티리얼라이저가 oplog 와 phylog 를 둘 다 S3·GCS·Azure Blob 에 올립니다. 회사는 이 객체 저장소를 '내구성의 바닥'이라 부릅니다.[2]",
+          "**색인** — 수많은 객체 가운데 '이 페이지의 이 시각 판은 어느 객체 몇 바이트째'를 찾게 해 주는 지도. 없으면 복구 때 객체를 다 훑어야 합니다 {추론}."
+        ]
+      },
+      "how_far": "구조는 이미 있고(블로그가 공개), 이 팀은 그 위에서 **올리는 속도·색인 크기·읽기 비용**을 책임집니다.[1][2] 매니저는 직접 코드를 다 쓰기보다 이 경로의 설계 검토와 장애 판단을 맡는다고 보는 게 맞습니다 {추론}.",
+      "refs": [1, 2, 20],
+      "study": ["infinite-blog", "wiredtiger-doc", "aurora-paper"]
+    },
+    {
+      "section": "task",
+      "quote": "Point-in-time recovery, snapshot retention, and restore for clusters at the scale of 100+ TB per shard, including cluster-level and collection-level restore",
+      "short": "샤드 하나가 100TB 넘는 클러스터도 원하는 시각으로 되돌리고, 스냅숏을 보관하고, 통째·컬렉션 단위로 복구하게 한다.",
+      "why": "고객이 실수로 지운 데이터를 '어제 오후 3시 12분' 상태로 되돌려 달라고 할 때 쓰는 기능입니다. Atlas Infinite 는 클러스터당 논리 데이터 128TB 까지 받으므로 100TB 급 복구가 실제 요구입니다.[8] 미리보기 문서는 PITR·스냅숏 복구를 지원하고 보관은 최대 3년, **컬렉션 단위 복구는 아직 없다**고 적었습니다.[5][7]",
+      "actually": {
+        "items": [
+          "**PITR 의 기본 원리** — 가장 가까운 앞 스냅숏에서 출발해 그 뒤 로그를 원하는 시각까지 다시 적용합니다. 기존 Atlas(지금 이름 Atlas Core)는 이 방식이고 분 단위(날짜·시각) 또는 초 단위(oplog 시각표)로 고릅니다.[11]",
+          "**Infinite 의 방식** — 이력이 버전 붙은 로그라서 복구는 '그 시각에서 갈라진 새 로그'를 만드는 메타데이터 작업, 스냅숏은 시간선 위의 이름표가 됩니다. 회사는 이를 데이터 크기와 무관한 상수 시간·복사 없음이라고 설명합니다.[2]",
+          "**스냅숏 보관 규칙** — 옛 Atlas 는 클라우드 제공자의 디스크 스냅숏을 샤드마다 따로 찍습니다.[9] 기본값은 6~12시간마다(보관 7일)·매일(7일)·매주(4주)·매월(12개월)·매년(1년)입니다.[10]",
+          "**컬렉션 단위 복구** — 기존 Atlas 에는 있고(한 번에 DB 100개·컬렉션 100개까지, 그대로 덮기 또는 새로 만들기), 전체 복구보다 오래 걸릴 수 있다고 문서가 적었습니다.[15] Infinite 에는 아직 없어 이 팀의 일감입니다.[5][1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "스냅숏 + 로그 재생으로 원하는 시각 만들기 (가상 데이터, 직접 돌린 출력)",
+          "body": "시각 160 을 원하면 100 의 스냅숏에서 출발해 로그 두 건만 다시 적용합니다. 200 에 새 스냅숏이 있으면 205 는 재생할 것이 없습니다 — 스냅숏 간격이 복구 시간을 정합니다.",
+          "lang": "python",
+          "code": "snapshots = {0: {}, 100: {\"a\": 1, \"b\": 2}, 200: {\"a\": 5, \"c\": 7}}\nlog = [(110, \"set\", \"a\", 3), (150, \"set\", \"c\", 7), (170, \"del\", \"b\", None),\n       (190, \"set\", \"a\", 5), (210, \"set\", \"d\", 9)]\n\ndef restore(t):\n    base_t = max(s for s in snapshots if s <= t)\n    state = dict(snapshots[base_t])\n    n = 0\n    for ts, op, k, v in log:\n        if base_t < ts <= t:\n            if op == \"set\":\n                state[k] = v\n            else:\n                state.pop(k, None)\n            n += 1\n    return base_t, n, state\n\nfor t in (160, 180, 205):\n    b, n, s = restore(t)\n    print(t, \"-> 스냅숏\", b, \"부터 로그\", n, \"건 재생:\", s)\n# 160 -> 스냅숏 100 부터 로그 2 건 재생: {'a': 3, 'b': 2, 'c': 7}\n# 180 -> 스냅숏 100 부터 로그 3 건 재생: {'a': 3, 'c': 7}\n# 205 -> 스냅숏 200 부터 로그 0 건 재생: {'a': 5, 'c': 7}"
+        }
+      ],
+      "how_far": "복구 시각의 정밀도·보관 상한(지금 3년) 같은 약속은 제품 관리와 정하고, 팀은 **100TB 급에서도 그 약속을 지키는 구현과 검증**을 맡습니다.[1][5] 최소선은 PITR 이 '스냅숏 + 로그 재생'이라는 것과, Infinite 에서 그게 왜 복사 없이 되는지 설명할 수 있는 정도입니다 {추론}.",
+      "refs": [1, 2, 5, 7, 8, 9, 10, 11, 15],
+      "study": ["atlas-backup-docs", "infinite-docs", "infinite-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Compaction and garbage collection of the object store so that retained history costs what it should and no more",
+      "short": "만료된 이력과 잘게 쪼개진 객체를 정리해서, 남겨 둔 이력이 딱 필요한 만큼만 돈이 들게 한다.",
+      "why": "로그와 페이지 조각을 계속 쌓기만 하면 보관 기간이 지난 것까지 객체 저장소 요금이 나갑니다.[23] 회사 블로그는 '읽을 수 없는 데이터를 어떻게 압축(compaction)·정리(GC)하나'를 시리즈 다음 글 주제로 남겼습니다 — 고객 데이터가 계산 노드에서 암호화돼 내려오므로 저장층은 내용을 못 봅니다.[2]",
+      "actually": {
+        "intro": "MongoDB 의 실제 방식은 아직 공개되지 않아, 로그 구조 저장소에서 보통 하는 일을 보입니다.",
+        "items": [
+          "**압축(compaction)** — 작은 델타 객체 여러 개를 한 페이지 판으로 합쳐 다시 씁니다. 읽을 때 뒤져야 할 조각 수가 줄어듭니다. RocksDB 같은 LSM 저장소가 같은 이유로 같은 일을 합니다.[25]",
+          "**참조 세기** — 아직 살아 있는 스냅숏·복구 갈래·보관 창이 가리키는 객체는 못 지웁니다. 마지막 참조가 사라진 객체만 지웁니다 {추론}.",
+          "**쓰기 증폭과 맞바꿈** — 압축은 같은 데이터를 다시 쓰는 비용(요청 수·전송)을 내고 보관 용량을 줄입니다. 너무 자주 하면 요청 요금이, 너무 드물면 용량 요금이 커집니다.[25] {추론}",
+          "**최소 보관 기간 요금** — 싼 저장 등급은 일찍 지워도 최소 기간(예: 30일·90일)만큼 요금을 받으므로 지우는 시점도 비용 계산에 들어갑니다.[23][24]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "스냅숏 하나가 만료되면 무엇을 지울 수 있나 (가상, 직접 돌린 출력)",
+          "body": "s1 이 만료돼도 p2@1·p3@1 은 s2 가 아직 쓰므로 남고, p1@1 하나만 지웁니다. 스냅숏을 지운다고 그만큼 용량이 줄지 않는 이유입니다.",
+          "lang": "python",
+          "code": "snap_objs = {\"s1\": {\"p1@1\", \"p2@1\", \"p3@1\"},\n             \"s2\": {\"p1@2\", \"p2@1\", \"p3@1\"},\n             \"s3\": {\"p1@2\", \"p2@3\", \"p3@1\"}}\n\ndef live(snaps):\n    return set().union(*(snap_objs[s] for s in snaps))\n\nbefore, after = live([\"s1\", \"s2\", \"s3\"]), live([\"s2\", \"s3\"])\nprint(\"지울 수 있는 객체:\", sorted(before - after))\nprint(\"남는 객체:\", len(after), \"개 / 지우기 전\", len(before), \"개\")\n# 지울 수 있는 객체: ['p1@1']\n# 남는 객체: 4 개 / 지우기 전 5 개"
+        }
+      ],
+      "how_far": "'costs what it should and no more' 는 **고객이 낸 보관 요금과 실제 객체 저장 비용이 맞아야 한다**는 뜻으로 읽힙니다 {추론}. 매니저는 GC 가 살아 있는 데이터를 지우지 않는다는 검증(내구성)과 비용 목표를 같이 지킵니다.[1]",
+      "refs": [1, 2, 23, 24, 25],
+      "study": ["rocksdb-compaction", "database-internals", "s3-classes"]
+    },
+    {
+      "section": "task",
+      "quote": "Cold data: serving and tiering infrequently accessed collections and indexes directly from object storage",
+      "short": "잘 안 읽는 컬렉션·인덱스는 빠른 서버에 두지 않고 객체 저장소에서 바로 읽게 해서 값을 낮춘다.",
+      "why": "Infinite 에서는 페이지 서버가 '따뜻한' 페이지를 각 영역에 들고 있고, 객체 저장소에서 페이지를 바로 읽어 주는 Object Read Proxy 가 따로 있습니다.[2] 미리보기에는 옛 Atlas 의 Online Archive(오래된 데이터 자동 보관)가 없어서 차가운 데이터 처리가 빈칸입니다.[5]",
+      "actually": {
+        "items": [
+          "**차갑다를 재는 법** — 컬렉션·인덱스별 마지막 읽기 시각·읽기 횟수를 세어 기준 밑이면 페이지 서버에서 내립니다 {추론}.",
+          "**읽기 길이 달라짐** — 차가운 데이터를 읽으면 객체 저장소까지 가야 해서 느립니다. 어느 정도 느려도 되는지 제품과 약속해야 합니다 {추론}.",
+          "**저장 등급 고르기** — 클라우드 객체 저장소는 등급마다 GB 당 보관료와 꺼내 읽는 값이 다릅니다. 덜 읽는 등급은 보관료가 싸고 읽을 때 돈을 더 받습니다.[23][24]",
+          "공고의 협업 줄이 '차가운 컬렉션(cold collections)'을 다른 팀과 같이 만드는 기능으로 적었습니다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "10TB 를 싼 등급으로 옮기면 이득인가 — 손익분기 (요금은 예시 값, 직접 돌린 출력)",
+          "body": "보관료가 반값 근처인 대신 꺼낼 때 GB 당 요금을 받는 등급을 가정했습니다. 한 달에 데이터 전체를 1.05번 넘게 읽으면 오히려 손해입니다. 실제 요금은 지역·시점마다 다르니 AWS 요금표에서 확인합니다.",
+          "lang": "python",
+          "code": "std, ia, retr = 0.023, 0.0125, 0.01  # $/GB-월, $/GB-월, 꺼내 읽을 때 $/GB\ngb = 10_000\nfor read_frac in (0.1, 0.5, 1.0, 1.5):\n    s = gb * std\n    i = gb * ia + gb * read_frac * retr\n    print(f\"월 {read_frac:.1f}배 읽기: 표준 ${s:,.0f} / IA ${i:,.0f} ->\", \"IA 이득\" if i < s else \"표준 유지\")\nprint(\"손익분기 월 읽기 배수:\", round((std - ia) / retr, 2))\n# 월 0.1배 읽기: 표준 $230 / IA $135 -> IA 이득\n# 월 0.5배 읽기: 표준 $230 / IA $175 -> IA 이득\n# 월 1.0배 읽기: 표준 $230 / IA $225 -> IA 이득\n# 월 1.5배 읽기: 표준 $230 / IA $275 -> 표준 유지\n# 손익분기 월 읽기 배수: 1.05"
+        }
+      ],
+      "how_far": "어떤 데이터를 차갑다고 볼지, 고객에게 그 값을 얼마나 깎아 줄지는 가격·제품 팀과 정합니다.[1] 팀은 내리는 기준·읽기 경로·비용 측정을 만듭니다 {추론}.",
+      "refs": [1, 2, 5, 23, 24],
+      "study": ["s3-classes", "infinite-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Metering and billing for backup storage, including the model that decides what customers pay for retained snapshots and point-in-time recovery",
+      "short": "백업 저장량을 재고, 고객이 스냅숏 보관·되돌리기에 얼마를 낼지 정하는 계산 모델을 만든다.",
+      "why": "Infinite 는 계산·저장·백업·전송을 따로 시간 단위로 잽니다. 24시간치 연속 백업은 무료이고, 그보다 긴 보관은 압축 전 논리 GB × 시간(GB-hour)으로 받습니다.[6] 이 '무엇을 몇 GB 로 셀 것인가'가 이 줄의 일입니다.[1]",
+      "actually": {
+        "items": [
+          "**옛 Atlas 의 방식(비교 기준)** — 스냅숏은 AWS 에서 GB-월 $0.14~0.19, 연속 백업은 스냅숏+oplog 합계에 계단 요금(처음 5GB 무료, 5~100GB 는 GB 당 $1.00~1.55 …)을 매깁니다.[12]",
+          "**Infinite 의 방식** — 클러스터 저장과 백업 이력을 따로 세고, 백업 이력은 클러스터 저장량에 넣지 않습니다.[6]",
+          "**무엇을 세나** — 같은 페이지를 여러 스냅숏이 나눠 쓰면, 그 바이트를 어느 스냅숏 몫으로 칠지 정해야 합니다(공고의 '증분 과금 incremental billing'){추론}.[1]",
+          "**청구 내역과 맞추기** — 계량값이 고객 청구서로 가므로 Atlas Billing 팀과 같이 검증합니다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "옛 Atlas 연속 백업 계단 요금 계산 (AWS us-east-1 문서 요율, 직접 돌린 출력)",
+          "body": "문서가 든 예시(115GB → $106.25)와 같은 값이 나옵니다. 100TB 가 되면 1GB 당 요금이 $0.25 로 내려가 계단 구조가 큰 고객에게 유리합니다.",
+          "lang": "python",
+          "code": "tiers = [(5, 0.0), (100, 1.00), (250, 0.75), (500, 0.50), (float(\"inf\"), 0.25)]\n\ndef charge(gb):\n    total, low = 0.0, 0\n    for high, rate in tiers:\n        if gb > low:\n            total += (min(gb, high) - low) * rate\n        low = high\n    return total\n\nfor gb in (115, 1_000, 100_000):\n    print(f\"{gb:,} GB -> 월 ${charge(gb):,.2f}\")\n# 115 GB -> 월 $106.25\n# 1,000 GB -> 월 $457.50\n# 100,000 GB -> 월 $25,207.50"
+        }
+      ],
+      "how_far": "가격 자체는 Pricing & Packaging 팀이 정하고, 이 팀은 **값을 정할 근거가 되는 실제 비용과 계량**을 맡습니다.[1] 매니저는 '이 요금이면 우리 객체 저장 비용을 덮나'를 숫자로 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 6, 12],
+      "study": ["atlas-backup-docs", "infinite-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Disaster recovery and compliance capabilities for Atlas Infinite, such as cross-region protection, retention policies, and data lifecycle guarantees",
+      "short": "지역 하나가 통째로 멈춰도 살리는 다른 지역 사본, 지울 수 없는 보관 규칙, 데이터 수명 약속을 만든다.",
+      "why": "미리보기 Infinite 는 한 지역 안에서만 돌고, 스냅숏을 다른 지역으로 복사하는 기능도 아직 없습니다.[5][14] 옛 Atlas 에는 다른 지역 사본과 '아무도 못 지우는 백업 규칙(Backup Compliance Policy)'이 있어 금융 고객이 씁니다 — Infinite 가 GA 로 가려면 같은 것이 필요합니다.[13][14] {추론}",
+      "actually": {
+        "items": [
+          "**다른 지역 보호** — 옛 Atlas 는 지역마다 복사 주기·보관 기간·oplog 복사(PITR 용)를 따로 정합니다.[14]",
+          "**준수 정책** — 켜면 스냅숏 삭제·보관 단축·백업 끄기를 지원팀 확인 없이는 못 합니다.[13]",
+          "**RPO·RTO** — 재해 때 잃어도 되는 시간(RPO)과 다시 서기까지 걸리는 시간(RTO)으로 방식을 고릅니다. 백업·복구 → 파일럿 라이트 → 웜 스탠바이 → 다중 지역 동시 운영 순으로 빨라지고 비싸집니다.[26]",
+          "**데이터 수명 약속** — '보관 기간이 끝나면 확실히 지워진다'도 약속입니다. GC(업무③)와 이어집니다 {추론}."
+        ]
+      },
+      "how_far": "어떤 규제를 맞출지는 법무·제품이 정하고, 팀은 **그 규칙이 깨질 수 없게 만드는 구현과 증명**을 맡습니다.[1][13] 최소선은 RPO·RTO 를 써서 방식 넷을 비교할 수 있는 정도입니다 {추론}.",
+      "refs": [1, 5, 13, 14, 26],
+      "study": ["aws-dr", "atlas-backup-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Operating these services in production across many cells and regions: observability, on-call, capacity, and cost",
+      "short": "여러 셀·지역에서 도는 이 서비스를 직접 운영한다 — 관측, 당번, 용량, 비용까지.",
+      "why": "Infinite 저장층은 장애가 번지지 않게 여러 셀(cell, 독립된 작은 묶음)로 나뉘어 가용 영역에 퍼져 있습니다.[2] 회사가 만든 것을 회사가 직접 운영하는 구조라 팀이 당번을 섭니다.[1]",
+      "actually": {
+        "items": [
+          "**관측** — 업로드 지연(로그가 객체 저장소에 닿기까지), 복구 소요 시간, GC 밀린 양, 객체 수를 셀마다 봅니다 {추론}.",
+          "**당번** — 운영 일이 엔지니어 시간의 절반을 넘지 않게 관리하라는 것이 구글 SRE 의 권고입니다.[27]",
+          "**용량** — 객체 저장소 요청 수 한도·페이지 서버 디스크를 셀마다 미리 늘립니다 {추론}.",
+          "**비용** — 셀마다 클라우드 청구액을 백업 수입과 견줍니다(업무⑤와 이어짐) {추론}."
+        ]
+      },
+      "how_far": "6명 팀이 큰 운영 면적을 감당해야 하므로 공고는 '작은 팀이 큰 운영을 할 수 있게 하는 도구'를 따로 적었습니다.[1] 3개월 안에 당번 책임을 넘겨받는 것이 성과 기준입니다.[1]",
+      "refs": [1, 2, 27],
+      "study": ["sre-oncall"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead, grow, and manage a team of 6 engineers working in Rust and Java on distributed storage systems; set clear expectations, high standards, and healthy, sustainable execution",
+      "short": "Rust·Java 로 분산 저장 시스템을 만드는 엔지니어 6명을 이끌고, 기대치를 분명히 하고, 지치지 않게 굴린다.",
+      "why": "저장층은 Rust 로 처음부터 새로 만들었다고 회사가 밝혔습니다.[2] Java 쪽은 공개 자료에 어디인지 적혀 있지 않습니다 — Atlas 의 백업·과금 같은 관리 서비스와 맞닿는 부분으로 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**기대치** — 사람마다 이번 분기에 무엇을 끝내면 잘한 것인지 글로 합의합니다.[29] {추론}",
+          "**높은 기준** — 저장 시스템은 버그 하나가 데이터 손실이라 설계 검토·테스트 기준을 낮추지 않습니다 {추론}.",
+          "**지속 가능** — 당번과 GA 일정이 겹치는 팀이라 번아웃 관리가 성과의 일부로 적혔습니다.[1][27]"
+        ]
+      },
+      "how_far": "6명이면 매니저가 코드를 직접 짜는 비중은 작아도 **설계 리뷰는 직접** 할 수 있어야 합니다 — 공고가 '손을 쓰는(hands-on) 리더'라고 적었습니다.[1]",
+      "refs": [1, 2, 27, 29],
+      "study": ["managers-path", "rust-book-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Own the team's roadmap across durability, recoverability, cost efficiency, and compliance, in partnership with Backup and Object Storage Services leadership and Product Management",
+      "short": "내구성·복구력·비용·규정 준수 네 축으로 팀 계획표를 짜고 책임진다.",
+      "why": "네 축은 서로 당깁니다 — 이력을 오래 남기면 복구력은 좋아지고 비용은 오릅니다. 그래서 조직 리더·제품 관리와 같이 정합니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**내구성** — 확정된 쓰기를 잃지 않기. 객체 저장소는 11나인(99.999999999%)을 목표로 설계됐다고 회사가 적었습니다.[2]",
+          "**복구력** — 얼마나 빨리, 얼마나 잘게(시각·컬렉션) 되돌릴 수 있나.[1]",
+          "**비용 효율** — 보관 1GB 당 실제 비용 줄이기(업무③④⑤).",
+          "**준수** — 보관·삭제 규칙(업무⑥)."
+        ]
+      },
+      "how_far": "계획표 초안과 우선순위 근거는 매니저가 씁니다.[1] 최소선은 네 축 사이의 맞바꿈을 숫자 예로 설명하는 것입니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["design-docs", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive the Atlas Infinite backup roadmap to GA and beyond: define what done means for disaster recovery, compliance, and backup economics, and sequence the work to get there",
+      "short": "Infinite 백업을 정식 출시(GA)까지 끌고 가며, 재해 복구·준수·백업 경제성에서 '다 됐다'의 기준을 정한다.",
+      "why": "Infinite 는 미리보기이고, 회사 문서는 기능을 넓혀 GA 로 갈 계획이라고만 적었습니다(날짜 없음).[5] 미리보기에 빠진 것 — 다른 지역 스냅숏 복사, 컬렉션 단위 복구, 다중 지역 클러스터 — 이 이 팀의 GA 목록 후보입니다.[5]",
+      "actually": {
+        "items": [
+          "**완료 기준 쓰기** — 예: '다른 지역 사본 RPO 15분 이하', '준수 정책 켜면 스냅숏 삭제 불가' 같은 검증 가능한 문장 {추론}.",
+          "**순서 정하기** — 다른 팀 기능에 기대는 일(다중 지역 클러스터)과 혼자 할 수 있는 일을 나눠 줄 세웁니다 {추론}.",
+          "2026-12-08 회사가 Infinite 에 99.995% 가용성 SLA 를 붙였다고 발표했습니다 — 미리보기라도 운영 약속은 이미 걸려 있습니다.[35]"
+        ]
+      },
+      "how_far": "GA 날짜는 회사가 정하고, 매니저는 **백업 쪽 완료 기준과 그 기준을 맞추는 일정**을 책임집니다.[1]",
+      "refs": [1, 5, 35],
+      "study": ["infinite-docs", "design-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage customer escalations involving backup, restore, or backup cost; work with Support, Atlas, and server teams to reproduce, root-cause, and resolve issues",
+      "short": "백업·복구·백업 요금으로 올라온 고객 항의를 맡아 재현하고 원인을 찾아 해결한다.",
+      "why": "복구는 고객이 가장 급할 때 쓰는 기능이고, 백업 요금은 청구서에 바로 찍히므로 항의가 직접 팀으로 옵니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**복구가 느리다** — 스냅숏 간격·로그 재생 양·객체 읽기 대기 중 어디가 병목인지 나눕니다(업무②의 예시처럼) {추론}.",
+          "**요금이 갑자기 늘었다** — 옛 Atlas 문서도 장애 전환·디스크 변경 뒤에는 전체 스냅숏이 다시 생겨 저장량이 늘 수 있다고 적었습니다.[12] 이런 원인을 고객 말로 설명합니다.",
+          "**사후 분석** — 비난 없는 사후 보고서로 원인과 재발 방지를 남깁니다.[28]"
+        ]
+      },
+      "how_far": "매니저는 직접 디버깅보다 **누가 언제 무엇을 하는지 정하고 고객 쪽에 설명**하는 몫이 큽니다 {추론}. 요건에도 까다로운 고객 사고를 결론 있는 권고로 바꿔 본 경험이 있습니다.[1]",
+      "refs": [1, 12, 28],
+      "study": ["sre-postmortem"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with the WiredTiger storage engine team, the Storage Layer Services teams that own the Log Service and Page Materializer",
+      "short": "저장 엔진(WiredTiger)·로그 서비스·과금·가격 팀과 같이 증분 과금, 컬렉션 복구, 차가운 컬렉션 같은 기능을 만든다.",
+      "why": "백업이 저장층의 성질이라 이 팀 혼자 끝나는 기능이 거의 없습니다.[1] 체크포인트 때 phylog 를 내는 것은 WiredTiger, 로그 합의는 로그 서비스, 로그를 객체 저장소로 올리는 것은 머티리얼라이저입니다.[2] 회사 저장 엔진 팀의 큰 부분이 시드니에 있다는 보도도 있어 시간대가 갈립니다.[18]",
+      "actually": {
+        "items": [
+          "**증분 과금** — 바뀐 페이지 몫을 WiredTiger 가 내는 델타 단위로 셀지 정하려면 엔진 팀과 데이터 형식을 맞춥니다 {추론}.",
+          "**컬렉션 단위 복구** — 객체 안에서 한 컬렉션의 페이지만 골라내려면 페이지가 어느 컬렉션 것인지 알아야 하는데, 저장층은 암호화 때문에 이름을 못 봅니다.[2] 계산 노드 쪽과 같이 풀 일입니다 {추론}.",
+          "**협업 도구** — 여러 팀이 같이 고칠 때 설계 문서로 범위·대안·결정을 남깁니다.[29]"
+        ]
+      },
+      "how_far": "다른 팀에 일을 시킬 권한은 없으므로 **문서와 일정 협상**으로 끌고 갑니다.[1][29]",
+      "refs": [1, 2, 18, 29],
+      "study": ["design-docs", "wiredtiger-doc"]
+    },
+    {
+      "section": "task",
+      "quote": "Raise the bar on engineering practice: design reviews, operational readiness, incident follow-through, and the tooling that lets a small team run a large production footprint",
+      "short": "설계 검토·출시 전 운영 점검·사고 후속 조치·자동화 도구로 작은 팀이 큰 운영을 감당하게 한다.",
+      "why": "6명이 여러 셀·지역을 운영하므로 사람 손 대신 도구와 절차가 필요합니다.[1][2]",
+      "actually": {
+        "items": [
+          "**설계 검토** — 문서로 대안과 맞바꿈을 적고 리뷰받습니다.[29]",
+          "**운영 준비 점검** — 출시 전에 알람·대시보드·당번 안내서·되돌리기 방법이 있나를 확인합니다 {추론}.",
+          "**사고 후속** — 사후 분석의 조치 항목이 실제로 닫혔는지 추적합니다.[28]",
+          "**도구** — 복구 연습을 정기적으로 자동 실행해 '복구가 진짜 되나'를 매번 확인하는 식 {추론}."
+        ]
+      },
+      "how_far": "매니저는 기준을 정하고 지키게 하는 쪽입니다.[1]",
+      "refs": [1, 2, 28, 29],
+      "study": ["sre-postmortem", "design-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Represent the team in planning, staffing, and calibration; make thoughtful tradeoffs between near-term GA deliverables, long-term architecture, and operational investments",
+      "short": "계획·인력 배치·평가 조정 회의에서 팀을 대표하고, 당장의 GA 와 긴 설계·운영 투자 사이에서 고른다.",
+      "why": "calibration 은 매니저들이 모여 사람별 평가를 서로 맞추는 회의입니다 {추론}. GA 마감과 운영 부채는 늘 같은 사람 시간을 다툽니다.[1]",
+      "actually": {
+        "items": [
+          "**계획** — 분기 계획에서 이 팀 몫과 다른 팀에 기대는 일을 밝힙니다 {추론}.",
+          "**인력** — 6명에서 사람을 더 뽑을지, 어떤 경력을 뽑을지 근거를 댑니다 {추론}.",
+          "**맞바꿈** — 예: GA 기능 하나를 미루고 복구 자동 검증 도구를 먼저 만드는 결정과 그 이유를 글로 남깁니다 {추론}."
+        ]
+      },
+      "how_far": "결정은 조직 리더와 같이 하지만 **안을 내고 설득하는 것은 이 자리**입니다.[1]",
+      "refs": [1],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Candidate profile",
+      "short": "여기부터가 지원 자격 — 경력·관리·언어·저장 지식·비용 감각·고객·사람 키우기 순으로 적었다.",
+      "why": "이 공고는 업무·자격을 같은 칸에 이어 적어서, 이 머리줄 아래가 자격요건입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years building, debugging, and operating distributed storage, database, or large-scale data infrastructure systems (storage engines, object storage, backup and recovery systems, log-structured systems, or similar)",
+      "short": "분산 저장소·데이터베이스·대형 데이터 인프라를 만들고 고치고 운영한 경력 8년 이상.",
+      "why": "업무 줄 대부분이 저장 엔진·객체 저장소·로그 구조 저장소 이야기라 그 경력을 직접 셉니다.[1] 괄호 안 다섯 가지가 이 팀 일과 그대로 겹칩니다.[1][2]",
+      "actually": {
+        "items": [
+          "**비슷한 시스템** — Amazon Aurora 는 로그만 저장층으로 보내고 저장층이 페이지를 만드는 구조를 논문으로 냈습니다. Infinite 블로그가 '보통의 분리 구조'라고 부르는 쪽입니다.[22][2]",
+          "**운영까지** — '만들고' 뿐 아니라 '고치고 운영한' 경력을 묻습니다.[1]"
+        ]
+      },
+      "how_far": "괄호 목록 중 **하나 이상을 직접 운영해 본** 경력이면 됩니다(\"or similar\").[1] 이력서에는 어떤 규모(TB·초당 요청)였는지 숫자로 적는 게 맞습니다 {추론}.",
+      "refs": [1, 2, 22],
+      "study": ["database-internals", "aurora-paper"]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years managing engineers directly, including hiring, performance management, and coaching across a range of levels",
+      "short": "엔지니어를 직접 관리한 경력 2년 이상 — 채용, 성과 관리, 여러 연차의 코칭까지.",
+      "why": "팀장이 처음인 사람이 아니라 채용·평가를 이미 해 본 사람을 찾습니다.[1]",
+      "how_far": "기술 리드(사람 평가 없음) 경력만으로는 부족하고, **평가·채용 결정을 한 경력**을 묻습니다.[1] {추론}",
+      "refs": [1],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong proficiency in at least one compiled, statically-typed language such as Rust, Java, C++, or Go; experience with both Rust and Java is a plus",
+      "short": "Rust·Java·C++·Go 같은 컴파일·정적 타입 언어 하나를 잘 다룬다. Rust 와 Java 둘 다면 더 좋다.",
+      "why": "팀이 Rust 와 Java 로 일하고[1], 저장층이 Rust 로 만들어졌습니다.[2]",
+      "how_far": "넷 중 하나면 됩니다. 매니저라 코드 리뷰를 할 수 있는 수준이 최소선입니다 {추론}.",
+      "level": "실무",
+      "refs": [1, 2],
+      "study": ["rust-book-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep understanding of durability, consistency, and recovery tradeoffs; experience with snapshots, point-in-time recovery, log-structured storage, compaction, or cloud object storage (S3, GCS, Azure Blob) is highly desirable",
+      "short": "내구성·일관성·복구 사이의 맞바꿈을 깊이 안다. 스냅숏·PITR·로그 구조·압축·객체 저장소 경험이면 크게 우대.",
+      "why": "업무①~③이 정확히 이 낱말들입니다.[1] Infinite 는 쓰기를 세 영역 과반에 기록해야 확정하는 방식으로 내구성을 지킵니다.[2]",
+      "actually": {
+        "items": [
+          "**내구성 대 속도** — 과반 확정을 기다리면 안전하지만 느립니다. Infinite 문서도 쓰기 확인이 '노드 과반'이 아니라 '저장층 과반'이라고 적었습니다.[4]",
+          "**일관성** — 복구한 시각의 데이터가 그 시각에 실제로 있던 상태와 같아야 합니다. 샤드가 여럿이면 모든 샤드를 같은 시각으로 맞춰야 합니다 {추론}.",
+          "**복구 맞바꿈** — 스냅숏을 자주 찍으면 복구가 빠르고 보관비가 늘어납니다(업무②의 예시).",
+          "**객체 저장소 성질** — 객체는 통째로 쓰고 통째로 지우며, 요청 건수에도 요금이 붙습니다.[24]"
+        ]
+      },
+      "how_far": "'highly desirable' 이라 필수는 아니지만 업무와 가장 가깝습니다.[1] 데이터 중심 애플리케이션 설계의 복제·저장 장 수준은 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 2, 4, 24],
+      "study": ["ddia-ko", "database-internals", "rocksdb-compaction"]
+    },
+    {
+      "section": "qualification",
+      "quote": "An instinct for storage economics: you have reasoned about cost per GB, data lifecycle, and how physical layout translates into a customer's bill",
+      "short": "저장 비용 감각 — GB 당 값, 데이터 수명, 물리 배치가 고객 청구서로 어떻게 바뀌는지 따져 본 경험.",
+      "why": "Infinite 는 저장·백업을 GB-시간으로 잽니다.[6] 데이터를 어떻게 쪼개 두느냐(물리 배치)가 곧 계량값과 객체 비용을 바꿉니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**GB 당 값** — 같은 100TB 라도 매일 통째로 복사하느냐, 바뀐 페이지만 두느냐로 보관량이 스무 배 가까이 갈립니다(아래 예시).",
+          "**데이터 수명** — 새 이력은 자주 읽고 오래된 이력은 거의 안 읽으므로 등급을 나눕니다.[23]",
+          "**물리 배치 → 청구서** — 작은 델타 객체가 많으면 요청 요금이, 큰 페이지 판을 자주 다시 쓰면 용량·쓰기 비용이 늡니다.[24][25] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "100TB 를 30일 보관 — 통째 복사 대 바뀐 페이지만 (가상 숫자, 직접 돌린 출력)",
+          "body": "하루에 2% 페이지가 바뀐다고 가정했습니다. 요금은 S3 Standard 미국 동부 첫 구간(GB-월 $0.023)을 예로 들었고, 대량 구간은 더 쌉니다.",
+          "lang": "python",
+          "code": "db_gb, daily_change, days = 100_000, 0.02, 30\nprice = 0.023  # $/GB-월\nfull = db_gb * days\nincr = db_gb + db_gb * daily_change * (days - 1)\nfor name, gb in ((\"매일 전체 복사\", full), (\"바뀐 페이지만\", incr)):\n    print(f\"{name}: {gb/1000:,.0f} TB -> 월 ${gb*price:,.0f}\")\nprint(\"배수\", round(full / incr, 1))\n# 매일 전체 복사: 3,000 TB -> 월 $69,000\n# 바뀐 페이지만: 158 TB -> 월 $3,634\n# 배수 19.0"
+        }
+      ],
+      "how_far": "회계 지식이 아니라 **'이 설계면 1GB 보관에 얼마'를 봉투 뒷면 계산으로 낼 수 있는** 감각입니다 {추론}.",
+      "refs": [1, 6, 23, 24, 25],
+      "study": ["s3-classes", "atlas-backup-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrated customer obsession: direct experience working with demanding customers or support teams on complex incidents and turning them into clear, outcome-oriented recommendations",
+      "short": "까다로운 고객·지원팀과 복잡한 사고를 같이 풀고, 그걸 결론이 분명한 권고로 정리해 본 경험.",
+      "why": "업무에 고객 항의 처리가 따로 있습니다.[1] 백업은 고객이 데이터를 잃었을 때 마지막 기댈 곳이라 사고 대응이 무겁습니다 {추론}.",
+      "how_far": "사고를 '고쳤다'가 아니라 **고객이 다음에 무엇을 하면 되는지 권고까지 낸** 경험을 묻습니다.[1]",
+      "refs": [1],
+      "study": ["sre-postmortem"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven ability to develop people: mentoring and promoting engineers, managing underperformance directly, and building high-engagement teams with low regretted attrition",
+      "short": "사람을 키운 실적 — 멘토링·승진시키기, 저성과를 직접 다루기, 아까운 사람이 안 떠나는 팀 만들기.",
+      "why": "12개월 성과 기준에 '더 큰 범위·리더 역할을 맡을 엔지니어층 만들기'가 들어 있습니다.[1] regretted attrition 은 회사가 붙잡고 싶었던 사람의 퇴사를 말합니다 {추론}.",
+      "how_far": "승진시킨 사람·저성과를 바로잡은 사례를 구체적으로 말할 수 있어야 합니다 {추론}.",
+      "refs": [1],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfortable leading multi-quarter initiatives with multiple stakeholders and using written documents to align teams on design, scope, and tradeoffs",
+      "short": "여러 분기에 걸친 일을 여러 이해관계자와 이끌고, 설계·범위·맞바꿈을 문서로 맞춰 본 경험.",
+      "why": "협업 줄에 팀이 다섯 개 넘게 나옵니다.[1] 회사 안팎에서 설계 문서는 대안과 맞바꿈을 남겨 여러 팀이 같은 그림을 보게 하는 도구로 씁니다.[29]",
+      "how_far": "설계 문서를 **직접 써서 결정까지 간** 사례가 있으면 됩니다 {추론}.",
+      "refs": [1, 29],
+      "study": ["design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Curious, collaborative, and intellectually honest",
+      "short": "궁금해하고, 같이 일하고, 모르는 건 모른다고 말하는 사람.",
+      "why": "저장 시스템 사고는 '확실하지 않은 것'을 숨기면 데이터 손실로 커집니다 {추론}. 공고가 성격 줄로 따로 적었습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Success measures",
+      "short": "입사 뒤 3개월·6~12개월에 무엇을 해냈어야 하는지 회사가 미리 적어 둔 성적표.",
+      "why": "자격 조건이 아니라 **입사 뒤 평가 기준**입니다.[1] 면접에서 '첫 90일 계획'을 물으면 이 목록이 답의 뼈대가 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "In three months, you have:",
+      "short": "3개월 안에 해 둘 것 — 관계 쌓기, 팀 운영 넘겨받기, 작은 개선 하나.",
+      "why": "아래 세 줄이 3개월 기준입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Built strong relationships with your team and key partner teams across Storage Layer Services, Atlas Backup, and Product",
+      "short": "3개월: 팀원, 그리고 저장층·Atlas 백업·제품 팀과 믿을 만한 관계를 만들었다.",
+      "why": "기능 대부분이 다른 팀과 같이 만드는 것이라 첫 일이 관계입니다.[1] 저장층 팀 일부가 다른 대륙에 있습니다.[18]",
+      "how_far": "팀원마다 1:1 로 일·고민을 듣고, 협업 팀마다 지금 걸려 있는 공동 일을 목록으로 만드는 정도 {추론}.",
+      "refs": [1, 18]
+    },
+    {
+      "section": "task",
+      "quote": "Taken over team ceremonies, short-term planning, and on-call ownership",
+      "short": "3개월: 팀 회의, 단기 계획, 당번 책임을 넘겨받았다.",
+      "why": "ceremonies 는 스탠드업·회고처럼 정기적으로 도는 팀 회의를 말합니다 {추론}. 당번까지 넘겨받는 것은 운영 책임이 매니저에게 있다는 뜻입니다.[1]",
+      "how_far": "당번표를 짜는 것뿐 아니라 큰 사고 때 연락받는 자리까지입니다 {추론}.",
+      "refs": [1],
+      "study": ["sre-oncall"]
+    },
+    {
+      "section": "task",
+      "quote": "Co-led at least one active project and shipped one concrete process or operational improvement",
+      "short": "3개월: 진행 중인 일 하나를 같이 이끌고, 절차나 운영 개선 하나를 실제로 내놓았다.",
+      "why": "들어와서 관찰만 하지 말고 작은 결과를 내라는 기준입니다.[1]",
+      "actually": {
+        "items": [
+          "운영 개선의 예 — 당번 알람 줄이기, 복구 자동 검증 추가, 사고 후속 항목 정리 {추론}."
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "In six to twelve months, you have:",
+      "short": "6~12개월 안에 해 둘 것 — 여러 팀 걸친 일 완수, 큰 과제 출시, 다음 리더 키우기.",
+      "why": "아래 세 줄이 6~12개월 기준입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Led at least one cross-team initiative in recoverability, disaster recovery, or backup cost efficiency through to production",
+      "short": "6~12개월: 복구력·재해 복구·백업 비용 중 하나에서 여러 팀이 걸린 일을 운영 환경까지 끝냈다.",
+      "why": "미리보기에 빠진 다른 지역 사본·컬렉션 단위 복구가 후보입니다.[5] 비용 쪽은 증분 과금·GC 가 후보입니다.[1] {추론}",
+      "refs": [1, 5]
+    },
+    {
+      "section": "task",
+      "quote": "Delivered a multi-quarter project with clear impact on Atlas Infinite's GA readiness or on what backup costs customers",
+      "short": "6~12개월: Infinite 의 GA 준비나 고객이 내는 백업 값에 분명히 영향을 준 여러 분기짜리 과제를 냈다.",
+      "why": "성과를 'GA 준비' 또는 '고객 청구액'으로 재겠다는 뜻입니다.[1] 회사가 Infinite 를 '쓴 만큼 내는' 가격 모델로 내세웠으므로 백업 값도 그 약속의 일부입니다.[3]",
+      "refs": [1, 3]
+    },
+    {
+      "section": "task",
+      "quote": "Built a bench of engineers ready for increased scope and, over time, leadership roles",
+      "short": "6~12개월: 더 큰 일을 맡을 수 있고, 나중엔 리더가 될 엔지니어층을 만들었다.",
+      "why": "bench 는 '대기 선수층'이라는 뜻입니다. 매니저 한 사람에 기대지 않는 팀을 만들라는 기준입니다.[1] {추론}",
+      "refs": [1],
+      "study": ["managers-path"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "스토리지 엔진·객체 저장소·백업 시스템을 직접 운영해 보고 이제 그 팀을 이끌고 싶은 사람[1]",
+      "'1GB 보관에 얼마'를 설계 단계에서 계산하는 걸 좋아하는 사람[1]",
+      "Rust 로 된 새 시스템을 GA 까지 끌고 가는 일에 끌리는 사람[1][2]",
+      "여러 팀과 설계 문서로 일하는 게 편한 사람[1]"
+    ],
+    "hard": [
+      "분산 저장 8년 + 직접 관리 2년이 문턱이다[1]",
+      "미리보기 제품이라 기준·범위가 계속 바뀐다[5]",
+      "고객 데이터 복구 사고와 당번 책임이 매니저에게 온다[1]",
+      "미국 기본급 범위는 미국 근무자만 해당한다(근무지 뉴욕)[1]"
+    ]
+  },
+  "interview": [
+    {"q": "샤드 하나가 100TB 일 때, 어제 오후 3시 12분으로 되돌리는 데 시간이 어디서 드는지 나눠 말해 보세요.", "a": "스냅숏 간격·로그 재생 양·객체 읽기 — 그리고 Infinite 에서는 왜 복사가 필요 없나.[2][11]"},
+    {"q": "보관 기간이 끝난 스냅숏을 지웠는데 저장량이 거의 안 줄었습니다. 왜일까요?", "a": "다른 스냅숏이 같은 페이지를 참조 — 참조 세기와 압축.[25]"},
+    {"q": "고객 백업 요금이 한 달 새 두 배가 됐다는 항의가 왔습니다. 무엇부터 보겠어요?", "a": "전체 스냅숏 재생성(장애 전환·디스크 변경), 보관 정책, 계량 기준.[12][6]"},
+    {"q": "다른 지역 보호를 GA 기준에 넣는다면 '다 됐다'를 어떤 문장으로 적겠어요?", "a": "RPO·RTO 숫자와 검증 방법.[26][5]"},
+    {"q": "저장층이 데이터 내용을 못 보는데 컬렉션 단위 복구를 어떻게 만들 수 있을까요?", "a": "계산 노드 쪽 암호화·메타데이터 협업 — 공개된 답은 없으니 맞바꿈을 말한다.[2]"},
+    {"q": "GA 마감과 복구 자동 검증 도구 중 하나만 이번 분기에 할 수 있다면?", "a": "내구성 위험 대 일정 위험, 결정을 문서로 남기기.[1][29]"}
+  ],
+  "resources": [
+    {"id": "infinite-blog", "title": "The Ground Beneath the Database (Atlas Infinite 저장층 1부)", "by": "Abhishek Chauhan · MongoDB 엔지니어링 블로그 · 2026-10", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.mongodb.com/company/blog/engineering/ground-beneath-database", "why": "이 팀이 맡을 저장층(로그·페이지·객체 저장소)과 복구가 '복사 없이' 되는 이유를 회사가 직접 설명한 글. 업무 첫 세 줄의 출발점."},
+    {"id": "infinite-docs", "title": "MongoDB Atlas Infinite 문서 (Overview · Architecture · Costs)", "by": "MongoDB Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-landing/", "why": "미리보기에 무엇이 있고 무엇이 빠졌나 — GA 로드맵 줄을 읽는 지도."},
+    {"id": "atlas-backup-docs", "title": "Atlas Cloud Backup · Point In Time Restore · Backup Compliance Policy 문서", "by": "MongoDB Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.mongodb.com/docs/atlas/recover-pit-continuous-cloud-backup/", "why": "옛 Atlas 의 백업·PITR·준수 정책·요금 — Infinite 가 GA 까지 맞춰야 할 비교 기준."},
+    {"id": "wiredtiger-doc", "title": "WiredTiger Storage Engine (MongoDB 매뉴얼)", "by": "MongoDB Docs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/manual/core/wiredtiger/", "why": "체크포인트·저널이 무엇인지 — phylog 가 어디서 나오는지 이해하는 바탕."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://wikibook.co.kr/data-intensive-applications/", "why": "저장과 검색(로그 구조·LSM)·복제·일관성 장. 내구성·일관성·복구 맞바꿈 요건의 기초."},
+    {"id": "database-internals", "title": "Database Internals", "by": "Alex Petrov · O'Reilly · 2019", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/", "why": "저장 엔진(B-트리·LSM·압축)과 분산 합의를 한 권으로. 저장 엔진 경력 요건을 깊게."},
+    {"id": "aurora-paper", "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases", "by": "Verbitski 외 · SIGMOD 2017", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases", "why": "'로그만 저장층으로 보내는' 분리 구조의 대표 논문. Infinite 가 무엇을 다르게 했는지 견줄 기준."},
+    {"id": "rocksdb-compaction", "title": "RocksDB Wiki · Compaction", "by": "Meta · RocksDB", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/facebook/rocksdb/wiki/Compaction", "why": "압축 방식별 쓰기·공간·읽기 증폭 맞바꿈. 객체 저장소 압축·GC 업무의 일반론."},
+    {"id": "s3-classes", "title": "Amazon S3 User Guide · Understanding and managing Amazon S3 storage classes", "by": "AWS", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html", "why": "저장 등급별 보관료·꺼내기 요금·최소 보관 기간. 차가운 데이터·저장 경제 요건의 숫자 감각."},
+    {"id": "aws-dr", "title": "Disaster Recovery of Workloads on AWS · Disaster recovery options in the cloud", "by": "AWS 백서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html", "why": "RPO·RTO 와 재해 복구 방식 넷. 재해 복구·준수 업무의 공통 말."},
+    {"id": "rust-book-ko", "title": "The Rust Programming Language 한국어 번역", "by": "Rust 커뮤니티", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://doc.rust-kr.org/", "why": "저장층 언어. 리뷰할 수 있을 만큼 소유권·빌림·트레이트·동시성 장을 먼저."},
+    {"id": "sre-oncall", "title": "Site Reliability Engineering · Being On-Call", "by": "Google · O'Reilly · 2016", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/being-on-call/", "why": "당번 부담과 운영 일의 비율 — 운영 줄과 3개월 당번 인수."},
+    {"id": "sre-postmortem", "title": "Site Reliability Engineering · Postmortem Culture: Learning from Failure", "by": "Google · O'Reilly · 2016", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "비난 없는 사후 분석과 후속 조치 — 고객 항의·사고 후속 줄."},
+    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl · Industrial Empathy", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "why": "설계 문서에 무엇을 쓰나(목표·대안·맞바꿈) — 여러 팀을 문서로 맞추는 요건."},
+    {"id": "managers-path", "title": "개발 7년차, 매니저 1일차", "by": "카미유 푸르니에 · 한빛미디어", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%9C%EB%B0%9C%207%EB%85%84%EC%B0%A8%20%EB%A7%A4%EB%8B%88%EC%A0%80%201%EC%9D%BC%EC%B0%A8", "why": "채용·1:1·저성과 다루기·매니저의 매니저까지(원서 The Manager's Path). 사람 관리 요건 줄 전부."}
+  ],
+  "study_path": [
+    {"title": "판 깔기 — 저장 엔진과 로그", "time": "3~4주", "goal": "체크포인트·로그·LSM 압축이 무엇이고 왜 맞바꿈이 생기는지 그림 한 장으로 설명한다.", "resources": ["ddia-ko", "wiredtiger-doc", "rocksdb-compaction"], "task": "파이썬으로 키-값 저장소를 만든다 — 쓰기는 로그 파일에 덧붙이고, 일정 건수마다 정렬된 파일로 내리고, 파일이 쌓이면 합치는 압축까지. 압축 전후 파일 수·바이트를 출력한다."},
+    {"title": "분리 구조 읽기 — Aurora 와 Atlas Infinite", "time": "2주", "goal": "'로그만 저장층으로' 보내는 구조와 Infinite 의 oplog·phylog 두 로그 구조를 비교해 말한다.", "resources": ["aurora-paper", "infinite-blog", "infinite-docs", "database-internals"], "task": "두 구조의 쓰기 경로를 단계 표로 그리고, 쓰기 확정·체크포인트·객체 업로드가 각각 어디서 일어나는지 칸을 채운다."},
+    {"title": "백업·PITR·GC 를 손으로", "time": "3주", "goal": "스냅숏 + 로그 재생 복구와 참조 세기 GC 를 직접 만들고 복구 시간·보관량을 잰다.", "resources": ["atlas-backup-docs", "s3-classes"], "task": "1단계 저장소에 '시각 T 로 복구'와 '보관 정책(시간·일·주)'을 붙이고, 만료 스냅숏을 지울 때 남는 객체를 참조 세기로 계산한다. 스냅숏 간격을 바꿔 복구에 재생한 로그 건수와 보관 바이트를 표로 낸다."},
+    {"title": "저장 경제와 재해 복구 숫자", "time": "2주", "goal": "보관 정책 하나의 월 비용과 RPO·RTO 를 계산하고 다른 지역 사본 비용을 더해 본다.", "resources": ["aws-dr", "s3-classes", "atlas-backup-docs"], "task": "가상 고객(100TB, 하루 변경 2%, 보관 35일, 다른 지역 사본 1개)의 월 저장 비용을 등급별로 계산하는 스크립트를 쓰고, 옛 Atlas 계단 요금으로 같은 고객의 청구액을 내어 견준다."},
+    {"title": "팀을 이끄는 쪽으로", "time": "계속", "goal": "당번·사후 분석·설계 문서·평가를 굴리는 매니저 기본기를 갖춘다.", "resources": ["managers-path", "sre-oncall", "sre-postmortem", "design-docs", "rust-book-ko"], "task": "'다른 지역 스냅숏 복사 GA' 설계 문서(목표·비목표·대안 셋·맞바꿈·완료 기준)를 두 쪽으로 쓰고, 가상 6명 팀의 당번표와 첫 90일 계획을 공고의 성과 기준에 맞춰 적는다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $137,000 ~ $270,000**이 적혀 있고 주식·직원 주식 구매 등이 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $137,000", "amount": 18495, "basis": "공고 · 2026년", "note": "미국 근무자 기준. 오퍼 금액은 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $270,000", "amount": 36450, "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"},
+      {"label": "MongoDB 직원 중간값 총보상", "value": "연 $290,954", "basis": "주총 안내서(DEF 14A) · 2026 회계연도", "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 보상 포함 총액, 전 세계 직원 기준이라 이 자리 기본급과 같은 기준이 아니다 [32]"}
+    ],
+    "how": "뉴욕시는 2022-11-01 부터 시 안에서 일할 자리의 공고에 성실한 급여 범위(최저·최고)를 적게 한다 [30]. 범위가 두 배 가까이 넓은 것은 여러 레벨을 한 공고로 받기 때문으로 보인다 {추론}. 원화 막대(amount)는 $1 = 1,350원으로 어림한 값이다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식", "detail": "자격이 되는 직원에게 주식(equity) 보상"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 사는 제도"},
+      {"name": "휴가", "detail": "유연 유급 휴가(flexible paid time off)"},
+      {"name": "육아휴직", "detail": "성별 구분 없이 20주 전액 유급"},
+      {"name": "난임·입양", "detail": "난임 치료·입양 지원(Carrot — 비용 90% 환급)"},
+      {"name": "퇴직연금", "detail": "401(k)"},
+      {"name": "마음 건강", "detail": "정신 건강 상담, Headspace 무료"},
+      {"name": "의료", "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"},
+      {"name": "직원 모임", "detail": "affinity groups"}
+    ],
+    "note": "주식부터 의료까지는 공고 끝의 복지 문단이고 미국 근무자에게만 해당한다고 밝혔다 [1]. Carrot 90% 환급·Headspace 는 회사 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [33]. 한도·금액은 미국 기준을 확인하지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "MongoDB 본사(뉴욕)",
+    "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+    "postal": "10019",
+    "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+    "near": "맨해튼 미드타운 브로드웨이 {추론}",
+    "note": "공고 근무지는 New York City 다 [1]. 주소는 SEC 에 낸 연례 보고서(10-K)의 본사 주소다 [31]. 팀 자리가 본사와 다를 수 있다 {추론}."
+  },
+  "caveat": "Atlas Infinite 백업 팀이 직접 한 발표 영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고, 엔지니어링 블로그 1부(2026-10-08 — 압축·GC 는 다음 글로 미룸), 출시 보도자료, Atlas Infinite·Atlas 백업 공식 문서입니다. 객체 저장소 압축·GC·차가운 데이터·과금 모델의 실제 방식은 공개되지 않아 RocksDB·AWS 문서·Aurora 논문으로 '보통 이런 것'을 보였습니다. 예시 숫자는 모두 가상이고 요금은 공개 요금표의 예시 값입니다. 미리보기 제품이라 한도·기능은 바뀔 수 있습니다. 2026-12-10 기준.",
+  "sources": [
+    {"n": 1, "title": "MongoDB 채용 · Engineering Manager, Atlas Infinite Backup (Lead, Engineering Backup)", "url": "https://www.mongodb.com/careers/job/?gh_jid=8353315", "kind": "posting", "date": "2026-11", "note": "팀 소개·책임 7줄·할 일 7줄·자격 9줄·3개월/6~12개월 성과 기준·미국 기본급 범위·복지 문단. 근무지 New York City"},
+    {"n": 2, "title": "MongoDB 엔지니어링 블로그 · The Ground Beneath the Database", "url": "https://www.mongodb.com/company/blog/engineering/ground-beneath-database", "kind": "company", "date": "2026-10-08", "note": "Abhishek Chauhan(Distinguished Engineer). 저장층 Rust, 로그 서비스·페이지 서비스·머티리얼라이저·객체 색인, oplog/phylog, 복구=로그 갈래, 계산 노드 암호화, 셀, 11나인. 3부작 중 1부"},
+    {"n": 3, "title": "MongoDB 보도자료 · MongoDB 9.0 과 Atlas Infinite 출시", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-mongodb-9-0-the-best-version-ever-built-and-atlas-infinite-for-ai-scale-demand", "kind": "company", "date": "2026-09-29", "note": "공개 미리보기, AWS 만, 계산·저장 사용량에 묶인 가격, 기존 판은 Atlas Core 로 개명"},
+    {"n": 4, "title": "MongoDB 문서 · Atlas Infinite: Architecture", "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-architecture/", "kind": "company", "note": "백업·복구·PITR 은 저장층에서 동작, 쓰기 확인 과반은 저장층 기준, oplog 는 복제에 안 씀"},
+    {"n": 5, "title": "MongoDB 문서 · Atlas Infinite: Overview", "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-landing/", "kind": "company", "note": "미리보기 한도: 128TB, AWS 만, 보관 최대 3년, 다중 지역·샤딩·Online Archive·컬렉션 단위 복구·다른 지역 스냅숏 복사 미지원, GA 날짜 없음"},
+    {"n": 6, "title": "MongoDB 문서 · Atlas Infinite Cluster Costs", "url": "https://www.mongodb.com/docs/atlas/billing/atlas-infinite-costs/", "kind": "company", "note": "계산·저장·백업·전송을 시간 단위로 따로 계량, 24시간 연속 백업 무료, 그 너머는 논리 GB-시간"},
+    {"n": 7, "title": "MongoDB 문서 · Restore an Atlas Infinite Cluster", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/atlas-infinite-restore/", "kind": "company", "note": "스냅숏·PITR 복구 지원, 다른 지역·클라우드·조직으로는 불가"},
+    {"n": 8, "title": "MongoDB 문서 · Manage Storage on an Atlas Infinite Cluster", "url": "https://www.mongodb.com/docs/atlas/infinite/atlas-infinite-storage/", "kind": "company", "note": "논리(압축 전) 데이터 128TB 까지, 저장은 따로 계량"},
+    {"n": 9, "title": "MongoDB 문서 · Back Up Your Cluster (Cloud Backup overview)", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/", "kind": "company", "note": "옛 Atlas 는 클라우드 제공자의 디스크 스냅숏, 샤드마다 따로 백업"},
+    {"n": 10, "title": "MongoDB 문서 · Manage Backup Policies", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/configure-backup-policy/", "kind": "company", "note": "기본 정책: 6/12시간마다 7일, 매일 7일, 매주 4주, 매월 12개월, 매년 1년"},
+    {"n": 11, "title": "MongoDB 문서 · Recover a Point In Time with Continuous Cloud Backup", "url": "https://www.mongodb.com/docs/atlas/recover-pit-continuous-cloud-backup/", "kind": "company", "note": "oplog 재생, 분·초 단위, 창은 시간 단위 스냅숏 보관을 못 넘음"},
+    {"n": 12, "title": "MongoDB 문서 · Atlas Cluster Configuration Costs (Cloud Backup)", "url": "https://www.mongodb.com/docs/atlas/billing/cluster-configuration-costs/", "kind": "company", "note": "Atlas Core 스냅숏 AWS GB-월 $0.14~0.19, 연속 백업 계단 요금(115GB → $106.25 예시), 장애 전환 뒤 전체 스냅숏"},
+    {"n": 13, "title": "MongoDB 문서 · Configure a Backup Compliance Policy", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/backup-compliance-policy/", "kind": "company", "note": "켜면 스냅숏 삭제·보관 단축·백업 끄기 불가(지원팀 확인 필요)"},
+    {"n": 14, "title": "MongoDB 문서 · Copy Snapshots to Additional Regions", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/snapshot-distribution/", "kind": "company", "note": "지역별 주기·보관·oplog 복사, Infinite 미리보기 미지원"},
+    {"n": 15, "title": "MongoDB 문서 · Restore from Selected Databases and Collections", "url": "https://www.mongodb.com/docs/atlas/backup/cloud-backup/restore-from-db-coll/", "kind": "company", "note": "Atlas Core 만, 요청당 DB·컬렉션 100개, 전체 복구보다 오래 걸릴 수 있음"},
+    {"n": 18, "title": "iTWire · Aussie Engineers at the Heart of MongoDB Atlas Infinite Launch", "url": "https://www.itwire.com/guest-articles/company-news/aussie-engineers-at-the-heart-of-mongodb-atlas-infinite-launch.html", "kind": "news", "date": "2026-10-02", "note": "호주(시드니) 엔지니어 70명+, 전 세계 저장 엔진 담당 — 회사 소식 기고"},
+    {"n": 20, "title": "MongoDB 매뉴얼 · WiredTiger Storage Engine", "url": "https://www.mongodb.com/docs/manual/core/wiredtiger/", "kind": "reference", "note": "체크포인트(기본 60초 간격)·저널"},
+    {"n": 22, "title": "Amazon Aurora: Design Considerations for High Throughput Cloud-Native Relational Databases (SIGMOD 2017)", "url": "https://www.amazon.science/publications/amazon-aurora-design-considerations-for-high-throughput-cloud-native-relational-databases", "kind": "reference", "note": "로그만 저장층으로 보내고 저장층이 페이지를 만드는 구조"},
+    {"n": 23, "title": "Amazon S3 User Guide · storage classes", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html", "kind": "reference", "note": "등급별 성질·최소 보관 기간"},
+    {"n": 24, "title": "Amazon S3 Pricing", "url": "https://aws.amazon.com/s3/pricing/", "kind": "reference", "note": "GB-월 보관료·요청 요금·꺼내기 요금. 지역·구간마다 다름"},
+    {"n": 25, "title": "RocksDB Wiki · Compaction", "url": "https://github.com/facebook/rocksdb/wiki/Compaction", "kind": "reference", "note": "압축 방식과 쓰기·공간·읽기 증폭"},
+    {"n": 26, "title": "AWS 백서 · Disaster recovery options in the cloud", "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html", "kind": "reference", "note": "RPO·RTO, 백업·복구 / 파일럿 라이트 / 웜 스탠바이 / 다중 지역 동시 운영"},
+    {"n": 27, "title": "Google SRE Book · Being On-Call", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference", "note": "운영 일을 엔지니어 시간의 절반 아래로"},
+    {"n": 28, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "비난 없는 사후 분석, 조치 항목 추적"},
+    {"n": 29, "title": "Design Docs at Google (Malte Ubl)", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "목표·비목표·대안·맞바꿈을 적는 설계 문서"},
+    {"n": 30, "title": "NYC Commission on Human Rights · Salary Transparency in Job Advertisements", "url": "https://www.nyc.gov/site/cchr/media/pay-transparency.page", "kind": "reference", "note": "2022-11-01 시행, 공고에 성실한 최저·최고 급여"},
+    {"n": 31, "title": "SEC EDGAR · MongoDB 10-K(2026 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm", "kind": "company", "date": "2026-03", "note": "본사 주소 1633 Broadway, 38th Floor, New York"},
+    {"n": 32, "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"},
+    {"n": 33, "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB", "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb", "kind": "company", "date": "2025-10-04", "note": "2023-02 글, 2025-10 갱신 — Carrot·Headspace 등 전 세계 복지"},
+    {"n": 35, "title": "MongoDB 블로그 · MongoDB Atlas Infinite Is Now Backed by a 99.995% Uptime SLA", "url": "https://www.mongodb.com/company/blog/product-release-announcements/atlas-infinite-now-backed-by-99-point-995-percent-uptime-sla", "kind": "company", "date": "2026-12-08", "note": "블로그 목록의 제목·날짜만 확인"}
+  ]
+}

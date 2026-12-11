@@ -1,0 +1,702 @@
+{
+ "id": "coupang-iam-sr-staff-architect-seoul",
+ "company": "쿠팡",
+ "role": "Sr. Staff Security Engineer (IAM)",
+ "team": "Identity, Access Management & Governance — 사람·기계·AI 에이전트 신원 전체의 수석 설계자",
+ "jobs": [
+  "ats-greenhouse:coupang:8416015"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡의 **신원·접근 관리 전체**(계정 관리 IGA · 로그인 AM · 특권 관리 PAM · 기계 계정 NHI · AI 에이전트 신원)의 몇 년짜리 설계도를 그리고 표준을 정하는 **최상위 기술 책임자(IC)** 자리입니다. '역할로 고정된 권한'에서 '상황을 보고 매번 판정하는 권한'으로, '늘 켜진 관리자 권한'에서 '필요할 때만 잠깐 받는 권한'으로 바꾸는 것이 중심 과제입니다.[1]",
+  "env": "AWS·GCP·자체 GPU 클라우드가 섞인 여러 지역 환경이고 [1][14], 2025년 유출 사고가 **코드에 박힌 서명 키를 퇴사 뒤에도 바꾸지 않은 것**으로 정리된 뒤 [7][8] 회사는 키 관리 정비와 패스키 도입을 밝혔습니다.[9] 같은 조직에 Staff IAM(거버넌스·NHI)·인증 공고가 따로 있어 이 자리는 그 위의 설계를 맡습니다.[2][3]",
+  "oneline": "IAM 경력 6년 이상을 포함해 12년 넘게 일한 사람이 사람·기계·AI 신원에 한 가지 권한 모델을 세우는 자리 — 코드보다 설계·표준·설득의 비중이 큽니다."
+ },
+ "fit": {
+  "good": [
+   "IGA·SSO·PAM·비밀 관리 중 둘 이상을 회사 규모로 설계·도입해 본 사람[1]",
+   "SPIFFE·작업 신원 연동·쿠버네티스 서비스 계정으로 정적 키를 없애 본 사람[1][28][31]",
+   "OPA·Cedar 같은 정책 엔진을 서비스 경로에 넣고 지연 시간을 재 본 사람[18][19]",
+   "보고 관계 없이 여러 조직을 문서와 숫자로 설득해 본 사람[1][49]"
+  ],
+  "hard": [
+   "사고 뒤라 규제 시정명령 이행·감사 압박이 크다[8][9]",
+   "IAM 이 여러 팀(거버넌스·인증·접근 관리)으로 나뉘어 있어 경계 조율이 일의 큰 몫이다[2][3]",
+   "AI 에이전트 신원은 표준이 아직 움직이는 분야라 정답이 없다[35][36]",
+   "공고에 연봉이 없다 — 처우 제안 때 정해진다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "운영 DB 관리자 권한을 상시 보유한 엔지니어가 300명입니다. 1년 안에 0으로 만드는 계획을 말해 주세요.",
+   "a": "사용 기록으로 진짜 필요 파악 → JIT 신청·승인·만료 → 비상 계정 → 측정 — ZSP 줄.[23][24]"
+  },
+  {
+   "q": "주문 서비스 권한 판정을 역할(RBAC)에서 정책 엔진(ABAC)으로 옮기면 지연 시간·장애는 어떻게 다루겠어요?",
+   "a": "판정은 서비스 옆에서, 정책은 중앙에서 배포, 엔진이 죽으면 어느 쪽으로 닫나 — ABAC 줄과 우대 '대규모 권한 판정'.[18][20]"
+  },
+  {
+   "q": "고객 상담 AI 에이전트가 주문 DB 를 조회합니다. 어떤 신원으로, 어떤 권한으로 묻게 하겠어요?",
+   "a": "에이전트 자체 신원 + 사용자 대신(위임) 토큰 교환 + 작업 범위로 줄이기 + 사람 승인 — AI 줄.[35][36][37]"
+  },
+  {
+   "q": "회사를 인수했습니다. 그 회사의 계정·키를 우리 체계에 붙이기 전에 무엇을 보겠어요?",
+   "a": "디렉터리·SSO·특권 계정·비밀 저장소·서비스 계정 목록 — 인수합병 검토 줄.[12][27]"
+  },
+  {
+   "q": "서명 키가 코드에 박혀 있다는 걸 발견했습니다. 서비스 중단 없이 바꾸는 순서는?",
+   "a": "새 키 공개 → 새 키로 서명 → 옛 토큰 만료 → 옛 키 내림, 그리고 금고·HSM 으로 — 쿠팡 사고 원인과 하드코딩 줄.[7][33]"
+  }
+ ],
+ "lines": [
+  {
+   "section": "task",
+   "quote": "As a Senior Staff Security Engineer, you will serve as the principal authority and enterprise solutions architect for Coupang’s Identity, Access Management, and Governance domain. Operating with broad technical autonomy, you will set the multi-year architectural vision and technical roadmap spanning:\n\nIdentity Governance & Administration (IGA)\nWorkforce & Customer Access Management (AM)\nPrivileged Access Management (PAM)\nNon-Human Identity (NHI) Lifecycle & Secrets Orchestration\nIdentity Security for AI / LLM Workloads & Autonomous Agents",
+   "short": "쿠팡 신원·접근 관리의 최종 설계 책임자로, 다섯 갈래(IGA·AM·PAM·NHI·AI 신원)의 몇 년짜리 지도를 그리는 일.",
+   "why": "같은 조직에 Staff 급 IAM 거버넌스·NHI 공고 [2], 서울 인증 공고 [3], 디렉터리 공고 [4]가 따로 있습니다. 이 자리는 그 갈래들을 **하나의 설계로 묶는 위층**입니다 {추론}. 2025년 사고 뒤 개인정보위는 키 관리 정비와 접근 통제 강화를 명령했고 [8], CISO 는 국감에서 키 관리체계 정비·패스키 도입을 밝혔습니다.[9]",
+   "actually": {
+    "intro": "다섯 갈래를 한 줄씩 풀면:",
+    "items": [
+     "**IGA**(신원 거버넌스) — 계정을 만들고·바꾸고·지우고, 그 권한이 맞는지 정기적으로 확인하는 관리 쪽.[25]",
+     "**AM**(접근 관리) — 로그인(SSO·MFA)과 '이 요청을 들여보낼까' 판정. Workforce 는 직원, Customer 는 고객 계정입니다.[39]",
+     "**PAM**(특권 접근 관리) — 운영 서버·DB 관리자 같은 강한 권한을 금고에 두고 빌려 쓰게 하는 것.[23]",
+     "**NHI**(사람이 아닌 신원) — 서비스 계정·API 키·토큰·인증서. 비밀(Secrets)을 어디에 두고 어떻게 바꿀지(Orchestration)까지.[27]",
+     "**AI 신원** — AI 비서·자율 에이전트가 회사 시스템을 부를 때 '누구로서, 어디까지'를 정하는 새 갈래.[35]"
+    ]
+   },
+   "how_far": "'principal authority(최종 권위자)'·'broad technical autonomy(넓은 재량)'라는 말대로 **무엇을 지을지 정하는 사람**입니다.[1] 각 갈래를 실제로 운영·구현하는 것은 Staff·Senior 엔지니어들이고, 이 자리는 표준·설계 검토·로드맵을 책임집니다 {추론}.",
+   "refs": [1, 2, 3, 4, 8, 9, 23, 25, 27, 35, 39],
+   "study": ["identity-attack-vectors", "wilson-iam"]
+  },
+  {
+   "section": "task",
+   "quote": "You will transcend traditional perimeter models to pioneer an intelligent, continuous adaptive trust architecture.",
+   "short": "'사내망 안이면 믿는다'를 버리고, 요청마다 상황을 보고 계속 신뢰를 다시 매기는 구조로 바꾸는 일.",
+   "why": "쿠팡 사고는 정상 서명 키로 만든 토큰이면 관문을 그냥 통과한 구조였다고 조사단이 설명했습니다 — 한 번 받은 '신뢰'를 다시 따지지 않은 것입니다.[7] 미국 NIST 의 제로 트러스트 지침은 위치(사내망)로 신뢰를 주지 말고 요청마다 판정하라고 합니다.[15]",
+   "actually": {
+    "items": [
+     "**경계 모델(perimeter)** — 방화벽 안쪽(사내망·VPN)에 있으면 믿는 방식. 안에 한 번 들어온 공격자를 못 막습니다.[15]",
+     "**제로 트러스트** — 구글은 사내망 특권을 없애고 기기·사용자 상태로만 접근을 정하는 BeyondCorp 를 공개했습니다(다른 회사 사례).[16]",
+     "**계속(continuous)** — 로그인 때 한 번이 아니라 세션 중에도 위험 신호(기기 분실·퇴사·이상 위치)가 오면 권한을 바로 거둡니다. 이 신호를 시스템끼리 주고받는 표준이 OpenID 의 Shared Signals(CAEP)입니다.[22]",
+     "**적응(adaptive)** — 위험 점수가 높으면 추가 인증을 요구하거나 읽기만 허용하는 식으로 응답을 바꿉니다 {추론}."
+    ]
+   },
+   "how_far": "이 문장은 방향 선언입니다. 면접에서는 '지금 쿠팡 같은 곳에서 첫 1년에 어디부터 바꾸나'를 구체적인 순서로 말할 수 있어야 합니다 {추론}.",
+   "refs": [7, 15, 16, 22],
+   "study": ["nist-zta", "zero-trust-networks"]
+  },
+  {
+   "section": "task",
+   "quote": "You will be expected to influence cross-functional technical leadership, solve hard scale and latency challenges, mentor senior engineers",
+   "short": "다른 조직의 기술 리더를 설득하고, 규모·속도 문제를 풀고, 시니어를 키우고, 보안을 개발자가 편한 플랫폼으로 만드는 일.",
+   "why": "권한 판정은 거의 모든 요청 앞에 끼므로, 느리면 쇼핑·결제가 느려집니다 {추론}. 구글 Zanzibar 논문은 수백 개 서비스의 권한 판정을 95% 요청 10ms 안에 끝내야 했다고 밝혔습니다(다른 회사 사례).[20] 같은 문장 끝은 '보안 제약을 마찰 없는, 개발자 우선 플랫폼으로 바꾸라'입니다.[1]",
+   "actually": {
+    "items": [
+     "**cross-functional 설득** — 결제·물류·광고·클라우드 팀이 각자 쓰는 권한 방식을 한 표준으로 옮기게 만드는 일. 보고 관계가 없어 설계 문서와 숫자로 설득합니다.[49]",
+     "**규모·지연** — 판정을 중앙 서버에 매번 묻지 않고, 정책을 각 서비스 옆(사이드카·라이브러리)에 내려 보내 그 자리에서 판정하는 방식이 흔합니다.[18]",
+     "**developer-first** — 개발자가 키를 직접 만들지 않아도 배포하면 신원·짧은 인증서가 자동으로 붙게 — 규칙을 지키는 쪽이 더 편해야 지켜집니다.[28] {추론}"
+    ]
+   },
+   "how_far": "Sr. Staff 의 성과는 '내가 만든 코드'보다 '여러 팀이 내 설계로 옮겨 간 정도'로 잽니다 — 일반적인 Staff 엔지니어 역할 설명과 같습니다.[49]",
+   "refs": [1, 18, 20, 28, 49],
+   "study": ["staffeng", "zanzibar"]
+  },
+  {
+   "section": "task",
+   "quote": "Enterprise Identity & Access Strategy\n\nDefine the global multi-year technical vision, standards, and blueprints for IAM, IGA, PAM, and Continuous Authorization across multi-cloud (AWS, GCP, hybrid) and multi-region environments.",
+   "short": "AWS·GCP·사내 데이터센터와 여러 나라에 걸친 신원·권한의 표준과 설계도를 몇 년 단위로 정하는 일.",
+   "why": "쿠팡은 한국 외에 대만에서 로켓배송을 하고, 2024년 1월 명품 플랫폼 파페치를 인수했으며 [11][12], 사내 GPU 클라우드(CIC)를 따로 운영합니다.[14] 공고는 클라우드를 AWS·GCP·하이브리드로 적었습니다.[1] 클라우드마다 신원 방식이 달라 표준이 없으면 권한이 클라우드마다 따로 놉니다 {추론}.",
+   "actually": {
+    "items": [
+     "**표준(standards)** — 예: '사람은 SSO 로만', '서비스는 정적 키 금지, 작업 신원으로', '관리자 권한은 최대 몇 시간'. 각 팀 설계 검토의 기준이 됩니다 {추론}.",
+     "**청사진(blueprints)** — 새 서비스가 그대로 따라 쓰는 참조 구조. AWS IAM 역할·GCP 작업 신원 연동·쿠버네티스 서비스 계정을 어떻게 이을지 그림과 코드(Terraform)로.[31][34]",
+     "**여러 지역** — 나라마다 개인정보·데이터 이전 규칙이 달라, 누가 어느 나라 데이터에 접근할 수 있나를 정책으로 갈라야 합니다 {추론}.",
+     "**Continuous Authorization** — 위 둘째 줄의 '계속 판정'을 권한 판정에 넣는 것.[21][22]"
+    ]
+   },
+   "how_far": "로드맵 문서·원칙·참조 구조가 산출물입니다. 클라우드 계정 구조 자체는 클라우드 팀이 정하고, 이 자리는 그 위의 **신원·권한 표준**을 정합니다 {추론}.",
+   "refs": [1, 11, 12, 14, 21, 22, 31, 34],
+   "study": ["nist-zta", "aws-iam-bp", "gcp-wif"]
+  },
+  {
+   "section": "task",
+   "quote": "Pioneer Coupang’s shift from role-based, static authorization to dynamic, context-aware, attribute- and policy-based access control (ABAC/PBAC) and Continuous Adaptive Trust.",
+   "short": "'이 역할이면 허용'에서 '누가·무엇을·어떤 상황에서'를 매번 정책으로 따지는 권한(ABAC/PBAC)으로 옮기는 일.",
+   "why": "역할(RBAC)만으로 세밀하게 가르려면 역할이 수천 개로 불어나고, 기기 상태·시간·위험도 같은 상황은 아예 못 담습니다.[17] 같은 서울 조직의 보안 아키텍처 공고도 신원·권한 표준을 책임 칸에 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**RBAC** — 역할(예: 주문팀 DB 조회자)에 권한을 붙이고 사람에게 역할을 줌.[17]",
+     "**ABAC** — 사용자·자원·환경의 속성(소속 팀, 자원 주인, 관리 기기 여부, 위험 점수)으로 판정.[17]",
+     "**PBAC** — 그 판정 규칙을 코드처럼 쓴 정책으로 따로 관리. OPA(Rego)·Cedar 가 대표 정책 언어입니다.[18][19]",
+     "**관계 기반(ReBAC)** — '이 문서의 주인의 팀원' 같은 관계로 판정. 구글 Zanzibar 가 원형입니다.[20]",
+     "옮기는 길: 기존 역할을 속성 하나로 바꿔 넣고 → 판정 결과를 옛 방식과 나란히 기록(그림자 모드) → 어긋남이 없으면 전환 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 요청, 역할 판정과 속성 판정 (Python, 직접 돌림)",
+     "body": "역할만 보면 셋 다 허용이지만, 속성 판정은 관리되지 않는 기기·높은 위험 점수에서 거절합니다. 이름·값은 가상입니다.",
+     "lang": "python",
+     "code": "roles = {\"kim\": {\"ops-db-reader\"}}\ndef rbac(user, action, res):\n    return \"ops-db-reader\" in roles.get(user, set()) and action == \"read\"\ndef abac(sub, action, res, env):\n    return (action == \"read\" and sub[\"team\"] == res[\"owner_team\"]\n            and env[\"device_managed\"] and env[\"risk\"] < 50)\nsub = {\"id\": \"kim\", \"team\": \"orders\"}\nres = {\"name\": \"orders-db\", \"owner_team\": \"orders\"}\nfor env in ({\"device_managed\": True, \"risk\": 10},\n            {\"device_managed\": False, \"risk\": 10},\n            {\"device_managed\": True, \"risk\": 80}):\n    print(\"RBAC\", rbac(\"kim\", \"read\", res), \"| ABAC\", abac(sub, \"read\", res, env), env)\n\n# 출력\n# RBAC True | ABAC True {'device_managed': True, 'risk': 10}\n# RBAC True | ABAC False {'device_managed': False, 'risk': 10}\n# RBAC True | ABAC False {'device_managed': True, 'risk': 80}"
+    }
+   ],
+   "how_far": "정책 언어를 직접 쓰는 것보다 **판정을 어디서 하고(중앙·사이드카·라이브러리), 속성을 어디서 믿을 만하게 가져오고, 엔진이 죽으면 열지 닫을지**를 정하는 것이 이 자리의 몫입니다 {추론}.",
+   "refs": [5, 17, 18, 19, 20],
+   "study": ["nist-abac", "opa-docs", "policy-as-code"]
+  },
+  {
+   "section": "task",
+   "quote": "Next-Generation IGA & Zero-Standing-Privilege PAM\n\nArchitect and mandate Zero Standing Privileges (ZSP) and Just-in-Time (JIT) access patterns for production infrastructure, microservices, databases, and control planes.",
+   "short": "운영 서버·DB·클라우드 관리 권한을 아무도 상시로 갖지 않고, 필요할 때만 승인받아 잠깐 쓰게 강제하는 일.",
+   "why": "상시 관리자 권한은 그 계정 하나가 털리면 운영 전체가 털린다는 뜻입니다 {추론}. 조사단은 쿠팡에서 개발과 운영이 제대로 나뉘어 있지 않았다고 지적했습니다.[60] 'mandate(의무화)'라는 낱말은 권고가 아니라 회사 표준으로 만들라는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**ZSP**(상시 특권 0) — 평소엔 누구에게도 관리자 권한이 없음.",
+     "**JIT**(그때그때) — 작업 이유(장애 티켓 번호)를 적고 신청 → 승인 → 몇 시간 뒤 자동 회수. 마이크로소프트 PIM 은 '자격만 있고 쓸 때 활성화'로 설명합니다.[23]",
+     "**control plane** — 쿠버네티스 API·클라우드 콘솔처럼 시스템 전체를 바꾸는 관리 창구.",
+     "**세션 기록** — 빌린 권한으로 한 일을 녹화·기록해 나중에 확인. 오픈소스 Teleport 가 신청·승인·녹화를 한 흐름으로 보여 줍니다.[24]",
+     "**비상 계정(break-glass)** — JIT 시스템이 죽었을 때 쓸 봉인된 계정을 따로 둡니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "상시 권한 없이, 승인된 신청에만 만료 있는 권한 (Python, 직접 돌림)",
+     "body": "신청 전엔 False, 발급 30분 뒤 True, 61분 뒤 다시 False. 티켓 번호는 가상입니다.",
+     "lang": "python",
+     "code": "from datetime import datetime, timedelta\nNOW = datetime(2026, 12, 10, 14, 0)\ngrants = []\ndef request(user, role, minutes, ticket):\n    if not ticket:\n        return \"거절: 티켓 없음\"\n    exp = NOW + timedelta(minutes=minutes)\n    grants.append((user, role, exp))\n    return f\"발급: {role} ~{exp:%H:%M}\"\ndef allowed(user, role, at):\n    return any(u == user and r == role and at < e for u, r, e in grants)\nprint(allowed(\"lee\", \"prod-db-admin\", NOW))\nprint(request(\"lee\", \"prod-db-admin\", 60, \"INC-4821\"))\nprint(allowed(\"lee\", \"prod-db-admin\", NOW + timedelta(minutes=30)))\nprint(allowed(\"lee\", \"prod-db-admin\", NOW + timedelta(minutes=61)))\n\n# 출력\n# False\n# 발급: prod-db-admin ~15:00\n# True\n# False"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "운영 DB 접속 한 번의 JIT 흐름(보통형)[23][24]",
+     "steps": [
+      "신청 · 작업 이유·티켓·기간",
+      "판정 · 자동 승인 규칙 또는 사람 승인",
+      "발급 · 짧은 수명 자격 증명",
+      "작업 · 세션 기록",
+      "회수 · 만료되면 자동으로",
+      "검토 · 기록을 표본 점검"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "패턴(신청·승인 규칙·최대 시간·비상 경로)을 정하고 회사 표준으로 만드는 것이 이 자리, 각 시스템에 붙이는 구현은 PAM·플랫폼 팀입니다 {추론}. '상시 권한 보유자 수'를 줄여 간 숫자가 성과 지표가 됩니다 {추론}.",
+   "refs": [1, 23, 24, 60],
+   "study": ["entra-pim", "teleport-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Design automated, auditable separation-of-duties (SoD) policies and autonomous access certification engines that eliminate review fatigue at scale.",
+   "short": "한 사람이 위험한 권한 두 개를 같이 갖지 못하게 자동으로 막고, 팀장들이 '승인' 연타하지 않게 권한 검토를 자동화하는 일.",
+   "why": "미국 상장사라 재무 보고 내부통제 감사(SOX)를 받고 [11][59], 그 IT 부분의 핵심이 접근 통제입니다.[59] 분기마다 수백 줄 권한을 사람이 검토하면 다 '승인'을 누르게 됩니다(review fatigue) {추론}. 같은 조직 Staff IAM 공고는 Saviynt 로 이벤트 기반 검토를 띄우는 일을 맡깁니다.[2]",
+   "actually": {
+    "items": [
+     "**SoD**(직무 분리) — '거래처 등록'과 '지급 승인', '코드 올리기'와 '운영 배포 승인'을 한 사람이 같이 갖지 않게.[25]",
+     "**auditable** — 충돌을 막았거나 예외를 허락했다는 기록이 남아 감사인이 확인할 수 있어야 합니다.[59]",
+     "**자동 검토 엔진** — 위험 낮은 권한(최근에 썼고, 같은 팀 다수가 가진 것)은 자동 유지, 위험 높은 것만 사람에게. 부서 이동 같은 사건 때 그 사람 것만 묻는 마이크로 검토도 있습니다.[26]",
+     "국내 개인정보 안전성 확보조치 기준도 담당자가 바뀌면 권한을 지체 없이 바꾸고 기록을 3년 이상 두게 합니다.[58]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "직무 분리 충돌 찾기 (Python, 직접 돌림)",
+     "body": "충돌 규칙 두 개로 세 사람을 검사합니다. choi 는 '배포'만 있고 '배포 승인'은 없어 통과합니다. 이름·권한은 가상입니다.",
+     "lang": "python",
+     "code": "rules = [(\"vendor-create\", \"payment-approve\"), (\"code-commit\", \"prod-deploy-approve\")]\nusers = {\"park\": {\"vendor-create\", \"payment-approve\", \"erp-read\"},\n         \"choi\": {\"code-commit\", \"prod-deploy\"},\n         \"han\":  {\"code-commit\", \"prod-deploy-approve\"}}\nfor u, ents in users.items():\n    hits = [f\"{a}+{b}\" for a, b in rules if a in ents and b in ents]\n    print(u, hits or \"OK\")\n\n# 출력\n# park ['vendor-create+payment-approve']\n# choi OK\n# han ['code-commit+prod-deploy-approve']"
+    }
+   ],
+   "how_far": "충돌 규칙의 내용은 재무·준법 조직과 같이 정하고, 이 자리는 **판정을 자동으로 돌리고 증거를 남기는 구조**를 설계합니다 {추론}. 검토를 자동 유지로 돌리는 기준은 감사인이 받아들일 만큼 설명 가능해야 합니다 {추론}.",
+   "refs": [2, 11, 25, 26, 58, 59],
+   "study": ["nist-800-53", "wilson-iam"]
+  },
+  {
+   "section": "task",
+   "quote": "Non-Human Identity (NHI) & Machine Identity Management\n\nOwn the technical strategy for securing the entire lifecycle of Non-Human Identities (service accounts, API tokens, IAM roles, SPIFFE/SPIRE IDs, mTLS certificates, workload identities).",
+   "short": "서비스 계정·API 토큰·클라우드 역할·작업 신원·인증서가 만들어져 지워질 때까지 전 과정의 기술 전략을 책임지는 일.",
+   "why": "쿠팡 사고의 출발점이 기계 쪽 비밀(토큰 서명 키)이었습니다.[7][8] OWASP 는 2025년에 사람이 아닌 신원의 위험만 따로 10가지로 묶었고, 1위가 '제대로 지우지 않음'입니다.[27] 같은 조직 Staff 공고가 NHI 실행을 맡고 [2], 이 자리는 전략을 '소유'합니다.[1]",
+   "actually": {
+    "items": [
+     "**IAM roles** — AWS 에서 서비스가 '빌려 입는' 권한 묶음. 저장된 키 대신 임시 자격 증명을 받습니다.[34]",
+     "**SPIFFE/SPIRE** — 서비스마다 'spiffe://쿠팡/주문서비스' 같은 이름과 짧은 수명 인증서를 자동으로 주는 표준과 그 구현.[28] 우버가 대규모로 들인 사례를 공개했습니다.[29]",
+     "**mTLS 인증서** — 서비스끼리 서로 인증서를 보여 주고 확인하는 통신.[45]",
+     "**workload identity** — 쿠버네티스 파드·CI 작업이 자기 신원 토큰을 클라우드에 보여 주고 키 없이 권한을 받는 방식.[30][31][32]",
+     "**수명 전체** — 만들 때 주인·용도·만료 → 쓰는 동안 최소 권한·교체 → 안 쓰면 비활성화 → 폐기.[27]"
+    ]
+   },
+   "how_far": "'Own the strategy' — 무엇을 없애고(정적 키) 무엇으로 바꿀지(작업 신원·짧은 인증서)의 순서와 표준을 정합니다. 목록화·교체 자동화의 실행은 Staff IAM 자리와 플랫폼 팀 몫입니다.[2] {추론}",
+   "refs": [1, 2, 7, 8, 27, 28, 29, 30, 31, 32, 34, 45],
+   "study": ["owasp-nhi", "spiffe-docs", "k8s-sa"]
+  },
+  {
+   "section": "task",
+   "quote": "Eliminate hardcoded secrets, ungoverned service credentials, and privilege sprawl across microservices, Kubernetes clusters, and automated pipelines.",
+   "short": "코드에 박힌 비밀, 주인 없는 서비스 계정, 불어난 권한을 마이크로서비스·쿠버네티스·배포 파이프라인에서 없애는 일.",
+   "why": "과기정통부 조사단은 서명 키가 코드에 박혀 있어 갱신하지 못한 것을 원인으로 들었고 [7], 재직 개발자 노트북에도 키가 있었다고 밝혔습니다.[60] 그 뒤 CISO 는 하드웨어 기반 키 관리 강화를 말했습니다.[9]",
+   "actually": {
+    "items": [
+     "**하드코딩 비밀** — 탐지(저장소 스캔) → 새 값 발급 → 금고로 → 옛 값 폐기. 가장 좋은 끝은 비밀 자체가 없는 것(작업 신원).[32][33]",
+     "**ungoverned 자격 증명** — 주인·만료·용도가 적히지 않은 서비스 계정과 키.[27]",
+     "**privilege sprawl**(권한 불어남) — '일단 넓게' 준 권한이 쌓인 것. 클라우드의 '마지막 사용' 기록으로 안 쓰는 권한을 걷어 냅니다.[34]",
+     "**자동화 파이프라인** — CI/CD 는 운영에 배포할 권한을 가져 공격자에게 가장 값진 자리입니다. 저장된 클라우드 키 대신 실행마다 받는 짧은 토큰(OIDC)을 씁니다.[32]"
+    ]
+   },
+   "how_far": "이 자리는 '없앤다'의 기준(언제까지, 무엇을 0으로)과 막는 장치(푸시 차단·정적 키 발급 금지 정책)를 정합니다. 수천 개 저장소를 고치는 일은 팀별 일감으로 나뉩니다 {추론}.",
+   "refs": [7, 9, 27, 32, 33, 34, 60],
+   "study": ["vault-docs", "gh-oidc", "owasp-nhi"]
+  },
+  {
+   "section": "task",
+   "quote": "AI Identity Security & Agentic Access Control\n\nPioneer the identity governance framework for internal AI applications, Large Language Models (LLMs), AI assistants, and autonomous execution agents.",
+   "short": "사내 AI 앱·LLM·AI 비서·스스로 실행하는 에이전트에 '누구 소유, 어떤 권한, 누가 검토'를 붙이는 틀을 처음 세우는 일.",
+   "why": "쿠팡은 LLM 을 상품 이해·분류에 쓰고 있다고 엔지니어링 블로그에 밝혔고 [13], 2026년에는 사내 AI 팩토리를 발표했습니다.[14] AI 에이전트는 사람도 아니고 고정된 서비스도 아니어서 기존 IGA·NHI 틀에 딱 맞지 않습니다 {추론}. 업계도 같은 문제로 움직입니다 — CrowdStrike 는 '사람·기계·AI 에이전트 신원의 계속 판정'을 이유로 SGNL 을 인수했습니다.[21]",
+   "actually": {
+    "items": [
+     "**에이전트 목록** — 어떤 에이전트가 있고, 누가 만들었고(주인), 어떤 도구·데이터에 붙는지 등록. NHI 와 같은 원칙입니다.[27]",
+     "**과한 권한 막기** — OWASP 는 LLM 위험 6위 '지나친 행동권(Excessive Agency)'의 원인을 기능·권한·자율성이 너무 큰 것으로 봅니다.[35]",
+     "**누구로서 하나** — 에이전트 자기 신원으로 하는지, 부른 사용자를 대신(위임)하는지를 구분해 기록해야 사고 때 책임을 가립니다 {추론}.",
+     "**사람 승인** — 환불·삭제처럼 큰 행동 앞에는 사람 확인을 두는 것이 OWASP 의 권고입니다.[35]"
+    ]
+   },
+   "how_far": "'Pioneer' — 회사에 아직 틀이 없다는 뜻입니다.[1] 표준이 계속 바뀌는 분야라 [36] 정답을 아는 것보다 **기존 원칙(최소 권한·주인·검토)을 새 대상에 옮기는 논리**를 세울 수 있어야 합니다 {추론}.",
+   "refs": [1, 13, 14, 21, 27, 35, 36],
+   "study": ["owasp-llm", "mcp-auth"]
+  },
+  {
+   "section": "task",
+   "quote": "Architect identity boundaries, dynamic credential issuance, and runtime data authorization for autonomous AI agents querying enterprise databases and services.",
+   "short": "AI 에이전트가 회사 DB·서비스를 물을 때 신원 경계를 긋고, 그때그때 짧은 자격 증명을 주고, 실행 중에 데이터 단위로 허락하는 구조.",
+   "why": "에이전트는 사람이 정해 주지 않은 순서로 도구를 부르므로, 미리 준 넓은 키 하나로는 '이 질문에 이 고객 데이터까지'를 가를 수 없습니다 {추론}. AI 도구 연결 표준인 MCP 는 서버를 OAuth 자원 서버로 두고 토큰으로 권한을 받게 정했습니다.[36]",
+   "actually": {
+    "items": [
+     "**신원 경계** — 에이전트마다 자기 신원, 그리고 부른 사용자 신원을 함께 담은 토큰. OAuth 토큰 교환 표준(RFC 8693)이 '누가 누구를 대신하는지'를 토큰에 남기는 방법을 정합니다.[37]",
+     "**동적 발급** — 작업 하나마다 몇 분짜리 자격 증명. Vault 의 동적 비밀은 요청마다 새 DB 계정을 만들고 만료되면 지웁니다.[33]",
+     "**실행 중 데이터 판정** — 쿼리 결과를 돌려주기 전에 행·열 단위로 '이 사용자에게 보여도 되나'를 다시 판정(예: 개인정보 열 가림) {추론}.",
+     "**범위 줄이기(down-scoping)** — 토큰 권한 = 사용자 권한 ∩ 에이전트 허용 범위 ∩ 이번 작업 요청."
+    ]
+   },
+   "examples": [
+    {
+     "title": "에이전트 토큰의 범위를 세 겹으로 줄이기 (Python, 직접 돌림)",
+     "body": "사용자는 개인정보 권한이 있어도 이 에이전트에는 허용되지 않았으므로 토큰에서 빠집니다. 범위 이름은 가상입니다.",
+     "lang": "python",
+     "code": "user_scopes  = {\"orders:read\", \"orders:refund\", \"customers:read\", \"customers:pii\"}\nagent_allow  = {\"orders:read\", \"customers:read\", \"tickets:write\"}\ntask_request = {\"orders:read\", \"customers:read\", \"customers:pii\"}\ntoken = user_scopes & agent_allow & task_request\nprint(sorted(token))\nprint(\"빠진 것:\", sorted(task_request - token))\n\n# 출력\n# ['customers:read', 'orders:read']\n# 빠진 것: ['customers:pii']"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "상담 에이전트가 주문을 조회할 때(보통형) {추론}[36][37]",
+     "steps": [
+      "사용자 로그인 · 사용자 토큰",
+      "에이전트 · 토큰 교환 요청(대신 행동)",
+      "인가 서버 · 범위를 줄인 몇 분짜리 토큰",
+      "주문 API · 토큰 확인 + 행·열 판정",
+      "기록 · 사용자·에이전트·질의를 함께 남김"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "이 자리는 경계·발급·판정의 **설계와 표준**을 냅니다. 실제 에이전트 플랫폼은 AI 플랫폼 팀이 만들고, 이 자리는 그 팀의 설계 검토에서 '이 토큰이면 무엇까지 새나'를 묻는 사람입니다 {추론}.",
+   "refs": [33, 36, 37],
+   "study": ["mcp-auth", "oauth-in-action", "vault-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Technical Leadership & Mentorship\n\nServe as the trusted technical advisor on identity risk, regulatory compliance, and architectural tradeoffs.",
+   "short": "신원 위험·규제 준수·설계 선택의 득실을 경영진과 팀들이 믿고 묻는 기술 자문역이 되는 일.",
+   "why": "쿠팡은 미국 상장사로 연차보고서에 사이버보안 관리를 적고 [11], ISO 27001·ISMS-P 인증을 유지하며 [10], 2026년 개인정보위 시정명령 이행도 받아야 합니다.[8] 규제와 기술 사이를 통역할 사람이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**identity risk** — '이 서비스 계정이 털리면 무엇까지 새나'를 크기로 말하기.",
+     "**regulatory compliance** — SOX(미국 재무 내부통제) [59], 국내 개인정보 안전성 확보조치 기준 [58], ISMS-P [10] 같은 기준 문장이 어떤 IAM 설정이 되는지.",
+     "**tradeoffs** — 예: 판정을 중앙에서 하면 일관되지만 느리고, 서비스 옆에서 하면 빠르지만 정책 배포가 늦을 수 있다 {추론}."
+    ]
+   },
+   "how_far": "결정권자(CISO·보안 리더)에게 선택지와 위험을 숫자로 정리해 주는 역할입니다. 법률 해석은 법무가 하고, 이 자리는 그 해석을 기술 통제로 옮깁니다 {추론}.",
+   "refs": [8, 10, 11, 58, 59],
+   "study": ["nist-800-53", "kisa-ismsp"]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct high-stakes architectural reviews for business-critical platforms and mergers/acquisitions.",
+   "short": "핵심 서비스 설계와 인수합병 대상 회사의 신원 구조를 검토해 큰 구멍을 미리 찾는 일.",
+   "why": "쿠팡은 2024년 1월 파페치 인수를 끝냈습니다 [12] — 인수한 회사의 계정·키·디렉터리는 우리 기준과 다르게 만들어져 있습니다 {추론}. 같은 서울 조직 보안 아키텍처 공고도 설계 검토를 핵심 업무로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**설계 검토** — 새 결제·물류 플랫폼 설계 문서에서 신뢰 경계, 서비스 간 인증, 비밀 보관, 관리자 경로를 짚습니다.",
+     "**인수합병 검토** — 디렉터리·SSO 를 언제 합칠지, 특권 계정·공유 비밀·서비스 계정 목록, 상대 회사의 사고 이력. 합치기 전까지 둘 사이 접근을 어떻게 막을지 {추론}.",
+     "**high-stakes** — 결과가 출시 일정·계약을 바꿀 수 있는 검토라, 지적과 함께 '언제까지 무엇을 고치면 통과'라는 조건을 냅니다 {추론}."
+    ]
+   },
+   "how_far": "검토의 기준표를 직접 만들고, 가장 위험한 검토는 직접 맡습니다 {추론}. NHI 목록이 없는 회사를 인수하면 첫 일이 목록 만들기입니다.[27]",
+   "refs": [5, 12, 27],
+   "study": ["threat-modeling", "staffeng"]
+  },
+  {
+   "section": "task",
+   "quote": "Actively mentor and level-up L5/L6 security engineers across global sites, cultivating engineering excellence and security innovation.",
+   "short": "여러 나라 사무소의 L5/L6 보안 엔지니어를 가르쳐 한 단계 올리는 일.",
+   "why": "쿠팡 보안 조직은 서울·미국(마운틴뷰·시애틀)·싱가포르·인도 등에 공고를 냅니다.[2][4][6] 같은 보안 조직의 Senior Staff 공고는 직급을 Lv. 7 로 적었으니 [4], L5/L6 은 그 아래 시니어·Staff 급입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 문서 함께 쓰기** — 후배의 설계에 '왜 이 선택인가'를 묻고 대안을 적게 하기.[49]",
+     "**표준을 가르치는 자료** — 참조 구조·예시 코드·검토 체크리스트로 같은 질문을 반복하지 않게 {추론}.",
+     "**여러 시간대** — 서울·미국·인도 사이 회의 시간이 겹치지 않아 문서로 일하는 습관이 필요합니다 {추론}."
+    ]
+   },
+   "how_far": "면접에서는 '누구를 어떻게 키웠고 그 사람이 무엇을 해냈나'를 한두 사례로 말합니다 {추론}.",
+   "refs": [2, 4, 6, 49],
+   "study": ["staffeng"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience: 12+ years of professional engineering experience with at least 6+ years dedicated to enterprise identity architectures, modern access management, and distributed systems security at global scale.",
+   "short": "개발·보안 경력 12년 이상, 그중 6년 이상은 대규모 회사의 신원 설계·접근 관리·분산 시스템 보안에.",
+   "why": "같은 조직 Staff IAM 공고는 IAM 8년 이상 [2], 미국 IAM 접근 관리 Senior 는 3년 이상을 적었습니다.[4] 이 자리는 그 위, 같은 보안 조직의 Senior Staff(12년 이상)와 같은 급입니다.[4]",
+   "actually": {
+    "items": [
+     "'enterprise identity architectures' — 회사 전체 계정·디렉터리·SSO 구조를 설계해 본 경험.",
+     "'modern access management' — OIDC·SAML·패스키·조건부 접근 같은 요즘 방식.[39][40][41]",
+     "'distributed systems security' — 서비스 수백 개 사이의 인증·권한·비밀.[28]"
+    ]
+   },
+   "how_far": "연수보다 '규모와 결정'을 봅니다 — 몇 명·몇 개 서비스·몇 개 클라우드 계정을 어떤 설계로 바꿨고 무엇이 줄었나를 숫자로 {추론}.",
+   "refs": [2, 4, 28, 39, 40, 41],
+   "study": ["identity-attack-vectors"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Subject Matter Expertise: Deep, hands-on architectural mastery across:IGA Platforms: Enterprise-scale design with Saviynt, SailPoint, or custom governance engines.",
+   "short": "Saviynt·SailPoint 같은 IGA 제품이나 자체 거버넌스 엔진을 회사 규모로 설계해 본 손 경험.",
+   "why": "같은 조직 Staff 공고에 따르면 쿠팡의 IGA 제품은 Saviynt 입니다.[2] 서울 인증 공고도 SailPoint·Saviynt 를 우대로 나란히 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**Saviynt** — 클라우드형 IGA. 2026년엔 AI·NHI 신원 거버넌스 제품을 더했습니다.[61]",
+     "**SailPoint** — IGA 대표 제품. 2026년 NHI 보안 회사 Entro 를 인수했습니다.[43]",
+     "**custom engine** — 제품이 못 하는 규칙(예: 사내 앱 수백 개의 권한)을 직접 만든 엔진.",
+     "'설계'는 커넥터 구조·역할 모델·검토 캠페인·인사 데이터 연결을 정하는 것 {추론}."
+    ]
+   },
+   "how_far": "어느 제품이든 '역할 모델을 어떻게 잡았고 검토를 어떻게 줄였나'를 설명할 수 있으면 됩니다. 제품 이름보다 구조입니다 {추론}.",
+   "refs": [2, 3, 43, 61],
+   "study": ["wilson-iam", "entra-lcw"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Access Management / SSO / Federation: Deep expertise in SAML 2.0, OIDC, OAuth 2.0, FIDO2/WebAuthn, and platforms like Okta Workforce Identity Cloud.",
+   "short": "SAML·OIDC·OAuth·패스키(FIDO2) 같은 로그인 표준과 Okta 같은 직원 로그인 플랫폼을 깊이 알아야 함.",
+   "why": "같은 접근 관리 갈래의 서울 공고와 미국 공고가 Okta·SSO·MFA 운영을 다룹니다.[3][4] CISO 는 국감에서 패스키 도입을 밝혔습니다.[9]",
+   "actually": {
+    "items": [
+     "**SAML 2.0** — XML 로 서명된 '이 사람 맞음' 증명을 앱에 넘기는 오래된 기업 표준.[40]",
+     "**OAuth 2.0** — 앱이 다른 앱을 대신 부를 권한(토큰)을 받는 틀.[38]",
+     "**OIDC** — OAuth 위에 로그인(ID 토큰)을 얹은 것.[39]",
+     "**FIDO2/WebAuthn** — 비밀번호 대신 기기 속 키로 로그인(패스키). 피싱 사이트에선 서명이 안 맞아 막힙니다.[41]",
+     "**Okta Workforce Identity** — 직원 SSO·MFA·계정 관리 클라우드 서비스.[42]"
+    ]
+   },
+   "how_far": "프로토콜 흐름을 그림으로 그리고, 토큰·서명 검증에서 무엇을 확인해야 하는지(발급자·대상·만료) 말할 수 있는 수준이 최소선입니다 {추론}.",
+   "refs": [3, 4, 9, 38, 39, 40, 41, 42],
+   "study": ["oauth-in-action", "wilson-iam", "book-security"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Continuous Authorization / JIT: Experience implementing dynamic authorization engines (e.g., SGNL, dynamic PBAC engines).",
+   "short": "SGNL 같은 동적 권한 엔진이나 정책 기반 판정 엔진을 실제로 붙여 본 경험.",
+   "why": "서울 인증 공고에 Okta·SGNL 맞춤 솔루션 문서화가 적혀 있어 쿠팡이 SGNL 을 쓰는 것으로 보입니다.[3] {추론} SGNL 은 2026년 1월 CrowdStrike 가 인수를 발표한 계속 판정(continuous authorization) 회사입니다.[21]",
+   "actually": {
+    "items": [
+     "**동적 권한 엔진** — 인사·티켓·위험 신호 같은 사실을 모아, 요청 순간 '지금 이 사람이 이것을 해도 되나'를 판정.[21]",
+     "**JIT 와의 관계** — 예: '열린 장애 티켓의 담당자일 때만 운영 DB 접근'처럼 사실이 바뀌면 권한이 따라 바뀜.[21] {추론}",
+     "**PBAC 엔진** — OPA·Cedar 처럼 정책을 코드로 쓰고 판정을 서비스에서 떼어 냄.[18][19]"
+    ]
+   },
+   "how_far": "제품을 몰라도 '판정 근거 데이터가 늦게 오면 어떻게 하나', '엔진이 죽으면 열까 닫을까'를 설계해 본 경험이면 이야기가 됩니다 {추론}.",
+   "refs": [3, 18, 19, 21],
+   "study": ["opa-docs", "policy-as-code"]
+  },
+  {
+   "section": "qualification",
+   "quote": "PAM & Secrets Engines: Proven record implementing Zero Standing Privileges using solutions such as CyberArk, HashiCorp Vault, AWS Secrets Manager, or ephemeral credential brokers.",
+   "short": "CyberArk·Vault·AWS Secrets Manager 등으로 '상시 특권 0'을 실제로 구현해 본 기록.",
+   "why": "업무의 ZSP·JIT 줄을 해 본 적 있는지를 묻습니다.[1] 사고 뒤 CISO 가 키 관리 체계 정비를 약속했습니다.[9]",
+   "actually": {
+    "items": [
+     "**CyberArk** — 관리자 비밀번호를 금고에 두고 꺼낼 때마다 기록·교체하는 대표 PAM 제품.",
+     "**Vault** — 동적 비밀(요청 때 새 DB 계정)과 사내 인증 기관.[33][48]",
+     "**AWS Secrets Manager** — 비밀 보관과 자동 교체.",
+     "**ephemeral credential broker** — 요청마다 몇 분짜리 자격 증명을 찍어 주는 중개 서비스. Teleport 처럼 짧은 인증서로 접속시키는 방식이 예입니다.[24]"
+    ]
+   },
+   "how_far": "'Proven record' — 상시 특권 보유자를 몇에서 몇으로 줄였는지 같은 결과 숫자가 있어야 합니다 {추론}.",
+   "refs": [1, 9, 24, 33, 48],
+   "study": ["vault-docs", "teleport-docs", "entra-pim"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Non-Human Identity (NHI): Demonstrated track record securing machine credentials, SPIFFE/SPIRE implementations, workload identity federation, and container/Kubernetes service accounts at scale.",
+   "short": "기계 자격 증명 보호, SPIFFE/SPIRE 도입, 작업 신원 연동, 쿠버네티스 서비스 계정을 큰 규모로 해 본 기록.",
+   "why": "쿠팡 다른 지역 클라우드 공고에도 SPIFFE/SPIRE·OPA 가 적혀 있어 [6] 회사 차원에서 쓰는 방향으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**SPIFFE/SPIRE** — 서비스 신원 표준과 그 발급 서버. 노드·파드를 증명(attestation)한 뒤 짧은 인증서를 줍니다.[28]",
+     "**workload identity federation** — 다른 곳(쿠버네티스·GitHub)에서 받은 신원 토큰을 클라우드가 믿고 임시 권한을 주는 것. 키 파일이 필요 없습니다.[31][32]",
+     "**쿠버네티스 서비스 계정** — 파드에 대상·만료가 있는 토큰이 붙고, RBAC 로 권한을 줍니다.[30]"
+    ]
+   },
+   "how_far": "'at scale' — 클러스터 몇 개·서비스 몇 백 개에 들이며 생긴 문제(발급 서버 장애, 인증서 갱신 폭주)를 겪어 봤는지를 묻습니다 {추론}. 우버의 도입기가 그 문제들을 보여 줍니다.[29]",
+   "refs": [6, 28, 29, 30, 31, 32],
+   "study": ["spiffe-docs", "k8s-sa", "gcp-wif"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Automation & Engineering: Proficiency in at least one modern programming language (Go, Python, Java) and extensive experience with Infrastructure as Code (Terraform), Policy as Code (OPA/Rego), and REST/gRPC APIs.",
+   "short": "Go·Python·Java 중 하나를 잘 쓰고, Terraform·OPA(Rego)·REST/gRPC API 로 설정과 정책을 코드로 다뤄 본 경험.",
+   "why": "설계자라도 표준을 '코드로 배포되는 것'으로 만들어야 수백 팀에 퍼집니다 {추론}. 공고 기술 칸이 AWS·GCP·Go·Java·Kubernetes·Python·Terraform·gRPC 입니다.[1]",
+   "level": {
+    "basic": "API 를 불러 JSON 을 처리하고, Terraform 으로 IAM 역할·정책을 만든다",
+    "work": "Rego 정책과 그 테스트를 쓰고, 정책을 CI 에서 검사해 배포한다",
+    "team": "여러 클라우드의 신원 설정을 모듈로 표준화하고, 정책 판정을 gRPC 서비스 경로에 넣어 지연을 재는 수준 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**Terraform** — 클라우드 설정을 코드로 쓰고 바꾼 내역을 검토받는 도구.[44]",
+     "**OPA/Rego** — 판정 규칙을 코드로 쓰고 테스트하는 정책 엔진.[18]",
+     "**REST/gRPC** — 권한 판정·자격 증명 발급을 서비스가 부르는 통로."
+    ]
+   },
+   "how_far": "자기 코드로 '표준 모듈'을 만들어 다른 팀이 가져다 쓴 경험이 가장 강한 증거입니다 {추론}.",
+   "refs": [1, 18, 44],
+   "study": ["opa-docs", "policy-as-code", "go-tour"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Distributed Systems & Cloud: Deep domain expertise securing AWS, GCP, or multi-cloud environments running containerized and serverless architectures.",
+   "short": "컨테이너·서버리스로 도는 AWS·GCP·멀티클라우드 환경의 보안을 깊이 알아야 함.",
+   "why": "공고가 AWS·GCP·하이브리드를 명시했고 [1], 쿠팡은 쿠버네티스 위 ML 플랫폼과 자체 GPU 클라우드를 씁니다.[14]",
+   "actually": {
+    "items": [
+     "**AWS** — 사람·작업에 임시 자격 증명(역할), 최소 권한, 안 쓰는 권한 걷기가 공식 권고입니다.[34]",
+     "**GCP** — 서비스 계정 키 대신 작업 신원 연동을 권합니다.[31]",
+     "**서버리스** — 함수마다 실행 역할이 붙어, 함수 수만큼 권한 묶음이 생깁니다 {추론}.",
+     "**멀티클라우드** — 한 클라우드의 신원으로 다른 클라우드 자원을 부를 때의 신뢰 연결이 가장 어렵습니다 {추론}."
+    ]
+   },
+   "how_far": "두 클라우드의 IAM 정책 판정 순서(명시적 거부 우선 등)를 설명하고, 클라우드 사이를 키 없이 잇는 설계를 그릴 수 있어야 합니다 {추론}.",
+   "refs": [1, 14, 31, 34],
+   "study": ["aws-iam-bp", "gcp-wif"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Influence & Scope: Proven experience acting as a Lead Architect or Principal/Staff IC driving consensus across large-scale engineering organizations without direct reporting authority.",
+   "short": "부하 직원 없이 큰 개발 조직 전체의 합의를 끌어낸 수석 설계자·Staff 이상 개인 기여자 경험.",
+   "why": "업무 줄 대부분이 '정하고 의무화하는' 일이라 [1], 다른 조직이 따라오게 만드는 힘이 실력의 절반입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**IC**(Individual Contributor) — 관리자가 아닌 기술 트랙. Staff·Principal 은 팀 밖까지 기술 방향을 정합니다.[49]",
+     "**합의 끌어내기** — 설계 문서·대안 비교·시범 결과·숫자. '보안 때문에'가 아니라 '이렇게 하면 너희 배포가 빨라진다'로 {추론}."
+    ]
+   },
+   "how_far": "'반대하던 팀을 어떻게 설득했나' 사례 하나를 준비합니다 — 반대 이유·내가 바꾼 것·결과 {추론}.",
+   "refs": [1, 49],
+   "study": ["staffeng"]
+  },
+  {
+   "section": "preference",
+   "quote": "AI/LLM Identity Architecture: First-hand experience designing auth frameworks, token scoping, or delegation protocols for generative AI systems, RAG architectures, or agentic workflows.",
+   "short": "생성형 AI·RAG·에이전트 흐름에 인증 틀, 토큰 범위, 위임 방식을 직접 설계해 본 경험이면 더 좋음.",
+   "why": "업무의 AI 신원 두 줄을 이미 해 본 사람이면 바로 시작할 수 있어서입니다.[1]",
+   "actually": {
+    "items": [
+     "**token scoping** — 에이전트 토큰을 작업에 필요한 만큼만(위 예시의 교집합).",
+     "**delegation** — '사용자 A 를 대신해 에이전트 B 가'를 토큰에 남기는 방식(RFC 8693).[37]",
+     "**RAG** — 검색해 붙이는 문서에도 권한이 있어, 사용자가 볼 수 없는 문서가 답에 섞이지 않게 검색 단계에서 걸러야 합니다 {추론}.",
+     "**MCP** — AI 도구 연결 표준이 OAuth 기반 인가를 정했습니다.[36]"
+    ]
+   },
+   "how_far": "직접 만든 작은 에이전트에 사용자 대신 토큰을 붙여 본 경험만으로도 대화가 됩니다 {추론}.",
+   "refs": [1, 36, 37],
+   "study": ["mcp-auth", "owasp-llm"]
+  },
+  {
+   "section": "preference",
+   "quote": "Cryptography & PKI: In-depth knowledge of mutual TLS (mTLS), automated certificate management (ACME), and internal public key infrastructures.",
+   "short": "서비스끼리 서로 인증서로 확인하는 mTLS, 인증서 자동 발급(ACME), 사내 인증 기관을 깊이 알면 더 좋음.",
+   "why": "기계 신원의 상당수가 인증서이고 [28], 공개 인증서 유효기간은 2029년까지 47일로 줄어들 예정이라 자동화 없이는 운영할 수 없습니다.[47] 쿠팡 사고도 서명 키 관리 문제였습니다.[7]",
+   "actually": {
+    "items": [
+     "**mTLS** — 서버뿐 아니라 클라이언트도 인증서를 보여 줌. OAuth 토큰을 인증서에 묶는 표준도 있습니다(RFC 8705).[45]",
+     "**ACME** — 인증서 신청·검증·발급을 자동으로 하는 프로토콜(RFC 8555).[46]",
+     "**사내 PKI** — 회사 안 서비스용 인증 기관. Vault PKI 처럼 몇 시간짜리 인증서를 찍어 내는 방식이 흔합니다.[48]"
+    ]
+   },
+   "how_far": "인증서 사슬 검증과 교체·폐기 흐름을 설명하고, 사내 인증 기관 키를 어디에(HSM) 둘지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [7, 28, 45, 46, 47, 48],
+   "study": ["bulletproof-tls", "spiffe-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "High-Volume E-Commerce Scale: Direct experience handling high-volume, low-latency authorization fabrics for real-time transactions and high-availability retail systems.",
+   "short": "실시간 주문·결제처럼 요청이 많고 빨라야 하는 쇼핑 시스템에서 권한 판정 망을 다뤄 본 경험.",
+   "why": "권한 판정이 모든 요청 앞에 붙으면, 판정이 느리거나 죽을 때 쇼핑 전체가 느려지거나 멈춥니다 {추론}. 구글 Zanzibar 는 초당 수백만 건 판정을 낮은 지연으로 처리한 설계를 공개했습니다(다른 회사).[20]",
+   "actually": {
+    "items": [
+     "**판정 위치** — 서비스 옆에서 판정하고 정책은 미리 내려받기(OPA 의 기본 배치).[18]",
+     "**캐시** — 판정 결과를 잠깐 기억하되, 퇴사·권한 회수 신호가 오면 바로 버리기.[22]",
+     "**장애 때** — 판정 서버가 죽으면 열까(가용성) 닫을까(보안) — 자원마다 다르게 정합니다 {추론}."
+    ]
+   },
+   "how_far": "판정 지연의 p99 를 숫자로 말하고 줄인 경험이 있으면 강한 우대가 됩니다 {추론}.",
+   "refs": [18, 20, 22],
+   "study": ["zanzibar", "opa-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Active Community Contributor: Published whitepapers, open-source security tool contributions, patent filings, or regular speaker presence at premier industry conferences",
+   "short": "백서·오픈소스 보안 도구 기여·특허·업계 콘퍼런스 발표 경력이 있으면 더 좋음.",
+   "why": "공고가 예로 든 Identiverse 는 신원 분야 콘퍼런스 [51], fwd:cloudsec 은 클라우드 보안 실무 콘퍼런스입니다.[50] 바깥에 설명해 본 사람은 안에서도 설득을 잘한다는 판단으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**오픈소스 기여** — SPIFFE·OPA 같은 신원·정책 프로젝트에 코드나 문서 기여.[18][28]",
+     "**발표** — 자기 회사의 신원 이전기(예: 정적 키 → 작업 신원)를 숫자와 함께."
+    ]
+   },
+   "how_far": "필수가 아닌 우대입니다. 없으면 사내 기술 공유·블로그 글로 '남에게 설명해 본 기록'을 보여 줍니다 {추론}.",
+   "refs": [18, 28, 50, 51],
+   "study": ["staffeng"]
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "Coupang Careers · Sr. Staff Security Engineer (IAM)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8416015", "kind": "posting", "date": "2026-11", "note": "근무지 Seoul. 업무·자격·우대, 기술 칸 AWS·GCP·Go·Java·Kubernetes·Python·Terraform·gRPC. 전형 서류 → 직무 적합성 → 핵심 역량 → 최종 합격. 연봉·복지 칸 없음"},
+  {"n": 2, "title": "Coupang Careers · Staff IAM Engineer (IAM Architecture & Governance)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8172668", "kind": "posting", "note": "같은 조직 — IGA·NHI 실행, IGA 제품 Saviynt, 8년 이상(같은 회사 다른 풀이에서 확인)"},
+  {"n": 3, "title": "리멤버 · [쿠팡] Senior Security Engineer (Enterprise Auth Engineering)", "url": "https://career.rememberapp.co.kr/job/posting/246963", "kind": "posting", "note": "서울 — SSO·MFA·동적 권한·PAM, Okta·SGNL 맞춤 솔루션 문서화, 우대 SailPoint·Saviynt·CyberArk(다른 풀이에서 확인)"},
+  {"n": 4, "title": "Coupang Careers · Senior Staff, Security Engineer (gh_jid 8124210)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8124210", "kind": "posting", "note": "같은 보안 조직 Senior Staff — 12년 이상, Lv. 7, 미국 시장 기본급 $209,000~$360,000(다른 풀이에서 확인)"},
+  {"n": 5, "title": "Coupang Careers · Senior Staff security engineer (Seoul, 보안 아키텍처)", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8239014", "kind": "posting", "note": "같은 서울 보안 조직 — 설계 검토, 신원·권한 표준"},
+  {"n": 6, "title": "Coupang Careers · Director Backend Engineering (Security Infrastructure), Singapore", "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8040145", "kind": "posting", "note": "키 관리·서비스 신원·동적 권한·제로 트러스트, 다른 지역 클라우드 공고의 SPIFFE/SPIRE·OPA(다른 풀이에서 확인)"},
+  {"n": 7, "title": "보안뉴스 · [쿠팡 해킹] 서명키 하드코딩 탓에 갱신 못해… 과기정통부가 말하는 쿠팡 해킹의 원인은", "url": "https://www.boannews.com/news/articleView.html?idxno=142059", "kind": "news", "date": "2026-02-10", "note": "민관합동조사단 — 서명 키 하드코딩·미교체, 정상 서명 토큰이면 통과"},
+  {"n": 8, "title": "바이라인네트워크 · 쿠팡이 보안에서 실패한 것들", "url": "https://byline.network/2026/06/11-664/", "kind": "news", "date": "2026-06-11", "note": "개인정보위 의결 — 시정명령(키 관리 정비·접근 통제 강화)"},
+  {"n": 9, "title": "디지털데일리 · 쿠팡 CISO \"개인정보 유출 후 키 관리·모니터링 개선…보안 투자 지속\" [2026 국감]", "url": "https://www.ddaily.co.kr/page/view/2026100616443305036", "kind": "news", "date": "2026-10-06", "note": "키 관리체계 정비, 하드웨어 기반 키 관리 강화, 패스키 도입"},
+  {"n": 10, "title": "Board Cybersecurity · Coupang 10-K(2025 회계연도) 사이버보안 항목 정리", "url": "https://www.board-cybersecurity.com/annual-reports/tracker/20260226-coupang-inc-cybersecurity-10k", "kind": "reference", "date": "2026-02-26", "note": "ISO 27001·ISMS-P 인증"},
+  {"n": 11, "title": "SEC EDGAR · Coupang, Inc. Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1834584/000183458426000024/cpng-20251231.htm", "kind": "company", "note": "미국 상장사 연차보고서 — 사업 지역(한국·대만), 파페치 인수, 내부통제"},
+  {"n": 12, "title": "Business Wire · Coupang Completes Acquisition of Farfetch", "url": "https://www.businesswire.com/news/home/20240130015000/en/Coupang-Completes-Acquisition-of-Farfetch/", "kind": "news", "date": "2024-01-31", "note": "회사 보도자료 — 2024-01-30 인수 완료"},
+  {"n": 13, "title": "Coupang Engineering · Accelerating Coupang's AI Journey with LLMs", "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/", "kind": "company", "note": "사내 LLM 활용(상품 이해·분류·약한 라벨 생성)과 ML 플랫폼"},
+  {"n": 14, "title": "바이라인네트워크 · 엔비디아 풀 스택 장착한 쿠팡, AI 팩토리 구축한다", "url": "https://byline.network/2026/03/18_291774/", "kind": "news", "date": "2026-03-18", "note": "GTC 2026 — 사내 GPU 클라우드(CIC) 위 셀프서비스 AI 팩토리"},
+  {"n": 15, "title": "NIST SP 800-207 · Zero Trust Architecture", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "kind": "reference", "date": "2020-08"},
+  {"n": 16, "title": "Google Research · BeyondCorp: A New Approach to Enterprise Security", "url": "https://research.google/pubs/beyondcorp-a-new-approach-to-enterprise-security/", "kind": "reference", "date": "2014", "note": "다른 회사 — 사내망 특권 없애기"},
+  {"n": 17, "title": "NIST SP 800-162 · Guide to Attribute Based Access Control (ABAC)", "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final", "kind": "reference", "note": "RBAC 와 ABAC 의 차이"},
+  {"n": 18, "title": "Open Policy Agent 문서", "url": "https://www.openpolicyagent.org/docs/latest/", "kind": "reference", "note": "Rego 정책, 서비스 옆 판정"},
+  {"n": 19, "title": "Cedar Policy Language 문서", "url": "https://docs.cedarpolicy.com/", "kind": "reference"},
+  {"n": 20, "title": "Google · Zanzibar: Google's Consistent, Global Authorization System (USENIX ATC 2019)", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "kind": "reference", "note": "다른 회사 — 관계 기반 권한, p95 10ms 미만"},
+  {"n": 21, "title": "CrowdStrike · CrowdStrike to Acquire SGNL to Transform Identity Security for the AI Era", "url": "https://ir.crowdstrike.com/news-releases/news-release-details/crowdstrike-acquire-sgnl-transform-identity-security-ai-era", "kind": "reference", "date": "2026-01-08", "note": "사람·기계·AI 에이전트 신원의 계속 판정"},
+  {"n": 22, "title": "OpenID Foundation · Shared Signals Working Group (CAEP·RISC)", "url": "https://openid.net/wg/sharedsignals/", "kind": "reference", "note": "세션 중 위험 신호를 시스템끼리 주고받는 표준"},
+  {"n": 23, "title": "Microsoft Learn · What is Microsoft Entra Privileged Identity Management?", "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure", "kind": "reference", "note": "다른 회사 제품 — 자격만 두고 쓸 때 활성화(JIT)"},
+  {"n": 24, "title": "Teleport 문서 · Access Requests·Session Recording", "url": "https://goteleport.com/docs/", "kind": "reference", "note": "오픈소스 — JIT 신청·짧은 인증서·세션 녹화"},
+  {"n": 25, "title": "NIST SP 800-53 Rev. 5 · Security and Privacy Controls", "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", "kind": "reference", "note": "AC-2 계정 관리·AC-5 직무 분리·AC-6 최소 권한"},
+  {"n": 26, "title": "Oracle · Micro-Certifications in Oracle Access Governance: Event Driven Access Reviews", "url": "https://docs.oracle.com/en/cloud/paas/access-governance/moaao", "kind": "reference", "note": "다른 회사 제품 — 이벤트 기반 검토"},
+  {"n": 27, "title": "OWASP · Non-Human Identities Top 10", "url": "https://owasp.org/www-project-non-human-identities-top-10/", "kind": "reference", "date": "2025"},
+  {"n": 28, "title": "SPIFFE · Concepts", "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/", "kind": "reference", "note": "작업 신원·SVID·증명(attestation)"},
+  {"n": 29, "title": "Uber Engineering · Our Journey Adopting SPIFFE/SPIRE at Scale", "url": "https://www.uber.com/blog/our-journey-adopting-spiffe-spire/", "kind": "reference", "note": "다른 회사 — 대규모 도입기"},
+  {"n": 30, "title": "Kubernetes 문서 · Service Accounts", "url": "https://kubernetes.io/docs/concepts/security/service-accounts/", "kind": "reference"},
+  {"n": 31, "title": "Google Cloud · Workload Identity Federation", "url": "https://cloud.google.com/iam/docs/workload-identity-federation", "kind": "reference", "note": "서비스 계정 키 없이 외부 신원으로 임시 권한"},
+  {"n": 32, "title": "GitHub Docs · About security hardening with OpenID Connect", "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", "kind": "reference"},
+  {"n": 33, "title": "HashiCorp Vault · Secrets engines", "url": "https://developer.hashicorp.com/vault/docs/secrets", "kind": "reference", "note": "정적·동적 비밀"},
+  {"n": 34, "title": "AWS IAM · Security best practices", "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html", "kind": "reference", "note": "임시 자격 증명, 최소 권한, 미사용 권한 제거"},
+  {"n": 35, "title": "OWASP GenAI · LLM06:2025 Excessive Agency", "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "kind": "reference", "note": "과한 기능·권한·자율성, 사람 승인"},
+  {"n": 36, "title": "Model Context Protocol · Authorization (specification)", "url": "https://modelcontextprotocol.io/specification/latest/basic/authorization", "kind": "reference", "note": "MCP 서버 = OAuth 자원 서버"},
+  {"n": 37, "title": "RFC 8693 · OAuth 2.0 Token Exchange", "url": "https://www.rfc-editor.org/rfc/rfc8693", "kind": "reference", "note": "대신 행동(delegation)·act 클레임"},
+  {"n": 38, "title": "RFC 6749 · The OAuth 2.0 Authorization Framework", "url": "https://www.rfc-editor.org/rfc/rfc6749", "kind": "reference"},
+  {"n": 39, "title": "OpenID Connect Core 1.0", "url": "https://openid.net/specs/openid-connect-core-1_0.html", "kind": "reference"},
+  {"n": 40, "title": "OASIS · SAML V2.0 표준 문서", "url": "https://docs.oasis-open.org/security/saml/v2.0/", "kind": "reference"},
+  {"n": 41, "title": "W3C · Web Authentication Level 2", "url": "https://www.w3.org/TR/webauthn-2/", "kind": "reference", "note": "패스키의 웹 표준"},
+  {"n": 42, "title": "Okta · Workforce Identity", "url": "https://www.okta.com/workforce-identity/", "kind": "reference"},
+  {"n": 43, "title": "SailPoint · SailPoint closes Entro Security acquisition", "url": "https://www.sailpoint.com/press-releases/sailpoint-closes-entro-security-acquisition", "kind": "reference", "date": "2026-06-29"},
+  {"n": 44, "title": "HashiCorp Terraform 문서", "url": "https://developer.hashicorp.com/terraform/docs", "kind": "reference"},
+  {"n": 45, "title": "RFC 8705 · OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens", "url": "https://www.rfc-editor.org/rfc/rfc8705", "kind": "reference"},
+  {"n": 46, "title": "RFC 8555 · Automatic Certificate Management Environment (ACME)", "url": "https://www.rfc-editor.org/rfc/rfc8555", "kind": "reference"},
+  {"n": 47, "title": "CA/Browser Forum · Ballot SC-081v3 (인증서 유효기간 단축 일정)", "url": "https://cabforum.org/2025/04/11/ballot-sc081v3-introduce-schedule-of-reducing-validity-and-data-reuse-periods/", "kind": "reference", "date": "2025-04-11", "note": "2029-03-15 부터 47일"},
+  {"n": 48, "title": "HashiCorp Vault · PKI secrets engine", "url": "https://developer.hashicorp.com/vault/docs/secrets/pki", "kind": "reference"},
+  {"n": 49, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference"},
+  {"n": 50, "title": "fwd:cloudsec", "url": "https://fwdcloudsec.org/", "kind": "reference", "note": "클라우드 보안 실무 콘퍼런스"},
+  {"n": 51, "title": "Identiverse", "url": "https://identiverse.com/", "kind": "reference", "note": "신원 보안 콘퍼런스"},
+  {"n": 52, "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)", "url": "https://jasoseol.com/companies/192", "kind": "reference", "note": "쿠팡(주) 값, 기준일 표기 없음 — 같은 회사 다른 풀이와 같은 값"},
+  {"n": 53, "title": "원티드 · 쿠팡 회사 페이지", "url": "https://www.wanted.co.kr/company/53", "kind": "reference", "date": "2026-11-26", "note": "국민연금 기반 평균 연봉 58,563,884원·인원 11,053명(2026-09-28 갱신)"},
+  {"n": 54, "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)", "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm", "kind": "company", "date": "2026", "note": "2025 회계연도 전 직원 보수 중간값"},
+  {"n": 55, "title": "Coupang Careers · Why Coupang (문화와 복지제도)", "url": "https://www.coupang.jobs/kr/why-coupang/", "kind": "company"},
+  {"n": 56, "title": "원티드 · [쿠팡] Staff Security Engineer (Authentication & Access/IAM)", "url": "https://www.wanted.co.kr/wd/397713", "kind": "posting", "note": "같은 IAM 갈래 국내 공고 — 근무지 서울 광진구, 복리후생 칸"},
+  {"n": 57, "title": "Coupang Careers · Seoul", "url": "https://www.coupang.jobs/en/locations/seoul/", "kind": "company", "note": "서울 사무소 — 이스트폴 타워(광진구 아차산로 412)·로켓랩"},
+  {"n": 58, "title": "국가법령정보센터 · 개인정보의 안전성 확보조치 기준", "url": "https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준", "kind": "reference", "note": "제5조 접근 권한 관리"},
+  {"n": 59, "title": "PCAOB · AS 2201 An Audit of Internal Control Over Financial Reporting", "url": "https://pcaobus.org/oversight/standards/auditing-standards/details/AS2201", "kind": "reference", "note": "SOX 404 내부통제 감사 기준"},
+  {"n": 60, "title": "머니투데이 · \"퇴사자가 로그인 키 따로 노트북 저장\"…조사단이 밝힌 쿠팡의 잘못", "url": "https://www.mt.co.kr/tech/2026/02/10/2026021013535454383", "kind": "news", "date": "2026-02-10", "note": "재직 개발자 노트북에도 서명 키, 개발·운영 미분리"},
+  {"n": 61, "title": "Saviynt · Introducing Zuma, the Enterprise AI Identity Security Platform", "url": "https://saviynt.com/blog/introducing-zuma-the-enterprise-ai-identity-security-platform", "kind": "reference", "date": "2026"}
+ ],
+ "resources": [
+  {"id": "identity-attack-vectors", "title": "Identity Attack Vectors (2판)", "by": "Morey J. Haber · Darran Rolls · Apress · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/identity-attack-vectors/9798868802331/", "why": "IGA·PAM·기계 계정을 공격자 눈으로 한 권에 — 다섯 갈래 전체 지도를 그리는 첫 줄에 맞는 큰 그림."},
+  {"id": "wilson-iam", "title": "Solving Identity Management in Modern Applications (2판)", "by": "Yvonne Wilson · Abhishek Hingnikar · Apress · 2022", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/-/9781484282618", "why": "계정 생애주기와 SAML·OIDC·OAuth — 접근 관리·SSO 요건의 바탕."},
+  {"id": "oauth-in-action", "title": "OAuth 2 in Action", "by": "Justin Richer · Antonio Sanso · Manning · 2017", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.manning.com/books/oauth-2-in-action", "why": "토큰 범위·위임을 직접 구현하며 익힌다 — AI 에이전트 토큰 설계 줄과 우대 '위임 프로토콜'의 기초."},
+  {"id": "zero-trust-networks", "title": "Zero Trust Networks (2판)", "by": "Razi Rais 외 · O'Reilly · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/zero-trust-networks/9781492096580/", "why": "경계 모델을 버리고 기기·사용자·작업 신원으로 신뢰를 매기는 설계 — '계속 적응하는 신뢰' 줄."},
+  {"id": "policy-as-code", "title": "Policy as Code", "by": "Jimmy Ray · O'Reilly · 2024", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/", "why": "OPA·Kyverno 등으로 정책을 코드로 쓰고 시험·배포 — ABAC/PBAC 전환과 Policy as Code 요건."},
+  {"id": "bulletproof-tls", "title": "Bulletproof TLS and PKI (2판)", "by": "Ivan Ristić · Feisty Duck · 2022", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.feistyduck.com/books/bulletproof-tls-and-pki/", "why": "인증서 사슬·폐기·TLS 설정을 실무 눈높이로 — 우대 'mTLS·사내 PKI'."},
+  {"id": "staffeng", "title": "Staff Engineer: Leadership beyond the management track", "by": "Will Larson · 2021 (웹에서 무료로 읽기)", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://staffeng.com/book", "why": "보고 관계 없이 조직을 움직이는 법 — 영향력 요건과 멘토링 줄."},
+  {"id": "nist-zta", "title": "NIST SP 800-207 · Zero Trust Architecture", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "why": "제로 트러스트의 공용 낱말(정책 결정점·집행점) — 설계 문서를 쓸 때 기준이 된다."},
+  {"id": "nist-abac", "title": "NIST SP 800-162 · Guide to ABAC", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final", "why": "속성 기반 판정의 구조와 RBAC 와의 차이 — ABAC/PBAC 전환 줄."},
+  {"id": "opa-docs", "title": "Open Policy Agent 문서", "by": "OPA 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.openpolicyagent.org/docs/latest/", "why": "Rego 정책과 테스트를 로컬에서 바로 — Policy as Code 요건."},
+  {"id": "zanzibar", "title": "Zanzibar: Google's Consistent, Global Authorization System", "by": "Google · USENIX ATC 2019", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/", "why": "대규모·저지연 권한 판정 설계의 원전 — 우대 '대용량 권한 판정'."},
+  {"id": "entra-pim", "title": "Microsoft Entra Privileged Identity Management", "by": "Microsoft Learn", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.microsoft.com/en-us/entra/id-governance/privileged-identity-management/pim-configure", "why": "자격만 두고 쓸 때 활성화하는 JIT 를 체험 테넌트에서 직접 — ZSP 줄의 실습장."},
+  {"id": "teleport-docs", "title": "Teleport 문서", "by": "Teleport (오픈소스)", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://goteleport.com/docs/", "why": "짧은 인증서·접근 신청·세션 녹화를 한 흐름으로 — 임시 자격 증명 중개(ephemeral broker)의 실제 모양."},
+  {"id": "owasp-nhi", "title": "OWASP Non-Human Identities Top 10", "by": "OWASP · 2025", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://owasp.org/www-project-non-human-identities-top-10/", "why": "기계 계정 위험 10가지 — NHI 전략 줄의 공통어."},
+  {"id": "spiffe-docs", "title": "SPIFFE · Concepts", "by": "SPIFFE 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/", "why": "작업 신원과 짧은 인증서 발급 — NHI 자격 요건의 SPIFFE/SPIRE."},
+  {"id": "k8s-sa", "title": "Kubernetes · Service Accounts", "by": "Kubernetes 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://kubernetes.io/docs/concepts/security/service-accounts/", "why": "파드 토큰의 대상·만료와 RBAC — 쿠버네티스 서비스 계정 요건."},
+  {"id": "gcp-wif", "title": "Google Cloud · Workload Identity Federation", "by": "Google Cloud 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cloud.google.com/iam/docs/workload-identity-federation", "why": "키 파일 없이 외부 신원으로 클라우드 권한 받기 — 작업 신원 연동 요건."},
+  {"id": "aws-iam-bp", "title": "AWS IAM · Security best practices", "by": "AWS 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html", "why": "임시 자격 증명·최소 권한·미사용 권한 걷기 — 클라우드 요건과 권한 불어남 줄."},
+  {"id": "vault-docs", "title": "HashiCorp Vault · Secrets engines", "by": "HashiCorp 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developer.hashicorp.com/vault/docs/secrets", "why": "동적 비밀·사내 PKI — 하드코딩 비밀 제거와 AI 에이전트용 동적 발급."},
+  {"id": "gh-oidc", "title": "GitHub Actions · Security hardening with OpenID Connect", "by": "GitHub Docs", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.github.com/en/actions/security-for-github-actions/security-hardening-your-deployments/about-security-hardening-with-openid-connect", "why": "파이프라인에서 저장된 키를 없애는 방법 — 자동화 파이프라인 줄."},
+  {"id": "owasp-llm", "title": "OWASP LLM06:2025 Excessive Agency", "by": "OWASP GenAI Security Project", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/", "why": "AI 에이전트의 권한이 왜 위험한지와 줄이는 법 — AI 신원 거버넌스 줄."},
+  {"id": "mcp-auth", "title": "Model Context Protocol · Authorization", "by": "MCP 명세", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://modelcontextprotocol.io/specification/latest/basic/authorization", "why": "AI 도구 연결에 OAuth 를 어떻게 얹었나 — 에이전트 자격 증명·범위 설계의 실제 표준."},
+  {"id": "nist-800-53", "title": "NIST SP 800-53 Rev. 5", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", "why": "AC-2·AC-5·AC-6 — 직무 분리·최소 권한·계정 관리를 통제 낱말로."},
+  {"id": "kisa-ismsp", "title": "ISMS-P 인증 제도 안내", "by": "한국인터넷진흥원(KISA)", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://isms.kisa.or.kr/", "why": "국내 인증의 접근 통제 항목 — 규제 자문 줄에서 함께 맞추는 국내 기준."},
+  {"id": "entra-lcw", "title": "Microsoft Entra · Lifecycle workflows", "by": "Microsoft Learn", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.microsoft.com/en-us/entra/id-governance/what-are-lifecycle-workflows", "why": "IGA 의 입사·이동·퇴사 자동화를 무료 테넌트에서 — IGA 플랫폼 요건의 개념 실습."},
+  {"id": "threat-modeling", "title": "OWASP · Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "신뢰 경계·데이터 흐름으로 설계를 검토하는 틀 — 설계·인수합병 검토 줄."},
+  {"id": "go-tour", "title": "A Tour of Go", "by": "Go 공식", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://go.dev/tour/", "why": "요건의 Go — 작은 판정·발급 서비스를 쓸 만큼."},
+  {"id": "book-security", "title": "스프링 시큐리티 완전 정복 (우리 사이트 책)", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/spring-security", "why": "OAuth2·OIDC 가 HTTP 로 실제 어떻게 오가는지 — 프로토콜 요건을 눈으로."}
+ ],
+ "study_path": [
+  {"title": "신원 다섯 갈래의 지도", "time": "2주", "goal": "IGA·AM·PAM·NHI·AI 신원을 구분하고, 퇴사 한 건·키 유출 한 건에서 어느 갈래가 무엇을 끊는지 그릴 수 있다.", "task": "가상 회사(직원 50명·서비스 20개·클라우드 2개)의 신원 지도를 한 장으로 그리고, '퇴사'와 '서명 키 유출' 두 사건의 대응 순서를 갈래별로 적는다.", "resources": ["identity-attack-vectors", "wilson-iam", "nist-zta", "book-security"]},
+  {"title": "프로토콜과 정책 엔진", "time": "3주", "goal": "OIDC·OAuth 토큰을 검증하고, 같은 판정을 RBAC 와 OPA 정책으로 각각 구현해 차이를 설명한다.", "task": "작은 API 하나에 OIDC 로그인을 붙이고, 판정을 OPA 사이드카로 옮겨 '관리 기기·위험 점수' 속성을 더한다. 판정 지연을 재서 표로 남긴다.", "resources": ["oauth-in-action", "opa-docs", "nist-abac", "policy-as-code"]},
+  {"title": "상시 특권 0 과 기계 신원", "time": "3주", "goal": "관리자 권한을 JIT 로 바꾸고, 정적 키 없이 서비스·파이프라인이 권한을 받게 만든다.", "task": "kind 클러스터에 SPIRE 를 올려 두 서비스가 mTLS 로 통신하게 하고, Vault 동적 DB 비밀을 붙인다. GitHub Actions 는 OIDC 로 클라우드에 키 없이 접속하게 바꾸고, 운영 DB 접근은 Teleport 신청·승인으로만 되게 한다.", "resources": ["spiffe-docs", "k8s-sa", "vault-docs", "gh-oidc", "teleport-docs", "entra-pim"]},
+  {"title": "AI 에이전트 신원", "time": "2주", "goal": "에이전트가 사용자 대신 데이터를 물을 때 범위를 줄인 짧은 토큰과 행 단위 판정을 붙인다.", "task": "가상 상담 에이전트(도구 2개)를 MCP 서버 뒤에 두고, 토큰 교환으로 '사용자 ∩ 에이전트 ∩ 작업' 범위의 5분짜리 토큰을 발급해 개인정보 열이 가려지는지 확인한다.", "resources": ["mcp-auth", "owasp-llm", "oauth-in-action"]},
+  {"title": "설계자로 말하기 (계속)", "time": "계속", "goal": "위 결과를 설계 문서·표준·검토 기준표로 만들어 다른 팀이 따라 쓰게 설득할 수 있다.", "task": "'정적 키 0 으로 가는 1년 로드맵' 설계 문서(목표·비목표·대안·단계·측정 지표)를 쓰고, 인수한 가상 회사의 신원 검토 체크리스트를 붙인다.", "resources": ["staffeng", "threat-modeling", "nist-800-53", "kisa-ismsp"]}
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다. 쿠팡(주) 집계(초봉 약 3,531만 · 평균 약 5,175만, 국민연금 기반 평균 약 5,856만)는 현장 인력이 섞인 회사 전체 값이라 **경력 12년 이상 Sr. Staff 와 거리가 멀다**",
+  "rows": [
+   {"label": "공고 표기 연봉", "value": "표기 없음", "basis": "공고 · 2026년", "note": "회사 채용 사이트 본문에 급여 칸이 없다 [1]"},
+   {"label": "쿠팡(주) 신입 초봉", "value": "약 3,531만원", "amount": 3531, "basis": "공공데이터 집계", "note": "자소설닷컴이 공공데이터로 계산한 쿠팡(주) 값. 기준 연도·직군 구분이 없다 [52]"},
+   {"label": "쿠팡(주) 직원 평균", "value": "약 5,175만원", "amount": 5175, "basis": "공공데이터 집계", "note": "같은 집계의 평균 — 경력직·현장 인력이 섞인 회사 전체 값 [52]"},
+   {"label": "쿠팡 직원 평균 (국민연금 기반)", "value": "58,563,884원", "amount": 5856, "basis": "국민연금 기반 집계 · 2026-09", "note": "원티드 회사 페이지, 인원 11,053명 기준 [53]. 국민연금 보험료 상한 때문에 고연봉자는 낮게 잡힌다"},
+   {"label": "같은 보안 조직 Senior Staff 기본급 (미국 시장)", "value": "연 $209,000 ~ $360,000", "basis": "공고 · 2026년 (미국 시장)", "note": "같은 직급 이름의 다른 자리(gh_jid 8124210)의 미국 지역 시장 범위 [4]. 서울 연봉으로 읽을 근거는 없다"},
+   {"label": "쿠팡 Inc. 전 직원 보수 중간값", "value": "3만 3,831달러 / 년", "basis": "공시(미국 위임장) · 2025년", "note": "CEO 를 뺀 전 세계 직원의 가운데 값 [54]"}
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc. 라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 위 평균들은 초봉이 아니고, 물류·현장 직원이 많은 회사 전체 값이다 [52][53]. 금액은 전형 마지막 처우 단계에서 정해진다 [1]. 이 직급의 서울 시세를 보여 주는 공개 숫자는 찾지 못했다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "근무 방식", "detail": "주 5일 유연근무제, 라이프스타일에 따른 자율 책임근무"},
+   {"name": "휴가", "detail": "사유 없는 연차 사용"},
+   {"name": "보험", "detail": "임직원 단체 상해보험, 직계가족 대상 실손보험 지원"},
+   {"name": "쇼핑 혜택", "detail": "쿠팡 구매금액의 5% 캐시백 (최대 연간 400만원)"},
+   {"name": "장비", "detail": "최신 맥북 지원"},
+   {"name": "건강", "detail": "연 1회 건강검진"},
+   {"name": "상여·경조", "detail": "명절 상여금, 경조금·경조휴가"},
+   {"name": "배움", "detail": "사내 기술공유 스터디, 외국어·업무 스킬 교육 프로그램"}
+  ],
+  "note": "같은 IAM 갈래 국내 공고(원티드, 2026년)의 복리후생 칸이다 [56]. 쿠팡 채용 사이트 'Why Coupang' 도 단체 상해보험·유급휴가·교육·유연근무를 든다 [55]. 이 공고 자체에는 복리후생 칸이 없다 [1] — 이 자리 적용 범위는 처우 단계에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 이스트폴 타워 (서울)",
+  "address": "서울특별시 광진구 아차산로 412",
+  "postal": "05050",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B4%91%EC%A7%84%EA%B5%AC%20%EC%95%84%EC%B0%A8%EC%82%B0%EB%A1%9C%20412",
+  "near": "2호선 구의역 인근 {추론}",
+  "note": "공고 근무지는 'Seoul, South Korea' 뿐이다 [1]. 같은 IAM 갈래의 국내 공고는 근무지를 서울 광진구로 적었고 [56], 쿠팡 채용 사이트는 서울 사무소로 이스트폴 타워(광진구 아차산로 412)와 로켓랩(강남구)을 든다 [57]. 이 팀이 어느 건물인지는 공고에 없다 {추론}."
+ },
+ "caveat": "쿠팡 IAM 조직이 직접 설명한 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고, 같은 보안 조직의 다른 공고들, 엔지니어링 블로그·보도자료, 2025~2026년 정부 조사·개인정보위 처분·국감 보도입니다. 쿠팡이 SGNL 을 쓴다는 것은 다른 공고의 문구로 짐작한 것입니다. ABAC·JIT·작업 신원·AI 에이전트 인가는 NIST·OWASP·MCP·RFC 와 다른 회사(구글·우버·마이크로소프트) 문서로 '보통 이런 것'을 보였습니다. AI 에이전트 신원 표준은 빠르게 바뀌는 중이라 내용이 달라질 수 있고, 예제의 이름·권한·날짜는 모두 가상입니다."
+}

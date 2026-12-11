@@ -1,0 +1,1326 @@
+{
+  "id": "airoa-senior-research-scientist-vla",
+  "company": "AI Robot Association (AIRoA)",
+  "role": "시니어 리서치 사이언티스트 — VLA(로봇 기반 모델)",
+  "team": "R&D (연구개발)",
+  "jobs": [
+    "wanted-400780"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "사진·말·로봇 자세를 한꺼번에 받아 **로봇 팔과 손의 다음 움직임을 내놓는 AI 모델(VLA)**을 학습시키고, 실제 휴머노이드·이동 로봇에 올리고, 그 결과를 논문으로 냅니다.[1] 이 회사는 2026년 11월 자체 VLA 'AIRoA-0'을 공개했고, 실제 로봇 10개 과제 평균 성공률 78%로 π0.5(27%)를 앞섰다고 밝혔습니다.[2][3]",
+    "env": "도요타 등 일본 기업이 모여 만든 로봇 협회로, 일본 정부(경제산업성·NEDO)가 205억 엔을 댄 2025~2029년도 로봇 데이터·기반 모델 사업의 실행 기관입니다.[11] 원격 조종·손에 드는 장치로 모은 수천~수만 시간 데이터와 H200 GPU로 학습하고[2][5], 데이터·모델·코드를 공개합니다.[3][12] 도쿄 오타구 헤이와지마 출근 근무입니다.[1]",
+    "oneline": "**논문을 쓰는 로봇 AI 연구원**. 데이터 정리 → 학습 → 실물 로봇 평가 → 논문까지 한 사람이 끝까지 끌고 가는 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "In this role, you will be responsible for:",
+      "short": "맡을 일 목록의 머리줄 — 아래 일곱 줄이 업무다.",
+      "why": "아래 업무는 데이터 → 학습 → 평가 → 배포 → 논문 순서로 이어집니다.[1] AIRoA-0 논문도 같은 순서(데이터 정리·사전 학습·사후 학습·실물 평가)로 쓰였습니다.[2]",
+      "flows": [
+        {
+          "caption": "VLA 한 판이 만들어지는 길 — 이 자리는 처음부터 끝까지 {추론}[1][2]",
+          "steps": [
+            "데이터 모으기 · 원격 조종·손에 드는 장치(다른 팀)",
+            "전처리 · 시각 맞추기·거르기·정규화",
+            "사전 학습 · 수천~수만 시간으로 기본기",
+            "사후 학습 · 과제별 몇 시간~수십 시간으로 다듬기",
+            "평가 · 시뮬레이션과 실물 로봇",
+            "배포 · 로봇 옆 GPU에서 실시간 추론",
+            "논문·공개 · 모델·코드·데이터"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "refs": [
+        1,
+        2
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Design and implement data preprocessing pipelines for multimodal robot datasets",
+      "short": "카메라·관절·말 지시처럼 속도가 다른 로봇 기록을 학습할 수 있는 한 줄 표로 맞추는 일.",
+      "why": "로봇 기록은 카메라 30장/초, 힘·관절 100번/초처럼 **흐름마다 빠르기가 다릅니다**. AIRoA는 이것을 10Hz 격자에 맞추고 100Hz 힘·관절 값은 칸마다 묶어 두며, 값마다 '얼마나 최신인가' 표시를 붙인다고 공개했습니다.[4] AIRoA-0도 1.74B 시점(30Hz)의 데이터를 거르기·튀는 값 찾기·시간 다시 맞추기를 거쳐 썼습니다.[2]",
+      "actually": {
+        "intro": "AIRoA가 논문에 적은 단계입니다.[2][4]",
+        "items": [
+          "**형식 바꾸기** — ROS bag·MCAP(로봇 녹화 파일)을 열 저장 중간본으로, 다시 LeRobot 데이터셋으로 바꾼다. 이 도구(rebake)는 공개돼 있다.[4]",
+          "**시각 맞추기** — 흐름마다 다른 빠르기를 한 격자에 맞추고, 카메라 프레임이 얼마나 묵었는지 같이 남긴다.[4]",
+          "**거르기 3단** — 회차(성공 표시·길이 이상치) → 동작 단위 → 신호(관절 통계·반복 프레임·튀는 값). 일부는 사람이 영상으로 직접 본다.[4]",
+          "**말 지시 붙이기** — 과제 지시와 하위 동작 지시를 구간마다 붙인다. AIRoA-0 데이터는 평균 5.5초짜리 하위 동작 1,065만 개다.[2]",
+          "**정규화** — 관절·행동 값의 범위를 맞춘다. 공개 VLA 코드는 보통 데이터 전체의 통계로 미리 계산해 둔다 {추론}[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "30Hz 카메라 + 100Hz 관절을 20Hz 격자에 맞추고, 튀는 값에 강한 정규화 고르기",
+          "body": "카메라는 '직전 프레임'을 가져오고 얼마나 묵었는지(최대 16.7ms) 같이 남깁니다. 관절은 보간합니다. 값 1,000개 중 하나가 튀면 평균·표준편차 정규화는 그 값 하나에 끌려가 z=26이 되고, 1%~99% 분위수 정규화는 보통 값들을 [-1, 1] 전체로 고르게 펼칩니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import numpy as np\ncam_t = np.arange(0, 1.0, 1/30)\njoint_t = np.arange(0, 1.0, 1/100)\njoint = np.sin(2*np.pi*joint_t)\ngrid = np.arange(0, 0.95, 1/20)\ncam_idx = np.searchsorted(cam_t, grid + 1e-9, side=\"right\") - 1\nlag_ms = (grid - cam_t[cam_idx]) * 1000\njoint_on_grid = np.interp(grid, joint_t, joint)\nprint(len(grid), \"%.1fms\" % lag_ms.max())\nprint(np.round(joint_on_grid[:4], 3))\nacts = np.concatenate([np.random.default_rng(0).normal(0, 0.02, 999), [0.9]])\nq01, q99 = np.quantile(acts, [0.01, 0.99])\nnorm = np.clip(2*(acts-q01)/(q99-q01)-1, -1, 1)\nz = (acts-acts.mean())/acts.std()\nprint(\"%.2f\" % (norm[:-1].max()-norm[:-1].min()))\nprint(\"%.2f z=%.1f\" % (z[:-1].max()-z[:-1].min(), z[-1]))\n# 19 16.7ms\n# [0.    0.309 0.588 0.809]\n# 2.00\n# 4.03 z=26.1"
+        }
+      ],
+      "how_far": "수집 장치·변환 도구는 데이터 엔지니어와 같이 만들고 {추론}, 이 자리는 **무엇을 어떻게 걸러야 모델이 좋아지나**를 정하고 증명합니다. 최소선은 공개 로봇 데이터셋(LeRobot·Open X-Embodiment) 하나를 받아 시각 맞추기·정규화 통계·학습용 묶음까지 직접 만들어 본 경험입니다.[24][37]",
+      "refs": [
+        2,
+        4,
+        13,
+        24,
+        37
+      ],
+      "study": [
+        "lerobot-docs",
+        "airoa-moma-paper",
+        "oxe"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Train VLA models using supervised learning, RL, fine-tuning, RLHF, and training from scratch",
+      "short": "따라 하기 학습·강화학습·미세 조정·사람 선호 학습·처음부터 학습까지, VLA를 여러 방식으로 학습시킨다.",
+      "why": "VLA(Vision-Language-Action)는 사진과 말 지시를 읽는 큰 모델(VLM)에 **행동을 내는 머리**를 붙인 것입니다.[13][15] AIRoA-0은 공개 π0.5 체크포인트에서 출발해 1만 6천여 시간으로 사전 학습하고 과제별로 사후 학습했습니다.[2] 같은 회사 CoRL 2026 논문 CounterAlign은 시연을 바꿔 붙여 '틀린 예'를 만들고 그것으로 보상을 만들어 **오프라인 강화학습**을 합니다.[6][7]",
+      "actually": {
+        "intro": "공고의 다섯 낱말을 이 회사 논문에 대어 보면 이렇습니다.",
+        "items": [
+          "**지도 학습(따라 하기)** — 사람 시연의 다음 행동을 맞히게 한다. AIRoA-0의 행동 머리는 흐름 맞추기(flow matching, 잡음에서 행동으로 가는 길을 배우는 방법)로 학습한다.[2][13]",
+          "**미세 조정** — 과제마다 3.3~25.8시간 데이터로 2만 번 갱신, H200 8장 한 대에서 4시간 안쪽.[2]",
+          "**처음부터 학습** — 큰 사전 학습. AIRoA-0은 배치 2,048로 30만 걸음, 데이터를 두 배로 늘릴 때마다 손실이 약 2.4% 준다는 규모 법칙을 보였다.[2]",
+          "**강화학습** — AIRoA-0 자체는 강화학습·로봇 위 보정 없이 만들었다고 밝혔다.[2] 강화학습은 CounterAlign 쪽에서 오프라인으로 쓴다.[7]",
+          "**RLHF** — 사람이 두 결과 중 나은 쪽을 고르면 그 선호로 보상 모델을 만들고 그 보상으로 정책을 다듬는다. 원래 언어 모델에서 나온 방법이다.[16]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "선호 쌍 손실과 희소·밀집 보상",
+          "body": "사람이 고른 쪽 점수가 2만큼 높으면 손실이 0.127로 작고, 거꾸로면 2.127로 큽니다. 4단계 중 3단계까지 한 회차는 '성공만 1점' 보상으로는 0점이지만 단계 보상으로는 0.75를 받습니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\ndef pair_loss(r_w, r_l):\n    return -math.log(1/(1+math.exp(-(r_w - r_l))))\nfor rw, rl in [(0.0, 0.0), (2.0, 0.0), (0.0, 2.0)]:\n    print(rw, rl, round(pair_loss(rw, rl), 3))\nstages = [\"grasp\", \"lift\", \"move\", \"place\"]\ndone = 3\nprint(1 if done == len(stages) else 0, done/len(stages))\n# 0.0 0.0 0.693\n# 2.0 0.0 0.127\n# 0.0 2.0 2.127\n# 0 0.75"
+        }
+      ],
+      "how_far": "모든 방식을 다 해 본 사람은 드뭅니다 {추론}. 최소선은 **공개 VLA(π0·OpenVLA 등)를 받아 내 데이터로 미세 조정하고 성공률을 재 본 것** + 강화학습 기본(정책 경사·오프라인 RL)을 식으로 설명하는 것입니다.[12][23] 시니어라 어떤 방식을 언제 쓸지 고르는 판단까지 기대합니다 {추론}.",
+      "refs": [
+        2,
+        6,
+        7,
+        12,
+        13,
+        15,
+        16,
+        23
+      ],
+      "study": [
+        "pi0",
+        "pi05",
+        "openvla",
+        "cs285",
+        "airoa-0-code",
+        "lec-cs231n-robot"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Develop and evaluate models in both simulation and on physical robots",
+      "short": "모델을 시뮬레이션과 실제 로봇 양쪽에서 시험한다 — 둘의 점수는 다르게 나온다.",
+      "why": "실물 평가는 느리고 비쌉니다 — AIRoA-0은 과제마다 15번씩, 10개 과제를 실제 양팔 로봇으로 돌렸습니다.[2] 그래서 빠른 비교는 시뮬레이션으로 합니다. 같은 회사 S2·CounterAlign 논문은 시뮬레이션 묶음 LIBERO·LIBERO-PRO와 실물(TX-G2·HSR) 둘 다 보고했습니다.[7][8]",
+      "actually": {
+        "items": [
+          "**시뮬레이션 묶음** — LIBERO(물체·위치·목표를 바꾼 조작 과제 모음)에서 수백 번 돌려 빠르게 비교한다.[18]",
+          "**실물-시뮬 맞추기** — SIMPLER는 실제 로봇 영상과 비슷하게 꾸민 시뮬레이션 점수가 실물 순위를 따라가는지 본다.[19]",
+          "**실물 평가** — 같은 물건 배치로 여러 번, 부분 점수(단계별)까지 매긴다. AIRoA-0은 부분 점수를 줬다.[2]",
+          "**여러 몸(embodiment)** — 같은 모델을 Franka·TX-G2·OpenArm·UR 팔에서 시험했다.[2]"
+        ]
+      },
+      "how_far": "평가 장비·로봇 운영은 다른 팀이 돕지만 {추론}, **무엇으로 몇 번 재야 결론이 나는지**는 연구원이 정합니다. 최소선은 MuJoCo나 LIBERO에서 정책을 돌려 성공률을 내 본 것과, 실물 몇 번 시험의 결과를 과장하지 않고 읽는 법입니다.[18][25]",
+      "refs": [
+        2,
+        7,
+        8,
+        18,
+        19,
+        25
+      ],
+      "study": [
+        "libero",
+        "simpler",
+        "mujoco-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Improve training robustness and efficiency through algorithmic innovation",
+      "short": "새 학습 방법을 만들어 모델이 덜 흔들리고 더 적은 데이터·계산으로 배우게 한다.",
+      "why": "이 회사의 최근 논문이 바로 이것입니다. S2는 이미지 토큰의 20%만 보게 하는 '시각 증거 예산'과 단계별 지시를 더해 처음 보는 상황에서도 덜 무너지게 했고(실물 하위 동작 성공 54.2% → 79.0%)[8], AIRoA-0은 흐름 맞추기 행동 머리를 추론 때 10번이 아니라 2번만 돌리는 흘려 내보내기 방식을 썼습니다.[2]",
+      "actually": {
+        "items": [
+          "**튼튼함(robustness)** — 배경·조명·물건 위치가 바뀌어도 성공률이 덜 떨어지게. 필요 없는 화면을 덜 보게 하는 것이 S2의 길이다.[8]",
+          "**효율** — 같은 성능을 더 적은 데이터·GPU 시간으로. 사후 학습을 GPU 8장 4시간 안에 끝낸 것이 AIRoA-0의 자랑이다.[2]",
+          "**시뮬레이션→실물 차이 줄이기** — 시뮬레이션의 색·마찰·질량을 일부러 흔들어 학습하는 도메인 무작위화가 대표적이다.[21]"
+        ]
+      },
+      "how_far": "남이 낸 방법을 돌리는 것에서 그치지 않고 **왜 되는지 가설 → 작은 실험 → 절제 실험(하나씩 빼 보기)**으로 증명하는 것이 이 줄의 뜻입니다 {추론}.",
+      "refs": [
+        2,
+        8,
+        21
+      ],
+      "study": [
+        "s2-page",
+        "domain-rand",
+        "diffusion-policy"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Analyze model performance and propose enhancements based on empirical results",
+      "short": "실험 결과를 숫자로 읽고 어디서 실패하는지 찾아 다음 개선안을 낸다.",
+      "why": "AIRoA-0은 비교 모델마다 행동 묶음 길이·빈도·학습 걸음 수를 바꿔 가장 좋은 값을 골라 주고 자기 모델은 한 설정으로 비교했다고 적었습니다 — 비교를 공정하게 하려는 설계입니다.[2] 과제별로 보면 이어폰 넣기는 30%로 다른 과제(73~97%)보다 크게 낮았습니다.[2]",
+      "actually": {
+        "items": [
+          "**과제별·단계별 쪼개 보기** — 평균 78%보다 '어느 과제의 어느 단계에서 떨어지나'가 다음 일을 정한다.[2]",
+          "**불확실성 따지기** — 15번 시험의 차이는 생각보다 작은 근거다(아래 예).",
+          "**실패 영상 분류** — 잡기 실패·위치 오차·멈춤처럼 나눠 세면 데이터를 더 모을지, 모델을 바꿀지 정할 수 있다 {추론}.",
+          "**규모 법칙** — 데이터를 늘리면 얼마나 좋아지나를 곡선으로 맞춰 다음 수집 계획의 근거로 쓴다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "15번 시험의 80%와 60%는 정말 다른가",
+          "body": "12/15(80%)의 95% 구간은 0.55~0.93, 9/15(60%)는 0.36~0.80으로 크게 겹칩니다. 150번씩이면 0.73~0.86과 0.52~0.67로 갈립니다(윌슨 구간, 직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\ndef wilson(k, n, z=1.96):\n    p = k/n; d = 1+z*z/n\n    c = (p + z*z/(2*n))/d\n    h = z*math.sqrt(p*(1-p)/n + z*z/(4*n*n))/d\n    return round(c-h, 2), round(c+h, 2)\nprint(wilson(12, 15), wilson(9, 15))\nprint(wilson(120, 150), wilson(90, 150))\n# (0.55, 0.93) (0.36, 0.8)\n# (0.73, 0.86) (0.52, 0.67)"
+        }
+      ],
+      "how_far": "표 하나 만드는 게 아니라 **'그래서 다음에 무엇을 할지'**를 데이터로 제안해야 합니다. 최소선은 결과마다 반복 횟수·구간을 같이 적는 습관입니다 {추론}.",
+      "refs": [
+        2
+      ],
+      "study": [
+        "airoa-0-paper"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Deploy VLA models onto real humanoid and mobile robotic platforms",
+      "short": "학습한 모델을 실제 휴머노이드·이동 로봇에 올려 실시간으로 돌린다.",
+      "why": "이 회사는 이동 조작 로봇 HSR로 2025년도 약 8만 시간을 모았고 양팔 이동 로봇 G2도 씁니다.[10] HSR용 VLA(π0.5 기반)를 이미 공개했습니다.[5] AIRoA-0은 H200 한 장에서 한 번 묻는 데 약 60ms가 걸리고, 추론 코드(openarm-pipeline)를 따로 공개했습니다.[2][36]",
+      "actually": {
+        "items": [
+          "**행동 묶음(chunk)** — 한 번에 여러 칸의 행동을 내고 로봇은 그것을 차례로 실행한다. 다음 묶음을 계산하는 동안에도 로봇은 움직여야 한다.[20]",
+          "**실시간 이어 붙이기** — 계산이 늦으면 앞 묶음과 다음 묶음이 어긋난다. Physical Intelligence의 실시간 묶음(RTC)이나 AIRoA-0의 2칸 버퍼가 이 문제를 푼다.[2][20]",
+          "**로봇 쪽 연결** — ROS 2·ros2_control로 관절 명령을 보내고, 비상 정지·통신 끊김 처리를 둔다.[36]",
+          "**몸마다 맞추기** — 손 자세를 '지금 자세 기준 상대값'으로 내게 해 팔이 달라도 같은 모델을 쓰게 했다.[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "20Hz 로봇에서 추론 시간이 늘면 몇 칸 밀리나",
+          "body": "한 칸은 50ms, 묶음 20개는 1초 분량입니다. 추론 60ms면 2칸, 180ms면 4칸, 400ms면 8칸이 계산 중에 지나갑니다 — 이 칸들을 이어 붙이는 방법이 배포의 핵심입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "hz, chunk = 20, 20\nstep_ms = 1000 / hz\nprint(step_ms, chunk / hz)\nfor infer in (60, 180, 400):\n    print(infer, int(-(-infer // step_ms)))\n# 50.0 1.0\n# 60 2\n# 180 4\n# 400 8"
+        }
+      ],
+      "how_far": "모터 펌웨어·전신 제어는 다른 팀 몫이고 {추론}, 이 자리는 **모델이 로봇 위에서 제 속도로 돌고 학습 때와 같은 입력을 받는지**까지 책임집니다. 최소선은 정책을 실물(작은 팔이라도)에 올려 지연·흔들림을 재 본 경험입니다.",
+      "refs": [
+        2,
+        5,
+        10,
+        20,
+        36
+      ],
+      "study": [
+        "rtc",
+        "ros2-docs",
+        "airoa-0-code"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "• Publish research in top-tier conferences (e.g., NeurIPS, CoRL, CVPR)",
+      "short": "연구 결과를 NeurIPS·CoRL·CVPR 같은 최상위 학회에 논문으로 낸다.",
+      "why": "회사는 논문·학술 활동으로 경력을 쌓기를 적극 권한다고 공고에 적었습니다.[1] 2026년 CoRL에는 S2·YUBI·CounterAlign 세 편과 시연 하나가 채택됐고[6], CoRL 워크숍 'UMI Arena'도 직접 열었습니다.[34]",
+      "how_far": "회사 성과(모델·데이터 공개)와 논문이 한 몸입니다 — AIRoA-0도 논문과 함께 가중치·코드를 냈습니다.[2][3] 시니어라 1저자뿐 아니라 후배 논문을 이끄는 역할도 기대될 수 있습니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        3,
+        6,
+        34
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "(All of the following qualifications must be met)",
+      "short": "아래 자격요건은 하나도 빠짐없이 다 갖춰야 한다는 머리줄.",
+      "why": "우대사항과 달리 아래 여덟 줄은 필수입니다.[1] 특히 1저자 논문과 영어·이주 조건이 걸러 내는 줄입니다 {추론}.",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• MS degree with 3+ years of industry experience, or PhD in Computer Science, Electrical Engineering, or a related field.",
+      "short": "석사 + 업계 3년 이상, 또는 컴퓨터·전기공학 계열 박사.",
+      "why": "연구 주제를 스스로 정하고 논문까지 끌고 가는 자리라 연구 훈련을 요구합니다 {추론}. 원티드 공고의 경력 칸은 3~20년입니다.[1]",
+      "how_far": "박사면 업계 경력이 없어도 됩니다.[1] 일본 취업 비자(기술·인문지식·국제업무)는 보통 학위나 경력으로 요건을 맞춥니다.[42]",
+      "refs": [
+        1,
+        42
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• Have at least one first-author publication in a top-tier conference such as CoRL, ICML, CVPR, NeurIPS, IROS, ICLR, ICCV, or ECCV.",
+      "short": "CoRL·NeurIPS·CVPR 같은 최상위 학회에 1저자 논문이 한 편 이상 있어야 한다.",
+      "why": "논문을 내는 것이 업무에 들어 있으니[1], 아이디어 → 실험 → 글쓰기 → 심사 대응을 혼자 해 본 증거를 봅니다 {추론}. AIRoA의 2026 CoRL 논문 세 편도 각각 연구원이 1저자입니다.[6]",
+      "how_far": "워크숍 논문·arXiv만으로는 이 줄을 채우지 못한다고 읽는 게 안전합니다 {추론}. 이 회사가 받는 학회는 로봇(CoRL·IROS)·기계학습(ICML·NeurIPS·ICLR)·비전(CVPR·ICCV·ECCV)에 걸쳐 있습니다.[1]",
+      "refs": [
+        1,
+        6
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• Experience with open-ended learning, reinforcement learning, and frontier methods for training LLMs/VLMs/VLAs such as RLHF and reward function design",
+      "short": "정해진 답 없이 넓게 배우는 학습, 강화학습, RLHF·보상 함수 설계처럼 큰 모델을 다듬는 최신 방법을 해 봤다.",
+      "why": "따라 하기 학습만으로는 시연에 없던 상황에서 무너지기 쉽습니다 {추론}. 이 회사의 CounterAlign은 '틀린 예'로 두 판별기를 학습시켜 촘촘한 보상을 만들고, 로봇을 더 돌리지 않고 오프라인 강화학습을 합니다 — 보상 설계 그 자체입니다.[7]",
+      "actually": {
+        "items": [
+          "**보상 함수 설계** — 성공만 1점(희소)이면 학습이 느리다. 단계 점수·판별기 점수처럼 촘촘하게 만든다.[7]",
+          "**LLM으로 보상 짜기** — Eureka는 언어 모델이 보상 코드를 쓰고 고치게 해 사람 설계를 넘었다.[17]",
+          "**RLHF** — 사람 선호 쌍으로 보상 모델을 학습하고 그 보상으로 정책을 다듬는다.[16]",
+          "**열린 학습(open-ended learning)** — 정해진 과제 하나가 아니라 과제·환경을 계속 넓혀 가며 배우게 하는 연구 갈래 {추론}."
+        ]
+      },
+      "how_far": "최소선은 강화학습 알고리즘(PPO 등) 하나를 직접 구현·학습해 보고, 보상을 바꿨을 때 행동이 어떻게 바뀌는지 설명할 수 있는 것입니다 {추론}[23].",
+      "refs": [
+        7,
+        16,
+        17,
+        23
+      ],
+      "study": [
+        "cs285",
+        "rl-book-ko",
+        "sutton-barto-ko",
+        "instructgpt",
+        "eureka",
+        "lec-cs336-rlvr"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• Experience working with simulators or real-world robots",
+      "short": "시뮬레이터나 실제 로봇 중 하나라도 다뤄 봤다.",
+      "why": "업무에 시뮬레이션·실물 평가와 배포가 있습니다.[1] 회사는 수백 대 로봇·고충실도 시뮬레이터를 갖춘 환경이라고 소개합니다.[1]",
+      "how_far": "'또는'이라 하나면 됩니다.[1] 로봇 경험이 없는 언어·비전 연구자라면 MuJoCo나 LeRobot의 시뮬레이션 과제로 정책을 학습·평가해 본 기록을 만들어 두는 것이 최소선입니다 {추론}[24][25].",
+      "refs": [
+        1,
+        24,
+        25
+      ],
+      "study": [
+        "mujoco-docs",
+        "lerobot-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• Knowledge of the latest advancements in large-scale machine learning research",
+      "short": "큰 규모 기계학습 연구의 최신 흐름을 알고 있다.",
+      "why": "VLA는 언어·비전 모델 위에 세웁니다 — AIRoA-0도 SigLIP 영상 인코더와 Gemma 2B 언어 모델로 된 π0.5 구조에서 출발했습니다.[2][14] 규모 법칙·분산 학습·사후 학습 같은 LLM 쪽 흐름이 그대로 들어옵니다.[2]",
+      "actually": {
+        "items": [
+          "VLA 계보: RT-2 → OpenVLA → π0 → π0.5 → AIRoA-0 같은 흐름을 알고 차이를 말할 수 있다.[13][14][15]",
+          "행동을 내는 방식: 토큰으로 내기(OpenVLA) vs 흐름 맞추기·확산(π0, Diffusion Policy).[13][15][22]",
+          "규모 법칙: 데이터를 늘리면 얼마나 좋아지나.[2]"
+        ]
+      },
+      "refs": [
+        2,
+        13,
+        14,
+        15,
+        22
+      ],
+      "study": [
+        "pi0",
+        "pi05",
+        "openvla",
+        "diffusion-policy",
+        "lec-cs336-post"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "• Experience with deep learning frameworks such as PyTorch",
+      "short": "파이토치 같은 딥러닝 프레임워크로 모델을 직접 짜고 학습시켜 봤다.",
+      "why": "공고의 기술 칸이 PyTorch입니다.[1] AIRoA가 공개한 AIRoA-0 사후 학습 코드는 openpi를 끼워 넣은 파이썬 저장소이고 LeRobot v3.0 데이터셋을 읽습니다.[12]",
+      "how_far": "모델을 불러 쓰는 수준이 아니라 **여러 GPU 학습·혼합 정밀도·데이터 로더 병목**까지 다뤄 본 수준을 기대한다고 보는 게 안전합니다 {추론}. HSR 모델은 H200 64장으로 학습했습니다.[5]",
+      "refs": [
+        1,
+        5,
+        12
+      ],
+      "study": [
+        "airoa-0-code",
+        "lerobot-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Business Level English",
+      "short": "업무 영어. 모든 업무가 영어로 진행된다.",
+      "why": "원티드 공고는 영어 전용 자리라고 못 박고 영문 이력서만 받습니다 — 국문·일문 이력서만 내면 통보 없이 떨어뜨린다고 적었습니다.[1]",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "・Relocation to Japan required",
+      "short": "일본으로 이주해야 한다. 원격 근무가 아니다.",
+      "why": "근무지는 도쿄 오타구 헤이와지마 사무실이고[1][33], 실물 로봇 평가·배포가 업무에 있습니다.[1]",
+      "how_far": "비자는 보통 '기술·인문지식·국제업무'입니다.[42] 채용은 라프라스(LAPRAS Global Bridge)가 이어 줍니다.[1]",
+      "refs": [
+        1,
+        33,
+        42
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• PhD or equivalent research experience in robot learning.",
+      "short": "로봇 학습 분야 박사, 또는 그만한 연구 경험.",
+      "why": "자격요건은 컴퓨터·전기공학 전반 박사도 받지만, 우대는 **로봇 학습**으로 좁힙니다.[1] 언어·비전만 하던 사람과 로봇 데이터의 지저분함을 겪어 본 사람의 차이를 보는 줄입니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "lec-cs231n-robot",
+        "cs285"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Practical experience implementing advanced control strategies on hardware, including impedance control, adaptive control, force control, or MPC.",
+      "short": "임피던스·적응·힘 제어나 MPC 같은 고급 제어를 실물 하드웨어에 올려 본 경험.",
+      "why": "VLA가 '어디로'를 정해도, 물건을 누르고 끼우는 순간의 힘은 아래 제어가 맡습니다 {추론}. 임피던스 제어는 로봇을 '정해진 단단함의 스프링'처럼 움직이게 하는 방법이고[27], MPC(모델 예측 제어)는 몇 걸음 앞을 예측해 매번 최적 명령을 다시 푸는 방법입니다.[38]",
+      "actually": {
+        "items": [
+          "**임피던스 제어** — 위치 오차에 강성·감쇠를 곱해 힘을 낸다. 부딪혀도 부드럽게 물러난다.[27][28]",
+          "**힘 제어** — 끼우기·닦기처럼 접촉 힘을 목표로 맞춘다.[28]",
+          "**MPC** — 짧은 미래를 모델로 예측하고 제약(관절 한계)을 지키며 매 주기 다시 푼다.[38]",
+          "**적응 제어** — 들고 있는 물건 무게처럼 모르는 값을 돌면서 추정해 맞춘다 {추론}."
+        ]
+      },
+      "how_far": "이 자리가 제어기를 처음부터 짜지는 않습니다 — 같은 회사에 저수준 모터 제어·전신 제어 자리가 따로 있습니다.[30] 우대의 뜻은 **VLA 출력과 제어기 사이를 이해하고 같이 설계할 수 있는가**로 읽힙니다 {추론}.",
+      "refs": [
+        27,
+        28,
+        30,
+        38
+      ],
+      "study": [
+        "modern-robotics",
+        "underactuated"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Experience using tactile sensing for dexterous manipulation and contact-rich tasks.",
+      "short": "촉각 센서로 손끝 감각을 써서 섬세하거나 접촉이 많은 작업을 해 봤다.",
+      "why": "회사는 촉각이 풍부한 조작을 연구 과제로 꼽습니다.[1] 지금 공개된 YUBI 장치는 손가락 움직임을 따라가는 손잡이 그리퍼이지만 촉각을 재지는 않고[9], AIRoA-0이 가장 낮았던 과제는 작은 이어폰 넣기(30%)였습니다.[2] 촉각은 다음 단계 연구 거리로 읽힙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**광학 촉각 센서** — GelSight처럼 말랑한 막이 눌린 모양을 카메라로 찍어 접촉 위치·힘·미끄러짐을 읽는다.[39]",
+          "**입력에 더하기** — 촉각 영상·힘 값을 카메라와 같은 격자에 맞춰 모델 입력으로 넣는다. AIRoA는 100Hz 힘 값을 칸마다 묶어 둔다.[4]"
+        ]
+      },
+      "refs": [
+        1,
+        2,
+        4,
+        9,
+        39
+      ],
+      "study": [
+        "gelsight"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Familiarity with simulation platforms and benchmarks (e.g., MuJoCo, PyBullet, Isaac Sim) for training and evaluation.",
+      "short": "MuJoCo·PyBullet·Isaac Sim 같은 시뮬레이터와 시험 묶음으로 학습·평가해 봤다.",
+      "why": "같은 회사 논문들은 LIBERO·LIBERO-PRO로 시뮬레이션 점수를 냈습니다.[7][8] MuJoCo는 빠른 물리, Isaac Sim은 사실적인 화면과 GPU 병렬이 강점입니다.[25][26]",
+      "actually": {
+        "items": [
+          "**학습용** — 시뮬레이션에서 수천 개 환경을 동시에 돌려 강화학습을 한다 {추론}[26].",
+          "**평가용** — 정해진 과제 묶음(LIBERO 등)으로 다른 논문과 같은 잣대로 비교한다.[18]",
+          "**한계** — 시뮬레이션 점수가 실물 순위와 다를 수 있어 SIMPLER처럼 둘의 상관을 따로 잰다.[19]"
+        ]
+      },
+      "refs": [
+        7,
+        8,
+        18,
+        19,
+        25,
+        26
+      ],
+      "study": [
+        "mujoco-docs",
+        "isaac-sim",
+        "libero",
+        "simpler"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Proven track record of achieving significant results as demonstrated by publications at leading conferences in Machine Learning (NeurIPS, ICML, ICLR), Robotics (ICRA, IROS, RSS, CoRL), and Computer Vision (CVPR, ICCV, ECCV)",
+      "short": "기계학습·로봇·비전 최상위 학회 논문으로 보인 뚜렷한 성과.",
+      "why": "자격요건은 1저자 한 편이고, 우대는 **여러 편·영향력 있는 결과**입니다.[1] 회사 스스로 CoRL에 세 편을 낸 연구 조직입니다.[6]",
+      "refs": [
+        1,
+        6
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Strong end-to-end system building and rapid prototyping skills",
+      "short": "데이터부터 로봇 위 실행까지 한 줄로 빨리 만들어 돌려 보는 능력.",
+      "why": "업무가 전처리 → 학습 → 평가 → 배포로 이어지고[1], 회사는 변환(rebake)·학습(AIRoA-0)·추론(openarm-pipeline) 코드를 따로따로 공개할 만큼 전 구간을 직접 만듭니다.[2][4][36]",
+      "how_far": "논문 코드 수준을 넘어 **남이 다시 돌릴 수 있는** 저장소(설정 파일·테스트·문서)를 만들 수 있으면 좋습니다 — 공개 AIRoA-0 저장소에 configs·tests·docs가 있습니다.[12]",
+      "refs": [
+        1,
+        2,
+        4,
+        12,
+        36
+      ],
+      "study": [
+        "airoa-0-code",
+        "lerobot-docs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "• Experience with robotics frameworks like ROS",
+      "short": "ROS 같은 로봇 소프트웨어 틀을 써 봤다.",
+      "why": "이 회사의 데이터는 ROS bag으로 녹화되고[4], 추론 파이프라인은 ROS 2 Humble·ros2_control 위에서 돕니다.[36]",
+      "how_far": "토픽·메시지·bag 녹화/재생과 시각 도장(timestamp)을 다룰 수 있으면 충분합니다 {추론}[35].",
+      "refs": [
+        4,
+        35,
+        36
+      ],
+      "study": [
+        "ros2-docs"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "논문을 계속 쓰면서 실제 로봇에서 결과를 보고 싶은 연구자[1]",
+      "모델·데이터·코드를 공개하는 곳에서 일하고 싶은 사람[3][12]",
+      "언어·비전 모델 경험을 로봇으로 넓히고 싶은 기계학습 연구자 {추론}",
+      "수천~수만 시간 로봇 데이터와 H200 GPU를 쓰고 싶은 사람[2][5]"
+    ],
+    "hard": [
+      "1저자 최상위 학회 논문이 필수다[1]",
+      "영어 전용이고 일본으로 이주해야 한다[1]",
+      "정부 사업(2025~2029년도 계획)으로 돈을 받는 조직이라 사업 기간 뒤 계획은 공고에 없다[11]",
+      "시니어인데 연봉 하한(600만 엔)이 같은 회사 비시니어 VLA 공고(800만 엔)보다 낮게 적혀 있어 범위를 미리 확인해야 한다[1][29]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "π0.5 같은 VLA를 우리 HSR 데이터로 미세 조정했더니 시뮬레이션은 좋은데 실물에서 떨어집니다. 어디부터 보시겠어요?",
+      "a": "업무 3·6번. 시뮬-실물 차이, 정규화 통계, 카메라 시각 어긋남부터.[4][19]"
+    },
+    {
+      "q": "15번씩 시험해 80% 대 60%가 나왔습니다. 논문에 '낫다'고 써도 될까요?",
+      "a": "업무 5번 — 반복 횟수와 구간.[2]"
+    },
+    {
+      "q": "성공/실패만 있는 시연 데이터로 강화학습 보상을 만들려면?",
+      "a": "자격요건 3번. 이 회사의 CounterAlign이 '틀린 예'로 판별기 보상을 만든 방식과 견준다.[7]"
+    },
+    {
+      "q": "추론이 150ms 걸리는데 로봇은 20Hz입니다. 묶음 사이 끊김을 어떻게 없애나요?",
+      "a": "업무 6번 — 행동 묶음·실시간 이어 붙이기.[2][20]"
+    },
+    {
+      "q": "30Hz 카메라, 100Hz 힘 센서, 말 지시를 한 학습 표본으로 묶는 방법을 설계해 보세요.",
+      "a": "업무 1번 — 회사가 공개한 10Hz 격자·최신성 표시와 비교.[4]"
+    },
+    {
+      "q": "최근 1저자 논문을 5분 안에 설명하고, 절제 실험에서 무엇을 뺐는지 말해 보세요.",
+      "a": "자격요건 2번·업무 4번.[1]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "원티드 · [AI Robot Association (AIRoA)] R&D-011 Senior Research Scientist (VLAs)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400780",
+      "kind": "posting",
+      "note": "LAPRAS Global Bridge 채용 — 회사 소개·업무·요건·우대·연봉·복지·근무지·영어 전용 안내"
+    },
+    {
+      "n": 2,
+      "title": "AIRoA-0: Long-Horizon, Precise, Cross-Embodiment Manipulation from Handheld Data (arXiv 2611.03815)",
+      "url": "https://arxiv.org/abs/2611.03815",
+      "kind": "company",
+      "date": "2026-11-02",
+      "note": "AIRoA 연구원 20명 — π0.5 구조, 1만 6,151시간 YUBI 데이터, 30만 걸음·배치 2,048, 사후 학습 H200 8장 4시간 안쪽, 실물 10과제 평균 78%, 추론 약 60ms"
+    },
+    {
+      "n": 3,
+      "title": "AIRoA · 로봇 기반 모델 AIRoA-0 공개",
+      "url": "https://airoa.org/updates/20261106/832/",
+      "kind": "company",
+      "date": "2026-11-06",
+      "note": "가중치·사후 학습 코드·추론 코드 공개, 데이터 공개 예정"
+    },
+    {
+      "n": 4,
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training (arXiv 2611.40310)",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "kind": "company",
+      "date": "2026-11-30",
+      "note": "4장 — rebake 변환, 10Hz 격자·100Hz 힘/관절 묶음·최신성 표시, 3단 품질 거르기"
+    },
+    {
+      "n": 5,
+      "title": "Hugging Face · airoa-org/airoa-pi05-hsr-base 모델 카드",
+      "url": "https://huggingface.co/airoa-org/airoa-pi05-hsr-base",
+      "kind": "company",
+      "note": "π0.5 이어 학습, HSR, H200 64장·배치 2,048, 언어 모델 고정·영상 인코더 LoRA, Gemma 이용 약관"
+    },
+    {
+      "n": 6,
+      "title": "AIRoA · CoRL 2026 논문 3편·시연 채택",
+      "url": "https://airoa.org/updates/20261028/797/",
+      "kind": "company",
+      "date": "2026-10-28",
+      "note": "S2·YUBI·CounterAlign, YUBI 시연"
+    },
+    {
+      "n": 7,
+      "title": "CounterAlign: Counterfactual Supervision for Vision-Language-Action Models (프로젝트 페이지)",
+      "url": "https://counteralign.airoa.io/",
+      "kind": "company",
+      "note": "틀린 예 만들기·판별기 둘로 밀집 보상·오프라인 RL, LIBERO-PRO·TX-G2 실물 4과제. arXiv 2608.21740"
+    },
+    {
+      "n": 8,
+      "title": "S2: See Less, Specify More — Visual Evidence Budgets for Generalizable VLAs (프로젝트 페이지)",
+      "url": "https://s2.airoa.io/",
+      "kind": "company",
+      "note": "시각 토큰 20% 예산·단계별 지시, LIBERO·LIBERO-PRO, 실물 8과제 54.2%→79.0%. arXiv 2606.02735"
+    },
+    {
+      "n": 9,
+      "title": "YUBI: Yielding Universal Bidigital Interface for Bimanual Dexterous Manipulation at Scale",
+      "url": "https://yubi.airoa.io/",
+      "kind": "company",
+      "note": "손가락을 따라가는 손잡이 그리퍼(촉각 센서 없음), 8,434시간·119과제. arXiv 2606.10244"
+    },
+    {
+      "n": 10,
+      "title": "AIRoA · Project",
+      "url": "https://airoa.org/project/",
+      "kind": "company",
+      "note": "2025년도 HSR 데이터 약 8만 시간, YUBI·G2, 자체 VLA 사전 학습, 경진대회"
+    },
+    {
+      "n": 11,
+      "title": "NEDO 보도자료 · 로보틱스 분야 생성 AI 기반 모델용 데이터 플랫폼 개발",
+      "url": "https://www.nedo.go.jp/news/press/AA5_101877.html",
+      "kind": "news",
+      "date": "2025-08-08",
+      "note": "205억 엔, 2025~2029년도, 실행 기관 AIRoA"
+    },
+    {
+      "n": 12,
+      "title": "airoa-org/AIRoA-0 (GitHub)",
+      "url": "https://github.com/airoa-org/AIRoA-0",
+      "kind": "company",
+      "note": "AIRoA-0 사후 학습 코드, Apache-2.0, vendor/openpi·configs·tests, LeRobot v3.0 데이터 읽기"
+    },
+    {
+      "n": 13,
+      "title": "π0: A Vision-Language-Action Flow Model for General Robot Control (arXiv 2410.24164)",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 14,
+      "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization (arXiv 2504.16054)",
+      "url": "https://arxiv.org/abs/2504.16054",
+      "kind": "reference",
+      "date": "2025"
+    },
+    {
+      "n": 15,
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model (arXiv 2406.09246)",
+      "url": "https://arxiv.org/abs/2406.09246",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 16,
+      "title": "Training language models to follow instructions with human feedback (InstructGPT, arXiv 2203.02155)",
+      "url": "https://arxiv.org/abs/2203.02155",
+      "kind": "reference",
+      "date": "2022"
+    },
+    {
+      "n": 17,
+      "title": "Eureka: Human-Level Reward Design via Coding Large Language Models (arXiv 2310.12931)",
+      "url": "https://arxiv.org/abs/2310.12931",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 18,
+      "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning (arXiv 2306.03310)",
+      "url": "https://arxiv.org/abs/2306.03310",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 19,
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (SIMPLER, arXiv 2405.05941)",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "kind": "reference",
+      "date": "2024"
+    },
+    {
+      "n": 20,
+      "title": "Real-Time Execution of Action Chunking Flow Policies (arXiv 2506.07339)",
+      "url": "https://arxiv.org/abs/2506.07339",
+      "kind": "reference",
+      "date": "2025"
+    },
+    {
+      "n": 21,
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World (arXiv 1703.06907)",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "kind": "reference",
+      "date": "2017"
+    },
+    {
+      "n": 22,
+      "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion (arXiv 2303.04137)",
+      "url": "https://arxiv.org/abs/2303.04137",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 23,
+      "title": "UC Berkeley CS 185/285 Deep Reinforcement Learning",
+      "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+      "kind": "reference",
+      "note": "Sergey Levine"
+    },
+    {
+      "n": 24,
+      "title": "Hugging Face · LeRobot 문서",
+      "url": "https://huggingface.co/docs/lerobot/index",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "MuJoCo 공식 문서",
+      "url": "https://mujoco.readthedocs.io/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "NVIDIA · Isaac Sim 문서",
+      "url": "https://docs.isaacsim.omniverse.nvidia.com/latest/index.html",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "Hogan · Impedance Control: An Approach to Manipulation (Part I)",
+      "url": "https://doi.org/10.1115/1.3140702",
+      "kind": "reference",
+      "date": "1985-03"
+    },
+    {
+      "n": 28,
+      "title": "Lynch · Park — Modern Robotics (무료 PDF, 11장 로봇 제어)",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "원티드 · [AIRoA] R&D-012 Research Scientist (VLAs)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400781",
+      "kind": "posting",
+      "note": "같은 회사 비시니어 VLA 연구원 — 연봉 800만~2,000만 엔"
+    },
+    {
+      "n": 30,
+      "title": "원티드 · [AIRoA] Robotics Control Engineer (Low-Level)_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400792",
+      "kind": "posting",
+      "note": "같은 회사 저수준 모터 제어 자리 — 전신 제어·AI/ML 팀과 협업"
+    },
+    {
+      "n": 31,
+      "title": "国税庁 · 令和6年分 民間給与実態統計調査",
+      "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2024/minkan.htm",
+      "kind": "reference",
+      "date": "2025-09",
+      "note": "1년 근무 급여소득자 평균 478만 엔"
+    },
+    {
+      "n": 32,
+      "title": "東京流通センター · アクセス",
+      "url": "https://www.lnews.jp/trc/access.html",
+      "kind": "reference",
+      "note": "도쿄 모노레일 류쓰센터역 도보 1분"
+    },
+    {
+      "n": 33,
+      "title": "AIRoA · About",
+      "url": "https://airoa.org/about/",
+      "kind": "company",
+      "note": "임원(CTO 마쓰시마 다쓰야)·주소 도쿄유통센터 A동"
+    },
+    {
+      "n": 34,
+      "title": "AIRoA · CoRL 2026 워크숍 'The UMI Arena'",
+      "url": "https://airoa.org/updates/20260821/649/",
+      "kind": "company",
+      "date": "2026-08-21",
+      "note": "손에 드는 수집 장치·실물 정책 경진"
+    },
+    {
+      "n": 35,
+      "title": "ROS 2 Documentation (Humble)",
+      "url": "https://docs.ros.org/en/humble/",
+      "kind": "reference"
+    },
+    {
+      "n": 36,
+      "title": "airoa-org/openarm-pipeline (GitHub)",
+      "url": "https://github.com/airoa-org/openarm-pipeline",
+      "kind": "company",
+      "note": "AIRoA-0 추론 — ROS 2 Humble·ros2_control·Docker, 비상 정지·통신 끊김 처리"
+    },
+    {
+      "n": 37,
+      "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models (arXiv 2310.08864)",
+      "url": "https://arxiv.org/abs/2310.08864",
+      "kind": "reference",
+      "date": "2023"
+    },
+    {
+      "n": 38,
+      "title": "Russ Tedrake · Underactuated Robotics (MIT 강의 노트, 궤적 최적화·MPC)",
+      "url": "https://underactuated.mit.edu/",
+      "kind": "reference"
+    },
+    {
+      "n": 39,
+      "title": "Yuan · Dong · Adelson — GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force (Sensors)",
+      "url": "https://doi.org/10.3390/s17122762",
+      "kind": "reference",
+      "date": "2017"
+    },
+    {
+      "n": 40,
+      "title": "원티드 · [AIRoA] Firmware / Embedded Software Engineer_근무지 일본",
+      "url": "https://www.wanted.co.kr/wd/400788",
+      "kind": "posting",
+      "note": "같은 회사 — 연봉 600만~1,200만 엔"
+    },
+    {
+      "n": 41,
+      "title": "베네세 · 프로그래머 연봉(후생노동성 2024 임금구조기본통계 '소프트웨어 작성자')",
+      "url": "https://manabi.benesse.ne.jp/shokugaku/job/list/197/income/",
+      "kind": "reference",
+      "note": "10인 이상 사업장 평균 574만 1,200엔, 평균 38.0세"
+    },
+    {
+      "n": 42,
+      "title": "일본 출입국재류관리청 · 재류자격 '기술·인문지식·국제업무'",
+      "url": "https://www.moj.go.jp/isa/applications/status/gijinkoku.html",
+      "kind": "reference"
+    }
+  ],
+  "caveat": "원본 채용 페이지(Workable R&D-011)는 목록이 화면 스크립트로만 그려져 읽지 못했고, 원티드 공고를 원문으로 썼습니다. 회사의 학습 설정은 AIRoA-0·MoMa 논문과 모델 카드에 공개된 것만 옮겼고, 그 밖의 '보통 이런 것'은 공개 논문(π0·OpenVLA·LIBERO 등)으로 보였습니다. 연구원 발표 영상은 찾지 못했습니다(받은 영상 없음). 공고의 '휴머노이드 수백 대'는 회사 소개 문구이고, 공개 논문에 나온 로봇은 HSR·TX-G2·Franka·OpenArm·UR입니다. 연봉은 엔화 그대로 실었습니다.",
+  "resources": [
+    {
+      "id": "airoa-0-paper",
+      "title": "AIRoA-0: Long-Horizon, Precise, Cross-Embodiment Manipulation from Handheld Data",
+      "by": "AIRoA · arXiv · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2611.03815",
+      "why": "이 회사가 VLA를 어떻게 학습·평가·배포하는지 전부 들어 있다. 업무 2~6번을 이 논문의 표·절과 1:1로 대어 볼 수 있다."
+    },
+    {
+      "id": "airoa-0-code",
+      "title": "airoa-org/AIRoA-0",
+      "by": "AIRoA · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/airoa-org/AIRoA-0",
+      "why": "사후 학습 코드. 설정 파일 하나로 공개 가중치를 내 LeRobot 데이터에 미세 조정해 보는 연습(업무 2번, 파이토치 요건)."
+    },
+    {
+      "id": "airoa-moma-paper",
+      "title": "AIRoA MoMa: A Fleet-Scale Platform for Mobile-Manipulation Data Collection, Conversion, and VLA Pre-Training",
+      "by": "AIRoA · arXiv · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2611.40310",
+      "why": "업무 1번(다중 모달 전처리)의 회사 답안 — 시각 맞추기·최신성 표시·3단 거르기."
+    },
+    {
+      "id": "s2-page",
+      "title": "S2: See Less, Specify More",
+      "by": "AIRoA · CoRL 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://s2.airoa.io/",
+      "why": "업무 4번 '알고리즘으로 튼튼하게'의 회사 사례. 시뮬레이션·실물을 같이 보고하는 논문 짜임새도 본다."
+    },
+    {
+      "id": "pi0",
+      "title": "π0: A Vision-Language-Action Flow Model for General Robot Control",
+      "by": "Physical Intelligence · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2410.24164",
+      "why": "AIRoA-0의 뿌리. VLM에 흐름 맞추기 행동 머리를 붙이는 구조를 처음 정리했다."
+    },
+    {
+      "id": "pi05",
+      "title": "π0.5: a Vision-Language-Action Model with Open-World Generalization",
+      "by": "Physical Intelligence · arXiv · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2504.16054",
+      "why": "AIRoA-0·HSR 모델이 출발한 체크포인트. 섞어 학습하는 데이터 구성과 하위 동작 예측을 본다."
+    },
+    {
+      "id": "openvla",
+      "title": "OpenVLA: An Open-Source Vision-Language-Action Model",
+      "by": "Kim 외 · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2406.09246",
+      "why": "행동을 토큰으로 내는 쪽의 대표. 공개 코드로 미세 조정 연습을 하기 좋다."
+    },
+    {
+      "id": "diffusion-policy",
+      "title": "Diffusion Policy: Visuomotor Policy Learning via Action Diffusion",
+      "by": "Chi 외 · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2303.04137",
+      "why": "행동 묶음을 확산 모델로 내는 방법 — 흐름 맞추기 행동 머리를 이해하는 다리."
+    },
+    {
+      "id": "oxe",
+      "title": "Open X-Embodiment: Robotic Learning Datasets and RT-X Models",
+      "by": "Open X-Embodiment Collaboration · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2310.08864",
+      "why": "여러 로봇 데이터를 한 형식으로 모은 공개 데이터셋. 업무 1번 연습 재료."
+    },
+    {
+      "id": "lerobot-docs",
+      "title": "LeRobot Documentation",
+      "by": "Hugging Face",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://huggingface.co/docs/lerobot/index",
+      "why": "AIRoA 데이터가 나가는 형식(LeRobot v3.0)과 정책 학습·평가 스크립트. 로봇이 없어도 시뮬레이션 과제로 시작할 수 있다."
+    },
+    {
+      "id": "cs285",
+      "title": "CS 185/285 Deep Reinforcement Learning",
+      "by": "Sergey Levine · UC Berkeley",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://rail.eecs.berkeley.edu/deeprlcourse/",
+      "why": "따라 하기 학습 → 정책 경사 → 오프라인 RL → 보상 학습까지. 자격요건 3번의 기본기를 한 강의로."
+    },
+    {
+      "id": "rl-book-ko",
+      "title": "바닥부터 배우는 강화 학습",
+      "by": "노승은 · 영진닷컴 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%B0%94%EB%8B%A5%EB%B6%80%ED%84%B0%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EA%B0%95%ED%99%94%20%ED%95%99%EC%8A%B5",
+      "why": "MDP·가치 함수·정책 경사·PPO를 한국어로 처음부터. CS285 전에 강화학습 말을 익힌다."
+    },
+    {
+      "id": "sutton-barto-ko",
+      "title": "단단한 강화학습",
+      "by": "리처드 서튼 · 앤드류 바르토 (김성우 옮김) · 제이펍 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8B%A8%EB%8B%A8%ED%95%9C%20%EA%B0%95%ED%99%94%ED%95%99%EC%8A%B5",
+      "why": "강화학습 교과서 2판의 번역. 보상 설계·함수 근사의 이론 바탕."
+    },
+    {
+      "id": "instructgpt",
+      "title": "Training language models to follow instructions with human feedback",
+      "by": "Ouyang 외 · arXiv · 2022",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2203.02155",
+      "why": "공고의 RLHF 원형 — 선호 쌍 → 보상 모델 → 정책 다듬기."
+    },
+    {
+      "id": "eureka",
+      "title": "Eureka: Human-Level Reward Design via Coding Large Language Models",
+      "by": "Ma 외 · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2310.12931",
+      "why": "로봇 보상 함수 설계를 언어 모델로 자동화한 사례. 자격요건 3번 '보상 함수 설계'."
+    },
+    {
+      "id": "libero",
+      "title": "LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning",
+      "by": "Liu 외 · arXiv · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2306.03310",
+      "why": "이 회사 논문들이 쓰는 시뮬레이션 시험 묶음. 업무 3번·우대 시뮬레이션 줄."
+    },
+    {
+      "id": "simpler",
+      "title": "Evaluating Real-World Robot Manipulation Policies in Simulation (SIMPLER)",
+      "by": "Li 외 · arXiv · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/2405.05941",
+      "why": "시뮬레이션 점수가 실물 순위를 따라가는지 재는 방법. 평가를 설계할 때."
+    },
+    {
+      "id": "domain-rand",
+      "title": "Domain Randomization for Transferring Deep Neural Networks from Simulation to the Real World",
+      "by": "Tobin 외 · arXiv · 2017",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://arxiv.org/abs/1703.06907",
+      "why": "시뮬레이션→실물 차이를 줄이는 고전. 업무 4번의 '튼튼함' 기본 기법."
+    },
+    {
+      "id": "rtc",
+      "title": "Real-Time Execution of Action Chunking Flow Policies",
+      "by": "Black 외 · arXiv · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2506.07339",
+      "why": "추론이 느려도 묶음 사이를 끊김 없이 잇는 방법. 업무 6번 배포."
+    },
+    {
+      "id": "mujoco-docs",
+      "title": "MuJoCo Documentation",
+      "by": "Google DeepMind",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://mujoco.readthedocs.io/",
+      "why": "빠른 물리 시뮬레이터. 로봇 없이 정책을 학습·평가해 볼 첫 환경."
+    },
+    {
+      "id": "isaac-sim",
+      "title": "Isaac Sim Documentation",
+      "by": "NVIDIA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.isaacsim.omniverse.nvidia.com/latest/index.html",
+      "why": "사실적인 화면·GPU 병렬 시뮬레이션. 우대 시뮬레이터 줄."
+    },
+    {
+      "id": "modern-robotics",
+      "title": "Modern Robotics: Mechanics, Planning, and Control",
+      "by": "Kevin M. Lynch · Frank C. Park · Cambridge University Press · 2017",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+      "why": "11장 로봇 제어 — 힘·임피던스 제어. 저자 페이지에서 무료 PDF. 우대 제어 줄."
+    },
+    {
+      "id": "underactuated",
+      "title": "Underactuated Robotics",
+      "by": "Russ Tedrake · MIT",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://underactuated.mit.edu/",
+      "why": "궤적 최적화·MPC를 코드와 함께. 우대 MPC 줄."
+    },
+    {
+      "id": "gelsight",
+      "title": "GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force",
+      "by": "Yuan · Dong · Adelson · Sensors · 2017",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://doi.org/10.3390/s17122762",
+      "why": "광학 촉각 센서의 대표. 우대 촉각 줄의 출발점."
+    },
+    {
+      "id": "ros2-docs",
+      "title": "ROS 2 Documentation (Humble)",
+      "by": "Open Robotics",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.ros.org/en/humble/",
+      "why": "토픽·bag·시각 도장. 회사 추론 파이프라인이 Humble 위에서 돈다."
+    },
+    {
+      "id": "lec-cs231n-robot",
+      "title": "Stanford CS231N · Lecture 17: Robot Learning (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "/lectures/XSfmOH_xVSU",
+      "why": "로봇 학습의 큰 그림(따라 하기·강화학습·VLA)을 한국어로 먼저 훑는다."
+    },
+    {
+      "id": "lec-cs336-rlvr",
+      "title": "Stanford CS336 · Lecture 16: Post-Training — RLVR (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "심화",
+      "url": "/lectures/dIFAi87Ws4E",
+      "why": "검증 가능한 보상으로 큰 모델을 강화학습하는 최신 흐름. 자격요건 3번 'LLM 학습의 최신 방법'."
+    },
+    {
+      "id": "lec-cs336-post",
+      "title": "Stanford CS336 · Lecture 15: Mid/Post-Training (강의 노트)",
+      "by": "우리 사이트 강의 노트",
+      "kind": "internal",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "url": "/lectures/2oH6PWPrYFo",
+      "why": "사전 학습 뒤 미세 조정·선호 학습의 순서. VLA 사전/사후 학습을 언어 모델 쪽 말로 이해한다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사와 VLA 지도 그리기",
+      "time": "1주",
+      "goal": "VLA가 무엇이고 AIRoA-0이 π0.5에서 무엇을 바꿨는지 말할 수 있다.",
+      "resources": [
+        "lec-cs231n-robot",
+        "pi0",
+        "pi05",
+        "airoa-0-paper"
+      ],
+      "task": "AIRoA-0 논문의 데이터·구조·학습·평가·배포를 한 장 표로 정리하고, 각 칸을 이 공고 업무 줄 번호에 잇는다."
+    },
+    {
+      "title": "데이터 전처리 손으로",
+      "time": "2~3주",
+      "goal": "속도가 다른 로봇 기록을 한 격자에 맞추고 정규화 통계를 만든다.",
+      "resources": [
+        "lerobot-docs",
+        "airoa-moma-paper",
+        "oxe"
+      ],
+      "task": "가상 회차(카메라 30Hz·관절 100Hz·말 지시)를 만들어 20Hz LeRobot 형식으로 바꾸고, 묵은 프레임·튀는 값·너무 짧은 회차를 거르는 검사 3개를 붙인다."
+    },
+    {
+      "title": "공개 VLA 미세 조정과 평가",
+      "time": "3~4주",
+      "goal": "공개 가중치를 내 데이터로 미세 조정하고 시뮬레이션 성공률을 구간과 함께 보고한다.",
+      "resources": [
+        "airoa-0-code",
+        "openvla",
+        "libero",
+        "simpler",
+        "mujoco-docs"
+      ],
+      "task": "LIBERO 과제 하나로 OpenVLA나 π0 계열을 미세 조정하고, 학습 걸음 수·행동 묶음 길이 두 가지를 바꿔 성공률 표(반복 횟수·95% 구간 포함)를 만든다."
+    },
+    {
+      "title": "강화학습과 보상 설계",
+      "time": "4~6주",
+      "goal": "정책 경사·오프라인 RL·선호 학습을 구현하고 보상이 행동을 어떻게 바꾸는지 보인다.",
+      "resources": [
+        "rl-book-ko",
+        "cs285",
+        "sutton-barto-ko",
+        "instructgpt",
+        "eureka",
+        "lec-cs336-rlvr"
+      ],
+      "task": "MuJoCo 집기 과제에서 희소 보상·단계 보상·선호 쌍으로 학습한 보상 모델 셋을 비교하고, 실패 영상을 유형별로 세어 한 쪽짜리 보고서를 쓴다."
+    },
+    {
+      "title": "배포와 논문",
+      "time": "계속",
+      "goal": "정책을 실시간으로 로봇(또는 시뮬레이터)에 올리고, 결과를 절제 실험이 있는 논문 꼴로 쓴다.",
+      "resources": [
+        "rtc",
+        "ros2-docs",
+        "domain-rand",
+        "s2-page",
+        "modern-robotics",
+        "underactuated",
+        "isaac-sim",
+        "gelsight"
+      ],
+      "task": "추론 지연을 일부러 60·180·400ms로 늘려 묶음 이어 붙이기 방식별 성공률을 재고, 아이디어 하나를 정해 '제안 → 절제 실험 → 한계'가 있는 4쪽 워크숍 꼴 원고를 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 **연 600만~1,500만 엔**. 같은 회사 비시니어 VLA 연구원 공고(800만~2,000만 엔)보다 범위가 낮게 적혀 있고, 일본 급여소득자 평균(478만 엔)보다는 높다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉",
+        "value": "600만~1,500만 엔",
+        "basis": "공고 · 2026년",
+        "note": "원티드 공고의 연봉 범위. 수습 3개월도 같은 조건 [1]"
+      },
+      {
+        "label": "같은 회사 VLA 연구원(R&D-012) 공고",
+        "value": "800만~2,000만 엔",
+        "basis": "공고 · 2026년",
+        "note": "시니어가 아닌 같은 분야 자리가 더 높게 적혀 있다 — 지원 전에 확인할 것 [29]"
+      },
+      {
+        "label": "같은 회사 펌웨어·임베디드 공고",
+        "value": "600만~1,200만 엔",
+        "basis": "공고 · 2026년",
+        "note": "[40]"
+      },
+      {
+        "label": "일본 소프트웨어 작성자 평균",
+        "value": "574만 1,200엔",
+        "basis": "공공 통계 · 2024년",
+        "note": "후생노동성 임금구조기본통계(10인 이상 사업장, 평균 38.0세)를 옮긴 글 [41]"
+      },
+      {
+        "label": "일본 급여소득자 평균",
+        "value": "478만 엔",
+        "basis": "공공 통계 · 2024년",
+        "note": "일본 국세청 민간급여실태통계, 모든 업종·연령의 평균이라 이 자리와 직접 비교하는 값은 아니다 [31]"
+      }
+    ],
+    "how": "AIRoA는 비영리 법인(일반사단법인)이라 사업보고서 평균 급여 같은 공시 숫자가 없다 {추론}. 범위 안 어디가 될지는 면접 뒤 정해진다 {추론}. 원화 값은 환율에 따라 크게 달라 싣지 않았다 — 일본 생활비·세금·통근수당(월 5만 엔까지)을 같이 따져 본다 [1]."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "근무 시간",
+        "detail": "플렉스타임(하루 8시간·휴게 1시간), 코어 타임 11:00~16:00. 잔업 있음"
+      },
+      {
+        "name": "휴일",
+        "detail": "주 2일(토·일)"
+      },
+      {
+        "name": "교육",
+        "detail": "OJT, 해외 포함 외부 컨퍼런스 참가, 외부 교육 지원, 컴플라이언스·보안 교육"
+      },
+      {
+        "name": "평가",
+        "detail": "반년마다 연 2회"
+      },
+      {
+        "name": "공부",
+        "detail": "사내 스터디·사내 도서관, 도서 구입 지원"
+      },
+      {
+        "name": "식사",
+        "detail": "점심·간식 보조, 음료 무료"
+      },
+      {
+        "name": "통근",
+        "detail": "통근수당 월 5만 엔까지"
+      },
+      {
+        "name": "행사",
+        "detail": "매달 전사 행사(AIRoA Circle·친목), 패밀리 데이, AIRoA 셔츠 등 지급"
+      },
+      {
+        "name": "보험",
+        "detail": "사회보험 전부 가입"
+      },
+      {
+        "name": "수습",
+        "detail": "3개월, 정규와 같은 조건"
+      }
+    ],
+    "note": "원티드 공고의 복리후생 칸이다 [1]. 공고는 논문 발표·학술 활동으로 경력을 쌓는 것을 적극 권한다고도 적었다 [1]."
+  },
+  "location": {
+    "name": "AIRoA 도쿄 사무실 (도쿄유통센터 A동)",
+    "address": "東京都大田区平和島6-1-1 東京流通センターA棟 AW4-5・AW4-6 (도쿄도 오타구 헤이와지마 6-1-1)",
+    "postal": "143-0006",
+    "map_url": "https://map.naver.com/p/search/%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%92%8C%E5%B3%B66-1-1%20%E6%9D%B1%E4%BA%AC%E6%B5%81%E9%80%9A%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC",
+    "near": "도쿄 모노레일 류쓰센터역 도보 1분 [32]",
+    "note": "공고의 근무지와 회사 사이트의 주소가 같다 [1][33]."
+  }
+}

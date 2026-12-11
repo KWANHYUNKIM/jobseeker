@@ -4,7 +4,8 @@
  "role": "Senior Staff Backend Engineer (Service Mesh)",
  "team": "Gateway Services 팀 (인도 · 벵갈루루)",
  "jobs": [
-  "ats-greenhouse:coupang:7496873"
+  "ats-greenhouse:coupang:7496873",
+  "ats-greenhouse:coupang:8002081"
  ],
  "researched_at": "2026-11-25",
  "tldr": {
@@ -268,6 +269,17 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor’s degree in computer science or related technical field.",
+   "short": "컴퓨터공학 또는 관련 기술 분야 학사 학위.",
+   "why": "새 공고가 자격요건 맨 앞에 학위를 적었습니다.[33] 먼저 올라온 같은 팀 공고에는 이 줄이 없었습니다.[1]",
+   "how_far": "'related technical field'라서 전자·수학 같은 이웃 전공도 들어갑니다. 이 직급에서는 학위보다 뒤 줄의 경력·메시 실적이 실제 거름망입니다 {추론}.",
+   "refs": [
+    1,
+    33
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "13+ years of professional software development experience",
    "short": "소프트웨어 개발 경력 13년 이상.",
    "why": "Senior Staff 는 개발자 사다리의 위쪽이라, 큰 시스템을 여러 번 짓고 운영해 본 이력을 연수로 거릅니다 {추론}. 같은 회사의 같은 직급 이름 미국 공고에 적힌 기본급 범위가 그 무게를 보여 줍니다.[6]",
@@ -275,6 +287,29 @@
    "refs": [
     1,
     6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "[8+] years of professional software development experience with at least 2+ years of experience as a Technical Lead.",
+   "short": "개발 경력 8년 이상(Staff 기준), 그중 테크 리드 2년 이상.",
+   "why": "원문은 '[12+]/[8+]'로 한 공고에 Senior Staff(12년)와 Staff(8년) 두 직급을 같이 걸었습니다.[33] 먼저 올라온 Senior Staff 공고는 13년이었습니다.[1] 테크 리드(팀의 기술 방향을 정하고 설계를 이끄는 개발자) 2년은 업무 줄의 '여러 플랫폼 팀 리더와 협업'을 해 본 사람을 거르는 조건으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**설계 문서를 쓰고 리뷰를 이끈다** — 선택지와 버린 이유를 적어 여러 팀의 합의를 받는다.[22]",
+     "**팀이 같이 지을 순서를 정한다** — 한 사람이 다 짜는 대신 일을 쪼개 나눈다.[22]",
+     "**장애·운영 품질을 맡는다** — 사후 검토(포스트모템)를 이끌고 같은 원인을 막는다.[32]"
+    ]
+   },
+   "how_far": "직함이 'Tech Lead'였을 필요는 없습니다 — 면접에서는 **내가 정한 기술 결정과 그 결과**를 사례로 묻는 경우가 많습니다 {추론}. 8년/12년 중 어느 직급으로 뽑힐지는 경력과 면접 결과로 회사가 정합니다 {추론}.",
+   "refs": [
+    1,
+    22,
+    32,
+    33
+   ],
+   "study": [
+    "staff-eng"
    ]
   },
   {
@@ -334,6 +369,59 @@
   },
   {
    "section": "qualification",
+   "quote": "Hands-on experience in designing and developing large scale distributed systems, at least the past three years.",
+   "short": "최근 3년 이상 큰 분산 시스템을 직접 설계·개발해 왔어야 한다.",
+   "why": "먼저 올라온 Senior Staff 공고의 '최근 4년'이 Staff 를 함께 뽑는 새 공고에서 3년으로 줄었습니다.[1][33] 메시는 제어 평면 하나가 수천 개 프록시에 설정을 내려야 하는 분산 시스템이라 이 경험이 바탕이 됩니다.[16]",
+   "level": {
+    "basic": "타임아웃 · 재시도 · 멱등성 · 부하 분산",
+    "work": "최종 일관성(설정이 늦게 퍼지는 동안의 동작) · 장애 격리 · 관측 지표",
+    "team": "수천 프록시에 설정을 안전하게 퍼뜨리기 · 제어 평면이 죽어도 데이터 평면은 마지막 설정으로 계속 돌기"
+   },
+   "how_far": "'Hands-on'과 '최근'이 핵심입니다 — 관리만 하던 기간이 아니라 직접 설계·코드를 쓴 기간을 셉니다 {추론}. 내용은 4년 판 줄과 같습니다.",
+   "refs": [
+    1,
+    16,
+    33
+   ],
+   "study": [
+    "ddia",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience in designing and implementing Service Mesh (Istio) features.",
+   "short": "Istio 서비스 메시 기능을 직접 설계·구현한 깊은 경험 — 이 공고에선 필수.",
+   "why": "먼저 올라온 공고에서는 우대사항이던 메시 경험이 새 공고에서는 **자격요건**으로 올라왔습니다.[1][33] 팀 소개가 Istio/Envoy·Kubernetes·ArgoCD·SPIFFE 를 이름으로 적었습니다.[33]",
+   "actually": {
+    "items": [
+     "**트래픽** — VirtualService(경로·가중치·재시도)·DestinationRule(부하 분산·이상 서버 빼기)·Gateway(메시 입구).[11]",
+     "**보안** — mTLS 를 켜고 AuthorizationPolicy 로 어느 서비스가 누구를 불러도 되나를 정한다. 신원은 SPIFFE 형식이다.[14][19]",
+     "**구조** — istiod(제어 평면)가 xDS 로 Envoy(데이터 평면)에 설정을 내려보낸다.[12][16]",
+     "**ambient 모드** — 파드마다 사이드카를 붙이는 대신 노드마다 ztunnel 이 L4·mTLS 를 맡고, L7 이 필요한 곳만 waypoint 프록시를 둔다.[13][34]"
+    ]
+   },
+   "how_far": "YAML 을 써 본 수준보다 **'이 설정이 Envoy 에서 어떤 리스너·클러스터·경로가 되나'를 설정 덤프로 읽는 수준**이 'features 설계·구현'에 가깝습니다 {추론}. 우대 줄(Istio/Envoy)과 같은 내용이니 그 줄 풀이도 같이 봅니다.",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    14,
+    16,
+    19,
+    33,
+    34
+   ],
+   "study": [
+    "istio-in-action",
+    "istio-docs-traffic",
+    "istio-docs-security",
+    "envoy-docs"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Excellent development skills in Go/Java/Python with a proven track record of delivering mission critical systems.",
    "short": "Go·Java·Python 중에서 뛰어난 개발 실력과, 멈추면 안 되는 시스템을 내보낸 실적.",
    "why": "업무 줄이 Java(Spring Boot)와 Go 를 이름으로 적었습니다.[1] 메시는 멈추면 그 위의 서비스가 다 멈춰서 '미션 크리티컬'입니다 {추론}.",
@@ -349,6 +437,37 @@
     "learning-go",
     "go-control-plane",
     "spring-boot-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent development skills in Go/Rust/C++ with a proven track record of delivering mission critical systems.",
+   "short": "Go·Rust·C++ 중에서 뛰어난 실력과, 멈추면 안 되는 시스템을 내보낸 실적.",
+   "why": "새 공고는 업무 줄에 '트래픽 관리 인프라 부품을 Rust/C++/Go 로'라고 적어, 먼저 공고의 Go/Java/Python 에서 언어가 바뀌었습니다.[1][33] 메시 쪽 언어 지도와 맞습니다 — Istio ambient 의 노드별 프록시 ztunnel 은 Go 시제품이 성능·자원 요구를 못 맞춰 Rust 로 새로 짰고, Envoy 를 재사용하는 C++ 판이 다른 후보였습니다.[34]",
+   "actually": {
+    "items": [
+     "**Go** — 제어 평면·쿠버네티스 컨트롤러·xDS 서버(예: go-control-plane).[17]",
+     "**C++** — Envoy 쪽 확장(요청마다 도는 필터)을 짜거나 고친다 {추론}. ztunnel 검토 때도 Envoy 재사용 C++ 판이 대안이었다.[34]",
+     "**Rust** — ztunnel 같은 노드별 경량 프록시. 노드마다 떠서 메모리·CPU 를 아껴야 하고 메모리 안전성이 필요하다.[34]"
+    ]
+   },
+   "level": {
+    "basic": "셋 중 하나를 주력으로 — Go 의 고루틴·context, Rust 의 소유권·빌림, C++ 의 RAII·스마트 포인터[35]",
+    "work": "비동기 네트워크 서버(Go gRPC, Rust tokio) · 프로파일링 · 동시성 버그 잡기",
+    "team": "요청 경로에 놓인 프록시 코드의 지연·메모리 관리 · 오래 붙어 있는 연결(xDS 스트림) 다루기"
+   },
+   "how_far": "'Go/Rust/C++'는 셋 중 하나로 읽는 것이 자연스럽습니다 {추론}. 다만 Go 하나만 깊다면 Rust 소유권 개념과 C++ 프록시 코드를 읽을 정도는 따로 준비하는 편이 안전합니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    33,
+    34,
+    35
+   ],
+   "study": [
+    "learning-go",
+    "rust-book",
+    "go-control-plane"
    ]
   },
   {
@@ -764,6 +883,29 @@
    "url": "https://sre.google/sre-book/table-of-contents/",
    "kind": "reference",
    "note": "목표(SLO) 정하기와 탓하지 않는 장애 회고 — 일반론"
+  },
+  {
+   "n": 33,
+   "title": "Coupang Careers · Sr. Staff Engineer (Gateway Services)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8002081",
+   "kind": "posting",
+   "date": "2026-11-26",
+   "note": "같은 Gateway Services 팀의 새 공고 — Senior Staff/Staff 겸용([12+]/[8+]년, 테크 리드 2년 이상), 학사 학위, 최근 3년 분산 시스템, Service Mesh(Istio) 를 자격요건으로 올림, 업무 언어 Rust/C++/Go, Istio/Envoy·Kubernetes·ArgoCD·SPIFFE. 근무지 'India'. 날짜는 우리가 처음 본 날"
+  },
+  {
+   "n": 34,
+   "title": "Istio Blog · Introducing Rust-Based Ztunnel for Istio Ambient Service Mesh (Lin Sun · John Howard)",
+   "url": "https://istio.io/latest/blog/2023/rust-based-ztunnel/",
+   "kind": "reference",
+   "date": "2023-02-28",
+   "note": "ambient 모드의 노드별 프록시 ztunnel 을 Rust 로 만든 이유 — Go 시제품은 성능·자원 요구를 못 맞췄고, Envoy 를 재사용하는 C++ 판은 메모리 안전성 등에서 뺐다. ztunnel 은 mTLS·인증·L4 인가·지표를 맡고 HTTP 는 끝내지 않는다"
+  },
+  {
+   "n": 35,
+   "title": "The Rust Programming Language (Steve Klabnik · Carol Nichols · Chris Krycho)",
+   "url": "https://doc.rust-lang.org/book/",
+   "kind": "reference",
+   "note": "Rust 공식 입문서(무료)"
   }
  ],
  "caveat": "쿠팡 Gateway Services 팀이 메시를 직접 설명한 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고와 쿠팡 엔지니어링 블로그의 마이크로서비스·트래픽 글 셋인데, 블로그(Medium)가 이 환경에서 403 이라 **검색 발췌로만** 확인했고 게시 연도도 확인하지 못했습니다 — 몇 년 전 글이라 지금 구조와 다를 수 있습니다. 쿠팡이 운영에서 Istio·Envoy 를 쓰는지는 공고가 밝히지 않아, 메시의 모양은 Istio·Envoy·쿠버네티스·AWS 공식 문서로 '보통 이런 것'을 보였습니다. 예제의 주소·서비스 이름·숫자는 가상입니다.",
@@ -954,6 +1096,17 @@
    "level": "실무",
    "url": "https://staffeng.com/book",
    "why": "여러 팀이 같은 방향으로 가게 하는 법 — 플랫폼 팀 리더와 협업·우선순위 줄."
+  },
+  {
+   "id": "rust-book",
+   "title": "The Rust Programming Language",
+   "by": "Steve Klabnik · Carol Nichols · Chris Krycho · Rust 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-lang.org/book/",
+   "why": "자격요건의 Go/Rust/C++ 중 Rust — 소유권·빌림·비동기를 무료 공식 입문서로. ztunnel 같은 Rust 프록시 코드를 읽는 바탕."
   }
  ],
  "study_path": [
@@ -1066,5 +1219,6 @@
   "address": "6th Floor, RMZ Ecoworld, Campus 20, Units 601 & 602, Bhoganahalli Village, Varthur Hobli, Bengaluru Urban, Karnataka, India",
   "map_url": "https://map.naver.com/p/search/RMZ%20Ecoworld%20Campus%2020%20Bengaluru",
   "note": "공고 페이지의 근무지는 'Bengaluru'이고(공고 데이터에는 'India') [1], 주소는 쿠팡 채용 사이트의 벵갈루루 안내다 [10]. 인도 개발 센터는 2023년 말 문을 열었다 [31]."
- }
+ },
+ "updated_at": "2026-12-10"
 }

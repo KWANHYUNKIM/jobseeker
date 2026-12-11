@@ -1,0 +1,895 @@
+{
+ "id": "roblox-software-engineer-early-career",
+ "company": "Roblox",
+ "role": "[2027] Software Engineer, Early Career (신입 소프트웨어 엔지니어)",
+ "team": "입사 전 팀 매칭으로 정함 — Infra · Engine · Search & Discovery · Foundational AI · Economy 등",
+ "jobs": [
+  "ats-greenhouse:roblox:8072244"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "학사·석사 신입이 들어와 **멘토·매니저와 함께 실제 기능을 설계·코딩·시험·배포**하는 자리입니다.[1][2] 팀은 미리 정하지 않고, 합격 뒤 여러 조직의 매니저와 이야기한 다음 **선호를 적어 내면 첫 출근 몇 주 전에 맞춰 줍니다**.[1][3]",
+  "env": "하루 2조 건이 넘는 분석 이벤트[8], 1,500개가 넘는 마이크로서비스와 자동 카나리 배포[7], 사내 엔지니어 약 절반이 쓰는 AI 코딩 도구[6] 위에서 일합니다. 서류 대신 **게임으로 된 평가와 코딩 평가가 첫 면접**입니다.[3][4]",
+  "oneline": "**언어 하나를 깊게 + 기본기 + 낯선 일에 빨리 적응.** 샌머테이오 본사, 기본급 15만 3천 달러 한 값입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Join a community of curious, supportive engineers, actively engaging in architectural discussions and system design.",
+   "short": "선배들의 설계 회의에 끼어 \"왜 이렇게 나누나\"를 듣고 묻고, 내 기능의 설계도 직접 써 보는 일.",
+   "why": "회사는 신입마다 **전담 멘토와 매니저**를 붙이고, 멘토는 손으로 돕고 매니저는 일의 범위와 피드백을 맡는다고 적었습니다.[2] 설계 회의에 들어가는 것은 신입을 키우는 방법이기도 합니다. 신입도 1년 안에 플랫폼에 직접 영향을 주는 기능을 만든다고 공고가 말합니다.[1]",
+   "actually": {
+    "intro": "회사가 공개한 엔지니어링 환경에서 설계 이야기가 오가는 자리입니다.",
+    "items": [
+     "**서비스 나누기** — 회사는 1,500개가 넘는 마이크로서비스를 공통 프레임워크로 만들고, 서비스마다 지연·트래픽·오류·포화 경보가 코드 없이 붙는다.[7] 새 기능을 기존 서비스에 넣을지 새 서비스로 뺄지가 흔한 토론거리다.{추론}",
+     "**자체 데이터센터 위의 설계** — 서버 13만 5천 대 이상을 직접 굴리고[9], 셀(장애가 번지지 않게 나눈 구역) 단위로 나눈다.[29] 설계 문서에 '어느 셀에 놓나, 한 셀이 죽으면?'이 들어간다.{추론}",
+     "**설계 문서와 리뷰** — 회사는 약 20년 치 커밋·설계 문서·리뷰 댓글 170만 개를 AI 도구 학습 재료로 썼다고 밝혔다.[6] 설계를 글로 남기고 리뷰하는 문화가 있다는 뜻이다.",
+     "**안전 먼저** — 큰 기능은 개발 전에 안전 검토(Trust by Design)를 거친다.[28]"
+    ]
+   },
+   "how_far": "신입에게 큰 구조를 혼자 정하라는 뜻은 아닙니다. 회의에서 **질문할 수 있을 만큼 기본 용어(캐시·큐·복제·부하 분산)를 알고**, 내 기능 한 개의 설계 문서(목적·대안·위험)를 쓸 수 있으면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    9,
+    28
+   ],
+   "study": [
+    "sysdesign-ko",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate and experiment with cutting-edge technologies, like machine learning frameworks and large language models (LLMs), to solve complex technical challenges and improve our engineering systems.",
+   "short": "LLM·ML 도구를 시험해 보고, 코드 리뷰·정리 같은 사내 개발 작업을 더 빠르게 만드는 일.",
+   "why": "로블록스는 사내 엔지니어 약 절반이 AI 코딩 도구를 쓰지만 리뷰를 통과한 제안은 약 20%뿐이었다고 밝혔습니다. 그래서 회사 코드 기록으로 도구를 가르쳐 **채택률을 약 30% → 60% 넘게** 올렸습니다.[6] 공고의 '엔지니어링 시스템 개선'이 이런 일입니다.",
+   "actually": {
+    "intro": "회사가 2026-01 글에서 밝힌 실제 작업입니다.[6]",
+    "items": [
+     "**리뷰 댓글 캐기** — 지난 3년 PR 약 70만 개·리뷰 댓글 170만 개를 임베딩(문장을 숫자 벡터로 바꾸기)해 묶고, LLM 으로 다듬은 뒤 전문가가 고른 규칙을 도구에 넣었다.",
+     "**실패를 교재로** — 거절된 제안·실패한 리팩터링을 '이렇게 하지 마' 예시로 다시 넣었다.",
+     "**기능 플래그 정리 에이전트** — 안 쓰는 플래그를 지우는 에이전트 정확도를 46% → 90% 넘게.",
+     "**평가부터** — 정답 과제 묶음·가짜 PR·사람 평가단·병합 전 CI 평가로 도구가 나아졌는지 잰다.",
+     "제품 쪽에서는 회사 자체 3D 생성 모델(Cube)과 LLM 서빙 플랫폼이 있다.[12]"
+    ]
+   },
+   "how_far": "ML 연구를 하라는 줄이 아닙니다. **LLM API·코딩 에이전트를 써서 작은 도구를 만들어 보고, 나아졌는지 숫자로 재는** 정도면 강점이 됩니다.{추론}",
+   "refs": [
+    6,
+    12
+   ],
+   "study": [
+    "rbx-ai-code"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, code, and test innovative features, navigating the full development lifecycle from initial design to production deployment.",
+   "short": "기능 하나를 설계부터 코드·테스트·배포·지켜보기까지 끝까지 맡는 일.",
+   "why": "회사는 '신입이 실제 기능을 설계·코딩·배포해 수백만 명에게 닿는다'고 공고에 적었고[1], 신입 사례로 타자 습관으로 부계정을 잡는 ML 모형을 만들어 옛 시스템을 바꾸고 정밀도를 두 배로 올린 일을 들었습니다.[2]",
+   "actually": {
+    "intro": "회사가 공개한 개발 흐름의 칸들입니다.[7]",
+    "items": [
+     "**코드 리뷰** — 사내 리뷰 도구(Code Center)가 슬랙 알림·요약을 보내고, 변경이 들어가는 시간(P75)을 20% 줄였다.",
+     "**테스트** — 회사는 생산성 지표에 코드 커버리지와 트렁크(주 브랜치) 건강을 넣어 잰다.",
+     "**지속 배포 + 자동 카나리** — 새 판을 일부 서버에만 먼저 내고 기존 판과 지표를 비교해 나쁘면 멈춘다. 첫 6개월에 버그 '수백 개'를 막았다.",
+     "**운영** — 로그·트레이스·프로파일을 하루 수십 TB 모으고, 문제를 잠재우는 평균 시간을 2년 연속 절반으로 줄였다.",
+     "**점진적으로 켜기** — 새 기능은 기능 플래그(코드 안의 켜고 끄는 스위치)로 일부 사용자에게만 먼저 켠다. 회사가 안 쓰는 플래그 정리 에이전트를 따로 만들 만큼 많이 쓴다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카나리 판정을 아주 작게 (직접 돌린 출력)",
+     "body": "실제 자동 카나리 분석은 지표 여러 개를 통계로 비교하지만[24], 생각의 뼈대는 '새 판의 오류율이 기존 판보다 확 나쁘면 멈춘다 + 표본이 모자라면 판정하지 않는다'입니다.",
+     "lang": "python",
+     "code": "def canary_ok(base_err, base_n, can_err, can_n, max_ratio=1.5, min_n=1000):\n    if can_n < min_n:\n        return \"판정 보류(표본 부족)\"\n    b = base_err / base_n\n    c = can_err / can_n\n    return \"통과\" if c <= b * max_ratio else f\"되돌리기(오류율 {c:.2%} > 기준 {b:.2%}의 {max_ratio}배)\"\n\nprint(canary_ok(120, 100_000, 13, 10_000))\nprint(canary_ok(120, 100_000, 40, 10_000))\nprint(canary_ok(120, 100_000, 3, 500))\n# 통과\n# 되돌리기(오류율 0.40% > 기준 0.12%의 1.5배)\n# 판정 보류(표본 부족)"
+    },
+    {
+     "title": "기능 플래그로 10% 에게만 켜기 (직접 돌린 출력)",
+     "body": "사용자 번호를 해시해 나누면 같은 사람은 늘 같은 답을 받고, 비율은 설정값 근처로 맞습니다.[25]",
+     "lang": "python",
+     "code": "import hashlib\n\ndef enabled(user_id: int, flag: str, percent: int) -> bool:\n    h = int(hashlib.sha256(f\"{flag}:{user_id}\".encode()).hexdigest(), 16)\n    return h % 100 < percent\n\nfor p in (1, 10, 50):\n    on = sum(enabled(u, \"new_friends_ui\", p) for u in range(100_000))\n    print(f\"{p:>3}% 설정 -> 켜진 사용자 {on:,}명\")\n#   1% 설정 -> 켜진 사용자 953명\n#  10% 설정 -> 켜진 사용자 9,837명\n#  50% 설정 -> 켜진 사용자 49,800명"
+    }
+   ],
+   "how_far": "신입에게 기대하는 것은 **테스트를 같이 쓰고, 리뷰 댓글을 반영하고, 배포 뒤 지표를 확인하는 습관**입니다. 배포 도구 자체는 플랫폼 팀이 만들어 둡니다.[7]{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    7,
+    24,
+    25
+   ],
+   "study": [
+    "rbx-eng-tools",
+    "swe-google",
+    "google-cr",
+    "sre-canary",
+    "fowler-toggles"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with cross-functional teams, including Design, Product, Data, QA, and DevOps, to deliver cohesive products and features.",
+   "short": "디자이너·PM·데이터·QA·운영과 같이 한 기능을 내보내서 — 혼자 코드만 짜는 자리가 아니다.",
+   "why": "기능 하나가 나가려면 화면(디자인), 무엇을 왜(제품), 효과 재기(데이터), 시험(QA), 배포·운영(DevOps)이 다 맞물려야 합니다. 로블록스는 큰 기능을 개발 전에 안전 검토에 올리고[28], 사내 게임잼으로 엔지니어가 크리에이터의 작업을 직접 겪게 합니다.[26]",
+   "actually": {
+    "items": [
+     "**제품·디자인** — 요구를 듣고 '이건 일주일, 이건 한 달'처럼 비용을 알려 범위를 함께 줄인다.{추론}",
+     "**데이터** — 기능에 어떤 이벤트를 남길지 정한다. 로블록스는 이벤트마다 스키마(형식)를 PR 로 등록하고 병합하면 바로 표가 생긴다.[8]",
+     "**QA** — 시험 계획과 재현 절차를 같이 맞춘다.{추론}",
+     "**DevOps** — 경보·대시보드·배포 순서를 맞춘다. 기본 경보는 공통 프레임워크가 붙여 준다.[7]"
+    ]
+   },
+   "how_far": "다른 직군의 말(제품 지표·디자인 의도)을 알아듣고, **내 쪽 제약을 쉬운 말로 설명하는** 정도면 됩니다. 평가 단계의 '의사결정' 시나리오도 이런 협업 장면을 다룹니다.[3]",
+   "refs": [
+    3,
+    7,
+    8,
+    26,
+    28
+   ],
+   "study": [
+    "swe-google"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support the continuous evolution of our distributed systems, operating at our massive scale of 2 trillion analytics events a day.",
+   "short": "하루 2조 건(초당 약 2,300만 건)이 흐르는 분산 시스템을 고치고 키우는 일에 손을 보탠다.",
+   "why": "숫자는 회사 글에서 왔습니다. 로블록스 분석 이벤트는 하루 2조 건·약 2PB 이고, 옛 파이프라인이 적재 마감(3시간)을 자주 놓쳐 새로 만든 뒤 평균 약 15분으로 줄었습니다.[8]",
+   "actually": {
+    "intro": "그 새 파이프라인의 칸들입니다.[8]",
+    "items": [
+     "**형식 먼저** — 이벤트마다 Protobuf 스키마를 정하고, 하위 호환(필드 추가는 되고 지우기는 '안 쓴다' 표시만)을 레지스트리가 검사한다.",
+     "**CI 가 검사** — 스키마 PR 마다 린터와 표 정의(Hive DDL) 생성이 돌고, 병합하면 배포된다.",
+     "**큐** — 사내 데이터센터의 큐 서비스(QaaS, 오픈소스 스트리밍 위)에 이벤트 종류마다 토픽을 두고, 소비 서비스가 Parquet 파일로 쓴다.",
+     "**옮기기** — 6개월 동안 옛 길과 새 길에 같이 써 보고(그림자 쓰기) 넘어갔다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "2조 건을 초 단위로 (직접 돌린 출력)",
+     "body": "숫자 감각을 잡는 계산입니다. 2PB 를 2조로 나누면 이벤트 하나가 평균 1KB 쯤입니다.[8]",
+     "lang": "python",
+     "code": "events_per_day = 2_000_000_000_000\nbytes_per_day = 2 * 10**15          # 약 2PB\nsec = 24 * 60 * 60\nprint(f\"초당 이벤트: {events_per_day / sec:,.0f}\")\nprint(f\"이벤트 하나 평균: {bytes_per_day / events_per_day:,.0f} 바이트\")\n# 초당 이벤트: 23,148,148\n# 이벤트 하나 평균: 1,000 바이트"
+    }
+   ],
+   "how_far": "'Support'(돕기)입니다. 큐·파티션·재시도·멱등성(같은 일을 두 번 해도 결과가 같음) 같은 **분산 시스템 기본 낱말을 알고, 맡은 서비스 하나를 안전하게 바꿀 수 있으면** 됩니다.{추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "rbx-2t-events",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engage in our team matching process, chatting directly with engineering managers from across Roblox, including Infra, Engine, Search & Discovery, Foundational AI, Economy, and more, to help guide your placement.",
+   "short": "합격 뒤 여러 조직 매니저와 직접 이야기하고 선호를 적어 내면, 첫 출근 몇 주 전에 팀이 정해진다.",
+   "why": "회사 신입 채용 페이지에 절차가 적혀 있습니다. 들어올 사람은 팀과 하는 일을 소개받고, **선호 순위를 내면 관심에 맞는 팀과 첫 출근 몇 주 전에 맞춘다**.[3] 입사 뒤에도 팀·직무를 옮겨 보라고 권합니다.[2]",
+   "actually": {
+    "intro": "공고가 든 조직들이 하는 일 — 각 조직의 공개 자료입니다.",
+    "items": [
+     "**Infra** — 자체 데이터센터·서버 13만 5천 대 이상·사설 클라우드[9], 셀 구조·99.99% 목표.[29]",
+     "**Engine** — 같은 C++ 엔진을 모바일·PC·콘솔·VR·서버에 빌드한다.[10]",
+     "**Search & Discovery** — 홈 추천·검색. 추천 목표를 장기 지표 쪽으로 바꿨다.[11]",
+     "**Foundational AI** — 회사 모델(Cube)과 하이브리드 클라우드의 대형 모델 서빙.[12]",
+     "**Economy** — 마켓플레이스·광고·개발자 수익화·결제와 사기 방지.[13]"
+    ]
+   },
+   "how_far": "고를 줄 알아야 합니다. 매칭 전에 **관심 조직 두세 곳의 공개 글을 읽고 '이 팀에서 무엇을 배우고 싶다'를 한 문장으로** 말할 수 있게 준비합니다.{추론}",
+   "refs": [
+    2,
+    3,
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "rbx-early-career",
+    "rbx-engine-talk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Pursuing or in possession of an undergraduate/graduate degree in computer science, engineering, a related technical field, or an equivalent practical experience.",
+   "short": "컴퓨터공학 등 학사·석사 재학이나 졸업 — 아니면 그만한 실무 경험도 된다.",
+   "why": "'equivalent practical experience'(동등한 실무 경험)를 같이 적어 학위만으로 거르지 않습니다. 회사는 서류 검토 대신 평가를 첫 면접으로 둔다고 설명합니다.[3][4]",
+   "how_far": "학위가 없으면 **평가 점수와 직접 만든 결과물**로 보여 줘야 합니다.{추론} 회사는 학위 없이 들어오는 12주 유급 커뮤니티 견습 과정도 따로 둡니다(크리에이터·개발자 대상).[2]",
+   "refs": [
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "rbx-early-career"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experienced with software engineering concepts through coursework, internships, personal projects, or previous roles.",
+   "short": "수업·인턴·개인 프로젝트 어디서든 '실제로 짜 본' 경험 — 자료구조·테스트·버전 관리 같은 기본기.",
+   "why": "기술 지원자는 모두 로블록스 고유의 **코딩 평가와 알고리즘 추론 평가**를 받습니다.[3] 2022년 회사 글에 따르면 기술 면접은 보통 코딩 문제이고, 이어지는 팀 면접에 코딩·설계 화이트보드가 들어갈 수 있습니다.[5]",
+   "actually": {
+    "intro": "회사가 밝힌 신입 절차입니다.",
+    "items": [
+     "**평가(첫 면접)** — 게임으로 된 문제 해결(로봇·공장 만들기), 업무 상황 판단, 코딩 + 알고리즘 추론. 한 번에 하거나 일주일에 나눠 해도 된다.[3][4]",
+     "**연습 게임** — Kaiju Cats(문제 해결), Coding Cookies(블록 코딩 화면). 시간 제한 없이 반복할 수 있다.[3]",
+     "**결과** — 평가를 마치면 몇 주 안에 연락, 그 사이 평가를 보정한다.[3]",
+     "**이후** — 팀원·매니저·리더 면접, 정답 없는 문제를 어떻게 정리하는지 보는 가치 면접, 채용 위원회 검토.[5]"
+    ]
+   },
+   "how_far": "**자료구조·알고리즘 기본(배열·해시·트리·그래프·정렬·탐색)과 시간 복잡도**를 말로 설명하며 풀 수 있어야 합니다. 개인 프로젝트는 테스트·README·배포까지 끝낸 것 하나가 여러 개보다 낫습니다.{추론}",
+   "refs": [
+    3,
+    4,
+    5
+   ],
+   "study": [
+    "ctci-ko",
+    "rbx-kaiju",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficient in one or more programming languages, including C#, Lua, Java, Go, Node.js, Ruby, Python, C++, and Swift.",
+   "short": "목록 중 하나만 능숙하면 된다 — 회사 안에서 실제로 쓰는 언어들이라 팀마다 다르다.",
+   "why": "'one or more'(하나 이상)입니다. 목록은 회사가 쓰는 언어입니다 — 서비스는 C#/.NET·Go[20][21], 엔진은 C++[10], 게임 스크립트는 Lua 를 고친 회사 언어 Luau[22], 모바일 앱은 Swift 등.{추론}",
+   "level": {
+    "basic": "한 언어로 자료구조·클래스·예외 처리·표준 라이브러리를 막힘없이",
+    "work": "그 언어로 테스트 쓰기 · 동시성 기초 · 메모리/성능 감각(C++·C# 라면 특히)",
+    "team": "배정된 팀의 언어로 옮겨 가기 — 엔진은 C++, 서비스는 C#·Go, 게임 로직은 Luau"
+   },
+   "actually": {
+    "items": [
+     "**C#/.NET** — 서비스 공통 프레임워크 팀이 C#/.NET 과 Rust 로 일한다.[21] 프로파일링 도구도 .NET·Go 서비스로 먼저 시험했다.[20]",
+     "**C++** — 같은 엔진 코드를 모든 기기와 서버에 빌드하고 지금도 C++ 코드 리뷰를 한다.[10]",
+     "**Luau** — Lua 5.1 에서 갈라져 타입 검사·성능을 더한 회사 언어.[22]"
+    ]
+   },
+   "how_far": "언어 하나를 **깊게** 쓰고, 팀이 정해지면 그 팀 언어로 빨리 옮겨 갈 수 있다는 것을 보여 주면 됩니다. 코딩 평가는 익숙한 언어로 치는 것이 유리합니다.{추론}",
+   "refs": [
+    10,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "luau-docs",
+    "rbx-engine-talk"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to thrive in ambiguous environments, quickly adapting to new challenges and collaborating across the company to solve complex technical challenges while developing proficiency in coding standards.",
+   "short": "정답이 안 정해진 문제를 스스로 정리하고, 팀의 코딩 규칙을 빨리 익히며 다른 팀과 풀어 가는 능력.",
+   "why": "회사 면접에는 정답 없는 문제를 어떻게 구조화하는지 보는 단계가 따로 있습니다.[5] 평가 안내에서도 문제 해결 칸은 '어떻게 접근하나'를 보고, 신입 엔지니어는 여러 방법이 통과했으니 최적 해 하나에 매달리지 말라고 조언했습니다.[4]",
+   "actually": {
+    "items": [
+     "**모호함 정리** — 요구가 흐리면 가정을 적고, 작게 만들어 보이고, 피드백으로 고친다.{추론}",
+     "**코딩 규칙** — 리뷰 댓글 170만 개에서 뽑은 규칙을 AI 도구에 넣을 만큼 회사 고유 규칙이 쌓여 있다.[6] 리뷰에서 그 규칙을 배운다.",
+     "**리뷰 받는 법** — 작은 변경으로 나누고, 왜 바꿨는지 설명을 붙인다.[23]"
+    ]
+   },
+   "how_far": "면접에서 **'모르는 것 → 가정 → 작은 실험 → 결과로 고침'** 순서를 실제 경험으로 하나 이야기할 수 있으면 됩니다.{추론}",
+   "refs": [
+    4,
+    5,
+    6,
+    23
+   ],
+   "study": [
+    "google-cr",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To support you through the next steps and help you showcase your very best during the interview, we invite you to sign up for Speak_.\nThere, you'll gain access to our practice assessments, comprehensive interview guides, and tailored modules designed to help you confidently present your knowledge, skills, and experiences.",
+   "short": "회사가 여는 면접 준비 공간(Speak_)에 가입하라는 안내 — 요건이 아니라 준비 도구다.",
+   "why": "회사 신입 페이지에 따르면 Speak_ 는 평가·면접 안내서와 실시간 워크숍을 주고, 지난 1년 신입 합격자의 **절반 넘게** 이걸로 준비했습니다.[3]",
+   "actually": {
+    "items": [
+     "**연습 평가** — 평가 게임을 미리 해 본다. Kaiju Cats 는 '로봇·공장' 평가와 같은 화면·전략, Coding Cookies 는 'Outpost: Mars' 의 블록 코딩 화면.[3]",
+     "**면접 과정** — 원격 온사이트 면접 단계별 강의와 워크숍.[3]",
+     "**기한 연장** — 평가 연장을 요청할 수 있다.[3]"
+    ]
+   },
+   "how_far": "할 일은 가입하고 연습 게임을 한 번씩 해 보는 것입니다. 연습 게임은 시간 제한 없이 몇 번이고 다시 할 수 있습니다.[3]",
+   "refs": [
+    3
+   ],
+   "study": [
+    "rbx-kaiju",
+    "rbx-early-career"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You may redact age, date of birth, and dates of attendance/graduation from your resume if you prefer.",
+   "short": "이력서에서 나이·생년월일·재학·졸업 날짜를 지워도 된다는 안내 — 요건이 아니다.",
+   "why": "나이로 걸러지는 것을 막으려는 안내로 보입니다.{추론} 회사는 평가를 표준화해 사람의 편향을 줄이려 한다고 설명합니다.[3][4]",
+   "actually": {
+    "items": [
+     "**한국 이력서와 다른 점** — 사진·생년월일을 넣지 않는 것이 미국 관례입니다.{추론}",
+     "**대신 넣을 것** — 졸업 연도 대신 만든 것·쓴 기술·결과 숫자를 앞에.{추론}"
+    ]
+   },
+   "how_far": "할 일은 없습니다. 지우고 싶으면 지우면 됩니다.[1]",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range. This pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 안내 — 공고 아래에 $153,000 하나가 적혀 있고, 주식 보상·복지가 따로 붙는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 실렸습니다.[16] 이 공고는 범위가 아니라 **$153,000—$153,000** 한 값입니다.[1]",
+   "actually": {
+    "items": [
+     "**기본급 15만 3천 달러** — 신입끼리 같은 값으로 정한 것으로 보입니다.{추론}",
+     "**주식 보상** — 정규직은 주식 보상 대상이라고 적었다. 금액은 공고에 없다.[1] 회사 복지 글은 주식이 분기마다 들어온다고 설명한다.[27]",
+     "**출근** — 화·수·목 사무실, 월·금은 선택.[1]",
+     "**비자** — 일부 미국 비자 종류는 고용하지 못하거나 H-1B 후원을 못 할 수 있다고 적었다.[1]"
+    ]
+   },
+   "how_far": "공고는 실제 기본급이 '범위 밖일 수 있다'고만 적었습니다.[1] 한국에서 지원한다면 비자 줄을 먼저 확인합니다.{추론}",
+   "refs": [
+    1,
+    16,
+    27
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "언어 하나로 끝까지 만들어 배포까지 해 본 학생·졸업생[1]",
+   "아직 어느 분야로 갈지 정하지 않아 여러 팀을 보고 고르고 싶은 사람[3]",
+   "게임·3D·크리에이터 플랫폼을 좋아하고 직접 써 본 사람{추론}",
+   "LLM 도구로 개발 작업을 빠르게 만드는 데 관심 있는 사람[6]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 채용하지 못할 수 있다[1]",
+   "어느 팀·어느 언어를 맡을지 지원할 때는 모른다[3]",
+   "서류보다 평가 게임·코딩 평가가 먼저라 시험 형식에 익숙해져야 한다[3][4]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 기능을 1% 사용자에게만 먼저 켜고 싶습니다. 어떻게 하겠어요? 같은 사람에게 켜졌다 꺼졌다 하면 왜 안 되나요?",
+   "a": "기능 플래그·해시로 나누기, 카나리와의 차이.[7][25]"
+  },
+  {
+   "q": "새 판을 내보냈더니 오류율이 0.12% 에서 0.4% 로 올랐습니다. 무엇을 보고 무엇을 하겠어요?",
+   "a": "자동 카나리가 멈추는 기준과 표본 크기.[7][24]"
+  },
+  {
+   "q": "이벤트 형식에 필드를 하나 더하고 싶습니다. 이미 그 이벤트를 읽는 소비자들은 어떻게 되나요?",
+   "a": "하위 호환 스키마와 레지스트리 검사.[8]"
+  },
+  {
+   "q": "AI 코딩 도구의 제안이 리뷰에서 자주 거절됩니다. 어떻게 나아지게 하고, 나아졌는지 어떻게 재겠어요?",
+   "a": "회사가 리뷰 댓글로 규칙을 캐고 평가 묶음으로 잰 방법.[6]"
+  },
+  {
+   "q": "팀 매칭에서 어느 팀을 1순위로 적겠어요? 왜요?",
+   "a": "조직별 공개 글을 읽고 배우고 싶은 것 한 문장.[3][9][10][11][12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — 업무 6줄·요건 4줄, Speak_ 안내, 샌머테이오 기본급 $153,000—$153,000, 주식 보상·복지 대상, 화·수·목 출근, 일부 비자 불가"
+  },
+  {
+   "n": 2,
+   "title": "Real Projects, Real Scale: Early Career Opportunities at Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/10/real-projects-real-scale-early-career-opportunities-at-roblox",
+   "kind": "company",
+   "date": "2026-10-13",
+   "note": "People Science·신입 채용 시니어 디렉터 글 — 신입마다 전담 멘토·매니저, 타자 습관으로 부계정 잡는 ML 모형(옛 시스템 대체, 정밀도 2배), 리더 대담·해커톤·데모 데이, 팀·직무 이동 권장, 학위 없는 12주 커뮤니티 견습"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Careers · Early Career",
+   "url": "https://careers.roblox.com/early-career",
+   "kind": "company",
+   "note": "평가가 첫 면접 — 문제 해결(게임)·의사결정(업무 상황)·코딩 + 알고리즘 추론, 일주일에 나눠 응시 가능, 연습 게임 Kaiju Cats·Coding Cookies, Speak_(신입 합격자 절반 넘게 사용), 팀 매칭(선호 순위 → 첫 출근 몇 주 전 배정), 몇 주 안에 결과 (2026-12 확인)"
+  },
+  {
+   "n": 4,
+   "title": "Fair Play: Roblox's Game-Based Talent Assessment",
+   "url": "https://about.roblox.com/newsroom/2025/07/fair-play-robloxs-game-based-talent-assessment",
+   "kind": "company",
+   "date": "2025-07-29",
+   "note": "People & People Science 부사장 글 — 서류 검토 대신 평가, 통과자는 모두 면접, 공장 흐름 설계·로봇 만들기 과제, 신입 엔지니어의 조언(한 칸에 매달리지 말 것·여러 방법이 통과)"
+  },
+  {
+   "n": 5,
+   "title": "What It's Like to Interview at Roblox as an Engineer",
+   "url": "https://about.roblox.com/newsroom/2022/02/like-interview-roblox-engineer",
+   "kind": "company",
+   "date": "2022-02-18",
+   "note": "채용팀 글 — 소개 통화 → 기술 면접(보통 코딩, 인턴·신입은 3D 시뮬레이션 평가) → 팀 면접(코딩·설계 화이트보드) → 정답 없는 문제 해결·가치 면접 → 채용 위원회, 최소 2주"
+  },
+  {
+   "n": 6,
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "kind": "company",
+   "date": "2026-01-12",
+   "note": "엔지니어링 시니어 디렉터 외 — 엔지니어 약 절반이 AI 도우미 사용, 채택 약 20%, PR 1만 개 기준 약 30% → 60%+, 3년 PR 약 70만·리뷰 댓글 170만·약 20년 기록, 플래그 정리 에이전트 46% → 90%+, 평가 묶음"
+  },
+  {
+   "n": 7,
+   "title": "Roblox's Advanced Engineering Tools Are Shaping Immersive Worlds",
+   "url": "https://about.roblox.com/newsroom/2025/02/roblox-advanced-engineering-tools-are-shaping-immersive-worlds",
+   "kind": "company",
+   "date": "2025-02-21",
+   "note": "마이크로서비스 수천 개 관리 플랫폼, 1,500+ 서비스 기본 경보, 자동 카나리 분석(첫 6개월 버그 수백 개 차단), Code Center(P75 20% 단축), 커버리지·트렁크 건강 지표, 엔지니어 1,000명+"
+  },
+  {
+   "n": 8,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "하루 2조+ 건·약 2PB, Protobuf 스키마 + 레지스트리(하위 호환), CI 에서 린터·Hive DDL, 사내 큐 서비스(QaaS) → Parquet, 6개월 그림자 쓰기, 3시간 SLA → 평균 약 15분"
+  },
+  {
+   "n": 9,
+   "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+   "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+   "kind": "company",
+   "date": "2024-07",
+   "note": "서버 13만 5천 대 이상, 사설 클라우드, 셀 구조"
+  },
+  {
+   "n": 10,
+   "title": "Tech Talks EP26: The Roblox Engine (YouTube 1MTslC_-_Cc)",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "kind": "company",
+   "date": "2025-05-29",
+   "note": "엔진 리더들 — 같은 C++ 빌드를 모바일·PC·콘솔·VR·서버에, 지금도 C++ 코드 리뷰(같은 회사 다른 풀이가 자막 전부 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 글 — 추천 목표를 장기 지표 쪽으로"
+  },
+  {
+   "n": 12,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "큰 모델의 단일 입구 ML 게이트웨이, vLLM 기반 LLM 플랫폼, Cube 등 회사 모델 서빙"
+  },
+  {
+   "n": 13,
+   "title": "The Team Behind the Tech: Economy Group",
+   "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group",
+   "kind": "company",
+   "date": "2023-04-04",
+   "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "회사 복지 안내 — 미국 근무자 기준(2026-12 확인), 지역·고용 형태마다 다름"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 16,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Early Career - Safety",
+   "url": "https://careers.roblox.com/jobs/8384186",
+   "kind": "posting",
+   "note": "같은 회사 박사 신입 데이터 과학자 — 기본급 $185,860~$221,380(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Careers · [2027] Senior Machine Learning Engineer - PhD Early Career",
+   "url": "https://careers.roblox.com/jobs/8242623",
+   "kind": "posting",
+   "note": "같은 회사 박사 신입 ML 엔지니어 — 기본급 $196,750~$243,290(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Careers · [2027] Data Scientist - PhD Intern",
+   "url": "https://careers.roblox.com/jobs/8242619",
+   "kind": "posting",
+   "note": "같은 회사 박사 인턴 — 시급 $66(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 20,
+   "title": "Grafana Labs Blog · Inside Roblox's observability stack (on-demand profiling)",
+   "url": "https://grafana.com/blog/2024/06/07/streamlining-runtime-diagnostics-with-on-demand-profiling-inside-robloxs-observability-stack",
+   "kind": "company",
+   "date": "2024-06-07",
+   "note": "로블록스 엔지니어 발표 정리 — 서비스 1,000+, 대부분 자체 데이터센터, .NET·Go 서비스로 시험 후 Pyroscope 도입"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Careers · Principal Software Engineer, Core Services",
+   "url": "https://careers.roblox.com/jobs/8227778",
+   "kind": "posting",
+   "note": "서비스 공통 C#/.NET·Rust 프레임워크 팀 공고 — 같은 회사 풀이에서 가져옴"
+  },
+  {
+   "n": 22,
+   "title": "Luau · Why Luau?",
+   "url": "https://luau.org/why",
+   "kind": "company",
+   "note": "2006년쯤부터 Lua 5.1, 하위 호환 때문에 5.1 기준 유지, 타입 검사·성능을 더한 회사 언어"
+  },
+  {
+   "n": 23,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "작은 변경·설명 쓰기·리뷰 댓글 다루기 — 다른 회사의 공개 기준"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "카나리를 기존 판과 비교하는 법·지표 고르기·표본 — 로블록스 자료 아님(보통 이런 것)"
+  },
+  {
+   "n": 25,
+   "title": "Martin Fowler · Feature Toggles (aka Feature Flags)",
+   "url": "https://martinfowler.com/articles/feature-toggles.html",
+   "kind": "reference",
+   "note": "출시용·실험용·운영용 플래그와 정리 비용 — 로블록스 자료 아님"
+  },
+  {
+   "n": 26,
+   "title": "Values in Action — Respect the Community: The Roblox Game Jam",
+   "url": "https://about.roblox.com/newsroom/2023/03/values-action-respect-community-roblox-game-jam",
+   "kind": "company",
+   "date": "2023-03-16",
+   "note": "사내 게임잼 — 도구의 작은 문제 수백 개, 개발자 작업 이해·공감이 목적"
+  },
+  {
+   "n": 27,
+   "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 본사 식사, 분기 주식"
+  },
+  {
+   "n": 28,
+   "title": "Driving Civility and Safety for All Users",
+   "url": "https://about.roblox.com/newsroom/2024/07/driving-civility-and-safety-for-all-users",
+   "kind": "company",
+   "date": "2024-07-22",
+   "note": "최고안전책임자 — 큰 업데이트·기능은 개발 전 Trust by Design 검토"
+  },
+  {
+   "n": 29,
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "kind": "company",
+   "date": "2023-12",
+   "note": "CTO 외 — 셀 구조, 하드웨어 조각 모음, 99.99% 목표"
+  }
+ ],
+ "caveat": "이 자리는 팀이 입사 전 매칭으로 정해져서 '이 팀의 일'을 특정할 수 없습니다. 회사의 신입 채용 페이지·신입 글·평가 글과, 엔지니어링 도구·AI 코드·분석 이벤트 글로 신입이 들어갈 환경을 보였습니다. 카나리·기능 플래그의 일반 원리는 다른 곳의 공개 문서(구글 SRE·마틴 파울러)로 '보통 이런 것'을 보였습니다. 면접 절차 글은 2022년 것이라 지금은 다를 수 있습니다.",
+ "resources": [
+  {
+   "id": "rbx-early-career",
+   "title": "Roblox Careers · Early Career (평가·팀 매칭·Speak_ 안내)",
+   "by": "Roblox",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://careers.roblox.com/early-career",
+   "why": "평가 세 가지(게임 문제 해결·의사결정·코딩)와 팀 매칭 절차가 한 페이지에. 지원 전에 가장 먼저 읽는다."
+  },
+  {
+   "id": "rbx-kaiju",
+   "title": "Kaiju Cats (평가 연습 게임)",
+   "by": "Roblox",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.roblox.com/games/13977123257",
+   "why": "문제 해결 평가와 같은 화면·전략을 시간 제한 없이 연습한다 — 학력 요건 대신 보는 첫 관문을 대비."
+  },
+  {
+   "id": "rbx-ai-code",
+   "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers",
+   "by": "Roblox Newsroom · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers",
+   "why": "업무 둘째 줄(LLM 으로 엔지니어링 시스템 개선)의 실제 모습 — 리뷰 댓글 캐기·평가 묶음."
+  },
+  {
+   "id": "rbx-eng-tools",
+   "title": "Roblox's Advanced Engineering Tools Are Shaping Immersive Worlds",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2025/02/roblox-advanced-engineering-tools-are-shaping-immersive-worlds",
+   "why": "설계 → 리뷰 → 배포(카나리) → 운영까지 신입이 매일 쓸 도구가 무엇인지 한 번에."
+  },
+  {
+   "id": "rbx-2t-events",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Roblox Newsroom · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "why": "공고의 '하루 2조 건' 숫자의 출처. 스키마·큐·그림자 쓰기로 큰 시스템을 옮기는 법."
+  },
+  {
+   "id": "rbx-engine-talk",
+   "title": "Tech Talks EP26: The Roblox Engine",
+   "by": "Roblox · YouTube",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+   "why": "팀 매칭 후보 중 Engine 조직이 무엇을 하는지, 왜 C++ 인지 리더들이 직접 설명한다."
+  },
+  {
+   "id": "luau-docs",
+   "title": "Luau 공식 사이트",
+   "by": "Roblox · luau.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://luau.org/",
+   "why": "언어 목록의 'Lua' 가 회사에서는 Luau 다. 문법·타입 검사·성능 차이를 확인한다."
+  },
+  {
+   "id": "ctci-ko",
+   "title": "코딩 인터뷰 완전 분석",
+   "by": "게일 라크만 맥도웰 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BD%94%EB%94%A9%20%EC%9D%B8%ED%84%B0%EB%B7%B0%20%EC%99%84%EC%A0%84%20%EB%B6%84%EC%84%9D",
+   "why": "코딩 평가·알고리즘 추론을 위한 자료구조·알고리즘 기본 문제와 미국 회사 면접 진행 방식."
+  },
+  {
+   "id": "sysdesign-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "설계 회의에 끼려면 필요한 낱말(캐시·샤딩·큐·속도 제한)을 사례로 익힌다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·파티션·스키마 진화·스트림 — '하루 2조 건 분산 시스템' 줄을 이해하는 바탕. 4장(인코딩과 진화)·11장(스트림)부터."
+  },
+  {
+   "id": "swe-google",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B5%AC%EA%B8%80%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%8A%94%20%EC%9D%B4%EB%A0%87%EA%B2%8C%20%EC%9D%BC%ED%95%9C%EB%8B%A4",
+   "why": "코드 리뷰·테스트·스타일 규칙·지속 배포 — 큰 회사에서 '코딩 규칙을 익히며' 일하는 법. 원서(Software Engineering at Google)는 abseil.io 에서 무료."
+  },
+  {
+   "id": "google-cr",
+   "title": "Google Engineering Practices · Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰를 잘 받는 법(작은 변경·설명 쓰기·댓글 다루기). 짧아서 하루면 읽는다."
+  },
+  {
+   "id": "sre-canary",
+   "title": "Google SRE Workbook · Canarying Releases",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "자동 카나리 분석이 무엇을 비교하는지 — '배포까지 맡는다' 줄의 마지막 칸."
+  },
+  {
+   "id": "fowler-toggles",
+   "title": "Feature Toggles (aka Feature Flags)",
+   "by": "Pete Hodgson · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://martinfowler.com/articles/feature-toggles.html",
+   "why": "플래그 종류와 정리 비용 — 로블록스가 플래그 정리 에이전트까지 만든 이유를 이해한다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "절차 알기 · 평가 연습",
+   "time": "1주",
+   "goal": "평가 세 가지와 팀 매칭 절차를 알고, 연습 게임을 한 번씩 끝까지 해 본다.",
+   "resources": [
+    "rbx-early-career",
+    "rbx-kaiju"
+   ],
+   "task": "Kaiju Cats·Coding Cookies 를 해 보고, 막힌 곳과 쓴 전략을 세 줄로 적는다. 다시 해서 전략을 설명할 수 있게."
+  },
+  {
+   "title": "언어 하나 + 알고리즘",
+   "time": "4~8주",
+   "goal": "가장 자신 있는 언어 하나로 기본 자료구조·알고리즘 문제를 시간 복잡도를 말하며 푼다.",
+   "resources": [
+    "ctci-ko"
+   ],
+   "task": "배열·해시·트리·그래프·정렬·탐색 주제별로 10문제씩, 풀이마다 시간 복잡도와 다른 풀이 하나를 적는다."
+  },
+  {
+   "title": "끝까지 만든 프로젝트 하나",
+   "time": "3~4주",
+   "goal": "설계 문서 → 코드 → 테스트 → 배포 → 지표 확인을 혼자 한 바퀴 돈다.",
+   "resources": [
+    "swe-google",
+    "google-cr",
+    "fowler-toggles",
+    "sre-canary"
+   ],
+   "task": "가상 게임의 '친구 초대' API 를 만들어 테스트·CI 를 붙이고, 기능 플래그로 10% 사용자에게만 켠 뒤 오류율을 비교하는 작은 카나리 판정 스크립트까지 붙인다."
+  },
+  {
+   "title": "분산 시스템 낱말",
+   "time": "3~4주",
+   "goal": "큐·파티션·스키마 진화·멱등성을 설명하고, 설계 회의에서 질문할 수 있다.",
+   "resources": [
+    "sysdesign-ko",
+    "ddia-ko",
+    "rbx-2t-events"
+   ],
+   "task": "가상 게임 이벤트(접속·구매)를 큐에 넣고 소비자가 파일로 쓰는 파이프라인을 작게 만들고, 이벤트에 필드를 하나 더해도 옛 소비자가 깨지지 않는지 시험한다."
+  },
+  {
+   "title": "팀 매칭 준비",
+   "time": "1~2주",
+   "goal": "관심 조직 두세 곳이 하는 일을 알고 '여기서 무엇을 배우고 싶다'를 한 문장으로 말한다.",
+   "resources": [
+    "rbx-engine-talk",
+    "rbx-ai-code",
+    "rbx-eng-tools",
+    "luau-docs"
+   ],
+   "task": "Infra·Engine·Search & Discovery·Foundational AI·Economy 중 세 곳의 공개 글을 읽고, 조직마다 질문 두 개를 적어 매니저 대화에 가져간다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 샌머테이오 본사 **기본급 15만 3천 달러** 한 값이 적혀 있다 — 범위가 아니라 신입 공통 값이고, 정규직이라 주식 보상이 따로 붙는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준, '$153,000—$153,000'. 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 박사 신입 데이터 과학자(Safety)",
+    "value": "연 $185,860 ~ $221,380",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 '[2027] Early Career' 계열, 박사 [17]"
+   },
+   {
+    "label": "같은 회사 박사 신입 시니어 ML 엔지니어",
+    "value": "연 $196,750 ~ $243,290",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 '[2027] PhD' 계열 [18]"
+   },
+   {
+    "label": "같은 회사 박사 인턴(데이터 과학)",
+    "value": "시간당 $66",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "인턴은 시급 [19]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) [16]. 줄은 모두 주식 보상을 뺀 기본급이다 — 정규직은 주식 보상 대상이고 회사는 주식이 분기마다 들어온다고 설명한다 [1][27]. 한국 연봉과는 나라·세금·물가가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, 건강·영양 코칭"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)와 보상·복지 부사장 글이다 [14][27]. 이 공고는 정규직 모두가 '이 페이지에 적힌 복지' 대상이라고 적었다 [1]."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [14]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [15]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

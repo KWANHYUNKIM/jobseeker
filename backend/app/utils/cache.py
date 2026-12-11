@@ -25,7 +25,8 @@ def _ttl() -> float:
     return settings.cache_ttl if ttl_override is None else ttl_override
 
 
-def cached(key: tuple, compute: Callable[[], T]) -> T:
+def cached(key: tuple, compute: Callable[[], T], *, keep: Callable[[T], bool] | None = None) -> T:
+    """keep 이 거짓을 돌려준 값은 담지 않는다 — 없는 키(None) 같은 것이 쓸모 있는 항목을 밀어내지 않게."""
     ttl = _ttl()
     if ttl <= 0:
         return compute()
@@ -35,6 +36,8 @@ def cached(key: tuple, compute: Callable[[], T]) -> T:
         if hit and now - hit[0] < ttl:
             return hit[1]  # type: ignore[return-value]
     value = compute()
+    if keep is not None and not keep(value):
+        return value
     with _lock:
         if len(_cache) >= CACHE_MAX:
             # 오래된 절반을 버린다 — LRU 를 정확히 지킬 만큼의 일은 아니다.

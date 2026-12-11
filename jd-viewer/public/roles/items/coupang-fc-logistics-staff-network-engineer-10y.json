@@ -1,0 +1,1455 @@
+{
+ "id": "coupang-fc-logistics-staff-network-engineer-10y",
+ "company": "쿠팡",
+ "role": "Staff, Network Engineer (Fulfillment and Logistics Network Engineering) — 10년↑ 공고",
+ "team": "쿠팡 Fulfillment and Logistics Network Engineering",
+ "jobs": [
+  "ats-greenhouse:coupang:8171509",
+  "saramin-55263228"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "전국 물류센터(FC)·배송 캠프·데이터센터의 **사내망(유선·무선·광역·보안)을 직접 설계하고 깔고 유지하는** 선임 엔지니어 자리입니다. 큰 장애 대응을 이끌고 후배를 가르칩니다.[1][6]",
+  "env": "Cisco·Juniper(HPE) 스위치·무선, Fortinet·Palo Alto·Zscaler 방화벽·VPN, Cisco ISE·DHCP, 구조화 배선, Python·Ansible(우대). 영어 업무 소통과 전국 센터 출장이 있습니다.[1]",
+  "oneline": "같은 팀 Senior(8년)[17]와 나중 Staff 글(15년, 전략·표준)[33] 사이의 **10년차 설계·구축 선임**. 도면에서 배선·주소·단말 접근까지 손으로 풀 줄 아는 사람을 찾습니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "풀필먼트 센터(FC), 캠프 및 데이터 센터의 안전하고 효율적인 엔터프라이즈 네트워크 인프라를 설계, 배포 및 유지 관리할 Staff Network Engineer를 찾고 있습니다. 이 역할은 비즈니스 요구사항을 이해하고 사용자 및 고객을 위한 네트워크 문제를 해결하며 최적화하는 네트워크 팀의 선임 역할을 수행하게 됩니다. 성공적인 업무 수행을 위해 뛰어난 문제 해결 능력, 위기 관리 능력, 그리고 타 부서와의 원활한 커뮤니케이션 및 콜라보레이션 역량이 필수적입니다. 또한, 쿠팡의 분산된 물류 인프라 환경을 지원하기 위해 현장 이동 및 출장에 제약이 없어야 하며, 글로벌 환경에서 다양한 국가의 팀원들과 유연하게 협업하고 프로젝트를 완수할 수 있는 역량이 요구됩니다.",
+   "short": "전국 FC·캠프·데이터센터 사내망을 설계·구축·운영하는 선임 자리이고, 출장·영어 협업이 붙는다.",
+   "why": "쿠팡은 10년간 전국 30개 지역에 100여 개 물류 거점을 지었고 더 넓힌다고 밝혔습니다.[6] 센터 안에서는 PDA(손에 드는 업무 단말기)로 작업 지시를 받고 AGV(무인 운반 로봇)가 선반을 나릅니다.[4] 이 단말과 로봇이 모두 이 망 위에서 돕니다.[1]",
+   "actually": {
+    "items": [
+     "**연결 대상 셋** — FC(물건을 쌓고 골라 포장하는 대형 창고), 캠프(배송 기사가 물건을 받아 가는 거점), 데이터센터.[1]",
+     "**요구 역량 넷** — 문제 해결, 위기 관리, 다른 부서와의 소통, 여러 나라 팀원과의 협업.[1]",
+     "**같은 팀 세 자리** — Senior(8년↑, 구축·운영)[17], 이 공고(10년↑, 설계·기획·선임), 나중에 올라온 Staff 글(15년↑, 전략·표준·최종 결정)[33]."
+    ]
+   },
+   "how_far": "소개 문단이라 요건은 아닙니다. 면접에서 '센터 하나가 멈추면 무엇이 멈추나'를 망 관점으로 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    6,
+    17,
+    33
+   ],
+   "study": [
+    "netbook-gilbut"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "풀필먼트 센터(FC), 딜리버리 센터(캠프) 및 데이터 센터를 지원하는 엔터프라이즈 네트워크 인프라(LAN, WLAN, WAN, Network Security)를 설계, 기획, 구축 및 유지 관리 / Design, plan, implement, and maintain enterprise network infrastructure (LAN, WLAN, WAN, and Network Security) supporting Fulfillment Centers (FCs), Camps, and Data Centers.",
+   "short": "FC·캠프·데이터센터의 유선·무선·광역망·보안을 직접 설계하고 깔고 유지하는 일이다.",
+   "why": "새 거점이 계속 열리므로 설계부터 유지까지 한 사람이 끌고 가는 자리가 필요합니다.[6] 대만의 같은 직급 공고도 데이터센터·FC·사무실 망을 한 사람이 맡습니다.[16]",
+   "actually": {
+    "items": [
+     "**LAN** — 센터 안 유선. 구역별 스위치, VLAN(한 스위치 안에서 망을 나누는 칸), 이중화.[12]",
+     "**WLAN** — 선반·금속·이동 장비 때문에 사각지대가 생기는 창고 무선.[15]",
+     "**WAN** — 센터와 데이터센터를 잇는 회선과 경로(BGP·OSPF).[10][11]",
+     "**보안** — 방화벽 구역, 단말 접근 통제(802.1X).[13][19]"
+    ]
+   },
+   "how_far": "네 영역을 '설계·기획·구축·유지' 전 단계로 해 본 경력이 필요합니다.[1] 나중 Staff 글처럼 3~5년 전략을 세우는 일보다는 **실제 설계서를 쓰고 깔아 보는 쪽**에 무게가 있습니다.[33] {추론}",
+   "refs": [
+    1,
+    6,
+    10,
+    11,
+    12,
+    13,
+    15,
+    16,
+    19,
+    33
+   ],
+   "study": [
+    "netbook-gilbut",
+    "huni-cisco"
+   ],
+   "examples": [
+    {
+     "title": "센터 WAN 을 두 회선으로 — 가용성 계산(가상 값)",
+     "lang": "python",
+     "code": "a = 0.995\ntwo = 1 - (1 - a) ** 2\nfor n, v in [(1, a), (2, two)]:\n    print(n, '회선', f'{v*100:.4f}%', '연간 끊김 약', round((1 - v) * 365 * 24 * 60), '분')",
+     "output": "1 회선 99.5000% 연간 끊김 약 2628 분\n2 회선 99.9975% 연간 끊김 약 13 분",
+     "note": "두 회선이 서로 독립이라는 가정이다 — 같은 관로·같은 통신사 국사를 타면 함께 끊겨 이 숫자가 안 나온다 {추론}."
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "FC 설계 팀과 협력하여 확장 가능하고 탄력적이며 비용이 최적화된 네트워크 아키텍처를 개발 / Partner with FC Design teams to develop scalable, resilient, and cost-optimized network architectures.",
+   "short": "FC 설계 팀과 같이, 늘려도 안 무너지고 싸게 깔 수 있는 센터 망 구조를 만든다.",
+   "why": "대만 같은 직급 공고도 'FC 설계 팀과 비용 최적화된 망 설계'를 맨 앞 업무로 둡니다.[16] 건물 도면 단계에서 통신실 위치·배관·AP 자리가 정해지므로 망 설계가 건물 설계와 같이 가야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**확장성** — 구역이 늘면 같은 블록(스위치 묶음·주소 칸)을 복사해 붙인다.",
+     "**탄력성** — 코어·업링크·WAN을 두 겹으로. 한 줄이 끊겨도 작업이 안 멈추게.[12]",
+     "**비용** — 센터 크기별 표준형(대·중·소)을 두고 장비 단가·회선비를 비교한다 {추론}.",
+     "**배선 거리** — 통신실에서 AP·스위치까지 거리 규칙이 통신실 개수를 정한다.[36]"
+    ]
+   },
+   "how_far": "센터 한 곳의 설계서(도면·장비 목록·주소표·무선 배치)를 혼자 만들 수 있으면 됩니다 {추론}.",
+   "refs": [
+    12,
+    16,
+    36
+   ],
+   "study": [
+    "netbook-gilbut",
+    "zebra-aruba"
+   ],
+   "examples": [
+    {
+     "title": "수백 개 사이트를 같은 규칙으로 — 사이트 번호로 주소 칸 나누기(가상 규칙)",
+     "lang": "python",
+     "code": "import ipaddress\nbase = ipaddress.ip_network('10.0.0.0/8')\nroles = {'pda': 0, 'robot': 1, 'cctv': 2, 'office': 3, 'mgmt': 4}\ndef site_plan(no):\n    site = list(base.subnets(new_prefix=19))[no]\n    blocks = list(site.subnets(new_prefix=22))\n    return site, {r: blocks[i] for r, i in roles.items()}\nprint('/19 칸 수:', 2 ** (19 - 8))\nfor n in (0, 137):\n    s, p = site_plan(n)\n    print(n, s, p['pda'], p['robot'], p['mgmt'])",
+     "output": "/19 칸 수: 2048\n0 10.0.0.0/19 10.0.0.0/22 10.0.4.0/22 10.0.16.0/22\n137 10.17.32.0/19 10.17.32.0/22 10.17.36.0/22 10.17.48.0/22",
+     "note": "규칙이 있으면 137번 센터의 로봇 대역을 표 없이도 안다. 표준을 문서로만 두지 않고 이렇게 계산되는 꼴로 만들어야 자동화가 붙는다 {추론}."
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "자동화, 로보틱스, FC 운영, 인프라, 보안 및 기타 IT 팀, 외부 벤더와 협력하여 비즈니스 요구사항을 파악하고 효과적인 네트워크 솔루션 제공 / Collaborate with Automation, Robotics, FC Operations, Infrastructure, Security, and other IT teams, as well as external vendors, to understand business requirements and deliver effective network solutions.",
+   "short": "로봇·자동화·센터 운영·보안 팀과 업체의 요구를 듣고 망으로 풀어 준다.",
+   "why": "로봇 운영팀은 새 로봇을 들일 때 업체·운영·자동화 팀과 함께 일한다고 소개했습니다.[5] 대만 같은 직급 공고도 자동화·로보틱스 팀·외부 업체 협업을 업무로 둡니다.[16]",
+   "actually": {
+    "items": [
+     "**로봇** — 무선 로밍 중 끊김을 얼마나 견디나, 고정 주소가 필요한가, 업체 원격 접속은 어떻게 여나.[15] {추론}",
+     "**보안** — 로봇·CCTV 같은 사물 단말을 업무망과 떼어 둔다.[13][19]",
+     "**업체** — 장비사·통신사·시공사의 일정과 책임 범위를 문서로 맞춘다 {추론}."
+    ]
+   },
+   "how_far": "요구를 받아 그대로 깔기보다 '이 요구를 표준 안에서 어떻게 들어줄지'를 답하는 것이 기대치입니다 {추론}.",
+   "refs": [
+    5,
+    13,
+    15,
+    16,
+    19
+   ],
+   "study": [
+    "nist-fw",
+    "zebra-aruba"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "심각한 인시던트 및 서비스 중단 시 기술적 대응을 주도하며, 복잡한 네트워크, 무선, WAN 및 보안 관련 문제(위기 관리 및 문제 해결)를 해결 / Lead technical response and drive resolution during critical incidents, outages, and complex network, wireless, WAN, or security-related issues (Crisis Management & Troubleshooting).",
+   "short": "큰 장애가 나면 앞에서 대응을 이끌고 유선·무선·WAN·보안 문제를 푼다.",
+   "why": "센터 망이 멈추면 PDA 작업 지시와 로봇 운반이 같이 멈춥니다.[4] 공고는 이 줄에 '위기 관리'를 괄호로 붙였습니다.[1]",
+   "actually": {
+    "items": [
+     "**지휘** — 증상 범위(한 구역·한 센터·전국)부터 좁히고, 최근 변경부터 의심한다.",
+     "**층별 확인** — 물리(링크)·2계층(STP 루프)·3계층(OSPF·BGP 이웃)·보안(방화벽 정책) 순서.[10][11][12]",
+     "**결정** — 원인을 다 알기 전에 되돌릴지, 우회 경로로 돌릴지를 정한다.",
+     "**뒤처리** — 사람 탓 없는 RCA(원인 분석 보고서)를 쓴다.[14]"
+    ]
+   },
+   "how_far": "장애 대응을 이끄는 자리라 야간·주말 호출이 따라올 수 있습니다 — 면접에서 당번 방식을 확인합니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    10,
+    11,
+    12,
+    14
+   ],
+   "study": [
+    "sre-postmortem",
+    "cisco-rstp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "네트워크 성능, 가용성 및 트래픽 데이터를 심층적으로 분석하여 잠재적 문제를 선제적으로 예방하고 인프라를 지속적으로 최적화 / Deeply analyze network performance, availability, and traffic data to proactively prevent potential issues and continuously optimize infrastructure.",
+   "short": "성능·가용성·트래픽 숫자를 깊이 보고 문제가 나기 전에 손보는 일이다.",
+   "why": "센터 망 수요는 거점 수와 함께 늘고[6], 행사철처럼 물량이 몰리는 때가 있습니다 {추론}. '느리다'는 말로는 증설을 정할 수 없습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**지표** — 링크 사용률(p95), 오류·폐기 패킷, 무선 채널 사용률·재전송, WAN 지연.",
+     "**추세** — 몇 달 치 추세로 70% 같은 문턱에 닿는 달을 계산한다.",
+     "**개선** — 업링크 증설, AP 재배치, 트래픽 정책 조정."
+    ]
+   },
+   "how_far": "모니터링 도구의 숫자를 뽑아 추세·결론을 한 장으로 쓰는 것까지 {추론}.",
+   "refs": [
+    6
+   ],
+   "study": [
+    "netbook-gilbut"
+   ],
+   "examples": [
+    {
+     "title": "업링크 p95 추세로 증설 시점 잡기(가상 값)",
+     "lang": "python",
+     "code": "import math\nlink = 10_000\np95 = [2100, 2240, 2380, 2510, 2680, 2830]\ng = (p95[-1]/p95[0]) ** (1/(len(p95)-1)) - 1\nneed = math.log(0.70*link/p95[-1]) / math.log(1+g)\nprint(f'월 {g*100:.1f}% · 지금 {p95[-1]/link*100:.1f}% · 70%까지 {need:.1f}개월')\nprint(f'피크 1.8배면 {p95[-1]*1.8/link*100:.1f}%')",
+     "output": "월 6.1% · 지금 28.3% · 70%까지 15.2개월\n피크 1.8배면 50.9%",
+     "note": "평소 추세만 보면 1년 넘게 여유가 있어 보이지만, 행사철 피크를 곱하면 여유가 반으로 준다. 장비 납기·공사 기간을 빼고 발주 시점을 거꾸로 잡는다 {추론}."
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "네트워크 표준, 아키텍처 설계서, 운영 가이드 및 장애 보고서(RCA) 등 고품질의 기술 문서화를 수행하고 자산화 / Author and maintain high-quality technical documentation, including network standards, architectural blueprints, operational guides, and Root Cause Analysis (RCA) reports.",
+   "short": "표준·설계서·운영 가이드·장애 보고서(RCA)를 잘 써서 팀 자산으로 남긴다.",
+   "why": "같은 팀 Senior 공고도 문서·RCA 작성을 업무로 둡니다.[17] 이 자리는 '고품질'과 '자산화'를 붙여, 남이 다시 쓸 수 있는 문서를 요구합니다.[1]",
+   "actually": {
+    "items": [
+     "**표준** — 장비·설정·이름·주소 규칙.",
+     "**설계서** — 사이트 형식별 도면, 트래픽 흐름, 보안 구역.",
+     "**운영 가이드** — 정기 점검·변경 절차·장애 대응 순서.",
+     "**RCA** — 증상 → 영향 → 원인 → 재발 방지, 사람 탓 없이.[14]"
+    ]
+   },
+   "how_far": "글로벌 팀과 나누므로 영어 문서가 섞입니다.[1] {추론}",
+   "refs": [
+    1,
+    14,
+    17
+   ],
+   "study": [
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "안전한 네트워크 환경 내에서 자동화, 로보틱스, 창고 시스템 및 엔터프라이즈 애플리케이션의 배포, 통합 및 운영 관리를 지원 / Support the deployment, integration, and operational management of automation, robotics, warehouse systems, and enterprise applications within a secure network environment.",
+   "short": "로봇·자동화 설비·창고 시스템이 안전한 망 위에서 깔리고 돌게 돕는다.",
+   "why": "FC 에는 상자 운반 로봇·로봇 포장기가 들어오고[5], 작업자는 PDA로 창고 시스템의 지시를 받습니다.[4] 이 장비를 업무망과 섞지 않고 붙이는 것이 망 쪽 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**구역 나누기** — PDA·로봇·CCTV·사무 단말을 VLAN·방화벽 구역으로 떼어 둔다.[13]",
+     "**단말 확인** — 802.1X 로 단말을 확인하고, 못 하는 단말은 MAC 주소로 예외 처리(MAB)한다.[19][35]",
+     "**주소** — 단말 수에 맞춰 DHCP 범위와 임대 기간을 잡는다.[34]",
+     "**업체 접속** — 원격 유지보수는 필요한 장비에만.[18]"
+    ]
+   },
+   "how_far": "로봇 소프트웨어를 만드는 자리는 아닙니다. '이 장비가 어디에 붙고 어디까지 갈 수 있나'를 정하고 지키는 것까지입니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    13,
+    18,
+    19,
+    34,
+    35
+   ],
+   "study": [
+    "ise-wired",
+    "rfc-dhcp",
+    "nist-zta"
+   ],
+   "examples": [
+    {
+     "title": "PDA 1,800대에 주소 칸이 충분한가 — DHCP 임대(가상 값)",
+     "lang": "python",
+     "code": "import ipaddress\npda = 1800\nnet = ipaddress.ip_network('10.0.0.0/21')\nusable = net.num_addresses - 2 - 10\nprint('/21 에서 쓸 주소', usable, '· PDA', pda, '· 여유', usable - pda)\nprint('교대 때 옛 임대가 안 풀리면 필요', pda * 2, '→', '부족' if pda * 2 > usable else '충분')",
+     "output": "/21 에서 쓸 주소 2036 · PDA 1800 · 여유 236\n교대 때 옛 임대가 안 풀리면 필요 3600 → 부족",
+     "note": "DHCP 는 주소를 기한 있는 임대로 빌려준다 [34]. 단말을 바꿔 끼우는 교대 시간에 옛 임대가 남아 있으면 칸이 모자란다 — 임대 기간을 짧게 하거나 칸을 넓힌다 {추론}. 장비 관리용 10개를 뺀 값은 가정이다."
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "다양하고 복잡한 프로젝트를 관리하며, 팀원의 지도 및 교육(멘토링)을 수행 / Provide mentorship, technical guidance, and training to team members and junior engineers.",
+   "short": "여러 프로젝트를 동시에 굴리고, 후배 엔지니어를 가르친다.",
+   "why": "같은 팀에 Senior 자리가 함께 열려 있고[17], 선임 엔지니어의 영향력은 다른 사람의 기준을 올리는 데서도 나온다고 설명됩니다.[28]",
+   "actually": {
+    "items": [
+     "**프로젝트** — 신규 센터 개설·장비 교체·무선 개선을 일정·위험 목록으로 나란히 관리한다 {추론}.",
+     "**설계 리뷰** — 변경 계획서에서 빠진 위험(되돌리기·영향 범위)을 짚는다.",
+     "**장애 회고** — RCA를 같이 쓰며 확인 순서를 가르친다.[14]"
+    ]
+   },
+   "how_far": "사람 평가·관리 권한은 없을 가능성이 큽니다 — 기술로 이끄는 자리입니다.[27] {추론}",
+   "refs": [
+    14,
+    17,
+    27,
+    28
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "보안, 소프트웨어, 운영 및 글로벌 네트워크 표준에 대한 규정 준수를 보장 / Ensure compliance with security, software, operational, and global network standards across all infrastructure.",
+   "short": "보안·소프트웨어·운영·글로벌 망 표준을 모든 인프라가 지키게 한다.",
+   "why": "쿠팡은 대만·일본 등에 망 자리를 따로 두고, 대만 자리는 '글로벌 네트워크 표준 준수'를 업무로 둡니다.[8][16]",
+   "actually": {
+    "items": [
+     "**보안 기준** — 방화벽 정책·접근 통제가 회사 기준을 따르는지 점검한다.[13]",
+     "**소프트웨어** — 장비 OS 를 권장 버전으로 맞춘다.[26]",
+     "**표준 예외** — 표준에서 벗어난 사이트 목록과 정리 기한 {추론}."
+    ]
+   },
+   "how_far": "표준을 새로 만드는 일보다는 지키게 하고 어긋난 곳을 찾는 쪽입니다 — 표준 수립은 나중 Staff 글이 더 앞세웠습니다.[33] {추론}",
+   "refs": [
+    8,
+    13,
+    16,
+    26,
+    33
+   ],
+   "study": [
+    "nist-fw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "비즈니스 성장을 지원하기 위해 네트워크 용량 계획, 하드웨어 교체, 소프트웨어 유지보수를 포함한 수명 주기 활동을 관리 / Manage network lifecycle activities, including capacity planning, hardware refreshes, and software maintenance to support growing businesses.",
+   "short": "장비 수명(교체·OS 업그레이드)과 용량을 계획해 성장에 맞춘다.",
+   "why": "장비 회사는 판매 종료·마지막 지원일을 미리 공지하고, 지원이 끝나면 보안 패치도 받을 수 없습니다.[26] 사이트가 많을수록 교체가 몇 년짜리 일이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**재고 목록** — 모든 장비의 모델·수량·OS·지원 종료일.",
+     "**교체 순서** — 지원 종료가 가까운 것·핵심 장비부터, 센터 공사 일정과 묶어서.",
+     "**OS 유지보수** — 시험 사이트 → 전체 순서로 올린다.",
+     "**용량** — 업무⑤의 추세로 증설 시점을 정한다."
+    ]
+   },
+   "how_far": "숫자로 순서를 정하고 근거를 한 장으로 쓰면 됩니다. 실제 날짜는 각 장비의 지원 종료 공지에서 받습니다.[26]",
+   "refs": [
+    26
+   ],
+   "study": [
+    "cisco-eol"
+   ],
+   "examples": [
+    {
+     "title": "지원 종료일 순으로 교체 순서 세우기(가상 목록)",
+     "lang": "python",
+     "code": "from datetime import date\ntoday = date(2026, 12, 10)\ninv = [('access-sw-A', 820, date(2027,6,30), False), ('core-sw-B', 64, date(2028,3,31), True),\n       ('wlc-C', 40, date(2027,1,31), True), ('ap-D', 5200, date(2029,9,30), False), ('fw-E', 90, date(2027,10,31), True)]\nfor d, m, n, c in sorted(((e - today).days, m, n, c) for m, n, e, c in inv):\n    print(f\"{m:12s} {n:5d}대 남은 {d:4d}일 핵심={'예' if c else '아니오'}\")",
+     "output": "wlc-C           40대 남은   52일 핵심=예\naccess-sw-A    820대 남은  202일 핵심=아니오\nfw-E            90대 남은  325일 핵심=예\ncore-sw-B       64대 남은  477일 핵심=예\nap-D          5200대 남은 1025일 핵심=아니오",
+     "note": "무선 컨트롤러 40대가 52일 남았다 — 수백 개 센터라면 이미 늦은 일정이다. 실제 날짜는 각 장비의 지원 종료 공지에서 받는다 [26]."
+    }
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "대규모 엔터프라이즈 네트워크 설계, 기획, 구축 및 운영 관련 경력 최소 10년 이상 보유하신 분 / 10+ years of industry-related experience designing, planning, deploying, and operating large-scale enterprise networks.",
+   "short": "대규모 사내망을 설계·기획·구축·운영한 경력 10년 이상이 문턱이다.",
+   "why": "같은 팀 Senior는 8년[17], 나중 Staff 글은 15년[33]이고 이 공고는 그 사이 10년입니다.[1] 리멤버의 같은 팀 글은 10~25년 범위를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**네 단계 다** — 운영만 10년이면 '설계·기획'을 증명할 거리가 부족하다 {추론}.",
+     "**대규모** — 사이트 수·장비 수·단말 수로 말한다(예: 60개 사이트, 스위치 1,500대) {추론}."
+    ]
+   },
+   "how_far": "연수보다 **어느 규모를 몇 번 설계했나**가 서류에서 읽혀야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    17,
+    33
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "통신 프로토콜(TCP/IP 등), 라우팅 프로토콜(예: BGP, OSPF), 스위칭 기술에 대한 심도 깊은 이해와 탄탄한 배경 지식을 보유하신 분 / In-depth understanding of communication protocols (mainly TCP/IP), routing protocols (e.g., BGP, OSPF), switching technologies, and network security.",
+   "short": "TCP/IP·BGP·OSPF·스위칭을 원리부터 깊게 안다.",
+   "why": "센터 안은 스위칭, 센터와 데이터센터 사이는 라우팅으로 이어집니다.[1] 같은 회사 데이터센터 망 자리도 BGP·OSPF를 요구했습니다.[7] 나중 Staff 글은 여기에 VXLAN·EVPN을 더했습니다.[33]",
+   "actually": {
+    "items": [
+     "**TCP/IP** — 주소·서브넷·라우팅 표·MTU.",
+     "**OSPF** — 사내 경로를 자동으로 나누는 프로토콜. 이웃 맺기·영역 설계.[10]",
+     "**BGP** — 망과 망(통신사·데이터센터) 사이 경로 교환, 경로 고르기 순서.[11]",
+     "**스위칭** — VLAN, STP(스위치 고리(루프)를 막는 장치), 링크 묶음.[12]"
+    ]
+   },
+   "how_far": "'심도 깊은 이해'는 장애 출력 한 줄을 보고 원인 후보를 말할 수 있는 수준입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    10,
+    11,
+    12,
+    33
+   ],
+   "study": [
+    "rfc-ospf",
+    "rfc-bgp",
+    "cisco-rstp",
+    "netbook-gilbut"
+   ],
+   "level": "이 팀"
+  },
+  {
+   "section": "qualification",
+   "quote": "Cisco 및 Juniper (HPE) 엔터프라이즈 스위칭 및 무선 인프라 기술에 대한 전문성을 보유하신 분 / Expertise in Cisco and Juniper (HPE) enterprise switching and wireless infrastructure technologies.",
+   "short": "Cisco·Juniper(HPE) 스위치와 무선 장비를 깊게 다뤄 봤다.",
+   "why": "Juniper는 2025년 HPE에 인수돼 HPE Aruba와 한 회사가 되었습니다 — 공고가 'Juniper (HPE)'로 적은 이유입니다.[9] 같은 회사 일본 자리도 Cisco 무선을 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**두 회사 명령 체계** — Cisco IOS 와 Junos 는 설정 문법·적용 방식(커밋)이 다르다 {추론}.",
+     "**무선** — 컨트롤러·AP 구조, 창고용 빠른 로밍 설정.[15]"
+    ]
+   },
+   "how_far": "한쪽이 깊고 다른 쪽은 빠르게 따라잡을 수 있음을 보이면 됩니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    15
+   ],
+   "study": [
+    "huni-cisco",
+    "zebra-aruba"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "엔터프라이즈 보안 및 네트워크 인프라 솔루션(Fortinet/Palo Alto/Zscaler 방화벽 및 VPN, Cisco ISE, DHCP 등)의 설계 및 운영 경험을 보유하신 분 / Hands-on experience designing and operating enterprise security and network infrastructure solutions (Fortinet/Palo Alto/Zscaler Firewalls and VPNs, Cisco ISE, DHCP, etc.).",
+   "short": "방화벽·VPN(Fortinet·Palo Alto·Zscaler), Cisco ISE, DHCP 를 설계·운영해 봤다.",
+   "why": "센터에는 PDA·로봇처럼 사람이 아닌 단말이 많아, 누가 어디까지 갈 수 있나를 정하는 장비가 필수입니다.[4][5] {추론}",
+   "actually": {
+    "items": [
+     "**방화벽** — 구역 사이 허용 규칙, 정책 검토.[13]",
+     "**Cisco ISE** — 단말이 붙을 때 802.1X 로 확인하고 VLAN·접근 목록을 내려 준다. 802.1X 를 못 하는 단말은 MAB 로 우회한다.[19][35]",
+     "**Zscaler** — 회사망 밖에서도 사내 앱 접근을 클라우드에서 검사한다.[20]",
+     "**DHCP** — 단말에 주소를 기한 있는 임대로 나눠 준다.[34]"
+    ]
+   },
+   "how_far": "제품 이름보다 **'이 단말은 어디까지 갈 수 있나'를 정책으로 설계해 본 경험**이 핵심입니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    13,
+    19,
+    20,
+    34,
+    35
+   ],
+   "study": [
+    "nist-fw",
+    "ise-wired",
+    "rfc-dhcp"
+   ],
+   "examples": [
+    {
+     "title": "PDA 1,800대에 주소 칸이 충분한가 — DHCP 임대(가상 값)",
+     "lang": "python",
+     "code": "import ipaddress\npda = 1800\nnet = ipaddress.ip_network('10.0.0.0/21')\nusable = net.num_addresses - 2 - 10\nprint('/21 에서 쓸 주소', usable, '· PDA', pda, '· 여유', usable - pda)\nprint('교대 때 옛 임대가 안 풀리면 필요', pda * 2, '→', '부족' if pda * 2 > usable else '충분')",
+     "output": "/21 에서 쓸 주소 2036 · PDA 1800 · 여유 236\n교대 때 옛 임대가 안 풀리면 필요 3600 → 부족",
+     "note": "DHCP 는 주소를 기한 있는 임대로 빌려준다 [34]. 단말을 바꿔 끼우는 교대 시간에 옛 임대가 남아 있으면 칸이 모자란다 — 임대 기간을 짧게 하거나 칸을 넓힌다 {추론}. 장비 관리용 10개를 뺀 값은 가정이다."
+    }
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "네트워크 진단/모니터링 도구를 활용한 데이터 기반의 분석 능력을 갖추고, 복잡한 기술 개념을 명확한 문서로 작성할 수 있는 역량을 보유하신 분 / Strong data-driven analytical skills using network diagnostic/monitoring tools, with the ability to translate complex technical concepts into clear documentation.",
+   "short": "진단·모니터링 도구의 숫자로 분석하고, 어려운 내용을 분명한 문서로 쓴다.",
+   "why": "업무⑤(성능 분석)·⑥(문서화)과 짝을 이룹니다.[1]",
+   "actually": {
+    "items": [
+     "**분석** — 사용률 추세·장애 통계·무선 측정값.",
+     "**문서** — 결론 먼저, 대안과 비용, 권고 하나 {추론}."
+    ]
+   },
+   "how_far": "업무⑤ 예처럼 간단한 계산을 한 장으로 정리할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "예리한 문제 해결 능력 및 크리티컬 이슈 발생 시 위기 관리 능력을 갖추신 분 / Sharp troubleshooting skills under high-pressure environments and proven crisis management capabilities.",
+   "short": "급한 상황에서도 문제를 날카롭게 풀고 위기를 관리할 수 있어야 한다.",
+   "why": "업무④(심각한 장애 대응 주도)를 경력으로 보이라는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**재현·좁히기** — 범위·시간·최근 변경.",
+     "**층별 확인** — 링크 → 2계층 → 라우팅 → 정책.[10][12]",
+     "**보고서** — 사람 탓 없이 재발 방지 중심.[14]"
+    ]
+   },
+   "how_far": "면접에서 '가장 어려웠던 장애 하나'를 시간 순서로 말할 준비를 합니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    12,
+    14
+   ],
+   "study": [
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "내/외부 이해관계자 및 글로벌 벤더와의 원활한 협업을 위한 강력한 커뮤니케이션 스킬을 보유하신 분 / Strong stakeholder management and communication skills to work effectively with internal teams and external global vendors.",
+   "short": "사내 팀·글로벌 업체와 일을 맞출 만큼 소통이 강해야 한다.",
+   "why": "업무③의 협업 상대(로봇·운영·보안·업체)가 많아서입니다.[1][5]",
+   "actually": {
+    "items": [
+     "**상대** — 시설 설계, 로봇 도입, 센터 운영, 보안, 해외 망 팀, 장비·통신 업체.[5][16]",
+     "**도구** — 합의 문서, 결정 기록, 위험 목록 {추론}."
+    ]
+   },
+   "how_far": "갈등을 어떻게 정리했는지 사례 하나를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    16
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "글로벌 팀과 영어로 기본적인 업무 커뮤니케이션이 가능하신 분 / Ability to communicate business-level English and Korean",
+   "short": "글로벌 팀과 영어로 업무 소통이 되고, 한국어도 업무 수준이어야 한다.",
+   "why": "한국어 줄은 '기본적인 영어 업무 소통'이고, 영어 줄은 '영어와 한국어 모두 업무 수준'입니다.[1] 나중 Staff 글은 '영어로 토론을 주도'로 한 칸 높였습니다.[33]",
+   "actually": {
+    "items": [
+     "**말** — 설계 리뷰·장애 브리핑에 영어가 섞인다 {추론}.",
+     "**글** — 표준·RCA 를 글로벌 팀과 나눈다.[1]"
+    ]
+   },
+   "how_far": "면접 일부가 영어일 수 있습니다 — 전형에서 확인합니다 {추론}.",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "전국적으로 분산된 풀필먼트 센터 및 딜리버리 센터로의 출장 및 이동에 제약이 없으신 분 / Willingness and ability to travel to geographically distributed Fulfillment Centers and Camps without restrictions.",
+   "short": "전국 FC·캠프로 출장 다니는 데 제약이 없어야 한다.",
+   "why": "센터는 전국 30개 지역에 흩어져 있고[6], 같은 팀 Senior 공고도 같은 요건을 적었습니다.[17]",
+   "actually": {
+    "items": [
+     "**현장 일** — 신규 센터 오픈 점검, 무선 측정, 배선 확인, 큰 장애 현장 확인 {추론}."
+    ]
+   },
+   "how_far": "근무지는 서울 사무실이고 출장이 섞입니다.[1][2] 빈도는 면접에서 확인합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    6,
+    17
+   ],
+   "study": [
+    "zebra-aruba"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "수동 네트워킹 기술 및 구조화된 케이블링 인프라에 대한 좋은 지식을 보유하신 분 / Good knowledge of passive networking technologies and structured cabling infrastructure.",
+   "short": "케이블·패치 패널 같은 수동 장비와 구조화 배선을 잘 알아야 한다.",
+   "why": "전원이 필요 없는 배선·커넥터를 '수동' 네트워킹이라 부릅니다. 넓은 창고는 통신실에서 AP·스위치까지 거리가 길어, 배선 규칙이 설계를 묶습니다.[36] 이 줄은 나중 Staff 글에는 빠지고 Senior 우대에 남았습니다.[17][33]",
+   "actually": {
+    "items": [
+     "**구조화 배선** — 작업 자리 → 가로 배선 → 통신실 → 건물 간 백본으로 나눈 배선 체계(TIA-568 등).[36]",
+     "**거리** — 꼬임쌍선 가로 배선은 고정 90m + 패치 코드 10m, 합 100m 까지.[36]",
+     "**매체** — 구리선(Cat 6A 등)과 광케이블. 백본은 광이 흔하다.[36]",
+     "**시공 점검** — 도면·라벨·시험 성적표를 받는 쪽이 망 엔지니어다 {추론}."
+    ]
+   },
+   "how_far": "직접 시공하기보다 **도면을 보고 규격 밖인 자리를 잡아내는 것**까지면 됩니다 {추론}.",
+   "refs": [
+    17,
+    33,
+    36
+   ],
+   "study": [
+    "foa-cabling"
+   ],
+   "examples": [
+    {
+     "title": "가로 배선 100m 규칙으로 도면 점검하기(가상 값)",
+     "lang": "python",
+     "code": "links = [('A구역-AP12', 84, 6), ('B구역-AP07', 92, 4), ('포장-SW3', 78, 14)]\nfor name, perm, patch in links:\n    ok = perm <= 90 and patch <= 10 and perm + patch <= 100\n    print(f'{name} 고정 {perm}m + 패치 {patch}m = {perm + patch}m', '통과' if ok else '초과')",
+     "output": "A구역-AP12 고정 84m + 패치 6m = 90m 통과\nB구역-AP07 고정 92m + 패치 4m = 96m 초과\n포장-SW3 고정 78m + 패치 14m = 92m 초과",
+     "note": "합이 100m 안이어도 고정 배선 90m·패치 10m 를 각각 넘으면 규격 밖이다 [36]. 넓은 창고에서는 통신실을 하나 더 두거나 광케이블로 끊어 가야 하는 자리가 도면에서 바로 보인다 {추론}."
+    }
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "컴퓨터 공학, 정보 기술, 전자 공학 등 관련 분야 학사 이상의 학위 보유자로서 해당 직무 경력 15년 이상이신 분 / 15+ years of relevant experience, with a Bachelor’s degree or higher in Computer Science, Information Technology, Electronic Engineering, or a related field.",
+   "short": "관련 학사 이상 + 이 일 15년 이상이면 우대한다.",
+   "why": "필수는 10년이고 15년은 우대입니다.[1] 나중 Staff 글은 15년을 필수로 올렸습니다.[33]",
+   "actually": {
+    "items": [
+     "**학위** — 컴퓨터공학·정보기술·전자공학 등.[1]",
+     "**15년** — 같은 팀 나중 글의 문턱과 같다.[33]"
+    ]
+   },
+   "how_far": "학위보다 프로젝트 이력이 더 크게 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "netbook-gilbut"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "다국적 팀/해외 멤버들과의 협업 경험이 풍부하고, 문화적 다양성에 대한 이해와 유연한 태도로 프로젝트를 성공적으로 이끈 경험이 있으신 분 / Proven experience collaborating with multinational teams or overseas members, possessing cultural adaptability and a flexible mindset to drive global initiatives to success.",
+   "short": "여러 나라 팀과 일하며 프로젝트를 끝까지 이끈 경험을 우대한다.",
+   "why": "쿠팡은 한국·대만·일본 등에 망 자리를 따로 둡니다.[8][16]",
+   "actually": {
+    "items": [
+     "**표준 맞추기** — 한국 센터 설계가 글로벌 표준과 다르면 이유를 문서로 내고 합의한다 {추론}.",
+     "**시차·문화** — 회의 시간, 결정 방식 차이를 문서로 메운다 {추론}."
+    ]
+   },
+   "how_far": "다른 지역 팀과 표준을 맞춰 본 사례 하나면 됩니다 {추론}.",
+   "refs": [
+    8,
+    16
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Python 스크립팅, Ansible 등을 활용한 네트워크 자동화 설계 및 운영 역량을 보유하신 분 / Proficiency in network automation design and implementation using Python scripting, Ansible, or similar tools.",
+   "short": "Python·Ansible 로 망 자동화를 설계·운영해 봤으면 우대한다.",
+   "why": "사이트가 수백 개면 손으로 같은 설정을 넣는 일 자체가 장애 원인이 됩니다 {추론}. Ansible 네트워크 모듈은 장비가 아니라 제어 노드에서 돌며 SSH·API로 장비에 붙습니다.[24]",
+   "actually": {
+    "items": [
+     "**설정 수집** — 모든 장비 설정을 매일 모아 저장(Netmiko).[25]",
+     "**표준 비교** — 표준 템플릿과 다른 줄을 보고서로.",
+     "**배포** — VLAN 추가·AP 설정 같은 변경을 플레이북으로.[24]"
+    ]
+   },
+   "how_far": "실제로 돌린 자동화 하나(대상 장비 수·줄어든 시간)를 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    24,
+    25
+   ],
+   "study": [
+    "ansible-net",
+    "netmiko",
+    "netauto-hanbit"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "CCNP, JNCIP, CCIE, JNCIE 또는 이에 준하는 전문 자격증을 보유하신 분 / CCNP, JNCIP, CCIE, JNCIE, or equivalent industry certifications.",
+   "short": "CCNP·JNCIP 이상, CCIE·JNCIE 같은 자격증이 있으면 우대한다.",
+   "why": "같은 팀 Senior 우대는 CCNP·JNCIP[17], 나중 Staff 글은 CCIE·JNCIE[33]이고 이 공고는 둘 다 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**CCNP Enterprise** — 공통 시험 ENCOR + 전문 시험 하나.[23]",
+     "**CCIE Enterprise Infrastructure** — ENCOR 뒤 8시간 실기(설계 3시간 + 구축·운영 5시간).[21]",
+     "**JNCIE-ENT** — JNCIP-ENT 를 먼저 따고 6시간 실기, 유효 3년.[22]"
+    ]
+   },
+   "how_far": "우대 사항입니다. CCNP 수준이면 이 공고의 문턱에는 충분히 맞습니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    21,
+    22,
+    23,
+    33
+   ],
+   "study": [
+    "ccnp-ent",
+    "ccie-ei",
+    "jncie-ent"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "물류 네트워크 환경(Logistics network environments)에서의 업무 경험이 있으신 분 / Prior experience working in a logistics network or warehouse operation environment.",
+   "short": "물류·창고 망에서 일해 봤으면 우대한다.",
+   "why": "창고는 선반·금속·이동 장비 때문에 무선이 어렵고[15], 로봇·자동화 설비가 망에 붙습니다.[4][5]",
+   "actually": {
+    "items": [
+     "**무선** — 높은 선반 사이 사각지대, 이동 중 로밍.[15]",
+     "**사물 단말** — 로봇·스캐너·CCTV가 많고 멈추면 작업이 멈춘다.[5]"
+    ]
+   },
+   "how_far": "경험이 없으면 창고 무선·단말 분리 사례를 공부해 설계 질문에 답할 수 있게 합니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    15
+   ],
+   "study": [
+    "zebra-aruba"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "네트워크 프로젝트 관리 원칙에 대한 탁월한 지식을 보유하신 분 / Excellent knowledge of network project management principles.",
+   "short": "망 프로젝트 관리(범위·일정·위험·전환) 원칙을 잘 알면 우대한다.",
+   "why": "새 센터 개설은 회선 신청·장비 발주·시공·시험·전환이 정해진 오픈 날짜에 맞물리는 일입니다.[6] {추론}",
+   "actually": {
+    "items": [
+     "**범위** — 어느 구역·장비·회선까지인가.",
+     "**일정** — 장비 납기·회선 개통 기간을 거꾸로 세어 발주 시점을 정한다 {추론}.",
+     "**위험** — 되돌리기 기준, 작업 창(야간·주말).",
+     "**이해관계자** — 큰 프로젝트를 여러 팀과 끌고 가는 법.[28]"
+    ]
+   },
+   "how_far": "자격증(PMP 등)보다 실제로 끝낸 프로젝트의 일정·위험표 한 벌이 설득됩니다 {추론}.",
+   "refs": [
+    6,
+    28
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Recruitment Process and Others / Recruitment Process / Application Review - 1st Interview - 2nd Interview - Offer / The exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances. / Interview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+   "short": "전형은 서류 → 1차 면접 → 2차 면접 → 처우 순서다.",
+   "why": "공고 아래 영문 안내에 적힌 순서입니다.[1] 나중 Staff 글은 면접 이름을 직무 적합성·핵심 역량으로 바꿔 적었습니다.[33]",
+   "actually": {
+    "items": [
+     "**1차** — 기술 질문·설계 사례 {추론}.",
+     "**2차** — 리더십·협업 사례 {추론}.",
+     "결과는 지원 때 낸 이메일로 온다.[1]"
+    ]
+   },
+   "how_far": "전형은 직무·일정에 따라 바뀔 수 있다고 적혀 있습니다.[1]",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to Consider / This job posting may be closed prior to the stated end date for application if all openings are filled. / Coupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process. / Those eligible for employment protection (recipients of veteran’s benefits, the disabled, etc.) may receive preferential treatment for employment in accordance with applicable laws. / Job titles and responsibilities may be subject to change depending on the candidate’s overall experience, etc. This will be communicated to the candidate at the appropriate time before the offer. / Hiring may be restricted in case the legal qualifications required for hiring and work performance is not met.",
+   "short": "자리가 차면 일찍 닫힐 수 있고, 직급·업무 범위는 경력을 보고 처우 전에 알려 준다.",
+   "why": "공고 아래 유의사항입니다.[1] 이 공고의 사람인 판은 접수를 2026-12-11 까지로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**조기 마감** — 채용이 끝나면 접수가 닫힌다.[1]",
+     "**허위 기재** — 합격 취소 사유.[1]",
+     "**취업 보호 대상** — 관련 법에 따라 우대.[1]",
+     "**직급** — 경력에 따라 바뀔 수 있다.[1]"
+    ]
+   },
+   "how_far": "지원 전 확인 사항이라 준비할 기술은 없습니다.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "This is a full-time regular position and includes 12 weeks of probation period; provided, however, the probationary period may be either skipped, shortened or extended if necessary for business purposes",
+   "short": "정규직이고 수습 12주가 있다(필요하면 생략·단축·연장).",
+   "why": "공고 아래 유의사항입니다.[1]",
+   "actually": {
+    "items": [
+     "**수습** — 12주, 회사 사정으로 생략·단축·연장 가능.[1]"
+    ]
+   },
+   "how_far": "처우 단계에서 확인합니다.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "staffeng"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "센터 한 곳의 망을 도면부터 오픈까지 직접 끌어 본 사람[1]",
+   "로봇·PDA·CCTV 같은 사물 단말을 안전하게 붙이는 일을 좋아하는 사람[4][5]",
+   "장애 때 앞에 서서 층별로 좁혀 가는 게 익숙한 사람[1]",
+   "배선·통신실 같은 현장 일도 마다하지 않는 사람[36]"
+  ],
+  "hard": [
+   "전국 센터 출장이 섞인다[1]",
+   "장애 대응을 이끄는 자리라 큰 장애 때 부담이 크다[1]",
+   "망 장비 경력 10년이 문턱이라 개발자에서 넘어오기는 어렵다[1]",
+   "같은 팀에 15년 문턱의 Staff 글이 따로 올라와 있어, 직급은 경력을 보고 정해진다[1][33]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 FC 한 곳의 망을 처음부터 설계한다면 무엇부터 정하나요?",
+   "a": "구역·단말 수(PDA·로봇·CCTV) → 통신실 위치와 배선 거리 → 주소 칸·VLAN → 무선 배치 → 방화벽 구역 → WAN 두 회선 순서.[36][34]"
+  },
+  {
+   "q": "교대 시간마다 PDA 일부가 주소를 못 받습니다. 무엇을 보나요?",
+   "a": "DHCP 범위 사용률과 임대 기간 — 옛 임대가 안 풀려 칸이 모자란 것인지, 릴레이·서버 문제인지 나눈다.[34]"
+  },
+  {
+   "q": "802.1X 를 못 하는 로봇은 어떻게 망에 붙이나요?",
+   "a": "MAC 주소 예외(MAB)로 붙이되 로봇 전용 VLAN·접근 목록으로 갈 곳을 좁힌다. MAC 은 위조될 수 있다는 점을 같이 말한다.[35][19]"
+  },
+  {
+   "q": "통신실에서 98m 떨어진 AP 자리를 받았습니다. 어떻게 하나요?",
+   "a": "고정 90m·패치 10m 규칙 밖이다 — 통신실을 추가하거나 광 백본으로 중간 스위치를 둔다.[36]"
+  },
+  {
+   "q": "센터 하나가 통째로 끊겼습니다. 처음 10분에 무엇을 하나요?",
+   "a": "범위 확인 → 최근 변경 확인 → 우회·되돌리기 결정 → 공지, 나중에 사람 탓 없는 RCA.[14]"
+  },
+  {
+   "q": "무선 컨트롤러 지원 종료가 1년 남았습니다. 교체 계획은?",
+   "a": "재고·지원 종료일·센터 공사 일정·핵심도로 순서, 시범 → 묶음 확산, 되돌리기 기준.[26]"
+  }
+ ],
+ "caveat": "쿠팡은 물류 네트워크 설계(장비 구성·무선 기준·배선 규칙)를 공개한 글이나 발표가 없습니다(찾지 못했습니다, 받은 영상 없음). 회사 근거는 이 공고와 사람인 판·같은 팀 Senior·나중 Staff 글·리멤버 글, 같은 회사 대만·일본·데이터센터 망 공고, 센터·로봇 운영 소개 글과 투자 보도이고, DHCP·ISE·배선 규칙·자동화·수명주기는 RFC·NIST·FOA·장비 회사 문서로 '보통 이런 것'을 보였습니다. 같은 팀 풀이 coupang-fc-logistics-staff-network-engineer 의 출처·연봉·복지·위치를 다시 썼습니다. 코드 예의 숫자는 모두 가상 값입니다.",
+ "resources": [
+  {
+   "id": "netbook-gilbut",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 이상훈 · 길벗 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "VLAN·STP·라우팅·DHCP·DNS·방화벽을 실제 장비 구성 흐름으로 묶어 설명한다. 업무 전반과 요건 '프로토콜 기본 이해'의 첫 책."
+  },
+  {
+   "id": "huni-cisco",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "by": "진강훈 · 성안당",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "why": "Cisco 장비 기준으로 스위칭·라우팅·무선을 차례로 다룬다. 요건 'Cisco 기반 Switching·Routing 운영'의 명령어 감을 잡는 데."
+  },
+  {
+   "id": "rfc-ospf",
+   "title": "RFC 2328 · OSPF Version 2",
+   "by": "J. Moy · IETF · 1998",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc2328",
+   "why": "OSPF 원문. 이웃 맺기·영역·최단 경로 계산이 막힐 때 근거를 찾는 곳. 처음부터 다 읽지 말고 필요한 절만."
+  },
+  {
+   "id": "rfc-bgp",
+   "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+   "by": "Y. Rekhter 외 · IETF · 2006",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "why": "BGP 이웃 상태와 경로 고르기 순서의 원문. WAN 장애에서 '왜 이 경로를 골랐나'를 설명할 때."
+  },
+  {
+   "id": "cisco-rstp",
+   "title": "Understand Rapid Spanning Tree Protocol (802.1w)",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html",
+   "why": "포트 역할·엣지 포트·타이머가 숫자와 함께 있다. 루프 장애를 읽는 법(요건 STP)."
+  },
+  {
+   "id": "nist-fw",
+   "title": "SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "by": "NIST · 2009",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "why": "방화벽 정책을 세우고 검토하는 절차. 요건 '방화벽·VPN 설계·운영'과 업무 '규정 준수 보장'의 기준 문서."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Site Reliability Engineering · 15장 Postmortem Culture",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "why": "언제 장애 보고서를 쓰고 어떻게 사람 탓 없이 쓰나. 업무 'RCA 작성'의 틀."
+  },
+  {
+   "id": "netauto-hanbit",
+   "title": "네트워크 인프라 자동화",
+   "by": "맷 오스왈트 외 · 이주호 옮김 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9D%B8%ED%94%84%EB%9D%BC%20%EC%9E%90%EB%8F%99%ED%99%94",
+   "why": "『Network Programmability and Automation』 한국어판. Python·Ansible·설정 템플릿·Git으로 망을 다루는 법 — 우대 '자동화 도구 활용'."
+  },
+  {
+   "id": "netmiko",
+   "title": "Netmiko",
+   "by": "Kirk Byers · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/ktbyers/netmiko",
+   "why": "여러 회사 장비에 SSH로 붙어 명령을 보내는 Python 라이브러리. 자동화 첫 과제(설정 모으기)에 바로 쓴다."
+  },
+  {
+   "id": "zebra-aruba",
+   "title": "Best Practices for Voice Deployment with Aruba WLAN Infrastructure",
+   "by": "Zebra",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.zebra.com/us/en/mobile-computers/software/best-practices-for-voice-deployment-with-aruba-wlan-infrastructure/c-aruba-infrastructure-and-vendor-model-recommendations/r-sd660-aruba-recommendations.html",
+   "why": "창고 단말 회사가 무선 장비에 권하는 설정(빠른 로밍·SSID 수). 요건 'Cisco·Juniper 무선 인프라'를 단말 쪽에서 보는 법."
+  },
+  {
+   "id": "nist-zta",
+   "title": "SP 800-207 · Zero Trust Architecture",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "why": "로봇·업체 원격 접속처럼 '망 위치만으로 믿지 않는' 접근 설계의 기준 문서. 업무 '안전한 망에서 자동화·로보틱스 지원'에 쓴다."
+  },
+  {
+   "id": "ccie-ei",
+   "title": "CCIE Enterprise Infrastructure 시험 안내",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccie-enterprise-infrastructure/exams-and-training.html",
+   "why": "우대 'CCIE'의 범위·형식(설계 3시간 + 구축·운영 5시간). 실기 목차가 곧 이 자리의 기술 목록이다."
+  },
+  {
+   "id": "jncie-ent",
+   "title": "JNCIE-ENT 자격 안내",
+   "by": "Juniper",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncie-ent.html",
+   "why": "우대 'JNCIE'의 실기 범위. Juniper(HPE Aruba) 장비 쪽을 맡을 때 Junos 기준 목차."
+  },
+  {
+   "id": "ansible-net",
+   "title": "Ansible Network Getting Started",
+   "by": "Ansible 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "why": "업무 'Python, Ansible 자동화'의 공식 입문. 장비가 아니라 제어 노드에서 도는 네트워크 모듈의 차이를 먼저 잡는다."
+  },
+  {
+   "id": "cisco-eol",
+   "title": "Cisco End-of-Life Policy",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/c/en/us/products/eos-eol-policy.html",
+   "why": "업무 '수명주기 관리'의 달력 — 판매 종료·마지막 출고·마지막 지원일이 교체 계획의 기준선이 된다."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "업무 '기술 의사결정 주도·멘토링'. 팀장이 아닌 기술 리더가 무엇으로 영향력을 내는지(설계 문서·표준·후원)."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "업무 '복잡한 프로젝트 관리·멘토링'과 우대 '프로젝트 관리 원칙'. 큰 프로젝트를 여러 팀과 끌고 가고 남의 기준을 올리는 법."
+  },
+  {
+   "id": "ccnp-ent",
+   "title": "CCNP Enterprise 자격 안내",
+   "by": "Cisco",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
+   "why": "우대 'CCNP'의 시험 구성(공통 ENCOR + 전문 하나). ENCOR 범위가 요건 '라우팅·스위칭·무선 깊은 이해'의 점검표가 된다."
+  },
+  {
+   "id": "rfc-dhcp",
+   "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+   "by": "R. Droms · IETF · 1997",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc2131",
+   "why": "요건의 'DHCP' — 임대·갱신 타이머와 릴레이 동작의 원문. PDA 수천 대 센터에서 주소가 모자라는 장애를 설명할 때."
+  },
+  {
+   "id": "ise-wired",
+   "title": "ISE Secure Wired Access Prescriptive Deployment Guide",
+   "by": "Cisco Community",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://community.cisco.com/t5/security-knowledge-base/ise-secure-wired-access-prescriptive-deployment-guide/ta-p/3641515",
+   "why": "요건의 'Cisco ISE' — 802.1X·MAB·단계적 적용(감시 → 차단)을 스위치 설정과 함께 보여 준다. 로봇·PDA 같은 단말 분리 설계의 출발점."
+  },
+  {
+   "id": "foa-cabling",
+   "title": "The FOA Reference · Premises Cabling",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://thefoa.org/tech/ref/premises/overview.html",
+   "why": "요건 '수동 네트워킹·구조화 배선' — 가로 배선·백본·통신실 구조와 거리 규칙(90m + 10m)을 한 장으로 잡는다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "라우팅·스위칭 기본기",
+   "time": "2~3주",
+   "goal": "OSPF·BGP·STP를 장비 출력으로 설명할 수 있다.",
+   "task": "Containerlab 같은 무료 실습 도구로 스위치 3대·라우터 2대 망을 만들고 OSPF·BGP 이웃 출력, STP가 막은 포트를 캡처해 한 줄씩 해석을 단다.",
+   "resources": [
+    "netbook-gilbut",
+    "huni-cisco",
+    "rfc-ospf",
+    "rfc-bgp",
+    "cisco-rstp"
+   ]
+  },
+  {
+   "title": "가상 물류센터 한 곳 설계",
+   "time": "2~3주",
+   "goal": "센터 한 곳의 설계서(도면·배선·주소·무선·보안 구역)를 혼자 쓴다.",
+   "task": "가상 FC 도면에 통신실·AP 자리를 찍고 배선 거리를 100m 규칙으로 점검한 뒤, PDA·로봇·CCTV·사무 구역별 주소 칸(DHCP 범위)과 방화벽 규칙 표를 만든다.",
+   "resources": [
+    "foa-cabling",
+    "rfc-dhcp",
+    "nist-fw",
+    "zebra-aruba"
+   ]
+  },
+  {
+   "title": "단말 접근 통제",
+   "time": "2주",
+   "goal": "802.1X·MAB로 단말마다 다른 VLAN을 주는 흐름을 설명하고 설계할 수 있다.",
+   "task": "실습망에 RADIUS 서버(무료 FreeRADIUS 등)를 붙여 사람 단말은 802.1X, 로봇 대신 쓸 가짜 단말은 MAC 예외로 붙이고, 업체 원격 접속을 한 장비에만 여는 규칙을 써 본다.",
+   "resources": [
+    "ise-wired",
+    "nist-zta"
+   ]
+  },
+  {
+   "title": "자동화와 수명주기",
+   "time": "2~3주",
+   "goal": "설정 수집·표준 비교·변경 배포를 코드로 하고, 교체 순서를 숫자로 낸다.",
+   "task": "Netmiko로 실습 장비 설정을 모아 표준과 다른 줄을 뽑고, 같은 VLAN 추가를 Ansible로 해 본다. 가상 장비 목록으로 지원 종료 순 교체 계획표(업무⑩ 예)를 만든다.",
+   "resources": [
+    "ansible-net",
+    "netmiko",
+    "netauto-hanbit",
+    "cisco-eol"
+   ]
+  },
+  {
+   "title": "문서·장애 회고·자격증",
+   "time": "2~3개월",
+   "goal": "RCA·설계서를 영어로 쓰고, CCNP 범위의 빈칸을 채운다.",
+   "task": "1~4단계 실습 중 일부러 낸 장애 하나(STP 루프나 DHCP 고갈)로 사람 탓 없는 RCA를 영어 한 쪽으로 쓰고, ENCOR 목차에서 안 해 본 칸을 실습으로 채운다.",
+   "resources": [
+    "sre-postmortem",
+    "staff-path",
+    "staffeng",
+    "ccnp-ent",
+    "ccie-ei",
+    "jncie-ent"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없다(사람인 판은 '면접 후 결정'). 집계 사이트의 쿠팡(주) 초봉 **약 3,531만원**·평균 **약 5,175만원**은 물류·운영 인력이 섞인 회사 전체 값이라 10년차 선임 자리와 거리가 크다",
+  "rows": [
+   {
+    "label": "신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "note": "자소설닷컴 쿠팡(주). 공공데이터로 계산한 값이고 기준 연도·직군 구분이 없다 [29]"
+   },
+   {
+    "label": "직원 평균 연봉",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "note": "같은 페이지의 평균. 경력직·전 직군이 섞인 값 [29]"
+   },
+   {
+    "label": "직원 평균 연봉 (원티드)",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "공공데이터 집계 · 국민연금 기준(2026-09 갱신)",
+    "note": "원티드 회사 페이지, 인원 11,053명 [30]"
+   }
+  ],
+  "how": "쿠팡(주)은 미국 상장사 쿠팡 Inc.의 국내 자회사라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **공시 숫자 없음**. 국민연금 기준 평균은 소득 상한 때문에 고연봉 직원이 많을수록 낮게 나온다. 이 공고는 직급과 업무 범위를 경력에 따라 정해 처우 전에 알려 준다고 적었고 [1], 사람인 판은 급여를 '면접 후 결정'으로 적었다 [2]. 평균은 경력직이 섞인 회사 전체 값이라 이 자리 금액으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무",
+    "detail": "주 5일 유연근무제"
+   },
+   {
+    "name": "휴가",
+    "detail": "사유 없이 연차 사용"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+   },
+   {
+    "name": "쇼핑",
+    "detail": "쿠팡 구매금액 5% 캐시백(연 최대 400만원)"
+   },
+   {
+    "name": "건강",
+    "detail": "연 1회 건강검진"
+   },
+   {
+    "name": "상여·경조",
+    "detail": "명절 상여금, 경조금·경조휴가"
+   },
+   {
+    "name": "동호회",
+    "detail": "사내 동호회와 동호회비 지원"
+   },
+   {
+    "name": "배움",
+    "detail": "사내 기술 공유 스터디, 외국어·직무 교육 프로그램"
+   },
+   {
+    "name": "사내 시설",
+    "detail": "휴게 공간, 커피·차·간식, 사내 식당"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 같은 회사 쿠팡(주)의 다른 공고 '혜택 및 복지' 칸(2026-11) [31]과 쿠팡 채용 사이트 안내 [32]다. 같은 팀 리멤버 글은 식대·저녁·성과급·사내대출·휴양시설을 태그로 달았다(조건·금액 없음) [3]. 이 팀에 그대로 적용되는지는 처우 단계에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 HJ타워 (강남 사무실)",
+  "address": "서울특별시 강남구 테헤란로 332 (HJ타워)",
+  "map_url": "https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%ED%8A%B9%EB%B3%84%EC%8B%9C%20%EA%B0%95%EB%82%A8%EA%B5%AC%20%ED%85%8C%ED%97%A4%EB%9E%80%EB%A1%9C%20332",
+  "near": "2호선 역삼역과 선릉역 사이 테헤란로 {추론}",
+  "note": "이 공고의 근무지는 'Seoul, South Korea'뿐이다 [1]. 도로명 주소는 이 공고의 사람인 판 근무지 표기다 [2]. 회사 본사 주소(송파대로 570)와 다르다 [30]. 일은 전국 센터 출장이 섞인다 [1]."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff, Network Engineer (Fulfillment and Logistics Network Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8171509",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "이 공고 — 한·영 같은 내용(업무 8·10번 순서만 다름), 10년↑, 우대 15년·CCNP/JNCIP/CCIE/JNCIE·물류 망, 구조화 배선, 전형(서류 → 1차 → 2차 → 처우), 정규직·수습 12주, 근무지 Seoul"
+  },
+  {
+   "n": 2,
+   "title": "사람인 · 쿠팡 네트워크엔지니어 (Fulfillment and Logistics)",
+   "url": "https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=55263228",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "이 공고의 사람인 판(한국어 줄만) — 근무지 테헤란로 332 HJ타워, 급여 면접 후 결정, 접수 2026-10-12 ~ 12-11"
+  },
+  {
+   "n": 3,
+   "title": "리멤버 · 쿠팡 Network Engineer (Fulfillment and Logistics Network Engineering)",
+   "url": "https://career.rememberapp.co.kr/job/posting/325975",
+   "kind": "posting",
+   "note": "같은 팀 Staff 글 — 경력 10~25년, 물류 네트워크 환경 우대, 복지 태그"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · A symphony of people and technology: an inside look at a Coupang fulfillment center",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/coupang-news/a-symphony-of-people-and-technology-an-inside-look-at-a-coupang-fulfillment-center/",
+   "kind": "company",
+   "date": "2022-11-20",
+   "note": "PDA로 작업 지시, AGV 운반, 자동 포장기"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Careers · Inside Coupang's Robotics Operations team",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/inside-coupang-s-robotics-operations-team-driving-advanced-automation-to-wow-customers/",
+   "kind": "company",
+   "date": "2025-07-08",
+   "note": "상자 운반 로봇·로봇 포장기 도입, 업체·운영·자동화 팀 협업. 네트워크 언급은 없음"
+  },
+  {
+   "n": 6,
+   "title": "바이라인네트워크 · 쿠팡, 향후 3년간 물류 인프라 3조원 투자…2027년 5000만 인구 로켓배송",
+   "url": "https://byline.network/2024/03/27_3992761/",
+   "kind": "news",
+   "date": "2024-03-27",
+   "note": "10년간 약 6조 2천억 원·30개 지역 100여 개 물류 인프라, 9개 지역 신규"
+  },
+  {
+   "n": 7,
+   "title": "Built In · [Coupang] Staff, Datacenter Network Engineer",
+   "url": "https://builtin.com/job/coupang-staff-datacenter-network-engineer/6525288",
+   "kind": "posting",
+   "note": "같은 회사 데이터센터 망 자리(한국) — BGP·OSPF·VXLAN, Cisco ACI·Arista, CCIE/JNCIE. 내려간 공고의 남은 본문"
+  },
+  {
+   "n": 8,
+   "title": "Built In · Coupang Enterprise Network Senior Engineer (Tokyo)",
+   "url": "https://builtin.com/job/senior-network-engineer/9443484",
+   "kind": "posting",
+   "note": "같은 회사 일본 사무실 망 — Wi-Fi·WAN·SD-WAN, Cisco ISE·Palo Alto"
+  },
+  {
+   "n": 9,
+   "title": "HPE · Hewlett Packard Enterprise closes acquisition of Juniper Networks",
+   "url": "https://www.hpe.com/us/en/newsroom/press-release/2025/07/hewlett-packard-enterprise-closes-acquisition-of-juniper-networks-to-offer-industry-leading-comprehensive-cloud-native-ai-driven-portfolio.html",
+   "kind": "reference",
+   "date": "2025-07-02",
+   "note": "검색 요약으로 확인"
+  },
+  {
+   "n": 10,
+   "title": "RFC 2328 · OSPF Version 2",
+   "url": "https://www.rfc-editor.org/rfc/rfc2328",
+   "kind": "reference",
+   "date": "1998-04"
+  },
+  {
+   "n": 11,
+   "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4271",
+   "kind": "reference",
+   "date": "2006-01"
+  },
+  {
+   "n": 12,
+   "title": "Cisco · Understand Rapid Spanning Tree Protocol (802.1w)",
+   "url": "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy",
+   "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+   "kind": "reference",
+   "date": "2009-09"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Book · 15장 Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Zebra 블로그 · Is this why a stable Wi-Fi connection remains elusive in warehouses and DCs?",
+   "url": "https://www.zebra.com/us/en/blog/posts/2025/why-is-stable-wifi-connection-elusive-in-warehouses.html",
+   "kind": "reference",
+   "date": "2025-02-04",
+   "note": "다른 회사 — 창고 무선 사각지대"
+  },
+  {
+   "n": 16,
+   "title": "Coupang Careers · Staff Network Engineer (Global Network Engineering, Taipei)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8131826",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 대만 Staff 자리 — 데이터센터·FC·사무실 망, FC 설계 팀과 비용 최적화 설계, 자동화·로보틱스 팀·업체 협업, 글로벌 표준 준수, CCNP/JNCIP"
+  },
+  {
+   "n": 17,
+   "title": "Coupang Careers · Senior, Network Engineer (Fulfillment and Logistics Network Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8413572",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 팀 Senior 자리 — 8년↑, 구축·운영·장애 해결 중심, 우대 CCNP/JNCIP"
+  },
+  {
+   "n": 18,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020-08",
+   "note": "자산·계정의 망 위치만으로 신뢰를 주지 않는다"
+  },
+  {
+   "n": 19,
+   "title": "IEEE 802.1X · Port-Based Network Access Control",
+   "url": "https://1.ieee802.org/security/802-1x/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Zscaler Help · What is Zscaler Private Access?",
+   "url": "https://help.zscaler.com/zpa/what-zscaler-private-access",
+   "kind": "reference",
+   "note": "단말 커넥터가 인증서로 서비스 엣지에 붙고, 앱 커넥터가 그 앱만 이어 준다. 검색 요약으로 확인"
+  },
+  {
+   "n": 21,
+   "title": "Cisco · CCIE Enterprise Infrastructure Exams and Training",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccie-enterprise-infrastructure/exams-and-training.html",
+   "kind": "reference",
+   "note": "자격 시험 350-401 ENCOR(120분·400달러) 뒤 8시간 실기(설계 3시간 + 구축·운영·최적화 5시간), 1,600달러"
+  },
+  {
+   "n": 22,
+   "title": "Juniper · Enterprise Routing and Switching, Expert (JNCIE-ENT)",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncie-ent.html",
+   "kind": "reference",
+   "note": "6시간 실기, JNCIP-ENT 선행, IGP·BGP·EVPN 구성, 유효 3년"
+  },
+  {
+   "n": 23,
+   "title": "Cisco · CCNP Enterprise",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccnp-enterprise/index.html",
+   "kind": "reference",
+   "note": "공통 350-401 ENCOR + 전문 시험 하나"
+  },
+  {
+   "n": 24,
+   "title": "Ansible 문서 · Network Getting Started",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "kind": "reference",
+   "note": "네트워크 자동화는 장비가 아니라 제어 노드에서 돈다"
+  },
+  {
+   "n": 25,
+   "title": "GitHub · ktbyers/netmiko",
+   "url": "https://github.com/ktbyers/netmiko",
+   "kind": "reference",
+   "note": "여러 회사 장비 SSH 자동화 Python 라이브러리"
+  },
+  {
+   "n": 26,
+   "title": "Cisco · End-of-Life Policy",
+   "url": "https://www.cisco.com/c/en/us/products/eos-eol-policy.html",
+   "kind": "reference",
+   "note": "판매 종료 보통 6개월 전 공지, 하드웨어 마지막 출고는 판매 종료 3개월 뒤, 마지막 지원일 이후 지원 없음"
+  },
+  {
+   "n": 27,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "관리자가 아닌 Staff 급 엔지니어의 역할"
+  },
+  {
+   "n": 28,
+   "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly, 2022)",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "kind": "reference",
+   "date": "2022",
+   "note": "큰 그림·프로젝트 끌고 가기·기준 올리기"
+  },
+  {
+   "n": 29,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "쿠팡(주) 초봉·평균, 기준 연도·직군 구분 없음. 검색 결과에 실린 값으로 확인(같은 회사 다른 풀이와 같은 값)"
+  },
+  {
+   "n": 30,
+   "title": "원티드 · 쿠팡 회사 정보",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "date": "2026-09",
+   "note": "평균연봉(국민연금 기준)·인원 11,053명·주소, 2026-11-26 수집"
+  },
+  {
+   "n": 31,
+   "title": "원티드 · [쿠팡] 카탈로그 Taxonomy 및 데이터 분석 PM",
+   "url": "https://www.wanted.co.kr/wd/396324",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 회사 다른 공고의 '혜택 및 복지' 칸(쿠팡(주) 공통 안내)"
+  },
+  {
+   "n": 32,
+   "title": "Coupang Careers · Why Coupang",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "복지 항목(금액 없음)"
+  },
+  {
+   "n": 33,
+   "title": "Coupang Careers · Staff Network Engineer (Fulfillment and Logistics Network Engineering)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8413602",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "같은 팀 나중 Staff 글 — 15년↑, 로드맵·표준·최종 에스컬레이션, VXLAN·EVPN, CCIE/JNCIE·SD-WAN·SASE 우대, 전형 이름 직무 적합성·핵심 역량"
+  },
+  {
+   "n": 34,
+   "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc2131",
+   "kind": "reference",
+   "date": "1997-03",
+   "note": "주소를 기한 있는 임대로 나눠 주는 방식(발견 → 제안 → 요청 → 확인). 검색 요약으로 확인"
+  },
+  {
+   "n": 35,
+   "title": "Cisco Community · ISE Secure Wired Access Prescriptive Deployment Guide",
+   "url": "https://community.cisco.com/t5/security-knowledge-base/ise-secure-wired-access-prescriptive-deployment-guide/ta-p/3641515",
+   "kind": "reference",
+   "note": "802.1X 는 EAP 로 자격 증명을 ISE 에 보내고 ISE 가 포트 개방·VLAN·ACL 을 정한다. MAB 는 인증이라기보다 우회. 검색 요약으로 확인"
+  },
+  {
+   "n": 36,
+   "title": "The FOA Reference · Overview of Premises Cabling",
+   "url": "https://thefoa.org/tech/ref/premises/overview.html",
+   "kind": "reference",
+   "note": "작업 자리·가로 배선·통신실·백본 구조, TIA-568·ISO/IEC 11801, 가로 배선 90m 고정 + 패치 10m = 100m, 광 백본 거리 표. 2021년 판이라 TIA-568-C 기준"
+  }
+ ]
+}

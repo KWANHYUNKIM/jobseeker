@@ -613,7 +613,7 @@ def remove_resume(uid: int, rid: int) -> None:
 
 def _check_resume(uid: int, rid: int | None) -> None:
     if rid is not None and not repo.resume_owned(uid, rid):
-        raise BadRequest("내 이력서가 아닙니다")
+        raise NotFound("이력서를 찾을 수 없습니다")   # 남의 id 는 없는 id 와 같은 답
 
 
 # ── 지원 기록 ─────────────────────────────────────────────

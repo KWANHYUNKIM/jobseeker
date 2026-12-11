@@ -1,0 +1,1049 @@
+{
+  "id": "spacex-special-programs-avionics-systems-ts",
+  "company": "SpaceX",
+  "role": "Avionics Systems Engineer (Special Programs) - Top Secret Clearance",
+  "team": "Special Programs — 아직 설계가 굳지 않은 새 기체의 항전(전기·전자) 시스템을 짜고, 붙이고, 시험해 발사까지 끌고 가는 팀",
+  "jobs": [
+    "ats-greenhouse:spacex:8929464002",
+    "ats-greenhouse:spacex:8929143002"
+  ],
+  "researched_at": "2026-12-10",
+  "updated_at": "2026-12-10",
+  "tldr": {
+    "what": "새 기체(로켓·위성 같은 비행체)의 **항전(avionics, 전원·데이터·무선·센서를 잇는 전기 시스템) 전체 그림을 그리는 자리**입니다 — 구조·추진·유도항법·소프트웨어 팀과 전기 접점을 맞추고, 배선도·하네스(전선 묶음)를 설계하고, 통합 시험을 거쳐 '발사해도 된다'를 확인하고, 발사 때는 콘솔에 앉아 실시간으로 문제를 풉니다.[1] 프로그램이 초기라 설계가 아직 굳지 않은 기체를 맡습니다.[1]",
+    "env": "캘리포니아 호손 본사 단지의 Special Programs 팀입니다.[1] 같은 날 같은 팀의 선임(Sr.) 공고와 인가 없는 같은 직무 공고가 함께 올라왔고[2], 같은 단지에서 국가 안보용 위성 사업 스타실드(Starshield)의 항전 통합·시험 자리를 여럿 뽑고 있습니다.[3][8] 이 공고는 **최고 기밀(Top Secret) 인가를 이미 가진 사람**을 찾습니다.[1]",
+    "oneline": "소프트웨어 개발 자리가 아니라 **전기 시스템 엔지니어 자리**입니다. 파이썬·MATLAB·C++ 은 시험·분석 자동화 도구로 1년 이상 쓸 줄 알면 되는 '도구 줄'이고, 문을 여는 것은 전기 통합·시험 경험과 **현재 유효한 미국 최고 기밀 인가** 두 가지입니다 — 미국 시민이 아니면 사실상 지원할 수 없습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Define avionics architecture and requirements for new vehicles, including power, data, RF, and sensor topologies",
+      "short": "새 기체의 전원·데이터·무선·센서가 어떻게 이어질지 큰 그림(구조)과 요구 사항을 정하는 일.",
+      "why": "이 팀의 프로그램은 초기 단계라 설계가 아직 굳지 않았다고 공고가 적었습니다.[1] 선임 공고는 같은 줄을 '이끈다'로 적었고, 이 자리는 그 그림을 함께 정의합니다.[2] 스페이스X 항전 조직은 센서·통신·유도항법·엔진 제어까지 로켓과 캡슐의 모든 전자 장비를 맡고, 고장 하나가 임무를 끝내지 않게 설계한다고 소개됐습니다.[6]",
+      "actually": {
+        "intro": "'토폴로지(topology)'는 무엇이 무엇에 어떤 길로 이어지나의 지도입니다. 넷으로 나눠 그립니다.",
+        "items": [
+          "**전원** — 배터리·태양전지에서 나온 전기가 어느 분배 장치를 거쳐 어느 상자로 가나, 퓨즈·스위치는 어디에 두나 {추론}.",
+          "**데이터** — 비행 컴퓨터와 센서·구동기가 이더넷·CAN·RS-422 같은 어떤 통신선으로 이어지나(우대 줄에 이 이름들이 있습니다).[1]",
+          "**RF(무선)** — 안테나·무선기·케이블의 배치와 지상과의 통신 경로 {추론}.",
+          "**센서** — 온도·압력·자세 센서를 어느 상자가 읽나 {추론}.",
+          "**고장 허용** — 하나가 고장 나도 임무를 이어가게 두 벌·세 벌로 둘 곳을 정합니다. 드래곤은 서로 감시하는 두 대씩 묶인 비행 컴퓨터 세 벌을 쓴다고 보도됐고[7], NASA 는 유인 우주 시스템의 고장 허용 항전 설계 권장 사례를 따로 정리했습니다.[25]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "전력 예산 — 가장 작은 꼴",
+          "body": "상자마다 소비 전력을 더하고 설계 초기 여유(여기서는 가상의 30%)를 얹어 28V 버스에 흐를 전류를 봅니다. 숫자는 모두 가상입니다.",
+          "lang": "python",
+          "code": "loads = {'flight_computer': 35.0, 'radio': 60.0, 'gps': 4.0, 'imu': 6.0, 'heaters': 40.0}\ntotal = sum(loads.values())\nprint(f'합계 {total:.0f} W, 여유 30% 포함 {total*1.3:.0f} W')\nprint(f'28V 버스 전류 {total*1.3/28:.2f} A')\n# 합계 145 W, 여유 30% 포함 188 W\n# 28V 버스 전류 6.73 A"
+        }
+      ],
+      "how_far": "선임이 전체 방향을 정하고[2], 이 자리는 정해진 틀 안에서 전원·데이터 연결표와 요구 사항 문서를 직접 씁니다 {추론}. 최소선은 상자 대여섯 개짜리 시스템의 전원·데이터 블록도와 전력 예산을 혼자 그려 근거를 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 2, 6, 7, 25],
+      "study": ["nasa-seh", "smad", "nasa-nesc-avionics"]
+    },
+    {
+      "section": "task",
+      "quote": "Work directly with other responsible engineers on structures, propulsion, GNC, software, and customer teams to define and close vehicle electrical interfaces",
+      "short": "구조·추진·유도항법·소프트웨어·고객 팀과 직접 만나 기체의 전기 접점을 정하고 닫는(합의를 끝내는) 일.",
+      "why": "전기 접점은 두 팀 사이에 있어서 한쪽만 정하면 다른 쪽과 어긋납니다 {추론}. NASA 시스템 공학 안내서는 접점 관리를 따로 절로 두고, 접점 요구 문서(IRD)와 접점 통제 문서(ICD)로 양쪽 약속을 적게 합니다.[9] 'customer teams' 는 이 기체를 쓰는 발주처 쪽입니다 — 스타실드는 정부 고객의 탑재체를 싣는 사업이라고 회사가 소개합니다.[8]",
+      "actually": {
+        "items": [
+          "**구조 팀** — 상자를 어디에 붙이나, 하네스가 지나갈 길과 고정 자리, 접지(구조체에 전기적으로 붙이기) {추론}.",
+          "**추진 팀** — 밸브·점화기를 여는 전류와 전압, 압력 센서 신호 {추론}.",
+          "**GNC(유도·항법·제어) 팀** — 관성 센서·GPS 데이터가 몇 초마다 어느 통신선으로 오나 {추론}.",
+          "**소프트웨어 팀** — 어느 핀이 어느 신호인가, 전원을 켜는 순서 {추론}.",
+          "**'닫는다'** — 양쪽이 ICD 에 서명해 더는 바뀌지 않게 하는 것. 바꾸려면 변경 절차를 거칩니다.[9]"
+        ]
+      },
+      "how_far": "최소선은 접점 하나(예: 센서 상자 ↔ 비행 컴퓨터)의 핀 배치·전압·신호 종류·커넥터를 한 장의 표로 정리해 양쪽이 같은 표를 보게 만드는 것입니다 {추론}.",
+      "refs": [1, 8, 9],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Design vehicle wiring diagrams and harnesses, and own the electrical integration of avionics boxes, sensors, and actuators into the vehicle",
+      "short": "기체 배선도와 하네스를 설계하고, 항전 상자·센서·구동기를 기체에 전기적으로 붙이는 일을 책임지는 일.",
+      "why": "앞 줄의 접점 표가 실제 전선이 되는 곳이 배선도와 하네스입니다 {추론}. 선임 공고는 이 줄을 '배선도·하네스 구조를 이끌고 상자·센서·구동기의 통합 기준을 정한다'로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**배선도(wiring diagram)** — 커넥터·핀·전선 번호·굵기·차폐를 기호로 그린 그림 {추론}.",
+          "**하네스 설계** — 전선 굵기(전류·전압 강하로), 길이, 묶음 경로, 커넥터와 백셸(커넥터 뒤 덮개)을 고릅니다.[13]",
+          "**만들기 기준** — 압착·납땜 합격 기준은 업계 표준 IPC/WHMA-A-620 에, NASA 판은 NASA-STD-8739.4 에 있습니다.[11][12]",
+          "**전기 통합** — 상자를 붙이고 처음 전원을 넣기 전에 도통(이어졌나)·절연(엉뚱한 곳과 안 붙었나)을 재고, 전원을 단계별로 넣습니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "전선 굵기 고르기 — 전압 강하",
+          "body": "3A 가 왕복 6m 를 흐를 때, 가상으로 할당한 강하 1.0V 안에 드는 가장 가는 전선을 고릅니다(저항 값은 일반 AWG 표의 구리선 값).",
+          "lang": "python",
+          "code": "ohm_per_m = {24: 0.0842, 22: 0.0530, 20: 0.0333}\nI, L, budget = 3.0, 2 * 3.0, 1.0\nfor awg, r in ohm_per_m.items():\n    vd = I * r * L\n    print(f'{awg} AWG: 강하 {vd:.2f} V', 'OK' if vd <= budget else '초과')\n# 24 AWG: 강하 1.52 V 초과\n# 22 AWG: 강하 0.95 V OK\n# 20 AWG: 강하 0.60 V OK"
+        }
+      ],
+      "how_far": "최소선은 상자 몇 개짜리 시스템의 배선도를 그리고, 전선 굵기를 계산으로 고르고, 그 하네스가 표준의 어느 항목을 따라 만들어질지 말할 수 있는 것입니다 {추론}. 실제 제작은 테크니션이 합니다.[3]",
+      "refs": [2, 3, 11, 12, 13],
+      "study": ["ipc620", "nasa8739", "glenair-space"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform system-level trades on mass, power, thermal, manufacturability, cost, and schedule to drive design decisions early in the program",
+      "short": "무게·전력·열·만들기 쉬움·비용·일정을 놓고 대안을 견줘(트레이드) 초기 설계 결정을 이끄는 일.",
+      "why": "설계가 굳기 전이 바꾸기 가장 싼 때라서 초기에 결정을 몰아서 합니다 {추론}. NASA 시스템 공학 안내서는 기준을 정하고 대안을 견줘 고르는 결정 분석(트레이드 스터디)을 설계 과정의 한 단계로 둡니다.[9] 선임 공고는 기준에 신뢰성을 더하고 '사업 책임자에게 권고한다'고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "예: 비행 컴퓨터를 한 상자로 모을까, 기체 여기저기에 나눌까 — 나누면 하네스가 짧아져 무게가 줄지만 상자 수가 늡니다 {추론}.",
+          "예: 상용 부품을 쓰고 방사선은 구조(두 벌 감시)로 견딜까, 방사선 내성 부품을 살까 — 드래곤은 짧은 저궤도 임무라 '방사선 내성 구조'를 골랐다고 보도됐습니다.[7]",
+          "기준마다 가중치를 주고 점수를 매겨 표로 비교합니다 — 숫자보다 '왜 그 가중치인가'가 더 중요합니다 {추론}.",
+          "열 — 소비 전력은 결국 열이라 전력을 줄이는 결정은 열 설계도 바꿉니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 대안 둘·셋을 같은 기준표로 견주고 '무엇을 포기하고 무엇을 얻나'를 한 쪽으로 쓰는 것입니다 {추론}. 최종 결정은 사업 책임자가 하고, 이 자리는 근거를 만듭니다.[2]",
+      "refs": [2, 7, 9],
+      "study": ["nasa-seh", "smad"]
+    },
+    {
+      "section": "task",
+      "quote": "Plan and execute system-level integration and test, including integration lane checkouts and vehicle-level testing, and support hardware-in-the-loop testing with partner teams",
+      "short": "부품을 하나로 모아 시험하는 계획을 짜고 직접 돌리는 일 — 통합 레인 점검, 기체 단위 시험, HITL 지원까지.",
+      "why": "같은 단지의 HITL 공고는 HITL(Hardware-in-the-Loop, 실제 비행 전자 장비를 지상에서 묶어 비행을 흉내 내는 시험대)을 실제 하드웨어가 처음 한 시스템으로 모이는 곳이라고 적었습니다.[4] 이 공고는 HITL 을 직접 맡지 않고 '함께 하는 팀을 지원한다'고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**통합 레인(integration lane) 점검** — 회사가 뜻을 공개하지 않은 사내 용어입니다. 상자들을 실제 하네스로 기체 밖 작업대에 펼쳐 이어 놓고 순서대로 켜 보는 자리로 읽힙니다 {추론}. 위성 쪽에서는 비슷한 것을 '플랫샛(flatsat, 부품을 평평하게 펼쳐 이어 비행 하드웨어를 위험에 빠뜨리지 않고 시험하는 구성)'이라 부릅니다.[24]",
+          "**기체 단위 시험** — 다 조립한 기체에서 전원·통신·센서·구동기를 처음부터 끝까지 돌려 봅니다 {추론}.",
+          "**HITL 지원** — HITL 팀이 쓰는 비행 장비·하네스가 실제 기체와 같게 이어졌는지 맞춰 줍니다.[4]",
+          "스타실드 통합·시험 공고는 비슷한 일을 '공장 점검(factory checkout)'과 인수·인증 시험으로 적었습니다.[3]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "항전이 기체가 되기까지",
+          "steps": ["상자 단위 시험 · 시험 팀", "통합 레인 · 펼쳐 놓고 이어 켜기", "HITL · 비행 흉내", "기체 단위 시험", "발사 준비 확인"],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "최소선은 '무엇을 어떤 순서로 켜고, 무엇을 재고, 몇이면 통과인가'를 시험 계획으로 쓰고 그대로 돌려 보는 것입니다 {추론}.",
+      "refs": [1, 3, 4, 24],
+      "study": ["smc016", "nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop, execute, and document system verification on flight and flight-representative hardware, and validate the as-built vehicle is “go for launch”",
+      "short": "실제 비행 장비와 그와 같은 장비로 검증을 만들고 돌리고 기록해, 만들어진 그대로의 기체가 '발사 가능'임을 확인하는 일.",
+      "why": "우주 시험 기준은 설계가 맞는지 보는 인증 시험과, 실제 비행 장비에 제작 불량이 없는지 보는 인수 시험을 나눕니다.[10] 'as-built(만들어진 그대로)'는 도면이 아니라 실제 조립된 기체를 확인한다는 뜻입니다 {추론}. 선임 공고는 이 검증 전략을 '정의한다'고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**요구 사항마다 검증 방법** — 시험·분석·검사·시연 중 무엇으로 확인할지 정합니다.[9]",
+          "**비행 대표 장비(flight-representative)** — 비행 장비와 같은 설계로 만든 시험용 장비로 거친 시험을 먼저 해 봅니다 {추론}.",
+          "**기록** — 무엇을 어떤 조건에서 쟀고 결과가 한계 안이었나를 남깁니다. 스타실드 통합·시험 공고도 '가/부(go/no-go) 판단과 근거'를 쓰는 경험을 우대했습니다.[3]",
+          "**'go for launch'** — 남은 문제가 다 닫혔거나 위험을 받아들이기로 결정됐다는 확인 {추론}."
+        ]
+      },
+      "how_far": "최소선은 요구 사항 표 옆에 '어떻게 확인했나·증거는 어디 있나' 칸을 채워 빈칸 없이 만드는 것입니다 {추론}.",
+      "refs": [2, 3, 9, 10],
+      "study": ["smc016", "nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Troubleshoot issues on integrated vehicles and test setups on an aggressive development schedule",
+      "short": "빠듯한 일정 속에서 통합된 기체와 시험 장비에 생긴 문제를 찾아 고치는 일.",
+      "why": "HITL 공고도 시험대 전기 문제를 빠듯한 일정에 분류·원인 분석·수리한다고 적었습니다.[4] 선임 공고는 이 줄을 '근본 원인 조사를 이끌고 대책을 설계에 넣는다'로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "증상 재현 → 원인 후보 나누기(기체인가, 시험 장비인가) → 반으로 나눠 측정 {추론}.",
+          "원격 측정(텔레메트리, 기체가 보내는 상태 값)과 실물 측정을 같이 봅니다 — 스타실드 공고도 텔레메트리와 하드웨어 조사로 원인을 찾는다고 적었습니다.[3]",
+          "멀티미터·오실로스코프로 전원·신호를 따라갑니다(우대 줄의 계측기).[1]",
+          "시험 장비 쪽 문제로 멀쩡한 비행 장비를 버리지 않게 먼저 가립니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 '무엇을 봤고, 무엇을 의심했고, 무엇으로 배제했나'를 남기며 원인을 좁히는 습관입니다 {추론}.",
+      "refs": [1, 2, 3, 4],
+      "study": ["ni-meas", "aoe"]
+    },
+    {
+      "section": "task",
+      "quote": "Support launch operations on console, including real-time troubleshooting of the vehicle",
+      "short": "발사 때 관제 콘솔에 앉아 기체 상태를 보고 실시간으로 문제를 푸는 일.",
+      "why": "이 팀은 결정의 결과를 '첫 비행까지' 책임진다고 공고가 적었습니다.[1] 선임 공고는 이 줄에 '기체에 대한 결정'까지 더했습니다.[2]",
+      "actually": {
+        "items": [
+          "카운트다운 동안 항전 텔레메트리(전압·전류·온도·통신 상태)를 한계값과 견줘 봅니다 {추론}.",
+          "값이 벗어나면 미리 써 둔 절차(무엇이면 멈추나)대로 판단하고 보고합니다 {추론}.",
+          "발사가 밀리거나 주말에 잡혀도 콘솔에 앉습니다 — 자격 줄의 연장·주말 근무와 이어집니다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "큰 텔레메트리에서 한계 밑 구간 찾기",
+          "body": "1초마다 찍힌 가상의 버스 전압에서 27V 밑으로 떨어진 구간을 찾습니다. 실제로는 수백만 줄이라 이런 판정을 미리 짜 둡니다.",
+          "lang": "python",
+          "code": "t = [0,1,2,3,4,5,6,7,8,9]\nv = [28.1,28.0,27.9,26.4,26.2,27.8,28.0,26.5,28.1,28.0]\nlo = 27.0\nspans, start = [], None\nfor ti, vi in zip(t, v):\n    if vi < lo and start is None: start = ti\n    if vi >= lo and start is not None: spans.append((start, ti - 1)); start = None\nif start is not None: spans.append((start, t[-1]))\nprint('한계 밑 구간(초):', spans)\n# 한계 밑 구간(초): [(3, 4), (7, 7)]"
+        }
+      ],
+      "how_far": "최소선은 내 시스템의 '정상 값 범위'를 외우고 있어서 화면의 숫자 하나가 무엇을 뜻하는지 바로 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["jump2py"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop tools and automation for test, analysis, and manipulation of large data sets",
+      "short": "시험·분석을 자동화하고 큰 시험 데이터를 다루는 도구를 직접 만드는 일.",
+      "why": "같은 회사 시험 엔지니어 공고는 시험 대상·계측기·생산 문서와 이야기하는 자동화를 파이썬으로 짠다고 적었고[5], 스타실드 통합·시험 공고도 같은 줄과 '지속 통합 회귀 시험'을 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "계측기·전원 공급기를 스크립트로 켜고 재서 기록 {추론}.",
+          "시험 로그·텔레메트리에서 한계를 벗어난 구간 찾기(위 예) {추론}.",
+          "여러 번 시험한 결과를 겹쳐 그려 추세 보기 {추론}.",
+          "우대 줄은 'AI 보조 코딩·분석 도구'를 써서 자동화하는 능력을 적었습니다.[1]"
+        ]
+      },
+      "level": {
+        "basic": "파이썬·MATLAB 으로 CSV 를 읽어 반복·조건문으로 판정하고 그래프를 그린다 {추론}",
+        "work": "계측기에 명령을 보내 값을 받아 자동으로 기록·판정하는 스크립트를 짠다 [5]",
+        "team": "시험 코드의 한계값을 고치고 회귀 시험 시스템을 유지하는 정도까지 — 시험 팀 공고 기준 [3]"
+      },
+      "how_far": "소프트웨어 개발자가 보기에 가장 쉬운 줄이지만, 이 자리의 도구는 '내가 쓰려고 만드는' 것이라 규모보다 정확성이 중요합니다 {추론}.",
+      "refs": [1, 3, 5],
+      "study": ["jump2py", "matlab-onramp", "pyvisa"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead system projects, including development schedules, task ownership, and the internal and external resources required to support them",
+      "short": "시스템 단위 과제를 이끄는 일 — 일정, 누가 무엇을 맡나, 필요한 사내·외부 자원까지.",
+      "why": "새 기체 하나에 여러 팀과 외부 업체가 얽혀서, 항전 시스템 담당이 일정과 담당을 묶어야 합니다 {추론}. 자격 줄의 '업체·시험장 출장'이 외부 자원과 이어집니다.[1]",
+      "actually": {
+        "items": [
+          "과제를 쪼개 담당과 날짜를 붙입니다 {추론}.",
+          "부품·시험 시간·장비처럼 다른 팀이 가진 자원을 미리 잡습니다 {추론}.",
+          "외부 업체(하네스·상자 제작) 일정이 늦으면 대안을 찾습니다 {추론}."
+        ]
+      },
+      "how_far": "선임은 다른 엔지니어를 가르치고 이끄는 줄이 따로 있습니다.[2] 이 자리의 최소선은 내 과제의 일정표를 스스로 만들고 늦어질 때 미리 알리는 것입니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in an engineering discipline",
+      "short": "공학 계열 학사 학위가 있어야 한다는 뜻.",
+      "why": "같은 직무의 선임 공고와 스타실드 통합·시험 공고도 공학 학사를 첫 줄로 둡니다.[2][3]",
+      "how_far": "전공을 전기로 좁히지 않았습니다.[1] 회사는 '항공우주 경험이 없어도 된다'고 따로 적었습니다.[1]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience using software tools such as Python, MATLAB, or C++",
+      "short": "파이썬·MATLAB·C++ 같은 소프트웨어 도구를 1년 이상 써 본 경험.",
+      "why": "업무 줄의 '시험·분석 자동화와 큰 데이터 다루기'를 하려면 도구가 손에 익어야 합니다.[1] 선임 공고는 2년 이상을 요구합니다.[2]",
+      "level": {
+        "basic": "파일 읽기·반복·조건·함수로 계산을 자동화한다 {추론}",
+        "work": "시험 데이터를 읽어 판정·그래프를 내는 스크립트를 남이 다시 쓸 수 있게 짠다 {추론}",
+        "team": "계측기·시험 시스템과 이야기하는 파이썬 자동화 — 같은 회사 시험 공고 기준 [3][5]"
+      },
+      "how_far": "직업 개발자일 필요는 없습니다 — '도구로 쓴' 경험이면 됩니다.[1] 대학 과제·연구에서 MATLAB 으로 데이터를 분석한 경험도 이 줄에 들어갑니다 {추론}.",
+      "refs": [1, 2, 3, 5],
+      "study": ["jump2py", "matlab-onramp"]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience with electrical component design, system-level integration of electronic components, or system-level testing",
+      "short": "전기 부품 설계, 전자 부품의 시스템 통합, 시스템 단위 시험 중 하나를 1년 이상 해 본 경험.",
+      "why": "이 자리의 본업(구조 정의·하네스·통합 시험)에 바로 닿는 경험입니다.[1] 선임 공고는 같은 줄을 5년 이상으로 요구합니다.[2]",
+      "actually": {
+        "items": [
+          "기판·전원 회로를 설계해 본 것 {추론}.",
+          "여러 전자 장비를 이어 하나의 시스템으로 켜 본 것(자동차·드론·로봇 등) {추론}.",
+          "완성 장비의 시스템 시험을 계획·수행해 본 것 {추론}."
+        ]
+      },
+      "how_far": "셋 중 하나면 됩니다(공고가 'or' 로 이었습니다).[1] 순수 소프트웨어 경력은 이 줄을 채우지 못합니다 {추론}.",
+      "refs": [1, 2],
+      "study": ["aoe"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+      "short": "지금 유효한 미국 최고 기밀(TS)·TS/SCI·에너지부 Q 인가 중 하나를 이미 가지고 있어야 한다는 조건.",
+      "why": "같은 직무의 인가 없는 공고와 달리 이 공고는 이 줄을 필수로 올렸습니다.[1] 국가 안보 임무에 바로 들어갈 사람을 찾는 것으로 읽힙니다 {추론}. 미국 에너지부(DOE)는 Q 인가가 최고 기밀과 같은 수준이고 같은 조사를 거친다고 설명합니다.[18]",
+      "actually": {
+        "items": [
+          "**TS(Top Secret)** — 미국 정부 보안 인가의 가장 높은 등급 {추론}.",
+          "**TS/SCI** — 최고 기밀 위에 민감 구획 정보(SCI) 접근이 더해진 것 {추론}.",
+          "**DOE Q** — 에너지부의 인가로, 최고 기밀과 같은 수준으로 인정됩니다.[18]",
+          "**'Active'** — 지금 유효해야 합니다. Q 나 최고 기밀은 적어도 5년마다 재조사를 받습니다.[18]"
+        ]
+      },
+      "how_far": "개인이 혼자 신청할 수 있는 자격이 아니라 정부 일을 하는 고용주가 신청해 주는 것이라, 이 줄은 준비로 채울 수 없습니다 {추론}. 인가가 없다면 같은 회사의 인가 없는 공고나 '인가를 받을 의향'만 묻는 공고(스타실드 통합·시험 등)를 봅니다.[3]",
+      "refs": [1, 3, 18]
+    },
+    {
+      "section": "qualification",
+      "quote": "Extended hours and weekend work may be required to support critical project and mission milestones",
+      "short": "중요한 사업·임무 일정 때는 연장 근무와 주말 근무가 있을 수 있다는 조건.",
+      "why": "업무 줄의 '발사 콘솔 지원'과 '빠듯한 개발 일정'이 이 조건의 이유입니다.[1] 같은 회사 시험 엔지니어 공고에도 같은 조건이 있습니다.[5]",
+      "how_far": "연봉제 자리라 시급제처럼 초과 수당이 붙는다는 말은 공고에 없습니다.[1] 얼마나 자주인지도 적혀 있지 않습니다.[1]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Occasional travel to vendor, test, and integration sites may be required",
+      "short": "가끔 부품 업체·시험장·통합 장소로 출장을 갈 수 있다는 조건.",
+      "why": "업무 줄의 '외부 자원' 관리와 통합·시험이 호손 밖에서도 일어나기 때문입니다 {추론}. 스타실드 통합·시험 공고는 다른 사업장 출장을 최대 10%로 적었습니다.[3]",
+      "how_far": "이 공고는 비율을 적지 않았습니다.[1]",
+      "refs": [1, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+      "short": "최고 기밀 인가를 받고 계속 유지하는 것이 고용 조건이라는 뜻.",
+      "why": "인가는 한 번 받으면 끝이 아니라 유지해야 합니다 — 최고 기밀·Q 는 적어도 5년마다 재조사를 받는다고 에너지부가 설명합니다.[18]",
+      "actually": {
+        "items": [
+          "앞 줄에서 '현재 유효한 인가'를 요구했으므로, 이 줄은 이미 가진 인가를 이 회사 일로 옮기고 계속 유지하는 이야기로 읽힙니다 {추론}.",
+          "유지 — 재조사 주기마다 다시 조사를 받고, 그 사이 신상 변화를 보고합니다.[18] {추론}"
+        ]
+      },
+      "how_far": "지원자가 준비할 것은 인가에 영향을 주는 기록(재정·법·해외 접촉)을 정직하게 정리해 두는 것 정도입니다 {추론}.",
+      "refs": [1, 18]
+    },
+    {
+      "section": "qualification",
+      "quote": "While the clearance may not be immediately necessary upon hire, we encourage you to initiate the application process promptly upon accepting this offer.",
+      "short": "입사 첫날부터 인가가 필요하지 않을 수도 있지만, 제안을 받으면 바로 인가 절차를 시작하라는 권고.",
+      "why": "인가 절차는 정부 기관의 조사와 판정을 거쳐 시간이 걸리기 때문입니다 {추론}. 회사는 제안 수락 직후에 시작하라고 적었습니다.[1]",
+      "how_far": "이미 유효한 인가가 있는 사람은 새로 받는 것이 아니라 옮기는 절차가 될 가능성이 큽니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Your ability to secure the necessary clearance is essential for fulfilling key responsibilities of the role.",
+      "short": "인가를 확보하는 것이 이 자리의 핵심 업무를 하는 데 꼭 필요하다는 뜻.",
+      "why": "이 팀은 국가 안보 관련 임무를 다루는 것으로 읽히고, 인가 없이는 그 정보에 접근할 수 없습니다 {추론}. 회사는 인가를 '핵심 업무'의 조건으로 적었습니다.[1]",
+      "how_far": "능력이 아니라 자격 조건입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Should you be unable to obtain it, SpaceX reserves the right to modify or terminate your employment to align with operational needs.",
+      "short": "인가를 받지 못하면 회사가 업무를 바꾸거나 고용을 끝낼 수 있다는 뜻.",
+      "why": "앞 두 줄의 결과입니다 — 인가가 핵심 업무의 조건이라서입니다.[1]",
+      "how_far": "지원 전에 인가에 문제가 될 만한 것이 없는지 스스로 확인해 두는 것이 안전합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing",
+      "short": "인가가 있으면 민감한 임무를 맡을 수 있고, 그 경우 입사 전 약물 검사와 불시 약물·알코올 검사를 받는다는 안내.",
+      "why": "스타실드 통합·시험 공고에도 같은 문장이 있어, 회사의 민감 임무 공통 조건으로 보입니다.[3] {추론}",
+      "how_far": "능력 요건이 아니라 근무 조건입니다 {추론}.",
+      "refs": [3]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "로켓·위성 기술은 미국 국무부의 국제 무기 거래 규정(ITAR)이 통제하고, 규정은 '미국인'을 시민·영주권자·보호 대상자(난민·망명자)로 정합니다.[19]",
+      "actually": {
+        "items": [
+          "넷 중 하나면 ITAR 조건은 채웁니다.[1][19]",
+          "다만 이 공고는 최고 기밀 인가까지 요구하므로 실제 문은 더 좁습니다 — 미국 보안 인가는 보통 시민권자에게 주어집니다 {추론}.",
+          "한국 국적만으로는 사실상 지원이 어렵습니다 {추론}."
+        ]
+      },
+      "how_far": "능력이 아니라 신분 조건이라 준비로 채울 수 없습니다 — 지원 전에 가장 먼저 확인할 줄입니다 {추론}.",
+      "refs": [1, 19]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력과 자격으로 뽑는다는 회사의 법정 고지.",
+      "why": "미국 연방 정부와 계약하는 회사는 고용 평등 고지를 공고에 다는 것이 일반적입니다 {추론}. 요건이 아니라 회사의 약속입니다.[1]",
+      "how_far": "지원자가 준비할 것은 없습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 우대 계획을 보고 싶거나 지원·면접에 편의가 필요하면 회사 담당 메일로 요청하라는 안내.",
+      "why": "지원·면접 과정에서 편의를 요청하는 길을 적은 것입니다.[1]",
+      "how_far": "요건이 아닌 안내입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience defining system architecture and interfaces for an electromechanical system, working across engineering disciplines",
+      "short": "전기와 기계가 섞인 시스템의 구조와 접점을 여러 분야 사람들과 함께 정해 본 경험.",
+      "why": "업무 첫 두 줄(구조 정의·전기 접점 닫기)을 해 본 사람이라는 뜻입니다.[1] 선임 공고는 '기체·우주선·복잡한 전기기계 제품'의 구조를 이끈 경험으로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "로켓 밖의 예 — 자동차 전장, 로봇, 드론, 산업 장비처럼 모터·센서·제어기가 섞인 제품 {추론}.",
+          "블록도·접점 표·요구 사항 문서를 내가 써서 기계·소프트웨어 담당과 맞춘 경험 {추론}."
+        ]
+      },
+      "how_far": "회사는 항공우주 경험이 없어도 된다고 적었으니 다른 업계의 같은 일이면 됩니다.[1]",
+      "refs": [1, 2],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with wire harness design, wiring diagrams, and associated sub-components (connectors, backshells, shielding)",
+      "short": "하네스·배선도를 설계하고 커넥터·백셸·차폐 같은 부속을 골라 본 경험.",
+      "why": "업무 줄의 '배선도와 하네스 설계'에 바로 쓰입니다.[1] 차폐(shielding)는 전자파가 신호를 망치지 않게 전선을 금속 망으로 감싸는 것이고, 우주용 부품 회사는 케이블 차폐를 백셸에 끝맺어야 전자파 적합성(EMC)을 지킨다고 설명합니다.[13]",
+      "actually": {
+        "items": [
+          "**커넥터** — 핀 수·전류·밀봉·잠금 방식으로 고릅니다 {추론}.",
+          "**백셸(backshell)** — 커넥터 뒤에 붙어 전선을 잡아 주고 차폐를 커넥터 몸통에 이어 주는 덮개.[13]",
+          "**차폐 끝맺기** — 차폐를 어디서 어떻게 접지하나(한쪽만·양쪽) — 여러 끝맺기 방식이 부품 회사 자료에 정리돼 있습니다.[13]",
+          "**합격 기준** — 하네스 만들기 표준 IPC/WHMA-A-620.[11]"
+        ]
+      },
+      "how_far": "최소선은 차폐 케이블 하나의 커넥터·백셸·차폐 접지 방식을 이유와 함께 고를 수 있는 것입니다 {추론}.",
+      "refs": [1, 11, 13],
+      "study": ["glenair-space", "ipc620", "nasa8739"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with system-level integration and test of electrical or avionics systems, such as hardware-in-the-loop, integration checkouts, or vehicle-level testing",
+      "short": "전기·항전 시스템을 통합 시험해 본 경험 — HITL, 통합 점검, 기체 단위 시험 같은 것.",
+      "why": "업무 줄의 통합·시험 계획과 실행을 해 본 사람이라는 뜻입니다.[1] HITL 은 실제 비행 전자 장비를 시뮬레이터와 이어 비행을 흉내 내는 시험대입니다.[4]",
+      "actually": {
+        "items": [
+          "자동차 업계의 HIL(같은 뜻) 시험, 위성의 플랫샛 시험, 산업 장비의 출하 전 통합 시험이 같은 종류입니다.[24] {추론}",
+          "시험 순서를 짜고, 돌리고, 실패를 원인까지 좁혀 본 경험 {추론}."
+        ]
+      },
+      "how_far": "최소선은 여러 장비를 이은 시험대 하나를 처음부터 끝까지 돌려 보고 결과 보고를 써 본 것입니다 {추론}.",
+      "refs": [1, 4, 24],
+      "study": ["smc016"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience supporting real-time operations such as launch, flight, or test console support",
+      "short": "발사·비행·시험 같은 실시간 운영을 콘솔에서 지원해 본 경험.",
+      "why": "업무 줄의 '발사 콘솔 지원'을 해 본 사람이라는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "발사가 아니어도 — 큰 시험의 관제석, 서비스 장애 대응 당번, 공장 라인 가동 지원처럼 '지금 바로 판단해야 하는' 자리 {추론}.",
+          "정해진 절차와 한계값을 보고 멈출지 갈지 말해 본 경험 {추론}."
+        ]
+      },
+      "how_far": "최소선은 실시간 상황에서 절차서를 따라 판단하고 기록을 남겨 본 경험입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience on a new product or vehicle development program from concept through first build",
+      "short": "새 제품이나 새 기체를 개념부터 첫 제작까지 따라가 본 경험.",
+      "why": "이 팀의 프로그램은 초기 단계라 설계가 굳기 전부터 일한다고 공고가 적었습니다.[1] 선임 공고는 '첫 제작과 시험까지'로 적었습니다.[2]",
+      "how_far": "대학 팀 프로젝트(로켓 동아리·포뮬러 등)도 개념부터 첫 제작까지라는 점에서 같은 종류의 경험입니다 — 스타실드 공고는 그런 경험도 셈한다고 적었습니다.[3] {추론}",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "preference",
+      "quote": "Software fluency, including AI-assisted coding and analysis tools, enabling automation of test or analysis tasks and manipulation of large data sets",
+      "short": "AI 보조 코딩·분석 도구까지 써서 시험·분석을 자동화하고 큰 데이터를 다룰 만큼 소프트웨어에 능숙한 것.",
+      "why": "업무 줄의 '도구와 자동화'를 빠르게 해내라는 뜻입니다.[1] 선임 공고에도 같은 줄이 있습니다.[2]",
+      "actually": {
+        "items": [
+          "AI 코딩 도구로 시험 스크립트 뼈대를 빨리 만들고, 결과는 직접 검증합니다 {추론}.",
+          "텔레메트리처럼 큰 시계열 데이터를 걸러 내고 묶어서 보는 법 {추론}.",
+          "계측기 조종은 VISA 표준을 감싼 파이썬 라이브러리로 합니다.[26]"
+        ]
+      },
+      "how_far": "개발자라면 가장 자신 있게 보여 줄 수 있는 줄입니다 — 다만 이 공고의 필수 줄을 대신하지는 않습니다 {추론}.",
+      "refs": [1, 2, 26],
+      "study": ["pyvisa", "jump2py"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with common avionics interfaces and networks such as Ethernet, CAN, RS-422, SPI, and I2C",
+      "short": "항전에서 흔히 쓰는 통신선 — 이더넷·CAN·RS-422·SPI·I2C — 을 다뤄 본 경험.",
+      "why": "업무 첫 줄의 '데이터 토폴로지'를 정하려면 어느 신호를 어느 통신선에 실을지 알아야 합니다.[1] 각 통신선은 거리·속도·잡음·연결 수가 달라 쓰는 자리가 다릅니다.[14][15][16][17]",
+      "actually": {
+        "items": [
+          "**CAN** — 여러 노드가 한 쌍의 선에 짧은 메시지를 모두에게 뿌리는 버스. 원래 자동차의 복잡한 하네스를 두 가닥으로 줄이려고 만들었고, 최대 1Mbps, 동시에 보내면 번호(식별자)가 낮은 메시지가 이깁니다.[15]",
+          "**RS-422** — 두 선의 전압 차로 보내는(차동) 방식이라 잡음이 많은 곳에서 멀리 보냅니다. 송신기 하나에 수신기 열 개까지 붙습니다.[14]",
+          "**SPI** — 클럭·선택·데이터 두 가닥의 네 선, 보내고 받기를 동시에 하는 기판 위 짧은 연결.[16]",
+          "**I2C** — 두 선으로 여러 칩을 주소로 부르는 기판 위 연결, 표준 100kbit/s·빠른 모드 400kbit/s.[17]",
+          "**이더넷** — 비행 컴퓨터끼리 큰 데이터를 주고받는 연결 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "CAN 중재 — 번호가 낮은 쪽이 이긴다",
+          "body": "세 노드가 동시에 보내기 시작할 때 비트를 높은 자리부터 버스에 올립니다. 0(우성)이 1(열성)을 이기므로 식별자가 가장 작은 노드가 남습니다(식별자는 가상).",
+          "lang": "python",
+          "code": "nodes = {'engine_ctrl': 0x0A0, 'battery': 0x120, 'heater': 0x300}\nfor bit in range(10, -1, -1):\n    bus = min((i >> bit) & 1 for i in nodes.values())\n    nodes = {n: i for n, i in nodes.items() if (i >> bit) & 1 == bus}\n    if len(nodes) == 1:\n        break\nprint('버스를 차지한 노드:', list(nodes))\n# 버스를 차지한 노드: ['engine_ctrl']"
+        }
+      ],
+      "how_far": "최소선은 다섯 통신선의 선 수·속도·거리·연결 수를 표로 말하고, '이 센서는 왜 SPI 가 아니라 RS-422 로 이었나'에 답할 수 있는 것입니다 {추론}.",
+      "refs": [1, 14, 15, 16, 17],
+      "study": ["ti-can", "ti-rs422", "adi-spi", "nxp-i2c"]
+    },
+    {
+      "section": "preference",
+      "quote": "Competence with electrical test equipment (multimeters, oscilloscopes, power supplies, etc.)",
+      "short": "멀티미터·오실로스코프·전원 공급기 같은 전기 계측 장비를 능숙하게 쓰는 것.",
+      "why": "업무 줄의 '통합 기체·시험 장비 문제 해결'은 결국 계측기로 재서 찾습니다.[1]",
+      "actually": {
+        "items": [
+          "**멀티미터** — 전압·저항·도통 {추론}.",
+          "**오실로스코프** — 시간에 따라 변하는 신호(통신 파형·전원 잡음) {추론}.",
+          "**전원 공급기** — 전류 제한을 걸고 상자에 처음 전원을 넣기 {추론}.",
+          "측정 오류의 원인(접지 루프·잡음·샘플링)을 아는 것이 측정 자체만큼 중요합니다.[27]"
+        ]
+      },
+      "how_far": "최소선은 오실로스코프로 통신 파형 하나를 잡아 보고 '정상인가'를 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 27],
+      "study": ["ni-meas", "aoe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative problem solver that can bring multiple disciplines together with the ability to assess risk and make design and development decisions without all available data",
+      "short": "여러 분야를 한데 모아 문제를 풀고, 정보가 다 없어도 위험을 따져 설계 결정을 내릴 수 있는 사람.",
+      "why": "회사는 이 팀에 '모든 데이터 없이 결정하고 첫 비행까지 결과를 책임질' 사람을 찾는다고 소개 문단에 적었습니다.[1] 초기 프로그램이라 기다리면 일정이 밀립니다 {추론}.",
+      "actually": {
+        "items": [
+          "모르는 것을 '모름'으로 적고, 그래도 지금 고를 수 있는 안전한 쪽을 고릅니다 {추론}.",
+          "결정과 근거를 남겨 나중에 바꿀 때 무엇을 다시 봐야 하는지 알게 합니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서는 '정보가 부족했는데 결정한 일'과 그 결과를 묻는 질문으로 확인될 가능성이 큽니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Self-motivated with strong multi-tasking, organizational, communication, and documentation skills",
+      "short": "스스로 움직이고, 여러 일을 동시에 굴리며, 정리·소통·문서화를 잘하는 사람.",
+      "why": "여러 팀과 접점을 닫고 검증을 '문서로' 남기는 것이 업무 줄에 있습니다.[1]",
+      "how_far": "최소선은 내 시험 결과를 남이 다시 돌릴 수 있게 문서로 남기는 습관입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work in a fast-paced, autonomously driven, and demanding atmosphere",
+      "short": "빠르고, 스스로 굴러가야 하고, 요구가 높은 분위기에서 일할 수 있는 것.",
+      "why": "업무 줄의 '공격적인 개발 일정'과 자격 줄의 연장·주말 근무가 같은 이야기입니다.[1]",
+      "how_far": "근무 방식에 대한 줄이라 준비할 기술은 없습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+      "short": "우대 칸에도 같은 인가 줄이 있습니다 — 이 공고에서는 필수 줄과 같은 조건입니다.",
+      "why": "같은 직무의 인가 없는 공고에서는 이 줄이 우대 칸에만 있고[1], 이 공고는 필수 칸에도 올렸습니다.[1] 공고 틀을 함께 쓰면서 남은 줄로 보입니다 {추론}.",
+      "how_far": "필수 줄의 풀이를 봅니다.[18]",
+      "refs": [1, 18]
+    }
+  ],
+  "resources": [
+    {
+      "id": "nasa-seh",
+      "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)",
+      "by": "NASA · 2016",
+      "kind": "doc",
+      "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "요구 사항·접점 관리(ICD)·결정 분석(트레이드)·검증을 한 권으로 본다. 업무 '구조 정의·접점 닫기·트레이드·검증' 네 줄의 말뜻과 순서."
+    },
+    {
+      "id": "smad",
+      "title": "Space Mission Engineering: The New SMAD",
+      "by": "James R. Wertz · David F. Everett · Jeffery J. Puschell 엮음 · Microcosm Press · 2011",
+      "kind": "book",
+      "url": "https://www.google.com/search?q=Space+Mission+Engineering+The+New+SMAD+Microcosm",
+      "lang": "en",
+      "level": "심화",
+      "why": "위성·우주선의 전력·열·통신·데이터 예산을 수치로 잡는 교과서. 업무 '전원·데이터·RF 토폴로지'와 '무게·전력·열 트레이드'의 계산 방법."
+    },
+    {
+      "id": "nasa-nesc-avionics",
+      "title": "Failure Tolerant Avionics for Crewed Space Systems — Recommended Best Practices",
+      "by": "NASA NESC · 2024",
+      "kind": "doc",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/05/nesc-ib-24-01986-failure-tolerant-avionics-for-crewed-space-systems-recommended-best-practices-7-11-24-nrb-ib-final.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "고장 하나가 임무를 끝내지 않게 항전을 두 벌·세 벌로 짜는 권장 사례. 업무 '항전 구조 정의'에서 이중화를 어디에 둘지 판단할 때."
+    },
+    {
+      "id": "smc016",
+      "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "by": "미 공군 우주미사일체계센터 · 2014",
+      "kind": "doc",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "인증·인수 시험이 무엇을 가르는지 정의한 공개 기준. 업무 '통합 시험·검증·발사 가능 확인'의 틀."
+    },
+    {
+      "id": "ipc620",
+      "title": "IPC/WHMA-A-620 — Requirements and Acceptance for Cable and Wire Harness Assemblies (목차)",
+      "by": "IPC · WHMA",
+      "kind": "doc",
+      "url": "https://www.electronics.org/TOC/IPC-WHMA-A-620F-TOC.pdf",
+      "lang": "en",
+      "level": "실무",
+      "why": "하네스 합격 기준 표준. 업무 '하네스 설계'에서 만드는 쪽이 무엇을 지켜야 하는지 알고 도면에 적기 위해."
+    },
+    {
+      "id": "nasa8739",
+      "title": "NASA-STD-8739.4 — Crimping, Interconnecting Cables, Harnesses, and Wiring",
+      "by": "NASA",
+      "kind": "doc",
+      "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우주 하드웨어 하네스의 공개 무료 표준. 압착·차폐·하네스 기준이 어떤 꼴인지 무료로 본다."
+    },
+    {
+      "id": "glenair-space",
+      "title": "Space-Grade Backshells and Shielding Accessories (카탈로그)",
+      "by": "Glenair",
+      "kind": "doc",
+      "url": "https://cdn.glenair.com/catalogs/space-grade-backshells-and-shielding-accessories.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우주용 백셸과 차폐 끝맺기 방식을 그림으로 본다. 우대 '커넥터·백셸·차폐'를 부품 수준에서 익힌다(제조사 카탈로그라 제품 홍보는 걸러 읽는다)."
+    },
+    {
+      "id": "ti-can",
+      "title": "Introduction to the Controller Area Network (CAN) (SLOA101B)",
+      "by": "Steve Corrigan · Texas Instruments · 2016 개정",
+      "kind": "doc",
+      "url": "https://www.ti.com/lit/an/sloa101b/sloa101b.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "CAN 의 메시지 꼴·중재·오류 처리·배선을 17쪽으로. 우대 'CAN'의 출발점."
+    },
+    {
+      "id": "ti-rs422",
+      "title": "RS-422 and RS-485 Standards Overview and System Configurations (SLLA070D)",
+      "by": "Texas Instruments · 2010 개정",
+      "kind": "doc",
+      "url": "https://www.ti.com/lit/an/slla070d/slla070d.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "차동 전송·종단 저항·접지를 실험 파형과 함께 설명. 우대 'RS-422'와 하네스에서 종단을 어디에 둘지 판단하는 데."
+    },
+    {
+      "id": "adi-spi",
+      "title": "Introduction to SPI Interface",
+      "by": "Piyu Dhaker · Analog Devices Analog Dialogue · 2018",
+      "kind": "doc",
+      "url": "https://www.analog.com/en/resources/analog-dialogue/articles/introduction-to-spi-interface.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "SPI 네 선·클럭 모드·여러 칩 연결을 그림으로. 우대 'SPI'."
+    },
+    {
+      "id": "nxp-i2c",
+      "title": "UM10204 — I2C-bus specification and user manual",
+      "by": "NXP Semiconductors · Rev. 7.0 · 2021",
+      "kind": "doc",
+      "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "I2C 를 만든 쪽의 공식 규격서. 우대 'I2C'의 속도 모드·주소·풀업 저항 계산."
+    },
+    {
+      "id": "aoe",
+      "title": "The Art of Electronics (3rd ed.)",
+      "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+      "kind": "book",
+      "url": "https://www.cambridge.org/9780521809269",
+      "lang": "en",
+      "level": "실무",
+      "why": "전원·신호·잡음·접지를 실제 회로로 설명. 자격 '전기 부품 설계'와 업무 '문제 해결'의 바탕."
+    },
+    {
+      "id": "ni-meas",
+      "title": "Measurement Fundamentals",
+      "by": "NI",
+      "kind": "doc",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "접지 루프·잡음·샘플링 같은 측정 기초 연재. 우대 '계측 장비'를 '바르게 재기'까지 잇는다."
+    },
+    {
+      "id": "pyvisa",
+      "title": "PyVISA: Control your instruments with Python",
+      "by": "PyVISA 프로젝트",
+      "kind": "doc",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 업무 '시험 자동화 도구'를 실제 장비에 잇는다."
+    },
+    {
+      "id": "matlab-onramp",
+      "title": "MATLAB Onramp",
+      "by": "MathWorks",
+      "kind": "course",
+      "url": "https://matlabacademy.mathworks.com/details/matlab-onramp/gettingstarted",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "MATLAB 무료 입문 강좌. 자격 '파이썬·MATLAB·C++ 1년'에서 MATLAB 쪽을 처음 잡을 때."
+    },
+    {
+      "id": "jump2py",
+      "title": "점프 투 파이썬",
+      "by": "박응용 · 위키독스",
+      "kind": "book",
+      "url": "https://wikidocs.net/book/1",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 자격 '소프트웨어 도구 1년'의 첫걸음."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 와 '현재 유효한 최고 기밀 인가' 두 조건이 나에게 해당하는지 판단한다.",
+      "task": "공고의 자격 줄을 '신분·인가·경력·학력' 네 칸으로 나눠 내 상황을 적는다. 인가가 없으면 같은 회사의 인가 없는 같은 직무 공고나 '인가 받을 의향'만 묻는 스타실드 공고를 찾아 견준다.",
+      "resources": ["smc016"]
+    },
+    {
+      "title": "시스템 공학의 말과 순서",
+      "time": "3~4주",
+      "goal": "요구 사항·접점 통제 문서·트레이드·검증이 무엇이고 어떤 순서로 오는지 설명한다.",
+      "task": "가상의 작은 위성(비행 컴퓨터·무선기·GPS·자세 센서·히터)을 놓고 전원·데이터 블록도, 전력 예산, 비행 컴퓨터 ↔ 센서 상자의 접점 표, '한 상자로 모으기 vs 나누기' 트레이드 표를 한 묶음으로 만든다.",
+      "resources": ["nasa-seh", "smad", "nasa-nesc-avionics"]
+    },
+    {
+      "title": "통신선과 하네스",
+      "time": "4~6주",
+      "goal": "CAN·RS-422·SPI·I2C 를 실제로 이어 보고, 배선도와 하네스 부속을 이유와 함께 고른다.",
+      "task": "마이크로컨트롤러 두 개를 CAN 으로, 센서 하나를 I2C·SPI 로 잇고 오실로스코프로 파형을 찍는다. 그 구성의 배선도를 그리고 전선 굵기를 전압 강하로 계산하고, 차폐 케이블 하나의 커넥터·백셸·차폐 접지를 골라 근거를 적는다.",
+      "resources": ["ti-can", "ti-rs422", "adi-spi", "nxp-i2c", "glenair-space", "ipc620", "nasa8739"]
+    },
+    {
+      "title": "통합 시험과 자동화",
+      "time": "4주",
+      "goal": "여러 장비를 이은 시험대를 시험 계획대로 돌리고, 결과 판정과 큰 로그 분석을 스크립트로 한다.",
+      "task": "위 구성에 전원 공급기와 계측기를 붙여 '켜는 순서 → 측정 → 한계 판정 → 보고서'를 파이썬으로 자동화한다. 일부러 핀 하나를 빼서 실패를 만들고, 원인을 좁혀 간 기록을 남긴다. 몇 시간 돌린 가상 텔레메트리에서 한계 밖 구간을 찾는 도구도 만든다.",
+      "resources": ["pyvisa", "ni-meas", "jump2py", "matlab-onramp"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **연 10만 5천~17만 달러**(두 등급)가 적혀 있다 — 같은 팀 선임(L3) 공고는 14만~23만 달러, 같은 단지의 스타실드 항전 통합·시험 엔지니어와 비슷한 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉 · Level 1",
+        "value": "연 $105,000 ~ $140,000",
+        "basis": "공고 · 2026년",
+        "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·학력·경력으로 정한다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 연봉 · Level 2",
+        "value": "연 $120,000 ~ $170,000",
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 위 등급 [1]"
+      },
+      {
+        "label": "같은 팀 Sr. Avionics Systems Engineer (Special Programs) - TS",
+        "value": "연 $140,000 ~ $230,000 (Level 3)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 날 올라온 선임 자리 — 경력 5년 이상, 구조를 '이끄는' 쪽 [2]"
+      },
+      {
+        "label": "같은 단지 Avionics Integration & Test Engineer (Starshield)",
+        "value": "연 $115,000 ~ $170,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "L1 $115k~140k, L2 $135k~170k — 인가는 '받을 의향'만 우대 [3]"
+      },
+      {
+        "label": "같은 회사 Avionics System Engineer, HITL (Starfall)",
+        "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "L1 $105k~140k, L2 $120k~170k — 이 자리와 같은 범위 [4]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [20]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 최고 기밀 인가를 요구하는데도 인가 조건이 약한 같은 단지 자리들과 기본급 범위가 거의 같다 [1][3][4]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가" },
+      { "name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "공고의 보상·복지 칸(2026-11-03 게시)을 옮겼다 [1]. 같은 단지 스타실드 공고에도 같은 문구가 있다 [3]. 금액·매칭 비율은 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [23]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [21]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [22]."
+  },
+  "fit": {
+    "good": [
+      "아직 그려지지 않은 기체의 전기 그림을 처음부터 그리고 싶은 사람[1]",
+      "여러 팀 사이에서 접점을 맞추고 결정을 끝내는 일이 즐거운 사람[1][9]",
+      "배선도부터 발사 콘솔까지 내 결정의 결과를 끝까지 보고 싶은 사람[1]",
+      "파이썬으로 시험·분석을 자동화해 통합 속도를 올리고 싶은 사람[1][3]"
+    ],
+    "hard": [
+      "현재 유효한 미국 최고 기밀(TS)·TS/SCI·DOE Q 인가가 필수다 — 대부분의 지원자는 여기서 막힌다[1][18]",
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][19]",
+      "소프트웨어 개발 경력만으로는 '전기 부품 설계·통합·시험 1년' 줄을 채우지 못한다[1]",
+      "연장·주말 근무, 출장, 민감 임무 시 약물·알코올 검사가 조건에 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "상자 다섯 개짜리 새 기체의 전원·데이터 구조를 그려 보세요. 어디를 두 벌로 두겠어요?",
+      "a": "업무 '항전 구조와 요구 사항 정의'와 고장 허용 설계.[1][25]"
+    },
+    {
+      "q": "추진 팀과 밸브 구동 전류를 두고 의견이 갈립니다. 접점을 어떻게 닫겠어요?",
+      "a": "업무 '다른 팀과 전기 접점 정의·닫기'와 접점 통제 문서.[1][9]"
+    },
+    {
+      "q": "3A 가 흐르는 6m 왕복 전선의 굵기를 어떻게 고르겠어요? 차폐는 어디서 접지하겠어요?",
+      "a": "업무 '배선도·하네스 설계'와 우대 '커넥터·백셸·차폐'.[1][13]"
+    },
+    {
+      "q": "센서 하나를 CAN·RS-422·SPI 중 무엇으로 잇겠어요? 이유는?",
+      "a": "우대 '항전 통신선'.[1][14][15][16]"
+    },
+    {
+      "q": "통합 레인에서 상자 하나가 간헐적으로 통신이 끊깁니다. 무엇부터 보겠어요?",
+      "a": "업무 '통합 기체·시험 장비 문제 해결'과 우대 '계측 장비'.[1][3]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX Careers · Avionics Systems Engineer (Special Programs) - Top Secret Clearance",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8929464002?gh_jid=8929464002",
+      "kind": "posting",
+      "date": "2026-11-03",
+      "note": "그린하우스 원문(영문, API 로 확인 — 2026-11-03 게시, 11-25 갱신) — Special Programs 팀, 초기 프로그램, 항공우주 경험 불필요, 업무 10줄·자격 4줄·우대 12줄·추가 조건, 연봉 L1 $105k~140k·L2 $120k~170k, 보상·복지 문구, 인가·약물 검사·ITAR. 같은 날 인가 없는 같은 직무 공고(8929143002)도 올라와 그쪽은 인가 줄이 우대 칸에만 있다"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX Careers · Sr. Avionics Systems Engineer (Special Programs) - Top Secret Clearance",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8929466002",
+      "kind": "posting",
+      "date": "2026-11-03",
+      "note": "같은 팀 선임 자리 — 구조·하네스 구조를 '이끌고' 통합 기준 설정, 신뢰성을 넣은 트레이드를 사업 책임자에게 권고, 검증 전략 정의, 근본 원인 조사, 경력 5년·소프트웨어 2년, 연봉 L3 $140k~230k"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX Careers · Avionics Integration & Test Engineer (Starshield)",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8945224002",
+      "kind": "posting",
+      "date": "2026-11-17",
+      "note": "같은 호손 단지 스타실드 위성 항전 통합·시험 — 인수·인증 시험, HASS, 공장 점검, 텔레메트리로 원인 조사, 파이썬 자동화·지속 통합 회귀 시험, go/no-go 판단, 대학 팀 프로젝트 경험 인정, TS 인가 '받을 의향' 우대, 출장 10%, 민감 임무 약물 검사, 연봉 L1 $115k~140k·L2 $135k~170k"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX Careers · Avionics System Engineer, HITL (Starfall)",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8748882002",
+      "kind": "posting",
+      "date": "2026-08-25",
+      "note": "HITL 은 실제 하드웨어가 처음 한 시스템으로 모이는 곳 — 비행 항전·랙·서버·전원·자체 시뮬레이터, 시험대 전기 문제를 빠듯한 일정에 분류·원인 분석·수리, 연봉 L1 $105k~140k·L2 $120k~170k"
+    },
+    {
+      "n": 5,
+      "title": "SpaceX Careers · Avionics Test Engineer (Starship)",
+      "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8706413002",
+      "kind": "posting",
+      "date": "2026-08-13",
+      "note": "시험 대상·계측기·생산 문서와 이야기하는 파이썬 자동화, 연장·주말 근무"
+    },
+    {
+      "n": 6,
+      "title": "IEEE Spectrum · Brandon Pearce's Avionics Guide to SpaceX Rockets",
+      "url": "https://spectrum.ieee.org/brandon-pearces-avionics-guide-spacex-rockets",
+      "kind": "news",
+      "date": "2014-01-28",
+      "note": "당시 스페이스X 항전 하드웨어 개발 선임 디렉터 소개 — 센서·통신·유도항법·엔진 제어까지 로켓·캡슐의 모든 전자 장비, 열·진동·방사선을 견디고 고장 하나가 임무를 끝내지 않게 설계"
+    },
+    {
+      "n": 7,
+      "title": "Aviation Week · Dragon's \"Radiation-Tolerant\" Design",
+      "url": "https://aviationweek.com/dragons-radiation-tolerant-design",
+      "kind": "news",
+      "date": "2012",
+      "note": "드래곤은 짧은 저궤도 임무라 방사선 내성 부품이 아니라 '방사선 내성 구조'를 택함, 서로 감시하는 두 대씩 묶인 비행 컴퓨터 세 벌(검색 결과로 확인)"
+    },
+    {
+      "n": 8,
+      "title": "SpaceX · Starshield — Supporting National Security",
+      "url": "https://www.spacex.com/starshield",
+      "kind": "company",
+      "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅(검색 결과로 확인, 페이지는 스크립트로 그려져 본문을 직접 못 읽었다). 이 공고의 Special Programs 가 스타실드와 같은 사업인지는 공고에 없다"
+    },
+    {
+      "n": 9,
+      "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)",
+      "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+      "kind": "reference",
+      "date": "2016",
+      "note": "접점 관리(6.3)·접점 요구 문서 개요·ICD, 결정 분석(트레이드 스터디), 요구 사항 검증 방법(시험·분석·검사·시연)"
+    },
+    {
+      "n": 10,
+      "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "kind": "reference",
+      "date": "2014-09-05",
+      "note": "인증 시험(설계 검증)과 인수 시험(비행 장비의 제작 불량 걸러 내기)"
+    },
+    {
+      "n": 11,
+      "title": "IPC/WHMA-A-620F Table of Contents",
+      "url": "https://www.electronics.org/TOC/IPC-WHMA-A-620F-TOC.pdf",
+      "kind": "reference",
+      "date": "2025",
+      "note": "케이블·하네스의 압착·납땜·차폐·표시 요건과 합격 기준"
+    },
+    {
+      "n": 12,
+      "title": "NASA-STD-8739.4 — Crimping, Interconnecting Cables, Harnesses, and Wiring",
+      "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+      "kind": "reference",
+      "note": "임무 하드웨어의 압착·케이블·하네스 요건"
+    },
+    {
+      "n": 13,
+      "title": "Glenair · Space-Grade Backshells and Shielding Accessories",
+      "url": "https://cdn.glenair.com/catalogs/space-grade-backshells-and-shielding-accessories.pdf",
+      "kind": "reference",
+      "note": "우주용 백셸 — 케이블 차폐를 백셸에 끝맺어야 EMC 를 지킨다, 여러 차폐 끝맺기 방식(검색 결과로 확인)"
+    },
+    {
+      "n": 14,
+      "title": "Texas Instruments · RS-422 and RS-485 Standards Overview and System Configurations (SLLA070D)",
+      "url": "https://www.ti.com/lit/an/slla070d/slla070d.pdf",
+      "kind": "reference",
+      "date": "2010-05",
+      "note": "잡음 많은 환경에서 멀리 보내는 평형(차동) 전송, RS-422 은 송신기 하나에 수신기 열 개까지, 종단·접지"
+    },
+    {
+      "n": 15,
+      "title": "Texas Instruments · Introduction to the Controller Area Network (CAN) (SLOA101B)",
+      "url": "https://www.ti.com/lit/an/sloa101b/sloa101b.pdf",
+      "kind": "reference",
+      "date": "2016-05",
+      "note": "보쉬가 만든 다중 마스터 방송형 버스, 최대 1Mbps, 자동차의 복잡한 하네스를 두 선 버스로 대체, 비트 단위 중재 — 식별자 값이 낮을수록 우선"
+    },
+    {
+      "n": 16,
+      "title": "Analog Devices · Introduction to SPI Interface",
+      "url": "https://www.analog.com/en/resources/analog-dialogue/articles/introduction-to-spi-interface.html",
+      "kind": "reference",
+      "date": "2018-09",
+      "note": "클럭·칩 선택·데이터 두 선의 네 선, 동시 양방향, 선택선을 0 으로 내려 대상 선택(검색 결과로 확인)"
+    },
+    {
+      "n": 17,
+      "title": "NXP · UM10204 I2C-bus specification and user manual",
+      "url": "https://www.nxp.com/docs/en/user-guide/UM10204.pdf",
+      "kind": "reference",
+      "date": "2021-10",
+      "note": "Rev 7.0 — 표준 모드 100kbit/s, 빠른 모드 400kbit/s, 빠른 모드 플러스 1Mbit/s"
+    },
+    {
+      "n": 18,
+      "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+      "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+      "kind": "reference",
+      "date": "2026-03-05",
+      "note": "Q 는 최고 기밀과 같은 수준·같은 조사, Q·최고 기밀은 적어도 5년마다 재조사(Trusted Workforce 2.0 으로 바뀌는 중)"
+    },
+    {
+      "n": 19,
+      "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+      "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+      "kind": "reference",
+      "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+    },
+    {
+      "n": 20,
+      "title": "California Labor Code § 432.3",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+    },
+    {
+      "n": 21,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+      "kind": "company",
+      "date": "2022",
+      "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(검색 결과로 확인)"
+    },
+    {
+      "n": 22,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+      "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+      "kind": "company",
+      "date": "2026-06",
+      "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(검색 결과로 확인)"
+    },
+    {
+      "n": 23,
+      "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+      "url": "https://clui.org/ludb/site/space-x-headquarters",
+      "kind": "reference",
+      "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+    },
+    {
+      "n": 24,
+      "title": "Small Satellite Conference 2026 · flatsat 관련 발표(USU Digital Commons)",
+      "url": "https://digitalcommons.usu.edu/smallsat/2026/all2026/156",
+      "kind": "reference",
+      "date": "2026",
+      "note": "플랫샛 — 비행 컴퓨터·전원·자세 제어·통신 같은 서브시스템을 평평하게 펼쳐 이어 비행 하드웨어를 위험에 빠뜨리지 않고 시험(검색 결과로 확인)"
+    },
+    {
+      "n": 25,
+      "title": "NASA NESC · Failure Tolerant Avionics for Crewed Space Systems — Recommended Best Practices",
+      "url": "https://www.nasa.gov/wp-content/uploads/2023/05/nesc-ib-24-01986-failure-tolerant-avionics-for-crewed-space-systems-recommended-best-practices-7-11-24-nrb-ib-final.pdf",
+      "kind": "reference",
+      "date": "2024-07",
+      "note": "유인 우주 시스템 항전의 고장 허용 설계 권장 사례(NESC 기술 공지)"
+    },
+    {
+      "n": 26,
+      "title": "PyVISA documentation",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "kind": "reference",
+      "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종하는 VISA 래퍼"
+    },
+    {
+      "n": 27,
+      "title": "NI · Measurement Fundamentals",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "kind": "reference",
+      "note": "접지 루프·잡음·샘플링·절연 같은 측정 오류 원인 연재"
+    }
+  ],
+  "caveat": "스페이스X 는 Special Programs 팀이 무슨 기체를 만드는지, 항전 구조와 '통합 레인'이 무엇인지 공개하지 않았습니다. 회사 근거는 이 공고와 같은 팀 선임 공고, 같은 단지의 스타실드·HITL·시험 공고, 2012~2014년 항전 보도뿐이고, 접점 관리·트레이드·검증·하네스·통신선의 구체 내용은 NASA·미 공군 공개 기준과 부품 회사 문서로 '보통 이런 것'을 보였습니다. 이 팀이 스타실드 사업과 같은지는 확인되지 않았습니다. 예제 코드의 숫자(전력·전류·식별자·전압)는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다."
+}

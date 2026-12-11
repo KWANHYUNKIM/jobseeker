@@ -64,13 +64,17 @@ def ensure_row(user_id: int, provider: str, settings: dict) -> None:
         conn.commit()
 
 
-def add_subscription(user_id: int, endpoint: str, p256dh: str, auth: str, ua_label: str | None) -> None:
+def add_subscription(user_id: int, endpoint: str, p256dh: str, auth: str, ua_label: str | None) -> bool:
+    """새 기기면 넣고, 내 기기면 키를 갱신한다. 남의 구독 주소면 아무것도 바꾸지 않고 False —
+    주소만 알면 남의 알림을 가로채던 것을 막는다(AppSec IDOR, resume_gap 의 app_gap_mark 와 같은 꼴)."""
     with connect() as conn, conn.cursor() as cur:
         cur.execute("INSERT INTO app_push_subscription (user_id, endpoint, p256dh, auth, ua_label) VALUES (%s,%s,%s,%s,%s) "
-                    "ON CONFLICT (endpoint) DO UPDATE SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, "
-                    "auth = EXCLUDED.auth, ua_label = EXCLUDED.ua_label, fail_count = 0",
+                    "ON CONFLICT (endpoint) DO UPDATE SET p256dh = EXCLUDED.p256dh, "
+                    "auth = EXCLUDED.auth, ua_label = EXCLUDED.ua_label, fail_count = 0 "
+                    "WHERE app_push_subscription.user_id = EXCLUDED.user_id",
                     (user_id, endpoint, p256dh, auth, ua_label))
         conn.commit()
+        return cur.rowcount == 1
 
 
 def subscriptions(user_id: int) -> list[dict]:

@@ -1,0 +1,333 @@
+{
+  "id": "roblox-marketplace-economics-senior-data-scientist",
+  "company": "Roblox",
+  "role": "Senior Data Scientist — Marketplace Economics(제작자 마켓 경제)",
+  "team": "Data Science — Economy(Creator Economics · 아바타 마켓플레이스)",
+  "jobs": [
+    "ats-greenhouse:roblox:8303926"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 아바타 마켓(옷·머리·화장·감정 표현 같은 아이템을 제작자가 만들어 파는 곳)과 게임 안 상점의 **규칙**을 숫자로 설계하는 자리입니다 — 제작자 몫(수익 배분), 가격 하한, 등록 선불금, 큐레이터(남의 아이템을 묶어 파는 사람) 몫, 새 아이템 종류를 열 때의 값과 문턱.[1][2][4] 바꾸기 전에 '얼마나 덜 팔리고 제작자는 어떻게 움직일까'를 모형으로 보이고, 바꾼 뒤에는 인과추론으로 진짜 효과를 잽니다.[1]",
+    "env": "회사가 밝힌 규모는 2022년 아바타 아이템 18억 개 판매, 1년 만에 아바타 아이템 수 3배, 2025년 하루 사용자 1억 2,700만 명입니다.[2][3][13] 마켓은 사는 사람과 만드는 사람이 있는 **양면 시장**이라, 한쪽을 건드리면 다른 쪽이 따라 움직입니다.[1][21] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "가격 탄력성·공급 반응·메커니즘 설계·인과추론으로 '마켓 규칙을 이렇게 바꾸면 제작자와 구매자가 어떻게 움직이나'를 숫자로 내고 임원을 설득하는 사람. 석·박사와 6년 이상을 원합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design Economic Systems:\nDrive the structural design of creator and curator incentives, including formulating revenue-share models that foster a thriving, balanced ecosystem.",
+      "short": "제작자·큐레이터가 얼마를 받나(수익 배분 규칙)를 설계해 마켓이 한쪽으로 쏠리지 않게 하는 일.",
+      "why": "로블록스 마켓의 돈 나누기는 이미 여러 겹입니다 — 마켓에서 팔리면 제작자 30%, 게임 안에서 팔리면 제작자 30%·게임 주인 40%·회사 30%, 한정판을 되팔면 되판 사람 50%·원작자 10%·판매처 10%·회사 30%.[4] 회사는 이런 장려책(등록비·가격 하한 등)을 **시장 상황에 맞춰 주기적으로 바꾸겠다**고 했습니다.[2] 그 규칙을 정하는 계산이 이 줄입니다.",
+      "actually": {
+        "items": [
+          "**누진 몫 표** — 마켓 판매는 가격이 그 종류의 가격 하한보다 높을수록 제작자 몫이 오릅니다(하한의 1배 30% → 2배 50% → 3배 62% → 6배 이상 70%). 이 표의 꺾이는 점을 어디 둘지가 설계 대상입니다.[4]",
+          "**큐레이터 몫** — 남의 아이템을 묶어 한 벌(아바타)로 파는 기능은 큐레이터에게 추가 몫을 주지 않고 원작자 몫을 그대로 둡니다.[7] 게임 안 판매에서 게임 주인이 받는 40%가 사실상 '파는 곳'의 몫입니다.[4]",
+          "**제작자 장려금** — 마켓 밖 게임 쪽은 2025-07 부터 '최근 60일 9.99달러 이상 쓴 사람이 10분 놀면 하루 5 Robux', '새로 온 사용자의 첫 100달러 구매의 35%' 같은 보상으로 바뀌었습니다. 회사는 예전 방식이 오래 켜 두기만 한 시간을 과하게 보상했다고 이유를 밝혔습니다.[5][6]",
+          "**맞바꿈 계산** — 제작자 몫을 올리면 제작자 수입은 늘지만 회사 몫이 줄고, 비싼 아이템 쪽으로 가격이 몰릴 수 있습니다. 회사 몫·제작자 수·판매 수를 같이 보는 표를 만듭니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "누진 몫 표 + 탄력성 −1.5 — 제작자 수입이 가장 큰 가격",
+          "body": "하한 100 Robux, 하한 가격에서 1,000개 팔리고 탄력성 −1.5(값 1% 올리면 판매 1.5% 감소)라고 가정했습니다. 제작자 수입은 하한의 약 3배에서 가장 크고(35,796), 회사·판매처 몫은 하한 가격에서 가장 큽니다(70,000). **같은 표가 제작자와 회사에 다른 가격을 권한다** — 몫 표를 설계할 때 이 차이를 숫자로 보여 줍니다.{추론} 표의 값은 공식 문서의 누진 몫 표입니다.[4]",
+          "lang": "python",
+          "code": "tbl = [(1,.30),(1.3,.37),(1.5,.41),(2,.50),(2.5,.57),(3,.62),(3.5,.65),(4,.67),(5,.69),(6,.70)]\ndef share(m):\n    if m >= 6: return .70\n    for (a,sa),(b,sb) in zip(tbl, tbl[1:]):\n        if a <= m <= b: return sa + (sb-sa)*(m-a)/(b-a)\nfloor = 100\ndef units(p, base=1000, eps=-1.5):\n    return base * (p/floor) ** eps\nfor m in (1, 1.5, 2, 3, 4, 6):\n    p = floor*m; u = units(p)\n    print(m, round(u), round(p*share(m)*u), round(p*(1-share(m))*u))\n# 1 1000 30000 70000\n# 1.5 544 33476 48173\n# 2 354 35355 35355\n# 3 192 35796 21939\n# 4 125 33500 16500\n# 6 68 28577 12247"
+        }
+      ],
+      "how_far": "몫의 최종 결정은 경제 제품·재무 임원이 합니다.[1] 이 자리는 **안마다 누가 얼마를 더 받고 잃는지**를 같은 표로 내고, 어떤 가정(탄력성·공급 반응)에 기대는지 밝히는 데까지 맡습니다.{추론}",
+      "refs": [1, 2, 4, 5, 6, 7],
+      "study": ["rbx-fees", "rbx-mkt-vision", "hartline-mdna"]
+    },
+    {
+      "section": "task",
+      "quote": "Master Pricing & Supply Response:\nArchitect models that evaluate price elasticity, marketplace clearing rates, and predict how creators (supply) respond to pricing shifts and new economic policies.",
+      "short": "값을 바꾸면 얼마나 덜 사고(탄력성) 얼마나 팔려 나가며, 제작자는 더 만들지 덜 만들지 예측하는 일.",
+      "why": "마켓의 가격 하한은 **수요에 따라 자동으로 움직이는** 체계로 바뀌었고, 등록 선불금도 분기에 2~3번까지 다시 정한다고 회사가 밝혔습니다.[3] 하한이 오르면 구매자는 덜 사고, 제작자는 덜 올리거나 더 좋은 것만 올립니다 — 양쪽 반응을 둘 다 알아야 숫자를 정할 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**가격 탄력성** — 가격을 1% 바꿨을 때 판매가 몇 % 바뀌나. 회사의 가격 시험(사용자 군마다 다른 값을 보여 주는 기능)·지역 가격이 무작위에 가까운 가격 차이를 줍니다.[14][15]",
+          "**판매 완료율(clearing rate)** — 올라온 아이템 중 기간 안에 한 번이라도 팔린 비율, 한정판이 다 팔리는 데 걸린 시간 같은 '시장이 비워지는 속도'.{추론}",
+          "**공급 반응** — 등록비·선불금·하한이 바뀐 뒤 새 아이템 등록 수, 제작자 수, 아이템 질(복제·저품질 비율)이 어떻게 바뀌나. 회사는 선불금을 '팔릴 거라 믿는 것만 올리게' 하려는 장치라고 설명했습니다.[3]",
+          "**섞임 주의** — 관측 데이터에서는 좋은 아이템일수록 비싸게 매겨져서, 그냥 회귀하면 '비싸도 잘 팔린다'처럼 보입니다. 시험 데이터나 통제 변수가 필요합니다(아래 예).{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "로그-로그 회귀로 탄력성 재기 — 무작위 가격 vs 관측 데이터",
+          "body": "참 탄력성 −1.2 인 가짜 데이터. 가격을 무작위로 줬을 때는 −1.13 으로 거의 맞지만, 매력 있는 아이템을 비싸게 매기는 관측 데이터에서는 +0.08(값을 올려도 판매가 안 준다는 엉뚱한 답)이 나오고, 매력을 통제하면 −1.29 로 돌아옵니다. 실제로는 '매력'을 다 관측할 수 없어서 가격 시험이 중요합니다.{추론}",
+          "lang": "python",
+          "code": "import numpy as np\nrng = np.random.default_rng(0); n = 400\nprice = rng.choice([75,100,150,200,300], n)\nquality = rng.normal(0, 1, n)\nsales = np.exp(5 + 0.8*quality - 1.2*np.log(price) + rng.normal(0,.3,n))\nX = np.column_stack([np.ones(n), np.log(price)])\nprint(round(np.linalg.lstsq(X, np.log(sales), rcond=None)[0][1], 2))   # -1.13\nprice2 = np.exp(np.log(120) + 0.5*quality + rng.normal(0,.2,n))\nsales2 = np.exp(5 + 0.8*quality - 1.2*np.log(price2) + rng.normal(0,.3,n))\nX2 = np.column_stack([np.ones(n), np.log(price2)])\nprint(round(np.linalg.lstsq(X2, np.log(sales2), rcond=None)[0][1], 2))  # 0.08\nX3 = np.column_stack([np.ones(n), np.log(price2), quality])\nprint(round(np.linalg.lstsq(X3, np.log(sales2), rcond=None)[0][1], 2))  # -1.29"
+        }
+      ],
+      "how_far": "아이템 종류별 탄력성과 공급 반응을 **범위로** 내고, 하한·선불금을 바꿀 때 판매·제작자 수입·새 등록이 어느 범위로 움직일지 보이는 것이 최소선입니다.{추론} 하한을 실제로 움직이는 자동 체계는 엔지니어가 만들고, 그 규칙의 숫자(목표 판매 완료율 등)를 이 자리가 정합니다.{추론}",
+      "refs": [3, 14, 15],
+      "study": ["mixtape", "facure-ko", "rbx-price-opt"]
+    },
+    {
+      "section": "task",
+      "quote": "Spearhead UGC Category Launches:\nLead the quantitative strategy for introducing new User-Generated Content (UGC) categories, establishing the foundational economics and incentive structures needed to spark market liquidity.",
+      "short": "화장·배경 같은 새 아이템 종류를 열 때 하한·등록비·문턱을 정해 처음부터 사고팔림이 돌게 하는 일.",
+      "why": "로블록스는 해마다 새 UGC(사용자가 만든 콘텐츠) 종류를 엽니다 — 2026년에는 화장(3월, 4월에 모든 제작자에게 개방), 애니메이션 묶음·빛나는 아이템·시간제 아이템, 8월에는 프로필 배경 시범.[8][9][10] 새 종류는 처음에 파는 사람도 사는 사람도 적어서 **유동성**(사고팔림이 잘 이뤄지는 정도)이 생기지 않을 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**시작 숫자 정하기** — 화장은 처음 하한 30 Robux(수요에 따라 움직임), 등록비 300·환급되는 선불금 1,000 Robux, 출시 때 아이템 150개 이상으로 열었습니다.[8]",
+          "**누가 먼저 올리나** — 배경은 신원 확인·최근 12개월 제재 없음·최근 30일 마켓 등록 같은 조건을 건 시범으로 공급을 먼저 채웠습니다.[10] 이런 문턱이 공급량과 질을 어떻게 바꾸는지 재는 것이 일입니다.{추론}",
+          "**가격 깎기 막기** — 회사는 새 분류 체계가 '부당한 가격 깎기'로부터 작품 가치를 지킨다고 했고, 셔츠를 반바지 분류에 올려 낮은 하한으로 파는 것을 처벌 대상으로 적었습니다.[3][9]",
+          "**유동성 지표** — 30일 안에 한 번이라도 팔린 아이템 비율, 판매가 상위 몇 개에 몰렸나, 구매자 중 처음 사는 사람 비율(한정판 구매자의 60%가 처음 산 사람이었다는 회사 숫자가 예).[2]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "새 종류 10개 아이템의 유동성",
+          "body": "가짜 데이터 — 10개 중 절반만 30일 안에 팔렸고, 판매의 73%가 한 아이템에 몰렸습니다. 이 둘이 출시 뒤 첫 주에 보는 숫자입니다.{추론}",
+          "lang": "python",
+          "code": "items = {\"m1\":120, \"m2\":0, \"m3\":4, \"m4\":0, \"m5\":37, \"m6\":1, \"m7\":0, \"m8\":0, \"m9\":2, \"m10\":0}\nsold = [v for v in items.values() if v > 0]\nprint(f\"{len(sold)/len(items):.0%}\")          # 50%\ntop = sorted(items.values(), reverse=True)\nprint(f\"{top[0]/sum(top):.0%}\")               # 73%"
+        }
+      ],
+      "how_far": "출시 일정·디자인은 아바타 제품팀이 정합니다.[9] 이 자리는 **시작 하한·등록비·자격 문턱과, 언제 모두에게 열지의 판단 지표**를 내는 데까지 맡습니다.{추론}",
+      "refs": [2, 3, 8, 9, 10],
+      "study": ["rbx-mkt-vision", "rochet-tirole"]
+    },
+    {
+      "section": "task",
+      "quote": "Apply Deep Causal Inference:\nBuild rigorous observational and experimental causal inference solutions to isolate the true impact of market interventions on creator success and platform economics.",
+      "short": "규칙을 바꾼 뒤 '그 덕분에' 제작자 수입·마켓이 얼마나 바뀌었는지 진짜 효과만 골라내는 일.",
+      "why": "마켓 규칙은 모든 제작자에게 한꺼번에 바뀌는 일이 많아 단순 전후 비교로는 계절·유행과 섞입니다.{추론} 회사는 제작자에게도 A/B 시험 기능을 주며 '순서대로 바꿔 보면 다른 요인이 섞인다'고 설명했습니다.[16] 마켓은 양면 시장이라 시험 자체도 까다롭습니다 — 한쪽 군을 건드리면 다른 군의 몫을 빼앗습니다.[19][20]",
+      "actually": {
+        "items": [
+          "**시험(experimental)** — 가격 시험처럼 사용자 군마다 다르게 보여 주기.[15] 다만 한정판처럼 재고가 정해진 상품은 시험군이 대조군 몫을 가져가 효과가 부풀려집니다(아래 예).[19]",
+          "**어느 쪽을 나누나** — 공급이 모자란 시장에서는 구매자를 나누는 시험이, 수요가 모자란 시장에서는 상품을 나누는 시험이 치우칩니다. 양쪽을 함께 나누는 설계가 제안돼 있습니다.[19]",
+          "**관측(observational)** — 하한 변경처럼 다 같이 바뀐 정책은 안 바뀐 아이템 종류를 대조군으로 쓰는 이중차분, 여러 종류를 섞어 만드는 합성 대조군으로 봅니다.[22][23]",
+          "**긴 효과** — 제작자 '성공'은 한 주 판매가 아니라 계속 올리는가·수입이 이어지는가라서, 짧은 시험 지표와 긴 결과를 잇는 대리 지표를 정합니다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "한정판 100개에 구매자 절반만 쿠폰 — 시험은 +12%p, 전체 판매는 그대로",
+          "body": "쿠폰 받은 군의 구매율이 12%p 높게 나오지만, 모두에게 줬을 때와 아무에게도 안 줬을 때 판매는 둘 다 100개입니다. 재고가 다 팔리는 시장에서는 시험군이 대조군 몫을 빼앗았을 뿐입니다 — 양면 시장 실험의 간섭 편향이 이것입니다.[19][20]",
+          "lang": "python",
+          "code": "import random\ndef run(share, stock=100, buyers=400, seed=0):\n    rnd = random.Random(seed)\n    people = list(range(buyers)); rnd.shuffle(people)\n    treated = set(rnd.sample(range(buyers), int(buyers*share)))\n    sold = {\"t\": 0, \"c\": 0}\n    for b in people:\n        if stock == 0: break\n        p = 0.5 if b in treated else 0.3\n        if rnd.random() < p:\n            stock -= 1; sold[\"t\" if b in treated else \"c\"] += 1\n    return sold, treated\nsold, t = run(0.5)\nprint(round(sold[\"t\"]/len(t) - sold[\"c\"]/(400-len(t)), 3))   # 0.12\nprint(sum(run(1.0)[0].values()), sum(run(0.0)[0].values()))   # 100 100"
+        },
+        {
+          "title": "이중차분 — 화장 하한을 내린 전후, 신발(안 바뀜)과 비교",
+          "body": "화장 하루 판매 800 → 1,100(+38%), 같은 기간 신발 2,000 → 2,200(+10%). 시장 전체가 10% 오른 몫을 빼면 하한 인하 효과는 약 +27.5%p 입니다. 두 종류가 원래 같은 흐름이었다는 가정(평행 추세)을 따로 확인해야 합니다.[23] 숫자는 가짜입니다.",
+          "lang": "python",
+          "code": "before = {\"makeup\": 800, \"shoes\": 2000}\nafter  = {\"makeup\": 1100, \"shoes\": 2200}\nd_t = after[\"makeup\"]/before[\"makeup\"] - 1\nd_c = after[\"shoes\"]/before[\"shoes\"] - 1\nprint(f\"{d_t:+.0%} {d_c:+.0%} {d_t-d_c:+.1%}p\")   # +38% +10% +27.5%p"
+        }
+      ],
+      "how_far": "효과 숫자 하나가 아니라 **어떤 대조군·가정으로 얻었고 어디서 틀릴 수 있는지**를 같이 내는 것이 최소선입니다.{추론} 시험 플랫폼(배정·집계)은 엔지니어링 쪽이 만들고, 이 자리는 설계와 해석을 맡습니다.{추론}",
+      "refs": [15, 16, 19, 20, 22, 23],
+      "study": ["mixtape", "facure-ko", "johari", "kohavi"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive Strategy:\nPartner with product and engineering leaders as a primary scientific advocate, providing unbiased measurement and insights to accelerate innovation and strategic prioritization.",
+      "short": "제품·엔지니어링 리더 옆에서 치우치지 않은 숫자로 무엇을 먼저 할지 정하게 돕는 일.",
+      "why": "로블록스 경제 조직은 마켓플레이스·광고·개발자 수익화·결제와 사기 네 갈래로 나뉘어 있고, 마켓 결정은 이 갈래들에 걸칩니다.[12] CEO는 직관과 A/B 시험 어느 한쪽에 치우치면 나쁜 결과가 난다며 둘을 같이 쓰는 균형을 말했습니다.[16]",
+      "actually": {
+        "items": [
+          "**우선순위 숫자** — 새 종류 출시·하한 조정·큐레이션 기능 중 무엇이 제작자 수입·구매자 수에 더 크게 닿을지 같은 기준으로 견적을 냅니다.{추론}",
+          "**정의 지키기** — 회사가 경제를 보는 숫자(GDP=연간 예약 매출, 제작자 수입 중앙값·평균)를 팀마다 같은 정의로 쓰게 합니다.[11]",
+          "**나쁜 소식 전하기** — '이 기능은 판매를 옮겼을 뿐 늘리지 않았다' 같은 결과도 그대로 보고합니다. 공고가 '치우치지 않은 측정'을 적은 이유입니다.[1]"
+        ]
+      },
+      "how_far": "결정은 리더가 하고, 이 자리는 **질문을 숫자로 바꾸는 틀과 그 답**을 냅니다.[1] 처음부터 프로젝트를 이끈다는 문장도 공고 소개에 있습니다.[1]",
+      "refs": [1, 11, 12, 16],
+      "study": ["rbx-econ-vision", "rbx-10k"]
+    },
+    {
+      "section": "qualification",
+      "quote": "6+ years of industry or research experience in Data Science or Economics, specifically within large-scale UGC content platforms, pricing, marketplace mechanism design, or creator economies.",
+      "short": "데이터 과학·경제학 6년 이상, 특히 UGC 플랫폼·가격·마켓 설계·크리에이터 경제 쪽 경험.",
+      "why": "이 자리는 정답이 정해지지 않은 마켓 규칙을 처음부터 설계해야 해서, 비슷한 시장(앱 마켓·숙박 공유·영상 플랫폼 수익 배분·게임 아이템 거래)에서 규칙을 바꿔 본 경험을 원합니다.[1]",
+      "how_far": "네 분야 중 하나면 됩니다 — 공고는 '적어도 일부'를 갖추면 된다고 적었습니다.[1] 같은 회사 다른 시니어 데이터 과학자 공고(통화 정책)는 5년 이상이었습니다.[29]",
+      "level": "이 팀",
+      "refs": [1, 29]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep Methodological Expertise in quantitative methodologies, causal inference (observational and experimental),\nand modern data stack tools (Python, R, SQL),\nalongside a deep theoretical understanding of econometrics and mechanism design.",
+      "short": "인과추론(시험·관측)·계량경제·메커니즘 설계 이론과 Python·R·SQL 실력.",
+      "why": "업무 줄의 탄력성·이중차분·시험 설계가 인과추론과 계량경제이고, 수익 배분·하한·한정판 공급 규칙을 정하는 것이 메커니즘 설계(원하는 행동이 나오도록 규칙을 짜는 경제학)입니다.[1][24]",
+      "actually": {
+        "items": [
+          "**인과추론** — 이중차분·합성 대조군·도구변수·회귀 불연속, 시험의 간섭 편향.[19][22][23]",
+          "**메커니즘 설계** — 경매·가격 하한(예약 가격)·수익 배분이 참가자 행동을 어떻게 바꾸나.[24]",
+          "**양면 시장 이론** — 한쪽 이용자를 싸게 해 다른 쪽을 끌어오는 가격 구조.[21]",
+          "**도구** — 거래 기록은 SQL 로 뽑고, 모형은 Python·R 로.[1]"
+        ]
+      },
+      "how_far": "논문을 새로 쓰는 수준보다, **이 문제에 맞는 방법을 고르고 가정이 깨졌는지 점검**할 수 있는 실무 수준이 필요합니다.{추론}",
+      "level": "실무",
+      "refs": [1, 19, 21, 22, 23, 24],
+      "study": ["mhe", "hartline-mdna", "rochet-tirole"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Marketplace Intuition with a proven track record of working with large-scale transactional or platform data to analyze micro-level user behavior and isolate its impact on long-term outcomes and platform health.",
+      "short": "큰 거래 데이터에서 개인 단위 행동을 보고 그것이 플랫폼의 긴 건강에 주는 영향을 갈라낸 경험.",
+      "why": "로블록스의 2025년 예약 매출은 67억 9천만 달러이고 거의 모두 Robux 판매이며, DevEx(개발자가 Robux 를 달러로 바꾸는 것) 지급은 15억 달러였습니다.[13] 개인 구매 하나하나가 이 숫자를 이룹니다.",
+      "actually": {
+        "items": [
+          "**미시 행동** — 한 구매자가 한 벌을 살 때 몇 개를 같이 사나(회사 숫자: 묶음 구매자의 60%가 둘 이상 구매), 한정판을 되파나.[17]",
+          "**긴 결과** — 그 행동이 다음 달 재구매·제작자 이탈·복제 아이템 증가로 이어지나. 회사는 원작 보호를 위해 지나치게 비슷한 아이템을 지우고 구매자에게 환불합니다.[18]"
+        ]
+      },
+      "how_far": "수억 건 거래를 직접 쿼리로 다룬 경험과, 그 결과를 '플랫폼 건강' 지표로 이어 본 사례를 이력서에 보여 주는 것이 기준입니다.{추론}",
+      "level": "실무",
+      "refs": [13, 17, 18],
+      "study": ["rbx-10k", "kohavi"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Executive Communication & Leadership skills to distill high-dimensional economic problems into succinct, actionable narratives for non-technical executive audiences.",
+      "short": "복잡한 경제 문제를 비전문가 임원이 바로 결정할 수 있는 짧은 이야기로 줄이는 능력.",
+      "why": "업무 줄 '전략'처럼 이 자리의 결과물은 제품·엔지니어링 리더가 읽는 제안입니다.[1] 몫 표 하나만 바꿔도 제작자·회사·구매자의 이해가 엇갈려(첫 업무 줄 예) 한 장에 맞바꿈을 보여야 합니다.{추론}",
+      "how_far": "결론 한 줄 → 근거 숫자 셋 → 위험과 가정 순서의 한 쪽 메모를 쓸 수 있으면 됩니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "An Advanced Degree (Master’s or PhD) in Economics, Econometrics, Quantitative Finance, Statistics, Operations Research, Physics, Computer Science, or a related quantitative field.",
+      "short": "경제·계량·금융공학·통계·OR·물리·컴퓨터 등 정량 분야 석사 또는 박사.",
+      "why": "메커니즘 설계·계량경제 이론을 깊게 아는 것을 요건으로 적은 자리라 대학원 학위를 원합니다.[1]",
+      "how_far": "학위는 자격요건 목록에 있지만, 공고는 목록 '중 적어도 일부'를 갖추면 된다고 적었습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[27] 범위는 연 26만 3,670 ~ 32만 2,820달러입니다.[1]",
+      "how_far": "실제 기본급은 이 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [1, 27]
+    }
+  ],
+  "fit": {
+    "good": [
+      "앱 마켓·숙박·배달·영상 플랫폼에서 수수료·하한·수익 배분을 바꾸고 효과를 재 본 사람[1]",
+      "양면 시장 실험의 간섭 편향을 알고 설계를 바꿔 본 사람[19][20]",
+      "게임 아이템 경제(한정판·되팔기·공급 조절)에 관심 있는 경제학·OR 박사[2][4]",
+      "숫자를 임원용 한 쪽으로 줄이는 걸 즐기는 사람[1]"
+    ],
+    "hard": [
+      "석·박사와 6년 이상 경력을 적었다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근)[1]",
+      "회사가 실제로 쓰는 하한 자동 산식·내부 지표는 공개되지 않아 입사 전엔 짐작밖에 할 수 없다{추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "가격 하한을 20% 올리는 안을 평가한다면 무엇을 재고 어떻게 시험하겠어요?",
+      "a": "구매 탄력성 + 공급 반응(새 등록·질) + 회사·제작자 몫 — 하한은 이미 수요에 따라 움직인다.[3][4]"
+    },
+    {
+      "q": "구매자 절반에게 할인을 줬더니 구매율이 12%p 올랐습니다. 전면 적용하면 판매가 그만큼 느나요?",
+      "a": "재고·노출이 한정된 시장에선 대조군 몫을 빼앗았을 뿐일 수 있다 — 양면 무작위화·군집 무작위화.[19][20]"
+    },
+    {
+      "q": "누진 몫 표(하한 1배 30% → 6배 70%)는 제작자에게 어떤 가격을 권하나요? 회사 입장과 다른가요?",
+      "a": "탄력성에 따라 제작자 최적 가격은 하한보다 높고, 회사 몫이 최대인 가격은 낮을 수 있다.[4]"
+    },
+    {
+      "q": "새 아이템 종류(예: 프로필 배경)를 열 때 시작 하한과 자격 문턱을 어떻게 정하겠어요? 언제 모두에게 여나요?",
+      "a": "비슷한 종류의 탄력성, 시범 제작자 공급, 판매 완료율·쏠림 지표 기준.[8][10]"
+    },
+    {
+      "q": "큐레이터(남의 아이템으로 한 벌을 파는 사람)에게 몫을 준다면 무엇이 좋아지고 무엇이 나빠질까요?",
+      "a": "지금은 원작자 몫 그대로·큐레이터 몫 없음 — 몫을 주면 묶음 공급이 늘지만 원작자·회사 몫이 줄고 저품질 묶음이 늘 수 있다.[7]{추론}"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Senior Data Scientist, Marketplace Economics", "url": "https://careers.roblox.com/jobs/8303926", "kind": "posting", "note": "그린하우스 원문(영문) — Creator Economics·양면 마켓 소개, 업무 5줄·요건 5줄, 샌머테이오 기본급 $263,670~$322,820, 화·수·목 출근"},
+    {"n": 2, "title": "Marketplace: Our Vision and Guiding Principles (DevForum)", "url": "https://devforum.roblox.com/t/marketplace-our-vision-and-guiding-principles/2392973", "kind": "company", "date": "2023-05-25", "note": "회사 공지 — 2022년 아바타 아이템 18억 개 판매, 등록비·가격 하한 같은 장려책을 시장 상황에 맞춰 주기적으로 조정, 한정판 가격 상한 폐지·게임 안 판매 개발자 40%, 한정판 구매자 60%가 첫 구매"},
+    {"n": 3, "title": "Opening up Marketplace to More Creators (DevForum)", "url": "https://devforum.roblox.com/t/opening-up-marketplace-to-more-creators/2931299", "kind": "company", "date": "2024-04-15", "note": "회사 공지 — 신원 확인·Premium 자격, 환급되는 등록 선불금(분기에 많아야 2~3번 재조정), 아바타 아이템 1년 새 3배, 수요 기반 자동 가격 하한, 분류 속이기 처벌"},
+    {"n": 4, "title": "Roblox Creator Docs · Marketplace fees and commissions", "url": "https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions", "kind": "company", "note": "제작자 30%·게임 안 판매 게임 주인 40%, 누진 몫 표(하한 1배 30%·2배 50%·3배 62%·6배 이상 70%), 한정판 되팔기 50/10/10/30, 선불금 환급 예시"},
+    {"n": 5, "title": "Roblox Creator Docs · Creator Rewards", "url": "https://create.roblox.com/docs/creator-rewards", "kind": "company", "note": "Active Spender(60일 9.99달러 이상) 10분 → 하루 5 Robux, 새·복귀 사용자 첫 100달러 구매의 35%, 60일 보류"},
+    {"n": 6, "title": "Introducing Creator Rewards: Earn More by Growing the Community (DevForum)", "url": "https://devforum.roblox.com/t/introducing-creator-rewards-earn-more-by-growing-the-community/3777628", "kind": "company", "date": "2025-06-24", "note": "회사 공지 — 참여 기반 지급·제휴 프로그램 대체(2025-07-24), 예전 방식이 길게 켜 둔 시간을 과하게 보상하고 예측이 어려웠다는 이유"},
+    {"n": 7, "title": "Avatar Merchandising for Creators: Curate and Sell Full Looks in Marketplace (DevForum)", "url": "https://devforum.roblox.com/t/avatar-merchandising-for-creators-curate-and-sell-full-looks-in-marketplace/3247911", "kind": "company", "date": "2024-11-05", "note": "회사 공지 — 한 벌(아바타) 큐레이션 판매, 원작자 몫은 단품과 같고 올린 사람 추가 몫 없음, 1인 200벌"},
+    {"n": 8, "title": "Avatar Makeup is Here! A New Category to Create, Sell, and Wear (DevForum)", "url": "https://devforum.roblox.com/t/avatar-makeup-is-here-a-new-category-to-create-sell-and-wear/4550148", "kind": "company", "date": "2026-03-31", "note": "회사 공지 — 출시 150개 이상, 4월 9일 모든 UGC 제작자 개방, 하한 30 Robux(수요에 따라 움직임), 등록비 300·선불금 1,000"},
+    {"n": 9, "title": "Upcoming Launches for Avatar Creators (DevForum)", "url": "https://devforum.roblox.com/t/upcoming-launches-for-avatar-creators/4263106", "kind": "company", "date": "2026-01-16", "note": "2026 출시 계획 — 화장·애니메이션 묶음(하한 적용)·발광·아바타 상점·자동 분류(가격 깎기 방지)·Marketplace Select·시간제 아이템"},
+    {"n": 10, "title": "[Pilot] Create and Sell Avatar Backgrounds on Marketplace (DevForum)", "url": "https://devforum.roblox.com/t/pilot-create-and-sell-avatar-backgrounds-on-marketplace/4778993", "kind": "company", "date": "2026-08-06", "note": "프로필 배경 시범 — 신원 확인·Roblox Plus·12개월 제재 없음·최근 30일 마켓 등록 조건, 몇 달 안에 모두에게 개방 예정"},
+    {"n": 11, "title": "Our Vision for the Roblox Economy", "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy", "kind": "company", "date": "2023-07-18", "note": "경제 담당 부사장 글 — GDP=연간 예약 매출, 제작자 수입 중앙값·평균"},
+    {"n": 12, "title": "The Team Behind the Tech: Economy Group", "url": "https://about.roblox.com/newsroom/2023/04/team-behind-tech-economy-group", "kind": "company", "date": "2023-04-04", "note": "경제 조직의 네 갈래(마켓플레이스·광고·개발자 수익화·결제와 사기)"},
+    {"n": 13, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "date": "2026-02-11", "note": "예약 매출 67억 9천만 달러(거의 모두 가상 화폐 판매), DAU 1억 2,700만, DevEx 15억 310만 달러"},
+    {"n": 14, "title": "Roblox Launches Regional Pricing for In-Experience Items", "url": "https://about.roblox.com/newsroom/2025/04/roblox-launches-regional-pricing-for-in-experience-items", "kind": "company", "date": "2025-04-22", "note": "나라별 가격 조정과 구매자 비율 변화"},
+    {"n": 15, "title": "Roblox Creator Docs · Price optimization", "url": "https://create.roblox.com/docs/production/monetization/price-optimization", "kind": "company", "note": "사용자 군마다 다른 가격을 보여 주고 전환율을 재는 가격 시험"},
+    {"n": 16, "title": "Tech Talks EP29: Creator (Roblox, YouTube 6iB5__RCQDc)", "url": "https://www.youtube.com/watch?v=6iB5__RCQDc", "kind": "company", "date": "2025-09-05", "note": "CEO·크리에이터 엔지니어링 수석 부사장·Grow a Garden 개발자 대담(53분, 자막 전부 읽음) — 크리에이터 허브·스튜디오 내장 A/B 시험, 순서대로 바꾸면 다른 요인이 섞임, 직관과 시험의 균형, 너무 큰 게임은 시험 집계가 비싸 중단"},
+    {"n": 17, "title": "Making Creation and Expression Easier for Anyone In Marketplace", "url": "https://about.roblox.com/newsroom/2024/04/making-creation-and-expression-easier-for-anyone-on-marketplace", "kind": "company", "date": "2024-04-15", "note": "경제 담당 부사장 글 — 한 벌 검색·구매, 묶음 구매자 60%가 둘 이상 구매"},
+    {"n": 18, "title": "Protecting Original 3D Items on Marketplace (DevForum)", "url": "https://devforum.roblox.com/t/protecting-original-3d-items-on-marketplace/4820200", "kind": "company", "date": "2026-08-19", "note": "지나치게 비슷한 아이템 삭제·구매자 환불, 탐지를 다른 종류로 확대 예정"},
+    {"n": 19, "title": "Johari, Li, Liskovich, Weintraub · Experimental Design in Two-Sided Platforms: An Analysis of Bias", "url": "https://arxiv.org/abs/2002.05670", "kind": "reference", "note": "양면 시장 실험 — 공급 부족 시장에선 구매자 무작위화가, 수요 부족 시장에선 상품 무작위화가 치우침, 양면 무작위화 제안"},
+    {"n": 20, "title": "Blake & Coey · Why Marketplace Experimentation Is Harder than It Seems: The Role of Test-Control Interference", "url": "https://doi.org/10.1145/2600057.2602837", "kind": "reference", "note": "eBay — 시험군·대조군 간섭으로 효과가 부풀려짐"},
+    {"n": 21, "title": "Rochet & Tirole · Platform Competition in Two-Sided Markets (JEEA 2003)", "url": "https://doi.org/10.1162/154247603322493212", "kind": "reference", "note": "양면 시장의 가격 구조 이론"},
+    {"n": 22, "title": "Abadie, Diamond, Hainmueller · Synthetic Control Methods for Comparative Case Studies (JASA 2010)", "url": "https://doi.org/10.1198/jasa.2009.ap08746", "kind": "reference", "note": "합성 대조군"},
+    {"n": 23, "title": "Angrist & Pischke · Mostly Harmless Econometrics (Princeton University Press, 2009)", "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics", "kind": "reference", "note": "이중차분·도구변수·회귀 불연속, 평행 추세 가정"},
+    {"n": 24, "title": "Jason Hartline · Mechanism Design and Approximation", "url": "http://jasonhartline.com/MDnA/", "kind": "reference", "note": "메커니즘 설계 교재(무료 원고) — 예약 가격·수익 최적 메커니즘"},
+    {"n": 25, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"},
+    {"n": 26, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "date": "2026-11", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"},
+    {"n": 27, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 28, "title": "Roblox Careers · Senior Data Scientist, Ads Systems", "url": "https://careers.roblox.com/jobs/8412794", "kind": "posting", "note": "같은 회사 경제 쪽 시니어 데이터 과학자 — 기본급 $221,380~$263,670"},
+    {"n": 29, "title": "Roblox Careers · Senior Data Scientist, Monetary Policy", "url": "https://careers.roblox.com/jobs/8240745", "kind": "posting", "note": "같은 회사 경제 쪽 시니어 데이터 과학자 — 5년 이상, 기본급 $263,670~$322,820"},
+    {"n": 30, "title": "Roblox Careers · Principal Software Engineer, Creator Analytics", "url": "https://careers.roblox.com/jobs/8310779", "kind": "posting", "note": "같은 회사 데이터 쪽 수석 — 기본급 $345,040~$399,420"},
+    {"n": 31, "title": "Roblox Careers · [2027] Software Engineer, Early Career", "url": "https://careers.roblox.com/jobs/8072244", "kind": "posting", "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"}
+  ],
+  "resources": [
+    {"id": "rbx-fees", "title": "Marketplace fees and commissions", "by": "Roblox Creator Docs", "kind": "doc", "url": "https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions", "lang": "en", "free": true, "level": "입문", "why": "수익 배분·누진 몫·한정판 되팔기 규칙의 원본 — 첫 업무 줄의 '지금 규칙'을 표로 옮겨 둔다."},
+    {"id": "rbx-mkt-vision", "title": "Marketplace: Our Vision and Guiding Principles", "by": "Roblox · DevForum · 2023", "kind": "doc", "url": "https://devforum.roblox.com/t/marketplace-our-vision-and-guiding-principles/2392973", "lang": "en", "free": true, "level": "입문", "why": "회사가 공급 조절·하한·등록비를 왜 움직이는지 스스로 밝힌 글 — 장려책 설계 업무의 출발점."},
+    {"id": "rbx-econ-vision", "title": "Our Vision for the Roblox Economy", "by": "Roblox · 2023", "kind": "doc", "url": "https://about.roblox.com/newsroom/2023/07/vision-roblox-economy", "lang": "en", "free": true, "level": "입문", "why": "경제 건강을 재는 회사의 숫자(GDP·제작자 수입 중앙값) — 임원과 같은 말로 이야기하기 위해."},
+    {"id": "rbx-price-opt", "title": "Price optimization", "by": "Roblox Creator Docs", "kind": "doc", "url": "https://create.roblox.com/docs/production/monetization/price-optimization", "lang": "en", "free": true, "level": "입문", "why": "회사가 이미 돌리는 가격 시험의 설계 — 탄력성 재료가 어디서 나오는지."},
+    {"id": "rbx-10k", "title": "Roblox Form 10-K (2025 회계연도)", "by": "Roblox · SEC · 2026", "kind": "doc", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "lang": "en", "free": true, "level": "실무", "why": "예약 매출·DevEx 지급 규모 — 마켓 변화가 회사 숫자 어디에 닿는지."},
+    {"id": "mixtape", "title": "Causal Inference: The Mixtape", "by": "Scott Cunningham · Yale University Press · 2021", "kind": "book", "url": "https://mixtape.scunning.com/", "lang": "en", "free": true, "level": "실무", "why": "이중차분·합성 대조군·회귀 불연속을 코드와 함께 — 인과추론 업무 줄."},
+    {"id": "facure-ko", "title": "실무로 통하는 인과추론 with 파이썬", "by": "마테우스 파쿠레 · 한빛미디어 · 2024", "kind": "book", "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0", "lang": "ko", "level": "실무", "why": "한국어로 이중차분·통제집단합성법·이질적 효과 — 가격 정책 효과 재기."},
+    {"id": "mhe", "title": "Mostly Harmless Econometrics", "by": "Joshua Angrist · Jörn-Steffen Pischke · Princeton University Press · 2009", "kind": "book", "url": "https://press.princeton.edu/books/paperback/9780691120355/mostly-harmless-econometrics", "lang": "en", "level": "심화", "why": "계량경제 식별 전략의 표준서 — 요건의 '계량경제 이론'."},
+    {"id": "kohavi", "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing", "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020", "kind": "book", "url": "https://www.cambridge.org/9781108724265", "lang": "en", "level": "실무", "why": "온라인 시험의 함정(간섭·대리 지표·장기 효과) — 시험 쪽 인과추론."},
+    {"id": "johari", "title": "Experimental Design in Two-Sided Platforms: An Analysis of Bias", "by": "Johari · Li · Liskovich · Weintraub", "kind": "doc", "url": "https://arxiv.org/abs/2002.05670", "lang": "en", "free": true, "level": "심화", "why": "구매자 쪽·상품 쪽·양면 무작위화 중 무엇을 고를지 — 마켓 시험 설계."},
+    {"id": "hartline-mdna", "title": "Mechanism Design and Approximation", "by": "Jason Hartline", "kind": "book", "url": "http://jasonhartline.com/MDnA/", "lang": "en", "free": true, "level": "심화", "why": "요건의 메커니즘 설계 — 예약 가격(하한)·수익 최적 규칙을 수식으로."},
+    {"id": "rochet-tirole", "title": "Platform Competition in Two-Sided Markets", "by": "Jean-Charles Rochet · Jean Tirole · JEEA 2003", "kind": "doc", "url": "https://doi.org/10.1162/154247603322493212", "lang": "en", "level": "심화", "why": "양면 시장에서 어느 쪽에 얼마를 물릴지의 이론 — 수익 배분·새 종류 출시의 뼈대."}
+  ],
+  "study_path": [
+    {"title": "로블록스 마켓 규칙 한 장", "time": "1주", "goal": "아이템 한 개가 팔릴 때 누가 얼마를 받는지(마켓·게임 안·한정판 되팔기·누진 몫)와 하한·선불금이 왜 있는지 설명할 수 있다.", "task": "공식 문서와 공지에서 숫자를 모아 '400 Robux 아이템이 하한 100·선불금 1,000일 때 10개 팔리기까지 누가 얼마' 표를 만든다.", "resources": ["rbx-fees", "rbx-mkt-vision", "rbx-econ-vision"]},
+    {"title": "탄력성과 공급 반응", "time": "2주", "goal": "가격 시험 데이터로 탄력성을 재고, 관측 데이터에서 왜 틀리는지 보인다.", "task": "가상 아이템 500개·가격 시험 3군 데이터를 만들어 로그-로그 회귀로 탄력성을 내고, 제작자가 가격을 고르는 관측 데이터에서 같은 회귀가 어떻게 치우치는지 비교한다.", "resources": ["rbx-price-opt", "mixtape"]},
+    {"title": "정책 효과 재기", "time": "3주", "goal": "이중차분·합성 대조군으로 하한 변경 효과를 내고 가정을 점검한다.", "task": "가상 아이템 종류 12개 중 3개의 하한만 내린 데이터를 만들어 이중차분과 합성 대조군으로 판매·제작자 수입 효과를 내고 평행 추세·위약 시험을 한다.", "resources": ["facure-ko", "mhe"]},
+    {"title": "양면 시장 실험", "time": "2주", "goal": "재고가 한정된 시장에서 구매자 무작위화가 왜 부풀려지는지 보이고 다른 설계를 고른다.", "task": "한정판 시장 모의(재고·구매자·쿠폰)를 짜서 구매자 쪽·상품 쪽·양면 무작위화의 추정치를 '전부 켬 − 전부 끔' 참값과 비교한다.", "resources": ["johari", "kohavi"]},
+    {"title": "몫 표와 하한 설계", "time": "계속", "goal": "누진 몫·하한을 바꾼 안 셋을 제작자·회사·구매자 몫으로 비교한 한 쪽 제안서를 쓴다.", "task": "2단계 탄력성으로 몫 표 세 안(지금·꺾이는 점 앞당김·상한 75%)의 제작자 최적 가격과 회사 몫을 계산하고, 결론 한 줄·숫자 셋·가정과 위험 순서로 한 쪽에 쓴다.", "resources": ["hartline-mdna", "rochet-tirole"]}
+  ],
+  "caveat": "Marketplace Economics 팀 자체의 발표·글은 찾지 못했습니다. 마켓 규칙(수익 배분·누진 몫·하한·선불금·큐레이션·새 종류 출시)은 회사 공지와 공식 문서로, 회사가 시험을 보는 관점은 Tech Talks EP29(자막 전부 읽음)로 보였고, 하한 자동 산식·내부 유동성 지표는 공개되지 않아 양면 시장 실험 논문과 교과서로 '보통 이런 것'을 보였습니다. 코드 예시의 숫자는 모두 가짜 데이터입니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 26만 3,670 ~ 32만 2,820달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 통화 정책 시니어 데이터 과학자와 같은 범위, 광고 시니어 데이터 과학자보다 한 칸 위다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $263,670", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $322,820", "basis": "공고 · 2026년", "note": "같은 범위의 위 끝 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 안내", "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [25]"},
+      {"label": "같은 회사 Monetary Policy 시니어 DS", "value": "연 $263,670 ~ $322,820", "basis": "공고 · 2026년", "peer": true, "note": "Robux 통화 정책 시니어 데이터 과학자 [29]"},
+      {"label": "같은 회사 Ads Systems 시니어 DS", "value": "연 $221,380 ~ $263,670", "basis": "공고 · 2026년", "peer": true, "note": "광고 시니어 데이터 과학자 [28]"},
+      {"label": "같은 회사 Creator Analytics 수석", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026년", "peer": true, "note": "크리에이터 분석 수석 엔지니어 [30]"},
+      {"label": "같은 회사 신입 소프트웨어 엔지니어(2027)", "value": "연 $153,000", "basis": "공고 · 2026년", "peer": true, "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [31]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [27]. 같은 '시니어 데이터 과학자'라도 팀마다 범위가 한 칸씩 다르다 [28][29]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "주식 보상", "detail": "분기마다 새로 주는 방식"},
+      {"name": "생활비 계좌", "detail": "연 1,200달러"},
+      {"name": "휴대폰 지원", "detail": "연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [25]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [26]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}

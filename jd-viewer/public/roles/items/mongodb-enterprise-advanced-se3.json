@@ -1,0 +1,1008 @@
+{
+ "id": "mongodb-enterprise-advanced-se3",
+ "company": "MongoDB",
+ "role": "Software Engineer 3, Enterprise Advanced (Ops Manager·Cloud Manager·Automation 개발)",
+ "team": "Enterprise Advanced 팀 — 유럽·인도에 흩어진 팀, 더블린 사무실 또는 아일랜드 원격, 매니저는 폴란드",
+ "jobs": [
+  "ats-greenhouse:mongodb:8349256"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객이 **자기 데이터센터·사설 클라우드에 MongoDB 를 직접 깔아 쓸 때** 쓰는 관리 프로그램 — Ops Manager·Cloud Manager·Automation — 의 기능을 만들고 출시합니다.[1] 클러스터 배포·감시·백업·버전 올리기를 버튼 하나로 하게 해 주는 소프트웨어입니다.[2][3]",
+  "env": "Ops Manager 는 유료 자체 운영판 **Enterprise Advanced** 에 들어 있는 제품이고[4], 웹 앱·관리용 DB·백업 데몬·호스트마다 도는 에이전트로 나뉩니다.[2] 팀 언어는 Java·JavaScript/React·Go 입니다.[1]",
+  "oneline": "회사 클라우드(Atlas) 대신 **고객 서버에서 도는 자동화 소프트웨어**를 만드는 중간 레벨 개발자. Java 나 Go 하나 + CI/CD 감각 + 분산 시스템 기초를 봅니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, implement, test, and release features for Ops Manager",
+   "short": "고객이 자기 서버에 깔아 MongoDB 를 배포·감시·백업하는 관리 프로그램(Ops Manager)의 기능을 설계부터 출시까지 만든다.",
+   "why": "회사 클라우드(Atlas)를 쓸 수 없는 고객 — 규제나 보안 때문에 자기 데이터센터에 두는 곳 — 도 같은 자동화를 원합니다. 이 팀은 그런 고객이 **데이터센터·사설 클라우드에 둔 클러스터를 관리하는 소프트웨어**를 만든다고 적었습니다.[1] Ops Manager 는 Enterprise Advanced(유료 자체 운영판)에 들어 있습니다.[4]",
+   "actually": {
+    "intro": "Ops Manager 공식 문서가 밝힌 구성입니다. 기능 하나가 이 중 여러 칸을 건드립니다.[2]",
+    "items": [
+     "**웹 앱** — 화면과, 에이전트가 부르는 HTTP 서비스. 상태를 안 들고 있어서(stateless) 여러 대를 띄워 같은 설정·같은 DB 를 나눠 쓴다. 기본 포트 8080.[2]",
+     "**애플리케이션 DB** — Ops Manager 자기 데이터(사용자·프로젝트·호스트·감시 수치·백업 상태)만 담는 전용 복제 세트(같은 데이터를 여러 서버에 복사해 두는 MongoDB 묶음).[2]",
+     "**백업 데몬** — 스냅숏 만들기·오래된 것 정리(groom)·조회 가능한 복구를 맡는다. 일감 목록은 애플리케이션 DB 에서 읽는다.[2]",
+     "**스냅숏 저장소 세 가지** — MongoDB 로 된 블록스토어, S3 호환 저장소, 파일 시스템.[2]",
+     "**에이전트** — 관리받는 MongoDB 가 도는 호스트마다 하나씩 깔려, Ops Manager 가 정한 목표대로 프로세스를 맞춘다.[3]",
+     "기능 예: 새 MongoDB 버전·새 설정 항목을 지원하려면 화면(React) → 서버 API(Java) → 에이전트(Go) → 테스트까지 한 줄로 이어 고친다 {추론}."
+    ]
+   },
+   "how_far": "직급 이름 'Software Engineer 3' 은 신입과 시니어 사이로 보입니다 {추론}. 큰 구조는 시니어·매니저가 잡고, 이 자리는 **기능 하나를 설계 문서 → 코드 → 테스트 → 출시까지 혼자 끌고 가는** 정도를 기대한다고 읽힙니다 {추론}. 같은 팀 시니어 공고는 '복잡한 프로젝트를 처음부터 끝까지 소유'로 한 단계 높여 적었습니다.[17]",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    17
+   ],
+   "study": [
+    "om-arch",
+    "om-automation-faq"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Test and incrementally ship elements of complex projects",
+   "short": "큰 프로젝트를 한 번에 내지 않고, 잘게 잘라 하나씩 테스트해서 내보낸다.",
+   "why": "Ops Manager 는 고객이 내려받아 자기 서버에 까는 설치형이라, 잘못 나간 기능은 고객이 다음 버전으로 올려야 고쳐집니다 {추론}. MongoDB 는 그래서 사내 CI(Evergreen)에 **커밋 전에 바꾼 부분을 원하는 설정 조합에서 미리 돌려 보는 '패치 빌드'**를 두었습니다.[6]",
+   "actually": {
+    "items": [
+     "**잘라서 합치기** — 큰 변경을 리뷰할 수 있는 크기의 여러 변경으로 나눠 자주 주 가지에 합친다. 지속적 통합의 기본 원칙이다.[20]",
+     "**미리 돌려 보기** — 커밋하기 전에 패치 빌드로 여러 운영체제·설정 조합에서 테스트를 돌린다.[6]",
+     "**깨진 커밋 찾기** — 여러 커밋을 건너뛰고 테스트가 깨지면 Evergreen 이 앞 커밋들을 거슬러 범인을 찾는다.[6]",
+     "**안 보이게 먼저 넣기** — 다 만들지 못한 기능은 설정 스위치(feature flag) 뒤에 숨겨 두고 조각마다 합친다 — 흔한 방법이지만 이 팀이 쓰는지는 공개되지 않았다 {추론}."
+    ]
+   },
+   "how_far": "어디서 자를지 스스로 제안할 수 있으면 됩니다. '이 조각만 나가도 고객에게 해가 없나', '되돌릴 수 있나' 를 설명할 수 있는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    6,
+    20
+   ],
+   "study": [
+    "evergreen-blog",
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply our core values to your work, in planning, design, and coding",
+   "short": "회사가 정한 일하는 원칙을 계획·설계·코드 리뷰에서 실제 판단 기준으로 쓴다.",
+   "why": "공고 끝 회사 소개는 'Leadership Commitment(리더십 약속)'를 결정을 내리고 서로를 대하는 나침반이라고 적었습니다.[1] 같은 팀 시니어 공고는 이 줄을 '계획·설계·코드 리뷰에서의 판단'으로 적었습니다.[17]",
+   "how_far": "원칙의 세부 목록은 이 공고에 없습니다. 지원 전에 회사 채용 페이지의 문화 소개를 읽고, 면접의 경험 질문에 '그 원칙대로 판단한 일'을 한두 개 준비하는 것이 현실적인 준비입니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist with troubleshooting bugs in customer deployments",
+   "short": "고객 데이터센터에서 난 문제를 — 우리 서버가 아니라 고객 서버에서 — 재현하고 원인을 같이 찾는다.",
+   "why": "이 팀의 사용자는 세계 최대 기업들이고 거대한 클러스터에 많은 데이터를 돌립니다.[1] 설치형이라 운영체제·네트워크·버전 조합이 고객마다 다르고, 그 차이에서 버그가 납니다 {추론}.",
+   "actually": {
+    "intro": "Ops Manager 자동화 문서에서 읽을 수 있는 실마리입니다.[3][23]",
+    "items": [
+     "**목표 상태에 못 갔다** — 에이전트는 '지금 상태 → 목표 상태' 로 가는 계획을 단계별로 세워 실행한다. 어느 단계에서 멈췄나가 첫 질문이다.[3]",
+     "**롤링 변경 중 멈춤** — 버전·TLS·인증·설정 변경은 노드 하나씩 재시작하고 주(primary) 노드는 마지막에 내려 선거를 거친다. 중간에 멈추면 노드마다 상태가 섞인다.[3]",
+     "**네트워크·Ops Manager 장애** — 에이전트는 이런 문제에 맞춰 일을 조정하지만, 문서는 모든 실패를 덮지는 못한다고 스스로 적었다.[3]",
+     "**고객 데이터는 안 보인다** — 에이전트는 설정과 로그만 보내고 데이터 문서는 보내지 않는다. 로그와 설정만으로 추리해야 한다.[3]",
+     "공식 '자동화 문제 해결' 문서가 자주 나는 증상과 확인 순서를 따로 정리해 둔다.[23]"
+    ]
+   },
+   "how_far": "고객 연락을 처음 받는 쪽은 지원 조직(Technical Services)입니다 — 더블린 사무실에 있는 팀 중 하나입니다.[8] 개발자는 '돕는(assist)' 자리, 곧 **지원팀이 못 푼 것을 코드 수준에서 재현하고 고치는** 일을 맡는다고 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    8,
+    23
+   ],
+   "study": [
+    "om-automation-faq",
+    "om-troubleshoot"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "A great fit for this role will be",
+   "short": "여기부터는 요건이 아니라 이 팀과 잘 맞는 사람의 성향 네 가지다.",
+   "why": "아래 네 줄은 자격요건(Requirements) 앞, '할 일' 묶음 안에 들어 있습니다.[1] 경력·기술이 아니라 일하는 태도라서, 서류보다 면접 대화에서 드러납니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Someone who loves programming!",
+   "short": "코드 쓰는 일 자체를 즐기는 사람 — Java·React·Go 를 오가며 직접 만드는 자리라서.",
+   "why": "공고는 이 팀 엔지니어가 Java·JavaScript/React·Go 여러 언어로 일할 기회가 있다고 적었습니다.[1] 매니저·설계만 하는 자리가 아니라 손으로 만드는 자리라는 뜻입니다 {추론}.",
+   "how_far": "면접에서 '최근에 재미로 만든 것'·'가장 즐겁게 고친 버그' 같은 질문에 구체적으로 답할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Someone who enjoys working with others to achieve a common goal!",
+   "short": "유럽·인도에 흩어진 팀과 문서·리뷰로 맞춰 가며 같은 목표를 끝내는 사람.",
+   "why": "팀은 유럽과 인도에 퍼져 있고, 이 자리의 매니저는 폴란드에 있습니다.[1] 얼굴을 맞대는 시간이 적어 글(설계 문서·리뷰 댓글)로 맞추는 일이 많다고 보는 게 자연스럽습니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You're flexible! You're willing to take on a wide variety of responsibilities, learning as you go",
+   "short": "기능 개발·테스트·출시·고객 버그까지 여러 일을 맡고, 모르는 건 하면서 배운다.",
+   "why": "할 일 네 줄이 이미 설계·구현·테스트·출시·고객 문제 해결에 걸쳐 있고, 맡는 제품도 Ops Manager·Cloud Manager·Automation 셋입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You're a self-starter! You're comfortable organizing your own time, acting on feedback and prioritizing with guidance from senior members of your team",
+   "short": "원격·다른 나라 매니저 아래서 스스로 시간을 짜고, 시니어 조언을 받아 우선순위를 정한다.",
+   "why": "더블린 사무실이나 아일랜드 안 원격으로 일하고, 매니저는 폴란드에 있습니다.[1] 누가 옆에서 일을 나눠 주는 환경이 아닙니다. 다만 '시니어의 안내를 받아' 라고 적어 혼자 다 정하는 자리는 아님을 밝혔습니다.[1]",
+   "how_far": "할 일을 쪼개 적고, 막히면 언제 누구에게 물을지 스스로 정하는 습관 정도면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with a language such as Java or Go",
+   "short": "Java 나 Go 중 하나로 실제 코드를 써 봤어야 한다 — 이 팀 코드의 큰 몫이 두 언어라서.",
+   "why": "공고가 팀 언어로 Java·JavaScript/React·Go 를 적었습니다.[1] 'such as(같은)' 라서 둘 중 하나면 되고, 나머지는 입사 뒤 배우는 것으로 읽힙니다 {추론}. 서버 쪽은 Java, 호스트에 깔리는 에이전트 쪽은 Go 로 보이지만 회사가 언어별 분담을 밝힌 자료는 찾지 못했습니다 {추론}.",
+   "level": {
+    "basic": "컬렉션·예외·인터페이스, 단위 테스트, 빌드 도구 하나(Maven·Gradle 또는 go build)",
+    "work": "동시성(Java 스레드 풀·CompletableFuture / Go 고루틴·채널), HTTP API, 로깅·설정",
+    "team": "남의 큰 코드베이스를 읽고 고치기, 언어 하나에서 다른 언어로 옮겨 가기"
+   },
+   "how_far": "두 언어를 다 깊게 알 필요는 없습니다. 하나로 작은 서비스를 끝까지 만들어 본 경험 + 다른 하나를 읽을 수 있는 정도가 현실적인 최소선입니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "effective-java",
+    "learning-go",
+    "go-tour"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with Continues Integration and Continues Delivery Pipeline concepts",
+   "short": "코드를 자주 합치고 자동으로 빌드·테스트·출시 준비까지 하는 흐름(CI/CD)을 알아야 한다.",
+   "why": "MongoDB 는 기존 도구(Travis·Jenkins·Bamboo)로는 감당이 안 돼 CI 시스템 Evergreen 을 직접 만들었습니다 — 50개 넘는 설정 조합, 플랫폼마다 순서대로 돌리면 20시간 걸리는 테스트 때문입니다.[6]",
+   "actually": {
+    "intro": "회사 블로그(2016년 글, 2025년 갱신)가 밝힌 Evergreen 의 핵심입니다.[6]",
+    "items": [
+     "**병렬로 쪼개기** — 일이 몰리면 클라우드 서버를 띄우고 끝나면 내린다. 한 설정에서 17시간 넘던 테스트를 3시간 안으로 줄였다.[6]",
+     "**패치 빌드** — 커밋 전에 원하는 설정 조합만 골라 미리 돌린다.[6]",
+     "**범인 찾기** — 건너뛴 커밋 사이에서 무엇이 테스트를 깨뜨렸나 자동으로 거슬러 찾는다.[6]",
+     "**CD(지속적 배포·출시)** — 빌드 결과물을 테스트를 통과한 것만 출시 후보로 올리고, 출시 절차를 사람 손 대신 정해진 단계로 돌린다.[21]"
+    ]
+   },
+   "how_far": "'Familiarity(익숙함)' 라 CI 시스템을 직접 만들 필요는 없습니다. 내 프로젝트에 빌드·테스트가 자동으로 도는 파이프라인을 걸어 봤고, 깨졌을 때 원인을 읽을 줄 알면 됩니다 {추론}.",
+   "refs": [
+    6,
+    21
+   ],
+   "study": [
+    "evergreen-blog",
+    "fowler-ci",
+    "sre-release"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with multi-threaded, asynchronous, distributed systems",
+   "short": "수많은 호스트의 에이전트가 따로 움직이며 한 목표로 모이는 구조라, 동시성·비동기·분산의 기초가 필요하다.",
+   "why": "Ops Manager 자동화는 호스트마다 에이전트가 하나씩 돌고, 각자 Ops Manager 에 목표를 물어 자기 일을 하고 상태를 계속 보고합니다.[3] 한 클러스터의 노드 여러 개를 동시에 다루면서 주 노드는 늘 살려 둬야 합니다.[3]",
+   "actually": {
+    "items": [
+     "**여러 대에 동시에 묻기** — 호스트 수백 대 상태를 하나씩 기다리면 느리다. 비동기(기다리는 동안 다른 일)로 한꺼번에 묻는다 {추론}.",
+     "**각자 독립된 단계** — 에이전트 계획의 단계는 서로 독립적이라 중간에 끊겨도 다시 이어 갈 수 있게 짠다.[3]",
+     "**주 노드 지키기** — 롤링 변경은 보조 노드부터 하나씩, 주 노드는 stepDown(물러나기)으로 선거를 한 번 거친 뒤 마지막에.[3][16]",
+     "**부분 실패** — 네트워크가 끊기거나 Ops Manager 가 잠시 죽어도 에이전트는 안전하게 목표로 가도록 일을 조정한다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "호스트 세 대에 상태 묻기 — 순서대로 vs 한꺼번에",
+     "body": "한 대에 0.5초 걸린다고 치면, 기다리는 동안 다른 호스트에도 묻는 쪽이 세 배 빠릅니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import asyncio, time\n\nasync def check_host(name, delay):\n    await asyncio.sleep(delay)  # 네트워크로 상태를 묻는 시간이라고 치자\n    return f\"{name}:ok\"\n\nasync def main():\n    hosts = [(\"n1\", 0.5), (\"n2\", 0.5), (\"n3\", 0.5)]\n    t = time.perf_counter()\n    seq = [await check_host(n, d) for n, d in hosts]\n    print(\"sequential\", seq, round(time.perf_counter() - t, 1), \"s\")\n    t = time.perf_counter()\n    par = await asyncio.gather(*(check_host(n, d) for n, d in hosts))\n    print(\"gather    \", par, round(time.perf_counter() - t, 1), \"s\")\n\nasyncio.run(main())\n# sequential ['n1:ok', 'n2:ok', 'n3:ok'] 1.5 s\n# gather     ['n1:ok', 'n2:ok', 'n3:ok'] 0.5 s"
+    }
+   ],
+   "how_far": "'Familiarity' 수준입니다. 스레드·비동기를 써서 무언가를 만들어 봤고, 경쟁 상태(race)·타임아웃·재시도·부분 실패를 말로 설명할 수 있으면 됩니다. 합의 알고리즘을 구현할 수준은 시니어 공고 쪽('분산 시스템을 만든 경험')입니다.[17]",
+   "refs": [
+    3,
+    16,
+    17
+   ],
+   "study": [
+    "jcip-ko",
+    "ddia-ko",
+    "om-automation-faq"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good knowledge of Computer Science fundamentals (data structures and algorithms)",
+   "short": "자료구조·알고리즘 기초 — 면접 코딩 문제와, '어떤 순서로 무엇을 할까' 같은 실제 계획 코드에 쓰인다.",
+   "why": "자동화 에이전트는 바이너리 받기 → 설정 쓰기 → 프로세스 시작 → 복제 세트 초기화 → 과반이 건강해질 때까지 기다리기처럼 **먼저 해야 할 일이 있는 단계들**로 계획을 짭니다.[3] 이런 '선후 관계 있는 일 줄 세우기' 가 그래프와 위상 정렬(topological sort)입니다 {추론}.",
+   "examples": [
+    {
+     "title": "롤링 업그레이드 순서와 단계 줄 세우기",
+     "body": "위: 보조 노드 먼저, 주 노드는 물러나게 한 뒤 마지막.[3] 아래: 단계 사이 의존을 그래프로 두고 파이썬 표준 graphlib 로 순서를 뽑습니다(직접 돌린 출력). 회사 코드가 이렇게 생겼다는 뜻은 아닙니다 {추론}.",
+     "lang": "python",
+     "code": "from graphlib import TopologicalSorter\n\ncurrent = {\"n1\": (\"PRIMARY\", \"8.0\"), \"n2\": (\"SECONDARY\", \"8.0\"), \"n3\": (\"SECONDARY\", \"8.0\")}\ngoal_version = \"8.2\"\n\ndef rolling_upgrade(cur, ver):\n    secs = sorted(n for n, (role, v) in cur.items() if role == \"SECONDARY\" and v != ver)\n    prim = [n for n, (role, v) in cur.items() if role == \"PRIMARY\" and v != ver]\n    steps = [f\"upgrade {n}\" for n in secs]\n    for n in prim:\n        steps += [f\"stepDown {n}\", f\"upgrade {n}\"]\n    return steps\n\nprint(rolling_upgrade(current, goal_version))\n\ndeps = {\n    \"write config\": {\"download binary\"},\n    \"start mongod\": {\"write config\"},\n    \"initiate replica set\": {\"start mongod\"},\n    \"wait healthy majority\": {\"initiate replica set\"},\n}\nprint(list(TopologicalSorter(deps).static_order()))\n# ['upgrade n2', 'upgrade n3', 'stepDown n1', 'upgrade n1']\n# ['download binary', 'write config', 'start mongod', 'initiate replica set', 'wait healthy majority']"
+    }
+   ],
+   "how_far": "해시맵·트리·힙·그래프 탐색·정렬과 시간 복잡도(빅오)를 설명하고, 중간 난이도 코딩 문제를 풀 수 있는 정도가 보통 기준입니다 {추론}. 공고에 특정 난이도는 적혀 있지 않습니다.[1]",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "mit-6006"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good understanding of Object Orientation concepts",
+   "short": "Java 서버 코드가 객체지향으로 짜여 있어, 인터페이스로 갈라 두고 갈아 끼우는 설계를 읽고 써야 한다.",
+   "why": "Ops Manager 는 같은 일을 여러 방식으로 하는 곳이 많습니다 — 예를 들어 스냅숏을 블록스토어·S3 호환 저장소·파일 시스템 세 곳 중 어디에 둘지 고릅니다.[2] 이런 곳은 보통 '저장소' 라는 공통 인터페이스 하나에 구현을 여럿 두는 식으로 짭니다 {추론}.",
+   "actually": {
+    "items": [
+     "**캡슐화** — 상태를 객체 안에 숨기고 메서드로만 바꾸게 한다.",
+     "**인터페이스와 다형성** — '스냅숏 저장소' 처럼 바깥에서 같은 모양으로 부르고, 안은 갈아 끼운다 {추론}.",
+     "**상속보다 조합** — 기능을 상속으로 쌓기보다 부품을 끼워 만든다. 이펙티브 자바가 권하는 원칙이다.[25]",
+     "**디자인 패턴** — 전략·옵서버·템플릿 메서드처럼 자주 쓰는 모양을 이름으로 말할 수 있으면 리뷰가 빨라진다 {추론}."
+    ]
+   },
+   "how_far": "'Good understanding' 이라 개념을 정확히 설명하고, 내 코드에서 왜 그렇게 나눴는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    25
+   ],
+   "study": [
+    "effective-java",
+    "hfdp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to think conceptually and design modular, complex systems",
+   "short": "큰 시스템을 서로 덜 엮인 부품으로 나눠 그리고, 부품 사이 약속(API)을 정할 수 있어야 한다.",
+   "why": "Ops Manager 자체가 그렇게 나뉘어 있습니다 — 상태 없는 웹 앱, 전용 DB, 일감을 DB 에서 읽는 백업 데몬, 호스트마다 에이전트.[2] 쿠버네티스 위에 깔 때도 백업 데몬은 Ops Manager 앱이 뜨고 백업이 켜진 뒤에만 따로 올라갑니다.[24]",
+   "actually": {
+    "items": [
+     "**상태를 한곳에** — 웹 앱은 상태를 안 들고 있어 몇 대든 늘릴 수 있고, 상태는 애플리케이션 DB 에 모은다.[2]",
+     "**일감을 DB 로 넘기기** — 백업 데몬은 서로 직접 말하지 않고 DB 의 일감 목록을 읽는다. 데몬을 늘려도 구조가 그대로다.[2]",
+     "**목표를 적어 주기** — 서버는 '이렇게 돼 있어야 한다' 는 설정(automation config)만 내려주고, 어떻게 맞출지는 에이전트가 계획한다.[3][22]"
+    ]
+   },
+   "how_far": "설계 면접에서 '부품을 어떻게 나누고, 어디에 상태를 두고, 하나가 죽으면 어떻게 되나' 를 그림으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    22,
+    24
+   ],
+   "study": [
+    "ddia-ko",
+    "om-arch"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity running services on Cloud Infrastructure (Amazon AWS, Google Cloud Platform, Microsoft Azure), using containers and/or container orchestration platforms (Docker, Kubernetes, Openshift)",
+   "short": "고객의 '사설 클라우드' 가 곧 쿠버네티스·오픈시프트라서 — Ops Manager 를 그 위에 까는 길도 이 회사가 만든다.",
+   "why": "MongoDB 는 쿠버네티스가 MongoDB 클러스터를 관리하게 해 주는 오퍼레이터(operator)를 내고, 이 오퍼레이터는 Ops Manager·Cloud Manager 와 함께 동작합니다.[5] 오픈시프트에 깔 때는 따로 켜야 하는 설정(MANAGED_SECURITY_CONTEXT)까지 문서에 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**오퍼레이터 패턴** — '이렇게 돼 있어야 한다' 를 쿠버네티스 자원으로 적으면 오퍼레이터가 계속 비교해 맞춘다. Ops Manager 에이전트의 목표 상태 방식과 같은 생각이다.[14][3]",
+     "**StatefulSet** — 백업 데몬은 디스크를 들고 있는 StatefulSet 으로 뜬다.[24]",
+     "**Ops Manager 와 잇기** — 조직 ID·주소를 담은 ConfigMap 과 API 키를 담은 Secret 을 만들어 오퍼레이터를 Ops Manager(또는 Cloud Manager)에 연결한다.[5]"
+    ]
+   },
+   "how_far": "컨테이너 이미지를 만들고, 쿠버네티스에 Deployment·StatefulSet·ConfigMap·Secret 을 올려 서비스 하나를 돌려 본 정도면 충분합니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    14,
+    24
+   ],
+   "study": [
+    "k8s-operator",
+    "mdb-k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with CI/CD tooling and release infrastructure integrations (Github Actions, Jenkins, etc.) and Build Tools (Bazel)",
+   "short": "GitHub Actions·Jenkins 같은 CI 도구와, 큰 저장소를 빠르게 다시 빌드하는 Bazel 을 써 봤으면 좋다.",
+   "why": "MongoDB 서버 저장소는 빌드를 Bazel 로 옮겼고, Evergreen 에서 'bazel test' 로 테스트를 돌리게 바꾼 기록이 공개 이슈 트래커에 있습니다.[7] 이 팀 저장소가 같은 도구를 쓰는지는 공개되지 않았지만, 공고가 Bazel 을 이름으로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**Bazel** — 무엇이 무엇에 의존하는지 적어 두면 바뀐 부분만 다시 빌드·테스트한다. 큰 저장소에서 빌드 시간을 줄이는 도구다.[18]",
+     "**GitHub Actions** — 저장소에 YAML 파일로 빌드·테스트·배포 작업을 적어 두면 푸시·PR 때 돈다.[19]",
+     "**출시 인프라 연동** — 빌드 결과물에 버전을 붙이고 저장소에 올리고 서명하는 일을 파이프라인에 잇는다 {추론}."
+    ]
+   },
+   "how_far": "우대사항이라 없어도 됩니다. 개인 프로젝트에 GitHub Actions 로 빌드·테스트를 걸어 본 정도면 이야깃거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    18,
+    19
+   ],
+   "study": [
+    "bazel-docs",
+    "gha-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working directly with production systems",
+   "short": "실제 사용자가 쓰는 시스템을 직접 운영·장애 대응해 본 경험 — 고객 버그를 푸는 일과 이어진다.",
+   "why": "이 자리는 고객 배포에서 난 버그 해결을 돕습니다.[1] 또 Cloud Manager 는 MongoDB 가 직접 호스팅하는 관리 서비스라, 팀이 만든 코드가 회사가 운영하는 서비스로도 돕니다.[15]",
+   "how_far": "로그·지표를 보고 원인을 좁혀 본 경험, 배포를 되돌려 본 경험 하나면 충분히 쓸 거리가 됩니다 {추론}.",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "om-troubleshoot"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience or interest in full-stack web application development",
+   "short": "Ops Manager 는 화면(React)과 서버(Java)를 같이 고쳐야 기능 하나가 끝나서.",
+   "why": "공고가 팀 언어로 JavaScript/React 를 함께 적었고[1], Ops Manager 웹 앱이 사람이 쓰는 화면과 에이전트가 부르는 HTTP 서비스를 같이 제공합니다.[2]",
+   "how_far": "'경험 또는 관심' 이라 React 로 작은 화면을 만들어 API 에 붙여 본 정도면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "What is in it for you:",
+   "short": "여기부터는 요건이 아니라 회사가 주는 것 — 연봉·근무 방식·배움·팀 분위기.",
+   "why": "공고가 우대사항 다음에 붙인 처우 소개입니다.[1] 화면 위 '연봉·복지' 칸에 회사 공식 자료로 더 자세히 모았습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Generous compensation package (top-range salary, equity, comprehensive benefits)",
+   "short": "시장 상단 연봉 + 주식 + 복지를 묶어 준다고 적었다 — 금액은 공고에 없다.",
+   "why": "공고는 '상단 연봉·주식·폭넓은 복지' 만 적고 숫자는 밝히지 않았습니다.[1] 회사 공시의 직원 중간값 총보상(주식 포함)은 2026 회계연도 $290,954 입니다.[10] 아일랜드 정보통신 업종 평균 주급은 €1,824.62(2026년 3월까지 1년)입니다.[11]",
+   "how_far": "더블린 근무자 복지로 회사가 직접 밝힌 것은 사보험(의료·치과·안과)·연차 27일·육아휴직 20주·직원 주식 구매 등입니다.[8] 실제 금액은 오퍼 단계에서 확인합니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    10,
+    11
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Flexible working options",
+   "short": "더블린 사무실 출근 또는 아일랜드 안 원격 근무를 고를 수 있다.",
+   "why": "공고가 근무지를 '더블린 사무실 또는 아일랜드 원격' 으로 적었습니다.[1] 같은 팀 인도 공고는 '주 3일 사무실·2일 재택' 이라고 따로 적어, 근무 방식이 지역마다 다릅니다.[17]",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Opportunities to learn on the job (time to upskill in new technologies)",
+   "short": "일하면서 새 기술을 익힐 시간을 준다고 적었다.",
+   "why": "공고가 '새 기술을 익힐 시간' 을 처우 항목으로 적었습니다.[1] 여러 언어·제품을 오가는 자리라 배우는 시간이 일의 일부입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Team budget for attending industry-specific conferences and training",
+   "short": "업계 컨퍼런스·교육에 갈 팀 예산이 있다.",
+   "why": "공고가 팀 단위 예산으로 적었습니다.[1] 1인당 금액은 밝히지 않았습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "High level of independence in your day to day work",
+   "short": "하루하루 일하는 방식은 스스로 정한다 — 위 '스스로 움직이는 사람' 줄과 짝이다.",
+   "why": "공고가 처우로 적은 독립성은, 할 일 쪽의 '스스로 시간을 짜는 사람' 줄과 같은 이야기입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Engineers in our team have the chance to work with multiple programming languages (JAVA, Javascript/React, Golang)",
+   "short": "Java·JavaScript/React·Go 를 다 만질 기회가 있다 — 한 언어만 하던 사람에게는 배울 거리.",
+   "why": "팀이 맡은 제품이 서버·화면·호스트 에이전트로 나뉘기 때문입니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "You'll be joining a good-humored supportive team that works well together!",
+   "short": "서로 돕고 유쾌한 팀이라고 스스로 소개했다.",
+   "why": "공고의 팀 자기소개입니다.[1] 확인하려면 면접 때 팀이 어떻게 리뷰하고 장애를 나눠 맡는지 물어보는 게 좋습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "여러 언어(Java·React·Go)를 오가며 직접 만드는 걸 좋아하는 사람[1]",
+   "'설정을 적으면 알아서 맞춰지는' 자동화 시스템에 끌리는 사람[3]",
+   "고객 환경에서 난 이상한 버그를 로그로 추리하는 게 재미있는 사람[1][3]",
+   "원격·다국적 팀에서 글로 일하는 게 편한 사람[1]"
+  ],
+  "hard": [
+   "아일랜드 거주가 전제다 — 더블린 출근 또는 아일랜드 안 원격[1]",
+   "매니저가 폴란드, 팀이 유럽·인도에 흩어져 있어 시간대 조율이 필요하다[1]",
+   "설치형 제품이라 출시가 느리고 옛 버전 고객까지 챙겨야 한다 {추론}",
+   "공고에 연봉 숫자가 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "버전 올리기를 세 대짜리 복제 세트에 할 때 순서를 어떻게 짜겠어요? 중간에 한 대가 안 올라오면요?",
+   "a": "보조 노드 먼저, 주 노드는 물러나게 한 뒤 마지막 — 멈춘 단계에서 다시 잇기.[3]"
+  },
+  {
+   "q": "에이전트 수백 대가 몇 초마다 서버에 목표를 묻습니다. 서버를 어떻게 늘리겠어요?",
+   "a": "상태 없는 웹 앱을 여러 대, 상태는 전용 DB 에.[2]"
+  },
+  {
+   "q": "고객이 '자동화가 목표 상태에 안 간다' 고 합니다. 데이터는 못 보고 로그만 받을 수 있다면 무엇부터 보겠어요?",
+   "a": "계획의 어느 단계에서 멈췄나, 네트워크·권한·디스크.[3][23]"
+  },
+  {
+   "q": "큰 기능을 세 번에 나눠 내보낸다면 어디서 자르고, 각 조각이 고객에게 해가 없다는 걸 어떻게 보이겠어요?",
+   "a": "작게 자주 합치기와 패치 빌드.[6][20]"
+  },
+  {
+   "q": "스냅숏 저장 위치를 세 가지 중에 고르게 하려면 코드를 어떻게 나누겠어요? 네 번째가 생기면요?",
+   "a": "공통 인터페이스와 구현 여럿 — 객체지향 요건.[2]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "om-arch",
+   "title": "Ops Manager Architecture (Ops Manager 문서)",
+   "by": "MongoDB Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/core/system-overview/",
+   "why": "웹 앱·애플리케이션 DB·백업 데몬·스냅숏 저장소가 어떻게 나뉘었나. 업무 첫 줄의 지도."
+  },
+  {
+   "id": "om-automation-faq",
+   "title": "Ops Manager FAQ: Automation",
+   "by": "MongoDB Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/faq/faq-automation/",
+   "why": "에이전트가 목표 상태로 가는 계획을 어떻게 세우고 롤링 변경을 어떻게 하나 — 분산·비동기 요건과 고객 버그 줄의 바탕."
+  },
+  {
+   "id": "om-troubleshoot",
+   "title": "Ops Manager · Troubleshoot Automation",
+   "by": "MongoDB Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/troubleshooting/automation/",
+   "why": "자동화가 막힐 때 자주 나는 증상과 확인 순서. 고객 배포 버그 줄을 위해."
+  },
+  {
+   "id": "mdb-k8s-docs",
+   "title": "MongoDB Kubernetes Operator · OpenShift Quick Start",
+   "by": "MongoDB Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/kubernetes/v1.14/openshift-quick-start/",
+   "why": "쿠버네티스·오픈시프트 위에서 Ops Manager 와 MongoDB 를 잇는 실제 절차. 컨테이너 우대사항을 이 회사 맥락으로."
+  },
+  {
+   "id": "k8s-operator",
+   "title": "Operator pattern (Kubernetes 공식 문서)",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "why": "'원하는 상태를 적으면 계속 맞춰 주는' 방식의 일반론 — Ops Manager 자동화와 같은 생각."
+  },
+  {
+   "id": "evergreen-blog",
+   "title": "Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "by": "MongoDB 엔지니어링 블로그 · 2016 (2025 갱신)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/blog/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "why": "이 회사 CI 가 왜 직접 만든 것인지, 패치 빌드·범인 찾기·병렬화. CI/CD 요건을 회사 말로."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "why": "작게 자주 합치기, 빌드가 깨지면 먼저 고치기 — 'incrementally ship' 줄의 원칙."
+  },
+  {
+   "id": "sre-release",
+   "title": "Site Reliability Engineering · Release Engineering",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "why": "빌드·출시를 재현 가능하게 만드는 법. 출시 인프라 우대사항의 배경."
+  },
+  {
+   "id": "bazel-docs",
+   "title": "Bazel 공식 문서 · Why Bazel?",
+   "by": "Bazel",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://bazel.build/about/why",
+   "why": "의존을 적고 바뀐 것만 다시 빌드하는 도구 — 공고에 이름이 나온 빌드 도구."
+  },
+  {
+   "id": "gha-docs",
+   "title": "GitHub Actions documentation",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.github.com/en/actions",
+   "why": "개인 저장소에 빌드·테스트 파이프라인을 바로 걸어 볼 수 있는 가장 쉬운 길."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·장애 전환·부분 실패·일관성 장. 분산 시스템 요건과 모듈 설계 요건의 기초."
+  },
+  {
+   "id": "jcip-ko",
+   "title": "자바 병렬 프로그래밍",
+   "by": "브라이언 게츠 외 · 에이콘출판",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9E%90%EB%B0%94%20%EB%B3%91%EB%A0%AC%20%ED%94%84%EB%A1%9C%EA%B7%B8%EB%9E%98%EB%B0%8D",
+   "why": "스레드 안전·스레드 풀·작업 실행·취소. Java 쪽 멀티스레드 요건의 교과서(원서 Java Concurrency in Practice)."
+  },
+  {
+   "id": "effective-java",
+   "title": "이펙티브 자바 (3판)",
+   "by": "조슈아 블로크 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EC%9E%90%EB%B0%94",
+   "why": "상속보다 조합, 인터페이스 우선, 동시성 장 — Java 실무와 객체지향 요건을 같이."
+  },
+  {
+   "id": "learning-go",
+   "title": "러닝 Go",
+   "by": "존 보드너 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20Go",
+   "why": "Go 다운 코드·고루틴·채널·컨텍스트. Java 만 해 본 사람이 Go 쪽 코드를 읽게 되는 데까지."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "브라우저에서 돌려 보며 하루 이틀에 문법과 동시성 기초를 훑는다."
+  },
+  {
+   "id": "hfdp",
+   "title": "헤드 퍼스트 디자인 패턴 (개정판)",
+   "by": "에릭 프리먼 외 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%97%A4%EB%93%9C%20%ED%8D%BC%EC%8A%A4%ED%8A%B8%20%EB%94%94%EC%9E%90%EC%9D%B8%20%ED%8C%A8%ED%84%B4",
+   "why": "전략·옵서버·템플릿 메서드 같은 모양을 그림으로. 객체지향 요건의 입문."
+  },
+  {
+   "id": "mit-6006",
+   "title": "MIT 6.006 Introduction to Algorithms (Spring 2020)",
+   "by": "MIT OpenCourseWare",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/",
+   "why": "자료구조·정렬·그래프 탐색·최단 경로를 강의·문제로. 자료구조·알고리즘 요건 전부."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · Industrial Empathy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "흩어진 팀과 글로 맞추는 법 — 목표·대안·맞바꿈을 적는 설계 문서."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "언어 하나를 단단히, 하나는 읽게",
+   "time": "3~4주",
+   "goal": "Java(또는 Go)로 작은 HTTP 서비스를 끝까지 만들고, 다른 언어 코드를 읽을 수 있다.",
+   "resources": [
+    "effective-java",
+    "learning-go",
+    "go-tour"
+   ],
+   "task": "가상 '호스트 목록' 을 받아 상태를 JSON 으로 돌려주는 HTTP 서버를 Java 로 만들고, 같은 서버에 상태를 보고하는 작은 에이전트를 Go 로 만든다."
+  },
+  {
+   "title": "Ops Manager 가 어떻게 생겼나",
+   "time": "1주",
+   "goal": "Ops Manager 구성요소와 자동화의 목표 상태 방식을 그림 한 장으로 설명한다.",
+   "resources": [
+    "om-arch",
+    "om-automation-faq",
+    "om-troubleshoot"
+   ],
+   "task": "웹 앱·애플리케이션 DB·백업 데몬·에이전트를 상자로 그리고, '버전 올리기' 요청 하나가 어느 상자를 어떤 순서로 지나는지 화살표로 적는다."
+  },
+  {
+   "title": "작은 자동화 에이전트 만들기",
+   "time": "3주",
+   "goal": "목표 상태를 받아 계획을 세우고, 여러 호스트에 비동기로 적용하고, 중간 실패 뒤 다시 잇는다.",
+   "resources": [
+    "jcip-ko",
+    "ddia-ko",
+    "mit-6006"
+   ],
+   "task": "1단계 서버가 '세 노드 모두 버전 X' 라는 목표를 내리면, 에이전트가 위상 정렬로 단계를 줄 세우고 보조 노드부터 하나씩 바꾸게 한다. 한 노드를 일부러 실패시켜 재시도·재개가 되는지 출력으로 보인다."
+  },
+  {
+   "title": "CI 와 컨테이너에 올리기",
+   "time": "2주",
+   "goal": "커밋마다 빌드·테스트가 돌고, 쿠버네티스에서 서버·에이전트가 뜬다.",
+   "resources": [
+    "gha-docs",
+    "fowler-ci",
+    "evergreen-blog",
+    "k8s-operator",
+    "mdb-k8s-docs"
+   ],
+   "task": "3단계 저장소에 GitHub Actions 로 Java·Go 빌드와 테스트를 걸고, 로컬 쿠버네티스(kind 등)에 서버는 Deployment, 상태를 가진 쪽은 StatefulSet 으로 올린다."
+  },
+  {
+   "title": "출시와 설계 문서 (선택)",
+   "time": "계속",
+   "goal": "큰 기능을 잘라 출시하는 계획을 글로 설명한다.",
+   "resources": [
+    "design-docs",
+    "sre-release",
+    "bazel-docs",
+    "hfdp"
+   ],
+   "task": "'에이전트에 새 설정 항목 추가' 를 세 번에 나눠 내보내는 설계 문서(목표·비목표·조각별 완료 기준·되돌리는 법)를 두 쪽으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉 숫자는 없다. 회사 직원 중간값 총보상은 **$290,954**(주식 포함, 전 세계), 아일랜드 정보통신 업종 평균은 **주 €1,824.62**(연으로 약 €94,900)",
+  "rows": [
+   {
+    "label": "아일랜드 정보통신 업종 평균",
+    "value": "주 €1,824.62 (연 약 €94,900)",
+    "amount": 14232,
+    "basis": "아일랜드 통계청(CSO) · 2026년 3월까지 1년",
+    "note": "CSO 발표를 옮긴 기사. 소프트웨어 엔지니어·프로그래머가 들어간 업종으로 전 업종 중 가장 높다. 연 환산은 ×52 {추론} [11]"
+   },
+   {
+    "label": "아일랜드 정보통신 업종 중간값",
+    "value": "주 €1,440.36 (연 약 €74,900)",
+    "amount": 11235,
+    "basis": "아일랜드 통계청(CSO) 행정자료 · 2024년",
+    "note": "업종별 주급 중간값 — 전 업종 중간값(€730.89)의 두 배 가까이. 연 환산은 ×52 {추론} [12]"
+   },
+   {
+    "label": "MongoDB 직원 중간값 총보상",
+    "value": "연 $290,954",
+    "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+    "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 보상 포함 총액이고 전 세계 직원 기준이라 더블린 이 자리 기본급과 같은 기준이 아니다 [10]"
+   }
+  ],
+  "how": "공고에는 '상단 연봉·주식·복지' 라는 말만 있고 금액이 없다 [1]. 업종 평균·중간값은 경력이 섞인 업종 전체 값이라 이 자리 연봉이 아니다 {추론}. 원화 막대(amount)는 €1 = 1,500원으로 어림한 값이다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "사보험 — 의료·치과·안과"
+   },
+   {
+    "name": "연차",
+    "detail": "연 27일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "20주 유급"
+   },
+   {
+    "name": "난임 지원",
+    "detail": "Carrot 을 통한 난임·가족 만들기 지원"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·소득 보장 보험"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP), 공고에 주식(equity) 보상"
+   },
+   {
+    "name": "건강·마음",
+    "detail": "Gympass(운동 시설), Headspace, 사내 웰니스 프로그램 Bloom"
+   },
+   {
+    "name": "배움",
+    "detail": "새 기술 익힐 시간, 컨퍼런스·교육 팀 예산"
+   },
+   {
+    "name": "모임",
+    "detail": "직원 모임(여성·성소수자 등), 봉사의 날·사내 행사"
+   }
+  ],
+  "note": "의료부터 모임 앞줄까지는 회사 블로그의 더블린 사무실 소개(2026-02-27)가 아일랜드 직원 복지로 든 것이다 [8]. 주식 보상·배움은 이 공고의 처우 문단이다 [1]. 전 세계 공통 복지 소개는 별도 글에 있다 [13]. 금액·한도는 공개되지 않았다."
+ },
+ "location": {
+  "name": "MongoDB 더블린 사무실(국제 본부)",
+  "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+  "postal": "D04 Y3X9",
+  "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+  "near": "DART 랜즈다운(Lansdowne)역에서 걸어서 가깝다 [8]",
+  "note": "주소는 회사 사무실 안내 페이지다 [9]. 2013년에 연 국제 본부로 300명 넘게 일한다 [8]. 이 자리는 아일랜드 안 원격도 되고 매니저는 폴란드에 있다 — 회사의 폴란드 사무실은 바르샤바에 있다 [1][9]."
+ },
+ "caveat": "Enterprise Advanced 팀이나 Ops Manager 개발자가 직접 한 발표 영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고, 같은 팀 인도 시니어 공고, Ops Manager·쿠버네티스 오퍼레이터 공식 문서, Evergreen 블로그(2016년 글), 더블린 사무실 소개 글입니다. 서버·에이전트의 언어 분담과 팀 내부 코드 구조는 공개되지 않아 {추론} 으로 표시했습니다. 예시 코드는 개념을 보이려고 직접 쓴 것이고 회사 코드가 아닙니다. 2026-12-10 기준.",
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Software Engineer 3, Enterprise Advanced",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8349256",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(유럽·인도, Ops Manager·Cloud Manager·Automation), 더블린 또는 아일랜드 원격, 매니저 폴란드, 할 일·요건·우대·처우"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 문서 · Ops Manager Architecture",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/core/system-overview/",
+   "kind": "company",
+   "note": "웹 앱(상태 없음, 8080)·애플리케이션 DB·백업 데몬·스냅숏 저장소 셋·oplog 저장소"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 문서 · Ops Manager FAQ: Automation",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/faq/faq-automation/",
+   "kind": "company",
+   "note": "에이전트 계획·목표 상태·롤링 변경 순서·실패 대응·설정과 로그만 전송"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB · Ops Manager 제품 페이지 (Enterprise Advanced)",
+   "url": "https://www.mongodb.com/products/self-managed/enterprise-advanced/ops-manager",
+   "kind": "company",
+   "note": "Ops Manager 는 Enterprise Advanced 에 포함"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 문서 · Kubernetes Operator OpenShift Quick Start",
+   "url": "https://www.mongodb.com/docs/kubernetes/v1.14/openshift-quick-start/",
+   "kind": "company",
+   "note": "Ops Manager·Cloud Manager 와 함께 동작, MANAGED_SECURITY_CONTEXT, ConfigMap·Secret 연결"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 엔지니어링 블로그 · Evergreen Continuous Integration: Why We Reinvented The Wheel",
+   "url": "https://www.mongodb.com/company/blog/evergreen-continuous-integration-why-we-reinvented-wheel",
+   "kind": "company",
+   "date": "2016-07-27",
+   "note": "2025-06 갱신. 50개 넘는 설정, 플랫폼당 20시간, 패치 빌드, 범인 찾기, 17시간 → 3시간 미만"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB Jira · SERVER-103394 Use \"bazel test\" Interface in Evergreen",
+   "url": "https://jira.mongodb.org/browse/SERVER-103394",
+   "kind": "company",
+   "note": "서버 저장소의 Bazel 테스트를 Evergreen 에서 — 8.2.0-rc0 에 반영. 이 팀 저장소 얘기는 아니다"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth",
+   "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth",
+   "kind": "company",
+   "date": "2026-02-27",
+   "note": "2013년 개설 국제 본부, 300명+, 제품·기술·영업·기술 지원, 아일랜드 복지 목록, 랜즈다운역"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "더블린 Building 2, Number 1 Ballsbridge, D04 Y3X9 · 폴란드는 바르샤바"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 11,
+   "title": "The Irish Times · Financial and insurance sector earnings surge as job vacancy rate remains low",
+   "url": "https://www.irishtimes.com/business/work/2026/05/26/financial-and-insurance-sector-earnings-surge-as-job-vacancy-rate-remains-low/",
+   "kind": "news",
+   "date": "2026-05-26",
+   "note": "CSO 발표 — 정보통신 업종 평균 주급 €1,824.62, 1년 새 7.3% 상승"
+  },
+  {
+   "n": 12,
+   "title": "CSO · Earnings Analysis using Administrative Data Sources 2024 — Economic Sector",
+   "url": "https://www.cso.ie/en/releasesandpublications/ep/p-eaads/earningsanalysisusingadministrativedatasources2024/economicsector",
+   "kind": "reference",
+   "note": "정보통신 업종 주급 중간값 €1,440.36(2024), 전 업종 €730.89"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신 — 전 세계 복지 소개"
+  },
+  {
+   "n": 14,
+   "title": "Kubernetes 문서 · Operator pattern",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "kind": "reference",
+   "note": "원하는 상태를 자원으로 적고 컨트롤러가 맞추는 방식"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB 문서 · Cloud Manager",
+   "url": "https://www.mongodb.com/docs/cloud-manager/",
+   "kind": "company",
+   "note": "MongoDB 가 호스팅하는 관리 서비스로 고객이 직접 운영하는 배포를 자동화·감시·백업"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB 매뉴얼 · rs.stepDown()",
+   "url": "https://www.mongodb.com/docs/manual/reference/method/rs.stepDown/",
+   "kind": "reference",
+   "note": "주 노드를 보조로 내려 선거를 일으키는 명령"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB 채용 · Senior Software Engineer (Enterprise Advanced), Gurugram",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8358101",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 팀 시니어 공고 — 7년+, 분산 시스템 구축, 주 3일 사무실, Python 추가"
+  },
+  {
+   "n": 18,
+   "title": "Bazel · Why Bazel?",
+   "url": "https://bazel.build/about/why",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "GitHub Docs · GitHub Actions",
+   "url": "https://docs.github.com/en/actions",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "작게 자주 주 가지에 합치기"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference",
+   "note": "재현 가능한 빌드·출시 절차"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB 문서 · Ops Manager Automation Configuration (API)",
+   "url": "https://www.mongodb.com/docs/ops-manager/v6.0/reference/api/automation-config/",
+   "kind": "company",
+   "note": "프로세스가 정의된 설정과 같으면 목표 상태, 모든 호스트가 그러면 배포가 목표 상태"
+  },
+  {
+   "n": 23,
+   "title": "MongoDB 문서 · Ops Manager Troubleshoot Automation",
+   "url": "https://www.mongodb.com/docs/ops-manager/current/reference/troubleshooting/automation/",
+   "kind": "company"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB 문서 · Kubernetes Operator — Ops Manager 자원 구조",
+   "url": "https://www.mongodb.com/docs/kubernetes/upcoming/tutorial/arch-om-resources/",
+   "kind": "company",
+   "note": "백업 데몬은 StatefulSet, Ops Manager 앱이 뜨고 백업이 켜진 뒤 배포"
+  },
+  {
+   "n": 25,
+   "title": "인사이트 · 이펙티브 자바 3판 (조슈아 블로크)",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EC%9E%90%EB%B0%94",
+   "kind": "reference",
+   "note": "아이템 18 '상속보다는 컴포지션을 사용하라'"
+  }
+ ]
+}

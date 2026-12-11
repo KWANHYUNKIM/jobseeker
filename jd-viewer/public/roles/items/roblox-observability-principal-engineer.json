@@ -1,0 +1,912 @@
+{
+ "id": "roblox-observability-principal-engineer",
+ "company": "Roblox",
+ "role": "Principal Software Engineer - Observability",
+ "team": "Infrastructure · Observability 팀(지표·분산 추적·로그 전체)",
+ "jobs": [
+  "ats-greenhouse:roblox:8292678"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스의 **지표(telemetry)·분산 추적·로그를 통째로 맡는 Observability 팀**의 수석 자리입니다. 계측 라이브러리부터 처리 파이프라인·저장소·화면까지 이 팀 것이고, 공고는 특히 **AI/ML 시스템을 감시하는 새 방법**과 **하루 PB(페타바이트) 단위 로그·추적을 받는 다음 세대 플랫폼** 설계를 맡긴다고 적었습니다.[1]",
+  "env": "서비스 1,000개 넘게가 수십만 대 기계에서 돌고 대부분 자체 데이터센터입니다.[3] 지표는 VictoriaMetrics(초당 1억 2천만 점 넘게)와 Grafana, 추적은 Grafana Tempo/Cloud Traces, 프로파일링은 Pyroscope 로 한 화면에 모았습니다.[2][3][6] 미국 샌머테이오 본사, 화·수·목 출근, 기본급 연 29만 5,250~34만 5,040달러입니다.[1]",
+  "oneline": "장애 때 모두가 처음 여는 화면을 책임지는 사람. **'관측 시스템이 곧 신뢰성'** — 숫자가 틀리거나 같이 죽으면 회사 전체가 눈을 잃는다.[5][7]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work with our business partners to determine the vision and roadmap, and lead the project execution end-to-end.",
+   "short": "관측 도구를 쓰는 사내 팀들과 몇 년짜리 방향·로드맵을 정하고, 큰 과제를 처음부터 끝까지 끌고 가는 일.",
+   "why": "이 팀의 '고객'은 사내 엔지니어입니다. 팀은 사용자 중심 전략을 내세우고, 지원하는 모든 팀에 영향을 주는 데 집중한다고 소개합니다.[1] 같은 팀 수석(Ying Dai)은 사내 도구도 바깥 제품처럼 고객 말을 듣고 PM 과 같이 정해야 한다고 했습니다.[5]",
+   "actually": {
+    "intro": "이 팀이 실제로 끝까지 끌고 간 과제들입니다.",
+    "items": [
+     "**지표 저장소 갈아타기** — 팀마다 따로 쓰던 Prometheus·InfluxDB, 10년 된 자체 도구를 VictoriaMetrics + Grafana 하나로 모았다. 한 분기 계획이 약 세 분기가 걸렸다.[5]",
+     "**옮겨 오게 만들기** — 메일·Slack·옛 도구 배너로 알리고, 옛 차트마다 '부드러운 넘김'을 몇 달 건 뒤 '강제 넘김'. 옛 도구를 가장 많이 쓰던 10명에게 매일 연락했다. 강제 넘김 때 옛 도구 하루 사용자는 10명 아래였다.[5]",
+     "**카나리 분석 기본값** — 장애의 약 20% 가 배포에서 나와, 배포마다 기본 30분 비교 단계를 넣었다. 지금은 모든 서비스 배포가 쓴다.[5]",
+     "**경영진 설득** — '왜 하냐, 멈춰라'는 질문에 신뢰성·비용·엔지니어 효율 숫자와 전사 설명회로 답했다.[5]"
+    ]
+   },
+   "how_far": "로드맵의 '무엇'은 사용 팀 요구와 경영진 우선순위가 정하고, 이 자리는 **'어떻게·어떤 순서로·무엇을 버리나'**를 정해 글로 남기고 일정이 밀려도 목표(North Star)를 지키는 수준입니다.[5] {추론}",
+   "refs": [
+    1,
+    5
+   ],
+   "study": [
+    "rbx-infoq",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Focus especially on novel solutions to monitor AI/ML systems, covering the full AI/ML lifecycle and ecosystem",
+   "short": "데이터→학습→배포→추론까지 AI/ML 시스템 전 과정을 감시하는 새 방법을 만드는 일 — 이 공고에서 가장 새로운 줄.",
+   "why": "로블록스는 피처 900개 넘게를 피처 서비스 100개 넘게가 나눠 쓰고 하루 약 700억 건을 P99 50ms 로 내주며, GPU 1,000개 넘게로 추론을 돌립니다.[10] ML 플랫폼 수석 공고는 ML 사용처 수백 개·하루 수십억 추론을 적었습니다.[11] 같은 조직의 Observability 매니저 공고도 'AI 로 움직이는 관측 플랫폼'을 만드는 팀이라고 적었습니다.[8]",
+   "actually": {
+    "intro": "로블록스가 AI/ML 감시를 어떻게 하는지는 공개되지 않았습니다. 아래는 공개 기준으로 본 '보통 감시하는 것'입니다.",
+    "items": [
+     "**들어오는 데이터** — 원천 시스템이 바뀌면 알림, 학습·서빙 입력이 정해 둔 규칙(범위·빈 값 비율)을 지키나.[17]",
+     "**학습과 서빙이 같은 값을 내나** — 같은 피처를 두 곳에서 따로 계산하다 어긋나는 것(training/serving skew). 구글 조사에서 가장 덜 만들어진 검사였다.[17]",
+     "**모델 상태** — 모델이 너무 오래되지 않았나, 학습 중 NaN·무한대가 나왔나, 학습 속도·서빙 지연·처리량·메모리가 조금씩 나빠지지 않나.[17]",
+     "**예측 품질** — 실제 서빙 데이터에서 품질이 떨어지지 않았나. 검증 데이터는 늘 실제보다 오래됐다.[17]",
+     "**LLM 호출** — 입력·출력 토큰 수, 첫 토큰까지 시간, 토큰당 시간을 표준 이름으로 남기는 OpenTelemetry 규약이 있고 아직 '개발 중' 단계다.[16]",
+     "**GPU** — 사용률·메모리·하드웨어 오류(Xid)를 Prometheus 지표로 받는 NVIDIA 수집기가 보통 쓰인다.[25]"
+    ]
+   },
+   "how_far": "모델 품질 판단(어느 지표가 나빠졌나)은 ML 팀 몫이고, 이 자리는 **그 신호를 모든 ML 팀이 같은 방식으로 남기고·모으고·보고·알림 받게 하는 바닥**을 만드는 것입니다.[1] {추론} '새로운'이라고 적은 만큼 정답이 정해진 일은 아닙니다.",
+   "refs": [
+    1,
+    8,
+    10,
+    11,
+    16,
+    17,
+    25
+   ],
+   "study": [
+    "ml-test-score",
+    "otel-genai",
+    "rbx-inference"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take full ownership of existing observability infrastructure systems, making sure they are scalable, reliable and easy to use, and meanwhile improve the existing infrastructures with new features and functionality.",
+   "short": "지금 돌아가는 지표·추적·로그 시스템을 통째로 맡아, 커져도 버티고 안 죽고 쓰기 쉽게 지키면서 기능을 더하는 일.",
+   "why": "이 팀은 장애 때 쓰는 도구라 먼저 살아 있어야 합니다. 2021년 73시간 장애 때 로블록스의 감시 시스템은 고장 난 Consul 에 기대고 있어 원인 찾기가 늦어졌고, 회사는 '감시 시스템이 감시 대상에 기대지 않게' 고치겠다고 밝혔습니다.[7] 예전 자체 도구는 가용성이 99.8% 아래(분기에 최소 4시간 장애)였고, 큰 장애 때 사람들이 처음 10~20분을 '지표가 틀린 건 아닌가' 확인하는 데 썼습니다.[5]",
+   "actually": {
+    "items": [
+     "**고칠 숫자** — 새 지표 스택은 첫 세 분기 가용성 100% 였고, Grafana 대시보드는 1만 7천 개 넘게(옛 도구의 4배)다.[2][5]",
+     "**나누어 담기** — VictoriaMetrics 클러스터를 서비스별로 나누고 위에 질의 층을 둔다. 서비스가 커지면 제 몫을 따로 받는데, 옮기는 동안 두 곳에 같이 써서 사용자는 모른다.[5]",
+     "**시계열 수 한도(cardinality)** — 서비스마다 한도, 짧은 시간에 새 시계열을 많이 만드는 서비스는 고치지 않으면 그 지표를 버린다. 클러스터 쪽에도 속도 제한이 있다.[5]",
+     "**지역 장애 견디기** — Grafana 는 AWS 여러 지역·여러 가용 영역에 띄워 한 영역이 죽어도 화면이 산다.[5]",
+     "**한 화면** — 추적 도구(Lightstep)를 따로 쓰니 위기 때 다들 로그·지표로 돌아가 버려서, 추적을 Grafana 로 옮겨 서비스마다 지표·로그·추적을 한 대시보드에 모았다.[2]",
+     "**새 기능 예 — 필요할 때만 프로파일링** — 예전엔 운영 서버 접근 승인 → 접속 → 도구 설치 → 내려받기 → 권한 회수였다. 지금은 사내 웹 화면에서 켜면 설정 서비스를 보던 서비스 틀이 Pyroscope SDK 로 켜고 끈다.[3][4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "시계열 수는 라벨 값 개수의 곱",
+     "body": "서비스 하나에 엔드포인트 50 × 상태 코드 5 × 파드 200 = **5만** 개 시계열입니다. 여기에 사용자 id(100만 명) 라벨 하나를 붙이면 5만 × 100만 = **500억** 개가 됩니다. 로블록스가 서비스별 한도를 두고 넘으면 지표를 버리는 이유입니다.[5] {추론}"
+    }
+   ],
+   "how_far": "'full ownership'은 당직·장애 대응·용량 계획·사용자 지원까지 포함합니다. 최소선은 **이 시스템이 언제 어떻게 죽는지(한도·병목·의존)를 숫자로 말하고, 그걸 막는 장치를 먼저 짓는 것**입니다.[5][7] {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    7
+   ],
+   "study": [
+    "rbx-grafana",
+    "rbx-outage",
+    "vm-docs",
+    "pyroscope-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Follow and expand our vision to put the Roblox community first and get things done.",
+   "short": "로블록스 이용자·크리에이터가 끊김 없이 노는 것을 기준으로 판단하고, 말보다 결과로 끝내는 태도.",
+   "why": "같은 팀 디렉터는 발표를 '아이가 친구와 끊김 없이 놀 수 있으면 좋겠나'라는 질문으로 열고 그래서 신뢰성이 중요하다고 했습니다.[4] 회사는 하루 사용자 7천만 명 넘게, 서비스 1,000개 넘게라고 밝혔습니다.[3]",
+   "how_far": "관측 팀에게 '커뮤니티 먼저'는 결국 **장애를 빨리 찾고 짧게 끝내는 것**입니다. 기술 선택을 설명할 때 '이용자에게 몇 분의 장애를 줄였나'로 말할 수 있으면 됩니다.[4][5] {추론}",
+   "refs": [
+    3,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Take the long view to architect our next generation observability platform, ingesting PBs of log and tracing data everyday.",
+   "short": "하루 PB(페타바이트) 단위로 들어오는 로그·추적을 받는 다음 세대 관측 플랫폼을 몇 년 앞을 보고 설계하는 일.",
+   "why": "로그·추적은 지표보다 훨씬 큽니다. 로블록스의 사내 메시지 흐름(Kafka)은 하루 18조 건이 넘고 2년간 해마다 2.5배 넘게 늘었습니다.[9] 지표 쪽은 이미 한 번 옮겼고(VictoriaMetrics), 이 줄은 남은 로그·추적 쪽 규모를 겨냥한 것으로 보입니다.[1][5] {추론}",
+   "actually": {
+    "intro": "로블록스 로그·추적 저장 구조는 공개되지 않았습니다. 같은 규모를 다룬 공개 사례로 '보통 고르는 것'을 보입니다.",
+    "items": [
+     "**무엇을 남길까(샘플링)** — 앞에서 정하기(head)는 싸고 단순하지만 오류 난 추적을 다 남긴다는 보장이 없다. 끝까지 보고 정하기(tail)는 오류·느린 추적을 골라 남기지만 상태를 들고 있어야 해서 운영이 어렵다. 보통 둘을 섞는다.[13]",
+     "**얼마나 낮춰도 되나** — 구글 Dapper 는 1/1024 로만 남겨도 큰 서비스는 쓸 만한 추적이 충분했고, 그때 지연 영향은 측정 오차 안이었다(1/16 은 +2.12%).[14]",
+     "**로그 저장소** — 우버는 ELK 에서 ClickHouse 로 옮겨 노드당 받는 양을 약 10배, 하드웨어 비용을 절반 넘게 줄였다. 초당 수백만 건, 수 PB 규모다. 색인한 필드의 약 5% 만 실제로 쓰였다는 점이 출발이었다.[15]",
+     "**흐름** — 서비스 → 수집기(OpenTelemetry Collector 등) → Kafka 같은 버퍼 → 저장소(뜨거운 칸·차가운 칸) → 화면. 버퍼가 있어야 저장소가 느려져도 서비스가 안 막힌다.[13][15] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "샘플링 — 오류 추적이 몇 개 남나",
+     "body": "요청 100만 건, 오류율 0.1%(1,000건)라고 합시다. 앞에서 1% 만 남기면 추적 1만 개 중 오류는 **약 10개**뿐입니다. 끝에서 '오류는 다 + 정상은 1%'로 남기면 1,000 + 9,990 = **10,990개** — 저장량은 거의 같은데 오류 추적은 100배입니다. 대신 끝에서 정하려면 한 추적의 조각을 다 모을 때까지 들고 있어야 합니다.[13]"
+    }
+   ],
+   "how_far": "'take the long view'라 정답보다 **지금 규모의 몇 배까지 버티나, 비용은 어떻게 늘어나나, 어떤 순서로 옮기나**를 숫자와 함께 글로 내놓는 것이 일입니다. 지표 이전 때처럼 '함께 쓰기 → 넘김 → 끄기'의 이전 계획까지 포함합니다.[5] {추론}",
+   "refs": [
+    1,
+    5,
+    9,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "dapper",
+    "uber-logging",
+    "otel-docs",
+    "dist-tracing",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "You will report to the Engineering Manager for Observability.",
+   "short": "Observability 팀 엔지니어링 매니저 밑으로 간다 — 사람 관리 없이 기술로 이끄는 개인 기여자 자리.",
+   "why": "같은 조직에 'Engineering Manager, Observability Infrastructure' 공고가 함께 열려 있고, 그 매니저는 원격 측정·분산 추적·로그·프로파일링·저장소·화면을 맡는 팀을 이끈다고 적었습니다.[8]",
+   "how_far": "채용·평가는 매니저가, 기술 방향은 이 자리가 맡는 짝입니다. 매니저 공고가 'AI 로 움직이는 관측 플랫폼'·CI/CD·테스트까지 적은 만큼 그 방향과 맞춰 갑니다.[8] {추론}",
+   "refs": [
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "This is a Hybrid role located in our San Mateo headquarters. You are required to be in the office at HQ 3 days a week (Tues-Thurs). #LI-Hybrid",
+   "short": "미국 샌머테이오 본사, 화·수·목은 반드시 출근하는 혼합 근무.",
+   "why": "공고 아래에 사무실 자리는 화·수·목 출근, 월·금은 선택이라고 다시 적혀 있습니다.[1]",
+   "how_far": "미국 근무라 일부 비자로는 고용이 어렵거나 H-1B 신규 후원을 지금은 못 할 수 있다고 적혔습니다.[1] 한국에서 지원한다면 이 줄부터 확인합니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of working experience and experience in building, maintaining and evolving large scale distributed systems.",
+   "short": "대규모 분산 시스템을 짓고·운영하고·키워 본 경력 8년 이상.",
+   "why": "관측 플랫폼은 그 자체가 큰 분산 시스템입니다 — 초당 1억 2천만 점을 받는 지표 클러스터[2], 서비스별 분할·재분할[5], 하루 PB 단위 로그·추적[1]. 'evolving'은 멈추지 않고 갈아타는 일(10년 된 도구 교체)까지 뜻합니다.[5]",
+   "how_far": "연수보다 **'지은 것 + 운영하며 겪은 장애 + 다음 판으로 옮긴 경험'** 세 가지를 한 시스템으로 이야기할 수 있어야 합니다. 복제·분할·일관성·역압(backpressure)을 장애 사례로 설명하는 수준입니다.[5] {추론}",
+   "refs": [
+    1,
+    2,
+    5
+   ],
+   "study": [
+    "ddia",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated understanding of all the components that are required to build modern, large-scale infrastructures.",
+   "short": "큰 인프라를 이루는 부품(계산·저장·네트워크·배포·서비스 발견·관측) 전부를 이해하고 있음을 보여 줘야 한다.",
+   "why": "관측 팀은 모든 부품을 들여다보는 자리라 모든 부품을 알아야 합니다. 2021년 장애는 서비스 발견(Consul)·그 저장소(BoltDB)·감시 시스템이 서로 얽혀 커졌습니다.[7] 로블록스는 대부분 자체 데이터센터에, 미국 핵심 센터와 세계 곳곳의 엣지 센터를 둡니다.[3]",
+   "actually": {
+    "items": [
+     "**의존 그림** — 감시 시스템이 무엇에 기대는지(서비스 발견·DNS·Kafka·인증) 그려 두고, 그것들이 죽어도 감시가 사는가.[7]",
+     "**클라우드와 자체 장비** — 데이터는 자체 데이터센터, 화면(Grafana)은 AWS 여러 지역처럼 나눠 놓는 이유.[3][5]",
+     "**배포 쪽** — 카나리·되돌리기·서비스 목록(카탈로그) 같은 배포 부품과 관측을 잇는 법.[5]"
+    ]
+   },
+   "how_far": "'Demonstrated'라 아는 것보다 **실제로 엮어 본 기록**을 봅니다. 면접에서 한 서비스 요청이 어떤 부품을 거쳐 가고 어디서 깨질 수 있는지 그리는 수준입니다. {추론}",
+   "refs": [
+    3,
+    5,
+    7
+   ],
+   "study": [
+    "rbx-outage",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ownership of end-to-end availability and performance of critical services to reduce operational overhead.",
+   "short": "핵심 서비스의 가용성·성능을 처음부터 끝까지 책임지고, 사람 손이 가는 운영 일을 줄여 본 경험.",
+   "why": "관측 시스템은 장애 때 가장 먼저 쓰이는 서비스라 가장 높은 가용성이 필요하다는 것이 이 팀의 첫 교훈입니다.[5] 예전엔 회사 전체 장애마다 관측 팀이 호출됐습니다.[5]",
+   "actually": {
+    "items": [
+     "**목표 숫자** — 가용성 목표(SLO)와 재는 방법(SLI)을 정하고 지킨다.[18]",
+     "**네 가지 기본 신호** — 지연·트래픽·오류·포화를 먼저 본다.[18]",
+     "**운영 줄이기** — 사람이 차트를 보고 되돌리던 배포를 기본 카나리 분석으로 바꿨고, 정확도는 약 89~90%. 하나하나 고치기보다 서비스 주인이 규칙을 직접 조정하게 가르친다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "분위수는 평균 내면 안 된다 (직접 돌린 출력)",
+     "body": "로블록스 옛 도구는 기계마다 p99 를 구한 뒤 합쳐서 표준 도구와 숫자가 달랐습니다.[5] Prometheus 문서도 분위수 평균은 통계적으로 뜻이 없다고 적었습니다.[12] 빠른 서버 9대 + 느린 서버 1대로 재현하면 이렇습니다. 칸(버킷) 개수를 합치는 히스토그램 방식은 합칠 수 있지만, 오차가 그 칸 너비(여기선 100~250ms)만큼 생깁니다.[12]",
+     "lang": "python",
+     "code": "import random, statistics\nrandom.seed(7)\nservers = [[random.expovariate(1/20) for _ in range(9000)] for _ in range(9)]\nservers.append([random.expovariate(1/200) for _ in range(1000)])\ndef p99(xs):\n    xs = sorted(xs); return xs[int(len(xs)*0.99)]\nprint(\"서버별 p99 의 평균:\", round(statistics.mean([p99(s) for s in servers]), 1), \"ms\")\nprint(\"전체 요청의 진짜 p99:\", round(p99([x for s in servers for x in s]), 1), \"ms\")\nbounds = [10, 25, 50, 100, 250, 500, 1000, 2500]\ncounts = [0]*(len(bounds)+1)\nfor s in servers:\n    for x in s:\n        i = next((k for k,b in enumerate(bounds) if x <= b), len(bounds)); counts[i] += 1\ntotal = sum(counts); target = total*0.99; acc = 0\nfor k,c in enumerate(counts):\n    if acc + c >= target:\n        lo = 0 if k == 0 else bounds[k-1]; hi = bounds[k]\n        est = lo + (hi-lo)*(target-acc)/c; break\n    acc += c\nprint(\"칸 개수를 합쳐 계산한 p99:\", round(est, 1), \"ms (칸\", lo, \"~\", hi, \")\")\n# 서버별 p99 의 평균: 168.7 ms\n# 전체 요청의 진짜 p99: 113.8 ms\n# 칸 개수를 합쳐 계산한 p99: 154.9 ms (칸 100 ~ 250 )"
+    }
+   ],
+   "how_far": "한 서비스의 SLO 를 정하고, 그걸 깨는 일을 줄이려고 **사람 일을 도구로 바꾼 사례**(숫자 포함)를 하나 이상 말할 수 있어야 합니다.[5][18] {추론}",
+   "refs": [
+    5,
+    12,
+    18
+   ],
+   "study": [
+    "sre-book",
+    "prom-hist",
+    "rbx-infoq"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A love of learning, and a drive to pick up new technologies as the landscape evolves. Previous contributions to the Open Source Community is a big plus.",
+   "short": "관측 기술은 빨리 바뀌니 새 도구를 계속 익히는 사람, 오픈소스 기여가 있으면 크게 유리.",
+   "why": "이 팀의 스택은 거의 오픈소스입니다 — VictoriaMetrics·Grafana·Tempo·Pyroscope.[2][3][6] Pyroscope 는 원래 상시 프로파일링용이라 필요할 때만 켜는 방식을 위해 SDK 에 새 API 가 필요했고, Grafana 팀과 같이 만들었습니다.[4]",
+   "how_far": "기여는 큰 기능이 아니어도 됩니다. 쓰다가 막힌 곳을 이슈·패치로 올려 받아들여진 기록이면 이 팀이 실제로 한 일(SDK 새 API)과 같은 종류입니다.[4] {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    6
+   ],
+   "study": [
+    "otel-docs",
+    "pyroscope-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Passion about mentoring junior engineers, with the ability to earn their respect and help them stretch themselves to build great software and level up their technical knowledge.",
+   "short": "후배를 키우는 데 열의가 있고, 그들의 존중을 얻어 한 단계 위 일을 해내게 돕는 사람.",
+   "why": "수석(Principal)은 혼자 코드를 많이 쓰는 자리가 아니라 다른 사람의 일을 몇 배로 만드는 자리입니다.[24] 로블록스는 직원의 기여 단계를 1~36으로 나눠 보수에 묶는다고 밝혔습니다.[19]",
+   "how_far": "설계 검토·짝 작업으로 후배가 혼자 맡을 수 있는 범위를 넓혀 준 사례를 구체적으로(누가·무엇을·얼마 만에) 말할 수 있어야 합니다.[24] {추론}",
+   "refs": [
+    19,
+    24
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You hold a BS in Computer Science or related fields; Masters degree or higher is a definite plus.",
+   "short": "컴퓨터공학 또는 관련 학사, 석사 이상이면 확실히 유리.",
+   "why": "이 공고는 '그만한 경험'으로 대신한다는 말 없이 컴퓨터공학 또는 관련 분야 학사를 갖고 있다고 적었습니다.[1] 분산 저장·통계(분위수)·운영체제(프로파일링)를 다루는 자리라 전공 기초를 쓰는 일이 많습니다. {추론}",
+   "how_far": "관련 전공 학사가 기본선입니다. 석사는 가산점이고 필수는 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[23] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    23
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "장애 때 '지표가 맞나'부터 의심해 본 적이 있고, 그 의심을 없애는 일을 하고 싶은 사람[5]",
+   "Prometheus·VictoriaMetrics·Tempo·ClickHouse 같은 관측 저장소를 직접 운영하며 한도에 부딪혀 본 사람[2][15]",
+   "사내 도구를 바깥 제품처럼 다듬고, 사람들을 옮겨 오게 만드는 일을 즐기는 사람[5]",
+   "ML 서빙·GPU 를 다뤄 봐서 'AI/ML 감시'의 빈칸을 직접 정의해 보고 싶은 사람[1][17]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "결과가 '다른 팀이 옮겨 오는 것'이라 설득·이전에 시간이 많이 든다 — 지표 이전은 한 분기 계획이 세 분기 걸렸다[5]",
+   "관측 시스템이 죽으면 회사 전체 장애 대응이 멈춰서 운영 부담이 크다[5][7]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "서버마다 구한 p99 를 평균 내면 왜 틀리나요? 어떻게 합쳐야 하나요?",
+   "a": "이 팀이 옛 도구에서 실제로 찾은 오류 — 히스토그램 칸을 합친다.[5][12]"
+  },
+  {
+   "q": "한 서비스가 갑자기 시계열을 수백만 개 만들기 시작했습니다. 어떻게 막겠어요?",
+   "a": "서비스별 한도·급증 감지·지표 버리기·클러스터 속도 제한.[5]"
+  },
+  {
+   "q": "감시 시스템이 감시 대상과 같은 의존(서비스 발견 등)에 기대면 무슨 일이 생기나요?",
+   "a": "2021년 73시간 장애의 교훈.[7]"
+  },
+  {
+   "q": "하루 PB 의 추적을 다 저장할 수 없다면 무엇을 남기겠어요? 오류 추적은 어떻게 지키죠?",
+   "a": "head·tail 샘플링과 그 운영 비용.[13][14]"
+  },
+  {
+   "q": "추론 서비스의 지연은 정상인데 추천 품질이 떨어졌다면 무엇을 보겠어요?",
+   "a": "입력 데이터 규칙·학습/서빙 어긋남·모델 나이·실제 품질.[17]"
+  },
+  {
+   "q": "10년 쓴 사내 도구를 새 도구로 바꾸는데 사람들이 안 옮깁니다. 어떻게 하겠어요?",
+   "a": "부드러운 넘김 → 강제 넘김, 많이 쓰는 사람 직접 연락.[5]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer - Observability",
+   "url": "https://careers.roblox.com/jobs/8292678",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — 팀이 지표·분산 추적·로그 전체(계측 라이브러리·처리 파이프라인·저장소·화면)를 맡음, 업무 7줄·요건 7줄, 하루 PB 로그·추적, 기본급 $295,250~$345,040, 화·수·목 출근. 수집해 둔 사본으로 읽음"
+  },
+  {
+   "n": 2,
+   "title": "Grafana Labs Blog · Multiple players, one stack: Inside Roblox's centralized observability stack",
+   "url": "https://grafana.com/blog/multiple-players-one-stack-inside-robloxs-centralized-observability-stack/",
+   "kind": "company",
+   "date": "2023-04-26",
+   "note": "Xiaofeng Han(엔지니어링 디렉터)·Ying Dai(수석) 인터뷰 — 팀마다 따로 쓰던 Prometheus·InfluxDB·DynamoDB+자체 화면(RCity) → VictoriaMetrics + Grafana Cloud, 대시보드 1만 7천+(4배), 첫 세 분기 가용성 100%, 초당 1억 2천만+ 점, Lightstep → Grafana Cloud Traces. 업체 블로그지만 로블록스 사람 발언"
+  },
+  {
+   "n": 3,
+   "title": "Grafana Labs Blog · Streamlining runtime diagnostics with on-demand profiling: Inside Roblox's observability stack",
+   "url": "https://grafana.com/blog/2024/06/07/streamlining-runtime-diagnostics-with-on-demand-profiling-inside-robloxs-observability-stack",
+   "kind": "company",
+   "date": "2024-06-07",
+   "note": "하루 사용자 7천만+, 서비스 1,000+·기계 수십만 대, 대부분 자체 데이터센터(미국 핵심 + 세계 엣지), .NET·Go 로 시험 후 Pyroscope 도입"
+  },
+  {
+   "n": 4,
+   "title": "ObservabilityCON on the Road 2024 · Scaling Roblox's Runtime Diagnosis System with Grafana Pyroscope",
+   "url": "https://www.youtube.com/watch?v=4gIEwndYbiQ",
+   "kind": "company",
+   "date": "2024",
+   "note": "Xiaofeng Han(Observability 디렉터)·Jialin Jiao(추적 담당 테크 리드 매니저) 11분 — 자막 전부 확인. 옛 절차(접근 승인→접속→설치→내려받기→회수), 이미지에 프로파일러 내장·설정 서비스로 켜고 끔, SDK 새 API, 다음은 사건 기반 프로파일링, CPU 36%·40% 절감·처리량 10배"
+  },
+  {
+   "n": 5,
+   "title": "InfoQ · Shifting Left for Better Engineering Efficiency (Ying Dai, Roblox)",
+   "url": "https://www.infoq.com/presentations/engineering-efficiency/",
+   "kind": "company",
+   "date": "2025-06-24",
+   "note": "QCon 발표 전문 — 서비스 약 2,000·활성 시계열 수십억, 10년 된 자체 도구(가용성 99.8% 미만, 기계별 분위수를 합치는 오류), Grafana Enterprise + VictoriaMetrics(서비스별 분할·이중 쓰기 이전·시계열 한도), 한 분기 → 세 분기, 부드러운/강제 넘김, 장애의 약 20% 가 배포 → 기본 30분 카나리(정확도 약 89~90%), 엔지니어 1,500+"
+  },
+  {
+   "n": 6,
+   "title": "ObservabilityCON on the Road 2023 · The journey to unified and intelligent observability infrastructure at Roblox",
+   "url": "https://grafana.com/events/observabilitycon-on-the-road/2023/san-francisco-bay-area/the-journey-to-unified-and-intelligent-observability-infrastructure-at-roblox/",
+   "kind": "company",
+   "date": "2023-04-04",
+   "note": "발표 소개 — 지난 2년간 지표·로그·추적 플랫폼을 바꿈, 지표·로그는 Grafana, 추적은 Grafana Tempo"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01-20",
+   "note": "73시간 장애 사후 분석 — 감시 시스템이 Consul 에 기대 원인 찾기가 늦어짐(순환 의존), 고침: 감시가 감시 대상에 기대지 않게, Consul·BoltDB 성능 지표와 경보, 서비스–Consul 트래픽 가시성"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Engineering Manager, Observability Infrastructure",
+   "url": "https://careers.roblox.com/jobs/7901793",
+   "kind": "posting",
+   "date": "2026-06-03 게시, 2026-12-01 갱신",
+   "note": "같은 팀 매니저 공고(Greenhouse 공개 API 로 확인) — 원격 측정·분산 추적·로그·프로파일링·저장소·화면, AI 로 움직이는 관측 플랫폼·CI/CD·테스트, 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 9,
+   "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+   "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+   "kind": "company",
+   "date": "2026-09-04",
+   "note": "하루 18조+ 메시지, 2년간 해마다 2.5배+"
+  },
+  {
+   "n": 10,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "피처 900+·피처 서비스 100+, 하루 약 700억 건 서빙 P99 50ms, 모델 레지스트리, GPU 1,000개 이상"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Careers · Principal Engineer - ML Platform",
+   "url": "https://careers.roblox.com/jobs/7872401",
+   "kind": "posting",
+   "note": "같은 회사 — ML 사용처 수백 개·하루 수십억 추론"
+  },
+  {
+   "n": 12,
+   "title": "Prometheus Docs · Histograms and summaries",
+   "url": "https://prometheus.io/docs/practices/histograms/",
+   "kind": "reference",
+   "note": "summary 의 분위수는 합칠 수 없고 평균은 뜻이 없음, 히스토그램은 칸을 합쳐 histogram_quantile, 오차는 칸 너비"
+  },
+  {
+   "n": 13,
+   "title": "OpenTelemetry Docs · Sampling",
+   "url": "https://opentelemetry.io/docs/concepts/sampling/",
+   "kind": "reference",
+   "note": "head 샘플링(싸고 단순, 오류 추적 보장 없음) · tail 샘플링(오류·느린 추적 선택, 상태 보관·운영 어려움) · 둘을 섞음"
+  },
+  {
+   "n": 14,
+   "title": "Sigelman 외 · Dapper, a Large-Scale Distributed Systems Tracing Infrastructure (Google, 2010)",
+   "url": "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/",
+   "kind": "reference",
+   "date": "2010",
+   "note": "표 2 — 샘플링 1/16 지연 +2.12%, 1/1024 는 측정 오차(2.5%) 안, 큰 서비스는 1/1024 로도 추적이 충분"
+  },
+  {
+   "n": 15,
+   "title": "Uber Blog · Fast and Reliable Schema-Agnostic Log Analytics Platform",
+   "url": "https://www.uber.com/blog/logging/",
+   "kind": "reference",
+   "date": "2021-02-19",
+   "note": "ELK → ClickHouse, 초당 수백만 건·수 PB, 노드당 30만 건/초(ES 의 약 10배), 하드웨어 비용 절반 넘게 절감, 색인 필드의 약 5% 만 사용"
+  },
+  {
+   "n": 16,
+   "title": "OpenTelemetry · Semantic conventions for generative AI",
+   "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+   "kind": "reference",
+   "note": "상태 Development — gen_ai.server.time_to_first_token·time_per_output_token, gen_ai.client.inference.usage.input_tokens/output_tokens 등"
+  },
+  {
+   "n": 17,
+   "title": "Breck 외 · The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction (IEEE Big Data 2017)",
+   "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+   "kind": "reference",
+   "date": "2017",
+   "note": "감시 7가지 — 의존 변경 알림, 입력 데이터 규칙, 학습/서빙 같은 값, 모델 나이, 수치 안정(NaN), 속도·지연·메모리 퇴행, 서빙 데이터 품질. 학습/서빙 어긋남 검사가 가장 덜 만들어짐"
+  },
+  {
+   "n": 18,
+   "title": "Google SRE Book · 6장 Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 기본 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 19,
+   "title": "Health, Wealth, and Happiness (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "Supriya Bahri(VP, Total Rewards) — 정신 건강 연 25회, 사내 검진·식사, 기여 단계 1~36, 분기 리프레시 주식"
+  },
+  {
+   "n": 20,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025년 직원 총보상 중간값 $394,921, 401(k) 1:1 매칭 IRS 한도 50%까지·즉시 귀속, ESPP 15% 할인"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Corp · 2025 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000155837025004962/rblx-20250529xdef14a.htm",
+   "kind": "company",
+   "date": "2025",
+   "note": "2024년 직원 총보상 중간값 $420,936"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corp · Form 10-K (SEC 제출 색인)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509825000033/0001315098-25-000033-index.html",
+   "kind": "company",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, CA 94403"
+  },
+  {
+   "n": 23,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 24,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기·후배 키우기"
+  },
+  {
+   "n": 25,
+   "title": "NVIDIA · DCGM Exporter",
+   "url": "https://github.com/NVIDIA/dcgm-exporter",
+   "kind": "reference",
+   "note": "GPU 사용률·메모리·ECC·Xid 를 Prometheus 지표로"
+  }
+ ],
+ "caveat": "팀 발표·인터뷰는 2023~2025년 것이라 지금 스택과 다를 수 있습니다. 로그·추적 저장 구조와 AI/ML 감시 방식은 회사가 공개하지 않아, 구글(Dapper·ML Test Score)·우버·OpenTelemetry 공개 문서로 '보통 이런 것'을 보였습니다. VictoriaMetrics 선택 이유를 다룬 기사(BigDATAwire)는 열리지 않아 쓰지 않았고, 공고 페이지는 수집해 둔 사본으로 읽었습니다.",
+ "resources": [
+  {
+   "id": "rbx-grafana",
+   "title": "Multiple players, one stack: Inside Roblox's centralized observability stack",
+   "by": "Grafana Labs Blog · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grafana.com/blog/multiple-players-one-stack-inside-robloxs-centralized-observability-stack/",
+   "why": "이 팀이 흩어진 스택을 하나로 모은 이유와 숫자 — 업무 셋째 줄의 '지금 맡게 될 시스템'이 어떻게 생겼나."
+  },
+  {
+   "id": "rbx-pyro-talk",
+   "title": "Scaling Roblox's Runtime Diagnosis System with Grafana Pyroscope",
+   "by": "Xiaofeng Han · Jialin Jiao · ObservabilityCON 2024 · 11분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=4gIEwndYbiQ",
+   "why": "팀 디렉터가 직접 말한 규모와 '필요할 때만 프로파일링' 설계 — 기존 인프라에 새 기능을 더한 실제 예."
+  },
+  {
+   "id": "rbx-infoq",
+   "title": "Shifting Left for Better Engineering Efficiency",
+   "by": "Ying Dai(Roblox) · InfoQ/QCon · 2025 · 47분",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.infoq.com/presentations/engineering-efficiency/",
+   "why": "이 팀 수석이 지표 이전·카나리 분석을 어떻게 끌고 갔나 — 로드맵·이끌기 업무 줄의 본보기. 전문 글이 같이 있다."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "why": "감시 시스템이 감시 대상에 기대면 무슨 일이 생기나 — 인프라 부품 이해·가용성 책임 요건의 실제 사례."
+  },
+  {
+   "id": "obs-eng-ko",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "채리티 메이저 · 리즈 퐁 존스 · 조지 미란다 · 노승헌 옮김 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/debeuobseu-enjinieoreul-wihan/9791169212519/",
+   "why": "모니터링과 관측성의 차이, 이벤트·추적·샘플링을 한국어로 — 다음 세대 플랫폼 줄의 바탕."
+  },
+  {
+   "id": "prom-hist",
+   "title": "Prometheus Docs · Histograms and summaries",
+   "by": "Prometheus",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prometheus.io/docs/practices/histograms/",
+   "why": "분위수를 왜 평균 내면 안 되는지, 히스토그램 오차는 어디서 오는지 — 이 팀이 옛 도구에서 찾은 오류 그대로."
+  },
+  {
+   "id": "prom-up",
+   "title": "Prometheus: Up & Running (2판)",
+   "by": "Julien Pivotto · Brian Brazil · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+   "why": "지표 모델·라벨·PromQL·알림 — VictoriaMetrics 도 같은 질의 언어를 쓰므로 지표 쪽 바탕."
+  },
+  {
+   "id": "vm-docs",
+   "title": "VictoriaMetrics 공식 문서",
+   "by": "VictoriaMetrics",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.victoriametrics.com/",
+   "why": "이 팀 지표 저장소의 클러스터 구조(받기·저장·질의 나누기)와 시계열 수 제한 — 기존 인프라를 '맡는' 줄."
+  },
+  {
+   "id": "pyroscope-docs",
+   "title": "Grafana Pyroscope 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://grafana.com/docs/pyroscope/latest/",
+   "why": "이 팀이 '네 번째 기둥'이라 부른 프로파일링 — SDK 로 켜고 끄는 법과 불꽃 그래프 읽기."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 공식 문서",
+   "by": "OpenTelemetry (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "why": "계측 라이브러리·수집기·샘플링의 표준 — 이 팀이 맡는 '계측 라이브러리부터 파이프라인까지'의 공용 말."
+  },
+  {
+   "id": "learning-otel",
+   "title": "Learning OpenTelemetry",
+   "by": "Ted Young · Austin Parker · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/learning-opentelemetry/9781098147174/",
+   "why": "수집기 파이프라인을 조직에 들이는 순서 — 새 플랫폼을 설계하고 옮겨 오게 만드는 줄."
+  },
+  {
+   "id": "dist-tracing",
+   "title": "Distributed Tracing in Practice",
+   "by": "Austin Parker 외 · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/distributed-tracing-in/9781492056621/",
+   "why": "추적 계측·샘플링·추적으로 장애 찾기 — 하루 PB 추적을 받는 줄."
+  },
+  {
+   "id": "dapper",
+   "title": "Dapper, a Large-Scale Distributed Systems Tracing Infrastructure",
+   "by": "Sigelman 외 · Google · 2010",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/dapper-a-large-scale-distributed-systems-tracing-infrastructure/",
+   "why": "분산 추적의 원전 — 낮은 샘플링·적은 부담·모든 곳에 깔기라는 설계 목표를 숫자로."
+  },
+  {
+   "id": "uber-logging",
+   "title": "Fast and Reliable Schema-Agnostic Log Analytics Platform",
+   "by": "Uber Engineering · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.uber.com/blog/logging/",
+   "why": "PB 단위 로그 저장소를 Elasticsearch 에서 ClickHouse 로 옮긴 계산 — 다음 세대 로그 플랫폼 설계 줄의 공개 사례."
+  },
+  {
+   "id": "ml-test-score",
+   "title": "The ML Test Score: A Rubric for ML Production Readiness and Technical Debt Reduction",
+   "by": "Breck 외 · Google · IEEE Big Data 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/",
+   "why": "운영 중인 ML 시스템에서 감시할 7가지가 짧게 정리돼 있다 — AI/ML 감시 줄의 출발점."
+  },
+  {
+   "id": "otel-genai",
+   "title": "OpenTelemetry · Semantic conventions for generative AI",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/open-telemetry/semantic-conventions-genai",
+   "why": "LLM 호출의 토큰·첫 토큰 시간 같은 지표 이름 표준(개발 중) — AI 감시를 표준으로 남기는 법."
+  },
+  {
+   "id": "rbx-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "why": "감시 대상이 될 로블록스 ML 시스템(피처 저장소·모델 레지스트리·GPU 추론)의 규모와 구조."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/books/",
+   "why": "SLO·네 가지 기본 신호·장애 사후 분석 — 가용성·성능을 끝까지 책임지는 요건의 공용 말."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·로그·스트림 처리 — '대규모 분산 시스템 8년' 요건과 관측 저장소 구조의 바탕."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "수석 엔지니어의 일 — 멘토링·기술 방향 줄."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "큰 그림·여러 분기 과제 실행·사람 키우기 — 로드맵을 정하고 끝까지 끄는 첫 업무 줄."
+  },
+  {
+   "id": "book-docker",
+   "title": "개발자를 위한 도커 (우리 사이트 책)",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "실습용 관측 스택(수집기·저장소·Grafana)을 컨테이너로 띄우기 전에."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스 관측 팀 이야기 읽기",
+   "time": "1주",
+   "goal": "이 팀이 무엇을 왜 바꿨는지(스택 통합·분위수 오류·카나리·프로파일링·2021 장애) 숫자와 함께 설명할 수 있다.",
+   "resources": [
+    "rbx-grafana",
+    "rbx-infoq",
+    "rbx-pyro-talk",
+    "rbx-outage"
+   ],
+   "task": "네 자료에서 숫자와 결정을 한 장 표(문제 → 선택 → 결과)로 정리하고, '감시 시스템이 기대면 안 되는 것' 목록을 적는다."
+  },
+  {
+   "title": "지표를 제대로",
+   "time": "2~3주",
+   "goal": "라벨·시계열 수·히스토그램을 이해하고, 분위수를 올바르게 합칠 수 있다.",
+   "resources": [
+    "prom-up",
+    "prom-hist",
+    "vm-docs",
+    "book-docker"
+   ],
+   "task": "가상 서비스 10개가 지연 히스토그램을 내는 실습 스택(Prometheus 또는 VictoriaMetrics + Grafana)을 띄우고, 서버별 p99 평균과 칸 합산 p99 를 나란히 그린다. 일부러 사용자 id 라벨을 붙여 시계열 수가 터지는 것과 한도로 막는 것을 본다."
+  },
+  {
+   "title": "추적·로그와 샘플링",
+   "time": "2~3주",
+   "goal": "head·tail 샘플링을 직접 구성하고 저장량·오류 추적 보존을 숫자로 비교한다.",
+   "resources": [
+    "otel-docs",
+    "learning-otel",
+    "dist-tracing",
+    "dapper",
+    "obs-eng-ko"
+   ],
+   "task": "OpenTelemetry Collector 로 가상 요청 100만 건(오류 0.1%)의 추적을 받아, 1% head 샘플링과 '오류 전부 + 정상 1%' tail 샘플링을 각각 돌리고 남은 추적 수·오류 추적 수·수집기 메모리를 표로 비교한다."
+  },
+  {
+   "title": "PB 규모 설계와 AI/ML 감시",
+   "time": "2~4주",
+   "goal": "하루 PB 로그·추적 플랫폼의 설계 문서를 쓰고, ML 시스템 감시 항목을 정의할 수 있다.",
+   "resources": [
+    "uber-logging",
+    "ddia",
+    "ml-test-score",
+    "otel-genai",
+    "rbx-inference"
+   ],
+   "task": "하루 1PB 로그를 가정해 수집기 → 버퍼 → 저장소(뜨거운/차가운) 구조와 비용·보관 기간을 계산한 2쪽 설계 문서를 쓴다. 이어 가상 추천 모델 하나에 ML Test Score 감시 7가지 + LLM 토큰 지표를 붙인 대시보드 설계를 더한다."
+  },
+  {
+   "title": "수석으로 이끌기",
+   "time": "계속",
+   "goal": "가용성 목표를 정하고 옮겨 오기 계획·멘토링 계획을 글로 내놓을 수 있다.",
+   "resources": [
+    "sre-book",
+    "staffeng",
+    "staff-path"
+   ],
+   "task": "2단계 실습 스택의 SLO 를 정하고, '옛 도구 → 새 도구' 이전 계획(알림 → 부드러운 넘김 → 강제 넘김 → 끄기, 단계별 판단 숫자)을 한 쪽으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외), 회사 직원 총보상 중간값은 **39만 4,921달러**(2025년, 주식 포함 공시)",
+  "rows": [
+   {
+    "label": "공고 표기 기본급",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급 범위. 주식 보상은 금액 없이 '받을 수 있다'고 적혔다 [1]"
+   },
+   {
+    "label": "직원 총보상 중간값",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "2026년 주주총회 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 보상 포함 총보상 [20]"
+   },
+   {
+    "label": "직원 총보상 중간값(전년)",
+    "value": "$420,936",
+    "basis": "공시 · 2024년",
+    "note": "2025년 위임장의 같은 항목 [21]"
+   },
+   {
+    "label": "같은 팀 Observability 매니저",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고",
+    "peer": true,
+    "note": "이 자리가 보고할 쪽의 매니저 공고 — 같은 범위 [8]"
+   }
+  ],
+  "how": "공고 범위는 **기본급만**이고, 공시의 중간값은 주식까지 더한 **총보상**이라 둘을 바로 비교하면 안 된다. 중간값은 신입부터 임원 아래까지 섞인 회사 전체의 가운데 값이다 [20]. 로블록스는 직원의 기여 단계(1~36)에 보수를 묶는다고 밝혔다 [19]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식 보상",
+    "detail": "정규직 모두 대상(금액은 공고에 없음) — 리프레시 주식은 1년 목표를 네 번(분기마다) 나눠 준다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "미국·캐나다 직원, 급여 공제로 15% 할인 구매"
+   },
+   {
+    "name": "401(k) 매칭",
+    "detail": "직원 납입액을 1:1 로 IRS 한도의 50%까지 매칭, 매칭분 즉시 100% 귀속(2025년)"
+   },
+   {
+    "name": "정신 건강",
+    "detail": "본인·부양가족 1인당 연 25회 상담·코칭"
+   },
+   {
+    "name": "건강 관리",
+    "detail": "사내 건강 검진(바이오마커·DEXA), 웨어러블 기기 지원, 1:1 건강 코칭"
+   },
+   {
+    "name": "사내 식사",
+    "detail": "아침·점심·간식·음료 제공"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택"
+   }
+  ],
+  "note": "회사 보상 책임자(VP)가 쓴 2025-04-28 글 [19], 2026년 위임장의 401(k)·ESPP 항목 [20], 이 공고 [1] 기준. 지역·고용 형태에 따라 다르고, 의료 보험료 같은 세부 금액은 공식 Total Rewards 페이지에서 확인하지 못했다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "near": "Caltrain 힐스데일(Hillsdale) 역 근처 {추론}",
+  "note": "SEC 연차 보고서(10-K) 표지의 본사 주소 [22]. 공고 근무지는 'San Mateo, CA' [1]."
+ }
+}

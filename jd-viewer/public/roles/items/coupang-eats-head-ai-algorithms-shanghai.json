@@ -1,0 +1,1368 @@
+{
+ "id": "coupang-eats-head-ai-algorithms-shanghai",
+ "company": "쿠팡 (Coupang)",
+ "role": "Senior Director, ML Engineering (쿠팡이츠 AI·알고리즘 총괄)",
+ "team": "쿠팡이츠 AI & Algorithms — 검색·추천·광고·성장·상품 이해 전체(한국·일본)",
+ "jobs": [
+  "ats-greenhouse:coupang:8179229"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡이츠에서 손님이 보는 모든 것 — **검색, 홈 추천, 광고, 쿠폰·재방문, 메뉴 분류** — 을 정하는 ML 시스템 전체와 그 조직을 맡는 가장 높은 알고리즘 자리(Head of AI & Algorithms)입니다.[1]",
+  "env": "시장은 한국(배달·퀵커머스)과 2025년 시작한 일본 '로켓나우'이고,[4][11][12] 결과는 손님 위치·배달 시간대에 맞춰 실시간이어야 합니다.[1] 근무지는 상하이입니다.[1]",
+  "oneline": "모델을 만드는 사람이 아니라 **사업 숫자를 몇 년짜리 ML 로드맵으로 바꾸고 시니어 ML 조직을 뽑고 키우는** 디렉터. ML·검색 10년 이상, 두 영역 이상 깊이, 석사 이상."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Algorithmic Vision & Multi-Year Roadmap\nDefine the technical bets that compound over time — translating business objectives across GMV, order frequency, merchant success, and advertising return into ML strategies — and align the roadmap with product and engineering leadership.",
+   "short": "주문 수·가게 성공·광고 수익 같은 사업 숫자를 몇 년짜리 ML 과제 목록으로 바꿔 정하는 일.",
+   "why": "이 자리는 쿠팡이츠 알고리즘·AI 의 가장 높은 자리이고, 검색·추천·광고·성장·상품 이해 모든 화면의 성과 숫자를 책임집니다.[1] 그래서 '무슨 모델을 만들까'보다 **어느 숫자를 몇 년에 걸쳐 올릴 내기에 돈과 사람을 걸까**를 먼저 정해야 합니다.[1]",
+   "actually": {
+    "intro": "공고가 든 사업 숫자는 넷입니다 — 거래액(GMV), 주문 빈도, 가게(가맹점) 성공, 광고 수익률.[1] 보통 이렇게 바꿉니다 {추론}.",
+    "items": [
+     "**숫자 → 화면** — 거래액은 검색·추천의 전환, 주문 빈도는 성장 ML(재방문·쿠폰), 광고 수익률은 광고 ML 로 나눠 맡긴다.[1]",
+     "**쌓이는 내기** — 상품 이해(메뉴 분류·속성)처럼 위의 모든 모델을 같이 좋게 만드는 바닥 일을 먼저 둔다. 공고도 상품 이해가 위의 검색·순위 모델 가치를 곱으로 키운다고 적었다.[1]",
+     "**두 시장** — 한국 배달·한국 퀵커머스·일본 배달이 같은 조직에서 돈다.[2][4] 일본 '로켓나우'는 2025년 1월 도쿄 미나토구 시험으로 시작해 2026년 6월 기사 기준 도쿄 23구·간사이·나고야·삿포로까지 넓어졌다.[11][12]",
+     "**로드맵 맞추기** — 제품·엔지니어링 리더와 분기별 순서를 맞춘다.[1]",
+     "**글로 남기기** — 1~3년 로드맵 문서에 지표·가드레일·인원·이유를 적고 분기마다 고친다 {추론}."
+    ]
+   },
+   "how_far": "이 공고에서는 **이 사람이 로드맵을 쓰는 사람**입니다.[1] 개별 모델 설계는 아래 리드들이 하고, 이 자리는 우선순위·인원 배분·'하지 않을 것'을 정합니다 {추론}. 최소선: 사업 숫자 하나를 ML 과제 3~4개와 그 기대 효과로 쪼개 한 쪽 문서로 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    11,
+    12
+   ],
+   "study": [
+    "elegant-puzzle",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Search & Information Retrieval\nLead continued evolution of query understanding, candidate retrieval, and relevance ranking across food delivery and quick commerce.\nAdvance lexical, semantic, and hybrid retrieval pipelines;\nimprove typo tolerance, synonym expansion, intent classification, and multilingual query handling across KR and JP.",
+   "short": "검색어를 알아듣고(오타·동의어·의도·한일 두 언어) 후보를 찾아 관련도로 줄 세우는 검색 전체를 이끈다.",
+   "why": "쿠팡이츠 검색은 브랜드·가게·메뉴·상품을 찾아 주문까지 잇는 것이 목표이고, 같은 조직의 Senior Staff 검색 공고가 이 일을 따로 맡습니다.[2] 이 자리는 그 위에서 **배달과 퀵커머스, 한국과 일본** 검색을 함께 봅니다.[1][3][4]",
+   "actually": {
+    "intro": "검색은 보통 '검색어 이해 → 후보 찾기 → 관련도 정렬' 세 칸입니다.[2]",
+    "items": [
+     "**글자 검색** — 낱말이 겹치는 가게·메뉴를 BM25 같은 공식으로 점수 매긴다 {추론}.",
+     "**의미 검색** — 검색어와 메뉴를 벡터로 바꿔 가까운 것을 찾는다. 우버이츠는 배달 가능 구역을 먼저 거르고 벡터 검색을 해 지연을 34% 줄였다.[14]",
+     "**섞기** — 두 목록을 순위로 합치는 RRF 가 흔하다(문서마다 1/(60+순위)를 더함).[16]",
+     "**오타·동의어** — \"엽떡\"→엽기떡볶이 같은 줄임말과 오타를 고친다. 도어대시는 LLM 으로 검색어를 쪼개 분류표 낱말에 잇는다.[15]",
+     "**두 언어** — 한국어는 Nori, 일본어는 Kuromoji 같은 형태소 분석기로 낱말을 자른다.[30][31]"
+    ]
+   },
+   "how_far": "검색 엔진 서버를 직접 짓지는 않습니다 — 검색 리드와 인프라 엔지니어가 맡습니다 {추론}. 이 자리는 **글자·의미·혼합 중 어디에 투자할지, 한국·일본을 한 틀로 갈지 따로 갈지**를 정합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    14,
+    15,
+    16,
+    30,
+    31
+   ],
+   "study": [
+    "iir-book",
+    "ai-powered-search",
+    "uber-search",
+    "doordash-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Personalization & Recommendations\nShape how customers discover stores, dishes, and products through personalized ranking and contextual recommendation systems.\nBuild models that adapt dynamically to behavioral signals, session context, location, time of day, and ordering history — across home feed, browse, and cross-sell surfaces.",
+   "short": "손님마다 위치·시간·주문 기록에 맞춰 가게·메뉴를 다르게 보여 주는 추천·개인화 순위를 만든다.",
+   "why": "배달 앱 첫 화면(홈 피드)은 검색어 없이 고르는 곳이라, 무엇을 위에 보여 줄지가 곧 주문으로 이어집니다 {추론}. 공고는 행동 신호·세션 흐름·위치·시간대·주문 기록에 따라 바뀌는 모델을 홈·둘러보기·함께 사기 화면에 걸쳐 만들라고 적었습니다.[1]",
+   "actually": {
+    "intro": "추천은 보통 '후보 생성 → 순위' 두 단계입니다.[20]",
+    "items": [
+     "**후보 생성** — 수만 가게 중 지금 배달되는 수백 곳을 먼저 추린다.[20] {추론}",
+     "**순위** — 손님 × 가게 × 상황(점심·저녁·비 오는 날)으로 주문 확률을 예측해 줄 세운다. 쿠팡 본 검색은 P(구매|손님·검색어·상품)를 직접 예측하는 모델을 논문으로 냈다.[7]",
+     "**세션 흐름** — 방금 본 가게·장바구니를 반영해 다음 화면을 바꾼다.[1]",
+     "**함께 사기** — 치킨을 담은 사람에게 음료·사이드를 붙인다(cross-sell).[1]",
+     "**쿠팡 ML 플랫폼** — 특징 저장소(Feast)·서빙(Seldon·Triton)·배포 전 검사 뒤 카나리 배포가 사내에 있다.[6]"
+    ]
+   },
+   "how_far": "모델 구조를 고르는 일은 추천 리드 몫이고, 이 자리는 **어느 화면에 무엇을 목표로(주문·재방문·다양성) 걸지**와 실험 결과로 출시를 판단합니다 {추론}. 최소선: 두 단계 추천 구조와 오프라인 점수(NDCG)·온라인 전환의 차이를 설명할 수 있어야 합니다.[20][40]",
+   "refs": [
+    1,
+    6,
+    7,
+    20,
+    40
+   ],
+   "study": [
+    "youtube-dnn",
+    "huyen-mlsd",
+    "coupang-cvr"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Advertising Intelligence & Monetization\nBuild the ML layer for Coupang Eats advertising: sponsored search and recommendation integration, auction design, pCTR and pCVR modeling, budget pacing, and return-on-spend optimization.\nBalance merchant and brand value with customer experience, and develop attribution and incrementality measurement frameworks.",
+   "short": "쿠팡이츠 광고의 ML 전부 — 클릭·주문 예측, 경매, 예산 나눠 쓰기, 광고 효과 측정까지.",
+   "why": "쿠팡이츠는 2021년 가게가 매출에 비례한 수수료율을 직접 정하는 상단 노출 광고를 시작했고,[9] 2025년 2월에는 월 9만 9천 원 고정 + 신규 손님 주문에 4~35% 를 붙이는 프리미엄 광고를 일부 지역에서 시험했습니다.[10] 광고가 커질수록 **누구를 어디에 얼마에 보여 줄지**를 ML 이 정해야 합니다.[1]",
+   "actually": {
+    "intro": "광고 ML 의 기본 부품입니다.",
+    "items": [
+     "**pCTR·pCVR** — 광고를 누를 확률, 누른 뒤 주문할 확률을 예측한다. 구글 광고의 클릭 예측 논문이 고전이다.[17] 누른 것만 보이는 전환 데이터의 치우침은 ESMM 같은 방식으로 다룬다.[18]",
+     "**경매** — 기대 가치(입찰가 × 예측 확률)로 줄 세우고, 다음 자리를 이길 만큼만 받는 일반화 2위 가격(GSP)이 검색 광고의 출발점이다.[24]",
+     "**예산 나눠 쓰기(pacing)** — 하루 예산을 점심 전에 다 쓰지 않게 시간대별로 나눈다.[25]",
+     "**수익률 최적화** — 가게가 정한 광고비 대비 매출 목표에 맞게 입찰을 조정한다 {추론}.",
+     "**증분 측정** — 광고가 없었어도 주문했을 손님을 빼야 진짜 효과다. 광고를 못 본 대조군을 따로 두는 '고스트 광고' 방식이 있다.[26]",
+     "**쿠팡 본 광고 조직** — 성장·예산·ROAS 를 다루는 Staff~Sr. Staff MLE 를 따로 뽑는다.[8]"
+    ]
+   },
+   "how_far": "경매 규칙·요금제는 사업·영업 쪽과 같이 정합니다 {추론}. 이 자리는 **손님 경험(광고가 검색 결과를 망치지 않는지)과 가게·브랜드 가치 사이 균형**을 지표로 지키는 사람입니다.[1]",
+   "refs": [
+    1,
+    8,
+    9,
+    10,
+    17,
+    18,
+    24,
+    25,
+    26
+   ],
+   "study": [
+    "mcmahan-ctr",
+    "esmm",
+    "gsp",
+    "smart-pacing"
+   ],
+   "examples": [
+    {
+     "title": "기대 가치로 줄 세우고 GSP 로 과금하기 (직접 돌린 출력)",
+     "body": "입찰가가 가장 높은 피자B 가 3위가 됩니다 — 순위는 입찰가 × 예측 클릭률이 정합니다. 1위는 자기 입찰가가 아니라 2위를 이길 만큼만 냅니다.[24] 마지막 자리 최저가 100원은 예로 넣은 값입니다.",
+     "lang": "python",
+     "code": "ads = [(\"치킨A\", 500, 0.020), (\"피자B\", 800, 0.010), (\"분식C\", 300, 0.040)]\nranked = sorted(ads, key=lambda a: a[1] * a[2], reverse=True)\nfor i, (name, bid, ctr) in enumerate(ranked):\n    if i + 1 < len(ranked):\n        nb, nctr = ranked[i + 1][1], ranked[i + 1][2]\n        price = nb * nctr / ctr\n    else:\n        price = 100\n    print(f\"{i+1}위 {name}: 기대가치 {bid*ctr:.1f}원/노출, 클릭당 과금 {price:.0f}원 (입찰 {bid}원)\")\n# 1위 분식C: 기대가치 12.0원/노출, 클릭당 과금 250원 (입찰 300원)\n# 2위 치킨A: 기대가치 10.0원/노출, 클릭당 과금 400원 (입찰 500원)\n# 3위 피자B: 기대가치 8.0원/노출, 클릭당 과금 100원 (입찰 800원)"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Growth ML & Lifecycle Optimization\nApply ML to user acquisition, activation, re-engagement, and retention: targeting models, coupon and promotion allocation, conversion lift, and LTV prediction — with guardrails that ensure growth investments compound rather than cannibalize organic behavior.",
+   "short": "신규 가입·첫 주문·다시 오기를 ML 로 늘리되, 쿠폰이 '어차피 살 사람'에게 새지 않게 한다.",
+   "why": "공고는 쿠폰·프로모션 배분과 전환 향상, LTV(손님 한 명이 앞으로 낼 총 가치) 예측을 들고, 성장 투자가 원래 있던 주문을 갉아먹지 않게 가드레일을 두라고 적었습니다.[1] 쿠팡이츠는 2025년 10월 월간 사용자 1,230만 명으로 배달 앱 2위였습니다.[13]",
+   "actually": {
+    "intro": "성장 ML 의 핵심은 '쿠폰을 줘서 바뀌는 사람'을 찾는 것입니다.[27]",
+    "items": [
+     "**업리프트 모델** — 쿠폰을 받았을 때와 안 받았을 때 주문 확률의 **차이**를 예측해, 차이가 큰 사람에게만 준다.[27]",
+     "**LTV 예측** — 첫 몇 주 행동으로 1년 가치를 예측한다. 0원인 손님이 많은 분포를 다루는 방법이 따로 있다.[28]",
+     "**다시 오기** — 한 달 쉰 손님에게 무엇을 언제 보낼지 정한다 {추론}.",
+     "**잠식 막기** — 쿠폰 실험에는 반드시 쿠폰 없는 대조군을 두고, 쿠폰 기간 뒤 주문이 빠지는지도 본다.[19]"
+    ]
+   },
+   "how_far": "쿠폰 예산 총액은 사업 쪽이 정합니다 {추론}. 이 자리는 **같은 예산으로 늘어난 주문을 최대로** 만드는 모델과 그 측정 틀을 책임집니다.[1]",
+   "refs": [
+    1,
+    13,
+    19,
+    27,
+    28
+   ],
+   "study": [
+    "uplift-review",
+    "kohavi-ko"
+   ],
+   "examples": [
+    {
+     "title": "쿠폰은 누구에게? 무리별 증분 (직접 돌린 출력)",
+     "body": "가상 실험 숫자입니다. 단골은 쿠폰이 없어도 60% 가 주문하므로 쿠폰이 거의 새는 돈이고, 한 달 쉰 손님에게서 늘어난 주문이 가장 큽니다.[27]",
+     "lang": "python",
+     "code": "groups = {\"단골\": (0.62, 0.60), \"한 달 쉰 손님\": (0.30, 0.18), \"신규\": (0.25, 0.20)}\nfor g, (t, c) in sorted(groups.items(), key=lambda x: x[1][0] - x[1][1], reverse=True):\n    print(f\"{g}: 쿠폰 있을 때 {t:.0%} / 없을 때 {c:.0%} → 쿠폰 덕분에 는 주문 {(t-c)*100:+.0f}%p\")\n# 한 달 쉰 손님: 쿠폰 있을 때 30% / 없을 때 18% → 쿠폰 덕분에 는 주문 +12%p\n# 신규: 쿠폰 있을 때 25% / 없을 때 20% → 쿠폰 덕분에 는 주문 +5%p\n# 단골: 쿠폰 있을 때 62% / 없을 때 60% → 쿠폰 덕분에 는 주문 +2%p"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Product, Dish & Catalog Understanding\nDevelop the semantic foundation that powers all downstream systems: entity extraction and normalization, dish and product classification, attribute tagging, menu graph construction, and cross-market taxonomy alignment.\nHigh-quality item understanding multiplies the value of every retrieval and ranking model built on top of it.",
+   "short": "메뉴·상품의 이름·종류·속성을 정리해 '메뉴 그래프'를 만든다. 모든 검색·추천의 바닥이다.",
+   "why": "가게 주인이 적은 메뉴명은 제각각입니다(\"뿌링클 반반\", \"치킨1+콜라\"). 공고는 이름 뽑기·정규화, 메뉴·상품 분류, 속성 붙이기, 메뉴 그래프, 한일 분류표 맞추기를 들고, 이게 위의 모든 검색·순위 모델 가치를 키운다고 적었습니다.[1]",
+   "actually": {
+    "intro": "쿠팡 본 커머스와 다른 회사들이 공개한 방식입니다.",
+    "items": [
+     "**분류** — 쿠팡 ML 플랫폼 팀은 카테고리마다 따로 있던 모델을 LLM 분류기 하나로 바꿨고, LLM 이 만든 라벨을 약한 정답으로 써서 다른 모델을 학습했다.[5]",
+     "**속성 붙이기** — 매운맛·용량·채식 같은 속성을 뽑는다. 월마트는 뽑는 모델과 검증하는 모델을 나누고 속성마다 문턱을 둔다.[22]",
+     "**메뉴 그래프** — 가게–메뉴–요리 종류–재료를 잇는다. 같은 요리를 다른 이름으로 부르는 메뉴를 한 칸으로 묶는다 {추론}.",
+     "**분류표 맞추기** — 한국의 '분식'과 일본의 비슷한 칸을 짝짓는다. 쇼피파이는 칸을 '다른 칸 + 속성'으로 정의해 짝을 찾는다.[23]"
+    ]
+   },
+   "how_far": "분류표 자체(칸 이름)는 카탈로그·운영 쪽과 같이 정합니다 {추론}. 이 자리는 **자동 분류 정밀도 목표와 사람 검수 비율**을 정하고 품질이 위 모델 성과로 이어지는지 잽니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    22,
+    23
+   ],
+   "study": [
+    "walmart-llm",
+    "shopify-taxonomy"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "LLM & Foundation Model Applications\nIdentify where large language and multimodal models create compounding value: query rewriting and expansion, structured extraction from menus and reviews, automated evaluation at scale, and catalog enrichment.\nDrive cost-disciplined adoption — prioritizing deployments where foundation models deliver measurable improvements unreachable by other means.",
+   "short": "LLM·멀티모달 모델을 '다른 방법으로 못 얻는 효과'가 있는 곳에만, 비용을 따져 쓴다.",
+   "why": "공고는 검색어 다시 쓰기·늘리기, 메뉴와 리뷰에서 구조화된 정보 뽑기, 대규모 자동 평가, 카탈로그 보강을 쓰임새로 들고 **비용을 지키며** 들이라고 적었습니다.[1] 쿠팡 ML 플랫폼 팀은 큰 모델을 작은 모델로 증류하고 Ray·vLLM 으로 대량 추론을 돌린다고 공개했습니다.[5]",
+   "actually": {
+    "intro": "보통 이런 곳에 씁니다.",
+    "items": [
+     "**검색어 다시 쓰기** — \"매운 거 혼밥\" 같은 말을 검색 가능한 낱말로 바꾼다. 실시간이 아니라 자주 나오는 검색어를 미리 바꿔 저장하면 싸다 {추론}.[15]",
+     "**메뉴판·리뷰에서 뽑기** — 사진 메뉴판에서 메뉴명·가격을, 리뷰에서 맛·양 언급을 뽑는다.[1]",
+     "**자동 평가** — 사람 대신 LLM 이 검색 결과 관련도를 매긴다. 쿠팡은 LLM 라벨로 관련도 모델을 학습했다.[5]",
+     "**증류** — 큰 LLM 의 답으로 작은 모델을 가르쳐 서빙 비용을 줄인다.[5]",
+     "**멀티모달 임베딩** — 쿠팡은 CLIP 같은 사진·글 모델로 상품 벡터를 만든다.[5]"
+    ]
+   },
+   "how_far": "어느 모델을 쓸지·GPU 를 어떻게 돌릴지는 ML 플랫폼 팀과 나눕니다.[5][6] 이 자리는 **쓰임새마다 '효과 ÷ 비용'을 재서 계속할지 끌지**를 정합니다.[1] 최소선: LLM 하나를 붙였을 때 늘어난 성과와 요청당 비용을 같은 표에 놓고 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    15
+   ],
+   "study": [
+    "coupang-llm-blog",
+    "ai-eng",
+    "hinton-kd"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Measurement, Evaluation & Experimentation\nEstablish the organization's shared standard for algorithmic quality: offline evaluation frameworks, human-labeled datasets, online experiment design, and guardrail metric governance across domains.\nBuild diagnostic infrastructure for tail queries, cold-start cases, market-specific failure modes, and cross-domain metric conflicts.",
+   "short": "조직 전체가 같이 쓰는 품질 기준 — 오프라인 평가·사람 라벨·온라인 실험·가드레일 — 을 세운다.",
+   "why": "검색·추천·광고·성장이 서로 다른 숫자를 올리면 한쪽 개선이 다른 쪽을 깎을 수 있습니다(광고를 늘리면 검색 만족이 떨어지는 식) {추론}. 공고는 영역을 넘는 지표 충돌과, 드문 검색어·새 가게·시장별 실패를 찾는 진단 도구를 따로 적었습니다.[1]",
+   "actually": {
+    "intro": "보통 이런 틀입니다.",
+    "items": [
+     "**오프라인 평가** — 사람이 매긴 관련도로 NDCG 같은 순위 점수를 잰다.[40]",
+     "**사람 라벨 지침** — 구글 검색 품질 평가 지침처럼 '얼마나 원하는 걸 채웠나' 등급을 정해 평가자에게 준다.[21]",
+     "**온라인 실험** — 목표 지표 하나와 나빠지면 안 되는 가드레일 여럿을 미리 정하고, 표본 비율이 어긋나면 결과를 버린다.[19]",
+     "**진단** — 드문 검색어(꼬리)·새로 연 가게(콜드 스타트)·일본만의 실패를 따로 떼어 본다.[1]",
+     "**충돌 조정** — 광고 매출 +1% 와 검색 전환 −0.2% 를 어떻게 바꿔 볼지 환율을 미리 정한다 {추론}."
+    ]
+   },
+   "how_far": "실험 플랫폼(사람 나누기·집계)은 쿠팡에 사내 시스템이 있습니다.[6] 이 자리는 **무엇을 목표·가드레일로 둘지와 영역끼리 숫자가 부딪칠 때의 규칙**을 정합니다.[1]",
+   "refs": [
+    1,
+    6,
+    19,
+    21,
+    40
+   ],
+   "study": [
+    "kohavi-ko",
+    "google-raters",
+    "iir-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Organization Building & Technical Leadership\nBuild and lead a world-class ML organization of senior engineers and managers — hiring, developing, and retaining exceptional talent, defining the technical culture and engineering bar, and creating conditions where senior individuals grow into principal-level impact and contribute externally.",
+   "short": "시니어 엔지니어·매니저로 된 ML 조직을 뽑고 키우며, 기술 기준과 문화를 정한다.",
+   "why": "공고는 시니어 엔지니어와 매니저를 채용·육성·유지하고, 시니어가 프린시펄급으로 크고 바깥에도 기여(발표·논문)하게 만들라고 적었습니다.[1] 자리 소개는 '여러 영역 팀을 이끌면서도 가장 어려운 문제에서 방에서 가장 잘 아는 사람'이라고 했습니다.[1]",
+   "actually": {
+    "intro": "디렉터의 조직 일은 보통 이렇습니다.",
+    "items": [
+     "**팀 나누기** — 검색·추천·광고·성장·상품 이해를 팀으로 나누고, 팀마다 리드와 지표를 정한다.[33]",
+     "**매니저의 매니저** — 팀장들을 1:1·평가로 키운다.[34]",
+     "**기술 기준** — 설계 검토·실험 기준·코드 품질 문턱을 문서로 정한다.[32]",
+     "**두 나라·여러 사무소** — 이 자리는 상하이 근무인데 시장은 한국·일본이라, 서울 조직과의 시간·언어 조율이 일이다.[1][39] {추론}"
+    ]
+   },
+   "how_far": "이 자리는 사람을 직접 뽑고 평가하는 **관리자**이면서 기술 판단도 하는 자리입니다.[1] 최소선: 시니어 엔지니어·매니저가 섞인 조직을 이끈 경험(요건 4번)과 채용·평가 사례를 숫자로 말할 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    32,
+    33,
+    34,
+    39
+   ],
+   "study": [
+    "manager-path-ko",
+    "elegant-puzzle",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years in machine learning, information retrieval, NLP, or adjacent fields — with material industry impact at each level",
+   "short": "ML·검색·NLP 쪽 경력 10년 이상, 그리고 단계마다 실제 서비스 성과가 있어야 한다.",
+   "why": "검색·추천·광고·성장·상품 이해를 한꺼번에 책임지는 최고 자리라 문턱이 높습니다.[1] 같은 쿠팡이츠 검색 Senior Staff 자리도 10년 이상을 요구합니다.[2]",
+   "actually": {
+    "intro": "'단계마다 성과'는 보통 이렇게 읽힙니다 {추론}.",
+    "items": [
+     "엔지니어 시절 — 모델 하나로 지표를 몇 % 올린 기록.",
+     "리드 시절 — 여러 모델·팀을 묶어 낸 성과.",
+     "관리자 시절 — 조직이 낸 성과와 키운 사람.",
+     "연수만 많고 단계별 성과가 비면 약하다고 보는 문구다."
+    ]
+   },
+   "how_far": "연수는 서류에서 걸러지는 숫자입니다.[1] 이력서에는 단계마다 '무엇을 바꿔 무엇이 몇 % 늘었나'를 한 줄씩 붙이는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Technical depth spanning multiple algorithmic domains: at minimum two of search, recommendations, advertising, growth ML, or product understanding",
+   "short": "검색·추천·광고·성장 ML·상품 이해 중 최소 두 영역은 깊게 해 봤어야 한다.",
+   "why": "이 자리는 다섯 영역 모두를 이끌지만, 하나만 깊으면 나머지 영역 리드와 대화가 어렵습니다 {추론}. 공고는 '최소 두 개'라고 숫자를 박았습니다.[1]",
+   "actually": {
+    "intro": "흔한 조합입니다 {추론}.",
+    "items": [
+     "**검색 + 광고** — 검색 광고가 검색 결과 안에 섞이므로 둘이 붙는다.[1]",
+     "**추천 + 성장** — 홈 피드 개인화와 재방문 캠페인이 같은 손님 모델을 쓴다.",
+     "**검색 + 상품 이해** — 메뉴 분류·속성이 검색어 이해와 맞물린다.[1]"
+    ]
+   },
+   "how_far": "두 영역 각각에서 '설계를 내가 정했다'고 말할 사례가 있어야 합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ai-powered-search",
+    "mcmahan-ctr"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated track record as a principal-level technical leader: shipping multiple systems at production scale with attributable business outcomes (GMV, conversion, revenue, latency)",
+   "short": "프린시펄급 기술 리더로서 여러 시스템을 실서비스에 내고, 거래액·전환·매출·지연 숫자로 성과를 보인 기록.",
+   "why": "자리 소개가 '프린시펄급 기술 깊이 + 시니어 디렉터 조직 범위'라고 적었습니다.[1] 성과는 **내 덕분이라고 귀속시킬 수 있는** 사업 숫자여야 합니다.[1]",
+   "actually": {
+    "intro": "'귀속 가능한 성과'는 보통 실험으로 증명합니다.[19]",
+    "items": [
+     "A/B 실험으로 잰 전환율·거래액 변화.[19]",
+     "지연(latency)도 성과로 친다 — 같은 품질을 더 빠르게 낸 것.[1][14]",
+     "여러 시스템 — 한 번의 성공이 아니라 반복해서 낸 기록."
+    ]
+   },
+   "how_far": "면접에서는 숫자 하나마다 '어떻게 쟀고 다른 원인을 어떻게 뺐나'를 물을 것입니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    19
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building and leading senior ML organizations — across individual contributors and engineering managers — through periods of rapid growth",
+   "short": "개인 기여자와 매니저가 섞인 시니어 ML 조직을, 빠르게 커지는 시기에 이끈 경험.",
+   "why": "공고는 조직을 '만들고' 이끄는 일을 업무 마지막 줄로 따로 적었습니다.[1] 쿠팡이츠는 한국에서 커 가고 일본에서 넓어지는 중이라 조직도 함께 커집니다.[11][12][13]",
+   "actually": {
+    "intro": "빠른 성장기 조직 일은 보통 이렇습니다.[33]",
+    "items": [
+     "채용 속도와 기준 유지 — 급하게 뽑아 기준이 낮아지지 않게.[33]",
+     "팀 나누기 — 한 팀이 8명을 넘으면 쪼갤지 판단.[33]",
+     "매니저 키우기 — 엔지니어를 매니저로 올리거나 바깥에서 뽑기.[34]"
+    ]
+   },
+   "how_far": "관리자의 관리자 경험이 핵심입니다 — 팀장을 둔 조직을 이끌어 봤는지가 갈린다 {추론}.",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    33,
+    34
+   ],
+   "study": [
+    "elegant-puzzle",
+    "manager-path-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to define and execute multi-year technical strategies in a fast-changing product and business environment",
+   "short": "빠르게 바뀌는 사업 환경에서 몇 년짜리 기술 전략을 세우고 실제로 해낸 능력.",
+   "why": "쿠팡이츠는 일본에서 2025년 1월 시험을 시작한 지 1년 반 만에 서비스 지역을 크게 넓혔고,[11][12] 한국에서는 광고 상품을 바꿔 시험하고 있습니다.[10] 계획이 자주 흔들리는 환경입니다.",
+   "actually": {
+    "intro": "보통 이렇게 보입니다 {추론}.",
+    "items": [
+     "로드맵을 쓰고 분기마다 고친 기록.",
+     "사업이 바뀌었을 때 무엇을 접고 무엇을 지켰는지의 판단.",
+     "기초(상품 이해·평가 틀)처럼 계획이 바뀌어도 남는 투자를 고른 사례."
+    ]
+   },
+   "how_far": "업무 첫 줄(로드맵)과 같은 이야기입니다.[1] 면접용으로는 과거 로드맵 하나를 '계획 → 바뀐 점 → 결과'로 정리해 두는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Master's or Ph.D. in Computer Science, Statistics, or a closely related technical field",
+   "short": "컴퓨터과학·통계 등 가까운 분야 석사 또는 박사.",
+   "why": "같은 쿠팡이츠 검색 조직의 공고들도 석사·박사를 요건으로 적었습니다.[2][4]",
+   "actually": {
+    "intro": "보통 이렇게 읽습니다 {추론}.",
+    "items": [
+     "학위는 서류 문턱이다.",
+     "통계 전공이면 실험·인과 추론 쪽 강점으로 말할 수 있다.",
+     "우대 6번(학회 논문)과 이어진다.[1]"
+    ]
+   },
+   "how_far": "학위 자체로 더 할 일은 없습니다. 논문·특허가 있으면 함께 적습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4
+   ],
+   "study": [
+    "iir-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Food delivery, local commerce, e-commerce, or marketplace platform experience",
+   "short": "음식 배달·동네 커머스·이커머스·마켓플레이스 경험.",
+   "why": "배달은 손님·가게·라이더 세 쪽이 있는 마켓플레이스이고, 가게가 지금 열었는지·배달이 되는지가 분 단위로 바뀝니다.[1] 같은 조직의 검색 공고도 같은 우대를 적었습니다.[2]",
+   "actually": {
+    "intro": "일반 이커머스와 다른 점입니다 {추론}.",
+    "items": [
+     "재고 대신 **영업 여부·조리 시간**이 있다.",
+     "배달 반경 때문에 손님마다 고를 수 있는 가게가 다르다.[14]",
+     "가게 쪽 성공(매출)도 지표다 — 공고가 '가맹점 성공'을 들었다.[1]"
+    ]
+   },
+   "how_far": "배달 경험이 없으면 이커머스·마켓플레이스 경험으로 '양쪽 균형'을 다룬 사례를 말하면 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14
+   ],
+   "study": [
+    "uber-search"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hyperlocal, real-time ranking using availability, delivery time, location, pricing, and promotion signals",
+   "short": "영업 여부·배달 시간·위치·가격·프로모션을 실시간으로 반영하는 동네 단위 순위.",
+   "why": "자리 소개가 결과는 손님 위치·배달 시간대·상황에 맞아야 한다고 적었습니다.[1] 같은 가게도 지금 배달 40분이면 아래로 내려야 합니다 {추론}.",
+   "actually": {
+    "intro": "보통 이렇게 만듭니다.",
+    "items": [
+     "**먼저 거르기** — 배달 가능 구역 밖·영업 종료 가게를 후보에서 뺀다. 우버이츠는 이 거르기를 벡터 검색 앞에 둔다.[14]",
+     "**실시간 특징** — 지금 예상 배달 시간·주방 혼잡을 온라인 특징 저장소에서 읽는다.[6]",
+     "**자체 지도** — 쿠팡이츠는 배달 시간·경로 예측을 위해 자체 지도 서비스를 만들었다고 공개했다.[41]"
+    ]
+   },
+   "how_far": "특징 파이프라인은 플랫폼 팀이 만들고, 이 자리는 **어떤 실시간 신호를 순위에 넣을지와 그 비용**을 정합니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    14,
+    41
+   ],
+   "study": [
+    "uber-search",
+    "feast-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Multilingual or multi-market ML — particularly Korean and Japanese language and behavioral patterns",
+   "short": "여러 언어·여러 시장 ML 경험, 특히 한국어·일본어와 두 나라 손님 행동.",
+   "why": "조직이 한국 배달·한국 퀵커머스·일본 배달 세 갈래를 함께 봅니다.[4] 업무 2번도 한국·일본 다국어 검색어 처리를 적었습니다.[1]",
+   "actually": {
+    "intro": "두 언어에서 생기는 일입니다.",
+    "items": [
+     "**낱말 자르기** — 한국어·일본어 모두 띄어쓰기만으로 낱말을 못 나눠 형태소 분석기(Nori·Kuromoji)를 쓴다.[30][31]",
+     "**일본어 표기** — 같은 메뉴를 히라가나·가타카나·한자로 다르게 쓴다 {추론}.",
+     "**다국어 임베딩** — 한 모델로 여러 언어를 같은 벡터 공간에 넣는 방법이 있다(BGE-M3).[29]",
+     "**행동 차이** — 시장마다 주문 시간대·선호 요리가 달라 모델을 공유할지 나눌지 정한다 {추론}."
+    ]
+   },
+   "how_far": "언어 처리 세부는 검색·상품 이해 리드가 맡습니다 {추론}. 이 자리는 **한 모델로 갈지, 시장마다 따로 갈지**를 정합니다.",
+   "refs": [
+    1,
+    4,
+    29,
+    30,
+    31
+   ],
+   "study": [
+    "bge-m3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Practical deployment of LLMs, embeddings, or foundation models at production scale with measurable business impact",
+   "short": "LLM·임베딩·파운데이션 모델을 실서비스 규모로 붙여 사업 성과를 낸 경험.",
+   "why": "업무 7번이 LLM 을 비용을 지키며 들이라고 적었습니다.[1] 쿠팡 ML 플랫폼 팀은 LLM 을 검색·광고·카탈로그에 쓰고 증류로 비용을 줄였다고 공개했습니다.[5]",
+   "actually": {
+    "intro": "실서비스 규모란 보통 이런 것입니다.[5]",
+    "items": [
+     "하루 수백만 건 이상의 추론 — 대량 추론은 Ray·vLLM 같은 도구로 돌린다.[5]",
+     "임베딩을 미리 구워 색인에 넣고 정기적으로 바꾼다.[14]",
+     "효과를 A/B 로 잰 기록.[19]"
+    ]
+   },
+   "how_far": "데모가 아니라 **출시 후 숫자**가 있어야 우대가 됩니다.[1]",
+   "refs": [
+    1,
+    5,
+    14,
+    19
+   ],
+   "study": [
+    "coupang-llm-blog",
+    "ai-eng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advertising auction systems, pCTR/pCVR modeling, budget optimization, or programmatic advertising ML",
+   "short": "광고 경매·pCTR/pCVR·예산 최적화·프로그래매틱 광고 ML 경험.",
+   "why": "업무 4번(광고)의 부품을 그대로 우대로 다시 적었습니다.[1] 쿠팡이츠 광고는 매출 비례 수수료·월정액 등 상품을 바꿔 가며 시험 중입니다.[9][10]",
+   "actually": {
+    "intro": "부품별로 보면 이렇습니다.",
+    "items": [
+     "경매 설계 — 순위·과금 규칙.[24]",
+     "pCTR/pCVR — 확률 예측과 보정.[17][18]",
+     "예산 최적화 — 하루 예산을 시간에 나눠 쓰기.[25]",
+     "프로그래매틱 — 사람이 아니라 시스템이 자동 입찰하는 광고 {추론}."
+    ]
+   },
+   "how_far": "업무 4번 줄의 풀이와 같습니다. 광고 경험이 없으면 이 우대를 비우고 검색·추천 쪽으로 두 영역 요건을 채웁니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    17,
+    18,
+    24,
+    25
+   ],
+   "study": [
+    "mcmahan-ctr",
+    "gsp",
+    "smart-pacing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Publications in top venues: NeurIPS, KDD, SIGIR, WWW, RecSys, ACL, EMNLP, CIKM, or equivalent",
+   "short": "NeurIPS·KDD·SIGIR·WWW·RecSys·ACL·EMNLP·CIKM 같은 학회 논문.",
+   "why": "업무 9번이 시니어가 '바깥에도 기여'하게 하라고 적었고,[1] 쿠팡 검색 조직은 실제로 검색 전환 예측 논문을 공개했습니다.[7]",
+   "actually": {
+    "intro": "학회별 성격입니다 {추론}.",
+    "items": [
+     "SIGIR·CIKM — 검색·정보 검색.",
+     "RecSys·WWW·KDD — 추천·웹·데이터 마이닝(광고 포함).",
+     "ACL·EMNLP — 자연어 처리.",
+     "NeurIPS — 머신러닝 전반."
+    ]
+   },
+   "how_far": "논문이 없어도 지원은 됩니다(우대). 있으면 서비스와 이어진 논문을 앞에 둡니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "coupang-cvr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Recruitment Process and Others\nRecruitment Process\nApplication Review - Job Fit Interview - Focus Interview – Offer\nThe exact nature of the recruitment process may vary according to the specific job and may be changed due to scheduling or other circumstances.\nInterview schedules and the results will be informed to the applicant via the e-mail address submitted at the application stage.",
+   "short": "전형은 서류 → 직무 적합 인터뷰 → 집중 인터뷰 → 처우 제안. 일정·결과는 이메일로.",
+   "why": "쿠팡 공고에 공통으로 붙는 전형 안내입니다.[1] 같은 회사 다른 공고도 같은 네 단계를 적었습니다.[2]",
+   "actually": {
+    "intro": "단계별로 보통 이렇습니다 {추론}.",
+    "items": [
+     "서류 — 연수·학위·두 영역 요건을 먼저 본다.",
+     "직무 적합 — 검색·추천·광고 중 내 영역의 설계 질문.",
+     "집중 인터뷰 — 리더십 원칙·조직 이끈 사례.[38]",
+     "처우 제안 — 연봉·직급(Lv.)이 여기서 정해진다."
+    ]
+   },
+   "how_far": "직무·일정에 따라 전형이 바뀔 수 있다고 적었습니다.[1]",
+   "refs": [
+    1,
+    2,
+    38
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Details to Consider\nThis job posting may be closed prior to the stated end date for application if all openings are filled.\nCoupang has the right to rescind an offer of employment if a candidate is found to have submitted false information as part of the application process.\nThose eligible for employment protection (recipients of veteran’s benefits, the disabled, etc.) may receive preferential treatment for employment in accordance with applicable laws.",
+   "short": "자리가 차면 일찍 닫힐 수 있고, 거짓 정보는 합격 취소 사유. 보훈·장애인 등은 법에 따라 우대.",
+   "why": "쿠팡 공고 공통 안내입니다.[1]",
+   "actually": {
+    "intro": "읽을 점입니다.",
+    "items": [
+     "마감일 전에도 닫힐 수 있다 — 관심 있으면 빨리 낸다.[1]",
+     "경력·학위를 사실대로 적는다.[1]",
+     "보훈 대상·장애인 우대는 법을 따른다고 적었다.[1]"
+    ]
+   },
+   "how_far": "지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    1
+   ],
+   "study": []
+  }
+ ],
+ "fit": {
+  "good": [
+   "검색·추천·광고가 서로 숫자를 깎아 먹는 문제를 한 틀로 푸는 데 흥미가 있는 사람[1]",
+   "모델 점수보다 실험으로 증명된 사업 숫자로 말하는 사람[1][19]",
+   "시니어 엔지니어·매니저를 뽑고 키우는 일을 기술 일만큼 좋아하는 사람[1]",
+   "한국·일본 두 시장을 한 조직으로 묶는 문제를 즐기는 사람[1][4]"
+  ],
+  "hard": [
+   "10년 이상·두 영역 이상·조직 리딩·석사 이상이 모두 필수라 문이 매우 좁다[1]",
+   "다섯 영역의 성과 숫자를 한 사람이 책임진다[1]",
+   "근무지는 상하이, 시장은 한국·일본이라 사무소·언어·시간대를 넘나드는 조율이 많다[1][39] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "광고를 늘려 광고 매출이 3% 올랐는데 검색 전환이 0.5% 떨어졌습니다. 출시하겠어요?",
+   "a": "목표·가드레일 지표와 영역끼리 숫자를 바꿔 보는 규칙을 미리 정하는 이유.[1][19]"
+  },
+  {
+   "q": "쿠폰 예산은 그대로인데 늘어난 주문을 두 배로 만들라면?",
+   "a": "업리프트 — 쿠폰으로 바뀌는 손님에게만, 대조군으로 증분 재기.[27]"
+  },
+  {
+   "q": "일본 검색을 한국 모델로 같이 갈까요, 따로 만들까요?",
+   "a": "형태소 분석·다국어 임베딩, 시장별 실패 진단으로 판단.[29][30][31]"
+  },
+  {
+   "q": "LLM 을 쓰자는 제안 다섯 개 중 무엇부터 하겠어요?",
+   "a": "효과 ÷ 비용, 다른 방법으로 못 얻는 효과인지, 증류 가능성.[1][5]"
+  },
+  {
+   "q": "로드맵 첫해에 상품 이해에 사람을 많이 넣는 이유를 사업 쪽에 어떻게 설명하겠어요?",
+   "a": "바닥 일이 위의 모든 모델 가치를 키운다는 공고의 논리를 숫자로.[1]"
+  },
+  {
+   "q": "시니어 엔지니어를 프린시펄로 키운 사례를 말해 주세요.",
+   "a": "조직 만들기 줄 — 기준·기회·바깥 기여.[1][32]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Senior Director, Machine Learning Engineering-Eats",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8179229",
+   "kind": "posting",
+   "date": "2026-12-03",
+   "note": "갱신일(처음 게시 2026-09-07). 요청 번호 R0079194 · eCommerce Engineering · Lv. 7-I · 근무지 Shanghai. 자리 이름 Head of AI & Algorithms — 업무 9·요건 6·우대 6, 전형. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Careers · Senior Staff, Machine Learning Engineer (Coupang Eats Search)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8146344",
+   "kind": "posting",
+   "note": "같은 쿠팡이츠 검색 조직 — 검색어 이해·후보 찾기·관련도·평가, 검색·IR·NLP 10년 이상, 석사 이상(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 3,
+   "title": "원티드 · [쿠팡] Senior Machine Learning Engineer (Eats S&D)",
+   "url": "https://www.wanted.co.kr/wd/366261",
+   "kind": "posting",
+   "note": "마감. 한국·일본의 음식 배달·퀵커머스 검색, LLM 튜닝, A/B 실험"
+  },
+  {
+   "n": 4,
+   "title": "Built In · Staff Machine Learning Engineer (Coupang Eats)",
+   "url": "https://builtin.com/job/staff-machine-learning-engineer-coupang-eats/9698270",
+   "kind": "posting",
+   "note": "내려감. 세 갈래(한국 배달·한국 퀵커머스·일본 배달) 검색, 석사·박사"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering Blog · Accelerating Coupang's AI Journey with LLMs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "kind": "company",
+   "note": "ML 플랫폼 팀 — 검색·광고·카탈로그 쓰임새, LLM 분류기·약한 라벨, CLIP 멀티모달, 증류, Ray+vLLM"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering Blog · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "note": "Feast 특징 저장소·Seldon/Triton 서빙·배포 전 검사·카나리"
+  },
+  {
+   "n": 7,
+   "title": "Pak 외(Coupang) · On the Practice of Scaling Search Conversion Rate Prediction (arXiv 2605.29232)",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "kind": "company",
+   "note": "쿠팡 본 검색 랭킹 논문 — P(구매|손님·검색어·상품)"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Careers · Staff~Sr. Staff, Machine Learning Engineer (Ads Engineering)",
+   "url": "https://www.coupang.jobs/kr/jobs/8012236/sr-staff-machine-learning-engineer-ads-engineering/",
+   "kind": "posting",
+   "note": "쿠팡 본 광고 조직 — 성장·예산·ROAS(같은 회사 다른 풀이에서 읽은 값)"
+  },
+  {
+   "n": 9,
+   "title": "파이낸셜뉴스 · 쿠팡이츠 상단 노출 광고 도입",
+   "url": "https://www.fnnews.com/news/202111041705474170",
+   "kind": "news",
+   "date": "2021-11-04",
+   "note": "매출 비례 수수료, 율은 가게가 정함, 매출이 없으면 비용 없음"
+  },
+  {
+   "n": 10,
+   "title": "머니투데이 · 배달업계, 상생요금제 발표후…프리미엄 광고 전쟁하나",
+   "url": "https://www.mt.co.kr/tech/2025/02/19/2025021715570079359",
+   "kind": "news",
+   "date": "2025-02-19",
+   "note": "쿠팡이츠 프리미엄 광고 — 월 9만 9천 원, 신규 손님 주문 4~35% 선택, 2025-02-10부터 일부 지역 시범"
+  },
+  {
+   "n": 11,
+   "title": "바이라인네트워크 · 쿠팡은 왜 음식배달로 또 한 번 일본에 진출할까",
+   "url": "https://byline.network/2025/01/21_coupangeats/",
+   "kind": "news",
+   "date": "2025-01-21",
+   "note": "로켓나우 2025-01-14 출시·도쿄 미나토구 시험, 현지 법인 CP One Japan, 우버이츠 약 70%"
+  },
+  {
+   "n": 12,
+   "title": "더구루 · 쿠팡, 일본서 '배달영토' 넓힌다…'로켓나우' 열도 5대 도시",
+   "url": "https://www.theguru.co.kr/news/article.html?no=102742",
+   "kind": "news",
+   "date": "2026-06-08",
+   "note": "도쿄 23구·가나가와·사이타마·지바·간사이 6개 부현·나고야·삿포로"
+  },
+  {
+   "n": 13,
+   "title": "바이라인네트워크 · '역대 최대' 기록한 쿠팡이츠·땡겨요·먹깨비",
+   "url": "https://byline.network/2025/11/25_12837731/",
+   "kind": "news",
+   "date": "2025-11-25",
+   "note": "2025년 10월 MAU — 쿠팡이츠 1,230만(배달 앱 2위)"
+  },
+  {
+   "n": 14,
+   "title": "Uber Blog · Evolution and Scale of Uber's Delivery Search Platform",
+   "url": "https://www.uber.com/au/en/blog/evolution-and-scale-of-ubers-delivery-search-platform/",
+   "kind": "reference",
+   "date": "2026-04-14",
+   "note": "다른 회사 — 배달 구역 먼저 거르기·HNSW·지연 −34%·2주마다 색인 교체"
+  },
+  {
+   "n": 15,
+   "title": "DoorDash Engineering · How DoorDash leverages LLMs for better search retrieval",
+   "url": "https://careersatdoordash.com/blog/how-doordash-leverages-llms-for-better-search-retrieval/",
+   "kind": "reference",
+   "date": "2024-11-19",
+   "note": "다른 회사 — LLM 으로 검색어 쪼개기·분류표 잇기(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 16,
+   "title": "Elastic Docs · Reciprocal rank fusion",
+   "url": "https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html",
+   "kind": "reference",
+   "note": "점수 += 1/(k+순위), k 기본 60"
+  },
+  {
+   "n": 17,
+   "title": "McMahan 외 · Ad Click Prediction: a View from the Trenches (KDD 2013)",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Ma 외 · Entire Space Multi-Task Model (ESMM, SIGIR 2018)",
+   "url": "https://arxiv.org/abs/1804.07931",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "목표·가드레일 지표, 표본 비율 어긋남"
+  },
+  {
+   "n": 20,
+   "title": "Covington · Adams · Sargin · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "note": "후보 생성 → 순위 두 단계"
+  },
+  {
+   "n": 21,
+   "title": "Google · Search Quality Rater Guidelines",
+   "url": "https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf",
+   "kind": "reference",
+   "date": "2025-09-11",
+   "note": "Needs Met 등급"
+  },
+  {
+   "n": 22,
+   "title": "Walmart Global Tech · How Walmart uses LLMs to manage its massive product catalogs",
+   "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html",
+   "kind": "reference",
+   "note": "다른 회사 — 추출·검증 모델 분리, 속성별 문턱"
+  },
+  {
+   "n": 23,
+   "title": "Shopify Engineering · How AI agents are evolving Shopify's product taxonomy at scale",
+   "url": "https://shopify.engineering/product-taxonomy-at-scale",
+   "kind": "reference",
+   "note": "다른 회사 — 칸 = 다른 칸 + 속성"
+  },
+  {
+   "n": 24,
+   "title": "Edelman · Ostrovsky · Schwarz · Internet Advertising and the Generalized Second-Price Auction (AER 2007)",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Xu 외 · Smart Pacing for Effective Online Ad Campaign Optimization (KDD 2015)",
+   "url": "https://doi.org/10.1145/2783258.2788615",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Johnson · Lewis · Nubbemeyer · Ghost Ads: Improving the Economics of Measuring Online Ad Effectiveness",
+   "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2620078",
+   "kind": "reference",
+   "note": "광고를 못 본 대조군으로 증분 재기"
+  },
+  {
+   "n": 27,
+   "title": "Gutierrez · Gérardy · Causal Inference and Uplift Modelling: A Review of the Literature (PMLR 67, 2017)",
+   "url": "https://proceedings.mlr.press/v67/gutierrez17a.html",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Wang · Liu · Miao · A Deep Probabilistic Model for Customer Lifetime Value Prediction (2019)",
+   "url": "https://arxiv.org/abs/1912.07753",
+   "kind": "reference",
+   "note": "0원 손님이 많은 LTV 분포"
+  },
+  {
+   "n": 29,
+   "title": "Chen 외 · M3-Embedding (BGE-M3, 2024)",
+   "url": "https://arxiv.org/abs/2402.03216",
+   "kind": "reference",
+   "note": "여러 언어를 한 벡터 공간에"
+  },
+  {
+   "n": 30,
+   "title": "Elastic Docs · Korean (nori) analysis plugin",
+   "url": "https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-nori.html",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Elastic Docs · Japanese (kuromoji) analysis plugin",
+   "url": "https://www.elastic.co/guide/en/elasticsearch/plugins/current/analysis-kuromoji.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Tanya Reilly · The Staff Engineer's Path (O'Reilly, 2022)",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Will Larson · An Elegant Puzzle: Systems of Engineering Management (Stripe Press, 2019)",
+   "url": "https://press.stripe.com/an-elegant-puzzle",
+   "kind": "reference",
+   "note": "팀 크기·팀 나누기·채용"
+  },
+  {
+   "n": 34,
+   "title": "카미유 푸르니에 · 개발 7년차, 매니저 1일차 (한빛미디어, 2020)",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+   "url": "https://jasoseol.com/companies/192",
+   "kind": "reference",
+   "note": "쿠팡(주) 값, 기준일 표기 없음(같은 회사 다른 풀이에서 검색 결과로 확인)"
+  },
+  {
+   "n": 36,
+   "title": "원티드 · 쿠팡 회사 정보 (국민연금 기준 평균 연봉)",
+   "url": "https://www.wanted.co.kr/company/53",
+   "kind": "reference",
+   "note": "2026-09 갱신 값(같은 회사 다른 풀이에서 수집)"
+  },
+  {
+   "n": 37,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A, CEO 보수 배율)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값"
+  },
+  {
+   "n": 38,
+   "title": "Coupang Careers · Why Coupang (리더십 원칙·문화와 복지제도)",
+   "url": "https://www.coupang.jobs/kr/why-coupang/",
+   "kind": "company",
+   "note": "복지 8가지(금액·조건 없음)"
+  },
+  {
+   "n": 39,
+   "title": "Coupang Careers · Shanghai",
+   "url": "https://www.coupang.jobs/en/locations/shanghai/",
+   "kind": "company",
+   "note": "7F, C Block, Changtai Plaza, 2889 JinKe Road, Pudong · 지하철 2호선 진커로역 걸어서 약 5분"
+  },
+  {
+   "n": 40,
+   "title": "Järvelin · Kekäläinen · Cumulated gain-based evaluation of IR techniques (ACM TOIS, 2002)",
+   "url": "https://dl.acm.org/doi/10.1145/582415.582418",
+   "kind": "reference",
+   "note": "NDCG 원 논문"
+  },
+  {
+   "n": 41,
+   "title": "Coupang Engineering (Medium) · Building in-house map service at Eats",
+   "url": "https://medium.com/coupang-engineering/building-in-house-map-service-at-eats-268d5c8913f6",
+   "kind": "company",
+   "date": "2022-10",
+   "note": "배달 시간·경로용 자체 지도. Medium 이 자동 접속을 막아(403) 검색 결과 요약으로만 확인"
+  }
+ ],
+ "caveat": "쿠팡이츠 알고리즘 조직의 실제 구조(팀 수·지표 이름·모델·상하이 팀의 맡은 범위)는 공개되지 않았습니다. 회사 근거는 이 공고, 같은 이츠 검색 조직 공고 3개, 쿠팡 엔지니어링 블로그 2편·검색 랭킹 논문, 쿠팡이츠 광고·일본 진출 기사입니다. 쿠팡이츠 알고리즘 발표 영상은 찾지 못했습니다(받은 영상 없음). 광고·성장·추천·상품 이해의 '보통 이런 것'은 구글·우버·도어대시·월마트·쇼피파이의 공개 글과 논문으로 보였습니다. 쿠팡이츠 광고 상품 조건은 기사 시점(2021·2025) 기준이라 지금과 다를 수 있습니다.",
+ "resources": [
+  {
+   "id": "coupang-llm-blog",
+   "title": "Accelerating Coupang's AI Journey with LLMs",
+   "by": "Coupang Engineering Blog",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/accelerating-coupang-s-ai-journey-with-llms/",
+   "why": "회사가 직접 쓴 LLM 쓰임새(분류·약한 라벨·증류·대량 추론). 업무 6·7번과 우대 4번을 이 회사 말로 읽는다."
+  },
+  {
+   "id": "coupang-cvr",
+   "title": "On the Practice of Scaling Search Conversion Rate Prediction",
+   "by": "Pak 외 · Coupang · arXiv 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2605.29232",
+   "why": "쿠팡 검색 조직의 순위 모델 논문. 추천·순위 줄과 '바깥 기여'가 어떻게 생겼는지 본다."
+  },
+  {
+   "id": "iir-book",
+   "title": "Introduction to Information Retrieval",
+   "by": "Manning · Raghavan · Schütze · Cambridge University Press · 2008",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://nlp.stanford.edu/IR-book/",
+   "why": "색인·점수·평가(NDCG)의 바닥. 검색 줄과 평가 줄을 위해. 전문 무료 공개."
+  },
+  {
+   "id": "ai-powered-search",
+   "title": "AI-Powered Search",
+   "by": "Trey Grainger · Doug Turnbull · Max Irwin · Manning · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.manning.com/books/ai-powered-search",
+   "why": "의미·혼합 검색, 클릭으로 배우는 순위, LLM 을 검색에 붙이기 — 검색 줄을 한 권으로 훑는다."
+  },
+  {
+   "id": "uber-search",
+   "title": "Evolution and Scale of Uber's Delivery Search Platform",
+   "by": "Uber Engineering · 2026-04",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.uber.com/au/en/blog/evolution-and-scale-of-ubers-delivery-search-platform/",
+   "why": "같은 업종(배달) 검색을 지연·비용·색인 교체까지 숫자로. 동네 단위 실시간 순위 우대에 가장 가까운 사례."
+  },
+  {
+   "id": "doordash-llm",
+   "title": "How DoorDash leverages LLMs for better search retrieval",
+   "by": "DoorDash Engineering · 2024-11",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://careersatdoordash.com/blog/how-doordash-leverages-llms-for-better-search-retrieval/",
+   "why": "LLM 으로 검색어를 쪼개고 분류표에 잇는 방법 — 검색어 다시 쓰기 줄의 본보기."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Covington 외 · RecSys 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "why": "후보 생성 → 순위 두 단계 추천의 대표 논문. 개인화·추천 줄."
+  },
+  {
+   "id": "huyen-mlsd",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음 · 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "특징·학습 데이터·배포·모니터링·실험을 한국어로 한 권에. 여러 영역 ML 시스템을 한 틀로 보는 눈."
+  },
+  {
+   "id": "mcmahan-ctr",
+   "title": "Ad Click Prediction: a View from the Trenches",
+   "by": "McMahan 외 · Google · KDD 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.google/pubs/ad-click-prediction-a-view-from-the-trenches/",
+   "why": "대규모 클릭률 예측을 운영하며 생긴 문제와 보정 — pCTR 줄의 고전."
+  },
+  {
+   "id": "esmm",
+   "title": "Entire Space Multi-Task Model (ESMM)",
+   "by": "Ma 외 · Alibaba · SIGIR 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1804.07931",
+   "why": "누른 것만 보이는 전환 데이터의 치우침을 다루는 pCVR 모델."
+  },
+  {
+   "id": "gsp",
+   "title": "Internet Advertising and the Generalized Second-Price Auction",
+   "by": "Edelman · Ostrovsky · Schwarz · AER 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "why": "검색 광고 경매의 순위·과금 규칙이 왜 그렇게 생겼나. 경매 설계 줄의 출발점."
+  },
+  {
+   "id": "smart-pacing",
+   "title": "Smart Pacing for Effective Online Ad Campaign Optimization",
+   "by": "Xu 외 · KDD 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1145/2783258.2788615",
+   "why": "예산을 시간에 나눠 쓰는 페이싱을 성과 목표와 같이 푸는 법 — 예산 줄."
+  },
+  {
+   "id": "uplift-review",
+   "title": "Causal Inference and Uplift Modelling: A Review of the Literature",
+   "by": "Gutierrez · Gérardy · PMLR 67 · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://proceedings.mlr.press/v67/gutierrez17a.html",
+   "why": "쿠폰을 '바뀌는 사람'에게만 주는 업리프트 모델의 정리 — 성장 ML 줄."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트: 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 · 이기홍 · 김기영 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "why": "목표·가드레일 지표, 실험이 깨졌는지 알아보기 — 측정·실험 줄과 '귀속 가능한 성과' 요건의 교과서."
+  },
+  {
+   "id": "google-raters",
+   "title": "Search Quality Rater Guidelines",
+   "by": "Google · 2025-09",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf",
+   "why": "사람 라벨 지침의 실물. 배달 검색용 평가 지침을 직접 써 볼 때 본보기."
+  },
+  {
+   "id": "walmart-llm",
+   "title": "How Walmart uses LLMs to manage its massive product catalogs",
+   "by": "Walmart Global Tech · 2025-05",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://tech.walmart.com/content/walmart-global-tech/en_us/blog/post/using-llms-to-manage-product-catalogs.html",
+   "why": "속성 추출과 검증을 나누고 문턱으로 자동 반영을 가르는 구조 — 상품 이해 줄."
+  },
+  {
+   "id": "shopify-taxonomy",
+   "title": "Beyond classification: How AI agents are evolving Shopify's product taxonomy at scale",
+   "by": "Shopify Engineering",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://shopify.engineering/product-taxonomy-at-scale",
+   "why": "분류표 칸을 속성으로 정의해 서로 다른 분류표를 맞추는 법 — 한일 분류표 맞추기 줄."
+  },
+  {
+   "id": "bge-m3",
+   "title": "M3-Embedding (BGE-M3)",
+   "by": "Chen 외 · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2402.03216",
+   "why": "한국어·일본어를 한 벡터 공간에 넣는 다국어 임베딩 — 다국어 우대 줄."
+  },
+  {
+   "id": "feast-docs",
+   "title": "Feast 문서",
+   "by": "Feast 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.feast.dev/",
+   "why": "쿠팡이 쓰는 특징 저장소. 실시간 신호(배달 시간·영업 여부)를 순위에 넣는 길."
+  },
+  {
+   "id": "ai-eng",
+   "title": "AI 엔지니어링",
+   "by": "칩 후옌 지음 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=AI%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81%20%EC%B9%A9%20%ED%9B%84%EC%98%8C",
+   "why": "파운데이션 모델을 제품에 붙일 때의 평가·비용·서빙 — LLM 쓰임새 줄."
+  },
+  {
+   "id": "hinton-kd",
+   "title": "Distilling the Knowledge in a Neural Network",
+   "by": "Hinton · Vinyals · Dean · 2015",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1503.02531",
+   "why": "큰 모델의 답으로 작은 모델을 가르치는 증류의 원 논문 — 비용을 지키는 LLM 도입."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "로드맵 쓰기·여러 팀 움직이기 — 프린시펄급 기술 리더 요건."
+  },
+  {
+   "id": "elegant-puzzle",
+   "title": "An Elegant Puzzle: Systems of Engineering Management",
+   "by": "Will Larson · Stripe Press · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://press.stripe.com/an-elegant-puzzle",
+   "why": "팀 크기·팀 나누기·빠른 성장기 채용 — 조직 만들기 요건."
+  },
+  {
+   "id": "manager-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "why": "팀장 → 매니저의 매니저로 가는 단계. 엔지니어와 매니저가 섞인 조직을 이끈다는 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "다섯 영역의 지도 그리기",
+   "time": "2주",
+   "goal": "검색·추천·광고·성장·상품 이해가 각각 어떤 숫자를 올리고 어디서 부딪치는지 한 장에 그린다.",
+   "resources": [
+    "huyen-mlsd",
+    "iir-book",
+    "coupang-llm-blog"
+   ],
+   "task": "가상 배달 앱(가게 300곳·손님 1만 명)을 정하고, 다섯 영역마다 목표 지표 1개·가드레일 2개·서로 부딪치는 지점을 표 한 장으로 만든다."
+  },
+  {
+   "title": "검색·추천 바닥",
+   "time": "3주",
+   "goal": "BM25·벡터 검색·두 단계 추천을 직접 돌려 NDCG 로 비교한다.",
+   "resources": [
+    "ai-powered-search",
+    "uber-search",
+    "youtube-dnn"
+   ],
+   "task": "가상 메뉴 3,000개로 글자·의미·혼합 검색을 만들고, 배달 가능 구역 거르기를 앞에 둔 경우와 뒤에 둔 경우의 NDCG·지연을 잰다."
+  },
+  {
+   "title": "광고와 성장",
+   "time": "3주",
+   "goal": "pCTR·GSP 경매·예산 페이싱·쿠폰 업리프트를 작은 시뮬레이션으로 설명한다.",
+   "resources": [
+    "mcmahan-ctr",
+    "gsp",
+    "smart-pacing",
+    "uplift-review"
+   ],
+   "task": "가상 광고주 20곳·하루 10만 노출로 경매와 페이싱을 시뮬레이션하고, 쿠폰 실험 데이터를 만들어 업리프트 상위 20% 에만 줬을 때 늘어난 주문을 전원 지급과 비교한다."
+  },
+  {
+   "title": "평가 틀과 LLM 비용",
+   "time": "2주",
+   "goal": "사람 라벨 지침·LLM 자동 평가·A/B 가드레일을 묶은 품질 기준 문서를 쓴다.",
+   "resources": [
+    "kohavi-ko",
+    "google-raters",
+    "walmart-llm"
+   ],
+   "task": "검색어 50개에 직접 관련도를 매기고 LLM 라벨과 일치율을 잰다. LLM 메뉴 속성 추출 1,000건의 정밀도와 건당 비용을 같은 표에 놓는다."
+  },
+  {
+   "title": "로드맵과 조직",
+   "time": "계속",
+   "goal": "3년 로드맵과 팀 구성안을 한 쪽씩 쓴다.",
+   "resources": [
+    "staff-path",
+    "elegant-puzzle",
+    "manager-path-ko"
+   ],
+   "task": "1~4단계 결과로 '상품 이해 → 검색·추천 → 광고·성장' 순서의 3년 로드맵, 분기별 지표, 팀별 인원(엔지니어·매니저)을 쓰고 '하지 않을 것' 세 가지를 적는다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 근무지는 상하이라 한국 숫자를 그대로 쓸 수 없다. 아래는 모두 **쿠팡 회사 전체 값**(물류 인력 포함)이라 시니어 디렉터 보수와 거리가 멀다 — 금액은 처우 제안 단계에서 정해진다",
+  "rows": [
+   {
+    "label": "쿠팡(주) 신입 초봉",
+    "value": "약 3,531만원",
+    "amount": 3531,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "자소설닷컴이 공공데이터로 계산한 한국 법인 값. 기준 연도·직군 구분 없음 [35]"
+   },
+   {
+    "label": "쿠팡(주) 직원 평균",
+    "value": "약 5,175만원",
+    "amount": 5175,
+    "basis": "공공데이터 집계",
+    "peer": true,
+    "note": "같은 집계의 평균. 경력·직군이 섞인 한국 법인 전체 값 [35]"
+   },
+   {
+    "label": "쿠팡 국민연금 기준 평균 연봉",
+    "value": "약 5,856만원",
+    "amount": 5856,
+    "basis": "국민연금 가입 정보 추정 · 2026년 9월",
+    "note": "원티드가 국민연금 납부액으로 추정한 값. 보험료 상한 때문에 고연봉자는 낮게 잡힌다 [36]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값 [37]"
+   }
+  ],
+  "how": "쿠팡은 미국 상장사 쿠팡 Inc.라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **국내 공시 숫자 없음**. 위 한국 값은 상하이 근무 보수가 아니고, 평균은 초봉이 아니다. 이 자리의 직급은 Lv. 7-I 로 적혀 있고 [1] 전형 끝이 처우 제안이라 금액은 그때 정해진다 [1] {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "열린 문화",
+    "detail": "칸막이와 위계 대신 열린 업무 공간"
+   },
+   {
+    "name": "보험",
+    "detail": "임직원과 직계가족을 보장하는 단체 상해보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "가족 행사·모임을 위한 유급휴가"
+   },
+   {
+    "name": "교육",
+    "detail": "외국어와 업무 스킬 교육 프로그램"
+   },
+   {
+    "name": "글로벌 협업",
+    "detail": "여러 나라가 함께하는 프로젝트와 협업 기회"
+   },
+   {
+    "name": "사내 행사",
+    "detail": "게임·음식이 있는 사내 이벤트"
+   },
+   {
+    "name": "휴게·식당",
+    "detail": "휴게 공간과 사내 카페테리아"
+   },
+   {
+    "name": "유연근무",
+    "detail": "근무시간 조정, 재택근무 가능"
+   }
+  ],
+  "note": "쿠팡 채용 사이트 'Why Coupang'(한국어)의 '문화와 복지제도'다 [38]. 이 공고에는 복리후생 칸이 없다 [1]. 한국 기준 안내라 상하이 사무소에 그대로 적용되는지는 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "쿠팡 상하이 사무소 (창타이 광장 C동 7층)",
+  "address": "중국 상하이시 푸둥신구 진커로(金科路) 2889, 창타이 광장(长泰广场) C동 7층",
+  "map_url": "https://map.naver.com/p/search/%EC%83%81%ED%95%98%EC%9D%B4%20%EC%B0%BD%ED%83%80%EC%9D%B4%20%EA%B4%91%EC%9E%A5",
+  "near": "지하철 2호선 진커로역에서 걸어서 약 5분 [39]",
+  "note": "공고 근무지는 'Shanghai, China' 하나다 [1]. 주소는 쿠팡 채용 사이트의 상하이 근무지 페이지 값이다 [39]. 시장은 한국·일본이라 서울 조직과 함께 일한다 [1] {추론}."
+ }
+}

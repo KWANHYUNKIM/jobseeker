@@ -1,0 +1,1223 @@
+{
+  "id": "roblox-metrics-platform-principal-engineer",
+  "company": "Roblox",
+  "role": "Principal Software Engineer — Metrics Platform(Data Infra)",
+  "team": "Data Infra — 지표 플랫폼",
+  "jobs": [
+    "ats-greenhouse:roblox:8029695"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 안에서 'DAU(하루 사용자)'·'D1 잔존율' 같은 **지표의 정의를 한 곳에 등록하고, 찾고, 버전을 매기고, 주인을 정하는 플랫폼**의 몇 년짜리 설계를 정하는 자리입니다.[1] 그 정의 하나가 Spark·Flink·OLAP·피처 플랫폼 어디에서 계산돼도 같은 숫자가 나오게 잇는 것이 핵심이고, LLM 으로 지표를 찾고 쓰는 '에이전트 창구'도 업무에 적혔습니다.[1]",
+    "env": "회사 분석 이벤트는 하루 2조 건이 넘고[3], 크리에이터 대시보드는 Druid 위에서 하루 600만 건 넘는 질의에 답합니다.[2] ML 피처 저장소는 Feast 위에 직접 지었고 피처 900개 넘게를 100개 넘는 피처 서비스가 나눠 씁니다.[5] 미국 샌머테이오 본사, 화·수·목 출근, 기본급 연 29만 5,250~34만 5,040달러입니다.[1]",
+    "oneline": "지표 계산 코드를 쓰는 사람이 아니라 **'이 숫자는 무엇이고 누가 책임지며 어디서 계산돼도 같다'는 약속**을 회사 전체에 세우는 사람. 설계만큼 여러 팀을 설득하는 일이 크다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Set the technical vision: Define the long-term architecture and evolution of the metrics platform, including metric registration, discovery, versioning, ownership, dependencies, and governance.",
+      "short": "지표를 등록·검색·버전 관리하고 주인·의존·규칙을 정하는 플랫폼의 몇 년짜리 설계도를 그리는 일.",
+      "why": "같은 이름의 지표를 팀마다 따로 계산하면 숫자가 갈립니다. 우버는 30개 넘는 팀·1만 개 넘는 지표를 살펴보니 인기 지표 하나가 필터만 다른 사본으로 10~100배 불어나 있었다고 적었습니다.[11] 로블록스는 수집 쪽에서 같은 문제를 겪었습니다 — 예전 단일 표(events_hourly)는 이벤트 문서·이력·주인이 없어 추적이 어려웠고, 이벤트마다 스키마와 주인을 적게 바꿨습니다.[3] 이 자리는 그 일을 **지표 차원에서** 하는 것입니다.[1]",
+      "actually": {
+        "intro": "공고가 꼽은 여섯 낱말을 하나씩 풀면 이렇습니다.[1]",
+        "items": [
+          "**registration(등록)** — 지표 이름·계산식·원천 표·시간 기준·단위를 정해진 양식(YAML 같은 설정 파일)으로 적어 한 저장소에 넣는다. dbt 는 이 정의를 git 에 두고 데이터·사업 팀이 검토해 승인하라고 권한다.[12]",
+          "**discovery(검색)** — '결제 전환율'을 찾으면 이미 있는 정의가 나와야 새로 만들지 않는다. 데이터 카탈로그(DataHub 같은 메타데이터 플랫폼)가 표·대시보드·모델을 한 검색창에서 찾게 하는 것과 같은 일이다.[15]",
+          "**versioning(버전)** — 'DAU 에서 봇을 뺀다'처럼 정의가 바뀌면 v1·v2 를 남겨 지난 숫자와 새 숫자를 구분한다. Feast 는 피처 정의가 바뀔 때마다 버전 스냅숏을 남기는 기능을 시험 중이다.[16]",
+          "**ownership(주인)** — 숫자가 틀리면 누구에게 묻나. 우버는 조직별 검증 위원회와 '등급(tiering)'으로 중요한 지표일수록 승인 단계를 늘렸다.[11]",
+          "**dependencies(의존)** — ARPDAU 는 DAU 를 나눗셈 분모로 쓴다. 한 지표를 바꾸면 어느 지표·대시보드·실험이 흔들리는지 그래프로 알아야 한다(아래 예시).",
+          "**governance(규칙)** — 누가 지표를 만들고 바꿀 수 있나, 개인 정보가 든 원천의 접근 권한이 지표에도 따라가나. 우버는 원천 표의 접근 규칙을 미리 계산한 지표 저장소까지 물려준다고 적었다.[11]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "정의 하나를 바꾸면 어디까지 흔들리나 — 의존 그래프",
+          "body": "가상 의존: DAU → 국가별 DAU·D1 잔존율·ARPDAU → 대시보드·실험 결과. DAU 를 v2(봇 제외)로 바꾸면 너비 우선으로 따라가 영향받는 곳 6개를 뽑는다. 이 목록이 '바꾸기 전에 누구에게 알릴지'가 된다.",
+          "lang": "python",
+          "code": "from collections import deque\nDEPS = {\n    \"dau\": [\"dau_by_country\", \"d1_retention\", \"arpdau\"],\n    \"d1_retention\": [\"exp_results:home-v3\", \"dash:creator-overview\"],\n    \"arpdau\": [\"dash:finance-weekly\"],\n    \"dau_by_country\": [\"dash:creator-overview\"],\n}\ndef impact(root):\n    seen, q = [], deque([root])\n    while q:\n        for y in DEPS.get(q.popleft(), []):\n            if y not in seen:\n                seen.append(y); q.append(y)\n    return seen\nprint(\"dau v2 영향:\", impact(\"dau\"))\n\n# dau v2 영향: ['dau_by_country', 'd1_retention', 'arpdau',\n#   'dash:creator-overview', 'exp_results:home-v3', 'dash:finance-weekly']"
+        }
+      ],
+      "how_far": "무슨 지표가 회사에 중요한지는 데이터 과학·제품 쪽이 정하고, 이 자리는 **그 정의가 사는 집(등록부)과 규칙**을 맡습니다.[1] {추론} 최소선은 '지표 하나의 일생 — 제안 → 검토 → 등록 → 바뀜 → 퇴역'을 단계별로 그리고, 각 단계에서 누가 무엇을 승인하는지 문서로 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        3,
+        11,
+        12,
+        15,
+        16
+      ],
+      "study": [
+        "uber-umetric",
+        "dbt-metricflow",
+        "datahub",
+        "fde-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Establish shared semantics: Design the contracts and standards that let analytics and compute systems consume metric definitions consistently, without coupling those definitions to one execution engine.",
+      "short": "지표 정의를 특정 엔진에 묶지 않고, 어느 시스템이 읽어도 같은 뜻이 되도록 약속(계약)과 표준을 만드는 일.",
+      "why": "로블록스 데이터는 Spark·Trino(일괄 질의)·Druid(대시보드)·Flink(실시간)를 오갑니다.[2][5] 회사는 Druid 에서 쓰는 스케치(근사 요약)를 Spark·Trino 에서도 같은 이진 형식으로 쓰도록 공용 함수 라이브러리를 만든 적이 있습니다 — '엔진이 달라도 같은 값'을 맞춘 작은 사례입니다.[2] 이 줄은 그 일을 **지표 정의 전체**로 넓히라는 요구입니다.[1]",
+      "actually": {
+        "intro": "'공유된 의미(semantics)'는 이름이 같으면 계산도 같다는 뜻입니다. 막는 방법은 정의를 엔진 밖에 두는 것입니다.",
+        "items": [
+          "**정의와 실행을 가른다** — 정의에는 '무엇을 센다'(원천·필터·집계·시간 단위)만 적고, 'SQL 을 어떻게 쓴다'는 엔진별 번역기가 맡는다. dbt MetricFlow 가 이렇게 한다 — 정의는 YAML, SQL 은 도구가 만든다.[12]",
+          "**계약(contract)** — 정의를 읽는 쪽이 기대해도 되는 것: 지표 이름·버전·단위·허용 차원(국가·기기 등)·시간대. 이 모양이 바뀌면 버전을 올린다.{추론}",
+          "**읽는 창구를 표준으로** — dbt 시맨틱 레이어는 같은 정의를 GraphQL·JDBC·파이썬 API 로 내주고, 정의가 바뀌면 부르는 모든 곳에서 새 정의가 쓰인다고 적었다.[13]",
+          "**밖으로 나가는 지표도 같은 정의를 탄다** — 로블록스는 크리에이터용 분석 API 가 받는 지표·차원 목록을 문서로 공개한다. 사내 정의와 이 목록이 어긋나면 크리에이터가 보는 숫자와 사내 숫자가 갈린다.[6] {추론}",
+          "**엔진마다 다른 것은 숨기지 않는다** — 정확한 중복 제거 개수(Spark)와 근사 개수(Druid 스케치)는 다르다. 정의에 '이 지표는 근사 허용, 오차 몇 %'를 적어 두는 것도 계약이다.[2] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "정의는 하나, SQL 은 엔진마다",
+          "body": "DAU 정의(원천·시간 열·집계·필터)를 딕셔너리 하나로 두고 Spark SQL 과 Druid SQL 로 번역한다. Druid 쪽은 회사가 쓰는 Theta 스케치 근사 함수로 바뀐다 — 그래서 '근사 허용'이 정의에 들어가야 한다.",
+          "lang": "python",
+          "code": "METRIC = {\"name\": \"dau\", \"version\": 2, \"source\": \"events.session_start\",\n          \"time\": \"event_ts\", \"measure\": (\"count_distinct\", \"user_id\"),\n          \"filters\": [\"is_bot = false\"]}\n\ndef compile_sql(m, engine):\n    col = m[\"measure\"][1]\n    if engine == \"spark\":\n        day, val = f\"date_trunc('day', {m['time']})\", f\"count(DISTINCT {col})\"\n    elif engine == \"druid\":\n        day, val = \"TIME_FLOOR(__time, 'P1D')\", f\"APPROX_COUNT_DISTINCT_DS_THETA({col})\"\n    where = \" AND \".join(m[\"filters\"])\n    return f\"SELECT {day} AS d, {val} AS {m['name']} FROM {m['source']} WHERE {where} GROUP BY 1\"\n\nfor e in (\"spark\", \"druid\"):\n    print(e, \"->\", compile_sql(METRIC, e))\n\n# spark -> SELECT date_trunc('day', event_ts) AS d, count(DISTINCT user_id) AS dau FROM events.session_start WHERE is_bot = false GROUP BY 1\n# druid -> SELECT TIME_FLOOR(__time, 'P1D') AS d, APPROX_COUNT_DISTINCT_DS_THETA(user_id) AS dau FROM events.session_start WHERE is_bot = false GROUP BY 1"
+        }
+      ],
+      "how_far": "최소선은 지표 정의 양식(필드 목록·필수 여부·버전 규칙)을 직접 설계하고, 그 양식에서 두 엔진 이상의 질의를 만들어 결과를 맞춰 본 경험입니다.[12] {추론} 이 팀 수준은 그 양식을 분석·ML·실시간 팀이 **모두 받아들이게** 하는 것입니다.[1]",
+      "refs": [
+        1,
+        2,
+        5,
+        6,
+        12,
+        13
+      ],
+      "study": [
+        "dbt-metricflow",
+        "dbt-sl",
+        "rbx-theta"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Connect definitions to data: Guide the architecture for turning logical metric definitions into physical materializations and serving locations across Spark, Flink, OLAP, and feature platforms.",
+      "short": "글로 된 지표 정의를 실제 계산 결과(표·실시간 값·피처)로 만들고, 어디서 꺼내 쓰는지까지 잇는 구조를 이끄는 일.",
+      "why": "같은 지표가 쓰이는 곳이 넷입니다 — 하루치 보고서(Spark), 실시간 경보(Flink), 대시보드(Druid 같은 OLAP), 추천 모델의 입력(피처 플랫폼).[1] 로블록스 피처 저장소는 일괄·실시간 피처 변환을 같은 정의 언어로 적고 실시간 쪽은 Flink 로 돌리며, 하루 약 700억 건을 P99 50ms 로 내줍니다.[5] 정의와 계산 결과가 따로 놀면 모델이 본 '지난 7일 플레이 시간'과 대시보드의 같은 이름 숫자가 달라집니다.{추론}",
+      "actually": {
+        "intro": "logical(논리) → physical(물리)는 '무엇을 센다'를 '어디에 어떤 모양으로 저장한다'로 바꾸는 일입니다.",
+        "items": [
+          "**materialization(물리화)** — 정의를 미리 계산해 표로 남기는 것. 우버 uMetric 은 같은 정의를 즉석 질의로 돌리거나, 일괄·스트리밍 작업으로 미리 계산하는 것 중에서 고를 수 있게 했다.[11]",
+          "**Spark** — 하루치를 정확히 다시 센다. 회사 스케치 계산의 대부분이 Spark 에서 돈다.[2]",
+          "**Flink** — 이벤트가 오는 대로 센다. 피처 플랫폼의 실시간 피처도 Flink 다.[5][28]",
+          "**OLAP** — Druid 는 넣을 때 미리 합치는 롤업과 근사 개수를 갖춘 조회 저장소다 — 대시보드처럼 빠른 질의에 맞고, 큰 표끼리 조인이나 키 단위 수정에는 약하다.[18]",
+          "**feature platform** — 모델 학습용(과거 시점 값)과 서빙용(지금 값) 두 저장소가 있다. Feast 는 TTL(유효 기간)이 지난 값을 서빙에서 '너무 오래됨'으로 돌려준다.[16]",
+          "**serving location(꺼내는 곳)** — 정의 등록부가 '이 지표 v2 는 이 표·이 Druid 데이터소스·이 피처 서비스에 있다'를 함께 적어야 쓰는 쪽이 찾는다.{추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "지표 정의 하나가 네 곳의 값이 되는 길(공고의 낱말을 순서대로 놓은 것)",
+          "steps": [
+            "지표 등록부 · 정의(원천·필터·집계·버전·주인)",
+            "번역기 · 엔진별 계산 계획(SQL·작업)으로 바꿈",
+            "Spark · 하루치 정확한 표",
+            "Flink · 실시간 값",
+            "Druid 등 OLAP · 대시보드용 롤업",
+            "피처 플랫폼 · 모델 입력",
+            "등록부에 '어디 있나'를 되적음"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "각 엔진·저장소는 다른 팀이 운영합니다(ML 플랫폼·크리에이터 분석 등은 따로 수석을 뽑습니다).[7][10] 이 자리는 **정의가 계산 결과로 내려가는 길의 모양**을 정하고, 어느 지표를 어디에 물리화할지 기준(얼마나 자주 쓰나, 얼마나 빨라야 하나)을 세웁니다.[1] {추론}",
+      "refs": [
+        1,
+        2,
+        5,
+        7,
+        10,
+        11,
+        16,
+        18,
+        28
+      ],
+      "study": [
+        "uber-umetric",
+        "rbx-inference",
+        "feast-docs",
+        "druid-docs",
+        "flink-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead cross-team initiatives: Build alignment across Data Infra, data engineering, analytics, and ML teams; resolve architectural boundaries and dependencies; and drive adoption of shared platform capabilities.",
+      "short": "데이터 인프라·데이터 엔지니어링·분석·ML 팀의 경계를 정리하고, 공용 플랫폼을 실제로 쓰게 만드는 일.",
+      "why": "지표 플랫폼은 남이 써야 값이 생깁니다. 같은 회사의 다른 공고를 보면 이 경계에 걸친 자리가 여럿입니다 — 데이터 도구 팀(품질·계보·메타데이터·주인)[8], 크리에이터 데이터 과학의 '시맨틱 레이어·데이터 계약' 담당[9], ML 플랫폼[10]. 누가 어디까지 맡을지 정하지 않으면 지표 정의가 세 군데 생깁니다.{추론}",
+      "actually": {
+        "items": [
+          "**경계 정하기** — 예: 지표 정의는 지표 플랫폼, 표의 품질 검사·계보는 데이터 도구 팀, 피처 서빙은 ML 플랫폼.[8][10] {추론}",
+          "**의존 풀기** — 지표 플랫폼이 계보(어떤 표에서 왔나)를 쓰려면 도구 팀의 메타데이터를 읽어야 한다. 그 API 를 언제 누가 만드나가 실제 협상거리다.{추론}",
+          "**채택(adoption)** — 회사 수집 개편은 새 구조로 옮기기 전에 6개월 동안 두 길에 같이 써서 결과를 맞춰 봤다 — 남의 팀이 옮기게 하려면 이런 증거가 필요하다.[3]",
+          "Staff 이상 엔지니어 글은 이 일을 '후원자 찾기 → 문제를 같이 정의 → 작게 증명 → 끝까지 챙기기'로 나눈다.[25]"
+        ]
+      },
+      "how_far": "최소선은 내 팀 밖 두세 팀이 바뀌어야 끝나는 과제를 끝까지 마치고, '몇 팀이 몇 개 지표를 옮겼나'처럼 채택을 숫자로 보인 경험입니다.{추론}",
+      "refs": [
+        3,
+        8,
+        9,
+        10,
+        25
+      ],
+      "study": [
+        "staffeng",
+        "staff-path",
+        "datamesh-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Raise reliability and efficiency: Set expectations for scalability, observability, resilience, data correctness, and operational ownership across the metric lifecycle.",
+      "short": "지표가 만들어져 쓰이다 퇴역할 때까지 확장성·관측·장애 견딤·정확성·운영 책임의 기준을 세우는 일.",
+      "why": "지표의 신선도(얼마나 최신인가)는 원천 중 가장 늦은 것을 따라갑니다 — 우버는 모든 원천이 신선도·데이터센터 간 일치·완전성·중복 검사를 통과해야 지표가 통과한다고 적었습니다.[11] 로블록스 수집은 '3시간 안 착지' 목표를 자주 놓치다가 평균 약 15분으로 줄였습니다 — 지표 쪽 기준도 이런 숫자 위에 섭니다.[3]",
+      "actually": {
+        "items": [
+          "**scalability** — 지표 수·질의 수가 늘어도 등록부와 번역기가 버티나. 크리에이터 분석 Druid 는 하루 600만 건 넘는 질의를 받는다.[2]",
+          "**observability(관측)** — 지표마다 '마지막 계산 시각·건수·지난주 대비 변화'를 보이게 한다.{추론}",
+          "**resilience** — 한 엔진이 멈추면 다른 물리화로 물러서거나 '늦음' 표시를 낸다.{추론}",
+          "**data correctness** — 같은 지표를 Spark 와 Druid 에서 뽑아 차이가 허용 오차 안인지 날마다 맞춘다.{추론}",
+          "**operational ownership** — 지표마다 당번이 있는 주인 팀과 SLO(예: '다음 날 9시까지 99.5% 날짜 준비')를 붙인다.[26]"
+        ]
+      },
+      "how_far": "관측 도구 자체는 회사 공용 것을 쓰고, 이 자리는 **지표 단위로 무엇을 재고 누가 깨어나나**를 정합니다.{추론} 최소선은 데이터 파이프라인에 신선도·완전성 SLO 를 걸어 본 경험입니다.[26]",
+      "refs": [
+        2,
+        3,
+        11,
+        26
+      ],
+      "study": [
+        "sre-book",
+        "uber-umetric"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Develop technical leaders: Mentor engineers, improve technical decision-making across teams, and create leverage through reusable designs, APIs, and engineering practices.",
+      "short": "엔지니어를 키우고, 여러 팀의 기술 결정 방식을 낫게 하며, 다시 쓰는 설계·API·관행으로 일을 몇 배로 만드는 일.",
+      "why": "수석 한 명이 모든 설계를 볼 수 없어서, 결정할 수 있는 사람을 키우고 결정을 돕는 틀(양식·API)을 남기는 것이 곧 처리량입니다.[25] {추론}",
+      "actually": {
+        "items": [
+          "**멘토링** — 설계 검토를 같이 하다 넘기기, 지표 정의 검토자를 길러 내기.{추론}",
+          "**결정 방식** — 설계 결정 기록(왜 이걸 골랐고 무엇을 버렸나)을 남기는 습관을 여러 팀에 퍼뜨리기.[25]",
+          "**leverage(지렛대)** — 지표 정의 SDK·검증 도구처럼 한 번 만들면 수백 개 지표가 같이 좋아지는 것. 회사 피처 저장소가 정의 언어 하나로 피처 900개 넘게를 나눠 쓰게 한 것이 같은 생각이다.[5]"
+        ]
+      },
+      "how_far": "최소선은 다른 엔지니어가 큰 과제를 이끌도록 도운 사례와, 여러 팀이 쓴 공용 라이브러리·API 하나를 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        5,
+        25
+      ],
+      "study": [
+        "staff-path",
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Shape platform interaction: Explore self-service and agent-assisted workflows for metric discovery and use, with appropriate validation and governance.",
+      "short": "사람이 스스로, 또는 AI 에이전트의 도움으로 지표를 찾아 쓰는 방식을 시험하되, 검증과 규칙을 붙이는 일.",
+      "why": "같은 회사 크리에이터 데이터 과학 수석 공고도 'AI 로 하는 분석의 바탕'으로 표 문서화·시맨틱 레이어·데이터 계약을 꼽았습니다.[9] AI 가 SQL 을 쓰게 하려면 '어느 표의 무엇이 DAU 인가'를 정확히 알려 줄 곳이 있어야 하고, 지표 등록부가 그 자리입니다.{추론}",
+      "actually": {
+        "items": [
+          "**self-service(스스로)** — 지표 이름을 검색하면 정의·주인·어디서 꺼내나가 나오고, 버튼 하나로 차원별 숫자를 본다.[13] {추론}",
+          "**agent-assisted(에이전트 도움)** — '지난달 국가별 D7 잔존'을 물으면 에이전트가 등록부에서 지표를 찾아 질의를 만든다. dbt 는 시맨틱 레이어를 MCP 서버로 AI 도구에 붙일 수 있다고 적었다.[13]",
+          "**validation(검증)** — 링크드인 사내 text-to-SQL 챗봇은 내부 시험셋에서 답의 53%가 맞거나 거의 맞았다 — 절반은 틀릴 수 있다는 뜻이라, 등록된 지표만 쓰게 하거나 결과를 등록된 값과 맞추는 장치가 필요하다.[19]",
+          "**governance** — 에이전트도 사람과 같은 접근 권한만 갖게 한다.[11] {추론}"
+        ]
+      },
+      "how_far": "공고 낱말이 'Explore(탐색)'입니다 — 완성품이 아니라 시험해서 방향을 정하는 단계라는 뜻입니다.[1] {추론}",
+      "refs": [
+        1,
+        9,
+        11,
+        13,
+        19
+      ],
+      "study": [
+        "dbt-sl",
+        "text2sql-li"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Agentic Interface: Embed AI/ML capabilities within our data platform, leveraging LLMs for data discovery and generation, building autonomous, self-serve mechanisms for platform interaction layer.",
+      "short": "LLM 으로 데이터를 찾고 만들게 하는 기능을 데이터 플랫폼 안에 넣어, 사람 손 덜 타는 창구를 만드는 일.",
+      "why": "위 줄이 '탐색'이라면 이 줄은 실제로 **플랫폼 안에 심는 일**입니다.[1] 링크드인은 메타데이터·과거 질의 기록·위키·코드를 묶은 지식 그래프를 만들고, 에이전트가 맥락을 골라 SQL 을 쓰고 잘못 지어낸 표 이름을 고치게 했습니다(주간 사용자 300명 넘음).[19]",
+      "actually": {
+        "items": [
+          "**data discovery** — 질문에 맞는 표·지표를 찾는 단계. 링크드인 글은 팀별로 쓰는 표를 묶어 후보를 좁혔다.[19]",
+          "**generation** — 질의·지표 정의 초안·문서를 LLM 이 만든다. 사람이 검토해 등록하면 등록부가 정답 창고가 된다.{추론}",
+          "**autonomous, self-serve** — 사람에게 묻지 않고 끝나는 흐름. 단, 등록되지 않은 계산은 '추정'으로 표시하는 규칙이 같이 가야 한다.{추론}",
+          "**재료** — 등록부의 정의·주인·계보(OpenLineage 같은 표준이 작업·실행·데이터셋 단위로 기록한다)가 에이전트가 읽을 맥락이다.[14]"
+        ]
+      },
+      "how_far": "어떤 LLM·도구를 쓰는지는 공고에 없습니다.[1] 최소선은 메타데이터를 검색해 LLM 에 넣고 결과 SQL 을 정답과 맞추는 작은 평가셋을 만들어 본 경험입니다.[19] {추론}",
+      "refs": [
+        1,
+        14,
+        19
+      ],
+      "study": [
+        "text2sql-li",
+        "openlineage",
+        "datahub"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "B.S. equivalent in CS or sufficient experience.",
+      "short": "컴퓨터공학 학사 또는 그만한 실무 경험이면 된다 — 학위가 필수는 아니다.",
+      "why": "'또는 충분한 경험'이 붙어 있어 학위 대신 경력으로 갈음할 수 있습니다.[1] 바로 다음 줄이 10년 경력이라 실제 기준은 경력 쪽입니다.{추론}",
+      "how_far": "자료구조·분산 시스템·데이터베이스 기초를 면접에서 설명할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience building, designing, testing and maintaining production-grade, large-scale distributed systems.",
+      "short": "대규모 분산 시스템을 만들고·설계하고·시험하고·운영한 경력 10년 이상.",
+      "why": "지표 플랫폼은 여러 엔진에 걸친 분산 시스템입니다 — 등록부 서비스, 번역기, 물리화 작업, 조회 API 가 각각 장애가 날 수 있습니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "네 동사(만들기·설계·시험·운영)가 다 적혔다 — 설계만 해 본 경력보다 운영까지 책임진 경력을 본다는 뜻이다.[1] {추론}",
+          "분산 시스템 기본기: 복제·분할·일관성·장애 시 재시도와 멱등성.[29]"
+        ]
+      },
+      "how_far": "숫자 10년보다 '규모'가 핵심 낱말입니다 — 초당 처리량·데이터 크기·팀 수를 이력서에 적을 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        29
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Extensive experience designing and delivering production-grade distributed systems or data platforms.",
+      "short": "분산 시스템이나 데이터 플랫폼을 설계해 실제 운영까지 내보낸 경험이 많아야 한다.",
+      "why": "앞 줄이 연차라면 이 줄은 **끝까지 내보낸 것(delivering)**의 양입니다.[1] 회사 수집 개편처럼 설계 → 그림자 운영 → 전환까지 간 경험을 찾습니다.[3] {추론}",
+      "how_far": "최소선은 설계부터 운영 전환까지 직접 이끈 플랫폼 두세 개를 '무엇을 · 몇 팀이 · 어떤 숫자로' 설명하는 것입니다.{추론}",
+      "refs": [
+        1,
+        3
+      ],
+      "study": [
+        "fde-ko",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A record of setting technical direction for systems that span multiple teams or product areas.",
+      "short": "여러 팀·여러 제품에 걸친 시스템의 기술 방향을 정해 본 기록이 있어야 한다.",
+      "why": "업무 첫 줄(몇 년짜리 설계도)과 넷째 줄(여러 팀 정렬)을 이미 해 본 증거를 보겠다는 뜻입니다.[1] 같은 회사 데이터 도구 수석 공고도 같은 요구를 합니다.[8]",
+      "how_far": "'내가 정한 방향 → 따른 팀 수 → 바뀐 숫자'를 한 줄로 쓸 수 있어야 합니다.[25] {추론}",
+      "refs": [
+        1,
+        8,
+        25
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep experience in one or more areas such as data platforms, metadata and catalog systems, semantic layers, analytical systems, or large-scale data processing.",
+      "short": "데이터 플랫폼·메타데이터/카탈로그·시맨틱 레이어·분석 시스템·대규모 처리 중 하나 이상을 깊이 해 봤어야 한다.",
+      "why": "다섯 가지가 모두 지표 플랫폼의 한 칸입니다 — 카탈로그는 찾기, 시맨틱 레이어는 정의, 분석 시스템은 조회, 대규모 처리는 계산.[1] '하나 이상'이라 전부를 요구하지는 않습니다.[1]",
+      "actually": {
+        "items": [
+          "**metadata/catalog** — 표·대시보드·모델을 찾고 주인·계보를 붙이는 시스템(예: DataHub).[15]",
+          "**semantic layer** — 지표·차원을 한 번 정의하고 여러 도구가 같은 정의로 질의하게 하는 층(예: dbt 시맨틱 레이어).[13]",
+          "**analytical systems** — Druid·Trino 같은 조회·질의 엔진.[17][18]",
+          "**large-scale processing** — Spark·Flink 같은 계산 엔진.[28][30]"
+        ]
+      },
+      "how_far": "깊이의 기준은 '그 시스템을 운영하며 고친 문제'를 말할 수 있는가입니다.{추론}",
+      "refs": [
+        1,
+        13,
+        15,
+        17,
+        18,
+        28,
+        30
+      ],
+      "study": [
+        "dbt-sl",
+        "datahub",
+        "trino-docs",
+        "druid-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong engineering skills in Java, Go, Scala, or Python, and experience designing reliable services and APIs.",
+      "short": "Java·Go·Scala·Python 중 하나를 잘 다루고, 믿을 만한 서비스·API 를 설계해 봤어야 한다.",
+      "why": "지표 등록부는 결국 서비스이고, 모든 엔진·대시보드·에이전트가 그 API 를 부릅니다.[1] {추론} 공고 기술 목록도 이 넷입니다.[1]",
+      "actually": {
+        "items": [
+          "**Java/Scala** — Spark·Flink 작업과 그 위 번역기.{추론}",
+          "**Go/Java** — 등록부 같은 백엔드 서비스.{추론}",
+          "**Python** — 정의 검사 도구·SDK·노트북에서 지표를 부르는 쪽.{추론}",
+          "**API 설계** — 정의를 읽는 쪽이 많으니 하위 호환(필드 추가는 되고 삭제는 버전 올림)과 버전 지정 호출이 중요하다.{추론}"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 REST/gRPC 서비스를 만들고 시험·배포한다.",
+        "work": "버전이 있는 API 를 설계하고, 많이 불리는 서비스의 지연·재시도·캐시를 운영한다.",
+        "team": "회사 모든 엔진·도구가 읽는 지표 정의 API 를 깨지지 않게 키워 간다."
+      },
+      "refs": [
+        1
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong understanding of SQL and familiarity with systems such as Spark, Flink, Trino, Druid, or comparable technologies.",
+      "short": "SQL 을 깊이 알고, Spark·Flink·Trino·Druid 같은 시스템에 익숙해야 한다.",
+      "why": "지표 정의는 대개 SQL 로 내려갑니다. 번역기를 설계하려면 엔진마다 SQL 이 어떻게 다른지(시간 자르기·근사 함수·조인 한계) 알아야 합니다.[2][18] 회사는 Spark·Trino 에서 쓰는 스케치 함수를 직접 만들어 공개했습니다.[2]",
+      "actually": {
+        "items": [
+          "**Spark** — 큰 일괄 계산.[30]",
+          "**Flink** — 이벤트 시간·워터마크로 도는 실시간 계산.[28]",
+          "**Trino** — 여러 저장소를 한 SQL 로 묻는 분산 질의 엔진. 거래용 DB 를 대신하지 않는다.[17]",
+          "**Druid** — 시간으로 먼저 나누고 넣을 때 롤업하는 조회 저장소. 큰 표끼리 조인에는 약하다.[18]",
+          "**SQL 깊이** — 위 예시처럼 '중복 제거 개수'가 엔진마다 정확/근사로 갈린다. 창 함수·조인 폭증(fan-out)을 알아야 지표 번역이 맞는다 — dbt 도 조인 폭증을 막도록 조인을 만든다고 적었다.[12]"
+        ]
+      },
+      "level": {
+        "basic": "GROUP BY·조인·창 함수로 지표를 계산하고, 중복 조인으로 숫자가 부풀지 않게 쓴다.",
+        "work": "두 엔진에서 같은 지표를 계산해 차이를 설명하고, 실행 계획을 보고 느린 질의를 고친다.",
+        "team": "한 지표 정의를 여러 엔진 SQL 로 바꾸는 규칙(시간대·근사·널 처리)을 정한다."
+      },
+      "refs": [
+        2,
+        12,
+        17,
+        18,
+        28,
+        30
+      ],
+      "study": [
+        "trino-docs",
+        "druid-docs",
+        "flink-docs",
+        "spark-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrated ability to turn ambiguous, cross-team problems into an architecture and execution plan that teams can adopt.",
+      "short": "흐릿하고 여러 팀에 걸친 문제를, 팀들이 실제로 받아들일 설계와 실행 계획으로 바꿔 본 능력.",
+      "why": "'지표가 팀마다 다르다'는 문제는 누구 책임인지부터 흐릿합니다.[11] 같은 회사 수석 공고들도 이 문장을 공통으로 요구합니다.[7][8]",
+      "how_far": "최소선은 한 문제를 '현재 상태 → 선택지 → 단계별 계획 → 각 팀이 할 일'로 문서화해 실제로 진행시킨 경험입니다.[25] {추론}",
+      "refs": [
+        7,
+        8,
+        11,
+        25
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Excellent technical communication and influence: you can build alignment, explain tradeoffs, and guide decisions without relying on direct authority.",
+      "short": "지시할 권한 없이도 방향을 맞추고, 무엇을 얻고 잃는지 설명해 결정을 이끄는 소통 능력.",
+      "why": "지표 플랫폼 팀은 분석·ML 팀의 상사가 아닙니다 — 옮기게 하는 힘은 설명과 증거에서 옵니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**맞바꿈 설명의 예** — '근사 DAU 는 2초 안에 나오지만 오차가 있다, 정확 DAU 는 다음 날 나온다'.[2]",
+          "회사가 공개한 2021년 장애 사후 분석처럼 원인·실패한 시도·바꾼 것을 숨기지 않고 쓰는 글이 이 회사의 소통 방식이다.[27]"
+        ]
+      },
+      "how_far": "면접에서 실제로 쓴 설계 문서를 설명하게 될 가능성이 큽니다 — 공개할 수 있는 형태로 정리해 두면 좋습니다.{추론}",
+      "refs": [
+        1,
+        2,
+        27
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Cross-Organizational Technical Leadership: A proven track record of influencing technical direction across a large engineering organization,\nleading consensus on complex architectural initiatives, and championing successful multi-quarter projects.",
+      "short": "큰 엔지니어링 조직 전체의 기술 방향에 영향을 주고, 여러 분기짜리 큰 과제를 합의로 이끌어 성공시킨 기록.",
+      "why": "앞 줄들이 '여러 팀'이라면 이 줄은 **조직 전체·여러 분기**입니다.[1] 회사 수집 개편은 6개월 그림자 쓰기를 거친 여러 분기짜리 과제였습니다.[3]",
+      "how_far": "최소선은 두 분기 넘게 걸린 과제 하나를 처음 제안부터 마무리까지 이끈 이야기 — 중간에 바뀐 계획과 이유까지.{추론}",
+      "refs": [
+        1,
+        3
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Extreme Ownership: A history of radical accountability.\nYou do not wait for clean specifications in high-ambiguity environments; you actively define the technical requirements,\nunblock dependencies, rally engineers across pods, and steer complex projects from initial whiteboard sketch all the way to production stability.",
+      "short": "깔끔한 요구서를 기다리지 않고 스스로 요구를 정하고 막힌 곳을 뚫어, 화이트보드 그림부터 안정 운영까지 끝까지 책임지는 태도.",
+      "why": "지표 플랫폼은 '무엇을 만들라'는 명세가 없이 시작합니다 — 공고 업무에도 'Explore(탐색)'가 들어 있습니다.[1] pod 는 공고에 풀이가 없는 사내 단위인데, 문맥상 작은 팀을 가리킵니다.{추론}",
+      "actually": {
+        "items": [
+          "**요구를 스스로 정한다** — 지표 사용자(분석가·ML·크리에이터 대시보드 팀)를 만나 '어느 지표가 몇 군데서 다르게 계산되나'부터 세어 본다.{추론}",
+          "**막힌 의존 풀기** — 다른 팀의 일정에 걸린 일을 직접 돕거나 우회로를 낸다.{추론}",
+          "**안정 운영까지** — 출시가 아니라 SLO 를 지키는 상태가 끝이다.[26]"
+        ]
+      },
+      "how_far": "면접에서 '아무도 요구서를 안 줬는데 시작해서 운영까지 간 과제'를 묻게 될 것으로 보입니다.{추론}",
+      "refs": [
+        1,
+        26
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building metric or semantic platforms, data catalogs, lineage systems, or data governance capabilities.",
+      "short": "지표·시맨틱 플랫폼, 데이터 카탈로그, 계보 시스템, 데이터 거버넌스 기능을 만들어 본 경험이면 더 좋다.",
+      "why": "이 자리가 만드는 것 그 자체입니다.[1] 계보·카탈로그는 같은 회사 데이터 도구 팀의 영역이기도 해서, 두 팀 경계를 아는 사람이 유리합니다.[8] {추론}",
+      "actually": {
+        "items": [
+          "**지표 플랫폼 사례** — 우버 uMetric: 정의를 뷰·지표 SQL·실행 때 주는 차원/필터 셋으로 나누고, SQL 을 표준 꼴로 바꿔 중복 지표를 찾는다(SQL 동등성은 NP-완전이라 휴리스틱으로).[11]",
+          "**lineage(계보)** — OpenLineage 는 작업(Job)·실행(Run)·데이터셋(Dataset) 셋으로 '무엇이 무엇을 만들었나'를 이벤트로 남긴다. 실행 id 는 UUID, 코드 위치는 git 커밋까지 적는다.[14]",
+          "**카탈로그** — 검색·주인·개인 정보 표시·품질을 한 곳에.[15]",
+          "**거버넌스** — 승인 위원회·등급·접근 권한 물려주기.[11]"
+        ]
+      },
+      "how_far": "직접 만들지 않았어도 오픈소스(dbt 시맨틱 레이어·DataHub·OpenLineage)를 회사에 들여와 운영한 경험이면 이야깃거리가 됩니다.{추론}",
+      "refs": [
+        1,
+        8,
+        11,
+        14,
+        15
+      ],
+      "study": [
+        "uber-umetric",
+        "openlineage",
+        "datahub",
+        "dbt-metricflow"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience making metric definitions usable across multiple query or compute engines.",
+      "short": "지표 정의 하나를 여러 질의·계산 엔진에서 쓸 수 있게 만들어 본 경험이면 더 좋다.",
+      "why": "업무 둘째·셋째 줄의 핵심입니다.[1] 정의가 같아도 엔진 차이(정확/근사 개수, 시간대 처리)로 숫자가 갈리므로, 그 차이를 다뤄 본 사람이 필요합니다.[2] {추론}",
+      "actually": {
+        "items": [
+          "**번역** — 한 정의 → Spark SQL·Druid SQL·Flink 작업(위 예시).",
+          "**맞춰 보기** — 같은 날 두 엔진 결과의 차이가 근사 오차 범위 안인지 검사한다.{추론}",
+          "**정의 차이의 무게** — 아래 예시처럼 '봇 제외'·'짧은 접속 제외'만으로 같은 이름 DAU 가 16% 갈린다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "이름은 같은 DAU, 정의는 셋 — 숫자가 16% 갈린다",
+          "body": "가상 사용자 1만 명(6%는 봇, 접속의 30%는 60초 미만). 팀 A 는 전부 세고, 팀 B 는 봇을 빼고, 팀 C 는 봇과 60초 미만 접속만 한 사람을 뺀다. 같은 'DAU' 가 10,000 · 9,389 · 8,389 로 갈린다 — 등록부가 '어느 정의가 DAU 인가'를 하나로 정해야 하는 이유다.",
+          "lang": "python",
+          "code": "import random\nrandom.seed(7)\nrows = []\nfor u in range(10_000):\n    bot = random.random() < 0.06\n    for _ in range(random.randint(1, 4)):\n        rows.append((u, bot, random.random() < 0.3))  # (사용자, 봇, 60초 미만)\na = len({u for u, b, s in rows})\nb = len({u for u, b, s in rows if not b})\nc = len({u for u, b, s in rows if not b and not s})\nprint(f\"팀A {a:,} · 팀B {b:,} · 팀C {c:,} · 차이 {(a-c)/a:.1%}\")\n\n# 팀A 10,000 · 팀B 9,389 · 팀C 8,389 · 차이 16.1%"
+        }
+      ],
+      "how_far": "최소선은 한 지표를 두 엔진에서 같게 만들고, 남는 차이를 문서로 설명한 경험입니다.{추론}",
+      "refs": [
+        1,
+        2
+      ],
+      "study": [
+        "dbt-metricflow",
+        "rbx-theta"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Contributions to open-source data infrastructure projects.",
+      "short": "오픈소스 데이터 인프라 프로젝트에 기여한 경험이면 더 좋다.",
+      "why": "로블록스 데이터 길 자체가 오픈소스 위에 있습니다 — Kafka·Flink·Spark·Trino·Druid, 피처 저장소는 Feast 위에 지었습니다.[2][4][5] 회사도 Spark·Trino 용 스케치 함수 라이브러리를 공개했습니다.[2]",
+      "how_far": "큰 기능이 아니어도 버그 수정·문서·작은 기능이 실제로 합쳐진 기록(풀 리퀘스트 링크)이 근거가 됩니다.{추론}",
+      "refs": [
+        2,
+        4,
+        5
+      ],
+      "study": [
+        "feast-docs",
+        "openlineage"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience operating data infrastructure at consumer-internet scale.",
+      "short": "수많은 일반 사용자를 받는 인터넷 서비스 규모로 데이터 인프라를 운영해 본 경험이면 더 좋다.",
+      "why": "공고는 하루 2억 명 넘는 사용자를 받는 플랫폼이라고 적었습니다.[1] 회사 Kafka 는 하루 18조 건 넘는 메시지를 나르고[4], 분석 이벤트는 하루 2조 건이 넘습니다.[3]",
+      "how_far": "규모의 숫자(하루 이벤트 수·질의 수·저장 크기)와 그 규모에서 생긴 문제 하나를 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        3,
+        4
+      ],
+      "study": [
+        "rbx-2t",
+        "rbx-theta"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고, 주식 보상·복리후생도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[24] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+      "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        24
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외), 회사 직원 총보상 중간값은 **39만 4,921달러**(2025년, 주식 포함 공시)",
+    "rows": [
+      {
+        "label": "공고 표기 기본급",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급 범위. 주식 보상은 별도로 금액 없이 '받을 수 있다'고 적혔다 [1]"
+      },
+      {
+        "label": "직원 총보상 중간값",
+        "value": "$394,921",
+        "basis": "공시 · 2025년",
+        "note": "2026년 주주총회 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 보상 포함 총보상 [21]"
+      },
+      {
+        "label": "직원 총보상 중간값(전년)",
+        "value": "$420,936",
+        "basis": "공시 · 2024년",
+        "note": "2025년 위임장의 같은 항목 [22]"
+      },
+      {
+        "label": "같은 회사 Creator Analytics 수석",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고",
+        "peer": true,
+        "note": "같은 Principal 제목이지만 한 칸 위 범위 [7]"
+      },
+      {
+        "label": "같은 회사 Data Tooling 수석",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고",
+        "peer": true,
+        "note": "이 공고와 같은 범위 [8]"
+      }
+    ],
+    "how": "공고 범위는 **기본급만**이고, 공시의 중간값은 주식까지 더한 **총보상**이라 둘을 바로 비교하면 안 된다. 중간값은 신입부터 임원 아래까지 섞인 회사 전체의 가운데 값이다 [21]. 같은 'Principal' 이라도 공고마다 범위가 한 칸씩 다르다 [7][8] — 직급 안 세부 단계가 다른 것으로 보인다 {추론}. 로블록스는 직원의 기여 단계(1~36)에 보수를 묶는다고 밝혔다 [20]."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식 보상",
+        "detail": "정규직 모두 대상(금액은 공고에 없음) — 리프레시 주식은 1년 목표를 네 번(분기마다) 나눠 준다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "미국·캐나다 직원, 급여 공제로 15% 할인 구매"
+      },
+      {
+        "name": "401(k) 매칭",
+        "detail": "직원 납입액을 1:1 로 IRS 한도의 50%까지 매칭, 매칭분 즉시 100% 귀속(2025년)"
+      },
+      {
+        "name": "정신 건강",
+        "detail": "본인·부양가족 1인당 연 25회 상담·코칭"
+      },
+      {
+        "name": "건강 관리",
+        "detail": "사내 건강 검진(바이오마커·DEXA), 웨어러블 기기 지원, 1:1 건강 코칭"
+      },
+      {
+        "name": "사내 식사",
+        "detail": "아침·점심·간식·음료 제공"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "전 직원 대상(금액 표기 없음)"
+      },
+      {
+        "name": "근무 방식",
+        "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택"
+      }
+    ],
+    "note": "회사 보상 책임자(VP)가 쓴 2025-04-28 글 [20], 2026년 위임장의 401(k)·ESPP 항목 [21], 이 공고 [1] 기준. 지역·고용 형태에 따라 다르고, 공식 Total Rewards 페이지는 이번에 열리지 않아 세부 금액(의료 보험료 등)은 확인하지 못했다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+    "near": "Caltrain 힐스데일(Hillsdale) 역 근처 {추론}",
+    "note": "SEC 연차 보고서(10-K) 표지의 본사 주소 [23]. 공고 근무지는 'San Mateo, CA' [1]."
+  },
+  "fit": {
+    "good": [
+      "같은 이름의 숫자가 왜 다르게 나오는지 끝까지 파고, 그 답을 규칙으로 만드는 것을 즐기는 사람[11]",
+      "dbt 시맨틱 레이어·DataHub·OpenLineage 같은 메타데이터·지표 도구를 회사에 들여와 본 사람[13][14][15]",
+      "Spark·Druid·Flink 를 오가며 같은 지표를 맞춰 본 사람[2]",
+      "LLM 으로 데이터 찾기를 시험하되 검증 장치부터 생각하는 사람[19]",
+      "글과 대화로 여러 팀을 한 방향으로 묶는 사람[1]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "결과물이 '다른 팀이 옮겨 오는 것'이라 혼자 끝낼 수 있는 일이 적다[1] {추론}",
+      "데이터 도구·ML 플랫폼·크리에이터 데이터 과학 등 비슷한 말을 쓰는 자리가 여럿이라 경계를 계속 맞춰야 한다[8][9][10] {추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "같은 'DAU' 가 대시보드와 실험 결과에서 5% 다르게 나옵니다. 무엇부터 보고, 다시 안 생기게 무엇을 만들겠어요?",
+      "a": "정의 차이(봇·짧은 접속·시간대) → 엔진 차이(정확/근사) → 늦은 데이터. 재발 방지는 등록부 + 두 엔진 대조 검사.[2][11]"
+    },
+    {
+      "q": "지표 정의를 특정 엔진에 묶지 않으려면 정의 양식에 무엇을 넣고 무엇을 빼겠어요?",
+      "a": "무엇을 센다(원천·필터·집계·시간 단위·근사 허용)만 넣고 SQL 은 번역기에 — MetricFlow 방식.[12]"
+    },
+    {
+      "q": "DAU 정의를 v2 로 바꿉니다. 이미 돌고 있는 실험과 모델 피처는 어떻게 하겠어요?",
+      "a": "의존 그래프로 영향 범위를 뽑고, 진행 중인 실험은 시작 때 버전을 고정, 새 버전은 병행 계산 뒤 전환.{추론}"
+    },
+    {
+      "q": "어떤 지표를 미리 계산해 두고, 어떤 지표를 즉석 질의로 두겠어요?",
+      "a": "쓰는 빈도·지연 요구·비용 — uMetric 이 같은 정의를 두 방식으로 돌릴 수 있게 한 이유.[11]"
+    },
+    {
+      "q": "LLM 에이전트가 지표를 찾아 쓰게 할 때, 틀린 숫자가 나가는 것을 어떻게 막겠어요?",
+      "a": "등록된 지표만 쓰게, 평가셋으로 정확도 측정(링크드인 53%), 추정 결과 표시.[19]"
+    },
+    {
+      "q": "다른 팀이 이미 자기 지표 계산을 갖고 있습니다. 어떻게 옮겨 오게 하겠어요?",
+      "a": "작게 증명 → 그림자 계산으로 결과 맞추기 → 채택 숫자 — 회사 수집 개편의 6개월 그림자 쓰기.[3][25]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer, Metrics Platform",
+      "url": "https://careers.roblox.com/jobs/8029695",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Data Infra 지표 플랫폼, 업무 8줄·요건 11줄·우대 4줄, 하루 2억+ 사용자, 기본급 $295,250~$345,040, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "kind": "company",
+      "date": "2025-04-15",
+      "note": "Druid 하루 질의 600만+, 2초 목표, HLL·Theta 스케치, Spark·Trino 용 스케치 UDAF 라이브러리 공개(같은 이진 형식)"
+    },
+    {
+      "n": 3,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06-05",
+      "note": "events_hourly 단일 표(문서·이력·주인 없음) → 이벤트별 스키마·주인, 6개월 그림자 쓰기, 착지 3시간 목표 → 평균 약 15분"
+    },
+    {
+      "n": 4,
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "kind": "company",
+      "date": "2026-09-04",
+      "note": "하루 18조+ 메시지"
+    },
+    {
+      "n": 5,
+      "title": "Running AI Inference at Scale in the Hybrid Cloud",
+      "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+      "kind": "company",
+      "date": "2024-09-17",
+      "note": "Anupam Singh(VP Eng)·Karun Channa — Feast 위 자체 피처 저장소, 일괄·스트리밍 피처 정의 언어(실시간은 Flink), 피처 900+·피처 서비스 100+, 하루 약 700억 건 서빙 P99 50ms, 모델 레지스트리 자동 버전"
+    },
+    {
+      "n": 6,
+      "title": "Roblox Creator Docs · Supported metrics and dimensions",
+      "url": "https://create.roblox.com/docs/cloud/guides/analytics/metrics",
+      "kind": "company",
+      "note": "크리에이터용 분석 API 가 지원하는 지표·차원 목록"
+    },
+    {
+      "n": 7,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "note": "같은 회사 — 크리에이터 분석 데이터 시스템, 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 8,
+      "title": "Roblox Careers · Principal Software Engineer, Data Tooling",
+      "url": "https://careers.roblox.com/jobs/8052237",
+      "kind": "posting",
+      "note": "같은 회사 — 데이터 품질·계보·메타데이터·주인·관측·수명 관리 공용 도구, 기본급 $295,250~$345,040"
+    },
+    {
+      "n": 9,
+      "title": "Roblox Careers · Principal Data Scientist, Creator",
+      "url": "https://careers.roblox.com/jobs/8301234",
+      "kind": "posting",
+      "note": "같은 회사 — 핵심 표 문서화·데이터 계약·시맨틱 레이어, AI 로 하는 분석의 데이터 바탕"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Careers · Principal Engineer - ML Platform",
+      "url": "https://careers.roblox.com/jobs/7872401",
+      "kind": "posting",
+      "note": "같은 회사 — ML 사용처 수백 개·하루 수십억 추론, 데이터·학습 파이프라인"
+    },
+    {
+      "n": 11,
+      "title": "The Journey Towards Metric Standardization (Uber uMetric)",
+      "url": "https://www.uber.com/blog/umetric/",
+      "kind": "reference",
+      "date": "2021-01-12",
+      "note": "30+ 팀·1만+ 지표, 필터 사본으로 10~100배 중복, 정의 = 뷰 + 지표 SQL + 실행 때 차원/필터, 즉석·일괄·스트리밍 물리화, SQL 표준화로 중복 찾기, 검증 위원회·등급, 신선도 = 원천 중 최대, 접근 권한 물려주기"
+    },
+    {
+      "n": 12,
+      "title": "dbt Docs · About MetricFlow",
+      "url": "https://docs.getdbt.com/docs/build/about-metricflow",
+      "kind": "reference",
+      "note": "지표를 YAML 로 정의해 git 에서 검토, 지표 종류(simple·ratio·derived·cumulative·conversion), 엔티티로 조인을 만들어 조인 폭증 방지, SQL 은 도구가 생성"
+    },
+    {
+      "n": 13,
+      "title": "dbt Docs · dbt Semantic Layer / Semantic Layer APIs",
+      "url": "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl",
+      "kind": "reference",
+      "note": "한 번 정의해 여러 도구에서 질의, 정의가 바뀌면 부르는 모든 곳에 반영, GraphQL·JDBC·파이썬 SDK, MCP 서버로 AI 도구 연결"
+    },
+    {
+      "n": 14,
+      "title": "OpenLineage · Object Model",
+      "url": "https://openlineage.io/docs/spec/object-model",
+      "kind": "reference",
+      "note": "Job·Run·Dataset, RunEvent/JobEvent/DatasetEvent, 실행 id UUID, 코드 위치(git SHA) facet"
+    },
+    {
+      "n": 15,
+      "title": "DataHub Docs · Features",
+      "url": "https://docs.datahub.com/docs/features",
+      "kind": "reference",
+      "note": "데이터 카탈로그 — 검색·계보·주인·PII·품질·데이터 계약"
+    },
+    {
+      "n": 16,
+      "title": "Feast Docs · Feature view",
+      "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+      "kind": "reference",
+      "note": "owner 필드, 정의 바뀔 때 버전 스냅숏(알파), TTL 지난 값은 OUTSIDE_MAX_AGE"
+    },
+    {
+      "n": 17,
+      "title": "Trino Docs · Use cases",
+      "url": "https://trino.io/docs/current/overview/use-cases.html",
+      "kind": "reference",
+      "note": "테라~페타바이트 분산 SQL 질의 엔진, 거래용 DB 대체 아님, 커넥터로 여러 저장소"
+    },
+    {
+      "n": 18,
+      "title": "Apache Druid Docs · Introduction to Apache Druid",
+      "url": "https://druid.apache.org/docs/latest/design/",
+      "kind": "reference",
+      "note": "넣을 때 롤업, 시간 우선 분할, 근사 개수, 키 단위 수정·큰 조인에 약함"
+    },
+    {
+      "n": 19,
+      "title": "Chen 외 · Text-to-SQL for Enterprise Data Analytics (arXiv 2507.14372, KDD 2025 워크숍)",
+      "url": "https://arxiv.org/abs/2507.14372",
+      "kind": "reference",
+      "date": "2025-07-18",
+      "note": "링크드인 사내 챗봇 — 메타데이터·질의 기록·위키·코드로 지식 그래프, 에이전트가 맥락 순위·SQL 작성·지어낸 표 이름 수정, 주간 사용자 300+, 내부 시험셋 53% 정답/근접"
+    },
+    {
+      "n": 20,
+      "title": "Health, Wealth, and Happiness (Roblox Newsroom)",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04-28",
+      "note": "Supriya Bahri(VP, Total Rewards) — 정신 건강 연 25회, 사내 검진·식사, 기여 단계 1~36, 분기 리프레시 주식"
+    },
+    {
+      "n": 21,
+      "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+      "kind": "company",
+      "date": "2026-04-16",
+      "note": "2025년 직원 총보상 중간값 $394,921(CEO 비율 약 62:1), 401(k) 1:1 매칭 IRS 한도 50%까지·즉시 귀속, ESPP 15% 할인, 2025년 말 정규직 3,065명"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Corp · 2025 Proxy Statement (DEF 14A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000155837025004962/rblx-20250529xdef14a.htm",
+      "kind": "company",
+      "date": "2025",
+      "note": "2024년 직원 총보상 중간값 $420,936"
+    },
+    {
+      "n": 23,
+      "title": "Roblox Corp · Form 10-K (SEC 제출 색인)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509825000033/0001315098-25-000033-index.html",
+      "kind": "company",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, CA 94403"
+    },
+    {
+      "n": 24,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 25,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 기록·권한 없이 이끌기"
+    },
+    {
+      "n": 26,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference",
+      "note": "SLI·SLO·SLA"
+    },
+    {
+      "n": 27,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01",
+      "note": "73시간 장애의 공개 사후 분석"
+    },
+    {
+      "n": 28,
+      "title": "Apache Flink 문서 · Timely Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "kind": "reference",
+      "note": "이벤트 시간·워터마크·창"
+    },
+    {
+      "n": 29,
+      "title": "마틴 클레프만 · 데이터 중심 애플리케이션 설계(위키북스)",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "kind": "reference",
+      "note": "복제·분할·일관성·일괄/스트림 처리"
+    },
+    {
+      "n": 30,
+      "title": "Spark SQL, DataFrames and Datasets Guide",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "kind": "reference",
+      "note": "Spark 일괄 처리·SQL"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-theta",
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "같은 지표를 Druid·Spark·Trino 에서 같은 형식으로 맞춘 회사 사례 — '엔진에 묶지 않는 정의' 줄의 회사 쪽 원본."
+    },
+    {
+      "id": "rbx-2t",
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "주인·스키마 없는 단일 표를 정리한 수집 개편 — 지표 등록·주인 줄이 같은 일을 한 층 위에서 한다."
+    },
+    {
+      "id": "rbx-inference",
+      "title": "Running AI Inference at Scale in the Hybrid Cloud",
+      "by": "Roblox · 2024",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Feast 위 피처 저장소의 규모 — '피처 플랫폼까지 잇기' 줄의 상대편."
+    },
+    {
+      "id": "uber-umetric",
+      "title": "The Journey Towards Metric Standardization",
+      "by": "Uber Engineering · 2021",
+      "kind": "doc",
+      "url": "https://www.uber.com/blog/umetric/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "지표 플랫폼의 등록·중복 찾기·물리화 선택·거버넌스·품질을 한 글에 — 이 공고 업무 줄 대부분의 '보통 이런 것'."
+    },
+    {
+      "id": "dbt-metricflow",
+      "title": "About MetricFlow",
+      "by": "dbt Labs 공식 문서",
+      "kind": "doc",
+      "url": "https://docs.getdbt.com/docs/build/about-metricflow",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "지표를 YAML 로 정의하고 SQL 을 도구가 만드는 방식 — '공유된 의미·계약' 줄을 직접 손으로 해 본다."
+    },
+    {
+      "id": "dbt-sl",
+      "title": "dbt Semantic Layer",
+      "by": "dbt Labs 공식 문서",
+      "kind": "doc",
+      "url": "https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "한 정의를 GraphQL·JDBC·MCP 로 여러 도구에 내주는 구조 — 셀프서비스·에이전트 창구 줄."
+    },
+    {
+      "id": "openlineage",
+      "title": "OpenLineage · Object Model",
+      "by": "OpenLineage 프로젝트",
+      "kind": "doc",
+      "url": "https://openlineage.io/docs/spec/object-model",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "계보를 작업·실행·데이터셋 이벤트로 남기는 표준 — 우대사항의 계보 시스템과 '의존' 관리."
+    },
+    {
+      "id": "datahub",
+      "title": "DataHub Docs · Features",
+      "by": "DataHub Project",
+      "kind": "doc",
+      "url": "https://docs.datahub.com/docs/features",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "검색·주인·계보·거버넌스를 갖춘 오픈소스 카탈로그 — '검색(discovery)'·카탈로그 요건."
+    },
+    {
+      "id": "feast-docs",
+      "title": "Feast Docs · Feature view",
+      "by": "Feast 공식 문서",
+      "kind": "doc",
+      "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "로블록스 피처 저장소의 바탕 — 피처 정의·버전·TTL 이 지표 정의와 어떻게 닮았나."
+    },
+    {
+      "id": "trino-docs",
+      "title": "Trino Documentation",
+      "by": "Trino 공식 문서",
+      "kind": "doc",
+      "url": "https://trino.io/docs/current/overview/use-cases.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "공고가 꼽은 질의 엔진 — 여러 저장소를 SQL 하나로."
+    },
+    {
+      "id": "druid-docs",
+      "title": "Introduction to Apache Druid",
+      "by": "Apache Druid 공식 문서",
+      "kind": "doc",
+      "url": "https://druid.apache.org/docs/latest/design/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "롤업·근사 개수 — 지표가 OLAP 로 물리화될 때의 모양."
+    },
+    {
+      "id": "flink-docs",
+      "title": "Apache Flink 문서 · Timely Stream Processing",
+      "by": "Apache Flink",
+      "kind": "doc",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "실시간 지표·피처의 시간 개념."
+    },
+    {
+      "id": "spark-docs",
+      "title": "Spark SQL, DataFrames and Datasets Guide",
+      "by": "Apache Spark 공식 문서",
+      "kind": "doc",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "하루치 정확한 지표 계산의 기본 엔진."
+    },
+    {
+      "id": "text2sql-li",
+      "title": "Text-to-SQL for Enterprise Data Analytics",
+      "by": "Albert Chen 외(LinkedIn) · arXiv · 2025",
+      "kind": "doc",
+      "url": "https://arxiv.org/abs/2507.14372",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "메타데이터·질의 기록으로 LLM 이 표를 찾고 SQL 을 쓰게 한 사례와 정확도 — 'Agentic Interface' 줄."
+    },
+    {
+      "id": "fde-ko",
+      "title": "견고한 데이터 엔지니어링",
+      "by": "조 라이스 · 맷 하우슬리 지음, 김인범 옮김 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "수집·저장·변환·서빙 수명 주기 전체를 한국어로 — 데이터 플랫폼 경력 요건의 공통 바탕."
+    },
+    {
+      "id": "datamesh-ko",
+      "title": "데이터 메시",
+      "by": "자마크 데가니 지음, 이헌효 옮김 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/-/9791169211703/",
+      "lang": "ko",
+      "level": "심화",
+      "why": "데이터를 도메인 팀이 '제품'으로 내놓고 공용 플랫폼·연합 거버넌스로 묶는 생각 — 여러 팀 경계·거버넌스 줄."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "심화",
+      "why": "분산 시스템·일괄/스트림 처리의 기본기 — 10년 경력 요건의 바탕을 한국어로."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016 (온라인 무료)",
+      "kind": "book",
+      "url": "https://sre.google/books/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "SLO·운영 책임 — '신뢰성·효율' 업무 줄."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "실무",
+      "why": "기술 전략·권한 없이 이끌기 — 요건의 절반인 리더십 줄."
+    },
+    {
+      "id": "staff-path",
+      "title": "The Staff Engineer's Path",
+      "by": "Tanya Reilly · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+      "lang": "en",
+      "level": "실무",
+      "why": "큰 그림·여러 분기 과제 실행·사람 키우기 — 'Extreme Ownership'·멘토링 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 데이터 바닥과 지표 문제 읽기",
+      "time": "1주",
+      "goal": "로블록스 데이터가 어느 엔진을 거치는지, 지표가 왜 갈리는지 설명할 수 있다.",
+      "task": "회사 글 셋(스케치·2조 이벤트·AI 추론)과 uMetric 글에서 숫자와 결정을 한 장 표로 정리하고, '지표가 갈리는 이유' 다섯 가지를 적는다.",
+      "resources": [
+        "rbx-theta",
+        "rbx-2t",
+        "rbx-inference",
+        "uber-umetric"
+      ]
+    },
+    {
+      "title": "지표를 정의하고 SQL 을 만들게 하기",
+      "time": "2주",
+      "goal": "지표를 YAML 로 정의하고 도구가 SQL 을 만들게 한다.",
+      "task": "가상 게임 이벤트(사용자·세션·결제) 표로 dbt MetricFlow 에 DAU·D1 잔존·ARPDAU 를 정의하고, 정의 하나를 바꿨을 때 생성 SQL 과 숫자가 어떻게 바뀌는지 기록한다.",
+      "resources": [
+        "dbt-metricflow",
+        "dbt-sl",
+        "fde-ko"
+      ]
+    },
+    {
+      "title": "두 엔진에서 같은 숫자 맞추기",
+      "time": "2~3주",
+      "goal": "같은 정의를 일괄(Spark)과 조회(Druid/ClickHouse)로 물리화하고 차이를 설명한다.",
+      "task": "가상 이벤트 1천만 줄로 Spark 정확 DAU 와 Druid Theta 근사 DAU 를 날마다 계산해 차이를 표로 남기고, 허용 오차를 넘으면 경보가 뜨는 대조 작업을 만든다.",
+      "resources": [
+        "spark-docs",
+        "druid-docs",
+        "trino-docs",
+        "rbx-theta"
+      ]
+    },
+    {
+      "title": "등록부·계보·카탈로그",
+      "time": "2주",
+      "goal": "지표에 주인·버전·의존을 붙이고 영향 범위를 뽑는다.",
+      "task": "DataHub 를 로컬로 띄워 위 표와 지표를 올리고 OpenLineage 이벤트로 계보를 남긴 뒤, 지표 하나를 v2 로 바꿨을 때 영향받는 대시보드 목록을 자동으로 뽑는다.",
+      "resources": [
+        "datahub",
+        "openlineage",
+        "feast-docs"
+      ]
+    },
+    {
+      "title": "에이전트 창구와 설계 문서",
+      "time": "계속",
+      "goal": "LLM 이 등록된 지표로만 답하게 하고, 그 정확도를 잰다 — 그리고 설계를 글로 설득한다.",
+      "task": "질문 30개짜리 평가셋을 만들어 '등록부를 맥락으로 준 경우'와 '표만 준 경우'의 정답률을 비교하고, 결과로 '지표 플랫폼 1년 계획' 한 쪽짜리 전략 문서를 쓴다.",
+      "resources": [
+        "text2sql-li",
+        "dbt-sl",
+        "staffeng",
+        "staff-path",
+        "datamesh-ko"
+      ]
+    }
+  ],
+  "caveat": "지표 플랫폼 팀 자체의 발표·글은 찾지 못했습니다(받은 영상 없음). 회사 데이터·피처 저장소 글과 같은 회사의 이웃 공고로 이 자리의 맥락을 보였고, 지표 등록·물리화·계보·에이전트 창구는 우버 uMetric·dbt·OpenLineage·DataHub·링크드인 논문으로 '보통 이런 것'을 보였습니다. 공식 Total Rewards 페이지와 공고 페이지는 이번에 열리지 않아 공고 본문은 수집해 둔 사본으로 읽었습니다."
+}

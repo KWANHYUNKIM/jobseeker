@@ -1,0 +1,488 @@
+{
+  "id": "mongodb-gso-principal-security-engineer",
+  "company": "MongoDB",
+  "role": "Principal Software Engineer, Security",
+  "team": "Global Security Organization(GSO) · 제품 보안·사내 보안·위험을 아우르는 보안 조직",
+  "jobs": [
+    "ats-greenhouse:mongodb:8274032"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "보안 조직(GSO)의 **기술 기준점** 역할을 하는 관리자 아닌 최고참 엔지니어입니다. 어려운 보안·설계 판단을 직접 내리고, 인수합병 보안 실사·협력사 위험 평가를 짧은 기한 안에 이끌고, 보안 쪽 시니어들의 모임을 키웁니다.[1]",
+    "env": "회사는 2026년 9월 AI 에이전트를 운영하는 Atlas Agent Engine 을 내놓았고[8], 공고는 이 자율 에이전트 플랫폼의 신원·권한 모델과 **AI 로 취약점을 찾고 재현하고 고치는 일**을 주제로 꼽습니다.[1] CTO 도 AI 로 코드를 보안 분석하는 방향을 밝혔습니다.[6]",
+    "oneline": "보안과 DB 설계를 둘 다 깊이 알고, '더 빨리'와 '멈춰'를 둘 다 말할 줄 아는 12년 차 이상 보안 최고참."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Maintain real technical depth in security and in MongoDB's product architecture — compute, network, and storage — deep enough to evaluate actual risk rather than apply generic best practice.",
+      "short": "보안과 MongoDB 제품 구조(계산·네트워크·저장)를 깊이 알아서 '일반론'이 아닌 진짜 위험을 따지는 일.",
+      "why": "GSO 는 제품·인프라·고객 신뢰를 지키는 조직이고, 이 자리는 손을 놓지 않는 개인 기여자(IC)로 어려운 보안·설계 문제를 직접 다룹니다.[1] 2025년 12월 MongoDB 서버의 압축 해제 버그(MongoBleed)는 인증 전에 메모리를 흘렸는데, 이런 일은 '모범 사례 목록'이 아니라 **서버가 네트워크 메시지를 어떻게 받는지** 알아야 위험 크기를 잴 수 있습니다.[7]",
+      "actually": {
+        "intro": "'계산·네트워크·저장'을 MongoDB 제품에 대어 보면 이런 질문입니다.",
+        "items": [
+          "**네트워크** — Atlas 는 모든 연결에 TLS(전송 암호화)를 강제하고, 운영 환경에는 사설 엔드포인트(인터넷을 거치지 않는 연결)를 권합니다.[14] 이 경계가 어디까지 지켜지나를 봅니다.",
+          "**저장** — 디스크·스냅숏 암호화, 고객이 자기 키(KMS)를 쓰는 경우 키를 누가 만질 수 있나.[15]",
+          "**계산** — 여러 고객의 클러스터가 같은 플랫폼에서 돌 때 한 고객의 코드·쿼리가 다른 고객에게 닿을 수 있나.{추론}",
+          "**서버 자체** — 압축·인증처럼 인증 전에 실행되는 코드는 공격 면이 넓다는 것.[7]",
+          "자체 설치 고객용 보안 점검 목록(인증·접근 제어·암호화·네트워크 노출 줄이기)을 기본값으로 안다.[16]"
+        ]
+      },
+      "how_far": "모든 코드를 아는 사람이 아니라, **새 기능 설계를 보고 '이 경계가 뚫리면 무엇이 새나'를 스스로 그릴 수 있는 수준**입니다.{추론} 위험을 가능성 × 영향으로 말하는 공통 틀(NIST SP 800-30)을 쓰면 다른 팀과 같은 말로 이야기할 수 있습니다.[17] 설계 단계에서 보안과 안정성을 함께 따지는 큰 회사의 방식은 구글이 무료로 공개한 책에 정리돼 있습니다.[29]",
+      "refs": [1, 7, 14, 15, 16, 17, 29],
+      "study": ["mdb-atlas-net", "mdb-checklist", "bsrs"]
+    },
+    {
+      "section": "task",
+      "quote": "Form independent, well-reasoned opinions on security and architecture decisions, and voice them even when they cut against consensus or a leader's default plan.",
+      "short": "보안·설계 결정마다 근거 있는 내 의견을 세우고, 다수나 윗사람 안과 달라도 말하는 일.",
+      "why": "공고는 이 자리에 '날카로운 독립 의견'을 요구하고, 성공 기준에도 리더가 가장 어려운 판단에서 이 사람의 기술 판단을 믿는 것을 적었습니다.[1] 회사 가치에도 데이터가 부족해도 충분한 근거를 모아 결정하라는 문항이 있습니다.[26]",
+      "actually": {
+        "items": [
+          "설계 검토에서 '이 방식은 고객 키를 운영자가 볼 수 있다' 같은 반대 의견을 **글로** 남긴다.",
+          "반대할 때는 대안과 비용을 같이 적는다 — '안 됩니다'가 아니라 '이렇게 하면 같은 기한에 위험이 이만큼 준다'.{추론}",
+          "결정 기록(ADR — 맥락·결정·결과를 한 장으로 남기는 문서)에 반대 의견과 이유를 남겨 나중에 다시 볼 수 있게 한다.[23]"
+        ]
+      },
+      "how_far": "목소리 큰 사람이 되라는 게 아니라 **근거로 말하는 사람**입니다. 의견마다 위협·가능성·영향을 적어 두면 동의하지 않는 사람도 무엇이 다른지 알 수 있습니다.[17]{추론}",
+      "refs": [1, 17, 23, 26],
+      "study": ["nygard-adr", "staffeng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Push teams to move faster when process or over-engineering is introducing complexity without reducing risk — and push teams to slow down when GTM pressure is outrunning a clear-eyed view of the risk.",
+      "short": "위험을 줄이지 못하는 절차는 걷어 내라 하고, 영업 압박이 위험을 앞지르면 멈추라 하는 일.",
+      "why": "GSO 는 보안이 사업과 같은 속도로 가게 하는 것을 목표로 적었습니다.[1] 보안 조직이 늘 '늦춰라'만 하면 우회되고, 늘 '괜찮다'면 의미가 없습니다{추론}. 공고는 두 방향을 다 명시했습니다.[1]",
+      "actually": {
+        "intro": "두 방향의 예입니다.",
+        "items": [
+          "**더 빨리** — 모든 변경에 같은 무게의 보안 승인을 거는 절차를, 되돌릴 수 있는 변경(two-way door)에는 가볍게 바꾸자고 제안한다.[22]",
+          "**더 빨리** — 위협이 없는 내부 도구에 과한 암호화·격리를 설계해 일정만 늘린 경우를 걷어 낸다.{추론}",
+          "**멈춰** — 새 AI 에이전트 기능이 고객 데이터에 쓰기 권한을 갖는데 감사 기록이 없는 채로 출시일이 잡혔을 때.[8][11]",
+          "**멈춰** — 큰 고객 계약 때문에 검토 안 된 연동을 먼저 열자는 요청."
+        ]
+      },
+      "how_far": "판단의 축은 '이 절차·이 기한이 **위험을 실제로 얼마나 줄이나**'입니다. 되돌릴 수 없는 결정은 신중하게, 되돌릴 수 있는 결정은 빨리 — 아마존이 공개한 결정 구분이 흔히 쓰이는 틀입니다.[22]",
+      "refs": [1, 8, 11, 22],
+      "study": ["nist-800-30", "staffeng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Debate hard, then align, then commit: help the org land on the right call, then execute on it.",
+      "short": "치열하게 토론하고, 정해지면 한 방향으로 맞춰 끝까지 실행하는 일.",
+      "why": "공고 소개 문단도 '토론하고 맞추고 GSO 가 정하면 따른다'를 이 자리의 성격으로 적었습니다.[1] 아마존 리더십 원칙의 '반대하되 정해지면 전념한다'와 같은 생각입니다.[21]",
+      "actually": {
+        "items": [
+          "회의 전에 쟁점과 선택지를 한 장으로 돌려 토론을 짧게 만든다.{추론}",
+          "결정이 내 의견과 달라도 실행 계획(누가·언제·어떤 완화책)을 같이 짠다.",
+          "결정과 이유를 기록해 두고, 조건이 바뀌면 다시 열 기준을 적는다.[23]"
+        ]
+      },
+      "how_far": "'졌으니 손 뗀다'가 아니라 **진 결정도 성공하게 돕는 것**이 이 줄의 핵심입니다.[21]",
+      "refs": [1, 21, 23],
+      "study": ["nygard-adr"]
+    },
+    {
+      "section": "task",
+      "quote": "Seed and grow a working community of senior ICs embedded in security operations, product security, and enterprise security — connecting people, sharing knowledge, and creating the venues (formal or informal) for that to happen.",
+      "short": "보안 운영·제품 보안·사내 보안에 흩어진 시니어 IC 들을 잇는 모임을 만들고 키우는 일.",
+      "why": "공고는 '주변에 시니어 기술 인력의 층을 쌓는 것'을 이 자리에 원하고, 성공 기준에 GSO 안에 이 사람을 중심으로 시니어 보안 인력의 모임이 생기는 것을 넣었습니다.[1]",
+      "actually": {
+        "intro": "실천 공동체(community of practice — 같은 분야를 함께 익히는 사람들의 모임)는 분야·사람·실천 세 가지를 함께 키운다고 설명됩니다.[25]",
+        "items": [
+          "격주 사례 공유 — 탐지팀이 본 공격과 제품 보안팀이 찾은 취약점을 같은 자리에서 맞춰 본다.{추론}",
+          "설계 검토 당번 — 시니어들이 돌아가며 다른 팀 설계를 본다.",
+          "새로 온 시니어에게 사람·문서 지도를 만들어 준다.",
+          "글로 남기는 자리(내부 블로그·결정 기록)를 만든다.[23]"
+        ]
+      },
+      "how_far": "관리자가 아니라서 사람을 배치할 권한은 없습니다 — **모일 이유(풀 문제)와 자리**를 만드는 쪽입니다.[1][24]",
+      "refs": [1, 23, 24, 25],
+      "study": ["wenger-cop", "staffeng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead time-boxed, high-stakes, cross-functional engagements such as M&A security due diligence and partner risk assessments, often with incomplete information and a short runway.",
+      "short": "인수합병 보안 실사·협력사 위험 평가처럼 기한 짧고 판이 큰 일을 정보가 모자란 채로 이끄는 일.",
+      "why": "MongoDB 는 실제로 회사를 사들입니다 — 2025년 2월 임베딩 모델 회사 Voyage AI 를 인수했고[10], 그 값은 주식·현금 약 1억 6천만 달러였습니다.[2] FBI 는 랜섬웨어 조직이 인수합병 같은 큰 재무 사건을 노려 협상 중인 회사를 공격한다고 경고했습니다.[19]",
+      "actually": {
+        "intro": "보안 실사는 보통 이런 순서입니다(UC 버클리 연구가 실사 과정을 정리했습니다).[20]",
+        "items": [
+          "인수 대상의 계정·MFA·백업·사고 이력·취약점 조치 속도를 묻는 질문지와 면담.",
+          "찾은 것을 가능성 × 영향으로 줄 세워 '인수 전 조건 / 인수 뒤 100일 안 조치 / 기록만'으로 나눈다.[17]",
+          "협력사 평가는 공급망 위험 관리 지침의 평가 범위 질문지를 바탕으로 한다.[18]",
+          "결과를 경영진·법무·사업개발이 읽는 한 장 요약으로 낸다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "2주 실사 — 위험 큰 것부터",
+          "body": "다 볼 시간이 없으니 가능성(1~5) × 영향(1~5)로 줄 세우고 문턱으로 나눕니다(숫자·문턱은 예시). 출력:\n20  인수 전 조건  관리자 계정에 MFA 없음\n16  인수 전 조건  퇴사자 계정 30개 미회수\n15  인수 전 조건  고객 DB 백업이 공개 버킷\n 9  100일 안 조치  오래된 로깅 라이브러리\n 4  기록만  사내 위키 비밀번호 정책 약함",
+          "lang": "python",
+          "code": "findings = [\n    (\"관리자 계정에 MFA 없음\", 4, 5),\n    (\"고객 DB 백업이 공개 버킷\", 3, 5),\n    (\"오래된 로깅 라이브러리\", 3, 3),\n    (\"사내 위키 비밀번호 정책 약함\", 2, 2),\n    (\"퇴사자 계정 30개 미회수\", 4, 4),\n]\nfor name, l, i in sorted(findings, key=lambda f: f[1] * f[2], reverse=True):\n    score = l * i\n    gate = \"인수 전 조건\" if score >= 15 else (\"100일 안 조치\" if score >= 9 else \"기록만\")\n    print(f\"{score:>2}  {gate}  {name}\")"
+        }
+      ],
+      "how_far": "법률·재무 실사는 다른 사람 몫이고, 이 자리는 **보안 위험이 거래 조건(값·일정·인수 뒤 조치)에 어떻게 들어가야 하나**를 정해 말합니다.[20]{추론} 정보가 모자란 것은 전제이므로 '모르는 것' 목록도 결과물에 넣습니다.{추론}",
+      "refs": [2, 10, 17, 18, 19, 20],
+      "study": ["cltc-ma", "nist-800-161", "nist-800-30"]
+    },
+    {
+      "section": "task",
+      "quote": "Draw on your own expertise where it applies, and quickly figure out how to close knowledge gaps elsewhere — staying accountable for the outcome either way.",
+      "short": "아는 분야는 직접 하고, 모르는 분야는 빨리 메우되 결과 책임은 끝까지 지는 일.",
+      "why": "실사·위험 평가는 매번 다른 기술(인수 대상의 클라우드·모바일·AI 모델)을 만납니다.[1][10] 모든 것을 아는 사람은 없으니, 빈칸을 빨리 아는 사람에게 묻고 확인하는 능력이 요구됩니다.{추론}",
+      "actually": {
+        "items": [
+          "인수 대상이 AI 모델 회사라면 모델 가중치·학습 데이터 접근 권한을 LLM 보안 위험 목록으로 점검한다.[30]",
+          "사내 다른 전문가(클라우드 보안·법무)에게 반나절 짜리 질문 목록을 보내 빈칸을 채운다.",
+          "남의 답을 그대로 옮기지 않고 근거를 확인해 내 이름으로 결론을 낸다."
+        ]
+      },
+      "how_far": "'그건 제 분야가 아니라서'로 빈칸을 두지 않는 것 — 공고 표현으로 **어느 쪽이든 결과에 책임**입니다.[1]",
+      "refs": [1, 10, 30],
+      "study": ["owasp-llm"]
+    },
+    {
+      "section": "task",
+      "quote": "Leadership trusts your technical judgment on the hardest, most ambiguous calls.",
+      "short": "성공 기준 1: 가장 어렵고 애매한 결정에서 경영진이 내 기술 판단을 믿게 되는 것.",
+      "why": "공고가 '이 자리의 성공'으로 꼽은 첫 줄입니다.[1] 신뢰는 맞힌 판단이 쌓여서 생기므로, 판단과 근거를 기록해 두는 습관이 직접 연결됩니다.{추론}",
+      "actually": {
+        "items": [
+          "애매한 결정(예: 새 에이전트 기능 출시를 열어도 되나)에서 '예/아니오 + 조건'을 분명히 낸다.[8]",
+          "틀렸던 판단도 기록에 남겨 왜 틀렸는지 공유한다.{추론}"
+        ]
+      },
+      "how_far": "숫자로 재는 목표는 아닙니다. 다만 결정 기록이 남아 있으면 '믿을 만한가'를 나중에 보일 수 있습니다.[23]",
+      "refs": [1, 8, 23],
+      "study": ["nygard-adr"]
+    },
+    {
+      "section": "task",
+      "quote": "Your willingness to disagree — in either direction, faster or slower — makes decisions better, not just louder.",
+      "short": "성공 기준 2: 더 빨리든 더 천천히든, 내 반대가 결정을 시끄럽게가 아니라 낫게 만드는 것.",
+      "why": "업무 셋째 줄(빨리·천천히 둘 다 밀기)의 결과를 성공 기준으로 다시 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "반대 의견에 대안·비용·되돌릴 수 있는지를 같이 붙인다.[22]",
+          "반대가 받아들여지지 않았을 때도 위험을 줄이는 조건(감시·기한 붙은 예외)을 얻어 낸다.{추론}"
+        ]
+      },
+      "how_far": "반대한 횟수가 아니라 **반대 뒤에 결정이 바뀌었거나 조건이 붙었나**가 기준입니다.{추론}",
+      "refs": [1, 22],
+      "study": ["staffeng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "A real community of senior security talent has formed around you in GSO.",
+      "short": "성공 기준 3: GSO 안에 나를 중심으로 시니어 보안 인력의 모임이 실제로 생기는 것.",
+      "why": "업무 다섯째 줄(시니어 IC 모임 만들기)의 결과입니다.[1]",
+      "actually": {
+        "items": [
+          "모임이 내가 없어도 굴러가는지(다른 사람이 발표·진행을 맡는지)가 '실제로 생겼나'의 신호다.[25]{추론}",
+          "모임에서 나온 결론이 실제 설계·절차를 바꾼 사례."
+        ]
+      },
+      "how_far": "행사 개최 횟수가 아니라 **사람들이 서로 찾아가 묻는 관계**가 생겼나입니다.[25]",
+      "refs": [1, 25],
+      "study": ["wenger-cop"]
+    },
+    {
+      "section": "qualification",
+      "quote": "12+ years of experience in security engineering, software engineering, or a related discipline, including senior individual-contributor or technical-lead experience.",
+      "short": "보안·소프트웨어 엔지니어링 경력 12년 이상, 그중 시니어 IC 나 기술 리드 경험이 있어야 한다.",
+      "why": "Principal 은 관리자 트랙이 아닌 IC 트랙의 윗단입니다.[1] 기본급 범위가 같은 회사 시니어 보안 엔지니어 공고보다 한참 높은 것도 이 단계 차이를 보여 줍니다.[1]{추론}",
+      "actually": {
+        "items": [
+          "보안만 12년이 아니어도 된다 — 소프트웨어 엔지니어로 시작해 보안으로 온 경로도 적혀 있다.[1]",
+          "'시니어 IC 나 기술 리드' — 여러 팀에 걸친 기술 결정을 이끈 경험을 말한다.[24]"
+        ]
+      },
+      "how_far": "연수보다 **여러 팀에 영향을 준 결정 사례**를 이력서·면접에서 보여 줄 수 있어야 합니다.[24]{추론}",
+      "refs": [1, 24],
+      "study": ["staffeng-ko", "reilly-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in Computer Science, Information Security, or a related field, or equivalent practical experience.",
+      "short": "컴퓨터공학·정보보안 학사, 또는 그에 맞먹는 실무 경험.",
+      "why": "학위가 없어도 같은 수준의 실무 경험이면 된다고 공고가 직접 적었습니다.[1]",
+      "how_far": "12년 경력 요건이 있으므로 실제로는 경력이 학위를 대신하는 경우가 많을 것입니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Deep, credible technical expertise in security, plus working depth across compute, network, and storage architecture.",
+      "short": "보안 깊은 전문성에 더해 계산·네트워크·저장 구조를 실무 수준으로 알아야 한다.",
+      "why": "업무 첫 줄과 같은 요구입니다 — 일반 모범 사례가 아니라 실제 위험을 평가하려면 구조를 알아야 합니다.[1] 데이터베이스 회사의 보안 사고는 이 세 층이 만나는 곳에서 납니다(예: 네트워크로 받은 압축 메시지가 메모리를 흘린 MongoBleed).[7]",
+      "actually": {
+        "items": [
+          "네트워크: TLS·사설 연결·IP 허용 목록 같은 Atlas 네트워크 경계.[14]",
+          "저장: 저장 암호화·고객 관리 키·백업 스냅숏.[15]",
+          "계산: 가상 머신·컨테이너 격리, 여러 고객이 한 플랫폼을 쓰는 구조.{추론}",
+          "보안 깊이: 위협 모델링(설계에서 공격 경로를 먼저 찾는 것)과 취약점이 실제로 악용되는 방식.[28]"
+        ]
+      },
+      "level": {
+        "basic": "TLS·암호화·접근 제어가 무엇을 막는지 설명한다.",
+        "work": "클라우드 DB 서비스 하나를 데이터 흐름도로 그리고 위협·대응을 적는다.",
+        "team": "MongoDB 서버·Atlas·에이전트 플랫폼의 새 설계를 보고 경계가 깨지는 지점을 스스로 찾는다."
+      },
+      "how_far": "세 층 모두 '전문가'일 필요는 없고 **working depth(실무로 쓸 만큼)** 입니다 — 보안 쪽만 깊으면 됩니다.[1]",
+      "refs": [1, 7, 14, 15, 28],
+      "study": ["mdb-atlas-net", "owasp-tm-cs", "aws-tm-ko", "bsrs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A track record of forming and defending independent technical positions, along with the judgment to know when to stop debating and commit.",
+      "short": "독립된 기술 입장을 세우고 지킨 이력, 그리고 언제 토론을 멈추고 따를지 아는 판단력.",
+      "why": "업무 둘째·넷째 줄을 경력으로 확인하는 요건입니다.[1] 토론을 멈출 때를 안다는 것은 결정이 되돌릴 수 있는 종류인지 가리는 능력과 닿아 있습니다.[22]",
+      "actually": {
+        "items": [
+          "면접에서 '다수와 다른 입장을 냈던 사례'와 '진 다음 어떻게 했나'를 묻는 질문이 나올 만하다.{추론}",
+          "남겨 둔 설계 문서·결정 기록이 '이력'의 증거가 된다.[23]"
+        ]
+      },
+      "how_far": "이겼던 사례만이 아니라 **져서 따랐던 사례**도 준비합니다.[21]",
+      "refs": [1, 21, 22, 23],
+      "study": ["nygard-adr", "staffeng-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience influencing without formal authority, including with management and cross-functional partners, in both directions — accelerating and slowing down decisions.",
+      "short": "직책 권한 없이 관리자·다른 부서를 움직여 결정을 앞당기기도, 늦추기도 해 본 경험.",
+      "why": "이 자리는 관리자가 아닙니다.[1] Staff·Principal 엔지니어의 일 대부분이 권한 없이 설득하는 일이라는 것은 IC 리더십 책들이 공통으로 말합니다.[24]",
+      "actually": {
+        "items": [
+          "제품 관리자에게 출시를 2주 미루자고 설득하며 위험과 대안을 숫자로 보인 경험.",
+          "보안 검토 절차를 줄여 개발팀 배포를 빠르게 한 경험.",
+          "경영진 보고에서 기술 위험을 사업 언어(고객·매출·규제)로 바꾼 경험.{추론}"
+        ]
+      },
+      "how_far": "'두 방향(앞당기기·늦추기)' 사례를 하나씩은 준비하는 것이 공고가 직접 요구한 수준입니다.[1]",
+      "refs": [1, 24],
+      "study": ["staffeng-ko", "reilly-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfort owning ambiguous, deadline-driven work such as M&A diligence or partner risk reviews, and being accountable for the result even without the full picture upfront.",
+      "short": "인수 실사·협력사 검토처럼 애매하고 마감 있는 일을 맡아, 다 모른 채로도 결과에 책임지는 것.",
+      "why": "업무 여섯·일곱째 줄과 같은 요구입니다.[1] 인수합병 중인 회사가 공격 대상이 된다는 FBI 경고처럼 이 일은 기한과 위험이 함께 큽니다.[19]",
+      "actually": {
+        "items": [
+          "자료실(데이터룸)에 들어온 일부 문서와 짧은 면담만으로 위험 판단을 내린다.[20]",
+          "확인 못 한 항목은 계약 조건(진술·보장, 인수 뒤 조치 계획)으로 넘기자고 제안한다.{추론}"
+        ]
+      },
+      "how_far": "완벽한 정보가 없는 걸 전제로 **가정과 남은 위험을 적어 두고 결론을 내는 것**이 요구 수준입니다.[1][17]",
+      "refs": [1, 17, 19, 20],
+      "study": ["cltc-ma", "nist-800-30"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A genuine interest in mentoring and connecting other senior engineers, without needing a management title to do it.",
+      "short": "관리자 직함 없이도 다른 시니어 엔지니어를 이끌고 이어 주는 데 진심인 것.",
+      "why": "업무 다섯째 줄과 성공 기준 셋째 줄로 이어지는 요건입니다.[1]",
+      "actually": {
+        "items": [
+          "시니어에게 '다음 단계(Staff·Principal)'에 필요한 일을 맡겨 보고 되짚어 준다.[24]",
+          "서로 모르는 팀의 두 사람을 같은 문제로 묶어 준다.[25]"
+        ]
+      },
+      "how_far": "면접에서는 직접 키운 사람·만든 모임 사례를 물을 가능성이 큽니다.{추론}",
+      "refs": [1, 24, 25],
+      "study": ["wenger-cop", "reilly-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Don't feel that you meet all of the requirements? We encourage you to apply anyway — studies show strong candidates sometimes rule themselves out prematurely.",
+      "short": "요건을 다 못 채워도 지원해 보라는 안내 — 강한 후보가 스스로 먼저 빠지기도 해서.",
+      "why": "회사가 자격요건 끝에 붙인 안내문입니다.[1] 요건이 '반드시'가 아니라 기대치라는 뜻으로 읽을 수 있습니다.{추론}",
+      "how_far": "12년 경력처럼 숫자 요건은 크게 모자라면 어렵겠지만, 우대사항 일부가 없다고 지원을 접을 필요는 없습니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Direct experience leading M&A security due diligence or partner/vendor risk assessments.",
+      "short": "인수합병 보안 실사나 협력사·공급사 위험 평가를 직접 이끈 경험이면 좋다.",
+      "why": "업무 여섯째 줄을 이미 해 본 사람을 우대합니다.[1] 회사는 AI 기능을 위해 외부 회사를 사들였고[10], 에이전트 플랫폼은 외부 모델·도구와 이어지므로 협력사 평가가 늘어날 만합니다.[8]{추론}",
+      "actually": {
+        "items": [
+          "공급망 위험 관리 지침의 평가 범위 질문지로 협력사를 같은 기준에서 비교한 경험.[18]",
+          "실사 결과가 인수 가격·일정·조건에 반영된 경험.[20]"
+        ]
+      },
+      "how_far": "없으면 보안 사고 대응·외부 감사 대응처럼 기한 짧고 정보가 모자란 일을 이끈 경험으로 대신 보일 수 있습니다.{추론}",
+      "refs": [1, 8, 10, 18, 20],
+      "study": ["cltc-ma", "nist-800-161"]
+    },
+    {
+      "section": "preference",
+      "quote": "Background spanning multiple layers of the stack (e.g., network and storage, or application and infrastructure security).",
+      "short": "네트워크와 저장, 앱과 인프라 보안처럼 여러 층을 건너 본 배경이면 좋다.",
+      "why": "자격요건의 '계산·네트워크·저장 실무 깊이'를 넘어 실제로 여러 층에서 일해 본 사람을 우대합니다.[1] 공고가 꼽은 두 주제 — 에이전트 신원·권한과 AI 취약점 자동 대응 — 도 앱과 인프라가 섞인 일입니다.[1]",
+      "actually": {
+        "intro": "에이전트 신원·권한은 앱(누가 시켰나)과 인프라(어떤 자격 증명으로 DB 에 닿나)가 겹치는 대표적인 곳입니다.",
+        "items": [
+          "MongoDB 의 코딩 에이전트용 관리형 MCP 서버는 공유 계정이 아니라 **개발자 본인의 Atlas 권한을 OAuth 로 위임**받아 그 범위 안에서만 움직인다고 발표했습니다.[9]",
+          "Atlas Agent Engine 은 에이전트의 행동마다 사람 또는 기계 신원을 남기고 정책·감사를 한 곳에 둔다고 밝혔습니다.[8]",
+          "NIST 도 에이전트 신원·권한을 기존 표준(워크로드 신원 등)으로 다룰 수 있는지 시험하는 과제를 2026년에 열었습니다.[11]",
+          "AI 로 취약점을 찾고 고치는 쪽은 DARPA 대회에서 자동 시스템이 합성 취약점 54개를 찾고 43개를 고쳤다는 결과가 있습니다.[12] 구글은 LLM 에이전트로 실제 버그를 찾은 과정을 공개했습니다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "에이전트 권한 = 시킨 사람 권한 ∩ 허락한 범위",
+          "body": "위임 모델의 가장 단순한 꼴입니다(권한 이름은 예시). 사람이 가진 관리자 권한은 에이전트에 넘어가지 않습니다. 출력:\n에이전트가 쓸 수 있는 것: ['read:customers', 'read:orders', 'write:orders']\nread:orders -> 허용\nadmin:cluster -> 거부\ndelete:orders -> 거부",
+          "lang": "python",
+          "code": "user_perms = {\"read:orders\", \"write:orders\", \"read:customers\", \"admin:cluster\"}\nagent_scope = {\"read:orders\", \"read:customers\", \"write:orders\"}\neffective = user_perms & agent_scope\nprint(\"에이전트가 쓸 수 있는 것:\", sorted(effective))\nfor act in [\"read:orders\", \"admin:cluster\", \"delete:orders\"]:\n    print(act, \"->\", \"허용\" if act in effective else \"거부\")"
+        }
+      ],
+      "how_far": "한 층만 깊다면 다른 층을 '실무로 쓸 만큼' 채우는 공부가 필요합니다 — 예컨대 앱 보안 출신이면 클라우드 네트워크·키 관리를, 인프라 출신이면 위협 모델링·LLM 위험 목록을.{추론}",
+      "refs": [1, 8, 9, 11, 12, 13],
+      "study": ["nccoe-agent", "owasp-llm", "big-sleep", "mdb-atlas-net"]
+    },
+    {
+      "section": "preference",
+      "quote": "A history of building or growing technical communities of practice.",
+      "short": "기술 실천 공동체(분야별 모임)를 만들거나 키워 본 이력이면 좋다.",
+      "why": "업무 다섯째 줄과 성공 기준 셋째 줄을 이미 해 본 사람을 우대합니다.[1]",
+      "actually": {
+        "items": [
+          "사내 보안 챔피언 모임·길드·스터디를 만들어 1년 넘게 이어 간 경험.{추론}",
+          "모임이 분야·사람·실천 세 요소를 갖췄는지로 설명하면 면접에서 구체적이다.[25]"
+        ]
+      },
+      "how_far": "회사 밖 모임(컨퍼런스 운영·오픈소스 커뮤니티)도 같은 경험으로 말할 수 있습니다.{추론}",
+      "refs": [1, 25],
+      "study": ["wenger-cop"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "보안과 시스템 설계를 둘 다 깊게 판 12년 차 이상 IC[1]",
+      "'멈춰'뿐 아니라 '이 절차는 빼자'도 말해 본 사람[1]",
+      "인수 실사·협력사 평가·사고 대응처럼 짧은 기한에 정보 부족한 판단을 해 본 사람[1][20]",
+      "에이전트 신원·권한, AI 로 취약점 다루기에 관심 있는 사람[1][11]",
+      "직함 없이 사람을 모으고 키우는 걸 좋아하는 사람[1]"
+    ],
+    "hard": [
+      "경력 12년 이상, 시니어 IC·기술 리드 경험이 문턱이다[1]",
+      "관리자 트랙이 아니다 — 팀을 맡지 않는다[1]",
+      "근무지는 뉴욕 사무실 또는 북미 원격이고 급여 범위는 미국 근무자 기준이다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "새 AI 에이전트가 고객 DB 에 쓰기 권한으로 접근합니다. 신원·권한 모델을 어떻게 잡겠어요?",
+      "a": "사람 권한 위임·범위 축소·행동마다 신원 기록 — 회사의 MCP 서버·Agent Engine 발표와 NIST 과제.[8][9][11]"
+    },
+    {
+      "q": "출시 압박이 큰 기능에 보안 검토를 멈추자고 해야 했던 경험, 반대로 절차를 줄이자고 했던 경험을 말해 주세요.",
+      "a": "공고가 두 방향을 모두 요구한다.[1][22]"
+    },
+    {
+      "q": "2주 안에 인수 대상 회사 보안 실사를 해야 합니다. 첫 사흘에 무엇을 보겠어요?",
+      "a": "위험 큰 것부터 줄 세우기와 거래 조건으로 넘기는 법.[17][19][20]"
+    },
+    {
+      "q": "MongoBleed 같은 인증 전 메모리 노출을 설계 단계에서 잡으려면 무엇을 바꾸겠어요?",
+      "a": "계산·네트워크·저장 깊이 요건, 인증 전 공격 면.[7][28]"
+    },
+    {
+      "q": "AI 가 찾은 취약점 후보와 자동 패치를 어디까지 믿고 절차에 넣겠어요?",
+      "a": "공고의 AI 취약점 자동 대응 주제, 재현 필수와 맞은 비율.[1][12][13]"
+    },
+    {
+      "q": "당신 의견이 받아들여지지 않은 결정을 실행했던 사례는?",
+      "a": "토론 → 맞춤 → 전념.[1][21]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "MongoDB Careers · Principal Software Engineer, Security", "url": "https://www.mongodb.com/careers/job/?gh_jid=8274032", "kind": "posting", "date": "2026-12", "note": "GSO 소개(제품 보안·사내 보안·위험), 에이전트 플랫폼 신원·권한과 AI 취약점 자동 대응 주제, 업무 7줄·요건 7줄·우대 3줄·성공 기준 3줄, 뉴욕 또는 북미 원격, 미국 기본급 범위·복지 문단"},
+    {"n": 2, "title": "MongoDB, Inc. Form 10-K (2026 회계연도, 2026-01-31 마감)", "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm", "kind": "company", "date": "2026-03", "note": "본사 주소 1633 Broadway 38층, ESPP 전 세계 정규직 대상, Voyage AI 인수(2025-02-17 종결, 대가 약 1억 6,090만 달러 — 주식 1억 4,140만 + 현금 1,950만)"},
+    {"n": 3, "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/0001441816/000162828026036415/mdb-20260513.htm", "kind": "company", "date": "2026-05", "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 주식 포함, 전 세계 직원 기준"},
+    {"n": 4, "title": "MongoDB · Office Locations", "url": "https://www.mongodb.com/company/office-locations", "kind": "company", "note": "뉴욕 본사와 시애틀 사무실"},
+    {"n": 5, "title": "MongoDB Careers · Benefits (US)", "url": "https://www.mongodb.com/company/careers/benefits/us", "kind": "company", "note": "복지를 몸·마음·재정·가족과 공동체 네 기둥으로 묶고, 회사가 바꿀 수 있다는 안내"},
+    {"n": 6, "title": "MongoDB 블로그 · Security in the Age of AI (CTO Jim Scharf)", "url": "https://www.mongodb.com/company/blog/innovation/security-in-the-age-of-ai", "kind": "company", "date": "2026-04", "note": "보안 엔지니어링 인원 확대, 최신 AI 모델로 코드 분석, 2025-12 Atlas 수십만 대 수일 내 패치"},
+    {"n": 7, "title": "InfoQ · MongoDB MongoBleed Vulnerability", "url": "https://www.infoq.com/news/2026/01/mongodb-mongobleed-vulnerability", "kind": "news", "date": "2026-01", "note": "CVE-2025-14847, zlib 압축 해제 길이 오류로 인증 전 메모리 노출, 실제 악용, 완화책은 압축 끄기·노출 줄이기"},
+    {"n": 8, "title": "MongoDB 보도자료 · MongoDB Launches Atlas Agent Engine to Put AI Agents in Production Without a New Stack", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-atlas-agent-engine-to-put-ai-agents-in-production-without-a-new-stack", "kind": "company", "date": "2026-09", "note": "투자자의 날 발표 — 에이전트 실행·기억·통제 층, 신원·감사·정책을 한 곳에, 행동마다 사람·기계 신원 추적, Voyage AI 임베딩 기억"},
+    {"n": 9, "title": "MongoDB 보도자료 · MongoDB Brings Live Operational Data to the Agentic Coding Stack", "url": "https://investors.mongodb.com/news-releases/news-release-details/mongodb-brings-live-operational-data-agentic-coding-stack", "kind": "company", "date": "2026-08", "note": "코딩 에이전트용 관리형 MCP 서버 — 공유 신원이 아니라 개발자 본인 Atlas 권한을 OAuth 로 위임받아 그 범위 안에서만 동작"},
+    {"n": 10, "title": "MongoDB 보도자료 · MongoDB Announces Acquisition of Voyage AI", "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-acquisition-of-voyage-ai", "kind": "company", "date": "2025-02", "note": "임베딩·재정렬 모델 회사 인수, 검색·조회를 DB 안으로 들이는 계획"},
+    {"n": 11, "title": "NIST NCCoE · Accelerating the Adoption of Software and AI Agent Identity and Authorization (concept paper)", "url": "https://www.nccoe.nist.gov/projects/software-and-ai-agent-identity-and-authorization", "kind": "reference", "date": "2026-02", "note": "에이전트 신원·권한을 기존 표준(WIMSE 등)과 확장으로 다룰 수 있는지 시험하는 과제, 600건 넘는 의견, SP 1800 실천 가이드 예정"},
+    {"n": 12, "title": "DARPA · AIxCC results", "url": "https://www.darpa.mil/news/2025/aixcc-results", "kind": "reference", "date": "2025-08", "note": "결선에서 자동 시스템이 합성 취약점 54개 발견·43개 패치, 실제 취약점 18개 발견, 일부 도구 오픈소스 공개"},
+    {"n": 13, "title": "Google Project Zero · From Naptime to Big Sleep", "url": "https://projectzero.google/2024/10/from-naptime-to-big-sleep.html", "kind": "reference", "date": "2024-10", "note": "LLM 에이전트로 실제 SQLite 버그를 찾은 과정과 한계"},
+    {"n": 14, "title": "MongoDB 문서 · Guidance for Atlas Network Security", "url": "https://www.mongodb.com/docs/atlas/architecture/current/network-security/", "kind": "company", "note": "모든 연결 TLS 강제, 사설 엔드포인트·피어링·IP 허용 목록, 운영 환경에 사설 엔드포인트 권장"},
+    {"n": 15, "title": "MongoDB · Technical and Organizational Security Measures", "url": "https://www.mongodb.com/technical-and-organizational-security-measures", "kind": "company", "note": "Atlas TLS 기본·끌 수 없음, 저장 암호화, 고객 관리 키"},
+    {"n": 16, "title": "MongoDB 문서 · Security Checklist for Self-Managed Deployments", "url": "https://www.mongodb.com/docs/manual/administration/security-checklist/", "kind": "company", "note": "인증·접근 제어·암호화·네트워크 노출 줄이기·감사"},
+    {"n": 17, "title": "NIST SP 800-30 Rev. 1 · Guide for Conducting Risk Assessments", "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final", "kind": "reference", "date": "2012-09", "note": "위협·취약점·영향·가능성으로 위험을 정하는 공통 틀"},
+    {"n": 18, "title": "NIST SP 800-161 Rev. 1 (Update 1) · Cybersecurity Supply Chain Risk Management Practices", "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final", "kind": "reference", "date": "2024-11", "note": "공급망 위험 관리 정책·계획·제품/서비스 위험 평가, 평가 범위 질문지(표 26)"},
+    {"n": 19, "title": "FBI PIN 20211101-001 · Ransomware Actors Use Significant Financial Events and Stock Valuation to Facilitate Targeting and Extortion of Victims", "url": "https://www.ic3.gov/Media/News/2021/211101.pdf", "kind": "reference", "date": "2021-11", "note": "인수합병 같은 재무 사건을 노린 랜섬웨어, 2020년 3~7월 협상 중 상장사 세 곳 피해"},
+    {"n": 20, "title": "UC Berkeley CLTC · Moving Left and Right: Cybersecurity Processes and Outcomes in M&A Due Diligence", "url": "https://cltc.berkeley.edu/wp-content/uploads/2022/10/cisco-cltc-m-and-a-cyber-risk-white-paper.pdf", "kind": "reference", "date": "2022-10", "note": "인수합병 전문가 면담으로 보안 실사 과정과 결과를 정리(시스코 지원 연구)"},
+    {"n": 21, "title": "Amazon Leadership Principles · Have Backbone; Disagree and Commit", "url": "https://www.amazon.jobs/en/principles", "kind": "reference", "note": "동의하지 않으면 반대하고, 결정되면 전념한다"},
+    {"n": 22, "title": "Business Insider · Jeff Bezos: There are two types of decisions to make, and don't confuse them", "url": "https://www.businessinsider.in/jeff-bezos-there-are-two-types-of-decisions-to-make-and-dont-confuse-them/articleshow/51706758.cms", "kind": "news", "date": "2016-04", "note": "2015 주주 서한의 되돌릴 수 없는 결정(1종)과 되돌릴 수 있는 결정(2종), 큰 조직이 2종 결정에 무거운 절차를 쓰는 경향"},
+    {"n": 23, "title": "Michael Nygard · Documenting Architecture Decisions", "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions", "kind": "reference", "date": "2011-11", "note": "ADR — 맥락·결정·결과를 짧은 글로 남기는 방식"},
+    {"n": 24, "title": "Will Larson · StaffEng (Staff Engineer: Leadership beyond the management track)", "url": "https://staffeng.com/", "kind": "reference", "note": "관리자가 아닌 기술 리더 트랙의 역할과 일하는 법, 인터뷰 모음"},
+    {"n": 25, "title": "Wenger-Trayner · Introduction to communities of practice", "url": "https://www.wenger-trayner.com/introduction-to-communities-of-practice/", "kind": "reference", "note": "실천 공동체의 세 요소 — 분야·공동체·실천"},
+    {"n": 26, "title": "MongoDB · Our Values", "url": "https://www.mongodb.com/company/values", "kind": "company", "note": "Build Together·Own What You Do·Make it Matter·Think Big, Go Far·Embrace the Power of Differences"},
+    {"n": 27, "title": "New York State DOL · Pay Transparency", "url": "https://dol.ny.gov/pay-transparency", "kind": "reference", "note": "뉴욕주 공고 급여 범위 공개 의무"},
+    {"n": 28, "title": "OWASP Cheat Sheet · Threat Modeling", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "kind": "reference", "note": "데이터 흐름도 → 위협 찾기 → 대응 → 검토"},
+    {"n": 29, "title": "Google · Building Secure and Reliable Systems", "url": "https://google.github.io/building-secure-and-reliable-systems/", "kind": "reference", "date": "2020", "note": "설계 단계 보안과 조직 문화, 무료 공개"},
+    {"n": 30, "title": "OWASP Top 10 for LLM Applications", "url": "https://genai.owasp.org/llm-top-10/", "kind": "reference", "note": "프롬프트 주입·과도한 권한 등 LLM·에이전트 위험 목록"}
+  ],
+  "caveat": "이 팀(GSO)이 직접 한 발표·영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고·10-K·주총 안내서·보도자료(Agent Engine·관리형 MCP 서버·Voyage AI 인수)·CTO 의 AI 보안 글·Atlas 보안 문서이고, 인수 실사·협력사 평가·결정 방식·실천 공동체는 NIST·FBI·UC 버클리·아마존·Wenger-Trayner 등 공개 자료로 '보통 이런 것'을 보였습니다. 예시의 점수·문턱·권한 이름은 설명용 가짜 값입니다. Bezos 결정 구분은 2015 주주 서한을 옮긴 기사로 확인했습니다. 자격요건 끝 안내문은 긴 영어라 앞부분만 옮겼습니다. 2026-12-10 기준.",
+  "resources": [
+    {"id": "mdb-ai-sec", "title": "Security in the Age of AI", "by": "Jim Scharf (MongoDB CTO) · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/company/blog/innovation/security-in-the-age-of-ai", "why": "회사가 AI 로 보안을 어떻게 바꾸려 하는지 회사 말로 듣는다. 공고의 'AI 로 취약점 찾기·고치기' 주제의 배경."},
+    {"id": "staffeng-ko", "title": "스태프 엔지니어", "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.yes24.com/Product/Search?query=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8", "why": "관리자 아닌 기술 리더가 실제로 하는 일(방향 정하기·권한 없이 설득하기·사람 키우기). 공고 대부분 줄의 바탕."},
+    {"id": "reilly-ko", "title": "스태프 엔지니어 — 개발자를 넘어 기술 리더로 가는 길", "by": "타냐 라일리 · 김그레이스 옮김 · 디코딩 · 2023", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://www.yes24.com/Product/Search?query=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%ED%83%80%EB%83%90%20%EB%9D%BC%EC%9D%BC%EB%A6%AC", "why": "큰 그림 보기·프로젝트 이끌기·다른 사람 성장시키기. '권한 없이 영향력'과 멘토링 요건을 구체적 행동으로."},
+    {"id": "nygard-adr", "title": "Documenting Architecture Decisions", "by": "Michael Nygard · 2011", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions", "why": "독립 의견·반대·결정을 글로 남기는 가장 짧은 형식. '근거 있는 입장을 세운 이력'을 만드는 도구."},
+    {"id": "nist-800-30", "title": "NIST SP 800-30 Rev. 1", "by": "NIST · 2012", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final", "why": "위험을 위협·취약점·가능성·영향으로 말하는 공통 언어. '일반론이 아닌 실제 위험 평가'의 틀."},
+    {"id": "nist-800-161", "title": "NIST SP 800-161 Rev. 1 (Update 1)", "by": "NIST · 2024", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final", "why": "협력사·공급사 위험 평가의 범위와 질문지. 우대사항 첫 줄의 기준 문서."},
+    {"id": "cltc-ma", "title": "Moving Left and Right: Cybersecurity Processes and Outcomes in M&A Due Diligence", "by": "UC Berkeley CLTC · 2022", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cltc.berkeley.edu/wp-content/uploads/2022/10/cisco-cltc-m-and-a-cyber-risk-white-paper.pdf", "why": "인수합병 보안 실사가 실제로 어떻게 진행되고 어디서 막히는지. 업무 여섯째 줄을 처음 맡을 때."},
+    {"id": "nccoe-agent", "title": "Software and AI Agent Identity and Authorization", "by": "NIST NCCoE · 2026", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.nccoe.nist.gov/projects/software-and-ai-agent-identity-and-authorization", "why": "에이전트 신원·권한을 어떤 표준으로 다룰지 공공 논의의 출발점. 공고의 에이전트 플랫폼 주제."},
+    {"id": "owasp-llm", "title": "OWASP Top 10 for LLM Applications", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://genai.owasp.org/llm-top-10/", "why": "프롬프트 주입·과도한 권한 같은 에이전트 위험 목록. 에이전트 권한 모델을 검토할 때 체크리스트."},
+    {"id": "big-sleep", "title": "From Naptime to Big Sleep", "by": "Google Project Zero · 2024", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://projectzero.google/2024/10/from-naptime-to-big-sleep.html", "why": "LLM 에이전트로 실제 버그를 찾은 과정과 한계. AI 취약점 자동 대응을 얼마나 믿을지 판단 근거."},
+    {"id": "mdb-atlas-net", "title": "Guidance for Atlas Network Security", "by": "MongoDB 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/atlas/architecture/current/network-security/", "why": "MongoDB 제품의 네트워크 경계를 회사 문서로 먼저 안다. '제품 구조 깊이' 요건의 시작."},
+    {"id": "mdb-checklist", "title": "MongoDB Security Checklist", "by": "MongoDB 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.mongodb.com/docs/manual/administration/security-checklist/", "why": "서버의 인증·접근 제어·암호화 기본값. 무엇이 꺼지면 위험한지 안다."},
+    {"id": "owasp-tm-cs", "title": "OWASP Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "설계를 보고 공격 경로를 먼저 찾는 순서. 계산·네트워크·저장 구조를 위험으로 바꾸는 법."},
+    {"id": "aws-tm-ko", "title": "위협 모델링 접근 방법", "by": "AWS 기술 블로그", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://aws.amazon.com/ko/blogs/tech/how-to-approach-threat-modeling", "why": "한국어로 위협 모델링 회의 흐름을 잡는다."},
+    {"id": "bsrs", "title": "Building Secure and Reliable Systems", "by": "Google · O'Reilly · 2020 (무료 공개)", "kind": "book", "lang": "en", "free": true, "level": "심화", "url": "https://google.github.io/building-secure-and-reliable-systems/", "why": "큰 회사가 설계 단계 보안과 조직 문화를 함께 다루는 법. 시니어 판단 기준."},
+    {"id": "wenger-cop", "title": "Introduction to communities of practice", "by": "Etienne · Beverly Wenger-Trayner", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.wenger-trayner.com/introduction-to-communities-of-practice/", "why": "시니어 모임을 '행사'가 아니라 분야·사람·실천으로 설계하는 법. 모임 만들기 줄과 우대사항."}
+  ],
+  "study_path": [
+    {"title": "제품 구조를 위험으로 읽기", "time": "3~4주", "goal": "클라우드 DB 서비스의 계산·네트워크·저장 경계를 그리고 위험을 가능성 × 영향으로 말한다.", "resources": ["mdb-atlas-net", "mdb-checklist", "owasp-tm-cs", "aws-tm-ko", "nist-800-30"], "task": "가상의 '관리형 DB 서비스'(고객 앱 → 사설 연결 → DB 클러스터 → 백업 저장소 → 운영자 콘솔)를 흐름도로 그리고, 위협 12개를 점수 매겨 상위 3개에 대한 대응과 '일반론이 아닌 이유'를 한 장으로 쓴다."},
+    {"title": "에이전트 신원·권한", "time": "2~3주", "goal": "AI 에이전트가 사람 권한을 위임받을 때 범위·감사·취소를 설계한다.", "resources": ["nccoe-agent", "owasp-llm", "mdb-ai-sec"], "task": "가상의 주문 DB 에 붙는 에이전트를 두고 '사람 권한 ∩ 에이전트 범위' 계산, 행동마다 신원 로그, 위임 취소 절차를 작은 파이썬 코드와 설계 메모로 만든다. 프롬프트 주입으로 권한 밖 일을 시키는 공격을 하나 시연하고 막는다."},
+    {"title": "짧은 기한의 실사", "time": "2주", "goal": "모자란 정보로 보안 실사 결론과 거래 조건을 낸다.", "resources": ["cltc-ma", "nist-800-161", "nist-800-30"], "task": "가상의 인수 대상(작은 SaaS 회사)에 질문지 20문항을 만들고, 일부러 절반만 답이 온 상태에서 '인수 전 조건 / 100일 조치 / 기록만'과 '모르는 것' 목록을 담은 한 장 보고서를 쓴다."},
+    {"title": "결정과 설득을 글로", "time": "계속", "goal": "반대·찬성 의견을 근거와 함께 남기고, 진 결정도 실행 계획으로 잇는다.", "resources": ["nygard-adr", "staffeng-ko", "reilly-ko"], "task": "최근 겪은 설계 결정 하나를 ADR 로 쓰되 '더 빨리' 쪽 의견 하나, '멈춰' 쪽 의견 하나를 각각 대안·비용·되돌릴 수 있는지와 함께 적는다."},
+    {"title": "사람을 모으기", "time": "계속", "goal": "직함 없이 시니어 모임을 만들고 굴린다.", "resources": ["wenger-cop", "reilly-ko", "bsrs", "big-sleep"], "task": "주제 하나(예: 'AI 로 찾은 취약점 후보 검증')로 한 달 두 번 모이는 스터디를 설계하고, 분야·사람·실천 세 칸에 무엇을 둘지와 내가 빠져도 돌아가게 할 장치를 적는다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $203,000 ~ $399,000**이 적혀 있고 주식·직원 주식 구매 등이 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $203,000", "basis": "공고 · 2026년", "note": "미국 근무자 기준. 오퍼 금액은 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $399,000", "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"},
+      {"label": "MongoDB 직원 중간값 총보상", "value": "연 $290,954", "basis": "주총 안내서(DEF 14A) · 2026 회계연도", "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 포함 총액, 전 세계 직원 중 가운데 사람이다. 이 직무 기본급과 같은 기준이 아니다 [3]"}
+    ],
+    "how": "뉴욕주는 공고에 급여 범위를 적게 해서 범위가 공개됐다 [27]. 범위가 두 배 가까이 넓은 것은 경력·근무지(뉴욕과 북미 원격)에 따라 다른 수준을 한 공고로 받기 때문으로 보인다 {추론}. 중간값 총보상은 주식을 포함한 회사 전체 값이라 이 자리 기본급과 바로 견주면 안 된다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식", "detail": "자격이 되는 직원에게 주식(equity) 보상"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 사는 제도, 전 세계 정규직 대상"},
+      {"name": "휴가", "detail": "유연 유급 휴가(flexible paid time off)"},
+      {"name": "육아휴직", "detail": "성별 구분 없이 20주 전액 유급"},
+      {"name": "난임·입양", "detail": "난임 치료·입양 지원"},
+      {"name": "퇴직연금", "detail": "401(k)"},
+      {"name": "마음 건강", "detail": "정신 건강 상담"},
+      {"name": "의료", "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"}
+    ],
+    "note": "공고 끝의 복지 문단이 미국 근무자에게만 해당한다고 밝힌 목록이다 [1]. ESPP 대상은 10-K [2], 복지를 네 기둥으로 묶고 회사가 바꿀 수 있다는 안내는 회사 복지 페이지 [5]. 금액·한도는 공식 자료에서 확인하지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "MongoDB 뉴욕 본사 (북미 원격 근무 가능)",
+    "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+    "postal": "10019",
+    "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+    "note": "공고는 뉴욕 사무실 또는 북미 원격 근무라고 적었고, 수집된 근무지 표기에는 시애틀도 있다 [1]. 주소는 10-K 의 본사 주소이고 [2], 시애틀 사무실은 회사 사무실 안내에 있다 [4]."
+  }
+}

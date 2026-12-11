@@ -1,0 +1,1099 @@
+{
+ "id": "mongodb-agent-engine-senior-sre-dublin",
+ "company": "MongoDB",
+ "role": "Senior Site Reliability Engineer — Atlas Agent Engine (AI 에이전트 실행 플랫폼)",
+ "team": "Atlas Agent Engine 플랫폼 SRE 팀 · 더블린",
+ "jobs": [
+  "ats-greenhouse:mongodb:8366599"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객이 만든 AI 에이전트를 강하게 격리된 환경에서 대신 돌려 주는 **Atlas Agent Engine** 의 바닥 — 여러 클라우드의 멀티 테넌트 쿠버네티스(여러 고객이 한 클러스터를 나눠 쓰는 구조) — 을 운영하는 SRE 입니다.[1][6]",
+  "env": "더블린 하이브리드. 팀이 쿠버네티스 묶음·네트워크·관측과 경보·테넌트 격리를 맡고, 24시간 당번을 돕니다.[1] 제품은 2026-09-29 공개 미리보기로 나왔고 아직 SLA 가 없습니다.[6][7]",
+  "oneline": "소프트웨어 개발·분산 시스템 운영 6년+, Go, **쿠버네티스를 추상화 아래(스케줄링·클러스터 네트워크·노드)까지** 디버깅해 본 경험.[1]"
+ },
+ "fit": {
+  "good": [
+   "운영 중인 쿠버네티스에서 파드가 안 뜨는 이유를 스케줄러·CNI·노드 로그까지 내려가 찾아 본 사람[1]",
+   "Go 로 운영 도구·컨트롤러를 짜 본 사람[1]",
+   "리눅스 내부(cgroup·네임스페이스)와 TCP/IP·DNS·TLS 를 장애 때 직접 따져 본 사람[1]",
+   "gVisor·Kata·Firecracker 같은 격리 기술이나 Cilium·Istio 를 운영해 본 사람(우대)[1]"
+  ],
+  "hard": [
+   "24시간 당번을 서기 어려운 사람[1]",
+   "관리형 쿠버네티스를 '쓰기만' 하고 노드 안을 본 적 없는 사람 — 추상화 아래 디버깅을 요구한다[1]",
+   "더블린에서 하이브리드로 일할 수 없는 사람[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "고객 에이전트 파드가 Pending 에 머뭅니다. 무엇부터 보겠어요?",
+   "a": "자격 셋째 줄 — 스케줄러의 거르기·점수, 자원 요청과 노드 여유, 테인트.[33]"
+  },
+  {
+   "q": "한 고객의 에이전트가 메모리를 다 써서 같은 노드의 다른 고객 샌드박스가 쫓겨났습니다. 다시 안 나게 하려면?",
+   "a": "업무 첫째 줄 예시 — 요청·한도, 노드 압박 축출, 쿼터.[26][34]"
+  },
+  {
+   "q": "같은 클러스터에서 남의 코드를 돌릴 때 컨테이너만으로 부족한 이유와 대안은?",
+   "a": "우대 넷째 줄 — 커널 공유, 사용자 공간 커널·가벼운 VM.[27][28][29][30]"
+  },
+  {
+   "q": "샌드박스 풀이 다 찼다는 'pool full' 오류율에 어떤 경보를 걸겠어요?",
+   "a": "업무 셋째 줄 — SLO 와 여러 창 소진 속도.[8][22]"
+  },
+  {
+   "q": "파드 안에서 서비스 이름 DNS 조회가 가끔 5초씩 걸립니다. 어디를 보겠어요?",
+   "a": "자격 넷째 줄 — 클러스터 DNS, 조회 순서, 네트워크 경로.[35]"
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 **없고** 아일랜드 숫자도 공개되지 않았다. 같은 플랫폼 미국 공고의 기본급 범위와 회사 전 직원 보수 중간값($290,954, 주식 포함), 비교로 아일랜드 정보통신업 평균 주급만 확인된다 — 모두 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "같은 플랫폼 Senior Software Engineer (미국)",
+    "value": "$126,000 ~ $264,000 / 년 (기본급)",
+    "basis": "공고 · 2026-12 · 미국 근무자 한정",
+    "note": "Atlas Agent Engine 시니어 엔지니어 공고의 미국 기본급 범위 [3]. SRE 자리가 아니고 아일랜드에는 적용되지 않는다"
+   },
+   {
+    "label": "Atlas SRE (Senior or Staff, 미국)",
+    "value": "$127,000 ~ $249,000 / 년 (기본급)",
+    "basis": "공고 · 2026-12 · 미국 근무자 한정",
+    "note": "다른 팀(Atlas 데이터베이스 SRE)의 시니어·스태프 공고 범위 [12]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장 DEF 14A) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총액이고 기준일은 2025-12-01 [13]. 직원 5,636명 중 2,927명이 미국 밖 [14]"
+   },
+   {
+    "label": "아일랜드 정보통신업 평균 주급(비교)",
+    "value": "€1,730.61 / 주",
+    "basis": "아일랜드 통계청(CSO) · 2026년 2분기 잠정",
+    "peer": true,
+    "note": "정보통신업(NACE J-K) 전체 평균, 회사·직급 구분 없음 [20]"
+   }
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고 아일랜드 법인 보수 공시도 찾지 못했다 — **아일랜드 숫자 없음**. 미국 공고 범위는 미국 근무자에게만 적용된다고 공고가 밝혔다 [3][12]. 중간값은 주식이 섞인 회사 전체 총보상이라 더블린 시니어 SRE 기본급으로 읽으면 안 된다 {추론}. 업종 평균 주급에 52를 곱하면 연 약 9만 유로지만 직급 구분이 없는 값이다 {추론}. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 이 자리는 더블린 거주자를 찾는다"
+   },
+   {
+    "name": "의료·보험",
+    "detail": "민간 건강보험·치과·안과, 생명보험·소득 보장(income protection)"
+   },
+   {
+    "name": "휴가",
+    "detail": "연차 27일(더블린 글), 전 세계 공통 유연 휴가 제도도 있다"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 뒤 4주 전액 유급 유연 근무(지역·근속에 따라 자격 다름)"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "Carrot — 비용 환급, 미국 밖 직원은 나라마다 한도가 다름"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "Headspace 무료, 직원 지원 프로그램 무료 상담"
+   },
+   {
+    "name": "사내 문화",
+    "detail": "직원 모임(affinity groups), 사내 행사"
+   }
+  ],
+  "note": "의료·보험·연차 27일·ESPP·사내 행사는 MongoDB 공식 블로그의 더블린 사무실 소개(2026-02-27) [15], 육아 휴직·Carrot·상담·Headspace·유연 휴가는 전 세계 복지 소개 글(2023-02 글, 2025-10 갱신) [19], 하이브리드·직원 모임·난임 지원은 이 공고의 회사 소개 문단이다 [1]. 당번 수당 같은 SRE 전용 조건은 공개 자료에 없어 싣지 않았다."
+ },
+ "location": {
+  "name": "MongoDB 더블린 사무실(국제 본사)",
+  "address": "Building 2, Number 1 Ballsbridge, Shelbourne Road, Ballsbridge, Dublin 4, D04 Y3X9, Ireland",
+  "postal": "D04 Y3X9",
+  "map_url": "https://map.naver.com/p/search/Number%201%20Ballsbridge%20Shelbourne%20Road%20Dublin",
+  "near": "DART 랜즈다운(Lansdowne) 역에서 걸어서 가깝다",
+  "note": "주소는 MongoDB 사무실 목록 페이지의 더블린 주소 [17], 역 이야기는 더블린 사무실 블로그와 아일랜드 채용 페이지 [15][16]. 2026-04 발표로 아일랜드 인원을 더 늘린다 [18]. 이 공고는 더블린 하이브리드다 [1]."
+ },
+ "resources": [
+  {
+   "id": "agentengine-docs",
+   "title": "Atlas Agent Engine 문서",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/agentengine/",
+   "why": "이 팀이 받치는 제품 그 자체 — 고객이 에이전트를 어떻게 올리고 무엇을 기대하는지 알아야 무엇을 지킬지 정한다."
+  },
+  {
+   "id": "agentengine-limits",
+   "title": "Atlas Agent Engine · Limitations",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/limitations/",
+   "why": "고정 자원·샌드박스 수·초당 요청 상한 — 경보와 용량 계획의 출발 숫자."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "감시·당번·사후 검토·반복 작업 줄이기 — 업무 네 줄 전부의 기본서(구글 SRE 책 한국어판)."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook (Implementing SLOs · Alerting on SLOs)",
+   "by": "Google · O'Reilly · 웹 공개",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "why": "SLO 를 정하고 소진 속도로 경보를 거는 실제 방법 — 업무 셋째 줄 '핵심 지표로 사고 감지'."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "Pending·CrashLoopBackOff 를 읽는 법 — '추상화 아래 디버깅'의 첫 계단."
+  },
+  {
+   "id": "k8s-in-action",
+   "title": "쿠버네티스 인 액션",
+   "by": "마르코 룩샤 · 강인호 외 옮김 · 에이콘출판 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=235962702",
+   "why": "스케줄러·kubelet·서비스 네트워크가 안에서 어떻게 도는지 — 자격 셋째 줄."
+  },
+  {
+   "id": "k8s-multitenancy",
+   "title": "Kubernetes 문서 · Multi-tenancy",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "why": "여러 고객을 한 클러스터에서 나누는 선택지(네임스페이스·쿼터·샌드박스 컨테이너) — 업무 첫째 줄과 우대 둘째 줄."
+  },
+  {
+   "id": "linux-kernel-ko",
+   "title": "DevOps와 SE를 위한 리눅스 커널 이야기",
+   "by": "강진우 · 인사이트 · 2017",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=115452679",
+   "why": "메모리·프로세스·I/O·TCP 를 운영자 눈으로 — 자격 넷째 줄 '리눅스 내부'의 한국어 출발점."
+  },
+  {
+   "id": "gregg-sysperf",
+   "title": "Systems Performance: Enterprise and the Cloud, 2nd Edition",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "노드가 느릴 때 CPU·메모리·디스크·네트워크를 차례로 재는 법(USE 방법) — 노드 수준 문제."
+  },
+  {
+   "id": "hpbn",
+   "title": "High Performance Browser Networking",
+   "by": "Ilya Grigorik · O'Reilly · 2013 · 웹 무료 공개",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://hpbn.co/",
+   "why": "TCP 연결·혼잡 제어·TLS 핸드셰이크가 지연에 미치는 영향 — 자격 넷째 줄의 네트워크 쪽."
+  },
+  {
+   "id": "wiki-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/http-basic",
+   "why": "요청·응답이 와이어에서 어떻게 오가는지 — 에지 부하 분산·서비스 메시를 보기 전 바탕."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Go 문법·고루틴·채널을 브라우저에서 바로 — 자격 둘째 줄의 첫걸음."
+  },
+  {
+   "id": "learning-go",
+   "title": "Learning Go (2판)",
+   "by": "Jon Bodner · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/learning-go-2nd/9781098139285/",
+   "why": "관용적인 Go(오류 처리·인터페이스·동시성) — 쿠버네티스 생태계 도구를 읽고 고칠 수준."
+  },
+  {
+   "id": "container-sec-ko",
+   "title": "컨테이너 보안 — 컨테이너화된 애플리케이션을 보호하는 보안 기초",
+   "by": "리즈 라이스 지음 · 류광 옮김 · 한빛미디어 · 2021",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/keonteineo-boan-keonteineohwadoen/9791162243923/",
+   "why": "네임스페이스·cgroup·seccomp 로 컨테이너가 어떻게 갇히고 어디서 새는지 — 우대 둘째·넷째 줄."
+  },
+  {
+   "id": "gvisor-docs",
+   "title": "gVisor 문서",
+   "by": "gVisor 프로젝트(Google)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://gvisor.dev/docs/",
+   "why": "사용자 공간 커널로 시스템 호출을 가로채는 격리 — '가상화·작업 격리 기술' 우대 줄."
+  },
+  {
+   "id": "firecracker",
+   "title": "Firecracker",
+   "by": "Firecracker 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://firecracker-microvm.github.io/",
+   "why": "컨테이너만큼 빨리 뜨는 아주 작은 VM — 같은 우대 줄의 다른 길."
+  },
+  {
+   "id": "cilium-docs",
+   "title": "Cilium 문서 · Introduction",
+   "by": "Cilium (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.cilium.io/en/stable/overview/intro/",
+   "why": "eBPF 로 파드 네트워크·정책을 다루는 CNI — 우대 첫째 줄이 이름을 든 도구."
+  },
+  {
+   "id": "istio-docs",
+   "title": "Istio 문서 · What is Istio?",
+   "by": "Istio 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://istio.io/latest/docs/overview/what-is-istio/",
+   "why": "서비스 메시 — 서비스 사이 mTLS·트래픽 제어·관측. 우대 첫째 줄."
+  },
+  {
+   "id": "observability-eng",
+   "title": "Observability Engineering",
+   "by": "Charity Majors · Liz Fong-Jones · George Miranda · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/observability-engineering/9781492076438/",
+   "why": "지표만으로 안 보이는 고객별 문제를 추적·이벤트로 찾는 법 — 멀티 테넌트 관측."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "제품과 숫자 먼저",
+   "time": "1주",
+   "goal": "Agent Engine 이 고객에게 약속하는 것과 지금의 고정 한계(자원·샌드박스 수·요청 상한)를 표로 말할 수 있다.",
+   "task": "문서를 읽고 '고객이 보는 동작 · 그 밑의 쿠버네티스 자원 · 다 찼을 때 오류 · 걸어야 할 경보' 네 칸 표를 만든다.",
+   "resources": [
+    "agentengine-docs",
+    "agentengine-limits"
+   ]
+  },
+  {
+   "title": "쿠버네티스를 추상화 아래까지",
+   "time": "3~4주",
+   "goal": "Pending·축출·DNS 지연을 스케줄러 이벤트·kubelet 로그·노드 지표로 설명할 수 있다.",
+   "task": "kind 로 노드 3대 클러스터를 만들고 ① 자원 요청을 노드보다 크게 ② 메모리 한도 없는 파드로 노드 압박 ③ NetworkPolicy 로 DNS 를 막아 보고, 각각 어떤 이벤트·로그가 찍히는지 기록한다.",
+   "resources": [
+    "wiki-kubernetes",
+    "k8s-in-action",
+    "linux-kernel-ko",
+    "hpbn"
+   ]
+  },
+  {
+   "title": "남의 코드를 가두기",
+   "time": "2~3주",
+   "goal": "네임스페이스·쿼터·네트워크 정책과 샌드박스 런타임(gVisor 등)이 각각 무엇을 막는지 말할 수 있다.",
+   "task": "가상 고객 셋을 네임스페이스로 나누고 쿼터·기본 거부 네트워크 정책을 건 뒤, RuntimeClass 로 gVisor 를 붙인 파드와 일반 파드의 시작 시간·시스템 호출 차이를 잰다.",
+   "resources": [
+    "k8s-multitenancy",
+    "container-sec-ko",
+    "gvisor-docs",
+    "firecracker",
+    "cilium-docs"
+   ]
+  },
+  {
+   "title": "Go 로 운영 도구",
+   "time": "2주",
+   "goal": "client-go 를 읽고, 클러스터 상태를 읽어 판단하는 작은 도구를 Go 로 짤 수 있다.",
+   "task": "모든 네임스페이스의 Pending 파드와 그 이유(이벤트 메시지)를 모아 고객별로 세는 Go 명령줄 도구를 만든다.",
+   "resources": [
+    "go-tour",
+    "learning-go"
+   ]
+  },
+  {
+   "title": "지표·경보·당번",
+   "time": "1~2주",
+   "goal": "SLO 와 소진 속도 경보, 당번 규칙, 사후 검토 양식을 한 문서로 낼 수 있다.",
+   "task": "가상 에이전트 런타임에 SLI 3개(호출 성공률·시작 지연·pool full 비율)를 정하고 30일 99.9% SLO 의 여러 창 경보 규칙과 당번 인수인계 양식을 쓴다.",
+   "resources": [
+    "sre-book-ko",
+    "sre-workbook",
+    "observability-eng",
+    "gregg-sysperf"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Site Reliability Engineer, Agent Engine (Dublin)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8366599",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(쿠버네티스 묶음·네트워크·관측과 경보·테넌트 격리), 업무 4·자격 7·우대 4, 더블린 하이브리드, 연봉 표기 없음"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Senior Engineering Manager, Atlas Agent Engine (Bengaluru)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8239745",
+   "kind": "posting",
+   "note": "같은 플랫폼 — 퍼블릭·프라이빗 클라우드·사내 환경에서 똑같이 도는 구조, 만든 팀이 운영까지"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 채용 · Senior Software Engineer, Atlas Agent Engine (United States)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8360713",
+   "kind": "posting",
+   "note": "런타임·기억·검색·신원·거버넌스 층, 미국 기본급 $126,000~$264,000 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Agent Engine (New York City)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8366703",
+   "kind": "posting"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 채용 · Senior Staff Engineer, Atlas Agent Engine (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8243327",
+   "kind": "posting"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 보도자료 · MongoDB Launches Atlas Agent Engine to Put AI Agents in Production Without a New Stack",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-atlas-agent-engine-to-put-ai-agents-in-production-without-a-new-stack",
+   "kind": "company",
+   "date": "2026-09-29",
+   "note": "공개 미리보기, 어느 클라우드나 사내 환경, 런타임·기억 사용량 과금"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 문서 · Atlas Agent Engine",
+   "url": "https://www.mongodb.com/docs/agentengine/",
+   "kind": "company",
+   "note": "평가·시제품용 공개 미리보기, SLA·SLO 없음"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 문서 · Agent Engine Limitations",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/limitations/",
+   "kind": "company",
+   "note": "자동 확장 없음, replicas 1~512(기본 4), 세션마다 샌드박스, 에이전트 0.5 vCPU·2GB 고정, 초당 50 요청, 다 차면 pool full"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 문서 · Agent Contract",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/agent-contract/",
+   "kind": "company",
+   "note": "에이전트 샌드박스와 도구 샌드박스 분리, 세션마다 초기화"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 문서 · Policy Engine",
+   "url": "https://www.mongodb.com/docs/agentengine/manage/governance/policy-engine/",
+   "kind": "company",
+   "note": "실행당 호출·시간·토큰 상한"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB 제품 · Atlas Agent Engine",
+   "url": "https://www.mongodb.com/products/platform/atlas-agent-engine",
+   "kind": "company",
+   "note": "런타임 vCPU 초 단위 과금, OpenTelemetry 추적"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 채용 · Site Reliability Engineer (Senior or Staff), Atlas",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7727964",
+   "kind": "posting",
+   "note": "Atlas 데이터베이스 SRE, 미국 기본급 $127,000~$249,000 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "직원 중간값 총보상 $290,954, 기준일 2025-12-01"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "직원 5,636명 중 미국 밖 2,927명"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB 블로그 · Inside MongoDB Dublin: The Heart of Our International Growth",
+   "url": "https://www.mongodb.com/company/blog/culture/inside-mongodb-dublin-the-heart-of-our-international-growth",
+   "kind": "company",
+   "date": "2026-02-27",
+   "note": "국제 본사, 볼스브리지·Lansdowne DART, 더블린 복지"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB 채용 · Ireland 지역 페이지",
+   "url": "https://www.mongodb.com/careers/locations/dublin",
+   "kind": "company"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "더블린 Building 2, Number 1 Ballsbridge, Shelbourne Road, D04 Y3X9"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 보도자료 · €74M Ireland Expansion, 200 Jobs, and New Cork Office",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-announces-74m-ireland-expansion-200-jobs-and-new-cork-office",
+   "kind": "company",
+   "date": "2026-04-23"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신"
+  },
+  {
+   "n": 20,
+   "title": "CSO · Earnings and Labour Costs Q1 2026 (Final) Q2 2026 (Preliminary Estimates)",
+   "url": "https://www.cso.ie/en/releasesandpublications/ep/p-elcq/earningsandlabourcostsq12026finalq22026preliminaryestimates/",
+   "kind": "reference",
+   "date": "2026-08-25",
+   "note": "정보통신업(J-K) 2분기 잠정 주급 €1,730.61 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "지연·트래픽·오류·포화 네 신호, 사람을 부르는 경보는 행동할 수 있어야"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "여러 창 소진 속도 경보(1시간·5분 창, 14.4배 = 30일 예산의 2%)"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes 문서 · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference",
+   "note": "클러스터 나누기 대 네임스페이스 나누기, 쿼터, 샌드박스 컨테이너"
+  },
+  {
+   "n": 27,
+   "title": "Kubernetes 문서 · Runtime Class",
+   "url": "https://kubernetes.io/docs/concepts/containers/runtime-class/",
+   "kind": "reference",
+   "note": "파드마다 다른 컨테이너 런타임 설정을 고른다"
+  },
+  {
+   "n": 28,
+   "title": "gVisor 문서",
+   "url": "https://gvisor.dev/docs/",
+   "kind": "reference",
+   "note": "응용 프로그램과 호스트 커널 사이의 사용자 공간 커널"
+  },
+  {
+   "n": 29,
+   "title": "Kata Containers",
+   "url": "https://katacontainers.io/",
+   "kind": "reference",
+   "note": "컨테이너처럼 쓰는 가벼운 VM"
+  },
+  {
+   "n": 30,
+   "title": "Firecracker",
+   "url": "https://firecracker-microvm.github.io/",
+   "kind": "reference",
+   "note": "KVM 위의 마이크로 VM, 여러 고객의 서버리스 작업용"
+  },
+  {
+   "n": 31,
+   "title": "Cilium 문서 · Introduction to Cilium",
+   "url": "https://docs.cilium.io/en/stable/overview/intro/",
+   "kind": "reference",
+   "note": "eBPF 기반 네트워크·보안·관측"
+  },
+  {
+   "n": 32,
+   "title": "Istio 문서 · What is Istio?",
+   "url": "https://istio.io/latest/docs/overview/what-is-istio/",
+   "kind": "reference",
+   "note": "서비스 메시 — mTLS·트래픽 관리·관측"
+  },
+  {
+   "n": 33,
+   "title": "Kubernetes 문서 · Kubernetes Scheduler",
+   "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/kube-scheduler/",
+   "kind": "reference",
+   "note": "거르기(filtering)와 점수 매기기(scoring) 두 단계"
+  },
+  {
+   "n": 34,
+   "title": "Kubernetes 문서 · Node-pressure Eviction",
+   "url": "https://kubernetes.io/docs/concepts/scheduling-eviction/node-pressure-eviction/",
+   "kind": "reference",
+   "note": "kubelet 이 자원 부족 때 파드를 내보낸다, 기본 문턱 memory.available<100Mi 등"
+  },
+  {
+   "n": 35,
+   "title": "Kubernetes 문서 · DNS for Services and Pods",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/",
+   "kind": "reference",
+   "note": "서비스 이름 규칙, 파드 resolv.conf 의 검색 도메인"
+  },
+  {
+   "n": 36,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "자원마다 사용률·포화·오류"
+  },
+  {
+   "n": 37,
+   "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "Kubernetes 문서 · Network Policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "kind": "reference",
+   "note": "선택되기 전에는 격리 안 됨, 나가는 쪽을 막으면 DNS 를 따로 열어야"
+  },
+  {
+   "n": 39,
+   "title": "A Tour of Go",
+   "url": "https://go.dev/tour/",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "MongoDB · Leadership Principles",
+   "url": "https://www.mongodb.com/company/leadership-principles",
+   "kind": "company",
+   "note": "고객 집착·주인의식·자원 활용 등 원칙 13개 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 41,
+   "title": "MongoDB 상태 페이지 · Delayed Cluster Operations and Degraded Performance following AWS Outage",
+   "url": "https://status.mongodb.com/incidents/2m8d6qr3h3nr",
+   "kind": "company",
+   "date": "2025-10-20",
+   "note": "AWS us-east-1 장애 뒤 Atlas 클러스터 작업 지연 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 42,
+   "title": "cgroups(7) — Linux manual page",
+   "url": "https://man7.org/linux/man-pages/man7/cgroups.7.html",
+   "kind": "reference",
+   "note": "v2 단일 계층, memory·pids·cpu 제한"
+  }
+ ],
+ "caveat": "새 플랫폼이라 이 SRE 팀의 기술 발표·블로그·영상은 찾지 못했습니다(받은 영상 없음). 팀이 맡는 범위는 공고, 제품의 숫자는 공개 미리보기 시점의 문서이고 바뀔 수 있습니다[7][8]. 어떤 격리 기술·CNI·서비스 메시를 실제로 쓰는지는 공개되지 않아, 공고가 이름을 든 도구와 쿠버네티스 공식 문서로 '보통 이런 것'을 보였습니다 {추론}. 공고에 아일랜드 연봉 범위가 없습니다.",
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Operate and improve the multi-tenant Kubernetes infrastructure that runs customer workloads",
+   "short": "고객 에이전트가 실제로 도는 멀티 테넌트 쿠버네티스를 운영하고 더 낫게 고치는 일.",
+   "why": "Agent Engine 은 고객의 AI 에이전트를 여러 클라우드의 멀티 테넌트(여러 고객이 같은 클러스터를 나눠 씀) 쿠버네티스 위에서 돌립니다.[1] 이 팀이 그 쿠버네티스 묶음(fleet)을 가집니다.[1]",
+   "actually": {
+    "intro": "보통 이런 일입니다 — 회사가 내부 구성을 공개하지 않아 쿠버네티스 공식 문서의 멀티 테넌트 선택지로 보입니다.",
+    "items": [
+     "**고객마다 나누기** — 네임스페이스·자원 쿼터·네트워크 정책으로 한 고객이 다른 고객 몫을 못 쓰게.[26][38]",
+     "**자리 맞추기** — 에이전트 샌드박스 하나가 0.5 vCPU·2GB 고정이라 노드 크기·대수를 이 단위로 계산한다.[8]",
+     "**버전 올리기** — 클러스터·노드 이미지를 고객 작업을 끊지 않고 차례로 바꾼다. {추론}",
+     "**쫓겨남 막기** — 메모리가 모자라면 kubelet 이 파드를 내보낸다. 한 고객 때문에 남이 쫓겨나지 않게 요청·한도를 맞춘다.[34]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "노드 한 대에 샌드박스 몇 개가 들어가나 (가상 노드 8 vCPU·32GB)",
+     "body": "에이전트 하나 0.5 vCPU·2GB[8], 시스템 몫으로 CPU 0.5·메모리 2.5GB 를 뺀다고 가정. 출력: `CPU 로 15개, 메모리로 14개 -> 노드당 14개` / `샌드박스 512개면 노드 37대, 한 대가 죽으면 14개를 다른 노드로 옮겨야 한다` — 메모리가 먼저 찬다.",
+     "lang": "python",
+     "code": "import math\nnode_cpu, node_mem = 8.0, 32.0\nreserved_cpu, reserved_mem = 0.5, 2.5\npod_cpu, pod_mem = 0.5, 2.0\nby_cpu = math.floor((node_cpu - reserved_cpu) / pod_cpu)\nby_mem = math.floor((node_mem - reserved_mem) / pod_mem)\nper_node = min(by_cpu, by_mem)\nprint(f\"CPU 로 {by_cpu}개, 메모리로 {by_mem}개 -> 노드당 {per_node}개\")\nreplicas = 512\nnodes = math.ceil(replicas / per_node)\nprint(f\"샌드박스 {replicas}개면 노드 {nodes}대, 한 대가 죽으면 {per_node}개를 다른 노드로 옮겨야 한다\")"
+    }
+   ],
+   "how_far": "운영(지금 돌게)과 개선(덜 손 가게) 둘 다입니다.[1] 고객 에이전트 코드나 플랫폼 기능 자체는 다른 엔지니어링 팀이 만들고, 만든 팀이 그 서비스를 운영합니다.[2] {추론}",
+   "refs": [
+    1,
+    2,
+    8,
+    26,
+    34,
+    38
+   ],
+   "study": [
+    "k8s-multitenancy",
+    "k8s-in-action",
+    "agentengine-limits"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build for reliability, making services and infrastructure available, resilient, fault-tolerant, and self-healing",
+   "short": "장애가 나도 서비스가 살아 있고, 사람이 없어도 스스로 되살아나게 만드는 일.",
+   "why": "고객 에이전트가 멈추면 고객 업무가 멈춥니다. {추론} 제품은 미리보기라 아직 SLA 가 없지만[7], 정식으로 가려면 가용성 약속이 필요합니다. {추론} 클라우드 한 곳의 큰 장애가 Atlas 작업을 늦춘 일도 있었습니다.[41]",
+   "actually": {
+    "items": [
+     "**여러 곳에 나눠 두기** — 영역(zone)·지역을 나눠 한 곳이 죽어도 남게 한다. {추론}",
+     "**스스로 고치기** — 쿠버네티스는 죽은 파드를 다시 띄우고 노드가 빠지면 다른 노드로 옮긴다. 그게 실제로 되는지 시험한다.[33] {추론}",
+     "**반복 작업 없애기** — 사람이 매번 하던 복구를 도구로 바꾼다(SRE 의 '토일 줄이기').[25]",
+     "**의존을 세기** — 직렬로 이어진 부품이 많을수록 전체 가용성은 떨어진다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "가용성 곱하기 (가상 숫자)",
+     "body": "출력: `하나 99.900% 가 1개 직렬이면 99.9000%` / `하나 99.900% 가 3개 직렬이면 99.7003%` / `한 영역 고장확률 1% 를 3곳 독립으로 두면 모두 죽을 확률 0.000100%` — 직렬은 나빠지고, 독립된 여러 곳은 좋아진다(실제로는 완전히 독립이 아니다).",
+     "lang": "python",
+     "code": "for a, n in [(0.999, 1), (0.999, 3)]:\n    print(f\"하나 {a:.3%} 가 {n}개 직렬이면 {a ** n:.4%}\")\np_fail = 0.01\nprint(f\"한 영역 고장확률 1% 를 3곳 독립으로 두면 모두 죽을 확률 {p_fail ** 3:.6%}\")"
+    }
+   ],
+   "how_far": "설계 단계부터 '어떻게 죽고 어떻게 돌아오나'를 묻고, 그걸 시험으로 확인하는 데까지입니다. {추론}",
+   "refs": [
+    7,
+    25,
+    33,
+    41
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Identify and configure key metrics to detect incidents and quantify service health, availability, and performance",
+   "short": "사고를 알아채고 건강·가용성·성능을 숫자로 보이게 할 핵심 지표를 고르고 거는 일.",
+   "why": "팀이 관측과 경보를 가집니다.[1] 플랫폼은 실행마다 OpenTelemetry 추적을 남기고[11], 샌드박스가 다 차면 호출이 'pool full' 로 실패합니다.[8]",
+   "actually": {
+    "items": [
+     "**네 신호** — 지연·트래픽·오류·포화(샌드박스·노드가 얼마나 찼나).[21]",
+     "**노드 쪽** — 자원마다 사용률·포화·오류(USE).[36]",
+     "**SLO 로 경보** — 오류 예산이 빨리 타는지 여러 창으로 본다(아래 예).[22]",
+     "**고객별로 쪼개 보기** — 전체 평균은 괜찮아도 한 고객만 망가질 수 있다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "99.9% 의 오류 예산과 14.4배 소진 속도",
+     "body": "워크북이 권하는 '1시간 창 14.4배' 경보가 무엇을 뜻하나.[22] 출력: `30일 오류 예산: 43.2분` / `소진 속도 14.4배로 1시간이면 예산의 2% 를 쓴다` / `그 속도면 예산이 바닥나는 데 50시간`",
+     "lang": "python",
+     "code": "slo = 0.999\nminutes = 30 * 24 * 60\nbudget = minutes * (1 - slo)\nprint(f\"30일 오류 예산: {budget:.1f}분\")\nburn = 14.4\nprint(f\"소진 속도 {burn}배로 1시간이면 예산의 {burn * 60 / minutes * 100:.0f}% 를 쓴다\")\nprint(f\"그 속도면 예산이 바닥나는 데 {30 / burn * 24:.0f}시간\")"
+    }
+   ],
+   "how_far": "어떤 숫자를 지킬지(SLO)는 제품 쪽과 같이 정하고, 그 숫자를 재고 경보를 거는 것은 SRE 가 합니다. {추론} 사람을 깨우는 경보는 행동할 수 있는 것만.[21]",
+   "refs": [
+    1,
+    8,
+    11,
+    21,
+    22,
+    36
+   ],
+   "study": [
+    "sre-workbook",
+    "observability-eng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in a 24/7 on-call rotation to resolve issues involving the platform infrastructure",
+   "short": "24시간 당번 순번에 들어가 플랫폼 인프라 문제를 푸는 일.",
+   "why": "고객 에이전트는 밤에도 돕니다. {추론} 같은 플랫폼이 벵갈루루·구르가온·뉴욕·미국에도 있어[2][3][4][5] 시간대를 나눠 맡는 구조가 가능합니다. {추론}",
+   "actually": {
+    "items": [
+     "호출을 받으면 먼저 고객 영향을 줄이고(되돌리기·옮기기), 원인은 그 뒤에 찾는다.[23]",
+     "당번 사이 넘겨줄 때 열린 문제·임시 조치를 글로 남긴다. {추론}",
+     "사고 뒤 비난 없는 사후 검토로 다시 안 나게 할 일을 정한다.[24]",
+     "같은 호출이 자주 오면 경보를 고치거나 자동 복구로 바꾼다.[25]"
+    ]
+   },
+   "how_far": "'참여'입니다 — 순번 하나를 맡습니다.[1] 순번 길이·당번 수당은 공고에 없어 면접에서 묻습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 6+ years of experience working on software development and operating distributed systems",
+   "short": "소프트웨어를 만들고 분산 시스템을 운영한 경험 6년 이상.",
+   "why": "팀이 쿠버네티스 묶음·네트워크·격리라는 바닥을 통째로 가지고[1], 앞으로 운영 전략을 정하는 역할도 맡습니다.[1]",
+   "level": {
+    "basic": "여러 서버에 걸친 서비스를 직접 배포·운영하고 장애를 겪어 봤다.",
+    "work": "장애 원인을 서비스 코드와 인프라 사이에서 가려 내고 재발 방지를 만들어 봤다. {추론}",
+    "team": "남의 코드(고객 에이전트)를 대규모로 받아 돌리는 플랫폼의 운영 전략을 세울 수 있다.[1] {추론}"
+   },
+   "how_far": "개발과 운영 **둘 다**입니다.[1] 운영만 했다면 자동화·도구를 직접 짠 사례가 필요합니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in Go, or a similar language",
+   "short": "Go(또는 비슷한 언어)를 능숙하게 쓰는 것.",
+   "why": "쿠버네티스와 그 주변 도구(컨트롤러·CNI)가 대부분 Go 로 쓰여 있습니다. {추론} 같은 플랫폼의 시니어 엔지니어 공고도 Go 를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "쿠버네티스 API 를 읽고 쓰는 운영 도구·컨트롤러를 짠다. {추론}",
+     "장애 때 오픈소스 컴포넌트의 Go 코드를 읽고 원인을 찾는다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "고루틴·채널·오류 처리를 쓰는 명령줄 도구를 짠다.[39]",
+    "work": "client-go 로 클러스터 상태를 읽어 판단하는 도구를 짠다. {추론}",
+    "team": "운영 중인 컴포넌트의 Go 코드를 읽고 고쳐 올린다. {추론}"
+   },
+   "how_far": "'또는 비슷한 언어'라 Go 가 필수는 아닙니다.[1] 다만 생태계를 읽으려면 Go 를 읽을 수는 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    39
+   ],
+   "study": [
+    "go-tour",
+    "learning-go"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have operated Kubernetes in production and be comfortable debugging it below the abstraction: scheduling, cluster networking, and node-level issues",
+   "short": "운영 중인 쿠버네티스를 스케줄링·클러스터 네트워크·노드 수준까지 내려가 디버깅할 수 있는 것.",
+   "why": "고객 코드를 강하게 격리해 돌리는 플랫폼이라 기본 설정만으로는 안 되는 부분이 많습니다. {추론} 팀이 쿠버네티스 묶음과 네트워크를 직접 가집니다.[1]",
+   "actually": {
+    "intro": "'추상화 아래'의 세 갈래입니다.",
+    "items": [
+     "**스케줄링** — Pending 이면 스케줄러가 노드를 거르고(자원·테인트·친화성) 점수를 매긴 과정을 이벤트로 읽는다.[33]",
+     "**클러스터 네트워크** — 파드끼리 안 붙으면 CNI·네트워크 정책·서비스 주소 변환을 차례로 본다.[31][38]",
+     "**노드** — kubelet 로그, 메모리 압박에 따른 축출, cgroup 한도, 디스크·inode 부족.[34][42]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "축출 문턱은 얼마나 작나",
+     "body": "kubelet 기본 문턱 `memory.available<100Mi`[34] 가 큰 노드에서는 아주 작다. 출력: `기본 문턱 memory.available<100Mi = 32GiB 노드의 0.31%` — 그래서 많은 운영자가 문턱·예약을 따로 조정한다. {추론}",
+     "lang": "python",
+     "code": "mem_total_mi = 32 * 1024\nthreshold_mi = 100\nprint(f\"기본 문턱 memory.available<{threshold_mi}Mi = 32GiB 노드의 {threshold_mi / mem_total_mi:.2%}\")"
+    }
+   ],
+   "how_far": "관리형 쿠버네티스를 '쓰기만' 한 경험은 부족하다고 읽힙니다 — 노드 안까지 들어가 본 사례를 말할 수 있어야 합니다.[1] {추론}",
+   "refs": [
+    1,
+    31,
+    33,
+    34,
+    38,
+    42
+   ],
+   "study": [
+    "wiki-kubernetes",
+    "k8s-in-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understanding of Linux operating system internals and networking concepts (e.g., TCP/IP, DNS, TLS, routing)",
+   "short": "리눅스 내부 구조와 TCP/IP·DNS·TLS·라우팅 같은 네트워크 개념을 이해하는 것.",
+   "why": "컨테이너 격리는 결국 리눅스 커널 기능(네임스페이스·cgroup) 위에 있고[42], 고객 에이전트는 모델·도구를 부르러 밖으로 나갑니다.[9] {추론}",
+   "actually": {
+    "items": [
+     "**리눅스** — 프로세스·메모리·cgroup 한도, OOM 이 왜 났나.[42]",
+     "**DNS** — 파드 안의 검색 도메인 때문에 짧은 이름 조회가 여러 번 나가 느려질 수 있다.[35]",
+     "**TLS** — 인증서 만료·핸드셰이크 실패를 읽는다(TLS 1.3 은 왕복 한 번).[37]",
+     "**라우팅** — 나가는 트래픽이 어느 경로로 나가나(NAT·게이트웨이·정책). {추론}"
+    ]
+   },
+   "how_far": "외워서 말하는 수준이 아니라 장애 때 tcpdump·dig·ss 같은 도구로 확인할 수 있는 수준입니다. {추론}",
+   "refs": [
+    9,
+    35,
+    37,
+    42
+   ],
+   "study": [
+    "linux-kernel-ko",
+    "hpbn",
+    "gregg-sysperf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expertise in cloud infrastructure platforms, including AWS, Google Cloud Platform (GCP), or Azure",
+   "short": "AWS·GCP·Azure 같은 클라우드 인프라를 깊이 다뤄 본 것.",
+   "why": "플랫폼이 여러 클라우드 사업자 위에서 돌고[1], 팀이 다른 클라우드로 넓히는 일도 맡습니다.[1] MongoDB Atlas 자체가 세 클라우드에서 돕니다.[1]",
+   "actually": {
+    "items": [
+     "클라우드마다 다른 관리형 쿠버네티스·네트워크·권한 모델을 같은 운영 방식으로 맞춘다. {추론}",
+     "클라우드 쿼터(인스턴스 한도)·지역별 장비 부족을 미리 계획한다. {추론}"
+    ]
+   },
+   "how_far": "'또는(or)'이라 셋 중 하나를 깊이 알면 됩니다.[1] 나머지는 들어와서 넓힙니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "k8s-in-action"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Value efficiency in processes and operations",
+   "short": "일하는 방식과 운영에서 효율을 중요하게 여기는 것.",
+   "why": "확장 중인 팀이 바닥 전체를 맡으려면 사람 손이 덜 가야 합니다.[1] {추론} 회사 리더십 원칙에도 자원을 아껴 쓰는 항목이 있습니다.[40]",
+   "actually": {
+    "items": [
+     "반복 작업(토일)을 재고, 줄이는 일에 시간을 쓴다.[25]",
+     "노드를 놀리지 않게 채우되 고객이 쫓겨나지 않을 여유를 남긴다.[34] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    25,
+    34,
+    40
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Possess a customer-focused mindset",
+   "short": "고객 입장에서 생각하는 태도.",
+   "why": "이 팀이 돌리는 것은 고객의 에이전트입니다.[1] 회사 리더십 원칙 첫머리가 고객입니다.[40]",
+   "actually": {
+    "items": [
+     "지표를 고객 단위로 본다 — 전체는 멀쩡해도 한 고객이 막힐 수 있다. {추론}",
+     "사고 때 고객에게 무엇이 영향을 받았는지 먼저 말할 수 있게 기록한다.[24] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    24,
+    40
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong candidates may also have experience with",
+   "short": "아래 네 줄은 있으면 더 좋은 경험(우대)이다.",
+   "why": "필수가 아니라 '강한 지원자라면 있을 수도 있는' 경험입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Kubernetes networking (e.g., Istio, Cilium) and service mesh or edge load balancing in production",
+   "short": "Istio·Cilium 같은 쿠버네티스 네트워크, 서비스 메시나 에지 부하 분산을 운영해 본 것.",
+   "why": "팀이 네트워크를 맡고[1], 고객이 에이전트를 REST 로 부르므로 들어오는 입구(에지)가 있어야 합니다.[9] {추론}",
+   "actually": {
+    "items": [
+     "**Cilium** — eBPF 로 파드 네트워크와 정책을 커널 안에서 처리하는 CNI.[31]",
+     "**Istio** — 서비스 사이 mTLS·재시도·트래픽 나누기를 앱 밖에서 하는 서비스 메시.[32]",
+     "**에지 부하 분산** — 바깥 요청을 받아 맞는 클러스터·서비스로 보내는 입구. {추론}"
+    ]
+   },
+   "how_far": "이름을 든 도구를 '운영 환경에서' 써 본 것이 우대입니다.[1] 안 써 봤으면 하나를 로컬 클러스터에 깔아 정책을 걸어 본 수준이라도 말할 수 있으면 좋습니다. {추론}",
+   "refs": [
+    1,
+    9,
+    31,
+    32
+   ],
+   "study": [
+    "cilium-docs",
+    "istio-docs",
+    "wiki-http"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Designing secure, multi-tenant runtime environments at scale",
+   "short": "여러 고객이 함께 쓰는 실행 환경을 대규모로, 안전하게 설계해 본 것.",
+   "why": "제품이 '강하게 격리된 환경'에서 에이전트를 돌린다고 하고[1], 팀이 런타임 보안 강화를 맡습니다.[1] 에이전트와 도구도 서로 다른 샌드박스에서 돕니다.[9]",
+   "actually": {
+    "items": [
+     "격리 수준 고르기 — 고객마다 클러스터 vs 한 클러스터 안 네임스페이스 + 샌드박스 컨테이너.[26]",
+     "남의 코드가 노드·다른 고객으로 못 넘어가게 — 권한 낮추기, 기본 거부 네트워크, 나가는 곳 제한.[38] {추론}",
+     "실행당 호출·시간 상한 같은 제품 정책과 인프라 한도를 맞춘다.[10] {추론}"
+    ]
+   },
+   "how_far": "'설계'까지가 우대입니다.[1] 운영만 해 봤다면 격리를 왜 그렇게 정했는지 설명할 수 있으면 좋습니다. {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    26,
+    38
+   ],
+   "study": [
+    "k8s-multitenancy",
+    "container-sec-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Managing and scaling infrastructure across multi-cloud environments (AWS, GCP, or Azure)",
+   "short": "AWS·GCP·Azure 여러 클라우드에 걸친 인프라를 관리하고 키워 본 것.",
+   "why": "팀이 다른 클라우드로 넓히는 일을 돕고[1], 제품은 어느 클라우드나 사내 환경에도 배포할 수 있다고 내세웠습니다.[6]",
+   "actually": {
+    "items": [
+     "클러스터 만들기·올리기를 코드로 같게 — 클라우드마다 다른 부분만 갈라 둔다. {추론}",
+     "한 클라우드 장애가 다른 곳으로 번지지 않게 나눈다.[41] {추론}"
+    ]
+   },
+   "how_far": "자격 줄은 '하나를 깊이', 이 우대 줄은 '여럿을 함께'입니다.[1]",
+   "refs": [
+    1,
+    6,
+    41
+   ],
+   "study": [
+    "k8s-in-action"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Virtualization and workload isolation technologies",
+   "short": "가상화와 작업 격리 기술(가벼운 VM·샌드박스 런타임)을 다뤄 본 것.",
+   "why": "보통 컨테이너는 호스트 커널을 같이 쓰므로, 남의 코드를 돌릴 때는 한 겹 더 가둡니다.[26] 제품이 '강하게 격리된 환경'을 내세웁니다.[1]",
+   "actually": {
+    "intro": "쿠버네티스에서 쓰는 대표 선택지입니다 — Agent Engine 이 무엇을 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**gVisor** — 사용자 공간 커널이 시스템 호출을 가로챈다.[28]",
+     "**Kata Containers** — 파드마다 가벼운 VM.[29]",
+     "**Firecracker** — 아주 빨리 뜨는 마이크로 VM.[30]",
+     "**RuntimeClass** — 파드마다 어느 런타임으로 돌릴지 고른다.[27]"
+    ]
+   },
+   "how_far": "각 방식이 무엇을 막고 무엇을 잃는지(시작 시간·성능·호환성)를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    26,
+    27,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "gvisor-docs",
+    "firecracker",
+    "container-sec-ko"
+   ]
+  }
+ ]
+}

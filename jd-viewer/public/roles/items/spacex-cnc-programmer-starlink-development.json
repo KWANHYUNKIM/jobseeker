@@ -1,0 +1,679 @@
+{
+  "id": "spacex-cnc-programmer-starlink-development",
+  "company": "SpaceX",
+  "role": "CNC 프로그래머 — 스타링크 개발 작업장",
+  "team": "Starlink R&D 팀 개발 작업장(텍사스 배스트럽)",
+  "jobs": [
+    "ats-greenhouse:spacex:8697078002"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "스타링크(SpaceX 의 위성 인터넷) 단말기 공장의 **개발 작업장**에서 CNC 밀링기 프로그램을 짜고, 그 기계와 선반·용접기·프레스로 생산 라인에 들어갈 **지그·시험 장비·자동화 장치의 부품을 깎아 직접 조립·배선**하는 자리입니다.[1] 팀은 시제품, 생산용 공구(툴링), 자동화 설비를 만들어 단말기 조립 라인을 넓히는 일을 맡는다고 공고가 적었습니다.[1]",
+    "env": "텍사스 배스트럽(오스틴 동쪽) 공장 현장 근무로, 이 공장은 하루 1만 5천 대 규모로 단말기를 만든다고 보도됐습니다.[5][8] 야근·주말이 있고 지게차 자격을 따야 하며, 수출 통제 규정(ITAR) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][19]",
+    "oneline": "소프트웨어 개발자 자리가 아니라 **기계 제작 3년 이상의 손기술자** 자리입니다. 개발자에게 닿는 부분은 G코드·스테퍼 모터·공압 밸브를 움직이는 배선과 제어 쪽입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Drive CNC mill programming and operations to optimize efficiency and productivity",
+      "short": "작업장 CNC 밀링기의 프로그램을 짜고 돌려서, 같은 부품을 더 빨리·덜 버리게 깎는 일.",
+      "why": "이 팀은 시제품과 생산용 지그를 직접 만들기 때문에 부품이 대부분 한두 개씩 들어옵니다.[1] 한 개짜리 부품은 프로그램·세팅 시간이 가공 시간보다 길어지기 쉬워, 공고가 '효율·생산성'을 첫 줄에 걸었습니다.[1] {추론}",
+      "actually": {
+        "intro": "보통 이런 일입니다.",
+        "items": [
+          "**CNC 밀링기**(컴퓨터가 공구를 X·Y·Z 축으로 움직여 금속 덩어리를 깎는 기계)에 올릴 G코드(좌표·속도 명령 줄)를 CAM 이나 손으로 쓴다.[10]",
+          "재료·공구 지름으로 회전수(S)·이송 속도(F)를 계산해 넣는다.[10]",
+          "자주 쓰는 바이스·고정판 위치를 정해 두고 작업 좌표를 재사용해 세팅 시간을 줄인다. {추론}",
+          "기계 앞에서 첫 부품을 천천히 돌려(시운전) 충돌·치수를 확인한 뒤 속도를 올린다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "알루미늄을 깎을 회전수·이송 속도 계산",
+          "body": "6061 알루미늄, 지름 1/2인치 3날 엔드밀, 절삭 속도 800 SFM(분당 표면 피트), 날당 0.003인치로 잡으면 출력은 S6112 F55.0 — 분당 6,112회전, 분당 55인치 이송입니다. 숫자는 예시용이고 실제 값은 공구 회사 표를 봅니다.",
+          "lang": "python",
+          "code": "import math\nsfm, d, z, cl = 800, 0.5, 3, 0.003\nrpm = sfm*12/(math.pi*d)\nprint(f'S{rpm:.0f} F{rpm*z*cl:.1f}')"
+        }
+      ],
+      "how_far": "무엇을 먼저 깎을지는 엔지니어링 요청과 작업장 일정이 정하고, 이 자리는 **도면을 받아 G코드를 만들고 기계에서 맞는 부품을 꺼내기까지**를 맡습니다.[1] {추론}",
+      "refs": [1, 10],
+      "study": ["smid-handbook", "qnet-cam"]
+    },
+    {
+      "section": "task",
+      "quote": "Spearhead the expansion of CNC capabilities to expedite product development cycles",
+      "short": "작업장이 CNC 로 할 수 있는 일을 늘려, 외주 없이 시제품을 더 빨리 내게 하는 일.",
+      "why": "팀은 초기 개발부터 대량 생산 라인까지 조립 라인을 키우는 일을 한다고 적었습니다.[1] 깎는 부품을 밖에 맡기면 며칠~몇 주를 기다리는데, 작업장 안에서 깎으면 그 기다림이 없어집니다. {추론}",
+      "actually": {
+        "items": [
+          "지금은 손으로 깎거나 외주를 주는 부품을 골라 CNC 로 옮긴다. {추론}",
+          "새 공구·고정구(바이스 턱, 진공 척 같은)를 들여 깎을 수 있는 모양을 넓힌다. {추론}",
+          "자주 나오는 부품은 프로그램·세팅 표를 남겨 다음 사람도 바로 돌리게 한다. {추론}",
+          "같은 회사 배스트럽 가공장은 5축·NX CAM·Vericut(가공 시뮬레이션)까지 쓴다 — 넓히는 방향의 한 예다.[3]"
+        ]
+      },
+      "how_far": "장비 구매 결정은 팀 책임자가 하지만, **어떤 기계·공구가 왜 필요한지 숫자로 내놓는 것**은 이 자리 몫입니다.[1] {추론}",
+      "refs": [1, 3],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Fabricate electromechanical production and test systems using a wide array of tools, machines, and equipment and collaborate with engineering to deliver solutions",
+      "short": "여러 기계·공구로 생산·시험용 전기기계 장비를 만들고, 엔지니어와 같이 완성하는 일.",
+      "why": "이 팀은 스타링크 소비자 단말기 조립 라인의 생산 공구·자동화 장비를 만듭니다.[1] 같은 개발 조직의 자동화 빌드 엔지니어 공고도 셀(라인의 한 작업 칸)을 만들어 생산에 넘기는 일을 적었고[4], 이 자리는 그 장비의 몸체를 실제로 만드는 손입니다. {추론}",
+      "actually": {
+        "items": [
+          "단말기를 눌러 고정하는 지그, 버튼·커넥터를 시험하는 지그를 깎고 조립한다. {추론}",
+          "알루미늄 프로파일 틀에 모터·실린더·센서를 달고 배선한다. {추론}",
+          "엔지니어의 3D 모델·도면을 보고 만들다가 안 맞는 곳을 알려 고친다.[1]"
+        ]
+      },
+      "how_far": "설계는 엔지니어가, **만들고 맞추고 돌아가게 하는 것**은 이 자리가 맡습니다.[1][4] {추론}",
+      "refs": [1, 4],
+      "study": ["oriental-stepper", "nfpa79"]
+    },
+    {
+      "section": "task",
+      "quote": "Work creatively to fabricate components using a wide range of equipment such as mills, lathes, welding, brakes, presses, and CNC processes",
+      "short": "밀링·선반·용접·판금 절곡기(브레이크)·프레스·CNC 를 골라 써서 부품을 만드는 일.",
+      "why": "개발 작업장은 한 부품을 가장 빠른 방법으로 만드는 곳이라, 한 기계만 다루는 사람보다 여러 공정을 고를 줄 아는 사람이 필요합니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**선반**(재료를 돌리고 공구를 대서 원통을 깎는 기계)으로 축·부싱을 만든다.",
+          "**브레이크**(판금을 접는 기계)로 브래킷·덮개를 접고, 프레스로 압입·펀칭을 한다.",
+          "틀을 용접해 붙인다(알루미늄·강철).",
+          "같은 부품도 깎을지·접을지·용접할지를 시간과 정밀도로 고른다. {추론}"
+        ]
+      },
+      "how_far": "모든 공정의 장인일 필요는 없지만, **공정 다섯 가지를 혼자 안전하게 돌릴 수 있는 것**이 최소선입니다.[1] {추론}",
+      "refs": [1],
+      "study": ["smid-handbook", "qnet-cam"]
+    },
+    {
+      "section": "task",
+      "quote": "Assemble complex integrated assemblies that may include mechanical precision assembly, high and low voltage wiring, and pneumatics",
+      "short": "정밀 기계 조립, 고전압·저전압 배선, 공압을 한 장비 안에 같이 조립하는 일.",
+      "why": "생산 장비는 기계(틀·레일)·전기(전원·센서)·공압(압축 공기로 움직이는 실린더)이 한 몸이라, 셋을 다 다룰 사람이 있어야 장비가 한 번에 완성됩니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "리니어 레일·베어링을 평행·직각 맞춰 단다(정밀 조립).",
+          "**고전압**(보통 120~480V 교류 동력 — 모터 전원)과 **저전압**(24V 직류 — 센서·밸브 신호)을 다른 덕트로 나눠 배선한다.[14]",
+          "공압 밸브·실린더·피팅을 튜브로 잇고 새는 곳을 찾는다.[15]",
+          "전원을 넣기 전·고치기 전에 에너지 차단(LOTO, 잠금·표지)을 한다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "24V 솔레노이드 밸브까지 선이 얼마나 굵어야 하나",
+          "body": "0.5A 밸브를 10m 떨어진 전원에 왕복 20m 선으로 잇는다. 18AWG 는 0.21V(0.9%) 떨어지고, 22AWG 는 0.53V(2.2%) 떨어집니다. 저항 값은 구리선 표의 대표값(18AWG 20.95Ω/km, 22AWG 52.96Ω/km)입니다.",
+          "lang": "python",
+          "code": "for awg, r in [(18, 20.95), (22, 52.96)]:\n    drop = 0.5 * 2 * 10 * r / 1000\n    print(f'{awg}AWG drop {drop:.2f}V -> {24-drop:.2f}V ({drop/24*100:.1f}%)')"
+        }
+      ],
+      "how_far": "배선도·공압도는 엔지니어가 그리고, 이 자리는 **그대로 조립하고 동작까지 확인**합니다.[1] 고전압 판넬 작업은 회사 안전 규정상 자격이 있는 사람이 할 수 있습니다. {추론}",
+      "refs": [1, 14, 15, 17],
+      "study": ["nfpa79", "qnet-pneumatic"]
+    },
+    {
+      "section": "task",
+      "quote": "Interpret engineering drawings, schematics, and build instructions to complete assembly and fabrication processes for critical tooling and equipment",
+      "short": "도면·회로도·조립 지시서를 읽고 그대로 중요한 공구·장비를 만들고 조립하는 일.",
+      "why": "개발 작업장은 엔지니어가 그린 것을 사람 손으로 바꾸는 곳이라, 도면을 잘못 읽으면 라인 일정이 그대로 밀립니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**기계 도면**: 치수·공차(허용 오차)·GD&T 기호를 읽어 어디를 기준으로 깎을지 정한다.[11]",
+          "**전기 회로도**: 단자 번호·선 번호를 따라 판넬을 배선한다.[14]",
+          "**공압도**: ISO 기호로 그린 밸브·실린더 연결을 튜브로 옮긴다.[15]",
+          "**조립 지시서**: 순서·체결 토크·확인 항목을 지킨다."
+        ]
+      },
+      "how_far": "도면은 엔지니어가 쓰고, 이 자리는 **읽고 그대로 만들고, 이상하면 만들기 전에 묻는 것**까지입니다.[1] {추론}",
+      "refs": [1, 11, 14, 15],
+      "study": ["asme-y145", "smid-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain and support the operation of the development shop by enforcing proper workflow, safety, tidiness, and inventory control of consumables and equipment",
+      "short": "작업장의 일 흐름·안전·청결과 공구·소모품 재고를 지켜 작업장이 계속 돌게 하는 일.",
+      "why": "여러 사람이 기계와 공구를 같이 쓰는 개발 작업장은 엔드밀·드릴·피팅 같은 소모품이 떨어지면 그날 일이 멈춥니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "작업 요청을 받고 우선순위대로 처리하는 흐름을 지킨다.",
+          "기계 가드·보호구·LOTO 같은 안전 규칙을 다른 사람에게도 지키게 한다.[17]",
+          "소모품이 바닥나기 전에 다시 주문할 기준(최소 수량)을 정해 둔다. {추론}"
+        ]
+      },
+      "how_far": "구매 승인은 관리자가 하고, **떨어지기 전에 알리고 정리해 두는 것**이 이 자리 몫입니다.[1] {추론}",
+      "refs": [1, 17],
+      "study": ["asq-5s"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform and promote 5S principles of organizing and sustaining an efficient and presentable team work space",
+      "short": "정리·정돈·청소·표준화·습관화(5S)로 작업장을 늘 쓰기 좋게 유지하는 일.",
+      "why": "같은 회사의 다른 CNC 공고도 5S 를 업무로 적어, SpaceX 가공장의 공통 요구로 보입니다.[2] 공구가 정해진 자리에 있으면 찾는 시간과 잘못 쓰는 일이 줄어듭니다.[12]",
+      "actually": {
+        "items": [
+          "**5S**: 정리(Sort, 안 쓰는 것 치우기) → 정돈(Set in order, 자리 정하기) → 청소(Shine) → 표준화(Standardize) → 습관화(Sustain).[12]",
+          "공구판에 공구 모양 그림자를 그려 빠진 공구가 바로 보이게 한다.[12]",
+          "하루 끝에 칩(깎인 쇳가루)·절삭유를 치우고 기계를 닦는다. {추론}"
+        ]
+      },
+      "how_far": "5S 규칙은 팀이 정하고, 이 자리는 **자기 자리를 지키고 다른 사람에게도 권하는 것**까지입니다.[1]",
+      "refs": [1, 2, 12],
+      "study": ["asq-5s"]
+    },
+    {
+      "section": "task",
+      "quote": "Work creatively and innovate to support team goals by always being prepared to challenge the status quo and develop unique solutions",
+      "short": "늘 하던 방식에 질문을 던지고, 팀 목표에 맞는 새 방법을 만들어 내는 일.",
+      "why": "스타링크 단말기 공장은 10개월 만에 단말기 100만 대를 만들 만큼 빠르게 늘었다고 보도됐습니다.[6] 라인이 계속 바뀌는 곳이라 '원래 이렇게 한다'는 방식이 금방 낡습니다. {추론}",
+      "actually": {
+        "items": [
+          "깎는 부품을 3D 프린팅이나 판금으로 바꿔 시간을 줄이자고 제안한다. {추론}",
+          "고정구를 바꿔 한 번에 여러 개를 깎게 한다. {추론}",
+          "자주 고장 나는 지그를 더 단순한 구조로 다시 만든다. {추론}"
+        ]
+      },
+      "how_far": "제안은 누구나 할 수 있지만, 이 자리는 **직접 만들어 보여 주는 것**까지 할 수 있습니다.[1] {추론}",
+      "refs": [1, 6],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "High school diploma or equivalency certificate",
+      "short": "고등학교 졸업장이나 그에 맞는 검정고시 증명서가 있으면 된다.",
+      "why": "이 자리는 학위보다 손으로 만든 경력을 보는 기술직이라 최소 학력만 걸었습니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "대학 졸업은 필요 없다.[1]",
+          "미국의 GED 같은 고졸 학력 인정 시험도 된다.[1]"
+        ]
+      },
+      "how_far": "학력은 **고졸 이상이면 충분**하고, 실제 판단은 다음 줄의 제작 경력입니다.[1]",
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of experience in mechanical fabrication (component assembly, welding, machining, hand tools, etc.)",
+      "short": "부품 조립·용접·기계 가공·수공구를 쓰는 기계 제작 경력이 3년 이상이어야 한다.",
+      "why": "업무 줄이 밀링·선반·용접·조립을 모두 적었기 때문에, 그것을 실제로 해 본 기간을 요구합니다.[1] 스타십 부품 CNC 프로그래머 공고는 가공 5년 이상을 걸었는데, 이 자리는 3년으로 넓게 받는 대신 여러 공정을 봅니다.[2]",
+      "actually": {
+        "items": [
+          "가공장·제작소·정비소에서 기계를 직접 돌린 기간이다. {추론}",
+          "군 정비병·직업학교 실습도 경력으로 설명할 수 있다. {추론}",
+          "면접에서는 만든 것의 사진·도면을 보여 달라고 할 수 있다. {추론}"
+        ]
+      },
+      "how_far": "**3년 동안 여러 공정을 혼자 해 본 것**이 최소선입니다. 소프트웨어 개발 경력만으로는 이 줄을 못 채웁니다.[1] {추론}",
+      "refs": [1, 2],
+      "study": ["qnet-cam"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be able to gain forklift certification",
+      "short": "입사 뒤 지게차 운전 자격을 딸 수 있어야 한다.",
+      "why": "미국 산업안전보건청(OSHA) 규정은 지게차를 모는 사람이 교육·평가를 받고 회사가 이를 인증하게 합니다.[13] 작업장에 무거운 소재·장비가 드나들기 때문입니다. {추론}",
+      "actually": {
+        "items": [
+          "회사가 교육(강의 + 실습)과 운전 평가를 하고 인증해 준다.[13]",
+          "3년마다 다시 평가받는다.[13]",
+          "지금 자격이 없어도 된다 — '딸 수 있어야' 한다.[1]"
+        ]
+      },
+      "how_far": "입사 전에 따 둘 필요는 없고, **회사 교육을 통과할 수 있으면** 됩니다.[1][13]",
+      "refs": [1, 13],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to lift 25 lbs. unassisted",
+      "short": "약 11kg(25파운드)을 혼자 들 수 있어야 한다.",
+      "why": "소재 덩어리·바이스·공구 상자를 옮기는 일이 매일 있습니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "25파운드는 약 11.3kg 이다.",
+          "미국 국립산업안전보건연구소(NIOSH)의 들기 기준식은 좋은 자세에서 권장 최대를 23kg 으로 잡는다.[21]"
+        ]
+      },
+      "how_far": "**혼자 11kg 을 들 수 있으면** 충족합니다.[1]",
+      "refs": [1, 21],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Lifting, standing, climbing, bending, pulling, pushing, stooping, stretching, and carrying are generally required to perform the functions of this position",
+      "short": "들기·서 있기·오르기·굽히기·밀고 당기기·나르기를 하루 내내 하는 몸 쓰는 일이다.",
+      "why": "기계 앞에서 서서 세팅하고, 장비 안쪽을 배선하려 몸을 굽히거나 오르기 때문입니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "하루 대부분 서서 일한다. {추론}",
+          "큰 장비 위쪽 배선은 사다리·작업대에 올라간다. {추론}"
+        ]
+      },
+      "how_far": "이런 몸 쓰는 일을 **매일 할 수 있는지**를 묻는 줄입니다. 장애가 있으면 편의 요청을 할 수 있습니다.[1][20]",
+      "refs": [1, 20],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work overtime and weekends as required to support critical milestones",
+      "short": "중요한 일정이 걸리면 야근·주말 근무를 해야 한다.",
+      "why": "생산 라인 증설 일정에 맞춰 장비를 넘겨야 하기 때문입니다.[1] 같은 배스트럽 가공장 공고도 라인 설치·증산 때 근무 시간이 늘 수 있다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "새 라인을 설치하는 주에는 늦게까지 남는다. {추론}",
+          "미국 연방법상 시급 노동자는 주 40시간을 넘기면 1.5배를 받는다.[18]"
+        ]
+      },
+      "how_far": "늘 그런 것은 아니지만 **일정이 걸리면 할 수 있다**고 답할 수 있어야 합니다.[1]",
+      "refs": [1, 3, 18],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자 등만 지원할 수 있다.",
+      "why": "SpaceX 의 기술 일부는 미국 국무부 무기 수출 규정(ITAR)이 다루는 방위 기술이라, 외국인이 보려면 별도 허가가 필요합니다.[19]",
+      "actually": {
+        "items": [
+          "한국 국적만 있으면 원칙적으로 지원이 어렵다. {추론}",
+          "미국 영주권이 있으면 된다.[1]",
+          "국무부 허가를 받을 수 있으면 예외가 된다고 적었지만 회사가 신청해 줄지는 알 수 없다.[1] {추론}"
+        ]
+      },
+      "how_far": "지원 전에 **자기 체류 신분이 네 가지 중 하나인지** 확인합니다.[1][19]",
+      "refs": [1, 19],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 평등 고용 안내다.",
+      "why": "미국 연방 정부와 계약한 회사는 평등 고용 의무를 지고 공고에 밝힙니다.[20]",
+      "actually": {
+        "items": [
+          "지원자가 준비할 것은 없다. {추론}"
+        ]
+      },
+      "refs": [20],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈·장애 우대 계획을 보거나 면접 편의가 필요하면 회사 담당 메일로 요청하라는 안내다.",
+      "why": "연방 계약자는 보훈자·장애인 고용 우대 계획(AAP)을 두어야 합니다.[20]",
+      "actually": {
+        "items": [
+          "면접 장소 접근·통역 같은 편의를 미리 요청할 수 있다. {추론}"
+        ]
+      },
+      "refs": [20],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Experience reading mechanical and engineering drawings, working knowledge of GD&T",
+      "short": "기계 도면을 읽고, 모양·위치 공차 기호(GD&T)를 실무에 쓸 줄 알면 좋다.",
+      "why": "생산 지그는 단말기를 정확한 자리에 잡아야 해서, 구멍 위치·평면도 같은 공차가 도면에 GD&T 로 적힙니다.[11] {추론}",
+      "actually": {
+        "items": [
+          "**GD&T**(Geometric Dimensioning and Tolerancing): 치수 숫자 대신 '이 면을 기준으로 구멍이 지름 0.1mm 원 안에 있어야 한다' 같은 규칙을 기호로 적는 미국 표준(ASME Y14.5).[11]",
+          "**데이텀**(기준면 A·B·C)을 보고 어느 면을 먼저 깎아 기준으로 삼을지 정한다.[11]",
+          "평면도·직각도·위치도를 측정 도구로 확인한다. {추론}"
+        ]
+      },
+      "how_far": "**기호를 읽고 그 뜻대로 가공·검사할 수 있으면** 충분합니다. 도면에 기호를 다는 일은 엔지니어 몫입니다.[1] {추론}",
+      "refs": [1, 11],
+      "study": ["asme-y145"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience reading and interpreting fluid and electrical schematics",
+      "short": "공압·유압 회로도와 전기 회로도를 읽고 해석할 줄 알면 좋다.",
+      "why": "업무 줄의 조립 대상에 배선과 공압이 들어가 있고, 그 연결은 회로도로 옵니다.[1]",
+      "actually": {
+        "items": [
+          "**유체 회로도**: 밸브는 칸으로, 실린더는 막대로 그리는 ISO 1219 기호를 읽는다 — 예: '5/2 밸브'는 구멍 5개·위치 2개.[15]",
+          "**전기 회로도**: 릴레이·센서·전원 기호와 선 번호를 따라간다.[14]",
+          "동작하지 않을 때 회로도를 보고 어느 칸을 재 볼지 정한다. {추론}"
+        ]
+      },
+      "how_far": "**그려진 대로 연결하고, 고장 때 회로도로 원인 후보를 좁힐 수 있으면** 됩니다.[1] {추론}",
+      "refs": [1, 14, 15],
+      "study": ["qnet-pneumatic", "nfpa79"]
+    },
+    {
+      "section": "preference",
+      "quote": "Working knowledge of wiring best practices and safety standards",
+      "short": "배선을 깔끔하고 안전하게 하는 관례와 안전 표준을 알면 좋다.",
+      "why": "미국 산업 기계의 전기 배선은 NFPA 79(산업 기계 전기 표준)를 따르는 경우가 많습니다.[14] 생산 라인에 들어가는 장비라 배선이 잘못되면 감전·화재 위험이 있습니다. {추론}",
+      "actually": {
+        "items": [
+          "선 색·선 번호 붙이기, 단자 압착, 덕트·케이블 타이 정리.[14]",
+          "선 굵기를 전류에 맞게 고른다 — 위 '24V 솔레노이드' 예시처럼 전압 강하도 본다.",
+          "전원 차단·잠금(LOTO) 뒤에만 판넬을 연다.[17]"
+        ]
+      },
+      "how_far": "표준 전체를 외울 필요는 없고 **선 색·번호·굵기·차단의 기본을 지키면** 됩니다.[14] {추론}",
+      "refs": [14, 17],
+      "study": ["nfpa79"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge/experience with electromechanical systems (harness wiring, stepper motors, solenoids, pneumatics, actuators etc.)",
+      "short": "하네스 배선·스테퍼 모터·솔레노이드·공압·액추에이터 같은 전기기계 부품을 다뤄 봤으면 좋다.",
+      "why": "생산·시험 장비는 결국 이 부품들로 움직입니다.[1] 시험 지그는 단말기를 눌러 보고 옮기는 동작을 이 부품들로 만듭니다. {추론}",
+      "actually": {
+        "items": [
+          "**하네스**: 여러 선을 묶어 커넥터를 단 선 뭉치를 만든다.",
+          "**스테퍼 모터**: 전기 펄스 한 번에 정해진 각도(보통 1.8도, 한 바퀴 200걸음)만큼 도는 모터로, 위치 센서 없이 정해진 거리를 움직인다.[16]",
+          "**솔레노이드**: 전기가 들어오면 쇠막대를 당기는 전자석 — 공압 밸브를 여닫는다.",
+          "**액추에이터**: 실린더·모터처럼 실제로 움직이는 부품."
+        ]
+      },
+      "examples": [
+        {
+          "title": "스테퍼 모터가 1mm 가려면 펄스 몇 개?",
+          "body": "한 바퀴 200걸음 모터에 16분할(마이크로스텝)을 걸고 리드 5mm 볼스크류를 달면 200 × 16 ÷ 5 = 640 — 1mm 에 펄스 640개입니다."
+        }
+      ],
+      "how_far": "부품을 골라 설계하는 건 엔지니어이고, 이 자리는 **달고 배선하고 움직이는지 확인**합니다.[1] {추론}",
+      "refs": [1, 16],
+      "study": ["oriental-stepper", "qnet-pneumatic"]
+    },
+    {
+      "section": "preference",
+      "quote": "Able to work independently and problem solve efficiently with minimal supervision",
+      "short": "누가 일일이 보지 않아도 혼자 문제를 풀어 나갈 수 있으면 좋다.",
+      "why": "개발 작업장은 한 사람이 한 장비를 맡아 처음부터 끝까지 만드는 경우가 많아 보입니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "도면에 빠진 정보를 스스로 찾고, 모르면 정확히 묻는다. {추론}",
+          "가공 중 문제가 생기면 원인을 좁혀 고친 뒤 기록한다. {추론}"
+        ]
+      },
+      "how_far": "**혼자 맡긴 일을 끝내고 결과를 보고할 수 있으면** 됩니다. {추론}",
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Positive attitude and experience working on a cross-functional team",
+      "short": "엔지니어·생산 팀 같은 다른 직무와 같이 일해 본 경험과 긍정적인 태도가 있으면 좋다.",
+      "why": "공고는 기술자가 엔지니어링 팀과 가까이 일한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "설계 엔지니어·자동화 엔지니어·생산 담당과 같은 장비를 두고 일한다.[1][4]",
+          "의견이 다를 때 숫자·사진으로 말한다. {추론}"
+        ]
+      },
+      "how_far": "**다른 직무와 한 장비를 같이 완성해 본 이야기 하나**를 면접에서 할 수 있으면 됩니다. {추론}",
+      "refs": [1, 4],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Willingness to provide constructive feedback to the engineering and production teams to improve tooling designs, processes, and parts",
+      "short": "공구 설계·공정·부품을 더 좋게 하려고 엔지니어·생산 팀에 근거 있는 의견을 줄 수 있으면 좋다.",
+      "why": "만드는 사람이 가장 먼저 '이 모양은 깎기 어렵다'를 압니다.[1] 그 의견이 빨리 설계로 돌아가야 개발 주기가 짧아집니다. {추론}",
+      "actually": {
+        "items": [
+          "안쪽 모서리를 공구 반경보다 크게, 구멍 깊이를 지름 몇 배 안으로 하자고 제안한다. {추론}",
+          "생산 팀이 지그를 쓰며 불편해하는 점을 모아 다음 판에 반영한다. {추론}"
+        ]
+      },
+      "how_far": "**불평이 아니라 '이렇게 바꾸면 이만큼 빨라진다'로** 말할 수 있으면 됩니다. {추론}",
+      "refs": [1],
+      "study": ["smid-handbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Able to stay organized with strong attention to detail",
+      "short": "정리를 잘하고 작은 것까지 꼼꼼히 보는 사람이면 좋다.",
+      "why": "치수 하나·선 번호 하나가 틀리면 장비가 안 돌아갑니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "깎은 뒤 치수를 재서 도면과 맞춰 본다. {추론}",
+          "배선 끝마다 번호표를 달고 회로도와 대조한다.[14]"
+        ]
+      },
+      "how_far": "**확인을 습관으로 하는지**를 봅니다. {추론}",
+      "refs": [1, 14],
+      "study": ["asq-5s"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficient computer skills; comfortable with using email and the Microsoft Office suite",
+      "short": "메일과 엑셀·워드 같은 사무 프로그램을 편하게 쓰면 좋다.",
+      "why": "작업 요청·재고·작업 기록이 메일과 표로 오가기 때문입니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "엑셀로 소모품 재고·작업 목록을 관리한다. {추론}",
+          "작업 지시·사진을 메일로 주고받는다. {추론}"
+        ]
+      },
+      "how_far": "**메일·표 계산을 막힘없이 쓰는 수준**이면 충분합니다. {추론}",
+      "refs": [1],
+      "study": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "smid-handbook",
+      "title": "CNC Programming Handbook (3판)",
+      "by": "Peter Smid · Industrial Press · 2007",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065",
+      "why": "밀링 G코드·절삭 조건 계산·프로그래밍용 수학. 'CNC 밀링 프로그래밍' 업무 줄의 바탕."
+    },
+    {
+      "id": "qnet-cam",
+      "title": "Q-Net · 컴퓨터응용가공산업기사·기계가공기능사 자격 정보",
+      "by": "한국산업인력공단",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.q-net.or.kr",
+      "why": "도면 해독·CNC 밀링·선반을 한국어로 묶어 배우는 국가 자격. 큐넷에서 자격 이름으로 찾아 출제기준을 본다."
+    },
+    {
+      "id": "qnet-pneumatic",
+      "title": "Q-Net · 공유압기능사 자격 정보",
+      "by": "한국산업인력공단",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.q-net.or.kr",
+      "why": "공압·유압 회로도 읽기와 회로 구성 실습을 다루는 국가 자격. 공압 조립·유체 회로도 우대 줄."
+    },
+    {
+      "id": "asme-y145",
+      "title": "ASME Y14.5-2018 Dimensioning and Tolerancing",
+      "by": "ASME",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+      "why": "GD&T 기호·규칙의 원본 표준. 도면 해석·GD&T 우대 줄."
+    },
+    {
+      "id": "nfpa79",
+      "title": "NFPA 79 · Electrical Standard for Industrial Machinery",
+      "by": "National Fire Protection Association",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.nfpa.org/codes-and-standards/nfpa-79-standard-development/79",
+      "why": "미국 산업 기계 배선의 기준 — 선 색·보호·차단. 배선 관례·안전 표준 우대 줄."
+    },
+    {
+      "id": "oriental-stepper",
+      "title": "Oriental Motor · Stepper Motor Basics",
+      "by": "Oriental Motor",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.orientalmotor.com/stepper-motors/technology/stepper-motor-basics.html",
+      "why": "스테퍼 모터의 걸음 각·구동 방식을 제조사 설명으로. 전기기계 부품 우대 줄."
+    },
+    {
+      "id": "asq-5s",
+      "title": "ASQ · Five S Tutorial",
+      "by": "American Society for Quality",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://asq.org/quality-resources/lean/five-s-tutorial",
+      "why": "5S 다섯 단계를 짧게. 작업장 정리·5S 업무 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "도면 읽기와 수동 가공",
+      "time": "4~6주",
+      "goal": "기계 도면의 치수·공차·GD&T 기호를 말로 풀고, 그대로 밀링·선반으로 깎을 순서를 세울 수 있다.",
+      "task": "가상 브래킷 도면(구멍 4개, 데이텀 A·B, 위치 공차 Ø0.1)을 그리고 어느 면부터 깎을지 순서표를 쓴다.",
+      "resources": ["asme-y145", "qnet-cam"]
+    },
+    {
+      "title": "CNC 밀링 프로그램",
+      "time": "4~6주",
+      "goal": "회전수·이송을 계산하고, 포켓·드릴 G코드를 손과 CAM 으로 써서 시뮬레이터로 확인할 수 있다.",
+      "task": "위 브래킷을 깎는 G코드를 손으로 쓰고, 계산한 S·F 값과 CAM 이 낸 값을 표로 비교한다.",
+      "resources": ["smid-handbook"]
+    },
+    {
+      "title": "배선과 공압",
+      "time": "4주",
+      "goal": "전기·공압 회로도를 읽고 24V 센서·솔레노이드 밸브·실린더를 이어 동작시킬 수 있다.",
+      "task": "버튼을 누르면 실린더가 나갔다 들어오는 가상 회로를 공압도·전기도 두 장으로 그리고, 선 굵기와 전압 강하를 계산해 적는다.",
+      "resources": ["qnet-pneumatic", "nfpa79"]
+    },
+    {
+      "title": "작은 시험 지그 하나 끝까지",
+      "time": "6주 이상",
+      "goal": "깎은 부품 + 스테퍼 모터 + 센서로 움직이는 장치를 만들고 작업장을 5S 로 정리해 둘 수 있다.",
+      "task": "스테퍼 모터로 판을 10mm 씩 옮기는 가상 지그의 부품표·조립 순서·펄스 계산(mm 당 펄스)을 한 장에 정리한다.",
+      "resources": ["oriental-stepper", "asq-5s"]
+    }
+  ],
+  "pay": {
+    "summary": "이 텍사스 공고에는 금액이 없다 — 같은 회사의 스타십 부품 CNC 프로그래머 공고(캘리포니아)는 **시간당 $45.50 ~ $63.00**(Level 4~5)를 적었다",
+    "rows": [
+      {
+        "label": "이 공고 (Bastrop, TX)",
+        "value": "표기 없음",
+        "basis": "공고 · 2026년",
+        "note": "공고 원문(그린하우스 API)에 급여·복리후생 문단이 없다 [1]"
+      },
+      {
+        "label": "CNC Programmer (Starship Components) · 호손 Level 4",
+        "value": "시간당 $45.50 ~ $56.00",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 회사 CNC 프로그래머, 가공 5년·프로그래밍 2년 이상 요구 [2]"
+      },
+      {
+        "label": "같은 공고 · 호손 Level 5",
+        "value": "시간당 $51.00 ~ $63.00",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 다음 단계. 기본급은 지식·학력·경력으로 사람마다 정한다고 적었다 [2]"
+      },
+      {
+        "label": "미국 CNC 프로그래머 전체 중앙값",
+        "value": "시간당 $30.50",
+        "basis": "미국 노동통계국(BLS) · 2023년 5월",
+        "peer": true,
+        "note": "직업 분류 51-9162 전국 중앙값. 회사·지역·숙련도가 섞인 값이다 [9]"
+      }
+    ],
+    "how": "캘리포니아 공고와 달리 이 텍사스 공고에는 금액이 없어, 같은 회사 CNC 프로그래머의 호손 공고를 비교로 실었습니다 — 그 자리는 경력 요건이 더 높고 지역 물가도 달라 실제 제안과 다를 수 있습니다.[2] {추론} 같은 회사 시급제 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적었습니다.[2] 시급제면 주 40시간을 넘긴 시간은 1.5배입니다.[18] SpaceX 는 직원 평균 급여 공시가 없고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았습니다. {추론}"
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강 보험", "detail": "의료·안과·치과"},
+      {"name": "퇴직 연금", "detail": "401(k)"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "육아", "detail": "유급 육아 휴직"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립"},
+      {"name": "주식", "detail": "장기 보상(회사 주식 또는 장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"},
+      {"name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택"}
+    ],
+    "note": "이 공고에는 복리후생 문단이 없어 [1], 같은 회사 CNC 프로그래머 호손 공고(2026-12)의 보상·복리후생 문단을 옮겼다 [2]. 텍사스 근무자에게 같은 조건인지는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX Starlink 공장 (Bastrop, Texas)",
+    "address": "858 FM 1209, Bastrop, Texas, USA",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴에서 동쪽으로 약 30마일 [5]",
+    "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Starlink 공장의 텍사스 면허규제국 신고를 옮긴 지역 신문 기사다 [8]. 이 공장은 주 정부 보조금을 받아 넓히는 중이다 [7]. 개발 작업장이 같은 건물에 있는지는 확인하지 않았다 {추론}."
+  },
+  "fit": {
+    "good": [
+      "가공장·제작소에서 밀링·선반·용접을 두루 해 본 사람[1]",
+      "깎는 것보다 '깎고 조립하고 배선해서 돌아가게' 하는 일이 즐거운 사람[1]",
+      "공압·스테퍼 모터로 움직이는 장치를 만들어 본 사람[1][16]",
+      "엔지니어에게 도면 수정을 근거 있게 제안할 수 있는 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][19]",
+      "기계 제작 3년 이상이 필수라 소프트웨어 개발 경력만으로는 안 된다[1]",
+      "몸 쓰는 일·야근·주말이 있고 지게차 자격을 따야 한다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "알루미늄 브래킷 하나를 밀링으로 깎을 때 회전수와 이송 속도를 어떻게 정하나요?",
+      "a": "절삭 속도·공구 지름·날 수·날당 이송으로 계산하는지.[10]"
+    },
+    {
+      "q": "이 도면의 위치도 기호는 무슨 뜻이고, 어느 면부터 깎겠어요?",
+      "a": "데이텀 순서를 기준으로 가공 순서를 세우는지.[11]"
+    },
+    {
+      "q": "조립한 공압 실린더가 한쪽으로만 움직입니다. 무엇부터 보겠어요?",
+      "a": "회로도로 솔레노이드 신호·밸브·튜브 연결을 차례로 좁히는지.[15]"
+    },
+    {
+      "q": "생산용 지그를 일주일 안에 만들어야 합니다. 어떤 부품을 깎고 어떤 것은 사거나 다른 공정으로 만들겠어요?",
+      "a": "시간·정밀도로 공정을 고르는지. {추론}"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · CNC Programmer, Development (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8697078002?gh_jid=8697078002", "kind": "posting", "note": "업무·요건·팀 소개(Starlink R&D 팀) — 급여 문단 없음"},
+    {"n": 2, "title": "SpaceX 채용 · CNC Programmer (Starship Components) - Level 4/5", "url": "https://boards.greenhouse.io/spacex/jobs/8939390002?gh_jid=8939390002", "kind": "posting", "note": "호손 — 시급·복리후생·5S"},
+    {"n": 3, "title": "SpaceX 채용 · CNC Programmer, NX CAM (IGT Blades & Vanes) - Level 4/5", "url": "https://boards.greenhouse.io/spacex/jobs/8743358002?gh_jid=8743358002", "kind": "posting", "note": "배스트럽 가공장 — 5축·NX·Vericut, 라인 설치 때 근무 시간 연장"},
+    {"n": 4, "title": "SpaceX 채용 · Automation Build Engineer, Development (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8696881002?gh_jid=8696881002", "kind": "posting", "note": "같은 개발 조직의 자동화 빌드 엔지니어"},
+    {"n": 5, "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day (video)", "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video", "kind": "news"},
+    {"n": 6, "title": "Aviation Week · SpaceX Makes 1M Starlink Terminals At Texas Factory In 10 Months", "url": "https://aviationweek.com/space/commercial-space/spacex-makes-1m-starlink-terminals-texas-factory-10-months", "kind": "news"},
+    {"n": 7, "title": "Governor Abbott Announces Texas Semiconductor Innovation Fund Grant To SpaceX", "url": "https://gov.texas.gov/news/post/governor-abbott-announces-texas-semiconductor-innovation-fund-grant-to-spacex", "kind": "news"},
+    {"n": 8, "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop", "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop", "kind": "news", "note": "858 FM 1209 주소"},
+    {"n": 9, "title": "미국 노동통계국 · Computer Numerically Controlled Tool Programmers (51-9162), May 2023", "url": "https://www.bls.gov/oes/2023/May/oes519162.htm", "kind": "reference"},
+    {"n": 10, "title": "Peter Smid · CNC Programming Handbook (3판)", "url": "https://www.barnesandnoble.com/w/cnc-programming-handbook-peter-smid/1100495065", "kind": "reference", "note": "Industrial Press · 2007 — 절삭 조건·G코드"},
+    {"n": 11, "title": "ANSI Webstore · ASME Y14.5-2018 (R2024)", "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024", "kind": "reference"},
+    {"n": 12, "title": "ASQ · Five S Tutorial", "url": "https://asq.org/quality-resources/lean/five-s-tutorial", "kind": "reference"},
+    {"n": 13, "title": "OSHA 29 CFR 1910.178 · Powered industrial trucks", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.178", "kind": "reference", "note": "(l) 운전자 교육·평가·인증, 3년마다 재평가"},
+    {"n": 14, "title": "NFPA 79 · Electrical Standard for Industrial Machinery", "url": "https://www.nfpa.org/codes-and-standards/nfpa-79-standard-development/79", "kind": "reference"},
+    {"n": 15, "title": "ISO 1219-1:2012 · Fluid power systems and components — Graphical symbols and circuit diagrams", "url": "https://www.iso.org/standard/60184.html", "kind": "reference"},
+    {"n": 16, "title": "Oriental Motor · Stepper Motor Basics", "url": "https://www.orientalmotor.com/stepper-motors/technology/stepper-motor-basics.html", "kind": "reference"},
+    {"n": 17, "title": "OSHA 29 CFR 1910.147 · The control of hazardous energy (lockout/tagout)", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147", "kind": "reference"},
+    {"n": 18, "title": "U.S. Department of Labor · Overtime Pay", "url": "https://www.dol.gov/agencies/whd/overtime", "kind": "reference"},
+    {"n": 19, "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference"},
+    {"n": 20, "title": "U.S. Department of Labor · OFCCP", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference"},
+    {"n": 21, "title": "CDC NIOSH · Applications Manual for the Revised NIOSH Lifting Equation", "url": "https://www.cdc.gov/niosh/docs/94-110/default.html", "kind": "reference", "note": "부하 상수 23kg(51파운드)"}
+  ],
+  "caveat": "SpaceX 개발 작업장이 직접 낸 발표·글은 찾지 못했습니다. 회사 근거는 이 공고와 같은 회사의 다른 공고 셋, 배스트럽 공장 보도뿐이고, 절삭 조건·GD&T·배선·공압·지게차 규정은 표준·제조사 자료로 '보통 이런 것'을 보였습니다. 실제로 만드는 지그·장비의 종류와 쓰는 CAM 이름은 공고에 없어 확인하지 않았습니다."
+}

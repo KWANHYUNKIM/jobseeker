@@ -1,0 +1,1271 @@
+{
+  "id": "roblox-creator-distributed-systems-storage-principal",
+  "company": "Roblox",
+  "role": "Principal Software Engineer — Creator Distributed Systems & Storage",
+  "team": "Creator Systems and Storage(Data Pod) — Data Stores·Memory Stores·Badges·Extended Services",
+  "jobs": [
+    "ats-greenhouse:roblox:7740153"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스 크리에이터가 게임 상태(인벤토리·점수·진행)를 저장하는 **Data Stores**, 서버끼리 나누는 임시 저장소 **Memory Stores**, 업적 **Badges** 를 운영하고, 그 사용량을 보여 주는 **대시보드**와 한도를 넘겨 사서 쓰는 **Extended Services** 까지 맡는 팀의 수석 자리입니다.[1]",
+    "env": "저장 한도는 게임 단위 '기본 + 동접 × 배수'(분당), 저장량은 500MB + 누적 이용자 1명당 1MB 입니다.[3][12] 캐시 층은 최고 초당 13.8억 건을 받습니다.[17] C#·C++ 가 주 언어이고, 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "**멈춰도 잃어도 안 되는** 게임 데이터 저장 서비스를, 크리에이터 한도·과금·관측까지 한 묶음으로 설계하고 당직까지 서는 사람."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead the design and development of improvements to existing products and design new cloud services to support our Creator Community.",
+      "short": "Data Stores·Memory Stores·Badges 를 고치고, 크리에이터가 쓸 새 클라우드 서비스를 설계하는 일이다.",
+      "why": "이 팀은 게임 상태(인벤토리·점수)를 저장하는 Data Stores, 서버끼리 나누는 임시 저장소 Memory Stores, 업적 배지 Badges 를 운영합니다.[1][7] 크리에이터(로블록스에서 게임을 만드는 사람)는 이 서비스를 루아우(Luau, 로블록스의 스크립트 언어) 함수 몇 개로 부르고, 뒤의 서버·저장소는 이 팀이 책임집니다.[2][6]",
+      "actually": {
+        "items": [
+          "한도 체계를 서버 단위에서 **게임(경험) 단위**로 바꿈 — 2025년 4월 예고, 2026년 4월 9~23일 단계 출시[8][11]",
+          "저장 용량 한도 신설(100MB + 누적 이용자 1명당 1MB) → 2026년 7월 기본 500MB 로 상향[8][12]",
+          "게임 안 호출과 외부(Open Cloud, 게임 밖에서 HTTP 로 부르는 API) 호출의 한도를 한 예산으로 합침[12]",
+          "Data Stores Manager(저장 내용 보기)·관측 대시보드·일괄 처리 도구 출시[8][13]",
+          "새 서비스: 돈을 내고 한도를 넘겨 쓰는 Extended Services(데이터·메모리 스토어·음성·컴퓨트)[14]"
+        ],
+        "intro": "최근 2년 사이 회사가 공개한 변경을 보면 '기존 제품 개선'이 어떤 일인지 보입니다."
+      },
+      "how_far": "Principal(수석)은 이런 변경의 **방향과 설계 문서**를 쓰고, 영향 범위(어떤 게임이 막히나)를 숫자로 보이는 사람입니다. 회사는 5,500만 개 게임을 분석해 한도에 걸리는 곳을 30곳 미만으로 맞췄다고 밝혔습니다.[9] {추론} 이런 '영향 분석 → 단계 출시 → 알림' 순서를 직접 끌어 본 경험이 핵심입니다.",
+      "refs": [
+        1,
+        2,
+        6,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14
+      ],
+      "study": [
+        "rbx-ds-docs",
+        "rbx-ds-best",
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build state-of-the-art data storage systems including infrastructure, serving layers, clients, and web APIs.",
+      "short": "저장소 바닥부터 요청을 받는 서버층, 게임 서버 쪽 클라이언트, 웹 API 까지 한 줄로 만든다.",
+      "why": "크리에이터에게 보이는 것은 GetAsync·SetAsync·UpdateAsync 같은 함수지만[2], 그 아래에는 한도 계산·캐시·버전 보관·파티션(데이터를 나눠 담는 칸)이 있습니다.[3][4] 이 줄은 그 전부를 이 팀이 만든다는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "**인프라** · 실제 데이터를 담는 저장 엔진·복제. 회사는 키마다 최신 버전을 압축해 저장하고, 시간당 첫 쓰기를 30일 보관한다고 문서에 적었다[3][4]",
+          "**서빙 층** · 키·데이터 스토어별 처리량 제한(키당 분당 읽기 25MB·쓰기 4MB), 게임 단위 분당 요청 예산 계산, 넘치면 큐에 넣고 큐가 30개 차면 버린다[3]",
+          "**클라이언트** · 게임 서버 엔진 안의 호출 코드 — GetAsync 결과를 4초 캐시하는 것도 여기다[4]",
+          "**웹 API** · Open Cloud 의 데이터·메모리 스토어 HTTP API. 게임 안 호출과 같은 예산을 쓴다[16][12]",
+          "Memory Stores 는 정렬 맵·큐·해시 맵 세 구조를 주고, 파티션 하나에 분당 약 3만 요청 단위부터 막는다[6]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "크리에이터 스크립트의 SetAsync 한 번이 지나가는 길(공개 문서로 본 모양)",
+          "steps": [
+            "게임 스크립트 · Luau 로 SetAsync 호출[2]",
+            "엔진 클라이언트 · 서버별 한도·큐 확인, 4초 캐시[3][4]",
+            "서빙 층 · 게임 단위 분당 예산 차감(300 + 동접 × 20)[3]",
+            "저장 · 키별 최신 버전 압축 저장, 시간당 첫 쓰기 버전 보관[3][4]",
+            "관측 · 사용량을 대시보드·Data Stores Manager 에 보임[13][15]"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "examples": [
+        {
+          "title": "같은 값을 두 서버가 동시에 고칠 때",
+          "lang": "python",
+          "code": "store = {\"coins\": (100, 1)}          # (값, 버전)\ndef get(k): return store[k]\ndef set_(k, v): store[k] = (v, store[k][1] + 1)\ndef cas(k, ver, v):                    # 버전이 그대로일 때만 바꾼다\n    if store[k][1] != ver: return False\n    store[k] = (v, ver + 1); return True\n\na, _ = get(\"coins\"); b, _ = get(\"coins\")   # 두 서버가 같이 읽음\nset_(\"coins\", a + 50); set_(\"coins\", b + 30)\nprint(\"Set 두 번:\", store[\"coins\"][0])       # Set 두 번: 130  (50 이 사라짐)\n\nstore[\"coins\"] = (100, 1)\n_, va = get(\"coins\"); _, vb = get(\"coins\")\nprint(cas(\"coins\", va, 150), cas(\"coins\", vb, 130))   # True False\nv, ver = get(\"coins\"); cas(\"coins\", ver, v + 30)       # B 가 다시 읽고 한 번 더\nprint(\"비교 후 교체:\", store[\"coins\"][0])               # 비교 후 교체: 180",
+          "body": "SetAsync 는 마지막에 쓴 쪽이 이기고, UpdateAsync 는 읽은 값을 보고 바꾸는 함수라 읽기·쓰기 예산을 둘 다 씁니다.[3] 아래는 '버전이 그대로일 때만 교체'하는 생각을 파이썬으로 흉내 낸 것입니다(로블록스 내부 구현이 아니라 개념 설명){추론}."
+        }
+      ],
+      "how_far": "'state-of-the-art'는 새 DB 를 발명하라는 뜻이라기보다, 수천만 동접에서도 지연·유실 없이 버티는 저장 서비스를 설계·운영하라는 뜻으로 읽힙니다.{추론} 분산 키-값 저장소의 기본(분할·복제·정족수·충돌 해결)은 Dynamo 논문 수준으로 설명할 수 있어야 합니다.[27]",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        12,
+        13,
+        15,
+        16,
+        27
+      ],
+      "study": [
+        "ddia-ko",
+        "dynamo-paper",
+        "db-internals",
+        "rbx-ms-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Expand the internal and customer facing cloud service observability capabilities through metrics collection, data pipelines, intelligent analytics, data visualization, and dashboards.",
+      "short": "팀 내부 운영용과 크리에이터용 사용량 대시보드를 지표 수집부터 화면까지 넓히는 일이다.",
+      "why": "회사는 2025년 Data Stores 관측 대시보드에 실시간에 가까운 저장량·한도 차트, 걸러 보기(Explore), 차트 내보내기를 붙였고, 같은 해 8월 Memory Stores 대시보드에도 같은 기능을 넣었습니다.[13] 한도를 게임 단위로 바꾼 뒤에는 크리에이터가 '내가 한도 어디쯤인가'를 봐야 해서 이 화면이 제품의 일부가 됐습니다.[8][11]",
+      "actually": {
+        "items": [
+          "지표 수집 · 게임·요청 종류·데이터 스토어별 요청 수, 막힌 수, 저장량[15]",
+          "데이터 파이프라인 · 원시 이벤트를 분·시간 단위로 묶어 차트에 쓸 표로 만든다. 회사 분석 이벤트는 하루 2조 건이 넘는다[19]",
+          "알림 · 저장량 60·80·90·100% 에서 크리에이터에게 알린다[9]",
+          "내부 운영 · 서비스 자체의 지연·오류율 지표와 경보(아래 당직 줄과 이어짐)[23][24]",
+          "'intelligent analytics'는 공고에 구체 설명이 없다 — 이상 사용 감지나 한도 예측 정도로 읽힌다{추론}"
+        ]
+      },
+      "how_far": "지표 이름·라벨 설계(무엇으로 나눠 볼지)와 '실시간 숫자 vs 확정 숫자'의 차이를 설명할 수 있으면 됩니다. 지표·추적·로그의 기본 개념은 OpenTelemetry 문서가 정리해 둡니다.[30]",
+      "refs": [
+        8,
+        9,
+        11,
+        13,
+        15,
+        19,
+        23,
+        24,
+        30
+      ],
+      "study": [
+        "otel-metrics",
+        "rbx-2t",
+        "sre-workbook"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Increase the capabilities and onboard new customers to the Roblox Extended Services platform.",
+      "short": "한도를 넘겨 돈 내고 더 쓰는 Extended Services 에 기능을 더하고 큰 게임들을 태우는 일이다.",
+      "why": "Extended Services 는 큰 게임이 기본 한도를 넘는 사용량을 사서 쓰게 하는 제품으로, 2025년 4월 발표됐습니다.[9] 지금은 데이터 스토어·메모리 스토어·음성 변환(TTS·STT)·컴퓨트를 포함합니다.[14] 공고도 이 팀이 이 플랫폼을 가졌다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "가격표 · 데이터 스토어 저장 GB-월 $0.12, Set 100만 건 $0.80, Get 100만 건 $0.08[9]",
+          "메모리 스토어 · 요청 단위 100만 개 $0.003, 저장 GB-시간 $0.10. 기본 한도도 20% 올렸다[10]",
+          "2026년 4월부터 저장 초과는 즉시 쓰기 실패 대신 Robux 차감이나 Extended Services 로 처리[11]",
+          "가입 조건 · 18세 이상 신분 인증, 지원 국가, 약관 동의 — 과금 계정·결제 수단 연결[14]",
+          "새 고객 온보딩 · 한도에 가까운 게임을 찾고, 사용량을 미리 보여 주고, 과금이 켜지는 순간을 맞춘다{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "한도와 초과 요금 계산",
+          "lang": "python",
+          "code": "def limits(ccu, lifetime):\n    return {\"read/min\": 300 + ccu * 40, \"write/min\": 300 + ccu * 20,\n            \"list/min\": 300 + ccu * 2, \"storage_MB\": 500 + lifetime}\n\nprint(limits(20_000, 3_000_000))\nused_mb = 4_200_000\nover_gb = (used_mb - limits(20_000, 3_000_000)[\"storage_MB\"]) / 1000\nprint(f\"초과 {over_gb:,.1f} GB -> 월 ${over_gb * 0.12:,.2f}\")\n# {'read/min': 800300, 'write/min': 400300, 'list/min': 40300, 'storage_MB': 3000500}\n# 초과 1,199.5 GB -> 월 $143.94",
+          "body": "동접 2만·누적 이용자 300만 명 게임이 4.2TB 를 쓴다고 가정했습니다. 한도식은 공개 문서[3], 단가는 발표 글[9] 기준입니다(실제 청구는 Roblox 계산에 따름)."
+        }
+      ],
+      "how_far": "과금이 붙는 순간 '숫자가 틀리면 돈이 틀린다'가 됩니다. 사용량 집계를 정확히(중복·누락 없이) 세는 설계와, 과금 전 알림·대시보드를 같이 맡는다고 보면 됩니다.{추론} 공고의 'You Are' 가 Billing & Payments 플랫폼을 언급합니다.[1]",
+      "refs": [
+        1,
+        3,
+        9,
+        10,
+        11,
+        14
+      ],
+      "study": [
+        "rbx-extended",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work with our users (Creators) to identify product gaps and bugs and handle customer emergencies.",
+      "short": "크리에이터와 직접 이야기해 빠진 기능·버그를 찾고, 큰 게임의 데이터 사고에 바로 대응한다.",
+      "why": "이 팀의 사용자는 게임을 만드는 크리에이터이고, 회사는 한도를 바꿀 때 큰 게임 크리에이터와 먼저 이야기하고 영향받는 곳에는 개별 메시지를 보냈다고 밝혔습니다.[9][8] 발표 글마다 '답글로 쓰임새를 알려 달라'고 적어 의견을 받습니다.[12]",
+      "actually": {
+        "items": [
+          "개발자 포럼(DevForum) 공지·답글에서 요구를 모은다 — 저장 한도 공지에는 장기 운영 게임이 불리하다는 반대 의견도 붙었다[8]",
+          "'고객 긴급 상황'의 예 · 인기 게임이 업데이트 직후 데이터 스토어 제한에 걸려 접속자가 저장을 못 함, 실수로 데이터를 지움{추론}",
+          "복구 도구 · 버전 기능으로 30일 안의 시간별 버전을 되돌릴 수 있다[4]",
+          "모범 사례 문서 · 키를 적게, 플레이어당 키 하나, 고정된 키 규칙[5]"
+        ]
+      },
+      "how_far": "버그 재현을 크리에이터 스크립트 수준(Luau)에서 할 수 있고, 플랫폼 쪽 원인인지 사용 방식 문제인지 가려 문서·한도로 되돌려 줄 수 있으면 됩니다.{추론}",
+      "refs": [
+        4,
+        5,
+        8,
+        9,
+        12
+      ],
+      "study": [
+        "rbx-ds-best",
+        "luau-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Provide on-call support for our Data products including responding to production alerts and outages.",
+      "short": "데이터 제품 당직을 서며 경보·장애에 대응한다 — 수석도 당직 순번에 든다.",
+      "why": "로블록스는 2021년 10월 73시간 전면 장애를 겪었고, 원인은 서비스 탐색에 쓰던 Consul 의 새 스트리밍 기능이 큰 부하에서 경합을 일으킨 것과 저장 계층 문제였다고 직접 공개했습니다.[18] 데이터 스토어는 게임 진행·구매를 담아 멈추면 바로 손실로 이어집니다.[2]",
+      "actually": {
+        "items": [
+          "경보 → 확인 → 영향 범위 파악(어느 게임·지역) → 완화(트래픽 줄이기·되돌리기) → 복구 → 사후 분석[26][25]",
+          "회사 캐시 층은 최고 초당 13.8억 건을 받아 저장소 앞에서 충격을 흡수한다 — 캐시가 흔들리면 저장소로 부하가 쏟아진다[17]",
+          "경보는 '증상' 기준으로 — 오류 예산을 빨리 태우는 속도(burn rate)로 거는 방식이 보통이다[24]",
+          "사람 탓 없는 사후 분석(blameless postmortem)으로 같은 종류의 사고를 막는 조치를 남긴다[25]"
+        ]
+      },
+      "how_far": "큰 장애에서 지휘(누가 무엇을 하나)를 맡아 본 경험과 사후 분석 문서를 쓴 경험을 말할 수 있으면 됩니다. PagerDuty 공개 문서가 지휘자·기록자 역할을 정리해 둡니다.[26]",
+      "refs": [
+        2,
+        17,
+        18,
+        24,
+        25,
+        26
+      ],
+      "study": [
+        "rbx-outage",
+        "sre-postmortem",
+        "pd-response"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor junior engineers and provide technical and non-technical guidance through design and code reviews, joint projects, 1:1s, and peer feedback.",
+      "short": "설계·코드 리뷰, 같이 하는 프로젝트, 1:1 로 주니어를 키우는 일이다.",
+      "why": "수석 엔지니어는 관리자가 아니어도 팀의 기술 수준을 끌어올리는 것이 일의 큰 부분입니다.[32] 공고는 자격요건에도 '주니어·신입을 이끈 4년 이상'을 따로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "설계 리뷰 · 한도·일관성·장애 시 동작을 묻는 질문 목록으로 리뷰한다{추론}",
+          "코드 리뷰 · 동시성·재시도·멱등성(같은 요청을 두 번 보내도 결과가 같음) 같은 저장소 특유의 실수를 잡는다{추론}",
+          "같이 하는 프로젝트 · 주니어에게 작은 하위 시스템을 맡기고 설계 문서를 함께 쓴다[32]",
+          "1:1·동료 피드백 · 기술 외 조언(우선순위·소통)까지[1]"
+        ]
+      },
+      "how_far": "'누구를 어떻게 키웠고 그 사람이 무엇을 혼자 하게 됐나'를 구체 사례로 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        32
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead collaborations on a cross-functional team including UX design, product management, project management, developer relations, documentation, customer support, and other engineering teams.",
+      "short": "UX·기획·개발자 관계·문서·고객지원 팀과 함께 일을 끌고 가는 자리다.",
+      "why": "이 팀은 백엔드에서 UI·UX 까지 걸친 풀스택 일을 하고 여러 회사 차원 과제에 참여한다고 공고가 적었습니다.[1] 한도 변경 한 건만 봐도 대시보드(UX)·공지(개발자 관계)·문서·개별 연락(지원)이 함께 움직였습니다.[8][11]",
+      "actually": {
+        "items": [
+          "UX · 관측 대시보드·Data Stores Manager 화면[13]",
+          "개발자 관계 · DevForum 공지·피드백 모으기[8][12]",
+          "문서 · 한도·모범 사례·오류 코드 문서[3][5]",
+          "다른 엔지니어링 팀 · 캐시·인프라 같은 공용 층(회사 캐시 팀 글)[17]"
+        ]
+      },
+      "how_far": "기술 결정을 비개발 직군이 이해할 글로 쓰고, 일정·범위를 맞춰 출시까지 끌고 간 경험이면 됩니다.[32]",
+      "refs": [
+        1,
+        3,
+        5,
+        8,
+        11,
+        12,
+        13,
+        17,
+        32
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Become a recognized technical leader across the company and contribute to company-wide initiatives.",
+      "short": "팀을 넘어 회사 전체에서 인정받는 기술 리더가 되어 전사 과제에 참여한다.",
+      "why": "Principal 은 한 팀의 기능보다 여러 팀·여러 해에 걸친 결정을 맡는 직급입니다.[32] 공고는 이 팀의 과제가 회사에 매우 중요하다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "전사 설계 검토에 참여 · 저장·캐시·한도 정책처럼 여러 팀이 기대는 결정{추론}",
+          "회사 엔지니어링 블로그·발표 — 캐시·Kafka 글처럼 팀의 일을 바깥에 설명[17][20]",
+          "다른 팀의 저장소 선택·데이터 모델 상담{추론}"
+        ]
+      },
+      "how_far": "입사 첫해에는 팀 영역에서 성과를 내고, 그 결정이 다른 팀에도 쓰이게 만드는 것이 현실적인 순서입니다.{추론}",
+      "refs": [
+        1,
+        17,
+        20,
+        32
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years background in software development building with public clouds (AWS, Azure, and GCP), microservices and distributed systems",
+      "short": "퍼블릭 클라우드 위에서 마이크로서비스·분산 시스템을 10년 넘게 만들어 온 사람.",
+      "why": "이 팀 서비스는 수많은 게임 서버가 동시에 부르는 분산 서비스이고, Extended Services 의 컴퓨트·생성형 AI 같은 새 서비스도 붙습니다.[1][14] 회사 캐시는 독립 Redis 클러스터 15개 이상을 묶은 연합 구조라고 공개했습니다.[17]",
+      "actually": {
+        "items": [
+          "서비스 분해 · 읽기·쓰기·목록·삭제 예산을 각각 따로 센다 — 요청 종류별 경로[3]",
+          "분산 시스템 기본 · 분할·복제·정족수·장애 감지·재시도[27]",
+          "클라우드 셋 다 '써 본' 정도로도 공고에 맞지만, 클라우드 관리형 서비스 한계(예: 클러스터 노드 수)를 넘어 본 경험이 더 맞닿는다[17]{추론}"
+        ]
+      },
+      "level": {
+        "basic": "서비스 하나를 클라우드에 올리고 부하 분산·자동 확장을 설정한다",
+        "work": "여러 서비스 사이 호출·재시도·타임아웃·장애 격리를 설계한다",
+        "team": "게임 수천만 동접의 쏠림(인기 게임 하나에 몰림)을 견디는 분산 저장 서비스를 설계한다[3][17]"
+      },
+      "refs": [
+        1,
+        3,
+        14,
+        17,
+        27
+      ],
+      "study": [
+        "ddia-ko",
+        "dynamo-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years experience building and maintaining (not just using) data storage systems (relational databases, key/value stores, blob stores, etc)",
+      "short": "DB 를 '써 본' 게 아니라 저장 시스템 자체를 만들고 운영해 본 3년 이상.",
+      "why": "공고는 괄호로 '쓰기만 한 것 말고'라고 못 박았습니다.[1] 이 팀이 운영하는 것이 키-값 저장 서비스 자체이기 때문입니다.[2][6]",
+      "actually": {
+        "items": [
+          "키-값 저장소 · Data Stores 는 데이터 스토어 이름·키·스코프가 각 50자, 값은 키당 약 4MB[3]",
+          "버전 보관 · 시간당 첫 쓰기를 보관하고 덮인 버전은 30일 뒤 만료[4]",
+          "압축 · 저장소가 자동 압축하므로 크리에이터가 미리 압축하지 말라고 안내한다[3]",
+          "메모리 저장 · 수명(TTL)이 지나면 지워지는 인메모리 구조, 파티션별 제한[6]",
+          "'만들고 운영'의 예 · 저장 엔진 튜닝, 샤드 재배치, 복제 지연 대응, 데이터 이전(이중 쓰기 → 읽기 전환 → 옛 클러스터 정리)[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "처리량은 요청마다 KB 로 올려 센다",
+          "lang": "python",
+          "code": "import math\ndef billed_kb(sizes): return sum(math.ceil(b / 1000) for b in sizes)\nprint(billed_kb([800, 1200]))   # 3  — 요청마다 KB 로 올려 센다",
+          "body": "문서 예시 그대로: 800바이트와 1.2KB 를 쓰면 3KB 로 셉니다.[3] 작은 값을 자주 쓰는 게임이 한도에 빨리 닿는 이유입니다."
+        }
+      ],
+      "how_far": "저장 엔진 안쪽(LSM 트리·B-트리, 쓰기 앞 기록, 복제)을 설명하고, 운영 중 데이터 이전을 무중단으로 해 본 경험이 있어야 합니다. 이론은 'Database Internals' 가 이 범위를 다룹니다.",
+      "refs": [
+        1,
+        2,
+        3,
+        4,
+        6,
+        17
+      ],
+      "study": [
+        "db-internals",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years designing, implementing, testing, and deploying robust, scalable, and well documented production-grade code",
+      "short": "설계·구현·테스트·배포까지, 문서가 잘 된 운영용 코드를 10년 넘게 낸 사람.",
+      "why": "저장 서비스는 '멈추면 안 되고 데이터를 잃으면 안 된다'고 공고 스스로 적었습니다.[1] 2021년 장애도 새 기능을 켠 변경에서 시작됐다고 회사가 밝혔습니다.[18]",
+      "actually": {
+        "items": [
+          "테스트 · 동시 쓰기·재시도·부분 실패를 일부러 만드는 시험{추론}",
+          "배포 · 단계 출시 — 한도 변경도 시험 출시(3월 16일) → 본 출시(4월 9~23일)로 나눴다[11]",
+          "문서 · 크리에이터용 한도·오류 코드 문서까지 엔지니어가 같이 만든다[3]"
+        ]
+      },
+      "how_far": "'되돌릴 수 있게 나눠 출시하고, 지표로 확인하고, 문서로 남긴다'를 습관으로 말할 수 있으면 됩니다.[11][23]",
+      "refs": [
+        1,
+        3,
+        11,
+        18,
+        23
+      ],
+      "study": [
+        "sre-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "6+ years programming in C# and/or C++ (ideally both)",
+      "short": "C# 나 C++ 6년 이상, 둘 다면 더 좋다 — 백엔드 서비스와 엔진 쪽 코드를 다 만진다.",
+      "why": "로블록스 엔진과 Luau 런타임은 C++ 로 쓰여 있습니다.[29] 같은 크리에이터 조직의 다른 수석 공고는 실험·설정 서비스를 C# 로 쓴다고 적었습니다.[33] 이 팀 일이 게임 서버(엔진 안 클라이언트)부터 백엔드까지 걸치니 두 언어가 같이 나옵니다.[1]",
+      "actually": {
+        "items": [
+          "C# · 웹 API·서빙 층 같은 백엔드 서비스 쪽으로 보인다{추론}",
+          "C++ · 게임 서버 엔진 안의 DataStoreService·MemoryStoreService 클라이언트(4초 캐시·서버 큐)[4][3]",
+          "둘 다 · 비동기 처리, 메모리·지연 시간 감각, 직렬화(값은 JSON 문자열로 저장)[3]"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 서비스를 짜고 단위 테스트를 단다",
+        "work": "비동기·동시성 코드에서 경합·교착을 찾고 프로파일러로 지연을 줄인다",
+        "team": "엔진(C++)과 서비스(C#) 사이 계약(요청 형식·오류 코드·재시도 규칙)을 같이 설계한다[3]{추론}"
+      },
+      "refs": [
+        1,
+        3,
+        4,
+        29,
+        33
+      ],
+      "study": [
+        "luau-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "6+ years experience working on agile, fast-paced, high-impact software teams",
+      "short": "짧은 주기로 자주 내보내는, 영향이 큰 팀에서 6년 이상 일해 본 경험.",
+      "why": "이 팀은 1년 남짓 사이에 한도 체계 변경, 대시보드 개편, Extended Services 두 번의 확장, 한도 통합·상향을 연달아 냈습니다.[8][10][11][12][13]",
+      "actually": {
+        "items": [
+          "짧은 출시 주기와 공지 · DevForum 에 날짜를 박고 업데이트를 덧붙인다[11][12]",
+          "피드백 반영 · 반발이 있던 저장 한도는 시행 석 달 뒤 기본값을 다섯 배(100MB → 500MB)로 올렸다[12]"
+        ]
+      },
+      "how_far": "'계획을 바꿔야 했던 순간과 그때 무엇을 근거로 바꿨나'를 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        8,
+        10,
+        11,
+        12,
+        13
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "4+ years leading junior engineers and new graduates on complex software engineering projects",
+      "short": "복잡한 프로젝트에서 주니어·신입을 4년 넘게 이끈 경험.",
+      "why": "업무 줄의 멘토링을 자격으로 다시 적은 것입니다.[1] 수석의 성과는 혼자 낸 코드보다 팀이 낸 결과로 평가되는 경우가 많습니다.[32]",
+      "actually": {
+        "items": [
+          "큰 일을 쪼개 주니어에게 맡길 수 있는 크기로 나누기[32]",
+          "설계 문서 첫 판을 주니어가 쓰고 함께 고치기{추론}",
+          "당직 첫 순번 같이 서기 — 장애 대응을 옆에서 보여 주기{추론}"
+        ]
+      },
+      "how_far": "이끈 사람 수보다 '그 사람이 무엇을 혼자 하게 됐나'가 질문의 핵심입니다.{추론}",
+      "refs": [
+        1,
+        32
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Desired (one or more of)",
+      "short": "아래 네 줄은 우대 — 하나 이상이면 된다는 뜻이다.",
+      "why": "공고가 '하나 이상'이라고 적었습니다.[1] 넷 다 맞출 필요는 없습니다.",
+      "how_far": "네 줄 중 이 팀의 다른 일(관측 파이프라인·대시보드)에 맞는 것 하나를 강하게 보이는 편이 낫습니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Prior experience building big data pipelines or batch processing systems (MapReduce, Hadoop, Flink, Spark, Flume)",
+      "short": "대용량 데이터 파이프라인·일괄 처리(Spark·Flink 등)를 만들어 본 경험이면 우대한다.",
+      "why": "관측 대시보드는 요청 기록을 모아 집계하는 파이프라인 위에서 돌고[15], 회사 분석 이벤트는 하루 2조 건, Kafka 는 하루 18조 건 메시지를 나른다고 공개했습니다.[19][20] 데이터 스토어 일괄 처리 도구(Batch Processor)도 이 팀이 냈습니다.[11]",
+      "actually": {
+        "items": [
+          "요청 기록 → 분 단위 집계 → 게임별 사용량 표 → 대시보드·과금[15][9]",
+          "일괄 처리 · 많은 키를 한꺼번에 고치거나 지우는 작업(옛 데이터 이전·정리)[11]",
+          "Spark 의 기본 단위는 여러 기계에 나눠 담긴 데이터 묶음을 같은 연산으로 처리하는 것이다[31]"
+        ]
+      },
+      "how_far": "파이프라인 하나를 처음부터 끝까지(수집·집계·재처리·늦게 온 데이터) 만들어 본 경험이면 충분합니다.{추론}",
+      "refs": [
+        9,
+        11,
+        15,
+        19,
+        20,
+        31
+      ],
+      "study": [
+        "spark-docs",
+        "rbx-2t"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Prior experience programming computer games, particularly in Lua/Luau",
+      "short": "게임, 특히 Lua/Luau 로 게임을 짜 본 경험이면 우대한다 — 크리에이터 입장을 안다.",
+      "why": "크리에이터는 Luau 로 데이터 스토어를 부릅니다.[2][28] 저장 서비스를 쓰는 쪽 코드를 직접 짜 보면 어떤 호출 패턴이 한도를 태우는지 압니다.[5]",
+      "actually": {
+        "items": [
+          "플레이어 입장 때 읽고, 나갈 때·주기적으로 저장하는 흐름[5]",
+          "UpdateAsync 로 동시 수정 충돌을 피하는 법[3]",
+          "Memory Stores 큐로 매치메이킹, 정렬 맵으로 전 서버 순위표[6]"
+        ]
+      },
+      "how_far": "Roblox Studio 에서 데이터 스토어를 쓰는 작은 게임을 만들어 보면 이 줄과 크리에이터 대화(업무 5번째 줄)가 같이 채워집니다.{추론}",
+      "refs": [
+        2,
+        3,
+        5,
+        6,
+        28
+      ],
+      "study": [
+        "luau-docs",
+        "rbx-ds-docs",
+        "rbx-ms-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Prior knowledge of data science, data analytics, machine learning, or AI",
+      "short": "데이터 분석·머신러닝·AI 지식이 있으면 우대한다.",
+      "why": "업무 줄의 'intelligent analytics'와 Extended Services 에 붙는 생성형 AI·음성 서비스가 이 줄과 이어집니다.[1][14]",
+      "actually": {
+        "items": [
+          "사용량 이상 감지 · 평소와 다른 요청 급증을 찾아 크리에이터에게 알림{추론}",
+          "한도 예측 · 누적 이용자·저장량 추세로 언제 한도에 닿을지 보여 주기{추론}",
+          "AI 서비스 과금 · 음성 변환 같은 서비스를 Extended Services 로 판다[14]"
+        ]
+      },
+      "how_far": "모델을 만드는 것보다 '숫자를 보고 판단하는' 수준이면 됩니다.{추론}",
+      "refs": [
+        1,
+        14
+      ],
+      "study": [
+        "rbx-2t"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Prior experience building graphical user interfaces, dashboards, or web application front ends",
+      "short": "대시보드·웹 화면을 만들어 본 경험이면 우대한다.",
+      "why": "Data Stores Manager 와 관측 대시보드는 Creator Hub 웹 화면이고, 이 팀이 만들었습니다.[8][13] 공고도 팀 범위가 웹 개발·UI·UX 까지라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "실시간에 가까운 사용량 차트, 걸러 보기, 차트 내보내기[13]",
+          "키·버전을 찾아보고 고치는 Data Stores Manager[8]"
+        ]
+      },
+      "how_far": "차트 라이브러리로 시계열 대시보드를 만들어 본 정도면 됩니다.{추론}",
+      "refs": [
+        1,
+        8,
+        13
+      ],
+      "study": [
+        "otel-metrics"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Innovative: We strive for novel solutions that bridge the technical needs of Roblox with the creative needs of our developer community. This typically involves tackling competing objectives and thinking creatively.",
+      "short": "플랫폼 안정성과 크리에이터의 자유 사이 맞부딪치는 목표를 새로운 방법으로 푸는 사람.",
+      "why": "저장 한도 도입이 그 예입니다 — 플랫폼은 확장성을 위해 한도가 필요하고, 크리에이터는 제한 없는 세계를 원했습니다.[8] 회사는 한도를 두되 넘는 사용량을 사게 하는 Extended Services 로 둘을 이었습니다.[9]",
+      "actually": {
+        "items": [
+          "한도식에 '누적 이용자 수'를 넣어 큰 게임일수록 더 쓰게 함[3]",
+          "초과 시 즉시 쓰기 실패 대신 Robux 차감·과금으로 데이터 유실을 막음[11]"
+        ]
+      },
+      "how_far": "'둘 다 지키려고 어떤 맞바꿈을 했나'를 사례로 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        3,
+        8,
+        9,
+        11
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Passionate: We are looking for new team members who are passionate about data storage technology, computer games, and software development.\nWe are excited about building new products that will redefine the future of human online interaction.",
+      "short": "저장 기술·게임·개발 자체를 좋아하는 사람.",
+      "why": "회사가 바라는 태도를 적은 줄입니다.[1] 저장 기술과 게임을 둘 다 좋아한다는 것은 면접에서 실제 경험(직접 만든 게임·읽은 논문)으로 보여 주는 편이 설득력 있습니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "dynamo-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Versatile: The Data Pod is expanding its scope beyond providing low level storage solutions to building higher level services such as User Profiles and LiveOps Analytics.\nWe are also working on projects such as Observability and Billing & Payments platforms. You need to be ready to learn new programming languages and tech stacks as we evolve.",
+      "short": "저장소 밑단에서 사용자 프로필·라이브옵스 분석·과금까지 넓어지니 새 기술을 빨리 배워야 한다.",
+      "why": "팀(Data Pod)이 낮은 층 저장소에서 사용자 프로필·라이브옵스(출시 후 게임 운영) 분석, 관측, 과금·결제 플랫폼으로 넓히는 중이라고 공고가 적었습니다.[1] 과금은 Extended Services[14], 관측은 대시보드 개편[13]으로 이미 보입니다.",
+      "actually": {
+        "items": [
+          "사용자 프로필 · 저장소 위에 '플레이어 데이터'라는 더 높은 수준의 서비스를 얹는 방향으로 읽힌다{추론}",
+          "과금·결제 · 사용량 → 요금 → 청구(달러 결제, 다른 통화는 나중에)[10][14]"
+        ]
+      },
+      "how_far": "한 기술 스택에 머물지 않고 6개월 안에 새 영역(과금, 웹 화면)에서 결과를 낸 경험을 말할 수 있으면 됩니다.{추론}",
+      "refs": [
+        1,
+        10,
+        13,
+        14
+      ],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Responsible: Data Storage services cannot go down and cannot lose data. You are committed to join a team that strives for a 100% uptime and data durability.",
+      "short": "저장 서비스는 멈춰도, 데이터를 잃어도 안 된다 — 100% 가동과 내구성을 목표로 한다.",
+      "why": "공고가 직접 적은 기준입니다.[1] 회사는 저장 초과 때도 즉시 쓰기 실패 대신 과금으로 넘겨 데이터 유실을 막도록 바꿨습니다.[11]",
+      "actually": {
+        "items": [
+          "가동률 목표가 높을수록 허용 멈춤은 급격히 준다 — 아래 예시",
+          "현실의 SRE 는 100% 를 목표로 잡지 않고 오류 예산을 둔다는 것이 구글의 설명이다 — 이 공고의 100% 는 '지향'으로 읽는 게 맞다[23]{추론}",
+          "내구성 · 버전 보관(30일)으로 실수 덮어쓰기를 되돌린다[4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가동률 목표별 한 달 허용 멈춤",
+          "lang": "python",
+          "code": "for slo in (0.999, 0.9999, 0.99999):\n    print(f\"{slo*100:.3f}% -> 한 달 {30*24*60*(1-slo):.1f}분\")\n# 99.900% -> 한 달 43.2분\n# 99.990% -> 한 달 4.3분\n# 99.999% -> 한 달 0.4분",
+          "body": "30일 기준으로 계산했습니다. 99.99% 면 한 달에 약 4분입니다.[23]"
+        }
+      ],
+      "how_far": "면접에서 '100% 를 어떻게 지키나'를 물으면, 오류 예산·단계 출시·되돌리기·복제로 답하는 것이 보통입니다.[23][24]",
+      "refs": [
+        1,
+        4,
+        11,
+        23,
+        24
+      ],
+      "study": [
+        "sre-book",
+        "sre-workbook"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Team Oriented: You are ready to both guide and learn from others. You will set the standard on team collaboration and communication. You exemplify Roblox Values and Principles.",
+      "short": "가르치기도 배우기도 하며 팀 협업·소통의 기준이 되는 사람.",
+      "why": "멘토링·여러 직군 협업 줄과 같은 내용을 태도로 다시 적었습니다.[1]",
+      "how_far": "리뷰에서 반대 의견을 받아 설계를 바꾼 사례 하나면 충분합니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. All full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 기본급 범위 안내 — 연 $345,040~$399,420, 주식 보상은 따로다.",
+      "why": "자격요건이 아니라 연봉 안내 문단이 같은 칸에 붙은 것입니다.[1] 공고 원문에 기본급 범위가 연 $345,040~$399,420 로 적혀 있습니다.[1]",
+      "actually": {
+        "items": [
+          "기본급만의 범위이고 경력·지역·시장에 따라 벗어날 수 있다[1]",
+          "정규직은 주식 보상(분기마다 새로 주는 방식)과 복지를 따로 받는다[1][21]",
+          "같은 직무·레벨·지역·성과 등급이면 같은 보상 목표라고 회사가 밝혔다[21]"
+        ]
+      },
+      "how_far": "위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        21
+      ],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "저장 시스템을 직접 만들고 운영(이전·샤드 재배치·장애)해 본 사람[1]",
+      "한도·과금처럼 '숫자가 틀리면 돈이 틀리는' 집계를 다뤄 본 사람[9][14]",
+      "Luau 로 게임을 만들어 봐서 크리에이터 입장을 아는 사람[2]",
+      "백엔드에서 대시보드 화면까지 넘나드는 걸 즐기는 사람[1]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "경력 10년 이상·리드 4년 이상 등 연차 요건이 높다[1]",
+      "데이터 제품 당직이 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "인기 게임 하나가 업데이트 직후 데이터 스토어 쓰기 제한에 계속 걸립니다. 무엇부터 보겠어요?",
+      "a": "게임 단위 예산(300 + 동접 × 20)인지, 키 하나에 몰린 키 단위 처리량(분당 4MB)인지, 서버 큐가 30개 차 버려지는지 가르는 순서.[3]"
+    },
+    {
+      "q": "두 게임 서버가 같은 플레이어의 코인을 동시에 고칩니다. 잃지 않게 하려면?",
+      "a": "마지막 쓰기가 이기는 Set 대신 읽고-비교-교체하는 Update, 재시도와 멱등성.[3]"
+    },
+    {
+      "q": "저장 한도를 처음 도입합니다. 어떤 순서로 출시하겠어요?",
+      "a": "영향 분석(5,500만 게임 중 30곳 미만) → 도구·알림 먼저 → 시험 출시 → 본 출시 → 피드백으로 기본값 조정 — 회사가 실제로 밟은 순서.[9][11][12]"
+    },
+    {
+      "q": "캐시 클러스터를 무중단으로 새 구조로 옮겨야 합니다.",
+      "a": "이중 쓰기 → 일치 확인 후 읽기 전환 → 옛 클러스터 정리. TTL 로 데이터가 저절로 맞춰지는 점을 이용한 회사 사례.[17]"
+    },
+    {
+      "q": "'100% 가동'을 목표로 하라는데 어떻게 생각하나요?",
+      "a": "현실의 목표치와 오류 예산, 내구성을 지키는 버전 보관·복제를 같이 말하는 질문.[23][4]"
+    },
+    {
+      "q": "가장 큰 장애를 지휘한 경험과, 같은 종류를 막으려고 바꾼 것을 말해 주세요.",
+      "a": "회사가 공개한 73시간 장애처럼 진단 → 완화 → 근본 원인 → 재발 방지.[18][25]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer - Creator Distributed Systems & Storage",
+      "url": "https://careers.roblox.com/jobs/7740153",
+      "kind": "posting",
+      "date": "2026-03-24 게시 · 2026-12-01 수정",
+      "note": "기본급 범위는 공고(그린하우스 공개 API 의 같은 공고)"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Creator Docs · Data stores",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Creator Docs · Data store error codes and limits",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "한도식·처리량·큐·저장 한도"
+    },
+    {
+      "n": 4,
+      "title": "Roblox Creator Docs · Data store versioning, listing, and caching",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/versioning-listing-and-caching",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 5,
+      "title": "Roblox Creator Docs · Best practices for data stores",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 6,
+      "title": "Roblox Creator Docs · Memory stores",
+      "url": "https://create.roblox.com/docs/cloud-services/memory-stores",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 7,
+      "title": "Roblox Creator Docs · Badges",
+      "url": "https://create.roblox.com/docs/production/publishing/badges",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 8,
+      "title": "Roblox DevForum · DataStores Access and Storage Updates",
+      "url": "https://devforum.roblox.com/t/datastores-access-and-storage-updates/3597255",
+      "kind": "company",
+      "date": "2025-04-07"
+    },
+    {
+      "n": 9,
+      "title": "Roblox DevForum · Announcing Roblox Extended Services",
+      "url": "https://devforum.roblox.com/t/announcing-roblox-extended-services/3621439",
+      "kind": "company",
+      "date": "2025-04-21",
+      "note": "단가표·5,500만 게임 중 30곳 미만"
+    },
+    {
+      "n": 10,
+      "title": "Roblox DevForum · Memory Stores now offers Extended Service support",
+      "url": "https://devforum.roblox.com/t/memory-stores-now-offers-extended-service-support/3774857",
+      "kind": "company",
+      "date": "2025-06-23"
+    },
+    {
+      "n": 11,
+      "title": "Roblox DevForum · Extended Services for Data Stores is now available",
+      "url": "https://devforum.roblox.com/t/extended-services-for-data-stores-is-now-available/4504347",
+      "kind": "company",
+      "date": "2026-03-09 · 04-09 갱신"
+    },
+    {
+      "n": 12,
+      "title": "Roblox DevForum · Unifying Data Stores Open Cloud and Game APIs, and Increasing Storage Limits",
+      "url": "https://devforum.roblox.com/t/unifying-data-stores-open-cloud-and-game-apis-and-increasing-storage-limits/4739240",
+      "kind": "company",
+      "date": "2026-07-15 · 07-29 시행"
+    },
+    {
+      "n": 13,
+      "title": "Roblox DevForum · Powerful Updates for Data Stores Observability Dashboard",
+      "url": "https://devforum.roblox.com/t/powerful-updates-for-data-stores-observability-dashboard/3774411",
+      "kind": "company",
+      "date": "2025-06-23 · 08-20 갱신"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Creator Docs · Extended Services",
+      "url": "https://create.roblox.com/docs/cloud-services/extended-services",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 15,
+      "title": "Roblox Creator Docs · Data store observability",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/observability",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 16,
+      "title": "Roblox Creator Docs · Open Cloud · Data and memory stores",
+      "url": "https://create.roblox.com/docs/cloud/reference/features/storage",
+      "kind": "company",
+      "date": "2026-12 확인"
+    },
+    {
+      "n": 17,
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "kind": "company",
+      "date": "2026-03-24"
+    },
+    {
+      "n": 18,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01"
+    },
+    {
+      "n": 19,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06"
+    },
+    {
+      "n": 20,
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "kind": "company",
+      "date": "2026-09"
+    },
+    {
+      "n": 21,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "미국 직무 기준"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "reference",
+      "date": "2026-02",
+      "note": "표지의 본사 주소"
+    },
+    {
+      "n": 23,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "Google SRE Workbook · Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "PagerDuty Incident Response Documentation",
+      "url": "https://response.pagerduty.com/",
+      "kind": "reference"
+    },
+    {
+      "n": 27,
+      "title": "DeCandia 외 · Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "kind": "reference",
+      "date": "2007"
+    },
+    {
+      "n": 28,
+      "title": "Luau 공식 사이트",
+      "url": "https://luau.org/",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "luau-lang/luau (GitHub)",
+      "url": "https://github.com/luau-lang/luau",
+      "kind": "reference",
+      "note": "Luau 구현(C++) 저장소"
+    },
+    {
+      "n": 30,
+      "title": "OpenTelemetry 문서 · Metrics",
+      "url": "https://opentelemetry.io/docs/concepts/signals/metrics/",
+      "kind": "reference"
+    },
+    {
+      "n": 31,
+      "title": "Apache Spark 문서 · RDD Programming Guide",
+      "url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "kind": "reference"
+    },
+    {
+      "n": 32,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference"
+    },
+    {
+      "n": 33,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "date": "2026-12 확인",
+      "note": "같은 크리에이터 조직의 다른 수석 공고"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-ds-docs",
+      "title": "Roblox Creator Docs · Data stores / Error codes and limits",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/error-codes-and-limits",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "이 팀 제품의 겉모양 — 함수·한도식·처리량·저장 한도를 그대로 읽을 수 있어 첫 두 업무 줄의 바닥이 됩니다."
+    },
+    {
+      "id": "rbx-ds-best",
+      "title": "Best practices for data stores",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/cloud-services/data-stores/best-practices",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "크리에이터가 어떻게 써야 한도를 덜 태우는지 — 크리에이터와 대화(업무 5번째 줄)할 때 기준이 됩니다."
+    },
+    {
+      "id": "rbx-ms-docs",
+      "title": "Roblox Creator Docs · Memory stores",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/cloud-services/memory-stores",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "정렬 맵·큐·해시 맵과 파티션별 제한 — 인메모리 저장 서비스 설계를 회사 문서로 봅니다."
+    },
+    {
+      "id": "rbx-extended",
+      "title": "Roblox Creator Docs · Extended Services",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/cloud-services/extended-services",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Extended Services 업무 줄 — 가입 조건·과금 흐름을 고객 입장에서 따라가 봅니다."
+    },
+    {
+      "id": "rbx-outage",
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "by": "Roblox · 2022",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "당직 업무 줄 — 회사가 직접 쓴 73시간 장애 사후 분석으로 진단·복구 순서를 배웁니다."
+    },
+    {
+      "id": "rbx-cache",
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "저장소 앞 캐시를 연합 구조로 키우고 무중단 이전(이중 쓰기 → 읽기 전환)한 사례 — 저장 시스템 운영 요건과 맞닿습니다."
+    },
+    {
+      "id": "rbx-2t",
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "관측·데이터 파이프라인 줄 — 회사 이벤트 파이프라인 규모와 구조를 봅니다."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "복제·분할·트랜잭션·일관성 — 분산 저장 서비스 자격요건을 한국어로 한 번에 채우는 책입니다."
+    },
+    {
+      "id": "db-internals",
+      "title": "Database Internals",
+      "by": "Alex Petrov · O'Reilly · 2019",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/",
+      "lang": "en",
+      "level": "심화",
+      "why": "'쓰기만 말고 만들고 운영' 요건 — 저장 엔진(B-트리·LSM)과 분산 합의 안쪽을 다룹니다."
+    },
+    {
+      "id": "dynamo-paper",
+      "title": "Dynamo: Amazon's Highly Available Key-value Store",
+      "by": "DeCandia 외 · SOSP 2007",
+      "kind": "doc",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "키-값 저장소 설계의 고전 — 분할·복제·정족수·충돌 해결을 면접에서 설명할 바탕이 됩니다."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016 (온라인 무료)",
+      "kind": "book",
+      "url": "https://sre.google/books/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "가동률 목표·오류 예산·단계 출시 — '100% 가동' 줄을 현실의 운영 언어로 바꿉니다."
+    },
+    {
+      "id": "sre-workbook",
+      "title": "The Site Reliability Workbook · Alerting on SLOs",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "당직·관측 줄 — 경보를 증상과 오류 예산 소진 속도로 거는 법."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Google SRE Book · Postmortem Culture",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "당직 줄 — 사람 탓 없는 사후 분석 쓰는 법."
+    },
+    {
+      "id": "pd-response",
+      "title": "PagerDuty Incident Response Documentation",
+      "by": "PagerDuty",
+      "kind": "doc",
+      "url": "https://response.pagerduty.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "장애 지휘자·기록자 역할과 진행 순서 — 당직을 처음 이끄는 사람에게 맞습니다."
+    },
+    {
+      "id": "otel-metrics",
+      "title": "OpenTelemetry 문서 · Metrics",
+      "by": "OpenTelemetry",
+      "kind": "doc",
+      "url": "https://opentelemetry.io/docs/concepts/signals/metrics/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "관측 업무 줄 — 지표 종류(카운터·히스토그램)와 라벨 설계의 기본."
+    },
+    {
+      "id": "spark-docs",
+      "title": "Apache Spark 문서 · RDD Programming Guide",
+      "by": "Apache Spark",
+      "kind": "doc",
+      "url": "https://spark.apache.org/docs/latest/rdd-programming-guide.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "일괄 처리 우대 줄 — 나눠 담긴 데이터를 같은 연산으로 처리하는 기본을 익힙니다."
+    },
+    {
+      "id": "luau-docs",
+      "title": "Luau 공식 사이트",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://luau.org/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Lua/Luau 우대 줄 — 크리에이터가 쓰는 언어를 직접 써 봅니다."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "실무",
+      "why": "수석의 일(방향 잡기·멘토링·전사 과제)을 사례로 설명 — 리더십 업무 줄 셋에 해당합니다."
+    },
+    {
+      "id": "staff-path",
+      "title": "The Staff Engineer's Path",
+      "by": "Tanya Reilly · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+      "lang": "en",
+      "level": "실무",
+      "why": "여러 직군과 일을 끌고 가는 법·설계 문서 쓰기 — 협업 줄과 맞습니다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 저장 서비스 겉모양 읽기",
+      "time": "1주",
+      "goal": "Data Stores·Memory Stores·Extended Services 의 함수·한도식·가격을 설명할 수 있다.",
+      "task": "가상의 게임 셋(동접 500·2만·30만, 누적 이용자 다르게)에 대해 분당 요청 예산·저장 한도·초과 요금을 계산하는 작은 표를 만든다.",
+      "resources": [
+        "rbx-ds-docs",
+        "rbx-ms-docs",
+        "rbx-extended",
+        "rbx-ds-best"
+      ]
+    },
+    {
+      "title": "분산 키-값 저장소 기본",
+      "time": "3~4주",
+      "goal": "분할·복제·정족수·충돌 해결·버전 보관을 그림으로 설명할 수 있다.",
+      "task": "파이썬으로 키를 3대 노드에 나눠 담고 복제 2개·읽기/쓰기 정족수를 바꾸며 노드 하나를 죽였을 때 결과를 출력하는 장난감 저장소를 만든다.",
+      "resources": [
+        "ddia-ko",
+        "dynamo-paper"
+      ]
+    },
+    {
+      "title": "저장 엔진 안쪽과 무중단 이전",
+      "time": "3주",
+      "goal": "LSM·B-트리 차이와 이중 쓰기 → 읽기 전환 → 정리 순서의 위험을 말할 수 있다.",
+      "task": "가짜 클러스터 두 개 사이를 이중 쓰기로 옮기면서 일치율을 재는 스크립트를 만든다(키 1만 개, 일부 쓰기 실패를 일부러 넣는다).",
+      "resources": [
+        "db-internals",
+        "rbx-cache"
+      ]
+    },
+    {
+      "title": "관측과 당직",
+      "time": "2주",
+      "goal": "가동률 목표·오류 예산·경보 규칙을 정하고 사후 분석을 쓸 수 있다.",
+      "task": "가상 요청 기록(성공·실패·지연)으로 분당 오류율을 집계해 오류 예산 소진 속도 경보를 계산하고, 로블록스 2021 장애 글을 한 장 사후 분석 양식으로 다시 정리한다.",
+      "resources": [
+        "otel-metrics",
+        "sre-book",
+        "sre-workbook",
+        "sre-postmortem",
+        "rbx-outage",
+        "pd-response"
+      ]
+    },
+    {
+      "title": "크리에이터 입장과 수석의 일",
+      "time": "2주",
+      "goal": "Luau 로 데이터 스토어를 쓰는 코드를 짜고, 한도 변경 같은 결정을 설계 문서로 쓸 수 있다.",
+      "task": "Roblox Studio 에서 플레이어 저장·순위표를 만든 뒤, '저장 한도 기본값을 올릴까' 를 가상 데이터로 영향 분석한 두 쪽짜리 설계 문서를 쓴다.",
+      "resources": [
+        "luau-docs",
+        "staffeng",
+        "staff-path"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $345,040~$399,420(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(시작 범위)",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026-12",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+      }
+    ],
+    "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고, 회사는 분기마다 주식을 새로 주는 방식과 '같은 직무·레벨·지역·성과면 같은 보상 목표'를 내세웁니다.[21] 회사 전체 평균 연봉 공시는 찾지 않았습니다(미국 상장사 공시에는 한국식 '직원 평균 급여'가 없다).{추론}"
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "재무",
+        "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+      },
+      {
+        "name": "근무",
+        "detail": "1년에 최대 8주 어디서나 근무"
+      },
+      {
+        "name": "수당",
+        "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인). 지역·고용 형태에 따라 다르다.[21]"
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[21]",
+    "note": "주소는 2025 회계연도 10-K 표지[22], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  },
+  "caveat": "이 팀의 엔지니어링 발표·블로그는 찾지 못했습니다(받은 영상 없음). 대신 팀이 운영하는 제품의 공식 문서와 DevForum 공지(한도·Extended Services·대시보드), 회사의 캐시·장애·이벤트 파이프라인 글로 이 자리를 보였습니다. 저장소 내부 구조(엔진·복제 방식)는 공개되지 않아 Dynamo 논문 같은 공개 자료로 '보통 이런 것'을 보였고 {추론} 으로 표시했습니다. 'Data Pod'·'User Profiles' 는 공고에만 나오는 이름입니다."
+}

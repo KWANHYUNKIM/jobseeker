@@ -1,0 +1,976 @@
+{
+ "id": "roblox-home-infrastructure-engineering-manager",
+ "company": "Roblox",
+ "role": "Engineering Manager — Home Infrastructure(홈 추천 인프라 팀장)",
+ "team": "Home Infrastructure — 홈·게임 상세 페이지의 추천 서빙·데이터 시스템을 맡는 백엔드·데이터 엔지니어 팀(Discovery 조직)",
+ "jobs": [
+  "ats-greenhouse:roblox:7905464"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 **홈 화면과 게임 상세 페이지 뒤의 추천 서빙·데이터 시스템**을 만드는 백엔드·데이터 엔지니어 팀의 팀장입니다.[1] 모델은 ML 팀이 만들고, 이 팀은 신호를 모으고 피처를 만들고 매 요청마다 후보·순위·줄 배치를 돌려주는 바닥을 맡습니다.[1][7]{추론}",
+  "env": "홈은 Discovery 트래픽의 90% 넘게, 하루 노출 75억 회 넘게 차지합니다.[8] 2025~2026년 줄 배치 개인화·새 신호·영상 자동 재생·추천 줄 광고가 차례로 들어왔고[2][3], 목표는 28일 잔존으로 바뀌었습니다.[9] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "**매니저 3년 + 대규모 백엔드·데이터·ML 서빙 깊이**가 둘 다 필요한 자리. 개인화 플랫폼·실시간 신호·순위 관측성이 이 팀의 큰 과제입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead and grow a high-performing team of Backend and Data Engineers responsible for the infrastructure powering Roblox’s Homepage and other Discovery product surfaces.",
+   "short": "홈 화면과 다른 Discovery 화면을 떠받치는 백엔드·데이터 엔지니어 팀을 이끌고 키우는 일.",
+   "why": "홈은 Discovery 트래픽의 90% 넘게, 하루 75억 회 넘는 노출을 냅니다.[8] 공고는 이 팀이 홈과 게임 상세 페이지(Experience Details Page) — 회사에서 트래픽이 가장 많은 두 화면 — 의 백엔드·데이터 시스템을 맡는다고 적었습니다.[1] 모델은 ML 팀이 만들고, 그 모델이 매 요청마다 답하게 하는 바닥이 이 팀입니다.{추론}",
+   "actually": {
+    "items": [
+     "**팀 구성** — 서빙(요청을 받아 후보·순위·화면 묶음을 돌려주는 서비스)을 맡는 백엔드 엔지니어와, 신호·피처·로그 파이프라인을 맡는 데이터 엔지니어가 한 팀입니다.[1]",
+     "**채용** — 같은 조직에 수석 ML·데이터 과학·프론트엔드 공고가 같이 열려 있어[11][12][13] 조직이 커지는 중입니다. 팀장이 면접 기준을 맞추고 채용을 결정합니다.[18]",
+     "**1:1·성과 관리** — 기대치를 글로 정하고 정기 대화로 진행을 봅니다.[18]",
+     "**맡는 화면** — 홈의 여러 줄(추천·계속하기·친구 등), 게임 상세, 그 밖의 Discovery 화면.[1][7]"
+    ]
+   },
+   "how_far": "공고 첫 줄이 '이끌고 키운다'입니다[1] — 코드보다 사람을 통해 결과를 내는 비중이 큰 자리입니다.{추론} 최소선은 백엔드·데이터가 섞인 팀에서 채용 결정과 성과 평가를 직접 해 본 경험입니다(요건 첫 줄).[1]",
+   "refs": [
+    1,
+    7,
+    8,
+    11,
+    12,
+    13,
+    18
+   ],
+   "study": [
+    "fournier-ko",
+    "rbx-discovery-vision"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define and execute the technical roadmap for large-scale content discovery, personalization, ranking, data, and backend-serving systems.",
+   "short": "콘텐츠 발견·개인화·순위·데이터·서빙 시스템의 기술 로드맵을 정하고 실제로 끝내는 일.",
+   "why": "홈 추천은 두 단계입니다 — 참여·잔존·수익 신호로 사용자마다 후보를 추리고, 그 안에서 순서를 매깁니다.[7] 2026년에 회사는 목표를 7일 대리 지표에서 1일·2~7일·8~28일 잔존을 직접 재는 28일 관점으로 바꿨습니다.[9] 목표가 바뀌면 28일치 신호를 모으고 서빙하는 데이터 경로도 바뀌어야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**후보 생성 → 순위** — 수많은 게임에서 몇백 개를 빠르게 추리고, 추린 것에만 무거운 모델을 씁니다. 유튜브가 정리한 구조입니다.[24]",
+     "**새 신호 붙이기** — 2026년 홈에 '깊은 플레이 비율', '1인당 7일 유효 플레이 세션', '관심 없음' 누르기가 신호로 들어왔습니다.[2] 신호마다 수집 → 집계 → 피처 → 서빙 경로가 필요합니다.{추론}",
+     "**화면 단위 바뀜** — 아바타 줄(2026-04), 큐레이션 줄 이름 바꾸기, 추천 줄에 광고 섞기, 영상 자동 재생(2026-07)이 같은 해에 나왔습니다.[2]",
+     "**바닥** — 회사 피처 저장소(Feast 기반)에 피처 900개 넘게, 추론은 하루 약 700억 건을 P99 50ms 로 처리합니다.[10]"
+    ]
+   },
+   "how_far": "무엇을 최적화할지(목표 함수)는 ML·데이터 과학·제품이 같이 정하고, 이 팀장은 그 결정이 몇 분기 안에 돌아가게 할 시스템 순서를 정합니다.{추론} 최소선은 분기 로드맵을 쓰고, 그중 무엇을 뺐는지와 이유를 말할 수 있는 수준입니다.{추론}",
+   "refs": [
+    2,
+    7,
+    9,
+    10,
+    24
+   ],
+   "study": [
+    "rbx-discovery-docs",
+    "rbx-optimizing",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive high-impact initiatives such as Personalization-as-a-Platform, full-page personalization, real-time user signal infrastructure, and ranking observability.",
+   "short": "개인화를 공용 플랫폼으로, 화면 전체 개인화, 실시간 사용자 신호, 순위 관측성 — 네 큰 과제를 이끈다.",
+   "why": "회사는 2025년부터 홈의 줄 순서 자체를 사람마다 다르게 배치하기 시작했고[3], 2026년엔 알고리즘이 사람마다 신호 가중치를 달리하는 쪽으로 간다고 밝혔습니다.[2] 개인화 팀이 꼽은 가장 큰 과제는 기다림 없이 실시간으로 추천하면서 서빙 비용은 올리지 않는 것이었습니다.[6]",
+   "actually": {
+    "items": [
+     "**Personalization-as-a-Platform** — 홈·검색·썸네일·줄 순서가 따로 개인화하던 것을, 같은 사용자 표현·신호·실험 틀을 같이 쓰는 공용 서비스로 묶는 일로 읽힙니다.{추론} 썸네일 개인화는 이미 따로 돌고 있습니다 — 사용자 무리마다 1시간 간격으로 노출을 다시 나누는 밴딧 방식입니다.[4]",
+     "**화면 전체 개인화** — 줄 안의 게임 순서뿐 아니라 어떤 줄을 어디에 둘지도 개인화합니다. 2025년 '알 수도 있는 사람'·'계속하기' 줄 위치부터 시작했고, 같은 해 말에는 '계속하기' 앞 두 칸을 가장 최근 게임으로 고정했습니다.[3]",
+     "**실시간 사용자 신호** — 방금 논 게임·방금 누른 '관심 없음'이 다음 홈 로딩에 반영되게 하는 사건 흐름입니다.[2] 회사 엔지니어링 부사장은 홈을 실시간 사건 흐름으로 평가하는 것을 먼 목표로 말했습니다.[5]",
+     "**순위 관측성(ranking observability)** — 순위 결과가 갑자기 한쪽으로 쏠리거나 비지 않았는지 지표로 지켜보는 장치. 서빙 때 쓴 피처를 그대로 기록하는 것이 출발점입니다.[15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "최근 30분 플레이 신호 — 중복·늦은 사건 거르기(가상)",
+     "body": "같은 사건이 두 번 오거나 5분 넘게 늦게 오면 세지 않고, 30분보다 오래된 것은 창에서 밀어냅니다. 실시간 신호의 가장 작은 꼴입니다.[26]",
+     "lang": "python",
+     "code": "from collections import deque\nevents = [(\"e1\", \"u1\", \"g7\", 100), (\"e2\", \"u1\", \"g7\", 160), (\"e2\", \"u1\", \"g7\", 160),\n          (\"e3\", \"u1\", \"g9\", 1500), (\"e4\", \"u1\", \"g2\", 2000), (\"e5\", \"u1\", \"g1\", 1600)]\nseen, window, watermark = set(), deque(), 0\nfor eid, user, game, ts in events:\n    watermark = max(watermark, ts)\n    if eid in seen:\n        print(\"dup\", eid); continue\n    if ts < watermark - 300:\n        print(\"late\", eid, \"by\", watermark - ts, \"s\"); continue\n    seen.add(eid); window.append((ts, game))\n    while window and window[0][0] < watermark - 1800:\n        window.popleft()\nprint(\"recent games\", [g for _, g in window])\n# dup e2\n# late e5 by 400 s\n# recent games ['g9', 'g2']"
+    },
+    {
+     "title": "순위 관측성 — 장르별 노출 비율이 어제와 얼마나 달라졌나(가상)",
+     "body": "분포 차이를 하나의 숫자(PSI)로 재서 0.2 를 넘으면 알립니다. 11시에 한 장르가 40% → 65% 로 쏠린 것을 잡습니다. 문턱 0.2 는 흔히 쓰는 경험값입니다.{추론}",
+     "lang": "python",
+     "code": "import math\ndef psi(base, now):\n    return sum((n - b) * math.log(n / b) for b, n in zip(base, now))\nbase = [0.40, 0.30, 0.20, 0.10]   # 어제 같은 시각, 장르별 노출 비율\nfor hour, now in [(\"10h\", [0.39, 0.31, 0.20, 0.10]), (\"11h\", [0.65, 0.18, 0.11, 0.06])]:\n    v = psi(base, now)\n    print(hour, \"psi\", round(v, 3), \"ALERT\" if v > 0.2 else \"ok\")\n# 10h psi 0.001 ok\n# 11h psi 0.257 ALERT"
+    }
+   ],
+   "how_far": "네 과제 모두 ML 팀·데이터 과학 팀과 걸쳐 있어, 팀장은 어느 팀이 어느 칸을 맡을지와 순서를 정합니다.{추론} 최소선은 스트림 처리의 중복·지연 처리와, 서빙 로그로 학습·서빙 불일치를 찾는 법을 설명할 수 있는 수준입니다.[15][26]",
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    15,
+    26
+   ],
+   "study": [
+    "rbx-home-2026",
+    "rbx-personalization",
+    "rules-of-ml",
+    "ddia-ko",
+    "feast"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with Machine Learning, Data Science, Product, Design, Frontend, Ads, Marketplace, Economy, Search, and Core Infrastructure teams to deliver measurable product impact.",
+   "short": "ML·데이터 과학·제품·디자인·프론트·광고·마켓·경제·검색·핵심 인프라와 같이 숫자로 보이는 성과를 낸다.",
+   "why": "홈 한 화면에 여러 조직의 것이 함께 올라갑니다 — 2026년 추천 줄에 광고가 섞였고(광고로 온 사용자는 순위 신호에 안 들어갑니다)[2][7], 아바타 줄은 마켓플레이스 쪽 상품입니다.[2] 같은 조직의 데이터 과학 공고는 Discovery 를 제작자와 사용자가 만나는 양면 시장이라고 적었습니다.[12]",
+   "actually": {
+    "items": [
+     "**ML** — 같은 조직의 ML 최상급 자리가 후보 생성·순위 모델을 맡고[11], 그 모델이 쓸 신호·피처를 이 팀이 만들어 서빙하는 나눔으로 보입니다.{추론}",
+     "**데이터 과학** — 실험 설계와 성공 지표(재방문·플레이 시간)를 같이 정합니다.[12]",
+     "**프론트엔드·디자인** — 웹 홈은 2024년에 앱과 같은 추천 피드로 바뀌었고, 시험에서 게임 노출이 25% 늘었습니다.[27] 화면 구성이 바뀌면 서버가 돌려주는 줄 묶음 형식도 바뀝니다.{추론}",
+     "**광고** — 추천 줄 안 광고 자리와 유기 순위를 섞되 광고 유입을 순위 신호에서 빼는 규칙.[2][7]",
+     "**핵심 인프라** — 피처 저장소·추론 서비스·데이터센터.[10]"
+    ]
+   },
+   "how_far": "팀장은 다른 팀과 우선순위가 부딪힐 때 근거(지표·비용·일정)를 들고 합의를 끌어내는 사람입니다.{추론} 최소선은 여러 팀이 걸친 출시를 하나 끝까지 조율해 본 경험입니다(요건 넷째 줄).[1]",
+   "refs": [
+    1,
+    2,
+    7,
+    10,
+    11,
+    12,
+    27
+   ],
+   "study": [
+    "rbx-discovery-vision",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build a strong engineering culture focused on technical excellence, reliability, experimentation, operational health, and talent development.",
+   "short": "기술 수준·안정성·실험·운영 건강·사람 키우기에 집중하는 엔지니어링 문화를 세운다.",
+   "why": "홈은 대부분의 하루 사용자가 처음 여는 화면이라[1] 멈추면 곧 전체 플레이가 줄어듭니다.{추론} 홈 변경은 거의 다 실험으로 나갑니다 — 2026년 영상 시험은 큐레이션 줄 유효 플레이 +47%, 추천 줄 플레이 시간 최대 +39% 를 실험으로 쟀습니다.[2]",
+   "actually": {
+    "items": [
+     "**안정성** — 목표 가용성(SLO)과 그만큼 허용되는 실패량(오류 예산)을 정하고, 예산을 다 쓰면 기능 출시보다 안정화를 먼저 합니다.[17]",
+     "**실험** — 새 신호·새 배치는 A/B 로 내고, 대리 지표만 믿지 않습니다.[9][16]",
+     "**운영 건강** — 당번 순번, 장애 회고, 경보 정리.[17]",
+     "**사람 키우기** — 시니어가 되려면 무엇이 필요한지 사람마다 다음 단계를 정해 줍니다.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 달 오류 예산 — 얼마나 썼나(가상)",
+     "body": "초당 2,000 요청, 목표 99.9% 면 한 달에 518만 건까지 실패해도 됩니다. 410만 건을 썼으면 79% — 남은 기간엔 위험한 배포를 늦춥니다.[17]",
+     "lang": "python",
+     "code": "slo, total, failed = 0.999, 30 * 24 * 3600 * 2000, 4_100_000\nbudget = total * (1 - slo)\nprint(\"budget\", int(budget), \"used\", round(failed / budget, 2))\n# budget 5184000 used 0.79"
+    }
+   ],
+   "how_far": "팀장은 관행을 '정하고 지키게 하는' 쪽입니다.{추론} 최소선은 당번·회고·오류 예산 중 하나라도 팀에 처음 들여 정착시킨 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "sre-book",
+    "kohavi-ko",
+    "fournier-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience as an Engineering Manager or Tech Lead Manager, ideally leading backend, data, ranking, recommendation, search, ads, or personalization teams.",
+   "short": "엔지니어링 매니저나 TLM 3년 이상 — 백엔드·데이터·순위·추천·검색·광고·개인화 팀이면 더 좋다.",
+   "why": "이 팀은 백엔드와 데이터가 한 팀이고 추천·개인화와 맞닿아 있어[1], 적힌 팀 종류가 곧 이 자리의 일입니다.{추론} TLM(Tech Lead Manager)은 직접 기술 결정을 하면서 사람도 관리하는 자리를 말합니다.{추론}",
+   "level": {
+    "basic": "테크 리드로 업무 배분·코드 리뷰를 해 봤다",
+    "work": "매니저로 팀원 평가를 쓰고 채용 결정을 내려 봤다",
+    "team": "추천·검색·광고 같은 순위 시스템 팀을 3년 이상 이끌었다[1]"
+   },
+   "how_far": "같은 기본급 범위의 수석(Principal) 엔지니어 공고가 같은 조직에 있어[13], 이 자리는 수석과 같은 높이의 관리 트랙으로 보입니다.{추론}",
+   "refs": [
+    1,
+    13
+   ],
+   "study": [
+    "fournier-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong technical depth in distributed systems, service-oriented architecture, high-throughput backend platforms, data infrastructure, or ML-powered serving systems.",
+   "short": "분산 시스템·서비스 지향 구조·고처리량 백엔드·데이터 인프라·ML 서빙 중 하나에 깊이가 있다.",
+   "why": "회사 추론 바닥은 하루 약 700억 건을 P99 50ms 로 처리하고[10], 회사 데이터는 3엑사바이트가 넘으며 하루 약 5천억 건의 사건이 쌓인다고 엔지니어링 부사장이 말했습니다.[5] 홈 요청 하나가 후보·피처·순위·화면 묶음을 거쳐야 합니다.[7]",
+   "actually": {
+    "items": [
+     "**서비스 지향 구조** — 후보 서비스·피처 서비스·순위 서비스·화면 조립 서비스를 따로 두고 지연 예산을 나눕니다.{추론}",
+     "**ML 서빙** — 사용자 표현은 미리 계산해 두고 요청 때는 가벼운 계산만 하는 식으로 비용을 맞춥니다.{추론} 회사 개인화 팀도 서빙 비용을 올리지 않는 것을 과제로 꼽았습니다.[6]",
+     "**데이터 인프라** — 일괄·스트리밍 피처 정의를 피처 저장소에 두고 학습과 서빙이 같이 씁니다.[10][25]"
+    ]
+   },
+   "level": {
+    "basic": "캐시·큐·샤딩으로 초당 수천 요청 서비스를 설계한다",
+    "work": "지연 예산이 있는 다단계 서빙이나 스트리밍 파이프라인을 운영해 봤다",
+    "team": "추천 서빙·피처 저장소처럼 ML 과 붙은 시스템의 설계를 검토한다[10]"
+   },
+   "how_far": "'or' 로 이어져 있어 다섯 중 하나에 깊으면 됩니다.[1] 팀장이라도 설계 검토에서 '이 피처는 학습 때와 서빙 때 값이 다르다'를 짚을 수준은 요구됩니다.{추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    10,
+    25
+   ],
+   "study": [
+    "ddia-ko",
+    "rbx-inference",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience leading teams that build and operate large-scale, consumer-facing production systems with high reliability and performance requirements.",
+   "short": "안정성·성능 요구가 높은 대규모 사용자용 운영 시스템을 만들고 운영하는 팀을 이끈 경험.",
+   "why": "홈은 하루 사용자 1억 3,200만 명(2026년 1분기)의 대부분이 거치는 화면입니다.[1][9] 엔지니어링 부사장은 주말 몰림 때 '플레이' 누르기가 몇 달 새 90만에서 150만으로 늘었다고 말했습니다.[5]",
+   "level": {
+    "basic": "SLO·경보·당번이 있는 서비스를 운영해 봤다",
+    "work": "몰림·장애 때 지휘를 맡아 봤고 회고를 써 봤다",
+    "team": "수천만 사용자 화면의 첫 진입 경로를 팀 단위로 맡아 봤다[1]"
+   },
+   "how_far": "'운영한다(operate)'가 적혀 있어 만들고 넘기는 팀이 아니라 당번까지 서는 팀입니다.[1] 최소선은 팀이 맡은 서비스의 SLO 를 정하고 지켜 본 경험입니다.[17]",
+   "refs": [
+    1,
+    5,
+    9,
+    17
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record of delivering complex, ambiguous, cross-functional technical initiatives with measurable product or business impact.",
+   "short": "모호하고 여러 팀이 걸친 기술 과제를 끝내 숫자로 된 성과를 낸 기록.",
+   "why": "업무 셋째 줄의 네 과제가 모두 정답이 정해지지 않은 일입니다[1] — 예를 들어 줄 배치 개인화는 사용자 반발(고정해 달라는 요청)과 지표 사이에서 조정을 거쳤습니다.[3]",
+   "actually": {
+    "items": [
+     "**모호함** — '홈을 더 개인화하라'를 '줄 위치부터, 계속하기 앞 두 칸은 고정'처럼 쪼갠 단계로 바꾸는 일.[3]",
+     "**측정** — 회사 공지들은 결과를 숫자로 냅니다(웹 추천 피드 노출 +25%, 썸네일 개인화 유효 플레이 비율 평균 +8.5%).[4][27]",
+     "**대리 지표 함정** — 7일 지표가 단기 관심을 과하게 쳐 줬다는 회사 설명처럼, 무엇을 재느냐가 성과를 바꿉니다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "실험 결과 읽기 — 7일 재방문율 차이의 95% 신뢰구간(가상)",
+     "body": "20만 명씩 나눠 B 가 0.45%p 높고 구간이 0 을 넘지 않습니다(0.16~0.74%p). 이런 숫자가 '측정 가능한 성과'의 꼴입니다.[16]",
+     "lang": "python",
+     "code": "import math\nnA, xA, nB, xB = 200_000, 61_000, 200_000, 61_900\npA, pB = xA / nA, xB / nB\nse = math.sqrt(pA * (1 - pA) / nA + pB * (1 - pB) / nB)\nd = pB - pA\nprint(\"A\", round(pA, 4), \"B\", round(pB, 4), \"diff\", round(d, 4),\n      \"ci\", (round(d - 1.96 * se, 4), round(d + 1.96 * se, 4)))\n# A 0.305 B 0.3095 diff 0.0045 ci (0.0016, 0.0074)"
+    }
+   ],
+   "how_far": "면접에서는 '무엇을 했다'보다 '어떤 지표가 얼마 움직였고, 어떻게 쟀나'를 묻는 것으로 보입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    9,
+    16,
+    27
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-optimizing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience growing engineers, developing technical leaders, and building healthy, high-performing engineering teams.",
+   "short": "엔지니어를 키우고, 기술 리더를 길러 내고, 건강하고 성과 높은 팀을 만든 경험.",
+   "why": "공고 마지막 업무 줄도 '사람 키우기'를 문화의 하나로 적었습니다[1] — 업무와 요건 양쪽에 같은 말이 있습니다.",
+   "actually": {
+    "items": [
+     "**기술 리더 기르기** — 시니어에게 설계 결정과 여러 팀 조율을 맡겨 테크 리드로 올리는 일.[18]",
+     "**건강한 팀** — 당번 부담이 한 사람에게 몰리지 않게 하기, 회고에서 사람을 탓하지 않기.[17]"
+    ]
+   },
+   "how_far": "길러 낸 사람의 구체 예(누가 무엇을 맡게 됐나)를 면접에서 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    17,
+    18
+   ],
+   "study": [
+    "fournier-ko",
+    "managers-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Technical and strategic: Able to guide architecture, roadmap, and execution across complex backend, data, and personalization systems.",
+   "short": "기술적이면서 전략적 — 백엔드·데이터·개인화 시스템의 구조·로드맵·실행을 이끌 수 있다.",
+   "why": "'You Are'(이런 사람) 아래 다섯 줄 중 첫째입니다.[1] 업무 둘째 줄의 로드맵과 같은 말이고, 대상이 백엔드·데이터·개인화 셋으로 좁혀져 있습니다.[1]",
+   "how_far": "구조 결정을 스스로 다 하기보다 수석 엔지니어의 설계를 검토하고 맞바꿈(지연 대 품질, 비용 대 신선도)을 결정하는 쪽입니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia-ko",
+    "rbx-discovery-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Impact-oriented: Focused on building systems that improve user experience, creator success, and Roblox’s long-term growth.",
+   "short": "성과 중심 — 사용자 경험·제작자 성공·회사의 장기 성장을 끌어올리는 시스템을 만든다.",
+   "why": "Discovery 가 밝힌 목표는 참여·수익·생태계 건강 셋입니다.[8] 추천 신호를 합계가 아니라 1인당 평균으로 재서 작은 게임이 불리하지 않게 한 것도 제작자 쪽 고려입니다.[7]",
+   "actually": {
+    "items": [
+     "**사용자 경험** — 줄 배치·영상 자동 재생 같은 화면 변화.[2]",
+     "**제작자 성공** — 큐레이션 줄 추천 양식, 썸네일 개인화, 크리에이터 분석의 홈 추천 지표.[2][4]",
+     "**장기 성장** — 28일 잔존을 직접 재는 목표.[9]"
+    ]
+   },
+   "how_far": "세 가지가 부딪칠 때(예: 단기 플레이 시간 대 작은 게임 노출) 어느 쪽을 얼마나 양보할지 근거를 대는 것이 요구됩니다.{추론}",
+   "refs": [
+    2,
+    4,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "rbx-discovery-vision",
+    "rbx-optimizing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Data-driven: Comfortable using metrics, experimentation, and evidence to guide product and engineering decisions.",
+   "short": "데이터 기반 — 지표·실험·증거로 제품과 엔지니어링 결정을 내리는 데 익숙하다.",
+   "why": "회사의 홈 변경 공지는 거의 다 실험 숫자와 함께 나옵니다.[2][27] 썸네일 개인화는 A/B 대신 늘 켜진 밴딧으로 돌린다고 밝혔습니다.[4]",
+   "actually": {
+    "items": [
+     "**지표 고르기** — 유효 플레이 비율(실수 클릭·바로 나감을 뺀 플레이 비율)·깊은 플레이 비율·1인당 7일 유효 세션.[2][4]",
+     "**실험 함정** — 작은 집단에서 본 효과가 전체 배포 때 줄어들 수 있고, 여러 지표를 동시에 보면 우연히 좋아 보이는 것이 섞입니다.[16]"
+    ]
+   },
+   "how_far": "직접 통계를 돌리기보다 데이터 과학자가 낸 결과의 신뢰구간·표본 비율 불일치를 읽고 출시 여부를 결정할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2,
+    4,
+    16,
+    27
+   ],
+   "study": [
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Collaborative: Effective at partnering across Product, ML, Data Science, Design, and engineering teams to align priorities and drive outcomes.",
+   "short": "협업 — 제품·ML·데이터 과학·디자인·엔지니어링 팀과 우선순위를 맞추고 결과를 낸다.",
+   "why": "업무 넷째 줄에 협업 팀이 열 개 적혀 있습니다.[1] 2025년 홈 줄 배치 개인화는 Discovery 팀 이름으로 공지됐고, 이후 같은 글타래에 여러 차례 고친 내용이 이어졌습니다.[3]",
+   "how_far": "다른 팀과 부딪쳤을 때 결론을 끌어낸 구체적인 예를 면접에서 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "managers-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A talent multiplier: Invested in coaching engineers, raising the engineering bar, and creating an environment where the team can do its best work.",
+   "short": "인재를 키우는 사람 — 코칭하고, 기준을 올리고, 팀이 가장 잘 일할 환경을 만든다.",
+   "why": "요건 다섯째 줄(사람 키우기)과 같은 말을 자질로 다시 적었습니다.[1] 이 공고에서 사람 키우기가 업무·요건·자질 세 곳에 나옵니다.[1]",
+   "how_far": "'기준을 올린다'는 코드 리뷰·설계 리뷰·채용 기준을 팀에 심는 일로 읽힙니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "fournier-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[23] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식은 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    23
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "추천·검색·광고 같은 순위 시스템의 서빙·데이터 팀을 3년 이상 이끈 사람[1]",
+   "스트리밍 신호·피처 저장소를 운영해 본 사람[10][25]",
+   "실험 숫자로 출시를 판정해 온 사람[2][16]",
+   "여러 조직이 한 화면을 나눠 쓰는 곳에서 우선순위를 맞춰 본 사람[1]"
+  ],
+  "hard": [
+   "매니저·TLM 3년 이상이 요건이다[1]",
+   "미국 샌머테이오 근무, 화·수·목 출근이고 일부 비자는 지원이 어렵다고 적었다[1]",
+   "홈 서빙의 내부 구조는 공개되지 않아 입사 전엔 회사 공지와 공개 문서로만 짐작할 수 있다{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "사용자가 방금 '관심 없음'을 누른 게임이 다음 홈 로딩에도 나옵니다. 어디부터 보겠어요?",
+   "a": "실시간 신호 경로(수집·지연·중복·피처 갱신) — 네 큰 과제 줄.[2][26]"
+  },
+  {
+   "q": "새 순위 모델 배포 뒤 한 장르가 홈의 절반을 차지했습니다. 무엇으로 잡고 어떻게 되돌리나요?",
+   "a": "순위 관측성 — 분포 감시·서빙 피처 기록.[15]"
+  },
+  {
+   "q": "줄 배치 개인화 실험에서 플레이 시간은 늘었는데 '계속하기를 고정해 달라'는 반발이 큽니다. 어떻게 결정하겠어요?",
+   "a": "회사가 실제로 계속하기 앞 두 칸을 고정한 사례.[3]"
+  },
+  {
+   "q": "목표가 7일 지표에서 28일 잔존으로 바뀌었습니다. 데이터·서빙 쪽에서 무엇이 바뀌나요?",
+   "a": "로드맵 줄 — 28일 관점 전환.[9]"
+  },
+  {
+   "q": "오류 예산을 이번 달 이미 80% 썼는데 광고 팀이 추천 줄 광고 출시를 원합니다.",
+   "a": "안정성 문화 줄 — 오류 예산 정책과 다른 팀 조율.[2][17]"
+  },
+  {
+   "q": "시니어 한 명을 테크 리드로 키우려 합니다. 첫 분기에 무엇을 맡기겠어요?",
+   "a": "사람 키우기 요건·자질 줄.[18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Engineering Manager, Home Infrastructure (Recommendation Systems)",
+   "url": "https://careers.roblox.com/jobs/7905464",
+   "kind": "posting",
+   "date": "2026-05-08",
+   "note": "그린하우스 원문(영문) — 홈·게임 상세 페이지의 백엔드·데이터, 업무 5줄·요건 5줄·자질 5줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 일부 비자 후원 어려움"
+  },
+  {
+   "n": 2,
+   "title": "How we are improving Home this year (DevForum)",
+   "url": "https://devforum.roblox.com/t/how-we-are-improving-home-this-year/4502571",
+   "kind": "company",
+   "date": "2026-03-09",
+   "note": "Discovery 공지 — 깊은 플레이 비율·1인당 7일 유효 세션(03-26)·관심 없음 신호, 사람마다 다른 가중치, 추천 줄 광고(광고 유입은 순위 신호 제외), 아바타 줄(04-02), 영상 시험 유효 플레이 +47%·추천 줄 플레이 시간 최대 +39%(07-29)"
+  },
+  {
+   "n": 3,
+   "title": "Building the Future of Roblox Home and Search: Introducing Personalized Discovery (DevForum)",
+   "url": "https://devforum.roblox.com/t/building-the-future-of-roblox-home-and-search-introducing-personalized-discovery/3432124",
+   "kind": "company",
+   "date": "2025-01-31",
+   "note": "Discovery 팀 — 홈 줄 위치 개인화('알 수도 있는 사람'·'계속하기'), 추천 순위 자체는 그대로, 2025-12 계속하기 앞 두 칸 고정, 댓글은 고정 요청 다수"
+  },
+  {
+   "n": 4,
+   "title": "[Live now] Personalize your thumbnails to attract more users (DevForum)",
+   "url": "https://devforum.roblox.com/t/live-now-personalize-your-thumbnails-to-attract-more-users/3257233",
+   "kind": "company",
+   "date": "2024-11-13",
+   "note": "썸네일 최대 5개, 2개 이상이면 켜짐, 사용자 무리별 유효 플레이 비율로 1시간마다 노출 재배분(밴딧), 평균 +8.5%·최대 +50%"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Tech Talks · David Baszucki × Anupam Singh (Growth 엔지니어링 부사장)",
+   "url": "https://share.transistor.fm/s/39ce510f",
+   "kind": "company",
+   "date": "2023-06-29",
+   "note": "팟캐스트 대본(자동 자막) — 인기순 한 페이지에서 비슷한 사용자·게임·친구 활동 깔때기로, 실시간 사건 흐름으로 홈 평가는 먼 목표, 데이터 3엑사바이트+, 하루 약 5천억 사건, 주말 플레이 누르기 90만→150만"
+  },
+  {
+   "n": 6,
+   "title": "Inside the Tech – Solving for Personalization on Roblox",
+   "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+   "kind": "company",
+   "date": "2023-09-26",
+   "note": "개인화 팀 — 서빙 비용을 올리지 않고 실시간 추천이 가장 큰 과제, 자체 순서 모델·자기지도 표현 학습"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Creator Docs · Discovery",
+   "url": "https://create.roblox.com/docs/discovery",
+   "kind": "company",
+   "note": "추천 2단계(후보 → 순위), 신호 순서, 유기적 유입만 순위에, 1인당 평균으로 재기"
+  },
+  {
+   "n": 8,
+   "title": "DevForum · Discovery on Roblox: Past, Present, and Future Vision",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "kind": "company",
+   "date": "2024-02-28",
+   "note": "홈이 Discovery 트래픽 90%+, 하루 노출 75억+, 목표 셋(참여·수익·생태계 건강)"
+  },
+  {
+   "n": 9,
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 — 7일 대리 지표 → 28일 관점(1일·2~7일·8~28일), 하루 사용자 1억 3,200만(2026년 1분기)"
+  },
+  {
+   "n": 10,
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "kind": "company",
+   "date": "2024-09-17",
+   "note": "Feast 위 자체 피처 저장소, 피처 900+, 하루 약 700억 건 P99 50ms"
+  },
+  {
+   "n": 11,
+   "title": "Roblox Careers · Distinguished Engineer, Machine Learning - Discovery",
+   "url": "https://careers.roblox.com/jobs/8104808",
+   "kind": "posting",
+   "note": "같은 조직 ML 최상급 — 후보 생성·순위·목표 함수와 학습·서빙 인프라를 맡는 자리"
+  },
+  {
+   "n": 12,
+   "title": "Roblox Careers · Senior Data Scientist - Discovery",
+   "url": "https://careers.roblox.com/jobs/8037082",
+   "kind": "posting",
+   "note": "같은 조직 — 홈·검색·매치메이킹·알림, 양면 시장"
+  },
+  {
+   "n": 13,
+   "title": "Roblox Careers · Principal Frontend Software Engineer - Discovery",
+   "url": "https://careers.roblox.com/jobs/8052466",
+   "kind": "posting",
+   "date": "2026-08-04",
+   "note": "같은 조직 수석 프론트엔드 — 기본급 $295,250~$345,040(이 공고와 같은 범위)"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · Engineering Manager, Ads Experience",
+   "url": "https://careers.roblox.com/jobs/7655813",
+   "kind": "posting",
+   "date": "2026-03-03",
+   "note": "같은 회사 다른 조직 엔지니어링 매니저 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 15,
+   "title": "Google · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "서빙 때 쓴 피처 기록, 학습·서빙 불일치, 파이프라인 모니터링"
+  },
+  {
+   "n": 16,
+   "title": "Kohavi·Tang·Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 실험의 통계·함정(대리 지표·여러 지표·표본 비율 불일치)"
+  },
+  {
+   "n": 17,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "SLO 와 오류 예산 — 예산을 다 쓰면 출시를 늦춘다"
+  },
+  {
+   "n": 18,
+   "title": "개발 7년차, 매니저 1일차 (카미유 푸르니에, 한빛미디어 2020)",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "kind": "reference",
+   "date": "2020",
+   "note": "원서 The Manager's Path — 1:1·채용·성과 관리·테크 리드 기르기"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이가 2026-12 확인)"
+  },
+  {
+   "n": 20,
+   "title": "Health, Wealth, and Happiness (Roblox Newsroom)",
+   "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+   "kind": "company",
+   "date": "2025-04-28",
+   "note": "보상·복지 부사장 — 정신 건강 연 25회, 사내 검진·식사, 기여 단계 1~36, 분기 리프레시 주식"
+  },
+  {
+   "n": 21,
+   "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+   "kind": "company",
+   "date": "2026-04-16",
+   "note": "2025년 직원 총보상 중간값 $394,921, 401(k) 1:1 매칭 IRS 한도 50%까지, ESPP 15% 할인"
+  },
+  {
+   "n": 22,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 23,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 24,
+   "title": "Covington 외 · Deep Neural Networks for YouTube Recommendations (RecSys 2016)",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "후보 생성 → 순위의 2단계 추천 구조"
+  },
+  {
+   "n": 25,
+   "title": "Feast Docs · Feature view",
+   "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+   "kind": "reference",
+   "note": "일괄·스트리밍 피처 정의, TTL"
+  },
+  {
+   "n": 26,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://dataintensive.net/",
+   "kind": "reference",
+   "date": "2017",
+   "note": "스트림 처리·늦게 도착하는 사건·중복 제거·창 집계"
+  },
+  {
+   "n": 27,
+   "title": "DevForum · Launch of Recommendation Feed on Roblox Web",
+   "url": "https://devforum.roblox.com/t/launch-of-recommendation-feed-on-roblox-web/2809942",
+   "kind": "company",
+   "date": "2024-01-26",
+   "note": "웹 홈을 앱과 같은 추천 피드로, 시험에서 게임 노출 +25%"
+  },
+  {
+   "n": 28,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-home-2026",
+   "title": "How we are improving Home this year",
+   "by": "Roblox Discovery · DevForum · 2026",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/t/how-we-are-improving-home-this-year/4502571",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 받치는 홈에 2026년 무엇이 들어왔나(새 신호·아바타 줄·영상·광고) — 실시간 신호·화면 전체 개인화 업무 줄의 최신 사례."
+  },
+  {
+   "id": "rbx-discovery-docs",
+   "title": "Roblox Creator Docs · Discovery",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/discovery",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "홈 추천의 2단계 구조와 신호 — 로드맵 업무 줄의 출발점."
+  },
+  {
+   "id": "rbx-discovery-vision",
+   "title": "Discovery on Roblox: Past, Present, and Future Vision",
+   "by": "Roblox Discovery·Creator 팀 · DevForum · 2024",
+   "kind": "doc",
+   "url": "https://devforum.roblox.com/t/discovery-on-roblox-past-present-and-future-vision/2859111",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "홈 트래픽 비중과 목표 셋 — 팀이 무엇을 위해 일하는지와 성과 중심 자질."
+  },
+  {
+   "id": "rbx-optimizing",
+   "title": "Optimizing Discovery: How Great Games Reach Millions of Players on Roblox",
+   "by": "John Ciancutti · Roblox · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "7일 → 28일 목표 전환의 이유 — 무엇을 재느냐가 성과를 바꾼다는 요건 줄."
+  },
+  {
+   "id": "rbx-personalization",
+   "title": "Inside the Tech – Solving for Personalization on Roblox",
+   "by": "Roblox · 2023",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/09/inside-the-tech-solving-for-personalization",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "실시간성과 서빙 비용의 맞바꿈 — 개인화 플랫폼·실시간 신호 과제의 배경."
+  },
+  {
+   "id": "rbx-inference",
+   "title": "Running AI Inference at Scale in the Hybrid Cloud",
+   "by": "Roblox · 2024",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2024/09/running-ai-inference-at-scale-in-the-hybrid-cloud",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사 피처 저장소·추론 규모 — ML 서빙 요건 줄이 올라설 바닥."
+  },
+  {
+   "id": "youtube-dnn",
+   "title": "Deep Neural Networks for YouTube Recommendations",
+   "by": "Paul Covington 외 · RecSys 2016",
+   "kind": "doc",
+   "url": "https://research.google/pubs/deep-neural-networks-for-youtube-recommendations/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "후보 생성 → 순위 2단계 구조의 원전 — 순위·서빙 시스템 로드맵을 읽는 바탕."
+  },
+  {
+   "id": "rules-of-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "서빙 피처 기록·학습·서빙 불일치·모니터링 — 순위 관측성 과제."
+  },
+  {
+   "id": "feast",
+   "title": "Feast Docs · Feature view",
+   "by": "Feast",
+   "kind": "doc",
+   "url": "https://docs.feast.dev/getting-started/concepts/feature-view",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "일괄·스트리밍 피처를 한 곳에 정의하는 법 — 실시간 사용자 신호 인프라."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "lang": "ko",
+   "level": "심화",
+   "why": "분산 시스템·스트림 처리·늦게 오는 사건 — 기술 깊이 요건과 실시간 신호 과제."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 지음, 김대근·김영민 옮김 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9791169210850/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "피처·배포·모니터링·지속 학습을 한국어로 — ML 서빙 요건의 공통 바탕."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탱 · 야 쉬 · 에이콘",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000005201885",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "대리 지표·신뢰구간·실험 함정 — 데이터 기반 자질과 측정 가능한 성과 요건."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO·오류 예산·장애 대응 — 안정성 문화 업무 줄과 대규모 운영 요건."
+  },
+  {
+   "id": "fournier-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "level": "입문",
+   "why": "1:1·채용·성과 관리·테크 리드 기르기를 한국어로 — 첫 업무 줄과 관리 경력 요건."
+  },
+  {
+   "id": "managers-path",
+   "title": "The Manager's Path",
+   "by": "Camille Fournier · O'Reilly · 2017",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/the-managers-path/9781491973882/",
+   "lang": "en",
+   "level": "실무",
+   "why": "같은 책 원서 — 여러 팀과 조율하는 장이 협업 자질에 맞는다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "홈 추천이 무엇으로 돌아가나 지도 그리기",
+   "time": "1주",
+   "goal": "홈 요청 하나가 후보·피처·순위·화면 묶음을 거쳐 나가는 길을 한 장으로 설명할 수 있다.",
+   "task": "Discovery 문서·2026 홈 공지·추론 글을 읽고 '사건 수집 → 신호 집계 → 피처 저장소 → 후보 → 순위 → 줄 배치' 흐름도와 단계별 지연 예산 표(가정)를 만든다.",
+   "resources": [
+    "rbx-discovery-docs",
+    "rbx-home-2026",
+    "rbx-inference",
+    "youtube-dnn"
+   ]
+  },
+  {
+   "title": "실시간 사용자 신호 직접 만들기",
+   "time": "2주",
+   "goal": "중복·지연 사건을 견디는 사용자별 최근 신호를 만든다.",
+   "task": "가상 플레이 사건 100만 건(일부 중복·일부 10분 지연)을 만들어 사용자별 최근 30분 플레이·'관심 없음' 신호를 창 집계로 만들고, 같은 값을 일괄 계산과 대조하는 검사를 짠다.",
+   "resources": [
+    "ddia-ko",
+    "feast"
+   ]
+  },
+  {
+   "title": "순위 관측성 대시보드",
+   "time": "1주",
+   "goal": "순위 결과가 쏠리거나 비는 것을 숫자로 잡는다.",
+   "task": "가상 순위 로그로 시간별 장르 분포 PSI·빈 줄 비율·서빙 피처 결측률을 재고 문턱을 넘으면 알리는 스크립트를 만든다.",
+   "resources": [
+    "rules-of-ml",
+    "huyen-ko"
+   ]
+  },
+  {
+   "title": "실험과 안정성 기준 세우기",
+   "time": "1주",
+   "goal": "새 홈 변경을 어떤 지표로 판정하고 어떤 안정성 기준으로 낼지 정한다.",
+   "task": "'줄 배치 개인화' 실험 제안서(주 지표·가드레일·표본 크기)와 홈 서빙 SLO·오류 예산 정책을 각각 한 쪽으로 쓴다.",
+   "resources": [
+    "kohavi-ko",
+    "sre-book",
+    "rbx-optimizing"
+   ]
+  },
+  {
+   "title": "팀장 첫 90일 계획",
+   "time": "1주",
+   "goal": "백엔드·데이터 혼합 팀의 채용·성장·운영 계획을 문서로 설명할 수 있다.",
+   "task": "이 팀을 가정해 채용할 자리, 1:1 주기, 테크 리드 후보 기르기, 당번 순번, 네 큰 과제의 분기 순서를 한 쪽으로 쓴다.",
+   "resources": [
+    "fournier-ko",
+    "managers-path",
+    "rbx-discovery-vision"
+   ]
+  }
+ ],
+ "caveat": "이 팀(Home Infrastructure) 자체의 기술 발표·블로그는 찾지 못했습니다. 회사의 홈·Discovery 공지(DevForum 2024~2026, 뉴스룸 2023~2026)와 엔지니어링 부사장의 팟캐스트(자동 자막이라 숫자가 틀릴 수 있음)로 이 팀이 받치는 화면과 신호를 보였고, 서빙·실시간 신호·관측성의 내부 구조는 공개되지 않아 구글 ML 규칙·SRE 책·클레프만 책·Feast 문서로 '보통 이런 것'을 보였습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 Discovery 조직의 수석 프론트엔드, 광고 조직 엔지니어링 매니저와 같은 범위이고, 신입 엔지니어(15만 3천)의 약 1.9~2.3배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "직원 총보상 중간값",
+    "value": "$394,921",
+    "basis": "공시 · 2025년",
+    "note": "2026년 위임장(DEF 14A)의 CEO 보수 비율 항목 — 주식 포함 총보상, 전 세계 직원의 한가운데 [21]"
+   },
+   {
+    "label": "같은 조직 수석 프론트엔드(Discovery)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Discovery 조직의 수석 개인 기여자 [13]"
+   },
+   {
+    "label": "같은 회사 엔지니어링 매니저(광고 경험)",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "다른 조직의 같은 직무 [14]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [28]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [23]. 공고 범위는 **기본급만**이고 공시 중간값은 주식까지 더한 **총보상**이라 바로 견주면 안 된다 [21]. 수석 엔지니어와 범위가 같다는 것은 이 팀장 자리가 수석과 같은 높이로 매겨졌다는 뜻으로 읽힌다 {추론}. 로블록스는 보수를 직원의 기여 단계(1~36)에 묶는다고 밝혔다 [20]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식 보상",
+    "detail": "정규직 모두 대상(금액은 공고에 없음) — 리프레시 주식은 분기마다 나눠 준다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "정신 건강",
+    "detail": "상담·코칭 연 25회"
+   },
+   {
+    "name": "건강 관리",
+    "detail": "사내 검진(바이오마커·DEXA), 건강 코칭"
+   },
+   {
+    "name": "사내 식사",
+    "detail": "아침·점심·간식"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "사무실 근무자는 화·수·목 출근, 월·금 선택"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준) [19], 보상·복지 부사장의 2025-04-28 글 [20], 2026년 위임장의 401(k)·ESPP 항목 [21], 이 공고 [1] 기준. 지역·고용 형태에 따라 다르다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [19]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [22]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

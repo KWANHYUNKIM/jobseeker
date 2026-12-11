@@ -1,0 +1,665 @@
+{
+ "id": "roblox-reliability-operations-principal",
+ "company": "Roblox",
+ "role": "수석 신뢰성 운영 엔지니어",
+ "team": "Infrastructure 그룹 · Engineering Operations — Reliability 팀(Reliability Response 시니어 매니저 아래)",
+ "jobs": [
+  "ats-greenhouse:roblox:8287855"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "서비스가 멈추거나 느려지는 순간(운영 장애)에 **지휘를 맡아** 사람을 모으고 결정을 내려 빨리 되살리고, 끝나면 원인 분석(포스트모템)으로 같은 일이 다시 안 나게 고칠 일을 팀들에게 나눠 주는 자리입니다. 장애 대응 절차 자체를 다듬고, 반복 작업은 코드로 자동화합니다.[1]",
+  "env": "Roblox 는 자체 데이터센터(코어 2곳 + 엣지 24곳 이상)에서 마이크로서비스 약 1,600개를 돌리고, 동시 접속이 3천만 명을 넘습니다. 월요일은 장애 회고, 화요일은 용량 계획처럼 요일마다 운영 일정이 있고, 임원까지 주말 당번을 섭니다.[5]",
+  "oneline": "코드를 고치는 사람이라기보다 **장애 때 방 안의 지휘자** — 사건 관리자(Incident Manager) 당번을 서고, 73시간 장애 같은 일을 다시 겪지 않게 절차와 도구를 만듭니다.[1][4]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead and manage production incidents.",
+   "short": "서비스가 멈추거나 느려진 순간, 대응 전체를 지휘하는 사람이 되는 일.",
+   "why": "공고 소개 문단이 이 자리를 '운영 장애를 관리하고 Roblox 의 장애 대응 절차를 개선하는' 자리로 적었습니다.[1] Roblox 는 2021년 10월 핵심 서비스 탐색 시스템(Consul) 문제로 **73시간** 서비스가 멈춘 적이 있고, 그 보고서는 원인 가설을 네 번 바꿔 가며 대응한 과정을 시간 순으로 공개했습니다.[4]",
+   "actually": {
+    "intro": "보통 장애 지휘는 '직접 고치는 사람'과 '지휘하는 사람'을 나눕니다 — Google SRE 와 PagerDuty 가 공개한 방식입니다.[12][19]",
+    "items": [
+     "**선언** — '이건 장애다'라고 선언하고 심각도(영향 범위)를 정한다.[12]",
+     "**역할 나누기** — 지휘(Incident Commander), 실제 조작(운영 담당), 바깥 소통(공지 담당), 기록 담당을 정한다. 지휘자는 손으로 시스템을 바꾸지 않는다.[12][19]",
+     "**한곳에서 상황판** — 지금 무엇을 알고, 누가 무엇을 시도 중이고, 다음 결정은 언제인지 한 문서에 적는다.[12]",
+     "**복구 먼저, 원인은 나중** — 원인을 몰라도 피해를 줄이는 조치(트래픽 막기·되돌리기)를 먼저 한다. Roblox 는 2021년에 트래픽을 막고 상태 확인 주기를 60초에서 10분으로 늘려 시스템 부담을 줄였다.[4]",
+     "**종료 선언과 넘기기** — 정상이 확인되면 끝을 선언하고 회고 담당에게 넘긴다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "2021년 Roblox 장애를 시간축으로 (회사 보고서의 시각, 직접 돌린 출력)",
+     "body": "처음 이상을 본 순간부터 재면 원인 확정까지 약 50시간, 전원 복귀까지 약 75시간입니다. 회사가 말한 73시간은 접속자에게 영향이 간 시점부터 센 것으로 보입니다 {추론}. 지휘자가 보는 것은 이런 '어디서 시간이 갔나'입니다.",
+     "lang": "python",
+     "code": "from datetime import datetime as D\nt = {\"탐지\": D(2021, 10, 28, 13, 37), \"접속자 절반\": D(2021, 10, 28, 16, 35),\n     \"원인 확정(스트리밍 끔)\": D(2021, 10, 30, 15, 51), \"전원 복귀\": D(2021, 10, 31, 16, 45)}\nbase = t[\"탐지\"]\nfor k, v in t.items():\n    print(f\"{k} +{(v-base).total_seconds()/3600:.1f}시간\")\n# 탐지 +0.0시간\n# 접속자 절반 +3.0시간\n# 원인 확정(스트리밍 끔) +50.2시간\n# 전원 복귀 +75.1시간"
+    }
+   ],
+   "how_far": "수석(Principal) 자리라 가장 크고 애매한 장애의 지휘를 맡는다고 보는 게 맞습니다 {추론}. 최소선은 **지휘와 조작을 나눠 생각하는 습관** — 내가 직접 서버에 들어가 있는 동안 아무도 전체를 안 보고 있으면 안 된다는 것입니다.[12][19]",
+   "refs": [1, 4, 12, 19],
+   "study": ["roblox-outage", "sre-incidents", "pagerduty-response"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate cross-functionally to troubleshoot and resolve sophisticated technical challenges.",
+   "short": "장애 원인이 여러 팀의 서비스에 걸쳐 있어서, 그 팀들을 불러 같이 원인을 찾고 고치는 일.",
+   "why": "2021년 장애는 Roblox 혼자 풀지 못했습니다 — 서비스 탐색 도구를 만든 HashiCorp 엔지니어들이 첫날부터 같이 들어와 원인(스트리밍 기능의 경합, 저장소 BoltDB 의 빈 칸 목록 문제)을 찾았습니다.[4] 사내에서도 계정 팀은 우선순위가 높은 의존 서비스 장애를 다른 팀을 불러 함께 고치고 끝까지 확인한다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**사람 부르기** — 의심 가는 서비스의 당번(on-call)을 호출해 같은 방(채팅 채널·화상)에 모은다.[19]",
+     "**가설 하나씩** — '하드웨어다 → 트래픽이다 → 재접속 폭주다 → 코어 수다'처럼 가설을 세우고 시험해 지운다. Roblox 2021년 장애는 네 가설이 다 틀렸다.[4]",
+     "**바깥 업체까지** — 오픈소스·상용 도구 문제면 그 업체 엔지니어를 부른다.[4]",
+     "**겹친 원인 의심** — 2021년엔 서로 거의 관계없는 원인 두 개가 겹쳐 진단이 어려웠다.[4]"
+    ]
+   },
+   "how_far": "모든 서비스를 알 수는 없습니다. 이 자리의 몫은 **누구를 불러야 하는지 알고, 그들이 같은 그림을 보게 만드는 것**입니다 {추론}. 문제 해결 순서는 Google 의 '효과적인 문제 해결' 장(관찰 → 가설 → 시험)이 기본입니다.[18]",
+   "refs": [4, 6, 18, 19],
+   "study": ["roblox-outage", "sre-incidents"]
+  },
+  {
+   "section": "task",
+   "quote": "Guide the implementation of incident management processes and procedures, ensuring fast and effective responses to minimize impact.",
+   "short": "장애가 나면 누가 무엇을 하는지 정해 둔 절차를 만들고, 회사가 실제로 그대로 하게 이끄는 일.",
+   "why": "공고 소개가 이 자리의 두 번째 목적을 'Roblox 의 장애 대응 절차 개선'이라고 적었습니다.[1] Roblox 는 회사 전체 장애 보고서가 따로 있고, 팀들은 그와 별도로 자기 팀 보고서를 모든 장애마다 쓴다고 밝혔습니다.[6]",
+   "actually": {
+    "intro": "절차에 보통 들어가는 것들입니다(공개된 다른 회사 문서 기준).[12][19][23]",
+    "items": [
+     "**심각도 기준** — 어떤 영향이면 1등급인지(예: 접속 불가 비율·결제 실패) 숫자로 정한다.",
+     "**호출 규칙** — 몇 분 안에 응답 없으면 다음 사람에게 넘어가는 순서(에스컬레이션).[14]",
+     "**역할 카드** — 지휘·조작·소통·기록 역할마다 할 일 목록(체크리스트).[19]",
+     "**공지 틀** — 사용자·사내에 몇 분마다 무엇을 알리는지.[12]",
+     "**연습** — 실제 장애 전에 모의 훈련으로 절차를 돌려 본다.[23]"
+    ]
+   },
+   "how_far": "Guide 라는 낱말이 붙었습니다 — 절차를 혼자 쓰는 게 아니라 각 팀이 따르게 만드는 쪽입니다 {추론}. 최소선은 '처음 당번 서는 엔지니어가 이 문서만 보고 첫 10분을 할 수 있나'입니다 {추론}.",
+   "refs": [1, 6, 12, 14, 19, 23],
+   "study": ["pagerduty-response", "sre-incidents", "sre-workbook-incident"]
+  },
+  {
+   "section": "task",
+   "quote": "Continually monitor system health, performance and capacity, proactively addressing potential issues.",
+   "short": "장애가 나기 전에 — 지표를 계속 보고, 이상 조짐이 보이면 먼저 손쓰는 일.",
+   "why": "Roblox 는 큰 업데이트 전 목요일에 용량을 검토하고, 주말 접속 폭주 전 금요일에 클라우드를 더 빌리며, 토요일 몰림에는 경보가 수백 개 울릴 수 있어 그중 많은 것을 미리 푼다고 썼습니다.[5] 한 게임(Dead Rails)이 동시 100만 명을 찍었을 때 쓸 수 있는 CPU 를 다 쓴 일도 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**네 가지 기본 신호** — 응답 시간·트래픽·오류율·포화도(얼마나 꽉 찼나)를 본다.[15]",
+     "**목표 대비 보기** — '오류가 몇 개냐'보다 'SLO(약속한 성공률) 예산을 얼마나 빨리 쓰고 있나'를 본다.[16]",
+     "**팀별 용량판** — Roblox 는 팀마다 CPU 용량을 예측·관리하는 C3 대시보드를 둔다.[5]",
+     "**운영 중 시험** — 일부 서비스의 용량을 실제 운영에서 일부러 줄여 보고(TACO Tuesday), 무작위 장애 주입 플랫폼도 돌린다.[5]",
+     "**감시가 감시 대상에 기대지 않게** — 2021년엔 모니터링이 고장 난 Consul 에 기대고 있어 진단 자료가 같이 사라졌다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SLO 예산을 얼마나 빨리 쓰나 — 소진 속도 (가상 오류율, 직접 돌린 출력)",
+     "body": "목표 99.99% 면 30일 동안 허용되는 멈춤은 4.3분뿐입니다. 오류율 2%면 예산을 200배 속도로 써서 3.6시간이면 한 달 치가 바닥나므로 바로 사람을 깨우고, 15배면 이틀 안에 바닥나므로 티켓으로 처리하는 식으로 나눕니다.[16]",
+     "lang": "python",
+     "code": "slo = 0.9999\nminutes = 30*24*60\nprint(\"30일 허용 멈춤(분):\", round(minutes*(1-slo), 1))\nfor name, err_rate in [(\"평소\", 0.00005), (\"작은 문제\", 0.0015), (\"큰 장애\", 0.02)]:\n    burn = err_rate/(1-slo)\n    print(name, \"소진 속도\", round(burn, 1), \"배 · 예산 바닥까지\", round(minutes/burn/60, 1), \"시간\")\n# 30일 허용 멈춤(분): 4.3\n# 평소 소진 속도 0.5 배 · 예산 바닥까지 1440.0 시간\n# 작은 문제 소진 속도 15.0 배 · 예산 바닥까지 48.0 시간\n# 큰 장애 소진 속도 200.0 배 · 예산 바닥까지 3.6 시간"
+    }
+   ],
+   "how_far": "모든 지표를 사람이 보는 게 아니라 **무엇이 울리면 사람이 봐야 하는지**를 정하는 쪽입니다.[15][16] 99.99% 는 Roblox 가 밝힌 월간 사용자 가동률 목표라 예시에 썼습니다.[7] Infrastructure 그룹은 가용성을 서비스 원가·생산성과 함께 핵심 지표로 삼는다고 밝혔습니다.[8]",
+   "refs": [4, 5, 7, 8, 15, 16],
+   "study": ["sre-monitoring", "sre-workbook-alerting", "roblox-records"]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct comprehensive post-mortem analysis to ascertain the root cause of incidents and formulate corrective measures.",
+   "short": "장애가 끝나면 왜 났는지 끝까지 파고들고, 다시 안 나게 할 고칠 일 목록을 만드는 일.",
+   "why": "Roblox 는 매주 월요일을 장애 회고로 시작합니다.[5] 2021년 장애 보고서는 근본 원인 두 개와 함께 '모니터링을 감시 대상에서 떼기, Consul 을 서비스별로 나누기, 다른 데이터센터·가용 영역으로 퍼뜨리기' 같은 고칠 일을 공개했습니다.[4] 공고 소개 문단은 회고 과정에서 서비스 팀들과 알맞은 조치 항목을 정하는 것을 이 자리의 일로 적었습니다.[1]",
+   "actually": {
+    "intro": "포스트모템(장애 사후 분석) 문서에 보통 들어가는 칸입니다.[13]",
+    "items": [
+     "**영향** — 몇 분 동안, 몇 %의 사용자가, 무엇을 못 했나.",
+     "**시간표** — 탐지·선언·완화·복구 시각. 어디서 시간이 갔나(위 예시처럼).[4]",
+     "**원인** — 처음 원인과 그걸 키운 조건. 2021년엔 '모든 서비스가 Consul 클러스터 하나를 같이 씀'이 피해를 키웠다.[4]",
+     "**잘된 것·운 좋았던 것** — 다음에도 기대면 안 되는 운을 적는다.[13]",
+     "**조치 항목** — 주인과 기한이 있는 고칠 일. 이 자리는 서비스 팀이 이걸 끝내는지 따라간다.[1][6]",
+     "**비난 없는 글** — 누가 잘못했나가 아니라 무엇이 그 실수를 가능하게 했나를 쓴다.[13]"
+    ]
+   },
+   "how_far": "comprehensive(빠짐없이)가 붙어 있습니다.[1] 최소선은 '서버를 재시작해서 고쳤다'에서 멈추지 않고 **왜 재시작이 필요한 상태가 됐는지**까지 가는 것입니다 {추론}.",
+   "refs": [1, 4, 5, 6, 13],
+   "study": ["sre-incidents", "roblox-outage", "roblox-reliability"]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute substantially to the design and enhancement of system architecture to boost reliability and performance.",
+   "short": "장애에서 배운 것을 시스템 설계에 되먹여, 장애가 덜 나고 나도 작게 끝나는 구조로 바꾸는 일.",
+   "why": "2021년 장애 뒤 Roblox 는 셀(cell — 서버 약 1,400대 묶음) 구조로 옮겨, 한 곳의 고장이 전체로 번지지 않게 하고 있습니다.[7] 같은 Reliability 팀의 개발자 공고는 재시도·회로 차단기·적응형 동시성 제한 같은 장애 견딤 라이브러리를 만드는 일을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**폭발 반경 줄이기** — 한 클러스터에 모든 서비스를 몰지 않는다(Consul 을 핵심 서비스별로 나눔).[4]",
+     "**셀** — 같은 구성의 작은 묶음 여러 개로 나눠, 하나가 죽어도 나머지가 버틴다.[7]",
+     "**의존 서비스 대비** — 시간 제한·재시도·회로 차단기(실패가 이어지면 잠깐 부르지 않기)로 남의 장애에 같이 넘어지지 않는다.[3][6]",
+     "**차갑게 다시 켜기** — 2021년엔 캐시를 처음부터 다시 띄우는 방법이 없어서 복구가 늦었다. 그 뒤 처음부터 띄우는 길을 따로 만들었다.[4]"
+    ]
+   },
+   "how_far": "substantially(크게)라는 말이 있어 회고 문서만 쓰는 게 아니라 설계 검토에 들어가 의견을 내는 쪽입니다.[1] 직접 그 시스템을 구현하는 건 각 서비스 팀과 Reliability 개발자들입니다 {추론}.",
+   "refs": [1, 3, 4, 6, 7],
+   "study": ["roblox-cells", "roblox-outage"]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage coding skills to automate daily routine tasks and enhance system efficiency.",
+   "short": "매일 손으로 하는 반복 일(경보 정리·상태 확인·보고)을 스크립트로 바꾸는 일.",
+   "why": "Roblox 계정 팀은 서비스별 월간 신뢰성 보고서(SLI·신뢰성 티켓·장애)를 만들고, 그 추출을 자동화하겠다고 적었습니다.[6] 모든 경보를 — 거짓 경보까지 — 매주 검토한다고도 썼습니다.[6] Google 은 손으로 하는 반복 일을 'toil(잡일)'이라 부르고 SRE 시간의 절반 넘게 쓰지 않게 하라고 권합니다.[17]",
+   "actually": {
+    "items": [
+     "**경보 검토 자동화** — 지난주 울린 경보마다 사람이 실제로 조치했는지 세서 쓸모없는 경보를 골라낸다(아래 예).[6]",
+     "**보고서** — 서비스별 SLI·장애 수를 매달 자동으로 뽑는다.[6]",
+     "**장애 첫 단계** — 채널 만들기·당번 호출·상황판 문서 만들기를 명령 하나로 {추론}.",
+     "**흔한 조치** — 자주 하는 복구 절차(트래픽 빼기·재시작)를 안전장치 있는 스크립트로 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "매주 경보 검토 — 울리기만 하고 아무도 안 고치는 경보 찾기 (가상 기록, 직접 돌린 출력)",
+     "body": "디스크 80% 경보는 다섯 번 울렸는데 한 번도 조치로 이어지지 않았습니다 — 문턱을 바꾸거나 지울 후보입니다. 이런 경보가 쌓이면 진짜 경보를 놓칩니다.[15]",
+     "lang": "python",
+     "code": "from collections import Counter\nalerts = [(\"api-latency\", True), (\"api-latency\", True), (\"disk-80pct\", False), (\"disk-80pct\", False),\n          (\"disk-80pct\", False), (\"disk-80pct\", False), (\"cache-miss\", True), (\"cert-expiry\", False),\n          (\"disk-80pct\", False), (\"api-latency\", False)]\nfired = Counter(a for a, _ in alerts)\nacted = Counter(a for a, ok in alerts if ok)\nfor a, n in fired.most_common():\n    ratio = acted[a]/n\n    tag = \"  <- 고치거나 지울 후보\" if ratio < 0.5 and n >= 3 else \"\"\n    print(f\"{a} 울림 {n} · 조치 {acted[a]} · 쓸모 {ratio:.0%}{tag}\")\n# disk-80pct 울림 5 · 조치 0 · 쓸모 0%  <- 고치거나 지울 후보\n# api-latency 울림 3 · 조치 2 · 쓸모 67%\n# cache-miss 울림 1 · 조치 1 · 쓸모 100%\n# cert-expiry 울림 1 · 조치 0 · 쓸모 0%"
+    }
+   ],
+   "how_far": "이 자리의 코딩은 큰 서비스를 짜는 것이 아니라 **운영 도구 스크립트** 수준입니다 — 자격 요건도 '반복 일을 자동화할 언어 하나에 익숙함'입니다.[1] 큰 도구(카나리 서비스·부하 시험 도구)는 같은 팀 개발자 공고의 몫입니다.[3]",
+   "refs": [1, 3, 6, 15, 17],
+   "study": ["sre-toil", "roblox-reliability"]
+  },
+  {
+   "section": "task",
+   "quote": "Serve in the Incident Manager On-Call rotation.",
+   "short": "돌아가며 '장애 지휘 당번'을 선다 — 당번 주간에는 큰 장애가 나면 밤에도 불려 나온다.",
+   "why": "Roblox 는 가장 높은 임원까지 모두가 주말 포함 당번을 선다고 썼습니다.[5] 이 자리의 당번은 서비스 하나의 당번이 아니라 '사건 관리자' 당번 — 여러 팀이 얽힌 큰 장애가 나면 지휘를 맡는 쪽입니다.[1]",
+   "actually": {
+    "items": [
+     "**두 겹 당번** — 서비스마다 그 서비스를 아는 당번이 있고, 그 위에 장애 전체를 지휘하는 당번이 따로 있다 {추론}.",
+     "**적당한 양** — Google 은 당번 한 번(12시간)에 장애 2건 정도가 감당할 수 있는 상한이라고 썼다.[14]",
+     "**주말이 중요** — Roblox 는 토요일 몰림에 경보가 수백 개 울릴 수 있다고 했다.[5]",
+     "**인계** — 당번이 바뀔 때 진행 중인 일을 넘긴다.[14]"
+    ]
+   },
+   "how_far": "공고가 당번 주기·보상은 적지 않았습니다.[1] 면접에서 당번 주기, 하루 몇 시간대(지역별 나눔인지), 당번 수당을 묻는 게 좋습니다 {추론}.",
+   "refs": [1, 5, 14],
+   "study": ["sre-oncall", "pagerduty-response"]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor junior team members.",
+   "short": "처음 당번을 서는 동료가 혼자서도 장애를 지휘할 수 있게 가르치는 일.",
+   "why": "임원까지 당번을 서는 회사라 장애 지휘를 할 줄 아는 사람이 많아야 합니다.[5] 장애 지휘는 책보다 옆에서 보고 배우는 기술이라, PagerDuty 는 지휘자 교육을 '따라다니기 → 반대로 내가 하고 선배가 보기' 순으로 짭니다.[19]",
+   "actually": {
+    "items": [
+     "**그림자 당번** — 신입이 선배 당번을 따라 장애 방에 들어가 지켜본다.[19]",
+     "**모의 훈련** — 지난 장애를 다시 연기해 보는 연습(Wheel of Misfortune 같은 훈련).[14]",
+     "**회고 같이 쓰기** — 포스트모템을 함께 쓰며 원인을 파는 법을 익힌다 {추론}."
+    ]
+   },
+   "how_far": "Principal 에게 멘토링은 덤이 아니라 평가 항목입니다 {추론}. 내가 없을 때도 장애가 잘 처리되면 성공입니다.",
+   "refs": [5, 14, 19],
+   "study": ["pagerduty-response", "sre-oncall"]
+  },
+  {
+   "section": "qualification",
+   "quote": "At least 8+ years of experience in a comparable role within a Site Reliability Team.",
+   "short": "SRE(사이트 신뢰성) 팀이나 비슷한 자리에서 8년 이상 일한 경력.",
+   "why": "수석(Principal) 자리입니다. 같은 Reliability 팀의 시니어 개발자 공고는 4년 이상을 요구합니다 — 이 자리는 그 두 배입니다.[1][3]",
+   "how_far": "comparable role(비슷한 자리)이라 이름이 SRE 가 아니어도 운영·장애 대응을 주로 맡았던 경력이면 셀 수 있습니다 {추론}. 경력이 모자라면 같은 팀의 시니어 개발 자리(장애 견딤 라이브러리·카나리 도구)가 현실적인 입구입니다.[3] {추론}",
+   "refs": [1, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "Advanced knowledge of systems and network infrastructure protocols.",
+   "short": "운영체제(리눅스)와 네트워크 프로토콜(TCP·DNS·BGP·HTTP)을 깊이 아는 것.",
+   "why": "장애의 상당수는 시스템·네트워크 층에서 납니다. Roblox 2021년 장애는 128코어 서버의 NUMA(메모리가 CPU 소켓별로 나뉜 구조)에서 더 심해졌고, 복구 때는 DNS 로 접속자 비율을 조절했습니다.[4] Roblox 의 엣지 데이터센터는 사설망으로 코어와 이어져 있습니다.[5]",
+   "actually": {
+    "items": [
+     "**시스템** — CPU·메모리·디스크·네트워크마다 사용률·포화·오류를 보는 USE 방법으로 병목을 찾는다.[20]",
+     "**DNS** — 이름이 어디로 가는지 바꿔 트래픽을 돌린다(2021년 복구에 쓴 방법).[4]",
+     "**BGP** — 데이터센터 사이 경로 광고. 2021년 Meta 는 설정 실수로 자기 데이터센터 경로를 거둬들여 6시간 가까이 멈췄다.[21]",
+     "**TCP·TLS·HTTP** — 연결이 어디서 끊기는지(재전송·인증서·시간 초과) 패킷 단위로 읽는다 {추론}."
+    ]
+   },
+   "how_far": "Advanced 가 붙었습니다.[1] 최소선은 장애 중 **'네트워크 문제다'라는 말을 증거(어느 구간의 지연·손실)로 확인하거나 지울 수 있는 것**입니다 {추론}.",
+   "refs": [1, 4, 5, 20, 21],
+   "study": ["use-method", "systems-performance", "network-1pct", "meta-outage"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ability in managing, troubleshooting, and resolving incidents in distributed environments.",
+   "short": "여러 서버·서비스가 얽힌 분산 환경에서 장애를 직접 지휘·진단·해결해 본 실적.",
+   "why": "업무 첫 줄이 장애 지휘입니다.[1] Roblox 는 마이크로서비스 약 1,600개가 코어와 엣지 데이터센터에 흩어져 돕니다.[5]",
+   "actually": {
+    "items": [
+     "**분산 환경의 어려움** — 한 서비스 고장이 다른 서비스의 재시도 폭주로 번진다. 2021년엔 서비스들이 수백 개에서 한 자릿수로 줄여야 할 만큼 부하가 몰렸다.[4]",
+     "**재접속 폭주** — 복구 직후 모두가 한꺼번에 들어오면 다시 쓰러진다. Roblox 는 약 10%씩 늘리며 들였다.[4]",
+     "**부분 고장** — 전부 죽은 게 아니라 일부만 느린 상태가 더 찾기 어렵다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "10%씩 다시 들이기 — 같은 사람이 단계마다 남게 (가상 사용자, 직접 돌린 출력)",
+     "body": "사용자 id 를 해시해 0~99 로 나누고 문턱보다 작으면 들입니다. 문턱을 올려도 먼저 들어온 사람이 쫓겨나지 않습니다. Roblox 가 실제로 쓴 방식(DNS 로 무작위 비율)과 같은 생각입니다.[4]",
+     "lang": "python",
+     "code": "import hashlib\ndef admitted(user, pct):\n    return int(hashlib.sha256(user.encode()).hexdigest(), 16) % 100 < pct\nusers = [f\"u{i}\" for i in range(10000)]\nfor pct in (10, 20, 50, 100):\n    print(f\"{pct}% 단계 → 들어온 사람 {sum(admitted(u, pct) for u in users)}\")\ninside10 = {u for u in users if admitted(u, 10)}\ninside20 = {u for u in users if admitted(u, 20)}\nprint(\"10% 때 들어온 사람이 20% 에도 남나:\", inside10 <= inside20)\n# 10% 단계 → 들어온 사람 964\n# 20% 단계 → 들어온 사람 2003\n# 50% 단계 → 들어온 사람 5084\n# 100% 단계 → 들어온 사람 10000\n# 10% 때 들어온 사람이 20% 에도 남나: True"
+    }
+   ],
+   "how_far": "Demonstrated(보여 준)라 면접에서 **내가 지휘한 장애 하나를 시간표·결정·결과로** 설명하게 됩니다 {추론}.",
+   "refs": [1, 4, 5],
+   "study": ["roblox-outage", "sre-incidents"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience solving problems.",
+   "short": "문제를 풀어 본 경험 — 장애 상황의 진단 순서를 말로 보여 줄 수 있으면 된다.",
+   "why": "짧은 줄이지만 업무 둘째 줄(여러 팀과 원인 찾기)과 이어집니다.[1] 같은 팀 개발자 공고는 '데이터로 가설을 시험한다'를 문제 해결의 뜻으로 적었습니다.[3]",
+   "how_far": "증상 → 가설 → 시험 → 지우기를 반복하는 순서를 쓰는지 봅니다.[18] {추론}",
+   "refs": [1, 3, 18],
+   "study": ["sre-incidents"]
+  },
+  {
+   "section": "qualification",
+   "quote": "An ability to distill complex technical issues into clear and concise language.",
+   "short": "복잡한 기술 문제를 짧고 분명한 말로 줄이는 능력 — 장애 공지와 회고 문서에 쓴다.",
+   "why": "장애 중에는 경영진·고객 지원·사용자가 '지금 무슨 일이고 언제 끝나나'를 묻습니다.[12] Roblox 의 2021년 보고서는 Consul·BoltDB 내부 구조를 일반 독자도 따라오게 풀어 쓴 공개 글입니다.[4]",
+   "actually": {
+    "items": [
+     "**장애 중 공지** — 무엇이 안 되나 · 얼마나 · 다음 소식은 언제를 세 문장으로 {추론}.",
+     "**회고 요약** — 한 단락 요약 + 조치 항목.[13]",
+     "**경영진 보고** — 기술 원인보다 영향과 재발 방지 약속 {추론}."
+    ]
+   },
+   "refs": [4, 12, 13],
+   "study": ["roblox-outage", "sre-incidents"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with at least one scripting or programming language to automate routine tasks (Python, Golang, or similar languages preferred).",
+   "short": "반복 일을 자동화할 스크립트 언어 하나(파이썬·Go 우대)를 쓸 줄 아는 것.",
+   "why": "업무 일곱째 줄(코딩으로 반복 일 자동화)을 위한 요건입니다.[1] 같은 팀 개발자 공고는 Go·C#·Java 를 적었습니다.[3]",
+   "level": {
+    "basic": "API 를 불러 JSON 을 읽고, 로그를 세고, 결과를 표로 내는 스크립트(위 경보 검토 예시 수준).",
+    "work": "장애 도구 — 채팅·호출 시스템·모니터링 API 를 묶어 '장애 열기' 명령 하나를 만드는 수준.",
+    "team": "Roblox 백엔드와 HashiCorp 도구(Consul·Nomad)가 Go 로 되어 있어 Go 코드를 읽을 수 있으면 진단에 도움이 됩니다.[4] {추론}"
+   },
+   "how_far": "Familiarity(익숙함)라 개발자 수준을 요구하지 않습니다.[1]",
+   "refs": [1, 3, 4],
+   "study": ["sre-toil"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree or equivalent experience in Computer Science, Computer Engineering, or a similar technical field",
+   "short": "컴퓨터 관련 학사 또는 그에 맞먹는 경력.",
+   "why": "or equivalent experience 가 붙어 있어 학위가 없어도 경력으로 대신할 수 있습니다.[1]",
+   "how_far": "8년 이상 경력 요건이 따로 있어 실제로는 경력이 더 중요합니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "A great communicator; you are able to explain complex systems clearly to stakeholders and fellow engineers.",
+   "short": "이해관계자와 동료 엔지니어에게 복잡한 시스템을 분명하게 설명하는 사람.",
+   "why": "'You Are' 칸 첫 줄입니다.[1] 장애 지휘자는 손이 아니라 말로 일합니다 — 누가 무엇을 하는지 정하고 바깥에 알리는 것이 지휘자의 몫입니다.[12][19]",
+   "how_far": "듣는 사람마다 말을 바꾸는 것 — 엔지니어에게는 원인과 가설, 경영진에게는 영향과 시간 {추론}.",
+   "refs": [1, 12, 19],
+   "study": ["pagerduty-response"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to operate in potentially ambiguous circumstances during a production incident.",
+   "short": "원인을 모르는 채로도 장애 중에 결정을 내리고 움직일 수 있는 사람.",
+   "why": "2021년 Roblox 는 장애 14시간이 넘도록 원인을 몰랐고, 그동안 서버 교체·스냅숏 되돌리기 같은 결정을 계속 내려야 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**모르는 채로 완화** — 원인을 몰라도 트래픽을 줄이거나 바뀐 것을 되돌린다.[4][12]",
+     "**결정 시각 정하기** — '30분 뒤 이 가설이 안 맞으면 다음으로' 처럼 시간을 정한다 {추론}.",
+     "**되돌릴 수 있는 것부터** — 되돌리기 어려운 조치는 나중에 {추론}."
+    ]
+   },
+   "refs": [4, 12],
+   "study": ["roblox-outage"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiar with the interactions of services in a distributed system.",
+   "short": "분산 시스템에서 서비스끼리 어떻게 부르고 기대는지(의존 관계) 아는 사람.",
+   "why": "2021년 장애에서 모니터링이 Consul 에 기대고 있었고, 모든 백엔드가 같은 Consul 클러스터에 기대 있어 피해가 커졌습니다.[4] 계정 팀은 의존 서비스의 SLI 를 따로 재고, 의존 서비스 약속(SLA)이 자기 약속과 맞아야 한다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**서비스 탐색** — 서비스가 서로의 주소를 찾는 시스템(Roblox 는 Consul)이 죽으면 전부가 영향을 받는다.[4]",
+     "**숨은 순환 의존** — 고치는 도구가 고장 난 시스템에 기대는 경우(2021년 모니터링).[4]",
+     "**재시도 폭주** — 한 서비스가 느려지면 부르는 쪽 재시도가 부하를 몇 배로 키운다.[3]"
+    ]
+   },
+   "refs": [3, 4, 6],
+   "study": ["roblox-outage", "roblox-reliability"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Tenacious towards driving challenging production incidents to resolution.",
+   "short": "어려운 장애를 끝까지 물고 늘어져 해결까지 가는 사람.",
+   "why": "공고 소개 문단에도 '끈질기게(tenaciously) 해결까지'가 같은 낱말로 들어 있습니다.[1] 2021년 장애는 사흘 동안 네 번의 실패한 시도 끝에 풀렸습니다.[4]",
+   "how_far": "해결은 복구에서 끝나지 않고 회고의 조치 항목이 끝날 때까지입니다 — 공고는 회고 때 서비스 팀과 조치 항목을 정하는 일도 같이 적었습니다.[1]",
+   "refs": [1, 4],
+   "study": ["roblox-outage"]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "샌머테이오 본사 기준 기본급 범위 안내. 실제 금액은 경력·지역 등으로 달라지고, 정규직은 주식도 받는다.",
+   "why": "공고 끝에 기본급 연 $230,980~$267,390 가 적혀 있습니다.[1] 회사는 직무·레벨·지역·성과 구간이 같으면 같은 연봉을 주는 공식형 보상을 쓴다고 밝혔습니다.[9]",
+   "how_far": "범위 밖일 수도 있다고 적었지만, 공식형 보상이라 **어느 레벨로 판정되느냐**가 금액을 정할 가능성이 큽니다 {추론}. 위 '연봉' 칸 참고.",
+   "refs": [1, 9]
+  }
+ ],
+ "resources": [
+  {
+   "id": "roblox-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Daniel Sturman 외 · Roblox · 2022-01",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 회사가 겪은 가장 긴 장애의 시간표·실패한 가설·복구 순서·조치 항목. 장애 지휘·포스트모템·분산 의존 요건을 이 한 편으로 연습할 수 있다."
+  },
+  {
+   "id": "roblox-records",
+   "title": "The Infrastructure Supporting Record-Breaking Experiences",
+   "by": "Anupam Singh · Roblox · 2025-06",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "월요일 장애 회고·임원 포함 주말 당번·운영 중 용량 시험(TACO Tuesday)·C3 대시보드 — 이 자리의 한 주가 어떻게 도는지 회사가 직접 쓴 글."
+  },
+  {
+   "id": "roblox-reliability",
+   "title": "Delivering Large-Scale Platform Reliability",
+   "by": "Alberto Covarrubias · Roblox · 2022-04",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/04/delivering-large-scale-platform-reliability",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Roblox 팀이 SLI·SLO 를 어떻게 재고, 모든 장애에 보고서를 쓰고, 경보를 매주 검토하는지. 감시·회고·자동화 요건의 사내 기준."
+  },
+  {
+   "id": "roblox-cells",
+   "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+   "by": "Daniel Sturman · Max Ross · Michael Wolf · Roblox · 2023-12",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "장애 뒤 셀 구조로 옮긴 이유와 방법. '신뢰성을 높이는 설계에 기여' 줄의 회사 사례."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 공학 (Site Reliability Engineering 한국어판)",
+   "by": "Betsy Beyer · Chris Jones · Jennifer Petoff · Niall Richard Murphy · O'Reilly (AI 번역판)",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/-/9798341654037/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "Google SRE 책의 한국어판. 당번·장애 관리·포스트모템·모니터링·잡일 줄이기 장이 이 공고의 업무 줄과 거의 일대일로 맞는다. 원서는 sre.google 에서 무료."
+  },
+  {
+   "id": "sre-incidents",
+   "title": "Site Reliability Engineering — 12장 Effective Troubleshooting · 14장 Managing Incidents · 15장 Postmortem Culture",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/managing-incidents/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "장애 지휘 역할 나누기, 비난 없는 포스트모템, 가설-시험 진단 순서. 업무 1·2·5줄의 교과서(무료 공개)."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Site Reliability Engineering — 11장 Being On-Call · 28장 Accelerating SREs to On-Call and Beyond",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "당번 한 번에 감당할 장애 수, 인계, 신입을 당번까지 키우는 훈련(Wheel of Misfortune). 당번·멘토링 줄에 맞는다."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — 6장 Monitoring Distributed Systems",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "네 가지 기본 신호(지연·트래픽·오류·포화)와 '사람을 깨울 경보만 남기라'는 원칙. 시스템 상태 감시 줄의 기본."
+  },
+  {
+   "id": "sre-workbook-alerting",
+   "title": "The Site Reliability Workbook — Alerting on SLOs",
+   "by": "Google · O'Reilly · 2018",
+   "kind": "doc",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "오류 예산 소진 속도로 경보를 거는 법(여러 시간창). 미리 손쓰기·경보 정리 요건을 숫자로 다룬다."
+  },
+  {
+   "id": "sre-workbook-incident",
+   "title": "The Site Reliability Workbook — Incident Response",
+   "by": "Google · O'Reilly · 2018",
+   "kind": "doc",
+   "url": "https://sre.google/workbook/incident-response/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "장애 대응 절차를 조직에 심는 사례와 훈련. '장애 관리 절차 구현을 이끈다' 줄에 맞는다."
+  },
+  {
+   "id": "sre-toil",
+   "title": "Site Reliability Engineering — 5장 Eliminating Toil",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "어떤 반복 일을 먼저 자동화할지 고르는 기준. 코딩으로 일상 업무 자동화 줄에 맞는다."
+  },
+  {
+   "id": "pagerduty-response",
+   "title": "PagerDuty Incident Response Documentation",
+   "by": "PagerDuty",
+   "kind": "doc",
+   "url": "https://response.pagerduty.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지휘자(IC)·부지휘·기록·소통 역할 카드와 지휘자 교육 과정을 공개한 문서. 절차를 처음 만들 때 거의 그대로 빌려 쓸 수 있다."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자원마다 사용률·포화·오류를 차례로 보는 진단 순서. 시스템 지식 요건을 장애 중 쓸 수 있는 꼴로 정리한다."
+  },
+  {
+   "id": "systems-performance",
+   "title": "Systems Performance: Enterprise and the Cloud (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "리눅스 CPU·메모리·파일시스템·네트워크 성능 분석의 교과서. 'Advanced knowledge of systems' 를 채우는 책."
+  },
+  {
+   "id": "network-1pct",
+   "title": "성공과 실패를 결정하는 1%의 네트워크 원리 (2판)",
+   "by": "츠토무 토네 · 이도희 옮김 · 성안당 · 2020",
+   "kind": "book",
+   "url": "https://www.aladin.co.kr/shop/common/wseriesitem.aspx?SRID=4883",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "브라우저에서 서버까지 DNS·TCP·IP·라우터를 한 줄로 따라가는 한국어 책. 네트워크 프로토콜 요건의 바닥을 다진다. 서점에서 품절로 보여 도서관·중고로 구해야 할 수 있다."
+  },
+  {
+   "id": "meta-outage",
+   "title": "More details about the October 4 outage",
+   "by": "Santosh Janardhan · Meta Engineering · 2021-10",
+   "kind": "doc",
+   "url": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "BGP·DNS 설정 하나가 전 서비스를 멈춘 사례. 네트워크 프로토콜 지식이 장애 지휘에 왜 필요한지 보여 준다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Roblox 장애 한 편 해부하기",
+   "time": "1주",
+   "goal": "2021년 장애를 시간표·가설·원인·조치 항목으로 다시 쓰고, 어디서 시간이 갔는지 말할 수 있다.",
+   "task": "Roblox 장애 보고서를 읽고 포스트모템 틀(영향·시간표·원인·잘된 것·조치 항목)에 맞춰 한국어로 두 쪽짜리 회고 문서를 직접 쓴다.",
+   "resources": ["roblox-outage", "sre-incidents"]
+  },
+  {
+   "title": "장애 지휘 절차 만들기",
+   "time": "1~2주",
+   "goal": "심각도 기준·역할 카드·호출 순서·공지 틀이 있는 장애 대응 문서를 쓸 수 있다.",
+   "task": "가상의 서비스 셋(로그인·매칭·결제)을 정하고 PagerDuty 문서를 본떠 심각도 표·지휘자 체크리스트·장애 공지 틀을 만든 뒤, 친구와 1단계 장애를 모의 훈련으로 돌려 본다.",
+   "resources": ["pagerduty-response", "sre-workbook-incident", "sre-oncall"]
+  },
+  {
+   "title": "SLO 와 경보",
+   "time": "2주",
+   "goal": "SLO 를 정하고 오류 예산 소진 속도로 경보를 걸 수 있다.",
+   "task": "로컬에 Prometheus·Grafana 를 띄우고 가짜 API 에 오류를 일부러 섞어, 99.9% SLO 의 소진 속도 경보(빠름·느림 두 창)를 걸고 경보가 언제 울리는지 기록한다.",
+   "resources": ["sre-monitoring", "sre-workbook-alerting", "roblox-reliability"]
+  },
+  {
+   "title": "시스템·네트워크 진단",
+   "time": "2~3주",
+   "goal": "느린 서버에서 CPU·메모리·디스크·네트워크 중 어디가 병목인지 증거로 가릴 수 있다.",
+   "task": "리눅스 가상 머신에 stress·tc(네트워크 지연 주입)로 문제를 하나씩 만들고 USE 방법 표를 채워 원인을 맞혀 본다. DNS 를 바꿔 트래픽 비율을 나누는 실험도 한다.",
+   "resources": ["use-method", "systems-performance", "network-1pct", "meta-outage"]
+  },
+  {
+   "title": "반복 일 자동화",
+   "time": "1주",
+   "goal": "경보 기록·장애 기록을 읽어 주간 보고를 자동으로 내는 스크립트를 만들 수 있다.",
+   "task": "3단계에서 쌓인 경보 기록을 파이썬이나 Go 로 읽어 '울렸지만 조치 없는 경보' 목록과 서비스별 월간 SLI 표를 뽑는 명령을 만든다.",
+   "resources": ["sre-toil", "roblox-reliability"]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230,980 ~ $267,390**(샌머테이오 본사 기준)이 적혀 있고, 정규직은 따로 **주식 보상**을 받는다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,980",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 시작 기본급. 경력·지역·시장 상황에 따라 범위 밖일 수도 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $267,390",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 정규직은 주식 보상 대상이다 [1]"
+   },
+   {
+    "label": "같은 팀 Senior Software Engineer, Reliability 기본급",
+    "value": "연 $243,290 ~ $295,250",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Reliability 팀의 장애 견딤 라이브러리·카나리·부하 시험 도구를 만드는 개발 자리(4년 이상) [3]"
+   },
+   {
+    "label": "Engineering Manager - Reliability Engineering 기본급",
+    "value": "연 $295,250 ~ $345,040",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Site Reliability 팀 매니저 자리(Head of Reliability Engineering 직속) [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 미국 공고에는 숫자가 있다 [22]. Roblox 는 직무·레벨·지역·성과 구간이 같으면 같은 연봉을 주는 공식형 보상을 쓰고, 주식은 분기마다 나눠 새로 준다고 밝혔다 [9]. 이 자리는 이름이 Principal 이지만 같은 팀 시니어 개발 자리보다 범위가 낮다 — 운영(Engineering Operations) 직무 계열의 레벨표가 개발 계열과 다른 것으로 보인다 {추론}. 10-K 에는 직원 평균 급여가 나오지 않아 회사 평균 줄은 싣지 않았다 [11]."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식 보상", "detail": "정규직 모두 대상. 분기마다 새 주식을 주는 방식(연간 목표를 네 번에 나눠 줌), 기대 이상 성과에 재량 주식"},
+   {"name": "공식형 보상", "detail": "직무·레벨·지역·성과 구간이 같으면 같은 연봉"},
+   {"name": "사내 식사", "detail": "아침·점심·간식·음료를 사내 식당에서"},
+   {"name": "건강 측정", "detail": "사내 생체 검사·DEXA(체성분) 촬영, 착용형 기기 비용 지원"},
+   {"name": "운동", "detail": "사내·온라인 1:1 건강 코칭"},
+   {"name": "마음 건강", "detail": "직원과 부양가족 1인당 연 25회 상담·치료 지원"},
+   {"name": "출근", "detail": "사무실 근무자는 화·수·목 출근, 월·금은 선택"}
+  ],
+  "note": "주식 대상과 출근 요일은 이 공고 [1], 나머지는 Roblox 보상·복지 책임자가 쓴 2025년 4월 공식 글 [9]이다. 채용 사이트의 보상 안내는 지역·고용 형태마다 자격이 다르다고 적었다 [10]. 당번 수당·의료보험·퇴직연금(401k) 세부는 공식 자료에서 확인하지 못해 싣지 않았다."
+ },
+ "location": {
+  "name": "Roblox 본사 (샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, CA 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+  "note": "공고 근무지는 'San Mateo, CA, United States' 이고 [1], 주소는 2025년 10-K 표지의 본사 주소다 [11]. 미국 비자 일부 종류는 고용이 어렵고 H-1B 신규 후원도 지금은 못 할 수 있다고 공고가 적었다 [1]."
+ },
+ "fit": {
+  "good": [
+   "장애가 나면 오히려 침착해지고, 방 안을 정리하는 게 편한 사람[1][12]",
+   "고치는 것만큼 '왜 났나'를 끝까지 파는 게 즐거운 사람[1][13]",
+   "남의 서비스·다른 팀 사람과 일하는 게 자연스러운 사람[1][4]",
+   "말과 글로 복잡한 일을 짧게 줄이는 데 자신 있는 사람[1]"
+  ],
+  "hard": [
+   "사건 관리자 당번을 선다 — 큰 장애는 밤·주말을 가리지 않는다[1][5]",
+   "SRE 계열 경력 8년 이상이 기준이다[1]",
+   "코드를 많이 쓰는 개발 자리를 원하면 같은 팀 개발 공고가 더 맞다[3]",
+   "미국 비자 지원이 제한적이다[1]"
+  ]
+ },
+ "interview": [
+  {"q": "Consul 같은 서비스 탐색 시스템이 느려져 전 서비스가 흔들립니다. 원인은 모릅니다. 처음 30분 동안 무엇을 하겠어요?", "a": "2021년 73시간 장애의 실제 첫 장면.[4]"},
+  {"q": "복구했는데 사용자가 한꺼번에 들어오면 다시 쓰러질 것 같습니다. 어떻게 들이죠?", "a": "Roblox 가 DNS 로 약 10%씩 들인 방법.[4]"},
+  {"q": "모니터링이 장애 난 시스템에 기대고 있어 아무것도 안 보입니다. 어떻게 하겠어요? 다음엔 어떻게 막죠?", "a": "2021년 장애의 순환 의존과 조치 항목.[4]"},
+  {"q": "회고에서 나온 조치 항목을 서비스 팀이 몇 달째 안 합니다. 어떻게 하겠어요?", "a": "회고에서 서비스 팀과 조치 항목을 정하는 것이 이 자리의 일.[1][6]"},
+  {"q": "토요일 몰림에 경보가 수백 개 울립니다. 무엇부터 보고, 다음 주에 무엇을 고치겠어요?", "a": "회사가 직접 쓴 주말 상황과 매주 경보 검토.[5][6]"}
+ ],
+ "sources": [
+  {"n": 1, "title": "Roblox 채용 · Principal Reliability Operations Engineer", "url": "https://careers.roblox.com/jobs/8287855", "kind": "posting", "date": "2026-10 게시, 2026-12 갱신", "note": "Engineering Operations · Infrastructure 그룹 · Reliability Response 시니어 매니저 보고 · 급여 범위. Greenhouse 공개 API 로 원문 구조(You Will·You Have·You Are) 확인"},
+  {"n": 2, "title": "Roblox 채용 · Engineering Manager - Reliability Engineering", "url": "https://careers.roblox.com/jobs/8283711", "kind": "posting", "date": "2026-10 게시", "note": "Site Reliability 팀 매니저 · Head of Reliability Engineering 보고 · 급여 범위"},
+  {"n": 3, "title": "Roblox 채용 · Senior Software Engineer, Reliability", "url": "https://careers.roblox.com/jobs/8283709", "kind": "posting", "date": "2026-11 게시", "note": "같은 Reliability 팀 · 재시도·회로 차단기·적응형 동시성 제한 라이브러리, 카나리·부하 시험 도구 · 급여 범위"},
+  {"n": 4, "title": "Roblox Return to Service 10/28-10/31 2021", "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021", "kind": "company", "date": "2022-01", "note": "73시간 장애 보고서 · 시간표, 네 번의 가설, Consul 스트리밍·BoltDB 원인, DNS 로 10%씩 복귀, 모니터링 순환 의존, 조치 항목"},
+  {"n": 5, "title": "The Infrastructure Supporting Record-Breaking Experiences", "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games", "kind": "company", "date": "2025-06", "note": "SVP Engineering · 요일별 운영(월 장애 회고·화 용량·목 업데이트 검토·금 클라우드), 임원 포함 당번, TACO Tuesday·장애 주입, C3, 마이크로서비스 약 1,600개"},
+  {"n": 6, "title": "Delivering Large-Scale Platform Reliability", "url": "https://about.roblox.com/newsroom/2022/04/delivering-large-scale-platform-reliability", "kind": "company", "date": "2022-04", "note": "Account Identity 팀 수석 · SLI/SLO/SLA, 모든 장애에 팀 보고서, 월간 신뢰성 보고서, 매주 경보 검토"},
+  {"n": 7, "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient", "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient", "kind": "company", "date": "2023-12", "note": "셀 구조, 월간 사용자 가동률 목표 99.99%"},
+  {"n": 8, "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox", "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox", "kind": "company", "date": "2024-07", "note": "Infrastructure 그룹 소개 · 가용성을 핵심 지표로"},
+  {"n": 9, "title": "Health, Wealth, Happiness (Roblox Total Rewards)", "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness", "kind": "company", "date": "2025-04", "note": "VP Total Rewards · 공식형 보상, 분기 주식, 복지"},
+  {"n": 10, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "복지 자격은 지역·고용 형태별로 다르다는 안내"},
+  {"n": 11, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "date": "2026-02", "note": "본사 주소"},
+  {"n": 12, "title": "Google SRE Book · 14장 Managing Incidents", "url": "https://sre.google/sre-book/managing-incidents/", "kind": "reference", "note": "장애 지휘 역할 분리·상황판·공지 — Roblox 자료 아님"},
+  {"n": 13, "title": "Google SRE Book · 15장 Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "비난 없는 포스트모템"},
+  {"n": 14, "title": "Google SRE Book · 11장 Being On-Call", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference", "note": "당번 한 번에 장애 2건 정도, 인계, 모의 훈련"},
+  {"n": 15, "title": "Google SRE Book · 6장 Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 기본 신호, 경보 원칙"},
+  {"n": 16, "title": "Google SRE Workbook · Alerting on SLOs", "url": "https://sre.google/workbook/alerting-on-slos/", "kind": "reference", "note": "오류 예산 소진 속도 경보"},
+  {"n": 17, "title": "Google SRE Book · 5장 Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference", "note": "잡일 정의와 50% 상한"},
+  {"n": 18, "title": "Google SRE Book · 12장 Effective Troubleshooting", "url": "https://sre.google/sre-book/effective-troubleshooting/", "kind": "reference", "note": "관찰 → 가설 → 시험 순서"},
+  {"n": 19, "title": "PagerDuty Incident Response Documentation", "url": "https://response.pagerduty.com/", "kind": "reference", "note": "지휘자·부지휘·기록·소통 역할, 지휘자는 직접 조작하지 않음, 지휘자 교육 과정 — Roblox 자료 아님"},
+  {"n": 20, "title": "Brendan Gregg · The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "reference", "note": "사용률·포화·오류 진단 순서"},
+  {"n": 21, "title": "Meta Engineering · More details about the October 4 outage", "url": "https://engineering.fb.com/2021/10/05/networking-traffic/outage-details/", "kind": "reference", "date": "2021-10", "note": "BGP 경로 철회로 인한 전면 장애"},
+  {"n": 22, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "공고 급여 범위 표기 의무(2023~)"},
+  {"n": 23, "title": "Google SRE Workbook · Incident Response", "url": "https://sre.google/workbook/incident-response/", "kind": "reference", "note": "장애 대응 절차 도입 사례와 훈련"}
+ ],
+ "caveat": "Roblox Reliability 팀이나 장애 대응 조직이 직접 한 발표 영상은 찾지 못해 받은 영상이 없다. 회사 근거는 2021년 장애 보고서·2025년 인프라 글·2022년 신뢰성 글·2023년 셀 글과 같은 팀 공고 둘이다. 사내 장애 등급 기준·당번 주기·당번 수당·쓰는 장애 관리 도구는 공개되지 않아 Google SRE·PagerDuty 공개 문서로 '보통 이런 것'을 보였다. 2021년 장애 시간표 예시의 숫자는 회사 보고서의 시각이고, 나머지 예시 숫자는 가상이다. 2026-12-10 기준."
+}

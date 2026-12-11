@@ -1,0 +1,1111 @@
+{
+ "id": "coupang-taipei-staff-data-scientist-scm",
+ "company": "쿠팡 (Coupang)",
+ "role": "Staff Data Scientist (SCM, Taipei)",
+ "team": "공급망 관리(SCM) 기술 팀",
+ "jobs": [
+  "ats-greenhouse:coupang:8124212"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "쿠팡 공급망(SCM)에서 **얼마나 팔릴지 · 언제 들어올지 · 어느 센터에 얼마나 둘지**를 통계·머신러닝·최적화(OR)로 계산해, 사람이 하던 발주·배분 결정을 자동으로 내리게 만드는 자리입니다.[1] 대만 로켓배송(익일 배송)과 해외 직구(로켓직구)가 무대입니다.[1]",
+  "env": "같은 조직의 서울 공고는 이 팀의 질문을 '어느 업체에서 살까 · 얼마나 살까 · 재고를 어디에 둘까 · 센터마다 얼마를 둘까'로 적었습니다.[8] 쿠팡은 입고 트럭 수를 LightGBM 으로 예측해 날짜 변경을 67.9% 줄였고[2], 주문마다 수천 경로를 OR 모델로 골라 100곳 넘는 센터에 나눕니다.[4]",
+  "oneline": "분석 보고서보다 **결정을 대신 내리는 모델을 운영에 올리고, 올린 뒤 실제로 돈·재고가 얼마나 바뀌었나를 재는** 시니어 실무자. 정량 전공 + 경력 5년 이상이 문턱이고, 근무지는 타이베이입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Collaborate closely with cross-functional teams, including product, engineering, and business, to identify opportunities for enhancing our technology products,",
+   "short": "제품·엔지니어링·사업 팀과 붙어 SCM 기술 제품에서 고칠 곳을 먼저 찾아내는 일.",
+   "why": "공급망의 결정은 여러 부서가 나눠 갖습니다. 쿠팡의 주문 배분 시스템은 물류센터 운영·운송 운영·운영 설계·재무·제품 다섯 부서와 함께 설계됐고[4], SCM 팀에는 엔지니어·PM·데이터 과학자·비즈니스 분석가·운영자가 섞여 있습니다.[3] 대만 사업은 언어·시간대·통화·법규가 달라 한국 시스템을 그대로 쓰지 못하고 '세계화'하는 중입니다.[6]",
+   "actually": {
+    "items": [
+     "**요청을 숫자 목표로** — \"재고가 많다\"를 '재고 일수를 몇 일 줄이되 품절률은 지금 이하' 처럼 줄일 값과 지킬 값으로 나눈다.{추론}",
+     "**결정 단위 정하기** — 상품 × 센터 × 날짜마다인지, 업체 × 주마다인지. 같은 조직 공고가 적은 네 질문(업체·수량·위치·센터별 양)이 결정 단위의 예다.[8]",
+     "**부서마다 다른 비용 합의** — 입고 예측 모델은 '많게 예측'을 최대한 줄이고 '적게 예측'은 받아들일 수준에서 멈추기로 관련 부서와 합의한 뒤 만들었다.[2]",
+     "**대만만의 조건 찾기** — 통화(NT$)·공휴일·현지 업체 납기·직구 상품의 국경 운송처럼 한국 모델에 없던 칸.[6] {추론}"
+    ]
+   },
+   "how_far": "무엇을 바꿀지는 제품·사업 쪽이 정하고, 이 자리는 **그 요구를 풀 수 있는 수학 문제로 다시 쓰고 '이건 데이터로 안 된다'를 말하는 것**까지 맡습니다. Staff 직급이라 문제를 받아 오는 사람이 아니라 먼저 찾아 제안하는 쪽입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    8
+   ],
+   "study": [
+    "rules-ml",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "translating ambiguous business requirements into practical solutions.",
+   "short": "흐린 요구를 '무엇을 예측하고 무엇을 최적화할지' 정한 풀 수 있는 문제로 옮기는 일.",
+   "why": "같은 SCM 질문도 무엇을 맞히느냐에 따라 답이 달라집니다. 쿠팡은 '입고 트럭이 모자라다'는 불만을 '예약 때 트럭 수를 예측'하는 문제로 바꿔 풀었고, 예약 시스템이 그 값을 바로 보여 주게 붙였습니다.[2]",
+   "actually": {
+    "items": [
+     "**문장 → 수식** — '재고가 많다' → 목적(재고 비용 최소)·제약(품절률 상한)·결정 변수(상품 × 센터 발주량).[9] {추론}",
+     "**실용 우선** — 정확한 최적보다 지금 쓰는 시스템에 붙어 매일 돌아가는 해법. 쿠팡 입고 모델도 기존 예약 시스템이 부르는 엔드포인트로 들어갔다.[2]"
+    ]
+   },
+   "how_far": "문제 정의서 한 장(목표·변수·제약·데이터·평가)을 써서 제품·운영과 합의하는 것까지입니다.{추론}",
+   "refs": [
+    2,
+    9
+   ],
+   "study": [
+    "rules-ml",
+    "coupang-inbound"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct comprehensive research and analysis to inform model development, establishing metrics and success criteria for evaluating solution effectiveness",
+   "short": "모델을 만들기 전에 \"무엇을 맞히면 성공인가\"를 숫자로 먼저 정해 두는 일.",
+   "why": "공급망 예측은 틀리는 방향마다 값이 다릅니다. 쿠팡의 입고 예측 글은 적게 예측(입고 지연)과 많게 예측(도크 낭비)을 따로 세고, 업체가 스스로 적던 값(적게 8.71%·많게 44.45%)을 기준선으로 두었습니다.[2]",
+   "actually": {
+    "items": [
+     "**기준선 먼저** — 지금 방식(업체 자기 신고, 지난주 판매량 그대로)이 얼마나 틀리는지부터 잰다. 쿠팡 입고 모델의 비교 대상도 업체 신고값이었다.[2]",
+     "**오차를 방향별로** — 적게/많게 비율, 판매량으로 가중한 절대 오차(WAPE), 모자람에 더 벌점을 주는 분위수 손실.[2][14]",
+     "**사업 지표로 번역** — 품절률·재고 일수·입고 날짜 변경 건수. 쿠팡은 마지막 숫자(날짜 변경 67.9% 감소)로 효과를 보고했다.[2]",
+     "**미리 정한 합격선** — 같은 조직 서울 공고는 탐색 분석과 성공 지표 정의를 첫 업무로, 오프라인 백테스트와 A/B 테스트를 검증 방법으로 적었다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "적게·많게를 따로 센다 (가상 값, 직접 돌린 출력)",
+     "body": "평균 오차 하나로는 '모자라서 못 판 것'과 '남아서 쌓인 것'이 섞입니다. 같은 예측을 방향별로 나눠 보면 이렇습니다.",
+     "lang": "python",
+     "code": "actual   = [10, 12,  8, 15, 9]\nforecast = [11, 10,  8, 20, 9]\nunder = sum(f < a for a, f in zip(actual, forecast)) / len(actual)\nover  = sum(f > a for a, f in zip(actual, forecast)) / len(actual)\nwape  = sum(abs(a - f) for a, f in zip(actual, forecast)) / sum(actual)\nprint(f\"적게 {under:.0%} · 많게 {over:.0%} · WAPE {wape:.1%}\")\n# 적게 20% · 많게 40% · WAPE 14.8%"
+    }
+   ],
+   "how_far": "어느 쪽 오류를 더 싫어할지는 운영·재무가 정합니다.[2] 이 자리는 **그 선택이 숫자로 무엇을 뜻하는지 보여 주고, 합격선을 모델을 보기 전에 적어 두는 것**까지 합니다.{추론}",
+   "refs": [
+    2,
+    9,
+    14
+   ],
+   "study": [
+    "coupang-inbound",
+    "fpp3",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deliver data-driven solutions to support automated decision-making at scale,",
+   "short": "예측(ML)과 결정(OR)을 이어, 사람이 매일 하던 발주·배분 판단을 시스템이 대신 내리게 하는 일.",
+   "why": "공고는 이 팀의 목표를 '공급망 관리 자동화'의 비전을 만들고 실행하는 것이라고 적었습니다.[1] 쿠팡은 머신러닝 플랫폼 글에서 수백만 상품의 수요·공급·가격을 예측한다고 밝혔고[7], 주문 배분은 OR 모델로 주문마다 수천 경로를 따져 총 풀필먼트 비용을 줄입니다.[4]",
+   "actually": {
+    "intro": "예측 → 결정 → 실행이 이어지는 흐름입니다.",
+    "items": [
+     "**예측** — 상품 × 날짜 수요. 쿠팡은 계절·날씨·지역·월드컵 같은 행사와 과거 주문으로 수요를 예측해 업체 생산·납품 계획과 맞추는 시스템을 특허 출원했다(상용화 시점 미정).[10]",
+     "**결정** — 예측을 받아 발주량·센터 배분을 정한다. 서울 SCM 공고는 혼합정수계획(MIP)·선형계획·시뮬레이션을 적었다.[9]",
+     "**규모** — 대만 공고 한 줄에 '수백만 상품 × 여러 센터 × 매일'이 들어간다. 대만 물류센터는 타오위안 등 네 곳이다.[12]",
+     "**안전하게 올리기** — 쿠팡은 새 배분 모델을 디지털 트윈(실제 주문을 그림자 환경에서 똑같이 돌려 보는 시뮬레이션)에 먼저 돌려 운영 결과와 비교한 뒤 올렸다.[4][5]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "공급망 자동 결정의 보통 흐름 {추론}[8][9]",
+     "steps": [
+      "데이터 · 주문·재고·입고·업체 납기",
+      "수요 예측 · 상품 × 센터 × 날짜",
+      "리드타임·충족률 예측 · 업체 × 상품",
+      "발주·배분 최적화 · 비용 최소, 품절 제약",
+      "실행 · 발주서·입고 예약",
+      "사후 측정 · 품절률·재고 일수"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "예측을 결정으로 — 뉴스벤더(신문팔이) 공식 (가상 값, 직접 돌린 출력)",
+     "body": "하루 수요가 평균 100·표준편차 20이고, 하나 모자라면 3,000원을 놓치고 하나 남으면 1,000원을 잃는다면, 맞는 발주량은 평균(100)이 아니라 수요 분포의 75% 지점입니다.[15][33]",
+     "lang": "python",
+     "code": "from statistics import NormalDist\ncu, co = 3000, 1000          # 모자랄 때 손해, 남을 때 손해\nratio = cu / (cu + co)\nq = NormalDist(100, 20).inv_cdf(ratio)\nprint(f\"임계비 {ratio:.2f} -> 발주량 {q:.1f}개\")\n# 임계비 0.75 -> 발주량 113.5개"
+    }
+   ],
+   "how_far": "모델을 서비스로 올리는 일은 ML 엔지니어·소프트웨어 엔지니어와 함께 합니다.[9] 이 자리는 **예측과 결정 규칙을 설계하고, 그 결과가 운영 비용을 실제로 줄이는지 책임지는 것**까지입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    7,
+    8,
+    9,
+    10,
+    12,
+    15,
+    33
+   ],
+   "study": [
+    "fpp3",
+    "snyder-shen",
+    "or-tools"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "leveraging advanced Statistics, Machine Learning, and Operations Research techniques to optimize business processes and make data-driven decisions/predictions",
+   "short": "통계(분포)·머신러닝(예측)·OR(최적화) 세 도구를 문제에 맞게 골라 섞어 쓰는 일.",
+   "why": "같은 조직 서울 공고는 도구를 XGBoost·LightGBM, RNN·LSTM 예측, 혼합정수·선형계획과 시뮬레이션으로 나눠 적었습니다.[9] 쿠팡 배분은 OR 모델과 전통 방법을 섞고[4], 입고는 ML 예측을 씁니다.[2]",
+   "actually": {
+    "items": [
+     "**통계** — 수요가 어떻게 흩어지는지(분포)와 신뢰구간. 안전재고·발주량 계산의 바탕이다.[15]",
+     "**머신러닝** — 상품 × 센터 × 날짜 수요, 리드타임, 입고 트럭 수 같은 '값 맞히기'.[2][13]",
+     "**OR** — 예측을 받아 비용 최소의 발주·배분을 고르기.[4][21]"
+    ]
+   },
+   "how_far": "세 분야를 모두 깊게가 아니라, **어느 문제에 어느 도구가 맞는지 고르고 둘을 이어 붙일 줄 아는** 수준입니다.{추론}",
+   "refs": [
+    2,
+    4,
+    9,
+    13,
+    15,
+    21
+   ],
+   "study": [
+    "fpp3",
+    "or-tools",
+    "snyder-shen"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze/solve complex data problems using innovative methods, such as deep learning, and communicate findings to technical and non-technical stakeholders through clear and concise reports and presentations",
+   "short": "딥러닝 같은 새 방법을 써 보되, 결과는 운영자가 바로 결정할 수 있게 짧게 보고하는 일.",
+   "why": "같은 조직 서울 공고는 XGBoost·LightGBM 과 함께 RNN·LSTM 예측을, 다른 서울 공고는 지도·비지도·강화학습과 LLM 을 적었습니다.[8][9] 그러나 결정을 바꾸는 사람은 센터 운영자·구매 담당이라 숫자를 그들 말로 바꿔야 합니다.[3][4]",
+   "actually": {
+    "items": [
+     "**트리 모델이 기본선** — 월마트 판매 4만 2천여 시계열을 맞히는 공개 대회(M5)에서 1위는 LightGBM 여러 개를 묶은 방법이었다.[13] 쿠팡 입고 예측도 LightGBM 이다.[2]",
+     "**딥러닝이 이기는 자리** — 상품 수만 개를 한 모델로 함께 배우는 확률 예측(DeepAR 같은 RNN 계열)은 판매 이력이 짧은 새 상품에서 도움이 된다.[18]",
+     "**보고는 결정 한 줄부터** — '무엇을 바꾸자 · 얼마를 아낀다 · 위험은 무엇' 순서. 그림은 한 장에 메시지 하나.[29] {추론}",
+     "**대만 현지와 한국·미국 팀** — SCM 팀은 시간대가 다른 PM·엔지니어와 일한다.[3] 대만 사업은 인도 개발 센터도 함께 맡는다.[6]"
+    ]
+   },
+   "how_far": "새 방법은 **기본선(트리 모델·단순 예측)보다 나은 만큼만** 의미가 있습니다. 딥러닝을 고집하기보다 비교표를 내고 고를 줄 아는 수준이면 됩니다.[13] {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    6,
+    8,
+    9,
+    13,
+    18,
+    29
+   ],
+   "study": [
+    "handson-ml",
+    "deepar",
+    "storytelling"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide analysis for launched solutions to quantify outcomes based on real-world results, identifying areas for improvement and opportunities for future development",
+   "short": "모델을 올린 뒤 \"실제로 품절·재고·비용이 얼마나 바뀌었나\"를 다른 요인과 갈라 재는 일.",
+   "why": "쿠팡 입고 모델은 오프라인 정확도뿐 아니라 '업체가 입고 날짜를 바꾼 건수 67.9% 감소'라는 운영 결과로 효과를 보고했습니다.[2] 서울 SCM 공고도 배포 뒤 모델이 낡아 가는지(드리프트) 지켜보는 일을 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**A/B 로 나눌 수 있을 때** — 센터나 상품군을 나눠 새 규칙/옛 규칙을 비교. 센터끼리 재고가 오가면 서로 섞이므로 나누는 단위를 조심한다.[16] {추론}",
+     "**나눌 수 없을 때** — 전체에 한꺼번에 올렸으면 이중차분(도입 전후 × 도입/미도입)이나 합성 통제로 효과를 추정한다.[17]",
+     "**다른 요인 걷어내기** — 같은 기간의 행사·날씨·신규 센터 개장이 효과를 부풀린다. 대만은 2026년 네 번째 센터를 열었다.[12]",
+     "**다음 과제 찾기** — 오차가 큰 상품군·센터를 모아 '새 상품·가전 전용 센터는 따로 학습' 같은 다음 일을 고른다. 쿠팡 입고 모델 글이 적은 다음 과제가 이 꼴이다.[2]"
+    ]
+   },
+   "how_far": "**효과 숫자에 신뢰구간과 '무엇을 걷어냈나'를 붙여 말할 수 있으면** 됩니다. 비용 절감액을 재무와 맞추는 일도 들어갑니다.[4] {추론}",
+   "refs": [
+    2,
+    4,
+    9,
+    12,
+    16,
+    17
+   ],
+   "study": [
+    "kohavi-ko",
+    "facure-causal"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's/Master's degree in mathematics/statistics, computer science/engineering, industrial engineering, operations research, or any other quantitative disciplines, with 5+ years of relevant experience working in industry or academia",
+   "short": "통계·전산·산업공학·OR 같은 정량 전공에 실무 또는 연구 5년 이상이 문턱이라서.",
+   "why": "이 자리는 확률(수요 분포)·최적화(선형·정수계획)·머신러닝을 함께 씁니다.[1] 산업공학·OR 이 전공 목록에 따로 들어간 것이 이 팀이 최적화를 얼마나 쓰는지 보여 줍니다.{추론} 같은 조직 서울 Staff 공고는 석사 이상·10년 이상으로 더 높았습니다.[9]",
+   "how_far": "학위 자체보다 **5년 동안 예측이나 최적화 모델을 실제 결정에 써 본 경험**이 중심입니다. 학계 경력도 쳐 줍니다.[1] {추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "snyder-shen",
+    "fpp3"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience in statistics/ML fundamentals and demonstrated experience in Python, SQL, and basic visualization tools (e.g., Tableau, Power BI)",
+   "short": "데이터를 SQL 로 직접 뽑고 Python 으로 모델을 짜고, 결과를 대시보드로 보여 줄 줄 알아야 해서.",
+   "why": "공급망 데이터는 주문·재고·입고·업체 납기 표에 흩어져 있어 직접 이어 붙여야 합니다.[2][8] 쿠팡 입고 모델은 2년 치 입고 요청 약 80만 건을 실제 트럭 수와 이어 만든 학습 데이터로 시작했습니다.[2]",
+   "level": {
+    "basic": "SQL JOIN·GROUP BY·날짜 함수 · Python pandas · 회귀·분류의 과적합·교차검증",
+    "work": "윈도우 함수로 상품별 이동평균·재고 흐름 · 시계열 교차검증(미래로 새지 않게) · 대시보드 한 장",
+    "team": "수백만 상품 × 날짜를 Spark 로 · 백테스트를 자동으로 돌려 비교표를 내기[9]"
+   },
+   "actually": {
+    "items": [
+     "**미래 정보 새지 않게** — 시계열은 무작위로 섞어 나누지 않고 시점 순서대로 '여기까지 배우고 그다음을 맞히기'를 반복한다(롤링 백테스트).[14]",
+     "**범주 변수 많음** — 센터·업체·카테고리처럼 범주가 많아 쿠팡 입고 모델은 범주를 그대로 다루는 LightGBM 을 골랐다.[2]",
+     "**대시보드** — 운영자가 매일 보는 품절·재고 일수·예측 오차 한 장. Tableau·Power BI 는 '기본' 수준이면 된다고 공고가 적었다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    8,
+    9,
+    14
+   ],
+   "study": [
+    "handson-ml",
+    "sql-recipe",
+    "fpp3"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong critical thinking skills and ability to solve ambiguous problems supported by solid knowledge of data science and machine learning fundamentals,",
+   "short": "\"무엇을 예측할지\"부터 스스로 정해 사업 문제를 풀 수 있는 수식으로 바꿔 본 경험이 필요해서.",
+   "why": "공고는 이 사람이 처음부터 해법을 만들거나 있는 것을 고치며 SCM 자동화 비전을 실행한다고 적었습니다.[1] 같은 질문도 무엇을 예측하느냐에 따라 답이 달라집니다 — 쿠팡은 '트럭이 몇 대 올까'를 업체 신고 대신 예측 문제로 바꿔 풀었습니다.[2]",
+   "actually": {
+    "items": [
+     "**예측 대상 고르기** — 판매량을 맞힐까, 품절 확률을 맞힐까, 바로 발주량을 낼까. 품절 기간의 판매량은 수요보다 작게 찍혀(검열된 수요) 그대로 학습하면 수요를 낮게 본다.[15] {추론}",
+     "**목적과 제약 나누기** — '비용 최소'가 목적이고 '센터 용량 · 품절률 상한'이 제약.[9]",
+     "**단순한 것부터** — 규칙·기본선 → 간단한 모델 → 복잡한 모델 순서. 구글 ML 규칙집의 첫 원칙과 같다.[31]"
+    ]
+   },
+   "how_far": "면접에서는 흐린 문제 하나를 받아 **목표·결정 변수·제약·데이터·평가 지표**를 차례로 적어 보는 수준을 볼 가능성이 큽니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    15,
+    31
+   ],
+   "study": [
+    "rules-ml",
+    "snyder-shen"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "with proven experience to formulate business problems to data science solutions",
+   "short": "사업 문제를 데이터 과학 문제로 바꿔 실제로 풀어 본 사례를 이력서에 보여 줘야 해서.",
+   "why": "'proven'은 해 본 사례를 보겠다는 뜻입니다.{추론} 쿠팡 입고 모델 글이 그런 사례의 모양 — 문제·기준선·모델·운영 결과 — 을 그대로 보여 줍니다.[2]",
+   "how_far": "사례 하나를 **문제 → 정의한 지표 → 기준선 대비 개선 → 운영 숫자** 순서로 2분 안에 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    2
+   ],
+   "study": [
+    "coupang-inbound",
+    "rules-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to conduct analysis independently for a business problem through data manipulation, hypothesis formulation, experiment design, and statistical analysis",
+   "short": "가설 → 실험 설계 → 통계 검정까지 남의 도움 없이 한 바퀴 돌릴 수 있어야 해서.",
+   "why": "공급망 바꿈은 비용이 커서 '바꿔 보고 맞으면 유지'가 어렵습니다. 그래서 쿠팡은 디지털 트윈으로 먼저 비교하고[4][5], 서울 SCM 공고는 백테스트와 A/B 테스트를 둘 다 적었습니다.[9]",
+   "actually": {
+    "items": [
+     "**가설을 숫자로** — '안전재고 기준을 바꾸면 품절률이 1%p 줄고 재고 일수는 2일 이하로 는다'처럼 둘 다 적는다.{추론}",
+     "**실험 단위** — 손님이 아니라 상품·센터·업체 단위로 나누는 일이 많다. 단위가 적으면(센터 4곳) 검정력이 모자라 기간을 늘리거나 짝지어 비교한다.[12][16] {추론}",
+     "**검정** — 비율(품절률)·평균(재고 일수)의 차이와 신뢰구간, 여러 지표를 동시에 볼 때의 거짓 양성.[16]"
+    ]
+   },
+   "refs": [
+    4,
+    5,
+    9,
+    12,
+    16
+   ],
+   "study": [
+    "kohavi-ko",
+    "facure-causal"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent written and verbal communication skills to effectively engage with technical and business stakeholders at all levels, including presentation development and delivery",
+   "short": "운영자·재무·엔지니어·임원에게 같은 결과를 각자의 말로 설명하고 설득해야 해서.",
+   "why": "쿠팡 배분 시스템은 다섯 부서와 함께 설계됐고[4], SCM 팀은 미국 PM·중국 엔지니어처럼 시간대가 다른 사람과 일합니다.[3] 대만 사업은 인도 개발 센터도 함께 맡습니다.[6] 공고는 영어로 쓰였고 전형도 전화·현장 면접입니다.[1]",
+   "how_far": "Staff 는 **결정을 바꾸게 만드는 글 한 장**을 쓸 수 있어야 합니다. 결론 → 근거 숫자 → 위험 → 요청 순서로.[32] {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    6,
+    32
+   ],
+   "study": [
+    "storytelling",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ability to model ambiguous business and operational problems at the appropriate level of abstraction, with a focus on delivering practical solutions",
+   "short": "현실을 다 넣지 않고, 결정을 바꿀 만큼만 단순하게 모델링해 실제로 쓰이게 만드는 능력.",
+   "why": "공급망을 그대로 다 담으면 풀 수 없을 만큼 커집니다. 쿠팡 배분 시스템도 실시간 입력(센터·운송 용량, 수백만 품목 재고, 자동화 설비 상태)을 그래프로 추려 Python 해법기로 풉니다.[4]",
+   "actually": {
+    "items": [
+     "**묶어서 풀기** — 상품 하나하나 대신 카테고리 × 센터로 먼저 풀고 나중에 나눈다.{추론}",
+     "**날짜 단위 고르기** — 분 단위 대신 하루·반나절. 결정이 하루 한 번이면 그 이상은 필요 없다.{추론}",
+     "**버릴 것 적기** — 무엇을 모델에 안 넣었는지 적어 두고 그 때문에 틀리는지 사후에 본다.{추론}"
+    ]
+   },
+   "refs": [
+    4
+   ],
+   "study": [
+    "snyder-shen",
+    "or-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced proficiency with machine learning frameworks, tools, and languages such as Python, R, Java, TensorFlow, and PyTorch, with experience building ML/DL models to handle large-scale datasets",
+   "short": "수백만 상품 규모의 데이터로 ML·딥러닝 모델을 직접 학습시켜 본 경험이 있으면 좋아서.",
+   "why": "쿠팡 ML 플랫폼은 수많은 모델이 동시에 학습돼 클라우드 비용이 클 만큼 규모가 크고, 피처 스토어(Feast)·서빙(Seldon)을 공용으로 씁니다.[7] 입고 모델은 SageMaker 엔드포인트로 예약 시스템에 붙었습니다.[2]",
+   "actually": {
+    "items": [
+     "**한 모델로 여러 시계열** — 상품마다 모델 하나가 아니라 전 상품을 한 모델로 학습(글로벌 모델). M5 상위권과 DeepAR 모두 이 방식이다.[13][18]",
+     "**학습 비용 관리** — 하이퍼파라미터를 매달 새 데이터로 베이지안 최적화로 다시 찾는다(쿠팡 입고 모델).[2]",
+     "**Java 가 들어간 이유** — 운영 시스템과 붙일 때 엔지니어와 같은 말을 쓰기 위해.{추론}"
+    ]
+   },
+   "refs": [
+    2,
+    7,
+    13,
+    18
+   ],
+   "study": [
+    "handson-ml",
+    "deepar"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven experience in AI/ML-driven demand forecasting, lead time prediction, causal models, fulfillment rate prediction, with the ability to collaborate with ML Engineers and Data Analysts to optimize model development and deployment",
+   "short": "수요·리드타임·충족률 예측과 인과 모델이 이 팀의 핵심 모델들이라서.",
+   "why": "쿠팡이 출원한 수요 예측 시스템은 업체 납기 기록을 넣고, 납기를 자주 놓치는 업체는 예상 매출 손실을 계산해 다른 업체로 바꾸는 것까지 다룹니다.[10] 이 넷이 서로 이어집니다 — 수요와 리드타임이 발주량을, 충족률이 '얼마가 실제로 들어올지'를 정합니다.[15]",
+   "actually": {
+    "items": [
+     "**수요 예측** — 상품 × 센터 × 날짜. 계절·날씨·지역·행사가 입력이다.[10]",
+     "**리드타임 예측** — 발주부터 입고까지 며칠 걸릴지. 평균뿐 아니라 흔들림이 중요하다(아래 예).[15]",
+     "**충족률(fill rate) 예측** — 주문한 수량 중 업체가 실제로 보내 줄 비율. 모자랄 것 같으면 다른 업체에 미리 나눠 시킨다.[8][10]",
+     "**인과 모델** — 할인·노출이 판매를 얼마나 바꾸나. 행사 기간 판매를 그대로 학습하면 평소 수요를 부풀린다.[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "리드타임이 흔들리면 안전재고가 커진다 (가상 값, 직접 돌린 출력)",
+     "body": "하루 수요 평균 100·표준편차 20, 리드타임 5일, 서비스 수준 95%. 리드타임이 ±2일만 흔들려도 안전재고가 네 배 넘게 늘어납니다 — 리드타임 예측이 수요 예측만큼 중요한 이유입니다.[15]",
+     "lang": "python",
+     "code": "from statistics import NormalDist\nz = NormalDist().inv_cdf(0.95)\nd, sd = 100, 20\nfor L, sL in [(5, 0), (5, 2)]:\n    ss = z * ((L * sd**2) + (d**2 * sL**2)) ** 0.5\n    print(f\"리드타임 {L}일 ±{sL}일 -> 안전재고 {ss:.0f}개\")\n# 리드타임 5일 ±0일 -> 안전재고 74개\n# 리드타임 5일 ±2일 -> 안전재고 337개"
+    }
+   ],
+   "how_far": "넷 다 깊을 필요는 없고, **하나를 운영에 올려 본 경험 + 나머지가 그것과 어떻게 이어지는지 설명**할 수 있으면 됩니다. 배포는 ML 엔지니어와 함께라고 공고가 적었습니다.[1] {추론}",
+   "refs": [
+    1,
+    8,
+    10,
+    15,
+    17
+   ],
+   "study": [
+    "fpp3",
+    "deepar",
+    "facure-causal",
+    "snyder-shen"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and implementing large-scale optimization solutions for complex business problems",
+   "short": "변수 수백만 개짜리 발주·배분 문제를 실제 시간 안에 푸는 최적화를 만들어 본 경험.",
+   "why": "쿠팡은 수백만 주문을 100곳 넘는 센터에 나누며 주문마다 수천 경로를 비교합니다.[4] 그 결과를 디지털 트윈 플랫폼으로 검증해 연 수천만 달러를 아꼈다고 밝혔습니다.[5]",
+   "actually": {
+    "items": [
+     "**선형·정수계획** — 비용 최소, 센터 용량·수요 충족을 제약으로. 서울 SCM 공고가 MIP·LP 를 적었다.[9]",
+     "**시간 안에 풀기** — 정답을 끝까지 찾기보다 '몇 분 안에 충분히 좋은 답'. 해법기(OR-Tools·Gurobi 등) 설정과 문제 쪼개기가 핵심이다.[21] {추론}",
+     "**스트림·배치** — 쿠팡 배분은 주문이 들어올 때마다(스트림) 계획하는 층과 모아서(배치) 계획하는 층이 따로 있다.[4]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 작은 배분 문제 (가상 값, 직접 돌린 출력)",
+     "body": "창고 A(120개)·B(100개)에서 북·중·남부(70·80·60개)로 보낼 때 개당 운송비가 A→(4,6,9), B→(8,5,3)이면, 경우를 다 세어 본 최소 비용은 910입니다. 실제 문제는 이 표가 수백만 칸이라 해법기가 필요합니다.[21]",
+     "lang": "python",
+     "code": "best = None\nfor a1 in range(71):            # A→북\n    for a2 in range(81):        # A→중\n        a3 = 120 - a1 - a2      # A 는 120개를 다 보낸다고 둔다\n        if not 0 <= a3 <= 60: continue\n        b1, b2, b3 = 70 - a1, 80 - a2, 60 - a3\n        if b1 + b2 + b3 > 100: continue\n        cost = 4*a1 + 6*a2 + 9*a3 + 8*b1 + 5*b2 + 3*b3\n        if best is None or cost < best[0]:\n            best = (cost, (a1, a2, a3), (b1, b2, b3))\nprint(\"총비용\", best[0], \" A→\", best[1], \" B→\", best[2])\n# 총비용 910  A→ (70, 50, 0)  B→ (0, 30, 60)"
+    }
+   ],
+   "refs": [
+    4,
+    5,
+    9,
+    21
+   ],
+   "study": [
+    "or-tools",
+    "snyder-shen"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in developing and deploying advanced algorithms, including decomposition methods, heuristics/metaheuristics, and hybrid methods",
+   "short": "해법기 한 번으로 안 풀리는 큰 문제를 쪼개 풀거나(분해), 빠른 근사 해법을 만들 줄 알면 좋아서.",
+   "why": "공급망 문제는 그대로 넣으면 해법기가 시간 안에 못 풉니다. 쿠팡 배분은 OR 모델과 '더 전통적인 방법'을 섞어 쓴다고 밝혔습니다 — 이 줄의 '하이브리드'와 같은 뜻입니다.[4] {추론}",
+   "actually": {
+    "items": [
+     "**분해(Benders 등)** — '어느 센터를 쓸지' 같은 큰 결정(주 문제)과 '그때 얼마씩 보낼지'(부 문제)를 나눠 번갈아 푼다.[19]",
+     "**휴리스틱** — 탐욕 배정·규칙 기반처럼 빠르지만 최적은 아닌 방법. 실시간 응답이 필요한 곳에 쓴다.{추론}",
+     "**메타휴리스틱** — 담금질·유전 알고리즘·지역 탐색처럼 해를 조금씩 바꿔 가며 더 나은 해를 찾는 틀.[20]",
+     "**하이브리드** — 휴리스틱으로 초기 해를 주고 해법기가 다듬기, 혹은 ML 예측으로 탐색 범위를 줄이기.{추론}"
+    ]
+   },
+   "how_far": "직접 해법기를 짜는 수준이 아니라 **문제 크기를 보고 '정확히 풀기 / 쪼개기 / 근사하기'를 고르고, 근사가 최적과 얼마나 먼지(갭) 재는** 수준입니다.{추론}",
+   "refs": [
+    4,
+    19,
+    20
+   ],
+   "study": [
+    "metaheuristics",
+    "or-tools"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with Big Data ecosystem (Spark, Hive, HBase) and SQL/NoSQL (Redis/MongoDB) for handling complex data transformations and analysis",
+   "short": "학습 데이터가 노트북에 안 들어가는 크기라 Spark·Hive 로 직접 가공할 줄 알면 좋아서.",
+   "why": "상품 × 센터 × 날짜 표는 금방 수십억 줄이 됩니다.{추론} 쿠팡 데이터 플랫폼은 Hadoop 위 Hive 에서 시작해 EMR 위 Spark 마트로 옮겨 왔고[22], 배분 시스템은 그래프를 NoSQL DB 에 둡니다.[4]",
+   "actually": {
+    "items": [
+     "**Spark·Hive** — 피처 테이블(상품별 지난 7·28일 판매, 행사 여부)을 날짜별로 쌓는다. 파티션을 날짜로 나눠 백테스트 때 과거 시점만 읽는다.[22][30] {추론}",
+     "**Redis·MongoDB** — 모델이 실시간으로 읽는 값(현재 재고·최근 예측)을 빠르게 꺼내는 저장소. 공고는 '익숙함' 수준을 적었다.[1]"
+    ]
+   },
+   "how_far": "클러스터 운영은 데이터 플랫폼 팀 몫입니다. 이 자리는 **큰 표를 직접 만들고 느리면 왜 느린지(셔플·파티션) 알아보는** 수준이면 됩니다.{추론}",
+   "refs": [
+    1,
+    4,
+    22,
+    30
+   ],
+   "study": [
+    "spark-docs",
+    "sql-recipe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A deep understanding of the e-commerce business domain and the ability to apply cutting-edge models into production environments, driving measurable results",
+   "short": "이커머스 공급망이 어떻게 돈을 벌고 잃는지 알고, 새 모델을 운영에 올려 숫자로 성과를 낸 경험.",
+   "why": "쿠팡 회장은 2026년 1분기 실적 발표에서 손실 요인 중 하나로 '재고 비용 부담'을 들었습니다.[10] 대만은 2022년 로켓배송을 시작해 익일 배송을 섬의 약 70%까지 넓혔고[12], 쿠팡은 대만을 글로벌 성장의 핵심 거점으로 보고 있습니다.[11]",
+   "actually": {
+    "items": [
+     "**직매입 구조** — 로켓배송은 쿠팡이 사서 쌓아 두고 파는 구조라 예측이 틀리면 재고가 쿠팡 장부에 남는다.[1][10] {추론}",
+     "**해외 직구** — 로켓직구는 한국·미국 등에서 들여오는 상품이라 리드타임이 길고 흔들린다.[1] {추론}",
+     "**측정 가능한 결과** — '모델 정확도 몇 %' 보다 '품절 몇 % 감소·재고 몇 억 감소'처럼 사업 숫자로 말한다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "coupang-inbound",
+    "coupang-fo"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "예측 숫자가 실제 발주·트럭·창고로 바뀌는 걸 보고 싶은 사람[2][4]",
+   "통계·ML 과 최적화(OR)를 둘 다 다뤄 보고 싶은 사람[1]",
+   "모델 정확도보다 '그래서 비용이 얼마나 줄었나'가 궁금한 사람[2]",
+   "대만에서 커지는 사업의 시스템을 처음부터 만들고 싶은 사람[1][11]"
+  ],
+  "hard": [
+   "효과가 늦게, 다른 요인과 섞여 나타나 성과를 증명하기 어렵다[16] {추론}",
+   "한국·미국·인도·대만 팀과 시간대·언어를 넘어 일한다[3][6]",
+   "최신 딥러닝보다 단순한 기본선이 이기는 경우가 많아 '새 기술' 욕심을 내려놔야 할 때가 있다[13]",
+   "근무지가 타이베이라 이주와 현지 처우를 따로 따져야 한다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "입고 트럭 수를 예측할 때 적게 예측하는 것과 많게 예측하는 것 중 무엇을 더 줄여야 할까요? 누가 정하나요?",
+   "a": "쿠팡이 실제로 관련 부서와 합의해 정한 문제.[2]"
+  },
+  {
+   "q": "하나 모자랄 때 3,000원, 남을 때 1,000원을 잃는다면 발주량을 어떻게 정하겠어요?",
+   "a": "예측(분포)을 결정(분위수)으로 바꾸는 기본 — 뉴스벤더.[15][33]"
+  },
+  {
+   "q": "품절된 날의 판매 기록으로 수요 예측을 학습하면 무엇이 문제인가요?",
+   "a": "검열된 수요 — 판매 ≠ 수요.[15]"
+  },
+  {
+   "q": "새 배분 규칙을 대만 센터 네 곳에 올렸어요. 효과를 어떻게 재겠어요?",
+   "a": "단위가 적은 실험·이중차분·그림자 비교.[4][12][17]"
+  },
+  {
+   "q": "주문마다 수천 경로가 있는 배분 문제가 해법기로 시간 안에 안 풀리면 어떻게 하겠어요?",
+   "a": "쪼개기·근사·하이브리드 — 이 공고의 우대 요건.[4][19][20]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Staff Data Scientist (SCM) (Taipei)",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8124212",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "회사 소개·역할 개요·업무·요건·우대·전형"
+  },
+  {
+   "n": 2,
+   "title": "Coupang Engineering · Optimizing the inbound process with a machine learning model",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "kind": "company",
+   "date": "2023-03-09",
+   "note": "입고 트럭 수 예측 — 2년 치 약 80만 건, LightGBM, 베이지안 최적화, SageMaker, 적게 2.53%·많게 5.04%(업체 신고 8.71%·44.45%), 날짜 변경 67.9% 감소"
+  },
+  {
+   "n": 3,
+   "title": "Coupang Careers · Meet Atin, a developer helping drive efficiency at our Coupang FCs",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/meet-atin-a-developer-helping-drive-efficiency-at-our-coupang-fcs/",
+   "kind": "company",
+   "date": "2023-01-03",
+   "note": "SCM 팀 — 업체 발주·센터 배분, 센터 사이 물량 균형, 엔지니어·PM·데이터 과학자·분석가·운영자 혼합, 미국 PM·중국 엔지니어"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Fulfillment optimization: the engine behind Coupang's recognition as one of Fast Company's most innovative companies",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/fulfillment-optimization-the-engine-behind-coupang-s-recognition-as-one-of-fast-company-s-most-innovative-companies/",
+   "kind": "company",
+   "date": "2025-06-19",
+   "note": "수백만 주문·100곳 넘는 센터·주문마다 수천 경로, OR + 전통 방법, NoSQL 그래프·스트림/배치 계획·Python 해법기, 디지털 트윈 그림자 비교, 다섯 부서 협업"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Building a digital twin discrete event simulation platform for fulfillment optimization",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/building-a-digital-twin-discrete-event-simulation-platform-for-fulfillment-optimization/",
+   "kind": "company",
+   "date": "2026-11-20",
+   "note": "같은 회사 다른 풀이에서 읽은 글 — 연 수천만 달러 절감"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Careers · Building the future of commerce through customer-centric engineering: Meet Ritesh",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/building-the-future-of-commerce-through-customer-centric-engineering-meet-ritesh-e-commerce-engineering-leader/",
+   "kind": "company",
+   "date": "2024-12-04",
+   "note": "대만 사업의 SCM·마케팅·사기 탐지·구매 후 경험을 인도 개발 센터가 함께 맡음, 언어·시간대·통화·법규 세계화"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "수백만 상품의 수요·공급·가격 예측, Feast·Seldon, 모델 학습 클라우드 비용"
+  },
+  {
+   "n": 8,
+   "title": "Wellfound · Coupang Staff, Data Scientist (SCM) — Seoul",
+   "url": "https://wellfound.com/jobs/3196268-staff-data-scientist-scm",
+   "kind": "posting",
+   "date": "2025",
+   "note": "같은 회사 서울 Inbound SCMS 팀 — 업체·수량·재고 위치·센터별 재고 네 질문, LLM"
+  },
+  {
+   "n": 9,
+   "title": "Built In · Coupang Staff Data Scientist (SCM Systems) — Seoul",
+   "url": "https://builtin.com/job/staff-data-scientist-scm-systems/4740550",
+   "kind": "posting",
+   "note": "2025-08-13 내려간 공고(본문은 남아 있음) — XGBoost/LightGBM·RNN/LSTM·MIP/LP·시뮬레이션, 백테스트·A/B, 드리프트, 석사 이상·10년"
+  },
+  {
+   "n": 10,
+   "title": "Seoul Economic Daily · Coupang builds AI system to manage supply chain, curb stockouts",
+   "url": "https://en.sedaily.com/finance/2026/06/09/coupang-builds-ai-system-to-manage-supply-chain-curb",
+   "kind": "news",
+   "date": "2026-06-09",
+   "note": "수요 예측 → 업체 생산·납품 계획 연결 특허 출원(상용화 미정), 계절·날씨·지역·행사 입력, 납기 미준수 업체 교체, 1분기 실적의 재고 비용 언급. AI 번역판"
+  },
+  {
+   "n": 11,
+   "title": "The Korea Times · Coupang turns to Taiwan as key hub for global growth",
+   "url": "https://www.koreatimes.co.kr/business/companies/20260919/coupang-turns-to-taiwan-as-key-hub-for-global-growth",
+   "kind": "news",
+   "date": "2026-09-19"
+  },
+  {
+   "n": 12,
+   "title": "The Korea Times · Coupang accelerates Taiwan expansion as Korean exports gain momentum",
+   "url": "https://www.koreatimes.co.kr/amp/business/companies/20260401/coupang-accelerates-taiwan-expansion-as-korean-exports-gain-momentum",
+   "kind": "news",
+   "date": "2026-04-01",
+   "note": "타오위안 네 번째 물류센터, 익일 배송 섬의 약 70%, 2022-10 로켓배송"
+  },
+  {
+   "n": 13,
+   "title": "Makridakis · Spiliotis · Assimakopoulos · M5 accuracy competition: Results, findings, and conclusions (IJF 38(4), 2022)",
+   "url": "https://econpapers.repec.org/RePEc:eee:intfor:v:38:y:2022:i:4:p:1346-1364",
+   "kind": "reference",
+   "date": "2022",
+   "note": "월마트 42,840개 시계열, 1위는 LightGBM 여러 개 — 초록·요약 기준"
+  },
+  {
+   "n": 14,
+   "title": "Hyndman · Athanasopoulos · Forecasting: Principles and Practice (3판)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "시계열 교차검증·예측 정확도·분위수 예측"
+  },
+  {
+   "n": 15,
+   "title": "Snyder · Shen · Fundamentals of Supply Chain Theory (2판, Wiley 2019)",
+   "url": "https://coral.ise.lehigh.edu/sctheory",
+   "kind": "reference",
+   "note": "뉴스벤더·안전재고·서비스 수준·충족률 — 교과서의 일반 공식"
+  },
+  {
+   "n": 16,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Matheus Facure · Causal Inference in Python (O'Reilly 2023)",
+   "url": "https://oreilly.com/library/view/causal-inference-in/9781098140243",
+   "kind": "reference",
+   "note": "이중차분·합성 통제·이질적 효과"
+  },
+  {
+   "n": 18,
+   "title": "Salinas 외 · DeepAR: Probabilistic Forecasting with Autoregressive Recurrent Networks",
+   "url": "https://arxiv.org/abs/1704.04110",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 19,
+   "title": "Wikipedia · Benders decomposition",
+   "url": "https://en.wikipedia.org/wiki/Benders_decomposition",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Sean Luke · Essentials of Metaheuristics",
+   "url": "https://cs.gmu.edu/~sean/book/metaheuristics/",
+   "kind": "reference",
+   "note": "무료 공개 교재"
+  },
+  {
+   "n": 21,
+   "title": "Google OR-Tools 공식 문서",
+   "url": "https://developers.google.com/optimization",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Coupang Engineering · Data platform 2022: Transforming bytes to business insights",
+   "url": "https://medium.com/coupang-engineering/data-platform-2022-transforming-bytes-to-business-insights-9885ab9dce37",
+   "kind": "company",
+   "date": "2022-06-24",
+   "note": "같은 회사 다른 풀이에서 읽은 글 — Hive → EMR 위 Spark 마트"
+  },
+  {
+   "n": 23,
+   "title": "대만 노동부 · 114년 직종별 임금 조사 결과",
+   "url": "https://www.mol.gov.tw/1607/1632/1633/90814/",
+   "kind": "reference",
+   "note": "같은 회사 타이베이 풀이에서 쓴 값"
+  },
+  {
+   "n": 24,
+   "title": "104職場力 · 主計總處 113年 受僱員工全年總薪資中位數",
+   "url": "https://blog.104.com.tw/?p=219329",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A) — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company"
+  },
+  {
+   "n": 26,
+   "title": "Coupang Careers · Taipei",
+   "url": "https://www.coupang.jobs/en/locations/taipei/",
+   "kind": "company"
+  },
+  {
+   "n": 27,
+   "title": "Coupang Careers · 為何要加入Coupang？ (대만 페이지)",
+   "url": "https://www.coupang.jobs/tw/why-coupang/",
+   "kind": "company"
+  },
+  {
+   "n": 28,
+   "title": "Coupang Careers · Coupang held its first public event in Taiwan for the launch of its second AI-powered fulfillment center",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/coupang-news/coupang-held-its-first-public-event-in-taiwan-for-the-launch-of-its-second-ai-powered-fulfillment-center/",
+   "kind": "company",
+   "date": "2023-11-03"
+  },
+  {
+   "n": 29,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Apache Spark · Spark SQL, DataFrames and Datasets Guide",
+   "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Google · Rules of Machine Learning (Martin Zinkevich)",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Wikipedia · Newsvendor model",
+   "url": "https://en.wikipedia.org/wiki/Newsvendor_model",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "쿠팡 대만 SCM 팀이 쓰는 예측 모델·최적화 구조는 공개되지 않았고 발표 영상도 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고, 쿠팡의 입고 예측 블로그(2023)·배분 최적화 글(2025)·SCM 팀 인터뷰(2023)·대만 엔지니어링 리더 인터뷰(2024), 같은 조직 서울 공고 둘(하나는 내려감)과 수요 예측 특허 보도(AI 번역판)입니다. 뉴스벤더·안전재고·분해·메타휴리스틱·인과 추론은 교과서와 공개 문서로 '보통 이런 것'을 보였고, 코드 예의 숫자는 모두 가상 값입니다. 연봉은 대만 정부 통계라 이 자리 금액이 아닙니다.",
+ "resources": [
+  {
+   "id": "coupang-inbound",
+   "title": "Optimizing the inbound process with a machine learning model",
+   "by": "Coupang Engineering · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "why": "이 회사 SCM 데이터 과학의 한 바퀴(문제 정의 → 기준선 → LightGBM → 부서 합의 → 운영 지표)가 짧게 다 들어 있다. 업무②⑤를 위해 먼저 읽는다."
+  },
+  {
+   "id": "coupang-fo",
+   "title": "Fulfillment optimization: the engine behind Coupang's recognition as one of Fast Company's most innovative companies",
+   "by": "Coupang Careers · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/fulfillment-optimization-the-engine-behind-coupang-s-recognition-as-one-of-fast-company-s-most-innovative-companies/",
+   "why": "OR 모델이 실제로 어떤 입력을 받아 어떻게 운영에 올라가는지(그림자 비교) — 최적화 우대 요건의 회사 쪽 그림."
+  },
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos · OTexts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://otexts.com/fpp3/",
+   "why": "수요 예측의 기본 — 시계열 교차검증·정확도 지표·분위수 예측. 2판 한국어 번역(otexts.com/fppkr)도 있다."
+  },
+  {
+   "id": "snyder-shen",
+   "title": "Fundamentals of Supply Chain Theory (2판)",
+   "by": "Lawrence V. Snyder · Zuo-Jun Max Shen · Wiley · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://coral.ise.lehigh.edu/sctheory",
+   "why": "뉴스벤더·안전재고·서비스 수준·공급 불확실성 — 예측을 발주·배분 결정으로 바꾸는 수식의 원천. 4장(확률 재고 모델)부터."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005426230",
+   "why": "트리 앙상블·신경망·RNN 을 Python 으로 직접 — 'ML 기본기'와 'TensorFlow·PyTorch' 요건."
+  },
+  {
+   "id": "deepar",
+   "title": "DeepAR: Probabilistic Forecasting with Autoregressive Recurrent Networks",
+   "by": "Salinas 외 · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/1704.04110",
+   "why": "여러 상품을 한 모델로 함께 배우는 확률 예측 — 딥러닝 수요 예측의 대표 논문."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 외",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "why": "실험 설계·지표·검정·함정 — '실험 설계와 통계 분석' 요건과 출시 후 효과 측정."
+  },
+  {
+   "id": "facure-causal",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/-/9791169212113/",
+   "why": "A/B 를 못 할 때의 이중차분·합성 통제와 할인 효과 같은 인과 모델 — 우대 요건 '인과 모델'과 업무⑤."
+  },
+  {
+   "id": "or-tools",
+   "title": "Google OR-Tools 문서",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developers.google.com/optimization",
+   "why": "선형·정수계획·배차 문제를 Python 으로 바로 풀어 보는 공식 예제 — 최적화 우대 요건의 손 연습."
+  },
+  {
+   "id": "metaheuristics",
+   "title": "Essentials of Metaheuristics",
+   "by": "Sean Luke",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://cs.gmu.edu/~sean/book/metaheuristics/",
+   "why": "지역 탐색·담금질·유전 알고리즘을 짧게 — '휴리스틱/메타휴리스틱' 우대 요건."
+  },
+  {
+   "id": "sql-recipe",
+   "title": "데이터 분석을 위한 SQL 레시피",
+   "by": "가사키 나가토 · 다미야 나오토",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942290",
+   "why": "윈도우 함수로 이동평균·누적·기간 비교를 뽑는 패턴 — SQL 요건과 피처 테이블 만들기."
+  },
+  {
+   "id": "spark-docs",
+   "title": "Spark SQL, DataFrames and Datasets Guide",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+   "why": "큰 피처 테이블을 Spark 로 만들 때의 문법과 파티션 — 빅데이터 우대 요건."
+  },
+  {
+   "id": "rules-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Martin Zinkevich · Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "why": "단순한 기본선부터, 지표부터 정하라는 실무 원칙 — '사업 문제를 데이터 과학 문제로' 요건."
+  },
+  {
+   "id": "storytelling",
+   "title": "Storytelling with Data",
+   "by": "Cole Nussbaumer Knaflic · Wiley",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "why": "운영자·임원에게 보여 줄 그림 한 장 만들기 — 보고·발표 요건."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://staffeng.com/book",
+   "why": "Staff 직급이 문제를 찾고 여러 팀을 설득하는 방식 — 협업·소통 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사 사례로 감 잡기",
+   "time": "1주",
+   "goal": "쿠팡 SCM 데이터 과학이 무엇을 예측하고 어떤 숫자로 성과를 말하는지 설명할 수 있다.",
+   "resources": [
+    "coupang-inbound",
+    "coupang-fo",
+    "rules-ml"
+   ],
+   "task": "입고 예측 글을 '문제 · 기준선 · 모델 · 합의한 오류 방향 · 운영 지표' 다섯 칸 표로 다시 정리한다."
+  },
+  {
+   "title": "수요 예측 기본기",
+   "time": "3~4주",
+   "goal": "상품 여러 개의 일별 판매를 롤링 백테스트로 예측하고 방향별 오차로 평가한다.",
+   "resources": [
+    "fpp3",
+    "handson-ml",
+    "sql-recipe"
+   ],
+   "task": "가상 상품 200개 × 2년 일별 판매(요일·계절·행사 포함)를 만들고, 지난주 그대로 / 이동평균 / LightGBM 세 가지를 롤링 백테스트로 비교해 WAPE·적게/많게 비율 표를 낸다."
+  },
+  {
+   "title": "예측을 결정으로",
+   "time": "2~3주",
+   "goal": "수요·리드타임 분포로 발주량과 안전재고를 계산하고, 작은 배분 문제를 해법기로 푼다.",
+   "resources": [
+    "snyder-shen",
+    "or-tools"
+   ],
+   "task": "2단계 예측에 뉴스벤더 공식과 안전재고 식을 붙여 발주량을 내고, 창고 3곳 × 지역 10곳 배분을 OR-Tools 로 풀어 단순 규칙(가까운 창고 먼저)과 총비용을 비교한다."
+  },
+  {
+   "title": "효과 재기",
+   "time": "2주",
+   "goal": "새 규칙의 효과를 A/B 또는 이중차분으로 추정하고 신뢰구간과 함께 말한다.",
+   "resources": [
+    "kohavi-ko",
+    "facure-causal"
+   ],
+   "task": "가상 센터 8곳 중 4곳에만 새 발주 규칙을 적용한 데이터를 만들어 품절률·재고 일수 변화를 이중차분으로 추정하고, 한 장짜리 보고서를 쓴다."
+  },
+  {
+   "title": "큰 문제와 딥러닝 (선택)",
+   "time": "계속",
+   "goal": "규모가 커졌을 때 분해·근사와 글로벌 딥러닝 모델을 고를 수 있다.",
+   "resources": [
+    "deepar",
+    "metaheuristics",
+    "spark-docs",
+    "storytelling",
+    "staffeng"
+   ],
+   "task": "3단계 배분을 지역 100곳으로 키워 정확 해법 시간과 탐욕 휴리스틱 + 지역 탐색의 결과·갭을 비교하고, 2단계 데이터에 DeepAR 류 모델을 돌려 LightGBM 과 견준다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 대만 법인 공시도 없다. 비교할 공개 숫자는 대만 정부 통계뿐 — 전문직 연평균 NT$106.2만, 관리·감독직 NT$131.7만(2024)이고 직군·직급이 섞인 값이다",
+  "rows": [
+   {
+    "label": "대만 전문직 연평균 임금",
+    "value": "NT$106.2만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "모든 업종의 전문직 평균이라 데이터 과학자만의 값이 아니다 [23]"
+   },
+   {
+    "label": "대만 관리·감독직 연평균 임금",
+    "value": "NT$131.7만",
+    "basis": "대만 노동부 직종별 임금 조사 · 2024년",
+    "note": "같은 조사의 관리·감독직 평균. Staff 는 관리직이 아니라 시니어 실무자 직급이라 위쪽 참고선으로만 본다 [23] {추론}"
+   },
+   {
+    "label": "대만 출판·영상·정보통신업 연간 총급여 중앙값",
+    "value": "NT$80.7만",
+    "basis": "정부 통계 · 2024년",
+    "peer": true,
+    "note": "행정원 주계총처 피고용인 연간 총급여 중앙값. 업종 전체 직원의 한가운데 값이다 [24]"
+   },
+   {
+    "label": "쿠팡 Inc. 직원 총보상 중앙값 (모회사·전 세계)",
+    "value": "US$33,831",
+    "basis": "공시(위임장) · 2025 회계연도",
+    "peer": true,
+    "note": "CEO 보수 비율 공시의 중앙값 직원이다. 물류 현장 인력이 많은 전 세계 값이라 이 자리 금액과 거리가 멀다 [25]"
+   }
+  ],
+  "how": "공고의 전형 마지막이 처우(Offer) 단계이고 금액은 거기서 정해진다 [1]. 쿠팡 대만 법인의 평균 급여 공시는 없다 — **공시 숫자 없음**. 위 통계는 직군·직급을 섞은 평균·중앙값이라 실제 금액은 처우 단계에서 확인한다 {추론}. 통화가 달라 막대 그래프는 넣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "유연 근무",
+    "detail": "유연 근무 시간 또는 재택"
+   },
+   {
+    "name": "연차",
+    "detail": "입사 첫해부터 유급 연차 15일"
+   },
+   {
+    "name": "의료 보험",
+    "detail": "본인과 직계 가족 의료 보험"
+   },
+   {
+    "name": "배움",
+    "detail": "외국어·소프트 스킬 강좌 참여"
+   },
+   {
+    "name": "휴게 공간·카페테리아",
+    "detail": "쉬는 시간 커피·차·간식"
+   },
+   {
+    "name": "팀·회사 행사",
+    "detail": "사내 행사"
+   },
+   {
+    "name": "열린 문화",
+    "detail": "칸막이·직함 없는 사무실"
+   }
+  ],
+  "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 쿠팡 채용 사이트의 대만(번체) 'Why Coupang' 페이지에 적힌 것이다(날짜 표기 없음) [27]. 페이지는 직무·근무지에 따라 복지가 다를 수 있다고 밝혔다 — 처우 때 대만 법인 기준으로 다시 확인한다."
+ },
+ "location": {
+  "name": "쿠팡 타이베이 사무실 (타이베이 101)",
+  "address": "13F, No. 7, Sec. 5, Xinyi Rd., Xinyi Dist., Taipei City, Taiwan (타이베이시 신이구 신이로 5단 7호 13층)",
+  "map_url": "https://www.google.com/maps/search/?api=1&query=13F%2C%20No.%207%2C%20Sec.%205%2C%20Xinyi%20Rd.%2C%20Xinyi%20Dist.%2C%20Taipei%20City",
+  "near": "MRT 타이베이101/세계무역센터역 옆 [26]",
+  "note": "공고 근무지는 'Taipei, Taiwan'이고 [1], 주소는 쿠팡 채용 사이트의 타이베이 근무지 페이지에 적힌 것이다 [26]. 물류센터는 타오위안 등에 있어 현장 방문이 섞일 수 있다 [12][28] {추론}. 해외 주소라 구글 지도 검색 링크를 달았다."
+ }
+}

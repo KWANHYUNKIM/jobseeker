@@ -1,0 +1,990 @@
+{
+ "id": "coupang-promise-platform-sr-staff-backend-seattle",
+ "company": "쿠팡",
+ "role": "Sr. Staff Back-end Engineer — 재고·배송 약속 플랫폼",
+ "team": "Global Ops Tech · Inventory and Promise Platform (시애틀)",
+ "jobs": [
+  "ats-greenhouse:coupang:8187816"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객이 상품을 볼 때 **살 수 있는지(재고)**와 **언제 도착하는지(약속 배송일)**를 정하고, 주문 뒤 어느 센터에서 어떻게 보낼지 **풀필먼트를 조율하는** 플랫폼을 새로 짜는 기술 리드 자리입니다.[1][3]",
+  "env": "Java·Scala·Python, Kafka·Spark 스트리밍, AWS 가 공고에 이름으로 나옵니다.[1] 직급은 Lv. 7-I, 부서는 Global Ops Tech, 근무지는 시애틀입니다.[1]",
+  "oneline": "로켓배송의 '내일 도착' 한 줄을 만드는 시스템의 방향을 정하는 최상위 개인 기여자 자리. 분산·고가용 백엔드 10년이 바닥입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Serve as a technical lead on our most demanding, cross-functional projects involving Inventory and Promise.",
+   "short": "‘이 상품, 언제 도착’을 정하는 재고·약속 시스템에서 여러 팀이 얽힌 가장 큰 프로젝트의 기술 방향을 잡는 일.",
+   "why": "이 팀은 고객이 주문할 수 있게 **재고를 보여 주고**, 주문에 **약속 배송일**을 붙이고, 주문 뒤 **풀필먼트(창고에서 꺼내 포장해 보내기) 조율**까지 맡는 플랫폼을 새로 짜는 중입니다.[1] 앞선 같은 이름 공고는 이 조직(GIPS)이 재고·배송 가능 지역·배송일에 대한 고객 약속을 맡고 하루 **수십억 건**의 약속 요청을 받는다고 적었습니다.[3] 약속일은 재고만이 아니라 센터의 하루 출고 여력에도 걸려 있어, 여력이 차면 고객 화면의 배송일을 바로 바꿔야 합니다.[7] 그래서 재고·센터 운영·운송·화면 팀이 한 프로젝트에 같이 걸립니다.[4]",
+   "actually": {
+    "intro": "'약속(Promise)'이 실제로 계산하는 것입니다. 쿠팡이 공개한 조각[3][4][7]과 공급망의 일반 개념(ATP — 줄 수 있다고 약속할 수 있는 양)[17]을 이어 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**팔 수 있는 양** — 창고에 있는 양에서 이미 주문으로 잡힌 양을 빼고, 곧 들어올 입고를 더해 '지금 몇 개를 약속할 수 있나'를 낸다.[17]",
+     "**약속 배송일** — 상품이 있는 센터마다 오늘 출고 여력·주문 마감 시각·배송 구역까지의 일수를 보고 가장 이른 날을 고른다. 여력이 차면 그 센터는 다음 날로 밀린다.[7]",
+     "**배송 가능 지역** — 주소가 로켓배송이 가는 곳인지. 배송 구역은 우편번호를 다시 H3 칸으로 쪼개 관리한다.[3][8]",
+     "**주문 뒤 조율** — 주문이 들어오면 약속일을 지키는 경로 수천 개 중 가장 싼 것을 골라 센터에 넘긴다.[4]",
+     "**규모** — 초당 수천 건 요청, 연 수조 원어치 사업 결정, 수백만 상품을 움직이는 규칙.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "고객이 상품을 보고 주문해 센터가 움직이기까지 — 이 팀은 둘째 칸부터 넷째 칸까지 맡는다 [1][4][7]",
+     "steps": [
+      "상품 화면 · 고객이 상품을 연다",
+      "재고 보여 주기 · 살 수 있나, 몇 개",
+      "약속 배송일 · '내일 도착' 같은 날짜",
+      "풀필먼트 조율 · 어느 센터에서 어떻게 보낼지",
+      "센터 작업 · 집기·포장·출고",
+      "배송 · 배송 구역별 기사"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "센터 셋 중 약속일 고르기 — 가장 가까운 센터가 꽉 찼을 때",
+     "body": "A 센터는 재고가 있지만 오늘 출고 여력이 0이라 하루 밀리고, B 는 재고가 없고, C 가 오늘 보낼 수 있어 약속일은 C 기준 12월 11일입니다(직접 돌린 출력). 가상 숫자이고 실제 계산은 경로 수천 개와 비용을 같이 봅니다.[4]",
+     "lang": "python",
+     "code": "from datetime import date, timedelta\ntoday = date(2026, 12, 10)\nfcs = [  # 창고, 재고, 오늘 남은 출고 여력, 주문 마감 지남?, 배송 일수\n    {\"fc\": \"A\", \"stock\": 3, \"cap_left\": 0,   \"past_cutoff\": False, \"transit\": 1},\n    {\"fc\": \"B\", \"stock\": 0, \"cap_left\": 500, \"past_cutoff\": False, \"transit\": 1},\n    {\"fc\": \"C\", \"stock\": 8, \"cap_left\": 120, \"past_cutoff\": False, \"transit\": 1},\n]\ndef promise(fc):\n    if fc[\"stock\"] == 0:\n        return None\n    ship = today\n    if fc[\"cap_left\"] == 0 or fc[\"past_cutoff\"]:\n        ship += timedelta(days=1)\n    return ship + timedelta(days=fc[\"transit\"])\nfor fc in fcs:\n    print(fc[\"fc\"], promise(fc))\nbest = min((p, fc[\"fc\"]) for fc in fcs if (p := promise(fc)))\nprint(\"약속 날짜:\", best[0], \"· 창고\", best[1])\n# A 2026-12-12\n# B None\n# C 2026-12-11\n# 약속 날짜: 2026-12-11 · 창고 C"
+    }
+   ],
+   "how_far": "Sr. Staff(Lv. 7-I)라 한 서비스를 짓는 것보다 **여러 팀이 같이 바꿔야 하는 일의 순서·경계·대가를 정하는** 쪽이 무게입니다.[1][26] 최소선은 '재고 → 약속일 → 풀필먼트' 흐름을 그리고, 어느 팀이 어느 숫자의 주인인지 설명할 수 있는 것입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    7,
+    26
+   ],
+   "study": [
+    "coupang-fo",
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Independently come up with quality architecture and design of systems for new microservices and machine learning pipelines.",
+   "short": "새로 만드는 마이크로서비스와 ML 파이프라인의 구조를 혼자 그려 내는 일 — 누가 설계를 넘겨주지 않는다.",
+   "why": "공고는 이 일이 재고·약속 플랫폼을 **처음부터 다시 짜는** 것이라고 적었습니다.[1] 약속일과 풀필먼트 결정에는 예측·최적화 모델이 끼어 있습니다 — 쿠팡은 주문마다 경로 수천 개를 OR(수리 최적화) 솔버로 견주고[4], 입고 트럭 수를 LightGBM 으로 예측해 업체 예약 화면에 바로 보입니다.[6] 그래서 서비스와 모델 파이프라인을 같이 설계할 사람이 필요합니다.",
+   "actually": {
+    "intro": "쿠팡이 공개한 풀필먼트 시스템의 설계 결정입니다.[5][6]",
+    "items": [
+     "**모델을 부르는 자리** — 입고 예측 모델은 SageMaker 엔드포인트로 띄워 예약 시스템이 요청 때 부른다(온라인 호출).[6]",
+     "**모델을 다시 만드는 주기** — 같은 모델을 새 데이터로 매달 다시 튜닝한다.[6]",
+     "**상태를 한 곳에서만 바꾸기** — 디지털 트윈은 재고·여력을 바꾸는 일을 조율 스레드 하나에 몰고, 계산은 여러 일꾼이 나눠 해 잠금 없이 돌린다.[5]",
+     "**솔버를 따로 떼기** — OR 솔버와 3D 포장 서비스는 상태 없는 서비스로 떼어 자동으로 늘리고 비동기로 부른다.[5]",
+     "**섀도 실행** — 새 계획 모델은 실제 주문에 그림자로 돌려 운영 결과와 견준 뒤 올린다.[4]"
+    ]
+   },
+   "how_far": "'Independently'가 핵심입니다 — 문제를 받으면 설계 문서(맥락·목표·대안·대가)를 직접 쓰고 검토를 끌고 갈 수 있어야 합니다.[27] 최소선은 서비스 경계(누가 어떤 데이터의 주인인가)와 모델이 들어가는 자리(온라인 호출인가, 배치로 미리 계산해 두는가)를 대가와 함께 고르는 것입니다.[20] {추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    20,
+    27
+   ],
+   "study": [
+    "design-docs",
+    "msa-patterns",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Functionally decompose complex problems into simple, straightforward solutions.",
+   "short": "‘배송일 약속’ 같은 큰 문제를 재고·여력·구역·비용처럼 따로 풀 수 있는 작은 기능으로 쪼개는 일.",
+   "why": "약속일 하나에 재고, 센터 출고 여력, 배송 구역, 경로 비용이 다 걸립니다.[3][4][7] 한 덩어리로 짜면 하나가 바뀔 때마다 전체를 고쳐야 해서, 쿠팡 디지털 트윈 글도 주문 한 건의 처리를 '검사·경로 거르기 → 후보 경로 최적화 → 단품 지름길 → 포장·합치기 → 계획 고르기' 단계로 나눠 설명했습니다.[5]",
+   "flows": [
+    {
+     "caption": "디지털 트윈이 주문 한 건을 처리하는 단계 [5]",
+     "steps": [
+      "검사 · 주문이 맞는지, 갈 수 없는 경로 거르기",
+      "후보 경로 최적화 · 솔버가 비용을 계산",
+      "단품 지름길 · 한 개짜리는 포장 계산을 건너뜀",
+      "포장·합치기 · 여러 개는 3D 포장으로 상자를 정함",
+      "계획 고르기 · 고른 계획대로 재고를 줄임"
+     ]
+    }
+   ],
+   "how_far": "면접에서는 큰 문제를 받아 **입력·출력이 분명한 단계**로 나누고, 단계마다 누가 주인인지·어디서 실패하면 어떻게 되는지를 말할 수 있으면 됩니다. 단품 주문은 포장 단계를 건너뛰는 식의 **지름길**을 찾아내는 것도 이 줄의 일입니다.[5] {추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "study": [
+    "design-docs",
+    "sysdesign2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Possess expert knowledge in performance, scalability, enterprise distributed architecture, and engineering best practices.",
+   "short": "초당 수천 건, 하루 수십억 건의 약속 요청을 빠르고 끊김 없이 받는 데 필요한 성능·확장·분산 설계를 깊이 아는 것.",
+   "why": "이 팀의 서비스는 초당 수천 건을 받고[1], 조직 전체로는 하루 수십억 건의 약속 요청이 옵니다.[3] 약속일은 상품 화면마다 뜨므로 느리면 쇼핑 전체가 느려집니다 {추론}. 쿠팡 디지털 트윈 글은 객체를 그대로 쓰면 수십 GB 가 들고 GC(쓰레기 수집) 멈춤이 생겨 바이트 버퍼로 바꿨고, 설정 DB 를 수백 번 부르던 병목을 메모리 캐시로 없앴다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**메모리 모양** — 수천만 개 재고 단위를 객체 대신 이어진 바이트 버퍼와 기본형 해시맵에 담아 메모리와 GC 멈춤을 줄인다.[5]",
+     "**미리 받아 두기** — 다음 시각의 재고 스냅숏을 뒤에서 미리 읽어 두고 때가 되면 포인터만 바꾼다(1ms 안).[5]",
+     "**과부하 조절** — 솔버가 밀리면 보내는 양을 덧셈으로 늘리고 곱셈으로 줄이는 AIMD 로 조절한다.[5]",
+     "**같은 질문 반복 막기** — 포장 계산마다 같은 설정을 수백 번 묻던 것을 메모리 캐시로, '없다'는 답도 캐시한다.[5][22]"
+    ]
+   },
+   "how_far": "숫자로 말할 수 있어야 합니다 — p99 지연(가장 느린 1%), 처리량, 메모리, 병목이 CPU 인지 I/O 인지.[25] 최소선은 '지연이 늘었는데 CPU 는 한가하다 → 기다리는 곳(DB·네트워크)을 찾는다' 같은 진단 순서를 설명하는 것입니다.[5] {추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    25
+   ],
+   "study": [
+    "ddia",
+    "sre-book",
+    "builders-caching"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist in the career development of others, actively mentoring individuals and the community on advanced technical issues and helping managers guide the career growth of their team members.",
+   "short": "어려운 기술 문제로 사람들을 가르치고, 관리자와 함께 팀원의 성장 방향을 잡아 주는 일.",
+   "why": "Sr. Staff 는 관리자가 아니지만 사람을 키우는 일이 업무로 적혀 있습니다.[1] 쿠팡 엔지니어 문화 글은 높은 직급 엔지니어가 설계·장애 리뷰에 들어가 '왜'를 여러 번 묻는다고 소개했습니다.[10] Staff 이상 직급의 일반적인 역할에도 후배 키우기가 들어갑니다.[26]",
+   "how_far": "설계 리뷰에서 답을 주기보다 질문으로 상대가 대가를 스스로 보게 하고, 관리자에게 '이 사람은 다음에 무엇을 맡기면 크겠다'를 말해 줄 수 있으면 됩니다.[26] 면접에서는 누군가를 한 단계 올려 준 사례를 결과(그 사람이 맡게 된 일)로 말합니다. {추론}",
+   "refs": [
+    1,
+    10,
+    26
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Exert technical influence over multiple teams, increasing their productivity and effectiveness by sharing your deep knowledge and experience.",
+   "short": "내 팀 밖의 여러 팀이 더 빨리·잘 일하도록 기준·도구·지식을 퍼뜨리는 일.",
+   "why": "재고·약속 플랫폼은 화면·주문·센터 운영·운송 팀이 같이 씁니다.[1][4] 풀필먼트 최적화 글도 센터 운영·운송 운영·재무·제품 팀과 함께 일한다고 적었습니다.[4] 한 팀이 약속 규칙을 바꾸면 여러 팀이 영향을 받으므로, 공통 기준을 만들고 설득하는 사람이 필요합니다 {추론}.",
+   "how_far": "명령할 권한 없이 영향을 주는 자리입니다 — 설계 문서·공통 라이브러리·리뷰 기준처럼 **남이 그대로 가져다 쓸 수 있는 것**을 남기는 것이 최소선입니다.[26][27] {추론}",
+   "refs": [
+    1,
+    4,
+    26,
+    27
+   ],
+   "study": [
+    "staff-path",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in Computer Science, Electrical Engineering, Math, or a closely related field",
+   "short": "컴퓨터공학·전기공학·수학 같은 관련 학사. 미국 채용의 기본 칸이고 실제 기준은 경력이다.",
+   "why": "공고 기본 요건 첫 줄입니다.[1] 같은 팀 Staff 공고도 같은 문장을 씁니다.[2] 앞선 Sr. Staff 공고는 학사·석사·박사 중 하나에 8년을 적었습니다.[3]",
+   "how_far": "전공이 다르면 지원서에서 분산 시스템·자료구조 경험으로 같은 수준임을 보이는 편이 낫습니다. 비자가 걸리면 학위·전공이 서류상 중요해질 수 있습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience in backend software development",
+   "short": "백엔드 개발 10년 이상. 같은 팀 Staff 자리(6년)보다 높은 직급의 바닥선이다.",
+   "why": "같은 팀 Staff 공고는 6년[2], 앞선 Sr. Staff 공고는 8년을 적었고[3], 이번 공고는 10년입니다.[1] 직급이 Lv. 7-I 로 적혀 있습니다.[1]",
+   "how_far": "햇수만이 아니라 그 기간에 **여러 팀에 걸친 시스템을 설계하고 운영해 본** 이야기가 필요합니다. 면접에서는 10년 중 가장 큰 설계 결정 둘셋을 대가·결과 숫자로 말할 준비를 합니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated experience in building and maintaining highly available, distributed systems",
+   "short": "여러 서버에 나뉘어 돌면서도 거의 멈추지 않는 시스템을 직접 만들고 운영해 본 경험.",
+   "why": "약속일은 상품 화면과 주문 흐름 한가운데 있어, 멈추면 고객이 배송일을 못 보거나 주문이 막힙니다 {추론}. 쿠팡의 코어 서빙 층은 99.99% 가용성을 목표로 두고 모든 입출력을 서킷 브레이커(고장 난 곳을 잠시 끊는 장치)로 감쌌습니다.[7]",
+   "examples": [
+    {
+     "title": "의존 넷이 다 살아야 답하면 — 가용성은 곱으로 준다",
+     "body": "재고·출고 여력·배송 일수·규칙 서비스가 각각 99.9% 라도 넷 다 필요하면 99.6%(한 달 약 173분 멈춤)입니다. 재고만 꼭 필요하고 나머지는 마지막 값·기본값으로 버티면 99.8%(약 86분)입니다(직접 돌린 출력). 가상 숫자입니다.",
+     "lang": "python",
+     "code": "deps = {\"재고\": 0.999, \"출고 여력\": 0.999, \"배송 일수\": 0.999, \"규칙\": 0.999}\na = 1\nfor v in deps.values():\n    a *= v\nprint(f\"넷 다 살아야 답할 때: {a:.4%} → 한 달 {(1-a)*30*24*60:.0f}분 멈춤\")\nb = 0.999 * 0.999\nprint(f\"재고만 꼭 필요, 나머지는 기본값으로 버틸 때: {b:.4%} → 한 달 {(1-b)*30*24*60:.0f}분\")\n# 넷 다 살아야 답할 때: 99.6006% → 한 달 173분 멈춤\n# 재고만 꼭 필요, 나머지는 기본값으로 버틸 때: 99.8001% → 한 달 86분"
+    }
+   ],
+   "how_far": "'운영해 본'이 핵심입니다 — 장애를 겪고 고친 이야기, 의존 서비스가 죽어도 기본값으로 버티게 한 설계를 말할 수 있어야 합니다.[23][24] 최소선은 직렬로 이어진 의존이 많을수록 전체 가용성이 곱으로 떨어진다는 계산을 하는 것입니다.",
+   "refs": [
+    7,
+    23,
+    24
+   ],
+   "study": [
+    "aws-reliability",
+    "sre-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with scalable distributed systems and understanding of machine learning algorithms.",
+   "short": "커지는 분산 시스템 경험에 더해, 약속일·풀필먼트에 들어가는 ML 알고리즘이 어떻게 도는지 아는 것.",
+   "why": "업무 줄에 ML 파이프라인 설계가 있고[1], 쿠팡은 ML 을 물류에도 쓴다고 밝혔습니다.[9] 입고 트럭 수 예측(LightGBM)[6], 수요 예측을 업체 납품 계획에 잇는 특허 출원[11]이 공개된 예입니다.",
+   "actually": {
+    "intro": "쿠팡 입고 예측 글의 숫자입니다.[6]",
+    "items": [
+     "업체가 스스로 예측할 때 과소 8.71%·과다 44.45% → 모델 과소 2.53%·과다 5.04%.",
+     "슬롯이 모자라 날짜를 바꾼 일이 67.9% 줄었다.",
+     "2년 넘는 약 80만 건으로 학습, 매달 베이지안 최적화로 다시 맞춘다."
+    ]
+   },
+   "how_far": "모델을 직접 만들기보다 **모델이 틀릴 때 시스템이 어떻게 되나**를 아는 수준이 이 자리에 맞습니다. 입고 예측 팀은 덜 예측하면 트럭이 모자라고 더 예측하면 도크가 빈다는 대가를 관련 부서와 합의해 과다 예측을 줄이는 쪽을 골랐습니다.[6] 최소선은 학습·검증 분리, 과소·과다 오차의 비용 차이, 재학습 주기를 설명하는 것입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    9,
+    11
+   ],
+   "study": [
+    "handson-ml",
+    "coupang-inbound"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of backend scalable software architecture, distributed systems, and message-oriented architecture.",
+   "short": "서비스끼리 직접 부르지 않고 메시지(이벤트)를 주고받으며 커지는 백엔드 구조를 깊이 아는 것.",
+   "why": "재고가 들어오고, 주문으로 잡히고, 출고되는 일은 모두 다른 서비스에서 일어나고 약속 시스템은 그 변화를 받아야 합니다 {추론}. 쿠팡의 서빙 층은 여러 서비스의 데이터를 큐를 거쳐 공용 저장소로 모으는 구조입니다.[7] 서비스마다 DB 를 따로 두면 한 주문을 여러 서비스의 작은 트랜잭션과 메시지로 이어야 합니다(사가).[21]",
+   "how_far": "최소선은 '주문 저장과 이벤트 보내기 중 하나만 성공하면?'에 답하는 것 — 아웃박스(DB 에 보낼 메시지를 같이 적고 따로 내보내기) 같은 방법을 대가와 함께 말할 수 있으면 됩니다.[21] 순서가 중요한 재고 이벤트는 상품 id 로 파티션을 나눠 같은 상품끼리 순서를 지키게 합니다.[18]",
+   "refs": [
+    7,
+    18,
+    21
+   ],
+   "study": [
+    "msa-patterns",
+    "kafka-guide",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with full-stack, high-scale production systems with fault-tolerance and monitoring.",
+   "short": "화면부터 저장소까지 이어진 큰 운영 시스템을 고장에 견디게 만들고, 감시해 본 경험.",
+   "why": "이 플랫폼은 고객 화면(재고·배송일 보여 주기)부터 센터 조율까지 이어집니다.[1] 쿠팡은 새 계획 모델을 실제 주문에 그림자로 돌려 운영 결과와 견주고 올립니다 — 감시가 배포 절차의 일부입니다.[4]",
+   "how_far": "감시는 네 가지 신호(지연·트래픽·오류·포화)부터, 경보는 '고객이 느끼는 증상' 기준으로 겁니다.[25] 이 자리에서는 여기에 **약속을 지켰나**(약속일 안에 도착한 비율) 같은 업무 지표를 같이 보는 설계를 말할 수 있으면 좋습니다. {추론}",
+   "refs": [
+    1,
+    4,
+    25
+   ],
+   "study": [
+    "sre-book",
+    "aws-reliability"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with building stream-processing systems, using solutions such as Kafka and Spark-Streaming.",
+   "short": "재고·주문 변화를 Kafka 로 받아 흐르는 대로 계산하는 스트림 처리 시스템을 만들어 본 경험.",
+   "why": "센터 출고 여력이 차면 고객 화면의 배송일을 곧바로 바꿔야 하므로[7], 하루 한 번 배치로는 늦습니다. 쿠팡 풀필먼트 최적화 시스템은 센터·운송 여력과 수백만 품목 재고를 실시간으로 따라가고 스트림·배치 계획을 같이 돌립니다.[4] 앞선 공고는 Kafka·Spark·Flink 와 복합 이벤트 처리를 우대로 적었습니다.[3]",
+   "examples": [
+    {
+     "title": "재고 이벤트를 받아 '팔 수 있는 양' 세기 — 두 번 온 메시지 막기",
+     "body": "입고·예약·출고 이벤트를 받아 창고 양과 예약 양을 따로 세고, 팔 수 있는 양 = 창고 − 예약 으로 냅니다. e2 가 두 번 왔지만 event id 로 한 번만 셉니다(직접 돌린 출력). 가상 데이터입니다.",
+     "lang": "python",
+     "code": "events = [\n    (\"e1\", \"sku1\", \"IN\", 10), (\"e2\", \"sku1\", \"RESERVE\", 3),\n    (\"e2\", \"sku1\", \"RESERVE\", 3),  # 다시 보낸 메시지\n    (\"e3\", \"sku2\", \"IN\", 5), (\"e4\", \"sku1\", \"SHIP\", 3), (\"e5\", \"sku1\", \"RESERVE\", 4),\n]\nseen, onhand, reserved = set(), {}, {}\nfor eid, sku, kind, qty in events:\n    if eid in seen:\n        print(\"중복 무시:\", eid); continue\n    seen.add(eid)\n    if kind == \"IN\":\n        onhand[sku] = onhand.get(sku, 0) + qty\n    elif kind == \"RESERVE\":\n        reserved[sku] = reserved.get(sku, 0) + qty\n    elif kind == \"SHIP\":\n        onhand[sku] -= qty; reserved[sku] -= qty\nfor sku in sorted(onhand):\n    print(sku, \"창고\", onhand[sku], \"예약\", reserved.get(sku, 0), \"팔 수 있음\", onhand[sku] - reserved.get(sku, 0))\n# 중복 무시: e2\n# sku1 창고 7 예약 4 팔 수 있음 3\n# sku2 창고 5 예약 0 팔 수 있음 5"
+    }
+   ],
+   "how_far": "최소선은 같은 메시지가 두 번 와도 숫자가 두 번 바뀌지 않게(멱등) 만들고, 처리기가 죽었다 살아나도 이어서 계산하는 것(오프셋·체크포인트)입니다.[18][19]",
+   "refs": [
+    3,
+    4,
+    7,
+    18,
+    19
+   ],
+   "study": [
+    "kafka-guide",
+    "spark-ss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Data caching and storage techniques and creating distributed software architectures with horizontal scale.",
+   "short": "재고·약속일을 캐시와 저장소에 어떻게 두고, 서버를 옆으로 늘려 버티게 하는지 아는 것.",
+   "why": "하루 수십억 건의 약속 요청[3]을 원본 재고에 매번 물을 수는 없어서 캐시가 필요합니다 {추론}. 쿠팡 서빙 층은 통합 NoSQL 저장소와 실시간 캐시를 둡니다.[7] 풀필먼트 최적화의 네트워크 그래프 관리자도 NoSQL 위에 지은 분산 시스템입니다.[4]",
+   "examples": [
+    {
+     "title": "30초 캐시가 보여 주는 재고와 실제 재고",
+     "body": "재고 2개를 30초 동안 캐시해 두면 9초에 화면은 여전히 '2개'지만 실제로는 다 팔려 주문이 거절됩니다. 31초에 캐시가 갱신돼야 0 이 보입니다(직접 돌린 출력). 그래서 주문 확정은 원본에서 합니다. 가상 숫자입니다.",
+     "lang": "python",
+     "code": "cache = {\"sku1\": (2, 0)}  # (보여 줄 재고, 적어 둔 시각)\nstock = {\"sku1\": 2}\nTTL = 30\ndef shown(sku, now):\n    qty, t = cache[sku]\n    if now - t >= TTL:\n        cache[sku] = (stock[sku], now)\n    return cache[sku][0]\ndef order(sku, now):\n    if stock[sku] > 0:\n        stock[sku] -= 1\n        return \"주문 받음\"\n    return \"주문 거절(재고 0)\"\nfor now in (1, 5, 9):\n    print(now, \"초: 화면 재고\", shown(\"sku1\", now), \"→\", order(\"sku1\", now))\nprint(31, \"초: 화면 재고\", shown(\"sku1\", 31))\n# 1 초: 화면 재고 2 → 주문 받음\n# 5 초: 화면 재고 2 → 주문 받음\n# 9 초: 화면 재고 2 → 주문 거절(재고 0)\n# 31 초: 화면 재고 0"
+    }
+   ],
+   "how_far": "핵심 대가는 **캐시가 낡으면 없는 재고를 '있음'으로 보일 수 있다**는 것입니다.[22] 그래서 보여 주기는 캐시로, 주문 순간의 확정은 원본으로 나누는 설계를 말할 수 있으면 됩니다. 옆으로 늘릴 때는 상품 id 로 나눠(파티셔닝) 한 상품의 재고가 한 곳에서만 바뀌게 합니다.[20] {추론}",
+   "refs": [
+    3,
+    4,
+    7,
+    20,
+    22
+   ],
+   "study": [
+    "builders-caching",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Operationalizing software in a large-scale environment with high availability requirements.",
+   "short": "만든 소프트웨어를 큰 운영 환경에 올려 배포·감시·장애 대응까지 굴러가게 만든 경험.",
+   "why": "쿠팡 서빙 층의 목표는 99.99% 입니다.[7] 새 풀필먼트 모델은 섀도 실행으로 운영 결과와 견준 뒤 올리고[4], 디지털 트윈으로 수백 개 가설을 실제 주문 없이 먼저 시험합니다 — 재고를 바꾸는 결정은 A/B 실험이 치우치기 때문입니다.[5]",
+   "how_far": "배포를 조금씩(카나리), 되돌릴 수 있게, 재시도가 부하를 곱하지 않게 하는 것이 기본입니다.[23][24] 이 자리만의 것은 **'새 약속 규칙을 어떻게 안전하게 켜나'** — 섀도·시뮬레이션·단계적 켜기를 설명할 수 있으면 됩니다.[4][5] {추론}",
+   "refs": [
+    4,
+    5,
+    7,
+    23,
+    24
+   ],
+   "study": [
+    "aws-reliability",
+    "sre-book",
+    "coupang-dt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in the eCommerce domain involved in supply chain systems around Inventory and Promise.",
+   "short": "이커머스에서 재고·배송 약속 같은 공급망 시스템을 다뤄 본 경험.",
+   "why": "이 팀이 바로 그 일을 합니다.[1] 쿠팡은 직매입 재고를 100곳 넘는 자체 센터에 두고 주문마다 경로를 고르기 때문에[4], 재고·약속을 회사가 직접 계산합니다 {추론}.",
+   "how_far": "도메인 낱말을 알아야 대화가 됩니다 — ATP(약속할 수 있는 양), 주문 마감 시각, 출고 여력, 예약·할당, 품절·초과 판매.[7][17] 다른 회사의 재고·배송일 시스템을 다뤘다면 그 경험을 이 낱말로 옮겨 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    7,
+    17
+   ],
+   "study": [
+    "coupang-fo",
+    "coupang-inbound"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Software development experience with Java, Scala, and Python.",
+   "short": "Java(서비스)·Scala(Spark 데이터 처리)·Python(솔버·ML) 세 언어로 개발해 본 경험.",
+   "why": "공고 기술 칸에 셋이 다 있습니다.[1] 쿠팡 풀필먼트 최적화의 스트림 계획 솔버는 Python 으로 적혀 있고[4], Spark 스트리밍은 Scala·Java 로 쓰는 경우가 많습니다.[19]",
+   "level": {
+    "basic": "Python 으로 데이터를 읽고 간단한 계산·테스트를 쓴다",
+    "work": "Java 로 동시성·메모리를 의식한 서비스를 쓰고 운영한다",
+    "team": "Java 서비스 + Scala Spark 작업 + Python 솔버·모델 코드를 오가며 리뷰한다 {추론}"
+   },
+   "how_far": "셋을 다 깊이 할 필요는 없고 **주력 하나(Java) + 나머지는 읽고 고칠 수 있는 수준**이면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    19
+   ],
+   "study": [
+    "effective-java",
+    "spark-ss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with AWS; Java language would be a plus.",
+   "short": "AWS 위에서 서비스를 돌려 본 경험, 그리고 그중 Java 가 있으면 더 좋다는 것.",
+   "why": "쿠팡 입고 예측 모델은 Amazon SageMaker 에 올라가 있습니다.[6] 공고 기술 칸에도 AWS 가 있습니다.[1]",
+   "how_far": "AWS 의 가용 영역 나누기·자동 복구 같은 신뢰성 기본을 말할 수 있으면 됩니다.[24] 줄 끝의 Java 는 앞 줄과 같은 뜻으로, 주력 언어가 Java 이면 좋다는 것입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    24
+   ],
+   "study": [
+    "aws-reliability",
+    "effective-java"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "재고·주문·배송일처럼 숫자가 틀리면 돈이 새는 시스템을 운영해 본 사람[1][7]",
+   "Kafka·Spark 로 실시간 상태를 따라가는 시스템을 만들어 본 사람[1][4]",
+   "최적화·예측 모델을 서비스에 붙여 본 백엔드 엔지니어[4][6]",
+   "여러 팀 사이에서 기준을 만들고 설득하는 일을 즐기는 사람[1][26]"
+  ],
+  "hard": [
+   "업무 6줄 중 셋이 리더십(기술 리드·멘토링·여러 팀 영향)이다 — 코드만 짜고 싶다면 맞지 않다[1]",
+   "약속 플랫폼 팀이 직접 내부 구조를 설명한 글·발표는 없어, 그림은 옆 팀(풀필먼트 최적화) 글로 짐작해야 한다",
+   "미국 근무 자리다 — 근무지가 시애틀이다[1]",
+   "공급망 낱말(ATP·출고 여력·주문 마감)이 낯설면 처음 대화가 어렵다[17]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "상품 화면에 '내일 도착'을 띄우는 약속일 서비스를 설계해 보세요. 하루 수십억 건이면요?",
+   "a": "이 팀의 핵심 일과 규모.[1][3]"
+  },
+  {
+   "q": "한 센터의 오늘 출고 여력이 찼습니다. 고객 화면의 배송일은 언제·어떻게 바뀌나요?",
+   "a": "쿠팡이 직접 든 예.[7]"
+  },
+  {
+   "q": "재고를 캐시하면 없는 상품을 '있음'으로 보일 수 있습니다. 어디서 확정하겠어요?",
+   "a": "캐시·저장 우대 줄의 핵심 대가.[22]"
+  },
+  {
+   "q": "주문 저장은 성공했는데 재고 예약 이벤트가 안 나갔다면?",
+   "a": "메시지 기반 구조 우대 줄 — 아웃박스·사가.[21]"
+  },
+  {
+   "q": "새 풀필먼트 규칙을 운영에 켜기 전에 어떻게 검증하겠어요? A/B 실험이면 왜 안 되나요?",
+   "a": "재고를 바꾸는 결정은 실험이 치우친다 — 섀도 실행·디지털 트윈.[4][5]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Coupang Careers · Sr. Staff Back-end engineer [Promise Platform]",
+   "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8187816",
+   "kind": "posting",
+   "date": "2026-09-14",
+   "note": "이 공고(채용 번호 R0078747). 그린하우스 공고 정보로 부서 Global Operations Technology(Global Ops Tech), 직급 Lv. 7-I, 근무지 Seattle, 첫 게시 2026-09-14 · 갱신 2026-12-03. 팀 소개(Inventory and Promise Platform — 초당 수천 건 요청, 연 수조 원 규모의 사업 결정, 수백만 상품을 움직이는 규칙; 재고 보여 주기·약속 배송일·주문 뒤 풀필먼트 조율을 새로 짜는 일)·업무·요건·우대·기본급 범위·복리후생·전형"
+  },
+  {
+   "n": 2,
+   "title": "Built In · Coupang Staff Back-end engineer [Promise Platform]",
+   "url": "https://builtin.com/job/staff-back-end-engineer-promise-platform/9408416",
+   "kind": "posting",
+   "note": "같은 팀 한 단계 아래 자리(채용 번호 R0068371, 2026-06-26 내려감). 팀 소개 문단이 이 공고와 같고 경력 요건은 6년, 기본급 $164,000~$282,000(원문 표기 '$164,00'), 시애틀 사무실 근무"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Coupang Sr. Staff, Back-end engineer [Promise Platform] (GIPS)",
+   "url": "https://builtin.com/job/sr-staff-back-end-engineer-promise-platform/6770319",
+   "kind": "posting",
+   "note": "같은 이름의 앞선 공고(채용 번호 R0062213, 2026-04-01 내려감). Global Inventory and Promise Systems(GIPS) 조직이 재고·배송 가능 지역·배송일 약속을 맡고, 약속일을 지키며 가장 싼 풀필먼트를 고른다 — 하루 수십억 건의 약속 요청. 저지연·복합 이벤트 처리 8년, OR 최적화 결과의 시뮬레이션·Redis/Ignite·Spark/Flink·Kafka 우대. 기본급 $171,000~$351,000"
+  },
+  {
+   "n": 4,
+   "title": "Coupang Careers · Fulfillment Optimization: the engine behind Coupang's recognition as one of Fast Company's Most Innovative Companies",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/fulfillment-optimization-the-engine-behind-coupang-s-recognition-as-one-of-fast-company-s-most-innovative-companies/",
+   "kind": "company",
+   "date": "2025-06-19",
+   "note": "100곳 넘는 풀필먼트 센터, 수백만 주문마다 수천 개 경로를 견줘 고객 약속을 지키며 비용을 줄임. NoSQL 위 자체 분산 네트워크 그래프 관리자, 스트림·배치 계획 조율기, Python 스트림 계획 솔버, 센터·운송 여력·수백만 품목 재고·자동화 설비 상태를 실시간 추적, 디지털 트윈 섀도 실행. 서울·시애틀 팀"
+  },
+  {
+   "n": 5,
+   "title": "Coupang Engineering · Building a digital twin discrete event simulation platform for fulfillment optimization",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/building-a-digital-twin-discrete-event-simulation-platform-for-fulfillment-optimization/",
+   "kind": "company",
+   "date": "2026-11-20",
+   "note": "Fulfillment Optimization & Data Science 팀. 풀필먼트 결정이 재고를 바꿔 A/B 실험이 치우치므로 이산 사건 시뮬레이션으로 하루 수백만 주문을 다시 돌림. 일 배치 → 행위자 기반 조율기(가상 시계·메모리 재고·여력 카운터) → 자동 확장 OR 솔버·3D 포장 서비스. 상태 변경은 조율 스레드 하나(잠금 없음), 미리 받아 두고 포인터 바꾸기, 바이트 버퍼로 GC 멈춤 회피, AIMD 과부하 조절, 설정 DB 호출 수백 번 → 메모리 캐시. 연 수천만 달러 절감"
+  },
+  {
+   "n": 6,
+   "title": "Coupang Engineering · Optimizing the inbound process with a machine learning model",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "kind": "company",
+   "date": "2023-03-09",
+   "note": "Austin Yang·JY Cho. 업체 입고에 필요한 트럭(슬롯) 수 예측 — LightGBM, 2년 넘는 약 80만 건, 베이지안 최적화로 매달 재학습, SageMaker 엔드포인트. 과소 예측 2.53%·과다 5.04%(업체 자체 예측 8.71%·44.45%), 슬롯 부족으로 날짜를 바꾼 일 67.9% 감소. 과소·과다의 대가를 관련 부서와 합의"
+  },
+  {
+   "n": 7,
+   "title": "Coupang Engineering · How Coupang serves data from our microservices to customers at high availability… Part 1",
+   "url": "https://medium.com/coupang-engineering/our-backend-strategy-to-handle-massive-traffic-d30cd6cc4fb2",
+   "kind": "company",
+   "date": "2022-08-12",
+   "note": "코어 서빙 층 — 흩어진 마이크로서비스 데이터를 모아 화면에 줌. 약속 배송일 데이터는 재고·풀필먼트(Stock and Fulfillment) 서비스가 갖고, 한 센터의 하루 출고 여력이 차면 새 주문을 못 받아 해당 고객의 재고·배송일 정보를 바로 고쳐야 한다는 예. Medium 이 자동 접속을 막아(403) 검색 발췌와 같은 회사 다른 풀이의 메모(99.99% 목표, 모든 입출력에 서킷 브레이커)로 확인"
+  },
+  {
+   "n": 8,
+   "title": "Coupang Engineering · Coupang Rocket Delivery's spatial index-based delivery management system",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/coupang-rocket-delivery-s-spatial-index-based-delivery-management-system/",
+   "kind": "company",
+   "date": "2023-04-17",
+   "note": "Geo J Son·Sam HS Jeon. 우편번호 하나에 하루 배송이 세 자리로 늘어 H3 14단계 칸(약 6.3㎡)으로 배송 구역을 나눔, 한국 약 217억 칸, 다각형 저장"
+  },
+  {
+   "n": 9,
+   "title": "Coupang Engineering · Meet Coupang's Machine Learning Platform",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/meet-coupang-s-machine-learning-platform/",
+   "kind": "company",
+   "date": "2023-09-08",
+   "note": "Kubernetes 위 학습·서빙 플랫폼, ML 이 상품 목록·검색·가격·물류에 쓰인다(같은 회사 다른 풀이의 메모로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "Coupang Careers · The way engineers work at Coupang",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/the-way-engineers-work-at-coupang/",
+   "kind": "company",
+   "date": "2021",
+   "note": "펠로급의 설계·장애 리뷰 참여, '왜'를 다섯 번(같은 회사 다른 풀이의 메모로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Seoul Economic Daily · Coupang builds AI system to manage supply chain, curb stockouts",
+   "url": "https://en.sedaily.com/finance/2026/06/09/coupang-builds-ai-system-to-manage-supply-chain-curb",
+   "kind": "news",
+   "date": "2026-06-09",
+   "note": "과거 구매·계절·날씨·지역·행사로 수요를 예측해 업체 납품 계획에 잇는 특허 출원, 상용화 미정(AI 번역판, 같은 회사 다른 풀이에서도 씀)"
+  },
+  {
+   "n": 12,
+   "title": "Coupang, Inc. · Form 10-K (2025 회계연도)",
+   "url": "https://s206.q4cdn.com/919117365/files/doc_financials/2026/ar/Coupang-Inc-_10-K_2026_V3_PWO-65955-FINAL.pdf",
+   "kind": "company",
+   "date": "2026",
+   "note": "본사 720 Olive Way, Suite 600, Seattle(같은 회사 다른 풀이에서 확인한 표지 주소)"
+  },
+  {
+   "n": 13,
+   "title": "Coupang Careers · Seattle",
+   "url": "https://www.coupang.jobs/en/locations/seattle/",
+   "kind": "company",
+   "note": "시애틀 사무실 주소 — 파이크 플레이스 마켓 근처, 한 블록 안 버스 정류장"
+  },
+  {
+   "n": 14,
+   "title": "Coupang Careers · Coupang Global Office Tour: The U.S.",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/coupang-global-office-tour-the-us/",
+   "kind": "company",
+   "date": "2022-12-28",
+   "note": "시애틀 사무실 역사(2015 WeWork → 2018 자체 사무실), 마운틴뷰 사무실"
+  },
+  {
+   "n": 15,
+   "title": "Coupang, Inc. · 2026 Proxy Statement (DEF 14A)",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001834584/000114036126017102/ny20063059x1_def14a.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "2025 회계연도 전 직원 보수 중간값 — 같은 회사 다른 풀이에서 읽은 값"
+  },
+  {
+   "n": 16,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://www.lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복리후생 개요를 적는다(2023년부터)"
+  },
+  {
+   "n": 17,
+   "title": "Wikipedia · Available-to-promise",
+   "url": "https://en.wikipedia.org/wiki/Available-to-promise",
+   "kind": "reference",
+   "note": "주문을 받을 때 '언제·몇 개를 줄 수 있나'를 재고·예정 입고·이미 약속한 양으로 계산하는 공급망 개념 — 일반론"
+  },
+  {
+   "n": 18,
+   "title": "Apache Kafka 문서 · Design",
+   "url": "https://kafka.apache.org/documentation/#design",
+   "kind": "reference",
+   "note": "파티션 안에서만 순서 보장, 소비자 그룹, 최소 한 번·정확히 한 번, 오프셋 커밋 시점"
+  },
+  {
+   "n": 19,
+   "title": "Apache Spark 문서 · Structured Streaming Programming Guide",
+   "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+   "kind": "reference",
+   "note": "작은 묶음 처리 모델, 체크포인트로 이어서 처리, 이벤트 시각 윈도우와 워터마크"
+  },
+  {
+   "n": 20,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications",
+   "url": "https://dataintensive.net/",
+   "kind": "reference",
+   "note": "파티셔닝·복제·일관성·스트림 처리의 대가 — 일반론"
+  },
+  {
+   "n": 21,
+   "title": "Chris Richardson · microservices.io — Saga / Transactional outbox",
+   "url": "https://microservices.io/patterns/data/saga.html",
+   "kind": "reference",
+   "note": "서비스마다 DB 를 따로 두면 한 주문을 여러 서비스의 지역 트랜잭션과 메시지로 잇는다(사가), DB 쓰기와 메시지 보내기를 함께 확정(아웃박스)"
+  },
+  {
+   "n": 22,
+   "title": "Amazon Builders' Library · Caching challenges and strategies",
+   "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+   "kind": "reference",
+   "note": "캐시가 낡은 값을 줄 때의 대가, TTL, 캐시가 비면 원본에 몰리는 부하, 부정 결과 캐시"
+  },
+  {
+   "n": 23,
+   "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference",
+   "note": "층마다 재시도하면 부하가 곱해진다, 지터를 둔 물러서기"
+  },
+  {
+   "n": 24,
+   "title": "AWS Well-Architected · Reliability Pillar",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+   "kind": "reference",
+   "note": "가용 영역 나누기·장애 격리·자동 복구·감시"
+  },
+  {
+   "n": 25,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화), 증상 중심 경보"
+  },
+  {
+   "n": 26,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "date": "2021",
+   "note": "Staff 이상 엔지니어의 역할 — 방향 잡기·설계 검토·후배 키우기, 일반론"
+  },
+  {
+   "n": 27,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference",
+   "note": "다른 회사의 설계 문서 관례 — 맥락·목표·대안·대가"
+  }
+ ],
+ "caveat": "쿠팡 Inventory and Promise Platform 팀이 내부 구조를 직접 설명한 기술 글·발표 영상은 찾지 못했습니다(받은 영상 없음). 회사 근거는 이 공고, 같은 팀의 앞선 공고 둘, 옆 조직의 풀필먼트 최적화·디지털 트윈·입고 예측 글, 2022년 서빙 층 글입니다. 서빙 층 글은 미디엄이 자동 접속을 막아 검색 발췌와 같은 회사 다른 풀이의 메모로 확인했습니다. 약속일 계산 방식은 공급망의 일반 개념(ATP)과 쿠팡이 공개한 조각을 이어 '보통 이런 것'으로 보인 것이고, 이 팀이 그대로 그렇게 계산한다는 뜻은 아닙니다. 예제 숫자는 가상입니다.",
+ "resources": [
+  {
+   "id": "coupang-fo",
+   "title": "Fulfillment Optimization: the engine behind Coupang's recognition as one of Fast Company's Most Innovative Companies",
+   "by": "Coupang Careers · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/employee-stories/fulfillment-optimization-the-engine-behind-coupang-s-recognition-as-one-of-fast-company-s-most-innovative-companies/",
+   "why": "이 팀 바로 옆의 풀필먼트 최적화 — 주문마다 경로 수천 개, 실시간 여력·재고 추적. 약속일이 무엇에 걸려 있는지 먼저 그림을 잡는다."
+  },
+  {
+   "id": "coupang-dt",
+   "title": "Building a digital twin discrete event simulation platform for fulfillment optimization",
+   "by": "Coupang Engineering · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/building-a-digital-twin-discrete-event-simulation-platform-for-fulfillment-optimization/",
+   "why": "같은 조직이 쓴 설계 글 — 상태 한 곳에서 바꾸기, 메모리 모양, AIMD, 캐시. 성능·확장·운영 우대 줄의 실제 예."
+  },
+  {
+   "id": "coupang-inbound",
+   "title": "Optimizing the inbound process with a machine learning model",
+   "by": "Coupang Engineering · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.coupang.jobs/en/life-at-coupang/engineering-blog/optimizing-the-inbound-process-with-a-machine-learning-model/",
+   "why": "ML 모델이 운영 시스템에 들어가는 모양과 과소·과다 오차의 대가 — ML 알고리즘 이해 우대 줄."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "파티셔닝·복제·일관성·스트림 처리를 한 권으로. 분산 시스템·캐시·메시지 구조 줄 전체의 바탕."
+  },
+  {
+   "id": "msa-patterns",
+   "title": "마이크로서비스 패턴",
+   "by": "크리스 리처드슨 · 길벗",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%84%9C%EB%B9%84%EC%8A%A4%20%ED%8C%A8%ED%84%B4",
+   "why": "사가·아웃박스·서비스별 DB — 메시지 기반 구조 우대 줄과 새 마이크로서비스 설계 업무 줄."
+  },
+  {
+   "id": "kafka-guide",
+   "title": "카프카 핵심 가이드 (개정증보판)",
+   "by": "그웬 샤피라 외 · 제이펍 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%ED%95%B5%EC%8B%AC%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "why": "파티션 순서·소비자 그룹·전달 보장. 스트림 처리 우대 줄의 기본서."
+  },
+  {
+   "id": "spark-ss",
+   "title": "Structured Streaming Programming Guide",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html",
+   "why": "공고가 이름을 든 Spark-Streaming 의 지금 판 — 체크포인트·워터마크."
+  },
+  {
+   "id": "builders-caching",
+   "title": "Caching challenges and strategies",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+   "why": "낡은 캐시의 대가·TTL·캐시가 빌 때의 부하 — 재고 캐시 우대 줄."
+  },
+  {
+   "id": "handson-ml",
+   "title": "핸즈온 머신러닝 (3판)",
+   "by": "오렐리앙 제롱 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%95%B8%EC%A6%88%EC%98%A8%20%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%203%ED%8C%90",
+   "why": "트리 부스팅·검증·과적합 같은 ML 기본기 — ML 알고리즘 이해 우대 줄을 백엔드 엔지니어 눈높이로."
+  },
+  {
+   "id": "sysdesign2",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초 2",
+   "by": "알렉스 쉬·산 람 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88%202",
+   "why": "호텔 예약·결제 같은 '재고를 잡는' 설계 문제를 면접 형식으로 — 문제 쪼개기 업무 줄과 면접 준비."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/books/",
+   "why": "감시 신호·SLO·장애 대응 — 고가용 운영 요건과 감시 우대 줄."
+  },
+  {
+   "id": "aws-reliability",
+   "title": "AWS Well-Architected · Reliability Pillar",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/welcome.html",
+   "why": "AWS 위에서 고가용 시스템을 짓는 기준 — AWS 우대 줄과 고가용 요건."
+  },
+  {
+   "id": "effective-java",
+   "title": "이펙티브 자바 (3판)",
+   "by": "조슈아 블로크 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EC%9E%90%EB%B0%94",
+   "why": "Java 를 주력으로 쓰라는 우대 줄 — 불변 객체·동시성·제네릭."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://staffeng.com/book",
+   "why": "관리자가 아닌 리더 — 방향 잡기·설계 검토·후배 키우기. 리더십 업무 줄 셋의 바탕."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "why": "큰 그림·프로젝트 끝내기·다른 사람 키우기 세 갈래 — 기술 리드·여러 팀 영향 줄."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "'혼자 설계해 낸다'는 업무 줄을 글로 보이는 법 — 맥락·목표·대안·대가."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "약속이 무엇에 걸려 있나 읽기",
+   "time": "1주",
+   "goal": "재고·출고 여력·배송 구역·경로 비용이 약속일을 어떻게 정하는지 그림 한 장으로 설명할 수 있다.",
+   "task": "쿠팡 글 셋을 읽고 '상품 화면 → 약속일 → 주문 → 센터' 흐름도를 그린 뒤, 칸마다 입력·출력·주인 팀을 적는다.",
+   "resources": [
+    "coupang-fo",
+    "coupang-dt",
+    "coupang-inbound"
+   ]
+  },
+  {
+   "title": "재고 이벤트와 팔 수 있는 양",
+   "time": "2~3주",
+   "goal": "입고·예약·출고 이벤트로 팔 수 있는 양을 중복·순서 문제 없이 센다.",
+   "task": "로컬 Kafka 에 가상 상품 100개의 재고 이벤트를 상품 id 로 파티션해 흘리고, Java 소비자로 팔 수 있는 양을 쌓는다. 소비자를 죽였다 살려 중복이 생기는 것을 보이고 event id 로 막는다.",
+   "resources": [
+    "kafka-guide",
+    "msa-patterns",
+    "effective-java"
+   ]
+  },
+  {
+   "title": "약속일 서비스 — 캐시와 확정",
+   "time": "2~3주",
+   "goal": "보여 주기는 캐시로, 주문 확정은 원본으로 나눠 초과 판매 없이 빠르게 답한다.",
+   "task": "센터 3곳(재고·출고 여력·마감 시각·배송 일수)을 가진 약속일 API 를 만들고, TTL 캐시를 얹어 부하 시험으로 p99 지연과 '보였는데 못 산' 비율을 TTL 별로 표로 비교한다.",
+   "resources": [
+    "builders-caching",
+    "ddia",
+    "sysdesign2"
+   ]
+  },
+  {
+   "title": "흐름 처리와 고가용 운영",
+   "time": "2~4주",
+   "goal": "출고 여력이 차는 순간 약속일이 바뀌게 하고, 의존 서비스가 죽어도 기본값으로 버틴다.",
+   "task": "2단계 이벤트를 Spark Structured Streaming 으로 받아 센터별 남은 출고 여력을 계산해 3단계 API 에 반영한다. 여력 서비스를 일부러 끄고 마지막 값으로 버티는지, 감시 대시보드(지연·오류·포화)에 무엇이 뜨는지 확인한다.",
+   "resources": [
+    "spark-ss",
+    "sre-book",
+    "aws-reliability"
+   ]
+  },
+  {
+   "title": "Sr. Staff 처럼 쓰고 말하기 (계속)",
+   "time": "계속",
+   "goal": "설계 문서 한 장으로 재고·약속 플랫폼의 경계·대가·전환 순서를 제안하고 리더십 사례를 숫자로 말한다.",
+   "task": "1~4단계를 묶어 '약속 플랫폼 다시 짜기' 설계 문서(문제·선택지·대가·SLO·섀도 실행으로 옮기는 계획)를 쓰고, 재고를 잡는 시스템 설계 면접 문제 3개를 45분씩 풀어 본다.",
+   "resources": [
+    "design-docs",
+    "staff-path",
+    "staffeng",
+    "handson-ml"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 17만 4천 ~ 29만 9천 달러**가 적혀 있다 — 미국 근무 지역 생활비에 따른 범위이고, 보너스·주식 같은 그 밖의 보상은 금액이 없다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $174,000",
+    "basis": "공고 · 2026년",
+    "note": "원문은 '$174,00' 로 0 하나가 빠진 오타다. 지역·직무 지식·경력에 따라 달라진다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $299,000",
+    "basis": "공고 · 2026년",
+    "note": "미국 여러 지역 시장을 한 범위에 담은 값 [1]"
+   },
+   {
+    "label": "같은 팀 비교 — Staff Back-end engineer [Promise Platform] 기본급",
+    "value": "연 $164,000 ~ $282,000",
+    "peer": true,
+    "basis": "공고 (미국) · 2026년",
+    "note": "한 단계 아래 직급, 경력 6년 요건. 2026-06 내려감 [2]"
+   },
+   {
+    "label": "같은 이름 앞선 공고 — Sr. Staff [Promise Platform] (GIPS) 기본급",
+    "value": "연 $171,000 ~ $351,000",
+    "peer": true,
+    "basis": "공고 (미국) · 2026년",
+    "note": "풀필먼트 최적화 구조를 맡던 자리, 경력 8년 요건. 2026-04 내려감 [3]"
+   },
+   {
+    "label": "쿠팡 Inc. 전 직원 보수 중간값",
+    "value": "3만 3,831달러 / 년",
+    "basis": "공시(미국 위임장) · 2025년",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 한국 물류·현장 직원이 많이 섞여 이 자리 연봉으로 읽으면 안 된다 [15]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복리후생 개요를 적게 한다(2023년부터) — 그래서 숫자가 있다 [16]. 공고는 기본급이 전체 보상의 한 부분이고 보너스·주식 등 '그 밖의 보상'이 더해질 수 있다고만 적었다 [1]. 같은 팀 공고 셋의 범위가 서로 다른 것은 직급과 게시 시점이 달라서다 {추론}. 전 직원 중간값은 회사 전체 가운데 값이라 Sr. Staff 보수와 견주지 않는다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "보험",
+    "detail": "의료·치과·안과·생명보험, 상해 사망·장해(AD&D)"
+   },
+   {
+    "name": "의료비 계좌",
+    "detail": "FSA(유연 지출 계좌)·HSA(건강 저축 계좌)"
+   },
+   {
+    "name": "장단기 장애 보장",
+    "detail": "Long-term/Short-term Disability"
+   },
+   {
+    "name": "직원 지원 프로그램",
+    "detail": "EAP(상담 등)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401K, 회사 매칭"
+   },
+   {
+    "name": "유급 휴가",
+    "detail": "근속에 따라 연 18~21일 PTO + 유급 공휴일 12일"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "유급 육아휴직(기간은 공고에 없음)"
+   },
+   {
+    "name": "통근",
+    "detail": "세전 통근비 혜택(Pre-tax commuter benefits)"
+   },
+   {
+    "name": "전기차 충전",
+    "detail": "마운틴뷰(MTV) 사무실 무료 충전소"
+   },
+   {
+    "name": "그 밖의 보상",
+    "detail": "보너스·주식 등이 기본급에 더해질 수 있음(금액 없음)"
+   }
+  ],
+  "note": "이 공고의 'General Description of All Benefits'·'Other Compensation' 칸이다(2026년 공고, 미국 근무자 기준) [1]. 전기차 충전은 공고에 'MTV'로 적혀 있어 마운틴뷰 사무실 것으로 읽었다 [14] {추론}. 한국 쿠팡 공고의 복지와는 다르다."
+ },
+ "location": {
+  "name": "쿠팡 시애틀 오피스 (Coupang, Inc. 본사)",
+  "address": "720 Olive Way, Suite 600, Seattle, WA 98101, USA",
+  "postal": "98101",
+  "map_url": "https://map.naver.com/p/search/720%20Olive%20Way%20Seattle",
+  "near": "시애틀 도심 파이크 플레이스 마켓 근처, 한 블록 안에 버스 정류장 [13]",
+  "note": "공고 근무지는 'Seattle, USA'이고[1], 주소는 쿠팡 채용 사이트의 시애틀 안내와 10-K 표지의 본사 주소가 같다 [13][12]. 같은 팀 Staff 공고는 사무실 근무(in-office)로 올라왔다 [2]. 시애틀 사무실은 2015년 WeWork 에서 시작해 2018년 자체 사무실을 열었다 [14]."
+ }
+}

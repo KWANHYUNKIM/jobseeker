@@ -1,0 +1,1071 @@
+{
+ "id": "roblox-data-ingestion-principal-engineer",
+ "company": "Roblox",
+ "role": "Principal Software Engineer — Data Ingestion",
+ "team": "Data Infrastructure · Data Ingestion 팀",
+ "jobs": [
+  "ats-greenhouse:roblox:8412822"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 회사 전체가 쓰는 데이터의 **입구** — 스키마가 붙은 이벤트 흐름과 DB 변경(CDC)을 받아 처리하고 믿을 수 있게 내놓는 플랫폼 — 의 몇 년 뒤 모양을 정하고, 가장 어려운 문제를 직접 푸는 자리입니다.[1] 빠짐·중복 없는 정확성, 처리량·비용, 손이 덜 가는 운영이 세 축입니다.[1]",
+  "env": "회사 Kafka 는 하루 18조 건이 넘는 메시지를 99.995% 가용성으로 나르고[3], 분석 이벤트는 이벤트마다 Protobuf 스키마·전용 토픽·전용 Hive 표로 쌓이며 같은 틀 위에서 CDC 가 돈다.[2] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+  "oneline": "코드보다 **여러 팀이 따르는 수집 설계와 그 정확성**을 책임지는 사람. 전달 보장·CDC·Kafka 운영 자동화가 일의 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Set the technical vision:\nDefine the long-term architecture for event ingestion and CDC, including platform boundaries, shared interfaces, schema and data contracts, and the evolution of the streaming platform.",
+   "short": "몇 년 뒤 수집·CDC 플랫폼이 어떤 모양일지 정한다 — 경계·공용 규격·스키마 약속까지.",
+   "why": "이 팀은 정해진 형식(스키마)이 붙은 이벤트 흐름과 데이터베이스 변경(CDC, change data capture — DB 에 생긴 추가·수정·삭제를 그대로 흘려보내는 것)을 받아 회사 전체가 쓰게 하는 바닥을 만든다고 공고가 소개했습니다.[1] 회사는 2025년에 분석 이벤트를 '이벤트마다 Protobuf 스키마 + 전용 토픽 + 전용 Hive 표' 구조로 바꿨고, 같은 틀 위에 CDC 를 올려 DB 통째 덤프를 대부분 없앴다고 적었습니다.[2] 이 자리는 그다음 몇 년의 그림을 그리는 사람입니다.[1]",
+   "actually": {
+    "intro": "공고가 꼽은 네 낱말이 각각 무엇을 정하는 일인지.",
+    "items": [
+     "**플랫폼 경계(platform boundaries)** — 어디까지가 수집 팀 몫이고 어디부터가 보내는 팀·쓰는 팀 몫인가. 예: 'Kafka 토픽까지는 우리, 거기서 만든 표의 품질은 쓰는 팀'.{추론}",
+     "**공용 규격(shared interfaces)** — 이벤트를 보내는 법·받는 법이 팀마다 다르지 않게 하나로 맞춘 입구. 회사는 이벤트를 받는 백엔드 서비스가 들어온 이벤트를 proto 로 바꿔서, 보내는 팀이 코드를 안 고쳐도 되게 했습니다.[2]",
+     "**스키마·데이터 약속(schema and data contracts)** — 필드 이름·형식·누가 주인인지를 미리 적어 두는 약속. 회사는 proto 에 주인·보관 기간·알림 채널을 적게 하고, 스키마 저장소(Confluent Schema Registry)를 '뒤로 호환(backward transitive)'으로 두어 필드 추가·삭제 표시를 소비자와 맞추지 않고도 하게 했습니다.[2] 호환 규칙의 뜻은 스키마 저장소 문서가 정리했습니다.[14]",
+     "**스트리밍 플랫폼의 진화** — 회사가 다음 단계로 꼽은 것은 스키마가 붙은 이벤트 위에서 엔지니어가 직접 실시간 파이프라인을 쓰는 '스트리밍 서비스'였습니다.[2] Kafka 플랫폼 쪽은 생산자·소비자 프록시와 완전 관리형 커넥터를 다음 일로 적었습니다.[3]"
+    ]
+   },
+   "how_far": "최소선은 '왜 이 경계인가'를 한 쪽 설계 문서로 쓰고 다른 팀이 받아들이게 만든 경험입니다.[23] 이 팀 수준은 그 문서가 여러 해 동안 여러 팀의 결정 기준이 되는 것입니다.[1]",
+   "refs": [
+    1,
+    2,
+    14
+   ],
+   "study": [
+    "rbx-2t",
+    "schema-registry",
+    "staffeng"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Advance correctness and reliability:\nEstablish designs and engineering practices for delivery guarantees, ordering, completeness, recovery, replay, and data validation across failure scenarios.",
+   "short": "장애가 나도 데이터가 빠지거나 두 번 들어가지 않게 — 전달 보장·순서·재생·검증 규칙을 만든다.",
+   "why": "공고가 이 자리의 시스템을 '높은 처리량과 강한 정확성, 예측 가능한 운영'이 함께 필요한 것이라고 적었습니다.[1] 회사는 수집 경로를 옮길 때 6개월 동안 그림자 쓰기(shadow write — 새 길에도 똑같이 써 보고 결과를 맞춰 보기)를 하고, 완전성·무결성 검사를 통과한 뒤에 넘어갔습니다.[2] 정확성을 숫자로 확인한 다음에 바꾸는 회사라는 뜻입니다.{추론}",
+   "actually": {
+    "intro": "공고에 나온 여섯 낱말.",
+    "items": [
+     "**delivery guarantees(전달 보장)** — 최대 한 번(빠질 수 있음)·적어도 한 번(두 번 올 수 있음)·정확히 한 번. Kafka 는 멱등 생산자와 트랜잭션으로 '정확히 한 번'을 지원합니다.[11] 회사 Kafka 는 중요한 쓰임새에서 acks(몇 대가 받았다고 답해야 성공인가)와 복제 수를 높였습니다.[3]",
+     "**ordering(순서)** — Kafka 는 파티션 하나 안에서만 순서를 지킵니다. 같은 행의 변경을 같은 키로 보내야 순서가 산다.[11]",
+     "**completeness(빠짐없음)** — 원본에서 나간 건수와 도착한 건수 맞추기. 회사가 수집을 옮길 때 한 검사가 이것입니다.[2]",
+     "**recovery·replay(복구·재생)** — Flink 같은 처리 엔진은 체크포인트(처리 위치와 상태를 주기적으로 저장)로 되살아나고, Kafka 에 남은 원본을 다시 흘려 결과를 다시 만듭니다.[15] 회사 Kafka 팀은 백필 도구를 갖췄다고 적었습니다.[3]",
+     "**data validation(데이터 검증)** — 스키마에 맞나, 빈칸·중복이 없나. 회사는 스키마 린터·CI 로 깨진 이벤트를 들어오기 전에 막습니다.[2]",
+     "**CDC 쪽 특유의 문제** — DB 로그를 읽는 커넥터(예: Debezium)는 처음에 표 전체를 한 번 찍고(스냅샷) 그 뒤 변경을 흘립니다. 둘이 겹치는 자리에서 중복·누락이 생기기 쉽습니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 행의 변경은 같은 키로 — 아니면 로그 순번(LSN)으로 막는다",
+     "body": "가상 users 표(1,000행)에 변경 5,000번. 마지막 300건이 재시작으로 한 번 더 왔다(적어도 한 번 전달). 키로 파티션을 나누면 순서가 지켜져 결과가 맞는다. 키 없이 파티션 4개에 흩으면 70행이 옛 값으로 끝난다. 변경마다 붙은 로그 순번(LSN)보다 옛것을 버리면 다시 0이 된다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\n# 가상 users 표: id 1~1000, 변경 5000번. 변경마다 LSN(로그 순번)이 1씩 는다\ntruth, log = {}, []\nfor lsn in range(1, 5001):\n    uid = random.randint(1, 1000); val = random.randint(0, 99)\n    truth[uid] = val; log.append((lsn, uid, val))\n# 전달: 적어도 한 번(at-least-once) — 재시작으로 마지막 300건이 다시 온다\ndelivered = log + log[-300:]\n\ndef apply(events, guard):\n    t, ver = {}, {}\n    for lsn, uid, val in events:\n        if guard and ver.get(uid, 0) >= lsn:\n            continue  # 이미 반영한 것보다 옛 변경이면 버림\n        t[uid] = val; ver[uid] = lsn\n    return sum(t.get(k) != v for k, v in truth.items())\n\nprint(\"키로 나눔 · 재전송 300건 · 순번 검사 없음 → 틀린 행\", apply(delivered, False))\nparts = [[] for _ in range(4)]\nfor e in delivered:\n    parts[random.randrange(4)].append(e)\nmixed = []\nwhile any(parts):\n    p = random.choice([q for q in parts if q]); mixed.append(p.pop(0))\nprint(\"키 없이 섞임 · 순번 검사 없음 → 틀린 행\", apply(mixed, False))\nprint(\"키 없이 섞임 · 순번(LSN) 검사 → 틀린 행\", apply(mixed, True))\n\n# 출력\n# 키로 나눔 · 재전송 300건 · 순번 검사 없음 → 틀린 행 0\n# 키 없이 섞임 · 순번 검사 없음 → 틀린 행 70\n# 키 없이 섞임 · 순번(LSN) 검사 → 틀린 행 0"
+    }
+   ],
+   "how_far": "최소선은 '적어도 한 번 + 멱등 쓰기(같은 것을 두 번 써도 결과가 같게)'로 중복을 없애 본 경험, 그리고 일부러 작업을 죽였다 살려 건수가 맞는지 재 본 경험입니다.[11][15] 이 팀 수준은 그 방법을 **모든 수집 경로의 공통 기준**으로 정하는 것입니다.[1] 정확성·지연·비용을 어떻게 맞바꿀지의 생각 틀은 Dataflow 논문이 정리했습니다.[16]",
+   "refs": [
+    1,
+    2,
+    3,
+    11,
+    12,
+    15
+   ],
+   "study": [
+    "kafka-docs",
+    "kafka-guide",
+    "debezium-docs",
+    "flink-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Scale the platform:\nLead improvements to throughput, capacity, latency, and cost across Kafka-based ingestion and stream-processing systems, while maintaining dependable service levels.",
+   "short": "Kafka 수집·스트림 처리를 더 많이, 더 빨리, 더 싸게 — 서비스 수준은 지키면서.",
+   "why": "회사 Kafka 는 하루 18조 건·초당 3억 건이 넘는 메시지를 나르고, 지난 2년 동안 해마다 2.5배 넘게 늘었습니다.[3] 분석 이벤트만 하루 2조 건이 넘습니다.[2] 이만큼 크면 1% 효율이 곧 서버 여러 대 값이라서 처리량·비용이 따로 업무 줄로 적혔습니다.{추론}",
+   "actually": {
+    "items": [
+     "**쓰임새별로 나누기** — 회사는 모든 트래픽을 똑같이 다루지 않고, 매치메이킹처럼 10ms 안에 가야 하는 것과 분석 수집처럼 몇 초 늦어도 되는 것을 갈라 큰 트래픽이 급한 트래픽을 밀어내지 않게 했습니다.[3]",
+     "**보내는 쪽에 묶음·압축 강제** — 회사 Kafka 팀은 의존 플랫폼 주인들과 함께 묶어 보내기(batching)·압축을 지키게 했습니다.[3]",
+     "**디스크** — HDD 에서 SSD 로 바꿔 디스크 입출력이 10배 늘었고, 남은 HDD 는 RAID10 → RAID0 으로 바꿔 약 2배가 됐습니다. 대신 안정성 위험이 커져 중요한 쓰임새는 acks·복제를 높였습니다.[3]",
+     "**오래 둘 데이터는 싼 곳으로** — Kafka 의 계층 저장(tiered storage)은 오래된 로그를 원격 저장소로 옮겨 브로커 디스크를 줄이는 기능입니다.[18] 회사는 하드웨어 종류마다 브로커당 읽기·쓰기 한도를 다르게 두고, HDD 장비를 긴 보관용으로 씁니다.[3]",
+     "**용량 계획** — 최대 병렬도는 파티션 수가 정합니다. 부하 시험으로 잰 파티션당 처리량으로 필요한 수를 거꾸로 셉니다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "해마다 2.5배면 파티션 계획을 미리 바꿔야 한다",
+     "body": "가상 숫자: 지금 최고 초당 240만 건, 부하 시험에서 파티션 하나가 초당 4만 건을 감당했다. 성장 2.5배를 넣으면 필요한 파티션이 60 → 150개, 여유 30%를 두면 86 → 214개로 뛴다. 회사가 공개한 성장 속도(해마다 2.5배+)[3]를 넣어 본 계산이다.",
+     "lang": "python",
+     "code": "peak, per_part = 2_400_000, 40_000   # 가상: 최고 초당 건수, 파티션 하나가 감당하는 초당 건수(부하 시험으로 잰 값)\nfor growth in (1.0, 2.5):\n    need = peak * growth / per_part\n    print(f\"성장 {growth}배 · 최고 초당 {int(peak*growth):,}건 → 파티션 {need:.0f}개 (여유 30% 두면 {need/0.7:.0f}개)\")\n\n# 성장 1.0배 · 최고 초당 2,400,000건 → 파티션 60개 (여유 30% 두면 86개)\n# 성장 2.5배 · 최고 초당 6,000,000건 → 파티션 150개 (여유 30% 두면 214개)"
+    }
+   ],
+   "how_far": "최소선은 소비자 지연(consumer lag — 쌓였는데 아직 못 읽은 양)·처리량·비용을 대시보드로 보고, 병목(디스크·네트워크·CPU)을 찾아 숫자로 줄여 본 경험입니다.[11] {추론}",
+   "refs": [
+    2,
+    3,
+    11,
+    18
+   ],
+   "study": [
+    "rbx-kafka",
+    "kafka-guide",
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make operations safer and simpler:\nReplace error-prone manual workflows with automation for deployment, scaling, sharding, topic lifecycle, retention, alerting, and operational response.",
+   "short": "손으로 하던 배포·증설·샤딩·토픽 관리·보관·경보 대응을 자동화해 사고를 줄인다.",
+   "why": "회사 Kafka 팀은 장애 때 대기 클러스터로 넘기는 절차를 '운영자가 범위 정하기 → 토픽·권한(ACL)을 자동 일괄 생성 → 설정을 바꾸면 클라이언트가 읽고 다시 붙기'로 만들었습니다.[3] OS 패치도 디스크 데이터를 남긴 채 브로커를 빨리 다시 붙이는 흐름을 따로 만들어 전체를 30일 안에 돈다고 적었습니다.[3] 사람 손이 닿는 단계를 하나씩 없애는 일이 이미 진행 중이라는 뜻입니다.{추론}",
+   "actually": {
+    "items": [
+     "**deployment(배포)** — 브로커를 한 대씩 내리고 올리며 복제가 따라잡았는지 확인하는 순차 재시작. 회사는 랙(서버 선반) 하나를 비워도 가용성이 안 떨어지게 했습니다.[3]",
+     "**scaling·sharding(증설·나누기)** — 브로커를 늘리면 파티션을 옮겨야 고르게 쓰입니다. 회사는 랙을 의식한 복제 배치에 Cruise Control(LinkedIn 이 공개한 Kafka 균형 맞추기 도구)을 씁니다.[3][19]",
+     "**topic lifecycle(토픽 일생)** — 만들기·파티션 늘리기·주인 바꾸기·지우기. 이벤트마다 토픽이 따로 생기는 구조라[2] 토픽 수가 많아 손으로 하면 실수가 쌓입니다.{추론}",
+     "**retention(보관)** — 토픽마다 얼마나 오래 둘지(retention.ms 같은 설정).[11] 회사 수집 대기열은 보관을 짧게 잡았습니다.[2]",
+     "**alerting·operational response(경보·대응)** — 회사는 경보와 운영 절차서(runbook)가 실제로 맞는지 카오스 시험으로 확인합니다.[3]"
+    ]
+   },
+   "how_far": "최소선은 손으로 하던 운영 절차 하나를 코드·도구로 바꾸고 그 뒤 사고가 줄었는지 숫자로 보인 경험입니다.{추론} 이 자리는 무엇부터 자동화할지 순서를 정하고 팀이 같이 쓰게 만듭니다.[1]",
+   "refs": [
+    1,
+    3,
+    11,
+    19
+   ],
+   "study": [
+    "rbx-kafka",
+    "kafka-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive major cross-team initiatives:\nAlign Data Infrastructure, data producers, and downstream data consumers on architecture and priorities;\nresolve dependencies and lead adoption through multi-quarter execution.",
+   "short": "인프라·데이터 보내는 팀·쓰는 팀을 한 방향으로 묶고, 여러 분기짜리 일을 끝까지 끌고 간다.",
+   "why": "회사가 수집을 바꿀 때 보내는 팀은 코드를 안 고쳐도 되게 하고(백엔드가 proto 로 변환), 쓰는 팀은 6개월 그림자 쓰기로 결과를 확인한 뒤에 넘어갔습니다.[2] 보내는 쪽·받는 쪽을 모두 움직여야 끝나는 일이라 공고가 '여러 분기 실행'을 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**보내는 팀(producers)** — 게임 서버·앱·서비스 팀. 스키마를 맞추고, 묶음·압축을 지키게 해야 합니다.[2][3]",
+     "**쓰는 팀(consumers)** — 분석·실시간 추천·안전(유해물 감지) 같은 곳. 회사가 스트리밍 서비스의 쓰임새로 안전과 실시간 추천을 꼽았습니다.[2]",
+     "**의존 정리** — 'A 팀이 스키마를 고쳐야 B 팀이 새 표를 쓴다' 같은 줄을 그려 순서를 정합니다.{추론}",
+     "**도입을 이끈다(adoption)** — 새 플랫폼을 만들어도 옛 길이 남으면 두 벌 운영이 됩니다. 옮길 이유·도구·마감일을 주는 것까지가 일입니다.[23]"
+    ]
+   },
+   "how_far": "최소선은 내 팀 밖의 두세 팀이 함께 바꿔야 끝나는 일을 계획·진행 상황 공유·마무리까지 맡아 본 경험입니다.[23] {추론}",
+   "refs": [
+    1,
+    2,
+    23
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the data platform roadmap:\nShape opportunities such as more efficient ingestion, modern lakehouse CDC patterns, shared retention capabilities, and real-time visibility into platform health and data flow.",
+   "short": "다음 로드맵 — 더 싼 수집, 레이크하우스식 CDC, 공용 보관, 실시간 상태 보기를 제안한다.",
+   "why": "회사는 CDC 를 이벤트 수집과 같은 틀 위에 올려 DB 통째 덤프를 대부분 없앴습니다.[2] 공고가 꼽은 다음 후보가 '레이크하우스식 CDC'라는 것은, 변경을 이어 붙이는 데서 더 나아가 분석 표 쪽에서도 행 단위 갱신·삭제를 다루려는 방향으로 읽힙니다.{추론}",
+   "actually": {
+    "items": [
+     "**more efficient ingestion** — 묶음·압축, 쓰임새별 클러스터 나누기 같은 회사 Kafka 팀의 방향.[3]",
+     "**lakehouse CDC(레이크하우스식 CDC)** — 레이크하우스는 데이터 호수(싼 저장소의 파일) 위에서 DB 처럼 갱신·삭제·시점 조회를 하는 방식입니다. Apache Iceberg 같은 표 형식은 행 단위 삭제 파일로 갱신을 표현합니다.[17] 회사가 지금 Hive 표와 Parquet 파일에 적재한다고 적었으므로[2] 그 위로 변경을 어떻게 합칠지가 과제가 됩니다.{추론}",
+     "**스냅샷 + 변경을 한 흐름으로** — Netflix 는 DB 를 잠그지 않고 표 전체를 조각조각 읽으며 변경 로그와 섞는 방법(DBLog)을 공개했습니다.[13]",
+     "**shared retention(공용 보관)** — 팀마다 따로 오래 두던 데이터를 한 곳·한 규칙으로. Kafka 계층 저장이 그 한 방법입니다.[18]",
+     "**real-time visibility(실시간 상태 보기)** — 지금 어느 흐름이 늦고 어디서 데이터가 빠지나를 한 화면에서 보는 것.{추론}"
+    ]
+   },
+   "how_far": "이 줄은 정답이 없는 제안 일입니다. 최소선은 한 후보를 골라 비용·효과·위험을 숫자로 견준 문서를 써 본 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    13,
+    17,
+    18
+   ],
+   "study": [
+    "iceberg-spec",
+    "dblog",
+    "debezium-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop technical leaders:\nMentor engineers, raise the quality of technical decision-making, and create leverage through reusable platform capabilities, designs, and practices.",
+   "short": "다른 엔지니어를 기술 리더로 키우고, 다시 쓸 수 있는 설계·도구로 팀 전체의 힘을 늘린다.",
+   "why": "Principal(수석)의 몫은 혼자 많이 짜는 것보다 여러 팀의 판단 수준을 올리는 것이라고 Staff 엔지니어 연구가 정리했습니다.[23] 공고도 '재사용할 수 있는 플랫폼 기능·설계·관행으로 지렛대를 만든다'고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "설계 검토에서 '왜 이렇게 했나'를 묻고 근거를 글로 남기게 하는 것.[23]",
+     "한 번 푼 문제를 공용 기능·템플릿으로 만들어 다른 팀이 다시 안 풀게 하는 것 — 회사의 스키마 저장소·린터·Hive DDL 생성 플러그인이 그런 예입니다.[2]",
+     "시니어가 큰 설계를 직접 맡게 하고 옆에서 받쳐 주는 것.{추론}"
+    ]
+   },
+   "how_far": "최소선은 내가 도와 준 사람이 다음 설계를 혼자 끌고 간 사례를 말할 수 있는 것입니다.{추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own outcomes end to end:\nGuide work from problem definition and architectural decisions through implementation, rollout, and sustained production health.",
+   "short": "문제 정의부터 설계·구현·배포, 그 뒤 운영 건강까지 끝까지 책임진다.",
+   "why": "공고는 이 자리를 '손으로 직접 하는(hands-on) 기술 리더'라고 못 박았습니다.[1] 회사가 2021년 73시간 장애의 사후 분석을 원인·실패한 복구·재발 방지까지 공개한 것을 보면, 배포 뒤의 운영 결과까지 엔지니어 몫으로 봅니다.[4]",
+   "actually": {
+    "items": [
+     "**문제 정의** — '수집이 느리다'를 '착지 지연 평균 몇 분, 목표 몇 분'으로 바꾸는 것. 회사는 3시간 SLA 를 평균 약 15분으로 줄였다고 적었습니다.[2]",
+     "**배포(rollout)** — 그림자 쓰기 → 일부 전환 → 전체 전환 순서.[2]",
+     "**운영 건강** — SLO(서비스 수준 목표)와 오류 예산으로 '지금 괜찮은가'를 잰다.[20] 사고 뒤에는 사람 탓 없는 사후 분석을 쓴다.[22]"
+    ]
+   },
+   "how_far": "최소선은 내가 설계한 시스템의 당직을 직접 서고, 사고 뒤 재발 방지를 끝까지 처리해 본 경험입니다.[22] {추론}",
+   "refs": [
+    1,
+    4,
+    20,
+    22
+   ],
+   "study": [
+    "rbx-outage",
+    "sre-book",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "B.S.\nequivalent in CS or sufficient experience.",
+   "short": "컴퓨터공학 학사 또는 그만한 경력 — 학위가 없어도 경력으로 갈음된다.",
+   "why": "공고가 '학사 또는 충분한 경력'이라고 적어 학위를 필수로 두지 않았습니다.[1]",
+   "how_far": "아래 10년 경력 줄이 실제 기준입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of experience building, designing, testing and maintaining production-grade, large-scale distributed systems.",
+   "short": "큰 분산 시스템을 실제 운영 환경에서 만들고·시험하고·지켜 온 경력 10년 이상.",
+   "why": "하루 18조 건을 나르는 Kafka 위의 수집 플랫폼이라[3] 장애·복구를 몸으로 겪은 시간이 필요합니다.{추론}",
+   "how_far": "연차보다 '내가 설계한 분산 시스템이 몇 년 동안 운영에서 어떻게 버텼나'를 숫자로 말할 수 있느냐가 면접의 중심이 됩니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "ddia-ko",
+    "kafka-guide"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep experience with large-scale event streaming, CDC, distributed data processing, or adjacent infrastructure",
+   "short": "대규모 이벤트 스트리밍·CDC·분산 처리(또는 그 옆 인프라)를 깊게 해 본 사람.",
+   "why": "팀이 하는 일이 바로 이벤트 흐름과 DB 변경을 받아 처리하는 것입니다.[1] 회사 CDC 는 이벤트 수집과 같은 스키마 틀·같은 대기열 위에 올라가 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**로그 기반 CDC** — DB 가 남기는 트랜잭션 로그(MySQL binlog·PostgreSQL WAL)를 읽어 행 변경을 흘립니다. 주기적으로 표를 다시 읽는 방식보다 DB 부하가 적고 삭제도 잡힙니다.[12]",
+     "**'옆 인프라(adjacent)'** — 메시지 큐·로그 수집·분산 저장소 같은 것도 인정한다는 뜻입니다.[1]"
+    ]
+   },
+   "level": {
+    "basic": "Kafka 토픽·파티션·소비자 그룹을 직접 띄우고 Debezium 커넥터로 로컬 DB 변경을 흘려 본다.",
+    "work": "운영 중인 CDC·스트리밍 파이프라인의 스키마 변경·재시작·밀림을 겪고 고쳐 본다.",
+    "team": "수천 토픽·여러 클러스터 규모에서 전달 보장과 비용을 함께 설계한다.[3]"
+   },
+   "refs": [
+    1,
+    2,
+    12
+   ],
+   "study": [
+    "debezium-docs",
+    "dblog",
+    "wiki-kafka",
+    "aws-msk-cdc-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong knowledge of streaming and data technologies such as Kafka and Flink, or comparable systems;\nfamiliarity with data lakes and analytical stores is valuable.",
+   "short": "Kafka·Flink(또는 비슷한 것)를 잘 알고, 데이터 레이크·분석 저장소도 알면 좋다.",
+   "why": "회사 Kafka 플랫폼이 이 팀의 바탕이고[3], 같은 회사 Creator Analytics 수석 공고가 Kafka 로 받고 Flink 로 실시간 처리하는 흐름을 적었습니다.[7] 수집 결과는 Parquet 파일과 Hive 표로 데이터 레이크에 쌓입니다.[2]",
+   "flows": [
+    {
+     "caption": "이벤트 한 건이 분석 표에 닿기까지 — 회사가 공개한 흐름[2]",
+     "steps": [
+      "보내는 쪽 · 게임 서버·앱·서비스가 이벤트를 보낸다",
+      "수집 백엔드 · 받은 이벤트를 proto 스키마로 바꾼다",
+      "QaaS(Kafka 계열 대기열) · 이벤트마다 토픽, 짧은 보관",
+      "적재 서비스 · 토픽을 읽어 Parquet 파일로 묶는다",
+      "데이터 레이크 · 분산 저장소에 올리고 이벤트별 Hive 표로 등록",
+      "쓰는 팀 · 분석·실시간 파이프라인"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "Flink 는 '비슷한 것'도 된다고 적었으니 Spark 구조적 스트리밍·Kafka Streams 경험도 갈음할 수 있습니다.[1] 데이터 레이크·분석 저장소는 '있으면 좋다' 수준입니다.[1]",
+   "refs": [
+    2,
+    3,
+    7,
+    15,
+    17
+   ],
+   "study": [
+    "kafka-guide",
+    "flink-docs",
+    "flink-book",
+    "iceberg-spec"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A record of setting technical direction for systems that span multiple teams or product areas.",
+   "short": "여러 팀·여러 제품에 걸친 시스템의 기술 방향을 정해 본 기록.",
+   "why": "업무 첫 줄이 플랫폼 전체의 장기 설계라[1] 같은 일을 해 본 증거를 요구합니다.{추론}",
+   "how_far": "'내가 쓴 설계 문서를 몇 팀이 따랐나, 그 결과가 무엇이었나'를 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ability to turn ambiguous, cross-team problems into an architecture and execution plan that teams can adopt.",
+   "short": "흐릿한 여러 팀 문제를 남들이 따라올 수 있는 설계·실행 계획으로 바꿔 본 사람.",
+   "why": "공고 소개가 이 자리를 '애매한 여러 팀 인프라 문제를 오래가는 설계와 운영 결과로 바꾸는 엔지니어'라고 적었습니다.[1]",
+   "how_far": "문제 정의 → 선택지 비교 → 단계별 계획 → 진행 지표까지 한 문서로 써 본 것이 최소선입니다.[23] {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Excellent technical communication and influence:\nyou can build alignment, explain tradeoffs, and guide decisions without relying on direct authority.",
+   "short": "권한 없이도 맞바꿈을 설명하고 결정을 이끄는 기술 소통 능력.",
+   "why": "수집 플랫폼은 보내는 팀·쓰는 팀 모두에게 '바꿔 달라'고 해야 하는데 그 팀들의 상사가 아닙니다.[1] 그래서 글과 숫자로 설득하는 힘을 따로 적었습니다.{추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Cross-Organizational Technical Leadership:\nA proven track record of influencing technical direction across a large engineering organization, leading consensus on complex architectural initiatives, and championing successful multi-quarter projects.",
+   "short": "큰 엔지니어링 조직에서 여러 분기짜리 설계 합의를 이끌어 성공시킨 기록.",
+   "why": "업무 줄의 '여러 팀 이니셔티브를 여러 분기 동안 실행'과 짝을 이루는 요건입니다.[1] 회사의 수집 개편도 그림자 쓰기만 6개월이 걸렸습니다.[2]",
+   "refs": [
+    1,
+    2,
+    23
+   ],
+   "study": [
+    "staffeng",
+    "staff-path"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Extreme Ownership:\nA history of radical accountability.\nYou do not wait for clean specifications in high-ambiguity environments;\nyou actively define the technical requirements, unblock dependencies, rally engineers across pods, and steer complex projects from initial whiteboard sketch all the way to production stability.",
+   "short": "명세를 기다리지 않고 직접 요구를 정하고 막힌 것을 풀어 끝까지 가는 주인 의식.",
+   "why": "공고가 '화이트보드 스케치부터 운영 안정까지' 끌고 가는 사람을 찾는다고 적었습니다.[1] 업무 마지막 줄 '끝까지 책임'과 같은 말입니다.[1]",
+   "how_far": "면접에서는 명세가 없던 일을 내가 어떻게 정의했고, 다른 팀의 막힘을 어떻게 풀었는지 구체 사례로 묻게 됩니다.{추론}",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating high-volume, business-critical ingestion or streaming systems.",
+   "short": "사업에 꼭 필요한 대용량 수집·스트리밍 시스템을 직접 운영해 본 경험.",
+   "why": "회사 Kafka 는 99.995% 가용성을 지키며 매치메이킹·안전 검토·분석 이벤트를 나릅니다.[3] 멈추면 게임과 숫자가 같이 멈추는 시스템입니다.{추론}",
+   "how_far": "당직·용량 계획·장애 대응을 맡아 본 경험이면 됩니다.{추론} 경보를 오류 예산 소진 속도로 걸어 본 경험이 있으면 더 잘 보입니다.[21]",
+   "refs": [
+    3,
+    21
+   ],
+   "study": [
+    "rbx-kafka",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with CDC platforms, database log capture, stream processing, replay/backfill, or data quality and completeness systems.",
+   "short": "CDC·DB 로그 수집·스트림 처리·재생/백필·데이터 품질 시스템 경험.",
+   "why": "회사 CDC 는 이미 돌고 있고[2], Kafka 팀은 백필 도구를 갖췄다고 적었습니다.[3] 이 경험이 있으면 첫날부터 그 위에서 일할 수 있습니다.{추론}",
+   "actually": {
+    "items": [
+     "**스냅샷 후 변경** — Debezium 은 처음에 표를 찍고 이어서 로그를 흘리며, 나중에 일부 표만 다시 찍는 '증분 스냅샷'도 지원합니다.[12]",
+     "**재생/백필** — 원본 로그를 다시 흘리거나 지난 구간을 다시 계산하는 것. 보관 기간이 짧으면 재생이 안 되므로 보관 정책과 같이 설계합니다.[2][11]"
+    ]
+   },
+   "refs": [
+    2,
+    3,
+    12,
+    13
+   ],
+   "study": [
+    "debezium-docs",
+    "dblog",
+    "wiki-kafka"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Contributions to open-source data infrastructure projects.",
+   "short": "오픈소스 데이터 인프라(Kafka·Flink·Debezium 등)에 기여해 본 경험.",
+   "why": "회사 Kafka 팀은 MirrorMaker 2·Cruise Control 같은 오픈소스 도구를 그대로 씁니다.[3] 이 도구의 속을 고쳐 본 사람은 막혔을 때 원인까지 내려갈 수 있습니다.{추론}",
+   "how_far": "버그 보고·문서 수정부터 기여입니다. 이슈를 재현하고 고친 패치 하나가 이력서에 가장 잘 보입니다.{추론}",
+   "refs": [
+    3,
+    19
+   ],
+   "study": [
+    "kafka-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating data infrastructure at consumer-internet scale.",
+   "short": "일반 소비자 대상 인터넷 서비스 규모의 데이터 인프라 운영 경험.",
+   "why": "로블록스는 2026년 3분기 하루 사용자 1억 3,800만 명이었습니다.[24] 사용자가 많으면 트래픽이 시간·명절·인기 게임에 따라 크게 출렁입니다.{추론}",
+   "refs": [
+    31,
+    3
+   ],
+   "study": [
+    "rbx-kafka"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA:\nThe starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래에 있고, 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 있습니다.[10] 이 공고의 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+   "how_far": "실제 기본급은 경력·위치·시장에 따라 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    10
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "Kafka·Debezium 같은 CDC·스트리밍을 운영하며 중복·누락을 숫자로 잡아 본 사람[2][12]",
+   "손으로 하던 운영을 도구로 바꿔 사고를 줄여 본 사람[3]",
+   "여러 팀이 같이 바꿔야 끝나는 이관을 몇 분기 동안 끌고 가 본 사람[1]"
+  ],
+  "hard": [
+   "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+   "10년 이상 대규모 분산 시스템 경력이 전제다[1]",
+   "회사 Kafka 플랫폼·대기열(QaaS)은 다른 팀이 함께 운영해 이 팀 혼자 정할 수 없는 부분이 있다[2][3] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "같은 사용자 행의 변경 두 건이 결과 표에 거꾸로 반영됐습니다. 어디부터 보겠어요?",
+   "a": "파티션 키·재시작 재전송·로그 순번(LSN) 검사 — Kafka 는 파티션 안에서만 순서를 지킨다.[11][12]"
+  },
+  {
+   "q": "CDC 커넥터를 다시 스냅샷 떠야 합니다. 운영 DB 를 멈추지 않고 하려면요?",
+   "a": "증분 스냅샷과 DBLog 식 조각 읽기 + 워터마크.[12][13]"
+  },
+  {
+   "q": "분석 이벤트가 해마다 2.5배 늡니다. 2년 뒤 용량을 어떻게 계획하고 비용을 줄이겠어요?",
+   "a": "쓰임새별 분리·묶음·압축·디스크·계층 저장 — 회사가 실제로 한 것들.[3][18]"
+  },
+  {
+   "q": "이벤트 스키마에 필드를 하나 지워야 합니다. 쓰는 팀을 깨지 않으려면?",
+   "a": "뒤로 호환·삭제 표시(soft delete)·CI 검사 — 회사 수집 개편 방식.[2][14]"
+  },
+  {
+   "q": "새 수집 경로로 옮겨도 된다는 것을 무엇으로 증명하겠어요?",
+   "a": "그림자 쓰기 기간과 완전성·무결성 검사 — 회사는 6개월을 썼다.[2]"
+  },
+  {
+   "q": "명세가 없던 여러 팀 문제를 설계·계획으로 바꿔 끝낸 사례를 말해 주세요.",
+   "a": "요건 줄 '흐릿한 문제를 계획으로'·'주인 의식' 그대로.[1][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Principal Software Engineer - Data Ingestion",
+   "url": "https://careers.roblox.com/jobs/8412822",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Data Ingestion 팀 소개(스키마가 붙은 이벤트 흐름·DB 변경 수집), 업무 8줄·요건 9줄·우대 4줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "events_hourly 단일 표 → 이벤트별 Protobuf 스키마·Hive 표, Schema Registry 뒤로 호환, 린터·CI·Hive DDL 생성, QaaS(이벤트마다 토픽·짧은 보관), 6개월 그림자 쓰기, 3시간 SLA → 평균 약 15분, 같은 틀 위의 CDC 로 DB 통째 덤프 대부분 제거"
+  },
+  {
+   "n": 3,
+   "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+   "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+   "kind": "company",
+   "date": "2026-09-04",
+   "note": "하루 18조+·초당 3억+, 해마다 2.5배+, 가용성 99.995%, 쓰임새별 트래픽 분리, 묶음·압축, SSD(입출력 10배)·RAID0(약 2배), 대기 클러스터 장애 전환(토픽·ACL 자동 생성), MirrorMaker 2·백필 도구·Cruise Control, 30일 패치, 카오스 시험, 다음은 생산자·소비자 프록시와 관리형 커넥터"
+  },
+  {
+   "n": 4,
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "kind": "company",
+   "date": "2022-01",
+   "note": "73시간 장애의 공개 사후 분석"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 7,
+   "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+   "url": "https://careers.roblox.com/jobs/8310779",
+   "kind": "posting",
+   "note": "같은 회사 — Kafka→Flink→Spark/Hive→Druid·StarRocks, 기본급 $345,040~$399,420"
+  },
+  {
+   "n": 8,
+   "title": "Roblox Careers · Principal Software Engineer, Metrics Platform",
+   "url": "https://careers.roblox.com/jobs/8029695",
+   "kind": "posting",
+   "note": "같은 회사 지표 플랫폼 수석 — 기본급 $295,250~$345,040"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 10,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 11,
+   "title": "Apache Kafka Documentation",
+   "url": "https://kafka.apache.org/documentation/",
+   "kind": "reference",
+   "note": "파티션 안 순서, 전달 보장·멱등 생산자·트랜잭션, 소비자 지연, retention 설정, MirrorMaker"
+  },
+  {
+   "n": 12,
+   "title": "Debezium Documentation",
+   "url": "https://debezium.io/documentation/reference/stable/",
+   "kind": "reference",
+   "note": "트랜잭션 로그 기반 CDC 커넥터, 초기 스냅샷·증분 스냅샷, 스키마 변경 이벤트"
+  },
+  {
+   "n": 13,
+   "title": "Andreakis · Papapanagiotou · DBLog: A Watermark Based Change-Data-Capture Framework (Netflix, 2020)",
+   "url": "https://arxiv.org/abs/2010.12597",
+   "kind": "reference",
+   "date": "2020-10",
+   "note": "DB 를 잠그지 않고 표 전체 덤프를 조각으로 읽어 변경 로그와 섞는 방법"
+  },
+  {
+   "n": 14,
+   "title": "Confluent Docs · Schema Evolution and Compatibility",
+   "url": "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html",
+   "kind": "reference",
+   "note": "BACKWARD·FORWARD·FULL 과 TRANSITIVE 호환 규칙"
+  },
+  {
+   "n": 15,
+   "title": "Apache Flink 문서 · Stateful Stream Processing",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+   "kind": "reference",
+   "note": "상태·체크포인트·장애 복구·정확히 한 번"
+  },
+  {
+   "n": 16,
+   "title": "Akidau 외 · The Dataflow Model (VLDB 2015)",
+   "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+   "kind": "reference",
+   "note": "끝없는 순서 없는 데이터에서 정확성·지연·비용 맞바꿈"
+  },
+  {
+   "n": 17,
+   "title": "Apache Iceberg · Table Spec",
+   "url": "https://iceberg.apache.org/spec/",
+   "kind": "reference",
+   "note": "스냅샷·행 단위 삭제 파일(position·equality delete)"
+  },
+  {
+   "n": 18,
+   "title": "KIP-405: Kafka Tiered Storage",
+   "url": "https://cwiki.apache.org/confluence/display/KAFKA/KIP-405%3A+Kafka+Tiered+Storage",
+   "kind": "reference",
+   "note": "오래된 로그 구간을 원격 저장소로 옮기는 Kafka 기능 제안"
+  },
+  {
+   "n": 19,
+   "title": "LinkedIn Cruise Control (GitHub)",
+   "url": "https://github.com/linkedin/cruise-control",
+   "kind": "reference",
+   "note": "Kafka 클러스터 부하 균형·파티션 재배치 자동화 도구"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "SLI·SLO·SLA"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소진 속도로 경보"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "사람 탓 없는 사후 분석"
+  },
+  {
+   "n": 23,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 검토·권한 없이 이끌기"
+  },
+  {
+   "n": 24,
+   "title": "Roblox grows revenues in Q3 by 16% but stock falls in after-hours trading (GamesBeat)",
+   "url": "https://gamesbeat.com/roblox-grows-revenues-in-q3-by-16-but-stock-falls-in-after-hours-trading/",
+   "kind": "news",
+   "date": "2026-10",
+   "note": "2026년 3분기 일간 사용자 1억 3,800만"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-2t",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 팀이 서 있는 바닥 — 스키마·QaaS·그림자 쓰기·CDC. '기술 비전'·'데이터 약속' 줄의 회사 쪽 원본."
+  },
+  {
+   "id": "rbx-kafka",
+   "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+   "by": "Roblox · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "규모·트래픽 분리·디스크·장애 전환 자동화 — '플랫폼 확장'·'운영 자동화' 줄."
+  },
+  {
+   "id": "rbx-outage",
+   "title": "Roblox Return to Service 10/28-10/31 2021",
+   "by": "Roblox · 2022",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 공개한 사후 분석 — '끝까지 책임' 줄을 이 회사가 어떤 글로 쓰는지."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "url": "/wiki/kafka",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "명령을 직접 치고 오간 레코드를 본다 — '보냈다'와 '처리됐다' 사이에서 중복·누락이 생기는 자리를 한국어로."
+  },
+  {
+   "id": "kafka-guide",
+   "title": "Kafka: The Definitive Guide (2nd ed.)",
+   "by": "Gwen Shapira 외 · O'Reilly · 2021",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/",
+   "lang": "en",
+   "level": "실무",
+   "why": "파티션·복제·acks·전달 보장·운영 — 정확성·확장 줄의 Kafka 바탕."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka Documentation",
+   "by": "Apache Kafka",
+   "kind": "doc",
+   "url": "https://kafka.apache.org/documentation/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "전달 보장·보관 설정·MirrorMaker 의 원본 — 운영 자동화 줄에서 바꿀 설정 이름을 여기서 찾는다."
+  },
+  {
+   "id": "debezium-docs",
+   "title": "Debezium Documentation",
+   "by": "Debezium",
+   "kind": "doc",
+   "url": "https://debezium.io/documentation/reference/stable/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "로그 기반 CDC·스냅샷·증분 스냅샷 — CDC 요건과 우대사항의 기본기."
+  },
+  {
+   "id": "dblog",
+   "title": "DBLog: A Watermark Based Change-Data-Capture Framework",
+   "by": "Andreas Andreakis · Ioannis Papapanagiotou · Netflix · 2020",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2010.12597",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "스냅샷과 변경 로그를 섞는 문제를 푼 공개 설계 — 재생·백필·완전성 줄."
+  },
+  {
+   "id": "aws-msk-cdc-ko",
+   "title": "Amazon MSK 를 이용한 데이터베이스 CDC 구현 (AWS 기술 블로그)",
+   "by": "AWS 코리아",
+   "kind": "doc",
+   "url": "https://aws.amazon.com/ko/blogs/tech/implement-database-cdc-using-amazon-msk",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "DB → Kafka CDC 를 한국어로 처음부터 — CDC 요건의 첫걸음."
+  },
+  {
+   "id": "schema-registry",
+   "title": "Confluent Docs · Schema Evolution and Compatibility",
+   "by": "Confluent",
+   "kind": "doc",
+   "url": "https://docs.confluent.io/platform/current/schema-registry/fundamentals/schema-evolution.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회사가 쓰는 '뒤로 호환' 규칙의 뜻 — '스키마·데이터 약속' 줄."
+  },
+  {
+   "id": "flink-docs",
+   "title": "Apache Flink 문서 — Stateful Stream Processing",
+   "by": "Apache Flink",
+   "kind": "doc",
+   "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/stateful-stream-processing/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "상태·체크포인트·복구 — '복구·재생' 줄과 Flink 요건."
+  },
+  {
+   "id": "flink-book",
+   "title": "Stream Processing with Apache Flink",
+   "by": "Fabian Hueske · Vasiliki Kalavri · O'Reilly · 2019",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/stream-processing-with/9781491974285/",
+   "lang": "en",
+   "level": "심화",
+   "why": "Flink 운영을 깊게 — 스트림 처리 확장 줄."
+  },
+  {
+   "id": "streaming-systems",
+   "title": "Streaming Systems",
+   "by": "Tyler Akidau · Slava Chernyak · Reuven Lax · O'Reilly · 2018",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/streaming-systems/9781491983867/",
+   "lang": "en",
+   "level": "심화",
+   "why": "이벤트 시간·정확히 한 번·스트림과 표의 관계 — 전달 보장 기준을 정하는 생각 틀."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "level": "심화",
+   "why": "복제·파티셔닝·로그·CDC·스트림을 한 권에 — 10년 경력 요건의 공통 바탕을 한국어로."
+  },
+  {
+   "id": "iceberg-spec",
+   "title": "Apache Iceberg · Table Spec",
+   "by": "Apache Iceberg",
+   "kind": "doc",
+   "url": "https://iceberg.apache.org/spec/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "행 단위 삭제·스냅샷 — '레이크하우스식 CDC' 로드맵 줄."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (온라인 무료)",
+   "kind": "book",
+   "url": "https://sre.google/books/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO·오류 예산·자동화 — '안정 운영'·'끝까지 책임' 줄."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook · Alerting on SLOs",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "경보를 거는 법 — 운영 자동화 줄의 경보·대응."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Google SRE Book · Postmortem Culture",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사람 탓 없는 사후 분석 — '주인 의식' 요건을 글로 보이는 법."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "url": "https://staffeng.com/book",
+   "lang": "en",
+   "level": "실무",
+   "why": "기술 전략·권한 없이 이끌기 — 요건의 절반인 리더십 줄."
+  },
+  {
+   "id": "staff-path",
+   "title": "The Staff Engineer's Path",
+   "by": "Tanya Reilly · O'Reilly · 2022",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+   "lang": "en",
+   "level": "실무",
+   "why": "큰 그림·여러 분기 실행·사람 키우기 — 이니셔티브·멘토링 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스 수집 바닥 읽기",
+   "time": "1주",
+   "goal": "로블록스 이벤트·CDC 가 어디서 와서 어디로 가는지, 무엇을 숫자로 바꿨는지 설명할 수 있다.",
+   "task": "회사 글 둘(2조 이벤트·18조 Kafka)에서 숫자(3시간→15분·10배·2배·99.995%·6개월)와 그 숫자를 만든 결정을 한 장 표로 정리한다.",
+   "resources": [
+    "rbx-2t",
+    "rbx-kafka"
+   ]
+  },
+  {
+   "title": "Kafka 와 전달 보장",
+   "time": "2주",
+   "goal": "파티션·acks·멱등 생산자·소비자 지연을 직접 바꿔 보며 중복·누락이 언제 생기는지 보인다.",
+   "task": "로컬 Kafka 에 가상 주문 이벤트 100만 건을 보내고, 소비자를 일부러 죽였다 살려 중복 건수를 세고, 멱등 쓰기로 0 을 만든다.",
+   "resources": [
+    "wiki-kafka",
+    "kafka-guide",
+    "kafka-docs"
+   ]
+  },
+  {
+   "title": "CDC 를 처음부터 끝까지",
+   "time": "2~3주",
+   "goal": "DB 변경을 Kafka 로 흘리고, 스냅샷·스키마 변경·재시작에도 결과 표가 원본과 같게 만든다.",
+   "task": "PostgreSQL 가상 users 표에 Debezium 을 붙이고, 컬럼 추가·대량 갱신·커넥터 재시작을 차례로 일으킨 뒤 원본과 결과 표의 행 수·해시를 비교한다.",
+   "resources": [
+    "aws-msk-cdc-ko",
+    "debezium-docs",
+    "dblog",
+    "schema-registry"
+   ]
+  },
+  {
+   "title": "스트림 처리와 레이크하우스",
+   "time": "2~3주",
+   "goal": "Flink 체크포인트로 복구하고, 변경을 Iceberg 표에 행 단위로 합친다.",
+   "task": "위 CDC 흐름을 Flink 로 읽어 Iceberg 표에 갱신·삭제를 반영하고, 작업을 죽였다 살려도 표가 같게 나오는지 확인한다.",
+   "resources": [
+    "flink-docs",
+    "flink-book",
+    "iceberg-spec",
+    "streaming-systems"
+   ]
+  },
+  {
+   "title": "운영과 기술 리더십",
+   "time": "계속",
+   "goal": "SLO·경보·자동화와 여러 팀을 움직이는 설계 문서를 쓴다.",
+   "task": "위 파이프라인에 '착지 지연 15분 99%' SLO 와 소비자 지연·건수 차이 경보를 걸고, '전 회사 CDC 를 하나의 틀로 옮기기' 한 쪽짜리 전략 문서와 단계별 이관 계획을 쓴다.",
+   "resources": [
+    "sre-book",
+    "sre-workbook",
+    "staffeng",
+    "staff-path",
+    "ddia-ko"
+   ]
+  }
+ ],
+ "caveat": "Data Ingestion 팀 자체의 발표·글은 찾지 못했습니다. 회사 수집 개편(2025)·Kafka 플랫폼(2026) 글로 이 자리의 시스템을 보였고, 회사 CDC 의 내부 구조(커넥터 종류·레이크하우스 형식)는 공개되지 않아 Debezium·DBLog·Iceberg 공식 문서로 '보통 이런 것'을 보였습니다. 연봉·복지·주소는 같은 회사의 다른 풀이(Creator Analytics)와 같은 출처를 썼습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고, 주식 보상을 따로 받는다 — 같은 회사 데이터 쪽 수석 공고 대부분과 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $295,250",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $345,040",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [5]"
+   },
+   {
+    "label": "같은 회사 Metrics Platform 수석",
+    "value": "연 $295,250 ~ $345,040",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "지표 플랫폼 수석 — 같은 범위 [8]"
+   },
+   {
+    "label": "같은 회사 Creator Analytics 수석",
+    "value": "연 $345,040 ~ $399,420",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "한 칸 위 범위의 데이터 수석 공고 [7]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [9]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [10]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [5]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [5]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [6]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

@@ -1,0 +1,518 @@
+{
+  "id": "roblox-developer-engagement-team-contract",
+  "company": "Roblox",
+  "role": "Developer Engagement Team",
+  "team": "Developer Relations (Tech) · Developer Engagement Team",
+  "jobs": [
+    "ats-greenhouse:roblox:8417328"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "Roblox 위에서 게임을 만드는 개발자(크리에이터)가 겪는 **급한 문제 — 게임이 내려감, 결제·환전 오류, Studio 장애 — 를 받아 Roblox 직원에게 넘기고, 오가는 연락과 기록을 맡는** 자리입니다.[1] 같은 이름의 팀은 개발자 포럼(DevForum)에서 신고된 글을 처리하는 팀으로도 적혀 있습니다.[2]",
+    "env": "**원격 계약직 · 주 40시간(월~금) + 주말 당번(on-call)** 이고 시급은 **$20** 입니다.[1] 조직은 Developer Relations(Tech), 사무소 표기는 미국입니다.[1]",
+    "oneline": "코드를 짜는 자리가 아니라 **개발자 지원 창구**. 다만 Studio 를 직접 다뤄 문제를 재현하고 버그 보고서를 쓸 줄 알아야 개발자 말을 직원에게 정확히 옮길 수 있습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Assist in resolving creator day-to-day escalations and emergencies.",
+      "short": "개발자가 혼자 못 푸는 급한 문제를 받아 분류하고, 풀릴 때까지 따라가는 일.",
+      "why": "개발자에게 Roblox 는 매출이 나오는 가게입니다. 게임이 내려가거나 결제가 안 되면 그 시간만큼 수입이 끊깁니다 {추론}. 개발자 포럼에는 지원 답이 몇 주씩 걸린다는 불만과, 고객센터·환전 담당·개발자 관계 팀 사이를 오갔다는 글이 남아 있습니다.[21] 이 공고가 '매일의 에스컬레이션(escalation — 일반 창구에서 못 푼 문제를 윗단으로 올리는 것)과 긴급 상황'을 첫 줄에 둔 이유로 읽힙니다 {추론}.",
+      "actually": {
+        "intro": "개발자가 들고 오는 '급한 일'은 보통 이런 종류입니다.",
+        "items": [
+          "**플랫폼 장애인지부터 확인** — Roblox 상태 페이지는 Creator·Studio·Data Store·Game Join·Marketplace 등을 칸별로 보여 주고 점검·장애 기록을 시각과 함께 남깁니다.[4] 장애면 개별 문의가 아니라 공지로 답합니다.",
+          "**버그인지 확인** — 공식 버그 보고 안내는 기대한 동작과 실제 동작, 재현 단계와 재현 빈도, 아주 작은 재현용 place 파일, 로그를 요구하고 이게 없으면 조사하지 않는다고 적었습니다.[3]",
+          "**제재·심사 문제** — 게임이나 에셋이 규칙 위반으로 내려간 경우는 이의 제기 절차로 안내합니다.[9][10]",
+          "**돈 문제** — 환전(DevEx, Developer Exchange — 번 Robux 를 달러로 바꾸는 제도) 기준에 못 미치거나 신청이 막힌 경우.[5]",
+          "**보안 문제** — 악용될 수 있는 버그는 공개 게시판이 아니라 별도 신고 경로로 보냅니다.[3]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "개발자 문의 한 건이 닫히기까지 (보통의 지원 흐름)",
+          "steps": [
+            "접수 · 포럼 글·문의 양식·메시지로 들어온다",
+            "분류 · 장애/버그/제재/결제/질문, 급한 정도(P1~P3)",
+            "확인 · 상태 페이지·재현·계정 상태를 본다",
+            "넘기기 · 담당 엔지니어·정책 팀에 정리해서 올린다",
+            "알리기 · 개발자에게 진행 상황을 먼저 알린다",
+            "닫기 · 해결 내용과 다음 행동을 기록한다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "급한 순서대로 줄 세우기",
+          "body": "가상의 문의 네 건을 급한 정도별 답 기한(P1 1시간·P2 8시간·P3 48시간 — 예로 정한 값)으로 줄 세운 것입니다(직접 돌린 출력). 기한은 회사가 정하고, 이 자리는 기한을 넘기기 전에 먼저 움직이는 쪽입니다 {추론}.",
+          "lang": "python",
+          "code": "from datetime import datetime, timedelta\n\ntickets = [\n    (\"T-101\", \"P1\", \"게임이 비공개로 내려가 접속 불가\", \"2026-12-06 09:10\"),\n    (\"T-102\", \"P3\", \"DevEx 신청 화면 위치 문의\", \"2026-12-06 09:40\"),\n    (\"T-103\", \"P2\", \"Team Create 저장 실패\", \"2026-12-06 10:05\"),\n    (\"T-104\", \"P1\", \"게임 패스 결제 후 아이템 미지급\", \"2026-12-06 11:30\"),\n]\nsla = {\"P1\": timedelta(hours=1), \"P2\": timedelta(hours=8), \"P3\": timedelta(hours=48)}\nnow = datetime(2026, 12, 6, 12, 0)\n\nfor tid, pri, title, opened in sorted(tickets, key=lambda t: (t[1], t[3])):\n    due = datetime.strptime(opened, \"%Y-%m-%d %H:%M\") + sla[pri]\n    left = int((due - now).total_seconds() // 60)\n    state = \"넘김\" if left < 0 else f\"{left}분 남음\"\n    print(f\"{tid} {pri} 기한 {due:%m-%d %H:%M} {state:>8}  {title}\")\n\n# T-101 P1 기한 12-06 10:10       넘김  게임이 비공개로 내려가 접속 불가\n# T-104 P1 기한 12-06 12:30   30분 남음  게임 패스 결제 후 아이템 미지급\n# T-103 P2 기한 12-06 18:05  365분 남음  Team Create 저장 실패\n# T-102 P3 기한 12-08 09:40 2740분 남음  DevEx 신청 화면 위치 문의"
+        }
+      ],
+      "how_far": "공고 말이 '해결을 돕는다(assist)'입니다.[1] 고치는 것은 엔지니어·정책 팀이고, 이 자리는 **무엇이 문제인지 정확히 갈라 맞는 사람에게 재현 가능한 형태로 넘기는 것**까지입니다 {추론}. 최소선은 문의 하나를 보고 장애·버그·제재·결제 중 무엇인지 가르고, 버그면 공식 양식대로 보고서를 쓸 수 있는 것입니다.[3]",
+      "refs": [1, 2, 3, 4, 5, 9, 10, 21],
+      "study": ["bug-report", "status", "community-standards", "atlassian-incident"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage communication between Roblox staff and creators.",
+      "short": "개발자 말은 직원이 알아듣게, 직원 답은 개발자가 알아듣게 옮겨 주는 연락 창구 일.",
+      "why": "개발자 포럼 규칙은 부적절한 글을 '개발자 참여 팀(Developer Engagement Team)이 처리하도록' 신고하라고 적었습니다.[2] 이 팀이 포럼에서 직원과 개발자 사이에 서 있다는 회사 자료입니다. 같은 Developer Relations 조직의 다른 계약직 공고도 개발자와 통화하며 관계를 쌓는 일을 적었습니다.[13]",
+      "actually": {
+        "items": [
+          "**개발자 → 직원**: 감정 섞인 긴 글에서 사실(언제·어느 게임·어떤 동작·몇 명)을 뽑아 담당자가 바로 볼 수 있게 줄인다.[3]",
+          "**직원 → 개발자**: '조사 중' 이라는 답에도 다음 소식을 언제 줄지 붙인다 {추론}.",
+          "**포럼 관리**: 신고된 글을 보고 규칙에 맞게 처리한다. 포럼 규칙은 위반 1회 1일, 2회 5일 정지와 경고, 3회 영구 퇴출이고 경고는 3개월 뒤 사라진다고 적었습니다.[2]",
+          "**제재에 이의가 있으면** 포럼이 아니라 지원 티켓으로 안내한다 — 규칙 글이 그렇게 적었습니다.[2]"
+        ]
+      },
+      "how_far": "회사를 대표해 정책을 새로 약속하는 자리는 아닙니다 {추론}. **공개된 규칙과 직원이 준 답만으로 말하고, 모르는 것은 확인하겠다고 말하는 것**이 최소선입니다 {추론}.",
+      "refs": [1, 2, 3, 13],
+      "study": ["devforum-rules", "dev-writing", "effortless"]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain detailed records of customer interactions and transactions, ensuring accurate documentation and timely follow-up.",
+      "short": "누가 언제 무엇을 물었고 무엇을 했는지 빠짐없이 적고, 약속한 때에 다시 연락하는 일.",
+      "why": "같은 개발자가 여러 창구를 돌면 처음부터 다시 설명해야 합니다 — 포럼에 그런 불만 글이 있습니다.[21] 기록이 있으면 다음 사람이 이어받습니다 {추론}. 공고가 '거래(transactions)'를 같이 적은 것은 환전·결제처럼 돈이 걸린 문의가 있어서로 보입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**문의 기록 한 줄** — 번호·개발자·게임/에셋 링크·분류·급한 정도·넘긴 곳·다음 연락 날짜.",
+          "**돈이 걸린 건** — 금액과 날짜를 숫자 그대로 적는다. 예: DevEx 는 최소 30,000 Robux 부터이고 2025-09-05 이후 번 Robux 는 1개당 $0.0038, 그 전 것은 $0.0035 로 바뀝니다.[5][6]",
+          "**후속 연락** — 넘긴 건의 답이 오면 개발자에게 알리고 기록을 닫는다.",
+          "**반복되는 문제 묶기** — 같은 증상이 여러 건이면 한 건으로 묶어 직원에게 알린다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "환전 문의에 숫자로 답하기",
+          "body": "공식 문서의 최소 금액과 두 비율로 계산한 것입니다(직접 돌린 출력).[5] 같은 30,000 Robux 라도 언제 벌었는지에 따라 받는 돈이 다릅니다.",
+          "lang": "python",
+          "code": "MIN = 30_000\ndef devex(new_robux, old_robux=0):\n    total = new_robux + old_robux\n    if total < MIN:\n        return f\"{total:,} Robux -> 신청 불가 (최소 {MIN:,})\"\n    return f\"{total:,} Robux -> ${new_robux * 0.0038 + old_robux * 0.0035:,.2f}\"\nprint(devex(30_000))\nprint(devex(20_000, 10_000))\nprint(devex(25_000))\n\n# 30,000 Robux -> $114.00\n# 30,000 Robux -> $111.00\n# 25,000 Robux -> 신청 불가 (최소 30,000)"
+        }
+      ],
+      "how_far": "어떤 도구(티켓 시스템)를 쓰는지는 공고에 없습니다 {추론}. 도구 이름보다 **다른 사람이 내 기록만 읽고 이어받을 수 있게 쓰는 습관**이 핵심입니다 {추론}.",
+      "refs": [1, 5, 6, 21],
+      "study": ["devex", "effortless"]
+    },
+    {
+      "section": "task",
+      "quote": "Dedicate 40 hours per week with a working schedule from Monday to Friday plus on-call availability on weekends",
+      "short": "평일 주 40시간 근무에 더해, 주말에는 급한 일이 생기면 연락받는 당번을 서야 한다는 뜻.",
+      "why": "게임은 주말에 가장 붐빕니다 — 그때 문제가 나면 월요일까지 기다릴 수 없습니다 {추론}. Roblox 상태 페이지 기록에도 주말·저녁 시각의 점검이 있습니다(예: 2026-11-09 18:00~22:00 PST 포럼 점검).[4]",
+      "actually": {
+        "items": [
+          "**당번(on-call)** — 정해진 시간에 연락을 받을 수 있게 있고, 오면 정해진 시간 안에 반응한다.[17]",
+          "**당번이 할 일** — 급한 정도를 판단하고, 혼자 못 풀면 정해진 순서대로 담당자를 부른다.[18]",
+          "**인수인계** — 당번이 끝나면 무엇이 열려 있는지 다음 사람에게 넘긴다.[18]"
+        ]
+      },
+      "how_far": "같은 팀의 다른 계약직 공고는 주 20시간·6개월이었는데[13] 이 자리는 주 40시간 전일제로 적혔습니다.[1] 계약 기간·당번 수당은 공고에 없습니다.[1]",
+      "refs": [1, 4, 13, 17, 18],
+      "study": ["sre-oncall", "atlassian-incident"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong verbal and written communication skills.",
+      "short": "말과 글로 문제를 짧고 정확하게 설명하는 힘 — 이 자리의 하루 대부분이 글로 쓰는 답이다.",
+      "why": "업무 넷 중 둘이 연락과 기록입니다.[1] 버그 보고 안내가 요구하는 제목·기대/실제 동작·재현 단계도 결국 글쓰기입니다.[3]",
+      "actually": {
+        "items": [
+          "**첫 문장에 결론** — '확인했습니다. 결제 서버 문제로, 오늘 안에 다시 알려 드리겠습니다.'",
+          "**버그 보고 제목** — 무엇이·어디서·언제 생기는지 한 줄로.[3]",
+          "**영어** — 공고가 원격·미국 사무소이고 포럼 공용어가 영어입니다.[1][2]"
+        ]
+      },
+      "how_far": "원어민 수준의 문장보다 **오해 없이 읽히는 짧은 글**이 기준이라고 보는 게 맞습니다 {추론}.",
+      "refs": [1, 2, 3],
+      "study": ["dev-writing", "bug-report"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrates endless patience and a positive attitude.",
+      "short": "화난 개발자를 같은 날 여러 번 만나도 침착하게 끝까지 돕는 태도.",
+      "why": "이 자리로 오는 문의는 이미 한 번 풀리지 않은 것들입니다(에스컬레이션).[1] 포럼에는 답을 못 받아 지친 개발자의 글이 여럿 있습니다.[21]",
+      "actually": {
+        "items": [
+          "**먼저 인정** — 무엇이 불편했는지 한 줄로 되짚고 나서 다음 행동을 말한다.",
+          "**같은 설명을 또 요구하지 않기** — 기록을 먼저 읽는다.[19]",
+          "**안 되는 것은 안 된다고** — 다른 길(이의 제기·지원 티켓)을 같이 알려 준다.[2][10]"
+        ]
+      },
+      "how_far": "면접에서는 화난 사람을 상대한 실제 경험을 묻기 쉽습니다 {추론}. 디스코드 서버 운영·게임 고객 응대 같은 경험을 구체적 장면으로 준비합니다.",
+      "refs": [1, 2, 10, 19, 21],
+      "study": ["effortless"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Capable of managing time effectively.",
+      "short": "여러 문의가 동시에 와도 급한 것부터 처리하고 약속한 시각을 지키는 능력.",
+      "why": "전일제에 주말 당번까지 있어 일이 끊이지 않습니다.[1] 급한 정도를 가르지 못하면 작은 질문에 붙잡혀 큰 장애를 놓칩니다 {추론}.",
+      "actually": {
+        "items": [
+          "**급한 정도 먼저** — 위 예시처럼 기한이 가까운 것부터.",
+          "**막히면 일찍 올리기** — 혼자 붙잡고 있지 않는다.[18]",
+          "**하루 끝 정리** — 열린 건과 다음 연락 날짜를 적는다."
+        ]
+      },
+      "refs": [1, 18],
+      "study": ["atlassian-incident"]
+    },
+    {
+      "section": "qualification",
+      "quote": "In-depth understanding of Roblox and the Roblox community.",
+      "short": "Roblox 가 어떻게 돌아가고 개발자들이 어디서 무엇을 이야기하는지 안에서부터 아는 것.",
+      "why": "개발자 문의는 Roblox 의 제도(환전·심사·제재)와 최근 바뀐 것(서버 권한·환전율·연령 확인)을 알아야 답할 수 있습니다.[5][20] 같은 Developer Relations 의 다른 공고들도 이 요건을 맨 앞에 둡니다.[13][14]",
+      "actually": {
+        "items": [
+          "**개발자가 모이는 곳** — DevForum(공지·버그 보고·규칙).[2][3]",
+          "**돈의 흐름** — 게임 패스·개발자 상품 판매 → Robux 적립 → DevEx 환전.[5]",
+          "**규칙** — 커뮤니티 기준과 이의 제기 절차.[9][10]",
+          "**최근 변화** — RDC 2025 에서 발표된 환전율 인상·연령 확인 같은 것.[20]"
+        ]
+      },
+      "how_far": "모든 제도를 외울 필요는 없고 **어디에 답이 적혀 있는지 아는 것**이 최소선입니다 {추론}.",
+      "refs": [2, 3, 5, 9, 10, 13, 14, 20],
+      "study": ["devforum-rules", "devex", "community-standards", "rdc-2025"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Solid knowledge of the technical aspects of Roblox Studio.",
+      "short": "Studio 에서 문제를 직접 재현하고 로그·콘솔을 읽어 버그인지 사용자 실수인지 가를 수 있는 것.",
+      "why": "버그 보고 안내는 Studio·엔진 버그에 재현용 place 파일과 로그, 플러그인을 끈 상태의 확인을 요구합니다.[3] 이 자리가 그걸 못 하면 직원에게 넘긴 건이 '조사 불가'로 돌아옵니다 {추론}.",
+      "actually": {
+        "items": [
+          "**Studio 만의 문제인가, 실제 게임에서도 나는가** — 안내는 Studio 에서만 나면 Studio Bugs, 웹에서 들어간 게임에서도 나면 Engine Bugs 로 나눕니다.[3]",
+          "**개발자 콘솔(F9)** — 게임 안에서 오류 메시지·메모리·네트워크를 봅니다.[7]",
+          "**로그 파일** — 윈도우는 %LOCALAPPDATA%\\Roblox\\logs, 맥은 ~/Library/Logs/Roblox 에 쌓입니다.[7][8]",
+          "**함께 작업(Team Create)** — 여러 사람이 한 게임을 동시에 고치는 기능. 저장·권한 문의가 여기서 많이 나옵니다.[12] {추론}"
+        ]
+      },
+      "level": {
+        "basic": "Studio 를 열고 파트·스크립트를 넣어 테스트 실행, 출력 창의 오류를 읽는다.",
+        "work": "개발자 콘솔·로그·브레이크포인트로 원인을 좁히고, 최소 재현 place 파일을 만든다.[7][8]",
+        "team": "개발자 설명만 듣고 Studio 에서 같은 증상을 재현해, 공식 양식의 버그 보고로 직원에게 넘긴다.[3]"
+      },
+      "how_far": "코드를 고쳐 주는 자리는 아닙니다 {추론}. **문제를 재현하고 '어디서·언제·몇 번 중 몇 번'을 적을 수 있는 정도**가 최소선입니다.[3]",
+      "refs": [3, 7, 8, 12],
+      "study": ["rbx-tutorials", "dev-console", "debugging", "bug-report"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience developing on Roblox and/or other creation platforms.",
+      "short": "Roblox 나 비슷한 제작 도구로 무언가를 직접 만들어 게시해 본 경험.",
+      "why": "개발자의 막힘을 알아들으려면 같은 길을 걸어 봐야 합니다. Roblox 는 직원들도 사내 게임잼으로 개발자의 작업을 직접 겪어 본다고 소개했습니다.[22]",
+      "actually": {
+        "items": [
+          "**Roblox** — 공식 튜토리얼로 게임 하나를 만들어 게시해 본 것.[11]",
+          "**다른 제작 플랫폼** — 공고가 'and/or' 로 열어 두었습니다.[1] 다른 게임 엔진이나 모드 제작 도구로 게시까지 해 본 경험도 해당한다고 읽힙니다 {추론}.",
+          "**말할 거리** — 무엇을 만들었고 어디서 막혀서 어떻게 풀었나."
+        ]
+      },
+      "how_far": "흥행 경력을 요구하지 않습니다.[1] **게시까지 끝낸 작은 결과물 하나와 막혔던 경험**이면 이야기할 수 있습니다 {추론}.",
+      "refs": [1, 11, 22],
+      "study": ["rbx-tutorials", "collaboration"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual hourly rate could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future. Please note that not all benefits on this page are applicable to this hourly position.",
+      "short": "시급은 $20 으로 적혔고, 실제 시급은 경력·지역에 따라 다를 수 있으며 정규직 복지가 다 적용되지 않는다는 안내.",
+      "why": "미국 일부 주는 공고에 급여 범위를 적게 하므로 Roblox 공고마다 같은 안내문이 붙습니다 {추론}. 이 공고의 범위는 '$20—$20 USD' 한 값입니다.[1]",
+      "actually": {
+        "items": [
+          "**시급 $20** — 주 40시간이면 주당 $800, 52주로 놓으면 세전 약 $41,600 입니다(계산).[1]",
+          "**복지** — '이 페이지의 모든 복지가 시급제 자리에 적용되지는 않는다'고 적었습니다.[1][15]",
+          "**거주 조건** — 근무지는 원격, 사무소 표기는 미국입니다.[1] 미국 비자 후원이 어려울 수 있다는 문구도 있습니다.[1]"
+        ]
+      },
+      "how_far": "급여 협상 여지는 공고 문구('범위 밖일 수 있다') 정도만 확인됩니다.[1]",
+      "refs": [1, 15]
+    }
+  ],
+  "resources": [
+    {
+      "id": "bug-report",
+      "title": "How to post a Bug Report (DevForum)",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/how-to-post-a-bug-report/24388",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "에스컬레이션·Studio 기술 요건 — 직원이 받아 주는 버그 보고의 형식(재현 단계·place 파일·로그·분류)을 그대로 익힌다."
+    },
+    {
+      "id": "devforum-rules",
+      "title": "Roblox Developer Forum Rules",
+      "by": "Roblox · 2024",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/roblox-developer-forum-rules-international-communities/3170997",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "이 팀 이름이 직접 나오는 회사 문서. 신고 처리·정지 단계·이의 제기 안내 — 직원과 개발자 사이 연락의 규칙."
+    },
+    {
+      "id": "status",
+      "title": "Roblox Status",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://status.roblox.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "긴급 문의의 첫 확인 — 개별 문제인지 플랫폼 장애인지 가른다."
+    },
+    {
+      "id": "devex",
+      "title": "Developer Exchange (Creator Hub 문서)",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/production/monetization/developer-exchange",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "'거래 기록' 요건 — 환전 최소 금액·비율·자격을 숫자로 답할 수 있게."
+    },
+    {
+      "id": "dev-console",
+      "title": "Developer Console (Creator Hub 문서)",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/studio/developer-console",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Studio 기술 요건 — 게임 안 오류·메모리·네트워크와 로그 파일 위치."
+    },
+    {
+      "id": "debugging",
+      "title": "Debugging (Creator Hub 문서)",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/studio/debugging",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Studio 기술 요건 — 브레이크포인트로 멈춰 보며 원인을 좁히는 법."
+    },
+    {
+      "id": "rbx-tutorials",
+      "title": "Roblox Creator Hub Tutorials",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/tutorials",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Roblox 개발 경험 요건 — 게임 하나를 만들어 게시까지 해 본다."
+    },
+    {
+      "id": "collaboration",
+      "title": "Collaboration (Creator Hub 문서)",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/projects/collaboration",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "팀 개발 기능(Team Create·Drafts) — 개발자 문의가 자주 걸리는 기능을 미리 써 본다."
+    },
+    {
+      "id": "community-standards",
+      "title": "Roblox Community Standards",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://about.roblox.com/community-standards",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "제재·심사 문의에 답하는 기준."
+    },
+    {
+      "id": "rdc-2025",
+      "title": "RDC 2025 발표 정리 (Roblox Newsroom)",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Roblox 이해 요건 — 개발자에게 최근 무엇이 바뀌었나(환전율·연령 확인 등)."
+    },
+    {
+      "id": "sre-oncall",
+      "title": "Site Reliability Engineering — Chapter 11. Being On-Call",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "주말 당번 조건 — 당번이 무엇을 언제까지 해야 하고 무엇을 넘기는지."
+    },
+    {
+      "id": "atlassian-incident",
+      "title": "Incident Management Handbook",
+      "by": "Atlassian",
+      "kind": "doc",
+      "url": "https://www.atlassian.com/incident-management/handbook",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "긴급 상황 대응 — 급한 정도 나누기·호출·알리기·정리의 보통 절차."
+    },
+    {
+      "id": "effortless",
+      "title": "The Effortless Experience",
+      "by": "Matthew Dixon · Nick Toman · Rick DeLisi · Portfolio · 2013",
+      "kind": "book",
+      "url": "https://www.amazon.com/s?k=The+Effortless+Experience+Dixon",
+      "lang": "en",
+      "level": "실무",
+      "why": "고객 응대 요건 — 같은 설명을 반복시키지 않고 한 번에 끝내는 지원이 왜 중요한지."
+    },
+    {
+      "id": "dev-writing",
+      "title": "개발자의 글쓰기",
+      "by": "김철수 · 위키북스 · 2019",
+      "kind": "book",
+      "url": "https://www.yes24.com/Product/Search?query=%EA%B0%9C%EB%B0%9C%EC%9E%90%EC%9D%98%20%EA%B8%80%EC%93%B0%EA%B8%B0",
+      "lang": "ko",
+      "level": "입문",
+      "why": "글로 소통하는 요건 — 장애 보고·문서를 짧고 정확하게 쓰는 법을 한국어로."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "Roblox 게임 하나 게시하기",
+      "time": "2~3주",
+      "goal": "Studio 로 만들고 게시까지 한 바퀴 돌아 막히는 지점을 안다.",
+      "task": "공식 튜토리얼로 작은 게임을 만들어 게시하고, Team Create 로 친구와 같이 고쳐 본다. 막힌 곳을 다섯 줄로 적는다.",
+      "resources": ["rbx-tutorials", "collaboration"]
+    },
+    {
+      "title": "문제를 재현하고 보고하기",
+      "time": "1~2주",
+      "goal": "버그를 재현해 공식 양식대로 보고서를 쓴다.",
+      "task": "일부러 오류 나는 스크립트를 넣은 place 파일을 만들고, 개발자 콘솔·로그로 원인을 찾은 뒤 '제목·기대/실제·재현 단계·빈도' 양식의 보고서를 쓴다.",
+      "resources": ["dev-console", "debugging", "bug-report"]
+    },
+    {
+      "title": "제도를 숫자로 답하기",
+      "time": "1주",
+      "goal": "환전·제재·포럼 규칙 질문에 근거 문서를 대며 답한다.",
+      "task": "가상의 개발자 문의 10개(환전 금액·게임 비공개·포럼 정지 등)에 답장 초안을 쓰고, 각 답에 근거 문서 링크를 단다.",
+      "resources": ["devex", "devforum-rules", "community-standards"]
+    },
+    {
+      "title": "당번처럼 일해 보기",
+      "time": "1주",
+      "goal": "급한 정도를 가르고 기한 안에 넘기는 흐름을 몸에 익힌다.",
+      "task": "가상 문의 20건에 P1~P3 를 매겨 표로 기록하고, P1 하나는 상태 확인 → 넘기기 → 알리기 → 닫기까지 기록을 남긴다.",
+      "resources": ["status", "atlassian-incident", "sre-oncall", "effortless"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **시급 $20**(범위가 아니라 한 값)이 적혀 있다. 주 40시간이면 세전 주 $800 이다",
+    "rows": [
+      {
+        "label": "공고 표기 시급",
+        "value": "시간당 $20",
+        "basis": "공고 · 2026년",
+        "note": "본사(샌머테이오) 기준 문구와 함께 '$20—$20 USD' 로 적혔다. 실제 시급은 경력·지역 등에 따라 범위 밖일 수 있다고 덧붙였다 [1]"
+      },
+      {
+        "label": "연 환산 (계산)",
+        "value": "약 $41,600 (세전)",
+        "basis": "공고 · 2026년 (계산)",
+        "note": "공고의 주 40시간[1] × 52주 × $20. 계약 기간은 공고에 없어 1년 근무를 가정한 값이다 [1]"
+      },
+      {
+        "label": "같은 조직 다른 계약직 시급",
+        "value": "시간당 $20 (주 20시간 · 6개월)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Global Developer Engagement Representative 공고 [13]"
+      }
+    ],
+    "how": "계약직 시급 한 값이라 정규직 공고처럼 범위·주식 보상이 없다 [1]. 회사 직원 평균 급여는 정규직 기준이라 이 자리와 비교하지 않았다. 주말 당번 수당이 따로 있는지는 공고에 없다 [1]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "원격 근무", "detail": "근무지 Remote, 사무소 표기 미국" },
+      { "name": "근무 시간", "detail": "주 40시간(월~금) + 주말 당번" },
+      { "name": "정규직 복지", "detail": "이 시급제 자리에는 채용 페이지의 복지가 다 적용되지 않는다고 명시" }
+    ],
+    "note": "근무 조건은 이 공고 [1], 복지 자격이 지역·고용 형태마다 다르다는 안내는 채용 사이트 보상 페이지 [15]. 계약직에게 실제로 무엇이 적용되는지는 공식 자료에서 찾지 못해 싣지 않았다."
+  },
+  "location": {
+    "name": "원격 (미국) · 회사 본사 샌머테이오",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20South%20Delaware%20Street%20San%20Mateo",
+    "note": "이 자리는 원격이고 사무소 표기는 미국이다 [1]. 주소는 2025년 10-K 표지의 본사 주소다 [16]."
+  },
+  "fit": {
+    "good": [
+      "Roblox 게임을 만들어 게시해 봤고 DevForum 을 읽고 쓰는 사람[3][11]",
+      "디스코드·게임 커뮤니티에서 문의 응대나 운영을 해 본 사람[2]",
+      "버그를 재현하고 깔끔하게 정리하는 일을 좋아하는 사람[3]",
+      "개발 직군으로 가기 전에 플랫폼 회사의 개발자 지원 현장을 겪어 보려는 사람 {추론}"
+    ],
+    "hard": [
+      "주말 당번이 있다 — 주말이 온전히 비지 않는다[1]",
+      "시급 $20 계약직, 정규직 복지가 다 적용되지 않는다[1]",
+      "근무지가 원격이지만 사무소 표기가 미국이고 비자 후원이 어렵다 — 한국 거주자에게는 문이 좁다[1]",
+      "코드를 짜는 자리가 아니다 — 개발 경력을 쌓으려는 사람에게는 맞지 않는다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "금요일 밤에 한 개발자가 '게임이 갑자기 비공개가 됐다, 수익이 끊겼다'고 연락했습니다. 무엇부터 하겠어요?",
+      "a": "에스컬레이션·주말 당번 요건. 상태 페이지 확인 → 제재·심사인지 확인 → 넘기기 → 알리기의 순서.[1][4][10]"
+    },
+    {
+      "q": "개발자가 'Studio 가 저장이 안 된다'고만 썼습니다. 엔지니어에게 넘기기 전에 무엇을 더 물어보겠어요?",
+      "a": "Studio 기술 요건. 버그 보고 안내의 재현 단계·빈도·플러그인 끈 상태·로그.[3][7]"
+    },
+    {
+      "q": "25,000 Robux 를 가진 개발자가 환전이 안 된다고 화를 냅니다. 어떻게 답하겠어요?",
+      "a": "거래 기록·인내 요건. DevEx 최소 30,000 과 비율을 숫자로.[5]"
+    },
+    {
+      "q": "같은 증상의 문의가 한 시간에 열 건 들어왔습니다. 어떻게 처리하겠어요?",
+      "a": "시간 관리·직원과의 연락 요건. 묶어서 한 번에 알리고 장애 여부 확인.[4][18]"
+    },
+    {
+      "q": "포럼에서 신고된 글이 규칙 위반인지 애매합니다. 어떻게 판단하겠어요?",
+      "a": "이 팀이 포럼 신고를 처리한다는 규칙 글.[2][9]"
+    }
+  ],
+  "sources": [
+    { "n": 1, "title": "Roblox 채용 · Developer Engagement Team (Contract)", "url": "https://careers.roblox.com/jobs/8417328", "kind": "posting", "date": "2026-11-25 게시", "note": "업무·자격·주 40시간+주말 당번·시급 $20·Developer Relations (Tech)·Contractor/Full Time·사무소 미국. Greenhouse 공개 API 로 원문 확인" },
+    { "n": 2, "title": "Roblox Developer Forum Rules (DevForum)", "url": "https://devforum.roblox.com/t/roblox-developer-forum-rules-international-communities/3170997", "kind": "company", "date": "2024-09-24", "note": "부적절한 글은 Developer Engagement Team 이 처리하도록 신고 · 위반 1회 1일·2회 5일+경고·3회 영구, 3개월 뒤 소멸 · 이의는 지원 티켓" },
+    { "n": 3, "title": "How to post a Bug Report (DevForum)", "url": "https://devforum.roblox.com/t/how-to-post-a-bug-report/24388", "kind": "company", "note": "정보 없으면 조사 안 함 · 기대/실제·재현 단계·빈도·최소 place 파일·로그 · Studio/Engine 등 분류 · 악용 가능한 버그는 별도 신고" },
+    { "n": 4, "title": "Roblox Status", "url": "https://status.roblox.com/", "kind": "company", "date": "2026-12-10 확인", "note": "구성요소별 상태 · 2026-11-09 18:00~22:00 PST 포럼 점검, 2026-12-03 Studio 에셋 생성 점검 기록" },
+    { "n": 5, "title": "Developer Exchange (Creator Hub 문서)", "url": "https://create.roblox.com/docs/production/monetization/developer-exchange", "kind": "company", "date": "2026-12 확인", "note": "최소 30,000 Robux · 0.0038(2025-09-05 이후 적립) · 0.0035(이전 적립) · 미국 18세 확인 사용자 구매분 일부 0.0054" },
+    { "n": 6, "title": "Developer Exchange Program Minimum Requirements Changes (DevForum)", "url": "https://devforum.roblox.com/t/developer-exchange-program-minimum-requirements-changes/2170564", "kind": "company", "note": "환전 최소 금액 50,000 → 30,000 Robux" },
+    { "n": 7, "title": "Developer Console (Creator Hub 문서)", "url": "https://create.roblox.com/docs/studio/developer-console", "kind": "company", "note": "F9 · 오류·메모리·네트워크 · 명령줄 · 로그 파일 위치" },
+    { "n": 8, "title": "Debugging (Creator Hub 문서)", "url": "https://create.roblox.com/docs/studio/debugging", "kind": "company", "note": "브레이크포인트·변수 확인" },
+    { "n": 9, "title": "Roblox Community Standards", "url": "https://about.roblox.com/community-standards", "kind": "company", "note": "안전·예의·정직·보안, 제재 회피 금지" },
+    { "n": 10, "title": "Introducing an Improved Appeals Process (DevForum)", "url": "https://devforum.roblox.com/t/introducing-an-improved-appeals-process/2690139", "kind": "company", "date": "2023-11-06", "note": "위반 목록과 사유를 한곳에, 에셋별 이의 제기" },
+    { "n": 11, "title": "Roblox Creator Hub · Tutorials", "url": "https://create.roblox.com/docs/tutorials", "kind": "company", "note": "첫 게임·게임플레이 스크립팅·UI 과정" },
+    { "n": 12, "title": "Roblox Creator Hub · Collaboration", "url": "https://create.roblox.com/docs/projects/collaboration", "kind": "company", "note": "Team Create·댓글·Drafts" },
+    { "n": 13, "title": "Roblox 채용 · Global Developer Engagement Representative, Part-Time, Contractor", "url": "https://careers.roblox.com/jobs/7736682", "kind": "posting", "note": "같은 Developer Relations 의 계약직 — 주 20시간·6개월·시급 $20·개발자와 통화하며 관계 쌓기" },
+    { "n": 14, "title": "Roblox 채용 · Developer Engagement Representative - LATAM (Part-Time Contract)", "url": "https://careers.roblox.com/jobs/7705949", "kind": "posting", "note": "International Developer Engagement Team · Roblox 이해·제재 이력 요건" },
+    { "n": 15, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "note": "복지 자격은 지역·고용 형태별로 다르다는 안내" },
+    { "n": 16, "title": "Roblox Corporation Form 10-K (2025 회계연도)", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm", "kind": "company", "date": "2026-02", "note": "본사 주소" },
+    { "n": 17, "title": "Site Reliability Engineering — Being On-Call (Google)", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference", "note": "당번의 응답 시간·부담·인수인계" },
+    { "n": 18, "title": "Incident Management Handbook (Atlassian)", "url": "https://www.atlassian.com/incident-management/handbook", "kind": "reference", "note": "심각도 분류·호출·알리기·사후 정리의 보통 절차" },
+    { "n": 19, "title": "The Effortless Experience (Dixon · Toman · DeLisi, Portfolio 2013)", "url": "https://www.amazon.com/s?k=The+Effortless+Experience+Dixon", "kind": "reference", "note": "고객이 같은 설명을 반복하게 만드는 지원이 불만을 키운다는 연구 정리" },
+    { "n": 20, "title": "Roblox Newsroom · RDC 2025", "url": "https://about.roblox.com/newsroom/2025/09/roblox-rdc-2025", "kind": "company", "date": "2025-09-05", "note": "DevEx 환전율 인상·연령 확인·서버 권한 등" },
+    { "n": 21, "title": "Creator Roadmap — AMA with Dan and Manuel (DevForum)", "url": "https://devforum.roblox.com/t/creator-roadmap-ama-with-dan-and-manuel/2414575", "kind": "community", "date": "2023", "note": "개발자들이 지원 답이 몇 주 걸리고 창구 사이를 오간다고 적은 댓글들 — 개발자 쪽 의견" },
+    { "n": 22, "title": "Values in Action — Respect the Community: The Roblox Game Jam", "url": "https://about.roblox.com/newsroom/2023/03/values-action-respect-community-roblox-game-jam", "kind": "company", "date": "2023-03-16", "note": "사내 게임잼 — 개발자 작업을 직접 겪어 보는 것이 목적" }
+  ],
+  "caveat": "개발 직군이 아니라 개발자 지원 창구 자리다. 이 팀이 일을 직접 설명한 발표·글은 찾지 못해 받은 영상이 없다. 회사 근거는 이 공고, 팀 이름이 나오는 DevForum 규칙, 버그 보고 안내·Creator Hub 문서·상태 페이지다. 고객센터(roblox.com/support)는 화면이 스크립트로만 떠 지원 양식·에스컬레이션 경로를 읽지 못했다. 급한 정도 분류(P1~P3)와 기한은 예로 정한 값이다. 2026-12-10 기준."
+}

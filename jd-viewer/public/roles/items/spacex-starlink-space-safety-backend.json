@@ -1,0 +1,988 @@
+{
+ "id": "spacex-starlink-space-safety-backend",
+ "company": "SpaceX",
+ "role": "Backend Software Engineer, GNC (Starlink)",
+ "team": "Starlink GNC · Space Safety 팀 — 레드먼드(WA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8753321002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "궤도에 1만 대 넘는 Starlink 위성이 우주 쓰레기·다른 위성과 부딪히지 않게 — **궤도 예측을 받고, 가까워지는 짝을 골라, 충돌 확률을 계산하고, 회피와 경보로 잇는** 지상 시스템을 만드는 백엔드 자리입니다.[1][2]",
+  "env": "SpaceX 는 충돌 확률 3e-7 만 넘어도 피해서 여섯 달에 회피 기동이 20만 번이 넘습니다.[3] 같은 조직이 다른 운영자에게 무료 선별 API 를 열어 두었습니다.[4] 기술은 C++·Python·Go, 컨테이너, PostgreSQL·CockroachDB 쪽입니다.[1][10] ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "궤도역학 계산은 GNC 엔지니어가, **그 계산을 멈추지 않고 빠르게 돌리는 분산 시스템**은 이 자리가 맡습니다. 1년차부터 지원 가능."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop highly reliable and available software systems for managing thousands of satellites in low-earth orbit.",
+   "short": "위성 1만 대가 서로·우주 쓰레기와 부딪히지 않게 궤도를 예측하고 위험을 골라 회피를 지시하는 지상 시스템을, 멈추지 않게 만드는 일.",
+   "why": "공고는 이 자리를 Starlink **Space Safety 팀**의 백엔드로 소개합니다 — 충돌 회피, 우주 상황 인식(SSA, 궤도 위 물체가 어디 있는지 아는 일), 궤도 결정(OD, 관측으로 궤도를 계산하는 일) 도구를 맡고, 궤도에 1만 대가 넘는 위성이 있어 **높은 자동화**가 필요하다고 적었습니다.[1] SpaceX 는 충돌 확률이 **3e-7(1,000만 분의 3)** 만 넘어도 피하는데, 업계 표준(1e-4)보다 약 100배 민감한 기준이라 2025-12~2026-05 여섯 달에만 회피 기동이 **20만 7천 번**(1세대 65,137 + 2세대 142,015) 있었습니다.[3] 시스템이 멈추면 그동안 계산해야 할 회피가 빠집니다.{추론}",
+   "actually": {
+    "intro": "회사가 공개한 문서에 드러난 흐름입니다.",
+    "items": [
+     "**예측 받기** — 다른 운영자가 올린 궤도력(ephemeris, 시간별 위치·속도 예측표)과 공식 카탈로그(TLE)를 받는다. 우주정거장은 운영자가 낸 가장 정밀한 궤도력을 쓰고, 없으면 TLE 를 돌린다.[2]",
+     "**선별(screening)** — 모든 위성 짝을 며칠 앞까지 비교해 가까워지는 순간을 찾는다. Starlink 가 연 공개 플랫폼은 궤도를 올리면 보통 **1분 안에** 결과가 나오고, Starlink 위성의 GNSS 위치는 **1시간마다** 갱신된다.[4]",
+     "**위험 계산** — 최근접 거리와 위치 불확실성(공분산)으로 충돌 확률(Pc)을 내고 3e-7 을 넘으면 기동한다. 거리 기준도 같이 쓴다.[3]",
+     "**회피** — 위성은 **스스로 회피 기동을 계획**하는 자동 충돌 회피 시스템을 갖고 있다.[2] 지상 시스템은 그 판단에 쓰일 예측·경보를 만든다.{추론}",
+     "**나누기** — 결과를 CDM(Conjunction Data Message, 근접 경보 표준 메시지)으로 다른 운영자에게 API 로 준다.[6][13]",
+     "**사람에게 알리기** — 선별 시스템은 계획 궤도를 계속 감시하다 위험하면 **즉시 운영자에게 경보**를 보내고, Starlink 운영 팀은 24시간 대응한다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 근접, 다른 기준 — 3e-7 과 1e-4 (가상 숫자)",
+     "body": "위치 불확실성 200m, 충돌 반경 10m 라고 둘 때. 800m 로 스쳐도 SpaceX 기준(3e-7)으로는 피하고 업계 기준(1e-4)으로는 안 피합니다 — 기동 수가 많은 이유입니다(직접 돌린 출력, 실제 Pc 계산은 공분산 타원을 적분한다[15]).",
+     "lang": "python",
+     "code": "import math\n\ndef pc(miss_m, sigma_m, hbr_m=10.0):\n    # 원형 정규분포·작은 충돌 반경 근사: 최근접 거리와 위치 불확실성(σ)으로 충돌 확률\n    return (hbr_m**2 / (2 * sigma_m**2)) * math.exp(-miss_m**2 / (2 * sigma_m**2))\n\nfor miss, sig in [(1000, 200), (800, 200), (500, 200), (200, 200)]:\n    p = pc(miss, sig)\n    print(f\"miss={miss}m sigma={sig}m Pc={p:.1e} move@3e-7={p > 3e-7} move@1e-4={p > 1e-4}\")\n# miss=1000m sigma=200m Pc=4.7e-09 move@3e-7=False move@1e-4=False\n# miss=800m sigma=200m Pc=4.2e-07 move@3e-7=True move@1e-4=False\n# miss=500m sigma=200m Pc=5.5e-05 move@3e-7=True move@1e-4=False\n# miss=200m sigma=200m Pc=7.6e-04 move@3e-7=True move@1e-4=True"
+    }
+   ],
+   "how_far": "궤도역학 계산식은 같은 조직의 GNC 엔지니어(궤도 결정·Stargaze 공고[9])가 맡습니다. 이 자리는 **그 계산이 매시간 수십만 건씩, 장애가 나도 멈추지 않고 돌게 하는 분산 시스템** 쪽입니다.{추론} 같은 GNC 조직의 Starshield 충돌 회피 소프트웨어 공고도 똑같은 문장으로 업무를 시작합니다.[10]",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    9,
+    10,
+    13,
+    15
+   ],
+   "study": [
+    "spacex-gnc-memo",
+    "space-safety-docs",
+    "nasa-ca-handbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in architecture, design, and code reviews.",
+   "short": "설계·코드 리뷰에 참여한다 — 단위·좌표계·시간 하나만 틀려도 회피가 빠지는 시스템이라서.",
+   "why": "SpaceX 소프트웨어 팀은 엔지니어가 문제 정의부터 끝까지 맡는다고 설명했습니다.[11] 이 팀은 설계를 번호 붙은 기술 메모(GNC Technical Memo)로 남기고 일부를 공개합니다 — 우주정거장 회피 메모가 그 예입니다.[2]",
+   "actually": {
+    "items": [
+     "**좌표계** — 메모는 정거장 기준 RTN 좌표(반경·진행·법선 방향)로 위험 구역을 정의한다. ECI·ECEF·RTN 중 무엇인지 리뷰에서 확인한다.[2]",
+     "**평균 vs 순간 궤도 요소** — 메모는 계획엔 평균 요소를 쓰지만, 단순 모델의 반경 오차가 **12km 넘게** 나서 실제 운영엔 J2 진동을 넣은 고정밀 모델을 쓴다고 적었다. 어떤 요소인지 섞이면 수 km 가 틀린다.[2]",
+     "**단위·시간** — m/km, 초/일, UTC 기준. 메모 표 하나에도 km·km/day·deg 가 섞여 있다.[2]",
+     "**실패 경로** — 다른 운영자 궤도력이 늦거나 엉터리일 때 시스템이 무엇을 하나.[3]{추론}"
+    ]
+   },
+   "how_far": "1년차 이상 지원 가능한 자리라 설계를 이끄는 것보다 **리뷰에서 근거를 묻고 지적을 받아 고치는** 참여가 출발선입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    11
+   ],
+   "study": [
+    "spacex-gnc-memo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop prototypes to prove out key design concepts and quantify technical constraints.",
+   "short": "큰 설계를 짓기 전에 작은 코드로 \"되나, 얼마나 걸리나\"를 숫자로 먼저 확인한다.",
+   "why": "이 조직의 공개 메모는 설계 제약을 숫자로 잽니다 — 350km 대기 궤도에서 550km 까지 **43일**, 출발이 하루 늦으면 궤도면 어긋남(RAAN 오차)이 **하루 0.5°** 씩 쌓임, 정거장 주위 위험 구역은 반경 ±5km·진행 ±1,000km·법선 ±40km, 정거장이 1주 전에 1km 만 궤도를 올려도 예측이 **1,000km 넘게** 어긋남.[2] 이런 숫자가 \"몇 주 앞서 계획하고 계속 다시 선별해야 한다\"는 설계를 정했습니다.[2]",
+   "actually": {
+    "items": [
+     "**물리 제약 재기** — 궤도면이 하루에 얼마나 도는지(J2 세차) 같은 값을 공식으로 바로 계산해 본다.[2]",
+     "**규칙 확인** — 위험 구역(타원체) 안에 들어가는지 판정하는 짧은 함수.[2]",
+     "**규모 재기** — 물체 수가 늘 때 선별 시간이 어떻게 늘어나는지 가짜 데이터로.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "메모의 \"하루 0.5°\"를 공식으로 다시 내기",
+     "body": "메모의 식 (2.1.1)과 상수로 53° 궤도의 세차 속도를 계산하면 350km 와 550km 의 차이가 **하루 0.485°** — 메모가 적은 약 0.5° 와 맞습니다(직접 돌린 출력).[2] Starlink 가 2026년에 550km 위성 약 4,400대를 480km 로 내리는 재배치[8]도 이런 계산 위에서 계획됩니다.{추론}",
+     "lang": "python",
+     "code": "import math\nJ2, R, mu = 0.0010826298, 6378137.0, 3.986e14   # 메모 표 2.1 의 상수\n\ndef raan_rate_deg_day(h_km, i_deg, e=0.001):     # 메모 식 (2.1.1)\n    a = R + h_km * 1e3\n    n = math.sqrt(mu / a**3)\n    rate = -1.5 * n * R**2 * J2 / (a**2 * (1 - e**2)**2) * math.cos(math.radians(i_deg))\n    return math.degrees(rate) * 86400\n\nfor h in (350, 480, 550):\n    print(f\"h={h}km RAAN rate {raan_rate_deg_day(h, 53):.3f} deg/day\")\nprint(f\"diff 350 vs 550: {raan_rate_deg_day(350, 53) - raan_rate_deg_day(550, 53):.3f} deg/day\")\n# h=350km RAAN rate -4.974 deg/day\n# h=480km RAAN rate -4.652 deg/day\n# h=550km RAAN rate -4.489 deg/day\n# diff 350 vs 550: -0.485 deg/day"
+    },
+    {
+     "title": "위험 구역 안인가 (메모의 타원체)",
+     "body": "정거장 기준 (반경, 진행, 법선) km. 진행 방향으로 900km 떨어져도 법선 20km 가 더해지면 구역 밖입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "def inside(r, t, n, Rm=5, Tm=1000, Nm=40):   # km, 메모 식 (3.1.1)·(3.2.1)\n    return (r / Rm)**2 + (t / Tm)**2 + (n / Nm)**2 <= 1\n\nfor rtn in [(3, 500, 0), (3, 900, 20), (8, 100, 0), (0, 1200, 0)]:\n    print(rtn, 'inside keepout' if inside(*rtn) else 'clear')\n# (3, 500, 0) inside keepout\n# (3, 900, 20) clear\n# (8, 100, 0) clear\n# (0, 1200, 0) clear"
+    }
+   ],
+   "how_far": "프로토타입은 제품이 아니라 **질문 하나에 숫자로 답하는 작은 코드**입니다.{추론} 위 두 예처럼 공식·문서를 코드로 옮기고 출력이 문서 숫자와 맞는지 확인하는 습관이면 됩니다.{추론}",
+   "refs": [
+    2,
+    8
+   ],
+   "study": [
+    "spacex-gnc-memo",
+    "curtis"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools for software development and deployment, data analysis and visualization, and test execution across multiple environments, including virtualized hardware environments, real hardware-in-the-loop simulations, and on-orbit testing.",
+   "short": "같은 코드를 가상 환경 → 실제 비행 컴퓨터를 물린 시뮬레이션 → 궤도 위 위성 순서로 시험하고, 결과를 분석·그림으로 보는 도구를 만든다.",
+   "why": "위성의 회피 판단은 위성 안에서 자동으로 돌기 때문에[2] 지상과 위성이 같은 입력에 같은 답을 내는지 단계별로 확인해야 합니다.{추론} Starlink 의 공개 선별 플랫폼도 **staging(연습)·production(실제)** 두 환경을 따로 두고, 새 계정은 가상 궤도만 올릴 수 있게 시작합니다.[5]",
+   "actually": {
+    "items": [
+     "**가상 하드웨어 환경** — 위성 컴퓨터를 소프트웨어로 흉내 내 수천 번 돌리는 시험.{추론}",
+     "**HIL(hardware-in-the-loop)** — 실제 비행 컴퓨터를 시뮬레이터에 연결해 가짜 센서 값을 넣고 반응을 본다.{추론}",
+     "**궤도 위 시험** — 실제 위성 몇 대에 먼저 올려 본다.{추론}",
+     "**분석·시각화** — 메모의 그림처럼 위성과 상대의 상대 운동, 예측 오차를 그려 본다.[2]",
+     "**같은 일, 다른 자리** — 궤도 결정 공고는 이미지 처리·데이터 연결 알고리즘과 OD 파이프라인을 운영한다고 적었다 — 그 파이프라인의 시험·분석 도구가 이 줄이다.[9]{추론}"
+    ]
+   },
+   "how_far": "시뮬레이터 자체(물리 모델)는 GNC 엔지니어 몫이고, 이 자리는 **그것을 자동으로 돌리고 결과를 모아 보여 주는 도구**를 만듭니다.{추론}",
+   "refs": [
+    2,
+    5,
+    9
+   ],
+   "study": [
+    "space-safety-docs",
+    "sgp4-py"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deploy reliable software, test execution, and data analysis as part of a continuous integration and release system.",
+   "short": "코드·시험·분석을 CI(지속적 통합)·배포 파이프라인에 넣어 바꿀 때마다 자동으로 확인되게 한다.",
+   "why": "공고는 엔지니어가 만든 소프트웨어의 개발·시험·지원 **전 과정을 책임진다**고 적었습니다.[1] Starlink 는 2024년 한 해 게이트웨이 소프트웨어를 75번 배포했다고 밝혔듯 배포가 잦습니다.[12] 다른 운영자의 궤도력에는 땅속으로 파고드는 궤도나 실제와 크게 다른 궤도, 너무 낙관적인 불확실성이 섞여 온다고 회사가 보고했습니다[3] — 이런 입력을 막는 시험이 파이프라인에 있어야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**회귀 시험** — 같은 궤도력 두 개를 넣으면 지난번과 같은 최근접 시각·거리·Pc 가 나오는가.{추론}",
+     "**입력 검증** — 물리적으로 불가능한 점(고도 음수·준궤도)을 걸러 낸다.[3]",
+     "**분석도 파이프라인으로** — 배포 뒤 기동 수·경보 수가 갑자기 바뀌면 알린다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "엉터리 궤도력 걸러 내기 (가상 데이터)",
+     "body": "지구 중심 좌표(km)에서 고도를 계산해 150~2,000km 밖이면 표시합니다. 세 번째 점은 고도 75km — 회사 보고서가 말한 '준궤도 경로' 같은 입력입니다(직접 돌린 출력).[3]",
+     "lang": "python",
+     "code": "import math\nR_EARTH_KM = 6378.137\n\ndef check_ephemeris(rows, min_alt=150, max_alt=2000):\n    bad = []\n    for t, x, y, z in rows:                      # km, 지구 중심 좌표\n        alt = math.sqrt(x*x + y*y + z*z) - R_EARTH_KM\n        if not (min_alt <= alt <= max_alt):\n            bad.append((t, round(alt, 1)))\n    return bad\n\neph = [\n    (\"2026-12-10T00:00Z\", 6928.1, 0.0, 0.0),\n    (\"2026-12-10T00:01Z\", 6925.0, 415.0, 0.0),\n    (\"2026-12-10T00:02Z\", 6400.0, 830.0, 0.0),   # 땅속으로 파고드는 점\n    (\"2026-12-10T00:03Z\", 6900.0, 1240.0, 0.0),\n]\nprint(check_ephemeris(eph))\n# [('2026-12-10T00:02Z', 75.5)]"
+    }
+   ],
+   "how_far": "CI 도구를 새로 짓기보다 **내 코드에 시험을 붙이고 파이프라인이 빨간불일 때 원인을 찾는** 수준이 출발선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    12
+   ],
+   "study": [
+    "wiki-docker",
+    "nasa-ca-handbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelors degree in STEM & 1+ year of industry and/or internship experience; OR 2+ years of professional software development experience in lieu of a STEM degree.",
+   "short": "STEM 학사 + 1년 경력(인턴 포함), 또는 학위 없이 소프트웨어 실무 2년.",
+   "why": "이 공고의 기본 자격입니다.[1] 같은 GNC 조직의 Starshield 충돌 회피 소프트웨어 공고는 학위 대신 3년 경력을 받는다고 적어[10] 이 자리가 문턱이 더 낮습니다.",
+   "how_far": "인턴 1년도 인정되니 **신입에 가까운 자리**입니다.[1] 궤도역학 전공이 아니어도 컴퓨터과학이면 됩니다 — 궤도 쪽 전공은 GNC 엔지니어 공고가 우대합니다.[9]",
+   "refs": [
+    1,
+    9,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional experience writing code in C++, Python, Golang, or similar.",
+   "short": "C++·Python·Go 중 하나 이상으로 실무 코드를 써 봤어야 한다.",
+   "why": "같은 일을 하는 GNC 공고들도 Python·C++ 을 기본으로 적었습니다.[9][10] 위성 쪽 자동 회피와 무거운 궤도 계산은 C++, 분석·도구는 Python 에 가깝고{추론}, 공고 기술 목록에 Go 가 있습니다.[1] Go 를 어디에 쓰는지는 공개되지 않았습니다.",
+   "level": {
+    "basic": "한 언어로 파일·네트워크 입출력, 자료구조, 단위 테스트를 쓴다",
+    "work": "동시성(Go 고루틴·C++ 스레드), 메모리·시간 복잡도를 의식한 코드, 부동소수점 오차 다루기",
+    "team": "수만 개 물체 × 며칠 치 궤도를 빠르게 비교하는 계산 코드와 그것을 나눠 돌리는 서비스 코드를 같이 읽는다{추론}"
+   },
+   "how_far": "\"or similar\"라 셋 중 **하나를 깊게**가 먼저입니다.[1] 우대사항이 C/C++ 을 따로 강조하므로 C++ 이면 유리합니다.[1]",
+   "refs": [
+    1,
+    9,
+    10
+   ],
+   "study": [
+    "go-tour",
+    "sgp4-py"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 할 수 있어야 한다.",
+   "why": "충돌 경보는 시간을 가리지 않고, Starlink 운영 팀은 근접 조율을 위해 24시간 대기합니다.[2] SpaceX 의 다른 엔지니어 공고에도 같은 조건이 붙습니다.[9][10]",
+   "how_far": "조건이지 협상 항목이 아닙니다.[1] 교대 당번(on-call) 방식인지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "SpaceX 투자설명서는 사업이 미국 수출 통제법(ITAR·EAR)을 받는다고 밝힙니다.[14] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주는 것을 '수출'로 봅니다(간주 수출).[17]",
+   "actually": {
+    "items": [
+     "ITAR 의 '미국인(U.S. person)'은 영주권자와 법이 정한 보호 대상자를 포함한다 — 시민권만이 아니다.[17]",
+     "같은 조직의 Starshield 쪽 공고는 여기에 더해 **최고 기밀(Top Secret) 인가**까지 요구한다 — Starlink 쪽인 이 자리는 그 조건이 없다.[10]",
+     "한국 국적으로 미국 취업 비자만 있으면 보통 이 공고에는 지원할 수 없다.{추론}"
+    ]
+   },
+   "how_far": "한국에서 보는 개발자에게는 **이 줄이 가장 큰 관문**입니다.{추론} 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    10,
+    14,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[18]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 바로 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[17]{추론}",
+   "refs": [
+    1,
+    17,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있습니다.[19] SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[14]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1]",
+   "refs": [
+    1,
+    14,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong professional experience writing C or C++ in a production environment",
+   "short": "실제 서비스에서 C/C++ 을 깊게 써 본 경험 — 무거운 궤도 계산과 위성 쪽 코드가 C/C++ 에 가까워서.",
+   "why": "Starlink 위성은 **스스로 기동을 계획**해 기준 궤도를 따라가고 회피합니다.[2] 위성 컴퓨터에서 도는 코드와 수만 물체를 비교하는 계산은 메모리·속도를 직접 다루는 언어가 맞습니다.{추론} 같은 GNC 조직의 두 공고가 모두 C++ 을 기본 언어로 적었습니다.[9][10]",
+   "actually": {
+    "items": [
+     "**궤도 전파(propagation)** — 지금 위치·속도에서 며칠 뒤를 계산. SGP4 같은 표준 모델은 C++ 로 구현돼 Python 에서도 그 코드를 감싸 쓴다.[20]",
+     "**메모리 배치** — 수만 개 물체의 상태를 연속된 배열에 두어 캐시를 잘 쓰게.{추론}",
+     "**결정성** — 같은 입력에 같은 결과(부동소수점 순서까지)여야 지상·위성 결과를 비교할 수 있다.{추론}"
+    ]
+   },
+   "how_far": "'strong professional'이라 **실서비스에서 성능·메모리 문제를 직접 잡아 본** 경험을 뜻합니다.{추론} 학교 과제 수준이면 기본 자격의 언어 줄로 지원합니다.{추론}",
+   "refs": [
+    2,
+    9,
+    10,
+    20
+   ],
+   "study": [
+    "sgp4-py",
+    "systems-performance"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with distributed systems or large-scale consumer internet systems",
+   "short": "분산 시스템이나 대규모 인터넷 서비스 경험 — 수만 물체 × 수십만 근접을 여러 컴퓨터에 나눠 끊김 없이 계산해야 해서.",
+   "why": "공고 소개부터 '분산 시스템 지식으로 미션 크리티컬 시스템을 짓는다'고 적었습니다.[1] Stargaze(Starlink 위성의 별 추적 카메라 수만 개로 주변 물체를 찍는 시스템)는 **하루 3,000만 건 넘는 통과**를 처리하고[7], 공개 플랫폼은 궤도를 올리면 1~2분 안에 결과를 돌려줍니다.[4][6]",
+   "actually": {
+    "items": [
+     "**짝 수 폭발** — 물체가 N 개면 짝은 N²/2. 4만 개면 약 8억 짝이라 거르고 나눠야 한다(아래 예).{추론}",
+     "**나눠 계산** — 고도 구간·시간 구간으로 쪼개 여러 작업자에 맡긴다.{추론}",
+     "**멱등·재시도** — 같은 궤도력이 두 번 와도 결과가 한 번만 반영되게.{추론}",
+     "**뒤처리 대기열** — CDM 은 클라이언트가 토큰으로 이어 받는 방식(페이지네이션, 1분 간격 폴링)으로 나간다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "고도 구간 걸러 내기 — 짝을 얼마나 줄이나 (가상 데이터)",
+     "body": "4만 개 물체(1만 개는 470~560km 원궤도)에서 근지점~원지점 구간이 겹치는 짝만 남겨도 **39%** 가 남습니다 — 한 가지 거름으로는 부족해 시간·궤도면 거름과 분산 계산이 필요합니다(직접 돌린 출력). 이 '구간 겹침 쓸기'는 게임 엔진 충돌 검사의 넓은 단계(sweep and prune)와 같은 생각입니다.{추론}",
+     "lang": "python",
+     "code": "import random\nrandom.seed(1)\nN = 40000\nobjs = []                                    # (근지점, 원지점) km\nfor k in range(N):\n    if k < 10000:\n        p = a = random.uniform(470, 560)     # Starlink 같은 원궤도 껍질\n    else:\n        p = random.uniform(200, 1500); a = p + random.uniform(0, 800)\n    objs.append((p, a))\n\npairs = N * (N - 1) // 2\npad = 10                                     # 여유 km\nev = sorted([(p - pad, 0, i) for i, (p, a) in enumerate(objs)] +\n            [(a + pad, 1, i) for i, (p, a) in enumerate(objs)])\nactive = kept = 0\nfor x, typ, i in ev:                         # 고도 구간이 겹치는 짝만 센다(sweep)\n    if typ == 0:\n        kept += active; active += 1\n    else:\n        active -= 1\nprint(f\"all pairs {pairs:,}  after perigee/apogee filter {kept:,} ({kept / pairs:.1%})\")\n# all pairs 799,980,000  after perigee/apogee filter 314,011,466 (39.3%)"
+    }
+   ],
+   "how_far": "분산 합의 알고리즘을 직접 구현하는 게 아니라 **나눠 돌리고, 일부가 죽어도 결과가 빠지거나 겹치지 않게** 설계할 줄 아는 수준입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    6,
+    7
+   ],
+   "study": [
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Production experience with containerization technologies (e.g. Docker, Kubernetes)",
+   "short": "Docker·Kubernetes 같은 컨테이너를 실서비스에서 써 본 경험 — 이 시스템이 그 위에서 돌아서.",
+   "why": "같은 GNC 조직의 Starshield 충돌 회피 공고는 Docker·Kubernetes 를 이름으로 적었습니다.[10] SpaceX 는 Starlink 텔레메트리 저장소를 Kubernetes 로 수평 확장되게 지었다고 설명했습니다.[11]",
+   "actually": {
+    "items": [
+     "**파드·디플로이먼트·서비스** — 계산 작업자를 몇 개 띄울지, 새 버전으로 어떻게 바꿀지.[16]",
+     "**작업(Job)** — 선별 한 회차처럼 끝나는 일을 띄우고 실패하면 다시.[16]",
+     "**자원 제한** — 무거운 계산 파드가 다른 서비스 자원을 먹지 않게.{추론}"
+    ]
+   },
+   "how_far": "'production experience'라 띄워만 본 것보다 **운영 중 장애(재시작 반복·메모리 초과)를 직접 고쳐 본** 경험이 좋습니다.{추론}",
+   "refs": [
+    10,
+    11,
+    16
+   ],
+   "study": [
+    "wiki-docker",
+    "wiki-kubernetes"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of version control, testing, continuous integration, build, deployment, and monitoring.",
+   "short": "버전 관리·테스트·CI·빌드·배포·모니터링의 흐름을 이해하는 것 — 업무 다섯째 줄을 하려면 필요해서.",
+   "why": "업무 줄에 CI·배포 시스템이 있고[1], 회사 메모는 선별 시스템이 **계획 궤도를 늘 감시하다 위험하면 바로 경보**를 낸다고 설명합니다[2] — 모니터링이 곧 안전 기능입니다.{추론}",
+   "actually": {
+    "items": [
+     "**버전 관리** — Git, 리뷰를 거친 병합. 궤도 결정 공고도 Git 을 적었다.[9]",
+     "**모니터링** — 선별 회차가 제때 끝났나, 궤도력이 끊긴 운영자는 없나. 회사는 다른 운영자의 긴 궤도력 공백을 문제로 보고했다.[3]",
+     "**경보** — 사람이 봐야 할 것(정거장 위험 구역 진입)만 바로 울리게.[2]"
+    ]
+   },
+   "how_far": "이 넷을 혼자 다 짓기보다 **각 단계가 왜 있는지 알고 자기 코드에 적용하는** 수준이면 됩니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    9
+   ],
+   "study": [
+    "wiki-docker"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational databases (PostgreSQL, CockroachDB, or similar)",
+   "short": "PostgreSQL·CockroachDB 같은 관계형 DB 경험 — 궤도력·근접 기록·경보 상태를 잃지 않고 저장해야 해서.",
+   "why": "같은 조직 Starshield 공고는 PostgreSQL 과 CockroachDB 를 이름으로 적었습니다.[10] CockroachDB 는 PostgreSQL 과 비슷한 SQL 을 쓰면서 여러 노드에 데이터를 복제해 일부가 죽어도 계속 답하는 분산 DB 입니다[21] — 업무 첫 줄의 '고가용성'과 맞닿습니다.{추론}",
+   "actually": {
+    "items": [
+     "**궤도력 메타데이터** — 누가 언제 올린 궤도인지, 확정(definitive)인지 가상(hypothetical)인지. 공개 플랫폼 API 도 이 둘을 구분한다.[5][6]",
+     "**근접 기록** — CDM 한 건마다 최근접 시각·거리·Pc 와 갱신 이력.[13]",
+     "**트랜잭션** — 경보 상태를 바꿀 때 두 작업자가 동시에 건드려도 한 번만.{추론}"
+    ]
+   },
+   "how_far": "SQL 로 시간 구간 질의·인덱스 설계를 하고, 분산 DB 에서는 **재시도해야 하는 트랜잭션 오류**가 생긴다는 것을 아는 정도면 출발선입니다.[21]{추론}",
+   "refs": [
+    5,
+    6,
+    10,
+    13,
+    21
+   ],
+   "study": [
+    "cockroach-docs",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with profiling and improving application performance.",
+   "short": "프로그램이 어디서 느린지 재고(프로파일링) 빠르게 고친 경험 — 결과가 1분 안에 나와야 하는 시스템이라서.",
+   "why": "Starlink 공개 플랫폼은 선별 결과가 **보통 1분 안에** 나오고 Starlink 위성 위치는 1시간마다 새로 들어옵니다.[4] 근접이 다른 위성의 예고 없는 기동 4시간 안에 일어난 경우가 여섯 달에 약 16만 4천 건이라는 회사 발표가 보도됐습니다[22] — 늦게 계산하면 피할 시간이 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "**측정 먼저** — CPU 프로파일러로 시간이 쓰이는 함수부터 찾는다.[23]",
+     "**알고리즘 바꾸기** — 모든 짝 비교 → 구간 거름(위 예).{추론}",
+     "**계산 다시 쓰기 줄이기** — 같은 물체의 궤도 전파를 짝마다 반복하지 않고 한 번 계산해 나눠 쓴다.{추론}"
+    ]
+   },
+   "how_far": "\"느렸다 → 재 봤다 → 여기가 원인이었다 → 몇 배 빨라졌다\"를 숫자로 말할 수 있는 사례가 필요합니다.{추론}",
+   "refs": [
+    4,
+    22,
+    23
+   ],
+   "study": [
+    "systems-performance"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in real-time rendering, game engine development, physics simulation, or other real-time, resource-constrained, high-performance computing is a plus",
+   "short": "실시간 렌더링·게임 엔진·물리 시뮬레이션 같은 '제한된 자원에서 빠르게' 계산해 본 경험이면 더 좋다.",
+   "why": "궤도 전파는 물리 시뮬레이션이고, 수만 물체 중 가까워지는 짝을 찾는 일은 게임 엔진의 충돌 검사와 같은 문제(넓은 단계로 후보를 줄이고, 좁은 단계로 정밀 계산)입니다.{추론} 위성 위에서 도는 자동 회피는 전력·계산이 제한된 실시간 환경입니다.[2]",
+   "actually": {
+    "items": [
+     "**넓은 단계·좁은 단계** — 고도 구간·격자로 후보를 줄이고(위 예), 남은 짝만 최근접 시각을 정밀하게 찾는다.{추론}",
+     "**시간 적분** — 게임 물리의 프레임 적분처럼 궤도도 작은 시간 간격으로 적분한다. 간격과 오차의 맞바꿈을 안다.[24]",
+     "**실시간 예산** — 정해진 시간 안에 반드시 끝나야 하는 계산.{추론}"
+    ]
+   },
+   "how_far": "'is a plus'라 없어도 됩니다.[1] 있다면 그 경험을 \"N 개 물체 충돌 검사를 어떻게 빠르게 했나\"로 바꿔 말할 수 있게 준비합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    24
+   ],
+   "study": [
+    "curtis"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience with satellites or spacecraft systems is a plus",
+   "short": "위성·우주선 시스템을 다뤄 본 경험이면 더 좋다 — 궤도 용어를 알면 GNC 엔지니어와 바로 말이 통해서.",
+   "why": "이 팀의 문서는 RAAN(궤도면이 적도와 만나는 각), J2(지구가 납작해서 생기는 궤도면 회전), 평균·순간 궤도 요소, RTN 좌표 같은 말로 쓰여 있습니다.[2] 메모가 참고한 교과서가 Vallado 의 궤도역학 책입니다.[2]",
+   "actually": {
+    "items": [
+     "**궤도 요소 6개** — 장반경·이심률·경사각·RAAN·근지점 인수·평균 근점 이각.[2][24]",
+     "**TLE·궤도력·CDM** — 공개 카탈로그, 운영자 예측, 근접 경보의 표준 형식(CCSDS OEM·CDM).[6][13]",
+     "**운영 관행** — 정부 기관(18 SPCS)의 운영자 안내서와 NASA 충돌 회피 모범 사례 안내서가 공개돼 있다.[15][25]"
+    ]
+   },
+   "how_far": "'is a plus'입니다.[1] 경험이 없으면 공부 경로 1·2단계(메모 읽기, 궤도 기초)로 **용어를 듣고 알아듣는 수준**을 만들어 둡니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    13,
+    15,
+    24,
+    25
+   ],
+   "study": [
+    "vallado",
+    "curtis",
+    "nasa-ca-handbook",
+    "ccsds-cdm"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "계산 결과가 실제 위성의 움직임으로 이어지는 일을 하고 싶은 사람[2]",
+   "물리 시뮬레이션·게임 엔진처럼 '많은 물체를 빠르게'를 좋아하는 사람[1]",
+   "문서의 공식을 코드로 옮기고 숫자가 맞는지 확인하는 걸 즐기는 사람"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][17]",
+   "연장·주말 근무가 조건이고 경보는 시간을 가리지 않는다[1][2]",
+   "궤도역학 용어(RAAN·J2·RTN)를 입사 뒤라도 빨리 익혀야 한다[2]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "물체 4만 개의 근접을 1분 안에 찾으려면 어떻게 나누고 거르겠어요?",
+   "a": "분산 시스템 우대 줄의 짝 수 폭발과 구간 거름.[4]"
+  },
+  {
+   "q": "다른 운영자가 올린 궤도력이 땅속을 지나면 시스템은 무엇을 해야 하나요?",
+   "a": "CI 줄 — 회사가 보고한 엉터리 궤도력 사례.[3]"
+  },
+  {
+   "q": "충돌 확률 기준을 1e-4 에서 3e-7 로 낮추면 시스템에 무엇이 달라지나요?",
+   "a": "기동·CDM 수가 늘어난다 — 업무 첫 줄.[3]"
+  },
+  {
+   "q": "같은 궤도력이 두 번 들어와도 CDM 이 한 번만 생기게 하려면?",
+   "a": "멱등성·DB 트랜잭션 우대 줄.{추론}"
+  },
+  {
+   "q": "우주정거장이 예고 없이 궤도를 1km 올리면 예측이 얼마나 어긋나고, 시스템은 어떻게 대응하나요?",
+   "a": "메모의 1,000km 넘는 오차와 상시 재선별.[2]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Backend Software Engineer, GNC (Starlink)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8753321002",
+   "kind": "posting",
+   "date": "2026-12-10 확인",
+   "note": "그린하우스 원문(영문). Redmond, WA · Starlink Space Safety 팀 — 충돌 회피·SSA·궤도 결정 도구, 업무 5줄·기본 자격·우대 8줄, Level 1~2 연봉 범위·복리후생·레드먼드 셔틀"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX GNC Technical Memo SAT-51385 · Starlink Conjunction Avoidance with Crewed Space Stations",
+   "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf",
+   "kind": "company",
+   "date": "2022-04-23",
+   "note": "Starlink GNC 팀 공개 메모 18쪽 전부 읽음 — 궤도 계획(J2 세차·43일 상승·하루 0.5° RAAN 오차), RTN 위험 구역 ±5/±1000/±40km, 고정밀 예측 모델, 선별 시스템의 상시 감시·즉시 경보, 위성 자동 충돌 회피, 24시간 운영 팀"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Gen 1·Gen 2 반기 보고서 (FCC 제출, 2025-12-01~2026-05-31)",
+   "url": "https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/bff0244acfb947505791bf252f851ce6",
+   "kind": "company",
+   "date": "2026-07-01",
+   "note": "기동 기준 Pc 3e-7(업계 1e-4), 회피 기동 65,137 + 142,015회, 궤도력·공분산 품질 문제(준궤도 경로·낙관적 공분산·긴 공백), Space-Track 선별 주기 8시간"
+  },
+  {
+   "n": 4,
+   "title": "Starlink Space Safety Docs · Overview",
+   "url": "https://space-safety.starlink.com/docs/index.html",
+   "kind": "company",
+   "note": "참여 운영자 무료, 선별 결과 보통 1분 안, Starlink GNSS 상태 1시간마다 갱신, Starlink 궤도력 공개"
+  },
+  {
+   "n": 5,
+   "title": "Starlink Space Safety Docs · Quick-Start",
+   "url": "https://space-safety.starlink.com/docs/quick-start",
+   "kind": "company",
+   "note": "staging·production 두 환경, 확정(definitive)·가상(hypothetical) 궤도, 새 계정은 가상만"
+  },
+  {
+   "n": 6,
+   "title": "Starlink Space Safety Docs · API Patterns",
+   "url": "https://space-safety.starlink.com/docs/api-patterns",
+   "kind": "company",
+   "note": "CCSDS OEM 3.0 궤도 파일, mTLS 인증, /api/v1/trajectory·/api/v2/cdm 등 엔드포인트, CDM 은 토큰 페이지네이션 폴링(1분 안)"
+  },
+  {
+   "n": 7,
+   "title": "Starlink Space Safety Docs · Stargaze",
+   "url": "https://space-safety.starlink.com/docs/tutorial-basics/stargaze",
+   "kind": "company",
+   "note": "위성 수만 대의 별 추적기로 주변 물체를 광학 관측, 하루 3,000만 건 넘는 통과 처리, 2026-04 부터 Stargaze 기반 CDM"
+  },
+  {
+   "n": 8,
+   "title": "Space.com · SpaceX lowering orbits of 4,400 Starlink satellites for safety's sake",
+   "url": "https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake",
+   "kind": "news",
+   "date": "2026-01",
+   "note": "Starlink 엔지니어링 부사장 발표 — 550km 위성을 2026년 동안 480km 로"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · GNC Engineer, Orbit Determination/Stargaze (Starlink)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8751036002",
+   "kind": "posting",
+   "date": "2026-08-26 게시",
+   "note": "같은 레드먼드 Starlink 조직 — 광학·레이더 관측으로 물체 목록 유지, OD 파이프라인, Python·C++ 기본, 칼만 필터·공분산·CDM·TLE·Git 우대, Level 1~2 연봉 범위"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX Careers · Software Engineer, Collision Avoidance (Starshield)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8749208002",
+   "kind": "posting",
+   "date": "2026-08-31 게시",
+   "note": "같은 GNC 조직(Starshield, 호손) — 같은 업무 문장, 학위 대신 3년, Python·C++·Docker·Kubernetes·PostgreSQL·CockroachDB, Top Secret 인가 필요, 연봉 범위"
+  },
+  {
+   "n": 11,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 팀 관리자 인터뷰 — 엔지니어가 문제 정의부터 끝까지, Starlink 텔레메트리 저장소 Kafka·HBase·Kubernetes"
+  },
+  {
+   "n": 12,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "2024년 게이트웨이 소프트웨어 75번 배포 — 다른 팀 사례"
+  },
+  {
+   "n": 13,
+   "title": "CCSDS 508.0-B-1 · Conjunction Data Message",
+   "url": "https://public.ccsds.org/Pubs/508x0b1e2c2.pdf",
+   "kind": "reference",
+   "date": "2013 (정정 2021)",
+   "note": "근접 경보 메시지 국제 표준"
+  },
+  {
+   "n": 14,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "ITAR/EAR · 정부 계약"
+  },
+  {
+   "n": 15,
+   "title": "NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook (Rev 2, Vol 1)",
+   "url": "https://ntrs.nasa.gov/citations/20260000453",
+   "kind": "reference",
+   "date": "2026",
+   "note": "NASA 충돌 평가·회피 모범 사례 — 다른 기관의 공개 문서"
+  },
+  {
+   "n": 16,
+   "title": "Kubernetes 문서 · Concepts",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "kind": "reference",
+   "note": "파드·디플로이먼트·서비스·잡"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인·외국인 정의, 간주 수출"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 20,
+   "title": "sgp4 (PyPI) — Brandon Rhodes",
+   "url": "https://pypi.org/project/sgp4/",
+   "kind": "reference",
+   "note": "공식 C++ SGP4 구현을 감싼 Python 패키지"
+  },
+  {
+   "n": 21,
+   "title": "CockroachDB 문서 · Architecture Overview",
+   "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+   "kind": "reference",
+   "note": "복제·노드 장애 생존, PostgreSQL 호환 SQL, 트랜잭션 재시도"
+  },
+  {
+   "n": 22,
+   "title": "The Register · Starlink's plan to avoid orbital near-misses: Ephemeris sharing",
+   "url": "https://www.theregister.com/offbeat/2026/10/07/starlinks-plan-to-avoid-orbital-near-misses-ephemeris-sharing/5301650",
+   "kind": "news",
+   "date": "2026-10-07",
+   "note": "Starlink 발표 인용 — 기동하는 제3자 위성 약 650대 중 절반만 궤도력 공유, 예고 없는 기동 4시간 안 근접 약 16만 4천 건(여섯 달)"
+  },
+  {
+   "n": 23,
+   "title": "Brendan Gregg · Systems Performance (2판)",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "성능 측정·프로파일링 방법"
+  },
+  {
+   "n": 24,
+   "title": "Howard D. Curtis · Orbital Mechanics for Engineering Students",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Orbital%20Mechanics%20for%20Engineering%20Students",
+   "kind": "reference",
+   "note": "궤도 요소·궤도 전파 교과서"
+  },
+  {
+   "n": 25,
+   "title": "18th Space Control Squadron · Spaceflight Safety Handbook for Satellite Operators (v1.5)",
+   "url": "https://www.nasa.gov/wp-content/uploads/2020/03/spaceflight_safety_handbook_for_operators_v1.5_aug201.pdf",
+   "kind": "reference",
+   "date": "2020-08",
+   "note": "정부 기관의 근접 평가 절차·궤도력 제출·충돌 확률 부록 — SpaceX 메모가 위험 구역 근거로 인용"
+  },
+  {
+   "n": 26,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 27,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  }
+ ],
+ "caveat": "이 팀의 내부 구조(서비스 구성, Go 를 쓰는 곳, DB 구성, 선별 주기)는 공개되지 않았습니다. 회사 근거는 이 공고·같은 조직의 다른 공고 둘·2022년 GNC 공개 메모·2026년 FCC 반기 보고서·Starlink Space Safety 공개 문서입니다. 메모는 우주정거장과의 계획 단계 회피만 다루므로 일반 충돌 회피 시스템과 다를 수 있습니다. 분산 처리·DB·성능 부분은 업계 일반 방법으로 '보통 이런 것'을 보였고 예제 숫자는 가상입니다(메모 공식 재현 예제만 메모 숫자). 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "spacex-gnc-memo",
+   "title": "Starlink Conjunction Avoidance with Crewed Space Stations (GNC Technical Memo)",
+   "by": "SpaceX Starlink GNC 팀 · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://starlink.com/public-files/space_station_conjunction_avoidance.pdf",
+   "why": "이 자리가 들어갈 조직이 직접 쓴 18쪽. 궤도 계획·위험 구역·상시 선별과 경보가 어떻게 엮였는지 회사 말로 본다 — 지원 전에 꼭 읽을 문서."
+  },
+  {
+   "id": "space-safety-docs",
+   "title": "Starlink Space Safety Docs",
+   "by": "Starlink",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://space-safety.starlink.com/docs/index.html",
+   "why": "이 팀 같은 조직이 밖에 연 선별 API — 궤도 파일(OEM) 업로드·CDM 받기·두 환경. 백엔드가 무엇을 내놓는지 엔드포인트 단위로 보인다."
+  },
+  {
+   "id": "nasa-ca-handbook",
+   "title": "NASA Spacecraft Conjunction Assessment and Collision Avoidance Best Practices Handbook",
+   "by": "NASA · Rev 2 · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/20260000453",
+   "why": "근접 평가가 왜 그 순서로 도는지, 궤도력·공분산 품질이 왜 중요한지. 업무 첫 줄과 CI 줄의 배경 지식."
+  },
+  {
+   "id": "ccsds-cdm",
+   "title": "CCSDS 508.0-B-1 Conjunction Data Message",
+   "by": "CCSDS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://public.ccsds.org/Pubs/508x0b1e2c2.pdf",
+   "why": "이 시스템이 주고받는 근접 경보의 필드(최근접 시각·거리·Pc·공분산) 정의. 데이터 모델을 짤 때 옆에 둔다."
+  },
+  {
+   "id": "vallado",
+   "title": "Fundamentals of Astrodynamics and Applications (4판)",
+   "by": "David A. Vallado · Microcosm Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Fundamentals%20of%20Astrodynamics%20and%20Applications",
+   "why": "SpaceX 메모가 직접 참고한 궤도역학 책. 궤도 결정·전파·근접 장을 필요할 때 찾아 읽는다."
+  },
+  {
+   "id": "curtis",
+   "title": "Orbital Mechanics for Engineering Students",
+   "by": "Howard D. Curtis · Butterworth-Heinemann",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=Orbital%20Mechanics%20for%20Engineering%20Students",
+   "why": "궤도 요소·J2 세차·궤도 전파를 처음 배우는 교과서. 위성 경험 우대 줄을 '용어를 알아듣는 수준'으로 채운다."
+  },
+  {
+   "id": "sgp4-py",
+   "title": "sgp4 (Python)",
+   "by": "Brandon Rhodes · PyPI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://pypi.org/project/sgp4/",
+   "why": "공개 TLE 로 실제 위성 위치를 계산해 보는 가장 빠른 길. 프로토타입·도구 줄의 연습 재료."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분할·트랜잭션·일괄/스트림 처리. '분산 시스템' 우대와 '고가용성' 업무를 설명할 말을 준다."
+  },
+  {
+   "id": "cockroach-docs",
+   "title": "CockroachDB Architecture Overview",
+   "by": "Cockroach Labs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+   "why": "공고가 이름으로 든 분산 SQL DB 가 복제·장애를 어떻게 다루는지. PostgreSQL 만 써 봤다면 차이(재시도 트랜잭션)를 여기서."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고 언어 목록의 Go 를 하루 이틀에 훑는다 — 고루틴·채널로 작업을 나눠 돌리는 감을 잡는다."
+  },
+  {
+   "id": "systems-performance",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "why": "프로파일링과 성능 개선 우대 줄 — CPU·메모리·I/O 를 재는 방법론. 필요한 장만."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "우리 사이트의 책. 이미지·컨테이너·빌드를 명령과 출력으로 익힌다 — 컨테이너 우대 줄과 CI 줄의 바탕."
+  },
+  {
+   "id": "wiki-kubernetes",
+   "title": "쿠버네티스 입문",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "우리 사이트의 책. 파드·디플로이먼트·잡을 띄우고 Pending·CrashLoopBackOff 를 읽는 연습 — '실서비스 경험' 우대 줄로 가는 첫걸음."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀의 문서 읽기",
+   "time": "1주",
+   "goal": "궤도력·선별·Pc·CDM·위험 구역이 무엇이고 어떤 순서로 이어지는지 그림 한 장으로 설명할 수 있다.",
+   "resources": [
+    "spacex-gnc-memo",
+    "space-safety-docs"
+   ],
+   "task": "메모의 식 (2.1.1)과 위험 구역 판정을 코드로 옮겨 위 예제와 같은 숫자(하루 약 0.5°)가 나오는지 확인하고, API 문서의 엔드포인트를 '올리기 → 선별 → CDM 받기' 흐름도로 그린다."
+  },
+  {
+   "title": "궤도 기초",
+   "time": "2~3주",
+   "goal": "궤도 요소 6개와 J2 세차를 알고, 공개 TLE 로 위성 위치를 계산할 수 있다.",
+   "resources": [
+    "curtis",
+    "sgp4-py",
+    "vallado"
+   ],
+   "task": "공개 TLE 몇 개를 sgp4 로 하루치 1분 간격 전파하고, 두 위성 사이 거리가 가장 가까운 시각을 찾는 스크립트를 만든다."
+  },
+  {
+   "title": "근접 평가 흐름",
+   "time": "2주",
+   "goal": "Pc 가 어떻게 나오고 왜 공분산 품질이 중요한지 설명하고, CDM 필드를 데이터 모델로 옮길 수 있다.",
+   "resources": [
+    "nasa-ca-handbook",
+    "ccsds-cdm"
+   ],
+   "task": "2단계 결과로 가짜 CDM(최근접 시각·거리·Pc)을 만들고 3e-7·1e-4 두 기준으로 몇 건이 '기동'인지 세어 본다. 엉터리 궤도(고도 음수)를 거르는 시험을 붙인다."
+  },
+  {
+   "title": "나눠 돌리는 선별 서비스",
+   "time": "3~4주",
+   "goal": "물체 수천 개의 선별을 여러 작업자로 나눠 돌리고, 결과를 DB 에 한 번만 저장하는 서비스를 만든다.",
+   "resources": [
+    "ddia-ko",
+    "go-tour",
+    "cockroach-docs",
+    "systems-performance"
+   ],
+   "task": "Go 또는 Python 으로 '궤도 올리기 API → 대기열 → 작업자(고도 구간 거름 + 최근접 계산) → PostgreSQL 에 CDM 저장'을 만들고, 같은 궤도를 두 번 올려도 CDM 이 한 번만 생기는지 시험한다. 물체 수를 1천 → 1만으로 늘려 프로파일러로 병목을 찾는다."
+  },
+  {
+   "title": "띄우고 지켜보기",
+   "time": "1~2주",
+   "goal": "4단계 서비스를 컨테이너로 띄우고 CI 에서 회귀 시험이 돌게 한다.",
+   "resources": [
+    "wiki-docker",
+    "wiki-kubernetes"
+   ],
+   "task": "작업자를 로컬 쿠버네티스(kind·minikube)에 디플로이먼트로, 선별 한 회차를 Job 으로 띄운다. CI 에서 '같은 입력 → 같은 CDM' 시험이 돌고, 선별이 늦게 끝나면 경보가 뜨게 한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 1 연 $125,000~$165,000**, **Level 2 연 $145,000~$200,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "연 $125,000 ~ $165,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "연 $145,000 ~ $200,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 다음 등급 [1]"
+   },
+   {
+    "label": "같은 조직 GNC Engineer, Orbit Determination/Stargaze · 레드먼드",
+    "value": "연 $125,000 ~ $200,000 (등급 둘)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 $125,000~$165,000, Level 2 $145,000~$200,000 — 이 공고와 같다 [9]"
+   },
+   {
+    "label": "같은 GNC 조직 Software Engineer, Collision Avoidance (Starshield) · 호손",
+    "value": "연 $125,000 ~ $195,000 (등급 둘)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "기밀 과제에 들어가면 10%(연 최대 $20,000) 가산 [10]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 '있다'고 적었다 [1]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[27] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[14]"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 일부 지점 ↔ 레드먼드 사무실 왕복, 월~금"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12 확인) [1]. 받을 수 '있다'로 적힌 항목은 직급·조건에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀에서 회사 셔틀로 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA'다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [26]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}

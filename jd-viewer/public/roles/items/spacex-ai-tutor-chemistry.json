@@ -1,0 +1,755 @@
+{
+ "id": "spacex-ai-tutor-chemistry",
+ "company": "SpaceX",
+ "role": "AI 튜터 — 화학 (임시직)",
+ "team": "SpaceXSI · Human Data (AI Tutor)",
+ "jobs": [
+  "ats-greenhouse:spacex:8962822002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "화학 석·박사가 Grok 의 화학 풀이를 **채점하고, 대학원 수준의 어려운 문제를 내고, 모범 풀이를 써서** 학습·평가 데이터로 만드는 6개월 임시직입니다. 목표는 모델이 '그럴듯하지만 틀린 화학 추론'과 '맞는 추론'을 가려내게 하는 것입니다.[1]",
+  "env": "원격(미국·영국·캐나다·인도·호주), 회사 자체 주석 도구 위에서 일하고 시급 **$45~$75** 입니다.[1] xAI 는 Grok 4 를 내며 검증 가능한 학습 데이터를 수학·코딩에서 '훨씬 많은 분야'로 넓혔다고 밝혔습니다.[6]",
+  "oneline": "**개발 직무가 아니다** — 화학 박사(또는 석사 + 3년)가 필수다. 개발자에게는 GPQA·HLE 같은 '전문가가 만든 어려운 문제'가 어떻게 만들어지고, 주석 도구 엔지니어가 누구와 일하는지 보여 주는 공고다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop and evaluate high-quality scientific training and evaluation datasets using proprietary AI development platforms,\napplying advanced chemistry expertise to assess model reasoning, factual accuracy, and scientific problem-solving capabilities.",
+   "short": "회사 도구에서 화학 문제·풀이 데이터를 만들고, 모델이 화학을 제대로 추론하는지 채점한다.",
+   "why": "공고 본문은 이 자리가 화학 쪽 주석·라벨·입력을 만들어 Grok 이 '틀리거나 근거 없는 화학 추론'과 '맞는 풀이'를 가리게 돕는 일이라고 적었습니다.[1] xAI 는 Grok 4 에서 강화학습에 쓰는 **검증 가능한 데이터**(정답을 기계로 맞춰 볼 수 있는 문제)를 수학·코딩 밖 여러 분야로 넓혔다고 밝혔습니다.[6]",
+   "actually": {
+    "intro": "xAI 의 과제 형식은 공개되지 않았습니다. 다른 곳의 공개 연구에서 이런 데이터가 보통 쓰입니다.",
+    "items": [
+     "**학습용(training) 데이터** — 문제 + 모범 풀이(시연), 또는 답 여러 개의 순위. 사람이 쓴 시연은 SFT 로, 순위는 보상 모델로 들어간다.[11]",
+     "**평가용(evaluation) 데이터** — 모델이 아직 못 푸는 문제와 정답. 학습에 섞지 않고 실력을 재는 데만 쓴다 {추론}.",
+     "**정답 형식 정하기** — 채점을 기계로 하려면 답이 객관식이나 짧은 정확한 값이어야 한다. HLE 는 24% 가 객관식, 나머지가 정확한 값을 맞히는 문제다.[8]",
+     "**추론 채점** — 답만이 아니라 풀이의 어느 단계가 화학적으로 틀렸는지 표시한다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "숫자 답 채점 — 완충 용액 pH, 모델이 자연로그를 썼다",
+     "body": "아세트산(pKa 4.76) 0.05 M 과 아세트산 나트륨 0.10 M 의 pH 입니다. 헨더슨-하셀바흐 식은 상용로그(log10)인데 모델이 자연로그를 쓰면 0.39 만큼 어긋납니다. 허용 오차 ±0.02 로 자동 채점한 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import math\npKa, base, acid = 4.76, 0.10, 0.05\nref = pKa + math.log10(base / acid)          # 상용로그가 맞다\nmodel = pKa + math.log(base / acid)          # 모델이 자연로그를 썼다\ndef grade(ans, ref, tol=0.02):\n    return \"정답\" if abs(ans - ref) <= tol else \"오답\"\nprint(f\"모범 답 pH {ref:.2f}\")\nprint(f\"모델 답 pH {model:.2f} → {grade(model, ref)} (차이 {model - ref:+.2f})\")\n# 모범 답 pH 5.06\n# 모델 답 pH 5.45 → 오답 (차이 +0.39)"
+    }
+   ],
+   "how_far": "도구 사용법은 들어가서 배웁니다(공고는 '회사 고유 플랫폼'이라고만 적었다).[1] 지원 전에는 '학습용과 평가용 데이터가 어떻게 다른지', '기계로 채점할 수 있게 답을 쓰는 법'을 알면 충분합니다. {추론}",
+   "refs": [1, 6, 8, 11],
+   "study": ["instructgpt", "hf-rlhf", "cs336-post"]
+  },
+  {
+   "section": "task",
+   "quote": "Play a pivotal role in supporting and contributing to the training of new tasks, working closely with the technical staff to ensure the successful development and implementation of cutting-edge initiatives/technologies.",
+   "short": "새 종류의 과제(예: 반응 메커니즘 채점)를 열 때 엔지니어와 같이 형식·지침을 만든다.",
+   "why": "같은 회사 인문학 튜터 공고는 이 일을 더 구체적으로 적었습니다 — 기술 직원과 함께 평가 지침·루브릭·예시를 설계해 모델 행동을 시험한다.[2] 무엇이 '맞는 화학 풀이'인지는 화학자만 정할 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**과제 정의** — 예: 'NMR 신호 수 맞히기', '합성 경로의 틀린 단계 찾기', '열역학 계산 검산'. 입력·출력 형식과 판정 기준을 정한다 {추론}.",
+     "**어려운 부분 고르기** — ChemBench 연구에서 최고 모델도 분자의 NMR 신호 수 예측은 22% 만 맞혔고, 화학 안전·독성 문제도 약했다.[10] 이런 약점이 새 과제의 후보가 된다 {추론}.",
+     "**지침서·예시 쓰기** — 경계 사례(입체 이성질체를 같은 답으로 볼까 등)에 정답 예를 붙여 다른 튜터가 같은 판정을 내리게 한다.[2]"
+    ]
+   },
+   "how_far": "데이터 형식·학습 방법은 엔지니어 몫, '화학적으로 무엇을 시험하는가'는 튜터 몫입니다. 새 과제를 제안할 때 그 과제가 어떤 화학 능력을 재는지 한 문장으로 말할 수 있으면 됩니다. {추론}",
+   "refs": [2, 10],
+   "study": ["chembench"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with the technical staff to enhance the design of efficient annotation tools.",
+   "short": "주석 도구를 매일 쓰는 사람으로서 '여기가 느리다·화학식이 안 보인다'를 엔지니어에게 돌려준다.",
+   "why": "이 줄이 이 공고에서 **개발자와 맞닿는 자리**입니다. 판정 한 건에 드는 클릭·스크롤을 줄여야 같은 시간에 데이터가 더 쌓입니다 {추론}. 공개 도구도 답 두 개를 나란히 놓고 고르는 화면 틀을 따로 제공합니다.[12]",
+   "actually": {
+    "items": [
+     "**나란히 비교 화면** — 문제 하나 + 풀이 A·B, 고르기 버튼. Label Studio 는 이 화면을 설정 몇 줄로 만든다.[12]",
+     "**화학 표기 보기** — 수식(LaTeX)·SMILES(분자를 글자로 쓴 표기)·구조식 그림이 제대로 보여야 판정이 빠르다. ChemBench 는 모델이 SMILES 만 볼 때 사람은 구조 그림을 봤다고 밝혔다.[10]",
+     "**단계 표시** — 풀이의 몇 번째 줄에서 틀렸는지 누르는 기능 {추론}."
+    ]
+   },
+   "how_far": "튜터는 코드를 쓰지 않습니다. 개발자 쪽에서 보면 반대로 — 이런 도구를 만드는 자리는 화학자의 작업 흐름(구조식·단위·유효숫자)을 이해해야 한다는 뜻입니다. {추론}",
+   "refs": [10, 12],
+   "study": ["label-studio"]
+  },
+  {
+   "section": "task",
+   "quote": "Design, solve, and critically evaluate complex chemistry problems spanning advanced graduate-level concepts and emerging research areas,\nidentifying limitations in AI model reasoning and developing scientifically rigorous evaluations to advance model capabilities.",
+   "short": "대학원 수준의 어려운 화학 문제를 내고 직접 풀어, 모델이 어디서 추론을 틀리는지 드러낸다.",
+   "why": "쉬운 문제는 모델이 이미 맞힙니다. xAI 는 Grok 4 를 발표하며 GPQA(대학원 수준 과학 문제)에서 87.5%, HLE 에서 도구 없이 25.4% 라고 밝혔습니다.[6] GPQA 처럼 이미 높은 점수가 나는 시험으로는 빈칸이 안 보여 더 어려운 문제가 계속 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**전문가만 풀 수 있게** — GPQA 는 화학·물리·생물 박사(과정)가 문제를 냈고, 같은 분야 전문가는 65%, 다른 분야 전문가는 웹을 30분 넘게 뒤져도 34% 만 맞혔다.[7]",
+     "**모델이 못 푸는 것만 남기기** — HLE 는 문제를 내기 전에 최신 모델들에 먼저 풀려 보고 못 푼 것만 사람 검토로 넘겼다. 7만 번 넘게 시도해 약 1만 3천 문제가 검토로 갔고, 최종 2,500 문제가 됐다.[8]",
+     "**모범 풀이까지 검증** — 문제의 정답 근거가 틀리면 데이터가 오염된다. FutureHouse 는 HLE 화학 문제의 정답 근거 57% 가 발표된 문헌과 어긋난다고 봤고(문헌 검색 에이전트 + 전문가 표본 검토), HLE 팀의 후속 검토에서도 생물·화학 일부의 약 18% 가 문제 있다고 나왔다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "어려운 문제만 남기기 — 모델에게 다섯 번 풀려 보고 거른다",
+     "body": "HLE 가 쓴 '모델이 못 푸는 것만 남긴다'를 줄인 것입니다.[8] 모델 답은 가상의 값이고, 정답은 분자 대칭으로 센 화학적 등가 신호 수입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "items = [\n    (\"벤젠 1H NMR 신호 수\", [1, 1, 1, 1, 1], 1),\n    (\"2-메틸뷰테인 1H NMR 신호 수\", [3, 4, 3, 5, 3], 4),\n    (\"cis-1,2-다이메틸사이클로헥세인 13C 신호 수\", [8, 6, 8, 4, 8], 4),\n]\nfor q, tries, ans in items:\n    hit = sum(t == ans for t in tries)\n    keep = \"남김\" if hit <= 1 else \"버림(모델이 이미 푼다)\"\n    print(f\"{q}: 5번 중 {hit}번 맞힘 → {keep}\")\n# 벤젠 1H NMR 신호 수: 5번 중 5번 맞힘 → 버림(모델이 이미 푼다)\n# 2-메틸뷰테인 1H NMR 신호 수: 5번 중 1번 맞힘 → 남김\n# cis-1,2-다이메틸사이클로헥세인 13C 신호 수: 5번 중 1번 맞힘 → 남김"
+    }
+   ],
+   "how_far": "자기 전공에서 **동료 화학자가 검토해도 고칠 데가 없는 문제와 풀이** 가 최소선입니다 — 정답이 하나로 정해지고, 근거 문헌을 댈 수 있어야 합니다.[9] {추론}",
+   "refs": [6, 7, 8, 9],
+   "study": ["gpqa", "hle"]
+  },
+  {
+   "section": "task",
+   "quote": "Choose problems from fields across chemistry that align with your expertise in specialized subdomains, including, but not limited to,\norganic chemistry, physical chemistry, analytical chemistry, inorganic chemistry, computational chemistry, polymer chemistry, nuclear chemistry, or medicinal chemistry,\nwhere you can confidently provide detailed solutions and evaluate model responses.",
+   "short": "화학 전부가 아니라 자기 전공(유기·물리·분석·계산화학 등) 안에서 자신 있는 문제만 고른다.",
+   "why": "모범 풀이를 책임지려면 그 분야를 깊이 알아야 합니다. 공고도 '자신 있게 자세한 풀이를 내고 모델 답을 평가할 수 있는' 분야로 고르라고 적었습니다.[1] ChemBench 도 일반화학부터 무기·분석·공업화학까지 분야를 나눠 모델 성적이 분야마다 크게 다름을 보였습니다.[10]",
+   "actually": {
+    "intro": "분야별로 모델이 흔히 막히는 문제의 꼴입니다 {추론}.",
+    "items": [
+     "**유기** — 다단계 합성에서 입체화학·위치 선택성, NMR 스펙트럼으로 구조 맞히기.[10]",
+     "**물리** — 열역학·반응 속도 계산, 단위와 유효숫자.",
+     "**분석** — 스펙트럼·크로마토그램 해석, 검출 한계 계산. ChemBench 에서 약한 분야로 꼽혔다.[10]",
+     "**계산화학** — 기저 함수·범함수 선택이 결과를 어떻게 바꾸는지."
+    ]
+   },
+   "how_far": "여러 분야를 넓게 할 필요는 없습니다. 한두 분야에서 대학원 수준 문제를 만들 수 있으면 됩니다.[1]",
+   "refs": [1, 10],
+   "study": ["chembench", "clayden", "atkins"]
+  },
+  {
+   "section": "task",
+   "quote": "Regularly interpret, analyze, and execute tasks based on given instructions.",
+   "short": "작업 지침을 읽고 그대로 따라 판정한다 — 내 기준이 아니라 팀 기준으로.",
+   "why": "사람이 매긴 판정이 그대로 모델의 정답이 되므로 판정이 사람마다 달라지면 데이터가 흔들립니다. InstructGPT 에서도 주석자끼리의 일치율이 약 73% 였습니다.[11]",
+   "actually": {
+    "items": [
+     "**일치도 재기** — 같은 풀이를 두 사람이 따로 판정하고, 우연히 맞을 몫을 뺀 일치도(Cohen's kappa)를 잰다.[13]",
+     "**지침과 판단이 부딪힐 때** — 혼자 판정을 바꾸지 말고 그 사례를 표시해 지침을 고치자고 올린다 {추론}."
+    ]
+   },
+   "how_far": "지침대로, 같은 사례엔 같은 판정 — 이것이 최소선입니다. {추론}",
+   "refs": [11, 13],
+   "study": ["sklearn-kappa", "instructgpt"]
+  },
+  {
+   "section": "task",
+   "quote": "Operate in a fast-paced environment with rapidly changing priorities.",
+   "short": "모델이 나아지면 약점도 바뀌어 과제와 우선순위가 자주 바뀐다.",
+   "why": "xAI 는 2025년 9월 주석 팀 약 1,500명 중 500명을 줄이고 범용 튜터 대신 **전문 분야 튜터를 10배로** 늘리겠다고 했다고 보도됐습니다 — 조직의 방향 자체가 빨리 바뀝니다.[5]",
+   "how_far": "어제 하던 과제가 오늘 멈출 수 있다는 것을 알고 들어가면 됩니다. {추론}",
+   "refs": [5]
+  },
+  {
+   "section": "task",
+   "quote": "POSITION DETAILS:\nThis is a temporary position with SpaceXSI, for the length of time as stated, and is subject to change with minimal notice as business needs dictate.",
+   "short": "SpaceXSI(옛 xAI) 소속 임시직이고, 회사 사정에 따라 짧은 예고로 바뀔 수 있다.",
+   "why": "SpaceXSI 는 Colossus 슈퍼컴퓨터부터 Grok 모델·앱까지 만드는 SpaceX 의 AI 조직이라고 공고가 소개합니다.[1] xAI 의 옛 발표 주소(x.ai/news)도 이제 spacexsi.com 으로 넘어갑니다.[6] '짧은 예고로 바뀔 수 있다'는 문구는 2025년 9월 감원 보도와 함께 읽어야 합니다.[5]",
+   "how_far": "정규직 전환을 기대하고 경력을 옮기기보다, 지금 일과 병행하거나 6개월 계약으로 계획하는 편이 안전합니다. {추론}",
+   "refs": [1, 5, 6]
+  },
+  {
+   "section": "task",
+   "quote": "LENGTH OF POSITION: 6 months (extensions or conversion to a permanent role may be available based on business needs).",
+   "short": "기간은 6개월. 연장이나 정규직 전환은 '있을 수 있다'일 뿐 약속이 아니다.",
+   "why": "같은 회차의 의학·인문·생물 AI 튜터 공고도 모두 6개월 임시직으로 같은 문구를 씁니다.[2][3][4]",
+   "refs": [2, 3, 4]
+  },
+  {
+   "section": "task",
+   "quote": "LOCATION: Remote (United States, United Kingdom, Canada, India, and Australia); for US-based candidates, please note that we are unable to hire in Wyoming and Illinois at this time.",
+   "short": "원격 근무, 미국·영국·캐나다·인도·호주에서만. 미국 와이오밍·일리노이 거주자는 안 된다.",
+   "why": "의학 튜터 공고와 같은 국가 목록입니다.[1][3] 두 주를 뺀 이유는 공고에 적혀 있지 않습니다.[1]",
+   "how_far": "한국 거주자는 이 목록에 없어 지원 대상이 아닙니다.[1]",
+   "refs": [1, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "PhD in a chemistry-related field; OR a master's degree with 3+ years of experience in one or more of the following areas: research/laboratory, policy/regulatory, strategy and management (in STEM), editorial/scientific writing, scientific communications, scientific instrumentation.",
+   "short": "화학 계열 박사, 또는 석사 + 연구·규제·과학 글쓰기·분석 장비 같은 분야 3년 이상이 필수다.",
+   "why": "대학원 수준 문제를 내고 풀려면 그 수준의 훈련이 필요합니다. GPQA 도 문제를 낸 사람이 박사 학위가 있거나 박사 과정인 전문가였습니다.[7]",
+   "actually": {
+    "intro": "석사 경로의 3년 경력으로 인정되는 분야입니다.[1]",
+    "items": [
+     "**연구·실험실** — 기업·연구소의 실험 연구",
+     "**정책·규제** — 화학물질 등록·안전 규제 업무",
+     "**STEM 전략·관리** — 연구 기획·관리",
+     "**편집·과학 글쓰기·과학 커뮤니케이션** — 학술지 편집, 과학 기사",
+     "**과학 장비** — 분석 장비 운용·개발"
+    ]
+   },
+   "how_far": "학위가 없으면 이 자리는 길이 없습니다 — 개발자라면 같은 회사의 주석 도구·평가 엔지니어링 쪽이 맞는 문입니다. {추론}",
+   "refs": [1, 7]
+  },
+  {
+   "section": "qualification",
+   "quote": "English proficiency at CEFR C1 level or higher.",
+   "short": "영어는 CEFR C1 이상 — 길고 어려운 글의 숨은 뜻까지 읽고, 정확하게 쓰는 수준.",
+   "why": "문제와 모범 풀이, 비평을 영어로 씁니다. CEFR(유럽 언어 공통 기준)의 C1 은 길고 까다로운 글을 이해하고, 복잡한 주제를 구조 있게 쓰는 단계입니다.[14]",
+   "how_far": "공고는 증빙 방법을 적지 않았습니다.[1] 영어 논문을 막힘없이 읽고, 근거를 붙여 풀이를 서술할 수 있으면 대체로 맞습니다. {추론}",
+   "refs": [1, 14],
+   "study": ["cefr"]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role may be offered as a full-time or part-time position depending on role/business needs and candidate availability; full-time positions are preferred and require working standard business hours in your local time zone.",
+   "short": "전일·시간제 둘 다 가능하지만 전일을 더 원하고, 전일이면 사는 곳 기준 근무 시간에 일한다.",
+   "why": "같은 회차 다른 AI 튜터 공고에도 같은 문구가 있습니다 — 팀 전체의 근무 조건입니다.[2][3]",
+   "how_far": "연구·강의를 계속하며 시간제로 하는 길이 열려 있다는 뜻이기도 합니다. 다만 우선순위는 전일입니다.[1]",
+   "refs": [1, 2, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "We are unable to provide visa sponsorship.",
+   "short": "취업 비자를 대신 받아 주지 않는다 — 이미 그 나라에서 일할 수 있어야 한다.",
+   "why": "원격 임시직이라 비자 후원 대상이 아닙니다. 같은 팀 다른 공고도 같습니다.[2]",
+   "refs": [2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel to a SpaceXSI site.",
+   "short": "원격이어도 필요하면 SpaceXSI 사무실로 출장 갈 수 있어야 한다.",
+   "why": "공고는 출장 빈도나 장소를 적지 않았습니다.[1] 교육이나 과제 설계 회의 같은 일정이 있을 수 있습니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "SpaceX 공고에 공통으로 붙는 문구입니다.[2] ITAR 는 미국 안에서라도 외국인에게 통제 기술 자료를 보여 주는 것을 수출로 봅니다.[16]",
+   "how_far": "영국·캐나다·인도·호주 거주자에게 이 문구가 어떻게 적용되는지는 공고에 설명이 없습니다 — 지원 과정에서 확인할 일입니다. {추론}",
+   "refs": [2, 16]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 문구다.",
+   "why": "미국 연방법이 고용 결정에서 이런 차별을 금지하고, 회사들은 공고에 이를 밝힙니다.[17]",
+   "refs": [17]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 요청한다.",
+   "why": "미국 연방 정부와 계약한 회사는 장애인 고용 적극 조치 의무가 있습니다.[18] SpaceX 는 정부 발사 계약사입니다 {추론}.",
+   "refs": [18]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in chemistry-related subdomains including, but not limited to organic chemistry, physical chemistry, analytical chemistry,\ninorganic chemistry, organometallic chemistry, biochemistry, nuclear chemistry, computational/theoretical chemistry, polymer/materials chemistry, medicinal chemistry, catalysis, surface/colloid chemistry, or drug discovery.",
+   "short": "세부 전공이 분명할수록 그 분야의 어려운 문제를 맡길 수 있어서.",
+   "why": "업무 다섯째 줄이 '자기 전공 안에서 문제를 고르라'고 했습니다.[1] 우대 목록은 업무 줄보다 넓어 유기금속·생화학·촉매·표면/콜로이드·신약 개발까지 들어갑니다.[1]",
+   "how_far": "이력서에 '화학'이 아니라 **세부 분야와 그 분야에서 한 일** 을 적는 것이 맞습니다. {추론}",
+   "refs": [1],
+   "study": ["clayden", "atkins"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ability to navigate various information resources, databases, and online resources.",
+   "short": "모범 풀이에 근거를 달려면 PubChem·논문 DB 에서 물성·반응 근거를 빨리 찾아야 해서.",
+   "why": "정답 근거가 문헌과 어긋나면 문제 자체가 틀린 데이터가 됩니다 — HLE 의 화학 문제에서 이런 어긋남이 많이 나왔다는 분석이 있습니다.[9]",
+   "actually": {
+    "items": [
+     "**PubChem** — 미국 국립보건원이 운영하는 공개 화학 DB. 물질별 구조·물성·안전 정보·관련 문헌을 찾는다.[20]",
+     "**문헌 확인** — 모범 풀이의 핵심 주장마다 원 논문이나 핸드북 값을 붙인다 {추론}.",
+     "**안전 정보 대조** — ChemBench 에서 모델이 화학 안전 문제에 약하고 과신했다.[10] 안전 관련 답은 공식 자료로 대조한다 {추론}."
+    ]
+   },
+   "refs": [9, 10, 20],
+   "study": ["pubchem"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong passion for and commitment to technological advancements and innovation.",
+   "short": "실험·연구 대신 'AI 가 화학을 하게 만드는 일'에 흥미가 있어야 오래 한다.",
+   "why": "회사는 더 많은 연산이 더 나은 모델을, 더 나은 모델이 더 쓸모 있는 제품을 만드는 순환을 만든다고 소개합니다.[1] 튜터의 데이터는 그 순환의 '모델을 낫게 하는' 칸에 들어갑니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "Advanced expertise in chemistry, demonstrated by multiple publications, including at least one first-author paper, in reputable peer-reviewed journals.",
+   "short": "제1저자 논문이 있다면 문제를 세우고 근거로 풀어 쓰는 훈련이 이미 됐다는 증거라서.",
+   "why": "모범 풀이 쓰기는 근거를 대고 주장의 강도를 맞추는 글쓰기입니다. 학술지는 저자 자격을 연구 설계·자료 해석 기여, 원고 작성·수정, 최종본 승인, 전체 책임으로 정합니다 — 제1저자는 그중 가장 큰 몫을 맡은 사람입니다.[15]",
+   "refs": [15],
+   "study": ["icmje"]
+  },
+  {
+   "section": "preference",
+   "quote": "Relevant industry experience in chemistry-related fields such as drug development, consulting, biotechnology, energy (esp. oil/gas), materials/polymer science, chemical manufacturing/regulation, or computational chemistry.",
+   "short": "산업 현장 경험 — 교과서에 없는 실제 공정·규제·안전 판단을 문제로 만들 수 있어서.",
+   "why": "공고는 신약·바이오·에너지(특히 석유·가스)·소재·화학 제조와 규제를 꼽았습니다.[1] ChemBench 에서 모델이 약했던 화학 안전·독성처럼, 현장 판단이 필요한 문제가 모델의 빈칸입니다.[10]",
+   "how_far": "현장 경험이 있다면 '실제로 일어나는 실수'를 문제로 바꾸는 것이 강점입니다. {추론}",
+   "refs": [1, 10]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior data annotation or teaching experience (as a professor, teacher, or tutor).",
+   "short": "주석 경험이나 가르친 경험 — '모범 풀이 쓰기·남의 풀이 채점'과 같은 근육이라서.",
+   "why": "가르치는 사람은 학생 답을 채점하고 모범 풀이를 씁니다. 이 자리 이름이 '튜터'인 이유입니다 {추론}. 사후학습 데이터는 시연(모범 답)과 비교(채점)로 이뤄집니다.[11]",
+   "refs": [11],
+   "study": ["hf-rlhf", "cs336-post"]
+  },
+  {
+   "section": "preference",
+   "quote": "Patents or other clear evidence of technological innovation.",
+   "short": "특허는 '새롭고 실제로 쓸 수 있는 것'을 만들었다는 공식 증거라서.",
+   "why": "특허는 새롭고, 자명하지 않고, 산업에 쓸 수 있는 발명에 주어집니다.[22] 이미 알려진 것 너머를 생각할 수 있다는 증거로 읽힙니다 {추론}.",
+   "refs": [22]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in academic, technical or professional writing, or journalism.",
+   "short": "모범 풀이는 곧 과학 글쓰기다 — 정확하고, 짧고, 단위·표기가 맞게.",
+   "why": "같은 회사 인문학 튜터 공고는 '증거의 강도에 맞춘 명확하고 정확한 글'을 요구했습니다.[2] 화학 글쓰기에는 미국화학회(ACS)가 낸 표기·단위·인용 지침이 있습니다.[21]",
+   "refs": [2, 21],
+   "study": ["acs-guide"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "화학 박사이거나 석사 + 연구·규제·과학 글쓰기 경력 3년인 사람[1]",
+   "문제 내기·채점·가르치기를 좋아하는 사람",
+   "AI 가 화학 문제를 어디서 틀리는지 궁금한 사람[10]"
+  ],
+  "hard": [
+   "6개월 임시직이고 짧은 예고로 바뀔 수 있다 — 2025년 감원 보도가 있었다[1][5]",
+   "개발자는 지원 대상이 아니다(화학 학위 필수)[1]",
+   "한국 거주자는 근무 국가 목록에 없다[1]",
+   "반복적인 판정 작업이 많고 우선순위가 자주 바뀐다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "당신 전공에서 지금 모델이 틀릴 만한 문제를 하나 내고, 왜 틀릴지 말해 보세요.",
+   "a": "모델이 못 푸는 문제만 남기는 방식과 NMR·안전 같은 약점.[8][10]"
+  },
+  {
+   "q": "정답이 하나로 정해지게 문제를 쓰려면 무엇을 조심하나요?",
+   "a": "객관식·정확한 값 형식, 입체화학·단위 같은 모호함 없애기.[8]"
+  },
+  {
+   "q": "모델 풀이의 최종 답은 맞는데 중간 단계가 틀렸다면 어떻게 판정하겠어요?",
+   "a": "답이 아니라 추론을 가리는 것이 이 자리의 목표.[1]"
+  },
+  {
+   "q": "당신이 쓴 모범 풀이의 근거가 틀렸다는 것을 어떻게 막나요?",
+   "a": "HLE 화학 문제의 근거 어긋남 분석과 문헌 대조.[9]"
+  },
+  {
+   "q": "다른 튜터와 판정이 자주 갈린다면 무엇을 먼저 보겠어요?",
+   "a": "주석자 일치도와 지침 개선.[11][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · AI Tutor, Chemistry - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962822002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "우리가 수집한 원문(업무·자격·우대·근무 조건·시급 $45~$75·복리후생)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · AI Tutor, Humanities - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946343002",
+   "kind": "posting",
+   "date": "2026-12-01 게시",
+   "note": "평가 지침·루브릭 설계, 근거에 맞춘 글쓰기, 시급 $35~$75, 같은 복리후생·근무 조건 문단"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · AI Tutor, Medicine - Temporary",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962949002",
+   "kind": "posting",
+   "date": "2026-12-01 수집",
+   "note": "같은 회차 의학 튜터 — 시급 $45~$100, 같은 근무 국가·6개월 임시직"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · AI Tutor, Biology - Temporary (같은 회차의 다른 AI 튜터 공고들)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962902002",
+   "kind": "posting",
+   "date": "2026-12-01~03 수집",
+   "note": "우리가 수집한 튜터 공고들: 생물·화학·물리·수학·재료 $45~$75, 글쓰기·인문 $35~$75, 언어 $35~$45, 모두 6개월 임시직"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · xAI reportedly lays off 500 workers from data annotation team",
+   "url": "https://techcrunch.com/2025/09/13/xai-reportedly-lays-off-500-workers-from-data-annotation-team",
+   "kind": "news",
+   "date": "2025-09-13",
+   "note": "Business Insider 보도 인용 — 주석 팀 약 1,500명 중 500명 이상, 범용 튜터 축소·전문 튜터 10배 확대"
+  },
+  {
+   "n": 6,
+   "title": "xAI(SpaceXSI) · Grok 4",
+   "url": "https://spacexsi.com/news/grok-4",
+   "kind": "company",
+   "date": "2025-07-09",
+   "note": "회사 발표 — GPQA 87.5%(Heavy 88.4%), HLE 전체 도구 없이 25.4%·도구 포함 Heavy 44.4%, Colossus 20만 GPU 로 강화학습, 검증 가능한 학습 데이터를 수학·코딩에서 여러 분야로 확대. 옛 주소 x.ai/news/grok-4 가 이 주소로 넘어간다(2026-12-10 확인)"
+  },
+  {
+   "n": 7,
+   "title": "Rein et al. · GPQA: A Graduate-Level Google-Proof Q&A Benchmark (arXiv 2311.12022)",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "kind": "reference",
+   "date": "2023-11",
+   "note": "생물·물리·화학 448문제, 박사(과정) 전문가가 출제. 같은 분야 전문가 65%, 다른 분야 전문가 웹 검색 30분+ 34%, 당시 GPT-4 39%. Diamond 198문제"
+  },
+  {
+   "n": 8,
+   "title": "Phan et al. · Humanity's Last Exam (arXiv 2501.14249)",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "kind": "reference",
+   "date": "2025-01",
+   "note": "2,500문제, 출제 전 최신 모델에 먼저 풀려 봄(7만 회+ 시도 → 약 1만 3천 문제 검토), 대학원 학위자 2단계 검토, 24% 객관식·나머지 정확한 값"
+  },
+  {
+   "n": 9,
+   "title": "FutureHouse · About 30% of Humanity's Last Exam chemistry/biology answers are likely wrong",
+   "url": "https://www.futurehouse.org/research/hle-exam",
+   "kind": "reference",
+   "date": "2025-07-23 (2025-09-16 갱신)",
+   "note": "다른 회사의 분석 — 텍스트 전용 생물·화학 321문제를 문헌 검색 에이전트로 대조, 화학 근거 57.0% 가 문헌과 어긋남(전문가 표본 검토). 갱신분: HLE 팀 후속 검토에서 생물·화학 일부 약 18% 문제. 문헌 에이전트를 만드는 회사라는 점을 감안"
+  },
+  {
+   "n": 10,
+   "title": "Mirza et al. · Are large language models superhuman chemists? (ChemBench, arXiv 2404.01475 · Nature Chemistry 2025)",
+   "url": "https://arxiv.org/abs/2404.01475",
+   "kind": "reference",
+   "date": "2024-11 (v2)",
+   "note": "2,788문제(객관식 2,544·서술 244), 화학 전문가 19명과 비교. 최고 모델이 최고 사람보다 평균 높음, NMR 신호 수 o1 22%, 화학 안전 약함·과신, 모델은 SMILES 만 보고 사람은 구조 그림을 봄"
+  },
+  {
+   "n": 11,
+   "title": "Ouyang et al. · Training language models to follow instructions with human feedback (InstructGPT)",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "kind": "reference",
+   "date": "2022-03",
+   "note": "시연 데이터 → SFT, 비교 순위 → 보상 모델 → RLHF. 주석자 간 일치 약 73%"
+  },
+  {
+   "n": 12,
+   "title": "Label Studio · LLM Side-by-Side templates",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "kind": "reference",
+   "note": "공개 주석 도구의 답 비교 화면 설정"
+  },
+  {
+   "n": 13,
+   "title": "scikit-learn · cohen_kappa_score",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "kind": "reference",
+   "note": "두 주석자 일치도"
+  },
+  {
+   "n": 14,
+   "title": "Council of Europe · CEFR Global scale (Common Reference Levels)",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "ICMJE · Defining the Role of Authors and Contributors",
+   "url": "https://www.icmje.org/recommendations/browse/roles-and-responsibilities/defining-the-role-of-authors-and-contributors.html",
+   "kind": "reference",
+   "note": "학술지 저자 자격 네 조건(의학 학술지 기준이지만 널리 쓰인다)"
+  },
+  {
+   "n": 16,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 19,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "company",
+   "date": "2026-12 조회",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 20,
+   "title": "PubChem · About",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/docs/about",
+   "kind": "reference",
+   "note": "미국 국립의학도서관(NCBI)이 운영하는 공개 화학 정보 DB"
+  },
+  {
+   "n": 21,
+   "title": "The ACS Guide to Scholarly Communication",
+   "url": "https://pubs.acs.org/doi/book/10.1021/acsguide",
+   "kind": "reference",
+   "note": "미국화학회의 화학 글쓰기·표기·인용 지침(옛 ACS Style Guide)"
+  },
+  {
+   "n": 22,
+   "title": "WIPO · Patents",
+   "url": "https://www.wipo.int/en/web/patents",
+   "kind": "reference",
+   "note": "특허의 요건(신규성·진보성·산업상 이용 가능성)"
+  }
+ ],
+ "caveat": "xAI(SpaceXSI) 의 주석 도구·과제 형식·채점 방식은 공개되지 않았습니다. 회사 자료는 이 공고와 같은 회차 튜터 공고, Grok 4 발표, 감원 보도뿐이고, 과제가 '보통 어떻게 생겼나'는 GPQA·HLE·ChemBench·InstructGPT 같은 다른 곳의 공개 연구로 보였습니다. HLE 화학 문제의 근거 오류 비율은 문헌 에이전트를 만드는 회사의 분석이라 HLE 팀의 후속 검토(약 18%)와 같이 읽어야 합니다.",
+ "resources": [
+  {
+   "id": "gpqa",
+   "title": "GPQA: A Graduate-Level Google-Proof Q&A Benchmark",
+   "by": "Rein 외 · 2023",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2311.12022",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 '대학원 수준 문제 설계'의 가장 가까운 공개 본보기 — 전문가가 문제를 내고 다른 전문가·비전문가로 검증하는 절차를 그대로 볼 수 있다."
+  },
+  {
+   "id": "hle",
+   "title": "Humanity's Last Exam",
+   "by": "Phan 외 · Center for AI Safety · Scale AI · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2501.14249",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델이 못 푸는 문제만 남기는 절차, 객관식·정확한 값 형식, 2단계 전문가 검토 — 기계로 채점할 수 있는 어려운 문제를 쓰는 법."
+  },
+  {
+   "id": "chembench",
+   "title": "Are large language models superhuman chemists? (ChemBench)",
+   "by": "Mirza 외 · Nature Chemistry · 2025",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2404.01475",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모델이 화학의 어느 분야·어느 꼴의 문제(NMR·안전·구조 추론)에서 약한지 — 새 과제와 어려운 문제를 고를 때의 지도."
+  },
+  {
+   "id": "instructgpt",
+   "title": "Training language models to follow instructions with human feedback",
+   "by": "Ouyang 외 · OpenAI · 2022",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2203.02155",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "주석자가 쓰는 시연·비교 데이터가 모델 학습의 어느 단계로 들어가는지 — 이 자리의 일이 왜 필요한지의 원전."
+  },
+  {
+   "id": "hf-rlhf",
+   "title": "Illustrating Reinforcement Learning from Human Feedback (RLHF)",
+   "by": "Hugging Face 블로그 · 2022",
+   "kind": "doc",
+   "url": "https://huggingface.co/blog/rlhf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "사전학습 → 보상 모델 → 강화학습 세 단계를 그림으로. 사람 판정 데이터가 어디에 쓰이는지 한 번에 잡는다."
+  },
+  {
+   "id": "cs336-post",
+   "title": "Stanford CS336 Lecture 15: Mid/Post-Training (강의 노트)",
+   "by": "우리 사이트의 강의 노트",
+   "kind": "internal",
+   "url": "/lectures/2oH6PWPrYFo",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "SFT·RLHF 데이터의 계보와 '데이터가 지렛대'라는 관점을 우리 말로 — 튜터가 만드는 데이터의 위치."
+  },
+  {
+   "id": "label-studio",
+   "title": "Label Studio · LLM Side-by-Side 템플릿",
+   "by": "HumanSignal",
+   "kind": "doc",
+   "url": "https://labelstud.io/templates/llm_side_by_side",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "답 두 개를 나란히 놓고 고르는 주석 화면을 직접 만들어 본다 — 업무 '주석 도구 개선'에 말을 보태려면 먼저 써 봐야 한다."
+  },
+  {
+   "id": "sklearn-kappa",
+   "title": "sklearn.metrics.cohen_kappa_score",
+   "by": "scikit-learn 공식 문서",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지침대로 판정했는지를 숫자로 재는 가장 흔한 방법."
+  },
+  {
+   "id": "clayden",
+   "title": "Organic Chemistry (2판)",
+   "by": "Jonathan Clayden · Nick Greeves · Stuart Warren · Oxford University Press · 2012",
+   "kind": "book",
+   "url": "https://oup.com.au/books/higher-education/science/9780199270293-organic-chemistry",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "메커니즘을 '왜 그렇게 가나'로 설명하는 유기화학 교재 — 모델 풀이의 틀린 단계를 짚는 기준. 유기 전공이 아니면 해당 장만."
+  },
+  {
+   "id": "atkins",
+   "title": "Atkins' Physical Chemistry (12판)",
+   "by": "Peter Atkins · Julio de Paula · James Keeler · Oxford University Press · 2023",
+   "kind": "book",
+   "url": "https://www.oup.com.au/books/higher-education/science/9780198847816-atkins-physical-chemistry",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "열역학·반응 속도·분광학의 표준 교재 — 계산 문제를 내고 단위·근사를 검산할 때의 기준."
+  },
+  {
+   "id": "pubchem",
+   "title": "PubChem",
+   "by": "미국 국립의학도서관(NCBI)",
+   "kind": "doc",
+   "url": "https://pubchem.ncbi.nlm.nih.gov/docs/about",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "우대 '정보원·DB 탐색'의 기본 — 물성·안전 정보·관련 문헌으로 모범 풀이의 근거를 단다."
+  },
+  {
+   "id": "acs-guide",
+   "title": "The ACS Guide to Scholarly Communication",
+   "by": "미국화학회(ACS)",
+   "kind": "doc",
+   "url": "https://pubs.acs.org/doi/book/10.1021/acsguide",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "화학 글의 단위·명명·인용 규칙 — 우대 '학술·기술 글쓰기'와 모범 풀이의 표기."
+  },
+  {
+   "id": "icmje",
+   "title": "ICMJE Recommendations",
+   "by": "국제 의학 학술지 편집인 위원회",
+   "kind": "doc",
+   "url": "https://www.icmje.org/recommendations/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "저자 자격 기준 — 우대 '제1저자 논문'이 무엇을 증명하는지."
+  },
+  {
+   "id": "cefr",
+   "title": "CEFR Global scale — Common Reference Levels",
+   "by": "Council of Europe",
+   "kind": "doc",
+   "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격 'C1 이상'이 무엇을 할 수 있는 수준인지 공식 서술로 확인."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "사후학습 데이터가 뭔지 잡기",
+   "time": "1주",
+   "goal": "시연·비교·평가 데이터가 각각 모델 학습의 어디에 들어가는지 설명할 수 있다.",
+   "resources": ["hf-rlhf", "cs336-post", "instructgpt"],
+   "task": "가상의 화학 질문 3개에 모범 풀이를 쓰고, 일부러 틀린 풀이 2개를 더 만들어 '좋은 순서'로 줄 세운 JSON 파일을 만든다."
+  },
+  {
+   "title": "전문가가 만든 어려운 문제 읽기",
+   "time": "1~2주",
+   "goal": "GPQA·HLE·ChemBench 가 문제를 어떻게 만들고 검증했는지, 모델이 화학에서 어디서 약한지 안다.",
+   "resources": ["gpqa", "hle", "chembench"],
+   "task": "공개된 GPQA·ChemBench 화학 문제 10개를 직접 풀고, 문제마다 '정답이 하나로 정해지나, 근거가 무엇인가'를 한 줄씩 적는다."
+  },
+  {
+   "title": "내 전공 문제 만들기",
+   "time": "2주",
+   "goal": "기계로 채점할 수 있는 대학원 수준 문제와 근거 달린 모범 풀이를 쓴다.",
+   "resources": ["clayden", "atkins", "pubchem", "acs-guide"],
+   "task": "자기 전공에서 정확한 값이 답인 문제 5개를 쓰고, 풀이마다 PubChem·교재·논문 근거를 단 뒤, 위 채점 코드처럼 허용 오차로 자동 채점되게 정리한다."
+  },
+  {
+   "title": "주석 품질 재기",
+   "time": "1주",
+   "goal": "두 사람의 판정 일치도를 재고, 갈린 사례로 지침을 고친다.",
+   "resources": ["label-studio", "sklearn-kappa"],
+   "task": "Label Studio 로 풀이 비교 화면을 만들고 동료와 20건을 따로 판정해 kappa 를 잰 뒤, 갈린 사례를 바탕으로 지침 한 쪽을 고쳐 다시 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 시급 **$45~$75**(기본급) — 같은 회차 과학·수학 튜터와 같고, 의학 튜터($45~$100)보다 상한이 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 시급(하한)",
+    "value": "$45/시간",
+    "amount": 12870,
+    "basis": "공고 · 2026년",
+    "note": "이 공고의 '보상과 복리후생' 문단 [1]. 막대는 주 40시간·연 2,080시간 일하고 1달러 1,375원으로 바꾼 연 환산 길이(약 1억 2,870만원) {추론}"
+   },
+   {
+    "label": "공고 표기 시급(상한)",
+    "value": "$75/시간",
+    "amount": 21450,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]. 막대는 같은 방식의 연 환산(약 2억 1,450만원)"
+   },
+   {
+    "label": "같은 회차 의학 AI 튜터",
+    "value": "$45~$100/시간",
+    "amount": 28600,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [3]"
+   },
+   {
+    "label": "같은 회차 인문·글쓰기 AI 튜터",
+    "value": "$35~$75/시간",
+    "amount": 21450,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [2][4]"
+   },
+   {
+    "label": "같은 회차 언어 AI 튜터",
+    "value": "$35~$45/시간",
+    "amount": 12870,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "막대는 상한의 연 환산 [4]"
+   }
+  ],
+  "how": "공고의 금액은 시급 기본급이고 주식·보너스는 '대상이 될 수 있다'고만 적었다 [1]. 시간제로 일하면 연 환산 막대보다 훨씬 적다 — 막대는 전일 근무를 가정한 비교용이다 {추론}. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+   {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 회차 다른 튜터 공고도 같은 문단이다 [2][3]. 임시직·시간제·미국 밖 근무자에게 어디까지 적용되는지는 공고에 적혀 있지 않다 {추론}."
+ },
+ "location": {
+  "name": "원격 근무 — 회사 본사는 SpaceX Starbase(텍사스)",
+  "address": "1 Rocket Road, Starbase, TX 78521, USA",
+  "postal": "78521",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+  "note": "근무는 원격(미국·영국·캐나다·인도·호주)이고 필요하면 SpaceXSI 사무실로 출장한다 [1]. 위 주소는 SEC 에 등록된 회사 본사 주소이고 [19], 출장 갈 사무실이 어디인지는 공고에 없다 [1]."
+ }
+}

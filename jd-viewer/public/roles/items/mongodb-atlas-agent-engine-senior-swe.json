@@ -1,0 +1,875 @@
+{
+ "id": "mongodb-atlas-agent-engine-senior-swe",
+ "company": "MongoDB",
+ "role": "Senior Software Engineer — Atlas Agent Engine (AI 에이전트 실행 플랫폼)",
+ "team": "Atlas Agent Engine · 미국 원격",
+ "jobs": [
+  "ats-greenhouse:mongodb:8360713"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "고객이 만든 AI 에이전트를 MongoDB 가 대신 돌려 주는 새 플랫폼 **Atlas Agent Engine** 의 핵심 — 개발자 CLI·SDK, 그리고 런타임·기억·검색·신원·거버넌스 층 — 을 만드는 시니어 엔지니어입니다.[1][6]",
+  "env": "미국 안 원격 근무. 제품은 2026-09-29 공개 미리보기로 나왔고 SLA 가 아직 없습니다 — 자동 확장이 없고 자원이 고정인 지금의 한계를 푸는 것이 앞으로의 일입니다.[1][6][7][8]",
+  "oneline": "분산 시스템·대규모 클라우드 서비스 5년+. Go·Python·TypeScript 로 **고객 코드를 격리해 대규모로 돌리는 바닥**을 설계·테스트·운영합니다. 미국 기본급 $126,000~$264,000.[1]"
+ },
+ "fit": {
+  "good": [
+   "여러 서버에 걸친 서비스·클라우드 기반 서비스를 5년 넘게 만들고 운영해 본 사람[1]",
+   "오래된 큰 코드베이스에서 동시성 버그를 찾고 성능을 튜닝해 본 사람[1]",
+   "Go·Python·TypeScript 중 하나를 깊게, 나머지를 쓸 의지가 있는 사람[1]",
+   "MCP·A2A, 멀티 테넌트 보안, 기업 인증(서비스 계정·OAuth)을 다뤄 본 사람(우대)[1]"
+  ],
+  "hard": [
+   "다 만들어진 제품의 기능만 붙이고 싶은 사람 — 첫 버전을 같이 만드는 새 플랫폼이다[1][7]",
+   "AI 모델 자체를 연구하고 싶은 사람 — 이 자리는 에이전트를 돌리는 바닥(런타임·기억·신원)을 만든다[1]",
+   "미국 밖에 사는 사람 — 미국 원격 근무 모델이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "세션마다 샌드박스를 하나씩 잡는 구조에서 'pool full' 오류가 늘었습니다. 무엇을 재고, 어떤 선택지를 내놓겠어요?",
+   "a": "자격 넷째 줄 예시 — 세션 점유 시간, replicas 상한, finish_session.[8][18]"
+  },
+  {
+   "q": "평균 지연은 괜찮은데 사용자가 느리다고 합니다. 어떤 숫자를 먼저 보겠어요?",
+   "a": "자격 셋째 줄 예시 — 평균 대신 p95·p99, 추적의 단계별 시간.[17]"
+  },
+  {
+   "q": "같은 프로젝트의 다른 사용자 기억이 검색 결과에 섞여 나왔습니다. 어디부터 의심하겠어요?",
+   "a": "우대 줄 예시 — 읽기 범위(프로젝트·사용자) 필터.[15]"
+  },
+  {
+   "q": "서비스 계정 비밀값을 돌리는(rotate) 동안 호출이 끊기지 않게 하려면?",
+   "a": "우대 줄 — 옛 비밀값 7일 유예, 토큰 1시간.[16]"
+  },
+  {
+   "q": "Go·Python·TypeScript 가 섞인 플랫폼에서 SDK 두 벌(Python·TypeScript)의 동작을 어떻게 똑같이 지키겠어요?",
+   "a": "업무 둘째 줄 — 같은 계약을 두 언어 테스트로.[9][14]{추론}"
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $126,000 ~ $264,000**이 적혀 있고 주식·직원 주식 구매가 따로 붙는다. 같은 팀 한 단계 아래(뉴욕 SE3)는 $106,000~$209,000",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $126,000",
+    "basis": "공고 · 2026-12 · 미국 근무자 한정",
+    "note": "오퍼는 기술·경력·자격·근무지에 따라 사람마다 정하고, 기본급은 총보상의 일부라고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $264,000",
+    "basis": "공고 · 2026-12 · 미국 근무자 한정",
+    "note": "같은 공고 범위의 상한 [1]"
+   },
+   {
+    "label": "같은 팀 Software Engineer 3 (뉴욕)",
+    "value": "연 $106,000 ~ $209,000",
+    "basis": "공고 · 2026-12 · 미국 근무자 한정",
+    "peer": true,
+    "note": "한 단계 아래 직급, 3년 이상 [2]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "연 $290,954",
+    "basis": "공시(위임장 DEF 14A) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·보너스·커미션·주식 부여 가치를 합친 총보상, 기준일 2025-12-01 [19]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값 (전년)",
+    "value": "연 $216,544",
+    "basis": "공시(위임장 DEF 14A) · 회계연도 2025",
+    "note": "기준일 2024-12-01 [20]"
+   }
+  ],
+  "how": "공고 숫자는 **기본급 범위**이고 미국 근무자에게만 해당한다고 공고 스스로 적었다 [1]. 범위가 두 배 넘게 넓은 것은 경력과 근무 도시 차이를 한 공고로 받기 때문으로 보인다 {추론}. 공시 중간값은 전 세계 모든 직군의 가운데 사람 **총보상**(주식 포함)이라 기본급과 같은 기준이 아니고, 경력직이 섞인 회사 전체 값이라 이 직급이 받는 금액으로 읽으면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "미국 안 원격 근무"
+   },
+   {
+    "name": "주식",
+    "detail": "자격이 되는 직원에게 주식(equity) 보상, 직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible PTO)"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "성별 구분 없이 20주 전액 유급, 복귀 뒤 4주 유연 근무"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임 치료·입양 지원(Carrot)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "의료",
+    "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 상담, Headspace"
+   },
+   {
+    "name": "점심",
+    "detail": "사무실에 나가는 날 주 3일까지 점심 제공"
+   }
+  ],
+  "note": "근무 방식은 공고 본문, 주식·ESPP·PTO·육아 휴직 20주·난임·401(k)·보험·상담은 공고 끝의 미국 근무자용 복지 문단이다 [1]. 복귀 뒤 4주·Carrot·Headspace 는 회사 복지 소개 글(2025-10 갱신) [23], 점심은 미국 복지 페이지 [22]. 이 자리는 원격이라 점심은 사무실에 갈 때만 해당한다 {추론}. 금액·한도는 공식 자료에서 확인하지 못했다."
+ },
+ "location": {
+  "name": "MongoDB 뉴욕 본사 (이 자리는 미국 원격)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "note": "공고 근무지는 'United States', 원격 근무 모델이다 [1]. 주소는 10-K 의 본사 주소다 [21]. 같은 팀 SE3 자리는 뉴욕 하이브리드다 [2]."
+ },
+ "resources": [
+  {
+   "id": "agentengine-docs",
+   "title": "Atlas Agent Engine 문서",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/agentengine/",
+   "why": "팀이 만들 제품 그 자체 — 빌드·배포·호출·기억·정책·추적 메뉴가 곧 업무 문장의 'CLI·SDK·런타임·기억·검색·신원·거버넌스' 지도."
+  },
+  {
+   "id": "agentengine-contract",
+   "title": "Atlas Agent Engine · Agent Contract Reference",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/agent-contract/",
+   "why": "고객 코드와 플랫폼의 경계(App·entrypoint·tool, 에이전트·도구 샌드박스) — SDK·런타임을 만드는 사람이 지켜야 할 약속."
+  },
+  {
+   "id": "agentengine-limits",
+   "title": "Atlas Agent Engine · Limitations",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/limitations/",
+   "why": "지금 못 하는 것(자동 확장 없음·고정 자원·초당 50 요청) — '성능·확장성·안정성을 높이는' 일감 목록이 여기서 나온다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·분할·일관성·장애 — '대규모 계산·데이터 분산 시스템 핵심 부품' 요건의 바탕."
+  },
+  {
+   "id": "sysdesign-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초",
+   "by": "알렉스 쉬 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88",
+   "why": "처리율 제한·캐시·큐 같은 부품을 면접 말투로 — 설계 면접과 '복잡한 프로젝트를 해낸 기록'을 말할 틀."
+  },
+  {
+   "id": "learning-go-ko",
+   "title": "러닝 Go",
+   "by": "존 보드너 · 윤대석 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/reoning-go/9791162245309/",
+   "why": "고루틴·채널·컨텍스트 취소 — 공고가 가장 먼저 적은 언어 Go 로 동시성 코드를 쓰는 법."
+  },
+  {
+   "id": "mcp-spec",
+   "title": "Model Context Protocol 명세",
+   "by": "MCP 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://modelcontextprotocol.io/specification",
+   "why": "에이전트가 원격 도구를 부르는 규약 — 우대 줄의 MCP. 플랫폼이 원격 MCP 서버를 OAuth 로 붙인다."
+  },
+  {
+   "id": "a2a",
+   "title": "A2A (Agent2Agent) 프로토콜",
+   "by": "a2aproject · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/a2aproject/A2A",
+   "why": "에이전트끼리 일을 넘기는 규약 — 우대 줄의 A2A, 제품이 MCP 와 함께 내세운 열린 표준."
+  },
+  {
+   "id": "langgraph-docs",
+   "title": "LangGraph overview",
+   "by": "LangChain 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.langchain.com/oss/python/langgraph/overview",
+   "why": "SDK 가 먼저 받는 프레임워크(Python·TypeScript) — 고객이 들고 오는 에이전트의 모양. 우대 줄 'AI 프레임워크'."
+  },
+  {
+   "id": "k8s-multitenancy",
+   "title": "Kubernetes 문서 · Multi-tenancy",
+   "by": "Kubernetes",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "why": "여러 고객의 코드를 한 클러스터에서 나눠 돌리는 법 — 우대 줄 '멀티 테넌트 보안'의 바탕."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — Monitoring Distributed Systems",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "지연·트래픽·오류·포화 네 신호와 평균 대신 분위수 — '성능 튜닝·디버깅' 요건의 기본."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl · Industrial Empathy",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "why": "설계를 글로 남겨 같이 정하기 — '구조 만들기에 기여'·'글로 하는 기술 소통' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "제품을 손으로 만져 보기",
+   "time": "1주",
+   "goal": "Agent Engine 의 층(CLI·SDK·런타임·기억·신원·추적)과 지금의 한계를 한 장으로 설명할 수 있다.",
+   "task": "문서 메뉴를 따라 '층 · 고객이 쓰는 명령/API · 현재 한계 · 내가 풀어 보고 싶은 것' 표를 만들고, 한계 목록에서 GA 전에 풀어야 할 셋을 이유와 함께 고른다.",
+   "resources": [
+    "agentengine-docs",
+    "agentengine-contract",
+    "agentengine-limits"
+   ]
+  },
+  {
+   "title": "에이전트 하나를 올려 보기",
+   "time": "1~2주",
+   "goal": "LangGraph 에이전트에 MCP 도구를 붙이고, 플랫폼이 대신 맡는 일(격리·기억·정책·추적)을 코드로 짚을 수 있다.",
+   "task": "가상 고객 문의 데이터로 답하는 작은 LangGraph 에이전트를 만들고, 도구 호출마다 '누가·무엇을·얼마나 걸려' 남기는 기록과 사용자별로 나뉜 기억 저장을 직접 붙여 본다.",
+   "resources": [
+    "langgraph-docs",
+    "mcp-spec",
+    "a2a"
+   ]
+  },
+  {
+   "title": "Go 로 실행 풀 만들기",
+   "time": "2~3주",
+   "goal": "세션마다 실행 칸을 잡고 돌려주는 풀을 동시성 버그 없이 만들고, 지연 분위수로 성능을 말할 수 있다.",
+   "task": "Go 로 '세션 → 샌드박스' 풀(최대 N개, 다 차면 즉시 실패, 유휴 시간 지나면 회수)을 만들고, 가상 부하 1만 건을 넣어 p50·p95·p99 와 실패율을 표로 낸 뒤 `go test -race` 를 통과시킨다.",
+   "resources": [
+    "learning-go-ko",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "title": "분산·멀티 테넌트 바닥",
+   "time": "3~4주",
+   "goal": "여러 고객의 작업을 나눠 돌릴 때의 격리 선택지와 장애 모양을 설계 문서로 낼 수 있다.",
+   "task": "kind 같은 로컬 클러스터에 테넌트 셋을 네임스페이스·자원 쿼터·네트워크 정책으로 나누고, 한 테넌트가 쿼터를 넘을 때 일어나는 일을 기록한 뒤 '자동 확장을 넣는다면' 설계 문서 2쪽을 쓴다.",
+   "resources": [
+    "k8s-multitenancy",
+    "ddia-ko",
+    "sysdesign-ko",
+    "design-docs"
+   ]
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Senior Software Engineer, Atlas Agent Engine (United States)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8360713",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개 — CLI·SDK·런타임·기억·검색·신원·거버넌스 층, 미국 원격. 업무 4·자격 7, 미국 기본급 $126,000~$264,000"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Software Engineer 3, Atlas Agent Engine (New York City)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8366703",
+   "kind": "posting",
+   "note": "같은 팀 한 단계 아래 — 3년 이상, 뉴욕 하이브리드, 미국 기본급 $106,000~$209,000"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 채용 · Senior Staff Engineer, Atlas Agent Engine (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8243327",
+   "kind": "posting",
+   "note": "같은 플랫폼의 기술 책임자 자리 — 15년+, Python·Go·Java, 쿠버네티스 우대"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 채용 · Senior Engineering Manager, Atlas Agent Engine (Bengaluru)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8239745",
+   "kind": "posting",
+   "note": "같은 플랫폼 — 퍼블릭·프라이빗 클라우드·사내 환경에서 똑같이 도는 구조, 만든 팀이 운영"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 채용 · Senior Site Reliability Engineer, Agent Engine (Dublin)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8366599",
+   "kind": "posting",
+   "note": "여러 클라우드의 멀티 테넌트 쿠버네티스에서 고객 에이전트를 강하게 격리해 돌린다 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 보도자료 · MongoDB Launches Atlas Agent Engine to Put AI Agents in Production Without a New Stack",
+   "url": "https://www.mongodb.com/company/newsroom/press-releases/mongodb-launches-atlas-agent-engine-to-put-ai-agents-in-production-without-a-new-stack",
+   "kind": "company",
+   "date": "2026-09-29",
+   "note": "공개 미리보기, 런타임·기억 사용량 과금, MCP·A2A, Voyage AI 검색"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 문서 · Atlas Agent Engine",
+   "url": "https://www.mongodb.com/docs/agentengine/",
+   "kind": "company",
+   "note": "평가·시제품용 공개 미리보기, SLA·SLO 없음. 메뉴 — 빌드·테스트·배포·기억·A2A·원격 MCP·서비스 계정·추적·거버넌스"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 문서 · Public Preview Limitations",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/limitations/",
+   "kind": "company",
+   "note": "자동 확장 없음, replicas 1~512(기본 4)·다 차면 pool full, 에이전트 0.5 vCPU·2GB 고정, 오케스트레이션 프로젝트당 초당 50 요청, 빌드 동시 10·하루 100, 미리보기 API 버전 고정"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 문서 · Agent Contract Reference",
+   "url": "https://www.mongodb.com/docs/agentengine/reference/agent-contract/",
+   "kind": "company",
+   "note": "App·entrypoint·tool, 에이전트 샌드박스(하드웨어 격리)·도구 샌드박스 분리, 세션마다 초기화, MongoDBSaver 체크포인트"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 문서 · Policy Engine",
+   "url": "https://www.mongodb.com/docs/agentengine/manage/governance/policy-engine/",
+   "kind": "company",
+   "note": "허용 도구·모델 목록, 실행당 호출·시간·토큰 상한, 조직·프로젝트 범위(교집합·낮은 값) — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 11,
+   "title": "MongoDB 제품 · Atlas Agent Engine",
+   "url": "https://www.mongodb.com/products/platform/atlas-agent-engine",
+   "kind": "company",
+   "note": "미리보기 가격 — 런타임 vCPU 시간·기억 저장·기억 조회 단위 과금, OpenTelemetry 추적 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 12,
+   "title": "MongoDB 블로그 · Introducing MongoDB Agents: Open Source Agent Templates for Atlas Agent Engine",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/introducing-mongodb-agents-open-source-agent-templates-atlas-agent-engine",
+   "kind": "company",
+   "date": "2026-10-20",
+   "note": "공개 에이전트 템플릿 — 읽기 기본, 쓰기 승인, 나가는 호스트 제한"
+  },
+  {
+   "n": 13,
+   "title": "MongoDB 문서 · Atlas Agent Engine CLI (agentengine)",
+   "url": "https://www.mongodb.com/docs/agentengine/cli/agentengine/",
+   "kind": "company",
+   "note": "init·dev·build·deploy·invoke·logs·memory·secret·service-account·egress 등 하위 명령, invoke 의 --stream·--session·--resume"
+  },
+  {
+   "n": 14,
+   "title": "MongoDB 문서 · Atlas Agent Engine SDK",
+   "url": "https://www.mongodb.com/docs/agentengine/sdk/",
+   "kind": "company",
+   "note": "LangGraph(Python·TypeScript)·Google ADK(Python) 어댑터, 플랫폼이 실행·상태·도구 호출을 맡는다, Python snake_case / JS camelCase"
+  },
+  {
+   "n": 15,
+   "title": "MongoDB 문서 · Agent Memory (memory types)",
+   "url": "https://www.mongodb.com/docs/agentengine/add-features/memory-types/",
+   "kind": "company",
+   "note": "단기 기억(대화 기록)·장기 기억 넷(semantic·episodic·procedural·taxonomic), 프로젝트별 격리, 읽기는 호출자의 프로젝트·사용자 범위, build_context 가 순위·중복 제거·토큰 예산으로 자른다, VOYAGE_API_KEY 필요"
+  },
+  {
+   "n": 16,
+   "title": "MongoDB 문서 · Service Accounts",
+   "url": "https://www.mongodb.com/docs/agentengine/api-keys-service-accounts/",
+   "kind": "company",
+   "note": "client_credentials 로 토큰(1시간), 비밀값 기본 90일, 돌린 뒤 옛 비밀값 최대 7일 유효, 프로젝트·조직 역할, IP 허용 목록"
+  },
+  {
+   "n": 17,
+   "title": "MongoDB 문서 · Inspect Agent Execution Traces",
+   "url": "https://www.mongodb.com/docs/agentengine/manage/inspect-traces/",
+   "kind": "company",
+   "note": "실행마다 자동 추적(세션 → 실행 → 단계: LLM·도구·기억·가드레일·정책·A2A·사람 검토), OTLP/HTTP 내보내기, 기본은 메타데이터만"
+  },
+  {
+   "n": 18,
+   "title": "MongoDB 문서 · Invoke Your Agent",
+   "url": "https://www.mongodb.com/docs/agentengine/deploy/invoke-agent/",
+   "kind": "company",
+   "note": "invoke·invokeStream(SSE)·resume·cancel·interrupt, 실행 상태 5가지, finish_session 으로 샌드박스 반납"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "기준일 2025-12-01, 중간 직원 총보상 $290,954 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 20,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "기준일 2024-12-01, $216,544"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "본사 주소 1633 Broadway 38층"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB Careers · U.S. Benefits",
+   "url": "https://www.mongodb.com/company/careers/benefits/us",
+   "kind": "company",
+   "note": "유연 PTO, 사무실 출근 시 주 3일까지 점심, 회사가 바꿀 수 있다는 안내"
+  },
+  {
+   "n": 23,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "육아 휴직 20주 + 복귀 4주, Carrot, Headspace, 상담"
+  },
+  {
+   "n": 24,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes 문서 · Multi-tenancy",
+   "url": "https://kubernetes.io/docs/concepts/security/multi-tenancy/",
+   "kind": "reference",
+   "note": "클러스터 나누기 대 네임스페이스 나누기, 샌드박스 컨테이너"
+  },
+  {
+   "n": 27,
+   "title": "Model Context Protocol 명세",
+   "url": "https://modelcontextprotocol.io/specification",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "GitHub · a2aproject/A2A",
+   "url": "https://github.com/a2aproject/A2A",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "MongoDB · Our Values",
+   "url": "https://www.mongodb.com/company/values",
+   "kind": "company"
+  },
+  {
+   "n": 30,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "지연·트래픽·오류·포화 네 신호, 평균보다 분위수"
+  }
+ ],
+ "caveat": "새 플랫폼이라 이 팀의 기술 발표·블로그·영상은 아직 없습니다(찾지 못해 받은 영상 없음). 제품 보도자료·공식 문서(CLI·SDK·기억·서비스 계정·추적·공개 미리보기 한계)와 같은 플랫폼의 다른 공고(SE3·시니어 스태프·시니어 EM·SRE)로 일의 모양을 보였습니다. 문서의 숫자는 미리보기 기준이라 바뀔 수 있습니다[7]. 이 자리가 여러 층 중 어디를 맡는지는 공고에 없습니다 {추론}.",
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work closely with research, product management, product engineering, product design, peers as well as other teams within the company to implement the first version and future evolution of the service",
+   "short": "연구·PM·제품 개발·디자인 팀과 붙어서 서비스의 첫 버전과 그다음 모습을 구현하는 일.",
+   "why": "제품이 2026-09 공개 미리보기로 막 나온 새 서비스라 '첫 버전'을 지금 만듭니다.[1][6] 에이전트가 시연에서 운영으로 못 넘어가는 이유를 회사는 기억·거버넌스·보안의 빈틈으로 봤고, 그 셋을 한 바닥에서 풀겠다고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "PM 이 고객이 막히는 곳을 가져오면 — 예: 대화가 길어지면 맥락이 사라진다 — 엔지니어는 기억 층에서 무엇을 저장·검색할지 정한다.[15] {추론}",
+     "연구 쪽과는 기억에서 무엇을 뽑아 둘지(사실·에피소드·절차·용어) 같은 규칙을 맞춘다.[15] {추론}",
+     "디자인 팀과는 추적 화면 — 한 실행이 LLM·도구·기억·정책 단계를 어떻게 지났는지 — 에 무엇을 보일지 정한다.[17] 분석 쪽과는 과금 단위(런타임 vCPU 시간·기억 저장·기억 조회)에 맞는 사용량 지표를 맞춘다.[11]",
+     "미리보기 한계(자동 확장 없음·고정 자원)를 다음 버전에서 무엇부터 풀지 같이 고른다.[8] {추론}"
+    ]
+   },
+   "how_far": "무엇을 만들지는 PM·연구와 함께 정하고, 엔지니어는 '어떻게 만들고 얼마나 드는지'를 내고 구현합니다. {추론} 'implement'라고 적혀 있습니다 — 같은 플랫폼 시니어 스태프는 'define'입니다.[1][3]",
+   "refs": [
+    1,
+    3,
+    6,
+    8,
+    11,
+    15,
+    17
+   ],
+   "study": [
+    "agentengine-docs",
+    "agentengine-limits"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build and deliver well-tested core pieces of the platform in collaboration with other vested parties",
+   "short": "플랫폼의 핵심 부품을 설계·구현하고, 테스트를 갖춰 내놓는 일.",
+   "why": "팀 소개가 맡을 곳을 직접 적었습니다 — 개발자 CLI, SDK, 그리고 에이전트를 돌리는 런타임·기억·검색·신원·거버넌스 층.[1] 고객 코드가 그 위에서 돌기 때문에 부품 하나의 버그가 모든 고객 에이전트를 멈춥니다. {추론}",
+   "actually": {
+    "intro": "공식 문서로 보이는 '핵심 부품'입니다.",
+    "items": [
+     "**CLI** — `agentengine` 의 init·dev·build·deploy·invoke·logs·secret·service-account 같은 하위 명령.[13]",
+     "**SDK** — LangGraph(Python·TypeScript)·Google ADK(Python) 어댑터. 실행·상태·도구 호출은 플랫폼이 맡고 고객 코드는 모델과 흐름만 다룬다.[14]",
+     "**런타임** — 에이전트 코드는 하드웨어로 격리된 샌드박스, 도구 코드는 따로 도구 샌드박스에서 돈다. 세션이 끝나면 초기화한다.[9]",
+     "**기억·검색** — 대화 기록(단기)과 사실·에피소드·절차·용어(장기)를 저장하고, 검색 결과를 순위·중복 제거·토큰 예산으로 잘라 프롬프트에 붙인다.[15]",
+     "**신원** — 서비스 계정이 client_credentials 로 1시간짜리 토큰을 받는다.[16]",
+     "**거버넌스** — 허용 도구·모델, 실행당 호출·토큰 상한.[10]"
+    ]
+   },
+   "how_far": "'well-tested'까지가 요구입니다.[1] SDK 가 두 언어라 같은 약속(계약)을 두 언어 테스트로 지키는 일이 따라옵니다.[14] {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    13,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "agentengine-contract",
+    "agentengine-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to shaping architecture, code reviews and development practices, developer experience as the teams and product grow",
+   "short": "팀과 제품이 커지는 동안 구조·코드 리뷰·개발 방식·개발자 경험을 다듬는 데 보탠다.",
+   "why": "같은 플랫폼 공고가 벵갈루루·구르가온·뉴욕·미국 원격·더블린에 동시에 열려 있어 팀이 빠르게 커지는 중입니다.[1][2][3][4][5] 고객도 개발자라, 플랫폼의 '개발자 경험'은 곧 제품입니다. {추론}",
+   "actually": {
+    "items": [
+     "설계 문서로 구조를 제안하고 리뷰받는다 — 배경·목표·대안·결정.[25]",
+     "고객 개발자 경험 — 로컬에서 돌리고(`dev`), 빌드·배포하고, 실패하면 로그와 추적으로 원인을 찾는 흐름이 막힘 없게.[13][17]",
+     "미리보기 API 는 버전 하나를 헤더로 고정한다 — 버전을 바꿀 때의 규칙도 개발자 경험이다.[8]",
+     "팀 안 개발 방식 — 리뷰 기준, 테스트 범위, 장애 뒤 비난 없는 사후 검토.[24] {추론}"
+    ]
+   },
+   "how_far": "'contribute'입니다 — 구조의 최종 방향은 시니어 스태프·매니저와 함께 정합니다.[3][4] 시니어라면 리뷰에서 판단 기준을 남겨 다른 사람이 스스로 정하게 하는 데까지 기대됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    8,
+    13,
+    17,
+    24,
+    25
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor fellow engineers and assume ownership and accountability of projects",
+   "short": "동료 엔지니어를 가르치고, 맡은 프로젝트를 끝까지 책임지는 일.",
+   "why": "같은 팀에 한 단계 아래 SE3 자리가 따로 열려 있습니다[2] — 새로 들어오는 사람을 이끌 시니어가 필요합니다. {추론} 회사 가치에 주인의식과 협업이 있습니다.[29]",
+   "actually": {
+    "items": [
+     "프로젝트 하나를 설계부터 출시·운영까지 맡는다 — 일정·위험을 먼저 말한다. {추론}",
+     "출시 뒤 경보와 사고 대응까지 — 같은 플랫폼 매니저 공고는 만든 팀이 운영한다고 적었다.[4]",
+     "SE3·신입이 첫 변경을 낼 때 리뷰·짝 작업으로 돕는다. {추론}"
+    ]
+   },
+   "how_far": "프로젝트 단위 책임입니다. 팀 전체 방향과 사람 관리는 매니저 몫입니다.[4] {추론}",
+   "refs": [
+    2,
+    4,
+    29
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong background in building core components for high scale compute and data distributed systems",
+   "short": "대규모 계산·데이터 분산 시스템의 핵심 부품을 직접 만들어 본 단단한 바탕.",
+   "why": "고객 코드를 격리해 대규모로 돌리는 런타임과, 고객마다 나뉜 기억을 저장·검색하는 일은 둘 다 분산 시스템 문제입니다. {추론} 같은 플랫폼의 모든 엔지니어 공고에 같은 줄이 있습니다.[2][3]",
+   "actually": {
+    "intro": "이 플랫폼에서 '대규모 계산'과 '데이터'가 각각 무엇인지입니다.",
+    "items": [
+     "**계산** — 세션마다 샌드박스를 하나 잡고, 다 차면 호출이 'pool full' 로 실패한다. 지금은 1~512 개로 고정, 자동 확장 없음.[8]",
+     "**계산** — 오케스트레이션 엔진 하나가 프로젝트의 모든 에이전트 요청을 초당 50 개까지 받는다.[8]",
+     "**데이터** — 기억은 프로젝트마다 격리되고, 대화 체크포인트는 MongoDB 에 저장한다.[9][15]",
+     "**데이터** — 검색에는 Voyage AI 임베딩을 쓴다.[6][15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "세션마다 샌드박스를 잡는 풀 (가상 2칸)",
+     "body": "같은 세션은 같은 칸을 다시 쓰고, 칸이 다 차면 새 세션은 즉시 실패, 세션을 끝내면 칸이 돌아온다 — 문서의 동작을 작게 옮긴 것.[8][18] 출력: `sb-0 sb-1 sb-0` / `s3: pool full` / `s3: sb-0`",
+     "lang": "python",
+     "code": "class Pool:\n    def __init__(self, replicas):\n        self.free = [f'sb-{i}' for i in range(replicas)]\n        self.held = {}\n    def invoke(self, session):\n        if session in self.held:\n            return self.held[session]\n        if not self.free:\n            raise RuntimeError('pool full')\n        sb = self.free.pop(0)\n        self.held[session] = sb\n        return sb\n    def finish(self, session):\n        self.free.append(self.held.pop(session))  # 돌려주기 전에 초기화한다고 가정\n\np = Pool(replicas=2)\nprint(p.invoke('s1'), p.invoke('s2'), p.invoke('s1'))\ntry:\n    p.invoke('s3')\nexcept RuntimeError as e:\n    print('s3:', e)\np.finish('s1')\nprint('s3:', p.invoke('s3'))"
+    }
+   ],
+   "how_far": "직접 만든 핵심 부품(스케줄러·저장소·큐·캐시 등)을 '왜 그렇게 만들었나'와 함께 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    2,
+    3,
+    6,
+    8,
+    9,
+    15,
+    18
+   ],
+   "study": [
+    "ddia-ko",
+    "agentengine-limits"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years experience of building distributed systems, and/or foundational cloud services at scale and an interest in working with Go, Python, and Typescript.",
+   "short": "분산 시스템·대규모 클라우드 기반 서비스 5년 이상, Go·Python·TypeScript 를 쓸 의향.",
+   "why": "세 언어가 각각 자리가 있습니다 — 고객용 SDK 는 Python·TypeScript 두 벌이고[14], Go 는 같은 플랫폼 시니어 스태프 공고에도 적힌 언어입니다.[3] 한 단계 아래 SE3 는 3년 이상입니다.[2]",
+   "level": {
+    "basic": "한 언어로 여러 서버에 걸친 서비스를 만들고 운영해 봤다.",
+    "work": "Go 의 고루틴·컨텍스트 취소, Python async, TypeScript 비동기를 읽고 고칠 수 있다. 플랫폼은 Python async 도구를 중간에 멈출 수 있게 하고, TypeScript 도구는 따로 감싸야 한다.[9][18]",
+    "team": "같은 기능을 Python·TypeScript SDK 에 이름 규칙만 다르게(snake_case·camelCase) 똑같이 내놓는다.[14]"
+   },
+   "how_far": "세 언어 모두 '관심'이면 됩니다 — 하나를 깊게 쓰고 나머지를 배울 수 있으면 충분합니다.[1] 5년은 분산·클라우드 서비스 경력입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    9,
+    14,
+    18
+   ],
+   "study": [
+    "learning-go-ko",
+    "sysdesign-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven success in designing, writing, testing, debugging, performance tuning, possessing a strong grip on the foundational materials of computer science and maintaining distributed and/or highly concurrent software systems in large, long-lived code bases",
+   "short": "설계·구현·테스트·디버깅·성능 튜닝을 해낸 기록, CS 기초, 오래된 큰 코드베이스에서 동시성 시스템을 유지한 경험.",
+   "why": "한 실행이 LLM·도구·기억·정책 단계를 오가므로 느려지거나 꼬인 곳을 단계별로 찾아야 합니다 — 플랫폼은 실행마다 그 단계를 추적으로 남깁니다.[17] 동시 요청이 샌드박스 풀을 다투므로 동시성 버그가 곧 장애입니다. {추론}",
+   "actually": {
+    "items": [
+     "**성능** — 평균 대신 분위수(p95·p99)를 본다. 몇 건의 아주 느린 호출이 평균을 끌어올린다.[30]",
+     "**디버깅** — 추적의 단계(LLM 호출·도구 호출·기억·가드레일)를 따라가 느린 칸을 찾는다.[17]",
+     "**동시성** — 같은 세션에 요청이 겹쳐 들어올 때, 취소·중단(interrupt)이 도구 실행 중간에 올 때.[18]",
+     "**오래된 코드베이스** — 회사 전체로는 Atlas 라는 큰 기존 시스템 위에 얹는 제품이다.[1] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 거짓말을 한다 (가상 지연 20건, ms)",
+     "body": "20건 중 2건이 2초 가까이 걸리면 평균이 세 배로 뛴다. 출력: `평균 313.3 ms / p50 110 ms / p95 2400 ms` — 대부분은 빠르고 일부가 매우 느리다는 것을 분위수가 보여 준다.[30]",
+     "lang": "python",
+     "code": "lat = [120, 95, 110, 130, 105, 98, 2400, 115, 101, 99, 125, 108, 112, 97, 1900, 103, 118, 100, 109, 121]\ns = sorted(lat)\ndef pct(q):\n    return s[min(len(s) - 1, int(q * len(s)))]\nprint('평균', sum(lat) / len(lat), 'ms / p50', pct(0.50), 'ms / p95', pct(0.95), 'ms')"
+    }
+   ],
+   "how_far": "'proven'입니다 — 직접 찾은 성능 문제·동시성 버그 하나를 '증상 → 잰 것 → 원인 → 고친 것 → 결과 숫자'로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    17,
+    18,
+    30
+   ],
+   "study": [
+    "sre-monitoring",
+    "learning-go-ko",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Track record of identifying problems, implementing solutions and delivering complex projects in distributed systems or databases",
+   "short": "분산 시스템·DB 에서 문제를 찾고, 해결책을 구현해 복잡한 프로젝트를 끝까지 낸 기록.",
+   "why": "미리보기에서 정식 출시로 가려면 문서가 스스로 적은 한계들을 풀어야 합니다 — 그 하나하나가 '복잡한 프로젝트'입니다.[7][8] {추론}",
+   "actually": {
+    "intro": "지금 문서에 적힌 한계 — 문제를 찾고 푸는 일감의 예입니다.",
+    "items": [
+     "**자동 확장 없음** — 샌드박스 수를 사람이 정해 둔다.[8]",
+     "**고정 자원** — 에이전트 하나 0.5 vCPU·2GB, 바꾸려면 지원팀을 거친다.[8]",
+     "**처리 상한** — 오케스트레이션 엔진이 프로젝트당 초당 50 요청.[8]",
+     "**SLA 없음** — 미리보기 동안 가용성 약속이 없다.[7]"
+    ]
+   },
+   "how_far": "'track record'이니 끝낸 프로젝트를 사례로 보입니다. 문제를 스스로 찾았는지(시킨 일만 했는지)가 갈립니다. {추론}",
+   "refs": [
+    7,
+    8
+   ],
+   "study": [
+    "agentengine-limits",
+    "sysdesign-ko",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Good verbal and written technical communication skills, desire to collaborate with colleagues",
+   "short": "기술을 말과 글로 잘 전하고, 동료와 함께 일하려는 마음.",
+   "why": "미국 원격 자리이고 같은 플랫폼 팀이 여러 나라에 있어 결정이 글로 오갑니다.[1][3][4][5] 회사는 경쟁보다 협업을 가치로 적었습니다.[1][29]",
+   "actually": {
+    "items": [
+     "설계 문서 — 배경·목표·대안·결정을 한 장에.[25]",
+     "PR 설명·리뷰 댓글 — 시간대가 다른 사람이 다음 날 읽고 이어 갈 수 있게. {추론}",
+     "고객 문서·예제 — 미리보기 한계를 정확히 적는다.[7][8] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    7,
+    8,
+    25,
+    29
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bonus: Experience with AI frameworks and tools, open standards such as MCP, A2A, multi-tenant security, enterprise authentication and identity management.",
+   "short": "AI 프레임워크·MCP·A2A·멀티 테넌트 보안·기업 인증과 신원 관리를 해 봤으면 더 좋다.",
+   "why": "제품이 MCP·A2A 같은 열린 규약 위에 섰고[6], 여러 기업 고객의 에이전트를 한 플랫폼에서 돌리므로 고객끼리 섞이지 않게 막고 누가 호출했는지를 증명해야 합니다.[5][16]",
+   "actually": {
+    "items": [
+     "**AI 프레임워크** — SDK 가 LangGraph·Google ADK 에이전트를 받는다.[14]",
+     "**MCP** — 원격 MCP 서버를 bearer 토큰이나 OAuth 로 붙인다. 위임된 자격 증명을 쓰는 도구는 도구 샌드박스에서만 돈다.[16][27]",
+     "**A2A** — 에이전트끼리 일을 넘기는 규약. 추적에도 'agent-to-agent' 단계가 따로 있다.[17][28]",
+     "**멀티 테넌트 보안** — 기억 읽기는 호출자의 프로젝트·사용자 범위로 제한된다.[15] 고객 에이전트는 멀티 테넌트 쿠버네티스에서 강하게 격리해 돈다.[5][26]",
+     "**기업 인증** — 서비스 계정 토큰 1시간, 비밀값 기본 90일, 돌린 뒤 옛 비밀값 최대 7일 유예, IP 허용 목록.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기억 검색은 호출자 범위 안에서만 (가상 기록 셋)",
+     "body": "같은 프로젝트라도 다른 사용자의 기억은 나오면 안 된다.[15] 출력: `['선호 언어: Go']`",
+     "lang": "python",
+     "code": "records = [\n    {'project': 'p1', 'user': 'u1', 'text': '선호 언어: Go'},\n    {'project': 'p1', 'user': 'u2', 'text': '선호 언어: Rust'},\n    {'project': 'p2', 'user': 'u1', 'text': '다른 프로젝트 기억'},\n]\ndef search(caller_project, caller_user):\n    return [r['text'] for r in records if r['project'] == caller_project and r['user'] == caller_user]\nprint(search('p1', 'u1'))"
+    },
+    {
+     "title": "1시간 토큰을 언제 새로 받나 (만료 5분 전)",
+     "body": "토큰 수명 3600초[16], 여유 300초는 가정. 출력: `3000 초: 그대로 쓰기` / `3299 초: 그대로 쓰기` / `3300 초: 새로 받기` / `3700 초: 새로 받기`",
+     "lang": "python",
+     "code": "issued, expires_in, margin = 0, 3600, 300\nfor now in (3000, 3299, 3300, 3700):\n    need = now >= issued + expires_in - margin\n    print(now, '초:', '새로 받기' if need else '그대로 쓰기')"
+    }
+   ],
+   "how_far": "'Bonus'입니다.[1] 규약 문서를 읽고 작은 MCP 서버·클라이언트를 직접 붙여 본 정도면 이야기할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    6,
+    14,
+    15,
+    16,
+    17,
+    26,
+    27,
+    28
+   ],
+   "study": [
+    "mcp-spec",
+    "a2a",
+    "langgraph-docs",
+    "k8s-multitenancy"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Eager to learn, with a strong technical background",
+   "short": "배우려는 의지와 단단한 기술 바탕.",
+   "why": "에이전트 규약(MCP·A2A)과 프레임워크가 빠르게 바뀌고, 제품 API 도 미리보기 동안 바뀔 수 있다고 문서가 적었습니다.[6][8]",
+   "actually": {
+    "items": [
+     "회사가 공개한 에이전트 템플릿을 직접 올려 보는 것이 출발점이 될 수 있다 — 읽기 기본, 쓰기는 승인, 나가는 호스트 제한.[12]",
+     "모르는 영역(격리 기술·임베딩 검색)은 옆 팀과 연구 쪽에서 배운다. {추론}"
+    ]
+   },
+   "refs": [
+    6,
+    8,
+    12
+   ],
+   "study": [
+    "agentengine-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To drive the personal growth and business impact of our employees, we’re committed to developing a supportive and enriching culture for everyone. From employee affinity groups, to fertility assistance and a generous parental leave policy, we value our employees’ wellbeing and want to support them along every step of their professional and personal journeys. Learn more about what it’s like to work at MongoDB, and help us make an impact on the world!",
+   "short": "요건이 아니라 회사 소개 — 직원 모임·난임 지원·넉넉한 육아 휴직 같은 복지를 알리는 문단.",
+   "why": "공고 끝의 공통 문단이 자격요건 칸에 붙어 들어왔습니다.[1] 지원자가 갖출 것은 없습니다.",
+   "actually": {
+    "items": [
+     "육아 휴직은 성별 구분 없이 20주 전액 유급이다.[1]",
+     "난임·입양 지원은 Carrot 으로 한다.[23]",
+     "자세한 복지는 이 페이지의 복지 칸에 모았다.[1][22][23]"
+    ]
+   },
+   "refs": [
+    1,
+    22,
+    23
+   ]
+  }
+ ]
+}

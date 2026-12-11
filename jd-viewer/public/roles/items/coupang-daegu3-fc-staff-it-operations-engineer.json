@@ -1,0 +1,1105 @@
+{
+  "id": "coupang-daegu3-fc-staff-it-operations-engineer",
+  "company": "쿠팡 (Coupang)",
+  "role": "Staff IT Operations Engineer (대구3 물류센터)",
+  "team": "물류센터 현장 IT 운영",
+  "jobs": [
+    "ats-greenhouse:coupang:8436068"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "쿠팡 대구 물류센터 현장에서 쓰는 **PC·노트북·PDA(손에 드는 바코드 단말)·송장 프린터·스캐너**를 사서 깔고 고치고 거두는 일 전체, 그리고 센터 서버·유무선 네트워크 장애 대응과 업체 관리를 맡는 현장 IT 책임자 자리입니다.[1]",
+    "env": "물류센터는 작업 지시를 PDA 로 받고 로봇이 상품을 옮기는 곳이라 단말·무선이 멈추면 출고가 멈춥니다.[6][7] 기기는 Intune·Jamf·SCCM 같은 관리 도구로, 계정은 Active Directory 로 다루고, 절차는 ITIL 식 장애·문제 관리를 씁니다.[1]",
+    "oneline": "서비스 코드를 짜는 개발자가 아니라 **현장이 쓰는 기계를 멈추지 않게 하는 운영 엔지니어**. 12년 이상, 운전·현장 출장이 필요합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "IT Endpoint 자산 전 생애주기(Lifecycle) 관리 : Desktop, Laptop, PDA, Invoice Printer, Scanner 등 현장 단말기 및 소모품의 구매·배포·설치·유지보수를 총괄하고, 자산 데이터의 정확성과 컴플라이언스 유지",
+      "short": "현장 단말(PC·PDA·송장 프린터·스캐너)과 소모품을 사서 깔고 고치고 거두기까지, 목록과 실물이 맞게 관리하는 일.",
+      "why": "쿠팡 물류센터 직원은 PDA 로 '어느 선반에서 무엇을 집으라'는 지시를 받고, 포장한 상자에는 송장이 붙어야 나갑니다.[6] 단말 하나가 멈추면 그 줄의 작업이 멈춥니다 {추론}. 대구 센터는 축구장 46개 넓이에 3,200억 원 넘게 들인 자동화 센터라 단말 수도 많습니다.[7][8]",
+      "actually": {
+        "items": [
+          "**구매** — 표준 사양을 정하고 수량을 맞춰 발주한다. 송장 라벨·프린터 리본·PDA 배터리 같은 소모품도 여기 들어간다.[1]",
+          "**배포·설치** — 받은 기기에 자산 번호를 붙이고 관리 도구(MDM)에 등록해 작업 앱과 설정을 깐다.[9][19]",
+          "**유지보수** — 고장 기기를 예비품과 바꾸고 수리를 맡긴다. 현장에서 쓰는 단말은 떨어뜨리고 배터리가 닳는 일이 잦다 {추론}.",
+          "**자산 데이터 정확성** — 누가·어디서·어떤 기기를 쓰는지 목록이 실물과 맞아야 한다. ISO/IEC 19770-1 은 IT 자산 관리를 '계획-실행-점검-개선' 순환으로 굴리는 체계로 정했다.[20]",
+          "**컴플라이언스** — 라이선스 수, 보안 기준(암호화·OS 버전), 폐기 때 데이터 파기 같은 규칙을 지키는지.[20][28]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "현장 단말 한 대의 일생",
+          "steps": [
+            "구매 · 표준 사양·수량·소모품",
+            "입고·등록 · 자산 번호와 일련번호를 목록에",
+            "배포 · MDM 등록, 작업 앱·설정 설치",
+            "운영 · 고장 교체·수리·정기 실사",
+            "회수·폐기 · 데이터 파기 확인 뒤 처분"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "공고 표현이 '총괄'입니다.[1] 한 대씩 고치는 사람이 아니라, 예비품 수량·교체 주기·폐기 기준을 정하고 그대로 돌아가는지 숫자로 확인하는 쪽입니다 {추론}.",
+      "refs": [
+        1,
+        6,
+        7,
+        8,
+        9,
+        19,
+        20,
+        28
+      ],
+      "study": [
+        "iso19770",
+        "zebra-stagenow",
+        "nist-80088"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "자산 감사 및 프로세스 고도화 : 정기·수시 자산 감사를 통해 개선 과제를 이행하며, 자산 관리 도구 및 대시보드를 고도화하여 자동화 기반의 운영 체계 구축",
+      "short": "목록과 실물·관리 도구 기록을 대조해 빈 곳을 찾고, 그 대조를 사람 손 대신 도구·대시보드가 하게 만드는 일.",
+      "why": "자산 목록이 틀리면 잃어버린 PDA 를 모르고, 쓰지 않는 기기에 돈을 계속 냅니다 {추론}. ISO/IEC 19770-1 도 자산 관리 체계에 점검(Check)과 개선을 넣었습니다.[20]",
+      "actually": {
+        "items": [
+          "**정기 감사** — 분기마다 자산 목록과 실물(바코드 스캔)을 맞춘다 {추론}.",
+          "**도구끼리 대조** — 자산 목록에는 있는데 MDM 에 안 보이는 기기(분실·고장 의심), MDM 에는 있는데 목록에 없는 기기(등록 누락), 오래 접속 안 한 기기를 뽑는다(아래 예) {추론}.",
+          "**대시보드** — 동별 가용 단말 수·수리 중 수·예비품 수를 매일 보이게 한다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "자산 목록과 MDM 접속 기록 대조",
+          "body": "가상의 목록 5대와 MDM 접속 기록 3건, 오늘 2026-12-10. 직접 돌린 출력: missing_in_mdm: ['PDA-0103'] / not_in_register: ['PDA-0199'] / stale_14d: ['PDA-0102']",
+          "lang": "python",
+          "code": "from datetime import date\nregister = {\"PDA-0101\": \"입고동\", \"PDA-0102\": \"출고동\", \"PDA-0103\": \"출고동\", \"PRN-0201\": \"포장3라인\", \"NB-0301\": \"사무동\"}\nmdm_last_seen = {\"PDA-0101\": date(2026, 12, 9), \"PDA-0102\": date(2026, 11, 20), \"PDA-0199\": date(2026, 12, 10)}\ntoday = date(2026, 12, 10)\nmdm_targets = {k for k in register if k.startswith(\"PDA\")}\nprint(\"missing_in_mdm:\", sorted(mdm_targets - mdm_last_seen.keys()))\nprint(\"not_in_register:\", sorted(mdm_last_seen.keys() - register.keys()))\nprint(\"stale_14d:\", sorted(k for k, d in mdm_last_seen.items() if (today - d).days > 14))"
+        }
+      ],
+      "how_far": "감사 결과로 '무엇을 고칠지'(개선 과제)를 정하고 끝까지 이행하는 것까지가 이 줄입니다.[1] 대시보드는 엑셀·BI 도구·관리 도구 보고서 무엇이든 되고, 스크립트로 대조를 자동화할 수 있으면 충분합니다 {추론}.",
+      "refs": [
+        1,
+        20
+      ],
+      "study": [
+        "iso19770",
+        "powershell"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "IT 서비스 운영 및 프로세스 혁신 : 안정적인 현장 지원을 위해 표준 운영 프로세스를 수립·개선하고, KPI 모니터링 및 운영 성과 분석을 바탕으로 기술 혁신과 디지털 전환 과제 주도",
+      "short": "현장 지원 절차를 표준으로 만들고, 처리 시간·SLA 같은 숫자로 성과를 재서 고칠 곳을 정하는 일.",
+      "why": "물류센터는 밤낮으로 돌아 지원하는 사람이 바뀌어도 같은 순서로 풀어야 합니다 {추론}. ITIL 4 는 장애·요청·변경을 나눠 다루고 측정해 개선하는 틀입니다.[21]",
+      "actually": {
+        "items": [
+          "**표준 운영 절차(SOP)** — 'PDA 가 무선을 못 잡을 때', '송장 프린터가 걸릴 때' 같은 순서서 {추론}.",
+          "**KPI** — 우선순위별 목표 시간 안에 끝낸 비율, 평균 처리 시간, 다시 열린 티켓 비율 {추론}.",
+          "**디지털 전환 과제** — 손으로 하던 기기 설정을 자동 등록으로 바꾸는 것처럼 반복 일을 없애는 과제 — 우대사항의 대량 자동 배포 줄과 이어진다.[1][10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "우선순위별 목표 시간 지킨 비율",
+          "body": "가상 티켓 6건, 목표 P1 60분·P2 240분·P3 1440분. 직접 돌린 출력: P1: 1/2 met, avg 52 min / P2: 1/2 met, avg 240 min / P3: 1/2 met, avg 1050 min — 평균만 보면 P1 이 목표 안이지만 절반은 넘겼다.",
+          "lang": "python",
+          "code": "tickets = [(\"P1\", 35), (\"P2\", 180), (\"P2\", 300), (\"P3\", 600), (\"P1\", 70), (\"P3\", 1500)]\ntarget = {\"P1\": 60, \"P2\": 240, \"P3\": 1440}\nfor p in [\"P1\", \"P2\", \"P3\"]:\n    mins = [m for q, m in tickets if q == p]\n    ok = sum(m <= target[p] for m in mins)\n    print(f\"{p}: {ok}/{len(mins)} met, avg {sum(mins)/len(mins):.0f} min\")"
+        }
+      ],
+      "how_far": "숫자를 모으는 데서 끝나지 않고 '그래서 무엇을 바꿨고 다음 달 숫자가 어떻게 됐나'까지 말할 수 있어야 '주도'입니다 {추론}.",
+      "refs": [
+        1,
+        10,
+        21
+      ],
+      "study": [
+        "itil4-foundation"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "장애 대응 및 인프라 모니터링 : 표준화된 문제 관리(Problem Management) 프로세스를 통해 장애를 신속히 분석·해결하며, 서버 및 유·무선 네트워크(LAN/WLAN/WAN) 상태를 모니터링하고 벤더 기술 지원 조직과 협력",
+      "short": "장애를 빨리 복구하고, 같은 장애가 되풀이되면 근본 원인을 찾아 없애며, 센터 서버·네트워크를 지켜보는 일.",
+      "why": "ITIL 은 장애 관리(incident — 일단 되살리기)와 문제 관리(problem — 다시 안 나게 원인 없애기)를 나눕니다.[21] 같은 회사 물류 네트워크 팀 공고는 센터 무선·유선 망을 따로 맡는 팀이 있다고 보여 줍니다 — 이 자리는 현장에서 상태를 보고 그 팀·업체와 같이 푸는 쪽입니다.[5]",
+      "actually": {
+        "items": [
+          "**반복 장애 찾기** — 지난달 장애를 원인·위치별로 세어 세 번 넘게 난 것을 문제 후보로 올린다(아래 예) {추론}.",
+          "**사후 보고서** — 무엇이 언제 왜 났고 무엇을 바꾸나를 사람 탓 없이 적는다.[22]",
+          "**모니터링** — 센터 서버·스위치·무선 AP 가 살아 있는지, WAN(센터 밖으로 나가는 회선) 이 끊기지 않았는지 본다.[1]",
+          "**업체와 협력** — 장비 고장은 제조사·유지보수 업체 기술 지원에 넘기고 기록을 남긴다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "되풀이된 장애를 문제 후보로",
+          "body": "가상 장애 8건에서 같은 원인·위치가 세 번 이상인 것. 직접 돌린 출력: problem candidate: printer-jam:PRN-0201 3 / problem candidate: wifi-drop:zone-B 3",
+          "lang": "python",
+          "code": "from collections import Counter\nincidents = [\"printer-jam:PRN-0201\", \"wifi-drop:zone-B\", \"wifi-drop:zone-B\", \"pda-battery:PDA-0102\",\n             \"wifi-drop:zone-B\", \"printer-jam:PRN-0201\", \"printer-jam:PRN-0201\", \"printer-jam:PRN-0203\"]\nfor k, n in Counter(incidents).most_common():\n    if n >= 3:\n        print(\"problem candidate:\", k, n)"
+        }
+      ],
+      "how_far": "망 설계·장비 설정 변경은 네트워크 팀 몫이고, 이 자리는 증상을 '어느 구역·어느 장비·언제부터'로 좁혀 넘기고 재발을 막는 과제를 끝까지 챙기는 수준입니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        21,
+        22
+      ],
+      "study": [
+        "itil4-foundation",
+        "sre-postmortem",
+        "network-1pct"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "프로젝트 지원 및 현장(On-site) 대응 내·외부 IT 조직과 협력하여 변경 요청(Change Request) 및 사내 프로젝트를 수행하며, 핵심 비즈니스 운영을 위해 유연한 근무와 현장 지원 제공",
+      "short": "새 라인·새 장비·시스템 변경을 현장에서 실제로 적용하고, 출고가 몰리는 때는 근무 시간을 맞춰 붙어 있는 일.",
+      "why": "쿠팡은 2024년 3조 원을 들여 물류 인프라를 넓히겠다고 밝혔고, 센터가 늘고 바뀔 때마다 현장 IT 작업이 생깁니다.[35] 공고는 '유연한 근무'를 업무에 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**변경 요청(Change Request)** — 무선 AP 교체·프린터 드라이버 갱신처럼 운영 중인 것을 바꿀 때 승인·일정·되돌리는 방법을 먼저 적는 절차.[21]",
+          "**사내 프로젝트** — 새 작업 구역 개설, 단말 기종 교체, 로봇·자동화 설비 도입에 따른 단말·망 준비 {추론}.",
+          "**유연 근무** — 출고가 적은 시간에 작업하거나, 큰 행사 기간 현장에 붙어 있는 것 {추론}."
+        ]
+      },
+      "how_far": "프로젝트 전체 설계는 본사 조직이 하고, 이 자리는 대구 현장에서 일정대로 적용하고 문제를 바로 되돌릴 수 있게 하는 쪽입니다 {추론}.",
+      "refs": [
+        1,
+        21,
+        35
+      ],
+      "study": [
+        "itil4-foundation"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "이해관계자 및 벤더 파트너십 관리 : 사내 유관 조직과 긴밀히 협업하고 외부 벤더의 서비스 품질(SLA) 및 운영 성과를 관리하여 목표 수준 달성",
+      "short": "센터 운영팀·본사 IT 와 맞추고, 수리·유지보수 업체가 약속(SLA)대로 하는지 숫자로 관리하는 일.",
+      "why": "현장 단말 수리·프린터 정비·회선은 업체 몫이 많고, 계약서의 SLA(약속한 응답·처리 시간)가 지켜져야 예비품이 바닥나지 않습니다 {추론}. 같은 회사 해외 IT 운영 공고들도 업체 계약·서비스 품질·SLA 관리를 업무로 적었습니다.[3][4]",
+      "actually": {
+        "items": [
+          "**SLA 표** — 업체별 응답·처리 시간과 지킨 비율을 달마다 계산해 회의 때 꺼낸다 {추론}.",
+          "**운영 성과** — 수리 맡긴 기기가 돌아오는 날수, 같은 고장이 다시 온 비율 {추론}.",
+          "**사내 조직** — 센터 운영(작업 인원·출고량), 본사 IT·보안 팀과 일정과 우선순위를 맞춘다.[1]"
+        ]
+      },
+      "how_far": "계약 금액 협상까지 혼자 하기보다, 성과 숫자를 근거로 '목표 수준'을 요구하고 기록으로 남기는 것이 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "IT Asset Management, Endpoint Operations 또는 IT Infrastructure 분야에서 12년 이상의 경력을 보유하신 분",
+      "short": "자산 관리·단말 운영·인프라 쪽 경력 12년 이상. 개발 경력이 아니라 운영 경력을 센다.",
+      "why": "같은 회사 타이베이·워싱턴 DC IT 운영 자리는 7년 이상인데 이 자리는 12년 이상입니다.[1][3][4] 사무실 하나가 아니라 큰 물류센터의 단말·인프라·업체를 총괄하는 무게 때문으로 보입니다 {추론}.",
+      "how_far": "세 갈래(자산 관리·단말 운영·인프라) 중 어디서 쌓았든 관련 경력으로 적혀 있습니다.[1] 직급과 업무 범위는 경력을 보고 최종 합격 전에 바뀔 수 있다고 공고가 밝혔습니다.[1] 같은 대구 센터의 앞선 공고도 같은 12년 이상 요건을 적었습니다.[2]",
+      "refs": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "다양한 IT Endpoint 하드웨어(PC, Laptop, PDA, Printer, Scanner, VC 장비 등) 및 OS(Windows, ChromeOS, Linux, Android 등)에 대한 실무 운영·관리 경험을 보유하신 분",
+      "short": "PC부터 PDA·프린터·화상회의 장비까지, Windows·ChromeOS·Linux·Android 를 모두 다뤄 본 경험.",
+      "why": "물류센터에는 사무동 PC 와 현장 PDA·송장 프린터·스캐너가 섞여 있고, 기기마다 OS 와 관리 방법이 다릅니다.[1][6] 업무용 PDA 는 보통 Android 라 제조사 도구로 설정을 넣습니다.[19]",
+      "actually": {
+        "items": [
+          "**Windows PC·노트북** — Autopilot 으로 등록, Intune·SCCM 으로 정책·업데이트.[10][13]",
+          "**Android PDA** — 회사 소유 기기로 일괄 등록(zero-touch)하거나 제조사 도구(예: Zebra StageNow — 바코드를 찍으면 설정이 들어간다)로 준비한다.[18][19]",
+          "**ChromeOS** — 관리 콘솔에 등록해 정책을 내린다.[17]",
+          "**프린터·스캐너** — 드라이버·펌웨어·용지·라벨 설정. 송장이 흐리게 찍히면 스캔이 안 된다 {추론}.",
+          "**VC 장비(화상회의)** — 회의실 카메라·마이크·화면 연결 {추론}."
+        ]
+      },
+      "how_far": "기기마다 '처음 받아 켜서 업무에 쓰기까지'와 '고장 나면 어디까지 직접 고치고 어디서 업체에 넘기나'를 설명할 수 있으면 최소선입니다 {추론}.",
+      "refs": [
+        1,
+        6,
+        10,
+        13,
+        17,
+        18,
+        19
+      ],
+      "study": [
+        "md-102",
+        "android-zt",
+        "zebra-stagenow",
+        "chromeos-zte"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "EUC(End User Computing) 및 보안 관리 솔루션(ManageEngine, Intune, Jamf, SCCM/MECM, Workspace ONE, MDM, Active Directory 등)의 구축·운영 경험을 보유하신 분",
+      "short": "직원 단말을 한곳에서 관리하는 도구(Intune·SCCM·Jamf 등)와 계정 시스템(AD)을 직접 깔고 굴려 본 경험.",
+      "why": "수백~수천 대 단말을 손으로 설정할 수 없어서 관리 도구가 필요합니다 {추론}. 공고가 든 제품은 모두 같은 일을 하는 다른 회사 제품입니다 — 설정 묶음을 내려보내고, 기준을 지키는지 보고, 앱을 깔고, 원격으로 잠그거나 지웁니다.[9][13][14][15]",
+      "actually": {
+        "items": [
+          "**Intune** — 마이크로소프트 클라우드 기기 관리. 준수 정책을 못 지킨 기기는 조건부 접근으로 회사 앱에서 막는다.[9][23]",
+          "**SCCM/MECM(Configuration Manager)** — 사내 서버에서 Windows PC 에 소프트웨어·업데이트를 배포하는 전통적인 도구.[13]",
+          "**Jamf** — Mac·iPhone 전용 관리 도구.[12]",
+          "**ManageEngine Endpoint Central·Workspace ONE** — 데스크톱·서버·휴대기기를 한 콘솔에서 관리하는 다른 회사 제품.[14][15]",
+          "**Active Directory** — 사용자·컴퓨터 계정을 모아 두고 로그인과 그룹 정책에 쓰는 디렉터리.[16]"
+        ]
+      },
+      "how_far": "'구축·운영'이라 화면을 써 본 수준이 아니라 정책 구조(그룹·프로필·배포 단계)를 직접 설계해 본 경험을 묻습니다 {추론}. 제품 하나를 깊이 알고 나머지는 같은 개념의 다른 이름으로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        9,
+        12,
+        13,
+        14,
+        15,
+        16,
+        23
+      ],
+      "study": [
+        "ms-intune",
+        "configmgr",
+        "md-102",
+        "jamf-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "유·무선 네트워크, 서버, 스토리지 지원 경험과 함께 네트워크 아키텍처, 접근 제어(Access Control) 및 보안에 대한 이해를 보유하신 분",
+      "short": "센터의 망·서버·저장장치를 1차로 지원하고, 망이 어떻게 나뉘고 누가 어디에 붙을 수 있는지 이해하는 수준.",
+      "why": "PDA 는 무선으로 작업 지시를 받으므로 창고 무선이 끊기면 일이 멈춥니다.[6] 같은 회사 물류 네트워크 팀 공고는 센터 무선·방화벽·접근 제어(누가 망에 붙을 수 있나)를 그 팀 일로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**구역별 무선** — 선반·금속 설비가 전파를 가려 사각지대가 생긴다 — 어느 구역에서 끊기는지 기록해 네트워크 팀에 넘긴다 {추론}.",
+          "**망 나누기** — PDA·프린터·사무 PC·로봇 설비가 서로 다른 망(VLAN)에 있는 이유를 설명할 수 있어야 한다 {추론}.",
+          "**접근 제어** — 등록된 회사 기기만 망과 앱에 붙게 하는 것. 관리 도구의 준수 판정과 이어진다.[23]"
+        ]
+      },
+      "how_far": "'지원 경험'과 '이해'라는 표현대로, 설계자가 아니라 원인을 좁혀 넘기고 보안 규칙을 깨지 않고 현장 요청을 처리하는 수준입니다.[1] {추론}",
+      "refs": [
+        1,
+        5,
+        6,
+        23
+      ],
+      "study": [
+        "network-1pct",
+        "infra-book",
+        "ccna"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Incident/Problem Management 등 IT 서비스 운영 프로세스 경험과 함께, Center of Excellence(CoE) 운영 등 기술 운영 고도화 활동을 주도해 보신 분",
+      "short": "장애·문제 관리 절차를 실제로 돌려 봤고, 여러 현장이 따라 할 표준(CoE)을 만들어 퍼뜨려 본 경험.",
+      "why": "CoE(Center of Excellence)는 잘하는 방법을 한곳에 모아 표준·교육·도구로 다른 곳에 퍼뜨리는 조직·활동을 말합니다 {추론}. 쿠팡은 전국에 센터가 많아 한 센터에서 만든 방법을 다른 센터에 옮기는 일이 생깁니다.[35] {추론}",
+      "actually": {
+        "items": [
+          "**장애 관리** — 일단 되살리고 기록한다.[21]",
+          "**문제 관리** — 되풀이되는 장애의 근본 원인을 찾아 없앤다.[21][22]",
+          "**CoE 활동** — 대구에서 다듬은 단말 준비 절차·런북을 다른 센터가 같은 순서로 쓰게 문서·교육으로 만든다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '무엇을 표준으로 만들어 몇 곳이 썼고 무엇이 줄었나'를 숫자로 말할 수 있으면 이 줄을 채운 것입니다 {추론}.",
+      "refs": [
+        21,
+        22,
+        35
+      ],
+      "study": [
+        "itil4-foundation",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "여러 조직이 참여하는 Cross-functional 프로젝트의 계획·실행·관리 경험을 보유하신 분",
+      "short": "운영팀·본사 IT·네트워크 팀·업체가 같이 하는 프로젝트를 일정·할 일로 쪼개 끝내 본 경험.",
+      "why": "센터 개설이나 기종 교체는 IT 혼자 끝낼 수 없고 현장 운영·네트워크·보안·업체가 같이 움직여야 합니다.[1][5] {추론}",
+      "how_far": "누가 무엇을 언제까지 하는지 표로 잡고, 늦어지는 칸을 먼저 알리는 것이 최소선입니다 {추론}. 우대사항의 PMP 같은 자격이 이 능력을 보여 주는 한 방법입니다.[26]",
+      "refs": [
+        1,
+        5,
+        26
+      ],
+      "study": [
+        "pmp"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Microsoft 또는 Cisco 관련 기술 인증을 보유하고, Endpoint/Network/Infrastructure 분야 실무 경험을 갖추신 분",
+      "short": "마이크로소프트(단말·계정) 또는 시스코(네트워크) 자격증이 있어야 한다 — 실무 경험과 함께.",
+      "why": "이 자리의 바닥이 마이크로소프트 단말·계정 도구와 네트워크이기 때문입니다.[1] 마이크로소프트 Endpoint Administrator(MD-102)는 Windows 배포·Intune·엔드포인트 보안을 다루고,[25] 시스코 CCNA 는 네트워크 기초·IP 연결·보안 기초·자동화를 다룹니다(120분 시험).[24]",
+      "how_far": "공고는 둘 중 하나를 요구합니다.[1] 단말 쪽 경력이면 MD-102, 네트워크·인프라 쪽 경력이면 CCNA 가 가장 가까운 자격입니다 {추론}.",
+      "refs": [
+        1,
+        24,
+        25
+      ],
+      "study": [
+        "md-102",
+        "ccna"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "뛰어난 커뮤니케이션, 프레젠테이션 및 리더십 역량으로 다양한 이해관계자와 협업 능력을 보유하신 분",
+      "short": "센터장·운영팀·본사·업체 앞에서 숫자로 설명하고, 현장 지원 인력을 이끄는 능력.",
+      "why": "업무에 KPI 분석, 업체 성과 관리, 사내 조직과의 협업이 들어 있어 결과를 보고하고 설득할 일이 많습니다.[1]",
+      "how_far": "기술 용어 없이 '무엇이 언제 고쳐지고 그 사이엔 어떻게 일하면 되나'를 현장 관리자에게 말할 수 있어야 합니다 {추론}.",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "업무상 운전, 현장 지원 및 출장이 가능하신 분",
+      "short": "차로 센터 사이를 오가고 다른 센터 현장도 지원할 수 있어야 한다.",
+      "why": "공고 근무지는 대구3 물류센터(달성군 구지면)이고, 필요하면 인근 사업장을 포함한 쿠팡 전 사업장을 지원해야 한다고 적었습니다.[1] 대구 국가산업단지 안이라 대중교통보다 차가 편한 곳입니다 {추론}.",
+      "how_far": "운전면허와 장거리 출장이 가능한지가 실제 조건입니다 {추론}.",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "프로젝트 관리(PMP, PRINCE2 등) 또는 프로세스 개선(Lean, Six Sigma Green/Black Belt) 관련 자격을 보유하신 분",
+      "short": "프로젝트 관리(PMP 등)나 절차 개선(린·식스 시그마) 자격이 있으면 좋다.",
+      "why": "업무의 절반이 프로젝트와 절차 개선입니다.[1] PMP 는 학사 기준 3년 이상 프로젝트 이끈 경험과 35시간 교육을 요구하는 자격입니다.[26] 린·식스 시그마는 제조·물류에서 낭비와 편차를 줄이는 방법론이라 물류센터 운영팀과 같은 말을 쓰게 해 줍니다 {추론}.",
+      "how_far": "자격은 우대입니다. 없으면 '측정 → 원인 → 개선 → 정착' 순서로 고친 사례 하나를 숫자와 함께 준비하면 됩니다 {추론}.",
+      "refs": [
+        1,
+        26
+      ],
+      "study": [
+        "pmp"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "ITIL 기반 IT 서비스 운영 또는 대규모 EUC/Workplace Infrastructure 구축·전환(Migration) 프로젝트를 주도하신 분",
+      "short": "ITIL 식으로 IT 서비스를 운영했거나, 많은 직원 단말·업무 환경을 한꺼번에 바꾸는 이관을 이끌어 본 경험.",
+      "why": "ITIL 4 Foundation 은 장애·요청·변경·문제 같은 공통 용어를 다루는 입문 자격입니다(40문항·60분).[21] 대규모 이관은 예를 들어 SCCM 에서 Intune 으로, 사내 AD 에서 클라우드 계정으로 옮기는 일입니다.[9][13] {추론}",
+      "actually": {
+        "items": [
+          "**단계 나누기** — 시범 그룹 → 한 동 → 전체 순서로 옮기고, 단계마다 되돌리는 방법을 준비한다 {추론}.",
+          "**공존 기간** — 옛 도구와 새 도구가 같이 도는 동안 정책이 겹치지 않게 한다 {추론}."
+        ]
+      },
+      "refs": [
+        9,
+        13,
+        21
+      ],
+      "study": [
+        "itil4-foundation",
+        "configmgr",
+        "ms-intune"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "물류센터(FC), 배송센터(DS), 고객센터(Contact Center) 등 대규모 현장 운영 환경에 대한 IT 지원 경험을 보유하신 분",
+      "short": "사무실이 아니라 물류·배송·콜센터처럼 사람과 단말이 많고 쉬지 않는 현장을 지원해 본 경험.",
+      "why": "쿠팡 물류센터는 PDA 지시·로봇 운반·자동 포장이 맞물려 돌고,[6] 대구 센터만 해도 로봇 1,000여 대가 돈다고 보도됐습니다.[8] 사무실 IT 와 달리 한 번 멈추면 출고량이 바로 줄어듭니다 {추론}.",
+      "how_far": "교대 근무 시간 맞춰 지원하기, 예비품을 현장 가까이 두기, 작업을 멈추지 않고 교체하기 같은 현장 감각이 이 줄입니다 {추론}.",
+      "refs": [
+        6,
+        8
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "물류 운영 시스템(WMS, TMS, OMS 등)의 구축·운영 또는 지원 경험을 보유하신 분",
+      "short": "창고 관리(WMS)·운송 관리(TMS)·주문 관리(OMS) 시스템이 단말과 어떻게 이어지는지 알면 좋다.",
+      "why": "WMS(창고 관리 시스템)는 입고·보관·피킹·출고를 지시하고 기록하는 소프트웨어이고,[27] PDA 화면과 송장 프린터 출력이 그 결과입니다 {추론}. 단말 문제인지 시스템 문제인지 가르려면 흐름을 알아야 합니다 {추론}.",
+      "flows": [
+        {
+          "caption": "주문 하나가 현장 단말까지 오는 길 {추론}[27]",
+          "steps": [
+            "OMS · 주문 접수",
+            "WMS · 어느 선반에서 무엇을 집을지 지시",
+            "PDA · 작업자가 지시를 받고 바코드 스캔",
+            "송장 프린터 · 포장 상자에 송장 출력",
+            "TMS · 배송 경로·차량 배정"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "시스템 개발은 다른 팀 몫이고, 이 자리는 'PDA 가 지시를 못 받는다'가 무선·단말·WMS 중 어디 문제인지 1차로 가르는 수준입니다 {추론}.",
+      "refs": [
+        27
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Windows Autopilot, Apple DEP, ChromeOS Enterprise, OOBE 등 대규모 디바이스 자동화 배포 구축 경험을 보유하신 분",
+      "short": "기기를 상자에서 꺼내 켜기만 하면 회사 설정이 깔리는 자동 등록을 만들어 본 경험.",
+      "why": "OOBE(Out-of-Box Experience)는 새 기기를 처음 켤 때 나오는 설정 화면입니다. Autopilot 은 이 단계에서 Windows 기기를 회사 기기로 만들고,[10] 애플 자동 기기 등록(ADE, 옛 DEP)·ChromeOS zero-touch·Android zero-touch 도 같은 생각입니다.[11][17][18]",
+      "actually": {
+        "items": [
+          "**Windows Autopilot** — 기기 하드웨어 정보를 미리 등록해 두면 첫 부팅 때 Intune 정책이 깔린다.[10]",
+          "**Apple ADE** — 구매처가 기기를 회사 계정에 넣어 두고, 켜면 MDM 에 등록된다.[11]",
+          "**ChromeOS zero-touch** — 판매처가 미리 등록하고, 인터넷에 붙으면 스스로 회사 기기가 된다.[17]",
+          "**Android zero-touch** — 회사 소유 Android 를 첫 부팅 때 관리 기기로 등록한다 — PDA 수백 대에 쓰기 좋다.[18]"
+        ]
+      },
+      "how_far": "한 가지라도 실제로 구축해 몇 대를 몇 분 만에 준비했는지 말할 수 있으면 좋습니다 {추론}. 같은 회사 다른 IT 운영 공고들도 이 자동 배포를 언급하지 않거나 우대로 두었습니다.[3][4]",
+      "refs": [
+        3,
+        4,
+        10,
+        11,
+        17,
+        18
+      ],
+      "study": [
+        "md-102",
+        "apple-deploy",
+        "chromeos-zte",
+        "android-zt"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "IT 아웃소싱 및 벤더 관리(SLA, 계약, 성과 분석 등) 또는 원격 지원·셀프서비스(Self-Service) 플랫폼 구축·운영 경험을 보유하신 분",
+      "short": "IT 외주·업체를 계약·SLA 로 관리했거나, 직원이 스스로 해결하는 셀프서비스 창구를 만들어 본 경험.",
+      "why": "업무 6번(업체 관리)의 우대판입니다.[1] 셀프서비스 포털은 비밀번호 초기화·간단한 요청을 직원이 직접 처리해 헬프데스크 티켓을 줄입니다 — ServiceNow 같은 ITSM 제품이 이런 창구를 제공합니다.[34] {추론}",
+      "actually": {
+        "items": [
+          "**계약** — 응답·처리 시간, 예비품 보유량, 벌점 조항을 계약에 넣는다 {추론}.",
+          "**원격 지원** — 관리 도구로 원격 접속해 현장에 가지 않고 푸는 비율을 높인다.[14]",
+          "**셀프서비스** — 자주 묻는 문제와 해결법, 요청 양식을 한 화면에.[34]"
+        ]
+      },
+      "refs": [
+        1,
+        14,
+        34
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "iso19770",
+      "title": "ISO/IEC 19770-1:2017 IT asset management — Part 1: IT asset management systems — Requirements",
+      "by": "ISO/IEC · 2017",
+      "kind": "doc",
+      "url": "https://www.iso.org/standard/68531.html",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "자산 생애주기·감사 업무의 국제 기준. 본문은 유료라 ISO 페이지의 범위 설명과 '계획-실행-점검-개선' 구조만 먼저 잡아도 업무①②의 말이 정리된다."
+    },
+    {
+      "id": "zebra-stagenow",
+      "title": "StageNow — Getting Started",
+      "by": "Zebra TechDocs",
+      "kind": "doc",
+      "url": "https://techdocs.zebra.com/stagenow/latest/gettingstarted/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "업무용 Android 단말에 바코드·파일로 설정을 넣는 방법. 현장 PDA 를 대량으로 준비하는 감을 잡는다(쿠팡이 이 제품을 쓴다는 공개 자료는 없다)."
+    },
+    {
+      "id": "android-zt",
+      "title": "Zero-touch enrollment for IT admins",
+      "by": "Google · Android Enterprise 도움말",
+      "kind": "doc",
+      "url": "https://support.google.com/work/android/answer/7514005",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 소유 Android 를 첫 부팅 때 관리 기기로 만드는 공식 설명. 우대사항의 대량 자동 배포 줄과 PDA 운영 요건에."
+    },
+    {
+      "id": "chromeos-zte",
+      "title": "ChromeOS zero-touch enrollment",
+      "by": "Google · Chrome Enterprise 도움말",
+      "kind": "doc",
+      "url": "https://support.google.com/chrome/a/answer/10130175",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공고가 든 ChromeOS Enterprise 자동 등록의 흐름(토큰·판매처 사전 등록·상태)."
+    },
+    {
+      "id": "ms-intune",
+      "title": "What is Microsoft Intune?",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "EUC 관리 도구 요건의 첫 문서. 구성 프로필·준수 정책·앱 배포가 각각 무엇인지 갈라 둔다."
+    },
+    {
+      "id": "configmgr",
+      "title": "Introduction to Configuration Manager",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/mem/configmgr/core/understand/introduction",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공고의 SCCM/MECM. 사내 서버 기반 배포가 Intune 과 무엇이 다른지 알아야 대규모 이관 우대 줄을 설명할 수 있다."
+    },
+    {
+      "id": "md-102",
+      "title": "Microsoft 365 Certified: Endpoint Administrator Associate (MD-102)",
+      "by": "Microsoft Learn",
+      "kind": "course",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "자격요건의 'Microsoft 기술 인증' 후보. Autopilot·Intune·업데이트·엔드포인트 보안을 묶은 무료 학습 경로가 붙어 있다."
+    },
+    {
+      "id": "apple-deploy",
+      "title": "Apple Platform Deployment",
+      "by": "Apple",
+      "kind": "doc",
+      "url": "https://support.apple.com/guide/deployment/welcome/web",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Apple DEP(지금 이름 ADE)·MDM 프로필의 공식 안내. 자동 배포 우대 줄의 애플 쪽."
+    },
+    {
+      "id": "jamf-docs",
+      "title": "Jamf Pro Documentation",
+      "by": "Jamf",
+      "kind": "doc",
+      "url": "https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Jamf_Pro_Documentation",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공고가 이름을 든 애플 기기 관리 도구. 스마트 그룹·정책·구성 프로필 장을 먼저."
+    },
+    {
+      "id": "ccna",
+      "title": "CCNA (200-301) Exams and Training",
+      "by": "Cisco",
+      "kind": "course",
+      "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/exams-and-training.html",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "why": "자격요건의 'Cisco 기술 인증' 후보. 유무선·IP·접근 제어 기초를 한 범위표로 잡는다."
+    },
+    {
+      "id": "itil4-foundation",
+      "title": "ITIL 4 Foundation",
+      "by": "PeopleCert",
+      "kind": "course",
+      "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "why": "장애·문제·변경·SLA 공통 용어. 업무③④⑤와 ITIL 우대 줄을 위한 기본."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Site Reliability Engineering — Chapter 15. Postmortem Culture: Learning from Failure",
+      "by": "Google · O'Reilly",
+      "kind": "doc",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "문제 관리의 사후 보고서를 사람 탓 없이 쓰는 법. 반복 장애를 없앤 사례를 정리할 때 틀로 쓴다."
+    },
+    {
+      "id": "pmp",
+      "title": "Project Management Professional (PMP)",
+      "by": "PMI",
+      "kind": "course",
+      "url": "https://www.pmi.org/certifications/project-management-pmp",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "우대사항 첫 줄의 자격. 응시 조건(경력·35시간 교육)을 보고 지금 경력으로 가능한지부터 본다."
+    },
+    {
+      "id": "nist-80088",
+      "title": "NIST SP 800-88 Rev. 2 Guidelines for Media Sanitization",
+      "by": "NIST · 2025",
+      "kind": "doc",
+      "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "자산 생애주기 끝(폐기)의 데이터 파기 기준. 컴플라이언스 유지 요건을 설명할 근거."
+    },
+    {
+      "id": "network-1pct",
+      "title": "성공과 실패를 결정하는 1%의 네트워크 원리",
+      "by": "Tsutomu Tone · 성안당",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%84%B1%EA%B3%B5%EA%B3%BC%20%EC%8B%A4%ED%8C%A8%EB%A5%BC%20%EA%B2%B0%EC%A0%95%ED%95%98%EB%8A%94%201%25%EC%9D%98%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9B%90%EB%A6%AC",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "LAN·스위치·라우터·인터넷을 지나는 길을 순서대로. 유무선 네트워크 지원 요건의 바탕(절판·품절이면 도서관)."
+    },
+    {
+      "id": "infra-book",
+      "title": "그림으로 공부하는 IT 인프라 구조 (개정판)",
+      "by": "야마자키 야스시 외 · 김완섭 옮김 · 제이펍 · 2020",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B7%B8%EB%A6%BC%EC%9C%BC%EB%A1%9C%20%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94%20IT%20%EC%9D%B8%ED%94%84%EB%9D%BC%20%EA%B5%AC%EC%A1%B0",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "서버·네트워크·스토리지가 어떻게 이어지는지 그림으로. 서버·스토리지 지원 요건의 바탕 그림."
+    },
+    {
+      "id": "powershell",
+      "title": "What is PowerShell?",
+      "by": "Microsoft Learn",
+      "kind": "doc",
+      "url": "https://learn.microsoft.com/en-us/powershell/scripting/overview",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "자산 대조·보고를 자동화하는 스크립트 언어. 업무②의 '자동화 기반 운영 체계'를 손으로 만들어 볼 도구."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "1단계 · ITIL 용어와 현장 지원 절차",
+      "time": "2주",
+      "goal": "장애·요청·변경·문제를 구분하고, 우선순위별 목표 시간과 지킨 비율을 계산해 보고할 수 있다.",
+      "task": "가상 물류센터 티켓 30건(PDA·프린터·무선·PC)을 만들어 장애/요청으로 나누고, 우선순위별 SLA 달성률과 반복 장애 상위 3개를 뽑아 한 장 보고서로 만든다.",
+      "resources": [
+        "itil4-foundation",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "title": "2단계 · 단말 관리 도구와 자동 등록",
+      "time": "3~4주",
+      "goal": "Windows·Android·ChromeOS 각각 '처음 켜서 회사 기기가 되기까지'를 설명하고 준수 정책을 만든다.",
+      "task": "체험 테넌트의 가상 PC 한 대를 Intune 에 Autopilot 식으로 등록하고 암호화·OS 버전 준수 정책을 건다. Android 는 zero-touch 와 StageNow 문서를 읽고 PDA 100대 준비 절차서를 한 장으로 쓴다.",
+      "resources": [
+        "md-102",
+        "ms-intune",
+        "configmgr",
+        "android-zt",
+        "zebra-stagenow",
+        "chromeos-zte"
+      ]
+    },
+    {
+      "title": "3단계 · 자산 생애주기와 감사 자동화",
+      "time": "2주",
+      "goal": "자산 목록·MDM 기록을 대조해 분실·누락·장기 미접속 기기를 자동으로 뽑고 폐기 기준을 정할 수 있다.",
+      "task": "가상 자산 목록 CSV 200줄과 MDM 접속 기록 CSV 를 만들어 대조 스크립트(PowerShell 또는 파이썬)를 쓰고, 동별 가용 단말·예비품 현황 표와 폐기 절차서를 만든다.",
+      "resources": [
+        "iso19770",
+        "powershell",
+        "nist-80088"
+      ]
+    },
+    {
+      "title": "4단계 · 센터 네트워크 1차 대응",
+      "time": "3주",
+      "goal": "'PDA 가 지시를 못 받는다'를 무선·단말·망 나누기·시스템 중 어디 문제인지 좁혀 넘길 수 있다.",
+      "task": "가상 센터 평면(입고·보관·출고 구역)에 AP·스위치·VLAN(PDA·프린터·사무)을 그려 보고, 무선 끊김·IP 못 받음·WMS 응답 없음 세 증상의 원인 좁히기 런북을 쓴다.",
+      "resources": [
+        "network-1pct",
+        "infra-book",
+        "ccna"
+      ]
+    },
+    {
+      "title": "5단계 · 자격과 프로젝트 사례 정리 (선택)",
+      "time": "계속",
+      "goal": "MD-102 또는 CCNA 중 하나를 따고, 이끈 프로젝트 하나를 숫자로 설명할 수 있다.",
+      "task": "지금까지 한 일 중 이관·자동화 사례 하나를 '배경 → 계획 → 실행 → 숫자 결과 → 다른 곳에 퍼뜨린 것' 순서로 한 장에 쓴다.",
+      "resources": [
+        "md-102",
+        "ccna",
+        "pmp"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 연봉이 없다. 쿠팡(주) 집계 초봉 **약 3,531만원**·평균 **약 5,175만원**, 국민연금 기준 추정 평균 약 5,252만~5,856만원은 모두 현장 인력이 섞인 회사 전체 값이라 12년차 Staff 자리와 거리가 멀다",
+    "rows": [
+      {
+        "label": "쿠팡(주) 신입 초봉",
+        "value": "약 3,531만원",
+        "amount": 3531,
+        "basis": "공공데이터 집계",
+        "note": "자소설닷컴이 공공데이터로 계산한 값. 기준 연도·직군 구분이 없다 [29]"
+      },
+      {
+        "label": "쿠팡(주) 직원 평균",
+        "value": "약 5,175만원",
+        "amount": 5175,
+        "basis": "공공데이터 집계",
+        "note": "같은 집계의 평균. 경력직·전 직군이 섞인 회사 전체 값이다 [29]"
+      },
+      {
+        "label": "쿠팡(주) 국민연금 기준 평균 (원티드)",
+        "value": "약 5,856만원",
+        "amount": 5856,
+        "basis": "국민연금 가입 정보 추정 · 2026년 9월",
+        "note": "원티드가 국민연금 납부액으로 추정한 값(직원 약 1만 1천 명). 보험료 상한 때문에 고연봉자는 낮게 잡힌다 [30]"
+      },
+      {
+        "label": "쿠팡(주) 국민연금 기준 추정 평균",
+        "value": "약 5,252만원",
+        "amount": 5252,
+        "basis": "국민연금 가입 정보 추정 · 2026년 10월",
+        "note": "국민연금 가입 사업장 자료(가입자 11,138명)의 월 신고 소득으로 계산한 추정치. 상한 때문에 고연봉자는 낮게 잡힌다 [31]"
+      },
+      {
+        "label": "쿠팡풀필먼트서비스 국민연금 기준 추정 평균",
+        "value": "약 3,558만원",
+        "amount": 3558,
+        "basis": "국민연금 가입 정보 추정 · 2026년 10월",
+        "peer": true,
+        "note": "물류센터를 운영하는 계열사(가입자 47,888명, 업종 '화물 포장·검수'). 현장 작업 인력이 대부분이라 이 자리와 다르다 [31]"
+      }
+    ],
+    "how": "쿠팡(주)은 미국 상장사 쿠팡 Inc. 의 국내 자회사라 국내 사업보고서의 '직원 1인 평균 급여'가 없다 — **공시 숫자 없음**. 공고는 어느 법인 소속인지 적지 않았고(서류 반환 메일은 coupang.com), 직급과 업무 범위는 경력을 보고 최종 합격 전에 알려 준다고 적었다 [1]. 위 값은 모두 초봉이 아니거나 회사 전체 평균이라 12년 이상 경력자의 금액으로 읽으면 안 된다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "근무",
+        "detail": "주 5일 유연근무제"
+      },
+      {
+        "name": "휴가",
+        "detail": "사유 없이 연차 사용"
+      },
+      {
+        "name": "보험",
+        "detail": "임직원 단체 상해보험, 직계가족 실손보험 지원"
+      },
+      {
+        "name": "쇼핑",
+        "detail": "쿠팡 구매금액 5% 캐시백(연 최대 400만원)"
+      },
+      {
+        "name": "건강",
+        "detail": "연 1회 건강검진"
+      },
+      {
+        "name": "상여·경조",
+        "detail": "명절 상여금, 경조금·경조휴가"
+      },
+      {
+        "name": "동호회",
+        "detail": "사내 동호회와 동호회비 지원"
+      },
+      {
+        "name": "배움",
+        "detail": "사내 기술 공유 스터디, 외국어·직무 교육 프로그램"
+      },
+      {
+        "name": "사내 시설",
+        "detail": "휴게 공간, 커피·차·간식, 사내 식당"
+      }
+    ],
+    "note": "이 공고에는 복리후생 칸이 없다 [1]. 위 항목은 쿠팡(주) 다른 공고의 '혜택 및 복지' 칸(2026-11) [33]과 쿠팡 채용 사이트 안내 [32]다. 물류센터 현장 자리·소속 법인에 그대로 적용되는지(특히 유연근무)는 처우 단계에서 확인한다 {추론}."
+  },
+  "location": {
+    "name": "쿠팡 대구3 물류센터",
+    "address": "대구광역시 달성군 구지면 국가산단대로46길 113",
+    "map_url": "https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%20%EB%8B%AC%EC%84%B1%EA%B5%B0%20%EA%B5%AC%EC%A7%80%EB%A9%B4%20%EA%B5%AD%EA%B0%80%EC%82%B0%EB%8B%A8%EB%8C%80%EB%A1%9C46%EA%B8%B8%20113",
+    "near": "대구국가산업단지 안 — 대중교통보다 차로 다니는 곳 {추론}",
+    "note": "주소는 이 공고의 근무지 표기다. 필요하면 인근 사업장을 포함한 쿠팡 전 사업장을 지원해야 한다 [1]. 쿠팡은 2022년 같은 구지면 대구국가산업단지에 대구 첨단물류센터를 열었다 [7]."
+  },
+  "fit": {
+    "good": [
+      "기기 수백 대의 목록과 실물이 딱 맞을 때 만족하는 사람[1]",
+      "같은 고장이 세 번 나면 절차·자동화로 없애고 싶어지는 사람",
+      "물류 현장의 속도(교대 근무·출고 마감)에 맞춰 움직이는 게 괜찮은 사람[1][6]",
+      "업체와 운영팀 사이에서 숫자로 조율하는 일이 맞는 사람[1]"
+    ],
+    "hard": [
+      "서비스 코드를 짜는 개발 자리가 아니다 — 현장 IT 운영 자리다[1]",
+      "운전·출장·유연 근무가 조건이라 사무실에만 있을 수 없다[1]",
+      "경력 12년 이상 요건이 같은 회사 다른 IT 운영 자리(7년)보다 높다[1][3]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "PDA 500대를 새로 받았습니다. 상자에서 꺼내 현장에 나가기까지 어떻게 준비하고 몇 명이 며칠 걸리나요?",
+      "a": "자동 배포 우대 줄과 자산 생애주기 업무 — zero-touch·StageNow·자산 등록.[18][19]"
+    },
+    {
+      "q": "자산 목록에는 있는데 관리 도구에 몇 주째 안 보이는 단말이 30대입니다. 무엇부터 하나요?",
+      "a": "업무② 자산 감사 — 대조와 개선 과제.[20]"
+    },
+    {
+      "q": "출고동 B 구역에서만 PDA 무선이 하루 세 번씩 끊깁니다. 장애 대응과 문제 관리를 어떻게 나누겠어요?",
+      "a": "업무④ 장애·문제 관리와 네트워크 팀 협력.[5][21]"
+    },
+    {
+      "q": "프린터 수리 업체가 처리 시간을 계속 넘깁니다. 무엇을 근거로 어떻게 이야기하나요?",
+      "a": "업무⑥ SLA 와 운영 성과 관리.[1]"
+    },
+    {
+      "q": "SCCM 으로 관리하던 PC 를 Intune 으로 옮긴다면 어떤 순서로 하겠어요?",
+      "a": "대규모 EUC 이관 우대 줄.[9][13]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Coupang Careers · Staff IT Operations Engineer (대구3 물류센터)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8436068",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "업무·자격·우대·근무지(달성군 구지면)·전형(서류 → 직무 적합성 → 핵심 역량)"
+    },
+    {
+      "n": 2,
+      "title": "Coupang Careers · Staff IT Operations Engineer (대구 물류센터)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8404550",
+      "kind": "posting",
+      "note": "같은 근무지·같은 자격요건의 앞선 공고"
+    },
+    {
+      "n": 3,
+      "title": "Coupang Careers · Staff IT Operations Engineer (Taipei, Taiwan)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8219933",
+      "kind": "posting",
+      "date": "2026-11",
+      "note": "7년 이상, 업체·SLA 관리"
+    },
+    {
+      "n": 4,
+      "title": "Coupang Careers · Staff IT Operation Engineer (Washington DC, USA)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8360398",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "7년 이상, 업체 관리"
+    },
+    {
+      "n": 5,
+      "title": "Coupang Careers · Senior, Network Engineer (Fulfillment and Logistics Network Engineering)",
+      "url": "https://www.coupang.jobs/en/jobs/?gh_jid=8413572",
+      "kind": "posting",
+      "date": "2026-11",
+      "note": "물류센터 유무선 망·방화벽·접근 제어를 맡는 같은 회사 팀"
+    },
+    {
+      "n": 6,
+      "title": "Coupang Careers · A symphony of people and technology: an inside look at a Coupang fulfillment center",
+      "url": "https://www.coupang.jobs/en/life-at-coupang/coupang-news/a-symphony-of-people-and-technology-an-inside-look-at-a-coupang-fulfillment-center/",
+      "kind": "company",
+      "date": "2022-11-20",
+      "note": "PDA 로 작업 지시, AGV 운반, 자동 포장"
+    },
+    {
+      "n": 7,
+      "title": "바이라인네트워크 · 쿠팡이 '대구 첨단풀필먼트센터'에 3200억원 투자하는 이유",
+      "url": "https://byline.network/2022/03/24-180/",
+      "kind": "news",
+      "date": "2022-03-24",
+      "note": "달성군 구지면 대구국가산업단지, 3,200억 원 이상, AGV·소팅 봇·무인 지게차. 검색 요약으로 확인"
+    },
+    {
+      "n": 8,
+      "title": "지디넷코리아 · 쿠팡, 아시아 최대 규모 '대구 풀필먼트센터' 공개",
+      "url": "https://zdnet.co.kr/view/?no=20230207082554",
+      "kind": "news",
+      "date": "2023-02-07",
+      "note": "축구장 46개 넓이, 로봇 1,000여 대(같은 날 머니투데이 르포와 같은 내용). 검색 요약으로 확인"
+    },
+    {
+      "n": 9,
+      "title": "Microsoft Learn · What is Microsoft Intune?",
+      "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/what-is-intune",
+      "kind": "reference"
+    },
+    {
+      "n": 10,
+      "title": "Microsoft Learn · Overview of Windows Autopilot",
+      "url": "https://learn.microsoft.com/en-us/autopilot/overview",
+      "kind": "reference"
+    },
+    {
+      "n": 11,
+      "title": "Apple Support · Automated Device Enrollment and device management",
+      "url": "https://support.apple.com/guide/deployment/intro-to-automated-device-enrollment-dep73069dd57/web",
+      "kind": "reference"
+    },
+    {
+      "n": 12,
+      "title": "Jamf · Jamf Pro Documentation",
+      "url": "https://learn.jamf.com/r/en-US/jamf-pro-documentation-current/Jamf_Pro_Documentation",
+      "kind": "reference"
+    },
+    {
+      "n": 13,
+      "title": "Microsoft Learn · Introduction to Configuration Manager",
+      "url": "https://learn.microsoft.com/en-us/mem/configmgr/core/understand/introduction",
+      "kind": "reference"
+    },
+    {
+      "n": 14,
+      "title": "ManageEngine · Endpoint Central Overview",
+      "url": "https://www.manageengine.com/products/desktop-central/desktop-administration-overview.html",
+      "kind": "reference",
+      "note": "서버·데스크톱·휴대기기를 한 콘솔에서 관리·원격 지원"
+    },
+    {
+      "n": 15,
+      "title": "Omnissa · Workspace ONE",
+      "url": "https://www.omnissa.com/workspace-one/",
+      "kind": "reference",
+      "note": "옛 VMware Workspace ONE"
+    },
+    {
+      "n": 16,
+      "title": "Microsoft Learn · Active Directory Domain Services overview",
+      "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "Google · ChromeOS zero-touch enrollment",
+      "url": "https://support.google.com/chrome/a/answer/10130175",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Google · Zero-touch enrollment for IT admins (Android Enterprise)",
+      "url": "https://support.google.com/work/android/answer/7514005",
+      "kind": "reference"
+    },
+    {
+      "n": 19,
+      "title": "Zebra TechDocs · StageNow Getting Started",
+      "url": "https://techdocs.zebra.com/stagenow/latest/gettingstarted/",
+      "kind": "reference",
+      "note": "다른 회사 제품 — 업무용 Android 단말 설정을 바코드·파일로 넣는 도구"
+    },
+    {
+      "n": 20,
+      "title": "ISO/IEC 19770-1:2017 · IT asset management systems — Requirements",
+      "url": "https://www.iso.org/standard/68531.html",
+      "kind": "reference",
+      "date": "2017-12",
+      "note": "모든 IT 자산·규모에 적용, PDCA 구조, 2024 재확인"
+    },
+    {
+      "n": 21,
+      "title": "PeopleCert · ITIL 4 Foundation",
+      "url": "https://www.peoplecert.org/browse-certifications/it-governance-and-service-management/ITIL-1/itil-4-foundation-2565",
+      "kind": "reference"
+    },
+    {
+      "n": 22,
+      "title": "Google SRE Book · 15장 Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "Microsoft Learn · Require device compliance with Conditional Access",
+      "url": "https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-all-users-device-compliance",
+      "kind": "reference"
+    },
+    {
+      "n": 24,
+      "title": "Cisco · CCNA Exams and Training",
+      "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/exams-and-training.html",
+      "kind": "reference",
+      "note": "200-301, 120분, 네트워크 기초·접근·IP 연결·보안 기초·자동화"
+    },
+    {
+      "n": 25,
+      "title": "Microsoft Learn · Endpoint Administrator Associate (MD-102)",
+      "url": "https://learn.microsoft.com/en-us/credentials/certifications/modern-desktop/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "PMI · Project Management Professional (PMP) — How to apply",
+      "url": "https://www.pmi.org/certifications/project-management-pmp/how-to-apply",
+      "kind": "reference",
+      "note": "학사 기준 36개월 프로젝트 경험 + 35시간 교육"
+    },
+    {
+      "n": 27,
+      "title": "Wikipedia · Warehouse management system",
+      "url": "https://en.wikipedia.org/wiki/Warehouse_management_system",
+      "kind": "reference"
+    },
+    {
+      "n": 28,
+      "title": "NIST SP 800-88 Rev. 2 · Guidelines for Media Sanitization",
+      "url": "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+      "kind": "reference",
+      "date": "2025-09"
+    },
+    {
+      "n": 29,
+      "title": "자소설닷컴 · 쿠팡 연봉(공공데이터 집계: 초봉·평균)",
+      "url": "https://jasoseol.com/companies/192",
+      "kind": "reference",
+      "note": "같은 회사 다른 풀이와 같은 값"
+    },
+    {
+      "n": 30,
+      "title": "원티드 · 쿠팡 회사 정보 (국민연금 기준 평균 연봉)",
+      "url": "https://www.wanted.co.kr/company/53",
+      "kind": "reference",
+      "note": "2026-09 갱신 값을 2026-11-26 수집"
+    },
+    {
+      "n": 31,
+      "title": "공공데이터포털 · 국민연금공단 국민연금 가입 사업장 내역",
+      "url": "https://www.data.go.kr/data/15083277/fileData.do",
+      "kind": "reference",
+      "date": "2026-10",
+      "note": "쿠팡 주식회사(광진구)·쿠팡풀필먼트서비스 유한회사(송파구) 행, 평균 소득은 월 신고 소득으로 계산한 추정"
+    },
+    {
+      "n": 32,
+      "title": "Coupang Careers · Why Coupang",
+      "url": "https://www.coupang.jobs/kr/why-coupang/",
+      "kind": "company",
+      "note": "복지 항목(금액 없음)"
+    },
+    {
+      "n": 33,
+      "title": "원티드 · [쿠팡] 카탈로그 Taxonomy 및 데이터 분석 PM",
+      "url": "https://www.wanted.co.kr/wd/396324",
+      "kind": "posting",
+      "date": "2026-11",
+      "note": "같은 회사 다른 공고의 '혜택 및 복지' 칸"
+    },
+    {
+      "n": 34,
+      "title": "ServiceNow · Product Documentation",
+      "url": "https://www.servicenow.com/docs/",
+      "kind": "reference"
+    },
+    {
+      "n": 35,
+      "title": "바이라인네트워크 · 쿠팡, 향후 3년간 물류 인프라 3조원 투자…2027년 5000만 인구 로켓배송",
+      "url": "https://byline.network/2024/03/27_3992761/",
+      "kind": "news",
+      "date": "2024-03-27",
+      "note": "30개 지역 100여 개 물류 인프라, 9개 지역 신규"
+    }
+  ],
+  "caveat": "쿠팡이 물류센터 현장 IT 운영을 직접 설명한 기술 블로그·발표 영상은 찾지 못했습니다(받은 영상 없음). 현장 모습은 이 공고, 쿠팡 채용 사이트의 물류센터 소개 글, 같은 회사 물류 네트워크·해외 IT 운영 공고, 대구 센터 보도로 보였고, 일의 방법은 마이크로소프트·애플·구글·Zebra·ISO·PeopleCert·PMI·Cisco 공식 문서로 '보통 이런 것'을 보였습니다. 대구 센터가 실제로 쓰는 PDA 기종·관리 도구·티켓 시스템·업체는 공개되지 않았습니다. 대구 센터의 로봇 수·넓이는 2022~2023년 보도라 지금은 다를 수 있습니다."
+}

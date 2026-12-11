@@ -1,0 +1,1609 @@
+{
+ "id": "mongodb-salesforce-developer-gtm-gurugram",
+ "company": "MongoDB",
+ "role": "Salesforce 개발자 III",
+ "team": "CRM Technologies 팀 · GTM Technology (구르가온)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8122751"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "웹 폼·행사로 들어온 잠재 고객(리드)이 **보강 → 기존 계정과 매칭 → 담당 영업에게 배정 → 전환**되고, 그 매출이 어느 캠페인 덕인지 세는 **Salesforce 위의 깔때기 위쪽 시스템**을 만듭니다. 파트너 포털·영역 배정·연동도 맡습니다.[1]",
+  "env": "Salesforce(Apex·LWC·Flow) + LeanData·FCI·Ortoo·Outreach 같은 Salesforce 앱, 바깥 연동은 Python·JavaScript. 인도 구르가온 하이브리드 근무.[1]",
+  "oneline": "마케팅·영업 운영의 규칙을 Salesforce 로 옮기는 개발자. **PD I 이상 자격증이 필수**입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and support solutions for top-of-funnel and marketing operations processes",
+   "short": "웹 폼에 들어온 사람이 영업 담당자에게 닿기까지, 그 '깔때기 위쪽' 시스템을 만든다.",
+   "why": "MongoDB CRM Technologies 팀은 마케팅 접점부터 리드 관리·영업·갱신까지 고객 생애 전체를 Salesforce 로 돌립니다. 이 자리는 그중 **깔때기 위쪽(top-of-funnel, 아직 고객이 아닌 잠재 고객 단계)**과 리드가 매출이 되는 흐름을 맡는다고 공고가 밝힙니다.[1]",
+   "actually": {
+    "items": [
+     "리드가 어디서 들어왔는지(웹 폼·행사·무료 체험) 기록하고 Salesforce 에 리드로 만든다.",
+     "회사 정보를 붙이고(보강) 이미 있는 고객 계정과 맞춘 뒤 담당자에게 보낸다.",
+     "마케팅이 '쓸 만한 리드(MQL)'로 판정하는 조건을 자동화한다.",
+     "마케팅 운영(Marketing Ops)이 요청한 규칙 변경을 받아 만들고 배포한다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "리드가 매출이 되기까지 — 이 자리가 맡는 칸 {추론}[1][9]",
+     "steps": [
+      "유입 · 웹 폼·행사·광고에서 들어온 사람",
+      "보강(enrichment) · 회사·직원 수·업종 붙이기",
+      "매칭 · 이미 있는 계정·리드와 맞추기",
+      "배정(routing) · 담당 영업에게 보내기",
+      "자격 판정 · MQL → SQL",
+      "전환 · 리드를 계정·연락처·기회로",
+      "귀속 · 매출을 캠페인에 나눠 붙이기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "규칙(누가 어떤 리드를 받나, MQL 기준)은 Marketing Ops·Revenue Ops 가 정하고, 개발자는 그것을 Salesforce 설정·코드·연동으로 옮기고 운영합니다.[1] {추론}",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "th-campaign",
+    "sf-trailhead"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and enhance lead capture, lead conversion, routing, qualification, scoring, and lifecycle management capabilities",
+   "short": "리드를 받고·고르고·점수 매기고·담당자에게 보내고·전환하는 전 과정을 만든다.",
+   "why": "리드가 늦게 가거나 엉뚱한 사람에게 가면 영업 기회가 식습니다. 이 일은 업무 목록 아래 '맡을 능력' 첫 줄에도 다시 나올 만큼 이 자리의 중심입니다.[1]",
+   "actually": {
+    "items": [
+     "**수집** — 폼·행사 목록·무료 체험 가입을 리드로 만든다(외부 ID 로 중복 방지).",
+     "**자격 판정·점수** — 직원 수·업종·행동(웨비나 참석, 가격 페이지 방문)으로 점수를 매겨 MQL 로 올린다.",
+     "**배정** — 이미 고객인 회사면 그 계정 담당에게, 아니면 지역·규모 규칙과 라운드 로빈으로.[7][8]",
+     "**전환** — 리드를 계정·연락처·기회로 바꿀 때 필드를 옮기고 기존 계정에 붙인다.[7]",
+     "**생애 단계** — Inquiry → MQL → SAL → SQL → Won 같은 단계 변화를 날짜와 함께 남긴다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가중 라운드 로빈 — 근무 중인 담당자에게만, 가중치만큼",
+     "body": "Ortoo 류 배정 앱의 기본 규칙(돌아가며·가중치·근무 여부)을 작게 흉내 낸 것입니다.[8] Chen 은 휴가라 빠졌습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from itertools import cycle\n\nreps = [(\"Asha\", 2, True), (\"Ben\", 1, True), (\"Chen\", 1, False)]  # 이름, 가중치, 근무 중\nslots = [name for name, w, on in reps if on for _ in range(w)]\nrr = cycle(slots)\nfor lead in [f\"L{i}\" for i in range(1, 7)]:\n    print(lead, \"->\", next(rr))\n\n# L1 -> Asha / L2 -> Asha / L3 -> Ben / L4 -> Asha / L5 -> Asha / L6 -> Ben"
+    }
+   ],
+   "how_far": "점수 규칙·MQL 문턱은 마케팅이 정합니다. 개발자는 규칙이 바뀌어도 코드를 다시 짜지 않게 **설정으로 바꿀 수 있는 구조**를 만들고, 바뀐 날 이후 숫자가 어떻게 달라졌는지 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "leandata-docs",
+    "th-apex-triggers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Administer and integrate marketing and enrichment platforms such as FCI, LeanData, Ortoo, and related GTM applications",
+   "short": "FCI(귀속 분석)·LeanData(매칭·배정)·Ortoo(라운드 로빈) 같은 Salesforce 앱을 설정하고 엮는다.",
+   "why": "세 도구 모두 Salesforce 안에서 도는 앱입니다. 이 팀은 직접 다 만들지 않고 이런 앱을 붙여 쓰므로, 앱 설정과 앱 사이의 순서를 아는 사람이 필요합니다.[1]",
+   "actually": {
+    "items": [
+     "**FCI(Full Circle Insights)** — 캠페인 멤버에 응답 여부와 깔때기 단계(Inquiry·MQL·SAL·SQL·Won) 체크·날짜 필드를 붙여 단계를 건너뛰지 않게 세고, 기회 금액을 응답한 캠페인에만 귀속한다.[9]",
+     "**LeanData** — Salesforce 안의 FlowBuilder 그래프로 리드를 계정에 퍼지 매칭(이름·도메인이 조금 달라도 맞추기)하고, 계정 담당·계정 팀에 보내거나 연락처로 전환한다.[7]",
+     "**Ortoo(Q-assign)** — 가중치·근무 가능 여부를 본 라운드 로빈·부하 분산 배정.[8]",
+     "같은 리드를 두 앱이 동시에 고치지 않게 실행 순서를 정하는 것이 관리의 핵심이다 {추론}."
+    ],
+    "intro": "공고가 이름을 든 도구가 하는 일(각 회사 공개 문서 기준). MongoDB 의 실제 설정은 공개되지 않았습니다."
+   },
+   "how_far": "앱을 처음부터 만드는 게 아니라 **관리(administer)**와 **통합(integrate)** 입니다. 앱 문서를 읽고 설정을 바꾸고, 앱이 못 하는 부분만 Apex·Flow 로 채우는 수준 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "leandata-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain integrations between Salesforce, marketing automation, enrichment, outreach, analytics, data, and downstream business systems",
+   "short": "Salesforce 와 마케팅 자동화·보강·아웃리치·분석·데이터 시스템 사이를 잇는다.",
+   "why": "MongoDB 영업이 쓰는 내부 AI 도구 Holly 는 Salesforce·캘린더·Zoom·Salesloft·회의 녹취를 한데 읽습니다 — 영업 데이터가 Salesforce 밖 여러 곳에 흩어져 있다는 뜻입니다.[3] 계정 잠재 지출을 보여 주는 내부 앱 Argos 도 여러 데이터 원천과 Scalestack 데이터를 모읍니다.[4][5]",
+   "actually": {
+    "items": [
+     "마케팅 자동화 → Salesforce: 폼 응답·캠페인 참여를 리드·캠페인 멤버로.",
+     "보강 서비스 → Salesforce: 직원 수·업종·본사 국가를 계정에.[5]",
+     "아웃리치(Outreach) ↔ Salesforce: 양방향 동기화, 활동(task)은 Outreach 에서 Salesforce 로만.[10]",
+     "Salesforce → 데이터 웨어하우스·분석: 깔때기·귀속 보고용.",
+     "Salesforce → 하류 업무 시스템: 계약·청구 등 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "연동 방향 {추론}[10][17]",
+     "steps": [
+      "마케팅 자동화 · 폼·캠페인",
+      "Salesforce · 리드·계정·캠페인",
+      "Outreach · 시퀀스·활동",
+      "데이터·분석 · 깔때기 보고"
+     ]
+    }
+   ],
+   "how_far": "연동마다 **누가 원본인가(source of truth)**, 실패하면 어떻게 다시 보내나, 오류를 어디서 보나를 적을 수 있어야 합니다.[17] {추론}",
+   "refs": [
+    3,
+    4,
+    5,
+    10,
+    17
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support campaign management, campaign attribution, audience segmentation, campaign member management, and marketing performance workflows",
+   "short": "캠페인과 캠페인 멤버를 관리하고, 어떤 캠페인이 매출을 만들었나 세는 흐름을 지원한다.",
+   "why": "Salesforce 캠페인은 마케팅 활동(웨비나·광고·행사)을 기록하고 성과를 추적하는 단위이고, 캠페인 멤버가 '누가 그 활동에 반응했나'입니다.[25] FCI 같은 귀속 도구는 이 캠페인 멤버 위에서 단계와 금액을 셉니다.[9]",
+   "actually": {
+    "items": [
+     "캠페인 계층(분기 → 채널 → 개별 행사)과 이름 규칙을 지킨다.",
+     "행사 참석 명단을 캠페인 멤버로 올리고 상태(초대·등록·참석)를 맞춘다.",
+     "세그먼트 — 업종·지역·단계로 대상 목록을 뽑아 마케팅 자동화로 넘긴다.",
+     "귀속 — 기회 금액을 접점 캠페인에 나눠 붙인다(아래 예)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 9만 달러 계약, 귀속 모델마다 다른 몫",
+     "body": "기회 하나에 캠페인 접점 넷이 있을 때 모델에 따라 캠페인별 몫이 달라집니다. 어느 모델을 쓸지는 마케팅이 정하고, 개발자는 접점(캠페인 멤버)이 빠짐없이 쌓이게 합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "amount = 90_000\ntouches = [\"Webinar\", \"Ebook\", \"Event\", \"Free trial\"]\ndef first(t): return {t[0]: amount}\ndef last(t): return {t[-1]: amount}\ndef even(t): return {c: amount // len(t) for c in t}\ndef w_shape(t):\n    out = {t[0]: amount * 0.4, t[-1]: amount * 0.4}\n    mid = t[1:-1]\n    for c in mid:\n        out[c] = amount * 0.2 / len(mid)\n    return {k: round(v) for k, v in out.items()}\nfor name, f in [(\"first\", first), (\"last\", last), (\"even\", even), (\"40-20-40\", w_shape)]:\n    print(f\"{name:8}\", f(touches))\n\n# first    {'Webinar': 90000}\n# last     {'Free trial': 90000}\n# even     {'Webinar': 22500, 'Ebook': 22500, 'Event': 22500, 'Free trial': 22500}\n# 40-20-40 {'Webinar': 36000, 'Free trial': 36000, 'Ebook': 9000, 'Event': 9000}"
+    }
+   ],
+   "how_far": "귀속 모델 선택은 마케팅의 몫입니다. 개발자는 **접점이 빠지지 않고, 단계 날짜가 거꾸로 찍히지 않게** 지킵니다.[9] {추론}",
+   "refs": [
+    9,
+    25
+   ],
+   "study": [
+    "th-campaign"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop scalable solutions for account management, territory planning, account assignment, ownership changes, and coverage models",
+   "short": "계정마다 누가 맡나 — 영역을 나누고 계정을 배정하고 담당이 바뀔 때 옮기는 기능을 만든다.",
+   "why": "MongoDB 영업은 계정의 잠재 지출을 지역·팀·개인 단위의 계정·영역 계획에 쓰려고 내부 앱 Argos 를 만들었고 600명 넘게 씁니다.[4] 그 계획 결과를 Salesforce 의 계정 담당·영역으로 옮기는 것이 이 줄의 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**영역 모델** — Salesforce 영역 관리는 활성 모델이 한 번에 하나, 모델당 영역 1,000개까지.[14]",
+     "**배정 규칙** — 계정 필드로 영역을 정하는 규칙(규칙당 조건 10개까지). 관련 레코드 값은 계정으로 끌어와 쓴다.[13]",
+     "**담당 변경** — 연초 재배치 때 계정·열린 기회·활동의 담당을 한꺼번에 옮긴다(대량 처리).",
+     "**커버리지 모델** — 계정마다 영업·SE·파트너 담당을 어떻게 붙이나(계정 팀).",
+     "영역 배정은 계정 담당(owner)을 자동으로 바꾸지 않는다 — 둘을 어떻게 맞출지 정해야 한다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "영역 배정 규칙 — 위에서부터 처음 맞는 규칙",
+     "body": "Salesforce 영역 관리의 배정 규칙도 나라·직원 수 같은 계정 필드로 영역을 정합니다.[13] 어느 규칙에도 안 걸리는 계정(GmbH Z)이 생기는지 보는 게 검증의 핵심입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "rules = [\n    (\"Strategic-NA\", lambda a: a[\"country\"] in {\"US\", \"CA\"} and a[\"employees\"] >= 5000),\n    (\"Enterprise-IN\", lambda a: a[\"country\"] == \"IN\" and a[\"employees\"] >= 1000),\n    (\"Commercial-IN\", lambda a: a[\"country\"] == \"IN\"),\n    (\"Unassigned\", lambda a: True),\n]\nfor a in [\n    {\"name\": \"Acme\", \"country\": \"US\", \"employees\": 12000},\n    {\"name\": \"Tata X\", \"country\": \"IN\", \"employees\": 3000},\n    {\"name\": \"Startup Y\", \"country\": \"IN\", \"employees\": 40},\n    {\"name\": \"GmbH Z\", \"country\": \"DE\", \"employees\": 800},\n]:\n    terr = next(name for name, ok in rules if ok(a))\n    print(f\"{a['name']:10} -> {terr}\")\n\n# Acme       -> Strategic-NA\n# Tata X     -> Enterprise-IN\n# Startup Y  -> Commercial-IN\n# GmbH Z     -> Unassigned"
+    }
+   ],
+   "how_far": "영역을 어떻게 자를지는 영업 운영이 정합니다. 개발자는 수만 계정을 한 번에 옮겨도 한도에 안 걸리고(배치 Apex), 옮기기 전후를 비교할 수 있게 합니다 {추론}.",
+   "refs": [
+    4,
+    13,
+    14
+   ],
+   "study": [
+    "th-etm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and support partner management capabilities, including partner onboarding, partner data management,",
+   "short": "파트너사를 들이고, 파트너 데이터·추천·딜 등록·귀속·소통을 관리하는 기능을 만든다.",
+   "why": "MongoDB 는 파트너가 고객 기회를 등록하는 공개 양식을 운영합니다. 유형은 '재판매 딜 등록'과 'MongoDB 영업에 추천' 둘이고, 파트너 정보·고객 정보·프로젝트 설명을 받습니다. 추천 파트너는 이 등록이 있어야 승인된 기회에 대해 보상받습니다.[6]",
+   "actually": {
+    "items": [
+     "**온보딩** — 파트너 계정·파트너 사용자를 만들고 권한을 준다.",
+     "**딜 등록** — 파트너가 낸 기회를 승인·반려하고, 같은 고객을 두 파트너가 등록하면 충돌을 가린다.[16]",
+     "**리드 등록·추천** — 파트너가 넘긴 리드를 받아 매칭·배정 흐름에 태운다.[6]",
+     "**파트너 귀속** — 어느 파트너가 어떤 매출에 기여했나 기록(보상 근거).[6]",
+     "**소통** — 파트너에게 상태 변경 알림."
+    ]
+   },
+   "how_far": "보상 규칙은 파트너 팀이 정합니다. 개발자는 등록부터 승인·귀속까지 **기록이 끊기지 않게** 하고, 파트너가 남의 데이터를 못 보게 공유 규칙을 지킵니다 {추론}.",
+   "refs": [
+    6,
+    16
+   ],
+   "study": [
+    "th-partner"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "partner lifecycle workflows, referral and lead registration processes, partner attribution, and partner communications",
+   "short": "앞 줄에 이어 — 파트너 생애 흐름·추천과 리드 등록·파트너 귀속·소통까지 같은 묶음이다.",
+   "why": "MongoDB 파트너 양식은 재판매 딜 등록과 영업 추천을 받고, 추천 파트너는 등록이 있어야 승인된 기회에 대해 보상받습니다 — 등록과 귀속 기록이 곧 보상 근거입니다.[6]",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and enhance partner portal experiences that provide secure access to leads, opportunities, campaign resources, enablement content, deal registration, performance insights, and relevant account information",
+   "short": "파트너가 로그인해 리드·기회·자료·딜 등록·성과를 보는 포털 화면을 만든다.",
+   "why": "Salesforce 의 파트너 포털 틀(Experience Cloud 의 Partner Central)은 리드 배분과 딜 등록을 기본으로 담고 있습니다.[16] 공고는 그 위의 **보안 접근**과 화면 경험을 맡으라고 합니다.[1]",
+   "actually": {
+    "items": [
+     "파트너가 자기 리드·기회만 보게 공유 규칙·권한을 건다.",
+     "딜 등록 양식·진행 상태 화면을 LWC(Lightning Web Components)로 만든다.",
+     "교육·영업 자료(enablement)와 캠페인 자료를 내려받게 한다.",
+     "파트너별 성과(등록 건수·성사율)를 보여 준다."
+    ]
+   },
+   "how_far": "포털 설계는 파트너 팀과 함께 정하고, 개발자는 화면(LWC)·권한·데이터 연결을 만듭니다. **외부 사용자가 보는 화면**이라 권한 실수가 바로 정보 유출이 됩니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "th-partner",
+    "th-lwc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Enable activity management and Outreach workflows across marketing, business development, sales, and partner teams",
+   "short": "Outreach 같은 영업 아웃리치 도구의 활동이 Salesforce 에 제대로 남게 한다.",
+   "why": "마케팅·BDR(신규 발굴 영업)·영업·파트너가 메일·전화 시퀀스를 Outreach 에서 돌리면, 그 활동이 Salesforce 에 있어야 누가 언제 연락했는지 압니다.[1]",
+   "actually": {
+    "items": [
+     "Outreach 는 Salesforce 와 양방향으로 동기화하지만, 활동(task)은 Outreach → Salesforce 한 방향이다.[10]",
+     "완료된 활동·레코드 변경을 실시간으로 올리고, 동시에 고친 값은 충돌 처리 규칙이 가린다.[10]",
+     "동기화 오류는 연동 설정의 로그에서 내려받아 본다.[10]",
+     "리드가 다른 담당에게 넘어가면 진행 중인 시퀀스를 멈추게 하는 규칙 {추론}."
+    ]
+   },
+   "how_far": "Outreach 설정은 영업 운영과 같이 보고, 개발자는 필드 매핑·동기화 오류·Salesforce 쪽 자동화가 동기화를 깨지 않는지를 맡습니다 {추론}.",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and support inbound integrations that create, enrich, qualify, and route leads and accounts into Salesforce",
+   "short": "밖에서 들어오는 연동이 리드·계정을 만들고, 보강하고, 판정하고, 배정까지 하게 만든다.",
+   "why": "리드는 대부분 Salesforce 밖(폼·행사·무료 체험 가입)에서 생깁니다. 들어오는 순간 정리돼야 뒤의 배정·보고가 맞습니다.[1]",
+   "actually": {
+    "items": [
+     "API 로 들어온 레코드를 외부 ID 로 upsert 해 재시도에도 한 건만 남긴다.",
+     "보강 서비스로 회사 정보를 채운 뒤에 매칭·배정을 돌린다(순서).",
+     "한 번에 수백 건이 들어와도 한도에 안 걸리게 집합으로 처리한다.[11]",
+     "실패한 건은 버리지 않고 다시 보낼 수 있게 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 이벤트가 두 번 와도 한 건 — 외부 ID 로 upsert",
+     "body": "연동은 재시도 때문에 같은 메시지가 두 번 오는 일이 흔합니다. 외부 시스템의 ID 를 키로 'insert 아니면 update'(upsert)하면 중복이 안 생깁니다. Salesforce 에서는 외부 ID 필드를 두고 upsert 합니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "crm, log = {}, []\ndef upsert(ext_id, fields):\n    if ext_id in crm:\n        crm[ext_id].update(fields); log.append(f\"update {ext_id}\")\n    else:\n        crm[ext_id] = dict(fields); log.append(f\"insert {ext_id}\")\nevent = (\"form-7781\", {\"email\": \"jane@acme.com\", \"source\": \"Webinar\"})\nupsert(*event)\nupsert(*event)\nprint(log)\nprint(len(crm), \"건\")\n\n# ['insert form-7781', 'update form-7781']\n# 1 건"
+    }
+   ],
+   "how_far": "최소선은 '같은 리드가 두 번 생기지 않고, 실패가 조용히 사라지지 않는' 연동입니다 {추론}.",
+   "refs": [
+    1,
+    11
+   ],
+   "study": [
+    "sf-integration",
+    "apex-limits"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Marketing Operations, Sales Development, Sales Operations, Revenue Operations, Data, and Engineering to understand requirements and identify process gaps",
+   "short": "마케팅·영업·RevOps·데이터 팀의 요청을 듣고, 지금 절차의 빈 곳을 먼저 찾는다.",
+   "why": "팀 소개에서부터 마케팅·영업 운영·RevOps·재무·데이터·엔지니어링과 가까이 일한다고 적었습니다.[1] 미국의 같은 회사 Salesforce 엔지니어 공고도 영업 운영·RevOps·보안·컴플라이언스와 함께 일한다고 씁니다.[2]",
+   "actually": {
+    "items": [
+     "요청을 받으면 '무엇을 바꾸고 싶나'보다 '지금 무엇이 손으로 되고 있나'를 먼저 본다 {추론}.",
+     "같은 리드 필드를 여러 팀이 다르게 쓰고 있지 않은지 확인한다 {추론}.",
+     "요건을 사용자 스토리·인수 조건으로 적어 UAT 에 쓴다."
+    ]
+   },
+   "how_far": "개발자이지만 요건 분석부터 운영까지 전 과정을 맡는 자리라고 공고가 적었습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to documentation, UAT, regression testing, runbooks, monitoring, and user enablement",
+   "short": "문서·사용자 인수 시험(UAT)·회귀 시험·운영 절차서·모니터링·사용자 교육까지 한다.",
+   "why": "Salesforce 는 해마다 세 번 새 버전이 올라오고, 리드 흐름에는 앱 여러 개가 얽혀 있어 하나를 고치면 다른 곳이 깨지기 쉽습니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**UAT** — 마케팅 담당이 실제 시나리오로 확인하고 승인.",
+     "**회귀 시험** — 배정 규칙을 고치기 전과 후에 같은 리드 묶음이 같은 곳으로 가는지.",
+     "**런북** — '리드가 배정 안 됨' 같은 장애 때 볼 순서.",
+     "**모니터링** — 배정 안 된 리드 수·연동 실패 수를 매일 본다 {추론}."
+    ]
+   },
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage AI-powered engineering tools such as Cursor, Claude Code, Agentforce, and GitHub Copilot to improve productivity,",
+   "short": "Cursor·Claude Code·Agentforce·Copilot 같은 AI 도구를 쓰되, 보안·개인정보·정확성은 직접 판단한다.",
+   "why": "미국의 같은 팀 계열 공고도 Cursor·Claude Code·Agentforce 같은 AI 개발 도구를 다룰 줄 아는 것을 요건에 넣었습니다.[2] MongoDB 영업 조직은 직접 만든 AI 도구 Holly 로 거래당 4~6시간 걸리던 자료 모으기를 줄였습니다.[3]",
+   "actually": {
+    "items": [
+     "AI 로 Apex 테스트 초안·문서·오류 로그 요약을 만든다.",
+     "리드 데이터에는 개인정보(이름·메일·전화)가 있어 AI 도구에 그대로 넣지 않는다 {추론}.",
+     "AI 가 만든 코드도 거버너 한도·권한 검사를 직접 확인한다.[11] {추론}"
+    ]
+   },
+   "how_far": "도구 이름을 아는 것보다 **'AI 가 쓴 코드를 어떻게 검증했나'**를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    11
+   ],
+   "study": [
+    "sf-agentforce"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "analysis, troubleshooting, and documentation while applying sound judgment around security, privacy, and accuracy",
+   "short": "앞 줄에 이어 — 보안·개인정보·정확성은 도구가 아니라 사람이 판단한다.",
+   "why": "리드 데이터에는 개인정보가 있어 AI 도구에 넣기 전 판단이 필요합니다 {추론}. AI 가 쓴 코드도 한도·권한 검사를 직접 확인합니다.[11]",
+   "refs": [
+    11
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Technical Delivery",
+   "short": "아래부터는 맡을 일을 영역별로 다시 묶은 제목이다 — 첫 묶음은 '기술 전달'.",
+   "why": "공고가 위의 업무 목록을 다시 '기술 전달 · 마케팅 기술 · 연동 · 데이터 품질 · 엔지니어링 · 플랫폼 최적화'로 나눠 설명합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Translate business requirements into scalable marketing technology and Salesforce solutions using declarative configuration, custom development, APIs, and integration platforms",
+   "short": "요청을 설정(클릭)·코드·API·연동 도구 중 알맞은 것으로 골라 만든다.",
+   "why": "Salesforce 에서는 같은 일을 Flow(설정)로도 Apex(코드)로도 할 수 있습니다. 공고는 둘 다와 API·연동 플랫폼까지 쓰라고 합니다.[1]",
+   "actually": {
+    "items": [
+     "단순한 필드 갱신·알림은 Flow 로.",
+     "대량 처리·복잡한 매칭·외부 호출은 Apex 로 — 한도 때문에.[11]",
+     "두 시스템 사이 대량 동기화는 연동 플랫폼이나 Bulk API 로.[17]",
+     "고를 때 기준: 누가 유지보수하나, 몇 건이 오나, 실패하면 어떻게 되나 {추론}."
+    ]
+   },
+   "how_far": "'클릭으로 되는데 코드를 짰다'와 '코드가 필요한데 Flow 로 버텼다' 둘 다 피하는 판단력입니다.[12] {추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    17
+   ],
+   "study": [
+    "sf-well-architected",
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Marketing Technology Engineering",
+   "short": "둘째 묶음 '마케팅 기술 엔지니어링' — 아래 줄들이 맡을 능력 목록이다.",
+   "why": "마케팅 운영에 쓰는 시스템(martech)을 개발자로서 맡는다는 뜻입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own and enhance capabilities across:",
+   "short": "다음 아홉 줄의 능력을 맡아서 키운다는 머리말.",
+   "why": "'Own'은 남이 만든 걸 고치는 정도가 아니라 그 기능의 주인이 되라는 뜻입니다.[1] {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead capture, conversion, qualification, and routing",
+   "short": "리드 받기·전환·자격 판정·배정 — 위 업무 둘째 줄의 핵심 네 가지.",
+   "why": "위 둘째 줄과 같은 내용입니다. 리드가 사람에게 닿는 속도와 정확도가 이 자리 성과의 첫 번째 잣대입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "배정까지 걸린 시간(speed to lead)과 배정 안 된 리드 수를 본다 {추론}.",
+     "전환할 때 리드 필드가 계정·연락처·기회로 빠짐없이 옮겨지는지.",
+     "LeanData 의 전환 노드는 리드를 매칭된 계정 밑의 연락처로 바꾼다.[7]"
+    ]
+   },
+   "refs": [
+    1,
+    7
+   ],
+   "study": [
+    "leandata-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Marketing enrichment and data normalization",
+   "short": "들어온 데이터를 보강하고, 같은 뜻을 같은 값으로 맞춘다(정규화).",
+   "why": "MongoDB 영업 운영은 Scalestack 으로 CRM·외부·폼 데이터를 모아 리드를 찾는다고 밝혔습니다.[5] 보강한 값이 제각각이면('USA'·'United States'·'US') 영역 배정 규칙이 깨집니다 {추론}.",
+   "actually": {
+    "items": [
+     "나라·주 이름을 코드로(US·IN), 직원 수를 구간으로.",
+     "회사 이름의 'Inc.'·'Ltd.' 같은 꼬리 정리.",
+     "보강 값이 사람이 고친 값을 덮지 않게 우선순위를 둔다 {추론}."
+    ]
+   },
+   "refs": [
+    5
+   ],
+   "study": [
+    "th-dup"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Campaign and campaign member management",
+   "short": "캠페인과 캠페인 멤버 관리 — 위 다섯째 줄과 같다.",
+   "why": "캠페인 멤버가 귀속의 재료입니다.[9][25]",
+   "refs": [
+    9,
+    25
+   ],
+   "study": [
+    "th-campaign"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Account identification, matching, and hierarchy management",
+   "short": "들어온 리드가 어느 회사인지 알아보고, 기존 계정과 맞추고, 본사·자회사 계층을 관리한다.",
+   "why": "같은 회사의 다른 부서 사람이 들어왔을 때 새 회사로 만들면 영업이 둘로 갈립니다. LeanData 는 리드-계정 매칭과 계정 계층(본사-자회사) 매칭을 따로 둡니다.[7]",
+   "actually": {
+    "items": [
+     "메일 도메인·웹사이트·회사 이름 퍼지 매칭으로 후보 계정을 찾고, 동점이면 규칙(tiebreaker)으로 고른다.[7]",
+     "자회사 리드를 본사 계정 담당에게 보낼지 정한다.[7]",
+     "사람이 손으로 고친 매칭은 자동 매칭이 덮지 않게 둔다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "리드-계정 매칭 — 메일 도메인과 회사 웹사이트 맞추기",
+     "body": "LeanData 같은 도구가 하는 일의 가장 작은 꼴입니다.[7] 개인 메일(gmail)은 회사를 알려 주지 않으니 매칭하지 않습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "from urllib.parse import urlparse\n\nFREE = {\"gmail.com\", \"yahoo.com\", \"outlook.com\"}\n\ndef domain_of_email(e):\n    return e.split(\"@\")[-1].strip().lower()\n\ndef domain_of_site(u):\n    host = urlparse(u if \"//\" in u else \"//\" + u).hostname or \"\"\n    return host.lower().removeprefix(\"www.\")\n\naccounts = {\"Acme Corp\": \"https://www.acme.com\", \"Globex\": \"globex.io\"}\nindex = {domain_of_site(v): k for k, v in accounts.items()}\nfor email in [\"jane@acme.com\", \"raj@ACME.com \", \"kim@gmail.com\", \"li@globex.io\", \"x@initech.com\"]:\n    d = domain_of_email(email)\n    hit = \"개인 메일 - 매칭 안 함\" if d in FREE else index.get(d, \"맞는 계정 없음 - 새 리드로\")\n    print(f\"{email.strip():16} -> {hit}\")\n\n# jane@acme.com    -> Acme Corp\n# raj@ACME.com     -> Acme Corp\n# kim@gmail.com    -> 개인 메일 - 매칭 안 함\n# li@globex.io     -> Globex\n# x@initech.com    -> 맞는 계정 없음 - 새 리드로"
+    }
+   ],
+   "refs": [
+    7
+   ],
+   "study": [
+    "leandata-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Territory planning and account assignment",
+   "short": "영역 계획과 계정 배정 — 위 여섯째 줄과 같다.",
+   "why": "영업 조직이 연초에 짜는 계획을 시스템에 옮기는 일입니다.[4][13]",
+   "refs": [
+    4,
+    13
+   ],
+   "study": [
+    "th-etm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Activity and engagement management",
+   "short": "메일·전화·회의 같은 활동과 반응(engagement)을 기록하고 관리한다.",
+   "why": "MongoDB 영업 담당자들은 거래마다 4~6시간을 Salesforce·메일·회의 녹취에서 맥락을 모으는 데 썼습니다.[3] 활동이 제대로 쌓여 있어야 그 시간이 줄어듭니다 {추론}.",
+   "actually": {
+    "items": [
+     "Outreach·캘린더 활동이 Salesforce 활동으로 남는지.[10]",
+     "활동 데이터가 커지면 보관·조회 성능을 관리 {추론}."
+    ]
+   },
+   "refs": [
+    3,
+    10
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Outreach and business development workflows",
+   "short": "아웃리치와 신규 발굴 영업(BDR) 흐름 — 위 아홉째 줄과 같다.",
+   "why": "BDR 은 MQL 을 받아 연락하고 영업 기회로 넘기는 사람들입니다. 그들의 작업 목록이 Salesforce 와 Outreach 사이에서 맞아야 합니다.[1][10]",
+   "refs": [
+    1,
+    10
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Marketing attribution and lifecycle reporting",
+   "short": "어느 캠페인이 매출을 만들었나(귀속)와 리드 생애 단계 보고서를 만든다.",
+   "why": "FCI 는 단계마다 캠페인 멤버에 체크·날짜를 찍고, 단계를 건너뛰지 않게 앞 단계를 채웁니다.[9] 그 데이터로 '단계별 전환율·걸린 날짜' 보고서가 나옵니다.",
+   "actually": {
+    "items": [
+     "단계별 전환율(MQL → SQL), 단계 사이 걸린 날짜.",
+     "캠페인별 기여 매출(귀속 모델별)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 9만 달러 계약, 귀속 모델마다 다른 몫",
+     "body": "기회 하나에 캠페인 접점 넷이 있을 때 모델에 따라 캠페인별 몫이 달라집니다. 어느 모델을 쓸지는 마케팅이 정하고, 개발자는 접점(캠페인 멤버)이 빠짐없이 쌓이게 합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "amount = 90_000\ntouches = [\"Webinar\", \"Ebook\", \"Event\", \"Free trial\"]\ndef first(t): return {t[0]: amount}\ndef last(t): return {t[-1]: amount}\ndef even(t): return {c: amount // len(t) for c in t}\ndef w_shape(t):\n    out = {t[0]: amount * 0.4, t[-1]: amount * 0.4}\n    mid = t[1:-1]\n    for c in mid:\n        out[c] = amount * 0.2 / len(mid)\n    return {k: round(v) for k, v in out.items()}\nfor name, f in [(\"first\", first), (\"last\", last), (\"even\", even), (\"40-20-40\", w_shape)]:\n    print(f\"{name:8}\", f(touches))\n\n# first    {'Webinar': 90000}\n# last     {'Free trial': 90000}\n# even     {'Webinar': 22500, 'Ebook': 22500, 'Event': 22500, 'Free trial': 22500}\n# 40-20-40 {'Webinar': 36000, 'Free trial': 36000, 'Ebook': 9000, 'Event': 9000}"
+    }
+   ],
+   "refs": [
+    9
+   ],
+   "study": [
+    "th-campaign"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Annual planning and operational planning processes",
+   "short": "연간 계획·운영 계획(목표·영역·할당량)을 시스템에 반영하는 과정을 지원한다.",
+   "why": "MongoDB 는 계정 잠재 지출을 계정·영역 계획에 쓰려고 Argos 를 만들었고, 수백 개 문서를 여러 원천에서 손으로 고치던 일을 없앴습니다.[4]",
+   "actually": {
+    "items": [
+     "새 회계연도 영역 모델을 '계획 중' 상태로 만들어 미리 돌려 보고 활성화.[14]",
+     "담당 재배치·할당량 데이터를 대량으로 올리고 검증 {추론}."
+    ]
+   },
+   "refs": [
+    4,
+    14
+   ],
+   "study": [
+    "th-etm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Integration and System Design",
+   "short": "셋째 묶음 '연동과 시스템 설계' 제목.",
+   "why": "다음 줄이 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and support secure, reliable, and observable inbound and outbound integrations across Salesforce, marketing automation, enrichment, outreach, analytics, and enterprise platforms",
+   "short": "들고 나는 연동을 안전하고·믿을 수 있고·들여다볼 수 있게 설계한다.",
+   "why": "Salesforce 아키텍트 문서는 연동을 요청-응답, 실행 후 잊기, 배치 동기화, 원격 호출 등 패턴으로 나누고 패턴마다 오류 처리·재시도를 따로 고르라고 합니다.[17]",
+   "actually": {
+    "items": [
+     "**안전** — 비밀번호를 코드에 넣지 않고 인증 정보를 설정으로(Named Credential 류) 관리 {추론}.",
+     "**믿을 수 있게** — 재시도해도 한 건(외부 ID upsert), 순서가 바뀌어도 최종 값이 맞게.",
+     "**들여다볼 수 있게(observable)** — 연동마다 성공·실패 건수와 마지막 성공 시각을 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 이벤트가 두 번 와도 한 건 — 외부 ID 로 upsert",
+     "body": "연동은 재시도 때문에 같은 메시지가 두 번 오는 일이 흔합니다. 외부 시스템의 ID 를 키로 'insert 아니면 update'(upsert)하면 중복이 안 생깁니다. Salesforce 에서는 외부 ID 필드를 두고 upsert 합니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "crm, log = {}, []\ndef upsert(ext_id, fields):\n    if ext_id in crm:\n        crm[ext_id].update(fields); log.append(f\"update {ext_id}\")\n    else:\n        crm[ext_id] = dict(fields); log.append(f\"insert {ext_id}\")\nevent = (\"form-7781\", {\"email\": \"jane@acme.com\", \"source\": \"Webinar\"})\nupsert(*event)\nupsert(*event)\nprint(log)\nprint(len(crm), \"건\")\n\n# ['insert form-7781', 'update form-7781']\n# 1 건"
+    }
+   ],
+   "refs": [
+    17
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Data Quality and Governance",
+   "short": "넷째 묶음 '데이터 품질과 거버넌스' 제목.",
+   "why": "다음 줄이 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish reliable data flows and controls that improve completeness, accuracy, consistency, deduplication, consent handling, and governance across lead, contact, account, campaign, and activity data",
+   "short": "리드·연락처·계정·캠페인·활동 데이터가 빠짐없고·정확하고·중복 없고·수신 동의가 지켜지게 한다.",
+   "why": "Salesforce 는 매칭 규칙이 중복 후보를 찾고 중복 규칙이 '막을까, 경고만 할까'를 정하는 두 단계로 중복을 다룹니다. 계정·연락처·리드용 기본 매칭 규칙이 있습니다.[15]",
+   "actually": {
+    "items": [
+     "**중복** — 중복 규칙 하나에 매칭 규칙 3개, 객체당 활성 매칭 규칙 5개까지.[15]",
+     "**동의(consent)** — 수신 거부는 합치거나 동기화할 때 절대 사라지면 안 된다 {추론}.",
+     "**완전성** — 배정에 꼭 필요한 필드(나라·직원 수)가 빈 리드 수를 매일 본다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "중복 합치기 — 최신 값은 이기고, 수신 거부는 지지 않는다",
+     "body": "같은 사람이 대소문자·공백만 다른 메일로 두 번 들어온 경우입니다. 회사 이름은 최신 값을 쓰지만, 한 번이라도 수신 거부한 기록은 합칠 때 사라지면 안 됩니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "rows = [\n    {\"email\": \"Jane.Doe@Acme.com \", \"company\": \"Acme\", \"opt_out\": False, \"seen\": \"2026-10-01\"},\n    {\"email\": \"jane.doe@acme.com\", \"company\": \"ACME Corp\", \"opt_out\": True, \"seen\": \"2026-09-01\"},\n    {\"email\": \"raj@globex.io\", \"company\": \"Globex\", \"opt_out\": False, \"seen\": \"2026-11-02\"},\n]\nmerged = {}\nfor r in sorted(rows, key=lambda r: r[\"seen\"]):\n    key = r[\"email\"].strip().lower()\n    m = merged.setdefault(key, {\"email\": key, \"opt_out\": False})\n    m[\"company\"] = r[\"company\"]\n    m[\"opt_out\"] = m[\"opt_out\"] or r[\"opt_out\"]\nfor m in merged.values():\n    print(m)\n\n# {'email': 'jane.doe@acme.com', 'opt_out': True, 'company': 'Acme'}\n# {'email': 'raj@globex.io', 'opt_out': False, 'company': 'Globex'}"
+    }
+   ],
+   "refs": [
+    15
+   ],
+   "study": [
+    "th-dup",
+    "sf-data-security"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engineering Excellence",
+   "short": "다섯째 묶음 '엔지니어링 수준' 제목.",
+   "why": "다음 줄이 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain high standards for modular design, test coverage, documentation, deployment processes, monitoring, CI/CD, and adherence to shared integration and Salesforce engineering patterns",
+   "short": "모듈로 나눈 설계·테스트·문서·배포·모니터링·CI/CD 를 팀 규칙대로 지킨다.",
+   "why": "Salesforce 는 운영 환경에 배포하려면 Apex 코드의 75% 이상이 단위 테스트로 덮이고 그 테스트가 모두 통과해야 합니다.[12] 같은 회사 미국 공고도 CI/CD·배포·리팩터링을 요건으로 듭니다.[2]",
+   "actually": {
+    "items": [
+     "트리거 하나에 로직을 다 넣지 않고 처리 클래스로 나눈다(트리거 핸들러).",
+     "테스트는 조직의 실제 데이터 대신 스스로 데이터를 만든다.[12]",
+     "샌드박스 → 운영 배포를 소스 관리와 자동 파이프라인으로 {추론}."
+    ]
+   },
+   "how_far": "커버리지 75% 는 '배포가 되는 최소선'이지 목표가 아닙니다 — 배정 규칙의 경계(국가 없음, 직원 수 0)를 테스트하는지가 실제 기준입니다 {추론}.",
+   "refs": [
+    2,
+    12
+   ],
+   "study": [
+    "sf-apex-book",
+    "fawcett"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Platform Optimization",
+   "short": "여섯째 묶음 '플랫폼 최적화' 제목.",
+   "why": "다음 줄이 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Proactively identify and resolve performance bottlenecks, integration risks, manual processes, technical debt, and opportunities to simplify the marketing technology architecture",
+   "short": "느린 곳·연동 위험·손으로 하는 일·기술 부채를 먼저 찾아 줄이고, 구조를 단순하게 만든다.",
+   "why": "Argos 는 '여러 원천의 문서를 손으로 계속 고치던' 일을 없애려고 만들어졌습니다 — 이 조직이 손일을 줄이는 방식의 예입니다.[4]",
+   "actually": {
+    "items": [
+     "같은 객체에 트리거·Flow·앱 자동화가 겹쳐 CPU 시간 한도(동기 10초)에 다가가는지 본다.[11]",
+     "아무도 안 쓰는 필드·Flow·앱을 정리한다 {추론}.",
+     "매주 손으로 돌리는 데이터 정리를 배치로 바꾼다 {추론}."
+    ]
+   },
+   "refs": [
+    4,
+    11
+   ],
+   "study": [
+    "apex-limits"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s or Master’s degree in Computer Science, Information Systems, Engineering, or equivalent practical experience",
+   "short": "컴퓨터·정보시스템·공학 학위, 또는 그만한 실무 경험.",
+   "why": "'또는 동등한 실무 경험'이 붙어 있어 학위가 절대 조건은 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years of hands-on Salesforce development or enterprise business systems engineering experience",
+   "short": "Salesforce 개발이나 기업 업무 시스템 개발을 4년 넘게 직접 한 경험.",
+   "why": "직급 'III'은 혼자 설계·개발·운영을 끝낼 수 있는 단계로 읽힙니다 {추론}. 같은 회사 미국의 Senior Salesforce Engineer 는 6년 이상을 요구합니다.[2]",
+   "how_far": "Salesforce 가 아니어도 '기업 업무 시스템(business systems)' 경험이면 된다고 적었습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience with Apex, Lightning Web Components, Flows, SOQL, Salesforce APIs, and platform automation",
+   "short": "Apex·LWC·Flow·SOQL·Salesforce API 와 자동화를 깊게 써 본 경험.",
+   "why": "이 자리의 일 대부분이 이 다섯 가지로 만들어집니다. 미국 공고도 같은 목록에 거버너 한도·통합 패턴 이해를 더합니다.[2]",
+   "actually": {
+    "items": [
+     "**Apex** — Salesforce 의 자바 비슷한 서버 언어. 트리거는 레코드 저장 전후에 돈다.",
+     "**SOQL** — Salesforce 데이터 조회 언어. 동기 트랜잭션 하나에 100번, 50,000행까지.[11]",
+     "**DML** — 저장 문장은 150번까지, 리드 전환(convertLead)도 여기 센다.[11]",
+     "**Flow** — 클릭으로 만드는 자동화. 코드와 같은 한도를 나눠 쓴다 {추론}.",
+     "**LWC** — 웹 표준으로 만드는 화면 컴포넌트."
+    ]
+   },
+   "level": {
+    "basic": "Apex 클래스·트리거, SOQL 조회·관계 조회, 레코드 트리거 Flow, LWC 기본 컴포넌트",
+    "work": "집합 처리(bulkification)·거버너 한도·비동기(Queueable·Batch)·테스트 클래스·REST API 호출",
+    "team": "LeanData·FCI 같은 앱과 실행 순서가 얽힌 리드 객체에서 자동화 충돌 없이 고치기 {추론}"
+   },
+   "examples": [
+    {
+     "title": "왜 '한 건씩 조회'가 안 되나 — 거버너 한도 흉내",
+     "body": "Apex 는 동기 트랜잭션 하나에 SOQL 100번까지입니다.[11] 리드 200건이 한 번에 들어올 때 줄마다 조회하면 101번째에서 멈춥니다. 아래는 그 규칙을 파이썬으로 흉내 낸 것입니다(직접 돌린 출력). Apex 에서는 도메인을 Set 에 모아 `WHERE Domain IN :domains` 한 번으로 묻습니다.",
+     "lang": "python",
+     "code": "LIMIT = 100\n\nclass Limit(Exception):\n    pass\n\nused = 0\ndef soql(where):\n    global used\n    used += 1\n    if used > LIMIT:\n        raise Limit(f\"Too many SOQL queries: {used}\")\n\nleads = [f\"d{i}.com\" for i in range(200)]\nsoql(\"Account WHERE Domain IN :domains\")\nprint(\"집합으로 한 번:\", used, \"번 조회\")\nused = 0\ntry:\n    for lead in leads:\n        soql(\"Account WHERE Domain = :d\")\nexcept Limit as e:\n    print(\"줄마다 조회:\", e)\n\n# 집합으로 한 번: 1 번 조회\n# 줄마다 조회: Too many SOQL queries: 101"
+    }
+   ],
+   "refs": [
+    2,
+    11
+   ],
+   "study": [
+    "th-apex-triggers",
+    "th-lwc",
+    "apex-limits",
+    "sf-apex-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in scripting and programming languages such as Python and JavaScript, with experience building reusable automation, data transformation, and integration services",
+   "short": "Python·JavaScript 로 재사용할 자동화·데이터 변환·연동 서비스를 짜 본 경험.",
+   "why": "Salesforce 밖에서 도는 연동 서비스(데이터를 옮기고 바꾸는 작은 서버·스크립트)가 있기 때문입니다.[1] 공고 기술 목록에도 Python·JavaScript 가 있습니다.",
+   "actually": {
+    "items": [
+     "CSV 행사 명단을 정리해 API 로 올리는 스크립트.",
+     "보강 API 결과를 받아 Salesforce 필드 형식으로 바꾸는 변환.",
+     "LWC 도 JavaScript 라 화면 쪽에서도 쓴다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "중복 합치기 — 최신 값은 이기고, 수신 거부는 지지 않는다",
+     "body": "같은 사람이 대소문자·공백만 다른 메일로 두 번 들어온 경우입니다. 회사 이름은 최신 값을 쓰지만, 한 번이라도 수신 거부한 기록은 합칠 때 사라지면 안 됩니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "rows = [\n    {\"email\": \"Jane.Doe@Acme.com \", \"company\": \"Acme\", \"opt_out\": False, \"seen\": \"2026-10-01\"},\n    {\"email\": \"jane.doe@acme.com\", \"company\": \"ACME Corp\", \"opt_out\": True, \"seen\": \"2026-09-01\"},\n    {\"email\": \"raj@globex.io\", \"company\": \"Globex\", \"opt_out\": False, \"seen\": \"2026-11-02\"},\n]\nmerged = {}\nfor r in sorted(rows, key=lambda r: r[\"seen\"]):\n    key = r[\"email\"].strip().lower()\n    m = merged.setdefault(key, {\"email\": key, \"opt_out\": False})\n    m[\"company\"] = r[\"company\"]\n    m[\"opt_out\"] = m[\"opt_out\"] or r[\"opt_out\"]\nfor m in merged.values():\n    print(m)\n\n# {'email': 'jane.doe@acme.com', 'opt_out': True, 'company': 'Acme'}\n# {'email': 'raj@globex.io', 'opt_out': False, 'company': 'Globex'}"
+    }
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with React or comparable modern front-end frameworks",
+   "short": "React 나 비슷한 최신 프런트엔드 프레임워크 경험.",
+   "why": "파트너 포털처럼 바깥 사람이 쓰는 화면을 만들기 때문입니다.[1] LWC 도 컴포넌트·상태·이벤트로 생각하는 방식이 React 와 비슷합니다 {추론}.",
+   "how_far": "React 로 화면 하나를 만들 수 있으면 LWC 로 옮겨 가기 쉽습니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "react-learn",
+    "th-lwc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with full-stack development, including front-end applications, back-end services, APIs, data models, authentication, testing, deployment, and operational support",
+   "short": "화면·서버·API·데이터 모델·인증·테스트·배포·운영까지 풀스택으로 해 본 경험.",
+   "why": "공고가 이 자리를 요건 분석부터 운영 지원까지 '전체 생애'를 맡는 개인 기여자로 적었습니다.[1]",
+   "how_far": "모두 깊을 필요는 없고, 연동 서비스 하나를 처음부터 배포·감시까지 끝내 본 경험이면 이야기가 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing and supporting marketing technology, CRM, lead management, or revenue operations solutions",
+   "short": "마케팅 기술·CRM·리드 관리·RevOps 시스템을 설계하고 운영해 본 경험.",
+   "why": "MQL·SAL·귀속·영역 같은 말을 마케팅·영업 운영과 같은 뜻으로 써야 요건을 정확히 옮길 수 있습니다.[1][9]",
+   "how_far": "경험이 없다면 위 깔때기 흐름을 개발자 조직(Developer Edition)에 작게 만들어 보고 단계마다 왜 그런지 설명할 수 있으면 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "th-campaign",
+    "leandata-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building and supporting REST or SOAP API integrations and data synchronization processes",
+   "short": "REST·SOAP API 연동과 데이터 동기화를 만들고 운영해 본 경험.",
+   "why": "Salesforce 연동 패턴은 요청-응답·실행 후 잊기·배치 동기화·원격 호출 등으로 나뉘고, 고르는 기준이 다릅니다.[17] 아직 SOAP 만 주는 오래된 기업 시스템도 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "동기화 방향·주기·충돌 규칙(어느 쪽 값이 이기나)을 정한다.[10]",
+     "대량은 Bulk API, 건별은 REST.[17]",
+     "재시도에도 한 건만 남게 외부 ID 로 upsert."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 이벤트가 두 번 와도 한 건 — 외부 ID 로 upsert",
+     "body": "연동은 재시도 때문에 같은 메시지가 두 번 오는 일이 흔합니다. 외부 시스템의 ID 를 키로 'insert 아니면 update'(upsert)하면 중복이 안 생깁니다. Salesforce 에서는 외부 ID 필드를 두고 upsert 합니다 {추론}(직접 돌린 출력).",
+     "lang": "python",
+     "code": "crm, log = {}, []\ndef upsert(ext_id, fields):\n    if ext_id in crm:\n        crm[ext_id].update(fields); log.append(f\"update {ext_id}\")\n    else:\n        crm[ext_id] = dict(fields); log.append(f\"insert {ext_id}\")\nevent = (\"form-7781\", {\"email\": \"jane@acme.com\", \"source\": \"Webinar\"})\nupsert(*event)\nupsert(*event)\nprint(log)\nprint(len(crm), \"건\")\n\n# ['insert form-7781', 'update form-7781']\n# 1 건"
+    }
+   ],
+   "refs": [
+    10,
+    17
+   ],
+   "study": [
+    "sf-integration"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong understanding of Salesforce security, data governance, data quality, and scalable implementation practices",
+   "short": "Salesforce 권한·데이터 거버넌스·품질과 큰 규모 구현 방법을 잘 아는 것.",
+   "why": "파트너 포털처럼 외부 사람이 들어오면 '누가 어떤 레코드를 보나'가 곧 보안입니다.[16] 미국 공고도 보안·거버넌스를 팀 소개 첫머리에 둡니다.[2]",
+   "actually": {
+    "items": [
+     "조직 기본 공유 → 역할 계층 → 공유 규칙 → 수동 공유 순으로 레코드 접근을 연다.",
+     "필드 단위 권한으로 개인정보 필드를 가린다.",
+     "중복·완전성 규칙은 위 데이터 품질 줄 참고.[15]"
+    ]
+   },
+   "refs": [
+    2,
+    15,
+    16
+   ],
+   "study": [
+    "sf-data-security",
+    "sf-well-architected"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong analytical, troubleshooting, communication, and collaboration skills",
+   "short": "분석·문제 해결·소통·협업을 잘하는 것.",
+   "why": "'리드가 왜 엉뚱한 사람에게 갔나'를 앱 여럿의 로그를 따라가 설명하는 일이 잦습니다 {추론}. 마케팅·영업 운영과 매일 일합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Salesforce Platform Developer I or II certification required",
+   "short": "Salesforce Platform Developer I 또는 II 자격증이 필수다.",
+   "why": "'required' — 이 공고에서 유일하게 '필수'라고 못 박은 요건입니다.[1] 미국 공고는 PD II 를 강하게 우대합니다.[2]",
+   "actually": {
+    "items": [
+     "PD I 시험은 객관식 60문항·105분·합격선 68% 입니다.[18]",
+     "영역: 개발 기초·자동화와 로직·화면·테스트와 배포.[18]"
+    ]
+   },
+   "how_far": "자격증이 없으면 서류에서 걸릴 가능성이 큽니다. PD I 은 Trailhead 준비 과정으로 혼자 준비할 수 있습니다.[18] {추론}",
+   "refs": [
+    1,
+    2,
+    18
+   ],
+   "study": [
+    "pd1-prep",
+    "sf-trailhead"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Success Measures",
+   "short": "여기부터는 요건이 아니라 '입사 후 언제까지 무엇을 해내면 잘한 것인가'다.",
+   "why": "공고가 3·6·12개월 기대치를 적어 두었습니다 — 면접에서 이 순서로 물을 가능성이 있습니다 {추론}.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "In 3 Months",
+   "short": "입사 3개월 — 첫 단계.",
+   "why": "아래 줄이 그 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Develop a strong understanding of MongoDB’s marketing technology and Salesforce architecture, top-of-funnel processes, lead lifecycle, campaign operations, integration landscape, and stakeholder environment",
+   "short": "3개월 안에 지금의 마케팅 기술·Salesforce 구조·리드 흐름·연동 지도·이해관계자를 익힌다.",
+   "why": "처음 석 달은 만드는 것보다 **지도를 그리는 것**이 일입니다.[1] 리드 하나가 어떤 앱을 어떤 순서로 지나가는지 그릴 수 있으면 됩니다 {추론}.",
+   "flows": [
+    {
+     "caption": "리드가 매출이 되기까지 — 이 자리가 맡는 칸 {추론}[1][9]",
+     "steps": [
+      "유입 · 웹 폼·행사·광고에서 들어온 사람",
+      "보강(enrichment) · 회사·직원 수·업종 붙이기",
+      "매칭 · 이미 있는 계정·리드와 맞추기",
+      "배정(routing) · 담당 영업에게 보내기",
+      "자격 판정 · MQL → SQL",
+      "전환 · 리드를 계정·연락처·기회로",
+      "귀속 · 매출을 캠페인에 나눠 붙이기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "refs": [
+    1,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "In 6 Months",
+   "short": "입사 6개월 — 둘째 단계.",
+   "why": "아래 줄이 그 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deliver meaningful enhancements across lead management, marketing integrations, enrichment, campaign management, routing, account management,",
+   "short": "6개월 안에 리드·연동·보강·캠페인·배정 중 하나에서 눈에 띄는 개선을 내고 믿을 만한 동료가 된다.",
+   "why": "Marketing Ops·Revenue Ops 의 '믿을 만한 파트너'가 되라는 말까지 적혀 있습니다.[1]",
+   "how_far": "예: 배정 안 된 리드를 하루 수십 건에서 0 근처로 줄이기, 손으로 하던 행사 명단 업로드를 자동화하기 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "or related GTM Technology initiatives. Establish yourself as a dependable technical contributor and trusted partner to Marketing Operations and Revenue Operations",
+   "short": "앞 줄에 이어 — 마케팅·레버뉴 운영이 믿고 맡기는 기술 동료가 된다.",
+   "why": "6개월 기대치의 두 번째 절반입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "In 12 Months",
+   "short": "입사 12개월 — 셋째 단계.",
+   "why": "아래 줄이 그 내용입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Become a trusted subject matter expert for marketing technology and top-of-funnel business systems. Drive scalable improvements across lead conversion,",
+   "short": "1년 안에 깔때기 위쪽 시스템의 전문가가 되어 개선을 이끌고 엔지니어링 기준·플랫폼 방향에 영향을 준다.",
+   "why": "개인 기여자(IC) 자리지만 1년 뒤에는 팀의 기준을 만드는 사람이 되기를 기대합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "enrichment, campaign operations, territory planning, outreach, data quality, and inbound and outbound integrations while influencing engineering standards and platform strategy",
+   "short": "앞 줄에 이어 — 1년 뒤에는 개선을 이끌고 팀의 엔지니어링 기준·플랫폼 방향에 영향을 준다.",
+   "why": "개인 기여자 자리지만 기준을 만드는 역할까지 기대합니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "'리드가 왜 엉뚱한 사람에게 갔나'를 끝까지 추적하는 걸 즐기는 사람 {추론}",
+   "마케팅·영업 운영 사람들과 매일 이야기하는 게 괜찮은 사람[1]",
+   "설정(클릭)과 코드를 둘 다 쓰는 일이 맞는 사람[1]",
+   "3·6·12개월 기대치가 분명한 자리를 원하는 사람[1]"
+  ],
+  "hard": [
+   "Salesforce 자격증(PD I 이상)이 없으면 서류부터 막힌다[1]",
+   "남이 만든 앱(LeanData·FCI·Ortoo) 설정이 일의 큰 몫이라 '내 코드'가 적을 수 있다 {추론}",
+   "구르가온 근처에 살아야 한다 — 하이브리드 근무[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "웹 폼 리드 300건이 한 번에 들어왔을 때 트리거가 한도에 안 걸리게 하려면?",
+   "a": "집합 처리와 거버너 한도.[11]"
+  },
+  {
+   "q": "gmail 로 들어온 리드는 어느 계정에 붙이나요? 자회사 직원이면요?",
+   "a": "리드-계정 매칭과 계층.[7]"
+  },
+  {
+   "q": "같은 이벤트가 연동 재시도로 두 번 오면 어떻게 한 건만 남기나요?",
+   "a": "외부 ID upsert.[17]"
+  },
+  {
+   "q": "중복 리드를 합칠 때 수신 거부 값은 어떻게 하나요?",
+   "a": "데이터 품질·동의 줄 {추론}."
+  },
+  {
+   "q": "연초에 영역을 다시 짜면 계정 담당과 열린 기회는 어떻게 옮기나요?",
+   "a": "영역 배정은 담당을 자동으로 안 바꾼다.[13]"
+  },
+  {
+   "q": "입사 3개월 안에 무엇을 파악하겠어요?",
+   "a": "공고의 3개월 기대치 그대로.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB 채용 · Salesforce Developer III (Gurugram)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8122751",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개·업무·요건·3/6/12개월 기대치·복지 문단. Greenhouse API 로 확인(2026-12-08 갱신, 연봉 표기 없음)"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 채용 · Senior Salesforce Engineer (미국)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7991447",
+   "kind": "posting",
+   "date": "2026-06",
+   "note": "IT SaaS Engineering 팀 — 같은 회사 Salesforce 자리, 미국 기본급 범위 공개"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 고객 사례 · Holly (영업 내부 AI 작업 공간)",
+   "url": "https://www.mongodb.com/solutions/customer-case-studies/holly",
+   "kind": "company",
+   "note": "MongoDB 영업 조직이 직접 만든 도구 — Salesforce·캘린더·Zoom·Salesloft 를 읽는다"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 블로그 · Building on Atlas to Accelerate Sales Efficiency (Argos)",
+   "url": "https://www.mongodb.com/company/blog/innovation/building-atlas-accelerate-sales-efficiency",
+   "kind": "company",
+   "date": "2022-02-09",
+   "note": "계정 잠재 지출 → 계정·영역 계획 내부 앱, 사용자 600명+"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 고객 사례 · Scalestack",
+   "url": "https://www.mongodb.com/solutions/customer-case-studies/scalestack",
+   "kind": "company",
+   "note": "MongoDB 영업 운영 SVP 가 GTM 데이터 통합에 쓴다고 언급"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 파트너 · Register a Deal",
+   "url": "https://www.mongodb.com/company/partners/register",
+   "kind": "company",
+   "note": "재판매 딜 등록·영업 추천 양식"
+  },
+  {
+   "n": 7,
+   "title": "LeanData 도움말 · Lead-to-Account Match Node Guide",
+   "url": "https://support.leandata.com/s/article/RoutingLeadtoAccountMatchNodeGuide6901eecc5b920",
+   "kind": "reference",
+   "note": "퍼지 매칭·동점 규칙·전환 노드 — 검색 요약으로 확인"
+  },
+  {
+   "n": 8,
+   "title": "SourceForge · Q-assign (Ortoo)",
+   "url": "https://sourceforge.net/software/product/Q-assign",
+   "kind": "reference",
+   "note": "Ortoo 의 Salesforce 배정 앱 — 제3자 목록, 공식 문서 아님"
+  },
+  {
+   "n": 9,
+   "title": "Full Circle Insights 도움말 · General Funnel Overview",
+   "url": "https://support.fullcircleinsights.com/hc/en-us/articles/43900355259668",
+   "kind": "reference",
+   "note": "캠페인 멤버의 응답·단계 필드 — 직접 열기는 403, 검색 요약으로 확인"
+  },
+  {
+   "n": 10,
+   "title": "Outreach 도움말 · Salesforce Configuration for Outreach",
+   "url": "https://support.outreach.io/hc/en-us/articles/13056326486427",
+   "kind": "reference",
+   "note": "양방향 동기화·활동 한 방향·충돌 처리 — 검색 요약으로 확인"
+  },
+  {
+   "n": 11,
+   "title": "Apex 개발자 안내서 · Execution Governors and Limits",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm",
+   "kind": "reference",
+   "note": "SOQL 100·DML 150·50,000행·CPU 10초(동기)"
+  },
+  {
+   "n": 12,
+   "title": "Apex 개발자 안내서 · Code Coverage Best Practices",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_best_pract.htm",
+   "kind": "reference",
+   "note": "운영 배포 75% 커버리지·테스트는 자기 데이터로"
+  },
+  {
+   "n": 13,
+   "title": "Trailhead · Get Tips and Tricks for Enterprise Territory Management",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/advanced-territory-management/get-tips-and-tricks-for-enterprise-territory-management",
+   "kind": "reference",
+   "note": "배정 규칙 조건 10개·담당 자동 변경 없음"
+  },
+  {
+   "n": 14,
+   "title": "Salesforce · Implementing Enterprise Territory Management (PDF)",
+   "url": "https://resources.docs.salesforce.com/210/latest/en-us/sfdc/pdf/salesforce_implementing_territory_mgmt2_guide.pdf",
+   "kind": "reference",
+   "note": "활성 모델 하나·모델당 영역 1,000개 — 옛 판(210)"
+  },
+  {
+   "n": 15,
+   "title": "Trailhead · Duplicate Management (Resolve and Prevent Duplicate Data)",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/sales_admin_duplicate_management/sales_admin_duplicate_management_unit_2",
+   "kind": "reference",
+   "note": "매칭 규칙·중복 규칙"
+  },
+  {
+   "n": 16,
+   "title": "Trailhead · Experience Cloud Basics — partner community",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/community_cloud_basics/communities_partner_community",
+   "kind": "reference",
+   "note": "Partner Central 틀 — 리드 배분·딜 등록"
+  },
+  {
+   "n": 17,
+   "title": "Salesforce Architects · Integration Patterns",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Trailhead · Platform Developer I Certification Prep — Get Started",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/platform-developer-i-certification-prep-fundamentals-and-database-modeling/pd1-1-get-started",
+   "kind": "reference",
+   "note": "60문항·105분·합격선 68%"
+  },
+  {
+   "n": 19,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2026 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05-19",
+   "note": "65쪽, 기준일 2025-12-01"
+  },
+  {
+   "n": 20,
+   "title": "MongoDB, Inc. 연차보고서(10-K) · 회계연도 2026",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03-11",
+   "note": "직원 5,636명 중 미국 밖 2,927명"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB 채용 · Gurugram",
+   "url": "https://www.mongodb.com/company/careers/locations/gurugram",
+   "kind": "company",
+   "note": "DLF Cyber City 사무실"
+  },
+  {
+   "n": 23,
+   "title": "Built In Delhi · MongoDB Offices",
+   "url": "https://builtindelhi.in/company/mongodb/offices",
+   "kind": "reference",
+   "note": "구르가온 사무실 상세 주소 — 제3자 목록"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB, Inc. 위임장(DEF 14A) · 2025 — CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000144181625000099/mdb-20250520.htm",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "기준일 2024-12-01"
+  },
+  {
+   "n": 25,
+   "title": "Trailhead · Campaign Basics",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/campaign_basics",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "MongoDB 가 LeanData·FCI·Ortoo 를 어떻게 설정했는지, 팀 규모·배포 방식은 공개되지 않았습니다. 회사 자신의 자료는 공고와 영업 조직의 내부 도구 사례(Holly·Argos·Scalestack)·파트너 딜 등록 양식뿐이라, 도구가 하는 일은 각 회사의 공개 문서로 '보통 이런 것'을 보였습니다. Salesforce 공식 문서 일부는 직접 열리지 않아 검색 요약으로 숫자를 확인했습니다.",
+ "resources": [
+  {
+   "id": "sf-trailhead",
+   "title": "Trailhead (Salesforce 무료 학습)",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/ko",
+   "why": "리드·캠페인·Apex·Flow 를 직접 손으로 해 보는 무료 실습장. 아래 모듈이 모두 여기 있다."
+  },
+  {
+   "id": "sf-devorg",
+   "title": "Salesforce Developer Edition (무료 개발 Org)",
+   "by": "Salesforce Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.salesforce.com/signup",
+   "why": "깔때기 흐름(리드 → 배정 → 전환)을 직접 만들어 볼 무료 조직."
+  },
+  {
+   "id": "th-campaign",
+   "title": "Trailhead · Campaign Basics",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/campaign_basics",
+   "why": "캠페인·캠페인 멤버 — 업무 다섯째 줄과 귀속 보고의 바탕. 약 40분."
+  },
+  {
+   "id": "th-apex-triggers",
+   "title": "Trailhead · Apex Triggers",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/apex_triggers",
+   "why": "레코드 저장 전후에 도는 트리거와 집합 처리 — 리드 배정·보강 자동화의 기본."
+  },
+  {
+   "id": "th-lwc",
+   "title": "Trailhead · Lightning Web Components Basics",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/lightning-web-components-basics",
+   "why": "파트너 포털·내부 화면을 만드는 LWC. 약 1시간 10분."
+  },
+  {
+   "id": "th-dup",
+   "title": "Trailhead · Duplicate Management",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/sales_admin_duplicate_management",
+   "why": "매칭 규칙·중복 규칙 — 데이터 품질 줄의 기본 도구."
+  },
+  {
+   "id": "th-etm",
+   "title": "Trailhead · Enterprise Territory Management (advanced-territory-management)",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/advanced-territory-management",
+   "why": "영역 모델·배정 규칙·담당과의 관계 — 영역 계획·계정 배정 줄."
+  },
+  {
+   "id": "th-partner",
+   "title": "Trailhead · Experience Cloud Basics",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/community_cloud_basics",
+   "why": "파트너 포털(Partner Central)이 무엇을 기본으로 주는지 — 파트너 관리·포털 줄."
+  },
+  {
+   "id": "pd1-prep",
+   "title": "Trailhead · Platform Developer I Certification Prep",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/platform-developer-i-certification-prep-fundamentals-and-database-modeling",
+   "why": "이 공고의 유일한 '필수' 요건인 PD I 시험 준비. 시험 형식과 영역을 여기서 확인한다."
+  },
+  {
+   "id": "apex-limits",
+   "title": "Apex 개발자 안내서 · Execution Governors and Limits",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_gov_limits.htm",
+   "why": "리드가 한 번에 수백 건 들어올 때 걸리는 한도 표. 면접 단골."
+  },
+  {
+   "id": "sf-integration",
+   "title": "Salesforce Architects · Integration Patterns",
+   "by": "Salesforce",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://architect.salesforce.com/fundamentals/integration-patterns",
+   "why": "연동 줄 전부 — 패턴마다 언제 쓰고 오류를 어떻게 다루나."
+  },
+  {
+   "id": "sf-well-architected",
+   "title": "Salesforce Well-Architected",
+   "by": "Salesforce Architects",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://architect.salesforce.com/well-architected/overview",
+   "why": "설정 대 코드 선택, 안전·신뢰·확장의 기준 — '기술 전달'과 거버넌스 줄."
+  },
+  {
+   "id": "sf-data-security",
+   "title": "Trailhead · Data Security",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/data_security",
+   "why": "객체·필드·레코드 단위 권한 — 파트너 포털에서 남의 데이터를 못 보게 하는 법."
+  },
+  {
+   "id": "sf-agentforce",
+   "title": "Trailhead · Introduction to Agentforce",
+   "by": "Salesforce",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trailhead.salesforce.com/content/learn/modules/introduction-to-agentforce",
+   "why": "공고가 이름을 든 AI 도구 중 Salesforce 자체 것."
+  },
+  {
+   "id": "sf-apex-book",
+   "title": "Mastering Apex Programming (2판)",
+   "by": "Paul Battisson · Packt · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://packtpub.com/en-ch/product/mastering-apex-programming-9781837638352",
+   "why": "한도·비동기·테스트·성능을 실무 눈높이로 — Apex 요건과 엔지니어링 수준 줄."
+  },
+  {
+   "id": "fawcett",
+   "title": "Salesforce Platform Enterprise Architecture (4판)",
+   "by": "Andrew Fawcett · Packt · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.packtpub.com/en-gr/product/salesforce-platform-enterprise-architecture-9781804619773",
+   "why": "관심사 분리·단위 테스트·의존성 주입·비동기 처리 — '모듈로 나눈 설계' 줄을 깊게."
+  },
+  {
+   "id": "sf-apex-inflearn",
+   "title": "Salesforce APEX 초급",
+   "by": "SFTC · 인프런",
+   "kind": "course",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.inflearn.com/course/salesforce-apex-초급",
+   "why": "한국어로 Apex 첫걸음 — 영어 Trailhead 전에 감 잡기."
+  },
+  {
+   "id": "leandata-docs",
+   "title": "LeanData 도움말 · Lead-to-Account Match Node Guide",
+   "by": "LeanData",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://support.leandata.com/s/article/RoutingLeadtoAccountMatchNodeGuide6901eecc5b920",
+   "why": "공고가 이름을 든 매칭·배정 도구의 실제 설정 단위(노드·동점 규칙)."
+  },
+  {
+   "id": "mdb-holly",
+   "title": "MongoDB 고객 사례 · Holly",
+   "by": "MongoDB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/solutions/customer-case-studies/holly",
+   "why": "이 회사 영업 조직이 어떤 데이터를 어디서 모으는지 — 지원 전 회사 맥락."
+  },
+  {
+   "id": "react-learn",
+   "title": "React 공식 문서 · Learn",
+   "by": "react.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://react.dev/learn",
+   "why": "React 요건 — 컴포넌트·상태·이벤트. LWC 로 옮길 때도 같은 생각법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "깔때기 말 익히기",
+   "time": "1~2주",
+   "goal": "리드·캠페인 멤버·MQL·전환·귀속이 무엇이고 어디에 저장되는지 설명할 수 있다.",
+   "resources": [
+    "sf-trailhead",
+    "th-campaign",
+    "mdb-holly"
+   ],
+   "task": "Developer Edition 에 가상 캠페인 3개와 리드 30명을 만들고, 캠페인 멤버 상태를 바꿔 가며 단계별 숫자를 보고서로 뽑는다."
+  },
+  {
+   "title": "Apex·SOQL·Flow 와 한도",
+   "time": "3~4주",
+   "goal": "리드 200건이 한 번에 들어와도 한도에 안 걸리는 트리거를 짜고 75% 넘게 테스트한다.",
+   "resources": [
+    "sf-devorg",
+    "sf-apex-inflearn",
+    "th-apex-triggers",
+    "apex-limits",
+    "sf-apex-book"
+   ],
+   "task": "리드 메일 도메인으로 기존 계정을 찾아 붙이는 트리거를 집합 처리로 만들고, 200건 테스트·개인 메일·도메인 없음 경계 테스트를 쓴다."
+  },
+  {
+   "title": "배정·영역·중복",
+   "time": "2주",
+   "goal": "가중 라운드 로빈·영역 규칙·중복 규칙을 설정과 코드로 만든다.",
+   "resources": [
+    "th-etm",
+    "th-dup",
+    "leandata-docs"
+   ],
+   "task": "나라·직원 수로 영역을 나누는 규칙을 만들고, 어느 규칙에도 안 걸리는 계정을 찾는 보고서와 가중 라운드 로빈 배정을 붙인다."
+  },
+  {
+   "title": "연동과 파트너 포털",
+   "time": "2~3주",
+   "goal": "외부 폼 → Salesforce upsert 연동과 파트너가 자기 딜만 보는 LWC 화면을 만든다.",
+   "resources": [
+    "sf-integration",
+    "th-lwc",
+    "th-partner",
+    "sf-data-security",
+    "react-learn"
+   ],
+   "task": "작은 Python 서비스가 가상 폼 응답을 REST API 로 외부 ID upsert 하게 하고(두 번 보내도 한 건), 딜 등록 LWC 와 공유 규칙을 만든다."
+  },
+  {
+   "title": "PD I 자격증",
+   "time": "3~4주",
+   "goal": "필수 요건인 Platform Developer I 를 딴다.",
+   "resources": [
+    "pd1-prep",
+    "fawcett",
+    "sf-well-architected"
+   ],
+   "task": "준비 과정 4영역을 1~3단계에서 만든 것과 짝지어 노트로 정리하고 모의 문제를 푼다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 연봉이 없고 인도 숫자도 공개되지 않았다. 공시로 확인되는 것은 **전 세계 직원 보수 중간값(회계연도 2026 기준 29만 954달러)** 뿐이고, 비교로 같은 회사 **미국 Senior Salesforce Engineer 기본급**을 싣는다 — 둘 다 이 자리 연봉이 아니다",
+  "rows": [
+   {
+    "label": "MongoDB 전 직원 보수 중간값",
+    "value": "$290,954 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2026",
+    "note": "CEO 를 뺀 전 세계 직원의 가운데 값. 기본급·목표 보너스·커미션·주식 부여 가치를 합쳤고 기준일은 2025-12-01 이다 [19]. 직원 5,636명 중 2,927명이 미국 밖에 있다 [20]"
+   },
+   {
+    "label": "MongoDB 전 직원 보수 중간값 (전년)",
+    "value": "$216,544 / 년",
+    "basis": "공시(미국 위임장) · 회계연도 2025",
+    "note": "기준일 2024-12-01 [24]"
+   },
+   {
+    "label": "다른 자리 비교 — 미국 Senior Salesforce Engineer 기본급",
+    "value": "$126,000 ~ $248,000 / 년",
+    "peer": true,
+    "basis": "공고 · 2026년 (미국)",
+    "note": "같은 회사 IT SaaS Engineering 팀, 6년 이상 요구. 미국 지원자에게만 적용되는 기본급 범위다 [2]"
+   }
+  ],
+  "how": "MongoDB 는 미국 상장사라 국내 사업보고서 같은 '평균 급여'가 없고, 인도 법인 보수 공시도 없다 — **인도 숫자 없음**. 중간값은 미국 직원과 주식 보상이 섞인 회사 전체 가운데 값이라 구르가온 경력 4년 개발자 연봉으로 읽으면 안 된다 {추론}. 미국 공고 금액은 미국 시장의 범위다 [2]. 처우는 마지막 협의 단계에서 확인한다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 방식",
+    "detail": "하이브리드 — 구르가온에 사는 지원자를 찾는다"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "최대 20주 전액 유급 + 복귀 후 4주 전액 유급 유연 근무(지역·근속에 따라 자격이 다름)"
+   },
+   {
+    "name": "난임·입양 지원",
+    "detail": "Carrot — 비용의 90% 환급, 미국 밖 직원은 평생 2만 달러 상당 한도(나라마다 다름)"
+   },
+   {
+    "name": "휴가",
+    "detail": "전 세계 공통 유연 휴가(Flexible PTO)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "지역별 직원 지원 프로그램 무료 상담 3회, Headspace 무료"
+   },
+   {
+    "name": "의료",
+    "detail": "의료·치과·안과 보장 패키지"
+   },
+   {
+    "name": "주식",
+    "detail": "직원 주식 구매 제도(ESPP)"
+   },
+   {
+    "name": "기타",
+    "detail": "직원 모임(affinity groups), 기부 수수료 지원(Bright Funds)"
+   }
+  ],
+  "note": "근무 방식·난임·육아 휴직·직원 모임은 이 공고의 복지 문단 [1], 나머지는 MongoDB 공식 블로그의 전 세계 복지 소개(2023-02 글, 2025-10 갱신)다 [21]. 인도에만 해당하는 조건·금액은 글에 없어 처우 협의 때 확인한다 {추론}."
+ },
+ "location": {
+  "name": "MongoDB 구르가온 사무실 (DLF Cyber City)",
+  "address": "Building 10, Tower C, DLF Cyber City, DLF Phase 2, Sector 24, Gurugram, Haryana 122002, India",
+  "postal": "122002",
+  "map_url": "https://map.naver.com/p/search/DLF%20Cyber%20City%20Building%2010%20Tower%20C%20Gurugram",
+  "note": "공고 근무지는 'Gurugram' [1]. MongoDB 채용 사이트는 사무실이 DLF Cyber City 에 있고 회사의 가장 큰 거점 중 하나라고 적었다 [22]. 건물·동 번호는 제3자 목록의 주소라 [23] 방문 전에 채용 담당에게 확인한다 {추론}."
+ }
+}

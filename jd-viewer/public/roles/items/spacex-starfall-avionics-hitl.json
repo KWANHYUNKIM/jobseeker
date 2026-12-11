@@ -1,0 +1,977 @@
+{
+ "id": "spacex-starfall-avionics-hitl",
+ "company": "SpaceX",
+ "role": "Avionics System Engineer, HITL (Starfall)",
+ "team": "Starfall HITL 팀 — 재진입 캡슐 '스타폴'의 실제 비행 항전 장비를 처음 한 시스템으로 모아 시험대(HITL)를 짓는 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8748882002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타폴(Starfall) 캡슐에 들어갈 **실제 비행 전자 장비(항전)를 책상 위 시험대에 비행체처럼 연결해, 소프트웨어·하드웨어·시스템 전체를 땅에서 먼저 돌려 보는 장치(HITL)**를 설계·제작·운영하는 자리입니다.[1] 시험대를 감시하는 소프트웨어, 상자들에 소프트웨어를 까는 파이썬 자동화, 상자를 잇는 배선 묶음(하네스) 설계, 시험대 고장 수리까지 맡습니다.[1]",
+  "env": "캘리포니아 호손 단지입니다.[1] 스타폴은 우주에서 만든 물건이나 화물을 싣고 대기권으로 돌아오는 작은 무인 캡슐로, 2026년 6월 첫 시험 비행을 한 새 프로그램입니다.[7] 같은 조직에 소프트웨어·GNC·전기 설계 공고가 함께 열려 있고, 그 공고들이 이 시험대를 '실제 하드웨어로 검증하는 곳'으로 씁니다.[4][5][6]",
+  "oneline": "소프트웨어만 짜는 자리가 아니라 **시험대를 만드는 전기·시스템 엔지니어 자리**입니다. 파이썬은 매일 쓰는 도구이고, 문을 여는 것은 하드웨어·전자 시험 경험 1년(학생 프로젝트 인정)과 ITAR(미국 수출 통제) 신분 조건입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop HITL systems for in-house developed avionics hardware products that will fly to space",
+   "short": "회사가 직접 만든 비행 전자 장비를 비행체처럼 엮어 땅에서 돌려 보는 시험대를 만드는 일.",
+   "why": "공고는 새 비행체를 만들 때 실제 하드웨어가 완전한 시스템으로 처음 모이는 곳이 HITL 이고, 이 시험대가 소프트웨어·하드웨어·비행체 전체를 검증하는 바탕이라고 적었습니다.[1] 스페이스X 소프트웨어 배포 엔지니어도 인터뷰에서 비행 코드가 탁자 위 HITL 시험대에서 실제 하드웨어로 시험된다고 설명했습니다.[2]",
+   "actually": {
+    "intro": "공고가 적은 시험대의 구성입니다.[1] 나머지는 NASA 시험대의 공개 설명으로 보인 '보통 이런 것'입니다.",
+    "items": [
+     "**비행 항전 장비** — 비행 컴퓨터·전원 분배·센서 인터페이스 같은 실제 비행용 상자를 탁자에 올린다.[1]",
+     "**랙·서버·전원 공급기** — 상자에 전원을 넣고, 신호를 받고, 기록하는 지상 장비.[1]",
+     "**자체 시뮬레이터** — 없는 부분(엔진·자세 제어 장치·대기·궤도)은 모델이 흉내 내 센서 값을 만들어 넣는다.[1] NASA 의 시험 환경도 실제 부품과 모델을 골라 바꿔 끼울 수 있게 만들었다.[11][12]",
+     "**한 단계씩 실물로** — 처음엔 대부분을 모델로 돌리다가 실제 하드웨어가 나오는 대로 바꿔 끼운다.[12]"
+    ]
+   },
+   "how_far": "어떤 상자를 어떤 순서로 붙일지는 시스템 설계가 정합니다 {추론}. 이 자리는 **시험대가 비행체와 같은 꼴로 연결되고, 늘 켜져 다른 팀이 쓸 수 있게** 만드는 쪽입니다.[1] 최소선은 '실물 · 모델 · 지상 장비'를 블록도 한 장으로 그리고 각 선에 무엇이 오가는지 말할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    11,
+    12
+   ],
+   "study": [
+    "so-test",
+    "ares-hitl",
+    "nasa-seh"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop software to monitor and validate performance of HITL hardware systems including OTS equipment and flight avionics",
+   "short": "시험대의 상용 장비와 비행 장비가 제대로 도는지 계속 지켜보고 판정하는 프로그램을 짜는 일.",
+   "why": "시험대가 망가져 있으면 그 위에서 돈 소프트웨어 시험 결과도 믿을 수 없습니다 {추론}. OTS(Off-The-Shelf)는 사서 쓰는 상용 장비(전원 공급기·계측기·PXI 카드)를 뜻하고, 공고는 이것과 비행 장비를 함께 감시하라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**전원 감시** — 전원 공급기의 전압·전류를 주기적으로 읽어 한계를 넘으면 알린다. 계측기는 보통 PyVISA 같은 라이브러리로 파이썬에서 읽는다.[17] 잡음·접지 루프 때문에 값이 흔들릴 수 있어 '바르게 재기'가 먼저다.[28]",
+     "**살아 있나 확인** — 비행 컴퓨터가 보내는 텔레메트리(장비가 보내는 측정값)·심장 박동 메시지가 끊기지 않나 본다 {추론}.",
+     "**시험대 상태판** — 어느 상자에 어떤 소프트웨어 판이 깔렸고 지금 누가 쓰는지 한눈에 {추론}.",
+     "**기록** — 이상이 났을 때 앞뒤 기록을 남겨 고장 조사(업무⑤)에 쓴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "시험대 감시 — 한계로 판정하기 (값은 가상, 직접 돌린 출력)",
+     "body": "28V 버스 전압·전류·심장 박동 간격을 한계표로 판정합니다. 2초에 전류가 튀고, 3초에 박동이 끊긴 것을 잡습니다.",
+     "lang": "python",
+     "code": "samples = [  # (초, 버스 전압 V, 전류 A, 마지막 박동 이후 ms)\n    (0, 28.1, 1.42, 20),\n    (1, 28.0, 1.45, 20),\n    (2, 27.9, 2.31, 20),\n    (3, 28.0, 1.44, 480),\n]\nLIMITS = {\"volt\": (24.0, 32.0), \"amp\": (0.0, 2.0), \"hb_ms\": (0, 100)}\nfor t, v, a, hb in samples:\n    bad = [k for k, x in ((\"volt\", v), (\"amp\", a), (\"hb_ms\", hb))\n           if not LIMITS[k][0] <= x <= LIMITS[k][1]]\n    print(t, \"OK\" if not bad else \"ALARM \" + \",\".join(bad))\n# 0 OK\n# 1 OK\n# 2 ALARM amp\n# 3 ALARM hb_ms"
+    }
+   ],
+   "how_far": "한계값(전류 몇 A 까지 정상인가)은 장비 설계 쪽 자료에서 옵니다 {추론}. 개발자는 **값을 빠짐없이 읽고, 한계로 판정하고, 이상을 사람에게 알리는 것**까지가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    28
+   ],
+   "study": [
+    "pyvisa",
+    "ni-meas"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop automation in Python to deploy software to avionics boxes in HITL system as well as PXI chassis in racks",
+   "short": "시험대의 항전 상자들과 랙의 PXI 계측 장비에 소프트웨어를 한 번에 까는 파이썬 자동화를 짜는 일.",
+   "why": "비행 소프트웨어는 자주 바뀌고, 바뀔 때마다 시험대의 여러 상자에 같은 판이 깔려야 시험이 의미가 있습니다 {추론}. 스페이스X 는 자체 CI 에서 한 달에 약 100만 번 빌드하고 파이썬을 시험 실행·빌드 관리에 쓴다고 밝혔습니다.[2]",
+   "actually": {
+    "items": [
+     "**PXI** — PC 기반의 모듈식 계측 장비 규격이다. 섀시(전원·냉각·통신 버스) + 맨 왼쪽 칸의 컨트롤러(컴퓨터) + 계측 카드(멀티미터·오실로스코프·입출력)로 이뤄진다.[10] 시험대에서는 센서 신호를 흉내 내거나 재는 쪽에 쓰인다 {추론}.",
+     "**배포 순서** — 빌드 결과물 받기 → 상자마다 올리기 → 다시 켜기 → 깔린 판이 맞는지 확인 → 기록 {추론}.",
+     "**여러 대 동시에** — SSH 로 원격 명령을 돌리는 파이썬 라이브러리(Fabric 등)를 쓰는 것이 흔한 방법이다.[18] 비행 상자는 시리얼·회사 자체 도구로 올릴 수도 있다 {추론}.",
+     "**확인이 핵심** — 올렸다는 것과 맞게 깔렸다는 것은 다르다. 해시(파일 지문)로 대조한다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "여러 상자에 깔고 해시로 확인 (장비는 가상, 직접 돌린 출력)",
+     "body": "네 대에 같은 판을 동시에 올리고, 깔린 내용의 해시를 기대값과 견줍니다. 한 대가 덜 써진 것을 잡습니다.",
+     "lang": "python",
+     "code": "import hashlib\nfrom concurrent.futures import ThreadPoolExecutor\n\nIMAGE = b\"flight-sw build 1234\"\nWANT = hashlib.sha256(IMAGE).hexdigest()[:12]\n\nclass FakeBox:  # 실제로는 SSH·시리얼·회사 도구로 붙는다\n    def __init__(self, name, corrupt=False):\n        self.name, self.corrupt, self.flash = name, corrupt, b\"\"\n    def upload(self, data):\n        self.flash = data[:-1] if self.corrupt else data\n    def checksum(self):\n        return hashlib.sha256(self.flash).hexdigest()[:12]\n\ndef deploy(box):\n    box.upload(IMAGE)\n    got = box.checksum()\n    return box.name, got == WANT, got\n\nboxes = [FakeBox(\"FC-A\"), FakeBox(\"FC-B\"), FakeBox(\"PDU-1\", corrupt=True), FakeBox(\"PXI-RACK1\")]\nwith ThreadPoolExecutor() as pool:\n    for name, ok, got in pool.map(deploy, boxes):\n        print(f\"{name:10s} {'OK  ' if ok else 'FAIL'} {got} (want {WANT})\")\n# FC-A       OK   2b00031660ea (want 2b00031660ea)\n# FC-B       OK   2b00031660ea (want 2b00031660ea)\n# PDU-1      FAIL c6f7c36b2b67 (want 2b00031660ea)\n# PXI-RACK1  OK   2b00031660ea (want 2b00031660ea)"
+    }
+   ],
+   "how_far": "비행 소프트웨어 자체는 소프트웨어 팀이 짭니다.[4] 이 자리는 **그 결과물을 시험대 전체에 빠르고 틀림없이 까는 도구**를 맡습니다 {추론}. 최소선은 원격 장비 여러 대에 파일을 올리고 판을 확인하는 스크립트를 짜 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    10,
+    18
+   ],
+   "study": [
+    "ni-pxi",
+    "fabric",
+    "so-test"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design HITL harnessing connecting avionics boxes together in a similar manner to the flight vehicle",
+   "short": "항전 상자들을 실제 비행체와 같은 방식으로 잇는 배선 묶음(하네스)을 설계하는 일.",
+   "why": "공고는 시험대의 하네스를 '비행체와 비슷하게' 설계하라고 적었습니다.[1] 배선이 비행체와 다르면 전원 강하·접지·신호 순서 문제가 시험대에서 안 보이고 비행에서야 나타날 수 있기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**배선표(wire list)** — 어느 커넥터의 몇 번 핀이 어느 커넥터의 몇 번 핀으로 가는지 한 줄씩 적은 표. 하네스 도면의 바탕이다 {추론}.",
+     "**하네스 도면** — 커넥터·전선 굵기·길이·묶음 모양을 그린 제작용 도면. 우대 줄의 'harness drawings' 가 이것이다.[1]",
+     "**제작 기준** — 업계 기준 IPC/WHMA-A-620 은 압착·납땜 연결과 하네스의 합격 기준을 정하고, 우주·군용 추가 기준이 따로 있다.[13] NASA 도 비행 장비와 중요 지상 장비의 하네스 기준(NASA-STD-8739.4)을 두고 있다.[14]",
+     "**설계 전 검사** — 배선표와 실제 도통을 견주는 자동 검사를 붙이면 핀 뒤바뀜을 바로 잡는다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "배선표 대 실제 도통 비교 (값은 가상, 직접 돌린 출력)",
+     "body": "CAN 통신선 두 가닥이 뒤바뀐 하네스를 잡습니다. 저항은 낮아 '연결은 됐다'로 보이지만 다른 핀에 붙어 있습니다.",
+     "lang": "python",
+     "code": "wire_list = {  # (커넥터, 핀) -> (커넥터, 핀)\n    (\"J1\", 1): (\"P7\", 3),   # 28V 전원\n    (\"J1\", 2): (\"P7\", 4),   # 전원 귀환\n    (\"J1\", 5): (\"P7\", 9),   # CAN_H\n    (\"J1\", 6): (\"P7\", 10),  # CAN_L\n}\nmeasured = {\n    ((\"J1\", 1), (\"P7\", 3)): 0.21,\n    ((\"J1\", 2), (\"P7\", 4)): 0.19,\n    ((\"J1\", 5), (\"P7\", 10)): 0.22,  # 뒤바뀜\n    ((\"J1\", 6), (\"P7\", 9)): 0.20,\n}\nMAX_OHM = 1.0\nfor a, b in wire_list.items():\n    r = measured.get((a, b))\n    if r is None:\n        wrong = [k[1] for k in measured if k[0] == a]\n        print(f\"FAIL {a}->{b}: 연결 없음, 대신 {wrong} 에 붙어 있음\")\n    elif r > MAX_OHM:\n        print(f\"FAIL {a}->{b}: {r} ohm (한계 {MAX_OHM})\")\n    else:\n        print(f\"PASS {a}->{b}: {r} ohm\")\n# PASS ('J1', 1)->('P7', 3): 0.21 ohm\n# PASS ('J1', 2)->('P7', 4): 0.19 ohm\n# FAIL ('J1', 5)->('P7', 9): 연결 없음, 대신 [('P7', 10)] 에 붙어 있음\n# FAIL ('J1', 6)->('P7', 10): 연결 없음, 대신 [('P7', 9)] 에 붙어 있음"
+    }
+   ],
+   "how_far": "비행체의 실제 하네스는 비행 하네스 설계 쪽이 정합니다 {추론}. 이 자리는 **그 연결을 시험대에 옮기는 도면**을 그립니다 — 시험대에만 있는 계측 분기·전원 차단을 넣는 것도 여기 몫으로 보입니다 {추론}. 최소선은 배선표를 쓰고 커넥터 핀 배치도를 읽을 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    14
+   ],
+   "study": [
+    "ipc620",
+    "nasa-8739",
+    "aoe"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Triage, troubleshoot, root cause, and repair electrical hardware issues on HITL tables at an aggressive production schedule. Drive future improvements to minimize prevent reoccurrence",
+   "short": "시험대에서 전기 문제가 나면 급한 순서로 가르고, 원인까지 좁혀 고치고, 다시 안 나게 바꾸는 일.",
+   "why": "시험대가 멈추면 그 위에서 시험하던 소프트웨어·GNC 팀이 같이 멈춥니다 {추론}. 공고는 이 일을 '빠듯한 생산 일정' 속에서 하라고 적었습니다.[1] 같은 스타폴 소프트웨어 공고도 비행 하드웨어·소프트웨어를 직접 붙이고 고치는 일을 업무로 듭니다.[4]",
+   "flows": [
+    {
+     "caption": "고장 하나를 다루는 순서 — 원인 조사 가이드의 틀을 시험대에 옮긴 것 {추론}[15]",
+     "steps": [
+      "분류(triage) · 시험대가 멈췄나, 누가 기다리나",
+      "증상 재현 · 기록·계측으로",
+      "원인 후보 펼치기 · 고장 나무",
+      "하나씩 지우기 · 측정 근거",
+      "수리",
+      "재발 방지 · 설계·절차·감시 바꾸기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**급한 순서 가르기** — 지금 시험대를 다시 살리는 일과 원인을 찾는 일을 나눈다 {추론}.",
+     "**근본 원인** — 없앴다면 재발을 막았을 원인이 근본 원인이고, 그럴듯한 원인으로 바로 뛰어드는 것이 가장 큰 함정이다.[15]",
+     "**고장 나무** — 원하지 않은 결과를 꼭대기에 두고 원인 후보를 논리로 펼쳐 빠짐없이 지운다.[16]",
+     "**흔한 원인** — 커넥터 접촉 불량, 핀 뒤바뀜, 전선 피복 손상, 접지 문제, 전원 과부하 {추론}.",
+     "**재발 방지** — 같은 고장을 잡는 감시 항목(업무②)이나 하네스 검사(업무④)를 더한다 {추론}."
+    ]
+   },
+   "how_far": "부품 단위의 정밀 분석은 전기 설계 팀과 나눌 수 있습니다.[6] 이 자리는 **시험대를 빨리 되살리고, 원인을 측정 근거로 좁히고, 재발 방지책까지 내는 것**이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    6,
+    15,
+    16
+   ],
+   "study": [
+    "aero-rca",
+    "fta-handbook",
+    "tek-xyz"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in engineering, computer science or physics",
+   "short": "공학·컴퓨터과학·물리학 학사가 필요하다는 조건 — 컴퓨터과학도 문이 열려 있다.",
+   "why": "같은 회사 항전 시험·시스템 공고는 전기·컴퓨터공학·물리 학사를 요구하는데,[8][9] 이 공고는 컴퓨터과학을 따로 적었습니다.[1] 시험대 소프트웨어와 자동화 비중이 커서로 보입니다 {추론}.",
+   "how_far": "학위 전공 조건입니다. 컴퓨터과학 출신이면 전기 기초(전압·전류·접지·측정)를 따로 채워야 업무④⑤를 할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    9
+   ],
+   "study": [
+    "aoe",
+    "ni-meas"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with hardware development or electronics test engineering via professional experience, internships, research and/or outside the classroom projects",
+   "short": "하드웨어 개발이나 전자 시험을 1년 이상 해 봤어야 한다 — 인턴·연구실·학생 팀 프로젝트도 인정한다.",
+   "why": "시험대를 만들고 고치는 일이 손으로 만지는 일이라서입니다.[1] 경력 대신 '수업 밖 프로젝트'를 인정한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**학생 팀** — 로켓·인공위성·자동차 학생 팀에서 전장(배선·전원·센서)을 맡은 경험 {추론}.",
+     "**연구실** — 측정 장비로 실험 장치를 만들고 데이터를 받아 본 경험 {추론}.",
+     "**직접 만든 것** — 마이크로컨트롤러 기판을 만들고, 고장 난 것을 오실로스코프로 찾아 고친 경험 {추론}."
+    ]
+   },
+   "how_far": "이력서에 **무엇을 만들었고, 무엇이 고장 났고, 어떻게 원인을 찾았나**를 한 줄씩 적을 수 있는 경험이 최소선입니다 {추론}. 같은 회사 항전 테크니션 공고가 시험 장비 조립·배선을 테크니션 몫으로 두는 것을 보면, 엔지니어는 장비를 고르고 설계 의도를 정하는 쪽입니다.[27]",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of python programming experience",
+   "short": "파이썬을 1년 이상 써 봤어야 한다 — 감시·배포 자동화를 파이썬으로 짜기 때문.",
+   "why": "업무②③이 파이썬 자동화입니다.[1] 스페이스X 는 시험 실행·빌드 관리에 파이썬을 쓴다고 밝혔습니다.[2]",
+   "level": {
+    "basic": "함수·클래스·딕셔너리·파일 읽고 쓰기·예외 처리",
+    "work": "계측기 통신(PyVISA)·원격 실행(SSH)·동시 실행(스레드)·CSV/로그 처리·pytest",
+    "team": "시험대 여러 대를 다루는 도구 — 실패해도 멈추지 않고, 무엇이 깔렸는지 기록하는 코드"
+   },
+   "how_far": "웹 서비스 수준의 큰 시스템보다 **장비와 대화하는 작은 도구를 튼튼하게** 짜는 쪽입니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "jump2py",
+    "pyvisa",
+    "pytest-param"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "항전 장비와 그 기술 자료가 ITAR 통제 대상이라서입니다.[1] ITAR 은 영주권자·보호 대상자 등을 '미국인'으로 정의합니다.[21]",
+   "how_far": "신분 조건입니다. 한국 국적만 가진 지원자는 이 줄 때문에 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 정부와 계약하는 회사에는 고용 평등 의무가 있습니다.[22]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다. 준비할 것은 없습니다.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 계약 회사의 참전 군인·장애인 적극 고용 의무에 따른 안내입니다.[22]",
+   "how_far": "면접 장소·방식에 조정이 필요할 때만 씁니다. 준비할 것은 없습니다.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing avionics systems on vehicles (system definition, harness drawings)",
+   "short": "실제 탈것(차·로켓·드론)의 전자 장비 구성을 정하고 하네스 도면을 그려 본 경험이면 좋다.",
+   "why": "업무④ 하네스 설계와 바로 이어집니다.[1] 시험대를 비행체처럼 엮으려면 비행체 항전이 어떻게 정의되는지 알아야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**시스템 정의** — 어떤 상자가 있고, 무엇이 어떤 버스(전원·통신)로 이어지는지 블록도와 접점 목록으로 정한다. NASA 시스템 공학 지침은 이것을 접점 관리로 다룬다.[29]",
+     "**하네스 도면** — 위 정의를 커넥터·핀·전선 단위로 내린 제작 도면.[13]"
+    ]
+   },
+   "how_far": "학생 팀에서 차 한 대·로켓 한 기의 배선을 처음부터 정해 본 경험이면 충분히 말이 됩니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    29
+   ],
+   "study": [
+    "nasa-seh",
+    "ipc620"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with electrical test equipment (multimeters, oscilloscopes, power supplies, etc.)",
+   "short": "멀티미터·오실로스코프·전원 공급기 같은 전기 시험 장비를 다뤄 본 경험이면 좋다.",
+   "why": "업무⑤ 고장 조사에 매일 쓰는 도구입니다 {추론}. 같은 회사 시험 공고들도 계측기와 대화하는 파이썬 자동화를 요구합니다.[8][9]",
+   "actually": {
+    "items": [
+     "**멀티미터** — 전압·저항·도통. 하네스 핀 확인의 기본 {추론}.",
+     "**오실로스코프** — 시간에 따라 변하는 신호를 그림으로 본다. 통신선 파형·전원 잡음을 볼 때.[19]",
+     "**전원 공급기** — 전압·전류 한도를 걸고 장비에 전원을 넣는다. 전류 한도는 고장 난 장비를 지키는 장치다 {추론}.",
+     "**원격 조종** — 이 장비들을 파이썬(PyVISA)으로 조종하면 업무② 감시가 된다.[17]"
+    ]
+   },
+   "how_far": "오실로스코프로 신호 하나를 잡아 트리거를 걸고 수치를 읽는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    8,
+    9,
+    17,
+    19
+   ],
+   "study": [
+    "tek-xyz",
+    "ni-meas",
+    "pyvisa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience troubleshooting sensors, actuators, and electrical components",
+   "short": "센서·구동기(밸브·모터)·전기 부품이 안 될 때 원인을 찾아 본 경험이면 좋다.",
+   "why": "시험대에는 실물 센서·구동기나 그것을 흉내 내는 장비가 붙고, 이것들이 고장의 흔한 출처입니다 {추론}. 스타폴은 주 엔진 없이 불활성 가스로 자세를 잡고 낙하산으로 내려오는데,[7] 이런 장치의 밸브·점화 회로가 구동기에 해당합니다 {추론}.",
+   "actually": {
+    "items": [
+     "센서 값이 이상할 때 — 센서 문제인지, 배선인지, 읽는 쪽 설정인지를 차례로 지운다 {추론}.",
+     "구동기가 안 움직일 때 — 명령이 나갔나(기록) → 전원이 갔나(측정) → 장치가 움직였나(관찰) 순서로 {추론}.",
+     "원인 후보를 빠짐없이 펼치는 틀은 고장 나무다.[16]"
+    ]
+   },
+   "how_far": "센서·모터를 붙인 작은 장치를 만들고 안 될 때 측정으로 원인을 찾아 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    7,
+    16
+   ],
+   "study": [
+    "fta-handbook",
+    "aoe"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with 3D CAD software",
+   "short": "3D CAD 를 써 봤으면 좋다 — 랙·하네스 경로·상자 배치를 3D 로 그리기 때문.",
+   "why": "시험대 랙의 배치와 하네스 길이·경로를 정하려면 3D 모델이 필요합니다 {추론}. 스페이스X 는 예전 사례 소개에서 지멘스 NX(3D CAD)와 Teamcenter(설계 자료 관리)를 로켓 전체 설계에 쓴다고 했습니다(2010년대 자료).[20]",
+   "how_far": "어느 CAD 든 부품을 그리고 조립품을 만들어 본 정도면 시작할 수 있습니다 {추론}.",
+   "refs": [
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Software fluency in python, enabling automation of test or analysis tasks",
+   "short": "파이썬을 자유롭게 써서 시험·분석 작업을 자동화할 수 있으면 좋다.",
+   "why": "자격 줄(파이썬 1년)보다 한 단계 위로, 시험을 돌리는 것뿐 아니라 **결과를 분석하는 일까지** 자동화하는 능력입니다.[1] 스페이스X 는 시험 실행·빌드 관리에 파이썬을 쓴다고 밝혔습니다.[2]",
+   "actually": {
+    "items": [
+     "시험 결과 기록을 모아 장비별·판별로 실패율을 세는 분석 스크립트 {추론}.",
+     "같은 시험을 여러 입력으로 돌리는 매개변수화 시험(pytest) {추론}.",
+     "장비와 대화하는 부분은 PyVISA 같은 라이브러리로 감싸 시험 코드와 떼어 둔다.[17]"
+    ]
+   },
+   "how_far": "직접 만든 시험 자동화 도구를 저장소로 보여 줄 수 있으면 가장 좋습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    17
+   ],
+   "study": [
+    "pytest-param",
+    "so-test"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Self-motivated with strong multi-tasking, organizational and communication skills",
+   "short": "스스로 일을 찾고, 여러 일을 동시에 정리하고, 여러 팀과 말이 잘 통하는 사람이면 좋다.",
+   "why": "시험대는 소프트웨어·GNC·전기 설계 팀이 같이 쓰는 공용 장비라 요청이 여러 곳에서 동시에 옵니다 {추론}. 같은 조직 공고들이 모두 이 시험대에서 검증한다고 적었습니다.[4][5][6]",
+   "how_far": "면접에서 여러 요청이 겹쳤을 때 순서를 정한 사례를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast paced, autonomously driven, and demanding atmosphere",
+   "short": "빠르고, 스스로 굴러가고, 요구가 큰 분위기에서 일할 수 있으면 좋다.",
+   "why": "공고가 업무⑤를 '빠듯한 생산 일정'에서 하라고 적었습니다.[1] 스타폴은 첫 시험 비행을 막 마친 새 프로그램이라 조직을 키우는 중입니다.[4][7]",
+   "how_far": "조건에 가까운 줄입니다. 일정이 몰리는 시기를 면접에서 물어보는 편이 좋습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Operations experience in flight test, piloting aircraft, or controlling other high consequence systems in real time",
+   "short": "비행 시험 운영·조종·결과가 큰 시스템을 실시간으로 다뤄 본 경험이면 좋다.",
+   "why": "HITL 시험대는 실제 비행 운영을 연습하는 자리로도 쓰입니다 {추론}. 스페이스X 드래곤 소프트웨어 리드는 운영자가 자동 판단을 수동으로 덮어쓸 수 있게 만든다고 설명했습니다.[3] 이런 운영 절차를 아는 사람이 시험대를 더 비행에 가깝게 만들 수 있습니다 {추론}.",
+   "how_far": "드론·로켓 발사 운영, 조종 자격, 발전소·관제 운영 경험 등이 해당합니다 {추론}. 없어도 되는 우대 줄입니다.",
+   "refs": [
+    3
+   ],
+   "study": [
+    "so-dragon"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "so-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "스페이스X 소프트웨어 배포 엔지니어 인터뷰. CI·HITL 시험대·파이썬이 회사 안에서 어떻게 엮이는지 — 업무①③의 회사 쪽 그림."
+  },
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "why": "드래곤 소프트웨어 리드 인터뷰. 비행 코드·텔레메트리·운영자 수동 덮어쓰기 — 시험대가 무엇을 흉내 내야 하는지와 우대 '실시간 운영'."
+  },
+  {
+   "id": "ares-hitl",
+   "title": "Ares I Avionics Integration Laboratory — hardware-in-the-loop testing (NTRS 20090034247)",
+   "by": "NASA · 2009",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/api/citations/20090034247/downloads/20090034247.pdf",
+   "why": "비행 인증 전에 항전 하드웨어·소프트웨어를 HITL 로 시험하는 실험실의 구성. 업무① 시험대 설계의 공개된 예."
+  },
+  {
+   "id": "ni-pxi",
+   "title": "Introduction to the PXI Architecture",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en/shop/pxi/introduction-to-the-pxi-architecture.html",
+   "why": "섀시·컨트롤러·계측 카드로 이뤄진 PXI 의 구조. 업무③ 'PXI 섀시에 소프트웨어 배포'가 무엇을 다루는지."
+  },
+  {
+   "id": "fabric",
+   "title": "Fabric — Pythonic remote execution",
+   "by": "Fabric 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.fabfile.org/",
+   "why": "SSH 로 여러 장비에 명령을 돌리는 파이썬 라이브러리. 업무③ 배포 자동화를 연습할 때."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 업무② 감시와 우대 '시험 장비'."
+  },
+  {
+   "id": "pytest-param",
+   "title": "How to parametrize fixtures and test functions (pytest 문서)",
+   "by": "pytest 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+   "why": "한 시험 함수를 여러 입력으로 돌리는 법. 우대 '파이썬으로 시험·분석 자동화'."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "무료 한국어 파이썬 입문서. 자격 '파이썬 1년'의 첫걸음."
+  },
+  {
+   "id": "ni-meas",
+   "title": "Measurement Fundamentals",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+   "why": "접지 루프·잡음·샘플링 같은 측정 기초. 컴퓨터과학 출신이 업무②의 '바르게 재기'를 채울 때."
+  },
+  {
+   "id": "tek-xyz",
+   "title": "XYZs of Oscilloscopes (Primer)",
+   "by": "Tektronix",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "why": "오실로스코프가 어떻게 동작하고 어떻게 읽는지 고급 수학 없이 설명한 입문서. 우대 '시험 장비'와 업무⑤ 고장 조사."
+  },
+  {
+   "id": "aoe",
+   "title": "The Art of Electronics (3rd ed.)",
+   "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9780521809269",
+   "why": "전원·신호·잡음·접지를 실제 회로로. 하네스 설계와 고장 분석의 전기 바탕."
+  },
+  {
+   "id": "ipc620",
+   "title": "IPC/WHMA-A-620 — Requirements and Acceptance for Cable and Wire Harness Assemblies (소개 글)",
+   "by": "ANSI Blog · IPC/WHMA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://blog.ansi.org/ansi/ipc-whma-a-620f-2025-cable-wire-harness-assembly/",
+   "why": "하네스 제작·합격 기준의 범위와 우주·군용 추가 기준을 소개한다(규격 본문은 유료). 업무④ 하네스 설계에서 무엇을 지켜야 하는지."
+  },
+  {
+   "id": "nasa-8739",
+   "title": "NASA-STD-8739.4 — Crimping, Interconnecting Cables, Harnesses, and Wiring",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+   "why": "비행 장비와 중요 지상 장비 하네스의 NASA 공식 기준(무료). 압착·굽힘 반경 같은 구체 규칙을 볼 때."
+  },
+  {
+   "id": "aero-rca",
+   "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+   "by": "The Aerospace Corporation · 2014",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "why": "우주 업계용 근본 원인 조사 가이드. 업무⑤의 절차와 함정."
+  },
+  {
+   "id": "fta-handbook",
+   "title": "Fault Tree Handbook with Aerospace Applications",
+   "by": "NASA · 2002",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf",
+   "why": "고장 나무를 그리는 법. 업무⑤와 우대 '센서·구동기 고장 조사'에서 원인 후보를 빠짐없이 펼칠 때."
+  },
+  {
+   "id": "nasa-seh",
+   "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)",
+   "by": "NASA · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+   "why": "검증 방법·접점 관리를 한 권으로. 업무①과 우대 '항전 시스템 정의'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 '하드웨어 경험 1년' 줄이 나에게 어떤 뜻인지 판단한다.",
+   "task": "자격 줄을 '신분·학력·하드웨어 경험·파이썬' 네 칸으로 나눠 내 상황을 적고, 하드웨어 경험 칸에 들어갈 프로젝트를 한 줄씩 적는다.",
+   "resources": [
+    "so-test"
+   ]
+  },
+  {
+   "title": "전기 기초와 측정",
+   "time": "3~4주",
+   "goal": "멀티미터·오실로스코프로 전압·도통·신호를 재고, 접지·잡음을 설명할 수 있다.",
+   "task": "마이크로컨트롤러 보드 하나에 센서와 작은 모터를 붙이고, 전원 전류와 통신선 파형을 재서 한 장짜리 측정 기록을 만든다.",
+   "resources": [
+    "ni-meas",
+    "tek-xyz",
+    "aoe"
+   ]
+  },
+  {
+   "title": "파이썬으로 장비 감시",
+   "time": "2~3주",
+   "goal": "계측기를 파이썬으로 읽어 한계로 판정하고 이상을 알린다.",
+   "task": "PyVISA 꼴로 가상 전원 공급기·멀티미터 클래스를 만들고, 1초마다 값을 읽어 한계표로 판정해 CSV 와 경고를 남기는 감시 스크립트를 짠다. 판정 함수에 pytest 경계값 시험을 붙인다.",
+   "resources": [
+    "jump2py",
+    "pyvisa",
+    "pytest-param"
+   ]
+  },
+  {
+   "title": "배포 자동화와 시험대 구성",
+   "time": "2주",
+   "goal": "여러 장비에 같은 소프트웨어를 깔고 판이 맞는지 확인하는 도구를 만든다.",
+   "task": "라즈베리파이나 가상 머신 세 대에 Fabric 으로 파일을 올리고 해시로 확인한 뒤 결과표를 찍는다. 그 장비들을 '비행 상자'로 놓고 HITL 블록도(실물·모델·지상 장비)를 한 장 그린다.",
+   "resources": [
+    "fabric",
+    "ni-pxi",
+    "ares-hitl",
+    "nasa-seh"
+   ]
+  },
+  {
+   "title": "하네스와 고장 조사",
+   "time": "2~3주",
+   "goal": "배선표를 쓰고, 도통 검사를 자동화하고, 고장 하나를 원인까지 좁힌 보고서를 쓴다.",
+   "task": "2단계 장치의 배선표를 쓰고 도통 측정 결과와 견주는 검사 스크립트를 만든다. 일부러 핀 하나를 바꿔 끼워 고장 나무로 원인을 찾고 재발 방지책까지 한 장으로 쓴다.",
+   "resources": [
+    "ipc620",
+    "nasa-8739",
+    "aero-rca",
+    "fta-handbook"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 10만 5천~17만 달러**(두 등급)가 적혀 있다 — 같은 스타폴 조직 소프트웨어 공고(12만 5천~17만 5천 달러)보다 아래 등급 하한이 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $105,000 ~ $140,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $120,000 ~ $170,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "같은 조직 Aerospace Software Engineer (Starfall)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "스타폴 항전 소프트웨어·펌웨어, C/C++ 1년 이상 [4]"
+   },
+   {
+    "label": "같은 회사 Avionics Integration & Test Engineer (Starshield)",
+    "value": "연 $115,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "위성 전기 시험 자리 — L1 $115k~140k, L2 $135k~170k [8]"
+   },
+   {
+    "label": "같은 회사 Avionics Test Engineer (Starship)",
+    "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $105k~140k, L2 $120k~170k — 이 공고와 같다 [9]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [23]. 표의 금액은 기본급뿐이고, 공고는 회사 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 세금·물가·보험이 달라 한국 연봉과 바로 견주지 않는다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 방침에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다(2026-11-25 갱신본) [1]. 매칭 비율·금액은 공고에 없다. 같은 회사 다른 공고에도 같은 문구가 있다 [4][8]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [26]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [24]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [25]."
+ },
+ "fit": {
+  "good": [
+   "내 코드가 화면이 아니라 실제 비행 장비를 켜고 움직이는 것을 보고 싶은 사람[1]",
+   "학생 팀에서 로켓·차·위성의 배선을 직접 하고 고쳐 본 사람[1]",
+   "여러 팀이 쓰는 공용 장비를 늘 살아 있게 만드는 데서 보람을 느끼는 사람 {추론}",
+   "새 프로그램이 커 가는 초기에 들어가고 싶은 사람[4][7]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][21]",
+   "소프트웨어 경력만으로는 '하드웨어·전자 시험 경험 1년' 줄을 채우기 어렵다[1]",
+   "빠듯한 생산 일정 속에서 시험대 고장을 고쳐야 한다[1]",
+   "책상보다 시험대 옆에서 손으로 하는 일이 많다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "비행 컴퓨터 하나, 전원 분배 상자 하나, 시뮬레이터 하나로 HITL 시험대를 만든다면 블록도를 어떻게 그리겠어요? 각 선에 무엇이 오가나요?",
+   "a": "업무① 시험대 설계.[1][11]"
+  },
+  {
+   "q": "시험대 상자 열 대에 새 소프트웨어를 깔았는데 한 대만 이상하게 동작합니다. 무엇부터 확인하겠어요?",
+   "a": "업무③ 배포와 '깔린 판 확인'.[1]"
+  },
+  {
+   "q": "통신이 가끔 끊깁니다. 하네스 문제인지 소프트웨어 문제인지 어떻게 가리겠어요?",
+   "a": "업무④⑤ — 도통·파형 측정과 원인 지우기.[1][15][19]"
+  },
+  {
+   "q": "시험대 감시 프로그램에서 전류 한계값은 어디서 가져오고, 잘못 정해졌다는 것은 어떻게 알겠어요?",
+   "a": "업무② 감시·판정.[1]"
+  },
+  {
+   "q": "직접 만든 하드웨어가 고장 났을 때 원인을 찾은 과정과, 다시 안 나게 바꾼 것을 말해 주세요.",
+   "a": "자격 '하드웨어 경험 1년'과 업무⑤ 재발 방지.[1][15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Avionics System Engineer, HITL (Starfall)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8748882002?gh_jid=8748882002",
+   "kind": "posting",
+   "date": "2026-11-25",
+   "note": "그린하우스 원문(영문, API 로 2026-12-10 확인 — 첫 게시 2026-08-25) — HITL 팀 소개, 업무 5·자격 3(+ITAR·고용 안내)·우대 8줄, 연봉 L1 $105k~140k·L2 $120k~170k, 보상·복지 문구"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "스페이스X Software Delivery Engineering 인터뷰 — 자체 CI 월 약 100만 빌드, 탁자 위 HITL 시험대, 파이썬(시험 실행·빌드 관리)(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — 텔레메트리, 고장 격리, 운영자 수동 덮어쓰기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Aerospace Software Engineer (Starfall)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8939698002",
+   "kind": "posting",
+   "note": "같은 스타폴 조직 — 항전 소프트웨어·펌웨어, 비행 하드웨어·소프트웨어 통합과 문제 해결, 연봉 L1 $125k~150k·L2 $145k~175k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · GNC Engineer (Starfall)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8665541002",
+   "kind": "posting",
+   "note": "스타폴 = 물류·우주 제조용 재진입 캡슐, GNC 가 실제 비행 코드를 쓰고 비행 데이터를 분석(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Electrical Design Engineer (Starfall Avionics)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8957885002",
+   "kind": "posting",
+   "note": "Starfall Avionics Hardware Development 팀 — 기판 설계, 원인 조사, 책상·환경 시험으로 하드웨어 검증(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "Spaceflight Now · SpaceX launches reentry capsule demo mission called 'Starfall'",
+   "url": "https://spaceflightnow.com/2026/06/23/live-coverage-spacex-to-launch-reentry-capsule-demo-mission-called-starfall/",
+   "kind": "news",
+   "date": "2026-06-23",
+   "note": "첫 시험 비행. FAA 환경평가 인용 — 주 엔진 없이 불활성 가스 자세 제어, 낙하산, 태평양 회수, 화물 배송·우주 제조 목적(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Avionics Integration & Test Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8945224002?gh_jid=8945224002",
+   "kind": "posting",
+   "note": "위성 전기 시험 자리 — 계측기·비행 장비와 대화하는 파이썬 자동화, 전기·컴퓨터공학·물리 학사, 연봉 L1 $115k~140k·L2 $135k~170k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · Avionics Test Engineer (Starship)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8706413002",
+   "kind": "posting",
+   "note": "시험 장비 설계, 계측기와 대화하는 파이썬 자동화, 연봉 L1 $105k~140k·L2 $120k~170k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "NI · Introduction to the PXI Architecture",
+   "url": "https://www.ni.com/en/shop/pxi/introduction-to-the-pxi-architecture.html",
+   "kind": "reference",
+   "note": "PXI = PC 기반 모듈식 계측 플랫폼, 섀시(전원·냉각·버스)·1번 칸 컨트롤러·계측 카드, PXI Systems Alliance 가 관리하는 개방 규격(검색 결과로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "NASA NTRS · Ares I avionics Integration Laboratory hardware-in-the-loop testing (20090034247)",
+   "url": "https://ntrs.nasa.gov/api/citations/20090034247/downloads/20090034247.pdf",
+   "kind": "reference",
+   "date": "2009",
+   "note": "다른 기관 — 비행 인증 전 항전 하드웨어·소프트웨어를 HITL 로 시험, 나머지 비행체는 모델(ARTEMIS)로 흉내(검색 결과로 확인)"
+  },
+  {
+   "n": 12,
+   "title": "NASA NTRS · MSFC System Integration Lab (20200000983)",
+   "url": "https://ntrs.nasa.gov/api/citations/20200000983/downloads/20200000983.pdf",
+   "kind": "reference",
+   "date": "2020",
+   "note": "다른 기관 — 실제 하드웨어 또는 소프트웨어 모델을 골라 붙여 단계적으로 개발(검색 결과로 확인)"
+  },
+  {
+   "n": 13,
+   "title": "ANSI Blog · IPC/WHMA-A-620F-2025 Cable and Wire Harness Assemblies",
+   "url": "https://blog.ansi.org/ansi/ipc-whma-a-620f-2025-cable-wire-harness-assembly/",
+   "kind": "reference",
+   "note": "하네스의 육안·전기·기계 합격 기준, 압착·납땜 연결, 우주·군용 추가 기준(검색 결과로 확인)"
+  },
+  {
+   "n": 14,
+   "title": "NASA Standards · NASA-STD-8739.4 Crimping, Interconnecting Cables, Harnesses, and Wiring",
+   "url": "https://standards.nasa.gov/standard/nasa/nasa-std-87394",
+   "kind": "reference",
+   "note": "비행 장비와 임무상 중요한 지상 지원 장비의 하네스·배선 기준, 2016년 A 판(검색 결과로 확인)"
+  },
+  {
+   "n": 15,
+   "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "kind": "reference",
+   "note": "근본 원인 = 없앴다면 재발을 막았을 원인, 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 16,
+   "title": "NASA · Fault Tree Handbook with Aerospace Applications",
+   "url": "https://extapps.ksc.nasa.gov/reliability/Documents/Fault_Tree_Handbook_with_Aerospace_Applications_August_2002.pdf",
+   "kind": "reference",
+   "note": "고장 나무 분석 — 원하지 않은 결과를 꼭대기에 두고 원인을 논리로 펼침"
+  },
+  {
+   "n": 17,
+   "title": "PyVISA documentation",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종"
+  },
+  {
+   "n": 18,
+   "title": "Fabric — Pythonic remote execution",
+   "url": "https://www.fabfile.org/",
+   "kind": "reference",
+   "note": "SSH 로 원격 셸 명령을 돌리는 파이썬 라이브러리, Invoke·Paramiko 위에 만듦(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "Tektronix · XYZs of Oscilloscopes Primer",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "kind": "reference",
+   "note": "오실로스코프 동작·종류·조작을 고급 수학 없이 설명하는 입문서(검색 결과로 확인)"
+  },
+  {
+   "n": 20,
+   "title": "Siemens · NX customer showcase: SpaceX",
+   "url": "https://blogs.sw.siemens.com/news/nx-customer-showcase-spacex/",
+   "kind": "reference",
+   "note": "공급사 사례 — 스페이스X 가 NX·Femap·Teamcenter 를 로켓 설계에 씀(2010년대 자료, 지금도 같은지는 미확인, 검색 결과로 확인)"
+  },
+  {
+   "n": 21,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+  },
+  {
+   "n": 22,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무"
+  },
+  {
+   "n": 23,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 24,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 26,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX Careers · Avionics Development Technician",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8748902002",
+   "kind": "posting",
+   "note": "같은 회사 항전 테크니션 자리 — 엔지니어가 고른 장비·설계 의도로 시험 장비 조립·배선(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 28,
+   "title": "NI · Measurement Fundamentals",
+   "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+   "kind": "reference",
+   "note": "DAQ 로 전압·전류·온도를 잼, 접지 루프·잡음·샘플링"
+  },
+  {
+   "n": 29,
+   "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)",
+   "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+   "kind": "reference",
+   "note": "요구 사항 검증 방법, 형상 관리, 접점 관리"
+  }
+ ],
+ "caveat": "스페이스X 는 스타폴 HITL 시험대의 구성·사용 장비·배포 도구·하네스 기준을 공개하지 않았습니다. 회사 근거는 이 공고, 같은 스타폴 조직의 소프트웨어·GNC·전기 설계 공고, 같은 회사 항전 시험 공고, 2021년 Stack Overflow 블로그 인터뷰, 첫 시험 비행 보도뿐입니다. HITL 구성·PXI·하네스 기준·원인 조사는 NASA·NI·IPC·에어로스페이스 코퍼레이션의 공개 문서로 '보통 이런 것'을 보였습니다. 예제의 숫자와 장비는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다."
+}

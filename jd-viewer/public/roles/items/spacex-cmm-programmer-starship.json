@@ -1,0 +1,960 @@
+{
+ "id": "spacex-cmm-programmer-starship",
+ "company": "SpaceX",
+ "role": "CMM 프로그래머 — 스타십",
+ "team": "호손 스타십 부품 정밀 검사(품질 보증 감독 아래)",
+ "jobs": [
+  "ats-greenhouse:spacex:8961339002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타십(SpaceX 의 대형 재사용 로켓)에 들어가는 기계 부품을 **CMM**(좌표 측정기)·**Romer 팔**(들고 다니는 관절형 측정기)·정반 위에서 재서 도면대로 만들어졌는지 가리고, 그 측정 프로그램(PC-DMIS)을 짜고 판을 관리하는 자리입니다.[1][4] 도면의 기하 공차 실수를 찾아 고치자고 하고, 검사 계획·측정 도구 구매·교육까지 돕습니다.[1]",
+  "env": "캘리포니아 호손 공장, **새벽 5시 ~ 오후 3시 30분** 또는 **오후 3시 30분 ~ 새벽 2시** 교대 중 하나이고, 클린룸 보호구를 입을 수 있어야 합니다.[1] 수출 통제(ITAR) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][20]",
+  "oneline": "소프트웨어 개발자 자리가 아니라 **2년 이상 CMM 프로그램을 짜 본 정밀 측정 기술자**의 자리입니다. 개발자에게 닿는 부분은 좌표 변환(정렬)·공차 계산·측정 프로그램 판 관리·가공기 위 측정 매크로입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Perform precision inspection (CMM or surface plate) verification on mechanical parts, components, assemblies and materials\n(may include but is not limited to first article parts, in-process and final inspection on assemblies, and materials for workmanship and conformance to specifications/drawings)",
+   "short": "도면대로 만들어졌는지 CMM·정반 위에서 재서 합격·불합격을 가리는 일. 첫 부품·중간·완성품 모두.",
+   "why": "스타십은 통째로 다시 쓰는 로켓을 목표로 하고,[4] 부품 하나가 도면에서 벗어나면 조립 뒤에는 찾기 어렵습니다. {추론} 같은 직무의 배스트럽 공고는 이 자리의 목적을 **가공 부품의 정확도와 첫 부품 합격률을 올리는 것**이라고 적었습니다.[2]",
+   "actually": {
+    "intro": "보통 이렇게 나뉩니다.",
+    "items": [
+     "**CMM**(Coordinate Measuring Machine, 좌표 측정기 — 탐침이 부품 표면에 닿은 점의 X·Y·Z 좌표를 읽어 크기·위치·모양을 계산하는 기계)으로 구멍 위치·면의 평평함·윤곽을 잰다.[1][9]",
+     "**정반 작업**(surface plate — 아주 평평한 돌판 위에서 하이트 게이지·다이얼 인디케이터·블록 게이지로 손으로 재기). 같은 회사 정밀 검사원 공고가 쓰는 도구 목록이 이렇다.[5]",
+     "**첫 부품 검사(FAI)** — 새 프로그램·새 공정으로 처음 나온 부품의 도면 특성을 **하나도 빼지 않고** 재서 기록한다. 항공우주에서는 AS9102 양식(부품 정보·재료·특성별 측정 결과 3장)이 흔한 틀이다.[17]",
+     "**중간 검사** — 조립 도중에 재서 다음 공정으로 넘길지 정한다. 닫히면 못 보는 곳이 있어서다. {추론}",
+     "**자재·마무리 상태**(workmanship) — 소재가 규격대로인지, 긁힘·버(가공 찌꺼기) 없이 마감됐는지. {추론}"
+    ]
+   },
+   "how_far": "합격 기준(도면·공차)은 설계가 정하고, 이 자리는 **그 기준으로 재는 방법을 정하고, 재고, 판정과 기록을 남기는 것**까지 맡습니다.[1] 불합격 부품을 고칠지 버릴지는 품질·설계가 정합니다. {추론}",
+   "refs": [1, 2, 4, 5, 9, 17],
+   "study": ["hocken-cmm", "as9102-qm"]
+  },
+  {
+   "section": "task",
+   "quote": "Understand GD&T requirements as applied to the engineering drawing and drawing notes",
+   "short": "도면의 기하 공차 기호(위치도·평면도·윤곽도 등)와 기준면이 무엇을 재라는 뜻인지 읽는 일.",
+   "why": "**GD&T**(Geometric Dimensioning and Tolerancing, 기하 공차 — '이 구멍은 이 기준면에서 지름 0.2mm 원 안에 있어야 한다'처럼 모양과 위치의 허용 범위를 기호로 적는 규칙)는 미국에서 ASME Y14.5 표준을 따릅니다.[8] CMM 프로그램은 이 기호를 측정 명령으로 옮기는 것이라, 기호를 잘못 읽으면 프로그램 전체가 엉뚱한 것을 잽니다. {추론} ISO 표기 도면과의 차이도 알아 두면 좋습니다.[25]",
+   "actually": {
+    "items": [
+     "**데이텀**(datum, 기준) — 'A·B·C' 순서가 부품을 어느 면부터 기준으로 눕히고 맞대는지 정한다. CMM 정렬이 이 순서를 따른다.[8][9]",
+     "**위치도**(position) — 구멍 중심이 이론 위치에서 벗어난 양을 지름으로 잰다. 그래서 벗어난 거리의 **두 배**와 공차를 견준다.[16]",
+     "**MMC 보너스** — 'Ⓜ' 표시가 붙으면 구멍이 커질수록 위치 공차가 그만큼 늘어난다(실제 크기 − 가장 작은 허용 크기).[16]",
+     "**도면 주석** — '표시 없는 모서리 0.5 모따기' 같은 노트도 검사 대상이다. 공고가 'drawing notes' 를 따로 적은 까닭이다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "위치도 + MMC 보너스 판정",
+     "body": "구멍 Ø10.00(+0.10/−0), 위치 공차 Ø0.20 Ⓜ. 중심이 X 0.08·Y 0.09 벗어나면 위치 오차는 2×√(0.08²+0.09²) ≈ 0.241 — 구멍이 딱 10.00 이면 불합격, 10.05 로 커져 보너스 0.05 를 받으면 허용 0.25 라 합격입니다(직접 돌린 출력).[16]",
+     "lang": "python",
+     "code": "import math\n\ndef position(dx, dy):              # 측정 중심이 이론 위치에서 벗어난 양(mm)\n    return 2 * math.hypot(dx, dy)  # 위치 공차는 '지름'이라 반지름 x 2\n\ndef judge(size, dx, dy, mmc=10.00, tol=0.20):\n    dev = position(dx, dy)\n    allowed = tol + (size - mmc)   # 구멍: 실제 크기 - 가장 작은 허용 크기 = 보너스\n    return f\"size {size:.2f} dev {dev:.3f} allowed {allowed:.3f} -> {'OK' if dev <= allowed + 1e-9 else 'NG'}\"\n\nprint(judge(10.00, 0.08, 0.09))\nprint(judge(10.05, 0.08, 0.09))\n# size 10.00 dev 0.241 allowed 0.200 -> NG\n# size 10.05 dev 0.241 allowed 0.250 -> OK"
+    }
+   ],
+   "how_far": "기본 자격에는 없지만 우대 줄에 다시 나오고 업무 셋이 기대는 바탕입니다.[1] **위치도·윤곽도·데이텀 순서·MMC 보너스를 손으로 계산할 수 있는 정도**가 최소선입니다. {추론}",
+   "refs": [1, 8, 9, 16, 25],
+   "study": ["krulikowski", "hexagon-gdt-ko", "gdt-basics"]
+  },
+  {
+   "section": "task",
+   "quote": "Spot interpretation issues as applied to dimensions written or evaluation to requirements",
+   "short": "같은 도면 치수를 사람마다 다르게 읽을 수 있는 자리를 먼저 찾아내는 일.",
+   "why": "도면은 설계자·가공자·검사자가 같이 읽는 계약서인데, 기준이 빠졌거나 공차 기호가 모호하면 '어떻게 재느냐'에 따라 합격이 불합격이 됩니다. {추론} 같은 회사 정밀 검사원 공고도 **ASME Y14.5 에 맞지 않는 표기·데이텀 구조를 찾아내는 능력**을 우대로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "기준(데이텀) 없이 위치도만 걸린 구멍 — 어디서부터 재야 할지 정해지지 않는다.[8] {추론}",
+     "두 치수가 같은 점을 서로 다른 기준에서 잡아 **공차가 겹치는** 경우(누적 공차). {추론}",
+     "곡면 윤곽에 기준이 하나뿐이라 부품을 돌려 맞추면 합격, 고정하면 불합격이 되는 경우. {추론}",
+     "찾으면 검사 전에 설계에 물어 '이렇게 재겠다'를 합의하고 프로그램에 남긴다. {추론}"
+    ]
+   },
+   "how_far": "해석을 정하는 것은 설계 책임자이고, 이 자리는 **모호함을 찾아 질문하고 합의된 해석을 프로그램에 남기는 것**까지입니다. {추론}",
+   "refs": [5, 8],
+   "study": ["krulikowski", "asme-y145"]
+  },
+  {
+   "section": "task",
+   "quote": "Select and utilize standard gauges to ensure quality. Inspect feature tolerances by selecting the tool with the required accuracy",
+   "short": "재려는 공차보다 충분히 정밀한 도구를 골라 쓰는 일. 공차가 좁으면 캘리퍼스로는 못 잰다.",
+   "why": "측정 도구 자체에도 오차가 있어, 공차와 견주어 너무 거친 도구로 재면 좋은 부품을 버리거나 나쁜 부품을 통과시킵니다. 오래된 현장 규칙은 **도구 눈금이 공차의 1/10** 이어야 한다는 '10:1 규칙'이고,[14] 교정 쪽에서는 측정 불확도와 공차의 비(**TUR**, Test Uncertainty Ratio)를 **4:1** 이상으로 보는 기준이 널리 쓰입니다.[15]",
+   "actually": {
+    "items": [
+     "공차 ±0.025mm(폭 0.05mm)면 눈금 0.005mm 이하가 필요하다 — 눈금 0.01mm 캘리퍼스는 탈락, 마이크로미터(0.001mm)는 통과.[14]",
+     "눈금만 볼 것이 아니라 **불확도**(그 도구로 재면 참값이 어디쯤 있는지의 폭)까지 봐야 한다 — 불확도는 눈금보다 크다.[15]",
+     "정반 도구(하이트 게이지·인디케이터·블록 게이지·나사 게이지)와 CMM 중 어느 것이 빠르고 충분한지 고른다.[5]",
+     "같은 회사 계측 엔지니어 공고는 이걸 **GR&R**(같은 부품을 여러 사람이 여러 번 재 흔들림을 재는 시험)과 불확도 예산으로 관리한다고 적었다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "공차 ±0.025mm 에 어떤 도구?",
+     "body": "10:1 눈금 규칙과 4:1 불확도 규칙을 한꺼번에 본 것입니다. 도구별 불확도 숫자는 설명을 위해 가정한 값이고, 실제로는 교정 성적서 값을 씁니다(직접 돌린 출력).[14][15]",
+     "lang": "python",
+     "code": "tol_total = 0.05  # +-0.025 mm\ntools = [(\"caliper\", 0.01, 0.02), (\"micrometer\", 0.001, 0.002), (\"CMM\", 0.0001, 0.003)]\nfor name, res, unc in tools:          # (이름, 눈금, 측정 불확도 mm — 가정한 값)\n    r10 = res <= tol_total / 10\n    tur = (tol_total / 2) / unc\n    print(f\"{name:10s} res {res} -> 10:1 {'OK' if r10 else 'NG'} | TUR {tur:.1f}:1 {'OK' if tur >= 4 else 'NG'}\")\n# caliper    res 0.01 -> 10:1 NG | TUR 1.2:1 NG\n# micrometer res 0.001 -> 10:1 OK | TUR 12.5:1 OK\n# CMM        res 0.0001 -> 10:1 OK | TUR 8.3:1 OK"
+    }
+   ],
+   "how_far": "교정 주기·불확도 계산은 계측·품질 쪽이 정하고, 이 자리는 **부품마다 맞는 도구를 고르고 그 근거를 말할 수 있는 것**이 기준입니다. {추론}",
+   "refs": [5, 6, 14, 15],
+   "study": ["mms-rule", "mitutoyo-tur"]
+  },
+  {
+   "section": "task",
+   "quote": "Candidate will be responsible to work in a cross functional environment utilizing PC-DMIS programming skills as applied to an Articulating Romer ARM and DCC CMM's",
+   "short": "PC-DMIS 로 자동 CMM(DCC)과 들고 다니는 Romer 팔 두 가지의 측정 프로그램을 짜고 돌리는 일.",
+   "why": "**PC-DMIS** 는 Hexagon 의 CMM 프로그래밍 소프트웨어이고, **DCC**(Direct Computer Control)는 프로그램이 기계를 자동으로 움직이는 CMM 입니다.[22] **Romer 팔**은 사람 팔처럼 관절이 있는 휴대용 측정기로, PC-DMIS 에 연결해 쓸 수 있습니다.[10][12] 스타십 부품처럼 CMM 테이블에 올리기 어려운 큰 부품·조립체는 팔을 가져가서 잽니다. {추론}",
+   "actually": {
+    "items": [
+     "**DCC 프로그램** — 탐침 교정 → 정렬 → 측정 요소(평면·원·원통) → 공차 평가 → 보고서 순서로 짠다. Hexagon 기초 교육 과정이 이 순서다.[22]",
+     "**정렬** — 평면 3점·직선 2점·점 1점으로 부품 좌표를 세우는 3-2-1 정렬이 기본이다.[9]",
+     "**Romer 팔** — 사람이 손으로 탐침을 움직여 점을 찍고, PC-DMIS 가 좌표를 받아 같은 정렬·평가를 한다.[10]",
+     "**cross functional** — 가공·조립·설계가 측정 결과를 같이 보고 다음 공정을 고친다. 같은 호손 스타십 CNC 프로그래머 공고도 검사 결과를 받아 원인 분석을 이끈다고 적었다.[7]"
+    ]
+   },
+   "how_far": "기계 구입·교정은 품질·계측 쪽, 이 자리는 **어떤 부품이 와도 CMM 이든 팔이든 돌아가는 측정 프로그램을 혼자 짜는 것**입니다. 기본 자격이 'CMM 프로그래밍 2년'인 이유입니다.[1]",
+   "level": {
+    "basic": "남이 짠 DCC 프로그램 실행 · 탐침 교정 · 결과 보고서 읽기",
+    "work": "3-2-1·반복 정렬 · CAD 기반 프로그래밍 · GD&T 평가 · 충돌 없는 경로 · 팔 측정",
+    "team": "스타십 대형 부품을 팔로 재고 CMM 결과와 맞추기 · 프로그램 판 관리 · 교육 {추론}"
+   },
+   "refs": [1, 7, 9, 10, 12, 22],
+   "study": ["pcdmis-help", "pcdmis-l1"]
+  },
+  {
+   "section": "task",
+   "quote": "Create, maintain, verify, retain, sort and organize all programs created to ensure they are readily available and saved to the current revision (in close coordination with Quality Assurance supervision)",
+   "short": "만든 측정 프로그램을 도면 판(revision)에 맞춰 저장·정리해서 언제든 바로 꺼내 쓰게 하는 일.",
+   "why": "도면이 바뀌었는데 옛 판 프로그램으로 재면 **틀린 기준으로 합격 판정**이 납니다. 그래서 공고는 품질 보증 감독과 긴밀히 맞춰 '현재 판'으로 저장하라고 적었습니다.[1] 품질 경영 표준 ISO 9001 도 측정 자원이 목적에 맞게 유지되고 그 증거를 남기라고 요구합니다.[18]",
+   "actually": {
+    "items": [
+     "부품 번호·도면 판·프로그램 판을 한 이름 규칙으로 묶는다(예: 부품번호_RevC_v3). {추론}",
+     "새 판이 나오면 옛 프로그램은 지우지 않고 보관 처리 — 예전 부품을 다시 재야 할 때가 있다. {추론}",
+     "프로그램을 바꾸면 '검증'(이미 잰 기준 부품을 다시 재 같은 값이 나오는지)을 거친 뒤 현장에 푼다. {추론}",
+     "개발자에게 익숙한 말로 하면 **측정 프로그램의 형상 관리**(버전 관리 + 배포 승인)다. {추론}"
+    ]
+   },
+   "how_far": "저장 위치·승인 절차는 품질 감독이 정하고, 이 자리는 **그 규칙대로 하나도 빠짐없이 지키는 것**입니다.[1]",
+   "refs": [1, 18],
+   "study": ["iso9001-715"]
+  },
+  {
+   "section": "task",
+   "quote": "Work with cross functional teams to continuously improve the processes and specifications that govern precision inspection within the work center and beyond",
+   "short": "측정 방법·검사 기준서를 다른 팀과 같이 고쳐, 작업장 안팎의 정밀 검사가 더 빠르고 정확해지게 하는 일.",
+   "why": "검사가 늦거나 흔들리면 그 뒤의 조립이 기다립니다. {추론} 같은 회사 계측 엔지니어 공고는 측정 고정구 설계·반복성 시험·CMM 과 광학 측정의 결과 맞추기를 개선 과제로 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "자주 재는 부품에 **전용 고정구**를 만들어 세팅 시간을 줄인다.[6]",
+     "CMM 결과와 팔·가공기 위 탐침 결과가 다르면 원인을 찾는다(온도·탐침 교정·정렬 차이).[28] {추론}",
+     "검사 항목을 '첫 부품은 전부, 반복 생산은 핵심 치수만'처럼 나눠 검사 시간을 줄인다. {추론}",
+     "'within the work center and beyond' — 같은 측정 기준을 다른 작업장·공급사에도 퍼뜨린다.[1][6]"
+    ]
+   },
+   "refs": [1, 6, 28],
+   "study": ["hocken-cmm"]
+  },
+  {
+   "section": "task",
+   "quote": "Assist engineering with making part inspection plans",
+   "short": "설계자와 함께 '이 부품은 어떤 치수를 무엇으로, 언제 잴지' 검사 계획을 짜는 일.",
+   "why": "검사 계획은 도면의 모든 특성에 번호를 매기고(풍선 번호) 각각의 측정 방법·도구·빈도를 정한 표입니다. AS9102 첫 부품 검사도 이 번호마다 결과를 적게 돼 있습니다.[17]",
+   "actually": {
+    "items": [
+     "도면 특성마다 풍선 번호 → 측정 방법(CMM·팔·정반·게이지) → 빈도(첫 부품·매 n개).[17] {추론}",
+     "CMM 정렬에 쓸 기준면이 도면 데이텀과 같은지 확인.[9]",
+     "가공기 위에서 재도 될 치수와 CMM 으로 꼭 옮겨 재야 할 치수를 가른다.[26] {추론}"
+    ]
+   },
+   "how_far": "'Assist' — 계획의 주인은 설계·제조 엔지니어이고 이 자리는 **측정 가능성과 방법**을 채웁니다.[1]",
+   "refs": [1, 9, 17, 26],
+   "study": ["as9102-qm"]
+  },
+  {
+   "section": "task",
+   "quote": "Identify engineering and design GD&T issues and errors creating ambiguity in the manufacturing and inspection process",
+   "short": "도면·설계의 기하 공차 실수를 찾아, 가공과 검사가 헷갈리지 않게 미리 짚는 일.",
+   "why": "업무 셋째 줄(해석 문제 찾기)이 '측정할 때' 의 문제라면, 이 줄은 도면 자체의 **오류**입니다.[1] 기준이 빠진 공차나 이룰 수 없는 데이텀 순서는 가공자와 검사자를 서로 다른 방향으로 이끕니다. {추론}",
+   "actually": {
+    "items": [
+     "만족시킬 수 없는 공차 — 평면도보다 작은 평행도처럼 앞뒤가 안 맞는 기호.[8] {추론}",
+     "데이텀으로 고른 면이 실제 조립 때 맞닿지 않는 면. {추론}",
+     "3D 모델과 2D 도면의 치수가 다를 때 어느 것이 우선인지 정해지지 않은 경우. {추론}"
+    ]
+   },
+   "how_far": "찾은 것을 **근거(표준 조항·측정 결과)와 함께** 설계에 올리는 데까지입니다. 고칠지는 설계가 정합니다. {추론}",
+   "refs": [1, 8],
+   "study": ["krulikowski", "asme-y145"]
+  },
+  {
+   "section": "task",
+   "quote": "Make or offer suggestions on drawing changes to improve manufacturability",
+   "short": "더 만들기 쉽고 재기 쉬운 도면이 되도록 공차·기준을 바꾸자고 제안하는 일.",
+   "why": "같은 호손 스타십 CNC 프로그래머 공고는 부품을 **DFM**(Design for Manufacturing, 만들기 쉽게 설계하기) 관점에서 분석하고 설계와 도면 변경을 제안한다고 적었습니다.[7] 검사원은 '어디서 불량이 반복되나' 데이터를 가장 먼저 보는 사람이라 그 근거를 댈 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "기능에 필요 없을 만큼 좁은 공차를 넓히자고 제안. {추론}",
+     "가공 때 물리는 면과 측정 기준면을 같게 맞추자고 제안 — 세팅과 측정이 한 번에 맞는다. {추론}",
+     "반복 불합격 치수의 측정 기록을 같이 낸다. {추론}"
+    ]
+   },
+   "refs": [7],
+   "study": ["krulikowski"]
+  },
+  {
+   "section": "task",
+   "quote": "Assist engineering and management research and procure tools (from gauges to CMM machines)",
+   "short": "게이지부터 CMM 기계까지, 새 측정 장비를 알아보고 고르는 데 의견을 내는 일.",
+   "why": "어떤 장비를 살지는 엔지니어·관리자가 정하지만, 매일 재는 사람이 측정 시간·정확도 문제를 가장 잘 압니다. {추론} 공고는 그 범위를 게이지부터 CMM 기계 자체까지로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "브리지형 CMM 의 크기·정확도·5축 머리(탐침 머리가 두 축으로 꺾임) 유무.[11][13]",
+     "**멀티센서 CMM** — 접촉 탐침·카메라·레이저를 한 기계에 단 것.[13]",
+     "**관절형 휴대 CMM**(Romer 팔) — 테이블에 못 올리는 큰 부품을 그 자리에서 잰다.[12]",
+     "고르는 기준 — 재야 할 공차 대비 불확도(4:1), 측정 시간, 소프트웨어(PC-DMIS) 호환.[15] {추론}"
+    ]
+   },
+   "refs": [1, 11, 12, 13, 15],
+   "study": ["hocken-cmm", "mitutoyo-tur"]
+  },
+  {
+   "section": "task",
+   "quote": "Create and administer training to help others around them exceed the expectations of their job",
+   "short": "측정·도면 읽기 교육을 만들어 가르치고 주변 사람을 끌어올리는 일.",
+   "why": "가공 기사도 도면을 읽고 가공기 위 탐침으로 치수를 확인하는 사람이라,[26] 측정 지식이 퍼질수록 CMM 까지 오는 불량이 줄어듭니다. {추론}",
+   "actually": {
+    "items": [
+     "가공 기사 대상 — 가공기 위 탐침 결과와 CMM 결과가 다른 이유, 도면 기호 읽기. {추론}",
+     "새 검사원 대상 — PC-DMIS 정렬·탐침 교정·보고서 읽기.[22] {추론}",
+     "교육 기록을 남겨 ISO 9001 의 역량 요구에 맞춘다.[18] {추론}"
+    ]
+   },
+   "refs": [18, 22, 26],
+   "study": ["pcdmis-l1"]
+  },
+  {
+   "section": "qualification",
+   "quote": "High school diploma or equivalency certificate",
+   "short": "학력 문턱은 고졸 — 대학 학위보다 측정 경력이 기준이라서.",
+   "why": "미국 노동통계국은 품질 검사원의 일반적 입직 학력을 **고졸**로 분류합니다.[19] 이 자리도 학력보다 다음 줄의 CMM 경력 2년을 실제 문턱으로 둡니다.[1]",
+   "how_far": "한국 기준으로는 학력보다 **정밀측정 자격증과 현장 경력**이 같은 역할을 합니다. {추론}",
+   "refs": [1, 19],
+   "study": ["qnet-metrology"]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of CMM programming experience",
+   "short": "CMM 프로그램을 2년 이상 직접 짜 본 경력 — 기계를 돌려만 본 경력과 다르다.",
+   "why": "업무 다섯째 줄이 PC-DMIS 로 CMM·팔 프로그램을 짜는 일이라 최소 경력을 적었습니다.[1] 같은 직무의 배스트럽 공구·금형 공고는 3년을 요구해, 자리마다 다릅니다.[2]",
+   "actually": {
+    "items": [
+     "**정렬**이 첫 관문이다 — 평면 3점·직선 2점·점 1점으로 부품 좌표를 세우는 3-2-1 정렬.[9]",
+     "남이 짠 프로그램을 실행만 한 경력(operator)과 새 부품 프로그램을 처음부터 짠 경력(programmer)은 다르게 본다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "DCC 프로그램 실행 · 탐침 교정 · 보고서 읽기",
+    "work": "CAD 기반 새 프로그램 · 3-2-1 정렬 · GD&T 평가",
+    "team": "Romer 팔과 CMM 을 같이 · 큰 조립체 · 프로그램 판 관리 {추론}"
+   },
+   "refs": [1, 2, 9],
+   "study": ["pcdmis-l1", "pcdmis-help"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work 1st shift or 2nd shift",
+   "short": "1교대(새벽)나 2교대(오후·밤) 중 하나를 맡을 수 있어야 한다.",
+   "why": "가공·조립이 낮밤으로 돌면 검사도 같이 돌아야 부품이 측정을 기다리며 서지 않습니다. {추론} 교대 시간은 다음 두 줄에 있습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Monday - Friday 5:00 AM - 3:30 PM",
+   "short": "1교대 — 월~금 새벽 5시에 들어가 오후 3시 30분에 끝난다.",
+   "why": "공고가 교대별 시간을 적었습니다.[1] 같은 호손 스타십 CNC 프로그래머 공고의 1교대도 새벽 5시에 시작합니다.[7]",
+   "actually": {
+    "items": [
+     "하루 10시간 30분 자리 — 식사 시간을 빼도 주 5일이면 주 40시간을 넘기 쉽다. {추론}",
+     "이 자리는 시급제이고,[1] 미국 연방법은 시급제 직원의 주 40시간 초과분에 1.5배를 주게 한다.[23]"
+    ]
+   },
+   "refs": [1, 7, 23]
+  },
+  {
+   "section": "qualification",
+   "quote": "Monday - Friday 3:30 PM - 2:00 AM",
+   "short": "2교대 — 월~금 오후 3시 30분에 들어가 새벽 2시에 끝난다.",
+   "why": "1교대가 끝나는 시각에 이어 받는 교대입니다.[1] 배스트럽 CMM 공고는 이 2교대 하나만 뽑습니다.[2]",
+   "how_far": "교대는 협상 대상이 아니라 **지원 조건**입니다.[1]",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift 25 lbs. unassisted",
+   "short": "약 11kg(25파운드)을 혼자 들 수 있어야 한다.",
+   "why": "부품·게이지·고정구·측정 팔을 CMM 테이블이나 부품 옆으로 옮기는 일이 들어 있어서입니다. {추론} 같은 회사의 다른 CMM 공고에도 같은 줄이 있습니다.[2][3]",
+   "actually": {
+    "items": [
+     "25 lbs ≈ 11.3kg(1 lb = 0.45359237kg 로 직접 계산)."
+    ]
+   },
+   "refs": [2, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift, stand, climb, bend, grasp, sit, pull, push, stoop, stretch, and carry are generally required to perform the functions of this position",
+   "short": "들기·서기·오르기·숙이기 등 몸을 쓰는 동작이 일상이다.",
+   "why": "검사실 책상 일이 아니라 정반·CMM·큰 부품 사이를 오가는 현장 일이라는 뜻입니다.[1] 큰 조립체를 팔로 재려면 올라가거나 몸을 숙여야 합니다. {추론}",
+   "refs": [1]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to use hands to handle, control, or feel objects, tools or controls, exposure to sounds and noise levels that are distracting",
+   "short": "손으로 공구·게이지·측정 팔을 다루고, 신경 쓰일 만큼 시끄러운 곳에서 일한다.",
+   "why": "정반 측정과 Romer 팔 측정은 손으로 하는 일이고, 검사 자리가 가공기·조립 현장 옆이라 소음이 있습니다.[1][10] {추론}",
+   "refs": [1, 10]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work in a cleanroom environment, which requires PPE, such as: bunny suit, hair net, beard net, etc.",
+   "short": "방진복·머리망·수염망 같은 보호구를 입고 클린룸에서도 일할 수 있어야 한다.",
+   "why": "클린룸은 공기 중 먼지 수를 등급으로 관리하는 방이고, 등급 기준은 국제 표준 ISO 14644-1 이 정합니다.[29] 사람이 가장 큰 먼지원이라 방진복을 입습니다. {추론} 같은 직무의 배스트럽 공고에도 같은 줄이 있어 SpaceX CMM 자리의 공통 조건으로 보입니다.[2]",
+   "actually": {
+    "items": [
+     "어떤 부품을 클린룸에서 재는지는 공고에 없다 — 면접에서 물어볼 점이다. {추론}"
+    ]
+   },
+   "refs": [2, 29]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자 등만 지원할 수 있다.",
+   "why": "**ITAR**(International Traffic in Arms Regulations, 미국 국방 관련 기술의 국외 유출을 막는 규정)는 로켓 기술 자료를 외국인에게 보여 주는 것도 '수출'로 봅니다.[20] 스타십 부품 도면과 측정 데이터가 여기에 걸립니다. {추론}",
+   "how_far": "한국 국적만으로는 이 자리에 지원하기 어렵습니다. 미국 정부 허가를 받을 수 있으면 된다는 문구가 있지만 회사가 그 절차를 밟아 줄지는 공고에 없습니다.[1] {추론}",
+   "refs": [1, 20]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "평등 고용 안내 — 인종·성별·나이 등으로 차별하지 않는다는 문구.",
+   "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 지고 이를 공고에 밝힙니다.[24] 요건이라기보다 법적 고지입니다. {추론}",
+   "refs": [24]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "적극적 고용 계획 열람이나 면접 편의가 필요하면 회사 담당 메일로 연락하라는 안내.",
+   "why": "연방 계약 업체는 재향군인·장애인 대상의 적극적 고용 계획(AAP)을 두고, 지원자가 요청하면 편의를 제공해야 합니다.[24]",
+   "refs": [24]
+  },
+  {
+   "section": "preference",
+   "quote": "CMM experience, including programming on multi-sensing CMMs (vision, laser, touch probe, etc.)",
+   "short": "접촉 탐침뿐 아니라 카메라·레이저를 같이 단 멀티센서 CMM 프로그램 경험.",
+   "why": "멀티센서 CMM 은 작은 구멍·얇은 모서리는 카메라로, 곡면은 레이저로, 정밀 치수는 접촉 탐침으로 재는 식으로 센서를 골라 씁니다.[13] 같은 직무의 배스트럽 공고에도 같은 우대 줄이 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**접촉(touch probe)** — 정확하지만 점 하나씩 느리게.[13]",
+     "**레이저 선 스캔** — 빠르고 점이 많지만 정확도는 접촉식보다 낮은 편이다.[13]",
+     "**비전(카메라)** — 평평한 부품의 윤곽·작은 구멍을 닿지 않고.[13]",
+     "센서마다 따로 교정하고, 같은 특성을 두 센서로 재 결과가 맞는지 비교한다.[6] {추론}"
+    ]
+   },
+   "refs": [2, 6, 13],
+   "study": ["hocken-cmm"]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiar with Fanuc/Siemens CNC control for on-machine probing",
+   "short": "가공기(화낙·지멘스 조작기) 안에서 탐침으로 부품을 재는 기능을 알면 좋다.",
+   "why": "**On-machine probing**(가공기 위 측정)은 공구 자리에 탐침을 물려 가공 도중 부품을 재는 방식입니다. Renishaw 는 이것이 세팅 시간과 불량을 줄이는 업계의 표준 관행이라고 설명합니다.[26] 화낙(Fanuc)·지멘스(Siemens)는 가공기 조작기(CNC 컨트롤러)의 두 큰 계열이고, 둘 다 측정 사이클을 제공합니다.[27][28] CMM 검사원이 이를 알면 CMM 결과와 가공기 위 결과가 다를 때 원인을 같이 찾을 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**부품 세팅** — 탐침으로 모서리·구멍을 찍어 부품 원점(work offset)을 자동으로 잡는다.[28]",
+     "**가공 중 검사** — 측정 사이클이 지름·위치를 재고, 결과를 기계 변수에 넣어 다음 계산·분기에 쓴다(Renishaw Inspection Plus, 화낙 매크로).[27]",
+     "**공구 마모 보정** — 잰 값으로 공구 보정값을 고쳐 다음 부품이 공차 안에 들게 한다. 지멘스 자료는 마모·열 변형의 연속 보정을 용도로 든다.[28]",
+     "**정확도의 한계** — 가공기 축의 기하 오차·주축 흔들림·더러운 탐침 구·잘못된 교정이 측정을 흐린다고 지멘스 자료가 적었다. 그래서 최종 판정은 CMM 이 한다. {추론}[28]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가공기 위 탐침 → 공구 마모 보정(가정한 숫자)",
+     "body": "보어 Ø25.000±0.020. 공구가 닳아 지름이 조금씩 작아지는 상황을 가정하고, 오차가 공차의 절반(0.010)을 넘으면 지름 오차의 절반을 반경 보정값에 더합니다. 둘째 부품에서 −0.014 가 나와 보정 +0.0070 이 들어가고, 셋째 부품은 −0.007 로 돌아옵니다(직접 돌린 출력). 실제 문턱·보정 비율은 회사 공정이 정합니다.",
+     "lang": "python",
+     "code": "nominal, tol = 25.000, 0.020          # 보어 지름 25.000 +-0.020\nmeasured = [24.991, 24.986, 24.979]   # 보정 없이 깎았다면 나왔을 지름(가정)\noffset = 0.0                          # 공구 반경 마모 보정값(mm)\nfor i, d in enumerate(measured, 1):\n    d_eff = d + 2 * offset            # 앞서 넣은 보정이 반영된 지름\n    err = d_eff - nominal\n    status = \"OK\" if abs(err) <= tol else \"NG\"\n    if abs(err) > tol / 2:            # 공차 절반을 넘으면 보정(가정한 문턱)\n        offset += -err / 2            # 지름 오차의 절반을 반경 보정으로\n        act = f\"offset -> {offset:+.4f}\"\n    else:\n        act = \"no change\"\n    print(f\"part {i}: {d_eff:.3f} err {err:+.3f} {status} | {act}\")\n# part 1: 24.991 err -0.009 OK | no change\n# part 2: 24.986 err -0.014 OK | offset -> +0.0070\n# part 3: 24.993 err -0.007 OK | no change"
+    }
+   ],
+   "how_far": "'Familiar' — 가공기 측정 프로그램을 직접 짜라는 것이 아니라 **어떤 사이클이 무엇을 재고 어디에 값을 쓰는지 알아서 CMM 결과와 맞춰 볼 수 있는 정도**입니다. {추론}",
+   "refs": [26, 27, 28],
+   "study": ["renishaw-inspection-plus", "siemens-measuring"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to assist with designing/developing quality gauging to improve efficiencies",
+   "short": "측정을 빠르게 하는 전용 게이지·고정구를 설계하는 데 힘을 보탤 수 있는 능력.",
+   "why": "같은 회사 계측 엔지니어 공고는 **측정 고정구 설계·데이텀 체계 최적화·반복성 시험**을 업무로 적었습니다.[6] 자주 재는 특성은 전용 게이지(통과·불통과 핀 등)로 몇 초 만에 판정하는 편이 CMM 보다 빠를 때가 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**기능 게이지** — MMC 가 걸린 구멍은 '가장 작은 구멍 크기 − 위치 공차' 지름의 핀이 들어가면 합격.[16]",
+     "**CMM 고정구** — 부품을 늘 같은 자리에 물려 정렬 시간을 줄인다.[6]",
+     "설계한 게이지도 반복성 시험(GR&R)으로 믿을 만한지 확인한다.[6]"
+    ]
+   },
+   "refs": [6, 16],
+   "study": ["gdt-basics", "mitutoyo-tur"]
+  },
+  {
+   "section": "preference",
+   "quote": "Understands and adheres to ISO 9001",
+   "short": "품질 경영 표준 ISO 9001 을 이해하고 그 절차대로 일한다.",
+   "why": "**ISO 9001**은 회사가 품질을 관리하는 방식(절차·기록·개선)을 정한 국제 표준이고, 7.1.5 조항은 측정 장비가 목적에 맞는지 증거를 남기고 정해진 주기로 교정하라고 요구합니다.[18] 같은 회사 정밀 검사원 공고는 항공우주판 AS9100 까지 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "측정 장비마다 교정 상태 표시·교정 기록·교정 지난 장비 회수 절차.[18]",
+     "교정이 틀린 장비로 잰 지난 결과를 다시 볼지 판단하고 기록.[18]",
+     "프로그램 판 관리(업무 여섯째 줄)도 같은 '기록과 증거' 요구에서 나온다.[1][18] {추론}"
+    ]
+   },
+   "refs": [1, 5, 18],
+   "study": ["iso9001-715"]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to read and understand all drawing criteria, GD&T, notes and tolerances",
+   "short": "도면의 모든 기준·기하 공차·노트·공차를 읽고 이해하는 능력.",
+   "why": "업무 둘째 줄과 같은 내용을 다시 강조한 줄입니다.[1] 같은 회사 정밀 검사원 공고는 이를 'ASME Y14.5 에 따라 잘못된 표기·데이텀 구조를 찾아내는 능력'으로 더 구체적으로 적었습니다.[5]",
+   "how_far": "업무 둘째 줄의 최소선(위치도·윤곽도·데이텀·MMC)을 넘어 **표준 판(2009 vs 2018)의 차이**까지 알면 이 팀 수준입니다.[8] {추론}",
+   "refs": [1, 5, 8],
+   "study": ["krulikowski", "asme-y145", "hexagon-gdt-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with set-up of CMM or Romer Arm",
+   "short": "CMM 이나 Romer 팔을 직접 설치·세팅해 본 경험.",
+   "why": "Romer 팔은 지금 Hexagon 이 Absolute Arm 이라는 이름으로 팔고,[12] PC-DMIS 도움말은 팔을 연결해 쓰는 법을 따로 다룹니다.[10] 업무 다섯째 줄이 팔과 DCC CMM 을 같이 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**팔 세팅** — 단단한 받침에 고정 → 탐침 교정 → 부품 정렬. 팔을 옮기면 정렬을 다시 잇는다(leapfrog). {추론}",
+     "**CMM 세팅** — 부품 고정(클램프·고정구), 탐침·스타일러스 고르기, 온도가 안정될 때까지 기다리기. {추론}",
+     "큰 부품은 CMM 테이블에 못 올리니 팔을 부품 쪽으로 가져간다. {추론}"
+    ]
+   },
+   "refs": [1, 10, 12],
+   "study": ["pcdmis-help", "pcdmis-l1"]
+  },
+  {
+   "section": "preference",
+   "quote": "Knows when and what tool is required to complete the job at hand",
+   "short": "지금 할 일에 언제·어떤 측정 도구가 필요한지 아는 것.",
+   "why": "업무 넷째 줄(정밀도에 맞는 도구 고르기)과 같은 능력을 우대로 다시 적었습니다.[1] 모든 걸 CMM 에 올리면 정확하지만 줄이 길어지고, 캘리퍼스로 끝낼 치수에 CMM 시간을 쓰면 낭비입니다. {추론}",
+   "how_far": "도구별 **눈금·불확도·속도**를 알고 10:1·4:1 규칙으로 고른 근거를 말할 수 있으면 됩니다.[14][15] {추론}",
+   "refs": [1, 14, 15],
+   "study": ["mms-rule", "mitutoyo-tur"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "도면 기호 하나의 뜻을 끝까지 따져 보는 사람[1][5]",
+   "기하 공차를 계산으로 증명하는 걸 즐기는 사람[16]",
+   "측정 프로그램을 코드처럼 판 관리하는 게 편한 사람[1]",
+   "가공 기사·설계자와 도면을 두고 토론하는 게 편한 사람[1][7]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][20]",
+   "CMM 프로그래밍 경력 2년이 필수라 소프트웨어 개발 경력만으로는 안 된다[1]",
+   "새벽 5시 또는 오후 3시 30분 ~ 새벽 2시 교대, 클린룸 보호구[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "이 부품을 CMM 에 올렸을 때 정렬을 어떻게 잡겠어요? 도면 데이텀과 다르게 잡으면 무엇이 달라지나요?",
+   "a": "기본 자격의 'CMM 프로그래밍 2년'을 가장 빨리 확인하는 질문.[1][9]"
+  },
+  {
+   "q": "위치도 Ø0.2 Ⓜ 구멍이 X 0.08·Y 0.09 벗어났습니다. 합격인가요? 구멍 지름이 10.05 면요?",
+   "a": "GD&T 를 계산으로 다루는지.[16]"
+  },
+  {
+   "q": "같은 부품을 CMM 과 Romer 팔로 쟀더니 0.03mm 다릅니다. 무엇부터 보겠어요?",
+   "a": "팔과 CMM 을 같이 쓰는 이 자리의 일 — 정렬·탐침 교정·온도·장비 정확도.[10][15]"
+  },
+  {
+   "q": "공차 ±0.025mm 치수를 캘리퍼스로 재도 되나요? 왜요?",
+   "a": "업무 넷째 줄·우대 마지막 줄의 도구 고르기.[14][15]"
+  },
+  {
+   "q": "가공기 위 탐침은 합격이라는데 CMM 은 불합격입니다. 어느 쪽을 믿고, 어떻게 맞추겠어요?",
+   "a": "우대의 화낙·지멘스 가공기 위 측정 줄 — 가공기 오차·탐침 교정.[27][28]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · CMM Programmer (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961339002?gh_jid=8961339002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "호손 — 업무·요건·우대·교대·시급·복지. 그린하우스 API 로 2026-12-10 확인(갱신 2026-11-25)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · CMM Programmer, Tool & Die (Starlink) - 2nd Shift",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8953987002?gh_jid=8953987002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "배스트럽 — 같은 업무 문장, 브리지형·5축 머리, 경력 3년, 첫 부품 합격률, 2교대·클린룸"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Dimensional Inspector (CMM Programmer)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8741932002?gh_jid=8741932002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "호손 — 공급사 출장 검사, Romer 팔·CMM 프로그램, 25 lbs"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX · Starship",
+   "url": "https://www.spacex.com/vehicles/starship/",
+   "kind": "company"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Precision Inspector (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8769646002?gh_jid=8769646002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "정반 도구 목록, PC-DMIS DCC, ASME Y14.5 표기·데이텀, ISO 9001/AS9100"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Sr. Supplier Development Engineer, Mechanical Metrology (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8622760002?gh_jid=8622760002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "GR&R·불확도 예산·측정 고정구·CMM/광학 상관·PC-DMIS"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · CNC Programmer (Starship Components) - Level 4/5",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8939390002?gh_jid=8939390002",
+   "kind": "posting",
+   "date": "2026-11",
+   "note": "호손 스타십 부품 가공 — 검사 결과로 원인 분석, DFM·도면 변경 제안, 1교대 05:00"
+  },
+  {
+   "n": 8,
+   "title": "ANSI Webstore · ASME Y14.5-2018 (R2024) Dimensioning and Tolerancing",
+   "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+   "kind": "reference",
+   "note": "미국 기하 공차 표준(유료)"
+  },
+  {
+   "n": 9,
+   "title": "PC-DMIS 도움말 · Step 1: Measure the Alignment Features",
+   "url": "https://docs.hexagonmi.com/pcdmis/2023.1/en/helpcenter/mergedProjects/core/18_alignment_topics/Step_1_Measure_the_Alignment_Features.htm",
+   "kind": "reference",
+   "note": "Hexagon 공식 — 3-2-1 정렬(평면·직선·점)"
+  },
+  {
+   "n": 10,
+   "title": "PC-DMIS 도움말 · Using a Romer Portable Arm",
+   "url": "https://docs.hexagonmi.com/pcdmis/2021.2/en/helpcenter/mergedProjects/Portable/Using_a_Romer_Portable_Arm.htm",
+   "kind": "reference",
+   "note": "Hexagon 공식"
+  },
+  {
+   "n": 11,
+   "title": "Renishaw · PH20 PLUS 5-axis touch-trigger system",
+   "url": "https://www.renishaw.com/en/ph20-5-axis-touch-trigger-system--12487",
+   "kind": "reference",
+   "note": "제조사 — 5축 탐침 머리"
+  },
+  {
+   "n": 12,
+   "title": "Hexagon · Absolute Arm 7-Axis",
+   "url": "https://hexagon.com/products/absolute-arm-7-axis",
+   "kind": "reference",
+   "note": "제조사 — Romer 팔의 현재 이름"
+  },
+  {
+   "n": 13,
+   "title": "Hexagon · Multisensor and optical CMMs",
+   "url": "https://hexagon.com/products/product-groups/measurement-inspection-hardware/coordinate-measuring-machines/multisensor-optical-cmms",
+   "kind": "reference",
+   "note": "제조사 — 접촉·비전·레이저 센서"
+  },
+  {
+   "n": 14,
+   "title": "Modern Machine Shop · The Rule of Thumb, Part 1",
+   "url": "https://www.mmsonline.com/articles/the-rule-of-thumb-part-1",
+   "kind": "reference",
+   "note": "게이지 고르기 10:1 규칙"
+  },
+  {
+   "n": 15,
+   "title": "Mitutoyo · Decision Rules, TAR, and TUR",
+   "url": "https://www.mitutoyo.com/webfoo/wp-content/uploads/15005A.pdf",
+   "kind": "reference",
+   "note": "정확도 비(TAR)에서 불확도 비(TUR) 4:1 로"
+  },
+  {
+   "n": 16,
+   "title": "GD&T Basics · True Position",
+   "url": "https://www.gdandtbasics.com/true-position/",
+   "kind": "reference",
+   "note": "위치도 2×√(dx²+dy²), MMC 보너스, 기능 게이지"
+  },
+  {
+   "n": 17,
+   "title": "Quality Magazine · How to Create an AS9102 First Article Inspection Report",
+   "url": "https://www.qualitymag.com/articles/95613-how-to-create-an-as9102-first-article-inspection-report",
+   "kind": "reference",
+   "note": "첫 부품 검사 양식 3장"
+  },
+  {
+   "n": 18,
+   "title": "NQA · ISO 9001 Clause 7.1.5 Monitoring and Measuring Resources",
+   "url": "https://www.nqa.com/en-us/resources/blog/may-2020/iso-9001-clause-7-1-5",
+   "kind": "reference",
+   "date": "2020-05",
+   "note": "인증 기관 해설"
+  },
+  {
+   "n": 19,
+   "title": "미국 노동통계국 · Quality Control Inspectors (Occupational Outlook Handbook)",
+   "url": "https://www.bls.gov/ooh/production/quality-control-inspectors.htm",
+   "kind": "reference",
+   "date": "2025-05",
+   "note": "2025년 5월 중앙값 연 $48,570·시간당 $23.35, 입직 학력 고졸"
+  },
+  {
+   "n": 20,
+   "title": "eCFR · 22 CFR Subchapter M — ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 22,
+   "title": "Hexagon · Classroom Training for PC-DMIS CMM Level 1",
+   "url": "https://shop.hexagonmi.com/na/en_CA/USD/Catalog/Trainings/Courses/Classroom-Training-for-PC-DMIS-CMM-Level-1/p/TC-012849",
+   "kind": "reference",
+   "note": "5일 — 탐침 교정·정렬·측정·DCC·CAD"
+  },
+  {
+   "n": 23,
+   "title": "미국 노동부 · Overtime Pay (FLSA)",
+   "url": "https://www.dol.gov/agencies/whd/overtime",
+   "kind": "reference",
+   "note": "주 40시간 초과분 1.5배"
+  },
+  {
+   "n": 24,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Hexagon · GD&T(기하공차)의 역할과 가치 제안을 활용하는 방법",
+   "url": "https://hexagon.com/ko/resources/resource-library/role-geometric-dimensioning-tolerancing-how-capitalise-value-proposition",
+   "kind": "reference",
+   "note": "한국어 백서 — ASME 와 ISO 비교"
+  },
+  {
+   "n": 26,
+   "title": "Renishaw · Probing and tool measurement systems for machine tools",
+   "url": "https://www.renishaw.com/en/machine-tool-probes-and-software--6073",
+   "kind": "reference",
+   "note": "제조사 — 가공기 위 측정은 업계 표준 관행, 부품 세팅·가공 중 측정·공구 세팅·보정 자동 갱신"
+  },
+  {
+   "n": 27,
+   "title": "Renishaw · Inspection Plus — macro software for CNC machine tools",
+   "url": "https://www.renishaw.com/en/6094.aspx",
+   "kind": "reference",
+   "note": "제조사 — 측정 사이클, 결과(크기·위치·오차)를 기계 변수로 내보냄, 화낙 계열 지원"
+  },
+  {
+   "n": 28,
+   "title": "Siemens · SINUMERIK live 11 — Machine-integrated workpiece measurement for 3-axis milling",
+   "url": "https://static.dc.siemens.com/cnc4you/tips-n-tricks/SINUMERIK-live/SINUMERIK-live-11-machine-integrated-workpiece-measurement-for-3-axis-milling-EN.pdf",
+   "kind": "reference",
+   "date": "2020",
+   "note": "제조사 교육 자료 — JOG/AUTOMATIC 측정, 원점·공구 보정, 마모·열 변형 보정, 정확도 저해 요인"
+  },
+  {
+   "n": 29,
+   "title": "ISO 14644-1:2015 Cleanrooms — Classification of air cleanliness by particle concentration",
+   "url": "https://www.iso.org/standard/53394.html",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "LA Business Journal · SpaceX is still big locally",
+   "url": "https://labusinessjournal.com/special-reports/spacex-is-still-big-locally/",
+   "kind": "news",
+   "note": "본사는 텍사스 스타베이스로, 호손 1 Rocket Road 는 계속 운영"
+  }
+ ],
+ "caveat": "SpaceX 스타십 품질·검사 팀이 직접 낸 발표·글은 찾지 못했고, 회사 근거는 이 공고와 같은 회사의 다른 공고 여섯 개(같은 직무 배스트럽 공고, 치수 검사원·정밀 검사원·계측 엔지니어·스타십 CNC 프로그래머 공고)뿐입니다. CMM·PC-DMIS·Romer 팔·가공기 위 측정·게이지 고르기·ISO 9001·클린룸은 제조사 공식 문서와 표준 해설로 '보통 이런 것'을 보였습니다. 어떤 스타십 부품을 이 작업장에서 재는지는 공고에 없습니다. 받은 발표 영상은 없습니다.",
+ "resources": [
+  {
+   "id": "krulikowski",
+   "title": "Fundamentals of Geometric Dimensioning and Tolerancing (3판)",
+   "by": "Alex Krulikowski · Cengage · 2012",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://cengage.com/c/fundamentals-of-geometric-dimensioning-and-tolerancing-3e-krulikowski/9781111129828",
+   "why": "ASME Y14.5-2009 기준 GD&T 교과서. 업무 2·3·9 줄의 데이텀·위치도·윤곽도를 작은 단원으로 끊어 연습한다."
+  },
+  {
+   "id": "hexagon-gdt-ko",
+   "title": "GD&T(기하공차)의 역할과 가치 제안을 활용하는 방법",
+   "by": "Hexagon",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://hexagon.com/ko/resources/resource-library/role-geometric-dimensioning-tolerancing-how-capitalise-value-proposition",
+   "why": "PC-DMIS 를 만든 회사의 한국어 백서. 기하 공차가 왜 필요한지, ASME 와 ISO 표기가 어떻게 다른지 처음 잡기."
+  },
+  {
+   "id": "gdt-basics",
+   "title": "GD&T Basics · True Position",
+   "by": "GD&T Basics",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.gdandtbasics.com/true-position/",
+   "why": "위치도 계산(2×√)·MMC 보너스·기능 게이지 핀 지름을 예제로. 업무 2줄과 게이지 우대 줄의 계산."
+  },
+  {
+   "id": "asme-y145",
+   "title": "ASME Y14.5-2018 Dimensioning and Tolerancing",
+   "by": "ASME",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://webstore.ansi.org/standards/asme/asmey142018r2024",
+   "why": "도면 해석 다툼이 나면 결국 돌아가는 원문. 업무 3·9 줄에서 '표준 몇 조에 어긋난다'를 말하려면 필요하다."
+  },
+  {
+   "id": "pcdmis-help",
+   "title": "PC-DMIS 도움말 · 정렬과 Romer 팔",
+   "by": "Hexagon",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.hexagonmi.com/pcdmis/2021.2/en/helpcenter/mergedProjects/Portable/Using_a_Romer_Portable_Arm.htm",
+   "why": "업무 5줄의 'PC-DMIS + Romer 팔 + DCC CMM' 을 제조사 공식 도움말로. 3-2-1 정렬 항목도 같은 도움말 안에 있다."
+  },
+  {
+   "id": "pcdmis-l1",
+   "title": "Classroom Training for PC-DMIS CMM Level 1",
+   "by": "Hexagon · 5일",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shop.hexagonmi.com/na/en_CA/USD/Catalog/Trainings/Courses/Classroom-Training-for-PC-DMIS-CMM-Level-1/p/TC-012849",
+   "why": "탐침 교정·정렬·측정·DCC·CAD 프로그래밍을 기계 앞에서 배우는 공식 과정. 기본 자격 'CMM 프로그래밍 2년'의 출발점."
+  },
+  {
+   "id": "hocken-cmm",
+   "title": "Coordinate Measuring Machines and Systems (2판)",
+   "by": "Robert J. Hocken · Paulo H. Pereira 편 · CRC Press · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.routledge.com/Coordinate-Measuring-Machines-and-Systems/Hocken-Pereira/p/book/9781138076891",
+   "why": "CMM 구조·탐침·알고리즘·불확도·온도·멀티센서를 다룬다. 측정이 왜 흔들리는지 설명해야 하는 업무 1·7·11 줄."
+  },
+  {
+   "id": "mms-rule",
+   "title": "The Rule of Thumb, Part 1",
+   "by": "Modern Machine Shop",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mmsonline.com/articles/the-rule-of-thumb-part-1",
+   "why": "게이지 고르기 10:1 규칙의 뜻과 한계. 업무 4줄·우대 마지막 줄."
+  },
+  {
+   "id": "mitutoyo-tur",
+   "title": "Decision Rules, TAR, and TUR",
+   "by": "Mitutoyo America",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mitutoyo.com/webfoo/wp-content/uploads/15005A.pdf",
+   "why": "눈금이 아니라 불확도로 도구를 고르는 법(TUR 4:1)과 합격 판정 규칙."
+  },
+  {
+   "id": "as9102-qm",
+   "title": "How to Create an AS9102 First Article Inspection Report",
+   "by": "Quality Magazine",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.qualitymag.com/articles/95613-how-to-create-an-as9102-first-article-inspection-report",
+   "why": "첫 부품 검사 양식 3장을 채우는 법. 업무 1·8 줄의 검사 계획·풍선 번호."
+  },
+  {
+   "id": "iso9001-715",
+   "title": "ISO 9001 Clause 7.1.5 Monitoring and Measuring Resources",
+   "by": "NQA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nqa.com/en-us/resources/blog/may-2020/iso-9001-clause-7-1-5",
+   "why": "측정 장비 교정·기록 요구를 인증 기관이 풀어 쓴 글. 업무 6줄·ISO 9001 우대 줄."
+  },
+  {
+   "id": "renishaw-inspection-plus",
+   "title": "Inspection Plus — macro software for CNC machine tools",
+   "by": "Renishaw",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.renishaw.com/en/6094.aspx",
+   "why": "화낙 계열 가공기 위 측정 사이클이 무엇을 재고 결과를 어디(기계 변수)에 쓰는지. 화낙·지멘스 우대 줄."
+  },
+  {
+   "id": "siemens-measuring",
+   "title": "SINUMERIK live 11 — Machine-integrated workpiece measurement for 3-axis milling",
+   "by": "Siemens · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://static.dc.siemens.com/cnc4you/tips-n-tricks/SINUMERIK-live/SINUMERIK-live-11-machine-integrated-workpiece-measurement-for-3-axis-milling-EN.pdf",
+   "why": "지멘스 조작기의 측정 사이클(세팅·가공 중 측정·보정·보고서)과 정확도를 흐리는 요인을 17쪽으로. 화낙·지멘스 우대 줄."
+  },
+  {
+   "id": "qnet-metrology",
+   "title": "Q-Net · 정밀측정산업기사 자격 정보",
+   "by": "한국산업인력공단",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.q-net.or.kr",
+   "why": "국내에서 정밀 측정·도면 해독 실력을 보이는 국가 자격. 시험 과목·출제 기준은 Q-Net 에서 확인한다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "도면을 측정 언어로 읽기",
+   "time": "2~4주",
+   "goal": "데이텀 순서·위치도·윤곽도·MMC 보너스를 손으로 계산하고 판정할 수 있다.",
+   "resources": ["hexagon-gdt-ko", "gdt-basics", "krulikowski"],
+   "task": "가상 부품(구멍 4개 판재) 도면에 위치도 Ø0.2 Ⓜ·평면도를 달고, 가짜 측정값 20세트로 합격·불합격 표를 파이썬으로 만든다(업무 2줄 예시를 넓히기)."
+  },
+  {
+   "title": "도구 고르기와 불확도",
+   "time": "1~2주",
+   "goal": "공차를 보고 캘리퍼스·마이크로미터·CMM·팔 중 무엇을 쓸지 10:1·4:1 근거로 말할 수 있다.",
+   "resources": ["mms-rule", "mitutoyo-tur"],
+   "task": "공차 5가지(±0.1 ~ ±0.005mm)에 대해 도구별 눈금·불확도(가정값)로 사용 가능 여부 표를 만들고, 같은 부품을 3명이 3번 쟀다고 가정한 데이터로 흔들림(표준편차)을 계산한다."
+  },
+  {
+   "title": "CMM·팔 정렬과 프로그램 구조",
+   "time": "2~4주",
+   "goal": "3-2-1 정렬이 무엇을 계산하는지 설명하고, DCC 프로그램과 팔 측정의 순서(교정 → 정렬 → 요소 → 평가 → 보고)를 짤 수 있다.",
+   "resources": ["pcdmis-help", "hocken-cmm"],
+   "task": "기울고 돌아간 가짜 부품 10개의 평면 3점·직선 2점·점 1점으로 부품 좌표계를 세우고 구멍 좌표를 옮겨 위치도를 판정하는 작은 '가상 CMM 보고서'를 만든다."
+  },
+  {
+   "title": "가공기 위 측정과 CMM 맞추기",
+   "time": "1~2주",
+   "goal": "가공기 탐침이 무엇을 재고 보정에 어떻게 쓰는지, CMM 결과와 왜 다를 수 있는지 설명할 수 있다.",
+   "resources": ["renishaw-inspection-plus", "siemens-measuring"],
+   "task": "우대 줄의 마모 보정 예시를 넓혀, 부품 20개 동안 공구가 닳는 가짜 데이터로 보정 문턱(공차의 1/2·1/3)에 따른 불합격 수를 비교하고, CMM 값과 0.01mm 차이가 날 때의 점검 목록을 쓴다."
+  },
+  {
+   "title": "PC-DMIS 를 기계 앞에서",
+   "time": "1~3개월",
+   "goal": "실제 CMM 에서 CAD 기반 DCC 프로그램을 짜고 판 관리까지 해 본다.",
+   "resources": ["pcdmis-l1", "as9102-qm", "iso9001-715"],
+   "task": "교육·직장에서 부품 하나를 골라 풍선 번호 검사 계획 → PC-DMIS 프로그램 → AS9102 형식 결과표까지 만들고, 도면 판을 하나 올렸다고 가정해 프로그램 판을 바꾸는 절차를 적어 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 시급이 적혀 있다 — Level 1 **시간당 $33~$39**, Level 2 **$37~$44**, Level 3 **$41~$50**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "시간당 $33.00 ~ $39.00 (연 약 $68,640 ~ $81,120)",
+    "basis": "공고 · 2026년",
+    "note": "시급은 공고 그대로 [1]. 연 환산은 주 40시간 × 52주 = 2,080시간으로 직접 곱했고 야근 수당은 넣지 않았다."
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "시간당 $37.00 ~ $44.00 (연 약 $76,960 ~ $91,520)",
+    "basis": "공고 · 2026년",
+    "note": "같은 계산 [1]"
+   },
+   {
+    "label": "Level 3 기본급",
+    "value": "시간당 $41.00 ~ $50.00 (연 약 $85,280 ~ $104,000)",
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "미국 품질 검사원 전체 중앙값",
+    "value": "연 $48,570 (시간당 $23.35)",
+    "peer": true,
+    "basis": "미국 노동통계국 · 2025년 5월",
+    "note": "검사·시험원 직업군 전국 중앙값 [19]. CMM 프로그래머만 따로 뗀 값이 아니고 단순 검사원이 섞여 있다."
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [21]. 이 자리는 연봉이 아니라 **시급제**이고, 교대가 하루 10시간 30분이라 주 40시간 초과분은 1.5배로 계산된다 [23]. 그래서 실수령은 위 환산보다 늘 수 있다 {추론}. SpaceX 는 비상장사라 평균 급여 공시가 없고, 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강 보험", "detail": "의료·안과·치과"},
+   {"name": "은퇴 연금", "detail": "401(k)"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"},
+   {"name": "병가", "detail": "회사 정책에 따라 적립(법 기준 이상)"},
+   {"name": "육아", "detail": "유급 육아 휴직"},
+   {"name": "주식", "detail": "회사 주식·장기 현금 보상 대상이 될 수 있음, 직원 주식 할인 구매(ESPP)"},
+   {"name": "기타", "detail": "재량 보너스, 여러 할인·혜택"}
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다(2026년) [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장",
+  "address": "1 Rocket Road, Hawthorne, CA 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "로스앤젤레스 남서쪽, 호손 공항 옆 {추론}",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 호손 사업장 주소이고, 회사 본사는 텍사스 스타베이스로 옮겼지만 호손은 계속 운영한다는 보도가 있다 [30]. 이 작업장이 같은 건물에 있는지는 확인하지 않았다 {추론}."
+ }
+}

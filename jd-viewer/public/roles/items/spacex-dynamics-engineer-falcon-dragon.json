@@ -1,0 +1,875 @@
+{
+ "id": "spacex-dynamics-engineer-falcon-dragon",
+ "company": "SpaceX",
+ "role": "Dynamics Engineer",
+ "team": "Falcon & Dragon Dynamics 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8806124002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "팰컨 로켓과 드래곤 우주선이 날아가는 동안 받는 **흔들림(진동)·충격·소음·하중**을 계산하고 재고, 그 숫자로 부품이 비행을 견딘다는 것을 보이는 일입니다. 낮은·높은 주파수 하중, 흔들림을 일으키는 힘(가진력), 비행체 응답 예측을 이 팀이 다 맡습니다.[1]",
+  "env": "손계산 · 유한요소 해석(NASTRAN·FEMAP) · 진동/충격 시험 · **실제 비행 데이터**가 재료이고, 분석 도구는 Python·MATLAB 으로 직접 짭니다.[1] 운영 중인 비행체라 재사용 부스터 수백 번의 비행 기록이 쌓여 있습니다.[2]",
+  "oneline": "로켓이 흔들리는 이유를 숫자로 설명하는 기계·항공 엔지니어. 소프트웨어 개발자 자리는 아니지만 **신호 처리·수치 계산 코드**를 많이 쓴다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Resolve dynamics problems through hand calculations, analysis, tests, and the use of extensive flight data",
+   "short": "\"왜 여기서 흔들렸나\"를 손계산 → 해석 → 시험 → 비행 데이터 순으로 좁혀 풀어 내는 일.",
+   "why": "이 팀은 운영 중인 팰컨·드래곤의 모든 동역학·진동 해석을 맡고, 공고는 동역학 시스템에 대한 **강한 직관**을 첫 기대로 꼽았습니다.[1] 문제가 생기면 큰 모델을 돌리기 전에 손계산으로 크기를 먼저 잡아야 어느 결과가 이상한지 알 수 있습니다. {추론}",
+   "actually": {
+    "intro": "동역학 문제 하나를 푸는 보통의 순서입니다. 이 팀의 실제 절차는 공개되지 않았습니다.",
+    "items": [
+     "**손계산** — 부품을 질량 하나·스프링 하나로 보고 고유진동수(저절로 흔들리는 빠르기) f = √(k/m) / 2π 를 먼저 구한다.[7]",
+     "**해석** — 유한요소 모델(구조를 작은 조각 수만 개로 나눈 계산 모델)로 모드(흔들리는 모양)와 응답을 구한다.[7]",
+     "**시험** — 가진기(흔드는 장비) 위에서 같은 부품을 흔들어 모델이 맞는지 본다.[4]",
+     "**비행 데이터** — 비행 중 가속도계 기록을 꺼내 주파수별로 나눠(PSD) 어느 진동수에서 커졌는지 본다. 팰컨 이용 안내서의 탑재물 랜덤 진동 기준도 **비행 데이터에서 뽑은 값**이다.[2]",
+     "**세 결과 맞추기** — 손계산·해석·시험·비행 숫자가 서로 다르면 그 차이가 곧 문제의 단서다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "손계산으로 해석 결과 크기 확인하기",
+     "body": "질량 2개(1,000kg·500kg)를 스프링 2개로 쌓은 모델을 고윳값 문제로 풀고, 질량을 전부 아래 스프링 하나에 얹은 손계산과 견줍니다(직접 돌린 출력). 손계산 8.2Hz 가 실제 첫 모드 7.1Hz 보다 높게 나온 것은 위 스프링도 휘는 것을 무시했기 때문입니다 — 이런 차이가 어디서 오는지 설명할 수 있어야 합니다.",
+     "lang": "python",
+     "code": "import numpy as np\n\n# 바닥 - k1 - m1 - k2 - m2\nm1, m2 = 1000.0, 500.0            # kg\nk1, k2 = 4.0e6, 2.0e6             # N/m\nM = np.diag([m1, m2])\nK = np.array([[k1 + k2, -k2], [-k2, k2]])\nw2 = np.linalg.eigvals(np.linalg.solve(M, K))     # K x = w^2 M x\nprint(\"modes (Hz):\", np.round(np.sort(np.sqrt(w2.real)) / (2 * np.pi), 2))\nprint(\"hand calc (Hz):\", round(np.sqrt(k1 / (m1 + m2)) / (2 * np.pi), 2))\n# modes (Hz): [ 7.12 14.24]\n# hand calc (Hz): 8.22"
+    }
+   ],
+   "how_far": "신입(Level 1)이라면 1자유도·2자유도 문제를 손으로 풀고, 해석 결과가 손계산과 왜 다른지 말할 수 있는 정도가 최소선입니다. 어떤 문제를 먼저 볼지는 팀이 정하고, 원인을 좁혀 근거를 내는 것이 이 자리 몫입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    7
+   ],
+   "study": [
+    "mit-2003",
+    "craig-kurdila",
+    "kocw-vib"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Use flight data to monitor the health of our Falcon vehicle fleet, including engine performance",
+   "short": "재사용 부스터가 다음 비행에도 멀쩡한지, 매 비행의 진동·엔진 기록으로 지켜보는 일.",
+   "why": "팰컨 1단은 2025년 2월까지 384번 넘게 다시 날았고, SpaceX 는 재사용하면서 하드웨어를 정비·점검하고 **비행에서만 배울 수 있는 것**을 설계에 넣는다고 했습니다.[2] 한 부스터(B1067)는 2026년 8월 37번째로 날았고,[18] 보도에 따르면 점검은 매 비행·6~7비행마다·전면 정비의 세 단계입니다.[20] 같은 기체가 여러 번 나니 \"지난번과 달라진 점\"을 데이터로 찾는 일이 생깁니다. {추론}",
+   "actually": {
+    "intro": "재사용 기체의 상태를 비행 데이터로 보는 보통의 방법입니다. 이 팀이 어떤 지표를 보는지는 공개되지 않았습니다.",
+    "items": [
+     "**같은 구간끼리 비교** — 이륙·초음속 통과·1단 엔진 정지처럼 같은 사건의 진동 크기(grms)를 비행마다 줄 세운다.[2]",
+     "**주파수 지문** — 엔진·터보펌프가 도는 빠르기에 맞는 진동수 봉우리가 옮겨 가거나 커지면 이상 신호로 본다. {추론}",
+     "**기준과 견주기** — 측정값이 설계에 쓴 최대 예측 환경(MPE)을 넘었는지 확인한다. 팰컨의 탑재물 랜덤 진동 기준은 비행 데이터의 P95/50(95% 확률·50% 신뢰) 포락선이다.[2]",
+     "**엔진 성능** — 추력·압력 같은 엔진 기록이 비행마다 어떻게 변하는지 함께 본다(공고 문장).[1]",
+     "**실제 사례** — 2024년 7월 Starlink 9-3 비행에서 2단 압력 센서 배관이 **엔진 진동 하중과 느슨한 클램프** 때문에 피로로 갈라져 액체산소가 샜고, 엔진 재점화가 실패했다. SpaceX 는 그 배관을 빼고 운용 중인 2단 전체의 같은 배관을 점검했다고 밝혔다.[17] 진동이 실제 고장으로 이어진 예다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "가속도계 기록에서 흔들림 봉우리 찾기",
+     "body": "가짜 비행 데이터(잡음 + 42Hz 로 울리는 구조 모드)를 웰치 방식으로 PSD 로 바꿉니다(직접 돌린 출력). 봉우리가 41.5Hz 로 나온 것은 4,096점으로 자르면 칸 간격이 약 1.2Hz 라서입니다. PSD 넓이의 제곱근이 시간 신호의 RMS 와 같다는 것도 확인합니다.",
+     "lang": "python",
+     "code": "import numpy as np\n\nfs = 5000                       # 초당 5,000번 재는 가속도계\nt = np.arange(0, 4, 1 / fs)     # 4초\nrng = np.random.default_rng(0)\nacc = 0.5 * rng.standard_normal(t.size) + 0.8 * np.sin(2 * np.pi * 42 * t)\n\n# 웰치 방식: 4096점씩 잘라 창을 씌우고 FFT 해서 평균\nn = 4096; step = n // 2; win = np.hanning(n)\nsegs = [acc[i:i + n] * win for i in range(0, acc.size - n + 1, step)]\npxx = np.mean([np.abs(np.fft.rfft(s)) ** 2 for s in segs], axis=0)\npxx *= 2 / (fs * (win ** 2).sum())              # 한쪽 PSD, g^2/Hz\nf = np.fft.rfftfreq(n, 1 / fs)\nprint(f\"peak at {f[np.argmax(pxx)]:.1f} Hz\")\nprint(f\"grms time = {acc.std():.3f} g, PSD area = {np.sqrt(pxx.sum() * (f[1] - f[0])):.3f} g\")\n# peak at 41.5 Hz\n# grms time = 0.751 g, PSD area = 0.753 g"
+    }
+   ],
+   "how_far": "엔진 자체의 설계·판정은 추진 팀 몫이고, 이 자리는 진동·하중 쪽 신호로 \"이 기체를 다시 날려도 되나\"에 근거를 보태는 쪽입니다. {추론} 시간 신호를 PSD·grms 로 바꾸고 비행끼리 비교하는 코드를 직접 짤 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    2,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "irvine-tutorials",
+    "pyyeti"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Execute dynamic testing from start-to-finish (pre-test planning, sensor selection & installation, testing, data and signal processing, and model correlation)",
+   "short": "진동·충격 시험을 계획부터 센서 달기·시험·신호 처리·모델 맞추기까지 혼자 끝까지 끌고 가는 일.",
+   "why": "이 팀은 하드웨어가 비행에 맞게 **인증(qualified)** 됐는지를 책임집니다.[1] 해석 모델은 시험으로 맞춰 봐야 믿을 수 있고, 팰컨 이용 안내서도 고객에게 사인 진동·랜덤 진동·충격·음향 시험 수준을 정해 둡니다.[2]",
+   "flows": [
+    {
+     "caption": "공고가 적은 시험 한 번의 단계[1]",
+     "steps": [
+      "시험 계획 · 무엇을 확인할지, 입력 수준",
+      "센서 고르고 달기 · 가속도계 종류·위치",
+      "시험 · 사인 스윕·랜덤·충격",
+      "데이터·신호 처리 · PSD·SRS·전달함수",
+      "모델 맞추기 · 시험 모드와 해석 모드 비교"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "intro": "팰컨 이용 안내서가 탑재물 시험에 요구하는 수준(표 7-1)이 시험 계획의 좋은 예입니다.[2]",
+    "items": [
+     "**사인 진동** — 인증품은 비행 한계 수준 × 1.25 를 분당 2옥타브 속도로 세 축에 훑는다. 비행할 물건의 인수 시험은 × 1.0, 분당 4옥타브.[2]",
+     "**랜덤 진동·음향** — 인증은 최대 예측 환경(MPE) + 3dB 로 2분, 인수는 MPE 로 1분.[2]",
+     "**충격** — MPE + 3dB 로 세 축 2번씩, 또는 분리 장치를 실제로 2번 터뜨린다.[2]",
+     "**센서 고르기** — 고주파 충격은 수천 g 까지 오므로 측정 범위·공진이 다른 가속도계를 쓴다. 팰컨 위성 분리면 충격 기준은 1,000~10,000Hz 에서 1,000g 이다.[2][5]",
+     "**모델 맞추기** — 시험에서 찾은 모드 진동수·모양을 해석 모델과 견주고, 다르면 강성·질량을 고친다.[7]"
+    ]
+   },
+   "how_far": "시험 장비 운전은 시험 기술자와 함께 하지만, **무엇을 어떤 수준으로 흔들고 결과가 통과인지**를 정하고 설명하는 것은 동역학 엔지니어 몫입니다.[1] 신입이라면 PSD·SRS(충격 응답 스펙트럼)를 직접 계산하고 시험 수준(MPE + 3dB 같은 여유)의 뜻을 설명할 수 있는 정도가 최소선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    7
+   ],
+   "study": [
+    "falcon-guide",
+    "irvine-tutorials",
+    "nasa-7005"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own system level analyses and drive hardware modifications or vehicle operations across vehicle engineering teams",
+   "short": "부품 하나가 아니라 비행체 전체의 하중·진동을 맡고, 필요하면 다른 팀에 설계·운용을 바꾸자고 요구하는 일.",
+   "why": "이 팀이 비행체 전체의 저주파·고주파 하중과 응답 예측을 가지고 있어서, 숫자가 넘치면 고칠 곳은 대개 다른 팀의 하드웨어나 비행 방식입니다.[1] 팰컨 이용 안내서는 탑재물이 받는 실제 하중은 로켓과 탑재물을 **함께 묶은 해석(결합 하중 해석, CLA)** 으로 정확히 정한다고 적었습니다.[2]",
+   "actually": {
+    "intro": "SpaceX 가 고객에게 공개한 결합 하중 해석의 틀입니다.[2]",
+    "items": [
+     "**모델 받기** — 탑재물은 Craig-Bampton 축약 모델(경계 자유도 + 모드 몇 개로 줄인 모델)로, 150Hz 까지의 진동 성분을 담아 낸다.[2]",
+     "**묶어 돌리기** — 로켓 모델에 탑재물 모델을 붙이고 비행 사건(이륙·돌풍·엔진 정지 등)마다 응답을 계산한다. 옆 방향 가속은 주로 돌풍·엔진 짐벌·1단 엔진 정지 같은 짧은 사건에서 생긴다.[2]",
+     "**결과 표** — 무게중심 가속, 접속면 힘, 페어링과의 상대 변위, 접속면 사인 진동 곡선을 하중 경우마다 낸다.[2]",
+     "**불확실성 여유** — SpaceX 는 비행체 성숙도에 맞춘 모델 불확실성 계수를 모든 응답에 곱하고, 그보다 작게는 하지 않는다.[2]",
+     "**고칠 곳 정하기** — 하중이 넘치면 엔진 추력을 조절해 가속 한계를 지키는 것처럼 운용으로 풀거나, 하드웨어를 고친다.[2] 어느 쪽인지 정하는 데 근거를 대는 것이 이 줄의 'drive' 다. {추론}",
+     "**같은 일의 공개 기준** — NASA 는 우주선·탑재물 하중 해석의 요건을 NASA-STD-5002 로 정해 두었다.[22]"
+    ]
+   },
+   "how_far": "공고가 'Own' 이라고 쓴 만큼 결과에 책임을 지고 다른 팀을 설득해야 합니다.[1] 신입에게는 해석 하나를 끝까지 맡아 \"무엇이 왜 넘쳤고 무엇을 바꾸면 얼마나 줄어드나\"를 한 장으로 정리하는 정도가 첫 목표일 것입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    22
+   ],
+   "study": [
+    "falcon-guide",
+    "craig-kurdila",
+    "pyyeti",
+    "nasa-5002"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform component and vehicle-level analyses using commercial and in-house codes as well as write new code",
+   "short": "상용 해석 프로그램과 사내 도구를 쓰고, 없는 도구는 Python·MATLAB 으로 새로 짜는 일.",
+   "why": "공고는 이 팀의 일에 **도구 개발용 소프트웨어 프로그래밍**을 넣었고, 탄탄한 소프트웨어 실력을 기대한다고 적었습니다.[1] 상용 프로그램(NASTRAN·FEMAP)은 우대사항에 이름이 나옵니다.[1]",
+   "actually": {
+    "intro": "이 분야에서 흔히 직접 짜는 도구입니다. 사내 도구의 내용은 공개되지 않았습니다.",
+    "items": [
+     "**충격 응답 스펙트럼(SRS)** — 충격 기록을 여러 고유진동수의 1자유도 계에 넣어 각각의 최대 응답을 그린다.[5]",
+     "**PSD·grms** — 랜덤 진동 기록·기준을 주파수별 세기로 바꾸고 넓이로 전체 세기를 구한다.[2]",
+     "**결합 하중 해석 보조** — Craig-Bampton 모델 검사, NASTRAN 결과 파일 읽기·쓰기. NASA 출신 개발자가 공개한 파이썬 도구 pyYeti 가 이런 기능을 모아 둔 예다.[3]",
+     "**결과 파일 처리** — NASTRAN 입력(BDF)·결과(OP2) 파일을 파이썬으로 읽어 표·그림으로 만든다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "팰컨 랜덤 진동 기준의 5.13 grms 다시 계산하기",
+     "body": "팰컨 이용 안내서 표 5-10 은 꺾은선 PSD 일곱 점과 전체 5.13 grms 를 줍니다.[2] 꺾은선은 로그-로그 축에서 직선이라, 구간마다 거듭제곱 식으로 넓이를 구해 더하면 같은 값이 나옵니다(직접 돌린 출력). 마지막 두 줄은 고유진동수 100Hz·증폭률 Q=10 인 부품의 응답을 마일스 공식으로 어림한 것입니다.[5]",
+     "lang": "python",
+     "code": "import math\n\n# 주파수(Hz), PSD(g^2/Hz)\npts = [(20, 0.0044), (100, 0.0044), (300, 0.01), (700, 0.01),\n       (800, 0.03), (925, 0.03), (2000, 0.00644)]\n\ndef area(f1, p1, f2, p2):\n    m = math.log10(p2 / p1) / math.log10(f2 / f1)   # 로그-로그 기울기\n    if abs(m + 1) < 1e-9:\n        return p1 * f1 * math.log(f2 / f1)\n    return p1 * f1 / (m + 1) * ((f2 / f1) ** (m + 1) - 1)\n\ntotal = sum(area(*pts[i], *pts[i + 1]) for i in range(len(pts) - 1))\nprint(f\"Grms = {math.sqrt(total):.2f} g\")\n\nfn, Q, psd = 100, 10, 0.0044    # 마일스 공식\nprint(f\"Miles @100Hz, Q=10: {math.sqrt(math.pi / 2 * fn * Q * psd):.2f} grms\")\nprint(f\"3-sigma peak: {3 * math.sqrt(math.pi / 2 * fn * Q * psd):.1f} g\")\n# Grms = 5.13 g\n# Miles @100Hz, Q=10: 2.63 grms\n# 3-sigma peak: 7.9 g"
+    }
+   ],
+   "how_far": "소프트웨어 개발자처럼 서비스를 만드는 것이 아니라, **공학 계산을 틀리지 않게 자동화하는 코드**입니다. 단위·좌표계·부호를 지키고, 손계산이나 공개 표의 값으로 결과를 검산하는 습관이 핵심입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    5,
+    9
+   ],
+   "study": [
+    "pyyeti",
+    "pynastran",
+    "irvine-tutorials"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in an engineering discipline",
+   "short": "공학 계열 학사 — 학과는 묻지 않지만 기계·항공처럼 진동을 배우는 과가 가깝다.",
+   "why": "공고는 공학 학사만 적었고 학과를 정하지 않았습니다.[1] 다만 맡는 일이 구조 동역학·진동·유한요소라서 그 과목을 듣는 기계·항공우주공학이 자연스럽습니다. {추론}",
+   "how_far": "학과보다 아래 줄의 '구조 동역학 경험 1년 이상'을 보입니다. 다른 공학 전공이라면 진동학·유한요소 수업이나 개인 과제로 그 빈칸을 채웁니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "kocw-vib",
+    "mit-2003"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with structural dynamic analyses or system dynamics modeling (can be in a professional, academic, entrepreneurial, or hobby setting)",
+   "short": "구조 진동 해석이나 동역학 모델링을 1년 이상 — 학교 과제·동아리·개인 프로젝트도 된다.",
+   "why": "공고가 경험의 장소로 직장뿐 아니라 학교·창업·취미를 적었습니다.[1] 대학 로켓·위성·자동차 동아리에서 진동을 다뤘다면 그것도 경험입니다. {추론}",
+   "level": {
+    "basic": "1자유도·다자유도 고유진동수와 모드, 감쇠, 강제 진동의 공진",
+    "work": "유한요소로 모드 해석·주파수 응답·랜덤 응답을 돌리고 손계산으로 검산",
+    "team": "부분 구조 합성(Craig-Bampton)·결합 하중 해석·시험 결과로 모델 맞추기"
+   },
+   "actually": {
+    "items": [
+     "**구조 동역학 해석** — 구조물을 유한요소로 나눠 모드·주파수 응답·과도 응답을 구하는 일.[7]",
+     "**시스템 동역학 모델링** — 질량·스프링·감쇠·제어를 미분방정식으로 세워 시간에 따라 푸는 일.[8]",
+     "**보여 줄 것** — 무엇을 모델링했고, 손계산·시험과 얼마나 맞았고, 그 결과로 무엇을 바꿨는지. {추론}"
+    ]
+   },
+   "how_far": "Level 1 연봉 범위가 따로 있어 신입도 뽑는 자리입니다.[1] 1년치 경험은 \"해석을 끝까지 해 보고 시험이나 손계산과 맞춰 본 적이 있다\"는 증거면 됩니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ],
+   "study": [
+    "craig-kurdila",
+    "mit-2003",
+    "femap-student"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to work extended hours and/or weekends to support critical milestones",
+   "short": "발사·시험 같은 중요 일정 앞에서는 연장·주말 근무를 할 수 있어야 한다.",
+   "why": "공고의 '추가 요건' 칸에 적혀 있습니다.[1] 이 팀은 빠르게 돌아가는 팰컨 발사와 유인 우주선 드래곤을 지원하는데,[1] 팰컨은 2024년 말까지 430번 넘게 발사됐고[2] 2025년 한 해에만 팰컨 9 이 165번 날았습니다.[19] 발사 직전 하중 검토나 비행 뒤 데이터 확인은 일정에 묶입니다. {추론}",
+   "how_far": "같은 회사의 다른 공고도 거의 모두 같은 줄을 둡니다.[10] 면접에서 일하는 시간에 대한 기대를 미리 확인해 두는 것이 좋습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[15] 로켓·우주선 기술이 여기에 들어가므로 공고가 이 조건을 붙였습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[16] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    15,
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[14]",
+   "refs": [
+    14
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[14]",
+   "refs": [
+    14
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience either analyzing data or building hardware",
+   "short": "측정 데이터를 직접 분석해 봤거나, 하드웨어를 직접 만들어 본 손 경험.",
+   "why": "이 팀의 일은 비행 데이터 검토·처리와 시험 센서 설치까지 걸쳐 있어 화면 속 해석만으로는 모자랍니다.[1] 직접 만든 물건이 실제로 어떻게 흔들리는지 본 경험은 해석 결과를 의심하는 눈이 됩니다. {추론}",
+   "how_far": "둘 중 하나면 됩니다(either). 가속도계 기록을 PSD 로 바꿔 본 과제, 동아리에서 만든 기체·드론의 진동 문제를 고친 경험 같은 것을 구체 숫자와 함께 보이면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "irvine-tutorials"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with vibration and shock testing",
+   "short": "가진기로 흔들고 충격을 주는 시험을 직접 해 본 경험.",
+   "why": "이 팀은 하드웨어가 비행 환경을 견딘다는 인증을 맡습니다.[1] 팰컨 비행 중 탑재물이 받는 충격은 페어링 분리와 위성 분리가 가장 크고, 이륙 고정 장치 풀림·단 분리 충격은 거리가 멀어 탑재물에는 작다고 SpaceX 가 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**사인 진동** — 한 진동수씩 천천히 올리며 흔든다. 팰컨 탑재물 축 방향 기준은 5~100Hz 에서 0.5~1.0g 수준이다.[2]",
+     "**랜덤 진동** — 여러 진동수를 한꺼번에 무작위로 흔든다. 20~2,000Hz, 전체 5.13 grms.[2]",
+     "**충격(파이로쇼크)** — 분리 장치를 터뜨리거나 판을 때려 짧고 큰 충격을 준다. 결과는 SRS 로 비교한다.[5]",
+     "**음향** — 큰 스피커 방에서 소리로 흔든다. 팰컨 페어링 안 소리는 이륙·천음속 비행 때 가장 크고, 흡음재가 있을 때 전체 약 131dB 이다.[2]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    5
+   ],
+   "study": [
+    "nasa-7005",
+    "irvine-tutorials",
+    "falcon-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with NASTRAN (knowledge of DMAP programming a plus)",
+   "short": "항공우주 구조 해석의 표준 계산기 NASTRAN 을 써 봤고, 그 안의 스크립트(DMAP)까지 알면 더 좋다.",
+   "why": "SpaceX 는 고객 탑재물 모델을 Craig-Bampton 형식의 질량·강성 행렬과 출력 변환 행렬로 받는데,[2] 이런 행렬을 만들고 꺼내는 일을 NASTRAN 이 합니다. DMAP 은 NASTRAN 의 계산 순서를 직접 짜는 내부 언어로, 공개 도구 pyYeti 도 Craig-Bampton 모델을 다루려고 'nas2cam' 이라는 DMAP 을 씁니다.[3]",
+   "actually": {
+    "items": [
+     "**모드 해석·주파수 응답·랜덤 응답** — NASTRAN 의 기본 동역학 해석.[9]",
+     "**축약 모델 만들기** — 경계 자유도와 고정 경계 모드로 줄인 Craig-Bampton 모델을 뽑는다. 팰컨은 축약 모델과 원래 모델의 질량·무게중심·자유 상태 모드 7개를 비교한 자료를 같이 요구한다.[2]",
+     "**DMAP** — 기본 해석 순서에 없는 행렬을 꺼내거나 덧붙일 때 쓴다.[3]"
+    ]
+   },
+   "how_far": "NASTRAN 은 상용 프로그램이라 학생이 쓰기 어렵습니다. Siemens 의 무료 FEMAP 학생판에는 NX Nastran 이 같이 들어 있어 기본 해석은 연습할 수 있습니다.[6] DMAP 은 'a plus' 라서 없어도 됩니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    6,
+    9
+   ],
+   "study": [
+    "femap-student",
+    "pynastran",
+    "pyyeti"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Analytical/scientific programming experience, including data processing (Python and MATLAB preferred)",
+   "short": "공학 계산·데이터 처리 코드를 Python·MATLAB 으로 짜 본 경험.",
+   "why": "공고는 이 팀의 일에 도구 개발 프로그래밍과 비행 데이터 처리를 넣었습니다.[1] 진동 분야의 공개 도구도 대부분 Python(pyYeti·pyNastran)과 MATLAB 으로 나와 있습니다.[3][9]",
+   "level": {
+    "basic": "NumPy 배열·행렬, 그림 그리기, 파일 읽기",
+    "work": "FFT·PSD·필터·적분, 고윳값 문제, 큰 데이터 파일 다루기",
+    "team": "SRS·결합 하중 해석 보조 도구, NASTRAN 결과 처리 자동화, 검산 가능한 사내 도구"
+   },
+   "how_far": "위 업무 줄의 세 예시(고윳값, PSD, grms 적분)를 스스로 짜고 결과가 맞는지 설명할 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    9
+   ],
+   "study": [
+    "pyyeti",
+    "pynastran",
+    "irvine-tutorials"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Finite element modeling experience with at least one commercial FEA package (FEMAP experience a plus)",
+   "short": "상용 유한요소 프로그램 하나 이상으로 모델을 만들어 본 경험 — FEMAP 이면 더 좋다.",
+   "why": "부품·비행체 해석을 상용 코드로 한다고 공고가 적었습니다.[1] FEMAP 은 NASTRAN 모델을 만들고 결과를 보는 Siemens 의 앞뒤 처리 프로그램입니다.[6]",
+   "actually": {
+    "items": [
+     "**요소 고르기** — 얇은 판은 셸, 긴 부재는 빔, 볼트 연결은 강체·스프링으로. {추론}",
+     "**경계 조건** — 어디를 고정하고 어디로 힘이 들어오는지. 팰컨 탑재물 모델은 접속면 지름마다 경계 점 수까지 정해져 있다(예: 1,666mm 접속면 360점).[2]",
+     "**검산** — 전체 질량·무게중심, 자유 상태에서 강체 모드 6개가 0Hz 로 나오는지.[2]"
+    ]
+   },
+   "how_far": "어느 프로그램이든 하나로 모델을 끝까지 만들고 검산해 본 경험이면 됩니다. 무료로 시작하려면 FEMAP 학생판이 공고의 이름과 바로 겹칩니다.[6]",
+   "refs": [
+    1,
+    2,
+    6
+   ],
+   "study": [
+    "femap-student",
+    "craig-kurdila"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of structural analysis and test, including a fundamental understanding of strength, stability and fatigue failure mechanisms",
+   "short": "진동 숫자가 결국 부품을 부러뜨리나 — 강도·좌굴·피로로 판정할 줄 아는 기본기.",
+   "why": "진동·충격 해석의 끝은 \"이 하중에서 부품이 버티나\"입니다. 팰컨 이용 안내서도 하중 기준을 한계 하중(비행 최대치)으로 주고, 시험에는 1.25배 같은 인증 계수를 따로 곱하게 했습니다.[2]",
+   "actually": {
+    "items": [
+     "**강도** — 응력이 재료 강도를 넘는가. 한계 하중에 안전 계수를 곱해 여유(margin of safety)를 낸다. NASA 는 우주 하드웨어의 설계·시험 안전 계수를 NASA-STD-5001 로 정했다.[21]",
+     "**안정성(좌굴)** — 얇은 원통·판이 응력은 낮은데 휘어 무너지는가. 축 방향으로 누르는 로켓 구조에서 중요하다. {추론}",
+     "**피로** — 작은 진동이 수없이 반복돼 금이 가는가. 랜덤 진동은 시간이 길수록 누적된다.[4] Starlink 9-3 실패의 원인이 바로 엔진 진동에 의한 배관 피로 균열이었다.[17]",
+     "**시험과 잇기** — 해석 여유가 작으면 정적 하중 시험으로 확인한다. 팰컨은 인증품에 한계 하중 1.25배 이상의 정적 시험을 요구한다.[2]"
+    ]
+   },
+   "how_far": "'기본 이해'라 재료 역학·피로의 원리를 설명하고 여유를 계산할 수 있으면 됩니다. 정밀 파괴 해석은 구조 팀과 나눌 수 있습니다. {추론}",
+   "refs": [
+    2,
+    4,
+    17,
+    21
+   ],
+   "study": [
+    "nasa-7005",
+    "craig-kurdila",
+    "nasa-5001"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "물건이 왜 흔들리는지 손으로 먼저 어림해 보는 사람",
+   "해석과 시험·데이터를 오가며 숫자를 맞추는 일이 즐거운 사람[1]",
+   "공학 계산을 코드로 자동화하는 데 익숙한 사람[1]",
+   "실제로 날아간 로켓의 데이터를 보고 싶은 사람[2]",
+   "진동이 실제 고장으로 이어지는 과정을 쫓는 데 흥미가 있는 사람[17]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자가 아니면 문이 거의 닫혀 있다[1]",
+   "중요 일정 앞의 연장·주말 근무가 요건에 있다[1]",
+   "소프트웨어 개발 직무가 아니다 — 코드는 공학 계산 도구로 쓴다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "질량 2개를 스프링 2개로 쌓은 계의 첫 모드를 손으로 어림하면? 해석과 왜 다른가요?",
+   "a": "손계산으로 크기를 잡고 해석을 의심하는 능력 — 업무 첫 줄.[1][7]"
+  },
+  {
+   "q": "가속도계 시간 기록에서 grms 와 PSD 를 어떻게 구하고, 둘은 어떤 관계인가요?",
+   "a": "비행 데이터로 기체 상태를 보는 기본기.[1][2]"
+  },
+  {
+   "q": "충격 응답 스펙트럼(SRS)은 무엇을 그린 것이고, 왜 충격 기록 그대로 비교하지 않나요?",
+   "a": "충격 시험 기준이 SRS 로 주어진다.[2][5]"
+  },
+  {
+   "q": "Craig-Bampton 모델은 무엇을 남기고 무엇을 줄인 건가요? 원래 모델과 같다는 것은 어떻게 보이나요?",
+   "a": "SpaceX 가 탑재물에 요구하는 모델 형식과 검산 항목.[2]"
+  },
+  {
+   "q": "인증 시험은 MPE + 3dB, 인수 시험은 MPE — 두 수준을 다르게 두는 이유는?",
+   "a": "팰컨 이용 안내서의 시험 표.[2][4]"
+  },
+  {
+   "q": "엔진 진동으로 배관이 피로 파손됐다면, 비행 데이터와 해석으로 무엇을 확인하고 어떻게 고치겠어요?",
+   "a": "Starlink 9-3 사례.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Dynamics Engineer (Falcon & Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8806124002?gh_jid=8806124002",
+   "kind": "posting",
+   "note": "Falcon and Dragon Dynamics 팀 소개 — 저·고주파 하중, 가진력, 응답 예측, 인증, 비행 데이터, 페어링·발사대 음향, 엔진 동역학, 도구 개발. 업무 5줄·필수 2줄·추가 요건 1줄·우대 6줄, 연봉 L1 $100k~130k·L2 $115k~160k, 보상·복지 문구, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX · Falcon User's Guide (8판, 2025-03)",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "kind": "company",
+   "date": "2025-03",
+   "note": "직접 읽음 — 1장 발사·재사용 횟수, 5장 환경(준정적 하중 표 5-3, 사인 진동 표 5-4, 음향 표 5-5~5-7, 충격 표 5-8·5-9, 랜덤 진동 표 5-10 은 비행 데이터 P95/50), 7장 시험 표 7-1, 부록의 Craig-Bampton 모델·CLA 요구"
+  },
+  {
+   "n": 3,
+   "title": "pyYeti — Tools mostly related to structural dynamics",
+   "url": "https://github.com/twmacro/pyyeti",
+   "kind": "reference",
+   "note": "공개 파이썬 도구 — SRS, Craig-Bampton 검사, 결합 하중 해석, NASTRAN op4/op2 읽기, nas2cam DMAP"
+  },
+  {
+   "n": 4,
+   "title": "NASA-HDBK-7005 Dynamic Environmental Criteria",
+   "url": "https://www.vibrationdata.com/tutorials2/NASA7005.pdf",
+   "kind": "reference",
+   "date": "2001",
+   "note": "우주선이 겪는 동적 환경, 하중·응답 예측, 여유를 둔 설계·시험 기준, 시험 장비 — 원문 사본"
+  },
+  {
+   "n": 5,
+   "title": "Tom Irvine · An Introduction to the Shock Response Spectrum",
+   "url": "https://www.vibrationdata.com/tutorials2/srs_intr.pdf",
+   "kind": "reference",
+   "date": "2012",
+   "note": "SRS = 바닥 입력에 대한 1자유도 계들의 최대 가속 응답"
+  },
+  {
+   "n": 6,
+   "title": "Siemens · Simcenter Femap Student Edition 내려받기",
+   "url": "https://resources.sw.siemens.com/en-US/download-simcenter-femap-student-edition",
+   "kind": "reference",
+   "note": "재학생 무료, FEMAP 과 NX Nastran 솔버가 같이 들어 있다(2018 안내서 기준)"
+  },
+  {
+   "n": 7,
+   "title": "Wiley · Fundamentals of Structural Dynamics, 2nd Edition (Craig · Kurdila)",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471430447,descCd-description.html",
+   "kind": "reference",
+   "date": "2006",
+   "note": "1·다자유도, 연속계, 유한요소 계산, 실험 모드 해석, MATLAB"
+  },
+  {
+   "n": 8,
+   "title": "MIT OpenCourseWare · 2.003SC Engineering Dynamics (Fall 2011)",
+   "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011",
+   "kind": "reference",
+   "note": "집중 질량 모델의 동역학·진동, 1·2자유도, 모드 중첩"
+  },
+  {
+   "n": 9,
+   "title": "pyNastran documentation",
+   "url": "https://pynastran-git.readthedocs.io/en/1.3/index.html",
+   "kind": "reference",
+   "note": "NASTRAN BDF·OP2·OP4 파일을 파이썬으로 읽고 쓰기"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Battery Engineer (Falcon & Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8795614002?gh_jid=8795614002",
+   "kind": "posting",
+   "note": "같은 팰컨·드래곤 조직의 하드웨어 자리(호손) — 연장 근무 문구, L1 $105k~140k·L2 $120k~170k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 12,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 13,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 14,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "22 CFR 120~130 · ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 17,
+   "title": "Space.com · SpaceX finds cause of Falcon 9 rocket failure (Starlink 9-3)",
+   "url": "https://www.space.com/spacex-finds-cause-falcon-9-rocket-failure",
+   "kind": "news",
+   "date": "2024-07",
+   "note": "SpaceX 발표를 옮긴 기사 — 2단 압력 센서 감지 배관이 엔진 진동의 높은 하중 + 느슨한 클램프로 피로 균열, 액체산소 누설로 MVac 재점화 실패. 해당 배관·센서를 빼고 운용 중인 2단 전체의 감지 배관을 점검"
+  },
+  {
+   "n": 18,
+   "title": "AIAA · SpaceX Falcon 9 booster sets reuse record with 37th flight",
+   "url": "https://aiaa.org/2026/08/25/spacex-falcon-9-booster-sets-reuse-record-with-37th-flight/",
+   "kind": "news",
+   "date": "2026-08-25",
+   "note": "B1067 37번째 비행"
+  },
+  {
+   "n": 19,
+   "title": "Space.com · SpaceX shatters its rocket launch record yet again in 2025",
+   "url": "https://www.space.com/space-exploration/private-spaceflight/spacex-shatters-its-rocket-launch-record-yet-again-167-orbital-flights-in-2025",
+   "kind": "news",
+   "date": "2025-12",
+   "note": "2025년 팰컨 9 발사 165번(최종 집계, 기사 제목의 167은 12월 예측)"
+  },
+  {
+   "n": 20,
+   "title": "Aviation Week · SpaceX building airline-type flight ops for launch",
+   "url": "https://aviationweek.com/space/spacex-building-airline-type-flight-ops-launch",
+   "kind": "news",
+   "note": "부스터 점검 세 단계 — 매 비행, 6~7비행마다 정기 정비, 전면 정비"
+  },
+  {
+   "n": 21,
+   "title": "NASA-STD-5001 Structural Design and Test Factors of Safety for Spaceflight Hardware",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5001",
+   "kind": "reference",
+   "note": "우주 비행 하드웨어의 설계·시험 안전 계수"
+  },
+  {
+   "n": 22,
+   "title": "NASA-STD-5002 Load Analyses of Spacecraft and Payloads",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5002",
+   "kind": "reference",
+   "note": "우주선·탑재물 하중 해석(결합 하중 해석 포함) 요건"
+  },
+  {
+   "n": 23,
+   "title": "Built In · SpaceX Loads & Dynamics Engineer (Starshield)",
+   "url": "https://builtin.com/job/loads-dynamics-engineer-starshield/9252550",
+   "kind": "posting",
+   "date": "2026",
+   "note": "같은 회사 하중·동역학 자리 — 채용 공고를 옮긴 사이트에서 본 범위 L1 $100k~115k·L2 $110k~135k, 2026-11 내려감"
+  }
+ ],
+ "caveat": "SpaceX 동역학 팀이 직접 낸 발표·글은 찾지 못했습니다. 회사 쪽 근거는 이 공고와, SpaceX 가 고객에게 공개한 팰컨 이용 안내서(2025년 8판 — 탑재물이 받는 하중·진동·충격·음향 기준, 시험 수준, 결합 하중 해석용 모델 요구)입니다. 안내서의 숫자는 **탑재물 쪽 기준**이고, 로켓 자체 부품의 기준이나 사내 도구·비행 데이터 처리 방식은 공개되지 않아 NASA 핸드북·공개 교재로 '보통 이런 것'을 보였습니다. 실패 원인(Starlink 9-3)은 SpaceX 발표를 옮긴 기사로 확인했습니다(회사 페이지는 직접 열리지 않았습니다).",
+ "resources": [
+  {
+   "id": "falcon-guide",
+   "title": "Falcon User's Guide",
+   "by": "SpaceX · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+   "why": "5장(환경)·7장(시험)·부록의 동역학 모델 요구가 이 팀이 다루는 숫자의 공개판이다. 표 하나하나를 다시 계산해 보며 읽는다."
+  },
+  {
+   "id": "mit-2003",
+   "title": "2.003SC Engineering Dynamics",
+   "by": "MIT OpenCourseWare · 2011",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011",
+   "why": "후반부의 1자유도 진동·2자유도 모드·모드 중첩 강의로 업무 첫 줄의 '손계산' 기초를 잡는다."
+  },
+  {
+   "id": "kocw-vib",
+   "title": "기계진동학 (곽관웅)",
+   "by": "KOCW",
+   "kind": "course",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.kocw.net/",
+   "why": "한국어로 자유·강제 진동, 감쇠, 다자유도계를 한 학기 분량으로 듣는다(KOCW 에서 '기계진동학' 검색). 교재는 Inman 의 Engineering Vibrations."
+  },
+  {
+   "id": "craig-kurdila",
+   "title": "Fundamentals of Structural Dynamics (2판)",
+   "by": "Roy R. Craig Jr. · Andrew J. Kurdila · Wiley · 2006",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471430447,descCd-description.html",
+   "why": "Craig-Bampton 의 그 Craig 가 쓴 구조 동역학 교과서. 다자유도·유한요소·실험 모드 해석·부분 구조 합성을 MATLAB 예제로 — 결합 하중 해석 줄을 위한 책."
+  },
+  {
+   "id": "irvine-tutorials",
+   "title": "Vibrationdata 튜토리얼 (SRS·PSD·마일스 공식)",
+   "by": "Tom Irvine",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://vibrationdata.com/tutorials.htm",
+   "why": "충격 응답 스펙트럼, 랜덤 진동, 시험 수준을 짧은 글과 코드로 설명한다. 비행·시험 데이터 처리 도구를 직접 짤 때 옆에 둔다."
+  },
+  {
+   "id": "nasa-7005",
+   "title": "NASA-HDBK-7005 Dynamic Environmental Criteria",
+   "by": "NASA · 2001",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.vibrationdata.com/tutorials2/NASA7005.pdf",
+   "why": "동적 환경을 어떻게 예측하고 어떤 여유로 설계·시험 기준을 정하나 — 'MPE + 3dB' 같은 숫자의 배경."
+  },
+  {
+   "id": "pyyeti",
+   "title": "pyYeti",
+   "by": "오픈소스(GitHub twmacro/pyyeti)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://pyyeti.readthedocs.io/",
+   "why": "SRS·Craig-Bampton 검사·결합 하중 해석·NASTRAN 파일 읽기를 파이썬으로 구현한 공개 도구. 튜토리얼 노트북을 따라 하면 '사내 도구'가 무엇을 하는지 감이 온다."
+  },
+  {
+   "id": "pynastran",
+   "title": "pyNastran",
+   "by": "오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pynastran-git.readthedocs.io/en/1.3/index.html",
+   "why": "NASTRAN 입력·결과 파일을 파이썬으로 읽고 고친다. 해석 결과를 표·그림으로 자동 정리하는 연습에."
+  },
+  {
+   "id": "femap-student",
+   "title": "Simcenter Femap Student Edition",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://resources.sw.siemens.com/en-US/download-simcenter-femap-student-edition",
+   "why": "우대사항의 FEMAP·NASTRAN 을 재학생이 무료로 직접 만져 보는 길. 모드 해석·랜덤 응답을 여기서 돌려 본다."
+  },
+  {
+   "id": "nasa-5001",
+   "title": "NASA-STD-5001 Structural Design and Test Factors of Safety for Spaceflight Hardware",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5001",
+   "why": "강도 여유를 계산할 때 곱하는 설계·시험 안전 계수의 기준 — 우대사항 마지막 줄(강도·안정성·피로)."
+  },
+  {
+   "id": "nasa-5002",
+   "title": "NASA-STD-5002 Load Analyses of Spacecraft and Payloads",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-5002",
+   "why": "결합 하중 해석을 언제·어떻게 돌리고 무엇을 확인하나 — '시스템 수준 해석' 줄의 공개 기준."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "진동 기초를 손으로",
+   "time": "3~4주",
+   "goal": "1·2자유도 계의 고유진동수·모드·공진을 손으로 구하고 코드로 검산한다.",
+   "resources": [
+    "kocw-vib",
+    "mit-2003"
+   ],
+   "task": "질량 2~3개짜리 가상 구조의 고유진동수를 손으로 구하고, NumPy 고윳값 계산과 견줘 차이를 한 문단으로 설명한다."
+  },
+  {
+   "title": "데이터로 진동 보기",
+   "time": "2~3주",
+   "goal": "가속도 기록을 PSD·grms·SRS 로 바꾸고 기준 곡선과 비교한다.",
+   "resources": [
+    "irvine-tutorials",
+    "falcon-guide"
+   ],
+   "task": "가짜 가속도 기록(잡음 + 모드 + 반 사인 충격)을 만들어 PSD·grms·SRS 를 직접 짜고, 팰컨 표 5-10·표 5-9 기준선과 한 그림에 겹쳐 넘는 곳을 표시한다."
+  },
+  {
+   "title": "유한요소로 모드 해석",
+   "time": "3~4주",
+   "goal": "상용 FEA 로 판·빔 모델을 만들고 모드·랜덤 응답을 돌려 손계산과 맞춘다.",
+   "resources": [
+    "femap-student",
+    "craig-kurdila"
+   ],
+   "task": "작은 위성 상자(판 6장 + 부품 질량)를 FEMAP 학생판으로 만들고 첫 모드가 팰컨 권장(옆 10Hz·축 25Hz) 위인지 확인한 뒤, 랜덤 진동 입력으로 부품 응답을 마일스 공식과 비교한다."
+  },
+  {
+   "title": "결합 하중 해석 맛보기",
+   "time": "계속",
+   "goal": "Craig-Bampton 축약과 결합 해석의 흐름을 코드로 따라간다.",
+   "resources": [
+    "pyyeti",
+    "pynastran",
+    "nasa-7005",
+    "nasa-5002"
+   ],
+   "task": "3단계 모델을 Craig-Bampton 으로 줄이고(pyYeti 튜토리얼), 원래 모델과 질량·무게중심·모드를 비교하는 표를 만든다 — 팰컨 부록이 요구하는 검산 항목 그대로."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $100,000 ~ $130,000**, 2단계 **연 $115,000 ~ $160,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "연 $100,000 ~ $130,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무. 단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "연 $115,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 단계 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식 또는 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Battery Engineer (Falcon & Dragon)",
+    "value": "연 $105,000 ~ $170,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팰컨·드래곤 조직의 하드웨어 설계 자리(호손) — L1 $105k~140k, L2 $120k~170k [10]"
+   },
+   {
+    "label": "같은 회사 Loads & Dynamics Engineer (Starshield)",
+    "value": "연 $100,000 ~ $135,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 하중·동역학 자리 — 공고를 옮긴 사이트에서 본 범위 L1 $100k~115k, L2 $110k~135k. 원 공고는 내려갔다 [23]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [11]. 이 범위는 기본급만이다 [1]. SpaceX 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 유급 병가 적립(법의 적립·이월·사용 요건 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 호손 본사 단지",
+  "address": "1 Rocket Road, Hawthorne, CA 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [12]. 호손 공항 동쪽 끝 건물 무리가 SpaceX 의 주 연구개발·생산 단지다 [13]. 동역학 팀이 그 안 어느 건물에 있는지는 확인하지 않았다 {추론}."
+ }
+}

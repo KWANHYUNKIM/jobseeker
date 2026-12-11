@@ -16,7 +16,8 @@ export const paths = {
   jobs: () => '/jobs',
   /** 메인 배너 한 장이 여는 구역 인기 TOP 50 — `/top/entry`, `/top/ind%3A금융`. */
   top: (key: string) => `/top/${encodeURIComponent(key)}`,
-  job: (j: Pick<Job, 'site' | 'pid'>) => `/jobs/${jobKey(j)}`,
+  /** 번호는 인코딩한다(ats 의 쌍점 등). 사이트 이름에는 '-' 도 특수문자도 없다. 화면은 세그먼트를 디코딩해 읽는다. */
+  job: (j: Pick<Job, 'site' | 'pid'>) => `/jobs/${j.site}-${encodeURIComponent(j.pid)}`,
   companies: () => '/companies',
   /** @param slug companySlug.js 가 만든 ASCII 슬러그(`coupang`). 한글 norm 이 아니다. */
   company: (slug: string) => `/companies/${encodeURIComponent(slug)}`,

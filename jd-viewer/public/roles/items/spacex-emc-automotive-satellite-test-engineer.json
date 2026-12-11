@@ -1,0 +1,1344 @@
+{
+ "id": "spacex-emc-automotive-satellite-test-engineer",
+ "company": "SpaceX",
+ "role": "전자기 효과 시험 엔지니어 (차량·위성 EMC)",
+ "team": "Electromagnetic Environmental Effects(E3) 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8721179002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타링크 같은 위성·지상 장비, 특히 **차에 들어갈 장비**가 차량 EMC 규격(CISPR 25·ISO 11452)을 통과하도록 **시험하고, 떨어지면 원인을 찾아 설계로 고치게** 합니다.[1]",
+  "env": "사내 EMC 챔버와 전도 시험 장비를 직접 운영·교정하고, 파이썬·TILE! 로 시험을 자동화합니다. 미국 ITAR 때문에 **미국 시민·영주권자 등만** 지원할 수 있습니다.[1]",
+  "oneline": "잡음과 싸우는 하드웨어 시험 엔지니어. 코딩은 도구이고 중심은 **전자기학·계측·규격**입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Support development and formal qualification/certification testing for automotive EMC in accordance with CISPR 25, ISO 11452 and related specifications",
+   "short": "차에 들어갈 스타링크 장비가 차량 EMC 규격(방출 CISPR 25·내성 ISO 11452)을 통과하게 시험해서",
+   "why": "이 E3 팀(Electromagnetic Environmental Effects — 전자기 환경 효과)은 위성·지상 장비를 맡는데, 이 자리는 제목에 '자동차'가 붙었습니다.[1] 차에 들어가는 전자 부품은 자동차 회사가 정한 EMC(전자기 적합성 — 남을 방해하지 않고, 남에게 방해받지 않는 것) 시험을 통과해야 납품됩니다.[11] 테슬라 사이버캡에 스타링크 단말이 차체에 들어간다는 보도가 있어, 스타링크가 차량 부품이 되는 흐름과 맞물린 자리로 보입니다.[6] {추론}",
+   "actually": {
+    "items": [
+     "**방출 시험(CISPR 25)** — 내 장비가 내는 잡음이 같은 차 안의 라디오·GPS·휴대폰 수신을 망치지 않는지, 150kHz~5,925MHz 를 잰다.[7]",
+     "**방사 방출** — 전파 흡수 차폐실(ALSE) 안에서 장비에서 1m 떨어진 안테나로 전계 세기를 수평·수직 두 편파로 잰다.[11]",
+     "**전도 방출** — 전원선에 인공 회로망(AN, 차 배터리 배선의 임피던스를 흉내 내는 상자)을 달고 전압법 또는 전류 프로브법으로 잰다. 어느 쪽을 쓸지는 자동차 회사가 정한다.[10]",
+     "**방사 내성(ISO 11452-2)** — 차폐실에서 80MHz~18GHz 전계를 쏘아도 장비가 오작동하지 않는지 본다.[8]",
+     "**배선 주입 내성(ISO 11452-4, BCI)** — 배선 다발에 집게 모양 프로브로 RF 전류를 넣는다. 대체법과 폐루프법 두 가지가 있다.[9][12]",
+     "**개발 시험 vs 정식 시험** — 개발 중에는 빨리 돌려 문제를 찾고(사전 적합성), 정식 인증·검정 시험은 규격 절차·교정된 장비·문서를 그대로 지킨다.[27]"
+    ]
+   },
+   "how_far": "한계값과 시험 등급(Class)은 규격과 자동차 회사 사양이 정합니다.[10] 이 자리는 그 절차대로 **시험을 설계·실행하고, 떨어지면 원인을 찾아 설계팀과 고치는 것**까지 맡습니다.[1] 규격 본문은 유료라 입사 뒤 회사 사본으로 읽게 되고, 지원 전에는 공개된 응용 노트로 구조를 익히면 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    27
+   ],
+   "study": [
+    "ti-cispr25",
+    "compower-auto",
+    "rs-precompliance-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure that designs meet the EMI/EMC and radio requirements that have been set",
+   "short": "정해진 EMI/EMC·무선 요구를 설계가 지키는지 끝까지 확인하는 일",
+   "why": "스타링크 단말은 전파를 쏘는 기기라 EMC(잡음) 요구와 별도로 무선 규정(주파수·출력)도 지켜야 합니다. 같은 팀의 스타링크 자리는 이 일을 'EMC·무선 인증'이라고 묶어 부릅니다.[2]",
+   "actually": {
+    "items": [
+     "**EMI**(전자기 간섭 — 실제로 생긴 방해)와 **EMC**(방해 없이 함께 쓰일 수 있는 상태)를 나눠 본다.[21]",
+     "요구 목록을 시험 항목으로 바꾼다 — 어느 규격·어느 등급·어느 주파수에서 무엇을 재고 합격선이 얼마인지.[14]",
+     "무선 쪽은 미국이면 FCC 규정(47 CFR Part 15 등)의 방출 한계·라벨·인증 절차를 따른다.[13]",
+     "설계 검토 때 '이 배치면 시험에서 떨어질 것'을 미리 짚어 주는 것도 같은 일이다.[1]"
+    ]
+   },
+   "how_far": "요구를 **정하는** 쪽은 보통 시스템 엔지니어·인증 담당과 E3 팀이 같이 합니다.[3] 이 자리는 그 요구가 지켜졌는지 **증거(측정 데이터·보고서)로 보이는 것**이 중심입니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    13,
+    14,
+    21
+   ],
+   "study": [
+    "ott-emc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain and operate a EMC test facilities that includes EMC chambers and conducted EMC assets for performing pre-compliance and certification testing",
+   "short": "EMC 챔버와 전도 시험 장비를 직접 돌리고 관리해서 사내에서 시험할 수 있게 하는 일",
+   "why": "외부 시험소에 맡기면 일정·비용이 들기 때문에 SpaceX 는 사내 시험 시설을 둡니다. 같은 팀의 다른 자리는 10m 챔버를 짓고 자가 인증까지 하겠다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**챔버** — 벽에 전파 흡수체를 붙인 차폐실. 바깥 전파를 막고 안의 반사를 줄인다. 차량 부품 시험은 1m 거리, 제품 인증은 3m·10m 거리 챔버를 쓴다.[11][2]",
+     "**전도 시험 장비** — 인공 회로망(LISN/AN), 전류 프로브, 주입 프로브(BCI), 증폭기, EMI 수신기.[10][12]",
+     "**사전 적합성(pre-compliance)** — 정식 시험 전에 같은 방법으로 빠르게 재서 문제를 미리 찾는 시험.[27]",
+     "**운영** — 챔버 예약·장비 고장 대응·접지판·케이블 상태 점검, 시험 전 '측정계가 제대로 재는지' 확인(MIL-STD-461 계열 문서는 이것을 측정계 무결성 점검이라 부른다).[14]"
+    ]
+   },
+   "how_far": "시설을 새로 짓는 일은 같은 팀의 다른 자리 몫이고[2], 이 자리는 **있는 시설을 유지·운영**하는 쪽입니다.[1] 장비가 안 맞을 때 원인(케이블·커넥터·프로브 교정)을 스스로 찾는 정도가 기대선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    12,
+    14,
+    27
+   ],
+   "study": [
+    "rs-precompliance-ko",
+    "ul-emc-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain calibration of lab equipment supporting testing",
+   "short": "안테나·프로브·수신기의 교정값과 교정 주기를 관리해서 측정값을 믿을 수 있게 하는 일",
+   "why": "EMC 측정값은 '받은 전압 + 안테나 계수 + 케이블 손실'처럼 교정값을 더해 만듭니다. 교정값이 틀리면 합격·불합격이 뒤집힙니다 {추론}. 같은 팀의 다른 자리는 자가 인증을 위해 A2LA·NVLAP 같은 시험소 인정까지 받겠다고 했고[2], 이런 인정은 ISO/IEC 17025(시험·교정 기관 기준)를 따른다.[18]",
+   "actually": {
+    "items": [
+     "**안테나 계수(AF)** — 안테나가 받은 전압을 전계 세기로 바꾸는 주파수별 표. 교정 성적서에서 온다.",
+     "**케이블·감쇠기 손실** — 주파수별로 재서 표로 둔다.",
+     "**프로브 전달 임피던스** — 전류 프로브가 잰 전압을 전류로 바꾸는 값.[10]",
+     "**교정 주기 관리** — 장비마다 다음 교정일을 추적하고, 기한이 지난 장비로 정식 시험을 하지 않게 막는다.[18]",
+     "**검증 측정** — 시험 전에 알려진 신호를 넣어 측정계가 맞게 재는지 본다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "교정값을 더해 전계 세기와 여유 구하기",
+     "body": "수신기 18.0 dBµV + 안테나 계수 13.5 + 케이블 1.2 = 32.7 dBµV/m. 한계가 38 이면 여유 5.3 dB. 안테나 계수가 3 dB 틀리면 여유가 절반 가까이 바뀐다. (가상 숫자, 아래 4번 예시의 2번 줄 출력)"
+    }
+   ],
+   "how_far": "외부 교정 기관에 보내는 일정 관리와, 사내에서 할 수 있는 점검·보정(케이블 손실 측정 등)을 맡습니다 {추론}. '교정이 왜 필요한가'를 숫자로 설명할 수 있으면 됩니다.",
+   "refs": [
+    2,
+    10,
+    14,
+    18
+   ],
+   "study": [
+    "a2la"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Interface with, teach, and set requirements with various design teams all around the company working on a variety applications",
+   "short": "여러 설계팀에 EMC 요구를 정해 주고, 왜 그런지 가르치는 일",
+   "why": "공고는 E3 팀이 설계·제조·통합·미션 운영 팀과 모두 맞닿는 몇 안 되는 팀이라고 적었습니다.[1] 시험에서 떨어지는 이유 대부분은 설계 단계에서 정해지므로, 설계자가 EMC 를 알아야 비용이 줄어듭니다 {추론}.",
+   "actually": {
+    "items": [
+     "보드 설계자에게 '이 스위칭 전원은 어디에 둬야 FM 대역에 잡음이 덜 나는지' 같은 규칙을 준다.",
+     "기구 설계자에게 틈새·나사 간격·도전성 개스킷 같은 차폐 요구를 준다.[21]",
+     "하네스(배선) 설계자에게 꼬임·차폐선·접지 위치를 정해 준다.[21]",
+     "같은 회사의 항공용 E3 자리는 '업계 규격보다 물리로 요구를 정한다'고 적었다 — 규격 숫자를 옮기는 게 아니라 이유를 대고 정한다.[3]"
+    ]
+   },
+   "how_far": "신입·1년 차 수준이면 정해진 요구를 설계팀에 **설명하고 검토 회의에서 짚는 것**부터입니다. 요구를 새로 정하는 일은 경력이 쌓이며 넓어집니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    21
+   ],
+   "study": [
+    "ott-emc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform and teach electromagnetic compatibility design and analysis",
+   "short": "EMC 설계·해석을 직접 하고, 다른 사람에게도 가르치는 일",
+   "why": "시험만 하는 자리가 아니라 '왜 떨어졌고 어떻게 고치나'를 설계로 풀어야 합니다. NASA 의 EMC 규격도 규격을 맹목적으로 따르면 과잉 사양과 비용이 생긴다고 적어, 해석으로 필요한 만큼만 요구하는 쪽을 권합니다.[14]",
+   "actually": {
+    "items": [
+     "**잡음원·경로·피해자** 세 칸으로 나눠 본다 — 무엇이 내고, 어떤 길(전도·방사·결합)로 가서, 무엇이 받나.[21]",
+     "필터 설계 — 전원선 LC 필터의 차단 주파수와 감쇠량 계산.",
+     "디지털 신호의 상승 시간으로 잡음 스펙트럼이 어디까지 퍼지는지 어림한다.[22]",
+     "시험 전 해석으로 '어느 대역이 위험한지' 예측하고 시험 결과와 대조한다."
+    ]
+   },
+   "how_far": "손 계산과 간단한 시뮬레이션으로 원인을 설명할 수 있는 정도가 기본입니다. 3D 전자기 해석은 안테나 팀 쪽 일에 가깝습니다.[5] {추론}",
+   "refs": [
+    5,
+    14,
+    21,
+    22
+   ],
+   "study": [
+    "ott-emc",
+    "paul-emc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform analysis and design relating to effects of circuit and power system grounding architectures, structural electrical bonding, circuit isolation, shielding effectiveness, radiated/conducted emissions and susceptibility, near field/far field electrodynamics, shielding effectiveness, etc.",
+   "short": "접지·본딩·절연·차폐·근거리/원거리 전자기를 해석해서 잡음이 생기는 길을 설계로 막는 일",
+   "why": "같은 회사의 다른 E3 공고에도 거의 같은 목록이 있습니다 — 이것이 이 팀이 매일 쓰는 개념 묶음입니다.[3] 우주·항공 쪽은 NASA 가 본딩만 따로 규격으로 둘 만큼 중요하게 다룹니다.[19]",
+   "actually": {
+    "items": [
+     "**접지 구조** — 신호 접지·전원 접지·섀시를 어디서 한 점으로 묶을지. 접지 루프(두 지점 접지 사이 전위차로 생기는 잡음 전류)를 피한다.[21]",
+     "**구조 본딩** — 금속 부품끼리 저항 낮게 이어 하나의 기준면이 되게 한다(우주 장비는 규격이 따로 있다).[19]",
+     "**회로 절연** — 변압기·포토커플러로 전기적으로 떼어 공통 모드 잡음 길을 끊는다.[21]",
+     "**차폐 효과(SE)** — 함체가 전파를 몇 dB 줄이나. 실제로는 금속판보다 **틈새·구멍**이 SE 를 정한다.[21]",
+     "**근거리/원거리** — 잡음원에서 대략 λ/2π 보다 가까우면 근거리(전계·자계가 따로 놂), 멀면 원거리(평면파). CISPR 25 의 1m 측정은 낮은 주파수에서 근거리다.[21][11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "근거리 경계와 틈새 차폐 어림 (직접 돌림)",
+     "body": "λ/2π 경계: 150kHz 318m · 30MHz 1.59m · 100MHz 0.48m · 1GHz 4.8cm. 1GHz 에서 틈새 하나의 차폐 어림 20·log(λ/2L): 틈 10cm 3.5dB · 3cm 14.0dB · 1cm 23.5dB — 틈이 길수록 차폐가 거의 없어진다. (어림식, 아래 4번 예시의 3·4번 출력)"
+    }
+   ],
+   "how_far": "식을 외우기보다 **'이 문제는 어느 칸(접지·결합·차폐)인가'를 고르고 크기를 어림**할 수 있으면 됩니다 {추론}. 위 어림식은 교과서의 단순 모델이라 실제 값은 시험으로 확인합니다.[21]",
+   "refs": [
+    3,
+    11,
+    19,
+    21
+   ],
+   "study": [
+    "ott-emc",
+    "nasa-4003"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Generate test plans and test reports against the aforementioned standards",
+   "short": "규격 기준으로 시험 계획서와 결과 보고서를 쓰는 일",
+   "why": "정식 인증·검정 시험은 '무엇을 어떻게 시험할지'를 먼저 문서로 합의하고, 결과를 같은 형식으로 남겨야 인정받습니다.[2] 시험소 인정 기준(ISO/IEC 17025)도 기록과 추적성을 요구합니다.[18]",
+   "actually": {
+    "items": [
+     "**시험 계획서** — 대상(EUT)과 동작 모드, 적용 규격·등급, 주파수·한계, 설정 그림, 합격 판정 기준, 장비 목록과 교정일.",
+     "**보고서** — 측정 그래프(한계선과 함께), 최악 지점 여유 표, 편차·재시험 이력, 사진.",
+     "**일관성** — 같은 장비라도 동작 모드(대기·송신·최대 부하)마다 결과가 달라서 모드를 계획서에 못 박는다 {추론}."
+    ]
+   },
+   "how_far": "형식은 팀 템플릿이 있을 것입니다 {추론}. 신입은 **빠짐없이·재현 가능하게** 쓰는 것이 기준입니다 — 다른 사람이 보고서만 보고 같은 시험을 다시 할 수 있어야 합니다.",
+   "refs": [
+    2,
+    18
+   ],
+   "study": [
+    "ul-emc-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot EMI issues from board to system level",
+   "short": "보드 한 장부터 완성된 시스템까지 내려가며 잡음 원인을 찾아 고치는 일",
+   "why": "E3 팀은 보드·단위 장비·서브시스템·시스템 모든 층에서 해석·설계·시험을 한다고 공고가 적었습니다.[1] 항공용 E3 자리도 현장에서 생긴 EMI 를 원인까지 추적하는 것을 업무로 둡니다.[3]",
+   "actually": {
+    "items": [
+     "시험 그래프에서 튀는 주파수를 보고 후보를 줄인다 — 스위칭 전원 주파수의 배수인가, 클럭의 배수인가.",
+     "근접 자계 프로브로 보드 위를 훑어 어느 부품·배선에서 나오는지 찾는다.",
+     "케이블을 하나씩 빼거나 페라이트를 끼워 '어느 길'인지 가른다.",
+     "고친 뒤 같은 조건으로 다시 재서 몇 dB 줄었는지 숫자로 남긴다."
+    ]
+   },
+   "how_far": "원인을 **측정으로 좁히고, 고친 효과를 숫자로 보이는 것**까지입니다. 회로 수정 자체는 설계팀과 같이 합니다.[1] {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "ott-emc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate and automate a variety of EMI, RF, and electronics test equipment",
+   "short": "스펙트럼 분석기·EMI 수신기·신호 발생기를 다루고, 파이썬 등으로 시험을 자동화하는 일",
+   "why": "주파수를 수백~수천 점 훑는 시험이 반복되기 때문에 자동화가 필수입니다. 우대사항에 파이썬과 EMC 자동화 소프트웨어 TILE! 가 따로 적혀 있습니다.[1] TILE! 는 계측기 드라이버 1,600개 이상과 파이썬 스크립트를 지원하는 상용 도구입니다.[16]",
+   "actually": {
+    "items": [
+     "**장비** — EMI 수신기·스펙트럼 분석기, 신호 발생기, RF 증폭기, 전계 프로브, 오실로스코프, 네트워크 분석기(같은 회사 다른 E3 공고 목록).[3]",
+     "**제어** — 계측기는 SCPI 라는 문자 명령을 GPIB·USB·LAN 으로 받는다. 파이썬에서는 PyVISA 로 보낸다.[25]",
+     "**자동화 흐름** — 주파수 훑기 → 교정값 더하기 → 한계와 비교 → 최악 지점 표 → 보고서 그림."
+    ]
+   },
+   "level": {
+    "basic": "파이썬으로 파일·표 다루기, 반복문·함수",
+    "work": "PyVISA 로 계측기에 명령 보내고 결과 받기, 측정 데이터 그래프",
+    "team": "TILE! 같은 상용 도구의 시험 순서 만들기 + 파이썬으로 빈 곳 메우기[16]"
+   },
+   "examples": [
+    {
+     "title": "가짜 수신기로 돌린 자동 판정 (직접 돌림)",
+     "lang": "python",
+     "code": "import random\n# 실제로는 pyvisa 로 수신기에 SCPI 를 보낸다. 여기서는 가짜 수신기로 흐름만 돌린다.\nclass FakeReceiver:\n    def __init__(self, seed=1):\n        self.r = random.Random(seed)\n    def query(self, cmd):            # pyvisa 의 inst.query(...) 자리\n        f = float(cmd.split()[1])\n        base = 20 + self.r.gauss(0, 2)\n        if abs(f - 96e6) < 1e6:      # 스위칭 전원 고조파가 FM 대역에 걸린 상황\n            base += 22\n        return f\"{base:.1f}\"\n\nLIMIT = [(76e6, 108e6, 38.0), (30e6, 54e6, 44.0)]   # 가상 한계(dBuV/m)\ndef limit_at(f):\n    for lo, hi, v in LIMIT:\n        if lo <= f <= hi:\n            return v\n    return None\n\nrx = FakeReceiver()\nAF, CABLE = 13.5, 1.2\nrows = []\nf = 76e6\nwhile f <= 108e6:\n    v = float(rx.query(f\"MEAS {f}\"))\n    e = v + AF + CABLE\n    rows.append((f, e, limit_at(f) - e))\n    f += 0.5e6\nworst = sorted(rows, key=lambda r: r[2])[:3]\nfor f, e, m in worst:\n    print(f\"{f/1e6:7.1f} MHz  {e:5.1f} dBuV/m  여유 {m:5.1f} dB  {'불합격' if m < 0 else ('경계' if m < 6 else '합격')}\")\nprint(\"측정점\", len(rows), \"개, 불합격\", sum(1 for r in rows if r[2] < 0), \"개\")\n",
+     "body": "출력: 96.0MHz 60.7 dBµV/m 여유 -22.7dB 불합격 · 96.5MHz -18.5dB · 95.5MHz -17.7dB · 측정점 65개 중 불합격 4개. 실제로는 FakeReceiver 자리에 pyvisa 로 연 계측기가 들어간다."
+    }
+   ],
+   "how_far": "**계측기 한 대를 파이썬으로 움직여 데이터를 받아 한계와 비교**할 수 있으면 출발선입니다 {추론}. 상용 도구는 입사 뒤 배워도 된다고 공고가 'or equivalent' 로 열어 두었습니다.[1]",
+   "refs": [
+    1,
+    3,
+    16,
+    25
+   ],
+   "study": [
+    "pyvisa",
+    "tile"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Independently perform verifications and document results in a clear, precise, and complete manner",
+   "short": "혼자서 검증 시험을 끝내고, 결과를 남이 그대로 믿고 쓸 수 있게 기록하는 일",
+   "why": "인증 시험 결과는 외부 기관·고객(자동차 회사)에게 그대로 넘어가는 증거입니다.[2] 기록이 빠지면 시험을 다시 해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "시험 조건(장비 버전·모드·케이블 배치·환경)을 사진과 함께 남긴다.",
+     "측정 파일 원본과 처리 스크립트 버전을 같이 보관한다 — 숫자가 어디서 왔는지 거꾸로 따라갈 수 있게.[18]",
+     "'합격'만 적지 않고 최악 지점의 여유(dB)를 적는다."
+    ]
+   },
+   "how_far": "신입도 혼자 시험 한 건을 계획→측정→보고까지 닫을 수 있어야 한다는 뜻입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    18
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support engineering effectively and confidently with creative thinking and rigor – question the status quo while adhering to documentation and maintaining prescribed quality standards",
+   "short": "지금 방식을 의심하되, 문서·품질 기준은 지키면서 엔지니어링을 돕는 태도",
+   "why": "SpaceX 공고들에 공통으로 붙는 문장입니다 — 같은 회사 항공 E3 공고에도 똑같이 있습니다.[3] '물리로 요구를 정한다'는 같은 회사 E3 자리의 말과 같은 방향입니다.[3]",
+   "actually": {
+    "items": [
+     "'규격이 그렇다'로 끝내지 않고 왜 그 한계가 필요한지 묻는다.[3]",
+     "더 빠른 시험법을 제안하되, 정식 시험은 정해진 절차를 그대로 지킨다.",
+     "바꾼 절차는 문서로 남겨 다음 사람이 같은 방식으로 하게 한다."
+    ]
+   },
+   "how_far": "면접에서 '규칙을 바꿔 본 경험과, 그때 어떻게 검증·기록했나'를 묻는 근거가 되는 줄입니다 {추론}.",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering, physics, or other engineering discipline",
+   "short": "전기공학·물리·기타 공학 학사 — 전자기학 기초가 있으면 된다",
+   "why": "EMC 는 전자기학과 회로이론 위에 서 있습니다.[22] 공고는 전공을 전기·물리로 좁히지 않고 '다른 공학'도 받습니다.[1]",
+   "actually": {
+    "items": [
+     "전자기학(맥스웰 방정식·전파·안테나 기초)",
+     "회로이론(임피던스·필터·과도 응답)",
+     "신호·시스템(주파수 영역, dB)"
+    ]
+   },
+   "how_far": "학사가 최소선입니다.[1] 전기 전공이 아니면 전자기학·회로 과목을 들었다는 증거를 이력서에 보이면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "paul-emc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of hardware-focused test engineering experience (internships and project experience are applicable)",
+   "short": "하드웨어 시험 경험 1년 이상 — 인턴·프로젝트도 인정된다",
+   "why": "공고가 인턴·프로젝트 경험도 친다고 밝혀 사실상 신입~초년차 자리입니다.[1] 급여도 Level 1·2 두 단계로 적혀 있습니다.[1]",
+   "actually": {
+    "items": [
+     "계측기로 무언가를 재고 데이터로 판정해 본 경험(학교 실험실·졸업 프로젝트·로켓/위성 동아리)",
+     "시험 지그·자동화 스크립트를 만든 경험",
+     "불량을 측정으로 추적한 경험"
+    ]
+   },
+   "how_far": "'하드웨어 시험'이 핵심입니다 — 소프트웨어 테스트만 한 경험은 맞지 않습니다 {추론}. 프로젝트라면 **무엇을 어떤 장비로 재고 무엇을 고쳤는지** 숫자로 적습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to lift up to 25 lbs. unassisted",
+   "short": "약 11kg 을 혼자 들 수 있어야 한다 — 장비·안테나를 옮기는 일이라서",
+   "why": "시험 장비·안테나·시험 대상물을 챔버로 옮기고 배치하는 일이 일상이라 붙는 신체 요건입니다.[1]",
+   "how_far": "25파운드는 약 11.3kg 입니다. 공고의 '추가 요건' 칸에 있는 조건입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Extended hours and weekend work may be required to support critical project and mission milestones",
+   "short": "중요한 일정·발사에 맞춰 야근·주말 근무가 있을 수 있다",
+   "why": "시험 일정이 발사·출시 일정에 묶여 있어서입니다. 공고가 추가 요건으로 미리 밝혔습니다.[1]",
+   "how_far": "면접에서 근무 형태를 직접 물어볼 만한 줄입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to travel for short trips as needed",
+   "short": "필요하면 짧은 출장을 갈 수 있어야 한다",
+   "why": "외부 인증 시험소 입회, 고객(차량 회사) 현장, 다른 SpaceX 거점에서 시험할 일이 생길 수 있습니다.[1][2] {추론}",
+   "how_far": "'짧은 출장'이라고만 적혀 있고 빈도는 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능하다",
+   "why": "로켓·위성 기술은 미국 무기 수출 통제 규정(ITAR)의 대상이라, 외국인이 기술 자료를 보는 것 자체가 '수출'이 됩니다.[17] 그래서 지원 자격이 법으로 좁혀집니다.[1]",
+   "actually": {
+    "items": [
+     "미국 시민·국민, 영주권자(그린카드), 난민, 망명자 네 부류.[1]",
+     "그 밖에는 미 국무부 허가를 받을 수 있어야 한다 — 현실적으로 회사가 이를 위해 허가를 신청하는 일은 드물다 {추론}.",
+     "ITAR 의 'U.S. person' 정의는 22 CFR 120 에 있다.[17]"
+    ]
+   },
+   "how_far": "**한국 국적만 있으면 사실상 지원이 어렵습니다** {추론}. 지원 전에 체류 자격부터 확인하세요.",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity,\nveteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 차별 금지 안내 — 능력·자격만으로 뽑는다는 법적 문구",
+   "why": "미국 공고에 붙는 평등 고용 문구입니다. 실제 요건은 아닙니다.[1]",
+   "how_far": "읽고 넘어가면 됩니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애·보훈 관련 계획 열람이나 면접 편의가 필요하면 메일로 요청한다",
+   "why": "미국 연방 계약 회사가 붙이는 적극적 고용 개선 계획 안내입니다. 요건이 아닙니다.[1]",
+   "how_far": "면접 과정에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "3+ years of E3 work experience, including EMI/EMC and RF requirements, analysis, design, and testing",
+   "short": "E3(EMI/EMC·RF) 요구·해석·설계·시험 경력 3년 이상이면 우대 — Level 2 쪽",
+   "why": "기본 요건은 1년, 우대는 3년입니다. 급여가 Level 1·2 로 나뉘어 있어 경력에 따라 등급이 갈리는 것으로 보입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "E3 는 EMI/EMC 에 번개·정전기·전자기 펄스·RF 위해까지 묶은 말이다.[20]",
+     "요구 → 해석 → 설계 → 시험 네 단계를 모두 해 본 경력을 말한다.[1]"
+    ]
+   },
+   "how_far": "없어도 지원할 수 있는 우대 항목입니다.[1] 경력이 짧으면 네 단계 중 해 본 단계를 구체적으로 보이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous experience with CISPR 25/FCC Part 15 Radio and EMC standards and requirements and/or MIL-STD-461/DO-160G",
+   "short": "차량(CISPR 25)·미국 전파(FCC Part 15)·군용(MIL-STD-461)·항공(DO-160G) 규격 중 하나라도 해 봤으면 우대",
+   "why": "스타링크 단말은 차량·가정·선박·항공기에 다 들어가서, 쓰는 곳마다 다른 규격이 붙습니다.[2][3] 네 규격은 시험 방식이 닮아 하나를 깊이 알면 나머지를 빨리 익힐 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**CISPR 25** — 차 안 수신기 보호용 부품 방출 시험.[7]",
+     "**FCC Part 15** — 미국에서 전파를 내는 기기의 규정. 의도적 송신기와 비의도적 방출기를 나눈다.[13]",
+     "**MIL-STD-461** — 군·우주 장비의 CE(전도 방출)·RE(방사 방출)·CS(전도 내성)·RS(방사 내성) 시험 묶음. NASA 도 이를 고쳐 쓴다.[14]",
+     "**DO-160G** — 항공기 탑재 장비 환경 시험. FAA 가 인정한 문서다.[15]"
+    ]
+   },
+   "how_far": "'and/or' 라서 하나면 됩니다.[1] 규격 본문은 유료라, 공개된 요약·응용 노트·NASA 규격으로 구조를 먼저 익힐 수 있습니다.[14]",
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    13,
+    14,
+    15
+   ],
+   "study": [
+    "nasa-521",
+    "ecfr15",
+    "ti-cispr25"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "EMC lab experience, including maintenance and calibration",
+   "short": "EMC 시험실 운영(유지·교정) 경험이 있으면 우대",
+   "why": "업무 줄의 '시설 운영'과 '교정'을 해 본 사람을 찾는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "챔버·흡수체·접지판 점검, 장비 고장 대응.",
+     "교정 성적서를 읽고 안테나 계수·케이블 손실 표를 시험 소프트웨어에 넣어 본 경험.[18]"
+    ]
+   },
+   "how_far": "학교·연구소 시험실 경험도 구체적이면 쓸 만합니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "a2la"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience performing EMC testing",
+   "short": "EMC 시험을 직접 해 본 경험이 있으면 우대",
+   "why": "기본 요건은 '하드웨어 시험' 일반이고, 여기는 EMC 시험 자체를 해 본 사람입니다.[1]",
+   "actually": {
+    "items": [
+     "방출 시험(전도·방사) 한 번이라도 처음부터 끝까지.",
+     "내성 시험(BCI·방사 내성)에서 오작동 판정 기준을 정해 본 경험.[9]"
+    ]
+   },
+   "how_far": "외부 시험소에 맡기고 입회만 했어도 무엇을 봤는지 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9
+   ],
+   "study": [
+    "compower-auto"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming in Python or equivalent",
+   "short": "파이썬(또는 비슷한 언어)으로 시험 자동화·데이터 처리를 할 수 있으면 우대",
+   "why": "같은 회사의 항공 E3 자리는 파이썬·C#·C++·MATLAB 경험을 기본 요건으로 둘 만큼 코딩을 씁니다.[3] 이 자리에서는 우대입니다.[1]",
+   "actually": {
+    "items": [
+     "계측기 제어(PyVISA).[25]",
+     "측정 파일 읽어 한계와 비교, 그래프·보고서 자동 생성.",
+     "교정 표 보간, 단위 바꾸기."
+    ]
+   },
+   "level": {
+    "basic": "파이썬 문법·파일 읽기·math",
+    "work": "numpy·pandas·matplotlib 로 측정 데이터 정리·그래프",
+    "team": "PyVISA 로 계측기 제어 + 시험 순서 자동화[25]"
+   },
+   "examples": [
+    {
+     "title": "dB 단위 바꾸기·근거리 경계·위상 배열 위상 (직접 돌림)",
+     "lang": "python",
+     "code": "import math\nprint(\"== 1. 단위 바꾸기 (50옴) ==\")\ndef dbm_to_dbuv(p): return p + 107.0          # 50옴: 0 dBm = 107 dBuV\ndef dbuv_to_dbua(v): return v - 20*math.log10(50)  # I = V/50\nfor p in (-60.0, -30.0):\n    v = dbm_to_dbuv(p)\n    print(f\"{p} dBm -> {v:.1f} dBuV -> {dbuv_to_dbua(v):.1f} dBuA\")\n\nprint(\"== 2. 안테나로 받은 전압 -> 전계 세기, 한계와 여유 ==\")\nrx_dbuv, af, cable, limit = 18.0, 13.5, 1.2, 38.0   # 90 MHz FM 대역 가상값\ne = rx_dbuv + af + cable\nprint(f\"E = {rx_dbuv} + AF {af} + 케이블 {cable} = {e:.1f} dBuV/m, 한계 {limit} -> 여유 {limit-e:.1f} dB\")\n\nprint(\"== 3. 근거리/원거리 경계 lambda/2pi ==\")\nc = 299_792_458\nfor f in (150e3, 30e6, 100e6, 1e9):\n    lam = c/f\n    print(f\"{f/1e6:>8.2f} MHz: lambda {lam:8.2f} m, 경계 {lam/(2*math.pi):7.3f} m\")\n\nprint(\"== 4. 틈새 하나의 차폐 SE ~ 20log(lambda/2L) ==\")\nfor L in (0.10, 0.03, 0.01):\n    lam = c/1e9\n    se = 20*math.log10(lam/(2*L))\n    print(f\"1 GHz, 틈 {L*100:.0f} cm: {se:5.1f} dB\")\n\nprint(\"== 5. 위상 배열: 소자 사이 위상차와 격자엽 ==\")\nf = 12e9; lam = c/f; d = lam/2\nfor th in (0, 30, 60):\n    dphi = 360*d*math.sin(math.radians(th))/lam\n    dmax = lam/(1+abs(math.sin(math.radians(th))))\n    print(f\"{th:>2}도: 위상차 {dphi:6.1f}도, 격자엽 없는 최대 간격 {dmax*1000:5.2f} mm (지금 {d*1000:.2f} mm)\")\n",
+     "body": "출력: -60 dBm → 47.0 dBµV → 13.0 dBµA · 32.7 dBµV/m 여유 5.3 dB · 1GHz 경계 0.048m · 틈 1cm 23.5dB · 12GHz λ/2 간격에서 30° 조향 위상차 90.0°, 60° 조향 시 격자엽 없는 최대 간격 13.39mm(지금 12.49mm)."
+    }
+   ],
+   "how_far": "개발자 수준의 코드가 아니라 **측정을 빠르고 틀리지 않게 만드는 스크립트**가 목표입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    25
+   ],
+   "study": [
+    "pyvisa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "TILE! or equivalent EMC test automation proficiency",
+   "short": "TILE! 같은 EMC 시험 자동화 도구를 다룰 줄 알면 우대",
+   "why": "TILE! 는 ETS-Lindgren 의 EMC 시험실 자동화 소프트웨어로, 방사·전도 방출과 내성 시험 순서를 만들고 계측기를 묶어 돌립니다.[16] 공고 이름에 나온 걸 보면 이 시험실에서 쓰는 도구로 보입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "시험 프로필(규격·주파수·한계)을 만들고 재사용한다.[16]",
+     "계측기 드라이버를 붙이고, 파이썬으로 빈 기능을 메운다.[16]",
+     "결과 보고서를 자동으로 뽑는다.[16]"
+    ]
+   },
+   "how_far": "'or equivalent' — 다른 상용 도구나 직접 만든 자동화 경험도 인정됩니다.[1] 상용 도구는 라이선스가 있어 개인이 연습하기 어렵다는 점은 면접관도 압니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "tile"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with other international EMC and radio requirements",
+   "short": "다른 나라 EMC·전파 규정 경험이 있으면 우대",
+   "why": "스타링크는 여러 나라에서 팔리므로 나라마다 인증을 받아야 합니다.[2] 같은 팀 다른 자리는 IEC/EN/CISPR/FCC 규격을 함께 적었습니다.[2] 인증 흐름의 기초는 한국어 공개 자료로도 볼 수 있습니다.[28]",
+   "actually": {
+    "items": [
+     "유럽(CE 마킹의 EN 규격), 한국(KC 전파인증) 같은 나라별 절차 {추론}.",
+     "같은 시험을 한 번 해서 여러 나라 서류에 쓰도록 계획을 짜는 일 {추론}."
+    ]
+   },
+   "how_far": "나라 이름보다 **규격 사이의 공통점과 차이를 표로 정리할 줄 아는 것**이 실제로 쓰입니다 {추론}.",
+   "refs": [
+    2,
+    28
+   ],
+   "study": [
+    "ul-emc-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of electrical safety and EMC commercial compliance standards, requirements and test methods for consumer electronics and commercial applications",
+   "short": "가전·상업용 제품의 전기 안전·EMC 규격과 시험법을 알면 우대",
+   "why": "스타링크 단말은 일반 소비자가 집·차에서 쓰는 전자제품이기도 해서, 우주·군용 규격 외에 상업용 규격도 맞춰야 합니다.[2]",
+   "actually": {
+    "items": [
+     "EMC — 가정용·상업용 기기의 방출 등급(미국 FCC Part 15 의 Class A/B 처럼 쓰는 곳에 따라 한계가 다르다).[13]",
+     "전기 안전 — 감전·화재 위험 시험(이 공고는 규격 이름을 적지 않았다).[1]"
+    ]
+   },
+   "how_far": "안전 규격은 '이런 시험이 따로 있다'를 아는 수준이면 충분해 보입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    13
+   ],
+   "study": [
+    "ecfr15"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated experience troubleshooting EMI/EMC events from board to system level",
+   "short": "보드~시스템 수준 EMI 문제를 실제로 해결한 사례가 있으면 우대",
+   "why": "업무 줄의 '문제 해결'을 해 본 증거를 찾는 줄입니다.[1] 'Demonstrated' — 말로가 아니라 사례로 보여 달라는 뜻입니다 {추론}.",
+   "actually": {
+    "items": [
+     "무엇이 문제였나(주파수·몇 dB 초과) → 어떻게 찾았나 → 무엇을 바꿨나 → 몇 dB 줄었나."
+    ]
+   },
+   "how_far": "면접에서 사례 하나를 이 네 칸으로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ott-emc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Previous work experience with reading, interpreting and following circuit schematics, PCB layouts, engineering drawings, BOMs,\ncable harnesses, wiring schematics, interface diagrams, layout drawings, mechanical drawings, and CAD software",
+   "short": "회로도·PCB 배치도·배선도·기구 도면·부품표를 읽고 따라갈 수 있으면 우대",
+   "why": "잡음 원인은 회로·보드·케이블·기구 어디에나 있어서, 원인을 찾으려면 모든 도면을 오가야 합니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "회로도에서 스위칭 전원·클럭·고속 신호를 찾는다.",
+     "PCB 배치에서 귀환 전류 경로(그라운드 면의 끊김)를 본다.[21]",
+     "하네스 도면에서 차폐선과 접지 위치를 확인한다.",
+     "부품표(BOM)에서 필터·페라이트 부품을 찾아 바꿔 본다."
+    ]
+   },
+   "how_far": "그리는 게 아니라 **읽고 따라가는 것**입니다.[1] 무료 PCB 도구로 공개 보드 설계를 열어 보는 연습이면 시작으로 충분합니다 {추론}.",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with electrical circuit analysis using simulation tools such as Spice or equivalent",
+   "short": "SPICE 같은 회로 시뮬레이터로 해석해 본 경험이 있으면 우대",
+   "why": "필터·전원 회로가 잡음을 얼마나 줄이는지 시험 전에 시뮬레이션으로 확인할 수 있습니다. EMC 교과서도 PSpice 로 EMC 해석을 보여 줍니다.[22]",
+   "actually": {
+    "items": [
+     "LC 필터 삽입 손실을 주파수별로 본다.",
+     "부품의 기생 성분(콘덴서의 직렬 인덕턴스)을 넣어 고주파에서 필터가 왜 안 듣는지 본다.[21]",
+     "무료 도구로는 LTspice 가 있다.[26]"
+    ]
+   },
+   "how_far": "'or equivalent' — 도구 종류보다 **시뮬레이션 결과와 측정을 대조해 본 경험**이 핵심입니다 {추론}.",
+   "refs": [
+    21,
+    22,
+    26
+   ],
+   "study": [
+    "ltspice",
+    "paul-emc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in a fast-paced work environment with production/flight hardware",
+   "short": "실제 양산·비행 하드웨어를 빠른 일정 속에서 다뤄 본 경험이 있으면 우대",
+   "why": "이 팀의 시험 대상은 실제로 팔리고 날아가는 장비입니다.[1] 실험실 시제품과 달리 실수하면 일정·비용에 바로 영향을 줍니다 {추론}.",
+   "actually": {
+    "items": [
+     "취급 절차(정전기 방지·기록)를 지키며 시험한다.",
+     "양산품 시험은 한 번이 아니라 반복·추적이 된다."
+    ]
+   },
+   "how_far": "학생 위성·로켓 팀의 비행 하드웨어 경험도 이 줄에 쓸 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with phased array antenna operating principles and fundamentals",
+   "short": "위상 배열 안테나의 기본 원리를 알면 우대",
+   "why": "스타링크 단말은 위상 배열 안테나(작은 안테나 여러 개의 위상을 바꿔 빔 방향을 전자적으로 돌리는 안테나)입니다.[2] 같은 회사 안테나 자리는 이것을 설계·검증합니다.[5]",
+   "actually": {
+    "items": [
+     "소자 사이 위상차 Δφ = 360°·d·sinθ/λ 로 빔을 θ 방향으로 돌린다.[23]",
+     "소자 간격이 λ/2 보다 크면 원치 않는 방향에 빔 그림자(격자엽)가 생길 수 있다.[24]",
+     "원거리 측정 거리는 대략 2D²/λ(D 는 배열 크기)부터.[23]",
+     "EMC 쪽에서는 송신 빔의 방사가 차 안 다른 수신기에 미치는 영향, 다른 잡음이 수신 감도를 떨어뜨리는지가 관심사다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "12GHz 배열에서 위상차와 격자엽 조건 (직접 돌림)",
+     "body": "λ=25.0mm, 간격 λ/2=12.49mm. 30° 조향: 위상차 90.0°, 격자엽 없는 최대 간격 16.66mm. 60° 조향: 위상차 155.9°, 최대 간격 13.39mm — 크게 돌릴수록 간격 여유가 줄어든다. (위 파이썬 예시 5번 출력)"
+    }
+   ],
+   "how_far": "'Familiarity' — 설계가 아니라 **원리를 말로 설명하고 간단한 계산을 할 수 있는 정도**입니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    23,
+    24
+   ],
+   "study": [
+    "adi-phased"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Able to adapt to constantly changing work assignments",
+   "short": "일감이 자주 바뀌어도 적응할 수 있는 사람",
+   "why": "같은 팀이 차량·위성·지상 장비를 오가며 시험합니다.[1] 시험 대상이 바뀌면 규격·설정도 바뀝니다 {추론}.",
+   "how_far": "면접에서 '우선순위가 갑자기 바뀐 경험'을 묻는 근거가 될 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent concentration and attention to detail with outstanding work efficiency and accuracy",
+   "short": "집중력과 꼼꼼함 — 측정 설정 하나 틀리면 결과가 뒤집혀서",
+   "why": "EMC 측정은 케이블 배치·접지판 높이·교정값 하나만 달라도 몇 dB 가 바뀝니다.[11] {추론}",
+   "how_far": "시험 전 점검표를 쓰고, 결과가 이상하면 다시 재 보는 습관이 이 줄의 실제 모습입니다 {추론}.",
+   "refs": [
+    11
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent verbal and written communication skills",
+   "short": "말과 글로 결과를 정확히 전하는 능력",
+   "why": "보고서를 쓰고(업무 줄), 여러 설계팀을 가르치는(업무 줄) 자리라서입니다.[1]",
+   "how_far": "'어디서 몇 dB 넘었고, 원인 후보는 무엇이며, 다음에 무엇을 할지'를 세 줄로 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "오실로스코프·스펙트럼 분석기 앞에서 시간 가는 줄 모르는 사람",
+   "숫자로 원인을 좁혀 가는 문제 풀이가 즐거운 사람",
+   "학생 위성·로켓·전기차 팀에서 하드웨어를 시험해 본 사람",
+   "시험 반복을 파이썬으로 자동화하고 싶은 사람[1]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등이 아니면 지원 자체가 어렵다[1][17]",
+   "야근·주말 근무가 있을 수 있다고 공고가 밝혔다[1]",
+   "소프트웨어 개발 자리가 아니다 — 일의 중심은 계측과 전자기학이다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "CISPR 25 방사 방출에서 90MHz 가 6dB 넘었습니다. 무엇부터 보겠어요?",
+   "a": "문제 해결 줄 — 주파수로 잡음원 후보를 좁히고, 케이블·근접 프로브로 경로를 가른다.[1][21]"
+  },
+  {
+   "q": "수신기 값에서 전계 세기를 어떻게 구하나요? 교정이 틀리면 무엇이 바뀌나요?",
+   "a": "교정 줄 — 안테나 계수·케이블 손실을 더하고, 여유(dB)가 그만큼 바뀐다.[10]"
+  },
+  {
+   "q": "1m 측정은 30MHz 에서 근거리인가요, 원거리인가요?",
+   "a": "근거리/원거리 줄 — λ/2π ≈ 1.6m.[21]"
+  },
+  {
+   "q": "BCI 의 대체법과 폐루프법은 무엇이 다른가요?",
+   "a": "ISO 11452-4 의 두 방법.[9][12]"
+  },
+  {
+   "q": "함체에 10cm 틈이 있으면 1GHz 에서 차폐가 왜 거의 안 되나요?",
+   "a": "차폐 줄 — 틈 길이가 파장의 절반에 가까워진다.[21]"
+  },
+  {
+   "q": "위상 배열 소자 간격을 λ/2 로 두는 이유는?",
+   "a": "위상 배열 우대 줄 — 격자엽.[24]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer (Automotive/Satellite EMC)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8721179002",
+   "kind": "posting",
+   "date": "2026-11-25",
+   "note": "이 공고 — E3 팀 소개·업무·요건·급여 범위·복리후생 (그린하우스 API 로 직접 확인)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer (Starlink)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8586528002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 E3 팀의 다른 자리 — 스타링크 위상 배열 접시·GPS·WLAN 인증, 10m 챔버 구축, 자가 인증용 시험소 인정(A2LA·NVLAP)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Electromagnetic Effects Engineer (Starlink Aviation)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8731514002",
+   "kind": "posting",
+   "date": "2026-11-30",
+   "note": "같은 회사 E3 자리 — '업계 규격보다 물리로 요구를 정한다', 계측기 목록, 급여 범위 (API 로 직접 확인)"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Avionics Test Engineer (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8706413002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 호손 시험 엔지니어 자리 — 급여 범위 비교"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Antenna Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8587170002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "위상 배열 안테나 설계 자리 — 위상 배열이 이 회사에서 어떤 일인지, 급여 범위 비교"
+  },
+  {
+   "n": 6,
+   "title": "S&P Global AutoTechInsight · Tesla confirms Cybercab as first vehicle with built-in Starlink",
+   "url": "https://autotechinsight.spglobal.com/news/5289677/tesla-confirms-cybercab-as-first-vehicle-with-built-in-starlink-internet",
+   "kind": "news",
+   "date": "2026",
+   "note": "테슬라 사이버캡에 스타링크 V5 단말이 차체에 들어간다는 보도"
+  },
+  {
+   "n": 7,
+   "title": "IEC Webstore · CISPR 25:2021",
+   "url": "https://webstore.iec.ch/en/publication/64645",
+   "kind": "reference",
+   "date": "2021",
+   "note": "차량·부품의 무선 방해 한계와 측정법, 150kHz~5,925MHz, 차량 안 수신기 보호"
+  },
+  {
+   "n": 8,
+   "title": "ISO · ISO 11452-2:2019 (전파 흡수 차폐실 내성 시험)",
+   "url": "https://www.iso.org/standard/68557.html",
+   "kind": "reference",
+   "date": "2019",
+   "note": "차량 부품 방사 내성, 80MHz~18GHz 협대역 전계"
+  },
+  {
+   "n": 9,
+   "title": "ISO · ISO 11452-4:2020 (배선 주입 — BCI)",
+   "url": "https://www.iso.org/standard/74108.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "차량 부품 배선 다발에 RF 전류를 넣는 내성 시험"
+  },
+  {
+   "n": 10,
+   "title": "Texas Instruments · Understanding CISPR25 Current Probe and Voltage Method for Conducted Emissions (SLLA569)",
+   "url": "https://www.ti.com/lit/pdf/slla569",
+   "kind": "reference",
+   "note": "CISPR 25 전도 방출 두 방법과 dBm·dBµV·dBµA 바꾸기, Class 5 한계 표"
+  },
+  {
+   "n": 11,
+   "title": "Com-Power · Automotive EMC Testing — Meeting ISO 11452 and CISPR 25 Requirements",
+   "url": "https://www.com-power.com/uploads/technote/Automotive_EMC_Testing_ISO11452_CISPR25.pdf",
+   "kind": "reference",
+   "date": "2025-11",
+   "note": "계측기 회사 응용 노트 — 1m 방사 측정, 대역별 보호 대상, BCI·ALSE 설정"
+  },
+  {
+   "n": 12,
+   "title": "Rohde & Schwarz · Solution for BCI application",
+   "url": "https://www.rohde-schwarz.com/sg/_56279-1152779.html",
+   "kind": "reference",
+   "note": "BCI 두 방법(대체법·폐루프법)"
+  },
+  {
+   "n": 13,
+   "title": "eCFR · 47 CFR Part 15 — Radio Frequency Devices",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15",
+   "kind": "reference",
+   "note": "미국 FCC 전파 기기 규정 원문"
+  },
+  {
+   "n": 14,
+   "title": "NASA MSFC-SPEC-521D · Electromagnetic Compatibility Requirements for Equipment and Subsystems",
+   "url": "https://standards.nasa.gov/system/files/tmp/MSFC-SPEC-521_RevD_Approved_2025-06-13.pdf",
+   "kind": "reference",
+   "date": "2025-06",
+   "note": "MIL-STD-461 을 우주 장비에 맞게 고친 NASA 규격 — CE·RE·CS 시험 목록, '맹목적 준수는 과잉 사양' 서술"
+  },
+  {
+   "n": 15,
+   "title": "FAA · Advisory Circular 21-16G (RTCA DO-160 인정)",
+   "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_21-16G.pdf",
+   "kind": "reference",
+   "date": "2011",
+   "note": "항공기 탑재 장비 환경·EMC 시험 DO-160G 를 FAA 가 인정한다는 문서"
+  },
+  {
+   "n": 16,
+   "title": "ETS-Lindgren · TILE! 8 (Totally Integrated Laboratory Environment)",
+   "url": "https://www.ets-lindgren.com/Tile",
+   "kind": "reference",
+   "date": "2026",
+   "note": "EMC 시험 자동화 소프트웨어 — 계측기 드라이버 1,600개 이상, 파이썬 스크립트"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR — 목적·정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 무기 수출 통제 규정, 'U.S. person' 정의"
+  },
+  {
+   "n": 18,
+   "title": "A2LA · ISO/IEC 17025 시험·교정 기관 인정",
+   "url": "https://www.a2la.org/",
+   "kind": "reference",
+   "note": "시험소·교정소 인정 기관"
+  },
+  {
+   "n": 19,
+   "title": "NASA-STD-4003 · Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-4003",
+   "kind": "reference",
+   "note": "발사체·우주선 전기 본딩 규격"
+  },
+  {
+   "n": 20,
+   "title": "NASA MSFC-STD-3790 · E3 System Level Requirements for Space Vehicles",
+   "url": "https://standards.nasa.gov/node/40386",
+   "kind": "reference",
+   "date": "2025-06",
+   "note": "E3(전자기 환경 효과)가 무엇을 묶는 말인지"
+  },
+  {
+   "n": 21,
+   "title": "Henry W. Ott · Electromagnetic Compatibility Engineering (Wiley, 2009)",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "kind": "reference",
+   "date": "2009",
+   "note": "접지·케이블·필터·차폐·PCB 배치·사전 적합성 측정 교과서"
+  },
+  {
+   "n": 22,
+   "title": "Clayton R. Paul · Introduction to Electromagnetic Compatibility, 2nd ed. (Wiley, 2006)",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471755001.html",
+   "kind": "reference",
+   "date": "2006",
+   "note": "EMC 이론 교과서, PSpice 로 EMC 해석"
+  },
+  {
+   "n": 23,
+   "title": "Analog Devices · Phased Array Antenna Patterns — Part 1",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "선형 배열의 빔 조향·배열 인자, 원거리 2D²/λ"
+  },
+  {
+   "n": 24,
+   "title": "Analog Devices · Phased Array Antenna Patterns — Part 2: Grating Lobes and Beam Squint",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part2.html",
+   "kind": "reference",
+   "date": "2020",
+   "note": "격자엽(빔 그림자)과 소자 간격"
+  },
+  {
+   "n": 25,
+   "title": "PyVISA 문서",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "파이썬으로 계측기(GPIB·USB·LAN) 제어"
+  },
+  {
+   "n": 26,
+   "title": "Analog Devices · LTspice",
+   "url": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html",
+   "kind": "reference",
+   "note": "무료 SPICE 회로 시뮬레이터"
+  },
+  {
+   "n": 27,
+   "title": "로데슈바르즈 · EMI Precompliance 테스트(한국어)",
+   "url": "https://www.rohde-schwarz.com/kr/_253443.html",
+   "kind": "reference",
+   "note": "사전 적합성 시험이 무엇이고 정식 시험과 무엇이 다른지"
+  },
+  {
+   "n": 28,
+   "title": "UL Korea · EMC 백서 기초편(한국어 PDF)",
+   "url": "https://korea.ul.com/wp-content/uploads/sites/29/2022/03/UL_CTECH_EMC_White_Paper_Basic_KR-1.pdf",
+   "kind": "reference",
+   "date": "2022",
+   "note": "EMC 시험 기초 — 방출·내성, 인증 흐름"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 30,
+   "title": "Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 옆 SpaceX 본사 — 연구개발·생산 거점"
+  },
+  {
+   "n": 31,
+   "title": "FCC 실험국 허가 신청 1782-EX-ST-2026 (SpaceX)",
+   "url": "https://www.fcc.report/ELS/space-exploration-technologies-corp-spacex/1782-EX-ST-2026",
+   "kind": "company",
+   "date": "2026-09",
+   "note": "SpaceX 가 직접 낸 신청서 — 주소 1 Rocket Road, Hawthorne, CA 90250"
+  }
+ ],
+ "resources": [
+  {
+   "id": "ott-emc",
+   "title": "Electromagnetic Compatibility Engineering",
+   "by": "Henry W. Ott · Wiley · 2009",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "why": "접지·케이블·필터·차폐·PCB 배치·사전 적합성 측정이 한 권에 있다. 업무 '접지·본딩·차폐 해석'과 '문제 해결' 줄의 기본서."
+  },
+  {
+   "id": "paul-emc",
+   "title": "Introduction to Electromagnetic Compatibility (2판)",
+   "by": "Clayton R. Paul · Wiley · 2006",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0471755001.html",
+   "why": "EMC 를 전자기학부터 이론으로 푼다. 신호 스펙트럼·결합·안테나 기초와 PSpice 해석 — 'EMC 설계·해석' 과 SPICE 우대 줄."
+  },
+  {
+   "id": "ti-cispr25",
+   "title": "Understanding CISPR25 Current Probe and Voltage Method for Conducted Emissions",
+   "by": "Texas Instruments · SLLA569",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ti.com/lit/pdf/slla569",
+   "why": "CISPR 25 전도 방출의 두 방법과 dBm·dBµV·dBµA 바꾸기를 짧게. 첫 업무 줄의 출발점."
+  },
+  {
+   "id": "compower-auto",
+   "title": "Automotive EMC Testing — Meeting ISO 11452 and CISPR 25 Requirements",
+   "by": "Com-Power · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.com-power.com/uploads/technote/Automotive_EMC_Testing_ISO11452_CISPR25.pdf",
+   "why": "차량 EMC 규격 묶음(CISPR 25·ISO 11452·ISO 7637)과 시험 설정을 한눈에. 규격 본문을 사기 전에 구조 잡기."
+  },
+  {
+   "id": "rs-precompliance-ko",
+   "title": "EMI Precompliance 테스트",
+   "by": "로데슈바르즈",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.rohde-schwarz.com/kr/_253443.html",
+   "why": "사전 적합성 시험과 정식 시험의 차이를 한국어로. 시설 운영 줄의 'pre-compliance' 를 이해하기."
+  },
+  {
+   "id": "ul-emc-ko",
+   "title": "EMC 백서 기초편",
+   "by": "UL Korea · 2022",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://korea.ul.com/wp-content/uploads/sites/29/2022/03/UL_CTECH_EMC_White_Paper_Basic_KR-1.pdf",
+   "why": "방출·내성 시험과 인증 흐름을 한국어로 정리한 무료 자료. 시험 계획서·나라별 규정 줄의 배경."
+  },
+  {
+   "id": "nasa-521",
+   "title": "MSFC-SPEC-521D Electromagnetic Compatibility Requirements for Equipment and Subsystems",
+   "by": "NASA · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/system/files/tmp/MSFC-SPEC-521_RevD_Approved_2025-06-13.pdf",
+   "why": "MIL-STD-461 계열 시험(CE·RE·CS·RS)을 우주 장비용으로 고친 공개 규격. 유료 군 규격 대신 구조와 한계의 '이유'를 읽을 수 있다."
+  },
+  {
+   "id": "ecfr15",
+   "title": "47 CFR Part 15 — Radio Frequency Devices",
+   "by": "미국 eCFR",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15",
+   "why": "FCC Part 15 원문. 의도적·비의도적 방출기 구분과 방출 한계 — 무선 규정 우대 줄."
+  },
+  {
+   "id": "nasa-4003",
+   "title": "NASA-STD-4003 Electrical Bonding for NASA Launch Vehicles, Spacecraft, Payloads, and Flight Equipment",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-4003",
+   "why": "구조 본딩 줄 — 우주 장비에서 금속을 어떻게 잇고 무엇으로 확인하는지."
+  },
+  {
+   "id": "a2la",
+   "title": "A2LA — ISO/IEC 17025 시험·교정 기관 인정",
+   "by": "A2LA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.a2la.org/",
+   "why": "교정·시험소 인정이 무엇을 요구하는지. 교정 관리·시험실 운영 줄."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "파이썬으로 계측기에 SCPI 명령을 보내는 표준 방법. 장비 자동화·파이썬 우대 줄."
+  },
+  {
+   "id": "tile",
+   "title": "TILE! 8 — Totally Integrated Laboratory Environment",
+   "by": "ETS-Lindgren",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.ets-lindgren.com/Tile",
+   "why": "공고에 이름이 나온 EMC 자동화 도구. 무엇을 자동화하는지(방사·전도 방출·내성, 파이썬 스크립트) 소개 페이지로 감 잡기."
+  },
+  {
+   "id": "ltspice",
+   "title": "LTspice",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.analog.com/en/resources/design-tools-and-calculators/ltspice-simulator.html",
+   "why": "무료 SPICE. 전원선 필터의 삽입 손실과 기생 성분 효과를 직접 그려 보기 — SPICE 우대 줄."
+  },
+  {
+   "id": "adi-phased",
+   "title": "Phased Array Antenna Patterns — Part 1·Part 2",
+   "by": "Analog Devices · Analog Dialogue · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/phased-array-antenna-patterns-part1.html",
+   "why": "위상 배열의 빔 조향·배열 인자·격자엽을 그림과 식으로. 위상 배열 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "dB 와 EMC 말 익히기",
+   "time": "1~2주",
+   "goal": "dBm·dBµV·dBµA·dBµV/m 를 서로 바꾸고, 방출·내성·전도·방사를 구분해 말할 수 있다.",
+   "task": "위 파이썬 예시처럼 단위 바꾸기 함수를 만들고, 가상 측정값 10개에 안테나 계수·케이블 손실을 더해 한계 대비 여유 표를 뽑는다.",
+   "resources": [
+    "ti-cispr25",
+    "ul-emc-ko",
+    "rs-precompliance-ko"
+   ]
+  },
+  {
+   "title": "차량 EMC 규격 구조",
+   "time": "1~2주",
+   "goal": "CISPR 25·ISO 11452-2·-4 가 각각 무엇을 어떻게 재는지 그림으로 설명할 수 있다.",
+   "task": "세 시험의 설정(챔버·안테나 거리·AN·BCI 프로브)을 한 장씩 그리고, 각 시험의 '합격'이 무슨 뜻인지 적는다.",
+   "resources": [
+    "compower-auto",
+    "ti-cispr25",
+    "nasa-521",
+    "ecfr15"
+   ]
+  },
+  {
+   "title": "접지·차폐·필터 원리",
+   "time": "3~4주",
+   "goal": "잡음원·경로·피해자로 문제를 나누고, 접지 루프·틈새 누설·필터 기생 성분을 어림할 수 있다.",
+   "task": "LTspice 로 전원선 LC 필터를 만들고 콘덴서 직렬 인덕턴스를 넣었을 때 100MHz 감쇠가 얼마나 줄어드는지 그래프로 비교한다.",
+   "resources": [
+    "ott-emc",
+    "paul-emc",
+    "ltspice",
+    "nasa-4003"
+   ]
+  },
+  {
+   "title": "시험 자동화",
+   "time": "2주",
+   "goal": "파이썬으로 계측기(또는 가짜 계측기)를 훑고 판정·보고서까지 자동으로 만든다.",
+   "task": "위 '가짜 수신기' 예시를 늘려 교정 표 보간·최악 지점 6개·한계선 그래프·CSV 보고서를 자동으로 만든다. 계측기가 있으면 PyVISA 로 바꿔 끼운다.",
+   "resources": [
+    "pyvisa",
+    "tile",
+    "a2la"
+   ]
+  },
+  {
+   "title": "위상 배열 기초 (선택)",
+   "time": "1주",
+   "goal": "위상차로 빔을 돌리는 원리와 격자엽 조건을 계산할 수 있다.",
+   "task": "8소자 선형 배열의 배열 인자를 파이썬으로 그리고, 간격 0.5λ·0.7λ 에서 60° 조향 때 격자엽이 생기는지 확인한다.",
+   "resources": [
+    "adi-phased"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 1 연 $105,000~$140,000 · Level 2 연 $120,000~$170,000** — 같은 호손 시험 엔지니어 자리와 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 1",
+    "value": "연 $105,000 ~ $140,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무. 등급과 기본급은 지식·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level 2",
+    "value": "연 $120,000 ~ $170,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "주식·보너스",
+    "value": "금액 없음(대상일 수 있음)",
+    "basis": "공고 · 2026년",
+    "note": "장기 인센티브(회사 주식 또는 장기 현금), 재량 보너스, 직원 주식 할인 구매 제도를 적었다 [1]"
+   },
+   {
+    "label": "Avionics Test Engineer (Starship), 호손",
+    "value": "L1 $105,000~$140,000 · L2 $120,000~$170,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 호손 하드웨어 시험 자리 — 이 공고와 같은 범위 [4]"
+   },
+   {
+    "label": "Electromagnetic Effects Engineer (Starlink Aviation), 우딘빌",
+    "value": "L1 $105,000~$145,000 · L2 $120,000~$175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 항공용 E3 자리 — 상한이 조금 높다 [3]"
+   },
+   {
+    "label": "Antenna Engineer (Starlink Mobile), 레드먼드",
+    "value": "L1 $125,000~$150,000 · L2 $145,000~$175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "위상 배열 안테나 설계 자리, 기본 요건 RF 경험 2년 [5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 기본 요건이 1년(인턴 포함)이라 신입~초년차는 Level 1, 우대 경력 3년 쪽은 Level 2 에 가까울 것으로 보이지만 회사가 등급 기준을 공개하지 않았다 {추론}. SpaceX 는 비상장사라 사업보고서 평균 급여 같은 공시 숫자가 없고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 인센티브",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"
+   },
+   {
+    "name": "보너스",
+    "detail": "재량 보너스 가능"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "Employee Stock Purchase Plan — 할인가로 주식 추가 구매"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·시력·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립 — 법정 기준 이상"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 칸에 적힌 내용 그대로다(2026-11 공고) [1]. 금액·비율은 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 본사(호손)",
+  "address": "1 Rocket Road, Hawthorne, CA 90250, USA",
+  "postal": "90250",
+  "map_url": "https://www.google.com/maps/search/1+Rocket+Road+Hawthorne+CA+90250",
+  "near": "호손 시립 공항 옆, 로스앤젤레스 남서쪽 [30]",
+  "note": "공고 근무지는 'Hawthorne, CA' 이고 [1], 도로명 주소는 SpaceX 가 FCC 에 낸 신청서의 회사 주소다 [31]. 호손 본사는 연구개발·생산 거점이다 [30]. 시험실이 본사 건물 안인지는 공고에 없다 {추론}."
+ },
+ "caveat": "SpaceX 는 E3 팀의 기술 블로그·발표 영상을 공개하지 않아(찾지 못함) 회사 근거는 이 공고와 같은 회사의 다른 E3·시험·안테나 공고뿐입니다. 규격(CISPR 25·ISO 11452·MIL-STD-461·DO-160G) 본문은 유료라 공식 요약·계측기 회사 응용 노트·NASA 공개 규격으로 '보통 이런 것'을 보였습니다 — 실제 한계·등급은 자동차 회사 사양과 규격 원문으로 확인해야 합니다. 테슬라 차량 탑재는 보도 기준이며, 이 자리가 그 일을 맡는지는 공고에 없습니다."
+}

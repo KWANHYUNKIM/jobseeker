@@ -1,0 +1,912 @@
+{
+ "id": "roblox-consumer-apps-senior-data-scientist",
+ "company": "Roblox",
+ "role": "Senior Data Scientist — Consumer Apps(기기별 앱 성장 분석)",
+ "team": "Data Science & Analytics — Consumer Apps 팀과 함께(모바일·데스크톱·콘솔·새 기기)",
+ "jobs": [
+  "ats-greenhouse:roblox:8127054"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "로블록스 앱이 도는 **기기마다(모바일·PC·콘솔·VR·웹)** 무엇을 바꾸면 사용·잔존·매출이 움직이는지 찾고, 새 기기 출시처럼 A/B 시험이 안 되는 투자의 효과까지 인과추론으로 재는 자리입니다.[1] 실험 기준·감시 도구를 만들어 여러 팀이 같은 잣대로 출시하게 하는 것도 맡습니다.[1]",
+  "env": "로블록스는 iOS·안드로이드·윈도·맥·Xbox·플레이스테이션·크롬북·일부 VR 에서 돌고, 2025년 매출의 29% 가 애플 앱스토어·15% 가 구글 플레이를 거쳤습니다.[3] 2026년 3분기 DAU 는 1억 3,800만 명이고, 회사는 브라우저에서 바로 들어오는 Web Play 를 예고했습니다.[2] 미국 샌머테이오 본사 화·수·목 출근입니다.[1]",
+  "oneline": "**인과추론 + 실험 설계 + 기기별 지표**를 한 사람이. 정량 분야 대학원 학위와 8년 이상, 일반 사용자 앱 경험을 원합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Identify high-potential platform levers and apply causal methods to understand their impact on user behavior, engagement, monetization, and other topline outcomes,\n translating these insights into platform-specific strategies.",
+   "short": "기기별로 무엇을 바꾸면 크게 움직일지 찾고, 그 효과를 인과추론으로 재서 기기별 전략으로 바꾸는 일.",
+   "why": "로블록스는 iOS·안드로이드·윈도·맥·Xbox·플레이스테이션·크롬북·일부 VR 기기에서 돌고[3], 이 팀이 그 앱의 바탕(빠르기·안정성·화면)을 맡습니다.[1] 기기마다 사업 조건이 다릅니다 — 2025년 매출의 29% 가 애플 앱스토어, 15% 가 구글 플레이를 거친 Robux 판매였고, 앱스토어·콘솔은 결제액의 최대 약 30% 를 수수료로 가져갑니다.[3] 회사는 2026년 3분기에 '수수료가 싼 플랫폼'의 매출 비중이 늘어 결제 수수료 비율이 내려갔다고 적었습니다.[2] 어느 기기에 투자할지가 사용자 수뿐 아니라 마진까지 바꿉니다.{추론}",
+   "actually": {
+    "intro": "'레버(lever)'는 손대면 결과가 움직이는 손잡이입니다. 기기 쪽 레버의 회사 사례와 일반적인 예입니다.",
+    "items": [
+     "**성능 레버** — 크롬북용 전용(x86) 빌드, 시작 순서·설정값 캐시 정리로 게임에 들어가는 시간 단축, 메모리가 모자라면 시야·그래픽을 낮춰 강제 종료를 줄이기. 그 기간(2024-06 → 2025-06) 크롬북 하루 사용자가 75% 늘었다고 구글이 정리했습니다.[4]",
+     "**새 기기 레버** — 웹 브라우저에서 앱 설치 없이 링크로 바로 들어오는 Web Play(웹어셈블리 빌드)를 크롬부터 연다고 회사가 밝혔습니다.[2] 링크 하나가 입구가 되면 유입 경로가 바뀝니다.{추론}",
+     "**효과 재기** — 새 빌드·새 기기 출시는 사용자를 무작위로 나누기 어려워, 바뀐 기기와 안 바뀐 비슷한 기기를 비교하는 이중차분(DiD) 같은 방법을 씁니다.[12][13]",
+     "**기기별 전략으로 옮기기** — '크롬북에선 메모리 개선이 잔존을 올린다, 콘솔에선 첫 실행 흐름이 문제다'처럼 기기마다 다음 투자처를 적습니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "이중차분 — 크롬북 전용 빌드의 효과(가상 7일 잔존 %)",
+     "body": "크롬북은 30 → 34.5(+4.5), 같은 기간 빌드가 안 바뀐 안드로이드 태블릿도 31 → 32(+1.0). 계절·이벤트 몫 1.0 을 빼면 빌드 효과는 +3.5%p 로 봅니다. 두 기기의 추세가 원래 나란했다는 가정이 붙습니다.",
+     "lang": "python",
+     "code": "t_pre, t_post, c_pre, c_post = 30.0, 34.5, 31.0, 32.0\nprint(\"treated diff\", t_post - t_pre, \"control diff\", c_post - c_pre,\n      \"DiD\", (t_post - t_pre) - (c_post - c_pre))\n# treated diff 4.5 control diff 1.0 DiD 3.5"
+    }
+   ],
+   "how_far": "투자 결정은 제품·엔지니어링 리더가 하고, 이 자리는 '이 레버가 이만큼 움직였다·움직일 것이다'를 인과적으로 증명해 냅니다.[1] 최소선은 출시 전후 자료로 DiD 를 직접 세우고, 평행 추세(두 군이 원래 같이 움직였나)를 점검해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    12,
+    13
+   ],
+   "study": [
+    "the-effect",
+    "facure-ko",
+    "chromeos-case"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop deep expertise in the unique dynamics of each platform — including how the product is experienced, how user cohorts differ, and what drives their behavior — and proactively bring this perspective to broader research and cross-functional decision-making to identify opportunities and explain differences in product and business outcomes.",
+   "short": "기기마다 쓰는 방식·사용자층·행동 이유를 깊이 알고, 기기 차이로 결과 차이를 설명해 주는 일.",
+   "why": "같은 로블록스라도 기기마다 사람이 다릅니다. 회사 문서는 저사양 기기, 특히 모바일은 메모리가 빠듯해 강제 종료(OOM)가 잘 난다고 적었고[5], 콘솔·PC 는 화면과 입력이 다릅니다.{추론} 회사는 18세 이상(O18)을 가장 빨리 크는 층이라 했는데[2], 기기 구성이 연령층마다 다르면 전체 숫자의 변화가 '사람이 바뀐 것'인지 '기기 구성이 바뀐 것'인지 갈라야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**기기별 코호트** — 처음 들어온 기기·연령(나이 확인 결과)·지역으로 묶어 잔존·플레이 시간·결제를 따로 봅니다. 회사는 3분기 말 하루 사용자의 64% 가 나이 확인을 마쳤다고 밝혔습니다.[2]",
+     "**구성 효과 가르기** — 전체 1인당 매출이 올라도 비싼 기기 비중이 늘어서일 수 있습니다(아래 예).{추론}",
+     "**여러 기기 쓰는 사람** — DAU 는 기기가 아니라 '하루에 들어온 계정' 단위이고, 플레이 시간은 기기마다 세는 방식이 다를 수 있다고 10-K 가 적었습니다.[3] 기기별 숫자를 더하면 전체보다 커질 수 있습니다.{추론}",
+     "**기기 고유 경험** — 메모리·그래픽 자동 조정(저사양은 그리는 거리를 줄임)[5], 크롬북의 큰 화면[4]처럼 기기에서만 생기는 일을 압니다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "기기 구성 변화 vs 기기 안 변화(가상 3개 기기)",
+     "body": "DAU 1인당 매출이 0.154 → 0.1643달러로 올랐는데, 0.0068 은 PC·콘솔 비중이 늘어서(구성), 0.0035 만 모바일 안에서 오른 몫(비율)입니다. '돈을 더 쓰게 됐다'고 읽으면 틀립니다.",
+     "lang": "python",
+     "code": "before = {\"mobile\": (0.80, 0.14), \"pc\": (0.15, 0.22), \"console\": (0.05, 0.18)}\nafter = {\"mobile\": (0.70, 0.145), \"pc\": (0.22, 0.22), \"console\": (0.08, 0.18)}\ntot_b = sum(s * r for s, r in before.values())\ntot_a = sum(s * r for s, r in after.values())\nmix = sum((after[k][0] - before[k][0]) * before[k][1] for k in before)\nrate = sum(after[k][0] * (after[k][1] - before[k][1]) for k in before)\nprint(\"before\", round(tot_b, 4), \"after\", round(tot_a, 4))\nprint(\"mix\", round(mix, 4), \"rate\", round(rate, 4))\n# before 0.154 after 0.1643\n# mix 0.0068 rate 0.0035"
+    }
+   ],
+   "how_far": "이 자리는 기기 쪽의 '그 분야를 가장 잘 아는 사람' 역할입니다.[1] 최소선은 전체 지표 변화를 구성·비율로 쪼개는 계산을 손으로 하고, 기기별 계측 차이(세션 정의 등)를 문서로 정리해 두는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "study": [
+    "rbx-perf-design",
+    "rbx-q3-2026"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build visibility into platform-level business performance and establish growth targets informed by internal data, market research, and competitive insights.",
+   "short": "기기별 사업 성과를 한눈에 보이게 만들고, 내부 자료·시장 조사·경쟁 정보로 성장 목표를 세우는 일.",
+   "why": "회사가 밖에 내는 숫자는 DAU·플레이 시간·예약 매출·DAU 당 예약 매출(ABPDAU)이고[3], 기기별로는 공시하지 않습니다.[3] 내부에서 기기별로 이 숫자들을 같은 정의로 볼 수 있어야 목표를 세울 수 있습니다.{추론} 3분기 DAU 는 1억 3,800만 명으로 전년보다 9% 줄었고(2년 전보다는 55% 증가)[2], 이런 때 어느 기기가 빠지고 어느 기기가 버티는지 보이는 게 출발점입니다.{추론}",
+   "actually": {
+    "items": [
+     "**지표 정의 맞추기** — DAU = 그날 들어온 계정(이틀에 걸친 접속은 첫날만), 플레이 시간 = 세션 길이의 합, ABPDAU = 예약 매출 ÷ DAU.[3] 기기별 대시보드도 이 정의를 그대로 씁니다.{추론}",
+     "**기기별 표** — DAU·신규·7일 잔존·플레이 시간·결제자·1인당 매출·강제 종료율·첫 진입 시간.{추론}",
+     "**목표 세우기** — 지난 추세 + 시장 크기(그 기기를 가진 사람 수) + 경쟁(같은 기기의 다른 게임)으로 '현실적인 위 끝'을 정합니다.{추론}",
+     "**마진 같이 보기** — 앱스토어·콘솔은 결제의 약 30% 를 떼므로[3] 같은 매출이라도 기기마다 남는 돈이 다릅니다."
+    ]
+   },
+   "how_far": "목표를 최종 승인하는 건 리더십이고, 이 자리는 목표 숫자와 그 근거를 냅니다.[1] 최소선은 기기별 핵심 지표 표를 SQL 로 직접 만들고, 목표마다 '무엇을 가정했는지'를 적어 두는 것입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": [
+    "rbx-q3-2026",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and analyze experiments to evaluate product launches, inform iteration, and drive rigorous, data-informed product decisions.",
+   "short": "앱 기능을 내보낼 때 A/B 시험을 설계·분석해서, 낼지 고칠지를 데이터로 정하게 하는 일.",
+   "why": "앱 바탕(시작 화면·메뉴·친구 기능)을 바꾸면 수천만 명이 한 번에 영향을 받습니다.[1][2] 회사는 크리에이터에게도 시험군·대조군 무작위 배정, 14~60일 기간, 배정 비율 이상(SRM) 경보, 초반 피해 감지를 갖춘 실험 도구를 줍니다[6] — 회사가 실험을 어떻게 다루는지 보여 주는 공개 자료입니다.",
+   "actually": {
+    "items": [
+     "**목표 지표·가드레일** — 7일 잔존·플레이 시간·결제를 목표로, 강제 종료율·첫 진입 시간을 '나빠지면 안 되는 값'으로 둡니다.[10]",
+     "**표본 크기 미리 계산** — 잡고 싶은 효과가 작을수록 사람이 많이 필요합니다(아래 예).[10]",
+     "**기기를 층으로 나눠 배정** — 기기마다 기본값이 달라 기기별로 고르게 나눠야 비교가 됩니다.{추론}",
+     "**함정 점검** — SRM, 초반 효과 부풀림, 여러 지표를 동시에 볼 때의 우연.[6][10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "7일 잔존 25% 에서 상대 1·2·5% 를 잡으려면 한 군에 몇 명(유의 5%·검정력 80%)",
+     "body": "상대 1% 를 잡으려면 한 군에 47만 명, 5% 면 1만 9천 명. 콘솔·VR 처럼 작은 기기에서 작은 효과를 A/B 로 잡기 어려운 이유입니다.",
+     "lang": "python",
+     "code": "import math\ndef n_per_arm(p, rel, z_a=1.96, z_b=0.84):\n    d = p * rel\n    return math.ceil(2 * (z_a + z_b) ** 2 * p * (1 - p) / d ** 2)\nfor rel in (0.01, 0.02, 0.05):\n    print(\"D7 25%, rel\", rel, \"n/arm\", n_per_arm(0.25, rel))\n# D7 25%, rel 0.01 n/arm 470400\n# D7 25%, rel 0.02 n/arm 117600\n# D7 25%, rel 0.05 n/arm 18816"
+    }
+   ],
+   "how_far": "실험 플랫폼(배정·기록)은 엔지니어가 만들고, 이 자리는 시험 설계와 해석·결정 권고를 맡습니다.[1] 최소선은 표본 계산 → 설계 문서 → 결과 해석(신뢰구간·가드레일)을 혼자 해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    10
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-experiments"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Advance how we measure product impact by developing innovative measurement and causal inference approaches where traditional A/B testing is not feasible, expanding the range of platform investments we can evaluate with rigor and confidence.",
+   "short": "새 기기 출시처럼 A/B 시험을 못 하는 곳에서 효과를 재는 방법(준실험·인과추론)을 만드는 일.",
+   "why": "기기 단위 투자는 사람을 반으로 나눌 수 없는 일이 많습니다 — 플레이스테이션 출시(2023년 10월)[23]나 크롬북 전용 빌드[4]는 그 기기 사용자 모두에게 한꺼번에 갑니다. 크기가 작은 기기는 A/B 를 해도 표본이 모자랍니다.{추론} 그래서 공고가 'A/B 가 안 되는 곳'을 따로 적었습니다.[1]",
+   "actually": {
+    "intro": "로블록스가 쓰는 방법은 공개되지 않았습니다. 업계에서 보통 쓰는 방법입니다.",
+    "items": [
+     "**이중차분(DiD)** — 바뀐 기기의 전후 차이에서 안 바뀐 비슷한 기기의 전후 차이를 뺍니다(첫 업무 줄의 예).[24]",
+     "**합성 대조(synthetic control)** — 비교할 기기가 하나도 딱 맞지 않을 때, 여러 기기·지역을 가중 평균해 '안 바뀌었다면'의 선을 만듭니다.[12]",
+     "**베이지안 시계열(CausalImpact)** — 출시 전 추세로 출시 후를 예측하고 실제와의 차이를 효과로 봅니다. 구글이 공개한 방법입니다.[13]",
+     "**분산 줄이기(CUPED)** — A/B 가 되더라도 표본이 작을 때, 실험 전 행동을 이용해 같은 표본으로 더 작은 효과를 잡습니다(아래 예).[11]",
+     "**단계적 출시 활용** — 나라·기기 모델 순서로 풀면 그 순서 자체가 비교군이 됩니다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "CUPED — 실험 전 플레이 시간으로 분산 줄이기(가상 2만 명)",
+     "body": "실험 전 주 플레이 시간과 실험 기간 플레이 시간이 강하게 이어져 있으면, 그 몫을 빼고 비교해 분산이 361 → 100(약 72%↓)으로 줄어듭니다. 같은 표본으로 더 작은 효과를 잡습니다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(3)\nn = 20000\npre = [random.gauss(60, 20) for _ in range(n)]\npost = [0.8 * p + random.gauss(12, 10) for p in pre]\nmx, my = sum(pre) / n, sum(post) / n\ncov = sum((a - mx) * (b - my) for a, b in zip(pre, post)) / n\nvx = sum((a - mx) ** 2 for a in pre) / n\nvy = sum((b - my) ** 2 for b in post) / n\ntheta = cov / vx\nadj = [b - theta * (a - mx) for a, b in zip(pre, post)]\nma = sum(adj) / n\nva = sum((v - ma) ** 2 for v in adj) / n\nprint(\"theta\", round(theta, 2), \"var\", round(vy), \"->\", round(va), \"cut%\", round((1 - va / vy) * 100))\n# theta 0.81 var 361 -> 100 cut% 72"
+    }
+   ],
+   "how_far": "'innovative'라 적었지만 실제로는 위 방법들을 이 회사 자료에 맞게 고르고 검증하는 일입니다.{추론} 최소선은 준실험 결과에 붙는 가정(평행 추세·대조군 선택)을 말로 설명하고, 가짜 출시일로 돌려 효과가 0 으로 나오는지 확인(위약 검정)해 본 경험입니다.[12][24]",
+   "refs": [
+    1,
+    4,
+    11,
+    12,
+    13,
+    23,
+    24
+   ],
+   "study": [
+    "the-effect",
+    "facure-ko",
+    "cuped"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Elevate data and experimentation rigor across the broader team by building scalable frameworks and practices around experiment design, success metrics, launch criteria, and launch readiness — helping teams launch confidently and consistently.",
+   "short": "시험 설계·성공 지표·출시 기준·출시 준비 점검을 틀로 만들어, 여러 팀이 같은 기준으로 내보내게 하는 일.",
+   "why": "앱 바탕은 성장·탐색·소셜 등 여러 팀의 기능이 같이 올라가는 곳입니다.[1] 팀마다 성공 기준이 다르면 같은 결과를 두고 한 팀은 출시, 한 팀은 보류를 합니다.{추론} 회사는 추천 목표를 7일 대리 지표에서 28일 잔존 관점으로 바꾼 일을 공개했는데[7], 무엇을 '성공'으로 볼지가 결과를 바꾼다는 회사 쪽 사례입니다.",
+   "actually": {
+    "items": [
+     "**지표 위계** — 전체 평가 기준(OEC) 하나, 진단 지표 몇 개, 가드레일(강제 종료·첫 진입 시간·결제 실패).[10]",
+     "**출시 기준 표** — '7일 잔존 하락 없음 + 강제 종료율 +0.1%p 안' 처럼 시험 전에 적어 두는 결정 규칙.{추론}",
+     "**출시 준비 점검표** — 계측 이벤트가 모든 기기에서 찍히나, 기기별 표본이 충분한가, 롤백 방법이 있나.{추론}",
+     "**템플릿·자동화** — 설계 문서 양식, 표본 계산기, 결과 보고서 자동 생성.{추론}"
+    ]
+   },
+   "how_far": "시니어 자리라 자기 시험을 잘 돌리는 것을 넘어 다른 팀이 따라 쓰는 기준을 남기는 것이 기대치입니다.[1] 최소선은 출시 기준 문서 하나를 만들어 두세 팀이 실제로 쓰게 해 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    7,
+    10
+   ],
+   "study": [
+    "kohavi-ko",
+    "rbx-discovery-2026"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build scalable monitoring and diagnostic capabilities that enable teams to quickly identify trends, investigate changes, and understand root causes.",
+   "short": "기기별 지표가 이상하게 움직이면 빨리 잡고, 원인까지 쪼개 볼 수 있는 감시·진단 도구를 만드는 일.",
+   "why": "앱 새 버전이 특정 기기에서만 문제를 일으키면 전체 숫자엔 작게 보입니다.{추론} 회사 분석 이벤트는 이벤트마다 스키마가 있는 표로 정리됐고 늦게 들어오던 자료가 평균 약 15분 만에 쓸 수 있게 됐다고 회사가 밝혔습니다[8] — 빠른 감시의 바탕입니다.",
+   "actually": {
+    "items": [
+     "**같은 요일 기준선** — 주말·평일 차이가 커서 지난주 같은 요일과 비교합니다(아래 예).{추론}",
+     "**쪼개기 순서** — 기기 → 앱 버전 → OS 버전 → 나라 → 기기 모델. 한 칸에 몰려 있으면 그 칸이 원인 후보입니다.{추론}",
+     "**구성 효과 먼저** — 전체가 움직였는데 기기 비중만 바뀐 것인지 먼저 갈라 봅니다(둘째 업무 줄의 예).{추론}",
+     "**경보 남발 막기** — 지표 수십 개 × 기기 수 개를 매일 보면 우연한 경보가 늘어 기준을 조정합니다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 요일 기준 이상 감지(가상 콘솔 DAU, 천 명)",
+     "body": "지난 4주 같은 요일 평균 811.5, 표준편차 6.4 — 오늘 744 는 z = −10.6 이라 우연으로 보기 어렵습니다. 다음은 앱 버전·지역·기기 모델로 쪼개 원인을 좁힙니다.",
+     "lang": "python",
+     "code": "import math\nhist = [812, 805, 820, 809]\ntoday = 744\nm = sum(hist) / len(hist)\nsd = math.sqrt(sum((h - m) ** 2 for h in hist) / (len(hist) - 1))\nprint(\"mean\", m, \"sd\", round(sd, 1), \"z\", round((today - m) / sd, 1))\n# mean 811.5 sd 6.4 z -10.6"
+    }
+   ],
+   "how_far": "자료 수집 파이프라인은 데이터 엔지니어가 맡고, 이 자리는 무엇을 감시할지·이상을 어떻게 판정하고 쪼갤지를 설계합니다.{추론} 최소선은 대시보드 하나에 기준선·이상 표시·쪼개기 버튼을 넣어 본 경험입니다.{추론}",
+   "refs": [
+    8,
+    10
+   ],
+   "study": [
+    "rbx-analytics-2t",
+    "airflow-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner across Data Science, Product, and Engineering — including Growth, Discovery, Social, and other product areas — to connect insights across surfaces,\n understand how platform and product changes affect the broader ecosystem, and translate complex data into actionable recommendations that shape strategy and drive impactful platform improvements.",
+   "short": "성장·탐색·소셜 팀과 함께, 기기·제품 변화가 생태계 전체에 미치는 영향을 이어 보고 실행할 권고로 바꾸는 일.",
+   "why": "로블록스는 친구 관계로 퍼지는 플랫폼이라고 회사가 스스로 적었고, 채팅·음성을 쓴 DAU 가 3분기에 전 분기보다 24% 늘었습니다.[2] 추천(탐색) 알고리즘을 장기 잔존 쪽으로 고친 것이 잔존·매출을 올렸다고도 했습니다.[2][7] 기기를 바꾸면 이 고리들이 같이 움직입니다 — 예를 들어 링크로 바로 들어오는 Web Play 는 친구 초대 흐름을 바꿉니다.[2]{추론}",
+   "actually": {
+    "items": [
+     "**표면 잇기** — 홈 추천·검색·친구 목록·채팅 탭이 기기마다 어떻게 보이고 얼마나 쓰이는지 같이 봅니다.{추론}",
+     "**생태계 효과** — 한 기기의 개선이 친구를 따라 다른 기기 사용까지 늘리는지(파급 효과), 크리에이터 수입이 어디로 옮겨 가는지.{추론}",
+     "**권고로 바꾸기** — '무엇을·왜·기대 효과·위험' 네 칸짜리 한 쪽 문서.{추론}"
+    ]
+   },
+   "how_far": "결정은 각 제품 리더가 하고, 이 자리는 여러 팀의 숫자를 이어 한 그림으로 보입니다.[1] 최소선은 두 팀 이상이 같이 본 분석으로 실제 우선순위를 바꿔 본 경험입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    7
+   ],
+   "study": [
+    "rbx-discovery-2026",
+    "rbx-q3-2026"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "An advanced degree in Statistics, Applied Mathematics, Physics, Engineering, Computer Science, Economics, or a related quantitative field.",
+   "short": "통계·응용수학·물리·공학·컴퓨터·경제 같은 정량 분야의 대학원 학위.",
+   "why": "인과추론·실험 설계는 대학원 통계·계량경제에서 훈련받는 분야이고[12][24], 같은 회사의 다른 시니어 데이터 과학자 공고도 대학원 학위를 적었습니다.[17][18]",
+   "how_far": "'advanced degree'는 석사 이상입니다. 박사 우대 같은 문구는 이 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    12,
+    17,
+    18,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years of industry experience in Data Science or a related quantitative discipline, preferably working on consumer-facing products or applications.",
+   "short": "데이터 과학이나 비슷한 정량 분야 업계 경력 8년 이상, 일반 사용자용 앱·제품 경험이면 더 좋다.",
+   "why": "같은 회사 광고 시니어 데이터 과학자 공고는 4년 이상[17], 통화 정책 시니어 공고는 5년 이상[18]이었는데 이 공고는 8년입니다.[1] 기본급 범위가 통화 정책 공고와 같습니다.[1][18]",
+   "how_far": "'consumer-facing' 은 일반 사용자 수백만 명이 쓰는 앱에서 실험·지표를 다뤄 본 경력을 뜻합니다.{추론} 학계 경력을 넣는다는 문구는 없습니다.[1]",
+   "refs": [
+    1,
+    17,
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong analytical and technical skills, with proficiency in Python or R, SQL, and large-scale data processing and workflow tools such as Spark and Airflow.",
+   "short": "파이썬이나 R, SQL, 그리고 Spark(대용량 처리)·Airflow(작업 순서 자동화)를 능숙하게 쓴다.",
+   "why": "로블록스 분석 이벤트는 하루 2조 건 규모로 쌓이고[8], 같은 회사 분석 플랫폼 공고는 Kafka·Flink·Spark/Hive·Airflow 를 쓴다고 적었습니다.[9] 기기별 지표를 매일 다시 계산하려면 이런 도구로 직접 파이프라인을 돌려야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**SQL** — 기기·코호트별 잔존, 윈도 함수로 '처음 들어온 기기' 붙이기.{추론}",
+     "**Spark** — 수십억 행 세션 기록을 기기·날짜로 묶는 일괄 처리.[22]",
+     "**Airflow** — 매일 아침 기기별 지표 표를 순서대로 만드는 작업 흐름(DAG, 순서가 정해진 작업 묶음).[22]",
+     "**파이썬/R** — 인과추론·실험 분석 라이브러리(통계 모델·시계열).{추론}"
+    ]
+   },
+   "level": {
+    "basic": "SQL 조인·집계·윈도 함수, pandas 로 코호트 표",
+    "work": "Spark 로 대용량 로그를 처리하고 Airflow 로 매일 도는 지표 파이프라인을 만든다",
+    "team": "기기별 세션 정의 차이를 맞춘 지표 표를 직접 설계·운영한다[3][8]"
+   },
+   "how_far": "데이터 엔지니어가 원천 표를 만들고, 이 자리는 그 위의 분석용 표와 매일 도는 작업을 직접 만드는 수준입니다.{추론}",
+   "refs": [
+    3,
+    8,
+    9,
+    22
+   ],
+   "study": [
+    "learning-spark-ko",
+    "airflow-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Deep expertise in statistical analysis, causal inference, experimentation, and measurement methodologies, with a track record of applying these techniques to shape product strategy and drive business outcomes.",
+   "short": "통계·인과추론·실험·측정 방법에 깊고, 그걸로 실제 제품 전략과 사업 결과를 바꾼 실적이 있다.",
+   "why": "업무 줄의 절반(인과 레버·실험·A/B 가 안 되는 곳의 측정·실험 기준)이 이 요건에 기대고 있습니다.[1] '실적(track record)'을 따로 적어, 방법을 아는 것보다 그 방법으로 결정을 바꾼 사례를 묻습니다.{추론}",
+   "level": {
+    "basic": "A/B 시험 설계·검정력·신뢰구간",
+    "work": "DiD·회귀 불연속·성향 점수 같은 준실험을 실제 자료에 써 봤다",
+    "team": "A/B 가 안 되는 기기 투자를 합성 대조·시계열 방법으로 재고 그 결과로 투자 방향을 바꿨다[12][13]"
+   },
+   "how_far": "면접에서는 방법 이름보다 '그 결과로 무엇이 바뀌었나'를 숫자로 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    1,
+    10,
+    12,
+    13
+   ],
+   "study": [
+    "the-effect",
+    "facure-ko",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ability to independently lead ambiguous, high-impact problem spaces, applying first-principles thinking to develop novel frameworks, approaches, and solutions.",
+   "short": "정해진 답이 없는 큰 문제를 혼자 이끌고, 기본 원리부터 따져 새 틀을 만든 경험.",
+   "why": "회사는 Web Play·Roblox Everywhere(다른 앱스토어로 게임을 내보내기) 같은 새 기기·유통 계획을 밝혔습니다.[2] 처음 하는 일이라 기존 지표 틀이 맞지 않을 수 있습니다.{추론}",
+   "how_far": "'first-principles'는 '남들이 어떻게 재나'보다 '이 숫자가 무엇을 뜻하나'부터 따지는 태도로 읽힙니다.{추론} 예: 웹에서 링크로 들어온 사람을 DAU 로 셀 때 앱 사용자와 같은 기준이 맞는지부터 정하기.{추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven ability to influence across Product, Engineering, Design, Data Science, and leadership, shaping strategy, prioritizing investments, and driving alignment across organizational boundaries.",
+   "short": "제품·엔지니어링·디자인·데이터·리더십을 설득해 전략과 투자 순서를 정하게 만든 실적.",
+   "why": "이 팀은 모바일·데스크톱·콘솔·새 기기 팀과 같이 일하고[1], 기기마다 엔지니어링 비용이 큰 결정(전용 빌드·새 기기 지원)이 걸려 있습니다.[4]{추론}",
+   "how_far": "권한 없이 숫자와 문서로 여러 조직을 한 방향으로 모아 본 경험을 묻습니다.[20]{추론}",
+   "refs": [
+    1,
+    4,
+    20
+   ],
+   "study": [
+    "staffeng"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Exceptional communication and storytelling skills, with the ability to distill complex, high-dimensional problems into clear insights and actionable recommendations for both technical and executive audiences.",
+   "short": "기기×연령×나라처럼 차원이 많은 문제를, 기술자와 경영진 모두 알아듣는 한 줄 결론과 권고로 줄여 말한다.",
+   "why": "기기별 숫자는 기기 × 연령층 × 나라 × 앱 버전으로 쉽게 수백 칸이 됩니다.{추론} 회사도 주주 서한에서 연령층·나라별 숫자를 골라 이야기로 엮어 보입니다.[2]",
+   "how_far": "'어느 기기의 무엇이 얼마나, 그래서 무엇을 하자' 순서의 한 쪽 요약과, 그걸 받치는 그림 하나를 만들 수 있으면 됩니다.[21]{추론}",
+   "refs": [
+    2,
+    21
+   ],
+   "study": [
+    "swd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+   "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고 주식·복지도 받는다.",
+   "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[16] 범위는 연 26만 3,670 ~ 32만 2,820달러입니다.[1]",
+   "how_far": "실제 기본급은 범위 밖일 수 있고, 주식 보상은 금액 없이 대상이라고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+   "refs": [
+    1,
+    16
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "사용자 앱에서 A/B 시험 기준(성공 지표·가드레일·출시 기준)을 세워 여러 팀이 쓰게 해 본 사람[10]",
+   "새 기능·새 시장 출시처럼 무작위 배정이 안 되는 결정을 DiD·합성 대조로 재 본 사람[12][13]",
+   "모바일·콘솔·PC 처럼 기기별로 지표 정의가 다른 자료를 맞춰 본 사람[3]",
+   "Spark·Airflow 로 매일 도는 지표 파이프라인을 직접 만든 사람[9]"
+  ],
+  "hard": [
+   "업계 경력 8년 이상과 대학원 학위가 요건이다[1]",
+   "미국 샌머테이오 근무(화·수·목 출근), 일부 비자는 채용하지 못할 수 있다고 적었다[1]",
+   "기기별 사용자·매출 비중은 공시되지 않아 입사 전엔 앱스토어 매출 비중 정도로만 짐작할 수 있다[3]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "전체 DAU 당 매출이 올랐습니다. 사용자가 돈을 더 쓰게 된 걸까요?",
+   "a": "기기 구성 변화와 기기 안 변화를 가르는 계산 — 둘째 업무 줄의 예.{추론}"
+  },
+  {
+   "q": "크롬북 전용 빌드를 모든 크롬북 사용자에게 한 번에 냈습니다. 효과를 어떻게 재겠어요?",
+   "a": "비교할 기기 고르기·이중차분·평행 추세 점검·위약 검정.[4][12][24]"
+  },
+  {
+   "q": "콘솔에서 홈 화면 변경을 A/B 로 시험하려는데 표본이 모자랍니다. 무엇을 하겠어요?",
+   "a": "MDE 계산, CUPED 로 분산 줄이기, 기간 늘리기.[10][11]"
+  },
+  {
+   "q": "여러 팀이 각자 출시 기준을 씁니다. 공통 기준을 만들면 무엇을 넣겠어요?",
+   "a": "OEC·가드레일·사전 등록한 결정 규칙·기기별 계측 점검.[10]"
+  },
+  {
+   "q": "어제 콘솔 DAU 가 8% 빠졌습니다. 첫 한 시간 동안 무엇을 보나요?",
+   "a": "같은 요일 기준선 → 앱 버전·OS·나라·기기 모델로 쪼개기 — 감시 줄의 예.{추론}"
+  },
+  {
+   "q": "Web Play 로 링크를 눌러 들어온 사람을 DAU 에 넣어야 할까요?",
+   "a": "DAU 정의(계정 기준)와 앱 사용자와의 비교 가능성부터.[2][3]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "Roblox Careers · Senior Data Scientist, Consumer Apps",
+   "url": "https://careers.roblox.com/jobs/8127054",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문) — Data Science & Analytics 소개, Consumer Apps 팀(모바일·데스크톱·콘솔·TV·VR 앱 바탕), 업무 8줄·요건 7줄, 샌머테이오 기본급 $263,670~$322,820, 화·수·목 출근"
+  },
+  {
+   "n": 2,
+   "title": "Roblox Q3 2026 Earnings Shareholder Letter",
+   "url": "https://s27.q4cdn.com/984876518/files/content_files/Q3-2026-Earnings-Shareholder-Letter.pdf",
+   "kind": "company",
+   "note": "DAU 1억 3,800만(전년 −9%, 2년 +55%), 나이 확인 64%, O18 29%(미국 37%), 채팅·음성 DAU 전 분기 +24%, RFY 장기 잔존 최적화, 수수료 낮은 플랫폼 비중 증가로 결제 수수료 비율 하락, Web Play(웹어셈블리·크롬 먼저), Roblox Everywhere"
+  },
+  {
+   "n": 3,
+   "title": "Roblox Corporation Form 10-K (2025 회계연도)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+   "kind": "company",
+   "date": "2026-02-11",
+   "note": "Roblox Client 지원 기기(iOS·Android·Windows·Mac·Xbox·PlayStation·Chromebook·일부 VR), 매출의 29% 애플 앱스토어·15% 구글 플레이, 앱스토어·콘솔 수수료 최대/약 30%, DAU·플레이 시간·예약 매출·ABPDAU 정의, 세션은 기기마다 다르게 셀 수 있음"
+  },
+  {
+   "n": 4,
+   "title": "How Roblox improved performance to help grow Chromebook DAUs by 75% (ChromeOS 개발자)",
+   "url": "https://developers.google.com/chromeos/app-development/news/incredible-chromebook-user-growth-for-roblox?hl=en",
+   "kind": "reference",
+   "note": "구글 사례 글 — 전용 x86 빌드(성능 최대 99% 향상), 시작 순서·플래그 캐시로 진입 시간 단축, 메모리 부족 시 시야·그래픽 낮춰 OOM 감소, 크롬북 DAU 2024-06 → 2025-06 75% 증가"
+  },
+  {
+   "n": 5,
+   "title": "Roblox Creator Docs · Design for performance",
+   "url": "https://create.roblox.com/docs/performance-optimization/design",
+   "kind": "company",
+   "note": "저사양·모바일 기기 메모리 한계와 OOM, 기준 기기로 계속 시험, 그래픽 품질 자동 조정"
+  },
+  {
+   "n": 6,
+   "title": "Roblox Creator Docs · Experiments",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "kind": "company",
+   "note": "크리에이터용 A/B — 대조 + 변형 최대 2, 14~60일, 첫 GetValue 때 배정·고정, D1·D7 잔존·플레이 시간·ARPU, 초기 피해 감지(1만 명 이상), SRM 경보, MDE 표시"
+  },
+  {
+   "n": 7,
+   "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "kind": "company",
+   "date": "2026-06-15",
+   "note": "최고성장책임자 글 — 추천 목표를 7일 대리 지표에서 28일 관점으로"
+  },
+  {
+   "n": 8,
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "kind": "company",
+   "date": "2025-06-05",
+   "note": "이벤트별 스키마·Hive 표, Schema Registry, 3시간 SLA → 평균 약 15분"
+  },
+  {
+   "n": 9,
+   "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+   "url": "https://careers.roblox.com/jobs/8310779",
+   "kind": "posting",
+   "note": "같은 회사 분석 플랫폼 — Kafka·Flink·Spark/Hive·Airflow·Druid·StarRocks"
+  },
+  {
+   "n": 10,
+   "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "note": "OEC·가드레일·검정력·SRM·실험 신뢰도"
+  },
+  {
+   "n": 11,
+   "title": "Deng, Xu, Kohavi, Walker · Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (WSDM 2013)",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "kind": "reference",
+   "note": "CUPED — 실험 전 자료로 분산 줄이기"
+  },
+  {
+   "n": 12,
+   "title": "Abadie, Diamond, Hainmueller · Synthetic Control Methods for Comparative Case Studies (JASA 2010)",
+   "url": "https://doi.org/10.1198/jasa.2009.ap08746",
+   "kind": "reference",
+   "note": "여러 대조 단위의 가중 평균으로 '처치가 없었다면'을 만드는 합성 대조, 위약 검정"
+  },
+  {
+   "n": 13,
+   "title": "Brodersen et al. · Inferring Causal Impact Using Bayesian Structural Time-Series Models (Annals of Applied Statistics 2015)",
+   "url": "https://doi.org/10.1214/14-AOAS788",
+   "kind": "reference",
+   "note": "구글 — 개입 전 시계열로 개입 후를 예측해 효과 추정(CausalImpact)"
+  },
+  {
+   "n": 14,
+   "title": "Roblox Careers · Total Rewards",
+   "url": "https://careers.roblox.com/total-rewards",
+   "kind": "company",
+   "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(2026-12 확인)"
+  },
+  {
+   "n": 15,
+   "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+   "kind": "company",
+   "date": "2026-11",
+   "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+  },
+  {
+   "n": 16,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 17,
+   "title": "Roblox Careers · Senior Data Scientist, Ads Systems",
+   "url": "https://careers.roblox.com/jobs/8412794",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 4년 이상·대학원, 기본급 $221,380~$263,670"
+  },
+  {
+   "n": 18,
+   "title": "Roblox Careers · Senior Data Scientist, Monetary Policy",
+   "url": "https://careers.roblox.com/jobs/8240745",
+   "kind": "posting",
+   "note": "같은 회사 시니어 데이터 과학자 — 5년 이상·석박사, 기본급 $263,670~$322,820"
+  },
+  {
+   "n": 19,
+   "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+   "url": "https://careers.roblox.com/jobs/8072244",
+   "kind": "posting",
+   "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+  },
+  {
+   "n": 20,
+   "title": "Will Larson · Staff Engineer: Leadership beyond the management track (2021)",
+   "url": "https://staffeng.com/book",
+   "kind": "reference",
+   "note": "권한 없이 여러 조직을 이끄는 법 — 기술 전략·설계 기록·정렬"
+  },
+  {
+   "n": 21,
+   "title": "Cole Nussbaumer Knaflic · Storytelling with Data (Wiley, 2015)",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "kind": "reference",
+   "note": "청중·핵심 한 줄·그림 고르기·잡음 빼기"
+  },
+  {
+   "n": 22,
+   "title": "Apache Airflow 문서 · Core Concepts",
+   "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/index.html",
+   "kind": "reference",
+   "note": "DAG·작업·일정 — 매일 도는 지표 작업"
+  },
+  {
+   "n": 23,
+   "title": "Roblox is finally coming to PlayStation in October (Engadget)",
+   "url": "https://www.engadget.com/roblox-is-finally-coming-to-playstation-in-october-190256770.html",
+   "kind": "news",
+   "date": "2023-09",
+   "note": "RDC 2023 발표 — PS4·PS5 2023년 10월 출시, 전체 게임 목록 이용"
+  },
+  {
+   "n": 24,
+   "title": "Nick Huntington-Klein · The Effect: An Introduction to Research Design and Causality",
+   "url": "https://theeffectbook.net/",
+   "kind": "reference",
+   "note": "이중차분·합성 대조·회귀 불연속 등 연구 설계 교재(웹판 무료)"
+  }
+ ],
+ "resources": [
+  {
+   "id": "rbx-q3-2026",
+   "title": "Roblox Q3 2026 Earnings Shareholder Letter",
+   "by": "Roblox · 2026",
+   "kind": "doc",
+   "url": "https://s27.q4cdn.com/984876518/files/content_files/Q3-2026-Earnings-Shareholder-Letter.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 지금 보는 숫자(DAU·연령층·나라·1시간당 예약 매출)와 기기 계획(Web Play·Everywhere) — 기기별 성과·목표 줄의 출발점."
+  },
+  {
+   "id": "chromeos-case",
+   "title": "How Roblox improved performance to help grow Chromebook DAUs by 75%",
+   "by": "Google ChromeOS",
+   "kind": "doc",
+   "url": "https://developers.google.com/chromeos/app-development/news/incredible-chromebook-user-growth-for-roblox?hl=en",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "기기 하나에 성능 투자를 하고 DAU·잔존이 움직인 실제 사례 — '기기 레버' 줄을 한 장으로."
+  },
+  {
+   "id": "rbx-perf-design",
+   "title": "Roblox Creator Docs · Design for performance",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/performance-optimization/design",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "저사양 기기에서 무엇이 깨지는지(메모리·OOM·그래픽 자동 조정) — 기기별 행동 차이를 해석할 때 바탕."
+  },
+  {
+   "id": "rbx-experiments",
+   "title": "Roblox Creator Docs · Experiments",
+   "by": "Roblox",
+   "kind": "doc",
+   "url": "https://create.roblox.com/docs/production/experiments",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 실험을 어떻게 설계해 내놓는지(배정·기간·SRM·초기 피해 감지) — 실험 업무 줄의 회사 쪽 보기."
+  },
+  {
+   "id": "rbx-discovery-2026",
+   "title": "Optimizing Discovery So Great Games Reach Millions of Players on Roblox",
+   "by": "Roblox · 2026",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2026/06/optimizing-discovery-great-games-reach-millions-players-roblox",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "성공 지표를 무엇으로 두느냐가 결정을 바꾼 회사 사례 — 성공 지표·출시 기준 줄."
+  },
+  {
+   "id": "rbx-analytics-2t",
+   "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+   "by": "Roblox · 2025",
+   "kind": "doc",
+   "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 자리가 쓰는 이벤트 자료가 어떻게 쌓이고 얼마나 빨리 오는지 — 감시·진단 줄의 바탕."
+  },
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 (이기홍·김기영 옮김) · 에이콘출판 · 2022",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=A%2FB%20%ED%85%8C%EC%8A%A4%ED%8A%B8%20%EC%BD%94%ED%95%98%EB%B9%84",
+   "lang": "ko",
+   "level": "실무",
+   "why": "OEC·가드레일·검정력·SRM — 실험 설계·출시 기준 줄을 한국어로."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠레 · 한빛미디어 · 2024",
+   "kind": "book",
+   "url": "https://www.hanbit.co.kr/search/search_list.html?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "lang": "ko",
+   "level": "실무",
+   "why": "이중차분·합성 대조·CUPED 를 파이썬으로 — 'A/B 가 안 되는 곳' 측정 줄."
+  },
+  {
+   "id": "the-effect",
+   "title": "The Effect: An Introduction to Research Design and Causality",
+   "by": "Nick Huntington-Klein",
+   "kind": "book",
+   "url": "https://theeffectbook.net/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "준실험 설계를 가정부터 차근차근 — 기기 출시 효과를 재는 방법 고르기."
+  },
+  {
+   "id": "cuped",
+   "title": "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data",
+   "by": "Alex Deng 외 · WSDM 2013",
+   "kind": "doc",
+   "url": "https://doi.org/10.1145/2433396.2433413",
+   "lang": "en",
+   "level": "심화",
+   "why": "작은 기기에서 표본이 모자랄 때 분산을 줄이는 표준 방법."
+  },
+  {
+   "id": "learning-spark-ko",
+   "title": "러닝 스파크 (개정판)",
+   "by": "쥘 S. 담지 외 · 박종영·이성수 옮김 · 제이펍",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%9F%AC%EB%8B%9D%20%EC%8A%A4%ED%8C%8C%ED%81%AC",
+   "lang": "ko",
+   "level": "실무",
+   "why": "Spark SQL·DataFrame 으로 대용량 세션 로그를 묶는 법 — 기술 요건 줄."
+  },
+  {
+   "id": "airflow-book",
+   "title": "Apache Airflow 기반의 데이터 파이프라인",
+   "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+   "lang": "ko",
+   "level": "실무",
+   "why": "매일 도는 지표·감시 작업을 DAG 로 — 기술 요건·감시 줄."
+  },
+  {
+   "id": "staffeng",
+   "title": "Staff Engineer: Leadership beyond the management track",
+   "by": "Will Larson · 2021",
+   "kind": "book",
+   "url": "https://staffeng.com/book",
+   "lang": "en",
+   "level": "심화",
+   "why": "권한 없이 여러 조직을 한 방향으로 모으는 법 — 영향력 요건 줄."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data: A Data Visualization Guide for Business Professionals",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/storytelling-with-data-a-data-visualization-guide-for-business-professionals-p-9781119002253",
+   "lang": "en",
+   "level": "입문",
+   "why": "차원 많은 숫자를 경영진용 한 줄·그림 하나로 줄이는 법 — 전달 요건 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "로블록스 기기 지도 그리기",
+   "time": "1주",
+   "goal": "로블록스가 도는 기기와 기기마다 다른 사업·기술 조건을 한 장으로 설명할 수 있다.",
+   "task": "10-K·3분기 서한·크롬북 사례에서 기기 목록·앱스토어 비중·수수료·성능 이슈를 모아 '기기 × (사용자·매출·마진·성능 위험)' 표를 만든다.",
+   "resources": [
+    "rbx-q3-2026",
+    "chromeos-case",
+    "rbx-perf-design"
+   ]
+  },
+  {
+   "title": "기기별 지표 파이프라인",
+   "time": "2주",
+   "goal": "가상 세션 로그로 기기별 DAU·7일 잔존·1인당 매출을 매일 계산한다.",
+   "task": "가상 사용자 10만 명(기기·나이층·나라·세션·결제)을 만들어 Spark SQL 로 기기별 지표 표를 만들고, Airflow DAG 로 매일 다시 돌린다. 전체 변화를 구성·비율로 쪼개는 칸도 넣는다.",
+   "resources": [
+    "learning-spark-ko",
+    "airflow-book",
+    "rbx-analytics-2t"
+   ]
+  },
+  {
+   "title": "A/B 시험 설계와 출시 기준",
+   "time": "2주",
+   "goal": "표본 계산·가드레일·SRM 점검을 갖춘 실험 설계 문서와 출시 기준표를 쓴다.",
+   "task": "'홈 화면 첫 진입 단축'을 가정해 목표 지표·가드레일(강제 종료율)·기기 층 배정·필요 표본을 적고, 가상 결과에 CUPED 를 적용해 신뢰구간이 얼마나 좁아지는지 보인다.",
+   "resources": [
+    "kohavi-ko",
+    "rbx-experiments",
+    "cuped"
+   ]
+  },
+  {
+   "title": "A/B 가 안 되는 출시 재기",
+   "time": "3주",
+   "goal": "새 기기 출시·전용 빌드의 효과를 이중차분·합성 대조로 추정하고 가정을 점검한다.",
+   "task": "2단계 가상 자료에 '한 기기만 전용 빌드' 사건을 넣어 DiD·합성 대조·CausalImpact 로 각각 효과를 내고, 가짜 출시일 위약 검정으로 0 이 나오는지 확인한다.",
+   "resources": [
+    "the-effect",
+    "facure-ko"
+   ]
+  },
+  {
+   "title": "경영진용 한 쪽 권고",
+   "time": "1주",
+   "goal": "기기 × 연령 × 나라 결과를 한 줄 결론과 그림 하나로 줄인다.",
+   "task": "4단계 결과로 '어느 기기에 다음 분기 무엇을 투자할지' 한 쪽 권고문과 그림 하나를 만든다.",
+   "resources": [
+    "swd",
+    "staffeng"
+   ]
+  }
+ ],
+ "caveat": "Consumer Apps 데이터 과학 팀 자체의 발표·기술 블로그는 찾지 못했습니다. 회사 공시(10-K·3분기 주주 서한)·크리에이터 문서·회사 기술 글과, 구글이 정리한 크롬북 사례로 이 자리가 다루는 기기·숫자를 보였습니다. 기기별 사용자·매출 비중과 회사 안의 인과추론 방법은 공개되지 않아 학술 논문·교재로 '보통 이런 것'을 보였습니다. 넷플릭스 준실험 글은 접근이 막혀 쓰지 않았습니다. 플레이스테이션 출시는 회사 원문을 못 찾아 보도로 인용했습니다.",
+ "pay": {
+  "summary": "공고에 샌머테이오 기본급 **연 26만 3,670 ~ 32만 2,820달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 회사 Monetary Policy 시니어 데이터 과학자와 같은 범위, Ads Systems 시니어보다 한 칸 위, 신입 엔지니어(15만 3천)의 약 1.7~2.1배다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $263,670",
+    "basis": "공고 · 2026년",
+    "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $322,820",
+    "basis": "공고 · 2026년",
+    "note": "같은 범위의 위 끝 [1]"
+   },
+   {
+    "label": "주식 보상",
+    "value": "금액 없음(정규직 모두 대상)",
+    "basis": "공고 · 회사 보상 안내",
+    "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [14]"
+   },
+   {
+    "label": "같은 회사 Monetary Policy 시니어 데이터 과학자",
+    "value": "연 $263,670 ~ $322,820",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "5년 이상 요구, 같은 범위 [18]"
+   },
+   {
+    "label": "같은 회사 Ads Systems 시니어 데이터 과학자",
+    "value": "연 $221,380 ~ $263,670",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "4년 이상 요구 [17]"
+   },
+   {
+    "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+    "value": "연 $153,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [19]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [16]. 같은 'Senior' 제목이라도 요구 경력(4·5·8년)에 따라 범위가 갈린다 [1][17][18]. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+   },
+   {
+    "name": "401(k)",
+    "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "15% 할인, 24개월 소급 기준가"
+   },
+   {
+    "name": "주식 보상",
+    "detail": "분기마다 새로 주는 방식"
+   },
+   {
+    "name": "생활비 계좌",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "휴대폰 지원",
+    "detail": "연 1,200달러"
+   },
+   {
+    "name": "어디서나 근무",
+    "detail": "연 최대 8주"
+   },
+   {
+    "name": "기부 매칭",
+    "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+   },
+   {
+    "name": "출퇴근",
+    "detail": "칼트레인 GoPass"
+   },
+   {
+    "name": "본사",
+    "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+   }
+  ],
+  "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [14]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+ },
+ "location": {
+  "name": "Roblox 본사(샌머테이오)",
+  "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+  "postal": "94403",
+  "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+  "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [14]",
+  "note": "주소는 회사 SEC 분기보고서 표지다 [15]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+ }
+}

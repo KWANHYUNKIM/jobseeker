@@ -1,0 +1,996 @@
+{
+  "id": "roblox-realtime-engine-senior-cpp",
+  "company": "Roblox",
+  "role": "시니어 C++ 엔지니어, 실시간 엔진",
+  "team": "Engine · Geometry Scalability 팀",
+  "jobs": [
+    "ats-greenhouse:roblox:8204785"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "아바타와 게임 세계의 **3D 모양(메시)을 기기에 맞게 줄이고·바꾸고·조금씩 내려받아 띄우는** 엔진 기능을 C++ 로 만드는 시니어 자리입니다. 공고는 메시 처리·LOD(멀리 있으면 더 단순한 모양으로 바꾸기)·트랜스코딩(서버에서 기기용 형식으로 바꾸기)·스트리밍·실행 중 불러오기를 직접 적었습니다.[1]",
+    "env": "팀 이름은 Geometry Scalability 이고, 큰 고화질 세계와 여러 명이 함께하는 게임이 **폰과 저가 기기에서도 부드럽게** 돌게 하는 것이 목표라고 공고가 밝혔습니다.[1] 회사는 같은 빌드로 2GB 램 안드로이드부터 PC·콘솔까지 돌리고[11], 이 팀이 이름을 건 공지로 SLIM(세계를 자동으로 가볍게 만드는 시스템)·메시 스트리밍·텍스처 스트리밍을 차례로 내놓았습니다.[6][7][8] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "'누가 만들었는지 모를 무거운 세계'를 **사람 손 없이 폰에서 돌게 줄이는 사람**. C++ 8년 이상과 메시·LOD·GPU/클라이언트 성능 중 하나 이상을 실제로 출시해 본 경험을 요구합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and ship 3D engine systems for avatar and environment geometry, including mesh processing, level of detail, transcoding, streaming, runtime loading, and related performance systems.",
+      "short": "아바타·세계의 메시를 줄이고(LOD), 서버에서 기기용으로 바꾸고, 필요한 만큼만 내려받아 띄우는 엔진 기능을 만드는 일.",
+      "why": "Roblox 의 세계는 회사가 아니라 수많은 제작자가 만들고, 매일 메시 약 120만 개·이미지 약 160만 개가 새로 올라옵니다.[3] 회사는 미리 굽기(bake)나 손 최적화를 기대할 수 없다는 원칙을 세웠습니다.[12] 그래서 **'무거운 원본 → 기기마다 맞는 가벼운 모양'을 엔진과 클라우드가 자동으로 만드는 일**이 이 팀의 몫이고, 공고는 이것이 Roblox 가 아이들 게임에서 누구나 하고 싶은 게임으로 '나이를 올리는' CEO 급 우선순위라고 적었습니다.[1]",
+      "actually": {
+        "intro": "이 팀(Geometry)이 이름을 건 공지와 발표로 공개된 실제 시스템입니다.",
+        "items": [
+          "**SLIM** — 멀리 있는 모델의 부품들을 합쳐 속에 가려진 면을 지우고, 메시·텍스처의 여러 LOD 를 클라우드에서 만듭니다. 예시 장면의 삼각형이 2,000만 → 335만, 그리기 호출이 2,402 → 1,454 로 줄었고, 자동차 한 대는 메시 112개·텍스처 24장이 메시 1개·텍스처 4장이 됐습니다.[4]",
+          "**세 구역** — 가까운 곳은 원래 부품 그대로, 중간은 원래 부품과 SLIM 중 싼 쪽, 먼 곳은 가벼운 SLIM 만 그립니다. 실행 중에는 'Harmony' 가 매 프레임 메모리·CPU/GPU 부하·대역폭을 보고 조절합니다.[4][5]",
+          "**메시 스트리밍과 새 클라우드 LOD(2026-04)** — 모든 메시가 새 LOD 변환기를 거치고, 거리·화면 크기로 메시마다 단계를 고르며, 메시 예산을 둬서 메모리 부족 크래시를 줄입니다. 한 장면에서 삼각형이 약 108만 → 약 40만이 됐습니다.[7]",
+          "**텍스처 스트리밍(2025-12)** — 밉(작게 줄인 사본)을 필요할 때 받아 옵니다. 도시 시험 장면에서 기본 화질까지 20.6초 → 3.0초, 텍스처 메모리 280MB → 155MB 가 됐습니다.[8]",
+          "**아바타 SLIM** — 먼 거리에서 아바타 여럿을 가볍게 그려, 예시 장면이 약 260만 삼각형·6만 객체 → 약 17만 삼각형·4천 객체가 됐습니다. 지금은 표준 R15 아바타만 됩니다.[5]",
+          "**기기별 예산** — 같은 장면을 데스크톱 470만·태블릿 240만·폰 110만 삼각형으로 맞추고, 모양이 같은 모델은 해시가 같아 다른 게임 사이에서도 결과를 다시 씁니다.[3]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "제작자가 올린 모델이 폰 화면에 뜨기까지 (회사 공지·발표를 이어 붙인 것)",
+          "steps": [
+            "제작 · 제작자가 Studio 에서 부품·메시로 모델을 만들고 LevelOfDetail 을 SLIM 으로 둔다[5]",
+            "발행 · 게임을 올리면 클라우드 변환이 처음 한 번 돌기 시작한다(몇 분 걸릴 수 있다)[5]",
+            "합치기·지우기 · 부품을 한 좌표계로 굽고, 밖에서 안 보이는 삼각형을 광선으로 찾아 지운다[3]",
+            "줄이기 · 이차 오차로 단계별 LOD 메시와 텍스처 밉을 만든다[3][7]",
+            "캐시 · 같은 모양은 해시로 다시 쓰고 CDN 에 둔다[3][8]",
+            "스트리밍 · 클라이언트가 거리·화면 크기·예산으로 단계를 골라 받는다[7]",
+            "실행 중 조절 · 기기 상태를 보고 매 프레임 구역과 품질을 바꾼다[4]"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "examples": [
+        {
+          "title": "화면에 비치는 크기로 LOD 단계 고르기 (가상 장면)",
+          "lang": "python",
+          "code": "import math, random\nH, fov = 1080, math.radians(70)          # 세로 1080 픽셀, 세로 시야각 70도\nlods = [40_000, 10_000, 2_500, 600]      # LOD0~3 삼각형 수(가상)\ndef pixels(radius, dist):\n    return radius / (dist * math.tan(fov / 2)) * H\ndef pick(px):                            # 반지름이 화면에서 몇 픽셀이냐로 단계 결정\n    return 0 if px > 200 else 1 if px > 60 else 2 if px > 15 else 3\nfor d in (5, 20, 80, 300):\n    px = pixels(2.0, d)\n    print(f\"거리 {d:>3}m: 화면 반지름 {px:6.1f}px → LOD{pick(px)} ({lods[pick(px)]:,} 삼각형)\")\nrandom.seed(1)\nds = [random.uniform(10, 600) for _ in range(300)]   # 같은 건물 300채\nfull = 300 * lods[0]\nlod = sum(lods[pick(pixels(2.0, d))] for d in ds)\nprint(f\"전부 LOD0: {full:,} / 화면 크기로 고름: {lod:,} ({lod/full:.1%})\")",
+          "body": "출력:\n거리   5m: 화면 반지름  617.0px → LOD0 (40,000 삼각형)\n거리  20m: 화면 반지름  154.2px → LOD1 (10,000 삼각형)\n거리  80m: 화면 반지름   38.6px → LOD2 (2,500 삼각형)\n거리 300m: 화면 반지름   10.3px → LOD3 (600 삼각형)\n전부 LOD0: 12,000,000 / 화면 크기로 고름: 679,500 (5.7%)\n\n숫자는 모두 가상입니다. Roblox 의 메시 스트리밍도 '거리와 화면 크기'로 메시마다 단계를 고른다고 밝혔고[7], 실제로는 여기에 메모리 예산과 내려받기 순서가 더해집니다.[3][7]"
+        }
+      ],
+      "how_far": "시니어 자리라 알고리즘 하나보다 **'변환(클라우드) — 저장·캐시 — 스트리밍 — 실행 중 선택' 중 한 칸을 끝까지 맡아 내놓는 것**이 기대치로 보입니다.{추론} 최소선은 LOD 를 고르는 기준(거리·화면 크기·예산)과 그 단계를 만드는 방법(메시 줄이기·텍스처 밉)을 둘 다 설명할 수 있는 것입니다.[3][7]",
+      "refs": [
+        1,
+        3,
+        4,
+        5,
+        7,
+        8,
+        11,
+        12
+      ],
+      "study": [
+        "rbx-slim-talk",
+        "rbx-slim-news",
+        "rbx-mesh-streaming",
+        "meshoptimizer"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with other teams (Rendering, Avatar, Studio) and external developers so that the features you build are directly usable to create amazing experiences.",
+      "short": "렌더링·아바타·Studio 팀, 그리고 바깥 제작자가 그 기능을 바로 쓸 수 있게 맞춰 내는 일.",
+      "why": "이 팀의 결과물은 혼자 완성되지 않습니다. 텍스처 스트리밍은 렌더링·Geometry·콘텐츠 플랫폼 팀 이름으로[8], 메시 스트리밍은 렌더링·Geometry 팀 이름으로 공지됐습니다.[7] 같은 팀의 매니저 공고도 렌더링·아바타·물리·콘텐츠 플랫폼·엔진 인프라와 여러 해짜리 확장성 과제를 함께 한다고 적었습니다.[2]",
+      "actually": {
+        "intro": "공지에서 보이는 '다른 팀·제작자와 맞추는 일'입니다.",
+        "items": [
+          "**제작자에게 쓰는 법 알리기** — SLIM 은 StreamingEnabled·발행된 게임·Team Create 가 있어야 하고, 모델은 Folder 가 아니라 Model 로 묶어야 한다는 조건을 문서와 공지로 밝혔습니다.[5][6]",
+          "**한계를 먼저 공개하기** — 겹친 면의 깜빡임(z-fighting)은 부품을 약 0.01 스터드 떼면 풀리고, 기본 재질은 UV 를 다시 만들어 무늬가 조금 달라질 수 있다고 적었습니다.[5]",
+          "**단계적 공개** — 메시 스트리밍은 1단계 선택 참여 → 2단계 기본 켜짐(끌 수 있음) → 3단계 끌 수 없음, 그리고 속성 자체를 없애는 순서로 계획을 알렸습니다.[7]",
+          "**아바타 팀과** — 아바타 SLIM 은 R15 표준 아바타만 되고, 몸 전체 애니메이션은 뼈 복제 타이밍 때문에 흠이 보일 수 있어 고치는 중이라고 밝혔습니다.[5]",
+          "**옛 기능 정리** — SLIM 이 예전 모델 LOD(StreamingMesh)를 결국 대신한다고 공지했습니다.[6][9]"
+        ]
+      },
+      "how_far": "다른 팀 코드를 직접 고치기보다 **'이 기능을 제작자가 어떤 조건에서 켜고, 무엇이 깨질 수 있나'를 문서·공지로 쓸 수 있을 만큼 정리하는 것**까지가 이 줄의 뜻으로 보입니다.[5][6] {추론}",
+      "refs": [
+        2,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "study": [
+        "rbx-slim-docs",
+        "rbx-mesh-streaming",
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Profile and improve the performance of our game engine across a wide range of devices, with particular attention to mobile.",
+      "short": "여러 기기, 특히 폰에서 엔진의 프레임 시간·메모리를 재고 줄이는 일.",
+      "why": "회사는 약 10만 종 기기를 대상으로 하며 대부분이 저전력·오래된 기기라고 밝혔고[12], 2GB 램 안드로이드도 같은 빌드로 돌린다고 말했습니다.[11] 메시 스트리밍에 '메시 예산'을 넣은 이유도 메모리 부족 크래시를 줄이기 위해서라고 적었습니다.[7]",
+      "actually": {
+        "intro": "회사가 공개한 '폰에서 재고 줄이기'의 예입니다.",
+        "items": [
+          "**텍스처 메모리** — 텍스처 스트리밍으로 도시 장면 텍스처 메모리가 280MB → 155MB, 전체 내려받기가 236MB → 110MB 가 됐습니다. 램 3.5GB 미만 저가 안드로이드에서는 4K 텍스처를 끕니다.[8]",
+          "**CPU 렌더 준비** — 안드로이드 시험 장면(그리기 호출 840번)에서 GLES 38ms → Vulkan 13ms 로 줄인 사례가 있습니다. 그리기 호출 수가 곧 CPU 비용이라는 뜻입니다.[18]",
+          "**타일 GPU 아끼기** — 모바일 GPU 는 메모리 대역폭이 곧 전력·발열이라, 렌더 타깃을 메모리에 안 쓰고 넘기는 식의 습관이 따로 정리돼 있습니다(다른 곳의 공개 자료).[30]",
+          "**프레임 분석** — MicroProfiler 로 모바일 기기의 프레임을 잡아 '작업·렌더·GPU 대기' 중 무엇이 긴지 가릅니다.[13]",
+          "**시간 나누기** — 무거운 일을 한 프레임에 몰지 않고 프레임마다 정해진 예산만큼만 합니다.[12]",
+          "**기존 기능의 버그** — 메시 스트리밍을 켰을 때 끊김(stutter)이나 낮은 LOD 에 멈춰 있는 현상이 제작자 신고로 올라옵니다. 이것을 재현하고 고치는 일도 포함됩니다.[7] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 불러오기 일을 한 프레임에 몰 때 vs 나눌 때 (가상 프레임 시간)",
+          "lang": "python",
+          "code": "import random, statistics\nrandom.seed(7)\nbudget = 1000 / 30                                  # 30fps 한 프레임 33.3ms\nbase = [random.gauss(24, 2) for _ in range(600)]    # 20초 동안의 평소 프레임(가상)\nloads = random.sample(range(600), 12)               # 메시 12개를 받아 푸는 순간\ndef report(name, ft):\n    s = sorted(ft)\n    p99 = s[int(len(s) * 0.99)]\n    over = sum(t > budget for t in ft)\n    print(f\"{name}: 평균 {statistics.mean(ft):5.1f}ms · p99 {p99:5.1f}ms · 최대 {max(ft):5.1f}ms · 33.3ms 넘은 프레임 {over}개\")\na = [t + (40 if i in loads else 0) for i, t in enumerate(base)]   # ① 한 프레임에 통째로\nb = base[:]                                                        # ② 4ms 씩 10프레임에\nfor i in loads:\n    for k in range(10):\n        if i + k < 600: b[i + k] += 4\nreport(\"통째로\", a); report(\"나눠서\", b)",
+          "body": "출력:\n통째로: 평균  24.9ms · p99  62.7ms · 최대  67.0ms · 33.3ms 넘은 프레임 12개\n나눠서: 평균  24.9ms · p99  33.4ms · 최대  36.6ms · 33.3ms 넘은 프레임 7개\n\n평균은 같아도 끊김(p99·최대)은 크게 다릅니다. 숫자는 가상이고, '프레임마다 예산만큼만 한다'는 원칙은 회사 발표에 있습니다.[12]"
+        }
+      ],
+      "how_far": "**평균이 아니라 p99·최대 프레임 시간과 메모리 최고점을 기기 등급별로 보는 것**이 출발점입니다.[13] {추론} 최소선은 MicroProfiler 같은 도구로 한 번의 끊김을 '어느 스레드의 어떤 일'까지 좁혀 본 경험입니다.[13] {추론}",
+      "refs": [
+        7,
+        8,
+        11,
+        12,
+        13,
+        18,
+        30
+      ],
+      "study": [
+        "microprofiler",
+        "rbx-techtalk26",
+        "arm-vk-bp",
+        "rbx-texture-streaming"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead by example: drive projects end-to-end, mentor other engineers, and help set a high bar for technical quality and code health on the team.",
+      "short": "과제를 처음부터 공개·정리까지 끌고 가고, 후배를 가르치고, 코드 품질 기준을 세우는 일.",
+      "why": "이 팀의 기능은 몇 달에 걸쳐 단계별로 나갑니다 — SLIM 은 2025-10 클라이언트 베타, 12월 전 플랫폼 지원으로 넓혔고[6], 메시 스트리밍은 세 단계 공개를 계획했습니다.[7] 매니저 공고는 이 팀이 시니어·스태프 C++ 엔지니어로 이뤄져 있다고 적었습니다.[2]",
+      "actually": {
+        "intro": "한 기능의 '처음부터 끝까지'에 실제로 들어간 일입니다.",
+        "items": [
+          "베타 공지 — 무엇이 되고 안 되는지, 플랫폼별 상태(초록·노랑)를 표로 알립니다.[6][8]",
+          "되돌리기 어려운 변경 다루기 — 2023년 모델 LOD 개선 때는 한 번 저장하면 되돌릴 수 없다고 미리 경고했습니다.[9]",
+          "장애 대응 — 2026-02 에는 SLIM 변환기가 멈췄다가 다시 돌아왔다는 갱신이 붙었습니다. 클라우드 변환도 이 팀 기능의 일부라는 뜻입니다.[6]",
+          "정리 — 예전 StreamingMesh·RenderFidelity 같은 옛 경로를 새 시스템으로 바꾸고 속성을 없앱니다.[6][7]",
+          "코드 품질 — 큰 C++ 코드베이스에서 바꾼 것을 안전하게 넣으려면 작은 단위 시험과 대규모 변경 도구가 필요하다는 것은 다른 큰 회사의 공개 책에서도 같은 이야기입니다.[27]"
+        ]
+      },
+      "how_far": "설계 문서 → 베타 → 지표 확인 → 기본값 전환 → 옛 경로 삭제까지 **한 사람이 이어서 책임지는 것**이 기대치로 보입니다.{추론} 멘토링은 코드 리뷰에서 '왜 이렇게 하는지'를 글로 남기는 정도부터 시작합니다.[26] {추론}",
+      "refs": [
+        2,
+        6,
+        7,
+        8,
+        9,
+        26,
+        27
+      ],
+      "study": [
+        "staffeng",
+        "swe-at-google"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Proven Expertise: 8+ years of professional experience building and shipping high-performance systems in domains such as game engines, real-time simulation, robotics, AR/VR, or similar.",
+      "short": "게임 엔진·실시간 시뮬레이션·로봇·AR/VR 같은 고성능 시스템을 8년 이상 만들어 출시한 경력.",
+      "why": "공고가 게임 엔진만이 아니라 로봇·AR/VR·실시간 시뮬레이션도 같은 경력으로 친다고 적었습니다.[1] 공통점은 **정해진 시간(한 프레임·한 제어 주기) 안에 반드시 끝나야 하는 코드**를 다뤘다는 것입니다.{추론}",
+      "actually": {
+        "intro": "분야별로 이 자리에 옮겨 오는 경험입니다.{추론}",
+        "items": [
+          "게임 엔진 — LOD·스트리밍·자산 파이프라인을 직접 다뤄 봤다면 가장 가깝습니다.[1]",
+          "로봇·자율주행 — 점 구름·지도 같은 큰 공간 데이터를 실시간으로 다루는 경험이 메시·공간 자료 구조로 옮겨 옵니다.{추론}",
+          "AR/VR — 프레임 시간이 조금만 흔들려도 멀미가 나는 환경에서 예산을 지켜 본 경험입니다.{추론}",
+          "'출시(shipping)' — 실험실 코드가 아니라 많은 사용자의 기기에서 돈 시스템이라는 뜻입니다.[1]"
+        ]
+      },
+      "how_far": "8년은 공고가 정한 최소선입니다.[1] 연수보다 **'내가 만든 시스템이 출시돼 어떤 숫자를 바꿨나'를 말할 수 있는 사례 하나**가 면접에서 더 중요해 보입니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "game-engine-arch"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong C++ Experience: Deep proficiency in C++, with a focus on writing clean, efficient, and maintainable code in large codebases.",
+      "short": "큰 C++ 코드베이스에서 빠르면서도 읽고 고치기 쉬운 코드를 쓸 수 있어야 한다.",
+      "why": "Roblox 엔진은 C++ 로 쓰였고, 같은 코드가 PC·맥·모바일·콘솔·VR 을 모두 받칩니다.[11][12] 공고는 '깔끔함·효율·유지보수'를 같이 적었습니다 — 빠르기만 한 코드가 아니라 여러 팀이 오래 고칠 코드라는 뜻입니다.[1]",
+      "actually": {
+        "intro": "이 팀 일에서 C++ 가 쓰이는 자리입니다.{추론}",
+        "items": [
+          "메모리 배치 — 정점·인덱스·LOD 단계를 연속된 버퍼로 두고 복사를 줄입니다. 회사는 하드웨어 인스턴싱 묶음 하나를 112바이트로 맞췄다고 밝혔습니다.[12]",
+          "비동기 불러오기 — 내려받기·압축 풀기·GPU 올리기를 다른 스레드에서 하고 메인 스레드는 예산만큼만 손댑니다.[12] {추론}",
+          "할당기 — 회사는 기기마다 다른 OS 할당기 위에 자기 할당기를 얹어 크래시율과 흔들림이 나아졌다고 말했습니다.[11]",
+          "여러 플랫폼 — 같은 코드가 다른 GPU API(Vulkan·Metal 등) 위에서 돕니다.[12][18]"
+        ]
+      },
+      "level": "이 팀",
+      "how_far": "모던 C++(이동 의미론·스마트 포인터·RAII)를 자연스럽게 쓰고, **캐시·할당·복사가 성능에 주는 영향**을 코드 리뷰에서 짚을 수 있어야 합니다.{추론} 템플릿 기교보다 남이 읽기 쉬운 코드가 이 줄의 뜻입니다.[1]",
+      "refs": [
+        1,
+        11,
+        12,
+        18
+      ],
+      "study": [
+        "effective-modern-cpp",
+        "game-engine-arch",
+        "swe-at-google"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applied 3D Systems Experience: Demonstrated hands-on experience building at least one production system involving real-time 3D rendering, mesh or geometry processing, LOD, animation/skinning, spatial data, 3D asset pipelines, or GPU/client performance.\nDeep specialization in one area is not required, but meaningful hands-on experience is.",
+      "short": "렌더링·메시 처리·LOD·스키닝·공간 자료·자산 파이프라인·GPU 성능 중 하나를 실제로 출시해 본 경험.",
+      "why": "공고는 한 분야 깊은 전문성은 필요 없지만 손으로 만든 실제 경험은 필요하다고 적었습니다.[1] 이 팀의 일이 그 목록 전부에 걸쳐 있기 때문입니다 — SLIM 은 메시 처리·LOD·자산 파이프라인이고, 아바타 SLIM 은 스키닝(뼈에 붙은 메시 움직이기)과 만나며, 스트리밍은 공간 자료와 클라이언트 성능입니다.[3][5][7]",
+      "actually": {
+        "intro": "목록의 각 항목이 이 팀에서 어떤 일이 되는지입니다.",
+        "items": [
+          "**메시 처리** — 부품을 한 좌표계로 굽고, 광선을 쏴서 밖으로 안 보이는 삼각형을 지웁니다.[3]",
+          "**실행 중 모양 바꾸기(CSG)** — 게임 안에서 부품을 더하고 빼는 GeometryService 연산을 Geometry 팀이 일부 자릿수 단위로 빠르게 하고 메모리를 줄였습니다. 지금은 한 스레드에서 돈다고 직원이 답했습니다.[10]",
+          "**LOD** — 이차 오차(quadric error, 점이 원래 면에서 얼마나 벗어났나)에 넓이 손실·UV 왜곡 벌점을 더해 줄입니다.[3] 바탕은 1997년 Garland·Heckbert 의 방법이고[15], 회사 연구진은 지저분한 사용자 메시를 줄이는 논문도 냈습니다.[16]",
+          "**애니메이션/스키닝** — 아바타 몸은 정점마다 뼈 최대 4개의 영향을 받습니다.[14] 그래서 아바타를 줄일 때 뼈 가중치도 같이 지켜야 합니다.{추론}",
+          "**자산 파이프라인** — 클라우드 변환기는 초당 약 1,200만 요청·서버 960대 규모라고 발표했습니다.[3]",
+          "**GPU/클라이언트 성능** — GPU 메모리를 고정 풀로 두고 '바이트당 줄어드는 화면 오차'가 큰 것부터 올립니다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "고정 메모리 풀에 '바이트당 효과'가 큰 단계부터 올리기 (가상 숫자)",
+          "lang": "python",
+          "code": "budget_kb = 6_000\n# (물체, 단계, 추가 KB, 줄어드는 화면 오차)\nsteps = [(\"탑\", 1, 800, 90), (\"탑\", 2, 2400, 40),\n         (\"집A\", 1, 500, 70), (\"집A\", 2, 1500, 12),\n         (\"나무숲\", 1, 1200, 60), (\"나무숲\", 2, 3000, 25),\n         (\"자동차\", 1, 300, 30), (\"자동차\", 2, 900, 8)]\nlevel = {}; used = 0\ncand = sorted(steps, key=lambda s: s[3] / s[2], reverse=True)\nchanged = True\nwhile changed:\n    changed = False\n    for name, lv, kb, gain in cand:\n        if level.get(name, 0) == lv - 1 and used + kb <= budget_kb:\n            level[name] = lv; used += kb; changed = True\n            print(f\"올림 {name} → 단계{lv}  (+{kb}KB, 오차 -{gain}, KB당 {gain/kb:.3f}) 누적 {used}KB\")\n            break\nprint(\"최종:\", level, f\"{used}/{budget_kb}KB\")",
+          "body": "출력:\n올림 집A → 단계1  (+500KB, 오차 -70, KB당 0.140) 누적 500KB\n올림 탑 → 단계1  (+800KB, 오차 -90, KB당 0.113) 누적 1300KB\n올림 자동차 → 단계1  (+300KB, 오차 -30, KB당 0.100) 누적 1600KB\n올림 나무숲 → 단계1  (+1200KB, 오차 -60, KB당 0.050) 누적 2800KB\n올림 탑 → 단계2  (+2400KB, 오차 -40, KB당 0.017) 누적 5200KB\n최종: {'집A': 1, '탑': 2, '자동차': 1, '나무숲': 1} 5200/6000KB\n\n발표가 말한 원칙('바이트당 오차 감소가 큰 것부터')을 탐욕법으로 흉내 낸 것입니다.[3] 남은 800KB 로는 다음 단계를 못 올립니다 — 실제로는 이런 빈자리를 어떻게 채울지도 설계 대상입니다.{추론}"
+        }
+      ],
+      "how_far": "목록 중 **한 가지를 출시까지 해 보고, 나머지는 서로 어떻게 이어지는지 설명할 수 있는 정도**가 공고가 말한 선입니다.[1] 메시 줄이기를 해 봤다면 meshoptimizer 같은 공개 도구와 자기 방식의 차이를 말할 수 있으면 좋습니다.[17] {추론}",
+      "refs": [
+        1,
+        3,
+        5,
+        7,
+        14,
+        15,
+        16,
+        17,
+        10
+      ],
+      "study": [
+        "rtr4",
+        "rtr4-ko",
+        "qem-paper",
+        "rbx-simplify-paper",
+        "meshoptimizer",
+        "math-primer",
+        "game-math-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Real-time Performance Mindset: Experience diagnosing tradeoffs among CPU/GPU time, memory, loading latency, visual quality, and frame-time stability on constrained platforms such as mobile or console.",
+      "short": "폰·콘솔에서 CPU/GPU 시간·메모리·불러오기 지연·화질·프레임 안정성 사이의 맞바꿈을 판단해 본 경험.",
+      "why": "이 팀이 낸 기능마다 이 다섯 가지가 서로 부딪힙니다. 텍스처 스트리밍은 불러오기 지연과 메모리를 줄이는 대신 잠깐 흐린 화면을 받아들이고[8], 메시 스트리밍은 먼저 낮은 단계를 띄운 뒤 화질을 올립니다.[7] SLIM 은 그리기 호출·삼각형을 줄이는 대신 UV 가 바뀌어 무늬가 조금 달라질 수 있습니다.[5]",
+      "actually": {
+        "intro": "실제로 판단하게 되는 맞바꿈입니다.",
+        "items": [
+          "**메모리 ↔ 화질** — 저가 안드로이드(램 3.5GB 미만)에서는 4K 텍스처를 끕니다.[8]",
+          "**불러오기 지연 ↔ 화질** — 처음엔 기본 화질(3.0초)로 띄우고 나중에 다 올립니다(9.9초).[8]",
+          "**CPU ↔ GPU** — 물체를 합치면 그리기 호출(CPU)은 줄지만, 합친 덩어리 일부만 바뀌어도 다시 계산해야 합니다. 그래서 SLIM 은 실행 중 바뀌지 않는 모델에만 씁니다.[5]",
+          "**프레임 안정성** — 메시 스트리밍을 켠 뒤 끊김이 생긴다는 신고 글이 따로 올라올 만큼, 불러오기를 늘리면 프레임이 흔들릴 수 있습니다.[7]",
+          "**압축 형식** — 같은 2048 텍스처도 형식에 따라 메모리가 몇 배 차이 납니다. PC 의 BC7 은 픽셀당 8비트[28], 모바일의 ASTC 는 블록 크기로 비트를 고릅니다.[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "2048 텍스처 한 장의 GPU 메모리 — 형식과 밉맵에 따라",
+          "lang": "python",
+          "code": "def size(side, bpp):                 # bpp = 픽셀당 비트\n    total = 0; s = side\n    while s >= 1:\n        total += s * s * bpp / 8; s //= 2\n    return total\nMiB = 1024 * 1024\nfor name, bpp in [(\"RGBA8 무압축\", 32), (\"BC7 (PC·콘솔)\", 8), (\"ASTC 6x6 (모바일)\", 128 / 36)]:\n    print(f\"{name:<16} 2048² 밉 포함 {size(2048, bpp) / MiB:6.2f} MiB · 1024² 부터 {size(1024, bpp) / MiB:5.2f} MiB\")\nprint(f\"밉맵을 다 더하면 원본의 {size(2048, 32) / (2048*2048*4):.3f}배\")",
+          "body": "출력:\nRGBA8 무압축        2048² 밉 포함  21.33 MiB · 1024² 부터  5.33 MiB\nBC7 (PC·콘솔)      2048² 밉 포함   5.33 MiB · 1024² 부터  1.33 MiB\nASTC 6x6 (모바일)   2048² 밉 포함   2.37 MiB · 1024² 부터  0.59 MiB\n밉맵을 다 더하면 원본의 1.333배\n\n한 단계 작은 밉에서 시작하면 메모리가 4분의 1입니다. 텍스처 스트리밍이 메모리를 줄이는 원리가 이것입니다.[8] ASTC 는 블록 하나가 128비트라 6×6 블록이면 픽셀당 약 3.56비트입니다.[29] Roblox 가 실제로 어떤 형식을 쓰는지는 공개되지 않았습니다.{추론}"
+        }
+      ],
+      "how_far": "'빠르게 했다'가 아니라 **'무엇을 얼마나 내주고 무엇을 얼마나 얻었나'를 숫자로 말할 수 있어야** 합니다.{추론} 회사 공지도 늘 전후 숫자(초·MB·삼각형)로 결과를 적습니다.[4][7][8]",
+      "refs": [
+        4,
+        5,
+        7,
+        8,
+        28,
+        29
+      ],
+      "study": [
+        "rbx-texture-streaming",
+        "arm-vk-bp",
+        "microprofiler"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ownership in Ambiguity: A track record of driving work end-to-end when the problem wasn't fully specified:\ndefining the approach yourself, seeing it through implementation, rollout, and production consequences; gathering more information when requirements didn't make sense.",
+      "short": "정해지지 않은 문제에서 방법을 스스로 정하고, 구현·공개·운영 결과까지 책임져 본 경험.",
+      "why": "이 팀의 문제는 답이 정해져 있지 않습니다. 회사는 SLIM 발표에서 동적 물체, 계층형 SLIM, 먼 곳을 점 구름·임포스터로 그리기 같은 것을 '아직 연구 중인 방향'으로 밝혔습니다.[3][4] 또 SLIM 은 '지금은 정적 모델부터, 나중에 움직이는 모델로'라고 범위를 스스로 정해 나갔습니다.[5]",
+      "actually": {
+        "intro": "공개된 기록에서 보이는 '범위를 스스로 정하고 결과를 감당한' 예입니다.",
+        "items": [
+          "범위 정하기 — SLIM 첫판은 Humanoid 가 든 모델·실행 중 바뀌는 모델·애니메이션 모델을 뺐습니다.[5]",
+          "운영 결과 — SLIM 을 켠 게임에서 지원 안 되는 클라이언트는 그 모델을 아예 안 보여 준다는 점을 베타 공지에 밝혔습니다.[6]",
+          "되돌릴 수 없는 결정 — 옛 모델 LOD 개선은 저장하면 되돌릴 수 없었습니다.[9]",
+          "숨은 비용 — 옛 StreamingMesh 는 모델 일부만 바뀌어도 다시 계산해야 하는 무거운 작업이라는 직원 답변이 있었습니다.[9] {추론}"
+        ]
+      },
+      "how_far": "면접에서 **'요구가 말이 안 됐을 때 무엇을 더 알아보고 범위를 어떻게 좁혔나'**를 실제 사례로 말할 수 있어야 할 가능성이 큽니다.{추론}",
+      "refs": [
+        3,
+        4,
+        5,
+        6,
+        9
+      ],
+      "study": [
+        "staffeng",
+        "rbx-slim-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Collaboration and Communication: Ability to work effectively across teams (Engine, Rendering, Avatar, Studio, and developer-facing teams) and explain complex technical topics clearly to different audiences.",
+      "short": "엔진·렌더링·아바타·Studio·제작자 대응 팀과 일하고, 어려운 기술을 듣는 사람에 맞게 설명하는 힘.",
+      "why": "이 팀의 기능은 제작자 문서와 공지로 설명돼야 쓰입니다 — SLIM 문서는 '어떤 모델에 쓰나·무엇이 깨지나·어떻게 고치나'를 제작자 눈높이로 적었습니다.[5] 같은 기능을 렌더링 연구자에게는 SIGGRAPH 강연으로 설명했습니다.[3]",
+      "actually": {
+        "intro": "같은 SLIM 을 듣는 사람에 따라 다르게 설명한 예입니다.",
+        "items": [
+          "**제작자에게** — 'LevelOfDetail 을 SLIM 으로, 처음엔 1~2분 기다렸다가 다시 들어오라', '겹친 면은 0.01 스터드 떼라'.[5]",
+          "**일반 독자에게** — '자동차 한 대가 메시 112개 → 1개', '약한 연결의 폰에서는 알아서 낮춘다'.[4]",
+          "**연구자에게** — 광선 가시성, 이차 오차 벌점, 바이트당 오차 감소 같은 알고리즘 자체.[3]",
+          "**다른 팀에게** — 플랫폼별 지원 상태 표, 렌더링·Geometry·콘텐츠 플랫폼이 같이 낸 공지.[6][8]"
+        ]
+      },
+      "how_far": "자기 기능을 **제작자용 한 문단과 엔지니어용 설계 문서로 각각 쓸 수 있는 정도**가 실제 기대치로 보입니다.{추론}",
+      "refs": [
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "study": [
+        "rbx-slim-docs",
+        "rbx-slim-news",
+        "rbx-slim-talk"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 시작 기본급 안내 — 연 $243,290~$295,250, 주식 보상·복지는 따로다.",
+      "why": "요건이 아니라 급여 안내 문단입니다. 공고 페이지의 범위는 연 $243,290~$295,250(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있으며 정규직은 주식 보상과 복지를 따로 받는다고 적었습니다.[1][19] 캘리포니아는 공고에 급여 범위를 적게 합니다.[23] 위 '연봉' 칸에 정리했습니다.",
+      "refs": [
+        1,
+        19,
+        23
+      ],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "게임 엔진에서 LOD·메시 줄이기·자산 스트리밍 중 하나를 출시해 본 사람[1][3]",
+      "모바일에서 메모리 최고점·p99 프레임 시간을 재고 줄여 본 사람[7][8][13]",
+      "클라우드에서 자산을 변환하고 캐시하는 파이프라인을 만들어 본 사람[3][8]",
+      "로봇·AR/VR 처럼 실시간 제약이 있는 C++ 시스템을 8년 넘게 다룬 사람[1]"
+    ],
+    "hard": [
+      "C++ 고성능 시스템 8년 이상이 최소선이다[1]",
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "웹·서버 C++ 만 해 봤다면 3D(메시·LOD·GPU) 실무 경험 요건이 막힌다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "제작자가 만든 부품 5만 개짜리 건물을 폰에서 멀리 보이게 하려면 무엇부터 하겠어요?",
+      "a": "합치기·안 보이는 면 지우기·이차 오차 줄이기·텍스처 다시 묶기 — SLIM 이 공개한 순서.[3][4]"
+    },
+    {
+      "q": "LOD 단계를 거리만으로 고르면 무엇이 문제인가요?",
+      "a": "화면 크기·메모리 예산·불러오기 순서가 빠진다. 메시 스트리밍은 거리·화면 크기 + 예산.[7]"
+    },
+    {
+      "q": "스트리밍을 켰더니 평균 프레임은 같은데 끊긴다는 신고가 옵니다. 어떻게 보겠어요?",
+      "a": "p99·최대 프레임, 불러오기 작업을 프레임 예산으로 나누기, 프로파일러.[7][12][13]"
+    },
+    {
+      "q": "합친 메시(SLIM)의 일부가 실행 중 바뀌면 어떻게 하겠어요?",
+      "a": "회사도 아직 정적 모델만 지원 — 다시 계산 비용·분할·원래 부품으로 돌아가기.[5][9]"
+    },
+    {
+      "q": "메시 줄이기 결과에서 아바타 팔꿈치가 찢어집니다. 무엇을 보겠어요?",
+      "a": "뼈 가중치(정점당 4개)·UV 경계·이음새 보존.[3][14]"
+    },
+    {
+      "q": "저가 안드로이드에서 메모리 부족 크래시가 늘었습니다. 무엇을 낮추겠어요?",
+      "a": "텍스처 최고 해상도·메시 예산·형식 압축 — 텍스처 스트리밍은 램 3.5GB 미만에서 4K 를 끈다.[7][8]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Senior C++ Engineer, Real-time Engine",
+      "url": "https://careers.roblox.com/jobs/8204785",
+      "kind": "posting",
+      "date": "2026-12-03 수집",
+      "note": "Geometry Scalability 팀 소개(아바타·환경, CEO 급 우선순위), 업무 4줄·요건 6줄, 샌머테이오 기본급 $243,290~$295,250, 화·수·목 출근, 비자 안내"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Careers · Engineering Manager, Geometry Scalability",
+      "url": "https://careers.roblox.com/jobs/7812169",
+      "kind": "posting",
+      "date": "2026",
+      "note": "같은 팀 매니저 공고 — 저가 모바일에서 도는 빽빽한 환경과 부드럽게 스트리밍되는 아바타, 렌더링·아바타·물리·콘텐츠 플랫폼·엔진 인프라와 여러 해 과제, 시니어·스태프 C++ 엔지니어 팀(검색 요약으로 확인, 페이지 본문은 열리지 않음)"
+    },
+    {
+      "n": 3,
+      "title": "Sergey Makeev · SLIM: Scaling User-Generated 3D Worlds on Roblox (SIGGRAPH 2026 Advances in Real-Time Rendering)",
+      "url": "https://www.advances.realtimerendering.com/s2026/content/SMAK_SIG26_SLIM-Scaling_User-Generated_3D_Worlds_on_Roblox_8_Aug_2026.pdf",
+      "kind": "company",
+      "date": "2026-08",
+      "note": "같은 회사 다른 풀이(수석 렌더링)에서 노트 전체를 읽은 내용 — 하루 메시 약 120만·이미지 160만 업로드, 기기별 삼각형 예산(470만/240만/110만), 광선 가시성, 이차 오차 + 넓이·UV 벌점, 바이트당 오차 감소, 해시 재사용, 변환기 초당 1,200만 요청·960대, 연구 방향"
+    },
+    {
+      "n": 4,
+      "title": "Introducing SLIM: Scalable Lightweight Interactive Models",
+      "url": "https://about.roblox.com/newsroom/2025/12/introducing-roblox-slim-scalable-lightweight-interactive-models",
+      "kind": "company",
+      "date": "2025-12-05",
+      "note": "Varun Mani · 예시 장면 객체 159,745→92,536, 삼각형 2,000만→335만, 그리기 호출 2,402→1,454(스트리밍 + SLIM 합친 비교), 자동차 메시 112·텍스처 24 → 1·4, 세 구역(HH·HL·LL), Harmony, 앞으로 할 일"
+    },
+    {
+      "n": 5,
+      "title": "Roblox Creator Docs · SLIM",
+      "url": "https://create.roblox.com/docs/workspace/streaming/slim",
+      "kind": "company",
+      "date": "2026 확인",
+      "note": "켜는 조건(StreamingEnabled·발행·Team Create), 클라우드 변환 1~2분, 네 구역, 정적 모델만, 아바타 SLIM(R15 표준만, 약 260만→17만 삼각형), 알려진 한계(합집합·z-fighting 0.01 스터드·UV)"
+    },
+    {
+      "n": 6,
+      "title": "DevForum · [Client Beta] Introducing Scalable Lightweight Interactive Models (SLIM)",
+      "url": "https://devforum.roblox.com/t/client-beta-introducing-scalable-lightweight-interactive-models-slim/4034709",
+      "kind": "company",
+      "date": "2025-10-30 · 2025-12-09 · 2026-02-25 갱신",
+      "note": "SLIM Team · 전 플랫폼 지원(12-09), 미지원 클라이언트는 모델을 안 보임, 정적 메시만, Model 로 묶기, StreamingMesh 대체 예정, 변환기 중단 후 복구(2026-02)"
+    },
+    {
+      "n": 7,
+      "title": "DevForum · Introducing Mesh Streaming and Improved Cloud LoDs in published experiences [Opt-in Phase]",
+      "url": "https://devforum.roblox.com/t/introducing-mesh-streaming-and-improved-cloud-lods-in-published-experiences-opt-in-phase/4601232",
+      "kind": "company",
+      "date": "2026-04-27",
+      "note": "렌더링·Geometry 팀 · Workspace.MeshStreamingAndImprovedLoDs, RenderFidelity 무시, 거리·화면 크기로 단계 선택, 메시 예산으로 OOM 감소, 이차 오차 기본 단계 먼저, 약 108만→40만 삼각형, 세 단계 공개(2단계 약 2026-07 예정). 끊김 신고 글이 따로 있음"
+    },
+    {
+      "n": 8,
+      "title": "DevForum · Introducing Texture Streaming",
+      "url": "https://devforum.roblox.com/t/introducing-texture-streaming/4144855",
+      "kind": "company",
+      "date": "2025-12-12 · 2026-03-23 갱신",
+      "note": "렌더링·Geometry·콘텐츠 플랫폼 팀 · 기본 화질 20.6s→3.0s, 텍스처 메모리 280→155MB, 내려받기 236→110MB, 램 3.5GB 미만 안드로이드 4K 끔, 클라우드 변환·CDN"
+    },
+    {
+      "n": 9,
+      "title": "DevForum · Improvements to Model Level Of Detail (LOD)",
+      "url": "https://devforum.roblox.com/t/improvements-to-model-level-of-detail-lod/2204938",
+      "kind": "company",
+      "date": "2023-03-01",
+      "note": "옛 모델 LOD(StreamingMesh) 개선, 저장하면 되돌릴 수 없음 경고. 댓글의 직원 답변: 모델 일부가 바뀌면 다시 계산하는 무거운 작업"
+    },
+    {
+      "n": 10,
+      "title": "DevForum · In-experience CSG Performance and Robustness Improvements",
+      "url": "https://devforum.roblox.com/t/in-experience-csg-performance-and-robustness-improvements/3096491",
+      "kind": "company",
+      "date": "2024-07-31",
+      "note": "Geometry 팀 · GeometryService CSG 일부 연산이 자릿수 단위로 빨라짐, 연쇄 연산 메모리 감소, 지금은 한 스레드"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Tech Talks EP26: The Roblox Engine",
+      "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+      "kind": "company",
+      "date": "2025-05",
+      "note": "같은 회사 다른 풀이에서 자막 전체 읽음 · 같은 빌드로 모든 기기, 2GB 램 안드로이드, 메모리 할당기 교체, LOD·아바타 통합"
+    },
+    {
+      "n": 12,
+      "title": "Angelo Pesce · The (rendering) Architecture of Roblox (REAC 2021)",
+      "url": "https://enginearchitecture.realtimerendering.com/downloads/reac2021_the_rendering_architecture_of_roblox.pdf",
+      "kind": "company",
+      "date": "2021",
+      "note": "같은 회사 다른 풀이에서 읽은 내용 — 약 10만 종 기기, 굽기·손 최적화 금지, 절대 죽지 않기, 시간 나누기, 인스턴스 묶음 112바이트"
+    },
+    {
+      "n": 13,
+      "title": "Roblox Creator Docs · MicroProfiler",
+      "url": "https://create.roblox.com/docs/performance-optimization/microprofiler",
+      "kind": "reference",
+      "note": "프레임 그래프(작업·렌더·GPU 대기), 모바일 기기에서 잡는 법"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Creator Docs · Character body specifications",
+      "url": "https://create.roblox.com/docs/art/characters/specifications",
+      "kind": "company",
+      "note": "아바타 몸 삼각형 예산(합 10,742), 텍스처 2048, 정점당 뼈 최대 4개(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 15,
+      "title": "Garland · Heckbert · Surface Simplification Using Quadric Error Metrics (SIGGRAPH 1997)",
+      "url": "https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf",
+      "kind": "reference",
+      "date": "1997",
+      "note": "이차 오차 메시 줄이기의 원 논문 — Roblox 자료 아님"
+    },
+    {
+      "n": 16,
+      "title": "Liu · Zhang · Yuksel · Simplifying Textured Triangle Meshes in the Wild",
+      "url": "https://arxiv.org/abs/2409.15458",
+      "kind": "reference",
+      "date": "2024",
+      "note": "Roblox 소속 저자 · 비다양체·여러 조각 메시를 이차 오차로 줄이기"
+    },
+    {
+      "n": 17,
+      "title": "zeux/meshoptimizer",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "kind": "reference",
+      "note": "메시 줄이기·정점 캐시 최적화·압축을 하는 오픈소스 C++ 라이브러리. 만든 이(Arseny Kapoulkine)는 Roblox 2019·2020 발표자[18]"
+    },
+    {
+      "n": 18,
+      "title": "Arseny Kapoulkine · Joe Rozek · Getting Faster and Leaner on Mobile: Optimizing Roblox with Vulkan",
+      "url": "https://zeux.io/data/reboot2019.pdf",
+      "kind": "company",
+      "date": "2019",
+      "note": "그리기 호출 840번 장면 GLES 38ms → Vulkan 13ms(같은 회사 다른 풀이에서 읽은 내용)"
+    },
+    {
+      "n": 19,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 직무 기준(같은 회사 다른 풀이가 확인)"
+    },
+    {
+      "n": 20,
+      "title": "Health, Wealth, Happiness: Roblox's Total Rewards Story",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "보상·복지 부사장 — 분기 주식, 복지"
+    },
+    {
+      "n": 21,
+      "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "reference",
+      "date": "2026-02",
+      "note": "표지의 본사 주소"
+    },
+    {
+      "n": 22,
+      "title": "Roblox Corp · 2026 Proxy Statement (DEF 14A)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/rblx-20260528xdef14a.htm",
+      "kind": "reference",
+      "date": "2026-04",
+      "note": "2025년 직원 총보상 중간값 $394,921"
+    },
+    {
+      "n": 23,
+      "title": "California Labor Commissioner · Pay Transparency",
+      "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+      "kind": "reference",
+      "note": "공고 급여 범위 표기 의무(2023~)"
+    },
+    {
+      "n": 24,
+      "title": "Roblox Careers · Principal Rendering Engineer",
+      "url": "https://careers.roblox.com/jobs/8036287",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "같은 엔진 조직 수석 자리 · 기본급 $295,250~$345,040"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Senior Enterprise Security Engineer",
+      "url": "https://careers.roblox.com/jobs/8397868",
+      "kind": "posting",
+      "date": "2026",
+      "note": "같은 회사 '시니어' 직함 · 기본급 $196,750~$243,290(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 26,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "권한 없이 여러 팀의 방향을 정하고 후배를 키우는 일 — Roblox 자료 아님"
+    },
+    {
+      "n": 27,
+      "title": "Winters · Manshreck · Wright · Software Engineering at Google (무료 웹판)",
+      "url": "https://abseil.io/resources/swe-book",
+      "kind": "reference",
+      "note": "큰 코드베이스의 테스트·코드 리뷰·대규모 변경 — Roblox 자료 아님"
+    },
+    {
+      "n": 28,
+      "title": "Microsoft Learn · BC7 Format",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d11/bc7-format",
+      "kind": "reference",
+      "note": "4×4 블록당 16바이트(픽셀당 8비트) 텍스처 압축"
+    },
+    {
+      "n": 29,
+      "title": "Arm · astc-encoder (ASTC 형식 설명)",
+      "url": "https://github.com/ARM-software/astc-encoder",
+      "kind": "reference",
+      "note": "블록당 128비트, 블록 크기(4×4~12×12)로 비트율을 고르는 모바일 텍스처 압축"
+    },
+    {
+      "n": 30,
+      "title": "Arm · Vulkan Best Practice for Mobile Developers",
+      "url": "https://github.com/ARM-software/vulkan_best_practice_for_mobile_developers",
+      "kind": "reference",
+      "note": "모바일 GPU 의 대역폭·메모리를 아끼는 예제와 설명"
+    }
+  ],
+  "caveat": "이 팀(Geometry)의 공지·문서·발표가 2023~2026년에 꾸준히 나와 업무 줄은 거의 회사 근거로 썼습니다. 같은 팀 매니저 공고[2]는 페이지가 열리지 않아 검색 요약만 확인했습니다. SIGGRAPH 2026 발표[3]·REAC 2021[12]·Tech Talks EP26[11]은 같은 회사 다른 풀이(수석 렌더링)가 읽은 내용을 다시 썼습니다. 메시 스트리밍 공지는 2026-04 것이라 지금(2026-12) 공개 단계는 바뀌었을 수 있습니다.[7] 텍스처 압축 형식·내부 코드 구조·면접 방식은 회사가 공개하지 않아 {추론}으로 표시했고, 코드 예시는 모두 가상 숫자로 직접 돌린 출력입니다(이 기기에 C++ 컴파일러가 없어 파이썬으로 썼습니다).",
+  "resources": [
+    {
+      "id": "rbx-slim-talk",
+      "title": "SLIM: Scaling User-Generated 3D Worlds on Roblox (SIGGRAPH 2026)",
+      "by": "Sergey Makeev · Roblox · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.advances.realtimerendering.com/s2026/content/SMAK_SIG26_SLIM-Scaling_User-Generated_3D_Worlds_on_Roblox_8_Aug_2026.pdf",
+      "why": "이 팀이 지금 푸는 문제의 알고리즘 전체 — 합치기·가시성·메시 줄이기·바이트 예산. 업무 1줄과 요건 '3D 시스템' 줄의 실제 답안지."
+    },
+    {
+      "id": "rbx-slim-news",
+      "title": "Introducing SLIM: Scalable Lightweight Interactive Models",
+      "by": "Varun Mani · Roblox · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://about.roblox.com/newsroom/2025/12/introducing-roblox-slim-scalable-lightweight-interactive-models",
+      "why": "세 구역·Harmony·전후 숫자를 쉬운 말로. 강연을 읽기 전 큰 그림을 잡는다."
+    },
+    {
+      "id": "rbx-slim-docs",
+      "title": "SLIM (Creator Docs)",
+      "by": "Roblox Creator Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://create.roblox.com/docs/workspace/streaming/slim",
+      "why": "제작자가 이 팀 기능을 어떻게 켜고 무엇이 깨지는지 — '협업·설명' 줄의 본보기 글."
+    },
+    {
+      "id": "rbx-mesh-streaming",
+      "title": "Introducing Mesh Streaming and Improved Cloud LoDs [Opt-in Phase]",
+      "by": "Roblox Rendering · Geometry 팀 · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://devforum.roblox.com/t/introducing-mesh-streaming-and-improved-cloud-lods-in-published-experiences-opt-in-phase/4601232",
+      "why": "LOD 선택 기준·메시 예산·단계적 공개를 한 글에서. 업무 1·4줄."
+    },
+    {
+      "id": "rbx-texture-streaming",
+      "title": "Introducing Texture Streaming",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://devforum.roblox.com/t/introducing-texture-streaming/4144855",
+      "why": "불러오기 지연·메모리·화질의 맞바꿈을 숫자로 보여 준 사례. '실시간 성능 감각' 요건."
+    },
+    {
+      "id": "rbx-reac",
+      "title": "The (rendering) Architecture of Roblox (REAC 2021 슬라이드)",
+      "by": "Angelo Pesce · Roblox · 2021",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://enginearchitecture.realtimerendering.com/downloads/reac2021_the_rendering_architecture_of_roblox.pdf",
+      "why": "굽기 금지·절대 죽지 않기·시간 나누기 같은 엔진 원칙. 왜 '자동'이어야 하는지의 바탕."
+    },
+    {
+      "id": "rbx-techtalk26",
+      "title": "Roblox Tech Talks EP26: The Roblox Engine",
+      "by": "Roblox · 약 39분 · 2025",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.youtube.com/watch?v=1MTslC_-_Cc",
+      "why": "엔진 리더들이 말하는 기기 범위·메모리·LOD·아바타 통합. 첫 주에 본다."
+    },
+    {
+      "id": "microprofiler",
+      "title": "MicroProfiler",
+      "by": "Roblox Creator Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://create.roblox.com/docs/performance-optimization/microprofiler",
+      "why": "모바일 프레임을 잡아 어느 스레드가 긴지 보는 법 — 업무 3줄 '성능 재기'."
+    },
+    {
+      "id": "rtr4",
+      "title": "Real-Time Rendering, 4th Edition",
+      "by": "Tomas Akenine-Möller 외 · CRC Press · 2018",
+      "kind": "book",
+      "lang": "en",
+      "level": "심화",
+      "url": "https://www.realtimerendering.com/",
+      "why": "LOD·텍스처 압축·가시성·스키닝 장을 이 자리 요건 순서대로 골라 읽는다."
+    },
+    {
+      "id": "rtr4-ko",
+      "title": "Real-Time Rendering 4판 한국어판",
+      "by": "토마스 아케닌-묄러 외 · 2023",
+      "kind": "book",
+      "lang": "ko",
+      "level": "심화",
+      "url": "https://product.kyobobook.co.kr/detail/S000203170741",
+      "why": "위 책의 한국어판."
+    },
+    {
+      "id": "game-engine-arch",
+      "title": "Game Engine Architecture",
+      "by": "Jason Gregory · CRC Press",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://www.gameenginebook.com/",
+      "why": "자원 관리·스트리밍·메모리 할당기·애니메이션 시스템을 엔진 전체 그림 안에서. 요건 '경력'·'C++' 줄."
+    },
+    {
+      "id": "math-primer",
+      "title": "3D Math Primer for Graphics and Game Development (무료 웹판)",
+      "by": "Fletcher Dunn · Ian Parberry",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://gamemath.com/book/",
+      "why": "좌표 변환·평면·행렬 — 메시를 한 좌표계로 굽는 일의 바탕."
+    },
+    {
+      "id": "game-math-ko",
+      "title": "이득우의 게임 수학",
+      "by": "이득우",
+      "kind": "book",
+      "lang": "ko",
+      "level": "입문",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EB%93%9D%EC%9A%B0%EC%9D%98%20%EA%B2%8C%EC%9E%84%20%EC%88%98%ED%95%99",
+      "why": "같은 수학을 한국어로, 소프트웨어 렌더러를 직접 만들며."
+    },
+    {
+      "id": "qem-paper",
+      "title": "Surface Simplification Using Quadric Error Metrics",
+      "by": "Michael Garland · Paul Heckbert · SIGGRAPH 1997",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.cs.cmu.edu/~garland/Papers/quadrics.pdf",
+      "why": "SLIM·메시 스트리밍 LOD 가 바탕으로 삼는 이차 오차 방법의 원 논문."
+    },
+    {
+      "id": "rbx-simplify-paper",
+      "title": "Simplifying Textured Triangle Meshes in the Wild",
+      "by": "Hsueh-Ti Derek Liu · Xiaoting Zhang · Cem Yuksel",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://arxiv.org/abs/2409.15458",
+      "why": "Roblox 연구진이 사용자 메시(구멍·겹침·여러 조각)를 줄인 방법. 이 팀 입력이 왜 지저분한지 알게 된다."
+    },
+    {
+      "id": "meshoptimizer",
+      "title": "meshoptimizer",
+      "by": "Arseny Kapoulkine · GitHub",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/zeux/meshoptimizer",
+      "why": "메시 줄이기·정점 순서 최적화·압축을 C++ 코드로 읽고 직접 돌려 볼 수 있다."
+    },
+    {
+      "id": "effective-modern-cpp",
+      "title": "이펙티브 모던 C++",
+      "by": "스콧 마이어스",
+      "kind": "book",
+      "lang": "ko",
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+      "why": "이동 의미론·스마트 포인터·람다 — '깔끔하고 효율적인 C++' 요건의 공통 언어."
+    },
+    {
+      "id": "swe-at-google",
+      "title": "Software Engineering at Google (무료 웹판)",
+      "by": "Titus Winters · Tom Manshreck · Hyrum Wright · O'Reilly",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://abseil.io/resources/swe-book",
+      "why": "큰 코드베이스에서 코드 건강을 지키는 법 — 업무 4줄 '코드 품질 기준'."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson",
+      "kind": "book",
+      "lang": "en",
+      "level": "실무",
+      "url": "https://staffeng.com/book",
+      "why": "과제를 처음부터 끝까지 끌고 가고 여러 팀과 맞추는 시니어 이상의 일."
+    },
+    {
+      "id": "arm-vk-bp",
+      "title": "Vulkan Best Practice for Mobile Developers",
+      "by": "Arm",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/ARM-software/vulkan_best_practice_for_mobile_developers",
+      "why": "모바일 GPU 에서 메모리·대역폭을 아끼는 실제 예제 — '폰 성능' 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사가 이미 한 말 읽기",
+      "time": "1주",
+      "goal": "SLIM·메시 스트리밍·텍스처 스트리밍이 각각 무엇을 줄이고 무엇을 내주는지 남에게 설명할 수 있다.",
+      "resources": [
+        "rbx-techtalk26",
+        "rbx-slim-news",
+        "rbx-slim-docs",
+        "rbx-mesh-streaming",
+        "rbx-texture-streaming"
+      ],
+      "task": "세 기능의 '전후 숫자'(삼각형·MB·초)와 알려진 한계를 한 장 표로 정리하고, 기능마다 '이걸 켜면 망가지는 장면' 하나를 적는다."
+    },
+    {
+      "title": "3D 수학과 메시 줄이기 손으로",
+      "time": "2~3주",
+      "goal": "이차 오차로 메시를 줄이는 원리를 이해하고 직접 돌려 볼 수 있다.",
+      "resources": [
+        "math-primer",
+        "game-math-ko",
+        "qem-paper",
+        "meshoptimizer"
+      ],
+      "task": "공개 모델 하나(OBJ)를 meshoptimizer 로 50%·10%·2% 로 줄이고, 단계마다 삼각형 수와 윤곽이 무너지는 자리를 그림으로 남긴다."
+    },
+    {
+      "title": "LOD 선택과 스트리밍 예산",
+      "time": "2~3주",
+      "goal": "화면 크기·메모리 예산으로 물체마다 LOD 단계를 고르는 작은 시스템을 만들 수 있다.",
+      "resources": [
+        "rbx-slim-talk",
+        "rtr4",
+        "rtr4-ko",
+        "game-engine-arch"
+      ],
+      "task": "가상의 도시(건물 1,000채)에서 카메라를 움직이며 '바이트당 오차 감소' 순으로 단계를 올리는 C++ 프로그램을 짜고, 예산을 절반으로 줄였을 때 무엇이 먼저 내려가는지 기록한다."
+    },
+    {
+      "title": "프레임 시간 재기와 나누기",
+      "time": "2주",
+      "goal": "불러오기 작업이 만드는 끊김을 p99 로 찾아 시간 나누기로 줄일 수 있다.",
+      "resources": [
+        "microprofiler",
+        "arm-vk-bp",
+        "rbx-reac",
+        "effective-modern-cpp"
+      ],
+      "task": "위 프로그램에 '메시 받아 풀기'를 넣어 한 프레임에 몰 때와 프레임당 4ms 로 나눌 때의 평균·p99·최대 프레임 시간을 표로 비교한다(폰이 있으면 폰에서도)."
+    },
+    {
+      "title": "끝까지 끌고 가기를 글로",
+      "time": "1주",
+      "goal": "자기 과제를 제작자용 안내와 엔지니어용 설계 문서 두 가지로 쓸 수 있다.",
+      "resources": [
+        "staffeng",
+        "swe-at-google",
+        "rbx-slim-docs"
+      ],
+      "task": "3·4단계 결과물로 ① 제작자용 '켜는 법·알려진 한계' 한 쪽 ② 설계 문서(목표·대안·지표·단계적 공개·되돌리기 계획) 두 쪽을 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $243,290~$295,250(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(시작 범위)",
+        "value": "연 $243,290 ~ $295,250",
+        "basis": "공고 · 2026-12",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+      },
+      {
+        "label": "직원 총보상 중간값(회사 전체)",
+        "value": "$394,921",
+        "basis": "공시 · 2025년",
+        "note": "주주총회 위임장 설명서의 직원 총보상 중간값 — 주식 포함, 전 직군·전 지역이라 이 자리의 기본급과 견줄 값이 아니다.[22]"
+      },
+      {
+        "label": "같은 회사 · 수석 렌더링 엔지니어",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026",
+        "peer": true,
+        "note": "같은 엔진 조직의 수석 자리 — 이 공고 범위의 위 끝에서 시작한다.[24]"
+      },
+      {
+        "label": "같은 회사 · 시니어 엔터프라이즈 보안 엔지니어",
+        "value": "연 $196,750 ~ $243,290",
+        "basis": "공고 · 2026",
+        "peer": true,
+        "note": "같은 '시니어' 직함이지만 한 단계 낮은 범위.[25]"
+      }
+    ],
+    "how": "공고 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고[1][20], 범위가 적힌 것은 캘리포니아 급여 공개 의무 때문입니다.[23] 범위 끝이 수석 렌더링 공고의 시작점과 맞닿아, 수석 바로 아래 단계로 매겨진 자리로 보입니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "재무",
+        "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+      },
+      {
+        "name": "근무",
+        "detail": "1년에 최대 8주 어디서나 근무"
+      },
+      {
+        "name": "수당",
+        "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(같은 회사 다른 풀이가 2026-12 확인한 내용).[19][20] 지역·고용 형태에 따라 다르다."
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[19]",
+    "note": "주소는 2025 회계연도 10-K 표지[21], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}

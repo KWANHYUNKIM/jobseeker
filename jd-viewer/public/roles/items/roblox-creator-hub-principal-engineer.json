@@ -1,0 +1,822 @@
+{
+  "id": "roblox-creator-hub-principal-engineer",
+  "company": "Roblox",
+  "role": "Principal Software Engineer — Creator Hub",
+  "team": "Creator Hub(create.roblox.com — 허브 홈·검색·알림·개발자 포럼)",
+  "jobs": [
+    "ats-greenhouse:roblox:8332418"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 게임을 만드는 수백만 크리에이터가 쓰는 웹 작업 공간 **Creator Hub**(create.roblox.com — 대시보드·분석·수익·문서·알림·개발자 포럼)의 큰 제품 과제를 기술로 이끄는 자리입니다.[1] 공고는 허브를 '도구 모음'에서 게임을 내고·이해하고·키우고·운영하는 **한 덩어리 작업 공간**으로 바꾸는 중이라고 적었습니다.[1] 손으로 코드를 짜면서 여러 엔지니어를 이끄는 수석(Principal)입니다.[1]",
+    "env": "공고가 꼽은 기술은 백엔드 C#·Java·Go·Python 과 웹 TypeScript·React 입니다.[1] 같은 크리에이터 서비스 공고는 C# 백엔드 서비스와 React 화면을 쓴다고 적었고[3], 같은 조직 공고는 Creator Hub·개발자 포럼·Creator Dashboard 뒤의 서비스를 한 팀이 맡는다고 적었습니다.[2] 허브에 딸린 개발자 포럼은 오픈소스 포럼 소프트웨어 Discourse 로 돕니다.[17] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "기능 하나를 만드는 사람이 아니라 **흩어진 크리에이터 도구를 한 작업 공간으로 잇는 설계와 순서**를 정하고, 그걸 여러 팀과 함께 끝까지 내보내는 사람."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead technical direction, architecture, and end-to-end delivery for major Creator Hub product initiatives.",
+      "short": "허브의 큰 제품 과제(내비게이션 개편·허브 검색·알림 확대 같은 것)의 설계부터 출시까지를 기술로 책임진다.",
+      "why": "Creator Hub 는 도구를 계속 더해 오다 보니 '필요한 도구를 찾기가 점점 어려워졌다'고 팀이 스스로 적었습니다.[5] 그래서 2023년과 2025년 두 번 내비게이션을 갈아엎었고[6][5], 공고는 이제 허브를 하나로 이어진 작업 공간으로 바꾸는 중이라고 밝혔습니다.[1] 이런 과제는 화면·API·데이터가 한꺼번에 바뀌어서, 처음부터 끝까지 그림을 쥔 사람이 필요합니다 {추론}.",
+      "actually": {
+        "intro": "회사가 공개한 허브 과제들이 이 줄의 '큰 과제'가 어떤 크기인지 보여 줍니다.",
+        "items": [
+          "**옛 화면 옮기기** — 1년 넘게 걸려 옛 Develop 페이지의 주요 업무를 Creator Dashboard 로 옮기고 2023년 1월에 옛 페이지를 닫았습니다. 모바일 대응·전 언어 번역을 같이 했습니다.[7]",
+          "**내비게이션 개편** — 늘 떠 있는 옆 메뉴, 그룹 전환기, 모바일 메뉴를 새로 만들고, 다음 차례로 허브 안 페이지 검색·광고 관리자 합치기·메뉴 꾸미기를 예고했습니다.[5]",
+          "**그룹을 허브로** — 사용자용 그룹 페이지에 있던 역할·권한·초대를 허브로 옮기고, 새 역할 체계를 옛 체계와 나란히 돌렸습니다.[9]",
+          "**로드맵 항목** — 허브 검색, 허브 홈 개선, 알림 확대, 자주 쓰는 허브 업무를 API·MCP 로 열기가 2026년 로드맵에 있습니다.[10]",
+          "**돈 흐름** — 2026년 RDC 에서 허브에서 거래 하나하나와 현금 흐름을 실시간으로 보는 기능을 예고했습니다.[13]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "큰 허브 과제 하나가 지나는 길(보통의 흐름 {추론})",
+          "steps": [
+            "문제 정하기 · 크리에이터 피드백·지표로 '무엇이 아픈가'",
+            "설계 문서 · 화면·API·데이터 모델·옮기기 계획과 대안",
+            "설계 검토 · 관련 팀(광고·그룹·분석)과 맞추기",
+            "나눠 만들기 · 엔지니어 여럿에게 쪼개 맡기기",
+            "단계 공개 · 베타·옛 화면과 나란히 돌리기",
+            "옛것 닫기 · 피드백 반영 후 옛 화면·API 정리"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "제품 목표는 제품·디자인이 같이 정하고, 이 자리는 **그 목표를 기술 계획으로 바꾸고 끝까지 내보내는 책임**을 집니다.[1] 최소선은 여러 팀이 걸린 과제 하나를 설계 문서 → 단계 출시 → 옛것 정리까지 끌고 간 경험을 말할 수 있는 것입니다 {추론}. 수석은 한 팀 안의 기능보다 여러 해·여러 팀에 걸친 결정을 맡는 직급입니다.[19]",
+      "refs": [1, 5, 6, 7, 9, 10, 13, 19],
+      "study": ["rbx-nav", "rbx-roadmap", "design-docs", "staffeng"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with Product, Design, and engineering leadership to shape the roadmap, evaluate tradeoffs, and turn product goals into actionable technical plans.",
+      "short": "제품·디자인·엔지니어링 리더와 로드맵을 같이 짜고, 무엇을 포기할지 따져, 목표를 실행 계획으로 바꾼다.",
+      "why": "허브 일은 '보여 주고 싶은 것'(디자인)과 '만들 수 있는 것'(기술)이 늘 부딪힙니다. 같은 조직의 디자이너 공고는 백엔드가 무거운 기술 기반을 쓰기 쉬운 화면으로 바꾸는 게 일이고, API 를 맡은 팀과 붙어 일한다고 적었습니다.[4] 그 반대편에서 '이건 이번 분기엔 무리, 대신 이렇게'를 말하는 사람이 이 자리입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**맞바꿈 드러내기** — '허브 검색을 먼저 할까, 알림 종류를 늘릴까'처럼 같은 사람들로 못 하는 둘을 도달·효과·확신·품으로 견줍니다.[23]",
+          "**기술 계획으로 쪼개기** — '허브 안 페이지 검색' 같은 목표를 색인·API·화면·권한 확인 작업으로 나누고 순서와 위험을 적습니다.[5][20]",
+          "**로드맵 날짜 지키기** — 로블록스는 공개 로드맵에 항목마다 '초 2026 → 중 2026' 처럼 미뤄진 것까지 적어 크리에이터에게 알립니다.[10] 날짜를 말하기 전 기술 위험을 먼저 따지는 것이 이 자리의 몫입니다 {추론}.",
+          "**잠시 멈추기** — 2025년 말 로드맵에서 '새 DevForum 화면'은 보류로 표시됐습니다.[11] 무엇을 미룰지 정하는 것도 로드맵 일입니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "RICE 로 두 과제 견주기 (가상 숫자)",
+          "body": "RICE 는 도달(몇 명) × 영향 × 확신 ÷ 노력(사람-월)으로 순서를 매기는 방법입니다.[23] 숫자는 지어낸 것이고, 점수보다 **어느 가정이 순서를 바꾸는지**를 회의에서 드러내는 데 씁니다 {추론}. 직접 돌린 출력:",
+          "lang": "python",
+          "code": "ideas = {\n    \"허브 검색\": (400_000, 2, 0.8, 3),\n    \"알림 종류 확대\": (900_000, 1, 0.8, 4),\n    \"홈 맞춤 위젯\": (1_200_000, 0.5, 0.5, 6),\n}\ndef score(v):\n    reach, impact, conf, effort = v\n    return reach * impact * conf / effort\nfor name, v in sorted(ideas.items(), key=lambda kv: -score(kv[1])):\n    print(name, f\"{score(v):,.0f}\")\n# 허브 검색 213,333\n# 알림 종류 확대 180,000\n# 홈 맞춤 위젯 50,000"
+        }
+      ],
+      "how_far": "우선순위를 최종으로 정하는 건 제품 쪽이고, 이 자리는 **각 안의 비용·위험·대안을 숫자와 글로 내놓는** 쪽입니다 {추론}. 최소선은 '안 A·B 의 맞바꿈과 내 추천'을 한 쪽 문서로 써 본 경험입니다.[20]",
+      "refs": [4, 5, 10, 11, 20, 23],
+      "study": ["rice", "design-docs", "staff-path"]
+    },
+    {
+      "section": "task",
+      "quote": "Design and evolve full-stack product solutions, including backend services, APIs, and data models that power creator-facing experiences.",
+      "short": "크리에이터가 보는 화면 뒤의 백엔드 서비스·API·데이터 모델까지 처음부터 끝까지(풀스택) 설계하고 고쳐 나간다.",
+      "why": "허브 화면 하나(알림 트레이, 그룹 역할 화면)는 그 뒤에 서비스·API·데이터 표가 붙어 있습니다.[8][9] 로블록스는 1,600개가 넘는 마이크로서비스(작게 나눈 서버 프로그램)를 돌리고 웹사이트·게시 플랫폼은 핵심 데이터센터에서 돕니다.[16] 같은 허브 기능을 크리에이터가 코드로도 부르게 하는 Open Cloud API(외부에 여는 REST API)도 있어서[15], 데이터 모델을 잘못 정하면 화면과 공개 API 가 같이 묶입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**알림** — 허브·Studio 두 트레이가 읽음 상태를 함께 쓰고, 크리에이터가 종류별로 끌 수 있게 했습니다.[8] 사용자·알림·읽음·설정을 어떤 표로 둘지가 데이터 모델 일입니다 {추론}.",
+          "**그룹 역할** — 한 사람이 여러 역할을, 한 역할이 여러 사람을 가질 수 있게 바꿨고(다대다), 옛 역할 체계는 그대로 둔 채 새 체계를 나란히 돌렸습니다.[9]",
+          "**API 모양** — Open Cloud 는 목록을 `maxPageSize`·`pageToken` 으로 나눠 주고, 오래 걸리는 요청은 결과 대신 나중에 물어볼 작업(Operation)을 돌려줍니다.[14]",
+          "**두 손님** — 같은 API 를 허브 화면과 크리에이터의 자동화 도구·MCP(에이전트가 도구를 부르는 규약)가 같이 쓰게 하겠다는 것이 2026년 로드맵입니다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "알림 목록 — 쪽 번호 대신 커서로 나누는 까닭",
+          "body": "1쪽을 본 뒤 새 알림이 오면 쪽 번호(offset) 방식은 2쪽에 8번을 또 보여 줍니다. '마지막으로 본 것 다음부터'(커서, Open Cloud 의 pageToken 과 같은 생각[14])는 밀리지 않습니다. 직접 돌린 출력:",
+          "lang": "python",
+          "code": "notes = [{\"id\": i} for i in range(10, 0, -1)]  # 최신이 앞\n\ndef page_offset(items, page, size=3):\n    return [n[\"id\"] for n in items[page*size:(page+1)*size]]\n\ndef page_cursor(items, after_id=None, size=3):\n    rest = [n for n in items if after_id is None or n[\"id\"] < after_id]\n    got = rest[:size]\n    return [n[\"id\"] for n in got], (got[-1][\"id\"] if len(rest) > size else None)\n\np1 = page_offset(notes, 0)\nc1, tok = page_cursor(notes)\nnotes.insert(0, {\"id\": 11})   # 1쪽을 본 뒤 새 알림 도착\np2 = page_offset(notes, 1)\nc2, _ = page_cursor(notes, tok)\nprint(\"offset 1쪽\", p1, \"2쪽\", p2)\nprint(\"cursor 1쪽\", c1, \"2쪽\", c2)\n# offset 1쪽 [10, 9, 8] 2쪽 [8, 7, 6]\n# cursor 1쪽 [10, 9, 8] 2쪽 [7, 6, 5]"
+        }
+      ],
+      "level": {
+        "basic": "REST API 하나를 만들고 표 설계(키·관계·색인)를 설명할 수 있다.",
+        "work": "목록 나누기·버전·오래 걸리는 작업·권한 확인 같은 API 규칙을 일관되게 쓰고, 옛 데이터 모델에서 새 모델로 멈춤 없이 옮겨 봤다.[22]",
+        "team": "화면·내부 서비스·공개 API(Open Cloud·MCP)가 같은 모델을 쓰도록 몇 해를 버틸 모양을 정한다.[10][14]"
+      },
+      "how_far": "'풀스택'이라도 화면 다듬기는 디자인·프론트 엔지니어와 나누고, 이 자리의 무게는 **서비스·API·데이터 모델의 모양**에 있습니다 — 공고의 요건도 백엔드를 먼저 적었습니다.[1] 직접 짜는 손도 놓지 않는 자리입니다.[1]",
+      "refs": [1, 8, 9, 10, 14, 15, 16, 22],
+      "study": ["rbx-opencloud-patterns", "google-api-design", "api-design-patterns", "ddia"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive technical alignment across product and engineering teams, resolving cross-team dependencies, and influencing architectural decisions.",
+      "short": "허브에 기능을 올리는 여러 팀이 같은 방식으로 만들게 맞추고, 팀 사이에 걸린 일을 풀고, 구조 결정에 영향을 준다.",
+      "why": "허브에는 분석·수익·광고·그룹·문서·서버 관리 같은 기능이 각기 다른 팀에서 들어옵니다.[5][10] 예컨대 광고 관리자를 허브 내비게이션에 합치는 일은 허브 팀 혼자 못 합니다.[5] 2022년 팀은 같은 디자인으로 허브를 지으면 사내 팀들이 그 위에 더 쉽게 만들 수 있다고 적었습니다.[7]",
+      "actually": {
+        "items": [
+          "**공용 틀** — 다른 팀이 허브에 페이지를 올릴 때 쓰는 내비게이션·그룹 전환·권한 확인의 공용 방식을 정합니다.[5][7] {추론}",
+          "**걸린 일 풀기** — '그룹 자금 쓰기' 같은 권한을 새 역할 체계로 옮기려면 결제 쪽 팀과 순서를 맞춰야 합니다.[9] {추론}",
+          "**결정 기록** — 왜 이 구조를 골랐는지를 짧은 결정 기록(ADR)으로 남겨 다음 팀이 다시 다투지 않게 합니다.[21]",
+          "**설계 검토** — 다른 팀 설계 문서에 '허브 쪽에서 보면 이게 걸린다'를 글로 답합니다.[20]"
+        ]
+      },
+      "how_far": "다른 팀에 지시할 권한은 없습니다 — 글·데이터·신뢰로 설득하는 것이 수석의 일이라고 Staff 엔지니어 자료들이 공통으로 말합니다.[19][30] 최소선은 내 팀 밖 두세 팀이 함께 바뀐 결정을 이끈 사례 하나입니다 {추론}.",
+      "refs": [5, 7, 9, 19, 20, 21, 30],
+      "study": ["nygard-adr", "staff-eng", "staff-path"]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor engineers, strengthen technical ownership, and raise the bar for engineering quality and execution.",
+      "short": "엔지니어를 가르치고, 각자 맡은 것을 끝까지 책임지게 하고, 팀의 코드 품질과 실행 수준을 끌어올린다.",
+      "why": "수석 한 사람의 코드보다 주변 엔지니어가 더 잘하게 되는 효과가 크다는 것이 이 직급의 기대입니다.[19] 공고도 뒤쪽 자질에서 '주변 엔지니어의 성공을 돕는 사람'을 다시 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**코드 리뷰** — 지적보다 '왜'를 남겨 리뷰가 배움이 되게 합니다.[31]",
+          "**설계 맡기기** — 다음 과제의 설계 문서를 후배에게 맡기고 검토로 돕습니다.[20] {추론}",
+          "**품질 기준** — 테스트·관측(로그·지표)·출시 전 점검 같은 기본선을 팀 규칙으로 만듭니다.[31] {추론}",
+          "**주인 정하기** — 서비스·페이지마다 누가 고치는지 정해 둬서 사고 때 묻지 않게 합니다 {추론}."
+        ]
+      },
+      "how_far": "사람 관리(평가·채용)는 매니저 몫이고, 이 자리는 **기술로 사람을 키우는 쪽**입니다 {추론}. 최소선은 내가 이끈 엔지니어가 다음 과제를 혼자 이끌게 된 사례를 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 19, 20, 31],
+      "study": ["swe-google", "managers-path", "staffeng"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of software engineering experience, with a strong track record of building and shipping user-facing products.",
+      "short": "개발 8년 이상, 그중 사용자가 직접 쓰는 제품을 만들어 실제로 내보낸 기록이 뚜렷해야 한다.",
+      "why": "허브의 손님은 회사 안 팀이 아니라 수백만 크리에이터입니다.[1] 바뀐 내비게이션에 크리에이터가 바로 댓글로 불편을 말하는 곳이라[5][6], 내부 도구만 만든 경력보다 사용자 반응을 받아 고쳐 본 경력이 맞습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**내보낸 것** — '만들었다'보다 '출시해서 몇 명이 썼고 무엇이 바뀌었나'를 말합니다. 문서 검색 개편 뒤 첫 결과 클릭이 17% 늘었다는 식의 숫자가 이 팀 말투입니다.[12]",
+          "**같은 조직 기준** — 같은 조직의 수석 백엔드 공고도 8년 이상을 적었습니다.[2]"
+        ]
+      },
+      "how_far": "햇수보다 **사용자 제품을 내보낸 횟수와 크기**가 핵심입니다 {추론}.",
+      "refs": [1, 2, 5, 6, 12],
+      "study": ["rbx-nav"]
+    },
+    {
+      "section": "qualification",
+      "quote": "BS or MS in Computer Science, or equivalent practical experience.",
+      "short": "컴퓨터공학 학사·석사, 또는 그만한 실무 경험 — 학위가 없어도 경험으로 대신할 수 있다.",
+      "why": "'또는 그만한 실무 경험'이 붙어 있어 학위가 필수는 아닙니다.[1] 8년 이상 경력과 같이 보는 자리라 학위보다 경력이 무겁게 읽힐 것입니다 {추론}.",
+      "how_far": "학위가 없다면 자료구조·네트워크·DB 같은 기초를 설계 면접에서 보여 줄 수 있으면 됩니다 {추론}.",
+      "refs": [1],
+      "study": ["ddia"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong backend engineering experience, including designing production services, APIs, and data models in a language such as C#, Java, Go, or Python",
+      "short": "운영 중인 서비스·API·데이터 모델을 C#·Java·Go·Python 같은 언어로 설계해 본 백엔드 경험이 강해야 한다.",
+      "why": "같은 크리에이터 서비스 조직은 C# 백엔드 서비스를 쓴다고 적었습니다.[3] 다만 공고는 언어를 '이런 것'으로만 들었습니다 — 언어보다 **운영 중인(production)** 서비스를 설계했느냐가 요건입니다.[1]",
+      "actually": {
+        "items": [
+          "**운영** — 배포·관측·장애 대응까지 해 본 서비스. 로블록스는 매주 운영 중인 서비스 몇 개의 용량을 일부러 줄여 버티는지 시험합니다.[16]",
+          "**API** — 목록 나누기·오래 걸리는 작업·오류 모양을 일관되게.[14][22]",
+          "**데이터 모델** — 다대다 역할·권한, 읽음 상태처럼 화면 요구가 바뀌어도 버티는 표.[9][24]"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 REST 서비스와 DB 표를 만들고 배포한다.",
+        "work": "운영 서비스의 API·스키마를 바꾸면서 옛 사용자를 깨지 않게 옮긴다(버전·두 벌 쓰기).[22][24]",
+        "team": "수많은 크리에이터와 외부 도구가 부르는 공개 API(Open Cloud)와 내부 서비스를 같은 규칙으로 설계한다.[14][15]"
+      },
+      "how_far": "C# 을 몰라도 Java·Go 경험이면 지원할 수 있게 적혔습니다.[1] 입사 뒤 C# 코드베이스를 읽을 준비는 해 두는 편이 좋습니다 {추론}.",
+      "refs": [1, 3, 9, 14, 15, 16, 22, 24],
+      "study": ["google-api-design", "api-design-patterns", "ddia"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience building full-stack products and working with modern web technologies such as TypeScript, React, or similar frameworks.",
+      "short": "TypeScript·React 같은 요즘 웹 기술로 화면까지 이어지는 풀스택 제품을 만들어 본 경험.",
+      "why": "Creator Hub 는 웹사이트(create.roblox.com)이고 모바일 브라우저에서도 쓰게 만들었습니다.[7][5] 같은 조직 공고는 React 화면을 쓴다고 적었고[3], www.roblox.com 의 웹 플랫폼 공고는 React·Next.js 를 적었습니다.[18]",
+      "actually": {
+        "items": [
+          "**화면 상태** — 그룹 전환기에서 고른 그룹이 모든 페이지의 권한·데이터를 바꿉니다.[5] 이런 전역 상태를 어디에 둘지 정합니다 {추론}.",
+          "**타입 맞추기** — 백엔드 응답 모양을 TypeScript 타입으로 받아 화면과 서버가 어긋나지 않게 합니다.[32] {추론}",
+          "**여러 기기·언어** — 데스크톱·모바일 메뉴, 로블록스 지원 언어 전부로 번역.[5][7]"
+        ]
+      },
+      "how_far": "프론트 전문가 수준까지는 아니어도, **화면 요구가 API·데이터 모델을 어떻게 바꾸는지** 양쪽을 다 읽을 수 있어야 합니다 {추론}.",
+      "refs": [3, 5, 7, 18, 32],
+      "study": ["react-docs", "ts-handbook"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience as a technical lead, including setting direction, driving delivery through multiple engineers and influencing decisions with Product, Design, and partner teams.",
+      "short": "테크 리드 경험 — 방향을 정하고, 엔지니어 여럿을 통해 결과를 내고, 제품·디자인·협력 팀의 결정에 영향을 준 경험.",
+      "why": "업무 다섯 줄 중 네 줄이 '이끈다·맞춘다·가르친다'입니다.[1] 혼자 빠른 사람보다 여러 사람이 같은 방향으로 가게 만든 경험을 봅니다 {추론}.",
+      "actually": {
+        "items": [
+          "**방향** — 한 쪽짜리 기술 방향 글과 설계 문서를 써서 팀이 그 위에서 일하게 합니다.[20]",
+          "**여럿을 통한 출시** — 과제를 쪼개 맡기고 막힌 곳을 풉니다.[19]",
+          "**영향** — 제품·디자인 결정에 기술 근거로 대안을 냅니다.[4][30]"
+        ]
+      },
+      "how_far": "직함이 '테크 리드'가 아니어도 실제로 여러 엔지니어의 과제를 이끈 사례면 됩니다 {추론}. 면접에서는 '내가 바꾼 결정'과 '내가 포기한 것'을 구체적으로 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 4, 19, 20, 30],
+      "study": ["staffeng", "staff-eng", "staff-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Product-minded: You care about solving real user problems and delivering measurable value.",
+      "short": "제품 감각 — 크리에이터의 진짜 불편을 풀고, 그 효과를 숫자로 잴 수 있게 만드는 데 마음을 쓴다.",
+      "why": "허브 팀은 개편할 때마다 '무엇이 되고 무엇이 안 되는지 말해 달라'고 크리에이터에게 묻고[5][6], 결과를 숫자로 알립니다(문서 검색 첫 결과 클릭 +17%).[12]",
+      "actually": {
+        "items": [
+          "**진짜 불편** — '도구가 늘어 찾기 어렵다'는 불편에서 내비게이션·검색 과제가 나왔습니다.[5]",
+          "**잴 수 있게** — 출시 전에 무엇을 잴지(클릭률·작업 완료 시간 등)를 먼저 정합니다.[12] {추론}"
+        ]
+      },
+      "how_far": "기능을 만든 뒤 '그래서 무엇이 나아졌나'를 숫자로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [5, 6, 12],
+      "study": ["rice"]
+    },
+    {
+      "section": "qualification",
+      "quote": "A hands-on technical leader: You combine technical depth with sound judgment and help engineers around you succeed.",
+      "short": "손을 놓지 않는 기술 리더 — 깊은 기술과 판단력을 함께 갖고, 주변 엔지니어가 잘되게 돕는다.",
+      "why": "공고는 이 자리를 '손으로 하는(hands-on) 기술 리드'라고 소개했습니다.[1] 설계만 하고 코드는 남이 짜는 자리가 아닙니다 {추론}.",
+      "how_far": "가장 어려운 부분의 코드나 시제품은 직접 짜고, 나머지는 리뷰와 설계로 돕는 균형입니다.[19] {추론}",
+      "refs": [1, 19],
+      "study": ["staffeng", "swe-google"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Pragmatic and collaborative: You navigate ambiguity, make thoughtful tradeoffs, and bring people together to deliver results.",
+      "short": "실용적이고 협업하는 사람 — 흐릿한 상황에서 길을 찾고, 따져서 맞바꾸고, 사람을 모아 결과를 낸다.",
+      "why": "'도구 모음 → 작업 공간'이라는 목표는 정답이 정해져 있지 않습니다.[1] 2023년 개편 글도 내비게이션은 '정원 가꾸기처럼 끝나지 않는다'고 적었습니다.[6]",
+      "how_far": "완벽한 설계보다 **지금 내보낼 수 있는 단계**를 정하고, 다음 단계에서 고칠 여지를 남기는 판단입니다 {추론}.",
+      "refs": [1, 6],
+      "study": ["staff-path", "nygard-adr"]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 공고 아래 있고, 주식 보상·복리후생도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[24] 범위는 연 29만 5,250 ~ 34만 5,040달러입니다.[1]",
+      "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [1, 24]
+    }
+  ],
+  "fit": {
+    "good": [
+      "사용자가 직접 쓰는 웹 제품을 백엔드부터 화면까지 내보내 본 사람[1]",
+      "옛 화면·옛 데이터 모델을 멈춤 없이 새것으로 옮겨 본 사람[7][9]",
+      "여러 팀이 같이 쓰는 틀(내비게이션·권한·공용 API)을 설계해 본 사람[5]",
+      "설계 문서와 맞바꿈 글로 사람을 설득하는 걸 즐기는 사람[20]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "허브에 기능을 올리는 팀이 많아 내 팀만으로 결정할 수 있는 일이 적다[5][10] {추론}",
+      "바뀐 화면에 크리에이터 반응이 바로 공개 댓글로 온다[5][6]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Creator Hub 에 도구가 50개가 넘어 크리에이터가 못 찾는다고 합니다. 검색을 만들까요, 내비게이션을 바꿀까요? 어떻게 정하겠어요?",
+      "a": "회사가 실제로 두 번 내비게이션을 바꾸고 다음으로 허브 검색을 예고했다 — 피드백·지표·비용으로 순서를 정하는 과정을 본다.[5][6][23]"
+    },
+    {
+      "q": "그룹 권한을 옛 체계에서 새 역할 체계로 옮겨야 합니다. 데이터 모델과 옮기는 순서를 설계해 보세요.",
+      "a": "회사가 옛 역할을 그대로 두고 새 체계를 나란히 돌린 방식 — 다대다 모델·두 벌 운영·옛것 닫기.[9]"
+    },
+    {
+      "q": "허브 알림을 화면과 Studio, 그리고 외부 도구(API)가 같이 읽습니다. 알림·읽음 상태를 어떤 API 로 내놓겠어요?",
+      "a": "두 트레이 읽음 공유와 Open Cloud 의 pageToken·Operation 규칙.[8][14]"
+    },
+    {
+      "q": "다른 팀이 만든 광고 관리자를 허브 내비게이션 안으로 합치는 과제입니다. 그 팀이 바빠서 우선순위가 낮다고 합니다. 어떻게 하겠어요?",
+      "a": "공고 업무 줄 '팀 사이에 걸린 일 풀기' — 회사가 실제로 예고한 과제.[1][5]"
+    },
+    {
+      "q": "후배 엔지니어에게 큰 기능의 설계를 맡겼는데 방향이 어긋나 있습니다. 어떻게 돕겠어요?",
+      "a": "멘토링·기술 주인의식 줄 — 고쳐 주기보다 설계 검토로 키우는 방식.[1][20][31]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Hub",
+      "url": "https://careers.roblox.com/jobs/8332418",
+      "kind": "posting",
+      "date": "2026-11-13",
+      "note": "그린하우스 원문(영문, API 로 확인 — 2026-11-13 게시, 12-01 갱신) — Creator Hub(허브 홈·검색·알림·개발자 포럼), '도구 모음 → 작업 공간', 업무 5줄·요건 5줄·자질 3줄, 샌머테이오 기본급 $295,250~$345,040, 화·수·목 출근, 일부 비자 고용 어려움"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Game Operations",
+      "url": "https://careers.roblox.com/jobs/8186482",
+      "kind": "posting",
+      "date": "2026-09-28",
+      "note": "같은 조직 — Creator Success 팀이 Creator Hub·개발자 포럼·Creator Dashboard 의 서비스를 맡는다, 8년 이상, C#·Java·Go, 기본급 $295,250~$345,040"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Careers · Software Engineer, Creator Services Communication",
+      "url": "https://careers.roblox.com/jobs/8283641",
+      "kind": "posting",
+      "date": "2026-10-27",
+      "note": "같은 크리에이터 서비스 조직 — C# 백엔드 서비스·React 화면·Kafka·Flink·Elasticsearch/Redis/ClickHouse, 서버 관리 제품"
+    },
+    {
+      "n": 4,
+      "title": "Roblox Careers · Product Designer, Creator Services",
+      "url": "https://careers.roblox.com/jobs/8304526",
+      "kind": "posting",
+      "date": "2026-10-23",
+      "note": "같은 조직 디자이너 — 백엔드가 무거운 기술 기반을 쉬운 화면으로, API 담당 팀과 붙어 일함, Creator Experiences 디자인 매니저 소속"
+    },
+    {
+      "n": 5,
+      "title": "DevForum · Introducing a New Navigation for Creator Hub",
+      "url": "https://devforum.roblox.com/t/introducing-a-new-navigation-for-creator-hub/4139711",
+      "kind": "company",
+      "date": "2025-12-09",
+      "note": "Creator Hub 팀 공지 — 도구가 늘어 찾기 어려워짐, 늘 떠 있는 옆 메뉴·그룹 전환기·모바일 메뉴, 다음: 협업 도구·허브 페이지 검색·광고 관리자 합치기·메뉴 꾸미기"
+    },
+    {
+      "n": 6,
+      "title": "DevForum · A clearer way to navigate Creator Hub",
+      "url": "https://devforum.roblox.com/t/a-clearer-way-to-navigate-creator-hub/2672229",
+      "kind": "company",
+      "date": "2023-11-01",
+      "note": "Creator Hub 팀 — 왼쪽 메뉴·크리에이터 선택기·게임 메뉴 개편, '정원 가꾸기처럼 끝나지 않는다', 피드백 요청"
+    },
+    {
+      "n": 7,
+      "title": "DevForum · Creator Dashboard to replace the Develop Pages in early 2023",
+      "url": "https://devforum.roblox.com/t/creator-dashboard-to-replace-the-develop-pages-in-early-2023/2069456",
+      "kind": "company",
+      "date": "2022-12-02",
+      "note": "Creator Resources 팀 — 1년 넘게 옛 Develop 페이지 업무를 Dashboard 로, 2023-01 옛 페이지 종료, Hub 안의 한 제품·같은 디자인·모바일·전 언어 번역, 사내 팀이 그 위에 짓기 쉬움"
+    },
+    {
+      "n": 8,
+      "title": "DevForum · Receive notifications in Creator Hub as well as Studio",
+      "url": "https://devforum.roblox.com/t/receive-notifications-in-creator-hub-as-well-as-studio/2919979",
+      "kind": "company",
+      "date": "2024-04-08",
+      "note": "허브 알림 트레이 출시, 한쪽에서 읽으면 다른 쪽도 읽음, 허브 설정에서 끄기·관리, 알림 종류를 계속 늘릴 예정"
+    },
+    {
+      "n": 9,
+      "title": "DevForum · Groups Now in Creator Hub, With New Roles and More! [Beta]",
+      "url": "https://devforum.roblox.com/t/groups-now-in-creator-hub-with-new-roles-and-more-beta/2996360",
+      "kind": "company",
+      "date": "2024-05-30",
+      "note": "그룹 관리를 허브로 — 새 역할은 무료·여러 명에게·한 사람이 여러 역할, 옛 역할은 옛 페이지에서 그대로, '그룹 자금 쓰기' 등 권한 이전 진행"
+    },
+    {
+      "n": 10,
+      "title": "DevForum · Creator Roadmap 2026: Spring Update",
+      "url": "https://devforum.roblox.com/t/creator-roadmap-2026-spring-update/4625473",
+      "kind": "company",
+      "date": "2026-05-08",
+      "note": "Creator Hub 항목 — 허브 검색·내비게이션 개편·알림 확대(진행 → 2026 중반)·허브 홈 개선·자주 쓰는 허브 업무를 API·MCP 로(2026 중반)·게임 서버 관리"
+    },
+    {
+      "n": 11,
+      "title": "DevForum · Creator Roadmap: 2025 End of Year Recap",
+      "url": "https://devforum.roblox.com/t/creator-roadmap-2025-end-of-year-recap/4156739",
+      "kind": "company",
+      "date": "2025-12-16",
+      "note": "Hub Search(허브 전체 검색·이동) 항목, 'New DevForum UX' 보류 표시"
+    },
+    {
+      "n": 12,
+      "title": "DevForum · An Improved Documentation Search to Help You Find Relevant Content",
+      "url": "https://devforum.roblox.com/t/an-improved-documentation-search-to-help-you-find-relevant-content/3967046",
+      "kind": "company",
+      "date": "2025-09-29",
+      "note": "문서 검색 개편 — 시험에서 첫 결과 클릭 +17%, 최근 본 페이지·분류별 결과·키보드 이동, 포럼 가이드도 검색 대상으로"
+    },
+    {
+      "n": 13,
+      "title": "DevForum · RDC26: What We Announced",
+      "url": "https://devforum.roblox.com/t/rdc26-what-we-announced/4865880",
+      "kind": "company",
+      "date": "2026-09-11",
+      "note": "허브에서 거래 단위 기록·현금 흐름 실시간 보기, Studio·허브 안에서 고치기, 개발자 푸시 알림(2026 말)"
+    },
+    {
+      "n": 14,
+      "title": "Roblox Creator Docs · Open Cloud API patterns",
+      "url": "https://create.roblox.com/docs/cloud/reference/patterns",
+      "kind": "company",
+      "note": "목록 나누기 maxPageSize·pageToken·nextPageToken, 오래 걸리는 요청은 Operation(path·done)을 돌려줌"
+    },
+    {
+      "n": 15,
+      "title": "Roblox Creator Docs · Open Cloud API reference",
+      "url": "https://create.roblox.com/docs/cloud",
+      "kind": "company",
+      "note": "로블록스 자원을 표준 REST API 로 — 게임 업데이트·서버 재시작·데이터 저장소 등"
+    },
+    {
+      "n": 16,
+      "title": "The Infrastructure Supporting Record-Breaking Experiences",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+      "kind": "company",
+      "date": "2025-06",
+      "note": "핵심 데이터센터 2곳이 웹사이트·게시 플랫폼 등 중앙 서비스를 돌림, 마이크로서비스 1,600개+, 매주 화요일 운영 중 용량 줄여 시험(TACO)"
+    },
+    {
+      "n": 17,
+      "title": "Roblox Developer Forum (첫 화면 생성기 표기)",
+      "url": "https://devforum.roblox.com/",
+      "kind": "company",
+      "note": "개발자 포럼은 Discourse(오픈소스 포럼 소프트웨어) 2026.7.4 로 돈다(2026-12-10 확인)"
+    },
+    {
+      "n": 18,
+      "title": "Roblox Careers · Senior Software Engineer, Web Platform",
+      "url": "https://careers.roblox.com/jobs/8350725",
+      "kind": "posting",
+      "date": "2026-11-10",
+      "note": "www.roblox.com 핵심 웹 플랫폼 — React·Next.js, 빌드·CI/CD(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 19,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 검토·권한 없이 이끌기·주변 엔지니어 키우기"
+    },
+    {
+      "n": 20,
+      "title": "Malte Ubl · Design Docs at Google",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "kind": "reference",
+      "note": "설계 문서의 목적·구성(맥락·목표·비목표·대안·맞바꿈)·검토 방식"
+    },
+    {
+      "n": 21,
+      "title": "Michael Nygard · Documenting Architecture Decisions",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "kind": "reference",
+      "date": "2011-11-15",
+      "note": "짧은 결정 기록(ADR) — 맥락·결정·결과"
+    },
+    {
+      "n": 22,
+      "title": "Google Cloud · API Design Guide",
+      "url": "https://cloud.google.com/apis/design",
+      "kind": "reference",
+      "note": "자원 중심 설계·목록 나누기·오래 걸리는 작업·호환성·버전"
+    },
+    {
+      "n": 23,
+      "title": "Intercom · RICE: Simple prioritization for product managers",
+      "url": "https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/",
+      "kind": "reference",
+      "note": "도달 × 영향 × 확신 ÷ 노력으로 과제 순서 매기기"
+    },
+    {
+      "n": 24,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 25,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준 의료·401(k)·ESPP·특전·휴가, 분기별 주식 추가 지급(같은 회사 다른 풀이가 2026-12 확인)"
+    },
+    {
+      "n": 26,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 27,
+      "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm",
+      "kind": "company",
+      "date": "2026-04-16",
+      "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"
+    },
+    {
+      "n": 28,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    },
+    {
+      "n": 29,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "date": "2026-11-13",
+      "note": "같은 날 올라온 크리에이터 쪽 수석 — 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 30,
+      "title": "Tanya Reilly · The Staff Engineer's Path",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers-path/9781098118723/",
+      "kind": "reference",
+      "date": "2022",
+      "note": "큰 그림·프로젝트 실행·주변 수준 올리기 — 권한 없이 영향 주기"
+    },
+    {
+      "n": 31,
+      "title": "Software Engineering at Google (무료 온라인판)",
+      "url": "https://abseil.io/resources/swe-book",
+      "kind": "reference",
+      "note": "코드 리뷰(9장)·문서·테스트 문화 — 팀 품질 기준 만들기"
+    },
+    {
+      "n": 32,
+      "title": "The TypeScript Handbook",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "kind": "reference",
+      "note": "타입으로 데이터 모양을 적고 어긋남을 컴파일 때 잡기"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-nav",
+      "title": "DevForum · Introducing a New Navigation for Creator Hub",
+      "by": "Roblox Creator Hub 팀 · 2025",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/introducing-a-new-navigation-for-creator-hub/4139711",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "이 팀이 스스로 쓴 '왜 바꿨나·다음은 무엇'과 크리에이터 댓글 — '큰 허브 과제'와 '사용자 제품을 내보낸 기록'이 이 회사에서 무슨 모양인지 본다."
+    },
+    {
+      "id": "rbx-roadmap",
+      "title": "DevForum · Creator Roadmap 2026: Spring Update",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://devforum.roblox.com/t/creator-roadmap-2026-spring-update/4625473",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "허브 검색·알림 확대·허브 홈·API·MCP 로 열기 — 입사하면 맡을 로드맵이 무엇이고 날짜가 어떻게 밀리는지 미리 본다."
+    },
+    {
+      "id": "rbx-opencloud-patterns",
+      "title": "Roblox Creator Docs · Open Cloud API patterns",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/cloud/reference/patterns",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이 회사 공개 API 의 목록 나누기·오래 걸리는 작업 규칙 — 'API·데이터 모델 설계' 요건을 이 회사 말투로 익힌다."
+    },
+    {
+      "id": "google-api-design",
+      "title": "API Design Guide",
+      "by": "Google Cloud",
+      "kind": "doc",
+      "url": "https://cloud.google.com/apis/design",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "자원 중심 설계·호환성·버전 규칙 — Open Cloud 의 pageToken·Operation 과 같은 계열이라 '운영 API 설계' 요건의 바탕이 된다."
+    },
+    {
+      "id": "api-design-patterns",
+      "title": "API Design Patterns",
+      "by": "JJ Geewax · Manning · 2021",
+      "kind": "book",
+      "url": "https://www.manning.com/books/api-design-patterns",
+      "lang": "en",
+      "level": "심화",
+      "why": "목록 나누기·부분 수정·장기 작업·버전 같은 API 패턴을 왜 그렇게 하는지까지 — 공개 API 와 내부 서비스를 같은 규칙으로 설계할 때."
+    },
+    {
+      "id": "ddia",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스 · 2018",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "실무",
+      "why": "데이터 모델·스키마 바꾸기·복제·일관성 — '데이터 모델 설계'와 옛 모델을 멈춤 없이 옮기는 일의 바탕."
+    },
+    {
+      "id": "react-docs",
+      "title": "React 공식 문서 · 빠르게 시작하기",
+      "by": "React (한국어)",
+      "kind": "doc",
+      "url": "https://ko.react.dev/learn",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "'TypeScript·React 같은 요즘 웹 기술' 요건 — 상태를 어디에 두나, 컴포넌트를 어떻게 나누나."
+    },
+    {
+      "id": "ts-handbook",
+      "title": "The TypeScript Handbook",
+      "by": "TypeScript 공식 문서",
+      "kind": "doc",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "API 응답 모양을 타입으로 적어 화면과 서버가 어긋나지 않게 — 풀스택 요건의 연결 부분."
+    },
+    {
+      "id": "design-docs",
+      "title": "Design Docs at Google",
+      "by": "Malte Ubl",
+      "kind": "doc",
+      "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "목표·비목표·대안·맞바꿈을 담은 설계 문서 — '기술 방향·설계·실행 계획' 줄을 글로 하는 법."
+    },
+    {
+      "id": "nygard-adr",
+      "title": "Documenting Architecture Decisions",
+      "by": "Michael Nygard · 2011",
+      "kind": "doc",
+      "url": "https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "짧은 결정 기록 — 여러 팀에 걸친 구조 결정을 남겨 같은 논쟁을 되풀이하지 않게."
+    },
+    {
+      "id": "rice",
+      "title": "RICE: Simple prioritization for product managers",
+      "by": "Intercom",
+      "kind": "doc",
+      "url": "https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "'로드맵·맞바꿈 평가'와 '제품 감각' 줄 — 과제를 도달·효과·확신·노력으로 견주는 공용 언어."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "실무",
+      "why": "수석의 일(기술 방향·설계 검토·권한 없이 이끌기)을 실제 Staff 엔지니어 인터뷰로 — 업무 다섯 줄 전부의 바탕."
+    },
+    {
+      "id": "staff-eng",
+      "title": "스태프 엔지니어",
+      "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022",
+      "kind": "book",
+      "url": "https://ridibooks.com/books/754036152",
+      "lang": "ko",
+      "level": "실무",
+      "why": "위 책의 한국어판 — '팀 사이 정렬·구조 결정에 영향'을 한국어로 정리해 읽는다."
+    },
+    {
+      "id": "staff-path",
+      "title": "The Staff Engineer's Path",
+      "by": "Tanya Reilly · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers-path/9781098118723/",
+      "lang": "en",
+      "level": "실무",
+      "why": "큰 그림 보기·프로젝트를 끝까지 끌기·주변 수준 올리기 — '흐릿한 상황에서 맞바꾸고 결과 내기' 자질."
+    },
+    {
+      "id": "swe-google",
+      "title": "구글 엔지니어는 이렇게 일한다",
+      "by": "타이터스 윈터스 외 · 한빛미디어 · 2022",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+      "lang": "ko",
+      "level": "실무",
+      "why": "코드 리뷰·문서·테스트 문화 — '엔지니어링 품질 기준을 올린다'는 멘토링 줄을 팀 규칙으로 만드는 법."
+    },
+    {
+      "id": "managers-path",
+      "title": "개발 7년차, 매니저 1일차",
+      "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+      "lang": "ko",
+      "level": "입문",
+      "why": "멘토링·테크 리드 장 — 매니저가 아니어도 사람을 키우는 테크 리드의 일."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "허브를 크리에이터 눈으로 읽기",
+      "time": "1주",
+      "goal": "Creator Hub 가 어떤 도구로 이뤄졌고 지난 3년 동안 무엇을 왜 바꿨는지 설명할 수 있다.",
+      "task": "허브 공지 다섯 편(Dashboard 이전·내비게이션 두 번·알림·그룹)과 2026 로드맵을 읽고, '불편 → 과제 → 출시 → 다음 예고' 표 한 장을 만든다.",
+      "resources": ["rbx-nav", "rbx-roadmap"]
+    },
+    {
+      "title": "공개 API 와 데이터 모델",
+      "time": "2~3주",
+      "goal": "목록 나누기·장기 작업·권한이 들어간 API 와 그 뒤 표를 설계하고, 옛 모델에서 새 모델로 옮긴다.",
+      "task": "가상 '그룹·역할·멤버' 서비스(아무 언어)를 만든다 — 역할을 한 사람 하나에서 다대다로 바꾸고, 옛 API 를 깨지 않게 두 벌 쓰기로 옮긴 뒤 알림 목록 API 를 pageToken 으로 낸다.",
+      "resources": ["rbx-opencloud-patterns", "google-api-design", "api-design-patterns", "ddia"]
+    },
+    {
+      "title": "화면까지 잇기",
+      "time": "2주",
+      "goal": "TypeScript·React 로 위 API 를 쓰는 화면을 만들고, 화면 요구가 API 를 어떻게 바꾸는지 겪는다.",
+      "task": "그룹 전환기 + 알림 트레이 화면을 만든다. 그룹을 바꾸면 모든 패널이 그 그룹 권한으로 바뀌게 하고, 응답 타입을 서버와 한 곳에서 가져다 쓴다.",
+      "resources": ["react-docs", "ts-handbook"]
+    },
+    {
+      "title": "설계 문서·결정 기록·우선순위",
+      "time": "1~2주",
+      "goal": "한 과제의 설계 문서와 결정 기록을 쓰고, 경쟁하는 과제의 순서를 숫자로 설명한다.",
+      "task": "'허브 페이지 검색' 설계 문서(목표·비목표·대안 셋·맞바꿈)와 ADR 하나를 쓰고, 다른 두 과제와 RICE 표로 견준 한 쪽 메모를 붙인다.",
+      "resources": ["design-docs", "nygard-adr", "rice"]
+    },
+    {
+      "title": "수석의 일",
+      "time": "계속",
+      "goal": "권한 없이 여러 팀을 움직이고 주변 엔지니어를 키운 사례를 말할 수 있다.",
+      "task": "지금 일에서 팀 밖 두 팀이 걸린 결정 하나를 골라 설계 검토를 열고, 후배에게 다음 과제 설계를 맡겨 리뷰로 돕는다 — 과정과 결과를 한 쪽으로 적는다.",
+      "resources": ["staffeng", "staff-eng", "staff-path", "swe-google", "managers-path"]
+    }
+  ],
+  "caveat": "Creator Hub 팀의 엔지니어링 발표·글(내부 구조·사용 기술)은 찾지 못했습니다(받은 영상 없음). 팀이 개발자 포럼에 쓴 제품 공지(내비게이션·Dashboard 이전·알림·그룹·문서 검색)와 2025~2026 로드맵, 같은 조직의 이웃 공고로 이 자리의 맥락을 보였고, API·설계 문서·수석의 일은 Open Cloud 문서와 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 연봉·복지·위치는 같은 회사 풀이에서 확인한 출처를 다시 썼습니다.",
+  "pay": {
+    "summary": "공고 기본급은 **연 29만 5,250~34만 5,040달러**(주식 제외), 회사 직원 총보상 중간값은 **39만 4,921달러**(2025년, 주식 포함 공시)",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $295,250",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $345,040",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [25]"
+      },
+      {
+        "label": "직원 총보상 중간값",
+        "value": "$394,921",
+        "basis": "공시 · 2025년",
+        "note": "2026년 위임장(DEF 14A)의 CEO 보수 비율 항목 — 전 세계 직원의 한가운데 사람, 주식 보상 포함 총보상 [27]"
+      },
+      {
+        "label": "같은 조직 Creator Game Operations 수석",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Creator Hub·포럼·Dashboard 서비스를 맡는 같은 조직 수석 — 같은 범위 [2]"
+      },
+      {
+        "label": "같은 회사 Creator Analytics 수석",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 날 올라온 크리에이터 쪽 수석 — 한 칸 위 범위 [29]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [28]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [24]. 공고 범위는 **기본급만**이고 공시 중간값은 주식까지 더한 **총보상**이라 바로 비교하면 안 된다. 중간값은 신입부터 임원 아래까지 섞인 회사 전체의 가운데 값이다 [27]. 같은 '수석'이라도 공고마다 범위가 한 칸 다를 수 있는데, 그 까닭은 공개되지 않았다 {추론}. 한국 회사 연봉과는 나라·세금·기준이 달라 나란히 놓지 않는다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "주식 보상", "detail": "분기마다 새로 주는 방식"},
+      {"name": "생활비 계좌", "detail": "연 1,200달러"},
+      {"name": "휴대폰 지원", "detail": "연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 같은 회사 다른 풀이가 2026-12 확인)다 [25]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [25]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [26]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}

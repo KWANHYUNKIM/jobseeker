@@ -1,0 +1,1209 @@
+{
+ "id": "mongodb-product-security-assessments",
+ "company": "MongoDB",
+ "role": "Senior Product Security Engineer, Assessments",
+ "team": "Product Security 조직 · 보안 검사(Assessments)",
+ "jobs": [
+  "ats-greenhouse:mongodb:8268264"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 서버·Atlas 클라우드·Ops Manager·Kubernetes Operator 를 **출시 전·후에 공격자 눈으로 검사**합니다 — 위협 모델링·코드 분석·모의 해킹으로 약점을 찾고 개발팀이 고치게 합니다.[1]",
+  "env": "회사는 최신 AI 모델로 코드 전체를 보안 분석하는 방향으로 가고 있고[8], 이 자리가 그 검사 절차의 전환을 이끕니다.[1] 2025년 12월 인증 전 메모리 노출 버그(MongoBleed)가 실제 공격에 쓰인 뒤라 무게가 큽니다.[11]",
+  "oneline": "DB 제품을 직접 뚫어 보고, 그 방법을 AI 로 더 빠르게 만드는 7년 차 이상 제품 보안 검사 엔지니어."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "As a Product Security Engineer specializing in security assessments, your responsibilities will include:",
+   "short": "이 아래 일들은 '제품을 공격자 눈으로 검사하는 사람'의 몫이라는 머리말.",
+   "why": "공고는 이 자리를 제품 보안 조직 안에서 **보안 검사(assessment)** 를 전문으로 하는 엔지니어로 소개합니다. 이 조직은 Atlas 클라우드·Ops Manager·Kubernetes Operator·MongoDB 서버(커뮤니티·엔터프라이즈)를 검사하고, 새 기능이 출시 전에 위협 모델링·코드 분석·모의 해킹을 거치게 합니다.[1]",
+   "actually": {
+    "intro": "공고의 팀 소개에서 본 '검사 대상'입니다.[1]",
+    "items": [
+     "**MongoDB 서버** — C++ 로 짠 데이터베이스 본체. 네트워크로 받은 메시지를 해석하는 부분이 공격 면이다.",
+     "**Atlas** — 고객 대신 서버를 띄워 주는 클라우드 서비스. 여러 고객이 한 플랫폼을 같이 쓴다.",
+     "**Ops Manager** — 고객이 자기 데이터센터에서 MongoDB 를 관리하는 도구.",
+     "**Kubernetes Operator** — 쿠버네티스 위에 MongoDB 를 깔고 관리하는 프로그램.[26]"
+    ]
+   },
+   "how_far": "머리말이라 따로 할 일은 없습니다. 다만 '검사' 전문이라는 점이 중요합니다 — 탐지·대응(사고 처리)은 다른 팀이고, 이 자리는 **출시 전·후 제품의 약점을 찾는 쪽**입니다.[1]",
+   "refs": [
+    1,
+    26
+   ],
+   "study": [
+    "mdb-ai-sec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leading the evolution of our internal security and assessment processes by leveraging AI-based analysis to enhance threat modeling, penetration",
+   "short": "위협 모델링·모의 해킹을 AI 로 더 빨리 돌리는 방법을 팀 안에 만들고 이끈다.",
+   "why": "MongoDB CTO 는 2026년 4월 글에서 보안 엔지니어링 인원을 2년간 늘렸고, 최신 AI 모델로 코드 전체를 보안 분석하며, Anthropic 의 사이버 검증 프로그램에 참여한다고 밝혔습니다.[8] 팀 소개에도 'AI 도구와 자동화로 검사 효율을 높인다'가 들어 있습니다.[1] 검사할 제품은 많은데 사람 손 검사는 느리기 때문입니다.{추론}",
+   "actually": {
+    "intro": "공개된 다른 곳의 사례로 본 'AI 로 검사를 돕는' 모습입니다. MongoDB 의 실제 도구는 공개되지 않았습니다.",
+    "items": [
+     "**변종 찾기** — 이미 고친 취약점 하나를 주고 '비슷한 실수가 또 있나'를 최근 커밋에서 찾게 한다. 구글 Big Sleep 이 이 방식으로 SQLite 의 버그를 출시 전에 찾았다.[18]",
+     "**위협 모델 초안** — 설계 문서를 읽혀 데이터 흐름도와 STRIDE 질문 목록 초안을 만들게 하고, 사람이 고친다.{추론}",
+     "**코드 리뷰 보조** — 정적 분석 경고 수백 건 중 진짜를 골라내고 재현 경로를 적게 한다.{추론}",
+     "**결과 검증** — AI 가 낸 발견은 틀릴 수 있어서 사람이 재현해 확인하는 단계를 꼭 둔다. Big Sleep 팀도 연구 단계라고 선을 그었다.[18]"
+    ]
+   },
+   "how_far": "AI 모델을 직접 만들 일은 아닙니다. **검사 절차의 어느 칸을 AI 에 맡기고, 결과를 어떻게 검증하며, 팀이 그 방식을 쓰게 만드는 것**까지가 몫입니다. 리드(Leading) 라는 단어가 있어 혼자 쓰는 수준을 넘습니다.{추론}",
+   "refs": [
+    1,
+    8,
+    18
+   ],
+   "study": [
+    "mdb-ai-sec",
+    "big-sleep",
+    "owasp-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conducting deep-dive penetration tests and hands-on security assessments of MongoDB products, including architecture reviews, threat modeling,",
+   "short": "MongoDB 제품을 직접 깊게 공격해 본다 — 설계 검토·위협 모델·코드 분석·익스플로잇 확인까지.",
+   "why": "MongoDB 서버는 인터넷에 직접 열린 채 쓰이는 경우가 많아, 인증 전에 닿는 버그 하나가 큰 사고가 됩니다. 2025년 12월 공개된 MongoBleed(CVE-2025-14847)는 압축된 메시지를 푸는 코드가 실제 길이 대신 버퍼 크기를 돌려줘, 로그인 없이 서버 메모리를 읽어 갈 수 있었습니다.[11] 실제 공격에 쓰여 미국 CISA 의 '악용 확인 목록'에 올랐습니다.[12]",
+   "actually": {
+    "intro": "모의 해킹 표준 절차(NIST SP 800-115)의 네 단계를 이 제품에 옮기면 이렇습니다.[16]",
+    "items": [
+     "**계획** — 대상(예: 새 인증 기능)과 범위·규칙을 정한다.",
+     "**탐색** — 열린 포트, 받는 메시지 종류, 권한 없이 닿는 명령을 찾는다.",
+     "**공격** — 정적 분석(코드를 읽어 찾기)·동적 분석(돌리면서 이상한 입력 넣기, 퍼징)으로 약점을 찾고 실제로 악용되는지 확인한다.",
+     "**보고** — 재현 단계·영향·고칠 방법을 적어 개발팀에 넘긴다.",
+     "아래 예시처럼 '길이를 잘못 돌려주는' 한 줄이 남의 메모리를 흘린다."
+    ]
+   },
+   "how_far": "모든 버그를 혼자 찾는 것이 아니라 **'정말 악용되나'를 증명하는 것**이 핵심입니다. 공고가 '익스플로잇 확인'을 따로 적은 이유입니다.[1] C/C++ 메모리 버그를 읽을 줄 알면 서버 쪽 검사에서 크게 유리합니다.{추론}",
+   "examples": [
+    {
+     "title": "길이를 잘못 돌려주면 남의 메모리가 나온다 (흉내 낸 코드)",
+     "lang": "python",
+     "code": "heap = bytearray(b\"A\" * 16 + b\"token=sk_live_9f2c\")  # 앞 요청이 남긴 메모리\ndef decompress(payload, claimed_size, buggy):\n    buf = heap[:claimed_size]          # 새로 지우지 않고 재사용\n    buf[: len(payload)] = payload\n    return bytes(buf) if buggy else bytes(buf[: len(payload)])\nprint(decompress(b\"hello\", 34, True))\nprint(decompress(b\"hello\", 34, False))",
+     "output": "b'helloAAAAAAAAAAAtoken=sk_live_9f2c'\nb'hello'",
+     "note": "MongoBleed 의 실제 코드가 아니라 같은 꼴의 실수를 줄인 흉내입니다. 공격자가 '압축 풀면 34바이트'라고 거짓말하면 뒤에 남은 토큰까지 돌아옵니다.{추론}"
+    }
+   ],
+   "refs": [
+    1,
+    11,
+    12,
+    16
+   ],
+   "study": [
+    "nist-115",
+    "portswigger",
+    "codeql"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Researching, prototyping, and executing new attack vectors and techniques to strengthen our defensive measures",
+   "short": "아직 아무도 안 쓴 공격 방법을 조사·시험해 보고, 막는 쪽을 강하게 만든다.",
+   "why": "새 기능(벡터 검색·AI 연동·새 인증 방식)이 나올 때마다 새 공격 면이 생깁니다.{추론} MongoDB 는 버그 바운티로 외부 연구자에게 14만 달러 넘게 지급하고 130건 넘게 해결했는데,[6] 외부가 먼저 찾기 전에 내부가 찾는 것이 이 줄의 목적입니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 일입니다.",
+    "items": [
+     "공개된 새 기법(예: 컨테이너 탈출, 클라우드 메타데이터 탈취)을 MITRE ATT&CK 컨테이너 표에서 골라 우리 제품에 통하나 시험한다.[22]",
+     "새 기능의 입력 형식에 맞춘 퍼저(무작위 입력 생성기)를 짠다.",
+     "AI 기능이면 프롬프트 주입 같은 새 종류를 시험한다 — OWASP 가 LLM 앱의 첫째 위험으로 꼽는다.[28]",
+     "시험이 통하면 막는 방법과 탐지 규칙을 같이 제안한다."
+    ]
+   },
+   "how_far": "논문 수준 연구가 아니라 **프로토타입(돌아가는 시험 코드)** 까지가 몫입니다. 찾은 기법은 다음 검사의 점검 목록으로 남깁니다.{추론}",
+   "refs": [
+    6,
+    22,
+    28
+   ],
+   "study": [
+    "black-hat-go",
+    "owasp-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborating closely with engineering teams to advocate security best practices and to remediate identified vulnerabilities",
+   "short": "개발팀 옆에서 안전한 방법을 권하고, 찾은 취약점을 실제로 고치게 돕는다.",
+   "why": "팀 소개는 '개발자 주도 보안 프로그램' — 개발 산출물·절차·도구가 촘촘히 엮인 방식을 만든다고 적었습니다.[1] CTO 글도 여러 해짜리 'shift left'(보안을 개발 앞단으로 당기기) 계획을 말합니다.[8]",
+   "actually": {
+    "intro": "보통 이런 일입니다.",
+    "items": [
+     "취약점마다 심각도(CVSS 점수)와 '실제로 얼마나 위험한가' 설명을 같이 준다 — CTO 는 앞으로 CVSS 점수 옆에 패치의 성격을 같이 적겠다고 했다.[8][23]",
+     "고친 코드를 다시 검사해 정말 막혔는지 확인한다(재검증).",
+     "같은 실수가 반복되면 린트 규칙·테스트로 만들어 다시 못 들어오게 한다.{추론}"
+    ]
+   },
+   "how_far": "고치는 코드는 개발팀이 씁니다. 이 자리는 **무엇을 왜 언제까지 고쳐야 하는지 납득시키고, 고친 뒤 확인하는 것**까지입니다.{추론}",
+   "refs": [
+    1,
+    8,
+    23
+   ],
+   "study": [
+    "owasp-wstg",
+    "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Recommending secure coding patterns, container security measures, and secrets management strategies to strengthen our products",
+   "short": "안전한 코드 모양·컨테이너 설정·비밀값(키·비밀번호) 관리 방법을 제품에 권한다.",
+   "why": "MongoDB 는 GitHub 비밀 스캔 협력 프로그램에 들어가, 공개 저장소에 Atlas 키가 새면 알림을 받아 아직 살아 있는 키인지 확인한 뒤 고객에게 알립니다.[6] 회사 글은 고객에게도 자격 증명을 비밀 금고에 두고 TLS 를 켜라고 권합니다.[9] 제품 안에서도 같은 원칙이 필요합니다.{추론}",
+   "actually": {
+    "intro": "공식 지침으로 본 세 갈래입니다.",
+    "items": [
+     "**안전한 코드 모양** — 입력을 문자열로 강제해 NoSQL 연산자 주입을 막는 것처럼, 실수 자체가 안 생기는 모양을 권한다.[9]",
+     "**컨테이너** — 루트로 돌지 않기, 권한 상승 막기, 읽기 전용 파일 시스템. 쿠버네티스 Pod 보안 기준의 'Restricted' 단계가 목록이다.[20][21]",
+     "**비밀값** — 코드·이미지에 박지 않고 금고에서 받기, 짧게 쓰고 자동으로 바꾸기, 누가 꺼냈는지 기록하기.[19]"
+    ]
+   },
+   "how_far": "정책을 문서로만 쓰는 게 아니라 **팀이 그대로 가져다 쓸 수 있는 예시 코드·설정**으로 주는 것이 최소선입니다.{추론}",
+   "examples": [
+    {
+     "title": "문자열로 강제하면 연산자 주입이 막힌다 (작은 흉내)",
+     "lang": "python",
+     "code": "users = [{\"user\": \"admin\", \"pw\": \"s3cret\"}]\ndef match(doc, q):\n    for k, v in q.items():\n        if isinstance(v, dict) and \"$ne\" in v:\n            if doc[k] == v[\"$ne\"]: return False\n        elif doc[k] != v: return False\n    return True\ndef login(body): return [u[\"user\"] for u in users if match(u, body)]\nprint(login({\"user\": \"admin\", \"pw\": \"guess\"}))\nprint(login({\"user\": \"admin\", \"pw\": {\"$ne\": \"\"}}))\nprint(login({k: str(v) for k, v in {\"user\": \"admin\", \"pw\": {\"$ne\": \"\"}}.items()}))",
+     "output": "[]\n['admin']\n[]",
+     "note": "비밀번호 자리에 '빈 값이 아님' 조건을 넣으면 로그인이 뚫리고, 문자열로 바꾸면 막힙니다 — MongoDB 블로그가 든 첫째 오해와 같은 꼴입니다.[9]"
+    }
+   ],
+   "refs": [
+    6,
+    9,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "owasp-secrets",
+    "nsa-k8s"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partnering with product development teams to ensure secure delivery across cloud environments, applications, and systems",
+   "short": "클라우드·앱·시스템 어디로 나가든 안전하게 출시되도록 제품팀과 같이 간다.",
+   "why": "Atlas 는 AWS·Google Cloud·Azure 세 곳에서 돌아가는 다중 클라우드 플랫폼입니다.[1] 같은 기능이 세 클라우드에서 다르게 설정될 수 있어 출시 때마다 확인이 필요합니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 일입니다.",
+    "items": [
+     "출시 점검표 — 권한(IAM) 최소화, 네트워크 노출, 로그 남김, 기본값이 안전한가.",
+     "NIST 의 안전한 소프트웨어 개발 틀(SSDF)처럼 '준비·보호·안전하게 만들기·취약점 대응' 네 묶음으로 단계별 확인을 둔다.[24]",
+     "MongoDB 는 서드파티 라이브러리를 보안팀이 미리 검토하고, 소스 코드를 도구로 훑어 알려진 약점 목록과 견준다고 밝혔다.[7]"
+    ]
+   },
+   "how_far": "출시를 막는 문지기가 아니라 **일정 안에서 위험을 줄이는 파트너**입니다. 어떤 위험을 받아들일지는 제품 책임자와 같이 정합니다.{추론}",
+   "refs": [
+    1,
+    7,
+    24
+   ],
+   "study": [
+    "nist-ssdf",
+    "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinating closely with the red team and detection functions and processes to address potential security incidents or implement new defensive or monitoring capabilities",
+   "short": "레드팀(공격 연습팀)·탐지팀과 맞물려, 찾은 공격을 막고 잡아낼 수 있게 한다.",
+   "why": "공고는 레드팀과 탐지 기능을 따로 적었습니다.[1] 검사에서 찾은 공격 기법이 실제로 일어나면 잡힐지는 탐지팀이 알아야 하기 때문입니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 일입니다.",
+    "items": [
+     "검사에서 쓴 공격을 ATT&CK 기법 번호로 적어 탐지팀이 '이걸 잡는 규칙이 있나' 대조하게 한다.[22]",
+     "취약점이 이미 악용됐을 수 있으면 사고 대응으로 넘긴다 — MongoBleed 처럼 공개 직후 실제 공격이 나오는 경우가 있다.[11][12]",
+     "새 로그·감시 항목이 필요하면 제품에 넣도록 요청한다."
+    ]
+   },
+   "how_far": "탐지 규칙을 직접 운영하지는 않습니다. **공격 쪽 지식을 탐지·대응 쪽이 쓸 수 있는 꼴로 넘기는 것**이 몫입니다.{추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    22
+   ],
+   "study": [
+    "attack-containers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Driving improvements in MongoDB’s product security through end-to-end ownership of security assessments",
+   "short": "(성공 기준) 보안 검사를 처음부터 끝까지 맡아 제품 보안을 실제로 끌어올린다.",
+   "why": "이 줄부터 다섯 줄은 공고의 '이 자리에서 성공한 모습' 목록입니다.[1] 맡은 검사를 범위 정하기부터 재검증까지 혼자 끌고 가는 것이 첫째 기준입니다.",
+   "actually": {
+    "intro": "'처음부터 끝까지'를 나누면 이렇습니다.{추론}",
+    "items": [
+     "범위·일정 합의 → 위협 모델 → 검사 → 보고서 → 수정 확인 → 남은 위험 기록.",
+     "검사가 끝나도 고쳐질 때까지 쫓아간다(티켓 상태 확인)."
+    ]
+   },
+   "how_far": "시니어 기준이라 누가 시키지 않아도 **무엇을 먼저 검사할지 우선순위를 스스로 세우는 것**까지 기대됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "nist-115"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Guiding and mentoring the team through the technological evolution of our security assessment processes using modern AI capabilities",
+   "short": "(성공 기준) 팀이 AI 를 쓰는 새 검사 방식으로 옮겨 가도록 이끌고 가르친다.",
+   "why": "CTO 는 최신 AI 모델로 코드를 단단하게 하고 오래된 시스템을 다시 검토하는 것을 회사의 방향으로 적었습니다.[8] 팀 전체가 그 방식을 쓰게 하는 사람이 필요합니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 일입니다.{추론}",
+    "items": [
+     "AI 보조 검사 절차를 문서·예시로 만들어 팀원과 같이 써 본다.",
+     "AI 가 찾은 것 중 맞은 비율·놓친 것을 세어 쓸지 말지 근거를 남긴다.",
+     "주니어의 보고서를 검토해 주고 같이 재현한다."
+    ]
+   },
+   "how_far": "관리자 자리는 아니지만 **멘토링이 성과 항목에 들어간다**는 점이 시니어 공고의 특징입니다.[1]",
+   "refs": [
+    1,
+    8
+   ],
+   "study": [
+    "big-sleep"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Proactively uncovering vulnerabilities and presenting actionable recommendations to engineering teams",
+   "short": "(성공 기준) 먼저 찾아내고, 개발팀이 바로 움직일 수 있는 권고로 보여 준다.",
+   "why": "CTO 글은 패치가 늦어지는 것을 가장 큰 위험으로 꼽고, 2025년 12월 Atlas 서버 수십만 대를 며칠 만에 패치했다고 밝혔습니다.[8] 찾는 것만큼 '바로 고칠 수 있게 쓰는 것'이 중요합니다.{추론}",
+   "actually": {
+    "intro": "좋은 보고서의 꼴입니다.{추론}",
+    "items": [
+     "한 줄 요약 · 영향(누가 무엇을 잃나) · 재현 단계 · 심각도와 근거 · 고칠 방법 · 임시 완화책.",
+     "MongoBleed 때처럼 '바로 못 올리면 압축 끄기·네트워크 막기' 같은 임시책을 같이 적는다.[11]"
+    ]
+   },
+   "how_far": "'actionable'(바로 행동할 수 있는) 이 핵심어입니다. 막연한 '입력 검증 강화' 대신 **어느 함수에서 무엇을 바꾸라**까지 씁니다.{추론}",
+   "refs": [
+    8,
+    11
+   ],
+   "study": [
+    "owasp-wstg"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Building trust and establishing yourself as a key security partner within the organization",
+   "short": "(성공 기준) 조직 안에서 '보안 하면 이 사람'으로 믿고 찾는 파트너가 된다.",
+   "why": "제품 보안 조직은 개발자와 함께 시스템을 설계·구현·운영해 고객 데이터를 지킨다고 소개합니다.[1] 개발팀이 먼저 찾아와야 설계 단계에서 잡을 수 있습니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 모습입니다.{추론}",
+    "items": [
+     "설계 초안 단계에서 개발팀이 먼저 리뷰를 청한다.",
+     "보고서가 공격적이지 않고 사실과 고칠 방법 중심이다.",
+     "위험을 과장하지 않아 '이 사람이 급하다면 급하다'는 신뢰가 쌓인다."
+    ]
+   },
+   "how_far": "기술보다 **말투와 꾸준함**의 문제입니다. 면접에서도 개발팀과 의견이 갈렸던 경험을 물을 가능성이 큽니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "aws-tm-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Growing MongoDB’s security capabilities and contributing to innovative solutions that enhance customer trust and product robustness",
+   "short": "(성공 기준) 회사 보안 역량을 키우고 고객 신뢰를 높이는 새 방법에 기여한다.",
+   "why": "MongoDB 는 2025년 5월 Atlas 무료 등급을 공개 버그 바운티 대상에 넣었고,[6] CTO 는 AI 도구를 쓰는 연구자를 끌어들이려 바운티를 넓혔다고 했습니다.[8] 검사 팀이 이런 새 프로그램을 같이 설계합니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 기여입니다.{추론}",
+    "items": [
+     "버그 바운티로 들어온 신고를 재현·분류하고 범위를 넓힐 곳을 제안한다.[10]",
+     "반복되는 검사를 도구로 만들어 다른 팀도 쓰게 한다."
+    ]
+   },
+   "how_far": "정해진 답이 없는 줄입니다. **내가 만든 도구·절차가 팀에 남는 것**을 보여 주면 됩니다.{추론}",
+   "refs": [
+    6,
+    8,
+    10
+   ],
+   "study": [
+    "mdb-ai-sec"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "You are a seasoned security professional with a deep passion for uncovering vulnerabilities and improving product security through technical",
+   "short": "(머리말) 직접 공격해 보는 걸 좋아하고, 고객을 생각하며 현실적인 해법을 내는 사람.",
+   "why": "자격요건 앞 문단은 '정교한 시험을 하고, 문제를 찾고, 실용적인 해법을 내되 고객 경험을 가운데 두는' 사람을 그립니다.[1] 보안을 이유로 제품을 쓰기 어렵게 만드는 사람은 맞지 않는다는 뜻입니다.{추론}",
+   "actually": {
+    "intro": "이 문단이 강조하는 세 가지입니다.[1]",
+    "items": [
+     "**직접 하는 검사** — 도구 결과를 전달하는 게 아니라 손으로 공격해 본다.",
+     "**실용적인 해법** — 고객 기능을 깨지 않는 선에서 막는다.",
+     "**쉬운 설명** — 복잡한 기술을 누구나 알아듣게."
+    ]
+   },
+   "how_far": "면접 이야기의 뼈대로 쓰면 됩니다 — '찾았다 → 막았다 → 사용자 불편은 이렇게 줄였다'.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "portswigger"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of experience in application security, product security or penetration testing roles, including manual and automated approaches",
+   "short": "앱 보안·제품 보안·모의 해킹 경력 7년 이상, 손 검사와 자동 검사 둘 다.",
+   "why": "여러 제품(서버·클라우드·쿠버네티스 도구)을 혼자 끝까지 검사해야 하는 시니어 자리라 경력 문턱이 높습니다.[1]",
+   "actually": {
+    "intro": "'손'과 '자동'의 차이입니다.",
+    "items": [
+     "**자동** — 정적 분석기(CodeQL·Semgrep 류)·취약점 스캐너·퍼저를 돌려 넓게 훑는다.[31]",
+     "**손** — 인증 우회·권한 꼬임처럼 도구가 못 찾는 논리 오류를 사람이 생각해서 찾는다.[17]"
+    ]
+   },
+   "how_far": "7년은 하한선입니다. 연차보다 **직접 찾은 취약점과 그 영향**을 이야기할 수 있느냐가 실제 판단 기준일 가능성이 큽니다.{추론}",
+   "level": "이 팀",
+   "refs": [
+    1,
+    17,
+    31
+   ],
+   "study": [
+    "owasp-wstg",
+    "codeql"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven expertise in product security assessment techniques such as threat modeling, penetration testing, red teaming, and secure code reviews",
+   "short": "위협 모델링·모의 해킹·레드팀·보안 코드 리뷰를 실제로 잘해 본 실적.",
+   "why": "팀 소개가 '엄격한 위협 모델링·코드 분석·모의 해킹'을 이 팀의 일로 적었습니다.[1]",
+   "actually": {
+    "intro": "네 기법의 차이입니다.",
+    "items": [
+     "**위협 모델링** — 만들기 전에 '무엇이 잘못될 수 있나'를 묻는다. 네 질문(무엇을 만드나·무엇이 잘못될 수 있나·어떻게 할까·잘했나)이 뼈대다.[15]",
+     "**모의 해킹** — 정해진 범위를 정해진 기간에 공격해 본다.[16]",
+     "**레드팀** — 범위를 넓혀 실제 공격자처럼 목표(예: 고객 데이터)까지 가 본다. 탐지팀이 잡는지도 시험한다.{추론}",
+     "**보안 코드 리뷰** — 코드를 읽어 인증·입력 처리·메모리 다루는 곳을 본다."
+    ]
+   },
+   "how_far": "네 가지 모두 전문가일 필요는 없지만 **각각 결과물(위협 모델 문서·보고서·리뷰 코멘트) 예를 들 수 있어야** 합니다.{추론}",
+   "examples": [
+    {
+     "title": "STRIDE 질문 목록 뽑기 (요소 종류별로 해당하는 위협만)",
+     "lang": "python",
+     "code": "STRIDE = {\"S\": \"위장\", \"T\": \"변조\", \"R\": \"부인\", \"I\": \"정보 노출\", \"D\": \"서비스 거부\", \"E\": \"권한 상승\"}\napplies = {\"외부 주체\": \"SR\", \"프로세스\": \"STRIDE\", \"저장소\": \"TRID\", \"데이터 흐름\": \"TID\"}\ndfd = [(\"드라이버\", \"외부 주체\"), (\"mongod\", \"프로세스\"), (\"wire 프로토콜\", \"데이터 흐름\"), (\"디스크 데이터\", \"저장소\")]\nn = 0\nfor name, kind in dfd:\n    for c in applies[kind]:\n        n += 1\n        print(f\"{n:2}. {name}: {STRIDE[c]}?\")",
+     "output": " 1. 드라이버: 위장?\n 2. 드라이버: 부인?\n 3. mongod: 위장?\n 4. mongod: 변조?\n ...\n14. 디스크 데이터: 정보 노출?\n15. 디스크 데이터: 서비스 거부?",
+     "note": "요소 넷에서 질문 15개가 나옵니다. 요소 종류별로 어떤 위협이 해당하는지는 마이크로소프트 STRIDE 설명을 따랐습니다(저장소의 '부인'은 로그 저장소일 때).[14]"
+    }
+   ],
+   "refs": [
+    1,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "shostack-tm",
+    "owasp-tm-cs",
+    "nist-115"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Some programming and scripting skills, with familiarity in one or more languages such as Python or Golang",
+   "short": "Python 이나 Go 중 하나로 스크립트·도구를 짤 수 있으면 된다.",
+   "why": "공고는 '어느 정도의' 프로그래밍이라고 적었고 예로 Python·Golang 을 들었습니다.[1] MongoDB 의 Kubernetes Operator 가 Go 로 짜여 있어,[26] Go 를 읽을 수 있으면 그 제품 검사에 유리합니다.{추론}",
+   "actually": {
+    "intro": "검사에서 코드를 쓰는 곳입니다.{추론}",
+    "items": [
+     "공격 재현 스크립트(PoC) — 메시지를 만들어 보내고 응답을 본다.",
+     "퍼저·스캐너의 작은 플러그인.",
+     "검사 결과를 모아 표로 만드는 자동화."
+    ]
+   },
+   "how_far": "개발자 수준의 제품 코드는 요구하지 않습니다. **공격을 재현하는 짧은 도구를 스스로 짜는 수준**이 최소선입니다.{추론}",
+   "level": "기본",
+   "refs": [
+    1,
+    26
+   ],
+   "study": [
+    "black-hat-python",
+    "black-hat-go"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience with one or more major cloud providers (AWS, GCP, Azure)",
+   "short": "AWS·GCP·Azure 중 하나 이상을 직접 다뤄 본 경험.",
+   "why": "Atlas 는 세 클라우드 모두에서 돌아갑니다.[1] 클라우드 권한 설정이 잘못되면 코드 버그 없이도 데이터가 샙니다.{추론} 권한을 처음부터 최소로 잡는 설계 원칙은 구글이 공개한 보안 설계 책이 자세히 다룹니다.[29]",
+   "actually": {
+    "intro": "클라우드 검사에서 자주 보는 곳입니다.{추론}",
+    "items": [
+     "IAM 역할이 너무 넓지 않나, 다른 고객 자원에 닿지 않나.",
+     "인스턴스 메타데이터로 임시 자격 증명을 빼 갈 수 있나(SSRF).",
+     "저장소·스냅숏이 공개로 열려 있지 않나."
+    ]
+   },
+   "how_far": "세 클라우드 다 알 필요는 없습니다. 한 곳에서 **권한·네트워크·키 관리를 실제로 설정해 본 경험**이면 나머지는 옮겨 갈 수 있습니다.{추론}",
+   "level": "실무",
+   "refs": [
+    1,
+    29
+   ],
+   "study": [
+    "bsrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience leading threat modeling workshops and discussing security issues with engineers",
+   "short": "개발자들과 위협 모델링 회의를 이끌고 보안 문제를 같이 논의해 본 경험.",
+   "why": "위협 모델링은 혼자 하는 게 아니라 그 시스템을 만든 사람과 같이 해야 맞습니다 — 위협 모델링 선언문은 사람과 협업을 도구보다 앞에 둡니다.[15]",
+   "actually": {
+    "intro": "보통 회의 한 번의 흐름입니다.[13][27]",
+    "items": [
+     "개발자가 데이터 흐름도를 그린다(무엇이 어디로 가나, 신뢰 경계가 어디인가).",
+     "경계마다 STRIDE 로 '여기서 무엇이 잘못될 수 있나'를 묻는다.[14]",
+     "위협마다 대응(막기·줄이기·받아들이기)과 담당자를 정한다.",
+     "회의 결과를 문서로 남기고 출시 전 다시 확인한다."
+    ]
+   },
+   "how_far": "진행자 역할입니다 — **답을 주는 사람이 아니라 좋은 질문으로 개발자가 스스로 위협을 찾게 하는 사람**.{추론}",
+   "refs": [
+    13,
+    14,
+    15,
+    27
+   ],
+   "study": [
+    "aws-tm-ko",
+    "owasp-tm-cs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Comfortable explaining and communicating technical concepts and findings to both technical and non-technical audiences",
+   "short": "기술 내용과 발견을 기술자·비기술자 모두에게 알아듣게 설명할 수 있다.",
+   "why": "검사 결과는 개발자뿐 아니라 제품 책임자·경영진에게도 갑니다 — 고칠지·언제 고칠지 정하는 사람이 다릅니다.{추론} CTO 도 고객에게 CVSS 점수만이 아니라 맥락을 같이 알리겠다고 했습니다.[8]",
+   "actually": {
+    "intro": "같은 발견을 두 가지로 씁니다.{추론}",
+    "items": [
+     "**개발자용** — 함수 이름·재현 요청·고칠 코드.",
+     "**비기술자용** — '로그인 안 한 사람이 다른 고객 데이터 일부를 볼 수 있다. 이번 주 안에 고쳐야 한다.'"
+    ]
+   },
+   "how_far": "면접에서 **자기가 찾은 취약점 하나를 2분 안에 비전공자에게 설명**해 보라는 질문에 대비하면 됩니다.{추론}",
+   "refs": [
+    8
+   ],
+   "study": [
+    "bsrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated ownership of security initiatives, with the ability to deliver results autonomously or collaboratively",
+   "short": "보안 과제를 스스로 맡아 혼자든 같이든 끝까지 결과를 낸 경험.",
+   "why": "성공 기준 첫 줄이 검사를 처음부터 끝까지 맡는 것입니다.[1]",
+   "actually": {
+    "intro": "이야기할 만한 실적의 예입니다.{추론}",
+    "items": [
+     "검사 절차 하나를 새로 만들어 팀에 정착시킴.",
+     "반복되는 취약점 종류를 도구로 막아 재발을 0으로 만듦.",
+     "외부 버그 바운티 신고 처리 흐름을 정리함."
+    ]
+   },
+   "how_far": "'참여했다'가 아니라 **'내가 시작해 끝냈다'** 를 숫자(기간·건수·줄어든 시간)로 말할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "nist-ssdf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Working knowledge of large-scale distributed systems and container technologies (e.g., Kubernetes, Docker)",
+   "short": "대규모 분산 시스템과 컨테이너(쿠버네티스·도커)의 동작을 실무 수준으로 안다.",
+   "why": "MongoDB 서버는 여러 대가 복제·분산되어 돌고, Atlas 와 Kubernetes Operator 는 컨테이너 위에서 돕니다.[1][26] 공격 면이 노드 사이 통신과 쿠버네티스 권한에 걸쳐 있습니다.{추론}",
+   "actually": {
+    "intro": "검사 때 보는 곳입니다.",
+    "items": [
+     "노드끼리 서로를 어떻게 확인하나(내부 인증, TLS).[25]",
+     "Operator 가 가진 쿠버네티스 권한이 너무 넓지 않나 — 털리면 클러스터 전체로 번진다.[21]",
+     "컨테이너가 루트로 돌거나 호스트 경로를 붙이고 있지 않나.[20]"
+    ]
+   },
+   "how_far": "쿠버네티스를 운영할 줄까지는 아니어도 **권한(RBAC)·네트워크 정책·Pod 보안 설정을 읽고 약점을 짚는 수준**이면 됩니다.{추론}",
+   "level": "실무",
+   "refs": [
+    1,
+    20,
+    21,
+    25,
+    26
+   ],
+   "study": [
+    "hacking-k8s",
+    "nsa-k8s",
+    "mdb-checklist"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Knowledge of security tools and frameworks for cloud and application security",
+   "short": "클라우드·앱 보안 도구와 프레임워크(기준 문서)를 알고 골라 쓸 줄 안다.",
+   "why": "여러 제품을 같은 잣대로 검사하려면 공통 기준이 필요합니다.{추론} MongoDB 는 소스 코드를 도구로 훑어 CVE·CWE 같은 공개 목록과 견준다고 밝혔습니다.[7]",
+   "actually": {
+    "intro": "자주 쓰는 도구·기준입니다.",
+    "items": [
+     "**기준** — OWASP 웹 보안 시험 가이드(WSTG),[17] 심각도는 CVSS,[23] 공격 기법 분류는 ATT&CK.[22]",
+     "**정적 분석** — CodeQL 처럼 코드를 데이터로 바꿔 질의로 취약 패턴을 찾는다.[31]",
+     "**쿠버네티스** — NSA·CISA 강화 지침과 Pod 보안 기준.[20][21]",
+     "**개발 절차** — NIST SSDF.[24]"
+    ]
+   },
+   "how_far": "도구 이름을 많이 아는 것보다 **어느 상황에 무엇을 쓰고, 그 도구가 무엇을 못 찾는지**를 말할 수 있어야 합니다.{추론}",
+   "level": "실무",
+   "refs": [
+    7,
+    17,
+    20,
+    21,
+    22,
+    23,
+    24,
+    31
+   ],
+   "study": [
+    "owasp-wstg",
+    "codeql",
+    "nsa-k8s"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "도구 결과보다 직접 재현한 익스플로잇으로 말하는 사람[1]",
+   "C/C++·Go 코드를 읽으며 메모리·권한 실수를 찾는 게 재미있는 사람{추론}",
+   "개발자와 위협 모델링 회의를 진행해 본 사람[1]",
+   "AI 를 검사 도구로 써 보고 맞은 비율을 따져 본 사람[8]"
+  ],
+  "hard": [
+   "앱 보안·모의 해킹 경력 7년 이상이 문턱이다[1]",
+   "탐지·사고 대응이 주 업무인 자리가 아니다 — 검사 쪽이다[1]",
+   "근무지가 뉴욕·시애틀이고 급여 범위도 미국 근무자 기준이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "MongoDB 서버가 압축된 메시지를 받는 부분을 위협 모델링해 보세요. 인증 전에 무엇이 닿나요?",
+   "a": "신뢰 경계·STRIDE 의 정보 노출·서비스 거부, MongoBleed 사례.[11][14]"
+  },
+  {
+   "q": "정적 분석 경고 500건이 나왔습니다. 무엇부터 보겠어요?",
+   "a": "닿을 수 있는 경로·인증 전후·심각도로 줄 세우기, 변종 질의.[23][31]"
+  },
+  {
+   "q": "AI 가 찾은 취약점 후보를 팀 절차에 넣는다면 어디까지 믿겠어요?",
+   "a": "재현 필수·맞은 비율 측정·연구 단계라는 한계.[18]"
+  },
+  {
+   "q": "Kubernetes Operator 의 서비스 계정 권한이 넓다면 어떤 공격이 되나요?",
+   "a": "다른 네임스페이스 비밀 읽기·클러스터 전체로 번지기, 최소 권한.[20][21]"
+  },
+  {
+   "q": "개발팀이 '출시가 급하니 다음 분기에 고치자'고 합니다.",
+   "a": "악용 가능성·임시 완화책·위험 수용 기록.[8][11]"
+  },
+  {
+   "q": "로그인 API 에 NoSQL 주입이 있다는 걸 비개발자 임원에게 2분 안에 설명해 보세요.",
+   "a": "영향 중심 설명과 고칠 방법.[9]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB Careers · Senior Product Security Engineer, Assessments",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=8268264",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "제품 보안 조직 소개·업무 7줄·요건 9줄·성공 기준 5줄·근무지(뉴욕/시애틀)·미국 기본급 범위·복지 문단"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB, Inc. Form 10-K (2026 회계연도, 2026-01-31 마감)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "본사 주소 1633 Broadway 38층, ESPP 는 전 세계 정규직 대상 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954 — 주식 포함, 전 세계 직원 기준"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB · Office Locations",
+   "url": "https://www.mongodb.com/company/office-locations",
+   "kind": "company",
+   "note": "뉴욕 본사와 시애틀 사무실"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB Careers · Benefits (US)",
+   "url": "https://www.mongodb.com/company/careers/benefits/us",
+   "kind": "company",
+   "note": "복지를 몸·마음·재정·가족과 공동체 네 기둥으로 묶고, 회사가 바꿀 수 있다는 안내"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 블로그 · Strengthening Security: Bug Bounty and GitHub Secret Scanning",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/strengthening-security-bug-bounty-github-secret-scanning",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "Atlas 무료 등급을 HackerOne 공개 바운티에 추가, 지급 14만 달러 이상·해결 130건 이상, GitHub 비밀 스캔 협력"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 블로그 · How MongoDB Protects Against Supply Chain Vulnerabilities",
+   "url": "https://www.mongodb.com/company/blog/technical/how-mongodb-protects-against-supply-chain-vulnerabilities",
+   "kind": "company",
+   "date": "2022-08",
+   "note": "계획 단계의 공격자 관점 검토, 서드파티 라이브러리 사전 검토, 소스 코드 도구 검사와 CVE·CWE 대조, IETF 책임 공개 절차"
+  },
+  {
+   "n": 8,
+   "title": "MongoDB 블로그 · Security in the Age of AI (CTO Jim Scharf)",
+   "url": "https://www.mongodb.com/company/blog/innovation/security-in-the-age-of-ai",
+   "kind": "company",
+   "date": "2026-04",
+   "note": "보안 엔지니어링 인원 확대, shift left, 최신 AI 모델로 코드 분석·Anthropic 사이버 검증 프로그램, CVSS 옆에 패치 설명, 2025-12 Atlas 수십만 대 수일 내 패치"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB 블로그 · How To Hack 4 Common Security Issues - And How To Fix Them",
+   "url": "https://www.mongodb.com/company/blog/technical/hack-common-security-issues-fix-them",
+   "kind": "company",
+   "date": "2022-08",
+   "note": "NoSQL 주입·사설망 믿기·TLS 생략·저장 암호화 오해 네 가지와 고치는 법(문자열 강제, 비밀 금고, TLS)"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB · Vulnerability Disclosure Policy",
+   "url": "https://www.mongodb.com/company/contact/mongodb-vulnerability-disclosure-policy",
+   "kind": "company",
+   "note": "HackerOne 바운티로 신고 받기, 분석 전 공개 자제 요청"
+  },
+  {
+   "n": 11,
+   "title": "InfoQ · MongoDB MongoBleed Vulnerability",
+   "url": "https://www.infoq.com/news/2026/01/mongodb-mongobleed-vulnerability",
+   "kind": "news",
+   "date": "2026-01",
+   "note": "CVE-2025-14847, zlib 압축 해제가 실제 길이 대신 버퍼 크기를 돌려줌, 인증 전 메모리 노출, 실제 악용, 4.4~8.0 패치·Atlas 는 이미 패치, 완화책은 압축 끄기·노출 줄이기"
+  },
+  {
+   "n": 12,
+   "title": "CISA · Known Exploited Vulnerabilities Catalog",
+   "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
+   "kind": "reference",
+   "date": "2025-12",
+   "note": "CVE-2025-14847 이 2025-12-29 목록에 추가(여러 보안 공지가 옮김)"
+  },
+  {
+   "n": 13,
+   "title": "OWASP Cheat Sheet · Threat Modeling",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "시스템 모델링 → 위협 찾기 → 대응 → 검토 흐름"
+  },
+  {
+   "n": 14,
+   "title": "Microsoft Learn · Threat Modeling Tool threats (STRIDE)",
+   "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+   "kind": "reference",
+   "note": "STRIDE 여섯 분류"
+  },
+  {
+   "n": 15,
+   "title": "Threat Modeling Manifesto",
+   "url": "https://www.threatmodelingmanifesto.org/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "네 질문, 사람과 협업을 절차·도구보다 앞에"
+  },
+  {
+   "n": 16,
+   "title": "NIST SP 800-115 · Technical Guide to Information Security Testing and Assessment",
+   "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+   "kind": "reference",
+   "date": "2008",
+   "note": "모의 해킹 계획·탐색·공격·보고 네 단계"
+  },
+  {
+   "n": 17,
+   "title": "OWASP Web Security Testing Guide",
+   "url": "https://owasp.org/www-project-web-security-testing-guide/",
+   "kind": "reference",
+   "note": "웹 앱 보안 시험 항목 표준"
+  },
+  {
+   "n": 18,
+   "title": "Google Project Zero · From Naptime to Big Sleep",
+   "url": "https://projectzero.google/2024/10/from-naptime-to-big-sleep.html",
+   "kind": "reference",
+   "date": "2024-11",
+   "note": "LLM 에이전트가 이미 고친 버그의 변종을 최근 커밋에서 찾아 SQLite 버그를 출시 전에 발견, 연구 단계라는 단서"
+  },
+  {
+   "n": 19,
+   "title": "OWASP Cheat Sheet · Secrets Management",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "중앙 금고, 짧은 수명·자동 교체, 접근 기록"
+  },
+  {
+   "n": 20,
+   "title": "Kubernetes 문서 · Pod Security Standards",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "kind": "reference",
+   "note": "Privileged·Baseline·Restricted 세 단계"
+  },
+  {
+   "n": 21,
+   "title": "NSA·CISA · Kubernetes Hardening Guidance 1.2",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/1/1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "kind": "reference",
+   "date": "2022-08",
+   "note": "Pod 보안·네트워크 분리·인증과 권한·로그"
+  },
+  {
+   "n": 22,
+   "title": "MITRE ATT&CK · Containers Matrix",
+   "url": "https://attack.mitre.org/matrices/enterprise/containers/",
+   "kind": "reference",
+   "note": "컨테이너 환경 공격 기법 분류"
+  },
+  {
+   "n": 23,
+   "title": "FIRST · CVSS v4.0",
+   "url": "https://www.first.org/cvss/v4-0/",
+   "kind": "reference",
+   "date": "2023-11",
+   "note": "취약점 심각도 점수 체계"
+  },
+  {
+   "n": 24,
+   "title": "NIST SP 800-218 · Secure Software Development Framework",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "kind": "reference",
+   "date": "2022-02",
+   "note": "준비(PO)·보호(PS)·안전하게 만들기(PW)·취약점 대응(RV) 네 묶음"
+  },
+  {
+   "n": 25,
+   "title": "MongoDB 문서 · Security Checklist for Self-Managed Deployments",
+   "url": "https://www.mongodb.com/docs/manual/administration/security-checklist/",
+   "kind": "company",
+   "note": "인증·권한·TLS·노출 줄이기·감사 로그"
+  },
+  {
+   "n": 26,
+   "title": "GitHub · mongodb/mongodb-kubernetes",
+   "url": "https://github.com/mongodb/mongodb-kubernetes",
+   "kind": "company",
+   "note": "MongoDB Kubernetes Operator 소스(Go)"
+  },
+  {
+   "n": 27,
+   "title": "AWS 기술 블로그 · 위협 모델링 접근 방법",
+   "url": "https://aws.amazon.com/ko/blogs/tech/how-to-approach-threat-modeling",
+   "kind": "reference",
+   "note": "한국어. 네 질문과 회의 진행"
+  },
+  {
+   "n": 28,
+   "title": "OWASP Top 10 for LLM Applications",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "kind": "reference",
+   "note": "LLM01 프롬프트 주입"
+  },
+  {
+   "n": 29,
+   "title": "Google · Building Secure and Reliable Systems",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "무료 공개 책. 설계 단계의 보안·신뢰성"
+  },
+  {
+   "n": 30,
+   "title": "New York State DOL · Pay Transparency",
+   "url": "https://dol.ny.gov/pay-transparency",
+   "kind": "reference",
+   "note": "뉴욕주 공고 급여 범위 표기 의무"
+  },
+  {
+   "n": 31,
+   "title": "GitHub · CodeQL documentation",
+   "url": "https://codeql.github.com/docs/",
+   "kind": "reference",
+   "note": "코드를 데이터베이스로 만들어 질의로 취약 패턴 찾기"
+  }
+ ],
+ "caveat": "이 팀이 직접 한 발표·영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고·10-K·주총 안내서·MongoDB 블로그(CTO 의 AI 보안 글, 버그 바운티, 공급망, 흔한 보안 오해)이고, 검사 절차·위협 모델링·쿠버네티스 점검은 NIST·OWASP·마이크로소프트·NSA/CISA·MITRE 공식 문서로 '보통 이런 것'을 보였습니다. MongoBleed 원인 설명은 InfoQ 기사가 옮긴 보안 회사 분석이고, 예시 코드는 같은 꼴의 실수를 줄인 흉내입니다. 공고 원문 중 긴 영어 줄은 앞부분만 옮겼습니다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "mdb-ai-sec",
+   "title": "Security in the Age of AI",
+   "by": "Jim Scharf (MongoDB CTO) · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/company/blog/innovation/security-in-the-age-of-ai",
+   "why": "이 팀이 왜 AI 로 검사를 바꾸려 하는지 회사 말로 듣는다. 업무 첫 줄과 성공 기준 둘째 줄의 배경."
+  },
+  {
+   "id": "aws-tm-ko",
+   "title": "위협 모델링 접근 방법",
+   "by": "AWS 기술 블로그",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://aws.amazon.com/ko/blogs/tech/how-to-approach-threat-modeling",
+   "why": "한국어로 위협 모델링 회의 흐름을 먼저 잡는다. '워크숍을 이끈 경험' 요건의 첫 걸음."
+  },
+  {
+   "id": "owasp-tm-cs",
+   "title": "OWASP Threat Modeling Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "why": "데이터 흐름도 → STRIDE → 대응 → 검토를 한 장으로. 위협 모델 문서를 직접 써 볼 틀."
+  },
+  {
+   "id": "shostack-tm",
+   "title": "Threat Modeling: Designing for Security",
+   "by": "Adam Shostack · Wiley · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/threat-modeling-designing/9781118810057/",
+   "why": "마이크로소프트에서 위협 모델링을 맡았던 저자의 교과서. 자격요건 둘째 줄의 위협 모델링을 깊이 있게."
+  },
+  {
+   "id": "portswigger",
+   "title": "Web Security Academy",
+   "by": "PortSwigger",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://portswigger.net/web-security",
+   "why": "무료 실습실에서 주입·인증 우회·SSRF 를 직접 뚫어 본다. '손 검사' 감각을 만드는 곳."
+  },
+  {
+   "id": "owasp-wstg",
+   "title": "OWASP Web Security Testing Guide",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://owasp.org/www-project-web-security-testing-guide/",
+   "why": "검사 항목 표준. 보고서에 '무엇을 시험했나'를 빠짐없이 적는 기준."
+  },
+  {
+   "id": "nist-115",
+   "title": "NIST SP 800-115",
+   "by": "NIST · 2008",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+   "why": "모의 해킹을 계획·탐색·공격·보고로 나누는 틀. 검사를 처음부터 끝까지 맡는다는 성공 기준의 뼈대."
+  },
+  {
+   "id": "codeql",
+   "title": "CodeQL documentation",
+   "by": "GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://codeql.github.com/docs/",
+   "why": "정적 분석을 '질의'로 짜 본다. 같은 실수의 변종 찾기를 자동으로 하는 법."
+  },
+  {
+   "id": "big-sleep",
+   "title": "From Naptime to Big Sleep",
+   "by": "Google Project Zero · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://projectzero.google/2024/10/from-naptime-to-big-sleep.html",
+   "why": "LLM 에이전트로 실제 버그를 찾은 과정과 한계. AI 보조 검사 절차를 설계할 때 근거로."
+  },
+  {
+   "id": "owasp-llm",
+   "title": "OWASP Top 10 for LLM Applications",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://genai.owasp.org/llm-top-10/",
+   "why": "AI 기능이 붙은 제품을 검사할 새 공격 목록. '새 공격 기법 연구' 줄."
+  },
+  {
+   "id": "owasp-secrets",
+   "title": "OWASP Secrets Management Cheat Sheet",
+   "by": "OWASP",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+   "why": "비밀값 관리 권고를 쓸 때 그대로 쓰는 체크리스트."
+  },
+  {
+   "id": "nsa-k8s",
+   "title": "Kubernetes Hardening Guidance 1.2",
+   "by": "NSA·CISA · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/1/1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "why": "컨테이너 보안 권고와 쿠버네티스 요건을 공식 문서 하나로."
+  },
+  {
+   "id": "hacking-k8s",
+   "title": "Hacking Kubernetes",
+   "by": "Andrew Martin · Michael Hausenblas · O'Reilly · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.oreilly.com/library/view/hacking-kubernetes/9781492081722/",
+   "why": "위협 모델에서 시작해 Pod·네트워크·다중 사용자를 공격자 눈으로. Operator 검사에 바로 쓴다."
+  },
+  {
+   "id": "mdb-checklist",
+   "title": "MongoDB Security Checklist",
+   "by": "MongoDB 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.mongodb.com/docs/manual/administration/security-checklist/",
+   "why": "검사할 제품의 보안 설정을 먼저 안다 — 무엇이 기본값이고 무엇이 꺼지면 위험한가."
+  },
+  {
+   "id": "black-hat-python",
+   "title": "Black Hat Python (2판)",
+   "by": "Justin Seitz · Tim Arnold · No Starch · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://nostarch.com/blackhatpython",
+   "why": "스니퍼·퍼저 같은 검사 도구를 파이썬으로 짜 본다. 프로그래밍 요건."
+  },
+  {
+   "id": "black-hat-go",
+   "title": "Black Hat Go",
+   "by": "Tom Steele 외 · No Starch · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://nostarch.com/blackhatgo",
+   "why": "Go 로 공격 도구를 짠다. Go 로 된 Operator 코드를 읽는 바탕."
+  },
+  {
+   "id": "nist-ssdf",
+   "title": "NIST SP 800-218 (SSDF)",
+   "by": "NIST · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "why": "보안을 개발 절차에 넣는 공통 틀. 출시 협업·shift left 를 같은 말로 이야기하기 위해."
+  },
+  {
+   "id": "attack-containers",
+   "title": "MITRE ATT&CK Containers Matrix",
+   "by": "MITRE",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://attack.mitre.org/matrices/enterprise/containers/",
+   "why": "찾은 공격을 탐지팀과 같은 번호로 부르는 법."
+  },
+  {
+   "id": "bsrs",
+   "title": "Building Secure and Reliable Systems",
+   "by": "Google · O'Reilly · 2020 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/",
+   "why": "설계 단계 보안과 개발팀과의 협업을 큰 회사 사례로. 시니어의 판단 기준."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "손으로 뚫어 보기",
+   "time": "4~6주",
+   "goal": "웹·API 의 주요 취약점을 직접 재현하고 보고서로 쓴다.",
+   "resources": [
+    "portswigger",
+    "owasp-wstg",
+    "mdb-checklist"
+   ],
+   "task": "가상 로그인 API(MongoDB 를 쓰는 작은 앱)를 만들어 NoSQL 연산자 주입·인증 없는 접근을 일부러 넣고, 공격 → 재현 단계 → 고친 코드 → 재검증까지 한 장 보고서로 쓴다."
+  },
+  {
+   "title": "위협 모델 쓰기",
+   "time": "2~3주",
+   "goal": "데이터 흐름도와 STRIDE 로 위협 목록과 대응을 만든다.",
+   "resources": [
+    "aws-tm-ko",
+    "owasp-tm-cs",
+    "shostack-tm"
+   ],
+   "task": "가상의 '데이터베이스 관리 콘솔' 설계(사용자·API·DB·백업 저장소)의 흐름도를 그리고 위협 15개 이상과 대응·담당을 표로 만든다. 친구 한 명과 30분 회의로 진행해 본다."
+  },
+  {
+   "title": "코드와 도구",
+   "time": "3~4주",
+   "goal": "정적 분석 질의와 퍼저로 같은 실수의 변종을 찾는다.",
+   "resources": [
+    "codeql",
+    "black-hat-python",
+    "black-hat-go"
+   ],
+   "task": "길이를 잘못 돌려주는 압축 해제 함수가 든 작은 C 프로그램을 만들어 퍼저로 메모리 노출을 재현하고, CodeQL 질의로 같은 패턴을 찾는다."
+  },
+  {
+   "title": "컨테이너와 클라우드",
+   "time": "3~4주",
+   "goal": "쿠버네티스 권한·Pod 설정·비밀값 관리를 검사한다.",
+   "resources": [
+    "nsa-k8s",
+    "hacking-k8s",
+    "owasp-secrets",
+    "attack-containers"
+   ],
+   "task": "로컬 쿠버네티스(kind 등)에 DB Operator 를 흉내 낸 서비스 계정을 넓은 권한으로 올리고, 그 권한으로 다른 네임스페이스 비밀을 읽는 경로를 시연한 뒤 최소 권한으로 고친다. 기법을 ATT&CK 번호로 적는다."
+  },
+  {
+   "title": "AI 로 검사 돕기 (계속)",
+   "time": "계속",
+   "goal": "AI 보조 검사 절차를 만들고 맞은 비율로 쓸지 말지 판단한다.",
+   "resources": [
+    "big-sleep",
+    "owasp-llm",
+    "mdb-ai-sec",
+    "nist-ssdf"
+   ],
+   "task": "이미 고쳐진 공개 취약점 하나를 주고 LLM 에게 같은 저장소에서 변종을 찾게 한 뒤, 제안 20건 중 진짜 비율을 세어 '어느 칸에 쓰고 어디는 사람이 하나' 절차 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $126,000 ~ $248,000**이 적혀 있고 주식·직원 주식 구매 등이 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $126,000",
+    "basis": "공고 · 2026년",
+    "note": "미국 근무자 기준. 오퍼 금액은 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $248,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한. 기본급은 총보상의 일부다 [1]"
+   },
+   {
+    "label": "MongoDB 직원 중간값 총보상",
+    "value": "연 $290,954",
+    "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+    "note": "CEO 보수 비율 공시의 중간값 직원 — 주식 포함 총액, 전 세계 직원 중 가운데 사람이다. 이 직무 기본급과 같은 기준이 아니다 [3]"
+   }
+  ],
+  "how": "근무지인 뉴욕주는 공고에 급여 범위를 적게 해서 범위가 공개됐다 [30]. 범위가 두 배 가까이 넓은 것은 경력·근무지에 따라 다른 수준을 한 공고로 받기 때문으로 보인다 {추론}. 중간값 총보상은 주식을 포함한 회사 전체 값이라 이 자리 기본급과 바로 견주면 안 된다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "자격이 되는 직원에게 주식(equity) 보상"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 사는 제도, 전 세계 정규직 대상"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible paid time off)"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "성별 구분 없이 20주 전액 유급"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임 치료·입양 지원"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 상담"
+   },
+   {
+    "name": "의료",
+    "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"
+   }
+  ],
+  "note": "공고 끝의 복지 문단이 미국 근무자에게만 해당한다고 밝힌 목록이다 [1]. ESPP 대상은 10-K [2], 복지를 네 기둥으로 묶고 회사가 바꿀 수 있다는 안내는 회사 복지 페이지 [5]. 금액·한도는 공식 자료에서 확인하지 못해 싣지 않았다."
+ },
+ "location": {
+  "name": "MongoDB 뉴욕 본사 (시애틀 사무실도 근무지)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "note": "공고 근무지는 뉴욕·시애틀(미국)이다 [1]. 주소는 10-K 의 본사 주소이고 [2], 시애틀 사무실은 회사 사무실 안내에 있다 [4]."
+ }
+}

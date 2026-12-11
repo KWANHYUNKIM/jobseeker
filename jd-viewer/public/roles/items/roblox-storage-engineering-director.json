@@ -1,0 +1,934 @@
+{
+  "id": "roblox-storage-engineering-director",
+  "company": "Roblox",
+  "role": "Engineering Director, Storage",
+  "team": "Infrastructure 그룹 · Storage 조직(분산 DB·캐시·큐·오브젝트 저장·암호화)",
+  "jobs": [
+    "ats-greenhouse:roblox:8204659"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스의 저장 계층 전체 — **분산 DB·캐시·큐·오브젝트 저장·암호화** — 의 방향을 정하고, 그걸 만드는 조직을 키우고, 큰 장애 당직까지 서는 디렉터 자리입니다.[1]",
+    "env": "대부분 **자체 데이터센터**에서 돌고 클라우드를 덧붙여 쓰며, 저장량은 1엑사바이트 가까이에서 여러 엑사바이트로 커지는 중입니다.[1] 캐시는 초당 13.8억 건, 큐는 하루 18조 건을 나릅니다.[5][6] 미국 샌머테이오 본사(화·수·목 출근)입니다.[1]",
+    "oneline": "**DB 를 직접 만들어 본 저장 전문가**가 다섯 저장 계층과 사람을 같이 책임지는 자리 — 비전보다 운영 기준을 먼저 봅니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Own the technical strategy, architecture, and roadmap for Roblox's storage systems, including distributed databases, caches, queues, object storage, and encryption infrastructure",
+      "short": "DB·캐시·큐·오브젝트 스토리지·암호화, 다섯 저장 계층의 방향과 구조·로드맵을 정하는 책임자다.",
+      "why": "로블록스는 서비스 대부분을 자체 데이터센터에서 돌리고, 저장 시스템도 상당 부분 직접 만든다고 공고가 밝혔습니다.[1] 인프라 그룹은 저장·연산·네트워크·보안을 설계·운영하는 조직이고, 가용성·서비스 비용·개발자 생산성을 가장 중요한 지표로 둡니다.[9] 같은 Storage 조직의 DB 수석 공고는 'Technical Director for Storage' 아래에서 다중 테넌트(여러 서비스가 한 플랫폼을 나눠 쓰는) DB 플랫폼을 만든다고 적었습니다.[2]",
+      "actually": {
+        "intro": "다섯 계층마다 회사가 공개한 모습입니다. 공개 안 된 계층은 그렇다고 적었습니다.",
+        "items": [
+          "**분산 DB** · 자체 다중 테넌트 DB 플랫폼. PostgreSQL·MySQL·RocksDB·Spanner 를 견줄 대상으로 들고, 언어는 C/C++·Go·Rust 다[2]",
+          "**캐시** · Redis 위의 캐시 층이 최고 초당 13.8억 건을 받는다. 노드 6,000대 넘는 배포를 클러스터 15개 이상으로 나눠 프록시 뒤에 하나처럼 보이게 했고, 다음은 Valkey 기반 다중 테넌트 캐시 서비스다[5]",
+          "**큐** · Kafka 위의 사내 메시지 큐가 하루 18조 건·초당 3억 건을 넘게 나르고, 가용성 99.995% 를 낸다[6]",
+          "**오브젝트 스토리지** · 사진·파일 같은 큰 덩어리를 담는 저장소. 지난 Storage 수석 공고는 Ceph(오픈소스 분산 저장 시스템) 경험을 우대로 적었다[4][19]",
+          "**암호화 인프라** · Kafka 는 전송 중 mTLS(서로 인증서를 확인하는 암호 연결)·저장 디스크 암호화·자격 증명 자동 교체를 쓴다[6]. 지난 Storage 공고는 OLTP DB·오브젝트 저장소·큐·검색 전체의 데이터 보안 정의를 업무로 적었다[4]"
+        ]
+      },
+      "how_far": "디렉터는 다섯 계층을 다 직접 짜는 사람이 아니라, '무엇을 직접 만들고 무엇을 사서 쓰나', '어느 계층에 먼저 투자하나'를 정하고 그 근거를 설계 문서·로드맵으로 남기는 사람입니다.{추론} 최소선은 다섯 계층 각각의 대표 설계(복제·샤딩, 캐시 일관성, 파티션·오프셋, 소거 코드, 봉투 암호화)를 자기 말로 견줄 수 있는 수준입니다.[19][21][23]",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        9,
+        19,
+        21,
+        23
+      ],
+      "study": [
+        "ddia-ko",
+        "rbx-cache",
+        "rbx-kafka",
+        "ceph-docs",
+        "kms-envelope"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Ensure our storage platform scales by orders of magnitude while remaining reliable and efficient",
+      "short": "지금 1엑사바이트 가까운 저장량을 여러 엑사바이트로 키우면서도 멈추지 않고 싸게 돌게 하는 일이다.",
+      "why": "공고는 지금 저장량이 1엑사바이트(EB, 100만 테라바이트) 가까이 되고, 이를 AI 작업을 받칠 여러 엑사바이트 규모로 키운다고 적었습니다.[1] 실제로 한 게임(Grow a Garden)이 동시 접속을 이전 기록의 몇 배로 끌어올리자 가장 큰 Redis 클러스터에 10배 트래픽이 몰렸고, 클러스터가 실무 한계(400노드)에 닿아 구조를 바꿔야 했습니다.[5]",
+      "actually": {
+        "items": [
+          "**한계 먼저 알기** · Redis 클러스터는 이론상 1,000노드지만 노드끼리 주고받는 상태 메시지 때문에 400~500노드가 실무 한계라 400에서 끊었다[5][22]",
+          "**쪼개서 늘리기** · 클러스터 여러 개를 프록시 뒤에 묶는 연합(federation) 구조로, 앱 코드를 안 바꾸고 늘렸다[5]",
+          "**같은 장비에 더 담기** · 메모리 위주(Redis)와 CPU 위주(프록시) 작업을 한 장비에 섞어 필요한 용량을 25% 줄였다[5]",
+          "**디스크 바꾸기** · Kafka 는 HDD RAID10 을 가능한 곳부터 SSD 로 바꿔 디스크 I/O 를 약 10배로 올렸다[6]",
+          "**저장 효율** · 같은 데이터를 3벌 복제하는 대신 소거 코드(데이터를 조각 내고 복구용 조각을 덧붙이는 방식)를 쓰면 필요한 원 디스크가 크게 준다(아래 예)[20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "1EB 를 담는 데 필요한 디스크 — 복제 vs 소거 코드",
+          "lang": "python",
+          "code": "data_eb = 1.0\nfor name, k, m in [(\"3중 복제\", 1, 2), (\"소거 코드 8+3\", 8, 3), (\"소거 코드 4+2\", 4, 2)]:\n    raw = data_eb * (k + m) / k\n    print(f\"{name}: 원 디스크 {raw:.2f}EB, 디스크 {m}개까지 잃어도 버팀\")\n# 3중 복제: 원 디스크 3.00EB, 디스크 2개까지 잃어도 버팀\n# 소거 코드 8+3: 원 디스크 1.38EB, 디스크 3개까지 잃어도 버팀\n# 소거 코드 4+2: 원 디스크 1.50EB, 디스크 2개까지 잃어도 버팀",
+          "body": "직접 돌린 계산입니다. 데이터 조각 k 개 + 복구 조각 m 개면 원 디스크는 (k+m)/k 배가 듭니다.[20] 대신 소거 코드는 읽기·복구 때 계산과 네트워크가 더 들어, 자주 읽는 데이터와 오래 두는 데이터를 나눠 고릅니다.{추론} 로블록스가 어느 방식을 쓰는지는 공개되지 않았습니다."
+        }
+      ],
+      "how_far": "'몇 자릿수(orders of magnitude)'는 지금 구조로 버티는 한계를 숫자로 먼저 찾고, 그 한계에 닿기 전에 다음 구조로 옮겨 두라는 뜻으로 읽힙니다.{추론} 면접에서는 '지금 몇 대·몇 바이트에서 무엇이 먼저 깨지나'를 계산으로 보이는 능력을 볼 가능성이 큽니다.{추론}",
+      "refs": [
+        1,
+        5,
+        6,
+        20,
+        22
+      ],
+      "study": [
+        "rbx-cache",
+        "rbx-kafka",
+        "ceph-docs",
+        "redis-cluster",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with Data Platform, Infrastructure, and product engineering teams to align storage capabilities with Roblox's technical and business needs",
+      "short": "저장 계층을 쓰는 데이터 플랫폼·인프라·제품 팀이 원하는 것을 모아 무엇부터 만들지 맞추는 일이다.",
+      "why": "저장 계층은 거의 모든 팀이 기대는 바닥입니다. 크리에이터용 저장 서비스(Data Stores·Memory Stores)는 별도 팀(Data Pod)이 만들고,[3] 분석 이벤트·검열·매치메이킹이 모두 같은 큐 위에서 돕니다.[6] 2021년 장애 때는 여러 일을 한 Consul 클러스터에 몰아 둔 것이 장애를 키웠습니다.[7]",
+      "actually": {
+        "items": [
+          "**용도별로 나누기** · 큐 팀은 많이 쓰는 작업 하나가 중요한 작업을 밀어내지 않게 트래픽을 용도별로 묶고 클러스터를 용도에 맞게 조정했다[6]",
+          "**쓰는 쪽 기본값 바꾸기** · 큐 위에 짓는 팀들에 묶어 보내기(batching)·압축을 기본으로 켜게 해 전체 비용을 줄였다[6]",
+          "**앱을 안 건드리는 이전** · 캐시 이전은 프록시가 두 곳에 같이 쓰고 → 맞으면 읽기를 옮기고 → 옛 클러스터를 정리하는 3단계라 앱 팀 코드 변경이 없었다[5]",
+          "**용량 회의** · 인프라 조직은 화요일마다 용량 계획을, 목요일마다 큰 크리에이터 업데이트를 검토한다[10]"
+        ]
+      },
+      "how_far": "디렉터는 요청을 다 받는 사람이 아니라 '공통 플랫폼으로 줄 것 / 팀별로 맡길 것'의 선을 긋고, 그 선을 다른 팀이 납득하게 하는 사람입니다.{추론} 다른 팀이 몰랐다가 장애에서 알게 되는 의존을 줄이는 것까지 포함됩니다.[7]",
+      "refs": [
+        3,
+        5,
+        6,
+        7,
+        10
+      ],
+      "study": [
+        "rbx-kafka",
+        "rbx-outage",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build, grow, and retain a world-class storage engineering team — and develop the next generation of technical leaders within it",
+      "short": "저장 팀을 뽑고 키우고 붙잡아 두며, 그 안에서 다음 팀장·수석을 길러 내는 일이다.",
+      "why": "같은 Storage 조직에 DB 수석·시니어·복제(Replication) 시니어 자리가 같이 열려 있습니다.[2] 로블록스는 직무·레벨·지역·성과가 같으면 같은 보상을 주는 공식형 보상을 쓴다고 밝혀,[14] 사람을 뽑고 올릴 때 레벨 판단이 곧 보상이 됩니다.{추론}",
+      "actually": {
+        "items": [
+          "**채용 기준** · 저장 시스템은 '써 본' 사람과 '만들어 본' 사람이 다르다 — 이 조직 공고들은 일관되게 만든 경험을 요구한다[1][2]",
+          "**리더 키우기** · 관리자 트랙(팀장)과 기술 트랙(수석)을 둘 다 키운다. 수석 공고들은 설계 검토·멘토링을 업무로 적는다[2][3]",
+          "**붙잡기** · 당직 부담이 큰 조직은 당직 횟수·호출 수를 관리해야 사람이 남는다[16]{추론}",
+          "**조직 설계** · 팀 하나에 6~8명, 팀이 늘면 관리자의 관리자를 둔다는 식의 공개된 경험칙이 있다[26]"
+        ]
+      },
+      "how_far": "'world-class'는 사람을 데려올 수 있는 실적을 묻습니다 — 면접에서 뽑은 사람 수, 길러 낸 팀장·수석, 떠난 사람과 그 이유를 숫자로 말할 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        14,
+        16,
+        26
+      ],
+      "study": [
+        "manager-path-ko",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive operational excellence: define and hold the bar on reliability, on-call practices, and incident response",
+      "short": "얼마나 안 멈춰야 하나·당직은 어떻게 서나·장애 때 무엇을 하나의 기준을 정하고 지키게 하는 일이다.",
+      "why": "로블록스는 월간 사용자 가동률 99.99% 를 목표로 걸었고,[8] 큐 팀은 99.995% 를 냈다고 밝혔습니다.[6] 인프라 조직은 월요일 장애 검토, 주중 카오스 테스트(일부러 고장을 내 보는 시험), 금요일 주말 용량 준비라는 주간 리듬으로 운영합니다.[10]",
+      "actually": {
+        "items": [
+          "**신뢰성 기준** · 목표치(SLO)를 숫자로 정하고, 그만큼 멈춰도 되는 시간(오류 예산)을 넘으면 새 기능보다 안정화를 먼저 한다[16]",
+          "**고장 연습** · 캐시는 운영 환경에 노드·랙·네트워크·API 고장과 지연을 일부러 넣고,[5] 큐는 출시 전 시험과 게임데이(장애 훈련)를 한다[6]",
+          "**당직 관행** · 경보가 실제로 울리는지 정기적으로 확인하고 대응 절차서(runbook)로 당직자를 훈련한다[6]",
+          "**장애 대응** · 장애 뒤에는 탓하지 않는 사후 검토(postmortem)로 원인과 재발 방지책을 남긴다[17]. 2021년 장애 보고서는 원인·복구·바꾼 것을 공개했다[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가용성 목표 → 한 달에 멈춰도 되는 시간",
+          "lang": "python",
+          "code": "for slo in (0.999, 0.9999, 0.99995):\n    print(f\"{slo*100:.3f}% → 30일 중 {30*24*60*(1-slo):.1f}분\")\n# 99.900% → 30일 중 43.2분\n# 99.990% → 30일 중 4.3분\n# 99.995% → 30일 중 2.2분",
+          "body": "직접 돌린 계산입니다. 99.99% 면 한 달에 4분 남짓이라, 사람이 호출받고 노트북을 여는 사이에 예산이 다 찹니다 — 그래서 자동 복구와 빠른 경보가 기준의 일부가 됩니다.[16]{추론}"
+        }
+      ],
+      "how_far": "'define and hold the bar'는 기준을 만드는 것과 지키게 하는 것 둘 다입니다. 기준을 어긴 팀에 출시를 멈추라고 말할 수 있는지, 그 근거를 숫자(오류 예산)로 대는지가 핵심입니다.[16]{추론}",
+      "refs": [
+        5,
+        6,
+        7,
+        8,
+        10,
+        16,
+        17
+      ],
+      "study": [
+        "sre-book",
+        "pd-response",
+        "rbx-outage"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own your systems end-to-end, including participation in on-call rotation for critical incidents",
+      "short": "디렉터도 큰 장애 당직표에 이름을 올리고, 만든 시스템의 운영까지 끝까지 책임진다.",
+      "why": "로블록스 인프라 조직은 고위 임원까지 모두 주말을 포함한 당직을 돌고, 토요일 급증 때는 경보가 수백 건 울리기도 한다고 밝혔습니다.[10] 2021년 73시간 장애도 한 데이터센터의 한 구성 요소에서 시작했습니다.[7][8]",
+      "actually": {
+        "items": [
+          "**큰 장애의 지휘** · 장애 지휘자(incident commander)는 직접 고치기보다 누가 무엇을 하는지 정하고 바깥에 상황을 알린다 — 공개된 대응 문서의 보통 방식이다[18]",
+          "**복구 순서** · 2021년 장애 때 캐시를 다시 띄우고 사용자를 약 10%씩 DNS 로 나눠 다시 들였다 — 저장 계층이 한꺼번에 몰리는 접속(cold start)을 버티게 하는 순서다[7]",
+          "**의존 끊기** · 같은 장애에서 모니터링이 장애 난 시스템(Consul)에 기대고 있어 진단이 늦어졌고, 뒤에 그 순환 의존을 끊었다[7]"
+        ]
+      },
+      "how_far": "공고가 '중대 장애(critical incidents)' 당직이라고 범위를 좁혔습니다.[1] 평소 경보는 팀이 받고, 디렉터는 큰 장애에서 결정·소통·자원 배분을 맡는 것으로 읽힙니다.{추론}",
+      "refs": [
+        1,
+        7,
+        8,
+        10,
+        18
+      ],
+      "study": [
+        "pd-response",
+        "rbx-outage",
+        "sre-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree or equivalent experience in Computer Science, Computer Engineering, or a related technical field",
+      "short": "컴퓨터 관련 학사, 또는 그에 맞먹는 실무 경력이면 된다.",
+      "why": "'또는 그에 준하는 경험'이 붙어 있어 학위가 없어도 경력으로 대신할 수 있습니다.[1] 이 자리는 10년 넘는 저장 경력과 5년 넘는 리더 경력을 따로 요구하므로 학위보다 그쪽이 실제 관문입니다.{추론}",
+      "how_far": "저장 시스템 안쪽을 이해하는 바탕(자료구조·운영체제·네트워크·DB)을 갖췄는지가 핵심입니다. 학위가 없다면 대학 DB 강의(CMU 15-445 등 공개)로 그 바탕을 보일 수 있습니다.[24]{추론}",
+      "refs": [
+        1,
+        24
+      ],
+      "study": [
+        "cmu-15445"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience in storage, infrastructure, or distributed systems roles,\nincluding hands-on experience building and operating custom database systems - not just deploying off-the-shelf solutions -\nplus depth in at least several of: caching systems, object storage, message queues, or data streaming",
+      "short": "저장·분산 시스템 10년 이상, 그중 DB 를 직접 만들고 운영해 본 경험 + 캐시·오브젝트 저장·큐·스트리밍 중 여럿.",
+      "why": "공고가 '기성 제품을 까는 것만이 아니라'라고 못 박았습니다.[1] 로블록스는 저장 시스템 상당 부분을 직접 만들고,[1] DB 팀은 엔진 안쪽(인덱스·WAL·복제·샤딩)을 고치는 조직입니다.[2]",
+      "level": {
+        "basic": "복제·샤딩·일관성 모델을 설명하고, 관리형 DB·Redis·Kafka 를 운영해 봤다",
+        "work": "DB·캐시·큐 중 하나를 엔진 수준(저장 형식·WAL·리더 선출·파티션 재배치)에서 고치거나 감싸 만든 플랫폼을 운영했다",
+        "team": "자체 DB 를 만들어 수년 운영했고, 캐시·오브젝트 저장·큐·스트리밍 가운데 여럿을 같은 깊이로 안다"
+      },
+      "actually": {
+        "intro": "'만들어 봤다'의 보통 모습입니다. 로블록스 자체 DB 의 내부는 공개되지 않았습니다.",
+        "items": [
+          "**DB 를 만든다는 것** · 기존 엔진(PostgreSQL·RocksDB 등) 위에 샤딩·복제·자동 이전을 얹은 플랫폼을 짓거나 엔진 코드를 고친다[2][23]",
+          "**캐시** · 핫 키(한 키에 몰리는 요청) 감지·제한, 일괄 요청의 부분 성공, 재시도 예산 같은 운영 기술[5]",
+          "**오브젝트 저장** · 객체를 어디 둘지 계산으로 정하는 배치(Ceph 의 CRUSH), 복제·소거 코드, 장비 고장 때 다시 채우기[19][20]",
+          "**큐·스트리밍** · 파티션·복제·랙을 알고 배치하기(Cruise Control), 예비 클러스터로 넘어가기(failover)[6]"
+        ]
+      },
+      "how_far": "'at least several of'라 넷 다는 아니어도 둘셋은 깊이 알아야 합니다.[1] 면접에서는 직접 만든 시스템의 장애 하나를 골라 원인·데이터 손실 여부·바꾼 설계까지 말하게 될 가능성이 큽니다.{추론}",
+      "refs": [
+        1,
+        2,
+        5,
+        6,
+        19,
+        20,
+        23
+      ],
+      "study": [
+        "db-internals",
+        "cmu-15445",
+        "dynamo-paper",
+        "ceph-docs",
+        "kafka-docs",
+        "redis-cluster"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "5+ years in engineering leadership, managing teams through ambiguity to deliver critical, production-scale systems",
+      "short": "엔지니어링 리더 5년 이상 — 정답이 없는 상황에서 팀을 이끌어 운영 규모의 핵심 시스템을 낸 경험.",
+      "why": "공고는 '대부분 자체 구축이고 그게 얼마나 어려운지 안다'고 적었습니다.[1] 남이 만든 답을 따라갈 수 없는 일이라 방향이 흐린 상태에서 팀을 움직여 본 경험을 봅니다.{추론}",
+      "actually": {
+        "items": [
+          "**관리자의 관리자** · 디렉터는 보통 팀장 여럿을 거느린다 — 팀장을 뽑고 평가하고 키운 경험이 들어간다[27]",
+          "**모호함 다루기** · 큰 이전(예: 캐시 연합 구조로 옮기기)은 끝이 몇 분기 뒤라, 중간 목표와 되돌릴 지점을 정해 팀을 끌고 간다[5]{추론}",
+          "**critical** · 멈추면 서비스 전체가 멈추는 시스템을 말한다 — 2021년 장애는 핵심 저장·탐색 계층 하나가 사흘을 멈춰 세웠다[7]"
+        ]
+      },
+      "how_far": "인원·기간·결과를 숫자로 말할 수 있어야 합니다(몇 명, 몇 팀, 무엇을 언제 냈나).{추론}",
+      "refs": [
+        1,
+        5,
+        7,
+        27
+      ],
+      "study": [
+        "manager-path-ko",
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A track record of building reliable, high-availability systems at significant scale (millions of users, petabyte-scale data, or equivalent)",
+      "short": "사용자 수백만·데이터 페타바이트급에서 잘 안 멈추는 시스템을 만든 실적.",
+      "why": "로블록스는 하루 이용자 1억 명 이상, 동시 접속 4,500만 명을 받아 봤습니다.[1][11] 지난 Storage 공고는 엑사바이트급 데이터와 초당 수억 건 트랜잭션을 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**규모의 단위** · 페타바이트(PB)는 1,000테라바이트, 엑사바이트는 1,000PB — 로블록스는 지금 그 엑사바이트 근처다[1]",
+          "**규모가 바꾸는 것** · 요청 하나가 서버 여럿을 거치면 가끔 느린 서버 하나가 전체를 느리게 만든다 — 규모가 커질수록 평균보다 가장 느린 1%(p99)를 본다[25]",
+          "**고가용성의 보통 수단** · 여러 벌 복제, 한 곳이 죽으면 다른 곳이 받는 장애 조치, 셀(약 1,400대 묶음)로 쪼개 피해 범위 줄이기[8][23]"
+        ]
+      },
+      "how_far": "'or equivalent'라 숫자를 그대로 맞출 필요는 없지만, 내가 만든 시스템의 규모(사용자·데이터·초당 요청)와 가용성 실적을 숫자로 대야 합니다.[1]{추론}",
+      "refs": [
+        1,
+        4,
+        8,
+        11,
+        23,
+        25
+      ],
+      "study": [
+        "ddia-ko",
+        "tail-at-scale",
+        "dynamo-paper"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Strong operational instincts — you raise the bar on reliability and execution, not just vision",
+      "short": "그림만 그리는 리더가 아니라 운영 감각으로 신뢰성과 실행 수준을 직접 끌어올리는 사람.",
+      "why": "공고 첫머리가 '신뢰성은 어떤 시스템이든 가장 중요한 기능'이라고 적었습니다.[1] 저장 계층은 멈추거나 잃으면 되돌릴 수 없어서, 같은 회사의 크리에이터 저장 공고도 '멈추면 안 되고 잃으면 안 된다'고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**운영 감각의 예** · 업그레이드에 새 기능을 같이 켜지 않기 — 2021년 장애의 시작은 업그레이드 때 켠 새 스트리밍 기능이었다[7]",
+          "**숫자로 실행 보기** · 큐 팀은 OS 패치를 데이터를 디스크에 둔 채 30일 안에 전체 장비에 끝낸다는 식으로 실행을 숫자로 잡는다[6]",
+          "**작게 내보내기** · 이전은 이중 쓰기 → 비교 → 전환 → 정리처럼 되돌릴 수 있는 단계로 나눈다[5]"
+        ]
+      },
+      "how_far": "면접에서 '비전'보다 '지난 장애에서 당신이 바꾼 운영 관행 하나'를 물을 가능성이 큽니다.{추론}",
+      "refs": [
+        1,
+        3,
+        5,
+        6,
+        7
+      ],
+      "study": [
+        "sre-book",
+        "rbx-outage"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Demonstrated ability to collaborate effectively with cross-functional partners and earn trust across engineering, product, and leadership",
+      "short": "엔지니어·제품·경영진 사이에서 신뢰를 얻고 같이 일해 본 실적.",
+      "why": "저장 계층의 결정(무엇을 직접 만들고, 얼마를 쓰고, 언제 옮기나)은 비용과 일정이 커서 경영진·제품 쪽 동의가 필요합니다.{추론} 인프라 그룹은 가용성과 함께 서비스 비용(cost-to-serve)을 핵심 지표로 둡니다.[9]",
+      "actually": {
+        "items": [
+          "**경영진에게** · 직접 짓기 대 클라우드 비용을 숫자로 견준다 — 회사는 성능이 중요한 인프라를 비용·지연 때문에 자체 장비에 두고 클라우드는 급증·분석에 쓴다고 밝혔다[7]",
+          "**제품 팀에게** · 큰 크리에이터 업데이트를 미리 듣고 용량을 준비한다[10]",
+          "**엔지니어에게** · 공통 플랫폼으로 옮기는 비용(이전 작업)을 저장 팀이 최대한 떠안는다 — 캐시 이전은 앱 변경 없이 했다[5]"
+        ]
+      },
+      "how_far": "'earn trust'는 약속한 일정·숫자를 지킨 이력으로 증명됩니다.{추론}",
+      "refs": [
+        5,
+        7,
+        9,
+        10
+      ],
+      "study": [
+        "elegant-puzzle"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Comfort with ambiguity and a bias toward learning: you go deep on tech stacks that are new to you and bring others along",
+      "short": "처음 보는 기술도 깊게 파고들어 배우고, 팀도 같이 끌고 가는 태도.",
+      "why": "저장 계층의 기술이 바뀌고 있습니다 — 캐시는 Valkey 기반 다중 테넌트로,[5] 큐는 프록시·관리형 커넥터로 가는 중이고,[6] 공고는 AI 작업을 받칠 다중 엑사바이트 저장을 예고했습니다.[1] 다섯 계층을 다 깊게 아는 사람은 드물어서 모르는 계층을 빨리 배우는 능력을 따로 적은 것으로 읽힙니다.{추론}",
+      "how_far": "모르는 계층 하나(예: 오브젝트 저장)를 골라 설계 문서·논문을 읽고 팀에 설명한 경험이면 충분한 근거가 됩니다.{추론}",
+      "refs": [
+        1,
+        5,
+        6
+      ],
+      "study": [
+        "ddia-ko",
+        "ceph-docs",
+        "db-internals"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 근무 기본급은 연 $399,420~$457,970, 주식 보상·복지는 따로 — 요건이 아니라 연봉 안내다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터).[15] 공고 끝에 범위가 적혀 있고, 정규직은 주식 보상과 복지 페이지의 혜택을 받는다고 했습니다.[1][12]",
+      "how_far": "범위 밖이 될 수 있다고 적었습니다.[1] 회사는 공식형 보상을 쓴다고 밝혀, 범위 안의 자리는 협상보다 레벨 판정으로 정해질 가능성이 큽니다.[14]{추론} 아래 '연봉' 칸에 같은 조직 다른 자리와 견준 값이 있습니다.",
+      "refs": [
+        1,
+        12,
+        14,
+        15
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "DB·캐시·큐 중 하나를 엔진·플랫폼 수준에서 만들고 수년 운영한 사람[1]",
+      "팀장 여럿을 거느리며 큰 저장 이전을 무중단으로 끝내 본 사람[5][27]",
+      "SLO·당직·사후 검토 관행을 조직에 처음 세워 본 사람[16][17]",
+      "자체 장비 대 클라우드 비용을 숫자로 견줘 결정해 본 사람[7][9]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용·H-1B 후원이 어려울 수 있다고 공고가 적었다[1]",
+      "관리형 DB·클라우드 제품을 '깔고 쓰기만' 한 경력은 맞지 않는다고 공고가 못 박았다[1]",
+      "자체 DB·오브젝트 저장·암호화 계층의 내부 설계는 공개되지 않아 입사 전 미리 볼 자료가 적다"
+    ]
+  },
+  "interview": [
+    {
+      "q": "캐시 클러스터가 노드 수 한계에 다가가고 있습니다. 앱 팀 코드를 안 바꾸고 어떻게 늘리겠어요?",
+      "a": "회사가 공개한 프록시 뒤 연합 구조와 이중 쓰기 → 읽기 전환 → 정리의 3단계와 견주는 질문.[5]"
+    },
+    {
+      "q": "1엑사바이트를 10배로 키울 때 무엇이 먼저 깨지나요?",
+      "a": "메타데이터·재조정 시간·디스크 비용(복제 대 소거 코드)·장애 복구 시간을 숫자로 짚는지 본다.[1][19][20]"
+    },
+    {
+      "q": "저장 계층 전체의 암호화를 설계해 보세요. 키를 바꿔야 할 때는?",
+      "a": "전송 중 mTLS·저장 암호화·자격 증명 자동 교체(회사 큐 사례)와 봉투 암호화로 데이터 전체를 다시 암호화하지 않고 키를 바꾸는 구조.[6][21]"
+    },
+    {
+      "q": "직접 만든 DB 에서 겪은 가장 큰 장애와, 그 뒤 바꾼 설계는?",
+      "a": "'기성 제품만이 아니라 직접 만든 경험' 요건을 확인하는 질문 — 회사의 2021 장애 보고서 형식(원인·복구·재발 방지)으로 답하면 좋다.[1][7]"
+    },
+    {
+      "q": "어느 팀이 오류 예산을 다 썼는데 다음 주 큰 출시가 있습니다. 어떻게 하겠어요?",
+      "a": "운영 기준을 '정하고 지키게' 하는지 — SLO·오류 예산 정책을 근거로 제품·경영진과 합의하는 방식.[16][1]"
+    },
+    {
+      "q": "팀장 한 명이 당직 부담으로 사람이 계속 떠난다고 말합니다. 무엇부터 보나요?",
+      "a": "호출 수·당직 순번·자동화 부채를 숫자로 보고, 팀을 붙잡는 일과 운영 기준을 같이 다루는지.[10][16][26]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Engineering Director, Storage",
+      "url": "https://careers.roblox.com/jobs/8204659",
+      "kind": "posting",
+      "date": "2026-09-18 게시 · 2026-12-01 수정",
+      "note": "업무·요건·기본급 범위·1엑사바이트·대부분 자체 구축. 그린하우스 공개 API 의 같은 공고로 날짜 확인"
+    },
+    {
+      "n": 2,
+      "title": "Roblox Careers · Principal Software Engineer - Roblox Database",
+      "url": "https://careers.roblox.com/jobs/8129410",
+      "kind": "posting",
+      "date": "2026-09-14 게시",
+      "note": "같은 Storage 조직 — Technical Director for Storage 직속, 다중 테넌트 DB, 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 3,
+      "title": "Roblox Careers · Principal Software Engineer - Creator Distributed Systems & Storage",
+      "url": "https://careers.roblox.com/jobs/7740153",
+      "kind": "posting",
+      "date": "2026-03-24 게시",
+      "note": "Data Pod(Data Stores·Memory Stores) — 기본급 $345,040~$399,420"
+    },
+    {
+      "n": 4,
+      "title": "Built In · Roblox Principal Software Engineer - Storage (지난 공고)",
+      "url": "https://builtin.com/job/principal-software-engineer-storage/3572219",
+      "kind": "posting",
+      "date": "2025-10-13 내려감",
+      "note": "공고 미러 — 엑사바이트급·초당 수억 건, OLTP·오브젝트 저장·큐·검색의 데이터 보안, Ceph 우대, 기본급 $283,780~$331,640"
+    },
+    {
+      "n": 5,
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "kind": "company",
+      "date": "2026-03-24",
+      "note": "400노드 상한·연합 구조·3단계 이전·고장 주입·Valkey 계획"
+    },
+    {
+      "n": 6,
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "kind": "company",
+      "date": "2026-09-04",
+      "note": "하루 18조 건·99.995%·SSD·예비 클러스터·mTLS·디스크 암호화"
+    },
+    {
+      "n": 7,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01-20",
+      "note": "73시간 장애 — Consul 스트리밍·BoltDB, 복구 순서, 바꾼 것"
+    },
+    {
+      "n": 8,
+      "title": "How We're Making Roblox's Infrastructure More Efficient and Resilient",
+      "url": "https://about.roblox.com/newsroom/2023/12/making-robloxs-infrastructure-efficient-resilient",
+      "kind": "company",
+      "date": "2023-12-07",
+      "note": "셀(약 1,400대)·active/active·99.99% 목표"
+    },
+    {
+      "n": 9,
+      "title": "How The Infrastructure Group Drives The Future of Everything We Do at Roblox",
+      "url": "https://about.roblox.com/newsroom/2024/07/how-the-infrastructure-group-drives-the-future-of-everything-we-do-at-roblox",
+      "kind": "company",
+      "date": "2024-07-16",
+      "note": "인프라 그룹의 범위(저장·연산·네트워크·보안)와 핵심 지표"
+    },
+    {
+      "n": 10,
+      "title": "The Infrastructure Supporting Record-Breaking Experiences",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-infrastructure-supporting-record-breaking-games",
+      "kind": "company",
+      "date": "2025-06-24",
+      "note": "주간 운영 리듬·카오스 테스트·임원 포함 당직"
+    },
+    {
+      "n": 11,
+      "title": "From Zero to Millions: Scaling Roblox's Infrastructure",
+      "url": "https://about.roblox.com/newsroom/2026/12/from-zero-to-millions-scaling-robloxs-infrastructure",
+      "kind": "company",
+      "date": "2026-12-03",
+      "note": "동시 접속 4,500만 · 자체 데이터센터 + AWS"
+    },
+    {
+      "n": 12,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "date": "2026-12 확인",
+      "note": "미국 직무 기준 — 같은 회사 다른 풀이와 같은 출처"
+    },
+    {
+      "n": 13,
+      "title": "Roblox Corp · Form 10-K FY2025 (SEC EDGAR)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1315098/000131509826000024/rblx-20251231.htm",
+      "kind": "company",
+      "date": "2026-02",
+      "note": "표지의 본사 주소"
+    },
+    {
+      "n": 14,
+      "title": "Health, Wealth, Happiness (Roblox Total Rewards)",
+      "url": "https://about.roblox.com/newsroom/2025/04/health-wealth-happiness",
+      "kind": "company",
+      "date": "2025-04",
+      "note": "공식형 보상·분기 주식"
+    },
+    {
+      "n": 15,
+      "title": "California Labor Commissioner · Pay Transparency",
+      "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+      "kind": "reference",
+      "note": "공고 급여 범위 표기 의무(2023~)"
+    },
+    {
+      "n": 16,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference"
+    },
+    {
+      "n": 17,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "PagerDuty Incident Response Documentation",
+      "url": "https://response.pagerduty.com/",
+      "kind": "reference",
+      "note": "장애 지휘자 역할 — Roblox 자료 아님"
+    },
+    {
+      "n": 19,
+      "title": "Ceph 문서 · Architecture",
+      "url": "https://docs.ceph.com/en/latest/architecture/",
+      "kind": "reference",
+      "note": "오브젝트 저장의 공개 구현 — RADOS·CRUSH"
+    },
+    {
+      "n": 20,
+      "title": "Ceph 문서 · Erasure code",
+      "url": "https://docs.ceph.com/en/latest/rados/operations/erasure-code/",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "Google Cloud KMS · Envelope encryption",
+      "url": "https://cloud.google.com/kms/docs/envelope-encryption",
+      "kind": "reference",
+      "note": "저장 암호화의 보통 구조 — Roblox 자료 아님"
+    },
+    {
+      "n": 22,
+      "title": "Redis 문서 · Cluster specification",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "DeCandia 외 · Dynamo: Amazon's Highly Available Key-value Store (SOSP 2007)",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "kind": "reference",
+      "date": "2007"
+    },
+    {
+      "n": 24,
+      "title": "CMU 15-445/645 Intro to Database Systems",
+      "url": "https://15445.courses.cs.cmu.edu/",
+      "kind": "reference"
+    },
+    {
+      "n": 25,
+      "title": "Dean · Barroso · The Tail at Scale (CACM 2013)",
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "kind": "reference",
+      "date": "2013"
+    },
+    {
+      "n": 26,
+      "title": "Will Larson · An Elegant Puzzle: Systems of Engineering Management",
+      "url": "https://press.stripe.com/an-elegant-puzzle",
+      "kind": "reference",
+      "note": "팀 크기·조직 설계 경험칙"
+    },
+    {
+      "n": 27,
+      "title": "카미유 푸르니에 · 개발 7년차, 매니저 1일차 (한빛미디어)",
+      "url": "https://www.oreilly.com/library/view/-/9791162242551/",
+      "kind": "reference",
+      "note": "The Manager's Path 번역서 — 관리자의 관리자"
+    }
+  ],
+  "caveat": "로블록스 Storage 조직이 직접 쓴 DB·오브젝트 저장·암호화 기술 글이나 발표는 찾지 못했습니다(받은 영상 없음 — 회사 인프라 페이지의 'Active/Active and Data Storage' 팟캐스트는 오디오라 내용을 확인하지 못해 쓰지 않았습니다). 회사 근거는 이 공고·같은 조직의 수석 공고·캐시·큐·장애·인프라 글이고, 오브젝트 저장과 암호화의 구조는 Ceph·클라우드 KMS 같은 공개 문서로 '보통 이런 것'을 보였습니다. 지난 Storage 수석 공고(Ceph 우대)는 2025년 10월에 내려간 미러라 지금 쓰는지는 단정하지 않았습니다.",
+  "resources": [
+    {
+      "id": "rbx-cache",
+      "title": "How Roblox's Cache Sustained 1.38B QPS Beyond Redis Limits",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/03/roblox-cache-sustained-138b-qps-beyond-redis-limits",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이 조직의 캐시 계층이 한계에 닿았을 때 무엇을 재고 어떻게 앱 변경 없이 옮겼나 — 업무 ①②③의 실제 사례."
+    },
+    {
+      "id": "rbx-kafka",
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "큐 계층의 규모·하드웨어 선택·장애 조치·암호화·운영 관행을 한 글에서 본다."
+    },
+    {
+      "id": "rbx-outage",
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "by": "Roblox · 2022",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "73시간 장애의 원인·복구·재발 방지 — 운영 기준·당직·의존 관리 줄을 이해하는 바탕."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "복제·파티셔닝·트랜잭션·스트림을 한 권에 — 다섯 저장 계층을 견주는 공통 언어."
+    },
+    {
+      "id": "db-internals",
+      "title": "Database Internals",
+      "by": "Alex Petrov · O'Reilly · 2019",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "B-트리·LSM 저장 엔진과 분산 합의 — '자체 DB 를 만들고 운영' 요건의 안쪽."
+    },
+    {
+      "id": "cmu-15445",
+      "title": "CMU 15-445/645 Intro to Database Systems",
+      "by": "Carnegie Mellon University",
+      "kind": "course",
+      "url": "https://15445.courses.cs.cmu.edu/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "버퍼 풀·인덱스·동시성 제어·복구를 강의 영상과 과제로 — DB 엔진 바탕."
+    },
+    {
+      "id": "dynamo-paper",
+      "title": "Dynamo: Amazon's Highly Available Key-value Store",
+      "by": "DeCandia 외 · SOSP 2007",
+      "kind": "doc",
+      "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "해시 고리·복제·정족수 — 고가용성 저장의 고전 설계."
+    },
+    {
+      "id": "ceph-docs",
+      "title": "Ceph 문서 · Architecture / Erasure code",
+      "by": "Ceph",
+      "kind": "doc",
+      "url": "https://docs.ceph.com/en/latest/architecture/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "오브젝트 저장의 공개 구현 — 배치 계산(CRUSH)·복제·소거 코드·재조정."
+    },
+    {
+      "id": "kafka-docs",
+      "title": "Apache Kafka Documentation",
+      "by": "Apache Software Foundation",
+      "kind": "doc",
+      "url": "https://kafka.apache.org/documentation/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "파티션·복제·acks·보안(mTLS·ACL) — 큐 계층 요건."
+    },
+    {
+      "id": "redis-cluster",
+      "title": "Redis 문서 · Cluster specification",
+      "by": "Redis",
+      "kind": "doc",
+      "url": "https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "해시 슬롯·노드 간 상태 메시지 — 캐시 클러스터가 왜 수백 노드에서 막히나."
+    },
+    {
+      "id": "kms-envelope",
+      "title": "Google Cloud KMS · Envelope encryption",
+      "by": "Google Cloud",
+      "kind": "doc",
+      "url": "https://cloud.google.com/kms/docs/envelope-encryption",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "데이터 키·키 암호화 키를 나누는 봉투 암호화 — '암호화 인프라' 요건의 보통 구조."
+    },
+    {
+      "id": "tail-at-scale",
+      "title": "The Tail at Scale",
+      "by": "Jeffrey Dean · Luiz André Barroso · CACM 2013",
+      "kind": "doc",
+      "url": "https://research.google/pubs/the-tail-at-scale/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "규모가 커지면 왜 p99 를 봐야 하나 — 대규모 고가용성 요건."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016",
+      "kind": "book",
+      "url": "https://sre.google/books/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "SLO·오류 예산·당직·사후 검토 — '운영 기준을 정하고 지킨다' 줄의 기본서. 웹에서 무료로 읽는다."
+    },
+    {
+      "id": "pd-response",
+      "title": "PagerDuty Incident Response Documentation",
+      "by": "PagerDuty",
+      "kind": "doc",
+      "url": "https://response.pagerduty.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "장애 지휘자·연락 담당 역할과 절차 — 중대 장애 당직에서 디렉터가 맡는 일."
+    },
+    {
+      "id": "manager-path-ko",
+      "title": "개발 7년차, 매니저 1일차",
+      "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/-/9791162242551/",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "테크리드 → 팀장 → 관리자의 관리자 단계별로 할 일 — 리더 5년·팀 키우기 요건."
+    },
+    {
+      "id": "elegant-puzzle",
+      "title": "An Elegant Puzzle: Systems of Engineering Management",
+      "by": "Will Larson · Stripe Press · 2019",
+      "kind": "book",
+      "url": "https://press.stripe.com/an-elegant-puzzle",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "팀 크기·조직 설계·기술 부채 투자 순서를 정하는 법 — 디렉터의 조직 운영."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "회사가 공개한 저장 계층 읽기",
+      "time": "1주",
+      "goal": "로블록스 캐시·큐·장애 글 셋을 읽고 계층마다 규모·한계·이전 방법을 한 장에 정리할 수 있다.",
+      "task": "캐시·큐·2021 장애 글에서 숫자(초당 요청·노드 수·가용성·복구 시간)를 뽑아 계층별 표를 만들고, '다음에 먼저 깨질 곳' 한 줄씩을 적는다.",
+      "resources": [
+        "rbx-cache",
+        "rbx-kafka",
+        "rbx-outage"
+      ]
+    },
+    {
+      "title": "다섯 계층의 공통 언어",
+      "time": "3~4주",
+      "goal": "복제·샤딩·일관성·파티션·소거 코드·봉투 암호화를 견줘 설명할 수 있다.",
+      "task": "가상 키 10만 개로 해시 고리 샤딩, 3중 복제 대 소거 코드 디스크 계산, 데이터 키를 키 암호화 키로 감싸는 작은 파이썬 예제를 만들어 결과를 표로 남긴다.",
+      "resources": [
+        "ddia-ko",
+        "dynamo-paper",
+        "ceph-docs",
+        "kms-envelope",
+        "redis-cluster"
+      ]
+    },
+    {
+      "title": "엔진 안쪽 하나 깊게",
+      "time": "4~8주",
+      "goal": "DB 저장 엔진(WAL·인덱스·복구)을 코드 수준에서 설명할 수 있다.",
+      "task": "CMU 15-445 과제처럼 작은 키-값 저장소에 WAL 과 재시작 복구를 넣고, 강제로 죽였다 살려 데이터가 남는지 시험한다.",
+      "resources": [
+        "cmu-15445",
+        "db-internals",
+        "kafka-docs"
+      ]
+    },
+    {
+      "title": "운영 기준 세우기",
+      "time": "2주",
+      "goal": "SLO·오류 예산·당직·사후 검토를 문서로 정할 수 있다.",
+      "task": "가상 저장 서비스 하나에 SLO(99.99%)와 오류 예산, 경보 규칙, 장애 지휘 절차서, 사후 검토 양식을 써 본다.",
+      "resources": [
+        "sre-book",
+        "pd-response",
+        "tail-at-scale"
+      ]
+    },
+    {
+      "title": "조직을 이끄는 쪽",
+      "time": "계속",
+      "goal": "팀 구조·채용 기준·리더 육성 계획을 숫자로 설명할 수 있다.",
+      "task": "15명 저장 조직(DB·캐시·큐·오브젝트·암호화)을 몇 팀으로 나눌지, 팀장·수석을 어디에 둘지, 1년 채용 계획을 한 장으로 그린다.",
+      "resources": [
+        "manager-path-ko",
+        "elegant-puzzle"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 연 $399,420~$457,970(샌머테이오 본사 기준), 주식 보상·복지는 별도입니다.",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(시작 범위)",
+        "value": "연 $399,420 ~ $457,970",
+        "basis": "공고 · 2026-12",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·지역·시장에 따라 벗어날 수 있음.[1]"
+      },
+      {
+        "label": "같은 Storage 조직 DB 수석 공고",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026-12",
+        "peer": true,
+        "note": "Principal Software Engineer - Roblox Database — 직급이 다른 같은 조직 비교용.[2]"
+      },
+      {
+        "label": "크리에이터 저장 수석 공고",
+        "value": "연 $345,040 ~ $399,420",
+        "basis": "공고 · 2026-12",
+        "peer": true,
+        "note": "Creator Distributed Systems & Storage 수석.[3]"
+      },
+      {
+        "label": "지난 Storage 수석 공고",
+        "value": "연 $283,780 ~ $331,640",
+        "basis": "공고 · 2025",
+        "peer": true,
+        "note": "2025년 10월에 내려간 공고의 미러 — 시점이 달라 지금 값과 그대로 견주기 어렵다.[4]"
+      }
+    ],
+    "how": "이 숫자는 **기본급만**입니다. 정규직은 주식 보상을 따로 받고,[1] 회사는 직무·레벨·지역·성과가 같으면 같은 보상 목표를 두고 주식을 분기마다 나눠 준다고 밝혔습니다.[14] 캘리포니아 급여 공개법 때문에 미국 공고에 범위가 적힙니다.[15] 10-K 에는 직원 평균 급여가 나오지 않아 회사 평균 줄은 싣지 않았습니다.{추론}"
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 연 25회 정신건강 코칭·상담, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "재무",
+        "detail": "401(k) 1:1 매칭(국세청 납입 한도의 50%까지), 직원 주식 매입 15% 할인·24개월 소급"
+      },
+      {
+        "name": "근무",
+        "detail": "1년에 최대 8주 어디서나 근무"
+      },
+      {
+        "name": "수당",
+        "detail": "생활비 연 1,200달러, 휴대폰 연 1,200달러, 기부 1:1 매칭 연 1만 5천 달러까지, 칼트레인 통근 패스"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 헬스장, 체성분(DEXA) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "정규직(면제직) 자유 휴가, 유급 휴일·연말 전사 휴무, 출산·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "회사 채용 사이트 Total Rewards 의 미국 직무 기준(2026-12 확인, 같은 회사의 다른 풀이와 같은 출처). 지역·고용 형태에 따라 다르다.[12]"
+  },
+  "location": {
+    "name": "Roblox 본사",
+    "address": "3150 South Delaware Street, San Mateo, CA 94403, United States",
+    "postal": "94403",
+    "map_url": "https://www.google.com/maps/search/3150+South+Delaware+Street+San+Mateo+CA+94403",
+    "near": "회사가 칼트레인(Caltrain) 통근 패스를 준다[12]",
+    "note": "주소는 2025 회계연도 10-K 표지[13], 근무 방식(화·수·목 출근, 월·금 선택)은 공고[1]."
+  }
+}

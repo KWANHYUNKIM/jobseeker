@@ -1,0 +1,962 @@
+{
+ "id": "spacex-starship-battery-development-test",
+ "company": "SpaceX",
+ "role": "개발 시험 엔지니어 — 스타십 배터리",
+ "team": "Starship Electronics",
+ "jobs": [
+  "ats-greenhouse:spacex:8647452002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타십 다음 세대 비행체에 들어갈 **배터리 셀을 시험해 특성을 재고 인증**하는 자리입니다. 시험대를 설계·조립하고, 데이터를 모으는 자동화·분석 코드를 직접 짜고, 셀을 정격 넘어 고장까지 밀어붙입니다.[1]",
+  "env": "인버터·배터리 설계 팀과 함께 일하고, 시험은 순수 전기 시험(EIS)부터 열폭주 시험까지입니다.[1] 근무지는 캘리포니아 호손이고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][18]",
+  "oneline": "SpaceX 배터리 자리 중 **소프트웨어 비중이 가장 큰** 시험 자리입니다 — 컴퓨터·전기공학 학사, Python·MATLAB·임베디드 C/C++ 1년이면 문이 열립니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Create test stand concepts, fabrication drawings, wiring schematics, and instrumentation lists",
+   "short": "셀을 시험할 장치를 구상하고, 제작 도면·배선도·센서 목록까지 직접 만드는 일.",
+   "why": "공고는 이 자리가 인버터·배터리 설계 팀과 함께 다음 세대 비행체의 셀 기술을 특성화·인증하고, 순수 전기 시험(EIS)부터 열폭주 같은 여러 분야가 섞인 시험까지 한다고 적었습니다.[1] 시험마다 장치가 다르니 장치를 만드는 일부터 이 자리의 몫입니다. {추론}",
+   "actually": {
+    "items": [
+     "**구상** — 무엇을 잴지(전압·온도·가스·압력)와 어디까지 밀어붙일지를 먼저 정하고 장치 모양을 고른다.[1]",
+     "**제작 도면** — 공장이 그대로 깎고 조립할 수 있게 치수·공차를 적는다. {추론}",
+     "**배선도** — 사이클러(충방전기)·퓨즈·접촉기·감지선이 어디로 이어지는지. 큰 전류는 전선 굵기가 열과 전압 강하를 정한다.[25]",
+     "**계측 목록** — 채널마다 센서 종류·범위·샘플링 속도를 표로 적는다. {추론}"
+    ],
+    "intro": "시험대(test stand)는 셀을 붙잡고, 전기를 넣고 빼고, 온도·전압·압력을 재는 장치 한 벌입니다."
+   },
+   "examples": [
+    {
+     "title": "같은 200A 를 3m 왕복 전선으로 흘릴 때 굵기별 손실 (직접 돌린 출력)",
+     "body": "배선도에 굵기를 적을 때 하는 손 계산입니다. 단면적은 AWG 표의 값이고[25], 전류와 길이는 설명용으로 고른 값입니다.",
+     "lang": "python",
+     "code": "rho = 1.724e-8                       # 구리 저항률 Ω·m\nfor awg, mm2 in ((10, 5.26), (6, 13.3), (2, 33.6)):\n    R = rho * 2 * 3.0 / (mm2 * 1e-6)    # 3m 왕복\n    I = 200\n    print(f\"AWG{awg}: R={R*1000:.1f} mOhm, drop@{I}A={I*R:.2f} V, heat={I*I*R:.0f} W\")\n# AWG10: R=19.7 mOhm, drop@200A=3.93 V, heat=787 W\n# AWG6: R=7.8 mOhm, drop@200A=1.56 V, heat=311 W\n# AWG2: R=3.1 mOhm, drop@200A=0.62 V, heat=123 W"
+    }
+   ],
+   "how_far": "시험 목적을 받아 장치 한 벌의 도면·배선도·센서 목록을 혼자 만들고, 남이 그 문서만 보고 조립할 수 있게 하는 것이 기준입니다. {추론}",
+   "study": [
+    "kicad",
+    "onshape"
+   ],
+   "refs": [
+    1,
+    24,
+    25
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write automation and analysis software to collect and interpret data from the variety of setups",
+   "short": "여러 시험 장치에서 데이터를 모으고 해석하는 자동화·분석 프로그램을 직접 짜는 일.",
+   "why": "공고는 업무에 자동화·분석 소프트웨어 작성을 넣고, 기술 목록에 Python·MATLAB·임베디드 C/C++ 를 적었습니다.[1] 같은 회사 스타링크 배터리 시험 공고는 Arbin·Novonix 사이클러를 이름으로 댔습니다.[2] 개발자에게 가장 가까운 줄입니다. {추론}",
+   "actually": {
+    "items": [
+     "**계측기 부리기** — 전원·전자 부하·멀티미터를 SCPI 명령으로 부린다. Python 에서는 PyVISA 가 이 일을 한다.[23]",
+     "**데이터 수집** — 열전대·전압 채널을 NI 장치로 읽는다. 공식 Python 라이브러리가 nidaqmx 다.[22]",
+     "**안전 멈춤** — 온도 상승률이 기준을 넘으면 전류를 끊는 규칙을 코드에 넣는다. {추론}",
+     "**분석** — 시험마다 같은 지표(용량·내부 저항·최고 온도)를 같은 방식으로 뽑아 비교한다. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "CSV 를 읽어 그래프를 그리고 지표 하나를 계산한다",
+    "work": "계측기 여러 대를 한 스크립트로 부리고, 멈춤 규칙과 기록을 넣는다",
+    "team": "새 시험 장치가 생길 때마다 수집·분석 코드를 빠르게 붙여 같은 형식으로 쌓는다 {추론}"
+   },
+   "examples": [
+    {
+     "title": "온도 상승률로 시험을 멈추는 규칙 (직접 돌린 출력)",
+     "body": "1초마다 읽은 가짜 온도로 dT/dt 를 계산해 2°C/s 를 넘으면 멈춥니다. 실제 기준은 시험마다 정합니다.",
+     "lang": "python",
+     "code": "temps = [25.0, 25.1, 25.1, 25.3, 25.8, 26.9, 29.5, 35.2, 48.0]  # 1초마다(가짜)\nLIMIT = 2.0  # °C/s 넘으면 멈춤(설명용 기준)\nfor t in range(1, len(temps)):\n    rate = temps[t] - temps[t-1]\n    flag = \"ABORT\" if rate > LIMIT else \"ok\"\n    print(f\"t={t}s T={temps[t]:.1f}C dT/dt={rate:.1f} {flag}\")\n    if flag == \"ABORT\":\n        break\n# t=1s T=25.1C dT/dt=0.1 ok\n# t=2s T=25.1C dT/dt=0.0 ok\n# t=3s T=25.3C dT/dt=0.2 ok\n# t=4s T=25.8C dT/dt=0.5 ok\n# t=5s T=26.9C dT/dt=1.1 ok\n# t=6s T=29.5C dT/dt=2.6 ABORT"
+    }
+   ],
+   "how_far": "웹 서비스 같은 큰 소프트웨어가 아니라, 시험 하나를 끝까지 돌리고 결과를 뽑는 실험실 코드를 믿을 만하게 짜는 것이 이 줄의 범위입니다. {추론}",
+   "study": [
+    "pyvisa",
+    "nidaqmx",
+    "python-data-kr"
+   ],
+   "refs": [
+    1,
+    2,
+    22,
+    23
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Supervise the integration of test stands including fabrication, mechanical assembly, and data/control systems",
+   "short": "시험대가 제작·조립·데이터·제어까지 한데 붙는 과정을 감독하는 일.",
+   "why": "공고는 시험대 통합을 제작·기계 조립·데이터·제어 시스템까지로 적었습니다.[1] 도면을 넘긴 뒤에도 실제로 맞물리는지 확인할 사람이 이 자리입니다. {추론}",
+   "actually": {
+    "items": [
+     "공장·기술자가 만든 부품이 도면과 맞는지 확인한다. {추론}",
+     "배선을 다 한 뒤 채널마다 센서가 맞는 값을 내는지 하나씩 점검한다. {추론}",
+     "제어(릴레이·접촉기·멈춤 버튼)가 순서대로 동작하는지 빈 상태로 먼저 돌려 본다. {추론}"
+    ]
+   },
+   "how_far": "직접 다 조립하지는 않더라도, 무엇이 어디까지 됐고 무엇이 막혔는지를 가장 잘 아는 사람이 되는 것이 기준입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate test stands with great attention to detail as the tests have very little margin for error, making attention to detail crucial and essential",
+   "short": "실수할 여유가 거의 없는 시험이라 점검표를 지키며 시험대를 직접 돌리는 일.",
+   "why": "공고는 셀을 정격보다 더 밀어붙여 고장까지 내는 시험을 한다고 적었습니다.[1] 열폭주 시험처럼 셀이 불타는 시험은 한 번 잘못하면 되돌릴 수 없습니다. {추론} 같은 회사 항전 시험 공고도 시험을 비행 장착 전 마지막 방어선이라고 적었습니다.[26]",
+   "actually": {
+    "items": [
+     "**시작 전** — 채널 이름·센서 극성·멈춤 기준을 점검표로 확인한다. {추론}",
+     "**도중** — 온도·전압 그래프를 보며 기준에 가까워지면 멈춘다. {추론}",
+     "**기준** — 유인 우주선 배터리 안전 요건(NASA JSC-20793)처럼 위험한 배터리 시험을 어떻게 정의하는지 적은 공개 문서가 있다.[13]",
+     "**열폭주 시험** — 가속 속도 열량계(ARC)는 조금 데우고, 기다리고, 스스로 데워지는지 살피는 가열-대기-탐색 절차로 자가 발열 시작 온도를 찾는다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가열-대기-탐색 기록에서 자가 발열 시작 온도 찾기 (직접 돌린 출력)",
+     "body": "온도 단계마다 잰 자가 발열 속도(가짜 값)에서 기준을 처음 넘는 온도를 고릅니다.",
+     "lang": "python",
+     "code": "seek = [(100, 0.004), (110, 0.006), (120, 0.011), (130, 0.026), (140, 0.09)]\nTH = 0.02   # °C/min — 이보다 빨리 스스로 데워지면 '자가 발열'로 본다(설명용)\nonset = next(T for T, r in seek if r >= TH)\nprint(f\"self-heating onset ~ {onset} C (rate >= {TH} C/min)\")\n# self-heating onset ~ 130 C (rate >= 0.02 C/min)"
+    }
+   ],
+   "how_far": "시험 절차서를 쓰고, 그대로 돌리고, 절차에서 벗어난 일이 있으면 그 자리에서 기록하는 것까지입니다. {추론}",
+   "study": [
+    "jsc-20793",
+    "darcy-talk"
+   ],
+   "refs": [
+    1,
+    26,
+    12,
+    13
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with REs to fully understand the parameters under which their hardware needs to operate",
+   "short": "부품 책임 엔지니어(RE)와 함께 그 하드웨어가 견뎌야 할 조건을 정확히 알아내는 일.",
+   "why": "RE 는 부품 하나를 책임지는 엔지니어(responsible engineer)를 뜻합니다. {추론} 공고는 셀이 어떤 환경에서 동작해야 하는지 알아내는 것을 이 자리의 일로 적었습니다.[1] 스타십 시제기에는 테슬라 배터리 팩이 항전·착륙 다리 등의 전원으로 실렸고, 머스크는 테슬라 모터로 플랩을 움직이겠다고 말했다고 보도됐습니다.[5][6]",
+   "actually": {
+    "items": [
+     "**전류** — 플랩 모터 같은 큰 부하가 순간에 얼마를 당기나. {추론}",
+     "**온도** — 셀이 시작할 때와 끝날 때 온도 범위. 스타링크 위성 배터리는 셀 간 온도 차를 5°C 안으로 두도록 설계했다고 전해진다.[4]",
+     "**시간·횟수** — 비행 한 번에 몇 분, 몇 번 충방전하나. {추론}",
+     "**고장 조건** — 셀 하나가 불탈 때 옆 셀로 번지면 안 되는지. {추론}"
+    ]
+   },
+   "how_far": "RE 가 준 조건을 시험 조건표(전류·온도·시간·멈춤 기준)로 바꿔 서로 서명할 수 있으면 됩니다. {추론}",
+   "study": [
+    "spacex-batt-talk"
+   ],
+   "refs": [
+    1,
+    4,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with and consistently provide feedback to responsible design engineers, manufacturing engineers, and test lab teams to drive innovation in design and infrastructure to increase product reliability",
+   "short": "설계·제조·시험실 팀에 시험 결과를 계속 돌려주어 제품과 시험 설비를 함께 고치게 하는 일.",
+   "why": "공고는 피드백의 목적을 제품 신뢰성으로 적었습니다.[1] 같은 회사 팰컨·드래곤 배터리 설계 자리도 시험 결과로 회로도와 기계 도면을 바꾸는 일을 업무로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계 팀에** — '이 셀은 이 조건에서 이렇게 고장 났다'를 그래프와 함께. {추론}",
+     "**제조 팀에** — 셀 연결 방식이나 조립 순서 때문에 생긴 문제. {추론}",
+     "**시험실에** — 더 빠르고 안전하게 돌리려면 바꿔야 할 장비. {추론}",
+     "NASA 의 열폭주 전파 지침처럼 시험 결과가 셀 간격·퓨즈 같은 설계 규칙이 된다.[10]"
+    ]
+   },
+   "how_far": "시험 한 번이 끝나면 '무엇을 봤고, 그래서 무엇을 바꾸자'를 한 쪽으로 쓰는 습관이 기준입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    10
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer engineering, electrical engineering, or an engineering discipline",
+   "short": "컴퓨터·전기공학 또는 공학 계열 학사 — 회로와 코드를 둘 다 만지는 자리라서.",
+   "why": "공고는 시험 장치의 배선도와 자동화 소프트웨어를 모두 업무로 적었습니다.[1] 같은 회사 스타링크 배터리 시험 자리는 기계공학을 요구해 팀마다 무게가 다릅니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with electronic hardware development or software development (academic projects, internships, and traditional professional experience all qualify)",
+   "short": "전자 하드웨어나 소프트웨어 개발 1년 이상 — 학교 프로젝트·인턴도 친다.",
+   "why": "공고가 괄호로 직접 밝혔습니다.[1] 하드웨어 또는 소프트웨어 중 하나여도 된다는 점이 같은 회사 다른 배터리 자리와 다릅니다.[3]",
+   "how_far": "내가 만든 장치나 코드가 실제 측정에 쓰였다는 증거(그래프·저장소)를 보여 줄 수 있게 정리해 둡니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of programming experience using Python, MATLAB, or Embedded C/C++",
+   "short": "Python·MATLAB·임베디드 C/C++ 중 하나로 1년 이상 프로그래밍한 경험.",
+   "why": "공고는 자동화·분석 소프트웨어를 업무로 적었고 우대사항에서 Python 을 따로 꼽았습니다.[1]",
+   "actually": {
+    "items": [
+     "**Python** — 계측기 제어·데이터 정리·그래프. {추론}",
+     "**MATLAB** — 신호 처리·곡선 맞춤. {추론}",
+     "**임베디드 C/C++** — 시험 장치 안 마이크로컨트롤러의 빠른 측정·멈춤 회로. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "파일을 읽고 계산해 그래프를 그린다",
+    "work": "계측기 라이브러리(PyVISA·nidaqmx)로 장비를 부린다[22][23]",
+    "team": "여러 장치가 같은 형식으로 데이터를 남기게 만든다 {추론}"
+   },
+   "study": [
+    "python-data-kr",
+    "pyvisa"
+   ],
+   "refs": [
+    1,
+    22,
+    23
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be able to work extended hours and weekend when necessary",
+   "short": "필요하면 연장 근무·주말 근무를 해야 한다 — 시험 일정이 비행 일정에 묶여서.",
+   "why": "공고 추가 요건에 적혀 있습니다.[1] 같은 회사 항전 시험 공고도 연장·주말 근무를 적었습니다.[26] 긴 수명 시험이나 실패 분석은 끊지 않고 이어 가야 할 때가 있습니다. {추론}",
+   "refs": [
+    1,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift heavy harnesses and fixtures (~50 lbs)",
+   "short": "무거운 배선 묶음·지그(약 23kg)를 들 수 있어야 한다.",
+   "why": "공고 추가 요건에 적혀 있습니다.[1] 50파운드는 약 23kg 이고, 미국 산업안전보건연구원(NIOSH)의 들기 계산식 기준 하중과 거의 같습니다.[21] 큰 전류용 굵은 배선과 금속 지그는 무겁습니다.[25]",
+   "refs": [
+    1,
+    21,
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[18] 로켓 기술이 여기에 들어가므로 공고가 이 조건을 붙였습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[19] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    18,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이 같은 것으로 차별하지 않는다는 안내 — 지원 요건이 아니다.",
+   "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 지고, 노동부 OFCCP 가 이를 감독합니다.[20] 같은 문구가 이 회사 공고마다 붙습니다.[1][3]",
+   "refs": [
+    1,
+    3,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "퇴역 군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 메일로 문의하라는 안내.",
+   "why": "연방 계약자는 퇴역 군인·장애인 적극 고용 계획을 두어야 합니다.[20] 지원 요건이 아니라 문의 창구 안내입니다.[1]",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Electrical circuit design and manufacturing including layout",
+   "short": "회로를 설계하고 PCB 배치(layout)까지 해서 실제로 만들어 본 경험.",
+   "why": "시험 장치에는 감지선 분배판·퓨즈판·릴레이 구동 회로 같은 작은 기판이 들어갑니다. {추론} 공고는 배선도 작성을 업무로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**회로도** — 전압 분배·필터·릴레이 구동. {추론}",
+     "**배치** — 큰 전류 선은 굵고 짧게, 측정 선은 잡음에서 멀리. {추론}",
+     "**제작** — 거버 파일로 기판을 주문하고 납땜·점검한다. 무료 도구 KiCad 로 처음부터 끝까지 할 수 있다.[24]"
+    ]
+   },
+   "how_far": "작은 기판 하나를 그려 주문하고 납땜해 동작을 확인한 경험이면 충분히 이야기할 거리가 됩니다. {추론}",
+   "study": [
+    "kicad",
+    "aoe"
+   ],
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid modeling experience with parametric CAD",
+   "short": "치수를 바꾸면 모양이 따라 바뀌는 파라메트릭 CAD 로 3D 모델을 만든 경험.",
+   "why": "공고는 제작 도면을 업무로 적었습니다.[1] 셀 크기가 바뀌어도 치수 하나만 고쳐 지그를 다시 뽑으려면 파라메트릭 모델이 편합니다. {추론}",
+   "actually": {
+    "items": [
+     "셀 지름·길이를 변수로 두고 지그 구멍이 따라 바뀌게 만든다. {추론}",
+     "3D 모델에서 2D 제작 도면을 뽑는다. {추론}",
+     "무료로 배우려면 브라우저 CAD 인 Onshape 강좌가 있다.[29]"
+    ]
+   },
+   "study": [
+    "onshape"
+   ],
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficient with programming languages, especially python",
+   "short": "프로그래밍, 특히 Python 을 능숙하게 — 시험 자동화와 분석의 주 언어라서.",
+   "why": "업무의 자동화·분석 소프트웨어 줄과 이어집니다.[1] 계측기 제어(PyVISA)와 NI 데이터 수집(nidaqmx) 모두 Python 라이브러리가 있습니다.[22][23]",
+   "actually": {
+    "items": [
+     "계측기 여러 대를 한 스크립트로 묶는다.[23]",
+     "EIS 데이터에 등가 회로를 맞추는 공개 라이브러리 impedance.py 를 쓴다.[28]",
+     "pandas 로 시험 수백 개의 결과를 한 표로 모은다. {추론}"
+    ]
+   },
+   "study": [
+    "python-data-kr",
+    "impedancepy"
+   ],
+   "refs": [
+    1,
+    22,
+    23,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "High attention to detail when designing and operating complex tests",
+   "short": "복잡한 시험을 설계하고 돌릴 때 작은 것을 놓치지 않는 꼼꼼함.",
+   "why": "업무 줄에서 공고가 같은 말을 두 번 강조했습니다.[1] 셀을 일부러 고장 내는 시험은 다시 할 수 없는 경우가 많습니다. {추론}",
+   "actually": {
+    "items": [
+     "채널 이름과 실제 센서 위치가 맞는지 사진으로 남긴다. {추론}",
+     "우주 배터리 표준은 열폭주 시험을 가장 번지기 쉬운 자리에서 하고 24시간 지켜보라고 적었다 — 이런 조건을 절차서에 빠짐없이 옮긴다.[27]"
+    ]
+   },
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A desire to learn about battery cell failure modes",
+   "short": "배터리 셀이 어떻게 고장 나는지(과충전·단락·열폭주 등) 배우고 싶어 하는 마음.",
+   "why": "공고는 셀을 정격 넘어 고장까지 밀어붙이고 열폭주 시험을 한다고 적었습니다.[1] SpaceX 는 2012년 드래곤용으로 열폭주가 번지지 않는 배터리 설계를 보였다고 NASA 발표가 전합니다.[10]",
+   "actually": {
+    "items": [
+     "**전기 고장** — 과충전·과방전·외부 단락. 자동차 배터리 남용 시험 SAE J2464 에 이런 항목이 있다.[14]",
+     "**내부 단락·열폭주** — NASA·NREL 은 열폭주 때 셀 밖으로 나간 열과 셀에 남은 열을 나눠 재는 열량계로 수백 번 시험한 데이터를 공개했다.[11]",
+     "**서서히 닳기** — 내부 저항이 커진다. EIS 그림의 고주파 교점과 반원 크기로 본다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "EIS 나이퀴스트 그림의 두 숫자 읽기 (직접 돌린 출력)",
+     "body": "가정한 셀(직렬 저항 20mΩ, 전하 전달 저항 15mΩ)의 임피던스를 주파수별로 계산합니다. 고주파 교점이 직렬 저항, 반원 폭이 전하 전달 저항입니다.[8] 실제 셀은 저주파에 확산 꼬리가 더 붙습니다.[9]",
+     "lang": "python",
+     "code": "import numpy as np\nR0, Rct, Cdl = 0.020, 0.015, 1.0   # Ω, Ω, F (가정한 셀)\nf = np.logspace(4, -2, 61)          # 10kHz → 0.01Hz\nZ = R0 + Rct / (1 + 1j*2*np.pi*f*Rct*Cdl)\nk = np.argmax(-Z.imag)\nprint(f\"high-freq intercept ~ {Z.real[0]*1000:.1f} mOhm\")\nprint(f\"low-freq end      ~ {Z.real[-1]*1000:.1f} mOhm\")\nprint(f\"arc top at {f[k]:.1f} Hz, -Im = {-Z.imag[k]*1000:.1f} mOhm\")\nprint(f\"Rct estimate = {(Z.real[-1]-Z.real[0])*1000:.1f} mOhm\")\n# high-freq intercept ~ 20.0 mOhm\n# low-freq end      ~ 35.0 mOhm\n# arc top at 10.0 Hz, -Im = 7.5 mOhm\n# Rct estimate = 15.0 mOhm"
+    }
+   ],
+   "how_far": "고장 종류마다 '무엇이 원인이고, 시험에서 무엇을 보면 알 수 있나'를 한 표로 정리할 수 있으면 됩니다. {추론}",
+   "study": [
+    "li-design-kr",
+    "eis-tutorial",
+    "darcy-talk",
+    "battery-failure-databank"
+   ],
+   "refs": [
+    1,
+    10,
+    11,
+    14,
+    8
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "회로와 코드를 둘 다 만지는 게 즐거운 사람[1]",
+   "계측기를 스크립트로 부려 본 사람[1][23]",
+   "셀이 왜 터지는지 궁금한 사람[1]",
+   "점검표를 끝까지 지키는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][18]",
+   "연장·주말 근무와 약 23kg 들기가 요건에 있다[1]",
+   "셀이 불타는 시험을 직접 돌린다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "EIS 나이퀴스트 그림에서 고주파 교점과 반원 폭은 각각 무엇인가요?",
+   "a": "공고가 EIS 를 이름으로 댔다.[1][8]"
+  },
+  {
+   "q": "열폭주 시험 중 무엇을 재고, 어떤 조건에서 자동으로 멈추게 하겠어요?",
+   "a": "실수 여유가 거의 없는 시험이라고 적었다.[1][12]"
+  },
+  {
+   "q": "계측기 세 대와 열전대 열여섯 채널을 한 스크립트로 묶는다면 어떻게 짜겠어요?",
+   "a": "자동화·분석 소프트웨어가 업무다.[1][22][23]"
+  },
+  {
+   "q": "RE 가 '순간 300A' 라고만 말하면 무엇을 더 물어보겠어요?",
+   "a": "하드웨어가 동작해야 할 조건을 알아내는 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Development Test Engineer, Battery (Starship Electronics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8647452002?gh_jid=8647452002",
+   "kind": "posting",
+   "note": "스타십 전자 팀 — 인버터·배터리 설계 팀과 함께 셀을 특성화·인증, EIS 부터 열폭주 시험까지. 업무 6줄·필수 3줄·추가 요건 2줄·우대 5줄, 호손 연봉 L1 $100k~115k·L2 $110k~135k, 보상·복지 문구, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Battery Test Engineer, Satellites (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943765002?gh_jid=8943765002",
+   "kind": "posting",
+   "note": "같은 회사 스타링크 배터리 시험 자리(레드먼드) — 남용 시험실·진공 챔버, Arbin·Novonix 사이클러, L1 $100k~135k·L2 $115k~165k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Battery Engineer (Falcon & Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8795614002?gh_jid=8795614002",
+   "kind": "posting",
+   "note": "같은 회사 로켓·우주선 배터리 설계 자리(호손) — PPR·남용 시험, JSC-20793, L1 $105k~140k·L2 $120k~170k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "Battery Power Online · Space Batteries: How SpaceX Designs Batteries for Satellites",
+   "url": "https://www.batterypoweronline.com/news/space-batteries-how-spacex-designs-batteries-for-satellites/",
+   "kind": "news",
+   "date": "2025-06-16",
+   "note": "SpaceX 엔지니어 Ray Barsa 의 2025 International Battery Seminar 발표를 옮긴 기사 — 2170 NMC 셀, 셀 간 온도 차 5°C 안, 열폭주 시험. 발표 영상은 찾지 못했다(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "Teslarati · SpaceX Starship outfitted with Tesla battery packs and motors",
+   "url": "https://www.teslarati.com/spacex-starship-tesla-battery-packs-motors",
+   "kind": "news",
+   "date": "2020-04-02",
+   "note": "SN3 시제기에 테슬라 배터리 팩(약 200kWh)과 모델 S 모터 — 항전·착륙 다리 등 전원, 머스크가 테슬라 모터로 플랩을 움직이겠다고 말했다"
+  },
+  {
+   "n": 6,
+   "title": "Inverse · SpaceX Starship: How Tesla batteries are helping to fly Elon Musk's rocket",
+   "url": "https://inverse.com/article/59642-spacex-starship-how-tesla-batteries-are-helping-to-fly-elon-musk-s-rocket",
+   "kind": "news",
+   "date": "2019-09-27",
+   "note": "Mk1 시제기 사진의 테슬라 배터리, 플랩이 자세를 잡는다"
+  },
+  {
+   "n": 7,
+   "title": "UPI · Report: SpaceX signs battery deal with South Korea-based LG Energy Solution to power Starship",
+   "url": "https://www.upi.com/Top_News/World-News/2024/11/11/spacex-deal-lg-energy-solution-batteries-starship/7281731362492/",
+   "kind": "news",
+   "date": "2024-11-11",
+   "note": "업계 소식통 보도 — 원통형 리튬이온 셀, 회사는 확인하지 않았다"
+  },
+  {
+   "n": 8,
+   "title": "Battery Design · Idealised Nyquist Plot of a Lithium Ion Battery",
+   "url": "https://www.batterydesign.net/idealised-nyquist-plot-of-a-lithium-ion-battery/",
+   "kind": "reference",
+   "note": "고주파 실수축 교점 = 전해질·접촉 저항, 반원 = 전하 전달, 저주파 꼬리 = 확산"
+  },
+  {
+   "n": 9,
+   "title": "Lazanas & Prodromidis · Electrochemical Impedance Spectroscopy—A Tutorial (ACS Measurement Science Au)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10288619/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "공개 튜토리얼 — 나이퀴스트·보드 그림, 등가 회로"
+  },
+  {
+   "n": 10,
+   "title": "NASA NTRS · Eric Darcy, NASA Battery Technology & My Career Path",
+   "url": "https://ntrs.nasa.gov/citations/20230007260",
+   "kind": "reference",
+   "date": "2023-04-26",
+   "note": "SpaceX 가 2012년 드래곤용 18650 PPR 배터리 설계를 보였다, 열폭주 전파를 줄이는 설계 지침, 내부 단락 장치로 방아쇠 셀(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "NREL · Battery Failure Databank (NREL/TP 87431)",
+   "url": "https://nrel.gov/docs/fy24osti/87431.pdf",
+   "kind": "reference",
+   "date": "2024",
+   "note": "NASA·NREL 의 분율 열폭주 열량계(FTRC) 시험 수백 회 — 셀 밖으로 나간 열·질량과 셀에 남은 열을 나눠 기록한 공개 데이터"
+  },
+  {
+   "n": 12,
+   "title": "JoVE · Accelerating Rate Calorimetry and Complementary Techniques to Characterize Battery Safety",
+   "url": "https://www.jove.com/t/60342",
+   "kind": "reference",
+   "note": "가속 속도 열량계(ARC)의 가열-대기-탐색(HWS) 절차 — 자가 발열 시작 온도·최고 온도"
+  },
+  {
+   "n": 13,
+   "title": "NASA · JSC-20793 Rev D Crewed Space Vehicle Battery Safety Requirements",
+   "url": "https://standards.nasa.gov/standard/JSC/JSC-20793_D",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 14,
+   "title": "Battery Design · SAE J2464 (남용 시험)",
+   "url": "https://www.batterydesign.net/legislation-rules-and-regulations/sae-j2464/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 16,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 17,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 주 연구개발·생산 단지"
+  },
+  {
+   "n": 18,
+   "title": "22 CFR 120~130 · ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 20,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "CDC NIOSH · Applications Manual for the Revised NIOSH Lifting Equation",
+   "url": "https://www.cdc.gov/niosh/docs/94-110/default.html",
+   "kind": "reference",
+   "note": "들기 작업 권장 한계 계산법 — 기준 하중 23kg(51파운드)"
+  },
+  {
+   "n": 22,
+   "title": "nidaqmx Python 문서",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "NI 데이터 수집 장치를 Python 으로 읽고 쓰는 공식 라이브러리"
+  },
+  {
+   "n": 23,
+   "title": "PyVISA 문서",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "전원 공급기·멀티미터·임피던스 분석기 같은 계측기를 SCPI 명령으로 부리는 Python 라이브러리"
+  },
+  {
+   "n": 24,
+   "title": "KiCad 문서",
+   "url": "https://docs.kicad.org/",
+   "kind": "reference",
+   "note": "무료 회로도·PCB 배치 도구"
+  },
+  {
+   "n": 25,
+   "title": "Wikipedia · American wire gauge",
+   "url": "https://en.wikipedia.org/wiki/American_wire_gauge",
+   "kind": "reference",
+   "note": "굵기 번호별 단면적(AWG 10 = 5.26mm², 6 = 13.3mm², 2 = 33.6mm²)"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · Avionics Test Engineer (Starship)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8706413002",
+   "kind": "posting",
+   "date": "2026-08-13",
+   "note": "시험은 비행 장착 전 마지막 방어선, 연장·주말 근무(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 27,
+   "title": "The Aerospace Corporation · TR-RS-2021-00017 Lithium-ion Battery Standard for Spacecraft Applications",
+   "url": "https://aerospace.org/sites/default/files/2025-04/TR-RS-2021-00017%20-%20Lithium-ion%20Battery%20Standard%20for%20Spacecraft%20Applications.pdf",
+   "kind": "reference",
+   "date": "2021-02-28",
+   "note": "공개 배포 — 셀 로트 검사, 열폭주 시험은 번지기 쉬운 자리·24시간 관찰(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 28,
+   "title": "impedance.py 문서",
+   "url": "https://impedancepy.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "EIS 데이터에 등가 회로를 맞추는 공개 Python 라이브러리"
+  },
+  {
+   "n": 29,
+   "title": "Onshape Learning Center",
+   "url": "https://learn.onshape.com/",
+   "kind": "reference",
+   "note": "브라우저에서 쓰는 파라메트릭 CAD 의 무료 강좌"
+  }
+ ],
+ "caveat": "SpaceX 스타십 배터리 팀이 직접 낸 글·영상은 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 회사 배터리 공고 두 건·항전 시험 공고, SpaceX 엔지니어 발표를 옮긴 기사(스타링크 위성 배터리)입니다. 스타십에 테슬라 팩이 실렸다는 것은 2019~2020년 시제기 보도이고[5][6], LG에너지솔루션 공급은 회사가 확인하지 않은 보도라[7] 지금 비행체의 셀이 무엇인지는 모릅니다. EIS·열폭주 시험·안전 기준은 NASA·NREL·공개 튜토리얼로 '보통 이런 것'을 보였고, 이 팀이 실제로 쓰는 절차인지는 확인하지 않았습니다.",
+ "resources": [
+  {
+   "id": "spacex-batt-talk",
+   "title": "Space Batteries: How SpaceX Designs Batteries for Satellites",
+   "by": "Battery Power Online · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.batterypoweronline.com/news/space-batteries-how-spacex-designs-batteries-for-satellites/",
+   "why": "같은 회사 엔지니어가 셀 화학·온도·열폭주 시험을 어떻게 다루는지 — RE 와 동작 조건을 정하는 줄의 출발점."
+  },
+  {
+   "id": "li-design-kr",
+   "title": "리튬이온전지 설계의 기초",
+   "by": "권태균 · 홍릉과학출판사 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%ED%8A%AC%EC%9D%B4%EC%98%A8%EC%A0%84%EC%A7%80%20%EC%84%A4%EA%B3%84%EC%9D%98%20%EA%B8%B0%EC%B4%88",
+   "why": "셀 구조와 용어를 한국어로 먼저 — 셀 고장 모드 우대사항의 첫 책."
+  },
+  {
+   "id": "plett-kr",
+   "title": "배터리 관리 시스템 1: 배터리 모델링",
+   "by": "Gregory L. Plett · 김종훈 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/search?q=%EB%B0%B0%ED%84%B0%EB%A6%AC%20%EA%B4%80%EB%A6%AC%20%EC%8B%9C%EC%8A%A4%ED%85%9C",
+   "why": "등가 회로 모델을 한국어로 — EIS 결과를 회로 숫자로 읽는 바탕."
+  },
+  {
+   "id": "coursera-bms",
+   "title": "Algorithms for Battery Management Systems",
+   "by": "Gregory Plett · University of Colorado · Coursera",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.coursera.org/specializations/algorithms-for-battery-management-systems",
+   "why": "셀 모델·수명을 실습으로 — 분석 소프트웨어 줄에서 무엇을 계산할지 정하는 데."
+  },
+  {
+   "id": "eis-tutorial",
+   "title": "Electrochemical Impedance Spectroscopy—A Tutorial",
+   "by": "Alexandros Ch. Lazanas · Mamas I. Prodromidis · ACS Measurement Science Au · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10288619/",
+   "why": "공고가 이름을 댄 EIS 시험을 위해 — 측정 원리와 나이퀴스트·보드 그림, 등가 회로 맞추기를 한 편으로."
+  },
+  {
+   "id": "batterydesign-nyquist",
+   "title": "Idealised Nyquist Plot of a Lithium Ion Battery",
+   "by": "Battery Design",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.batterydesign.net/idealised-nyquist-plot-of-a-lithium-ion-battery/",
+   "why": "EIS 그림의 어느 부분이 셀의 무엇인지 한 장으로 — 튜토리얼 전에 먼저 본다."
+  },
+  {
+   "id": "impedancepy",
+   "title": "impedance.py",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://impedancepy.readthedocs.io/en/latest/",
+   "why": "Python 우대사항과 EIS 를 함께 — 측정 데이터에 회로를 맞추는 코드를 공식 예제로."
+  },
+  {
+   "id": "darcy-talk",
+   "title": "NASA Battery Technology & My Career Path",
+   "by": "Eric Darcy · NASA JSC · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://ntrs.nasa.gov/citations/20230007260",
+   "why": "셀 고장 모드·열폭주 전파 우대사항을 위해 — 드래곤 사례와 전파를 막는 설계 지침을 발표 한 편으로."
+  },
+  {
+   "id": "battery-failure-databank",
+   "title": "Battery Failure Databank",
+   "by": "NREL · NASA · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://nrel.gov/docs/fy24osti/87431.pdf",
+   "why": "열폭주 시험 데이터가 실제로 어떤 모양인지 — 분석 소프트웨어 연습용 공개 데이터."
+  },
+  {
+   "id": "jsc-20793",
+   "title": "JSC-20793 Crewed Space Vehicle Battery Safety Requirements",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/JSC/JSC-20793_D",
+   "why": "우주 배터리 안전 시험을 어떻게 정의하는지 — 실수 여유가 없는 시험 줄의 참고 기준."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "자동화 소프트웨어 줄을 위해 — 전원·멀티미터 같은 계측기를 Python 으로 부리는 첫걸음."
+  },
+  {
+   "id": "nidaqmx",
+   "title": "nidaqmx Python 문서",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "why": "데이터 수집 줄을 위해 — 온도·전압 채널을 Python 으로 읽는 공식 예제."
+  },
+  {
+   "id": "python-data-kr",
+   "title": "파이썬 라이브러리를 활용한 데이터 분석",
+   "by": "웨스 맥키니 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%8C%8C%EC%9D%B4%EC%8D%AC%20%EB%9D%BC%EC%9D%B4%EB%B8%8C%EB%9F%AC%EB%A6%AC%EB%A5%BC%20%ED%99%9C%EC%9A%A9%ED%95%9C%20%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EB%B6%84%EC%84%9D",
+   "why": "Python 우대사항과 분석 줄을 위해 — pandas 로 시험 기록을 정리·집계하는 법을 한국어로."
+  },
+  {
+   "id": "kicad",
+   "title": "KiCad 문서",
+   "by": "KiCad",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.kicad.org/",
+   "why": "회로 설계·배치 우대사항과 배선도 줄을 위해 — 무료 도구로 회로도부터 기판 주문까지."
+  },
+  {
+   "id": "onshape",
+   "title": "Onshape Learning Center",
+   "by": "Onshape",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.onshape.com/",
+   "why": "파라메트릭 CAD 우대사항을 위해 — 브라우저에서 무료로 3D 모델과 도면을 익힌다."
+  },
+  {
+   "id": "aoe",
+   "title": "The Art of Electronics (3rd Edition)",
+   "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9780521809269",
+   "why": "회로 설계 우대사항을 위해 — 실무 회로의 표준 참고서."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "셀과 고장 모드",
+   "time": "2~3주",
+   "goal": "용량·내부 저항·C-rate 를 숫자로 말하고, 과충전·단락·열폭주가 왜 일어나는지 설명할 수 있다.",
+   "resources": [
+    "li-design-kr",
+    "darcy-talk",
+    "spacex-batt-talk"
+   ],
+   "task": "고장 모드 다섯 가지를 원인·시험 방법·볼 신호 세 칸짜리 표 한 장으로 정리한다."
+  },
+  {
+   "title": "계측기를 코드로",
+   "time": "2~3주",
+   "goal": "가짜 계측기(또는 시뮬레이터)를 Python 으로 부리고, 기준을 넘으면 멈추는 기록기를 짤 수 있다.",
+   "resources": [
+    "pyvisa",
+    "nidaqmx",
+    "python-data-kr"
+   ],
+   "task": "가짜 온도·전압 신호를 1초마다 만들어 CSV 로 쌓고, dT/dt 가 기준을 넘으면 '멈춤'을 남기는 스크립트를 만든다."
+  },
+  {
+   "title": "EIS 읽기",
+   "time": "2주",
+   "goal": "나이퀴스트 그림에서 직렬 저항·전하 전달 저항을 읽고 등가 회로를 맞출 수 있다.",
+   "resources": [
+    "batterydesign-nyquist",
+    "eis-tutorial",
+    "impedancepy",
+    "plett-kr"
+   ],
+   "task": "Randles 회로로 가짜 EIS 데이터를 만들고 잡음을 더한 뒤 impedance.py 로 다시 맞춰 원래 값이 얼마나 돌아오는지 본다."
+  },
+  {
+   "title": "시험대 한 벌 그리기",
+   "time": "3~4주",
+   "goal": "작은 시험 장치의 배선도·기판·지그 모델을 직접 만들 수 있다.",
+   "resources": [
+    "kicad",
+    "onshape",
+    "aoe"
+   ],
+   "task": "18650 셀 하나용 시험 지그를 Onshape 로 그리고, 퓨즈·감지선 분배 기판을 KiCad 로 그린 뒤 센서 목록 표를 붙인다."
+  },
+  {
+   "title": "열폭주 데이터 분석 (선택)",
+   "time": "계속",
+   "goal": "공개 열폭주 데이터에서 셀 종류별 방출 열을 비교할 수 있다.",
+   "resources": [
+    "battery-failure-databank",
+    "jsc-20793",
+    "coursera-bms"
+   ],
+   "task": "공개 데이터에서 셀 제조사·종류별 총 방출 열 분포를 그리고, 가장 위험한 쪽을 근거와 함께 한 쪽으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $100,000 ~ $115,000**, 2단계 **연 $110,000 ~ $135,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level I 기본급",
+    "value": "연 $100,000 ~ $115,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무. 단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level II 기본급",
+    "value": "연 $110,000 ~ $135,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 단계 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Battery Engineer (Falcon & Dragon)",
+    "value": "연 $105,000 ~ $170,000 (Level I~II)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 호손의 배터리 설계 자리 — L1 $105k~140k, L2 $120k~170k [3]"
+   },
+   {
+    "label": "같은 회사 Battery Test Engineer (Starlink)",
+    "value": "연 $100,000 ~ $165,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "레드먼드 배터리 시험 자리 — L1 $100k~135k, L2 $115k~165k [2]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [15]. 이 범위는 기본급만이다 [1]. 같은 회사 배터리 자리 중 위쪽 끝이 가장 낮다 [1][2][3]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 유급 병가 적립(법의 적립·이월·사용 요건 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 호손 본사 단지",
+  "address": "1 Rocket Road, Hawthorne, CA 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "note": "공고 근무지는 'Hawthorne, CA' 다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [16]. 호손 공항 동쪽 끝 건물 무리가 SpaceX 의 주 연구개발·생산 단지다 [17]. 배터리 시험실이 그 안 어느 건물에 있는지는 확인하지 않았다 {추론}."
+ },
+ "updated_at": "2026-12-10"
+}

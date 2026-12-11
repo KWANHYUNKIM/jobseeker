@@ -1,0 +1,1539 @@
+{
+  "id": "roblox-creator-analytics-principal-engineer",
+  "company": "Roblox",
+  "role": "Principal Software Engineer — Creator Analytics(Optimize 팀)",
+  "team": "Optimize — 크리에이터 분석·LiveOps 도구",
+  "jobs": [
+    "ats-greenhouse:roblox:8310779"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 게임을 만드는 수백만 크리에이터가 보는 **분석 대시보드·사용자 이벤트·깔때기(funnel)·A/B 실험·원격 설정(Configs)·세그먼트** 뒤의 데이터 시스템 전체를, 앞으로 몇 년 어떻게 끌고 갈지 정하고 직접 가장 어려운 문제를 푸는 자리입니다.[1] 크리에이터가 그 숫자를 보고 게임을 고치므로, 숫자가 **빠르고 · 싸고 · 틀리지 않게** 만드는 게 목표라고 공고가 적었습니다.[1]",
+    "env": "Kafka 로 받고 → Flink 로 실시간 처리 → Spark/Hive 로 일괄 처리(Airflow 가 순서 관리) → Druid·StarRocks 로 대시보드 질의에 답하고, 실험·설정 서비스는 C# 입니다.[1] 회사 Kafka 는 하루 18조 건이 넘는 메시지를 나르고[4], 분석 이벤트만 하루 2조 건이 넘습니다.[3] 미국 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "코드를 가장 많이 쓰는 사람이 아니라 **크리에이터가 믿을 수 있는 숫자가 나오는 길**을 설계하고 책임지는 사람. 성수기 대비·데이터 정확성·실험 플랫폼이 일의 중심입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Set the technical vision and architecture.",
+      "short": "아래 세 줄을 묶는 제목 — 팀 데이터 시스템이 몇 년 뒤 어떤 모양일지 정하는 일이다.",
+      "why": "공고는 이 자리를 '이 데이터 시스템의 기술 방향을 정하고, 로블록스 규모에서 어떻게 돌아가는지 책임지는 사람'이라고 소개했습니다.[1] Principal(수석)은 한 팀 안의 기능보다 여러 해·여러 팀에 걸친 결정을 맡는 직급입니다.[30]",
+      "how_far": "이 제목 아래 '로드맵 · 만들지/살지 · 설계 검토' 세 줄이 구체적인 일입니다.[1]",
+      "refs": [
+        1,
+        30
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own the multi-year architecture and roadmap for Optimize's streaming, batch and serving systems.",
+      "short": "실시간·일괄·조회 세 겹으로 된 분석 데이터 시스템의 몇 년짜리 설계도와 순서를 정한다.",
+      "why": "Optimize 팀이 만드는 분석 대시보드·벤치마크·사용자 이벤트·깔때기·실험·설정은 모두 같은 데이터 길 위에 있습니다.[1] 회사 글을 보면 이 길은 계속 바뀌어 왔습니다 — 분석 이벤트 수집은 하나의 거대한 표(events_hourly)에서 이벤트마다 스키마가 있는 표로 옮겼고, 땅에 닿는 시간은 3시간 목표(자주 놓침)에서 평균 15분으로 줄었습니다.[3] 대시보드 쪽은 Druid 위에서 근사 계산(스케치)으로 바꿨습니다.[2]",
+      "actually": {
+        "intro": "세 겹이 무엇인지부터 — 공고가 적은 기술을 자리에 놓으면 이렇습니다.[1]",
+        "items": [
+          "**streaming(실시간)** — Kafka 로 받은 이벤트를 Flink 가 바로 세어 '지금 몇 명이 들어와 있나'·실험 초기 위험 경보 같은 빠른 숫자를 만든다. 실험 문서에는 처음 24시간 동안 일부 지표가 5분마다 갱신된다고 적혀 있다.[6]",
+          "**batch(일괄)** — Spark/Hive 가 하루치를 다시 정확히 센다. 사용자 이벤트 차트는 하루 단위로 모아 최대 24시간 늦게 뜬다고 문서가 적었다.[9]",
+          "**serving(조회)** — Druid·StarRocks 가 대시보드 질의에 1~2초 안에 답한다. 회사 글은 목표를 2초로 잡았다.[2]",
+          "**상태 있는 계산도 있다** — 깔때기(funnel)는 사용자마다 '몇 단계까지 왔나'를 180일 동안 들고 있고, 같은 단계는 처음 한 번만 센다. 단순 합계가 아니라 사람별 상태를 들고 있어야 하는 계산이다.[10]",
+          "**로드맵** — 예: '어느 숫자를 실시간으로 옮길까', '조회 저장소를 둘 다 둘까 하나로 합칠까', '어떤 표를 회사 공용 길(Powerhouse)로 넘길까'를 순서로 정한다.[1] {추론}"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "크리에이터 숫자가 만들어지는 길(공고의 기술을 순서대로 놓은 것)",
+          "steps": [
+            "게임 서버 · LogCustomEvent 같은 호출로 이벤트를 남김",
+            "Kafka · 이벤트를 받아 줄 세움",
+            "Flink · 실시간 집계(초기 경보·짧은 창)",
+            "Spark/Hive + Airflow · 하루치 정확한 재계산·보정",
+            "Druid/StarRocks · 대시보드 질의에 답함",
+            "Creator Hub · 크리에이터가 보고 결정"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "제품 방향(무슨 대시보드를 낼지)은 제품 팀이 정하고, 이 자리는 **그걸 받칠 데이터 구조와 바꾸는 순서**를 맡습니다.[1] {추론} 최소선은 '실시간 숫자와 하루치 숫자가 왜 다를 수 있고 어느 쪽을 정답으로 삼나'를 문서로 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        6,
+        9,
+        10
+      ],
+      "study": [
+        "rbx-theta",
+        "rbx-2t",
+        "ddia-ko",
+        "streaming-systems"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Decide what to build, buy, consolidate or retire, and make the trade-offs between freshness, correctness and cost explicit.",
+      "short": "직접 만들지·살지·합칠지·없앨지 정하고, 빠름·정확함·비용 중 무엇을 내주는지 글로 밝힌다.",
+      "why": "이 셋은 서로 당깁니다. 회사 글이 그 예입니다 — 큰 순사용자 수(MAU)를 정확히 세면 질의가 수 초에서 수 분으로 늘어서, **조금 덜 정확한 근사(스케치)를 받아들이고** 2초 목표를 지켰습니다.[2] 수집 쪽은 클라우드 대기열을 내리고 사내 대기열(QaaS)로 옮겨 비용을 줄였습니다.[3]",
+      "actually": {
+        "items": [
+          "**빠름 ↔ 정확함** — 실시간 숫자는 늦게 온 이벤트를 놓친다. 그래서 다음 날 일괄 계산으로 고쳐 쓰는 구조를 두는 경우가 많다.[18]",
+          "**정확함 ↔ 비용** — 정확한 중복 제거 개수는 사람 id 를 전부 들고 있어야 한다. 스케치는 하루치를 몇 KB 로 줄이는 대신 작은 오차를 낸다.[2][20]",
+          "**합치기** — 조회 저장소가 Druid·StarRocks 둘이면 운영·학습 비용이 두 배다. 하나로 합칠지, 쓰임새(시계열 대시보드 / 자유 질의)로 나눌지 정한다.[1] {추론}",
+          "**없애기** — 아무도 안 보는 표·대시보드를 찾아 끄는 것도 이 자리의 일로 적혔다.[1]"
+        ]
+      },
+      "how_far": "결정 자체보다 **무엇을 내주는지 숫자로 적는 것**이 요구입니다('explicit').[1] 예: '실시간 숫자는 지연 10초·누락 1% 이내, 다음 날 9시에 정확한 값으로 덮는다'.{추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        18,
+        20
+      ],
+      "study": [
+        "rbx-theta",
+        "streaming-systems",
+        "dataflow-paper"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Write the tech strategy docs and lead the design reviews that set direction across the team.",
+      "short": "기술 전략 문서를 쓰고, 팀 전체 방향을 정하는 설계 검토 회의를 이끈다.",
+      "why": "Principal 의 결정은 회의가 아니라 **문서로 남아야** 여러 팀이 따라옵니다. 자격요건에도 '전략 문서·기술 명세·사후 분석을 설득력 있게 쓰는 사람'이 따로 적혔습니다.[1] Staff 이상 엔지니어의 일을 다룬 글은 '기술 전략'과 '설계 검토'를 이 직급의 대표 일로 꼽습니다.[30]",
+      "actually": {
+        "items": [
+          "**전략 문서** — 지금 문제(예: 성수기마다 대시보드가 느려짐), 선택지 2~3개, 고른 것과 이유, 버린 것의 비용, 단계별 일정.[30]",
+          "**설계 검토** — 다른 엔지니어 설계에 '늦게 온 데이터는 어떻게 하나', '다시 돌리면 같은 결과인가', '얼마나 드나'를 묻는 자리.{추론}",
+          "회사가 공개한 글들도 '문제 → 측정 → 바꾼 것 → 숫자로 된 결과(17.5초 → 3.2초)' 꼴이다 — 같은 문서 습관이 밖으로 나온 것이다.[2]"
+        ]
+      },
+      "how_far": "최소선은 한 쪽짜리 '설계 결정 기록'을 쓰고 반대 의견을 문서 안에서 정리해 본 경험입니다.{추론}",
+      "refs": [
+        1,
+        2,
+        30
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Be accountable for data correctness and reliability at scale.",
+      "short": "아래 네 줄을 묶는 제목 — 숫자가 틀리거나 늦으면 이 자리가 책임진다는 뜻이다.",
+      "why": "공고는 '크리에이터가 결정을 내리는 숫자를 믿을 수 있게'를 이 자리의 목표로 적었습니다.[1] 크리에이터는 실험 결과를 보고 승자 설정을 실제 게임에 그대로 반영합니다 — 숫자가 틀리면 게임이 잘못 바뀝니다.[6]",
+      "how_far": "구체적인 일은 아래 '늦은 데이터 기준 · SLO·경보 · 사고 대응 · 당직' 네 줄입니다.[1]",
+      "refs": [
+        1,
+        6
+      ],
+      "study": [
+        "sre-book"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define the standards for handling late and out-of-order data, backfills, replays and data-quality validation.",
+      "short": "늦게·순서 뒤바뀌어 온 이벤트, 지난 날짜 다시 계산, 재생, 품질 검사를 어떻게 할지 규칙을 정한다.",
+      "why": "로블록스 이벤트는 수많은 기기·서버에서 옵니다. 휴대폰이 잠깐 끊겼다가 몰아서 보내면 '일어난 시각'과 '도착한 시각'이 어긋납니다.[18] 회사 Kafka 글은 장애 대비로 백필(backfill) 도구를 갖췄다고 적었고[4], 수집을 옮길 때는 6개월 동안 그림자 쓰기(shadow write)로 결과가 같은지 맞춰 본 뒤에 넘어갔습니다.[3]",
+      "actually": {
+        "intro": "낱말부터 — 이 줄의 네 가지가 각각 무엇인지.",
+        "items": [
+          "**late / out-of-order(늦은·순서 뒤바뀐 데이터)** — Flink 는 '이벤트 시간'으로 창(window)을 나누고, 워터마크(watermark, '이 시각 전 것은 다 왔다고 보자'는 표시)가 지나면 창을 닫는다. 그 뒤에 온 것은 버리거나 따로 모은다.[15]",
+          "**backfill(지난 날짜 다시 계산)** — 버그를 고친 뒤 지난 30일을 다시 돌린다. Airflow 는 날짜별 실행(DAG run)을 다시 만들어 돌릴 수 있다.[27]",
+          "**replay(재생)** — Kafka 에 남은 원본을 처음부터 다시 흘려 실시간 결과를 다시 만든다. 보관 기간이 짧으면 재생할 수 없다 — 회사 수집 대기열은 보관을 짧게 잡았다.[3]",
+          "**data-quality validation(품질 검사)** — 들어온 건수와 나간 건수 맞추기, 빈칸·중복 검사, 어제 대비 급변 검사.{추론}",
+          "**기준(standards)** — 팀마다 따로 하지 않게 '허용 지연은 몇 분, 그 뒤는 다음 날 일괄 계산이 고친다' 같은 공통 규칙을 정하는 것이 이 줄의 핵심이다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "허용 지연을 늘리면 버리는 이벤트가 줄어든다(대신 숫자가 늦게 나온다)",
+          "body": "가상 이벤트 1만 건 — 평균 3초 늦게 오고, 2%는 30초~5분 늦게 온다. 1분 창, 워터마크 = 본 가장 늦은 시각 − 허용 지연. 허용 지연을 5초 → 120초로 늘리면 버리는 비율이 2.63% → 0.84% 로 준다. 대신 창이 2분 늦게 닫힌다. 이 맞바꿈을 숫자로 정해 두는 게 '기준'이다.",
+          "lang": "python",
+          "code": "for allowed in (5, 30, 120):\n    max_seen, closed, counts, late = 0.0, -1, {}, 0\n    for arrive, t in events:          # 도착 순서\n        max_seen = max(max_seen, t)\n        wm = max_seen - allowed           # 워터마크\n        closed = max(closed, int(wm // 60) - 1)\n        w = int(t // 60)\n        if w <= closed: late += 1          # 닫힌 창 → 버림\n        else: counts[w] = counts.get(w, 0) + 1\n    print(allowed, late, len(events), sum(counts.values()))\n\n# 허용 지연   5초: 버린 이벤트  263건 = 2.63% · 입력 10000 vs 출력 9737\n# 허용 지연  30초: 버린 이벤트  172건 = 1.72% · 입력 10000 vs 출력 9828\n# 허용 지연 120초: 버린 이벤트   84건 = 0.84% · 입력 10000 vs 출력 9916"
+        }
+      ],
+      "how_far": "최소선은 Flink(또는 Spark 구조적 스트리밍)에서 이벤트 시간·워터마크·허용 지연을 직접 설정해 보고, 같은 날짜를 다시 돌려도 결과가 같게(멱등) 만든 경험입니다.[15][27] 이 팀 수준은 그 규칙을 **여러 파이프라인의 공통 기준**으로 문서화하는 것입니다.[1]",
+      "refs": [
+        1,
+        3,
+        4,
+        15,
+        18,
+        27
+      ],
+      "study": [
+        "flink-docs",
+        "streaming-systems",
+        "dataflow-paper",
+        "airflow-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Define the SLOs and the loss/lag alerting (late-drop rate, consumer lag, input-vs-output gaps) that creators' trust depends on.",
+      "short": "숫자가 얼마나 빨리·빠짐없이 나와야 하는지 목표(SLO)를 정하고, 잃거나 밀리면 울리는 경보를 건다.",
+      "why": "공고가 경보 셋을 직접 꼽았습니다 — 늦어서 버린 비율, 소비자 지연, 입력과 출력의 차이.[1] 모두 '숫자가 틀렸는데 아무도 모르는' 일을 잡는 신호입니다.{추론}",
+      "actually": {
+        "items": [
+          "**SLO(서비스 수준 목표)** — 예: '대시보드 하루치 숫자는 다음 날 9시까지 99.5% 날짜에서 준비'. 목표에서 남는 여유가 오류 예산이다.[23]",
+          "**late-drop rate** — 위 줄의 예시처럼 워터마크 뒤에 와서 버린 이벤트 비율. Flink 는 늦은 이벤트를 따로 빼내는 출구(side output)를 둘 수 있어 이 비율을 셀 수 있다.[15]",
+          "**consumer lag(소비자 지연)** — Kafka 에 쌓였는데 아직 처리 못 한 양. 이 값이 계속 늘면 실시간 숫자가 점점 늦어진다.[17]",
+          "**input-vs-output gap** — 들어온 이벤트 수와 최종 표의 수를 맞춘다. 수집을 옮길 때 회사가 한 '완전성·무결성 검사'가 이것이다.[3]",
+          "**경보를 거는 법** — 순간 값이 아니라 '오류 예산을 얼마나 빨리 태우나'로 거는 방식을 SRE 책이 권한다(짧은 창·긴 창 두 겹).[24]"
+        ]
+      },
+      "how_far": "지표 수집(Grafana/Prometheus 같은 도구)은 회사 관측 플랫폼이 주고, 이 자리는 **무엇을 재고 어디서 울릴지**를 정합니다.[1] {추론}",
+      "refs": [
+        1,
+        3,
+        15,
+        17,
+        23,
+        24
+      ],
+      "study": [
+        "sre-book",
+        "sre-workbook",
+        "kafka-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead response to the most serious data incidents, drive blameless postmortems, and make sure the fixes stop the whole class of failure, not just the one instance.",
+      "short": "큰 데이터 사고 때 대응을 이끌고, 사람 탓 없는 사후 분석으로 같은 종류의 사고 전체를 막는다.",
+      "why": "로블록스는 2021년 10월 73시간 동안 서비스가 멈춘 사고의 사후 분석을 공개했습니다. 원인(서비스 발견 도구 Consul 의 새 기능과 높은 부하)·실패한 복구 시도·재발 방지책까지 적었습니다.[11] '사람 탓 없는(blameless)' 사후 분석은 누가 실수했나가 아니라 무엇이 실수를 가능하게 했나를 찾는 방식입니다.[25]",
+      "actually": {
+        "items": [
+          "**데이터 사고의 예** — 앱 새 버전이 이벤트 이름을 바꿔 한 지표가 0이 됨, Flink 작업이 다시 시작하며 같은 이벤트를 두 번 셈, 하루치 일괄 작업이 늦어 대시보드가 비어 있음.{추론}",
+          "**대응을 이끈다** — 누가 무엇을 할지 나누고(지휘자·소통 담당), 크리에이터에게 알릴지 정한다. PagerDuty 가 공개한 사고 대응 안내가 이 역할 나누기를 적었다.[26]",
+          "**종류 전체를 막는다** — '이 표를 고쳤다'가 아니라 '스키마가 바뀌면 배포 전에 막는 검사'를 넣는 것. 회사 수집 개편이 실제로 이렇게 했다 — 스키마 저장소·린터·CI 검사로 깨진 이벤트가 들어오기 전에 막는다.[3]"
+        ]
+      },
+      "how_far": "최소선은 사후 분석 문서를 직접 쓰고 그 재발 방지 항목이 끝까지 처리되는지 챙겨 본 경험입니다.[25] {추론}",
+      "refs": [
+        3,
+        11,
+        25,
+        26
+      ],
+      "study": [
+        "sre-postmortem",
+        "rbx-outage"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Take part in the team's PagerDuty on-call rotation.",
+      "short": "수석이어도 팀 당직(PagerDuty 호출) 순번에 같이 들어간다.",
+      "why": "공고가 '가장 바쁜 철'을 앞두고 성능·안정성이 지금 초점이라고 적었습니다.[1] 직급이 높아도 당직을 서야 시스템의 실제 아픈 곳을 압니다.{추론}",
+      "actually": {
+        "items": [
+          "PagerDuty 는 경보가 울리면 당번에게 전화·문자를 보내는 도구다. 정해진 시간 안에 응답이 없으면 다음 사람에게 넘어간다.[26]",
+          "당번이 하는 일 — 경보 확인, 영향 범위 판단, 정해진 대응 절차(runbook) 실행, 필요하면 사고로 올리기.[26]"
+        ]
+      },
+      "how_far": "당직 횟수·보상은 공고에 없습니다.[1]",
+      "refs": [
+        1,
+        26
+      ],
+      "study": [
+        "pd-response"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead performance, scale and cost.",
+      "short": "아래 세 줄을 묶는 제목 — 더 많은 양을 더 빠르고 싸게 처리하는 일을 이끈다.",
+      "why": "로블록스 Kafka 는 지난 2년 동안 해마다 2.5배 넘게 커졌습니다.[4] 양이 이렇게 크면 같은 구조로는 비용이 같이 커집니다.{추론}",
+      "how_far": "구체적인 일은 아래 '용량 계획 · 성능 튜닝 · 비용 전략' 세 줄입니다.[1]",
+      "refs": [
+        1,
+        4
+      ],
+      "study": [
+        "rbx-kafka"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own capacity planning and load testing for seasonal peaks across the pipelines.",
+      "short": "방학·연말 같은 성수기 트래픽을 미리 계산해 장비를 맞추고, 부하 시험으로 버티는지 확인한다.",
+      "why": "공고는 '가장 트래픽이 많은 철로 들어간다'고 적었습니다.[1] 2026년 3분기 일간 사용자는 1억 3,800만 명으로 직전 분기보다 12% 늘었습니다 — 철마다 크게 출렁입니다.[14] 회사 Kafka 팀은 출시 전 시험과 장애 연습(game day)을 사내 카오스 시험 도구로 합니다.[4]",
+      "actually": {
+        "items": [
+          "**용량 계획** — 평소 초당 이벤트 × 성수기 배수 ÷ (파티션 하나가 처리하는 양 × 여유율) = 필요한 파티션·작업자 수.{추론}",
+          "**부하 시험** — 실제 트래픽을 복제하거나 합성 트래픽을 흘려 '파티션 하나가 초당 몇 건'을 잰다. 위 계산의 기준값은 추측이 아니라 이 시험에서 나온다.[4]",
+          "**밀린 뒤 따라잡기** — 장애로 10분 멈췄다면 얼마 만에 따라잡나도 계산해야 한다. 여유 처리량이 작으면 따라잡는 데 오래 걸린다(아래 예시)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "성수기 파티션 수와 밀린 양을 따라잡는 시간(가상 숫자)",
+          "body": "평소 초당 40만 건, 성수기 2.5배, 파티션 하나가 초당 2만 건, 70%까지만 쓴다고 하면 파티션 72개가 필요하다. 소비자가 10분 멈춰 6억 건이 밀리면 72개로는 23분, 30% 더 두면(93개) 12분에 따라잡는다.",
+          "lang": "python",
+          "code": "import math\nbase_eps, peak_mult, per_part, headroom = 400_000, 2.5, 20_000, 0.7\npeak = base_eps * peak_mult\nparts = math.ceil(peak / (per_part * headroom))\nprint(f\"성수기 초당 {peak:,.0f}건 → 파티션 {parts}개\")\nlag = peak * 600                      # 10분 멈춤\nfor p in (parts, int(parts * 1.3)):\n    spare = p * per_part - peak\n    print(f\"파티션 {p}개: 따라잡는 데 {lag / spare / 60:.0f}분\")\n\n# 성수기 초당 1,000,000건 → 파티션 72개\n# 파티션 72개: 따라잡는 데 23분\n# 파티션 93개: 따라잡는 데 12분"
+        }
+      ],
+      "how_far": "장비 자체(Kafka 클러스터·컴퓨트 클러스터)는 다른 팀이 운영하고, 이 자리는 **Optimize 파이프라인이 얼마를 쓰고 어디서 먼저 막히는지**를 계산해 그 팀들과 맞춥니다.[1] {추론}",
+      "refs": [
+        1,
+        4,
+        14
+      ],
+      "study": [
+        "kafka-docs",
+        "rbx-kafka"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead deep performance work on Kafka partitioning, Flink parallelism, state and checkpointing, and Druid/StarRocks ingestion and query serving.",
+      "short": "Kafka 파티션 나누기, Flink 병렬도·상태·체크포인트, Druid/StarRocks 적재·질의를 깊이 튜닝한다.",
+      "why": "회사 글에 이 튜닝의 실제 예가 있습니다. 30일 MAU 질의가 가벼운 중개 노드(broker)에 스케치 1,800개를 합치는 일을 몰아 줘서 느렸고, 합치는 일을 데이터가 있는 노드로 내려보내자 평균 17.5초 → 3.2초, 중개 노드 CPU 는 50분의 1로 줄었습니다.[2]",
+      "actually": {
+        "items": [
+          "**Kafka 파티셔닝** — 파티션 수가 곧 최대 병렬도다. 키(예: 게임 id)로 나누면 인기 게임 하나가 한 파티션에 몰린다(쏠림). 회사 Kafka 는 쓰임새마다 다르게 다룬다 — 매치메이킹은 10ms 아래, 분석 수집은 몇 초를 견딘다.[4]",
+          "**Flink 병렬도·상태** — 창 집계는 키마다 상태(state)를 들고 있다. 상태가 커지면 메모리·디스크가 문제다.[16]",
+          "**체크포인트** — Flink 는 주기적으로 상태를 저장해 두고, 죽으면 거기서 다시 시작한다. 이 주기·크기가 복구 시간과 정확히 한 번 처리를 좌우한다.[16]",
+          "**Druid 적재·질의** — 롤업(rollup, 같은 시간·같은 차원 줄을 미리 합쳐 두기)으로 읽을 줄을 줄인다. 회사는 차원을 줄인 롤업 표 하나로 질의의 98% 넘게를 받고 평균 4배 빨라졌다.[2][19]",
+          "**StarRocks** — 여러 노드가 나눠 계산하는(MPP) 분석 DB. 집계 표(aggregate table)는 넣을 때 미리 합친다 — Druid 롤업과 같은 생각이다.[21][22]"
+        ]
+      },
+      "how_far": "최소선은 이 넷 중 둘 이상을 운영 환경에서 '측정 → 원인 → 고침 → 숫자로 된 결과'로 튜닝해 본 경험입니다.[1] {추론}",
+      "refs": [
+        1,
+        2,
+        4,
+        16,
+        19,
+        21,
+        22
+      ],
+      "study": [
+        "rbx-theta",
+        "flink-docs",
+        "druid-docs",
+        "starrocks-docs",
+        "kafka-guide"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive cost-efficiency strategy (storage retention, table lifecycle, cluster right-sizing) with measurable targets.",
+      "short": "보관 기간·표 수명·클러스터 크기를 조정해 비용을 줄이고, 줄일 목표를 숫자로 건다.",
+      "why": "회사 글이 비용 숫자를 직접 적었습니다 — 스케치 계산을 Spark 로 옮기면 어떤 데이터셋은 계산 비용이 최대 80% 줄 수 있고[2], 수집을 사내 대기열로 옮겨 클라우드 비용을 걷어 냈습니다.[3] 새 수집 구조는 스키마에 **보관 기간·소유자**를 적게 했습니다 — 수명 관리의 시작점입니다.[3]",
+      "actually": {
+        "items": [
+          "**storage retention(보관 기간)** — 원본 이벤트는 90일, 하루 집계는 2년처럼 층마다 다르게. 원본을 지우려면 그 기간 안에 필요한 집계를 다 만들어 둬야 한다.{추론}",
+          "**table lifecycle(표 수명)** — 소유자 없는 표, 몇 달 아무도 안 읽은 표를 찾아 끈다.{추론}",
+          "**right-sizing(크기 맞추기)** — 회사 글은 Druid 를 작은 노드 여럿 대신 큰 노드 적게 두어 데이터를 가까이 모았다.[2]",
+          "**측정 가능한 목표** — '분기 안에 Optimize 저장 비용 30% 절감' 같은 꼴.{추론}"
+        ]
+      },
+      "how_far": "최소선은 자기 파이프라인의 비용을 표·작업 단위로 나눠 보고, 하나를 골라 줄인 결과를 숫자로 보고해 본 경험입니다.{추론}",
+      "refs": [
+        2,
+        3
+      ],
+      "study": [
+        "rbx-theta",
+        "rbx-2t"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Shape the experimentation and LiveOps platform.",
+      "short": "아래 두 줄을 묶는 제목 — 크리에이터가 쓰는 A/B 실험·실시간 운영 도구의 바탕을 만든다.",
+      "why": "LiveOps 는 게임을 내린 뒤에도 값을 바꾸고 행사를 여는 '살아 있는 운영'입니다. 로블록스는 2026년 8월 실험 대상 지정·초기 위험 경보·조건부 설정을 새로 내놓았습니다.[5]",
+      "how_far": "구체적인 일은 아래 '실험·설정·세그먼트 설계'와 '통계 정확성' 두 줄입니다.[1]",
+      "refs": [
+        1,
+        5
+      ],
+      "study": [
+        "rbx-experiments"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Set the architecture for Experiments, Remote Configs and Segmentation: assignment, sticky enrollment, targeting, exposure logging and results pipelines.",
+      "short": "실험·원격 설정·세그먼트의 배정, 고정 등록, 대상 지정, 노출 기록, 결과 계산 구조를 설계한다.",
+      "why": "이 기능들은 이미 크리에이터 문서에 공개돼 있어 무엇이 어떻게 도는지 볼 수 있습니다.[6][8] 공고는 이 뒤의 서비스가 C# 이라고 적었습니다.[1]",
+      "actually": {
+        "intro": "공고의 다섯 낱말을 공개 문서에 맞춰 보면 이렇습니다.",
+        "items": [
+          "**assignment(배정)** — 사용자를 대조군·실험군으로 나눈다. 한 실험은 대조군 하나 + 실험군 최대 둘, 노출 비율(예: 40%)과 군 비율(50/50)을 따로 정한다.[6][7]",
+          "**sticky enrollment(고정 등록)** — 한 번 들어간 사람은 실험이 끝날 때까지 같은 군에 남는다. 2026-11-17 뒤 시작한 대상 지정 실험은 대상 조건에서 벗어나도 남긴다고 문서가 적었다.[6]",
+          "**targeting(대상 지정)** — 나라·언어·신규/복귀·결제 여부·참여도 같은 속성으로 고른다. 일부 속성은 하루 한 번 계산된다 — 그래서 세그먼트 계산 파이프라인이 실험 앞에 붙는다.[8]",
+          "**exposure logging(노출 기록)** — 언제 '실험에 들어갔다'고 셀지. 문서상 등록은 그 사람 설정에서 값을 처음 읽는 순간(GetValue) 일어난다 — 그 순간을 빠짐없이 남겨야 분석이 맞다.[6]",
+          "**results pipelines(결과 계산)** — D1·D7 잔존율, 플레이 시간, ARPU, 결제 전환 등을 누적으로 세어 하루마다 갱신하고, 처음 24시간은 일부를 5분마다 갱신해 위험 경보를 낸다.[6]",
+          "**Remote Configs** — 서버 재시작 없이 값을 바꾼다. 게시하면 15초~1분 안에 퍼지고, 실험이 설정 규칙보다 먼저 평가된다.[8][6]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "고정 배정과 군 비율 불일치(SRM) 검사",
+          "body": "해시(실험 id + 사용자 id)로 0~99 칸을 정하면 같은 사람은 몇 번 들어와도 같은 군이다. 20만 명을 50:50 으로 나눈 뒤, B 군에서만 노출 기록 1.5%가 빠지는 고장을 넣으면 카이제곱 검정의 p 값이 0.65 → 0.0038 로 떨어진다. 로블록스 실험 API 도 결과에 SRM 감지 여부를 돌려준다.[7]",
+          "lang": "python",
+          "code": "import hashlib\nfrom math import erfc, sqrt\n\ndef arm(exp, uid):\n    b = int(hashlib.sha256(f\"{exp}:{uid}\".encode()).hexdigest(), 16) % 100\n    return \"B\" if b < 50 else \"A\"\n\ndef srm(c):\n    n = sum(c.values()); e = n / 2\n    chi = sum((v - e) ** 2 / e for v in c.values())\n    return chi, erfc(sqrt(chi / 2))   # 자유도 1 카이제곱 p 값\n\nprint([arm(\"trade-hub-v2\", 1234) for _ in range(3)])\n# ['A', 'A', 'A']\n# 정상: A 99897 · B 100103 · 카이제곱 0.2 · p=0.65\n# B 노출 1.5% 유실: A 99897 · B 98606 · 카이제곱 8.4 · p=0.0038"
+        }
+      ],
+      "how_far": "통계 방법(신뢰구간 계산)은 아래 줄의 IXP·데이터 과학과 같이 정하고, 이 자리는 **배정이 흔들리지 않고 노출이 빠짐없이 기록되고 결과가 제때 나오는 구조**를 맡습니다.[1] {추론}",
+      "refs": [
+        1,
+        6,
+        7,
+        8
+      ],
+      "study": [
+        "rbx-experiments",
+        "rbx-configs",
+        "kohavi-ab"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with IXP and Data Science on statistical correctness and metric definitions.",
+      "short": "사내 실험 플랫폼 팀(IXP)·데이터 과학과 함께 통계가 맞는지, 지표를 어떻게 정의할지 맞춘다.",
+      "why": "IXP 는 공고에 풀이 없이 나온 사내 조직 이름입니다 — 앞뒤로 보아 사내 실험 플랫폼(experimentation platform) 쪽으로 보입니다.[1] {추론} 같은 회사 Metrics Platform 수석 공고는 '지표 정의를 Spark·Flink·OLAP·피처 플랫폼에서 만들어지는 값과 잇는 플랫폼'을 따로 뽑고 있습니다 — 지표 정의가 회사 차원의 문제라는 뜻입니다.[12]",
+      "actually": {
+        "items": [
+          "**지표 정의** — 'D1 잔존율'의 분모는 그날 처음 온 사람인가, 그날 온 모든 사람인가. 실시간 숫자와 하루치 숫자가 같은 정의를 써야 한다.[12] {추론}",
+          "**통계 정확성** — 로블록스 실험은 '변화율의 신뢰구간이 0%를 포함하지 않으면 유의'로 판정하고, 첫 24시간의 위험 판정은 등록 1만 명이 넘어야 낸다.[6]",
+          "**SRM** — 군 비율이 계획과 다르면 결과 전체를 못 믿는다. 원인은 대개 로그 유실·필터 같은 데이터 쪽 문제다.[28]",
+          "**사람 단위 vs 세션 단위** — 배정은 사람 단위인데 지표를 세션 단위로 세면 분산 계산이 틀린다.[28] {추론}"
+        ]
+      },
+      "how_far": "통계 이론을 새로 만들 필요는 없고, **데이터가 통계의 가정을 깨는 지점**(유실·중복·늦은 도착)을 찾아 막는 쪽입니다.{추론}",
+      "refs": [
+        1,
+        6,
+        12,
+        28
+      ],
+      "study": [
+        "kohavi-ab",
+        "rbx-experiments"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead across org boundaries.",
+      "short": "아래 두 줄을 묶는 제목 — 다른 조직과 걸친 결정을 앞에서 이끈다.",
+      "why": "Optimize 의 데이터는 회사 공용 파이프라인·공용 Kafka·공용 컴퓨트 위에서 돌아서, 혼자 바꿀 수 있는 것이 적습니다.[1]",
+      "how_far": "구체적인 일은 아래 '공용 인프라 결정에서 Optimize 대표'와 '권한 없이 이끌기' 두 줄입니다.[1]",
+      "refs": [
+        1
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Represent Optimize in technical decisions with Data Platform, Streaming, Engine and ESP on shared infrastructure, such as the Powerhouse pipelines, QaaS-managed Kafka and the creator compute cluster.",
+      "short": "공용 파이프라인(Powerhouse)·공용 Kafka(QaaS)·크리에이터 컴퓨트를 두고 다른 조직과 결정할 때 팀을 대표한다.",
+      "why": "공고가 함께 일할 조직(데이터 플랫폼·스트리밍·엔진·ESP)과 공용 인프라 이름을 직접 적었습니다.[1] QaaS 는 회사 글에 나옵니다 — 사내 스토리지 팀이 운영하는 대기열 서비스(queue-as-a-service)이고, 분석 이벤트를 받는 곳입니다.[3]",
+      "actually": {
+        "items": [
+          "**Powerhouse** — 공고가 '공용 ETL 틀·표준 표·여러 팀이 쓰는 클러스터'로 설명한 회사 공용 데이터 파이프라인.[1] 공개 글에서 이 이름은 찾지 못했다.",
+          "**QaaS 위 Kafka** — Optimize 는 직접 Kafka 를 운영하지 않고 이 서비스를 빌려 쓴다. 파티션 수·보관 기간·처리량 한도를 두고 협상하는 것이 실제 일이다.[3][4] {추론}",
+          "**Engine** — 게임 엔진 쪽. 이벤트를 남기는 호출(LogCustomEvent 등)은 엔진 API 이고 서버에서만 부를 수 있다 — 이벤트 모양이 엔진 쪽 결정에 달렸다.[9]",
+          "**ESP** — 공고에 풀이가 없다. 이름만으로 뜻을 단정하지 않는다."
+        ]
+      },
+      "how_far": "다른 팀 시스템을 바꿀 권한은 없습니다. 최소선은 '우리 요구가 무엇이고, 그 팀이 얻는 것은 무엇인가'를 문서로 내밀어 공용 로드맵에 넣어 본 경험입니다.[30] {추론}",
+      "refs": [
+        1,
+        3,
+        4,
+        9,
+        30
+      ],
+      "study": [
+        "rbx-2t",
+        "rbx-kafka",
+        "staffeng"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build alignment and drive multi-team initiatives to completion, influencing without authority.",
+      "short": "지시할 권한 없이 여러 팀을 설득해 한 방향으로 묶고, 큰 과제를 끝까지 마친다.",
+      "why": "같은 회사의 다른 수석 공고들도 '여러 팀이 받아들일 설계와 실행 계획'을 똑같이 요구합니다 — 회사가 이 직급에 공통으로 거는 기대입니다.[12][13]",
+      "actually": {
+        "items": [
+          "회사 수집 개편이 좋은 예다 — 스키마 저장소·린터·CI 검사를 만든 데이터 팀이 이벤트를 남기는 모든 팀의 작업 방식을 바꿨고, 6개월 그림자 쓰기 뒤에 옮겼다.[3]",
+          "Staff 이상 엔지니어 글은 이 일을 '후원자 찾기 → 문제를 같이 정의 → 작게 시작해 증거 보이기 → 끝까지 챙기기'로 나눈다.[30]"
+        ]
+      },
+      "how_far": "최소선은 내 팀 밖의 2~3개 팀이 바뀌어야 끝나는 과제를 끝까지 마친 경험 하나를 숫자와 함께 설명할 수 있는 것입니다.{추론}",
+      "refs": [
+        3,
+        12,
+        13,
+        30
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Multiply the team.",
+      "short": "아래 세 줄을 묶는 제목 — 나 혼자보다 팀 전체가 더 잘하게 만드는 일이다.",
+      "why": "공고는 '주변 엔지니어의 기술 수준을 끌어올린다'를 이 자리의 세 가지 일 가운데 하나로 적었습니다.[1]",
+      "how_far": "구체적인 일은 아래 '멘토링 · 엔지니어링 관행 · 계획 협업' 세 줄입니다.[1]",
+      "refs": [
+        1
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor senior engineers and grow the next technical leaders on the team.",
+      "short": "시니어 엔지니어를 이끌어 다음 기술 리더로 키운다.",
+      "why": "수석 한 명이 모든 설계를 볼 수는 없어서, 설계 검토를 맡길 사람을 키우는 것이 곧 팀의 처리량입니다.[30] {추론}",
+      "actually": {
+        "items": [
+          "설계 검토를 같이 하다가 점점 넘긴다, 사고 지휘를 맡겨 보고 사후 분석을 같이 고친다, 전략 문서 초안을 쓰게 한다.{추론}"
+        ]
+      },
+      "how_far": "최소선은 다른 엔지니어가 승진하거나 큰 과제를 이끌도록 도운 구체적 사례입니다.{추론}",
+      "refs": [
+        30
+      ],
+      "study": [
+        "staff-path"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Set engineering practices for design quality, operational excellence and AI-assisted development.",
+      "short": "설계 품질·운영 수준·AI 도구를 쓰는 개발 방식에 대한 팀 규칙을 정한다.",
+      "why": "AI 도구를 쓰는 개발이 공고에 따로 적힌 것은, 팀이 AI 코딩 도구를 쓰는 방법(무엇을 맡기고 무엇을 사람이 꼭 검토하나)을 정할 사람을 찾는다는 뜻입니다.[1] {추론}",
+      "actually": {
+        "items": [
+          "**설계 품질** — 설계 문서 양식, 검토가 꼭 필요한 변경의 기준.{추론}",
+          "**운영 수준** — 새 파이프라인을 내기 전 확인 목록(SLO·경보·대응 절차·재생 방법).[23] {추론}",
+          "**AI 보조 개발** — 예: 파이프라인 코드는 AI 가 초안을 쓰되 데이터 정확성 시험은 사람이 짠다 같은 규칙.{추론}"
+        ]
+      },
+      "how_far": "회사가 원하는 AI 도구·규칙의 내용은 공개되지 않았습니다.",
+      "refs": [
+        1,
+        23
+      ],
+      "study": [
+        "sre-book"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with engineering, product and design leadership on planning and prioritization.",
+      "short": "엔지니어링·제품·디자인 리더와 무엇을 먼저 할지 계획을 같이 짠다.",
+      "why": "Optimize 의 기능은 제품 발표로 나갑니다 — 2026년 8월 글은 제품 시니어 디렉터가 쓰고 '올해 안에 분석을 Build 탭으로 넓힌다' 같은 일정을 적었습니다.[5] 그 일정이 데이터 구조로 가능한지 판단할 사람이 필요합니다.{추론}",
+      "how_far": "최소선은 제품 로드맵을 받아 '이건 지금 구조로 3주, 이건 저장소를 바꿔야 해서 2분기'처럼 기술 비용을 붙여 돌려준 경험입니다.{추론}",
+      "refs": [
+        5
+      ],
+      "study": [
+        "staffeng"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of professional software engineering, with 5+ years designing, building and operating large-scale data systems in production.",
+      "short": "개발 경력 10년 이상, 그중 5년 이상은 대규모 데이터 시스템을 직접 설계·운영했어야 한다.",
+      "why": "이 자리는 설계만이 아니라 '가장 어려운 문제를 직접 손으로 푼다'고 적혔습니다 — 운영 경험이 필요한 이유입니다.[1]",
+      "how_far": "'운영'이 핵심 낱말입니다 — 만들고 넘긴 경험보다 장애·성수기를 직접 겪은 경험이 중요합니다.{추론}",
+      "refs": [
+        1
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "A track record of setting technical direction at the principal/staff-plus level: defining architecture across multiple teams or systems and seeing it through to measurable results.",
+      "short": "Staff 이상 직급에서 여러 팀에 걸친 설계를 정하고 숫자로 된 결과까지 낸 기록이 있어야 한다.",
+      "why": "업무 줄의 '로드맵·전략 문서·권한 없이 이끌기'를 이미 해 본 증거를 보겠다는 뜻입니다.[1] 회사 글들도 결과를 숫자로 보입니다(평균 4배·최악 50배 개선).[2]",
+      "how_far": "이력서에 '무엇을 정했고 → 몇 팀이 따랐고 → 무엇이 몇 % 좋아졌나'를 한 줄씩 적을 수 있어야 합니다.{추론}",
+      "refs": [
+        1,
+        2
+      ],
+      "study": [
+        "staffeng",
+        "staff-path"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Streaming: deep, production expertise with Apache Kafka and Apache Flink (or equivalent, e.g. Kafka Streams, Spark Structured Streaming, Beam/Dataflow), including event time, watermarks, windowing, state and exactly-once/at-least-once trade-offs.",
+      "short": "Kafka·Flink(또는 비슷한 도구)를 운영에서 깊이 써 봤고, 이벤트 시간·워터마크·창·상태·처리 보장을 안다.",
+      "why": "업무 줄의 '늦은 데이터 기준'과 'Flink 튜닝'을 하려면 이 개념을 다 알아야 합니다.[1] 같은 회사 데이터 수집 수석 공고도 Kafka·Flink 를 요구합니다.[13]",
+      "actually": {
+        "items": [
+          "**event time vs processing time** — 일이 일어난 시각과 처리한 시각. 분석은 앞의 것으로 센다.[15]",
+          "**watermark** — '이 시각 전 이벤트는 다 왔다'고 보는 표시. 너무 빠르면 늦은 것을 버리고, 너무 느리면 숫자가 늦게 나온다.[15][18]",
+          "**windowing(창)** — 1분·1시간처럼 시간을 잘라 센다. 세션 창은 사용자가 쉬는 틈으로 자른다.[15]",
+          "**state(상태)** — 창이 열려 있는 동안 들고 있는 중간 값. 체크포인트로 저장한다.[16]",
+          "**exactly-once / at-least-once** — 장애 뒤 다시 처리할 때 한 번만 셀지, 최소 한 번(중복 가능)일지. 정확히 한 번은 비싸서, 중복을 나중에 지우는 쪽을 고르기도 한다.[17]"
+        ]
+      },
+      "level": {
+        "basic": "Kafka 프로듀서·컨슈머, 오프셋, 파티션과 순서 보장 범위를 설명할 수 있다.",
+        "work": "Flink(또는 Spark 구조적 스트리밍) 작업을 이벤트 시간·워터마크·체크포인트로 운영하고 지연·재시작 문제를 고쳐 본다.",
+        "team": "여러 파이프라인에 걸친 허용 지연·처리 보장 기준을 정하고, 그 맞바꿈을 크리에이터 숫자의 신뢰와 연결해 설명한다."
+      },
+      "refs": [
+        1,
+        13,
+        15,
+        16,
+        17,
+        18
+      ],
+      "study": [
+        "flink-docs",
+        "streaming-systems",
+        "dataflow-paper",
+        "kafka-guide",
+        "flink-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Batch and orchestration: Apache Spark / Hive (or equivalent warehouse/lakehouse processing) and Apache Airflow (or equivalent DAG orchestration such as Dagster or Prefect), including DAG design, SLAs, dependencies and backfills at scale.",
+      "short": "Spark/Hive 일괄 처리와 Airflow(또는 비슷한 도구)로 작업 순서·마감 시각·의존·재계산을 크게 다뤄 봤다.",
+      "why": "로블록스 분석 이벤트는 Parquet 파일로 저장되고 이벤트마다 Hive 표로 등록됩니다[3], 대시보드 스케치의 대부분 계산은 Spark 에서 합니다.[2]",
+      "actually": {
+        "items": [
+          "**DAG 설계** — 'A 표가 끝나야 B' 같은 의존을 그린다. 날짜 하나를 다시 돌려도 결과가 같게(멱등) 짠다.[27]",
+          "**SLA** — 몇 시까지 끝나야 하나. 늦으면 경보.[27]",
+          "**backfill** — 지난 날짜를 대량으로 다시 돌린다. 한꺼번에 돌리면 클러스터가 막히니 동시 실행 수를 제한한다.[27] {추론}"
+        ]
+      },
+      "level": {
+        "basic": "Spark DataFrame·SQL 로 하루치 집계를 짜고, Airflow DAG 로 매일 돌린다.",
+        "work": "파티션·조인 전략으로 큰 작업을 튜닝하고, 실패·재실행·지난 날짜 재계산을 멱등하게 운영한다.",
+        "team": "수천 개 DAG 사이의 의존과 마감 시각을 설계하고, 백필이 성수기 처리와 부딪히지 않게 계획한다."
+      },
+      "refs": [
+        2,
+        3,
+        27
+      ],
+      "study": [
+        "airflow-docs",
+        "spark-docs",
+        "airflow-book"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Analytical serving stores: Apache Druid and/or StarRocks (or equivalent real-time OLAP, e.g. ClickHouse, Pinot), including ingestion specs, rollups, segment/partition design and query tuning.",
+      "short": "Druid·StarRocks(또는 ClickHouse 등)의 적재 설정·롤업·세그먼트/파티션 설계·질의 튜닝을 해 봤다.",
+      "why": "로블록스 크리에이터 분석은 Druid 위에서 하루 600만 건 넘는 질의에 답합니다(코어 120개, 86TB).[2] 회사는 정확한 중복 제거 개수 대신 HyperLogLog·Theta 스케치를 써서 최악 질의가 읽는 줄을 1억 넘게에서 약 500만으로 줄였습니다.[2]",
+      "actually": {
+        "items": [
+          "**ingestion spec(적재 설정)** — 어느 열이 시간·차원·지표인지, 얼마 단위로 묶을지 적는 설정.[19]",
+          "**rollup** — 같은 시간·차원의 줄을 넣을 때 미리 합친다. 줄 수가 확 준다.[19]",
+          "**segment/partition** — Druid 는 시간으로 자른 세그먼트 파일에 데이터를 둔다. 크기와 나누는 기준이 질의 속도를 정한다.[19]",
+          "**스케치** — 순사용자 수처럼 그냥 더할 수 없는 값을 합칠 수 있는 작은 요약으로 저장한다.[20] 아래 예시처럼 날마다의 DAU 를 더하면 MAU 가 5배로 부풀지만, 스케치를 합치면 0.3% 오차로 맞는다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "날마다의 DAU 를 더하면 MAU 가 아니다 — 스케치는 합칠 수 있다",
+          "body": "가상 30일: 단골 5만 명 중 날마다 3만 명 + 날마다 새 사람 5천 명. DAU 를 더하면 105만, 진짜 MAU 는 20만이다. 날마다 '해시값이 가장 작은 1,024개'만 남기는 요약(KMV — Theta 스케치의 기본 생각)을 합쳐 추정하면 20만 549(오차 0.3%).",
+          "lang": "python",
+          "code": "import hashlib\nK = 1024\ndef h(u): return int(hashlib.md5(str(u).encode()).hexdigest(), 16) / 2**128\ndef sketch(s): return sorted(h(u) for u in s)[:K]\ndef merge(sks): return sorted(set().union(*sks))[:K]\ndef estimate(sk): return (K - 1) / sk[-1]\n\n# days = 30개의 '그날 온 사람' 집합\nprint(sum(len(s) for s in days), len(set().union(*days)),\n      round(estimate(merge([sketch(s) for s in days]))))\n\n# DAU 30일 합: 1,050,000  ← 틀림\n# 진짜 MAU:    200,000\n# 스케치 합침: 200,549  (오차 0.3%, 날마다 1024개 값만 보관)"
+        }
+      ],
+      "level": {
+        "basic": "OLAP 저장소에 표를 만들어 시간·차원별 집계를 빠르게 질의한다.",
+        "work": "롤업·파티션·정렬 키를 질의 패턴에 맞춰 설계하고, 느린 질의를 계획(plan)으로 찾아 고친다.",
+        "team": "스케치·롤업 표·노드 배치를 묶어 크리에이터 수백만의 대시보드를 2초 목표 안에 두고, 두 저장소(Druid·StarRocks)의 역할을 정한다."
+      },
+      "refs": [
+        2,
+        19,
+        20
+      ],
+      "study": [
+        "rbx-theta",
+        "druid-docs",
+        "starrocks-docs",
+        "datasketches"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Shared data platforms: experience shaping a company-scale shared platform similar to Roblox's Powerhouse pipelines, i.e. shared ETL frameworks, standardized tables and multi-team clusters.",
+      "short": "여러 팀이 같이 쓰는 회사 규모 데이터 플랫폼(공용 ETL 틀·표준 표·공용 클러스터)을 만들어 봤다.",
+      "why": "Optimize 는 공용 파이프라인(Powerhouse) 위에서 돌기 때문에, 공용 플랫폼이 어떻게 굴러가는지 아는 사람이어야 그 위에서 무엇을 바꿀지 협상할 수 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**공용 ETL 틀** — 팀마다 따로 짜던 적재 코드를 하나의 틀로. 회사 스케치 계산도 사내 일괄 스케줄러 확장 + 정해진 모양의 API 로 다른 팀이 스스로 올리게 했다.[2]",
+          "**표준 표** — 같은 뜻의 표를 하나로. 회사 수집 개편은 이벤트마다 소유자·보관 기간을 스키마에 적게 했다.[3]",
+          "**공용 클러스터** — 한 팀의 큰 작업이 다른 팀을 굶기지 않게 자원을 나눈다. 회사 Kafka 는 쓰임새별로 트래픽을 나눠 큰 양이 급한 일을 밀어내지 않게 한다.[4]"
+        ]
+      },
+      "how_far": "직접 플랫폼 팀이었을 필요는 없지만, 여러 팀이 쓰는 틀을 설계하거나 크게 바꿔 본 경험을 봅니다.[1] {추론}",
+      "refs": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "study": [
+        "rbx-2t",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Backend services: expert in at least one of C#/.NET, Java/Scala, or Go, plus Python for pipelines and tooling. Experience designing and operating gRPC/REST services at scale.",
+      "short": "C#/.NET·Java/Scala·Go 중 하나는 전문가 수준, 파이프라인용 Python, 대규모 gRPC/REST 서비스 운영 경험.",
+      "why": "실험·설정 뒤 서비스가 C# 이고[1], 회사는 gRPC 를 쓰기 때문에 분석 이벤트 스키마도 같은 Protobuf 로 골랐습니다.[3]",
+      "actually": {
+        "items": [
+          "**C#** — 실험 배정·설정 조회 서비스. 게임 서버마다 설정을 읽으므로 호출량이 크고 빨라야 한다.[1][8] {추론}",
+          "**Java/Scala** — Flink·Spark 작업.[1] {추론}",
+          "**Python** — 파이프라인 도구·검사 스크립트.[1]",
+          "**gRPC/REST** — 크리에이터용 공개 API 도 있다. 실험 관리 Open Cloud API 는 실험 만들기·시작·결과 조회를 비동기 작업(operation)으로 돌려준다.[7]"
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 REST·gRPC 서비스를 만들고 배포한다.",
+        "work": "높은 호출량에서 지연·재시도·제한 시간·하위 호환을 설계하고 운영한다.",
+        "team": "실험 배정처럼 모든 게임 서버가 부르는 서비스를 장애 때도 기본값으로 안전하게 물러서게 설계한다.{추론}"
+      },
+      "refs": [
+        1,
+        3,
+        7,
+        8
+      ],
+      "study": [
+        "grpc-docs",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Operational leadership: has defined SLOs, monitoring and alerting (Grafana/Prometheus-style), and led the response to and postmortems of major production incidents.",
+      "short": "SLO·모니터링·경보를 직접 정하고, 큰 운영 사고의 대응과 사후 분석을 이끈 적이 있다.",
+      "why": "업무 줄의 'SLO·경보 정하기'와 '큰 사고 대응'을 이미 해 본 사람을 찾는다는 뜻입니다.[1] 회사 Kafka 는 가용성 99.995%를 적었습니다 — 이 수준의 목표가 회사 기본값입니다.[4]",
+      "actually": {
+        "items": [
+          "Grafana 는 지표를 그리는 화면, Prometheus 는 지표를 모으고 경보 규칙을 거는 도구다 — '이런 꼴'이라는 뜻이라 같은 일을 다른 도구로 했어도 된다.[1]",
+          "99.995% 가용성은 한 달(30일)에 약 2분 10초만 멈춰도 된다는 뜻이다 — 오류 예산을 이렇게 시간으로 바꿔 본다.[23]"
+        ]
+      },
+      "level": {
+        "basic": "서비스에 대시보드·경보를 걸고 당직을 서 본다.",
+        "work": "SLI·SLO 를 정하고 오류 예산으로 경보를 걸며, 사후 분석을 쓴다.",
+        "team": "데이터 파이프라인에 맞는 SLO(신선도·완전성)를 정의하고 큰 사고를 지휘한다."
+      },
+      "refs": [
+        1,
+        4,
+        23
+      ],
+      "study": [
+        "sre-book",
+        "sre-workbook",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Influence and communication: clear, persuasive writing (strategy docs, tech specs, postmortems) and a record of building alignment across teams and with senior leadership.",
+      "short": "전략 문서·기술 명세·사후 분석을 설득력 있게 쓰고, 여러 팀·경영진과 방향을 맞춘 기록이 있다.",
+      "why": "업무 줄의 '전략 문서'와 '권한 없이 이끌기'를 할 수 있는지 봅니다.[1] 회사가 공개한 사후 분석은 원인·실패한 시도·바꾼 것을 숨기지 않고 적었습니다 — 이런 글을 쓰는 문화입니다.[11]",
+      "how_far": "면접에서 실제로 쓴 문서를 설명하게 될 가능성이 큽니다 — 공개할 수 있는 형태로 정리해 두면 좋습니다.{추론}",
+      "refs": [
+        1,
+        11
+      ],
+      "study": [
+        "staffeng",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "요건이 아니라 급여 안내 — 샌머테이오 기본급 범위가 아래 적혀 있고, 주식 보상·복리후생도 받는다.",
+      "why": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 합니다(2023년부터) — 그래서 금액이 공고에 있습니다.[29] 공고의 범위는 연 34만 5,040 ~ 39만 9,420달러입니다.[1]",
+      "how_far": "실제 기본급은 경력·위치·시장에 따라 이 범위 밖일 수 있고, 주식 보상은 금액 없이 '받을 수 있다'고만 적혔습니다.[1] 위 '연봉' 칸을 보세요.",
+      "refs": [
+        1,
+        29
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "실시간 숫자와 하루치 숫자가 왜 다른지 끝까지 파는 사람[1]",
+      "Druid·StarRocks·ClickHouse 같은 저장소에서 질의를 숫자로 빠르게 만들어 본 사람[2]",
+      "A/B 실험 플랫폼이나 지표 정의를 다뤄 본 사람[6]",
+      "글로 여러 팀을 설득하는 걸 즐기는 사람[1]"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "공용 인프라(Powerhouse·QaaS·컴퓨트)를 다른 조직이 운영해서 내가 바로 바꿀 수 없는 것이 많다[1] {추론}",
+      "성수기를 앞둔 시점이라 입사 직후부터 성능·안정성 압박과 당직이 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "어제 한 게임의 실시간 DAU 와 다음 날 확정 DAU 가 4% 차이 납니다. 무엇부터 보겠어요?",
+      "a": "늦게 온 이벤트(워터마크·허용 지연), 중복 처리(재시작), 지표 정의 차이를 가르는 순서.[15][17]"
+    },
+    {
+      "q": "30일 MAU 를 국가별로 2초 안에 보여 줘야 합니다. 저장·질의를 어떻게 설계하겠어요?",
+      "a": "스케치·롤업 표·합치는 위치 — 회사가 17.5초를 3.2초로 줄인 방식.[2]"
+    },
+    {
+      "q": "실험 결과에 SRM 경보가 떴습니다. 데이터 쪽에서 무엇을 의심하겠어요?",
+      "a": "노출 기록 유실·군별 필터·봇 제거. 로블록스 실험 API 도 SRM 감지를 돌려준다.[7][28]"
+    },
+    {
+      "q": "성수기에 이벤트가 평소의 2.5배가 됩니다. Kafka·Flink 용량을 어떻게 계획하고 검증하겠어요?",
+      "a": "파티션 = 최대 병렬, 부하 시험으로 잰 처리량, 밀린 양 따라잡는 시간.[4]"
+    },
+    {
+      "q": "Druid 와 StarRocks 를 둘 다 운영하고 있습니다. 하나로 합칠지 어떻게 결정하고 문서로 남기겠어요?",
+      "a": "빠름·정확함·비용 맞바꿈을 드러내라는 업무 줄 그대로.[1]"
+    },
+    {
+      "q": "가장 크게 실패한 데이터 사고와, 같은 종류의 사고를 막으려 바꾼 것을 말해 주세요.",
+      "a": "사람 탓 없는 사후 분석과 '종류 전체를 막는' 재발 방지 — 회사가 공개한 2021년 사후 분석.[11][25]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "Roblox Careers · Principal Software Engineer, Creator Analytics",
+      "url": "https://careers.roblox.com/jobs/8310779",
+      "kind": "posting",
+      "note": "그린하우스 원문(영문) — Optimize 팀 소개(분석 대시보드·벤치마크·사용자 이벤트·깔때기·실험·원격 설정·세그먼트), 기술(Kafka·Flink·Spark/Hive·Airflow·Druid·StarRocks·C#), 업무 23줄·요건 9줄, 샌머테이오 기본급 $345,040~$399,420, 화·수·목 출근"
+    },
+    {
+      "n": 2,
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "kind": "company",
+      "date": "2025-04-15",
+      "note": "Creator Analytics 팀 — Druid 코어 120개·하루 질의 600만+·86TB, 2초 목표, HLL·Theta 스케치로 최악 1억+ 줄 → 약 500만, 중개 노드 합치기 문제 17.53초 → 3.23초, 롤업 표로 질의 98%+, Spark·Trino 스케치 UDAF(계산 비용 최대 80% 절감)"
+    },
+    {
+      "n": 3,
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "kind": "company",
+      "date": "2025-06-05",
+      "note": "events_hourly 단일 표 → 이벤트별 Protobuf 스키마·Hive 표, 스키마 저장소·린터·CI, 사내 대기열 QaaS(이벤트마다 토픽, 짧은 보관), 6개월 그림자 쓰기, 착지 지연 3시간 SLA → 평균 약 15분"
+    },
+    {
+      "n": 4,
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "kind": "company",
+      "date": "2026-09-04",
+      "note": "하루 18조+·초당 3억+ 메시지, 2년간 해마다 2.5배+, 가용성 99.995%, 쓰임새별 트래픽 분리(매치메이킹 10ms 미만 · 분석 수 초), SSD 전환, 카오스 시험·대기 클러스터·백필 도구"
+    },
+    {
+      "n": 5,
+      "title": "Optimize Testing and Live Updates with Roblox's Analytics and Experimentation Platform",
+      "url": "https://about.roblox.com/newsroom/2026/08/optimize-testing-live-updates-roblox-analytics-experimentation-platform",
+      "kind": "company",
+      "date": "2026-08-24",
+      "note": "제품 발표(제품 시니어 디렉터) — 분석 세그먼트, 성능 모니터링, 실험 대상 지정·초기 위험 경보, 조건부 설정·Publish As, Adopt Me! 사례"
+    },
+    {
+      "n": 6,
+      "title": "Roblox Creator Docs · Experiments",
+      "url": "https://create.roblox.com/docs/production/experiments",
+      "kind": "company",
+      "note": "대조군 + 실험군 최대 2, 14~60일, GetValue 첫 호출 때 등록·고정, 지표(D1·D7 잔존·플레이 시간·ARPU 등) 하루 갱신·첫 24시간 5분 갱신, 초기 위험(등록 1만 명 이상), 신뢰구간 판정, SRM 경보"
+    },
+    {
+      "n": 7,
+      "title": "Roblox Creator Docs · Experiments (Open Cloud API guide)",
+      "url": "https://create.roblox.com/docs/cloud/guides/experiments",
+      "kind": "company",
+      "note": "실험 만들기·시작·결과·완료 API, 비동기 operation, 결과에 isSrmDetected"
+    },
+    {
+      "n": 8,
+      "title": "Roblox Creator Docs · Experience configs",
+      "url": "https://create.roblox.com/docs/production/configs",
+      "kind": "company",
+      "note": "설정 최대 1,000개, 조건 100개, 게시 15초~1분 반영, 대상 속성(일부 하루 계산), ConfigService 서버 전용"
+    },
+    {
+      "n": 9,
+      "title": "Roblox Creator Docs · Custom events",
+      "url": "https://create.roblox.com/docs/production/analytics/custom-events",
+      "kind": "company",
+      "note": "AnalyticsService:LogCustomEvent(서버 전용), 게임당 100개, 하루 단위 집계로 최대 24시간 지연"
+    },
+    {
+      "n": 10,
+      "title": "Roblox Creator Docs · Funnel events",
+      "url": "https://create.roblox.com/docs/production/analytics/funnel-events",
+      "kind": "company",
+      "note": "깔때기 최대 10개, 180일 만료, 사용자·깔때기당 최근 세션 id 10개"
+    },
+    {
+      "n": 11,
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "kind": "company",
+      "date": "2022-01",
+      "note": "73시간 장애의 공개 사후 분석 — Consul 새 기능·높은 부하, 실패한 복구 시도, 재발 방지"
+    },
+    {
+      "n": 12,
+      "title": "Roblox Careers · Principal Software Engineer, Metrics Platform",
+      "url": "https://careers.roblox.com/jobs/8029695",
+      "kind": "posting",
+      "note": "같은 회사 — 지표 정의를 Spark·Flink·OLAP·피처 플랫폼의 계산·소비자와 잇는 플랫폼, 여러 팀 정렬"
+    },
+    {
+      "n": 13,
+      "title": "Roblox Careers · Principal Software Engineer - Data Ingestion",
+      "url": "https://careers.roblox.com/jobs/8412822",
+      "kind": "posting",
+      "note": "같은 회사 — 대규모 이벤트 스트리밍·CDC, Kafka·Flink, 여러 팀에 걸친 기술 방향"
+    },
+    {
+      "n": 14,
+      "title": "Roblox grows revenues in Q3 by 16% but stock falls in after-hours trading (GamesBeat)",
+      "url": "https://gamesbeat.com/roblox-grows-revenues-in-q3-by-16-but-stock-falls-in-after-hours-trading/",
+      "kind": "news",
+      "date": "2026-10",
+      "note": "2026년 3분기 일간 사용자 1억 3,800만(전년 대비 −9%, 직전 분기 대비 +12%)"
+    },
+    {
+      "n": 15,
+      "title": "Apache Flink 문서 · Timely Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "kind": "reference",
+      "note": "이벤트 시간·처리 시간·워터마크·늦은 이벤트·창"
+    },
+    {
+      "n": 16,
+      "title": "Apache Flink 문서 · Checkpoints",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/state/checkpoints/",
+      "kind": "reference",
+      "note": "상태 저장과 복구"
+    },
+    {
+      "n": 17,
+      "title": "Apache Kafka Documentation",
+      "url": "https://kafka.apache.org/documentation/",
+      "kind": "reference",
+      "note": "파티션·소비자 그룹·오프셋·전달 보장(at-most/at-least/exactly-once)"
+    },
+    {
+      "n": 18,
+      "title": "Akidau 외 · The Dataflow Model (VLDB 2015)",
+      "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+      "kind": "reference",
+      "note": "끝없는 순서 없는 데이터에서 정확성·지연·비용을 맞바꾸는 틀 — 워터마크·트리거·늦은 데이터"
+    },
+    {
+      "n": 19,
+      "title": "Apache Druid 문서 · Data rollup",
+      "url": "https://druid.apache.org/docs/latest/ingestion/rollup",
+      "kind": "reference",
+      "note": "적재 때 미리 합치기, 적재 설정·세그먼트"
+    },
+    {
+      "n": 20,
+      "title": "Apache Druid 문서 · DataSketches Theta Sketch module",
+      "url": "https://druid.apache.org/docs/latest/development/extensions-core/datasketches-theta",
+      "kind": "reference",
+      "note": "합칠 수 있는 순사용자 수 근사"
+    },
+    {
+      "n": 21,
+      "title": "StarRocks 문서 · Introduction",
+      "url": "https://docs.starrocks.io/docs/introduction/StarRocks_intro/",
+      "kind": "reference",
+      "note": "MPP 분석 DB"
+    },
+    {
+      "n": 22,
+      "title": "StarRocks 문서 · Aggregate table",
+      "url": "https://docs.starrocks.io/docs/table_design/table_types/aggregate_table/",
+      "kind": "reference",
+      "note": "넣을 때 미리 합치는 표"
+    },
+    {
+      "n": 23,
+      "title": "Google SRE Book · Service Level Objectives",
+      "url": "https://sre.google/sre-book/service-level-objectives/",
+      "kind": "reference",
+      "note": "SLI·SLO·SLA"
+    },
+    {
+      "n": 24,
+      "title": "Google SRE Workbook · Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "kind": "reference",
+      "note": "오류 예산 소진 속도로 경보 걸기"
+    },
+    {
+      "n": 25,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference",
+      "note": "사람 탓 없는 사후 분석"
+    },
+    {
+      "n": 26,
+      "title": "PagerDuty Incident Response Documentation",
+      "url": "https://response.pagerduty.com/",
+      "kind": "reference",
+      "note": "당직·사고 지휘자 역할·대응 절차"
+    },
+    {
+      "n": 27,
+      "title": "Airflow 문서 · DAG Runs (Catchup · Backfill)",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "kind": "reference",
+      "note": "날짜별 실행·지난 날짜 재계산"
+    },
+    {
+      "n": 28,
+      "title": "Fabijan 외 · Diagnosing Sample Ratio Mismatch in Online Controlled Experiments (KDD 2019)",
+      "url": "https://doi.org/10.1145/3292500.3330722",
+      "kind": "reference",
+      "note": "군 비율 불일치(SRM)와 원인 — 로그 유실·필터"
+    },
+    {
+      "n": 29,
+      "title": "California Labor Code § 432.3 (Justia)",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+    },
+    {
+      "n": 30,
+      "title": "Will Larson · Staff Engineer: Leadership beyond the management track",
+      "url": "https://staffeng.com/book",
+      "kind": "reference",
+      "note": "Staff 이상 엔지니어의 일 — 기술 전략·설계 검토·권한 없이 이끌기"
+    },
+    {
+      "n": 31,
+      "title": "Roblox Careers · Total Rewards",
+      "url": "https://careers.roblox.com/total-rewards",
+      "kind": "company",
+      "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준 의료·401(k)·ESPP·특전·휴가, 분기별 주식 추가 지급(2026-12 확인)"
+    },
+    {
+      "n": 32,
+      "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm",
+      "kind": "company",
+      "date": "2026-11",
+      "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"
+    },
+    {
+      "n": 33,
+      "title": "Roblox Careers · [2027] Software Engineer, Early Career",
+      "url": "https://careers.roblox.com/jobs/8072244",
+      "kind": "posting",
+      "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000"
+    }
+  ],
+  "resources": [
+    {
+      "id": "rbx-theta",
+      "title": "How Roblox Used Theta Sketches to Scale Creator Analytics",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/04/roblox-creator-analytics",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이 팀 바로 옆 Creator Analytics 의 Druid·스케치·롤업 튜닝 기록 — 'Druid 튜닝'·'분석 조회 저장소' 요건의 회사 쪽 원본."
+    },
+    {
+      "id": "rbx-2t",
+      "title": "Roblox's Path to 2 Trillion Analytics Events a Day",
+      "by": "Roblox · 2025",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2025/06/roblox-path-to-2-trillion-analytics-events-a-day",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이벤트 스키마·QaaS·그림자 쓰기 이관 — '공용 플랫폼'·'품질 기준' 줄이 기대는 수집 쪽 바닥."
+    },
+    {
+      "id": "rbx-kafka",
+      "title": "How Roblox Scaled Its Kafka Platform to Over 18 Trillion Messages a Day",
+      "by": "Roblox · 2026",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2026/09/how-roblox-scaled-kafka-platform-over-18-trillion-messages-a-day",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "회사 Kafka 의 규모·트래픽 분리·장애 연습 — '용량 계획'·'Kafka 파티셔닝' 줄의 회사 쪽 맥락."
+    },
+    {
+      "id": "rbx-outage",
+      "title": "Roblox Return to Service 10/28-10/31 2021",
+      "by": "Roblox · 2022",
+      "kind": "doc",
+      "url": "https://about.roblox.com/newsroom/2022/01/roblox-return-to-service-10-28-10-31-2021",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사가 공개한 사후 분석 — '사고 대응·사후 분석' 줄을 이 회사가 어떤 글로 쓰는지 본다."
+    },
+    {
+      "id": "rbx-experiments",
+      "title": "Roblox Creator Docs · Experiments",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/production/experiments",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "배정·고정 등록·지표·초기 위험·SRM 이 크리에이터 쪽에서 어떻게 보이는지 — '실험 플랫폼 설계' 줄의 겉모습."
+    },
+    {
+      "id": "rbx-configs",
+      "title": "Roblox Creator Docs · Experience configs",
+      "by": "Roblox",
+      "kind": "doc",
+      "url": "https://create.roblox.com/docs/production/configs",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "원격 설정·조건부 설정·대상 속성 — 'Remote Configs·Segmentation' 줄."
+    },
+    {
+      "id": "streaming-systems",
+      "title": "Streaming Systems",
+      "by": "Tyler Akidau · Slava Chernyak · Reuven Lax · O'Reilly · 2018",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/streaming-systems/9781491983867/",
+      "lang": "en",
+      "level": "심화",
+      "why": "이벤트 시간·워터마크·늦은 데이터·정확히 한 번을 가장 체계적으로 다룬 책 — '늦은 데이터 기준'·'스트리밍' 요건."
+    },
+    {
+      "id": "dataflow-paper",
+      "title": "The Dataflow Model (VLDB 2015)",
+      "by": "Tyler Akidau 외 · Google",
+      "kind": "doc",
+      "url": "https://www.vldb.org/pvldb/vol8/p1792-Akidau.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "정확성·지연·비용 맞바꿈의 원전 — '빠름·정확함·비용을 드러내라'는 업무 줄의 생각 틀."
+    },
+    {
+      "id": "flink-docs",
+      "title": "Apache Flink 문서 — Timely Stream Processing · Stateful Stream Processing",
+      "by": "Apache Flink",
+      "kind": "doc",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "워터마크·창·상태·체크포인트 — 'Flink 병렬도·상태' 업무와 스트리밍 요건."
+    },
+    {
+      "id": "flink-book",
+      "title": "Stream Processing with Apache Flink",
+      "by": "Fabian Hueske · Vasiliki Kalavri · O'Reilly · 2019",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/stream-processing-with/9781491974285/",
+      "lang": "en",
+      "level": "심화",
+      "why": "Flink 운영(상태 백엔드·체크포인트·병렬도)을 깊게 — 성능 튜닝 줄."
+    },
+    {
+      "id": "kafka-guide",
+      "title": "Kafka: The Definitive Guide (2nd ed.)",
+      "by": "Gwen Shapira 외 · O'Reilly · 2021",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/kafka-the-definitive/9781492043072/",
+      "lang": "en",
+      "level": "실무",
+      "why": "파티션·소비자 그룹·전달 보장·운영 — 'Kafka 파티셔닝'과 소비자 지연 경보."
+    },
+    {
+      "id": "kafka-docs",
+      "title": "Apache Kafka Documentation",
+      "by": "Apache Kafka",
+      "kind": "doc",
+      "url": "https://kafka.apache.org/documentation/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "전달 보장·소비자 지연·설정 값의 원본."
+    },
+    {
+      "id": "druid-docs",
+      "title": "Apache Druid 문서 · Data rollup",
+      "by": "Apache Druid",
+      "kind": "doc",
+      "url": "https://druid.apache.org/docs/latest/ingestion/rollup",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "적재 설정·롤업·세그먼트 — '분석 조회 저장소' 요건."
+    },
+    {
+      "id": "starrocks-docs",
+      "title": "StarRocks 문서 · Introduction",
+      "by": "StarRocks",
+      "kind": "doc",
+      "url": "https://docs.starrocks.io/docs/introduction/StarRocks_intro/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "MPP 구조·표 종류 — 두 번째 조회 저장소."
+    },
+    {
+      "id": "toss-starrocks",
+      "title": "StarRocks 운영기: Resource Group으로 멀티테넌트 워크로드 격리하기",
+      "by": "토스 DOP 팀 · 토스 테크 · 2026",
+      "kind": "doc",
+      "url": "https://toss.tech/article/operating-starrocks-1",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "한국어로 읽는 StarRocks 운영 — 여러 팀이 한 클러스터를 나눠 쓸 때의 문제(공용 클러스터 요건)."
+    },
+    {
+      "id": "datasketches",
+      "title": "Apache DataSketches",
+      "by": "Apache Software Foundation",
+      "kind": "doc",
+      "url": "https://datasketches.apache.org/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "HLL·Theta 스케치의 원리와 오차 — 회사가 쓴 근사 계산의 바탕."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "level": "심화",
+      "why": "로그·스트림·일괄 처리·정확성을 한 권에 — 10년 경력 요건의 공통 바탕을 한국어로."
+    },
+    {
+      "id": "airflow-docs",
+      "title": "Airflow 문서 · DAG Runs",
+      "by": "Apache Airflow 공식 문서",
+      "kind": "doc",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "날짜별 실행·catchup·backfill — '일괄·오케스트레이션' 요건."
+    },
+    {
+      "id": "airflow-book",
+      "title": "Apache Airflow 기반의 데이터 파이프라인",
+      "by": "바스 하렌슬락 · 율리안 더라위터르 · 제이펍 · 2022",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002993441",
+      "lang": "ko",
+      "level": "실무",
+      "why": "DAG 설계·멱등·재실행을 한국어로."
+    },
+    {
+      "id": "spark-docs",
+      "title": "Spark SQL, DataFrames and Datasets Guide",
+      "by": "Apache Spark 공식 문서",
+      "kind": "doc",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "Spark 일괄 처리 — 회사 스케치 계산의 대부분이 Spark 에서 돈다."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering",
+      "by": "Google · O'Reilly · 2016 (온라인 무료)",
+      "kind": "book",
+      "url": "https://sre.google/books/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "SLI·SLO·오류 예산 — 'SLO·경보 정하기'와 운영 리더십 요건의 틀."
+    },
+    {
+      "id": "sre-workbook",
+      "title": "The Site Reliability Workbook · Alerting on SLOs",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "오류 예산 소진 속도로 경보 거는 법 — 손실·지연 경보 줄."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Google SRE Book · Postmortem Culture",
+      "by": "Google",
+      "kind": "doc",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "사람 탓 없는 사후 분석 쓰는 법."
+    },
+    {
+      "id": "pd-response",
+      "title": "PagerDuty Incident Response Documentation",
+      "by": "PagerDuty",
+      "kind": "doc",
+      "url": "https://response.pagerduty.com/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "당직·사고 지휘자 역할 — 당직·사고 대응 줄."
+    },
+    {
+      "id": "kohavi-ab",
+      "title": "A/B 테스트: 신뢰할 수 있는 온라인 종합 대조 실험",
+      "by": "론 코하비·다이앤 탕·야 쉬 지음, 이기홍·김기영 옮김",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+      "lang": "ko",
+      "level": "실무",
+      "why": "배정 단위·SRM·지표 정의 — '실험 플랫폼'과 'IXP·데이터 과학 협업' 줄."
+    },
+    {
+      "id": "grpc-docs",
+      "title": "Introduction to gRPC",
+      "by": "gRPC 공식 문서",
+      "kind": "doc",
+      "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "gRPC·Protobuf — 회사 서비스와 이벤트 스키마가 같은 틀을 쓴다."
+    },
+    {
+      "id": "staffeng",
+      "title": "Staff Engineer: Leadership beyond the management track",
+      "by": "Will Larson · 2021",
+      "kind": "book",
+      "url": "https://staffeng.com/book",
+      "lang": "en",
+      "level": "실무",
+      "why": "기술 전략·설계 검토·권한 없이 이끌기 — 업무의 절반인 리더십 줄."
+    },
+    {
+      "id": "staff-path",
+      "title": "The Staff Engineer's Path",
+      "by": "Tanya Reilly · O'Reilly · 2022",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/the-staff-engineers/9781098118723/",
+      "lang": "en",
+      "level": "실무",
+      "why": "큰 그림·실행·팀 끌어올리기 — '팀을 키운다'·'전략 문서' 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "로블록스 데이터 바닥 읽기",
+      "time": "1주",
+      "goal": "로블록스 분석 데이터가 어디서 와서 어디로 가는지, 무엇이 막혔고 어떻게 고쳤는지 설명할 수 있다.",
+      "task": "회사 글 셋(스케치·2조 이벤트·Kafka)과 실험 문서에서 숫자(2초·17.5→3.2초·3시간→15분·18조)와 그 숫자를 만든 결정을 한 장 표로 정리한다.",
+      "resources": [
+        "rbx-theta",
+        "rbx-2t",
+        "rbx-kafka",
+        "rbx-experiments"
+      ]
+    },
+    {
+      "title": "이벤트 시간과 늦은 데이터",
+      "time": "2~3주",
+      "goal": "워터마크·허용 지연·체크포인트를 설정하고, 늦어서 버린 비율과 입력·출력 차이를 잰다.",
+      "task": "가상 게임 이벤트(사용자·게임·시각, 2%는 수 분 늦게 도착)를 Kafka 에 넣고 Flink 로 1분 창 DAU 를 센다. 늦은 이벤트를 따로 빼 세고, 작업을 강제로 죽였다 살려 중복이 생기는지 본다.",
+      "resources": [
+        "streaming-systems",
+        "dataflow-paper",
+        "flink-docs",
+        "kafka-guide"
+      ]
+    },
+    {
+      "title": "2초 안에 답하는 대시보드",
+      "time": "2~3주",
+      "goal": "롤업·스케치로 큰 순사용자 수 질의를 빠르게 만든다.",
+      "task": "가상 이벤트 1억 줄로 Druid(또는 StarRocks·ClickHouse)에 원본 표와 롤업+Theta 스케치 표를 만들고, 30일 MAU 를 국가별로 질의해 시간과 오차를 비교한다.",
+      "resources": [
+        "druid-docs",
+        "datasketches",
+        "starrocks-docs",
+        "toss-starrocks"
+      ]
+    },
+    {
+      "title": "실험 플랫폼의 데이터",
+      "time": "2주",
+      "goal": "고정 배정·노출 기록·SRM 검사·누적 지표 계산을 한 파이프라인으로 엮는다.",
+      "task": "해시 배정 서비스(아무 언어)를 만들고 노출 로그를 남긴 뒤, Spark 로 군별 D1 잔존율과 신뢰구간을 하루마다 누적 계산한다. 한 군의 로그를 1.5% 지워 SRM 경보가 뜨는지 본다.",
+      "resources": [
+        "kohavi-ab",
+        "rbx-experiments",
+        "rbx-configs",
+        "spark-docs"
+      ]
+    },
+    {
+      "title": "SLO·사고·전략 문서",
+      "time": "계속",
+      "goal": "데이터 파이프라인에 SLO 와 경보를 붙이고, 사후 분석과 전략 문서를 쓴다.",
+      "task": "위 파이프라인에 '다음 날 9시까지 99.5%' SLO 와 소비자 지연·입출력 차이 경보를 걸고, 일부러 낸 장애 하나의 사후 분석과 'Druid 와 StarRocks 중 하나로 합칠까' 한 쪽짜리 전략 문서를 쓴다.",
+      "resources": [
+        "sre-book",
+        "sre-workbook",
+        "sre-postmortem",
+        "staffeng",
+        "staff-path"
+      ]
+    }
+  ],
+  "caveat": "Optimize 팀 자체의 발표·글은 찾지 못했습니다. 바로 옆 Creator Analytics 팀(2025)·데이터 수집(2025)·Kafka(2026) 글과 크리에이터 문서로 이 자리의 시스템을 보였고, Flink·StarRocks·Airflow 를 쓰는 방식은 회사 공개 자료가 없어 공식 문서로 '보통 이런 것'을 보였습니다. Powerhouse·IXP·ESP 는 공고에만 나오는 사내 이름이라 뜻을 단정하지 않았습니다.",
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 34만 5,040 ~ 39만 9,420달러**가 적혀 있고, 주식 보상을 따로 받는다 — 같은 회사 수석 엔지니어 공고 대부분(29만 5,250 ~ 34만 5,040달러)보다 한 칸 위 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $345,040",
+        "basis": "공고 · 2026년",
+        "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $399,420",
+        "basis": "공고 · 2026년",
+        "note": "같은 범위의 위 끝 [1]"
+      },
+      {
+        "label": "주식 보상",
+        "value": "금액 없음(정규직 모두 대상)",
+        "basis": "공고 · 회사 보상 안내",
+        "note": "공고는 대상이라고만 적었고 [1], 회사 보상 안내는 분기마다 주식을 새로 주는 방식이라고 적었다 [31]"
+      },
+      {
+        "label": "같은 회사 Metrics Platform 수석",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "지표 플랫폼 수석 — 데이터 쪽 수석 공고 대부분이 이 범위다 [12]"
+      },
+      {
+        "label": "같은 회사 Data Ingestion 수석",
+        "value": "연 $295,250 ~ $345,040",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "데이터 수집 수석 [13]"
+      },
+      {
+        "label": "같은 회사 신입 소프트웨어 엔지니어(2027)",
+        "value": "연 $153,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [33]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 회사 보상 안내는 같은 직무·직급·지역·성과 등급이면 같은 보상 목표를 준다고 적었다 [31]. 이 공고가 다른 수석 공고보다 한 칸 높은 범위인 까닭은 공개되지 않았다 {추론}. 기본급만이라 주식·복지를 더한 총보상과 다르고, 한국 회사 연봉과는 나라·기준이 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회, 난임·입양·대리모 평생 5만 달러"
+      },
+      {
+        "name": "401(k)",
+        "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "15% 할인, 24개월 소급 기준가"
+      },
+      {
+        "name": "주식 보상",
+        "detail": "분기마다 새로 주는 방식"
+      },
+      {
+        "name": "생활비 계좌",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "휴대폰 지원",
+        "detail": "연 1,200달러"
+      },
+      {
+        "name": "어디서나 근무",
+        "detail": "연 최대 8주"
+      },
+      {
+        "name": "기부 매칭",
+        "detail": "1달러당 1달러, 연 1만 5천 달러까지"
+      },
+      {
+        "name": "출퇴근",
+        "detail": "칼트레인 GoPass"
+      },
+      {
+        "name": "본사",
+        "detail": "아침·점심·간식, 체육관, DEXA(체성분) 검사, 치과·안과 검진, 건강·영양 코칭 무제한"
+      },
+      {
+        "name": "휴가",
+        "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"
+      }
+    ],
+    "note": "로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준, 2026-12 확인)다 [31]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다고 적었다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [31]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [32]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]."
+  }
+}

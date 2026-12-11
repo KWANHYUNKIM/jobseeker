@@ -1,0 +1,826 @@
+{
+ "id": "mongodb-atlas-sre-senior-staff",
+ "company": "MongoDB",
+ "role": "Site Reliability Engineer (Senior or Staff), Atlas — 시니어·스태프 SRE",
+ "team": "SRE, Atlas 팀 · MongoDB Atlas 전체 인프라 (뉴욕 본사 하이브리드 또는 미국 동부·중부 시간대 원격)",
+ "jobs": [
+  "ats-greenhouse:mongodb:7727964"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "MongoDB 의 클라우드 데이터베이스 서비스 **Atlas** 가 돌아가는 바탕 — 고객 클러스터 무리(fleet)와 그걸 굴리는 관제 시스템 — 을 Atlas 개발팀들 옆에서 **설계·자동화·정비하고 당번을 서는** 시니어 자리입니다.[1]",
+  "env": "Atlas 는 AWS·Google Cloud·Azure 세 클라우드에서 돌고[6], 한 클러스터가 세 클라우드에 걸칠 수도 있습니다.[2] 이 공고만 **미국 시민권**을 요구합니다 — 같은 회사 다른 SRE 공고에는 없는 조건입니다.[1][25]",
+  "oneline": "운영을 **코드로 없애는** 시니어 SRE. 큰 시스템 운영 5년+ · 멀티 클라우드 · 리눅스 밑바닥 · 스크립트를 넘는 언어 · HTTP·TLS·DNS · 24시간 당번 · 미국 시민권."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "We are seeking a talented Site Reliability Engineer (SRE) with a strong infrastructure background.\nThis role requires engineers to have a customer-first mindset to ensure that everything we do results in a stronger product and a better experience for all Atlas customers.",
+   "short": "인프라에 강한 SRE 를 찾는다 — 하는 일의 기준은 '고객의 Atlas 가 더 튼튼해졌나'다.",
+   "why": "Atlas 고객은 자기 서비스의 데이터베이스를 MongoDB 에 맡깁니다. 그래서 인프라 사고는 곧 고객 서비스 사고이고, 공고는 이 팀의 일이 고객의 가장 중요한 작업량(workload)에 바로 영향을 준다고 적었습니다.[1] 실제로 2025-10 AWS 동부 지역 장애 때 Atlas 의 클러스터 생성·변경이 늦어졌는데, 이미 떠 있는 클러스터 접속은 영향이 없었다고 공개 상태 페이지에 적었습니다.[23]",
+   "actually": {
+    "intro": "'고객 먼저'가 SRE 일에서 뜻하는 것입니다.",
+    "items": [
+     "**고객이 느끼는 것을 잰다** — 서버 CPU 보다 '고객의 요청이 성공했나·빨랐나'를 먼저 봅니다(지연·처리량·오류·포화 네 신호).[13]",
+     "**피해 범위를 나눠 말한다** — '데이터 접속은 정상, 클러스터 변경만 지연'처럼 고객이 무엇을 못 하는지로 상황을 적습니다.[23][24]",
+     "**SLO(서비스 수준 목표)** — '한 달 99.9% 성공' 같은 약속을 두고, 남은 오류 예산으로 위험한 변경을 할지 정합니다.[14]"
+    ]
+   },
+   "how_far": "인프라 경력은 기본이고, 그 경력을 **'고객 영향을 얼마나 줄였나'로 말할 수 있어야** 합니다 {추론}. 공고의 시니어 기대치는 복잡한 시스템을 설계·구현하고, 스스로 판단해 끝까지 책임지는(owner) 것입니다.[1]",
+   "refs": [
+    1,
+    13,
+    14,
+    23,
+    24
+   ],
+   "study": [
+    "sre-book",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have 5+ years of experience running critical systems at scale",
+   "short": "멈추면 안 되는 큰 시스템을 5년 넘게 직접 '운영'해 봤어야 해서.",
+   "why": "이 팀은 Atlas 전체 무리(fleet)의 필수 정비를 맡고, 개발팀들에게 '큰 규모로 시스템을 돌리는 법'을 조언하는 자리입니다.[1] 같은 팀의 SRE 3 공고는 3년 이상을 요구하는데[25], 이 공고는 시니어·스태프라 5년 이상입니다.[1]",
+   "level": {
+    "basic": "운영하던 시스템의 규모(요청 수·서버 수·데이터 양)와 가용성 목표를 숫자로 말한다",
+    "work": "장애를 직접 받아 완화하고 사후 기록을 써 봤다. 용량 계획·배포 방식을 바꿔 본 경험이 있다",
+    "team": "다른 팀이 따라 쓰는 운영 방식(도구·절차)을 직접 설계해 퍼뜨린 경험 — 시니어 기대치인 '설계하고 끝까지 책임진다'[1]"
+   },
+   "how_far": "'running'이 요점입니다 — 만든 경험만이 아니라 **운영하며 호출을 받아 본** 경험이어야 합니다 {추론}. 스태프로 뽑히려면 한 팀을 넘어 여러 팀의 운영 방식을 바꾼 사례가 필요해 보입니다 {추론}.",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "sre-book",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Value efficiency in processes and operations, and display a preference for automation over manual processes (“allergic to ops work”)",
+   "short": "같은 운영 일을 두 번 손으로 하면 못 견디는 사람 — 반복 일은 코드로 없앤다.",
+   "why": "MongoDB 는 엔지니어·당번·PM·리더가 매주 시스템을 함께 검토하며 **자동화 하나가 사고 한 종류를 통째로 없앤다**고 썼습니다.[2] 공고도 이 팀이 새 도구와 자동화를 만드는 팀이라고 소개했습니다.[1]",
+   "actually": {
+    "intro": "구글 SRE 책은 없애야 할 운영 일(toil)을 이렇게 가릅니다.[11]",
+    "items": [
+     "**손으로·반복·자동화 가능** — 같은 명령을 매번 사람이 치는 일.",
+     "**오래 남는 가치가 없음** — 해도 시스템이 나아지지 않는 일.",
+     "**서비스와 같이 커짐** — 클러스터가 두 배면 일도 두 배가 되는 일.",
+     "**비율 관리** — 운영 일을 엔지니어 시간의 절반 아래로 두라고 권합니다.[11][12]",
+     "**회사의 실제 예** — MongoDB 는 API 가 바뀔 때마다 Terraform 자원을 자동 생성하게 바꿔, 자원 하나에 1~1.5주 걸리던 일을 1~2일로 줄였습니다.[4]"
+    ]
+   },
+   "how_far": "'자동화를 좋아한다'는 말보다 **무엇을 자동화해 몇 시간·몇 건을 줄였는지** 숫자로 보여 줘야 합니다 {추론}. 자동화가 사고를 키우지 않게 미리 보기(dry-run)·단계적 적용 같은 안전장치를 함께 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    11,
+    12
+   ],
+   "study": [
+    "sre-book",
+    "python-devops"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Be familiar with a major cloud provider (AWS, Azure, or GCP) and possess the ability to build and operate systems in a multi-cloud environment",
+   "short": "Atlas 가 세 클라우드 위에서 돌아서 — 하나는 깊게 알고, 셋을 같이 굴리는 시스템을 만든다.",
+   "why": "Atlas 는 AWS·Google Cloud·Azure 세 곳에 지역이 수십 개씩 있고[6], 한 복제 세트(같은 데이터를 여러 곳에 두는 묶음)가 세 클라우드에 걸칠 수 있습니다.[2] 고객은 클라우드를 골라도 같은 Atlas 를 기대합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**차이를 감추는 층** — 가상 머신·디스크·네트워크·키 관리가 클라우드마다 API 도 한계도 다르므로, 공통 인터페이스 뒤에 클라우드별 구현을 둡니다 {추론}.",
+     "**코드형 인프라** — Atlas 자체도 Admin API·Terraform·쿠버네티스 오퍼레이터로 다루게 내놓았습니다.[5] 원하는 상태를 적으면 프로그램이 맞추는 방식입니다.[16]",
+     "**한 클라우드 장애를 견디기** — 2025-10 AWS 동부 장애 때 다른 지역은 먼저 회복했고 그 지역의 새 클러스터 만들기만 오래 늦어졌습니다.[23]",
+     "**백업도 클라우드마다** — 백업은 각 클라우드의 스냅숏 기능을 쓰므로 클라우드마다 다르게 다룹니다 {추론}."
+    ]
+   },
+   "how_far": "세 클라우드를 다 깊게 알 필요는 없고 **하나를 깊게(네트워크·권한·한계까지)** 알면서, 클라우드별 차이를 코드로 감싸 본 경험이 있으면 됩니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    5,
+    6,
+    16,
+    23
+   ],
+   "study": [
+    "terraform-docs",
+    "atlas-arch-automation",
+    "ddia-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A strong understanding of how to run a large scale Linux environment, including low level fundamentals",
+   "short": "수많은 리눅스 서버를 굴리고, 이상하면 커널·메모리·디스크 같은 밑바닥까지 내려가 원인을 찾아야 해서.",
+   "why": "데이터베이스는 디스크 쓰기·메모리·파일 핸들에 민감한 프로그램입니다 {추론}. MongoDB 는 8.0 성능 작업에서 Linux perf 와 CPU 명령어 수 측정으로 0.2% 단위의 후퇴까지 쫓았다고 썼습니다.[3]",
+   "level": {
+    "basic": "systemd·로그·프로세스·권한·파일시스템, ss·ip·dig·curl 로 기본 진단",
+    "work": "top·vmstat·iostat·perf 로 병목을 가르고, /proc 의 숫자(메모리·열린 파일·컨텍스트 전환)를 읽어 설명한다",
+    "team": "커널 설정·파일시스템·페이지 캐시가 데이터베이스 지연에 주는 영향을 설명하고, 수천 대에 설정을 안전하게 바꾼다 {추론}"
+   },
+   "actually": {
+    "intro": "'low level fundamentals'에 보통 들어가는 것입니다.",
+    "items": [
+     "**자원마다 세 가지** — CPU·메모리·디스크·네트워크마다 사용률·포화·오류를 차례로 봅니다(USE 방법).[17]",
+     "**커널이 내놓는 숫자** — /proc 아래 파일로 프로세스 메모리·열린 파일·부하를 읽습니다.[26]",
+     "**성능 후퇴 쫓기** — 'CPU 를 얼마나 썼나'보다 '명령어를 몇 개 실행했나'처럼 흔들림이 적은 값을 잽니다.[3]"
+    ]
+   },
+   "how_far": "'large scale'이라 서버 한 대를 잘 고치는 것을 넘어 **수천 대에 같은 진단·변경을 자동으로** 적용할 수 있어야 합니다 {추론}. 면접에서는 '갑자기 느려졌다'를 어떤 순서로 재겠느냐는 질문이 흔합니다 {추론}.",
+   "refs": [
+    3,
+    17,
+    26
+   ],
+   "study": [
+    "use-method",
+    "gregg-sysperf",
+    "kernel-proc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Firm grasp of at least one modern programming language, beyond basic scripting (Go, Ruby, Python)",
+   "short": "자동화가 곧 소프트웨어라서 — 셸 스크립트를 넘어 테스트 붙은 도구·서비스를 짤 언어 하나.",
+   "why": "이 팀은 새 도구·자동화를 만들고 다른 팀의 새 문제를 '일반적인 방식으로' 푸는 도구를 짓는다고 했습니다.[1] 계속 돌며 원하는 상태를 맞추는 프로그램은 오류 처리·재시도·동시성이 필요합니다.[16]",
+   "level": {
+    "basic": "Go·Ruby·Python 중 하나로 API 를 부르고 JSON 을 다루며 시간 제한·재시도를 건다",
+    "work": "테스트가 있는 CLI·서비스를 만들고 동시성(고루틴·스레드)과 오류 전파를 다룬다",
+    "team": "여러 팀이 쓰는 도구를 라이브러리·서비스로 설계하고 리뷰한다 {추론}"
+   },
+   "how_far": "세 언어 중 무엇이든 됩니다.[1] 같은 회사 저장층 SRE 쪽은 쿠버네티스 오퍼레이터·Crossplane 을 쓰므로[7] Go 가 유리할 수 있습니다 {추론}. 최소선은 '스크립트 이상'의 증거 — 테스트와 문서가 있는 작은 도구 하나 — 입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    16
+   ],
+   "study": [
+    "python-devops",
+    "k8s-docs-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Solid understanding of web and network protocols and standards (HTTP, TLS, DNS, etc)",
+   "short": "고객 접속·관제 API·인증서가 깨질 때 DNS·TLS·HTTP 중 어디서 깨졌는지 가려야 해서.",
+   "why": "고객 요청은 DNS 로 주소를 찾고, TLS 로 암호 연결을 맺고, HTTP 나 데이터베이스 프로토콜로 오갑니다 — 어느 하나만 어긋나도 '접속이 안 된다'는 같은 증상으로 보입니다 {추론}. 2026-08 에는 Atlas 화면·API 가 간헐적으로 안 됐는데 클러스터는 영향이 없었다고 공개했습니다.[24]",
+   "actually": {
+    "items": [
+     "**DNS** — 이름을 주소로 바꾸는 단계. 레코드의 TTL(캐시 시간) 때문에 바꾼 주소가 바로 안 퍼집니다.[19]",
+     "**TLS** — 인증서 만료·체인 누락·버전 차이가 흔한 장애입니다. TLS 1.3 은 왕복 한 번에 연결을 맺습니다.[18]",
+     "**HTTP** — 상태 코드·재시도 규칙을 알아야 관제 API 와 지표 수집 경로를 진단합니다.[20]",
+     "**만료는 자동으로 막는다** — 인증서 만료는 사람이 기억하는 일이 아니라 자동 갱신과 감시로 없앨 일입니다.[11] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "만료가 가까운 인증서 고르기 (직접 돌린 출력)",
+     "body": "가상의 호스트 셋입니다. 출력: `backup.asia-ne-1 -1d EXPIRED - page` / `metrics.eu-west-1 14d renew` / `api.us-east-1 81d ok`. 이미 만료된 것이 생기면 갱신 자동화가 실패했다는 뜻이라 사람을 부릅니다 {추론}.",
+     "lang": "python",
+     "code": "from datetime import datetime, timezone\n# 인증서 목록(가상) — 만료 21일 안이면 자동 갱신 대상으로 고른다\nnow = datetime(2026, 12, 10, tzinfo=timezone.utc)\ncerts = {\n    \"api.us-east-1\": \"2027-03-01\",\n    \"metrics.eu-west-1\": \"2026-12-24\",\n    \"backup.asia-ne-1\": \"2026-12-09\",\n}\nfor host, exp in sorted(certs.items(), key=lambda kv: kv[1]):\n    left = (datetime.fromisoformat(exp).replace(tzinfo=timezone.utc) - now).days\n    action = \"EXPIRED - page\" if left < 0 else (\"renew\" if left <= 21 else \"ok\")\n    print(f\"{host:20} {left:4d}d  {action}\")"
+    }
+   ],
+   "how_far": "'solid'라 표준을 외우는 것이 아니라 **패킷·로그·curl 출력을 보고 어느 단계가 실패했는지 말할 수 있는** 수준입니다 {추론}.",
+   "refs": [
+    11,
+    18,
+    19,
+    20,
+    24
+   ],
+   "study": [
+    "hpbn",
+    "wiki-http"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Be a US Citizen",
+   "short": "미국 시민권자만 지원할 수 있다 — 정부용 Atlas 처럼 '미국인만 운영' 조건이 붙는 일을 맡을 수 있어서로 보인다.",
+   "why": "공고는 이 줄을 '특별 요건'으로 따로 적었고 이유는 밝히지 않았습니다.[1] 같은 팀의 SRE 3 공고에는 이 조건이 없습니다.[25] MongoDB 는 미국 정부용 **Atlas for Government** 가 FedRAMP(미국 연방 클라우드 보안 인증) 최고 등급 Class D 를 받았고, 미국 땅에서 미국인이 운영한다고 밝혔습니다.[21] 이 자리가 그 운영을 맡기 때문이라는 것은 {추론}입니다.",
+   "actually": {
+    "intro": "정부용 Atlas 에 실제로 붙는 조건의 예입니다.",
+    "items": [
+     "**미국인·미국 땅** — 운영 인력과 장소를 미국으로 제한한다고 회사가 적었습니다.[21]",
+     "**바꿀 수 없는 보안 설정** — 정부용 프로젝트는 TLS 1.2·1.3 을 끌 수 없고 인증 방식도 제한됩니다.[22]",
+     "**등급별 분리** — Class C·D 프로젝트를 나눠 다룹니다.[22]"
+    ]
+   },
+   "how_far": "협상할 수 있는 조건이 아닙니다 — 한국 국적만으로는 지원 대상이 아닙니다.[1] 미국 시민권자라면 정부용 환경의 접근 통제·감사 기록이 일상 업무에 섞인다는 점을 알고 가면 됩니다 {추론}.",
+   "refs": [
+    1,
+    21,
+    22,
+    25
+   ],
+   "study": [
+    "atlasgov-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in the development of a reliable and resilient multi-cloud platform that hosts business critical applications for a wide & varied range of customer applications",
+   "short": "온갖 고객의 핵심 서비스가 올라가는 멀티 클라우드 플랫폼을, 고장 나도 버티게 같이 만든다.",
+   "why": "Atlas 클러스터는 처음부터 여러 가용 영역(같은 지역 안의 떨어진 데이터센터)에 복제 세트로 놓이고, 하나가 죽으면 몇 초 안에 다른 쪽이 넘겨받습니다.[2] 고객이 은행이든 게임이든 같은 플랫폼에 올라가므로 작업량 모양이 제각각입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**reliable(믿을 수 있음)** — 평소에 약속한 만큼 성공하는 것. SLO 와 오류 예산으로 잽니다.[14]",
+     "**resilient(회복력)** — 무엇이 고장 나도 서비스가 이어지는 것. 여러 영역 복제와 자동 장애 조치가 예입니다.[2]",
+     "**고장을 미리 검증** — MongoDB 는 설계를 TLA+(수학적 명세)와 결정적 시뮬레이션으로 검사해 CI 의 회귀 관문으로 씁니다.[2]",
+     "**배포도 위험** — 수많은 클러스터에 바꿈을 한 번에 내지 않고 조금씩 넓혀 냅니다.[25] {추론}"
+    ]
+   },
+   "how_far": "'participate'라 플랫폼 전체를 혼자 설계하는 자리는 아니지만, 시니어라 **맡은 부분은 설계부터** 합니다.[1] 고장 하나를 가정하고 '그때 고객에게 무엇이 보이나'를 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    14,
+    25
+   ],
+   "study": [
+    "ddia-ko",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with service-owning teams to provide internal support, solve technical challenges and adapt or build tooling to solve novel use cases in a generic fashion",
+   "short": "서비스를 가진 개발팀들을 돕고, 새 문제를 한 팀용이 아니라 모두가 쓸 도구로 푼다.",
+   "why": "공고는 이 팀이 여러 Atlas 개발팀과 나란히 일하며 큰 규모 운영 지식을 나누고, 새 도구·자동화를 만든다고 소개했습니다.[1] 한 팀만을 위한 해결은 팀 수만큼 반복되므로 'generic'이 붙었습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**내부 지원** — 개발팀이 '배포가 왜 막혔나', '이 지표가 왜 튀나'를 물으면 같이 파고듭니다 {추론}.",
+     "**일반화** — 한 팀의 요청을 설정만 바꿔 다른 팀도 쓰는 도구로 만듭니다. 원하는 상태를 선언하면 맞춰 주는 틀(오퍼레이터 패턴)이 대표적입니다.[16]",
+     "**회사의 실제 예** — OpenAPI 명세에서 Terraform 자원을 자동으로 만드는 생성기는 팀마다 손으로 하던 일을 한 도구로 바꾼 사례입니다.[4]"
+    ]
+   },
+   "how_far": "기술보다 **경계 정하기**가 어렵습니다 — 무엇을 플랫폼이 맡고 무엇을 서비스 팀이 맡나를 합의해 문서와 도구로 남기는 것이 시니어의 몫입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    16
+   ],
+   "study": [
+    "python-devops",
+    "atlas-arch-automation"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in a 24/7 on-call rotation to swiftly resolve issues related to any disruption of our customer facing Atlas fleet, ensuring minimal disruption and high availability",
+   "short": "돌아가며 24시간 당번을 서고, 고객 쪽 Atlas 에 문제가 나면 빨리 막아 피해를 줄인다.",
+   "why": "고객의 데이터베이스는 밤에도 돌아가므로 누군가는 늘 호출을 받아야 합니다.[1] MongoDB 는 엔지니어와 당번이 함께 매주 시스템을 검토한다고 썼습니다.[2]",
+   "actually": {
+    "items": [
+     "**먼저 막고, 원인은 나중에** — 영향 범위를 줄이는 완화가 먼저이고, 끝나면 사람을 탓하지 않는 사후 기록을 씁니다.[12][15]",
+     "**호출은 행동이 필요할 때만** — 오류 예산 소진 속도(burn rate)가 긴 창과 짧은 창 모두에서 높을 때만 깨우는 것이 공개된 표준 방법입니다.[14]",
+     "**고객에게 알리기** — MongoDB 는 공개 상태 페이지에 '무엇이 안 되고 무엇은 괜찮은지'를 적습니다.[23][24]",
+     "**당번 부담 관리** — 한 번 당번에 처리할 사건 수를 적게 두라고 구글 SRE 책은 권합니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "언제 사람을 깨우나 — 소진 속도 알림 (직접 돌린 출력)",
+     "body": "목표 99.9% 의 가상 숫자입니다. 출력: `1h: error=0.3000% burn=3.0x` / `5m: error=1.5000% burn=15.0x` / `page on-call: False`. 5분만 튄 것은 긴 창이 낮아 호출하지 않습니다 — 둘 다 높아야 깨웁니다.[14]",
+     "lang": "python",
+     "code": "# 지난 1시간·5분 동안의 요청·실패 수(가상)로 SLO 소진 속도를 잰다\nSLO = 0.999                    # 99.9% 성공 목표 → 오류 예산 0.1%\nbudget = 1 - SLO\nwindows = {\"1h\": (360_000, 1_080), \"5m\": (30_000, 450)}\nfor name, (total, failed) in windows.items():\n    err = failed / total\n    print(f\"{name}: error={err:.4%} burn={err / budget:.1f}x\")\n# 구글 워크북의 예: 1시간·5분 둘 다 14.4배를 넘을 때만 사람을 깨운다\npage = all(f / t / budget > 14.4 for t, f in windows.values())\nprint(\"page on-call:\", page)"
+    }
+   ],
+   "how_far": "당번은 빠질 수 없는 조건입니다.[1] 시니어라면 당번을 서는 것에 그치지 않고 **같은 호출이 다시 안 오게** 후속 자동화까지 끝내는 것이 기대치로 보입니다.[2] {추론}",
+   "refs": [
+    1,
+    2,
+    12,
+    14,
+    15,
+    23,
+    24
+   ],
+   "study": [
+    "sre-book",
+    "sre-workbook",
+    "observability-eng"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "큰 서비스를 몇 년 운영하며 당번을 서 본 미국 시민권자",
+   "반복 운영을 Go·Python·Ruby 도구로 바꿔 온 사람 — 줄인 시간을 숫자로 말할 수 있는 사람[1]",
+   "클라우드 하나를 깊게 알고, 클라우드별 차이를 코드로 감싸 본 사람[6]"
+  ],
+  "hard": [
+   "미국 시민권이 필수다 — 한국에서 바로 지원할 수 없다[1]",
+   "24시간 돌아가는 당번이 조건이다[1]",
+   "5년 이상 '운영' 경력 — 개발만 해 온 경력은 운영 경험으로 따로 보여 줘야 한다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "직접 겪은 장애 하나를 영향·완화·원인·후속 조치 순서로 설명해 달라. 후속 조치로 무엇을 자동화했나?",
+   "a": "당번 줄과 5년 운영 요건 [1][12][15]"
+  },
+  {
+   "q": "한 클라우드의 한 지역이 통째로 느려졌다. 고객 클러스터·관제 API·새 클러스터 만들기 중 무엇을 먼저 지키겠나?",
+   "a": "멀티 클라우드 요건과 2025-10 AWS 장애 공개 기록 [6][23]"
+  },
+  {
+   "q": "데이터베이스 서버가 갑자기 느려졌다. 리눅스에서 어떤 순서로 무엇을 재겠나?",
+   "a": "리눅스 밑바닥 요건 [3][17]"
+  },
+  {
+   "q": "'접속이 안 된다'는 신고가 왔다. DNS·TLS·HTTP 중 어디서 깨졌는지 어떻게 가르나?",
+   "a": "프로토콜 요건 [18][19][20]"
+  },
+  {
+   "q": "한 팀의 요청을 다른 팀도 쓰는 도구로 만든 경험이 있나? 무엇을 설정으로 빼고 무엇을 고정했나?",
+   "a": "'generic fashion' 업무 줄 [1][4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "MongoDB Careers · Site Reliability Engineer (Senior or Staff), Atlas",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7727964",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Greenhouse 공고(Req ID 426187). 팀 소개(SRE Atlas 팀 — Atlas 개발팀 옆에서 운영 지식·도구·자동화·필수 정비), 시니어 기대치, 요건 6줄·미국 시민권·기대 업무 3줄, 미국 기본급 $127,000—$249,000·복지 문단. 뉴욕 본사 하이브리드 또는 미국 동부·중부 시간대 원격"
+  },
+  {
+   "n": 2,
+   "title": "MongoDB 엔지니어링 블로그 · Carrying Complexity, Delivering Agility",
+   "url": "https://www.mongodb.com/company/blog/engineering/carrying-complexity-delivering-agility",
+   "kind": "company",
+   "date": "2025-09-25",
+   "note": "여러 가용 영역 복제 세트·몇 초 안 장애 조치, 엔지니어·당번·PM·리더의 주간 검토, '자동화 하나가 사고 한 종류를 없앤다', TLA+·결정적 시뮬레이션, 세 클라우드에 걸친 복제 세트 — 같은 회사 앞선 풀이에서 확인"
+  },
+  {
+   "n": 3,
+   "title": "MongoDB 엔지니어링 블로그 · MongoDB 8.0: Improving Performance, Avoiding Regressions",
+   "url": "https://www.mongodb.com/company/blog/engineering/mongodb-8-0-improving-performance-avoiding-regressions",
+   "kind": "company",
+   "date": "2025-04-02",
+   "note": "perf_event_open 으로 CPU 명령어 수를 세어 0.2% 허용, Linux perf 로 후퇴 추적"
+  },
+  {
+   "n": 4,
+   "title": "MongoDB 블로그 · How Auto-Generating Terraform Improved Our APIs and Customer Experience",
+   "url": "https://www.mongodb.com/company/blog/technical/how-auto-generating-terraform-improved-our-apis-customer-experience",
+   "kind": "company",
+   "date": "2026-06-25",
+   "note": "OpenAPI 명세 → Terraform 자원 자동 생성, 자원당 1~1.5주 → 1~2일"
+  },
+  {
+   "n": 5,
+   "title": "MongoDB 문서 · Guidance for Atlas Automated Infrastructure Provisioning (Atlas Architecture Center)",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/",
+   "kind": "company",
+   "note": "Admin API·Atlas CLI·Terraform 공급자·Go SDK·CloudFormation·Atlas Kubernetes Operator"
+  },
+  {
+   "n": 6,
+   "title": "MongoDB 문서 · Atlas Cloud Providers",
+   "url": "https://www.mongodb.com/docs/atlas/reference/cloud-providers/",
+   "kind": "company",
+   "note": "AWS·Google Cloud·Azure 세 곳, 클라우드마다 지역 수십 개"
+  },
+  {
+   "n": 7,
+   "title": "MongoDB 채용 · Manager, Site Reliability Engineering - Storage Layer Service",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7957589",
+   "kind": "posting",
+   "note": "같은 회사 SRE 조직 — 쿠버네티스·Terraform·Crossplane·Operator (앞선 풀이에서 확인)"
+  },
+  {
+   "n": 8,
+   "title": "SEC EDGAR · MongoDB 10-K(2026 회계연도)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm",
+   "kind": "company",
+   "date": "2026-03",
+   "note": "본사 주소 1633 Broadway, 38th Floor, New York"
+  },
+  {
+   "n": 9,
+   "title": "MongoDB, Inc. 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio",
+   "url": "https://www.sec.gov/Archives/edgar/data/1441816/000162828026036415/mdb-20260513.htm",
+   "kind": "company",
+   "date": "2026-05",
+   "note": "2026 회계연도 직원 중간값 총보상 $290,954"
+  },
+  {
+   "n": 10,
+   "title": "MongoDB 블로그 · Employee Benefits That Make a Difference at MongoDB",
+   "url": "https://www.mongodb.com/company/blog/culture/employee-benefits-that-make-a-difference-at-mongodb",
+   "kind": "company",
+   "date": "2025-10-04",
+   "note": "2023-02 글, 2025-10 갱신 — Carrot 90%, Headspace"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호"
+  },
+  {
+   "n": 14,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "여러 창 소진 속도 알림(1시간·5분 창, 14.4배)"
+  },
+  {
+   "n": 15,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Kubernetes 문서 · Operator pattern",
+   "url": "https://kubernetes.io/docs/concepts/extend-kubernetes/operator/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3",
+   "url": "https://www.rfc-editor.org/rfc/rfc8446",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "RFC 1034 · Domain Names - Concepts and Facilities",
+   "url": "https://www.rfc-editor.org/rfc/rfc1034",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "RFC 9110 · HTTP Semantics",
+   "url": "https://www.rfc-editor.org/rfc/rfc9110",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "MongoDB 블로그 · Atlas for Government: The Only FedRAMP Class D Certified Cross-Cloud Operational Database",
+   "url": "https://www.mongodb.com/company/blog/product-release-announcements/atlas-for-government-only-fedramp-class-d-certified-cross-cloud-operational-database",
+   "kind": "company",
+   "date": "2026-11-19",
+   "note": "Class D(옛 High) 인증, 미국인이 미국 땅에서 운영 — 같은 회사 앞선 풀이(IAM·FedRAMP)에서 확인"
+  },
+  {
+   "n": 22,
+   "title": "MongoDB Atlas 문서 · MongoDB Atlas for Government Considerations",
+   "url": "https://www.mongodb.com/docs/atlas/government/overview/atlasgov-considerations/",
+   "kind": "company",
+   "note": "Class C·D 프로젝트 구분, TLS 1.2·1.3 끌 수 없음"
+  },
+  {
+   "n": 23,
+   "title": "MongoDB 상태 페이지 · Delayed Cluster Operations and Degraded Performance following AWS Outage",
+   "url": "https://status.mongodb.com/incidents/2m8d6qr3h3nr",
+   "kind": "company",
+   "date": "2025-10-20",
+   "note": "AWS us-east-1 장애 뒤 클러스터 작업 지연, 다른 지역 먼저 회복, 떠 있는 클러스터 접속은 영향 없음"
+  },
+  {
+   "n": 24,
+   "title": "MongoDB 상태 페이지 · Atlas UI and API Periodic Unavailability",
+   "url": "https://status.mongodb.com/incidents/8t1spyy2s5rl",
+   "kind": "company",
+   "date": "2026-08",
+   "note": "화면·API 간헐 장애, 클러스터는 영향 없음"
+  },
+  {
+   "n": 25,
+   "title": "MongoDB Careers · Site Reliability Engineer 3 (같은 Atlas SRE)",
+   "url": "https://www.mongodb.com/careers/job/?gh_jid=7821316",
+   "kind": "posting",
+   "date": "2026-12-08",
+   "note": "같은 회사 Atlas SRE 의 한 단계 아래 공고 — 리눅스 운영 3년+, 주 단위 당번, 시민권 조건 없음"
+  },
+  {
+   "n": 26,
+   "title": "Linux 커널 문서 · The /proc Filesystem",
+   "url": "https://docs.kernel.org/filesystems/proc.html",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "이 팀이 직접 한 발표·영상은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고, 같은 Atlas SRE 의 SRE 3 공고, 엔지니어링 블로그 세 편, Atlas 문서(자동화·클라우드·정부판), 공개 상태 페이지의 장애 기록입니다. 시민권 조건의 이유는 공고에 없어 정부용 Atlas 와의 연결은 추론입니다. 팀의 실제 도구·SLO·당번 규모는 공개되지 않아 Google SRE 책·워크북, 쿠버네티스·리눅스 문서, USE 방법, RFC 로 '보통 이런 것'을 보였습니다. 첫 줄 원문은 화면 검사 때문에 두 문장 사이에 줄바꿈 하나만 넣었습니다. 예시 코드의 숫자·호스트는 가상입니다. 2026-12-10 기준.",
+ "resources": [
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (Google SRE Book)",
+   "by": "Google · O'Reilly · 웹 무료 공개",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "toil 없애기·당번·감시·사후 검토 장이 '운영 알레르기'·24시간 당번 줄에 바로 쓰인다."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 장현희 옮김 · 제이펍 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "lang": "ko",
+   "level": "실무",
+   "why": "위 책의 한국어판 — 운영 경력을 SRE 말로 정리할 때 개념을 한국어로 먼저 잡는다."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook (Implementing SLOs · Alerting on SLOs)",
+   "by": "Google · O'Reilly · 웹 공개",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO·오류 예산·소진 속도 알림을 정하는 절차 — '고객 먼저'와 당번 줄의 측정 방법."
+  },
+  {
+   "id": "gregg-sysperf",
+   "title": "Systems Performance: Enterprise and the Cloud, 2nd Edition",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "level": "심화",
+   "why": "리눅스 CPU·메모리·디스크·네트워크를 재고 가르는 법 — '리눅스 밑바닥' 요건의 교과서."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자원마다 사용률·포화·오류를 차례로 보는 점검표 — 느려졌을 때 순서를 잡는다."
+  },
+  {
+   "id": "kernel-proc",
+   "title": "The /proc Filesystem",
+   "by": "Linux 커널 문서",
+   "kind": "doc",
+   "url": "https://docs.kernel.org/filesystems/proc.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "도구들이 읽는 커널 숫자의 원본 — top·vmstat 출력이 어디서 오는지 안다."
+  },
+  {
+   "id": "hpbn",
+   "title": "High Performance Browser Networking",
+   "by": "Ilya Grigorik · O'Reilly · 2013 · 웹 무료 공개",
+   "kind": "book",
+   "url": "https://hpbn.co/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "TCP·TLS·HTTP 가 지연에 무엇을 더하나를 숫자로 설명 — 프로토콜 요건."
+  },
+  {
+   "id": "wiki-http",
+   "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트의 책)",
+   "kind": "internal",
+   "url": "/wiki/http-basic",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "실제로 오간 요청·응답으로 HTTP 를 읽는 연습 — 프로토콜 요건의 기본."
+  },
+  {
+   "id": "k8s-docs-ko",
+   "title": "쿠버네티스 문서 (한국어)",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "오퍼레이터 패턴·컨트롤러 — 원하는 상태를 맞추는 자동화 도구를 짤 때의 틀."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform 문서 · What is Terraform?",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/terraform/intro",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "인프라를 코드로 적고 plan/apply 로 바꾸는 기본 — 멀티 클라우드 요건."
+  },
+  {
+   "id": "atlas-arch-automation",
+   "title": "MongoDB Atlas Architecture Center · Guidance for Atlas Automated Infrastructure Provisioning",
+   "by": "MongoDB",
+   "kind": "doc",
+   "url": "https://www.mongodb.com/docs/atlas/architecture/current/automation/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Atlas 를 API·CLI·Terraform·오퍼레이터로 다루는 회사 공식 안내 — 이 팀이 지키는 제품의 자동화 면."
+  },
+  {
+   "id": "atlasgov-docs",
+   "title": "MongoDB Atlas for Government Considerations",
+   "by": "MongoDB",
+   "kind": "doc",
+   "url": "https://www.mongodb.com/docs/atlas/government/overview/atlasgov-considerations/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "정부용 Atlas 가 상용판과 무엇이 다른지 — 시민권 조건이 붙는 환경이 어떤 모습인지 미리 본다."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 정재부·김영준·이도경 옮김 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "level": "실무",
+   "why": "복제·장애 조치·부분 고장 — '튼튼하고 회복력 있는 플랫폼' 업무 줄의 분산 시스템 기초."
+  },
+  {
+   "id": "python-devops",
+   "title": "Python for DevOps",
+   "by": "Noah Gift · Kennedy Behrman · Alfredo Deza · Grig Gheorghiu · O'Reilly · 2019",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/python-for-devops/9781492057680/",
+   "lang": "en",
+   "level": "실무",
+   "why": "파이썬으로 자동화 도구·CLI·클라우드 작업을 짜는 법 — '스크립트를 넘는 언어'와 도구 만들기 업무."
+  },
+  {
+   "id": "observability-eng",
+   "title": "Observability Engineering",
+   "by": "Charity Majors · Liz Fong-Jones · George Miranda · O'Reilly · 2022",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/observability-engineering/9781492076438/",
+   "lang": "en",
+   "level": "실무",
+   "why": "큰 분산 시스템을 지표·이벤트·추적으로 들여다보는 법 — 당번 때 원인을 빨리 좁힌다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스 밑바닥 재기",
+   "time": "3~4주",
+   "goal": "리눅스 서버에서 CPU·메모리·디스크·네트워크 병목을 도구와 /proc 숫자로 가른다",
+   "task": "가상 머신에 일부러 CPU·디스크 부하를 거는 스크립트를 돌리고, USE 점검표대로 vmstat·iostat·perf 와 /proc 값을 읽어 '무엇이 포화됐나' 한 쪽 보고서를 쓴다",
+   "resources": [
+    "use-method",
+    "gregg-sysperf",
+    "kernel-proc"
+   ]
+  },
+  {
+   "title": "프로토콜 실패 가르기",
+   "time": "1~2주",
+   "goal": "접속 실패가 DNS·TCP·TLS·HTTP 중 어디서 났는지 말한다",
+   "task": "로컬에 만료 인증서와 틀린 DNS 레코드를 가진 가상 서비스를 띄우고 curl·dig·openssl 로 단계별 시간과 오류를 표로 정리한 뒤, 만료 21일 전 인증서를 골라내는 점검 도구를 붙인다",
+   "resources": [
+    "hpbn",
+    "wiki-http"
+   ]
+  },
+  {
+   "title": "멀티 클라우드 자동화 도구",
+   "time": "3~4주",
+   "goal": "클라우드별 차이를 인터페이스 뒤로 감춘, 여러 번 돌려도 같은 결과를 내는 도구를 만든다",
+   "task": "가상의 '서버 목록 원하는 상태'를 읽어 두 가지 가짜 클라우드 드라이버로 맞추는 reconcile CLI 를 Go 또는 Python 으로 만들고 dry-run·단위 테스트·Terraform 비교 메모를 붙인다",
+   "resources": [
+    "python-devops",
+    "terraform-docs",
+    "atlas-arch-automation",
+    "k8s-docs-ko"
+   ]
+  },
+  {
+   "title": "SLO 와 당번 연습",
+   "time": "3~4주",
+   "goal": "서비스 하나에 SLO·소진 속도 알림을 걸고, 장애 하나를 완화 → 원인 → 후속 자동화로 마무리한다",
+   "task": "작은 복제 DB 3대를 띄우고 쓰기 성공률 SLO 와 1시간·5분 소진 속도 알림을 만든 뒤, 한 대를 죽여 알림 반응을 기록하고 비난 없는 사후 기록과 후속 자동화 코드를 남긴다",
+   "resources": [
+    "sre-workbook",
+    "sre-book",
+    "sre-book-ko",
+    "observability-eng",
+    "ddia-ko"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $127,000 ~ $249,000**이 적혀 있고 주식·직원 주식 구매가 따로 붙는다. 회사 전체 직원 중간값 총보상은 $290,954(주식 포함)",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $127,000",
+    "amount": 17145,
+    "basis": "공고 · 2026년",
+    "note": "미국 근무자 기준. 오퍼는 기술·경력·자격·근무지로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $249,000",
+    "amount": 33615,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 범위 상한 — 시니어와 스태프 두 직급을 한 공고로 받는다 [1]"
+   },
+   {
+    "label": "같은 팀 SRE 3 기본급 (상한)",
+    "value": "연 $218,000",
+    "amount": 29430,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "한 단계 아래 공고의 범위($111,000—$218,000) [25]"
+   },
+   {
+    "label": "MongoDB 직원 중간값 총보상",
+    "value": "연 $290,954",
+    "basis": "주총 안내서(DEF 14A) · 2026 회계연도",
+    "note": "주식 포함 총액이고 전 세계 직원 기준이라 이 자리 기본급과 같은 기준이 아니다 [9]"
+   }
+  ],
+  "how": "범위가 두 배 가까이 넓은 것은 시니어·스태프 두 직급과 여러 근무 도시를 한 공고로 받기 때문으로 보인다 {추론}. 원화 막대(amount)는 $1 = 1,350원으로 어림한 값이다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "자격이 되는 직원에게 주식(equity) 보상"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "직원 주식 구매 프로그램(ESPP) 참여"
+   },
+   {
+    "name": "휴가",
+    "detail": "유연 유급 휴가(flexible paid time off)"
+   },
+   {
+    "name": "육아휴직",
+    "detail": "성별 구분 없이 20주 전액 유급"
+   },
+   {
+    "name": "난임·입양",
+    "detail": "난임·입양 지원(Carrot — 비용 90% 환급)"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 상담, Headspace 무료"
+   },
+   {
+    "name": "의료",
+    "detail": "건강 보험(트랜스젠더 포괄 보장 포함)"
+   },
+   {
+    "name": "근무 방식",
+    "detail": "뉴욕 본사 하이브리드, 또는 미국 동부·중부 시간대에서 완전 원격"
+   }
+  ],
+  "note": "공고 끝의 복지 문단이고 미국 근무자에게만 해당한다고 밝혔다 [1]. Carrot 90% 환급·Headspace 는 회사 공식 블로그의 복지 소개(2023-02 글, 2025-10 갱신)다 [10]. 근무 방식은 같은 공고다 [1]."
+ },
+ "location": {
+  "name": "MongoDB 본사(뉴욕)",
+  "address": "1633 Broadway, 38th Floor, New York, NY 10019, USA",
+  "postal": "10019",
+  "map_url": "https://map.naver.com/p/search/1633%20Broadway%20New%20York%20NY%2010019",
+  "near": "맨해튼 미드타운 브로드웨이 {추론}",
+  "note": "공고는 뉴욕 본사 하이브리드 또는 동부·중부 시간대 원격이라 했고 근무지 목록에 오스틴·보스턴·시카고 등 미국 도시가 있다 [1]. 주소는 SEC 연례 보고서(10-K)의 본사 주소다 [8]."
+ }
+}

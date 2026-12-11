@@ -1,0 +1,1194 @@
+{
+ "id": "airoa-robotics-control-engineer-low-level",
+ "company": "AI Robot Association (AIRoA)",
+ "role": "로보틱스 제어 엔지니어 — 저수준·모터 제어",
+ "team": "Development Division (개발 부문)",
+ "jobs": [
+  "wanted-400792"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "휴머노이드·양팔 로봇의 **관절 하나하나를 돌리는 모터 제어 펌웨어**를 만듭니다. 위층(전신 제어·AI 모델)이 \"이 관절을 이 힘으로\"라고 보내면, 그 명령을 전류·토크·속도·위치로 바꿔 실제 모터를 움직이고 고장 나지 않게 지키는 맨 아래층입니다.[1][2]",
+  "env": "2025년 3월 도요타 등 일본 기업들과 함께 발족한 로봇 협회로[8], 일본 정부(경제산업성·NEDO)가 205억 엔을 댄 로봇 데이터·기반 모델 사업의 실행 기관입니다.[7] 지금은 남의 로봇(HSR·양팔 로봇)으로 데이터를 모으면서 자체 휴머노이드·양팔 로봇·로봇 손을 **사내에서 같이 개발**하고 있습니다.[3][5] 도쿄 오타구 헤이와지마 사무실 출근 근무입니다.[2]",
+  "oneline": "AI 회사 안의 **모터 드라이버 펌웨어 개발자**. 파이썬·모델보다 C/C++·마이크로컨트롤러·오실로스코프가 중심입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "・Design, implement, and tune FOC (vector control) for brushless actuators, current and torque control loops based on dq transformation, and velocity and position control loops.",
+   "short": "브러시리스 모터를 원하는 토크로 정확히 돌리는 벡터 제어(FOC)와 전류→속도→위치 제어 루프를 짠다.",
+   "why": "로봇 관절의 힘은 모터 전류로 정해집니다. 위층이 \"토크 3Nm\"을 요구하면 이 층이 그 토크에 맞는 전류를 정확히 흘려야 합니다. AIRoA는 이 자리를 위층의 움직임을 실제 하드웨어에서 그대로 실현하는 **다리**라고 소개했습니다.[2] 로봇 관절용 저가 액추에이터 연구에서도 FOC 위에 토크·위치·임피던스 제어를 얹는 구조를 씁니다.[20]",
+   "actually": {
+    "intro": "보통 이런 순서로 돕니다. AIRoA 자체 구조는 공개되지 않아 공개된 로봇 관절 드라이버로 보였습니다.[10][11]",
+    "items": [
+     "**3상 전류 읽기** — 모터 세 선의 전류를 ADC(아날로그→숫자 변환기)로 읽는다.",
+     "**dq 변환** — 세 전류를 회전자에 붙어 도는 좌표(d: 자석 방향, q: 그와 직각)로 바꾼다. 이러면 돌고 있는 교류가 거의 **멈춘 직류 두 개**로 보여 제어가 쉬워진다.[10]",
+     "**전류(토크) 루프** — q 전류를 목표에, d 전류를 0에 맞추는 PI 제어. 토크는 q 전류에 비례한다.",
+     "**전압 내보내기** — 계산한 전압을 다시 3상으로 바꿔 PWM(빠르게 켜고 끄는 신호)으로 내보낸다.[10]",
+     "**바깥 루프** — 속도 루프가 전류 목표를, 위치 루프가 속도 목표를 만든다. 안쪽일수록 빠르다 — 공개 로봇 드라이버 예는 전류 10~15kHz, 속도 1kHz.[11]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "관절 한 개의 제어 층 — 이 자리는 2번부터 {추론}[2][11]",
+     "steps": [
+      "AI/ML · 무엇을 할지(VLA 모델)",
+      "전신 제어 · 관절별 토크·위치 목표",
+      "위치 루프 · 위치 오차 → 속도 목표",
+      "속도 루프 · 속도 오차 → 전류 목표",
+      "전류 루프(FOC) · dq 전류 → PWM 전압",
+      "인버터·모터 · 실제 토크"
+     ],
+     "mine_from": 2
+    }
+   ],
+   "examples": [
+    {
+     "title": "dq 변환 — 도는 전류가 멈춘 숫자가 된다",
+     "body": "진폭 2A 전류를 q축으로 흘리면, 회전 각도가 바뀌어 3상 전류는 계속 변해도 d=0·q=2로 그대로입니다. 엔코더 각도가 전기각 30° 틀리면 같은 전류로 토크가 87%만 나옵니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\ndef clarke_park(ia, ib, theta):\n    alpha = ia\n    beta = (ia + 2*ib) / math.sqrt(3)\n    d =  alpha*math.cos(theta) + beta*math.sin(theta)\n    q = -alpha*math.sin(theta) + beta*math.cos(theta)\n    return d, q\nfor deg in (0, 90, 200):\n    th = math.radians(deg)\n    ia = 2*math.cos(th + math.pi/2)\n    ib = 2*math.cos(th + math.pi/2 - 2*math.pi/3)\n    print(deg, [round(x, 2) for x in clarke_park(ia, ib, th)])\n# 0 [0.0, 2.0]\n# 90 [-0.0, 2.0]\n# 200 [0.0, 2.0]\n# 각도를 30° 틀리게 넣으면 -> d=+1.00 q=+1.73 (토크 87%)"
+    }
+   ],
+   "how_far": "모터·기구 선정은 하드웨어 팀 몫이고 {추론}, 이 자리는 **주어진 모터·보드로 루프를 짜고 이득을 맞추는 것**을 처음부터 끝까지 맡습니다. 최소선은 PMSM/BLDC의 dq 모델을 손으로 적고, 전류 루프를 직접 짜서 실물 모터를 돌려 본 경험입니다.",
+   "refs": [
+    2,
+    10,
+    11,
+    20
+   ],
+   "study": [
+    "mc-kim",
+    "ti-foc",
+    "inflearn-pmsm",
+    "katz-2016"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Bring up and debug custom motor-control boards and sensors.",
+   "short": "새로 만든 모터 드라이버 보드에 처음 전원을 넣고, 칩·센서가 하나씩 살아나게 만드는 일.",
+   "why": "AIRoA는 남의 로봇을 쓰면서 **자체 휴머노이드·양팔 로봇·로봇 손을 사내에서 개발**한다고 같은 부서 펌웨어 공고에 적었습니다.[3] 자체 로봇이면 보드도 새로 나오고, 새 보드는 누군가 처음 켜서 살려야 합니다.",
+   "actually": {
+    "items": [
+     "**전원부터** — 전류 제한을 건 전원으로 먼저 켜고 전압 레일·발열을 본다 {추론}.",
+     "**MCU 깨우기** — 디버거로 연결, 클록 설정, LED 깜빡이기.",
+     "**주변장치 하나씩** — 타이머·PWM 파형을 오실로스코프로, SPI·UART를 로직 분석기로 본다. 같은 부서 펌웨어 공고는 오실로스코프·로직 분석기 디버깅 경험을 요구한다.[3]",
+     "**게이트 드라이버·전류 센서** — 모터 없이 PWM과 ADC 값부터, 그다음 낮은 전압·낮은 전류로 모터를 연결.",
+     "**센서** — 엔코더 값이 손으로 돌린 방향·크기와 맞는지 확인."
+    ]
+   },
+   "how_far": "회로 설계는 하드웨어 엔지니어가 하지만, 펌웨어 쪽에서 **회로도를 읽고 \"이 핀이 왜 안 움직이지\"를 측정으로 좁혀 가는** 수준이 필요합니다. {추론}",
+   "refs": [
+    3
+   ],
+   "study": [
+    "making-embedded",
+    "odri-fw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Build calibration and synchronization pipelines for encoders and current/voltage measurements.",
+   "short": "엔코더 영점·전류 센서 영점을 자동으로 맞추고, 전류를 읽는 순간을 PWM 박자에 맞추는 절차를 만든다.",
+   "why": "FOC는 \"회전자가 지금 몇 도인가\"와 \"전류가 얼마인가\"를 정확히 알아야 돕니다. 엔코더와 회전자 사이 각도 차(오프셋)가 틀리면 같은 전류로 토크가 덜 나와 효율이 떨어집니다.[11] 로봇이 100대 넘게 돌면 사람이 손으로 맞출 수 없어 **파이프라인**(자동 절차)이 됩니다.[1]",
+   "actually": {
+    "intro": "공개 문서에 나온 보통의 절차입니다.[11][12][13]",
+    "items": [
+     "**전류 센서 영점** — 모터가 안 돌 때 ADC 값을 여러 번 읽어 평균을 영점으로 저장한다.[12]",
+     "**모터 R·L 재기** — 상 저항·인덕턴스를 재서 전류 루프 이득을 정한다.[13]",
+     "**엔코더 오프셋** — 회전자를 d축에 고정(전류를 흘려 붙잡음)하고 그때 엔코더 값을 오프셋으로 저장한다. 하는 동안 관절에 외력이 없어야 한다.[11][12]",
+     "**방향·상 순서 확인** — 천천히 열린 루프로 돌려 엔코더 증가 방향과 상 순서가 맞는지 본다.[12]",
+     "**동기화** — 전류는 PWM 주기의 정해진 순간(스위칭 잡음이 없는 때)에 읽고, 엔코더도 같은 주기에 맞춰 읽는다 {추론}."
+    ]
+   },
+   "how_far": "한 번 맞추는 것이 아니라 **공장·현장에서 누구나 같은 결과를 얻는 절차**(명령 하나로 돌고, 결과를 저장·검증)까지가 이 줄의 뜻입니다. {추론}",
+   "refs": [
+    1,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "mathworks-calib",
+    "odrive-docs",
+    "odri-fw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Implement actuator safety mechanisms, including overcurrent, overtemperature, watchdog, and brownout protection.",
+   "short": "전류 과다·과열·펌웨어 멈춤·전압 강하 때 모터를 안전하게 끄는 보호 장치를 펌웨어에 넣는다.",
+   "why": "휴머노이드 관절은 사람 옆에서 돕니다. 데이터를 모으려고 로봇 100대 넘게, 백만 시간을 돌리겠다는 계획이라[1] 고장은 드문 일이 아니라 매일 생기는 일이 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "**과전류** — 정해진 문턱을 넘으면 PWM을 끈다. 공개 드라이버는 평소 상한(soft)과 고장으로 끊는 상한(hard)을 따로 둔다.[13]",
+     "**과열** — 모터의 서미스터(온도에 따라 저항이 바뀌는 소자)를 읽어 낮은 문턱부터 전류를 줄이고 높은 문턱에서 끈다.[13]",
+     "**워치독** — 펌웨어가 멈추면 별도 클록으로 도는 타이머가 칩을 리셋한다.[17] 통신 쪽에도 \"명령이 일정 시간 안 오면 끈다\" 타임아웃을 둔다.[11]",
+     "**브라운아웃** — 전원 전압이 떨어지면 칩이 이상하게 돌기 전에 멈추게 한다. 모터 드라이버는 버스 전압 하한·상한 트립도 둔다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "서미스터 → 온도, 과전류는 '연속 N번'에만 끊기",
+     "body": "잡음 한 번에 끊으면 로봇이 자꾸 멈추고, 늦게 끊으면 모터가 탑니다. 아래는 30A를 3번 연속 넘을 때 끊는 판정입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\ndef ntc_temp_c(adc, adc_max=4095, r_fixed=10000, r25=10000, beta=3435):\n    v = adc / adc_max\n    r_ntc = r_fixed * v / (1 - v)\n    return 1 / (1/298.15 + math.log(r_ntc/r25)/beta) - 273.15\nfor adc in (2048, 1000, 450):\n    print(adc, round(ntc_temp_c(adc), 1))\n# 2048 25.0 / 1000 57.4 / 450 91.1\nover = 0\nfor k, i in enumerate([12, 31, 14, 32, 33, 34]):\n    over = over + 1 if i > 30 else 0\n    if over >= 3:\n        print('t', k, 'FAULT -> PWM off')   # t 5 FAULT -> PWM off\n        break"
+    }
+   ],
+   "how_far": "문턱값(몇 A·몇 도)은 모터·기구 사양으로 정해지고, 펌웨어 개발자는 **놓치지 않고, 잘못 끊지 않고, 끊은 이유를 남기는** 구현을 맡습니다. 실제 C 코드에서는 과전류 판정을 전류 루프 인터럽트 안이나 하드웨어 비교기로 해야 늦지 않습니다. {추론}",
+   "refs": [
+    1,
+    11,
+    13,
+    17
+   ],
+   "study": [
+    "odrive-docs",
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Design control loops under real-time constraints using low-level peripherals such as timers, ADC, PWM, and DMA.",
+   "short": "타이머가 PWM을 만들고, 그 박자에 ADC가 전류를 읽고, DMA가 옮기면 인터럽트가 제어를 도는 구조를 짠다.",
+   "why": "전류 루프는 1초에 1만 번 넘게 돕니다. 공개 로봇 드라이버는 PWM 20~45kHz, 제어 인터럽트 10~15kHz로 돌고, 인터럽트 한 번이 다음 주기 전에 반드시 끝나야 한다고 적었습니다.[11] 이 속도에서는 CPU가 하나하나 챙기면 늦어서 **주변장치끼리 알아서 일하게** 엮습니다.",
+   "actually": {
+    "items": [
+     "**타이머** — 3상 PWM을 만들고, 주기 한가운데에서 ADC 변환을 시작시키는 신호를 낸다.",
+     "**ADC** — 그 신호에 맞춰 세 상 전류·버스 전압을 동시에 읽는다.",
+     "**DMA** — 읽은 값을 CPU 손을 안 거치고 메모리로 옮긴다.",
+     "**인터럽트 하나에 한 바퀴** — 변환 완료 인터럽트에서 dq 변환 → PI → PWM 값 갱신까지 끝낸다. 걸린 시간을 재서 여유를 남긴다.[11]",
+     "**느린 일은 밖으로** — 속도·위치 루프와 통신은 더 낮은 주기로.[11]"
+    ]
+   },
+   "how_far": "칩 회사의 레퍼런스 매뉴얼을 보고 레지스터를 직접 설정할 수 있어야 합니다. 라이브러리를 쓰더라도 **어느 타이머가 어느 ADC를 언제 깨우는지 그림으로 그릴 수 있는** 수준이 최소선입니다. {추론}",
+   "refs": [
+    11
+   ],
+   "study": [
+    "making-embedded",
+    "odri-fw",
+    "inflearn-pmsm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement communication interfaces such as CAN (FD) and EtherCAT, and design interfaces with higher-level software platforms.",
+   "short": "관절 드라이버와 로봇 메인 컴퓨터가 CAN FD·EtherCAT으로 명령·상태를 주고받는 약속을 만든다.",
+   "why": "휴머노이드는 관절이 수십 개입니다 — AIRoA 개발 경쟁에 나온 한 시제품은 24축을 모두 자체 액추에이터로 만들었습니다.[9] 메인 컴퓨터가 모든 관절에 정해진 박자로 명령을 보내고 상태를 받아야 전신 제어가 돕니다.",
+   "actually": {
+    "items": [
+     "**CAN FD** — 예전 CAN은 한 번에 8바이트, CAN FD는 64바이트까지 싣고 데이터 부분만 더 빠르게 보낸다.[15]",
+     "**EtherCAT** — 이더넷 한 줄에 관절들을 엮고, 모든 장치의 시계를 1µs보다 훨씬 작은 오차로 맞춘다(분산 클록). 그래서 관절이 같은 순간에 움직인다.[16]",
+     "**메시지 설계** — 무엇을 보내나(목표 위치·속도·토크·이득), 무엇을 받나(실제 값·온도·오류). 공개 드라이버는 고정소수점(Q24)으로 싣는다.[11]",
+     "**상태 기계** — 표준(CiA 402)은 전원 켜짐 → 준비 → 동작 허가 → 고장 같은 상태와, 상태를 바꾸는 제어 워드·현재 상태를 알리는 상태 워드를 정해 둔다.[14]",
+     "**위층 연결** — 메인 컴퓨터 쪽 ROS 2·전신 제어 프로그램과 이어지는 드라이버. 같은 부서 펌웨어 공고가 이 연결을 적었다.[3]"
+    ]
+   },
+   "how_far": "통신 칩을 처음부터 만드는 것은 아니고, **관절 쪽 펌웨어와 위층이 같은 약속으로 말하게 하는 것**과 통신이 끊겼을 때 안전하게 멈추게 하는 것이 핵심입니다.[11] {추론}",
+   "refs": [
+    3,
+    9,
+    11,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "canfd-cia",
+    "ethercat-dc",
+    "cia402"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Develop diagnostic and logging mechanisms for torque, current, temperature, error states, and other signals to support fault detection during operation on physical hardware.",
+   "short": "실제 로봇이 돌 때 토크·전류·온도·오류를 남겨, 무엇이 언제 왜 고장 났는지 알 수 있게 한다.",
+   "why": "AIRoA는 로봇을 오래 돌려 데이터를 모으는 조직입니다 — 2025년에만 HSR 로봇으로 약 8만 시간을 모았습니다.[5] 로봇이 멈춘 시간은 곧 잃은 데이터라, 고장을 빨리 찾는 기록이 중요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**오류 코드** — 엔코더 오류·통신 타임아웃·과전류처럼 원인별 번호를 상태 메시지에 싣는다.[11]",
+     "**짧은 고속 기록** — 고장 직전 몇백 ms의 전류·전압을 링 버퍼에 담아 두었다가 고장 순간 꺼낸다 {추론}.",
+     "**긴 저속 기록** — 온도·평균 전류·오류 횟수를 위층 로그로 계속 보낸다. 같은 부서 펌웨어 공고도 관절 각도·토크·전류·온도·오류 상태 기록을 적었다.[3]",
+     "**리셋 원인** — 다시 켜질 때 워치독 때문인지 확인해 남긴다.[17]"
+    ]
+   },
+   "how_far": "로그를 \"남기는\" 데서 끝나지 않고 **로그만 보고 원인을 좁힐 수 있게** 무엇을 남길지 정하는 것까지입니다. 분석은 우대사항의 파이썬 도구로 이어집니다. {추론}",
+   "refs": [
+    3,
+    5,
+    11,
+    17
+   ],
+   "study": [
+    "making-embedded",
+    "odri-fw"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Collaborate with the Whole-Body Control and AI/ML teams on force and compliance control under dynamic loads.",
+   "short": "로봇이 물건을 들거나 부딪힐 때 관절이 딱딱하지 않고 스프링처럼 받아 주도록 위층 팀과 맞춘다.",
+   "why": "AIRoA의 목표는 사람이 하는 집안일 같은 조작을 AI 모델(VLA)로 하는 것입니다.[4][6] 물건을 잡고 문을 여는 일은 위치만 맞추면 부딪혀 부서지기 쉬워, 힘을 조절하는 제어(순응 제어)가 필요합니다.[19]",
+   "actually": {
+    "items": [
+     "**임피던스 제어** — 관절을 \"목표 위치에 묶인 스프링+댐퍼\"처럼 행동하게 한다. 힘 = 강성 × 위치 오차 + 감쇠 × 속도 오차.[19]",
+     "**어디서 계산하나** — 위층은 강성·감쇠·앞먹임 토크를 정하고, 관절 드라이버는 빠른 주기로 그 식을 돌린다. MIT 관절 액추에이터 연구도 드라이버 안에서 임피던스 제어를 돌렸다.[20]",
+     "**무게가 바뀔 때(동적 부하)** — 든 물건 무게·팔 자세에 따라 필요한 토크가 바뀌어 이득을 다시 본다.",
+     "**정확한 토크가 전제** — 전류→토크 환산과 마찰을 잘 알아야 위층이 원하는 힘이 실제로 나온다 {추론}."
+    ]
+   },
+   "how_far": "제어 법칙의 설계는 전신 제어 팀이 주도하고, 이 자리는 **그것이 관절에서 빠르고 정확하게 돌도록** 구현·튜닝합니다.[2] 위층과 말이 통하려면 임피던스·어드미턴스의 차이를 설명할 수 있어야 합니다.",
+   "refs": [
+    2,
+    4,
+    6,
+    19,
+    20
+   ],
+   "study": [
+    "modern-robotics",
+    "hogan"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "・Continuously improve control performance through on-hardware validation and parameter tuning.",
+   "short": "실제 로봇에서 재 보고 이득·필터를 고쳐, 관절이 더 빠르고 정확하고 조용하게 움직이게 한다.",
+   "why": "같은 모델이라도 실물 모터·기어·조립마다 다릅니다. AIRoA의 개발 경쟁 일정은 시제품(2026년 4~9월) → 개선(2026년 10월~2027년 3월) → 양산 순이라[9] 튜닝도 단계마다 다시 합니다.",
+   "actually": {
+    "items": [
+     "**전류 루프** — 모터 R·L로 첫 이득을 계산하고 계단 응답을 본다.[13]",
+     "**속도·위치 루프** — 오버슈트·정착 시간·떨림을 보고 조정.",
+     "**주파수 응답** — 사인파를 넣어 대역폭을 재 본다 {추론}.",
+     "**기록과 비교** — 바꾸기 전·후 로그를 같이 남겨 정말 좋아졌는지 확인 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "전류 루프 첫 이득: Kp = L·ωc, Ki = R·ωc",
+     "body": "공개 드라이버는 모터의 R·L을 재서 전류 루프 이득을 정합니다.[13] 가상 모터(0.3Ω, 0.5mH)에 대역폭 1kHz를 주면 20kHz 루프에서 5A 목표에 약 0.8ms 만에 닿습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\nR, L, fc = 0.30, 0.0005, 1000\nwc = 2*math.pi*fc\nKp, Ki = L*wc, R*wc\nprint(f'Kp={Kp:.3f} Ki={Ki:.1f}')   # Kp=3.142 Ki=1885.0\ndt, i, integ = 1/20000, 0.0, 0.0\nfor k in range(1, 81):\n    e = 5.0 - i\n    integ += Ki*e*dt\n    i += dt*((Kp*e + integ) - R*i)/L\n    if k in (4, 16, 80):\n        print(f'{k*dt*1e3:.2f} ms i={i:.2f} A')\n# 0.20 ms i=3.95 A / 0.80 ms i=4.98 A / 4.00 ms i=5.00 A"
+    }
+   ],
+   "how_far": "숫자 맞추기를 넘어 **왜 그 값인지 설명하고 다음 사람이 같은 절차로 맞출 수 있게** 남기는 것까지입니다. {추론}",
+   "refs": [
+    9,
+    13
+   ],
+   "study": [
+    "mc-kim",
+    "odrive-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Professional experience with at least one of the following: robotic arms, robotic hands, or humanoid robots.",
+   "short": "일반 모터 드라이버가 아니라 '로봇 관절'을 다뤄 본 사람 — 팔·손·휴머노이드 중 하나.",
+   "why": "AIRoA가 쓰고 만드는 것이 양팔 로봇·로봇 손·휴머노이드입니다.[3][6] 관절은 자세에 따라 중력 부하가 바뀌고, 사람·물체와 닿고, 좁은 공간에 열이 차는 등 산업용 팬·펌프 모터와 조건이 다릅니다 {추론}.",
+   "how_far": "\"셋 중 하나\"라 로봇 팔 하나라도 실제로 제어해 봤으면 됩니다. 연구실·개인 프로젝트로 소형 관절 액추에이터를 돌려 본 경험도 설명할 거리는 됩니다 {추론}.",
+   "refs": [
+    3,
+    6
+   ],
+   "study": [
+    "katz-2016",
+    "modern-robotics"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・At least 3 years of professional experience in real-time embedded software development, including microcontrollers, device drivers, and low-level libraries.",
+   "short": "마이크로컨트롤러 위에서 드라이버·저수준 라이브러리를 직접 짜 온 실무 3년 이상.",
+   "why": "위 업무가 전부 마이크로컨트롤러 펌웨어입니다. 같은 부서 펌웨어 공고도 MCU·SoC·RTOS 경험을 요구합니다.[3]",
+   "level": {
+    "basic": "C 포인터·비트 연산·volatile·인터럽트 · 레지스터 읽고 쓰기",
+    "work": "주변장치 드라이버 직접 작성 · RTOS 작업 나누기 · 부트로더·펌웨어 업데이트",
+    "team": "수십 kHz 인터럽트 안에서 시간 예산 지키기 · 실물 고장 추적"
+   },
+   "how_far": "\"실시간\"이 붙어 있어 단순 IoT 펌웨어보다 **마감 시간을 지키는 코드**를 짜 본 경험이 중요합니다. {추론}",
+   "refs": [
+    3
+   ],
+   "study": [
+    "making-embedded",
+    "freertos-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Strong proficiency in C/C++, with experience implementing low-level peripherals such as timers, ADC, PWM, DMA, and non-volatile memory.",
+   "short": "C/C++로 타이머·ADC·PWM·DMA·비휘발 메모리(플래시) 드라이버를 직접 짤 수 있어야 해서.",
+   "why": "업무 5번의 구조가 바로 이 주변장치들입니다.[1] 비휘발 메모리는 업무 3번의 보정값(엔코더 오프셋·전류 영점)과 설정을 전원이 꺼져도 남기는 곳입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**타이머** — 상보 PWM·데드타임(위아래 스위치가 동시에 켜지지 않게 비우는 시간).",
+     "**ADC** — 타이머 신호로 시작, 여러 채널 동시 변환.",
+     "**DMA** — 순환 버퍼, 전송 완료 인터럽트.",
+     "**플래시** — 보정값을 쓰고 읽기, 쓰는 도중 전원이 나가도 깨지지 않게 두 벌로 {추론}."
+    ]
+   },
+   "refs": [
+    1
+   ],
+   "study": [
+    "making-embedded",
+    "inflearn-pmsm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Practical knowledge of motor-control theory, including FOC/vector control and dq transformation, and experience designing and implementing current, torque, velocity, and position control loops.",
+   "short": "FOC·dq 변환을 이론으로 알고, 전류→속도→위치 루프를 실제로 짜 본 경험.",
+   "why": "업무 1번 그대로입니다. 이 자리는 모터 제어 펌웨어를 시제품부터 양산까지 맡는다고 적혀 있어[2] 남이 짠 라이브러리 설정만이 아니라 **루프를 직접 설계**해야 합니다.",
+   "level": {
+    "basic": "DC 모터 전류·속도 제어 · PI 제어기 · 3상 → dq 변환 식",
+    "work": "PMSM FOC 구현 · SVPWM · 전류 루프 이득을 R·L로 정하기 · 적분기 포화 막기",
+    "team": "휴머노이드 관절용 토크·임피던스 제어까지 관절 드라이버 안에서"
+   },
+   "how_far": "식을 외우는 것보다 **\"토크가 왜 q 전류에 비례하나\", \"엔코더 오프셋이 틀리면 무슨 일이 생기나\"**를 숫자로 설명할 수 있는 수준이 최소선입니다(업무 1번 예시). {추론}",
+   "refs": [
+    2,
+    10
+   ],
+   "study": [
+    "mc-kim",
+    "ti-foc",
+    "inflearn-pmsm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Experience working with encoders and current/voltage sensors, including calibration and synchronization.",
+   "short": "엔코더·전류/전압 센서를 보정하고 읽는 순간을 맞춰 본 경험 — 업무 3번을 해 본 사람.",
+   "why": "업무 3번의 경험 요구입니다. 보정이 틀리면 FOC의 효율이 떨어지고[11], 측정 시점이 어긋나면 전류에 스위칭 잡음이 섞입니다 {추론}.",
+   "actually": {
+    "items": [
+     "증분형(A/B/Z 펄스)과 절대형(SPI 등으로 각도를 받는) 엔코더의 차이와 영점 잡는 법.[12]",
+     "기어가 있는 관절이면 모터 쪽·관절 쪽 엔코더를 둘 다 쓰는 경우의 맞추기 {추론}.",
+     "전류 센서(분류 저항·홀 센서)의 영점·이득 보정.[12]"
+    ]
+   },
+   "refs": [
+    11,
+    12
+   ],
+   "study": [
+    "mathworks-calib",
+    "odrive-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Experience implementing or debugging physical hardware using communication interfaces such as SPI, UART, CAN (FD), RS-485, and EtherCAT.",
+   "short": "보드 안(SPI·UART)과 보드 밖(CAN FD·RS-485·EtherCAT) 통신을 실물에서 잡아 본 경험.",
+   "why": "보드 안에서는 엔코더·게이트 드라이버가 SPI로, 보드 밖으로는 관절끼리·메인 컴퓨터와 버스로 이어집니다.[3][11] 통신 문제는 코드만 봐서는 안 보이고 실물 파형을 봐야 잡힙니다 {추론}.",
+   "how_far": "프로토콜 이름을 아는 것보다 **로직 분석기로 프레임을 찍어 무엇이 틀렸는지 찾아 본** 경험이 핵심입니다.[3]",
+   "refs": [
+    3,
+    11
+   ],
+   "study": [
+    "canfd-cia",
+    "ethercat-dc"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Experience implementing actuator safety mechanisms such as overcurrent, overtemperature, watchdog, and brownout protection.",
+   "short": "업무 4번(보호 장치)을 실제로 넣어 본 경험 — 모터를 태우거나 멈춘 일을 막아 본 사람.",
+   "why": "업무 4번의 경험 요구입니다. 보호 장치는 평소에는 안 보이다가 고장 때만 드러나서, 직접 겪어 본 사람이 놓치는 경우를 압니다 {추론}.",
+   "how_far": "면접에서는 \"어떤 고장을 어떻게 재현해서 보호가 도는지 확인했나\"를 설명할 수 있으면 좋습니다(전류 문턱·온도 문턱·통신 타임아웃).[11][13] {추론}",
+   "refs": [
+    11,
+    13
+   ],
+   "study": [
+    "odrive-docs",
+    "odri-fw"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Business level Japanese",
+   "short": "일본어로 일할 수 있어야 한다 — 영어만 된다는 원티드 머리글과 달리 공고 요건엔 일본어가 있다.",
+   "why": "원티드 공고 머리글은 \"영어 전용 포지션\"이라고 안내하지만, 같은 공고 자격요건과 회사 채용 페이지 원문에는 비즈니스 일본어가 들어 있습니다.[1][2] 같은 부서 펌웨어 공고는 이를 **JLPT N2 이상**으로 적었습니다.[3] 회원사·협력사가 도요타·덴소 등 일본 제조사라 하드웨어 협력이 일본어로 오갈 가능성이 큽니다.[4] {추론}",
+   "how_far": "지원 전에 채용 대행(라프라스)에 일본어 수준을 확인하는 것이 안전합니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Business Level English",
+   "short": "영어로 업무를 볼 수 있어야 한다 — 서류도 영문 이력서만 받는다.",
+   "why": "원티드 공고는 모든 업무가 영어로 진행되고 영문 이력서가 아니면 서류에서 뺀다고 적었습니다.[1] 칩·통신 표준 문서도 대부분 영어입니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "・Relocation to Japan required",
+   "short": "일본으로 이주해 도쿄 사무실에서 일해야 한다 — 원격 근무 자리가 아니다.",
+   "why": "회사 채용 페이지는 근무 형태를 사무실 출근(on-site), 근무지를 헤이와지마로 적었습니다.[2] 실물 보드·로봇을 만져야 하는 일이라 원격이 어렵습니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience developing and shipping motor-control firmware from prototype through mass production.",
+   "short": "시제품 한 대가 아니라 수십·수백 대에 같은 펌웨어를 올려 본 경험.",
+   "why": "AIRoA는 로봇 100대 넘게로 데이터를 모으려 하고[1], 개발 경쟁도 시제품 → 개선 → 양산 단계로 갑니다.[9] 이 자리 소개에도 \"시제품부터 양산까지\" 펌웨어를 맡는다고 적혀 있습니다.[2]",
+   "actually": {
+    "items": [
+     "공장에서 도는 자동 보정·검사 절차 {추론}.",
+     "펌웨어 버전 관리와 현장 업데이트(부트로더) {추론}.",
+     "보드마다 다른 부품 편차를 보정값으로 흡수 {추론}."
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience with brushless DC motors, servo motors, and actuator control.",
+   "short": "BLDC·서보 모터와 감속기를 묶은 액추에이터를 다뤄 본 경험.",
+   "why": "휴머노이드 관절은 보통 BLDC 모터 + 감속기 + 엔코더 + 드라이버를 한 덩어리(액추에이터)로 만듭니다.[20] AIRoA 개발 경쟁의 시제품에도 자체 액추에이터 24축, 준직결 구동(QDD — 감속비를 낮춰 힘을 느끼기 쉽게 한 방식) 모터 관절이 나왔습니다.[9]",
+   "refs": [
+    9,
+    20
+   ],
+   "study": [
+    "katz-2016",
+    "mc-kim"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Understanding of RTOS concepts and hands-on implementation experience.",
+   "short": "제어 인터럽트 밖의 일(통신·로그·진단)을 RTOS 작업으로 나눠 돌릴 수 있어서.",
+   "why": "빠른 전류 루프는 인터럽트에서, 나머지(통신 처리·로그·온도 감시)는 우선순위가 다른 작업으로 나누는 구성이 흔합니다 {추론}. 같은 부서 펌웨어 공고도 RTOS 경험을 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "작업 우선순위·선점, 큐·세마포어로 작업끼리 주고받기.[28]",
+     "우선순위 역전(낮은 작업이 높은 작업을 막는 일) 피하기.[28]",
+     "인터럽트에서 RTOS 함수를 부를 때의 규칙.[28]"
+    ]
+   },
+   "refs": [
+    3,
+    28
+   ],
+   "study": [
+    "freertos-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience with motion control using EtherCAT, CANopen, CiA 402, or similar technologies.",
+   "short": "산업용 서보의 표준 약속(CiA 402)대로 관절을 켜고 끄고 모드를 바꿔 본 경험.",
+   "why": "CiA 402는 서보 드라이브의 상태 기계와 운전 모드를 정한 표준이고, EtherCAT 위에서도 그대로 씁니다.[14] 표준을 따르면 위층 소프트웨어(예: ROS 2 EtherCAT 드라이버)를 다시 짜지 않아도 됩니다 {추론}.",
+   "actually": {
+    "items": [
+     "제어 워드로 상태를 바꾸고 상태 워드로 확인한다(준비 → 켜짐 → 동작 허가, 고장 → 해제).[14]",
+     "운전 모드 — 토크·속도·위치를 정해진 주기로 주는 방식 등이 정의돼 있다.[14]",
+     "주기 데이터(PDO)에 목표값·실제값을 싣는다.[14]"
+    ]
+   },
+   "refs": [
+    14
+   ],
+   "study": [
+    "cia402",
+    "ethercat-dc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Knowledge of real-time control, control-cycle design, latency reduction, and jitter reduction.",
+   "short": "제어 주기를 정하고, 늦게(지연) 또는 들쭉날쭉(지터) 도는 것을 줄일 줄 아는 것.",
+   "why": "전신 제어는 관절마다 같은 박자로 명령이 닿아야 합니다. 그래서 EtherCAT은 장치 시계를 맞추고[16], 관절 드라이버는 인터럽트가 주기 안에 끝나야 합니다.[11]",
+   "examples": [
+    {
+     "title": "평균이 아니라 꼬리를 본다",
+     "body": "1kHz 루프 2,000번을 기록하면 평균은 1000.4µs로 멀쩡하지만 최대는 1182.9µs이고, 1.1ms를 넘긴 주기가 4번 있습니다(가상 데이터로 직접 돌린 출력). 평균만 보면 이 4번을 못 찾습니다.",
+     "lang": "python",
+     "code": "import random, statistics\nrandom.seed(7)\nt, s = 0.0, []\nfor k in range(2000):\n    j = random.gauss(0, 4)\n    if k % 500 == 499: j += 180   # 가끔 다른 일이 끼어든다\n    t += 1000 + j; s.append(t)\ng = sorted(b - a for a, b in zip(s, s[1:]))\nprint(f'mean {statistics.mean(g):.1f} p99 {g[int(.99*(len(g)-1))]:.1f} max {g[-1]:.1f}')\nprint('>1100us:', sum(x > 1100 for x in g))\n# mean 1000.4 p99 1009.8 max 1182.9\n# >1100us: 4"
+    }
+   ],
+   "refs": [
+    11,
+    16
+   ],
+   "study": [
+    "ethercat-dc",
+    "freertos-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience coordinating with the Whole-Body Control layer for torque control, impedance control, admittance control, or similar methods.",
+   "short": "위층 전신 제어와 함께 토크·임피던스·어드미턴스 제어를 맞춰 본 경험.",
+   "why": "업무 8번의 경험 요구입니다. 임피던스 제어는 \"움직임을 받으면 힘을 낸다\", 어드미턴스 제어는 \"힘을 받으면 움직임을 낸다\"로 방향이 반대라[19][29], 관절 드라이버가 토크를 잘 내는지(임피던스)·위치를 잘 따라가는지(어드미턴스)에 따라 고르는 방식이 달라집니다 {추론}.",
+   "refs": [
+    19,
+    29
+   ],
+   "study": [
+    "modern-robotics",
+    "hogan"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience using Python or similar tools for log analysis, validation automation, and test-tool development.",
+   "short": "펌웨어 로그를 파이썬으로 분석하고, 보정·검증을 자동으로 돌리는 도구를 만들 수 있어서.",
+   "why": "업무 7번의 기록과 3번의 보정 파이프라인을 사람이 매번 손으로 볼 수는 없습니다. 공개 모터 드라이버도 파이썬 도구로 보정·설정을 돌립니다.[13]",
+   "actually": {
+    "items": [
+     "로그를 받아 주기 지터·전류 응답을 그래프로(위 지터 예시).",
+     "보정 → 저장 → 확인을 한 번에 돌리는 스크립트.[13]",
+     "보드마다 같은 검사를 돌려 합격·불합격을 남기는 도구 {추론}."
+    ]
+   },
+   "refs": [
+    13
+   ],
+   "study": [
+    "odrive-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience designing and validating control models using MATLAB/Simulink or similar tools.",
+   "short": "실물에 올리기 전에 제어기를 시뮬레이션 모델로 먼저 설계·검증해 본 경험.",
+   "why": "모터를 태우지 않고 이득·보호 로직을 먼저 시험할 수 있습니다. 매스웍스는 모터 제어 블록셋으로 센서 보정까지 모델에서 다루는 절차를 공개합니다.[12] 국내 교재·강의도 시뮬링크로 FOC를 실습합니다.",
+   "refs": [
+    12
+   ],
+   "study": [
+    "mc-kim",
+    "inflearn-pmsm",
+    "mathworks-calib"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Experience using physics simulators such as MuJoCo, Isaac, or Pinocchio.",
+   "short": "로봇 전체를 물리 시뮬레이터로 돌려 관절에 걸리는 토크를 미리 볼 수 있어서.",
+   "why": "MuJoCo는 접촉이 많은 로봇을 빠르게 시뮬레이션하는 엔진이고[26], Pinocchio는 관절 토크·동역학을 계산하는 라이브러리입니다.[27] 관절 드라이버 쪽에서는 \"이 동작이면 이 관절에 몇 Nm가 걸리나\"를 미리 알아 전류 한도·열을 따져 볼 수 있습니다 {추론}. 같은 회사에 시뮬레이션 엔지니어 공고가 따로 있습니다.[24]",
+   "refs": [
+    24,
+    26,
+    27
+   ],
+   "study": [
+    "mujoco-docs",
+    "pinocchio"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "・Ability to read technical documentation in English and experience communicating technically with overseas vendors.",
+   "short": "칩·모터·통신 부품 회사의 영어 문서를 읽고, 해외 공급사와 직접 기술 문의를 주고받을 수 있어서.",
+   "why": "모터 제어 칩·EtherCAT 표준 문서·드라이버 칩 데이터시트가 거의 영어입니다.[14][16] AIRoA는 남의 로봇 하드웨어를 평가·통합·수정하는 일도 한다고 적어[3], 해외 로봇 회사와 오가는 일이 생깁니다 {추론}.",
+   "refs": [
+    3,
+    14,
+    16
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "오실로스코프 앞에서 파형을 보며 원인을 좁히는 일이 즐거운 사람",
+   "AI 로봇 붐의 맨 아래층(모터)을 맡고 싶은 임베디드 개발자",
+   "자체 로봇을 시제품부터 양산까지 만들어 보고 싶은 사람[2][3]",
+   "오픈소스 로봇 소프트웨어 기여를 권장하는 곳을 원하는 사람[1]"
+  ],
+  "hard": [
+   "영어·일본어 둘 다 비즈니스 수준이 요구되고 일본으로 이주해야 한다[1][3]",
+   "출근 근무 — 실물 보드와 로봇이 사무실에 있다[2]",
+   "정부 사업(2025~2029년도 계획)으로 돈을 받는 조직이라 사업 기간 뒤 계획은 공고에 없다[7]",
+   "AI 연구 조직이라 펌웨어 쪽 동료·선배가 적을 수 있다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "토크는 왜 q 전류에 비례하나요? 엔코더 오프셋이 30° 틀리면 무슨 일이 생기나요?",
+   "a": "업무 1·3번의 핵심. 틀린 오프셋은 같은 전류로 토크가 덜 나온다.[10][11]"
+  },
+  {
+   "q": "전류 루프 20kHz, 인터럽트 하나에서 무엇을 어떤 순서로 하나요? 시간이 넘치면?",
+   "a": "타이머 → ADC → DMA → 인터럽트 구조와 시간 예산.[11]"
+  },
+  {
+   "q": "새 보드에 처음 전원을 넣을 때 순서를 말해 보세요.",
+   "a": "자체 로봇을 사내 개발하는 조직이라 보드 브링업이 반복된다.[3]"
+  },
+  {
+   "q": "과전류 보호를 잡음에 안 걸리게 하면서 늦지 않게 하려면?",
+   "a": "소프트·하드 상한, 연속 판정, 하드웨어 비교기.[13]"
+  },
+  {
+   "q": "관절 명령이 50ms 동안 안 오면 펌웨어는 어떻게 해야 하나요?",
+   "a": "통신 타임아웃 → 안전 정지 → 다시 켜는 절차.[11][14]"
+  },
+  {
+   "q": "임피던스 제어와 어드미턴스 제어 중 우리 관절에는 무엇이 맞을까요?",
+   "a": "전신 제어 팀과 맞추는 업무 8번.[19][29]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "원티드 · [AIRoA] Robotics Control Engineer (Low-Level)_근무지 일본",
+   "url": "https://www.wanted.co.kr/wd/400792",
+   "kind": "posting",
+   "date": "2026-12-01",
+   "note": "LAPRAS Global Bridge 채용 — 업무·요건·연봉·복지·근무지"
+  },
+  {
+   "n": 2,
+   "title": "AIRoA 채용(Workable) · R&D-036 Robotics Control Engineer (Low-Level / Motor control)",
+   "url": "https://apply.workable.com/ai-robot-association/jobs/view/D45B156AB2",
+   "kind": "posting",
+   "date": "2026-07-30",
+   "note": "회사 채용 페이지 원문 — 개발 부문, 출근 근무, 헤이와지마"
+  },
+  {
+   "n": 3,
+   "title": "AIRoA 채용(Workable) · R&D-031 Firmware / Embedded Software Engineer (Robotics)",
+   "url": "https://apply.workable.com/ai-robot-association/jobs/view/724FC610A7",
+   "kind": "posting",
+   "date": "2026-06-16",
+   "note": "같은 부서 — 자체 휴머노이드·양팔 로봇·로봇 손 사내 개발, JLPT N2, 오실로스코프·로직 분석기"
+  },
+  {
+   "n": 4,
+   "title": "AIRoA 공식 사이트",
+   "url": "https://airoa.org/ja/",
+   "kind": "company",
+   "note": "목표·회원사·주소"
+  },
+  {
+   "n": 5,
+   "title": "AIRoA · 프로젝트 소개",
+   "url": "https://airoa.org/project/",
+   "kind": "company",
+   "note": "2025년도 HSR 데이터 약 8만 시간, 양팔 이동 로봇 G2 등"
+  },
+  {
+   "n": 6,
+   "title": "AIRoA · AIRoA-0 공개",
+   "url": "https://airoa.org/updates/20261106/832/",
+   "kind": "company",
+   "date": "2026-11-06",
+   "note": "오픈 로봇 기반 모델 — 양팔 플랫폼 4종에서 시험"
+  },
+  {
+   "n": 7,
+   "title": "NEDO 보도자료 · 로보틱스 분야 생성 AI 기반 모델용 데이터 플랫폼 개발",
+   "url": "https://www.nedo.go.jp/news/press/AA5_101877.html",
+   "kind": "news",
+   "date": "2025-08-08",
+   "note": "205억 엔, 2025~2029년도, 실행 기관 AIRoA"
+  },
+  {
+   "n": 8,
+   "title": "MONOist · 기반 모델 구축을 목표로 한 AIRoA 발족",
+   "url": "https://monoist.itmedia.co.jp/mn/spv/2503/28/news133.html",
+   "kind": "news",
+   "date": "2025-03-28"
+  },
+  {
+   "n": 9,
+   "title": "MONOist · 국산 범용 로봇 개발 경쟁 7개사 시제품 공개",
+   "url": "https://monoist.itmedia.co.jp/mn/spv/2609/17/news053.html",
+   "kind": "news",
+   "date": "2026-09-17",
+   "note": "자체 액추에이터 24축·QDD 모터 관절 시제품, 단계 일정"
+  },
+  {
+   "n": 10,
+   "title": "TI 응용 보고서 · Field Orientated Control of 3-Phase AC-Motors (BPRA073)",
+   "url": "https://www.ti.com/lit/an/bpra073/bpra073.pdf",
+   "kind": "reference",
+   "date": "1998-02"
+  },
+  {
+   "n": 11,
+   "title": "Open Dynamic Robot Initiative · 듀얼 모터 토크 제어 펌웨어 문서",
+   "url": "https://open-dynamic-robot-initiative.github.io/mw_dual_motor_torque_ctrl/",
+   "kind": "reference",
+   "note": "공개 로봇 관절 드라이버 — 모터 정렬·주파수(PWM 20~45kHz, 제어 10~15kHz, 속도 1kHz)·CAN 타임아웃·오류 코드. 지금은 유지보수 중단"
+  },
+  {
+   "n": 12,
+   "title": "MathWorks · 전류 센서 ADC 오프셋과 위치 센서 오프셋 보정",
+   "url": "https://www.mathworks.com/help/mcb/gs/current-sensor-adc-pos-sensor-calib.html",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "ODrive 문서 · odrivetool 설정(모터·엔코더 보정, 전류 한도, 서미스터)",
+   "url": "https://docs.odriverobotics.com/v/latest/guides/odrivetool-setup.html",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "CAN in Automation · CiA 402 드라이브·모션 제어 장치 프로파일",
+   "url": "https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "CAN in Automation · CAN FD의 기본 개념",
+   "url": "https://www.can-cia.org/can-knowledge/can-fd-the-basic-idea",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Beckhoff Information System · EtherCAT 분산 클록",
+   "url": "https://infosys.beckhoff.com/content/1033/ethercatsystem/2469118347.html",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "ST 위키 · Getting started with WDG(워치독)",
+   "url": "https://wiki.st.com/stm32mcu/wiki/Getting_started_with_WDG",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "AIRoA 채용(Workable) · 회사 채용 목록",
+   "url": "https://apply.workable.com/ai-robot-association/",
+   "kind": "posting",
+   "note": "2026-12 기준 53개 자리, 근무지 시즈오카 스소노·도쿄 헤이와지마"
+  },
+  {
+   "n": 19,
+   "title": "Hogan · Impedance Control: An Approach to Manipulation (Part I)",
+   "url": "https://doi.org/10.1115/1.3140702",
+   "kind": "reference",
+   "date": "1985-03"
+  },
+  {
+   "n": 20,
+   "title": "Katz · Low cost, high performance actuators for dynamic robots (MIT 학위논문)",
+   "url": "https://dspace.mit.edu/handle/1721.1/105580",
+   "kind": "reference",
+   "date": "2016",
+   "note": "로봇 관절 모듈의 FOC·토크·위치·임피던스 제어"
+  },
+  {
+   "n": 21,
+   "title": "일본 국세청 · 2024년분 민간급여실태통계조사",
+   "url": "https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2024/minkan.htm",
+   "kind": "reference",
+   "date": "2025-09",
+   "note": "1년 근무 급여소득자 평균 478만 엔"
+  },
+  {
+   "n": 22,
+   "title": "원티드 · [AIRoA] Firmware / Embedded Software Engineer_근무지 일본",
+   "url": "https://www.wanted.co.kr/wd/400788",
+   "kind": "posting",
+   "note": "같은 회사 — 연봉 600만~1,200만 엔"
+  },
+  {
+   "n": 23,
+   "title": "도쿄유통센터(TRC) · 교통 안내",
+   "url": "https://www.lnews.jp/trc/access.html",
+   "kind": "reference",
+   "note": "도쿄 모노레일 류쓰센터역 도보 1분"
+  },
+  {
+   "n": 24,
+   "title": "원티드 · [AIRoA] R&D-033 Robotics Simulation Engineer_근무지 일본",
+   "url": "https://www.wanted.co.kr/wd/400790",
+   "kind": "posting",
+   "note": "같은 회사 — 연봉 800만~1,500만 엔"
+  },
+  {
+   "n": 25,
+   "title": "원티드 · [AIRoA] R&D-012 Research Scientist (VLAs)_근무지 일본",
+   "url": "https://www.wanted.co.kr/wd/400781",
+   "kind": "posting",
+   "note": "같은 회사 — 연봉 800만~2,000만 엔"
+  },
+  {
+   "n": 26,
+   "title": "MuJoCo 공식 문서",
+   "url": "https://mujoco.readthedocs.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "Pinocchio (stack-of-tasks) GitHub",
+   "url": "https://github.com/stack-of-tasks/pinocchio",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "FreeRTOS 공식 문서",
+   "url": "https://www.freertos.org/Documentation/00-Overview",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Lynch · Park — Modern Robotics (무료 PDF, 11장 로봇 제어)",
+   "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "AIRoA 자체 액추에이터·드라이버 보드의 구조(칩·제어 주기·통신 약속)는 공개되지 않아, 공개된 로봇 관절 드라이버(ODRI·ODrive)와 표준 문서로 \"보통 이런 것\"을 보였습니다. 원티드 머리글은 영어 전용이라고 하지만 자격요건에는 일본어가 있어 지원 전에 확인이 필요합니다. 연봉은 엔화 그대로 실었습니다(원화 값은 환율에 따라 달라 싣지 않음). 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "mc-kim",
+   "title": "모터제어",
+   "by": "김상훈 · 복두출판사 · 2024",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000007112474",
+   "why": "DC 모터 전류·속도 제어 → BLDC → dq 모델 → PMSM 벡터 제어 → 전류 제어기 → PWM 인버터(데드타임·상전류 측정) → 엔코더 순서라 업무 1·3·5번을 한국어로 한 번에 잡는다. 시뮬링크 예제 포함."
+  },
+  {
+   "id": "inflearn-pmsm",
+   "title": "PMSM 벡터제어 완전정복 - 이론, Matlab, STM32 실습까지!",
+   "by": "제어쟁이 · 인프런",
+   "kind": "course",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.inflearn.com/course/pmsm-%EB%B2%A1%ED%84%B0%EC%A0%9C%EC%96%B4-%EC%99%84%EC%A0%84%EC%A0%95%EB%B3%B5-%EC%9D%B4%EB%A1%A0-ma",
+   "why": "dq 변환·전류 PI·SVPWM을 이론 → 시뮬링크 → STM32 실습으로 잇는다. 타이머·ADC·PWM을 실제 보드에서 엮는 업무 5번 연습. 값이 비싸니 책으로 이론을 먼저 본 뒤 고른다."
+  },
+  {
+   "id": "ti-foc",
+   "title": "Field Orientated Control of 3-Phase AC-Motors (BPRA073)",
+   "by": "Texas Instruments · 1998",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ti.com/lit/an/bpra073/bpra073.pdf",
+   "why": "FOC가 왜 3상을 한 덩어리로 다루는지, Clarke·Park 변환과 공간 벡터 PWM을 20여 쪽으로. 업무 1번의 첫 그림."
+  },
+  {
+   "id": "odri-fw",
+   "title": "mw_dual_motor_torque_ctrl 문서",
+   "by": "Open Dynamic Robot Initiative",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://open-dynamic-robot-initiative.github.io/mw_dual_motor_torque_ctrl/",
+   "why": "실제 사족·이족 로봇 관절에 쓴 공개 드라이버 펌웨어. 제어 주파수 설계·모터 정렬·CAN 메시지·타임아웃·오류 코드가 이 공고의 업무 3~7번과 그대로 겹친다."
+  },
+  {
+   "id": "odrive-docs",
+   "title": "ODrive Documentation",
+   "by": "ODrive Robotics",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.odriverobotics.com/v/latest/guides/odrivetool-setup.html",
+   "why": "모터 R·L 측정 → 전류 이득, 엔코더 오프셋 보정, 소프트·하드 전류 한도, 서미스터 과열 보호, 전압 트립을 실제 설정 이름으로 본다. 업무 3·4·9번."
+  },
+  {
+   "id": "mathworks-calib",
+   "title": "Current Sensor ADC Offset and Position Sensor Calibration",
+   "by": "MathWorks · Motor Control Blockset",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.mathworks.com/help/mcb/gs/current-sensor-adc-pos-sensor-calib.html",
+   "why": "전류 영점과 엔코더 오프셋을 재는 단계가 짧게 정리돼 있다. 업무 3번 보정 파이프라인의 뼈대."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "why": "회로도 읽기·주변장치·인터럽트·디버깅·전력처럼 마이크로컨트롤러 펌웨어 실무 전반. 자격요건 2·3번(실시간 임베디드 3년, 주변장치 구현)의 바탕."
+  },
+  {
+   "id": "freertos-docs",
+   "title": "FreeRTOS Documentation",
+   "by": "FreeRTOS 공식",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.freertos.org/Documentation/00-Overview",
+   "why": "작업·우선순위·큐·세마포어·인터럽트 안 규칙. 우대사항의 RTOS 줄."
+  },
+  {
+   "id": "cia402",
+   "title": "CiA 402 series: CANopen device profile for drives and motion control",
+   "by": "CAN in Automation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.can-cia.org/can-knowledge/cia-402-series-canopen-device-profile-for-drives-and-motion-control",
+   "why": "서보 드라이브 표준이 무엇을 정하는지(상태 기계·운전 모드·PDO) 한 쪽으로. 표준 원문 PDF는 회원 로그인이 필요하다."
+  },
+  {
+   "id": "canfd-cia",
+   "title": "CAN FD – The basic idea",
+   "by": "CAN in Automation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.can-cia.org/can-knowledge/can-fd-the-basic-idea",
+   "why": "64바이트 데이터·데이터 구간 속도 전환 같은 CAN FD의 차이를 짧게."
+  },
+  {
+   "id": "ethercat-dc",
+   "title": "EtherCAT System Documentation — Distributed Clocks",
+   "by": "Beckhoff",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://infosys.beckhoff.com/content/1033/ethercatsystem/2469118347.html",
+   "why": "EtherCAT이 여러 관절의 시계를 어떻게 맞추나 — 지터 줄이기 우대사항과 통신 업무의 바탕."
+  },
+  {
+   "id": "modern-robotics",
+   "title": "Modern Robotics: Mechanics, Planning, and Control",
+   "by": "Kevin M. Lynch · Frank C. Park · Cambridge University Press · 2017",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://hades.mech.northwestern.edu/index.php/Modern_Robotics",
+   "why": "11장 로봇 제어에서 토크·힘·임피던스 제어를 관절 수준까지. 저자 페이지에서 무료 PDF를 받고, 한국어판(에이콘출판)도 있다. 업무 8번·우대사항 임피던스 줄."
+  },
+  {
+   "id": "hogan",
+   "title": "Impedance Control: An Approach to Manipulation",
+   "by": "Neville Hogan · ASME J. Dynamic Systems, Measurement, and Control · 1985",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1115/1.3140702",
+   "why": "임피던스 제어의 원전. 전신 제어 팀과 말이 통하려면 기본 생각을 여기서 잡는다."
+  },
+  {
+   "id": "katz-2016",
+   "title": "Low cost, high performance actuators for dynamic robots",
+   "by": "Benjamin G. Katz · MIT · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://dspace.mit.edu/handle/1721.1/105580",
+   "why": "로봇 관절 액추에이터(모터+감속기+드라이버)를 위치 센서·전력 회로·FOC·임피던스 제어까지 한 사람이 만든 기록. 휴머노이드 관절이 어떻게 생겼는지 감을 잡는다."
+  },
+  {
+   "id": "mujoco-docs",
+   "title": "MuJoCo Documentation",
+   "by": "Google DeepMind",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://mujoco.readthedocs.io/",
+   "why": "로봇 모델을 불러와 관절 토크를 보는 시뮬레이터. 우대사항의 물리 시뮬레이터 줄."
+  },
+  {
+   "id": "pinocchio",
+   "title": "Pinocchio",
+   "by": "stack-of-tasks · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://github.com/stack-of-tasks/pinocchio",
+   "why": "자세·가속도에서 관절 토크를 계산(역동역학)하는 라이브러리. 관절에 걸릴 토크로 전류 한도를 따져 볼 때."
+  },
+  {
+   "id": "airoa-0",
+   "title": "AIRoA-0 공개 글",
+   "by": "AIRoA · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://airoa.org/updates/20261106/832/",
+   "why": "이 회사가 어떤 로봇으로 무슨 모델을 만드는지. 지원 전에 회사가 하는 일을 한 번에 본다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사와 자리 이해",
+   "time": "2~3일",
+   "goal": "AIRoA가 무엇을 만들고, 관절 드라이버가 전체 제어 층에서 어디에 있는지 말할 수 있다.",
+   "resources": [
+    "airoa-0",
+    "ti-foc"
+   ],
+   "task": "업무 1번의 '관절 한 개의 제어 층' 6단을 내 말로 다시 그리고, 층마다 주기(몇 Hz)를 추정해 적는다."
+  },
+  {
+   "title": "모터 제어 이론",
+   "time": "3~4주",
+   "goal": "dq 모델과 FOC를 식으로 설명하고, R·L로 전류 루프 이득을 정할 수 있다.",
+   "resources": [
+    "mc-kim",
+    "ti-foc"
+   ],
+   "task": "파이썬으로 가상 PMSM(R·L·극수·역기전력)을 만들고 FOC 전류 루프 → 속도 루프를 닫아 계단 응답을 그린다. 엔코더 오프셋을 0·15·30°로 바꿔 토크 차이를 표로."
+  },
+  {
+   "title": "마이크로컨트롤러에서 돌리기",
+   "time": "4~6주",
+   "goal": "타이머·ADC·DMA·인터럽트를 엮어 실물 BLDC 모터를 FOC로 돌린다.",
+   "resources": [
+    "making-embedded",
+    "inflearn-pmsm",
+    "odri-fw"
+   ],
+   "task": "STM32 같은 개발 보드 + 저전압 모터 드라이버 보드로 20kHz PWM 중앙 시점 ADC → 전류 루프를 돌리고, 인터럽트 실행 시간을 GPIO 토글로 오실로스코프에 찍는다."
+  },
+  {
+   "title": "보정·보호·통신",
+   "time": "3~4주",
+   "goal": "자동 보정, 과전류·과열·통신 타임아웃 보호, CAN FD 명령/상태 메시지를 갖춘 관절 드라이버를 만든다.",
+   "resources": [
+    "odrive-docs",
+    "mathworks-calib",
+    "canfd-cia",
+    "cia402"
+   ],
+   "task": "명령 하나로 전류 영점·엔코더 오프셋을 재서 플래시에 저장하고, 과전류(연속 N번)·서미스터 과열·명령 50ms 끊김에 PWM을 끄는 기능을 넣는다. 고장마다 오류 코드를 CAN으로 내보내고 파이썬으로 받아 기록."
+  },
+  {
+   "title": "로봇 관절답게",
+   "time": "계속",
+   "goal": "드라이버 안에서 임피던스 제어를 돌리고, 시뮬레이터로 관절 토크를 미리 볼 수 있다.",
+   "resources": [
+    "modern-robotics",
+    "hogan",
+    "katz-2016",
+    "mujoco-docs",
+    "pinocchio",
+    "ethercat-dc",
+    "freertos-docs"
+   ],
+   "task": "모터에 막대를 달아 강성·감쇠를 바꿔 가며 손으로 밀어 보는 임피던스 제어를 만들고, MuJoCo의 같은 막대 모델과 토크 곡선을 비교한다. 제어 주기 로그로 p99 지터를 잰다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **연 600만~1,200만 엔**. 같은 회사 AI·연구 자리(최대 1,500만~2,000만 엔)보다 상단이 낮고, 일본 급여소득자 평균(478만 엔)보다는 높다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉",
+    "value": "600만~1,200만 엔",
+    "basis": "공고 · 2026년",
+    "note": "원티드 공고의 연봉 범위. 수습 3개월도 같은 조건 [1]"
+   },
+   {
+    "label": "같은 회사 펌웨어·임베디드 공고",
+    "value": "600만~1,200만 엔",
+    "basis": "공고 · 2026년",
+    "note": "같은 부서 비슷한 자리 — 범위가 똑같다 [22]"
+   },
+   {
+    "label": "같은 회사 시뮬레이션 엔지니어 공고",
+    "value": "800만~1,500만 엔",
+    "basis": "공고 · 2026년",
+    "note": "[24]"
+   },
+   {
+    "label": "같은 회사 VLA 연구원 공고",
+    "value": "800만~2,000만 엔",
+    "basis": "공고 · 2026년",
+    "note": "AI 모델 쪽 자리의 상단 [25]"
+   },
+   {
+    "label": "일본 급여소득자 평균",
+    "value": "478만 엔",
+    "basis": "공공 통계 · 2024년",
+    "note": "일본 국세청 민간급여실태통계, 1년 내내 일한 모든 업종·연령의 평균이라 이 자리와 직접 비교하는 값은 아니다 [21]"
+   }
+  ],
+  "how": "AIRoA는 비영리 법인(일반사단법인)이라 사업보고서 평균 급여 같은 공시 숫자가 없다 {추론}. 범위 안 어디가 될지는 서류·면접 1~2회 뒤 정해진다 [1]. 원화 값은 환율에 따라 크게 달라 싣지 않았다 — 일본 생활비·세금·통근수당(월 5만 엔까지)을 같이 따져 본다 [1] {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "근무 시간",
+    "detail": "플렉스타임(하루 8시간·휴게 1시간), 코어 타임 11:00~16:00. 잔업 있음"
+   },
+   {
+    "name": "휴일",
+    "detail": "주 2일(토·일)"
+   },
+   {
+    "name": "교육",
+    "detail": "OJT, 해외 포함 외부 컨퍼런스 참가, 외부 교육 지원, 컴플라이언스·보안 교육"
+   },
+   {
+    "name": "평가",
+    "detail": "반년마다 연 2회"
+   },
+   {
+    "name": "공부",
+    "detail": "사내 스터디·사내 도서관, 도서 구입 지원"
+   },
+   {
+    "name": "식사",
+    "detail": "점심·간식 보조, 음료 무료"
+   },
+   {
+    "name": "통근",
+    "detail": "통근수당 월 5만 엔까지"
+   },
+   {
+    "name": "행사",
+    "detail": "매달 전사 행사(AIRoA Circle·친목), 패밀리 데이, AIRoA 셔츠 등 지급"
+   },
+   {
+    "name": "보험",
+    "detail": "사회보험 전부 가입"
+   },
+   {
+    "name": "수습",
+    "detail": "3개월, 정규와 같은 조건"
+   }
+  ],
+  "note": "원티드 공고의 복리후생 칸(2026-12-01 게시)이다 [1]. 회사 채용 페이지 원문은 복지를 문장으로만 적었다 [2]."
+ },
+ "location": {
+  "name": "AIRoA 도쿄 사무실 (도쿄유통센터 A동)",
+  "address": "東京都大田区平和島6-1-1 東京流通センターA棟 AW4-5・AW4-6 (도쿄도 오타구 헤이와지마 6-1-1)",
+  "postal": "143-0006",
+  "map_url": "https://map.naver.com/p/search/%E6%9D%B1%E4%BA%AC%E9%83%BD%E5%A4%A7%E7%94%B0%E5%8C%BA%E5%B9%B3%E5%92%8C%E5%B3%B66-1-1%20%E6%9D%B1%E4%BA%AC%E6%B5%81%E9%80%9A%E3%82%BB%E3%83%B3%E3%82%BF%E3%83%BC",
+  "near": "도쿄 모노레일 류쓰센터역 도보 1분, 게이큐 헤이와지마역 도보 15분 [23]",
+  "note": "공고의 근무지와 회사 사이트의 주소가 같다 [1][4]. 회사는 시즈오카 스소노에도 근무지가 있지만 이 자리는 헤이와지마다 [2][18]."
+ }
+}

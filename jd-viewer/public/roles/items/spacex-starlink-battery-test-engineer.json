@@ -1,0 +1,1295 @@
+{
+ "id": "spacex-starlink-battery-test-engineer",
+ "company": "SpaceX",
+ "role": "배터리 시험 엔지니어 — 스타링크 위성",
+ "team": "Starlink Development Battery Test",
+ "jobs": [
+  "ats-greenhouse:spacex:8943765002",
+  "ats-greenhouse:spacex:8831170002"
+ ],
+ "researched_at": "2026-12-10",
+ "tldr": {
+  "what": "스타링크 위성에 들어갈 **차세대 배터리 셀·팩을 시험**하는 자리입니다. 시험 지그·데이터 수집 장치·남용 시험실·진공 챔버를 직접 만들고, 새 셀이 위성 수명 내내 궤도에서 안전하게 도는지 판단할 시험 묶음을 짭니다.[1]",
+  "env": "위성은 하루 약 15번 쉬지 않고 충방전하고, 팩은 NMC 원통형 2170 셀로 만든다고 SpaceX 엔지니어가 발표했습니다.[4] 근무지는 미국 워싱턴주 레드먼드이고, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][15]",
+  "oneline": "소프트웨어 자리가 아니라 **기계공학 기반 하드웨어 시험** 자리입니다. 개발자에게 닿는 곳은 데이터 수집·사이클러 자동화(Python)와 시험 데이터 분석입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Create test fixturing concepts, fabrication drawings, wiring schematics, and to establish mechanical, thermal, and electrical tests necessary for rapid development of battery packs and cells",
+   "short": "셀·팩을 붙잡을 시험 지그를 구상하고 도면·배선도를 그려 기계·열·전기 시험을 세우는 일.",
+   "why": "공고는 이 팀을 스타링크 차세대 배터리를 시험해 신뢰성을 높이는 R&D 그룹이라고 소개하고, 시험 장비를 직접 설계·제작한다고 적었습니다.[1] 스타링크 위성은 태양전지판 두 장과 대용량 배터리로 전력을 얻습니다.[5] SpaceX 엔지니어의 2025년 발표를 옮긴 기사에 따르면 위성 한 대의 배터리는 약 11kWh, 팩 에너지 밀도는 230Wh/kg 이 넘고, 원통형 2170 셀(지름 21mm·길이 70mm)을 씁니다.[4]",
+   "actually": {
+    "intro": "시험 지그(fixture)는 시험하는 동안 셀·팩을 정해진 자세로 붙잡고 센서·전선을 연결해 주는 틀입니다.",
+    "items": [
+     "**기계 시험** — 진동대·충격 시험에 팩을 고정하는 브래킷. 발사 때 흔들림을 흉내 낸다. {추론}",
+     "**열 시험** — 셀을 차갑거나 뜨거운 판에 붙여 온도를 바꾼다. 궤도의 팩은 셀끼리 온도 차를 5°C 안으로 유지하도록 설계됐다.[4]",
+     "**전기 시험** — 충방전기(사이클러)와 셀을 잇는 전선·커넥터·퓨즈 배선도.[1]",
+     "**도면** — 기계 공장이 그대로 깎을 수 있는 제작 도면과 공차. {추론}"
+    ]
+   },
+   "how_far": "무엇을 재야 하는지는 비행 엔지니어링 팀과 함께 정하고, 그걸 재는 장치를 처음부터 끝까지 만드는 것이 이 자리입니다.[1]",
+   "study": [
+    "spacex-batt-talk",
+    "nx"
+   ],
+   "refs": [
+    1,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create test stand concepts, fabrication drawings, wiring schematics, and instrumentation lists",
+   "short": "시험대(test stand)를 구상하고 제작 도면·배선도·센서 목록까지 만드는 일.",
+   "why": "이 공고의 팀은 스타링크 차세대 하드웨어(새 구조물·부품·기구)를 시험해 개발 기간을 줄이고 신뢰성을 높이는 R&D 그룹이고, 시험 장비를 직접 설계·제작·설치한다고 적었습니다.[23] 배터리 시험 공고의 첫 줄과 같은 일을 배터리 대신 구조·기구에 하는 것입니다.[1][23]",
+   "actually": {
+    "intro": "시험대는 시험할 물건을 붙잡고, 힘·압력·열을 주고, 그 결과를 재는 장치 한 벌입니다.",
+    "items": [
+     "**구상** — 어떤 하중을 어느 방향으로 줄지, 무엇이 부서지면 어디로 튀는지 스케치한다. {추론}",
+     "**제작 도면** — 공장이 그대로 깎고 용접할 수 있는 치수·공차. {추론}",
+     "**배선도** — 센서·밸브·전원이 데이터 수집 장치의 어느 채널에 붙는지.[23]",
+     "**센서 목록(instrumentation list)** — 채널 번호·센서 종류·측정 범위·단위·위치를 한 표로. 센서마다 읽는 법이 달라 표에 적어 둔다.[11][12] {추론}"
+    ]
+   },
+   "how_far": "무엇을 시험할지는 비행 엔지니어링 팀과 정하고, 그걸 재는 장치를 처음부터 끝까지 만드는 것이 이 자리입니다.[23]",
+   "study": [
+    "nx",
+    "ni-temp"
+   ],
+   "refs": [
+    1,
+    11,
+    12,
+    23
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain test facilities including abuse testing chambers and vacuum chambers",
+   "short": "셀을 일부러 망가뜨리는 남용 시험실과 우주처럼 공기를 뺀 진공 챔버를 만들고 관리하는 일.",
+   "why": "SpaceX 발표를 옮긴 기사는 셀 옆면 파열과 팩 안 열폭주(셀 하나가 타며 옆 셀로 번지는 것) 시험을 많이 한다고 전합니다. 진공에서는 셀이 부풀거나 새고, 플라스틱·접착제에서 가스가 나오며, 열폭주 때 플라즈마 아크까지 본다고 했습니다.[4] 같은 회사 로켓·우주선 배터리 공고에도 환경 시험·남용 시험 캠페인이 업무로 적혀 있습니다.[3]",
+   "actually": {
+    "items": [
+     "**남용 시험(abuse test)** — 못 관통·압착·외부 단락·과충전처럼 일부러 고장을 내 불이 나는지 본다. 자동차 배터리 기준 SAE J2464 에 이런 항목이 있다.[7]",
+     "**진공 챔버** — 공기를 빼 궤도 환경을 만든다. 운송 기준 UN 38.3 의 T.1 은 11.6kPa(약 15km 상공)에서 6시간 이상 두는데, 궤도는 그보다 훨씬 낮은 압력이다.[8] {추론}",
+     "**시설 관리** — 배기·소화 장치, 파편 막이, 챔버 펌프와 압력계 점검. {추론}"
+    ]
+   },
+   "study": [
+    "sae-j2464",
+    "un383"
+   ],
+   "refs": [
+    3,
+    4,
+    7,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish safety protocols for high voltage applications and various destructive tests of battery cells",
+   "short": "고전압 작업과 셀을 터뜨리는 시험에서 사람이 다치지 않게 절차를 세우는 일.",
+   "why": "열폭주 시험은 일부러 셀에 불을 내는 일이라 절차가 곧 안전입니다.[4] NASA 는 유인 우주선 배터리에 대해 별도 안전 요건(JSC-20793)을 두고, 배터리를 지상에서 다루는 사람에게도 안전해야 한다고 정의합니다.[6]",
+   "actually": {
+    "items": [
+     "시험 전 점검표 — 연결·센서·소화 장치·대피 경로. {추론}",
+     "원격 조작 — 위험한 시험은 사람이 밖에서 버튼으로 돌린다. {추론}",
+     "자동 중지 조건 — 온도·전압이 정한 선을 넘으면 장비가 스스로 멈춘다. {추론}",
+     "사고 뒤 처리 — 터진 셀의 잔해를 안전하게 옮기고 버리는 순서. {추론}"
+    ]
+   },
+   "how_far": "회사 안전팀의 큰 규칙 아래에서, 이 시험실에 맞는 구체 절차를 쓰고 지키게 하는 몫입니다. {추론}",
+   "study": [
+    "jsc-20793"
+   ],
+   "refs": [
+    4,
+    6
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design test fixtures and data acquisition systems",
+   "short": "시험 지그와, 센서 값을 컴퓨터로 모으는 데이터 수집(DAQ) 장치를 설계하는 일 — 코드가 닿는 곳.",
+   "why": "같은 회사의 스타십 배터리 시험 공고는 여러 시험대의 데이터를 모으고 해석하는 자동화·분석 소프트웨어를 직접 쓰라고 적었습니다.[2] 이 공고의 기술 칸에도 Python 이 걸려 있습니다.[1]",
+   "actually": {
+    "items": [
+     "센서마다 몇 번/초로 읽을지(샘플링)와 어떤 입력 장치에 꽂을지 정한다.[11]",
+     "읽은 값을 시각과 함께 파일·DB 에 쌓는다. {추론}",
+     "위험 신호(온도 급상승)를 보면 시험을 멈추는 규칙을 넣는다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "온도가 급히 오르면 시험 멈추기 (직접 돌린 출력)",
+     "body": "열폭주는 온도가 갑자기 치솟는 것으로 시작합니다. 초당 상승률과 절대 온도 두 기준으로 멈추는 흐름입니다. 기준값은 설명용으로 고른 숫자입니다.",
+     "lang": "python",
+     "code": "temps = [24.8, 25.0, 25.3, 25.9, 27.4, 30.8, 37.5]  # 1 초 간격 셀 표면 온도(가짜)\nlimit_rate, limit_temp = 2.0, 60.0                   # 초당 2 C 이상 오르거나 60 C 를 넘으면 멈춘다\nfor t in range(1, len(temps)):\n    rate = temps[t] - temps[t-1]\n    if rate > limit_rate or temps[t] > limit_temp:\n        print(f\"t={t}s T={temps[t]} C dT/dt={rate:.1f} C/s -> ABORT\")\n        break\n# t=5s T=30.8 C dT/dt=3.4 C/s -> ABORT"
+    }
+   ],
+   "how_far": "상용 DAQ 장비를 고르고 엮어, 시험 하나를 끝까지 자동으로 기록할 수 있으면 됩니다. 소프트웨어 전담 자리만큼 큰 시스템은 아닙니다. {추론}",
+   "study": [
+    "ni-temp",
+    "ni-strain"
+   ],
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Document test plans, procedures, and results",
+   "short": "무엇을 왜 시험하는지(계획), 어떻게 하는지(절차), 무엇이 나왔는지(결과)를 문서로 남기는 일.",
+   "why": "공고는 이 자리가 새 셀 기술을 운용 조건 전체에서 평가하고, 조립된 팩이 위성 수명 내내 궤도에서 안전하게 돌지 판단할 책임을 진다고 적었습니다.[1] 그 판단의 근거가 되는 것이 시험 문서입니다. {추론}",
+   "actually": {
+    "items": [
+     "**계획** — 목표, 시료 수, 조건(온도·충방전 속도·깊이), 합격 기준. {추론}",
+     "**절차** — 다른 사람이 그대로 따라 해도 같은 결과가 나오게 쓴 순서. {추론}",
+     "**결과** — 그래프·표와 함께 기준을 넘었는지, 다음에 무엇을 바꿀지. {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide feedback on system level design trades",
+   "short": "시험에서 본 것을 근거로 팩·위성 설계의 '무엇을 얻고 무엇을 포기할지' 결정에 의견을 내는 일.",
+   "why": "SpaceX 발표를 옮긴 기사는 셀이 팩 값의 약 1% 라서 '임무를 해낼 수 있는 가장 작은 팩'을 목표로 한다고 전합니다.[4] 팩을 줄일수록 셀을 더 깊게 쓰게 되니, 시험 데이터가 그 선을 정하는 근거가 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "방전 깊이를 50% 에서 60% 로 늘리면 팩은 작아지지만 수명은 줄어든다 — 기사는 최대 깊이가 약 50% 이고 점점 늘려 왔다고 전한다.[4]",
+     "셀 화학을 바꿀지 — 발표는 NMC 를 쓰고, LFP 는 남은 충전량(SOC) 추정이 어려워 힘들다고 했다.[4]"
+    ]
+   },
+   "study": [
+    "spacex-batt-talk"
+   ],
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and analyze structures, fluid systems, and mechanisms",
+   "short": "지그·챔버의 구조물, 냉각수·가스가 흐르는 배관, 움직이는 장치를 설계하고 계산하는 일.",
+   "why": "공고는 이 자리가 설계·해석·제작을 모두 맡는다고 적었고, 기계공학 배경을 원한다고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "**구조** — 브래킷이 시험 하중에 얼마나 휘고 버티는지. 손 계산으로 먼저 보고 필요하면 FEA(유한요소해석)로 본다. {추론}",
+     "**유체** — 냉각판 물길, 진공 챔버 배관, 가스 배기. {추론}",
+     "**기구** — 못 관통 시험의 압입 장치처럼 움직이는 부분. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "알루미늄 판 하나가 25파운드를 버티나 (직접 돌린 출력)",
+     "body": "외팔보(한쪽만 고정한 보) 공식으로 처짐과 응력을 봅니다.[22] 6061 알루미늄의 항복 강도(약 276MPa)보다 한참 아래면 첫 판단으로는 충분합니다. {추론}",
+     "lang": "python",
+     "code": "F = 25 * 4.448               # 25 lbf 를 N 으로\nL, b, h = 0.15, 0.05, 0.006  # 길이 150 mm, 폭 50 mm, 두께 6 mm 알루미늄 판\nE = 69e9                     # 6061 알루미늄 탄성계수, Pa\nI = b*h**3/12\ndelta = F*L**3/(3*E*I)       # 외팔보 끝 처짐\nsigma = F*L*(h/2)/I          # 뿌리의 굽힘 응력\nprint(f\"F={F:.0f} N  deflection={delta*1000:.2f} mm  stress={sigma/1e6:.0f} MPa\")\n# F=111 N  deflection=2.01 mm  stress=56 MPa"
+    }
+   ],
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Supervise the integration of test stands including fabrication, mechanical assembly and data/control systems",
+   "short": "시험대를 만들고 조립하고 데이터·제어 장치를 붙이는 과정을 처음부터 끝까지 감독하는 일.",
+   "why": "공고는 시험 엔지니어가 장비를 설계할 뿐 아니라 제작·설치까지 한다고 적었습니다.[23]",
+   "actually": {
+    "items": [
+     "**제작** — 기계 공장·용접공에게 도면을 넘기고 나온 부품이 도면과 맞는지 본다. {추론}",
+     "**기계 조립** — 볼트 체결 순서·토크, 배관 연결. {추론}",
+     "**데이터·제어** — 센서를 채널에 잇고, 밸브·릴레이를 소프트웨어에서 켜고 끌 수 있게 한다.[33] {추론}",
+     "**첫 점검** — 압력 없이·낮은 압력으로 먼저 돌려 센서 값이 맞는지 본다. {추론}"
+    ]
+   },
+   "how_far": "손으로 다 하지 않아도 됩니다 — 누가 언제 무엇을 끝내는지 쫓고, 조립된 장치가 설계대로인지 확인하는 사람이 이 자리입니다. {추론}",
+   "study": [
+    "nidaqmx"
+   ],
+   "refs": [
+    23,
+    33
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate test beds with great attention to detail (tests have very little margin for error, so attention to detail is a crucial and essential characteristic of a development test engineer)",
+   "short": "시험대를 직접 돌린다 — 한 번 터뜨린 셀은 다시 못 쓰니 실수 여지가 거의 없다.",
+   "why": "공고 스스로 시험의 오차 여유가 매우 작다고 적었습니다.[1] 같은 회사 스타십 배터리 시험 공고에도 같은 문장이 있습니다.[2]",
+   "how_far": "시험 전 점검표를 빠짐없이 따르고, 이상한 값을 보면 멈추고 묻는 습관이 기준입니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate test stands with great attention to detail (tests have very little margin for error, so attention to detail is a crucial and essential characteristic of a development test engineer)",
+   "short": "시험대를 직접 돌린다 — 시험은 실수 여지가 거의 없어 꼼꼼함이 핵심이다.",
+   "why": "공고 스스로 시험의 오차 여유가 매우 작다고 적었습니다.[23] 배터리 시험 공고에도 같은 문장이 있습니다.[1]",
+   "how_far": "시험 전 점검표를 빠짐없이 따르고, 이상한 값을 보면 멈추고 묻는 습관이 기준입니다. {추론}",
+   "refs": [
+    1,
+    23
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop test requirements with the flight engineering team, develop a design solution that meets or exceeds those requirements, and drive the campaign to closure",
+   "short": "위성 설계팀과 '무엇을 증명해야 하나'를 정하고, 그걸 증명할 시험 묶음을 끝까지 몰고 가는 일.",
+   "why": "발표를 옮긴 기사에 따르면 위성은 쉬지 않고 하루 약 15번 부분 충방전을 하고, 기성 셀로 완전 충방전 5,000번에 해당하는 수명을 목표로 합니다.[4] 시험 요건은 이런 궤도 조건에서 나옵니다. {추론}",
+   "actually": {
+    "items": [
+     "궤도 한 바퀴 — 해를 보는 약 1시간에 충전, 지구 그림자 약 30분에 방전.[4]",
+     "충전 속도 C/2(용량을 2시간에 채우는 속도) 근처.[4]",
+     "그 조건을 지상에서 빠르게 되풀이해 수명을 앞당겨 본다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "하루 15번 충방전이면 수명 목표가 몇 년인가 (직접 돌린 출력)",
+     "body": "부분 충방전을 '완전 충방전 몇 번'(EFC)으로 바꿔 셉니다. 평균 30% 만 쓴다는 것은 설명용 가정입니다. 숫자 15·5,000 은 발표에서 왔습니다.[4]",
+     "lang": "python",
+     "code": "cycles_per_day, dod = 15, 0.30   # 하루 15번, 평균 30% 만 쓰고 채운다고 가정\nefc_per_day = cycles_per_day * dod  # 완전 충방전으로 환산한 하루 횟수\nfor target in (2000, 5000):\n    days = target / efc_per_day\n    print(f\"{target} EFC / {efc_per_day:.1f} per day = {days:.0f} days ({days/365:.1f} y)\")\n# 2000 EFC / 4.5 per day = 444 days (1.2 y)\n# 5000 EFC / 4.5 per day = 1111 days (3.0 y)"
+    }
+   ],
+   "how_far": "요건의 숫자는 함께 정하지만, 그 숫자를 시험으로 '닫는' 것까지 이 자리의 책임입니다.[1]",
+   "study": [
+    "spacex-batt-talk",
+    "coursera-bms"
+   ],
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in mechanical engineering",
+   "short": "기계공학 학사 — 지그·구조·유체 설계가 일의 절반이라서.",
+   "why": "공고는 이 사람이 기계공학 배경을 가진, 배터리에 열정 있는 사람이어야 한다고 적었습니다.[1] 같은 회사 스타십 배터리 시험 자리는 컴퓨터·전기공학을 먼저 적어, 팀마다 무게가 다릅니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in one or more of the following:",
+   "short": "아래 셋 중 하나에서 1년 이상 — 동아리·연구실 경험도 친다.",
+   "why": "다음 세 줄이 무엇을 1년으로 치는지 정합니다. 직장 경력만이 아니라 학생 팀·학교 연구도 들어갑니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Involvement with an extracurricular project team designing and building mechanical fixturing and/or battery systems",
+   "short": "학생 자작차·로켓·위성 동아리에서 지그나 배터리를 만들어 본 경험.",
+   "why": "공고가 직접 이름 붙인 경로입니다.[1] 전기차 레이싱·큐브위성 같은 팀은 배터리 팩과 지그를 직접 만들 일이 많습니다. {추론}",
+   "how_far": "내가 맡은 부분의 도면·사진·시험 결과를 한 장으로 설명할 수 있게 정리해 둡니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Involvement with an extracurricular project team designing and building mechanical structures and/or high-pressure systems",
+   "short": "학생 자작차·로켓 동아리에서 구조물이나 고압 배관을 직접 만들어 본 경험.",
+   "why": "공고가 '1년 이상 경험' 중 하나로 직접 이름 붙인 경로입니다.[23] Formula SAE 처럼 학생이 차를 설계·제작해 겨루는 대회 팀은 프레임 같은 구조물을 직접 만듭니다.[32] 액체 로켓 동아리는 고압 탱크·배관을 다룹니다. {추론}",
+   "how_far": "내가 맡은 부분의 도면·계산·시험 결과를 한 장으로 설명할 수 있게 정리해 둡니다. {추론}",
+   "refs": [
+    23,
+    32
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Academic research on mechanical structures and batteries",
+   "short": "구조물이나 배터리를 다룬 학교 연구 경험.",
+   "why": "공고가 인정하는 두 번째 경로입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional experience designing and analyzing mechanical structures and fixturing",
+   "short": "회사에서 구조물·지그를 설계하고 계산해 본 경력.",
+   "why": "공고가 인정하는 세 번째 경로입니다.[1] 업무 줄의 '구조·유체·기구 설계와 해석'과 이어집니다.[1]",
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to travel as needed, up to 25% to other SpaceX sites",
+   "short": "다른 SpaceX 사업장으로 근무 시간의 25% 까지 출장 갈 수 있어야 한다.",
+   "why": "공고의 추가 요건에 그대로 있습니다.[1] 셀·팩을 만드는 곳과 다른 시험장이 여러 곳에 있기 때문입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work at elevated heights occasionally (scissor lifts and articulated boom lifts)",
+   "short": "가끔 시저 리프트·굴절 붐 리프트를 타고 높은 곳에서 일할 수 있어야 한다.",
+   "why": "공고의 추가 요건입니다.[23] 큰 시험대는 사람 키보다 높아 센서를 달거나 배관을 볼 때 올라가야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**시저 리프트** — 가위 모양으로 바닥판이 곧게 올라가는 작업대. {추론}",
+     "**붐 리프트** — 팔 끝의 바구니가 위·옆으로 뻗는 작업대. 미국 산업안전보건청(OSHA)은 이런 고소 작업대에 교육받은 사람만 타고, 바구니에서는 안전대를 매게 한다.[30]"
+    ]
+   },
+   "refs": [
+    23,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Physical effort including standing, lifting, and carrying equipment up to 25 lbs. unassisted",
+   "short": "서서 일하고, 약 11kg 장비를 혼자 들고 옮길 수 있어야 한다.",
+   "why": "공고의 추가 요건입니다. 25파운드는 약 11.3kg 입니다.[1] 스타십 배터리 시험 공고는 약 50파운드를 적었습니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be comfortable standing, lifting, and carrying equipment up to 25 lbs. unassisted",
+   "short": "서서 일하고, 약 11kg 장비를 혼자 들고 옮길 수 있어야 한다.",
+   "why": "공고의 추가 요건입니다. 25파운드는 약 11.3kg 입니다.[23] 미국 국립산업안전보건연구원(NIOSH)의 들기 공식은 가장 좋은 자세의 기준 하중을 23kg(51파운드)으로 잡으니, 그 절반쯤입니다.[31]",
+   "refs": [
+    23,
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work in outdoor environments as needed",
+   "short": "필요하면 실외에서도 일할 수 있어야 한다 — 위험한 시험은 건물 밖에서 하기도 해서.",
+   "why": "공고의 추가 요건입니다.[1] 불이 나는 남용 시험을 건물과 떨어진 곳에서 하는 경우가 있습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be available to work extended hours and some weekends",
+   "short": "야근과 일부 주말 근무가 있다.",
+   "why": "공고의 추가 요건에 그대로 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[15] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[20] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    15,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[16]",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with electrical, electrochemical, fluidic, electromechanical, thermal, structural, pneumatic, and vacuum systems",
+   "short": "전기·전기화학·유체·열·구조·공압·진공 — 배터리 시험이 건드리는 거의 모든 분야를 다뤄 본 경험.",
+   "why": "업무 줄에 남용 시험실·진공 챔버·지그·배관이 함께 나옵니다.[1] 한 시험 안에 여러 분야가 섞입니다 — 진공 속에서 셀을 충방전하며 온도를 재는 식입니다.[4]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with hydraulic, thermal, structural, electromechanical, high pressure, and vacuum systems",
+   "short": "유압·열·구조·전기기계·고압·진공 — 시험대가 건드리는 분야를 두루 다뤄 본 경험.",
+   "why": "이 팀은 새 구조물·부품·기구를 시험합니다.[23] 하중은 유압 실린더로 주고, 열·진공으로 우주 환경을 흉내 내고, 모터·밸브로 움직이는 식이라 한 시험대 안에 여러 분야가 섞입니다. {추론}",
+   "actually": {
+    "items": [
+     "**유압** — 기름 압력으로 큰 힘을 만들어 구조물을 당기거나 누른다. {추론}",
+     "**고압** — 배관·탱크가 견디는지 물을 채워 압력을 올려 본다(수압 시험).[26]",
+     "**진공** — 우주의 낮은 압력에서 부품이 어떻게 되는지 본다. 배터리 쪽 진공 시험과 같은 장비 계열이다.[1] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    23,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with basic test instrumentation such as current sensors, contactors, pressure transducers, thermocouples, RTDs, strain gauges, accelerometers, flow meters, load cells, relays, solenoid valves, and encoders",
+   "short": "전류·압력·온도·변형·진동·유량·힘을 재는 센서와, 회로·밸브를 켜고 끄는 부품을 써 본 경험.",
+   "why": "업무에 데이터 수집 장치 설계가 있습니다.[1] 센서마다 신호 모양이 달라 읽는 법도 다릅니다 — 열전대는 기준 접점 보정이, 측온저항체(RTD)는 저항-온도 변환이, 스트레인 게이지는 브리지 회로가 필요합니다.[11][12]",
+   "actually": {
+    "items": [
+     "**재는 것** — 전류 센서, 압력 변환기, 열전대·RTD(온도), 스트레인 게이지(변형), 가속도계(진동), 유량계, 로드셀(힘), 엔코더(회전·위치).",
+     "**켜고 끄는 것** — 컨택터(큰 전류 스위치), 릴레이, 솔레노이드 밸브. 안전 중지 때 이것들이 회로·가스를 끊는다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "RTD 저항을 온도로 바꾸기 (직접 돌린 출력)",
+     "body": "Pt100(0°C 에서 100Ω 인 백금 저항)은 0°C 위에서 R = R0(1 + A·T + B·T²) 로 계산합니다.[21] 이 식을 T 에 대해 풀면 됩니다.",
+     "lang": "python",
+     "code": "import math\nR0, A, B = 100.0, 3.9083e-3, -5.775e-7   # Pt100, 0 C 이상 구간 식의 상수\ndef pt100_temp(r):\n    return (-A + math.sqrt(A*A - 4*B*(1 - r/R0))) / (2*B)\nfor r in (103.90, 109.73, 119.40):\n    print(f\"{r:.2f} ohm -> {pt100_temp(r):.1f} C\")\n# 103.90 ohm -> 10.0 C\n# 109.73 ohm -> 25.0 C\n# 119.40 ohm -> 50.0 C"
+    }
+   ],
+   "study": [
+    "ni-temp",
+    "ni-strain"
+   ],
+   "refs": [
+    1,
+    11,
+    12,
+    21
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with basic test instrumentation and control components such as pressure transducers, thermocouples, RTDs, strain gauges, accelerometers, flow meters, load cells, relays, solenoid valves, and encoders",
+   "short": "압력·온도·변형·진동·유량·힘을 재는 센서와, 밸브·회로를 켜고 끄는 부품을 써 본 경험.",
+   "why": "업무에 센서 목록 작성과 데이터·제어 장치 통합이 있습니다.[23] 센서마다 신호 모양이 달라 읽는 법도 다릅니다 — 열전대는 기준 접점 보정이, 측온저항체(RTD)는 저항-온도 변환이, 스트레인 게이지는 브리지 회로가 필요합니다.[11][12]",
+   "actually": {
+    "items": [
+     "**재는 것** — 압력 변환기, 열전대·RTD(온도), 스트레인 게이지(변형), 가속도계(진동), 유량계, 로드셀(힘), 엔코더(회전·위치).",
+     "**켜고 끄는 것** — 릴레이, 솔레노이드 밸브(전기로 여닫는 밸브). 배터리 공고의 목록과 거의 같고, 전류 센서·컨택터 대신 제어 부품이 강조됐다.[1][23]",
+     "**많이 쓰는 신호** — 압력 변환기는 흔히 4~20mA 전류로 값을 보낸다. 4mA 가 0, 20mA 가 최대다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "4~20mA 압력 신호를 psi 로 바꾸고 멈춤 선 넘으면 표시 (직접 돌린 출력)",
+     "body": "최대 30,000psi 짜리 변환기라고 가정하고, 최대의 75% 를 넘으면 STOP 을 찍습니다. 기준값은 예시입니다.",
+     "lang": "python",
+     "code": "def ma_to_psi(ma, full=30000.0):\n    return (ma - 4.0) / 16.0 * full\nLIMIT = 22500.0   # 예시 멈춤 선(최대의 75%)\nfor ma in (4.0, 8.0, 12.0, 16.5, 20.0):\n    psi = ma_to_psi(ma)\n    flag = \"STOP\" if psi > LIMIT else \"ok\"\n    print(f\"{ma:5.1f} mA -> {psi:8.0f} psi  {flag}\")\n#   4.0 mA ->        0 psi  ok\n#   8.0 mA ->     7500 psi  ok\n#  12.0 mA ->    15000 psi  ok\n#  16.5 mA ->    23438 psi  STOP\n#  20.0 mA ->    30000 psi  STOP"
+    }
+   ],
+   "study": [
+    "ni-temp",
+    "ni-strain",
+    "nidaqmx"
+   ],
+   "refs": [
+    1,
+    11,
+    12,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Arbin and Novonix cell cyclers",
+   "short": "셀을 정밀하게 충방전하며 용량·효율을 재는 장비(Arbin·Novonix 사이클러)를 써 본 경험.",
+   "why": "Arbin 의 LBT 계열은 셀 시험용 충방전기로, Python·C# API 로 자동화할 수 있다고 소개합니다.[10] Novonix 의 UHPC(초정밀 쿨롱 측정)는 사이클마다 아주 작은 용량 손실까지 잡아 조기 열화를 본다고 소개합니다.[9] 이 방법은 달하우지 대학 연구실에서 나왔습니다.[18]",
+   "examples": [
+    {
+     "title": "쿨롱 효율 0.05% 차이가 수명에서 몇 배인가 (직접 돌린 출력)",
+     "body": "정밀 사이클러가 왜 필요한지 보여 주는 거친 계산입니다. 실제 열화는 이렇게 단순하지 않습니다. {추론}",
+     "lang": "python",
+     "code": "# 쿨롱 효율(CE) = 방전 용량 / 충전 용량. 1 에서 모자란 만큼이 매 사이클 잃는 몫이라고 아주 거칠게 보면\nfor ce in (0.9990, 0.9995, 0.9999):\n    print(f\"CE {ce:.4f} -> ~{0.2/(1-ce):.0f} cycles to lose 20%\")\n# CE 0.9990 -> ~200 cycles to lose 20%\n# CE 0.9995 -> ~400 cycles to lose 20%\n# CE 0.9999 -> ~2000 cycles to lose 20%"
+    }
+   ],
+   "how_far": "장비 화면에서 충방전 순서를 짜고, 나온 데이터를 Python 으로 읽어 용량·효율 추이를 그릴 수 있으면 됩니다. {추론}",
+   "study": [
+    "arbin",
+    "novonix",
+    "coursera-bms"
+   ],
+   "refs": [
+    9,
+    10,
+    18
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Unigraphics (NX) or similar CAD programs",
+   "short": "지그·챔버를 3D 로 그리는 CAD(지멘스 NX 같은 것)를 써 본 경험.",
+   "why": "업무 첫 줄이 지그 구상과 제작 도면입니다.[1] NX 는 지멘스의 설계 소프트웨어로, 설계·해석·제작을 한 곳에서 한다고 소개합니다.[13]",
+   "how_far": "'or similar' 라서 SolidWorks·Fusion 같은 다른 CAD 경험도 근거가 됩니다. 제작 도면(치수·공차)을 낼 수 있는지가 핵심입니다. {추론}",
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1,
+    13
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience performing finite element analysis (FEA)",
+   "short": "구조물을 잘게 쪼개 컴퓨터로 힘·열을 계산하는 FEA 를 해 본 경험.",
+   "why": "업무에 구조·유체·기구 설계와 해석이 있습니다.[1] 손 계산(외팔보 공식 등)으로 먼저 감을 잡고, 모양이 복잡하면 FEA 로 확인합니다.[22] {추론}",
+   "study": [
+    "nx"
+   ],
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with steel and/or aluminum weldment design and analysis",
+   "short": "강철·알루미늄을 용접해 만드는 구조물(용접 구조물)을 설계하고 강도를 계산해 본 경험.",
+   "why": "시험대의 뼈대는 대개 강철·알루미늄 용접 구조물입니다. {추론} 공고 업무에 구조물 설계·해석과 제작 도면이 있습니다.[23] 미국 용접 학회(AWS)는 강 구조 용접(D1.1)과 알루미늄 구조 용접(D1.2) 규격을 따로 둡니다.[28]",
+   "actually": {
+    "items": [
+     "**용접 크기 정하기** — 필릿 용접(두 판이 직각으로 만나는 모서리 용접)은 다리 길이로 크기를 적고, 힘은 가장 얇은 단면인 '목'으로 받는다.[29]",
+     "**알루미늄** — 용접 열에 주변이 물러지는 점을 계산에 넣는다. 그래서 규격이 강과 따로다.[28] {추론}",
+     "**도면 기호** — 용접 위치·크기를 도면 기호로 적어 용접공에게 넘긴다.[29]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "필릿 용접 한 줄이 버티는 힘 (직접 돌린 출력)",
+     "body": "다리 1/4인치·길이 4인치 필릿 용접. 목 두께는 다리 × sin45°. 허용 전단 응력 21ksi 는 계산을 보이려고 가정한 값이고, 실제 값은 용접봉과 규격이 정합니다.[28][29]",
+     "lang": "python",
+     "code": "import math\nleg_in, L_in, allow_ksi = 0.25, 4.0, 21.0   # 21 ksi 는 가정값\nthroat = leg_in * math.sin(math.radians(45))\nprint(f\"throat = {throat:.3f} in\")\nprint(f\"capacity = {throat * L_in * allow_ksi:.1f} kip\")\n# throat = 0.177 in\n# capacity = 14.8 kip"
+    }
+   ],
+   "study": [
+    "blodgett"
+   ],
+   "refs": [
+    23,
+    28,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high pressure (up to 30,000 psi) fluid system design and analysis",
+   "short": "30,000psi(약 207MPa)까지 올라가는 고압 배관·용기를 설계하고 분석해 본 경험.",
+   "why": "공고가 숫자까지 적은 우대사항입니다.[23] 압력 용기는 보통 사용 압력보다 높은 압력(설계 압력의 143~167%)으로 먼저 시험해 안전 여유를 확인합니다.[26] NASA 는 지상 압력 용기·가압 시스템의 기준을 따로 공개합니다.[25]",
+   "actually": {
+    "items": [
+     "**물로 시험하는 이유** — 물은 거의 압축되지 않아(체적 탄성 계수 2.2GPa) 같은 압력에서 기체보다 쌓인 에너지가 훨씬 작다. 터져도 덜 위험하다.[26][27]",
+     "**분석** — 관 두께·이음쇠 등급이 압력을 견디는지, 압력이 갑자기 풀리면 무엇이 튀는지. {추론}",
+     "**설계** — 밸브·릴리프(압력 넘으면 열리는 안전 밸브)·차폐벽 배치. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "30,000psi 에서 1리터에 쌓이는 에너지 — 물 대 기체 (직접 돌린 출력)",
+     "body": "물은 E = P²V/(2K), 기체는 같은 부피를 등온 압축한 값 P·V·ln(P/P0) 로 근사했습니다. 물의 K = 2.2GPa.[27]",
+     "lang": "python",
+     "code": "import math\nP = 30000 * 6894.757; V = 1e-3; K = 2.2e9; P0 = 101325.0\nE_water = P**2 * V / (2*K)\nE_gas = P * V * math.log(P / P0)\nprint(f\"30,000 psi = {P/1e6:.1f} MPa\")\nprint(f\"water 1 L : {E_water/1e3:.1f} kJ\")\nprint(f\"gas   1 L : {E_gas/1e3:.0f} kJ  ({E_gas/E_water:.0f}x)\")\n# 30,000 psi = 206.8 MPa\n# water 1 L : 9.7 kJ\n# gas   1 L : 1576 kJ  (162x)"
+    }
+   ],
+   "how_far": "압력 등급 계산은 규격과 공급사 표를 따르고, 이 자리는 시험대 배관이 그 안에 드는지 확인해 문서로 남기는 데까지입니다. {추론}",
+   "study": [
+    "nasa-pvs"
+   ],
+   "refs": [
+    23,
+    25,
+    26,
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with lithium-ion battery handling, safety and usage",
+   "short": "리튬이온 셀을 안전하게 다루고 써 본 경험.",
+   "why": "스타링크 위성은 NMC 리튬이온 원통형 셀을 씁니다.[4] 공고 업무에 고전압·파괴 시험 안전 절차가 있습니다.[1]",
+   "study": [
+    "jsc-20793",
+    "li-design-kr"
+   ],
+   "refs": [
+    1,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with lithium-ion batteries",
+   "short": "리튬이온 배터리를 다뤄 본 경험.",
+   "why": "스타링크 위성은 리튬이온 셀로 만든 배터리로 전력을 얻습니다.[4][5] 개발 시험 팀의 시험 대상에 배터리가 들어갈 수 있어서입니다. {추론}",
+   "study": [
+    "li-design-kr"
+   ],
+   "refs": [
+    4,
+    5,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated understanding of structural and mechanical first principles analysis",
+   "short": "소프트웨어에 맡기기 전에 힘·응력·처짐을 기본 공식으로 직접 계산할 줄 아는 것.",
+   "why": "기본 원리 계산은 FEA 결과가 맞는지 가늠하는 기준이 됩니다.[22] {추론}",
+   "refs": [
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with battery cell first principles",
+   "short": "셀 안에서 무슨 일이 일어나는지(전압·용량·열화·열폭주) 원리를 아는 것.",
+   "why": "발표를 옮긴 기사는 셀 화학 선택이 남은 충전량 추정 같은 원리 문제에 걸린다고 전합니다.[4] BMS 강의는 셀 동작과 등가 회로 모델부터 가르칩니다.[19]",
+   "study": [
+    "plett-kr",
+    "coursera-bms",
+    "li-design-kr"
+   ],
+   "refs": [
+    4,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated full-cycle ownership of a hardware project from concept to implementation",
+   "short": "하드웨어 하나를 구상부터 완성까지 혼자 책임지고 끝낸 사례.",
+   "why": "공고는 이 자리가 초기 설계 결정부터 구현까지 큰 프로젝트를 이끈다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with testing, data acquisition, and troubleshooting issues",
+   "short": "직접 시험을 돌리고, 데이터를 모으고, 이상한 값의 원인을 찾아 본 경험.",
+   "why": "업무 대부분이 시험대 운영과 데이터 수집입니다.[1]",
+   "study": [
+    "ni-temp"
+   ],
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on design and fabrication experience",
+   "short": "직접 설계하고 손으로 만들어 본 경험.",
+   "why": "공고는 이 팀이 시험 장비를 설계·제작·설치한다고 적었습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Basic programming skills (Python, JavaScript, and HTML/CSS preferred)",
+   "short": "Python 으로 시험 데이터를 다루고, 간단한 웹 화면(JavaScript·HTML/CSS)을 만들 정도의 코딩.",
+   "why": "공고가 언어 이름까지 적었습니다.[23] 같은 회사 스타십 배터리 시험 공고는 시험 자동화·분석 소프트웨어를 직접 쓴다고 적었습니다.[2] NI 데이터 수집 장치는 공식 Python 라이브러리로 읽고 쓸 수 있습니다.[33]",
+   "actually": {
+    "items": [
+     "**Python** — 센서 값 읽기, CSV 로 쌓기, 기준 넘으면 멈추기, 그래프 그리기.[33] {추론}",
+     "**JavaScript·HTML/CSS** — 시험 중 값을 보여 주는 간단한 웹 화면. {추론}"
+    ]
+   },
+   "level": {
+    "basic": "파일 읽기·반복문·함수로 CSV 를 다루고 그래프를 그린다.",
+    "work": "센서 채널을 읽어 실시간으로 기록하고 기준을 넘으면 멈추는 스크립트를 짠다.",
+    "team": "공고는 '기초'라고만 적었다 — 소프트웨어 개발자 수준을 요구하지 않는다.[23]"
+   },
+   "study": [
+    "nidaqmx"
+   ],
+   "refs": [
+    2,
+    23,
+    33
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "배터리와 기계 설계를 둘 다 좋아하는 사람[1]",
+   "학생 팀에서 배터리 팩이나 지그를 만들어 본 사람[1]",
+   "시험 데이터를 Python 으로 모으고 그려 보는 게 즐거운 사람[2][10]",
+   "셀이 터지는 시험 앞에서도 점검표를 끝까지 지키는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][15]",
+   "소프트웨어 개발 자리가 아니다 — 기계공학 학위가 기본 요건이다[1]",
+   "야근·주말, 최대 25% 출장, 실외 작업, 11kg 들기가 요건에 있다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "궤도에서 하루 15번 충방전하는 셀의 수명을 지상에서 어떻게 빨리 확인하겠어요?",
+   "a": "궤도 조건(충방전 깊이·속도·온도)을 정의하고 가속하는 법.[4]"
+  },
+  {
+   "q": "열폭주 시험 중 무엇을 재고, 언제 시험을 멈추나요?",
+   "a": "온도 상승률·전압·압력 기준과 자동 중지.[4][6]"
+  },
+  {
+   "q": "진공에서 셀 시험이 대기압과 무엇이 다른가요?",
+   "a": "부풂·누액·가스 방출·아크.[4][8]"
+  },
+  {
+   "q": "쿨롱 효율 0.9995 와 0.9999 는 무엇이 다른가요?",
+   "a": "정밀 사이클러로 조기 열화를 읽는 법.[9][18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Battery Test Engineer, Satellites (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943765002?gh_jid=8943765002",
+   "kind": "posting",
+   "note": "팀 소개·업무·요건·연봉 범위·복지"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Development Test Engineer, Battery (Starship Electronics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8647452002?gh_jid=8647452002",
+   "kind": "posting",
+   "note": "같은 회사 스타십 배터리 시험 자리 — 자동화·분석 소프트웨어를 직접 쓴다"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Battery Engineer (Falcon & Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8795614002?gh_jid=8795614002",
+   "kind": "posting",
+   "note": "같은 회사 로켓·우주선 배터리 설계 자리"
+  },
+  {
+   "n": 4,
+   "title": "Battery Power Online · Space Batteries: How SpaceX Designs Batteries for Satellites",
+   "url": "https://www.batterypoweronline.com/news/space-batteries-how-spacex-designs-batteries-for-satellites/",
+   "kind": "news",
+   "date": "2025-06-16",
+   "note": "SpaceX 수석 엔지니어 Ray Barsa 의 2025 International Battery Seminar 발표를 옮긴 기사 — 발표 영상은 찾지 못했다"
+  },
+  {
+   "n": 5,
+   "title": "Starlink · Technology",
+   "url": "https://starlink.com/technology",
+   "kind": "company",
+   "note": "위성은 태양전지판 두 장과 대용량 배터리로 전력을 얻는다"
+  },
+  {
+   "n": 6,
+   "title": "NASA · JSC-20793 Rev D Crewed Space Vehicle Battery Safety Requirements",
+   "url": "https://standards.nasa.gov/standard/JSC/JSC-20793_D",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 7,
+   "title": "Battery Design · SAE J2464 (남용 시험)",
+   "url": "https://www.batterydesign.net/legislation-rules-and-regulations/sae-j2464/",
+   "kind": "reference"
+  },
+  {
+   "n": 8,
+   "title": "TÜV SÜD · UN/DOT 38.3 시험",
+   "url": "https://www.tuvsud.com/en-us/industries/mobility-and-automotive/automotive-and-oem/automotive-testing-solutions/battery-testing/un-dot-38-3",
+   "kind": "reference",
+   "note": "T.1 저압 11.6kPa 6시간 이상"
+  },
+  {
+   "n": 9,
+   "title": "NOVONIX · Cell Testing Equipment (UHPC)",
+   "url": "https://www.novonixgroup.com/cell-testing-equipment",
+   "kind": "reference",
+   "note": "제조사 소개"
+  },
+  {
+   "n": 10,
+   "title": "Arbin · LBT Series",
+   "url": "https://www.arbin.com/battery-test-equipment/battery-test-product-series/lbt-series/",
+   "kind": "reference",
+   "note": "제조사 소개"
+  },
+  {
+   "n": 11,
+   "title": "NI · 열전쌍, RTD, 써미스터로 온도 측정하기",
+   "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "NI · Measuring Strain with Strain Gages",
+   "url": "https://www.ni.com/white-paper/document/tut-7130",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Siemens · NX CAD",
+   "url": "https://plm.sw.siemens.com/en-US/nx/cad-online",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "RCW 49.58.110 · 워싱턴주 공고 급여 공개",
+   "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위와 복지 개요를 적는다"
+  },
+  {
+   "n": 15,
+   "title": "22 CFR 120~130 · ITAR",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 18,
+   "title": "Dalhousie University · Ultra High Precision Chargers (UHPC)",
+   "url": "https://dal.ca/diff/dahn/research/adv_diagnostics/uhpc.html",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Coursera · Algorithms for Battery Management Systems",
+   "url": "https://www.coursera.org/specializations/algorithms-for-battery-management-systems",
+   "kind": "reference",
+   "note": "Gregory Plett · University of Colorado"
+  },
+  {
+   "n": 20,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 21,
+   "title": "Wikipedia · Resistance thermometer (Callendar–Van Dusen 식)",
+   "url": "https://en.wikipedia.org/wiki/Resistance_thermometer",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Wikipedia · Deflection (engineering)",
+   "url": "https://en.wikipedia.org/wiki/Deflection_(engineering)",
+   "kind": "reference",
+   "note": "외팔보 끝 처짐 FL³/3EI"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX 채용 · Development Test Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831170002?gh_jid=8831170002",
+   "kind": "posting",
+   "note": "스타링크 개발 시험 팀 — 차세대 구조·부품·기구 시험. 근무지 Bastrop, TX. 급여 범위는 적혀 있지 않다"
+  },
+  {
+   "n": 24,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 25,
+   "title": "NASA-STD-8719.17 · NASA Requirements for Ground-Based Pressure Vessels and Pressurized Systems",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917",
+   "kind": "reference",
+   "note": "지상 압력 용기·가압 시스템 기준, 공개 문서"
+  },
+  {
+   "n": 26,
+   "title": "Wikipedia · Hydrostatic test",
+   "url": "https://en.wikipedia.org/wiki/Hydrostatic_test",
+   "kind": "reference",
+   "note": "시험 압력은 보통 설계 사용 압력의 143~167%"
+  },
+  {
+   "n": 27,
+   "title": "Wikipedia · Bulk modulus",
+   "url": "https://en.wikipedia.org/wiki/Bulk_modulus",
+   "kind": "reference",
+   "note": "물의 체적 탄성 계수 2.2GPa"
+  },
+  {
+   "n": 28,
+   "title": "AWS · Codes and Standards (D1.1 강 구조 용접 · D1.2 알루미늄 구조 용접)",
+   "url": "https://www.aws.org/standards-and-publications/free-resources/",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Wikipedia · Fillet weld",
+   "url": "https://en.wikipedia.org/wiki/Fillet_weld",
+   "kind": "reference",
+   "note": "필릿 용접의 다리·목 두께"
+  },
+  {
+   "n": 30,
+   "title": "29 CFR 1926.453 · Aerial lifts",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.453",
+   "kind": "reference",
+   "note": "고소 작업대(붐 리프트) 안전 규정"
+  },
+  {
+   "n": 31,
+   "title": "CDC NIOSH · Applications Manual for the Revised NIOSH Lifting Equation",
+   "url": "https://www.cdc.gov/niosh/docs/94-110/default.html",
+   "kind": "reference",
+   "note": "들기 작업 권장 한계 계산법 — 기준 하중 23kg(51파운드)"
+  },
+  {
+   "n": 32,
+   "title": "SAE International · Formula SAE",
+   "url": "https://www.fsaeonline.com/",
+   "kind": "reference",
+   "note": "대학생이 차를 설계·제작해 겨루는 대회"
+  },
+  {
+   "n": 33,
+   "title": "nidaqmx Python 문서",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "NI 데이터 수집 장치를 Python 으로 읽고 쓰는 공식 라이브러리"
+  }
+ ],
+ "caveat": "SpaceX 배터리 시험 팀이 직접 낸 글·영상은 찾지 못했습니다. 회사 쪽 근거는 공고 세 건, 스타링크 기술 페이지, 그리고 SpaceX 엔지니어의 2025년 발표를 옮긴 기사(발표 영상 없음)입니다. 남용·진공 시험과 안전 기준은 NASA·SAE·UN 기준과 장비 제조사 자료로 '보통 이런 것'을 보였고, 이 팀이 실제로 어느 기준을 쓰는지는 확인하지 않았습니다. 레드먼드 주소는 워싱턴주 정부 시설 기록에서 왔고, 레드먼드에는 SpaceX 건물이 여러 곳이라 시험실이 그 주소에 있는지는 모릅니다. 텍사스 Bastrop 개발 시험 공고(구조·기구 시험)도 이 풀이에 묶었다 — 연봉·복지 칸은 레드먼드 배터리 공고 기준이다.",
+ "resources": [
+  {
+   "id": "spacex-batt-talk",
+   "title": "Space Batteries: How SpaceX Designs Batteries for Satellites",
+   "by": "Battery Power Online · 2025",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.batterypoweronline.com/news/space-batteries-how-spacex-designs-batteries-for-satellites/",
+   "why": "스타링크 배터리의 실제 조건(하루 15번 충방전·셀 화학·온도·열폭주 시험)을 회사 엔지니어 말로 읽는다. 시험 요건을 세우는 줄의 출발점."
+  },
+  {
+   "id": "plett-kr",
+   "title": "배터리 관리 시스템 1: 배터리 모델링",
+   "by": "Gregory L. Plett · 김종훈 옮김",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/search?q=%EB%B0%B0%ED%84%B0%EB%A6%AC%20%EA%B4%80%EB%A6%AC%20%EC%8B%9C%EC%8A%A4%ED%85%9C",
+   "why": "셀 동작과 등가 회로 모델을 한국어로. '셀 기본 원리' 우대사항과 사이클러 데이터 해석의 바탕."
+  },
+  {
+   "id": "li-design-kr",
+   "title": "리튬이온전지 설계의 기초",
+   "by": "권태균 · 홍릉과학출판사 · 2025",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%ED%8A%AC%EC%9D%B4%EC%98%A8%EC%A0%84%EC%A7%80%20%EC%84%A4%EA%B3%84%EC%9D%98%20%EA%B8%B0%EC%B4%88",
+   "why": "얇은 입문서로 셀 구조와 설계 용어를 먼저 잡는다. 리튬이온 취급·원리 우대사항의 첫 책."
+  },
+  {
+   "id": "coursera-bms",
+   "title": "Algorithms for Battery Management Systems",
+   "by": "Gregory Plett · University of Colorado · Coursera",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.coursera.org/specializations/algorithms-for-battery-management-systems",
+   "why": "셀 모델·남은 충전량 추정·수명을 실습으로. 궤도 충방전 조건을 시험 요건으로 바꾸는 데 필요한 말을 얻는다."
+  },
+  {
+   "id": "jsc-20793",
+   "title": "JSC-20793 Crewed Space Vehicle Battery Safety Requirements",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/JSC/JSC-20793_D",
+   "why": "우주 배터리 안전을 어떻게 정의하고 시험하는지 공개된 기준. 고전압·파괴 시험 안전 절차 줄의 참고."
+  },
+  {
+   "id": "sae-j2464",
+   "title": "SAE J2464 해설",
+   "by": "Battery Design",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.batterydesign.net/legislation-rules-and-regulations/sae-j2464/",
+   "why": "못 관통·압착·과충전 같은 남용 시험 항목을 한눈에. 남용 시험실을 무엇으로 채울지 감을 잡는다."
+  },
+  {
+   "id": "un383",
+   "title": "UN/DOT 38.3 시험 안내",
+   "by": "TÜV SÜD",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.tuvsud.com/en-us/industries/mobility-and-automotive/automotive-and-oem/automotive-testing-solutions/battery-testing/un-dot-38-3",
+   "why": "저압·온도·진동·단락·과충전 시험 여덟 개의 조건과 합격 기준. 진공 챔버 시험을 설계할 때 비교 기준."
+  },
+  {
+   "id": "ni-temp",
+   "title": "열전쌍, RTD, 써미스터로 온도 측정하기",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html",
+   "why": "온도 센서를 고르고 읽는 법을 한국어로. 데이터 수집 장치 설계 줄의 기초."
+  },
+  {
+   "id": "ni-strain",
+   "title": "Measuring Strain with Strain Gages",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/white-paper/document/tut-7130",
+   "why": "스트레인 게이지와 브리지 회로. 센서 목록 우대사항의 변형·힘 측정 부분."
+  },
+  {
+   "id": "arbin",
+   "title": "Arbin LBT Series",
+   "by": "Arbin Instruments",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.arbin.com/battery-test-equipment/battery-test-product-series/lbt-series/",
+   "why": "우대사항에 이름이 나온 사이클러. 채널·전류 범위와 Python API 로 무엇을 자동화할 수 있는지 본다."
+  },
+  {
+   "id": "novonix",
+   "title": "NOVONIX Cell Testing Equipment (UHPC)",
+   "by": "NOVONIX",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.novonixgroup.com/cell-testing-equipment",
+   "why": "초정밀 쿨롱 측정이 무엇을 잡아내는지. 쿨롱 효율로 조기 열화를 읽는 법."
+  },
+  {
+   "id": "nx",
+   "title": "NX CAD",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://plm.sw.siemens.com/en-US/nx/cad-online",
+   "why": "우대사항에 이름이 나온 CAD. 지그 도면과 FEA 를 한 도구에서 하는 흐름을 본다(체험판 있음)."
+  },
+  {
+   "id": "nasa-pvs",
+   "title": "NASA-STD-8719.17 NASA Requirements for Ground-Based Pressure Vessels and Pressurized Systems",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917",
+   "why": "고압 유체계 설계·분석 우대사항을 위해 — 지상 시험장의 압력 용기·배관을 어떻게 인증하고 점검하는지 공개 기준으로 본다."
+  },
+  {
+   "id": "blodgett",
+   "title": "Design of Welded Structures",
+   "by": "Omer W. Blodgett · James F. Lincoln Arc Welding Foundation",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.amazon.com/s?k=Design+of+Welded+Structures+Blodgett",
+   "why": "강·알루미늄 용접 구조물 설계·해석 우대사항을 위해 — 용접부 크기를 손으로 계산하는 법을 예제로 익힌다."
+  },
+  {
+   "id": "nidaqmx",
+   "title": "nidaqmx Python 문서",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "why": "기초 프로그래밍·데이터 수집 우대사항을 위해 — 센서 채널을 Python 으로 읽고 밸브·릴레이를 켜는 코드를 공식 예제로 본다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "셀이 무엇인지",
+   "time": "2~3주",
+   "goal": "용량·전압·C-rate·충방전 깊이·쿨롱 효율을 숫자로 설명할 수 있다.",
+   "resources": [
+    "li-design-kr",
+    "spacex-batt-talk"
+   ],
+   "task": "가상 셀 하나의 충방전 기록(시간·전류·전압)을 만들어 Python 으로 용량과 쿨롱 효율을 계산하고, 100 사이클 추이를 그린다."
+  },
+  {
+   "title": "센서와 데이터 수집",
+   "time": "2~3주",
+   "goal": "열전대·RTD·스트레인 게이지 값을 물리량으로 바꾸고, 위험 조건에서 멈추는 기록기를 짤 수 있다.",
+   "resources": [
+    "ni-temp",
+    "ni-strain"
+   ],
+   "task": "가짜 센서 세 개(온도·전압·압력)를 1초마다 읽어 CSV 로 쌓고, 온도 상승률이 기준을 넘으면 멈추는 스크립트를 만든다."
+  },
+  {
+   "title": "지그 설계와 손 계산",
+   "time": "3~4주",
+   "goal": "셀 고정 지그를 CAD 로 그리고 처짐·응력을 손 계산과 FEA 로 맞춰 볼 수 있다.",
+   "resources": [
+    "nx"
+   ],
+   "task": "2170 셀 4개를 잡는 알루미늄 지그를 그리고, 25파운드 하중에서 처짐을 외팔보 식과 FEA 로 각각 구해 비교한다."
+  },
+  {
+   "title": "남용·환경 시험 기준 읽기",
+   "time": "2주",
+   "goal": "남용·진공·진동 시험이 무엇을 보고 언제 합격인지 표로 정리할 수 있다.",
+   "resources": [
+    "sae-j2464",
+    "un383",
+    "jsc-20793"
+   ],
+   "task": "SAE J2464·UN 38.3 항목을 한 표로 묶고, 스타링크 위성 조건(진공·하루 15번 충방전)에 맞는 시험 계획 초안 한 장을 쓴다."
+  },
+  {
+   "title": "셀 모델과 수명 (선택)",
+   "time": "계속",
+   "goal": "등가 회로 모델로 충방전 곡선을 흉내 내고 수명 시험을 설계할 수 있다.",
+   "resources": [
+    "plett-kr",
+    "coursera-bms",
+    "arbin",
+    "novonix"
+   ],
+   "task": "1차 RC 등가 회로로 궤도 한 바퀴(충전 60분·방전 30분)를 흉내 내고, 충방전 깊이 30%·50% 에서 수명 시험 일정을 비교한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $100,000 ~ $135,000**, 2단계 **연 $115,000 ~ $165,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "연 $100,000 ~ $135,000",
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "연 $115,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 2단계 범위 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식이나 장기 현금 보상, 재량 보너스 대상이 될 수 있다고만 적었다 [1]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사가 공고에 급여 범위와 복지 개요를 적게 한다 — 그래서 숫자가 있다 [14]. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}. 함께 묶인 텍사스 Bastrop 개발 시험 공고에는 급여 범위가 적혀 있지 않다 [23]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가 적립"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실, 월~금 왕복"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [17]. 레드먼드에는 SpaceX 건물이 여러 곳이라 배터리 시험실이 이 주소에 있는지는 확인하지 않았다 {추론}. 함께 묶인 개발 시험 공고의 근무지는 'Bastrop, TX' 다 [23] — 텍사스 면허규제국 신고를 옮긴 기사의 SpaceX 시설 주소는 858 FM 1209, Bastrop 이다 [24]."
+ },
+ "updated_at": "2026-12-10"
+}

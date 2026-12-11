@@ -5,9 +5,11 @@
  "team": "RX기술팀(로봇 관제·로봇 인텔리전스 서비스)",
  "jobs": [
   "wanted-385504",
-  "jobkorea-50301916"
+  "jobkorea-50301916",
+  "jobkorea-50471340"
  ],
  "researched_at": "2026-11-23",
+ "updated_at": "2026-12-10",
  "tldr": {
   "what": "여러 회사의 로봇을 한 곳에서 부리는 **이기종 로봇 관제 시스템** 위에, 사람 말을 알아듣고 센서로 주변을 보고 스스로 움직일 길을 고르는 **AI 에이전트(스스로 판단하고 도구를 부르는 프로그램)**를 얹는 자리입니다.[1][3][4]",
   "env": "2024년에 새로 만든 RX기술팀입니다. 현대차·기아의 모바일 로봇 **모베드** 같은 그룹 안팎의 로봇을 공장·물류·치안 현장에 붙이는 **로봇 SI(시스템 통합)** 사업이 바탕입니다.[1][5]",
@@ -393,6 +395,44 @@
    "how_far": "세 가지를 묶어 **사진을 보고 → 비슷한 과거 기록을 찾고 → 무엇을 할지 제안하는** 작은 데모를 만들어 보면 이 줄을 한 번에 보여 줄 수 있습니다 {추론}.",
    "refs": [5, 15],
    "study": ["hf-agents", "openvla-paper"]
+  },
+  {
+   "section": "preference",
+   "quote": "· 서류 접수 → 서류 검토 → 직무역량테스트(코딩) 및 인성검사 → 1차면접 → 2차면접 → 처우협의 및 채용검진 → 최종 합격",
+   "short": "서류 뒤 온라인 코딩 시험과 성향 검사를 보고, 면접 두 번(동료 → 리더) 뒤 연봉 협의·건강검진으로 끝나는 순서다.",
+   "why": "이 자리의 새 공고에 붙은 전형 순서입니다.[28] 회사 채용 홈페이지도 경력 전형을 지원서 → ACT·역량테스트(코딩 또는 과제) → 1·2차 면접 → 채용 검진 순으로 안내하고, 이 공고는 그중 **코딩** 쪽입니다.[30]",
+   "actually": {
+    "items": ["**인성검사 = ACT**(Autoever Culture-fit Test): 예전 인성검사를 회사 문화와 맞는지 보는 쪽으로 바꾼 온라인 선택형 검사로, 정답이 없습니다.[29] 경력은 최근 6개월 안에 이 회사 인성검사를 본 적이 있으면 다시 안 볼 수도 있습니다.[29]", "**직무역량테스트(코딩)**: 온라인으로 치르고, 쓸 수 있는 언어는 모집 분야마다 달라 모집요강을 보라고 안내합니다.[29] 시간·문항 수·플랫폼은 공개돼 있지 않습니다.", "**1차 면접**: 함께 일할 동료가 면접관이고, 코딩테스트 리뷰(내가 낸 풀이를 설명)를 포함해 기초 지식과 역량을 봅니다.[29][30]", "**2차 면접**: 리더와 채용담당자가 성장 가능성·컬처핏(조직과 맞는지)을 보고, 경력은 필요하면 이 단계에서 레퍼런스 체크(전 직장 동료에게 묻기)를 합니다.[29]", "**처우협의 및 채용검진**: 연봉·직급을 정하는 협의와, 지정 검진기관(KMI 한국의학연구소)에서 받는 건강검진입니다.[30]"]
+   },
+   "flows": [
+    {
+     "caption": "경력 전형 흐름 (코딩 직무)",
+     "steps": ["서류 접수·검토 · 이력서의 ROS·에이전트 경험이 요건과 맞나", "직무역량테스트(코딩) + ACT · 온라인, 정답 있는 시험과 정답 없는 검사", "1차 면접 · 동료 면접관, 내 코드 설명 + 기술 질문", "2차 면접 · 리더·채용담당자, 성장 가능성·컬처핏, 필요시 레퍼런스 체크", "처우협의·채용검진 · 연봉 협의, KMI 검진", "최종 합격"],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "로봇 길찾기를 코딩 시험 문제처럼 — 격자 최단 경로(BFS)",
+     "body": "S 에서 G 까지 벽(#)을 피해 상하좌우로 갈 때 가장 적은 칸 수를 구한다. 시험 유형은 공개되지 않았지만, 이 자리의 일(자율 내비게이션)과 가장 가까운 기본 유형이다 {추론}. 실행 결과: `최단 이동 칸 수: 5`",
+     "lang": "python",
+     "code": "from collections import deque\ngrid = [\"S.#.\",\n        \"..#.\",\n        \"...G\"]\nR, C = len(grid), len(grid[0])\nstart = next((r, c) for r in range(R) for c in range(C) if grid[r][c] == \"S\")\ndist = {start: 0}\nq = deque([start])\nwhile q:\n    r, c = q.popleft()\n    if grid[r][c] == \"G\":\n        print(\"최단 이동 칸 수:\", dist[(r, c)])\n        break\n    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n        nr, nc = r + dr, c + dc\n        if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] != \"#\" and (nr, nc) not in dist:\n            dist[(nr, nc)] = dist[(r, c)] + 1\n            q.append((nr, nc))"
+    }
+   ],
+   "how_far": "코딩 시험은 1차 면접에서 내 풀이를 다시 설명하게 되므로, **풀고 끝내지 말고 왜 그 방법을 골랐는지 말할 수 있게** 준비합니다.[29] 요건이 Python·C++ 5년이라 둘 중 손에 익은 언어로 탐색·구현 문제를 시간 재고 풀어 두면 됩니다 {추론}.",
+   "refs": [28, 29, 30],
+   "study": ["softeer", "programmers"]
+  },
+  {
+   "section": "preference",
+   "quote": "※ 상기 직무역량테스트 外 추가 역량평가가 진행될 수 있으며, 해당 결과는 종합적인 역량 검토를 위한 참고자료로 활용됩니다.",
+   "short": "코딩 시험 말고도 과제·발표 같은 평가가 더 붙을 수 있는데, 그 결과는 따로 합불선이 아니라 종합 판단의 참고로 쓴다는 뜻이다.",
+   "why": "같은 공고의 안내에 모집 분야·업무에 따라 영어 구술평가, 레퍼런스 체크, 기타 전형이 실시될 수 있다고 적혀 있습니다.[28] 회사 홈페이지는 과제테스트가 있는 포지션은 1차 면접 전에 따로 안내한다고 합니다.[30]",
+   "actually": {
+    "items": ["**과제테스트**: 포지션에 따라 코딩 대신 또는 더해서 나오며, 1차 면접 전에 별도로 안내됩니다.[30] 신입 안내 기준으로는 제출한 과제를 화면 공유로 5~10분 발표한 뒤 면접을 하고, 낸 과제는 고칠 수 없습니다.[29]", "**영어 구술평가·레퍼런스 체크·기타 전형**: 공고 '참고해 주세요'에 함께 적힌 추가 단계들입니다.[28] 레퍼런스 체크는 경력 2차 면접 단계에서 필요할 때 합니다.[29]", "**'참고자료로 활용'**: 이 결과 하나로 떨어뜨리는 단계가 아니라 면접 판단에 보태는 자료라는 회사 표현입니다. 실제로 얼마나 무겁게 보는지는 공개되지 않았습니다."]
+   },
+   "how_far": "따로 준비할 시험 범위는 없습니다. 다만 과제·발표가 붙을 때를 대비해 **ROS 2 시뮬레이션이나 LLM 에이전트 데모 하나를 10분 안에 화면으로 보여 줄 수 있게** 정리해 두면 업무 줄과 바로 이어집니다 {추론}. 해외 고객사·로봇 업체와 일하는 팀이라면 영어 구술평가가 나올 수 있으니 내 프로젝트를 영어로 2~3분 설명하는 연습도 도움이 됩니다 {추론}.",
+   "refs": [28, 29, 30]
   }
  ],
  "fit": {
@@ -457,7 +497,10 @@
   {"n": 24, "title": "gRPC 공식 문서 · Introduction to gRPC", "url": "https://grpc.io/docs/what-is-grpc/introduction/", "kind": "reference"},
   {"n": 25, "title": "LangGraph 공식 문서", "url": "https://langchain-ai.github.io/langgraph/", "kind": "reference"},
   {"n": 26, "title": "AutoGPT (GitHub)", "url": "https://github.com/Significant-Gravitas/AutoGPT", "kind": "reference"},
-  {"n": 27, "title": "Hugging Face LeRobot (GitHub)", "url": "https://github.com/huggingface/lerobot", "kind": "reference"}
+  {"n": 27, "title": "Hugging Face LeRobot (GitHub)", "url": "https://github.com/huggingface/lerobot", "kind": "reference"},
+  {"n": 28, "title": "잡코리아 · 현대오토에버 Physical AI Engineer (2026-12 공고)", "url": "https://www.jobkorea.co.kr/Recruit/GI_Read/50471340", "kind": "posting", "date": "2026-12", "note": "같은 자리 새 공고 — 업무·요건 같고 '이렇게 합류해요' 전형 줄과 '참고해 주세요'(영어 구술평가·레퍼런스 체크·기타 전형)가 붙었다, 12-28 마감"},
+  {"n": 29, "title": "현대오토에버 채용 · FAQ", "url": "https://career.hyundai-autoever.com/ko/faq", "kind": "company", "note": "ACT(Autoever Culture-fit Test)·경력 인성검사 6개월 면제·1차(동료, 코딩 리뷰·과제 발표)·2차(리더·채용담당자, 컬처핏, 경력은 필요시 레퍼런스 체크)·온라인 면접 준비물"},
+  {"n": 30, "title": "현대오토에버 채용 · Hiring Process", "url": "https://career.hyundai-autoever.com/ko/process1", "kind": "company", "note": "지원서 → ACT·역량테스트(코딩 또는 과제) → 1·2차 면접 → 채용 검진(KMI) → 최종 합격, 과제테스트는 1차 전에 따로 안내"}
  ],
  "caveat": "현대오토에버가 이 팀의 로봇·에이전트 기술을 직접 설명한 블로그 글이나 발표 영상은 찾지 못했다(2026-11-23 기준). 회사 근거는 공고 세 건(이 자리와 같은 팀 두 자리)·순찰 관제 발표 보도·그룹 공식 글뿐이고, 나머지 '실제로는'은 공개 논문·공식 문서로 보인 '보통 이런 것'이다. 증권사 분석[7]은 공장 로봇 학습·통합 관제를 이 회사가 맡을 가능성을 말한 전망일 뿐 회사 발표가 아니다.",
  "resources": [
@@ -476,7 +519,9 @@
   {"id": "prob-robotics", "title": "Probabilistic Robotics", "by": "Sebastian Thrun · Wolfram Burgard · Dieter Fox · MIT Press · 2005", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://mitpress.mit.edu/9780262201629/probabilistic-robotics/", "why": "센서 퓨전·위치 추정·SLAM 의 수학. 업무 둘째 줄과 학위 우대의 바탕 지식."},
   {"id": "openvla-paper", "title": "OpenVLA: An Open-Source Vision-Language-Action Model", "by": "Moo Jin Kim 외 · 2024", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://arxiv.org/abs/2406.09246", "why": "꼬리표 VLA 의 공개 모델 — 동작 토큰화와 우리 로봇 데이터로 미세 조정하는 법."},
   {"id": "lerobot", "title": "LeRobot", "by": "Hugging Face", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/huggingface/lerobot", "why": "로봇 시연 데이터셋·정책 학습·시뮬레이터를 PyTorch 로 묶은 공개 도구. Embodied AI·딥러닝 자동화 요건을 작게 해 보기 좋다."},
-  {"id": "grpc-docs", "title": "gRPC Documentation", "by": "gRPC Authors", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://grpc.io/docs/", "why": "자격요건 'REST/gRPC' — proto 로 메시지를 정의하고 양방향 스트리밍 API 를 만드는 법."}
+  {"id": "grpc-docs", "title": "gRPC Documentation", "by": "gRPC Authors", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://grpc.io/docs/", "why": "자격요건 'REST/gRPC' — proto 로 메시지를 정의하고 양방향 스트리밍 API 를 만드는 법."},
+  {"id": "softeer", "title": "Softeer — 현대자동차그룹 소프트웨어 역량 플랫폼(연습 문제)", "by": "현대자동차그룹", "kind": "course", "url": "https://softeer.ai/practice", "lang": "ko", "free": true, "level": "실무", "why": "전형 줄의 '직무역량테스트(코딩)'를 앞두고 그룹이 직접 운영하는 문제 은행에서 시간 재고 풀어 본다. 이 회사 시험이 여기서 치러진다는 공식 안내는 없다."},
+  {"id": "programmers", "title": "프로그래머스 코딩테스트 연습", "by": "그렙", "kind": "course", "url": "https://school.programmers.co.kr/learn/challenges", "lang": "ko", "free": true, "level": "입문", "why": "온라인 코딩 시험 화면(입력 → 함수 작성 → 채점)에 손을 익힌다. 탐색(BFS)·구현 문제부터."}
  ],
  "study_path": [
   {

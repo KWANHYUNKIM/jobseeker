@@ -129,6 +129,7 @@ def push_subscribe(user_id: int, endpoint: str, p256dh: str, auth: str, ua_label
     if not endpoint.startswith("https://"):
         raise BadRequest("잘못된 구독 주소예요")
     repository.ensure_row(user_id, "web_push", catalog.default_settings("web_push"))
+    # 남의 구독 주소였으면 repository 가 아무것도 안 바꾼다 — 답은 똑같이 돌려준다(있는지 알려 주지 않는다).
     repository.add_subscription(user_id, endpoint, p256dh, auth, (ua_label or "")[:60] or None)
     return overview(user_id)
 

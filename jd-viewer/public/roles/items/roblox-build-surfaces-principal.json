@@ -1,0 +1,385 @@
+{
+  "id": "roblox-build-surfaces-principal",
+  "company": "Roblox",
+  "role": "Build 화면(Build Surfaces) 수석 소프트웨어 엔지니어",
+  "team": "Build Surfaces",
+  "jobs": [
+    "ats-greenhouse:roblox:8221564"
+  ],
+  "researched_at": "2026-12-10",
+  "tldr": {
+    "what": "로블록스에서 **글로 게임을 만드는 Build** 와 Studio 안의 AI 도우미(Studio Assistant)의 **사용자가 직접 만지는 화면**을 만드는 팀의 수석 자리입니다.[1] AI 로 고치기·손으로 고치기·수익화·분석·처음 쓰는 사람 안내까지, 만들기의 처음부터 끝을 한 팀이 맡는다고 공고가 적었습니다.[1]",
+    "env": "공고는 주로 React 와 Luau(로블록스 스크립트 언어), 가끔 C++ 를 쓴다고 적었고 TypeScript·웹 경험이면 이 스택에 잘 맞는다고 했습니다.[1] Build 는 2026년 7월 뉴질랜드 알파로 시작해 12월 미국 전체로 넓혔고, 5개국에서 130만 명 넘게 써서 게임 30만 개 넘게 게시됐습니다.[2][3] 샌머테이오 본사, 화·수·목 출근입니다.[1]",
+    "oneline": "**밑의 에이전트는 다른 팀이 돌리고, 이 팀은 사람이 그 에이전트를 만나는 자리를 만든다.** 게임을 처음 만들어 보는 사람이 대화창 하나로 만들고, 시험하고, 게시하고, 돈을 벌게 하는 화면의 기술 리더입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Contribute to development across Build and Studio Assistant surfaces.",
+      "short": "휴대폰 앱의 Build 와 Studio 안 AI 도우미, 두 입구의 화면을 같이 개발한다.",
+      "why": "Build 는 로블록스 앱 안의 '만들기' 탭으로, 말로 설명하면 기본 게임을 만들어 줍니다.[3][4] Studio Assistant 는 전문 개발 도구 Studio 안에서 같은 일을 하는 AI 도우미입니다.[10] 회사는 Build 와 Studio 가 **백엔드·모델·대화 기록을 같이 쓴다**고 밝혔습니다[3] — 그래서 두 입구의 화면을 한 팀이 맡습니다.{추론}",
+      "actually": {
+        "intro": "'Surfaces(화면들)'가 실제로 가리키는 곳입니다.",
+        "items": [
+          "**Build 대화 화면** — 메시지 하나가 프롬프트 하나로 세어지고, '동전을 더 크게', '타이머 추가' 같은 후속 요청으로 고친다.[4]",
+          "**시험·게시 화면** — 아무 때나 시험해 보고, 게시 전 친구 10명까지 비공개 시험 링크를 나누고, 한 번 눌러 게시한다(빠른 안전 검사 뒤).[4]",
+          "**Studio Assistant 패널** — 계획 모드(/plan)로 계획을 보이고 'Build' 를 눌러야 실행한다.[7][10] 시험 하위 에이전트 결과(통과·실패·판단 불가·오류)를 보여 준다.[8]",
+          "**두 입구 잇기** — Studio 에서 띄운 에이전트의 진행을 휴대폰에서 지켜보는 흐름을 회사가 예고했다.[3]"
+        ]
+      },
+      "how_far": "에이전트 자체(모델 고르기·실행 틀·평가)는 같은 조직의 Build Platform 팀 공고가 맡는다고 적었습니다.[19] 이 자리는 **그 결과를 사람이 보고 고치고 믿게 하는 화면**까지입니다.{추론} 최소선은 긴 작업(10~15분 걸린 사례가 있다[31])이 도는 동안 진행·실패·재시도를 화면에 보이는 설계를 할 줄 아는 것입니다.{추론}",
+      "refs": [3, 4, 7, 8, 10, 19, 31],
+      "study": ["rbx-build-docs", "rbx-build-launch", "rbx-assistant"]
+    },
+    {
+      "section": "task",
+      "quote": "Ship end-to-end features spanning AI-assisted iteration, direct editing, monetization, analytics, and onboarding.",
+      "short": "AI 로 고치기·손으로 고치기·수익화·분석·첫 사용 안내 — 다섯 칸의 기능을 처음부터 끝까지 낸다.",
+      "why": "공고 첫머리가 이 팀 도구를 '만들고, 키우고, 돈 버는' 전 과정에 걸친다고 소개합니다.[1] 회사도 Build 다음 단계로 그림·스케치로 고치기, 분석 에이전트, 실험 에이전트를 예고했습니다.[2][3]",
+      "actually": {
+        "intro": "다섯 칸마다 회사가 공개한 지금 모습입니다.",
+        "items": [
+          "**AI 로 고치기** — 대화로 후속 수정, 멈추면 'please continue'.[4] 예고: 물체를 가리키기·배치 스케치·참고 그림·목표를 기억하는 에이전트.[2]",
+          "**손으로 고치기** — 지금은 Build 게임을 Studio 에서 고치면 **되돌릴 수 없이 보통 Studio 게임으로 바뀌고** Build 상태를 잃는다. Build 게임으로 두려면 대화로만 고쳐야 한다.[4] 이 칸이 '직접 편집'을 Build 안에 넣는 일로 보인다.{추론}",
+          "**수익화** — Build 쪽은 하루 무료 프롬프트 + Robux 로 사는 크레딧(만료 없음), 생성 도중 크레딧이 떨어져도 그 생성은 끝낸다.[4] 회사는 무료 기본 등급과 용량을 더 주는 유료 등급을 실적 서한에 적었다.[9] 크리에이터 쪽 수익화 도구로는 가격 실험(가격 최적화)이 있다.[33]",
+          "**분석** — 예고된 분석 에이전트는 게임에 대해 아무 질문이나 쉬운 말로 묻게 한다.[3] 이미 있는 크리에이터 분석에는 AI 요약 리포트가 있다.[13]",
+          "**첫 사용 안내** — 코딩 경험이 필요 없고, 9세 이상·나이 확인을 마친 계정이 쓴다.[4] Build 사용자의 75% 넘게가 Studio 를 써 본 적 없는 사람이다.[9]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "'Studio 로 옮기면 Build 게임이 아니게 된다' 규칙을 상태로 적어 보기",
+          "body": "문서가 적은 규칙[4]을 상태 기계로 줄였습니다. 출력: 프롬프트 1·2 → 옮기기 취소(Build 유지) → 옮김 → 이후 프롬프트 거절, 대화 기록 2개는 남음. 화면 쪽 일은 이 되돌릴 수 없는 전환 앞에서 **확인을 받고, 무엇을 잃는지 말해 주는 것**입니다.{추론}",
+          "lang": "python",
+          "code": "# 대화로 고친 게임 vs 손으로 고친 게임: 'Build 상태'를 지키는 규칙을 상태 기계로 (문서의 규칙을 작게 흉내)\nclass BuildGame:\n    def __init__(self):\n        self.mode, self.history = \"build\", []\n\n    def prompt(self, text):\n        if self.mode != \"build\":\n            return f\"거절: Studio 게임이 됐다 — 대화로 못 고친다 ({text})\"\n        self.history.append(text)\n        return f\"프롬프트 {len(self.history)}: {text}\"\n\n    def open_in_studio(self, confirm):\n        if not confirm:\n            return \"취소: Build 상태 유지\"\n        self.mode = \"studio\"  # 되돌릴 수 없다\n        return \"Studio 로 옮김 — 이 판은 다시 Build 게임이 되지 않는다\"\n\n\ng = BuildGame()\nprint(g.prompt(\"동전을 더 크게\"))\nprint(g.prompt(\"타이머 추가\"))\nprint(g.open_in_studio(confirm=False))\nprint(g.open_in_studio(confirm=True))\nprint(g.prompt(\"적을 느리게\"))\nprint(\"남은 대화 기록:\", g.history)"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "Build 게임 한 편이 지나가는 길(문서[4]·발표[2][3]를 단계로 나눔)",
+          "steps": [
+            "첫 사용 · 나이 확인, 첫 프롬프트",
+            "생성 · 대장·전문 에이전트(다른 팀)",
+            "AI 로 고치기 · 후속 프롬프트",
+            "손으로 고치기 · 지금은 Studio 로 옮기면 Build 상태를 잃음",
+            "시험 · 친구 10명 비공개 링크",
+            "게시 · 빠른 안전 검사, 16세 이상부터",
+            "키우기 · 분석·실험·수익화"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "'end-to-end' 는 화면만이 아니라 그 기능의 API 호출·상태 저장·지표 수집까지 한 사람이 끝까지 낸다는 뜻으로 읽힙니다.{추론} 최소선은 다섯 칸 중 하나를 골라 '지금 사용자가 어디서 막히나'를 숫자로 짚고 고친 화면을 내 본 경험입니다.{추론}",
+      "refs": [1, 2, 3, 4, 9, 13, 33],
+      "study": ["rbx-build-docs", "rbx-build-scale", "rbx-experiments"]
+    },
+    {
+      "section": "task",
+      "quote": "Mentor engineers on the team through formal mentoring and leadership by example.",
+      "short": "정해진 멘토링과, 직접 잘 해 보이는 본보기로 팀 엔지니어를 키운다.",
+      "why": "공고는 이 자리를 시니어·수석(Senior/Principal)으로 열고 '프로젝트를 이끈다'고 적었습니다.[1] 같은 회사 Studio 수석 공고들도 후배를 이끌고 키우는 일을 같이 적었습니다.[20]",
+      "actually": {
+        "items": [
+          "**정해진 멘토링** — 1:1, 설계 문서 첨삭, 코드 리뷰에서 '왜'를 남기기. 공개 리뷰 지침은 코드 건강을 조금이라도 낫게 하면 승인하라고 기준을 둔다.[34]",
+          "**본보기** — 가장 까다로운 첫 구현(예: 긴 생성 중 끊긴 화면 되살리기)을 직접 짜서 남긴다.{추론}",
+          "**수석의 일 나누기** — 방향 정하기·후원·사람 키우기로 나뉜다고 Staff Engineer 책이 정리한다.[23]"
+        ]
+      },
+      "how_far": "최소선은 '내가 멘토링한 사람이 혼자 기능 하나를 설계부터 출시까지 낸 사례' 하나입니다.[23]{추론}",
+      "refs": [1, 20, 23, 34],
+      "study": ["staff-eng-ko", "google-review"]
+    },
+    {
+      "section": "task",
+      "quote": "Own projects from technical specification, execution and launch.",
+      "short": "기능 하나를 기술 명세 쓰기부터 개발·출시까지 책임지고 끌고 간다.",
+      "why": "Build 는 국가·연령을 단계로 넓히며 나왔습니다 — 7월 뉴질랜드 알파, 5개국, 12월 미국 전체, 2027년 세계.[2][3] 게시 게임은 처음엔 16세 이상에게만, 더 어린 이용자에게는 추가 심사를 거쳐 갑니다.[2][4] 이런 단계 출시를 기능마다 설계하는 일이 '출시까지'에 들어갑니다.{추론}",
+      "actually": {
+        "items": [
+          "**명세** — 문제·선택지·버리는 것·성공 지표를 적은 설계 문서.[24]",
+          "**실행** — 화면(React/Luau)·API·지표 이벤트를 나눠 맡기고 일정 위험을 관리.{추론}",
+          "**출시** — 기능 스위치, 일부 국가·연령부터 열기, A/B 로 효과 확인 뒤 넓히기.[2][12]"
+        ]
+      },
+      "how_far": "제품 방향은 제품 관리자와 같이 정하고, 이 자리는 **기술 명세와 출시 계획(스위치·지표·되돌리기)**을 씁니다.{추론} 최소선은 내가 쓴 명세로 여러 사람이 출시까지 간 프로젝트 하나를 설명할 수 있는 것입니다.{추론}",
+      "refs": [2, 3, 4, 12, 24],
+      "study": ["design-docs", "staff-eng-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with product, design and cross-team collaborators to uphold execution quality and velocity.",
+      "short": "제품·디자인·다른 팀과 함께 일하며 품질과 속도를 둘 다 지킨다.",
+      "why": "Build 화면 하나에 여러 팀이 걸립니다 — 에이전트·평가는 Build Platform[19], 게시 전 검사와 연령 기준은 안전 쪽[2][4], 게임 노출은 다른 게임과 같은 잔존율 기반 추천 시스템이 맡습니다.[3]",
+      "actually": {
+        "items": [
+          "**제품·디자인** — 처음 쓰는 사람에게 무엇을 먼저 보일지(예시 프롬프트·튜토리얼)를 같이 정한다.{추론}",
+          "**Build Platform** — 새 에이전트 능력(예: 시험 에이전트)을 화면에 어떻게 드러낼지 맞춘다.[8][19]",
+          "**품질** — 회사 평가에서 '원하던 게 아니다' 불만이 18%에서 3%로 줄었다[5] — 이런 사용자 신호를 화면이 모아 평가 팀에 돌려준다.{추론}",
+          "**속도** — 모델·에이전트가 몇 달마다 바뀌어 화면도 자주 바뀐다.[2][6]{추론}"
+        ]
+      },
+      "how_far": "최소선은 다른 팀의 일정·결정에 기대는 기능을, 그 팀과 합의한 문서로 제때 낸 경험입니다.{추론}",
+      "refs": [2, 3, 4, 5, 6, 8, 19],
+      "study": ["rbx-build-eval", "design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "8+ years of hands-on working experience with a BS degree (or equivalent professional experience) in Computer Science, or a similar technical field.",
+      "short": "컴퓨터공학 등 학사 + 실무 8년 이상 — 학위는 그만한 경력으로 대신할 수 있다.",
+      "why": "시니어·수석 자리라 실무 기간을 묻습니다.[1] 괄호의 '그만한 실무 경력'이 학위를 대신할 수 있게 열어 둡니다.[1]",
+      "how_far": "'8년'은 숫자보다 **사용자에게 나간 제품을 직접 만든 기간**으로 읽는 편이 맞습니다(공고가 hands-on 을 붙였다).[1]{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience in programming languages such as C++, Luau, Javascript, or Typescript.",
+      "short": "C++·Luau·JavaScript·TypeScript 중 하나 이상으로 일해 봤어야 한다.",
+      "why": "공고는 주로 React 와 Luau, 가끔 C++ 를 쓰고, TypeScript·웹 경험이 이 스택에 잘 맞는다고 적었습니다.[1] 로블록스는 React 17 을 Luau 로 옮긴 라이브러리를 공개했고[14], Studio 화면도 Qt/C++ 에서 Luau 로 옮기는 중이라고 밝혔습니다.[28]",
+      "actually": {
+        "items": [
+          "**Luau** — Lua 5.1 에서 갈라진 로블록스 언어, 점진적 타입을 붙일 수 있다. 오픈소스(MIT, C++ 구현).[15]",
+          "**React Luau** — 웹 React 처럼 컴포넌트·상태로 화면을 그린다. 그래서 웹 React 개발자가 바로 옮겨 갈 수 있다.[14][29]{추론}",
+          "**C++** — 엔진·Studio 바닥 코드. 화면 팀은 가끔 엔진 쪽 API 를 붙일 때 만진다.[1]{추론}"
+        ]
+      },
+      "level": {
+        "basic": "TypeScript 로 React 컴포넌트·상태·효과를 짠다.",
+        "work": "Luau 문법(테이블·메타테이블·타입 표기)을 익혀 React Luau 로 같은 화면을 짠다.",
+        "team": "Studio·앱 화면이 엔진 C++ API 와 만나는 경계를 읽고 고친다.{추론}"
+      },
+      "how_far": "'such as' 라 넷 다 필요하지 않습니다.[1] 웹 React + TypeScript 가 강하면 Luau 는 입사 후 배워도 된다고 공고가 사실상 적었습니다.[1]",
+      "refs": [1, 14, 15, 28, 29],
+      "study": ["luau-docs", "react-luau", "react-learn"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with managing/navigating complex codebases and system architecture/design.",
+      "short": "크고 복잡한 코드베이스를 길 잃지 않고 다루고, 시스템 구조를 설계해 봤어야 한다.",
+      "why": "로블록스는 약 20년 쌓인 코드 기록, 최근 3년 PR 70만 개를 가진 회사라고 직접 밝혔습니다.[26] Build 화면은 앱·Studio·에이전트 백엔드에 걸칩니다.[3]",
+      "actually": {
+        "items": [
+          "**길 찾기** — 처음 보는 기능의 진입점·상태 흐름·API 호출을 찾아 그림으로 그린다.{추론}",
+          "**AI 도구로 읽기** — 회사는 자기 엔지니어 리뷰를 학습시켜 AI 코드 제안 채택을 두 배로 올렸다고 했다[26] — 큰 코드를 AI 와 같이 읽는 것이 이미 일상이다.{추론}",
+          "**구조 설계** — 두 입구(앱·Studio)가 같은 대화 기록을 쓰게 화면 상태를 어디에 둘지 정한다.[3]{추론}"
+        ]
+      },
+      "how_far": "최소선은 남이 만든 큰 코드에 들어가 한 달 안에 의미 있는 기능을 낸 경험과, 그 구조를 한 장으로 설명하는 능력입니다.{추론}",
+      "refs": [3, 26],
+      "study": ["design-docs"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Driven cross-functional projects to build consumer facing products.",
+      "short": "여러 직군이 얽힌 일반 소비자용 제품 프로젝트를 앞장서 끌어 본 경험.",
+      "why": "Build 사용자 대부분은 개발자가 아닙니다 — Studio 를 써 본 적 없는 사람이 75%를 넘고[9], 회사 평가 글 기준 71% 가 Studio 를 처음 썼습니다.[5] 이용자는 9세 이상부터입니다.[4]",
+      "actually": {
+        "items": [
+          "**소비자 제품** — 설명서를 안 읽는 사람, 휴대폰 작은 화면, 기다리기 싫어하는 사람을 상대로 한다.{추론}",
+          "**여러 직군** — 제품·디자인·데이터·안전·다른 엔지니어 팀과 한 기능을 같이 낸다.[1]"
+        ]
+      },
+      "how_far": "최소선은 개발자가 아닌 사람이 쓰는 앱·웹 기능을 직군 여럿과 출시하고, 출시 뒤 지표로 고쳐 본 경험입니다.{추론}",
+      "refs": [1, 4, 5, 9],
+      "study": ["rbx-build-scale"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Passionate about building great user facing products through continuous improvements and rapid iterations with feedback",
+      "short": "피드백을 받아 빨리, 자주 고쳐 가며 좋은 사용자 제품을 만드는 걸 좋아하는 사람.",
+      "why": "Build 자체가 '빨리 고치기'를 파는 제품이고[2], 회사는 앞으로 반복 주기를 더 빠르게 하겠다고 적었습니다.[1] 회사는 Build 를 알파·단계 출시로 키우며 비용을 몇 달 새 약 90% 줄이는 등 자주 바꿨습니다.[2]",
+      "how_far": "면접에서는 '사용자 피드백 하나로 무엇을 얼마나 빨리 바꿨고 결과가 어땠나'를 숫자와 함께 말할 수 있으면 됩니다.{추론}",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Curious about new technology and product experiences",
+      "short": "새 기술과 새 제품 경험에 호기심이 많은 사람.",
+      "why": "이 팀이 다루는 AI 에이전트 기능은 몇 달마다 바뀝니다 — 2026년 4월 계획 모드·시험 에이전트[6][7], 7월 Build 알파[3], 12월 미국 출시와 다음 기능 예고.[2] 공고도 '기술 변화에 맞추는 힘'이 핵심이라고 적었습니다.[1]",
+      "how_far": "직접 AI 코딩 도구·에이전트를 써 보고 무엇이 불편했는지 말할 수 있으면 좋습니다 — Studio 는 MCP(모델이 바깥 도구를 부르는 공개 규약)로 외부 AI 도구도 붙인다.[11]{추론}",
+      "refs": [1, 2, 3, 6, 7, 11],
+      "study": ["rbx-agentic"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building agentic tools (Bonus)",
+      "short": "(가산점) AI 에이전트 도구를 만들어 본 경험.",
+      "why": "이 팀 화면 뒤에 있는 것이 에이전트입니다 — 대장 에이전트가 기획하고 스크립트·3D 장면·UI 전문 에이전트가 동시에 돕니다.[2] 계획을 보이고 사람이 승인해야 실행하는 계획 모드[7], 시험 에이전트의 '거짓 통과' 주의[8]처럼 **에이전트를 사람에게 어떻게 보일지**가 화면 팀의 문제입니다.{추론}",
+      "actually": {
+        "items": [
+          "**계획 보여 주기** — 할 일 목록을 먼저 보이고 승인 뒤 실행.[7][10]",
+          "**긴 작업의 진행 표시** — 단계마다 무엇을 하는지, 멈추면 이어 가기.[4]",
+          "**결과를 믿게 하기** — 시험 결과가 통과·실패·판단 불가·오류로 나뉜다[8]; 화면이 '판단 불가'를 숨기면 안 된다.{추론}",
+          "**언제 에이전트를 쓰나** — 정해진 흐름과 자율 에이전트를 나누는 기준은 공개 글이 정리했다.[21]",
+          "**에이전트를 시험하기** — 회사는 Studio 에이전트용 공개 평가 틀(사람이 확인한 과제 47개, 실행 테스트로 채점)을 냈다.[25]"
+        ]
+      },
+      "how_far": "'Bonus' 라 필수는 아닙니다.[1] 작게라도 도구를 부르는 에이전트를 짜 보고 실패한 호출을 사용자에게 어떻게 보였는지 말할 수 있으면 충분합니다.[21]{추론}",
+      "refs": [1, 2, 4, 7, 8, 10, 21],
+      "study": ["effective-agents", "rbx-opengameeval"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with A/B testing (Bonus)",
+      "short": "(가산점) A/B 테스트를 알고 써 본 경험.",
+      "why": "첫 사용 안내·수익화 화면은 바꿔 보고 숫자로 확인하는 칸입니다.{추론} 회사는 크리에이터에게도 실험 도구를 주고(대조 + 변형 최대 2개, 표본 비율 어긋남(SRM) 경보)[12], 실험 대상 지정·초기 위험 경보를 더했다고 밝혔습니다.[32] Build 의 실험 에이전트도 예고했습니다.[3]",
+      "actually": {
+        "items": [
+          "**지표 고르기** — 예: 첫 게임 게시율·7일 뒤 다시 만들기·유료 크레딧 구매율.{추론}",
+          "**지키는 지표** — 게시율을 올렸는데 신고가 늘면 실패다.[22]",
+          "**표본 크기** — 작은 실험은 차이가 커 보여도 우연일 수 있다(아래 예).[22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 '첫 게시율 상승'도 표본이 작으면 믿을 수 없다(숫자는 가상)",
+          "body": "출력: 작은 실험 9.0% → 11.5%(상대 +28%), z=1.17, p=0.244 / 큰 실험 9.0% → 10.2%(상대 +13%), z=4.07, p=0.000. 작은 실험의 큰 차이는 우연과 구분이 안 되고, 큰 실험의 작은 차이는 믿을 만합니다.[22]",
+          "lang": "python",
+          "code": "# 온보딩 A/B: 새 첫 화면(예시 프롬프트 칩)이 '첫 게임 게시율'을 올렸나 — 두 비율 z 검정 (숫자는 가상)\nfrom math import sqrt, erf\n\n\ndef z_test(c1, n1, c2, n2):\n    p1, p2 = c1 / n1, c2 / n2\n    p = (c1 + c2) / (n1 + n2)\n    se = sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\n    z = (p2 - p1) / se\n    pval = 2 * (1 - 0.5 * (1 + erf(abs(z) / sqrt(2))))\n    return p1, p2, z, pval\n\n\nfor label, (c1, n1, c2, n2) in {\"작은 실험\": (36, 400, 46, 400), \"큰 실험\": (1800, 20000, 2040, 20000)}.items():\n    p1, p2, z, pv = z_test(c1, n1, c2, n2)\n    print(f\"{label}: 대조 {p1:.1%} → 새 화면 {p2:.1%} (상대 +{p2 / p1 - 1:.0%}), z={z:.2f}, p={pv:.3f}\")"
+        }
+      ],
+      "how_far": "'Bonus' 입니다.[1] 최소선은 실험 하나를 직접 설계해 주 지표·지키는 지표·기간을 정하고 결과를 읽어 본 경험입니다.[22]{추론}",
+      "refs": [1, 3, 12, 22, 32],
+      "study": ["kohavi-ko", "rbx-experiments"]
+    },
+    {
+      "section": "preference",
+      "quote": "For roles that are based at our headquarters in San Mateo, CA: The starting base pay for this position is as shown below.\nThe actual base pay is dependent upon a variety of job-related factors such as professional background, training, work experience, location, business needs and market demand.\nTherefore, in some circumstances, the actual salary could fall outside of this expected range.\nThis pay range is subject to change and may be modified in the future.\nAll full-time employees are also eligible for equity compensation and for benefits as described on this page.",
+      "short": "샌머테이오 본사 기준 기본급 안내 — 연 $295,250~$345,040, 주식 보상·복지는 따로다.",
+      "why": "요건이 아니라 급여 안내 문단입니다. 공고의 범위는 연 $295,250~$345,040(기본급)이고, 경력·지역·시장에 따라 벗어날 수 있다고 적었습니다.[1] 캘리포니아는 직원 15명 이상 고용주가 공고에 급여 범위를 적게 합니다.[18] 위 '연봉' 칸에 정리했습니다.",
+      "refs": [1, 16, 18]
+    }
+  ],
+  "fit": {
+    "good": [
+      "웹 React + TypeScript 로 소비자 앱 기능을 처음부터 끝까지 내 본 사람[1]",
+      "AI 채팅·에이전트 제품의 화면(진행 표시·계획 승인·실패 처리)을 만들어 본 사람[7][8]",
+      "온보딩·결제 화면을 A/B 로 고쳐 본 사람[12][22]",
+      "게임 엔진·편집기·창작 도구를 좋아하는 사람{추론}"
+    ],
+    "hard": [
+      "미국 샌머테이오 근무(화·수·목 출근)이고, 일부 비자는 고용이 어렵거나 H-1B 신규 후원을 못 할 수 있다고 적혔다[1]",
+      "Luau 와 React Luau 는 로블록스 밖에서 쓸 일이 거의 없는 스택이다{추론}",
+      "AI 기능이 몇 달마다 바뀌어 만든 화면이 금방 다시 짜일 수 있다[2][6]{추론}"
+    ]
+  },
+  "interview": [
+    {
+      "q": "처음 게임을 만들어 보는 열 살 사용자가 첫 프롬프트에서 막힙니다. 첫 화면을 어떻게 바꾸겠어요?",
+      "a": "Build 사용자 대부분이 Studio 를 안 써 본 사람이라는 회사 숫자[9], 예시 프롬프트, A/B 로 첫 게시율 확인.[12]"
+    },
+    {
+      "q": "생성이 12분째 돌고 있습니다. 사용자는 무엇을 보고 있어야 하나요?",
+      "a": "단계별 진행, 멈추면 이어 가기('please continue' 를 화면이 대신), 크레딧이 그 생성 동안은 안 끊긴다는 규칙.[4][31]"
+    },
+    {
+      "q": "Build 게임을 손으로 고치면 Build 상태를 잃는 지금 규칙을 어떻게 풀겠어요?",
+      "a": "문서의 전환 규칙[4], 공유 대화 기록[3], 확인 화면·손 편집을 대화 기록에 남기는 방식{추론}."
+    },
+    {
+      "q": "시험 에이전트가 '통과'라고 했는데 사용자가 버그를 신고했습니다. 화면에서 무엇을 바꾸겠어요?",
+      "a": "회사가 직접 적은 거짓 통과 문제[8], 판단 불가를 숨기지 않기, 신고를 평가 팀에 돌려주기.[5]"
+    },
+    {
+      "q": "유료 크레딧 구매 화면 실험에서 매출은 올랐는데 7일 재방문이 떨어졌습니다. 어떻게 결정하겠어요?",
+      "a": "주 지표와 지키는 지표, 실험 기간.[22]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "Roblox Careers · Principal Software Engineer, Build", "url": "https://careers.roblox.com/jobs/8221564", "kind": "posting", "date": "2026-12-01 수집", "note": "그린하우스 원문(영문) — 본문은 'Build Surfaces 팀 Senior/Principal', Studio 와 Roblox 앱, 만들기·키우기·수익화, 반복 주기를 더 빠르게·만들기를 게임처럼, React·Luau·가끔 C++, TypeScript·웹 경험이 잘 맞음, 업무 5줄·요건 6줄·가산점 2줄(에이전트 도구·A/B), 기본급 $295,250~$345,040, 화·수·목 출근, 일부 비자 어려움"},
+    {"n": 2, "title": "Scaling Build for the U.S. and Beyond", "url": "https://about.roblox.com/newsroom/2026/12/scaling-build-for-the-us-and-beyond", "kind": "company", "date": "2026-12-08", "note": "Mark Sherwood·Nishchaie Khanna·Kevin Swint — 미국 전체 출시·2027 세계, 5개국 130만 명·게시 30만+, 대장 + 전문 에이전트(스크립트·3D 장면·UI), 프롬프트당 비용 약 90% 감소(9/18~12/7), 16세 이상부터·어린 이용자는 추가 심사, 예고: 가리키기·스케치·참고 그림·목표 기억"},
+    {"n": 3, "title": "Build Without Limits on Roblox", "url": "https://about.roblox.com/newsroom/2026/07/build-without-limits-on-roblox", "kind": "company", "date": "2026-07-16", "note": "Nick Tornow(엔진 SVP)·Vlad Loktev — 모바일 '만들기' 탭, Build 와 Studio 가 백엔드·모델·대화 기록 공유, Studio 에이전트를 휴대폰에서 지켜보기, 7월 28일 뉴질랜드 알파, 기본판 무료 + 유료 옵션, 시험·분석·실험 에이전트 예고, Build 게임도 같은 잔존율 기반 추천"},
+    {"n": 4, "title": "Roblox Creator Docs · Create games with Build", "url": "https://create.roblox.com/docs/en-us/ai/build", "kind": "company", "date": "2026-12 확인", "note": "메시지 = 프롬프트, 후속 요청으로 고치기, 'please continue', 9세 이상·나이 확인, 하루 무료 프롬프트 + Robux 크레딧(만료 없음), 생성 중 크레딧 소진 시 그 생성은 끝냄, 친구 10명 비공개 시험 링크, 한 번 눌러 게시·빠른 안전 검사, 16세 이상 기본, Studio 에서 고치면 되돌릴 수 없이 Build 상태를 잃음, 협업 없음, 2D·2.5D(3D 예정)"},
+    {"n": 5, "title": "How Roblox Evaluates Build Game Creation", "url": "https://about.roblox.com/newsroom/2026/10/how-roblox-evaluates-build-game-creation", "kind": "company", "date": "2026-10-08", "note": "점수 넷, 후보 대 운영본 비교, '원하던 게 아님' 불만 18%→3%, 사용자의 71% 가 Studio 처음(같은 회사 다른 풀이에서 확인)"},
+    {"n": 6, "title": "Roblox Studio Is Going Agentic", "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic", "kind": "company", "date": "2026-04-15", "note": "상위 크리에이터 1,000명 중 44% 가 Assistant·MCP 도구 사용, 계획 모드·시험 에이전트(같은 회사 다른 풀이에서 확인)"},
+    {"n": 7, "title": "Announcing Planning Mode for Roblox Assistant (DevForum)", "url": "https://devforum.roblox.com/t/announcing-planning-mode-for-roblox-assistant/4580715", "kind": "company", "date": "2026-04-16", "note": "계획 → 만들기 → 시험, 세션 체크포인트(같은 회사 다른 풀이에서 확인)"},
+    {"n": 8, "title": "[Studio Beta] Studio Assistant & MCP Playtest Agent (DevForum)", "url": "https://devforum.roblox.com/t/studio-beta-studio-assistant-mcp-playtest-agent/4566767", "kind": "company", "date": "2026-04-09", "note": "시험 하위 에이전트 — 결과 통과·실패·판단 불가·오류, '거짓 통과' 주의(같은 회사 다른 풀이에서 확인)"},
+    {"n": 9, "title": "Roblox Q3 2026 Shareholder Letter (Form 8-K Ex. 99.1)", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068235/ex991-q32026earningsshar.htm", "kind": "company", "date": "2026-10-29", "note": "Build 이용자 50만+·게시 7만+, 75%+ 가 Studio 미사용자, 무료 기본 등급 + 프롬프트 용량 유료 등급(같은 회사 다른 풀이에서 확인)"},
+    {"n": 10, "title": "Roblox Creator Docs · Assistant for Studio", "url": "https://create.roblox.com/docs/assistant/guide", "kind": "company", "note": "Assistant 도구(메시 생성·애셋 넣기·/plan), 계획은 Build 를 눌러야 실행(같은 회사 다른 풀이에서 확인)"},
+    {"n": 11, "title": "Roblox Creator Docs · Connect to the Roblox Studio MCP server", "url": "https://create.roblox.com/docs/studio/mcp", "kind": "company", "note": "Studio 내장 MCP 서버, 외부 AI 도구 빠른 연결(같은 회사 다른 풀이에서 확인)"},
+    {"n": 12, "title": "Roblox Creator Docs · Experiments", "url": "https://create.roblox.com/docs/production/experiments", "kind": "company", "note": "크리에이터용 A/B — 대조 + 변형 최대 2, 14~60일, SRM 경보, 초기 피해 감지(같은 회사 다른 풀이에서 확인)"},
+    {"n": 13, "title": "Roblox Creator Docs · Analytics insights", "url": "https://create.roblox.com/docs/production/analytics/insights", "kind": "company", "note": "인사이트·AI 리포트·피드백 요약, 'AI 가 틀릴 수 있다' 안내(같은 회사 다른 풀이에서 확인)"},
+    {"n": 14, "title": "GitHub · Roblox/react-luau", "url": "https://github.com/Roblox/react-luau", "kind": "company", "date": "2026-12 확인", "note": "React 17 을 Luau 로 옮긴 로블록스 라이브러리, 내부 프로젝트의 읽기 전용 거울, MIT"},
+    {"n": 15, "title": "GitHub · luau-lang/luau", "url": "https://github.com/luau-lang/luau", "kind": "company", "note": "로블록스 Luau 오픈소스(MIT, C++) — 컴파일러·분석기·VM"},
+    {"n": 16, "title": "Roblox Careers · Total Rewards", "url": "https://careers.roblox.com/total-rewards", "kind": "company", "date": "2026-12 확인", "note": "공고가 '이 페이지'로 거는 복지 안내 — 미국 근무자 기준(같은 회사 다른 풀이에서 확인)"},
+    {"n": 17, "title": "Roblox Corporation Form 10-Q (2026-09-30 분기) 표지", "url": "https://www.sec.gov/Archives/edgar/data/0001315098/000162828026068253/rblx-20260930.htm", "kind": "company", "note": "본사 주소 3150 South Delaware Street, San Mateo, California 94403"},
+    {"n": 18, "title": "California Labor Code § 432.3 (Justia)", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"},
+    {"n": 19, "title": "Roblox Careers · Principal AI Infrastructure Engineer, Build Platform", "url": "https://careers.roblox.com/jobs/8221568", "kind": "posting", "date": "2026-11-30 수집", "note": "같은 Build 조직 — 에이전트 실행 틀·도구와 스킬·평가 틀, 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"},
+    {"n": 20, "title": "Roblox Careers · Principal Engineer, Studio Builder Tools", "url": "https://careers.roblox.com/jobs/7834163", "kind": "posting", "note": "Studio 편집 도구 수석 — 후배를 이끄는 문장, 기본급 $345,040~$399,420(같은 회사 다른 풀이에서 확인)"},
+    {"n": 21, "title": "Anthropic · Building effective agents", "url": "https://www.anthropic.com/engineering/building-effective-agents", "kind": "reference", "date": "2024-12", "note": "정해진 흐름과 자율 에이전트를 나누는 기준"},
+    {"n": 22, "title": "Kohavi, Tang, Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)", "url": "https://experimentguide.com/", "kind": "reference", "note": "주 지표·지키는 지표·표본 크기·SRM"},
+    {"n": 23, "title": "Will Larson · Staff Engineer: Leadership beyond the management track", "url": "https://staffeng.com/book", "kind": "reference", "note": "방향 정하기·후원·사람 키우기"},
+    {"n": 24, "title": "Malte Ubl · Design Docs at Google", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "kind": "reference", "note": "문제·선택지·버리는 것을 적는 설계 문서"},
+    {"n": 25, "title": "Using OpenGameEval to Benchmark Agentic AI Assistants for Roblox Studio", "url": "https://about.roblox.com/newsroom/2025/12/opengameeval-benchmark-agentic-ai-assistants-roblox-studio", "kind": "company", "date": "2025-12-17", "note": "회사가 공개한 Studio 에이전트 평가 틀 — 사람이 확인한 과제 47개, 실행 단위 테스트"},
+    {"n": 26, "title": "How We Doubled AI Code Acceptance by Teaching Models to Think Like Roblox Engineers", "url": "https://about.roblox.com/newsroom/2026/01/doubled-ai-code-acceptance-teaching-models-think-like-roblox-engineers", "kind": "company", "date": "2026-01-12", "note": "약 20년 코드 기록, 최근 3년 PR 70만·리뷰 의견 170만(같은 회사 다른 풀이에서 확인)"},
+    {"n": 27, "title": "Roblox Corporation 2026 Proxy Statement (DEF 14A) · CEO Pay Ratio", "url": "https://www.sec.gov/Archives/edgar/data/1315098/000110465926044362/0001104659-26-044362-index.htm", "kind": "company", "note": "2025 회계연도 직원 중간값 총보상 $394,921(같은 회사 다른 풀이에서 확인)"},
+    {"n": 28, "title": "DevForum · Next Gen Studio UI Preview is here! [Beta]", "url": "https://devforum.roblox.com/t/next-gen-studio-ui-preview-is-here-beta/3075390", "kind": "company", "date": "2024-07-18", "note": "Studio UI 를 Qt/C++ → Luau 로(같은 회사 다른 풀이에서 확인)"},
+    {"n": 29, "title": "React 공식 문서 · Thinking in React", "url": "https://react.dev/learn/thinking-in-react", "kind": "reference", "note": "화면을 컴포넌트로 나누고 상태에서 그리는 법"},
+    {"n": 30, "title": "Roblox Careers · [2027] Software Engineer, Early Career", "url": "https://careers.roblox.com/jobs/8072244", "kind": "posting", "note": "같은 회사 신입 소프트웨어 엔지니어 — 연 $153,000(같은 회사 다른 풀이에서 확인)"},
+    {"n": 31, "title": "Pocket Tactics · I just AI-generated an entire Roblox game at RDC 2026", "url": "https://www.pockettactics.com/roblox/ai-build", "kind": "news", "date": "2026-09-12 갱신", "note": "RDC 2026 시연 — 게임 하나 생성에 약 10~15분, 결과를 '출발점'으로 평가, 제품 시니어 디렉터 Kevin Swint 발언"},
+    {"n": 32, "title": "Optimize Testing and Live Updates with Roblox's Analytics and Experimentation Platform", "url": "https://about.roblox.com/newsroom/2026/08/optimize-testing-live-updates-roblox-analytics-experimentation-platform", "kind": "company", "date": "2026-08-24", "note": "분석 세그먼트, 실험 대상 지정·초기 위험 경보(같은 회사 다른 풀이에서 확인)"},
+    {"n": 33, "title": "Roblox Creator Docs · Price optimization", "url": "https://create.roblox.com/docs/production/monetization/price-optimization", "kind": "company", "note": "군마다 다른 가격으로 전환율 측정, 매출이 늘 때만 적용(같은 회사 다른 풀이에서 확인)"},
+    {"n": 34, "title": "Google Engineering Practices · Code Review", "url": "https://google.github.io/eng-practices/review/", "kind": "reference", "note": "리뷰 기준과 코멘트 쓰는 법"},
+    {"n": 35, "title": "PocketGamer.biz · Roblox workforce grows 24% to over 3,000 full-time staff", "url": "https://www.pocketgamer.biz/roblox-workforce-grows-24-to-over-3000-full-time-staff/", "kind": "news", "note": "연차보고서 기준 2025-12-31 정규직 3,065명"}
+  ],
+  "caveat": "Build Surfaces 팀 자체의 발표 영상·글은 찾지 못했습니다(받은 영상 없음). 회사가 공개한 Build 글 셋(출시·평가·미국 확장)·Build 문서·Studio Assistant 공지로 이 팀이 만드는 화면을 보였고, 같은 Build 조직의 Platform 팀 풀이와 출처를 함께 썼습니다. 공고 제목은 'Principal' 이지만 본문은 'Senior/Principal' 로 적었습니다. 가산점 두 줄(에이전트 도구·A/B)은 수집된 공고 필드에는 없고 원문에만 있어 원문에서 옮겼습니다. Build 문서는 같은 쪽에서 시험 기능을 '있다'와 '곧 나온다'로 다르게 적어 '있다'를 따랐습니다. 코드 예시의 숫자는 모두 가상입니다.",
+  "resources": [
+    {"id": "rbx-build-docs", "title": "Create games with Build", "by": "Roblox Creator Docs", "kind": "doc", "url": "https://create.roblox.com/docs/en-us/ai/build", "lang": "en", "free": true, "level": "입문", "why": "이 팀이 만드는 화면의 지금 규칙(프롬프트·크레딧·시험 링크·게시·Studio 전환) — 지원 전에 직접 써 보며 읽을 문서."},
+    {"id": "rbx-build-launch", "title": "Build Without Limits on Roblox", "by": "Roblox Newsroom · 2026", "kind": "doc", "url": "https://about.roblox.com/newsroom/2026/07/build-without-limits-on-roblox", "lang": "en", "free": true, "level": "입문", "why": "Build 와 Studio 가 같은 백엔드·대화 기록을 쓴다는 것과 분석·실험 에이전트 예고 — 업무 1·2줄의 배경."},
+    {"id": "rbx-build-scale", "title": "Scaling Build for the U.S. and Beyond", "by": "Roblox Newsroom · 2026", "kind": "doc", "url": "https://about.roblox.com/newsroom/2026/12/scaling-build-for-the-us-and-beyond", "lang": "en", "free": true, "level": "입문", "why": "화면 뒤 에이전트 구조와 다음에 올 입력 방식(가리키기·스케치) — 'AI 로 고치기' 칸이 어디로 가는지."},
+    {"id": "rbx-build-eval", "title": "How Roblox Evaluates Build Game Creation", "by": "Roblox Newsroom · 2026", "kind": "doc", "url": "https://about.roblox.com/newsroom/2026/10/how-roblox-evaluates-build-game-creation", "lang": "en", "free": true, "level": "실무", "why": "품질을 어떤 숫자로 보는지 — 화면이 모아 줄 사용자 신호를 고를 때."},
+    {"id": "rbx-assistant", "title": "Assistant for Studio", "by": "Roblox Creator Docs", "kind": "doc", "url": "https://create.roblox.com/docs/assistant/guide", "lang": "en", "free": true, "level": "입문", "why": "Studio Assistant 화면의 지금 기능(계획·실행·도구) — 두 번째 입구."},
+    {"id": "rbx-agentic", "title": "Roblox Studio Is Going Agentic", "by": "Roblox Newsroom · 2026", "kind": "doc", "url": "https://about.roblox.com/newsroom/2026/04/roblox-studio-going-agentic", "lang": "en", "free": true, "level": "입문", "why": "계획 모드·시험 에이전트가 왜 나왔는지 — 새 기술에 대한 호기심 요건의 회사 쪽 모습."},
+    {"id": "rbx-opengameeval", "title": "Roblox/open-eval (OpenGameEval)", "by": "Roblox · GitHub", "kind": "doc", "url": "https://github.com/Roblox/open-eval", "lang": "en", "free": true, "level": "실무", "why": "에이전트 도구 가산점 — 회사가 Studio 에이전트를 어떻게 시험하는지 실제 코드로."},
+    {"id": "rbx-experiments", "title": "Roblox Creator Docs · Experiments", "by": "Roblox", "kind": "doc", "url": "https://create.roblox.com/docs/production/experiments", "lang": "en", "free": true, "level": "입문", "why": "회사가 실험을 어떻게 설계해 내놓는지(배정·기간·SRM) — A/B 가산점과 온보딩·수익화 칸."},
+    {"id": "luau-docs", "title": "Luau 공식 사이트", "by": "Roblox", "kind": "doc", "url": "https://luau.org/", "lang": "en", "free": true, "level": "입문", "why": "언어 요건의 Luau — 문법·타입 표기를 직접 써 본다."},
+    {"id": "react-luau", "title": "react-luau", "by": "Roblox · GitHub", "kind": "doc", "url": "https://github.com/Roblox/react-luau", "lang": "en", "free": true, "level": "실무", "why": "공고의 'React + Luau' 가 만나는 곳 — 웹 React 와 같은 점·다른 점을 보면 옮겨 갈 길이 보인다."},
+    {"id": "react-learn", "title": "React 빠르게 시작하기", "by": "React 팀 · 한국어판", "kind": "doc", "url": "https://ko.react.dev/learn", "lang": "ko", "free": true, "level": "입문", "why": "컴포넌트·상태·효과 — 이 팀 화면 코드의 바탕."},
+    {"id": "effective-agents", "title": "Building effective agents", "by": "Anthropic · 2024", "kind": "doc", "url": "https://www.anthropic.com/engineering/building-effective-agents", "lang": "en", "free": true, "level": "입문", "why": "에이전트 도구 가산점 — 정해진 흐름과 자율 에이전트를 언제 나누나."},
+    {"id": "kohavi-ko", "title": "A/B 테스트 — 신뢰할 수 있는 온라인 종합 대조 실험", "by": "론 코하비 · 다이앤 탕 · 야 쉬 지음, 이기홍 · 김기영 옮김", "kind": "book", "url": "https://experimentguide.com/wp-content/uploads/2022/07/2022-07-04-Trustworthy-Online-Controlled-Experiments_Korean_Chapter1.pdf", "lang": "ko", "free": false, "level": "실무", "why": "A/B 가산점 — 주 지표·지키는 지표·표본 크기. 1장은 무료."},
+    {"id": "staff-eng-ko", "title": "스태프 엔지니어", "by": "윌 라슨 · 장현희 옮김 · 길벗 · 2022", "kind": "book", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%83%9C%ED%94%84%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%20%EC%9C%8C%20%EB%9D%BC%EC%8A%A8", "lang": "ko", "free": false, "level": "실무", "why": "멘토링·프로젝트 책임 줄 — 관리자가 아닌 수석이 방향과 사람을 맡는 법. 원서는 staffeng.com 에서 무료."},
+    {"id": "design-docs", "title": "Design Docs at Google", "by": "Malte Ubl", "kind": "doc", "url": "https://www.industrialempathy.com/posts/design-docs-at-google/", "lang": "en", "free": true, "level": "입문", "why": "'기술 명세부터 출시까지' 줄 — 선택지와 근거를 글로 남겨 여러 팀을 움직이는 법."},
+    {"id": "google-review", "title": "Google Engineering Practices · Code Review", "by": "Google", "kind": "doc", "url": "https://google.github.io/eng-practices/review/", "lang": "en", "free": true, "level": "입문", "why": "멘토링 줄 — 리뷰로 기준을 가르치는 법."}
+  ],
+  "study_path": [
+    {"title": "Build 를 사용자로 써 보기", "weeks": "1주", "goal": "이 팀 화면의 지금 규칙(프롬프트·크레딧·시험·게시·Studio 전환)을 설명할 수 있다.", "task": "Build 문서와 출시 글을 읽고, 게임 한 편이 지나가는 단계와 사용자가 막힐 만한 곳 5개를 표로 적는다.", "resources": ["rbx-build-docs", "rbx-build-launch", "rbx-build-scale"]},
+    {"title": "React → React Luau 옮기기", "weeks": "2~3주", "goal": "웹 React 로 짠 화면을 Luau 로 같은 모양으로 짤 수 있다.", "task": "가상의 'AI 생성 진행 표시' 화면(단계 목록·실패·이어 가기 버튼)을 TypeScript React 로 만들고, 같은 화면을 React Luau 로 옮겨 Studio 플러그인으로 띄운다.", "resources": ["react-learn", "luau-docs", "react-luau"]},
+    {"title": "에이전트를 사람에게 보이기", "weeks": "2주", "goal": "계획 승인·긴 작업·판단 불가 결과를 화면으로 설계할 수 있다.", "task": "가짜 에이전트(정해진 단계와 무작위 실패를 내는 스크립트)를 짜고, 계획 보여 주기 → 승인 → 진행 → 결과(통과·실패·판단 불가)를 보이는 채팅 화면을 만든다.", "resources": ["effective-agents", "rbx-assistant", "rbx-agentic", "rbx-opengameeval"]},
+    {"title": "온보딩을 실험으로 고치기", "weeks": "1~2주", "goal": "주 지표·지키는 지표·표본 크기를 정해 실험을 설계하고 읽을 수 있다.", "task": "가상 사용자 2만 명 데이터로 '예시 프롬프트 칩' 실험을 만들어 첫 게시율 차이를 검정하고, 신고율을 지키는 지표로 함께 본다.", "resources": ["kohavi-ko", "rbx-experiments", "rbx-build-eval"]},
+    {"title": "수석답게 쓰기", "weeks": "1주", "goal": "기능 하나의 기술 명세와 출시 계획(스위치·지표·되돌리기)을 쓸 수 있다.", "task": "'Build 안에서 손으로 고치기' 기능의 설계 문서를 2쪽으로 쓴다 — 지금 규칙, 선택지 셋, 버리는 것, 단계 출시 계획.", "resources": ["design-docs", "staff-eng-ko", "google-review"]}
+  ],
+  "pay": {
+    "summary": "공고에 샌머테이오 기본급 **연 29만 5,250 ~ 34만 5,040달러**가 적혀 있고 주식 보상을 따로 받는다 — 같은 Build 조직 Platform 수석보다 한 칸 아래 범위다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $295,250", "basis": "공고 · 2026년", "note": "샌머테이오 본사 근무 기준 시작 기본급. 경력·위치·시장에 따라 범위 밖일 수 있다고 적었다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $345,040", "basis": "공고 · 2026년", "note": "같은 범위의 위 끝 [1]"},
+      {"label": "주식 보상", "value": "금액 없음(정규직 모두 대상)", "basis": "공고 · 회사 보상 안내", "note": "공고는 대상이라고만 적었다 [1][16]"},
+      {"label": "직원 중간값 총보상", "value": "연 $394,921", "basis": "공시 · 2025 회계연도", "note": "위임장 설명서(DEF 14A)의 CEO 보수 비율 항목 — 주식까지 더한 총보상의 중간값이라 기본급과 기준이 다르다 [27]"},
+      {"label": "같은 Build 조직 Principal AI Infrastructure Engineer, Build Platform", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026년", "peer": true, "note": "에이전트 실행 틀·평가를 맡는 수석 [19]"},
+      {"label": "같은 회사 Principal Engineer, Studio Builder Tools", "value": "연 $345,040 ~ $399,420", "basis": "공고 · 2026년", "peer": true, "note": "Studio 편집 도구 수석 [20]"},
+      {"label": "같은 회사 신입 소프트웨어 엔지니어(2027)", "value": "연 $153,000", "basis": "공고 · 2026년", "peer": true, "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [30]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [18]. 본문이 'Senior/Principal' 로 열어 둔 자리라 같은 '수석' 이름의 다른 공고보다 범위가 한 칸 낮은 것으로 보인다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "의료·치과·안과 보험, 정신 건강 코칭·상담 연 25회(직원·부양가족 각각), 난임·입양·대리모 평생 5만 달러"},
+      {"name": "401(k)", "detail": "1달러당 1달러 매칭, IRS 납입 한도의 50%까지"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "15% 할인, 24개월 소급 기준가"},
+      {"name": "생활비·휴대폰", "detail": "각각 연 1,200달러"},
+      {"name": "어디서나 근무", "detail": "연 최대 8주"},
+      {"name": "기부 매칭", "detail": "1달러당 1달러, 연 1만 5천 달러까지"},
+      {"name": "출퇴근", "detail": "칼트레인 GoPass"},
+      {"name": "본사", "detail": "아침·점심·간식·음료, 체육관, 체성분(DEXA) 검사, 1:1 건강 코칭"},
+      {"name": "휴가", "detail": "면제 직원 유연 PTO, 유급 공휴일 + 연말 전사 휴무, 임신·육아·가족 돌봄 유급 휴가"}
+    ],
+    "note": "금액·조건은 로블록스 채용 사이트의 전체 보상 안내(미국 근무자 기준)로, 같은 회사의 다른 풀이가 2026-12 에 확인한 것을 옮겼다 [16]. 공고가 '이 페이지'로 직접 건 곳이다 [1]. 지역·고용 형태마다 적용이 다르다."
+  },
+  "location": {
+    "name": "Roblox 본사(샌머테이오)",
+    "address": "3150 South Delaware Street, San Mateo, California 94403, USA",
+    "postal": "94403",
+    "map_url": "https://map.naver.com/p/search/3150%20S%20Delaware%20St%20San%20Mateo",
+    "near": "회사가 직원에게 칼트레인(지역 통근 열차) GoPass 를 준다 [16]",
+    "note": "주소는 회사 SEC 분기보고서 표지다 [17]. 공고 근무지는 'San Mateo, CA', 화·수·목 출근(월·금 선택)이다 [1]. 회사 정규직은 2025년 말 3,065명이다 [35]."
+  }
+}
