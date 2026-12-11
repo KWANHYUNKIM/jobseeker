@@ -4,7 +4,8 @@
  "role": "임베디드 소프트웨어 엔지니어, 데이터센터 엔지니어링",
  "team": "Starmind · Data Center Engineering — 학습·추론용 GPU 클러스터를 처음부터 설계하는 기계·전기·광학·소프트웨어 혼합 팀 · 텍사스 배스트롭",
  "jobs": [
-  "ats-greenhouse:spacex:8871006002"
+  "ats-greenhouse:spacex:8871006002",
+  "ats-greenhouse:spacex:8696080002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -83,6 +84,30 @@
    "refs": [
     1,
     4
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineers, from other engineering disciplines, to plan and organize the development of our products.",
+   "short": "RF·전기·궤도 같은 다른 분야 엔지니어와 같이 일정과 순서를 짜며 제품을 만드는 일.",
+   "why": "스타링크는 위성 수천 기, 사용자 단말, 그 둘을 잇는 소프트웨어까지 시스템의 모든 부분을 직접 설계·제작·시험·운영한다고 밝혔습니다.[24] 소프트웨어 하나가 안테나 칩·위성 본체·지상국과 맞물려 있어서 다른 분야와 계획을 같이 세우지 않으면 일이 진행되지 않습니다 {추론}.",
+   "actually": {
+    "intro": "공고가 꼽은 팀 후보마다 짝이 되는 분야가 다릅니다.[24]",
+    "items": [
+     "**펌웨어·제어** — 직접 만든 보드 위 코드라 전기·하드웨어 엔지니어와 핀·타이밍·전력 예산을 맞춘다.[24] {추론}",
+     "**측정 시스템** — 회사가 직접 설계한 RF 칩(전파를 다루는 반도체)을 재는 장비라 RF 설계자가 무엇을 재고 싶은지부터 듣는다.[24]",
+     "**궤도 시뮬레이션** — 위성의 일생을 물리로 계산하는 일이라 궤도·비행 역학 쪽과 모델을 맞춘다.[24]",
+     "**Starlink.com·모바일** — 웹·앱은 제품·디자인 쪽과 일정을 나눈다 {추론}.",
+     "**흔한 협업 결과물** — 인터페이스 문서(어느 쪽이 무엇을 어떤 형식으로 주나), 시험 계획, 출시 일정표 {추론}."
+    ]
+   },
+   "how_far": "신입은 계획을 '정하는' 사람이 아니라, 자기 코드가 다른 분야의 일정·시험에 무엇을 요구하는지 미리 말하는 사람이면 됩니다 {추론}. 공고는 소프트웨어 엔지니어가 개발·시험·지원까지 전 과정을 맡고 설계와 실제 성능 사이의 되먹임을 닫으라고 적었습니다 — 하드웨어 팀이 보는 숫자를 같이 보라는 뜻입니다.[24]",
+   "refs": [
+    22,
+    24
    ],
    "study": [
     "sre-book"
@@ -181,6 +206,18 @@
   },
   {
    "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or other STEM discipline.",
+   "short": "컴퓨터·공학·수학 등 이공계(STEM) 학사가 있어야 한다는 조건 — 신입 공고라 학위 대신 경력으로 바꿀 수 없다.",
+   "why": "경력 공고들은 '학사 또는 개발 경력 2년'으로 열어 두지만,[1][18] 이 신입 공고는 학사만 적었습니다.[24] STEM 은 과학·기술·공학·수학을 묶어 부르는 말입니다.",
+   "how_far": "전공이 컴퓨터가 아니어도 이공계면 됩니다.[24] 실제 관문은 아래 언어 줄과 인턴·프로젝트 경험입니다 {추론}.",
+   "refs": [
+    1,
+    18,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Development experience in C, C++, or assembly.",
    "short": "BMC·스위치·펌웨어는 C/C++ 로 짜고, 부팅 첫 부분이나 디버깅에서는 어셈블리를 읽어야 해서.",
    "why": "이 자리의 코드는 펌웨어 칩부터 클러스터 네트워크까지 걸칩니다.[1] 공개 BMC 판 OpenBMC 의 웹·Redfish 서버(bmcweb)도 C++ 로 쓰였습니다.[11]",
@@ -204,6 +241,53 @@
    "study": [
     "effective-modern-cpp",
     "mastering-embedded-linux"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional development experience in C, C++, Python, C# or another object oriented language (internship experience is applicable).",
+   "short": "C·C++·파이썬·C# 같은 언어로 '일로서' 개발해 본 경험 — 인턴도 친다.",
+   "why": "이 자리는 팀이 정해지지 않은 채 뽑는 스타링크 소프트웨어 신입이라, 언어를 하나로 못 박지 않고 여러 언어를 열어 두었습니다.[24] 팀 후보가 펌웨어부터 웹·모바일, 도구·인프라까지 넓기 때문입니다.[24]",
+   "level": {
+    "basic": "언어 하나로 클래스·상속·예외 처리를 쓰고, 표준 라이브러리 자료구조를 고를 수 있다 [25]",
+    "work": "시험 코드 붙이기, 코드 리뷰 받아 고치기, 버전 관리·빌드 도구 다루기 {추론}",
+    "team": "팀이 정해진 뒤 그 팀 언어로 — 펌웨어면 C·C++ 메모리 관리, 도구·분석이면 파이썬 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**C·C++** — 펌웨어·임베디드·제어처럼 직접 만든 하드웨어 위에서 도는 코드에 흔히 쓴다 {추론}.",
+     "**Python** — 시험 자동화·데이터 분석·도구에 흔히 쓴다 {추론}.",
+     "**C#** — 공고가 따로 이름을 적었다.[24] 어느 팀이 쓰는지는 공개되지 않았다.",
+     "**'객체 지향(object oriented)'** — 데이터와 그 데이터를 다루는 함수를 클래스 하나로 묶어 설계하는 방식. 파이썬 공식 자습서는 클래스가 데이터와 기능을 함께 묶는 수단이라고 설명한다.[25]"
+    ]
+   },
+   "how_far": "'Professional'(업무로서) 이라고 적었으니 수업 과제보다 인턴·실제 사용자가 있는 프로젝트가 더 맞는 증거입니다 {추론}. 언어는 하나를 깊게 — 클래스로 설계하고, 시험을 붙이고, 남의 리뷰를 받아 고쳐 본 정도면 최소선입니다 {추론}.",
+   "refs": [
+    24,
+    25
+   ],
+   "study": [
+    "python-tutorial",
+    "effective-modern-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Graduating in the class of 2026 or 2027.",
+   "short": "2026년이나 2027년에 졸업하는(또는 막 졸업한) 사람을 뽑는 신입 공고라는 뜻.",
+   "why": "공고 제목이 '26/'27 신입이고, 급여도 레벨 1·2 로만 열려 있습니다.[24] 같은 회사 경력 소프트웨어 공고는 따로 올라옵니다.[18][19]",
+   "actually": {
+    "items": [
+     "**급여** — 팰로앨토 근무 기준 레벨 1 $135,000~$175,000, 레벨 2 $155,000~$210,000 이고, 레벨과 기본급은 사람마다 정한다고 적었습니다.[24]",
+     "**팀은 들어와서 정해진다** — 네트워크·펌웨어·인프라·측정·웹/모바일·궤도 시뮬레이션 중 어디든 될 수 있다고 적었습니다.[24]"
+    ]
+   },
+   "how_far": "졸업 연도 조건이라 공부로 채우는 줄이 아닙니다. 다만 ITAR(미국 수출 통제) 조건이 같이 붙어서 미국 시민·영주권자 등이 아니면 졸업 연도가 맞아도 지원할 수 없습니다.[21][24]",
+   "refs": [
+    18,
+    19,
+    21,
+    24
    ]
   },
   {
@@ -247,6 +331,18 @@
     4,
     6,
     18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요할 때 연장·주말 근무를 할 수 있어야 한다는 조건.",
+   "why": "스페이스X 공고에 공통으로 붙는 조건입니다.[2][18][24] 스타링크는 위성과 단말을 직접 운영하는 서비스라 장애·출시 때 일정이 몰릴 수 있습니다 {추론}.",
+   "how_far": "조건 줄입니다. 바쁜 시기와 평소의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+   "refs": [
+    2,
+    18,
+    24
    ]
   },
   {
@@ -331,6 +427,26 @@
   },
   {
    "section": "preference",
+   "quote": "Strong professional/project experience writing software in a production environment.",
+   "short": "실제 사용자가 쓰는 환경(프로덕션)에 나간 소프트웨어를 일이나 프로젝트로 써 본 경험이 있으면 우대.",
+   "why": "공고는 엔지니어가 만든 소프트웨어의 개발·시험·지원 전 과정을 책임진다고 적었습니다.[24] 출시 뒤 장애를 받고 고쳐 본 경험이 그 '지원'에 가깝습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**'프로덕션'과 과제의 차이** — 버전 관리된 빌드, 자동 시험, 되돌리기 가능한 배포가 붙는다. 구글 SRE 책은 빌드를 자동화하고 같은 입력이면 같은 결과가 나오게(밀폐 빌드) 하라고 정리했다.[22]",
+     "**보여 줄 증거** — 사용자 수·가동 기간·고친 장애 한 건 {추론}."
+    ]
+   },
+   "how_far": "신입 우대 줄이라 '프로젝트'도 인정합니다.[24] 혼자 쓰는 과제보다, 남이 쓰는 서비스를 배포하고 로그를 보며 고친 이야기 하나면 됩니다 {추론}.",
+   "refs": [
+    22,
+    24
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Developed, debugged and deployed software that has been used in real world hardware applications/projects, especially those for high performance computing infrastructure.",
    "short": "실제 하드웨어에서 돌아간 소프트웨어를 개발·디버깅·배포해 본 경험, 특히 HPC(대규모 연산) 장비면 더 좋다.",
    "why": "이 자리의 코드는 실제 GPU 트레이·스위치·랙에서 돕니다.[1] 대규모 클러스터는 고장이 일상이라 — 메타의 54일 기록에서 예정 밖 중단의 58.7%가 GPU 문제였습니다 — 장비 위에서 디버깅해 본 경험이 중요합니다.[7]",
@@ -352,6 +468,28 @@
    "study": [
     "nvidia-xid",
     "llama3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Developed, debugged and deployed software that has been used in real world applications/projects.",
+   "short": "만들고, 버그를 잡고, 배포까지 해서 실제로 쓰인 소프트웨어가 있으면 우대.",
+   "why": "공고는 소프트웨어 설계와 실제 성능 사이의 되먹임을 닫으라고 요구합니다 — 내 코드가 현장에서 어떻게 도는지 보고 고치라는 뜻입니다.[24] 이 자리의 소프트웨어가 세상에 의미 있고 잴 수 있는 효과를 낸다고도 적었습니다.[24]",
+   "actually": {
+    "items": [
+     "**개발** — 요구를 듣고 설계·구현 {추론}.",
+     "**디버깅** — 현장에서만 나는 버그를 로그·측정으로 재현해 원인을 찾는 일 {추론}.",
+     "**배포** — 사용자에게 나가는 단계. 자동화된 출시 절차가 보통이다.[22]"
+    ]
+   },
+   "how_far": "우대 줄입니다. '개발 → 디버깅 → 배포' 세 단계를 모두 내가 했던 작은 프로젝트 하나를, 어떤 버그를 어떻게 찾았는지(로그·재현·측정)와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    22,
+    24
+   ],
+   "study": [
+    "sre-book",
+    "tlpi"
    ]
   },
   {
@@ -643,6 +781,20 @@
    "url": "https://boards.greenhouse.io/spacex/jobs/8719863002?gh_jid=8719863002",
    "kind": "posting",
    "note": "같은 배스트롭 — 우주·지상 시스템 소프트웨어 보안"
+  },
+  {
+   "n": 24,
+   "title": "SpaceX Careers · New Graduate Engineer, Software - '26/'27 (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696080002?gh_jid=8696080002",
+   "kind": "posting",
+   "note": "팰로앨토 · Starlink 소프트웨어 신입 — 팀 후보 6갈래·급여 L1/L2 (Greenhouse API 원문, 2026-12-10 갱신본)"
+  },
+  {
+   "n": 25,
+   "title": "Python 3 공식 문서 · 자습서 9장 Classes",
+   "url": "https://docs.python.org/3/tutorial/classes.html",
+   "kind": "reference",
+   "note": "객체 지향 — 클래스의 공식 설명"
   }
  ],
  "resources": [
@@ -799,6 +951,17 @@
    "level": "심화",
    "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
    "why": "펌웨어를 보호·탐지·복구로 지키는 원칙. 보안 우대 줄과 펌웨어 배포 설계의 기준."
+  },
+  {
+   "id": "python-tutorial",
+   "title": "The Python Tutorial",
+   "by": "Python Software Foundation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/3/tutorial/",
+   "why": "신입 공고의 언어 줄(C·C++·Python·C# 중 하나 이상) — 시험 도구·데이터 분석에 쓰는 파이썬을 공식 자습서로. 9장 클래스가 '객체 지향 언어' 요건의 기본이다."
   }
  ],
  "study_path": [
@@ -860,6 +1023,20 @@
  "pay": {
   "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 소프트웨어 공고(캘리포니아·워싱턴)는 **Level 1 연 12만 5천 달러부터** 적었다",
   "rows": [
+   {
+    "label": "같은 회사 New Graduate Engineer, Software '26/'27 (Starlink) · Level 1",
+    "value": "연 $135,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 팰로앨토 근무 기준 기본급 — 이 풀이에 같이 묶인 신입 공고 [24]"
+   },
+   {
+    "label": "같은 회사 New Graduate Engineer, Software '26/'27 (Starlink) · Level 2",
+    "value": "연 $155,000 ~ $210,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [24]"
+   },
    {
     "label": "같은 회사 Application Software Engineer, Flight Software · Level 1",
     "value": "연 $125,000 ~ $160,000",
@@ -932,5 +1109,6 @@
   "near": "오스틴 동쪽 배스트롭 카운티 — 스타링크 단말 공장과 기가샛 위성 공장이 있는 곳 [6] {추론}",
   "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [20]. 데이터센터 팀의 실제 건물과 출장지는 면접 때 확인한다 {추론}."
  },
- "caveat": "스타민드 지상 데이터센터 팀이 직접 한 발표·글은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 조직·같은 회사의 다른 공고, 스타민드·합병·공장 보도뿐입니다. 스페이스X 가 지상 클러스터에 어떤 서버·BMC·스위치를 쓰는지는 공개되지 않아 엔비디아 NVL72·OpenBMC·DMTF Redfish·NIST·구글 SRE·메타 Llama 3 논문 같은 공개 문서로 '보통 이런 것'을 보였습니다 — 그 회사들이 스페이스X 의 공급자라는 뜻이 아닙니다. 예제 코드는 파이썬으로 직접 돌린 작은 흉내이고 숫자는 가상(Llama 3 비율만 공개값)입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 주 공고의 값을 참고로 실었습니다. 2026-12-10 기준."
+ "caveat": "스타민드 지상 데이터센터 팀이 직접 한 발표·글은 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 조직·같은 회사의 다른 공고, 스타민드·합병·공장 보도뿐입니다. 스페이스X 가 지상 클러스터에 어떤 서버·BMC·스위치를 쓰는지는 공개되지 않아 엔비디아 NVL72·OpenBMC·DMTF Redfish·NIST·구글 SRE·메타 Llama 3 논문 같은 공개 문서로 '보통 이런 것'을 보였습니다 — 그 회사들이 스페이스X 의 공급자라는 뜻이 아닙니다. 예제 코드는 파이썬으로 직접 돌린 작은 흉내이고 숫자는 가상(Llama 3 비율만 공개값)입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 주 공고의 값을 참고로 실었습니다. 2026-12-10 기준.",
+ "updated_at": "2026-12-11"
 }
