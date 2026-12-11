@@ -1,0 +1,859 @@
+{
+ "id": "openai-chatgpt-infrastructure-london",
+ "company": "OpenAI",
+ "role": "Software Engineer, ChatGPT Infrastructure (London)",
+ "team": "런던 ChatGPT 인프라 팀 — 채용 게시판의 부서·팀 칸은 Applied AI · Applied AI Infrastructure",
+ "jobs": [
+  "ats-ashby:OpenAI:621bb104-9daa-4c9e-949a-03d5730334e8"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "ChatGPT 를 쓰는 수억 명의 요청이 지나가는 **제품 바로 밑의 백엔드**를 만들고 돌리는 자리입니다. 제품 팀들이 같이 쓰는 서비스·API·비동기 작업 시스템을 만들고, 그것이 실제 운영에서 어떻게 움직이는지(배포·감시·장애 대응)까지 맡습니다.[1]",
+  "env": "OpenAI 는 ChatGPT 와 API 의 핵심 데이터를 Azure 위 PostgreSQL 주 서버 하나 + 여러 지역의 읽기 복제본 50개 가까이로 돌리고, 쓰기가 많은 일은 샤딩된 시스템(Azure Cosmos DB 등)으로 옮겨 왔다고 밝혔습니다.[3][4] 서비스는 수백 개의 쿠버네티스(Kubernetes, 컨테이너를 여러 서버에 나눠 돌리는 관리 시스템) 클러스터 위에서 돌고, 2024-12 에는 감시 도구 하나의 배포가 전 서비스를 4시간 넘게 멈춘 일이 있었습니다.[5] 이 공고는 2026-07 런던 게시입니다.[2]",
+  "oneline": "**ChatGPT 가 커질수록 생기는 병목·장애를 코드로 고치는 백엔드·분산 시스템 개발자**. 새 시스템을 짓는 일과, 그것을 안전하게 내보내고 지켜보는 일을 같은 사람이 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and maintain backend systems supporting high-traffic ChatGPT experiences.",
+   "short": "ChatGPT 화면 뒤에서 많은 요청을 받아 내는 서버를 설계·구현·운영한다.",
+   "why": "팀 소개는 이 팀을 'ChatGPT 가 안정적으로 커지게 돕는 백엔드 시스템을 만드는 런던 팀'으로, 일하는 자리를 '제품에 가까운 인프라'로 적었습니다.[1] ChatGPT 의 부하는 1년 사이 10배 넘게 늘었고, 이미지 생성 기능을 낸 주에는 신규 가입자 1억 명이 몰려 쓰기 요청이 10배 넘게 뛰었다고 회사가 밝혔습니다.[3]",
+   "actually": {
+    "intro": "회사가 공개한 운영 사례로 보면 '많은 요청을 받아 내는 서버'를 만들 때 실제로 손대는 것들입니다.",
+    "items": [
+     "**읽기를 나눠 받기** — 주 서버(primary, 쓰기를 받는 단 하나의 DB)에는 꼭 필요한 읽기만 남기고 나머지는 지역별 읽기 복제본(replica)으로 보냅니다.[3][4]",
+     "**DB 연결 아끼기** — 연결 풀러(PgBouncer)를 앞에 두어 연결을 다시 씁니다. OpenAI 는 이것으로 새 연결에 드는 시간이 평균 50ms 에서 5ms 로 줄었다고 했습니다.[3][4]",
+     "**무거운 질의 쪼개기** — 표 12개를 한꺼번에 잇는 질의가 갑자기 늘어 큰 장애가 난 적이 있어, 이런 결합(join)은 애플리케이션 코드에서 나눠 하도록 바꿨습니다.[3][4]",
+     "**중요한 요청 따로 두기** — 사용자 영향이 큰 요청과 덜 중요한 요청을 나눠, 중요한 요청에는 전용 복제본을 줍니다.[3][4]"
+    ]
+   },
+   "how_far": "DB 엔진 자체를 고치는 사람이 아니라, **그 위의 서비스가 DB·캐시를 어떻게 쓰는지**를 설계하는 사람입니다. {추론} 최소선은 '이 API 가 초당 요청이 10배가 되면 어디부터 막히나'를 숫자로 답하는 것입니다. {추론}",
+   "refs": [1, 3, 4],
+   "study": ["oa-postgres", "oa-pg-talk", "ddia-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop shared services, APIs, and infrastructure that help product teams build and launch new capabilities safely.",
+   "short": "여러 제품 팀이 같이 쓰는 서비스·API 를 만들어 새 기능을 안전하게 내게 한다.",
+   "why": "팀 소개는 '공유 기능(shared capabilities)을 만들고, 성능·가용성을 해치지 않고 새 제품 기능을 넣기 쉽게 하는 것'을 이 팀의 일로 적었습니다.[1] 회사 DB 팀도 새 표·새 기능은 기존 DB 에 더하지 못하게 하고 샤딩된 시스템을 쓰게 하는 규칙을 둡니다 — 제품 팀이 따라야 할 '공용 길'을 인프라 팀이 정하는 모습입니다.[3][4]",
+   "actually": {
+    "items": [
+     "제품 팀이 쓰는 데이터 접근 라이브러리(ORM 층)에 **질의별 속도 제한·차단 스위치**를 넣기 — OpenAI 는 특정 질의 모양(digest)을 통째로 막는 기능을 ORM 층에 더했다고 밝혔습니다.[3]",
+     "새 기능이 쓸 저장소를 고르는 기준과 기본값 만들기 — 새 일은 샤딩된 저장소가 기본입니다.[3]",
+     "기능을 켜고 끄는 스위치·사용량 한도를 공용으로 제공하기. {추론}",
+     "공용 API 에 시간 제한(timeout)·재시도 규칙을 기본으로 넣어, 제품 팀이 따로 신경 쓰지 않아도 되게 하기. {추론}"
+    ]
+   },
+   "how_far": "제품 기능을 직접 만드는 쪽이 아니라 **제품 팀이 실수해도 전체가 무너지지 않는 길**을 까는 쪽입니다. {추론} 공용 API 는 문서·기본값·사용 예까지가 몫입니다. {추론}",
+   "refs": [1, 3, 4],
+   "study": ["oa-postgres", "release-it"]
+  },
+  {
+   "section": "task",
+   "quote": "Improve the performance, scalability, and efficiency of production systems as usage and product complexity grow.",
+   "short": "사용자·기능이 늘어도 버티도록 운영 중인 시스템의 속도·확장성·비용을 고친다.",
+   "why": "OpenAI 는 샤딩 없이 주 서버 하나로 오래 버틸 수 있었던 이유를 '줄일 수 있는 부하를 줄였기 때문'이라고 설명했습니다 — 불필요한 쓰기를 없애고, 쓰기를 미루고, 읽기를 복제본으로 옮겼습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**불필요한 쓰기 없애기** — 버그로 같은 행을 두세 번 갱신하던 코드를 고쳤습니다.[4]",
+     "**쓰기 미루기(lazy write)** — 기능을 실제로 쓸 때만 DB 에 적어 쓰기가 한꺼번에 몰리지 않게 했습니다.[4]",
+     "**안 쓰는 인덱스 지우기** — 인덱스가 많으면 복제본으로 보내는 변경 기록(WAL)도 늘어, 지웠더니 복제 지연이 줄었습니다.[4]",
+     "**표 전체를 다시 쓰는 변경 막기** — 칼럼 추가는 5초 시간 제한 안에 끝나는 가벼운 변경만 허용합니다.[3][4]",
+     "인스턴스를 키우기 전에 네트워크 대역폭·디스크 IOPS 중 무엇이 먼저 찼는지 확인합니다.[4]"
+    ]
+   },
+   "how_far": "'느리다'에서 멈추지 않고 **어느 자원(CPU·연결 수·네트워크·디스크)이 먼저 찼는지 측정으로 짚고**, 고친 뒤 숫자가 바뀐 것까지 보이는 것이 최소선입니다. {추론}",
+   "refs": [3, 4],
+   "study": ["oa-pg-talk", "pg-docs", "ddia-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and improve systems for asynchronous processing and other large-scale backend workloads.",
+   "short": "바로 답하지 않아도 되는 일을 뒤에서 대기열로 처리하는 시스템을 만든다.",
+   "why": "공고는 비동기 처리(요청을 받은 자리에서 끝내지 않고 대기열에 넣어 뒤에서 처리하는 방식)를 업무와 자격 두 곳에 적었습니다.[1] OpenAI 의 DB 글은 기능 출시 때의 쓰기 폭주와 몇 주씩 걸리는 데이터 채우기(backfill)를 큰 위험으로 꼽았는데, 이런 일은 보통 대기열·작업자로 속도를 조절해 흘려보냅니다.[3] {추론}",
+   "actually": {
+    "intro": "회사가 이 팀의 비동기 시스템 구조를 공개하지는 않았습니다. 같은 종류의 일이 보통 이렇습니다.",
+    "items": [
+     "**데이터 채우기(backfill)** — 새 칼럼을 기존 수억 행에 채울 때 엄격한 속도 제한을 걸어 일주일 넘게 천천히 돕니다 — OpenAI DB 글의 실제 규칙입니다.[3]",
+     "**대기열 + 작업자** — 요청은 대기열에 넣고 바로 '접수됨'을 돌려준 뒤, 작업자가 처리합니다. 실패한 일은 다시 넣거나 따로 모읍니다(dead-letter). {추론}",
+     "**두 번 처리돼도 같은 결과(멱등성)** — 작업자는 재시도로 같은 일을 두 번 받을 수 있으므로 같은 작업 id 는 한 번만 반영하게 만듭니다.[13]",
+     "**밀린 양 지켜보기** — 대기열 길이·가장 오래된 일의 나이를 지표로 두고 경보를 겁니다. {추론}"
+    ]
+   },
+   "how_far": "카프카·SQS 같은 특정 제품 이름보다 **'적어도 한 번 전달'에서 생기는 중복·순서 문제를 설계로 막는 법**을 설명할 수 있어야 합니다.[13] {추론}",
+   "refs": [1, 3, 13],
+   "study": ["ddia-ko", "aws-retries"]
+  },
+  {
+   "section": "task",
+   "quote": "Lead architectural improvements and infrastructure migrations while maintaining correctness, compatibility, and safe rollout and rollback.",
+   "short": "서비스를 멈추지 않고 구조를 바꾸고 옮기되, 언제든 되돌릴 수 있게 한다.",
+   "why": "OpenAI 는 쓰기가 많고 쪼갤 수 있는 일을 PostgreSQL 에서 샤딩된 시스템으로 계속 옮기고 있고, 아직 남은 '쪼개기 어려운' 일도 옮기는 것이 다음 과제라고 밝혔습니다.[3] 이런 이전은 사용자가 쓰는 도중에 해야 해서 정확성·호환성·되돌림이 같이 붙습니다.{추론}",
+   "actually": {
+    "items": [
+     "**두 곳에 같이 쓰기(dual write)** → 새 저장소로 읽기 일부만 돌리기 → 결과 비교 → 전부 옮기기 → 옛 저장소 끄기 순서로 나눠 옮깁니다. {추론}",
+     "단계마다 '여기서 되돌리면 데이터가 어떻게 되나'를 먼저 적어 둡니다. {추론}",
+     "스키마는 옛 코드와 새 코드가 둘 다 읽을 수 있게 바꿉니다 — 칼럼은 먼저 더하고, 지우는 것은 맨 나중. OpenAI 도 칼럼 더하기·빼기만 허용하고 표 전체를 다시 쓰는 변경은 막습니다.[3][4]",
+     "새 판을 일부 사용자·일부 클러스터에만 먼저 내보내는 단계 배포.[5][11]"
+    ]
+   },
+   "how_far": "'Lead'가 붙어 있어 **이전 계획서를 직접 쓰고 여러 팀의 일정을 맞추는 것**까지 기대합니다.[1] {추론} 최소선은 단계마다 되돌림 방법과 '옮겨도 된다'를 판단할 지표를 정해 두는 것입니다. {추론}",
+   "refs": [1, 3, 4, 5, 11],
+   "study": ["sre-workbook", "ddia-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Strengthen monitoring, alerting, and diagnostics to detect problems early and reduce customer impact.",
+   "short": "문제를 사용자보다 먼저 알아채도록 지표·경보·진단 도구를 강화한다.",
+   "why": "2024-12 장애의 회사 보고서는 '서비스 상태는 봤지만 클러스터 자체의 상태(쿠버네티스 API 서버 부하)는 보지 않았다'를 원인의 하나로 적었습니다.[5] DB 발표에서도 질의별 p95·p99 지연을 바로 볼 수 없어 우회해서 계산한다고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**서비스 지표** — 지연(평균이 아니라 p99)·오류율·처리량·포화도(자원이 얼마나 찼나), 구글 SRE 책이 '네 가지 황금 신호'라 부르는 것.[10]",
+     "**기반 지표** — DB 복제 지연(평소 1초 안, 장애 때 10분 넘게 벌어진 적이 있다)·연결 수·CPU.[4]",
+     "**경보는 사용자 영향 기준으로** — 2024-12 장애 때는 경보가 영향 3분 전에 울렸고 원인도 바로 찾았지만, 고칠 통로가 막혀 회복이 늦었습니다.[5]",
+     "**진단 도구** — 오래 붙잡힌 질의 찾기, 어떤 배포 뒤에 지표가 바뀌었는지 겹쳐 보기.[4] {추론}"
+    ]
+   },
+   "how_far": "대시보드를 많이 만드는 것이 아니라 **경보 하나가 울렸을 때 사람이 무엇을 해야 하는지까지 정해 두는 것**이 목표입니다.[10] {추론}",
+   "refs": [4, 5, 10],
+   "study": ["sre-book", "otel-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in on-call, incident response, and root-cause analysis, and turn operational learnings into lasting engineering improvements.",
+   "short": "당번으로 장애에 대응하고, 원인을 찾아 같은 장애가 다시 안 나게 코드로 고친다.",
+   "why": "OpenAI 는 큰 장애마다 상태 페이지에 시간표·원인·고칠 일을 담은 보고서를 냅니다.[5] 2024-12 보고서의 고칠 일 다섯 가지(단계 배포 강화, 일부러 장애 내 보기, 비상 접근 통로, 서비스 찾기를 관리 계층에서 떼기, 빨리 다시 띄우기)가 바로 '운영에서 배운 것을 오래가는 개선으로' 바꾼 예입니다.[5]",
+   "actually": {
+    "intro": "2024-12-11 장애를 순서대로 보면 이 줄의 일이 보입니다.[5]",
+    "items": [
+     "감시 도구 하나가 모든 노드에서 쿠버네티스 API 에 무거운 요청을 보내 API 서버가 넘어짐 → 서비스끼리 서로를 찾던 DNS 가 그 API 에 기대고 있어 차례로 실패.[5]",
+     "노드마다 DNS 를 캐시하고 있어 약 20분 동안은 멀쩡해 보였고, 그 사이 배포가 계속 퍼졌습니다.[5]",
+     "원인은 3분 만에 알았지만, 고치려면 그 API 에 들어가야 했는데 과부하로 들어갈 수 없었습니다(lockout).[5]",
+     "대응: 클러스터 크기 줄이기·관리 API 접근 막기·API 서버 늘리기를 동시에 진행해 약 4시간 20분 만에 회복.[5]",
+     "회고 뒤 할 일: 원인 하나가 아니라 '왜 시험에서 못 잡았나·왜 늦게 고쳤나'까지 적고 고칠 일을 담당자와 함께 남깁니다.[5][10]"
+    ]
+   },
+   "how_far": "당번은 혼자 다 고치는 사람이 아니라 **피해를 먼저 줄이고(트래픽 돌리기·되돌리기), 사람을 모으고, 기록을 남기는 사람**입니다.[10] 회고는 누구를 탓하지 않는 형식이 업계 표준입니다.[10]",
+   "refs": [5, 10],
+   "study": ["oa-incident", "sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Work across product and infrastructure teams to ensure new systems are reliable, secure, and production-ready.",
+   "short": "새 시스템이 실제 서비스에 나가도 될 만큼 튼튼·안전한지 제품·인프라 팀과 같이 본다.",
+   "why": "팀 소개는 '제품 엔지니어링 팀들과 짝을 이뤄 사용자 앞단 시스템의 성능·복원력·운영성을 높인다'고 적었습니다.[1] OpenAI DB 사례의 장애 원인 상당수가 제품 쪽 변화(새 기능의 쓰기 폭주, ORM 이 만든 비싼 질의)에서 왔습니다.[3][4]",
+   "actually": {
+    "items": [
+     "출시 전 점검표(production readiness review) — 감시 지표·경보·당번·용량 추정·되돌림 방법이 있나.[10] {추론}",
+     "제품 팀의 새 기능이 DB 에 보낼 질의를 미리 보고 비싼 결합·전체 스캔을 고치기.[3][4]",
+     "출시 날 몰릴 쓰기를 미리 계산하고 속도 제한을 걸어 두기 — 이미지 생성 출시 주의 쓰기 10배 폭주가 반면교사입니다.[3]",
+     "비밀 값·접근 권한이 코드에 박혀 있지 않은지 확인. {추론}"
+    ]
+   },
+   "how_far": "막는 사람이 아니라 **'이것만 고치면 내도 된다'를 구체적으로 말해 주는 사람**이어야 다른 팀이 다시 찾아옵니다. {추론}",
+   "refs": [1, 3, 4, 10],
+   "study": ["sre-book", "release-it"]
+  },
+  {
+   "section": "task",
+   "quote": "Build automation and tooling that reduce repetitive operational work and improve engineering effectiveness.",
+   "short": "사람이 반복하던 운영 일을 자동화 도구로 바꿔 엔지니어 시간을 아낀다.",
+   "why": "구글 SRE 책은 손으로 반복하는 운영 일을 'toil'이라 부르고, 엔지니어 시간의 절반 넘게 쓰지 않도록 상한을 두라고 합니다.[10] OpenAI DB 팀도 스키마 변경을 막는 질의를 찾는 일을 정해진 질의로 돌려 확인합니다.[4]",
+   "actually": {
+    "items": [
+     "스키마 변경 전에 그 표를 1초 넘게 붙잡은 질의가 있는지 자동으로 확인하고, 있으면 변경을 멈추기.[4]",
+     "장애 때 쓰는 명령(트래픽 옮기기, 특정 질의 막기)을 버튼·스크립트 하나로 만들기.[3][5] {추론}",
+     "클러스터 하나를 통째로 갈아 끼우는 연습을 정기적으로 돌리기 — 2024-12 보고서의 할 일입니다.[5]",
+     "새 서비스 뼈대(감시·로그·배포 설정이 들어 있는 틀) 만들기. {추론}"
+    ]
+   },
+   "how_far": "'지난달 몇 번·몇 시간 하던 일이 0이 됐다'처럼 **줄어든 사람 시간을 숫자로** 말할 수 있으면 됩니다. {추론}",
+   "refs": [3, 4, 5, 10],
+   "study": ["sre-book"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience building and operating backend systems at scale.",
+   "short": "큰 트래픽의 백엔드를 만들어 보기만 한 게 아니라 직접 운영해 본 경험.",
+   "why": "공고는 '만들기(building)'와 '운영하기(operating)'를 한 줄에 붙였습니다.[1] 역할 소개도 '그 시스템이 운영에서 어떻게 움직이는지까지 책임진다'고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "내가 만든 서비스의 당번을 서 본 경험, 그 서비스의 p99 지연·오류율을 외우고 있는 정도. {추론}",
+     "트래픽이 늘 때 무엇을 바꿨는지(캐시·복제본·대기열·샤딩) 순서대로 말할 수 있는 이야기 하나. {추론}"
+    ]
+   },
+   "how_far": "규모는 회사마다 달라 숫자 기준은 없습니다. **'내 서비스가 어디서 처음 막혔고 어떻게 풀었나'**를 측정값과 함께 말하면 됩니다. {추론}",
+   "refs": [1],
+   "study": ["ddia-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand distributed systems concepts such as concurrency, consistency, asynchronous processing, and failure handling.",
+   "short": "여러 서버가 동시에 일할 때 생기는 경쟁·일관성·지연·실패를 이해한다.",
+   "why": "OpenAI 의 구조는 주 서버 하나 + 지역별 복제본이라, 복제본은 주 서버보다 조금 늦은 데이터를 봅니다.[3] 장애 때 복제 지연이 10분을 넘자 복제본을 읽던 질의가 낡은 데이터를 돌려줬다고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**동시성** — 두 요청이 같은 행을 동시에 고칠 때 어느 쪽이 이기나(잠금·버전 비교).[13]",
+     "**일관성** — 방금 쓴 것을 복제본에서 읽으면 안 보일 수 있다. 그래서 쓰기와 읽기가 한 거래(transaction)에 묶인 질의는 주 서버에 남깁니다.[4]",
+     "**비동기 처리** — 대기열에 넣은 일은 순서가 바뀌거나 두 번 올 수 있습니다.[13]",
+     "**실패 처리** — 시간 제한·재시도·차단기(circuit breaker)·부하 버리기.[12][14]"
+    ]
+   },
+   "how_far": "이론 증명이 아니라 **'이 설계에서 무엇이 늦게 보이거나 두 번 일어날 수 있나'를 짚는 수준**이면 됩니다.[13] {추론}",
+   "level": {
+    "basic": "복제 지연·잠금·멱등성을 예로 설명한다",
+    "work": "읽기를 복제본으로 옮길 때 깨지는 화면을 찾아 주 서버에 남길 질의를 고른다",
+    "team": "주 서버 하나·복제본 50개 구조에서 쓰기 폭주 때 무엇이 먼저 무너지는지 말한다[3][4]"
+   },
+   "refs": [3, 4, 12, 13, 14],
+   "study": ["ddia-ko", "aws-retries"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy writing production code while taking ownership of how systems behave in real-world conditions.",
+   "short": "설계만 하지 않고 운영 코드를 직접 쓰며, 실제 상황에서의 동작까지 책임진다.",
+   "why": "역할 소개는 '운영 코드를 쓰고 공유 인프라를 설계한다'와 '변경을 어떻게 내보내고 문제를 어떻게 찾는지까지 맡는다'를 같이 적었습니다.[1] 회사 DB 사례도 해결책 대부분이 애플리케이션 코드(결합 쪼개기·쓰기 줄이기·재시도 간격)에 있었습니다.[3][4]",
+   "actually": {
+    "items": [
+     "코드 리뷰 때 '이 함수가 DB 가 2초 느려지면 어떻게 되나'를 묻는 습관. {추론}",
+     "실제 트래픽 모양(새벽·출시일·재시도 폭주)을 생각한 테스트. {추론}"
+    ]
+   },
+   "how_far": "아키텍트·관리자 자리가 아니라 **직접 코드를 내보내는 개발자 자리**입니다.[1]",
+   "refs": [1, 3, 4],
+   "study": ["release-it"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can identify and address bottlenecks affecting latency, throughput, resource usage, or reliability.",
+   "short": "느림·처리량·자원·안정성을 막는 병목을 찾아 고칠 수 있다.",
+   "why": "OpenAI 발표의 한 장애는 병목이 한 곳이 아니었습니다 — 쓰기 폭주를 막자 주 서버 CPU 는 10% 아래로 내려왔지만 복제 지연은 계속 늘었고, 원인은 네트워크 대역폭·복제본 디스크 IOPS·변경 기록 전송 버그 셋이었습니다.[4]",
+   "actually": {
+    "items": [
+     "지연은 평균이 아니라 p95·p99 로 봅니다 — 꼬리 지연이 사용자 체감입니다.[10]",
+     "'CPU 는 한가한데 느리다'면 연결 수·잠금 대기·네트워크·디스크를 차례로 봅니다.[4]",
+     "캐시가 비는 순간 같은 키를 수많은 요청이 동시에 DB 에 묻는 폭주 — OpenAI 는 키마다 한 요청만 DB 에 가게 하는 잠금·임대(lease)로 막았습니다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "캐시가 빈 순간 1,000명이 같은 키를 읽으면",
+     "body": "그냥 읽으면 캐시가 채워지기 전에 들어온 요청이 모두 DB 로 갑니다. 키마다 '먼저 온 한 명만 DB 에 가고 나머지는 기다리기'(임대)를 걸면 1번으로 줄어듭니다. 그냥 읽기 쪽 숫자는 실행마다 달라지고, 이 실행에서는 551번이었습니다. 숫자는 가상 실험입니다.",
+     "lang": "python",
+     "code": "def get_lease(key):\n    if key in cache:\n        return cache[key]\n    with lock:\n        ev = leases.get(key)\n        owner = ev is None\n        if owner:\n            ev = leases[key] = threading.Event()\n    if owner:\n        cache[key] = db_read(key)   # 한 명만 DB 에 간다\n        ev.set()\n    else:\n        ev.wait()                   # 나머지는 채워지길 기다린다\n    return cache[key]",
+     "output": "그냥 읽기: DB 조회 551번\n임대(lease) 한 명만: DB 조회 1번"
+    }
+   ],
+   "how_far": "**측정 → 가설 → 고침 → 다시 측정**의 순서를 지키는 것이 최소선입니다. 감으로 인스턴스부터 키우지 않습니다. {추론}",
+   "refs": [3, 4, 10],
+   "study": ["oa-pg-talk", "sre-book"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience introducing production changes safely through testing, staged rollouts, monitoring, and rollback plans.",
+   "short": "시험·단계 배포·감시·되돌림 계획으로 운영 변경을 안전하게 내 본 경험.",
+   "why": "2024-12 장애는 시험 클러스터에서는 멀쩡했던 변경이 큰 클러스터에서만 문제를 일으킨 경우였고, 회사는 '모든 인프라 설정 변경을 단계 배포하고 클러스터 상태까지 감시한다'를 첫 번째 할 일로 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "시험 환경이 운영보다 작으면 **크기에 따라 커지는 비용**을 못 봅니다 — 그 장애의 핵심이었습니다.[5]",
+     "카나리(canary): 새 판을 1% 에 먼저 내고, 옛 판과 오류율·지연을 비교해 나쁘면 자동으로 되돌립니다.[11]",
+     "되돌림 계획에는 '되돌릴 통로가 막히면?'도 들어갑니다 — OpenAI 는 비상 접근 통로(break-glass)를 할 일로 적었습니다.[5]",
+     "일부러 나쁜 변경을 내보내 감지·되돌림이 실제로 되는지 시험합니다.[5]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "카나리 단계마다 '다음으로 / 되돌림' 정하기",
+     "body": "표본이 모자라면 기다리고, 새 판 오류율이 옛 판의 1.5배를 넘으면 되돌립니다. 기준 숫자는 가상입니다 — 실제 기준은 서비스마다 정합니다.",
+     "lang": "python",
+     "code": "def judge(stage, old_err, old_n, new_err, new_n, max_ratio=1.5, min_n=2000):\n    if new_n < min_n:\n        return f\"{stage}: 표본 {new_n} — 더 기다린다\"\n    o, n = old_err / old_n, new_err / new_n\n    verdict = \"되돌림\" if n > o * max_ratio else \"다음 단계로\"\n    return f\"{stage}: 옛 {o:.3%} / 새 {n:.3%} → {verdict}\"\n\nprint(judge(\"1% 단계\", 120, 100_000, 9, 1_000))\nprint(judge(\"1% 단계\", 120, 100_000, 25, 2_100))\nprint(judge(\"10% 단계\", 118, 90_000, 14, 10_000))",
+     "output": "1% 단계: 표본 1000 — 더 기다린다\n1% 단계: 옛 0.120% / 새 1.190% → 되돌림\n10% 단계: 옛 0.131% / 새 0.140% → 다음 단계로"
+    }
+   ],
+   "how_far": "'배포 버튼을 눌러 봤다'가 아니라 **언제 멈추고 무엇을 보고 되돌릴지 미리 정해 본 경험**이 필요합니다.[11] {추론}",
+   "refs": [5, 11],
+   "study": ["oa-incident", "sre-workbook"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable investigating ambiguous technical problems and collaborating across teams to resolve them.",
+   "short": "원인이 흐릿한 기술 문제를 파고들고, 여러 팀과 같이 풀어 가는 데 익숙하다.",
+   "why": "OpenAI 발표에는 원인을 바로 알 수 없던 사례가 나옵니다 — 몇 시간째 '실행 중'으로 남아 시간 제한에도 안 죽는 질의, 쓰기를 멈췄는데도 높은 변경 기록 전송 CPU. 뒤의 것은 클라우드 DB 쪽 버그였고 Azure 팀과 같이 고쳤습니다.[4]",
+   "actually": {
+    "items": [
+     "내 코드·DB·클라우드 제공사 중 어디 문제인지 증거를 모아 가르기.[4]",
+     "다른 팀(제품·DB·클라우드 제공사)에 재현 방법과 증거를 넘겨 같이 고치기.[4]",
+     "모르는 것은 '모른다'로 적어 두고 다음 확인 거리를 남기기. {추론}"
+    ]
+   },
+   "how_far": "정답보다 **추측을 하나씩 지워 가는 과정을 기록으로 남기는 습관**이 핵심입니다. {추론}",
+   "refs": [4],
+   "study": ["oa-pg-talk"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Care about clear interfaces, maintainable systems, and practical engineering tradeoffs.",
+   "short": "깔끔한 인터페이스·고치기 쉬운 시스템·현실적인 득실 판단을 중요하게 여긴다.",
+   "why": "OpenAI 는 샤딩이 '당장 우선순위는 아니다'라고 했습니다 — 기존 애플리케이션 수백 곳을 고쳐야 해서, 남은 쓰기 일을 옮기며 현재 구조를 오래 쓰는 쪽을 골랐습니다.[3] 발표자도 '읽기가 많은 일이면 PostgreSQL 하나로 아주 오래 간다'고 말했습니다.[4]",
+   "actually": {
+    "items": [
+     "'멋진 새 시스템'보다 지금 구조를 조금 고쳐 버티는 쪽이 나을 때가 있습니다 — 그 판단을 비용·위험·시간으로 적습니다.[3] {추론}",
+     "공용 API 는 한번 내면 바꾸기 어렵습니다 — 판(version)·기본값·오류 꼴을 처음에 정합니다. {추론}"
+    ]
+   },
+   "how_far": "설계 문서에 **'고른 안과 버린 안, 버린 이유'**를 쓰는 수준이면 됩니다. {추론}",
+   "refs": [3, 4],
+   "study": ["ddia-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Take ownership of projects from design and implementation through deployment and ongoing improvement.",
+   "short": "설계·구현에서 배포·이후 개선까지 한 프로젝트를 끝까지 맡는다.",
+   "why": "역할 소개가 '시스템을 짓는 일'과 '운영에서의 동작을 맡는 일'을 한 사람에게 묶었고, 업무 줄들도 설계(이전 주도)부터 당번·회고까지 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "설계 문서 → 구현 → 단계 배포 → 감시 지표 확인 → 몇 주 뒤 숫자로 효과 보고.[1] {추론}",
+     "출시 뒤 생긴 경보·문의를 다른 팀에 넘기지 않고 직접 받기. {추론}"
+    ]
+   },
+   "how_far": "프로젝트가 끝난 기준을 '배포함'이 아니라 **'목표 지표가 바뀜'**으로 잡으면 됩니다. {추론}",
+   "refs": [1],
+   "study": ["sre-book"]
+  },
+  {
+   "section": "qualification",
+   "quote": "4+ years of professional software engineering experience, including significant experience building backend or distributed systems.",
+   "short": "개발 경력 4년 이상, 그중 백엔드·분산 시스템을 만든 경험이 상당해야 한다.",
+   "why": "같은 회사 미국 ChatGPT 인프라 공고와 같은 팀(Applied AI Infrastructure)의 다른 공고들도 경력자 급여 범위를 내걸었습니다.[2][6][8] 이 공고의 런던 기본급 범위(£194K~£280K)도 경력자 자리임을 보여 줍니다.[2]",
+   "actually": {
+    "items": [
+     "4년은 '최소'입니다. 운영 경험·장애 대응 이야기가 경력 연수보다 더 많이 물어집니다. {추론}",
+     "프런트엔드·데이터 분석만 해 온 4년이면 백엔드 쪽 경험을 따로 보여야 합니다. {추론}"
+    ]
+   },
+   "how_far": "연수보다 **'백엔드·분산 시스템을 상당히'** 쪽이 핵심입니다.[1]",
+   "refs": [1, 2, 6, 8]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong proficiency in at least one general-purpose programming language and experience writing reliable, maintainable production code.",
+   "short": "범용 언어 하나를 깊게 다루고, 믿을 만하고 고치기 쉬운 운영 코드를 써 본 경험.",
+   "why": "공고는 특정 언어를 지정하지 않았습니다.[1] OpenAI DB 사례에서 문제를 일으킨 것도 언어가 아니라 ORM 이 몰래 만든 비싼 질의·짧은 재시도 간격 같은 코드 습관이었습니다.[3][4]",
+   "actually": {
+    "items": [
+     "언어 하나(파이썬·Go·자바·러스트 등)에서 동시성(스레드·async)·메모리·오류 처리를 깊게 압니다. {추론}",
+     "ORM 을 쓰더라도 실제로 나가는 SQL 을 찍어 보고 고칩니다.[4]",
+     "재시도는 고정 간격이 아니라 지수 백오프(기다림을 두 배씩 늘리기)+지터(무작위로 흩기)로 씁니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "DB 가 10초 멈췄을 때 클라이언트 1,000개의 재시도 수",
+     "body": "고정 0.1초 간격이면 10초 동안 101,000번이 DB 로 갑니다. 지수 백오프+지터(최대 8초)면 8,593번 — 약 12배 줄어 DB 가 일어설 틈이 생깁니다. OpenAI 도 짧은 재시도 간격이 폭주를 부른다고 했습니다.[3] 숫자는 가상 실험입니다.",
+     "lang": "python",
+     "code": "import random\nrandom.seed(7)\nCLIENTS, OUTAGE = 1000, 10.0\n\ndef tries(next_wait):\n    n = 0\n    for _ in range(CLIENTS):\n        t, k = 0.0, 0\n        while t < OUTAGE:\n            n += 1\n            t += next_wait(k)\n            k += 1\n    return n\n\nfixed = tries(lambda k: 0.1)\nbackoff = tries(lambda k: random.uniform(0, min(8.0, 0.1 * 2 ** k)))\nprint(\"고정 0.1초 재시도:\", fixed)\nprint(\"지수 백오프+지터:\", backoff)\nprint(\"줄어든 비율: %.1f배\" % (fixed / backoff))",
+     "output": "고정 0.1초 재시도: 101000\n지수 백오프+지터: 8593\n줄어든 비율: 11.8배"
+    }
+   ],
+   "how_far": "면접 코딩은 언어를 고를 수 있는 경우가 많습니다. {추론} **가장 오래 써서 운영 사고까지 겪어 본 언어 하나**를 고르면 됩니다. {추론}",
+   "refs": [1, 3, 4, 12],
+   "study": ["aws-retries", "release-it"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience designing, building, or improving services, platforms, or shared infrastructure at scale.",
+   "short": "큰 규모의 서비스·플랫폼·공용 인프라를 설계·구축·개선해 본 경험.",
+   "why": "업무 둘째 줄의 '공유 서비스·API·인프라'와 짝을 이루는 요건입니다.[1] 같은 팀 이름(Applied AI Infrastructure)으로 캐싱 인프라·클라우드 인프라 공고도 따로 나와 있어, 이 팀이 여러 제품이 같이 쓰는 기반을 맡는다는 것을 보여 줍니다.[2][8]",
+   "actually": {
+    "items": [
+     "사내 여러 팀이 쓰는 인증·캐시·대기열·설정 서비스를 만든 경험. {추론}",
+     "기존 공용 시스템을 사용자 팀을 멈추지 않고 갈아 끼운 경험. {추론}"
+    ]
+   },
+   "how_far": "'내 팀만 쓰는 서비스'보다 **다른 팀이 고객인 시스템**을 만들어 본 이야기가 맞습니다. {추론}",
+   "refs": [1, 2, 8],
+   "study": ["ddia-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with production reliability practices, including monitoring, incident response, root-cause analysis, and operational readiness.",
+   "short": "감시·장애 대응·원인 분석·출시 전 점검 같은 운영 안정성 관행을 안다.",
+   "why": "업무의 감시·당번·회고 줄과 짝입니다.[1] OpenAI 의 공개 장애 보고서는 시간표·원인·시험에서 놓친 이유·회복이 늦은 이유·할 일 순서로 쓰여 있어, 이 회사가 기대하는 회고의 꼴을 볼 수 있습니다.[5]",
+   "actually": {
+    "items": [
+     "SLO(서비스 수준 목표 — 예: 한 달 요청의 99.9% 가 성공)와 오류 예산.[10]",
+     "장애 때 역할 나누기(지휘·소통·작업).[10]",
+     "탓하지 않는 회고와 할 일 추적.[5][10]"
+    ]
+   },
+   "how_far": "용어를 아는 것보다 **내가 겪은 장애 하나를 이 순서로 다시 써 볼 수 있으면** 충분합니다. {추론}",
+   "refs": [1, 5, 10],
+   "study": ["sre-book", "oa-incident"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience diagnosing performance, scalability, or reliability issues in production environments.",
+   "short": "운영 환경에서 성능·확장·안정성 문제의 원인을 찾아 본 경험.",
+   "why": "OpenAI 가 밝힌 장애 대부분은 시험 환경에서 안 보이고 운영에서만 나타났습니다 — 큰 클러스터에서만 커지는 API 부하, 출시 주의 쓰기 10배.[3][5]",
+   "actually": {
+    "items": [
+     "실시간 질의 목록(pg_stat_activity)에서 오래 붙잡힌 질의 찾기.[4][15]",
+     "배포 시각과 지표 변화를 겹쳐 보기.[5] {추론}",
+     "자원 하나를 풀면 다음 병목이 드러나는 연쇄를 끝까지 따라가기.[4]"
+    ]
+   },
+   "how_far": "운영 DB·서버에 직접 붙어 본 적이 있고, **'어디를 먼저 보나'의 순서**가 머릿속에 있으면 됩니다. {추론}",
+   "refs": [3, 4, 5, 15],
+   "study": ["oa-pg-talk", "pg-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understanding of distributed systems, data storage, concurrency, asynchronous processing, or networking.",
+   "short": "분산 시스템·데이터 저장·동시성·비동기·네트워크 중 몇 가지를 깊게 안다.",
+   "why": "'or' 로 이어져 있어 다섯 가지를 다 요구하지는 않습니다.[1] 회사 사례에는 다섯이 모두 등장합니다 — 복제(분산)·MVCC(저장)·연결 풀(동시성)·백필(비동기)·변경 기록 전송 대역폭(네트워크).[3][4]",
+   "actually": {
+    "items": [
+     "**데이터 저장** — PostgreSQL 은 한 칸만 고쳐도 행 전체를 새로 써서(MVCC) 쓰기·표 부풂이 커지고, 정리 작업(autovacuum) 조정이 어렵습니다.[3][4]",
+     "**네트워크** — 복제본이 늘수록 주 서버가 보내는 변경 기록도 늘어 대역폭이 병목이 됩니다.[3][4]"
+    ]
+   },
+   "how_far": "자신 있는 두세 가지를 **실제 겪은 문제로 설명**하고, 나머지는 기본 개념을 아는 정도면 됩니다. {추론}",
+   "refs": [1, 3, 4],
+   "study": ["ddia-ko", "pg-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with modern deployment, observability, and cloud infrastructure practices.",
+   "short": "요즘 방식의 배포·관측성·클라우드 인프라 관행을 안다.",
+   "why": "OpenAI 서비스는 수백 개의 쿠버네티스 클러스터 위에서 돌고, DB 는 Azure 관리형 PostgreSQL 입니다.[3][5]",
+   "actually": {
+    "items": [
+     "쿠버네티스의 관리 계층(control plane)과 일하는 계층(data plane)의 차이 — 2024-12 장애가 그 경계에서 났습니다.[5][17]",
+     "관측성(observability) 세 가지: 지표·로그·추적(trace). 공용 규격은 OpenTelemetry.[16]",
+     "관리형 DB 의 한계(연결 5,000개 상한 등)를 알고 설계하기.[3]"
+    ]
+   },
+   "how_far": "**'익숙함(familiarity)'**이라 운영자 자격증 수준까지는 아닙니다.[1] 마지막 문장도 클라우드·컨테이너·관측 도구 경험은 '있으면 좋지만 필수 아님'이라고 했습니다.[1]",
+   "refs": [1, 3, 5, 16, 17],
+   "study": ["k8s-docs", "otel-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lead complex technical work and collaborate effectively across product and infrastructure teams.",
+   "short": "복잡한 기술 일을 이끌고 제품·인프라 팀과 잘 협업할 수 있다.",
+   "why": "업무의 '구조 개선·이전 주도'와 '제품·인프라 팀과 함께' 줄과 짝입니다.[1] 회사 DB 사례의 해결책도 DB 팀 혼자가 아니라 애플리케이션 팀·클라우드 제공사와 같이 만든 것이었습니다.[3][4]",
+   "actually": {
+    "items": [
+     "여러 팀이 걸린 일을 쪼개 담당·일정·위험을 적고 매주 진행을 알리기. {추론}",
+     "제품 팀에 '이 질의를 고쳐 달라'를 증거와 함께 부탁하기.[4]"
+    ]
+   },
+   "how_far": "직함 있는 관리자가 아니라 **기술 쪽에서 방향을 잡는 사람(tech lead)** 정도를 뜻합니다. {추론}",
+   "refs": [1, 3, 4],
+   "study": ["release-it"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with cloud infrastructure, containerized environments, or observability tools is useful but not required.",
+   "short": "클라우드·컨테이너·관측 도구 경험은 있으면 좋지만 필수는 아니다.",
+   "why": "공고는 이 문장 바로 뒤에 백엔드·분산 시스템·플랫폼·안정성(reliability) 출신을 모두 환영한다고 적었습니다.[1] 도구보다 백엔드 기본기를 먼저 본다는 뜻입니다. {추론}",
+   "actually": {
+    "items": [
+     "쿠버네티스에 서비스를 올려 보고 파드(pod)가 재시작되는 이유를 읽을 수 있으면 충분한 출발점입니다.[17] {추론}",
+     "관측 도구는 OpenTelemetry 로 지표·추적을 하나 붙여 보면 감이 옵니다.[16]"
+    ]
+   },
+   "how_far": "없으면 입사 뒤 배워도 되는 칸입니다.[1] 다만 장애 보고서 하나는 읽고 가는 것이 좋습니다.[5] {추론}",
+   "refs": [1, 5, 16, 17],
+   "study": ["k8s-docs", "otel-docs"]
+  }
+ ],
+ "fit": {
+  "good": [
+   "트래픽이 큰 서비스의 백엔드를 만들고 당번까지 서 본 개발자[1]",
+   "DB·캐시·대기열 병목을 측정으로 찾아 고친 이야기가 있는 사람[3][4]",
+   "플랫폼·SRE·인프라 출신으로 코드를 직접 쓰는 것을 좋아하는 사람[1]",
+   "장애 회고를 써 보고 그 할 일을 실제로 끝낸 사람[5]"
+  ],
+  "hard": [
+   "근무지는 런던이다 — 영국 취업 자격·이주 지원 여부는 공고에 적혀 있지 않아 지원 때 확인한다[1][2]",
+   "당번(on-call)이 업무에 들어 있다[1]",
+   "4년 이상 경력 자리다 — 신입 자리가 아니다[1]",
+   "모델 학습·GPU 쪽 일이 아니다 — 제품 바로 밑의 백엔드다[1] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "캐시가 통째로 비었습니다. DB 가 넘어가지 않게 하려면 어디서 무엇을 막나요?",
+   "a": "자격 '병목' 줄 — 키마다 한 요청만 DB 로(임대), 재시도 백오프, 앱·풀러·프록시 여러 층의 속도 제한.[3][4]"
+  },
+  {
+   "q": "새 기능 출시 주에 쓰기가 10배 늘 것 같습니다. 미리 무엇을 하나요?",
+   "a": "업무 '제품·인프라 팀과' 줄 — 쓰기 줄이기·미루기, 쪼갤 수 있으면 다른 저장소로, 백필 속도 제한.[3][4]"
+  },
+  {
+   "q": "시험 클러스터에서 멀쩡했던 설정 변경이 운영에서 전부를 멈췄습니다. 무엇을 놓쳤고 다음엔 어떻게 하나요?",
+   "a": "자격 '안전한 변경' 줄 — 크기에 따라 커지는 비용, 클러스터 상태 감시, 단계 배포, 비상 접근 통로.[5]"
+  },
+  {
+   "q": "읽기를 복제본으로 옮겼더니 '방금 저장한 게 안 보인다'는 문의가 들어옵니다. 어떻게 하나요?",
+   "a": "자격 '분산 시스템 개념' 줄 — 복제 지연, 거래로 묶인 읽기는 주 서버에.[4][13]"
+  },
+  {
+   "q": "주 서버가 죽어도 사용자가 거의 모르게 하려면 어떻게 설계하나요?",
+   "a": "업무 첫 줄 — 중요한 요청을 읽기 전용으로 바꿔 복제본에서 답하게 하면 큰 장애가 작은 장애가 된다.[3][4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, ChatGPT Infrastructure (London)",
+   "url": "https://jobs.ashbyhq.com/openai/621bb104-9daa-4c9e-949a-03d5730334e8",
+   "kind": "posting",
+   "date": "2026-07-28",
+   "note": "팀 소개·역할·업무·이런 사람·자격. 마지막 문장: 클라우드·컨테이너·관측 도구 경험은 필수 아님"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-11",
+   "note": "이 공고: 부서 Applied AI · 팀 Applied AI Infrastructure · 정규직 · £194K–£280K · 주식 제공 · 게시 2026-07-28. 같은 팀 캐싱·클라우드 인프라 공고 존재"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Scaling PostgreSQL to power 800 million ChatGPT users",
+   "url": "https://openai.com/index/scaling-postgresql/",
+   "kind": "company",
+   "date": "2026-01-22",
+   "note": "Bohan Zhang. 주 서버 1 + 복제본 약 50, PgBouncer, 캐시 임대, 4층 속도 제한, 스키마 5초 제한, 샤딩 시스템으로 이전, 이미지 생성 출시 때 쓰기 10배, 최근 1년 PostgreSQL SEV-0 한 번"
+  },
+  {
+   "n": 4,
+   "title": "PGConf.dev 2025 · Scaling Postgres to the next level at OpenAI (발표 영상)",
+   "url": "https://www.youtube.com/watch?v=Ni1SGhNu-Q4",
+   "kind": "company",
+   "date": "2025-05",
+   "note": "OpenAI 인프라 팀 Bohan Zhang 발표, 자막 전부 읽음 — 쓰기 줄이기·미루기, 30초 유휴 거래 제한, 12개 표 결합, 중요 요청 전용 복제본, 복제 지연 10분 장애와 원인 셋, 커뮤니티 요청(질의별 백분위 지연·인덱스 끄기)"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI Status · API, ChatGPT & Sora Facing Issues (2024-12-11 장애 보고서)",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "kind": "company",
+   "date": "2024-12",
+   "note": "감시 서비스 배포 → 쿠버네티스 API 서버 과부하 → DNS 서비스 찾기 실패, 시험에서 못 잡은 이유, 접근 막힘, 시간표, 할 일 다섯"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Software Engineer, ChatGPT Infrastructure (San Francisco)",
+   "url": "https://jobs.ashbyhq.com/openai/e6981259-c1d0-46de-8376-56bde28cfb10",
+   "kind": "posting",
+   "date": "2026-04-21",
+   "note": "같은 이름의 미국 공고 — 급여 비교만(본문은 대조하지 않음)"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI 채용 · Software Engineer, Model Deployment - ChatGPT Engineering (London)",
+   "url": "https://jobs.ashbyhq.com/openai/f8b84ae5-743b-41c9-8432-02dff9993d6b",
+   "kind": "posting",
+   "date": "2026-08-17",
+   "note": "런던 ChatGPT 엔지니어링 공고 — 급여 비교"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI 채용 · Software Engineer, Caching Infrastructure (San Francisco)",
+   "url": "https://jobs.ashbyhq.com/openai/a20b7fc6-6f01-4618-ba35-37b40083f93e",
+   "kind": "posting",
+   "date": "2025-07-18",
+   "note": "같은 팀(Applied AI Infrastructure)의 미국 공고 — 급여 비교"
+  },
+  {
+   "n": 9,
+   "title": "Tech.eu · OpenAI to move to first permanent London office",
+   "url": "https://tech.eu/2026/04/13/openai-to-move-to-first-permanent-london-office-with-capacity-to-more-than-double-headcount/",
+   "kind": "news",
+   "date": "2026-04-13",
+   "note": "킹스크로스 88,500 sq ft, 544명 수용, 2027 입주 예정, 현재 런던 약 200명"
+  },
+  {
+   "n": 10,
+   "title": "Google · Site Reliability Engineering (SRE 책, 무료 공개판)",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "note": "다른 곳의 공개 문서 — 네 가지 황금 신호, toil, 당번, 장애 대응 역할, 탓하지 않는 회고, SLO"
+  },
+  {
+   "n": 11,
+   "title": "Google · The Site Reliability Workbook — Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "다른 곳의 공개 문서 — 카나리 배포·비교 지표·되돌림"
+  },
+  {
+   "n": 12,
+   "title": "Amazon Builders' Library · Timeouts, retries, and backoff with jitter",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "kind": "reference",
+   "note": "다른 곳의 공개 문서 — 시간 제한·재시도·지수 백오프·지터"
+  },
+  {
+   "n": 13,
+   "title": "데이터 중심 애플리케이션 설계",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "kind": "reference",
+   "date": "2018",
+   "note": "마틴 클레프만, 위키북스 — 복제·일관성·거래·스트림 처리·멱등성"
+  },
+  {
+   "n": 14,
+   "title": "Release It! Second Edition",
+   "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/",
+   "kind": "reference",
+   "date": "2018",
+   "note": "Michael Nygard, Pragmatic Bookshelf — 시간 제한·차단기·부하 버리기 같은 안정성 패턴"
+  },
+  {
+   "n": 15,
+   "title": "PostgreSQL 공식 문서 · The Cumulative Statistics System (pg_stat_activity)",
+   "url": "https://www.postgresql.org/docs/current/monitoring-stats.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "OpenTelemetry 공식 문서",
+   "url": "https://opentelemetry.io/docs/",
+   "kind": "reference",
+   "note": "지표·로그·추적 공용 규격"
+  },
+  {
+   "n": 17,
+   "title": "Kubernetes 공식 문서 · Cluster Architecture",
+   "url": "https://kubernetes.io/docs/concepts/architecture/",
+   "kind": "reference",
+   "note": "관리 계층(control plane)과 노드"
+  },
+  {
+   "n": 18,
+   "title": "Companies House · OPENAI UK LTD (14367667)",
+   "url": "https://find-and-update.company-information.service.gov.uk/company/14367667",
+   "kind": "reference",
+   "note": "영국 법인 등록부 — 등록 주소 50 Broadway SW1H 0BL (같은 회사 앞선 풀이에서 확인)"
+  },
+  {
+   "n": 19,
+   "title": "Resultsense · OpenAI London staff average pay 2025 (Guardian 보도 정리)",
+   "url": "https://www.resultsense.com/news/2026-10-15-openai-london-staff-average-pay-2025/",
+   "kind": "news",
+   "date": "2026-10-15",
+   "note": "OpenAI UK Ltd 2025 회계 — 직원 110명, 급여 £87m + 주식 £168m (같은 회사 앞선 풀이에서 확인)"
+  },
+  {
+   "n": 20,
+   "title": "사이트 신뢰성 엔지니어링 (구글 SRE 책 한국어판)",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "kind": "reference",
+   "note": "제이펍 — 출판 연도는 서점 검색으로 확인"
+  }
+ ],
+ "caveat": "런던 ChatGPT 인프라 팀 안의 시스템 구조(비동기 처리 시스템·공용 API·배포 도구)는 공개되지 않았습니다. 회사가 직접 밝힌 것은 PostgreSQL 운영 글과 같은 내용의 발표 영상(자막 전부 읽음), 2024-12 장애 보고서이고, 이 팀이 그 일을 맡는지는 확인하지 못했습니다 — 회사 전체 ChatGPT 백엔드의 사례로 읽어야 합니다. 비동기 처리·단계 배포·당번의 '보통 이런 것'은 구글 SRE 책·AWS 공개 글 같은 다른 곳의 공개 문서로 보였습니다. 공고에 복리후생이 적혀 있지 않고 회사 채용 페이지의 복지 목록은 미국 기준이라 영국 적용을 확인하지 못해 복지 칸은 비웠습니다. 코드 예시의 숫자는 가상 실험입니다. 2026-12-11 기준.",
+ "resources": [
+  {
+   "id": "oa-postgres",
+   "title": "Scaling PostgreSQL to power 800 million ChatGPT users",
+   "by": "OpenAI · Bohan Zhang · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openai.com/index/scaling-postgresql/",
+   "why": "업무 첫 줄·'성능·확장' 줄 — ChatGPT 백엔드가 실제로 무엇에 막혔고 어떻게 풀었는지 회사가 직접 쓴 글. 지원 전에 먼저 읽는다."
+  },
+  {
+   "id": "oa-pg-talk",
+   "title": "Scaling Postgres to the next level at OpenAI (PGConf.dev 2025)",
+   "by": "Bohan Zhang · PostgreSQL Development Conference",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.youtube.com/watch?v=Ni1SGhNu-Q4",
+   "why": "자격 '병목'·'흐릿한 문제' 줄 — 글에 없는 장애 이야기(복제 지연 10분, 원인 셋을 차례로 찾은 과정)가 나온다."
+  },
+  {
+   "id": "oa-incident",
+   "title": "OpenAI 2024-12-11 장애 보고서",
+   "by": "OpenAI Status",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://status.openai.com/incidents/ctrsv3lwd797/write-up",
+   "why": "업무 '당번·회고' 줄과 자격 '안전한 변경' 줄 — 회사가 쓰는 회고의 꼴과 단계 배포를 왜 강화했는지."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "자격 '분산 시스템 개념'·'데이터 저장' 줄 — 복제 지연·거래·스트림·멱등성을 한 권으로."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (무료 공개판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "업무 '감시·경보'·'당번'·'자동화' 줄 — 황금 신호·SLO·toil·회고의 기본 용어. 한국어판은 「사이트 신뢰성 엔지니어링」(제이펍)이다[20]."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook — Canarying Releases",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "자격 '단계 배포·되돌림' 줄 — 카나리를 언제 멈추고 무엇과 비교하나."
+  },
+  {
+   "id": "aws-retries",
+   "title": "Timeouts, retries, and backoff with jitter",
+   "by": "Amazon Builders' Library",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+   "why": "OpenAI 가 꼽은 '재시도 폭주'를 막는 기본기 — 시간 제한과 재시도 간격을 어떻게 정하나."
+  },
+  {
+   "id": "release-it",
+   "title": "Release It! Second Edition",
+   "by": "Michael Nygard · Pragmatic Bookshelf · 2018",
+   "kind": "book",
+   "lang": "en",
+   "level": "실무",
+   "url": "https://pragprog.com/titles/mnee2/release-it-second-edition/",
+   "why": "자격 '운영 코드'·업무 '공용 서비스' 줄 — 연쇄 장애를 막는 패턴(차단기·격벽·부하 버리기)."
+  },
+  {
+   "id": "pg-docs",
+   "title": "PostgreSQL 공식 문서 — 통계·모니터링",
+   "by": "PostgreSQL Global Development Group",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/monitoring-stats.html",
+   "why": "자격 '운영에서 원인 찾기' 줄 — 오래 붙잡힌 질의·잠금 대기를 직접 찾아보는 법."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 문서",
+   "by": "CNCF · OpenTelemetry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/",
+   "why": "업무 '감시·진단' 줄과 우대 '관측 도구' 줄 — 지표·추적을 서비스에 붙이는 공용 규격."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 공식 문서 — Cluster Architecture",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kubernetes.io/docs/concepts/architecture/",
+   "why": "우대 '컨테이너 환경' 줄 — 2024-12 장애를 읽으려면 관리 계층과 노드의 관계부터."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "회사가 겪은 일 읽기",
+   "time": "1주",
+   "goal": "ChatGPT 백엔드가 어디서 막혔고 무엇으로 풀었는지, 큰 장애가 어떻게 번졌는지 설명할 수 있다.",
+   "resources": ["oa-postgres", "oa-pg-talk", "oa-incident"],
+   "task": "글·발표·장애 보고서를 읽고 '문제 → 원인 → 고친 것 → 남은 할 일' 표를 만든다. 각 칸에 내가 다룬 서비스라면 무엇을 했을지 한 줄씩 덧붙인다."
+  },
+  {
+   "title": "분산 시스템 기본기",
+   "time": "3~4주",
+   "goal": "복제 지연·거래·멱등성·재시도를 예로 설명하고 코드로 보일 수 있다.",
+   "resources": ["ddia-ko", "aws-retries"],
+   "task": "Docker 로 PostgreSQL 주 서버 1 + 복제본 1 을 띄우고, 쓰자마자 복제본에서 읽는 API 를 만들어 '안 보이는' 경우를 재현한다. 대기열 작업자를 붙여 같은 작업 id 가 두 번 와도 한 번만 반영되게 한다."
+  },
+  {
+   "title": "막히는 곳 찾고 막기",
+   "time": "2주",
+   "goal": "부하를 주어 병목을 찾고, 캐시 폭주·재시도 폭주를 막는 장치를 단다.",
+   "resources": ["pg-docs", "release-it", "otel-docs"],
+   "task": "위 API 에 부하 도구로 트래픽을 주며 p99 지연과 연결 수를 그래프로 본다. 캐시를 비운 순간의 DB 조회 수를 재고, 키 임대·백오프·속도 제한을 넣어 전후 숫자를 비교한다."
+  },
+  {
+   "title": "안전하게 내보내고 회고 쓰기",
+   "time": "2주",
+   "goal": "단계 배포·자동 되돌림을 만들고, 일부러 낸 장애로 회고를 써 본다.",
+   "resources": ["sre-workbook", "sre-book", "k8s-docs"],
+   "task": "로컬 쿠버네티스(kind 등)에 두 판을 올려 1% → 10% → 100% 로 나누어 내는 스크립트를 만들고, 오류를 심은 판이 자동으로 되돌려지는지 본다. 그 사건으로 시간표·원인·할 일을 담은 회고 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **런던 기본급 연 £194K ~ £280K** 와 **주식 제공**이 적혀 있다 — 같은 이름의 샌프란시스코 공고는 연 $347K ~ $445K",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 £194,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 영국 파운드·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 £280,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Software Engineer, Model Deployment - ChatGPT Engineering (런던)",
+    "value": "연 £194,000 ~ £280,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 런던의 ChatGPT 엔지니어링 공고, 2026-08 게시 [2][7]"
+   },
+   {
+    "label": "Software Engineer, ChatGPT Infrastructure (샌프란시스코)",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 이름의 미국 공고, 2026-04 게시 [2][6]"
+   },
+   {
+    "label": "Software Engineer, Caching Infrastructure (샌프란시스코)",
+    "value": "연 $230,000 ~ $385,000",
+    "basis": "공고 · 2025년",
+    "peer": true,
+    "note": "같은 팀(Applied AI Infrastructure)의 미국 공고, 2025-07 게시 [2][8]"
+   }
+  ],
+  "how": "기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 영국 법인 OpenAI UK Ltd 의 2025 회계를 옮긴 보도에는 직원 110명에 급여 £87m·주식 £168m 이 나오지만, 연구자를 포함한 전 직원 값이고 주식이 대부분이라 이 자리의 연봉으로 읽으면 안 된다 [19] {추론}. 미국 숫자도 세금·생활비가 달라 런던 연봉으로 옮겨 읽지 않는다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI UK Ltd 등록 사무소 · 50 Broadway (웨스트민스터)",
+  "address": "Suite 1, 7th Floor, 50 Broadway, London SW1H 0BL, United Kingdom",
+  "postal": "SW1H 0BL",
+  "map_url": "https://map.naver.com/p/search/50%20Broadway%20London%20SW1H%200BL",
+  "near": "세인트 제임스 파크역(District·Circle 선) {추론}",
+  "note": "영국 법인 등록부의 등록 주소다 [18]. OpenAI 는 킹스크로스에 첫 상설 런던 사무실(544명 수용)을 2027년 열 예정이라 근무지가 바뀔 수 있다 [9]. 공고 근무지 칸은 'London, UK' 이고 출근 방식은 적혀 있지 않다 [1][2]."
+ }
+}
