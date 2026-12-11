@@ -1,0 +1,735 @@
+{
+ "id": "openai-consumer-devices-os-engineer",
+ "company": "OpenAI",
+ "role": "Operating Systems Engineer | Consumer Devices",
+ "team": "Consumer Devices · 운영체제(Operating Systems) 팀 (샌프란시스코)",
+ "jobs": [
+  "ats-ashby:OpenAI:efed424b-e025-400f-8ac3-73e962b85751"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "OpenAI 가 직접 만드는 AI 기기의 **운영체제 바닥**을 만듭니다 — 커널·부팅 직후 도는 서비스·보안 장치·성능과 전력 측정·디버깅 도구, 그리고 앱·화면 팀이 기대는 시스템 API 까지.[1] 같은 팀의 다른 공고는 이것을 '차세대 운영체제'라고 부르고, AI 앱과 에이전트가 사용자 통제 아래서만 정보·센서를 쓰게 하는 경계를 OS 가 맡는다고 적었습니다.[3]",
+  "env": "리눅스 계열 커널과 C·C++ 이 바탕이고 Rust 는 우대입니다.[1] 2025년 5월 Jony Ive 의 하드웨어 회사 io 가 합류했고[7], 첫 기기는 2027년 2월 말 전에는 출하되지 않는다고 법원 서류에 적혔습니다.[8] 아직 나오지 않은 제품을 0에서 만드는 자리입니다.",
+  "oneline": "AI 기기 한 대의 리눅스를 커널부터 앱 경계까지 책임지는 시스템 프로그래머 — 보안·전력·디버깅이 세 기둥입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Work on end-to-end OS capabilities spanning the OS kernel, userspace services, application frameworks, UI toolkits, and application-facing APIs.",
+   "short": "커널 한 층이 아니라 커널 → 시스템 서비스 → 앱이 부르는 API 까지 한 기능을 끝까지 맡는다.",
+   "why": "Consumer Devices 팀은 맞춤 칩·임베디드·운영체제·클라우드를 한데 엮어 기기를 만든다고 소개합니다.[1] 기기 한 대에 들어가는 기능(예: '듣고 있다'는 표시를 켜는 일)은 드라이버·서비스·권한 API·화면이 모두 맞아야 동작하므로, 층을 넘어 끝까지 맡는 사람을 찾습니다.[1][6]",
+   "actually": {
+    "intro": "한 기능이 지나가는 층입니다. 리눅스 기기의 일반 구조로 보인 것이고, OpenAI 기기의 실제 구성은 공개되지 않았습니다.",
+    "items": [
+     "**커널** — 드라이버·스케줄러·메모리·파일시스템. 하드웨어를 프로세스가 쓸 수 있는 꼴로 바꾼다.[6]",
+     "**사용자 공간 서비스** — init(부팅 뒤 첫 프로세스)과 그 아래의 데몬(늘 떠 있는 백그라운드 프로그램)들.[28]",
+     "**앱 프레임워크·UI 툴킷** — 앱 개발자가 쓰는 라이브러리. 그 밑에 화면 합성(Wayland)·그래픽(DRM/KMS)이 있다.[26][27]",
+     "**앱이 부르는 API** — 권한·알림·저장소·백그라운드 실행 같은 '약속된 입구'. 여기가 흔들리면 위의 모든 팀이 흔들린다.[1]"
+    ]
+   },
+   "how_far": "모든 층의 전문가일 필요는 없습니다. 같은 팀의 커널 공고는 '커널과 사용자 공간의 경계를 고르고, 그 사이 인터페이스를 설계하는 것'을 핵심 능력으로 적었습니다.[6] 최소선은 한 기능이 시스템 호출 → 커널 → 디바이스까지 어떻게 내려가는지 그려 보일 수 있는 정도입니다 {추론}.",
+   "refs": [1, 6, 26, 27, 28],
+   "study": ["lkd", "sysperf"]
+  },
+  {
+   "section": "task",
+   "quote": "Develop, integrate, and maintain OS components, both kernel-bound and in userspace, including scheduling, memory management, filesystems, drivers, IPC/RPC mechanisms, and security-relevant subsystems.",
+   "short": "스케줄링·메모리·파일시스템·드라이버·프로세스 간 통신 같은 OS 부품을 만들고 들여와 계속 고친다.",
+   "why": "기기는 배터리·메모리가 작고 응답은 빨라야 합니다. 같은 팀의 성능 공고는 지연·전력·메모리가 빠듯한 조건에서 디버깅해 본 경험을 요구합니다.[4] 그래서 리눅스 기본값을 그대로 쓰지 않고 부품마다 손을 봅니다 {추론}.",
+   "actually": {
+    "items": [
+     "**스케줄링** — 음성을 듣는 스레드가 업로드 스레드에 밀리지 않게 우선순위·CPU 배치를 정한다. 주파수 정책(cpufreq 거버너)도 같이 본다.[54]",
+     "**메모리** — 메모리가 모자랄 때 누구를 죽일지. 커널의 PSI(자원 압박 정도를 숫자로 알려 주는 장치)로 압박을 재고 대응한다.[45]",
+     "**파일시스템** — 읽기 전용 시스템 영역과 쓰기 가능한 사용자 영역을 나누고, 갑자기 전원이 꺼져도 깨지지 않게.[22][24]",
+     "**드라이버** — 마이크·카메라·센서·무선 칩을 커널에 붙인다.[2]",
+     "**IPC/RPC** — 서비스끼리 말하는 통로(D-Bus 같은 메시지 버스, 안드로이드의 Binder). 누가 누구를 부를 수 있는지가 곧 보안 경계다.[46][47]"
+    ]
+   },
+   "how_far": "'integrate'(들여오기)와 'maintain'(계속 고치기)이 같이 적혀 있습니다 — 처음부터 다 짜는 것보다 **리눅스·공급사 코드를 들여와 제품에 맞게 고치고 업데이트를 따라가는** 일이 큽니다.[1][2] 최소선은 이 중 한두 부품을 커널 코드 수준에서 설명할 수 있는 것입니다 {추론}.",
+   "refs": [1, 2, 4, 22, 24, 45, 46, 47, 54],
+   "study": ["lkd", "sysperf"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain core OS services and daemons (init, service management, device discovery, networking primitives, time, logging, update hooks, crash handling, and so on).",
+   "short": "부팅 뒤 늘 떠서 기기를 굴리는 서비스들 — 시작 순서·장치 찾기·네트워크·시간·로그·업데이트·크래시 처리를 만든다.",
+   "why": "기기에는 사람이 로그인해 고쳐 줄 관리자가 없습니다. 같은 팀의 BSP 공고는 init·서비스·네트워크·보안 정책 같은 플랫폼 서비스와 로그·크래시 수집·워치독(멈추면 다시 켜는 감시자)을 맡는다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**init·서비스 관리** — 무엇이 무엇보다 먼저 떠야 하나, 죽으면 다시 띄우나. 리눅스에서는 보통 systemd 가 이 일을 한다.[28]",
+     "**장치 찾기** — 꽂히거나 켜진 하드웨어를 알아채고 드라이버·권한을 붙인다 {추론}.",
+     "**시간** — 네트워크가 없을 때도 시각이 맞아야 인증서 검사·로그 순서가 맞는다 {추론}.",
+     "**로그·크래시 처리** — 커널이 죽으면 다음 부팅 때 읽을 수 있게 남긴다(pstore/ramoops — 재부팅에도 지워지지 않는 메모리 영역).[34]",
+     "**업데이트 훅** — 새 버전으로 바꾸기 전·후에 할 일을 거는 자리. A/B 업데이트와 이어진다.[24]"
+    ]
+   },
+   "how_far": "직접 init 을 새로 짜는 것보다, 있는 서비스 관리자로 의존 순서·재시작·자원 제한·권한을 바르게 거는 것이 먼저입니다 {추론}. systemd 유닛을 써 보고 `systemd-analyze` 로 시작 순서를 읽어 본 경험이 최소선입니다.[29]",
+   "refs": [2, 24, 28, 29, 34],
+   "study": ["systemd-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement security and privacy mechanisms:",
+   "short": "아래 네 줄(보안 부팅·접근 제어·비밀 보관·개인정보)의 머리말 — 보안과 개인정보를 OS 가 직접 지킨다.",
+   "why": "항상 듣고 볼 수 있는 기기라 신뢰가 제품의 전부입니다 {추론}. 같은 OS 팀의 보안 설계자 공고는 신뢰 경계를 정하고, 하드웨어 보호를 붙이고, 민감한 맥락을 격리하고, AI 앱·에이전트가 사용자 통제 아래서만 움직이게 하는 것을 팀의 핵심 일로 적었습니다.[3]",
+   "how_far": "보안 설계(무엇을 지킬지)는 보안 설계자가, 이 자리는 그 설계를 커널·서비스에 **실제로 구현**하는 쪽입니다.[3][1]",
+   "refs": [1, 3]
+  },
+  {
+   "section": "task",
+   "quote": "Secure boot and measured boot integration points (where applicable).",
+   "short": "켤 때 서명된 코드만 돌게 하고(보안 부팅), 무엇이 돌았는지 기록해 증명하게(측정 부팅) 하는 연결 지점을 만든다.",
+   "why": "기기를 손에 넣은 사람이 시스템을 바꿔치기하면 그 위의 모든 보호가 무너집니다. 같은 팀은 보안 부팅·코드 서명·기기 증명(attestation)·공장 출고 때 키 넣기를 따로 공고할 만큼 중요하게 다룹니다.[3][5]",
+   "actually": {
+    "intro": "안드로이드 공식 문서의 방식입니다. OpenAI 가 이대로 하는지는 공개되지 않았습니다.",
+    "items": [
+     "**신뢰 사슬** — 칩 안의 변하지 않는 코드가 부트로더 서명을 검사하고, 부트로더가 커널을, 커널이 시스템 영역을 검사한다(Android Verified Boot).[21]",
+     "**dm-verity** — 시스템 영역을 블록 단위 해시 트리로 묶어, 읽을 때마다 바뀌었는지 확인한다.[22]",
+     "**되돌리기 방지** — 옛 버전(알려진 구멍이 있는)으로 내려가지 못하게 버전 번호를 하드웨어에 기록한다.[21]",
+     "**측정 부팅** — 막는 게 아니라 '무엇이 실행됐나'를 TPM 같은 보안 칩에 해시로 쌓아, 나중에 서버가 확인(증명)하게 한다. 리눅스 IMA 가 파일 단위로 이 일을 한다.[23]"
+    ]
+   },
+   "how_far": "'integration points'(연결 지점)와 '(where applicable)'이 붙어 있습니다 — 칩·부트로더 쪽은 하드웨어·펌웨어 팀과 공급사가 맡고, 이 자리는 **OS 가 그 사슬을 이어받는 자리**(커널 서명 검사, dm-verity 설정, 측정값 남기기)를 맡는다고 읽힙니다 {추론}.",
+   "refs": [3, 5, 21, 22, 23],
+   "study": ["android-avb"]
+  },
+  {
+   "section": "task",
+   "quote": "Mandatory access control and sandboxing.",
+   "short": "root 라도 정책이 허락한 것만 하게(강제 접근 제어) 하고, 앱·서비스를 각자 상자에 가둔다(샌드박스).",
+   "why": "AI 앱과 에이전트가 센서·도구를 쓰고 사용자 대신 행동하는 기기라, 무엇이 무엇에 닿을 수 있는지를 OS 가 강제해야 합니다.[3]",
+   "actually": {
+    "items": [
+     "**SELinux** — 모든 프로세스·파일에 꼬리표(type)를 붙이고, 꼬리표끼리 허용표에 없는 접근은 막는다. 안드로이드는 모든 앱·서비스에 이것을 강제한다.[19][47]",
+     "**AppArmor** — 프로그램마다 '이 경로만 읽고 쓴다' 같은 프로필을 거는 방식.[20]",
+     "**namespaces** — 프로세스마다 보이는 파일시스템·프로세스 목록·네트워크를 따로 준다.[17]",
+     "**seccomp** — 부를 수 있는 시스템 호출을 걸러 낸다. 커널 문서는 이것만으로는 샌드박스가 아니라고 말한다.[16]",
+     "**Landlock** — 권한 없는 프로세스가 스스로 자기 접근 범위를 줄이는 장치.[48]"
+    ]
+   },
+   "how_far": "정책 언어를 외우는 것보다, 서비스 하나를 **최소 권한으로 띄워 보고, 막힌 접근을 감사 로그에서 찾아 정책을 고치는** 순환을 해 본 것이 핵심입니다 {추론}.",
+   "refs": [3, 16, 17, 19, 20, 47, 48],
+   "study": ["android-security", "systemd-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Secrets management, secure storage, key handling, and least-privilege service design.",
+   "short": "키·토큰 같은 비밀을 하드웨어 안에 두고, 서비스마다 꼭 필요한 권한만 주게 설계한다.",
+   "why": "기기가 OpenAI 서버에 자기가 진짜임을 증명하려면 기기 키가 털리면 안 됩니다. 같은 팀은 HSM(키를 지키는 전용 하드웨어)·보안 칩·TEE(격리된 실행 영역)로 키 생성·사용·폐기 정책을 강제하는 엔지니어를 따로 뽑습니다.[5]",
+   "actually": {
+    "items": [
+     "**하드웨어 키 보관** — 키는 TEE 나 보안 칩 안에서 만들어지고 밖으로 나오지 않는다. 앱은 '이 데이터에 서명해 줘'만 부탁한다(안드로이드 Keystore 방식).[41]",
+     "**저장소 암호화** — 사용자 데이터 영역을 기기 키로 암호화한다 {추론}.",
+     "**최소 권한 서비스** — systemd 로 서비스마다 쓰기 가능한 경로·네트워크·capabilities(root 권한을 잘게 쪼갠 것)를 막는다(ProtectSystem, NoNewPrivileges, CapabilityBoundingSet 등).[28]"
+    ]
+   },
+   "how_far": "암호 알고리즘을 만드는 자리가 아닙니다. **키가 어디에 있고 누가 부를 수 있는지**를 OS 구조로 맞추는 자리입니다.[5][41] {추론}",
+   "refs": [5, 28, 41],
+   "study": ["systemd-docs", "android-security"]
+  },
+  {
+   "section": "task",
+   "quote": "Privacy-preserving telemetry, data minimization, and user-consent oriented system behaviors.",
+   "short": "기기 상태를 모으되 개인을 알아볼 수 없게, 필요한 만큼만, 사용자가 동의한 것만 보내도록 OS 가 강제한다.",
+   "why": "고장·성능을 고치려면 현장 기록이 필요하지만, 집 안에서 듣고 보는 기기의 기록은 그대로 사생활입니다. 같은 OS 팀 공고는 AI 가 정보를 얼마나 '기억'하고 센서를 언제 쓰는지에 대한 가드레일을 OS 가 정한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**덜 모으기** — 보내기 전에 기기에서 줄이고 묶는다(원문 대신 횟수·구간).{추론}",
+     "**잡음 섞기** — Apple 은 기기에서 값을 보내기 전에 잡음을 섞어(로컬 차등 프라이버시) 개인 값은 알 수 없고 전체 경향만 보이게 한다.[42]",
+     "**동의에 묶기** — 사용자가 끈 항목은 OS 수준에서 아예 안 나가게. 앱 권한처럼 사용자가 허락한 것만 열리는 구조.[49]"
+    ]
+   },
+   "how_far": "무엇을 모을지(정책)는 개인정보·제품 팀이 정합니다.[3] 개발자는 그 정책이 **코드로 우회되지 않게** 수집 경로를 한 곳으로 모으고 필터를 거는 쪽입니다 {추론}.",
+   "refs": [3, 42, 49]
+  },
+  {
+   "section": "task",
+   "quote": "Establish a performance and power discipline:",
+   "short": "아래 두 줄의 머리말 — 성능·전력을 '느낌'이 아니라 매번 재고 지키는 규율을 세운다.",
+   "why": "같은 팀의 성능 공고는 응답성·메모리·콜드 부팅·장기 안정성·발열 한계와 배터리 부족 상황에서의 동작을 재고 추적한다고 적었습니다.[4] 'discipline' 이라는 말대로 한 번 고치고 끝이 아니라 매 빌드 재는 체계를 말합니다 {추론}.",
+   "refs": [4]
+  },
+  {
+   "section": "task",
+   "quote": "Instrumentation, profiling, and regression detection for boot time, latency, throughput, and memory.",
+   "short": "부팅 시간·지연·처리량·메모리를 재는 장치를 심고, 새 빌드가 느려지면 자동으로 잡는다.",
+   "why": "같은 팀은 출시 준비 상태를 판단하는 지표와 현장의 성능 퇴보(regression)를 데이터로 추적하는 일을 따로 공고할 만큼 챙깁니다.[4]",
+   "actually": {
+    "items": [
+     "**부팅 시간** — `systemd-analyze blame`·`critical-chain` 으로 어느 서비스가 부팅을 붙잡는지 본다.[29] 안드로이드 문서도 부팅 시간 줄이기를 따로 다룬다.[55]",
+     "**지연** — '말이 끝나고 반응이 나오기까지' 같은 끝에서 끝까지 시간을 트레이스 표지로 찍는다 {추론}.",
+     "**메모리** — 프로세스별 사용량과 PSI 압박 시간을 같이 본다.[45]",
+     "**퇴보 감지** — 같은 기기에서 여러 번 재고 중앙값을 기준 빌드와 견준다. 한 번 잰 값은 잡음이 크다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "부팅 시간 퇴보 잡기 — 중앙값과 잡음 폭",
+     "body": "기준 빌드 7회·새 빌드 7회를 잰 가상 숫자입니다. 차이가 기준 빌드의 잡음 폭(최대 − 최소)보다 크면 퇴보로 봅니다. 직접 돌린 출력: `base 2.40s new 2.59s diff +0.19s (+7.9%) REGRESSION`. 실제로는 통계 검정·여러 기기를 더 씁니다 {추론}.",
+     "lang": "python",
+     "code": "import statistics\nbase = [2.41, 2.38, 2.44, 2.40, 2.39, 2.42, 2.40]\nnew = [2.58, 2.61, 2.55, 2.60, 2.57, 2.59, 2.62]\nmb, mn = statistics.median(base), statistics.median(new)\nnoise = max(base) - min(base)\nprint(f\"base {mb:.2f}s new {mn:.2f}s diff {mn-mb:+.2f}s ({(mn-mb)/mb:+.1%})\",\n      \"REGRESSION\" if mn - mb > noise else \"ok\")"
+    }
+   ],
+   "how_far": "도구 이름보다 **같은 조건에서 반복해 재는 방법**(기기 온도·충전 상태·백그라운드 고정)을 세우는 것이 이 줄의 핵심입니다 {추론}. 성능 전담 엔지니어가 따로 있고[4], 이 자리는 OS 쪽 계측점을 심고 고치는 쪽입니다.",
+   "refs": [4, 29, 45, 55],
+   "study": ["sysperf", "perfetto-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Power measurement workflows, battery and thermal aware tuning, and energy regression prevention.",
+   "short": "전력을 재는 절차를 만들고, 배터리·발열에 맞춰 OS 를 조정하고, 새 빌드가 전기를 더 먹지 않게 막는다.",
+   "why": "몸에 지니거나 집에 두는 기기는 배터리와 발열이 곧 사용 경험입니다. 같은 팀은 발열 한계·배터리 부족 상황의 동작을 핵심 지표로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**재기** — 전원 레일(부품별 전원 선)에 측정기를 달아 부품별 mW 를 잰다. 안드로이드는 부품별 소비 전류 표(power profile)로 배터리 사용을 추정한다.[32]",
+     "**CPU 조정** — 커널 에너지 모델이 성능 단계별 전력 비용을 알고, 스케줄러가 덜 먹는 코어에 일을 놓는다.[30] 주파수는 cpufreq 거버너가 정한다.[54]",
+     "**발열** — 온도 구역(thermal zone)마다 한계점을 두고 넘으면 클럭을 낮추는 등 식히는 장치를 건다.[31]",
+     "**깨어남 줄이기** — 잠들어 있어야 할 때 깨우는 타이머·인터럽트를 찾는다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "하루 전력 예산 — 상태별 mW × 시간",
+     "body": "가상 숫자입니다(대기 35mW 20시간, 듣기 180mW 3시간, 추론·업로드 900mW 1시간, 배터리 1500mAh·3.85V). 직접 돌린 출력: `day 2.14Wh / battery 5.78Wh -> 2.70 days`. 대기 전력이 하루의 1/3 을 먹는다는 것이 보입니다.",
+     "lang": "python",
+     "code": "use = {\"idle\": (35, 20.0), \"listen\": (180, 3.0), \"inference_upload\": (900, 1.0)}  # (mW, h)\nwh = sum(mw * h for mw, h in use.values()) / 1000\ncap_wh = 3.85 * 1.5   # 1500mAh x 3.85V\nprint(f\"day {wh:.2f}Wh / battery {cap_wh:.2f}Wh -> {cap_wh/wh:.2f} days\")"
+    }
+   ],
+   "how_far": "회로를 설계하는 일은 아닙니다. **OS 가 켜 두는 것·깨우는 것·클럭을 올리는 것**을 줄이고, 빌드마다 같은 시나리오로 전력을 재서 늘어나면 막는 데까지입니다 {추론}.",
+   "refs": [4, 30, 31, 32, 54],
+   "study": ["sysperf"]
+  },
+  {
+   "section": "task",
+   "quote": "Build first-class debugging and observability for the OS:",
+   "short": "아래 두 줄의 머리말 — 문제가 나면 빨리 원인을 찾을 수 있는 도구를 OS 에 기본으로 넣는다.",
+   "why": "공고는 이 자리가 '깊은 디버깅과 개발부터 실사용까지의 시스템 책임'을 강조한다고 적었습니다.[1] 성공 기준에도 '디버깅이 빠르다'가 들어 있습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "task",
+   "quote": "Tracing and profiling using tools such as ftrace, perf, eBPF, BPFtrace, LTTng, systemtap, flamegraphs.",
+   "short": "커널·앱 안에서 무슨 일이 언제 얼마나 일어났는지 기록(트레이싱)하고, 시간이 어디에 쓰였는지 잰다(프로파일링).",
+   "why": "기기 문제는 대개 '가끔 느리다', '가끔 깨어 있다'처럼 재현이 어렵습니다. 같은 팀은 Perfetto·perf·ftrace 같은 도구를 다뤄 본 경험을 요구합니다.[4]",
+   "actually": {
+    "items": [
+     "**ftrace** — 커널에 들어 있는 추적기. 함수 호출·스케줄 전환·인터럽트 같은 사건을 tracefs 로 켜고 읽는다.[11]",
+     "**perf** — CPU 표본을 떠서 어느 함수가 시간을 먹는지 본다 {추론}.",
+     "**eBPF·bpftrace** — 커널을 다시 빌드하지 않고 작은 프로그램을 커널 사건에 걸어 센다. 커널의 검증기가 안전한지 확인한 뒤 싣는다.[12] bpftrace 는 이걸 한 줄 명령으로 쓰게 해 준다.[13]",
+     "**LTTng** — 커널과 사용자 공간을 같이, 적은 부담으로 기록하는 추적기.[15]",
+     "**플레임 그래프** — 표본 뜬 호출 스택을 쌓아, 폭이 넓은 칸이 시간을 많이 쓴 곳이 되게 그린 그림.[14]"
+    ]
+   },
+   "how_far": "도구 일곱 개를 다 쓸 필요는 없습니다. **'무엇을 물을지 정하고 → 맞는 도구로 재고 → 그림으로 원인을 좁히는'** 순서를 한 번이라도 끝까지 해 본 것이 최소선입니다 {추론}. 자원마다 사용률·포화·오류를 차례로 보는 USE 방법이 출발점으로 좋습니다.[52]",
+   "refs": [4, 11, 12, 13, 14, 15, 52],
+   "study": ["bpf-perf-ko", "bpftrace-docs", "kernel-trace-docs", "perfetto-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Crash triage and root cause analysis across kernel and userspace, including postmortem tooling and symbolication.",
+   "short": "현장에서 죽은 기록을 모아 분류하고, 주소를 함수 이름으로 바꿔(심볼화) 커널·앱을 넘나들며 진짜 원인을 찾는다.",
+   "why": "출시된 기기에서 죽은 이유는 개발자 책상에 없습니다. 같은 팀은 크래시 수집·워치독·진단을 플랫폼의 책임으로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**커널 크래시** — kdump 는 죽는 순간 미리 준비해 둔 작은 커널로 갈아타 메모리 전체(vmcore)를 저장한다.[33] 작은 기기는 pstore 로 마지막 로그만 남긴다.[34]",
+     "**사용자 공간 크래시** — 코어 덤프를 받아 기기 밖에서 연다 {추론}.",
+     "**심볼화** — 출시 빌드는 함수 이름을 빼고 나간다. 빌드 때 따로 보관한 심볼 표로 '0x2210' 을 'upload_chunk+0x10' 으로 바꾼다 {추론}.",
+     "**분류** — 같은 원인의 크래시를 스택 모양으로 묶어 많은 것부터 고친다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "심볼화의 뼈대 — 주소를 함수 시작 주소 표에서 찾기",
+     "body": "가상의 심볼 표입니다. 직접 돌린 출력: `0x1a9c -> wake_word_detect+0x1c`, `0x2210 -> upload_chunk+0x10`. 실제 도구는 DWARF 디버그 정보로 줄 번호·인라인 함수까지 찾습니다 {추론}.",
+     "lang": "python",
+     "code": "import bisect\nsyms = [(0x1000, \"main\"), (0x1400, \"audio_loop\"), (0x1a80, \"wake_word_detect\"), (0x2200, \"upload_chunk\")]\nstarts = [a for a, _ in syms]\nfor pc in (0x1a9c, 0x2210):\n    i = bisect.bisect_right(starts, pc) - 1\n    print(f\"{pc:#x} -> {syms[i][1]}+{pc - syms[i][0]:#x}\")"
+    }
+   ],
+   "how_far": "커널 oops 메시지를 읽고 어느 함수·어느 줄인지 찾아본 경험이 최소선입니다 {추론}. '원인 분석'이라 고치고 끝이 아니라 왜 생겼고 어떻게 다시 안 생기게 할지까지 적습니다 — 사람을 탓하지 않는 사후 분석(postmortem)이 업계 관행입니다.[51]",
+   "refs": [2, 33, 34, 51],
+   "study": ["sre-postmortem"]
+  },
+  {
+   "section": "task",
+   "quote": "Provide stable, well-documented platform interfaces for application frameworks and UI frameworks:",
+   "short": "아래 두 줄의 머리말 — 앱·화면 팀이 믿고 쓸 수 있게, 바뀌지 않고 문서화된 시스템 입구를 준다.",
+   "why": "성공 기준에 '앱·UI 팀이 안정적이고 문서화된 시스템 인터페이스를 갖는다'가 들어 있습니다.[1] 입구가 자주 바뀌면 그 위의 모든 팀이 같이 다시 짜야 합니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "task",
+   "quote": "Windowing/compositing primitives (e.g., Wayland), input pipelines, graphics stack integration (e.g., DRM/KMS), and UI performance.",
+   "short": "화면에 창을 합쳐 그리는 장치(Wayland), 터치·버튼 입력 경로, 그래픽 드라이버(DRM/KMS)를 이어 화면이 매끄럽게.",
+   "why": "기기에 화면이 있든 작은 표시등만 있든, 입력에서 화면 반응까지가 사용자가 느끼는 속도입니다. 같은 팀 성능 공고도 그래픽·카메라 팀과 함께 일한다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**Wayland** — 앱은 자기 버퍼에 그리고, 합성기(compositor)가 그것들을 모아 한 화면을 만든다. 입력도 합성기가 받아 앱에 나눠 준다.[26]",
+     "**DRM/KMS** — 커널의 그래픽 장치. 화면 해상도·주사율을 정하고(mode setting), 여러 판(plane)을 겹쳐 내보낸다. 원자적(atomic) 설정으로 한 번에 바꿔 깜박임을 막는다.[27]",
+     "**UI 성능** — 한 프레임 안에 입력 처리·그리기·합성이 끝나는지 트레이스로 본다.[44]"
+    ]
+   },
+   "how_far": "그래픽 드라이버를 새로 쓰는 자리라기보다 **합성기와 커널 그래픽 사이를 잇고, 프레임이 늦는 이유를 찾는** 쪽입니다 {추론}. 이 경험은 우대사항으로도 따로 적혀 있습니다.[1]",
+   "refs": [1, 4, 26, 27, 44],
+   "study": ["wayland-book"]
+  },
+  {
+   "section": "task",
+   "quote": "System APIs for permissions, notifications, background execution, storage, device access, and lifecycle management.",
+   "short": "앱이 권한을 묻고·알림을 띄우고·뒤에서 돌고·저장하고·장치를 쓰고·켜지고 꺼지는 규칙을 시스템 API 로 만든다.",
+   "why": "같은 OS 팀은 AI 앱과 에이전트가 정보에 접근하고 센서·도구를 쓰는 방식에 가드레일을 정한다고 적었습니다.[3] 그 가드레일이 앱에게는 바로 이 권한·생명주기 API 입니다 {추론}.",
+   "actually": {
+    "intro": "안드로이드가 같은 문제를 푼 방식입니다. OpenAI 의 API 는 공개되지 않았습니다.",
+    "items": [
+     "**권한** — 설치할 때 주는 권한과 쓰는 순간 사용자에게 묻는 권한을 나눈다(카메라·마이크는 묻는다).[49]",
+     "**백그라운드 실행** — 화면에 없는 앱이 언제까지 돌 수 있나. 배터리와 직결된다 {추론}.",
+     "**장치 접근** — 앱이 카메라를 직접 열지 않고 시스템 서비스를 거쳐서만 쓰게 한다. 그래야 권한 검사·표시등이 한 곳에서 된다 {추론}.",
+     "**생명주기** — 앱이 시작·멈춤·종료될 때 시스템이 알려 주고, 메모리가 모자라면 누구부터 정리할지 정한다 {추론}."
+    ]
+   },
+   "how_far": "API 하나를 설계하면 몇 년 동안 바꾸기 어렵습니다. 그래서 '안정적이고 문서화된'이 붙었습니다.[1] 최소선은 권한 검사를 서비스 쪽에서 강제하는 이유(앱 쪽 검사는 우회된다)를 설명할 수 있는 것입니다 {추론}.",
+   "refs": [1, 3, 49],
+   "study": ["android-security"]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to reliability and release readiness:",
+   "short": "아래 두 줄의 머리말 — 출시해도 되는 상태인지, 출시 뒤에도 안 무너지는지를 같이 책임진다.",
+   "why": "공고는 개발부터 실사용(production)까지의 시스템 책임을 이 자리의 특징으로 적었습니다.[1]",
+   "refs": [1]
+  },
+  {
+   "section": "task",
+   "quote": "Production hardening, incident response participation, and cross-team debugging.",
+   "short": "출시본을 단단하게 다듬고, 현장 장애가 나면 대응에 들어가며, 다른 팀 문제까지 같이 파고든다.",
+   "why": "기기 문제는 하드웨어·펌웨어·OS·앱·클라우드 어디서든 올 수 있습니다. 공고는 임베디드·펌웨어·하드웨어·앱·제품 팀과 가깝게 일한다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**하드닝** — 개발용 디버그 포트·로그·권한을 출시본에서 끄고, 커널 자체 보호 옵션을 켠다.[35]",
+     "**장애 대응** — 현장 지표가 튀면 원인을 좁히고, 급하면 업데이트로 막는다 {추론}.",
+     "**팀을 넘는 디버깅** — 'OS 탓이냐 앱 탓이냐'를 트레이스로 가른다 {추론}."
+    ]
+   },
+   "how_far": "당번(on-call)이 있다고 공고에 적히진 않았습니다. 'participation'(참여)이라 장애 대응의 한 축으로 들어가는 정도로 읽힙니다 {추론}.",
+   "refs": [1, 35],
+   "study": ["sre-postmortem"]
+  },
+  {
+   "section": "task",
+   "quote": "Test strategy across unit, integration, and hardware-in-the-loop environments; improve coverage and reduce flakiness.",
+   "short": "단위·통합·실제 기기를 붙인 시험(HIL)까지 시험 전략을 짜고, 들쭉날쭉 실패하는 시험을 줄인다.",
+   "why": "OS 변경은 실제 보드에서 돌려 봐야 깨지는지 압니다. 같은 팀 BSP 공고도 CI·재현 가능한 빌드·릴리스 관리를 기본 관행으로 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**단위** — 커널에는 커널 안에서 도는 단위 시험 틀 KUnit 이 있다.[56]",
+     "**통합** — 서비스 여럿을 띄워 시나리오대로 돌린다 {추론}.",
+     "**HIL** — 실제 보드를 랙에 꽂아 두고 자동으로 이미지를 올려 시험한다. LAVA 가 이런 실기기 시험 자동화 도구이고, KernelCI 는 이것으로 커널을 여러 보드에서 시험한다.[57][43]",
+     "**flaky 줄이기** — 가끔 실패하는 시험은 시간·순서·하드웨어 상태에 기댄 것이 많다. 다시 돌려 통과하면 넘어가지 말고 원인을 고친다 {추론}."
+    ]
+   },
+   "how_far": "시험 틀을 처음부터 만드는 것보다 **어느 층에서 무엇을 시험할지 나누고, 실기기 시험이 믿을 만하게** 만드는 쪽입니다 {추론}.",
+   "refs": [2, 43, 56, 57]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience with systems programming (such as with Linux, BSD, etc), including meaningful work in the kernel (drivers, core subsystems, or platform enablement) and operating systems.",
+   "short": "리눅스·BSD 같은 OS 위의 시스템 프로그래밍, 그중에서도 커널 안(드라이버·핵심 부품·새 보드 지원)에서 일해 본 경력.",
+   "why": "업무가 커널부터 시작합니다.[1] 같은 팀 커널 공고도 메모리·저장장치·네트워크·전원·스케줄링 같은 커널 부품 하나 이상을 깊게 다뤄 본 경험을 첫 요건으로 둡니다.[6]",
+   "actually": {
+    "items": [
+     "**드라이버** — 새 센서·칩을 커널에 붙인 일.",
+     "**핵심 부품** — 스케줄러·메모리 관리·파일시스템을 고친 일.",
+     "**platform enablement** — 새 보드·칩에서 커널이 돌게 만든 일(장치 트리·클럭·전원 설정).[40]"
+    ]
+   },
+   "how_far": "'meaningful'(의미 있는)이 붙었습니다 — 설정만 바꾼 수준이 아니라 커널 코드를 고쳐 제품에 실은 경험을 뜻한다고 읽힙니다 {추론}. 경력 연수는 적혀 있지 않지만 연봉 범위로 보아 시니어 급입니다.[1] {추론}",
+   "refs": [1, 6, 40],
+   "study": ["lkd", "kernel-patches"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional proficiency in C, C++ for low-level systems development.",
+   "short": "커널·드라이버·서비스를 짜는 C, 그리고 사용자 공간 서비스를 짜는 C++ 을 업무로 써 온 수준.",
+   "why": "리눅스 커널은 C 로 쓰여 있고, 같은 팀 공고들도 C/C++ 를 공통으로 요구합니다.[2][6]",
+   "level": {
+    "basic": "포인터·구조체·메모리 할당과 해제, 비트 연산, 빌드(make·링커)",
+    "work": "동시성(락·원자 연산), 메모리 소유권과 수명, 정의되지 않은 동작 피하기, 디버거로 코어 덤프 읽기",
+    "team": "커널 코딩 규칙과 리뷰 가능한 패치, 사용자 공간 C++ 서비스의 자원 관리(RAII), 제한된 메모리에서의 할당 전략"
+   },
+   "how_far": "'professional'(업무 수준)입니다. 같은 팀 커널 공고는 커널의 동시성·동기화·메모리 소유권·자원 수명을 '강한 이해'로 따로 요구합니다.[6] 문법보다 **동시성과 메모리 수명에서 실수하지 않는 것**이 기준입니다 {추론}.",
+   "refs": [2, 6],
+   "study": ["lkd"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building or maintaining core OS services and platform software (system services, daemons, init/service management, device management, logging/telemetry pipelines).",
+   "short": "시스템 서비스·데몬·init·장치 관리·로그와 원격 측정 경로 같은 OS 기반 소프트웨어를 만들거나 운영해 본 경험.",
+   "why": "업무 셋째 줄(OS 서비스·데몬)을 바로 맡을 수 있어야 하기 때문입니다.[1] 같은 팀 BSP 공고도 서비스 관리·IPC·네트워크·패키징 같은 사용자 공간 기반에 능숙할 것을 요구합니다.[2]",
+   "how_far": "'building or maintaining'(만들거나 운영) — 둘 중 하나면 됩니다. systemd 서비스를 직접 짜서 의존 순서·재시작·자원 제한·로그를 걸어 본 경험이 최소선입니다.[28] {추론}",
+   "refs": [1, 2, 28],
+   "study": ["systemd-docs"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Track record of debugging complex issues across kernel/userspace boundaries using tracing, profiling, and structured root cause analysis.",
+   "short": "커널과 사용자 공간 경계를 넘나드는 어려운 문제를 트레이싱·프로파일링·체계적 원인 분석으로 풀어 낸 이력.",
+   "why": "공고가 이 자리의 핵심으로 '깊은 디버깅'을 꼽았습니다.[1] 같은 팀 성능·BSP·커널 공고 모두 커널/사용자 공간 경계의 디버깅을 요구합니다.[2][4][6]",
+   "actually": {
+    "intro": "'경계를 넘는' 문제의 전형입니다 {추론}.",
+    "items": [
+     "앱이 가끔 멈춘다 → 알고 보니 커널에서 저장장치 I/O 를 기다리고 있었다.",
+     "배터리가 빨리 닳는다 → 데몬 하나가 타이머로 CPU 를 계속 깨우고 있었다.",
+     "음성이 끊긴다 → 오디오 스레드가 다른 일에 CPU 를 빼앗겼다(스케줄링 지연)."
+    ]
+   },
+   "how_far": "'track record'(이력)라 면접에서 **실제로 푼 사례를 처음부터 끝까지** 말할 수 있어야 합니다 — 증상, 세운 가설, 쓴 도구, 틀린 가설, 원인, 재발 방지 {추론}.",
+   "refs": [1, 2, 4, 6],
+   "study": ["bpf-perf-ko", "sysperf"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with security fundamentals in OS design: isolation boundaries, privilege separation, secure IPC, attack surface reduction, and vulnerability mitigation practices.",
+   "short": "격리 경계·권한 분리·안전한 IPC·공격 면 줄이기·취약점 완화 같은 OS 보안의 기본기를 안다.",
+   "why": "업무의 큰 덩어리가 보안·개인정보 장치이고[1], 같은 OS 팀은 보안을 팀 일의 중심에 둔다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**격리 경계** — 프로세스·앱·서비스 사이에 넘을 수 없는 선을 긋는다(namespaces, SELinux).[17][19]",
+     "**권한 분리** — 권한이 필요한 작은 부분만 떼어 따로 돌린다 {추론}.",
+     "**안전한 IPC** — 메시지를 받는 쪽이 보낸 쪽이 누구인지 확인하고 입력을 믿지 않는다 {추론}.",
+     "**공격 면 줄이기** — 쓰지 않는 시스템 호출·서비스·포트를 끈다.[16]",
+     "**완화 기법** — 커널 자체 보호(쓰기와 실행을 동시에 허락하지 않기, 주소 무작위화 등)로 구멍이 있어도 악용을 어렵게.[35]"
+    ]
+   },
+   "how_far": "'familiarity'(익숙함) 수준입니다. 보안 전문가가 아니라 **설계할 때 이 질문들을 스스로 던지는** 정도면 됩니다 {추론}. 깊은 경험은 우대사항으로 따로 있습니다.[1]",
+   "refs": [1, 3, 16, 17, 19, 35],
+   "study": ["android-security"]
+  },
+  {
+   "section": "preference",
+   "quote": "Production experience with Rust in systems contexts (kernel-adjacent tooling, userspace services, security-sensitive components, or performance-critical libraries).",
+   "short": "커널 주변 도구·시스템 서비스·보안이 중요한 부품에 Rust 를 써서 실제 제품으로 낸 경험.",
+   "why": "메모리 안전 언어로 새 코드를 쓰면 메모리 취약점이 줄어듭니다. Google 은 안드로이드 새 네이티브 코드에서 Rust 비중이 늘면서 메모리 안전 취약점 비율이 2019년 76% 에서 2022년 35% 로 떨어졌다고 밝혔습니다.[37] 리눅스 커널도 Rust 로 드라이버를 쓸 수 있게 지원을 넣고 있습니다.[36]",
+   "how_far": "우대이고 '시스템 맥락'의 Rust 입니다. 웹 서버가 아니라 **C 와 섞인 환경(FFI)에서 unsafe 경계를 좁게 관리**해 본 경험이 이 줄의 뜻입니다 {추론}.",
+   "refs": [36, 37],
+   "study": ["rust-book", "rust-for-linux"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with OS security hardening: SELinux/AppArmor policy, sandboxing, seccomp, namespaces/cgroups, secure boot chains, exploit mitigations.",
+   "short": "SELinux·AppArmor 정책, 샌드박스, seccomp, namespaces·cgroups, 보안 부팅 사슬, 악용 완화를 실제로 걸어 본 경험.",
+   "why": "업무의 강제 접근 제어·샌드박스·보안 부팅 줄을 바로 맡을 수 있는 경험이기 때문입니다.[1] 안드로이드는 이 장치들을 겹겹이 써서 앱을 가둡니다.[47]",
+   "actually": {
+    "items": [
+     "**SELinux/AppArmor 정책** — 먼저 '기록만'(permissive) 모드로 돌려 막힐 접근을 모은 뒤 정책을 쓰고 '강제'로 올린다 {추론}.[19][20]",
+     "**namespaces/cgroups** — 격리(보이는 것)와 자원 상한(쓸 수 있는 양)을 나눠 건다.[17][18]",
+     "**보안 부팅 사슬** — 부트로더 → 커널 → 시스템 영역 서명 검사.[21]",
+     "**악용 완화** — 커널 자체 보호 옵션.[35]"
+    ]
+   },
+   "how_far": "우대입니다. 한 가지라도 제품에서 강제 모드로 운영해 본 경험이면 이야기할 거리가 됩니다 {추론}.",
+   "refs": [1, 17, 18, 19, 20, 21, 35, 47],
+   "study": ["android-security", "android-avb"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience setting up and operationalizing observability: eBPF-based tooling, perf pipelines, automated regression detection.",
+   "short": "eBPF 도구·perf 수집 경로·자동 퇴보 감지를 세우고 매일 돌아가게 운영해 본 경험.",
+   "why": "업무의 성능 규율·관측성 줄을 '한 번 재는 것'이 아니라 늘 돌아가는 체계로 만드는 경험입니다.[1] 같은 팀 성능 공고도 계측·분석·성능 조정 틀을 만들어 본 경험을 요구합니다.[4]",
+   "how_far": "'operationalizing'(운영에 올리기) — 사람이 손으로 돌리는 스크립트가 아니라 **CI·현장 기기에서 자동으로 모이고 기준과 비교돼 알림이 가는** 데까지입니다 {추론}.",
+   "refs": [1, 4],
+   "study": ["bpf-perf-ko", "perfetto-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Performance and power optimization experience, including measurement methodology (power rails, battery instrumentation, thermal constraints) and closed-loop tuning.",
+   "short": "전원 레일·배터리 계측·발열 제약까지 재는 방법을 갖추고, 재고-고치고-다시 재는 순환으로 성능·전력을 다듬어 본 경험.",
+   "why": "같은 팀은 발열 한계·배터리 부족 상황의 동작을 핵심 지표로 둡니다.[4] 전력은 소프트웨어만 봐서는 안 보이고 실제 측정이 있어야 합니다 {추론}.",
+   "how_far": "'closed-loop'(되먹임) — 한 번 고치는 것이 아니라 **바꿀 때마다 같은 방법으로 다시 재서 확인**하는 습관을 말합니다 {추론}. 업무 줄의 전력 예산 예시를 실제 기기 값으로 채워 본 경험이면 됩니다.",
+   "refs": [4],
+   "study": ["sysperf"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting application or UI frameworks at the OS boundary (Wayland/compositors, graphics pipeline performance, input latency, lifecycle/permission models).",
+   "short": "Wayland 합성기·그래픽 성능·입력 지연·앱 생명주기와 권한 모델처럼 OS 와 앱이 만나는 자리를 받쳐 본 경험.",
+   "why": "업무의 '앱·UI 프레임워크에 안정적인 인터페이스 주기' 줄을 바로 맡는 경험입니다.[1]",
+   "how_far": "우대입니다. 입력에서 화면 반응까지의 지연을 트레이스로 쪼개 본 경험 하나면 충분히 말할 거리가 됩니다 {추론}.[44]",
+   "refs": [1, 44],
+   "study": ["wayland-book"]
+  },
+  {
+   "section": "preference",
+   "quote": "Hardware bring-up exposure (bootloader/early boot debugging, device tree/ACPI, board revisions, peripheral enablement), even if not your primary background.",
+   "short": "새 보드를 처음 켜 보는 일(부트로더·초기 부팅 디버깅, 장치 트리, 보드 개정판, 주변장치 붙이기)을 곁에서라도 해 본 경험.",
+   "why": "아직 나오지 않은 기기라 보드 개정판이 계속 바뀝니다.[8] 공고도 하드웨어 bring-up 은 '플러스지만 필수는 아니다'라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**장치 트리** — 스스로 '나 여기 있다'고 알리지 못하는 하드웨어(센서·클럭·핀)를 적어 커널에 넘기는 설명서. 부트로더가 커널에 건넨다.[40]",
+     "**초기 부팅 디버깅** — 화면도 로그도 없을 때 시리얼 콘솔 한 줄로 어디까지 왔는지 본다 {추론}.",
+     "**보드 개정판** — 같은 제품이라도 보드 판마다 핀·부품이 달라 장치 트리를 나눠 관리한다 {추론}."
+    ]
+   },
+   "how_far": "'exposure'(접해 본)와 '주 경력이 아니어도'가 붙었습니다 — 라즈베리파이 같은 보드에서 장치 트리를 고쳐 센서 하나를 붙여 본 수준도 의미가 있습니다 {추론}.",
+   "refs": [1, 8, 40]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with OTA/update systems, partitioning strategies, rollback/health checks, and update security (signing, provenance).",
+   "short": "무선 업데이트(OTA)·파티션 나누기·실패 시 되돌리기와 상태 검사·업데이트 서명과 출처 증명을 다뤄 본 경험.",
+   "why": "출시 뒤 기기를 고칠 유일한 길이 업데이트입니다. 같은 팀은 이미지·업데이트 경로를 재현 가능하고 되돌릴 수 있게 만드는 일을 따로 적었고[2], 코드 서명·출처를 하드웨어로 지키는 일도 따로 공고했습니다.[5]",
+   "actually": {
+    "items": [
+     "**A/B 파티션** — 지금 쓰는 칸(A)은 두고 쉬는 칸(B)에 새 버전을 쓴다. 새 칸으로 켜서 정상이라고 표시되면 그대로, 몇 번 실패하면 부트로더가 옛 칸으로 돌아간다.[24]",
+     "**서명** — 업데이트 묶음에 서명하고 기기는 검사한다. TUF 는 키가 털리거나 옛 버전을 다시 밀어 넣는 공격까지 막는 업데이트 설계 틀이다.[25]",
+     "**출처 증명(provenance)** — 이 이미지가 어느 소스로 어디서 빌드됐는지 검증할 수 있는 기록.[50]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "A/B 업데이트의 되돌리기 — 시도 횟수가 다 떨어지면 옛 칸",
+     "body": "가상의 상태 기계입니다(B 로 2번 시도, 정상 표시가 안 됨). 직접 돌린 출력: `boot B (tries_left=1)` → `boot B (tries_left=0)` → `rollback -> A` → `boot A`. 실제로는 부트로더가 이 값을 비휘발 영역에 둡니다.[24]",
+     "lang": "python",
+     "code": "def boot(st):\n    if st[\"try\"]:\n        st[\"tries_left\"] -= 1\n        if st[\"tries_left\"] < 0:\n            st[\"try\"] = None\n            return \"rollback -> \" + st[\"active\"]\n        return \"boot \" + st[\"try\"] + \" (tries_left=\" + str(st[\"tries_left\"]) + \")\"\n    return \"boot \" + st[\"active\"]\n\nst = {\"active\": \"A\", \"try\": \"B\", \"tries_left\": 2}\nfor _ in range(4):\n    print(boot(st))"
+    }
+   ],
+   "how_far": "우대입니다. 핵심은 '**업데이트가 반쯤 되다 전원이 꺼져도 기기가 벽돌이 되지 않는다**'를 설계로 설명할 수 있는 것입니다 {추론}.",
+   "refs": [2, 5, 24, 25, 50],
+   "study": ["android-avb"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience contributing to upstream open source projects (Linux kernel, system components) and managing long-lived downstream patches responsibly.",
+   "short": "리눅스 커널 같은 원본 프로젝트에 패치를 올려 봤고, 우리만 쓰는 수정본을 오래 책임 있게 관리해 본 경험.",
+   "why": "같은 팀 커널 공고는 적절하면 원본(upstream)에 고친 것을 올리고, 제품 전용 변경은 커널이 바뀌는 동안 책임 있게 유지한다고 적었습니다.[6] 우리만 가진 패치가 쌓이면 새 커널로 올라갈 때마다 비용이 커집니다 — 안드로이드가 GKI 로 '원본 먼저' 원칙을 세운 이유입니다.[39]",
+   "how_far": "커널 패치는 '한 패치에 한 논리적 변경', 이유를 적은 설명, 메일링 리스트 리뷰를 거칩니다.[38] 개발 흐름(병합 기간 → 안정화)도 알아 둡니다.[58] 우대이므로 작은 수정 하나라도 원본에 받아들여진 경험이 있으면 좋습니다 {추론}.",
+   "refs": [6, 38, 39, 58],
+   "study": ["kernel-patches"]
+  },
+  {
+   "section": "preference",
+   "quote": "WHAT SUCCESS LOOKS LIKE",
+   "short": "아래 네 줄의 머리말 — 이 자리가 잘됐다고 판단하는 기준(성과 평가의 눈금)이다.",
+   "why": "공고가 업무와 별도로 '성공한 모습'을 적었습니다.[1] 면접에서 경험을 이 네 기준(보안 기본값·측정 가능한 성능·빠른 디버깅·안정된 인터페이스)에 맞춰 말하면 됩니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "The OS is secure by default, privacy-preserving, and designed for least privilege.",
+   "short": "따로 설정하지 않아도 안전하고, 개인정보를 지키며, 모든 부품이 꼭 필요한 권한만 갖는 OS.",
+   "why": "같은 OS 팀이 AI 가 사용자 통제 아래서 안전하고 사적으로 움직이게 하는 것을 팀의 존재 이유로 적었습니다.[3]",
+   "how_far": "'기본값으로'가 핵심입니다 — 앱 개발자가 잊어도 안전해야 합니다. 그래서 정책을 OS 쪽에서 강제합니다 {추론}.",
+   "refs": [3]
+  },
+  {
+   "section": "preference",
+   "quote": "Performance and power characteristics are measurable, repeatable, and continuously improved with low regression rates.",
+   "short": "성능·전력을 잴 수 있고, 다시 재도 같은 값이 나오며, 계속 좋아지고 퇴보는 드문 상태.",
+   "why": "업무의 성능·전력 규율 줄이 완성된 모습입니다.[1] 같은 팀 성능 공고도 출시 준비와 제품 수명 내내 지표를 추적한다고 적었습니다.[4]",
+   "how_far": "'repeatable'(재현 가능)이 먼저입니다 — 잴 때마다 값이 흔들리면 개선도 퇴보도 판단할 수 없습니다 {추론}.",
+   "refs": [1, 4]
+  },
+  {
+   "section": "preference",
+   "quote": "Debugging is fast: tracing, logs, crash artifacts, and metrics make issues diagnosable in development and in the field.",
+   "short": "트레이스·로그·크래시 기록·지표가 갖춰져, 개발 중이든 사용자 손에서든 문제를 빨리 진단할 수 있는 상태.",
+   "why": "공고가 이 자리를 '깊은 디버깅'으로 설명했고[1], 현장(field)에서 생긴 성능 퇴보를 데이터로 푸는 일을 같은 팀이 따로 맡습니다.[4]",
+   "how_far": "'in the field'(현장)가 붙었습니다 — 개발자 책상에서만 되는 디버깅이 아니라 **출시된 기기에서 개인정보를 지키며 증거를 모으는** 데까지입니다 {추론}.[42]",
+   "refs": [1, 4, 42]
+  },
+  {
+   "section": "preference",
+   "quote": "Application and UI teams have stable, well-documented system interfaces that enable high-quality product experiences.",
+   "short": "앱·UI 팀이 바뀌지 않고 문서화된 시스템 입구를 갖고, 그 위에서 좋은 제품 경험을 만드는 상태.",
+   "why": "업무의 플랫폼 인터페이스 줄이 완성된 모습입니다.[1] OS 팀의 '고객'은 같은 회사의 앱·UI 팀입니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "WORKING STYLE",
+   "short": "아래 세 줄의 머리말 — 이 팀이 일하는 방식, 즉 어떤 사람과 맞는가.",
+   "why": "공고가 요건과 별도로 일하는 방식을 적었습니다.[1] 기술 요건만큼 면접에서 확인하는 부분으로 보입니다 {추론}.",
+   "refs": [1]
+  },
+  {
+   "section": "preference",
+   "quote": "You take ownership across boundaries: kernel, services, tooling, and the interfaces that applications rely on.",
+   "short": "커널·서비스·도구·앱이 기대는 인터페이스까지, 경계를 넘어 끝까지 책임진다.",
+   "why": "업무 첫 줄(끝에서 끝까지의 OS 기능)과 같은 이야기입니다.[1] 같은 팀 커널 공고도 커널에서 사용자 공간까지 '기능 전체를 맡는다'고 적었습니다.[6]",
+   "how_far": "'내 층이 아니다'로 멈추지 않는 태도입니다. 면접에서는 남의 영역까지 따라가 원인을 찾은 사례가 이걸 보여 줍니다 {추론}.",
+   "refs": [1, 6]
+  },
+  {
+   "section": "preference",
+   "quote": "You are comfortable making careful tradeoffs between security, privacy, performance, power, and developer velocity.",
+   "short": "보안·개인정보·성능·전력·개발 속도가 서로 부딪칠 때 따져서 고르는 일을 편하게 한다.",
+   "why": "예를 들어 모든 시스템 호출을 검사하면 안전하지만 느려지고, 트레이스를 많이 남기면 디버깅은 쉽지만 전력과 개인정보 비용이 듭니다 {추론}. 같은 OS 팀 공고도 복잡한 기술·제품 사이의 맞바꿈을 이끄는 일을 적었습니다.[3]",
+   "how_far": "정답보다 **무엇을 얼마나 내주고 무엇을 얻었는지 숫자로 말하는** 습관입니다 {추론}.",
+   "refs": [3]
+  },
+  {
+   "section": "preference",
+   "quote": "You communicate clearly with partner teams and can translate low-level findings into actionable changes.",
+   "short": "다른 팀과 분명하게 말하고, 저수준 분석 결과를 '그래서 무엇을 바꾸자'로 옮길 수 있다.",
+   "why": "공고는 임베디드·펌웨어·하드웨어·앱·제품 팀과 가깝게 일한다고 적었습니다.[1] 커널 트레이스 그림은 앱 팀에게 그대로는 쓸모가 없습니다 {추론}.",
+   "how_far": "'스케줄 지연이 12ms' 대신 '이 서비스 우선순위를 낮추면 음성 끊김이 사라진다'처럼 말하는 것입니다 {추론}.",
+   "refs": [1]
+  }
+ ],
+ "fit": {
+  "good": [
+   "커널 트레이스를 열어 '왜'를 끝까지 따라가는 게 즐거운 사람",
+   "보안·전력·성능을 숫자로 맞바꾸는 판단을 좋아하는 사람",
+   "아직 없는 제품의 OS 를 처음부터 세우고 싶은 사람[1][7]",
+   "한 층에 머물지 않고 커널부터 앱 API 까지 넘나들고 싶은 사람[1]"
+  ],
+  "hard": [
+   "첫 기기 출하가 2027년 이후로 밀린 상태라 일정·제품 방향이 바뀔 수 있다[8][9]",
+   "범위가 매우 넓다 — 커널·서비스·보안·전력·그래픽 API 를 다 건드린다[1]",
+   "샌프란시스코 근무이고, 같은 팀 공고들은 주 4일 출근을 적었다[2][4]",
+   "제품이 공개 전이라 무엇을 만드는지 외부에 말할 수 있는 것이 거의 없다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "앱이 가끔 300ms 멈춥니다. 커널 쪽인지 앱 쪽인지 어떻게 가르겠어요?",
+   "a": "트레이싱 도구와 자원별 점검 순서.[11][52]"
+  },
+  {
+   "q": "보안 부팅과 측정 부팅은 무엇이 다른가요? 둘 다 필요한가요?",
+   "a": "막기와 기록·증명의 차이.[21][23]"
+  },
+  {
+   "q": "업데이트 도중 전원이 꺼져도 기기가 살아나게 하려면?",
+   "a": "A/B 파티션과 되돌리기.[24]"
+  },
+  {
+   "q": "새 데몬 하나를 최소 권한으로 띄운다면 무엇을 걸겠어요?",
+   "a": "서비스 샌드박스 옵션과 강제 접근 제어.[28][19]"
+  },
+  {
+   "q": "새 빌드에서 대기 전력이 10% 늘었습니다. 어떻게 찾고, 다음엔 어떻게 미리 막겠어요?",
+   "a": "전력 측정 절차와 퇴보 감지.[4][32]"
+  },
+  {
+   "q": "우리만 가진 커널 패치가 200개입니다. 새 커널로 올릴 때 어떻게 관리하겠어요?",
+   "a": "원본 먼저 원칙과 패치 관리.[6][39]"
+  }
+ ],
+ "sources": [
+  {"n": 1, "title": "OpenAI 채용 · Operating Systems Engineer | Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/efed424b-e025-400f-8ac3-73e962b85751", "kind": "posting", "date": "2026-11", "note": "팀 소개·업무·요건·성공 기준·일하는 방식·급여 범위"},
+  {"n": 2, "title": "OpenAI 채용 · Embedded Systems Software Engineer, Linux Kernel & BSP | Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/20f525b7-f958-4c95-a055-f914ab3adb95", "kind": "posting", "note": "같은 팀 — 이미지·업데이트 경로, 크래시·워치독, 근무 방식"},
+  {"n": 3, "title": "OpenAI 채용 · Software Security Architect, Operating Systems | Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/c15d4e1b-adcf-4809-91d5-17ba6b789092", "kind": "posting", "note": "같은 OS 팀 — 팀의 보안 목표, AI 앱·에이전트 가드레일"},
+  {"n": 4, "title": "OpenAI 채용 · System Performance Engineer, Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/3fe77c71-1f20-45b5-8291-62f0d2104989", "kind": "posting", "note": "같은 팀 — 성능 지표(콜드 부팅·발열·배터리), 도구, 주 4일 출근"},
+  {"n": 5, "title": "OpenAI 채용 · Software Engineer, HSM Infrastructure Security, Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/a14780e7-0316-478c-8e6a-d7629c31c49d", "kind": "posting", "note": "같은 팀 — 기기 키·코드 서명·증명·공장 프로비저닝"},
+  {"n": 6, "title": "OpenAI 채용 · Operating Systems Engineer, Linux Kernel | Consumer Devices", "url": "https://jobs.ashbyhq.com/openai/f0529a1d-fb6a-4229-a590-8caff1785bb3", "kind": "posting", "date": "2026-11", "note": "같은 팀 커널 전담 공고 — upstream·제품 패치 관리, 급여 범위"},
+  {"n": 7, "title": "OpenAI · A letter from Sam & Jony", "url": "https://openai.com/sam-and-jony/", "kind": "company", "date": "2025-05-21", "note": "io 하드웨어 팀의 OpenAI 합류 발표"},
+  {"n": 8, "title": "MacRumors · OpenAI 의 Jony Ive 기기 2027년으로 연기(법원 제출 서류)", "url": "https://www.macrumors.com/2026/02/10/openais-jony-ive-designed-device-delayed-to-2027/", "kind": "news", "date": "2026-02-10", "note": "2027년 2월 말 전에는 출하하지 않는다는 진술"},
+  {"n": 9, "title": "Reuters(Yahoo) · OpenAI 첫 하드웨어는 스피커 — Bloomberg 보도", "url": "https://finance.yahoo.com/technology/ai/articles/openais-first-hardware-device-speaker-205325581.html", "kind": "news", "date": "2026-07", "note": "OpenAI 가 확인하지 않은 보도"},
+  {"n": 10, "title": "OpenAI Careers · Benefits", "url": "https://openai.com/careers/", "kind": "company", "note": "공식 복지 목록"},
+  {"n": 11, "title": "Linux 커널 문서 · ftrace", "url": "https://docs.kernel.org/trace/ftrace.html", "kind": "reference"},
+  {"n": 12, "title": "Linux 커널 문서 · BPF", "url": "https://docs.kernel.org/bpf/index.html", "kind": "reference"},
+  {"n": 13, "title": "bpftrace (GitHub)", "url": "https://github.com/bpftrace/bpftrace", "kind": "reference"},
+  {"n": 14, "title": "Brendan Gregg · Flame Graphs", "url": "https://www.brendangregg.com/flamegraphs.html", "kind": "reference"},
+  {"n": 15, "title": "LTTng 문서", "url": "https://lttng.org/docs/", "kind": "reference"},
+  {"n": 16, "title": "Linux 커널 문서 · Seccomp BPF", "url": "https://docs.kernel.org/userspace-api/seccomp_filter.html", "kind": "reference"},
+  {"n": 17, "title": "man7 · namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html", "kind": "reference"},
+  {"n": 18, "title": "Linux 커널 문서 · Control Group v2", "url": "https://docs.kernel.org/admin-guide/cgroup-v2.html", "kind": "reference"},
+  {"n": 19, "title": "SELinux Notebook", "url": "https://github.com/SELinuxProject/selinux-notebook", "kind": "reference"},
+  {"n": 20, "title": "Linux 커널 문서 · AppArmor", "url": "https://docs.kernel.org/admin-guide/LSM/apparmor.html", "kind": "reference"},
+  {"n": 21, "title": "Android 문서 · Verified Boot", "url": "https://source.android.com/docs/security/features/verifiedboot", "kind": "reference"},
+  {"n": 22, "title": "Linux 커널 문서 · dm-verity", "url": "https://docs.kernel.org/admin-guide/device-mapper/verity.html", "kind": "reference"},
+  {"n": 23, "title": "Linux IMA 문서 (Integrity Measurement Architecture)", "url": "https://ima-doc.readthedocs.io/en/latest/", "kind": "reference"},
+  {"n": 24, "title": "Android 문서 · A/B (Seamless) System Updates", "url": "https://source.android.com/docs/core/ota/ab", "kind": "reference"},
+  {"n": 25, "title": "The Update Framework (TUF)", "url": "https://theupdateframework.io/", "kind": "reference"},
+  {"n": 26, "title": "The Wayland Protocol (wayland-book)", "url": "https://wayland-book.com/", "kind": "reference"},
+  {"n": 27, "title": "Linux 커널 문서 · Kernel Mode Setting (KMS)", "url": "https://docs.kernel.org/gpu/drm-kms.html", "kind": "reference"},
+  {"n": 28, "title": "systemd · systemd.exec (서비스 실행 환경·샌드박스 옵션)", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html", "kind": "reference"},
+  {"n": 29, "title": "systemd · systemd-analyze", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd-analyze.html", "kind": "reference"},
+  {"n": 30, "title": "Linux 커널 문서 · Energy Model of devices", "url": "https://docs.kernel.org/power/energy-model.html", "kind": "reference"},
+  {"n": 31, "title": "Linux 커널 문서 · Thermal sysfs API", "url": "https://docs.kernel.org/driver-api/thermal/sysfs-api.html", "kind": "reference"},
+  {"n": 32, "title": "Android 문서 · Power profile values", "url": "https://source.android.com/docs/core/power/values", "kind": "reference"},
+  {"n": 33, "title": "Linux 커널 문서 · kdump", "url": "https://docs.kernel.org/admin-guide/kdump/kdump.html", "kind": "reference"},
+  {"n": 34, "title": "Linux 커널 문서 · Ramoops oops/panic logger", "url": "https://docs.kernel.org/admin-guide/ramoops.html", "kind": "reference"},
+  {"n": 35, "title": "Linux 커널 문서 · Kernel Self-Protection", "url": "https://docs.kernel.org/security/self-protection.html", "kind": "reference"},
+  {"n": 36, "title": "Rust for Linux", "url": "https://rust-for-linux.com/", "kind": "reference"},
+  {"n": 37, "title": "Google Security Blog · Memory Safe Languages in Android 13", "url": "https://security.googleblog.com/2022/12/memory-safe-languages-in-android-13.html", "kind": "reference", "date": "2022-12"},
+  {"n": 38, "title": "Linux 커널 문서 · Submitting patches", "url": "https://docs.kernel.org/process/submitting-patches.html", "kind": "reference"},
+  {"n": 39, "title": "Android 문서 · Generic Kernel Image (GKI)", "url": "https://source.android.com/docs/core/architecture/kernel/generic-kernel-image", "kind": "reference"},
+  {"n": 40, "title": "Linux 커널 문서 · Device Tree Usage Model", "url": "https://docs.kernel.org/devicetree/usage-model.html", "kind": "reference"},
+  {"n": 41, "title": "Android 문서 · Hardware-backed Keystore", "url": "https://source.android.com/docs/security/features/keystore", "kind": "reference"},
+  {"n": 42, "title": "Apple · Differential Privacy Overview", "url": "https://www.apple.com/privacy/docs/Differential_Privacy_Overview.pdf", "kind": "reference", "note": "다른 회사 — 기기에서 잡음을 섞어 보내는 원격 측정"},
+  {"n": 43, "title": "KernelCI", "url": "https://kernelci.org/", "kind": "reference"},
+  {"n": 44, "title": "Perfetto 문서", "url": "https://perfetto.dev/docs/", "kind": "reference"},
+  {"n": 45, "title": "Linux 커널 문서 · PSI (Pressure Stall Information)", "url": "https://docs.kernel.org/accounting/psi.html", "kind": "reference"},
+  {"n": 46, "title": "D-Bus Specification", "url": "https://dbus.freedesktop.org/doc/dbus-specification.html", "kind": "reference"},
+  {"n": 47, "title": "Android 문서 · Application Sandbox", "url": "https://source.android.com/docs/security/app-sandbox", "kind": "reference"},
+  {"n": 48, "title": "Linux 커널 문서 · Landlock", "url": "https://docs.kernel.org/userspace-api/landlock.html", "kind": "reference"},
+  {"n": 49, "title": "Android Developers · Permissions on Android", "url": "https://developer.android.com/guide/topics/permissions/overview", "kind": "reference"},
+  {"n": 50, "title": "SLSA · Provenance", "url": "https://slsa.dev/spec/v1.0/provenance", "kind": "reference"},
+  {"n": 51, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+  {"n": 52, "title": "Brendan Gregg · The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "reference"},
+  {"n": 53, "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차", "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade", "kind": "news", "date": "2023"},
+  {"n": 54, "title": "Linux 커널 문서 · CPU Performance Scaling (cpufreq)", "url": "https://docs.kernel.org/admin-guide/pm/cpufreq.html", "kind": "reference"},
+  {"n": 55, "title": "Android 문서 · Optimize boot times", "url": "https://source.android.com/docs/core/perf/boot-times", "kind": "reference"},
+  {"n": 56, "title": "Linux 커널 문서 · KUnit", "url": "https://docs.kernel.org/dev-tools/kunit/index.html", "kind": "reference"},
+  {"n": 57, "title": "LAVA 문서 (실기기 자동 시험)", "url": "https://docs.lavasoftware.org/lava/", "kind": "reference"},
+  {"n": 58, "title": "Linux 커널 문서 · A guide to the Kernel Development Process", "url": "https://www.kernel.org/doc/html/latest/process/development-process.html", "kind": "reference"}
+ ],
+ "caveat": "OpenAI 는 기기용 OS 의 구조·도구를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 Consumer Devices 팀의 다른 공고, io 합류 발표뿐이고, 기술의 '보통 이런 것'은 리눅스 커널·안드로이드·systemd 공식 문서로 보였습니다. 제품(첫 기기가 스피커라는 것 등)은 회사가 확인하지 않은 보도입니다.",
+ "resources": [
+  {"id": "bpf-perf-ko", "title": "BPF 성능 분석 도구", "by": "브렌던 그레그 · 이호연 옮김", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160869", "why": "CPU·메모리·파일시스템·네트워크·보안·커널 장마다 bpftrace 한 줄 명령이 있다. 업무의 트레이싱 줄과 자격요건의 '경계를 넘는 디버깅'을 손으로 익힌다."},
+  {"id": "sysperf", "title": "Systems Performance (2판)", "by": "Brendan Gregg · Pearson · 2020", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.pearson.com/en-us/subject-catalog/p/systems-performance/P200000000233/9780136821694", "why": "성능을 재는 방법론(USE·지연 분석)과 CPU·메모리·I/O 를 OS 관점에서. 성능·전력 규율 줄의 '어떻게 잴까'를 잡는다."},
+  {"id": "lkd", "title": "Linux Kernel Development (3판)", "by": "Robert Love · Addison-Wesley · 2010", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.pearson.com/store/en-us/p/linux-kernel-development/P200000000442/9780672329463", "why": "프로세스·스케줄링·시스템 호출·메모리·VFS·동기화를 한 권으로. 2.6 커널 기준이라 세부는 낡았지만 부품의 뼈대를 잡기 좋다."},
+  {"id": "kernel-trace-docs", "title": "Linux 커널 문서 · ftrace", "by": "kernel.org", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.kernel.org/trace/ftrace.html", "why": "tracefs 로 함수·스케줄·인터럽트 추적을 켜는 원문. 도구 없이 커널만으로 되는 첫 트레이싱."},
+  {"id": "bpftrace-docs", "title": "bpftrace", "by": "bpftrace 프로젝트 (GitHub)", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/bpftrace/bpftrace", "why": "한 줄 명령 예제와 문법. 책의 명령을 최신 버전으로 돌려 보는 곳."},
+  {"id": "perfetto-docs", "title": "Perfetto 문서", "by": "Google · Perfetto", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://perfetto.dev/docs/", "why": "같은 팀 성능 공고가 이름을 든 도구. 리눅스·안드로이드 시스템 트레이스를 기록하고 SQL 로 분석한다."},
+  {"id": "systemd-docs", "title": "systemd.exec — 서비스 실행 환경과 샌드박스 옵션", "by": "systemd 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html", "why": "서비스·데몬 줄과 최소 권한 줄을 한 번에. ProtectSystem·NoNewPrivileges·SystemCallFilter 같은 옵션을 걸어 본다."},
+  {"id": "android-security", "title": "Android 보안 — Application Sandbox", "by": "Android Open Source Project", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://source.android.com/docs/security/app-sandbox", "why": "UID 분리·SELinux·seccomp 를 겹쳐 앱을 가두는 실제 사례. 접근 제어·샌드박스·권한 API 줄의 본보기."},
+  {"id": "android-avb", "title": "Android Verified Boot · A/B 업데이트", "by": "Android Open Source Project", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://source.android.com/docs/security/features/verifiedboot", "why": "신뢰 사슬·되돌리기 방지·dm-verity 와, 같은 사이트의 A/B 업데이트 문서로 보안 부팅·OTA 줄을 함께 본다."},
+  {"id": "wayland-book", "title": "The Wayland Protocol", "by": "Drew DeVault", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://wayland-book.com/", "why": "합성기·버퍼·입력이 어떻게 오가는지 무료 온라인 책으로. UI 경계 줄과 우대사항용."},
+  {"id": "rust-book", "title": "러스트 프로그래밍 언어 (한국어 번역)", "by": "Rust 공식 책 · 한국어 커뮤니티 번역", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://doc.rust-kr.org/", "why": "소유권·빌림·unsafe 를 한국어로. Rust 우대사항의 출발점."},
+  {"id": "rust-for-linux", "title": "Rust for Linux", "by": "Rust for Linux 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://rust-for-linux.com/", "why": "커널 안의 Rust 가 어디까지 왔는지와 C 와의 경계를 어떻게 감싸는지."},
+  {"id": "kernel-patches", "title": "Submitting patches · Kernel Development Process", "by": "kernel.org", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.kernel.org/process/submitting-patches.html", "why": "upstream 우대사항과 '리뷰 가능한 패치'를 위한 규칙서. 작은 패치 하나를 실제로 보내 보며 읽는다."},
+  {"id": "sre-postmortem", "title": "Postmortem Culture: Learning from Failure", "by": "Google SRE Book", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "크래시 원인 분석·장애 대응 줄에서 '무엇을 적고 어떻게 재발을 막나'의 틀."}
+ ],
+ "study_path": [
+  {"title": "OS 부품의 뼈대", "time": "3~4주", "goal": "시스템 호출 하나가 커널의 어느 부품을 지나 하드웨어까지 가는지 그려 설명할 수 있다.", "resources": ["lkd", "systemd-docs"], "task": "가상 머신에 리눅스를 깔고, 작은 C 데몬을 systemd 서비스로 띄운다. 의존 순서·재시작·자원 제한을 걸고 `systemd-analyze` 로 부팅에서 차지하는 시간을 본다."},
+  {"title": "트레이싱으로 원인 찾기", "time": "3~4주", "goal": "'가끔 느리다'를 ftrace·bpftrace·플레임 그래프로 좁혀 원인을 말할 수 있다.", "resources": ["kernel-trace-docs", "bpf-perf-ko", "bpftrace-docs", "sysperf"], "task": "일부러 문제를 심은 프로그램(가끔 디스크 동기화로 멈추는 것, 타이머로 CPU 를 자꾸 깨우는 것)을 만들고, 도구로 원인을 찾아 증상→가설→증거→원인 순서로 한 쪽짜리 보고서를 쓴다."},
+  {"title": "최소 권한으로 가두기", "time": "2~3주", "goal": "서비스 하나를 namespaces·seccomp·강제 접근 제어로 가두고, 막힌 접근을 로그에서 찾아 고칠 수 있다.", "resources": ["systemd-docs", "android-security"], "task": "1단계 데몬에 ProtectSystem·NoNewPrivileges·SystemCallFilter 를 걸고 AppArmor(또는 SELinux) 프로필을 기록 모드 → 강제 모드로 올린다. 무엇이 막혔고 어떻게 풀었는지 표로 남긴다."},
+  {"title": "부팅·업데이트·전력", "time": "3~4주", "goal": "보안 부팅 사슬과 A/B 업데이트의 되돌리기, 전력 예산을 설계로 설명할 수 있다.", "resources": ["android-avb", "perfetto-docs", "sysperf"], "task": "라즈베리파이 같은 보드(없으면 QEMU)에서 두 개의 루트 파티션으로 A/B 전환 스크립트를 만들고, 새 칸이 상태 검사를 못 넘으면 옛 칸으로 돌아가게 한다. 상태별 전력을 USB 전력계로 재서 하루 예산표를 만든다."},
+  {"title": "Rust 와 upstream (선택)", "time": "계속", "goal": "C 서비스 하나를 Rust 로 옮기고, 커널에 작은 패치를 규칙대로 보낼 수 있다.", "resources": ["rust-book", "rust-for-linux", "kernel-patches"], "task": "1단계 데몬을 Rust 로 다시 쓰고 unsafe 를 한 모듈에만 모은다. 커널 문서의 오타·경고 하나를 고쳐 checkpatch 를 통과한 패치로 만들어 본다."}
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $230,000 ~ $342,000 + 주식(equity)**이 적혀 있다. 같은 팀의 다른 OS·플랫폼 공고는 $230K ~ $385K 범위다",
+  "rows": [
+   {"label": "공고 표기 기본급 (하한)", "value": "연 $230,000", "amount": 33580, "basis": "공고 · 2026년", "note": "샌프란시스코 근무, 주식 별도. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"},
+   {"label": "공고 표기 기본급 (상한)", "value": "연 $342,000", "amount": 49932, "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 기본급만이고 주식은 따로다 [1]"},
+   {"label": "같은 팀 OS 엔지니어(리눅스 커널) 공고", "value": "연 $230,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 날 올라온 커널 전담 OS 공고 [6]"},
+   {"label": "같은 OS 팀 보안 설계자 공고", "value": "연 $268,000 ~ $342,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 OS 팀의 시니어 보안 설계 자리 [3]"},
+   {"label": "같은 팀 BSP·성능 엔지니어 공고", "value": "연 $347,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "임베디드 리눅스 BSP 공고와 시스템 성능 공고가 같은 범위다 [2][4]"}
+  ],
+  "how": "캘리포니아주는 공고에 급여 범위를 적게 해서 범위가 공개됐다 {추론}. 범위가 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보인다 {추론}. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {"name": "건강", "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"},
+   {"name": "출산·육아 휴가", "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"},
+   {"name": "가족", "detail": "생명·상해 보험, 난임 치료·가족계획 지원"},
+   {"name": "휴가", "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"},
+   {"name": "퇴직", "detail": "회사 후원 퇴직연금"},
+   {"name": "성장", "detail": "연간 학습·성장 지원금, 직원별 국내 컨퍼런스 예산"},
+   {"name": "식사", "detail": "매일 아침·점심·저녁"},
+   {"name": "코칭", "detail": "본인과 부양가족 코칭 6회"},
+   {"name": "출장", "detail": "본인과 동반 가족의 해외 출장 보험"},
+   {"name": "근무 방식", "detail": "같은 팀 공고들은 샌프란시스코 주 4일 출근·1일 재택, 이주 지원을 적었다"}
+  ],
+  "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [10]. 근무 방식·이주 지원은 이 공고가 아니라 같은 팀의 다른 공고에 적힌 것이다 [2][4]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 'San Francisco' 다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 우편번호는 지역 번호다 [53]. Consumer Devices 팀 자리가 이 건물인지는 공개되지 않았다 {추론}."
+ }
+}
