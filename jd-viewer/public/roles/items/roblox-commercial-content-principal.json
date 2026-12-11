@@ -4,7 +4,8 @@
  "role": "수석 소프트웨어 엔지니어 — Commercial Content",
  "team": "Creator 조직 · Commercial Content(권리자 IP·라이선스·음악을 크리에이터에게 잇는 팀)",
  "jobs": [
-  "ats-greenhouse:roblox:8094470"
+  "ats-greenhouse:roblox:8094470",
+  "ats-greenhouse:roblox:8350727"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -194,6 +195,165 @@
    "study": [
     "audio-assets-doc",
     "ir-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Solve full-stack challenges to improve how AI, creators, and users describe and get along with content, including images, 3D models, audio, text, and video.",
+   "short": "그림·3D·소리·글·영상이 '무엇인지' 기계가 알아보게 해서, 사람과 AI 가 그걸로 찾고 쓰게 하는 일.",
+   "why": "공고는 이 팀의 플랫폼이 3D 모델·소리·글·영상·게임 전체까지 **수십억 개** 콘텐츠에서 뜻·맥락·관계를 뽑아 메타데이터를 만들고, 그 메타데이터가 검색·탐색·검열을 받친다고 적었습니다.[43] 크리에이터가 붙인 이름·태그만으로는 모자랍니다 — 회사는 인벤토리에 이름 없는 에셋이 수천 개씩 쌓이는 문제를 의미 검색으로 풀었다고 했고[23], 2025-12 에는 아바타 아이템 태그 칸을 없애며 태그가 이미 검색 순위·추천에 안 쓰이고 자동 분류에 기댄다고 밝혔습니다.[44]",
+   "actually": {
+    "intro": "회사가 공개한 것 중 '콘텐츠를 설명하는' 일에 해당하는 것들입니다.",
+    "items": [
+     "**태그 대신 자동 분류** — 사람이 단 태그를 걷어 내고 제목·설명·자동 분류로 검색 관련도를 올린다.[44]",
+     "**이름 없는 에셋 찾기** — 개인 인벤토리 모델을 '모델 내용 정보가 들어간 임베딩(숫자 벡터)'과 맞춰 찾는다.[23]",
+     "**모양을 말로** — 회사의 3D 기반 모델 Cube 는 3D 모양을 토큰(낱말 조각처럼 다루는 단위)으로 바꿔 글→모양뿐 아니라 모양→글(설명 만들기)도 다룬다.[28]",
+     "**게임을 말로** — 게임 제목·설명이 빈약한 문제를 게임 안의 글을 뽑아 LLM 으로 장르·목표를 추론해 메웠다(회사 연구진 논문).[46]",
+     "**같은 정보로 검열도** — 하루 수백만 개 올라오는 에셋을 여러 데이터 형태를 함께 보는 트랜스포머 모델로 검사한다.[26]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "에셋 하나가 올라와 '설명'이 붙기까지",
+     "steps": [
+      "업로드 · 크리에이터가 모델·소리·이미지를 올린다",
+      "형태별 모델 · 그림·3D·소리·글을 각각 읽는다",
+      "메타데이터 · 분류·설명·임베딩을 만든다",
+      "저장·색인 · 검색 색인과 벡터 저장소에 넣는다",
+      "쓰는 곳 · 검색·추천·검열·생성형 AI 도구"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "어떤 형태(3D·소리…)를 먼저 할지·무엇을 '좋은 설명'으로 칠지는 제품·연구 쪽과 같이 정하고, 이 자리는 **업로드에서 메타데이터가 저장·색인되기까지의 흐름 전체**를 맡습니다 — 'full-stack' 은 모델 호출부터 백엔드·화면까지 한 사람이 끝까지 잇는다는 뜻으로 읽힙니다.{추론} 모델을 처음부터 연구하기보다 있는 모델을 골라 붙이고 결과를 쓰는 곳까지 흘려보내는 쪽이 중심입니다.{추론}",
+   "refs": [
+    43,
+    44,
+    23,
+    26,
+    28,
+    46
+   ],
+   "study": [
+    "clip-paper",
+    "cube-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Craft and build scalable pipelines for evaluating, and deploying machine learning models to support content annotation and discovery.",
+   "short": "콘텐츠에 꼬리표를 다는 ML 모델을 시험하고 배포하는 파이프라인을 크게 만드는 일.",
+   "why": "수십억 개 콘텐츠에 메타데이터를 붙이려면[43] 사람이 일일이 꼬리표(annotation)를 달 수 없어 모델이 답니다 — 그러니 새 모델이 옛 모델보다 나은지 재고, 나을 때만 바꿔 끼우는 길이 따로 있어야 합니다.{추론} 회사 ML 플랫폼 글은 2023 초 50개 미만이던 ML 파이프라인이 약 250개로 늘었고, 배치 추론에 Ray, 온라인 서빙에 KServe·Triton 을 쓴다고 적었습니다.[29]",
+   "actually": {
+    "intro": "콘텐츠 꼬리표 모델 하나가 서비스에 들어가기까지 보통 거치는 단계입니다. 로블록스 쪽 도구 이름은 회사 글[29]이고, 단계 순서는 일반적인 ML 운영 관행입니다.{추론}",
+    "items": [
+     "**정답 모음 만들기** — 사람이 확인한 에셋 표본에 정답 꼬리표를 붙여 둔다(권리 침해 탐지 쪽은 사람이 승인한 참조 이미지·키워드로 모델을 돌린다고 회사가 적었다[5]).",
+     "**오프라인 평가** — 새 모델과 옛 모델을 같은 정답 모음에 돌려 정밀도(단 것 중 맞은 비율)·재현율(맞아야 할 것 중 단 비율)을 견준다.{추론}",
+     "**배치 재처리** — 통과하면 이미 올라와 있는 에셋 전체에 새 모델을 다시 돌린다 — 회사는 이런 배치 추론에 Ray 를 쓴다.[29][47]",
+     "**실시간 경로** — 새로 올라오는 에셋은 서빙 중인 모델이 바로 처리한다(KServe·Triton).[29]",
+     "**되돌리기** — 검색 클릭·검열 이의 제기 같은 실제 신호가 나빠지면 옛 모델로 돌린다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "배포 관문 — 정답 8개로 새 태그 모델 견주기",
+     "body": "정답 꼬리표가 붙은 에셋 8개에 옛 모델과 새 모델을 돌려 정밀도·재현율을 재고, 새 모델이 정밀도 0.85 이상이면서 재현율이 오를 때만 배포합니다. 실제로는 정답 모음이 훨씬 크고 형태(3D·소리…)마다 따로 잽니다.{추론}",
+     "lang": "python",
+     "code": "# 새 태그 모델을 정답 붙인 에셋 8개로 옛 모델과 견주고, 기준을 넘을 때만 배포\ngold = {\"a1\": {\"sword\"}, \"a2\": {\"car\"}, \"a3\": {\"tree\"}, \"a4\": {\"sword\", \"fire\"},\n        \"a5\": {\"house\"}, \"a6\": {\"car\"}, \"a7\": {\"tree\", \"snow\"}, \"a8\": {\"fire\"}}\nold = {\"a1\": {\"sword\"}, \"a2\": {\"tree\"}, \"a3\": {\"tree\"}, \"a4\": {\"sword\"},\n       \"a5\": {\"car\"}, \"a6\": {\"car\"}, \"a7\": {\"tree\"}, \"a8\": {\"house\"}}\nnew = {\"a1\": {\"sword\"}, \"a2\": {\"car\"}, \"a3\": {\"tree\"}, \"a4\": {\"sword\", \"fire\"},\n       \"a5\": {\"house\", \"car\"}, \"a6\": {\"car\"}, \"a7\": {\"tree\"}, \"a8\": {\"fire\"}}\n\n\ndef pr(pred):\n    tp = sum(len(pred[k] & gold[k]) for k in gold)\n    p = tp / sum(len(v) for v in pred.values())\n    r = tp / sum(len(v) for v in gold.values())\n    return round(p, 2), round(r, 2)\n\n\npo, ro = pr(old)\npn, rn = pr(new)\nprint(\"old precision\", po, \"recall\", ro)\nprint(\"new precision\", pn, \"recall\", rn)\nprint(\"deploy\" if pn >= 0.85 and rn > ro else \"keep old\")\n# old precision 0.62 recall 0.5\n# new precision 0.9 recall 0.9\n# deploy"
+    }
+   ],
+   "how_far": "어떤 모델 구조를 쓸지는 ML 연구·응용 쪽이 고르기도 하지만, 이 자리는 **평가 기준을 숫자로 정하고, 정답 모음·배치 재처리·배포·되돌리기가 사람 손 없이 돌게 하는 것**을 맡습니다.{추론} 최소선은 '새 모델이 좋아졌다'를 표 하나로 보여 줄 수 있는 것입니다.{추론}",
+   "refs": [
+    43,
+    5,
+    29,
+    47
+   ],
+   "study": [
+    "ml-system-design",
+    "ray-batch"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop robust backend systems to power real-time search, discovery, and powerful generative AI features.",
+   "short": "만든 메타데이터·임베딩을 검색·추천·생성형 AI 가 바로 꺼내 쓰게 하는 백엔드를 만드는 일.",
+   "why": "공고는 이 팀의 메타데이터가 검색·탐색과 생성형 AI 도구를 받친다고 적었습니다.[43] 회사 검색은 글자 맞추기와 임베딩 의미 검색을 섞고, 제목·설명·제작자 같은 메타데이터를 BERT 계열 모델로 임베딩해 자체 유사도 검색으로 찾는다고 밝혔습니다.[45] 임베딩 쓰임이 늘자 벡터 데이터베이스를 따로 세웠다고도 적었습니다.[29]",
+   "actually": {
+    "intro": "회사가 공개한 검색·탐색 기능 중 콘텐츠 메타데이터가 닿는 곳입니다.",
+    "items": [
+     "**의미 검색** — 모델·소리·메시·이미지를 긴 문장·여러 언어로 찾는다(Creator Marketplace·Toolbox).[22]",
+     "**여러 언어** — 영어로 배운 모델(교사)을 다른 언어 모델(학생)로 증류해 일본 검색발 플레이가 15% 늘었다.[45]",
+     "**철자 교정·분류 제안** — Content Understanding 팀이 Creator Marketplace 팀과 함께 냈고, 분류 제안은 확신할 때만 보인다.[25]",
+     "**정확 일치** — 따옴표로 제목(소리는 아티스트·앨범까지)을 정확히 맞춘다 — 의미 검색만으로는 못 하는 일이다.[24]",
+     "**실시간 신호** — 회사 피처 저장소는 Flink 스트림으로 실시간 특징을 만들고, ML 서빙은 실시간 추론을 받친다.[29]"
+    ]
+   },
+   "how_far": "순위 공식은 검색·탐색 팀이 정하고, 이 자리는 **그 팀이 부르는 '콘텐츠 정보' 쪽 서비스 — 임베딩·분류를 저장하고 낮은 지연으로 내주는 API, 새 에셋이 빨리 색인에 들어가게 하는 흐름**을 맡는 것으로 읽힙니다.{추론} 같은 Creator 조직 공고는 C# 서비스와 Kafka·Elasticsearch 를 적었습니다.[40]",
+   "refs": [
+    43,
+    22,
+    24,
+    25,
+    29,
+    40,
+    45
+   ],
+   "study": [
+    "ir-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Blend innovation with practicality, applying the latest AI research to build impactful, production-ready solutions.",
+   "short": "새 AI 연구를 골라 실제 서비스의 비용·속도 안에 들어오게 다듬어 내놓는 일.",
+   "why": "회사는 자체 연구로 3D 기반 모델 Cube 를 만들어 공개했고[27][28], 연구진이 LLM 으로 게임 속성을 뽑는 방법을 논문으로 내면서 실서비스에 배포했다고 적었습니다.[46] 연구 결과가 많은 만큼 '무엇을 지금 서비스에 넣나'를 고르는 사람이 필요합니다.{추론}",
+   "actually": {
+    "intro": "연구를 서비스로 옮길 때 회사가 공개한 선택들입니다.",
+    "items": [
+     "**자원 나눠 쓰기** — CPU 수만 개와 GPU 1,000장 넘게를 자체 데이터센터와 클라우드에 나눠 돌린다 — 모델마다 어디서 돌릴지가 비용을 가른다.[29]",
+     "**큰 모델 하나보다 증류** — 영어 교사 모델을 다른 언어 학생 모델로 줄여 썼다.[45]",
+     "**LLM 결과도 검사** — LLM 이 만든 게임 설명을 그대로 쓰지 않고 LLM 재순위로 다시 걸렀다.[46]",
+     "**3D 데이터가 적다는 한계** — Cube 논문은 3D 학습 데이터가 글·그림보다 훨씬 적다고 적었다 — 연구를 가져올 때 데이터부터 보는 이유다.[28]"
+    ]
+   },
+   "how_far": "새 모델을 처음 만드는 것은 연구 팀 몫이고, 이 자리는 **논문·공개 모델을 읽고, 우리 데이터로 작게 시험해 보고, 비용·지연 숫자를 붙여 '넣는다/안 넣는다'를 정하는 것**까지입니다.{추론} 면접에서는 '최신 모델을 썼다'보다 '무엇을 포기하고 무엇을 얻었나'를 숫자로 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    27,
+    28,
+    29,
+    45,
+    46
+   ],
+   "study": [
+    "ml-system-design",
+    "cube-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with engineers, product managers, and multi-functional teams to deliver bold technical projects.",
+   "short": "검색·검열·생성형 AI 처럼 이 메타데이터를 쓰는 여러 팀과 함께 큰 과제를 끝까지 내는 일.",
+   "why": "이 팀의 결과물은 다른 팀이 씁니다 — 공고가 적은 쓰는 곳만 검색·탐색·검열·생성형 AI 도구 넷입니다.[43] 실제로 철자 교정·분류 제안은 Content Understanding 팀과 Creator Marketplace 팀이 함께 냈다고 회사가 밝혔습니다.[25]",
+   "actually": {
+    "intro": "공개된 기능에서 보이는 협업의 모양입니다.",
+    "items": [
+     "**가게 검색 팀과** — 철자 교정·분류 제안처럼 이 팀이 만든 신호를 가게 화면에 붙인다.[25]",
+     "**아바타 발행 쪽과** — 태그 칸을 없애는 결정은 자동 분류가 그 자리를 대신할 수 있어야 내릴 수 있다.[44]{추론}",
+     "**안전·검열 쪽과** — 같은 콘텐츠 이해 결과가 검열에도 쓰인다.[43][26]",
+     "**제품 매니저와** — '무엇을 좋은 결과로 칠지'(정밀도 우선인가 재현율 우선인가)를 쓰는 곳마다 따로 합의한다.{추론}"
+    ]
+   },
+   "how_far": "우선순위는 제품 매니저가 정하고, 시니어인 이 자리는 **다른 팀이 받아 쓸 약속(어떤 필드를 얼마나 빨리, 어떤 품질로 주는지)을 글로 정하고 지키는 것**을 맡습니다.{추론} 수석처럼 여러 팀의 방향을 정하는 것까지는 요구하지 않습니다.{추론}",
+   "refs": [
+    43,
+    44,
+    25,
+    26
+   ],
+   "study": [
+    "staffeng"
    ]
   },
   {
@@ -660,6 +820,17 @@
    "level": "실무",
    "url": "https://staffeng.com/book",
    "why": "수석이 맡는 범위 밖의 일 — 기술 방향 정하기·권한 없이 여러 팀 끌기."
+  },
+  {
+   "id": "ray-batch",
+   "title": "Ray Data · Offline Batch Inference",
+   "by": "Anyscale · Ray 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.ray.io/en/latest/data/batch_inference.html",
+   "why": "Content Understanding 공고 업무 둘째 줄 — 쌓여 있는 에셋 전체에 새 태그·캡션 모델을 한꺼번에 다시 돌리는 배치 추론을 직접 짜 본다."
   }
  ],
  "study_path": [
@@ -705,7 +876,8 @@
     "cube-github",
     "pmp-book",
     "d2l",
-    "ml-system-design"
+    "ml-system-design",
+    "ray-batch"
    ],
    "task": "직접 만든 캐릭터 그림 10장을 '참조'로 두고, 일부를 돌리고·색을 바꾸고·잘라 만든 복제와 무관한 그림을 섞는다. 평균 해시와 CLIP 임베딩 두 방법의 정밀도·재현율을 비교하고, 기준을 넘은 것만 검토 목록(JSON)에 쌓는다. 여유가 되면 메시를 여러 각도에서 렌더링해 같은 방법을 3D 에 적용한다."
   },
@@ -1043,6 +1215,45 @@
    "url": "https://staffeng.com/book",
    "kind": "reference",
    "note": "Staff 이상 엔지니어의 일 — 기술 방향·권한 없이 이끌기"
+  },
+  {
+   "n": 43,
+   "title": "Roblox Careers · Senior Software Engineer, Content Understanding",
+   "url": "https://careers.roblox.com/jobs/8350727",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "그린하우스 원문(영문) — Creator 조직의 Content Understanding Platform: 3D·소리·글·영상·게임 전체 수십억 개 콘텐츠에서 뜻·맥락·관계를 뽑아 메타데이터를 만들고 검색·탐색·검열·생성형 AI 기능을 받친다, 업무 5줄, 6년 이상, 샌머테이오 기본급 $196,750~$278,530, 화·수·목 출근"
+  },
+  {
+   "n": 44,
+   "title": "DevForum · Upcoming Change: Removing Item Tags from Avatar Publishing Flow",
+   "url": "https://devforum.roblox.com/t/upcoming-change-removing-item-tags-from-avatar-publishing-flow/4139489",
+   "kind": "company",
+   "date": "2025-12-09",
+   "note": "아바타 아이템 발행 화면에서 태그 칸을 없앰 — 태그는 이미 검색 순위·추천에 안 쓰이고, 제목·설명과 자동 분류(automatic categorization)에 기대며, 목적은 검색 관련도"
+  },
+  {
+   "n": 45,
+   "title": "Inside the Tech – Solving for Multilingual & Semantic Search",
+   "url": "https://about.roblox.com/newsroom/2023/11/inside-the-tech-solving-for-multilingual-semantic-search",
+   "kind": "company",
+   "date": "2023-11-08",
+   "note": "Growth 팀 엔지니어링 매니저 Ravali Kandur 인터뷰 — 글자 검색 + 의미 검색 혼합, 제목·설명·제작자·참여 신호를 BERT 계열 트랜스포머 + MLP 로 임베딩, 자체 유사도 검색, 영어 교사 → 다른 언어 학생 증류, 일본 검색발 플레이 +15%"
+  },
+  {
+   "n": 46,
+   "title": "Wang 외 · Solving the Content Gap in Roblox Game Recommendations: LLM-Based Profile Generation and Reranking (arXiv 2502.06802)",
+   "url": "https://arxiv.org/abs/2502.06802",
+   "kind": "company",
+   "date": "2025-02-01",
+   "note": "게임 제목·설명이 들쭉날쭉하고 빈약한 문제 — 게임 안의 글을 뽑아 LLM 으로 장르·목표 같은 속성을 추론하고, 만든 글 특징을 LLM 재순위로 검사. 참여 기반 무결성 탐지에도 쓰여 실서비스에 배포됐다고 적음"
+  },
+  {
+   "n": 47,
+   "title": "Ray Docs · End-to-end: Offline Batch Inference",
+   "url": "https://docs.ray.io/en/latest/data/batch_inference.html",
+   "kind": "reference",
+   "note": "정해진 입력 전체에 모델을 한꺼번에 돌리는 배치 추론(map_batches) — 로블록스 추론 글이 배치 추론에 Ray 를 쓴다고 적은 도구의 공식 문서"
   }
  ],
  "pay": {
@@ -1092,6 +1303,13 @@
     "basis": "공고 · 2026년",
     "peer": true,
     "note": "신입 초봉 비교용 — 같은 기준(공고 표기 기본급) [39]"
+   },
+   {
+    "label": "같은 풀이에 묶인 Senior Software Engineer, Content Understanding",
+    "value": "연 $196,750 ~ $278,530",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "한 직급 아래(시니어·6년 이상) 콘텐츠 이해 자리 — 샌머테이오 시작 기본급, 주식 보상 별도 [43]"
    }
   ],
   "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [35]. 같은 '수석' 이름이라도 공고마다 범위가 한 칸씩 다르다 — 회사가 직급표를 공개하지 않아 까닭은 알 수 없다 {추론}. 직원 중간값은 주식을 포함한 총보상이라 공고의 기본급과 나란히 읽으면 안 되고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
@@ -1196,5 +1414,6 @@
    "a": "ISRC·아티스트·권리 정보가 유통사마다 다름, 저작권 대조.[16][17][18][20]"
   }
  ],
- "caveat": "로블록스는 Commercial Content 팀의 범위와 License Manager 의 내부 구조(권리 검증 모델 Deep Scan·IP 매치·정산 계산)를 공개 설계 문서로 내지 않았습니다. 그래서 '무엇이 있나'는 Creator Docs·DevForum 공식 공지·뉴스룸에서, '보통 어떻게 하나'(임베딩 검색·지각 해시·CLIP)는 공개 논문과 직접 돌린 작은 파이썬 예로 보였습니다 — 로블록스가 그렇게 한다는 뜻이 아닙니다. 수익 배분 예는 문서 그림에 오류가 있었다고 직원이 인정한 적이 있어(2026-10)[9] 문서가 바뀌면 숫자도 바뀔 수 있습니다. Epidemic Sound 제휴는 매체 기사로만 확인했고, 이 팀 자체의 발표 영상은 찾지 못했습니다. 연봉·복지·위치·일부 회사 자료는 같은 회사의 다른 풀이가 확인한 출처를 다시 썼습니다."
+ "caveat": "로블록스는 Commercial Content 팀의 범위와 License Manager 의 내부 구조(권리 검증 모델 Deep Scan·IP 매치·정산 계산)를 공개 설계 문서로 내지 않았습니다. 그래서 '무엇이 있나'는 Creator Docs·DevForum 공식 공지·뉴스룸에서, '보통 어떻게 하나'(임베딩 검색·지각 해시·CLIP)는 공개 논문과 직접 돌린 작은 파이썬 예로 보였습니다 — 로블록스가 그렇게 한다는 뜻이 아닙니다. 수익 배분 예는 문서 그림에 오류가 있었다고 직원이 인정한 적이 있어(2026-10)[9] 문서가 바뀌면 숫자도 바뀔 수 있습니다. Epidemic Sound 제휴는 매체 기사로만 확인했고, 이 팀 자체의 발표 영상은 찾지 못했습니다. 연봉·복지·위치·일부 회사 자료는 같은 회사의 다른 풀이가 확인한 출처를 다시 썼습니다.",
+ "updated_at": "2026-12-11"
 }
