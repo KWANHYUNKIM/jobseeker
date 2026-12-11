@@ -10,7 +10,8 @@
   "ats-greenhouse:spacex:8802897002",
   "ats-greenhouse:spacex:8795658002",
   "ats-greenhouse:spacex:8738670002",
-  "ats-greenhouse:spacex:8962585002"
+  "ats-greenhouse:spacex:8962585002",
+  "ats-greenhouse:spacex:8564158002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -255,6 +256,229 @@
   },
   {
    "section": "task",
+   "quote": "Implement and promote secure coding practices and software development security methodologies throughout the development lifecycle.",
+   "short": "요구사항부터 배포까지 단계마다 보안 확인을 끼워 넣고, 다른 팀도 그렇게 하도록 퍼뜨리는 일.",
+   "why": "이 자리는 Special Programs 팀에서 미국 정부·ITAR 통제 환경의 앱·하드웨어 소프트웨어 개발 주기를 맡는다고 공고가 밝혔습니다.[36] 미국 정부는 소프트웨어 공급자에게 NIST SSDF(안전한 소프트웨어 개발 틀)의 관행을 기준으로 내밉니다.[37]",
+   "actually": {
+    "intro": "SSDF 의 네 묶음으로 보면 '개발 주기 전체'가 무엇인지 보입니다. 회사 내부 절차는 공개되지 않았습니다.",
+    "items": [
+     "**준비** — 보안 요구사항을 적고, 개발자 교육과 도구(정적 분석·비밀 값 검사)를 깔아 둔다.[37]",
+     "**보호** — 소스 코드·빌드 결과물을 바꿀 수 없게 지키고, 배포본에 서명해 진짜임을 보인다.[37]",
+     "**안전하게 만들기** — 설계 단계의 위협 모델링, 코드 리뷰, 자동 시험으로 취약점을 일찍 잡는다.[37]",
+     "**대응** — 나온 취약점을 고치고, 같은 실수가 왜 생겼는지 원인을 찾아 절차를 고친다.[37]",
+     "**설계 단계부터** — 요구사항·설계·통합·검증 단계마다 보안을 넣는 공학 절차는 NIST SP 800-160 이 따로 정리한다.[53]"
+    ]
+   },
+   "how_far": "'promote' 는 남이 하게 만드는 일입니다 — 규칙을 강요하기보다 도구와 예시를 깔아 따르기 쉽게 하는 것이 보통입니다. {추론} 최소선은 SSDF 네 묶음을 말로 설명하고, 자기 코드에 그중 몇 가지를 실제로 걸어 본 경험입니다. {추론}",
+   "refs": [
+    36,
+    37,
+    53
+   ],
+   "study": [
+    "ssdf",
+    "owasp-tm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement and enforce secure coding practices (SAST, DAST, threat modeling) throughout the software development lifecycle.",
+   "short": "코드 정적 분석(SAST)·실행 중 공격 시험(DAST)·위협 모델링을 개발 흐름에 걸고 통과를 강제하는 일.",
+   "why": "앞 줄과 같은 업무를 도구 이름까지 적어 한 번 더 쓴 줄입니다.[36] SSDF 도 사람 리뷰와 함께 자동 분석 도구, 설계 단계의 위협 분석을 관행으로 듭니다.[37]",
+   "actually": {
+    "items": [
+     "**SAST(정적 분석)** — 코드를 돌리지 않고 읽어서 위험한 패턴을 찾는다. CodeQL 은 코드를 데이터베이스로 바꿔 질의로 찾는다.[41]",
+     "**DAST(동적 분석)** — 돌아가는 프로그램에 실제 요청을 보내 반응을 본다. ZAP 이 공개 도구의 대표다.[40]",
+     "**위협 모델링** — 데이터 흐름도를 그리고 신뢰 경계(믿는 쪽과 못 믿는 쪽의 경계)마다 무엇이 잘못될 수 있는지 묻는다.[38] 여섯 갈래로 묻는 STRIDE 가 흔한 틀이다.[39]",
+     "**enforce(강제)** — 분석 결과에 심각한 항목이 있으면 병합·배포를 막는 관문을 CI 에 건다. {추론}",
+     "**거짓 경보 다루기** — 도구가 낸 경고를 사람이 분류하고 예외를 기록한다. 경고가 너무 많으면 아무도 안 본다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SAST 가 하는 일을 열 줄로 — 코드를 돌리지 않고 읽어서 찾기",
+     "body": "정규식 두 개로 C 코드의 위험한 함수 호출을 찾습니다. 실제 도구는 문법 트리·데이터 흐름까지 보지만 '실행 없이 읽는다'는 뜻은 같습니다.[41] 직접 돌린 출력: `3행: CWE-120 버퍼 넘침: 길이를 안 보는 복사 -> strcpy(buf, name);` / `4행: CWE-134 형식 문자열: 입력을 형식으로 씀 -> printf(name);` — 길이를 지정한 5행 snprintf 는 걸리지 않습니다.",
+     "lang": "python",
+     "code": "import re\n\nSRC = \"\"\"void load(char *name) {\n    char buf[16];\n    strcpy(buf, name);\n    printf(name);\n    snprintf(buf, sizeof buf, \"%s\", name);\n}\"\"\"\n\nRULES = [\n    (r\"\\bstrcpy\\s*\\(\", \"CWE-120 버퍼 넘침: 길이를 안 보는 복사\"),\n    (r\"\\bprintf\\s*\\(\\s*[a-z_]\\w*\\s*\\)\", \"CWE-134 형식 문자열: 입력을 형식으로 씀\"),\n]\n\nfor no, line in enumerate(SRC.splitlines(), 1):\n    for pat, msg in RULES:\n        if re.search(pat, line):\n            print(f\"{no}행: {msg} -> {line.strip()}\")"
+    }
+   ],
+   "how_far": "도구를 새로 만드는 일이 아니라 **고르고, 걸고, 경고를 분류하는** 일입니다. {추론} 최소선은 작은 저장소에 SAST 하나를 CI 로 걸고 나온 경고를 '진짜·거짓'으로 가려 본 경험, 그리고 한 기능의 데이터 흐름도에 STRIDE 표를 붙여 본 경험입니다. {추론}",
+   "refs": [
+    36,
+    37,
+    38,
+    39,
+    40,
+    41
+   ],
+   "study": [
+    "codeql",
+    "zap",
+    "owasp-tm",
+    "shostack-tm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with software engineers to set software needs, ensure hardware and software integrate smoothly, troubleshoot and fix major system problems.",
+   "short": "다른 개발자와 요구사항을 정하고, 장비와 소프트웨어가 맞물리게 하며, 큰 장애를 같이 고치는 일.",
+   "why": "공고는 이 팀이 앱뿐 아니라 하드웨어 시스템의 개발 주기도 맡는다고 적었습니다.[36] 같은 회사 Starlink 단말을 보면 보안 칩·부팅 단계·리눅스 위 프로세스·자체 UDP 통신이 한 장비 안에서 맞물려 있고, 보안 기능은 이 경계마다 걸칩니다.[8][10]",
+   "actually": {
+    "intro": "SpaceX 정부 사업의 내부는 공개되지 않았습니다. 같은 회사 단말의 공개 분석으로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**요구사항 맞추기** — 보안 기능(서명 확인·키 보관)이 하드웨어에 무엇을 요구하는지(보안 칩, 키를 심을 공장 공정) 정한다. {추론}",
+     "**통합** — 부트로더가 다음 단계의 서명을 확인하고 리눅스가 파일 시스템 무결성을 확인하는 사슬이 끊기지 않게 맞춘다.[8][10]",
+     "**장애 찾기** — 보안 부팅이 장비를 못 켜게 하거나, 인증서 만료로 통신이 끊기는 문제는 하드웨어·소프트웨어 양쪽을 봐야 한다. {추론}"
+    ]
+   },
+   "how_far": "보안 담당이라고 보안만 보는 것이 아니라 **장애 회의에 같이 앉는** 자리입니다. {추론} 로그·패킷·부팅 메시지를 읽고 어느 층의 문제인지 가를 수 있는 것이 최소선입니다. {추론}",
+   "refs": [
+    36,
+    8,
+    10
+   ],
+   "study": [
+    "bh-glitched",
+    "quarkslab"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with various teams to define software requirements, system design, and integration strategies.",
+   "short": "여러 팀과 함께 소프트웨어 요구사항·시스템 설계·통합 방법을 정하는 일.",
+   "why": "앞 줄과 비슷하게 '여러 팀과 함께'를 다시 강조합니다.[36] 시스템 공학 쪽 기준인 NIST SP 800-160 은 요구사항 정의·설계·통합 단계마다 보안 요구를 넣으라고 합니다.[53]",
+   "actually": {
+    "items": [
+     "**보안 요구사항 쓰기** — '모든 명령은 인증된 상대에게서만 받는다'처럼 시험할 수 있는 문장으로 적는다.[53] {추론}",
+     "**설계 검토** — 다른 팀의 설계도에 신뢰 경계를 그어 보고 빠진 대책을 짚는다.[38]",
+     "**통합 전략** — 여러 팀의 부품이 어떤 순서로 붙고, 어디서 보안 시험을 하는지 정한다. {추론}"
+    ]
+   },
+   "how_far": "정하는 사람은 시스템·사업 책임자이고, 이 자리는 보안 요구를 그 문서에 넣는 쪽입니다. {추론} 기능 요구 한 개를 받아 보안 요구 서너 줄로 바꿔 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    36,
+    53,
+    38
+   ],
+   "study": [
+    "owasp-tm",
+    "shostack-tm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Review and guide software development for ITAR-controlled payloads, following all export laws and company rules strictly.",
+   "short": "수출 통제(ITAR)를 받는 탑재체 소프트웨어 개발을 검토·안내하되, 수출 법과 사내 규칙을 엄격히 지키는 일.",
+   "why": "SpaceX 의 정부용 사업 Starshield 는 정부 고객을 위한 탑재체 호스팅(위성에 남의 장비를 실어 주는 것)을 내세웁니다.[30] 우주선과 관련 물품은 ITAR 통제 목록(USML)의 범주 XV 에 들어가고[43], 그 설계·개발·시험에 필요한 정보는 '기술 자료'로 통제됩니다.[42]",
+   "actually": {
+    "items": [
+     "**탑재체(payload)** — 위성 몸체에 실려 실제 임무를 하는 장비. 그 장비를 돌리는 소프트웨어를 검토한다.[30] {추론}",
+     "**코드 리뷰 + 통제 확인** — 보안 결함만이 아니라 코드·문서가 통제 대상인지, 누가 볼 수 있는지를 같이 본다.[42]",
+     "**'수출'의 뜻** — 미국 안에서라도 외국인에게 기술 자료를 보여 주면 수출로 본다.[24] 그래서 저장소 권한과 회의 참석자가 법 문제가 된다. {추론}",
+     "**어기면** — 민사·형사 처벌이 있고, 회사가 스스로 위반을 신고하는 절차도 규정에 있다.[44]"
+    ]
+   },
+   "how_far": "법 해석은 회사의 수출 통제 담당(법무·준법)이 하고, 개발자는 **규칙대로 다루고 애매하면 묻는** 쪽입니다. {추론} 기술 자료·USML·'미국인'의 정의를 아는 것이 최소선입니다.[24][42][43]",
+   "refs": [
+    36,
+    30,
+    42,
+    43,
+    44,
+    24
+   ],
+   "study": [
+    "itar-ecfr"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Ensure all software work and outputs meet U.S. Government standards and ITAR regulations.",
+   "short": "모든 소프트웨어 작업물이 미국 정부 보안 기준과 ITAR 를 만족하게 하는 일.",
+   "why": "공고는 '미국 정부 기준'이 무엇인지 적지 않았습니다.[36] 국방 계약에는 보통 DFARS 252.204-7012 조항이 붙어 계약사 시스템에 NIST SP 800-171 을 요구하고[46], 국방부는 그 이행을 CMMC 로 확인합니다.[47] 소프트웨어 개발 관행으로는 SSDF 가 있습니다.[37]",
+   "actually": {
+    "intro": "어느 기준이 이 팀에 걸리는지는 계약마다 다르고 공개되지 않았습니다. 국방 계약의 흔한 묶음입니다.",
+    "items": [
+     "**NIST SP 800-171** — 비밀은 아니지만 통제되는 정보(CUI)를 다루는 시스템의 요건. 접근 통제·감사 기록·설정 관리·사고 대응 등.[45]",
+     "**DFARS 252.204-7012** — 위 요건을 계약 의무로 만들고, 사이버 사고를 72시간 안에 신고하게 한다.[46]",
+     "**CMMC** — 계약사가 요건을 지키는지 자체 평가·제3자 평가로 확인한다.[47]",
+     "**SSDF** — 정부에 납품하는 소프트웨어의 개발 관행 기준.[37]",
+     "**기밀 사업** — 기밀 정보 시스템은 별도 규정을 따른다. 내용은 공개되지 않았다. {추론}"
+    ]
+   },
+   "how_far": "기준 전체를 외울 필요는 없고, **내 코드·빌드·저장소가 어느 요건에 걸리는지 찾아 증거를 남기는** 습관이 핵심입니다. {추론} 800-171 의 요건 묶음 이름을 알고 몇 개를 실제 설정에 대응시켜 볼 수 있으면 충분합니다. {추론}",
+   "refs": [
+    36,
+    37,
+    45,
+    46,
+    47
+   ],
+   "study": [
+    "nist-171",
+    "ssdf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Handle ITAR systems extensively, including controlling access to sensitive technical data and complying with all relevant rules.",
+   "short": "ITAR 기술 자료가 담긴 시스템을 다루며, 누가 그 자료에 닿을 수 있는지 통제하는 일.",
+   "why": "외국인에게 기술 자료를 보이는 것 자체가 수출이므로[24][42], 자료가 든 저장소·파일 서버·빌드 시스템의 접근 권한이 곧 준법 장치입니다. {추론} NIST SP 800-171 도 접근 통제와 감사 기록을 요건으로 둡니다.[45]",
+   "actually": {
+    "items": [
+     "**사람 확인** — 미국 시민·영주권자 등 '미국인'인지, 아니면 국무부 허가가 있는지 확인된 사람만 들인다.[24]",
+     "**필요한 사람만** — 미국인이라도 그 사업 명단에 있는 사람만 본다(최소 권한). {추론}",
+     "**기록** — 누가 언제 무엇을 열었는지 남기고 주기적으로 본다.[45]",
+     "**경계** — 통제 자료가 일반 저장소·외부 클라우드·메신저로 새지 않게 시스템을 나눈다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "기술 자료 열람 판단을 코드로 — 두 겹 확인",
+     "body": "가상의 문서와 사용자 넷으로 '미국인(또는 허가) 확인 → 사업 명단 확인' 두 겹을 흉내 냈습니다. 실제 시스템은 신원 관리·디렉터리와 묶이고 판단은 준법 부서의 규칙을 따릅니다. {추론} 직접 돌린 출력: `A 허용` / `B 거절: 미국인 아님 + 국무부 허가 없음` / `C 거절: 이 사업 명단에 없음` / `D 허용`.",
+     "lang": "python",
+     "code": "US_PERSON = {\"citizen\", \"green_card\", \"refugee\", \"asylee\"}\n\ndef can_open(user, doc):\n    if doc[\"itar\"] and user[\"status\"] not in US_PERSON and not user.get(\"license\"):\n        return \"거절: 미국인 아님 + 국무부 허가 없음\"\n    if doc[\"program\"] not in user[\"programs\"]:\n        return \"거절: 이 사업 명단에 없음\"\n    return \"허용\"\n\ndoc = {\"name\": \"payload_fw_design.pdf\", \"itar\": True, \"program\": \"P1\"}\nusers = [\n    {\"name\": \"A\", \"status\": \"citizen\",    \"programs\": {\"P1\"}},\n    {\"name\": \"B\", \"status\": \"h1b\",        \"programs\": {\"P1\"}},\n    {\"name\": \"C\", \"status\": \"green_card\", \"programs\": set()},\n    {\"name\": \"D\", \"status\": \"h1b\",        \"programs\": {\"P1\"}, \"license\": True},\n]\nfor u in users:\n    print(u[\"name\"], can_open(u, doc))"
+    }
+   ],
+   "how_far": "규칙을 정하는 것은 준법 부서이고, 이 자리는 **그 규칙을 시스템 권한·기록으로 구현하고 지키는** 쪽입니다. {추론} 역할 기반 권한, 감사 로그, 망 분리를 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    24,
+    42,
+    45,
+    36
+   ],
+   "study": [
+    "itar-ecfr",
+    "nist-171"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and update detailed software documentation, including design specs, test plans, verification steps, and reports needed for U.S. Government contracts and ITAR compliance.",
+   "short": "정부 계약·ITAR 준수에 필요한 설계서·시험 계획·검증 절차·보고서를 쓰고 고쳐 두는 일.",
+   "why": "국방 계약에서는 회사가 납품할 문서를 계약서의 문서 목록(CDRL, DD Form 1423)으로 정하고, 문서마다 양식(DID)을 붙입니다.[54] 800-171 도 시스템 보안 계획서를 요건으로 둡니다.[45]",
+   "actually": {
+    "items": [
+     "**설계서** — 무엇을 왜 그렇게 만들었는지, 보안 대책과 그 근거(위협 모델)까지. {추론}",
+     "**시험 계획·검증 절차** — 요구사항마다 어떤 시험으로 확인하는지 짝지은 표. {추론}",
+     "**보고서** — 계약의 문서 목록이 정한 시점·양식대로 내는 결과 보고.[54]",
+     "**보안 계획서** — 시스템이 800-171 요건을 어떻게 지키는지 적은 문서.[45]",
+     "**ITAR 표시** — 통제 자료인 문서에는 그 사실을 표시하고 배포 범위를 관리한다. {추론}"
+    ]
+   },
+   "how_far": "개발자에게 가장 지루하지만 **정부 사업에서는 문서가 곧 납품물**입니다. {추론} 요구사항–시험–결과를 한 표로 이어 쓰는 습관이 최소선입니다. {추론}",
+   "refs": [
+    36,
+    54,
+    45,
+    37
+   ],
+   "study": [
+    "nist-171"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Further our mission of providing secure and reliable Internet to underserved communities",
    "short": "인터넷이 잘 닿지 않던 곳에 안전하고 끊기지 않는 인터넷을 준다는 회사 목표 문장.",
    "why": "Starlink 는 지구 어디서나 빠르고 지연이 낮은 연결을 주는 것을 목표로 듭니다.[6] 공고는 Starlink 를 수백만 명이 쓰는 세계 최대 위성군으로 소개합니다.[1]",
@@ -320,6 +544,27 @@
   },
   {
    "section": "qualification",
+   "quote": "Experience with one or more software development languages (i.e. Python, C++, Rust).",
+   "short": "Python·C++·Rust 중 하나 이상으로 실제 코드를 써 본 경험.",
+   "why": "Starlink 공고의 같은 줄은 Go 였고, 이 공고는 그 자리에 Rust 를 적었습니다.[1][36] 미국 NSA 는 C/C++ 의 메모리 오류가 취약점의 큰 몫을 차지한다며 메모리 안전 언어로 옮기기를 권했습니다.[49]",
+   "level": {
+    "basic": "셋 중 하나로 파일·네트워크·암호 라이브러리를 쓰는 작은 프로그램을 짤 수 있다.",
+    "work": "C++ 코드에서 메모리 문제(버퍼 넘침·해제 뒤 사용)를 찾아 고치고, Rust 로 같은 기능을 짜면 무엇이 컴파일에서 막히는지 설명한다. {추론}",
+    "team": "장비 쪽 C++ 와 새로 쓰는 Rust 부품, Python 시험 도구를 오간다. {추론}"
+   },
+   "how_far": "셋 다가 아니라 '하나 이상'입니다.[36] 하드웨어 시스템도 맡는 자리라 C 계열을 읽을 수 있으면 유리합니다. {추론}",
+   "refs": [
+    36,
+    1,
+    49
+   ],
+   "study": [
+    "rust-book-ko",
+    "nsa-memsafe"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Experience designing and implementing security solutions for operating systems, distributed systems, or other enterprise/large-scale infrastructure",
    "short": "리눅스 같은 OS 나 대규모 분산 시스템에 보안 기능을 직접 설계·구현해 본 경험.",
    "why": "Starlink 는 우주의 수십만 대와 땅의 백만 대 넘는 컴퓨터에서 임베디드 리눅스를 돌리고, 분산 서비스·앱·웹까지 운영한다고 했습니다.[6]",
@@ -374,6 +619,17 @@
   },
   {
    "section": "qualification",
+   "quote": "Willing to work extended hours and weekends when needed.",
+   "short": "필요하면 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "Starlink 공고와 같은 회사 공통 조건이 이 공고에도 문장만 조금 바꿔 붙었습니다.[1][36]",
+   "how_far": "근무 조건이라 지원 전에 받아들일 수 있는지 스스로 정해야 합니다. {추론}",
+   "refs": [
+    36,
+    1
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
    "short": "입사 뒤 최고 기밀(Top Secret) 인가를 받아 유지해야 하고, 못 받으면 업무가 바뀌거나 고용이 끝날 수 있다는 조건.",
    "why": "스타실드는 국가 안보용 사업이고,[30] 정찰국(NRO)과 계약한 기밀 위성망을 만든다는 보도도 있습니다.[31] 기밀 정보를 다루는 자리라 인가가 업무의 전제라고 공고가 적었습니다.[29]",
@@ -391,6 +647,27 @@
     30,
     31,
     32,
+    33
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions. If so, you will be subject to pre-employment drug and random drug and alcohol testing.",
+   "short": "인가가 있으면 민감한 임무에 들어갈 수 있고, 그때는 입사 전 약물 검사와 불시 약물·음주 검사를 받는다는 안내.",
+   "why": "공고 원문의 안내입니다.[36] 보안 인가 판정 기준(SEAD 4)은 13개 기준 가운데 하나로 약물 사용·남용(기준 H)을 둡니다.[50] 캘리포니아는 근무 외 대마 사용을 이유로 한 차별을 막지만, 연방 신원 조사·보안 인가가 필요한 자리는 예외로 둡니다.[51]",
+   "actually": {
+    "items": [
+     "**입사 전 검사** — 민감 임무에 배정되면 입사 전에 약물 검사를 받는다.[36]",
+     "**불시 검사** — 일하는 동안 무작위로 약물·음주 검사를 받는다.[36]",
+     "**주 법과의 관계** — 캘리포니아에서 대마가 합법이어도 인가가 필요한 자리는 주 법 보호 밖이다.[51]",
+     "**인가 판정** — 과거 사용이 곧바로 탈락은 아니고, 기준 H 에 따라 여러 사정을 함께 본다.[50]"
+    ]
+   },
+   "how_far": "해야 할 공부가 아니라 받아들일 조건입니다. {추론} 인가 조사 질문서(SF-86)에는 과거 사용을 사실대로 적어야 합니다.[33] {추론}",
+   "refs": [
+    36,
+    50,
+    51,
     33
    ]
   },
@@ -537,6 +814,89 @@
    "refs": [
     1,
     8
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with U.S. Government contracts, including knowledge of government standards and procurement processes.",
+   "short": "미국 정부 계약을 해 본 경험 — 정부 보안 기준과 조달 절차를 아는 것.",
+   "why": "이 팀의 일은 미국 정부 계약 아래 있고 문서도 계약이 요구하는 것을 씁니다.[36] 연방 조달은 FAR 가, 국방 계약의 보안 조항은 그 보충인 DFARS 가 정합니다.[46][48]",
+   "actually": {
+    "items": [
+     "**조달 규정** — FAR 가 경쟁·계약 형태·조항을 정한다.[48]",
+     "**보안 조항** — DFARS 252.204-7012 가 정보 보호와 사고 신고를 계약 의무로 만든다.[46]",
+     "**인증** — CMMC 로 계약사의 보안 이행을 확인한다.[47]",
+     "**납품 문서** — CDRL·DID 로 무엇을 언제 낼지 정한다.[54]"
+    ]
+   },
+   "how_far": "우대 사항입니다. 조달 실무는 계약 담당이 하고, 엔지니어는 **계약 조항이 내 일에 요구하는 것**(보안 요건·납품 문서)을 읽을 수 있으면 됩니다. {추론}",
+   "refs": [
+    36,
+    46,
+    47,
+    48,
+    54
+   ],
+   "study": [
+    "nist-171"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep knowledge and practical experience with International Traffic in Arms Regulations (ITAR).",
+   "short": "ITAR(미국 무기 수출 규정)를 깊이 알고 실제로 지키며 일해 본 경험.",
+   "why": "업무 줄 넷이 ITAR 를 직접 말합니다.[36] ITAR 의 뼈대는 통제 목록(USML)·기술 자료·'미국인' 정의·처벌입니다.[24][42][43][44]",
+   "how_far": "우대 사항입니다. 한국에서 준비한다면 ITAR 원문 120·121·127 편을 먼저 읽고, 국내 방산·전략물자 관리 경험이 비슷한 감각을 줍니다. {추론} 미국인 요건 자체는 자격요건에 따로 있습니다.[36]",
+   "refs": [
+    36,
+    24,
+    42,
+    43,
+    44
+   ],
+   "study": [
+    "itar-ecfr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with software version control (e.g., Git), CI/CD pipelines, and automated testing tools.",
+   "short": "Git 버전 관리, CI/CD(자동 빌드·배포) 파이프라인, 자동 시험 도구를 써 본 경험.",
+   "why": "업무의 SAST·DAST 를 '개발 주기 전체에 강제'하려면 그 관문이 걸릴 자리가 CI/CD 파이프라인입니다.[36] {추론} SSDF 도 소스 코드 보호와 자동 분석·시험을 관행으로 듭니다.[37]",
+   "actually": {
+    "items": [
+     "**Git** — 브랜치·리뷰·되돌리기, 그리고 누가 고쳤는지 확인하는 서명된 커밋.[52]",
+     "**CI** — 커밋마다 빌드·단위 시험·정적 분석을 자동으로 돌린다.[41] {추론}",
+     "**CD** — 시험을 통과한 결과물에 서명해 배포한다.[37]",
+     "**자동 시험** — 요구사항마다 시험을 붙여 문서의 검증 절차와 잇는다. {추론}"
+    ]
+   },
+   "how_far": "우대 사항이지만 요즘 개발자에게는 기본에 가깝습니다. {추론} 공개 저장소 하나에 빌드·시험·정적 분석이 도는 CI 를 직접 걸어 두면 증거가 됩니다. {추론}",
+   "refs": [
+    36,
+    37,
+    41,
+    52
+   ],
+   "study": [
+    "pro-git-ko",
+    "codeql"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong analytical and problem-solving skills for troubleshooting complex software-hardware integration issues.",
+   "short": "소프트웨어와 하드웨어가 맞물리는 곳의 복잡한 문제를 분석해 고치는 능력.",
+   "why": "업무 줄의 '장비와 소프트웨어가 맞물리게, 큰 장애를 고치게'와 짝을 이루는 우대입니다.[36] 같은 회사 단말의 공개 분석에서도 부팅 단계·보안 칩·자체 통신을 층별로 나눠 봐야 동작이 이해됐습니다.[8][10]",
+   "how_far": "우대 사항입니다. 시리얼 콘솔·부팅 로그·패킷 캡처를 보며 '어느 층의 문제인가'를 좁혀 간 경험을 구체적으로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    36,
+    8,
+    10
+   ],
+   "study": [
+    "bh-glitched",
+    "quarkslab"
    ]
   },
   {
@@ -868,6 +1228,141 @@
    "kind": "posting",
    "date": "2026-12-11 조회",
    "note": "업무 6줄·언어·OS/분산 보안·우대 줄은 Starlink 보안 소프트웨어 공고와 같고, 학위 줄만 '학사 + 8년, 또는 학위 없이 10년'으로 높였다. 급여 칸 없음(텍사스)"
+  },
+  {
+   "n": 36,
+   "title": "SpaceX 채용 · Security Software Engineer - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8564158002",
+   "kind": "posting",
+   "note": "원문 확인(12-11 수집본) — Special Programs 팀, 미국 정부·ITAR 통제 환경의 앱·하드웨어 소프트웨어 개발 주기. 바라는 기술: 앱 보안·응용 암호·네트워크·OS 보안·보안 부팅·사고 대응·취약점 연구. 최고 기밀 인가는 입사 조건(입사 뒤 취득 가능). 기본급 레벨 1 $130,000~$155,000 · 레벨 2 $150,000~$180,000, 인가 보유자는 기밀 사업 투입 뒤 10%(연 최대 $20,000) 추가"
+  },
+  {
+   "n": 37,
+   "title": "NIST SP 800-218 · Secure Software Development Framework (SSDF) 1.1",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "kind": "reference",
+   "note": "미국 정부가 소프트웨어 공급자에게 요구하는 안전한 개발 관행 — 준비(PO)·보호(PS)·안전하게 만들기(PW)·취약점 대응(RV) 네 묶음"
+  },
+  {
+   "n": 38,
+   "title": "OWASP · Threat Modeling Cheat Sheet",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "kind": "reference",
+   "note": "무엇을 만드나 → 무엇이 잘못될 수 있나 → 어떻게 하나 → 잘했나 네 질문, 데이터 흐름도와 신뢰 경계"
+  },
+  {
+   "n": 39,
+   "title": "Microsoft Learn · Threat Modeling Tool threats (STRIDE)",
+   "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats",
+   "kind": "reference",
+   "note": "위장·변조·부인·정보 노출·서비스 거부·권한 상승 여섯 갈래"
+  },
+  {
+   "n": 40,
+   "title": "ZAP (Zed Attack Proxy) · Getting Started",
+   "url": "https://www.zaproxy.org/getting-started/",
+   "kind": "reference",
+   "note": "돌아가는 웹앱에 요청을 보내 취약점을 찾는 공개 DAST 도구"
+  },
+  {
+   "n": 41,
+   "title": "GitHub · CodeQL documentation",
+   "url": "https://codeql.github.com/docs/",
+   "kind": "reference",
+   "note": "소스 코드를 데이터베이스로 바꿔 질의로 취약 패턴을 찾는 SAST 도구 — C/C++·Python·Rust 등"
+  },
+  {
+   "n": 42,
+   "title": "eCFR · 22 CFR 120.33 Technical data",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120/subpart-C/section-120.33",
+   "kind": "reference",
+   "note": "ITAR 의 기술 자료 정의 — 방산 물품의 설계·개발·생산·운용·수리·시험에 필요한 정보. 공개 영역 정보 등은 빠진다(2022년 개편 전엔 120.10)"
+  },
+  {
+   "n": 43,
+   "title": "eCFR · 22 CFR Part 121 The United States Munitions List",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-121",
+   "kind": "reference",
+   "note": "ITAR 통제 품목 목록 — 범주 XV 가 우주선과 관련 물품"
+  },
+  {
+   "n": 44,
+   "title": "eCFR · 22 CFR Part 127 Violations and Penalties",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-127",
+   "kind": "reference",
+   "note": "ITAR 위반과 처벌·자진 신고"
+  },
+  {
+   "n": 45,
+   "title": "NIST SP 800-171 Rev. 3 · Protecting Controlled Unclassified Information in Nonfederal Systems",
+   "url": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+   "kind": "reference",
+   "note": "정부 계약 회사가 비밀 아닌 통제 정보(CUI)를 지키는 요건 — 접근 통제·감사 기록·시스템 보안 계획서 등"
+  },
+  {
+   "n": 46,
+   "title": "DFARS 252.204-7012 · Safeguarding Covered Defense Information and Cyber Incident Reporting",
+   "url": "https://www.acquisition.gov/dfars/252.204-7012-safeguarding-covered-defense-information-and-cyber-incident-reporting",
+   "kind": "reference",
+   "note": "국방 계약 조항 — 계약사 시스템에 NIST SP 800-171 적용, 사이버 사고 72시간 안 신고"
+  },
+  {
+   "n": 47,
+   "title": "DoD CIO · Cybersecurity Maturity Model Certification (CMMC)",
+   "url": "https://dodcio.defense.gov/CMMC/",
+   "kind": "reference",
+   "note": "국방 계약사의 보안 요건 이행을 등급으로 확인하는 제도(32 CFR Part 170)"
+  },
+  {
+   "n": 48,
+   "title": "Acquisition.gov · Federal Acquisition Regulation (FAR)",
+   "url": "https://www.acquisition.gov/browse/index/far",
+   "kind": "reference",
+   "note": "미국 연방 조달 규정 — 경쟁·계약 형태·조항"
+  },
+  {
+   "n": 49,
+   "title": "NSA · Software Memory Safety (Cybersecurity Information Sheet)",
+   "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+   "kind": "reference",
+   "note": "C/C++ 메모리 오류가 취약점의 큰 몫 — Rust·Go·Python 같은 메모리 안전 언어로 옮기기를 권함"
+  },
+  {
+   "n": 50,
+   "title": "ODNI · SEAD 4 National Security Adjudicative Guidelines (DOE 게시본)",
+   "url": "https://www.energy.gov/sites/prod/files/2018/02/f48/SEAD4_20170608.pdf",
+   "kind": "reference",
+   "date": "2017-06-08 시행",
+   "note": "인가 판정 13개 기준 — 기준 H 가 약물 사용·남용"
+  },
+  {
+   "n": 51,
+   "title": "California Civil Rights Department · Cannabis Use FAQ",
+   "url": "https://www.calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/01/Cannabis-Use-FAQ-ENG.pdf",
+   "kind": "reference",
+   "date": "2024-01",
+   "note": "근무 외 대마 사용 차별 금지(Gov. Code 12954)는 연방 신원 조사·보안 인가가 필요한 자리에는 적용되지 않는다"
+  },
+  {
+   "n": 52,
+   "title": "Pro Git 2판 (한국어)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference",
+   "note": "Scott Chacon · Ben Straub, 무료 공개본"
+  },
+  {
+   "n": 53,
+   "title": "NIST SP 800-160 Vol. 1 Rev. 1 · Engineering Trustworthy Secure Systems",
+   "url": "https://csrc.nist.gov/pubs/sp/800/160/v1/r1/final",
+   "kind": "reference",
+   "note": "요구사항 정의·설계·통합·검증 단계마다 보안을 넣는 시스템 공학 절차"
+  },
+  {
+   "n": 54,
+   "title": "DoD Manual 5010.12 · Procedures for the Acquisition and Management of Technical Data",
+   "url": "https://www.esd.whs.mil/Portals/54/Documents/DD/issuances/dodm/501012m.pdf",
+   "kind": "reference",
+   "note": "국방 계약의 납품 문서 목록(CDRL, DD Form 1423)과 문서 양식(DID)을 정하는 절차"
   }
  ],
  "caveat": "Starlink 보안팀의 기술 블로그·발표 영상은 찾지 못했습니다. 회사 자료는 공고 다섯과 Starlink 가 2022년에 직접 낸 보안 문서(장비 대수·국가 수는 그때 숫자), 버그 바운티 규칙입니다. 단말 내부 구조는 외부 연구자(KU Leuven·Quarkslab)가 2021~2023년에 연 것이라 지금 하드웨어·펌웨어와 다를 수 있고, 공장 프로비저닝·암호 서비스의 구체 방식은 TF-A·NIST·TCG 같은 공개 기준으로 \"보통 이런 것\"을 보였습니다. 사고 대응은 NIST SP 800-61 을 참고 자료로만 달았습니다.[18]",
@@ -1047,6 +1542,116 @@
    "level": "입문",
    "why": "회사가 어떤 문제를 얼마나 무겁게 보는지와 범위 규칙. 업무 ④의 제보 처리.",
    "by": "SpaceX"
+  },
+  {
+   "id": "ssdf",
+   "title": "NIST SP 800-218 Secure Software Development Framework (SSDF) 1.1",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 '보안 개발 관행을 개발 주기 전체에'의 미국 정부 쪽 기준. 어느 단계에 무엇을 해야 하는지 체크리스트로 읽힌다.",
+   "by": "NIST · 2022"
+  },
+  {
+   "id": "owasp-tm",
+   "title": "OWASP Threat Modeling Cheat Sheet",
+   "kind": "doc",
+   "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "업무의 위협 모델링을 처음 해 볼 때 순서(그림 → 위협 → 대책 → 확인)를 짧게 잡아 준다.",
+   "by": "OWASP"
+  },
+  {
+   "id": "shostack-tm",
+   "title": "Threat Modeling: Designing for Security",
+   "kind": "book",
+   "url": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "위협 모델링 교과서. 설계 문서에 STRIDE 위협 표를 붙이는 법을 익힌다 — 업무의 threat modeling.",
+   "by": "Adam Shostack · Wiley · 2014"
+  },
+  {
+   "id": "codeql",
+   "title": "CodeQL documentation",
+   "kind": "doc",
+   "url": "https://codeql.github.com/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SAST 를 CI 에 거는 흔한 무료 도구. C++·Python·Rust 코드에 질의를 걸어 본다.",
+   "by": "GitHub"
+  },
+  {
+   "id": "zap",
+   "title": "ZAP Getting Started",
+   "kind": "doc",
+   "url": "https://www.zaproxy.org/getting-started/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "DAST 가 무엇인지 손으로 본다 — 띄워 둔 시험용 웹앱에 자동 공격을 보내 결과를 읽는다.",
+   "by": "ZAP"
+  },
+  {
+   "id": "itar-ecfr",
+   "title": "International Traffic in Arms Regulations (22 CFR 120–130)",
+   "kind": "doc",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "ITAR 업무·우대의 원문. 120(정의·기술 자료·미국인)·121(통제 목록)·127(처벌)만 먼저 읽으면 된다.",
+   "by": "미국 국무부 · eCFR"
+  },
+  {
+   "id": "nist-171",
+   "title": "NIST SP 800-171 Rev. 3",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "'미국 정부 기준'의 실제 내용 — 정부 계약 회사의 시스템이 지켜야 할 요건 목록. 접근 통제·감사 기록·보안 계획서가 여기서 나온다.",
+   "by": "NIST · 2024"
+  },
+  {
+   "id": "pro-git-ko",
+   "title": "Pro Git 2판 (한국어 번역)",
+   "kind": "book",
+   "url": "https://git-scm.com/book/ko/v2",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "우대 'Git·CI/CD' 의 바닥. 브랜치·머지·되돌리기와 서명된 커밋까지 한국어로 무료.",
+   "by": "Scott Chacon · Ben Straub"
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "kind": "book",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "자격요건의 Rust. 소유권·빌림이 어떤 메모리 버그를 컴파일 때 막는지 직접 겪어 본다.",
+   "by": "Steve Klabnik · Carol Nichols"
+  },
+  {
+   "id": "nsa-memsafe",
+   "title": "NSA Cybersecurity Information Sheet: Software Memory Safety",
+   "kind": "doc",
+   "url": "https://media.defense.gov/2022/Nov/10/2003112742/-1/-1/0/CSI_SOFTWARE_MEMORY_SAFETY.PDF",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "정부 쪽이 왜 C++ 대신 Rust 같은 언어를 권하는지 짧게 읽는다 — 언어 요건 줄의 배경.",
+   "by": "NSA"
   }
  ],
  "study_path": [
@@ -1095,6 +1700,21 @@
     "bugcrowd"
    ],
    "task": "공개 펌웨어(라우터 등)를 하나 골라 영역을 나누고 서명 검증 함수를 찾는다. 그 함수를 흉내 낸 C 코드에 '검사 두 번 + 마지막 흐름 확인'을 넣고, 명령 건너뛰기를 흉내 낸 시험으로 뚫리는지 본다."
+  },
+  {
+   "title": "정부 사업의 개발 규칙",
+   "time": "3~4주",
+   "goal": "SAST·DAST·위협 모델링을 CI 에 걸고, ITAR·800-171 이 내 저장소에 무엇을 요구하는지 설명할 수 있다.",
+   "resources": [
+    "ssdf",
+    "owasp-tm",
+    "codeql",
+    "zap",
+    "itar-ecfr",
+    "nist-171",
+    "pro-git-ko"
+   ],
+   "task": "가상의 '탑재체 명령 서버'(Python 이나 Rust 로 작은 웹 API)를 만들어 GitHub Actions 에 CodeQL 과 ZAP 기본 검사를 건다. 데이터 흐름도에 STRIDE 표를 붙이고, 저장소 권한을 '미국인 + 사업 명단' 두 겹으로 나눈 가상 권한표와 요구사항–시험–결과 표를 함께 남긴다."
   }
  ],
  "pay": {
@@ -1136,6 +1756,14 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "New Graduate Engineer, Software Security, 팰로앨토. 막대는 레벨 1 하한 [5]"
+   },
+   {
+    "label": "같은 회사 Security Software Engineer - Top Secret (Special Programs)",
+    "value": "레벨 1 $130,000~$155,000 · 레벨 2 $150,000~$180,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "호손. 인가 보유자는 기밀 사업 투입 뒤 10%(연 최대 $20,000) 추가. 막대는 레벨 1 하한 [36]"
    }
   ],
   "how": "텍사스 공고에는 급여 칸이 없고 같은 제목의 캘리포니아·워싱턴 공고에만 있다 [1][2][3] — 급여 범위를 공고에 적게 하는 주 법 때문으로 보인다 {추론}. 지역마다 범위가 조금씩 다르므로 텍사스 값이 같다고 단정할 수 없다 {추론}. 회사 평균 급여 공시는 없어 회사 평균 줄은 싣지 않았다."
