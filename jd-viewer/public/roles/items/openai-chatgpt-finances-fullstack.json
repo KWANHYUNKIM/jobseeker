@@ -1,0 +1,518 @@
+{
+  "id": "openai-chatgpt-finances-fullstack",
+  "company": "OpenAI",
+  "role": "Full Stack Software Engineer, ChatGPT Finances",
+  "team": "ChatGPT Finances 팀 — 채용 게시판의 부서 칸은 Applied AI (Applied AI Infrastructure)",
+  "jobs": [
+    "ats-ashby:OpenAI:26cfb873-f30a-4a13-b7b6-52833ea48ec9"
+  ],
+  "researched_at": "2026-12-11",
+  "tldr": {
+    "what": "ChatGPT 안의 **가계부·자산 화면(Finances)** 을 만드는 풀스택 자리입니다. 사용자가 은행·카드·증권 계좌를 연결하면 잔액·거래·투자·부채를 받아 대시보드로 보여 주고, 그 숫자를 근거로 ChatGPT 가 돈 질문에 답하게 합니다.[1][3]",
+    "env": "2026-05 미국 Pro 사용자 시범으로 시작해 10월에는 미국 무료 사용자까지 넓어진, 아직 초기의 제품입니다.[3] 계좌 연결은 Plaid(은행 연결 중개 회사)로 하고, 신용점수는 Experian 에서 따로 받습니다.[4][5] 개인 금융 스타트업 Hiro 팀이 2026-04 합류했습니다.[9]",
+    "oneline": "**남의 돈 숫자를 틀리지 않게 보여 주는 풀스택 개발자**. 화면(React)·서버·외부 연동 실패 처리·AI 답의 근거 붙이기를 혼자 끝까지 끌고 갑니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Own full-stack product features from user experience and frontend implementation through backend services, data models, deployment, and observability.",
+      "short": "기능 하나를 화면 설계부터 서버·DB·배포·운영 지표까지 혼자 끝까지 맡는다.",
+      "why": "공고는 이 자리를 '화면부터 그 화면을 움직이는 API·서비스·데이터 모델까지 기능을 맡는' 풀스택 제품 엔지니어로 적었습니다.[1] 같은 ChatGPT 의 다른 풀스택 공고(음성·이미지)도 같은 문장 틀을 씁니다 — 회사가 화면 담당·서버 담당을 나누지 않는 방식입니다.[11][12]",
+      "actually": {
+        "intro": "'구독 정리' 기능 하나를 예로 들면 이 사람이 하는 일입니다. {추론}",
+        "items": [
+          "**화면** — 구독 목록 카드·해지 안내 링크·빈 상태(연결된 카드가 없을 때) 그리기.",
+          "**서버** — 거래 기록에서 매달 같은 금액이 나가는 것을 찾아내는 계산과 그 결과를 주는 API.",
+          "**데이터 모델** — '구독' 표를 따로 둘지, 거래 표에서 매번 계산할지 정하기.",
+          "**배포** — 일부 사용자에게만 먼저 켜는 기능 스위치(feature flag).",
+          "**관측(observability)** — 계산 실패율·화면 로딩 시간을 대시보드와 경보로 걸기."
+        ]
+      },
+      "how_far": "디자인은 디자이너가, 제품 방향은 PM 이 같이 정합니다.[1] 개발자 몫은 **기능이 운영에서 제대로 도는 것까지 책임지는 것** — 만들고 넘기는 데서 끝나지 않습니다. {추론}",
+      "refs": [1, 11, 12],
+      "study": ["react-docs", "ddia-ko", "otel"]
+    },
+    {
+      "section": "task",
+      "quote": "Build polished, accessible, and performant interfaces for account connection, dashboards, insights, and conversational workflows.",
+      "short": "계좌 연결·대시보드·인사이트·대화 화면을 보기 좋고, 누구나 쓰고, 빠르게 만든다.",
+      "why": "Finances 에는 실제로 이 네 화면이 있습니다 — Plaid 로 계좌를 붙이는 연결 흐름, 자산·지출·구독·다가오는 결제를 보여 주는 대시보드, 주간 인사이트, 그리고 '@Finances' 로 부르는 대화입니다.[3][4]",
+      "actually": {
+        "items": [
+          "**계좌 연결** — '시작하기 → Plaid 로 연결 → 은행 로그인 → ChatGPT 로 돌아오기' 흐름과 동기화 중(몇 분~몇 시간) 화면.[4]",
+          "**대시보드** — 자산 추이·지출 분류·구독·다가오는 결제·마지막 동기화 시각.[3][4]",
+          "**인사이트** — 10월 업데이트로 매주 바뀌는 요약·신용점수 변화·관심 종목.[3]",
+          "**대화** — 답 안에 표·차트를 끼워 넣는 화면 {추론}.",
+          "**접근성** — 금액·차트를 화면 낭독기로도 읽을 수 있게(차트 옆 숫자 표, 색만으로 구분하지 않기).[13]"
+        ]
+      },
+      "how_far": "웹(React)만이 아니라 iOS·Android 에도 같은 기능이 나가므로[3], 웹 담당이라도 앱 화면과 같은 데이터·같은 문구를 맞춰야 합니다 {추론}. 접근성은 WCAG(웹 접근성 국제 기준)의 기본 항목을 지키는 것이 최소선입니다.[13]",
+      "refs": [3, 4, 13],
+      "study": ["react-docs", "wcag", "wilke-dataviz"]
+    },
+    {
+      "section": "task",
+      "quote": "Design APIs and backend systems that safely ingest, normalize, and serve financial data.",
+      "short": "은행마다 다른 모양의 금융 데이터를 안전하게 받아 한 모양으로 맞추고 내주는 서버를 만든다.",
+      "why": "Finances 는 잔액·거래·투자·부채 네 종류를 받습니다.[3] Plaid 는 거래를 '추가·수정·삭제' 묶음으로 보내고, 같은 결제가 '대기 중' 에서 '확정' 으로 바뀔 때 새 번호로 다시 옵니다 — 받는 쪽이 이것을 한 줄로 정리해야 합니다.[6]",
+      "actually": {
+        "items": [
+          "**받기(ingest)** — 계좌마다 '어디까지 받았나' 표시(cursor)를 저장하고 그다음부터 받는다.[6]",
+          "**맞추기(normalize)** — 가맹점 이름 정리('NETFLIX.COM' = 'NETFLIX'), 지출 분류, 통화·부호(나간 돈 +/−) 통일 {추론}.",
+          "**대기→확정** — 확정 거래가 `pending_transaction_id` 로 옛 대기 건을 가리키고, 옛 건은 지워진다.[6]",
+          "**내주기(serve)** — 대시보드용 집계 API 와, 모델이 질문에 답할 때 부르는 조회 도구.",
+          "**금액은 정수(센트)로** — 소수 계산 오차가 남지 않게 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 쪽을 두 번 받아도 한 줄만 남게",
+          "body": "가상 데이터. 대기 건(p1)이 확정 건(t1)으로 바뀌고, 재시도로 두 번째 응답을 한 번 더 받아도 결과가 같다 — 거래 번호로 덮어쓰기·없는 번호 지우기는 여러 번 해도 같은 결과(멱등)라서다.",
+          "lang": "python",
+          "code": "store = {}\ndef apply(page):\n    for t in page[\"added\"] + page[\"modified\"]:\n        store[t[\"transaction_id\"]] = t\n    for r in page[\"removed\"]:\n        store.pop(r[\"transaction_id\"], None)\n    return page[\"next_cursor\"]\n\npages = [\n  {\"added\": [{\"transaction_id\": \"p1\", \"name\": \"NETFLIX\", \"amount_cents\": 1549, \"pending\": True}],\n   \"modified\": [], \"removed\": [], \"next_cursor\": \"c1\"},\n  {\"added\": [{\"transaction_id\": \"t1\", \"name\": \"NETFLIX.COM\", \"amount_cents\": 1549,\n              \"pending\": False, \"pending_transaction_id\": \"p1\"}],\n   \"modified\": [], \"removed\": [{\"transaction_id\": \"p1\"}], \"next_cursor\": \"c2\"},\n]\nfor p in pages + pages[1:]:\n    cursor = apply(p)\nprint(\"cursor:\", cursor)\nprint(\"rows:\", len(store), [(t[\"transaction_id\"], t[\"name\"], t[\"pending\"]) for t in store.values()])\nprint(\"total: $%.2f\" % (sum(t[\"amount_cents\"] for t in store.values()) / 100))\n# cursor: c2\n# rows: 1 [('t1', 'NETFLIX.COM', False)]\n# total: $15.49"
+        }
+      ],
+      "how_far": "연결 중개(Plaid)와의 계약·보안 심사는 다른 팀 몫입니다 {추론}. 이 자리는 **받은 데이터를 틀리지 않게 쌓고 빠르게 내주는 서버와 API 설계**를 맡습니다. 공고가 'safely' 를 넣은 만큼 계좌번호 전체는 받지도 보여 주지도 않는 지금의 원칙을 지키는 것이 기본입니다.[1][3]",
+      "refs": [1, 3, 6],
+      "study": ["plaid-tx", "ddia-ko", "aip"]
+    },
+    {
+      "section": "task",
+      "quote": "Build resilient integrations that handle synchronization, data freshness, partial failures, permissions, and user consent.",
+      "short": "은행 연결이 끊기거나 일부만 실패해도 버티고, 사용자 동의·권한을 지키는 연동을 만든다.",
+      "why": "외부 은행은 자주 말썽입니다. OpenAI 도움말은 비밀번호 오류·추가 인증(MFA) 요구·약관 갱신·은행 장애를 연결 문제 원인으로 들고, 장애 중에는 마지막으로 성공한 데이터를 보여 준다고 적었습니다.[4] Plaid 는 은행마다 하루 1~4번 새 거래를 확인하고, 재로그인이 필요하면 `ITEM_LOGIN_REQUIRED` 오류를 줍니다.[6][8]",
+      "actually": {
+        "items": [
+          "**동기화** — Plaid 가 '새 데이터 있음' 웹훅(`SYNC_UPDATES_AVAILABLE`)을 보내면 저장한 cursor 로 이어 받기.[6]",
+          "**신선도** — 화면에 '마지막 동기화 시각'을 띄우고, 오래된 데이터로 답할 때는 그 사실을 알리기.[4]",
+          "**부분 실패** — 계좌 5개 중 1개만 실패하면 나머지 4개는 그대로 보여 주고 그 계좌에만 '확인 필요' 표시.[4]",
+          "**재인증** — 로그인이 풀린 연결은 Plaid 의 업데이트 모드로 다시 붙인다 — 연결 열쇠(access_token)는 바뀌지 않는다.[7]",
+          "**동의 철회** — 연결을 끊으면 동기화한 계좌 데이터를 30일 안에 지운다는 약속을 지우기 작업으로 구현.[3][4]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "연결 하나가 끊겼다가 돌아오기까지 {추론}",
+          "steps": [
+            "은행 · 사용자가 비밀번호를 바꾼다",
+            "Plaid · ITEM_LOGIN_REQUIRED 오류·웹훅[8]",
+            "서버 · 그 연결을 '확인 필요' 로 표시, 나머지는 계속 동기화",
+            "화면 · Accounts 탭에 다시 연결 버튼[4]",
+            "사용자 · 업데이트 모드로 다시 로그인[7]",
+            "서버 · 밀린 거래를 cursor 로 이어 받기[6]"
+          ],
+          "mine_from": 2
+        }
+      ],
+      "how_far": "은행 쪽 문제는 고칠 수 없습니다. 이 자리의 몫은 **실패가 사용자에게 어떻게 보이고 어떻게 회복되는지**를 설계하는 것 — 조용히 낡은 숫자를 보여 주지 않는 것이 최소선입니다 {추론}.",
+      "refs": [3, 4, 6, 7, 8],
+      "study": ["plaid-tx", "plaid-update", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Bring new AI capabilities into production while prioritizing grounding, accuracy, transparency, and user control.",
+      "short": "AI 답이 실제 내 거래 숫자에 기대고(근거), 맞고, 어디서 왔는지 보이고, 사용자가 끌 수 있게 만든다.",
+      "why": "OpenAI 는 Finances 의 답이 '당신의 금융 맥락에 근거한다'고 소개하고, 금융 전문가 50명 넘게 참여한 자체 채점표로 모델을 쟀다고 밝혔습니다(GPT-5.5 Thinking 79점, Pro 82.5점 / 100).[3] 100점이 아니라는 것 자체가 이 줄이 필요한 이유입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**근거(grounding)** — 모델이 숫자를 지어내지 않고 조회 도구로 실제 거래를 불러 계산하게 하기 {추론}.",
+          "**정확도** — 전문가가 만든 문제 묶음으로 새 기능을 출시 전에 재기(평가 세트).[3][18]",
+          "**투명성** — 답 옆에 '이 숫자는 이 거래 3건에서' 처럼 출처 거래를 보이기 {추론}.",
+          "**사용자 통제** — 금융 기억(financial memories)을 보고 지우기, 임시 대화에서는 계좌를 아예 안 보기.[3][4]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "숫자와 근거 거래를 같이 내기",
+          "body": "가상 거래에서 '매달 같은 금액·약 30일 간격·3번 이상'을 구독으로 본다. 답에 쓰일 숫자마다 어느 거래에서 왔는지 번호를 같이 남기면 화면이 근거를 보여 줄 수 있다.",
+          "lang": "python",
+          "code": "from collections import defaultdict\nfrom datetime import date\ntx = [(\"t1\",\"SPOTIFY\",1199,date(2026,9,3)),(\"t2\",\"SPOTIFY\",1199,date(2026,10,3)),\n      (\"t3\",\"SPOTIFY\",1199,date(2026,11,3)),(\"t4\",\"GYM CO\",4000,date(2026,9,15)),\n      (\"t5\",\"GYM CO\",4000,date(2026,10,15)),(\"t6\",\"GYM CO\",4000,date(2026,11,16)),\n      (\"t7\",\"COFFEE\",650,date(2026,11,2)),(\"t8\",\"COFFEE\",720,date(2026,11,9))]\nby = defaultdict(list)\nfor tid, name, cents, d in tx:\n    by[name].append((d, cents, tid))\nsubs = []\nfor name, rows in by.items():\n    rows.sort()\n    gaps = [(b[0]-a[0]).days for a, b in zip(rows, rows[1:])]\n    if len(rows) >= 3 and len({c for _, c, _ in rows}) == 1 and all(27 <= g <= 33 for g in gaps):\n        subs.append((name, rows[-1][1], [t for _, _, t in rows]))\nfor name, cents, ids in subs:\n    print(f\"{name}: 월 ${cents/100:.2f}  근거 {ids}\")\nprint(f\"합계: 월 ${sum(c for _, c, _ in subs)/100:.2f}\")\n# SPOTIFY: 월 $11.99  근거 ['t1', 't2', 't3']\n# GYM CO: 월 $40.00  근거 ['t4', 't5', 't6']\n# 합계: 월 $51.99"
+        }
+      ],
+      "how_far": "모델 자체를 학습시키는 것은 연구 팀 몫입니다 {추론}. 이 자리는 **모델이 쓸 도구·데이터를 잘 주고, 답을 화면에 어떻게 보일지, 출시 전에 무엇으로 잴지**를 맡습니다. Finances 는 돈을 옮기거나 결제하지 못하게 막혀 있는데[4], 그 선을 넘는 기능은 다른 결정이 필요합니다 {추론}.",
+      "refs": [3, 4, 18],
+      "study": ["oa-finance", "oa-evals"]
+    },
+    {
+      "section": "task",
+      "quote": "Establish architecture, performance standards, testing practices, and operational safeguards for a fast-growing product area.",
+      "short": "빨리 커지는 제품이라 구조·성능 기준·테스트 방식·운영 안전장치를 처음으로 정하는 사람이 된다.",
+      "why": "Finances 는 5월 Pro 시범 → 6월 Plus → 10월 무료·Go 사용자로 다섯 달 만에 대상이 크게 넓어졌습니다.[3] Plaid 는 OpenAI 가 몇 달 만에 '수백만 개' 계좌를 연결했다고 소개했습니다.[5] 팀 소개도 '초기의 야심 찬 영역'이라 '첫 경험과 오래 갈 시스템'을 같이 만들 사람을 찾는다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**구조** — 동기화 작업자·집계 저장소·API·모델 도구를 어떻게 나눌지 문서로 정하기 {추론}.",
+          "**성능 기준** — '대시보드 첫 화면 몇 초 안' 같은 목표 숫자(SLO)를 정하고 재기.[24]",
+          "**테스트** — 은행 응답을 흉내 내는 가짜 서버(Plaid 는 Sandbox 에서 재로그인 오류까지 만들어 준다)로 실패 경로를 시험.[7]",
+          "**운영 안전장치** — 기능 스위치·단계적 배포·이상 숫자 감시(어제보다 잔액이 100배 뛰면 멈춤) {추론}."
+        ]
+      },
+      "how_far": "공고 제목에 Staff·Senior 가 없지만 '기준을 세운다'는 줄은 경력자 몫입니다 {추론}. 처음에는 **자기 기능에 테스트·지표·경보를 빠짐없이 붙이는 것**부터 보여 주면 됩니다.",
+      "refs": [1, 3, 5, 7, 24],
+      "study": ["sre-book", "otel"]
+    },
+    {
+      "section": "task",
+      "quote": "Debug and improve complex behavior across client, server, infrastructure, and external integrations.",
+      "short": "화면·서버·인프라·외부 은행 연동 어디서 생겼는지 모를 문제를 끝까지 쫓아 고친다.",
+      "why": "'잔액이 이상해요' 한 마디의 원인은 은행 쪽 지연, Plaid 의 대기→확정 처리, 우리 집계, 화면 캐시 어디든 될 수 있습니다.[6] 은행 거래 확정은 보통 영업일 1~5일, 드물게 14일까지 걸립니다.[6]",
+      "actually": {
+        "items": [
+          "**요청 하나를 따라가기** — 화면 → API → 동기화 작업 → Plaid 호출을 한 추적 번호(trace)로 잇기.[21]",
+          "**시점 따지기** — Plaid 마지막 성공 갱신 시각(`last_successful_update`)과 우리 동기화 시각을 비교.[6]",
+          "**재현** — 문제 계좌의 응답 모양을 가짜 데이터로 옮겨 테스트로 만든다 {추론}."
+        ]
+      },
+      "how_far": "다른 팀 영역(인프라·연동 계약)까지 고칠 필요는 없지만, **어느 경계에서 틀어졌는지 증거로 짚어 넘기는 것**까지는 이 자리 몫입니다 {추론}.",
+      "refs": [6, 21],
+      "study": ["otel", "plaid-tx"]
+    },
+    {
+      "section": "task",
+      "quote": "Use qualitative feedback, product metrics, and experiments to improve user outcomes without compromising clarity or trust.",
+      "short": "사용자 의견·제품 지표·A/B 실험으로 고치되, 숫자 때문에 화면을 헷갈리게 하거나 믿음을 깨지 않는다.",
+      "why": "금융 화면은 클릭 수를 늘리려는 장치가 곧 불신이 됩니다 {추론}. 공고가 'clarity or trust' 를 굳이 붙였습니다.[1] OpenAI 는 사용자가 구독·이중 결제를 찾아 '수백 달러'를 아꼈다는 결과를 내세웠습니다 — 결과(outcome)를 잰다는 뜻입니다.[5]",
+      "actually": {
+        "items": [
+          "**지표** — 연결 성공률, 연결 뒤 7일 재방문, 구독 해지 안내를 누른 비율 {추론}.",
+          "**실험** — 인사이트 문구 두 가지를 반씩 보여 주고 비교(A/B).[14]",
+          "**함정** — 재방문은 늘었는데 '오해했다'는 신고가 늘면 실패로 본다(보호 지표).[14]"
+        ]
+      },
+      "how_far": "실험 설계의 통계는 데이터 과학자와 같이 합니다 {추론}. 개발자는 **실험 스위치·이벤트 기록을 정확히 심고 결과를 읽을 줄 아는** 수준이면 됩니다.",
+      "refs": [1, 5, 14],
+      "study": ["kohavi"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate across disciplines to turn ambiguous product opportunities into simple, reliable experiences.",
+      "short": "PM·디자인·연구·보안·연동 팀과 같이 '막연한 아이디어'를 단순하고 믿을 만한 기능으로 만든다.",
+      "why": "팀 소개에 함께 일하는 쪽이 제품·디자인·연구·인프라·보안·데이터 연동으로 적혀 있습니다.[1] 개인 금융 앱을 만들어 온 Hiro 창업자가 OpenAI 개인 금융 제품 책임자로 Plaid 사례에 등장합니다.[5][9]",
+      "actually": {
+        "items": [
+          "**연구 팀과** — 금융 질문 평가 세트·모델 도구 호출 방식 맞추기.[3]",
+          "**보안 팀과** — 어떤 데이터를 얼마나 오래 둘지, 누가 볼 수 있는지 {추론}.",
+          "**디자인과** — 복잡한 숫자를 한 화면에 줄이기."
+        ]
+      },
+      "how_far": "회의에서 결정을 끌어내는 것보다 **작게 만들어 보여 주고 고르게 하는 것**이 이 자리의 방식으로 보입니다 — 공고가 '초기 시제품에서 운영까지'를 적었습니다.[1]",
+      "refs": [1, 3, 5, 9]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have experience building and shipping full-stack consumer products in production.",
+      "short": "일반 사용자가 쓰는 서비스를 화면부터 서버까지 만들어 실제로 내보낸 경험.",
+      "why": "Finances 는 기업용이 아니라 개인 사용자 제품이고, 미국 무료 사용자까지 열려 있습니다.[3] 사내 도구와 달리 아무 설명 없이 써도 되는 화면이 필요합니다 {추론}.",
+      "how_far": "회사 이름보다 **사용자가 있는 제품을 운영하며 고친 이야기**가 중요합니다 {추론}. 개인 프로젝트라면 실제 사용자 수·고친 문제를 숫자로 말할 수 있어야 합니다.",
+      "refs": [3],
+      "study": ["react-docs", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable working in a modern frontend stack and building the APIs and services behind it.",
+      "short": "요즘 화면 기술(React·TypeScript)과 그 뒤의 API·서버를 둘 다 편하게 다룬다.",
+      "why": "우대 줄이 화면은 React/TypeScript(또는 Swift·Kotlin), 서버는 Python·Go·Node.js 를 들었습니다.[1]",
+      "level": {
+        "basic": "React 컴포넌트·상태·비동기 데이터 불러오기, REST API 하나를 만들고 DB 에 저장.",
+        "work": "화면이 쓰기 좋은 API 모양을 직접 정하고, 로딩·오류·빈 상태를 빠짐없이 그린다.",
+        "team": "느린 외부 연동 뒤의 데이터를 화면이 기다리지 않게 — 동기화 중·마지막 동기화 시각 표시까지.[4]"
+      },
+      "refs": [1, 4],
+      "study": ["react-docs", "ts-handbook", "aip"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Care deeply about product craftsmanship, performance, accessibility, and details that affect the user experience.",
+      "short": "만듦새·속도·접근성·작은 디테일까지 신경 쓰는 사람.",
+      "why": "돈 화면의 디테일은 곧 믿음입니다 — 금액 자리수, 마이너스 부호, 날짜 기준이 하나만 어긋나도 전체를 의심하게 됩니다 {추론}. 공고 업무 줄도 'polished, accessible, performant' 를 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "금액 표기 통일(통화 기호·소수 둘째 자리·나간 돈 표시).",
+          "차트 색만으로 구분하지 않고 숫자 표를 같이 — 색약·화면 낭독기 사용자.[13]",
+          "숫자 차트는 축을 0 에서 시작할지 등 왜곡 없는 그리기.[23]"
+        ]
+      },
+      "how_far": "포트폴리오에서 **접근성 점검 결과와 성능 숫자(로딩 시간)**를 보여 줄 수 있으면 충분합니다 {추론}.",
+      "refs": [1, 13, 23],
+      "study": ["wcag", "wilke-dataviz"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understand API design, data modeling, system reliability, and the tradeoffs involved in evolving production systems.",
+      "short": "API·데이터 모델·안정성을 알고, 돌고 있는 시스템을 바꿀 때의 득실을 따질 줄 안다.",
+      "why": "Finances 는 다섯 달 동안 신용점수·세금 점검·관심 종목·수동 입력이 붙었습니다.[3][4] 사용자가 이미 쓰는 중에 데이터 모델을 계속 넓혀야 한다는 뜻입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**API 바꾸기** — 앱 옛 버전이 남아 있으니 필드를 지우지 않고 더하기.[20]",
+          "**표 바꾸기** — 수백만 계좌 데이터를 서비스 멈춤 없이 옮기기(새 칸 추가 → 채우기 → 읽기 전환) {추론}.",
+          "**득실** — 매번 계산(늘 정확, 느림) vs 미리 집계(빠름, 낡을 수 있음).[19]"
+        ]
+      },
+      "how_far": "면접에서 **'나라면 이렇게, 대신 이것을 포기한다'**를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [3, 4, 19, 20],
+      "study": ["ddia-ko", "aip"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can move effectively between frontend, backend, and product decisions rather than remaining in a narrow implementation area.",
+      "short": "화면·서버·'무엇을 만들까' 결정 사이를 오가며 일한다 — 한 칸에만 머물지 않는다.",
+      "why": "작은 초기 팀은 사람 수보다 영역이 넓습니다.[1] '구현만 하는 사람'이 아니라 PM 과 같이 범위를 줄이는 사람이 필요합니다 {추론}.",
+      "how_far": "제품 결정에 끼려면 **사용자 데이터·지표를 직접 꺼내 보는 습관**이 있어야 합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have strong product judgment and can take a feature from a rough idea to a shipped, measurable outcome.",
+      "short": "막연한 아이디어를 내보낸 기능과 잴 수 있는 결과로 끝내 본 경험과 감각.",
+      "why": "Finances 의 업데이트들은 '주간 인사이트', '신용점수 감시'처럼 기능 단위로 나갔습니다.[3] 각각 '나갔다'가 아니라 '쓰였나'로 판단됩니다 {추론}.",
+      "how_far": "이력서 한 줄을 **'무엇을 만들었다 → 무엇이 몇 % 바뀌었다'** 꼴로 쓸 수 있는 경험 하나면 됩니다 {추론}.",
+      "refs": [3],
+      "study": ["kohavi"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Work well in ambiguous, high-impact areas where the product and technical architecture are still taking shape.",
+      "short": "제품도 구조도 아직 굳지 않은, 그러나 영향이 큰 영역에서 잘 일한다.",
+      "why": "개인 금융은 OpenAI 가 Roi·Hiro 를 연달아 들인 새 영역이고, 인수 당시에는 전용 제품을 낼지도 밝히지 않았습니다.[9] 한 달 뒤 Finances 가 나왔습니다.[10]",
+      "how_far": "방향이 자주 바뀌어도 **버려도 아깝지 않게 작게 만드는 습관**이 있으면 맞습니다 {추론}.",
+      "refs": [9, 10]
+    },
+    {
+      "section": "qualification",
+      "quote": "Think carefully about privacy, security, reliability, and user trust when working with sensitive data.",
+      "short": "민감한 금융 데이터를 다룰 때 개인정보·보안·안정성·사용자 신뢰를 먼저 생각한다.",
+      "why": "Finances 의 약속은 구체적입니다 — 계좌번호 전체를 보지 않는다, 돈을 옮기지 않는다, 연결을 끊으면 30일 안에 지운다, 학습 사용 여부는 사용자 설정을 따른다, 임시 대화에서는 계좌를 보지 않는다.[3][4] 발표 직후 언론도 위험을 짚었습니다.[10]",
+      "actually": {
+        "items": [
+          "**최소 수집** — 필요 없는 칸(전체 계좌번호)은 받지 않기.[3]",
+          "**지우기 보장** — 연결 해제 → 30일 안 삭제를 작업·감사 기록으로 증명하기.[4]",
+          "**접근 통제** — 직원·서비스가 원문 거래를 볼 수 있는 경로를 줄이고 기록하기.[22]",
+          "**로그 조심** — 오류 로그에 금액·가맹점이 섞여 나가지 않게 {추론}."
+        ]
+      },
+      "how_far": "보안 정책은 보안 팀이 정합니다 {추론}. 개발자는 **자기 코드가 그 정책을 지키게 짜고, 어긴 곳을 찾는** 수준 — OWASP ASVS 같은 점검표를 읽어 본 것이 출발점입니다.[22]",
+      "refs": [3, 4, 10, 22],
+      "study": ["owasp-asvs", "oa-help-fin"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enjoy diagnosing problems across system boundaries and improving the underlying engineering foundations.",
+      "short": "여러 시스템 경계에 걸친 문제를 진단하는 걸 즐기고, 밑바탕을 고친다.",
+      "why": "업무 줄의 '화면·서버·인프라·외부 연동 디버깅'과 같은 이야기입니다.[1] 같은 문제가 또 나지 않게 기반(재시도 규칙·추적·테스트 도구)을 고치는 것까지가 요구입니다 {추론}.",
+      "how_far": "장애를 고친 경험을 **원인·증거·재발 방지책** 순서로 말할 수 있으면 됩니다 — 사후 분석(postmortem) 문화의 기본 꼴입니다.[24]",
+      "refs": [1, 24],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are interested in AI-native interfaces and new ways to make complex personal information easier to understand.",
+      "short": "AI 를 바탕에 깐 새 화면과, 복잡한 개인 정보를 쉽게 보여 주는 방법에 관심이 있다.",
+      "why": "Finances 는 대시보드와 대화가 섞인 화면입니다 — 사이드바에서 열 수도, 아무 대화에서나 '@Finances' 로 부를 수도 있고, 10월에는 음성 질문도 붙었습니다.[3][10]",
+      "how_far": "ChatGPT Finances 를 직접 써 보고 **불편한 점과 고칠 방법**을 말할 수 있으면 면접 재료가 됩니다 — 미국 계정에서만 열린다는 점은 감안합니다 {추론}.",
+      "refs": [3, 10],
+      "study": ["oa-finance"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building backend services using languages and frameworks such as Python, Go, Node.js, or comparable technologies.",
+      "short": "Python·Go·Node.js 같은 언어로 서버를 만든 경험 — 언어보다 서버를 만들어 봤느냐가 중요.",
+      "why": "'or comparable technologies' 라고 적어 특정 언어를 고집하지 않습니다.[1] 같은 회사의 다른 풀스택 공고도 언어를 넓게 적습니다.[11][12]",
+      "how_far": "한 언어로 **인증·DB·백그라운드 작업(동기화)·테스트까지 갖춘 서버** 하나를 만들어 본 정도면 됩니다 {추론}.",
+      "refs": [1, 11, 12],
+      "study": ["ddia-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with frontend development using React / Typescript, or Swift or Kotlin.",
+      "short": "React·TypeScript 웹 화면, 또는 Swift(iOS)·Kotlin(Android) 앱 화면을 만든 경험.",
+      "why": "Finances 는 웹·iOS·Android 에 모두 나갑니다.[3][4] 웹 또는 앱 중 하나만 깊어도 된다는 뜻으로 읽힙니다 {추론}.",
+      "how_far": "웹 쪽이라면 **TypeScript 타입으로 금액·계좌 상태를 안전하게 다루는 정도**가 실무 기준입니다 {추론}.",
+      "refs": [3, 4],
+      "study": ["react-docs", "ts-handbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience operating consumer products or distributed systems at scale.",
+      "short": "사용자가 많은 서비스나 여러 서버가 나눠 일하는 시스템을 운영해 본 경험.",
+      "why": "ChatGPT 규모에서 미국 무료 사용자까지 열린 기능이라, 계좌 동기화 작업이 매일 아주 많이 돕니다 — Plaid 는 '수백만 계좌'라고 했습니다.[3][5]",
+      "how_far": "**밤에 호출받아 고쳐 본 경험**, 큐·재시도·속도 제한을 다뤄 본 경험이 있으면 충분합니다 {추론}.",
+      "refs": [3, 5],
+      "study": ["sre-book", "ddia-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with fintech, personal finance, banking, payments, investing, or sensitive-data domain.",
+      "short": "핀테크·가계부·은행·결제·투자 또는 민감 데이터 분야 경험 — 도메인 감이 있으면 빠르다.",
+      "why": "팀의 출발이 개인 금융 앱 경험자들입니다 — Hiro 창업자는 앞서 저축 앱 Digit 을 만들어 판 사람입니다.[9] 거래 확정 지연·대기 건 같은 금융 데이터의 버릇을 알면 디버깅이 빠릅니다.[6]",
+      "how_far": "금융 경험이 없어도 '또는 민감 데이터 분야'라 의료·개인정보 서비스 경험으로 대신할 수 있습니다.[1] 최소한 **거래가 대기→확정으로 바뀌는 이유**는 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 6, 9],
+      "study": ["plaid-tx"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with authentication, identity, permissions, privacy, and secure data flows.",
+      "short": "로그인·본인 확인·권한·개인정보·안전한 데이터 흐름에 익숙하다.",
+      "why": "Finances 는 은행 로그인을 Plaid 화면에서 하게 하고(OAuth 은행은 은행 쪽 화면), ChatGPT 는 연결 열쇠만 받습니다.[4][7] 신용점수는 Experian 과 따로 연결하고 따로 끊습니다.[4]",
+      "actually": {
+        "items": [
+          "**OAuth** — 비밀번호를 받지 않고 은행이 준 권한만 받는 방식, 동의 만료 7일 전 알림.[7]",
+          "**권한 범위** — 계좌마다 어떤 데이터를 볼지 사용자가 고른다.[5]",
+          "**열쇠 보관** — 연결 열쇠(access_token)를 암호화해 서버에만 둔다 {추론}."
+        ]
+      },
+      "how_far": "인증 시스템을 새로 만들 일은 드물고 **이미 있는 인증·권한 위에서 데이터가 새지 않게 잇는 것**이 몫입니다 {추론}.",
+      "refs": [4, 5, 7],
+      "study": ["plaid-update", "owasp-asvs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building dashboards, data visualizations, or insight-oriented products.",
+      "short": "대시보드·차트·'그래서 무슨 뜻인가'를 알려 주는 인사이트 제품을 만들어 본 경험.",
+      "why": "Finances 의 첫 화면이 자산 추이·지출·구독·다가오는 결제를 보여 주는 대시보드이고, 10월에 매주 인사이트가 붙었습니다.[3]",
+      "how_far": "차트 라이브러리를 쓰는 것보다 **어떤 숫자를 어떤 그림으로 보여야 오해가 없나**를 고를 줄 아는 것이 핵심입니다.[23]",
+      "refs": [3, 23],
+      "study": ["wilke-dataviz", "react-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with observability, experimentation, product metrics, and iterative development.",
+      "short": "운영 상태를 보는 도구, A/B 실험, 제품 지표, 조금씩 고쳐 내보내기에 익숙하다.",
+      "why": "업무 줄의 '관측(observability)'·'실험·지표' 와 짝입니다.[1] 동기화 실패율·연결 성공률 같은 숫자를 보지 않으면 외부 연동 제품은 조용히 망가집니다 {추론}.",
+      "how_far": "로그·지표·추적 세 가지를 구분해 쓰고(OpenTelemetry 가 이 셋을 묶은 표준), 실험 하나를 끝까지 돌려 본 경험이면 충분합니다.[21][14]",
+      "refs": [1, 14, 21],
+      "study": ["otel", "kohavi"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with applied AI, conversational interfaces, or systems that incorporate model-generated output.",
+      "short": "AI 를 제품에 붙여 보거나, 대화 화면·모델이 만든 답을 쓰는 시스템을 만든 경험.",
+      "why": "Finances 의 답은 GPT-5.5 Thinking 이 기본이고, 전문가 채점표로 품질을 잽니다.[3] 모델 답은 매번 다르므로, 정해진 답이 있는 테스트 대신 평가 세트로 재는 방법이 필요합니다.[18]",
+      "actually": {
+        "items": [
+          "**도구 호출** — 모델이 '지난달 식비' 를 물으면 우리 API 를 불러 계산하게 하기 {추론}.",
+          "**평가** — 질문·기대 답 묶음을 만들고 새 버전마다 점수를 비교.[18]",
+          "**화면** — 답이 길어지는 동안 표·차트를 끼워 보여 주기 {추론}."
+        ]
+      },
+      "how_far": "모델을 학습시킨 경험은 필요 없습니다 {추론}. **API 로 모델을 부르고, 도구를 붙이고, 평가 세트로 재 본** 작은 프로젝트면 됩니다.",
+      "refs": [3, 18],
+      "study": ["oa-evals", "oa-finance"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "화면부터 서버까지 혼자 끝내 본 풀스택 개발자[1]",
+      "외부 API 연동의 실패·재시도·지연을 다뤄 본 사람[6]",
+      "가계부·결제·은행 앱을 만들어 봤거나 그런 데이터가 익숙한 사람[1][9]",
+      "숫자 하나 틀리는 것을 못 참는 사람 {추론}"
+    ],
+    "hard": [
+      "근무지는 샌프란시스코, 채용 게시판의 근무 형태는 Hybrid 다 — 수집된 표기 'Remote' 와 다르니 지원 때 확인한다[2]",
+      "제품이 미국에서만 열려 있어 한국에서 직접 써 보기 어렵다[3][4]",
+      "제품·구조가 아직 굳지 않은 초기 영역이라 방향이 자주 바뀔 수 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "은행 연결 5개 중 1개가 재로그인 필요 상태가 됐습니다. 대시보드와 AI 답은 각각 어떻게 해야 하나요?",
+      "a": "업무 '부분 실패·신선도' 줄 — 도움말은 마지막으로 성공한 데이터를 보여 준다고 적었다.[4][8]"
+    },
+    {
+      "q": "대기 중이던 결제가 확정되면서 금액이 바뀌었습니다. 이미 그 숫자로 답한 대화는 어떻게 되나요?",
+      "a": "Plaid 는 확정 건을 새 번호로 주고 옛 건을 지운다.[6]"
+    },
+    {
+      "q": "'지난달 구독에 얼마 썼어?'에 모델이 숫자를 지어내지 않게 하려면?",
+      "a": "업무 '근거·정확도·투명성' 줄과 OpenAI 의 전문가 채점표.[3]"
+    },
+    {
+      "q": "사용자가 연결을 끊었습니다. 30일 안에 지웠다는 것을 어떻게 증명하나요? 대화 기록은요?",
+      "a": "도움말은 계좌 데이터는 지우되 대화·금융 기억은 남는다고 적었다.[4]"
+    },
+    {
+      "q": "대시보드가 느립니다. 매번 계산과 미리 집계 중 무엇을 고르고, 무엇을 포기하나요?",
+      "a": "자격 'API·데이터 모델·득실' 줄.[19]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Full Stack Software Engineer, ChatGPT Finances", "url": "https://jobs.ashbyhq.com/openai/26cfb873-f30a-4a13-b7b6-52833ea48ec9", "kind": "posting", "date": "2026-11", "note": "팀 소개·업무·요건·우대"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-11", "note": "기본급 범위·주식 제공·근무 형태(Hybrid)·부서(Applied AI Infrastructure)·게시일 2026-11-13"},
+    {"n": 3, "title": "OpenAI · ChatGPT for personal finance and budgeting", "url": "https://openai.com/index/personal-finance-chatgpt/", "kind": "company", "date": "2026-05-15", "note": "출시 글 + 2026-06-25·10-02 업데이트 — 데이터 범위·대시보드·전문가 채점표·삭제 약속"},
+    {"n": 4, "title": "OpenAI 도움말 · Finances in ChatGPT", "url": "https://help.openai.com/en/articles/20001222-finances-in-chatgpt", "kind": "company", "date": "2026-12", "note": "연결 흐름·연결 오류·할 수 없는 일·연결 해제와 30일 삭제·Experian 신용점수"},
+    {"n": 5, "title": "Plaid 고객 사례 · OpenAI", "url": "https://plaid.com/customer-stories/openai/", "kind": "company", "date": "2026", "note": "OpenAI 개인 금융 제품 책임자 인터뷰 — 몇 달 만에 수백만 계좌, 읽기 전용"},
+    {"n": 6, "title": "Plaid Docs · Transactions (/transactions/sync)", "url": "https://plaid.com/docs/transactions/", "kind": "reference", "note": "다른 곳의 공개 문서 — cursor·추가/수정/삭제·대기→확정·갱신 주기"},
+    {"n": 7, "title": "Plaid Docs · Link update mode", "url": "https://plaid.com/docs/link/update-mode/", "kind": "reference", "note": "재로그인·동의 만료 때 다시 연결하는 법"},
+    {"n": 8, "title": "Plaid Docs · Item errors", "url": "https://plaid.com/docs/errors/item/", "kind": "reference", "note": "ITEM_LOGIN_REQUIRED 등"},
+    {"n": 9, "title": "SiliconANGLE · OpenAI acquires AI financial planning startup Hiro Finance", "url": "https://siliconangle.com/2026/04/14/openai-acquires-ai-financial-planning-startup-hiro-finance/", "kind": "news", "date": "2026-04-14", "note": "Hiro 팀 합류, 창업자 이력, 앞선 Roi 인수"},
+    {"n": 10, "title": "TechCrunch · OpenAI launches ChatGPT for personal finance, will let you connect bank accounts", "url": "https://techcrunch.com/2026/05/15/openai-launches-chatgpt-for-personal-finance-will-let-you-connect-bank-accounts/", "kind": "news", "date": "2026-05-15"},
+    {"n": 11, "title": "OpenAI 채용 · Software Engineer, Full Stack — ChatGPT Voice", "url": "https://jobs.ashbyhq.com/openai/0d06daee-298b-4594-a67b-8955d07adb22", "kind": "posting", "date": "2026-11", "note": "같은 ChatGPT 의 풀스택 공고 — 비교"},
+    {"n": 12, "title": "OpenAI 채용 · Full Stack Software Engineer, ChatGPT ImageGen", "url": "https://jobs.ashbyhq.com/openai/6b47238e-025a-4350-b270-2f3564002fcc", "kind": "posting", "date": "2026-06", "note": "같은 ChatGPT 의 풀스택 공고 — 비교"},
+    {"n": 13, "title": "W3C · Web Content Accessibility Guidelines (WCAG) 2.2", "url": "https://www.w3.org/TR/WCAG22/", "kind": "reference"},
+    {"n": 14, "title": "Trustworthy Online Controlled Experiments", "url": "https://www.cambridge.org/universitypress/subjects/computer-science/knowledge-management-databases-and-data-mining/trustworthy-online-controlled-experiments-practical-guide-b-testing", "kind": "reference", "date": "2020", "note": "Kohavi·Tang·Xu, Cambridge University Press"},
+    {"n": 15, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "캘리포니아 급여 범위 공개 의무"},
+    {"n": 16, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+    {"n": 17, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+    {"n": 18, "title": "OpenAI API 문서 · Evals", "url": "https://platform.openai.com/docs/guides/evals", "kind": "company", "note": "모델 출력을 예시 묶음으로 재는 법"},
+    {"n": 19, "title": "데이터 중심 애플리케이션 설계", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "kind": "reference", "date": "2018", "note": "마틴 클레프만, 위키북스 — 파생 데이터·일관성·득실"},
+    {"n": 20, "title": "Google API Improvement Proposals (AIP)", "url": "https://google.aip.dev/", "kind": "reference", "note": "다른 곳의 공개 API 설계 지침 — 호환성(AIP-180) 등"},
+    {"n": 21, "title": "OpenTelemetry Documentation", "url": "https://opentelemetry.io/docs/", "kind": "reference", "note": "로그·지표·추적 표준"},
+    {"n": 22, "title": "OWASP Application Security Verification Standard (ASVS)", "url": "https://owasp.org/www-project-application-security-verification-standard/", "kind": "reference", "note": "웹 앱 보안 점검표"},
+    {"n": 23, "title": "Fundamentals of Data Visualization", "url": "https://clauswilke.com/dataviz/", "kind": "reference", "date": "2019", "note": "Claus O. Wilke, O'Reilly — 온라인 무료판"},
+    {"n": 24, "title": "Site Reliability Engineering (Google SRE book)", "url": "https://sre.google/sre-book/table-of-contents/", "kind": "reference", "date": "2016", "note": "SLO·사후 분석 — 온라인 무료판"}
+  ],
+  "caveat": "팀 안의 설계(동기화 구조·저장 방식·모델 도구·평가 세트)는 공개되지 않았습니다. OpenAI 의 출시 글·도움말·Plaid 고객 사례로 제품이 하는 일을 보였고, 동기화·재연결의 '보통 이런 것'은 OpenAI 가 쓴다고 밝힌 Plaid 의 공개 문서로 보였습니다. Plaid 의 어느 제품(거래·투자·부채)을 쓰는지는 공개되지 않아 거래 쪽만 예로 들었습니다. 코드 예시의 숫자는 가상입니다. 이 팀의 발표 영상은 찾지 못해 쓰지 않았습니다.",
+  "resources": [
+    {"id": "oa-finance", "title": "ChatGPT for personal finance and budgeting", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/personal-finance-chatgpt/", "why": "이 자리가 만드는 제품의 현재 모습과 업데이트 이력, 전문가 채점표 점수 — 지원 전에 먼저 읽는다."},
+    {"id": "oa-help-fin", "title": "Finances in ChatGPT (도움말)", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://help.openai.com/en/articles/20001222-finances-in-chatgpt", "why": "연결 오류·연결 해제·삭제·임시 대화 규칙 — 자격 '민감 데이터·신뢰' 줄을 제품이 어떻게 약속했는지 본다."},
+    {"id": "plaid-tx", "title": "Plaid Docs · Transactions", "by": "Plaid", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://plaid.com/docs/transactions/", "why": "업무 '금융 데이터 받기·맞추기' 줄의 실물 — cursor 로 이어 받기, 대기→확정, 웹훅. Sandbox 로 직접 돌려 볼 수 있다."},
+    {"id": "plaid-update", "title": "Plaid Docs · Link update mode", "by": "Plaid", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://plaid.com/docs/link/update-mode/", "why": "업무 '부분 실패·권한·동의' 줄 — 끊긴 연결을 다시 붙이는 흐름과 동의 만료 알림."},
+    {"id": "react-docs", "title": "React 공식 문서 (react.dev/learn)", "by": "Meta · React 팀", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://react.dev/learn", "why": "우대 'React/TypeScript' 줄 — 데이터 불러오기·로딩·오류 상태를 다루는 장이 대시보드 화면과 바로 닿는다."},
+    {"id": "ts-handbook", "title": "The TypeScript Handbook", "by": "Microsoft · TypeScript 팀", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.typescriptlang.org/docs/handbook/intro.html", "why": "계좌 상태(연결됨·확인 필요·동기화 중)를 유니온 타입으로 묶어 빠진 경우를 컴파일러가 잡게 하는 법."},
+    {"id": "wcag", "title": "WCAG 2.2", "by": "W3C", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.w3.org/TR/WCAG22/", "why": "업무 '접근 가능한 화면' 줄의 국제 기준 — 차트·금액을 누구나 읽게 하는 최소선."},
+    {"id": "wilke-dataviz", "title": "Fundamentals of Data Visualization", "by": "Claus O. Wilke · O'Reilly · 2019", "kind": "book", "lang": "en", "free": true, "level": "입문", "url": "https://clauswilke.com/dataviz/", "why": "우대 '대시보드·시각화' 줄 — 어떤 숫자를 어떤 차트로, 무엇이 오해를 만드나. 온라인 무료."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "자격 'API·데이터 모델·안정성·득실' 줄의 바탕 — 중복 메시지·멱등성·미리 집계한 데이터가 낡는 문제."},
+    {"id": "aip", "title": "Google API Improvement Proposals", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://google.aip.dev/", "why": "업무 'API 설계' 줄 — 자원 이름·목록 쪽 나누기·호환성을 깨지 않고 바꾸는 규칙을 짧은 글로."},
+    {"id": "otel", "title": "OpenTelemetry Documentation", "by": "CNCF · OpenTelemetry", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://opentelemetry.io/docs/", "why": "업무 '관측·경계 넘는 디버깅' 줄 — 화면에서 외부 연동까지 요청 하나를 추적으로 잇는 법."},
+    {"id": "sre-book", "title": "Site Reliability Engineering", "by": "Google · O'Reilly · 2016", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "업무 '성능 기준·운영 안전장치' 줄 — 목표 숫자(SLO) 정하기와 사후 분석. 온라인 무료판."},
+    {"id": "owasp-asvs", "title": "OWASP ASVS", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://owasp.org/www-project-application-security-verification-standard/", "why": "자격 '민감 데이터·보안' 줄 — 인증·접근 통제·데이터 보호를 점검표로 확인한다."},
+    {"id": "kohavi", "title": "Trustworthy Online Controlled Experiments", "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020", "kind": "book", "lang": "en", "level": "실무", "url": "https://www.cambridge.org/universitypress/subjects/computer-science/knowledge-management-databases-and-data-mining/trustworthy-online-controlled-experiments-practical-guide-b-testing", "why": "업무 '실험·지표' 줄 — 지표 정하기·보호 지표·흔한 함정."},
+    {"id": "oa-evals", "title": "Evals 가이드", "by": "OpenAI API 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://platform.openai.com/docs/guides/evals", "why": "업무 '정확도' 줄과 우대 '모델 출력을 쓰는 시스템' 줄 — 답 묶음으로 모델 품질을 재는 법."}
+  ],
+  "study_path": [
+    {"title": "제품 읽기", "time": "1주", "goal": "Finances 가 무엇을 받고, 보여 주고, 약속하는지 설명할 수 있다.", "resources": ["oa-finance", "oa-help-fin"], "task": "출시 글·도움말을 읽고 '받는 데이터 / 보여 주는 화면 / 할 수 없는 일 / 삭제 약속'을 표 하나로 정리한다."},
+    {"title": "계좌 동기화 서버", "time": "2~3주", "goal": "외부 거래 데이터를 cursor 로 이어 받고, 재시도해도 숫자가 안 틀리는 서버를 만든다.", "resources": ["plaid-tx", "plaid-update", "ddia-ko", "aip"], "task": "Plaid Sandbox(또는 가상 응답)로 거래를 받아 Postgres 에 쌓는다. 대기→확정·중복 수신·재로그인 오류를 테스트로 만든다."},
+    {"title": "대시보드 화면", "time": "2주", "goal": "로딩·오류·마지막 동기화 시각까지 갖춘 접근 가능한 대시보드를 만든다.", "resources": ["react-docs", "ts-handbook", "wcag", "wilke-dataviz"], "task": "위 서버에 붙는 React 화면 — 월별 지출 차트(옆에 숫자 표), 구독 목록, '확인 필요' 계좌 표시. 키보드만으로 끝까지 써 본다."},
+    {"title": "근거 있는 AI 답", "time": "2주", "goal": "모델이 우리 API 를 불러 계산하고, 답에 근거 거래를 붙이고, 평가 세트로 잰다.", "resources": ["oa-evals", "oa-finance"], "task": "'지난달 식비', '구독 합계' 같은 질문 20개와 정답을 만들고, 도구 호출로 답하게 한 뒤 맞힌 비율을 잰다."},
+    {"title": "운영과 실험 (선택)", "time": "1~2주", "goal": "추적·지표·경보를 붙이고 문구 A/B 실험 하나를 설계한다.", "resources": ["otel", "sre-book", "kohavi", "owasp-asvs"], "task": "동기화 작업에 추적·실패율 지표를 붙이고 SLO 를 정한다. 오류 로그에 금액이 새지 않는지 ASVS 항목으로 점검한다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $347K ~ $385K** 와 **주식 제공**이 적혀 있다 — 같은 ChatGPT 음성 풀스택 공고와 같은 범위",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $347,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $385,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "Software Engineer, Full Stack — ChatGPT Voice", "value": "연 $347,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 ChatGPT 의 풀스택 공고, 2026-11 게시 [2][11]"},
+      {"label": "Full Stack Software Engineer, ChatGPT ImageGen", "value": "연 $347,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 ChatGPT 의 풀스택 공고, 2026-06 게시 [2][12]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [15]. 기본급만이고 주식은 따로라, 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+      {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+      {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+      {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+      {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+      {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"}
+    ],
+    "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [16]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "note": "공고 근무지는 'San Francisco (Remote)'로 수집됐고, 채용 게시판의 근무 형태 칸은 'Hybrid'다 [2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [17]."
+  }
+}
