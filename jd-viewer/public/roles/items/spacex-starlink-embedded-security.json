@@ -4,7 +4,11 @@
  "role": "Starlink 임베디드 보안 엔지니어",
  "team": "Starlink · 보안",
  "jobs": [
-  "ats-greenhouse:spacex:8719863002"
+  "ats-greenhouse:spacex:8719863002",
+  "ats-greenhouse:spacex:8719854002",
+  "ats-greenhouse:spacex:8719859002",
+  "ats-greenhouse:spacex:8802897002",
+  "ats-greenhouse:spacex:8795658002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -72,6 +76,68 @@
     10,
     12,
     13
+   ],
+   "study": [
+    "tfa-tbb",
+    "dm-verity",
+    "quarkslab",
+    "bh-glitched"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build security infrastructure for Starshield, including cryptographic services and other security-critical services",
+   "short": "정부용 위성망(스타실드)의 장비 키·인증서를 만들고 소프트웨어에 서명해 주는 암호 서비스를 짓는 일.",
+   "why": "스타실드는 스타링크 기술을 정부 고객용으로 옮긴 사업이라[29][30] 같은 장비 신원·서명 체계가 필요합니다. 스타링크는 망 안의 모든 장비가 공개키 암호·서명된 인증서로 자신을 증명해야 한다고 밝혔습니다.[6] 다만 고객이 국가 안보 기관이라 키가 새면 피해가 훨씬 큽니다 — 정찰국(NRO)과 계약한 기밀 위성망이라는 보도가 있습니다.[31]",
+   "actually": {
+    "intro": "일의 모양은 위 Starlink 줄과 같고, 정부용이라 달라지는 점을 더했습니다. 회사 내부 구조는 공개되지 않았습니다.",
+    "items": [
+     "**장비 인증서 발급·폐기** — 장비마다 위조할 수 없는 신원을 주고, 문제가 생긴 장비는 신원을 끊는다.[6]",
+     "**펌웨어 서명** — 부팅 단계마다 서명과 해시를 확인하는 구조라 빌드마다 서명 서비스가 필요하다.[8][12]",
+     "**서명 키는 HSM 안에** — 키를 꺼낼 수 없는 전용 장비에 두고, 미국 정부 기준 FIPS 140-3 인증을 받는 것이 보통이다.[15]",
+     "**키 수명 관리** — 키 길이·교체 주기·폐기 절차는 NIST SP 800-57 이 기준이다.[17]",
+     "**기밀 구역 분리** — 정부 고객용 키는 상용 스타링크와 따로 관리해야 할 가능성이 크다. {추론}"
+    ]
+   },
+   "how_far": "신입 자리라 새 암호를 설계하는 일이 아니라 **검증된 라이브러리·HSM 을 엮어 서비스로 만들고 운영**하는 쪽입니다. {추론} 서명·인증서·TLS 가 각각 무엇을 막는지 말로 설명할 수 있는 것이 최소선입니다. {추론}",
+   "refs": [
+    6,
+    8,
+    12,
+    15,
+    17,
+    29,
+    30,
+    31
+   ],
+   "study": [
+    "realworld-crypto-ko",
+    "serious-crypto",
+    "sl-researchers"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop security features for Starshield systems, including our router, dish, gateways, and satellites",
+   "short": "스타실드의 라우터·안테나·지상국·위성 안에 들어가는 보안 기능을 직접 코드로 넣는 일.",
+   "why": "공고는 스타실드 팀이 우주에서 서로 이어지는 메시 네트워크(위성끼리 직접 연결하는 망)와 우주 접근을 보장하는 보안 시스템을 만든다고 소개합니다.[29] 스타링크는 손이 닿지 않는 위성에서 보안 부팅이 특히 중요하다고 했습니다.[6]",
+   "actually": {
+    "intro": "스타실드 장비의 내부는 공개되지 않았습니다. 같은 기술을 쓰는 스타링크 단말을 외부 연구자가 열어 본 구조로 보입니다.[29]",
+    "items": [
+     "**보안 부팅** — 켜질 때마다 다음 단계 소프트웨어의 서명을 확인한 뒤에만 실행한다.[6][12]",
+     "**파일 시스템 검증·암호화** — 실행 영역은 dm-verity(블록마다 해시 확인), 기록 영역은 디스크 암호화였다.[8][11][13]",
+     "**최소 권한** — 위성은 암호화된 사용자 트래픽만 보고, 단말은 정확한 위치 대신 칸(cell)만 알린다.[6]",
+     "**디버그 막기** — 공격이 알려진 뒤 업데이트가 eFuse(한 번 끊으면 되돌릴 수 없는 칩 안 퓨즈)를 끊어 시리얼 출력을 껐다.[8]"
+    ]
+   },
+   "how_far": "위 Starlink 줄의 보안 부팅 예제(서명 → 해시 두 번 확인)를 직접 돌려 보고, 어느 단계에서 왜 멈추는지 설명할 수 있으면 신입 최소선입니다. {추론} 기밀 장비의 세부는 인가를 받은 뒤에야 보게 됩니다. {추론}",
+   "refs": [
+    6,
+    8,
+    11,
+    12,
+    13,
+    29
    ],
    "study": [
     "tfa-tbb",
@@ -256,6 +322,24 @@
   },
   {
    "section": "qualification",
+   "quote": "Graduating in the class of 2026 or 2027",
+   "short": "2026년이나 2027년에 졸업하는(또는 막 졸업한) 사람을 뽑는 신입 공고라는 뜻.",
+   "why": "공고 제목에 '26/'27 신입이라고 적혀 있고, 급여도 레벨 1·2 로만 열려 있습니다.[29] 같은 업무의 경력 공고(Security Software Engineer, Starshield)는 따로 있습니다.[29]",
+   "actually": {
+    "items": [
+     "**급여** — 레벨 1 $130,000~$160,000, 레벨 2 $150,000~$195,000 이고, 레벨은 지식·학력·경험으로 정한다고 적었습니다.[29]",
+     "**Starlink 쪽 신입** — 같은 회사 Starlink 소프트웨어 보안 신입 공고도 같은 해 졸업생을 뽑습니다.[5]"
+    ]
+   },
+   "how_far": "졸업 연도 조건이라 공부로 채우는 줄이 아닙니다. 다만 아래 인가·ITAR 조건이 같이 붙어서 미국 국적·영주권이 없으면 졸업 연도가 맞아도 지원할 수 없습니다.[24][29]",
+   "refs": [
+    5,
+    24,
+    29
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Must be willing to work extended hours and weekends as needed",
    "short": "필요하면 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
    "why": "공고의 추가 요건으로 따로 적혀 있습니다.[1] SpaceX 의 다른 공고에도 같은 문구가 붙는 회사 공통 조건입니다.[4]",
@@ -263,6 +347,28 @@
    "refs": [
     1,
     4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 최고 기밀(Top Secret) 인가를 받아 유지해야 하고, 못 받으면 업무가 바뀌거나 고용이 끝날 수 있다는 조건.",
+   "why": "스타실드는 국가 안보용 사업이고,[30] 정찰국(NRO)과 계약한 기밀 위성망을 만든다는 보도도 있습니다.[31] 기밀 정보를 다루는 자리라 인가가 업무의 전제라고 공고가 적었습니다.[29]",
+   "actually": {
+    "items": [
+     "**지금 없어도 된다** — 입사 때 꼭 필요하지는 않지만, 제안을 받아들이면 바로 신청을 시작하라고 적었습니다.[29]",
+     "**절차** — 최고 기밀 인가는 보통 'Tier 5' 신원 조사를 거치고, 지원자는 SF-86 이라는 긴 신원 질문서를 씁니다.[33]",
+     "**유지** — 한 번 받고 끝이 아니라 정기 재조사를 받습니다. 미국 에너지부는 최고 기밀 수준 인가를 적어도 5년마다 다시 조사한다고 설명합니다.[32]",
+     "**못 받으면** — 업무 변경이나 고용 종료가 있을 수 있다고 공고가 밝혔습니다.[29]"
+    ]
+   },
+   "how_far": "개인이 공부로 채우는 줄이 아닙니다 — 고용주가 신청해 주고, 신원 조사를 통과할 이력(국적·해외 접촉·재정·법 위반 기록 등)이 필요합니다. {추론} 한국 국적만 가진 지원자에게는 사실상 닫힌 문입니다. {추론}",
+   "refs": [
+    29,
+    30,
+    31,
+    32,
+    33
    ]
   },
   {
@@ -420,6 +526,24 @@
     1,
     8,
     9
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance",
+   "short": "이미 유효한 최고 기밀·최고 기밀 SCI·에너지부 Q 인가가 있으면 우대.",
+   "why": "인가 신청에는 시간이 걸리므로 이미 가진 사람은 바로 기밀 업무에 들어갈 수 있습니다. {추론} 공고는 인가를 가진 사람이 기밀 사업에 정식 투입되면 기본급의 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[29]",
+   "actually": {
+    "items": [
+     "**SCI** — 최고 기밀 중에서도 따로 구분해 관리하는 정보에 접근하는 추가 자격입니다. {추론}",
+     "**DOE Q** — 미국 에너지부의 인가로, 최고 기밀과 같은 수준입니다.[32]",
+     "**자격 줄과의 관계** — 자격 줄은 '입사 뒤 받아 유지'이고, 이 우대 줄은 '이미 가진 것'입니다.[29]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 신입이 준비로 채울 수 없고, 군·정부·방산 경력이나 인턴에서 따라오는 것입니다. {추론}",
+   "refs": [
+    29,
+    32
    ]
   }
  ],
@@ -667,6 +791,82 @@
    "url": "https://github.com/KULeuven-COSIC/Starlink-FI",
    "kind": "reference",
    "note": "발표의 글리치 모드칩 설계·코드 공개본"
+  },
+  {
+   "n": 29,
+   "title": "SpaceX 채용 · New Graduate Engineer, Security Software - '26/'27 (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8802897002",
+   "kind": "posting",
+   "date": "2026-09-11 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인(12-10 갱신) — 스타실드 = 스타링크 기술·발사 능력으로 국가 안보 지원, 정부용, 지구 관측·통신·탑재체 호스팅, 우주 메시 네트워크. 업무 5줄은 Starlink 공고와 같은 꼴(제품 이름만 Starshield), 2026·2027 졸업, 최고 기밀 인가 필수, 레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000, 인가 보유자는 기밀 사업 투입 뒤 10%(연 최대 $20,000) 추가"
+  },
+  {
+   "n": 30,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅(검색 결과로 확인, 페이지는 스크립트로 그려져 본문을 직접 못 읽었다)"
+  },
+  {
+   "n": 31,
+   "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+   "url": "https://www.ksl.com/article/50952595",
+   "kind": "news",
+   "date": "2024-03-16",
+   "note": "스타실드가 2021년 정찰국(NRO)과 18억 달러 계약으로 기밀 위성망을 만든다는 익명 소식통 보도 — NRO 는 논평 거부"
+  },
+  {
+   "n": 32,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "date": "2026-03-05",
+   "note": "Q 는 최고 기밀과 같은 수준, Q·최고 기밀은 적어도 5년마다 재조사"
+  },
+  {
+   "n": 33,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5 조사(최고 기밀 등 고민감 직위)에는 SF-86 질문서(검색 결과로 확인)"
+  },
+  {
+   "n": 34,
+   "title": "SpaceX 채용 · Security Software Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8795658002",
+   "kind": "posting",
+   "date": "2026-09-10 게시 · 12-10 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — Starlink 공고와 업무·자격이 거의 같고 대상만 Starshield. 스타실드 = Starlink 기술·발사 능력으로 국가 안보 지원, 정부용, 지구 관측·통신·탑재체 호스팅, 우주 메시 네트워크. 최고 기밀 인가 조건 · 유효 인가 우대. 레벨 1 $130,000~$160,000 · 레벨 2 $150,000~$195,000"
+  },
+  {
+   "n": 35,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "Starlink 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅(페이지는 스크립트로 그려져 본문은 검색 결과로 확인)"
+  },
+  {
+   "n": 36,
+   "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+   "url": "https://www.ksl.com/article/50952595",
+   "kind": "news",
+   "date": "2024-03-16",
+   "note": "스타실드가 2021년 정찰국(NRO)과 18억 달러 계약으로 기밀 위성망을 만든다는 익명 소식통 보도 — NRO 는 논평 거부"
+  },
+  {
+   "n": 37,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "date": "2026-03-05",
+   "note": "Q 는 최고 기밀과 같은 수준, Q·최고 기밀은 적어도 5년마다 재조사"
+  },
+  {
+   "n": 38,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5 조사(최고 기밀 등 고민감 직위)에는 SF-86 질문서(검색 결과로 확인)"
   }
  ],
  "caveat": "Starlink 보안팀의 기술 블로그·발표 영상은 찾지 못했습니다. 회사 자료는 공고 다섯과 Starlink 가 2022년에 직접 낸 보안 문서(장비 대수·국가 수는 그때 숫자), 버그 바운티 규칙입니다. 단말 내부 구조는 외부 연구자(KU Leuven·Quarkslab)가 2021~2023년에 연 것이라 지금 하드웨어·펌웨어와 다를 수 있고, 공장 프로비저닝·암호 서비스의 구체 방식은 TF-A·NIST·TCG 같은 공개 기준으로 \"보통 이런 것\"을 보였습니다. 사고 대응은 NIST SP 800-61 을 참고 자료로만 달았습니다.[18]",
@@ -982,5 +1182,6 @@
   "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
   "near": "오스틴 동쪽 {추론}",
   "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Bastrop 의 SpaceX 시설을 텍사스 면허규제국 신고로 옮긴 지역 신문 기사다 [27]. 이 보안팀이 그 건물에 앉는지는 확인하지 않았다 {추론}."
- }
+ },
+ "updated_at": "2026-12-11"
 }
