@@ -1,0 +1,1303 @@
+{
+ "id": "openai-eda-cloud-developer-infrastructure",
+ "company": "OpenAI",
+ "role": "EDA Cloud & Developer Infrastructure Engineer",
+ "team": "Hardware · Silicon & Systems",
+ "jobs": [
+  "ats-ashby:OpenAI:4f2d9849-ad00-48d5-a22f-0cb943723999"
+ ],
+ "researched_at": "2026-12-11",
+ "tldr": {
+  "what": "OpenAI 자체 칩(첫 칩 Jalapeño)을 설계하는 엔지니어들이 쓰는 **개발 인프라**를 만듭니다 — 밤마다 도는 검증 회귀, 클라우드·HPC 클러스터, CI/CD, 결과 DB 와 모니터링, 설계자용 도구.[1] 칩을 설계하는 자리가 아니라 칩 설계가 빨리 돌게 하는 자리입니다.[1]",
+  "env": "Jalapeño 는 설계 시작부터 테이프아웃까지 9개월이 걸렸고[3], 회사는 AI 로 설계·측정·검증 고리를 줄였다고 밝혔습니다.[4] 공고는 Azure·Terraform/Bicep·Linux·Slurm·EDA 라이선스 서버를 듭니다.[1] EDA 작업은 한 해 수억 개 규모가 되기도 하고 저장소가 병목이 되기 쉽습니다.[7][8]",
+  "oneline": "칩 설계용 컴퓨트 팜을 소프트웨어로 다루는 플랫폼 엔지니어 — 반도체 경험은 우대일 뿐, 인프라 한 분야의 깊이가 먼저입니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build developer tools and workflows: Partner with hardware engineering teams to understand their development processes, identify bottlenecks, and build tooling, services",
+   "short": "칩 설계자들이 손으로 하던 반복 작업을 찾아 도구·서비스·API 로 바꿔 주는 일.",
+   "why": "이 자리는 OpenAI 하드웨어 조직의 Silicon & Systems 팀에 속하고, 공고는 RTL·검증·물리 설계·에뮬레이션 엔지니어의 개발 흐름을 받쳐 **반복 작업을 줄이고 더 빨리 돌게** 하는 것을 목표로 적었습니다.[1] 첫 칩 Jalapeño 는 설계 시작부터 테이프아웃(tape-out, 공장에 설계를 넘기는 순간)까지 9개월이 걸렸다고 회사가 밝혔고[3], 그 속도를 만든 것 중 하나로 '설계·측정·검증의 되돌이 고리를 줄인 것'을 꼽았습니다.[4] 도구가 느리면 그 고리가 길어집니다 {추론}.",
+   "actually": {
+    "intro": "회사가 내부 도구 이름을 공개하지 않아, 반도체 설계 인프라에서 보통 만드는 것으로 보였습니다.",
+    "items": [
+     "**작업 넣기 도구** — 설계자가 '이 블록을 이 설정으로 시뮬레이션' 한 줄로 작업을 넣으면, 뒤에서 스케줄러 제출·라이선스 확인·결과 경로 만들기를 대신한다 {추론}.",
+     "**결과 조회 API** — '지난밤 회귀에서 내 블록 몇 개 실패?'를 웹·CLI 로 바로 묻게 한다. 결과는 아래 데이터 줄의 DB 에서 읽는다 {추론}.",
+     "**설정·환경 고정** — 도구 버전·PDK(공정 설계 키트) 경로·환경 변수를 프로젝트마다 묶어, 같은 명령이 누구 자리에서도 같은 결과를 내게 한다 {추론}.",
+     "**AI 도구 붙이기** — 같은 조직의 'AI for Chip Design' 공고는 EDA 도구를 RTL 생성·검증·물리 설계 최적화 흐름에 엮는 인프라를 만든다고 적었다.[5] 이 자리의 도구·API 가 그 바탕이 된다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **설계자를 인터뷰해 병목 하나를 고르고, 그걸 없애는 작은 CLI·웹 서비스를 끝까지 만들어 쓰이게 한 경험**입니다 {추론}. 칩 설계를 직접 할 필요는 없지만, 그들이 매일 치는 명령(시뮬레이션·합성·타이밍 분석)이 무엇인지는 알아야 대화가 됩니다.[7]",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    7
+   ],
+   "study": [
+    "jalapeno-results",
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and scale regression infrastructure: Design, implement, and operate large-scale regression systems spanning job scheduling, execution, results collection, triage, and reporting",
+   "short": "밤마다 수천~수만 개 시뮬레이션을 돌리고, 결과를 모아 실패를 분류해 보고하는 체계를 만든다.",
+   "why": "칩은 테이프아웃 뒤에 고칠 수 없어서, 설계가 바뀔 때마다 검증 테스트를 통째로 다시 돌리는 **회귀(regression)**가 검증의 중심입니다 {추론}. Microsoft 는 EDA(전자 설계 자동화) 작업이 한 해에 **수억 개의 계산 작업**을 만든다고 적었고[7], OpenAI 는 Jalapeño 를 9개월 만에 만든 비결로 검증 고리를 줄인 것을 들었습니다.[4] 공고는 이 회귀를 '스케줄링·실행·결과 수집·분류(triage)·보고'까지 한 줄로 묶어 맡깁니다.[1]",
+   "actually": {
+    "items": [
+     "**스케줄링** — 테스트 × 무작위 시드(seed, 같은 테스트를 다른 입력으로 돌리는 번호) 조합을 Slurm 같은 스케줄러의 작업 배열로 넣는다.[11]",
+     "**실행** — 시뮬레이터 라이선스가 모자라면 작업이 기다리게 한다. Slurm 은 라이선스 수를 자원처럼 세어 작업에 붙일 수 있다.[10]",
+     "**결과 수집** — 작업마다 통과/실패·시간·메모리·커버리지(검증이 설계의 어디까지 건드렸나)를 DB 로 모은다 {추론}.",
+     "**분류** — 같은 원인의 실패를 한 묶음으로 묶어 '새 버그 3건, 인프라 문제 1건'으로 줄인다. 아래 예시.",
+     "**재현성** — 실패한 시드·도구 버전·설계 커밋을 같이 남겨, 누구든 같은 실패를 다시 볼 수 있게 한다 {추론}."
+    ]
+   },
+   "how_far": "인프라 엔지니어가 '무엇이 버그인가'를 판정하지는 않습니다 — 그건 검증 엔지니어 몫입니다 {추론}. 맡는 선은 **실패를 빨리·정확히 묶어 보여주고, 인프라 탓 실패(라이선스·디스크·노드 장애)를 설계 버그와 갈라 주는 것**입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    10,
+    11
+   ],
+   "study": [
+    "slurm-docs",
+    "cocotb",
+    "uvm"
+   ],
+   "flows": [
+    {
+     "caption": "밤 회귀 한 번 {추론}",
+     "steps": [
+      "설계 커밋 · 오늘 밤 기준",
+      "테스트 목록 × 시드 만들기",
+      "스케줄러 제출 · 라이선스 대기",
+      "시뮬레이션 실행",
+      "결과·로그 수집 → DB",
+      "실패 묶기(triage)",
+      "아침 보고 · 담당자에게"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "실패 로그를 원인별로 묶기",
+     "lang": "python",
+     "body": "시각·주소처럼 매번 바뀌는 값을 지우면 같은 원인이 한 줄로 모입니다. 라이선스 실패는 설계 버그가 아니라 인프라 문제로 따로 셉니다. 직접 돌린 출력입니다.",
+     "code": "import re\nfrom collections import Counter\n\nlogs = [\n    (\"axi_burst_test\", 1734, \"UVM_ERROR @ 18342ns: scoreboard mismatch addr=0x4f20 exp=0x11 got=0x13\"),\n    (\"axi_burst_test\", 9921, \"UVM_ERROR @ 90211ns: scoreboard mismatch addr=0x8a10 exp=0x2c got=0x2e\"),\n    (\"dma_stress\",     4410, \"UVM_FATAL @ 512ns: timeout waiting for dma_done\"),\n    (\"noc_random\",     2277, \"UVM_ERROR @ 77001ns: scoreboard mismatch addr=0x0040 exp=0xff got=0xfd\"),\n    (\"dma_stress\",     8008, \"license checkout failed: feature sim_feat (-4) max users reached\"),\n    (\"noc_random\",     3141, \"UVM_FATAL @ 1203ns: timeout waiting for dma_done\"),\n]\n\ndef signature(msg: str) -> str:\n    s = re.sub(r\"@ \\d+ns\", \"@ <t>\", msg)      # 시각 지우기\n    s = re.sub(r\"0x[0-9a-f]+\", \"<hex>\", s)    # 주소·값 지우기\n    return s\n\nbuckets = Counter(signature(m) for _, _, m in logs)\nfor sig, n in buckets.most_common():\n    kind = \"인프라\" if \"license\" in sig else \"설계/검증\"\n    print(f\"{n}건 [{kind}] {sig}\")\n\n# 출력\n# 3건 [설계/검증] UVM_ERROR @ <t>: scoreboard mismatch addr=<hex> exp=<hex> got=<hex>\n# 2건 [설계/검증] UVM_FATAL @ <t>: timeout waiting for dma_done\n# 1건 [인프라] license checkout failed: feature sim_feat (-4) max users reached"
+    }
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own CI/CD infrastructure: Build and maintain automated pipelines for infrastructure, developer tooling, and cluster configurations, enabling safe deployments, testing, and continuous improvement.",
+   "short": "인프라·도구·클러스터 설정을 바꿀 때마다 자동으로 시험하고 안전하게 배포하는 파이프라인을 맡는다.",
+   "why": "공고는 CI/CD 를 앱 코드가 아니라 **인프라·개발 도구·클러스터 설정**에 거는 일로 적었습니다.[1] 회귀 체계 자체가 수많은 설계자가 매일 쓰는 서비스라, 설정 한 줄을 잘못 배포하면 밤 회귀 전체가 멈춥니다 {추론}. 그래서 설정도 코드처럼 리뷰·시험·단계 배포를 거칩니다.[14]",
+   "actually": {
+    "items": [
+     "**인프라 코드 시험** — Terraform 변경은 `plan` 결과를 PR 에 붙여 사람이 본 뒤 `apply` 한다.[14]",
+     "**도구 배포** — 작업 넣기 CLI·결과 API 같은 내부 도구를 테스트 → 스테이징 → 운영 순서로 낸다 {추론}.",
+     "**클러스터 설정** — 스케줄러 설정·노드 이미지를 바꿀 때 작은 노드 묶음에 먼저 올려 본다 {추론}.",
+     "**도구** — 공고가 든 Jenkins·Buildkite·GitHub Actions 는 모두 파이프라인을 파일(코드)로 적는다.[16][17][18]"
+    ]
+   },
+   "how_far": "최소선은 **Terraform 이나 설정 파일 변경을 PR → 자동 검사 → 승인 → 배포로 흘린 파이프라인을 직접 만들어 본 것**입니다 {추론}. 도구 이름보다 '어떻게 하면 잘못된 변경이 운영에 닿기 전에 걸리나'를 설명할 수 있어야 합니다.",
+   "refs": [
+    1,
+    14,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "terraform-docs",
+    "jenkins-pipeline",
+    "gh-actions"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Scale cloud and HPC environments: Design, provision, and operate cloud infrastructure and high-performance compute clusters, optimizing scheduling, capacity, reliability",
+   "short": "칩 설계 작업을 돌릴 클라우드·HPC 클러스터를 만들고, 대기·용량·고장·비용을 함께 맞춘다.",
+   "why": "EDA 작업은 크기가 제각각입니다 — Microsoft 는 서명(signoff) 단계 한 블록에 메모리 수백 GB 가 들 수 있다고 적었고, 시뮬레이션·타이밍 분석·물리 검증이 CPU 세대만 바꿔도 1.3~4.15배 빨라졌다고 했습니다.[7] 공고는 클라우드(가능하면 Azure)와 HPC 를 둘 다 맡기며 스케줄링·용량·안정성·비용을 같이 최적화하라고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**노드 종류 나누기** — 메모리가 큰 노드(타이밍·물리 검증), 코어가 많은 노드(시뮬레이션)를 따로 두고 작업을 맞는 곳에 보낸다.[7]",
+     "**자동 늘리고 줄이기** — Azure CycleCloud 같은 도구는 Slurm 대기열을 보고 노드를 켜고 끈다.[9] 1년 최고치에 맞춰 사 두지 않고 그때 필요한 만큼 쓴다.[7]",
+     "**우선순위** — 테이프아웃 직전 팀과 평소 팀이 같은 클러스터를 쓰면, 공정 분배(fairshare) 가중치로 순서를 정한다.[12]",
+     "**비용** — 라이선스가 놀면 노드도 노는 것이라, 라이선스 수와 노드 수를 같이 맞춘다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 **Slurm 클러스터를 작게라도 직접 세워 작업을 넣고, 대기 시간·노드 사용률을 재 본 경험**입니다 {추론}. 클라우드 쪽은 VM 크기·자동 확장·예산 경보를 Terraform 으로 만들 줄 알면 됩니다.[9][14]",
+   "refs": [
+    1,
+    7,
+    9,
+    12,
+    14
+   ],
+   "study": [
+    "slurm-docs",
+    "cyclecloud-slurm",
+    "azure-eda-cobalt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build data infrastructure and observability: Develop data pipelines, databases, and monitoring systems that provide visibility into regression results, infrastructure health, resource utilization",
+   "short": "회귀 결과·인프라 상태·자원 사용률을 한눈에 보게 데이터 파이프라인·DB·모니터링을 만든다.",
+   "why": "공고는 '회귀 결과, 인프라 건강, 자원 사용률, 엔지니어링 효율'을 보이게 하라고 적었습니다.[1] 테스트가 수만 개면 '어제보다 나아졌나'는 숫자로만 답할 수 있습니다 {추론}. 반도체 조직이 하는 일은 보통 통과율 추이·대기 시간·라이선스 사용률 같은 지표를 날마다 쌓는 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**결과 DB** — 회귀 한 번 = 실행 1행, 테스트 결과 = 수만 행. 실패 묶음·커밋·도구 버전을 키로 건다 {추론}.",
+     "**지표 수집** — 노드·스케줄러·라이선스 서버 숫자를 Prometheus 같은 시계열 DB 로 모은다.[25]",
+     "**대시보드** — 블록별 통과율, 테스트 하나의 평균 시간, 대기열 길이, 라이선스 거절 횟수 {추론}.",
+     "**경보** — 사람이 봐야 할 것만 울리게 한다 — 증상(회귀가 아침까지 안 끝남) 중심으로.[24]"
+    ]
+   },
+   "how_far": "최소선은 **작업 결과를 정규화된 표로 설계하고, 하루 단위 추이 쿼리와 대시보드 하나를 만들 수 있는 정도**입니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    25
+   ],
+   "study": [
+    "prometheus",
+    "sre-book",
+    "postgres-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive platform reliability and operational excellence: Troubleshoot complex infrastructure issues, improve monitoring and alerting, automate recovery processes, and build systems that are resilient",
+   "short": "복잡한 장애를 끝까지 파고, 경보를 다듬고, 복구를 자동으로 만들어 다시 안 터지게 한다.",
+   "why": "회귀가 밤새 도는 체계에서는 노드 하나·파일 서버 하나가 느려져도 수천 작업이 함께 늦어집니다 {추론}. Microsoft 는 EDA 저장소가 수천 작업이 동시에 같은 파일을 만지는 탓에 **병목이 되기 쉽고**, 그게 회귀 주기와 라이선스 비용까지 늘린다고 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**자원부터 보기** — CPU·메모리·디스크·네트워크마다 사용률·포화·오류를 차례로 본다(USE 방법).[23]",
+     "**자동 복구** — 작업이 노드 문제로 죽으면 그 노드를 빼고(drain) 작업을 다시 넣는다 {추론}.",
+     "**사후 검토** — 원인·영향·재발 방지를 남기고 책임을 묻지 않는다.[24]",
+     "**당직 줄이기** — 반복되는 경보는 자동화하거나 없앤다.[24]"
+    ]
+   },
+   "how_far": "최소선은 **'느리다'는 신고를 받아 지표 → 로그 → 원인 → 고침 → 재발 방지까지 한 번 끝낸 이야기**를 말할 수 있는 것입니다 {추론}.",
+   "refs": [
+    8,
+    23,
+    24
+   ],
+   "study": [
+    "use-method",
+    "sre-book",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate across hardware and software teams: Work directly with engineers across RTL, verification, physical design, emulation",
+   "short": "RTL·검증·물리 설계·에뮬레이션·소프트웨어 엔지니어 옆에서 그들의 흐름을 같이 고쳐 간다.",
+   "why": "OpenAI 는 Jalapeño 가 모델·소프트웨어·하드웨어를 함께 설계한 결과라고 했고[3], 공고도 하드웨어와 소프트웨어 엔지니어가 한 팀으로 묶여 있다고 적었습니다.[1] 인프라 쪽 사람이 각 단계의 말을 알아들어야 요구가 정확해집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**RTL**(회로를 코드로 적은 것) — 린트·합성 시험을 빨리 돌리고 싶어 한다 {추론}.",
+     "**검증** — 회귀 규모·시드 수·커버리지 모으기.[26][28]",
+     "**물리 설계** — 배치·배선(PNR)·타이밍·전력 분석. 메모리가 큰 노드가 필요하다.[6][7]",
+     "**에뮬레이션** — 전용 장비라 예약·대기열 관리가 따로 필요하다 {추론}.",
+     "**소프트웨어** — 칩 위에서 돌 커널·컴파일러 팀. Jalapeño 는 Codex 로 공개 모델 세 개를 두 달 안에 올렸다.[4]"
+    ]
+   },
+   "how_far": "칩 단계마다 '무엇을 입력받아 무엇을 내는지, 얼마나 오래·크게 도는지'를 한 줄로 말할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    6,
+    7,
+    26,
+    28
+   ],
+   "study": [
+    "azure-eda-cobalt",
+    "verilator",
+    "cocotb"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong software engineering fundamentals, with proficiency in Python or a similar programming language and experience building reliable automation, tools, or infrastructure services.",
+   "short": "Python 같은 언어로 믿을 만한 자동화·도구·인프라 서비스를 만들어 본 사람이어야 한다.",
+   "why": "위 업무가 전부 '도구를 만든다'로 끝납니다 — 회귀 체계·API·데이터 파이프라인.[1] 반도체 쪽 스크립트는 셸·Tcl·Perl 로 흩어져 있기 쉬워서, 테스트 있는 Python 서비스로 다시 짜는 일이 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**재시도·시간 제한** — 스케줄러·라이선스 서버를 부를 때 실패를 전제로 짠다 {추론}.",
+     "**테스트** — 도구에도 단위 테스트를 단다.[29]",
+     "**배포 가능한 꼴** — 패키지·버전·설정 분리 {추론}."
+    ]
+   },
+   "how_far": "최소선은 실무 수준의 Python 입니다.",
+   "refs": [
+    1,
+    29
+   ],
+   "study": [
+    "swe-google-ko"
+   ],
+   "level": {
+    "basic": "함수·클래스·예외·subprocess·파일 다루기",
+    "work": "CLI·작은 웹 API·DB 접근·테스트·패키징",
+    "team": "수만 작업을 다루는 서비스 — 동시성·재시도·멱등성(여러 번 해도 결과가 같은 것) {추론}"
+   }
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring deep technical expertise in at least one area of infrastructure engineering, such as Linux/HPC environments, cloud infrastructure, CI/CD systems, storage, networking, or EDA development workflows.",
+   "short": "Linux/HPC·클라우드·CI/CD·저장소·네트워크·EDA 흐름 중 한 분야는 깊이 아는 사람이어야 한다.",
+   "why": "공고는 '전부'가 아니라 '적어도 하나'를 깊게 요구하고, 나머지로 넓혀 갈 사람을 찾는다고 적었습니다.[1] 깊은 분야 하나가 있으면 다른 분야 장애도 같은 방식으로 파고들 수 있다는 판단으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Linux/HPC** — 스케줄러·노드 이미지·성능 분석.[23]",
+     "**저장소** — EDA 의 수많은 작은 파일과 메타데이터 부하.[8]",
+     "**EDA 흐름** — 시뮬레이션·합성·타이밍·물리 검증 단계를 안다.[7]"
+    ]
+   },
+   "how_far": "이력서에서 '이 분야는 내가 장애를 끝까지 판다'고 말할 칸 하나를 분명히 하는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    23
+   ],
+   "study": [
+    "sysperf",
+    "anf-eda"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience designing, deploying, and operating cloud infrastructure, preferably Azure, with familiarity in infrastructure-as-code tools such as Terraform or Bicep.",
+   "short": "클라우드(가능하면 Azure)를 설계·운영해 봤고 Terraform·Bicep 같은 코드형 인프라를 써 봤어야 한다.",
+   "why": "OpenAI 의 칩 설계 흐름이 어떤 클라우드에 있는지는 공개되지 않았지만, 공고가 Azure 와 Bicep(Azure 전용 인프라 언어)을 콕 집었습니다.[1][15] Azure 는 EDA 작업용 VM·저장소·Slurm 자동화를 직접 안내합니다.[7][8][9]",
+   "actually": {
+    "items": [
+     "**코드형 인프라(IaC)** — 네트워크·VM·저장소를 파일로 적고 리뷰해 만든다.[14][15]",
+     "**상태 관리** — Terraform 상태 파일을 원격에 두고 잠근다.[14]",
+     "**Azure 쪽** — CycleCloud Workspace for Slurm 이 클러스터를 템플릿으로 세운다.[9]"
+    ]
+   },
+   "how_far": "최소선은 **Terraform 으로 VM 묶음·네트워크·저장소를 만들고 지웠다 다시 만들 수 있는 정도**입니다 {추론}. Azure 를 안 써 봤어도 AWS·GCP 경험이면 개념은 같습니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    14,
+    15
+   ],
+   "study": [
+    "terraform-docs",
+    "tf-up",
+    "bicep-docs",
+    "cyclecloud-slurm"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong Linux systems knowledge, including processes, filesystems, networking, permissions, performance troubleshooting, and system administration.",
+   "short": "프로세스·파일시스템·네트워크·권한·성능 문제까지 Linux 를 깊게 다룰 줄 알아야 한다.",
+   "why": "EDA 도구는 거의 다 Linux 에서 돌고, 회귀 노드도 Linux 입니다 {추론}. 공고는 시스템 관리와 성능 문제 해결을 함께 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**프로세스** — 좀비·메모리 초과로 죽은 작업(OOM) 찾기 {추론}.",
+     "**파일시스템** — NFS 마운트가 느릴 때 메타데이터 부하인지 대역폭인지 가르기.[8]",
+     "**권한** — 프로젝트별 그룹·디렉터리 권한(사용자 계정은 아래 신원 줄).[19]",
+     "**성능** — `top`·`vmstat`·`iostat` 로 USE 지표 보기.[23]"
+    ]
+   },
+   "how_far": "최소선은 **느린 서버 하나를 받아 CPU·메모리·디스크·네트워크 중 어디가 막혔는지 10분 안에 가를 수 있는 정도**입니다.[23]",
+   "refs": [
+    1,
+    8,
+    19,
+    23
+   ],
+   "study": [
+    "sysperf",
+    "use-method"
+   ],
+   "level": {
+    "basic": "셸·프로세스·파일 권한·systemd",
+    "work": "NFS·네트워크 문제·성능 도구(top·iostat·perf)",
+    "team": "수천 노드 HPC — 노드 이미지·스케줄러·공유 저장소 장애 {추론}"
+   }
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience building and maintaining CI/CD pipelines using tools such as Jenkins, Buildkite, GitHub Actions, or similar platforms.",
+   "short": "Jenkins·Buildkite·GitHub Actions 같은 도구로 CI/CD 파이프라인을 만들고 지켜 봤어야 한다.",
+   "why": "업무 셋째 줄(인프라·도구 CI/CD)과 짝인 요건입니다.[1] 세 도구 모두 파이프라인을 저장소 안 파일로 적습니다.[16][17][18]",
+   "actually": {
+    "items": [
+     "**파이프라인을 코드로** — Jenkinsfile·워크플로 YAML.[16][17]",
+     "**러너 관리** — 빌드 일꾼 기계를 늘리고 줄이기.[18]",
+     "**실패 읽기** — 흔들리는 단계(flaky)를 따로 표시 {추론}."
+    ]
+   },
+   "how_far": "도구 하나라도 '처음부터 세워 팀이 쓰게 한' 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    16,
+    17,
+    18
+   ],
+   "study": [
+    "jenkins-pipeline",
+    "gh-actions",
+    "buildkite-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are comfortable debugging complex distributed infrastructure problems, identifying root causes, and implementing durable solutions.",
+   "short": "여러 기계에 걸친 복잡한 장애에서 근본 원인을 찾아 오래가는 해결책을 넣을 줄 알아야 한다.",
+   "why": "스케줄러·라이선스 서버·공유 저장소·노드가 얽혀 있어서, 한 증상(회귀가 늦게 끝남)의 원인이 여러 층에 있을 수 있습니다 {추론}. 저장소가 병목이 되면 라이선스 비용까지 늘어난다는 Microsoft 글이 그 예입니다.[8]",
+   "actually": {
+    "items": [
+     "**층 가르기** — 작업 → 노드 → 저장소 → 라이선스 서버 → 네트워크 순으로 의심 {추론}.",
+     "**재발 방지** — 고친 뒤 경보·자동 복구를 넣는다.[24]"
+    ]
+   },
+   "how_far": "최소선은 사후 검토 문서 하나를 써 본 경험입니다.[24]",
+   "refs": [
+    8,
+    24
+   ],
+   "study": [
+    "sre-book",
+    "use-method"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy working closely with engineering teams to understand technical requirements and translate them into scalable, practical infrastructure solutions.",
+   "short": "엔지니어들의 요구를 듣고 실제로 쓸 만한, 크게 키울 수 있는 인프라로 옮길 줄 알아야 한다.",
+   "why": "고객이 사내 하드웨어 엔지니어입니다.[1] '시뮬레이션이 느리다'는 말 뒤에 대기열·라이선스·저장소 중 무엇이 있는지 찾아내야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**요구를 숫자로** — '느리다' → '대기 40분, 실행 10분' 처럼 잰다 {추론}.",
+     "**작게 먼저** — 한 팀과 시범 → 전사 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '요구 → 측정 → 설계 → 결과 숫자' 순서로 한 사례를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Take ownership of systems end to end, from initial design and implementation through deployment, monitoring, and ongoing operational improvements.",
+   "short": "설계부터 구현·배포·모니터링·꾸준한 개선까지 시스템 하나를 끝까지 책임지는 사람이어야 한다.",
+   "why": "공고는 인프라를 '맡는다(own)'고 여러 번 적었습니다.[1] 만들고 넘기는 자리가 아니라, 돌리고 고치는 것까지 맡는 자리입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**운영 포함** — 당직·경보·용량 계획 {추론}.",
+     "**문서** — 사용법·장애 대응 절차.[24]"
+    ]
+   },
+   "how_far": "이력서에 '내가 만든 것을 1년 넘게 운영했다'는 줄이 있으면 강합니다 {추론}.",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring strong technical judgment, clear communication, and a collaborative approach to solving ambiguous engineering challenges.",
+   "short": "답이 정해지지 않은 문제에서 판단을 내리고 분명히 말하며 같이 푸는 사람이어야 한다.",
+   "why": "칩 개발은 하드웨어·소프트웨어·벤더(Broadcom 등)가 얽혀 있습니다.[3] 무엇을 먼저 고칠지 정할 때 근거를 대고 설득해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**결정 기록** — 왜 이 방법을 골랐는지 짧은 설계 문서로 남긴다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 두 선택지의 득실을 비교해 하나를 고르는 연습이면 됩니다 {추론}.",
+   "refs": [
+    3
+   ],
+   "study": [
+    "swe-google-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Are curious about hardware development and excited to expand your technical expertise across infrastructure, silicon design workflows, and developer productivity.",
+   "short": "하드웨어 개발이 궁금하고, 칩 설계 흐름까지 실력을 넓혀 가고 싶은 사람이어야 한다.",
+   "why": "공고는 칩 경험을 필수가 아니라 우대로 두고, 대신 '궁금해하는 사람'을 적었습니다.[1] 소프트웨어 인프라 출신이 들어와 칩 흐름을 배우는 길을 열어 둔 것입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**배울 것** — 칩 설계 단계(RTL → 검증 → 합성 → 배치·배선 → 서명).[6][7]",
+     "**직접 해 볼 것** — 오픈소스 시뮬레이터(Verilator)·Python 검증 틀(cocotb)로 작은 회로 시험.[26][27]"
+    ]
+   },
+   "how_far": "지원 전에 작은 회로 하나를 cocotb 로 시험해 보고 회귀를 돌려 본 경험이 있으면 대화가 달라집니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    26,
+    27
+   ],
+   "study": [
+    "verilator",
+    "cocotb",
+    "jalapeno-results"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting ASIC or semiconductor development environments, including EDA workflows, design verification, physical design, emulation, or formal verification.",
+   "short": "ASIC·반도체 설계 환경(EDA·검증·물리 설계·에뮬레이션·정형 검증)을 받쳐 본 경험이면 더 좋다.",
+   "why": "이 경험이 있으면 설계자의 말을 통역 없이 알아듣습니다 {추론}. 정형 검증(formal, 수학적으로 모든 경우를 증명)은 시뮬레이션과 달리 계산량이 급히 늘어 큰 메모리 노드가 필요하기 쉽습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**검증 환경** — UVM(검증 표준 틀) 기반 회귀.[28]",
+     "**물리 설계** — PNR·LEC(논리 동등성 검사)·전력 분석.[6]"
+    ]
+   },
+   "how_far": "없어도 지원은 됩니다(우대) — 대신 위 '하드웨어가 궁금한 사람' 줄을 행동으로 보이면 됩니다 {추론}.",
+   "refs": [
+    6,
+    28
+   ],
+   "study": [
+    "uvm",
+    "azure-eda-cobalt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating large-scale HPC clusters or workload schedulers such as Slurm.",
+   "short": "큰 HPC 클러스터나 Slurm 같은 작업 스케줄러를 운영해 봤으면 더 좋다.",
+   "why": "회귀·물리 설계 작업은 모두 스케줄러를 거칩니다.[7][11] Azure 도 EDA·HPC 용으로 Slurm 클러스터를 세우는 도구를 따로 둡니다.[9]",
+   "actually": {
+    "items": [
+     "**작업 배열** — 시드 1,000개를 한 번에 제출.[11]",
+     "**공정 분배** — 팀·프로젝트별 우선순위.[12]",
+     "**라이선스 자원** — 라이선스 수만큼만 동시에 돌리기.[10]"
+    ]
+   },
+   "how_far": "Slurm 을 노트북·VM 두세 대로 세우고 sbatch·squeue·sacct 를 써 봤으면 첫걸음은 됩니다 {추론}.",
+   "refs": [
+    7,
+    9,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "slurm-docs",
+    "cyclecloud-slurm"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with compute farms, regression frameworks, build systems, and hardware development toolchains.",
+   "short": "컴퓨트 팜·회귀 틀·빌드 시스템·하드웨어 개발 도구 사슬을 알면 더 좋다.",
+   "why": "컴퓨트 팜(compute farm)은 반도체 회사가 EDA 작업을 돌리는 공용 서버 무리를 부르는 말입니다 {추론}. 회귀 틀은 그 위에서 테스트 목록·시드·결과를 다루는 소프트웨어입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**회귀 틀** — 테스트 목록 → 작업 → 결과 DB(업무 둘째 줄).[1]",
+     "**도구 사슬** — 시뮬레이터·합성·타이밍·물리 검증 도구와 그 버전.[7]"
+    ]
+   },
+   "how_far": "오픈소스(Verilator + cocotb)로 작은 회귀 틀을 만들어 보면 개념은 잡힙니다.[26][27]",
+   "refs": [
+    1,
+    7,
+    26,
+    27
+   ],
+   "study": [
+    "verilator",
+    "cocotb"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with enterprise identity and authentication systems, such as Entra ID, OpenLDAP, FreeIPA, or SSSD.",
+   "short": "Entra ID·OpenLDAP·FreeIPA·SSSD 같은 기업용 신원·인증 체계를 다뤄 봤으면 더 좋다.",
+   "why": "HPC 노드 수천 대가 같은 사용자·그룹을 알아야 공유 저장소 권한과 작업 소유자가 맞습니다 {추론}. 클라우드 계정(Entra ID)과 Linux 노드(LDAP·SSSD)를 잇는 일이 따로 생깁니다.[19][21]",
+   "actually": {
+    "items": [
+     "**SSSD** — Linux 가 LDAP·Kerberos 같은 원격 신원 저장소에서 사용자를 찾게 해 주는 서비스.[19]",
+     "**FreeIPA** — LDAP·Kerberos·DNS 를 묶은 오픈소스 신원 관리.[20]",
+     "**Entra Domain Services** — Azure 에서 LDAP·Kerberos 를 관리형으로 제공.[21]",
+     "**칩 설계 자료 보호** — 프로젝트별 접근 제한. 수출 통제 줄과도 닿는다 {추론}."
+    ]
+   },
+   "how_far": "Linux VM 두 대를 FreeIPA 에 붙여 같은 계정으로 로그인되게 해 보면 됩니다 {추론}.",
+   "refs": [
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "freeipa-sssd"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing and operating relational databases such as PostgreSQL or MySQL, including schema design, migrations, query optimization, and backups.",
+   "short": "PostgreSQL·MySQL 을 설계·마이그레이션·쿼리 튜닝·백업까지 운영해 봤으면 더 좋다.",
+   "why": "회귀 결과·자원 사용 기록이 DB 에 쌓입니다(업무 다섯째 줄).[1] 하룻밤 수만 행이 쌓이면 표 설계와 색인이 곧 대시보드 속도입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**표 설계** — 실행·테스트 결과·실패 묶음을 나눈다 {추론}.",
+     "**마이그레이션** — 운영 중인 표에 열을 더할 때 순서.[22]",
+     "**백업** — 덤프·연속 보관(WAL) 복구 시험.[22]"
+    ]
+   },
+   "how_far": "백업에서 실제로 복구해 본 적이 있는지가 면접에서 갈리는 지점입니다 {추론}.",
+   "refs": [
+    1,
+    22
+   ],
+   "study": [
+    "postgres-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with distributed systems components, including message queues, caching layers, artifact storage, and backend services.",
+   "short": "메시지 큐·캐시·산출물 저장소·백엔드 서비스 같은 분산 시스템 부품을 알면 더 좋다.",
+   "why": "작업 결과를 모을 때 수천 작업이 동시에 DB 에 쓰면 몰립니다 — 큐를 끼우는 이유입니다 {추론}. 큰 산출물(파형 덤프·설계 DB)은 DB 가 아니라 산출물 저장소에 두고 경로만 남깁니다.[7]",
+   "actually": {
+    "items": [
+     "**큐** — 작업 끝 → 메시지 → 수집기 {추론}.",
+     "**산출물** — 파형·로그를 보관 기간별로 {추론}."
+    ]
+   },
+   "how_far": "큐 하나를 끼워 '쓰기 몰림'을 푼 작은 예를 만들어 보면 됩니다 {추론}.",
+   "refs": [
+    7
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high-performance storage systems, data movement optimization, or large-scale compute infrastructure.",
+   "short": "고성능 저장소·데이터 이동 최적화·대규모 컴퓨트 인프라를 다뤄 봤으면 더 좋다.",
+   "why": "EDA 저장소는 수천 작업이 동시에 수백만 개의 작은 파일을 만지는 탓에 병목이 되기 쉽습니다.[8] Microsoft 는 EDA 섞인 부하 시험(SPECstorage EDA_BLENDED)에서 작업 17,280개를 응답 0.60ms 로 받았다고 발표했습니다.[8]",
+   "actually": {
+    "items": [
+     "**메타데이터 부하** — 앞단(시뮬레이션)은 작은 파일 열기·닫기, 뒷단(물리 설계)은 큰 파일 읽기.[8]",
+     "**데이터 이동** — 설계 DB 를 노드 가까이 복사·캐시 {추론}."
+    ]
+   },
+   "how_far": "NFS 위에서 작은 파일 1만 개 만들기와 큰 파일 하나 쓰기의 시간을 재 비교해 보면 감이 옵니다 {추론}.",
+   "refs": [
+    8
+   ],
+   "study": [
+    "anf-eda",
+    "sysperf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience managing EDA license servers, license utilization, or other shared infrastructure resources in hardware development environments.",
+   "short": "EDA 라이선스 서버와 라이선스 사용률 같은 공용 자원을 관리해 봤으면 더 좋다.",
+   "why": "EDA 도구는 동시에 쓸 수 있는 자리(seat) 수로 사는 경우가 많아, 라이선스가 곧 비싼 공용 자원입니다 {추론}. 업계 표준 라이선스 관리자 FlexNet 은 `lmstat` 같은 도구로 누가 몇 자리를 쓰는지 봅니다.[13] Slurm 은 라이선스를 작업 자원으로 셀 수 있지만 라이선스 서버와 자동으로 맞추지는 않아서 사이트가 이어 붙여야 합니다.[10]",
+   "actually": {
+    "items": [
+     "**사용률 보기** — 시간대별 최고치·거절(자리 없음) 횟수 {추론}.",
+     "**스케줄러와 맞추기** — 자리 수보다 많은 작업을 동시에 돌리지 않게.[10]",
+     "**서버 이중화** — 라이선스 서버가 죽으면 전 회귀가 멈춘다.[13]"
+    ]
+   },
+   "how_far": "아래 예시처럼 '자리 수를 늘리면 대기가 얼마나 줄까'를 기록으로 계산해 보는 것이 첫걸음입니다 {추론}.",
+   "refs": [
+    10,
+    13
+   ],
+   "study": [
+    "flexnet-guide",
+    "slurm-docs"
+   ],
+   "examples": [
+    {
+     "title": "라이선스 자리 수와 대기 시간",
+     "lang": "python",
+     "body": "작업 8개가 겹쳐 들어오면 동시에 4자리가 필요한데 3자리뿐이면 모두 합쳐 3시간을 기다립니다. 직접 돌린 출력입니다.",
+     "code": "import heapq\n\n# 시뮬레이터 라이선스를 쓰는 작업 8개: (들어온 시각, 끝날 시각) — 시간 단위\njobs = [(0, 3), (0, 2), (1, 4), (1, 2), (2, 5), (2, 3), (3, 6), (4, 5)]\nSEATS = 3\n\n# 자리 제한이 없을 때 동시에 몇 개가 필요했나\nevents = sorted([(s, 1) for s, e in jobs] + [(e, -1) for s, e in jobs], key=lambda x: (x[0], x[1]))\ncur = peak = 0\nfor t, d in events:\n    cur += d\n    peak = max(peak, cur)\nprint(\"제한 없을 때 동시 사용 최고치:\", peak)\n\n# 자리가 3개뿐이면 먼저 온 작업부터 자리를 받고 나머지는 기다린다\nfree_at = [0] * SEATS\nwait = 0\nfor s, e in sorted(jobs):\n    t = heapq.heappop(free_at)\n    start = max(s, t)\n    wait += start - s\n    heapq.heappush(free_at, start + (e - s))\nprint(f\"자리 {SEATS}개일 때 총 대기 {wait}시간, 마지막 작업 끝 {max(free_at)}시\")\n\n# 출력\n# 제한 없을 때 동시 사용 최고치: 4\n# 자리 3개일 때 총 대기 3시간, 마지막 작업 끝 6시"
+    }
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "To comply with U.S. export control laws and regulations, candidates for this role may need to meet certain legal status requirements as provided in those laws and regulations.",
+   "short": "미국 수출 통제 규정 때문에 국적·체류 자격 요건이 붙을 수 있다는 안내다.",
+   "why": "칩 설계 기술은 미국 수출관리규정(EAR)의 통제 대상일 수 있고, 통제된 기술을 미국 안에서 외국인에게 보여주는 것도 그 사람의 나라로 '수출'한 것으로 봅니다(간주 수출).[30] 채용 자체를 막지는 않지만, 회사가 허가를 받아야 할 수 있습니다.[30]",
+   "actually": {
+    "items": [
+     "**영주권자** — 간주 수출 규정에서 빠진다.[30]",
+     "**그 밖의 외국인** — 기술 분류에 따라 허가가 필요할 수 있다.[30]"
+    ]
+   },
+   "how_far": "한국 국적 지원자는 지원 전에 이 줄을 확인하고, 필요하면 채용 담당자에게 묻는 것이 좋습니다 {추론}.",
+   "refs": [
+    30
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "스케줄러·저장소·라이선스처럼 보이지 않는 바닥에서 병목을 찾는 일이 즐거운 사람",
+   "소프트웨어 인프라 출신으로 칩 설계 흐름을 새로 배우고 싶은 사람[1]",
+   "사내 엔지니어를 고객으로 두고 그들의 하루를 바꾸는 도구를 만들고 싶은 사람[1]",
+   "AI 로 칩 설계를 빨리 하는 흐름의 바닥을 다지고 싶은 사람[4][5]"
+  ],
+  "hard": [
+   "칩 단계(RTL·검증·물리 설계·에뮬레이션)의 말을 새로 익혀야 한다[1]",
+   "회귀·클러스터를 '맡는' 자리라 장애 대응이 따른다 {추론}",
+   "미국 수출 통제 때문에 국적·체류 자격 요건이 붙을 수 있다[1][30]",
+   "근무지는 샌프란시스코다 — 우리 수집본은 '원격'으로 적혔지만 회사 채용 페이지에는 원격 안내가 없다[1][2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "밤 회귀가 평소 6시간에서 11시간으로 늘었습니다. 무엇부터 보겠어요?",
+   "a": "대기열·라이선스·저장소·노드 중 어디서 늘었는지 층별로 가르기.[8][10][23]"
+  },
+  {
+   "q": "시뮬레이터 라이선스는 100자리, 회귀 작업은 5,000개입니다. 스케줄러를 어떻게 설정하겠어요?",
+   "a": "라이선스를 작업 자원으로 세고 서버 실제 사용과 맞추는 법.[10][13]"
+  },
+  {
+   "q": "실패한 테스트 2,000개 중 무엇이 새 버그이고 무엇이 인프라 문제인지 어떻게 빨리 가르나요?",
+   "a": "실패 서명으로 묶기와 인프라 실패 분리.[1]"
+  },
+  {
+   "q": "테이프아웃을 앞둔 팀과 평소 팀이 같은 클러스터를 씁니다. 순서를 어떻게 정하나요?",
+   "a": "공정 분배 가중치와 클라우드로 넘치기.[9][12]"
+  },
+  {
+   "q": "수천 대 Linux 노드에서 사용자·그룹이 일관되게 보이게 하려면?",
+   "a": "LDAP/Kerberos 와 SSSD, 클라우드 신원과 잇기.[19][20][21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · EDA Cloud & Developer Infrastructure Engineer",
+   "url": "https://openai.com/careers/eda-cloud-and-developer-infrastructure-engineer-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팀 소개(하드웨어 조직 Silicon & Systems)·업무·자격·우대·급여 범위·복지·이주 지원·수출 통제 안내"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용(Ashby) · EDA Cloud & Developer Infrastructure Engineer",
+   "url": "https://jobs.ashbyhq.com/openai/4f2d9849-ad00-48d5-a22f-0cb943723999",
+   "kind": "posting",
+   "note": "같은 공고의 지원 페이지"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Jalapeño, Broadcom 과 함께 만든 첫 추론 칩",
+   "url": "https://openai.com/index/openai-broadcom-jalapeno-inference-chip/",
+   "kind": "company",
+   "date": "2026-06-24",
+   "note": "설계 시작부터 테이프아웃까지 9개월, 모델로 설계 일부를 앞당김, Broadcom·Celestica, 2026년 말 첫 배치"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Jalapeño 첫 결과",
+   "url": "https://openai.com/index/jalapeno-first-results/",
+   "kind": "company",
+   "date": "2026-08-25",
+   "note": "AI 가 설계·측정·검증 고리를 줄임, 산술 회로 최적화, Codex 로 공개 모델 셋을 두 달 안에, 와트당 처리량 1.5~1.9배"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Software Engineer, AI for Chip Design",
+   "url": "https://openai.com/careers/software-engineer-ai-for-chip-design-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 하드웨어 조직 — EDA 도구를 RTL 생성·검증·물리 설계 흐름에 엮는 인프라, $266K~$468K"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Physical Design Engineer",
+   "url": "https://openai.com/careers/physical-design-engineer-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 하드웨어 조직 — 합성·PNR·LEC·전력 분석, $225K~$485K"
+  },
+  {
+   "n": 7,
+   "title": "Microsoft Azure 블로그 · Designing Azure silicon on Azure silicon: EDA workloads on Cobalt 200",
+   "url": "https://azure.microsoft.com/en-us/blog/designing-azure-silicon-on-azure-silicon-eda-workloads-on-cobalt-200/",
+   "kind": "reference",
+   "date": "2026-11-05",
+   "note": "EDA 작업이 한 해 수억 개, 서명 단계 수백 GB 메모리, 시뮬레이션·타이밍·DRC 1.30~4.15배"
+  },
+  {
+   "n": 8,
+   "title": "Microsoft Azure 블로그 · Azure NetApp Files for EDA workloads",
+   "url": "https://azure.microsoft.com/en-us/blog/azure-netapp-files-for-eda-workloads-from-revolution-to-breakthrough-at-scale/",
+   "kind": "reference",
+   "date": "2026-05-22",
+   "note": "EDA 저장소의 동시성·지연·공유 접근, SPECstorage EDA_BLENDED 17,280 작업 0.60ms"
+  },
+  {
+   "n": 9,
+   "title": "Microsoft Learn · Azure CycleCloud Workspace for Slurm",
+   "url": "https://learn.microsoft.com/en-us/azure/cyclecloud/overview-ccws",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Slurm · Licenses Guide",
+   "url": "https://slurm.schedmd.com/licenses.html",
+   "kind": "reference",
+   "note": "라이선스를 작업 자원으로 세기, 원격 라이선스는 라이선스 관리자와 자동 연동하지 않음"
+  },
+  {
+   "n": 11,
+   "title": "Slurm · Job Array Support",
+   "url": "https://slurm.schedmd.com/job_array.html",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Slurm · Multifactor Priority Plugin",
+   "url": "https://slurm.schedmd.com/priority_multifactor.html",
+   "kind": "reference",
+   "note": "공정 분배(fairshare)"
+  },
+  {
+   "n": 13,
+   "title": "Revenera · FlexNet Publisher License Administration Guide",
+   "url": "https://docs.revenera.com/fnp/2026r1/LicAdmin_Guide/Content/helplibrary/flaTOC-Flare.htm",
+   "kind": "reference",
+   "date": "2026 R1",
+   "note": "lmgrd·lmadmin·lmutil(lmstat) 도구"
+  },
+  {
+   "n": 14,
+   "title": "HashiCorp · Terraform 문서",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "Microsoft Learn · What is Bicep?",
+   "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Jenkins · Pipeline",
+   "url": "https://www.jenkins.io/doc/book/pipeline/",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "GitHub Actions 문서",
+   "url": "https://docs.github.com/en/actions",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Buildkite · Pipelines 문서",
+   "url": "https://buildkite.com/docs/pipelines",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "SSSD 프로젝트",
+   "url": "https://sssd.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "FreeIPA 프로젝트",
+   "url": "https://www.freeipa.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Microsoft Learn · Microsoft Entra Domain Services 개요",
+   "url": "https://learn.microsoft.com/en-us/entra/identity/domain-services/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "PostgreSQL 문서 · Backup and Restore",
+   "url": "https://www.postgresql.org/docs/current/backup.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Google · Site Reliability Engineering",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "kind": "reference",
+   "note": "모니터링·당직·사후 검토 장"
+  },
+  {
+   "n": 25,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "cocotb 문서",
+   "url": "https://docs.cocotb.org/",
+   "kind": "reference",
+   "note": "Python 으로 쓰는 회로 검증 틀"
+  },
+  {
+   "n": 27,
+   "title": "Verilator 문서",
+   "url": "https://verilator.org/guide/latest/",
+   "kind": "reference",
+   "note": "오픈소스 Verilog 시뮬레이터"
+  },
+  {
+   "n": 28,
+   "title": "Accellera · UVM 표준",
+   "url": "https://www.accellera.org/downloads/standards/uvm",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Software Engineering at Google (무료 온라인판)",
+   "url": "https://abseil.io/resources/swe-book",
+   "kind": "reference",
+   "date": "2020",
+   "note": "테스트·빌드·CI 장"
+  },
+  {
+   "n": 30,
+   "title": "미국 상무부 BIS · What is a deemed export?",
+   "url": "https://www.bis.gov/learn-support/deemed-exports/what-deemed-export",
+   "kind": "reference",
+   "note": "간주 수출 정의, 영주권자 예외, 채용 자체는 규제하지 않음"
+  },
+  {
+   "n": 31,
+   "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+   "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+   "kind": "news",
+   "date": "2023"
+  }
+ ],
+ "caveat": "OpenAI 는 칩 설계 인프라의 내부 구성(어느 클라우드·스케줄러·EDA 도구를 쓰는지)을 공개하지 않았습니다. 그래서 '실제로는' 칸 대부분은 Microsoft·SchedMD 등 다른 곳의 공개 문서로 본 '보통 이런 것'이고, 그렇게 표시했습니다. 팀 발표 영상은 찾지 못했습니다(Richard Ho 의 Jalapeño 대담은 회원 전용 포럼에만 있다).",
+ "resources": [
+  {
+   "id": "jalapeno-results",
+   "title": "Jalapeño 첫 결과",
+   "by": "OpenAI · 2026-08",
+   "kind": "doc",
+   "url": "https://openai.com/index/jalapeno-first-results/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 받치는 칩이 무엇이고, AI 로 설계·검증 고리를 어떻게 줄였다고 말하는지 — 지원 동기·면접의 출발점."
+  },
+  {
+   "id": "swe-google-ko",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스·톰 맨쇼렉·하이럼 라이트 · 개앞맵시 옮김 · 한빛미디어 · 2022",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "테스트·빌드·지속적 통합 장 — 도구를 만드는 업무 첫 줄과 CI/CD 줄의 바탕."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly (무료 온라인판)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "모니터링·경보·당직·사후 검토 — 안정성·관측 업무 두 줄."
+  },
+  {
+   "id": "sysperf",
+   "title": "Systems Performance, 2nd Edition",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "Linux 의 CPU·메모리·파일시스템·네트워크 성능 분석 — Linux 깊게 다루기 줄."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "장애를 자원별 사용률·포화·오류로 훑는 순서 — 근본 원인 찾기 줄."
+  },
+  {
+   "id": "tf-up",
+   "title": "Terraform: Up and Running, 3rd Edition",
+   "by": "Yevgeniy Brikman · O'Reilly · 2022",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/terraform-up-and/9781098116736/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "상태 관리·모듈·팀 단위 배포 — 코드형 인프라 줄."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform 문서",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "plan/apply·원격 상태 — 인프라 CI/CD 줄."
+  },
+  {
+   "id": "bicep-docs",
+   "title": "What is Bicep?",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "공고가 이름을 든 Azure 전용 인프라 언어."
+  },
+  {
+   "id": "slurm-docs",
+   "title": "Slurm 문서 — Quick Start · Job Arrays · Licenses",
+   "by": "SchedMD",
+   "kind": "doc",
+   "url": "https://slurm.schedmd.com/documentation.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "회귀를 작업 배열로 넣고 라이선스를 자원으로 세는 법 — 회귀·HPC·스케줄러 줄."
+  },
+  {
+   "id": "cyclecloud-slurm",
+   "title": "Azure CycleCloud Workspace for Slurm",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/azure/cyclecloud/overview-ccws",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Azure 에 Slurm 클러스터를 세우고 자동으로 늘리고 줄이는 법 — 클라우드·HPC 줄."
+  },
+  {
+   "id": "azure-eda-cobalt",
+   "title": "EDA workloads on Cobalt 200",
+   "by": "Microsoft Azure 블로그 · 2026",
+   "kind": "doc",
+   "url": "https://azure.microsoft.com/en-us/blog/designing-azure-silicon-on-azure-silicon-eda-workloads-on-cobalt-200/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "EDA 단계별(시뮬레이션·타이밍·DRC) 작업 성격과 크기 — 칩 흐름을 인프라 눈으로 보기."
+  },
+  {
+   "id": "anf-eda",
+   "title": "Azure NetApp Files for EDA workloads",
+   "by": "Microsoft Azure 블로그 · 2026",
+   "kind": "doc",
+   "url": "https://azure.microsoft.com/en-us/blog/azure-netapp-files-for-eda-workloads-from-revolution-to-breakthrough-at-scale/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "EDA 저장소가 왜 병목인지 — 고성능 저장소 우대 줄."
+  },
+  {
+   "id": "flexnet-guide",
+   "title": "FlexNet Publisher License Administration Guide",
+   "by": "Revenera",
+   "kind": "doc",
+   "url": "https://docs.revenera.com/fnp/2026r1/LicAdmin_Guide/Content/helplibrary/flaTOC-Flare.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "라이선스 서버·lmstat·옵션 파일 — EDA 라이선스 관리 우대 줄."
+  },
+  {
+   "id": "verilator",
+   "title": "Verilator",
+   "by": "verilator.org",
+   "kind": "doc",
+   "url": "https://verilator.org/guide/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무료 Verilog 시뮬레이터로 회귀 대상인 '시뮬레이션'을 직접 돌려 본다."
+  },
+  {
+   "id": "cocotb",
+   "title": "cocotb",
+   "by": "cocotb.org",
+   "kind": "doc",
+   "url": "https://docs.cocotb.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "Python 으로 회로 테스트를 쓰고 여러 시드로 돌려 작은 회귀를 만든다."
+  },
+  {
+   "id": "uvm",
+   "title": "UVM (Universal Verification Methodology)",
+   "by": "Accellera",
+   "kind": "doc",
+   "url": "https://www.accellera.org/downloads/standards/uvm",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "업계 검증 표준 틀 — 검증 엔지니어의 로그·회귀 구조를 알아듣기."
+  },
+  {
+   "id": "jenkins-pipeline",
+   "title": "Jenkins Pipeline",
+   "by": "jenkins.io",
+   "kind": "doc",
+   "url": "https://www.jenkins.io/doc/book/pipeline/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Jenkinsfile 로 파이프라인을 코드로 적는 법 — CI/CD 줄."
+  },
+  {
+   "id": "gh-actions",
+   "title": "GitHub Actions 문서",
+   "by": "GitHub",
+   "kind": "doc",
+   "url": "https://docs.github.com/en/actions",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "워크플로 YAML·러너 — CI/CD 줄."
+  },
+  {
+   "id": "buildkite-docs",
+   "title": "Buildkite Pipelines 문서",
+   "by": "Buildkite",
+   "kind": "doc",
+   "url": "https://buildkite.com/docs/pipelines",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트(러너)를 직접 띄우는 CI — CI/CD 줄."
+  },
+  {
+   "id": "prometheus",
+   "title": "Prometheus",
+   "by": "prometheus.io",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "노드·스케줄러·라이선스 지표를 모으는 시계열 DB — 관측 줄."
+  },
+  {
+   "id": "postgres-docs",
+   "title": "PostgreSQL 문서 — Backup and Restore",
+   "by": "PostgreSQL",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/backup.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "덤프·WAL 보관·복구 — 관계형 DB 우대 줄."
+  },
+  {
+   "id": "freeipa-sssd",
+   "title": "FreeIPA · SSSD",
+   "by": "freeipa.org · sssd.io",
+   "kind": "doc",
+   "url": "https://www.freeipa.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Linux 노드가 한 신원 저장소에서 사용자를 찾게 하는 법 — 신원·인증 우대 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "칩이 어떻게 만들어지나 — 인프라 눈으로",
+   "time": "1~2주",
+   "goal": "RTL → 검증 → 합성 → 배치·배선 → 서명 단계마다 무엇이 들어가 무엇이 나오고 얼마나 크게 도는지 말할 수 있다.",
+   "resources": [
+    "jalapeno-results",
+    "azure-eda-cobalt",
+    "anf-eda"
+   ],
+   "task": "단계 다섯 개를 표로 만들고 칸마다 '입력·출력·CPU/메모리 성격·한 번 도는 시간(문서에 있는 것만)'을 채운다."
+  },
+  {
+   "title": "작은 회귀를 직접 돌리기",
+   "time": "2주",
+   "goal": "오픈소스 도구로 작은 회로를 여러 시드로 시험하고 결과를 표로 모은다.",
+   "resources": [
+    "verilator",
+    "cocotb",
+    "uvm"
+   ],
+   "task": "가상의 FIFO 회로를 Verilator + cocotb 로 시험한다. 시드 200개로 돌리고, 일부러 버그를 하나 넣어 실패 로그를 원인별로 묶는 스크립트를 쓴다."
+  },
+  {
+   "title": "스케줄러와 라이선스",
+   "time": "2~3주",
+   "goal": "Slurm 클러스터를 세우고 작업 배열·공정 분배·라이선스 자원을 설정한다.",
+   "resources": [
+    "slurm-docs",
+    "cyclecloud-slurm",
+    "flexnet-guide"
+   ],
+   "task": "VM 세 대로 Slurm 을 세우고 2단계 회귀를 작업 배열로 넣는다. 가짜 라이선스 10자리를 설정해 대기 시간이 어떻게 바뀌는지 sacct 로 재 표를 만든다."
+  },
+  {
+   "title": "코드로 만드는 클러스터와 배포",
+   "time": "2~3주",
+   "goal": "클러스터와 도구를 Terraform 과 CI 파이프라인으로 만들고 바꾼다.",
+   "resources": [
+    "terraform-docs",
+    "tf-up",
+    "bicep-docs",
+    "gh-actions",
+    "jenkins-pipeline"
+   ],
+   "task": "3단계 클러스터를 Terraform 으로 다시 만든다. PR 을 열면 plan 결과가 댓글로 달리고, 승인하면 apply 되는 파이프라인을 만든다."
+  },
+  {
+   "title": "관측·신원·운영",
+   "time": "계속",
+   "goal": "회귀 결과 DB·지표·경보를 만들고, 노드를 한 신원 체계에 붙이고, 장애 하나를 사후 검토로 남긴다.",
+   "resources": [
+    "prometheus",
+    "postgres-docs",
+    "freeipa-sssd",
+    "sre-book",
+    "use-method",
+    "sysperf"
+   ],
+   "task": "2단계 결과를 PostgreSQL 에 쌓고 통과율 추이 대시보드를 만든다. 노드를 FreeIPA 에 붙인다. 일부러 NFS 를 느리게 만들어 USE 방법으로 찾고 사후 검토 한 장을 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $287K ~ $485K + 주식**이 적혀 있다 — 같은 하드웨어 조직의 소프트웨어·물리 설계 공고와 비슷한 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $287,000",
+    "amount": 41902,
+    "basis": "공고 · 2026년",
+    "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $485,000",
+    "amount": 70810,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 상한. 주식과 성과 보너스는 금액 없이 따로 적었다 [1]"
+   },
+   {
+    "label": "같은 조직 Software Engineer, AI for Chip Design",
+    "value": "연 $266,000 ~ $468,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "EDA 도구를 AI 흐름에 엮는 인프라 자리 [5]"
+   },
+   {
+    "label": "같은 조직 Physical Design Engineer",
+    "value": "연 $225,000 ~ $485,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "칩 물리 설계 자리 [6]"
+   }
+  ],
+  "how": "범위가 넓은 것은 여러 직급을 한 공고로 받기 때문으로 보인다 {추론}. 기본급은 근무 지역·기술·경력에 따라 달라진다고 적었다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강",
+    "detail": "의료·치과·안과 보험, HSA 회사 적립, 정신 건강 지원"
+   },
+   {
+    "name": "출산·육아 휴가",
+    "detail": "출산한 부모 최대 24주, 그 밖의 부모 최대 20주 유급"
+   },
+   {
+    "name": "간병·병가",
+    "detail": "유급 의료·간병 휴가 최대 8주"
+   },
+   {
+    "name": "휴가",
+    "detail": "정규직(exempt)은 유연 유급 휴가, 시급직은 최대 15일 · 유급 공휴일 13일 이상과 사무실 휴무"
+   },
+   {
+    "name": "퇴직",
+    "detail": "401(k) 회사 매칭"
+   },
+   {
+    "name": "보험",
+    "detail": "회사 부담 기본 생명·장애 보험"
+   },
+   {
+    "name": "성장",
+    "detail": "연간 학습 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 식사와 식비 크레딧"
+   },
+   {
+    "name": "이주",
+    "detail": "자격이 되는 직원에게 이주 지원"
+   }
+  ],
+  "note": "이 공고 페이지의 복지 목록이다(미국 근무 기준) [1]. 금액이 적힌 항목은 없다."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+  "note": "공고 근무지는 샌프란시스코다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [31], 하드웨어 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
