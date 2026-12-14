@@ -1,0 +1,113 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>연봉 모델 평가 · devgonggo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7fb;color:#15243c;font:14px/1.55 "Segoe UI","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.2px}aside{position:fixed;inset:0 auto 0 0;width:210px;background:#101e34;color:white;padding:28px 15px;display:flex;flex-direction:column;overflow:auto}header{display:flex;align-items:center;gap:10px;padding:0 9px 32px;font-size:19px;font-weight:700}header svg{width:30px}nav{display:grid;gap:5px}nav button{background:none;border:0;color:#bac7db;text-align:left;padding:12px;display:flex;gap:12px;align-items:center;font-weight:600}nav button:hover,nav .on{background:#24446c;color:white}nav svg{width:18px;stroke:currentColor;fill:none;stroke-width:1.6}aside small{color:#9eaec6;display:block;padding:15px 10px 8px;font-size:11px;letter-spacing:1px}aside footer{margin-top:auto;padding:30px 8px 0;color:#bccae0;font-size:12px}progress{width:100%;accent-color:#52d6bf;height:8px}
+main{margin-left:210px}#top,.line,.tools,.pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#top{background:white;border-bottom:1px solid #e1e7f0;padding:14px 3%;font-size:13px;color:#62738d}#top span{display:flex;gap:14px;align-items:center}#wrap{max-width:1610px;margin:auto;padding:26px 3% 60px}button,input,select{color:inherit;font:inherit;border:1px solid #d9e1eb;background:white;border-radius:7px;padding:7px 12px;max-width:100%}button,select,summary{cursor:pointer}button:hover{background:#ecf3ff}button:disabled{opacity:.42;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #60a5fa}
+h1,h2,h3,p{margin:0}h1{font-size:25px;letter-spacing:-1px}h2{font-size:17px}h3{font-size:14px;margin:20px 0 8px}p,small,.muted{color:#62728a}small{font-size:12px}p{margin:5px 0 0;font-size:13px}.tag{display:inline-block;color:#166253;background:#dff6ef;padding:4px 10px;border-radius:6px;font-weight:600;font-size:12px}.bad{color:#be4b24}.good{color:#007968}.badge{background:#e9efff;color:#244fbd;padding:5px 10px;border-radius:6px;font-weight:600}.metrics,.graphs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:20px}.graphs{grid-template-columns:1.25fr 1fr;margin-top:16px}article,section{min-width:0;background:white;border:1px solid #dfe6ef;border-radius:12px;box-shadow:0 2px 3px #17376504;padding:19px}article strong{font-size:28px;display:block;margin:6px 0;letter-spacing:-.8px}article small{display:block}article>b{color:#546883;font-size:13px}section{margin-top:16px}section section,.graphs section{margin:0}#scatter{display:block;width:100%;margin-top:10px}circle{cursor:pointer;stroke:white;stroke-width:1.2;fill:#356fe5;fill-opacity:.76}circle:hover,circle:focus{fill:#ff8045;fill-opacity:1;stroke:#173d80;stroke-width:2}.bar{background:#eff2f7;border-radius:4px;height:10px;margin:9px 0 17px}.bar i{display:block;border-radius:4px;height:100%;background:#3971e9}.reason{background:#f1f6ff;border-radius:8px;padding:14px;margin-top:16px;line-height:1.7}.tools{justify-content:flex-start;margin:16px 0}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:13px}td,th{padding:12px 10px;border-bottom:1px solid #e7edf4;max-width:330px;text-overflow:ellipsis;overflow:hidden}th{background:#f6f8fc;color:#4f6078;font-weight:600}td.num,th.num{text-align:right}tr:hover td{background:#f5f9ff}td button,.link{border:0;padding:0;color:#2358bc;background:none;font-weight:600;max-width:100%;text-overflow:ellipsis;overflow:hidden;vertical-align:middle;text-align:left}.pagination{margin-top:14px;color:#50617a}dialog{width:min(680px,95vw);max-height:90vh;border:0;border-radius:14px;color:inherit;padding:25px}dialog::backdrop{background:#10203970}dialog h2{overflow-wrap:anywhere;max-width:84%}blockquote{margin:14px 0;background:#f5f7fb;padding:15px;overflow-wrap:anywhere}li{margin:10px 0}#tip{position:fixed;max-width:268px;padding:10px;background:#142b47;color:white;border-radius:6px;pointer-events:none;font-size:12px;z-index:2}.run{max-width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:1080px){.metrics{grid-template-columns:1fr 1fr}.graphs{grid-template-columns:1fr}#scatter{max-height:360px}}
+@media(max-width:780px){aside{position:static;width:auto;padding:10px}header{padding:3px 6px 10px;font-size:16px}aside small,aside footer,nav svg,#top>strong{display:none}nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav button{white-space:nowrap;padding:8px 0;justify-content:center;font-size:12px}main{margin:0}#wrap{padding:18px 12px}article,section{padding:13px}.metrics{gap:8px}article strong{font-size:22px}h1{font-size:21px}#top span{font-size:11px;gap:6px}.tools input{width:100%}}
+__THEME__
+</style>
+<aside><header><a class="brand" href="http://localhost:5173/" aria-label="devgonggo 채용 홈"><img src="data:image/jpeg;base64,__BRAND__" alt="devgonggo"></a><span class="area">연봉 ML · 내부용</span></header><small>연봉 모델 관리</small><nav aria-label="연봉 분석 메뉴" id="nav"></nav><footer id="queue"></footer></aside>
+<main><div id="top"><strong>연봉 추정　 /　 릿지 회귀</strong><span id="time"></span></div><div id="wrap"><div class="line"><div><h1 id="title"></h1><p id="sub"></p></div><div class="run" id="run"></div></div><div id="content"></div></div></main>
+<dialog id="detail"><div id="inside"></div></dialog><div id="tip" hidden></div>
+<script type="application/json" id="data">__PAYLOAD__</script>
+<script>
+const $=id=>document.getElementById(id),D=JSON.parse($('data').textContent),esc=v=>String(v??'—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const num=(x,d=0)=>x==null?'—':x.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d})
+const labels=['평가 개요','오차 분석','실험 이력','공고 검수','기업·시장 통계','학습 방식']
+const descriptions=['공고에 적힌 고정 연봉을 예측합니다. 금액 단위는 만 원입니다.','경력별 오차와 개별 예측의 근거를 확인합니다.','같은 검증 표본에서 두 모델을 비교합니다. 회차별 검증 대상은 다릅니다.','누적 공고에서 연봉을 추출한 문구와 경력 조건을 확인합니다.','조회용 통계입니다. 모델 학습에는 사용하지 않습니다.','현재 학습 코드에 적용된 데이터 선별과 모델 교체 절차입니다.']
+const icons=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M3 3v18h18M5 16l5-6 4 3 7-9','M3 12a9 9 0 1 0 2-6L3 9m0-6v6h6m3-3v6l4 3','M5 3h14v18H5zM8 8h8M8 12h8M8 16h5','M3 21h18M6 19V4h9v15m0-10h4v10M9 8h3m-3 4h3','M12 2a10 10 0 1 0 .01 0M12 10v7M12 6v2']
+let idx=0,r,tab=0,page=0
+$('nav').innerHTML=labels.map((l,i)=>`<button onclick="go(${i})"><svg viewBox="0 0 24 24"><path d="${icons[i]}"/></svg>${l}</button>`).join('')
+$('time').innerHTML=`화면 집계 ${D.now}<button onclick="location.reload()">새로고침</button>`
+$('queue').innerHTML=`다음 검증 표본　${D.pending} / ${D.threshold}건<progress max="${D.threshold}" value="${D.pending}"></progress>원본 갱신　${D.stamp}`
+function cards(list){return '<div class="metrics">'+list.map(([k,v,n])=>`<article><b>${k}</b><strong>${v}</strong><small>${n}</small></article>`).join('')+'</div>'}
+function table(h,rows,n=100){return '<div class="scroll"><table><thead><tr>'+h.map((v,i)=>`<th class="${i>=n?'num':''}">${v}</th>`).join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map((v,i)=>`<td class="${i>=n?'num':''}">${v}</td>`).join('')+'</tr>').join('')+'</tbody></table>'+(rows.length?'':'<p>조건에 맞는 데이터가 없습니다.</p>')+'</div>'}
+function group(a){return /무관|신입.*경력/.test(a.career)?'무관·혼합':/신입/.test(a.career)?'신입':/경력|년/.test(a.career)?'경력':'기타'}
+const err=a=>Math.abs(a.actual-a.prediction),mae=rows=>rows.reduce((v,a)=>v+err(a),0)/rows.length
+function change(a){return a.before==null?null:err(a)-Math.abs(a.actual-a.before)}
+function signed(v){return v==null?'—':`<span class="${v>0?'bad':v<0?'good':''}">${v>0?'+':''}${num(v,1)}</span>`}
+function topRows(rows){return table(['공고 · 상세 보기','경력 조건','공고액','후보 예측','절대 오차','기존 대비 오차 변화'],rows.map(a=>[`<button onclick="inspect(${r.details.indexOf(a)})">${esc(a.title)}</button>`,esc(a.career),num(a.actual),num(a.prediction),num(err(a)),signed(change(a))]),2)}
+function scatter(){
+ const max=Math.ceil(Math.max(...r.details.flatMap(a=>[a.actual,a.prediction]))/4000)*4000
+ const x=n=>58+450*n/max,y=n=>251-225*n/max
+ let g=''
+ for(let i=0;i<=4;i++){const n=max*i/4;g+=`<path stroke="#e2e9f3" d="M58 ${y(n)}H508M${x(n)} 26V251"/><text x="50" y="${y(n)+4}" text-anchor="end">${num(n)}</text><text x="${x(n)}" y="271" text-anchor="middle">${num(n)}</text>`}
+ return `<svg id="scatter" viewBox="0 0 540 300" fill="#5c7090" font-size="12" aria-label="공고 금액과 후보 예측 산점도">${g}<path d="M58 251L508 26" stroke="#798da7" stroke-width="1.6" stroke-dasharray="5 4"/><text x="58" y="15">예측액</text><text x="280" y="295">공고액</text>${r.details.map((a,i)=>`<circle r="5.5" cx="${x(a.actual)}" cy="${y(a.prediction)}" onmousemove="tip(event,${i})" onmouseleave="hide()" onclick="inspect(${i})"/>`).join('')}</svg>`
+}
+function hide(){$('tip').hidden=true}
+function tip(e,i){let a=r.details[i],t=$('tip');t.textContent=a.company+' · 공고 '+num(a.actual)+' / 예측 '+num(a.prediction);t.hidden=false;t.style.left=Math.max(0,Math.min(innerWidth-275,e.clientX+10))+'px';t.style.top=Math.min(innerHeight-90,e.clientY+12)+'px'}
+function overview(){
+ const gap=r.old==null?null:r.new-r.old,scale=Math.max(r.old,r.new,r.base)*1.05
+ const bars=[['기존 모델',r.old,'#1d3c65'],['후보 모델',r.new,'#3971e9'],['중앙값 기준',r.base,'#94a6bf']].filter(a=>a[1]!=null).map(([k,v,c])=>`<div class="line">${k}<b>${num(v,1)}</b></div><div class="bar"><i style="background:${c};width:${100*v/scale}%"></i></div>`).join('')
+ return cards([['교체 판단',r.status,r.reason],['후보 평균 절대 오차',num(r.new,1),'기존 대비 '+signed(gap)+'만 원'],['검증 공고',num(r.details.length)+'건','학습 공고 '+num(r.train)+'건'],['다음 검증 표본',D.pending+' / '+D.threshold+'건',D.pending<D.threshold?'추가 '+(D.threshold-D.pending)+'건 필요':'평가 조건 확인 필요']])+
+ `<div class="graphs"><section><div class="line"><h2>공고액과 후보 예측</h2><button class="link" onclick="go(1)">오차 분석 →</button></div><p>점선에 가까울수록 정확합니다. 점을 눌러 근거를 확인하세요.</p>${scatter()}</section><section><h2>평균 절대 오차 비교</h2><p style="margin-bottom:23px">같은 검증 공고 기준 · 낮을수록 좋음</p>${bars}<div class="reason"><b>${r.status} · ${r.reason}</b><br>${r.old==null?'중앙값 기준보다 낮아야 합니다.':'기존 모델보다 '+num(D.gain*100)+'% 이상 개선하려면 오차가 '+num(r.old*(1-D.gain),1)+'만 원 이하여야 합니다.'} 중앙값 기준도 통과해야 합니다.</div></section></div>
+ <section><div class="line"><h2>오차가 큰 공고</h2><button class="link" onclick="go(1)">전체 ${r.details.length}건 보기 →</button></div><p>오차 변화가 양수이면 후보가 더 크게 빗나갔습니다.</p><br>${topRows([...r.details].sort((a,b)=>err(b)-err(a)).slice(0,5))}</section>`
+}
+function modal(title,body){hide();$('inside').innerHTML=`<div class="line"><h2>${esc(title)}</h2><button onclick="$('detail').close()">닫기</button></div>`+body;$('detail').showModal();$('detail').scrollTop=0}
+function inspect(i){
+ const a=r.details[i],names=['기본값','요구 연수 ÷ 5','연수 표기','신입','경력 무관','백엔드','프론트엔드','데이터·AI','모바일','보안·인프라','디자인']
+ modal(a.title,`<p>${esc(a.company)} · ${esc(a.career)} · ${esc(a.seen)}</p><blockquote>${esc(a.quote)}</blockquote>`+table(['공고액','기존 예측','후보 예측','후보 절대 오차'],[[num(a.actual),num(a.before,1),num(a.prediction,1),num(err(a),1)]],0)+'<h3>후보 예측에 더해진 금액</h3>'+table(['입력 항목','입력값','회귀 가중치','금액'],a.inputs.flatMap((x,j)=>x?[[names[j],x,num(r.weights[j],2),num(x*r.weights[j],2)]]:[]),1)+'<p>학습된 보정값입니다. 실제 급여 항목과는 다릅니다.</p>')
+}
+function quote(i){let a=D.rows[i];modal(a.title,`<p>${esc(a.company)} · ${esc(a.seen)} · ${esc(a.career)}</p><blockquote>${esc(a.quote)}</blockquote>추출 금액　${pay(a)}만 원 · ${esc(a.kind)}`)}
+function pay(a){return num(a.min)+(a.kind==='범위'?' ~ '+num(a.max):a.kind==='이상'?' 이상':'')}
+let market=0
+function slices(){
+ const groups=['신입','경력','무관·혼합','기타']
+ return '<section><h2>경력 조건별 모델 비교</h2><p>구분을 누르면 해당 공고만 표시합니다. 작은 표본의 평균은 일부 공고에 크게 좌우됩니다.</p><br>'+table(['경력 조건','공고 수','기존 MAE','후보 MAE','오차 변화','후보 RMSE'],groups.flatMap(g=>{
+ const a=r.details.filter(x=>group(x)===g)
+ if(!a.length)return []
+ const before=r.old==null?null:a.reduce((sum,x)=>sum+Math.abs(x.before-x.actual),0)/a.length
+ const rms=Math.sqrt(a.reduce((sum,x)=>sum+err(x)**2,0)/a.length)
+ return [['<button onclick="pickGroup(this.textContent)">'+g+'</button>',a.length,num(before,1),num(mae(a),1),signed(before==null?null:mae(a)-before),num(rms,1)]]
+ }),1)+'<p>MAE는 절대 오차의 평균이며, RMSE는 큰 오차에 더 민감합니다. 두 지표 모두 낮을수록 좋습니다.</p></section>'
+}
+function pickGroup(g){
+ $('filter').value=g;$('search').value='';filterList();$('filter').scrollIntoView({block:'center'})
+}
+function grid(){
+ let opts=tab===1?['신입','경력','무관·혼합','기타']:tab===3?['고정','범위','이상']:[]
+ let more=tab===1?`<select aria-label="정렬" id="sort" onchange="filterList()"><option>오차 큰 순</option><option>오차 작은 순</option><option>기존 대비 악화 순</option><option>기존 대비 개선 순</option></select>`:tab===4?`<select aria-label="통계 종류" onchange="market=this.selectedIndex;go(4)"><option>회사 전체 평균</option><option ${market?'selected':''}>직종별 경력 통계</option></select>`:''
+ let info=tab===1?'오차 변화가 양수이면 후보의 오차가 늘어난 공고입니다. 경력 구분은 공고 문구에 따른 분류입니다.':tab===3?'제목을 눌러 추출한 연봉 원문을 확인하세요. 고정액만 학습 후보에 포함됩니다.':market?'고용노동부 고용형태별노동실태조사 · KOSIS 연간 환산액':'국민연금 기반 회사 평균 추정치입니다. 특정 직무의 제안 연봉과 다르며, 두 출처가 겹칠 수 있습니다.'
+ return (tab===1?slices():'')+(tab===3?cards([['최근 원본 공고',num(D.jobs),D.stamp],['누적 연봉 후보',num(D.rows.length),'중복 정리 후'],['학습 가능',num(D.eligible),'날짜 유효 · 고정액'],['공고 확인 기업',num(D.companies),'5건 이상 '+D.five+'곳']]):'')+
+ `<section><p>${info}</p><div class="tools">${more}<input type="search" id="search" placeholder="${tab===4?(market?'직종·경력 검색':'회사명 검색'):'회사·제목·경력 검색'}" aria-label="검색" oninput="filterList()">${opts.length?'<select aria-label="구분" id="filter" onchange="filterList()"><option value="">전체 구분</option>'+opts.map(o=>'<option>'+o+'</option>').join('')+'</select>':''}<button onclick="go(tab)">초기화</button></div><div id="list"></div></section>`
+}
+function filterList(n=0){
+ const q=$('search').value.trim().toLowerCase(),f=$('filter')?.value
+ let rows=(tab===1?r.details:tab===3?D.rows:market?D.wages:D.firms).filter(a=>(!f||(tab===1?group(a):a.kind)===f)&&[a.title,a.company,a.career,a.occ_name,a.name].join(' ').toLowerCase().includes(q))
+ let hint=''
+ if(tab===1){
+ const k=$('sort').selectedIndex
+ rows.sort((a,b)=>[err(b)-err(a),err(a)-err(b),change(b)-change(a),change(a)-change(b)][k])
+ if(rows.length)hint='<p>선택한 '+rows.length+'건의 후보 평균 절대 오차　<b>'+num(mae(rows),1)+'만 원</b></p><br>'
+ }
+ const pages=Math.max(1,Math.ceil(rows.length/15));page=Math.max(0,Math.min(n,pages-1))
+ const part=rows.slice(page*15,page*15+15)
+ let body=tab===1?topRows(part):tab===3?table(['회사','공고 제목','경력','기준일','형태','공고 금액'],part.map(a=>[esc(a.company),`<button onclick="quote(${D.rows.indexOf(a)})">${esc(a.title)}</button>`,esc(a.career),esc(a.seen),esc(a.kind),pay(a)]),5):
+ market?table(['연도','직종','경력','환산 연봉'],part.map(a=>[esc(a.year),esc(a.occ_name),esc(a.career),num(a.annual_pay)]),3):table(['회사','국민연금 기준월','국민연금 추정','원티드 추정','공고 후보 수'],part.map(a=>[esc(a.name),esc(a.nps_month),num(a.nps_annual_est),num(a.wanted_avg_pay),num(a.n)]),2)
+ $('list').innerHTML=hint+body+`<div class="pagination">${num(rows.length)}건<span><button onclick="filterList(page-1)" ${page?'':'disabled'}>이전</button>　${page+1} / ${pages}　<button onclick="filterList(page+1)" ${page+1<pages?'':'disabled'}>다음</button></span></div>`
+}
+function go(n){
+ tab=n;r=D.runs[idx];hide();$('title').textContent=labels[n];$('sub').textContent=descriptions[n]
+ Array.from($('nav').children).forEach((b,i)=>{b.className=i===n?'on':'';b.setAttribute('aria-pressed',i===n)})
+ $('run').innerHTML=n<2&&r?`<span class="tag">검증 기간</span><select aria-label="평가 회차" onchange="idx=this.selectedIndex;go(tab)">${D.runs.map((a,i)=>`<option ${idx===i?'selected':''}>${a.start} ~ ${a.end}</option>`).join('')}</select>`:''
+ let content=$('content')
+ if(n<=2&&!r)content.innerHTML='<section>첫 검증을 위한 공고를 수집하고 있습니다.</section>'
+ else if(n===0)content.innerHTML=overview()
+ else if(n===2)content.innerHTML='<section><h2>평가 기록</h2><p>검증 종료일을 선택하면 해당 회차의 비교 화면으로 이동합니다. 오차 단위는 만 원입니다.</p><br>'+table(['검증 종료일','판정','사유','학습','검증','기존 오차','후보 오차','중앙값 오차'],D.runs.map((a,i)=>[`<button onclick="idx=${i};go(0)">${a.end} ↗</button>`,a.status,a.reason,a.train,a.details.length,num(a.old,1),num(a.new,1),num(a.base,1)]),3)+'</section>'
+ else if(n===5)content.innerHTML=`<section><h2>이 PC에서 실행하는 자동 학습</h2>
+<p>서버가 실행 중일 때 Python이 학습과 검증을 담당합니다. 화면 새로고침은 저장된 결과를 다시 읽습니다.</p>
+<h3>마지막 평가　${D.runs[0]?.when??'평가 전'}</h3>
+<p>다음 평가용 고정액 공고 ${D.pending}건 / 최소 ${D.threshold}건 · 원본 파일 갱신 ${D.stamp}</p>
+<h3>수집과 학습의 역할</h3>
+<p>별도 크롤러가 공고를 수집합니다. main.py가 데이터 변경을 확인하고 learning.py가 학습, 오차 계산, 교체 판단을 수행합니다. 예측값은 정답으로 다시 쓰지 않습니다.</p></section><section><h2>공고에서 모델 평가까지</h2><ol>
+ <li>서버가 15분마다 로컬 공고 파일을 확인합니다. 파일 변경 또는 분석 후 24시간 경과 시 결과를 갱신합니다. 인터넷 수집은 별도 작업입니다.</li>
+ <li>공고 ID를 기준으로 과거 자료와 합치고 회사·제목·금액·경력·표기 형태가 같은 행은 한 번만 셉니다. 범위와 하한은 제외하고 고정액과 유효한 날짜가 있는 공고만 사용합니다.</li>
+ <li>첫 평가에는 과거 공고를 사용합니다. 이후 직전 검증 종료일보다 늦고 기존 학습에 포함되지 않은 회사의 공고가 ${D.threshold}건 이상 쌓이면 비교합니다. 검증에 등장한 회사는 후보 학습에서 제외합니다.</li>
+ <li>제목의 직무 키워드와 요구 경력으로 릿지 회귀를 학습합니다. 후보 모델은 제목에서 회사명을 제거한 뒤 키워드를 찾습니다. 회사 평균과 KOSIS 금액은 조회용입니다.</li>
+ <li>공고액과 예측액 차이의 절댓값을 평균한 지표가 MAE입니다. 후보 MAE가 기존보다 ${D.gain*100}% 이상 개선되고 학습 자료 중앙값으로 예측한 오차보다 낮아야 교체합니다.</li></ol></section><section><h2>해석할 때 주의할 점</h2><p>자동 추출한 공고 금액에는 오류가 있을 수 있습니다. 개인 연봉, 실제 계약액 또는 회사별 연차별 급여를 보장하지 않습니다. 표본이 적은 그룹의 오차는 참고용입니다.</p></section>`
+ else{content.innerHTML=grid();filterList()}
+ window.scrollTo(0,0)
+}
+go(0)
+</script></html>
