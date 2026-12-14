@@ -65,6 +65,7 @@ flowchart LR
 | 8770 | 크롤 운영 `servers/ops` | 크롤 파이프라인이 지금 뭘 하나 — 상태·이벤트·헬스·크롤러·DB·반복 작업 | 운영자 | 없음 | 터널로 **공개 · 인증 없음** | 맥 launchd `com.jobseeker.ops` |
 | 8773 | 추천 품질 `servers/recsys` | '비슷한 공고'가 잘 돌았나 + 사람 판정 | ML·데이터 | `var/recsys/labels.jsonl`·history | 127.0.0.1 만 | 맥 launchd `com.jobseeker.recsys` |
 | 8774 | 이력서 첨삭 `servers/resume_clinic` | 수집·판정이 잘 도나, 왜 그렇게 정했나 + 주간 감사·멈춤 스위치 | ML·데이터·운영 | `var/resume_clinic/audit.jsonl`·`HOLD` | 127.0.0.1 만 | **아직 손으로** (자동 시작 등록 안 함) |
+| 8775 | 연봉 ML 관리 salary_lab | 공고 연봉 재추출·검증 | 운영자 | backend/var/salary_lab | 127.0.0.1 전용 | 수동 실행 |
 | 8780 | design-lab `design-lab/agent` | 공고 → 한 장 이미지 → 소셜 발행 실험 | 운영자 | 시안·원장 | 127.0.0.1 | 손으로 |
 | 8790 | agent-mcp `servers/agent_mcp` | 사용자 에이전트에 데이터·절차 도구(읽기 전용, LLM 안 부름) | 외부 에이전트 | 없음 | 127.0.0.1 (공개 전) | 손으로 |
 | 8910 | admin `servers/admin` | 개인 이력·지원 내역·API 키 | 본인만 | `var/admin/` | 127.0.0.1 만, **절대 공개 금지** | 손으로 |
