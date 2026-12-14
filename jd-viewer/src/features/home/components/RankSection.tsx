@@ -8,16 +8,14 @@ import { careerOf, ddayLabel, ddayUrgent, scoreText } from '../utils'
 import { RankRule } from './RankRule'
 
 const FIRST = 6 // 1위 카드 + 다섯 줄 — 캐치형 카드 한 장의 높이(664)에 꼭 맞는다
-const STEP = 10
+
 
 /**
  * 순위 카드(캐치형 400×664) — 위 줄(`ranked`)은 '신입 인기 TOP 50', 아래 줄은 구역 이름만. 1위는 로고와 함께 큰 칸, 2위부터 번호 줄.
- * 더보기를 누르면 그때 50건을 받아 열 건씩 편다(첫 화면은 10건만 싣고 온다).
+ * 더보기는 해당 구역의 TOP 페이지로 이동한다(첫 화면은 10건만 싣고 온다).
  */
 export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) {
   const [all, setAll] = useState<HomeJob[] | null>(null)
-  const [shown, setShown] = useState(FIRST)
-  const [loading, setLoading] = useState(false)
   const pref = usePreferences()
   // 맞춤순이 켜져 있으면 50건을 미리 받아 그 안에서 나에게 맞는 순으로 세운다(첫 화면 10건만으로는 고를 게 모자라다).
   useEffect(() => {
@@ -33,26 +31,9 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
   const jobs = fitted ?? base
   const max = Math.min(50, s.total)
 
-  const more = async () => {
-    if (shown >= Math.min(max, all?.length ?? max)) {
-      setShown(FIRST)
-      document.getElementById(`sec-${s.key}`)?.scrollIntoView({ block: 'start' })
-      return
-    }
-    if (!all) {
-      setLoading(true)
-      try {
-        setAll((await fetchSection(s.key)).jobs)
-      } finally {
-        setLoading(false)
-      }
-    }
-    setShown((n) => Math.min(n + STEP, 50))
-  }
-
-  const [first, ...rest] = jobs.slice(0, shown)
+  const [first, ...rest] = jobs.slice(0, FIRST)
   if (!first) return null
-  const done = shown >= Math.min(max, all?.length ?? max)
+  const to = paths.top(s.key)
 
   return (
     <section
@@ -87,18 +68,18 @@ export function RankSection({ s, ranked }: { s: HomeSection; ranked: boolean }) 
         ))}
       </ol>
 
-      {(s.total > FIRST || shown > FIRST) && (
-        <button
-          type="button"
-          onClick={more}
-          disabled={loading}
-          className="ix-btn ix-btn-dark mt-auto flex items-center justify-center gap-1.5 h-[38px] rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white disabled:opacity-60"
+      {s.total > FIRST && (
+        <a
+          href={to}
+          onClick={onLinkClick(to)}
+          aria-label={`${s.title} 공고 더보기`}
+          className="ix-btn ix-btn-dark mt-auto flex items-center justify-center gap-1.5 h-[38px] rounded-[30px] bg-[#272727] text-base font-medium tracking-[-0.16px] text-white"
         >
-          {loading ? '불러오는 중…' : done && shown > FIRST ? '접기' : '더보기'}
+          더보기
           <svg width="8" height="10" viewBox="0 0 8 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" className="ix-arrow">
-            <path d={done && shown > FIRST ? 'M1 7l3-3 3 3' : 'M2.5 1.5 6 5l-3.5 3.5'} />
+            <path d="M2.5 1.5 6 5l-3.5 3.5" />
           </svg>
-        </button>
+        </a>
       )}
     </section>
   )

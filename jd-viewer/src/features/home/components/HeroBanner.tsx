@@ -7,17 +7,18 @@ import { BANNER_ART } from '../banner'
 /** 첫 줄 — 왼쪽 바로가기 넷, 오른쪽 남색 배너(넘겨 보는 판, 장마다 배경 그림). 캐치형 1920 의 y=156~437. */
 export function HeroRow({ d }: { d: HomeBoard }) {
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
+    <div className="flex flex-col lg:flex-row gap-3 lg:gap-6">
       <QuickLinks />
       <Banner d={d} />
     </div>
   )
 }
 
-const LINKS: { to: string; title: string; note: string; icon: ReactNode }[] = [
+const LINKS: { to: string; title: string; short?: string; note: string; icon: ReactNode }[] = [
   {
     to: paths.calendar(),
     title: '실시간 모집캘린더',
+    short: '모집 캘린더',
     note: '주요 공채 마감 일정 한 눈에',
     icon: (
       <svg viewBox="0 0 34 34" width="34" height="34">
@@ -33,6 +34,7 @@ const LINKS: { to: string; title: string; note: string; icon: ReactNode }[] = [
   {
     to: paths.reposts(),
     title: '다시 열린 재공고',
+    short: '재공고',
     note: '놓친 회사, 다시 지원하기',
     icon: (
       <svg viewBox="0 0 34 34" width="34" height="34" fill="none">
@@ -57,6 +59,7 @@ const LINKS: { to: string; title: string; note: string; icon: ReactNode }[] = [
   {
     to: paths.mindmap(),
     title: '커리어 마인드맵',
+    short: '마인드맵',
     note: '직무별 성장 경로 한눈에',
     icon: (
       <svg viewBox="0 0 34 34" width="34" height="34" fill="none">
@@ -73,13 +76,13 @@ const LINKS: { to: string; title: string; note: string; icon: ReactNode }[] = [
 
 function QuickLinks() {
   return (
-    <nav aria-label="바로가기" className="shrink-0 lg:w-[240px] lg:h-[281px] rounded-[30px] bg-[#f7f9fa] px-[22px] py-[28px] grid grid-cols-2 lg:grid-cols-1 gap-y-[23px] gap-x-4">
+    <nav aria-label="바로가기" className="shrink-0 lg:w-[240px] lg:h-[281px] rounded-2xl lg:rounded-[30px] bg-[#f7f9fa] p-3 lg:px-[22px] lg:py-[28px] grid grid-cols-2 lg:grid-cols-1 gap-y-1 lg:gap-y-[23px] gap-x-2">
       {LINKS.map((l) => (
-        <a key={l.to} href={l.to} onClick={onLinkClick(l.to)} className="group flex items-center gap-3">
+        <a key={l.to} href={l.to} onClick={onLinkClick(l.to)} className="group flex items-center min-h-11 gap-1.5 lg:gap-3">
           <span className="shrink-0">{l.icon}</span>
           <span className="min-w-0">
-            <span className="block text-base font-medium leading-6 tracking-[-0.8px] text-[#272727] group-hover:text-(--color-accent)">{l.title}</span>
-            <span className="block -mt-0.5 text-xs leading-[17px] tracking-[-0.6px] text-[#474747]">{l.note}</span>
+            <span className="block text-sm sm:text-base break-keep font-medium leading-6 tracking-[-0.8px] text-[#272727] group-hover:text-(--color-accent)"><span className="sm:hidden">{l.short ?? l.title}</span><span className="hidden sm:inline">{l.title}</span></span>
+            <span className="hidden sm:block -mt-0.5 text-xs leading-[17px] tracking-[-0.6px] text-[#474747]">{l.note}</span>
           </span>
         </a>
       ))}
@@ -130,9 +133,10 @@ function Banner({ d }: { d: HomeBoard }) {
     <section
       aria-roledescription="carousel"
       aria-label="오늘의 채용"
-      className={`relative flex-1 min-w-0 h-[281px] overflow-hidden rounded-[30px] bg-[#000b4b] bg-cover bg-right ${dark ? '' : 'ix-on-dark'}`}
+      className={`relative lg:flex-1 min-w-0 h-[200px] sm:h-[281px] overflow-hidden rounded-2xl sm:rounded-[30px] bg-[#000b4b] bg-cover bg-right ${dark ? '' : 'ix-on-dark'}`}
       style={{ backgroundImage: `url(${art.img})`, color: art.fg }}
     >
+      <div aria-hidden className={`absolute inset-0 lg:hidden ${dark ? 'bg-white/80' : 'bg-[#001654]/75'}`} />
       {/* 판 전체가 링크다 — 화살표·쪽수는 뒤에 그려져 그 위에 얹힌다 */}
       <a
         href={s.to}
@@ -143,16 +147,16 @@ function Banner({ d }: { d: HomeBoard }) {
       >
         <span className="sr-only">{s.kicker}</span>
       </a>
-      <div className="pointer-events-none absolute left-6 sm:left-[9%] top-[16%] right-6 sm:right-[40%]">
-        <p className="text-lg font-bold leading-[26px] tracking-[-0.18px]">{s.kicker}</p>
-        <h2 className="mt-0.5 text-[24px] sm:text-[32px] font-bold leading-[1.19] tracking-[-1.6px]">
+      <div className="pointer-events-none absolute left-4 sm:left-[9%] top-4 sm:top-[16%] right-3 lg:right-[40%]">
+        <p className="text-sm sm:text-lg font-bold leading-[26px] tracking-[-0.18px]">{s.kicker}</p>
+        <h2 className="mt-0.5 text-[21px] sm:text-[32px] font-bold leading-[1.19] tracking-[-1.6px]">
           {s.head[0]}
           <br />
           {s.head[1]}
         </h2>
-        <p className="mt-2.5 text-sm sm:text-base font-medium leading-6 tracking-[-0.16px] opacity-90">{s.tag}</p>
+        <p className="mt-2.5 text-[13px] sm:text-base font-medium leading-6 tracking-[-0.16px] opacity-90">{s.tag}</p>
         <span
-          className={`mt-4 inline-flex items-center gap-1 h-[30px] px-4 rounded-full text-sm font-medium transition-colors ${
+          className={`mt-4 inline-flex items-center gap-1 h-[30px] px-2 sm:px-4 rounded-full text-sm font-medium transition-colors ${
             dark ? 'bg-black/10 [.peer:hover~*_&]:bg-black/20' : 'bg-white/18 [.peer:hover~*_&]:bg-white/30'
           }`}
         >
@@ -161,7 +165,7 @@ function Banner({ d }: { d: HomeBoard }) {
       </div>
       <Arrow side="left" dark={dark} onClick={() => go(-1)} />
       <Arrow side="right" dark={dark} onClick={() => go(1)} />
-      <span className={`pointer-events-none absolute right-[3%] bottom-[9%] h-[25px] px-3 rounded-full ${dark ? 'bg-black/10' : 'bg-white/14'} text-xs leading-[25px] tabular-nums`}>
+      <span className={`pointer-events-none absolute right-[3%] bottom-[17px] sm:bottom-[9%] h-[25px] px-3 rounded-full ${dark ? 'bg-black/10' : 'bg-white/14'} text-xs leading-[25px] tabular-nums`}>
         {i + 1} / {slides.length}
       </span>
       {/* 다음 장 그림을 미리 받아 둔다 — 넘길 때 깜빡이지 않게 */}
@@ -176,7 +180,7 @@ function Arrow({ side, dark, onClick }: { side: 'left' | 'right'; dark: boolean;
       type="button"
       onClick={onClick}
       aria-label={side === 'left' ? '이전' : '다음'}
-      className={`absolute top-[127px] ${side === 'left' ? 'left-8' : 'right-8'} w-7 h-7 rounded-full ${dark ? 'bg-black/10 hover:bg-black/20' : 'bg-white/18 hover:bg-white/30'} grid place-items-center`}
+      className={`absolute bottom-3 sm:bottom-auto sm:top-[127px] ${side === 'left' ? 'right-28 sm:right-auto sm:left-8' : 'right-[72px] sm:right-8'} w-9 h-9 sm:w-7 sm:h-7 rounded-full ${dark ? 'bg-black/10 hover:bg-black/20' : 'bg-white/18 hover:bg-white/30'} grid place-items-center`}
     >
       <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
         <path d={side === 'left' ? 'M6.5 1.5 3 5l3.5 3.5' : 'M3.5 1.5 7 5 3.5 8.5'} />

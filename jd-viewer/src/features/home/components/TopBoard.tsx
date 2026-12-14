@@ -8,6 +8,8 @@ import { BANNER_ART } from '../banner'
 import { careerOf, ddayLabel, ddayUrgent, scoreText } from '../utils'
 import { RankRule } from './RankRule'
 
+import { EntryCompanies } from './EntryCompanies'
+import { byFit, usePreferences } from '../../account/hooks/usePreferences'
 /**
  * `/top/<구역>` — 메인 배너 한 장(신입·경력·인턴…)을 누르면 들어오는 화면. 그 구역의 인기 TOP 50 을
  * 한 줄씩 다 편다(메인의 순위 카드는 여섯 줄만 보이고 더보기로 연다). 머리는 배너와 같은 그림이다.
@@ -16,6 +18,7 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
   // 받은 결과를 구역 키와 같이 둔다 — 다른 구역으로 넘어가면 키가 달라 지난 결과가 안 보인다.
   const [got, setGot] = useState<{ key: string; s?: HomeSection; err?: string } | null>(null)
   const s = got?.key === sectionKey ? (got.s ?? null) : null
+  const pref = usePreferences()
   const err = got?.key === sectionKey ? (got.err ?? null) : null
 
   useEffect(() => {
@@ -53,7 +56,8 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
   if (!s) return <Loader label="인기 공고 고르는 중…" />
 
   const art = BANNER_ART[s.key] ?? BANNER_ART.all
-  const jobs = s.jobs.slice(0, 50)
+  const ranked = s.jobs.slice(0, 50)
+  const jobs = (pref.active && byFit(ranked, j => pref.rankOfKey(`${j.site}-${j.pid}`))) || ranked
 
   return (
     <div data-scroll className="flex-1 min-h-0 overflow-auto bg-white">
@@ -82,7 +86,11 @@ export function TopBoard({ sectionKey }: { sectionKey: string }) {
 
         <div className="mt-5">
           <RankRule kind="jobs" />
+        {sectionKey === 'entry' && <EntryCompanies />}
+
         </div>
+          {sectionKey === 'entry' && <h2 className="mt-10 text-xl font-bold">신입 지원 가능 인기 공고</h2>}
+          {pref.active && <p className="text-sm text-[#666]">인기 공고 중 나에게 맞는 순</p>}
 
         {jobs.length === 0 ? (
           <p className="mt-10 text-center text-[#999]">지금 이 구역에 모집중인 공고가 없습니다.</p>

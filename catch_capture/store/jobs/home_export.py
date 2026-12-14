@@ -18,6 +18,7 @@ from pathlib import Path as _Path
 _sys.path.insert(0, str(_Path(__file__).resolve().parent.parent.parent))  # catch_capture 루트
 
 import json
+import re
 import os
 
 from core.paths import ROOT_DIR, VIEWER_PUBLIC
@@ -29,6 +30,26 @@ os.environ.setdefault("API_CACHE_TTL", "0")      # 한 번 굽고 끝나는 프�
 OUT = VIEWER_PUBLIC / "home.json"
 OUT_COMPANIES = VIEWER_PUBLIC / "home_companies.json"
 COMPANIES = 300
+
+
+def entry_companies(panels: dict) -> list:
+    """모집 중인 IT 공고의 절반 이상이 신입 개발 공고인 회사."""
+    groups = []
+    for panel in panels["companies"].values():
+        jobs = panel["jobs"]
+        matches = []
+        for job in jobs:
+            title = job["title"]
+            if job["career"] != "신입" or "신입" not in title or "주니어" in title:
+                continue
+            if re.search(r"경력|무관|인턴|신입급|[0-9]+\s*년(?:차|\s*이상)|산업기능|전문연구|아르바이트|사업개발|영업|교육생|테스터|테스트엔지니어", title):
+                continue
+            if re.search(r"개발자|프로그래머|백엔드|프론트엔드|풀스택|(?:SW|소프트웨어|펌웨어|웹|앱|서버|시스템|게임|Java|솔루션)\s*개발|AI 엔지니어", title, re.I):
+                matches.append(job)
+        if matches and len(matches) * 2 >= len(jobs):
+            matches.sort(key=lambda j: str(j["deadline"] or "9999"))
+            groups.append(dict(name=panel["company"]["name"], total=len(jobs), jobs=matches))
+    return sorted(groups, key=lambda g: (-len(g["jobs"]), g["total"], str(g["jobs"][0]["deadline"] or "9999")))
 
 
 def build() -> dict:
@@ -55,6 +76,7 @@ def main() -> int:
     panels = service.company_details()
     _write(OUT, d)
     _write(OUT_COMPANIES, panels)
+    _write(VIEWER_PUBLIC / "home_entry.json", dict(date=str(d["generated_at"])[:10], groups=entry_companies(panels)))
     print(f"[home_export] 회사 {len(d['companies'])} · 구역 {len(d['sections'])} → {OUT}"
           f" · 패널 {len(panels['companies'])} → {OUT_COMPANIES.name}", flush=True)
     return 0
