@@ -1,0 +1,1320 @@
+{
+ "id": "spacex-starlink-gateway-operations-specialist",
+ "company": "SpaceX",
+ "role": "게이트웨이 운영 스페셜리스트 (Starlink)",
+ "team": "Starlink 지상망(Ground Network) — 게이트웨이 무리 운영 · 워싱턴주 레드먼드",
+ "jobs": [
+  "ats-greenhouse:spacex:8959486002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 위성과 지상 인터넷을 잇는 **게이트웨이**(지상국 안테나와 그 부지) 가운데 **세계 한 지역 몫을 통째로 맡아**, 고장을 찾아 고치고, 예비 부품을 어디에 몇 개 둘지 정하고, 세관·물류·현지 협력 업체까지 챙기는 '주인 겸 운영자' 자리입니다.[1]",
+  "env": "Starlink 는 미국에만 게이트웨이 부지 100곳 넘게·안테나 1,500개 넘게를 두고, 그 안테나를 레드먼드 공장에서 직접 만듭니다.[6] 같은 부서에는 현장 수리 기술자와 예비품·물류 시스템을 만드는 데이터 엔지니어가 따로 있고[2][3], 이 자리는 그 사이에서 '지역 하나'를 책임집니다.[1]",
+  "oneline": "코드를 짜는 자리가 아니라 **운영 · 물류 · 데이터를 읽는 판단**이 중심 — 고졸 + 경력 2년, 시급 $34~$51(등급 셋), 출장 10~15%·근무 시간 밖 일 20~40%, 미국 시민·영주권자 등만 지원 가능(ITAR)."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own the maintenance, operations, health, and growth for our fleet of Starlink Gateway Antennas and Sites for a region of the world",
+   "short": "세계 한 지역에 있는 게이트웨이 안테나·부지의 정비·운영·상태·증설을 한 사람이 책임지는 일.",
+   "why": "게이트웨이는 위성과 인터넷 백본(큰 통신망)을 잇는 지점이라 이곳이 멈추면 그 지역 사용자의 서비스 품질이 바로 떨어진다고 공고가 적었습니다.[1] 회사는 위성이 여러 게이트웨이·PoP(인터넷으로 넘어가는 지점) 중 살아 있는 곳으로 길을 바꿔 버틸 수 있다고 하지만[6], 그 '여러 곳'이 늘 살아 있게 하는 것이 이 자리의 몫입니다.{추론}",
+   "actually": {
+    "intro": "공고가 든 네 낱말을 일로 바꾸면 이렇습니다.",
+    "items": [
+     "**정비(maintenance)** — 정해 둔 점검과 고장 수리. 현장 손일은 같은 부서 Ground Network Specialist(출장 약 100%)나 계약 인력이 하고[2], 이 자리는 일정·부품·사람을 맞춘다.[1]",
+     "**운영(operations)** — 부지마다 전원·회선·장비가 정상인지 매일 본다. 부지 하나에 안테나가 수십 개 서는 경우가 있다 — FCC 허가 공고 하나에 부지 16곳, 1.99m 안테나 묶음이 실려 있다.[9]",
+     "**상태(health)** — 안테나별 가동 여부, 신호 품질, 경보 수를 지표로 본다(아래 대시보드 줄).",
+     "**증설(growth)** — 새 부지가 열리면 운영으로 넘겨받는다. 부지를 고르고 짓는 일은 Gateway Site Development 엔지니어가 맡는다.[11]",
+     "**지역 하나** — 근무지는 레드먼드지만 맡는 부지는 해외다. 우대 언어 목록(포르투갈어·프랑스어·힌디어·스와힐리어·카자흐어…)으로 보아 남아시아·아프리카·중앙아시아·동남아 같은 지역이 나뉘어 있을 것이다.[1]{추론}"
+    ]
+   },
+   "how_far": "안테나 설계와 소프트웨어는 엔지니어링 팀이 맡습니다.[10] 이 자리는 **'우리 지역 부지가 지금 몇 % 살아 있고, 죽은 것은 언제 누가 어떤 부품으로 살리나'에 늘 답할 수 있는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "progress-2025",
+    "starlink-latency"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage spare parts strategy, inventory planning, and materials movement across the region, to maintain rapid response readiness for both planned and emergency maintenance",
+   "short": "어느 예비 부품을 지역 어디에 몇 개 둘지 정하고 옮겨, 고장이 나면 바로 고칠 수 있게 하는 일.",
+   "why": "해외 부지는 부품 하나 받는 데 통관까지 몇 주가 걸릴 수 있어서, 미리 가까이 두지 않으면 수리 시간이 부품 기다리는 시간이 됩니다.{추론} 같은 부서 데이터 엔지니어 공고는 예비품을 고객·현장 가까운 거점 창고(FSL, Forward Stocking Location)로 보내는 시스템을 만든다고 적었습니다.[3] 업계에서 FSL 은 자주 고장 나는 부품을 현장 가까이 둔 작은 창고를 뜻합니다.[13]",
+   "actually": {
+    "intro": "예비품 '전략'은 보통 이런 결정들입니다(일반 재고 이론 — SpaceX 의 실제 규칙은 공개되지 않았습니다).[14]",
+    "items": [
+     "**무엇을** — 고장이 잦거나, 없으면 안테나가 서는 부품부터. 싸고 작은 것은 넉넉히, 비싸고 큰 것은 거점에 몇 개만.",
+     "**어디에** — 부지 안 · 나라 안 거점(FSL) · 지역 중앙 창고 · 미국 본사 순으로 멀어진다.[3][13]",
+     "**몇 개** — '보충하는 동안 생길 고장 수'로 정한다. 보충 기간이 길수록 더 둬야 한다(아래 예).[14]",
+     "**옮기기** — 쓴 부품을 바로 채우고, 고장 난 부품은 수리·분석하러 되돌려 보낸다.{추론}",
+     "**계획 정비와 긴급 정비 둘 다** — 계획 정비(캠페인 교체 등)는 부품을 미리 모아 두고, 긴급 정비 몫은 따로 떼어 둔다.[1]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "보충이 느리면 예비품이 몇 개 더 필요한가",
+     "body": "가상 숫자다. 한 지역 안테나 120대, 어떤 부품의 연 고장률 10%. 고장이 무작위로(포아송 분포) 난다고 보고, 보충 기간 동안 95% 확률로 버틸 예비품 수를 센다.[14] 출력: 보충 7일 — 예상 고장 0.23개 → 예비품 1개 · 보충 42일 — 예상 고장 1.38개 → 예비품 4개. 통관이 6주 걸리는 나라라면 같은 부품을 4배 쌓아야 한다는 뜻이다.",
+     "lang": "python",
+     "code": "from math import exp, factorial\n\ndef spares(rate_per_year, units, lead_days, target=0.95):\n    lam = rate_per_year * units * lead_days / 365\n    s, cum = 0, 0.0\n    while True:\n        cum += exp(-lam) * lam ** s / factorial(s)\n        if cum >= target:\n            return lam, s\n        s += 1\n\nfor lead in (7, 42):\n    lam, s = spares(0.10, 120, lead)\n    print(f'보충 {lead}일: 기간 중 예상 고장 {lam:.2f}개 -> 95% 확률로 버티려면 예비품 {s}개')"
+    }
+   ],
+   "how_far": "재고 계산을 자동으로 돌리는 시스템은 같은 부서 데이터 엔지니어가 만듭니다.[3] 이 자리는 **그 숫자가 우리 지역 현실(통관 기간·도로·계절)과 맞는지 보고, 어디에 몇 개를 둘지 결정해 실제로 옮기는 것**까지 맡습니다.[1]{추론}",
+   "refs": [
+    1,
+    3,
+    13,
+    14
+   ],
+   "study": [
+    "silver-inventory",
+    "park-fsl"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor fleet health using dashboards and telemetry data to identify issues, diagnose software and hardware failures, drive timely repairs, and identify emerging degradation trends.",
+   "short": "대시보드와 장비가 보내는 측정값을 보고 고장·이상을 찾고, 서서히 나빠지는 것까지 미리 잡는 일.",
+   "why": "회사는 지연을 줄이려 게이트웨이 소프트웨어를 한 해에 75번 배포했다고 적었습니다.[7] 그만큼 소프트웨어가 자주 바뀌니 '하드웨어가 고장 났나, 새 소프트웨어가 문제인가'를 가르는 일이 늘 생깁니다.{추론} 공고는 갑자기 난 고장뿐 아니라 **서서히 나빠지는 추세**(degradation trend)도 찾으라고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "**텔레메트리**(장비가 자동으로 보내는 측정값) — 안테나 가동 여부·신호 품질·온도·전원 같은 값이 시간마다 쌓인다. 어떤 값을 보는지는 공개되지 않았다.{추론}",
+     "**문제 찾기** — 경보가 난 안테나를 부지·부품별로 묶어 본다. 한 부지 전체가 꺼졌으면 전원·회선, 안테나 하나면 그 장비 쪽일 가능성이 크다.{추론}",
+     "**소프트웨어냐 하드웨어냐** — 배포 시각과 고장 시작 시각이 겹치는지, 같은 버전을 쓴 다른 지역도 같은지 본다.{추론}",
+     "**수리 끌고 가기** — 원인이 잡히면 현장 인력·부품·출입 일정을 맞춰 티켓을 닫을 때까지 쫓아간다.[1][2]",
+     "**서서히 나빠지는 것** — 하루 튄 값이 아니라 몇 주에 걸친 하락을 본다. 구글 SRE 책도 감시할 신호로 지연·트래픽·오류와 함께 '포화도'(얼마나 꽉 찼나)를 들며 추세를 보라고 한다.[32]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SQL 로 '서서히 나빠지는 안테나'만 뽑기",
+     "body": "가상 데이터다. 안테나 셋의 하루 신호 품질(SNR, dB)을 2주 쌓고, 둘째 주 평균이 첫째 주보다 1dB 넘게 떨어진 것만 뽑는다. A1 은 정상, A2 는 매일 조금씩 떨어지고, A3 는 하루만 크게 튀었다. 출력: ('GW-A2', 13.2, 11.45, -1.75) — 하루 튄 A3(주 평균 차이 약 -0.84dB)는 걸러지고 꾸준히 나빠지는 A2 만 남는다. 하루짜리 급락은 별도 경보로 본다.{추론}",
+     "lang": "sql",
+     "code": "-- 테이블 t(antenna, day, snr_db) — 14일치\nselect antenna,\n       round(avg(case when day <= 7 then snr_db end), 2) as wk1,\n       round(avg(case when day > 7 then snr_db end), 2) as wk2,\n       round(avg(case when day > 7 then snr_db end)\n           - avg(case when day <= 7 then snr_db end), 2) as diff\nfrom t group by antenna\nhaving diff < -1.0\norder by diff;"
+    }
+   ],
+   "how_far": "대시보드와 경보 규칙은 엔지니어·데이터 엔지니어가 만듭니다.[3] 이 자리는 **화면을 읽고 '무엇이 언제부터 나빠졌는지'를 숫자로 말하고, 필요하면 SQL 로 직접 뽑아 보는 것**이 최소선입니다(SQL 은 우대사항).[1]{추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    7,
+    32
+   ],
+   "study": [
+    "sre-monitoring",
+    "hongong-sql",
+    "nist-reliability"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with engineering teams to execute fleetwide campaigns and perform root cause analysis on antenna and site failures across electrical, fiber optic, radiofrequency, and mechanical systems",
+   "short": "모든 부지에 같은 조치를 한꺼번에 하는 '캠페인'을 엔지니어와 돌리고, 고장의 진짜 원인을 함께 찾는 일.",
+   "why": "게이트웨이 안테나는 모든 기후에서 오래 버텨야 하는 정밀 장비라서[10], 같은 부품이 여러 부지에서 비슷하게 고장 나면 하나씩 고치는 대신 **전체를 한 번에 바꾸는 캠페인**이 필요해집니다.{추론} 무엇을 고칠지는 원인이 맞아야 정해집니다.",
+   "actually": {
+    "intro": "공고가 든 네 분야에서 흔한 고장 갈래입니다(일반론 — SpaceX 고장 기록은 공개되지 않았습니다).",
+    "items": [
+     "**전기** — 정전·발전기·축전지·UPS(무정전 전원 장치) 문제. 현장 기술자 공고는 디젤·가스 발전기와 DC 축전지 묶음을 우대 경험으로 든다.[2]",
+     "**광섬유** — 회선 끊김·커넥터 오염·손실 증가. OTDR(빛을 쏘아 되돌아오는 빛으로 끊긴 곳까지 거리를 재는 계기)로 위치를 찾는다.[2][19]",
+     "**RF(무선 주파수)** — 신호 세기·간섭·비. Ka 대역처럼 높은 주파수는 비에 약해서(비 감쇠) 날씨와 신호 저하를 같이 봐야 한다.[20]",
+     "**기계** — 저궤도 위성은 몇 분 만에 하늘을 지나가서 안테나가 계속 따라 돈다.[21] 돌아가는 구동부·베어링이 닳는다.{추론}",
+     "**캠페인** — 대상 부지 목록 → 부품·작업 절차서(MOP) 준비 → 일정 → 실행 → 결과 확인을 지역 단위로 돌린다.[31]{추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "고장 하나를 원인까지 닫는 흐름 — FRACAS 라는 닫힌 고리가 업계 기본형이다[18]",
+     "steps": [
+      "보고 · 현장·경보에서 고장 기록",
+      "자료 모으기 · 시각·부지·부품 번호·날씨·소프트웨어 버전",
+      "원인 후보 · 피시본 그림으로 전기·광·RF·기계 갈래별 나열",
+      "좁히기 · '왜?'를 거듭 묻고 고장 부품을 분석으로 보냄",
+      "조치 · 부품·절차·설계 변경, 필요하면 캠페인",
+      "확인 · 같은 고장이 줄었나 데이터로 본다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "설계 변경은 엔지니어링이 결정합니다.[10] 이 자리는 **고장 기록을 빠짐없이 모으고, 원인 후보를 분야별로 정리해 엔지니어에게 넘기고, 캠페인을 지역에서 실제로 끝내는 것**을 맡습니다.[1]{추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    18,
+    19,
+    20,
+    21,
+    31
+   ],
+   "study": [
+    "asq-rca",
+    "foa-online",
+    "itu-p618"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Coordinate with logistics providers, customs authorities, and regional partners to ensure timely and compliant international shipping of critical parts and equipment",
+   "short": "물류 회사·세관·현지 협력사와 맞춰, 중요한 부품과 장비가 규정대로 제때 나라를 건너가게 하는 일.",
+   "why": "공고 소개 문단은 이 자리가 세관과 협상하는 데도 익숙해야 한다고 적었습니다.[1] SpaceX 는 투자설명서에서 미국 수출 통제(ITAR·EAR) 를 사업 위험으로 들었고[8], 위성 통신 장비는 나라를 넘을 때 허가·서류가 따라붙습니다.{추론}",
+   "actually": {
+    "intro": "국제 운송에서 흔히 다루는 것들입니다 — SpaceX 가 어느 방식을 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**인코텀즈(Incoterms)** — 운송비·위험·통관을 누가 지나 정하는 국제 거래 조건. 예를 들어 DAP 는 보통 받는 쪽이, DDP 는 보내는 쪽이 수입 통관과 관세를 맡는다.[23]",
+     "**임시 반입(ATA 까르네)** — 장비를 다시 가지고 나올 거라면 관세 없이 들여가는 통관 서류. 보통 1년 유효, 소모품은 안 된다, 다시 안 나가면 관세의 110%까지 물 수 있다.[22]",
+     "**수출 허가** — 미국 밖으로 나가는 통제 품목은 허가 번호·분류를 확인한다.[8][24]",
+     "**현지 협력사** — 부지 소유자·현지 법인·통관 대행이 받을 사람과 창고를 맡는다.{추론}",
+     "**기록** — 어떤 부품이 어느 세관에 며칠 묶였는지 남겨 다음 보충 기간 계산에 쓴다(위 예비품 줄).{추론}"
+    ]
+   },
+   "how_far": "법적 판단은 회사의 무역 준법 부서와 통관 대행이 합니다.{추론} 이 자리는 **서류가 빠져 부품이 세관에 묶이지 않게 미리 챙기고, 묶였을 때 누구에게 무엇을 내야 풀리는지 아는 것**이 최소선입니다.[1]{추론}",
+   "refs": [
+    1,
+    8,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "trade-incoterms",
+    "cbp-carnet"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage relationships with contracted labor in the region, including training and capability development",
+   "short": "지역의 계약 현장 인력을 관리하고, 우리 장비를 고칠 수 있게 가르쳐 실력을 키우는 일.",
+   "why": "부지가 세계에 흩어져 있어 직원이 매번 비행기로 갈 수 없으니 현지 계약 인력이 손이 됩니다.{추론} 공고는 계약 인력을 더 높은 수준으로 '코칭'하는 일을 따로 강조했고[1], 같은 부서 현장 기술자 공고에도 교육 문서를 고치고 새로 쓰는 일이 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**교육 자료** — 작업 절차서(MOP)·사진 위주의 단계별 안내. 현장 기술자 공고의 교육 문서와 같은 종류.[2][31]",
+     "**안전** — 안테나·철탑 작업은 추락·감전·낙하물 위험이 크다.[36] 누가 높은 곳 작업·리프트 교육을 받았는지 관리한다.{추론}",
+     "**성과 보기** — 출동까지 걸린 시간, 한 번에 고친 비율, 재방문 수 같은 지표로 업체를 본다.{추론}",
+     "**실력 키우기** — 처음엔 교체만 맡기고, 익숙해지면 진단까지 맡긴다.{추론}"
+    ]
+   },
+   "how_far": "계약 조건·단가는 구매 부서가 정할 가능성이 큽니다.{추론} 이 자리는 **현장 인력이 무엇을 할 수 있고 무엇은 아직 못 하는지 알고, 모자란 것을 교육으로 채우는 것**을 맡습니다.[1]",
+   "refs": [
+    1,
+    2,
+    31,
+    36
+   ],
+   "study": [
+    "uptime-mops",
+    "osha-comm-tower"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze operational data and field feedback to identify systemic pain points and drive improvements in processes and tools",
+   "short": "운영 데이터와 현장 목소리를 묶어 '매번 막히는 곳'을 찾고, 절차와 도구를 고치게 만드는 일.",
+   "why": "같은 부서가 예비품·물류 시스템을 직접 만들고 있어서[3], 현장에서 겪은 불편을 숫자로 가져오는 사람이 있어야 도구가 맞게 바뀝니다.{추론}",
+   "actually": {
+    "items": [
+     "**숫자로 보기** — 고장 종류별 평균 복구 시간, 그중 '부품 기다린 시간'의 비율. 아래 예처럼 부품이 멀리 있으면 복구 시간이 몇 배로 는다.",
+     "**현장 목소리** — 작업 후 메모·사진에서 같은 불만(절차서가 실제와 다름, 공구가 없음)을 센다.{추론}",
+     "**고치기 제안** — 비난 없는 사후 검토처럼 '누가'가 아니라 '어떤 절차·도구가'로 쓴다.[33]",
+     "**도구 요건** — '이 화면에 부지별 부품 재고가 같이 보이면 좋겠다'처럼 개발자가 바로 만들 수 있는 요건으로 바꾼다(우대사항의 요건 정의 줄)."
+    ]
+   },
+   "examples": [
+    {
+     "title": "부품이 어디 있느냐에 따라 달라지는 가용도",
+     "body": "가상 숫자다. 고장 간 평균 시간(MTBF) 87,600시간(연 고장률 10%), 가용도 = MTBF ÷ (MTBF + 평균 수리 시간). 출력: 예비품이 부지에 있을 때 — 수리 24시간, 가용도 99.9726%, 120대 1년 손실 288 안테나-시간 · 부품을 해외에서 받아야 할 때 — 수리 1,032시간, 가용도 98.8356%, 손실 12,384 안테나-시간. 같은 고장률인데 부품 위치만으로 손실이 40배 넘게 차이 난다.[15]",
+     "lang": "python",
+     "code": "mtbf_h = 8760 / 0.10\nfor name, mttr_h in (('예비품이 부지에 있을 때', 24), ('부품을 해외에서 받아야 할 때', 24 + 42 * 24)):\n    a = mtbf_h / (mtbf_h + mttr_h)\n    lost = 120 * 0.10 * mttr_h\n    print(f'{name}: 수리 {mttr_h}시간, 가용도 {a:.4%}, 120대 1년 손실 {lost:,.0f} 안테나-시간')"
+    }
+   ],
+   "how_far": "도구를 만드는 것은 개발자 몫입니다.[3] 이 자리는 **문제를 숫자 하나와 문장 하나로 말하고, 고친 뒤 정말 나아졌는지 다시 재는 것**까지 맡습니다.{추론}",
+   "refs": [
+    3,
+    15,
+    33
+   ],
+   "study": [
+    "sre-postmortem",
+    "nist-reliability"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Share ownership of the team’s growth: work with engineers and specialists to build scalable organizational structures that can support the rapid expansion of the world’s largest fleet of satellite ground stations.",
+   "short": "부지가 빠르게 늘어도 버티도록 팀의 일 나누기·절차를 엔지니어들과 함께 짜는 일.",
+   "why": "회사는 스스로 '지금까지 가장 큰 위성 지상망'을 깔았다고 적었고[6], 2025년 한 해에만 Community Gateway(외딴 지역용 게이트웨이) 13곳을 새로 열었습니다.[6] 부지가 느는 속도에 사람 수를 똑같이 늘릴 수는 없으니 구조가 필요합니다.{추론}",
+   "actually": {
+    "items": [
+     "**일 나누기** — 지역별 담당, 당직 순번, 부지 수가 늘면 지역을 쪼개는 기준.{추론}",
+     "**표준 절차** — 어느 지역에서나 같은 절차서·같은 기록 형식. 그래야 지역끼리 고장 데이터를 비교할 수 있다.[31]{추론}",
+     "**새 사람 교육** — 새로 온 스페셜리스트가 몇 주 안에 지역 하나를 맡게 하는 교육 순서.{추론}"
+    ]
+   },
+   "how_far": "조직도는 관리자가 정합니다.{추론} 이 자리는 **내가 맡은 지역의 일하는 방식을 다른 사람이 이어받을 수 있게 문서와 절차로 남기는 것**이 최소선입니다.[1]{추론}",
+   "refs": [
+    1,
+    6,
+    31
+   ],
+   "study": [
+    "progress-2025",
+    "uptime-mops"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "High school diploma or equivalency certificate",
+   "short": "고등학교 졸업장(또는 같은 자격)만 있으면 된다 — 학위는 필수가 아니다.",
+   "why": "같은 부서 현장 기술자도 같은 학력 요건이라[2], 이 부서는 학위보다 운영 경력을 봅니다.[1]",
+   "actually": {
+    "items": [
+     "미국 고졸 학력 인정 시험(GED 등)도 '같은 자격'에 들어간다.{추론}",
+     "실제 거르는 것은 다음 줄의 경력 2년이다.[1]"
+    ]
+   },
+   "how_far": "학력은 최소선일 뿐이고, 등급(Level 1~3)은 직무 지식·기술·학력·경력으로 정한다고 공고가 적었습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience operations, logistics, technical support, field service, data analytics, project management, or a similar role involving distributed assets",
+   "short": "흩어진 장비·자산을 다루는 운영·물류·기술 지원·현장 서비스·데이터 분석·PM 경력 2년 이상.",
+   "why": "이 자리의 일이 운영·물류·데이터·관리를 다 섞어서, 그중 하나라도 2년 해 봤으면 나머지를 배울 수 있다고 본 것입니다.{추론} 핵심은 '흩어진 자산(distributed assets)' — 여러 곳에 퍼진 장비를 원격으로 챙겨 본 경험입니다.[1]",
+   "actually": {
+    "items": [
+     "**맞는 예** — 통신사 기지국 운영, 매장 수백 곳 POS 장비 지원, 풍력·태양광 단지 정비 관리, 물류센터 여러 곳 재고 관리.{추론}",
+     "**개발자라면** — 서버 수백 대를 운영하며 장애 대응·용량 계획을 한 경력이 '운영 + 흩어진 자산'에 가깝다.{추론}",
+     "**약한 예** — 한 사무실 안 헬프데스크만 한 경력은 '흩어진' 쪽이 약하다.{추론}"
+    ]
+   },
+   "how_far": "이력서에 **'몇 곳에 흩어진 몇 대를 맡았고, 무엇을 몇 % 줄였다'**를 숫자로 쓰는 것이 이 줄에 답하는 방법입니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to travel 10-15% of the time",
+   "short": "일하는 시간의 10~15% 는 출장 — 대략 한 달에 2~3일, 맡은 지역 해외 부지를 돈다.",
+   "why": "계약 인력 교육, 큰 장애, 캠페인 때는 직접 가야 합니다.[1]{추론} 같은 부서 현장 기술자는 출장이 약 100%라서[2], 이 자리는 주로 레드먼드에서 원격으로 지역을 굴리는 쪽입니다.{추론}",
+   "actually": {
+    "items": [
+     "근무일 약 250일의 10~15% 는 25~38일 — 해외면 한 번에 1~2주씩 몇 차례일 수 있다.{추론}",
+     "중장비가 들어가는 외딴 부지에서 일할 수 있어야 한다고 공고가 적었다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends as needed",
+   "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다 — 고장은 요일을 가리지 않아서.",
+   "why": "게이트웨이가 멈추면 그 지역 사용자 품질이 바로 떨어지므로[1] 큰 고장이 주말에 나도 복구를 이어 가야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "시급제라 미국 연방법상 주 40시간을 넘긴 시간은 보통 1.5배 이상을 받는다.[26]",
+     "같은 부서 다른 공고들도 같은 문장을 쓴다 — 이 부서의 공통 조건이다.[3]"
+    ]
+   },
+   "refs": [
+    1,
+    3,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work outside of normal business hours 20-40% if the time",
+   "short": "일의 20~40% 는 미국 근무 시간 밖 — 맡은 지역이 낮일 때 맞춰 일해서.",
+   "why": "레드먼드(미국 서부)에서 남아시아·아프리카 부지를 맡으면 현지 낮이 이쪽 밤입니다.{추론} 세관·현지 협력사·계약 인력과 통화하려면 그 시간에 깨어 있어야 합니다.[1]{추론}",
+   "actually": {
+    "items": [
+     "예: 레드먼드 밤 9시는 인도 다음 날 오전 10시 30분(서머타임이 아닐 때).{추론}",
+     "주 40시간 중 8~16시간을 이른 아침·밤에 쓰는 셈이다.{추론}"
+    ]
+   },
+   "how_far": "공고 문장의 'if the time'은 'of the time'의 오타로 보입니다 — 원문 그대로 둡니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "ITAR 는 미국 안에서 외국인에게 통제 기술 자료를 보여 주는 것도 '수출'로 봅니다(간주 수출).[24] 그래서 회사가 처음부터 지원 자격을 '미국인'으로 좁힙니다.[1]",
+   "actually": {
+    "items": [
+     "'미국인'에는 시민뿐 아니라 영주권자와 보호 대상(난민·망명자)이 들어간다.[24]",
+     "그 밖의 사람은 국무부 허가가 필요하다 — 회사가 받아 줄지는 따로다.[1]{추론}"
+    ]
+   },
+   "how_far": "한국 국적만 있으면 보통 지원이 어렵습니다.{추론}",
+   "refs": [
+    1,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+   "why": "미국 연방법은 이런 이유로 고용을 차별하지 못하게 합니다.[27] 미국 회사 공고 대부분 끝에 붙는 문장입니다.",
+   "actually": {
+    "items": [
+     "준비할 것은 없다. 위 ITAR 줄은 수출 규정이라 이 문장과 따로 적용된다.[1][24]"
+    ]
+   },
+   "refs": [
+    1,
+    24,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약한 회사는 재향군인·장애인 고용을 위한 적극 조치 계획을 두어야 합니다.[28]",
+   "actually": {
+    "items": [
+     "계획서 사본을 보거나 면접 방식 조정을 요청하는 연락처다.[1]"
+    ]
+   },
+   "refs": [
+    1,
+    28
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "1+ years of experience in a customer support associate, technical support associate, quality specialist, process planner, business analyst, or leadership role",
+   "short": "고객·기술 지원, 품질, 공정 계획, 업무 분석, 리더 역할 중 하나를 1년 이상 해 봤으면 좋다.",
+   "why": "이 자리는 남(현장 인력·엔지니어·세관)을 움직여 결과를 내는 일이라, 사람 상대와 절차 정리를 해 본 경험을 봅니다.[1]{추론}",
+   "actually": {
+    "items": [
+     "**고객·기술 지원** — 문제를 듣고 재현하고 넘기는 습관.{추론}",
+     "**품질·공정 계획** — 절차서와 원인 분석에 익숙하다.{추론}",
+     "**업무 분석(BA)** — 우대사항 끝의 '도구 요건 정의'와 바로 이어진다.[1]"
+    ]
+   },
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands on experience with satellite ground stations, antennas; electrical, fiber optic, radiofrequency, or mechanical systems",
+   "short": "위성 지상국·안테나, 또는 전기·광섬유·RF·기계 장비를 직접 만져 본 경험.",
+   "why": "원인 분석 업무가 이 네 분야에 걸쳐 있어서[1], 화면만 보지 않고 현장 사진·측정값을 읽을 수 있는 사람이 낫습니다.{추론}",
+   "actually": {
+    "items": [
+     "**광섬유** — OTDR·광원/파워미터·VFL(빨간 레이저로 꺾인 곳 찾기) 같은 시험 장비. 현장 기술자 공고가 이 장비 이름을 든다.[2][19]",
+     "**RF** — 신호 세기 단위(dB), 비 감쇠 같은 기본.[20]",
+     "**추적 안테나** — 저궤도 위성은 몇 분 만에 지나가서 안테나가 계속 따라 돈다.[21]",
+     "**전기** — 발전기·축전지·저압 배전.[2]"
+    ]
+   },
+   "how_far": "직접 고치는 실력까지는 아니어도, **현장 기술자가 보낸 측정값이 정상인지 아닌지 판단할 만큼**은 알아야 일이 빨라집니다.{추론}",
+   "refs": [
+    1,
+    2,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "foa-online",
+    "itu-p618",
+    "tuberlin-ntn"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting geographically distributed technical equipment or infrastructure",
+   "short": "지리적으로 멀리 흩어진 기술 장비·인프라를 원격으로 지원해 본 경험.",
+   "why": "한 지역의 부지를 레드먼드에서 굴리는 자리라서[1], 내가 못 가는 곳의 장비를 남의 손으로 고치게 해 본 경험이 곧바로 쓰입니다.{추론}",
+   "actually": {
+    "items": [
+     "원격으로 상태를 보고, 현장에 보낼 사람·부품·절차를 한 번에 챙겨 재방문을 줄이는 것.{추론}",
+     "PoP 데이터센터처럼 남의 시설에 있는 장비를 지원하는 같은 그룹 공고도 같은 감각을 요구한다.[4]"
+    ]
+   },
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience querying and analyzing data using SQL and/or other data visualization tools",
+   "short": "SQL 이나 시각화 도구로 데이터를 직접 뽑아 분석해 본 경험.",
+   "why": "업무 줄의 대시보드·텔레메트리·운영 데이터 분석을 남에게 부탁하지 않고 직접 할 수 있으면 빠릅니다.[1] 같은 부서 데이터 엔지니어 공고도 Python·SQL 을 기본으로 둡니다.[3]",
+   "actually": {
+    "items": [
+     "지역별·부품별 고장 수 세기(GROUP BY).",
+     "주 단위 평균 비교로 서서히 나빠지는 장비 찾기(업무 셋째 줄 예).",
+     "고장 표와 부품 출고 표를 이어 '부품 기다린 시간' 구하기(JOIN).{추론}"
+    ]
+   },
+   "level": {
+    "basic": "SELECT·WHERE·GROUP BY·JOIN 으로 원하는 표를 뽑는다.",
+    "work": "CASE·날짜 함수·윈도 함수로 주별 추세·직전 값 비교를 한 쿼리로 쓴다.",
+    "team": "공개되지 않았습니다 — 쓰는 DB·도구 이름이 공고에 없습니다. 우대사항이므로 '기본'만 확실하면 됩니다.{추론}"
+   },
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "hongong-sql",
+    "sql-recipe",
+    "grafana-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in root cause analysis and cross-functional collaboration with engineering teams",
+   "short": "고장의 진짜 원인을 찾는 방법을 알고, 엔지니어 팀과 함께 일해 본 경험.",
+   "why": "업무 넷째 줄이 엔지니어와 함께 원인 분석을 하는 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**피시본(이시카와) 그림** — 원인 후보를 갈래별로 나눠 적는 품질 도구.[17]",
+     "**5 Whys** — '왜?'를 거듭 물어 겉 증상 밑의 원인까지 내려간다. 다섯 번은 기준일 뿐이다.[16]",
+     "**엔지니어와 일하기** — 엔지니어가 바로 쓸 수 있게 시각·부지·부품 번호·사진·측정값을 한 장에 모아 넘긴다.{추론}"
+    ]
+   },
+   "refs": [
+    1,
+    16,
+    17
+   ],
+   "study": [
+    "asq-rca"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience managing contractors or third-party vendors, particularly in international or remote environments",
+   "short": "외주 인력·협력 업체를, 특히 해외·외딴 곳에서 관리해 본 경험.",
+   "why": "업무 여섯째 줄이 지역 계약 인력 관리입니다.[1] 해외에서는 언어·관습·법이 달라 같은 지시도 다르게 전해질 수 있습니다.{추론}",
+   "actually": {
+    "items": [
+     "작업 범위·안전 기준·완료 확인 방법을 미리 문서로 맞춘다.{추론}",
+     "높은 곳 작업처럼 위험한 일은 교육 이수를 확인한다.[36]"
+    ]
+   },
+   "refs": [
+    1,
+    36
+   ],
+   "study": [
+    "osha-comm-tower"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with MRP/ERP systems and spare parts/inventory management",
+   "short": "MRP·ERP 같은 자재·자원 관리 시스템과 예비품·재고 관리를 알면 좋다.",
+   "why": "SpaceX 는 Warpdrive 라는 자체 ERP(회사 자원 관리 시스템)로 공급망·제조·재고를 관리해 왔고[12], 같은 부서 데이터 엔지니어가 이 ERP 와 물류 회사를 잇는 일을 합니다.[3] 이 자리는 그 시스템의 주 사용자입니다.{추론}",
+   "actually": {
+    "items": [
+     "**MRP(자재 소요 계획)** — 필요한 수 − 가진 재고 − 오는 중인 것 = 더 주문할 것.[14]",
+     "**ERP** — 재고·주문·출고·재무를 한 데이터베이스에.[12]",
+     "**예비품 관리** — 최소 재고·재주문 시점·거점별 위치(업무 둘째 줄 예).[14]"
+    ]
+   },
+   "refs": [
+    3,
+    12,
+    14
+   ],
+   "study": [
+    "silver-inventory",
+    "so-spacex"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proficiency in one or more of the following languages (in addition to English): Portuguese, French, Punjabi, Hindi, Japanese, Bengali, Kazakh, Arabic, Urdu, Vietnamese, Swahili, Sesotho, Swati, Tagalog. Knowledge of local business culture is a plus",
+   "short": "영어 말고 포르투갈어·프랑스어·힌디어·일본어·스와힐리어 등 하나를 잘하면 좋다 — 맡을 지역 말이라서.",
+   "why": "세관·현지 협력사·계약 인력과 직접 이야기하는 자리라[1], 현지 말과 거래 관습을 알면 일이 빨라집니다.{추론}",
+   "actually": {
+    "intro": "목록을 지역으로 묶어 보면 맡을 지역이 짐작됩니다 — 회사가 지역을 밝히지는 않았습니다.{추론}",
+    "items": [
+     "**남아시아** — 펀자브어·힌디어·벵골어·우르두어",
+     "**아프리카** — 스와힐리어·소토어(Sesotho)·스와티어(Swati), 프랑스어·포르투갈어·아랍어도 쓰인다",
+     "**중앙아시아** — 카자흐어",
+     "**동·동남아시아** — 일본어·베트남어·타갈로그어",
+     "**남미** — 포르투갈어(브라질)"
+    ]
+   },
+   "how_far": "한국어는 목록에 없습니다.[1] 우대사항이라 없어도 지원할 수 있습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience troubleshooting or working with IT/network infrastructure (UPS, PDUs, servers, or networking equipment)",
+   "short": "UPS·PDU·서버·네트워크 장비 같은 IT 인프라를 다루거나 고쳐 본 경험.",
+   "why": "게이트웨이 부지에는 안테나 말고도 전원 장치·서버·라우터가 랙에 들어 있습니다. 같은 부서 현장 기술자 공고가 랙 구축(UPS·PDU·서버·네트워크 장비)을 우대로 들고[2], 현장 상업 네트워크·라우팅 장비 조사를 업무로 둡니다.[2]",
+   "actually": {
+    "items": [
+     "**UPS** — 정전 때 축전지로 잠깐 버티는 장치. 축전지는 정해진 주기로 점검·교체한다.[37]",
+     "**PDU** — 랙 안에서 전원을 나눠 주는 장치. 원격으로 콘센트를 껐다 켜 장비를 재시작할 수 있는 종류도 있다.{추론}",
+     "**서버·네트워크 장비** — 회선이 끊겼나, 장비가 멈췄나를 원격에서 먼저 가른다.[35]{추론}"
+    ]
+   },
+   "refs": [
+    2,
+    35,
+    37
+   ],
+   "study": [
+    "comptia-server",
+    "net-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to design efficient processes and systems, especially defining requirements for software tools",
+   "short": "일하는 절차를 짜고, 특히 '이런 도구가 필요하다'를 개발자가 만들 수 있는 요건으로 써 본 능력.",
+   "why": "같은 부서에 도구를 만드는 데이터 엔지니어가 있고, 그 공고는 엔지니어·운영 팀의 필요를 시스템 요건으로 옮긴다고 적었습니다.[3] 그 '필요'를 말하는 쪽이 이 자리입니다.{추론}",
+   "actually": {
+    "items": [
+     "**좋은 요건** — 누가·언제·무엇을 보고·무엇을 결정하나. 예: '지역 담당자가 아침마다 부지별 꺼진 안테나 수와 그 부품의 가장 가까운 재고 위치를 한 화면에서 본다'.{추론}",
+     "**나쁜 요건** — '재고를 더 잘 보이게'처럼 끝이 없는 문장.{추론}",
+     "**확인 기준** — 다 만들면 무엇이 몇 분 줄었는지로 확인한다.{추론}"
+    ]
+   },
+   "how_far": "개발자라면 이 줄이 가장 쉽게 강점이 됩니다 — **요건을 쓰고 작은 시제품(SQL 한 줄, 스프레드시트, 간단한 화면)까지 만들어 보여 주면** 이 자리에서 드물게 갖춘 능력입니다.{추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience autonomously managing projects with minimal supervision",
+   "short": "누가 일일이 지시하지 않아도 프로젝트를 스스로 끌고 가 본 경험.",
+   "why": "공고가 이 자리를 '진짜 주인 겸 운영자(owner-operator)'라고 불렀습니다.[1] 지역 하나를 혼자 맡고 근무 시간도 지역에 맞춰 움직이니 매번 묻고 정할 수 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "목표·일정·위험을 스스로 적고, 막히면 언제 누구에게 올릴지 미리 정한다.{추론}",
+     "이력서에는 '맡긴 사람 없이 시작해서 끝낸 일'을 결과 숫자와 함께 쓴다.{추론}"
+    ]
+   },
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "progress-2025",
+   "title": "Starlink Progress Report 2025",
+   "by": "Starlink · 2025",
+   "kind": "doc",
+   "url": "https://starlink.com/public-files/starlinkProgressReport_2025.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사가 직접 쓴 한 해 보고서. 미국 게이트웨이 부지 100곳+·안테나 1,500개+, 레드먼드 생산, 정전 때 다른 지상국으로 돌린 사례 — 이 자리가 지키는 망의 크기를 회사 말로 본다."
+  },
+  {
+   "id": "starlink-latency",
+   "title": "Improving Starlink's Latency",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "단말 → 위성 → 게이트웨이 → PoP 구간과 게이트웨이 소프트웨어 배포 횟수. 게이트웨이가 망의 어디에 있는지 그린다."
+  },
+  {
+   "id": "so-spacex",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사 ERP Warpdrive 가 무엇인지. MRP/ERP 우대 줄에서 이 자리가 매일 쓸 시스템을 미리 본다."
+  },
+  {
+   "id": "silver-inventory",
+   "title": "Inventory and Production Management in Supply Chains (4판)",
+   "by": "Edward A. Silver · David F. Pyke · Douglas J. Thomas · CRC Press",
+   "kind": "book",
+   "url": "https://www.routledge.com/Inventory-and-Production-Management-in-Supply-Chains/Silver-Pyke-Thomas/p/book/9781466558618",
+   "lang": "en",
+   "level": "실무",
+   "why": "안전 재고·여러 거점 재고·느리게 도는 예비품 계산. 예비품 전략 업무 줄의 계산 근거 — 필요한 장만 골라 읽는다."
+  },
+  {
+   "id": "park-fsl",
+   "title": "What Are Forward Stocking Locations?",
+   "by": "Park Place Technologies",
+   "kind": "doc",
+   "url": "https://www.parkplacetechnologies.com/blog/what-are-forward-stocking-locations/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "현장 가까운 거점 창고(FSL)의 뜻과 쓰임. 같은 부서가 쓰는 낱말을 짧게 익힌다."
+  },
+  {
+   "id": "nist-reliability",
+   "title": "NIST/SEMATECH e-Handbook · Assessing Product Reliability",
+   "by": "NIST",
+   "kind": "doc",
+   "url": "https://www.itl.nist.gov/div898/handbook/apr/apr.htm",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "고장률·MTBF·가용도와 수명 모델. 장비 상태·서서히 나빠지는 추세·운영 데이터 분석 줄의 기초."
+  },
+  {
+   "id": "asq-rca",
+   "title": "ASQ · Problem Solving / Fishbone Diagram",
+   "by": "American Society for Quality",
+   "kind": "doc",
+   "url": "https://asq.org/quality-resources/problem-solving",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "근본 원인 분석의 단계와 5 Whys·피시본 그림. 원인 분석 업무·우대 줄을 바로 연습할 수 있는 무료 자료."
+  },
+  {
+   "id": "foa-online",
+   "title": "FOA Online Fiber Optic Reference Guide",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "OTDR·광원/파워미터·VFL·커넥터 검사. 광섬유 고장 원인을 현장 측정값으로 읽는 법."
+  },
+  {
+   "id": "itu-p618",
+   "title": "Recommendation ITU-R P.618-14 — Earth-space propagation",
+   "by": "ITU-R · 2023",
+   "kind": "doc",
+   "url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.618-14-202308-I!!PDF-E.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "지상국과 위성 사이 신호가 비·대기에서 얼마나 약해지나의 국제 기준. RF 고장과 날씨 탓을 가를 때 기준이 된다 — 앞부분 개요만 읽어도 충분하다."
+  },
+  {
+   "id": "tuberlin-ntn",
+   "title": "Non-Terrestrial Networks: Orbits, Coverage, Delays",
+   "by": "TU Berlin · MIMO 교재",
+   "kind": "doc",
+   "url": "https://platform.commit.tu-berlin.de/en/book/mimo/chapter/ch23/section/s01",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "저궤도 위성이 왜 몇 분만 보이고 지상 안테나가 왜 계속 따라 돌아야 하는지. 기계 고장 갈래를 이해하는 바탕."
+  },
+  {
+   "id": "trade-incoterms",
+   "title": "Know Your Incoterms",
+   "by": "U.S. International Trade Administration",
+   "kind": "doc",
+   "url": "https://www.trade.gov/know-your-incoterms",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "운송비·위험·통관을 누가 지나 정하는 11가지 조건. 국제 운송 업무 줄의 기본 낱말."
+  },
+  {
+   "id": "cbp-carnet",
+   "title": "ATA Carnet FAQs",
+   "by": "U.S. Customs and Border Protection",
+   "kind": "doc",
+   "url": "https://www.cbp.gov/trade/programs-administration/entry-summary/ata-carnet-faqs",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "장비를 관세 없이 임시로 들고 나가는 통관 서류. 시험 장비·공구를 들고 해외 부지로 출장 갈 때 쓰는 방법을 안다."
+  },
+  {
+   "id": "hongong-sql",
+   "title": "혼자 공부하는 SQL",
+   "by": "우재남 · 한빛미디어",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%98%BC%EC%9E%90%20%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94%20SQL",
+   "lang": "ko",
+   "level": "입문",
+   "why": "SELECT·GROUP BY·JOIN 을 처음부터. SQL 우대 줄의 '기본'을 채우는 첫 책."
+  },
+  {
+   "id": "sql-recipe",
+   "title": "데이터 분석을 위한 SQL 레시피",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942290",
+   "lang": "ko",
+   "level": "실무",
+   "why": "집계·윈도 함수·이상값 찾기 예제 모음. 주별 추세·고장 집계 쿼리를 직접 짜는 데 쓴다."
+  },
+  {
+   "id": "grafana-docs",
+   "title": "Grafana 공식 문서",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "시계열 대시보드와 경보. '시각화 도구' 우대와 대시보드 업무 줄을 손으로 연습한다 — SpaceX 가 이 도구를 쓴다는 뜻은 아니다."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Site Reliability Engineering — Monitoring Distributed Systems",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무엇을 감시하고 언제 경보를 울리나. 장비 상태 감시 업무 줄의 틀."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Site Reliability Engineering — Postmortem Culture",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "비난 없는 사후 검토. 운영 데이터·현장 목소리로 절차를 고치는 줄에서 제안서를 쓰는 형식."
+  },
+  {
+   "id": "uptime-mops",
+   "title": "Roundtable recap: MOPs, SOPs and EOPs",
+   "by": "Uptime Institute",
+   "kind": "doc",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "lang": "en",
+   "level": "입문",
+   "why": "작업 절차서(MOP)·표준 절차(SOP)·비상 절차(EOP)의 쓰임. 캠페인·계약 인력 교육·팀 구조 줄의 문서 형식."
+  },
+  {
+   "id": "osha-comm-tower",
+   "title": "OSHA · Communication Towers",
+   "by": "U.S. OSHA",
+   "kind": "doc",
+   "url": "https://www.osha.gov/communication-towers",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "안테나·철탑 작업의 위험과 규정. 계약 인력에게 안전 교육을 시킬 때 무엇을 확인할지."
+  },
+  {
+   "id": "comptia-server",
+   "title": "CompTIA Server+",
+   "by": "CompTIA",
+   "kind": "doc",
+   "url": "https://www.comptia.org/en-us/certifications/server/",
+   "lang": "en",
+   "level": "입문",
+   "why": "랙·전원·서버 하드웨어 진단 범위. UPS·PDU·서버 우대 줄을 공부할 목차로 쓴다."
+  },
+  {
+   "id": "net-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "kind": "book",
+   "url": "https://ridibooks.com/books/754029945",
+   "lang": "ko",
+   "level": "입문",
+   "why": "스위치·라우터·이중화를 실무 눈높이로 설명하는 한국어 책(저자 고재성). 네트워크 장비 우대 줄의 기초."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "게이트웨이가 망의 어디에 있나",
+   "time": "1주",
+   "goal": "단말 → 위성 → 게이트웨이 → PoP 구간과, 게이트웨이 부지 하나에 무엇이 있는지(안테나·전원·광 회선·랙) 그림으로 설명할 수 있다.",
+   "task": "회사 보고서·지연 문서·FCC 허가 공고를 읽고, 가상 부지 하나의 '구성품 목록 → 고장 나면 생기는 증상 → 먼저 볼 지표' 표를 만든다.",
+   "resources": [
+    "progress-2025",
+    "starlink-latency",
+    "tuberlin-ntn"
+   ]
+  },
+  {
+   "title": "SQL 로 장비 상태 읽기",
+   "time": "3~4주",
+   "goal": "고장 표·텔레메트리 표에서 지역별 고장 수, 주별 추세, 서서히 나빠지는 장비를 쿼리로 뽑는다.",
+   "task": "가상 안테나 100대 × 60일 신호 품질 데이터를 SQLite 에 넣고, 하루 급락과 몇 주에 걸친 하락을 따로 잡는 쿼리 두 개와 Grafana 대시보드 한 장을 만든다.",
+   "resources": [
+    "hongong-sql",
+    "sql-recipe",
+    "grafana-docs",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "title": "예비품과 가용도 계산",
+   "time": "2주",
+   "goal": "고장률과 보충 기간으로 거점별 예비품 수를 정하고, 부품 위치가 가용도를 얼마나 바꾸는지 숫자로 말할 수 있다.",
+   "task": "가상 지역(나라 3곳, 부품 5종, 나라마다 통관 일수 다름)에서 거점별 예비품 표를 포아송 계산으로 만들고, '중앙 창고 하나 vs 나라별 거점' 두 안의 가용도와 재고 비용을 비교한 한 장 보고서를 쓴다.",
+   "resources": [
+    "silver-inventory",
+    "park-fsl",
+    "nist-reliability"
+   ]
+  },
+  {
+   "title": "원인 분석과 현장 지식",
+   "time": "3주",
+   "goal": "전기·광·RF·기계 고장을 갈래별로 나누고, 5 Whys·피시본으로 원인 보고서를 쓴다.",
+   "task": "가상 고장 기록 20건(시각·부지·부품·날씨·소프트웨어 버전)으로 피시본 그림 하나와, 비 오는 날만 신호가 떨어지는 사례를 가려낸 원인 보고서 한 장을 쓴다.",
+   "resources": [
+    "asq-rca",
+    "foa-online",
+    "itu-p618",
+    "comptia-server"
+   ]
+  },
+  {
+   "title": "국제 운송·계약 인력·도구 요건",
+   "time": "2주",
+   "goal": "부품 하나를 해외 부지로 보내는 서류 흐름을 설명하고, 계약 인력용 절차서와 도구 요건서를 쓸 수 있다.",
+   "task": "가상 부품 출고 하나에 인코텀즈 조건·필요 서류·예상 통관 일수를 적은 체크리스트, 안테나 부품 교체 MOP 한 장, '지역 담당자 아침 화면' 요건서(누가·무엇을 보고·무엇을 결정) 한 장을 만든다.",
+   "resources": [
+    "trade-incoterms",
+    "cbp-carnet",
+    "uptime-mops",
+    "osha-comm-tower",
+    "sre-postmortem"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **시급 Level 1 $34~$40 · Level 2 $38~$45 · Level 3 $42~$51** 이 적혀 있다 — 주 40시간 × 52주로 **연 약 $70,700~$106,100**(우리 계산), 초과근무·주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 시급 Level 1",
+    "value": "시간당 $34.00 ~ $40.00 (연 환산 $70,720 ~ $83,200)",
+    "amount": 9724,
+    "basis": "공고 · 2026년",
+    "note": "연 환산은 주 40시간 × 52주로 우리가 계산한 값이다. 막대는 하한 연 환산을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 시급 Level 2",
+    "value": "시간당 $38.00 ~ $45.00 (연 환산 $79,040 ~ $93,600)",
+    "amount": 10868,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 등급 [1]"
+   },
+   {
+    "label": "공고 표기 시급 Level 3",
+    "value": "시간당 $42.00 ~ $51.00 (연 환산 $87,360 ~ $106,080)",
+    "amount": 12012,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 셋째 등급. 등급은 직무 지식·기술·학력·경력으로 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 부서 Ground Network Specialist (현장 기술자)",
+    "value": "시간당 $34 ~ $51 (등급 셋, 이 공고와 같음)",
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "게이트웨이 현장 수리직, 출장 약 100% [2]"
+   },
+   {
+    "label": "같은 부서 Data Engineer, Ground Network Engineering (Gateway)",
+    "value": "연 $125,000 ~ $165,000 (Level 1) · $145,000 ~ $200,000 (Level 2)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "예비품·물류 시스템을 만드는 엔지니어 직급 — 학사 학위, Python·SQL [3]"
+   },
+   {
+    "label": "같은 그룹 Network Operations Technician (Starlink NOC)",
+    "value": "시간당 $29.00 ~ $34.50 (등급 셋)",
+    "amount": 8294,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "게이트웨이를 포함한 망을 화면으로 지켜보는 야간 교대직 [5]"
+   },
+   {
+    "label": "같은 그룹 Network Engineer (Starlink Community Gateway) · 레드먼드",
+    "value": "연 $125,000 ~ $200,000 (등급 둘)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "외딴 지역용 게이트웨이의 고객 기술 창구 엔지니어 직급 [34]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 해서 금액이 나와 있다 [25]. 시급제라 주 40시간을 넘긴 시간은 보통 1.5배 이상을 받는다 [26] — 공고가 연장·주말 근무를 요건으로 두었으니 실제 연 수입은 40시간 환산보다 클 수 있다 {추론}. 같은 부서 현장 기술자와 시급 표가 같아서, 이 자리의 차이는 돈보다 출장 비율(10~15% 대 약 100%)과 일의 종류다 [1][2]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [8]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "워싱턴주 직원은 주법·연방법에 따라 유급 병가를 적립"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 월~금 왕복 셔틀"
+   }
+  ],
+  "note": "모두 이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 (Starlink) — 이 공고 근무지",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "note": "레드먼드 사업장 주소는 워싱턴주 생태부 시설 기록이다 [29]. 공고 근무지는 'Redmond, WA' 이고 게이트웨이 운영팀이 그 안 어느 건물인지는 공개되지 않았다 [1]. 회사는 게이트웨이 안테나를 레드먼드 공장에서 만든다고 적었다 [6]. 회사 등록 본사는 1 Rocket Road, Starbase, TX 78521 이다 [30]."
+ },
+ "fit": {
+  "good": [
+   "화면의 숫자와 현장 사진을 같이 보며 '무엇이 언제부터 나빠졌나'를 정리하는 일이 맞는 사람[1]",
+   "부품·서류·사람 일정을 끝까지 쫓아 티켓을 닫는 데서 보람을 느끼는 사람[1]",
+   "통신·에너지·물류처럼 여러 곳에 흩어진 장비를 2년 넘게 운영해 본 사람[1]",
+   "목록의 언어(힌디어·포르투갈어·프랑스어·스와힐리어 등) 중 하나를 하고 그 지역 관습을 아는 사람[1]",
+   "개발자라면 SQL 과 요건 쓰기로 운영 팀의 도구를 바꾸고 싶은 사람[1][3]"
+  ],
+  "hard": [
+   "근무의 20~40% 가 미국 근무 시간 밖이고, 연장·주말 근무도 요건이다[1]",
+   "미국 시민·영주권자 등만 지원할 수 있어 한국 국적만으로는 보통 어렵다[1][24] {추론}",
+   "개발 자리가 아니다 — 코딩은 우대사항의 SQL 정도다[1] {추론}",
+   "시급제라 같은 부서 데이터 엔지니어 직급보다 기본급이 확실히 낮다[1][3]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "맡은 지역의 한 부지에서 안테나 40개 중 6개가 이틀 사이 차례로 꺼졌습니다. 처음 하루 동안 무엇을 보고 누구에게 무엇을 요청하겠어요?",
+   "a": "장비 상태 감시·원인 분석 업무 — 부지 공통 원인(전원·회선)과 장비 원인을 가르는지 본다.[1][2]"
+  },
+  {
+   "q": "어떤 부품의 통관이 나라 A 는 1주, 나라 B 는 6주 걸립니다. 두 나라에 예비품을 어떻게 다르게 두겠어요?",
+   "a": "예비품 전략 업무 — 보충 기간이 예비품 수를 바꾼다는 것을 숫자로 말하는지.[1][3][14]"
+  },
+  {
+   "q": "같은 고장이 석 달째 여러 부지에서 반복됩니다. 엔지니어에게 무엇을 들고 가겠어요?",
+   "a": "캠페인·근본 원인 분석 업무 — 기록·갈래·5 Whys.[1][16][17][18]"
+  },
+  {
+   "q": "현지 계약 업체가 같은 교체 작업에서 재방문이 잦습니다. 어떻게 바꾸겠어요?",
+   "a": "계약 인력 관리·교육 업무 — 절차서·교육·지표.[1][31]"
+  },
+  {
+   "q": "지역 담당자가 매일 아침 보면 좋을 화면을 개발자에게 요청한다면, 요건을 어떻게 쓰겠어요?",
+   "a": "도구 요건 정의 우대사항 — 누가·무엇을 보고·무엇을 결정하나.[1][3]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Gateway Operations Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959486002",
+   "kind": "posting",
+   "date": "2026-11-24 게시 · 12-12 갱신",
+   "note": "레드먼드 · 업무 8줄 · 기본 자격(고졸·경력 2년) · 우대 11줄 · 출장 10~15%·근무 시간 밖 20~40% · 시급 등급 셋 · 복리후생 · ITAR. Greenhouse 공개 API 로 원문 확인"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Ground Network Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959476002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 부서 게이트웨이 현장직 — 지상 장비 설치·수리, 광 회선 진단(OTDR·OLS·OPM·VFL), 현장 상업 네트워크 장비, 교육 문서, 랙(UPS·PDU), 발전기·DC 축전지, CWDM/DWDM, 출장 약 100%, 시급 $34~$51"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Data Engineer, Ground Network Engineering (Gateway)",
+   "url": "https://job-boards.greenhouse.io/spacex/jobs/8784022002",
+   "kind": "posting",
+   "note": "같은 부서 — 예비품·광 장비 재고 최적화, FSL 연결, Warpdrive 와 물류 회사 API, 대시보드, 엔지니어 요구를 시스템 요건으로, Python·SQL, 연장·주말 근무, L1 $125K~$165K · L2 $145K~$200K"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Data Center Specialist (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8961141002",
+   "kind": "posting",
+   "note": "PoP 코로케이션 현장직 — 남의 시설에 있는 장비 지원, 출장 약 75%"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Network Operations Technician (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959363002",
+   "kind": "posting",
+   "note": "위성·지상국·PoP 이상 감지 NOC 교대직, 시급 $29.00~$34.50"
+  },
+  {
+   "n": 6,
+   "title": "Starlink Progress Report 2025",
+   "url": "https://starlink.com/public-files/starlinkProgressReport_2025.pdf",
+   "kind": "company",
+   "date": "2025",
+   "note": "가장 큰 위성 지상망 — 미국에만 게이트웨이 부지 100곳+·안테나 1,500개+, 레드먼드 공장에서 생산 · 스페인·포르투갈 정전 때 레이저 링크로 다른 유럽 지상국에 우회 · 2025년 Community Gateway 13곳 새로, 9개 나라 20곳 · 세계 중앙 지연 약 26ms. PDF 를 받아 본문 전체를 읽음"
+  },
+  {
+   "n": 7,
+   "title": "Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "게이트웨이→PoP 지상 구간, 게이트웨이 위치·계획 최적화, 게이트웨이 소프트웨어 75번 배포"
+  },
+  {
+   "n": 8,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "가입자 약 1,030만·164개 시장(2026-03) · 게이트웨이 부지 임대 · 지상국 중단 위험 · ITAR/EAR · 직원 평균 급여 없음"
+  },
+  {
+   "n": 9,
+   "title": "FCC Public Notice · Report No. SES-02880 (Actions Taken)",
+   "url": "https://docs.fcc.gov/public/attachments/DOC-423076A1.txt",
+   "kind": "reference",
+   "note": "SpaceX Services 게이트웨이 임시 허가 — 피닉스·배스트롭·댈러스 등 16곳, 1.99m 안테나, Starlink 비정지궤도 위성과 통신"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Mechanical Design Engineer, Gateways (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8947952002",
+   "kind": "posting",
+   "note": "게이트웨이 = 지상에서 위성으로 인터넷을 보내는 안테나, 정밀·저가·모든 기후·장기 신뢰성, 정밀 지향 구동"
+  },
+  {
+   "n": 11,
+   "title": "SpaceX 채용 · Sr. Gateway Site Development Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8577318002",
+   "kind": "posting",
+   "note": "게이트웨이 = Starlink 망의 백홀 안테나, 세계 곳곳에 부지를 짓는다"
+  },
+  {
+   "n": 12,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 소프트웨어 팀 관리자 인터뷰 — 자체 ERP Warp Drive(공급망·제조·재무·재고)"
+  },
+  {
+   "n": 13,
+   "title": "Park Place Technologies · What Are Forward Stocking Locations?",
+   "url": "https://www.parkplacetechnologies.com/blog/what-are-forward-stocking-locations/",
+   "kind": "reference",
+   "note": "FSL = 현장 가까이 자주 고장 나는 부품을 둔 작은 창고 — 업계 일반 정의, SpaceX 자료 아님"
+  },
+  {
+   "n": 14,
+   "title": "Silver · Pyke · Thomas · Inventory and Production Management in Supply Chains (4판)",
+   "url": "https://www.routledge.com/Inventory-and-Production-Management-in-Supply-Chains/Silver-Pyke-Thomas/p/book/9781466558618",
+   "kind": "reference",
+   "note": "안전 재고·느리게 도는 예비품(포아송 수요)·여러 거점 재고·MRP"
+  },
+  {
+   "n": 15,
+   "title": "NIST/SEMATECH e-Handbook · Assessing Product Reliability",
+   "url": "https://www.itl.nist.gov/div898/handbook/apr/apr.htm",
+   "kind": "reference",
+   "note": "고장률·MTBF·가용도·수명 모델"
+  },
+  {
+   "n": 16,
+   "title": "ASQ · Problem Solving",
+   "url": "https://asq.org/quality-resources/problem-solving",
+   "kind": "reference",
+   "note": "근본 원인 분석 단계와 5 Whys"
+  },
+  {
+   "n": 17,
+   "title": "ASQ · Fishbone Diagram",
+   "url": "https://asq.org/learn-about-quality/cause-analysis-tools/overview/fishbone.html",
+   "kind": "reference",
+   "note": "원인 후보를 갈래별로 나누는 품질 기본 도구 일곱 가지 중 하나"
+  },
+  {
+   "n": 18,
+   "title": "MIL-HDBK-2155 · Failure Reporting, Analysis and Corrective Action",
+   "url": "https://everyspec.com/MIL-HDBK/MIL-HDBK-2000-2999/MIL-HDBK-2155_21714/",
+   "kind": "reference",
+   "date": "1995",
+   "note": "FRACAS — 고장 보고·분석·확인·시정 조치·종결의 닫힌 고리. 미국 국방 기준이고 SpaceX 절차라는 뜻 아님"
+  },
+  {
+   "n": 19,
+   "title": "FOA Online Fiber Optic Reference Guide",
+   "url": "https://www.thefoa.org/tech/ref/contents.html",
+   "kind": "reference",
+   "note": "OTDR·광원/파워미터·VFL·커넥터 검사"
+  },
+  {
+   "n": 20,
+   "title": "Recommendation ITU-R P.618-14",
+   "url": "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.618-14-202308-I!!PDF-E.pdf",
+   "kind": "reference",
+   "date": "2023-08",
+   "note": "지상-위성 링크 설계에 쓰는 전파 예측 방법 — 비 감쇠 포함"
+  },
+  {
+   "n": 21,
+   "title": "TU Berlin MIMO 교재 · Non-Terrestrial Networks: Orbits, Coverage, Delays",
+   "url": "https://platform.commit.tu-berlin.de/en/book/mimo/chapter/ch23/section/s01",
+   "kind": "reference",
+   "note": "저궤도 위성 주기 90~120분, 한 번 지나가는 시간 5~15분"
+  },
+  {
+   "n": 22,
+   "title": "U.S. CBP · ATA Carnet FAQs",
+   "url": "https://www.cbp.gov/trade/programs-administration/entry-summary/ata-carnet-faqs",
+   "kind": "reference",
+   "note": "관세 없는 임시 반입 서류 — 보통 1년 유효, 소모품 제외, 재반출 안 하면 관세·세금의 110%까지"
+  },
+  {
+   "n": 23,
+   "title": "U.S. International Trade Administration · Know Your Incoterms",
+   "url": "https://www.trade.gov/know-your-incoterms",
+   "kind": "reference",
+   "note": "Incoterms 2020 11가지 조건 — 운송비·위험·통관 책임 나누기"
+  },
+  {
+   "n": 24,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자 포함)·외국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)"
+  },
+  {
+   "n": 25,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 26,
+   "title": "U.S. DOL · Fair Labor Standards Act",
+   "url": "https://www.dol.gov/agencies/whd/flsa",
+   "kind": "reference",
+   "note": "비면제 근로자는 주 40시간 넘는 시간에 1.5배 이상"
+  },
+  {
+   "n": 27,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"
+  },
+  {
+   "n": 29,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 30,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)",
+   "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412",
+   "kind": "reference",
+   "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 31,
+   "title": "Uptime Institute · Roundtable recap: MOPs, SOPs and EOPs",
+   "url": "https://intelligence.uptimeinstitute.com/resource/recap-roundtable-mops-sops-and-eops",
+   "kind": "reference",
+   "note": "MOP·SOP·EOP 의 쓰임 — SpaceX 의 실제 절차서 형식은 공개되지 않았다"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "지연·트래픽·오류·포화도 네 가지 신호"
+  },
+  {
+   "n": 33,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "비난 없는 사후 검토"
+  },
+  {
+   "n": 34,
+   "title": "SpaceX 채용 · Network Engineer (Starlink Community Gateway)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8927070002",
+   "kind": "posting",
+   "note": "레드먼드 · Community Gateway 고객 기술 창구 · 연 $125,000~$200,000(등급 둘)"
+  },
+  {
+   "n": 35,
+   "title": "CompTIA · Server+",
+   "url": "https://www.comptia.org/en-us/certifications/server/",
+   "kind": "reference",
+   "note": "서버 하드웨어 설치·관리(랙·배선·전원·냉각)와 고장 진단 시험 범위"
+  },
+  {
+   "n": 36,
+   "title": "OSHA · Communication Towers",
+   "url": "https://www.osha.gov/communication-towers",
+   "kind": "reference",
+   "note": "철탑·안테나 작업 위험 — 높은 곳 추락이 첫째"
+  },
+  {
+   "n": 37,
+   "title": "IEEE 450-2020 · Maintenance, Testing, and Replacement of Vented Lead-Acid Batteries",
+   "url": "https://standards.ieee.org/ieee/450/6772",
+   "kind": "reference",
+   "note": "대기용 고정 납축전지의 점검·시험 일정·교체 판단"
+  }
+ ],
+ "caveat": "게이트웨이 운영팀이 직접 한 발표 영상·글은 찾지 못해 받은 영상이 없다. 회사 근거는 이 공고, 같은 부서(현장 기술자·데이터 엔지니어)와 같은 그룹 게이트웨이·NOC 공고, Starlink 2025 Progress Report, Starlink 지연 문서(2024), SpaceX 투자설명서(2026-06), 2021년 소프트웨어 팀 인터뷰다. 맡는 지역·쓰는 대시보드와 텔레메트리 항목·예비품 규칙·물류 회사·계약 인력 관리 방식은 공개되지 않아 재고 이론·신뢰성 통계·품질 도구·미국 무역·안전 공공 문서로 '보통 이런 것'을 보였다. 지역 짐작은 우대 언어 목록에서 한 {추론}이다. 연 환산과 원화 막대(1달러 1,375원)는 우리가 계산한 값이고, 예시 숫자는 모두 가상이다. 2026-12-16 기준."
+}
