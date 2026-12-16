@@ -1,0 +1,1091 @@
+{
+ "id": "spacex-em-effects-space-environments-test",
+ "company": "SpaceX",
+ "role": "전자기 효과 시험 엔지니어 (우주 환경)",
+ "team": "Electromagnetic Effects 팀 · 배스트롭(텍사스) 새 시험실",
+ "jobs": [
+  "ats-greenhouse:spacex:8967789002",
+  "ats-greenhouse:spacex:8987366002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "위성·로켓 전자 장비가 우주의 **고전압 아크·진공·플라스마** 환경에서 망가지지 않는지 보는 **새 시험실을 처음부터 세우고**, 시험을 돌리고, 그 시험을 파이썬으로 자동화합니다.[1]",
+  "env": "배스트롭(텍사스) 공고와 호손(캘리포니아) 공고가 같은 글로 함께 올라왔습니다.[1][2] 배스트롭은 SpaceX 가 AI 위성(Starmind)을 대량으로 만들 '기가샛' 공장을 짓는 곳입니다.[6] 미국 ITAR 때문에 **미국 시민·영주권자 등만** 지원할 수 있습니다.[1]",
+  "oneline": "진공 챔버·고전압 전원·계측기 앞에서 일하는 하드웨어 시험 엔지니어. 파이썬은 시험을 돌리는 도구이고 중심은 **전기·진공·안전**입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Bring up new space environments test capabilities, from requirements and vendor selection through installation and checkout",
+   "short": "아직 없는 우주 환경 시험실을 요구 정리 → 장비 업체 고르기 → 설치 → 동작 확인까지 세우는 일",
+   "why": "공고는 이 자리가 배스트롭(호손 공고는 호손)에서 고전압 아크·우주 환경 시험 능력을 **새로** 만들고 돌린다고 적었습니다.[1][2] 배스트롭은 SpaceX 가 AI 위성 공장(Gigasat Factory)을 짓는다고 밝힌 곳이라[6], 위성 부품을 우주 조건에서 시험할 자리를 공장 가까이 두려는 것으로 보입니다 {추론}.",
+   "actually": {
+    "intro": "시험 시설을 처음 세울 때 보통 거치는 단계입니다 — SpaceX 의 내부 절차는 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**요구 정리** — 무엇을 시험할지(태양전지판 조각·커넥터·고전압 전원) → 필요한 압력(예: 10⁻⁶ Torr 급), 챔버 크기, 전압·전류 범위, 플라스마 원 유무를 숫자로 적는다.[8][10]",
+     "**업체 고르기** — 챔버·진공 펌프·고전압 전원·플라스마 원·계측기의 견적을 같은 요구 표로 비교한다 {추론}.",
+     "**설치** — 전원·냉각수·접지·안전 연동(문 열리면 고전압 차단)을 갖춘다.[19]",
+     "**동작 확인(checkout)** — 빈 챔버를 목표 압력까지 내리고 누설을 재고, 계측기가 알려진 값을 맞게 읽는지 본다.[14][20]"
+    ]
+   },
+   "how_far": "예산·최종 결정은 팀장급이 하겠지만, 공고는 요구부터 확인까지 **처음부터 끝까지** 이 자리에 맡겼습니다.[1] 1년 차에 기대하는 선은 '요구를 숫자로 적고, 업체 사양서를 그 숫자와 대조할 수 있는 것'입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    6,
+    8,
+    10,
+    14,
+    19,
+    20
+   ],
+   "study": [
+    "nasa-4006",
+    "gevs",
+    "pfeiffer-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Plan, set up, and safely run high-voltage arc and space environment tests",
+   "short": "우주에서 생기는 고전압 방전(아크)을 일부러 일으켜 보는 시험을 계획하고 안전하게 돌리는 일",
+   "why": "저궤도에는 옅은 플라스마(이온화된 기체)가 있어 약 55V 를 넘는 전력 계통은 대전돼 파괴적인 아크가 날 수 있다고 NASA 기준이 적었습니다.[8] SpaceX 는 수십 kV 를 만드는 위성 전원 장치를 설계하는 자리도 따로 뽑고 있고[5], 스타링크 위성은 고전압으로 도는 아르곤 홀 추력기(전기 추진)를 씁니다.[7] 우대사항에 '전기 추진'이 적힌 이유와 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "**태양전지판 아크 시험** — 전지판 조각을 진공 챔버에 넣고 플라스마를 채운 뒤 전압을 걸어, 전지 사이 틈에서 방전이 시작되는 문턱과 '2차 아크'(전지판 전력이 방전을 계속 먹여 살리는 것)가 생기는지 본다.[10][9]",
+     "**방전 세 종류** — 우주로 전자가 튀어 나가는 것(blow-off), 표면을 타고 번지는 것(flashover), 절연체를 뚫는 것(punch-through).[10] 유럽 우주 기준도 대전 위험을 시험·해석·설계 요구로 나눠 다룬다.[11]",
+     "**압력을 바꿔 가며** — 같은 틈이라도 압력에 따라 방전 전압이 크게 바뀐다(파셴 곡선). 배기·환기 도중의 중간 압력이 가장 위험하다.[12][13]",
+     "**전원·계측** — 고전압 전원, 전류 제한 저항, 빠른 전류 프로브·오실로스코프로 방전 파형을 잡는다 {추론}.",
+     "**안전** — 연동 장치, 방전봉(접지봉)으로 남은 전하 빼기, 잠금·표지(LOTO)를 절차로 지킨다.[19]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "파셴 곡선 — 1mm 틈이 압력에 따라 몇 V 에서 터지나 (직접 돌림)",
+     "lang": "python",
+     "code": "import math\nA, B, g = 15.0, 365.0, 0.01   # 공기 상수(교과서 값)\ndef vb(pd):                    # pd = 압력(Torr) x 틈(cm)\n    den = math.log(A*pd) - math.log(math.log(1+1/g))\n    return B*pd/den if den > 0 else float('inf')\nfor p in (760, 10, 1, 1e-3):\n    print(f\"틈 1mm, {p:g} Torr -> {vb(p*0.1):8.0f} V\")\npd = math.e*math.log(1+1/g)/A\nprint(f\"최소: pd {pd:.2f} Torr*cm 에서 {B*pd:.0f} V\")",
+     "body": "출력: 대기압 5,035V · 10 Torr 310V · 1 Torr·10⁻³ Torr inf · 최소 pd 0.84 에서 305V. 문헌값 최소는 약 327V(pd≈0.57)[12] — 상수에 따라 조금 다르다. 'inf' 는 기체 방전 모델이 안 맞는 구역이라는 뜻이지 안전하다는 뜻이 아니다 — 진공에서도 표면 방전·플라스마 방전은 난다.[8][13]"
+    }
+   ],
+   "how_far": "시험 조건(전압·압력·합격 기준)은 시험 기준과 설계팀 요구가 정하고, 이 자리는 그 시험을 **계획서대로 안전하게 재현 가능하게** 돌리는 것이 중심입니다.[1][10] 공고가 'safely' 를 따로 적은 만큼 안전 절차를 몸에 익히는 것이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    19
+   ],
+   "study": [
+    "nasa-4005",
+    "nasa-4006",
+    "iso-11221",
+    "doe-1092",
+    "ecss-charging"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Derive simple, easy-to-implement design requirements for complex hardware from first principles",
+   "short": "규격 숫자를 베끼지 않고 물리로 따져서, 설계자가 바로 지킬 수 있는 짧은 규칙을 만드는 일",
+   "why": "같은 회사 항공 E3 자리도 '업계 규격보다 물리로 요구를 정한다'는 방향을 적었습니다.[27] 이 공고는 그걸 '단순하고 지키기 쉬운' 요구라고 못 박았습니다.[1] NASA 기준도 많은 아크 문턱이 잘 알려져 있지 않으니, 문턱 아래로 설계한다면 시험으로 확인하라고 적었습니다.[8]",
+   "actually": {
+    "intro": "'물리에서 출발한 단순한 요구'의 모양입니다 — 실제 SpaceX 요구 문서는 공개되지 않았습니다 {추론}.",
+    "items": [
+     "**파셴 최소값에서** — 공기의 방전 최소 전압은 약 327V 다.[12] 그래서 '배기·환기 중에도 켜져 있는 회로는 노출 도체 사이 전압을 그 아래로' 같은 한 줄 규칙이 나온다 {추론}.",
+     "**저궤도 55V 에서** — 55V 를 넘는 노출 도체는 대전·아크 위험이 있다[8] → '55V 넘는 노출 부분은 절연·덮개' 같은 규칙 {추론}.",
+     "**틈 크기에서** — 같은 전압이라도 틈과 압력의 곱으로 위험이 정해지므로, 커넥터 핀 간격·포팅(수지로 채우기) 여부를 숫자로 정한다.[12][13]",
+     "**시험으로 닫기** — 규칙을 만든 뒤 최악 조건 시험으로 정말 지켜지는지 확인한다.[8]"
+    ]
+   },
+   "how_far": "설계자가 '왜?' 라고 물을 때 식 한 줄과 시험 결과 하나로 답할 수 있으면 됩니다 {추론}. 신입은 기존 요구를 물리로 설명하는 것부터, 새 요구 작성은 경험이 쌓이며 넓어집니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    12,
+    13,
+    27
+   ],
+   "study": [
+    "nasa-4005",
+    "ecss-charging"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform vacuum system checkouts, debugging, and analysis",
+   "short": "진공 챔버가 목표 압력까지 내려가는지 확인하고, 안 내려가면 새는 곳·가스 나오는 곳을 찾는 일",
+   "why": "우주 환경 시험은 진공이 바탕이라, 압력이 안 내려가면 시험 자체가 안 됩니다. 또 압력에 따라 방전 전압이 바뀌므로 압력을 모르면 아크 시험 결과를 믿을 수 없습니다.[12]",
+   "actually": {
+    "items": [
+     "**배기 곡선 보기** — 압력이 시간에 따라 어떻게 내려가는지 기록. 처음엔 부피 속 공기, 나중엔 벽·부품에서 나오는 가스(탈기체)가 속도를 정한다.[15]",
+     "**압력 상승법** — 밸브를 닫고 압력이 얼마나 빨리 오르나로 새는 양을 어림한다.[15]",
+     "**헬륨 누설 탐지** — 챔버를 배기한 채 바깥에 헬륨을 뿌려 검출기가 반응하는 곳을 찾는다. 검출기는 시험 전 표준 누설로 교정한다.[14]",
+     "**게이지 다루기** — 압력대마다 다른 게이지를 쓰고, 기체 종류에 따라 읽는 값이 달라진다는 점을 안다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "배기 시간과 누설량 어림 (직접 돌림)",
+     "lang": "python",
+     "code": "import math\nV, S = 100.0, 10.0  # 챔버 100 L, 펌프 10 L/s\nfor p in (1.0, 1e-1, 1e-2):\n    print(f\"1013 -> {p:g} mbar: {V/S*math.log(1013/p):5.0f} s\")\ndp, dt = 2e-4, 600  # 10분에 2e-4 mbar 상승\nprint(f\"Q = {V*dp/dt:.2e} mbar*L/s\")",
+     "body": "출력: 1 mbar 까지 69초 · 0.1 mbar 92초 · 0.01 mbar 115초, 누설량 3.33e-05 mbar·L/s. 이 식은 부피 속 공기만 본 것이라, 실제로는 탈기체 때문에 낮은 압력으로 갈수록 훨씬 오래 걸린다.[15]"
+    }
+   ],
+   "how_far": "펌프를 고치는 정비 기술자 수준이 아니라 **배기 곡선을 읽고 '새는가, 가스가 나오는가'를 가를 수 있는 것**이 기대선입니다 {추론}. 우대사항에 같은 내용(펌프·게이지·누설 탐지)이 따로 있습니다.[1]",
+   "refs": [
+    1,
+    12,
+    14,
+    15
+   ],
+   "study": [
+    "pfeiffer-book",
+    "pfeiffer-leak"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop test automation in Python for instrument control, test sequencing, and data logging",
+   "short": "파이썬으로 계측기를 움직이고, 시험 순서를 짜고, 데이터를 빠짐없이 남기는 프로그램을 만드는 일",
+   "why": "공고 첫머리가 '시험을 돌리는 자동화도 직접 만든다'고 적었습니다.[1] 배스트롭의 EMC 시험 기술자 공고도 시험 기록·제어용 간단한 파이썬을 우대해서, 이 거점의 시험실이 파이썬으로 돈다는 것을 보여 줍니다.[4]",
+   "actually": {
+    "items": [
+     "**계측기 제어** — 계측기는 SCPI 문자 명령을 GPIB·USB·LAN 으로 받는다. 파이썬에서는 PyVISA 로 보낸다.[17]",
+     "**시험 순서** — 압력이 목표에 닿으면 → 전압을 계단식으로 올리고 → 단계마다 전류를 재고 → 전류가 한계를 넘으면 즉시 0V 로 내린다.",
+     "**데이터 기록** — 시각·압력·전압·전류·판정을 한 줄씩 남긴다. 아크 같은 순간 사건은 오실로스코프 파형도 같이 저장한다 {추론}.",
+     "**틀 쓰기** — PyMeasure 같은 라이브러리는 계측기 드라이버·실험 대기열·실시간 그래프를 준다.[18]"
+    ]
+   },
+   "level": {
+    "basic": "파이썬 함수·반복문·파일(CSV) 쓰기",
+    "work": "PyVISA 로 계측기에 명령 보내고 결과 받기, 예외 처리로 '실패하면 안전 상태로'",
+    "team": "압력·전압·전류를 엮은 순서 시험 + 연동 조건 + 기록 — 시험실 하나를 스크립트로 돌리기 {추론}"
+   },
+   "examples": [
+    {
+     "title": "가짜 SMU 로 돌린 계단 전압 시험 (직접 돌림)",
+     "lang": "python",
+     "code": "import random, csv, io\nclass FakeSMU:                       # 실제로는 pyvisa 로 연 계측기\n    def __init__(s, seed=3): s.r = random.Random(seed); s.v = 0\n    def write(s, cmd):\n        if cmd.startswith(\":SOUR:VOLT \"): s.v = float(cmd.split()[1])\n    def query(s, cmd):\n        leak = s.v/1e9 + s.r.gauss(0, 2e-12)\n        if s.v >= 400: leak += 5e-6       # 400V 에서 아크 흉내\n        return f\"{leak:.3e}\"\nsmu = FakeSMU(); COMPLIANCE = 1e-6\nout = io.StringIO(); w = csv.writer(out, lineterminator=\"\\n\")\nw.writerow([\"V\", \"I_A\", \"판정\"])\nfor v in range(0, 501, 100):\n    smu.write(f\":SOUR:VOLT {v}\"); i = float(smu.query(\":MEAS:CURR?\"))\n    ok = i < COMPLIANCE; w.writerow([v, f\"{i:.2e}\", \"ok\" if ok else \"멈춤\"])\n    if not ok:\n        smu.write(\":SOUR:VOLT 0\"); break\nprint(out.getvalue().strip())",
+     "body": "출력: 0V 1.89e-13A ok · 100V 1.00e-07 ok · 200V 2.00e-07 ok · 300V 3.00e-07 ok · 400V 5.40e-06 멈춤 — 400V 에서 전류가 한계를 넘자 0V 로 내리고 끝냈다. SCPI 명령 문자열은 흐름을 보이려는 모양이고, 실제 명령은 계측기 설명서를 따른다."
+    }
+   ],
+   "how_far": "소프트웨어 제품을 만드는 수준이 아니라 **계측기 몇 대를 묶어 시험 한 건을 사람 없이 끝까지 돌리고, 이상하면 안전하게 멈추는 스크립트**가 목표입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    17,
+    18
+   ],
+   "study": [
+    "pyvisa",
+    "pymeasure"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design test racks, fixtures, and harnesses, using grounding and bonding practices that keep measurement noise low",
+   "short": "계측기 랙·시험 지그·배선을 직접 설계하되, 접지·본딩을 잘해서 측정 잡음을 낮추는 일",
+   "why": "아크 시험은 큰 전압과 아주 작은 누설 전류(나노~피코 암페어)를 한 자리에서 잽니다. 접지를 잘못하면 잡음이 신호보다 커집니다.[16] 같은 팀의 다른 E3 공고들도 접지 구조·구조 본딩을 핵심 개념으로 둡니다.[3]",
+   "actually": {
+    "items": [
+     "**한 점 접지** — 계측기들의 접지를 한 곳에서 묶어 접지 루프(두 접지 사이 전위차가 만드는 잡음 전류)를 피한다.[16][21]",
+     "**가드(guard)** — 아주 작은 전류를 잴 때 케이블 절연을 타고 새는 전류를 같은 전위의 가드로 막는다.[16]",
+     "**본딩** — 랙·챔버·지그 금속을 저항 낮게 이어 하나의 기준면으로 만든다.[21]",
+     "**하네스** — 고전압 선과 신호선을 떼고, 차폐선의 접지 위치를 정한다.[21]",
+     "**랙** — 고전압 출력이 나가는 곳에 연동·덮개·표지를 둔다.[19]"
+    ]
+   },
+   "how_far": "랙·지그는 기구 도면 수준까지 그릴 수 있으면 좋고(우대사항에 '도면 읽기'), 핵심은 **잡음이 어디서 들어오는지 설명하고 배선으로 줄이는 것**입니다 {추론}.",
+   "refs": [
+    3,
+    16,
+    19,
+    21
+   ],
+   "study": [
+    "keithley-llm",
+    "ott-emc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Analyze test data and write test plans, procedures, and reports",
+   "short": "시험 데이터를 분석하고, 시험 계획서·절차서·보고서를 쓰는 일",
+   "why": "새로 세운 시험실의 결과는 설계팀이 그대로 믿고 쓰는 근거가 되므로, 무엇을 어떻게 했는지가 문서로 남아야 합니다 {추론}. NASA 의 환경 검증 기준(GEVS)도 시험 계획과 추적, 측정 시 고려할 점을 따로 다룹니다.[20]",
+   "actually": {
+    "items": [
+     "**계획서** — 시험 대상, 압력·플라스마 조건, 전압 단계, 합격 기준, 장비 목록과 교정일.[20]",
+     "**절차서** — 기술자가 순서대로 따라 할 수 있는 단계, 안전 확인 칸(전원 차단·방전 확인)을 포함.[19]",
+     "**분석** — 아크가 난 전압·횟수·파형, 압력과의 관계를 그래프로.[10]",
+     "**보고서** — 결과와 함께 이상 사례·재시험 이력을 적는다.[20]"
+    ]
+   },
+   "how_far": "다른 사람이 보고서만 보고 같은 시험을 다시 할 수 있으면 됩니다 {추론}. 우대사항이 '설계 요구 작성'까지 글쓰기로 묶었습니다.[1]",
+   "refs": [
+    1,
+    10,
+    19,
+    20
+   ],
+   "study": [
+    "gevs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot electronics hardware using equipment such as oscilloscopes, digital multimeters, source measure units (SMUs), and power supplies to determine root cause of failures",
+   "short": "오실로스코프·멀티미터·SMU·전원 장치로 고장 난 전자 하드웨어의 진짜 원인을 찾는 일",
+   "why": "시험 중에 장비가 죽으면, 시험 대상이 망가진 건지 시험 장비가 잘못된 건지부터 가려야 합니다 {추론}. 공고가 쓸 장비 이름을 직접 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**SMU(소스 측정 장치)** — 전압(또는 전류)을 내면서 동시에 전류(또는 전압)를 재는 장비. 상한(compliance)을 걸어 부품을 보호한다.[16]",
+     "**오실로스코프** — 아크 순간의 전압 붕괴·전류 펄스처럼 빠른 사건을 잡는다 {추론}.",
+     "**멀티미터** — 저항·연속성·절연 상태 확인.",
+     "**원인 좁히기** — 증상 → 가설 → 측정 하나로 가설 지우기를 반복해 '왜 망가졌나'에 닿는다 {추론}."
+    ]
+   },
+   "how_far": "장비 이름을 아는 정도가 아니라 **측정값을 보고 다음에 무엇을 잴지 고를 수 있는 것**이 기대선입니다 {추론}.",
+   "refs": [
+    1,
+    16
+   ],
+   "study": [
+    "keithley-llm"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot complex problems independently with minimal direction",
+   "short": "지시가 거의 없어도 혼자서 복잡한 문제를 풀어 가는 일",
+   "why": "새로 세우는 시험실이라 정해진 답이나 선배의 절차가 없습니다.[1] {추론} 배스트롭 EMC 기술자 공고에도 같은 문장이 있어 이 팀의 공통 요구입니다.[4]",
+   "how_far": "면접에서 '아무도 답을 모르던 문제를 어떻게 풀었나'를 측정·가설·결과로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with and direct test technicians",
+   "short": "시험 기술자와 같이 일하고, 그들에게 할 일을 정해 주는 일",
+   "why": "SpaceX 는 E3 쪽 시험 기술자를 따로 뽑습니다 — 배스트롭에 EMC/EMI 시험 기술자 자리가 있습니다.[4] 엔지니어는 무엇을 시험할지 정하고 기술자가 실행하는 구조입니다 {추론}.",
+   "how_far": "신입도 절차서를 써서 기술자에게 넘기고, 결과가 이상하면 같이 원인을 찾는 정도의 지휘는 하게 됩니다 {추론}.",
+   "refs": [
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in electrical engineering, physics, aerospace engineering, or another engineering or physical science discipline",
+   "short": "전기·물리·항공우주 등 공학·자연과학 학사 — 전기와 기체(플라스마) 물리 기초면 된다",
+   "why": "아크·플라스마·진공은 전기공학과 물리가 겹치는 영역이라 전공을 넓게 열었습니다.[1] 같은 팀 EMC 자리보다 '항공우주·자연과학'이 더 들어간 것이 차이입니다.[1]",
+   "actually": {
+    "items": [
+     "전자기학·회로이론(전압·전류·임피던스)",
+     "기체 방전·플라스마 기초(파셴 법칙)[12]",
+     "진공 기초(압력 단위·배기·누설)[15]"
+    ]
+   },
+   "how_far": "학사가 최소선입니다.[1] 전기 전공이 아니면 회로·계측 과목이나 실험 경험을 이력서에 보입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience in hardware testing or test automation (internship and research experience are applicable)",
+   "short": "하드웨어 시험이나 시험 자동화 경험 1년 이상 — 인턴·연구실 경험도 인정된다",
+   "why": "인턴·연구 경험도 친다고 밝혀 사실상 신입~초년차 자리입니다.[1] 같은 글의 호손 공고 급여도 Level 1·2 로 나뉘어 있습니다.[2]",
+   "actually": {
+    "items": [
+     "대학원·학부 연구실에서 진공 챔버·고전압 장비를 다뤄 본 경험",
+     "계측기를 파이썬으로 묶어 데이터를 받아 본 경험",
+     "학생 위성·로켓 팀의 시험 경험"
+    ]
+   },
+   "how_far": "'하드웨어 시험 **또는** 시험 자동화'라서 둘 중 하나면 됩니다.[1] 무엇을 어떤 장비로 재고 무엇을 바꿨는지 숫자로 적습니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift up to 25 lbs. unassisted",
+   "short": "약 11kg 을 혼자 들 수 있어야 한다 — 장비·지그를 옮기는 일이라서",
+   "why": "계측기·전원 장치·시험 지그를 랙과 챔버에 옮기고 다는 일이 일상이라 붙는 신체 요건입니다.[1]",
+   "how_far": "25파운드는 약 11.3kg 입니다. 공고의 '추가 요건' 칸에 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work overtime hours and weekends to support critical project and mission milestones",
+   "short": "중요한 일정·발사에 맞춰 야근·주말 근무를 할 수 있어야 한다",
+   "why": "시험 일정이 위성 생산·발사 일정에 묶여 있어서입니다. 공고가 추가 요건으로 미리 밝혔습니다.[1]",
+   "how_far": "근무 형태는 면접에서 직접 물어볼 만한 줄입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다",
+   "why": "로켓·위성 기술은 미국 무기 수출 통제 규정(ITAR)의 대상이라, 외국인이 기술 자료를 보는 것 자체가 '수출'이 됩니다.[22] 그래서 지원 자격이 법으로 좁혀집니다.[1]",
+   "actually": {
+    "items": [
+     "미국 시민·국민, 영주권자(그린카드), 난민, 망명자 네 부류.[1]",
+     "그 밖에는 미 국무부 허가를 받을 수 있어야 한다 — 회사가 신입 자리에 이 허가를 신청하는 일은 드물 것으로 보인다 {추론}.",
+     "ITAR 의 'U.S. person' 정의는 22 CFR 120 에 있다.[22]"
+    ]
+   },
+   "how_far": "**한국 국적만 있으면 사실상 지원이 어렵습니다** {추론}. 지원 전에 체류 자격부터 확인하세요.",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 차별 금지 안내 — 능력·자격만으로 뽑는다는 법적 문구",
+   "why": "미국 공고에 붙는 평등 고용 문구입니다. 실제 요건은 아닙니다.[1]",
+   "how_far": "읽고 넘어가면 됩니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애·보훈 관련 계획 열람이나 면접 편의가 필요하면 메일로 요청한다",
+   "why": "미국 연방 계약 회사가 붙이는 적극적 고용 개선 계획 안내입니다. 요건이 아닙니다.[1]",
+   "how_far": "면접 과정에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in plasma or high-voltage test laboratories (space environments, electric propulsion, fusion, pulsed power, etc.)",
+   "short": "플라스마·고전압 시험실(우주 환경·전기 추진·핵융합·펄스 전력) 경험이 있으면 우대",
+   "why": "나열된 네 분야는 모두 진공 속 플라스마와 고전압을 다룹니다 {추론}. SpaceX 는 스타링크 위성에 직접 개발한 아르곤 홀 추력기(전기 추진)를 쓰고[7], 수십 kV 위성 전원을 설계합니다.[5]",
+   "actually": {
+    "items": [
+     "**우주 환경** — 플라스마 챔버에서 태양전지판·절연체의 대전·방전 시험.[9][10]",
+     "**전기 추진** — 진공 챔버에서 홀 추력기를 켜고 플라스마를 다루는 시험 {추론}.",
+     "**핵융합·펄스 전력** — 짧고 큰 전압·전류 펄스를 안전하게 만들고 재는 일 {추론}."
+    ]
+   },
+   "how_far": "우대 항목이라 없어도 지원할 수 있습니다.[1] 연구실 경험이 있으면 '어떤 압력·전압에서 무엇을 쟀나'를 숫자로 적습니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "nasa-4006",
+    "iso-11221"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing test automation in Python, including instrument control, automated test sequences, and data acquisition",
+   "short": "파이썬으로 계측기 제어·자동 시험 순서·데이터 수집을 만들어 본 경험이 있으면 우대",
+   "why": "업무 줄의 '파이썬 시험 자동화'를 이미 해 본 사람을 찾는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "PyVISA 로 계측기 열고 SCPI 주고받기.[17]",
+     "PyMeasure 같은 틀로 실험 순서·실시간 그래프 만들기.[18]",
+     "측정값을 시각과 함께 파일·DB 로 남기기."
+    ]
+   },
+   "level": {
+    "basic": "파이썬 문법·CSV·그래프(matplotlib)",
+    "work": "PyVISA·PyMeasure 로 실제 계측기 제어",
+    "team": "여러 계측기·연동 조건을 엮은 순서 시험과 오류 처리 {추론}"
+   },
+   "how_far": "업무 줄의 예시처럼 **계측기 한 대를 파이썬으로 움직여 판정까지** 해 봤으면 출발선입니다 {추론}.",
+   "refs": [
+    1,
+    17,
+    18
+   ],
+   "study": [
+    "pyvisa",
+    "pymeasure"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or bringing up test equipment, test racks, or lab facilities",
+   "short": "시험 장비·랙·시험실을 직접 만들거나 세워 본 경험이 있으면 우대",
+   "why": "이 자리의 첫 업무가 새 시험실을 세우는 일이라서입니다.[1]",
+   "actually": {
+    "items": [
+     "장비 사양을 비교해 사고, 받으면 설치·배선·동작 확인까지 해 본 경험.",
+     "랙 배치·접지·안전 연동을 설계해 본 경험.[19]"
+    ]
+   },
+   "how_far": "학교 연구실에 장비 하나를 새로 들여 돌린 경험도 구체적이면 쓸 만합니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating and troubleshooting vacuum systems (pumps, gauges, leak checking)",
+   "short": "진공 장비(펌프·게이지·누설 점검)를 다루고 고쳐 본 경험이 있으면 우대",
+   "why": "업무 줄의 '진공 계통 확인·디버깅'을 해 본 사람을 찾는 줄입니다.[1]",
+   "actually": {
+    "items": [
+     "**펌프** — 대기압에서 내리는 거친 펌프와 고진공을 만드는 터보 펌프를 순서대로 쓴다.[15]",
+     "**게이지** — 압력대에 맞는 게이지를 고르고 읽는다 {추론}.",
+     "**누설 점검** — 헬륨 누설 탐지기로 새는 곳을 찾는다.[14]"
+    ]
+   },
+   "how_far": "배기 곡선을 보고 '새는가, 가스가 나오는가'를 가를 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    14,
+    15
+   ],
+   "study": [
+    "pfeiffer-book",
+    "pfeiffer-leak"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working safely around high-voltage or high-current test equipment",
+   "short": "고전압·대전류 시험 장비 곁에서 안전하게 일해 본 경험이 있으면 우대",
+   "why": "고전압 아크 시험을 직접 돌리는 자리라 안전 습관이 곧 실력입니다.[1] 미국 에너지부 연구 시설용 전기 안전 핸드북은 연구·개발 시설만 따로 장을 두어 다룹니다.[19]",
+   "actually": {
+    "items": [
+     "작업 전 전원 차단·잠금·표지(LOTO).[19]",
+     "콘덴서 등에 남은 전하를 접지봉으로 빼고 확인.[19]",
+     "문 연동·덮개로 사람이 고전압에 닿지 못하게.[19]"
+    ]
+   },
+   "how_far": "연구실 안전 교육을 받고 그대로 지켜 본 경험을 구체적으로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "doe-1092"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong hands-on skillset and comfortable with basic tools and electro-mechanical tasks",
+   "short": "손으로 직접 만들고 고치는 게 익숙한 사람 — 공구·배선·조립",
+   "why": "시험실을 세우는 동안 배선·조립·지그 제작을 직접 해야 합니다.[1] {추론}",
+   "how_far": "납땜·압착·볼트 조임 같은 기본 작업을 해 봤으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to read and work from schematics, wiring diagrams, mechanical drawings, and parts lists",
+   "short": "회로도·배선도·기구 도면·부품표를 읽고 그대로 작업할 수 있으면 우대",
+   "why": "랙·하네스·지그를 만들고 고장 원인을 찾으려면 모든 도면을 오가야 합니다.[1] 배스트롭 EMC 기술자 공고에도 같은 도면 목록이 있습니다.[4]",
+   "how_far": "그리는 게 아니라 **읽고 따라가는 것**입니다.[1]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exceptional troubleshooting skills, a creative approach to problem solving, and strong engineering fundamentals",
+   "short": "문제 해결력과 공학 기초 — 측정으로 원인을 좁히는 힘",
+   "why": "업무 줄 두 개가 문제 해결입니다.[1] '기초'는 첫 번째 업무 줄의 '물리에서 출발'과 이어집니다 {추론}.",
+   "how_far": "사례 하나를 '증상 → 가설 → 측정 → 원인 → 고친 결과'로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Self-directed: takes a project goal and drives it to completion with minimal supervision on tight schedules",
+   "short": "목표만 받고 빠듯한 일정 속에서 스스로 끝까지 끌고 가는 사람",
+   "why": "새 시험실을 '요구부터 확인까지' 맡기는 자리라 프로젝트를 혼자 굴려야 합니다.[1]",
+   "how_far": "면접에서 직접 끝낸 프로젝트 하나를 일정·결과와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in research and development or fast-paced technical product development",
+   "short": "연구개발이나 빠르게 도는 제품 개발 경험이 있으면 우대",
+   "why": "시험 시설 자체가 새것이고, 시험 대상(새 위성 부품)도 개발 중입니다.[1][6] {추론}",
+   "how_far": "연구실 경험도 이 줄에 해당합니다 {추론}.",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong written and verbal communication skills, including writing test plans, reports, and design requirements",
+   "short": "시험 계획서·보고서·설계 요구를 글과 말로 정확히 전하는 능력",
+   "why": "업무 줄의 '계획서·보고서'와 '설계 요구 만들기'를 글로 해야 하는 자리라서입니다.[1]",
+   "how_far": "설계 요구를 '한 줄 규칙 + 그 근거 한 줄'로 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "gevs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to rapidly change roles/responsibilities while operating in a high-paced, challenging work environment",
+   "short": "맡은 일이 자주 바뀌어도 빠르게 적응하는 사람",
+   "why": "시험실을 세우는 동안은 구매·설치·자동화·시험을 번갈아 맡게 됩니다 {추론}.",
+   "how_far": "우선순위가 갑자기 바뀐 경험을 묻는 면접 질문의 근거가 될 수 있습니다 {추론}.",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "진공 챔버·고전압 장비가 있는 연구실(플라스마·전기 추진·핵융합)에서 일해 본 사람[1]",
+   "시험실을 처음부터 세워 보고 싶은 사람[1]",
+   "반복 시험을 파이썬으로 자동화하는 게 즐거운 사람[1]",
+   "물리로 따져서 짧은 규칙을 만드는 걸 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등이 아니면 지원 자체가 어렵다[1][22]",
+   "야근·주말 근무가 있을 수 있다고 공고가 밝혔다[1]",
+   "소프트웨어 개발 자리가 아니다 — 일의 중심은 진공·고전압·계측이다 {추론}",
+   "고전압을 다루는 만큼 안전 절차가 엄격하다[19]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "진공 챔버를 배기하다가 중간 압력에서 고전압 회로를 켜 두면 왜 위험한가요?",
+   "a": "파셴 곡선 — 방전 전압이 최소(공기 약 327V)가 되는 압력대를 지나간다.[12]"
+  },
+  {
+   "q": "저궤도 위성에서 55V 가 왜 기준선이 되나요?",
+   "a": "플라스마 속 대전으로 아크가 날 수 있는 문턱 — NASA 기준.[8]"
+  },
+  {
+   "q": "배기가 목표 압력에서 멈췄습니다. 새는 건지, 가스가 나오는 건지 어떻게 가르나요?",
+   "a": "압력 상승법과 헬륨 누설 탐지.[14][15]"
+  },
+  {
+   "q": "나노암페어 누설 전류를 잴 때 잡음을 줄이려면?",
+   "a": "한 점 접지·가드·차폐.[16]"
+  },
+  {
+   "q": "자동 시험 중 전류가 한계를 넘으면 스크립트는 무엇을 해야 하나요?",
+   "a": "즉시 안전 상태(0V)로, 그 순간을 기록하고 멈춘다 — 업무 줄 예시."
+  },
+  {
+   "q": "태양전지판 방전의 세 가지 길은?",
+   "a": "blow-off · flashover · punch-through.[10]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer (Space Environments), Bastrop",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8967789002",
+   "kind": "posting",
+   "date": "2026-12-10",
+   "note": "이 공고 — 팀 소개·업무·요건 (그린하우스 API 로 직접 확인, 급여·복리후생 칸 없음)"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer (Space Environments), Hawthorne",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8987366002",
+   "kind": "posting",
+   "date": "2026-12-15",
+   "note": "같은 글의 호손 공고 — 급여 범위·복리후생이 적혀 있다 (API 로 직접 확인)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Electromagnetic Effects Engineer (Lightning Effects)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8909945002",
+   "kind": "posting",
+   "date": "2026-10-28",
+   "note": "같은 회사 E3 자리 — 접지 구조·구조 본딩·아크 플래시, Level 3 급여"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · EMC/EMI Test Technician (2nd Shift), Bastrop",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8726284002",
+   "kind": "posting",
+   "date": "2026-08-20",
+   "note": "배스트롭 E3 시험 기술자 자리 — 시험 기록·제어용 파이썬, 도면 읽기"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Sr. Power Electronics Engineer - High Voltage, Satellites (Starlink)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8929061002",
+   "kind": "posting",
+   "date": "2026-11-04",
+   "note": "수십 kV·수백 W 위성 전원 설계 자리"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Starmind (AI 위성)",
+   "url": "https://new.spacex.com/spacexai/starmind",
+   "kind": "company",
+   "date": "2026",
+   "note": "배스트롭에 AI 위성을 대량 생산할 Gigasat Factory 를 짓는다는 회사 설명"
+  },
+  {
+   "n": 7,
+   "title": "TechCrunch · SpaceX's acquisition of Swarm is paying off with new Starlink thrusters",
+   "url": "https://techcrunch.com/2023/03/03/spacexs-acquisition-of-swarm-is-paying-off-with-new-starlink-thrusters",
+   "kind": "news",
+   "date": "2023-03-03",
+   "note": "스타링크 V2 mini 의 SpaceX 자체 개발 아르곤 홀 추력기(회사 발표 인용)"
+  },
+  {
+   "n": 8,
+   "title": "NASA-STD-4005 · Low Earth Orbit Spacecraft Charging Design Standard",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-4005",
+   "kind": "reference",
+   "note": "저궤도 플라스마 속 55V 넘는 전력 계통의 대전·아크 요구"
+  },
+  {
+   "n": 9,
+   "title": "NASA-HDBK-4006A · Low Earth Orbit Spacecraft Charging Design Handbook",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/A/0/NASA-HDBK-4006A-Revalidated-01-26-2024.pdf",
+   "kind": "reference",
+   "date": "2024-01",
+   "note": "위 기준의 해설서 — 태양전지판 아크 절"
+  },
+  {
+   "n": 10,
+   "title": "ISO 11221:2011 · Space solar panels — Spacecraft charging induced electrostatic discharge test methods",
+   "url": "https://www.iso.org/standard/50296.html",
+   "kind": "reference",
+   "date": "2011",
+   "note": "태양전지판 플라스마·방전 시험법, 2차 아크 시험, 방전 세 종류(blow-off·flashover·punch-through)"
+  },
+  {
+   "n": 11,
+   "title": "ECSS-E-ST-20-06C Rev.1 · Spacecraft charging",
+   "url": "https://ecss.nl/standard/ecss-e-st-20-06c-rev-1-spacecraft-charging-15-may-2019/",
+   "kind": "reference",
+   "date": "2019-05",
+   "note": "유럽 우주 기준 — 우주선 대전 위험 평가·시험·설계"
+  },
+  {
+   "n": 12,
+   "title": "Wikipedia · Paschen's law",
+   "url": "https://en.wikipedia.org/wiki/Paschen%27s_law",
+   "kind": "reference",
+   "note": "방전 전압 = 압력 × 틈의 함수, 공기 최소 약 327V"
+  },
+  {
+   "n": 13,
+   "title": "arXiv 2010.06570 · Paschen curve for a PCB trace in low vacuum",
+   "url": "https://arxiv.org/pdf/2010.06570",
+   "kind": "reference",
+   "note": "낮은 진공에서 기판 배선 사이 방전 — 실제 하드웨어의 파셴 곡선"
+  },
+  {
+   "n": 14,
+   "title": "Pfeiffer Vacuum Know-how Book · Leak detection with helium",
+   "url": "https://know-how-book.pfeiffer-vacuum.com/en/leak-detection/application-notes/leak-detection-with-helium/index.html",
+   "kind": "reference",
+   "note": "헬륨 누설 탐지 — 배기 상태, 표준 누설로 교정"
+  },
+  {
+   "n": 15,
+   "title": "Pfeiffer Vacuum · Leak Detection Compendium",
+   "url": "https://webportal.pfeiffer-vacuum.com/api/empolis/resource/environment/project1_p/documents/pfeifferSharepointProd/10398-leak-detection-compendium-pfeiffer-vacuum.pdf",
+   "kind": "reference",
+   "date": "2013",
+   "note": "배기 시간 계산, 압력 상승법, 유효 배기 속도"
+  },
+  {
+   "n": 16,
+   "title": "Keithley (Tektronix) · Low Level Measurements Handbook, 7th ed.",
+   "url": "https://www.tek.com/ja/llm-handbook",
+   "kind": "reference",
+   "date": "2014",
+   "note": "작은 전류·전압 측정, 누설 전류와 가드, SMU"
+  },
+  {
+   "n": 17,
+   "title": "PyVISA 문서",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "파이썬으로 계측기(GPIB·USB·LAN) 제어"
+  },
+  {
+   "n": 18,
+   "title": "PyMeasure 문서",
+   "url": "https://pymeasure.readthedocs.io/",
+   "kind": "reference",
+   "note": "계측기 드라이버·실험 대기열·실시간 그래프"
+  },
+  {
+   "n": 19,
+   "title": "DOE-HDBK-1092-2013 · Electrical Safety",
+   "url": "https://www.energy.gov/ehss/articles/doe-hdbk-1092-2013",
+   "kind": "reference",
+   "date": "2013",
+   "note": "미 에너지부 전기 안전 핸드북 — 연구·개발 시설 장 포함"
+  },
+  {
+   "n": 20,
+   "title": "GSFC-STD-7000B · General Environmental Verification Standard (GEVS)",
+   "url": "https://standards.nasa.gov/node/791",
+   "kind": "reference",
+   "date": "2021-04",
+   "note": "NASA 고다드 환경 검증 기준 — 시험 계획·추적, 측정 고려 사항(1.14절)"
+  },
+  {
+   "n": 21,
+   "title": "Henry W. Ott · Electromagnetic Compatibility Engineering (Wiley, 2009)",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "kind": "reference",
+   "date": "2009",
+   "note": "접지·본딩·케이블·차폐 교과서"
+  },
+  {
+   "n": 22,
+   "title": "eCFR · 22 CFR Part 120 (ITAR — 목적·정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 무기 수출 통제 규정, 'U.S. person' 정의"
+  },
+  {
+   "n": 23,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "배스트롭 시설 주소 858 FM 1209"
+  },
+  {
+   "n": 24,
+   "title": "The Real Deal · SpaceX's Bastrop factory balloons east of Austin",
+   "url": "https://therealdeal.com/texas/austin/2026/03/04/spacexs-bastrop-factory-balloons-east-of-austin",
+   "kind": "news",
+   "date": "2026-03-04",
+   "note": "오스틴 동쪽 약 30마일 FM 1209 의 스타링크 공장"
+  },
+  {
+   "n": 25,
+   "title": "SpaceX 채용 · Electromagnetic Effects Test Engineer (Automotive/Satellite EMC)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8721179002",
+   "kind": "posting",
+   "date": "2026-11-25",
+   "note": "같은 팀 호손 EMC 시험 자리 — 급여 비교"
+  },
+  {
+   "n": 26,
+   "title": "California Labor Code § 432.3 (Justia)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX 채용 · Electromagnetic Effects Engineer (Starlink Aviation)",
+   "url": "https://boards-api.greenhouse.io/v1/boards/spacex/jobs/8731514002",
+   "kind": "posting",
+   "date": "2026-11-30",
+   "note": "같은 회사 E3 자리 — '업계 규격보다 물리로 요구를 정한다'"
+  }
+ ],
+ "resources": [
+  {
+   "id": "nasa-4005",
+   "title": "NASA-STD-4005 Low Earth Orbit Spacecraft Charging Design Standard",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-4005",
+   "why": "저궤도에서 55V 넘는 계통이 왜 아크 위험이 있고 무엇을 요구하나 — '고전압 아크 시험'과 '물리로 요구 만들기' 줄의 원문."
+  },
+  {
+   "id": "nasa-4006",
+   "title": "NASA-HDBK-4006A Low Earth Orbit Spacecraft Charging Design Handbook",
+   "by": "NASA · 2024 재확인",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/A/0/NASA-HDBK-4006A-Revalidated-01-26-2024.pdf",
+   "why": "위 기준의 해설서. 플라스마 환경과 태양전지판 아크를 그림으로 설명해 처음 읽기에 낫다."
+  },
+  {
+   "id": "iso-11221",
+   "title": "ISO 11221:2011 Space solar panels — Spacecraft charging induced electrostatic discharge test methods",
+   "by": "ISO",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.iso.org/standard/50296.html",
+   "why": "태양전지판 방전 시험의 국제 기준(유료). 공개 소개 페이지로 시험 구성·2차 아크 시험의 틀만 먼저 본다."
+  },
+  {
+   "id": "ecss-charging",
+   "title": "ECSS-E-ST-20-06C Rev.1 Spacecraft charging",
+   "by": "ECSS(유럽 우주 표준화 협력) · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ecss.nl/standard/ecss-e-st-20-06c-rev-1-spacecraft-charging-15-may-2019/",
+   "why": "유럽 쪽 대전 기준 — 시험·해석·설계 요구가 절로 나뉘어 있어 '요구를 어떻게 쓰나'의 본보기."
+  },
+  {
+   "id": "pfeiffer-book",
+   "title": "Vacuum Technology Know-how Book",
+   "by": "Pfeiffer Vacuum",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://know-how-book.pfeiffer-vacuum.com/en/leak-detection/application-notes/leak-detection-with-helium/index.html",
+   "why": "진공 기초·펌프·게이지·누설 탐지를 한 사이트에서. '진공 계통 확인'과 진공 우대 줄."
+  },
+  {
+   "id": "pfeiffer-leak",
+   "title": "Leak Detection Compendium",
+   "by": "Pfeiffer Vacuum · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://webportal.pfeiffer-vacuum.com/api/empolis/resource/environment/project1_p/documents/pfeifferSharepointProd/10398-leak-detection-compendium-pfeiffer-vacuum.pdf",
+   "why": "배기 시간·압력 상승법·헬륨 탐지를 계산식과 함께. 위 예시 계산의 바탕."
+  },
+  {
+   "id": "keithley-llm",
+   "title": "Low Level Measurements Handbook (7판)",
+   "by": "Keithley(Tektronix) · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.tek.com/ja/llm-handbook",
+   "why": "작은 전류를 재는 법 — 누설·가드·접지·잡음, SMU 쓰는 법. '접지로 잡음 낮추기'와 '계측기로 원인 찾기' 줄."
+  },
+  {
+   "id": "ott-emc",
+   "title": "Electromagnetic Compatibility Engineering",
+   "by": "Henry W. Ott · Wiley · 2009",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "why": "접지·본딩·케이블 차폐 장만 먼저. 랙·하네스 설계 줄의 기본서."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "파이썬으로 계측기에 SCPI 명령을 보내는 표준 방법. 자동화 업무·우대 줄."
+  },
+  {
+   "id": "pymeasure",
+   "title": "PyMeasure scientific package",
+   "by": "PyMeasure 프로젝트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pymeasure.readthedocs.io/",
+   "why": "계측기 드라이버·실험 순서·실시간 그래프를 묶은 틀. 시험 순서·데이터 수집 줄."
+  },
+  {
+   "id": "doe-1092",
+   "title": "DOE-HDBK-1092-2013 Electrical Safety",
+   "by": "미국 에너지부",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.energy.gov/ehss/articles/doe-hdbk-1092-2013",
+   "why": "연구 시설의 전기 안전 — 잠금·표지, 남은 전하 빼기, 연동. '안전하게 시험' 줄."
+  },
+  {
+   "id": "gevs",
+   "title": "GSFC-STD-7000B General Environmental Verification Standard",
+   "by": "NASA Goddard · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/node/791",
+   "why": "우주 하드웨어 환경 시험을 어떻게 계획·추적·기록하나. 시험 계획서·보고서 줄의 본보기."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "플라스마·아크 감 잡기",
+   "time": "1~2주",
+   "goal": "저궤도에서 왜 고전압 아크가 나는지, 파셴 곡선이 무엇인지 설명할 수 있다.",
+   "task": "위 파셴 예시를 늘려 공기 압력 10⁻³~760 Torr, 틈 0.1~10mm 의 방전 전압 지도를 그리고, '배기 중 가장 위험한 압력대'를 표시한다.",
+   "resources": [
+    "nasa-4006",
+    "nasa-4005"
+   ]
+  },
+  {
+   "title": "진공 기초",
+   "time": "1~2주",
+   "goal": "배기 곡선을 읽고 누설과 탈기체를 가를 수 있다.",
+   "task": "가상 챔버(부피·펌프 속도·누설량·탈기체량)로 배기 곡선을 계산해 그리고, 누설만 있을 때와 탈기체만 있을 때 곡선 모양이 어떻게 다른지 비교한다.",
+   "resources": [
+    "pfeiffer-book",
+    "pfeiffer-leak"
+   ]
+  },
+  {
+   "title": "작은 전류 재기와 접지",
+   "time": "2주",
+   "goal": "SMU·가드·한 점 접지로 누설 전류 측정 잡음을 줄이는 법을 안다.",
+   "task": "랙 하나(고전압 전원·SMU·오실로스코프·압력계)의 접지·배선도를 직접 그리고, 접지 루프가 생길 수 있는 곳을 표시한다.",
+   "resources": [
+    "keithley-llm",
+    "ott-emc"
+   ]
+  },
+  {
+   "title": "시험 자동화",
+   "time": "2~3주",
+   "goal": "파이썬으로 압력 조건 → 계단 전압 → 판정 → 안전 정지 → 기록까지 한 번에 돈다.",
+   "task": "위 '가짜 SMU' 예시에 가짜 압력계를 더해, 목표 압력에 닿아야 시험이 시작되고 아크가 나면 그 순간을 기록하고 멈추게 만든다. 계측기가 있으면 PyVISA 로 바꿔 끼운다.",
+   "resources": [
+    "pyvisa",
+    "pymeasure"
+   ]
+  },
+  {
+   "title": "안전과 문서",
+   "time": "1주",
+   "goal": "고전압 시험의 안전 절차와 시험 계획서 형식을 갖춰 쓸 수 있다.",
+   "task": "4단계 시험의 계획서(목적·조건·합격 기준·장비·안전 확인 칸)와 한 쪽짜리 보고서를 가상 결과로 쓴다.",
+   "resources": [
+    "doe-1092",
+    "gevs",
+    "iso-11221"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "배스트롭 공고에는 급여가 없다. 같은 글의 호손 공고는 기본급 **Level 1 연 $115,000~$140,000 · Level 2 연 $135,000~$170,000**",
+  "rows": [
+   {
+    "label": "같은 글 호손 공고 기본급 Level 1",
+    "value": "연 $115,000 ~ $140,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무. 등급과 기본급은 지식·학력·경력에 따라 사람마다 정한다고 적었다 [2]"
+   },
+   {
+    "label": "같은 글 호손 공고 기본급 Level 2",
+    "value": "연 $135,000 ~ $170,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [2]"
+   },
+   {
+    "label": "주식·보너스",
+    "value": "금액 없음(대상일 수 있음)",
+    "basis": "공고 · 2026년",
+    "note": "장기 인센티브(회사 주식 또는 장기 현금), 재량 보너스, 직원 주식 할인 구매 제도 [2]"
+   },
+   {
+    "label": "EMC 시험 엔지니어 (차량·위성), 호손",
+    "value": "L1 $105,000~$140,000 · L2 $120,000~$170,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 EMC 시험 자리 — 하한이 조금 낮다 [25]"
+   },
+   {
+    "label": "Sr. 전자기 효과 엔지니어 (낙뢰), 호손",
+    "value": "L3 $140,000~$230,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 E3 경력 자리(기본 요건 3년) [3]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손 공고에는 숫자가 있다 [26]. 배스트롭 공고에는 그 칸이 없어서, 텍사스 근무의 실제 범위가 같은지는 알 수 없다 {추론}. 기본 요건이 1년(인턴·연구 포함)이라 신입~초년차는 Level 1 쪽으로 보이지만 회사가 등급 기준을 공개하지 않았다 {추론}. SpaceX 는 비상장사라 공시 평균 급여가 없다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 인센티브",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"
+   },
+   {
+    "name": "보너스",
+    "detail": "재량 보너스 가능"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "Employee Stock Purchase Plan — 할인가로 주식 추가 구매"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·시력·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립 — 법정 기준 이상"
+   }
+  ],
+  "note": "같은 글의 호손 공고 '보상과 복리후생' 칸에 적힌 내용이다(2026-12 공고) [2]. 배스트롭 공고에는 이 칸이 없어 텍사스에 그대로 적용되는지는 지원 과정에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭 시설(스타링크 공장)",
+  "address": "858 FM 1209, Bastrop, TX, USA",
+  "map_url": "https://www.google.com/maps/search/858+FM+1209+Bastrop+TX",
+  "near": "오스틴 동쪽 약 30마일, FM 1209 도로 [24]",
+  "note": "공고 근무지는 'Bastrop, TX' 다 [1]. 주소는 지역 언론이 보도한 SpaceX 배스트롭 시설 주소이고 회사 공식 표기는 찾지 못했다 [23]. 새 시험실이 이 건물 안인지, 새로 짓는 AI 위성 공장 쪽인지는 공고에 없다 {추론}. 호손 공고로 지원하면 근무지는 호손 본사다 [2]."
+ },
+ "caveat": "SpaceX 는 전자기 효과 팀의 기술 블로그·발표 영상을 공개하지 않아(찾지 못함) 회사 근거는 이 공고와 같은 회사의 다른 E3·시험·전원 공고, 회사의 Starmind 소개, 홀 추력기 발표를 옮긴 보도뿐입니다. 아크·대전 시험의 실제 조건은 NASA·ISO·ECSS 공개 기준으로 '보통 이런 것'을 보였고, SpaceX 가 이 기준을 그대로 쓰는지는 공개되지 않았습니다. 배스트롭 주소는 언론 보도 기준입니다."
+}
