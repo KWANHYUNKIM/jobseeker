@@ -1,0 +1,531 @@
+{
+  "id": "openai-robotics-test-engineer",
+  "company": "OpenAI",
+  "role": "Robotics Test Engineer",
+  "team": "Robotics 팀 · 하드웨어 시험·검증 (샌프란시스코)",
+  "jobs": [
+    "ats-ashby:OpenAI:0369bd4b-bfb1-4c36-90cb-4e3a24365150"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "OpenAI 가 직접 만드는 범용 로봇의 **기계·전기기계 부품을 시험해서 설계를 바꾸게 하는 자리**입니다 — 시험대(test bench)를 설계·제작하고, 시험 계획을 세우고, 돌리고, 데이터를 읽고, 보고서로 '무엇을 고칠지'를 권합니다.[1] 인증·규제 시험을 사내에서 할지 외부 시험소에 맡길지도 이 자리가 정합니다.[1]",
+    "env": "같은 로봇 팀은 실제 로봇에서 시험해 배운 것으로 다음 설계를 정한다고 적었고, 실물에 나가는 변경을 HIL 시험과 타이밍·추종 정확도·고장 복구 측정으로 판정합니다.[2] 보드 시험대를 따로 만드는 전기 엔지니어 자리도 있어서[3] 이 자리는 기계·전기기계 쪽 시험에 무게가 실립니다 {추론}. 사장은 2026년 가을 휴머노이드를 만들겠다고 말했고 2027년 시연을 언급했습니다.[9]",
+    "oneline": "로봇 관절이 어떻게 닳고 어디서 부서지는지를 시험대로 먼저 보여 주고, 그 숫자로 설계를 바꾸게 하는 사람입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and build custom test benches to evaluate system performance under realistic operating conditions; proficient in CAD and familiar with GD&T.",
+      "short": "실제 쓰임과 비슷한 조건을 만드는 시험대를 CAD 로 설계해 직접 만든다. 공차 표기(GD&T)도 읽고 쓴다.",
+      "why": "로봇 팀은 실물 시험에서 배운 것으로 다음 설계를 정합니다.[2] 관절·손·구동기 같은 부품은 시중 시험 장비로 바로 걸 수 없어서 부품마다 붙잡는 지그(고정 틀)와 하중을 거는 장치를 새로 만들어야 합니다 {추론}. 언론은 이 팀의 공고들이 맞춤 전기기계식 구동기를 다룬다고 전했습니다.[9]",
+      "actually": {
+        "intro": "보통 시험대 하나를 만드는 순서입니다. OpenAI 의 실제 시험대는 공개되지 않았습니다 {추론}.",
+        "items": [
+          "**조건 정하기** — 관절이 실제로 받는 토크·속도·각도 범위·온도를 요구 사항에서 뽑는다 {추론}.",
+          "**기구 설계** — 시험체를 잡는 지그, 하중을 거는 모터·브레이크, 토크 센서를 CAD 로 배치한다. 축이 어긋나면 측정값이 틀어지므로 정렬이 핵심이다 {추론}.",
+          "**도면과 공차** — 가공소에 보낼 도면에 GD&T(기하공차 — 평면도·직각도·위치도처럼 '모양과 자리의 허용 오차'를 기호로 적는 규칙)를 단다. 미국 기준은 ASME Y14.5-2018 이다.[12]",
+          "**계측 붙이기** — 센서·DAQ(데이터 수집 장치)를 붙이고 교정한다(아래 '센서·DAQ' 줄).[13]",
+          "**안전** — 비상 정지·가드·전류 제한. 시험 중 부서지는 것이 목적인 장비라 사람을 먼저 지킨다 {추론}."
+        ]
+      },
+      "how_far": "'proficient in CAD'(능숙)와 'familiar with GD&T'(익숙)로 수준이 갈렸습니다.[1] CAD 로 지그를 직접 그려 가공을 맡길 수 있어야 하고, GD&T 는 데이텀(기준면)과 위치도 정도를 도면에서 읽고 쓸 수 있으면 됩니다 {추론}. 시험대 설계 경험은 우대사항에도 따로 있습니다.[1]",
+      "refs": [1, 2, 9, 12, 13],
+      "study": ["krulikowski-gdt"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze and interpret test data to identify trends, anomalies, and root causes.",
+      "short": "시험 데이터에서 추세·튀는 값·원인을 찾아낸다.",
+      "why": "같은 팀 관리자 공고는 구동기가 하중에서 목표를 놓칠 때 제어·펌웨어·기계 중 무엇의 문제인지 가를 측정을 고르는 것을 일의 예로 들었습니다.[2] 원인을 가르지 못하면 시험은 숫자 더미로 끝납니다 {추론}.",
+      "actually": {
+        "intro": "보통 하는 일입니다 {추론}.",
+        "items": [
+          "**한 번 튐과 추세 가르기** — 한 사이클만 튄 값은 센서·배선 문제일 때가 많고, 조금씩 오르는 값은 마모·발열 같은 진짜 변화일 때가 많다 {추론}.",
+          "**조건과 같이 보기** — 온도·하중·펌웨어 버전과 같이 그려야 원인이 보인다. 같은 팀 전기 시험 공고는 결과마다 보드 판·펌웨어 버전·시험 한계·장비 구성을 같이 기록하라고 적었다.[3]",
+          "**수명 데이터** — 고장 시간들을 와이블 분포(고장 시간의 모양을 두 숫자로 요약하는 분포)로 맞춰 '10%가 고장 나는 시간(B10)'을 낸다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "튄 값과 추세를 가르는 가장 단순한 방법",
+          "body": "관절 하나의 사이클별 최대 전류(가상 값). 처음 8사이클을 기준으로 z 점수(평균에서 표준편차 몇 배 떨어졌나)를 낸다. 8번은 한 번 튀고 돌아왔고, 12번부터는 계속 오른다 — 앞은 측정 문제, 뒤는 마모나 발열을 의심한다 {추론}.",
+          "lang": "python",
+          "code": "import statistics as st\ncur = [2.10,2.12,2.09,2.11,2.13,2.10,2.12,2.11,2.35,2.12,2.14,2.16,2.18,2.21,2.24]\nbase = cur[:8]\nm, s = st.mean(base), st.stdev(base)\nfor i, c in enumerate(cur):\n    z = (c - m) / s\n    if abs(z) > 4:\n        nxt = abs((cur[i+1]-m)/s) if i+1 < len(cur) else 99\n        print(i, c, round(z,1), '한 번 튐' if nxt < 4 else '계속 오름(추세)')",
+          "output": "8 2.35 18.3 한 번 튐\n12 2.18 5.3 계속 오름(추세)\n13 2.21 7.6 계속 오름(추세)\n14 2.24 9.9 계속 오름(추세)"
+        }
+      ],
+      "how_far": "통계 전문가 수준은 아닙니다. 그래프로 추세를 보이고, 튀는 값을 버리기 전에 이유를 확인하고, 원인 후보를 시험으로 하나씩 지우는 것까지가 이 줄입니다 {추론}. 수명 분포를 맞추는 것은 신뢰성 시험 우대사항과 이어집니다.[1][17]",
+      "refs": [1, 2, 3, 17],
+      "study": ["nist-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and maintain comprehensive test plans that validate mechanical performance against product requirements.",
+      "short": "제품 요구 사항마다 '무엇을 어떻게 재서 합격이라 할지'를 적은 시험 계획을 쓰고 계속 고친다.",
+      "why": "요구가 자주 바뀌는 새 로봇에서는 계획이 한 번 쓰고 끝나지 않습니다 — 공고도 'maintain'(유지)을 붙였고, 바뀌는 요구를 반복 가능한 시험으로 바꾸는 사람을 찾는다고 했습니다.[1]",
+      "actually": {
+        "intro": "보통 시험 계획 한 줄에 들어가는 칸입니다 {추론}.",
+        "items": [
+          "**요구 번호** — 예: '어깨 관절 연속 토크 40 N·m 이상'. 계획의 줄마다 요구와 연결해 빠진 요구가 없게 한다(추적성).{추론}",
+          "**방법** — 어떤 시험대·하중·온도에서 몇 번, 몇 대를 시험하나 {추론}.",
+          "**합격 기준** — 숫자로. '잘 돈다'가 아니라 '40 N·m 에서 10분, 권선 온도 120°C 이하' {추론}.",
+          "**장비와 불확도** — 쓸 센서와 그 측정 오차(아래 TUR 예시) {추론}."
+        ]
+      },
+      "how_far": "계획은 시험 엔지니어가 쓰고, 요구 숫자 자체는 설계·제품 쪽이 정합니다 {추론}. 개발자가 맡는 칸은 '요구 → 측정 방법 → 합격 기준'의 연결을 빠짐없이 세우는 것입니다 {추론}.",
+      "flows": [
+        {
+          "caption": "요구에서 결정까지 — 이 자리가 맡는 칸",
+          "steps": ["제품 요구", "시험 계획(방법·합격 기준)", "시험대·계측", "시험 실행", "데이터 분석", "보고서·설계 변경 권고"]
+        }
+      ],
+      "mine_from": 1,
+      "refs": [1],
+      "study": ["practical-reliability"]
+    },
+    {
+      "section": "task",
+      "quote": "Execute validation and verification testing, capturing both quantitative and qualitative data with high fidelity.",
+      "short": "검증·확인 시험을 직접 돌리고, 숫자와 관찰(소리·모습)을 빠짐없이 정확히 남긴다.",
+      "why": "검증(verification)은 '요구대로 만들었나', 확인(validation)은 '쓰는 사람에게 맞나'를 봅니다 {추론}. 로봇 팀은 실물 시험 결과로 출시를 판정하므로[2] 기록이 흐리면 판정도 흐려집니다 {추론}.",
+      "actually": {
+        "intro": "'high fidelity'(높은 충실도)가 보통 뜻하는 것입니다 {추론}.",
+        "items": [
+          "**정량** — 토크·전류·온도·위치 오차를 정해진 표본 주기로, 단위와 교정 상태를 같이 남긴다 {추론}.",
+          "**정성** — 이상한 소리, 냄새, 움직임 떨림을 사진·영상과 시각으로 남긴다. 나중에 데이터의 튄 값과 맞춰 보는 단서가 된다 {추론}.",
+          "**구성 기록** — 시험체 일련번호·판·펌웨어 버전·시험대 구성을 결과마다 붙인다. 같은 팀 전기 시험 공고가 요구한 방식이다.[3]"
+        ]
+      },
+      "how_far": "시험을 직접 손으로 돌리는 자리입니다 — 랩 작업을 즐기는 사람을 찾는다고 적었습니다.[1] 최소선은 다른 사람이 같은 조건으로 다시 돌릴 수 있게 남기는 것입니다 {추론}.",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "task",
+      "quote": "Author clear, actionable test reports that summarize results, highlight risks, and recommend design or process changes.",
+      "short": "결과·위험·'무엇을 바꾸자'를 한눈에 보이는 시험 보고서로 쓴다.",
+      "why": "공고는 시험 결과를 설계 돌파와 위험 줄이기로 이어지는 통찰로 바꾸는 것을 이 자리의 목적으로 적었습니다.[1] 읽는 사람은 기계·전기·소프트웨어·경영진이라 결론이 먼저 나와야 합니다 {추론}.",
+      "actually": {
+        "intro": "보통 보고서의 뼈대입니다 {추론}.",
+        "items": [
+          "**맨 위 결론** — 합격/불합격, 가장 큰 위험 하나, 권하는 변경 하나 {추론}.",
+          "**근거** — 그래프와 표, 시험 조건, 표본 수 {추론}.",
+          "**한계** — 몇 대로 했는지, 무엇을 못 봤는지. 적은 표본으로 낸 결론의 불확실성을 숨기지 않는다 {추론}.",
+          "**다음 행동** — 누가 무엇을 언제까지. 고장 기록은 사람 탓이 아니라 구조를 고치는 쪽으로 쓴다.[26]"
+        ]
+      },
+      "how_far": "'actionable'(바로 행동으로 옮길 수 있는)이 핵심입니다.[1] 설계 변경 결정은 설계 담당이 하고, 이 자리는 근거와 권고까지 맡습니다 {추론}.",
+      "refs": [1, 26],
+      "study": ["sre-postmortem"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with engineering, product, and leadership teams to inform design iterations and strategic decisions.",
+      "short": "설계·제품·경영진과 같이 일하며, 시험 결과로 다음 설계와 큰 결정에 근거를 댄다.",
+      "why": "공고는 이 자리가 AI 가 시뮬레이션 밖으로 넓어지는 방식에 직접 영향을 준다고 적었습니다.[1] 로봇 사업은 2024년에 다시 꾸려진 조직이라[7] 설계 방향을 정할 근거가 많이 필요합니다 {추론}.",
+      "how_far": "'inform'(근거를 댄다)입니다 — 결정권이 아니라 결정에 쓰일 데이터와 해석을 책임집니다 {추론}. 경영진 앞에서는 숫자 하나와 위험 하나로 줄여 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 7]
+    },
+    {
+      "section": "task",
+      "quote": "Design and execute compliance and regulatory testing campaigns, informing in-house vs 3rd party testing strategy",
+      "short": "판매에 필요한 인증·규제 시험을 계획해 돌리고, 사내에서 할지 외부 시험소에 맡길지 정하는 데 근거를 댄다.",
+      "why": "로봇을 사람 곁에서 팔려면 안전·전자파 같은 인증이 필요합니다 {추론}. 예를 들어 미국에서 소비자 곁에서 쓰는 서비스 로봇은 UL 3300 이 다루고[23], 거의 모든 전자 제품은 FCC Part 15(의도치 않은 전파 방출) 규정을 따릅니다.[24] 산업용 로봇은 ISO 10218 이 기준입니다.[25] OpenAI 가 어느 인증을 목표로 하는지는 공개되지 않았습니다 {추론}.",
+      "actually": {
+        "intro": "보통 인증 시험 캠페인의 흐름입니다 {추론}.",
+        "items": [
+          "**적용 표준 고르기** — 제품의 용도(산업·서비스·가정)와 판매 지역으로 표준이 갈린다.[23][25]",
+          "**사전 시험(pre-compliance)** — 사내 장비로 미리 재서 큰 실패를 먼저 잡는다 {추론}.",
+          "**사내 vs 외부** — 전파 무반사실처럼 비싼 시설은 외부 공인 시험소, 자주 반복하는 기계 시험은 사내가 유리하다 {추론}. FCC 는 대부분 제조사가 낸 시험 데이터를 검토한다.[24]",
+          "**기록** — 인증은 시험 결과뿐 아니라 시험 조건·장비 교정 기록을 같이 요구한다 {추론}."
+        ]
+      },
+      "how_far": "표준 문서를 처음부터 다 외울 필요는 없습니다 — 우대사항도 '인증 캠페인을 실행해 본 경험'입니다.[1] 표준을 찾아 시험 항목으로 바꾸고, 외부 시험소 일정·비용과 사내 장비 투자를 견줄 수 있으면 됩니다 {추론}.",
+      "refs": [1, 23, 24, 25]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have strong intuition for mechanical and electromechanical systems and how they fail, degrade, or vary in real-world operation.",
+      "short": "기계·전기기계 장치가 실제로 어떻게 부서지고, 닳고, 들쭉날쭉한지에 대한 감이 있다.",
+      "why": "시험은 '어디가 먼저 망가질까'를 짐작하는 데서 시작합니다 {추론}. 언론은 이 팀의 공고들이 모터·감속기·센서·열을 묶은 맞춤 구동기를 다룬다고 전했습니다.[9]",
+      "actually": {
+        "intro": "관절에서 흔한 고장 모양입니다 — 일반론입니다 {추론}.",
+        "items": [
+          "**부서짐** — 기어 이빨 파손, 축 피로 균열 {추론}.",
+          "**닳음** — 감속기 백래시(맞물림 틈)가 늘어 위치가 흐려짐, 베어링 마모 {추론}.",
+          "**들쭉날쭉** — 같은 부품도 온도·조립 차이로 마찰이 달라 개체마다 값이 다르다 {추론}.",
+          "**전기 쪽** — 모터 권선 과열, 커넥터 접촉 불량, 케이블이 관절을 따라 굽혀지며 끊어짐 {추론}."
+        ]
+      },
+      "how_far": "감은 경험에서 나옵니다 — 우대사항이 하드웨어 시험 7년 이상을 적은 이유로 보입니다.[1] {추론} 면접에서는 직접 본 고장 하나를 원인까지 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 9],
+      "study": ["bertsche-reliability-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enjoy hands-on lab work designing, instrumenting, operating, and debugging test equipment and robotic hardware.",
+      "short": "시험 장비와 로봇 하드웨어를 직접 만들고, 센서를 달고, 돌리고, 고치는 랩 일을 즐긴다.",
+      "why": "이 공고는 현장 근무(OnSite)입니다.[1] 같은 로봇 팀 공고들은 샌프란시스코 주 4~5일 출근을 적었습니다.[3][5]",
+      "how_far": "책상 일보다 랩 일이 많다는 뜻입니다 {추론}. 시험 장비가 고장 나면 남에게 맡기지 않고 직접 고칠 수 있어야 합니다 {추론}.",
+      "refs": [1, 3, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can turn evolving requirements and ambiguous failures into repeatable tests, trustworthy data, and clear engineering decisions.",
+      "short": "바뀌는 요구와 흐릿한 고장을, 다시 돌릴 수 있는 시험과 믿을 만한 데이터, 분명한 결정으로 바꾼다.",
+      "why": "'가끔 이상하다'는 보고만으로는 설계를 못 바꿉니다 {추론}. 같은 팀 전기 시험 공고도 기준 보드·독립 측정·일부러 넣은 고장으로 시험체 고장과 시험 장비 오류를 가르라고 적었습니다.[3]",
+      "actually": {
+        "intro": "흐릿한 고장을 재현 가능한 시험으로 바꾸는 보통 순서입니다 {추론}.",
+        "items": [
+          "**조건 모으기** — 언제·어떤 동작·몇 번째 사이클에서 났나 {추론}.",
+          "**재현** — 그 조건을 시험대에서 일부러 만든다. 재현이 안 되면 조건을 하나씩 세게 한다 {추론}.",
+          "**장비 의심하기** — 기준 시험체로 시험대 자체가 맞는지 먼저 확인한다.[3]",
+          "**자동화** — 재현된 시험은 스크립트로 남겨 설계를 고친 뒤에 다시 돌린다 {추론}."
+        ]
+      },
+      "how_far": "이 공고의 한가운데 줄입니다 {추론}. 면접에서 '재현이 안 되던 고장을 어떻게 재현했나'를 실제 사례로 말할 수 있어야 합니다 {추론}.",
+      "refs": [3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Balance rigorous validation, safety, and traceability with rapid hardware iteration.",
+      "short": "꼼꼼한 검증·안전·기록 추적과, 하드웨어를 빨리 고쳐 내는 속도 사이에서 균형을 잡는다.",
+      "why": "같은 팀 관리자 공고는 빠른 시험대 실험 하나로 답할 수 있을 때와 하중에서 신뢰성을 보여야 할 때를 아는 사람을 찾는다고 적었습니다.[2]",
+      "actually": {
+        "intro": "보통 단계에 따라 깊이를 바꿉니다 {추론}.",
+        "items": [
+          "**초기 시제품** — 빠른 탐색 시험. 한두 대로 큰 약점을 찾는다 {추론}.",
+          "**설계가 굳는 단계(DVT)** — 요구 전부를 거의 양산 부품으로 검증한다.[21]",
+          "**안전은 단계와 상관없이** — 시험 중 사람 보호(비상 정지·가드)는 빠른 시험에서도 줄이지 않는다 {추론}."
+        ]
+      },
+      "how_far": "언제 대충 해도 되고 언제 안 되는지를 스스로 설명할 수 있어야 합니다 {추론}.",
+      "refs": [2, 21]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communicate clearly across mechanical, electrical, software, controls, and manufacturing teams, and build alignment on risks and corrective actions.",
+      "short": "기계·전기·소프트웨어·제어·생산 팀 모두와 말이 통하고, 위험과 고칠 방법에 합의를 끌어낸다.",
+      "why": "로봇 고장은 대개 여러 분야에 걸칩니다 — 같은 팀 관리자 공고도 분야를 넘는 문제에서 맞는 사람을 모으는 일을 적었습니다.[2]",
+      "how_far": "각 분야의 말을 조금씩 알아야 합니다 — 기계(공차·하중), 전기(전류·노이즈), 소프트웨어(버전·로그), 제어(이득·추종 오차) {추론}. 합의는 '누구 탓'이 아니라 데이터로 끌어냅니다 {추론}.",
+      "refs": [2]
+    },
+    {
+      "section": "preference",
+      "quote": "7+ years of experience in hardware testing or validation, including at least 2 years working with robotics hardware components and systems.",
+      "short": "하드웨어 시험·검증 7년 이상, 그중 로봇 하드웨어 2년 이상.",
+      "why": "기본급 범위가 $287K~$381K 로 시니어 급이고[1], 혼자 시험 체계를 세워야 하는 자리라 경력이 깁니다 {추론}.",
+      "how_far": "우대사항입니다.[1] 로봇이 아니어도 자동차·항공·가전의 전기기계 부품 시험 경력이 가깝습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Bachelor’s or graduate degree in Mechanical Engineering, Electrical Engineering, Mechatronics, Robotics, or a related field, or equivalent practical experience.",
+      "short": "기계·전기·메카트로닉스·로봇 공학 학위, 또는 그만한 실무 경험.",
+      "why": "시험 대상이 기계와 전기가 엮인 장치라 두 분야의 기초가 다 필요합니다 {추론}.",
+      "how_far": "'또는 그만한 실무 경험'이 붙어 학위가 필수는 아닙니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing test fixtures and stands using CAD, engineering drawings, and GD&T.",
+      "short": "CAD·도면·GD&T 로 시험 지그와 시험 스탠드를 설계해 본 경험.",
+      "why": "첫 업무 줄(시험대 설계)을 바로 맡으려면 필요합니다.[1] 지그가 시험체를 기울게 잡으면 측정 자체가 틀어지므로 기준면과 공차를 도면에 제대로 적어야 합니다.[12] {추론}",
+      "examples": [
+        {
+          "title": "GD&T 한 줄 읽기",
+          "body": "도면에 '⌖ ⌀0.05 Ⓜ A B C' 처럼 적힌 칸은 '이 구멍의 중심은 기준면 A·B·C 로 정한 이론 위치에서 지름 0.05mm 원 안에 있어야 한다'는 뜻입니다(Ⓜ 은 구멍이 클수록 허용 오차를 더 준다는 조건).[12] 토크 센서 축과 모터 축을 맞추는 지그 구멍에 이런 위치도가 붙습니다 {추론}."
+        }
+      ],
+      "how_far": "우대입니다. 직접 그린 지그 도면 한 장을 포트폴리오로 보일 수 있으면 강합니다 {추론}. 2018판 기준 교재로 기호를 연습할 수 있습니다.[30]",
+      "refs": [1, 12],
+      "study": ["krulikowski-gdt"]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience integrating sensors, instrumentation, and data acquisition (DAQ) systems, including calibration and measurement traceability.",
+      "short": "센서·계측기·DAQ 를 직접 붙이고, 교정과 측정 추적성까지 챙겨 본 경험.",
+      "why": "교정되지 않은 센서로 낸 숫자는 설계 결정에 못 씁니다 {추론}. 측정 추적성은 측정값이 끊기지 않은 교정 사슬로 국가 표준까지 이어지고, 단계마다 불확도가 붙어 있다는 뜻입니다.[13]",
+      "actually": {
+        "intro": "보통 챙기는 것입니다.",
+        "items": [
+          "**교정 성적서** — 센서마다 교정 날짜·불확도·다음 교정일 {추론}.",
+          "**불확도 대 허용 오차** — 측정 오차가 합격 범위에 비해 충분히 작아야 한다. 흔히 쓰는 기준이 TUR(시험 불확도 비) 4:1 이다.[14]",
+          "**DAQ 설정** — 표본 주기, 필터, 접지. 접지가 틀리면 노이즈가 신호보다 커진다 {추론}.",
+          "**자동 수집** — NI 장비는 파이썬 패키지 nidaqmx 로 측정 태스크를 만들어 읽는다.[16]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "이 센서로 합격·불합격을 가를 수 있나 — TUR",
+          "body": "합격 범위가 ±0.5 N·m 인 토크 시험(가상 값). 센서 불확도 ±0.25 면 비가 2:1 로 모자라고, ±0.1 이면 5:1 로 넉넉하다.[14]",
+          "lang": "python",
+          "code": "tol = 0.5   # 합격 범위 ±0.5 N·m\nfor name, u in [('저가 센서', 0.25), ('교정된 센서', 0.1)]:\n    print(f'{name}: 불확도 ±{u} N·m → TUR {tol/u:.1f}:1', 'OK' if tol/u >= 4 else '부족')",
+          "output": "저가 센서: 불확도 ±0.25 N·m → TUR 2.0:1 부족\n교정된 센서: 불확도 ±0.1 N·m → TUR 5.0:1 OK"
+        }
+      ],
+      "how_far": "우대입니다. 센서를 고를 때 '얼마나 정확해야 하나'를 숫자로 따져 본 경험이 핵심입니다 {추론}. 같은 팀 전기 시험 자리는 여러 시험대 사이의 교정·타이밍·정확도·반복성을 검증한다고 적었습니다.[3]",
+      "refs": [3, 13, 14, 16],
+      "study": ["nidaqmx-docs", "nist-handbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing automated or hardware-in-the-loop tests using Python, C/C++, or AI coding tools for test execution, data collection, and analysis.",
+      "short": "Python·C/C++·AI 코딩 도구로 자동 시험이나 HIL 시험을 만들어 실행·수집·분석해 본 경험.",
+      "why": "같은 로봇 팀은 실물에 나가는 변경을 HIL(하드웨어 인 더 루프 — 진짜 제어기에 가짜 '나머지 세계'를 붙여 시험하는 방식) 시험으로 판정합니다.[2][15] 공고가 AI 코딩 도구를 Python·C++ 와 나란히 적은 것도 눈에 띕니다 — OpenAI 는 자체 코딩 에이전트 Codex 를 냅니다.[1][27]",
+      "actually": {
+        "intro": "보통 자동 시험 코드가 하는 일입니다 {추론}.",
+        "items": [
+          "**장비 제어** — 전원 공급기·부하·모터 드라이브를 스크립트로 켜고 끈다 {추론}.",
+          "**순서 실행** — 하중 단계마다 머물고, 한계를 넘으면 멈춘다 {추론}.",
+          "**수집과 기록** — DAQ 값을 시험체 번호·버전과 같이 저장한다.[3][16]",
+          "**HIL** — 실시간 처리기·입출력·조작 화면 세 덩어리로 이루어지고, 일부러 신호 고장을 넣어 제어기의 반응을 본다.[15]"
+        ]
+      },
+      "how_far": "소프트웨어 엔지니어 수준을 요구하지는 않습니다 — 시험을 자동으로 돌리고 데이터를 모아 그래프까지 내는 스크립트를 직접 쓸 수 있으면 됩니다 {추론}. AI 코딩 도구로 시험 스크립트를 빨리 만드는 경험은 이 회사에서 이야깃거리가 됩니다 {추론}.",
+      "level": {
+        "basic": "Python 으로 계측기 값을 읽어 CSV 로 남기고 그래프를 그린다 {추론}",
+        "work": "시험 순서·한계 감시·결과 기록을 자동으로 돌리고, 실패 시 안전하게 멈춘다 {추론}",
+        "team": "실물 로봇 변경을 HIL 시험과 타이밍·추종 정확도·고장 복구 측정으로 판정하는 흐름에 시험을 꽂는다[2]"
+      },
+      "refs": [1, 2, 3, 15, 16, 27],
+      "study": ["nidaqmx-docs", "ni-hil"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing reliability, accelerated life, environmental, and hardware qualification tests for robotic or electromechanical systems.",
+      "short": "신뢰성·가속 수명·환경·하드웨어 적격성 시험을 설계해 본 경험.",
+      "why": "로봇 관절이 몇 년을 버티는지 몇 년 기다려 볼 수는 없습니다. 사용 조건에서는 고장이 거의 안 나므로 더 센 조건에서 시험하고 사용 조건으로 거꾸로 계산합니다.[18]",
+      "actually": {
+        "intro": "이름이 비슷한 시험들의 차이입니다.",
+        "items": [
+          "**가속 수명 시험(ALT)** — 센 조건에서 고장 데이터를 얻어 가속 모델로 사용 조건 수명을 추정한다.[18] 이 추정은 늘 외삽이라 모델 선택이 중요하다.[19]",
+          "**HALT** — 단계적으로 극한 온도·진동을 걸어 약점을 찾는 시험. 수명 숫자를 내는 시험이 아니다.[19]",
+          "**환경 시험** — 고온·저온·온도 변화·습도·진동을 표준 방법으로 건다. 국제 표준 IEC 60068-2 가 시험 방법 묶음이다.[20]",
+          "**적격성 시험** — 정해진 조건을 통과하면 '이 부품을 써도 된다'고 판정하는 합격형 시험 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "온도로 시간을 당기기 — 아레니우스 가속계수",
+          "body": "사용 40°C, 시험 85°C, 활성화 에너지 0.7 eV 라 가정한(가상 값) 경우. 열로 일어나는 고장에만 맞는 모델이고, 활성화 에너지가 틀리면 결과가 크게 바뀐다.[18][19]",
+          "lang": "python",
+          "code": "import math\nk = 8.617e-5          # 볼츠만 상수 eV/K\nEa = 0.7\nTu, Ts = 273.15+40, 273.15+85\nAF = math.exp(Ea/k*(1/Tu - 1/Ts))\nprint(f'가속계수 AF = {AF:.1f}')\nprint(f'1000시간 시험 = 사용 조건 {1000*AF:,.0f}시간 상당')",
+          "output": "가속계수 AF = 26.0\n1000시간 시험 = 사용 조건 26,034시간 상당"
+        },
+        {
+          "title": "B10 수명 — 10%가 고장 나는 시간",
+          "body": "고장 시간을 와이블 분포로 맞춘 결과가 형상 2(마모형)·척도 5000시간이라 하면(가상 값) 1%·10%가 고장 나는 시간은 이렇다.[17]",
+          "lang": "python",
+          "code": "import math\nbeta, eta = 2.0, 5000.0\nfor p in (0.01, 0.10):\n    t = eta * (-math.log(1-p))**(1/beta)\n    print(f'B{int(p*100)} 수명 = {t:,.0f}시간')",
+          "output": "B1 수명 = 501시간\nB10 수명 = 1,623시간"
+        }
+      ],
+      "how_far": "우대입니다. 최소선은 '이 시험이 수명을 추정하나, 약점을 찾나'를 구분하고, 가속 조건이 사용 조건과 다른 고장을 만들지 않는지 따지는 것입니다.[19] {추론} 가속 시험 데이터 분석은 신뢰성 교재(영어 O'Connor·Kleyner, 한국어 번역 Bertsche)가 장을 따로 두어 다룹니다.[28][29]",
+      "refs": [17, 18, 19, 20],
+      "study": ["practical-reliability", "nist-handbook", "bertsche-reliability-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience supporting EVT, DVT, PVT, pilot production, or sustaining hardware validation.",
+      "short": "개발 단계(EVT·DVT·PVT)·시범 생산·양산 뒤 유지 단계의 하드웨어 검증을 해 본 경험.",
+      "why": "로봇을 실험실 시제품에서 여러 대 만드는 제품으로 옮기려면 단계마다 시험의 목적이 바뀝니다 {추론}. 같은 팀 전기 시험 자리는 검증된 시험대를 위탁 생산 업체에 깔아 반복 생산으로 옮긴다고 적었습니다.[3]",
+      "actually": {
+        "intro": "하드웨어 업계에서 흔히 쓰는 단계 이름입니다.[21]",
+        "items": [
+          "**EVT(엔지니어링 검증)** — 설계대로 동작하나. 보통 처음으로 완성된 시스템이 만들어지는 때다.[21]",
+          "**DVT(설계 검증)** — 거의 양산 부품으로 성능·신뢰성·인증 요구를 검증한다.[21]",
+          "**PVT(생산 검증)** — 생산 공정이 같은 품질로 꾸준히 만들고 시험할 수 있나.[21]",
+          "**유지(sustaining)** — 양산 뒤 부품 변경·현장 고장을 다시 검증한다 {추론}."
+        ]
+      },
+      "flows": [
+        {
+          "caption": "하드웨어 개발 단계",
+          "steps": ["시제품", "EVT", "DVT", "PVT", "시범 생산", "양산·유지"]
+        }
+      ],
+      "how_far": "우대입니다. 회사마다 단계 이름과 나눔이 다릅니다.[21] 한 제품을 적어도 DVT 까지 따라가 본 경험이면 이야기가 됩니다 {추론}.",
+      "refs": [3, 21],
+      "study": ["formlabs-evt"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience using root cause analysis, FMEA, or FEA to guide design improvements.",
+      "short": "원인 분석·FMEA·FEA 로 설계 개선 방향을 잡아 본 경험.",
+      "why": "시험은 고장을 찾고, 이 도구들은 '왜'와 '다음엔 어디'를 정합니다 {추론}.",
+      "actually": {
+        "intro": "세 도구의 차이입니다.",
+        "items": [
+          "**원인 분석(RCA)** — 고장 하나를 원인까지 거슬러 올라가 재발 방지책을 정한다. 사람이 아니라 구조를 고친다.[26]",
+          "**FMEA(고장 형태 영향 분석)** — 부품마다 '어떻게 고장 날 수 있나 → 그러면 무슨 일이 → 얼마나 위험한가'를 표로 미리 따진다. 자동차 업계 핸드북은 계획·구조·기능·고장·위험 분석·최적화·문서화의 7단계로 정리했다.[22]",
+          "**FEA(유한요소해석)** — 부품을 작은 조각으로 나눠 응력·변형을 컴퓨터로 계산한다. 시험 전에 어디가 먼저 부서질지 짐작하고, 시험 결과로 모델을 맞춘다 {추론}."
+        ]
+      },
+      "how_far": "셋 중 하나면 됩니다('or').[1] 시험 엔지니어에게 FEA 는 직접 돌리기보다 결과를 시험과 맞춰 보는 쪽이 흔합니다 {추론}.",
+      "refs": [1, 22, 26],
+      "study": ["sre-postmortem", "bertsche-reliability-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience executing product standards compliance certification campaigns.",
+      "short": "제품 표준 인증 시험 캠페인을 실제로 끝까지 진행해 본 경험.",
+      "why": "업무 줄의 인증·규제 시험을 바로 맡으려면 필요합니다.[1] 시험소 일정·시료 준비·재시험이 출시 일정을 좌우하기 때문입니다 {추론}.",
+      "how_far": "우대입니다. 어떤 제품으로 어떤 표준(예: 안전 UL·전자파 FCC)을 통과시켰고, 떨어진 항목을 어떻게 고쳤는지 말할 수 있으면 됩니다.[23][24] {추론}",
+      "refs": [1, 23, 24]
+    }
+  ],
+  "fit": {
+    "good": [
+      "시험대를 직접 그려 만들고 센서를 달아 돌리는 랩 일이 즐거운 사람[1]",
+      "'가끔 이상하다'는 고장을 재현 가능한 시험으로 바꿔 본 사람[1][3]",
+      "가속 수명·환경 시험을 설계하고 숫자로 수명을 말해 본 사람[1][18]",
+      "Python 이나 AI 코딩 도구로 시험을 자동화하는 데 거부감이 없는 사람[1]"
+    ],
+    "hard": [
+      "OpenAI 는 로봇을 아직 발표하지 않았다 — 사장은 2027년 시연을 말했을 뿐 제품·일정이 공개되지 않았다[9]",
+      "현장 근무다 — 같은 팀 공고들은 샌프란시스코 주 4~5일 출근을 적었다[1][3][5]",
+      "범위가 넓다 — 시험대 설계·실행·분석·보고·인증 전략을 한 사람이 맡는다[1]",
+      "로봇 사업은 2024년에 다시 꾸려진 새 조직이라 방향이 빠르게 바뀔 수 있다[7][8]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "관절이 가끔 목표 위치를 놓칩니다. 제어·펌웨어·기계 중 무엇의 문제인지 어떤 측정으로 가르겠어요?",
+      "a": "같은 팀 관리자 공고가 든 예다 — 측정을 골라 원인을 가르는 법.[2]"
+    },
+    {
+      "q": "합격 범위 ±0.5 N·m 인 토크 시험에 어떤 센서가 필요한가요?",
+      "a": "측정 불확도와 TUR, 교정 추적성.[13][14]"
+    },
+    {
+      "q": "관절 감속기의 5년 수명을 석 달 안에 보여 달라고 합니다. 어떻게 하겠어요?",
+      "a": "가속 수명 시험, 가속 모델의 가정과 외삽 위험.[18][19]"
+    },
+    {
+      "q": "HALT 결과로 수명을 말해도 되나요?",
+      "a": "HALT 는 약점 찾기, 수명 추정은 ALT.[19]"
+    },
+    {
+      "q": "인증 시험 중 사내에서 할 것과 외부 시험소에 맡길 것을 어떻게 나누겠어요?",
+      "a": "시설 비용·반복 횟수·사전 시험, 공고의 사내 vs 외부 줄.[1][24]"
+    },
+    {
+      "q": "재현이 안 되던 고장을 재현한 사례를 들려주세요.",
+      "a": "조건 모으기·장비 의심하기·자동화.[1][3]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Robotics Test Engineer", "url": "https://jobs.ashbyhq.com/openai/0369bd4b-bfb1-4c36-90cb-4e3a24365150", "kind": "posting", "date": "2026-12", "note": "팀 소개·역할·업무·우대·급여 범위($287K–$381K + 주식), 현장 근무"},
+    {"n": 2, "title": "OpenAI 채용 · Engineering Manager, Robotics Embedded Systems", "url": "https://jobs.ashbyhq.com/openai/70cfa7de-bf97-41e3-9784-8e123439a1d8", "kind": "posting", "date": "2026-12", "note": "실물 시험으로 다음 설계를 정함, HIL·타이밍·추종 정확도·고장 복구로 출시 판정, $385K–$445K"},
+    {"n": 3, "title": "OpenAI 채용 · Electrical Engineer, PCBA Test Infrastructure, Robotics", "url": "https://jobs.ashbyhq.com/openai/83939922-2a95-4cc0-b8ff-e1b15ed5254b", "kind": "posting", "date": "2026-12", "note": "같은 로봇 팀의 보드 시험대 자리 — 결과마다 판·펌웨어·구성 기록, 기준 보드로 장비 오류 가르기, 주 4일 출근, $318K–$485K"},
+    {"n": 4, "title": "OpenAI 채용 · Firmware Engineer, Robotics", "url": "https://jobs.ashbyhq.com/openai/3f99bfef-5b1a-48ea-aed0-2dbd57b12722", "kind": "posting", "date": "2026-11", "note": "같은 로봇 팀 — $380K–$445K"},
+    {"n": 5, "title": "OpenAI 채용 · Control Systems Software Engineer, Robotics", "url": "https://jobs.ashbyhq.com/openai/60573bf4-13ad-4933-aba7-729f428e9f69", "kind": "posting", "date": "2026-09", "note": "같은 로봇 팀 — 주 5일 출근, $380K–$460K"},
+    {"n": 6, "title": "OpenAI 채용 · Robotics Software Engineer", "url": "https://jobs.ashbyhq.com/openai/fabfc6c5-57b5-49ba-aae9-e7dd5d7030ca", "kind": "posting", "date": "2026-06", "note": "같은 로봇 팀 — $255K–$325K"},
+    {"n": 7, "title": "TechCrunch · New OpenAI job listings reveal its robotics plans", "url": "https://techcrunch.com/2025/01/10/new-openai-job-listings-reveal-its-robotics-plans/", "kind": "news", "date": "2025-01-10", "note": "로봇 부서를 해체했다 다시 꾸림"},
+    {"n": 8, "title": "TMTPost · OpenAI Builds Humanoid Robotics Lab, Expands More Than Fourfold", "url": "https://en.tmtpost.com/news/7853180", "kind": "news", "date": "2026-01-23", "note": "익명 소식통 — 샌프란시스코 랩 확장, 회사는 논평 안 함"},
+    {"n": 9, "title": "Engadget · OpenAI is building a humanoid robot, but the body isn't the real challenge", "url": "https://engadget.com/2285040/openai-humanoid-robot-sam-altman-statement-real-challenge", "kind": "news", "date": "2026-10-17", "note": "사장 발언(휴머노이드, 2027년 시연), 구동기 공고들"},
+    {"n": 10, "title": "OpenAI Careers · Benefits", "url": "https://openai.com/careers/", "kind": "company", "note": "공식 복지 목록"},
+    {"n": 11, "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차", "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade", "kind": "news", "date": "2023"},
+    {"n": 12, "title": "ASME · Y14.5 Dimensioning and Tolerancing", "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing", "kind": "reference", "note": "GD&T 미국 표준(2018판, 2024 재확인) — 기호·규칙·데이텀·위치도"},
+    {"n": 13, "title": "NIST · Metrological Traceability", "url": "https://www.nist.gov/calibrations/traceability", "kind": "reference", "note": "끊기지 않은 교정 사슬과 단계마다 불확도"},
+    {"n": 14, "title": "NASA-HDBK-8739.19-4 · Measurement Uncertainty Analysis", "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/Baseline/0/nasa-hdbk-873919-4.pdf", "kind": "reference", "note": "시험 불확도 비(TUR)와 4:1 관례"},
+    {"n": 15, "title": "NI · What Is Hardware-in-the-Loop (HIL)?", "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html", "kind": "reference", "note": "실시간 처리기·입출력·조작 화면, 고장 신호 주입"},
+    {"n": 16, "title": "NI-DAQmx Python Documentation", "url": "https://nidaqmx-python.readthedocs.io/en/stable/", "kind": "reference"},
+    {"n": 17, "title": "NIST/SEMATECH e-Handbook · 8. Assessing Product Reliability", "url": "https://itl.nist.gov/div898/handbook/apr/apr.htm", "kind": "reference", "note": "신뢰성 데이터·수명 분포(와이블)"},
+    {"n": 18, "title": "NIST/SEMATECH e-Handbook · 8.3.1.4 Accelerated life tests", "url": "https://itl.nist.gov/div898/handbook/apr/section3/apr314.htm", "kind": "reference", "note": "센 조건 시험으로 가속 모델을 맞추고 사용 조건 신뢰성 추정"},
+    {"n": 19, "title": "Sandia (OSTI) · A Statistical Perspective on Highly Accelerated Testing", "url": "https://www.osti.gov/servlets/purl/1170512", "kind": "reference", "note": "HALT 로 수명을 정량 입증하는 것의 한계, 외삽 위험"},
+    {"n": 20, "title": "IEC 60068 (환경 시험 표준 묶음) 개요", "url": "https://en.wikipedia.org/wiki/IEC_60068", "kind": "reference", "note": "고온·저온·온도 변화·습열·진동 등 시험 방법 목록"},
+    {"n": 21, "title": "Formlabs · Validation Testing in Product Development: From POC to EVT, DVT, PVT, and Mass Production", "url": "https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/", "kind": "reference", "note": "EVT·DVT·PVT 단계별 목적"},
+    {"n": 22, "title": "AIAG · Failure Mode & Effects Analysis (AIAG & VDA FMEA Handbook)", "url": "https://aiag.org/FMEA", "kind": "reference", "note": "7단계 접근"},
+    {"n": 23, "title": "UL · UL 3300 Outline of Investigation for service, communication, information, education and entertainment robots", "url": "https://www.ul.com/news/ul-3300-outline-investigation-helps-advance-safety-consumer-service-and-education-robots", "kind": "reference", "note": "소비자 곁 서비스 로봇 안전 표준"},
+    {"n": 24, "title": "eCFR · 47 CFR Part 15 (Radio Frequency Devices)", "url": "https://www.ecfr.gov/current/title-47/chapter-I/subchapter-A/part-15", "kind": "reference", "note": "의도치 않은 전파 방출 기기의 인증"},
+    {"n": 25, "title": "ISO 10218-1:2025 · Robotics — Safety requirements — Part 1: Industrial robots", "url": "https://www.iso.org/standard/73933.html", "kind": "reference", "date": "2025-02", "note": "유료 표준, 소개만 참고"},
+    {"n": 26, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+    {"n": 27, "title": "OpenAI · Codex", "url": "https://openai.com/codex/", "kind": "company"},
+    {"n": 28, "title": "O'Reilly · Practical Reliability Engineering, 5th Edition", "url": "https://www.oreilly.com/library/view/-/9781119964094/", "kind": "reference", "date": "2012"},
+    {"n": 29, "title": "교보문고 · 기계와 자동차 산업의 신뢰성 공학 (시그마프레스)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003172691", "kind": "reference", "date": "2016"},
+    {"n": 30, "title": "SAE · Fundamentals of Geometric Dimensioning and Tolerancing 2018 (Krulikowski)", "url": "https://saemobilus.sae.org/books/fundamentals-geometric-dimensioning-tolerancing-2018-using-critical-thinking-skills-revised-edition-pd0220019-cb02", "kind": "reference"}
+  ],
+  "caveat": "OpenAI 는 로봇의 구조·부품·시험 방법을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 로봇 팀의 다른 공고(관리자·보드 시험·펌웨어·제어), 그리고 언론 보도(사장 발언·익명 소식통)뿐입니다. 시험대 설계·가속 수명·교정·인증 같은 '보통 이런 것'은 NIST·ASME·IEC·UL·FCC·NI 같은 공개 문서와 일반론({추론})으로 보였고, 예시 숫자는 모두 가상입니다. 어느 인증을 목표로 하는지도 공개되지 않았습니다.",
+  "resources": [
+    {"id": "practical-reliability", "title": "Practical Reliability Engineering (5판)", "by": "Patrick O'Connor · Andre Kleyner · Wiley · 2012", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/-/9781119964094/", "why": "신뢰성 시험 설계, 가속 시험 데이터 분석, 고장 분석까지 한 권으로. 신뢰성·가속 수명 우대사항과 시험 계획 줄의 뼈대."},
+    {"id": "bertsche-reliability-ko", "title": "기계와 자동차 산업의 신뢰성 공학", "by": "Bernd Bertsche 외 · 시그마프레스 · 2016", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003172691", "why": "기계 부품의 고장 모양·수명 분포·FMEA·가속 수명 시험을 한국어로. 기계·전기기계 고장 감 줄과 FMEA 우대사항용."},
+    {"id": "nist-handbook", "title": "NIST/SEMATECH e-Handbook of Statistical Methods — 8장 신뢰성", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://itl.nist.gov/div898/handbook/apr/apr.htm", "why": "수명 분포 맞추기, 가속 수명 시험 계획을 무료로. 데이터 분석·가속 수명 줄을 숫자로 다룰 수 있게 된다."},
+    {"id": "krulikowski-gdt", "title": "Fundamentals of Geometric Dimensioning and Tolerancing 2018", "by": "Alex Krulikowski · SAE International", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://saemobilus.sae.org/books/fundamentals-geometric-dimensioning-tolerancing-2018-using-critical-thinking-skills-revised-edition-pd0220019-cb02", "why": "ASME Y14.5-2018 기준 GD&T 교재. 시험대 설계 줄과 지그 도면 우대사항에서 데이텀·위치도를 읽고 쓰게 된다."},
+    {"id": "nidaqmx-docs", "title": "NI-DAQmx Python Documentation", "by": "NI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://nidaqmx-python.readthedocs.io/en/stable/", "why": "파이썬으로 DAQ 측정 태스크를 만들고 읽는 공식 문서. 센서·DAQ 와 자동 시험 우대사항용."},
+    {"id": "ni-hil", "title": "What Is Hardware-in-the-Loop (HIL)?", "by": "NI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html", "why": "HIL 의 구성(실시간 처리기·입출력·조작 화면)과 고장 주입을 짧게. 같은 팀이 판정에 쓰는 HIL 을 이해한다."},
+    {"id": "formlabs-evt", "title": "Validation Testing in Product Development: From POC to EVT, DVT, PVT", "by": "Formlabs", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://formlabs.com/blog/validation-testing-product-development-poc-evt-dvt-pvt-mp/", "why": "개발 단계마다 무엇을 시험하는지 한 장으로. EVT·DVT·PVT 우대사항용."},
+    {"id": "sre-postmortem", "title": "Postmortem Culture: Learning from Failure", "by": "Google SRE Book", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "원인 분석과 보고서 줄에서 '무엇을 적고 어떻게 재발을 막나'의 틀. 소프트웨어 글이지만 하드웨어 고장 보고서에도 그대로 쓴다."}
+  ],
+  "study_path": [
+    {
+      "title": "측정의 기초 — 센서·DAQ·불확도",
+      "time": "3~4주",
+      "goal": "센서를 DAQ 로 읽어 파이썬으로 기록하고, 그 측정이 합격 판정에 충분히 정확한지 숫자로 말할 수 있다.",
+      "resources": ["nidaqmx-docs", "nist-handbook"],
+      "task": "값싼 로드셀(또는 전류 센서)을 아두이노·DAQ 에 붙여 파이썬으로 1kHz 로 읽어 CSV 로 남긴다. 아는 무게 추 세 개로 교정 곡선을 만들고, 반복 측정의 표준편차로 불확도를 내 가상 합격 범위에 대한 TUR 을 계산한다."
+    },
+    {
+      "title": "시험대 설계 — CAD 와 GD&T",
+      "time": "4주",
+      "goal": "작은 모터를 잡고 하중을 거는 지그를 CAD 로 그리고, 축 정렬에 필요한 공차를 도면에 적을 수 있다.",
+      "resources": ["krulikowski-gdt"],
+      "task": "취미용 DC 모터 + 감속기를 붙잡는 지그와 브레이크(마찰판)를 CAD 로 그려 3D 프린트한다. 도면에 데이텀 A·B 와 모터 축 구멍의 위치도를 적고, 출력물을 캘리퍼로 재서 공차 안인지 표로 남긴다."
+    },
+    {
+      "title": "자동 시험과 데이터 분석",
+      "time": "3주",
+      "goal": "하중 단계 시험을 스크립트로 자동 실행하고, 결과에서 튄 값과 추세를 가려 보고서 한 장으로 낼 수 있다.",
+      "resources": ["nidaqmx-docs", "ni-hil", "sre-postmortem"],
+      "task": "2단계 시험대로 하중을 다섯 단계로 올리며 전류·온도를 자동 기록하는 파이썬 스크립트를 만든다. 수백 사이클을 돌려 z 점수로 튄 값과 추세를 가르고, 결론·근거·한계·다음 행동 순서의 한 쪽 보고서를 쓴다."
+    },
+    {
+      "title": "신뢰성 — 가속 수명과 FMEA",
+      "time": "4주",
+      "goal": "가속 수명 시험을 계획해 와이블로 B10 수명을 내고, 부품 FMEA 표를 쓸 수 있다.",
+      "resources": ["practical-reliability", "bertsche-reliability-ko", "nist-handbook"],
+      "task": "같은 모터 몇 개를 두 가지 온도(상온·고온)에서 고장 날 때까지 돌린다(가상 데이터로 대신해도 된다). 와이블로 맞춰 B10 을 내고 아레니우스로 상온 수명을 추정한 뒤, 가정이 틀릴 수 있는 곳을 적는다. 같은 모터·감속기의 FMEA 표(고장 형태·영향·위험·조치)를 만든다."
+    },
+    {
+      "title": "제품 단계와 인증 (선택)",
+      "time": "계속",
+      "goal": "EVT·DVT·PVT 마다 무엇을 시험하는지 나누고, 인증 시험을 사내와 외부로 나누는 근거를 쓸 수 있다.",
+      "resources": ["formlabs-evt"],
+      "task": "4단계까지 만든 시험들을 EVT·DVT·PVT 칸에 나눠 배치한 표를 만든다. 가상의 가정용 로봇에 필요한 인증(안전·전자파)을 공개 자료로 골라, 사전 시험은 사내·본 시험은 외부로 나누는 비용·일정 비교 한 쪽을 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $287,000 ~ $381,000 + 주식(equity)**이 적혀 있다. 같은 로봇 팀의 보드 시험 전기 엔지니어($318K~$485K)·펌웨어($380K~$445K)보다 조금 낮고, 로봇 소프트웨어($255K~$325K)보다는 높다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $287,000", "amount": 41902, "basis": "공고 · 2026년", "note": "샌프란시스코 근무, 주식 별도. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $381,000", "amount": 55626, "basis": "공고 · 2026년", "note": "같은 공고의 범위 상한. 기본급만이고 주식은 따로다 [1]"},
+      {"label": "같은 로봇 팀 보드 시험 전기 엔지니어 공고", "value": "연 $318,000 ~ $485,000", "basis": "공고 · 2026년", "peer": true, "note": "보드 bring-up·기능 시험대를 맡는 시니어 개인 기여자 자리 [3]"},
+      {"label": "같은 로봇 팀 펌웨어 엔지니어 공고", "value": "연 $380,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "임베디드 펌웨어 [4]"},
+      {"label": "같은 로봇 팀 로봇 소프트웨어 엔지니어 공고", "value": "연 $255,000 ~ $325,000", "basis": "공고 · 2026년", "peer": true, "note": "데이터 수집 랩 소프트웨어 [6]"}
+    ],
+    "how": "범위는 채용 공고에 적힌 기본급이다 [1]. 같은 팀 다른 공고들과 같은 기준(공고 표기 기본급)끼리만 견줬다 [3][4][6]. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "건강", "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"},
+      {"name": "출산·육아 휴가", "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"},
+      {"name": "가족", "detail": "생명·상해 보험, 난임 치료·가족계획 지원"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"},
+      {"name": "퇴직", "detail": "회사 후원 퇴직연금"},
+      {"name": "성장", "detail": "연간 학습·성장 지원금, 직원별 국내 컨퍼런스 예산"},
+      {"name": "식사", "detail": "매일 아침·점심·저녁"},
+      {"name": "코칭", "detail": "본인과 부양가족 코칭 6회"},
+      {"name": "출장", "detail": "본인과 동반 가족의 해외 출장 보험"},
+      {"name": "근무 방식", "detail": "이 공고는 현장 근무(OnSite)·정규직이다. 같은 로봇 팀 공고들은 주 4~5일 출근을 적었다"}
+    ],
+    "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [10]. 출근 일수는 이 공고가 아니라 같은 로봇 팀의 다른 공고에 적힌 것이다 [3][5]. 금액이 적힌 항목은 없다."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 'San Francisco' 다 [1]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소다 [11]. 로봇 랩은 샌프란시스코에 있다는 보도만 있고 주소는 공개되지 않았다 [8] — 이 건물인지는 알 수 없다 {추론}."
+  }
+}
