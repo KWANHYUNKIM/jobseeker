@@ -16,7 +16,8 @@
   "greenhouse:spacex:8943586002",
   "ats-greenhouse:spacex:8943586002",
   "ats-greenhouse:spacex:8763487002",
-  "ats-greenhouse:spacex:8637755002"
+  "ats-greenhouse:spacex:8637755002",
+  "ats-greenhouse:spacex:8637756002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -594,6 +595,51 @@
     "react-docs",
     "angular-docs",
     "pg-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science or a STEM discipline and 5+ years of professional experience in software development; OR 7+ years of professional experience in software development in lieu of a degree",
+   "short": "컴퓨터공학·이공계 학사 + 소프트웨어 개발 실무 5년, 또는 학위 없이 실무 7년 — 시니어 자리다.",
+   "why": "같은 Starlink 풀스택의 시니어가 아닌 공고는 학사 + 경험 1년(인턴·프로젝트 인정) 또는 실무 3년이었습니다.[42] 이 Sr. 공고는 '실무(professional)' 5년·7년으로 올리고 인턴·프로젝트를 친다는 말을 뺐습니다.[64] 급여도 Level 1·2 가 아니라 Level 3 한 범위만 적었습니다.[64][42]",
+   "actually": {
+    "items": [
+     "**학위 쪽** — 컴퓨터공학 또는 STEM(과학·기술·공학·수학) 학사 + 소프트웨어 개발 실무 5년.[64]",
+     "**학위 없는 쪽** — 소프트웨어 개발 실무 7년. 학위 하나가 실무 2년 몫으로 계산된 셈입니다.[64]{추론}",
+     "**무엇을 세나** — 'professional experience' 라 회사에서 일하며 쌓은 개발 경력을 말합니다. 비시니어 공고처럼 인턴·프로젝트를 인정한다는 문장은 없습니다.[64][42]",
+     "**단계** — Level 3 기본급 연 $200,000~$280,000 한 범위입니다. 같은 팀 비시니어 공고의 Level 2($175,000~$210,000)와 아래쪽이 조금 겹칩니다.[64][42]",
+     "**업무는 같다** — 주요업무 9줄은 비시니어 Starlink 공고와 문장이 같습니다. 차이는 요건 연수와 단계입니다.[64][42]"
+    ]
+   },
+   "how_far": "업무 문장이 같으므로 연수 차이는 '혼자 맡기는 범위'로 읽는 편이 맞습니다.{추론} 5년을 보여 줄 때는 연수보다, 운영 중인 서비스에서 설계를 정하고 장애·성능 문제를 끝까지 해결한 사례(아래 우대사항의 성능 분석·CI/CD·컨테이너 운영)를 이력서 앞에 두는 것이 좋습니다.{추론}",
+   "refs": [
+    42,
+    64
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with full stack software development",
+   "short": "화면부터 서버·DB 까지 한 기능을 끝까지 만들어 본 경험.",
+   "why": "업무 줄에 시스템이 '쿠버네티스 위 .NET Core 마이크로서비스 + React·Angular 화면'이라고 적혀 있어[64], 화면만·서버만 하는 사람으로는 맡기 어려운 구조입니다.{추론} 같은 회사 다른 풀스택 공고의 'Experience in full stack development' 와 같은 요건입니다.[1]",
+   "level": {
+    "basic": "React 또는 Angular 화면 + REST API + 관계형 DB 표 하나로 된 기능",
+    "work": "C#(.NET) 서비스 여러 개가 각자 API 를 내고 화면이 그걸 묶어 보여 준다. 컨테이너로 배포하고 상태 검사(probe)를 붙인다",
+    "team": "수백만 대 장비의 상태를 보는 화면 — 고객사(항공·해운·기업)가 자기 장비만 보고, 느린 서비스 하나가 전체 화면을 멈추게 하지 않게"
+   },
+   "how_far": "시니어 공고라 '해 봤다'보다 나눈 이유를 설명할 수 있는지가 남습니다 — 왜 이 기능을 별도 서비스로 뺐나, 화면은 어느 API 를 언제 부르나, 한 서비스가 죽으면 화면은 어디까지 보여 주나.{추론} 서비스 경계는 [48], 화면 쪽 나누기는 [49], 쿠버네티스 상태 검사는 [50] 의 공개 문서가 보통의 기준입니다.",
+   "refs": [
+    1,
+    48,
+    49,
+    50,
+    64
+   ],
+   "study": [
+    "react-docs",
+    "angular-docs",
+    "ms-dotnet-micro",
+    "k8s-docs"
    ]
   },
   {
@@ -1579,6 +1625,13 @@
    "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
    "kind": "reference",
    "note": "추적(trace)·지표(metric)·로그 세 신호를 한 규격으로 모으는 공개 표준, .NET·JavaScript 지원"
+  },
+  {
+   "n": 64,
+   "title": "SpaceX 채용 · Sr. Full Stack Software Engineer (Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943684002?gh_jid=8943684002",
+   "kind": "posting",
+   "note": "Starlink 풀스택 시니어 공고 — 업무 9줄은 비시니어 공고와 같고, 학사+실무 5년 또는 실무 7년, Level 3 기본급 $200,000~$280,000"
   }
  ],
  "caveat": "공고 본문은 Application Software 팀 공통 문구라 'Spaceport Experience' 팀이 맡는 앱은 적혀 있지 않습니다. 같은 회사 Spaceport 운영·교통·식음 공고(2026-11~12)와 스타베이스 시 출입 안내문으로 '이 조직이 무엇을 운영하나'를 보였고, 거기서 앱이 필요한 자리는 {추론} 으로 표시했습니다. 팀이 직접 말한 자료는 2021년 Stack Overflow Blog 인터뷰 두 편이 거의 전부입니다(발표 영상은 찾지 못해 받은 영상 없음). 예시 숫자는 모두 가상이고 코드는 직접 돌렸습니다. 급여·복리후생은 같은 조직의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-11 에 Starlink 풀스택 공고(팰로앨토)를 묶으면서 그 공고에만 있는 업무 7줄·자격 1줄·우대 3줄을 더했습니다 — Starlink 쪽 근거는 공고 본문과 Starlink 공개 API 문서이고, 팀이 직접 말한 자료는 같은 2021년 인터뷰뿐입니다.",
@@ -2011,6 +2064,14 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "같은 공고의 다음 단계. 막대는 하한 [58]"
+   },
+   {
+    "label": "Sr. Full Stack Software Engineer (Starlink) · 팰로앨토 Level 3",
+    "value": "연 $200,000 ~ $280,000",
+    "amount": 27500,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 풀이에 묶인 시니어 공고(학사 + 실무 5년). 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [64]"
    }
   ],
   "how": "SpaceX 공고는 직급(Level)마다 범위를 적고 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다 [4]. 이 스타베이스 공고에는 금액이 없어 같은 팀 문구를 쓰는 캘리포니아 공고들을 비교로 실었습니다 — 캘리포니아는 생활비가 높아 텍사스 제안과 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [4]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
