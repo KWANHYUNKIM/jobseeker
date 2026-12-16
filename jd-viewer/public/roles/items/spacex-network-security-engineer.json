@@ -1,0 +1,635 @@
+{
+  "id": "spacex-network-security-engineer",
+  "company": "SpaceX",
+  "role": "Network Security Engineer",
+  "team": "Network Security Engineering 팀 · 사내·기업망 방화벽·VPN·IDS/IPS",
+  "jobs": [
+    "ats-greenhouse:spacex:8959589002",
+    "ats-greenhouse:spacex:8959563002",
+    "ats-greenhouse:spacex:8893736002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "SpaceX **사내·기업 네트워크의 방화벽·VPN·IDS/IPS(침입 탐지·차단 장비)를 직접 설정하고 굴리는** 자리입니다.[1] 접근 통제를 걸고, 지금 설정의 위험을 따지고, 보안 장비를 패치하며 운영 환경에서 살려 둡니다.[1]",
+    "env": "같은 팀 공고들에 따르면 방화벽은 **Palo Alto·Juniper**(선임판은 Check Point·Arista·중앙 관리 Panorama 까지), 원격 접속은 **Tailscale·WireGuard·IPsec·SSL VPN** 입니다.[1][5][6] 선임 방화벽 공고는 지켜야 할 망을 **임무(Mission) 망·공장 망·사무 망** 셋으로 적었습니다.[5]",
+    "oneline": "보안 '감사'가 아니라 **방화벽 규칙을 직접 넣고 빼고, 바꾼 뒤 아무것도 안 끊겼는지 책임지는** 손 쓰는 네트워크 보안 엔지니어.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop and implement network security tools.",
+      "short": "방화벽·VPN 운영을 돕는 작은 도구(규칙 점검·자동 반영·보고)를 직접 만들어 쓰는 일.",
+      "why": "같은 팀의 방화벽 관리자 공고와 선임 공고에도 이 줄이 첫 줄로 있습니다.[4][5] 선임 방화벽 공고는 이를 '**Python·Ansible·벤더 API 로 방화벽·네트워크 설정을 자동화**'라고 구체적으로 적었습니다.[5] 수백·수천 줄 규칙을 손으로만 관리하면 실수가 쌓이기 때문입니다. {추론}",
+      "actually": {
+        "intro": "'보안 도구'는 대개 사내에서 쓰는 작은 스크립트·서비스입니다. {추론}",
+        "items": [
+          "**규칙 점검기** — 방화벽 규칙을 API 로 받아 쓰이지 않는 규칙·가려진 규칙·'any' 가 너무 넓은 규칙을 찾는다.[12][32]",
+          "**변경 자동화** — 요청서(어디서 어디로 어떤 포트)를 받아 규칙 초안을 만들고 검토 후 반영한다.[32][33]",
+          "**백업·차이 비교** — 매일 설정을 내려받아 git 에 쌓고 어제와 달라진 줄을 알린다.[37]",
+          "**보고** — 만료 예정 VPN 인증서·패치 안 된 장비 목록을 뽑는다.[38]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가려진 규칙(shadowing) 찾기",
+          "body": "방화벽은 위에서부터 처음 맞는 규칙을 씁니다.[12] 아래 규칙이 위 규칙에 다 덮이면 영영 안 쓰입니다. 가상 규칙으로 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "import ipaddress as ip\nrules = [\n    (\"allow-office-web\", \"10.20.0.0/16\", \"443\", \"allow\"),\n    (\"deny-any-to-db\",   \"0.0.0.0/0\",    \"5432\", \"deny\"),\n    (\"allow-app-db\",     \"10.20.5.0/24\", \"5432\", \"allow\"),\n    (\"allow-lab-web\",    \"10.20.7.0/24\", \"443\", \"allow\"),\n]\nfor i, (n2, s2, p2, a2) in enumerate(rules):\n    for n1, s1, p1, a1 in rules[:i]:\n        if p1 == p2 and ip.ip_network(s2).subnet_of(ip.ip_network(s1)):\n            kind = \"가려져 안 쓰임\" if a1 != a2 else \"중복(지워도 됨)\"\n            print(f\"{n2}: 위의 {n1} 에 {kind}\")\n            break\n# allow-app-db: 위의 deny-any-to-db 에 가려져 안 쓰임\n# allow-lab-web: 위의 allow-office-web 에 중복(지워도 됨)"
+        }
+      ],
+      "how_far": "큰 플랫폼을 만드는 자리가 아니라 **운영을 줄이는 스크립트**를 쓰는 자리입니다. 최소선은 벤더 API(PAN-OS XML/REST, Junos NETCONF)로 설정을 읽어 사람이 볼 표로 만드는 정도입니다.[32][33] {추론}",
+      "refs": [4, 5, 12, 32, 33, 37, 38],
+      "study": ["pan-os-python", "npa-book", "py-ipaddress"]
+    },
+    {
+      "section": "task",
+      "quote": "Produce threat models and assess risk around existing configurations.",
+      "short": "지금 돌아가는 망 설정에서 '누가 어디로 뚫고 들어올 수 있나'를 그려 보고 위험을 매기는 일.",
+      "why": "공고 첫 문단이 이 자리를 '**기존 설정의 위험 평가**'까지 하는 손 쓰는 역할로 소개합니다.[1] 같은 팀 관리자 공고는 반대로 '제안된 구조'의 위협 모델을 적었습니다 — 이미 있는 것과 새로 놓을 것 둘 다 봅니다.[4]",
+      "actually": {
+        "intro": "위협 모델은 네 질문으로 시작합니다 — 무엇을 만드나, 무엇이 잘못될 수 있나, 무엇을 하나, 잘했나.[39]",
+        "items": [
+          "**그림 그리기** — 구역(사무망·공장망·DMZ·VPN 사용자)과 그 사이 방화벽, 흐르는 트래픽을 한 장에.[12][39]",
+          "**STRIDE 로 묻기** — 위장·변조·부인·정보 노출·서비스 거부·권한 상승을 경계마다.[40]",
+          "**공격 경로** — 인터넷 → VPN 계정 탈취 → 사무망 → 공장망처럼 실제 공격 기법 목록(ATT&CK)에 맞춰 따라간다.[41]",
+          "**위험 매기기** — 일어날 가능성 × 피해 크기로 순서를 정하고 고칠 것·받아들일 것을 적는다.[39]"
+        ]
+      },
+      "how_far": "최소선은 **망 구성도 한 장에 신뢰 경계를 긋고, 경계마다 '무엇이 넘어가면 안 되나'를 말할 수 있는 것**입니다. 위험을 최종 수용하는 결정은 관리자 몫입니다. {추론}",
+      "refs": [1, 4, 12, 39, 40, 41],
+      "study": ["threat-modeling", "nist-800-41"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide subject matter expertise on network security, firewalls, and industry best practices.",
+      "short": "다른 팀이 '이거 열어도 되나요?' 물을 때 방화벽·망 보안 전문가로 답하는 일.",
+      "why": "같은 팀 모든 공고(관리자·VPN 선임·방화벽 선임)에 같은 줄이 있습니다.[4][5][6] 선임 방화벽 공고는 그 대상을 '엔지니어링·운영 팀'으로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**요청 검토** — '공장 장비가 외부 업체 서버에 접속해야 한다'는 요청에 대상·포트·기간을 좁혀 답한다.[12]",
+          "**기준 설명** — 왜 'any' 규칙을 안 넣는지, 왜 애플리케이션 이름(App-ID)으로 허용하는지.[14][49]",
+          "**업계 기준 인용** — NIST 방화벽 지침·제로 트러스트 원칙을 근거로 댄다.[12][42]"
+        ]
+      },
+      "how_far": "모든 질문에 즉답할 필요는 없지만, **'된다/안 된다'와 그 이유, 대안(더 좁은 허용)**을 같이 말할 수 있어야 합니다. {추론}",
+      "refs": [4, 5, 6, 12, 14, 42, 49],
+      "study": ["nist-800-41", "panos-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Configure and maintain firewalls and other network security controls on the SpaceX enterprise network based on operational requirements.",
+      "short": "업무 요청에 맞춰 회사망 방화벽 규칙·보안 설정을 넣고, 바꾸고, 정리하는 이 자리의 본업.",
+      "why": "공고 소개 문장의 첫 항목이 '**방화벽·VPN·IDS/IPS 운영**'입니다.[1] 같은 팀 관리자 공고는 이 팀이 '방화벽에 집중한다'고 적었습니다.[4] 선임판은 방화벽 구조 기준·구역 나누기·**규칙 위생(rule-base hygiene)**을 정합니다.[5]",
+      "actually": {
+        "intro": "Palo Alto 기준으로 규칙 한 줄은 이렇게 생겼습니다.[13]",
+        "items": [
+          "**구역(zone)** — 출발 구역·도착 구역(예: corp → dmz).[13]",
+          "**주소·사용자** — 출발·도착 IP 묶음, 또는 사용자 그룹.[13]",
+          "**애플리케이션·서비스** — 포트 번호 대신 트래픽 내용으로 앱을 알아보는 App-ID.[14]",
+          "**동작·검사 프로파일** — 허용하면서 백신·취약점 방어(IPS)·URL 필터를 같이 건다.[13][49]",
+          "**Juniper SRX** 도 구역 쌍(from-zone/to-zone)마다 정책을 둔다 — 두 벤더 모두 위에서부터 첫 일치.[15]",
+          "**정리** — 오래 안 맞은 규칙(hit count 0)·임시 규칙의 기한을 주기적으로 지운다.[12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "패킷 하나 따라가기",
+          "body": "위 예시의 같은 규칙표로 세 패킷을 넣어 봤습니다. 아무 규칙도 안 맞으면 마지막의 '보이지 않는 거부'에 걸립니다.[12]",
+          "lang": "python",
+          "code": "def match(src, port):\n    for n, s, p, a in rules:\n        if ip.ip_address(src) in ip.ip_network(s) and p == port:\n            return n, a\n    return \"implicit-deny\", \"deny\"\nfor src, port in [(\"10.20.5.10\", \"5432\"), (\"10.20.7.3\", \"443\"), (\"192.168.1.5\", \"22\")]:\n    print(src, port, \"->\", match(src, port))\n# 10.20.5.10 5432 -> ('deny-any-to-db', 'deny')\n# 10.20.7.3 443 -> ('allow-office-web', 'allow')\n# 192.168.1.5 22 -> ('implicit-deny', 'deny')"
+        }
+      ],
+      "how_far": "레벨 1 자리라 구조 기준은 선임이 정하고[5], 이 자리는 **요청을 규칙으로 옮기고, 넣은 뒤 로그로 맞는지 확인**하는 데까지 책임집니다. Palo Alto 나 SRX 중 하나에서 규칙·NAT·로그를 직접 다뤄 봤으면 됩니다. {추론}",
+      "refs": [1, 4, 5, 12, 13, 14, 15, 49],
+      "study": ["panos-docs", "junos-policy", "nist-800-41"]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze operational needs that present security challenges and develop secure network solutions.",
+      "short": "'이건 열어 줘야 일이 된다'는 요구를 받으면 막지만 말고 안전하게 열어 줄 방법을 짜는 일.",
+      "why": "같은 팀 공고들은 이를 '**창의적인** 네트워크 해법'이라고 적었습니다.[4][5] 로켓 공장·발사장처럼 장비가 외부와 이어져야 하는 곳이 많아서입니다.[5] {추론}",
+      "actually": {
+        "items": [
+          "**외부 업체 원격 지원** — 상시 VPN 대신 기간 제한·대상 장비 한 대만 여는 접속.[6][42]",
+          "**공장 장비 업데이트** — 인터넷 대신 중간 서버(프록시)만 허용.[12]",
+          "**새 사무실·현장 연결** — IPsec 터널과 구역 정책을 같이 설계.[19]",
+          "**부서 간 데이터 이동** — 허용할 앱·방향만 남기고 나머지는 거부.[13]"
+        ]
+      },
+      "how_far": "**최소 권한(필요한 것만)** 원칙으로 대안 두세 개를 내고, 각 대안의 위험과 운영 부담을 비교해 말할 수 있으면 됩니다. {추론}",
+      "refs": [4, 5, 6, 12, 13, 19, 42],
+      "study": ["nist-800-207", "nist-800-41"]
+    },
+    {
+      "section": "task",
+      "quote": "Document and formalize security processes.",
+      "short": "방화벽 변경 신청·검토·반영·되돌리기 절차를 글로 적어 누구나 같은 방식으로 하게 만드는 일.",
+      "why": "선임 공고들은 이를 '**변경 관리(change management)를 정식으로**'라고 적었습니다.[6][8] 보안 설정을 기록된 절차로 바꾸는 일은 NIST 보안 설정 관리 지침의 중심입니다.[37]",
+      "actually": {
+        "items": [
+          "**변경 요청서 양식** — 누가·왜·출발·도착·포트·기한·되돌리는 법.[37]",
+          "**운영 절차서(runbook)** — 'VPN 사용자 추가', '장비 패치' 같은 반복 작업의 단계.[37][38]",
+          "**장애 뒤 기록** — 무엇이 끊겼고 왜, 다시 안 나게 무엇을 바꾸나.[47]"
+        ]
+      },
+      "how_far": "남이 그 문서만 보고 같은 작업을 끝낼 수 있으면 됩니다. {추론}",
+      "refs": [6, 8, 37, 38, 47],
+      "study": ["nist-800-128", "sre-postmortem"]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain network security systems by applying patches and performing other periodic maintenance.",
+      "short": "방화벽·VPN·IDS 장비의 펌웨어 패치와 정기 점검을 직접 해서 장비 자체가 뚫리지 않게 하는 일.",
+      "why": "같은 팀 모든 공고에 있는 줄입니다.[4][6][8] 인터넷에 닿는 방화벽·VPN 장비는 공격자의 첫 목표라서, 실제로 악용된 취약점 목록(KEV)에 경계 장비가 자주 오릅니다.[56] {추론}",
+      "actually": {
+        "items": [
+          "**패치 순서** — 실제로 악용 중인가 → 인터넷에 노출됐나 → 점수 순.[38][56]",
+          "**이중화 장비 순서대로** — 대기 장비 먼저 올리고, 넘기고, 나머지 장비.{추론}",
+          "**위협 시그니처 갱신** — IPS·안티바이러스·URL 데이터베이스 자동 갱신 확인.[16][49]",
+          "**정기 점검** — 인증서 만료, 로그 전송, 설정 백업, 라이선스.[30][38]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "패치 순서 정하기",
+          "body": "점수(CVSS)만 보면 nac-01 이 먼저지만, 악용 중(KEV)·노출 여부를 앞에 두면 순서가 바뀝니다. 가상 목록으로 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "vulns = [\n    (\"fw-edge-01 PAN-OS\", 9.8, True, True),\n    (\"ids-02 Suricata\", 7.5, False, False),\n    (\"vpn-gw-01\", 8.1, True, False),\n    (\"nac-01\", 9.1, False, False),\n]\nfor name, cvss, exposed, kev in sorted(vulns, key=lambda v: (not v[3], not v[2], -v[1])):\n    print(f\"{name:18} CVSS {cvss} 노출={exposed} KEV={kev}\")\n# fw-edge-01 PAN-OS  CVSS 9.8 노출=True KEV=True\n# vpn-gw-01          CVSS 8.1 노출=True KEV=False\n# nac-01             CVSS 9.1 노출=False KEV=False\n# ids-02 Suricata    CVSS 7.5 노출=False KEV=False"
+        }
+      ],
+      "how_far": "이중화(HA) 방화벽 한 쌍을 **끊김 없이 올리는 순서와 되돌리는 법**을 말할 수 있으면 됩니다. 주말·야간 작업이 이 줄에서 나옵니다.[1] {추론}",
+      "refs": [1, 4, 6, 8, 16, 30, 38, 49, 56],
+      "study": ["nist-800-40"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with other SpaceX teams to determine functional needs, develop secure architectures, and communicate security best practices and policies.",
+      "short": "다른 팀과 앉아 무엇이 필요한지 듣고, 안전한 망 구조를 같이 짜고, 보안 규칙을 설명하는 일.",
+      "why": "같은 팀 공고 모두에 있는 줄이고[4][5][6], 선임 방화벽 공고의 대상 망이 임무·공장·사무 셋이라 상대 팀도 다양합니다.[5]",
+      "actually": {
+        "items": [
+          "**요구 듣기** — 어떤 장비가, 누구와, 얼마나 자주 통신하나.{추론}",
+          "**구조 그리기** — 새 시설·새 시스템을 어느 구역에 둘지, 경계에 무엇을 둘지.[12][42]",
+          "**정책 설명** — 왜 개인 기기는 VPN 전에 NAC 검사를 받는지 같은 것.[24][42]"
+        ]
+      },
+      "how_far": "보안 용어 없이 **'이렇게 하면 이것이 막히고 이것은 된다'**로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [4, 5, 6, 12, 24, 42],
+      "study": ["nist-800-207"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in a STEM field and 3+ years of network security experience; OR 5+ years of network security experience in lieu of a degree.",
+      "short": "이공계 학사 + 네트워크 보안 3년, 또는 학위 없이 네트워크 보안 5년.",
+      "why": "같은 팀의 단계가 공고로 보입니다 — 관리자는 고졸·보안 2년(또는 IT 네트워크 4년)[4], 이 자리는 학사 3년[1], 선임은 학사 5년(학위 없으면 8년)입니다.[5][6]",
+      "how_far": "'네트워크 보안' 경력이 핵심입니다. 일반 네트워크 운영만 했다면 방화벽·VPN 을 직접 맡은 기간을 따로 말할 수 있어야 합니다. {추론}",
+      "refs": [1, 4, 5, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience securing networks, IT infrastructure, applications, endpoints, and/or APIs.",
+      "short": "망·서버·앱·PC·API 중 어느 쪽이든 보안을 실제로 맡아 본 경험 1년 이상.",
+      "why": "선임판은 같은 문장을 3년으로 적었습니다.[5][6] 네트워크만이 아니라 그 위의 것들을 지켜 본 눈을 보는 줄입니다. {추론}",
+      "actually": {
+        "items": [
+          "**망** — 구역 나누기·방화벽 규칙.[12]",
+          "**앱·API** — 웹 방화벽 앞단, TLS 설정.[21][25]",
+          "**엔드포인트** — PC 보안 설정·NAC 검사.[24][43]"
+        ]
+      },
+      "how_far": "'/or' 라서 하나만 깊어도 됩니다. 자기가 지킨 대상과 무엇을 바꿨는지 한 가지를 구체적으로 말할 수 있으면 됩니다. {추론}",
+      "refs": [5, 6, 12, 21, 24, 25, 43]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience hardening Windows, MacOS, and/or Linux operating systems.",
+      "short": "윈도우·맥·리눅스 중 하나 이상에서 불필요한 기능을 끄고 보안 설정을 조여 본 경험 1년 이상.",
+      "why": "방화벽 관리 서버·로그 수집 서버·VPN 게이트웨이가 결국 운영체제 위에서 돕니다. VPN 선임 공고는 '리눅스 기반 인프라와 보안 시스템을 끝까지 맡는다'고 적었습니다.[6]",
+      "actually": {
+        "intro": "강화(hardening)는 정해진 기준표대로 설정을 조이는 일입니다.[43][46]",
+        "items": [
+          "**리눅스** — 안 쓰는 서비스 끄기, SSH 비밀번호 로그인 금지, 호스트 방화벽.[43][46]",
+          "**윈도우** — 마이크로소프트 보안 기준선(그룹 정책)으로 일괄 적용.[44]",
+          "**맥** — 디스크 암호화·게이트키퍼·시스템 무결성 보호 확인.[45]",
+          "**확인** — 기준표 점검 도구로 통과·실패를 뽑아 남긴다.[43]"
+        ]
+      },
+      "how_far": "CIS 기준 하나를 골라 **서버 한 대에 적용하고, 무엇을 왜 예외로 뒀는지** 설명할 수 있으면 됩니다. {추론}",
+      "refs": [6, 43, 44, 45, 46],
+      "study": ["cis-benchmarks", "how-linux-works"]
+    },
+    {
+      "section": "qualification",
+      "quote": "This role requires you to be onsite. Hybrid or remote work will not be considered.",
+      "short": "근무지(바스트롭·스타베이스·멤피스 중 공고에 적힌 곳)에 나와서 일해야 한다 — 재택·혼합 근무 없음.",
+      "why": "같은 글의 공고가 Bastrop·Starbase(텍사스)와 Memphis(테네시)에 따로 올라와 있고, 셋 다 상주를 적었습니다.[1][2][3] 방화벽·IDS 는 현장 장비라 손으로 만져야 할 일이 있습니다. {추론}",
+      "how_far": "해외 지원자는 이사를 전제로 생각해야 합니다. {추론}",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willingness to work extended hours and weekends as needed.",
+      "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다는 조건.",
+      "why": "SpaceX 보안 공고에 공통으로 붙는 줄입니다.[5][6][57] 방화벽 변경·패치는 끊김 영향을 줄이려고 업무 시간 밖에 하는 경우가 많습니다. {추론}",
+      "how_far": "상시 주말 근무라는 뜻은 아니지만, 작업 창(maintenance window)과 장애 대응은 시간을 가리지 않습니다. {추론}",
+      "refs": [5, 6, 57]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[50] 회사망을 지키는 자리는 그 기술 자료가 흐르는 길을 다 봅니다. {추론}",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 있어야 해서 사실상 지원이 어렵습니다. {추론}",
+      "refs": [50]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[51]",
+      "refs": [51]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용 적극 조치 계획을 둬야 합니다.[52] SpaceX 는 연방 정부 매출이 큰 회사입니다.[10]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [1, 10, 52]
+    },
+    {
+      "section": "preference",
+      "quote": "Firewalls (Palo Alto and Juniper).",
+      "short": "이 팀이 쓰는 방화벽이 Palo Alto 와 Juniper(SRX) — 둘 중 하나라도 직접 운영해 봤으면 가산.",
+      "why": "같은 팀 관리자·선임 공고 모두 Palo Alto 와 Juniper 를 적었고[4][5], 선임은 중앙 관리 도구 **Panorama** 와 자격증 **PCNSE**(Palo Alto)·**JNCIP-SEC**(Juniper)까지 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**Palo Alto** — 구역·App-ID·사용자 기반 규칙, 보안 프로파일, Panorama 로 여러 장비에 한 번에 밀기.[13][14]",
+          "**Juniper SRX** — 구역 쌍 정책, 주소록, Junos 의 commit·rollback(되돌리기).[15]",
+          "**공통** — NAT, 이중화(HA), 로그 내보내기, 위에서부터 첫 일치.[12]"
+        ]
+      },
+      "how_far": "자격증은 우대이지 필수가 아닙니다. 입문 자격(Palo Alto 입문 자격, JNCIA-SEC) 수준의 개념에 실제 운영 한 가지를 얹으면 됩니다.[54][55] {추론}",
+      "refs": [4, 5, 12, 13, 14, 15, 54, 55],
+      "study": ["panos-docs", "junos-policy", "pa-cert", "jncia-sec"]
+    },
+    {
+      "section": "preference",
+      "quote": "Network IDS/IPS solutions.",
+      "short": "망을 지나는 패킷에서 공격 흔적을 찾아 알리거나(IDS) 막는(IPS) 장비를 다뤄 본 경험.",
+      "why": "공고 첫 문단이 IDS/IPS 운영을 이 자리의 일로 꼽습니다.[1] NIST 는 IDS/IPS 를 망 기반·무선·행위 분석·호스트 기반으로 나눕니다.[16]",
+      "actually": {
+        "items": [
+          "**시그니처 방식** — 알려진 공격 패턴과 맞으면 경보(Suricata 규칙, Palo Alto 취약점 방어).[16][17]",
+          "**설치 위치** — 인라인(차단 가능) 또는 미러 포트(탐지만).[16]",
+          "**오탐 줄이기** — 업무 트래픽을 막은 규칙을 찾아 예외를 좁게.[16]",
+          "**TLS 복호화** — 암호화된 트래픽은 풀어야 보인다 — 어디를 풀고 어디는 안 푸나.[48]"
+        ]
+      },
+      "how_far": "IDS 경보 하나를 받아 **진짜 공격인지 오탐인지 패킷으로 가려 본 경험**이면 충분합니다. Suricata 를 집에서 돌려 봐도 됩니다.[17] {추론}",
+      "refs": [1, 16, 17, 48],
+      "study": ["nist-800-94", "suricata", "nsm-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Network monitoring solutions (NDR).",
+      "short": "망 트래픽 전체를 기록해 이상한 흐름(낯선 외부 연결·대량 유출)을 찾는 NDR 도구 경험.",
+      "why": "IDS 가 '알려진 공격'을 본다면, NDR(네트워크 탐지·대응)은 평소와 다른 흐름을 봅니다. 오픈소스 Zeek 가 이런 연결 기록의 대표입니다.[18] {추론}",
+      "actually": {
+        "items": [
+          "**연결 기록** — 누가·누구와·얼마나·어떤 프로토콜로(conn·dns·tls 로그).[18]",
+          "**평소와 비교** — 새벽에 처음 보는 해외 IP 로 대량 업로드.[53]",
+          "**조사** — 경보가 나면 그 시각 전후의 연결 기록을 거슬러 읽는다.[53]"
+        ]
+      },
+      "how_far": "상용 NDR 이름을 몰라도, **Zeek 로그로 한 장비의 하루 통신을 요약**해 볼 수 있으면 개념은 갖춘 것입니다. {추론}",
+      "refs": [18, 53],
+      "study": ["zeek", "nsm-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Switch/router ACLs.",
+      "short": "방화벽보다 앞단, 스위치·라우터에서 IP·포트로 거르는 접근 목록(ACL)을 짜 본 경험.",
+      "why": "같은 팀 관리자·선임 공고에도 있는 줄입니다.[4][5] 방화벽은 구역 경계에만 있고, 그 안쪽은 스위치·라우터 ACL 로 거릅니다. {추론}",
+      "actually": {
+        "items": [
+          "**상태 없음(stateless)** — 돌아오는 패킷도 따로 허용해야 한다(방화벽과 다른 점).[12]",
+          "**위에서부터 첫 일치, 끝은 묵시적 거부** — 순서를 잘못 넣으면 다 막힌다.[12]",
+          "**와일드카드 마스크** — 시스코 ACL 은 서브넷 마스크를 뒤집어 쓴다.{추론}"
+        ]
+      },
+      "how_far": "ACL 을 넣기 전에 **어떤 트래픽이 끊길지 미리 말할 수 있으면** 됩니다. {추론}",
+      "refs": [4, 5, 12],
+      "study": ["hoony-cisco", "it-net-intro"]
+    },
+    {
+      "section": "preference",
+      "quote": "Network access control solutions.",
+      "short": "망에 꽂힌 기기가 누구인지·안전한지 확인한 뒤에 들여보내는 NAC(접근 통제) 경험.",
+      "why": "같은 팀 관리자·선임 공고에도 있습니다.[4][5] 사무실·공장의 포트에 아무 기기나 꽂히지 않게 하는 장치입니다. {추론}",
+      "actually": {
+        "items": [
+          "**802.1X** — 스위치 포트가 기기의 인증서·계정을 RADIUS 서버에 물어 허락한다.[24]",
+          "**결과에 따라 VLAN 배정** — 직원 기기·손님·격리망으로 나눈다.[24]",
+          "**기기 상태 검사** — 백신·패치 상태가 나쁘면 격리.[42]",
+          "**예외 장비** — 인증을 못 하는 프린터·공장 장비는 MAC 주소 허용 목록으로.[24] {추론}"
+        ]
+      },
+      "how_far": "802.1X 가 **스위치·기기·RADIUS 세 쪽 사이에서 어떻게 오가는지** 설명할 수 있으면 됩니다. {추론}",
+      "refs": [4, 5, 24, 42],
+      "study": ["nist-800-207"]
+    },
+    {
+      "section": "preference",
+      "quote": "IPsec and TLS-based VPNs.",
+      "short": "사무실 간을 잇는 IPsec VPN, 직원 원격 접속용 TLS(SSL) VPN 을 설정·문제 해결해 본 경험.",
+      "why": "같은 팀에는 VPN 만 맡는 선임 자리가 따로 있고, Tailscale·WireGuard·IPsec·SSL 을 적었습니다.[6][7] 이 자리도 VPN 운영을 맡습니다.[1]",
+      "actually": {
+        "items": [
+          "**IPsec 사이트 간** — IKEv2 로 키를 나누고, 양쪽 암호 설정·보호할 대역이 맞아야 터널이 선다.[19][20]",
+          "**TLS VPN** — 브라우저·클라이언트로 원격 접속, 사용자 인증과 기기 검사.[22]",
+          "**WireGuard** — 짧은 설정, 공개키로 상대를 정한다(같은 팀이 쓰는 Tailscale 의 바탕).[6][23]",
+          "**흔한 장애** — 1단계는 되는데 2단계 불일치, NAT 뒤라 막힘, MTU 로 큰 패킷만 안 감.[19]"
+        ]
+      },
+      "how_far": "IPsec 터널 하나를 **로그를 읽어 어느 단계에서 실패했는지** 찾을 수 있으면 됩니다. {추론}",
+      "refs": [1, 6, 7, 19, 20, 22, 23],
+      "study": ["nist-800-77", "wireguard"]
+    },
+    {
+      "section": "preference",
+      "quote": "Web application firewalls.",
+      "short": "웹 서비스 앞에서 SQL 주입·XSS 같은 공격 요청을 거르는 웹 방화벽(WAF) 경험.",
+      "why": "선임 방화벽 공고도 같은 목록에 WAF 를 적었습니다.[5] 사내 웹 서비스를 밖에 열 때 앞에 둡니다. {추론}",
+      "actually": {
+        "items": [
+          "**규칙 묶음** — OWASP CRS 처럼 공격 패턴마다 점수를 쌓아 넘으면 막는다.[25]",
+          "**편집증 수준(paranoia level)** — 높일수록 더 잡지만 오탐도 는다.[25]",
+          "**예외 쓰기** — 특정 경로·변수만 규칙에서 빼서 업무를 살린다.[25]"
+        ]
+      },
+      "how_far": "WAF 가 막은 요청 하나를 로그에서 찾아 **어느 규칙이 왜 막았는지** 설명할 수 있으면 됩니다. {추론}",
+      "refs": [5, 25],
+      "study": ["crs", "book-http"]
+    },
+    {
+      "section": "preference",
+      "quote": "Email security.",
+      "short": "피싱·위조 메일을 막는 메일 보안(SPF·DKIM·DMARC, 첨부 검사) 경험.",
+      "why": "선임 방화벽 공고의 같은 목록에도 있습니다.[5] NIST 는 메일 위조를 막는 기본을 SPF·DKIM·DMARC 로 정리합니다.[26]",
+      "actually": {
+        "items": [
+          "**SPF** — 이 도메인 메일을 보낼 수 있는 서버 목록을 DNS 에.[27]",
+          "**DKIM** — 보내는 서버가 메일에 서명, 받는 쪽이 공개키로 확인.[28]",
+          "**DMARC** — 둘 다 실패하면 어떻게 할지(none·quarantine·reject)와 보고서 받을 곳.[29]",
+          "**게이트웨이** — 첨부·링크 검사, 외부 메일 표시.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "DMARC 레코드 읽기",
+          "body": "p 가 처리 방법, pct 가 적용 비율입니다.[29] 아래 가상 레코드는 실패 메일의 50% 만 스팸함으로 보냅니다.",
+          "lang": "python",
+          "code": "rec = \"v=DMARC1; p=quarantine; pct=50; rua=mailto:dmarc@example.com\"\ntags = dict(t.strip().split(\"=\", 1) for t in rec.split(\";\") if t.strip())\nprint(tags[\"p\"], tags.get(\"pct\", \"100\"))\n# quarantine 50"
+        }
+      ],
+      "how_far": "자기 회사 도메인의 SPF·DMARC 레코드를 읽고 **지금 위조 메일이 막히는지** 말할 수 있으면 됩니다. {추론}",
+      "refs": [5, 26, 27, 28, 29],
+      "study": ["nist-800-177"]
+    },
+    {
+      "section": "preference",
+      "quote": "Logging and alerting with SIEMs.",
+      "short": "방화벽·VPN·IDS 로그를 한곳(SIEM)에 모아 검색하고, 위험한 일에 경보를 거는 경험.",
+      "why": "선임 방화벽 공고의 같은 목록에도 있고[5], VPN 선임 공고는 'VPN 성능·로그·보안 상태를 감시'를 업무로 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "**보내기** — 장비마다 syslog 등으로 SIEM 에 보낸다, 시계를 맞춘다(NTP).[30]",
+          "**찾기** — '한 사용자가 10분에 VPN 로그인 실패 20번' 같은 질의.[30]",
+          "**경보 규칙** — 도구에 매이지 않는 탐지 규칙 형식(Sigma)으로 써 두고 옮긴다.[31]",
+          "**보관** — 얼마나 오래 둘지, 누가 볼 수 있는지.[30]"
+        ]
+      },
+      "how_far": "자기가 운영한 장비 로그로 **경보 하나를 만들고, 오탐을 줄인 경험** 한 가지면 됩니다. {추론}",
+      "refs": [5, 6, 30, 31],
+      "study": ["nist-800-92", "sigma"]
+    },
+    {
+      "section": "preference",
+      "quote": "Python programming and automation.",
+      "short": "방화벽·네트워크 작업을 손 대신 Python 스크립트로 돌리는 능력.",
+      "why": "첫 업무 줄 '보안 도구 개발'의 손입니다.[1] 선임 공고들은 Python·Ansible·벤더 API 자동화와 CI/CD 를 적었습니다.[5][6]",
+      "actually": {
+        "items": [
+          "**pan-os-python** — Palo Alto 방화벽·Panorama 의 규칙·객체를 파이썬 객체로 다룬다.[32]",
+          "**Junos PyEZ** — SRX 설정을 읽고, 바꾸고, commit 전에 차이를 본다.[33]",
+          "**ipaddress 모듈** — 대역 겹침·포함 검사.[34]",
+          "**Ansible** — 여러 장비에 같은 변경을 한꺼번에.[5]"
+        ]
+      },
+      "how_far": "API 로 **읽기 전용 보고서**를 만드는 데부터 시작하면 됩니다. 쓰기(규칙 반영) 자동화는 검토 절차와 같이 갑니다. {추론}",
+      "level": {
+        "basic": "파일·JSON 읽기, 반복문, requests 로 API 호출.",
+        "work": "벤더 SDK 로 규칙·객체를 읽어 점검 보고서 만들기, git 으로 관리.",
+        "team": "검토를 거친 변경을 자동으로 장비에 밀고 실패하면 되돌리기(선임 공고의 CI/CD).[6]"
+      },
+      "refs": [1, 5, 6, 32, 33, 34],
+      "study": ["pan-os-python", "npa-book", "py-ipaddress"]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with networking protocols and the OSI model.",
+      "short": "패킷이 층(OSI 7계층)마다 무엇을 하는지 알아서, 장애가 어느 층 문제인지 가를 수 있는 기본기.",
+      "why": "같은 팀 관리자·선임 공고 모두에 있습니다.[4][5] 방화벽은 3·4계층(IP·포트)과 7계층(App-ID)을 같이 보기 때문입니다.[14][35]",
+      "actually": {
+        "items": [
+          "**층 나누기** — 링크·IP·TCP/UDP·응용.[35]",
+          "**TCP 연결** — 세 번 악수가 안 끝나면 방화벽·라우팅을 의심.[36]",
+          "**패킷 캡처** — tcpdump·Wireshark 로 실제 오간 것을 본다.[8]"
+        ]
+      },
+      "how_far": "'웹이 안 열린다'를 들었을 때 **DNS → 라우팅 → 방화벽 → TLS → 앱 순으로 층을 내려가며** 확인할 수 있으면 됩니다. {추론}",
+      "refs": [4, 5, 8, 14, 35, 36],
+      "study": ["it-net-intro", "tcpip-illustrated"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience testing and implementing changes in a production environment.",
+      "short": "실제 서비스가 도는 망에서 변경을 미리 시험하고, 끊김 없이 넣고, 안 되면 되돌려 본 경험.",
+      "why": "같은 팀 관리자·선임 공고 모두에 있고[4][5], 선임 방화벽 공고는 '**위험한 방화벽·라우팅 변경의 검토·시험·반영을 이끈다**'고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**변경 전** — 영향 범위, 작업 창, 되돌리는 법을 적는다.[37]",
+          "**시험** — 검증 장비나 일부 장비에 먼저, 또는 commit 전 차이 확인(Junos commit check).[15][33]",
+          "**넣은 뒤** — 로그·규칙 맞은 횟수로 의도대로 됐는지 확인.[13]",
+          "**되돌리기** — Junos rollback, Palo Alto 이전 설정 불러오기.[15]"
+        ]
+      },
+      "how_far": "**변경 하나를 망가뜨렸다가 되돌린 이야기**를 시간순으로 말할 수 있으면 이 줄은 채운 것입니다. {추론}",
+      "refs": [4, 5, 13, 15, 33, 37],
+      "study": ["nist-800-128", "sre-postmortem"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "방화벽 규칙을 직접 넣고 로그로 확인해 본 사람[1]",
+      "Palo Alto·Juniper 중 하나를 운영해 봤고 나머지도 배울 사람[4][5]",
+      "반복 작업을 Python 으로 줄여 본 사람[1][5]",
+      "변경 전에 되돌리는 법부터 적는 습관이 있는 사람[5]"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][50]",
+      "텍사스(또는 테네시) 현장 출근만 되고 연장·주말 근무가 있다[1][3]",
+      "보안 정책 문서·감사 위주로 일했다면 '손 쓰는 운영' 요건이 벽이다[1]",
+      "공고에 급여가 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "규칙 300번 'allow any any 443' 아래에 새 거부 규칙을 넣었는데 안 막힙니다. 왜죠?",
+      "a": "위에서부터 첫 일치 — 규칙 위생과 가림 찾기.[12][13]"
+    },
+    {
+      "q": "IPsec 터널이 1단계는 올라오고 2단계에서 실패합니다. 무엇부터 보나요?",
+      "a": "IKEv2 협상 단계와 양쪽 설정 불일치.[19][20]"
+    },
+    {
+      "q": "인터넷에 붙은 방화벽에 긴급 패치가 나왔습니다. HA 한 쌍을 어떻게 올리나요?",
+      "a": "패치·정기 점검 업무와 작업 창.[38][56]"
+    },
+    {
+      "q": "공장 장비 업체가 원격 지원용으로 상시 VPN 을 요구합니다. 어떻게 답하나요?",
+      "a": "운영 요구를 안전한 해법으로 — 최소 권한·기간 제한.[4][42]"
+    },
+    {
+      "q": "IDS 가 내부 서버에서 하루 300건 경보를 냅니다. 어떻게 가리나요?",
+      "a": "IDS/IPS·NDR 우대 줄 — 오탐 조정과 패킷 확인.[16][18]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Network Security Engineer (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8959589002", "kind": "posting", "date": "2026-11-24 게시 · 12-12 갱신", "note": "Greenhouse 공개 API 로 원문 확인 — 업무 8·자격 3·우대 12, 추가 요건(현장 출근·연장 근무). 급여·복리후생 문단 없음"},
+    {"n": 2, "title": "SpaceX 채용 · Network Security Engineer (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8959563002", "kind": "posting", "date": "2026-11-24 게시", "note": "본문이 1과 글자까지 같다"},
+    {"n": 3, "title": "SpaceX 채용 · Network Security Engineer (Memphis, TN)", "url": "https://boards.greenhouse.io/spacex/jobs/8893736002", "kind": "posting", "date": "2026-10-16 게시", "note": "본문이 1과 같다"},
+    {"n": 4, "title": "SpaceX 채용 · Network Security Administrator (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8959583002", "kind": "posting", "date": "2026-11-24 게시", "note": "'Network Security Engineering 팀'·'방화벽에 집중' — 고졸·보안 2년(또는 IT 네트워크 4년), 제안된 구조의 위협 모델"},
+    {"n": 5, "title": "SpaceX 채용 · Sr. Network Security Engineer (Firewalls) (Memphis, TN)", "url": "https://boards.greenhouse.io/spacex/jobs/8976521002", "kind": "posting", "date": "2026-12-09 게시", "note": "Palo Alto·Check Point·Juniper·Arista, Panorama, 임무·공장·사무 망, 구역 나누기·규칙 위생, 위험한 변경의 검토·시험·반영, Python·Ansible·벤더 API, PCNSE·JNCIP-SEC·CCNP Security, 발사장 출장"},
+    {"n": 6, "title": "SpaceX 채용 · Sr. Network Security Engineer (VPN) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8626661002", "kind": "posting", "date": "2026-07-09 게시 · 12-12 갱신", "note": "Network Security Engineering 팀 — Tailscale·WireGuard·IPsec·SSL, 제로 트러스트, 리눅스 인프라, Python·CI/CD, 변경 관리 · 급여 Level 3 $165,000~$235,000 · 보상과 복리후생 문단"},
+    {"n": 7, "title": "SpaceX 채용 · Sr. Network Security Engineer (VPN) (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8627633002", "kind": "posting", "date": "2026-07-09 게시", "note": "6과 같은 자리의 바스트롭 공고 — 같은 근무지에 같은 팀이 있다는 근거. 급여 문단 없음"},
+    {"n": 8, "title": "SpaceX 채용 · Sr. Network Security Engineer (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8957296002", "kind": "posting", "date": "2026-11-30 게시", "note": "스위칭·라우팅·클라우드 쪽 망 보안, Wireshark·tcpdump, 변경 관리 문서화 · 기본급 $152,000~$258,000 · 보상과 복리후생 문단"},
+    {"n": 9, "title": "SpaceX 채용 · Security Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8567571002", "kind": "posting", "date": "2026-05-29 게시 · 12-12 갱신", "note": "정보보안 부서 — 급여 Level 1 $130,000~$155,000 · Level 2 $150,000~$195,000 (같은 회사 다른 풀이에서 확인)"},
+    {"n": 10, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "company", "date": "2026-06-12", "note": "직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처"},
+    {"n": 11, "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop", "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop", "kind": "news", "date": "2026-01-13", "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop — 같은 회사 다른 풀이에서 쓴 출처"},
+    {"n": 12, "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy", "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final", "kind": "reference", "date": "2009-09"},
+    {"n": 13, "title": "Palo Alto Networks · PAN-OS Admin Guide — Security Policy", "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/policy/security-policy", "kind": "reference"},
+    {"n": 14, "title": "Palo Alto Networks · PAN-OS Admin Guide — App-ID", "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/app-id", "kind": "reference"},
+    {"n": 15, "title": "Juniper Networks · Security Policies User Guide for Security Devices (Junos OS)", "url": "https://www.juniper.net/documentation/us/en/software/junos/security-policies/index.html", "kind": "reference"},
+    {"n": 16, "title": "NIST SP 800-94 · Guide to Intrusion Detection and Prevention Systems (IDPS)", "url": "https://csrc.nist.gov/pubs/sp/800/94/final", "kind": "reference", "date": "2007-02"},
+    {"n": 17, "title": "Suricata User Guide", "url": "https://docs.suricata.io/en/latest/", "kind": "reference", "note": "오픈소스 IDS/IPS"},
+    {"n": 18, "title": "Zeek Documentation", "url": "https://docs.zeek.org/en/master/", "kind": "reference", "note": "오픈소스 네트워크 감시 — 연결·DNS·TLS 로그"},
+    {"n": 19, "title": "NIST SP 800-77 Rev. 1 · Guide to IPsec VPNs", "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final", "kind": "reference", "date": "2020-06"},
+    {"n": 20, "title": "RFC 7296 · Internet Key Exchange Protocol Version 2 (IKEv2)", "url": "https://www.rfc-editor.org/rfc/rfc7296", "kind": "reference"},
+    {"n": 21, "title": "RFC 8446 · The Transport Layer Security (TLS) Protocol Version 1.3", "url": "https://www.rfc-editor.org/rfc/rfc8446", "kind": "reference"},
+    {"n": 22, "title": "NIST SP 800-113 · Guide to SSL VPNs", "url": "https://csrc.nist.gov/pubs/sp/800/113/final", "kind": "reference", "date": "2008-07"},
+    {"n": 23, "title": "WireGuard: Next Generation Kernel Network Tunnel (논문)", "url": "https://www.wireguard.com/papers/wireguard.pdf", "kind": "reference", "note": "Jason A. Donenfeld"},
+    {"n": 24, "title": "RFC 3580 · IEEE 802.1X RADIUS Usage Guidelines", "url": "https://www.rfc-editor.org/rfc/rfc3580", "kind": "reference"},
+    {"n": 25, "title": "OWASP CRS (Core Rule Set) Documentation", "url": "https://coreruleset.org/docs/", "kind": "reference"},
+    {"n": 26, "title": "NIST SP 800-177 Rev. 1 · Trustworthy Email", "url": "https://csrc.nist.gov/pubs/sp/800/177/r1/final", "kind": "reference", "date": "2019-02"},
+    {"n": 27, "title": "RFC 7208 · Sender Policy Framework (SPF)", "url": "https://www.rfc-editor.org/rfc/rfc7208", "kind": "reference"},
+    {"n": 28, "title": "RFC 6376 · DomainKeys Identified Mail (DKIM) Signatures", "url": "https://www.rfc-editor.org/rfc/rfc6376", "kind": "reference"},
+    {"n": 29, "title": "RFC 7489 · Domain-based Message Authentication, Reporting, and Conformance (DMARC)", "url": "https://www.rfc-editor.org/rfc/rfc7489", "kind": "reference"},
+    {"n": 30, "title": "NIST SP 800-92 · Guide to Computer Security Log Management", "url": "https://csrc.nist.gov/pubs/sp/800/92/final", "kind": "reference", "date": "2006-09"},
+    {"n": 31, "title": "SigmaHQ/sigma · Main Sigma Rule Repository", "url": "https://github.com/SigmaHQ/sigma", "kind": "reference", "note": "도구에 매이지 않는 탐지 규칙 형식"},
+    {"n": 32, "title": "PaloAltoNetworks/pan-os-python", "url": "https://github.com/PaloAltoNetworks/pan-os-python", "kind": "reference", "note": "PAN-OS 방화벽·Panorama 용 파이썬 SDK"},
+    {"n": 33, "title": "Juniper Networks · Junos PyEZ Documentation", "url": "https://www.juniper.net/documentation/product/us/en/junos-pyez/", "kind": "reference"},
+    {"n": 34, "title": "Python 문서 · ipaddress", "url": "https://docs.python.org/ko/3/library/ipaddress.html", "kind": "reference"},
+    {"n": 35, "title": "ITU-T X.200 · OSI Basic Reference Model (ISO/IEC 7498-1 과 같은 글)", "url": "https://www.itu.int/rec/T-REC-X.200", "kind": "reference"},
+    {"n": 36, "title": "RFC 9293 · Transmission Control Protocol (TCP)", "url": "https://www.rfc-editor.org/rfc/rfc9293", "kind": "reference"},
+    {"n": 37, "title": "NIST SP 800-128 · Guide for Security-Focused Configuration Management of Information Systems", "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final", "kind": "reference"},
+    {"n": 38, "title": "NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning", "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final", "kind": "reference", "date": "2022-04"},
+    {"n": 39, "title": "OWASP Cheat Sheet · Threat Modeling", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "kind": "reference"},
+    {"n": 40, "title": "Microsoft Learn · Threats — Microsoft Threat Modeling Tool (STRIDE)", "url": "https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats", "kind": "reference"},
+    {"n": 41, "title": "MITRE ATT&CK", "url": "https://attack.mitre.org/", "kind": "reference"},
+    {"n": 42, "title": "NIST SP 800-207 · Zero Trust Architecture", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "kind": "reference", "date": "2020-08"},
+    {"n": 43, "title": "CIS Benchmarks", "url": "https://www.cisecurity.org/cis-benchmarks", "kind": "reference"},
+    {"n": 44, "title": "Microsoft Learn · Windows security baselines", "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines", "kind": "reference"},
+    {"n": 45, "title": "Apple Platform Security", "url": "https://support.apple.com/guide/security/welcome/web", "kind": "reference"},
+    {"n": 46, "title": "NIST SP 800-123 · Guide to General Server Security", "url": "https://csrc.nist.gov/pubs/sp/800/123/final", "kind": "reference", "date": "2008-07"},
+    {"n": 47, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+    {"n": 48, "title": "Palo Alto Networks · PAN-OS Admin Guide — Decryption", "url": "https://docs.paloaltonetworks.com/pan-os/11-1/pan-os-admin/decryption", "kind": "reference"},
+    {"n": 49, "title": "Palo Alto Networks · Best Practices", "url": "https://docs.paloaltonetworks.com/best-practices", "kind": "reference"},
+    {"n": 50, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+    {"n": 51, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 52, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 53, "title": "The Practice of Network Security Monitoring", "url": "https://nostarch.com/nsm", "kind": "reference", "note": "Richard Bejtlich · No Starch Press"},
+    {"n": 54, "title": "Palo Alto Networks · Cybersecurity Certification", "url": "https://www.paloaltonetworks.com/services/education/certification", "kind": "reference"},
+    {"n": 55, "title": "Juniper Networks · Security, Associate (JNCIA-SEC)", "url": "https://www.juniper.net/us/en/training/certification/tracks/security/jncia-sec.html", "kind": "reference"},
+    {"n": 56, "title": "CISA · Known Exploited Vulnerabilities Catalog", "url": "https://www.cisa.gov/known-exploited-vulnerabilities-catalog", "kind": "reference", "note": "실제로 악용된 취약점 목록"},
+    {"n": 57, "title": "SpaceX 채용 · Security Engineer (Infrastructure) (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8893745002", "kind": "posting", "date": "2026-10-16 게시", "note": "같은 근무지 정보보안 공고 — 연장 근무·현장 출근 같은 문구"}
+  ],
+  "caveat": "SpaceX Network Security Engineering 팀이 직접 쓴 기술 블로그·발표는 찾지 못했습니다. 회사 근거는 이 공고(바스트롭·스타베이스·멤피스에 같은 글)와 같은 팀의 관리자·방화벽 선임·VPN 선임 공고이고, 장비 이름(Palo Alto·Juniper·Panorama·Tailscale·WireGuard)은 그 공고들에 적힌 것입니다. 방화벽·IDS·VPN·메일 보안의 구체 방법은 NIST 지침·RFC·벤더 공식 문서로 '보통 이런 것'을 보였고 예제의 규칙·장비·숫자는 모두 가상입니다. 급여·복리후생은 같은 팀·같은 부서의 캘리포니아 공고에서 옮긴 것입니다. 2026-12-16 기준.",
+  "resources": [
+    {"id": "it-net-intro", "title": "IT 엔지니어를 위한 네트워크 입문", "by": "고재성", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=IT%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A5%BC%20%EC%9C%84%ED%95%9C%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9E%85%EB%AC%B8", "why": "OSI 층·스위칭·라우팅·방화벽·이중화를 현업 눈으로 묶었다. 우대 'OSI 모델'과 ACL 줄의 바탕."},
+    {"id": "hoony-cisco", "title": "후니의 쉽게 쓴 시스코 네트워킹", "by": "진강훈 · 성안당", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9", "why": "스위치·라우터 명령과 ACL 을 따라 해 본다. 우대 'Switch/router ACLs' 줄."},
+    {"id": "nist-800-41", "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy", "by": "NIST · 2009", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final", "why": "방화벽 종류·규칙 순서·정책 관리 수명 주기를 벤더 없이 정리. 방화벽 설정·위협 모델 업무 줄."},
+    {"id": "panos-docs", "title": "PAN-OS Administrator's Guide", "by": "Palo Alto Networks", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.paloaltonetworks.com/pan-os", "why": "구역·보안 정책·App-ID·복호화·HA 를 공식 문서로. 우대 'Palo Alto' 와 방화벽 운영 업무."},
+    {"id": "junos-policy", "title": "Security Policies User Guide for Security Devices (Junos OS)", "by": "Juniper Networks", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.juniper.net/documentation/us/en/software/junos/security-policies/index.html", "why": "SRX 의 구역 쌍 정책과 commit·rollback. 우대 'Juniper' 줄."},
+    {"id": "pa-cert", "title": "Palo Alto Networks Cybersecurity Certification (PCNSE 등)", "by": "Palo Alto Networks", "kind": "course", "lang": "en", "free": false, "level": "실무", "url": "https://www.paloaltonetworks.com/services/education/certification", "why": "선임 공고가 적은 PCNSE 를 포함한 자격 경로. 방화벽 지식을 시험 범위로 정리할 때."},
+    {"id": "jncia-sec", "title": "Juniper JNCIA-SEC", "by": "Juniper Networks", "kind": "course", "lang": "en", "free": false, "level": "입문", "url": "https://www.juniper.net/us/en/training/certification/tracks/security/jncia-sec.html", "why": "SRX 보안 입문 자격 — 선임 공고의 JNCIP-SEC 로 가는 첫 단계."},
+    {"id": "nist-800-94", "title": "NIST SP 800-94 · Guide to Intrusion Detection and Prevention Systems", "by": "NIST · 2007", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://csrc.nist.gov/pubs/sp/800/94/final", "why": "IDS/IPS 의 종류·설치 위치·조정법. 우대 IDS/IPS 줄."},
+    {"id": "suricata", "title": "Suricata User Guide", "by": "OISF", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.suricata.io/en/latest/", "why": "집에서 돌려 볼 수 있는 IDS/IPS — 규칙 쓰기와 경보 읽기 연습."},
+    {"id": "zeek", "title": "Zeek Documentation", "by": "Zeek Project", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.zeek.org/en/master/", "why": "연결·DNS·TLS 로그를 만드는 감시 도구. 우대 NDR 줄의 개념을 손으로."},
+    {"id": "nsm-book", "title": "The Practice of Network Security Monitoring", "by": "Richard Bejtlich · No Starch Press · 2013", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://nostarch.com/nsm", "why": "센서 놓기·데이터 모으기·경보 조사까지 망 감시를 한 권으로. IDS/IPS·NDR·SIEM 줄."},
+    {"id": "nist-800-77", "title": "NIST SP 800-77 Rev. 1 · Guide to IPsec VPNs", "by": "NIST · 2020", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/77/r1/final", "why": "IKE 협상·암호 선택·문제 해결. 우대 'IPsec VPN' 줄."},
+    {"id": "wireguard", "title": "WireGuard: Next Generation Kernel Network Tunnel", "by": "Jason A. Donenfeld", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://www.wireguard.com/papers/wireguard.pdf", "why": "같은 팀 VPN 선임 공고의 Tailscale·WireGuard 바탕을 원 설계로."},
+    {"id": "crs", "title": "OWASP CRS Documentation", "by": "OWASP CRS Project", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://coreruleset.org/docs/", "why": "이상 점수·편집증 수준·예외 쓰기. 우대 '웹 방화벽' 줄."},
+    {"id": "book-http", "title": "모든 개발자를 위한 HTTP 웹 기본 지식 (우리 사이트 책)", "by": "우리 사이트", "kind": "internal", "lang": "ko", "free": true, "level": "입문", "url": "/wiki/http-basic", "why": "WAF 가 읽는 HTTP 요청·응답 원문을 먼저 익힌다."},
+    {"id": "nist-800-177", "title": "NIST SP 800-177 Rev. 1 · Trustworthy Email", "by": "NIST · 2019", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/177/r1/final", "why": "SPF·DKIM·DMARC·메일 암호화를 한 문서로. 우대 '메일 보안' 줄."},
+    {"id": "nist-800-92", "title": "NIST SP 800-92 · Guide to Computer Security Log Management", "by": "NIST · 2006", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://csrc.nist.gov/pubs/sp/800/92/final", "why": "로그 모으기·보관·분석의 기본. 우대 SIEM 줄."},
+    {"id": "sigma", "title": "SigmaHQ/sigma", "by": "SigmaHQ", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/SigmaHQ/sigma", "why": "SIEM 경보 규칙을 도구와 상관없이 쓰는 형식 — 예제 규칙을 읽어 본다."},
+    {"id": "pan-os-python", "title": "pan-os-python", "by": "Palo Alto Networks", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/PaloAltoNetworks/pan-os-python", "why": "방화벽 규칙을 파이썬으로 읽고 고친다. '보안 도구 개발'·Python 자동화 줄."},
+    {"id": "npa-book", "title": "Network Programmability and Automation (2판)", "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/", "why": "파이썬·Ansible·git·API 로 망 장비를 다루는 법. 자동화 줄."},
+    {"id": "py-ipaddress", "title": "ipaddress — IPv4/IPv6 조작 라이브러리", "by": "Python 공식 문서(한국어)", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://docs.python.org/ko/3/library/ipaddress.html", "why": "대역 겹침·포함 검사 — 이 풀이의 규칙 점검 예제를 직접 돌릴 때."},
+    {"id": "tcpip-illustrated", "title": "TCP/IP Illustrated, Volume 1 (2nd ed.)", "by": "Kevin R. Fall · W. Richard Stevens · Addison-Wesley · 2011", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.informit.com/store/tcp-ip-illustrated-volume-1-the-protocols-9780321336316", "why": "패킷 캡처로 프로토콜을 읽는 법. 우대 '네트워크 프로토콜' 줄."},
+    {"id": "threat-modeling", "title": "OWASP Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "네 질문과 STRIDE — '위협 모델·위험 평가' 업무 줄."},
+    {"id": "nist-800-207", "title": "NIST SP 800-207 Zero Trust Architecture", "by": "NIST · 2020", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "why": "요청마다 신원·기기 상태로 판단하는 구조 — NAC·VPN·안전한 해법 짜기 줄."},
+    {"id": "cis-benchmarks", "title": "CIS Benchmarks", "by": "Center for Internet Security", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.cisecurity.org/cis-benchmarks", "why": "윈도우·맥·리눅스 강화 기준표. 자격 '운영체제 강화' 줄."},
+    {"id": "how-linux-works", "title": "How Linux Works (3rd ed.)", "by": "Brian Ward · No Starch Press · 2021", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://nostarch.com/howlinuxworks3", "why": "서비스·사용자·네트워크 설정 — 리눅스 강화의 바탕."},
+    {"id": "nist-800-40", "title": "NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning", "by": "NIST · 2022", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final", "why": "패치를 '예방 정비'로 계획하는 법. 패치·정기 점검 업무 줄."},
+    {"id": "nist-800-128", "title": "NIST SP 800-128 Security-Focused Configuration Management", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final", "why": "기준 설정·변경 통제·감시. 문서화·운영 변경 줄."},
+    {"id": "sre-postmortem", "title": "Site Reliability Engineering — Postmortem Culture", "by": "Google", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://sre.google/sre-book/postmortem-culture/", "why": "변경이 사고를 냈을 때 원인과 재발 방지를 적는 법."}
+  ],
+  "study_path": [
+    {"title": "망 기본기와 ACL", "time": "2~3주", "goal": "OSI 층으로 장애를 나눠 보고, 스위치·라우터 ACL 이 어떤 패킷을 막을지 넣기 전에 말할 수 있다.", "resources": ["it-net-intro", "hoony-cisco", "tcpip-illustrated"], "task": "가상 사무망(사무·서버·손님 세 대역)을 종이에 그리고 ACL 다섯 줄을 짠 뒤, 패킷 열 개가 각각 어떻게 될지 표로 적고 Wireshark 캡처 한 개를 층별로 읽어 본다."},
+    {"title": "방화벽 규칙과 위협 모델", "time": "3~4주", "goal": "구역·주소·앱·동작으로 규칙을 짜고, 가려진 규칙과 너무 넓은 규칙을 찾아내며, 망 그림에 신뢰 경계를 그을 수 있다.", "resources": ["nist-800-41", "panos-docs", "junos-policy", "threat-modeling", "py-ipaddress"], "task": "가상 규칙 30줄을 만들고 ipaddress 로 가림·중복을 찾는 스크립트를 쓴 뒤, 같은 망에 STRIDE 로 위협 다섯 개와 고칠 규칙을 적는다."},
+    {"title": "VPN·NAC", "time": "2~3주", "goal": "IPsec·WireGuard 터널을 세우고 실패 로그를 읽을 수 있으며, 802.1X 흐름을 설명할 수 있다.", "resources": ["nist-800-77", "wireguard", "nist-800-207"], "task": "가상 머신 두 대에 strongSwan 또는 WireGuard 로 터널을 세우고, 일부러 암호 설정을 어긋나게 해 실패 로그와 고친 방법을 노트로 남긴다."},
+    {"title": "탐지·로그·메일·WAF", "time": "3~4주", "goal": "IDS 경보와 연결 기록을 읽어 오탐을 가리고, SIEM 경보 하나와 DMARC 설정을 만들 수 있다.", "resources": ["nist-800-94", "suricata", "zeek", "nsm-book", "nist-800-92", "sigma", "crs", "nist-800-177"], "task": "공개 연습용 pcap 을 Suricata·Zeek 에 넣어 경보와 conn.log 를 뽑고, 그중 하나를 Sigma 규칙으로 옮겨 적는다. 시험용 도메인에 SPF·DMARC 레코드를 써 본다."},
+    {"title": "운영 — 강화·패치·자동화·변경", "time": "3주", "goal": "서버 한 대를 기준표로 강화하고, 패치 순서를 정하고, 벤더 API 로 규칙 보고서를 만들며, 되돌리기가 있는 변경 절차서를 쓸 수 있다.", "resources": ["cis-benchmarks", "how-linux-works", "nist-800-40", "pan-os-python", "npa-book", "nist-800-128", "sre-postmortem", "pa-cert"], "task": "리눅스 VM 에 CIS 항목 열 개를 적용해 예외 이유를 적고, 가상 취약점 목록을 KEV·노출·점수로 줄 세우는 스크립트와 '방화벽 HA 패치' 절차서(되돌리기 포함)를 만든다."}
+  ],
+  "pay": {
+    "summary": "이 공고(텍사스)에는 급여가 없다 — 같은 팀 캘리포니아 VPN 선임은 **Level 3 기본급 $165,000~$235,000**",
+    "rows": [
+      {"label": "같은 팀 Sr. Network Security Engineer (VPN, 호손) · Level 3", "value": "$165,000~$235,000", "amount": 22688, "peer": true, "basis": "공고 · 2026년", "note": "같은 Network Security Engineering 팀 선임판(학사 5년). 막대는 하한, 1달러 1,375원 가정 [6]"},
+      {"label": "같은 회사 Sr. Network Security Engineer (팰로앨토)", "value": "$152,000~$258,000", "amount": 20900, "peer": true, "basis": "공고 · 2026년", "note": "스위칭·라우팅·클라우드 쪽 망 보안 선임, 레벨 구분 없이 한 범위. 막대는 하한 [8]"},
+      {"label": "같은 정보보안 부서 Security Engineer (호손) · Level 1", "value": "$130,000~$155,000", "amount": 17875, "peer": true, "basis": "공고 · 2026년", "note": "이 자리와 같은 레벨 1 보안 엔지니어 — Level 2 는 $150,000~$195,000. 막대는 하한 [9]"}
+    ],
+    "how": "바스트롭·스타베이스·멤피스 공고 모두 급여 문단이 없다 [1][2][3]. 비교 줄은 급여 공개 의무가 있는 캘리포니아의 같은 회사 공고이고, 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [6][8]. 위 두 줄은 선임(5년 이상) 자리라 이 공고(3년)보다 높게 읽힌다 {추론}. 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [6]. 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [10]."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 팀 VPN 선임 호손 공고(2026-07 게시, 12-12 갱신)와 팰로앨토 선임 공고의 '보상과 복리후생' 문단이고 [6][8], 병가처럼 주마다 다른 줄은 뺐다. 텍사스 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX Bastrop 단지 (Texas)",
+    "address": "858 FM 1209, Bastrop, Texas, USA",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽 {추론}",
+    "note": "공고 근무지는 'Bastrop, TX' 뿐이다 [1]. 주소는 Bastrop 의 SpaceX 시설을 텍사스 면허규제국 신고로 옮긴 지역 신문 기사다 [11]. 같은 글이 스타베이스(텍사스)·멤피스(테네시)에도 올라와 있다 [2][3]. 이 팀이 그 건물에 앉는지는 확인하지 않았다 {추론}."
+  }
+}
