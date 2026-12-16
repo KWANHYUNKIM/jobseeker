@@ -1,0 +1,692 @@
+{
+  "id": "spacex-fairings-integration-test-vandenberg",
+  "company": "SpaceX",
+  "role": "통합·시험 엔지니어 — 페어링 (밴던버그)",
+  "team": "Falcon 페어링 정비·재비행 · 캘리포니아 밴던버그 우주군기지",
+  "jobs": [
+    "ats-greenhouse:spacex:8609453002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "팰컨 로켓 맨 위에서 위성을 감싸는 **페어링(로켓 코 덮개, 두 쪽으로 갈라짐)**을 바다에서 건져 와 정비하고, 시험하고, 다시 날리는 현장 엔지니어 자리입니다.[1] 회사는 2019년 말부터 페어링을 다시 날리기 시작해 2025년 2월까지 307개 임무에서 다시 쓴 페어링 반쪽을 실었다고 적었습니다.[3]",
+    "env": "캘리포니아 밴던버그 우주군기지 — 회사 안내서에 따르면 팰컨 9·페어링 정비와 위성 처리 시설(PPF)이 SLC-6 지역 398동에 있고, 발사는 SLC-4E 에서 합니다.[3] 공군 신원 조회·높은 곳/좁은 곳 작업·35파운드 들기·야간·주말 근무가 조건입니다.[1]",
+    "oneline": "코딩 자리가 아니라 **복합재 덮개를 손으로 만지는 기계·전기·유체 엔지니어** 자리입니다. 공학·물리 학사 + 수업 프로젝트·인턴 포함 1년이면 지원선이지만, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][15]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Work on the cutting edge of reusable rocket technology as you develop methods for rapid and reliable processing and re-flight of fairings recovered from the edge of space",
+      "short": "우주 가장자리에서 떨어져 바다에서 건진 페어링을 빠르고 믿을 수 있게 다시 날리는 방법을 만든다.",
+      "why": "페어링은 위성을 대기 마찰·소음에서 지키다가 우주에 닿으면 두 쪽으로 갈라져 떨어지는 덮개입니다.[3] 위키백과가 옮긴 2018년 보도로는 한 벌이 약 600만 달러, 발사 비용의 10% 안팎이라 버리지 않고 다시 쓰는 것이 곧 비용입니다.[6] 회사는 2019년 말부터 다시 날렸고 2025년 2월까지 307개 임무가 다시 쓴 반쪽을 실었습니다.[3]",
+      "actually": {
+        "intro": "공개 자료로 본 페어링 한 쪽이 다시 날기까지입니다.",
+        "items": [
+          "**분리** — 반쪽 둘은 세로 이음매의 기계식 걸쇠로 묶여 있고, 고압 헬륨이 걸쇠를 풀면 공압 푸셔(가스로 미는 장치) 4개가 두 쪽을 밀어낸다.[3]",
+          "**귀환** — 반쪽마다 자세 제어 추력기와 조종 가능한 낙하산을 달아 바다에 천천히 내려앉게 한다.[6]",
+          "**회수** — 한때 그물 배로 공중에서 받았지만 2021년에 그만두고, 물에 떨어진 것을 건져 세척·정비하는 쪽이 더 경제적이라고 판단했다.[6]",
+          "**정비** — 바닷물·열·충격을 받은 반쪽을 세척하고 점검·수리한다.[6] 무엇을 얼마나 고치는지 회사가 공개한 목록은 없다.",
+          "**재봉입** — 정비가 끝난 페어링으로 위성을 L-7일 무렵 세운 채로 감싸고, 격납고에서 눕혀 L-2일쯤 로켓에 붙인다.[3]"
+        ]
+      },
+      "how_far": "'방법을 만든다(develop methods)'가 핵심입니다 — 정해진 정비를 돌리는 것에 더해 **세척·점검·수리 순서를 줄이고 고치는 사람**을 찾습니다.[1] 어떤 손상까지 다시 날려도 되는지의 기준은 설계·구조 조직이 정하고, 이 자리는 현장에서 그 기준을 적용하고 되먹이는 쪽입니다. {추론}",
+      "refs": [1, 3, 6],
+      "study": ["falcon-ug"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide engineering support for fairing refurbishment, testing, and re-flight",
+      "short": "기술자가 페어링을 고치고 시험할 때 엔지니어로서 판단·절차·문제 해결을 맡는다.",
+      "why": "정비(refurbishment)는 기술자가 손으로 하고, 엔지니어는 '이 상태로 진행해도 되나'와 '어떻게 고치나'를 정합니다. 같은 기지 팰컨 공고도 기술자에게 매일 방향을 주는 것을 엔지니어 일로 적었습니다.[2]",
+      "actually": {
+        "intro": "정비 현장에서 엔지니어가 흔히 맡는 일입니다. {추론}",
+        "items": [
+          "**들어온 상태 기록** — 사진·치수·손상 위치를 남겨 다음 비행과 비교한다.",
+          "**작업 지시 묶기** — 어떤 점검과 수리를 어떤 순서로 할지 작업 지시(work order)로 만든다.",
+          "**시험** — 분리 계통(걸쇠·푸셔·헬륨 배관)의 누설·작동 시험, 전기 배선 도통 시험.",
+          "**판정 지원** — 기준을 벗어난 손상이 나오면 부적합으로 올리고 처리안을 같이 만든다(아래 네 번째 업무 줄)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "분리 계통 누설 시험 한 번 (가상 숫자)",
+          "body": "압력 강하 방식 누설량 식 LR(sccm) = V(cc) × ΔP(psi) × 60 ÷ (t(초) × 14.7) 를 썼습니다.[13] 부피 2,000cc 계통이 120초 동안 0.05psi 떨어졌고 합격선이 5sccm 라면:",
+          "lang": "python",
+          "code": "V, dP, t, limit = 2000, 0.05, 120, 5.0\nLR = V * dP * 60 / (t * 14.7)\nprint(f\"누설량 {LR:.2f} sccm (합격선 {limit}) ->\", \"합격\" if LR <= limit else \"불합격\")\n# 누설량 3.40 sccm (합격선 5.0) -> 합격"
+        }
+      ],
+      "how_far": "처음에는 남이 정한 기준과 절차로 판정을 돕고, 익숙해지면 판정 근거를 스스로 쓰는 단계로 갑니다. 회사가 쓰는 실제 합격선은 공개되지 않았습니다. {추론}",
+      "refs": [2, 13],
+      "study": ["nasa-se-handbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and execute procedures for the integration and testing of SpaceX fairing flight hardware and ground support equipment to support both customer and Starlink missions",
+      "short": "페어링 비행 부품과 지상 장비를 조립·시험하는 절차서를 쓰고, 고객·스타링크 임무 모두에 직접 돌린다.",
+      "why": "밴던버그 398동은 팰컨·페어링 정비와 함께 스타링크와 고객 위성 처리 시설(PPF)이 같이 있는 건물입니다.[3] 고객 위성은 PPF 에서, 스타링크는 회사 자체 흐름으로 봉입되므로 두 갈래 절차가 다 필요합니다. {추론}",
+      "actually": {
+        "intro": "회사 안내서가 밝힌 봉입 흐름과 공개 기준에서 절차서가 담는 것입니다.",
+        "items": [
+          "**봉입(encapsulation)** — 위성을 어댑터에 붙인 뒤 페어링 두 쪽으로 **세운 채** 감싸고, 세운 채로 격납고까지 옮긴 다음 눕혀 로켓에 붙인다.[3]",
+          "**시간표** — 위성 단독 작업은 L-7일까지 끝내고, 봉입 뒤 L-2일쯤 로켓과 결합해 처음부터 끝까지 점검한다.[3]",
+          "**지상 지원 장비(GSE)** — 페어링을 들고 돌리고 옮기는 받침·인양 공구, 봉입된 페어링 안으로 조절된 공기를 넣는 덕트 등.[3]",
+          "**절차서 뼈대** — 전제 조건·단계와 기록칸·멈춤 조건·원상 복구.[10][11]",
+          "**바꿀 수 없는 문** — 표준 페어링에는 지름 610mm 문이 하나 있지만, 위성에 문제가 생기면 문이 아니라 격납고로 되돌려 페어링을 벗기는 것이 기본이다.[3]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "회사 안내서로 본 페어링 한 쪽의 한 회차 (정비는 {추론})",
+          "steps": [
+            "회수 · 바다에서 건져 항구로",
+            "입고 점검 · 손상 기록",
+            "세척·수리 · 작업 지시대로",
+            "시험 · 분리 계통·전기",
+            "봉입 · PPF 에서 세운 채 위성 감싸기(L-7일 무렵)",
+            "결합 · 격납고에서 눕혀 로켓에 붙이기(L-2일)",
+            "발사 · 분리 후 바다로"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "고객 위성 쪽은 고객이 정한 요구(청정도·온도·습도)가 붙어서 절차가 더 무겁습니다.[3] 처음에는 기존 절차서를 돌리고 고칠 점을 찾는 데서 시작하고, 절차서를 처음부터 쓰는 경험은 우대 줄로 따로 있습니다.[1]",
+      "refs": [1, 3, 10, 11],
+      "study": ["falcon-ug", "nasa-se-handbook", "smc016"]
+    },
+    {
+      "section": "task",
+      "quote": "Closely collaborate with engineering staff from other departments and highly skilled technicians daily to disposition nonconformances and execute the launch manifest",
+      "short": "다른 부서 엔지니어·숙련 기술자와 매일 부적합을 처리하고, 정해진 발사 일정을 지킨다.",
+      "why": "부적합(nonconformance)은 도면·기준에서 벗어난 상태입니다. 그대로 쓸지·고칠지·버릴지 결정(disposition)해야 그 페어링이 다음 발사에 나갈 수 있어서, 처리 속도가 곧 발사 일정(launch manifest)입니다.[9] 밴던버그 팰컨 발사 상한은 2025년 결정으로 연 50회에서 100회로 늘었습니다.[5]",
+      "actually": {
+        "intro": "공개 기준에서 부적합 처리의 보통 순서입니다.[9]",
+        "items": [
+          "**발견·보고** — 무엇이, 어디서, 기준과 얼마나 다른지 사진·측정값과 함께 적는다.",
+          "**격리** — 판정 전에는 그 부품이 다음 단계로 넘어가지 않게 묶는다.",
+          "**처리 결정** — 그대로 사용(use-as-is)·수리·재작업·폐기 중 하나를, 설계 권한이 있는 사람이 근거와 함께 승인한다.",
+          "**반복 여부** — 같은 부적합이 여러 번 나오면 개별 처리를 넘어 원인 조사와 시정 조치로 간다.[8]"
+        ]
+      },
+      "how_far": "처리 결정의 승인 권한은 보통 설계·품질 조직에 있고, 통합·시험 엔지니어는 **현상을 정확히 적고 처리안을 같이 만드는** 쪽입니다.[9] {추론}",
+      "refs": [5, 8, 9],
+      "study": ["nasa-hdbk-873918", "aero-rci"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage and track multiple priorities while maintaining a focus on executing common program goals (including improving reliability and reducing overall labor hours)",
+      "short": "여러 일을 동시에 관리하면서, 신뢰성은 높이고 페어링 한 벌에 드는 작업 시간은 줄인다.",
+      "why": "회사는 재사용으로 신뢰성을 높이고 설계·절차를 고친다고 적었고[3], 임원들은 2022년에 항공사처럼 빠른 정비 운영을 만든다고 말했습니다.[4] 정비 작업 시간(labor hours)이 줄면 같은 인원으로 더 많은 발사를 받칩니다. {추론}",
+      "actually": {
+        "items": [
+          "**작업 시간 기록** — 반쪽 한 개를 정비하는 데 단계별로 몇 시간이 들었는지 모은다.",
+          "**가장 긴 단계부터** — 시간이 가장 많이 드는 단계의 공구·순서·검사 방법을 바꾼다. {추론}",
+          "**신뢰성 지표** — 같은 부적합이 다시 나오는 비율, 시험 재수행 횟수. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "정비 작업 시간 줄이기 (가상 숫자)",
+          "body": "반쪽 한 개의 단계별 작업 시간을 바꾸기 전·후로 견줍니다.",
+          "lang": "python",
+          "code": "before = {\"세척\": 10, \"외관 점검\": 6, \"외피 보수\": 14, \"분리계통 시험\": 8, \"서류\": 4}\nafter  = {\"세척\": 7,  \"외관 점검\": 6, \"외피 보수\": 9,  \"분리계통 시험\": 8, \"서류\": 2}\nb, a = sum(before.values()), sum(after.values())\nprint(f\"반쪽당 {b}h -> {a}h, {100 * (b - a) / b:.0f}% 감소\")\nfor k in before:\n    if before[k] != after[k]:\n        print(f\"  {k}: {before[k]}h -> {after[k]}h\")\n# 반쪽당 42h -> 32h, 24% 감소\n#   세척: 10h -> 7h\n#   외피 보수: 14h -> 9h\n#   서류: 4h -> 2h"
+        }
+      ],
+      "how_far": "스프레드시트나 짧은 파이썬으로 작업 시간을 모아 그래프로 보여 줄 수 있으면 충분합니다. 회사 내부 도구 이름은 공고에 없습니다. {추론}",
+      "refs": [3, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in an engineering discipline or physics",
+      "short": "공학 계열이나 물리학 학사면 된다 — 전공을 하나로 묶지 않았다.",
+      "why": "페어링 일은 복합재 구조·공압 분리 계통·배선이 섞여 있어 전공을 좁히지 않았습니다.[1][3] 같은 기지 팰컨 공고는 공학 학사만 적었고, 이 공고는 물리학을 더 받습니다.[2]",
+      "how_far": "석사·박사는 요건에도 우대에도 없습니다.[1]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of hands-on experience with mechanical, electrical and/or fluid systems (class projects and/or internship experience qualifies)",
+      "short": "기계·전기·유체 장치를 직접 만져 본 1년 — 수업 프로젝트·인턴도 인정한다.",
+      "why": "현장에서 바로 손을 쓰는 자리라 '직접 만져 봤나'를 봅니다.[1] 괄호 안 문장 덕분에 졸업 예정자도 지원선에 듭니다.",
+      "how_far": "학교 로켓·드론·포뮬러 동아리, 실험실 장비 제작, 설비 인턴이 해당합니다. 복합재를 적층·수리해 봤거나 공압 장치를 다뤄 봤다면 이 공고의 페어링 업무와 바로 이어집니다. 이력서에는 **무엇을 만들고, 어떻게 시험했고, 무엇이 실패해 어떻게 고쳤나**를 숫자로 적습니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to pass Air Force background check for Vandenberg Space Force Base, CA",
+      "short": "근무지가 군 기지라 출입하려면 공군(우주군) 신원 조회를 통과해야 한다.",
+      "why": "밴던버그는 출입이 통제되는 기지이고, 회사 안내서도 기지 출입은 사전 승인·출입증 발급을 거친다고 적었습니다.[3] 공고의 '공군' 은 기지가 우주군 소속으로 바뀌기 전 표현이 남은 것으로 보입니다. {추론}",
+      "how_far": "지원자가 따로 준비할 것은 없고, 범죄 기록 등에 문제가 없어야 합니다. {추론}",
+      "refs": [3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work at elevated heights and/or tight spaces",
+      "short": "높은 작업대 위나 좁은 곳(페어링 안쪽 등)에서 일할 수 있어야 한다.",
+      "why": "표준 페어링은 높이 13.2m, 확장형은 18.7m 입니다.[3] 세운 페어링의 위쪽을 점검하려면 높은 작업대가 필요하고, 밴던버그 PPF 장비 목록에도 사다리·이동식 작업대가 있습니다.[3] 반쪽 안쪽 곡면이나 걸쇠 주변은 몸을 넣어 작업하는 좁은 자리입니다. {추론}",
+      "how_far": "고소 작업 안전 교육(추락 방지 장비 착용)은 보통 회사가 시킵니다. 고소공포가 심하면 맞지 않습니다. {추론}",
+      "refs": [3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to travel, potentially for extended periods of time",
+      "short": "출장을 갈 수 있어야 하고, 길게 다녀올 수도 있다.",
+      "why": "팰컨은 플로리다 두 곳과 밴던버그에서 발사되고, 페어링도 같은 설계를 씁니다.[3] 다른 기지 정비 지원·교육이 출장 사유가 될 수 있습니다. {추론} 같은 기지 팰컨 공고는 '가끔(occasional)' 이라 적었는데 이 공고는 '길게(extended)' 라고 적어 더 무겁습니다.[1][2]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Physical effort including standing, lifting and carrying moderately heavy materials or equipment (up to 35 lbs)",
+      "short": "오래 서 있고, 최대 약 16kg 의 장비를 들고 나를 수 있어야 한다.",
+      "why": "현장 엔지니어라 공구·시험 장비를 직접 옮깁니다.[1] 35파운드는 약 15.9kg 입니다.",
+      "how_far": "그보다 무거운 페어링·지그는 크레인으로 듭니다 — 밴던버그 PPF 에는 35톤 크레인 두 대가 있습니다.[3]",
+      "refs": [1, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Work occasionally performed in an environment requiring exposure to fumes, odors, and noise",
+      "short": "가끔 연기·냄새·소음이 있는 곳에서 일한다.",
+      "why": "복합재 수리에 쓰는 수지·접착제·세척 용제는 냄새와 증기가 나고, 연마·공압 공구는 소음이 큽니다. {추론} 공고는 어떤 물질인지 적지 않았습니다.[1]",
+      "how_far": "보통 환기·보호구(마스크·귀마개)로 다룹니다. 화학 물질 과민이 있다면 면접에서 물어볼 만합니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be available to work extended hours, nights and weekends when required by mission milestones",
+      "short": "발사 일정에 맞춰 길게, 밤에, 주말에도 일할 수 있어야 한다.",
+      "why": "봉입·결합은 발사일을 거꾸로 센 시간표(L-7일, L-2일)를 따릅니다.[3] 발사가 밀리거나 당겨지면 그 앞 작업이 같이 움직입니다. {추론}",
+      "refs": [3]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다.",
+      "why": "로켓 기술은 미국 국무부의 국제 무기 거래 규정(ITAR)이 다루는 품목이라, 기술 자료를 보려면 규정상 '미국인'이어야 합니다.[15]",
+      "how_far": "한국 국적만 있으면 국무부 허가를 따로 받아야 하는데, 공고는 그 가능성만 적었고 회사가 대신 받아 준다는 말은 없습니다.[1] 사실상 영주권 이상이 출발선입니다. {추론}",
+      "refs": [1, 15]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 실력과 자격으로만 뽑는다는 고용 평등 문구.",
+      "why": "미국 회사 공고에 늘 붙는 법적 고지입니다. 바로 위 ITAR 조건은 수출 규정에서 오는 별개 요건이라 이 문구와 함께 적혀 있습니다.[15]",
+      "refs": [15]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 우대 계획을 보고 싶거나, 면접에 편의가 필요하면 이 메일로 연락하라는 안내.",
+      "why": "미국 연방 정부와 계약하는 회사는 장애인 고용 적극 조치 의무가 있어 이런 안내를 답니다.[16] 밴던버그 발사는 정부 임무도 맡습니다.[5]",
+      "refs": [5, 16]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in, or hands-on experience with, one or more of the following: launch vehicle or spacecraft integration; operations in 100,000 class or better clean rooms; test operations with gases/fluids; data acquisition setup and field measurements",
+      "short": "발사체 통합·청정실(Class 100,000 이상) 작업·가스/유체 시험·데이터 수집 장비 설치 중 하나라도 해 봤으면 좋다.",
+      "why": "네 가지가 모두 페어링 현장에 있습니다. 회사 안내서는 위성 처리 시설을 Class 100,000(ISO 8), 봉입된 페어링에 넣는 공기를 Class 10,000(ISO 7)으로 적었고, 분리 계통은 고압 헬륨으로 움직입니다.[3]",
+      "actually": {
+        "items": [
+          "**청정실 등급** — 옛 미국 기준 'Class 100,000' 은 0.5µm 이상 먼지가 공기 1세제곱피트에 10만 개 이하라는 뜻이고, 국제 기준 ISO 8 (1m³ 에 352만 개 이하)과 같은 급이다.[7]",
+          "**청정실 작업 습관** — 방진복, 반입 물품 닦기, 입자 측정. 회사는 PPF 의 온도·습도·청정도를 늘 감시한다고 적었다.[3]",
+          "**가스 시험** — 밴던버그 시설의 질소 공급은 5,000psi, 헬륨은 6,000psi 급이다.[3]",
+          "**데이터 수집(DAQ)** — 센서를 고르고, 잇고, 잡음·접지·샘플링을 맞춰 믿을 수 있는 값을 얻는 일.[12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "입자 측정값을 등급 한도와 견주기 (가상 측정값)",
+          "body": "옛 등급(ft³ 당)을 m³ 당으로 바꾸면 ISO 8 한도와 거의 같습니다.[7]",
+          "lang": "python",
+          "code": "ft3_per_m3 = 35.3147\nprint(\"Class 100,000 ->\", round(100000 * ft3_per_m3), \"개/m3  (ISO 8 한도 3,520,000)\")\nsamples = [1_150_000, 2_480_000, 3_900_000, 2_050_000]\nfor i, s in enumerate(samples, 1):\n    print(f\"지점{i} {s:>9,} 개/m3\", \"합격\" if s <= 3_520_000 else \"불합격 -> 청소·재측정\")\n# Class 100,000 -> 3531470 개/m3  (ISO 8 한도 3,520,000)\n# 지점1 1,150,000 개/m3 합격\n# 지점2 2,480,000 개/m3 합격\n# 지점3 3,900,000 개/m3 불합격 -> 청소·재측정\n# 지점4 2,050,000 개/m3 합격"
+        }
+      ],
+      "how_far": "넷 중 **하나**만 있어도 된다고 적었습니다.[1] 반도체·제약 공장 청정실 경험도 '청정실 작업'으로 설명할 수 있습니다. {추론}",
+      "refs": [1, 3, 7, 12],
+      "study": ["falcon-ug", "ni-meas", "pyvisa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in writing test plans and test procedures",
+      "short": "시험 계획서(무엇을 왜 시험하나)와 절차서(어떻게 하나)를 직접 써 본 경험.",
+      "why": "세 번째 업무 줄의 '절차를 만들고 돌린다'를 바로 해낼 수 있는지 봅니다.[1] 같은 기지 팰컨 공고에도 같은 우대 줄이 있습니다.[2]",
+      "actually": {
+        "intro": "공개 기준에서 둘의 차이입니다.[10][11]",
+        "items": [
+          "**시험 계획** — 무엇을 검증하나(요구 사항), 어떤 시험으로, 합격 기준은, 필요한 장비·인원.",
+          "**시험 절차** — 단계별 동작·측정·기록칸·멈춤 조건.",
+          "**인증 시험과 인수 시험** — 설계가 맞는지 보는 시험(인증)과, 만든 개체에 결함이 없는지 보는 시험(인수)을 구분한다.[11] 다시 쓰는 페어링은 비행마다 인수 시험 쪽 점검을 되풀이하는 셈이다. {추론}"
+        ]
+      },
+      "refs": [1, 2, 10, 11],
+      "study": ["smc016", "nasa-se-handbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience interacting with CAD software and large CAD models",
+      "short": "CAD 프로그램과 큰 조립 모델(수천 개 부품)을 열어 보고 다뤄 본 경험.",
+      "why": "손상 위치를 도면과 맞춰 보고, 지그·받침 같은 지상 장비가 페어링과 부딪히지 않는지 확인하려면 3D 모델을 봐야 합니다. {추론} 페어링 안 위성 공간(keep-in volume)도 회사가 모델 파일로 내려받게 제공합니다.[3]",
+      "how_far": "'설계'가 아니라 **'다뤄 본(interacting)'** 경험입니다.[1] 큰 조립 모델을 열고, 단면을 자르고, 치수를 재고, 부품을 찾는 수준이면 출발선입니다. 어떤 CAD 를 쓰는지는 공고에 없습니다. {추론}",
+      "refs": [1, 3]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with high pressure systems, crane operations, or large structure test stands",
+      "short": "고압 계통·크레인 작업·큰 구조물 시험대 중 하나를 다뤄 본 경험.",
+      "why": "페어링 분리는 고압 헬륨으로 걸쇠를 풀고 푸셔를 밀고[3], 13m 넘는 반쪽은 크레인으로 듭니다 — 밴던버그 PPF 의 크레인은 35톤급 두 대입니다.[3]",
+      "actually": {
+        "items": [
+          "**고압** — 압력 시험 전 통제 구역 설정, 단계별 가압, 누설 확인. {추론}",
+          "**크레인** — 직접 운전보다 인양 계획(무게중심·매달기 각도·신호수·통제 구역)을 세우고 확인하는 것이 엔지니어 몫. 줄 각도가 눕을수록 줄 하나에 걸리는 힘이 커진다.[14]",
+          "**구조물 시험대** — 큰 구조물을 고정하고 하중·압력을 걸어 변형을 재는 장치. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "두 다리 슬링 — 수평각별 다리 하나의 힘 (가상 1,000kg)",
+          "body": "다리 하나의 힘 = 무게 ÷ (2 × sin 수평각). 각 정의는 공개 규정을 따랐습니다.[14]",
+          "lang": "python",
+          "code": "import math\nW = 1000\nfor deg in (90, 60, 45, 30):\n    print(f\"수평각 {deg}° -> 다리 하나 {W / (2 * math.sin(math.radians(deg))):.0f} kgf\")\n# 수평각 90° -> 다리 하나 500 kgf\n# 수평각 60° -> 다리 하나 577 kgf\n# 수평각 45° -> 다리 하나 707 kgf\n# 수평각 30° -> 다리 하나 1000 kgf"
+        }
+      ],
+      "refs": [3, 14],
+      "study": ["osha-1910-184", "sutton-rpe"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to rapidly change roles and responsibilities while working in a high-paced, challenging work environment",
+      "short": "빠르게 돌아가는 현장에서 맡은 일이 자주 바뀌어도 금방 옮겨 탈 수 있어야 한다.",
+      "why": "한 사람이 정비 지원·봉입 절차·부적합 처리를 오가는 자리입니다.[1] 회사 임원은 2022년에 닷새에 한 번 발사를 목표로 항공사 같은 운영을 만든다고 말했습니다.[4]",
+      "refs": [1, 4]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work well in a team environment and ability to communicate clearly and accurately with a wide range of people",
+      "short": "기술자·설계자·고객 담당까지 여러 사람과 같은 사실을 정확하게 주고받을 수 있어야 한다.",
+      "why": "이 자리는 현장 기술자와 다른 부서 엔지니어 사이에 서서 매일 부적합을 처리합니다.[1] 부적합·이상 보고가 흐려지면 판단이 늦어집니다.[9]",
+      "refs": [1, 9]
+    },
+    {
+      "section": "preference",
+      "quote": "Problem solving and critical thinking skills",
+      "short": "처음 보는 손상·고장 앞에서 원인을 좁히고 근거로 판단하는 힘.",
+      "why": "다시 쓰는 페어링은 비행마다 받은 손상이 다릅니다.[3] 우주업계 원인 조사 지침은 페어링 분리 실패가 재발한 사례를 들며, 증거 보존 → 원인 후보 나열 → 검증 순서를 권합니다.[8]",
+      "how_far": "면접에서는 보통 '겪은 문제 하나를 어떻게 좁혔나'를 묻습니다 — 가설·확인 방법·결과를 순서대로 말할 수 있으면 됩니다. {추론}",
+      "refs": [3, 8],
+      "study": ["aero-rci"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "책상보다 현장에서 직접 만지고 고치는 것이 즐거운 사람[1]",
+      "복합재 적층·수리나 공압 장치를 다뤄 본 사람",
+      "같은 작업을 반복하며 시간을 줄이는 방법을 찾는 것이 재밌는 사람[1]",
+      "청정실·고압 가스 같은 규칙이 엄한 환경에 익숙한 사람[3]"
+    ],
+    "hard": [
+      "ITAR — 미국 시민·영주권자 등만 지원할 수 있다[1][15]",
+      "야간·주말·장시간 근무, 길게 걸릴 수 있는 출장[1]",
+      "높은 곳·좁은 곳, 연기·냄새·소음[1]",
+      "코딩 위주 개발 자리를 찾는다면 맞지 않는다"
+    ]
+  },
+  "interview": [
+    {
+      "q": "회수한 페어링 반쪽에 처음 보는 표면 손상이 있습니다. 무엇부터 하겠어요?",
+      "a": "상태 기록·격리·부적합 보고·처리 결정 순서.[9]"
+    },
+    {
+      "q": "반쪽 한 개의 정비 시간을 20% 줄이라면 어디서부터 보겠어요?",
+      "a": "단계별 작업 시간 기록, 가장 긴 단계부터.[1] {추론}"
+    },
+    {
+      "q": "Class 100,000 청정실이란 무슨 뜻이고, 그 안에서 무엇을 조심하나요?",
+      "a": "0.5µm 이상 입자 수 기준과 반입·복장 규칙.[3][7]"
+    },
+    {
+      "q": "페어링 분리 계통의 누설 시험 절차서를 쓴다면 무엇을 꼭 넣겠어요?",
+      "a": "전제 조건·가압 단계·합격선·멈춤 조건·원상 복구.[3][10][13]"
+    },
+    {
+      "q": "같은 손상이 여러 반쪽에서 반복됩니다. 어떻게 하겠어요?",
+      "a": "개별 처리에서 원인 조사·시정 조치로.[8]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Integration & Test Engineer (Fairings) (Vandenberg, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8609453002?gh_jid=8609453002",
+      "kind": "posting",
+      "date": "2026-07-08 게시",
+      "note": "업무 5·자격 2·우대 7·추가 요건(기지 신원 조회·고소/협소·출장·35lbs·연기/소음·야간/주말)·급여 Level 1 $100k~117.5k, Level 2 $115k~140k·보상·복리후생·ITAR"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX 채용 · Integration & Test Engineer (Falcon) (Vandenberg, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8771149002?gh_jid=8771149002",
+      "kind": "posting",
+      "date": "2026-09-02 게시",
+      "note": "같은 기지 팰컨 1단 — 기술자에게 매일 방향 제시, 시험 계획·절차 우대, 가끔 출장, 급여 Level 1 $100k~130k, Level 2 $115k~160k"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX · Falcon User's Guide (2025-05)",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "kind": "company",
+      "date": "2025-05",
+      "note": "1장 재사용 실적(페어링 2019년 말부터, 2025-02 까지 307개 임무), 2장 페어링 분리(걸쇠·헬륨·공압 푸셔 4개), 4장 페어링 크기(5.2m·13.2m, 확장형 18.7m)·문 610mm·봉입 후 접근, 5장 청정도 표(PPF Class 8, 페어링 공급 공기 Class 7), 8장 밴던버그 398동(팰컨 9·페어링 정비, 스타링크·PPF), 10장 L-7 봉입·L-2 결합·세운 채 봉입, PPF 크레인 35톤·질소 5,000psi·헬륨 6,000psi"
+    },
+    {
+      "n": 4,
+      "title": "Aviation Week · SpaceX Building Airline-Type Flight Ops For Launch",
+      "url": "https://aviationweek.com/defense-space/space/spacex-building-airline-type-flight-ops-launch",
+      "kind": "news",
+      "date": "2022-06-10",
+      "note": "SpaceX 부사장들 인터뷰 — 항공사 같은 정비 운영, 닷새 한 번 발사 목표"
+    },
+    {
+      "n": 5,
+      "title": "Federal Register · Record of Decision — Falcon Launch Program at Vandenberg SFB",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2025-12-08/html/2025-22193.htm",
+      "kind": "reference",
+      "date": "2025-12-08",
+      "note": "미 공군부 결정 — 연 50회 → 연 100회, 정부·상업 발사 수요"
+    },
+    {
+      "n": 6,
+      "title": "Wikipedia · SpaceX fairing recovery program",
+      "url": "https://en.wikipedia.org/wiki/SpaceX_fairing_recovery_program",
+      "kind": "reference",
+      "note": "추력기·조종 낙하산 귀환, 그물 회수 2021년 중단, 세척·정비 후 재사용이 더 경제적, 페어링 한 벌 약 600만 달러(2018 Spaceflight Now 인용)"
+    },
+    {
+      "n": 7,
+      "title": "Wikipedia · Cleanroom",
+      "url": "https://en.wikipedia.org/wiki/Cleanroom",
+      "kind": "reference",
+      "note": "ISO 14644-1 등급표(ISO 7 = 352,000, ISO 8 = 3,520,000 개/m³, 0.5µm 이상)와 FED-STD-209E 대응(Class 10,000·100,000)"
+    },
+    {
+      "n": 8,
+      "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (MAIW 2014)",
+      "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+      "kind": "reference",
+      "date": "2014-05",
+      "note": "우주업계 원인 조사 지침 — 페어링 분리 실패 재발 예, 초기 조치·원인 분석·시정 조치 단계"
+    },
+    {
+      "n": 9,
+      "title": "NASA-HDBK-8739.18 · Procedural Handbook for Problems, Nonconformances, and Anomalies",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873918",
+      "kind": "reference",
+      "note": "문제·부적합·이상의 보고·처리·원인 판단 절차"
+    },
+    {
+      "n": 10,
+      "title": "NASA · Systems Engineering Handbook",
+      "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+      "kind": "reference"
+    },
+    {
+      "n": 11,
+      "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "kind": "reference",
+      "date": "2014-09-05",
+      "note": "미 공군 우주 시험 기준 — 인증 시험·인수 시험"
+    },
+    {
+      "n": 12,
+      "title": "NI · Measurement Fundamentals",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "kind": "reference",
+      "note": "데이터 수집 기초 — 센서·접지·잡음·샘플링"
+    },
+    {
+      "n": 13,
+      "title": "Cincinnati Test Systems · Leak Rate Calculator & Formula",
+      "url": "https://cincinnati-test.com/leak-rate-calculator",
+      "kind": "reference",
+      "note": "압력 강하 누설량 식 LR = V·ΔP·60 / (t·14.7)(제조사 자료)"
+    },
+    {
+      "n": 14,
+      "title": "eCFR · 29 CFR 1910.184 Slings",
+      "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-N/section-1910.184",
+      "kind": "reference",
+      "note": "슬링 다리 각도의 정의, 사용 전 점검"
+    },
+    {
+      "n": 15,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 회사의 장애인 고용 적극 조치"
+    },
+    {
+      "n": 17,
+      "title": "SpaceX 채용 · Integration & Test Engineer (Starlink) (Redmond, WA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8945237002",
+      "kind": "posting",
+      "date": "2026-11-16 게시",
+      "note": "같은 직함 — 기본급 Level 1 $100k~135k, Level 2 $115k~165k"
+    },
+    {
+      "n": 18,
+      "title": "California Labor Code § 432.3",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+    }
+  ],
+  "caveat": "밴던버그 페어링 팀이 직접 낸 발표·글은 찾지 못했습니다. 회사 근거는 이 공고, 같은 기지 팰컨 공고, 같은 직함의 스타링크 공고, 회사의 팰컨 사용자 안내서(2025)와 부사장들의 2022년 인터뷰입니다. 페어링 귀환·회수 방식과 한 벌 값은 위키백과가 보도를 옮긴 것이고 회사 발표가 아닙니다 — 회수 방식은 그 뒤 바뀌었을 수 있습니다. 정비 단계·부적합 처리·시험 절차의 구체 모양은 NASA·미 공군·Aerospace Corporation 의 공개 기준으로 '보통 이런 것'을 보였습니다. 예시 코드의 숫자(부피·압력·작업 시간·입자 수·무게)는 모두 가상입니다. 한국어로 된 발사체 실무 책은 존재를 확인하지 못해 싣지 않았습니다.",
+  "resources": [
+    {
+      "id": "falcon-ug",
+      "title": "Falcon User's Guide",
+      "by": "SpaceX · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.spacex.com/assets/media/falcon-users-guide-2025-05-09.pdf",
+      "why": "회사가 직접 쓴 팰컨 설명서. 2장(페어링 분리)·4장(페어링 크기·문)·5장(청정도 표)·10장(봉입 순서)만 읽어도 이 공고 업무의 흐름이 잡힌다."
+    },
+    {
+      "id": "nasa-se-handbook",
+      "title": "NASA Systems Engineering Handbook",
+      "by": "NASA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+      "why": "통합·검증·형상 관리의 말과 순서. 절차서와 시험 계획을 쓰는 업무·우대 줄의 바탕."
+    },
+    {
+      "id": "smc016",
+      "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "by": "미 공군 우주미사일체계센터 · 2014",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "why": "발사체 시험의 종류(인증·인수)와 수준을 정한 공개 기준. 시험 계획서에 무엇을 적어야 하나를 배운다."
+    },
+    {
+      "id": "nasa-hdbk-873918",
+      "title": "NASA-HDBK-8739.18 — Problems, Nonconformances, and Anomalies",
+      "by": "NASA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873918",
+      "why": "부적합을 보고하고 처리하는 절차. 업무 넷째 줄 '부적합 처리(disposition)'의 교과서."
+    },
+    {
+      "id": "aero-rci",
+      "title": "Root Cause Investigation Best Practices Guide (MAIW 2014 발표)",
+      "by": "The Aerospace Corporation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+      "why": "우주업계의 원인 조사 순서와 기법. 페어링 분리 실패 사례가 들어 있어 '문제 해결' 우대 줄을 준비할 때 먼저 본다."
+    },
+    {
+      "id": "ni-meas",
+      "title": "Measurement Fundamentals",
+      "by": "NI",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "why": "센서·접지·잡음·샘플링 같은 측정 기초 연재. 우대 줄 '데이터 수집 장비 설치·현장 측정'의 입문."
+    },
+    {
+      "id": "pyvisa",
+      "title": "PyVISA documentation",
+      "by": "PyVISA 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "why": "계측기를 파이썬으로 조종하는 라이브러리. 시험 장비 측정값을 자동으로 받아 합격선과 비교하는 도구를 만들 때."
+    },
+    {
+      "id": "osha-1910-184",
+      "title": "29 CFR 1910.184 — Slings",
+      "by": "미국 산업안전보건청(OSHA) · eCFR",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-N/section-1910.184",
+      "why": "슬링 각도·점검·사용 규칙의 원문. 우대 줄 '크레인 작업'의 기본 규칙."
+    },
+    {
+      "id": "fortescue-sse",
+      "title": "Spacecraft Systems Engineering (4th ed.)",
+      "by": "Peter Fortescue · Graham Swinerd · John Stark · Wiley · 2011",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.wiley.com/en-us/Spacecraft+Systems+Engineering%2C+4th+Edition-p-9780470750124",
+      "why": "구조·추진·전기 계통이 어떻게 맞물리는지와 조립·시험 장(章). 업무 '통합·시험'과 발사체 통합 우대 줄에 닿는다."
+    },
+    {
+      "id": "sutton-rpe",
+      "title": "Rocket Propulsion Elements (9th ed.)",
+      "by": "George P. Sutton · Oscar Biblarz · Wiley · 2016",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.wiley.com/en-us/Rocket+Propulsion+Elements%2C+9th+Edition-p-9781118753651",
+      "why": "가압 가스·배관·밸브를 다루는 표준 교과서. 우대 줄 '가스·유체 시험·고압 계통'을 깊게 볼 때."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "페어링이 어떻게 쓰이고 돌아오나 알기",
+      "time": "1주",
+      "goal": "분리 → 귀환 → 회수 → 정비 → 봉입 → 결합의 흐름과 밴던버그 시설을 말로 설명할 수 있다.",
+      "resources": ["falcon-ug"],
+      "task": "사용자 안내서 2·4·5·10장을 읽고, 페어링 반쪽 하나의 한 회차를 단계 8개 이하의 흐름도로 그린다. 단계마다 '누가 무엇을 확인하나'와 청정도 등급을 한 줄씩 단다."
+    },
+    {
+      "title": "절차서와 시험 계획 쓰기",
+      "time": "2~3주",
+      "goal": "전제 조건·단계·기록칸·멈춤 조건·원상 복구가 있는 시험 절차서를 쓴다.",
+      "resources": ["nasa-se-handbook", "smc016"],
+      "task": "공기 압축기와 공압 실린더(또는 자전거 펌프와 튜브)를 가상의 '분리 계통'으로 정하고, 압력 강하 누설 시험의 시험 계획 1쪽과 절차서 2쪽을 쓴다. 합격선과 멈춤 조건을 숫자로 적는다."
+    },
+    {
+      "title": "측정과 데이터",
+      "time": "2~4주",
+      "goal": "센서 값을 받아 기록하고 합격선과 자동 비교할 수 있다.",
+      "resources": ["ni-meas", "pyvisa"],
+      "task": "아두이노와 압력 센서로 1초마다 값을 기록하고, 파이썬으로 누설량 계산과 합격/불합격 판정을 내는 작은 보고서를 만든다. 같은 방식으로 가상 입자 측정값을 ISO 8 한도와 견주는 표도 만든다."
+    },
+    {
+      "title": "부적합 처리와 작업 시간 줄이기",
+      "time": "1~2주",
+      "goal": "부적합 보고서를 쓰고, 반복 문제의 원인을 좁히고, 작업 시간 개선을 숫자로 보인다.",
+      "resources": ["nasa-hdbk-873918", "aero-rci"],
+      "task": "3단계에서 '불합격'이 난 가상 사례로 부적합 보고서(현상·사진·측정값·처리 제안)를 쓰고 5 Whys 로 원인을 좁힌다. 가상 정비 단계 5개의 작업 시간 표를 만들어 가장 긴 단계를 줄이는 개선안과 전·후 비교를 적는다."
+    },
+    {
+      "title": "인양·고압 안전과 계통 지식 (선택)",
+      "time": "계속",
+      "goal": "인양 계획의 하중 계산과 고압 가스 계통의 기본 위험을 설명할 수 있다.",
+      "resources": ["osha-1910-184", "fortescue-sse", "sutton-rpe"],
+      "task": "가상의 1톤 곡면 구조물(페어링 반쪽 같은 것)을 두 다리 슬링으로 드는 인양 계획 1쪽(무게중심·각도·다리 하중·통제 구역)을 쓰고, 헬륨 가압 계통 그림에서 위험 지점 5곳을 표시한다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 기본급 **Level 1 연 $100,000~$117,500**, **Level 2 연 $115,000~$140,000** 가 적혀 있다 — 같은 기지 팰컨 공고보다 상한이 낮다",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $100,000 ~ $117,500",
+        "amount": 13750,
+        "basis": "공고 · 2026년",
+        "note": "밴던버그 근무 기준 기본급. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $115,000 ~ $140,000",
+        "amount": 15813,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 위 등급. 막대는 하한 [1]"
+      },
+      {
+        "label": "같은 기지 Integration & Test Engineer (Falcon)",
+        "value": "연 $100,000 ~ $160,000 (Level 1~2)",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "Level 1 $100k~130k, Level 2 $115k~160k. 막대는 하한 [2]"
+      },
+      {
+        "label": "같은 직함 (Starlink, 레드먼드)",
+        "value": "연 $100,000 ~ $165,000 (Level 1~2)",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "Level 1 $100k~135k, Level 2 $115k~165k. 막대는 하한 [17]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [18]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정하고, 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 '수 있다'고만 적혀 있다 [1]. 하한은 같은 직함끼리 같고 상한만 다르다. 이 공고가 7월 게시라 그 뒤 범위가 바뀌었을 수 있다 {추론}. 비상장사라 회사 전체 평균 급여 공시는 없고, 한국 연봉과는 나라·세금 기준이 달라 견주지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강 보험", "detail": "의료·안과·치과" },
+      { "name": "은퇴 연금", "detail": "401(k)" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상" },
+      { "name": "병가", "detail": "회사 정책에 따라 적립(법 기준 이상)" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "주식", "detail": "장기 보상(주식·장기 현금) 대상일 수 있음, 직원 주식 구매 제도(ESPP)로 할인 구매" },
+      { "name": "기타", "detail": "재량 보너스 가능, 여러 할인·혜택" }
+    ],
+    "note": "공고의 '보상과 복리후생' 문단을 옮겼다 [1]. 같은 기지 팰컨 공고에도 같은 문구가 있다 [2]. 금액·매칭 비율은 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 밴던버그 — SLC-6 지역 398동 (팰컨 9·페어링 정비)",
+    "address": "Building 398, Space Launch Complex 6, Vandenberg Space Force Base, California, USA",
+    "map_url": "https://map.naver.com/p/search/Vandenberg%20Space%20Launch%20Complex%206",
+    "near": "기지 남쪽 — SLC-4 에서 남남서쪽 약 3.5마일, 발사장 SLC-4E, 발사 관제는 북쪽 약 7마일 [3]",
+    "note": "공고 근무지는 'Vandenberg, CA' 다 [1]. 398동이 팰컨 9·페어링 정비와 스타링크·위성 처리 시설(PPF)을 맡는다는 것과 시설 배치는 회사 사용자 안내서에서 옮겼다 [3]. 기지 안이라 도로명 주소는 공개 자료에서 찾지 못했고, 이 자리가 실제로 어느 건물에서 일하는지도 공고에 없다 {추론}."
+  }
+}
