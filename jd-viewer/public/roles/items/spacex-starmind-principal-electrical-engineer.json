@@ -1,0 +1,1045 @@
+{
+ "id": "spacex-starmind-principal-electrical-engineer",
+ "company": "SpaceX",
+ "role": "Principal Electrical Engineer, AI Satellites (Starmind)",
+ "team": "Starmind(AI 위성) 탑재체 엔지니어링 — 궤도 데이터센터의 연산 전자 장비·메모리·네트워크 기판을 설계하는 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8816454002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드(Starmind)의 **연산·메모리·네트워크 전자 기판(PCB)을 개념부터 궤도 위 성능까지 끝까지 책임지는 수석 하드웨어 설계** 자리입니다 — 부품 고르기·회로도·기판 층 구성·배선·첫 전원 넣기(브링업)·생산·시험까지.[1]",
+  "env": "텍사스 배스트롭(Bastrop) 공장입니다.[1] 회사가 밝힌 첫 위성 AI1 은 평균 120kW·최대 150kW 의 연산을 하고 약 600km 궤도를 돕니다.[5][6] 팀은 비행 컴퓨터·전원부터 맞춤 연산 장비·메모리·네트워크까지 거의 모두 직접 만든다고 적었습니다.[1]",
+  "oneline": "소프트웨어가 아니라 **고속 디지털·혼성 신호 기판 설계** 자리입니다. 문턱은 회로·전자 제품 설계 경력 **10년 이상**과 ITAR(미국 수출 통제) 신분 조건입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Rapidly develop high-reliability electronics for satellites and spacecraft.",
+   "short": "위성·우주선에 들어가 고장 없이 오래 도는 전자 장비를 빠른 주기로 만들어 내는 일.",
+   "why": "스타민드 탑재체 팀은 위성의 연산 전자 장비·메모리·네트워크를 직접 설계해 필요한 연산 규모를 맞춘다고 밝혔습니다.[1] 회사는 배스트롭에 위성 수천 대를 만들 공장을 계획한다고 알려져[7], 한 번 만들고 끝나는 장비가 아니라 대량 생산할 설계입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**빠르게(rapidly)** — 같은 스타민드 조직의 다른 공고는 문제를 같은 날 다음 판에 반영한다고 적었습니다.[4] 기판도 여러 판(리비전)을 짧게 돌리며 고칩니다 {추론}.",
+     "**높은 신뢰성** — 궤도에 오른 뒤에는 고칠 수 없어서 부품을 정격보다 낮게 쓰고(디레이팅) 환경 시험을 거칩니다.[24][25]",
+     "**범위** — 공고는 전력전자·고속 디지털·혼성 신호·항전·네트워킹·맞춤 연산 전자 장비를 이 조직의 하드웨어로 들었습니다.[1]"
+    ]
+   },
+   "how_far": "이 자리는 수석(Principal)이라 기판 한 장이 아니라 연산 탑재체 전자 장비 묶음의 설계 방향을 잡는 위치로 읽힙니다 {추론}. 최소선은 새 제품 기판을 개념부터 양산까지 여러 판 끌고 간 이력입니다.[1]",
+   "refs": [
+    1,
+    4,
+    7,
+    24,
+    25
+   ],
+   "study": [
+    "eee-inst",
+    "smc016"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive system trades, requirements capture, component selection, analysis, schematic capture, PCB layout, prototyping, hardware bring-up, debugging,\ndocumentation, manufacturing, test, and on-orbit performance of complex electrical designs",
+   "short": "선택지 비교 → 요구 숫자 정하기 → 부품·회로도·기판 → 시제품에 첫 전원 → 디버깅 → 생산·시험 → 궤도 성능까지 한 사람이 끌고 가는 일.",
+   "why": "공고는 이 팀 엔지니어가 하드웨어의 **전 생애 주기**를 맡는다고 적었습니다.[1] 회로도만 그리고 넘기는 자리가 아니라는 뜻입니다.",
+   "flows": [
+    {
+     "caption": "공고에 적힌 순서 그대로[1]",
+     "steps": [
+      "시스템 트레이드 · 요구 사항",
+      "부품 선정 · 분석",
+      "회로도 · 기판 배치·배선",
+      "시제품 · 브링업 · 디버깅",
+      "문서 · 생산 · 시험",
+      "궤도 위 성능"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**트레이드** — 예를 들어 메모리를 칩으로 붙일지 모듈로 꽂을지, 신호를 몇 Gbps 로 몇 가닥 보낼지를 전력·면적·신뢰성으로 견줍니다 {추론}.",
+     "**분석** — 전원 예산, 신호·전원 무결성(SI/PI — 신호가 찌그러지지 않고 전원이 흔들리지 않는지), 열, 부품 여유를 계산합니다.[13][14]",
+     "**브링업(bring-up)** — 새로 받은 기판에 처음 전원을 넣고 전압·클록·리셋 순서부터 하나씩 살려 보는 일입니다 {추론}.",
+     "**궤도 위 성능** — 쏘아 올린 뒤 원격 측정으로 계산과 실제를 견주고 다음 판에 반영합니다 {추론}."
+    ]
+   },
+   "how_far": "최소선은 이 여섯 칸을 모두 '내가 직접 한 것'으로 말할 수 있는 제품 하나입니다 {추론}. 시험 자동화 같은 일부는 같은 조직의 시험 엔지니어가 함께 맡습니다.[3][4]",
+   "refs": [
+    1,
+    3,
+    4,
+    13,
+    14
+   ],
+   "study": [
+    "johnson-hsdd",
+    "bogatin",
+    "kicad"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Get hands-on and support hardware through production, satellite integration, and flight",
+   "short": "책상에서 끝내지 않고, 내 기판이 생산·위성 조립·비행을 거치는 동안 직접 손대고 문제를 푸는 일.",
+   "why": "같은 배스트롭 스타민드 조직의 전기 시험 공고는 시험 결과를 설계 엔지니어에게 되돌려 준다고 적었습니다.[3] 그 되돌림을 받아 고치는 쪽이 이 자리입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**생산** — 첫 생산품에서 납땜 불량·부품 뒤바뀜 같은 문제를 조립 합격 기준(IPC-A-610)으로 가립니다.[29]",
+     "**위성 조립(integration)** — 기판이 다른 장비와 붙었을 때 생기는 접지·잡음·통신 문제를 같이 찾습니다 {추론}.",
+     "**비행** — 원격 측정 값이 이상하면 원인을 기판 수준까지 좇습니다 {추론}."
+    ]
+   },
+   "how_far": "오실로스코프·전원 공급기·로직 분석기로 문제 기판을 직접 재고, 재작업 지시를 낼 수 있어야 합니다 {추론}.",
+   "refs": [
+    3,
+    29
+   ],
+   "study": [
+    "ipc-a-610"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Determine layer stackup, perform component package selection, component placement, routing feasibility studies, and signal routing of digital, analog, RF, and power conversion of PCBs",
+   "short": "기판을 몇 층으로 어떻게 쌓을지, 부품 포장(패키지)과 자리를 정하고, 디지털·아날로그·RF·전원 배선을 직접 긋는 일.",
+   "why": "큰 회사에서는 회로 설계자와 기판 배선 담당(레이아웃 엔지니어)이 나뉘는 경우가 많은데 {추론}, 이 공고는 층 구성과 배선까지 이 자리의 일로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**층 구성(stackup)** — 신호층·접지층·전원층의 순서와 두께, 재료의 유전율을 정합니다. 이것이 배선의 특성 임피던스(신호가 느끼는 저항값, 보통 50Ω·차동 100Ω 근처)를 결정합니다.[11][13]",
+     "**패키지 고르기** — 같은 칩도 BGA·QFN 처럼 포장이 여럿이라 배선이 빠져나올 수 있는지(팬아웃)·열·검사 방법을 보고 고릅니다 {추론}.",
+     "**배치·배선 가능성 검토** — 본 배선 전에 고속 신호가 몇 층·몇 개 비아로 빠져나올 수 있는지 먼저 봅니다 {추론}.",
+     "**네 종류의 배선** — 디지털(길이 맞추기), 아날로그(잡음 피하기), RF(임피던스·손실), 전원(전류 폭·열).[11][15]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "선 굵기만 바꿔도 임피던스가 바뀐다",
+     "body": "IPC-2141 의 마이크로스트립(바깥층 배선) 근사식에 가상의 층 구성(유전체 0.10mm, 동박 35µm, 유전율 3.7)을 넣은 결과입니다(직접 돌린 출력). 이 근사식은 오차가 최대 7% 정도라 실제 설계는 전자기장 계산 도구로 확인합니다.[17]",
+     "lang": "python",
+     "code": "import math\ndef z0(w, h, t, er):\n    return 87 / math.sqrt(er + 1.41) * math.log(5.98 * h / (0.8 * w + t))\nfor w in (0.10, 0.18, 0.30):\n    print(f'w={w:.2f} mm -> Z0 = {z0(w, 0.10, 0.035, 3.7):.1f} ohm')\n# w=0.10 mm -> Z0 = 63.5 ohm\n# w=0.18 mm -> Z0 = 46.4 ohm\n# w=0.30 mm -> Z0 = 29.9 ohm"
+    }
+   ],
+   "how_far": "고속 메모리와 SerDes 가 있는 8층 이상 기판의 층 구성을 직접 정하고 임피던스 목표를 제조사와 맞춰 본 경험이 최소선으로 보입니다 {추론}. FPGA 회사의 기판 설계 지침에 층·비아·메모리 배선 규칙이 공개돼 있습니다.[11]",
+   "refs": [
+    1,
+    11,
+    13,
+    15,
+    17
+   ],
+   "study": [
+    "ug583",
+    "bogatin",
+    "johnson-hsdd",
+    "jsi-pcb"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Library creation and maintenance",
+   "short": "회로도 기호·기판 발자국(풋프린트)·3D 모형 같은 부품 라이브러리를 만들고 틀리지 않게 관리하는 일.",
+   "why": "부품 발자국이 0.1mm 만 틀려도 기판 전체를 다시 만들어야 합니다 {추론}. 업계는 표면 실장 부품 발자국의 치수와 이름 짓는 법을 IPC-7351 로 맞춥니다.[9]",
+   "actually": {
+    "items": [
+     "**발자국(land pattern)** — 부품 데이터시트 치수로 납땜 자리를 그립니다. IPC-7351B 는 밀도에 따라 고를 수 있게 한 부품에 세 가지 크기를 둡니다.[9]",
+     "**이름 규칙** — 같은 규칙으로 이름을 지어야 중복·혼동이 없습니다.[9]",
+     "**관리** — 부품 단종·대체품, 회로도 기호의 핀 번호 검증, 제조사 부품 번호 연결을 챙깁니다 {추론}."
+    ]
+   },
+   "how_far": "새 부품 하나를 데이터시트에서 기호·발자국·3D 모형까지 만들고, 다른 사람이 검토할 수 있게 근거를 남길 수 있으면 됩니다 {추론}.",
+   "refs": [
+    9
+   ],
+   "study": [
+    "ipc7351",
+    "kicad"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and release documentation for fabrication of PCBs",
+   "short": "기판 공장이 그대로 만들 수 있게 층 구성·구멍·동박·임피던스 요구를 담은 제작 자료를 만들어 정식 배포하는 일.",
+   "why": "제작 자료가 모호하면 공장마다 다르게 만듭니다 {추론}. 기판 제작·조립 자료를 XML 파일 하나에 담는 공개 형식 IPC-2581 이 있고, 층 구성·동박 그림·드릴·부품 목록·넷리스트를 함께 담습니다.[10]",
+   "actually": {
+    "items": [
+     "**거버·드릴 파일 또는 IPC-2581** — 층마다의 동박 모양과 구멍 위치.[10]",
+     "**제작 도면** — 층 구성표, 재료, 두께 공차, 임피던스 제어 선 목록, 표면 처리 {추론}.",
+     "**설계 기준** — 일반 기판 설계 요구 사항은 IPC-2221 이 기본 문서입니다.[8]",
+     "**배포(release)** — 판 번호를 붙여 바뀐 점을 기록하고 승인합니다 {추론}."
+    ]
+   },
+   "how_far": "내가 만든 기판의 제작 도면을 처음 보는 공장이 질문 없이 만들 수 있는 수준이면 됩니다 {추론}.",
+   "refs": [
+    8,
+    10
+   ],
+   "study": [
+    "ipc2221",
+    "ipc2581"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with internal teams and PCB vendors to continually improve design rules, constraints and design for test and manufacture guidelines",
+   "short": "사내 팀·기판 공장과 함께 설계 규칙(선 폭·간격·비아)과 시험하기 쉽게·만들기 쉽게 하는 지침을 계속 고쳐 나가는 일.",
+   "why": "위성을 대량 생산하려면 기판도 수율이 높아야 합니다 {추론}. 같은 조직의 수석 시험 공고는 시험 공정을 조립 라인에 끼워 넣고 생산 속도·비용·품질 숫자를 챙긴다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**설계 규칙(design rules)** — 공장이 안정적으로 만들 수 있는 최소 선 폭·간격·구멍 크기를 설계 도구에 넣어 자동 검사합니다 {추론}.",
+     "**제약(constraints)** — 고속 신호의 길이 맞추기·임피던스·차동쌍 간격 같은 규칙입니다.[11]",
+     "**시험하기 쉽게(DFT)** — 측정점·경계 주사(JTAG) 경로를 미리 둡니다 {추론}.",
+     "**만들기 쉽게(DFM)** — 납땜 불량이 잦은 자리·부품 간격을 공장 피드백으로 고칩니다 {추론}."
+    ]
+   },
+   "how_far": "불량 원인 하나를 설계 규칙 한 줄로 바꿔 다음 판에서 사라지게 한 경험을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    4,
+    11
+   ],
+   "study": [
+    "ipc2221",
+    "ug583"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work closely with engineers from adjacent disciplines (mechanical, thermal, software, test engineering, supply chain, silicon design, etc.) to deliver tightly integrated, high-performance hardware",
+   "short": "기계·열·소프트웨어·시험·구매·반도체 설계 엔지니어와 맞물려 하나의 고성능 하드웨어를 만드는 일.",
+   "why": "공고는 이 팀의 일이 전기·기계·열·소프트웨어의 교차점에 있다고 적었습니다.[1] 위성 한 대가 평균 120kW 를 쓰는 연산 장치라[5] 열과 전원이 기판 설계를 크게 좌우합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**기계** — 기판 외곽·고정 구멍·커넥터 위치·진동 {추론}.",
+     "**열** — 뜨거운 칩의 열을 냉각판으로 빼는 길. 스타민드 AI1 은 액체 방열판을 쓴다고 알려졌습니다.[5]",
+     "**소프트웨어** — 브링업용 펌웨어·드라이버·시험 스크립트 {추론}.",
+     "**반도체 설계(silicon design)** — 회사가 맞춤 칩을 만들면 칩의 핀 배치·패키지를 기판과 함께 정합니다 {추론}.",
+     "**구매(supply chain)** — 부품 수급·대체품.[20]"
+    ]
+   },
+   "how_far": "다른 분야에 '무엇을 언제까지 넘겨 주는지'를 숫자로 합의해 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    20
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Challenge assumptions, question requirements, learn from your mistakes, and approach problems with an open mind",
+   "short": "주어진 요구 사항도 왜 그런지 따져 묻고, 실수에서 배우고, 열린 태도로 문제를 푸는 자세.",
+   "why": "요구 사항을 줄이면 부품과 실패 지점이 같이 줄어듭니다 {추론}. 이 문장은 회사의 다른 하드웨어 공고들에도 반복해서 나옵니다.[2]",
+   "how_far": "면접에서 '요구 사항을 바꿔서 설계를 단순하게 만든 사례'와 '내 실수로 판을 다시 만든 사례'를 하나씩 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering, computer engineering, or physics",
+   "short": "전기·컴퓨터공학·물리 학사.",
+   "why": "회로 이론·전자기학·신호 처리가 기판 설계의 바탕이라서입니다 {추론}. 같은 조직 전력전자 공고보다 학과 범위가 좁습니다(그쪽은 '기타 이공계'도 받음).[1][2]",
+   "how_far": "학위 자체보다 전자기학·회로 과목을 실제 기판에 써 본 흔적이 중요합니다 {추론}.",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10+ years of industry experience designing circuits, electronic products, or hardware",
+   "short": "회로·전자 제품·하드웨어 설계 경력 10년 이상 — 인턴·개인 프로젝트는 따로 인정한다는 말이 없다.",
+   "why": "수석(Principal) 자리라서입니다. 같은 스타민드의 전력전자 공고는 1년 이상에 인턴·코업을 인정하는데[2], 이 공고에는 그런 문구가 없습니다.[1]",
+   "level": {
+    "basic": "회로도 → 기판 → 브링업을 한 바퀴 돈 제품 하나",
+    "work": "고속 메모리·SerDes 가 있는 다층 기판을 여러 판 양산까지",
+    "team": "여러 기판으로 된 시스템의 구조를 정하고 다른 설계자를 이끈 경험"
+   },
+   "how_far": "경력 연수보다 '처음부터 양산까지' 끌고 간 제품 수가 핵심입니다 — 우대 줄이 기존 제품의 작은 수정이 아니라 새 제품 전 생애 경험을 강조합니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+   "short": "중요한 일정에는 연장·주말 근무가 가능해야 한다.",
+   "why": "스타민드 첫 위성은 2027년 초가 목표로 알려져 일정이 빠듯합니다.[5] 같은 조직 공고들에도 같은 조건이 있습니다.[3]",
+   "refs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Some travel may occasionally be required",
+   "short": "가끔 출장이 있다.",
+   "why": "기판 공장·부품 업체·시험장·발사장을 오갈 수 있습니다 {추론}. 업무 줄에 기판 업체와의 협업이 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자여야 한다(아니면 국무부 허가).",
+   "why": "우주 장비 기술은 미국 무기 수출 통제(ITAR) 대상이라 '미국인'이 아니면 허가가 필요합니다.[19]",
+   "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다 {추론}. '미국인'의 정의는 연방 규정에 있습니다.[19]",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "고용 평등 선언 — 실력·자격으로만 뽑는다는 문구.",
+   "why": "미국 기업 공고에 붙는 표준 문구입니다 {추론}. 지원자가 따로 준비할 것은 없습니다.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사에 메일로 요청하라는 안내.",
+   "why": "미국 연방 계약 기업이 붙이는 안내 문구입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree in electrical engineering, computer engineering, or similar engineering degree",
+   "short": "전기·컴퓨터공학 등 석사 우대.",
+   "why": "전자기장·전송선로·신호 처리 같은 깊은 과목이 석사 과정에 많아서입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of professional experience rapidly designing and delivering highly reliable products",
+   "short": "신뢰성 높은 제품을 짧은 주기로 설계해 내놓은 경력 2년 이상.",
+   "why": "업무 첫 줄('빠르게 + 높은 신뢰성')과 짝을 이루는 우대입니다.[1] 보통 둘은 부딪히는 목표라 둘 다 해 본 사람을 찾는 것으로 읽힙니다 {추론}.",
+   "how_far": "판을 빨리 돌리면서도 디레이팅·환경 시험 같은 신뢰성 절차를 건너뛰지 않은 사례를 말할 수 있으면 됩니다 {추론}.[25]",
+   "refs": [
+    1,
+    25
+   ],
+   "study": [
+    "eee-inst"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of electronic product experience designing hardware from concept through production; strong emphasis on full life-cycle development of new hardware products and not small incremental updates to legacy hardware",
+   "short": "새 하드웨어를 개념부터 양산까지 만든 경험 — 기존 제품을 조금씩 고친 경험은 쳐주지 않는다고 못 박았다.",
+   "why": "스타민드는 2026년에 발표된 새 사업이라 물려받은 설계가 없습니다.[5][7] 공고가 '오래된 하드웨어의 작은 수정'을 일부러 빼고 적었습니다.[1]",
+   "how_far": "이력서에 '빈 종이에서 시작해 양산까지' 간 제품을 따로 드러내야 합니다. 판 수·생산 수량·내가 정한 구조를 숫자로 {추론}.",
+   "refs": [
+    1,
+    5,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of experience designing and implementing mixed-signal circuit boards from concept through production using processors, FPGAs, Ethernet, multi-GHz Serdes, DRAM interfaces (DDR4), I2C, SPI, operational amplifiers, analog to digital and digital to analog converters, and power supply components",
+   "short": "프로세서·FPGA·이더넷·SerDes·DDR4·I2C/SPI·연산 증폭기·ADC/DAC·전원 부품이 섞인 혼성 신호 기판을 양산까지 만든 경험.",
+   "why": "연산 탑재체는 고속 디지털(연산·메모리·네트워크)과 아날로그(센서·전원 감시)가 한 기판에 같이 있습니다.[1] 이 목록이 사실상 이 팀이 그리는 기판의 부품 목록입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**DDR4** — 데이터선 묶음끼리 도착 시간을 맞춰야 합니다. 표준은 JEDEC JESD79-4 이고[12], FPGA 회사가 길이·임피던스 배선 규칙을 공개합니다.[11]",
+     "**수 GHz SerDes** — 직렬로 수십 Gbps 를 보내는 차동선. 비아·커넥터에서 생기는 반사·손실을 줄이는 것이 일입니다.[11][13]",
+     "**I2C·SPI** — 느린 관리용 버스. I2C 는 풀업 저항 값을 버스 용량으로 정합니다.[18]",
+     "**ADC·DAC·연산 증폭기** — 디지털 잡음이 아날로그로 넘어오지 않게 접지를 설계합니다. 변환기의 AGND·DGND 핀은 패키지 가까이에서 한 접지에 잇는 것을 권합니다.[15]",
+     "**전원 부품** — 칩마다 다른 전압과 켜는 순서 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "DDR4 길이 맞추기 — 1mm 가 몇 ps 인가",
+     "body": "가상의 계산입니다(직접 돌린 출력). DDR4-3200 의 한 비트 시간(UI)은 312.5ps 이고, 안쪽 층(유전율 3.7)에서 신호는 1mm 에 약 6.4ps 걸립니다. UI 의 10% 를 길이 차 예산으로 잡으면 약 5mm 입니다. 실제 허용치는 칩 회사 지침을 따릅니다.[11]",
+     "lang": "python",
+     "code": "import math\nc = 299.792458                       # mm/ns\nfor er_eff, name in ((3.0, 'outer(microstrip)'), (3.7, 'inner(stripline)')):\n    print(f'{name}: {1000*math.sqrt(er_eff)/c:.2f} ps/mm')\nui = 1e6 / 3200                     # DDR4-3200 -> ps\nps_mm = 1000 * math.sqrt(3.7) / c\nprint(f'DDR4-3200 UI = {ui:.1f} ps; 10% of UI = {ui*0.1:.1f} ps = {ui*0.1/ps_mm:.1f} mm (inner)')\n# outer(microstrip): 5.78 ps/mm\n# inner(stripline): 6.42 ps/mm\n# DDR4-3200 UI = 312.5 ps; 10% of UI = 31.2 ps = 4.9 mm (inner)"
+    },
+    {
+     "title": "I2C 풀업 저항의 최대값",
+     "body": "Rp(max) = tr ÷ (0.8473 × Cb). 버스 용량이 커지거나 속도가 빨라지면 저항을 작게 써야 합니다[18](직접 돌린 출력).",
+     "lang": "python",
+     "code": "for mode, tr in (('standard 100k', 1000e-9), ('fast 400k', 300e-9)):\n    for cb in (100e-12, 400e-12):\n        print(f'{mode}, Cb={cb*1e12:.0f} pF -> Rp max = {tr/(0.8473*cb)/1e3:.2f} kOhm')\n# standard 100k, Cb=100 pF -> Rp max = 11.80 kOhm\n# standard 100k, Cb=400 pF -> Rp max = 2.95 kOhm\n# fast 400k, Cb=100 pF -> Rp max = 3.54 kOhm\n# fast 400k, Cb=400 pF -> Rp max = 0.89 kOhm"
+    }
+   ],
+   "how_far": "목록을 다 깊게 할 필요는 없지만, DDR4 와 SerDes 가 있는 기판을 직접 배선·브링업했고 아날로그 쪽 잡음 문제를 하나라도 잡아 본 경험이면 이 줄의 핵심을 채웁니다 {추론}.",
+   "refs": [
+    1,
+    11,
+    12,
+    13,
+    15,
+    18
+   ],
+   "study": [
+    "ug583",
+    "bogatin",
+    "adi-grounding",
+    "ti-i2c"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of professional experience testing, troubleshooting, and debugging electronics",
+   "short": "전자 장비를 시험하고, 안 되는 원인을 찾아 고친 실무 경력 2년 이상.",
+   "why": "업무에 브링업·디버깅이 들어 있고, 생산·위성 조립·비행까지 직접 지원합니다.[1]",
+   "actually": {
+    "items": [
+     "**전원부터** — 전압·켜는 순서·전류가 맞는지 먼저 봅니다 {추론}.",
+     "**클록·리셋** — 칩이 살아나는 조건을 확인합니다 {추론}.",
+     "**고속 링크** — 아이 다이어그램(신호를 겹쳐 그린 눈 모양)이 열려 있는지 봅니다.[13]",
+     "**아날로그** — ADC 실제 성능을 유효 비트 수(ENOB)로 재 이상적인 값과 견줍니다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "ADC 가 실제로 몇 비트를 내나",
+     "body": "이상적인 N 비트 변환기의 SNR = 6.02N + 1.76 dB 입니다[16]. 12비트 ADC 를 재서 70 dB 가 나왔다면 실제 쓸 수 있는 비트는 약 11.3 비트입니다(직접 돌린 출력). 잃은 0.7 비트가 기판 잡음·접지·클록 탓인지 찾는 것이 디버깅입니다 {추론}.",
+     "lang": "python",
+     "code": "for n in (12, 16):\n    print(f'{n}-bit ideal SNR = {6.02*n+1.76:.1f} dB')\nsinad = 70.0\nprint(f'measured SINAD {sinad} dB -> ENOB = {(sinad-1.76)/6.02:.1f} bits')\n# 12-bit ideal SNR = 74.0 dB\n# 16-bit ideal SNR = 98.1 dB\n# measured SINAD 70.0 dB -> ENOB = 11.3 bits"
+    }
+   ],
+   "how_far": "오실로스코프로 전원 잡음·신호 반사를 재고 원인을 한 부품까지 좁혀 고친 사례를 순서대로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    16
+   ],
+   "study": [
+    "bogatin",
+    "adi-mt001",
+    "philslab"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of computers and programming languages (Python, C/C++)",
+   "short": "컴퓨터 구조를 잘 알고 Python·C/C++ 로 시험 스크립트·브링업 코드를 직접 짤 수 있는 것.",
+   "why": "같은 스타민드 조직의 전기 시험 공고는 Python 으로 시험을 자동화한다고 적었습니다.[3] 기판 설계자도 브링업 때 레지스터를 읽고 쓰는 짧은 코드를 직접 짜는 일이 많습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Python** — 계측기 제어(전원 공급기·오실로스코프), 측정 기록, 위의 예처럼 설계 계산 {추론}.",
+     "**C/C++** — 마이크로컨트롤러에서 I2C·SPI 로 센서·전원 칩을 읽는 브링업 펌웨어 {추론}.",
+     "**컴퓨터 이해** — 메모리 지도·인터럽트·부팅 순서를 알아야 프로세서 기판이 왜 안 켜지는지 압니다 {추론}."
+    ]
+   },
+   "how_far": "소프트웨어 엔지니어 수준이 아니라, 내 기판을 살리고 재는 도구를 스스로 만드는 수준입니다 {추론}.",
+   "level": {
+    "basic": "Python 으로 계측기 값 읽어 CSV 로 남기기",
+    "work": "C 로 I2C·SPI 장치 레지스터 읽고 쓰기",
+    "team": "시험 팀과 공유할 자동 시험 스크립트"
+   },
+   "refs": [
+    3
+   ],
+   "study": [
+    "ti-i2c"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to work in a highly cross-functional role",
+   "short": "여러 분야가 얽힌 역할에서 일해 본 것을 보여 줄 수 있는 것.",
+   "why": "업무 줄에 기계·열·소프트웨어·시험·구매·반도체 설계와 기판 업체가 다 나옵니다.[1]",
+   "how_far": "다른 팀의 제약(열·크기·일정) 때문에 내 설계를 바꾼 사례, 반대로 내 제약을 설득해 다른 팀이 바꾼 사례를 하나씩 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years working on aerospace systems",
+   "short": "항공우주 시스템에서 일한 경력 2년 이상.",
+   "why": "우주용 전자 장비는 진공·열 순환·진동·방사선을 견뎌야 하고, 그 기준과 시험이 따로 있습니다.[24][25] 배스트롭에는 방사선 효과만 보는 수석 자리도 따로 있습니다.[27]",
+   "actually": {
+    "items": [
+     "**환경 시험** — 진동·열 진공·열 순환.[24]",
+     "**부품 고르기·디레이팅** — 우주용 부품 선택·선별·디레이팅 지침.[25]",
+     "**방사선** — 누적 선량과 단일 입자 효과로 부품이 망가지거나 비트가 뒤집힐 수 있습니다 {추론}.[27]",
+     "**EMC** — 위성 안 다른 장비와 서로 전파 간섭을 일으키지 않게 합니다.[26]"
+    ]
+   },
+   "how_far": "항공우주 경력이 없다면 위 네 가지를 내 기판에 적용해 보는 설명(디레이팅 표·환경 시험 계획)으로 대신 보여 줄 수 있습니다 {추론}.",
+   "refs": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "study": [
+    "smc016",
+    "eee-inst",
+    "ott-emc"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "회로도에서 끝내지 않고 배선·브링업·생산까지 직접 하고 싶은 사람[1]",
+   "고속 메모리·SerDes 기판을 처음부터 그려 본 사람[1]",
+   "물려받은 설계 없이 새 제품을 만들고 싶은 사람[1][5]",
+   "계측기 앞에서 원인을 끝까지 좁히는 게 즐거운 사람"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][19]",
+   "기본 자격이 설계 경력 10년 이상이다 — 신입·주니어 자리가 아니다[1]",
+   "연장·주말 근무가 조건에 있고 텍사스 배스트롭으로 출근해야 한다[1]",
+   "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "DDR4 와 25Gbps SerDes 가 같이 있는 12층 기판의 층 구성을 정한다면 어떤 순서로 쌓겠어요?",
+   "a": "업무 '층 구성·배선'.[11][13]"
+  },
+  {
+   "q": "새 기판에 처음 전원을 넣었는데 프로세서가 부팅하지 않습니다. 무엇부터 보나요?",
+   "a": "업무 '브링업·디버깅'과 우대 '시험·디버깅'."
+  },
+  {
+   "q": "ADC 의 AGND·DGND 핀은 어디에 잇나요? 데이터시트가 다르게 말하면요?",
+   "a": "우대 '혼성 신호 기판'.[15]"
+  },
+  {
+   "q": "기판 공장과 함께 설계 규칙을 바꿔 수율을 올린 사례가 있나요?",
+   "a": "업무 'DFM·DFT 지침 개선'."
+  },
+  {
+   "q": "요구 사항을 따져 물어서 부품이나 기판을 줄인 경험을 말해 주세요.",
+   "a": "업무 '가정에 도전하고 요구 사항을 묻는다'.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Principal Electrical Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8816454002?gh_jid=8816454002",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문, 우리 수집본으로 읽음) — 스타민드·탑재체 엔지니어링 팀 소개(연산 전자 장비·메모리·네트워크를 직접, 전 생애 주기 소유), 업무 9줄·자격 2줄·우대 8줄·추가 조건, 근무지 Bastrop, TX. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Power Electronics Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931110002?gh_jid=8931110002",
+   "kind": "posting",
+   "note": "같은 스타민드 하드웨어 조직 — 경력 1년+, 인턴·코업 인정, '가정에 도전' 문장"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Electrical Test Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002",
+   "kind": "posting",
+   "note": "같은 배스트롭 스타민드 조직 — 파이썬 시험 자동화, 설계 엔지니어에게 피드백, 연장·주말 근무"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Principal Test Engineer, Compute Payload (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8905802002?gh_jid=8905802002",
+   "kind": "posting",
+   "note": "같은 연산 탑재체 조직의 수석 시험 자리 — 시험 공정을 조립 라인에, 생산 속도·비용·품질 숫자(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 5,
+   "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space",
+   "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html",
+   "kind": "news",
+   "date": "2026-07-11",
+   "note": "스페이스X 스타민드 페이지 인용 — AI1 평균 120kW·최대 150kW 연산, 액체 방열판, 첫 시제품 2027년 초"
+  },
+  {
+   "n": 6,
+   "title": "Tom's Hardware · SpaceX details its AI1 compute satellite",
+   "url": "https://www.tomshardware.com/uk/tech-industry/spacex-details-its-ai1-compute-satellite",
+   "kind": "news",
+   "date": "2026",
+   "note": "연산 탑재체 최대 150kW·평균 120kW, 약 600km 궤도(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starmind",
+   "url": "https://new.spacex.com/spacexai/starmind",
+   "kind": "company",
+   "date": "2026",
+   "note": "배스트롭에 계획한 위성 공장 — 위성 수천 대(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 8,
+   "title": "IPC-2221C · Generic Standard on Printed Board Design (목차)",
+   "url": "https://www.ipc.org/TOC/IPC-2221C-TOC.pdf",
+   "kind": "reference",
+   "date": "2023-12",
+   "note": "기판 설계의 일반 요구 사항 — IPC-2220 계열의 기본 문서"
+  },
+  {
+   "n": 9,
+   "title": "IPC-7351B · Generic Requirements for Surface Mount Design and Land Pattern Standard",
+   "url": "https://shop.ipc.org/IPC-7351B-English-D",
+   "kind": "reference",
+   "date": "2010",
+   "note": "표면 실장 발자국 치수·이름 규칙, 밀도별 세 가지 크기(검색 결과로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "Altium 문서 · Generating IPC-2581 Fabrication Data",
+   "url": "https://www.altium.com/documentation/altium-nexus/ipc-2581-support",
+   "kind": "reference",
+   "note": "IPC-2581 — 층 구성·동박·드릴·조립·부품 목록·넷리스트를 XML 한 파일로(검색 결과로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "AMD UG583 · UltraScale Architecture PCB Design User Guide",
+   "url": "https://docs.amd.com/r/en-US/ug583-ultrascale-pcb-design",
+   "kind": "reference",
+   "note": "FPGA 회사의 기판 설계 지침 — 전원 분배, DDR4 배선 제약, 층·비아(검색 결과로 목차 확인)"
+  },
+  {
+   "n": 12,
+   "title": "JEDEC JESD79-4D · DDR4 SDRAM",
+   "url": "https://standards.globalspec.com/std/14485233/jesd79-4d",
+   "kind": "reference",
+   "date": "2021-07",
+   "note": "DDR4 표준(목록 페이지로 확인)"
+  },
+  {
+   "n": 13,
+   "title": "High-Speed Digital Design: A Handbook of Black Magic",
+   "url": "https://www.pearson.com/store/p/high-speed-digital-design-a-handbook-of-black-magic/P200000009388/9780133957242",
+   "kind": "reference",
+   "date": "1993",
+   "note": "Howard Johnson · Martin Graham, Prentice Hall — 반사·누화·방사 잡음"
+  },
+  {
+   "n": 14,
+   "title": "Signal and Power Integrity — Simplified (3rd ed.)",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/signal-and-power-integrity-simplified/P200000000140/9780137582266",
+   "kind": "reference",
+   "note": "Eric Bogatin, Pearson — 신호·전원 무결성 교과서"
+  },
+  {
+   "n": 15,
+   "title": "Analog Dialogue · Ask the Applications Engineer — Grounding (Again)",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/grounding-again.html",
+   "kind": "reference",
+   "note": "Analog Devices — 변환기의 AGND·DGND 핀 이름은 내부 회로를 뜻할 뿐, 패키지 가까이에서 잇기를 권함(검색 결과로 확인)"
+  },
+  {
+   "n": 16,
+   "title": "Analog Devices MT-001 · Taking the Mystery out of the Infamous Formula, SNR = 6.02N + 1.76dB",
+   "url": "https://www.analog.com/media/en/training-seminars/tutorials/MT-001.pdf",
+   "kind": "reference",
+   "note": "이상적인 변환기 SNR 공식과 ENOB"
+  },
+  {
+   "n": 17,
+   "title": "Altium · Clearing Up Trace Impedance Calculators and Formulas",
+   "url": "https://resources.altium.com/p/clearing-trace-impedance-calculators-and-formulas",
+   "kind": "reference",
+   "note": "IPC-2141 근사식은 오차가 최대 7% 정도 — 장 계산 도구로 확인 권장(검색 결과로 확인)"
+  },
+  {
+   "n": 18,
+   "title": "TI SLVA689 · I2C Bus Pullup Resistor Calculation",
+   "url": "https://www.ti.com/lit/SLVA689",
+   "kind": "reference",
+   "note": "Rp(max) = tr ÷ (0.8473 × Cb), Rp(min) 은 싱크 전류로"
+  },
+  {
+   "n": 19,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 20,
+   "title": "SpaceX Careers · Sourcing Manager, AI Satellite Electronics (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932746002?gh_jid=8932746002",
+   "kind": "posting",
+   "note": "스타민드 전자 부품 구매 자리 — Level 3 $120k~175k(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 21,
+   "title": "SpaceX Careers · Principal Optical Engineer (Starfall)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8748880002?gh_jid=8748880002",
+   "kind": "posting",
+   "note": "호손 하드웨어 수석 자리 — 기본급 $190,000~$285,000(우리 수집본에서 확인)"
+  },
+  {
+   "n": 22,
+   "title": "SpaceX Careers · Sr. Avionics Systems Engineer (Falcon & Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957868002?gh_jid=8957868002",
+   "kind": "posting",
+   "note": "호손 항전 하드웨어 선임 자리 — 기본급 $140,000~$230,000(우리 수집본에서 확인)"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX Careers · Power Systems Engineer (Starship Avionics)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8627410002?gh_jid=8627410002",
+   "kind": "posting",
+   "note": "호손 — 보상·복지 문단(의료·401(k)·휴가·주식 등)"
+  },
+  {
+   "n": 24,
+   "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+   "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+   "kind": "reference",
+   "date": "2014-09-05",
+   "note": "우주 장비 환경 시험(진동·열 진공·열 순환)"
+  },
+  {
+   "n": 25,
+   "title": "NASA EEE-INST-002 · Instructions for EEE Parts Selection, Screening, Qualification, and Derating",
+   "url": "https://everyspec.com/NASA/NASA-General/NASA-TP-2003-212242_9495/",
+   "kind": "reference",
+   "date": "2003",
+   "note": "우주용 부품 고르기·디레이팅 표"
+  },
+  {
+   "n": 26,
+   "title": "Electromagnetic Compatibility Engineering",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "kind": "reference",
+   "date": "2009",
+   "note": "Henry W. Ott, Wiley — 접지·차폐·기판 EMC"
+  },
+  {
+   "n": 27,
+   "title": "SpaceX Careers · Principal Radiation Effects Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8976516002?gh_jid=8976516002",
+   "kind": "posting",
+   "note": "같은 배스트롭 — 방사선 효과만 보는 수석 자리가 따로 있음(우리 수집본에서 확인)"
+  },
+  {
+   "n": 28,
+   "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)",
+   "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619",
+   "kind": "reference",
+   "date": "2026-08-12",
+   "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 29,
+   "title": "IPC · IPC-A-610 Acceptability of Electronic Assemblies",
+   "url": "https://shop.ipc.org/ipc-a-610",
+   "kind": "reference",
+   "note": "전자 조립품 합격 기준"
+  }
+ ],
+ "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 연산 탑재체 기판의 구조·층 구성·사용 칩을 공개한 자료가 없습니다. 회사 근거는 이 공고와 같은 조직의 다른 공고, 스타민드 소개를 옮긴 기사뿐이고, 층 구성·고속 배선·혼성 신호·제작 자료·신뢰성은 IPC 표준과 FPGA·반도체 회사 지침, 교과서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 회사 다른 근무지 공고의 값을 참고로 실었습니다.",
+ "resources": [
+  {
+   "id": "jsi-pcb",
+   "title": "PCB 설계기술: 노이즈/EMI/고속신호",
+   "by": "정성인 · 진한엠앤비 · 2017",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000002964700",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "기판 수준 잡음·EMI·고속 신호를 한국어로. 업무 '층 구성·배선'의 첫걸음."
+  },
+  {
+   "id": "johnson-hsdd",
+   "title": "High-Speed Digital Design: A Handbook of Black Magic",
+   "by": "Howard Johnson · Martin Graham · Prentice Hall · 1993",
+   "kind": "book",
+   "url": "https://www.pearson.com/store/p/high-speed-digital-design-a-handbook-of-black-magic/P200000009388/9780133957242",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "반사·누화·접지 잡음의 고전. 우대 '혼성 신호 기판'의 디지털 쪽 기초."
+  },
+  {
+   "id": "bogatin",
+   "title": "Signal and Power Integrity — Simplified (3rd ed.)",
+   "by": "Eric Bogatin · Pearson",
+   "kind": "book",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/signal-and-power-integrity-simplified/P200000000140/9780137582266",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "임피던스·손실·전원 분배망을 직관으로. 업무 '층 구성·SerDes·DDR4 배선'과 '분석'."
+  },
+  {
+   "id": "ug583",
+   "title": "UltraScale Architecture PCB Design User Guide (UG583)",
+   "by": "AMD",
+   "kind": "doc",
+   "url": "https://docs.amd.com/r/en-US/ug583-ultrascale-pcb-design",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "FPGA 기판의 전원 분배·DDR4 배선 제약을 실제 숫자로. 우대 'FPGA·DDR4' 줄을 손으로 따라 할 규칙서."
+  },
+  {
+   "id": "adi-grounding",
+   "title": "Ask the Applications Engineer — Grounding (Again)",
+   "by": "Analog Devices · Analog Dialogue",
+   "kind": "doc",
+   "url": "https://www.analog.com/en/resources/analog-dialogue/articles/grounding-again.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "ADC·DAC 접지를 어디에 잇나. 우대 '혼성 신호 기판'의 아날로그 쪽."
+  },
+  {
+   "id": "adi-mt001",
+   "title": "MT-001 · Taking the Mystery out of the Infamous Formula, SNR = 6.02N + 1.76dB",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "url": "https://www.analog.com/media/en/training-seminars/tutorials/MT-001.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "변환기 성능을 숫자로 읽는 법. 우대 '시험·디버깅'에서 ADC 를 잴 때."
+  },
+  {
+   "id": "ti-i2c",
+   "title": "I2C Bus Pullup Resistor Calculation (SLVA689)",
+   "by": "Texas Instruments",
+   "kind": "doc",
+   "url": "https://www.ti.com/lit/SLVA689",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "관리용 버스의 풀업 값을 계산하는 법. 우대 목록의 I2C."
+  },
+  {
+   "id": "ipc2221",
+   "title": "IPC-2221 — Generic Standard on Printed Board Design",
+   "by": "IPC · 2023(C판)",
+   "kind": "doc",
+   "url": "https://www.ipc.org/TOC/IPC-2221C-TOC.pdf",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "기판 설계 일반 요구 사항(목차는 무료). 업무 '제작 문서'와 '설계 규칙'."
+  },
+  {
+   "id": "ipc7351",
+   "title": "IPC-7351B — Surface Mount Design and Land Pattern Standard",
+   "by": "IPC · 2010",
+   "kind": "doc",
+   "url": "https://shop.ipc.org/IPC-7351B-English-D",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "부품 발자국 치수와 이름 규칙. 업무 '라이브러리 만들기·관리'."
+  },
+  {
+   "id": "ipc2581",
+   "title": "Generating IPC-2581 Fabrication Data",
+   "by": "Altium 문서",
+   "kind": "doc",
+   "url": "https://www.altium.com/documentation/altium-nexus/ipc-2581-support",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "제작 자료를 한 파일로 내보내는 형식과 담기는 것. 업무 '제작 문서 배포'."
+  },
+  {
+   "id": "ipc-a-610",
+   "title": "IPC-A-610 Acceptability of Electronic Assemblies",
+   "by": "IPC",
+   "kind": "doc",
+   "url": "https://shop.ipc.org/ipc-a-610",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "조립품 합격 기준. 업무 '생산·위성 조립 지원'."
+  },
+  {
+   "id": "kicad",
+   "title": "KiCad 문서",
+   "by": "KiCad 프로젝트",
+   "kind": "doc",
+   "url": "https://docs.kicad.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무료 회로도·기판 설계 도구. 라이브러리·층 구성·설계 규칙을 직접 만들어 볼 연습장."
+  },
+  {
+   "id": "philslab",
+   "title": "How to learn PCB design — my thoughts, journey and resources (Phil's Lab #87)",
+   "by": "Phil Salmony · FEDEVEL",
+   "kind": "video",
+   "url": "https://fedevel.com/blog/how-to-learn-pcb-design-my-thoughts-journey-and-resources-phils-lab-87",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "혼성 신호·FPGA 기판을 직접 설계하는 유튜브 채널의 공부 순서 안내. 회로도부터 브링업까지 실제 기판으로 본다."
+  },
+  {
+   "id": "ott-emc",
+   "title": "Electromagnetic Compatibility Engineering",
+   "by": "Henry W. Ott · Wiley · 2009",
+   "kind": "book",
+   "url": "https://gov.wiley.com/WileyCDA/WileyTitle/productCd-0470189304.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "접지·차폐·기판 EMC 의 기본서. 우대 '항공우주 시스템'의 EMC 와 혼성 신호 접지."
+  },
+  {
+   "id": "eee-inst",
+   "title": "EEE-INST-002 — Instructions for EEE Parts Selection, Screening, Qualification, and Derating",
+   "by": "NASA GSFC · 2003",
+   "kind": "doc",
+   "url": "https://everyspec.com/NASA/NASA-General/NASA-TP-2003-212242_9495/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우주용 부품 고르기와 디레이팅 표. 업무 '높은 신뢰성'과 우대 '항공우주'."
+  },
+  {
+   "id": "smc016",
+   "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+   "by": "미 공군 우주미사일체계센터 · 2014",
+   "kind": "doc",
+   "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우주 장비 환경 시험의 공개 기준. 우대 '항공우주 시스템'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 경력 10년 줄이 나에게 어떤 뜻인지 판단한다.",
+   "task": "자격 줄을 '신분·학력·경력·근무 조건'으로 나누고, 내 경력 중 '개념부터 양산까지 간 새 제품'만 골라 판 수·수량·맡은 범위를 표로 적는다.",
+   "resources": [
+    "kicad"
+   ]
+  },
+  {
+   "title": "기판 기본기와 라이브러리",
+   "time": "2~3주",
+   "goal": "층 구성·임피던스·발자국·제작 자료를 내 손으로 만든다.",
+   "task": "KiCad 로 가상의 4층 마이크로컨트롤러 기판을 그린다 — 부품 하나는 데이터시트에서 발자국을 직접 만들고, 50Ω 선 폭을 층 구성으로 계산하고, 제작 도면과 드릴 파일까지 낸다.",
+   "resources": [
+    "jsi-pcb",
+    "kicad",
+    "ipc7351",
+    "ipc2221",
+    "ipc2581"
+   ]
+  },
+  {
+   "title": "고속 디지털 — DDR4·SerDes",
+   "time": "3~4주",
+   "goal": "메모리·SerDes 배선 규칙을 숫자로 설명하고 적용한다.",
+   "task": "FPGA + DDR4 칩 하나를 가정해 8층 층 구성과 DDR4 바이트 묶음 배선 계획(길이 예산 ps→mm)을 세우고, 차동선 하나의 비아 전이를 어떻게 줄일지 메모로 남긴다.",
+   "resources": [
+    "ug583",
+    "bogatin",
+    "johnson-hsdd"
+   ]
+  },
+  {
+   "title": "혼성 신호와 브링업",
+   "time": "2~3주",
+   "goal": "ADC 접지·I2C·전원 순서를 설계하고, 첫 전원 넣기 절차를 쓴다.",
+   "task": "2단계 기판에 ADC 와 I2C 센서를 더해 접지 연결을 정하고 풀업 값을 계산한다. 브링업 체크리스트(전압→순서→클록→통신→ADC ENOB 측정)와 이를 돌리는 Python 계측 스크립트를 쓴다.",
+   "resources": [
+    "adi-grounding",
+    "adi-mt001",
+    "ti-i2c",
+    "philslab"
+   ]
+  },
+  {
+   "title": "우주용으로 바꾸기",
+   "time": "2~3주",
+   "goal": "디레이팅·환경 시험·EMC·조립 기준을 내 설계에 적용한다.",
+   "task": "3~4단계 설계를 우주용이라고 보고 부품 디레이팅 표, 환경 시험 계획(진동·열 진공), EMC 위험 목록, 조립 검사 기준을 한 문서로 만든다.",
+   "resources": [
+    "eee-inst",
+    "smc016",
+    "ott-emc",
+    "ipc-a-610"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 호손의 **하드웨어 수석 공고는 연 19만~28.5만 달러**를 적었다",
+  "rows": [
+   {
+    "label": "같은 회사 Principal Optical Engineer (Starfall)",
+    "value": "연 $190,000 ~ $285,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 호손 근무 기준 기본급. 직무는 다르지만 같은 '수석' 하드웨어 등급 [21]"
+   },
+   {
+    "label": "같은 회사 Sr. Avionics Systems Engineer (Falcon & Dragon)",
+    "value": "연 $140,000 ~ $230,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손 항전 하드웨어 선임 — 수석보다 한 단계 아래 [22]"
+   },
+   {
+    "label": "같은 회사 Sourcing Manager, AI Satellite Electronics (Starmind)",
+    "value": "연 $120,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "레드먼드 근무 스타민드 전자 부품 구매 자리 — 직무가 달라 참고만 [20]"
+   }
+  ],
+  "how": "텍사스는 공고에 급여를 적을 의무가 없어 배스트롭 스타민드 공고들에는 숫자가 없다 [1] {추론}. 위 값은 근무지·직무가 다른 자리의 기본급이라 이 자리 기본급과 같다고 볼 수 없다 {추론}. 스페이스X 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [23]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정에 따른 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 스타십 항전 전원 공고의 보상·복지 문구를 옮겼다(2026년) [23] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
+  "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [28]. 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}."
+ }
+}
