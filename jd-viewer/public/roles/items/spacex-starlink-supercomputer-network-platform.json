@@ -1,0 +1,803 @@
+{
+  "id": "spacex-starlink-supercomputer-network-platform",
+  "company": "SpaceX",
+  "role": "소프트웨어 엔지니어 · 슈퍼컴퓨터 네트워크",
+  "team": "Platform Core 팀 (슈퍼컴퓨터 망 + Starlink 레이저 메시)",
+  "jobs": [
+    "ats-greenhouse:spacex:8852113002",
+    "ats-greenhouse:spacex:8852118002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "AI 슈퍼컴퓨터의 망 장비와 **Starlink 위성 사이 레이저 메시**가 함께 쓰는 **가볍고 잘 안 죽는 리눅스 OS** 와 고속 드라이버를 만들고, 그것을 운영하며 고장 원인을 끝까지 파고, 새 하드웨어가 오면 처음 켜는 팀(Platform Core)입니다.[1]",
+    "env": "회사는 '세계에서 가장 큰 AI 슈퍼컴퓨터를 바닥부터 짓고 운영한다'고 적었고,[1] 멤피스 Colossus 는 GPU 20만 장 규모입니다.[4] 위성 쪽은 2024년 발표 기준 레이저 9,000개 넘게, 링크당 100Gbps, 하루 42PB 넘게 오갑니다.[5][6]",
+    "oneline": "앱이 아니라 **하드웨어 바로 위 한 층**을 맡는 자리. 같은 팀 다른 공고는 목표를 '물리 한계까지 하드웨어 능력을 드러내되 가장 작고 튼튼하게'라고 적었습니다.[3]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build and maintain the lean, high-reliability Linux-based operating system that underpins our supercomputer network fabric and Starlink laser mesh of satellites.",
+      "short": "슈퍼컴퓨터 망 장비와 위성 레이저 망 밑에서 도는, 군더더기 없고 잘 안 죽는 리눅스 OS 를 만들고 지키는 일.",
+      "why": "팀 소개에 '이 팀 소프트웨어가 슈퍼컴퓨터와 망의 핵심 하드웨어에 바로 맞닿는다'고 적혀 있습니다.[1] 같은 팀의 다른 공고는 '가장 작고 튼튼한 몸집'을 목표로 적었습니다.[3] Starlink 는 이미 위성 60기 한 번 발사에 리눅스 컴퓨터를 4,000대 넘게 싣는 회사입니다.[8]",
+      "actually": {
+        "intro": "회사는 이 OS 의 구성을 공개하지 않았습니다. '작고 튼튼한 리눅스'를 만들 때 보통 하는 일입니다.",
+        "items": [
+          "**필요한 것만 넣기** — 커널 설정에서 쓰지 않는 기능·드라이버를 빼서 부팅이 빠르고 공격면(뚫릴 수 있는 곳)이 줄게 한다 {추론}.",
+          "**같은 이미지를 여러 대에** — 장비 수천 대가 똑같은 판을 돌리게 이미지 한 벌로 굽는다. 임베디드에서는 Buildroot 같은 도구가 커널·루트 파일 시스템을 한 번에 굽는다.[12]",
+          "**잘 안 죽게** — 업데이트가 실패해도 옛 판으로 돌아오고, 서명된 판만 돌게 한다. Starlink 위성은 회사가 서명한 소프트웨어만 돈다고 소프트웨어 책임자가 밝혔다.[8]",
+          "**두 무대** — 데이터센터의 망 장비(스위치·NIC 가 달린 서버)와 궤도의 위성 레이저 단말. 공고가 한 OS 가 둘 다를 받친다고 적었다.[1]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "작은 리눅스 OS 한 판이 장비에 닿기까지(보통 이런 순서) {추론}",
+          "steps": [
+            "커널 설정 · 필요한 드라이버·기능만 켠다",
+            "이미지 굽기 · 커널 + 루트 파일 시스템 + 설정을 한 벌로",
+            "서명 · 회사 키로 서명한다",
+            "시험대 · 실제 장비에서 부팅·성능·회귀 시험",
+            "단계 배포 · 몇 대 먼저, 이상 없으면 넓힌다"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "어떤 장비에 무엇을 실을지는 팀이 정합니다 {추론}. 지원자는 **커널을 직접 설정·빌드해 보드나 가상 머신에서 부팅하고, 왜 그 기능을 켰는지 설명할 수 있으면** 출발선입니다 {추론}.",
+      "refs": [1, 3, 4, 8, 12],
+      "study": ["melp-ko", "lkd", "so-blog"]
+    },
+    {
+      "section": "task",
+      "quote": "Write (or rewrite) high-performance device drivers to extract the maximum physical capability from our network and compute hardware.",
+      "short": "망 카드·계산 장비가 낼 수 있는 속도를 끝까지 쓰도록 드라이버를 새로 쓰거나 고쳐 쓰는 일.",
+      "why": "Colossus 는 GPU 마다 400GbE 망 카드가 붙는 구조로 보도됐고,[11] 위성 레이저 링크는 링크당 100Gbps 입니다.[5][6] 이 속도를 다 쓰려면 드라이버가 병목이 되면 안 됩니다 {추론}. 같은 팀 공고는 '물리에만 제한되는' 성능을 목표로 적었습니다.[3]",
+      "actually": {
+        "intro": "리눅스 고속 망 드라이버가 보통 쓰는 방법입니다.",
+        "items": [
+          "**DMA** — CPU 가 바이트를 옮기지 않고 장치가 메모리를 직접 읽고 쓴다. 커널에는 드라이버가 DMA 메모리를 잡고 주소를 넘기는 정해진 방법이 있다.[13]",
+          "**링 버퍼** — 드라이버와 장치가 '설명자(descriptor)' 고리를 같이 쓴다. 드라이버가 앞을 채우고 장치가 뒤를 가져간다 {추론}.",
+          "**인터럽트 줄이기(NAPI)** — 패킷마다 CPU 를 깨우지 않고, 바쁠 때는 묶어서 꺼내 간다.[15]",
+          "**여러 CPU 에 나누기** — 수신 큐를 여러 개 두고 CPU 마다 나눠 받는다(RSS 등).[16]",
+          "**커널 우회** — 아주 빠른 경로가 필요하면 AF_XDP 처럼 커널 망 층 일부를 건너뛰어 사용자 프로그램으로 바로 넘긴다.[32]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "설명자 링 — 가득 차면 못 넣는다",
+          "body": "크기 4 링에서는 한 칸을 비워 두어 '가득'과 '빔'을 가립니다. 장치가 두 개를 가져가야 다시 넣을 수 있습니다. 실제 드라이버는 이 순간을 통계로 남기고 링 크기·인터럽트 묶음을 조정합니다 {추론}.",
+          "lang": "python",
+          "code": "class Ring:\n    def __init__(self, n):\n        self.n, self.head, self.tail = n, 0, 0\n        self.desc = [None] * n\n    def post(self, buf):\n        if (self.head + 1) % self.n == self.tail:\n            return f\"full  head={self.head} tail={self.tail} -> {buf} 못 넣음\"\n        self.desc[self.head] = buf; self.head = (self.head + 1) % self.n\n        return f\"post  {buf} head={self.head}\"\n    def device_consume(self, k):\n        done = []\n        for _ in range(k):\n            if self.tail == self.head: break\n            done.append(self.desc[self.tail]); self.tail = (self.tail + 1) % self.n\n        return f\"done  {done} tail={self.tail}\"\n\nr = Ring(4)\nfor b in [\"p0\", \"p1\", \"p2\", \"p3\"]:\n    print(r.post(b))\nprint(r.device_consume(2))\nprint(r.post(\"p3\"))\n# 출력:\n# post  p0 head=1\n# post  p1 head=2\n# post  p2 head=3\n# full  head=3 tail=0 -> p3 못 넣음\n# done  ['p0', 'p1'] tail=2\n# post  p3 head=0"
+        }
+      ],
+      "how_far": "드라이버를 처음부터 쓰는 일과 제조사 드라이버를 고쳐 쓰는 일이 섞입니다('or rewrite')[1]. 최소선은 **DMA·링·인터럽트가 무엇이고 왜 쓰는지 설명하고, 작은 드라이버를 하나 써 본 것**입니다 {추론}.",
+      "refs": [1, 3, 5, 6, 11, 13, 15, 16, 32],
+      "study": ["ldd3", "kernel-dma", "kernel-napi", "kernel-scaling", "af-xdp"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage deployment, operation, and debugging of our platform in production, including:",
+      "short": "만든 OS 를 실제 장비에 배포하고, 운영하고, 고장 나면 직접 고치는 일까지 맡는다는 뜻.",
+      "why": "만든 팀이 운영까지 맡는 구조입니다.[1] Starlink 소프트웨어 리드들은 새 판을 몇 기에 먼저 올리고, 실패하면 되돌리고, 괜찮으면 넓혀 대략 매주 내보낸다고 설명했습니다.[7]",
+      "actually": {
+        "items": [
+          "**배포** — 새 OS 판을 장비 일부에 먼저 올리고 지켜본 뒤 넓힌다.[7]",
+          "**운영** — 장비 수천 대의 상태·로그·지표를 보고 이상한 장비를 찾는다 {추론}.",
+          "**디버깅** — 운영 중 생긴 문제를 재현하고 원인을 찾아 고친다. 바로 아래 두 줄이 그 내용이다.[1]"
+        ]
+      },
+      "how_far": "개발만 하고 넘기는 자리가 아닙니다 {추론}. 당직 여부는 공고에 없으니 면접에서 물어보는 것이 좋습니다 {추론}.",
+      "refs": [1, 7],
+      "study": ["so-blog", "sre-postmortem"]
+    },
+    {
+      "section": "task",
+      "quote": "Rigorous resolution and root-causing of anomalies to ensure the system is constantly improving in reliability.",
+      "short": "이상 현상을 덮고 넘어가지 않고 근본 원인까지 찾아, 같은 일이 다시 안 나게 고치는 일.",
+      "why": "장비가 많으면 드문 고장도 매일 납니다. 공개 사례로 Meta 는 GPU 16,384장으로 54일 학습하는 동안 예상 못 한 중단이 419번 있었고 약 78% 가 하드웨어 문제였다고 밝혔습니다.[9] 이 공고도 '신뢰성이 계속 나아지도록'을 목표로 적었습니다.[1]",
+      "actually": {
+        "intro": "근본 원인 찾기의 보통 순서입니다.",
+        "items": [
+          "**증상 모으기** — 언제·어느 장비·어떤 로그(dmesg)·어떤 지표가 같이 움직였나 {추론}.",
+          "**재현** — 같은 조건을 시험대에서 다시 만든다. 드문 문제면 추적 도구를 켜 둔 채 기다린다.[17][19]",
+          "**하드웨어냐 소프트웨어냐** — 특정 장비만 그러면 부품, 특정 판부터 그러면 코드 {추론}.",
+          "**고치고 막기** — 고친 뒤 같은 일을 잡는 시험·경보를 더한다. 비난 없이 무엇을 배웠는지 적는 사후 보고서가 업계의 보통 방식이다.[24]"
+        ]
+      },
+      "how_far": "면접에서 직접 겪은 어려운 버그 하나를 **증상 → 가설 → 확인 → 원인 → 재발 방지** 순서로 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 9, 17, 19, 24],
+      "study": ["sre-postmortem", "bpf-perf-ko", "kernel-ftrace"]
+    },
+    {
+      "section": "task",
+      "quote": "Developing and constantly improving our tools for observability and configuration management.",
+      "short": "장비 수천 대의 속을 들여다보는 도구와, 설정이 어긋나지 않게 관리하는 도구를 만들고 다듬는 일.",
+      "why": "원인을 찾으려면 먼저 보여야 하고,[1] 같은 OS 가 장비마다 다른 설정으로 돌면 고장 원인이 흐려집니다 {추론}. Starlink 는 위성이 보내는 상태로 새 판이 괜찮은지 보며 배포를 넓힌다고 설명했습니다.[7]",
+      "actually": {
+        "items": [
+          "**관측** — 링크 오류 수·재전송·드라이버 링 넘침·온도 같은 숫자를 장비마다 모아 한곳에서 본다 {추론}.",
+          "**커널 안 들여다보기** — eBPF 로 커널을 다시 빌드하지 않고 작은 관측 프로그램을 붙인다.[18]",
+          "**설정 관리** — '있어야 할 설정'을 한곳에 적고 장비마다 실제 값과 비교해 어긋남(drift)을 찾는다 {추론}.",
+          "**망 설정 값** — 커널 망 동작은 sysctl 값 수십 개로 바뀐다. 이 값도 관리 대상이다.[31]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "설정 어긋남 찾기",
+          "body": "있어야 할 값과 장비 세 대의 실제 값을 견줍니다. MTU(한 번에 보내는 최대 크기) 하나만 달라도 성능 문제의 원인이 됩니다 {추론}.",
+          "lang": "python",
+          "code": "want = {\"mtu\": 9000, \"fec\": \"rs\", \"irq_affinity\": \"0-7\"}\nhave = {\"node01\": {\"mtu\": 9000, \"fec\": \"rs\", \"irq_affinity\": \"0-7\"},\n        \"node02\": {\"mtu\": 1500, \"fec\": \"rs\", \"irq_affinity\": \"0-7\"},\n        \"node03\": {\"mtu\": 9000, \"fec\": \"off\", \"irq_affinity\": \"0-3\"}}\nfor node, cfg in have.items():\n    diff = {k: (cfg.get(k), v) for k, v in want.items() if cfg.get(k) != v}\n    print(node, \"ok\" if not diff else f\"drift {diff}\")\n# 출력:\n# node01 ok\n# node02 drift {'mtu': (1500, 9000)}\n# node03 drift {'fec': ('off', 'rs'), 'irq_affinity': ('0-3', '0-7')}"
+        }
+      ],
+      "how_far": "도구 이름보다 **'무엇을 재야 고장을 먼저 알 수 있나'**를 정하는 쪽입니다 {추론}. 지표를 모아 그래프로 보고, 설정을 코드로 관리해 본 경험이면 됩니다 {추론}.",
+      "refs": [1, 7, 18, 31],
+      "study": ["ebpf-io", "bpf-perf-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with our hardware teams and external partners to design the next generation of supercomputer hardware and then bring up our OS and software stack on it.",
+      "short": "하드웨어 팀·바깥 협력사와 다음 세대 장비를 같이 설계하고, 나오면 그 위에 OS 를 처음 올리는 일.",
+      "why": "Colossus 는 NVIDIA Spectrum-X 이더넷 스위치와 BlueField-3 같은 바깥 회사 망 장비로 지어졌습니다.[10] 새 장비가 나오면 그 위에서 회사 OS 가 돌아야 위 층 소프트웨어가 일을 시작합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**설계 단계** — 소프트웨어가 쓰기 쉬운 레지스터·인터럽트·펌웨어 창구를 하드웨어 쪽에 요구한다 {추론}.",
+          "**첫 켜기(bring-up)** — 시제품에서 부트로더가 돌고 콘솔에 글자가 찍히게 하는 것부터 커널·드라이버까지 {추론}.",
+          "**장치 트리·PCI 열거** — 어떤 장치가 어디 붙었는지 커널이 알게 한다. PCI 장치는 커널이 버스를 훑어 찾는다.[14]",
+          "**협력사 일** — 칩 회사가 준 드라이버·펌웨어를 회사 OS 에 맞추고 버그를 같이 잡는다 {추론}."
+        ]
+      },
+      "how_far": "칩을 설계하는 자리는 아닙니다. **문서와 회로도를 읽고 '소프트웨어 쪽에서 이게 필요하다'를 말할 수 있는** 정도가 이 팀 수준입니다 {추론}.",
+      "refs": [10, 14],
+      "study": ["melp-ko", "kernel-pci", "openocd"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, engineering, math, or science discipline; OR 2+ years of professional experience in software development in lieu of a degree (internship experience is applicable).",
+      "short": "컴퓨터·공학·수학·과학 학사, 또는 학위 대신 소프트웨어 개발 경력 2년(인턴 포함).",
+      "why": "SpaceX 공고 다수가 같은 틀로 학위와 실무 경력을 바꿔 칠 수 있게 적습니다.[1][33]",
+      "actually": {
+        "items": [
+          "**학위 길** — 컴퓨터 전공이 아니어도 공학·수학·과학이면 된다.[1]",
+          "**경력 길** — 소프트웨어 개발 2년, 인턴 경험도 센다.[1]",
+          "**같은 팀의 다른 공고** — SpaceXSI 쪽 리눅스 커널 공고는 학위 줄 없이 'C·C++ 시스템 프로그래밍 1년'만 필수로 적었다.[3]"
+        ]
+      },
+      "how_far": "기본 문턱입니다. 실제 판가름은 다음 줄의 C·C++ 시스템 프로그래밍과 우대 줄에서 납니다 {추론}.",
+      "refs": [1, 3, 33]
+    },
+    {
+      "section": "qualification",
+      "quote": "Hands-on system programming experience in C or C++.",
+      "short": "C 나 C++ 로 OS 가까운 코드(메모리·비트·시스템 호출)를 직접 짜 본 경험.",
+      "why": "리눅스 커널과 드라이버는 C 로 쓰여 있습니다.[2][13] Starlink 소프트웨어는 위성·지상 모두 거의 C++ 로 쓴다고 리드들이 밝혔습니다.[7]",
+      "actually": {
+        "intro": "'시스템 프로그래밍'은 보통 이런 코드입니다.",
+        "items": [
+          "**비트 다루기** — 장치 레지스터의 특정 비트만 바꾸기(읽고-고치고-쓰기) {추론}.",
+          "**메모리를 직접** — 포인터·구조체 배치·정렬·누수 없는 해제 {추론}.",
+          "**시스템 호출** — 파일·소켓·mmap·ioctl 로 커널과 이야기하기 {추론}.",
+          "**동시성** — 스레드·락·원자 연산, 인터럽트 문맥에서 잠들면 안 되는 이유 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "레지스터의 두 비트만 바꾸기",
+          "body": "4~5번 비트가 '속도' 칸인 가상의 레지스터입니다. 마스크로 그 칸만 지우고 새 값을 넣으면 0번 '켜짐' 비트는 그대로 남습니다. C 에서도 같은 식(reg & ~mask) | (v << shift) 을 씁니다.",
+          "lang": "python",
+          "code": "REG = 0b1010_0001\nEN, SPEED_MASK, SPEED_SHIFT = 1 << 0, 0b11 << 4, 4\ndef set_speed(reg, v):\n    return (reg & ~SPEED_MASK) | ((v << SPEED_SHIFT) & SPEED_MASK)\nnew = set_speed(REG, 0b01)\nprint(f\"{REG:08b} -> {new:08b} enabled={bool(new & EN)}\")\n# 출력: 10100001 -> 10010001 enabled=True"
+        }
+      ],
+      "level": {
+        "basic": "C 로 포인터·구조체·비트 연산을 쓰고 gdb 로 멈춘 자리를 찾는다 {추론}",
+        "work": "소켓·mmap·스레드를 쓰는 프로그램을 C/C++ 로 짜고, 메모리 오류를 도구로 잡는다 {추론}",
+        "team": "커널·드라이버의 C 코드를 읽고 고치며, DMA·캐시를 생각하며 성능을 잰다.[1][13]"
+      },
+      "how_far": "\"C or C++\" 라 하나면 됩니다.[1] 다만 커널 쪽 일이 중심이라 **C 코드를 읽는 힘**은 사실상 필요합니다 {추론}.",
+      "refs": [1, 2, 7, 13],
+      "study": ["hongong-arch", "ostep", "lkd"]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다는 조건.",
+      "why": "우주 기술은 미국 국무부의 무기 수출 규정(ITAR) 대상이고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[25] 그래서 SpaceX 공고 거의 전부에 이 문장이 붙습니다.[1][33]",
+      "actually": {
+        "items": [
+          "**지원 가능** — 미국 시민·국민, 영주권자, 난민, 망명자.[1]",
+          "**그 밖** — 국무부 허가를 받을 수 있으면 된다고 적었지만, 회사가 허가를 받아 줄지는 공고에 없다.[1]",
+          "**간주 수출** — 미국 안에서 외국인 직원에게 기술을 보여 주는 것도 수출이다.[25]"
+        ]
+      },
+      "how_far": "한국 국적만 있다면 이 공고에 지원하기 어렵습니다.[1][25]",
+      "refs": [1, 25, 33]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않고 실력과 자격으로만 뽑는다는 고용 평등 안내.",
+      "why": "미국 고용 평등 법이 이런 기준으로 채용을 차별하는 것을 금지하며, 회사들이 공고 끝에 이 문장을 붙입니다.[26]",
+      "actually": {
+        "items": [
+          "**요건이 아니다** — 지원자가 채울 조건이 아니라 회사의 약속이다.[26]",
+          "**보호 기준** — 인종·피부색·종교·성별·출신·나이·장애 등.[1][26]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [1, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 연락하라는 안내.",
+      "why": "미국 연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 두어야 합니다.[27] SpaceX 는 정부 고객이 있어 이 문장을 붙입니다.[1]",
+      "actually": {
+        "items": [
+          "**적극 조치 계획** — 참전 군인·장애인 고용을 늘리려는 회사 계획서.[27]",
+          "**합리적 편의** — 면접 때 필요한 도움(시간 연장·통역 등)을 요청할 수 있다.[1]"
+        ]
+      },
+      "how_far": "요건이 아닙니다. 필요하면 공고에 적힌 주소로 연락합니다.[1]",
+      "refs": [1, 27]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep knowledge of the Linux kernel and its networking stack or experience with another production-grade kernel.",
+      "short": "리눅스 커널, 특히 패킷이 드라이버에서 프로그램까지 오가는 망 층을 깊이 아는 것(다른 실전 커널 경험도 됨).",
+      "why": "이 팀 OS 가 받치는 것이 바로 망 — 슈퍼컴퓨터 망과 위성 레이저 망 — 입니다.[1] 같은 팀 공고는 '호스트의 망 층과 스위치·라우터 같은 망 장비 둘 다'를 이해하라고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**받는 길** — NIC 가 DMA 로 메모리에 쓰고 → 드라이버가 NAPI 로 꺼내고 → 커널 망 층(IP·TCP/UDP)을 거쳐 → 소켓으로 올라간다.[13][15]",
+          "**나누는 길** — 큐 여러 개와 CPU 여러 개에 패킷을 나눠 받는 RSS·RPS.[16]",
+          "**조절 손잡이** — 버퍼 크기·큐 길이 같은 망 sysctl 값.[31]",
+          "**빠른 길** — XDP·AF_XDP 로 커널 망 층 앞에서 패킷을 처리하거나 사용자 공간으로 바로 넘긴다.[32]",
+          "**'다른 커널'** — 실시간 OS 나 다른 상용 커널 경험도 된다고 열어 두었다.[1]"
+        ]
+      },
+      "how_far": "'preferred' 라 없어도 지원은 됩니다.[1] 패킷 하나가 선에서 프로그램까지 가는 길을 **함수 이름 몇 개와 함께 그림으로 그릴 수 있으면** 대화가 됩니다 {추론}.",
+      "refs": [1, 3, 13, 15, 16, 31, 32],
+      "study": ["lkd", "kernel-napi", "kernel-scaling", "af-xdp"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency with debugging tools spanning kernel, network, and userspace (e.g., ftrace, perf, Wireshark/tcpdump, eBPF, gdb, and more).",
+      "short": "커널·망·사용자 프로그램을 가로질러 ftrace·perf·tcpdump·eBPF·gdb 로 문제를 짚어 내는 손기술.",
+      "why": "운영 중 이상 현상의 근본 원인을 찾는 것이 업무입니다.[1] 망 문제는 드라이버·커널·프로그램 어느 층에서도 생길 수 있어 층마다 도구가 다릅니다 {추론}.",
+      "actually": {
+        "intro": "공고에 적힌 도구가 각각 보는 곳입니다.",
+        "items": [
+          "**ftrace** — 커널 함수 호출·스케줄링·인터럽트를 시간순으로 기록한다. 커널에 들어 있다.[17]",
+          "**perf** — CPU 가 어디서 시간을 쓰는지 표본을 떠서 보여 준다.[19]",
+          "**tcpdump·Wireshark** — 선에 실제로 오간 패킷을 잡아 본다.[20]",
+          "**eBPF** — 커널 안에 작은 검증된 프로그램을 붙여, 다시 빌드하지 않고 원하는 숫자를 잰다.[18]",
+          "**gdb** — 사용자 프로그램(또는 원격·커널)을 멈추고 변수·호출 순서를 본다.[21]"
+        ]
+      },
+      "how_far": "도구를 다 깊이 알 필요보다 **증상을 보고 어느 층의 도구를 먼저 꺼낼지** 고를 수 있는 것이 핵심입니다 {추론}.",
+      "refs": [1, 17, 18, 19, 20, 21],
+      "study": ["bpf-perf-ko", "kernel-ftrace", "perf-wiki", "wireshark-guide", "gdb-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience bringing up new hardware from scratch — you have flashed bare-metal software on a microcontroller with JTAG, or bootstrapped a Linux kernel and rootfs on new hardware.",
+      "short": "빈 하드웨어를 처음 켜 본 경험 — JTAG 로 마이크로컨트롤러에 펌웨어를 굽거나, 새 보드에 커널을 올려 봤다면.",
+      "why": "다음 세대 장비가 나오면 그 위에 OS 를 처음 올리는 것이 업무 줄에 있습니다.[1]",
+      "actually": {
+        "items": [
+          "**JTAG** — 칩의 디버그 포트. OpenOCD 같은 도구로 플래시에 굽고, 멈추고, 레지스터를 본다.[22]",
+          "**베어메탈** — OS 없이 바로 도는 펌웨어. 시계·메모리·UART 를 직접 설정한다 {추론}.",
+          "**커널 + rootfs 올리기** — 부트로더 → 커널 → 루트 파일 시스템 순으로 콘솔에 로그가 나오게 한다. 임베디드 리눅스 책이 이 순서로 설명한다.[12]",
+          "**첫 질문** — 안 켜지면 전원·시계·메모리부터, 하드웨어인지 소프트웨어인지 가른다 {추론}."
+        ]
+      },
+      "how_far": "라즈베리파이·STM32 개발 보드 같은 값싼 보드로 **직접 빌드한 커널을 올리거나 JTAG 로 펌웨어를 구워 본** 경험이면 이야기할 거리가 됩니다 {추론}.",
+      "refs": [1, 12, 22],
+      "study": ["melp-ko", "openocd"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated track record of developing and optimizing device/peripheral drivers ideally for high-speed interfaces, or with advanced considerations like DMA and cache coherency.",
+      "short": "고속 장치 드라이버를 만들고 빠르게 다듬은 실적 — 특히 DMA·캐시 일관성까지 신경 쓴 것.",
+      "why": "업무가 '하드웨어 최대 성능을 끌어내는 드라이버'입니다.[1] 장치가 DMA 로 쓴 메모리를 CPU 가 캐시에 있는 옛 값으로 읽으면 데이터가 틀어지므로, 커널 DMA 문서는 이 일관성을 다루는 방법을 따로 정해 두었습니다.[13]",
+      "actually": {
+        "items": [
+          "**일관(coherent) DMA 메모리** — CPU 와 장치가 늘 같은 값을 보는 메모리. 설명자 링처럼 둘이 자주 같이 쓰는 곳에 쓴다.[13]",
+          "**스트리밍 DMA** — 한 번 넘기는 데이터 버퍼. 넘기기 전·받은 뒤에 캐시를 맞추는 동기화 호출을 한다.[13]",
+          "**성능 다듬기** — 인터럽트 묶기, 큐마다 CPU 나누기, 복사 줄이기 {추론}[15][16].",
+          "**잰 뒤에 고친다** — perf 로 어디서 시간을 쓰는지 먼저 본다.[19]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "PCIe 세대별 x16 한 방향 대역폭",
+          "body": "레인 하나가 초당 32GT(Gen5) 를 보내고, 128비트 데이터에 2비트를 붙이는 부호화를 씁니다.[23] 400GbE 망 카드 하나는 초당 50GB 가 필요해 Gen4 x16(31.5GB/s)으로는 모자라고 Gen5 x16(63GB/s)이어야 다 씁니다 {추론}. '물리 한계까지'가 무슨 계산인지 보여 주는 숫자입니다.",
+          "lang": "python",
+          "code": "for g, gt in [(\"Gen3\", 8), (\"Gen4\", 16), (\"Gen5\", 32)]:\n    gbps = gt * 128 / 130 * 16          # x16, 한 방향\n    print(f\"{g} x16: {gbps:6.1f} Gb/s = {gbps/8:5.1f} GB/s\")\nprint(\"400GbE:\", 400, \"Gb/s =\", 400 / 8, \"GB/s\")\n# 출력:\n# Gen3 x16:  126.0 Gb/s =  15.8 GB/s\n# Gen4 x16:  252.1 Gb/s =  31.5 GB/s\n# Gen5 x16:  504.1 Gb/s =  63.0 GB/s\n# 400GbE: 400 Gb/s = 50.0 GB/s"
+        }
+      ],
+      "how_far": "'Demonstrated track record' 라 실제 결과물이 있으면 강합니다.[1] 없다면 **가상 장치 드라이버에서 DMA API 를 바르게 쓰고, 처리량을 재서 개선 전후 숫자를 보이는** 작은 과제가 대신할 수 있습니다 {추론}.",
+      "refs": [1, 13, 15, 16, 19, 23],
+      "study": ["ldd3", "kernel-dma", "kernel-pci", "pcie-tech"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of major peripheral hardware interface standards (Ethernet, PCIe, I2C, SPI, etc.) — you can critically review a schematic, and debug these interfaces if needed.",
+      "short": "이더넷·PCIe·I2C·SPI 같은 칩 연결 규격을 알고, 회로도를 따져 읽고 연결 문제를 잡을 수 있는 것.",
+      "why": "새 장비를 하드웨어 팀과 같이 설계하고 처음 켜는 팀입니다.[1] 회로도의 연결이 틀리면 드라이버로는 고칠 수 없어 미리 짚어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**PCIe** — 망 카드·가속기가 CPU 에 붙는 고속 선. 커널은 버스를 훑어 장치를 찾고 드라이버를 붙인다.[14]",
+          "**이더넷** — MAC·PHY·스위치 칩 사이 연결과 링크 속도 맞추기 {추론}.",
+          "**I2C** — 두 선으로 온도 센서·전원 칩 같은 느린 부품을 여럿 잇는다. 커널에 I2C 장치 드라이버 쓰는 법이 있다.[29]",
+          "**SPI** — 네 선으로 플래시 메모리 같은 부품과 더 빠르게 주고받는다.[30]",
+          "**회로도 읽기** — 주소 겹침, 풀업 저항, 리셋·전원 순서, 신호 방향이 맞는지 {추론}."
+        ]
+      },
+      "how_far": "회로 설계자 수준은 아닙니다. **회로도에서 이 장치가 어느 버스·어느 주소에 붙었는지 찾고, 로직 분석기로 I2C·SPI 신호를 찍어 본** 정도면 대화가 됩니다 {추론}.",
+      "refs": [1, 14, 29, 30],
+      "study": ["kernel-pci", "kernel-i2c", "kernel-spi", "pcie-tech"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with product security, OS/system hardening, and secure boot schemes.",
+      "short": "제품 보안, OS 를 단단히 잠그는 설정(하드닝), 서명된 것만 부팅하는 보안 부팅을 다뤄 본 경험.",
+      "why": "Starlink 위성은 회사가 서명한 소프트웨어만 돌도록 했다고 소프트웨어 책임자가 밝혔습니다.[8] 공개 분석된 Starlink 단말도 ARM 표준 보안 펌웨어(TF-A) 다음에 회사가 손본 U-Boot 가 서명을 확인하는 구조였습니다.[28]",
+      "actually": {
+        "items": [
+          "**보안 부팅** — 칩 ROM → 첫 부트로더 → U-Boot → 커널, 단계마다 다음 단계의 서명·해시를 확인한다.[28][34]",
+          "**커널 하드닝** — 쓰지 않는 기능 끄기, 메모리 보호 설정 켜기. 커널 자기 보호 프로젝트(KSPP)가 권장 설정을 모아 둔다.[35]",
+          "**작게 만들기 = 보안** — 들어 있지 않은 기능은 뚫릴 수 없다. 팀 목표인 '작은 몸집'과 이어진다 {추론}[3].",
+          "**업데이트 서명** — 배포하는 판도 서명해 위조를 막는다 {추론}."
+        ]
+      },
+      "how_far": "보안 설계를 혼자 정하는 자리는 아닐 것입니다 {추론}. **보안 부팅 단계마다 무엇이 무엇을 확인하는지 그리고, 커널 설정에서 하드닝 항목을 켜 본** 경험이면 됩니다 {추론}.",
+      "refs": [3, 8, 28, 34, 35],
+      "study": ["kspp", "tfa-tbb", "quarkslab"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "앱보다 그 아래 — 커널·드라이버·부팅 — 를 파는 것이 즐거운 사람[1]",
+      "'더 빠르게'를 숫자(링크 속도·처리량)로 재고 따지는 사람[1][3]",
+      "만든 것을 직접 운영하고 고장 원인을 끝까지 쫓는 사람[1]",
+      "학위 대신 소프트웨어 실무 2년(인턴 포함)으로 지원하려는 사람[1]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][25]",
+      "레드먼드(워싱턴주) 근무다(같은 본문의 레이저 메시 공고는 벨뷰)[1][2]",
+      "데이터센터와 위성 두 무대를 같이 다룬다 — 범위가 넓다 {추론}",
+      "필수 요건은 짧지만 우대 요건(커널·드라이버·하드웨어)이 깊다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "400GbE 망 카드인데 처리량이 250Gbps 에서 멈춥니다. 어디부터 보겠어요?",
+      "a": "드라이버 성능 줄 — PCIe 세대·폭, 인터럽트·큐 나눔, CPU 사용을 층마다 재는 순서.[1][16][19][23]"
+    },
+    {
+      "q": "장치가 DMA 로 쓴 데이터를 CPU 가 가끔 옛 값으로 읽습니다. 왜일까요?",
+      "a": "우대 'DMA·캐시 일관성' 줄 — 스트리밍 DMA 의 동기화 호출을 빠뜨린 경우.[13]"
+    },
+    {
+      "q": "장비 수천 대 중 몇 대에서만 링크가 가끔 끊깁니다. 근본 원인을 어떻게 찾겠어요?",
+      "a": "근본 원인 업무 줄 — 증상 모으기·하드웨어/소프트웨어 가르기·추적 도구·재발 방지.[1][9][24]"
+    },
+    {
+      "q": "새 보드에 전원을 넣었는데 콘솔에 아무것도 안 나옵니다. 무엇부터 하겠어요?",
+      "a": "하드웨어 첫 켜기 우대 줄 — JTAG 로 CPU 가 도는지, 부트로더 단계 확인.[1][22]"
+    },
+    {
+      "q": "패킷 하나가 NIC 에서 사용자 프로그램 recv() 까지 가는 길을 설명해 보세요.",
+      "a": "커널 망 층 우대 줄 — DMA·링·NAPI·프로토콜 층·소켓.[13][15]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "so-blog",
+      "title": "Network protocols in orbit: Building a space-based ISP",
+      "by": "Charles R. Martin · Ben Popper · Stack Overflow Blog · 2021",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Starlink 소프트웨어 리드 인터뷰 — C++ 중심, 몇 기 먼저 → 넓히기 → 되돌리기 배포. 운영·배포 업무 줄의 회사 쪽 설명."
+    },
+    {
+      "id": "melp-ko",
+      "title": "임베디드 리눅스 프로그래밍 완전정복",
+      "by": "프랭크 바스케즈 · 크리스 시먼즈 · 김기주 · 김병극 · 송지연 옮김 · 에이콘출판 · 2023",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000009264952",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "부트로더·장치 트리·커널·루트 파일 시스템·Buildroot 를 한국어로. '작은 리눅스 OS' 업무 줄과 '새 하드웨어에 커널 올리기' 우대 줄."
+    },
+    {
+      "id": "hongong-arch",
+      "title": "혼자 공부하는 컴퓨터 구조+운영체제",
+      "by": "강민철 · 한빛미디어",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%ED%98%BC%EC%9E%90%20%EA%B3%B5%EB%B6%80%ED%95%98%EB%8A%94%20%EC%BB%B4%ED%93%A8%ED%84%B0%20%EA%B5%AC%EC%A1%B0%2B%EC%9A%B4%EC%98%81%EC%B2%B4%EC%A0%9C",
+      "lang": "ko",
+      "level": "입문",
+      "why": "CPU·메모리·캐시·인터럽트·프로세스를 한국어로 처음부터 — 시스템 프로그래밍 필수 줄의 바탕. 서점 검색 링크입니다."
+    },
+    {
+      "id": "ostep",
+      "title": "Operating Systems: Three Easy Pieces",
+      "by": "Remzi H. Arpaci-Dusseau · Andrea C. Arpaci-Dusseau",
+      "kind": "book",
+      "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "스케줄링·메모리·동시성·I/O 를 무료 온라인 책으로. 같은 팀 다른 공고가 요구한 'OS 기초'를 채운다."
+    },
+    {
+      "id": "lkd",
+      "title": "Linux Kernel Development (3판)",
+      "by": "Robert Love · Addison-Wesley · 2010",
+      "kind": "book",
+      "url": "https://www.pearson.com/store/en-us/p/linux-kernel-development/P200000000442/9780672329463",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "프로세스·스케줄링·인터럽트·동기화·메모리를 커널 안에서 본다. 2.6 기준이라 세부는 낡았지만 '커널을 깊이 안다' 우대 줄의 뼈대."
+    },
+    {
+      "id": "ldd3",
+      "title": "Linux Device Drivers, Third Edition",
+      "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly",
+      "kind": "book",
+      "url": "https://lwn.net/Kernel/LDD3/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "드라이버 업무 줄의 고전 — 문자 장치·인터럽트·DMA·PCI·망 드라이버 장이 있다. API 는 낡았으니 개념용."
+    },
+    {
+      "id": "kernel-dma",
+      "title": "Dynamic DMA mapping Guide",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/core-api/dma-api-howto.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "일관 DMA 와 스트리밍 DMA, 캐시 동기화 — 우대 'DMA·캐시 일관성' 줄의 원문."
+    },
+    {
+      "id": "kernel-pci",
+      "title": "How To Write Linux PCI Drivers",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/PCI/pci.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "PCI 장치를 찾고 드라이버를 붙이는 순서 — 망 카드·가속기 드라이버와 PCIe 우대 줄."
+    },
+    {
+      "id": "kernel-napi",
+      "title": "NAPI",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/networking/napi.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "망 드라이버가 인터럽트를 줄이고 패킷을 묶어 받는 틀 — 고성능 드라이버 업무 줄."
+    },
+    {
+      "id": "kernel-scaling",
+      "title": "Scaling in the Linux Networking Stack",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/networking/scaling.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "RSS·RPS·RFS·XPS — 패킷을 여러 큐·CPU 에 나누는 법. 처리량을 끝까지 끌어올리는 업무 줄."
+    },
+    {
+      "id": "af-xdp",
+      "title": "AF_XDP",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/networking/af_xdp.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "커널 망 층을 건너뛰어 사용자 프로그램으로 패킷을 바로 넘기는 소켓 — '물리 한계까지' 쓰는 방법의 하나."
+    },
+    {
+      "id": "bpf-perf-ko",
+      "title": "BPF 성능 분석 도구",
+      "by": "브렌던 그레그 · 이호연 옮김",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000003160869",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "CPU·메모리·망·커널 장마다 bpftrace 한 줄 명령 — 우대 '디버깅 도구' 줄과 관측 도구 업무 줄을 한국어로."
+    },
+    {
+      "id": "kernel-ftrace",
+      "title": "ftrace - Function Tracer",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/trace/ftrace.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "커널에 들어 있는 추적기 — 함수·인터럽트·스케줄 지연을 시간순으로. 근본 원인 찾기 업무 줄."
+    },
+    {
+      "id": "perf-wiki",
+      "title": "perf wiki",
+      "by": "Linux kernel",
+      "kind": "doc",
+      "url": "https://perf.wiki.kernel.org/index.php/Main_Page",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "perf record·report·stat 사용법 — 드라이버 성능을 잰 뒤 고치는 습관."
+    },
+    {
+      "id": "ebpf-io",
+      "title": "What is eBPF?",
+      "by": "ebpf.io",
+      "kind": "doc",
+      "url": "https://ebpf.io/what-is-ebpf/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "eBPF 가 무엇이고 왜 안전하게 커널에 붙나 — 관측 도구 업무 줄의 출발점."
+    },
+    {
+      "id": "wireshark-guide",
+      "title": "Wireshark User's Guide",
+      "by": "Wireshark",
+      "kind": "doc",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "잡은 패킷을 걸러 읽는 법 — 우대 디버깅 도구 줄의 망 쪽."
+    },
+    {
+      "id": "gdb-docs",
+      "title": "Debugging with GDB",
+      "by": "GNU Project",
+      "kind": "doc",
+      "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "중단점·호출 순서·원격 디버깅 — 사용자 공간과 보드 디버깅의 기본."
+    },
+    {
+      "id": "openocd",
+      "title": "OpenOCD User's Guide",
+      "by": "OpenOCD 프로젝트",
+      "kind": "doc",
+      "url": "https://openocd.org/doc/html/index.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "JTAG 로 칩에 붙어 굽고 멈추는 공개 도구 — 우대 '하드웨어 첫 켜기' 줄."
+    },
+    {
+      "id": "kernel-i2c",
+      "title": "Implementing I2C device drivers",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/i2c/writing-clients.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "I2C 장치 드라이버를 쓰는 공식 안내 — 주변장치 규격 우대 줄."
+    },
+    {
+      "id": "kernel-spi",
+      "title": "Overview of Linux kernel SPI support",
+      "by": "Linux kernel documentation",
+      "kind": "doc",
+      "url": "https://docs.kernel.org/spi/spi-summary.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "SPI 버스와 장치 드라이버의 구조 — 주변장치 규격 우대 줄."
+    },
+    {
+      "id": "pcie-tech",
+      "title": "PCI Express Technology 3.0",
+      "by": "Mike Jackson · Ravi Budruk · MindShare Press",
+      "kind": "book",
+      "url": "https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=All&SearchWord=PCI+Express+Technology+3.0",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "PCIe 링크·부호화·오류 처리를 장 단위로 — 회로도 검토와 PCIe 디버깅 우대 줄. 서점 검색 링크입니다."
+    },
+    {
+      "id": "kspp",
+      "title": "Kernel Self-Protection Project",
+      "by": "KSPP",
+      "kind": "doc",
+      "url": "https://kspp.github.io/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "커널 하드닝 권장 설정 모음 — 우대 'OS 하드닝' 줄."
+    },
+    {
+      "id": "tfa-tbb",
+      "title": "Trusted Firmware-A · Trusted Board Boot",
+      "by": "Trusted Firmware 프로젝트",
+      "kind": "doc",
+      "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "ARM 칩의 ROM → 부트 단계로 이어지는 인증서 사슬 — 우대 '보안 부팅' 줄."
+    },
+    {
+      "id": "quarkslab",
+      "title": "Diving into Starlink's User Terminal Firmware",
+      "by": "Quarkslab · 2023",
+      "kind": "doc",
+      "url": "https://blog.quarkslab.com/starlink.html",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "Starlink 단말 펌웨어의 실제 보안 부팅 구조(TF-A + 손본 U-Boot) — 회사 장비에 가장 가까운 공개 분석."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Postmortem Culture: Learning from Failure",
+      "by": "Google SRE Book",
+      "kind": "doc",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "근본 원인을 찾고 재발을 막는 기록의 틀 — 근본 원인 업무 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "컴퓨터가 도는 방식 다지기",
+      "time": "2~3주",
+      "goal": "CPU·캐시·인터럽트·DMA·시스템 호출이 무엇인지 그림으로 설명하고, C 로 비트·포인터·소켓 코드를 쓸 수 있다.",
+      "resources": ["hongong-arch", "ostep", "gdb-docs"],
+      "task": "C 로 가상의 장치 레지스터 표(구조체)를 만들고 비트 필드를 읽고-고치고-쓰는 함수와 시험을 쓴 뒤, gdb 로 일부러 낸 버그를 찾는 기록을 남긴다."
+    },
+    {
+      "title": "작은 리눅스 굽고 부팅하기",
+      "time": "2~3주",
+      "goal": "커널을 설정·빌드해 QEMU 나 값싼 보드에서 부팅하고, 쓸데없는 기능을 빼 이미지를 줄일 수 있다.",
+      "resources": ["melp-ko", "lkd", "openocd"],
+      "task": "QEMU ARM 가상 보드에 Buildroot 로 이미지를 굽고, 커널 설정을 줄여 이미지 크기와 부팅 시간이 얼마나 줄었는지 전후 표를 만든다."
+    },
+    {
+      "title": "망 드라이버 하나 읽고 고치기",
+      "time": "3~4주",
+      "goal": "패킷이 NIC → DMA 링 → NAPI → 소켓으로 가는 길을 커널 코드에서 짚고, DMA API 를 바르게 쓸 수 있다.",
+      "resources": ["ldd3", "kernel-dma", "kernel-pci", "kernel-napi"],
+      "task": "QEMU 의 가상 망 카드(e1000 등) 드라이버 소스에서 받기 경로 함수 이름을 따라 그린 그림을 만들고, 가짜 platform 장치에 일관 DMA 메모리를 잡는 작은 드라이버를 써서 로드한다."
+    },
+    {
+      "title": "재고 들여다보기",
+      "time": "2~3주",
+      "goal": "ftrace·perf·bpftrace·tcpdump 로 망 처리량과 지연을 재고 병목을 숫자로 말할 수 있다.",
+      "resources": ["bpf-perf-ko", "kernel-ftrace", "perf-wiki", "kernel-scaling", "wireshark-guide"],
+      "task": "가상 머신 두 대 사이에 iperf 로 부하를 걸고, RSS·큐 수·IRQ 배치를 바꿔 가며 처리량과 CPU 사용을 표로 남긴다. 가장 큰 차이를 만든 설정과 그 이유를 perf 결과와 함께 적는다."
+    },
+    {
+      "title": "잠그기와 운영 기록",
+      "time": "2주",
+      "goal": "보안 부팅 단계와 커널 하드닝 설정을 설명하고, 고장 하나를 사후 보고서로 정리할 수 있다.",
+      "resources": ["kspp", "tfa-tbb", "quarkslab", "sre-postmortem", "ebpf-io"],
+      "task": "앞 단계 이미지에 KSPP 권장 설정 몇 개를 켜고 무엇이 막히는지 확인한다. 그 과정에서 겪은 문제 하나를 증상·원인·고침·재발 방지 형식의 사후 보고서로 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 1 연 $125,000~$165,000 · Level 2 연 $145,000~$200,000**(레드먼드) — 같은 본문의 레이저 메시 공고와 같고, SpaceXSI 쪽 같은 팀 커널 공고($140,000~$225,000)보다 위 끝이 낮다. 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $125,000 ~ $165,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "기본급. 직급과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $145,000 ~ $200,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "막대는 하한 [1]. 같은 본문의 'Laser Mesh Routing'(벨뷰) 공고도 같은 범위다 [2]"
+      },
+      {
+        "label": "SpaceXSI 리눅스 커널 (같은 Platform Core 팀, 팰로앨토)",
+        "value": "연 $140,000 ~ $225,000",
+        "amount": 19250,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 팀 소개의 SpaceXSI 쪽 공고. 직급 구분 없이 한 범위. 막대는 하한 [3]"
+      },
+      {
+        "label": "레드먼드 Starlink 임베디드 OS/플랫폼",
+        "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "위성 쪽 리눅스·부트로더·드라이버를 맡는 다른 팀 자리. 막대는 Level 1 하한 [33]"
+      }
+    ],
+    "how": "SpaceX 공고는 실제 직급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [1]. 워싱턴주는 직원 15명 이상 회사의 공고에 급여 범위와 복리후생 개요를 적게 합니다 [36]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 원화 막대는 1달러 1,375원 가정이고 미국 세금·생활비를 빼지 않은 값입니다 {추론}. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립" },
+      { "name": "통근 셔틀", "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단(2026-12 수집본)을 옮겼다 [1]. 금액·조건의 세부는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [37]. 레드먼드에는 2021년 Starlink 위성 개발·제조 본거지로 보도된 시설도 있어 [38] 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}. 같은 본문의 레이저 메시 공고는 근무지가 벨뷰다 [2]."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Software Engineer, Supercomputer Network (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8852113002?gh_jid=8852113002", "kind": "posting", "date": "2026-12 수집", "note": "Platform Core 팀 소개(가장 큰 AI 슈퍼컴퓨터, 하드웨어에 바로 맞닿는 가장 낮은 층), 업무 6·자격 2+3·우대 6, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000, 복리후생·레드먼드 셔틀" },
+    { "n": 2, "title": "SpaceX 채용 · Embedded Software Engineer, Laser Mesh Routing (Starlink) (Bellevue, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8852118002?gh_jid=8852118002", "kind": "posting", "date": "2026-12 수집", "note": "팀 소개·업무·자격·우대·급여 문단이 [1] 과 글자까지 같다. 근무지만 벨뷰" },
+    { "n": 3, "title": "SpaceX 채용 · Software Engineer, Linux Kernel (SpaceXSI) (Palo Alto, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8966030002?gh_jid=8966030002", "kind": "posting", "date": "2026-12 수집", "note": "같은 Platform Core 팀 소개 + '물리에만 제한되는 하드웨어 능력을 가장 작고 튼튼한 몸집으로' · 필수 C/C++ 시스템 프로그래밍 1년 · OS 기초·호스트와 스위치·라우터 망 이해 우대 · $140,000~$225,000" },
+    { "n": 4, "title": "SpaceXSI · Colossus", "url": "https://x.ai/colossus", "kind": "company", "note": "멤피스 122일 건설 · 92일 만에 GPU 20만 장으로 두 배 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 5, "title": "Hackaday · Starlink's Inter-Satellite Laser Links Are Setting New Record With 42 Million GB Per Day", "url": "https://hackaday.com/2024/02/05/starlinks-inter-satellite-laser-links-are-setting-new-record-with-42-million-gb-per-day/", "kind": "news", "date": "2024-02-05", "note": "SpaceX Travis Brashears 의 SPIE Photonics West(2024-01-30) 발표 보도 — 레이저 9,000개 넘게, 하루 42PB 넘게, 링크당 100Gbps, 최대 5,400km, 빠른 경로 바꾸기로 가동률 주장, 메시 라우팅" },
+    { "n": 6, "title": "Travis R. Brashears · Achieving ⪆99% link uptime on a fleet of 100G space laser inter-satellite links in LEO (Proc. SPIE 12877)", "url": "https://www.spiedigitallibrary.org/conference-proceedings-of-spie/12877/1287702/Achieving-99-link-uptime-on-a-fleet-of-100G-space/10.1117/12.3005057.short", "kind": "company", "date": "2024-03", "note": "SpaceX 엔지니어의 학회 발표 — 100G 레이저 단말 무리와 99% 넘는 링크 가동률(제목·초록 검색 결과로 확인, 본문은 유료)" },
+    { "n": 7, "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP", "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/", "kind": "company", "date": "2021-05-11", "note": "Starlink 소프트웨어 리드 인터뷰 — 거의 C++, 몇 기 먼저 → 되돌림 → 넓히기, 대략 매주 배포 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 8, "title": "Silicon UK · SpaceX Starlink Satellites 'Run Linux Computers In Space'", "url": "https://silicon.co.uk/workspace/spacex-starlink-linux-345634", "kind": "news", "date": "2020-06-09", "note": "Starlink 소프트웨어 책임자 질의응답 보도 — 60기당 리눅스 4,000대 이상, SpaceX 서명 소프트웨어만 실행 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 9, "title": "The Llama 3 Herd of Models (Meta, 3장 인프라·신뢰성)", "url": "https://arxiv.org/abs/2407.21783", "kind": "reference", "date": "2024", "note": "H100 16,384장 54일 동안 예상 못 한 중단 419번, 약 78% 하드웨어 — 같은 저장소 다른 풀이에서 쓴 출처" },
+    { "n": 10, "title": "NVIDIA Newsroom · NVIDIA Ethernet Networking Accelerates World’s Largest AI Supercomputer, Built by xAI", "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus", "kind": "news", "date": "2024-10", "note": "Colossus 가 Spectrum-X 이더넷(SN5600 스위치·BlueField-3) 사용 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 11, "title": "ServeTheHome · Inside the 100K GPU xAI Colossus Cluster that Supermicro Helped Build", "url": "https://www.servethehome.com/inside-100000-nvidia-gpu-xai-colossus-cluster-supermicro-helped-build-for-elon-musk/", "kind": "news", "date": "2024-10", "note": "서버마다 GPU 8장, GPU 마다 400GbE NIC — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 12, "title": "The Buildroot user manual", "url": "https://buildroot.org/downloads/manual/manual.html", "kind": "reference", "note": "툴체인·커널·부트로더·루트 파일 시스템을 한 번에 굽는 도구" },
+    { "n": 13, "title": "Linux kernel · Dynamic DMA mapping Guide", "url": "https://docs.kernel.org/core-api/dma-api-howto.html", "kind": "reference", "note": "일관 DMA·스트리밍 DMA, CPU 캐시와 장치 사이 동기화" },
+    { "n": 14, "title": "Linux kernel · How To Write Linux PCI Drivers", "url": "https://docs.kernel.org/PCI/pci.html", "kind": "reference", "note": "PCI 장치 찾기·드라이버 등록·자원 잡기 순서" },
+    { "n": 15, "title": "Linux kernel · NAPI", "url": "https://docs.kernel.org/networking/napi.html", "kind": "reference", "note": "인터럽트를 줄이고 묶어 꺼내는 망 드라이버 틀" },
+    { "n": 16, "title": "Linux kernel · Scaling in the Linux Networking Stack", "url": "https://docs.kernel.org/networking/scaling.html", "kind": "reference", "note": "RSS·RPS·RFS·XPS — 큐와 CPU 에 나눠 처리" },
+    { "n": 17, "title": "Linux kernel · ftrace - Function Tracer", "url": "https://docs.kernel.org/trace/ftrace.html", "kind": "reference" },
+    { "n": 18, "title": "ebpf.io · What is eBPF?", "url": "https://ebpf.io/what-is-ebpf/", "kind": "reference", "note": "커널을 다시 빌드하지 않고 검증된 프로그램을 붙인다" },
+    { "n": 19, "title": "perf wiki", "url": "https://perf.wiki.kernel.org/index.php/Main_Page", "kind": "reference" },
+    { "n": 20, "title": "Wireshark User's Guide", "url": "https://www.wireshark.org/docs/wsug_html_chunked/", "kind": "reference" },
+    { "n": 21, "title": "Debugging with GDB", "url": "https://sourceware.org/gdb/current/onlinedocs/gdb.html/", "kind": "reference" },
+    { "n": 22, "title": "OpenOCD User's Guide", "url": "https://openocd.org/doc/html/index.html", "kind": "reference", "note": "JTAG 로 칩에 붙어 플래시 굽기·멈추기·디버깅" },
+    { "n": 23, "title": "Wevolver · PCIe 5.0 vs 4.0: A Comprehensive Technical Deep Dive for Engineers", "url": "https://www.wevolver.com/article/pcie-50-vs-40-a-comprehensive-technical-deep-dive-for-engineers", "kind": "reference", "note": "PCIe 5.0 레인당 32GT/s, 3세대부터 쓰는 128b/130b 부호화, 레인당 한 방향 약 3.94GB/s" },
+    { "n": 24, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference", "note": "비난 없는 사후 보고서" },
+    { "n": 25, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)" },
+    { "n": 26, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference" },
+    { "n": 27, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치 의무" },
+    { "n": 28, "title": "Quarkslab · Diving into Starlink's User Terminal Firmware", "url": "https://blog.quarkslab.com/starlink.html", "kind": "reference", "date": "2023-08-29", "note": "SpaceX 보안팀이 루트 접근을 준 단말 분석 · TF-A + 손본 U-Boot (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 29, "title": "Linux kernel · Implementing I2C device drivers", "url": "https://docs.kernel.org/i2c/writing-clients.html", "kind": "reference" },
+    { "n": 30, "title": "Linux kernel · Overview of Linux kernel SPI support", "url": "https://docs.kernel.org/spi/spi-summary.html", "kind": "reference" },
+    { "n": 31, "title": "Linux kernel · Documentation for /proc/sys/net/", "url": "https://docs.kernel.org/admin-guide/sysctl/net.html", "kind": "reference", "note": "망 동작을 바꾸는 sysctl 값 목록" },
+    { "n": 32, "title": "Linux kernel · AF_XDP", "url": "https://docs.kernel.org/networking/af_xdp.html", "kind": "reference", "note": "커널 망 층을 건너뛰어 사용자 공간으로 패킷을 넘기는 소켓" },
+    { "n": 33, "title": "SpaceX 채용 · Embedded Software Engineer, OS/Platform (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8752935002?gh_jid=8752935002", "kind": "posting", "note": "같은 레드먼드의 위성 리눅스·부트로더·드라이버 자리 · 같은 학위/경력·ITAR 문단 · Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 34, "title": "Trusted Firmware-A · Trusted Board Boot", "url": "https://trustedfirmware-a.readthedocs.io/en/latest/design/trusted-board-boot.html", "kind": "reference", "note": "인증서 사슬로 부트 단계 이미지 해시를 확인하는 공개 설계" },
+    { "n": 35, "title": "Kernel Self-Protection Project", "url": "https://kspp.github.io/", "kind": "reference", "note": "커널 하드닝 권장 설정" },
+    { "n": 36, "title": "Washington L&I · Equal Pay and Opportunities Act", "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/", "kind": "reference", "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기" },
+    { "n": 37, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 38, "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows", "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/", "kind": "news", "date": "2021", "note": "레드먼드 시설이 Starlink 위성 개발·제조의 본거지 (같은 회사 다른 풀이에서 쓴 출처)" }
+  ],
+  "caveat": "회사는 Platform Core 팀의 OS 구성·드라이버·운영 방식을 공개하지 않았습니다. 회사 쪽 근거는 공고 셋, Colossus 소개, 레이저 링크 학회 발표 보도, 2020~2021년 Starlink 인터뷰라 지금과 다를 수 있습니다. 드라이버·디버깅·하드닝은 리눅스 공식 문서로 '보통 이런 방식'을 보였습니다."
+}
