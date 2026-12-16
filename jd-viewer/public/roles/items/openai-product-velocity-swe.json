@@ -1,0 +1,1178 @@
+{
+  "id": "openai-product-velocity-swe",
+  "company": "OpenAI",
+  "role": "Software Engineer, Product Velocity",
+  "team": "ChatGPT Velocity (Applied AI Engineering)",
+  "jobs": [
+    "ats-ashby:OpenAI:9909555b-3dc4-4ba2-859e-43eae7c97a34"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "ChatGPT 서비스를 만드는 엔지니어들의 **개발→배포 고리 전체**를 빠르고 믿을 만하게 만듭니다 — 로컬 개발 기동, Bazel 빌드 캐시, CI 신뢰성·머지 처리량, PR 을 밀어 주는 에이전트, 스스로 낫는 배포와 배포 관찰까지.[1] 목표는 건강한 변경 하나를 운영까지 옮기는 데 드는 시간과 사람의 주의를 줄이는 것입니다.[1]",
+    "env": "Bazel·Buildkite·쿠버네티스·Temporal·Python/TypeScript 서비스·GitHub 흐름이 도는 큰 모노레포입니다.[1] 같은 회사는 코딩 에이전트로 동시 작업이 늘어 Git 서버를 새로 만들었고,[6] CI 를 고치는 에이전트를 6주 돌린 결과를 발표했습니다.[7]",
+    "oneline": "빌드·CI·배포를 '엔지니어가 쓰는 제품'으로 다루는 개발자 인프라 엔지니어 — 좁은 도구 담당이 아니라고 공고가 못 박았습니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Reduce local development startup and iteration latency for ChatGPT engineers",
+      "short": "ChatGPT 엔지니어가 노트북·devbox 에서 서비스를 띄우고 고쳐 보기까지 기다리는 시간을 줄인다.",
+      "why": "팀 소개가 ChatGPT 개발의 긴 사슬 첫 칸으로 '로컬 환경'을 꼽고, 한 칸이 느리면 엔지니어가 몇 시간을 잃는다고 적었습니다.[1] 코딩 에이전트(Codex) 때문에 한 사람이 동시에 여는 작업이 크게 늘었다는 것이 같은 회사의 설명이라,[6] 띄우는 시간이 곱절로 쌓입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**시작 시간 재기** — '저장소를 받고 첫 요청에 답할 때까지'를 단계별(의존성 받기·빌드·서비스 기동·인증)로 나눠 잰다 {추론}.",
+          "**필요한 것만 띄우기** — 수십 개 서비스를 다 띄우지 않고 고치는 서비스만 로컬에, 나머지는 공용 환경을 바라보게 한다 {추론}.",
+          "**캐시 데우기** — CI 가 만든 빌드 결과를 원격 캐시에서 받아 처음부터 다시 빌드하지 않는다.[11]",
+          "**받지 않아도 되는 것은 받지 않기** — Bazel 은 원격 결과를 로컬에 내려받지 않는 설정(`--remote_download_minimal`)을 둔다.[14]",
+          "**고친 뒤 다시 보기** — 코드 한 줄 고친 뒤 결과를 보기까지(반복 시간)를 따로 잰다. 시작은 하루 한두 번이지만 반복은 수백 번이다 {추론}."
+        ]
+      },
+      "how_far": "공고는 이 일의 결과를 '로컬 부팅 시간'으로 재겠다고 적었습니다.[1] 최소선은 **자기 프로젝트의 개발 서버 기동을 단계별로 쪼개 재고, 가장 큰 칸 하나를 줄여 본 전후 숫자**를 말할 수 있는 정도입니다 {추론}.",
+      "refs": [
+        1,
+        6,
+        11,
+        14
+      ],
+      "study": [
+        "bazel-docs",
+        "swe-google-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Improve Bazel and build performance for local machines, devboxes, and CI, including cache effectiveness, reproducibility, disk usage, remote cache behavior, and observability into invalidations.",
+      "short": "노트북·devbox·CI 세 곳의 Bazel 빌드를 빠르게 — 캐시가 잘 맞고, 같은 입력이면 같은 결과, 디스크는 덜 먹게.",
+      "why": "같은 회사의 빌드·CI 공고가 '큰 다언어 모노레포를 Bazel 로 빌드·테스트한다'고 적었고,[3] 이 팀은 그 빌드를 쓰는 ChatGPT 쪽에서 체감 속도를 책임집니다.[1] Bazel 의 속도는 거의 캐시에서 나오고, 캐시는 같은 입력이 같은 결과를 낼 때(밀폐성)만 맞습니다.[10][11]",
+      "actually": {
+        "items": [
+          "**캐시 적중률** — 액션(컴파일·테스트 한 번)마다 입력의 지문을 키로 결과를 찾는다. 키가 조금만 달라도 다시 계산한다.[11]",
+          "**재현성** — 시각·절대 경로·환경 변수가 결과에 섞이면 매번 키가 바뀐다. 이것이 '밀폐성이 깨졌다'는 뜻이다.[10]",
+          "**무효화 원인 찾기** — 두 번 돌린 실행 기록(`--execution_log_compact_file`)을 비교해 키가 달라진 액션을 찾는 것이 Bazel 이 권하는 방법이다.[12]",
+          "**디스크** — 로컬 디스크 캐시(`--disk_cache`)와 출력물은 계속 커진다. 정리 정책과 '받지 않기' 설정을 같이 본다.[11][14]",
+          "**원격 캐시 동작** — 캐시 서버가 느리거나 결과를 버렸을 때 빌드가 어떻게 물러서는지까지 본다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "캐시가 깨지는 흔한 원인 (일반 Bazel)",
+          "body": "같은 커밋인데 다시 빌드한다면 먼저 이 셋을 본다 {추론}.",
+          "lang": "text",
+          "code": "1. 액션 입력에 시각·호스트 이름이 들어감   -> 매 빌드 키가 바뀜\n2. 환경 변수(PATH 등)가 기계마다 다름       -> 노트북과 CI 의 키가 다름\n3. 툴체인(컴파일러·파이썬) 버전이 고정 안 됨 -> devbox 만 적중률이 낮음"
+        }
+      ],
+      "how_far": "공고가 '무효화 관찰'을 따로 적었습니다.[1] 왜 다시 빌드했는지 개발자가 스스로 볼 수 있게 하는 것까지가 일입니다 {추론}. 최소선은 **작은 Bazel 저장소에서 캐시를 일부러 깨뜨리고(환경 변수 새기 등) 실행 기록 비교로 원인 액션을 찾아내는 것**입니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "study": [
+        "bazel-docs",
+        "swe-google-free"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Improve CI reliability and merge throughput by reducing unrelated failures, tail latency, flaky or mis-owned tests, quarantine friction, and repeated manual reruns.",
+      "short": "내 변경과 상관없는 실패·가끔 느린 작업·주인 없는 흔들리는 테스트를 줄여, 하루에 머지되는 변경을 늘린다.",
+      "why": "팀 소개는 사슬의 한 칸이 흔들리면 수정이 사용자에게 늦게 닿고 당직 부담이 오른다고 적었습니다.[1] 구글의 공개 자료로는 대규모 저장소에서 테스트 실행의 약 1.5% 가 flaky(같은 코드인데 결과가 바뀜)였고, 큰 테스트일수록 비율이 높았습니다.[20] 구글은 CI 를 '빠르고 믿을 수 있는 신호'를 주는 문제로 다룹니다 — 신호를 못 믿으면 개발자는 실패를 무시합니다.[22]",
+      "actually": {
+        "items": [
+          "**무관한 실패** — 러너가 죽음·캐시 시간 초과처럼 변경과 상관없는 실패를 따로 분류한다 {추론}.",
+          "**꼬리 지연** — 평균이 아니라 p95·p99 를 본다. 대부분 12분인데 몇 번은 40분이면 사람은 40분을 기억한다 {추론}.",
+          "**flaky·주인 없는 테스트** — 테스트마다 실패율과 담당 팀을 붙인다. CODEOWNERS 처럼 파일에 주인을 적는 방식이 흔하다.[19][20]",
+          "**격리(quarantine)** — 흔들리는 테스트를 머지 판정에서 잠시 빼고 주인에게 일감을 보낸다. 빼고 넣는 절차가 번거로우면 아무도 안 쓴다.[20]",
+          "**수동 재실행 줄이기** — Buildkite 는 종료 코드별 자동 재시도 횟수를 단계마다 정할 수 있다.[16]",
+          "**테스트 기록 모으기** — 테스트마다 실행·실패 기록을 쌓아 흔들리는 것을 표시하는 도구도 있다(Buildkite Test Engine 등).[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "평균에 숨는 꼬리 (가상 기록, 직접 돌림)",
+          "body": "CI 작업 12번의 시간(분). 대부분 12분 안팎인데 두 번이 35·48분이다.",
+          "lang": "python",
+          "code": "import statistics as st\nci = [11,12,10,13,12,11,35,12,14,48,12,11]\nq = st.quantiles(ci, n=100, method=\"inclusive\")\nprint(f\"CI p50={st.median(ci):.1f}분  p95={q[94]:.1f}분\")\n# 출력: CI p50=12.0분  p95=40.9분"
+        }
+      ],
+      "how_far": "재시도로 덮기만 하면 진짜 버그도 덮입니다 {추론}. 최소선은 **CI 기록에서 테스트별 flaky 비율과 작업 시간 p95 를 뽑고, 무엇을 자동 재시도하고 무엇을 격리할지 기준을 글로 쓸 수 있는 정도**입니다 {추론}.",
+      "refs": [
+        1,
+        16,
+        17,
+        19,
+        20,
+        22
+      ],
+      "study": [
+        "flaky-google",
+        "swe-google-free"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Build agents that help PRs make forward progress: rebasing, conflict resolution, CI triage, safe reruns, owner routing, and clear identification of external blockers.",
+      "short": "PR 이 멈추지 않게 리베이스·충돌 해결·CI 실패 분류·안전한 재실행·담당자 찾기를 해 주는 에이전트를 만든다.",
+      "why": "같은 개발 생산성 조직의 팀원이 DevDay 2026 에서 Codex 에이전트에게 'CI 를 지켜보고 실패를 재현해 고치라'는 짧은 지시만 주고 6주 동안 돌렸다고 발표했습니다 — 주 100개 넘는 PR, 213개 넘는 수정 머지.[7] 코딩 에이전트로 동시에 올라오는 변경이 늘어 Git 서버까지 새로 만든 회사라,[6] 사람이 PR 하나하나를 붙잡고 있을 수 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**리베이스·충돌 해결** — 기본 브랜치가 앞서 나가면 다시 얹고, 기계적으로 풀리는 충돌은 풀어 둔다. 판단이 필요한 충돌은 사람에게 넘긴다 {추론}.",
+          "**CI 분류** — 실패가 내 변경 때문인지, 이미 깨진 테스트인지, 인프라 문제인지 가른다 {추론}.",
+          "**안전한 재실행** — 인프라 실패만 다시 돌리고, 같은 실패가 반복되면 멈춘다(아래 예).",
+          "**담당자 찾기** — 실패한 테스트·파일의 주인을 찾아 알린다.[19]",
+          "**외부 막힘 밝히기** — '다른 팀의 배포 동결 때문에 기다리는 중'처럼 내 손 밖의 이유를 PR 에 적는다.[1]",
+          "**발표에서 본 구조** — 본 스레드는 실패 수집·사람 연락만, 하위 에이전트가 고쳐서 다시 올렸다. 도구 호출 약 50만 번 중 6만 7천 번 넘게가 CI 결과를 기다리는 호출이었다.[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "다시 돌려도 되나 — 정책표 (가상 규칙, 직접 돌림)",
+          "body": "알려진 인프라 실패는 두 번까지 자동, flaky 테스트는 한 번 + 격리 일감, 나머지는 주인에게 묻는다.",
+          "lang": "text",
+          "code": "//api:server_test  runner_lost -> auto-rerun\n//web:e2e          assertion   -> rerun + quarantine ticket -> @web\n//pay:ledger_test  assertion   -> stop: ask @payments\n//api:server_test  runner_lost -> stop: ask @infra   (이미 2번 재시도)"
+        }
+      ],
+      "how_far": "에이전트가 테스트를 지우거나 재시도로 덮어 초록불만 만드는 것을 막아야 합니다 — 발표에서도 테스트를 지우는 해법은 다른 에이전트가 먼저 검토하고 사람에게 넘겼습니다.[7] 최소선은 **에이전트가 해도 되는 일·멈추고 사람을 불러야 하는 일을 규칙으로 적고, 그 규칙을 코드로 지키게 하는 것**입니다 {추론}.",
+      "refs": [
+        1,
+        6,
+        7,
+        19
+      ],
+      "study": [
+        "devday-talk",
+        "pando"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Make deploy pipelines more self-healing, especially when transient alerts, known-bad clusters, recovered synthetics, stale RCs, or noisy gates should not require human babysitting.",
+      "short": "잠깐 울린 알림·이미 아는 고장 클러스터·회복된 점검·오래된 릴리스 후보 때문에 배포가 멈춰도 사람 없이 다시 굴러가게 한다.",
+      "why": "팀 소개는 개발 사슬에 릴리스 후보(RC)·배포·합성 점검(synthetics)·알림이 들어 있고, 이 칸들이 흔들릴 때 생기는 부담을 '소유하고 재고 오래가게' 줄이는 것이 팀의 일이라고 적었습니다.[1] 같은 조직의 배포 팀은 쿠버네티스 클러스터 수십 개에 배포한다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**일시적 알림** — 배포 중 잠깐 울리고 꺼진 알림을 '진짜 문제'와 가르는 규칙을 둔다. 알림의 정밀도(울린 것 중 진짜 비율)를 재는 것이 출발점이다.[24]",
+          "**알려진 고장 클러스터** — 이미 다른 이유로 아픈 클러스터 하나 때문에 전체 배포를 멈추지 않게, 그 클러스터를 건너뛰고 기록한다 {추론}.",
+          "**회복된 합성 점검** — 가짜 사용자가 주기적으로 서비스를 찔러 보는 점검(synthetics)이 한 번 실패했다 회복됐으면 다시 확인 후 진행한다 {추론}.",
+          "**오래된 RC** — 만든 지 오래돼 뒤에 쌓인 변경이 많은 릴리스 후보는 새로 만들어 다시 태운다.[30]",
+          "**시끄러운 관문** — 자주 거짓으로 막는 관문(gate)은 기록을 모아 기준을 고치거나 주인에게 넘긴다 {추론}."
+        ]
+      },
+      "flows": [
+        {
+          "caption": "배포 한 번이 지나는 길 (보통 이런 것)",
+          "steps": [
+            "커밋 · 머지",
+            "RC · 릴리스 후보를 묶는다",
+            "카나리 · 일부에만 내보내 본다",
+            "관문 · 지표·합성 점검으로 통과 판정",
+            "단계별 확대 · 클러스터별로 넓힌다",
+            "운영 · 알림·당직"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "'스스로 낫게'는 안전을 낮추라는 말이 아닙니다 — 자격요건이 '운영 안전을 지키며'를 붙였습니다.[1] 최소선은 **자동으로 넘어가도 되는 경우를 조건으로 적고, 그 조건에 걸리지 않으면 반드시 사람을 부르는 배포 단계를 설계해 보는 것**입니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        24,
+        30
+      ],
+      "study": [
+        "sre-workbook",
+        "sre-release"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Improve deploy observability so engineers can quickly tell where a change is, what is blocking it, whether the signal is trustworthy, and who owns the next action.",
+      "short": "내 변경이 지금 어느 단계에 있고, 무엇이 막고 있고, 그 신호를 믿어도 되고, 다음에 누가 움직여야 하는지 한눈에 보이게 한다.",
+      "why": "팀 소개가 '어느 칸이 불분명하면' 엔지니어가 시간을 잃는다고 적었습니다 — 느림·흔들림과 함께 '불분명함'을 문제로 꼽았습니다.[1] 자격요건도 하위 시스템이 건강한지뿐 아니라 개발자가 흐름을 이해하고 믿는지를 보라고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**어디 있나** — 커밋 하나를 넣으면 어느 RC 에 들었고 어느 클러스터까지 나갔는지 보여 준다 {추론}.",
+          "**무엇이 막나** — 실패한 관문 이름과 그 관문이 본 지표를 같이 보여 준다 {추론}.",
+          "**믿을 만한가** — 그 관문이 최근에 거짓으로 막은 비율을 옆에 적는다. 알림 품질을 정밀도·재현율로 보는 SRE 방식을 빌린다.[24]",
+          "**다음은 누구** — 막힌 칸의 주인 팀과 연락처를 붙인다.[19]",
+          "**기록 남기기** — 배포 단계를 오래 도는 작업으로 다루는 엔진(예: Temporal)은 실행 기록을 남겨 중간에 끊겨도 어디까지 왔는지 되살린다.[26]"
+        ]
+      },
+      "how_far": "화면을 만드는 일보다 **단계·관문·주인 데이터를 한곳에 모으는 일**이 크다고 봅니다 {추론}. 최소선은 가상의 배포 사건 기록(시각·단계·결과·주인)으로 '내 변경 어디 있어?'에 답하는 작은 조회 도구를 만들어 보는 정도입니다 {추론}.",
+      "refs": [
+        1,
+        19,
+        24,
+        26
+      ],
+      "study": [
+        "sre-workbook",
+        "temporal-docs"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Establish lightweight metrics for before-and-after impact, such as commit-to-prod latency, deploy-window throughput, CI tail latency, local bootup time, failure rates, manual interventions, false-positive gates, and developer-reported pain.",
+      "short": "고치기 전과 후를 견줄 가벼운 지표 — 커밋→운영 시간, CI 꼬리 지연, 로컬 부팅 시간, 수동 개입, 거짓 차단 — 를 세운다.",
+      "why": "팀은 끌림을 '소유하고, 재고, 오래가게' 바꾸는 것이 일이라고 적었습니다.[1] 숫자가 없으면 무엇이 나아졌는지 말할 수 없고, 업계에서도 커밋→운영 리드타임·배포 빈도·실패율을 전달 성과의 기본 지표로 씁니다.[25]",
+      "actually": {
+        "items": [
+          "**커밋→운영 시간** — 머지 시각과 운영 반영 시각의 차이. 평균보다 중앙값·p90 을 본다(아래 예).[25]",
+          "**배포 창 처리량** — 정해진 배포 시간대에 몇 개 변경이 나갔나 {추론}.",
+          "**CI 꼬리 지연·실패율** — 작업 시간 p95·p99, 무관한 실패 비율.[1]",
+          "**로컬 부팅 시간** — 개발 서버를 띄우는 데 걸린 시간을 도구가 스스로 보고하게 한다 {추론}.",
+          "**빌드 사건 모으기** — Bazel 은 빌드마다 무엇을 했고 캐시가 맞았는지를 Build Event Protocol 로 흘려보낸다. 이것을 쌓으면 빌드 지표를 따로 심지 않아도 된다.[15]",
+          "**수동 개입·거짓 차단** — 사람이 재실행·승인을 누른 횟수, 관문이 막았는데 문제없던 비율.[24]",
+          "**개발자가 말한 고통** — 설문·Slack 불만처럼 숫자로 안 잡히는 신호도 같이 센다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "평균은 거짓말을 한다 (가상 기록, 직접 돌림)",
+          "body": "한 주에 머지된 변경 10건의 커밋→운영 시간(분). 두 건이 배포 동결에 걸렸다.",
+          "lang": "python",
+          "code": "import statistics as st\nlead = [42,55,38,61,47,240,52,44,390,58]\nq = st.quantiles(lead, n=100, method=\"inclusive\")\nprint(f\"p50={st.median(lead):.0f}분 p90={q[89]:.0f}분 평균={st.mean(lead):.0f}분\")\n# 출력: p50=54분 p90=255분 평균=103분"
+        }
+      ],
+      "how_far": "공고가 '가벼운'이라고 못 박았습니다.[1] 거대한 대시보드가 아니라 **고치기 전 한 주와 고친 뒤 한 주를 같은 기준으로 비교한 숫자 몇 개**면 됩니다 {추론}.",
+      "refs": [
+        1,
+        15,
+        24,
+        25
+      ],
+      "study": [
+        "dora",
+        "bazel-docs"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have strong experience with large-scale developer infrastructure, build systems, CI/CD, deployment systems, or production reliability.",
+      "short": "개발자 인프라·빌드·CI/CD·배포·운영 안정성 중 하나 이상을 큰 규모에서 깊게 해 본 경력.",
+      "why": "공고는 '경험 많은 인프라 엔지니어'를 뽑는다고 적었습니다.[1] 연차는 적지 않았지만, 같은 영역의 빌드·CI 공고는 5년 이상, 개발 생산성 공고는 7년 이상을 적었습니다.[3][4]",
+      "actually": {
+        "items": [
+          "**다섯 갈래 중 하나** — '또는(or)'으로 이었으니 다 해 봐야 하는 것은 아니다.[1]",
+          "**규모** — 공고에 기준은 없다. 수백 명이 한 저장소·한 CI 를 같이 쓰는 환경을 떠올리면 된다 {추론}.",
+          "**증거** — '빌드 시간을 X 에서 Y 로', '배포 실패율을 몇 % 줄였다'처럼 전후 숫자로 말할 수 있는 일 {추론}."
+        ]
+      },
+      "how_far": "신입·주니어에게는 문이 좁은 자리입니다 {추론}. 국내에서라면 사내 CI·배포 플랫폼 팀, SRE·DevOps 팀에서 여러 팀이 쓰는 도구를 맡아 본 경험이 가장 가깝습니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        4
+      ],
+      "study": [
+        "swe-google-ko",
+        "sre-release"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can debug across local machines, devboxes, remote caches, monorepos, service dependencies, auth systems, and distributed deploy pipelines.",
+      "short": "노트북·devbox·원격 캐시·모노레포·서비스 의존·인증·분산 배포를 넘나들며 고장 원인을 찾아낼 수 있다.",
+      "why": "팀 소개가 이 일을 '지저분한 분산 시스템을 진단하는 것'이라고 적었습니다.[1] 같은 조직의 CI 수리 에이전트도 특정 기계에서만 가끔 나는 실패를 몇 주 치 기록으로 찾아냈습니다.[7]",
+      "actually": {
+        "items": [
+          "**층 가르기** — 소스(내 변경)·의존성(잠금 파일)·기계(노트북·devbox·러너)·캐시·인증·배포 단계 중 어디서 갈렸나를 하나씩 지운다 {추론}.",
+          "**재현** — 실패한 곳과 같은 조건(같은 기계 종류·같은 캐시)을 만들어 반복 실행한다.[7]",
+          "**캐시 오염** — 원격 캐시가 잘못된 결과를 돌려주면 '내 컴퓨터에선 되는데'가 생긴다. 캐시를 끄고(`--noremote_accept_cached`) 다시 돌려 본다.[12]",
+          "**인증** — 로컬에서 내부 서비스에 붙을 때 토큰 만료·네트워크 경로 문제로 실패하는 경우가 흔하다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 **'CI 에서만 실패한다'를 받았을 때 원인 후보를 층별로 말하고, 각 층을 지우는 실험 하나씩을 댈 수 있는 정도**입니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        12
+      ],
+      "study": [
+        "bazel-docs",
+        "devday-talk"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable with systems like Bazel, Buildkite, Kubernetes, Temporal, Python/TypeScript services, GitHub workflows, and large monorepo tooling, or can ramp quickly on equivalents.",
+      "short": "Bazel·Buildkite·쿠버네티스·Temporal·Python/TS 서비스·GitHub 흐름에 익숙하거나, 비슷한 도구에서 빨리 옮겨 올 수 있다.",
+      "why": "이 목록이 곧 사내 도구 지도입니다 — 같은 회사 공고들도 Bazel·Buildkite·쿠버네티스를 같이 적었습니다.[3][5] '또는 비슷한 것에서 빨리 배울 수 있으면'을 붙였으니 이름이 다 맞을 필요는 없습니다.[1]",
+      "actually": {
+        "items": [
+          "**Bazel** — 빌드 그래프·캐시.[21]",
+          "**Buildkite** — CI 파이프라인. 단계별 재시도·동적 파이프라인을 둔다.[16]",
+          "**쿠버네티스** — 서비스와 CI 러너가 도는 곳.[5]",
+          "**Temporal** — 오래 걸리고 중간에 끊길 수 있는 일(배포 단계 같은)을 실행 기록과 함께 돌리는 엔진.[26]",
+          "**GitHub 흐름** — PR·리뷰·머지 대기열·CODEOWNERS.[18][19]",
+          "**국내 대응** — GitHub Actions·Jenkins·Gradle·Argo CD 경험이 '비슷한 것'에 든다 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "자기 서비스의 CI 설정 파일을 고치고 실패 로그를 읽는다",
+        "work": "팀 공용 파이프라인·빌드 규칙을 바꾸고 캐시·재시도 동작을 설명한다",
+        "team": "수백 명이 쓰는 빌드·CI·배포 도구를 바꾸고 그 영향을 숫자로 잰다 {추론}"
+      },
+      "how_far": "이름보다 **각 도구가 맡는 칸(빌드·CI·실행 환경·긴 작업·코드 리뷰)을 설명하고, 자기가 쓴 도구를 그 칸에 대응시킬 수 있는 것**이 중요합니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        5,
+        16,
+        18,
+        19,
+        21,
+        26
+      ],
+      "study": [
+        "bazel-docs",
+        "temporal-docs",
+        "github-merge-queue"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Think in product loops as much as systems loops: you care whether developers can understand and trust the workflow, not just whether a subsystem is technically healthy.",
+      "short": "시스템이 건강한지만이 아니라, 쓰는 개발자가 그 흐름을 이해하고 믿는지까지 제품처럼 챙긴다.",
+      "why": "팀 소개는 '엔지니어를 사용자로 대하는 것을 즐기라'고 적었고, '좁은 도구 담당 자리가 아니다'라고 못 박았습니다.[1] 스포티파이도 사내 도구가 흩어지자 '골든 패스'(권장 경로 하나)를 문서·도구로 만들어 개발자가 덜 헤매게 했습니다.[31]",
+      "actually": {
+        "items": [
+          "**신뢰** — CI 가 거짓으로 자주 빨간불을 내면 개발자는 빨간불을 무시하기 시작한다. 그러면 진짜 실패도 묻힌다 {추론}.",
+          "**이해** — 실패 화면에 '왜 실패했고 무엇을 하면 되나'를 한 줄로 적는다 {추론}.",
+          "**제품 지표** — 시스템 가동률 말고 '개발자가 스스로 풀었나, 도움을 요청했나'를 센다 {추론}.",
+          "**권장 경로** — 할 수 있는 방법이 열 가지면 하나를 권장하고 그 길을 가장 쉽게 만든다.[31]"
+        ]
+      },
+      "how_far": "면접에서는 '사내 도구를 쓰는 개발자의 불만을 어떻게 알아내고 무엇을 바꿨나'를 물을 가능성이 큽니다 {추론}. 사용자 인터뷰·설문을 해 본 경험이 있으면 그대로 씁니다 {추론}.",
+      "refs": [
+        1,
+        31
+      ],
+      "study": [
+        "golden-path",
+        "swe-google-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Know how to replace repeated manual intervention with policy-backed automation while preserving production safety.",
+      "short": "사람이 매번 누르던 재실행·승인을 '규칙이 있는 자동화'로 바꾸되 운영 안전은 지킨다.",
+      "why": "업무 다섯째 줄이 '사람이 지켜보지 않아도 되는' 배포를 요구하고,[1] 같은 조직의 CI 에이전트도 사람에게 언제 올릴지·한 번에 몇 개를 돌릴지를 지시에 규칙으로 적었습니다.[7]",
+      "actually": {
+        "items": [
+          "**규칙 먼저** — '무엇이면 자동으로 넘어가나'를 문서와 코드에 같이 적는다(정책). 규칙 밖이면 멈춘다 {추론}.",
+          "**횟수·범위 제한** — 자동 재시도는 두 번까지, 자동 롤백은 한 클러스터까지처럼 상한을 둔다.[16]",
+          "**카나리** — 변경을 일부에만, 정해진 시간 동안 내보내고 평가한 뒤 넓힌다.[23]",
+          "**기록** — 자동화가 한 일을 다 남겨 나중에 사람이 되짚을 수 있게 한다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 **자기가 반복하던 수작업 하나를 골라 '자동으로 해도 되는 조건·멈출 조건·기록'을 적은 스크립트로 바꿔 본 경험**입니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        16,
+        23
+      ],
+      "study": [
+        "sre-workbook",
+        "devday-talk"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communicate well across teams and can turn ambiguous \"this is slow/broken/flaky\" reports into crisp owners, hypotheses, metrics, and shipped fixes.",
+      "short": "'느려요·깨졌어요·가끔 실패해요' 같은 막연한 제보를 담당자·가설·지표·배포된 수정으로 바꾼다.",
+      "why": "팀 소개가 Slack 과 지표에서 개발자 고통 신호를 읽고 팀 사이 소유권을 협상하는 것을 일로 적었습니다.[1] 사슬이 길어 한 팀이 혼자 고칠 수 없는 문제가 많기 때문입니다.[1]",
+      "actually": {
+        "items": [
+          "**담당자** — 문제의 칸(빌드·테스트·배포)을 정하고 그 칸의 주인을 찾는다.[19]",
+          "**가설** — '어제부터 느리다면 어제 바뀐 것은?'처럼 시험 가능한 문장으로 바꾼다 {추론}.",
+          "**지표** — 제보자가 말한 '느림'을 숫자(p95 몇 분)로 옮긴다 {추론}.",
+          "**배포된 수정** — 고친 뒤 같은 지표로 다시 재서 제보한 사람에게 알린다 {추론}."
+        ]
+      },
+      "how_far": "글쓰기가 일의 절반입니다 {추론}. 최소선은 **장애·불만 하나를 받아 원인·담당·지표·조치를 한 쪽짜리 글로 정리해 본 경험**입니다 — 구글 SRE 의 당직 장도 같은 습관을 권합니다.[32]",
+      "refs": [
+        1,
+        19,
+        32
+      ],
+      "study": [
+        "sre-oncall"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Prefer practical measurement over vibes, while still knowing that developer frustration is often the first signal of a real systems problem.",
+      "short": "느낌보다 측정을 믿되, 개발자의 짜증이 진짜 시스템 문제의 첫 신호인 경우가 많다는 것도 안다.",
+      "why": "업무 일곱째 줄이 지표 목록 끝에 '개발자가 말한 고통'을 같이 넣었습니다.[1] 지표에 아직 안 잡힌 문제는 사람이 먼저 느끼기 때문입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**측정이 먼저** — '요즘 CI 가 느리다'는 말을 들으면 지난 2주 p95 부터 본다 {추론}.",
+          "**지표가 놓치는 것** — 평균은 그대로인데 특정 팀·특정 기계에서만 나빠진 경우는 쪼개 봐야 보인다 {추론}.",
+          "**짜증을 신호로** — 같은 불만이 여러 사람에게서 나오면 지표가 없더라도 조사할 가치가 있다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '지표는 괜찮은데 개발자들이 불만이다 — 무엇을 하겠나'를 물을 수 있습니다 {추론}. 답의 뼈대는 **지표를 더 잘게 쪼개 보기 + 불만을 직접 재현해 보기**입니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "dora"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are energized by high-leverage work where a small improvement can save hundreds of engineering hours.",
+      "short": "작은 개선 하나가 엔지니어 수백 시간을 아끼는 지렛대 큰 일에서 힘이 나는 사람.",
+      "why": "팀 소개의 목표가 건강한 변경을 개발에서 운영까지 옮기는 데 드는 '시간과 주의'를 줄이는 것입니다.[1] 개발자 한 명의 몇 분이 전사 인원과 하루 실행 횟수만큼 곱해집니다 {추론}.",
+      "actually": {
+        "items": [
+          "**곱셈으로 보기** — CI 1분 단축 × 하루 1,000번 실행 = 하루 1,000분(약 17시간) 절약 {추론}.",
+          "**작고 지루한 일** — 캐시 키 하나 고치기, 흔들리는 테스트 하나 격리하기가 큰 숫자를 낸다 {추론}.",
+          "**보이지 않는 일** — 같은 영역 팀은 '성공하면 보이지 않는 일'이라고 소개했다.[3]"
+        ]
+      },
+      "how_far": "이 줄은 성향을 묻습니다. 포트폴리오에 **'팀이 매주 X 시간 잃던 일을 없앴다'는 전후 숫자**가 있으면 가장 잘 맞습니다 {추론}.",
+      "refs": [
+        1,
+        3
+      ],
+      "study": [
+        "swe-google-ko"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience improving developer experience in a very large monorepo.",
+      "short": "아주 큰 모노레포(여러 프로젝트가 한 저장소)에서 개발 경험을 개선해 본 경험.",
+      "why": "OpenAI 개발은 한 모노레포 위에서 돌고, 코딩 에이전트로 동시 작업이 늘자 같은 조직이 Git 백엔드(Pando)를 새로 만들었습니다 — 하루 1PB 가까이를 보냅니다.[6]",
+      "actually": {
+        "items": [
+          "**클론·체크아웃** — 저장소가 커지면 받기만 해도 오래 걸린다. 일부만 받기(부분 체크아웃)가 흔한 처방이다 {추론}.",
+          "**영향 범위 찾기** — 바뀐 파일로 영향받는 타깃만 빌드·테스트한다.[33]",
+          "**소유권** — 폴더마다 주인을 적어 리뷰와 실패 알림이 맞는 팀에 간다.[19]",
+          "**빌드 철학** — 구글은 한 저장소·한 빌드 시스템으로 '무엇이 무엇에 기대나'를 하나의 그래프로 본다.[21]"
+        ]
+      },
+      "how_far": "우대 사항이라 없어도 지원은 됩니다. 비슷한 증거로는 **수십 개 서비스가 든 저장소에서 '바뀐 것만 테스트'를 붙여 본 경험**이 가깝습니다 {추론}.",
+      "refs": [
+        6,
+        19,
+        21,
+        33
+      ],
+      "study": [
+        "swe-google-ko",
+        "target-determinator",
+        "pando"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with remote execution, remote caching, hermetic builds, or cache reproducibility.",
+      "short": "원격 실행·원격 캐시·밀폐 빌드·캐시 재현성을 다뤄 본 경험.",
+      "why": "업무 둘째 줄의 '캐시 효과·재현성·원격 캐시 동작'을 이미 해 본 사람이면 바로 일할 수 있습니다.[1] 같은 영역의 빌드·CI 공고도 원격 캐시·원격 실행을 사용 기술로 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**원격 캐시** — 누군가 이미 계산한 결과를 서버에서 받아 쓴다.[11]",
+          "**원격 실행** — 컴파일·테스트 자체를 서버 무리에서 돌린다. 규격(Remote Execution API)이 공개돼 있다.[13]",
+          "**밀폐 빌드** — 빌드가 선언한 입력만 보게 해 어디서 돌려도 같은 결과를 낸다.[10]",
+          "**재현성 디버깅** — 두 실행 기록을 비교해 키가 달라진 액션을 찾는다.[12]"
+        ]
+      },
+      "how_far": "Bazel 이 아니어도 Gradle 빌드 캐시·Nx·Turborepo 원격 캐시를 운영해 본 경험이면 같은 생각을 보일 수 있습니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        10,
+        11,
+        12,
+        13
+      ],
+      "study": [
+        "bazel-docs",
+        "remote-apis"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing CI quarantine, test ownership, merge queue, or auto-revert systems.",
+      "short": "흔들리는 테스트 격리·테스트 담당자 지정·머지 대기열·자동 되돌리기 시스템을 설계해 본 경험.",
+      "why": "업무 셋째 줄(격리 절차·주인 없는 테스트·머지 처리량)을 시스템으로 만들어 본 사람을 찾는 줄입니다.[1] 큰 모노레포 회사들은 이것을 별도 시스템으로 만들어 왔습니다 — 우버의 SubmitQueue 가 한 예입니다.[27]",
+      "actually": {
+        "items": [
+          "**격리** — flaky 로 판정된 테스트를 머지 판정에서 빼고 주인에게 일감을 만든다. 고쳐지면 되돌린다.[20]",
+          "**테스트 담당** — 테스트마다 팀을 붙여 실패 알림이 맞는 곳에 간다.[19]",
+          "**머지 대기열** — 앞선 PR 들과 합친 임시 브랜치로 미리 검사해 기본 브랜치를 늘 초록으로 둔다.[18]",
+          "**자동 되돌리기** — 머지 뒤 기본 브랜치가 깨지면 원인 커밋을 찾아 자동으로 되돌린다 {추론}."
+        ]
+      },
+      "how_far": "설계 경험이 없다면 **GitHub 머지 대기열을 작은 저장소에 켜 보고, 앞선 PR 이 실패했을 때 뒤 PR 이 어떻게 되는지 설명할 수 있는 정도**가 출발점입니다 {추론}.",
+      "refs": [
+        1,
+        18,
+        19,
+        20,
+        27
+      ],
+      "study": [
+        "github-merge-queue",
+        "flaky-google"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with progressive delivery, canary/preview/stable deploy pipelines, synthetics, alert quality, and deploy-manager style workflows.",
+      "short": "단계적 배포(카나리→프리뷰→안정판), 합성 점검, 알림 품질, 배포 관리자식 흐름을 다뤄 본 경험.",
+      "why": "업무 다섯·여섯째 줄(스스로 낫는 배포·배포 관찰)이 바로 이 단계들 위에서 일어납니다.[1] 같은 조직 배포 팀은 클러스터 수십 개에 배포합니다.[5]",
+      "actually": {
+        "items": [
+          "**단계적 배포** — 일부 → 넓게 → 전체 순으로 내보내며 단계마다 지표를 본다.[23]",
+          "**카나리** — 변경을 받은 쪽(카나리)과 안 받은 쪽(대조군)을 견준다.[23]",
+          "**합성 점검** — 가짜 사용자가 주기적으로 핵심 기능을 찔러 본다 {추론}.",
+          "**알림 품질** — 울린 알림 중 진짜 비율(정밀도)과 진짜 문제 중 잡힌 비율(재현율)로 잰다.[24]",
+          "**배포 관리자** — 배포 순번·동결·승인을 맡는 역할(사람 또는 도구) {추론}."
+        ]
+      },
+      "how_far": "최소선은 **카나리 하나를 설계해 '무엇을 보면 넓히고 무엇을 보면 되돌리나'를 말할 수 있는 정도**입니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        23,
+        24
+      ],
+      "study": [
+        "sre-workbook",
+        "sre-release"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building agent-assisted developer workflows, such as automated PR babysitting, CI triage, or conflict resolution.",
+      "short": "PR 지켜보기·CI 실패 분류·충돌 해결처럼 에이전트가 돕는 개발 흐름을 만들어 본 경험.",
+      "why": "업무 넷째 줄 그대로입니다.[1] 같은 조직은 이미 CI 수리 에이전트를 6주 돌려 본 결과를 공개했습니다.[7]",
+      "actually": {
+        "items": [
+          "**PR 지켜보기** — CI 가 끝나면 결과를 읽고, 실패면 분류해 다음 행동을 정한다.[7]",
+          "**나누기** — 본 스레드는 감시·연락만, 하위 에이전트가 수정을 맡는 구조가 한 사례다.[7]",
+          "**비용** — 발표자는 6주 내내 돌린 비용을 시간당 약 32달러로 계산했다.[7]",
+          "**경계** — 테스트를 지우는 수정은 다른 에이전트가 검토하고 사람에게 넘겼다.[7]"
+        ]
+      },
+      "how_far": "AI 를 써 본 것보다 **에이전트가 만든 변경을 어떻게 검증하고 어디서 사람에게 넘기나**를 설계해 본 경험이 중요해 보입니다 {추론}.",
+      "refs": [
+        1,
+        7
+      ],
+      "study": [
+        "devday-talk"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Familiarity with security and access-control constraints around secrets, internal auth, VPN/exit-node networking, and local development.",
+      "short": "비밀값·내부 인증·VPN/출구 노드 네트워크가 로컬 개발에 거는 보안 제약을 안다.",
+      "why": "로컬 개발을 빠르게 하려면 개발자 노트북이 내부 서비스에 붙어야 하고, 그 순간 비밀값·인증·네트워크 경로 문제가 함께 옵니다 {추론}. 업무 첫째 줄(로컬 개발)과 자격요건(인증 시스템까지 디버깅)이 이 줄과 이어집니다.[1]",
+      "actually": {
+        "items": [
+          "**비밀값** — 토큰·키를 코드에 넣지 않고 범위(저장소·환경·조직)를 나눠 둔다. 예를 들어 GitHub Actions 는 포크에서 온 PR 에 비밀값을 넘기지 않는다.[29]",
+          "**내부 인증** — 로컬에서 내부 API 를 부를 때 쓰는 짧은 수명 토큰과 그 갱신 {추론}.",
+          "**VPN·출구 노드** — 특정 기기를 출구로 삼아 다른 기기의 트래픽을 그리로 보내는 방식(Tailscale 의 exit node 등). 경로가 바뀌면 내부 주소가 안 보이기도 한다.[28]",
+          "**편의와 안전의 줄다리기** — '로컬에서 다 된다'를 만들수록 노트북이 가진 권한이 커진다 {추론}."
+        ]
+      },
+      "how_far": "보안 담당이 되라는 줄이 아닙니다 {추론}. 최소선은 **로컬 개발 환경을 빠르게 만들면서 비밀값이 어디에 남는지, 누가 무엇에 붙을 수 있는지를 설명할 수 있는 정도**입니다 {추론}.",
+      "refs": [
+        1,
+        28,
+        29
+      ],
+      "study": [
+        "gha-secrets"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "느린 빌드·흔들리는 테스트·멈춘 배포를 보면 원인을 끝까지 쫓고 싶은 사람",
+      "동료 엔지니어를 사용자로 대하는 일이 즐거운 사람[1]",
+      "전후 숫자로 일의 효과를 보이는 것을 좋아하는 사람[1]",
+      "코딩 에이전트를 개발 흐름에 붙여 보는 실험을 하고 싶은 사람[7]"
+    ],
+    "hard": [
+      "'경험 많은 인프라 엔지니어'를 뽑는 자리라 신입·주니어에게는 문이 좁다[1]",
+      "여러 팀 사이 소유권을 협상해야 해서 기술만으로 끝나지 않는다[1]",
+      "배포·운영 안전과 속도 사이에서 늘 저울질해야 한다[1]",
+      "근무지는 샌프란시스코로 적혀 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "어제부터 노트북에서 첫 빌드가 2분에서 9분으로 늘었다는 제보가 여럿 왔습니다. 무엇부터 보겠어요?",
+      "a": "캐시 적중률·무효화 원인 찾기(실행 기록 비교)와 '어제 바뀐 것' 가설 세우기.[11][12][1]"
+    },
+    {
+      "q": "CI 재실행 버튼을 누르는 횟수가 하루 수백 번입니다. 무엇을 자동으로 다시 돌리고 무엇을 막겠어요?",
+      "a": "인프라 실패·flaky·진짜 실패를 가르는 정책과 횟수 상한.[16][20]"
+    },
+    {
+      "q": "PR 을 지켜보는 에이전트를 만든다면 절대 혼자 하면 안 되는 일은 무엇인가요?",
+      "a": "테스트 지우기·판단이 필요한 충돌 — 같은 조직 발표의 검토 규칙.[7]"
+    },
+    {
+      "q": "배포 관문이 자주 거짓으로 막는다는 불만이 있습니다. 관문을 끄지 않고 어떻게 고치겠어요?",
+      "a": "관문의 정밀도·재현율을 재고 기준을 조정.[24][23]"
+    },
+    {
+      "q": "이 팀의 일이 효과가 있었는지 한 분기 뒤에 무엇으로 보이겠어요?",
+      "a": "공고가 든 전후 지표(커밋→운영·CI 꼬리·부팅 시간·수동 개입).[1][25]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Software Engineer, Product Velocity",
+      "url": "https://openai.com/careers/software-engineer-product-velocity-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "ChatGPT Velocity 팀 소개·업무·자격·우대·근무지(San Francisco)·급여 범위 $347K–$445K·주식·이주 지원"
+    },
+    {
+      "n": 2,
+      "title": "OpenAI 채용(Ashby) · Software Engineer, Product Velocity",
+      "url": "https://jobs.ashbyhq.com/openai/9909555b-3dc4-4ba2-859e-43eae7c97a34",
+      "kind": "posting",
+      "note": "같은 공고의 지원 페이지 — 수집 때 근무지가 'San Francisco (Remote)' 로 적혀 있었다"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI 채용 · Software Engineer, Build Systems / CI",
+      "url": "https://openai.com/careers/software-engineer-build-systems-ci-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "같은 개발 생산성 영역의 빌드·CI 팀 — Bazel·Buildkite·원격 캐시, AI 로 CI 실패 분석, 급여 범위"
+    },
+    {
+      "n": 4,
+      "title": "OpenAI 채용 · Software Engineer, Developer Productivity",
+      "url": "https://openai.com/careers/software-engineer-developer-productivity-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "Engineering Acceleration 조직 — 소스 관리·리뷰·빌드·CI·배포, Pando, 7년 이상, 급여 범위"
+    },
+    {
+      "n": 5,
+      "title": "OpenAI 채용(Ashby) · Software Engineer, Delivery / CD",
+      "url": "https://jobs.ashbyhq.com/openai/e14fc37c-7ae5-4a6b-ba0d-a36860cf9bb2",
+      "kind": "posting",
+      "note": "같은 조직 배포 팀 — 쿠버네티스 수십 클러스터, Buildkite, Terraform"
+    },
+    {
+      "n": 6,
+      "title": "OpenAI · Scaling Git at OpenAI",
+      "url": "https://openai.com/index/scaling-git-at-openai/",
+      "kind": "company",
+      "date": "2026-11-02",
+      "note": "모노레포 Git 백엔드 Pando — Codex 로 늘어난 동시 작업, 하루 1PB 가까이, 10주 만에 운영"
+    },
+    {
+      "n": 7,
+      "title": "OpenAI DevDay 2026 · What Will You Build With Coding Agents That Don't Quit?",
+      "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+      "kind": "company",
+      "date": "2026",
+      "note": "Engineering Acceleration 팀원 발표 — CI 수리 에이전트 6주 운영. 내용은 같은 회사 풀이(openai-build-systems-ci)가 자막 전부를 읽고 정리한 것을 다시 썼다"
+    },
+    {
+      "n": 8,
+      "title": "OpenAI Careers · Benefits",
+      "url": "https://openai.com/careers/",
+      "kind": "company",
+      "note": "공식 복지 목록"
+    },
+    {
+      "n": 9,
+      "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+      "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+      "kind": "news",
+      "date": "2023"
+    },
+    {
+      "n": 10,
+      "title": "Bazel 문서 · Hermeticity",
+      "url": "https://bazel.build/basics/hermeticity",
+      "kind": "reference"
+    },
+    {
+      "n": 11,
+      "title": "Bazel 문서 · Remote Caching",
+      "url": "https://bazel.build/remote/caching",
+      "kind": "reference",
+      "note": "원격 캐시와 --disk_cache(로컬 디스크 캐시)"
+    },
+    {
+      "n": 12,
+      "title": "Bazel 문서 · Debugging Remote Cache Hits for Remote Execution",
+      "url": "https://bazel.build/remote/cache-remote",
+      "kind": "reference",
+      "note": "두 번 돌린 실행 기록(--execution_log_compact_file)을 비교해 키가 달라진 액션 찾기"
+    },
+    {
+      "n": 13,
+      "title": "Bazel 문서 · Remote Execution Overview",
+      "url": "https://bazel.build/remote/rbe",
+      "kind": "reference"
+    },
+    {
+      "n": 14,
+      "title": "Bazel 문서 · Command line reference",
+      "url": "https://bazel.build/reference/command-line-reference",
+      "kind": "reference",
+      "note": "--remote_download_minimal — 원격 결과를 로컬에 받지 않는다"
+    },
+    {
+      "n": 15,
+      "title": "Bazel 문서 · Build Event Protocol",
+      "url": "https://bazel.build/remote/bep",
+      "kind": "reference"
+    },
+    {
+      "n": 16,
+      "title": "Buildkite 문서 · Command step (retry 속성)",
+      "url": "https://buildkite.com/docs/pipelines/configure/step-types/command-step",
+      "kind": "reference",
+      "note": "automatic(exit_status·limit)·manual 재시도"
+    },
+    {
+      "n": 17,
+      "title": "Buildkite 문서 · Test Engine",
+      "url": "https://buildkite.com/docs/test-engine",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "GitHub Docs · Managing a merge queue",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue",
+      "kind": "reference",
+      "note": "앞선 PR 들과 합친 임시 브랜치로 검사해 기본 브랜치를 초록으로 유지"
+    },
+    {
+      "n": 19,
+      "title": "GitHub Docs · About code owners",
+      "url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners",
+      "kind": "reference"
+    },
+    {
+      "n": 20,
+      "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+      "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+      "kind": "reference",
+      "date": "2016"
+    },
+    {
+      "n": 21,
+      "title": "Software Engineering at Google · 18장 Build Systems and Build Philosophy",
+      "url": "https://abseil.io/resources/swe-book/html/ch18.html",
+      "kind": "reference"
+    },
+    {
+      "n": 22,
+      "title": "Software Engineering at Google · 23장 Continuous Integration",
+      "url": "https://abseil.io/resources/swe-book/html/ch23.html",
+      "kind": "reference"
+    },
+    {
+      "n": 23,
+      "title": "The Site Reliability Workbook · 16장 Canarying Releases",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "kind": "reference",
+      "note": "카나리 = 변경을 일부에만, 정해진 시간 동안 내보내고 평가하는 것"
+    },
+    {
+      "n": 24,
+      "title": "The Site Reliability Workbook · 5장 Alerting on SLOs",
+      "url": "https://sre.google/workbook/alerting-on-slos/",
+      "kind": "reference",
+      "note": "알림의 정밀도·재현율 정의"
+    },
+    {
+      "n": 25,
+      "title": "DORA · 소프트웨어 전달 성과 지표",
+      "url": "https://dora.dev/",
+      "kind": "reference"
+    },
+    {
+      "n": 26,
+      "title": "Temporal 문서 · Workflows",
+      "url": "https://docs.temporal.io/workflows",
+      "kind": "reference",
+      "note": "워크플로 실행 기록(Event History)을 다시 돌려 중단 뒤에도 상태를 되살린다"
+    },
+    {
+      "n": 27,
+      "title": "Uber Engineering · Bypassing Large Diffs in SubmitQueue",
+      "url": "https://www.uber.com/en-KR/blog/bypassing-large-diffs-in-submitqueue/",
+      "kind": "reference",
+      "date": "2023-08-31",
+      "note": "모노레포 머지 대기열 SubmitQueue — 논문 'Keeping master green at scale'(EuroSys 2019)을 잇는 글"
+    },
+    {
+      "n": 28,
+      "title": "Tailscale 문서 · Exit nodes",
+      "url": "https://tailscale.com/kb/1103/exit-nodes",
+      "kind": "reference",
+      "note": "한 기기를 출구로 삼아 다른 기기의 인터넷 트래픽을 그리로 보낸다"
+    },
+    {
+      "n": 29,
+      "title": "GitHub Docs · Using secrets in GitHub Actions",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions",
+      "kind": "reference",
+      "note": "저장소·환경·조직 단위 비밀값, 포크 PR 에는 넘어가지 않음"
+    },
+    {
+      "n": 30,
+      "title": "Site Reliability Engineering · 8장 Release Engineering",
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "kind": "reference"
+    },
+    {
+      "n": 31,
+      "title": "Spotify Engineering · How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+      "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+      "kind": "reference",
+      "date": "2020"
+    },
+    {
+      "n": 32,
+      "title": "Google SRE Book · Being On-Call",
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "kind": "reference"
+    },
+    {
+      "n": 33,
+      "title": "bazel-contrib · target-determinator (GitHub)",
+      "url": "https://github.com/bazel-contrib/target-determinator",
+      "kind": "reference",
+      "note": "두 커밋 사이에 영향받은 Bazel 타깃 찾기"
+    }
+  ],
+  "caveat": "ChatGPT Velocity 팀의 내부 도구·지표 값은 공개되지 않았습니다. 회사 근거는 이 공고와 같은 개발 생산성 영역 공고 3건, Pando 글, DevDay 2026 발표(같은 회사 풀이가 읽은 내용)이고, 나머지는 Bazel·Buildkite·GitHub·Google SRE 공개 문서로 '보통 이런 일'을 보였습니다. 수집 때 근무지에 'Remote' 가 붙어 있었으나 OpenAI 채용 페이지에는 San Francisco 만 적혀 있습니다.",
+  "resources": [
+    {
+      "id": "swe-google-ko",
+      "title": "구글 엔지니어는 이렇게 일한다",
+      "by": "타이터스 윈터스·톰 맨쇼렉·하이럼 라이트 · 개앞맵시 옮김 · 한빛미디어 · 2022",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+      "why": "18장 빌드 시스템·23장 지속적 통합이 업무 2·3줄의 바탕 — 큰 모노레포에서 왜 밀폐 빌드와 영향 분석을 쓰는지 설명한다."
+    },
+    {
+      "id": "swe-google-free",
+      "title": "Software Engineering at Google (무료 온라인판)",
+      "by": "Titus Winters 외 · O'Reilly · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://abseil.io/resources/swe-book",
+      "why": "위 책의 원서를 무료로 읽는다. 18·23장과 테스트 장(11~14장)."
+    },
+    {
+      "id": "bazel-docs",
+      "title": "Bazel 공식 문서 — Hermeticity · Remote Caching · Debugging Remote Cache Hits",
+      "by": "bazel.build",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://bazel.build/remote/cache-remote",
+      "why": "업무 둘째 줄의 캐시 효과·재현성·무효화 원인 찾기를 원문으로 익힌다."
+    },
+    {
+      "id": "remote-apis",
+      "title": "Remote Execution API",
+      "by": "bazelbuild (GitHub)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://github.com/bazelbuild/remote-apis",
+      "why": "원격 캐시·실행 서버와 빌드 도구가 주고받는 규격 — 우대 둘째 줄."
+    },
+    {
+      "id": "target-determinator",
+      "title": "target-determinator",
+      "by": "bazel-contrib (GitHub)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/bazel-contrib/target-determinator",
+      "why": "두 커밋 사이 영향받은 타깃 찾기 — 큰 모노레포에서 바뀐 것만 테스트하기."
+    },
+    {
+      "id": "flaky-google",
+      "title": "Flaky Tests at Google and How We Mitigate Them",
+      "by": "Google Testing Blog · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+      "why": "flaky 테스트가 얼마나 흔하고 어떻게 격리·재시도하는지 — 업무 셋째 줄과 우대 셋째 줄."
+    },
+    {
+      "id": "github-merge-queue",
+      "title": "Managing a merge queue",
+      "by": "GitHub Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-a-merge-queue",
+      "why": "머지 대기열이 기본 브랜치를 초록으로 지키는 방식 — 머지 처리량 줄과 우대 셋째 줄."
+    },
+    {
+      "id": "sre-workbook",
+      "title": "The Site Reliability Workbook — 5장 Alerting on SLOs · 16장 Canarying Releases",
+      "by": "Google · O'Reilly · 2018",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/workbook/canarying-releases/",
+      "why": "카나리 평가와 알림 정밀도·재현율 — 스스로 낫는 배포·시끄러운 관문·알림 품질 줄."
+    },
+    {
+      "id": "sre-release",
+      "title": "Site Reliability Engineering — 8장 Release Engineering",
+      "by": "Google · O'Reilly · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/release-engineering/",
+      "why": "릴리스 후보를 만들고 내보내는 흐름의 기본 — 배포 줄 전체의 바탕."
+    },
+    {
+      "id": "sre-oncall",
+      "title": "Site Reliability Engineering · Being On-Call",
+      "by": "Google · O'Reilly · 2016",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/being-on-call/",
+      "why": "막연한 제보를 원인·담당·조치로 바꾸는 당직 습관 — 소통 줄."
+    },
+    {
+      "id": "temporal-docs",
+      "title": "Temporal 문서 — Workflows",
+      "by": "Temporal Technologies",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://docs.temporal.io/workflows",
+      "why": "공고가 적은 Temporal — 끊겨도 이어지는 긴 작업(배포 단계 같은)을 어떻게 다루나."
+    },
+    {
+      "id": "dora",
+      "title": "DORA",
+      "by": "DORA (Google Cloud)",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://dora.dev/",
+      "why": "커밋→운영 리드타임·배포 빈도·실패율 — 업무 일곱째 줄 지표의 업계 기준."
+    },
+    {
+      "id": "golden-path",
+      "title": "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem",
+      "by": "Spotify Engineering · 2020",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem",
+      "why": "사내 개발 도구를 제품처럼 다루는 사례 — '제품 고리로 생각하라' 줄."
+    },
+    {
+      "id": "devday-talk",
+      "title": "What Will You Build With Coding Agents That Don't Quit? (DevDay 2026)",
+      "by": "OpenAI",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.youtube.com/watch?v=U1IVZy9FhVQ",
+      "why": "같은 조직의 CI 수리 에이전트 6주 운영기 — PR 에이전트 줄과 우대 다섯째 줄의 실제 사례."
+    },
+    {
+      "id": "pando",
+      "title": "Scaling Git at OpenAI",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/scaling-git-at-openai/",
+      "why": "OpenAI 모노레포 규모와 에이전트 시대의 개발 인프라 문제를 회사가 직접 설명한다."
+    },
+    {
+      "id": "gha-secrets",
+      "title": "Using secrets in GitHub Actions",
+      "by": "GitHub Docs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/using-secrets-in-github-actions",
+      "why": "비밀값의 범위와 포크 PR 제한 — 보안 제약 줄의 출발점."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "개발 사슬 한 장으로 그리기",
+      "time": "1주",
+      "goal": "로컬 → 빌드 → CI → 머지 → RC → 배포 → 알림 사슬을 그리고 칸마다 '느려지는 이유'를 하나씩 댈 수 있다.",
+      "resources": [
+        "swe-google-ko",
+        "sre-release",
+        "pando"
+      ],
+      "task": "자기 프로젝트(없으면 가상 서비스 3개)의 개발 사슬을 그림 한 장으로 그리고, 칸마다 지금 걸리는 시간을 재서 적는다."
+    },
+    {
+      "title": "빌드 캐시를 깨뜨리고 고치기",
+      "time": "2주",
+      "goal": "작은 Bazel 저장소에서 캐시 적중률을 재고, 깨진 원인을 실행 기록 비교로 찾는다.",
+      "resources": [
+        "bazel-docs",
+        "remote-apis",
+        "target-determinator"
+      ],
+      "task": "Python 서비스 2개·라이브러리 3개 저장소를 Bazel 로 세우고 --disk_cache 를 켠다. 일부러 시각을 출력에 넣어 캐시를 깨뜨리고, 실행 기록 두 개를 비교해 원인 액션을 찾는다."
+    },
+    {
+      "title": "CI 를 믿을 만하게",
+      "time": "2주",
+      "goal": "flaky 비율·작업 시간 p95 를 뽑고 재시도·격리·머지 대기열 규칙을 정한다.",
+      "resources": [
+        "flaky-google",
+        "github-merge-queue"
+      ],
+      "task": "가끔 실패하는 테스트를 넣은 저장소에 GitHub Actions 와 머지 대기열을 켠다. 실행 기록을 모아 테스트별 flaky 비율·p95 를 계산하는 스크립트를 쓰고, 격리 규칙을 한 쪽 글로 쓴다."
+    },
+    {
+      "title": "스스로 낫는 배포와 관찰",
+      "time": "2~3주",
+      "goal": "카나리 단계와 관문을 설계하고, '내 변경 어디 있어?'에 답하는 도구를 만든다.",
+      "resources": [
+        "sre-workbook",
+        "temporal-docs",
+        "dora"
+      ],
+      "task": "가상의 배포 사건 기록(시각·단계·클러스터·결과·주인)을 만들어, 커밋 하나를 넣으면 현재 단계·막은 관문·그 관문의 최근 거짓 차단 비율·주인을 출력하는 CLI 를 쓴다. 커밋→운영 p50·p90 도 같이 낸다."
+    },
+    {
+      "title": "PR 지키는 에이전트",
+      "time": "계속",
+      "goal": "실패 분류·안전한 재실행·사람에게 넘기기 규칙을 코드로 지키는 작은 에이전트를 만든다.",
+      "resources": [
+        "devday-talk",
+        "gha-secrets"
+      ],
+      "task": "실패한 CI 작업 로그를 받아 인프라 실패/flaky/내 변경 실패로 가르고, 정책표에 따라 재실행·격리 일감·담당자 호출 중 하나를 고르는 도구를 만든다. 테스트를 지우는 수정은 거절하는 규칙을 넣는다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $347K ~ $445K + 주식**이 적혀 있다 — 같은 영역 빌드·개발 생산성 공고($230K~$490K)보다 하한이 높고 범위가 좁다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $347,000",
+        "amount": 50662,
+        "basis": "공고 · 2026년",
+        "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $445,000",
+        "amount": 64970,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 주식(equity)은 금액 없이 'Offers Equity' 로만 적었다 [1]"
+      },
+      {
+        "label": "같은 영역 Build Systems / CI 공고",
+        "value": "연 $230,000 ~ $490,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "5년 이상을 요구하는 빌드·CI 팀 [3]"
+      },
+      {
+        "label": "같은 영역 Developer Productivity 공고",
+        "value": "연 $230,000 ~ $490,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "7년 이상을 요구하는 Engineering Acceleration 자리 [4]"
+      }
+    ],
+    "how": "하한이 높고 범위가 좁은 것은 '경험 많은 인프라 엔지니어'로 직급을 좁혀 뽑기 때문으로 보인다 {추론}. 주식 금액은 적혀 있지 않다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "건강",
+        "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원"
+      },
+      {
+        "name": "출산·육아 휴가",
+        "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택"
+      },
+      {
+        "name": "가족",
+        "detail": "생명·상해 보험, 난임 치료·가족계획 지원"
+      },
+      {
+        "name": "휴가",
+        "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)"
+      },
+      {
+        "name": "퇴직",
+        "detail": "회사 후원 퇴직연금"
+      },
+      {
+        "name": "성장",
+        "detail": "연간 학습·성장 지원금"
+      },
+      {
+        "name": "식사",
+        "detail": "매일 아침·점심·저녁"
+      },
+      {
+        "name": "이주",
+        "detail": "자격이 되는 직원에게 이주 지원"
+      }
+    ],
+    "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [8]. 주식과 이주 지원은 이 공고 페이지에도 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 San Francisco 다 [1]. 수집한 지원 페이지 정보에는 'Remote' 가 붙어 있었다 [2]. 주소는 OpenAI 가 우버의 미션베이 사옥(1455·1515 3rd Street)을 빌렸다는 보도의 주소이고 [9], 이 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+  }
+}
