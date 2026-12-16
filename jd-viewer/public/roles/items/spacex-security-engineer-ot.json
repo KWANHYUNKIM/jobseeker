@@ -1,0 +1,572 @@
+{
+  "id": "spacex-security-engineer-ot",
+  "company": "SpaceX",
+  "role": "Security Engineer (OT)",
+  "team": "Information Security · 발사·시험·생산 OT 망 보안",
+  "jobs": [
+    "ats-greenhouse:spacex:8854691002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "로켓을 쏘고, 시험하고, 만드는 현장의 **OT 망(공장 기계·시험대·발사 설비를 움직이는 산업용 망)**을 지키는 보안 엔지니어 자리입니다.[1] 정보보안(Information Security) 부서 소속이고[1][8], 망을 나누고 접근을 막는 설계부터 그 망 안에서 도는 소프트웨어까지 직접 씁니다.[1]",
+    "env": "근무지는 플로리다 케이프커내버럴 발사장 쪽이고 상주 근무입니다.[1] 같은 글이 텍사스 Starbase 에도 올라와 있습니다.[2] 언어는 Python·Go·C#·C/C++·Rust 중 하나, 도구는 BGP·Terraform·Ansible 이고, ICS·SCADA(산업 제어·원격 감시 시스템) 경험을 우대합니다.[1]",
+    "oneline": "**\"코드를 쓰는 OT 망 보안 엔지니어\"** — 방화벽 규칙을 손으로 치는 대신, 망 구역과 통로를 설계하고 자동화·감시 코드로 지킵니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, implement, and operate security for OT networks supporting launch, vehicle, test, and production.",
+      "short": "발사·기체·시험·생산을 받치는 산업용 망의 보안을 설계하고, 깔고, 계속 돌리는 일.",
+      "why": "공고는 이 자리가 로켓을 포함한 발사·기체·시험·생산의 OT 망을 지킨다고 적었습니다.[1] 같은 발사장의 Mission Systems 공고는 이 망들이 고빈도 발사 운영과 생산을 받치고, 발사 때 실시간 지원이 따른다고 적었습니다.[4] OT 는 사무실 IT 와 달리 멈추면 물리 공정이 멈추고 안전 문제로 이어질 수 있어서 가용성·안전을 먼저 따집니다.[10]",
+      "actually": {
+        "intro": "SpaceX 의 실제 구성은 공개되지 않았습니다 — NIST OT 보안 지침으로 본 '보통 이런 것'입니다.[10]",
+        "items": [
+          "**설계** — 어느 장비가 어느 구역에 있고 구역 사이로 무엇이 오가는지 정한다(아래 분리 줄).[10][11]",
+          "**구현** — 방화벽·스위치 접근 목록·원격 접속 관문을 실제로 깐다.[10]",
+          "**운영** — 규칙 변경 요청을 받고, 경보를 보고, 장비 패치를 공정 일정 사이에 끼워 넣는다.[5][10]",
+          "**IT 와 다른 점** — 패치 하나도 시험대·발사 일정과 맞춰야 하고, 스캐너를 함부로 돌리면 오래된 제어기가 멈출 수 있다.[10]"
+        ]
+      },
+      "how_far": "어느 시험·발사가 언제 있는지는 현장 팀이 정합니다. 이 자리는 **그 일정 안에서 보안 통제를 넣고, 멈추지 않게 운영하는** 쪽입니다.{추론} 최소선은 IT 보안과 OT 보안의 우선순위 차이(기밀성보다 가용성·안전)를 예로 설명하는 것.",
+      "refs": [1, 4, 5, 10, 11],
+      "study": ["nist-82", "ins-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Design network and security architectures and produce diagrams and design documentation.",
+      "short": "망과 보안 구조를 설계하고, 남이 읽고 따라 지을 수 있는 그림·설계 문서로 남기는 일.",
+      "why": "공고는 이 일을 '구조를 만든다(produce architectures)'고 소개했고, 우대에도 같은 줄이 다시 나옵니다.[1] 같은 발사장 네트워크 공고도 구조도·설계 도면·운영 절차를 계속 갱신하라고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**구역 그림** — 기업망·OT DMZ·SCADA·현장 제어망을 상자로, 허용된 통로를 선으로 그린다.[11]",
+          "**데이터 흐름도** — 누가 누구에게 어떤 포트로 무엇을 보내는지 — 방화벽 규칙의 근거가 된다.[10][24]",
+          "**주소표** — 구역마다 IP 대역·VLAN 번호를 정해 둔다.{추론}",
+          "**설계 문서** — 왜 이렇게 나눴는지, 무엇이 실패하면 어떻게 되는지를 글로 남긴다.[24]"
+        ]
+      },
+      "how_far": "그림 도구는 상관없습니다. 처음 보는 사람이 그림만 보고 '사무실 PC 에서 PLC 로 가는 길이 있나'를 답할 수 있으면 됩니다.{추론}",
+      "refs": [1, 4, 10, 11, 24],
+      "study": ["isa-62443", "threat-modeling"]
+    },
+    {
+      "section": "task",
+      "quote": "Write and deploy software that runs in OT and on-prem network environments.",
+      "short": "OT 망과 사내 서버 안에서 실제로 도는 프로그램을 직접 짜서 배포하는 일.",
+      "why": "공고는 '손으로 하는 보안 소프트웨어·네트워크 엔지니어링'이라고 못박고, 업무 셋째 줄에 소프트웨어를 두었습니다.[1] 같은 회사 OT 시스템 공고는 OT 쪽 코드형 인프라·데브옵스를 ICS 환경에 맞춰 한다고 적었습니다.[5]",
+      "actually": {
+        "intro": "어떤 프로그램인지는 공개되지 않았습니다 — 이런 것이 '보통' 여기 들어갑니다.{추론}",
+        "items": [
+          "**흐름 대조기** — 실제로 오간 통신을 허용 통로 표와 맞춰 어긋난 것을 찾는다(아래 예제).{추론}",
+          "**자산 목록 수집기** — 망에 붙은 장비를 수동 관찰로 모은다. OT 에서는 능동 스캔이 장비를 멈출 수 있다.[10]",
+          "**감시 센서용 규칙·파서** — 산업 규약을 읽어 경보를 만든다.[15][16]",
+          "**배포** — 인터넷이 막힌 망이라 꾸러미를 안에서 받아 쓰는 방식이 흔하다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "구역과 통로 표로 흐름 거르기",
+          "body": "가상 주소 대역 네 개와 허용 통로 세 개를 두고 오간 흐름을 판정했다(표준 라이브러리 ipaddress[39], 직접 돌린 출력). 사무실 PC 가 PLC 로 바로 가는 길과, SCADA 가 인터넷 DNS 로 나가는 길이 걸린다.\n\n출력:\nALLOW  10.10.4.21 -> 10.50.0.10  :443  corp -> ot-dmz\nALLOW   10.60.0.5 -> 10.70.0.31  :502  scada -> plc-pad\nDENY   10.10.4.21 -> 10.70.0.31  :502  corp -> plc-pad\nDENY    10.60.0.5 -> 8.8.8.8     :53   scada -> unknown",
+          "lang": "python",
+          "code": "import ipaddress as ip\n\nzones = {\n    \"corp\":    ip.ip_network(\"10.10.0.0/16\"),\n    \"ot-dmz\":  ip.ip_network(\"10.50.0.0/24\"),\n    \"scada\":   ip.ip_network(\"10.60.0.0/24\"),\n    \"plc-pad\": ip.ip_network(\"10.70.0.0/24\"),\n}\nconduits = {\n    (\"corp\", \"ot-dmz\", 443),    # 사무실 -> DMZ 의 기록 서버 화면\n    (\"scada\", \"ot-dmz\", 443),   # SCADA -> DMZ 로 기록 밀어 넣기\n    (\"scada\", \"plc-pad\", 502),  # SCADA -> PLC (Modbus/TCP)\n}\n\ndef zone(addr):\n    a = ip.ip_address(addr)\n    return next((z for z, n in zones.items() if a in n), \"unknown\")\n\nflows = [(\"10.10.4.21\", \"10.50.0.10\", 443), (\"10.60.0.5\", \"10.70.0.31\", 502),\n         (\"10.10.4.21\", \"10.70.0.31\", 502), (\"10.60.0.5\", \"8.8.8.8\", 53)]\nfor s, d, p in flows:\n    key = (zone(s), zone(d), p)\n    print(\"ALLOW\" if key in conduits else \"DENY \", f\"{s:>11} -> {d:<11} :{p:<4} {key[0]} -> {key[1]}\")"
+        }
+      ],
+      "how_far": "작은 도구 하나를 테스트·로그와 함께 만들어, 인터넷이 없는 서버에 설치해 돌려 본 경험이면 이야기가 됩니다.{추론}",
+      "refs": [1, 5, 10, 15, 16],
+      "study": ["py-ipaddress", "nist-82"]
+    },
+    {
+      "section": "task",
+      "quote": "Automate on-prem and data center networking.",
+      "short": "사내·데이터센터 스위치와 라우터 설정을 손 대신 코드로 만들고 내보내는 일.",
+      "why": "공고는 이 일을 소개 문단과 업무 줄에 두 번 적었습니다.[1] 같은 발사장 네트워크 공고는 배포 틀에 설정 분석·린트(규칙 검사)를 넣는 자동화 도구를 키운다고 적었습니다.[4] 보안 쪽에서 보면 손으로 친 설정은 검토 기록이 없고, 현장마다 조금씩 어긋납니다.{추론}",
+      "actually": {
+        "items": [
+          "**템플릿 + 현장 값** — 공통 설정 틀에 현장마다 다른 값(주소·AS 번호)만 넣어 만든다(아래 예제).[21]",
+          "**배포 전 검사** — 허용 범위 밖 경로를 내보내는지 같은 규칙을 코드로 확인한다.[18][27]",
+          "**Ansible** — 장비에 SSH·API 로 붙어 설정을 밀어 넣는다.[21]",
+          "**Terraform** — 원하는 상태를 파일로 적고 바뀔 내용을 plan 으로 미리 본다 — 방화벽·IP 관리 도구에도 쓰인다.[22]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "현장 값으로 BGP 설정 만들고, 내보내기 전에 거르기",
+          "body": "가상의 발사대 현장 값으로 설정 문장을 만들고, 허용 범위 밖 경로(기본 경로 0.0.0.0/0)를 섞으면 검사가 잡는지 돌렸다(직접 돌린 출력).\n\n출력:\n검사 통과\nrouter bgp 65101\n   neighbor 10.255.0.1 remote-as 65000\n   neighbor 10.255.0.1 route-map EXPORT-PAD-A out\n   network 10.70.0.0/24\n   network 10.60.0.0/24\n['0.0.0.0/0 는 허용 범위 밖']",
+          "lang": "python",
+          "code": "import ipaddress as ip\n\nsite = {\"name\": \"pad-a\", \"asn\": 65101,\n        \"peers\": [{\"ip\": \"10.255.0.1\", \"asn\": 65000}],\n        \"announce\": [\"10.70.0.0/24\", \"10.60.0.0/24\"],\n        \"allowed\": [\"10.60.0.0/16\", \"10.70.0.0/16\"]}\n\ndef check(s):\n    return [f\"{p} 는 허용 범위 밖\" for p in s[\"announce\"]\n            if not any(ip.ip_network(p).subnet_of(ip.ip_network(a)) for a in s[\"allowed\"])]\n\ndef render(s):\n    out = [f\"router bgp {s['asn']}\"]\n    for p in s[\"peers\"]:\n        out.append(f\"   neighbor {p['ip']} remote-as {p['asn']}\")\n        out.append(f\"   neighbor {p['ip']} route-map EXPORT-{s['name'].upper()} out\")\n    out += [f\"   network {pfx}\" for pfx in s[\"announce\"]]\n    return \"\\n\".join(out)\n\nprint(check(site) or \"검사 통과\")\nprint(render(site))\nprint(check(dict(site, announce=site[\"announce\"] + [\"0.0.0.0/0\"])))"
+        }
+      ],
+      "how_far": "랩 장비 몇 대의 설정을 Git 에 두고, 리뷰를 거쳐 Ansible 로 배포하고, 잘못된 변경을 검사가 막는 데까지 해 보면 이 줄을 설명할 수 있습니다.{추론}",
+      "refs": [1, 4, 18, 21, 22, 27],
+      "study": ["npa-book", "ansible-net", "terraform-intro"]
+    },
+    {
+      "section": "task",
+      "quote": "Implement network segmentation and access control in OT environments.",
+      "short": "OT 망을 구역으로 쪼개고, 구역 사이로는 정해진 통신만 지나가게 막는 일.",
+      "why": "같은 발사장 네트워크 공고도 제어망 분리와 보안을 특히 챙기라고 적었고[4], OT 시스템 공고는 퍼듀 모델(Purdue Model, 공장 망을 층으로 나눠 보는 틀)과 IEC 62443 을 기준으로 들었습니다.[5] 사무실 쪽이 뚫려도 제어망까지 번지지 않게 하는 것이 분리의 목적입니다.[10]",
+      "actually": {
+        "items": [
+          "**구역(zone)과 통로(conduit)** — 보안 수준이 같은 장비끼리 묶고, 구역 사이 통신은 정해진 통로로만.[11]",
+          "**OT DMZ** — 기업망과 제어망 사이에 완충 구역을 두고, 양쪽이 직접 붙지 않게 한다.[10]",
+          "**기본 거부** — 허용 목록에 없는 통신은 막는다(위 예제의 DENY).[28]",
+          "**원격 접속** — 업체·엔지니어의 원격 접속은 관문 하나로 모으고 다중 인증을 건다. 공격자가 흔히 쓰는 길이 원격 서비스다.[10][14]"
+        ]
+      },
+      "how_far": "어떤 통신이 공정에 꼭 필요한지는 제어 엔지니어가 압니다. 이 자리는 **그 목록을 받아 규칙으로 바꾸고, 목록 밖 통신을 찾아내는** 쪽입니다.{추론} 최소선은 가상 랩에서 VLAN 셋을 나누고, 방화벽에 허용 표대로만 규칙을 넣어 막히는 것을 확인하는 것.",
+      "refs": [4, 5, 10, 11, 14, 28],
+      "study": ["isa-62443", "nist-82"]
+    },
+    {
+      "section": "task",
+      "quote": "Monitor, detect, and respond to security issues on OT networks.",
+      "short": "OT 망에서 이상한 통신을 보고, 공격인지 가려내고, 대응까지 하는 일.",
+      "why": "공고의 업무 줄입니다.[1] 같은 회사 OT 시스템 공고도 서비스를 먼저 감시하고 사고에 빨리 대응하라고 적었습니다.[5] 산업 시설 공격은 제어기에 프로그램을 내려받기·원격 서비스 악용 같은 기법이 MITRE 가 정리한 ICS 공격 목록에 있습니다.[12][13][14]",
+      "actually": {
+        "items": [
+          "**수동 감시** — 스위치에서 통신을 복사해(미러링) 센서가 읽는다. 제어기에 부하를 주지 않는다.[10]",
+          "**산업 규약 읽기** — Zeek 같은 감시 도구에 Modbus·DNP3 파서를 붙여 '누가 무엇을 썼나'까지 기록한다.[15][16]",
+          "**기준선과 어긋남** — OT 통신은 늘 같은 장비끼리 같은 일을 해서, 처음 보는 장비·쓰기 명령이 눈에 띈다(아래 예제).[10]",
+          "**대응** — 공정을 멈추는 판단은 운영 팀과 같이 한다. 사고 대응 권고는 탐지·대응·복구 뒤 교훈을 남기라고 적는다.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "Modbus 쓰기 명령을 기준선으로 거르기",
+          "body": "Modbus 함수 코드 5·6·15·16 은 쓰기다.[38] 엔지니어링 PC 만 쓰기가 허용된 가상 망에서, 읽기만 하던 SCADA 서버의 쓰기와 처음 보는 장비를 잡는지 돌렸다(직접 돌린 출력).\n\n출력:\n09:20:11 ALERT 쓰기 권한 없는 장비의 쓰기 10.60.0.5 -> 10.70.0.31 fc 16\n09:20:12 ALERT 처음 보는 장비 10.60.0.77 -> 10.70.0.31 fc 5\n장비별 요청 수 {'10.60.0.5': 3, '10.60.0.9': 1, '10.60.0.77': 1}",
+          "lang": "python",
+          "code": "from collections import Counter\n\nWRITES = {5, 6, 15, 16}\nENG_WS = {\"10.60.0.9\"}   # 쓰기가 허용된 엔지니어링 PC\nSCADA = {\"10.60.0.5\"}    # 읽기만 하는 SCADA 서버\n\nlog = [(\"09:00:01\", \"10.60.0.5\", \"10.70.0.31\", 3),\n       (\"09:00:02\", \"10.60.0.5\", \"10.70.0.31\", 3),\n       (\"09:14:40\", \"10.60.0.9\", \"10.70.0.31\", 6),\n       (\"09:20:11\", \"10.60.0.5\", \"10.70.0.31\", 16),\n       (\"09:20:12\", \"10.60.0.77\", \"10.70.0.31\", 5)]\nseen = Counter()\nfor t, src, dst, fc in log:\n    seen[src] += 1\n    if src not in ENG_WS | SCADA:\n        print(t, \"ALERT 처음 보는 장비\", src, \"->\", dst, \"fc\", fc)\n    elif fc in WRITES and src not in ENG_WS:\n        print(t, \"ALERT 쓰기 권한 없는 장비의 쓰기\", src, \"->\", dst, \"fc\", fc)\nprint(\"장비별 요청 수\", dict(seen))"
+        }
+      ],
+      "how_far": "Zeek 나 Suricata 를 랩 망에 붙여 산업 규약 기록을 보고, 경보 규칙 하나를 직접 써서 일부러 낸 이상 통신을 잡아 보면 됩니다.{추론} 잡은 뒤에는 사람 탓 없이 원인과 재발 방지 조치를 적는 사후 검토 글까지 쓰는 것이 보통입니다.[25]",
+      "refs": [1, 5, 10, 12, 13, 14, 15, 16, 25, 26, 38],
+      "study": ["zeek", "icsnpp", "attack-ics", "nsm-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with engineering, IT, and site teams.",
+      "short": "로켓 엔지니어링·사내 IT·발사장 현장 팀과 같이 일하는 자리라는 뜻.",
+      "why": "OT 망은 소유자가 여럿입니다 — 같은 발사장에서 망은 Mission Systems 네트워크 팀이[4], 제어 서버는 OT 시스템 팀이[5], 공정은 제어 엔지니어가 맡습니다.[5] 보안 통제는 그 사이에 걸칩니다.{추론}",
+      "actually": {
+        "items": [
+          "**엔지니어링** — 시험대·발사 설비에 무엇이 꼭 오가야 하는지 듣는다.{추론}",
+          "**IT** — 기업망·신원(계정)·방화벽 쪽과 경계를 맞춘다.[7]",
+          "**현장** — 점검·패치 시간을 발사·시험 일정 사이에 잡는다.[4]"
+        ]
+      },
+      "how_far": "보안 요구를 '안 됩니다' 대신 '이렇게 하면 됩니다'로 바꿔 말할 수 있어야 합니다.{추론}",
+      "refs": [4, 5, 7]
+    },
+    {
+      "section": "task",
+      "quote": "Document architectures, standards, and operating procedures.",
+      "short": "구조도·보안 기준·운영 절차를 글로 남겨, 다른 사람이 같은 방식으로 지키게 하는 일.",
+      "why": "같은 회사 OT 시스템 공고는 표준·구조·운영 절차 문서를 쓰고, 특히 데이터 경계(망 사이 통로)를 강조했습니다.[5] OT 지침은 보안 프로그램에 정책·절차 문서를 넣으라고 권합니다.[10]",
+      "actually": {
+        "items": [
+          "**구조 문서** — 구역 그림과 왜 그렇게 나눴는지.[11]",
+          "**기준(standard)** — 새 현장 망은 이 규칙대로 짓는다(예: 제어망에는 인터넷 직접 연결 없음).{추론}",
+          "**운영 절차** — 규칙 변경 요청·승인·되돌리기, 경보가 뜨면 누가 무엇을 하는지.[26]"
+        ]
+      },
+      "how_far": "내가 만든 랩 망 하나에 구조 문서 한 장과 '규칙 바꾸는 법' 절차 한 장을 써 보면 됩니다.{추론}",
+      "refs": [5, 10, 11, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in computer science or another STEM discipline; OR 2+ years of professional experience in security software development in lieu of a degree.",
+      "short": "컴퓨터공학 등 이공계 학사, 또는 학위 대신 보안 소프트웨어 개발 경력 2년 이상.",
+      "why": "같은 정보보안 부서 Security Engineer 공고에도 같은 문장이 있습니다.[6] 선임판(OT Network)은 같은 학력 줄에 경력 5년을 더했습니다.[3]",
+      "how_far": "학위가 없으면 '보안 소프트웨어를 만든' 경력이 필요합니다. 방화벽 운영만 한 경력보다 보안 도구·서비스를 짠 경력이 이 문장에 맞습니다.{추론}",
+      "refs": [3, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with Python, Go, C#, C/C++, or Rust.",
+      "short": "Python·Go·C#·C/C++·Rust 중 하나로 실제 코드를 짜 본 경험.",
+      "why": "이 자리는 OT 와 사내 망에서 도는 소프트웨어를 쓰고 배포합니다.[1] 선임판은 같은 언어 목록에 5년을 요구합니다.[3]",
+      "actually": {
+        "items": [
+          "**Python** — 자동화·흐름 대조·설정 검사(위 예제들).{추론}",
+          "**Go·Rust** — 현장 서버에 파일 하나로 까는 수집기·중계기. 의존성 없는 실행 파일이 인터넷 없는 망에 편하다.{추론}",
+          "**C#** — 윈도우 기반 산업 소프트웨어(HMI·기록 서버) 주변 도구.{추론}",
+          "**C/C++** — 산업 규약 파서·저수준 장비 도구.{추론}"
+        ]
+      },
+      "level": {
+        "basic": "스크립트로 장비 API·로그를 읽고 가공한다",
+        "work": "작은 서비스를 테스트·로그와 함께 만들어 서버에서 운영한다",
+        "team": "인터넷이 막힌 OT 망에서 멈추면 안 되는 보안 도구를 내보내고 운영한다"
+      },
+      "how_far": "한 언어로 네트워크 패킷이나 로그를 읽고, 테스트를 쓰고, 배포할 수 있으면 출발선입니다.{추론}",
+      "refs": [1, 3],
+      "study": ["py-ipaddress"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience designing and implementing security solutions for operating systems, distributed systems, or other enterprise / large-scale infrastructure.",
+      "short": "운영체제·분산 시스템·대규모 사내 인프라에 보안 장치를 설계하고 넣어 본 경험.",
+      "why": "정보보안 부서 공고들에 공통으로 있는 줄입니다.[6] 이 자리에서는 그 대상이 OT 망과 그 위의 서버입니다.[1]",
+      "actually": {
+        "items": [
+          "**운영체제** — HMI·기록 서버 같은 윈도우·리눅스를 기준 설정대로 잠근다.[40]",
+          "**분산 시스템** — 여러 현장의 센서·수집기가 중앙과 안전하게 통신하게 한다.{추론}",
+          "**사내 인프라** — '망 안이니 믿는다'에서 '요청마다 신원·상태로 판단'으로 바꾸는 설계.[23]"
+        ]
+      },
+      "how_far": "설계 전체를 맡았을 필요는 없지만, 내가 넣은 장치 하나가 무엇을 막고 무엇을 못 막는지 끝까지 설명할 수 있어야 합니다.{추론}",
+      "refs": [1, 6, 23, 40],
+      "study": ["nist-800-207", "cis-benchmarks"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and/or weekends as needed.",
+      "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다는 조건.",
+      "why": "같은 발사장 OT 공고들은 점검·업그레이드를 중요한 작업 사이(저녁·주말)에 하고, 발사·시험 때 직접 지원한다고 적었습니다.[4][5]",
+      "how_far": "발사 일정이 근무 시간을 정합니다. 상시 주말 근무라는 뜻은 아니지만 일정이 바뀌는 일은 흔하다고 보는 편이 맞습니다.{추론}",
+      "refs": [4, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "This role requires you to be onsite. Hybrid or remote work will not be considered.",
+      "short": "케이프커내버럴 현장에 나와서 일해야 한다 — 재택·혼합 근무는 안 된다.",
+      "why": "공고 근무지는 Cape Canaveral, FL 입니다.[1] OT 망은 장비가 현장에 있고, 분리된 제어망에는 밖에서 붙기 어렵게 짓는 것이 원칙입니다.[10]",
+      "how_far": "플로리다 동부 해안 발사장 근처로 출근합니다.[35] 해외 지원자는 이사를 전제로 생각해야 합니다.{추론}",
+      "refs": [1, 10, 35]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to pass Air Force background check for Cape Canaveral.",
+      "short": "발사장이 있는 케이프커내버럴 군 기지에 드나들 수 있게 기지 신원 조회를 통과해야 한다.",
+      "why": "SpaceX 는 케이프커내버럴 우주군 기지 안의 발사장도 씁니다(SLC-37 은 공군부가 사용을 허가했다).[36] 기지는 제한 구역이라 계약자도 보안대대에 출입증을 신청합니다.[32] 2020년 12월 공군기지에서 우주군기지로 이름이 바뀌었지만 공고는 옛 이름을 씁니다.[34]",
+      "actually": {
+        "intro": "케이프 기지의 세부 기준 본문은 읽지 못했습니다 — 다른 군 기지의 공개 기준으로 본 '보통 이런 것'입니다.[33]",
+        "items": [
+          "**무엇을 보나** — 범죄 기록(NCIC III, 미국 범죄 정보 시스템)과 테러 감시 명단.[33]",
+          "**거부 예** — 현재 체포영장, 신원 확인 불가, 일정 기간 안 중범죄 유죄 등. 거부돼도 면제 심사를 청할 수 있다.[33]",
+          "**비밀 취급 인가와는 다르다** — 이 공고에는 인가 보유 요구 줄이 없다.[1]"
+        ]
+      },
+      "how_far": "공부로 준비할 요건이 아닙니다 — 범죄 기록·신원 서류에 걸리는 것이 없으면 됩니다.[33] 같은 글의 Starbase 공고에도 이 줄이 그대로 있어, 텍사스 근무여도 케이프 출장이 있을 수 있어 보입니다.[2]{추론}",
+      "refs": [1, 2, 32, 33, 34, 36]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "SpaceX 는 로켓 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[29]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 있어야 해서 사실상 지원이 어렵습니다.{추론}",
+      "refs": [29]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[30]",
+      "refs": [30]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용 적극 조치 계획을 둬야 합니다.[31] SpaceX 매출의 약 5분의 1이 연방 정부에서 나옵니다.[9]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [1, 9, 31]
+    },
+    {
+      "section": "preference",
+      "quote": "Shipping and operating services in Python, Go, C++, or Rust.",
+      "short": "짠 코드를 서비스로 내보내고, 그 뒤 운영(장애·업데이트)까지 맡아 본 경험.",
+      "why": "자격 줄은 '써 봤다'이고, 우대는 '내보내고 운영했다'입니다 — 이 자리의 코드가 OT 망 안에서 계속 돌기 때문입니다.[1] NIST 의 안전한 개발 틀(SSDF)은 만들기·내보내기·취약점 대응을 한 묶음으로 적습니다.[37]",
+      "actually": {
+        "items": [
+          "**내보내기** — 리뷰·테스트를 거친 빌드, 되돌릴 수 있는 배포.[37]",
+          "**운영** — 감시 센서가 멈추면 그동안은 아무것도 못 본다. 내 도구 자체의 상태도 감시한다.{추론}",
+          "**업데이트** — 인터넷이 막힌 망에 새 판을 들여보내는 절차를 둔다.{추론}"
+        ]
+      },
+      "how_far": "내가 운영한 서비스 하나의 배포·장애·고친 이야기를 할 수 있으면 됩니다.{추론}",
+      "refs": [1, 37],
+      "study": ["nist-ssdf"]
+    },
+    {
+      "section": "preference",
+      "quote": "On-prem and data center networking.",
+      "short": "클라우드가 아닌 사내 건물·데이터센터에 직접 깐 스위치·라우터 망을 다뤄 본 경험.",
+      "why": "업무의 자동화 대상이 사내·데이터센터 망입니다.[1] 같은 발사장 네트워크 공고는 임무용 데이터센터와 현장 망을 회사 표준대로 설계·유지한다고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**층 구조** — 서버 랙의 스위치(leaf)와 그 위 묶음 스위치(spine), 건물 사이 백본.{추론}",
+          "**VLAN·라우팅** — 구역을 VLAN 으로 나누고 구역 사이는 라우터·방화벽이 잇는다.[10]",
+          "**이중화** — 장비·회선을 두 겹으로 두어 하나가 죽어도 넘어간다.[4]"
+        ]
+      },
+      "how_far": "가상 랩에서 스위치·라우터 몇 대로 VLAN 과 라우팅을 짜고, 장애를 층별로 가를 수 있으면 됩니다.{추론}",
+      "refs": [1, 4, 10],
+      "study": ["net-intro"]
+    },
+    {
+      "section": "preference",
+      "quote": "BGP and network automation.",
+      "short": "망끼리 경로를 주고받는 규약 BGP 와, 그 설정을 코드로 만드는 자동화를 해 본 경험.",
+      "why": "같은 정보보안 부서가 낸 선임판에도 같은 줄이 있습니다.[3] BGP 는 인터넷뿐 아니라 큰 사내·데이터센터 망 안에서도 경로를 나누는 데 씁니다.[17]{추론}",
+      "actually": {
+        "items": [
+          "**경로 거르기** — 이웃에게 무엇을 받고 무엇을 내보낼지 목록으로 제한한다. 운영 권고가 이를 첫째로 든다.[18]",
+          "**기본은 막힘** — 정책 없는 외부 BGP 이웃에는 경로를 받지도 주지도 않게 하라는 표준이 있다.[19]",
+          "**세션 보호** — 이웃 사이 TTL 값을 검사해 멀리서 온 가짜 패킷을 버리는 방법(GTSM).[20]",
+          "**자동화** — 현장 값에서 설정을 만들고, 허용 범위 밖 경로를 배포 전에 잡는다(업무 자동화 줄의 예제).[18]"
+        ]
+      },
+      "how_far": "랩 라우터 둘 사이에 BGP 세션을 맺고, 받기·내보내기 목록을 걸어 원하지 않는 경로가 막히는 것을 확인하면 됩니다.{추론}",
+      "refs": [3, 17, 18, 19, 20],
+      "study": ["rfc7454", "npa-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Terraform and Ansible.",
+      "short": "인프라를 파일로 적는 Terraform 과, 장비에 설정을 밀어 넣는 Ansible 을 써 본 경험.",
+      "why": "같은 발사장 OT 공고 둘 다 자동화 도구로 Terraform·Ansible 을 들었습니다.[4][5]",
+      "actually": {
+        "items": [
+          "**Terraform** — 원하는 상태를 적고, plan 으로 바뀔 내용을 본 뒤 적용한다. 바꾸기 전에 리뷰할 수 있다.[22]",
+          "**Ansible** — 에이전트 없이 SSH·API 로 네트워크 장비에 붙어 같은 설정을 여러 대에 넣는다.[21]",
+          "**보안 쪽 쓰임** — 방화벽 규칙도 코드로 두면 '누가 언제 왜 열었나'가 Git 기록에 남는다.{추론}"
+        ]
+      },
+      "how_far": "랩 스위치 설정을 Ansible 로 배포하고, 하나를 손으로 바꾼 뒤 다시 돌려 원래대로 돌아오는지 보면 됩니다.{추론}",
+      "refs": [4, 5, 21, 22],
+      "study": ["ansible-net", "terraform-intro"]
+    },
+    {
+      "section": "preference",
+      "quote": "Network and security architecture, including diagrams and design documentation.",
+      "short": "망·보안 구조를 설계하고 그림과 설계 문서로 남겨 본 경험.",
+      "why": "업무 둘째 줄과 같은 내용을 우대로 다시 적었습니다.[1] 위협 모델링은 데이터 흐름도를 그리고 '무엇이 잘못될 수 있나'를 묻는 데서 시작합니다.[24]",
+      "actually": {
+        "items": [
+          "**흐름도 위에 위협 붙이기** — 통로마다 가짜 장비 끼어들기·명령 바꿔치기·서비스 멈추기를 따진다.[24]",
+          "**공격 기법과 맞추기** — ICS 공격 목록의 기법(원격 서비스·프로그램 내려받기)이 내 구조의 어느 통로를 쓰는지 본다.[12][13][14]"
+        ]
+      },
+      "how_far": "내가 설계한 망 하나를 그림 한 장 + 위협 표 한 장으로 설명할 수 있으면 됩니다.{추론}",
+      "refs": [1, 12, 13, 14, 24],
+      "study": ["threat-modeling", "attack-ics"]
+    },
+    {
+      "section": "preference",
+      "quote": "ICS, SCADA, DCS, or other industrial control and OT environments.",
+      "short": "산업 제어(ICS)·원격 감시 제어(SCADA)·분산 제어(DCS) 같은 공장·설비 제어 환경 경험.",
+      "why": "이 자리가 지키는 망 위에 이런 시스템이 돕니다.[1] 같은 발사장 OT 시스템 공고는 발사·제조·추진제 같은 원자재 생산(commodities generation)을 받치는 제어 소프트웨어 플랫폼과 사내 HMI(운전자 화면)를 다룬다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**PLC** — 밸브·펌프를 직접 움직이는 산업용 컴퓨터.[10]",
+          "**SCADA** — 넓게 퍼진 설비를 한곳에서 보고 명령하는 감시 제어 시스템.[10]",
+          "**DCS** — 한 공장 안 공정을 여러 제어기가 나눠 맡는 구조.[10]",
+          "**규약** — Modbus·DNP3 처럼 인증 없이 명령을 받는 오래된 규약이 많다 — 망 분리가 중요한 이유.[10][38]"
+        ]
+      },
+      "how_far": "현장 경험이 없으면 PLC 시뮬레이터와 Modbus 도구로 읽기·쓰기를 해 보고, 그 통신을 감시 도구로 떠서 읽어 보면 대화가 됩니다.{추론}",
+      "refs": [1, 5, 10, 38],
+      "study": ["ins-book", "he-ics"]
+    },
+    {
+      "section": "preference",
+      "quote": "Network segmentation in production OT or industrial networks.",
+      "short": "실제로 돌아가는 공장·산업 망을 멈추지 않고 구역으로 나눠 본 경험.",
+      "why": "업무의 분리 줄을 '운영 중인 망에서' 해 봤느냐는 우대입니다.[1] 운영 중인 OT 는 끊을 수 있는 시간이 짧고, 오래된 장비는 바뀐 망에 적응하지 못할 수 있습니다.[10]",
+      "actually": {
+        "items": [
+          "**먼저 보기** — 몇 주 동안 실제 흐름을 수집해 허용 표 초안을 만든다(위 대조 예제).{추론}",
+          "**감시 모드** — 규칙을 막지 않고 기록만 하는 상태로 걸어 빠진 흐름을 찾는다.{추론}",
+          "**나눠 바꾸기** — 정비 시간에 한 구역씩, 되돌릴 계획을 갖고 바꾼다.[4]"
+        ]
+      },
+      "how_far": "운영 망 경험이 없다면 '한 번에 바꾸지 않고, 보고 → 기록만 → 막기' 순서로 할 계획을 말할 수 있는 정도가 출발선입니다.{추론}",
+      "refs": [1, 4, 10],
+      "study": ["isa-62443", "nsm-book"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "네트워크와 코드 둘 다 손에 익은 보안 엔지니어[1]",
+      "방화벽 규칙보다 '왜 이 통신이 필요한가'를 먼저 묻는 사람[11]",
+      "공장·발전소·설비처럼 멈추면 안 되는 현장 망을 다뤄 본 사람[10]",
+      "발사·시험 일정에 맞춰 일하는 리듬을 즐길 수 있는 사람[4]"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[29]",
+      "현장 근무만 되고, 군 기지 출입 신원 조회를 통과해야 한다[1]",
+      "공고에 급여가 적혀 있지 않다(플로리다 공고)[1]",
+      "보안·네트워크·소프트웨어·산업 제어까지 범위가 넓다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "사무실 망과 발사대 PLC 망 사이에 꼭 필요한 데이터만 오가게 하려면 어떻게 나누나요?",
+      "a": "구역·통로·OT DMZ, 기본 거부 — 분리 줄.[10][11]"
+    },
+    {
+      "q": "운영 중인 생산 망에 처음 분리 규칙을 넣는다면 어떤 순서로 하나요?",
+      "a": "보기 → 기록만 → 나눠 막기, 되돌릴 계획 — 운영 망 분리 우대 줄.[10]"
+    },
+    {
+      "q": "SCADA 서버가 평소에 안 하던 Modbus 쓰기 명령을 보냈습니다. 무엇부터 보나요?",
+      "a": "기준선과 어긋남, 누가 언제 무엇을 바꿨나 — 감시·대응 줄.[13][38]"
+    },
+    {
+      "q": "BGP 이웃에게 무엇을 받고 무엇을 내보낼지 어떻게 제한하나요?",
+      "a": "경로 거르기·정책 없는 이웃 막기·GTSM — BGP 우대 줄.[18][19][20]"
+    },
+    {
+      "q": "OT 망에 능동 스캐너를 돌리면 안 되는 이유는 무엇인가요?",
+      "a": "오래된 제어기가 멈출 수 있다 — 수동 수집으로 자산을 찾는다.[10]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Security Engineer (OT) (Cape Canaveral, FL)", "url": "https://boards.greenhouse.io/spacex/jobs/8854691002", "kind": "posting", "date": "2026-09-29 게시 · 12-12 갱신", "note": "Greenhouse 공개 API 로 원문 확인 — 정보보안 부서, 업무 8·자격 3·우대 7, 추가 요건(연장 근무·상주·공군 기지 신원 조회). 급여·복리후생 문단 없음"},
+    {"n": 2, "title": "SpaceX 채용 · Security Engineer (OT) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8893744002", "kind": "posting", "date": "2026-10-15 게시", "note": "본문이 1과 같다(케이프커내버럴 신원 조회 줄까지)"},
+    {"n": 3, "title": "SpaceX 채용 · Sr. Security Engineer (OT Network) (Memphis, TN)", "url": "https://boards.greenhouse.io/spacex/jobs/8972656002", "kind": "posting", "date": "2026-12-09 게시", "note": "같은 업무에 후배 지도 추가 · 언어·설계 경력 5년 · 케이프커내버럴·반덴버그 출장과 두 기지 신원 조회"},
+    {"n": 4, "title": "SpaceX 채용 · OT Network Engineer, Mission Systems (Cape Canaveral, FL)", "url": "https://boards.greenhouse.io/spacex/jobs/8679658002", "kind": "posting", "date": "2026-08-06 게시", "note": "같은 발사장 Mission Systems / IT Launch 팀 — 고빈도 발사·생산 망, 임무 데이터센터, 설정 분석·린트 자동화, 주말·저녁 정비, 발사 때 실시간 지원, ITAR·ISO·NIST 준수와 제어망 분리"},
+    {"n": 5, "title": "SpaceX 채용 · OT Systems Engineer, Mission Systems (Cape Canaveral, FL)", "url": "https://boards.greenhouse.io/spacex/jobs/8679947002", "kind": "posting", "date": "2026-08-12 게시", "note": "발사·제조·원자재 생산의 제어 소프트웨어 플랫폼·사내 HMI, ICS 쪽 코드형 인프라, 데이터 경계 문서, 퍼듀 모델·IEC 62443, Terraform·Ansible"},
+    {"n": 6, "title": "SpaceX 채용 · Security Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8567571002", "kind": "posting", "date": "2026-05-29 게시 · 12-12 갱신", "note": "같은 정보보안 부서 — 같은 학력·언어·설계 자격 줄, 급여 Level 1 $130,000~$155,000 · Level 2 $150,000~$195,000, 보상과 복리후생 문단(같은 회사 다른 풀이에서 확인)"},
+    {"n": 7, "title": "SpaceX 채용 · Network Security Engineer (Bastrop, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8959589002", "kind": "posting", "date": "2026-11-24 게시", "note": "사내 망 방화벽·VPN·IDS/IPS 를 맡는 Network Security Engineering 팀 공고(같은 회사 다른 풀이에서 확인)"},
+    {"n": 8, "title": "SpaceX · security.txt", "url": "https://www.spacex.com/.well-known/security.txt", "kind": "reference", "date": "2026-12-16 조회", "note": "보안 연락처 · 채용 링크가 정보보안(Information Security) 부서를 가리킨다(같은 회사 다른 풀이에서 확인)"},
+    {"n": 9, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "reference", "date": "2026-06-12", "note": "2025년 매출의 약 5분의 1이 연방 정부 · 직원 평균 급여 없음(같은 회사 다른 풀이에서 쓴 출처)"},
+    {"n": 10, "title": "NIST SP 800-82 Rev. 3 · Guide to Operational Technology (OT) Security", "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final", "kind": "reference", "date": "2023-09", "note": "OT 의 성능·안전·가용성 요구, 전형적 구성(PLC·SCADA·DCS), 망 분리·DMZ·원격 접속, 수동 감시 권고"},
+    {"n": 11, "title": "ISA · ISA/IEC 62443 Series of Standards", "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards", "kind": "reference", "note": "산업 자동화·제어 시스템 보안 — 구역(zone)과 통로(conduit)"},
+    {"n": 12, "title": "MITRE ATT&CK · ICS Matrix", "url": "https://attack.mitre.org/matrices/ics/", "kind": "reference", "note": "산업 제어 시스템 공격에서 관찰된 전술·기법"},
+    {"n": 13, "title": "MITRE ATT&CK · T0843 Program Download (ICS)", "url": "https://attack.mitre.org/techniques/T0843/", "kind": "reference", "note": "제어기에 프로그램을 내려받아 동작을 바꾸는 기법"},
+    {"n": 14, "title": "MITRE ATT&CK · T0886 Remote Services (ICS)", "url": "https://attack.mitre.org/techniques/T0886/", "kind": "reference", "note": "원격 접속 서비스를 통해 제어망에 들어오는 기법"},
+    {"n": 15, "title": "CISA · ICSNPP (Industrial Control Systems Network Protocol Parsers)", "url": "https://github.com/cisagov/ICSNPP", "kind": "reference", "note": "Zeek 용 산업 규약 파서 묶음(공개 저장소)"},
+    {"n": 16, "title": "Zeek · The Open Source Network Monitor", "url": "https://www.zeek.org/", "kind": "reference", "note": "통신을 읽어 연결·규약 기록을 남기는 오픈소스 감시 도구"},
+    {"n": 17, "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)", "url": "https://www.rfc-editor.org/rfc/rfc4271", "kind": "reference", "date": "2006-01"},
+    {"n": 18, "title": "RFC 7454 · BGP Operations and Security", "url": "https://www.rfc-editor.org/rfc/rfc7454", "kind": "reference", "date": "2015-02", "note": "경로 거르기·세션 보호 운영 권고"},
+    {"n": 19, "title": "RFC 8212 · Default External BGP (EBGP) Route Propagation Behavior without Policies", "url": "https://www.rfc-editor.org/rfc/rfc8212", "kind": "reference", "date": "2017-07", "note": "정책이 없는 외부 이웃과는 경로를 주고받지 않는다"},
+    {"n": 20, "title": "RFC 5082 · The Generalized TTL Security Mechanism (GTSM)", "url": "https://www.rfc-editor.org/rfc/rfc5082", "kind": "reference", "date": "2007-10"},
+    {"n": 21, "title": "Ansible · Network Automation (Getting Started)", "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html", "kind": "reference"},
+    {"n": 22, "title": "HashiCorp · What is Terraform?", "url": "https://developer.hashicorp.com/terraform/intro", "kind": "reference", "note": "설정 파일 → plan → apply"},
+    {"n": 23, "title": "NIST SP 800-207 · Zero Trust Architecture", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "kind": "reference", "date": "2020-08"},
+    {"n": 24, "title": "OWASP Cheat Sheet · Threat Modeling", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "kind": "reference", "note": "네 질문 · 데이터 흐름도 · STRIDE"},
+    {"n": 25, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference"},
+    {"n": 26, "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations", "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final", "kind": "reference", "date": "2025-04"},
+    {"n": 27, "title": "Batfish", "url": "https://batfish.org/", "kind": "reference", "note": "장비 설정만으로 망 동작을 계산·검증하는 오픈소스"},
+    {"n": 28, "title": "NIST SP 800-41 Rev. 1 · Guidelines on Firewalls and Firewall Policy", "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final", "kind": "reference", "date": "2009-09", "note": "명시적으로 허용하지 않은 통신은 막는 정책"},
+    {"n": 29, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"},
+    {"n": 30, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 31, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 32, "title": "45 보안대대 · 출입증 신청서(CCSFS·패트릭·반덴버그)", "url": "https://www.patrick.spaceforce.mil/Portals/14/45%20SFS%20CREDENTIAL%20REQUEST%20FORM.pdf", "kind": "reference", "note": "같은 회사 다른 풀이에서 쓴 출처 — 계약자 출입증 신청"},
+    {"n": 33, "title": "U.S. Army Garrison Fort Buchanan · About background checks", "url": "https://home.army.mil/buchanan/index.php/about/Garrison/DES/physical-security/access-control/about-background-checks", "kind": "reference", "date": "2025-11-17 수정", "note": "다른 군 기지의 공개 기준 — NCIC III 조회, 거부 사유, 면제 심사"},
+    {"n": 34, "title": "Air & Space Forces Magazine · Cape Canaveral, Patrick Named First Space Force Installations", "url": "https://www.airandspaceforces.com/cape-canaveral-patrick-named-first-space-force-installations/", "kind": "news", "date": "2020-12", "note": "케이프커내버럴 공군기지 → 우주군기지(2020-12-09)"},
+    {"n": 35, "title": "NASA · NASA Signs Agreement with SpaceX for Use of Historic Launch Pad", "url": "https://www.nasa.gov/news-release/nasa-signs-agreement-with-spacex-for-use-of-historic-launch-pad/", "kind": "news", "date": "2014-04-15", "note": "케네디 우주센터 LC-39A 20년 사용 계약"},
+    {"n": 36, "title": "Federal Register · SLC-37 Starship 환경영향평가 결정 기록(ROD) 공고", "url": "https://public-inspection.federalregister.gov/2025-23314.pdf", "kind": "reference", "date": "2025", "note": "케이프커내버럴 우주군 기지 SLC-37 — 공군부 결정(같은 회사 다른 풀이에서 쓴 출처)"},
+    {"n": 37, "title": "NIST SP 800-218 · Secure Software Development Framework (SSDF)", "url": "https://csrc.nist.gov/pubs/sp/800/218/final", "kind": "reference", "date": "2022-02"},
+    {"n": 38, "title": "Modbus Organization · MODBUS Application Protocol Specification V1.1b3", "url": "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf", "kind": "reference", "date": "2012-04", "note": "함수 코드 — 읽기 1·2·3·4, 쓰기 5·6·15·16. 규약 자체에 인증이 없다"},
+    {"n": 39, "title": "Python 문서 · ipaddress", "url": "https://docs.python.org/ko/3/library/ipaddress.html", "kind": "reference"},
+    {"n": 40, "title": "CIS Benchmarks", "url": "https://www.cisecurity.org/cis-benchmarks", "kind": "reference", "note": "Windows·Linux 제품별 안전 설정 기준"}
+  ],
+  "caveat": "SpaceX 정보보안 부서의 OT 보안 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고, 본문이 같은 Starbase 공고, 선임판(Memphis), 같은 발사장의 OT 네트워크·OT 시스템 공고, 같은 부서 다른 보안 공고입니다. OT 망 분리·감시·BGP·자동화의 구체 방법은 NIST·ISA/IEC·MITRE·IETF 공개 문서로 '보통 이런 것'을 보였고, 예제의 주소·장비·기록은 모두 가상입니다. 급여·복리후생은 같은 부서 캘리포니아 공고에서 옮긴 것입니다.",
+  "resources": [
+    {"id": "nist-82", "title": "NIST SP 800-82 Rev. 3 · Guide to Operational Technology (OT) Security", "by": "NIST · 2023", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final", "why": "OT 가 IT 와 무엇이 다른지, 망 분리·DMZ·원격 접속·감시를 어떻게 하는지 — 업무 1·5·6 줄의 바닥."},
+    {"id": "isa-62443", "title": "ISA/IEC 62443 Series of Standards (개요)", "by": "ISA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards", "why": "구역과 통로로 산업 망을 나누는 말과 틀 — 분리 업무와 운영 망 분리 우대 줄. 표준 본문은 유료라 개요 페이지부터."},
+    {"id": "attack-ics", "title": "MITRE ATT&CK for ICS", "by": "MITRE", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://attack.mitre.org/matrices/ics/", "why": "산업 시설 공격 기법 목록 — 감시·대응 업무에서 무엇을 잡아야 하는지, 위협 모델의 재료."},
+    {"id": "ins-book", "title": "Industrial Network Security (2nd ed.)", "by": "Eric D. Knapp · Joel Thomas Langill · Syngress · 2014", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.elsevier.com/books/industrial-network-security/knapp/978-0-12-420114-9", "why": "ICS·SCADA 구성, 산업 규약, 구역 나누기, 감시를 한 권으로 — ICS 우대 줄을 처음 채우는 책."},
+    {"id": "he-ics", "title": "Hacking Exposed Industrial Control Systems", "by": "Clint Bodungen 외 · McGraw-Hill · 2016", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.mhprofessional.com/hacking-exposed-industrial-control-systems-ics-and-scada-security-secrets-solutions-9781259589713-usa", "why": "공격자 눈으로 본 ICS — 분리·감시 규칙이 무엇을 막으려는지 이해하는 데."},
+    {"id": "nsm-book", "title": "The Practice of Network Security Monitoring", "by": "Richard Bejtlich · No Starch Press · 2013", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://nostarch.com/nsm", "why": "센서를 어디 두고 무엇을 모으고 어떻게 경보를 다루나 — 감시·탐지·대응 업무 줄."},
+    {"id": "zeek", "title": "Zeek Documentation", "by": "Zeek Project", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.zeek.org/en/master/", "why": "통신을 기록으로 바꾸는 감시 도구 — 랩에서 OT 통신을 떠서 읽어 볼 때."},
+    {"id": "icsnpp", "title": "ICSNPP — Industrial Control Systems Network Protocol Parsers", "by": "CISA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://github.com/cisagov/ICSNPP", "why": "Zeek 에 산업 규약 파서를 붙여 Modbus·DNP3 명령까지 기록 — 감시 줄의 예제를 실제 도구로."},
+    {"id": "net-intro", "title": "IT 엔지니어를 위한 네트워크 입문", "by": "고재성 · 2020", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://ridibooks.com/books/754029945", "why": "VLAN·라우팅·이중화·방화벽을 한국어로 처음부터 — 사내·데이터센터 망 우대 줄의 바닥."},
+    {"id": "npa-book", "title": "Network Programmability and Automation (2nd ed.)", "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023", "kind": "book", "lang": "en", "free": false, "level": "실무", "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/", "why": "템플릿·Ansible·Git·검사로 망 설정을 코드로 다루는 법 — 자동화 업무와 BGP·자동화 우대 줄."},
+    {"id": "ansible-net", "title": "Ansible Network Automation — Getting Started", "by": "Ansible 공식 문서", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html", "why": "스위치·라우터에 Ansible 로 설정을 넣는 첫걸음 — Terraform·Ansible 우대 줄."},
+    {"id": "terraform-intro", "title": "Terraform 공식 문서 · What is Terraform?", "by": "HashiCorp", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developer.hashicorp.com/terraform/intro", "why": "원하는 상태 → plan → apply 흐름 — Terraform 우대 줄."},
+    {"id": "rfc7454", "title": "RFC 7454 BGP Operations and Security", "by": "IETF · 2015", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.rfc-editor.org/rfc/rfc7454", "why": "BGP 경로 거르기·세션 보호를 운영자 눈높이로 — BGP 우대 줄."},
+    {"id": "threat-modeling", "title": "OWASP Threat Modeling Cheat Sheet", "by": "OWASP", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html", "why": "데이터 흐름도를 그리고 위협을 붙이는 순서 — 구조 설계·설계 문서 줄."},
+    {"id": "nist-800-207", "title": "NIST SP 800-207 Zero Trust Architecture", "by": "NIST · 2020", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/207/final", "why": "망 위치 대신 요청마다 신원·상태로 판단하는 설계 — 대규모 인프라 보안 자격 줄."},
+    {"id": "cis-benchmarks", "title": "CIS Benchmarks", "by": "Center for Internet Security", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.cisecurity.org/cis-benchmarks", "why": "HMI·기록 서버 같은 윈도우·리눅스를 잠그는 기준 — 운영체제 보안 자격 줄."},
+    {"id": "nist-ssdf", "title": "NIST SP 800-218 Secure Software Development Framework", "by": "NIST · 2022", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://csrc.nist.gov/pubs/sp/800/218/final", "why": "만들기·내보내기·취약점 대응을 한 묶음으로 — 서비스 운영 우대 줄."},
+    {"id": "py-ipaddress", "title": "ipaddress — IPv4/IPv6 조작 라이브러리", "by": "Python 공식 문서(한국어)", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://docs.python.org/ko/3/library/ipaddress.html", "why": "주소 대역·포함 관계를 코드로 — 흐름 대조·설정 검사 예제의 바탕."}
+  ],
+  "study_path": [
+    {
+      "title": "망의 바닥 — VLAN·라우팅·방화벽",
+      "time": "3~4주",
+      "goal": "VLAN 으로 구역을 나누고, 구역 사이를 라우팅하고, 방화벽에 기본 거부 규칙을 걸 수 있다.",
+      "resources": ["net-intro", "py-ipaddress"],
+      "task": "가상 랩에 스위치·라우터·방화벽 하나씩으로 사무실·DMZ·제어 구역 셋을 만들고, 주소표를 먼저 짠 뒤 허용 표대로만 규칙을 넣는다. 위 흐름 대조 예제로 규칙과 표가 맞는지 확인한다."
+    },
+    {
+      "title": "OT 를 OT 답게 — 구역·통로·산업 규약",
+      "time": "3~4주",
+      "goal": "PLC·SCADA·HMI 가 무엇이고 어떤 규약으로 말하는지, 왜 분리가 첫째 통제인지 설명할 수 있다.",
+      "resources": ["nist-82", "isa-62443", "ins-book"],
+      "task": "PLC 시뮬레이터와 Modbus 도구로 가상 발사대 밸브(코일·레지스터)를 읽고 써 본다. 그 구성을 구역·통로 그림 한 장과 허용 통신 표로 만든다."
+    },
+    {
+      "title": "보고 잡기 — 수동 감시와 탐지",
+      "time": "2~3주",
+      "goal": "산업 통신을 떠서 기록으로 바꾸고, 기준선에서 어긋난 명령을 경보로 만들 수 있다.",
+      "resources": ["zeek", "icsnpp", "nsm-book", "attack-ics"],
+      "task": "2단계 랩의 통신을 미러링해 Zeek + ICSNPP 로 기록을 남기고, 위 Modbus 예제를 그 기록에 맞게 고쳐 허용되지 않은 쓰기와 처음 보는 장비를 잡는다. 일부러 낸 이상 통신 하나로 사고 보고서를 써 본다."
+    },
+    {
+      "title": "코드로 — BGP·Ansible·Terraform",
+      "time": "3~4주 + 계속",
+      "goal": "현장 망 설정을 Git 에 두고, 배포 전에 규칙 위반을 잡고, 리뷰를 거쳐 자동으로 내보낸다.",
+      "resources": ["npa-book", "ansible-net", "terraform-intro", "rfc7454"],
+      "task": "랩 라우터 둘 사이에 BGP 를 맺고 받기·내보내기 목록을 건다. 위 BGP 예제처럼 현장 값 파일에서 설정을 만들고, 허용 범위 밖 경로를 넣은 변경이 자동 검사에서 막히게 한다."
+    },
+    {
+      "title": "설계로 묶기 — 위협 모델과 문서",
+      "time": "1~2주",
+      "goal": "내가 지은 망을 그림·위협 표·운영 절차로 남겨 남이 같은 방식으로 지키게 할 수 있다.",
+      "resources": ["threat-modeling", "attack-ics", "nist-800-207"],
+      "task": "1~4단계 랩의 데이터 흐름도 위에 통로마다 위협(원격 서비스 악용·프로그램 내려받기)을 붙이고, 막는 통제와 '규칙 바꾸는 절차' 한 장을 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "이 공고(플로리다)에는 급여가 없다 — 같은 정보보안 부서 캘리포니아 Security Engineer 공고는 **Level 1 기본급 $130,000~$155,000**",
+    "rows": [
+      {
+        "label": "이 공고",
+        "value": "적혀 있지 않음",
+        "basis": "공고 · 2026년",
+        "note": "케이프커내버럴 공고와 본문이 같은 Starbase 공고 모두 급여·복지 문단이 없다 [1][2]"
+      },
+      {
+        "label": "같은 부서 Security Engineer (호손) · Level 1",
+        "value": "$130,000~$155,000",
+        "amount": 17875,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 학력·언어·설계 자격 줄을 쓰는 정보보안 부서 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [6]"
+      },
+      {
+        "label": "같은 부서 Security Engineer (호손) · Level 2",
+        "value": "$150,000~$195,000",
+        "amount": 20625,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 둘째 레벨. 막대는 하한 [6]"
+      }
+    ],
+    "how": "비교 줄은 급여 공개 의무가 있는 캘리포니아의 같은 부서 공고이고, 하는 일(사내 보안 기반 소프트웨어)이 이 자리와 다르다 [6]. 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [6]. 플로리다는 생활비가 달라 그대로 옮겨 읽지 않는다 {추론}. 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [6]. 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [9]."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 정보보안 부서 호손 Security Engineer 공고의 '보상과 복리후생' 문단이고 [6], 병가처럼 주마다 다른 줄은 뺐다. 플로리다 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 플로리다 발사장 — 케이프커내버럴 우주군 기지 · 케네디 우주센터 LC-39A",
+    "address": "Cape Canaveral, Florida, USA (공고에 건물 주소 없음 · 발사장에는 공개된 거리 주소가 없다)",
+    "map_url": "https://map.naver.com/p/search/Cape%20Canaveral%20Space%20Force%20Station",
+    "near": "플로리다 동부 대서양 해안 {추론}",
+    "note": "공고 근무지 표기는 'Cape Canaveral, FL' 뿐이다 [1]. SpaceX 는 2014년부터 NASA 와 맺은 20년 계약으로 케네디 우주센터 LC-39A 를 쓰고 [35], 우주군 기지 안의 SLC-37 도 스타십 발사장으로 허가받았다 [36]. 이 자리가 어느 건물에 앉는지는 공고에 없다 {추론}. 본문이 같은 공고가 Starbase(텍사스)에도 있다 [2]."
+  }
+}
