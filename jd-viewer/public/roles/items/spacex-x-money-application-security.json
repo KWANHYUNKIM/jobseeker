@@ -4,7 +4,8 @@
  "role": "Application Security Engineer, X Money",
  "team": "SpaceXSI · X Money",
  "jobs": [
-  "ats-greenhouse:spacex:8946183002"
+  "ats-greenhouse:spacex:8946183002",
+  "ats-greenhouse:spacex:8946203002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -49,6 +50,43 @@
     "psa",
     "owasp-top10",
     "hoffman-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Conduct in-depth code reviews and static analysis to identify and mitigate security vulnerabilities in our applications",
+   "short": "Grok·X 같은 회사 앱의 코드를 사람 눈과 자동 도구로 읽어, 배포 전에 보안 구멍을 막는 일.",
+   "why": "이 공고는 X Money 하나가 아니라 회사의 클라우드 네이티브 앱 전체를 맡는 선임 자리이고, 회사는 Grok 모델과 Grok Bot·Grok Build·Grok Imagine·Grok Voice·X 를 한 묶음으로 만든다고 소개합니다.[4] 공고가 맨 먼저 꼽은 초점도 코드 보안입니다.[4]",
+   "actually": {
+    "intro": "웹 앱 리뷰의 기본 꼴에 AI 앱만의 꼴이 더해집니다. 회사의 실제 리뷰 목록은 공개되지 않았습니다.",
+    "items": [
+     "**접근 통제·주입·예외 처리** — OWASP Top 10:2025 의 항목을 코드에서 찾는다(X Money 줄과 같다).[9]",
+     "**모델 출력을 그대로 쓰는 곳** — 모델 답을 HTML·SQL·셸 명령에 이어 붙이면 사용자 입력을 이어 붙인 것과 같다. LLM Top 10 의 '부적절한 출력 처리'다.[20]",
+     "**모델 파일 불러오기** — pickle 로 된 가중치 파일은 불러오는 순간 코드가 실행될 수 있다.[47]",
+     "**정적 분석(SAST)** — Semgrep·CodeQL 규칙으로 위 꼴을 자동으로 찾고, 사람은 도구가 못 보는 권한·업무 규칙을 읽는다.[37]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델 답을 HTML 에 그대로 붙이면 스크립트가 된다",
+     "body": "모델이 공격자 문서의 지시를 따라 태그를 섞어 냈다고 합시다. 그대로 붙이면 브라우저가 onerror 를 실행하고, 이스케이프하면 글자로만 보입니다(직접 돌린 출력: 둘째 줄은 &lt; &gt; 로 바뀐다).",
+     "lang": "python",
+     "code": "import html\nmodel_out = '요약입니다 <img src=x onerror=\"alert(document.cookie)\">'\nprint(\"그대로 붙이기:\", \"<div>\" + model_out + \"</div>\")\nprint(\"이스케이프   :\", \"<div>\" + html.escape(model_out) + \"</div>\")\n# 그대로 붙이기: <div>요약입니다 <img src=x onerror=\"alert(document.cookie)\"></div>\n# 이스케이프   : <div>요약입니다 &lt;img src=x onerror=&quot;alert(document.cookie)&quot;&gt;</div>"
+    }
+   ],
+   "how_far": "모든 PR 을 보안팀이 읽지는 못합니다. 인증·권한·모델 입출력·파일 불러오기처럼 위험한 경로를 먼저 사람이 읽고, 나머지는 정적 분석 규칙으로 개발팀이 스스로 고치게 하는 것이 보통의 분담입니다. {추론}",
+   "refs": [
+    4,
+    9,
+    20,
+    37,
+    47
+   ],
+   "study": [
+    "psa",
+    "owasp-top10",
+    "llm-top10",
+    "semgrep"
    ]
   },
   {
@@ -160,6 +198,46 @@
   },
   {
    "section": "task",
+   "quote": "Perform threat modeling and risk assessments for applications, developing mitigation strategies for potential risks",
+   "short": "새 앱·기능의 설계도를 놓고 '어디가 뚫릴까'를 먼저 따져 막을 방법을 정하는 일.",
+   "why": "앱을 다 만든 뒤 고치면 비쌉니다. 위협 모델링은 '무엇을 만드나·무엇이 잘못될 수 있나·어떻게 할 건가·잘했나' 네 질문을 설계 단계에서 묻는 일입니다.[10] 이 자리는 결제가 아니라 AI 앱까지 포함한 회사 앱 전체가 대상입니다.[4]",
+   "actually": {
+    "items": [
+     "**데이터 흐름도에 신뢰 경계 긋기** — 사용자 → 앱 → 모델 API → 도구(검색·코드 실행) 사이 어디서 믿음이 바뀌나.[10]",
+     "**STRIDE 로 칸마다 묻기** — 위장·변조·부인·정보 노출·서비스 거부·권한 상승.[11]",
+     "**AI 기능이면 더 묻는 것** — 모델이 읽는 문서에 숨은 지시(프롬프트 주입), 모델이 부를 수 있는 도구의 권한(과도한 행위 능력).[20]",
+     "**위험 매기기와 대응** — 가능성 × 피해로 줄 세우고, 막기·줄이기·받아들이기 중 하나를 고른다.[10]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "AI 챗봇 기능 하나를 위협 모델링하는 순서",
+     "steps": [
+      "그리기 · 데이터 흐름도와 신뢰 경계",
+      "찾기 · STRIDE + LLM Top 10 으로 칸마다 위협",
+      "매기기 · 가능성 × 피해",
+      "정하기 · 막기·줄이기·받아들이기와 담당 팀",
+      "확인 · 출시 전 시험으로 막혔나 본다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "그림은 보안 엔지니어가 개발팀과 같이 그리고, 받아들일 위험은 제품 책임자가 정합니다. 엔지니어는 위협 목록과 대응안·확인 시험까지 맡는 것이 보통입니다. {추론}",
+   "refs": [
+    4,
+    10,
+    11,
+    20
+   ],
+   "study": [
+    "tm-cheatsheet",
+    "ms-tm-learn",
+    "shostack-tm",
+    "llm-top10"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Manage vulnerability tracking and remediation efforts, providing guidance to development teams",
    "short": "찾은 취약점을 목록으로 관리하고, 누가 언제까지 고칠지 정해 끝까지 따라가는 일.",
    "why": "찾는 것보다 고치게 하는 것이 어렵습니다. 미국 금융회사 보호 규칙(GLBA Safeguards Rule)은 지속 감시가 없으면 해마다 침투 시험, 6개월마다 취약점 평가를 하라고 적었습니다 — 결과를 기록하고 고친 것을 보여야 합니다.[22]",
@@ -256,6 +334,32 @@
   },
   {
    "section": "task",
+   "quote": "Stay current on emerging security threats and trends in cloud-native technologies and AI, continuously enhancing our security measures",
+   "short": "클라우드·AI 를 노리는 새 공격 기법을 계속 읽고, 우리 방어에 빠진 곳을 메우는 일.",
+   "why": "AI 쪽 공격 목록은 아직 빠르게 바뀝니다. OWASP 의 LLM Top 10 은 2025판에서 시스템 프롬프트 유출·벡터와 임베딩 약점 같은 항목을 따로 세웠고[20], NIST 는 2025년 3월 적대적 머신러닝 공격 분류를 새로 냈습니다.[42]",
+   "actually": {
+    "items": [
+     "**읽을 곳** — OWASP Top 10·LLM Top 10 개정, NIST AI 100-2, 의존성 취약점 공지.[9][20][42][25]",
+     "**클라우드 쪽** — CI/CD·공급망 공격 기법과 그에 맞춘 기준(SLSA 등).[15][16]",
+     "**우리 코드에 대보기** — 새 기법이 나오면 같은 꼴이 우리 코드에 있는지 찾는 규칙을 만든다. {추론}"
+    ]
+   },
+   "refs": [
+    9,
+    15,
+    16,
+    20,
+    25,
+    42
+   ],
+   "study": [
+    "llm-top10",
+    "nist-aml",
+    "psa"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Evaluate and secure software supply chains, including producing and maintaining Software Bills of Materials (SBOMs)",
    "short": "우리 소프트웨어에 든 남의 부품 목록(SBOM)을 만들고, 그 부품에 구멍이 나면 바로 찾는 일.",
    "why": "2025 OWASP Top 10 은 의존 라이브러리·빌드 시스템·배포 경로 문제를 '소프트웨어 공급망 실패'로 묶어 3위에 올렸습니다.[9] 미국 정부는 2021년 대통령 행정명령에 따라 SBOM 의 최소 요소를 정했습니다.[14]",
@@ -306,6 +410,37 @@
    "study": [
     "llm-top10",
     "bigsleep"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Address security concerns specific to AI and machine learning models, with a focus on the OWASP LLM Top 10",
+   "short": "Grok 같은 LLM 기능에만 있는 위험(프롬프트 주입·유출 등)을 OWASP LLM Top 10 기준으로 막는 일.",
+   "why": "회사가 Grok 모델과 그 위의 앱(Grok Bot·Grok Build·Grok Voice 등)을 직접 만들고[4], 공고가 이 일에 OWASP LLM Top 10 을 기준으로 못박았습니다.[4] 회사는 Grok 의 시스템 프롬프트를 공개 저장소에 정기적으로 올립니다[41] — 시스템 프롬프트를 비밀로 두는 데 기대는 방어는 처음부터 쓸 수 없다는 뜻입니다. {추론}",
+   "actually": {
+    "intro": "2025판 열 항목입니다.[20]",
+    "items": [
+     "**LLM01 프롬프트 주입** — 사용자나 모델이 읽는 문서가 지시를 몰래 넣는다.",
+     "**LLM02 민감 정보 노출 · LLM07 시스템 프롬프트 유출** — 답에 비밀·개인정보가 섞여 나간다.",
+     "**LLM03 공급망 · LLM04 데이터·모델 오염** — 받은 모델·데이터셋이 조작돼 있다.",
+     "**LLM05 부적절한 출력 처리 · LLM06 과도한 행위 능력** — 모델 답을 그대로 실행하거나, 모델에 너무 센 도구 권한을 준다.",
+     "**LLM08 벡터·임베딩 약점 · LLM09 잘못된 정보 · LLM10 무제한 소비** — 검색 색인 섞임, 그럴듯한 오답, 비용 폭탄."
+    ]
+   },
+   "level": {
+    "basic": "열 항목 이름과 대표 예를 하나씩 말하기",
+    "work": "챗봇·RAG·에이전트 기능에서 어느 항목이 해당하는지 짚고, 출력 이스케이프·도구 권한 줄이기·요청량 제한을 코드로 넣기",
+    "team": "모델 API·도구 호출 전체에 걸친 가드레일과 시험(레드팀) 체계를 개발팀과 함께 만들기"
+   },
+   "how_far": "모델 자체의 안전 학습은 모델팀 몫이고, 이 자리는 그 모델을 쓰는 앱 쪽 — 입력·출력·도구 권한·비용 한도 — 을 맡는 것이 보통의 분담입니다. {추론}",
+   "refs": [
+    4,
+    20,
+    41
+   ],
+   "study": [
+    "llm-top10",
+    "nist-aml"
    ]
   },
   {
@@ -361,6 +496,46 @@
   },
   {
    "section": "qualification",
+   "quote": "Experience with Python or Rust, and secure coding practices in these languages",
+   "short": "Python 이나 Rust 로 코드를 짜 봤고, 그 언어에서 흔한 보안 실수를 피하는 법을 아는 것.",
+   "why": "같은 회사 X Money 백엔드 공고가 Rust·Go·Python·Java 를 꼽았고[3], AI 쪽 도구·파이프라인은 대개 Python 입니다. {추론} 이 공고에서는 우대가 아니라 필수 줄입니다.[4]",
+   "actually": {
+    "items": [
+     "**Python** — eval·shell=True·SQL 이어 붙이기 같은 꼴을 Bandit 이 잡는다.[26] pickle 로 받은 파일은 불러오는 순간 코드가 실행된다.[47]",
+     "**Rust** — 메모리 안전은 언어가 지키지만 unsafe 블록은 사람이 약속을 지켜야 한다.[49] 의존 크레이트는 cargo audit 이 RustSec 공지와 대조한다.[25]",
+     "**리뷰할 수 있을 만큼** — 남의 코드를 읽고 위험한 줄을 짚을 수 있으면 된다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "pickle 은 '데이터'가 아니라 '실행할 것'을 담을 수 있다",
+     "body": "__reduce__ 가 돌려준 함수가 불러올 때 실행됩니다. 여기선 무해한 os.getcwd 를 썼고, 불러온 결과가 Evil 객체가 아니라 그 함수의 반환값(str)입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import pickle, os\nclass Evil:\n    def __reduce__(self):\n        return (os.getcwd, ())   # 불러오는 순간 실행될 함수\nr = pickle.loads(pickle.dumps(Evil()))\nprint(type(r).__name__)\n# str"
+    }
+   ],
+   "level": {
+    "basic": "한 언어로 웹 API·스크립트를 짜고 테스트할 수 있다",
+    "work": "Bandit·cargo audit 결과를 읽고 진짜 위험과 오탐을 가른다",
+    "team": "보안 도구·규칙을 직접 짜서 CI 에 넣는다(우대 '보안 도구 만들기' 줄)"
+   },
+   "refs": [
+    3,
+    4,
+    25,
+    26,
+    47,
+    49
+   ],
+   "study": [
+    "bandit",
+    "rustsec",
+    "anssi-rust",
+    "nomicon"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
    "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
    "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 그래서 X Money 처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
@@ -408,6 +583,28 @@
     "owasp-top10",
     "owasp-asvs",
     "psa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of AI/ML security implications, particularly those outlined in the OWASP LLM Top 10",
+   "short": "AI·ML 이 보안에 무엇을 바꾸는지, 특히 OWASP LLM Top 10 의 위험을 이해하는 것.",
+   "why": "업무 마지막 줄(OWASP LLM Top 10 기준의 AI 보안)을 하려면 필요한 바탕입니다.[4]",
+   "actually": {
+    "items": [
+     "LLM Top 10 열 항목의 뜻과 막는 법.[20]",
+     "LLM 밖의 ML 공격 — 학습 데이터 오염·회피 입력·모델 추출 같은 분류.[42]",
+     "모델은 '믿을 수 없는 입력을 받아 믿을 수 없는 출력을 내는 부품'으로 다룬다는 감각. {추론}"
+    ]
+   },
+   "refs": [
+    4,
+    20,
+    42
+   ],
+   "study": [
+    "llm-top10",
+    "nist-aml"
    ]
   },
   {
@@ -577,6 +774,32 @@
   },
   {
    "section": "preference",
+   "quote": "Experience with cloud platforms (e.g., GCP, AWS, Azure) and their security features",
+   "short": "GCP·AWS·Azure 중 하나 이상에서 권한·네트워크·키 관리 같은 보안 기능을 써 본 것.",
+   "why": "공고는 이 자리를 클라우드 네이티브 앱을 지키는 일로 소개하고, 특정 클라우드 하나로 묶지 않았습니다.[4]",
+   "actually": {
+    "items": [
+     "**공통 뼈대** — 최소 권한(IAM), 비밀 관리, 암호화, 로그·탐지. AWS 는 Well-Architected 보안 기둥.[24]",
+     "**Azure** — Microsoft cloud security benchmark 의 통제 항목.[50]",
+     "**GCP** — 조직·프로젝트·네트워크·로그를 까는 기본 틀(enterprise foundations blueprint).[51]",
+     "세 곳 이름은 달라도 묻는 것은 같다 — 누가 무엇을 할 수 있나, 키는 어디 있나, 누가 했는지 남나. {추론}"
+    ]
+   },
+   "how_far": "한 곳을 깊게 알고 나머지는 대응되는 기능 이름을 찾아 읽을 수 있으면 충분한 경우가 많습니다. {추론}",
+   "refs": [
+    4,
+    24,
+    50,
+    51
+   ],
+   "study": [
+    "aws-wa-sec",
+    "mcsb",
+    "gcp-blueprint"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Relevant security certifications (e.g., BSCP, OSCP, OSWE)",
    "short": "BSCP·OSCP·OSWE 같은 실습형 보안 자격증.",
    "why": "셋 다 시험장에서 실제로 공격해야 붙는 자격입니다. BSCP 는 Burp 로 웹 취약점을 찾는 시험[27], OSWE 는 소스 코드를 읽고 웹 공격을 만드는 48시간 시험[28], OSCP 는 일반 침투 시험(PEN-200)입니다.[29]",
@@ -589,6 +812,30 @@
    "study": [
     "psa",
     "bscp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Relevant security certifications (e.g., CSSLP, OSWE)",
+   "short": "CSSLP(개발 주기 보안)나 OSWE(소스 코드 보고 웹 공격) 같은 보안 자격.",
+   "why": "두 자격이 이 자리의 두 얼굴과 맞습니다 — 개발 과정에 보안을 넣는 일과, 코드를 읽어 취약점을 찾는 일.[4]",
+   "actually": {
+    "items": [
+     "**CSSLP** — ISC2 자격. 경력 4년이 필요하고, 보안 소프트웨어 개념부터 소프트웨어 공급망까지 8개 영역을 본다.[43]",
+     "**OSWE** — OffSec WEB-300 과정의 자격. 소스 코드를 분석해 웹 앱 공격을 만드는 감독 시험이다.[28]",
+     "같은 회사 X Money 공고는 BSCP·OSCP·OSWE 를 꼽았다 — 자리마다 예시가 다르다.[1]"
+    ]
+   },
+   "how_far": "우대 줄입니다. 자격보다 실제로 찾은 취약점·만든 도구가 더 직접적인 증거가 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    28,
+    43
+   ],
+   "study": [
+    "csslp",
+    "psa"
    ]
   },
   {
@@ -629,6 +876,27 @@
   },
   {
    "section": "preference",
+   "quote": "Background in data privacy and compliance regulations relevant to cloud-native applications and AI systems",
+   "short": "클라우드 앱·AI 시스템에 걸리는 개인정보 규제(예: 캘리포니아 CCPA)를 아는 것.",
+   "why": "근무지가 캘리포니아 팰로앨토이고[4], 캘리포니아 소비자 개인정보법(CCPA)은 소비자에게 알 권리·삭제를 요청할 권리 등을 준다고 주 법무장관실이 안내합니다.[52] AI 시스템은 학습 데이터·대화 기록까지 개인정보가 닿는 곳이 넓어집니다. {추론}",
+   "actually": {
+    "items": [
+     "**삭제 요청이 오면** — 데이터베이스·로그·백업·분석 사본 어디에 그 사람 정보가 있나 찾을 수 있어야 한다.[52] {추론}",
+     "**AI 쪽** — 대화 기록이 학습·평가 데이터로 흘러가는 길, 답에 개인정보가 섞여 나가는 일(LLM02).[20]",
+     "**보안 엔지니어의 몫** — 법 해석은 법무가, 엔지니어는 데이터 흐름·접근 통제·암호화·보관 기간을 코드와 설정으로 보인다. {추론}"
+    ]
+   },
+   "refs": [
+    4,
+    20,
+    52
+   ],
+   "study": [
+    "llm-top10"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience with GitOps and infrastructure-as-code security",
    "short": "GitOps·코드로 만든 인프라(IaC)의 보안 경험.",
    "why": "인프라를 코드(Terraform 등)로 바꾸면 인프라 설정 실수도 코드 리뷰와 자동 검사 대상이 됩니다. 보안 설정 오류는 2025판 2위입니다.[9]",
@@ -644,6 +912,43 @@
    ],
    "study": [
     "checkov"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with federated learning and privacy-preserving machine learning techniques",
+   "short": "데이터를 모으지 않고 학습하는 연합 학습과, 개인을 못 알아보게 하는 학습 기법을 아는 것.",
+   "why": "AI 회사의 보안 자리라 '데이터를 덜 보고도 학습하는 법'까지 우대로 적었습니다.[4] 회사가 이 기법을 어디에 쓰는지는 공개되지 않았습니다.",
+   "actually": {
+    "items": [
+     "**연합 학습** — 기기마다 학습하고 원본 데이터 대신 모델 갱신만 서버로 보내, 서버가 데이터 수로 가중 평균한다(FedAvg).[44]",
+     "**차등 프라이버시** — 결과에 계산된 잡음을 섞어 한 사람이 들어갔는지 빠졌는지 티가 안 나게 한다. NIST 가 그 주장을 평가하는 지침을 냈다.[45]",
+     "**보안 쪽 질문** — 모델 갱신에서도 원본이 새어 나올 수 있고, 조작된 갱신이 모델을 오염시킬 수 있다(데이터·모델 오염).[42][20]",
+     "직접 해 보기는 Flower 같은 오픈소스로 노트북에서 시뮬레이션한다.[46]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "FedAvg 한 번과 잡음 섞은 개수",
+     "body": "기기 셋의 가중치를 데이터 수로 평균하면 0.72. 참값 42 에 라플라스 잡음(민감도 1, ε=1)을 섞은 발표값은 매번 조금씩 다릅니다(직접 돌린 출력, seed 7).",
+     "lang": "python",
+     "code": "import random\nclients = [(0.80, 100), (0.60, 300), (1.00, 100)]   # (가중치, 데이터 수)\nw = sum(wi * ni for wi, ni in clients) / sum(ni for _, ni in clients)\nprint(round(w, 3))\nrandom.seed(7)\nlap = lambda b: random.expovariate(1 / b) - random.expovariate(1 / b)\nprint([round(42 + lap(1.0), 1) for _ in range(3)])\n# 0.72\n# [42.2, 43.0, 42.3]"
+    }
+   ],
+   "how_far": "우대 줄이고 '익숙함'입니다. 무엇을 보내고 무엇을 안 보내는지, 잡음이 무엇을 지켜 주는지 설명할 수 있으면 되는 수준으로 보입니다. {추론}",
+   "refs": [
+    4,
+    20,
+    42,
+    44,
+    45,
+    46
+   ],
+   "study": [
+    "fedavg",
+    "nist-dp",
+    "dp-book",
+    "flower"
    ]
   },
   {
@@ -669,6 +974,56 @@
   },
   {
    "section": "preference",
+   "quote": "Experience in building custom security tooling to enhance and automate security processes",
+   "short": "남의 도구가 못 하는 검사를 직접 만들어 보안 작업을 자동으로 돌린 경험.",
+   "why": "공고는 코드 보안과 CI/CD 파이프라인을 이 자리의 초점으로 꼽았습니다.[4] 사람 수보다 코드가 빨리 늘어서 반복 검사는 도구로 넘기게 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**회사 전용 정적 분석 규칙** — 내부 프레임워크의 위험한 호출을 Semgrep·CodeQL 규칙으로.[37]",
+     "**CI 관문** — 의존성 공지·IaC 설정 검사를 PR 단계에서 막기.[25][33]",
+     "**AI 쪽 검사** — 모델 파일 형식(pickle 대신 safetensors) 확인, 프롬프트 주입 시험 묶음. {추론}[47][48]"
+    ]
+   },
+   "refs": [
+    4,
+    25,
+    33,
+    37,
+    47,
+    48
+   ],
+   "study": [
+    "semgrep",
+    "checkov",
+    "safetensors"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Interest in leveraging AI to automate security tasks and improve efficiency",
+   "short": "LLM 으로 취약점 찾기·분류 같은 보안 일을 줄여 보는 데 관심이 있는 것.",
+   "why": "AI 를 만드는 회사의 보안 자리라 AI 로 보안을 하는 데도 관심을 우대합니다.[4] 같은 회사 X Money 자리는 이를 '에이전트·LLM 기반 보안 도구를 설계·구현'으로 더 세게 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**다른 회사 사례** — Google Project Zero 의 LLM 에이전트가 배포 전 SQLite 의 악용 가능한 메모리 버그를 찾았다.[19]",
+     "**쓸 만한 곳** — 정적 분석 경고 분류, 제보 요약, 수정 PR 초안. {추론}",
+     "**조심할 곳** — 그 도구가 읽는 코드·제보에 숨은 지시(프롬프트 주입)에 끌려가지 않게.[20]"
+    ]
+   },
+   "how_far": "'관심' 줄입니다. 작은 실험(LLM 으로 경고 100건을 분류해 사람 판정과 견줘 보기)을 해 본 정도면 이야깃거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    19,
+    20
+   ],
+   "study": [
+    "bigsleep",
+    "llm-top10"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Contributions to open-source security projects or tools",
    "short": "오픈소스 보안 프로젝트·도구에 기여한 기록.",
    "why": "공개된 코드는 실력을 바로 보여 주는 증거입니다. 같은 회사 선임 앱 보안 공고에도 같은 줄이 있습니다.[4]",
@@ -676,6 +1031,33 @@
    "refs": [
     4,
     25
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in securing AI/ML models and data pipelines",
+   "short": "모델 파일·학습 데이터가 오가는 길을 조작·유출에서 지켜 본 경험.",
+   "why": "회사는 Colossus 슈퍼컴퓨터에서 Grok 모델을 학습시키고 그 모델로 앱을 만든다고 소개합니다.[4] 모델과 데이터가 곧 제품이라 그 길도 공급망처럼 지킵니다. {추론}",
+   "actually": {
+    "items": [
+     "**모델 파일** — pickle 형식은 불러오는 순간 코드가 실행될 수 있어 safetensors 같은 형식을 쓴다.[47][48]",
+     "**데이터 오염** — 학습·미세조정 데이터에 조작된 예가 섞이는 공격.[42][20]",
+     "**출처 기록** — 어떤 데이터·코드로 어떤 모델을 만들었나를 빌드 출처처럼 남긴다(SLSA 의 생각을 모델에).[15] {추론}",
+     "**접근 통제** — 가중치·데이터 저장소의 권한과 로그. {추론}"
+    ]
+   },
+   "refs": [
+    4,
+    15,
+    20,
+    42,
+    47,
+    48
+   ],
+   "study": [
+    "safetensors",
+    "nist-aml",
+    "slsa"
    ]
   }
  ],
@@ -717,6 +1099,14 @@
   {
    "q": "LLM 으로 제보를 자동 분류하면 공격자는 무엇을 할까요?",
    "a": "제보 본문에 숨긴 프롬프트 주입.[20]"
+  },
+  {
+   "q": "챗봇이 사용자가 올린 PDF 를 요약해 웹 화면에 보여 줍니다. 어디가 위험한가요?",
+   "a": "업무 마지막 줄 — 문서에 숨은 지시(LLM01)와 모델 답을 이스케이프 없이 그리는 것(LLM05).[20]"
+  },
+  {
+   "q": "챗봇이 사용자가 올린 PDF 를 요약해 웹 화면에 보여 줍니다. 어디가 위험한가요?",
+   "a": "업무 마지막 줄 — 문서에 숨은 지시(LLM01)와 모델 답을 이스케이프 없이 그리는 것(LLM05).[20]"
   }
  ],
  "sources": [
@@ -1003,6 +1393,93 @@
    "url": "https://github.com/anchore/syft",
    "kind": "reference",
    "note": "이미지·파일 시스템에서 SBOM 만들기"
+  },
+  {
+   "n": 41,
+   "title": "xai-org/grok-prompts — Grok 시스템 프롬프트 공개 저장소",
+   "url": "https://github.com/xai-org/grok-prompts",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "Grok 챗봇과 X 의 @grok 봇·grok.com 기능에 쓰는 시스템 프롬프트를 정기적으로 올린다 · AGPL-3.0"
+  },
+  {
+   "n": 42,
+   "title": "NIST AI 100-2 E2025 · Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+   "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+   "kind": "reference",
+   "date": "2025-03",
+   "note": "회피·오염·프라이버시 공격과 생성형 AI 공격(프롬프트 주입 등)의 분류"
+  },
+  {
+   "n": 43,
+   "title": "ISC2 · CSSLP (Certified Secure Software Lifecycle Professional)",
+   "url": "https://www.isc2.org/certifications/csslp",
+   "kind": "reference",
+   "note": "경력 4년 · 8개 영역(보안 소프트웨어 개념 ~ 소프트웨어 공급망)"
+  },
+  {
+   "n": 44,
+   "title": "McMahan et al. · Communication-Efficient Learning of Deep Networks from Decentralized Data",
+   "url": "https://arxiv.org/abs/1602.05629",
+   "kind": "reference",
+   "date": "2016",
+   "note": "연합 학습과 FedAvg(기기별 가중치의 데이터 수 가중 평균)"
+  },
+  {
+   "n": 45,
+   "title": "NIST SP 800-226 · Guidelines for Evaluating Differential Privacy Guarantees",
+   "url": "https://csrc.nist.gov/pubs/sp/800/226/final",
+   "kind": "reference",
+   "date": "2025-03"
+  },
+  {
+   "n": 46,
+   "title": "Flower Documentation",
+   "url": "https://flower.ai/docs/",
+   "kind": "reference",
+   "note": "연합 학습을 만들고 시뮬레이션하는 오픈소스 프레임워크"
+  },
+  {
+   "n": 47,
+   "title": "Python docs · pickle — Python object serialization",
+   "url": "https://docs.python.org/3/library/pickle.html",
+   "kind": "reference",
+   "note": "조작된 pickle 은 불러오는 순간 임의 코드를 실행한다 — 믿을 수 있는 데이터만"
+  },
+  {
+   "n": 48,
+   "title": "Hugging Face · Safetensors",
+   "url": "https://huggingface.co/docs/safetensors/index",
+   "kind": "reference",
+   "note": "pickle 대신 텐서만 안전하게 담는 형식"
+  },
+  {
+   "n": 49,
+   "title": "The Rustonomicon",
+   "url": "https://doc.rust-lang.org/nomicon/",
+   "kind": "reference",
+   "note": "unsafe Rust 의 규칙"
+  },
+  {
+   "n": 50,
+   "title": "Microsoft Learn · Microsoft cloud security benchmark",
+   "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "Google Cloud · Enterprise foundations blueprint",
+   "url": "https://docs.cloud.google.com/architecture/security-foundations",
+   "kind": "reference",
+   "note": "옛 이름 security foundations blueprint"
+  },
+  {
+   "n": 52,
+   "title": "California OAG · California Consumer Privacy Act (CCPA)",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "kind": "reference",
+   "date": "2026-08-28 갱신",
+   "note": "알 권리·삭제 요청 권리 등 소비자 권리"
   }
  ],
  "caveat": "X Money 보안팀의 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 공고 넷, 투자설명서, 버그 바운티 규칙(security.txt)이고, 위협 모델링·공급망·CI/CD 의 구체적 방법은 OWASP·NTIA·SLSA·GitHub 등 공개 기준으로 \"보통 이런 것\"을 보였습니다. 서비스 지역·면허 수는 보도(2026-07) 기준이라 지금은 다를 수 있습니다.",
@@ -1325,6 +1802,116 @@
    "level": "실무",
    "why": "공고가 꼽은 자격 중 웹·Burp 중심. Web Security Academy 실습이 곧 준비다.",
    "by": "PortSwigger"
+  },
+  {
+   "id": "csslp",
+   "title": "CSSLP — Certified Secure Software Lifecycle Professional",
+   "kind": "course",
+   "url": "https://www.isc2.org/certifications/csslp",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "공고가 꼽은 자격. 요구사항·설계·테스트·배포·공급망까지 개발 주기 전체의 보안 용어를 한 번에 정리한다.",
+   "by": "ISC2"
+  },
+  {
+   "id": "nist-aml",
+   "title": "Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations (NIST AI 100-2 E2025)",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "모델 자체를 노리는 공격(오염·회피·추출)의 이름과 대응을 정리. AI·ML 모델 보안 줄들의 지도.",
+   "by": "NIST · 2025"
+  },
+  {
+   "id": "fedavg",
+   "title": "Communication-Efficient Learning of Deep Networks from Decentralized Data",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1602.05629",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "연합 학습이 무엇을 서버로 보내고 무엇을 안 보내는지 원 논문으로 확인. 우대 '연합 학습' 줄.",
+   "by": "H. Brendan McMahan 외 · 2016"
+  },
+  {
+   "id": "nist-dp",
+   "title": "Guidelines for Evaluating Differential Privacy Guarantees (NIST SP 800-226)",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/226/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "차등 프라이버시를 '했다'는 주장을 어떻게 검증하나. 프라이버시 보존 ML 줄.",
+   "by": "NIST · 2025"
+  },
+  {
+   "id": "dp-book",
+   "title": "The Algorithmic Foundations of Differential Privacy",
+   "kind": "book",
+   "url": "https://www.cis.upenn.edu/~aaroth/Papers/privacybook.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "라플라스 잡음·합성 정리 등 차등 프라이버시의 수학 바탕. 'ML 과 차등 프라이버시' 장이 있다.",
+   "by": "Cynthia Dwork · Aaron Roth"
+  },
+  {
+   "id": "flower",
+   "title": "Flower Documentation",
+   "kind": "doc",
+   "url": "https://flower.ai/docs/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "연합 학습을 노트북에서 시뮬레이션해 보는 가장 짧은 길.",
+   "by": "Flower Labs"
+  },
+  {
+   "id": "safetensors",
+   "title": "Safetensors",
+   "kind": "doc",
+   "url": "https://huggingface.co/docs/safetensors/index",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "모델 파일을 pickle 대신 무엇으로 받아야 하나. AI·ML 파이프라인 보안 줄.",
+   "by": "Hugging Face"
+  },
+  {
+   "id": "nomicon",
+   "title": "The Rustonomicon",
+   "kind": "doc",
+   "url": "https://doc.rust-lang.org/nomicon/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "Rust 리뷰에서 unsafe 블록이 지켜야 할 약속을 읽는 법. Python·Rust 자격 줄.",
+   "by": "The Rust Project"
+  },
+  {
+   "id": "mcsb",
+   "title": "Microsoft cloud security benchmark",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/security/benchmark/azure/overview",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "Azure 쪽 보안 기능을 통제 항목별로 정리. 우대 '클라우드 플랫폼' 줄.",
+   "by": "Microsoft"
+  },
+  {
+   "id": "gcp-blueprint",
+   "title": "Enterprise foundations blueprint",
+   "kind": "doc",
+   "url": "https://docs.cloud.google.com/architecture/security-foundations",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "GCP 에서 조직·프로젝트·네트워크·로그를 안전하게 까는 기본 틀. 우대 '클라우드 플랫폼' 줄.",
+   "by": "Google Cloud"
   }
  ],
  "study_path": [
@@ -1471,5 +2058,6 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "note": "본사 주소는 SEC 에 등록된 회사 주소다 [34]. 공고 근무지는 오스틴이지만 사무실 주소는 공고에 없다 [1]. xAI 가 2026년 4월 오스틴 시내 Seaholm(800 W Cesar Chavez St) 사무실을 전대했다는 보도가 있으나 [35], X Money 팀이 그곳에 앉는지는 확인되지 않았다 {추론}."
- }
+ },
+ "updated_at": "2026-12-16"
 }
