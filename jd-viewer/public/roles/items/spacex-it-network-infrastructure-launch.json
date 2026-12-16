@@ -1,0 +1,726 @@
+{
+  "id": "spacex-it-network-infrastructure-launch",
+  "company": "SpaceX",
+  "role": "IT 네트워크 인프라 엔지니어 (발사대)",
+  "team": "IT Network Infrastructure Engineering 팀 — 스타십 발사대의 제어망 배선·장비·현장 전산실",
+  "jobs": [
+    "ats-greenhouse:spacex:8933928002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타십 발사대에서 **광·구리 케이블, 네트워크 장비, 현장 서버, 전기 함체, 작은 데이터센터**를 설계·설치·유지해, 음성·영상·기체 명령·지상 장비 원격 측정(텔레메트리)이 끊기지 않고 흐르게 합니다.[1]",
+    "env": "텍사스 최남단 스타베이스 발사장 — 발사 때 화염·진동·파편이 덮치는 곳이라 케이블이 '극한 발사 환경'을 견뎌야 합니다.[1][10] 발사 자동화·제어 팀이 직접 고객입니다.[1]",
+    "oneline": "코드보다 **케이블 경로·함체·도면·현장 지휘**가 결과물인 자리. 1계층(물리층) 설계와 발사 당일 운영을 같이 맡습니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Be an extreme owner of network infrastructure including product selection, procurement, configuration, install, and troubleshooting",
+      "short": "망 기반 시설을 고르고·사고·설정하고·깔고·고치는 일까지 처음부터 끝까지 책임지는 일.",
+      "why": "이 자리는 발사대 제어망의 배선·네트워크 장비·현장 서버·전기 함체·데이터센터 환경을 설계·설치·유지한다고 적었습니다.[1] 같은 팀의 데이터센터 광 엔지니어 공고도 자재 조달과 하도급 계약까지 맡긴다고 적어, 이 팀에서는 설계자가 구매까지 따라가는 것이 보통입니다.[6]",
+      "actually": {
+        "items": [
+          "**제품 고르기** — 발사대 쪽 스위치·광 케이블·함체를 온도·물·진동 조건에 맞춰 고릅니다. 실내용(OS1)과 실외용(OS2) 단일모드 케이블이 따로 있습니다.[12]",
+          "**구매** — 견적 요청(RFQ)·작업 범위서(SOW)를 써서 업체와 계약합니다.[13]",
+          "**설정** — 스위치에 VLAN(논리적으로 나눈 망)·관리 주소·감시 설정을 넣습니다 {추론}.",
+          "**설치** — 직접 하거나 기술자·하도급을 지휘해 케이블을 끌고 접속·종단(끝에 커넥터 달기)합니다.[1]",
+          "**고치기** — 끊긴 회선을 광 시험기로 찾고 바꿉니다.[28]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "거리·속도로 매체 고르기 (가상 회선 3개)",
+          "body": "구리 이더넷은 100m 까지, 10G 를 Cat6 로는 55m 까지만, Cat6A 로는 100m 까지 갑니다.[15] 그 밖은 광으로 가고 FOA 의 단일모드 최댓값(0.4dB/km·융착 0.3dB·커넥터 쌍 0.75dB)으로 손실 예산을 셉니다.[11] 아래는 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "def copper_ok(m, gbps, cat):\n    if m > 100:\n        return False                      # 구리 이더넷 채널은 100m 까지\n    if gbps >= 10:\n        return cat == \"6A\" or (cat == \"6\" and m <= 55)\n    return True\n\ndef sm_budget(km, splices, conn_pairs):\n    return round(km * 0.4 + splices * 0.3 + conn_pairs * 0.75, 2)\n\nlinks = [(\"tower-camera\", 80, 1), (\"pad-switch\", 70, 10), (\"pad-to-control\", 2500, 10)]\nfor name, m, g in links:\n    ok = [cat for cat in (\"6\", \"6A\") if copper_ok(m, g, cat)]\n    if ok:\n        print(f\"{name:15} {m:>5}m {g:>2}G copper {ok}\")\n    else:\n        print(f\"{name:15} {m:>5}m {g:>2}G fiber SM budget {sm_budget(m / 1000, 2, 2)} dB\")\n\n# tower-camera       80m  1G copper ['6', '6A']\n# pad-switch         70m 10G copper ['6A']\n# pad-to-control   2500m 10G fiber SM budget 3.1 dB"
+        }
+      ],
+      "how_far": "'extreme owner' 는 남에게 넘긴 단계도 내 일로 본다는 뜻입니다 {추론}. 최소선은 한 회선을 **고른 이유(거리·속도·환경) → 자재 목록 → 설치 지시 → 시험 결과**까지 문서 한 묶음으로 설명할 수 있는 수준입니다 {추론}.",
+      "refs": [1, 6, 11, 12, 13, 15, 28],
+      "study": ["foa-guide", "foa-loss", "fiberu"]
+    },
+    {
+      "section": "task",
+      "quote": "Monitor network health, troubleshooting, and determining root cause of system issues as they arise",
+      "short": "망 상태를 지켜보다가 문제가 생기면 고치고, 왜 생겼는지 근본 원인까지 찾는 일.",
+      "why": "발사대 망에는 기체 명령과 지상 장비 텔레메트리가 실리므로 끊기면 발사 운영이 멈춥니다.[1] 같은 스타베이스의 OT 망 공고도 원인 분석 보고서와 회고를 요구합니다.[4]",
+      "actually": {
+        "items": [
+          "**감시** — 스위치의 포트 상태·오류 카운터를 SNMP(장비 상태를 묻는 표준 관리 규약)로 모아 그래프와 경보로 봅니다.[24][25]",
+          "**1계층부터 의심** — 포트가 자꾸 끊겼다 붙으면(flap) 커넥터 오염·케이블 손상·광 모듈을 먼저 봅니다. FOA 는 더러운 커넥터가 망 문제의 15~50% 라는 운영자 말을 옮겼습니다.[27]",
+          "**광 회선 고장 위치** — OTDR(빛을 쏘아 되돌아오는 반사로 거리를 재는 시험기)로 끊긴 지점을 찾습니다.[28]",
+          "**근본 원인 기록** — 사람 탓 없이 무엇이·왜·다음엔 어떻게를 남기는 사후 검토(postmortem)를 씁니다.[26]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "끊김 기록에서 같은 포트 찾기 (가상 기록)",
+          "body": "카메라와 지상 장비가 같은 시각에 끊겼다면 각각 고치기 전에 **둘이 공유하는 포트**를 봅니다. 배선 기록이 있어야 그 연결을 알 수 있습니다 {추론}. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "from collections import Counter\n\nevents = [\n    (\"09:00\", \"sw-pad-a\", \"link down port 12\"), (\"09:00\", \"cam-tower-3\", \"unreachable\"),\n    (\"09:00\", \"gse-plc-7\", \"telemetry timeout\"), (\"09:01\", \"sw-pad-a\", \"link up port 12\"),\n    (\"13:20\", \"sw-pad-a\", \"link down port 12\"), (\"13:20\", \"cam-tower-3\", \"unreachable\"),\n    (\"13:21\", \"sw-pad-a\", \"link up port 12\"),\n]\ndownstream = {\"sw-pad-a:12\": [\"cam-tower-3\", \"gse-plc-7\"]}  # 배선 기록\n\nflaps = Counter(e[1] + \":\" + e[2].split()[-1] for e in events if \"link down\" in e[2])\nfor port, n in flaps.items():\n    print(f\"{port} flapped {n}x -> check layer1 first (connector, cable, SFP); affects {downstream.get(port)}\")\n\n# sw-pad-a:12 flapped 2x -> check layer1 first (connector, cable, SFP); affects ['cam-tower-3', 'gse-plc-7']"
+        }
+      ],
+      "how_far": "이 팀은 1계층 담당이라 라우팅 설계보다 **'선이 문제인가 아닌가'를 빨리 가르는 것**이 몫입니다 {추론}. 최소선은 감시 도구로 오류 카운터를 읽고, 광 파워·OTDR 결과로 고장 구간을 짚고, 원인 보고서 한 장을 쓰는 것입니다 {추론}.",
+      "refs": [1, 4, 24, 25, 26, 27, 28],
+      "study": ["snmp-exporter", "sre-book", "foa-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Perform job walks with customers, vendors, and contractors to gather requirements and create project implementation plans",
+      "short": "고객·업체·시공사와 현장을 직접 걸으며 요구를 모으고 공사 실행 계획을 세우는 일.",
+      "why": "job walk 는 공사 전에 관계자가 현장을 함께 돌며 케이블 경로·함체 자리·장애물을 확인하는 것입니다 {추론}. 같은 스타베이스의 IT 네트워크 관리자 공고도 같은 현장 답사 줄을 둡니다.[3] FOA 는 OSP 설계를 현장 경로 확인·인허가·문서화 순서로 설명합니다.[14]",
+      "actually": {
+        "items": [
+          "**고객** — 발사 자동화·제어 팀이 어느 장비를 어디에 둘지, 몇 회선이 필요한지 말합니다.[1]",
+          "**현장에서 보는 것** — 케이블이 지날 트레이·관로, 함체를 달 벽, 전원, 물이 고이는 곳, 화염이 닿는 쪽 {추론}.",
+          "**업체·시공사** — 자재 납기와 시공 인원·일정을 맞춥니다.[13]",
+          "**실행 계획** — 작업 범위서(SOW)는 할 일·방법·기간을 정하고 끝에 시험 결과와 최종 문서를 넘기게 합니다.[13]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "발사대 회선 하나가 생기기까지 {추론}",
+          "steps": [
+            "요청 · 제어 팀이 장비 위치·회선 수를 말한다",
+            "답사 · 고객·업체·시공사와 현장을 걷는다",
+            "설계 · 경로·매체·함체·자재 목록을 그린다",
+            "계약 · SOW·견적으로 업체를 정한다",
+            "시공 · 기술자·하도급을 지휘한다",
+            "시험·준공 · 손실 시험 결과와 준공도를 넘긴다"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "답사 뒤 **사진·치수·경로 메모를 하루 안에 계획서로** 바꾸는 것이 몫입니다 {추론}. 최소선은 현장 사진 위에 경로를 그리고 회선 수·길이·자재를 표로 정리하는 것입니다 {추론}.",
+      "refs": [1, 3, 13, 14],
+      "study": ["foa-paperwork", "foa-osp"]
+    },
+    {
+      "section": "task",
+      "quote": "Closely collaborate with stakeholders and engineers across programs to create highly operable, scalable, and maintainable products",
+      "short": "여러 프로그램의 관계자·엔지니어와 붙어 일해 운영하기 쉽고 늘리기 쉽고 고치기 쉬운 설비를 만드는 일.",
+      "why": "발사대에는 타워·발사 마운트·극저온 계통을 맡는 기계 팀이 따로 있고 [9], 망은 그들의 제어 시스템에 연결을 주는 쪽입니다.[1] 스타십은 공항처럼 잦은 발사를 목표로 하므로 한 번 깔고 끝이 아니라 계속 늘리고 고칠 수 있어야 합니다.[1]",
+      "actually": {
+        "items": [
+          "**운영하기 쉬움(operable)** — 케이블·포트마다 라벨, 함체마다 배선표가 있어 밤에 처음 온 사람도 찾을 수 있게 {추론}.",
+          "**늘리기 쉬움(scalable)** — 관로·트레이에 여유 칸, 광 케이블에 남는 가닥을 미리 둡니다 {추론}.",
+          "**고치기 쉬움(maintainable)** — 장비·랙·케이블·IP 를 한 장부(예: NetBox)에 둡니다.[36]",
+          "**다른 팀과 맞추기** — 기계·전기 팀의 도면 변경이 내 경로에 닿는지 회의에서 확인합니다 {추론}.",
+          "**같은 직군의 무선 쪽** — 공장·발사대·임시 공사 현장의 무선 측정·개통은 무선 엔지니어가 따로 맡으므로, 유선 경로와 무선 장비 자리를 같이 잡습니다.[5]"
+        ]
+      },
+      "how_far": "망 팀이 기계 설계를 정하지는 않습니다 — **그들 일정과 도면 변경을 따라가며 내 배선이 안 깨지게** 하는 것이 몫입니다 {추론}.",
+      "refs": [1, 5, 9, 36],
+      "study": ["netbox", "tdmm"]
+    },
+    {
+      "section": "task",
+      "quote": "Continuously create and innovate to build solutions for unique layer1 challenges",
+      "short": "발사대에만 있는 1계층(케이블·커넥터·함체 같은 물리층) 문제를 새 방법으로 풀어 가는 일.",
+      "why": "layer1 은 OSI 7계층 모형의 맨 아래, 신호가 실제로 지나가는 선과 커넥터 층입니다.[29] 첫 스타십 비행(2023-04)은 엔진 화염이 발사대를 패이게 하고 콘크리트 덩어리를 날려 발사 마운트를 크게 망가뜨렸고, 회사는 물로 식히는 두꺼운 강판을 깔았습니다.[10] 그런 곳을 지나는 케이블은 일반 건물 표준만으로는 답이 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**화염·파편** — 케이블을 땅속 관로나 보호 덮개로 돌리고, 끊겨도 다른 길로 가는 이중 경로를 둡니다 {추론}.",
+          "**물·소금** — 해안 발사장이라 습기·염분에 강한 실외용 케이블과 밀폐 함체를 씁니다 {추론}. 실외용 단일모드(OS2)는 실내용과 따로 있습니다.[12]",
+          "**진동·움직임** — 타워·마운트처럼 움직이는 구조물에 붙는 선은 휨 반경과 고정을 따로 봅니다 {추론}.",
+          "**매체 바꾸기** — 구리가 닿지 않는 거리나 전기 잡음이 심한 곳은 광으로 바꿉니다.[11][15]"
+        ]
+      },
+      "how_far": "정답이 정해진 문제가 아니라 **시도·고장·고침을 기록해 다음 설계에 넣는 것**이 몫입니다 {추론}. 면접에서는 '극한 환경에서 선을 어떻게 지키겠나'를 매체·경로·이중화로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [10, 11, 12, 15, 29],
+      "study": ["foa-guide", "fiberu"]
+    },
+    {
+      "section": "task",
+      "quote": "Participate in the day-to-day operation of IT systems, ensuring seamless functionality and reliability during critical launch windows",
+      "short": "평소 IT 시스템 운영에 참여하고, 특히 발사 창(정해진 발사 가능 시간) 동안 끊김 없이 돌게 하는 일.",
+      "why": "발사대 망은 음성·영상·기체/탑재물 명령·지상 장비 텔레메트리를 싣습니다.[1] 부스터를 타워로 붙잡는 비행(5차)은 시도 전에 기체·발사대 조건 수천 가지를 확인하고 비행 책임자가 수동 명령을 내렸다고 보도됐습니다.[38] 그 판단에 들어가는 데이터가 이 망으로 옵니다 {추론}.",
+      "actually": {
+        "items": [
+          "**발사 전** — 변경 동결, 예비 부품·예비 회선 확인, 감시 화면 점검 {추론}.",
+          "**발사 창 중** — 현장·관제실에 대기하며 경보가 뜨면 바로 대응합니다 {추론}.",
+          "**발사 뒤** — 화염·진동으로 상한 케이블·장비를 점검하고 바꿉니다 {추론}.",
+          "**평소** — 정비는 중요 작업 사이·저녁·주말에 잡는 것이 같은 현장의 다른 공고에 적혀 있습니다.[3]"
+        ]
+      },
+      "how_far": "발사 지휘는 다른 팀이 하고, 이 자리는 **망이 원인이 아니라는 것을 빨리 보여 주거나, 원인이면 빨리 되살리는 것**이 몫입니다 {추론}.",
+      "refs": [1, 3, 38],
+      "study": ["sre-book", "snmp-exporter"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in electrical engineering, aerospace engineering, or other STEM discipline and 5+ years of experience designing, implementing, testing, and maintaining system-level communication architectures, OR 7+ years of experience designing, implementing, testing, and maintaining system-level communication architectures in lieu of a degree",
+      "short": "전기·항공 등 이공계 학사 + 통신 구조 설계·구축·시험·유지 경력 5년, 또는 학위 없이 그 경력 7년.",
+      "why": "이 자리는 혼자 설계·설치·유지·운영을 모두 맡으므로 [1] 신입보다 실제로 망을 끝까지 만들어 본 사람을 찾습니다 {추론}. 같은 현장의 IT 네트워크 엔지니어는 학위+3년 또는 5년이어서 [37] 이 자리가 두 해 더 높습니다.",
+      "actually": {
+        "items": [
+          "**system-level communication architecture** — 장비 하나가 아니라 건물·현장 전체의 배선·장비·경로 구조를 뜻합니다 {추론}.",
+          "**네 단계 모두** — 설계(designing)·구축(implementing)·시험(testing)·유지(maintaining) 경력을 다 보여야 합니다.[1]",
+          "**학위 대신 경력** — 학위가 없으면 7년으로 대신할 수 있습니다.[1]"
+        ]
+      },
+      "how_far": "경력서에 **'내가 설계하고 내가 시험해 넘긴 현장'**을 규모(회선 수·건물 수·거리)와 함께 적어야 이 줄을 채웁니다 {추론}.",
+      "refs": [1, 37],
+      "study": ["tdmm", "ccna"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work in tight quarters and at height",
+      "short": "좁은 공간과 높은 곳에서 일할 수 있어야 한다.",
+      "why": "발사 타워·함체 안·트레이 위처럼 사다리나 고소 작업대에 올라가 선을 끄는 일이 있기 때문입니다 {추론}. OSHA 는 건설 현장에서 6피트(약 1.8m) 이상 높이에 추락 방지를 요구하고 [22], 들어가기 위험한 좁은 공간은 허가 절차를 둡니다.[23]",
+      "actually": {
+        "items": [
+          "**높은 곳** — 안전대·고소 작업대 교육을 받고 씁니다.[22]",
+          "**좁은 곳** — 지하 함·맨홀은 밀폐 공간 규칙(산소 농도 확인 등)을 따릅니다.[23]"
+        ]
+      },
+      "how_far": "고소·밀폐 공간 교육 이수를 경력서에 적을 수 있으면 좋습니다 {추론}.",
+      "refs": [22, 23],
+      "study": ["osha-fall"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work long hours and weekends when necessary to support launches and critical path project timelines. Flexibility is required",
+      "short": "발사와 급한 공정 일정에 맞춰 필요하면 긴 시간·주말에도 일해야 한다.",
+      "why": "발사 창과 핵심 공정(critical path — 늦어지면 전체 일정이 늦어지는 작업)은 날짜를 망 팀이 정하지 않기 때문입니다 {추론}. 같은 스타베이스 공고들도 정비를 저녁·주말에 잡는다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**발사 주간** — 발사 창 앞뒤로 현장 대기 {추론}.",
+          "**공사 막바지** — 다른 팀 일정에 맞춰 배선을 먼저 끝내야 할 때 {추론}.",
+          "**초과 근무 수당** — 미국 연방법은 '비면제' 직원의 주 40시간 초과분을 1.5배로 줍니다. 이 자리가 어느 쪽인지는 공고에 없습니다.[35]"
+        ]
+      },
+      "refs": [3, 35]
+    },
+    {
+      "section": "qualification",
+      "quote": "Availability for occasional travel to other launch sites",
+      "short": "가끔 다른 발사장으로 출장 갈 수 있어야 한다.",
+      "why": "SpaceX 는 텍사스 스타베이스 말고도 플로리다 케이프커내버럴·케네디 우주센터, 캘리포니아 밴덴버그에서 발사합니다.[39] 같은 팀 OSP 공고도 같은 회사 여러 현장을 맡습니다.[2]",
+      "actually": {
+        "items": [
+          "**다른 발사장 지원** — 같은 설계를 다른 발사대에 옮기거나 그 현장의 발사를 돕습니다 {추론}."
+        ]
+      },
+      "refs": [2, 39]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+      "why": "ITAR(국제 무기 거래 규정)은 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 봅니다.[30] 로켓 발사대의 제어망 구조가 여기에 걸리므로 회사는 지원 자격을 이렇게 정합니다.[1]",
+      "actually": {
+        "items": [
+          "**해당하는 사람** — 미국 시민·국적자, 영주권자, 난민, 망명자.[1]",
+          "**그 밖** — 국무부 수출 허가를 받을 수 있는 경우만 가능합니다.[1]"
+        ]
+      },
+      "how_far": "한국 국적만 있으면 사실상 지원이 어렵습니다 {추론}.",
+      "refs": [1, 30]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력·자격으로만 뽑고 인종·성별·나이·장애 같은 법이 보호하는 특성으로 차별하지 않는다는 고지.",
+      "why": "미국 연방법은 이런 특성을 이유로 채용에서 차별하는 것을 금지합니다.[31] 미국 공고 끝에 거의 늘 붙는 법적 고지입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**지원자가 할 일** — 없습니다. 차별을 겪었다고 생각하면 EEOC 에 신고할 수 있습니다.[31]"
+        ]
+      },
+      "refs": [31]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈자·장애인 적극 고용 계획을 보거나, 지원·면접에 편의가 필요하면 회사 메일로 요청하라는 안내.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치를 해야 합니다.[32] SpaceX 는 정부 발사 계약을 하는 회사라 이 문구를 답니다 {추론}.",
+      "actually": {
+        "items": [
+          "**편의 요청** — 면접 장소·형식 조정 같은 것을 요청할 수 있습니다.[32]"
+        ]
+      },
+      "refs": [32]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to prioritize multiple concurrent competing projects effectively and incorporate significant design changes quickly",
+      "short": "동시에 몰리는 여러 공사의 순서를 잘 정하고, 큰 설계 변경도 빨리 반영하는 능력.",
+      "why": "발사대는 짓는 중에도 고쳐 쓰는 곳입니다 — 첫 비행 뒤 발사대 밑에 물 냉각 강판을 새로 깔았듯 [10] 구조가 바뀌면 그 위 배선 설계도 바뀝니다 {추론}.",
+      "actually": {
+        "items": [
+          "**순서 정하기** — 발사 일정에 걸린 회선(핵심 공정)을 먼저, 나머지는 뒤로 {추론}.",
+          "**변경 반영** — 기계 팀 도면이 바뀌면 경로·길이·자재 목록·함체 위치를 같이 고칩니다 {추론}.",
+          "**판 관리** — 도면 판 번호를 올리고 무엇이 바뀌었는지 표시합니다 {추론}."
+        ]
+      },
+      "refs": [10]
+    },
+    {
+      "section": "preference",
+      "quote": "Project management skills including schedule development, writing scopes of work, reading construction drawings, and creating specification documents",
+      "short": "공정표 짜기, 작업 범위서(SOW) 쓰기, 건설 도면 읽기, 사양서 만들기 같은 공사 관리 능력.",
+      "why": "이 자리는 설계만 하지 않고 업체·시공사에게 일을 맡겨 끝까지 가져가야 하기 때문입니다.[1] FOA 는 SOW 가 할 일·방법·기간을 정하고, 계약에 합격 시험 결과와 넘길 문서를 적어야 한다고 설명합니다.[13]",
+      "actually": {
+        "items": [
+          "**공정표** — 자재 납기·시공·시험·준공을 날짜로 잇습니다 {추론}.",
+          "**SOW** — 할 일·방법·기간, 끝에 넘길 시험 결과와 문서.[13]",
+          "**건설 도면 읽기** — 건축·전기·토목 도면에서 벽·트레이·관로·접지 자리를 찾습니다 {추론}.",
+          "**사양서** — '이 구간은 실외용 단일모드 24심, 이 함체는 방수 등급 …'처럼 업체가 그대로 살 수 있게 씁니다 {추론}."
+        ]
+      },
+      "refs": [1, 13],
+      "study": ["foa-paperwork"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience supervising crews of technicians/contractors to execute implementation of your designs",
+      "short": "내 설계를 기술자·하도급 작업반이 시공하도록 지휘해 본 경험.",
+      "why": "설계자가 현장에서 직접 지휘해야 도면과 다른 시공을 바로 잡을 수 있습니다 {추론}. 같은 팀의 광 시공 공고들은 준공도와 설계 표시를 유지하는 현장 반장·감독을 따로 뽑습니다.[2]",
+      "actually": {
+        "items": [
+          "**작업 지시** — 오늘 끌 케이블·접속할 함체를 도면으로 나눠 줍니다 {추론}.",
+          "**품질 확인** — 접속 뒤 손실 시험 결과를 받아 기준을 넘는 곳을 다시 하게 합니다.[11]",
+          "**안전** — 고소·밀폐 공간 규칙을 지키게 합니다.[22][23]"
+        ]
+      },
+      "refs": [2, 11, 22, 23]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with configuration and operation of TCP/IP based communication equipment",
+      "short": "TCP/IP 로 통신하는 장비(스위치·라우터 등)를 설정하고 운영해 본 경험.",
+      "why": "이 자리는 선만이 아니라 그 위 네트워크 장비 설정과 운영도 맡습니다.[1] 같은 현장 네트워크 관리자 공고는 DHCP·ARP·SNMP 같은 기본 규약을 다룹니다.[3]",
+      "actually": {
+        "items": [
+          "**스위치 설정** — VLAN·관리 주소·포트 설정 {추론}.",
+          "**감시 설정** — SNMP 로 장비 상태를 모으게 합니다.[24]",
+          "**기본 점검** — ping·포트 상태·MAC 표로 '선은 살았는데 통신이 안 되는' 경우를 가립니다 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "IP 주소·서브넷·VLAN 이 무엇인지 설명하고 스위치 포트 하나를 설정한다 {추론}",
+        "work": "현장 스위치 여러 대를 같은 틀로 설정하고 감시에 붙인다 {추론}",
+        "team": "제어 장비가 붙는 현장망에서 1계층과 2·3계층 문제를 빨리 가른다 {추론}"
+      },
+      "refs": [1, 3, 24],
+      "study": ["net-intro", "ccna"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of industry standards (BICSI, NEC, TIA/EIA), fiber optic cabling types (MM, SM) for interior and exterior usage, copper ethernet cabling types (CAT5, CAT6, CAT6A)",
+      "short": "배선 표준(BICSI·NEC·TIA/EIA)과 실내·실외용 광(MM·SM)·구리(CAT5·6·6A) 케이블 종류를 아는 것.",
+      "why": "같은 팀의 데이터센터 광 엔지니어 공고도 NEC·NFPA·ANSI/TIA/BICSI 를 요구합니다.[6] 표준을 알아야 업체에게 '무엇을 어떻게'를 한 줄로 지시할 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**BICSI** — 통신 배선 설계 실무 교재(TDMM)와 RCDD(통신 배선 설계자) 자격을 운영합니다.[21]",
+          "**NEC** — 미국 전기 규정(NFPA 70). 광 케이블은 770조가 다루고, 쓰는 곳에 따라 OFNP(공조 공간)·OFNR(층 사이 수직)·OFN(일반) 등급을 씁니다. 높은 등급은 낮은 등급 자리에 써도 됩니다.[16][17]",
+          "**TIA/EIA** — 건물 배선 경로·공간 표준(TIA-569) 등 배선 표준 묶음입니다.[20]",
+          "**MM·SM** — 다중모드(코어 50·62.5µm, 건물 안 짧은 거리)와 단일모드(코어 약 9µm, 먼 거리). 섞어 이으면 약 20dB 를 잃습니다.[12]",
+          "**CAT5·6·6A** — Cat6 은 250MHz·10G 를 55m 까지, Cat6A 는 500MHz·10G 를 100m 까지.[15]"
+        ]
+      },
+      "level": {
+        "basic": "MM/SM, Cat6/6A 차이와 거리 한계를 말한다 {추론}",
+        "work": "구간마다 케이블 종류·등급(OFNP/OFNR)을 골라 사양서에 적는다 {추론}",
+        "team": "발사대 실외·위험 구역까지 표준이 없는 자리를 표준에 기대어 설명한다 {추론}"
+      },
+      "refs": [6, 12, 15, 16, 17, 20, 21],
+      "study": ["tdmm", "foa-guide", "fiberu"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of code requirements and fire protection specifications for cable pathways such as tray and conduit, especially in hazardous rated locations",
+      "short": "트레이·관로 같은 케이블 경로의 규정과 방화 사양, 특히 위험 구역에서의 요건을 아는 것.",
+      "why": "발사대에는 메탄·액체산소 같은 추진제가 있어 불붙을 수 있는 가스가 생길 수 있는 곳이 있습니다 {추론}. OSHA 는 인화성 가스·증기가 있을 수 있는 '위험(분류) 구역'의 전기 설비·배선을 따로 규정하고 Class I Division 1·2 로 나눕니다.[18] 그 구역을 어떻게 나누는지는 NFPA 497 이 다룹니다.[19]",
+      "actually": {
+        "items": [
+          "**트레이·관로** — 케이블이 지나는 길. 건물 안 경로·공간은 TIA-569 가 다룹니다.[20]",
+          "**방화** — 벽·바닥을 뚫고 지나는 자리를 막고, 쓰는 공간에 맞는 등급의 케이블을 씁니다.[16]",
+          "**위험 구역** — Division 1 용으로 승인된 설비는 같은 등급의 Division 2 에 써도 됩니다(반대는 안 됨).[18]",
+          "**누가 정하나** — 구역 분류는 보통 공정·안전 쪽이 하고, 망 엔지니어는 그 지도에 맞춰 경로·설비를 고릅니다 {추론}."
+        ]
+      },
+      "how_far": "규정 원문을 외울 필요는 없고 **'이 경로는 위험 구역을 지나니 승인된 설비·밀봉이 필요하다'를 알아보고 전기 쪽에 묻는 것**이 최소선입니다 {추론}.",
+      "refs": [16, 18, 19, 20],
+      "study": ["osha-hazloc", "tdmm"]
+    },
+    {
+      "section": "preference",
+      "quote": "Motivation to oversee projects from early design through build and closeout",
+      "short": "초기 설계부터 시공·마무리(준공)까지 한 공사를 끝까지 지켜보려는 마음.",
+      "why": "업무 첫 줄이 '처음부터 끝까지 책임지는 사람'입니다.[1] FOA 는 공사의 마지막을 시험 결과와 최종 문서 인도로 정의합니다.[13]",
+      "actually": {
+        "items": [
+          "**closeout** — 시험 결과·준공도·자재 목록을 넘기고 하자 목록을 닫는 단계입니다.[13]"
+        ]
+      },
+      "refs": [1, 13]
+    },
+    {
+      "section": "preference",
+      "quote": "Keen attention to detail and dedication to thorough documentation",
+      "short": "작은 것까지 챙기고, 빠짐없이 문서로 남기는 습관.",
+      "why": "발사 창 중 장애가 나면 **어느 포트 뒤에 무엇이 달렸나**를 문서로 바로 찾아야 합니다 {추론}. 위 끊김 예시처럼 배선 기록이 있어야 공유 원인을 짚습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**배선 장부** — 장비·랙·케이블·IP 를 NetBox 같은 장부에 둡니다.[36]",
+          "**라벨** — 케이블 양끝·패치 패널·함체에 같은 번호 {추론}.",
+          "**준공도** — 실제로 깐 대로 도면을 고칩니다 {추론}."
+        ]
+      },
+      "refs": [36],
+      "study": ["netbox"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficient with CAD and/or electrical schematics software",
+      "short": "CAD 나 전기 회로도 프로그램을 능숙하게 쓰는 것.",
+      "why": "케이블 경로도·함체 안 배치·랙 입면도를 그려 업체에 넘겨야 하기 때문입니다 {추론}. 같은 팀 OSP 공고는 AutoCAD 를 요구합니다.[2]",
+      "actually": {
+        "items": [
+          "**CAD** — 경로도·관로도·랙 입면도 {추론}.",
+          "**전기 회로도 프로그램** — 함체 안 전원·단자·스위치 배선도 {추론}."
+        ]
+      },
+      "refs": [2],
+      "study": ["autocad"]
+    },
+    {
+      "section": "preference",
+      "quote": "Confidence to present designs and clearly articulate project goals for review by internal and external stakeholders",
+      "short": "설계를 사내외 관계자 앞에서 발표하고 공사 목표를 분명하게 설명하는 자신감.",
+      "why": "발사 자동화·제어 팀, 기계 팀, 외부 업체가 같은 도면을 봐야 하기 때문입니다.[1][9]",
+      "actually": {
+        "items": [
+          "**설계 검토** — '왜 이 경로·이 매체·이 이중화인가'를 그림 한 장과 숫자(거리·손실·회선 수)로 {추론}.",
+          "**외부** — 업체·시공사에게 범위·일정·합격 기준을 설명합니다.[13]"
+        ]
+      },
+      "refs": [1, 9, 13]
+    }
+  ],
+  "fit": {
+    "good": [
+      "케이블·커넥터·함체처럼 손에 잡히는 것을 설계하고 직접 현장에서 보는 것이 좋은 사람[1]",
+      "로켓 발사대라는 특이한 환경에서 표준에 없는 문제를 푸는 것이 즐거운 사람[1][10]",
+      "업체·시공사·다른 팀과 말이 통하고 공사를 끝까지 끌고 가는 사람[13]",
+      "발사 창 같은 긴장되는 순간에 침착하게 운영하는 사람[38]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][30]",
+      "학위+5년 또는 7년 경력이 필요한 경력직이다[1]",
+      "고소·좁은 공간·긴 시간·주말·출장이 조건이다[1]",
+      "소프트웨어 개발 경력만으로는 배선·현장·표준 요건을 채우기 어렵다{추론}",
+      "텍사스 공고라 급여가 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "발사대 제어실 스위치까지 70m, 10G 가 필요합니다. Cat6 로 되나요?",
+      "a": "우대의 CAT6/6A 줄 — Cat6 은 10G 를 55m 까지, Cat6A 는 100m 까지.[15]"
+    },
+    {
+      "q": "2.5km 단일모드 링크에 융착 2곳·커넥터 2쌍이면 손실 예산은?",
+      "a": "업무 첫 줄의 매체 고르기 — FOA 최댓값으로 3.1dB.[11]"
+    },
+    {
+      "q": "카메라와 지상 장비가 같은 시각에 끊겼습니다. 어디부터 보나요?",
+      "a": "감시·근본 원인 줄 — 공유 포트·1계층(커넥터 오염)부터.[26][27]"
+    },
+    {
+      "q": "케이블이 위험(분류) 구역을 지나야 합니다. 무엇을 확인하나요?",
+      "a": "우대의 위험 구역 줄 — 구역 등급과 승인 설비.[18][19]"
+    },
+    {
+      "q": "OFNP 자리에 OFNR 을 써도 되나요? 반대는요?",
+      "a": "우대의 NEC 줄 — 높은 등급은 낮은 자리에 써도 된다.[16]"
+    },
+    {
+      "q": "발사 화염·파편이 닿는 구간의 선을 어떻게 지키겠어요?",
+      "a": "업무의 '1계층 문제' 줄 — 첫 비행의 발사대 손상 사례.[10]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "foa-guide",
+      "title": "FOA Reference Guide to Fiber Optics",
+      "by": "Jim Hayes · The Fiber Optic Association",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.thefoa.org/FOArgfo.html",
+      "why": "광섬유·접속·종단·시험·설치를 한 권으로 — 업무 첫 줄과 우대의 MM/SM 줄."
+    },
+    {
+      "id": "fiberu",
+      "title": "Fiber U (FOA 무료 온라인 과정)",
+      "by": "The Fiber Optic Association",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://fiberu.org/",
+      "why": "기초 광통신·OTDR 읽기를 무료 강의로 — 고장 찾기 줄과 1계층 줄."
+    },
+    {
+      "id": "foa-loss",
+      "title": "Calculating Fiber Optic Loss Budgets",
+      "by": "The Fiber Optic Association",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.thefoa.org/tech/lossbudg.htm",
+      "why": "광 회선을 고르고 시험 결과를 판정하는 손실 예산 계산 — 업무 첫 줄."
+    },
+    {
+      "id": "foa-paperwork",
+      "title": "Fiber Optic Project Paperwork",
+      "by": "The Fiber Optic Association",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.thefoa.org/tech/ref/install/paperwork.html",
+      "why": "SOW·RFQ·계약·최종 문서 — 우대의 공사 관리·마무리 줄과 업무의 현장 답사 줄."
+    },
+    {
+      "id": "foa-osp",
+      "title": "Outside Plant (OSP) Fiber Optic Network Design",
+      "by": "The Fiber Optic Association",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.thefoa.org/tech/ref/OSP/design.html",
+      "why": "건물 밖 경로 선정·허가·문서화 순서 — 발사대처럼 실외를 지나는 경로를 계획할 때."
+    },
+    {
+      "id": "tdmm",
+      "title": "BICSI RCDD 자격과 교재 TDMM",
+      "by": "BICSI",
+      "kind": "course",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.bicsi.org/education-certification/certification/rcdd",
+      "why": "우대의 'BICSI' 줄 원전 — 통신 배선 설계 실무와 표준. 경력 요건을 채운 뒤 노리는 자격."
+    },
+    {
+      "id": "osha-hazloc",
+      "title": "29 CFR 1910.307 Hazardous (classified) locations",
+      "by": "OSHA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.307",
+      "why": "우대의 '위험 구역' 줄 — Class·Division 이 무엇이고 어떤 설비를 쓰나."
+    },
+    {
+      "id": "osha-fall",
+      "title": "29 CFR 1926.501 Duty to have fall protection",
+      "by": "OSHA",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.501",
+      "why": "자격의 '높은 곳 작업' 줄 — 추락 방지 의무의 기준 높이."
+    },
+    {
+      "id": "net-intro",
+      "title": "IT 엔지니어를 위한 네트워크 입문",
+      "by": "고재성 · 2020",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ridibooks.com/books/754029945",
+      "why": "스위치·VLAN·데이터센터 망을 한국어로 — 우대의 TCP/IP 장비 줄."
+    },
+    {
+      "id": "ccna",
+      "title": "CCNA",
+      "by": "Cisco",
+      "kind": "course",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+      "why": "TCP/IP 장비 설정·운영의 기본 범위 — 우대의 TCP/IP 줄과 자격의 통신 구조 경력."
+    },
+    {
+      "id": "snmp-exporter",
+      "title": "prometheus/snmp_exporter",
+      "by": "Prometheus",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/prometheus/snmp_exporter",
+      "why": "스위치 카운터를 그래프·경보로 — 업무의 '망 상태 감시' 줄을 집에서 해 보기."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering · Postmortem Culture",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "why": "사람 탓 없이 장애 원인을 기록하는 법 — 근본 원인 줄과 발사 창 운영 줄."
+    },
+    {
+      "id": "netbox",
+      "title": "NetBox Documentation",
+      "by": "NetBox Labs",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://netboxlabs.com/docs/netbox/",
+      "why": "장비·랙·케이블·IP 를 한 장부에 — 우대의 '빠짐없는 문서' 줄과 운영하기 쉬운 설비 줄."
+    },
+    {
+      "id": "autocad",
+      "title": "AutoCAD Map 3D toolset",
+      "by": "Autodesk",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.autodesk.com/map",
+      "why": "AutoCAD 에 포함된 도구 — 우대의 CAD 줄로 경로도·관로도를 그릴 때."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "망 기초와 장비 설정",
+      "time": "3~4주",
+      "goal": "IP·VLAN·스위치 포트를 설정하고 기본 점검(ping·포트 상태·MAC 표)을 할 수 있다.",
+      "task": "가상 발사장(관제동·발사대·타워 카메라 3곳)을 정해 VLAN 표와 주소 계획을 만들고, 모의 장비로 스위치 두 대를 설정해 본다.",
+      "resources": ["net-intro", "ccna"]
+    },
+    {
+      "title": "광·구리 매체와 손실 예산",
+      "time": "2~3주",
+      "goal": "MM/SM·Cat6/6A 를 거리·속도로 고르고 손실 예산을 계산한다.",
+      "task": "가상 회선 10개에 매체를 고르고 손실 예산 표를 만든 뒤, 가상 시험 결과와 비교해 합격/불합격을 가리는 스크립트를 쓴다.",
+      "resources": ["fiberu", "foa-loss", "foa-guide"]
+    },
+    {
+      "title": "표준·위험 구역·안전",
+      "time": "2주",
+      "goal": "케이블 등급(OFNP/OFNR)·경로 표준·위험 구역 분류를 읽고 사양서에 적는다.",
+      "task": "가상 발사대 배치도에 위험 구역을 칠하고, 그 구역을 지나는 경로마다 케이블 등급·관로·설비 요건을 적은 사양서 한 장을 만든다.",
+      "resources": ["tdmm", "osha-hazloc", "osha-fall"]
+    },
+    {
+      "title": "공사 문서 묶음",
+      "time": "2~3주",
+      "goal": "답사 메모에서 SOW·공정표·도면·자재 목록까지 만든다.",
+      "task": "가상 현장 사진에 경로를 그리고 CAD 로 경로도·랙 입면도를 만든 뒤, SOW(할 일·방법·기간·넘길 시험 결과)와 공정표를 쓴다.",
+      "resources": ["foa-paperwork", "foa-osp", "autocad"]
+    },
+    {
+      "title": "감시·장부·장애 기록",
+      "time": "2주",
+      "goal": "장비 상태를 그래프·경보로 보고, 장부로 영향 범위를 찾고, 원인 보고서를 쓴다.",
+      "task": "NetBox 에 가상 장비·케이블을 넣고 snmp_exporter 로 집 스위치나 모의 장비를 감시한 뒤, 일부러 포트를 끊어 영향 범위와 사후 검토 한 장을 쓴다.",
+      "resources": ["netbox", "snmp-exporter", "sre-book"]
+    }
+  ],
+  "pay": {
+    "summary": "스타베이스(텍사스) 공고에는 급여가 없다 — 같은 IT 네트워크 직군 선임(호손) **Level 3 $155,000~$215,000**, 다른 팀 네트워크 엔지니어 Level 1 **$125,000~** 이 참고선이다",
+    "rows": [
+      {
+        "label": "이 공고 (Starbase, TX)",
+        "value": "표기 없음",
+        "basis": "공고 · 2026년",
+        "note": "공고 원문에 급여·복리후생 문단이 없다 [1]"
+      },
+      {
+        "label": "같은 IT 네트워크 직군 Sr. IT Network Engineer · Level 3 (호손)",
+        "value": "$155,000~$215,000",
+        "amount": 21313,
+        "basis": "공고 · 2026년",
+        "note": "선임 엔지니어 자리 — 학위+5년을 요구하는 이 자리와 경력 수준이 가깝다 {추론}. 막대는 하한, 1달러 1,375원 가정 [7]"
+      },
+      {
+        "label": "Network Engineer, AI Infrastructure (Starshield) · 레드먼드",
+        "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 회사 다른 팀 네트워크 엔지니어. 막대는 Level 1 하한 [8]"
+      }
+    ],
+    "how": "텍사스 공고에는 급여 칸이 없고 [1], 급여 공개를 요구하는 주(캘리포니아·워싱턴)의 공고에만 숫자가 있다 [7][8] {추론}. 수준(Level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [7]. 지역 생활비가 달라 그대로 옮겨 읽지 않는다 {추론}. SpaceX 는 직원 평균 급여 공시를 찾지 못해 평균 줄은 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 IT 네트워크 직군 Sr. IT Network Engineer(호손) 공고의 보상·복리후생 문단이고(2026 게시) [7], 캘리포니아 법정 병가 줄은 뺐다. 텍사스 자리에 같게 적용되는지는 공고에 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 스타베이스 (Starbase, 텍사스)",
+    "address": "1 Rocket Road, Starbase, TX 78521, USA",
+    "postal": "78521",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
+    "near": "텍사스 최남단 해안 — 2025년 5월 주민 투표로 시가 된 회사 도시 [34]",
+    "note": "공고 근무지는 'Starbase, TX'(사무소 표기 Brownsville, TX)다 [1]. 주소는 회사가 SEC 에 낸 증권 신고서의 회사 주소다 [33]. 일하는 곳은 그 안의 스타십 발사대다 [1]."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Launch (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8933928002", "kind": "posting", "date": "2026-11-06 게시 · 12-12 갱신", "note": "Greenhouse 공개 API 로 원문 확인 — 팀 소개(발사대 제어망의 배선·장비·현장 서버·함체·데이터센터, 극한 발사 환경, 음성·영상·명령·텔레메트리, 공항 같은 잦은 운영)·업무 6·자격 1·우대 10·추가 요건 3·ITAR. 급여·복리후생 문단 없음" },
+    { "n": 2, "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Outside Plant (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8869044002", "kind": "posting", "date": "2026-10-05 게시", "note": "같은 팀 건물 밖 광 설계 자리 — AutoCAD·GIS, 여러 현장 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 3, "title": "SpaceX 채용 · IT Network Administrator (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8859658002", "kind": "posting", "note": "같은 현장 — 현장 답사 줄, DHCP·ARP·SNMP, 정비는 저녁·주말 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 4, "title": "SpaceX 채용 · IT Network Engineer (OT) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8859652002", "kind": "posting", "note": "같은 사업장 OT 망 — 원인 분석 보고서·회고 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 5, "title": "SpaceX 채용 · Sr. IT Wireless Network Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8818989002", "kind": "posting", "note": "공장·발사대·임시 공사 현장 무선 측정·개통 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 6, "title": "SpaceX 채용 · Telecommunications Engineer, Fiber (Memphis, TN)", "url": "https://boards.greenhouse.io/spacex/jobs/8950910002", "kind": "posting", "note": "같은 IT Network Infrastructure Engineering 팀 — 자재 조달·하도급 계약, NEC·NFPA·IBC, ANSI/TIA/BICSI (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 7, "title": "SpaceX 채용 · Sr. IT Network Engineer (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8757406002", "kind": "posting", "note": "같은 IT 네트워크 직군, Level 3 기본급과 보상·복리후생 문단 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 8, "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8808184002", "kind": "posting", "date": "2026-09-14 게시", "note": "레벨 1 $125,000~$165,000 · 레벨 2 $145,000~$200,000 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 9, "title": "SpaceX 채용 · Mechanical Engineer, Launch Mount/Tower (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8935935002", "kind": "posting", "note": "타워·발사 마운트·극저온 계통을 맡는 발사대 기계 팀 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 10, "title": "TechCrunch · SpaceX tested its mega steel pancake water deluge system for Starship", "url": "https://techcrunch.com/2023/07/31/spacex-tested-mega-steel-pancake-water-deluge-system-for-starship/", "kind": "news", "date": "2023-07-31", "note": "4월 첫 비행이 발사대를 패이게 하고 콘크리트 덩어리로 발사 마운트를 크게 망가뜨림 → 물로 식히는 두꺼운 구멍 뚫린 강판, 7-28 전압 시험" },
+    { "n": 11, "title": "The Fiber Optic Association · Calculating Fiber Optic Loss Budgets", "url": "https://www.thefoa.org/tech/lossbudg.htm", "kind": "reference", "note": "단일모드 1310nm 0.4dB/km, 커넥터 최대 0.75dB, 융착 0.3dB" },
+    { "n": 12, "title": "The Fiber Optic Association · Optical Fiber", "url": "https://www.thefoa.org/tech/ref/basic/fiber.html", "kind": "reference", "note": "다중모드 코어 50·62.5µm, 단일모드 약 9µm, OS1 실내·OS2 실외, MM·SM 섞으면 약 20dB 손실" },
+    { "n": 13, "title": "The Fiber Optic Association · Fiber Optic Project Paperwork", "url": "https://www.thefoa.org/tech/ref/install/paperwork.html", "kind": "reference", "note": "SOW 는 할 일·방법·기간, RFQ, 계약에 합격 시험 결과·넘길 문서, 최종 문서로 끝남" },
+    { "n": 14, "title": "The Fiber Optic Association · Outside Plant (OSP) Fiber Optic Network Design", "url": "https://www.thefoa.org/tech/ref/OSP/design.html", "kind": "reference", "note": "경로 선정·허가·문서화 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 15, "title": "Wikipedia · Category 6 cable", "url": "https://en.wikipedia.org/wiki/Category_6_cable", "kind": "reference", "date": "2026-01-13 편집판", "note": "Cat6 250MHz·10GBASE-T 55m, Cat6A 500MHz·외부 누화 개선·100m" },
+    { "n": 16, "title": "Lightwave · National Electrical Code revisions focus on optical-fiber cables", "url": "https://www.lightwaveonline.com/fttx/cables-enclosures/article/16665888/national-electrical-code-revisions-focus-on-optical-fiber-cables", "kind": "reference", "date": "1996-11-01", "note": "NEC 770조, OFNP(공조 공간)·OFNR(층 사이)·OFNG/OFN(일반), 높은 등급이 낮은 등급을 대신함 — 1996판 기준 글" },
+    { "n": 17, "title": "NFPA 70, National Electrical Code (NEC)", "url": "https://www.nfpa.org/product/nfpa-70-code/p0070code", "kind": "reference" },
+    { "n": 18, "title": "OSHA · 29 CFR 1910.307 Hazardous (classified) locations", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.307", "kind": "reference", "note": "인화성 증기·가스·분진 위치의 전기 설비·배선, Class I Division 1·2, Division 1 승인 설비는 같은 등급 Division 2 에 써도 됨" },
+    { "n": 19, "title": "NFPA 497 · Classification of Flammable Liquids, Gases, or Vapors and of Hazardous (Classified) Locations", "url": "https://www.nfpa.org/codes-and-standards/nfpa-497-standard-development/497", "kind": "reference", "note": "(같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 20, "title": "TIA-569 · Telecommunications Pathways and Spaces", "url": "https://tiaonline.org/standard/tia-569/", "kind": "reference", "note": "현행 569-E(2019). 본문은 유료 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 21, "title": "BICSI · Registered Communications Distribution Designer (RCDD)", "url": "https://www.bicsi.org/education-certification/certification/rcdd", "kind": "reference", "note": "표준·설비·프로젝트 조율·설계 실무, 교재 TDMM (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 22, "title": "OSHA · 29 CFR 1926.501 Duty to have fall protection", "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.501", "kind": "reference", "note": "6피트(1.8m) 이상 높이 작업 추락 방지" },
+    { "n": 23, "title": "eCFR · 29 CFR 1910.146 Permit-required confined spaces", "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146", "kind": "reference" },
+    { "n": 24, "title": "RFC 3411 · An Architecture for Describing SNMP Management Frameworks", "url": "https://www.rfc-editor.org/rfc/rfc3411", "kind": "reference" },
+    { "n": 25, "title": "Prometheus · snmp_exporter", "url": "https://github.com/prometheus/snmp_exporter", "kind": "reference" },
+    { "n": 26, "title": "Google SRE Book · Postmortem Culture", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference" },
+    { "n": 27, "title": "The Fiber Optic Association · Connector Inspection and Cleaning", "url": "https://www.thefoa.org/tech/ref/testing/test/scope.html", "kind": "reference", "note": "더러운 커넥터가 망 문제의 15~50%(망 운영자 인용)" },
+    { "n": 28, "title": "The Fiber Optic Association · OTDRs", "url": "https://www.thefoa.org/tech/ref/testing/OTDR/OTDR.html", "kind": "reference" },
+    { "n": 29, "title": "ITU-T X.200 · OSI Basic Reference Model", "url": "https://www.itu.int/rec/T-REC-X.200", "kind": "reference" },
+    { "n": 30, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출" },
+    { "n": 31, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference" },
+    { "n": 32, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치" },
+    { "n": 33, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "note": "회사 주소 1 Rocket Road, Starbase, TX 78521 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 34, "title": "The Texas Tribune · SpaceX workers in South Texas vote yes to create City of Starbase", "url": "https://www.texastribune.org/2025/05/03/spacex-starbase-texas-vote-elon-musk/", "kind": "news", "date": "2025-05-03" },
+    { "n": 35, "title": "U.S. Department of Labor · Overtime Pay", "url": "https://www.dol.gov/agencies/whd/overtime", "kind": "reference", "note": "비면제 직원 주 40시간 초과분 1.5배" },
+    { "n": 36, "title": "NetBox Documentation", "url": "https://netboxlabs.com/docs/netbox/", "kind": "reference" },
+    { "n": 37, "title": "SpaceX 채용 · IT Network Engineer (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8859573002", "kind": "posting", "note": "같은 사업장 짝 자리 — 학위+3년 또는 학위 없이 5년 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 38, "title": "Space.com · SpaceX catches giant Starship booster with 'Chopsticks' on historic Flight 5", "url": "https://www.space.com/spacex-starship-flight-5-launch-super-heavy-booster-catch-success-video", "kind": "news", "note": "첫 타워 붙잡기, 시도 전 기체·발사대 조건 수천 가지와 비행 책임자의 수동 명령 (같은 회사 다른 풀이에서 쓴 출처)" },
+    { "n": 39, "title": "SpaceX · Launches", "url": "https://www.spacex.com/launches/", "kind": "company", "note": "Falcon 은 케이프커내버럴·케네디 우주센터·밴덴버그에서 발사 (같은 회사 다른 풀이에서 쓴 출처)" }
+  ],
+  "caveat": "이 발사대 망 팀이 직접 발표한 자료는 찾지 못했습니다. 회사 근거는 이 공고와 같은 팀·같은 현장의 다른 공고, 첫 비행 뒤 발사대 손상·물 냉각 강판 보도입니다. 매체·표준·위험 구역·안전은 FOA·NEC 해설·OSHA·TIA·BICSI 공개 문서로 '보통 이런 것'을 보였고, NEC 등급 설명은 1996판 기준 해설 글이라 현행판 조항 번호는 원문으로 확인해야 합니다. 예시 숫자(회선 거리·접속 수·끊김 기록)는 모두 가정입니다. spacex.com 비행 보고 페이지는 스크립트로만 그려져 읽지 못했습니다. 급여·복리후생은 이 공고에 없어 같은 회사 다른 주 공고에서 가져왔습니다."
+}
