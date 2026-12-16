@@ -1,0 +1,808 @@
+{
+  "id": "spacex-starlink-sre-observability",
+  "company": "SpaceX",
+  "role": "관측(Observability) 인프라 SRE",
+  "team": "Starlink 소프트웨어·네트워크 인프라 — 관측 시스템 담당",
+  "jobs": [
+    "ats-greenhouse:spacex:8959037002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "Starlink 망을 들여다보는 **관측 시스템(지표·로그를 모으고 저장하고 경보를 울리는 서버들)** 자체를 사내 서버 위에 깔고, 자동으로 배포·운영하고, 고장 나지 않게 지키는 SRE 자리입니다.[1][2] 위성·단말·게이트웨이에서 쏟아지는 측정값을 받는 소프트웨어 팀과 짝을 이룹니다.[4]",
+    "env": "클라우드가 아니라 회사가 직접 가진 서버(온프레미스), 사내 쿠버네티스, Prometheus 계열 감시 도구, Bazel 빌드, Terraform·Ansible 자동화 — 공고와 같은 팀의 다른 공고가 적은 도구들입니다.[1][2][3]",
+    "oneline": "남이 만든 서비스를 지켜보는 사람이 아니라, **지켜보는 시스템을 만들고 지키는** 사람입니다. 경보가 안 울리면 그것도 이 팀 장애입니다 {추론}."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop automation to deploy and manage on-premise compute resources",
+      "short": "회사 자체 서버 수백 대를 손이 아니라 코드로 설치·설정·교체하게 만드는 일.",
+      "why": "Starlink 인프라 팀 공고들은 '사내(온프레미스) 계산 자원과 쿠버네티스 클러스터를 자동으로 깔고 관리하는 일'을 첫 업무로 둡니다.[1][2] 클라우드처럼 버튼 하나로 서버가 생기지 않으니, 새 서버를 받아 운영체제를 깔고 클러스터에 붙이는 과정을 코드로 만들어야 합니다 {추론}.",
+      "actually": {
+        "intro": "온프레미스 자동화에서 보통 하는 일입니다(SpaceX 내부 절차는 공개되지 않았습니다).",
+        "items": [
+          "**서버 목록 관리** — 어느 랙에 어떤 서버가 있고 무슨 역할인지 코드(인벤토리)로 적는다.[28]",
+          "**설치 자동화** — 새 서버가 네트워크로 부팅해 정해진 운영체제를 받고, 설정 도구가 패키지·계정·커널 값을 맞춘다.[25][28]",
+          "**선언형 관리** — '서버 40대에 이 설정'을 파일로 적어 두면 도구가 차이만 고친다(Terraform·Ansible).[27][28]",
+          "**클러스터 붙이기** — 설치가 끝난 서버를 쿠버네티스 노드로 넣고, 고장 난 노드는 빼서 다시 깐다.[2][30]",
+          "**교체 반복** — 같은 코드를 다시 돌려도 결과가 같게(멱등) 만들어야 수천 대에서 안전하다.[28]"
+        ]
+      },
+      "how_far": "어떤 서버를 살지·어디에 둘지는 하드웨어·데이터센터 쪽이 정합니다.[6] 이 자리는 받은 서버가 **사람 손 없이 쓸 수 있는 상태가 되게** 만드는 코드를 맡습니다. 최소선은 Ansible 플레이북이나 Terraform 모듈로 가상 서버 몇 대를 처음부터 다시 만들 수 있는 정도입니다 {추론}.",
+      "refs": [1, 2, 6, 25, 27, 28, 30],
+      "study": ["terraform-tutorials", "k8s-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Deploy and manage core infrastructure such as monitoring and distributed storage",
+      "short": "지표·로그를 모으는 감시 서버와 그 데이터를 담는 분산 저장소를 깔고 운영한다.",
+      "why": "이 자리는 '관측 시스템의 인프라'를 맡는다고 공고가 적었습니다.[1] 같은 Starlink 망의 측정값은 위성·사용자 단말·게이트웨이·지상 설비에서 실시간으로 대량 들어옵니다.[4] 회사 발표는 라우터에서 15초마다 측정한다고 밝혔습니다.[7]",
+      "actually": {
+        "items": [
+          "**지표 저장** — Prometheus 는 시계열(시간마다 찍힌 숫자) 데이터베이스이고, 한 대로 모자라면 Mimir·VictoriaMetrics 같은 여러 대짜리 저장소로 키운다.[16][21][23]",
+          "**로그 저장** — Loki 는 로그 본문 대신 라벨만 색인해 싸게 많이 담는다.[22]",
+          "**분석용 저장** — ClickHouse 같은 열 지향 데이터베이스에 큰 측정 데이터를 넣고 SQL 로 집계한다.[24]",
+          "**용량 계획** — 시계열 수 × 측정 간격 × 보관 기간으로 디스크·메모리를 미리 계산한다(아래 예).[19]",
+          "**복제·백업** — 저장 노드 하나가 죽어도 데이터와 경보가 살아 있게 복제 수를 정한다.[21]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "시계열이 몇 개나 될까 — 직접 돌린 계산",
+          "body": "위성 수(약 9,000기)[7]와 사용자 수(800만 명 이상)[7]에 '하나당 지표 50개'(가정)를 곱했습니다. 단말 쪽은 위성 쪽의 약 900배입니다. 실제 지표 수·간격은 공개되지 않았습니다.",
+          "lang": "python",
+          "code": "metrics = 50\nfor name, n in ((\"위성\", 9_000), (\"단말\", 8_000_000)):\n    print(f\"{name} {n:>9,} × 지표 {metrics} = {n * metrics:>13,} 시계열\")\nper_day = 24 * 3600 // 15\nprint(f\"15초마다 한 번 재면 시계열 하나가 하루 {per_day:,} 개 점\")\nprint(f\"단말 쪽 하루 점 개수 = {8_000_000 * metrics * per_day:,}\")",
+          "output": "위성     9,000 × 지표 50 =       450,000 시계열\n단말 8,000,000 × 지표 50 =   400,000,000 시계열\n15초마다 한 번 재면 시계열 하나가 하루 5,760 개 점\n단말 쪽 하루 점 개수 = 2,304,000,000,000"
+        }
+      ],
+      "how_far": "어떤 지표를 모을지는 망·소프트웨어 팀이 정합니다.[4] 이 자리는 **그 양을 받아도 무너지지 않는 저장·수집 서버**를 깔고 키우고 고칩니다.[1] 최소선은 Prometheus + Grafana 를 직접 띄워 보고, 저장소 하나가 죽었을 때 무엇이 사라지는지 설명할 수 있는 정도입니다 {추론}.",
+      "refs": [1, 4, 7, 16, 19, 21, 22, 23, 24],
+      "study": ["prom-up-running", "observability-hanbit"]
+    },
+    {
+      "section": "task",
+      "quote": "Closely collaborate with software engineers to create highly scalable, operable and maintainable products",
+      "short": "개발자와 붙어서 '커져도 버티고, 운영하기 쉬운' 소프트웨어가 되게 같이 설계한다.",
+      "why": "같은 팀의 쿠버네티스·DevOps 공고도 이 문장을 그대로 씁니다 — Starlink 인프라 조직 공통의 일입니다.[2][3] 구글 SRE 책은 SRE 가 개발 단계부터 운영 관점(감시·장애 대응·용량)을 넣는 역할이라고 설명합니다.[11]",
+      "actually": {
+        "items": [
+          "새 서비스가 어떤 지표(요청 수·오류율·지연)를 내야 하는지 같이 정한다.[11]",
+          "서비스가 Prometheus 가 읽을 수 있는 /metrics 를 열게 돕는다.[17]",
+          "배포 방식(한 번에 다 바꿀지, 조금씩 바꿀지)과 되돌리는 법을 같이 정한다.[3]",
+          "용량이 늘면 어디가 먼저 막히는지 같이 측정한다.[32]"
+        ]
+      },
+      "how_far": "제품 기능은 개발자가 만듭니다. 이 자리는 **운영할 수 있는 모양**(지표·로그·배포·되돌리기)을 요구하고 도와줍니다 {추론}. 개발 언어를 읽을 줄 알아야 대화가 됩니다.[1]",
+      "refs": [1, 2, 3, 11, 17, 32]
+    },
+    {
+      "section": "task",
+      "quote": "Engage in and improve the whole lifecycle of services -- from inception and design, through deployment, operation and refinement",
+      "short": "서비스를 설계할 때부터 배포·운영·개선까지 처음부터 끝까지 같이 본다.",
+      "why": "같은 팀 공고들에 그대로 있는 문장입니다.[2] 설계 때 운영을 생각하지 않으면 나중에 고치기 비쌉니다 — 구글 SRE 책이 SRE 를 개발 초기부터 넣는 이유로 듭니다.[11][14]",
+      "actually": {
+        "items": [
+          "**설계** — 목표 가용성(SLO)을 정한다. 99.9% 면 30일에 약 43분까지 멈춰도 된다(아래 예).[12]",
+          "**배포** — 자동 배포 파이프라인과 되돌리기 절차를 만든다.[3]",
+          "**운영** — 경보·당직·장애 기록(사후 보고서).[13][39]",
+          "**개선** — 같은 장애가 반복되면 원인을 고치고, 반복 수작업은 자동화한다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "가용성 목표가 허락하는 정지 시간 — 직접 돌린 계산",
+          "body": "구글 SRE 책의 '오류 예산' 생각을 30일로 계산했습니다.[12] 9가 하나 늘 때마다 허용 시간이 10분의 1이 됩니다.",
+          "lang": "python",
+          "code": "for slo in (0.99, 0.999, 0.9999):\n    mins = 30 * 24 * 60 * (1 - slo)\n    print(f\"SLO {slo:.2%}: 30일 동안 {mins:7.1f}분까지 멈춰도 된다\")",
+          "output": "SLO 99.00%: 30일 동안   432.0분까지 멈춰도 된다\nSLO 99.90%: 30일 동안    43.2분까지 멈춰도 된다\nSLO 99.99%: 30일 동안     4.3분까지 멈춰도 된다"
+        }
+      ],
+      "how_far": "SLO 숫자는 회사·서비스 책임자가 정합니다 {추론}. 이 자리는 그 숫자를 **재고, 지키고, 어겼을 때 원인을 찾는** 쪽입니다. 오류 예산을 직접 계산해 보고 설명할 수 있으면 출발선입니다.[12]",
+      "refs": [2, 3, 11, 12, 13, 14, 39],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Invent tools and processes that enable fast, accurate, and easy-to-use development and deployment systems",
+      "short": "개발자가 빨리, 틀리지 않고 배포할 수 있게 도구와 절차를 직접 만든다.",
+      "why": "Starlink DevOps 공고는 이 줄을 첫 업무로 두고, 그 팀이 Starlink 의 빠른 개발 속도를 받친다고 적었습니다.[3] 회사 자료에 따르면 2024년 한 해에 게이트웨이 소프트웨어만 75번 배포했습니다.[8]",
+      "actually": {
+        "items": [
+          "배포 명령 하나로 빌드·시험·배포가 이어지는 도구를 만든다.[3][26]",
+          "관측 스택 설정(경보 규칙·대시보드)을 코드로 저장하고 검토 뒤 자동 반영한다(GitOps — Git 에 적힌 대로 맞추기).[29]",
+          "경보 규칙이 문법·논리적으로 맞는지 배포 전에 자동 검사한다.[18]",
+          "잘못된 배포를 몇 분 안에 되돌리는 절차를 만든다 {추론}."
+        ]
+      },
+      "how_far": "자기 도구를 쓰는 사람이 개발자이므로, **쓰기 쉬운가**가 평가 기준입니다.[1] 최소선은 CI(자동 빌드·시험) 파이프라인을 처음부터 만들어 본 경험입니다 {추론}.",
+      "refs": [1, 3, 8, 18, 26, 29]
+    },
+    {
+      "section": "task",
+      "quote": "Monitoring and data analysis in support of a continuous integration and release system",
+      "short": "빌드·시험·출시 시스템이 잘 도는지 재고, 실패·느려짐을 데이터로 찾는다.",
+      "why": "같은 문장이 Starlink DevOps 공고에도 있습니다 — 그 팀은 가상 환경·실제 하드웨어 연결·궤도 위 시험까지 소프트웨어 검증을 한다고 적었습니다.[3] 시험이 그만큼 길고 많으니 어디서 막히는지 재야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "빌드 시간·대기 시간·성공률을 지표로 내고 대시보드에 올린다.[16][41]",
+          "가끔만 실패하는 시험(불안정 시험)을 찾아 표시한다 {추론}.",
+          "출시 뒤 오류율이 오르면 어느 변경 때문인지 시간축으로 맞춰 본다.[11]",
+          "빌드 서버가 모자라 줄이 길어지는 시간대를 찾는다.[32]"
+        ]
+      },
+      "how_far": "출시 여부는 각 소프트웨어 팀이 정합니다 {추론}. 이 자리는 **판단할 숫자**를 줍니다. PromQL(Prometheus 질의어)로 '최근 1시간 실패율'을 직접 쓸 수 있으면 됩니다.[16]",
+      "refs": [3, 11, 16, 32, 41],
+      "study": ["prom-docs"]
+    },
+    {
+      "section": "task",
+      "quote": "Hands-on integration and troubleshooting across the entire Starlink stack",
+      "short": "위성·단말·게이트웨이·서버까지 Starlink 전체에서 직접 붙이고 고장을 찾는다.",
+      "why": "Starlink 는 위성·단말·지상국과 그것을 묶는 소프트웨어를 회사가 모두 만듭니다.[1] 2025년 7월 약 2시간 반 동안의 세계 장애는 핵심망을 운영하는 내부 소프트웨어 서비스 고장이었다고 회사가 밝혔습니다.[9]",
+      "actually": {
+        "items": [
+          "경보가 '지연이 올랐다'만 말할 때, 단말·위성·게이트웨이·지상망·서버 중 어디인지 좁힌다.[7][8]",
+          "관측 데이터가 끊겼을 때 원인이 수집 서버인지, 네트워크인지, 보내는 쪽 소프트웨어인지 가른다 {추론}.",
+          "다른 팀 장비에 새 수집기(익스포터)를 붙이고 값이 맞는지 확인한다.[17]"
+        ]
+      },
+      "how_far": "모든 분야를 깊이 알 필요는 없습니다. **어느 층의 문제인지 가르고 맞는 팀을 부르는 데**까지가 기본입니다 {추론}. 리눅스·네트워크 기초가 탄탄해야 이 일이 됩니다.[1]",
+      "refs": [1, 7, 8, 9, 17]
+    },
+    {
+      "section": "task",
+      "quote": "Create and manage core infrastructure such as platforms and software libraries",
+      "short": "여러 팀이 같이 쓰는 기반(플랫폼·공용 라이브러리)을 만들고 관리한다.",
+      "why": "DevOps 공고는 같은 줄을 '데이터베이스와 소프트웨어 라이브러리'로 적었습니다.[3] 관측 쪽이라면 팀마다 따로 감시 코드를 짜지 않게 공용 도구를 주는 일입니다 {추론}.",
+      "actually": {
+        "items": [
+          "서비스에 붙이면 기본 지표(요청 수·오류·지연)가 나오는 공용 라이브러리 {추론}.[11][17]",
+          "새 서비스가 등록만 하면 대시보드·경보가 생기는 틀 {추론}.",
+          "쿠버네티스 위에 '관측 플랫폼'(수집·저장·질의)을 서비스처럼 제공한다.[2][30]"
+        ]
+      },
+      "how_far": "공용으로 쓰이므로 **바꿀 때 남을 깨뜨리지 않는 것**이 핵심입니다 — 버전 관리와 하위 호환 {추론}.",
+      "refs": [2, 3, 11, 17, 30]
+    },
+    {
+      "section": "task",
+      "quote": "Identify areas for improvement and create innovative solutions that enable high developer velocity",
+      "short": "개발 속도를 늦추는 곳을 스스로 찾아 고친다 — 시키는 일만 하는 자리가 아니다.",
+      "why": "같은 팀 공고들의 공통 문장이고, DevOps 공고는 그 팀이 Starlink 의 빠른 개발 속도를 받친다고 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "반복되는 수작업(서버 재설치·경보 확인)을 세고 자동화한다 — 구글 SRE 책은 이런 일을 '토일(toil)'이라 부른다.[14]",
+          "가장 시끄러운 경보를 줄여 당직의 짐을 던다.[15]",
+          "빌드가 느린 곳을 데이터로 찾아 캐시·병렬화를 붙인다.[26]"
+        ]
+      },
+      "how_far": "제안하고 증명하는 것까지가 일입니다 {추론}. 면접에서 '스스로 찾아 고친 것'을 숫자(전후 시간·건수)로 말할 준비를 하면 좋습니다 {추론}.",
+      "refs": [2, 3, 14, 15, 26]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, information systems/IT, or an engineering discipline and 1+ years of professional experience in systems administration, site reliability engineering, or DevOps; OR 3+ years of professional experience in systems administration, site reliability engineering, or DevOps in lieu of a degree",
+      "short": "컴퓨터·IT·공학 학사 + 운영 경력 1년, 또는 학위 없이 운영 경력 3년.",
+      "why": "같은 팀 다른 공고들과 같은 틀입니다 — 학위는 경력 2년으로 바꿀 수 있습니다.[1][2]",
+      "actually": {
+        "items": [
+          "'운영 경력'은 시스템 관리자·SRE·DevOps 일이다 — 순수 기능 개발 경력과 구분된다.[1]",
+          "인턴 경력을 인정하는지는 이 공고에 없다(소프트웨어 관측 공고는 인턴을 넣었다).[1][4]"
+        ]
+      },
+      "how_far": "넘어야 하는 최소선입니다.[1] 신입이면 학위 + 1년이 필요합니다.",
+      "refs": [1, 2, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of professional experience with Linux operating systems",
+      "short": "일로 리눅스 서버를 1년 넘게 다뤄 봤어야 한다.",
+      "why": "온프레미스 서버와 쿠버네티스 노드는 리눅스 위에서 돕니다.[1][30] 우대사항에도 리눅스 부팅·설정이 따로 있습니다.[1]",
+      "actually": {
+        "items": [
+          "패키지·서비스(systemd)·사용자·권한·디스크를 다룬다.[25]",
+          "로그(journalctl)와 자원 사용(CPU·메모리·디스크·네트워크)을 읽는다.[32]",
+          "커널 설정 값과 파일 한도처럼 큰 트래픽에서 문제가 되는 값을 안다 {추론}."
+        ]
+      },
+      "how_far": "명령어 암기가 아니라 **고장 난 서버에서 원인을 좁히는 순서**를 갖고 있으면 됩니다 {추론}. USE 방법(사용률·포화·오류)이 좋은 출발점입니다.[32]",
+      "level": {
+        "basic": "셸·파일·권한·패키지·systemd 서비스 관리",
+        "work": "자원 병목 찾기(USE), 로그·커널 메시지 읽기, 디스크·네트워크 설정",
+        "team": "수백 대를 자동으로 깔고 부팅 문제까지 직접 고친다[1]"
+      },
+      "refs": [1, 25, 30, 32],
+      "study": ["systems-perf"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Development experience in Python, Go, C++ or C",
+      "short": "Python·Go·C++·C 중 하나로 코드를 짜 본 경험 — 스크립트만이 아니라 개발.",
+      "why": "이 자리는 자동화·도구·공용 라이브러리를 직접 만듭니다.[1] 관측 생태계 도구들(Prometheus·Mimir·Loki·VictoriaMetrics)은 대부분 Go 로 쓰였습니다.[16][21][22][23] {추론}",
+      "actually": {
+        "items": [
+          "Python — 자동화 스크립트, 익스포터, 운영 도구.[17]",
+          "Go — 관측 도구 수정·확장, 빠른 익스포터 {추론}.",
+          "C/C++ — 단말·위성 쪽 소프트웨어를 읽어야 할 때 {추론}."
+        ]
+      },
+      "how_far": "하나만 잘하면 됩니다.[1] 우대사항이 Python 1년을 따로 적었으니 Python 이 가장 안전합니다.[1]",
+      "refs": [1, 16, 17, 21, 22, 23]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed",
+      "short": "필요하면 늦게까지, 주말에도 일할 수 있어야 한다.",
+      "why": "SpaceX Starlink 공고들이 공통으로 두는 조건입니다.[2][4] 큰 서버 작업은 사용자가 적은 시간에 하는 경우가 많습니다 {추론}.",
+      "how_far": "조건입니다.[1] 연봉제 자리라 초과근무 수당은 공고에 없습니다.[1]",
+      "refs": [1, 2, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to participate in on-call rotations",
+      "short": "돌아가며 맡는 당직(밤·주말 장애 호출)에 들어가야 한다.",
+      "why": "관측 시스템이 멈추면 다른 팀의 경보도 같이 멈춥니다 {추론}. 같은 망의 관측 소프트웨어 공고는 당직을 '한 주씩 돌아가며'라고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "당직 주간에는 경보가 오면 정해진 시간 안에 응답한다 — 구글 SRE 책은 한 근무 조당 사건 수를 제한하고 사건 뒤 돌아보기를 쓰라고 권한다.[13]",
+          "이 팀의 당직 주기·응답 시간·수당은 공개되지 않았다 {추론}."
+        ]
+      },
+      "how_far": "조건입니다.[1] 면접에서 당직 주기와 한 주 평균 호출 수를 물어볼 만합니다 {추론}.",
+      "refs": [1, 4, 13],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+      "why": "SpaceX 의 위성 사업은 ITAR(국제 무기 거래 규정)를 받는다고 회사가 투자설명서에 적었습니다.[10] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주면 '수출'로 봅니다(간주 수출).[34]",
+      "actually": {
+        "items": [
+          "ITAR 의 '미국인'은 시민권자만이 아니라 영주권자와 법이 정한 보호 대상자까지다.[34]",
+          "한국 국적으로 취업 비자만 있으면 이 공고에는 보통 지원할 수 없다 {추론}."
+        ]
+      },
+      "how_far": "한국에서 지원하는 개발자에게 **가장 큰 관문**입니다 {추론}. 국무부 허가 길이 적혀 있지만 회사가 받아 줄지는 공개되지 않았습니다.[1]",
+      "refs": [1, 10, 34]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications\nand will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+      "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지합니다.[35]",
+      "how_far": "지원자가 채울 요건이 아닙니다.[1] 위 ITAR 줄의 국적 조건은 차별 금지와 별개로 수출 법규에서 온 것입니다.[34] {추론}",
+      "refs": [1, 34, 35]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "요건이 아니라 안내 — 장애 등으로 면접에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+      "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있고[36], SpaceX 는 미국 정부와 계약을 맺고 있습니다.[10]",
+      "how_far": "지원자가 채울 요건이 아닙니다. 맞춤 조정을 물을 창구가 있다는 안내입니다.[1]",
+      "refs": [1, 10, 36]
+    },
+    {
+      "section": "preference",
+      "quote": "1+ years of experience with Python and Python-based development frameworks",
+      "short": "Python 과 그 위의 개발 도구(웹 프레임워크·시험 도구)를 1년 넘게 써 봤으면 좋다.",
+      "why": "자동화 스크립트·익스포터·운영 도구를 Python 으로 많이 짭니다.[17] 자격요건의 언어 목록 중 우대사항이 Python 만 따로 강조했습니다.[1]",
+      "actually": {
+        "items": [
+          "Prometheus 공식 Python 클라이언트로 지표를 내는 프로그램.[17]",
+          "작은 웹 API(내부 도구)와 그 시험 코드 {추론}.",
+          "Ansible 모듈·플러그인도 Python 이다.[28]"
+        ]
+      },
+      "how_far": "스크립트 한 장을 넘어 **시험이 붙은 작은 프로그램**을 유지해 본 경험이면 됩니다 {추론}.",
+      "refs": [1, 17, 28]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience building monitoring and alerting with Prometheus, Grafana, and Alertmanager, including writing custom exporters",
+      "short": "Prometheus 로 모으고 Grafana 로 보고 Alertmanager 로 알리는 감시를 직접 만들고, 수집기도 짜 봤으면 좋다.",
+      "why": "이 팀이 관리하는 것이 바로 감시 인프라입니다.[1] Prometheus 는 대상의 /metrics 주소를 주기적으로 긁어 가는 방식이라, 지표를 내지 않는 장비·프로그램에는 '익스포터'를 붙여야 합니다.[16][17]",
+      "actually": {
+        "items": [
+          "**Prometheus** — 대상들을 주기적으로 긁어 시계열로 저장하고 PromQL 로 질의한다.[16]",
+          "**Grafana** — 질의 결과를 대시보드로 그린다.[41]",
+          "**Alertmanager** — 경보를 묶고(같은 원인 100개를 1개로), 조용히 하고, 사람에게 보낸다.[18]",
+          "**익스포터** — 다른 형식의 상태 값을 Prometheus 텍스트 형식으로 바꿔 내는 작은 서버(아래 예).[17]",
+          "**라벨 조심** — 라벨 값 조합마다 시계열이 하나씩 생기므로, 사용자 id 같은 값을 라벨에 넣으면 폭발한다.[19][20]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "표준 라이브러리만으로 만든 익스포터 — 직접 돌린 출력",
+          "body": "공식 클라이언트 없이도 /metrics 에 HELP·TYPE 줄과 값만 내면 Prometheus 가 읽습니다.[17] 실무에서는 공식 클라이언트 라이브러리를 씁니다.",
+          "lang": "python",
+          "code": "import threading, urllib.request\nfrom http.server import BaseHTTPRequestHandler, HTTPServer\n\nQUEUE = {\"ingest\": 120, \"alert\": 3}   # 감시할 상태(가짜 값)\n\nclass Handler(BaseHTTPRequestHandler):\n    scrapes = 0\n    def do_GET(self):\n        Handler.scrapes += 1\n        lines = [\n            \"# HELP app_queue_depth 처리 대기 중인 메시지 수\",\n            \"# TYPE app_queue_depth gauge\",\n            *[f'app_queue_depth{{queue=\"{k}\"}} {v}' for k, v in QUEUE.items()],\n            \"# HELP app_scrapes_total 지금까지 긁어 간 횟수\",\n            \"# TYPE app_scrapes_total counter\",\n            f\"app_scrapes_total {Handler.scrapes}\",\n        ]\n        body = (\"\\n\".join(lines) + \"\\n\").encode()\n        self.send_response(200)\n        self.send_header(\"Content-Type\", \"text/plain; version=0.0.4\")\n        self.end_headers(); self.wfile.write(body)\n    def log_message(self, *a): pass\n\nsrv = HTTPServer((\"127.0.0.1\", 9109), Handler)\nthreading.Thread(target=srv.serve_forever, daemon=True).start()\nfor _ in range(2):  # Prometheus 가 두 번 긁어 갔다고 치자\n    out = urllib.request.urlopen(\"http://127.0.0.1:9109/metrics\").read().decode()\nprint(out, end=\"\")\nsrv.shutdown()",
+          "output": "# HELP app_queue_depth 처리 대기 중인 메시지 수\n# TYPE app_queue_depth gauge\napp_queue_depth{queue=\"ingest\"} 120\napp_queue_depth{queue=\"alert\"} 3\n# HELP app_scrapes_total 지금까지 긁어 간 횟수\n# TYPE app_scrapes_total counter\napp_scrapes_total 2"
+        }
+      ],
+      "how_far": "집에서 Prometheus·Grafana·Alertmanager 를 띄워 내 프로그램의 익스포터를 붙이고, **경보 하나가 실제로 메신저에 오게** 해 보면 이 줄을 말할 수 있습니다 {추론}. 경보 기준은 증상(사용자가 느끼는 것) 위주로 잡는 것이 좋다고 구글 SRE 책이 권합니다.[11][15]",
+      "refs": [1, 11, 15, 16, 17, 18, 19, 20, 41],
+      "study": ["prom-up-running", "prom-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with observability specific tools such as Grafana, Mimir, Loki, Victoria Metrics, or Clickhouse",
+      "short": "Prometheus 한 대로는 못 담는 양을 받는 큰 관측 저장소(Mimir·Loki·VictoriaMetrics·ClickHouse)를 써 봤으면 좋다.",
+      "why": "Starlink 망의 측정값은 위성 9,000기 이상, 사용자 800만 명 이상 규모에서 나옵니다.[7] Prometheus 한 대는 로컬 디스크에 저장하므로, 오래·많이 담으려면 따로 키울 수 있는 저장소가 필요합니다.[16][21]",
+      "actually": {
+        "items": [
+          "**Mimir** — Prometheus 데이터를 여러 서버에 나눠 오래 담는 저장소.[21]",
+          "**VictoriaMetrics** — Prometheus 와 호환되는 시계열 저장소, 한 대짜리와 여러 대짜리가 있다.[23]",
+          "**Loki** — 로그 저장소. 본문을 다 색인하지 않고 라벨만 색인한다.[22]",
+          "**ClickHouse** — 열 지향 분석 데이터베이스. 큰 측정 데이터를 SQL 로 빠르게 집계한다.[24]",
+          "**Grafana** — 위 저장소들을 한 화면에서 질의한다.[41]"
+        ]
+      },
+      "how_far": "넷을 다 알 필요는 없습니다. **하나를 여러 대로 운영해 보고, 왜 나눠야 했는지**(수집·저장·질의를 따로 키우는 이유) 말할 수 있으면 됩니다 {추론}. SpaceX 가 이 중 무엇을 쓰는지는 공고 목록 외에 공개되지 않았습니다.[1]",
+      "refs": [1, 7, 16, 21, 22, 23, 24, 41],
+      "study": ["observability-hanbit"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of Linux boot process and systems configuration",
+      "short": "리눅스가 전원을 켠 뒤 어떤 순서로 올라오는지, 시스템 설정이 어디에 있는지 알면 좋다.",
+      "why": "온프레미스 서버를 자동으로 깔다 보면 '부팅이 안 된다'가 가장 흔한 고장 중 하나입니다 {추론}. 이 자리는 서버 설치·관리 자동화가 첫 업무입니다.[1]",
+      "actually": {
+        "intro": "리눅스 부팅 순서입니다(systemd 문서).[25]",
+        "items": [
+          "**펌웨어**(BIOS/UEFI) — 하드웨어를 점검하고 부트로더를 찾는다.",
+          "**부트로더** — 커널과 초기 램디스크(initrd)를 메모리에 올린다.",
+          "**커널 + initrd** — 진짜 루트 파일 시스템을 찾아 연다.",
+          "**systemd** — 서비스들을 의존 순서대로 띄워 목표 상태(예: 다중 사용자)에 이른다.",
+          "고장 지점마다 보는 곳이 다르다 — 펌웨어 화면, 부트로더 설정, 커널 메시지, 서비스 로그 {추론}."
+        ]
+      },
+      "how_far": "가상 머신에서 일부러 부팅을 깨 보고(잘못된 fstab 등) 고쳐 보는 정도면 충분합니다 {추론}.",
+      "refs": [1, 25],
+      "study": ["systems-perf"]
+    },
+    {
+      "section": "preference",
+      "quote": "Deep understanding of testing, continuous integration, build, deployment & continuous monitoring",
+      "short": "시험→자동 통합→빌드→배포→계속 감시로 이어지는 흐름 전체를 깊이 알면 좋다.",
+      "why": "업무에 CI·출시 시스템 감시와 배포 도구 만들기가 들어 있습니다.[1] DevOps 공고는 가상·실제 하드웨어·궤도 시험까지 검증 단계가 있다고 적었습니다.[3]",
+      "flows": [
+        {
+          "caption": "코드 한 줄이 Starlink 장비에 닿기까지(일반적인 흐름) {추론}",
+          "steps": [
+            "코드 변경·검토",
+            "자동 빌드(Bazel 등)",
+            "단위·통합 시험",
+            "가상 환경·실제 하드웨어 시험",
+            "조금씩 배포",
+            "배포 뒤 지표 감시·되돌리기"
+          ]
+        }
+      ],
+      "how_far": "이 자리는 맨 끝 칸(감시)과 그 칸을 받치는 인프라부터 맡습니다.[1] 흐름 전체에서 **어디가 느리고 어디서 실패하는지 숫자로 보여 줄 수 있으면** 됩니다 {추론}.",
+      "mine_from": "배포 뒤 지표 감시·되돌리기",
+      "refs": [1, 3]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong understanding of relevant technologies, such as:",
+      "short": "아래 줄들(빌드 도구·리눅스·컨테이너)을 잘 알면 좋다는 머리말.",
+      "why": "다음 줄들을 묶는 머리말입니다.[1]",
+      "how_far": "아래 줄을 보면 됩니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Bazel or other build systems",
+      "short": "Bazel 같은 빌드 도구(코드를 실행 파일로 만드는 규칙 엔진)를 알면 좋다.",
+      "why": "Bazel 은 바뀐 부분만 다시 빌드하고 결과를 캐시해 큰 저장소에서도 빠르게 빌드하는 도구입니다.[26] Starlink 쿠버네티스 공고도 Bazel 을 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "BUILD 파일에 '무엇을 무엇으로 만든다'를 적고, 같은 입력이면 같은 출력이 나오게 한다.[26]",
+          "원격 캐시·원격 실행으로 여러 서버가 빌드를 나눈다.[26]",
+          "빌드 시간·캐시 적중률을 감시하는 것이 이 자리 업무와 맞닿는다 {추론}."
+        ]
+      },
+      "how_far": "Bazel 공식 입문서로 작은 Go·Python 프로젝트를 빌드해 보면 충분합니다 {추론}. Make 같은 다른 빌드 도구 경험도 인정됩니다.[1]",
+      "refs": [1, 2, 26],
+      "study": ["bazel-start"]
+    },
+    {
+      "section": "preference",
+      "quote": "Linux, Docker, Kubernetes, or similar technologies",
+      "short": "리눅스·도커·쿠버네티스 같은 서버 운영 기술을 알면 좋다.",
+      "why": "같은 조직이 사내 쿠버네티스 플랫폼을 운영합니다.[2] 관측 서버들도 그 위에 올라갈 가능성이 큽니다 {추론}.",
+      "how_far": "아래 '컨테이너' 줄과 같은 내용입니다 — 그 줄의 풀이를 함께 봅니다.[1]",
+      "refs": [1, 2],
+      "study": ["k8s-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Focus on performance bottlenecks and performance improvement techniques",
+      "short": "느린 곳(병목)을 찾아 고치는 데 관심이 있으면 좋다.",
+      "why": "관측 시스템은 들어오는 양이 계속 늘어 저장·질의가 먼저 느려집니다 {추론}. Starlink 사용자는 계속 늘고 있습니다.[7][10]",
+      "actually": {
+        "items": [
+          "**USE 방법** — 자원마다 사용률·포화·오류를 차례로 본다.[32]",
+          "**질의 병목** — 대시보드 한 장이 수백만 시계열을 훑으면 저장소가 느려진다 — 미리 계산(recording rule)으로 줄인다.[16]",
+          "**라벨 폭발** — 시계열 수가 갑자기 늘면 메모리가 먼저 모자란다.[19][20]"
+        ]
+      },
+      "how_far": "측정 → 가설 → 고침 → 다시 측정의 순서를 지키는 습관이 핵심입니다.[32] 전후 숫자로 말할 수 있는 경험 하나면 충분합니다 {추론}.",
+      "refs": [7, 10, 16, 19, 20, 32],
+      "study": ["systems-perf"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with automatically managing and deploying dozens, hundreds, or thousands of servers (eg: Argo, Terraform, or Ansible)",
+      "short": "서버 수십~수천 대를 도구(Argo·Terraform·Ansible)로 자동 배포·관리해 봤으면 좋다.",
+      "why": "온프레미스 자원 자동화가 첫 업무입니다.[1] 대수가 많아지면 사람 손으로는 설정이 서로 어긋납니다 {추론}.",
+      "actually": {
+        "items": [
+          "**Terraform** — 원하는 상태를 선언하고, 계획(plan)으로 바뀔 것을 먼저 보여 준 뒤 적용한다.[27]",
+          "**Ansible** — SSH 로 서버에 붙어 플레이북 순서대로 설정한다. 에이전트가 필요 없다.[28]",
+          "**Argo CD** — Git 에 적힌 쿠버네티스 설정과 실제 클러스터 상태를 계속 맞춘다.[29]",
+          "**나눠 배포** — 수천 대는 한 번에 바꾸지 않고 몇 대 → 일부 → 전체로 넓힌다 {추론}."
+        ]
+      },
+      "how_far": "대수보다 **'다시 돌려도 안전한가, 실패하면 어디서 멈추나'**를 설명할 수 있는지가 중요합니다 {추론}.",
+      "refs": [1, 27, 28, 29],
+      "study": ["terraform-tutorials"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience troubleshooting hardware and network-layer issues",
+      "short": "디스크·메모리 같은 하드웨어 고장과 네트워크 문제를 직접 찾아 고쳐 봤으면 좋다.",
+      "why": "클라우드가 아니라 자체 서버라서 하드웨어 고장도 이 팀이 먼저 봅니다 {추론}. 같은 Starlink 조직에는 하드웨어·인프라 SRE 자리도 따로 있습니다.[6]",
+      "actually": {
+        "items": [
+          "디스크 오류·메모리 오류 로그를 보고 교체할지 정한다 {추론}.",
+          "패킷이 사라지는 구간을 ping·traceroute·패킷 캡처로 좁힌다 {추론}.",
+          "수집 서버가 측정값을 못 받을 때 방화벽·경로·포트 문제인지 확인한다.[33]"
+        ]
+      },
+      "how_far": "직접 고치는 범위는 팀마다 다를 수 있습니다 — 하드웨어 교체는 데이터센터 쪽, 이 자리는 **고장을 확인하고 넘기는** 쪽일 가능성이 큽니다 {추론}.",
+      "refs": [6, 33]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with containerization technologies (i.e. Docker, Kubernetes)",
+      "short": "도커(프로그램 상자)·쿠버네티스(상자들을 여러 서버에 배치·관리)를 써 봤으면 좋다.",
+      "why": "같은 조직이 온프레미스 쿠버네티스 클러스터를 자동으로 깔고 운영합니다.[2] 관측 서버 수십 개를 쿠버네티스 위에 띄우면 배포·확장이 쉬워집니다 {추론}.",
+      "actually": {
+        "items": [
+          "**도커** — 프로그램과 필요한 것을 이미지 하나로 묶어 어디서나 똑같이 돌린다.[31]",
+          "**쿠버네티스** — 파드(컨테이너 묶음)를 서버들에 배치하고, 죽으면 다시 띄운다.[30]",
+          "**상태 있는 서비스** — 저장소처럼 디스크가 필요한 서비스는 StatefulSet·영구 볼륨으로 띄운다.[30]",
+          "쿠버네티스 자체도 감시 대상이다 — 노드·파드 지표를 익스포터로 모은다.[17][30]"
+        ]
+      },
+      "how_far": "관리형 클러스터가 아니라 **직접 깐 클러스터**(kubeadm 등)를 다뤄 봤으면 이 팀과 더 잘 맞습니다 {추론}.",
+      "refs": [2, 17, 30, 31],
+      "study": ["k8s-docs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Terraform, Ansible, or other infrastructure tools",
+      "short": "Terraform·Ansible 같은 인프라 코드 도구를 써 봤으면 좋다(위 수천 대 자동화 줄과 같은 뜻).",
+      "why": "인프라를 코드로 적어야 검토·되돌리기·재현이 됩니다.[27][28]",
+      "how_far": "위 '수십~수천 대 자동 배포' 줄의 풀이와 같습니다. 둘 중 하나를 실제로 써 본 경험이면 됩니다.[1]",
+      "refs": [1, 27, 28],
+      "study": ["terraform-tutorials"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong networking knowledge of TCP/IP",
+      "short": "TCP/IP(인터넷이 데이터를 주고받는 기본 규칙)를 깊이 알면 좋다.",
+      "why": "관측 데이터는 전부 네트워크로 들어옵니다 — 수집이 끊기면 먼저 네트워크를 봅니다 {추론}. Starlink 자체가 인터넷 서비스입니다.[1]",
+      "actually": {
+        "items": [
+          "TCP 연결 맺기(3-way handshake)·재전송·흐름 제어가 지연과 처리량에 주는 영향.[33]",
+          "연결이 쌓이는 상태(TIME_WAIT 등)와 포트 고갈 {추론}.",
+          "IP 주소·서브넷·경로 — 서버가 왜 다른 서버에 못 닿는지 읽는다 {추론}."
+        ]
+      },
+      "how_far": "패킷 캡처를 열어 **연결이 어디서 멈췄는지** 읽을 수 있으면 충분합니다 {추론}.",
+      "refs": [1, 33],
+      "study": ["tcpip-illustrated"]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communications skills with the ability to communicate with customers, peers, management etc. in both formal and informal situations",
+      "short": "사내 고객(다른 팀)·동료·관리자와 공식·비공식 자리에서 말이 잘 통하면 좋다.",
+      "why": "관측 시스템의 '고객'은 회사 안의 다른 엔지니어 팀입니다 {추론}. 장애 때는 여러 팀에 상황을 알려야 합니다.[13][39]",
+      "actually": {
+        "items": [
+          "장애 중 상황 공유와 장애 뒤 사후 보고서(탓하지 않는 글).[39]",
+          "다른 팀에 '이 지표 라벨을 바꿔 달라'처럼 일을 부탁하는 글 {추론}.",
+          "관리자에게 용량 증설이 왜 필요한지 숫자로 설명 {추론}."
+        ]
+      },
+      "how_far": "영어로 일하는 자리입니다 {추론}. 장애 보고서를 짧고 사실대로 쓰는 연습이 가장 실용적입니다.[39]",
+      "refs": [13, 39]
+    }
+  ],
+  "fit": {
+    "good": [
+      "모니터링을 '쓰는' 쪽이 아니라 **감시 시스템 자체를 키우고 지키는** 일이 재미있는 사람[1]",
+      "클라우드 대신 자체 서버·쿠버네티스를 직접 까는 경험을 원하는 사람[1][2]",
+      "Prometheus 익스포터·경보를 직접 짜 본 사람[1][17]",
+      "세계 최대 위성망 규모의 데이터를 다뤄 보고 싶은 사람[7]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][34]",
+      "연장·주말 근무와 당직이 조건이다[1]",
+      "레드먼드(시애틀 근교) 상주다[1]",
+      "운영 경력 1년(학위 있을 때) 이상이 필요하다 — 개발 경력만으로는 모자랄 수 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Prometheus 메모리가 하루 새 두 배가 됐어요. 무엇부터 보겠어요?",
+      "a": "라벨 조합마다 시계열이 생긴다는 점 — 새로 생긴 라벨·대상부터 찾는지 본다.[19][20]"
+    },
+    {
+      "q": "경보가 하루 수백 개 울리는데 다들 무시해요. 어떻게 정리하겠어요?",
+      "a": "증상 기준 경보와 SLO 소모 속도 경보로 바꾸는 생각을 묻는다.[11][15]"
+    },
+    {
+      "q": "새로 들인 서버 50대 중 3대가 부팅 뒤 클러스터에 안 붙어요. 순서대로 어떻게 보겠어요?",
+      "a": "부팅 순서·설정 자동화·네트워크 — 업무 1번과 우대사항 부팅 줄.[1][25]"
+    },
+    {
+      "q": "관측 저장소 노드 하나가 죽었어요. 경보는 안 울렸어요. 무엇이 문제였을까요?",
+      "a": "감시 시스템 자체를 누가 감시하나 — 이 자리의 핵심 질문 {추론}.[11]"
+    },
+    {
+      "q": "커스텀 익스포터를 만든 경험을 말해 주세요. 지표 이름·라벨은 어떻게 정했나요?",
+      "a": "우대사항에 그대로 있는 줄이다.[1][17][20]"
+    }
+  ],
+  "caveat": "Starlink 관측 인프라 팀의 내부 구조·도구 선택·규모는 공개된 발표가 없습니다. 회사 자료(ITU 발표·지연 개선 자료·투자설명서)와 같은 조직의 다른 공고로 팀이 다루는 규모를 보였고, 도구 설명은 각 도구의 공식 문서, 운영 원칙은 구글 SRE 책으로 '보통 이런 것'을 보였습니다. 시계열 수 계산의 '하나당 지표 50개'는 가정입니다.",
+  "resources": [
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (구글 SRE 책)",
+      "by": "Google · O'Reilly, 2016 (온라인 무료)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "오류 예산·감시·당직·토일·사후 보고서 — 이 공고의 '서비스 전 생애'·당직·개선 줄을 받치는 생각이 다 여기 있다."
+    },
+    {
+      "id": "observability-hanbit",
+      "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+      "by": "채리티 메이저스·리즈 퐁존스·조지 미란다 · 노승헌 옮김 · 한빛미디어, 2024",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/debeuobseu-enjinieoreul-wihan/9791169212519/",
+      "why": "'지표를 모은다'를 넘어 왜 관측 가능성이 필요한지, 큰 규모에서 데이터를 어떻게 다루는지 — 관측 도구 우대 줄의 바탕."
+    },
+    {
+      "id": "prom-up-running",
+      "title": "Prometheus: Up & Running (2판)",
+      "by": "Julien Pivotto · Brian Brazil · O'Reilly, 2023",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+      "why": "Prometheus 메인테이너가 쓴 책. 수집·PromQL·Alertmanager·익스포터 작성까지 — 우대사항 2번 줄을 그대로 채운다."
+    },
+    {
+      "id": "prom-docs",
+      "title": "Prometheus 공식 문서 — Writing exporters · Alertmanager · Naming",
+      "by": "Prometheus 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://prometheus.io/docs/instrumenting/writing_exporters/",
+      "why": "익스포터를 만들 때 지켜야 할 규칙(이름·라벨·단위)과 경보 묶기 — 직접 익스포터를 짤 때 옆에 두는 문서."
+    },
+    {
+      "id": "systems-perf",
+      "title": "Systems Performance (2판)",
+      "by": "Brendan Gregg · Addison-Wesley, 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+      "why": "리눅스 서버의 CPU·메모리·디스크·네트워크 병목을 찾는 방법(USE) — 리눅스 경력·성능 병목 줄."
+    },
+    {
+      "id": "k8s-docs",
+      "title": "쿠버네티스 공식 문서(한국어)",
+      "by": "Kubernetes 프로젝트",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://kubernetes.io/ko/docs/concepts/",
+      "why": "파드·디플로이먼트·스테이트풀셋·영구 볼륨 — 컨테이너 우대 줄과 사내 쿠버네티스 위에 관측 서버를 올리는 일."
+    },
+    {
+      "id": "terraform-tutorials",
+      "title": "HashiCorp Terraform 튜토리얼",
+      "by": "HashiCorp Developer",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://developer.hashicorp.com/terraform/tutorials",
+      "why": "선언형 인프라와 plan·apply 순서를 손으로 익힌다 — 서버 자동화·인프라 도구 줄."
+    },
+    {
+      "id": "bazel-start",
+      "title": "Bazel 시작하기(Getting started)",
+      "by": "Bazel 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://bazel.build/start",
+      "why": "BUILD 파일·타깃·캐시를 작은 프로젝트로 익힌다 — 빌드 도구 우대 줄."
+    },
+    {
+      "id": "tcpip-illustrated",
+      "title": "TCP/IP Illustrated, Volume 1 (2판)",
+      "by": "Kevin R. Fall · W. Richard Stevens · Addison-Wesley, 2011",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.informit.com/store/tcp-ip-illustrated-volume-1-the-protocols-9780321336316",
+      "why": "패킷 캡처로 TCP/IP 가 실제로 어떻게 오가는지 보여 주는 고전 — TCP/IP 우대 줄."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "리눅스와 운영 기초",
+      "time": "2~3주",
+      "goal": "리눅스 서버 한 대의 부팅·서비스·자원 병목을 혼자 읽을 수 있다.",
+      "resources": ["systems-perf", "sre-book"],
+      "task": "가상 머신 두 대를 띄워 한쪽은 fstab 을 일부러 깨서 부팅을 고쳐 보고, 다른 쪽은 부하를 걸어 USE 방법으로 병목을 적어 본다."
+    },
+    {
+      "title": "Prometheus 감시 직접 만들기",
+      "time": "2~3주",
+      "goal": "익스포터를 짜고, 대시보드와 경보를 붙여 경보가 실제로 메신저에 오게 할 수 있다.",
+      "resources": ["prom-up-running", "prom-docs"],
+      "task": "가짜 '위성 100기' 상태를 내는 익스포터를 Python 으로 짜고, Prometheus·Grafana·Alertmanager 를 도커로 띄워 '10분 넘게 응답 없음' 경보를 만든다."
+    },
+    {
+      "title": "인프라를 코드로",
+      "time": "2주",
+      "goal": "서버 여러 대를 코드로 처음부터 다시 만들 수 있다.",
+      "resources": ["terraform-tutorials", "k8s-docs"],
+      "task": "Ansible 로 가상 서버 3대에 같은 설정을 깔고, 그 위에 kubeadm 으로 작은 쿠버네티스를 만들어 2단계의 감시 스택을 옮긴다."
+    },
+    {
+      "title": "규모 키우기",
+      "time": "2~3주",
+      "goal": "Prometheus 한 대로 모자랄 때 무엇을 나누는지 설명하고 직접 해 볼 수 있다.",
+      "resources": ["observability-hanbit", "prom-docs"],
+      "task": "익스포터의 라벨을 늘려 시계열을 10배로 만든 뒤 Prometheus 메모리를 재고, VictoriaMetrics 나 Mimir 로 원격 저장을 붙여 전후를 비교해 글로 남긴다."
+    },
+    {
+      "title": "배포·빌드 흐름",
+      "time": "1~2주",
+      "goal": "변경이 빌드·시험·배포·감시로 이어지는 흐름을 만들고 숫자로 보여 줄 수 있다.",
+      "resources": ["bazel-start", "tcpip-illustrated"],
+      "task": "작은 Go 익스포터를 Bazel 로 빌드하는 CI 를 만들고, 빌드 시간·성공률을 2단계의 Prometheus 로 보내 대시보드에 그린다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 기본급 **Level 1 연 14만~16만 5천 달러, Level 2 연 16만~20만 달러**(레드먼드).",
+    "rows": [
+      {
+        "label": "이 공고 · Level 1",
+        "value": "연 $140,000 ~ $165,000",
+        "amount": 19250,
+        "basis": "공고 · 2026년",
+        "note": "공고 원문의 기본급 범위. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "이 공고 · Level 2",
+        "value": "연 $160,000 ~ $200,000",
+        "amount": 22000,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 두 번째 등급. 막대는 하한 [1]"
+      },
+      {
+        "label": "Software Engineer, DevOps (Starlink) · 레드먼드",
+        "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 조직의 개발 운영 자리. 막대는 하한 [3]"
+      },
+      {
+        "label": "Site Reliability Engineer (Starlink) · 호손",
+        "value": "연 $135,000 ~ $195,000 (Level 1~2)",
+        "amount": 18563,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "Starlink 서비스 SRE. 캘리포니아 근무. 막대는 하한 [5]"
+      },
+      {
+        "label": "Sr. Hardware / Infrastructure SRE (Starlink) · 레드먼드 Level 3",
+        "value": "연 $165,000 ~ $230,000",
+        "amount": 22688,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 레드먼드 인프라 SRE 의 선임 등급(학사+5년). 막대는 하한 [6]"
+      }
+    ],
+    "how": "워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 이 공고에도 숫자가 있습니다 [38]. 실제 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 공고가 적었습니다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [1]. 회사 평균 급여 공시는 투자설명서에 없어 싣지 않았습니다 [10]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다" },
+      { "name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다" },
+      { "name": "건강보험", "detail": "의료·안과·치과 보장" },
+      { "name": "퇴직연금", "detail": "401(k) 제도" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직" },
+      { "name": "병가", "detail": "워싱턴주 직원은 주·연방 법에 맞춰 유급 병가를 적립" },
+      { "name": "통근 셔틀", "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 평일 왕복 회사 셔틀" },
+      { "name": "그 밖", "detail": "여러 할인과 혜택" }
+    ],
+    "note": "이 공고의 복리후생 문단을 옮겼다(2026-12 수집) [1]. 금액·조건의 세부는 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [37]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002", "kind": "posting", "date": "2026-12-12 처음 수집", "note": "관측 시스템 인프라 담당, 업무 9·자격 8·우대 16, Level 1~2 기본급, 복리후생(레드먼드 셔틀), ITAR" },
+    { "n": 2, "title": "SpaceX 채용 · Kubernetes Platform Infrastructure Engineer (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8573281002", "kind": "posting", "date": "2026-12-08 처음 수집", "note": "같은 조직 소개 문단 — SRE·DevOps·사내 쿠버네티스 플랫폼, 온프레미스 쿠버네티스 클러스터 자동 배포" },
+    { "n": 3, "title": "SpaceX 채용 · Software Engineer, DevOps (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8573204002", "kind": "posting", "date": "2026-12-13 처음 수집", "note": "빠른 개발 속도를 받치는 팀, 가상·하드웨어 연결·궤도 시험 검증, CI·출시 감시, Level 1~2 $125,000~$175,000" },
+    { "n": 4, "title": "SpaceX 채용 · Software Engineer, Network Observability (Starlink) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8577262002", "kind": "posting", "date": "2026-12-14 처음 수집", "note": "위성·단말·게이트웨이·지상 설비의 원시 텔레메트리를 실시간으로 받는 파이프라인, 한 주씩 돌아가는 당직" },
+    { "n": 5, "title": "SpaceX 채용 · Site Reliability Engineer (Starlink) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8886620002", "kind": "posting", "date": "2026-12-12 처음 수집", "note": "분산 시스템 샤딩·여러 데이터센터 이중화, 배포·감시·경보 인프라, Level 1~2 $135,000~$195,000" },
+    { "n": 6, "title": "SpaceX 채용 · Sr. Hardware / Infrastructure Site Reliability Engineer (Starlink) (Redmond, WA)", "url": "https://boards.greenhouse.io/spacex/jobs/8573251002", "kind": "posting", "date": "2026-12-16 수집", "note": "Level 3 $165,000~$230,000 · 학사+5년 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 7, "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)", "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf", "kind": "company", "date": "2025-12", "note": "고객 800만 이상·위성 9,000기 이상, 라우터에서 15초마다 측정 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 8, "title": "Starlink · Improving Starlink's Latency", "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf", "kind": "company", "note": "2024년 게이트웨이 소프트웨어 75번 배포, 게이트웨이→PoP 지상 구간 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 9, "title": "ISPreview · Starlink says global broadband outage caused by internal software failure", "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html", "kind": "news", "date": "2025-07", "note": "Starlink 엔지니어링 부사장 — 핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간" },
+    { "n": 10, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "company", "note": "가입자·시장 수, 정부 고객, ITAR/EAR, 직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처" },
+    { "n": 11, "title": "Google SRE Book · Monitoring Distributed Systems", "url": "https://sre.google/sre-book/monitoring-distributed-systems/", "kind": "reference", "note": "네 가지 황금 신호, 증상 기준 경보" },
+    { "n": 12, "title": "Google SRE Book · Embracing Risk", "url": "https://sre.google/sre-book/embracing-risk/", "kind": "reference", "note": "가용성 목표와 오류 예산" },
+    { "n": 13, "title": "Google SRE Book · Being On-Call", "url": "https://sre.google/sre-book/being-on-call/", "kind": "reference", "note": "당직 부담 제한 — 구글의 방식, SpaceX 규칙 아님" },
+    { "n": 14, "title": "Google SRE Book · Eliminating Toil", "url": "https://sre.google/sre-book/eliminating-toil/", "kind": "reference" },
+    { "n": 15, "title": "Google SRE Workbook · Alerting on SLOs", "url": "https://sre.google/workbook/alerting-on-slos/", "kind": "reference", "note": "오류 예산 소모 속도 경보" },
+    { "n": 16, "title": "Prometheus · Overview", "url": "https://prometheus.io/docs/introduction/overview/", "kind": "reference", "note": "긁어 가는(pull) 수집, 시계열 저장, PromQL, 로컬 저장" },
+    { "n": 17, "title": "Prometheus · Writing exporters", "url": "https://prometheus.io/docs/instrumenting/writing_exporters/", "kind": "reference" },
+    { "n": 18, "title": "Prometheus · Alertmanager", "url": "https://prometheus.io/docs/alerting/latest/alertmanager/", "kind": "reference", "note": "묶기·억제·조용히 하기·보내기" },
+    { "n": 19, "title": "Prometheus · Data model", "url": "https://prometheus.io/docs/concepts/data_model/", "kind": "reference", "note": "지표 이름 + 라벨 조합 = 시계열 하나" },
+    { "n": 20, "title": "Prometheus · Metric and label naming", "url": "https://prometheus.io/docs/practices/naming/", "kind": "reference", "note": "값이 많은 차원(사용자 id 등)을 라벨에 넣지 말라는 주의" },
+    { "n": 21, "title": "Grafana Mimir 문서", "url": "https://grafana.com/docs/mimir/latest/", "kind": "reference", "note": "Prometheus 용 수평 확장 장기 저장소" },
+    { "n": 22, "title": "Grafana Loki 문서", "url": "https://grafana.com/docs/loki/latest/", "kind": "reference", "note": "라벨만 색인하는 로그 저장소" },
+    { "n": 23, "title": "VictoriaMetrics 문서", "url": "https://docs.victoriametrics.com/", "kind": "reference", "note": "Prometheus 호환 시계열 저장소, 단일·클러스터판" },
+    { "n": 24, "title": "ClickHouse 문서", "url": "https://clickhouse.com/docs", "kind": "reference", "note": "열 지향 분석 데이터베이스" },
+    { "n": 25, "title": "systemd · bootup(7)", "url": "https://www.freedesktop.org/software/systemd/man/latest/bootup.html", "kind": "reference", "note": "펌웨어 → 부트로더 → 커널·initrd → systemd 목표" },
+    { "n": 26, "title": "Bazel · Intro to Bazel", "url": "https://bazel.build/about/intro", "kind": "reference", "note": "바뀐 부분만 다시 빌드, 캐시·원격 실행" },
+    { "n": 27, "title": "HashiCorp · What is Terraform?", "url": "https://developer.hashicorp.com/terraform/intro", "kind": "reference" },
+    { "n": 28, "title": "Ansible 문서", "url": "https://docs.ansible.com/", "kind": "reference", "note": "에이전트 없는 SSH 설정 자동화, 인벤토리·플레이북" },
+    { "n": 29, "title": "Argo CD 문서", "url": "https://argo-cd.readthedocs.io/en/stable/", "kind": "reference", "note": "Git 에 적힌 상태로 쿠버네티스를 맞추는 GitOps 도구" },
+    { "n": 30, "title": "Kubernetes 문서 · Concepts", "url": "https://kubernetes.io/docs/concepts/", "kind": "reference" },
+    { "n": 31, "title": "Docker 문서 · Docker overview", "url": "https://docs.docker.com/get-started/docker-overview/", "kind": "reference" },
+    { "n": 32, "title": "Brendan Gregg · The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "reference", "note": "자원마다 사용률·포화·오류" },
+    { "n": 33, "title": "RFC 9293 · Transmission Control Protocol (TCP)", "url": "https://www.rfc-editor.org/rfc/rfc9293", "kind": "reference" },
+    { "n": 34, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출(간주 수출)" },
+    { "n": 35, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference" },
+    { "n": 36, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치 의무" },
+    { "n": 37, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053" },
+    { "n": 38, "title": "Washington L&I · Equal Pay and Opportunities Act", "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/", "kind": "reference", "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기" },
+    { "n": 39, "title": "Google SRE Book · Postmortem Culture: Learning from Failure", "url": "https://sre.google/sre-book/postmortem-culture/", "kind": "reference" },
+    { "n": 41, "title": "Grafana 문서", "url": "https://grafana.com/docs/grafana/latest/", "kind": "reference", "note": "시계열 대시보드·경보" }
+  ]
+}
