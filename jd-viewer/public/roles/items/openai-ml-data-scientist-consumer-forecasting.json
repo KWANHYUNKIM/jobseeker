@@ -1,0 +1,970 @@
+{
+ "id": "openai-ml-data-scientist-consumer-forecasting",
+ "company": "OpenAI",
+ "role": "머신러닝 데이터 과학자 — 소비자 예측",
+ "team": "Strategic Finance 안의 Data Science · 예측(Forecasting) 기둥 — 제품·엔지니어링·영업(GTM)·재무 리더를 상대한다",
+ "jobs": [
+  "ats-ashby:OpenAI:0ca02747-5c97-432b-95c5-4b9099bce992"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT 의 **사용자 수(DAU·WAU)·매출·고객 생애 가치(LTV)·연산 사용량·수익성**이 앞으로 어떻게 될지 맞히는 예측 모델을 만들고, 그 숫자가 회사 계획·가격·투자 결정에 쓰이게 하는 자리입니다.[1]",
+  "env": "OpenAI 재무 책임자는 매출이 **쓸 수 있는 연산량을 그대로 따라간다**고 밝혔고(연산 2023 0.2GW → 2025 약 1.9GW, 연 매출 규모 $2B → $20B+), 연산 계약은 몇 년 앞서 맺어야 해서 수요 예측이 곧 투자 판단입니다.[3] 이 공고는 2026-10-22 게시, 샌프란시스코 주 3일 출근, 기본급 연 $347K~$445K 입니다.[2]",
+  "oneline": "**예측 기둥을 처음 세우는 시니어 자리**. 모델 하나를 잘 맞히는 것보다 '맞았나 확인하고, 틀린 이유를 설명하고, 누구나 꺼내 쓰게' 하는 체계를 짓는 일이 큽니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build statistical and machine learning models to solve forecasting needs across product, finance, infrastructure, and GTM domains.",
+   "short": "제품·재무·인프라·영업 쪽에서 '앞으로 얼마나'를 묻는 질문마다 통계·머신러닝 예측 모델을 만드는 일.",
+   "why": "공고는 이 팀이 사용자 증가·매출·연산 인프라 등을 아우르는 예측 역량을 짓고 있다고 적었습니다.[1] OpenAI 는 연산을 몇 년 앞서 계약하는데 성장이 고르지 않아 연산이 사용량을 앞서기도, 뒤처지기도 한다고 밝혔습니다 — 예측이 틀리면 돈이 남거나 사용자를 놓칩니다.[3]",
+   "actually": {
+    "intro": "네 영역은 묻는 숫자와 쓰는 방법이 다릅니다. OpenAI 안의 실제 모델은 공개되지 않았고, 아래는 같은 회사 공고와 예측 교과서로 본 '보통 이런 것'입니다.[10] {추론}",
+    "items": [
+     "**제품** — 일·주간 활성 사용자(DAU·WAU), 기능별 사용량. 요일·방학·출시 같은 날짜 효과가 크다.{추론}",
+     "**재무** — 구독자 수·월 매출·이익. 같은 Strategic Finance 공고는 예산·예측·실적 대조를 맡는다고 적었다.[7]",
+     "**인프라** — GPU 시간·토큰 처리량. 같은 회사 용량 분석 공고는 예측이 부족을 가리킬 때 수요가 늘었는지, 공급이 늦었는지를 갈라야 한다고 적었다.[9]",
+     "**영업(GTM)** — 기업 고객의 사용량(consumption) 예측. 같은 회사 공고는 클라우드 채널의 소비 예측을 실제와 비교하고 가장 큰 빗나감을 설명하라고 적었다.[5]",
+     "**방법 고르기** — 과거가 길고 규칙적이면 통계 모델(지수평활·ARIMA), 영향 요인이 많으면 머신러닝(그래디언트 부스팅), 새 제품처럼 과거가 짧으면 가정 기반 모델.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가장 단순한 예측부터 이겨야 한다 (가상 DAU, 직접 돌린 출력)",
+     "body": "요일 효과가 있는 20주치 가상 DAU 에서 마지막 2주를 숨기고 맞혀 봤습니다. '지난주 같은 요일'만 써도 오차가 1.42% 로 떨어집니다 — 복잡한 모델은 이 기준선(baseline)을 넘을 때만 의미가 있습니다.[10]",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\ndays = np.arange(140)                       # 20주치 가상 DAU (단위: 백만)\nweek = np.array([1.00, 1.02, 1.03, 1.03, 1.00, 0.90, 0.88])\ndau = (100 + 0.15 * days) * week[days % 7] + rng.normal(0, 0.8, 140)\ntrain, test = dau[:126], dau[126:]          # 마지막 2주는 숨겨 두고 맞혀 본다\nnaive = np.repeat(train[-1], 14)            # 어제 값 그대로\nsnaive = np.tile(train[-7:], 2)             # 지난주 같은 요일 값\ngrowth = (train[-7:].mean() - train[-14:-7].mean())\nsnaive_drift = snaive + growth * np.repeat([1, 2], 7)  # 지난주 + 주간 증가분\ndef mape(f): return np.mean(np.abs(f - test) / test) * 100\nfor name, f in [(\"어제 값\", naive), (\"지난주 같은 요일\", snaive), (\"지난주 + 증가분\", snaive_drift)]:\n    print(f\"{name:12s} 오차율(MAPE) {mape(f):.2f}%\")\n# 어제 값         오차율(MAPE) 11.26%\n# 지난주 같은 요일    오차율(MAPE) 1.42%\n# 지난주 + 증가분    오차율(MAPE) 0.91%"
+    }
+   ],
+   "how_far": "무엇을 예측할지는 재무·제품 리더가 묻고, 이 자리는 **질문에 맞는 방법을 고르고 '단순한 기준선보다 얼마나 나은가'로 모델을 증명**합니다. 같은 회사 공고도 예측을 단순 기준선과 견줘 평가할 줄 아는 사람을 찾습니다.[5] {추론}",
+   "refs": [
+    1,
+    3,
+    5,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "fpp3",
+    "nielsen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the end-to-end modeling lifecycle, including scoping, feature engineering, model development and prototyping, experimentation, deployment, monitoring, and explainability.",
+   "short": "문제 정하기부터 변수 만들기·모델·실험·배포·감시·설명까지 예측 모델의 처음과 끝을 혼자 책임지는 일.",
+   "why": "공고는 이 자리를 예측 기둥의 **창립 멤버**로 소개합니다 — 넘겨받을 파이프라인이 없습니다.[1] 같은 Data Science 부서의 머신러닝 공고도 문제 정의·데이터 준비부터 출시 평가까지 한 사람이 맡는다고 적었습니다.[6]",
+   "flows": [
+    {
+     "caption": "예측 모델의 한 바퀴 {추론}",
+     "steps": [
+      "범위 · 누가 어떤 결정에 쓰나, 얼마나 앞을, 얼마나 자주",
+      "변수 · 요일·휴일·출시일·가격 변경·마케팅",
+      "모델 · 기준선 → 통계 → 머신러닝",
+      "검증 · 과거 시점으로 돌아가 다시 맞혀 보기(백테스트)",
+      "배포 · 정해진 시각에 자동으로 돌고 표에 쌓기",
+      "감시 · 실제와 비교, 빗나가면 알림",
+      "설명 · 이번 예측이 지난번과 왜 다른가"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "items": [
+     "**범위 정하기** — '다음 분기 매출'과 '다음 주 GPU 수요'는 필요한 정확도·주기가 다르다. 쓰는 사람의 결정에서 거꾸로 정한다.[6] {추론}",
+     "**변수 만들기** — 날짜 효과·출시일·가격 변경을 변수로 넣는다. Meta 의 Prophet 논문은 휴일·사건을 따로 넣을 수 있게 설계한 이유를 설명한다.[11]",
+     "**백테스트** — 과거 여러 시점에서 그때까지의 데이터만으로 예측해 보고 오차를 모은다(시계열 교차검증).[10]",
+     "**감시·설명** — 배포 뒤에는 실제와의 차이를 매주 보고, 크게 틀린 이유를 적는다.[5]"
+    ]
+   },
+   "how_far": "모델을 서비스에 올리는 기반(스케줄러·서버)은 엔지니어와 나누지만, **예측이 매일 제대로 나오고 있는지는 이 자리가 책임**집니다. 같은 부서 공고는 dbt·Airflow 같은 도구로 예측 작업을 직접 걸어 두는 일을 요건으로 적었습니다.[6]",
+   "refs": [
+    1,
+    5,
+    6,
+    10,
+    11
+   ],
+   "study": [
+    "fpp3",
+    "prophet-paper"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and productionize scalable, interpretable forecasts for user growth, monetization, compute load, customer lifetime value, and profitability.",
+   "short": "사용자 증가·수익화·연산 부하·고객 생애 가치·수익성 예측을 '많이, 설명 가능하게' 매일 돌게 만드는 일.",
+   "why": "다섯 숫자는 서로 묶여 있습니다 — OpenAI 는 연산이 늘면 모델이 좋아지고, 사용자가 늘고, 매출이 늘어 다시 연산을 사는 바퀴로 회사를 설명합니다.[3][4] 그래서 사용자 예측이 틀리면 연산·수익성 예측도 같이 틀립니다.{추론}",
+   "actually": {
+    "items": [
+     "**사용자 증가** — 주간 활성 사용자 9억 명 이상(2026-03 발표)처럼 큰 숫자를 나라·요금제·기기별로 쪼개 예측하고 합이 맞게 맞춘다(계층 예측 조정).[4][10]",
+     "**수익화** — 사용자 × 유료 비율 × 1명당 매출로 나눠 각 칸을 따로 예측한다(아래 예). 광고 시험은 6주 안에 연 매출 규모 $1억을 넘겼다고 발표됐다.[4]",
+     "**연산 부하** — 사용량 × 요청당 토큰 × 토큰당 연산. API 는 분당 150억 토큰 넘게 처리한다고 밝혔다.[4]",
+     "**고객 생애 가치(LTV)** — 가입 달별 무리(코호트)가 몇 달 남고 얼마를 내나로 추정한다. 같은 부서 공고가 유지·LTV 모델을 업무로 적었다.[6]",
+     "**수익성** — 매출 − 연산비. OpenAI 는 사용률이 오르고 토큰당 비용이 내려가면 이익률이 커진다고 설명한다.[4]",
+     "**'설명 가능하게'** — 예측값 하나보다 '어느 조각이 얼마나 움직였나'를 보이는 구조. 머신러닝 모델은 SHAP 같은 기여도 분해를 붙인다.[18]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "매출을 조각으로 나눠 가정 하나씩 흔들기 (가상 숫자, 직접 돌린 출력)",
+     "body": "세 칸 중 어느 가정이 매출을 가장 크게 흔드는지 보입니다. 여기서는 유료 비율 1%p 가 주간 사용자 1억 명과 비슷한 무게입니다 — 경영진이 '무엇을 더 정확히 알아야 하나'를 고를 수 있게 됩니다.{추론}",
+     "lang": "python",
+     "code": "# 월 매출 = 주간 사용자 × 유료 비율 × 유료 1명당 월 매출 — 가정 하나씩 흔들어 보기 (가상 숫자)\nbase = {\"wau\": 900e6, \"paid\": 0.055, \"arpu\": 24.0}\ndef revenue(p): return p[\"wau\"] * p[\"paid\"] * p[\"arpu\"]\nprint(f\"기준 월 매출 ${revenue(base)/1e9:.2f}B\")\ncases = [(\"주간 사용자\", \"wau\", 850e6, 1000e6, \"{:.0f}M\", 1e6),\n         (\"유료 비율\", \"paid\", 0.050, 0.060, \"{:.1f}%\", 0.01),\n         (\"1명당 월 매출\", \"arpu\", 22.0, 26.0, \"${:.0f}\", 1)]\nfor label, k, lo, hi, fmt, unit in cases:\n    a, b = revenue({**base, k: lo}), revenue({**base, k: hi})\n    print(f\"  {label} {fmt.format(lo/unit)}~{fmt.format(hi/unit)} -> ${a/1e9:.2f}B ~ ${b/1e9:.2f}B\")\n# 기준 월 매출 $1.19B\n#   주간 사용자 850M~1000M -> $1.12B ~ $1.32B\n#   유료 비율 5.0%~6.0% -> $1.08B ~ $1.30B\n#   1명당 월 매출 $22~$26 -> $1.09B ~ $1.29B"
+    }
+   ],
+   "how_far": "'scalable'은 숫자 하나가 아니라 **나라·요금제·제품별 수백~수천 개 시계열을 한꺼번에** 돌린다는 뜻으로 읽힙니다.{추론} 오픈소스 StatsForecast 처럼 많은 시계열을 빠르게 돌리는 도구를 써 본 정도면 출발선입니다.[14] {추론}",
+   "refs": [
+    3,
+    4,
+    6,
+    10,
+    14,
+    18
+   ],
+   "study": [
+    "fpp3",
+    "statsforecast",
+    "shap"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to self-service forecasting tools and internal platforms, enabling teams across OpenAI to access and act on real-time predictions.",
+   "short": "다른 팀이 데이터 과학자에게 묻지 않고도 최신 예측을 직접 꺼내 보고 쓰게 하는 사내 도구를 만드는 일.",
+   "why": "공고는 '사용량 기반의 점점 복잡해지는 세상'에서 사업 흐름을 내다보려고 **확장 가능한 예측 인프라**를 짓는다고 적었습니다.[1] OpenAI 는 업무용 구독에도 사용량 기반 과금을 붙였다고 밝혀, 매출이 날마다 쓰는 양에 따라 움직입니다.[3]",
+   "actually": {
+    "items": [
+     "**예측 표 하나로 모으기** — 날짜·지표·조각(나라·요금제)·예측값·구간·모델 판을 한 표에 쌓아, 누구나 SQL 이나 대시보드로 본다.{추론}",
+     "**가정 바꿔 보기 화면** — '가격을 올리면', '출시가 한 달 밀리면' 같은 가정을 넣고 예측을 다시 받는 시나리오 도구. 같은 Strategic Finance 공고들은 가격·출시 시나리오 모델링을 업무로 적었다.[7][8]",
+     "**같은 숫자 쓰기** — 같은 회사 용량 분석 공고는 검증된 같은 데이터를 계획 도구·예측·재무 보고에 같이 쓰게 하라고 적었다.[9]",
+     "**'실시간'의 현실** — 매출·사용량이 거의 실시간으로 쌓여도 예측은 보통 하루·한 시간 단위로 다시 돈다.{추론}"
+    ]
+   },
+   "how_far": "공고 표현이 'Contribute to'입니다 — 플랫폼은 엔지니어와 같이 만들고, 이 자리는 **예측 모델·지표 정의·가정 목록이 도구 안에서 틀리지 않게** 맡습니다.[1] {추론}",
+   "refs": [
+    1,
+    3,
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "statsforecast"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Research and evaluate emerging tools and techniques in the forecasting space, such as TimeGPT, large language model extensions, causal forecasting, and hybrid approaches.",
+   "short": "TimeGPT 같은 시계열 기반 모델·LLM 활용·인과 예측·혼합 방식을 직접 시험해 써 볼 만한지 판단하는 일.",
+   "why": "OpenAI 는 AI 회사라 예측 분야의 새 AI 방법을 먼저 시험해 볼 위치에 있고, 공고가 그 이름들을 직접 적었습니다.[1] 다만 새 방법이 기존 통계 모델보다 나은지는 데이터마다 다르므로 직접 견줘야 합니다.[12][13] {추론}",
+   "actually": {
+    "items": [
+     "**TimeGPT** — Nixtla 가 많은 시계열로 미리 학습시켜 추가 학습 없이 바로 예측하게 한 트랜스포머 모델(2023 논문).[12]",
+     "**Chronos** — Amazon 연구진이 시계열 값을 낱말처럼 바꿔 언어 모델 구조로 학습시킨 공개 모델(2024 논문).[13]",
+     "**LLM 확장** — 숫자 예측 자체보다 출시 공지·정책 변경 같은 글을 변수로 바꾸거나, 예측 결과를 문장으로 설명하는 데 쓰는 갈래.{추론}",
+     "**인과 예측** — '가격을 바꾸면 사용자가 어떻게 되나'처럼 개입의 효과를 넣은 예측. 단순 상관으로 만든 예측은 개입을 하면 깨진다.[15]",
+     "**혼합(hybrid)** — 통계 모델로 추세·계절을 잡고 머신러닝으로 남은 오차를 맞히는 식. 큰 예측 대회에서도 섞은 방법이 자주 상위권이었다고 교과서가 정리한다.[10] {추론}"
+    ]
+   },
+   "how_far": "새 도구를 들이자고 말하려면 **우리 데이터로 백테스트해 기존 모델·기준선과 오차를 나란히 보여 주는 것**까지가 이 줄의 몫입니다.{추론} 논문 성능 표만으로 정하지 않습니다.",
+   "refs": [
+    1,
+    10,
+    12,
+    13,
+    15
+   ],
+   "study": [
+    "timegpt",
+    "chronos",
+    "facure-free"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive strategic insight generation by translating technical outputs into business-aligned recommendations and decision frameworks.",
+   "short": "예측 숫자를 '그래서 무엇을 하자'는 권고와 판단 기준으로 바꿔 경영진에게 주는 일.",
+   "why": "공고는 이 팀의 모델이 계획·가격·운영 효율·성장 전략과 **핵심 투자 결정**의 바탕이 된다고 적었습니다.[1] OpenAI 는 자본을 '실제 수요 신호에 맞춰 나눠서' 투입한다고 밝혀, 예측이 곧 투자 신호입니다.[3]",
+   "actually": {
+    "items": [
+     "**결정 틀** — '예측의 하단이 이 선 밑이면 연산 계약을 미룬다'처럼 숫자와 행동을 미리 묶어 둔다.{추론}",
+     "**구간으로 말하기** — '다음 분기 매출 $X' 대신 '80% 확률로 $A~$B, 가장 큰 불확실성은 유료 비율'.[10]",
+     "**시나리오** — 같은 회사 GTM 재무 공고는 인원·채용 속도·생산성·지출이 성장과 수익에 주는 영향을 모델링해 투자처를 권하라고 적었다.[8]",
+     "**핵심 지표로 줄이기** — Strategic Finance 공고는 사업·비용 동인을 몇 개의 핵심 지표로 압축하라고 적었다.[7]"
+    ]
+   },
+   "how_far": "결정은 리더가 합니다. 이 자리는 **'무엇이 바뀌면 권고가 바뀌나'까지 적은 한 쪽짜리 권고**를 냅니다. 같은 회사 공고는 질문이 남아 있어도 권고하고, 무엇이 생각을 바꿀지 설명하는 사람을 찾는다고 적었습니다.[5]",
+   "refs": [
+    1,
+    3,
+    5,
+    7,
+    8,
+    10
+   ],
+   "study": [
+    "swd",
+    "fpp3"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with cross-functional teams to ensure forecasts are well-integrated into planning processes, experimentation workflows, and executive decision-making.",
+   "short": "예측이 연간 계획·실험·경영 회의에 실제로 쓰이도록 여러 팀과 붙어 일하는 일.",
+   "why": "공고는 제품 매니저·연구자·엔지니어·재무 리더와 함께 일하는 **매우 교차 기능적인** 자리라고 적었습니다.[1] 예측이 계획 회의에 안 들어가면 아무리 정확해도 쓸모가 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "**계획 과정** — 연간·분기 계획의 '기준 전망'을 예측 모델이 내고, 각 팀 목표가 그 위에 얹힌다. GTM 재무 공고는 지역별 계획을 전사 목표와 맞추는 일을 적었다.[8]",
+     "**실험과 잇기** — 실험으로 잰 효과(예: 새 기능이 유지율 +1%p)를 예측의 가정에 반영하고, 반대로 예측을 실험 결과 해석의 기준선으로 쓴다.[17] {추론}",
+     "**실적 대조** — 계획 대비 실적을 맞춰 보고 차이를 설명한다. 제품 재무 공고가 이 일을 업무로 적었다.[7]"
+    ]
+   },
+   "how_far": "회의를 주관하는 것은 재무·운영 쪽이고, 이 자리는 **예측이 언제·어떤 모양으로 들어가야 계획에 쓰이는지 맞춰 주는** 데까지입니다.{추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    17
+   ],
+   "study": [
+    "kohavi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Advanced degree (MS or PhD) in a quantitative field (e.g., Statistics, Computer Science, Economics, Operations Research).",
+   "short": "통계·컴퓨터과학·경제·운영과학 같은 계량 분야 석사 이상.",
+   "why": "예측은 불확실성을 다루는 통계 지식이 바탕이고, 공고가 예로 든 네 분야는 시계열·최적화·계량경제를 배우는 곳입니다.[1] {추론}",
+   "how_far": "공고의 머리말이 'You might thrive in this role if you have'입니다 — 필수 조건이라기보다 잘 맞는 사람의 모습입니다.[1] 학위가 없다면 **같은 깊이의 예측 실무 결과물**(공개 대회·논문·배포 사례)로 보여 줘야 합니다.{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "7+ years of experience in applied data science, with deep hands-on exposure to forecasting, predictive modeling, or marketplace systems.",
+   "short": "응용 데이터 과학 7년 이상, 그중 예측·예측 모델링·마켓플레이스를 깊게 직접 해 본 경험.",
+   "why": "예측 기둥을 **이끌** 시니어를 찾는 공고라 길잡이 없이 일해 본 기간을 봅니다.[1] 같은 급여 범위($347K~$445K)의 다른 데이터 과학 공고들과 같은 급입니다.[2]",
+   "how_far": "'마켓플레이스'가 들어간 것은 수요·공급을 같이 맞혀 본 경험(배달·숙박·광고·클라우드 용량)도 인정한다는 뜻으로 읽힙니다.{추론} 한국이라면 커머스 수요 예측·배달 수요 예측·통신·전력 수요 예측 경험이 가깝습니다.{추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Expertise in time-series forecasting techniques and practical understanding of model trade-offs across performance, explainability, and scalability.",
+   "short": "시계열 예측 기법에 깊고, 정확도·설명 가능성·확장성 사이에서 무엇을 내줄지 실제로 판단할 수 있어야 한다.",
+   "why": "업무 줄이 '확장 가능하고 설명 가능한' 예측을 요구합니다.[1] 정확도만 좇으면 경영진이 믿지 못하고, 설명만 좇으면 틀립니다.{추론}",
+   "level": {
+    "basic": "추세·계절 분해 · 지수평활 · ARIMA · 기준선(지난주 같은 요일) · MAPE·MASE 같은 오차 지표",
+    "work": "시계열 교차검증(백테스트) · 휴일·사건 변수 · 그래디언트 부스팅 예측 · 예측 구간",
+    "team": "계층 예측 조정(나라 합 = 전체) · 수천 개 시계열 동시 예측 · 파운데이션 모델과의 비교 · 인과 가정을 넣은 시나리오"
+   },
+   "actually": {
+    "items": [
+     "**정확도 vs 설명** — 지수평활은 '추세 +x, 계절 ×y'로 바로 읽히고, 부스팅 모델은 더 맞혀도 기여도 분해를 따로 붙여야 한다.[10][18]",
+     "**정확도 vs 확장성** — 시계열마다 사람이 손보는 모델은 수천 개로 못 늘린다. 자동 모델 선택으로 넓히고 중요한 몇 개만 손본다.[11][14]",
+     "**짧은 과거** — 새 제품은 과거가 몇 주뿐이라 통계 모델보다 비슷한 제품의 궤적·가정 기반 모델이 낫다.[10] {추론}"
+    ]
+   },
+   "refs": [
+    1,
+    10,
+    11,
+    14,
+    18
+   ],
+   "study": [
+    "fpp3",
+    "nielsen-ko",
+    "prophet-paper"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proficiency in Python, SQL, and tools such as scikit-learn, PyTorch/TensorFlow, and forecasting libraries.",
+   "short": "Python·SQL 은 손에 익어야 하고, scikit-learn·PyTorch/TensorFlow·예측 라이브러리를 다뤄 봤어야 한다.",
+   "why": "같은 Data Science 부서 공고들도 모두 Python 과 SQL 을 요구합니다.[5][6] 예측 데이터는 이벤트 로그·결제 기록에서 SQL 로 뽑아 와야 합니다.{추론}",
+   "level": {
+    "basic": "SQL 로 일·주별 집계와 코호트 표 · pandas 날짜 인덱스 · scikit-learn 회귀",
+    "work": "statsmodels·Prophet·StatsForecast 같은 예측 라이브러리 · 시계열 교차검증 · 결측·이상치 처리",
+    "team": "PyTorch 로 신경망 예측이나 파운데이션 모델 미세조정 · 예측 작업을 스케줄러에 걸어 매일 돌리기"
+   },
+   "actually": {
+    "items": [
+     "**SQL** — 불완전한 데이터들을 잇고, 분석 단위를 고르고, 합계를 개별 고객 값으로 검산한다고 같은 회사 공고가 적었다.[5]",
+     "**예측 라이브러리** — statsmodels(지수평활·STL), Prophet(휴일·변화점), StatsForecast(많은 시계열 빠르게).[11][14][16]",
+     "**PyTorch/TensorFlow** — 신경망 예측이나 Chronos 같은 공개 사전학습 모델을 돌릴 때.[13]"
+    ]
+   },
+   "refs": [
+    5,
+    6,
+    11,
+    13,
+    14,
+    16
+   ],
+   "study": [
+    "stl",
+    "statsforecast",
+    "prophet-paper"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Demonstrated experience with model monitoring, debugging, and long-term maintenance in production environments.",
+   "short": "배포한 예측 모델이 틀려 가는 것을 잡아내고, 고치고, 오래 돌려 본 경험.",
+   "why": "예측은 세상이 바뀌면 조용히 틀립니다 — 새 모델 출시·가격 변경 하나로 사용 패턴이 바뀝니다.{추론} 같은 회사 공고는 예측을 같은 기간의 실제와 비교하고 가장 큰 빗나감을 설명해 다음 예측을 고치라고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**구간 적중률** — 80% 구간이라면 실제가 그 안에 80% 쯤 들어와야 한다. 갑자기 떨어지면 세상이 바뀐 것이다(아래 예).[10]",
+     "**연속 빗나감 알림** — 하루 빗나감은 소음, 며칠 연속 같은 쪽으로 빗나가면 신호.{추론}",
+     "**원인 가르기** — 데이터가 늦게 들어왔나(파이프라인), 사건이 있었나(출시), 모델이 낡았나. 용량 분석 공고는 누락·지연·충돌 기록을 자동 검사하라고 적었다.[9]",
+     "**판 관리** — 어떤 모델 판이 어떤 예측을 냈는지 남겨 나중에 '그때 왜 그렇게 봤나'를 답한다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예측 구간이 갑자기 안 맞기 시작하면 알린다 (가상 숫자, 직접 돌린 출력)",
+     "body": "23일째부터 실제 값이 12만큼 뛰도록 심었습니다. 그 전에는 실제가 구간 안에 95% 들어왔는데 뒤 8일은 25% 뿐이고, '3일 연속 상한 위' 규칙이 29일째 알림을 냅니다.",
+     "lang": "python",
+     "code": "import numpy as np\n# 예측 구간이 정말 80% 를 맞히나(구간 적중률) + 연속으로 빗나가면 알림 (가상 숫자)\nrng = np.random.default_rng(1)\nactual = 100 + rng.normal(0, 5, 30)\nactual[22:] += 12                           # 23일째부터 실제로 뭔가 바뀌었다(예: 새 기능 출시)\nlo, hi = 100 - 6.4, 100 + 6.4               # 모델이 낸 80% 구간 (±1.28σ)\ninside = (actual >= lo) & (actual <= hi)\nprint(f\"앞 22일 구간 적중률 {inside[:22].mean():.0%}, 뒤 8일 {inside[22:].mean():.0%}\")\nrun = 0\nfor d, (a, ok) in enumerate(zip(actual, inside), 1):\n    run = run + 1 if (a > hi) else 0\n    if run == 3:\n        print(f\"{d}일째: 3일 연속 구간 위 -> 알림 (실제 {a:.1f}, 상한 {hi:.1f})\")\n        break\n# 앞 22일 구간 적중률 95%, 뒤 8일 25%\n# 29일째: 3일 연속 구간 위 -> 알림 (실제 113.1, 상한 106.4)"
+    }
+   ],
+   "how_far": "면접에서는 **'배포한 예측이 틀리기 시작한 날 → 어떻게 알았나 → 원인 → 고친 것'** 한 사례를 끝까지 말할 수 있어야 합니다.{추론}",
+   "refs": [
+    5,
+    9,
+    10
+   ],
+   "study": [
+    "fpp3"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong communication and storytelling skills - able to simplify complexity and influence executive stakeholders.",
+   "short": "복잡한 예측을 쉽게 풀어 경영진을 움직일 수 있는 말과 글.",
+   "why": "공고는 이 팀의 모델이 핵심 투자 결정을 받친다고 적었고, 그 결정은 경영진이 합니다.[1] 같은 Strategic Finance 공고들도 경영진에게 복잡한 분석을 설명하고 결정에 영향을 주는 능력을 요구합니다.[7][8]",
+   "actually": {
+    "items": [
+     "**결론 먼저** — '다음 분기 연산이 부족할 확률 30%, 가장 큰 이유는 기업 사용량' → 근거 → 할 일 순서.{추론}",
+     "**한 장의 그림** — 실적선 + 예측선 + 구간 띠. 보는 사람이 묻기 전에 '왜 지난번과 다른가'를 표시한다.[19] {추론}",
+     "**모르는 것을 밝히기** — 구간이 넓은 이유와 그 구간을 좁히려면 무엇을 알아야 하는지.{추론}"
+    ]
+   },
+   "how_far": "데이터 과학 용어 없이 **재무 리더가 회의에서 그대로 옮겨 말할 수 있는 문장**이 기준입니다.{추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    19
+   ],
+   "study": [
+    "swd"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Self-directed, intellectually curious, and comfortable leading ambiguous projects from 0→1.",
+   "short": "누가 시키지 않아도 움직이고, 정해진 것 없는 일을 처음부터 이끄는 사람.",
+   "why": "공고는 이 자리를 예측 기둥의 창립 멤버로, 기초 예측 역량을 짓는 자리로 적었습니다.[1] 회사 자체도 매출 규모가 2년 만에 10배가 되는 속도로 바뀌고 있습니다.[3]",
+   "how_far": "'0→1'은 첫 예측 표·첫 기준선·첫 정확도 보고를 **직접 만들어 쓰이게 하는 것**입니다.{추론} 이력서에 '없던 예측 체계를 처음 세웠다'는 사례가 있으면 가장 직접적입니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or scaling forecasting platforms in a high-growth company.",
+   "short": "빠르게 크는 회사에서 예측 플랫폼을 만들거나 키워 본 경험.",
+   "why": "빠르게 크는 회사는 과거 패턴이 금방 낡아 예측이 어렵습니다.{추론} OpenAI 는 Codex 주간 사용자가 석 달 만에 5배가 됐다고 밝힐 만큼 제품마다 속도가 다릅니다.[4]",
+   "actually": {
+    "items": [
+     "**공개 사례** — Meta 는 많은 분석가가 쓸 수 있는 예측 도구를 만든 과정을 Prophet 논문으로 공개했다('대규모 예측').[11]",
+     "**급성장의 함정** — 성장률이 매달 바뀌면 긴 과거 전체를 같은 무게로 쓰면 틀린다. 최근에 무게를 더 주거나 변화점을 잡는다.[10][11]"
+    ]
+   },
+   "refs": [
+    4,
+    10,
+    11
+   ],
+   "study": [
+    "prophet-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with causal inference, Bayesian forecasting.",
+   "short": "인과추론과 베이즈 예측을 다뤄 본 경험.",
+   "why": "경영진은 '가만두면 어떻게 되나'보다 '가격을 바꾸면·출시를 당기면 어떻게 되나'를 묻습니다 — 그건 인과 질문입니다.[15] 새 제품처럼 데이터가 적을 때는 사전 지식을 넣을 수 있는 베이즈 방법이 구간을 정직하게 냅니다.[20] {추론}",
+   "actually": {
+    "items": [
+     "**인과추론** — 이중차분·합성 대조군으로 '그 변경이 없었다면'을 추정해 예측 가정에 넣는다.[15]",
+     "**베이즈 예측** — 모수에 분포를 두어 예측 구간이 모수 불확실성까지 담게 한다. PyMC 같은 도구로 짠다.[20]",
+     "**구조 시계열** — 추세·계절·개입 효과를 따로 둔 베이즈 모델. Prophet 도 내부적으로 이런 덧셈 구조를 쓴다.[11]"
+    ]
+   },
+   "refs": [
+    11,
+    15,
+    20
+   ],
+   "study": [
+    "facure-ko",
+    "facure-free",
+    "pymc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building agentic decision support systems.",
+   "short": "에이전트(스스로 도구를 불러 일을 이어 가는 AI)로 의사결정을 돕는 시스템을 만들어 본 경험.",
+   "why": "OpenAI 가 에이전트 제품(Codex 등)을 만드는 회사이고, 공고가 예측 분야의 LLM 확장을 연구하라고 적었습니다.[1][4] 예측 플랫폼에 에이전트를 붙이면 리더가 질문을 말로 하고 답을 받는 모양이 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**예**: '다음 달 일본 유료 사용자 예측이 왜 내려갔나'를 물으면 에이전트가 예측 표를 조회하고, 조각별 기여도를 계산하고, 관련 출시 일정을 찾아 문장으로 답한다.{추론}",
+     "**지켜야 할 선** — 숫자는 반드시 도구(SQL·모델)에서 가져오고 LLM 이 지어내지 않게 한다. 답마다 근거 쿼리를 붙인다.{추론}"
+    ]
+   },
+   "how_far": "우대사항이라 필수는 아닙니다. 사내 데이터로 **질문 → 도구 호출 → 근거 붙은 답**을 돌린 작은 시제품이면 이야기할 거리가 됩니다.{추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for AI and a strong point of view on how machine learning should inform strategic decisions in fast-moving environments.",
+   "short": "AI 에 대한 관심과, 빠르게 바뀌는 환경에서 머신러닝이 전략 결정을 어떻게 도와야 하는지에 대한 자기 관점.",
+   "why": "OpenAI 의 다른 Strategic Finance 공고는 AI 를 폭넓게 써 봤을 것을 요건으로 적었습니다.[7] 이 자리는 그 회사의 예측을 맡으니 AI 사업이 어떻게 돈을 버는지(연산 → 모델 → 제품 → 매출)에 대한 이해가 필요합니다.[3]",
+   "how_far": "면접에서 '모델이 틀릴 수 있는데 왜 예측에 기대야 하나', '어떤 결정은 예측보다 시나리오가 낫나' 같은 질문에 **자기 답**이 있으면 됩니다.{추론}",
+   "refs": [
+    3,
+    7
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "숫자가 틀렸을 때 '왜'를 끝까지 파는 사람[5]",
+   "모델을 만드는 것과 경영진을 설득하는 것을 둘 다 즐기는 사람[1]",
+   "없던 예측 체계를 처음 세우고 싶은 사람[1]",
+   "새 시계열 파운데이션 모델을 실제 사업 데이터로 견줘 보고 싶은 사람[12][13]"
+  ],
+  "hard": [
+   "석사 이상·응용 데이터 과학 7년 이상이 첫 요건이다[1]",
+   "사업이 매해 몇 배씩 바뀌어 과거 데이터가 금방 낡는다[3]",
+   "예측이 투자 결정에 바로 쓰여 틀리면 크게 드러난다[1][3]",
+   "근무지 샌프란시스코 주 3일 출근, 미국 기준 급여[1][2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "DAU 예측 모델을 새로 만들었습니다. 좋은 모델인지 어떻게 보이겠어요?",
+   "a": "기준선과 백테스트 오차를 나란히 — 업무 첫 줄의 예.[10]"
+  },
+  {
+   "q": "다음 분기 매출 예측에서 가장 불확실한 가정은 무엇이고, 어떻게 보여 주겠어요?",
+   "a": "매출을 조각으로 나누고 가정 하나씩 흔들기.[10]"
+  },
+  {
+   "q": "배포한 예측이 2주째 같은 쪽으로 빗나갑니다. 무엇부터 확인하나요?",
+   "a": "구간 적중률·데이터 지연·사건·모델 낡음 가르기.[5][9]"
+  },
+  {
+   "q": "TimeGPT 를 들이자는 제안이 왔습니다. 무엇을 보고 정하겠어요?",
+   "a": "우리 데이터 백테스트로 기존 모델·기준선과 비교.[12]"
+  },
+  {
+   "q": "가격을 올리면 유료 사용자가 어떻게 될지 예측해 달라고 합니다. 과거 추세로 충분한가요?",
+   "a": "개입 질문은 인과 — 실험·이중차분으로 효과를 따로 잰다.[15][17]"
+  },
+  {
+   "q": "연산 계약을 몇 년 앞서 맺어야 할 때 사용자 예측을 어떤 모양으로 넘기겠어요?",
+   "a": "점이 아니라 구간·시나리오와 결정 기준선.[3]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용 · Machine Learning Data Scientist - Consumer Forecasting",
+   "url": "https://jobs.ashbyhq.com/openai/0ca02747-5c97-432b-95c5-4b9099bce992",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "팀 소개(Strategic Finance Data Science 의 예측 기둥)·예측 대상(DAU/WAU·매출·LTV·연산·수익성)·주 3일 출근·업무·요건·우대"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 이 공고와 비교 공고의 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "기본급 $347K~$445K·주식 제공·부서 Data Science·하이브리드·게시일 2026-10-22, 같은 부서 다른 공고의 급여"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · A business that scales with the value of intelligence (Sarah Friar, CFO)",
+   "url": "https://openai.com/index/a-business-that-scales-with-the-value-of-intelligence/",
+   "kind": "company",
+   "date": "2026-01-18",
+   "note": "연산 0.2→0.6→약 1.9GW(2023~2025)·연 매출 규모 $2B→$6B→$20B+, 매출이 연산을 따라감, 연산 계약은 몇 년 앞서, 수요 신호에 맞춰 나눠 투자, 사용량 기반 과금"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Accelerating the next phase of AI ($122B 투자 발표)",
+   "url": "https://openai.com/index/accelerating-the-next-phase-ai/",
+   "kind": "company",
+   "date": "2026-03-31",
+   "note": "주간 사용자 9억+·구독자 5천만+·월 매출 $2B·API 분당 150억 토큰·Codex 주간 사용자 석 달 5배·광고 시험 6주 만에 연 매출 규모 $1억+·사용률과 토큰당 비용"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용 · Lead Data Scientist, Cloud Distribution & Growth",
+   "url": "https://jobs.ashbyhq.com/openai/b82699a2-5819-4276-a402-fd88f56f9246",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "같은 부서 — 소비 예측을 실제와 비교하고 큰 빗나감 설명, 단순 기준선 대비 평가, 열린 질문 속 권고, SQL·Python"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용 · Applied Data Scientist, Personalization & Machine Learning",
+   "url": "https://jobs.ashbyhq.com/openai/5dce6671-9aa8-4c49-b263-b175a2a927f8",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "같은 부서 머신러닝 자리 — 문제 정의부터 출시 평가까지, 유지·LTV 모델, dbt·Airflow·Flyte 예측 작업, 예측과 개입의 차이"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI 채용 · Strategic Finance Generalist / Strategic Finance, Product & Commercialization",
+   "url": "https://jobs.ashbyhq.com/openai/096be63b-69cf-4295-9d29-d2e740058ea4",
+   "kind": "posting",
+   "date": "2026-10",
+   "note": "Strategic Finance 팀 소개 — 예산·예측·실적 대조, 가격 시나리오, 핵심 지표로 압축, AI 를 폭넓게 써 본 경험(Generalist: jobs.ashbyhq.com/openai/f93ed20a-4a1c-43b4-895f-0830cdac6737)"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI 채용 · Strategic Finance Lead, GTM",
+   "url": "https://jobs.ashbyhq.com/openai/484da208-177b-4625-a490-01beb68bf63a",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "B2B 영업 재무 계획 — 지역 계획과 전사 목표 맞추기, 인원·생산성·지출 시나리오, 경영 회의 발표"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI 채용 · Data Engineer, Capacity Analysis & Tooling",
+   "url": "https://jobs.ashbyhq.com/openai/e9551d67-d247-483f-8e5b-1d6002ce9f3a",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "연산 용량 — 예측이 부족을 가리킬 때 수요 증가·공급 지연·장비 불가를 가르기, 예측 대 실제 이력 데이터, 누락·지연 자동 검사"
+  },
+  {
+   "n": 10,
+   "title": "Forecasting: Principles and Practice (3판, 무료 온라인)",
+   "url": "https://otexts.com/fpp3/",
+   "kind": "reference",
+   "note": "Rob J Hyndman · George Athanasopoulos, OTexts — 기준선·지수평활·ARIMA·계층 예측·시계열 교차검증·예측 구간"
+  },
+  {
+   "n": 11,
+   "title": "Forecasting at Scale (Prophet 논문)",
+   "url": "https://peerj.com/preprints/3190/",
+   "kind": "reference",
+   "date": "2017",
+   "note": "Sean J. Taylor · Benjamin Letham (Facebook) — 다른 회사의 공개 사례: 많은 분석가가 쓰는 예측 도구, 추세·계절·휴일 덧셈 모델"
+  },
+  {
+   "n": 12,
+   "title": "TimeGPT-1 (arXiv 2310.03589)",
+   "url": "https://arxiv.org/abs/2310.03589",
+   "kind": "reference",
+   "date": "2023",
+   "note": "Azul Garza · Cristian Challu · Max Mergenthaler-Canseco (Nixtla) — 추가 학습 없이 예측하는 시계열 사전학습 모델"
+  },
+  {
+   "n": 13,
+   "title": "Chronos: Learning the Language of Time Series (arXiv 2403.07815)",
+   "url": "https://arxiv.org/abs/2403.07815",
+   "kind": "reference",
+   "date": "2024",
+   "note": "Amazon 연구진 — 시계열을 토큰으로 바꿔 언어 모델 구조로 학습한 공개 모델"
+  },
+  {
+   "n": 14,
+   "title": "Nixtla · StatsForecast (오픈소스)",
+   "url": "https://github.com/Nixtla/statsforecast",
+   "kind": "reference",
+   "note": "많은 시계열에 통계 예측 모델을 빠르게 돌리는 파이썬 라이브러리"
+  },
+  {
+   "n": 15,
+   "title": "Causal Inference for the Brave and True",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "kind": "reference",
+   "note": "Matheus Facure, 무료 온라인 — 선택 편향·이중차분·합성 대조군"
+  },
+  {
+   "n": 16,
+   "title": "statsmodels · STL (계절·추세 분해)",
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "Ron Kohavi · Diane Tang · Ya Xu, Cambridge University Press"
+  },
+  {
+   "n": 18,
+   "title": "A Unified Approach to Interpreting Model Predictions (SHAP, arXiv 1705.07874)",
+   "url": "https://arxiv.org/abs/1705.07874",
+   "kind": "reference",
+   "date": "2017",
+   "note": "Scott Lundberg · Su-In Lee — 예측값을 변수별 기여도로 나누는 방법"
+  },
+  {
+   "n": 19,
+   "title": "Storytelling with Data",
+   "url": "https://www.storytellingwithdata.com/books",
+   "kind": "reference",
+   "note": "Cole Nussbaumer Knaflic, Wiley — 데이터를 결론 중심의 그림과 이야기로 전하기"
+  },
+  {
+   "n": 20,
+   "title": "PyMC 공식 문서",
+   "url": "https://www.pymc.io/",
+   "kind": "reference",
+   "note": "파이썬 베이즈 모델링 도구 — 시계열·구조 모델 예제"
+  },
+  {
+   "n": 21,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 22,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 23,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  }
+ ],
+ "caveat": "예측 팀 안의 모델·도구·지표 정의는 공개되지 않았습니다. 회사 근거는 이 공고, OpenAI 재무 책임자의 사업 구조 글과 투자 발표 글(사용자·매출·연산 숫자), 같은 Data Science 부서·Strategic Finance·용량 분석 공고들(급여는 채용 게시판 API)입니다. 예측 방법의 '보통 이런 것'은 예측 교과서·Prophet·TimeGPT·Chronos 논문으로 보였고 문장마다 밝혔습니다. 이 직무에 맞는 OpenAI 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "fpp3",
+   "title": "Forecasting: Principles and Practice (3판)",
+   "by": "Rob J Hyndman · George Athanasopoulos · OTexts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://otexts.com/fpp3/",
+   "why": "기준선·지수평활·ARIMA·계층 예측·백테스트·예측 구간 — 업무의 '통계 예측 모델'과 요건의 시계열 기법 전부의 바탕(예제는 R)."
+  },
+  {
+   "id": "nielsen-ko",
+   "title": "실전 시계열 분석",
+   "by": "에일린 닐슨 지음 · 박찬성 옮김 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942524",
+   "why": "시계열 정리·변수 만들기·머신러닝·딥러닝 예측을 파이썬과 R 로 — 변수 공학과 '통계 대 머신러닝' 트레이드오프를 한국어로."
+  },
+  {
+   "id": "prophet-paper",
+   "title": "Forecasting at Scale",
+   "by": "Sean J. Taylor · Benjamin Letham · PeerJ Preprints · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://peerj.com/preprints/3190/",
+   "why": "많은 사람이 쓰는 예측 도구를 회사 안에 만든 공개 사례 — '셀프서비스 예측 도구'와 '예측 플랫폼' 우대사항의 참고서."
+  },
+  {
+   "id": "statsforecast",
+   "title": "StatsForecast",
+   "by": "Nixtla · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/Nixtla/statsforecast",
+   "why": "수천 개 시계열에 통계 모델을 한꺼번에 돌리고 교차검증까지 — '확장 가능한 예측'을 손으로 해 보는 도구."
+  },
+  {
+   "id": "stl",
+   "title": "statsmodels · STL",
+   "by": "statsmodels 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.seasonal.STL.html",
+   "why": "파이썬으로 추세·계절을 나눠 보는 첫 도구 — DAU 같은 요일 효과 큰 숫자를 읽는 법."
+  },
+  {
+   "id": "timegpt",
+   "title": "TimeGPT-1",
+   "by": "Azul Garza 외 · Nixtla · arXiv 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2310.03589",
+   "why": "공고가 이름을 적은 시계열 사전학습 모델의 원 논문 — 무엇을 주장하고 무엇과 비교했나."
+  },
+  {
+   "id": "chronos",
+   "title": "Chronos: Learning the Language of Time Series",
+   "by": "Amazon 연구진 · arXiv 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://arxiv.org/abs/2403.07815",
+   "why": "언어 모델 구조로 시계열을 예측하는 공개 모델 — 'LLM 확장·혼합 방식'을 직접 돌려 볼 수 있는 출발점."
+  },
+  {
+   "id": "facure-ko",
+   "title": "실무로 통하는 인과추론 with 파이썬",
+   "by": "마테우스 파쿠르 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EB%AC%B4%EB%A1%9C%20%ED%86%B5%ED%95%98%EB%8A%94%20%EC%9D%B8%EA%B3%BC%EC%B6%94%EB%A1%A0",
+   "why": "이중차분·합성 대조군을 파이썬으로 — 우대사항의 인과추론과 '인과 예측'을 한국어로."
+  },
+  {
+   "id": "facure-free",
+   "title": "Causal Inference for the Brave and True",
+   "by": "Matheus Facure",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://matheusfacure.github.io/python-causality-handbook/",
+   "why": "위 책의 무료 온라인 판(영어)."
+  },
+  {
+   "id": "pymc",
+   "title": "PyMC",
+   "by": "PyMC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.pymc.io/",
+   "why": "베이즈 예측 — 데이터가 짧은 새 제품의 예측 구간을 사전 지식과 함께 내는 법."
+  },
+  {
+   "id": "shap",
+   "title": "A Unified Approach to Interpreting Model Predictions",
+   "by": "Scott Lundberg · Su-In Lee · NeurIPS 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/1705.07874",
+   "why": "머신러닝 예측을 변수별 기여로 나누기 — '설명 가능한 예측' 요건."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://experimentguide.com/",
+   "why": "실험 결과를 예측 가정에 넣으려면 실험이 믿을 만해야 한다 — '실험 흐름과 잇기' 줄."
+  },
+  {
+   "id": "swd",
+   "title": "Storytelling with Data",
+   "by": "Cole Nussbaumer Knaflic · Wiley · 2015",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.storytellingwithdata.com/books",
+   "why": "예측 결과를 결론 먼저, 한 장의 그림으로 — 경영진 대상 '스토리텔링' 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "기준선과 백테스트",
+   "time": "2주",
+   "goal": "어떤 예측이든 '지난주 같은 요일'보다 나은지 백테스트로 증명할 수 있다.",
+   "resources": [
+    "fpp3",
+    "stl"
+   ],
+   "task": "요일·휴일 효과가 있는 가상 일별 DAU 2년치를 만들고, 기준선 3개와 지수평활을 시계열 교차검증(12번 시점)으로 비교한 오차 표를 만든다."
+  },
+  {
+   "title": "많은 시계열과 계층",
+   "time": "2~3주",
+   "goal": "나라 × 요금제 수백 개 시계열을 한꺼번에 예측하고 합이 전체와 맞게 조정한다.",
+   "resources": [
+    "statsforecast",
+    "fpp3",
+    "nielsen-ko"
+   ],
+   "task": "가상 20개 나라 × 3개 요금제 주간 유료 사용자 시계열로 StatsForecast 자동 모델을 돌리고, 나라 합 = 전체가 되게 계층 조정한 뒤 조정 전후 오차를 비교한다."
+  },
+  {
+   "title": "설명 가능한 머신러닝 예측과 감시",
+   "time": "2주",
+   "goal": "부스팅 예측을 만들고 기여도를 설명하고, 배포 뒤 빗나감을 자동으로 잡는다.",
+   "resources": [
+    "shap",
+    "prophet-paper"
+   ],
+   "task": "같은 데이터에 출시일·가격 변경 변수를 넣은 그래디언트 부스팅 예측을 만들어 SHAP 으로 '이번 주 예측이 왜 올랐나'를 설명하고, 80% 구간 적중률과 '3일 연속 빗나감' 알림을 붙인다."
+  },
+  {
+   "title": "인과·베이즈·새 모델",
+   "time": "3~4주",
+   "goal": "가격 변경 같은 개입을 예측에 넣고, 새 사전학습 모델을 기존 모델과 정직하게 견준다.",
+   "resources": [
+    "facure-ko",
+    "facure-free",
+    "pymc",
+    "timegpt",
+    "chronos"
+   ],
+   "task": "가상 10개 나라 중 3개에만 가격 인상을 심고 합성 대조군으로 효과를 되찾아 예측 시나리오에 넣는다. 같은 데이터로 Chronos 공개 모델과 1단계 모델을 백테스트해 오차를 나란히 놓는다."
+  },
+  {
+   "title": "경영진에게 한 쪽으로 (선택)",
+   "time": "계속",
+   "goal": "예측을 결론·구간·가정·할 일로 한 쪽에 쓴다.",
+   "resources": [
+    "swd",
+    "kohavi"
+   ],
+   "task": "4단계 결과를 '다음 분기 매출 구간 → 가장 큰 불확실성 → 그것이 바뀌면 권고가 어떻게 바뀌나' 순서의 한 쪽 메모와 그림 한 장으로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $347K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 부서의 클라우드 성장 리드·개인화 머신러닝 데이터 과학자와 같은 범위다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $347,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Lead Data Scientist, Cloud Distribution & Growth",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Data Science 부서, 소비 예측을 맡는 자리, 2026-10 게시 [2][5]"
+   },
+   {
+    "label": "Applied Data Scientist, Personalization & ML",
+    "value": "연 $347,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 부서 머신러닝 자리, 2026-10 게시 [2][6]"
+   },
+   {
+    "label": "Data Scientist, FinEng",
+    "value": "연 $293,000 ~ $515,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 부서, 2026-10 게시 [2]"
+   },
+   {
+    "label": "Strategic Finance Lead, GTM",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Strategic Finance 부서의 리드 자리 [2][8]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [21]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   },
+   {
+    "name": "이사 지원",
+    "detail": "새로 입사하는 직원에게 이주 지원(공고 본문)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [22]. 이사 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 샌프란시스코, 주 3일 출근하는 하이브리드다 [1][2]. 우리 목록에는 'Remote'로 잡혔지만 공고 본문은 하이브리드라고 적었다. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [23]. 팀 자리가 본사와 다를 수 있다 {추론}."
+ }
+}
