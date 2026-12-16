@@ -1,0 +1,1527 @@
+{
+ "id": "spacex-starshield-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer (Starshield)",
+ "team": "Starshield 소프트웨어 팀 — 정부용 위성망(스타실드)의 위성 비행 소프트웨어·위성 간 네트워크·지상 명령 시스템·시험 도구를 만든다. 면접에서 세부 분야가 갈린다",
+ "jobs": [
+  "ats-greenhouse:spacex:8605075002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "정부 고객용 위성 사업 스타실드(Starshield)에서 **저궤도 위성 수백 대를 움직이는 소프트웨어**를 만드는 자리입니다 — 위성 위에서 도는 리눅스 C++ 코드, 위성·지상국·사용자 사이 네트워크, 지상의 자동 명령 시스템, 가상 장비·실제 장비에서 돌리는 시험 도구 가운데 한 분야를 맡고, 어느 분야인지는 면접에서 정해집니다.[1]",
+  "env": "캘리포니아 호손 단지 근무입니다.[1] 스타실드는 스타링크 기술과 발사 능력으로 정부에 지구 관측·통신·탑재체 호스팅을 제공하는 사업입니다.[1][7] 스타링크 쪽은 위성·지상 소프트웨어를 거의 다 C++ 로 쓰고, 위성은 임베디드 리눅스 컴퓨터에서 돌며, 매주 궤도의 위성 무리에 새 소프트웨어를 올린다고 회사 리드가 설명했습니다.[9]",
+  "oneline": "기술 문턱은 '이공계 학사 또는 개발 경력 2년 + C·C++·파이썬 또는 풀스택'으로 넓지만[1], **최고 기밀(Top Secret) 인가를 받아 유지하는 것이 고용 조건**이고 ITAR 신분 조건까지 있어 미국 시민권이 사실상 전제입니다.[1][27][28]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Create highly reliable software systems that control hundreds of satellites in low earth orbit",
+   "short": "저궤도 위성 수백 대를 사람 손 없이 안전하게 움직이는, 멈추면 안 되는 소프트웨어를 만드는 일.",
+   "why": "스타실드는 스타링크 기술을 정부용으로 쓰는 사업이라, 위성 수백~수천 대가 한 소프트웨어로 움직입니다.[1][3] 위성은 고장 나도 손으로 고치러 갈 수 없으니 소프트웨어가 스스로 버티고 상태를 알려야 합니다.[11][12]",
+   "actually": {
+    "intro": "회사 엔지니어들이 공개한 '믿을 만한 비행 소프트웨어'의 모양은 이렇습니다.",
+    "items": [
+     "**메모리는 시작할 때 다 잡는다** — 스타링크 핵심 코드는 메모리를 초기화 때 모두 잡아 두어, 할당 실패가 비행 전에 드러나게 합니다.[9]",
+     "**방사선 대비** — 우주 방사선이 메모리 비트 하나를 뒤집으면 컴퓨터끼리 상태가 어긋날 수 있어, 공유해야 할 상태는 정해진 메모리 구역에 둡니다.[9]",
+     "**여러 벌로 버티기** — 드래곤은 컴퓨터 세 벌을 두어 두 번의 고장을 견디고, 고장 난 컴퓨터·센서를 찾아 우회합니다.[11] 세 벌이 다르게 말할 때 다수결 계열 알고리즘으로 가립니다.[12]",
+     "**한 곳의 오류가 전체를 죽이지 않게** — 소프트웨어 오류로 프로세스가 죽지 않고, 나머지는 계속 돌면서 텔레메트리(원격 측정값)로 문제를 알립니다.[11]",
+     "**스스로 상태를 말하게** — 로켓 위에서는 디버거를 붙일 수 없으니 모든 것을 지표로 남기고 경보를 자동화한다는 것이 회사 비행 소프트웨어 리드의 교훈이었습니다.[12]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "위성 소프트웨어 한 주기(드래곤의 공개 설명을 옮긴 모양)",
+     "steps": [
+      "읽기 · 센서·명령·네트워크 패킷을 받는다",
+      "처리 · 상태를 갱신하고 할 일을 정한다",
+      "쓰기 · 구동기·통신으로 내보낸다",
+      "보고 · 텔레메트리로 상태를 지상에 보낸다",
+      "대기 · 다음 주기(예: 10Hz)까지 기다린다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "고장 처리·텔레메트리의 틀은 이미 있고, 이 자리는 그 틀 위에서 기능을 맡아 끝까지 책임지는 쪽으로 읽힙니다 {추론}. 최소선은 '실패할 수 있는 호출의 반환값을 빠짐없이 확인하고, 실패를 숨기지 않고 지표로 남기는 코드'입니다.[11][12] 2년 넘는 경력으로 지원한다면 운영 중인 시스템에서 장애를 줄인 이야기가 이 줄의 증거가 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    9,
+    11,
+    12
+   ],
+   "study": [
+    "so-dragon",
+    "so-isp",
+    "lwn-elc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Leverage software design to improve satellite constellation performance, security, and availability to meet the needs of a wide range of users",
+   "short": "위성 무리 전체의 속도·보안·가용성을 소프트웨어 설계로 끌어올리는 일 — 사용자는 정부 여러 기관이다.",
+   "why": "같은 위성망을 지구 관측·통신·탑재체 호스팅 등 서로 다른 정부 고객이 씁니다.[1][7] 하드웨어는 쏘아 올린 뒤 못 바꾸니, 성능과 보안을 올릴 수 있는 손잡이는 주로 소프트웨어입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**성능** — 스타링크는 수백만 대 단말이 15초마다 지연을 보고하게 하고, 미국 혼잡 시간 중앙 지연을 48.5ms 에서 33ms 로 줄였다고 밝혔습니다. 대부분 소프트웨어(경로 고르기·스케줄링) 손질이었습니다.[15]",
+     "**가용성** — 위성 간 레이저 링크 무리에서 99% 넘는 가동을 달성했다는 회사 엔지니어의 학회 논문이 있습니다.[13]",
+     "**보안** — 같은 팀 공고들은 위성·지상 장비의 내장 암호 응용을 업무로 적었습니다.[3]",
+     "**여러 사용자** — 고객마다 필요한 것(관측 데이터를 빨리, 통신을 끊김 없이)이 달라 설계가 그 균형을 정합니다 {추론}."
+    ]
+   },
+   "how_far": "무엇을 우선할지는 고객 요구와 팀 리드가 정하고 {추론}, 이 자리의 최소선은 '내 변경이 지연·가용성 지표를 어떻게 바꿨는지 숫자로 보여 주는 것'입니다.[15]",
+   "refs": [
+    1,
+    3,
+    7,
+    13,
+    15
+   ],
+   "study": [
+    "so-isp",
+    "kurose"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "See your software through from start to finish: from figuring out the core needs to prototyping, developing, and testing; to on-orbit rollout and beyond",
+   "short": "요구 파악부터 시제품·개발·시험, 궤도 위 배포와 그 뒤 운영까지 내 코드를 끝까지 책임지는 일.",
+   "why": "공고 머리말은 엔지니어가 만든 소프트웨어의 개발·시험·운영 지원까지 생애 전체를 맡는다고 적었습니다.[1] 회사 시험 조직도 한 엔지니어가 문제 재현부터 병합 뒤 시험 통과까지 끝내는 '책임 엔지니어' 방식이라고 설명했습니다.[10]",
+   "actually": {
+    "items": [
+     "**요구 파악** — 위성·광학·전원 같은 다른 분야 엔지니어와 '무엇이 필요한가'를 정합니다.[1]",
+     "**시제품** — 스타링크는 알고리즘을 파이썬으로 먼저 만들어 보고, 굳으면 C++ 로 옮깁니다.[9]",
+     "**시험** — 단위 시험부터 전체 망 시뮬레이션, 생산 라인에서 갓 나온 위성까지 씁니다.[9]",
+     "**궤도 배포** — 몇 대에 먼저 올려 보고, 괜찮으면 기하급수로 넓히고, 문제가 있으면 되돌립니다.[9]",
+     "**그 뒤** — 배포한 뒤에도 텔레메트리를 보며 이상을 찾고 고칩니다.[12]"
+    ]
+   },
+   "how_far": "작은 기능 하나를 '배포 뒤 지표 확인'까지 혼자 끌고 가는 것이 기대치로 읽힙니다 {추론}. 병합 뒤 메인 브랜치 CI 가 통과하는지까지 확인하는 것이 회사가 밝힌 최소 단위입니다.[10]",
+   "refs": [
+    1,
+    9,
+    10,
+    12
+   ],
+   "study": [
+    "so-testing",
+    "so-isp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with interdisciplinary teams to brainstorm, design, and build the next generation of satellite capabilities, from cutting-edge sensors and inter-satellite lasers to space-based cloud compute",
+   "short": "센서·위성 간 레이저·우주 위 클라우드 계산 같은 새 위성 기능을 다른 분야 팀과 같이 설계하는 일.",
+   "why": "스타실드는 지구 관측(센서)과 통신을 정부에 주는 사업입니다.[7] 위성 간 레이저는 이미 스타링크에서 약 9,000개가 돌며 하루 약 42PB 를 나르고 있어[14], 그 위에 무엇을 더 얹을지가 다음 기능입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**센서** — 관측 장비가 찍은 데이터를 위성에서 받아 처리·전송하는 소프트웨어.[1][7]",
+     "**위성 간 레이저** — 위성끼리 빛으로 데이터를 넘기는 링크. 5,400km 넘게 떨어진 위성끼리도 잇고 경로를 밀리초 안에 바꾼다고 보도됐습니다.[14]",
+     "**우주 위 클라우드 계산** — 데이터를 땅에 다 내리지 않고 위성에서 먼저 계산하는 것 {추론}.",
+     "**다른 분야와** — 광학·RF·전원 엔지니어가 정한 하드웨어 한계 안에서 소프트웨어가 할 일을 정합니다 {추론}."
+    ]
+   },
+   "how_far": "새 기능의 한 조각(예: 레이저 링크 상태를 텔레메트리로 올리는 코드)을 맡는 수준에서 시작한다고 보는 것이 자연스럽습니다 {추론}. 하드웨어 문서를 읽고 질문할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    13,
+    14
+   ],
+   "study": [
+    "so-isp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "There are several roles within the Starshield software team with different focus areas.",
+   "short": "한 공고로 뽑지만 비행·네트워크·지상·시뮬레이션·시험 도구 중 한 분야로 면접이 갈린다는 뜻.",
+   "why": "스타실드 소프트웨어 팀은 신입 공고에서도 같은 문장을 쓰고, 아래 업무 목록을 '포함될 수 있다'로 묶었습니다.[1][2][3] 그때그때 채용이 필요한 분야와 지원자 이력에 맞춰 면접 분야를 정한다는 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "아래 여섯 줄(리눅스 C++·네트워크·지상 자동화·모델과 시뮬레이션·시험 도구·CI/배포)이 곧 분야 후보입니다.[1]",
+     "같은 사업의 비행 소프트웨어 공고는 여기에 내장 암호 응용·센서 데이터 네트워크를 더 적었고[3], 풀스택 공고는 지구 관측 데이터를 사용자 화면으로 보여 주는 일을 따로 뽑습니다.[4]",
+     "이력서에 무엇을 해 봤는지가 분야를 가르므로, 여섯 줄 중 하나를 깊게 해 본 흔적이 유리합니다 {추론}."
+    ]
+   },
+   "how_far": "여섯 분야를 다 할 필요는 없습니다 — 하나를 깊게, 나머지는 말이 통할 만큼이 현실적인 선입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "task",
+   "quote": "Write high quality Linux-based C++ software for common processors and micro controllers (e.g. ARM, PowerPC, x86, etc.)",
+   "short": "ARM·PowerPC·x86 같은 여러 칩 위에서 도는 리눅스 C++ 코드를 쓰는 일 — 위성 소프트웨어의 본체다.",
+   "why": "스타링크 소프트웨어는 위성·지상 모두 거의 C++ 이고, 비행체 제어 소프트웨어는 임베디드 리눅스 컴퓨터에서 돈다고 회사 리드가 말했습니다.[9] 회사는 2013년에도 팰컨·드래곤의 비행 제어와 지상국·개발자 책상까지 리눅스를 쓴다고 발표했습니다.[12]",
+   "actually": {
+    "items": [
+     "**여러 칩** — 같은 코드가 x86 개발 기계, ARM 보드, PowerPC 보드에서 돌아야 합니다. 칩마다 바이트 순서(엔디언)·정렬·속도가 다릅니다 {추론}.",
+     "**마이크로컨트롤러** — 리눅스 없이 도는 작은 칩도 있어, 쓸 수 있는 메모리·라이브러리가 훨씬 적습니다 {추론}.",
+     "**고품질의 뜻** — 시작 때 메모리를 다 잡고[9], 반환값을 확인하고[11], 코딩 표준·정적 분석을 빌드에서 강제합니다.[12] 항공용 C++ 규칙 예로 JSF 코딩 표준이 공개돼 있습니다.[24]",
+     "**도구** — GCC·gdb 같은 평범한 도구를 쓴다고 회사가 밝혔습니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 패킷, 다른 바이트 순서",
+     "body": "가상 텔레메트리(위성 번호 7, 순번 1234, 온도 -3.5)를 빅엔디언과 리틀엔디언으로 묶어 봤습니다. 보낸 쪽과 받는 쪽이 순서를 맞추지 않으면 위성 번호가 1792 로 읽힙니다. 그래서 통신 형식은 바이트 순서를 못 박아 둡니다 {추론}.",
+     "lang": "python",
+     "code": "import struct\npkt, fmt = (7, 1234, -3.5), \"HIf\"\nprint(struct.pack(\">\" + fmt, *pkt).hex(\" \"))  # 빅엔디언\nprint(struct.pack(\"<\" + fmt, *pkt).hex(\" \"))  # 리틀엔디언\nraw = struct.pack(\">\" + fmt, *pkt)\nprint(struct.unpack(\"<\" + fmt, raw))\nprint(struct.unpack(\">\" + fmt, raw))\n# 00 07 00 00 04 d2 c0 60 00 00\n# 07 00 d2 04 00 00 00 00 60 c0\n# (1792, 3523477504, 3.470736036439707e-41)\n# (7, 1234, -3.5)"
+    }
+   ],
+   "level": {
+    "basic": "클래스·참조·포인터·STL 컨테이너, 리눅스에서 컴파일·실행·gdb 로 멈춰 보기",
+    "work": "RAII(자원을 객체 수명에 묶기), 동적 할당 없는 설계, 교차 컴파일, 정적 분석 경고 0",
+    "team": "메모리를 시작 때 다 잡고 방사선 비트 뒤집힘까지 생각하는 비행 코드[9]"
+   },
+   "how_far": "자격요건은 C·C++·파이썬 가운데 하나 또는 풀스택 경험이라 C++ 를 콕 집지는 않았습니다.[1] 다만 이 분야로 면접을 본다면 리눅스에서 C++ 프로그램을 짜고 gdb 로 고쳐 본 경험이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    11,
+    12,
+    24
+   ],
+   "study": [
+    "learncpp",
+    "csapp",
+    "realtime-cpp",
+    "jsf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement networking technologies to direct data across a variety of satellites, ground operations centers, and users",
+   "short": "위성·지상 운영 센터·사용자 사이로 데이터를 어느 길로 보낼지 정하는 네트워크 코드를 만드는 일.",
+   "why": "스타실드 팀은 '우주 위 메시(그물) 네트워크'를 만든다고 공고에 적었습니다.[1] 스타링크는 지상 서비스가 망 구조를 계산해 장비에 내려보내고, 위성은 그 계획대로 이어진다고 설명했습니다.[9]",
+   "actually": {
+    "items": [
+     "**경로 고르기** — 위성이 움직이니 길이 계속 바뀝니다. 스타링크는 조금이라도 짧은 경로를 고르게 알고리즘을 조정했다고 밝혔습니다.[15]",
+     "**레이저 링크** — 땅에 내릴 곳이 없으면 위성끼리 레이저로 건너가는데, 그만큼 빛이 가는 거리가 늘어 지연이 붙습니다.[15]",
+     "**지상 쪽** — 지상국에서 인터넷·운영 센터까지 가는 지상망도 지연의 큰 원인입니다.[15]",
+     "**빔 나누기** — 위성의 빔을 어느 지역에 줄지, 서로 간섭하지 않게 색칠하듯 나누는 문제를 거의 실시간으로 푼다고 했습니다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "레이저 링크 하나가 끊기면 지연이 얼마나 느나",
+     "body": "가상 위성망에서 거리(km)를 가중치로 최단 경로를 찾고, 빛의 속도로 편도 지연을 계산했습니다. A–C 레이저가 끊기면 같은 지상국까지 9.17ms → 16.84ms 가 됩니다. 실제 망은 거리 말고도 혼잡·스케줄링을 같이 봅니다.[15]",
+     "lang": "python",
+     "code": "import heapq\nC = 299792.458  # km/s\nlinks = {(\"단말\",\"위성A\"):600, (\"위성A\",\"위성B\"):2000, (\"위성B\",\"지상국X\"):700,\n         (\"위성A\",\"위성C\"):1500, (\"위성C\",\"지상국Y\"):650, (\"위성B\",\"위성C\"):1800}\ndef build(ls):\n    g = {}\n    for (a, b), km in ls.items():\n        g.setdefault(a, []).append((b, km)); g.setdefault(b, []).append((a, km))\n    return g\ndef route(g, s, d):\n    pq, seen = [(0, s, [s])], set()\n    while pq:\n        km, n, path = heapq.heappop(pq)\n        if n == d: return km, path\n        if n in seen: continue\n        seen.add(n)\n        for m, w in g[n]:\n            if m not in seen: heapq.heappush(pq, (km + w, m, path + [m]))\nkm, p = route(build(links), \"단말\", \"지상국Y\")\nprint(\" → \".join(p), km, f\"{km / C * 1000:.2f} ms\")\ndel links[(\"위성A\", \"위성C\")]\nkm, p = route(build(links), \"단말\", \"지상국Y\")\nprint(\" → \".join(p), km, f\"{km / C * 1000:.2f} ms\")\n# 단말 → 위성A → 위성C → 지상국Y 2750 9.17 ms\n# 단말 → 위성A → 위성B → 위성C → 지상국Y 5050 16.84 ms"
+    }
+   ],
+   "how_far": "라우팅 정책 전체는 시니어·망 설계자가 정하고 {추론}, 최소선은 TCP·UDP·IP 의 동작을 설명하고 소켓으로 직접 주고받는 프로그램을 짜 본 것입니다.[21][22]",
+   "refs": [
+    1,
+    9,
+    15,
+    21,
+    22
+   ],
+   "study": [
+    "kurose",
+    "kurose-ko",
+    "beej"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automated ground-based software systems that integrate smart data processing with command and control of the satellites",
+   "short": "위성에서 온 데이터를 자동으로 처리하고, 그 결과로 위성에 명령까지 내리는 지상 시스템을 만드는 일.",
+   "why": "위성이 수백·수천 대면 사람이 한 대씩 명령을 보낼 수 없습니다.[1][3] 스타링크는 지상 서비스 무리가 망 구조를 계산·배포하고 하드웨어를 설정하며, 각 위성의 자리를 정해 주면 위성이 스스로 그 자리로 간다고 설명했습니다.[9]",
+   "actually": {
+    "items": [
+     "**텔레메트리 받기** — 드래곤 텔레메트리는 20~100ms 마다 오는 '이름 = 값' 흐름입니다.[11] 위성 수백 대면 그만큼 흐름이 겹칩니다.",
+     "**판단** — 값이 범위를 벗어나면 경보, 정해진 경우엔 자동 조치(예: 모드 전환 명령) {추론}.",
+     "**명령** — 계산한 계획을 위성에 내려보내고 실행됐는지 다시 확인합니다.[9]",
+     "**사람이 끼어들 자리** — 드래곤도 운영자·승무원이 알고리즘 일부를 넘겨받을 수 있게 했습니다.[11]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "지상 자동화 한 바퀴(공개 설명을 묶은 모양)",
+     "steps": [
+      "수신 · 위성 텔레메트리 흐름",
+      "처리 · 저장·집계·이상 탐지",
+      "계획 · 망 구조·자세·모드를 계산",
+      "명령 · 위성에 내려보냄",
+      "확인 · 다음 텔레메트리로 실행 여부를 본다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "자동으로 해도 되는 명령의 범위는 운영 책임자가 정합니다 {추론}. 개발자의 최소선은 같은 명령이 두 번 가도 탈이 없게(멱등) 만들고, 모든 명령과 결과를 기록하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    9,
+    11
+   ],
+   "study": [
+    "so-dragon",
+    "so-isp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop models and simulations for flight-like vehicle software testing, network performance analysis, or research & development projects",
+   "short": "위성을 띄우지 않고 비행처럼 시험하거나 망 성능을 재려고, 위성·망을 흉내 내는 모델을 만드는 일.",
+   "why": "진짜 장비가 붙은 시험대는 한 벌씩 맞춤 제작이라 수가 적습니다.[10] 그래서 스타링크는 고성능 계산 클러스터에서 **망 전체를 흉내 내는 시뮬레이션을 CI 안에서** 돌리고, 같은 시뮬레이션에서 C++ 제품 코드와 파이썬 시제품을 다 돌린다고 했습니다.[9]",
+   "actually": {
+    "items": [
+     "**비행 같은 시험** — 센서·구동기·궤도를 모델로 바꿔 비행 소프트웨어를 그대로 돌립니다.[9][16]",
+     "**망 성능 분석** — 위성 수·링크·트래픽을 바꿔 가며 지연·처리량을 잽니다.[9] 공개 도구로는 ns-3 같은 네트워크 시뮬레이터가 있습니다.[26]",
+     "**연구·개발** — 새 알고리즘을 파이썬으로 시뮬레이션에서 먼저 검증합니다.[9]",
+     "**물리 바탕** — 궤도 주기·속도·전파 지연 같은 계산이 모델의 뼈대입니다(아래 '수학·물리' 줄의 예제) {추론}."
+    ]
+   },
+   "how_far": "모델이 얼마나 정확해야 하는지는 그 시험이 무엇을 확인하느냐로 정해집니다 {추론}. 최소선은 모델 결과를 실제 측정과 견줘 '어디까지 믿을 수 있나'를 말할 수 있는 것입니다 {추론}.",
+   "refs": [
+    9,
+    10,
+    16,
+    26
+   ],
+   "study": [
+    "ns3",
+    "so-isp",
+    "nasa-basics"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop tools that allow for test execution across multiple environments: virtualized hardware, real hardware-in-the-loop, and even vehicle-in-the-loop testing",
+   "short": "같은 시험을 가상 장비·실제 장비 시험대(HITL)·실제 위성에서 다 돌릴 수 있게 하는 도구를 만드는 일.",
+   "why": "회사 시험 조직은 비행 컴퓨터와 센서를 붙인 맞춤 시험대 'HITL(하드웨어 인 더 루프)'을 CI 에 물려 쓰고, 그 시험대에는 연료 탱크·엔진이 없다고 설명했습니다.[10] 스타링크는 생산 라인에서 갓 나온 위성으로도 소프트웨어를 시험합니다.[9]",
+   "actually": {
+    "items": [
+     "**가상 장비** — QEMU 같은 에뮬레이터로 칩·보드를 흉내 내 그 위에서 운영체제와 코드를 돌립니다.[17] 수가 무한이라 빠르고 쌉니다 {추론}.",
+     "**HITL** — 진짜 비행 컴퓨터에 모의 센서 신호를 넣습니다.[10][16] 시험대는 귀해서 대기열로 나눠 씁니다.[10]",
+     "**비행체 인 더 루프** — 완성된 위성 한 대를 통째로 붙여 시험합니다.[1] 생산 라인 위성을 쓰는 것이 그 예입니다.[9]",
+     "**도구의 일** — 시험 하나를 환경 이름만 바꿔 돌리고, 결과를 한곳에 모읍니다. 회사 시험 플랫폼은 파이썬(시험 실행·빌드 조율)과 PostgreSQL(결과)로 짜여 있다고 했습니다.[10]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가상 장비에서 통과한 시험이 실제 장비에서 실패하는 이유",
+     "body": "가상 시험대와 '실제' 시험대(여기서는 흉내)를 같은 인터페이스로 묶고 같은 시험을 돌렸습니다. 실제 보드는 부팅 명령 전에는 응답하지 않는데, 가상 모델은 그걸 흉내 내지 않아 BOOT 를 빠뜨린 시험이 가상에서만 통과합니다. 환경을 여럿 두는 이유입니다 {추론}.",
+     "lang": "python",
+     "code": "class SimBench:\n    name = \"sim\"\n    def send(self, cmd): return {\"PING\": \"PONG\", \"TEMP?\": \"21.0\"}.get(cmd, \"ERR\")\nclass HitlBench:\n    name = \"hitl\"\n    def __init__(self): self.boot = False\n    def send(self, cmd):\n        if cmd == \"BOOT\": self.boot = True; return \"OK\"\n        if not self.boot: return \"TIMEOUT\"\n        return {\"PING\": \"PONG\", \"TEMP?\": \"23.4\"}.get(cmd, \"ERR\")\n\ndef test_ping(b):          # BOOT 를 빠뜨린 시험\n    assert b.send(\"PING\") == \"PONG\"\ndef test_temp_range(b):\n    b.send(\"BOOT\")\n    assert -40 <= float(b.send(\"TEMP?\")) <= 85\n\nfor bench in [SimBench(), HitlBench()]:\n    for t in [test_ping, test_temp_range]:\n        try: t(bench); r = \"PASS\"\n        except AssertionError: r = \"FAIL\"\n        print(f\"{bench.name:5s} {t.__name__:16s} {r}\")\n# sim   test_ping        PASS\n# sim   test_temp_range  PASS\n# hitl  test_ping        FAIL\n# hitl  test_temp_range  PASS"
+    }
+   ],
+   "how_far": "시험대 하드웨어는 항전·시험 엔지니어가 만들고 {추론}, 소프트웨어 엔지니어는 그 위에서 시험을 고르고 돌리고 결과를 모으는 쪽을 맡습니다.[10] 최소선은 pytest·GoogleTest 같은 틀로 '환경만 바꿔 같은 시험'을 짜 보는 것입니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    16,
+    17
+   ],
+   "study": [
+    "so-testing",
+    "qemu",
+    "googletest"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Invent new systems that enable more frequent and reliable software deployment, test execution, and data analysis as part of a continuous integration and release system",
+   "short": "위성 소프트웨어를 더 자주, 더 안전하게 내보내도록 CI·배포·시험 결과 분석 시스템을 새로 만드는 일.",
+   "why": "스타링크는 팀들이 메인 브랜치에 자주 합치고 **매주** 위성 무리에 배포한다고 했습니다.[9] 2024년 초 몇 달 동안 위성 소프트웨어 빌드만 193개를 배포·시험했습니다.[15] 회사 CI 는 한 달 약 100만 번 빌드를 약 550대 작업 기계에서 돌립니다.[10]",
+   "actually": {
+    "items": [
+     "**자주 합치기** — 작은 변경을 자주 합치고 매번 자동으로 빌드·시험합니다.[18]",
+     "**단계 배포** — 몇 대 → 기하급수로 넓히기 → 문제가 보이면 되돌리기.[9]",
+     "**흔들리는 시험 잡기** — 코드는 그대로인데 가끔 실패하는 시험이 진짜 결함을 가립니다. 구글은 시험의 약 16% 가 어느 정도 흔들린다고 밝혔습니다.[19]",
+     "**데이터 분석** — 시험에서 나온 텔레메트리로 그래프를 그리고 자동 판정을 돌려 보고서를 만듭니다.[10] 텔레메트리를 코드 버전과 같이 저장하라는 것이 회사 비행 소프트웨어 리드의 교훈이었습니다.[12]",
+     "**모든 플랫폼에서 늘** — 쓰지 않는 코드까지 모든 칩에서 CI 를 계속 돌리고, 정적 분석이 실패하면 빌드를 실패시킵니다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "몇 대 먼저, 그다음 두 배씩 — 이상하면 멈추고 되돌리기",
+     "body": "가상의 위성 100대에 2대 → 4대 → 8대 … 로 넓히는 단계 배포입니다. v42 는 3단계에서 지표가 나빠져(가상) 14대만 되돌리고 나머지 86대는 옛 버전으로 둡니다. 스타링크가 밝힌 '몇 대 먼저, 기하급수로 확대, 되돌리기 가능'을 단순화했습니다.[9]",
+     "lang": "python",
+     "code": "fleet = 100\ndef rollout(build, bad_at=None):\n    done, step, wave = 0, 0, 2\n    while done < fleet:\n        n = min(wave, fleet - done); step += 1\n        ok = not (bad_at and step == bad_at)\n        print(f\"{build} 단계 {step}: {n}대 올림(누적 {done + n}) → {'정상' if ok else '이상 — 되돌림'}\")\n        if not ok:\n            print(f\"{build}: {done + n}대 되돌리고 멈춤, 나머지 {fleet - done - n}대는 옛 버전 그대로\")\n            return\n        done += n; wave *= 2\n    print(f\"{build}: 전체 {fleet}대 완료\")\nrollout(\"v42\", bad_at=3)\n# v42 단계 1: 2대 올림(누적 2) → 정상\n# v42 단계 2: 4대 올림(누적 6) → 정상\n# v42 단계 3: 8대 올림(누적 14) → 이상 — 되돌림\n# v42: 14대 되돌리고 멈춤, 나머지 86대는 옛 버전 그대로"
+    }
+   ],
+   "how_far": "회사에는 시험·빌드를 전담하는 조직과 SRE 팀이 따로 있습니다.[10] 이 자리는 그 위에서 '내 팀 소프트웨어의 배포·시험 흐름'을 고치는 정도로 보입니다 {추론}. 최소선은 CI 에 빌드·시험·배포 단계를 직접 엮어 본 경험입니다 {추론}.",
+   "refs": [
+    9,
+    10,
+    12,
+    15,
+    18,
+    19
+   ],
+   "study": [
+    "fowler-ci",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or scientific discipline; OR 2+ years of professional experience in software development in lieu of a degree",
+   "short": "이공계 학사, 또는 학위 없이 소프트웨어 개발 경력 2년 이상 — 둘 중 하나면 된다.",
+   "why": "공고 머리말은 우주 경험이 없어도 되고 여러 분야의 새 생각을 원한다고 적었습니다.[1] 같은 팀 신입 공고는 이공계 학사만 받는데[2], 이 공고는 '학위 대신 개발 경력 2년'이라는 두 번째 길을 열어 두었습니다.[1]",
+   "actually": {
+    "items": [
+     "**전공** — 컴퓨터공학·공학·수학·과학 계열이면 됩니다. 컴퓨터공학이 아니어도 됩니다.[1]",
+     "**학위 대신 경력** — 직업으로 소프트웨어를 개발한 2년 이상이면 학위를 대신합니다.[1] 같은 사업의 풀스택 공고와 같은 팀 HPC 공고도 같은 꼴(학사 또는 경력 2년)입니다.[4][35]",
+     "**신입 공고와 견주면** — 신입 공고는 졸업 연도(2026·2027)를 걸었고 이 공고는 졸업 연도 조건이 없습니다.[1][2] 그래서 졸업한 지 오래된 사람·경력 전환자는 이 공고 쪽입니다 {추론}.",
+     "**등급** — 연봉이 Level 1·2 두 칸이고, 등급은 직무 지식·학력·경력으로 정한다고 적었습니다.[1]"
+    ]
+   },
+   "how_far": "학사가 있으면 경력이 없어도 지원 대상입니다.[1] 학위가 없다면 '개발을 직업으로 2년'이 최소선이고, 그 2년 동안 배포·운영까지 해 본 코드를 보여 줄 수 있어야 우대 첫 줄과 이어집니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    35
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in C, C++, or Python or full stack software development experience",
+   "short": "C·C++·파이썬 가운데 하나로 개발해 봤거나, 풀스택(화면부터 서버까지) 개발 경험이 있으면 된다.",
+   "why": "위성·비행 코드는 C++, 시제품·시험 도구는 파이썬이 주력이라고 회사 사람들이 설명했습니다.[9][10] 한편 같은 사업에는 위성이 모은 지구 관측 정보를 사무실·현장의 사용자에게 보여 주는 풀스택 자리도 있어[4], 언어 문턱을 '셋 중 하나 또는 풀스택'으로 넓게 잡은 것으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**C** — 마이크로컨트롤러·커널처럼 자원이 적은 곳 {추론}. 업무 줄에 마이크로컨트롤러가 있습니다.[1]",
+     "**C++** — 위성·지상 소프트웨어 대부분과 비행 제어 코드.[9][11]",
+     "**파이썬** — 알고리즘 시제품, 시험 실행·빌드 조율 도구.[9][10]",
+     "**풀스택** — 같은 사업 풀스택 공고는 C#·TypeScript, 웹 서비스, 클라우드, PostgreSQL, 그래픽이 많은 웹 화면을 적었습니다.[4]",
+     "**어느 쪽이든** — 면접 분야가 이력에 맞춰 정해지므로[1], 가장 깊이 써 본 언어가 곧 지원 분야가 됩니다 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "한 언어로 클래스·예외·단위 시험을 쓰고 git 으로 협업",
+    "work": "리뷰를 거쳐 운영에 나간 코드 — C/C++ 면 리눅스 빌드·gdb, 파이썬이면 패키지·pytest, 풀스택이면 API·DB·화면까지",
+    "team": "C++ 비행 코드와 파이썬 시험 도구를 오가는 수준[9][10]"
+   },
+   "how_far": "셋 중 하나로 실제 개발을 해 본 것이 최소선입니다.[1] 풀스택 경험만 있다면 지상 쪽(명령·데이터 처리·화면) 분야로 면접이 갈 가능성이 크고, 비행 소프트웨어 쪽을 원하면 C++ 를 따로 준비하는 편이 낫습니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    9,
+    10,
+    11
+   ],
+   "study": [
+    "learncpp",
+    "googletest",
+    "tlpi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 미국 정부의 최고 기밀 인가를 받아 유지해야 한다 — 못 받으면 업무 조정이나 해고까지 될 수 있다.",
+   "why": "스타실드는 정부의 국가 안보 사업이고[1][7], 정찰국(NRO)과의 기밀 계약으로 위성망을 만든다는 익명 소식통 보도도 있습니다.[8] 기밀 정보를 다루려면 사람마다 정부 인가가 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**순서** — 입사 제안을 받은 뒤 회사가 신청을 돕고, 바로 필요하지 않더라도 빨리 시작하라고 공고가 권했습니다.[1]",
+     "**조사** — 최고 기밀 같은 고민감 직위는 Tier 5 신원 조사이고, SF-86 질문서를 씁니다.[27]",
+     "**결과** — 못 받으면 업무를 바꾸거나 고용을 끝낼 수 있다고 공고가 밝혔습니다.[1]",
+     "**어디 적혔나** — 이 문장은 공고 끝 '추가 요건' 칸에 있고, 우대 줄에는 한 단계 위 SCI 인가까지 따로 적혀 있습니다.[1]"
+    ]
+   },
+   "how_far": "지원 단계에서 이미 인가가 있을 필요는 없습니다.[1] 다만 최고 기밀 인가는 보통 미국 시민권자에게만 나온다고 알려져 있어 {추론}, 시민권이 없으면 이 줄이 사실상 문턱입니다.",
+   "refs": [
+    1,
+    7,
+    8,
+    27
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "필요하면 야근·주말 근무를 해야 한다는 조건.",
+   "why": "위성 배포·발사·장애 대응은 일정이 정해져 있어 근무 시간 밖에도 일이 생깁니다 {추론}. 같은 팀 신입 공고와 스타링크 신입 공고에도 같은 문장이 있습니다.[2][5]",
+   "actually": {
+    "items": [
+     "**언제** — 배포 직후 지표 확인, 궤도 위 이상 대응, 마감이 걸린 정부 납품 {추론}.",
+     "**공통 문구** — 스페이스X 공고 대부분에 붙는 문장입니다.[2][3][5]"
+    ]
+   },
+   "how_far": "조건에 동의해야 지원할 수 있습니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    5
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 무기 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만, 아니면 국무부 허가가 필요하다.",
+   "why": "로켓·위성 기술은 미국 수출 통제(ITAR) 대상이라, 이 기술을 외국인에게 보여 주는 것도 수출로 봅니다 {추론}. ITAR 은 시민·영주권자·보호 대상자를 '미국인'으로 정의합니다.[28]",
+   "actually": {
+    "items": [
+     "**네 부류** — 시민(또는 국민), 영주권자, 난민, 망명자.[1][28]",
+     "**그 밖** — 국무부 허가를 받을 수 있으면 된다고 적었지만, 회사가 개인마다 허가를 받아 주는지는 공고에 없습니다.[1]",
+     "**이 자리는 한 겹 더** — 바로 위 최고 기밀 인가 조건이 있어 ITAR 만 통과해서는 부족합니다.[1]"
+    ]
+   },
+   "how_far": "한국 국적만 있으면 이 공고는 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    28
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않고 능력·자격으로만 뽑는다는 평등 고용 문구.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신국·나이·장애 등을 이유로 한 고용 차별을 금지합니다.[33]",
+   "actually": {
+    "items": [
+     "**공통 문구** — 스페이스X 공고에 늘 붙는 법적 고지입니다.[2][5]",
+     "**국적과의 관계** — '출신국' 차별 금지와 별개로, 위 ITAR 줄은 수출 규정상의 신분 조건입니다.[1][28]"
+    ]
+   },
+   "how_far": "지원자가 따로 준비할 것은 없습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5,
+    28,
+    33
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "보훈자·장애인 적극 고용 계획을 보고 싶거나 지원·면접에 편의가 필요하면 메일로 요청하라는 안내.",
+   "why": "연방 정부와 계약한 회사는 장애인을 차별하지 않고 적극 고용할 의무가 있습니다(재활법 503조).[34] 스타실드처럼 정부 일을 하는 회사라 이 안내가 붙습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**편의 요청** — 면접 방식 조정 등 합리적 편의를 메일로 요청할 수 있습니다.[1]",
+     "**계획 열람** — 보훈자·장애인 적극 고용 계획 사본을 요청할 수 있습니다.[1][34]"
+    ]
+   },
+   "how_far": "필요한 사람만 쓰는 안내입니다 {추론}.",
+   "refs": [
+    1,
+    34
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Developed and deployed software that has been used real-world applications and projects",
+   "short": "실제로 누군가 쓴 소프트웨어를 만들고 배포까지 해 본 경험이면 좋다.",
+   "why": "이 팀은 만든 사람이 배포 뒤 운영까지 맡습니다.[1] 남이 쓰는 코드를 내보내 본 사람은 버전·되돌리기·사용자 문제를 이미 겪어 봤습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**예** — 운영 중인 서비스의 기능, 사용자가 있는 오픈소스 기여, 사내에서 실제로 쓰는 도구 {추론}.",
+     "**보여 줄 것** — 몇 명이 썼고, 무엇이 고장 났고, 어떻게 고쳤나 {추론}.",
+     "**같은 팀 신입 공고**와 스타링크 신입 공고도 실제로 쓰인 소프트웨어를 우대로 적었습니다.[2][5]"
+    ]
+   },
+   "how_far": "규모보다 '배포 뒤 문제를 직접 고쳐 본 이야기' 하나가 최소선입니다 {추론}. 학위 대신 경력 2년으로 지원한다면 이 줄이 사실상 핵심 증거가 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5
+   ],
+   "study": [
+    "fowler-ci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid fundamental knowledge of computer architecture and networks",
+   "short": "컴퓨터 구조(CPU·메모리·캐시)와 네트워크 기초가 탄탄하면 좋다.",
+   "why": "업무가 ARM·PowerPC·x86 위의 C++ 와 위성 사이 네트워크입니다.[1] 칩이 여럿이면 엔디언·정렬·캐시 차이를 알아야 하고, 망 코드는 패킷 단위로 생각해야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**컴퓨터 구조** — 바이트 순서, 정렬, 캐시와 메모리 속도 차이, 인터럽트 {추론}.",
+     "**방사선과 메모리** — 우주 방사선이 비트를 뒤집으면 값이 바뀝니다. 스타링크는 이 때문에 공유 상태를 따로 관리합니다.[9] 전송·저장 데이터는 CRC 같은 검사값으로 바뀐 것을 잡습니다 {추론}.",
+     "**네트워크** — 계층(물리·링크·IP·전송), 라우팅, 지연·손실·처리량.[21][22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "비트 하나가 뒤집히면 CRC 가 잡아낸다",
+     "body": "가상 텔레메트리 프레임에서 비트 하나를 뒤집었더니 순번이 1234 → 1634 로 바뀌었고, CRC32 값이 달라져 바로 들킵니다. 무엇이 바뀌었는지는 모르고 '바뀌었다'만 압니다 {추론}.",
+     "lang": "python",
+     "code": "import zlib\nframe = b\"SAT07|SEQ1234|TEMP-3.5\"\ncrc = zlib.crc32(frame)\nflipped = bytearray(frame); flipped[10] ^= 0b00000100\nprint(f\"{crc:08x} {zlib.crc32(bytes(flipped)):08x} 같나? {crc == zlib.crc32(bytes(flipped))}\")\nprint(bytes(flipped))\n# 77f9fec9 74ffc5b6 같나? False\n# b'SAT07|SEQ1634|TEMP-3.5'"
+    }
+   ],
+   "how_far": "전공 수업의 컴퓨터 구조·네트워크 내용을 예를 들어 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    21,
+    22
+   ],
+   "study": [
+    "csapp",
+    "csapp-ko",
+    "kurose",
+    "kurose-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong skills in debugging, performance optimization and unit testing",
+   "short": "버그를 끝까지 추적하고, 느린 곳을 재서 고치고, 단위 시험을 쓰는 힘이 강하면 좋다.",
+   "why": "로켓 위에서는 디버거를 붙일 수 없어 지표와 로그로 디버깅해야 한다고 회사가 발표했습니다.[12] 드래곤 리드는 코드를 쓰는 것보다 검증·확인이 비행 준비의 대부분이라고 했습니다.[11]",
+   "actually": {
+    "items": [
+     "**디버깅** — 땅에서는 gdb, 궤도에서는 텔레메트리와 로그로 재현합니다.[12]",
+     "**성능** — 감으로 고치지 않고 프로파일러로 잰 뒤 고칩니다. 플레임 그래프가 대표 도구입니다.[20]",
+     "**단위 시험** — 작은 단위를 빠르게 시험하고, 큰 시험은 적게 두는 '시험 피라미드'.[25] 회사는 모든 변경이 리뷰와 자동 시험을 거친다고 했습니다.[10]"
+    ]
+   },
+   "how_far": "이력서에 '이 버그를 이렇게 찾았다', '이걸 재서 몇 배 빨라졌다' 같은 숫자 있는 이야기 하나씩이 최소선입니다 {추론}.",
+   "refs": [
+    10,
+    11,
+    12,
+    20,
+    25
+   ],
+   "study": [
+    "googletest",
+    "flamegraph",
+    "practical-test-pyramid"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively and creatively in a dynamic environment with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 흔들리지 않고 새 방법을 찾는 힘.",
+   "why": "같은 팀 공고는 정보·국방 고객이 최고의 기술을 '빠르게, 반복해서' 받기를 원한다고 적었습니다.[3] 스타링크는 매주 새 소프트웨어를 배포합니다.[9]",
+   "actually": {
+    "items": [
+     "**바뀌는 것** — 고객 요구, 하드웨어 설계, 일정 {추론}.",
+     "**대응** — 작게 만들어 빨리 시험하고(시제품 → 시험), 바뀌면 다시 짭니다.[9]"
+    ]
+   },
+   "how_far": "요구가 중간에 바뀐 프로젝트를 어떻게 끝냈는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    9
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work independently and in a team, take initiative, and communicate effectively",
+   "short": "혼자서도, 팀과도 일하고, 먼저 나서서 일을 찾고, 분명하게 소통하는 힘.",
+   "why": "책임 엔지니어 방식이라 일감 하나를 혼자 끝까지 끌고 가야 하고[10], 광학·전원·RF 같은 다른 분야 팀과 같이 설계합니다.[1]",
+   "actually": {
+    "items": [
+     "**혼자** — 재현 → 수정 → 시험 → 리뷰 요청 → 병합 뒤 확인을 스스로 챙깁니다.[10]",
+     "**같이** — 다른 분야 엔지니어에게 소프트웨어 한계를 설명하고 하드웨어 제약을 듣습니다.[1]",
+     "**글로** — 설계 문서·리뷰 코멘트·장애 보고 {추론}."
+    ]
+   },
+   "how_far": "팀 프로젝트에서 맡은 부분과 내가 먼저 나서서 고친 것을 나눠 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    10
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to obtain and maintain a Top Secret or Top Secret SCI clearance",
+   "short": "최고 기밀 또는 그 위 칸막이 정보(SCI) 인가까지 받고 유지할 수 있으면 좋다.",
+   "why": "자격 줄은 최고 기밀(TS)을 조건으로 걸었고, 우대 줄은 SCI 까지 받을 수 있는 사람을 더 반깁니다.[1] SCI 는 특정 정보 칸막이에 따로 읽혀 들어가야 보는 정보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**받을 수 있나** — 신원 조사가 국적·해외 접촉·재정·전과 등을 봅니다(SF-86 질문서).[27]",
+     "**유지** — 인가는 받고 끝이 아니라 계속 조건을 지켜야 유지됩니다 {추론}.",
+     "**수당** — 같은 팀 신입·HPC 공고는 유효한 인가 보유자가 기밀 사업에 들어가면 수당을 준다고 적었지만, 이 공고 수집본에는 그 문장이 없습니다.[1][2][35]"
+    ]
+   },
+   "how_far": "지원 때 인가가 없어도 됩니다 — '받을 수 있다'가 우대 조건입니다.[1]",
+   "refs": [
+    1,
+    2,
+    27,
+    35
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Some preferred skills and experience depend on the specific team within flight software and may include:",
+   "short": "아래 다섯 우대 조건은 비행 소프트웨어 안에서 어느 팀으로 가느냐에 따라 달라진다는 뜻.",
+   "why": "업무 줄처럼 우대도 분야마다 다릅니다.[1] 같은 팀 신입 공고도 같은 문장과 같은 다섯 줄을 붙였습니다.[2]",
+   "actually": {
+    "items": [
+     "**네트워크 팀** → TCP·UDP.[1]",
+     "**플랫폼·비행 팀** → 리눅스 커널, 고성능 C++.[1]",
+     "**센서·관측 팀** → 영상 처리·머신러닝.[1][7]",
+     "**모델·시뮬레이션** → 수학·물리 {추론}."
+    ]
+   },
+   "how_far": "다섯 중 내가 가고 싶은 분야의 한두 줄만 깊게 준비해도 됩니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    7
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with networking protocols (TCP, UDP, etc)",
+   "short": "TCP·UDP 같은 네트워크 규약을 직접 다뤄 본 경험이면 좋다.",
+   "why": "위성·지상·사용자 사이로 데이터를 보내는 것이 업무 한 줄입니다.[1] 저궤도라도 왕복 지연이 수~수십 ms 이고 링크가 바뀌니, 재전송(TCP)과 버려도 되는 실시간 흐름(UDP)을 골라 써야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**TCP** — 연결을 맺고, 잃은 것을 다시 보내고, 순서를 맞춥니다.[21]",
+     "**UDP** — 연결·재전송 없이 데이터그램 하나씩 보냅니다. 늦게 오면 쓸모없는 텔레메트리에 맞습니다.[22] {추론}",
+     "**지연 감각** — 고도 550km 위성은 머리 위에서도 왕복 최소 약 7ms, 정지궤도는 약 478ms 입니다(아래 '수학·물리' 줄 예제) {추론}.",
+     "**스타링크 신입 공고**도 UDP·TCP/IP·분산 시스템을 우대로 적었습니다.[5]"
+    ]
+   },
+   "how_far": "소켓으로 TCP 서버·클라이언트와 UDP 송수신을 짜 보고, wireshark 등으로 패킷을 들여다본 정도면 우대 조건으로 충분합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    21,
+    22
+   ],
+   "study": [
+    "beej",
+    "kurose"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing in the Linux kernel",
+   "short": "리눅스 커널 안쪽(드라이버·스케줄링 등)을 고쳐 본 경험이면 좋다.",
+   "why": "회사 비행 컴퓨터는 리눅스로 돕니다.[9][12] 회사는 배포판 커널을 그대로 쓰지 않고 커널을 평가해 고르며, 한 번 고르면 잘 바꾸지 않고, 깨어나는 지연(wakeup latency)을 신경 쓴다고 발표했습니다.[12]",
+   "actually": {
+    "items": [
+     "**드라이버** — 맞춤 보드의 장치를 리눅스가 알아보게 하는 코드 {추론}.",
+     "**지연** — 실시간 작업이 제때 깨어나는지 재고 맞춥니다.[12]",
+     "**네트워크 스택** — 회사는 netfilter·iptables 같은 커널 기능도 쓴다고 밝혔습니다.[12]",
+     "**공식 문서** — 커널 소스와 같이 관리되는 문서가 출발점입니다.[23]"
+    ]
+   },
+   "how_far": "커널 모듈 하나를 빌드해 올려 보고, 커널 로그(dmesg)로 확인해 본 경험이면 우대 조건으로 의미가 있습니다 {추론}.",
+   "refs": [
+    9,
+    12,
+    23
+   ],
+   "study": [
+    "ldd3",
+    "kernel-docs",
+    "tlpi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in C++ for high performance systems",
+   "short": "느리면 안 되는 시스템을 C++ 로 짜 본 경험(메모리·캐시·동시성까지 신경 쓰는)이면 좋다.",
+   "why": "위성 수천 대의 데이터·망 계산은 C++ 로 돌고[9], 망 성능을 마이크로초 단위로 잰다고 회사가 밝혔습니다.[15]",
+   "actually": {
+    "items": [
+     "**할당 줄이기** — 시작 때 메모리를 잡아 두면 실행 중 할당이 없어 빠르고 예측 가능해집니다.[9]",
+     "**캐시 친화** — 데이터를 연속으로 두어 CPU 캐시를 잘 쓰게 합니다 {추론}.",
+     "**재고 고치기** — 프로파일러·플레임 그래프로 뜨거운 곳을 찾습니다.[20]",
+     "**실시간 C++** — 마이크로컨트롤러용 C++ 를 다룬 책이 따로 있습니다.[24] {추론}"
+    ]
+   },
+   "how_far": "C++ 로 짠 것을 프로파일링해 병목을 찾아 고친 경험 하나가 최소선입니다 {추론}.",
+   "refs": [
+    9,
+    15,
+    20,
+    24
+   ],
+   "study": [
+    "realtime-cpp",
+    "flamegraph",
+    "learncpp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with image data processing and machine learning",
+   "short": "영상 데이터를 다루고 머신러닝을 써 본 경험이면 좋다 — 지구 관측 위성의 데이터 때문이다.",
+   "why": "스타실드의 첫 초점 중 하나가 지구 관측입니다.[1][7] 업무 줄에도 최첨단 센서와 우주 위 클라우드 계산이 있습니다.[1] 위성에서 영상을 먼저 걸러 내리면 내려보낼 양이 줄어듭니다 {추론}.",
+   "actually": {
+    "items": [
+     "**영상 처리** — 잡음 제거, 보정, 압축, 관심 영역 잘라 내기 {추론}.",
+     "**머신러닝** — 영상에서 물체·변화를 찾는 모델, 위성의 한정된 전력·계산으로 돌리는 경량화 {추론}.",
+     "**같은 팀 다른 공고** — 센서 데이터를 사용자에게 잇는 고성능 네트워크를 업무로 적었습니다.[3]"
+    ]
+   },
+   "how_far": "OpenCV 로 영상을 다루고 간단한 분류·탐지 모델을 학습시켜 본 경험이면 됩니다 {추론}. 회사는 이 분야의 구체 방법을 공개하지 않았습니다.",
+   "refs": [
+    1,
+    3,
+    7
+   ],
+   "study": [
+    "opencv"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong background in math and physics",
+   "short": "수학·물리 바탕이 강하면 좋다 — 궤도·신호·시뮬레이션 계산이 다 여기서 나온다.",
+   "why": "위성망의 지연·경로·가시 시간은 궤도 역학과 빛의 속도로 정해집니다.[15] 모델·시뮬레이션을 만드는 업무 줄도 이 계산 위에 섭니다.[1]",
+   "actually": {
+    "items": [
+     "**궤도** — 고도에 따라 한 바퀴 시간·속도가 정해지고, 그것이 위성이 머리 위에 머무는 시간을 정합니다 {추론}.",
+     "**전파 지연** — 스타링크는 빛이 위성까지 가는 편도 지연을 1.8~3.6ms 로 적었고, 레이저 링크를 타면 늘어난다고 했습니다.[15]",
+     "**선형대수·확률** — 좌표 변환, 측정 잡음 거르기(필터), 신뢰도 계산 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "저궤도와 정지궤도 — 한 바퀴 시간과 최소 왕복 지연",
+     "body": "원궤도 공식(주기 = 2π√(a³/μ))과 빛의 속도로 계산했습니다. '왕복 최소'는 단말→위성→지상국→위성→단말을 위성이 바로 머리 위에 있다고 보고 고도의 4배를 빛이 가는 시간입니다. 처리·대기 시간은 뺐습니다.",
+     "lang": "python",
+     "code": "import math\nMU, R, C = 398600.4418, 6378.137, 299792.458\nfor h in [550, 35786]:\n    a = R + h\n    T = 2 * math.pi * math.sqrt(a ** 3 / MU)\n    v = math.sqrt(MU / a)\n    print(f\"고도 {h:>6} km: 한 바퀴 {T / 60:6.1f}분, 속도 {v:.2f} km/s, 머리 위 왕복 최소 {4 * h / C * 1000:6.1f} ms\")\n# 고도    550 km: 한 바퀴   95.6분, 속도 7.59 km/s, 머리 위 왕복 최소    7.3 ms\n# 고도  35786 km: 한 바퀴 1436.1분, 속도 3.07 km/s, 머리 위 왕복 최소  477.5 ms"
+    }
+   ],
+   "how_far": "공학 수학(미적분·선형대수·확률)과 일반물리를 수업 수준으로 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "nasa-basics"
+   ]
+  }
+ ],
+ "resources": [
+  {
+   "id": "so-isp",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021 (스타링크 소프트웨어 리드 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "회사 사람이 직접 말한 위성 소프트웨어 — C++·임베디드 리눅스·CI 안의 망 시뮬레이션·매주 단계 배포. 업무 줄 거의 전부의 배경."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021 (스페이스X 시험 조직 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "HITL 시험대·월 100만 빌드 CI·책임 엔지니어 방식. 업무 '여러 환경 시험 도구'와 'CI·배포 시스템' 줄을 위해."
+  },
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "by": "Stack Overflow Blog · 2021 (드래곤 소프트웨어 리드 인터뷰)",
+   "kind": "doc",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "제어 주기·텔레메트리·컴퓨터 세 벌·고장 격리. 업무 '믿을 만한 위성 제어 소프트웨어' 줄의 구체 모양."
+  },
+  {
+   "id": "lwn-elc",
+   "title": "ELC: SpaceX lessons learned",
+   "by": "LWN.net · 2013",
+   "kind": "doc",
+   "url": "https://lwn.net/Articles/540368/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "비행 소프트웨어 리드가 말한 리눅스·커널 선택·지표·CI 교훈. 우대 '리눅스 커널'과 '디버깅' 줄을 위해."
+  },
+  {
+   "id": "learncpp",
+   "title": "Learn C++",
+   "by": "learncpp.com",
+   "kind": "doc",
+   "url": "https://www.learncpp.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 기초부터 RAII·스마트 포인터까지 무료로. 업무 '리눅스 C++' 줄과 자격 '객체지향 언어' 줄을 위해."
+  },
+  {
+   "id": "csapp",
+   "title": "Computer Systems: A Programmer's Perspective, 3rd Edition",
+   "by": "Randal E. Bryant · David R. O'Hallaron · Pearson",
+   "kind": "book",
+   "url": "https://csapp.cs.cmu.edu/3e/about.html",
+   "lang": "en",
+   "level": "실무",
+   "why": "데이터 표현(엔디언)·메모리 계층·링킹·프로세스. 우대 '컴퓨터 구조' 줄과 여러 칩 위의 C++ 를 위해."
+  },
+  {
+   "id": "csapp-ko",
+   "title": "컴퓨터 시스템 (Computer Systems: A Programmer's Perspective 번역판)",
+   "by": "랜달 브라이언트 · 데이비드 오할라론",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%B4%ED%93%A8%ED%84%B0%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EB%B8%8C%EB%9D%BC%EC%9D%B4%EC%96%B8%ED%8A%B8",
+   "lang": "ko",
+   "level": "실무",
+   "why": "위 책을 한국어로. 서점 검색 링크입니다."
+  },
+  {
+   "id": "kurose",
+   "title": "Computer Networking: A Top-Down Approach",
+   "by": "James F. Kurose · Keith W. Ross · Pearson",
+   "kind": "book",
+   "url": "https://gaia.cs.umass.edu/kurose_ross/index.php",
+   "lang": "en",
+   "level": "입문",
+   "why": "응용부터 전송(TCP·UDP)·네트워크(라우팅)·링크 계층까지. 업무 '위성·지상 사이 네트워크'와 우대 'TCP·UDP' 줄을 위해."
+  },
+  {
+   "id": "kurose-ko",
+   "title": "컴퓨터 네트워킹: 하향식 접근 (번역판)",
+   "by": "제임스 커로스 · 키스 로스",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%B4%ED%93%A8%ED%84%B0%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9%20%ED%95%98%ED%96%A5%EC%8B%9D",
+   "lang": "ko",
+   "level": "입문",
+   "why": "위 책을 한국어로. 서점 검색 링크입니다."
+  },
+  {
+   "id": "beej",
+   "title": "Beej's Guide to Network Programming",
+   "by": "Brian \"Beej Jorgensen\" Hall",
+   "kind": "doc",
+   "url": "https://beej.us/guide/bgnet/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C 소켓으로 TCP·UDP 프로그램을 직접 짠다. 우대 'TCP·UDP 경험'을 손으로 만드는 가장 빠른 길."
+  },
+  {
+   "id": "tlpi",
+   "title": "The Linux Programming Interface",
+   "by": "Michael Kerrisk · No Starch Press · 2010",
+   "kind": "book",
+   "url": "https://man7.org/tlpi/",
+   "lang": "en",
+   "level": "심화",
+   "why": "리눅스 시스템 호출(파일·프로세스·시그널·스레드·소켓). '리눅스 기반 C++' 업무의 바닥."
+  },
+  {
+   "id": "ldd3",
+   "title": "Linux Device Drivers, Third Edition",
+   "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly · 2005",
+   "kind": "book",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "커널 모듈·드라이버 입문의 고전(무료 공개). 커널 판은 오래됐지만 개념을 잡기에. 우대 '리눅스 커널 개발' 줄을 위해."
+  },
+  {
+   "id": "kernel-docs",
+   "title": "The Linux Kernel documentation",
+   "by": "kernel.org",
+   "kind": "doc",
+   "url": "https://docs.kernel.org/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "커널 소스와 같이 관리되는 공식 문서. 최신 커널에서 실제로 모듈을 빌드할 때."
+  },
+  {
+   "id": "realtime-cpp",
+   "title": "Real-Time C++, 4th Edition",
+   "by": "Christopher Kormanyos · Springer",
+   "kind": "book",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "lang": "en",
+   "level": "심화",
+   "why": "마이크로컨트롤러 위의 C++ — 동적 할당 없이, 하드웨어 레지스터 다루기. 업무 '프로세서·마이크로컨트롤러 C++'와 우대 '고성능 C++'를 위해."
+  },
+  {
+   "id": "jsf",
+   "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "by": "Lockheed Martin · 2005",
+   "kind": "doc",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "비행체 C++ 에서 무엇을 금지하나(예외·동적 할당 등)의 공개 예. '고품질 C++'의 뜻을 감 잡기에."
+  },
+  {
+   "id": "googletest",
+   "title": "GoogleTest Primer",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://google.github.io/googletest/primer.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "C++ 단위 시험의 사실상 표준 틀. 우대 '단위 시험'과 업무 '시험 도구' 줄을 위해."
+  },
+  {
+   "id": "practical-test-pyramid",
+   "title": "The Practical Test Pyramid",
+   "by": "Ham Vocke · martinfowler.com · 2018",
+   "kind": "doc",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "단위·통합·끝단 시험을 어떻게 나누나. 우대 '단위 시험'을 큰 그림에 놓기."
+  },
+  {
+   "id": "flamegraph",
+   "title": "Flame Graphs",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "프로파일 결과를 한 장으로 보고 뜨거운 함수를 찾는 법. 우대 '성능 최적화'·'고성능 C++'를 위해."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자주 합치고 매번 자동 빌드·시험하는 원칙. 업무 'CI·배포 시스템' 줄의 출발점."
+  },
+  {
+   "id": "qemu",
+   "title": "QEMU documentation",
+   "by": "QEMU 프로젝트",
+   "kind": "doc",
+   "url": "https://www.qemu.org/docs/master/about/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "ARM·PowerPC 보드를 PC 에서 흉내 내 리눅스를 올린다. 업무 '가상 하드웨어에서 시험'을 직접 해 보기."
+  },
+  {
+   "id": "ns3",
+   "title": "ns-3 Tutorial",
+   "by": "ns-3 프로젝트",
+   "kind": "doc",
+   "url": "https://www.nsnam.org/docs/tutorial/html/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공개 네트워크 시뮬레이터. 업무 '망 성능 분석용 모델·시뮬레이션'을 손으로 해 보기."
+  },
+  {
+   "id": "opencv",
+   "title": "OpenCV Tutorials",
+   "by": "OpenCV",
+   "kind": "doc",
+   "url": "https://docs.opencv.org/4.x/d9/df8/tutorial_root.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "영상 읽기·필터·특징 찾기. 우대 '영상 데이터 처리' 줄을 위해."
+  },
+  {
+   "id": "nasa-basics",
+   "title": "Basics of Space Flight",
+   "by": "NASA Science",
+   "kind": "doc",
+   "url": "https://science.nasa.gov/learn/basics-of-space-flight/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "궤도·궤도 역학·우주선 통신의 기본을 무료로. 우대 '수학·물리'와 시뮬레이션 업무를 위해."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분 조건과 최고 기밀 인가 조건이 나에게 어떤 뜻인지 판단한다.",
+   "task": "공고의 자격 줄을 '신분·인가·학위 또는 경력 2년·언어' 네 칸으로 나눠 내 상황을 적고, 같은 팀 신입 공고·풀스택 공고와 문턱·연봉을 표로 견준다.",
+   "resources": [
+    "so-isp"
+   ]
+  },
+  {
+   "title": "리눅스 위의 C++ 와 컴퓨터 구조",
+   "time": "4~6주",
+   "goal": "리눅스에서 C++ 프로그램을 빌드·디버깅하고, 엔디언·메모리·캐시를 코드로 설명한다.",
+   "task": "가상 텔레메트리 패킷(위성 번호·순번·온도 + CRC)을 빅엔디언으로 직렬화·역직렬화하는 C++ 라이브러리를 만들고, GoogleTest 로 비트 뒤집힘·엔디언 실수를 잡는 시험을 붙인다. 시작 때 버퍼를 다 잡고 실행 중 할당을 없앤다.",
+   "resources": [
+    "learncpp",
+    "csapp",
+    "googletest",
+    "jsf"
+   ]
+  },
+  {
+   "title": "위성 사이 네트워크 흉내",
+   "time": "3~4주",
+   "goal": "TCP·UDP 를 소켓으로 다루고, 움직이는 망에서 경로·지연을 계산한다.",
+   "task": "UDP 로 가상 위성 5대가 텔레메트리를 보내고 지상국이 받는 프로그램을 짠 뒤, 링크(가상 거리)를 시간마다 끊고 이으며 최단 경로와 편도 지연이 어떻게 바뀌는지 로그로 남긴다.",
+   "resources": [
+    "beej",
+    "kurose",
+    "ns3"
+   ]
+  },
+  {
+   "title": "가상 장비 시험과 단계 배포",
+   "time": "3~4주",
+   "goal": "같은 시험을 가상 보드와 내 PC 에서 돌리고, 버전을 단계적으로 내보내고 되돌린다.",
+   "task": "QEMU 로 ARM 리눅스를 띄워 2단계에서 만든 라이브러리를 교차 컴파일해 돌리고, CI(예: GitHub Actions)가 x86·ARM 두 환경에서 시험하게 한다. 가상 '위성 20대'에 2→4→8대 단계 배포하다 지표가 나쁘면 되돌리는 스크립트를 붙인다.",
+   "resources": [
+    "qemu",
+    "fowler-ci",
+    "so-testing"
+   ]
+  },
+  {
+   "title": "분야 하나 깊게",
+   "time": "4주",
+   "goal": "면접에서 고를 분야(커널·고성능 C++·영상/ML 중 하나)에 숫자 있는 결과물을 만든다.",
+   "task": "커널이면 가상 센서 장치를 흉내 내는 커널 모듈을 올려 dmesg 로 확인, 고성능이면 2단계 라이브러리를 프로파일링해 플레임 그래프로 병목을 찾아 처리량을 높이고 전후 숫자를 남긴다, 영상이면 공개 위성 영상으로 OpenCV 전처리 + 간단한 분류 모델을 만든다.",
+   "resources": [
+    "ldd3",
+    "kernel-docs",
+    "flamegraph",
+    "realtime-cpp",
+    "opencv"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~17만 5천 달러**(두 등급)가 적혀 있다 — 같은 팀 신입 공고보다 위 끝이 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $150,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "같은 팀 New Graduate Software Engineer (Starshield)",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~160k, L2 $145k~195k — 업무 줄이 같고, 인가 보유자가 기밀 사업에 들어가면 10% 수당(최대 $20k)을 적었다 [2]"
+   },
+   {
+    "label": "같은 팀 Software Engineer, High Performance Computing (Starshield)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~150k, L2 $145k~175k — 자격 줄까지 이 공고와 같고, 인가 수당 10%(최대 $20k)를 적었다 [35]"
+   },
+   {
+    "label": "같은 사업 Full Stack Software Engineer (Starshield)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~150k, L2 $145k~175k — 이 공고와 같은 범위 [4]"
+   },
+   {
+    "label": "같은 사업 Software Engineer, Flight Software C++ (Starshield)",
+    "value": "연 $125,000 ~ $175,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~150k, L2 $145k~175k — 이 공고와 같은 범위 [3]"
+   },
+   {
+    "label": "같은 사업 Software Engineer, AI Infrastructure (Starshield)",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~160k, L2 $145k~195k — 워싱턴 DC [6]"
+   },
+   {
+    "label": "스타링크 New Graduate Engineer, Software '26/'27",
+    "value": "연 $135,000 ~ $210,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $135k~175k, L2 $155k~210k — 팰로앨토 근무, 인가 조건 없음 [5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [29]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 호손의 스타실드 소프트웨어 공고(비행 C++·풀스택·HPC·이 공고)는 범위가 똑같고, 같은 팀 신입 공고와 워싱턴 DC 의 AI 인프라 공고만 위 끝이 2만 달러 높다 [1][2][3][4][6][35]. 이 공고에는 신입·HPC 공고에 있는 인가 수당 문장이 없다 — 수집본 기준이라 원문이 바뀌었을 수 있으니 처우 단계에서 확인한다 [1][2][35] {추론}. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다. 같은 스타실드 공고들에도 같은 문구가 있다 [2][4]."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [32]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [30]. 공고 근무지는 'Hawthorne, CA'이다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [31]."
+ },
+ "fit": {
+  "good": [
+   "위성·로켓 경험은 없어도 리눅스 C++ 나 네트워크 코드를 깊게 파 본 사람 — 공고가 우주 경험은 필요 없다고 했다[1]",
+   "학위는 없지만 2년 넘게 개발을 직업으로 해 온 사람 — 학위 대신 경력을 받는다[1]",
+   "만든 코드가 궤도 위 수백 대 위성에서 도는 것을 보고 싶은 사람[1][9]",
+   "코드를 쓰는 것보다 시험·검증에 더 공을 들이는 것이 즐거운 사람[10][11]"
+  ],
+  "hard": [
+   "최고 기밀 인가를 받아 유지하는 것이 고용 조건이다 — 미국 시민권이 사실상 전제다[1][27]",
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][28]",
+   "연장·주말 근무 조건이 있다[1]",
+   "어느 분야로 갈지는 면접에서 회사 필요에 따라 정해진다[1]",
+   "같은 팀 신입 공고보다 연봉 위 끝이 낮고 인가 수당 문장도 없다[1][2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위성 세 대의 컴퓨터가 같은 값을 다르게 보고합니다. 어떻게 하나를 고르고, 틀린 컴퓨터는 어떻게 다루겠어요?",
+   "a": "업무 '믿을 만한 위성 제어 소프트웨어' — 회사는 컴퓨터 세 벌과 다수결 계열 알고리즘을 쓴다고 밝혔다.[1][11][12]"
+  },
+  {
+   "q": "빅엔디언 보드가 보낸 패킷을 리틀엔디언 지상 서버가 읽습니다. 무엇이 깨지고 어떻게 막겠어요?",
+   "a": "업무 'ARM·PowerPC·x86 C++'와 우대 '컴퓨터 구조'.[1]"
+  },
+  {
+   "q": "새 위성 소프트웨어를 수백 대에 배포합니다. 몇 대부터, 무엇을 보고 넓히고, 언제 되돌리겠어요?",
+   "a": "업무 'CI·배포 시스템' — 스타링크는 몇 대 먼저, 기하급수 확대, 되돌리기를 쓴다.[1][9]"
+  },
+  {
+   "q": "가상 장비 시험은 통과했는데 HITL 시험대에서만 실패합니다. 무엇부터 의심하겠어요?",
+   "a": "업무 '여러 환경 시험 도구'.[1][10]"
+  },
+  {
+   "q": "텔레메트리를 TCP 로 보낼까요, UDP 로 보낼까요? 명령은요?",
+   "a": "우대 'TCP·UDP'와 업무 '위성·지상 사이 네트워크'.[1][21][22]"
+  },
+  {
+   "q": "디버거를 붙일 수 없는 궤도 위 위성에서 가끔 생기는 버그를 어떻게 찾겠어요?",
+   "a": "우대 '디버깅' — 회사는 모든 것을 지표로 남기라고 했다.[1][12]"
+  },
+  {
+   "q": "풀스택 경력만 있는데 위성 소프트웨어 팀에서 무엇을 맡겠어요? 지금까지 운영에 내보낸 것 중 가장 오래 고친 문제는요?",
+   "a": "자격 'C·C++·파이썬 또는 풀스택'과 우대 '실제로 쓰인 소프트웨어'.[1][4]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Software Engineer (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8605075002?gh_jid=8605075002",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문, 12-16 수집본). 스타실드 = 스타링크 기술·발사 능력으로 국가 안보 지원, 지구 관측·통신·탑재체 호스팅, 우주 메시 네트워크, 우주 경험 불필요, 업무 10줄·자격 2줄·우대 11줄·추가 요건(최고 기밀 인가·연장 근무), 연봉 L1 $125k~150k·L2 $145k~175k, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · New Graduate Software Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8743440002?gh_jid=8743440002",
+   "kind": "posting",
+   "note": "같은 팀 신입 — 업무·우대 줄이 이 공고와 같음, 이공계 학사만, 2026·2027 졸업, 객체지향 언어(인턴 인정), 인가 수당 10%(최대 $20k), 연봉 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX Careers · Software Engineer, Flight Software C++ (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8593183002",
+   "kind": "posting",
+   "note": "같은 사업 비행 소프트웨어 — 정보 기관·국방 파트너에게 빠르고 반복적인 기술, 위성 수천 대, 내장 암호 응용, 센서 데이터 네트워크, C·C++·Rust, Docker·Kubernetes·PostgreSQL 우대, 연봉 L1 $125k~150k·L2 $145k~175k"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX Careers · Full Stack Software Engineer (Starshield)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8610872002?gh_jid=8610872002",
+   "kind": "posting",
+   "note": "같은 사업 풀스택 — 위성 수백 대의 원격 센서 탑재체에 일을 맡기고 모은 정보를 처리, 사무실·현장 사용자용 지구 관측 화면, 학사 또는 풀스택 경력 2년, C#·TypeScript, 웹 서비스·AWS·Kubernetes·Service Worker·IndexedDB·PostgreSQL·그래픽 웹 우대, 연봉 L1 $125k~150k·L2 $145k~175k"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · New Graduate Engineer, Software - '26/'27 (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8696080002",
+   "kind": "posting",
+   "note": "팰로앨토 스타링크 신입 — 학력·언어·졸업 연도 줄이 같은 팀 신입 공고와 같음, 실시간 소프트웨어, UDP·TCP/IP·분산 시스템 우대, 연봉 L1 $135k~175k·L2 $155k~210k"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Software Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8861901002",
+   "kind": "posting",
+   "note": "연봉 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Starshield — Supporting National Security",
+   "url": "https://www.spacex.com/starshield",
+   "kind": "company",
+   "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅(검색 결과로 확인, 페이지는 스크립트로 그려져 본문을 직접 못 읽었다 — 같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+   "url": "https://www.ksl.com/article/50952595",
+   "kind": "news",
+   "date": "2024-03-16",
+   "note": "스타실드가 2021년 정찰국(NRO)과 18억 달러 계약으로 기밀 위성망을 만든다는 익명 소식통 보도 — NRO 는 논평 거부"
+  },
+  {
+   "n": 9,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "스타링크 소프트웨어 리드 Akash Badshah·Andy Bohn 인터뷰(12-16 다시 읽음) — 위성·지상 거의 전부 C++, 파이썬 시제품 뒤 C++ 로, 비행체 제어는 임베디드 리눅스, 메모리를 초기화 때 다 잡음, 방사선 비트 뒤집힘과 공유 상태, 매주 함대 배포(몇 대 → 기하급수, 되돌리기), CI 안의 HPC 망 시뮬레이션(C++·파이썬 둘 다), 무반향실·생산 라인 위성 시험, 지상 서비스가 망 구조 계산·배포, 빔 간섭 회피 문제"
+  },
+  {
+   "n": 10,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Software Delivery Engineering 의 Erin Ishimoticha 인터뷰(12-16 다시 읽음) — 약 15명·SRE 팀, 비행 컴퓨터·센서를 붙인 맞춤 HITL 시험대(연료 탱크·엔진 없음), 월 약 100만 CI 빌드·작업 기계 약 550대·HTCondor, 파이썬·C/C++·PostgreSQL·Docker, 책임 엔지니어(재현→수정→리뷰→병합 뒤 CI 확인), NASA 분류를 본뜬 등급별 기준"
+  },
+  {
+   "n": 11,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 Steven Gerding 인터뷰(12-16 다시 읽음) — C++ 주력, 설정은 텍스트·작은 언어, 읽기-처리-쓰기 주기 50Hz·10Hz, 텔레메트리 20~100ms 키·값 흐름, 두 고장 견디는 컴퓨터 세 벌, 고장 격리·반환값 확인, 운영자·승무원 수동 덮어쓰기, 검증·확인이 일의 대부분"
+  },
+  {
+   "n": 12,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013-03-06",
+   "note": "항전 비행 소프트웨어 리드 Robert Rose 의 임베디드 리눅스 컨퍼런스 발표 보도(12-16 다시 읽음) — 팰컨·드래곤 비행 제어와 지상국·개발자 책상까지 리눅스, GCC·gdb, 로켓에서는 디버거를 못 붙여 지표로, 하드 실시간은 아니지만 깨어나는 지연, 커널을 평가해 고르고 잘 안 바꿈, 컴퓨터 세 벌 + 비잔틴 장군 알고리즘, 모든 것에 지표·텔레메트리를 코드 버전과 함께·경보 자동화·모든 플랫폼 CI·정적 분석 실패 = 빌드 실패, netfilter·iptables"
+  },
+  {
+   "n": 13,
+   "title": "SPIE Proceedings 12877 · Achieving ≳99% link uptime on a fleet of 100G space laser inter-satellite links in LEO (Brashears, SpaceX)",
+   "url": "https://ebooks.spiedigitallibrary.org/conference-proceedings-of-spie/12877/1287702/Achieving-99-link-uptime-on-a-fleet-of-100G-space/10.1117/12.3005057.full",
+   "kind": "company",
+   "date": "2024-03",
+   "note": "스페이스X 엔지니어의 Photonics West 2024 논문 — 100G 위성 간 레이저 링크 무리의 99% 넘는 가동(제목·초록 검색 결과로 확인, 본문은 유료 — 같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 14,
+   "title": "Hackaday · Starlink's Inter-Satellite Laser Links Are Setting New Record With 42 Million GB Per Day",
+   "url": "https://hackaday.com/2024/02/05/starlinks-inter-satellite-laser-links-are-setting-new-record-with-42-million-gb-per-day/",
+   "kind": "news",
+   "date": "2024-02-05",
+   "note": "위 발표 보도 — 레이저 약 9,000개, 하루 약 42PB, 5,400km 넘는 링크, 경로를 밀리초 안에 바꿈(검색 결과로 확인 — 같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 15,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024-03",
+   "note": "중앙 지연 20ms 목표, 미국 혼잡 시간 중앙 48.5→33ms·p99 150ms 넘게→65ms 밑, 단말 수백만 대가 15초마다 보고, 빛 전파 편도 1.8~3.6ms(레이저 링크를 타면 늘어남), 게이트웨이→PoP 지상망·무선 구간 스케줄링, 조금이라도 짧은 경로를 고르게 알고리즘 조정, 연초 이후 위성 소프트웨어 빌드 193개(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 16,
+   "title": "NASA NTRS · Ares I avionics Integration Laboratory hardware-in-the-loop testing (20090034247)",
+   "url": "https://ntrs.nasa.gov/api/citations/20090034247/downloads/20090034247.pdf",
+   "kind": "reference",
+   "date": "2009",
+   "note": "다른 기관 — 비행 인증 전 항전 하드웨어·소프트웨어를 HITL 로 시험, 나머지 비행체는 모델로 흉내(검색 결과로 확인)"
+  },
+  {
+   "n": 17,
+   "title": "QEMU documentation · About QEMU",
+   "url": "https://www.qemu.org/docs/master/about/index.html",
+   "kind": "reference",
+   "note": "범용 오픈소스 기계 에뮬레이터·가상화 — 시스템 에뮬레이션은 기계 전체를 가상으로 만들어 그 위에 운영체제를 돌린다"
+  },
+  {
+   "n": 18,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험, 깨진 빌드는 즉시 고치기"
+  },
+  {
+   "n": 19,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "date": "2016-05-27",
+   "note": "같은 코드에서 통과·실패가 섞이는 시험, 시험의 약 16% 가 어느 정도 흔들림(검색 결과·인용 논문으로 확인)"
+  },
+  {
+   "n": 20,
+   "title": "Brendan Gregg · Flame Graphs",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "kind": "reference",
+   "note": "프로파일 결과를 한 장으로 보는 법"
+  },
+  {
+   "n": 21,
+   "title": "IETF · RFC 9293 Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference",
+   "date": "2022",
+   "note": "TCP 표준 — 연결 맺기·재전송·흐름 제어"
+  },
+  {
+   "n": 22,
+   "title": "IETF · RFC 768 User Datagram Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc768",
+   "kind": "reference",
+   "date": "1980",
+   "note": "UDP 표준 — 연결·재전송 없이 데이터그램 단위로 보낸다, 전달·중복 방지를 보장하지 않음"
+  },
+  {
+   "n": 23,
+   "title": "The Linux Kernel documentation",
+   "url": "https://docs.kernel.org/",
+   "kind": "reference",
+   "note": "커널 소스와 같이 관리되는 공식 문서"
+  },
+  {
+   "n": 24,
+   "title": "Christopher Kormanyos · Real-Time C++, 4th Edition (Springer)",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "kind": "reference",
+   "note": "마이크로컨트롤러용 실시간 C++ 책(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "Martin Fowler (Ham Vocke) · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference",
+   "note": "단위 시험을 많이, 큰 시험을 적게"
+  },
+  {
+   "n": 26,
+   "title": "ns-3 Network Simulator",
+   "url": "https://www.nsnam.org/",
+   "kind": "reference",
+   "note": "연구·교육용 공개 이산 사건 네트워크 시뮬레이터"
+  },
+  {
+   "n": 27,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "Tier 5 조사(최고 기밀 등 고민감 직위)에는 SF-86 질문서(검색 결과로 확인)"
+  },
+  {
+   "n": 28,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+  },
+  {
+   "n": 29,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(2023-01-01 시행)"
+  },
+  {
+   "n": 30,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(검색 결과로 확인)"
+  },
+  {
+   "n": 31,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(검색 결과로 확인)"
+  },
+  {
+   "n": 32,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+  },
+  {
+   "n": 33,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference",
+   "note": "인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별 금지"
+  },
+  {
+   "n": 34,
+   "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+  },
+  {
+   "n": 35,
+   "title": "SpaceX Careers · Software Engineer, High Performance Computing (Starshield) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8621463002?gh_jid=8621463002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "같은 팀(부서 Starshield Software Engineering) — 업무·우대 줄이 이 공고와 같고, 자격도 학사 또는 개발 경력 2년·C·C++·파이썬 또는 풀스택. 연봉 L1 $125k~150k·L2 $145k~175k, 인가 수당 10%(연 최대 $20,000)(같은 회사 다른 풀이에서 가져옴)"
+  }
+ ],
+ "caveat": "스페이스X 는 스타실드 소프트웨어 팀의 구조·코드·시험 환경을 공개하지 않았습니다. 회사 근거는 이 공고와 같은 팀·같은 사업의 공고들, 스타실드 소개 페이지, 그리고 2021년 스택오버플로 블로그에 실린 스타링크·드래곤·시험 조직 엔지니어 인터뷰와 2013년 비행 소프트웨어 리드의 리눅스 컨퍼런스 발표 보도입니다 — 스타실드가 스타링크 기술을 쓴다는 공고 문장에 기대 스타링크 쪽 설명을 옮겼고, 스타실드에서도 똑같은지는 확인할 수 없습니다. 인터뷰는 몇 년 전 것이라 숫자(월 빌드 수 등)는 지금과 다를 수 있습니다. 정찰국 계약 내용은 익명 소식통 보도입니다. 예제 코드의 위성·거리·패킷·지표는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다. 팀 발표 영상은 찾지 못해 받은 영상이 없습니다. 업무·우대 줄이 같은 팀 신입 공고와 같아 그 풀이의 출처(12-16 다시 읽은 것)를 그대로 썼고, 자격 두 줄과 연봉은 이 공고·같은 사업 공고로 새로 썼습니다.",
+ "updated_at": "2026-12-16"
+}
