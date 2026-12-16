@@ -1,0 +1,547 @@
+{
+  "id": "spacex-starmind-principal-test-compute-payload",
+  "company": "SpaceX",
+  "role": "Principal Test Engineer, Compute Payload (Starmind)",
+  "team": "Starmind 연산 탑재체(Compute Payload) 시험 — 우주 AI 위성에 실리는 연산 장비(컴퓨터·메모리·네트워크·냉각)를 생산 라인에서 검증하는 시험 공정과 장비를 책임지는 자리",
+  "jobs": ["ats-greenhouse:spacex:8905802002"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드(Starmind)의 **연산 탑재체(위성에 실리는 컴퓨터 덩어리)를 공장에서 검증하는 시험 체계 전체**를 맡는 수석 자리입니다 — 시험 공정을 조립 라인에 끼워 넣고, 자동 시험 장비와 고정구를 설계하고, 전원·유체(냉각) 계통을 시험하며, 생산 속도·비용·품질 숫자를 챙깁니다.[1] 스타민드 위성 한 대는 평균 120kW 의 연산을 하는 궤도 데이터센터입니다.[4][30]",
+    "env": "텍사스 배스트롭(Bastrop) 근무입니다.[1] 같은 팀의 1년 차 '시험 엔지니어' 공고가 업무 문장 대부분을 그대로 공유하고, 이 자리는 여기에 '자동 시험 시스템 만들기'와 기술 리더·멘토 역할이 더해졌습니다.[1][2] 스타민드 연산 조직은 자체 컴퓨터 설계부터 그 컴퓨터를 만드는 생산 라인까지 직접 맡습니다.[3]",
+    "oneline": "소프트웨어 개발 자리가 아니라 **제조·시험 엔지니어링의 수석 자리**입니다. 파이썬·데이터 수집은 도구로 쓰지만, 문을 여는 것은 제조·시험 현장 10년+의 자동화 실적, 공정·고정구 설계, 압력 유체 시험 경험과 ITAR(미국 수출 통제) 신분 조건입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design and implement test processes which seamlessly integrate into electro-mechanical assembly line with rapid iteration",
+      "short": "조립 라인의 흐름을 끊지 않고 시험이 한 공정처럼 돌도록 시험 순서·자리를 설계하는 일.",
+      "why": "스타민드 연산 조직은 컴퓨터를 직접 설계할 뿐 아니라 그 컴퓨터를 만드는 생산 라인까지 맡습니다.[3] 위성은 최대 백만 대 규모로 계획된 무리라서 시험이 따로 떨어진 실험실 작업이면 생산을 따라가지 못합니다.[4] {추론}",
+      "actually": {
+        "intro": "전기·기계 조립 라인(electro-mechanical assembly line — 기판·케이블·냉각판·외함을 함께 조립하는 라인)에 시험을 넣는다는 것은 보통 아래를 정하는 일입니다.",
+        "items": [
+          "**어느 자리에서 무엇을 재나** — 조립 중간(부분 조립품)과 끝(완성품)에 각각 어떤 시험을 둘지 정합니다. 앞에서 잡을수록 고치는 비용이 작습니다.[26]",
+          "**시험 시간과 라인 박자 맞추기** — 라인이 한 대를 내보내는 간격(택트 타임, 가용 시간 ÷ 수요)보다 시험이 길면 시험대를 여러 개 둡니다.[12]",
+          "**판정과 기록** — 합격·불합격 기준과 결과를 제조 시스템(MES)에 남겨 다음 공정이 불합격품을 받지 않게 합니다.[7][19] {추론}",
+          "**빠른 고침(rapid iteration)** — 시제품 단계에서는 설계가 자주 바뀌므로 시험 순서도 하루 단위로 고칠 수 있게 만듭니다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "택트 타임으로 시험대 수 정하기 (가상 숫자)",
+          "body": "하루 20시간 가동에 40대를 만들어야 하면 택트는 30분입니다. 시험 한 번이 75분이면 시험대가 3개 있어야 라인이 멈추지 않습니다. 공정 세 개의 합격률을 곱한 누적 수율(RTY)이 0.903 이면 하루 약 4대가 재작업으로 돌아옵니다.",
+          "lang": "python",
+          "code": "import math\navail_min = 20 * 60\ndemand = 40\ntakt = avail_min / demand\ncycle = 75\nprint(f\"takt = {takt:.0f} min, stations = {math.ceil(cycle / takt)}\")\nrty = 0.98 * 0.95 * 0.97\nprint(f\"RTY = {rty:.3f} -> {demand * (1 - rty):.1f} units/day to rework\")",
+          "output": "takt = 30 min, stations = 3\nRTY = 0.903 -> 3.9 units/day to rework"
+        }
+      ],
+      "how_far": "수석 자리라 시험 '하나'가 아니라 라인 전체의 시험 배치를 정하는 사람입니다. 최소선은 조립 순서도 위에 시험 자리·시간·판정·기록 흐름을 그리고, 택트에 맞춰 시험대 수를 계산해 보이는 것입니다 {추론}.",
+      "refs": [3, 4, 7, 12, 19, 26],
+      "study": ["lean-takt", "oconnor-test", "the-goal"]
+    },
+    {
+      "section": "task",
+      "quote": "Create sustainable, automated test systems which have robust mechanical and software systems",
+      "short": "사람 손 없이 오래 돌아가는 자동 시험 장비를, 기계 부분과 소프트웨어 부분 모두 튼튼하게 만드는 일.",
+      "why": "같은 팀 1년 차 공고에는 없고 이 수석 공고에만 있는 줄입니다.[1][2] 시험 체계를 처음부터 끝까지 맡기는 자리라는 뜻입니다 {추론}. 같은 회사의 다른 시험 팀도 시험 랙·지그·배선을 직접 설계·제작합니다.[9]",
+      "actually": {
+        "items": [
+          "**기계 쪽** — 장비를 꽂는 고정구(fixture), 커넥터가 수천 번 꽂혀도 버티는 접점, 냉각수 연결부(빠른 분리 이음) 같은 것입니다.[3] {추론}",
+          "**소프트웨어 쪽** — 시험 순서 실행·계측기 제어·판정·결과 저장을 하는 프로그램입니다. 공개 예로 구글의 OpenHTF 는 하드웨어 시험을 '단계(phase)·측정값·한계'로 짜는 파이썬 틀입니다.[18]",
+          "**지속 가능(sustainable)** — 계측기 모델이 바뀌어도, 담당자가 바뀌어도 고치기 쉬운 구조·문서·교정 주기를 뜻합니다 {추론}.",
+          "**튼튼함(robust)** — 시험 장비가 고장 나서 좋은 제품을 불합격 처리하는 일(거짓 불합격)을 줄이는 것입니다.[26] {추론}"
+        ]
+      },
+      "level": {
+        "basic": "파이썬으로 계측기·데이터 수집 장치를 부르고 결과를 파일로 남길 수 있다.",
+        "work": "시험 단계·한계값을 설정 파일로 빼고, 장비를 바꿔 끼워도 순서 코드는 그대로 두는 구조를 짠다.",
+        "team": "여러 시험대가 같은 코드를 쓰고 결과가 제조 시스템으로 바로 가게 만든다(공고 원문에 언어·도구 이름은 없다)."
+      },
+      "how_far": "최소선은 '기계(고정구)·전기(배선·계측기)·소프트웨어(순서·판정·기록)' 세 겹을 한 장비로 묶어 본 경험과, 그 장비의 고장률·거짓 불합격률을 숫자로 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 2, 3, 9, 18, 26],
+      "study": ["openhtf", "nidaqmx", "oconnor-test"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage physical infrastructure of test integration and operations",
+      "short": "시험장 자체 — 전원·냉각수·가스 배관·랙·공간 배치 — 를 갖추고 관리하는 일.",
+      "why": "연산 탑재체는 전력을 많이 쓰고 액체로 식히는 장비입니다. 스타민드 위성 한 대는 평균 120kW 의 연산을 하고 펌프로 돌리는 액체 방열 회로를 씁니다.[4] 같은 조직의 랙 설계 공고도 냉각판·매니폴드·빠른 분리 이음·고전류 배전을 다룹니다.[3] 이런 장비를 시험하려면 시험장에 같은 급의 전원과 냉각이 있어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**전원** — 고전류 직류 전원·배전, 비상 정지 {추론}.",
+          "**냉각** — 시험용 냉각수 공급 장치(CDU 같은 것), 배관, 누설 감지.[3]",
+          "**가스·압력** — 누설 시험용 질소·헬륨 공급과 압력 용기. 지상 압력 계통은 따로 안전 기준이 있습니다.[14]",
+          "**배치** — 시험대 위치, 작업자 동선, 장비 반입로 {추론}."
+        ]
+      },
+      "how_far": "최소선은 시험장 하나의 전원·냉각·가스 소요량을 표로 계산하고, 압력 계통에 적용되는 안전 기준이 무엇인지 아는 것입니다.[14] {추론}",
+      "refs": [3, 4, 14],
+      "study": ["nasa-pvs"]
+    },
+    {
+      "section": "task",
+      "quote": "Interface with engineers, specialists and technicians to optimize testing operations",
+      "short": "설계 엔지니어·전문가·현장 기술자 사이에서 시험 운영이 막히지 않게 조율하는 일.",
+      "why": "추가 요건에 '기술자와 나란히 일한다'가 있을 만큼 현장 일입니다.[1] 스페이스X 의 제조 소프트웨어 팀도 조립 라인 바로 옆으로 자리를 옮기고 직접 라인 근무를 돌아가며 해 봤다고 말했습니다.[7]",
+      "actually": {
+        "items": [
+          "**기술자(technician)** — 실제로 장비를 꽂고 시험을 돌리는 사람. 작업 지시서와 시험 화면이 헷갈리지 않아야 합니다 {추론}.",
+          "**전문가(specialist)** — 시험 장비 정비·교정 등을 맡는 사람 {추론}.",
+          "**설계 엔지니어** — 시험 결과를 받아 설계를 고치는 사람.[8]",
+          "**운영 최적화** — 대기 시간, 재시험 비율, 시험대 가동률을 보고 병목을 줄입니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 라인에서 시험 병목 하나를 찾아 숫자(대기 시간·재시험률)로 보이고 고친 이야기를 할 수 있는 것입니다 {추론}.",
+      "refs": [1, 7, 8],
+      "study": ["the-goal"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with the mechanical design team and end users to incorporate designs for test optimization",
+      "short": "기계 설계 단계부터 '시험하기 쉬운 모양'(측정점·커넥터·냉각 연결부)을 넣자고 함께 정하는 일.",
+      "why": "시험은 설계가 끝난 뒤 붙이면 비싸고 느립니다. 시험 공학 교재들은 시험을 설계 단계부터 함께 계획해야 비용이 준다고 말합니다.[26] 스타민드 연산 조직은 설계와 생산 라인을 한 팀이 맡아서 이런 협업이 가깝습니다.[3]",
+      "actually": {
+        "items": [
+          "**측정점** — 내부 전압·온도를 재는 자리를 외함 밖으로 빼 달라고 요청 {추론}.",
+          "**맞춤 구멍·기준면** — 고정구가 매번 같은 자리에 장비를 물도록 기준이 되는 면과 구멍 {추론}.",
+          "**냉각 연결부** — 시험 때 냉각수를 빠르게 붙였다 떼는 이음의 위치·종류.[3]",
+          "**최종 사용자(end users)** — 위성 통합팀·운영팀이 쓰는 방식과 공장 시험 방식을 맞춥니다 {추론}."
+        ]
+      },
+      "how_far": "CAD 도면을 읽고 '이 자리에 측정점·기준 구멍을 달라'고 구체적으로 요청할 수 있는 정도가 최소선입니다 {추론}.",
+      "refs": [3, 26],
+      "study": ["oconnor-test", "onshape"]
+    },
+    {
+      "section": "task",
+      "quote": "Lead development tests ensuring incremental milestones for the production ramp are met",
+      "short": "생산량을 늘리는 단계마다 목표를 맞추도록 개발 시험(설계 확인용)을 이끄는 일.",
+      "why": "생산 증산(production ramp)은 시제품 → 소량 → 대량으로 단계를 밟습니다. 공고 소개는 이 자리가 '공격적인 증산 목표'를 풀 기회를 찾아야 한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**개발 시험** — 설계가 요구를 만족하는지 보는 시험. 생산품마다 돌리는 인수 시험과 다릅니다.[22]",
+          "**중간 목표(milestone)** — 예: 첫 장비 켜기 → 열·전원 한계 확인 → 시험 공정 확정 → 목표 속도로 생산 {추론}.",
+          "**연결 시험** — 연산 탑재체는 위성의 전원·열·구조와 맞물리므로 여러 계통을 함께 보는 시험이 필요합니다.[1][22]"
+        ]
+      },
+      "how_far": "최소선은 개발 시험과 생산(인수) 시험을 구분해 설명하고, 개발 시험 계획을 단계별 통과 기준으로 써 본 경험입니다.[22] 요구 사항마다 검증 방법(시험·분석·검사·시연)을 정하는 공개 틀이 NASA 핸드북에 있습니다.[23]",
+      "refs": [1, 22, 23],
+      "study": ["smc016", "nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Track manufacturing system key metrics around rate, cost, and quality",
+      "short": "생산 속도·대당 비용·품질(수율·불량) 숫자를 매일 추적하는 일.",
+      "why": "스타민드 위성은 매우 큰 수량으로 계획돼 있어 시험이 생산 속도를 정하는 병목이 되기 쉽습니다.[4] {추론} 스페이스X 는 부품 위치·작업 지시·품질 누락·변경 관리를 자체 제조 시스템으로 추적합니다.[7]",
+      "actually": {
+        "items": [
+          "**속도(rate)** — 하루 생산 대수, 택트 대비 실제 간격, 시험대 가동률.[12]",
+          "**비용(cost)** — 대당 시험 시간·소모품(헬륨 등)·재작업 시간 {추론}.",
+          "**품질(quality)** — 첫 시험 합격률, 누적 수율, 불량 유형별 건수, 시험 통과 뒤 다음 공정에서 발견된 불량(누락).[7] {추론}"
+        ]
+      },
+      "how_far": "최소선은 시험 기록에서 합격률·누적 수율·병목 공정을 계산하는 작은 대시보드를 만드는 것입니다 {추론}.",
+      "refs": [4, 7, 12],
+      "study": ["lean-takt", "the-goal"]
+    },
+    {
+      "section": "task",
+      "quote": "Identify tooling and hardware requirements, design and implement them into production processes. Rapidly iterate by evaluating non-conformances to determine root cause and drive test optimization",
+      "short": "필요한 공구·고정구를 정해 만들어 넣고, 불량(부적합)이 나오면 근본 원인을 찾아 시험을 고치는 일.",
+      "why": "같은 회사의 시험 팀들은 시험 고정구와 지그를 직접 설계·제작합니다.[9] 부적합(non-conformance)은 규격을 벗어난 제품·공정을 뜻하고, 우주 업계는 그럴듯한 첫 원인에 바로 뛰어들지 말라는 원인 조사 지침을 씁니다.[21]",
+      "actually": {
+        "items": [
+          "**공구 요건** — 장비를 들고 옮기는 운반구, 시험 고정구, 누설 시험 마개, 토크 공구 {추론}.",
+          "**부적합 평가** — 같은 불량이 장비 탓인지 시험 장비 탓인지 먼저 가립니다. 시험 장비가 원인인 경우도 원인 목록에 넣습니다.[21] {추론}",
+          "**근본 원인** — 가설을 여럿 세우고 증거로 지워 나가는 방식.[21]",
+          "**시험 최적화** — 원인을 찾은 뒤 그 불량을 더 앞 공정에서 잡도록 시험 항목을 옮깁니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 부적합 하나를 '현상 → 가설 목록 → 증거 → 원인 → 시정 → 재발 확인' 순서로 쓴 보고서입니다.[21] {추론}",
+      "refs": [9, 21],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in an engineering discipline",
+      "short": "공학 계열 학사 — 전공은 묻지 않는다.",
+      "why": "기계·전기·항공 등 어느 공학이든 됩니다.[1] 같은 팀 1년 차 공고도 같은 문장입니다.[2]",
+      "how_far": "컴퓨터공학도 공학이지만, 이 자리는 기계·유체·전기 현장 지식을 많이 쓰므로 학위보다 경력 줄이 더 중요합니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "10+ years of experience in a manufacturing or test environment demonstrating automation control accomplishments via professional work experience, project/research-based student experience, or a combination of both",
+      "short": "제조·시험 현장 10년 이상, 그중 자동화·제어로 낸 실적을 보여야 한다.",
+      "why": "같은 팀 1년 차 공고는 '1년 이상'이고 '자동화 제어 실적'이라는 말이 없습니다.[2] 수석(Principal) 자리는 경력 길이와 자동화 성과를 함께 봅니다.[1]",
+      "actually": {
+        "items": [
+          "**자동화 제어 실적** — 손으로 하던 시험·공정을 장비·PLC·스크립트로 바꿔 시간·불량을 줄인 숫자 {추론}.",
+          "**학생 경험 인정** — 문장상 연구·프로젝트 경험도 합산할 수 있지만, 10년을 채우려면 현업이 대부분일 것입니다 {추론}."
+        ]
+      },
+      "how_far": "이 줄이 이 공고의 문입니다. 경력이 짧으면 같은 팀의 1년 차 '시험 엔지니어' 자리가 맞는 출발점입니다.[2]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be available to work extended hours and weekends as needed",
+      "short": "필요하면 연장·주말 근무를 해야 한다.",
+      "why": "증산 목표가 빠듯한 새 사업이라 같은 스타민드 공고들에 같은 조건이 붙어 있습니다.[1][8]",
+      "how_far": "조건이라 면접에서 가능 여부를 묻습니다 {추론}.",
+      "refs": [1, 8]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to lift up to 25lbs.",
+      "short": "약 11kg(25파운드)까지 들 수 있어야 한다.",
+      "why": "시험 장비·고정구·탑재체 부품을 직접 옮기는 일이 있습니다.[1] 25파운드는 약 11.3kg 입니다 {추론}.",
+      "how_far": "신체 조건 줄입니다. 필요한 편의 제공은 공고 끝의 연락처로 요청할 수 있습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to travel for short and extended trips as needed - up to 15% travel",
+      "short": "짧거나 긴 출장을 갈 수 있어야 한다 — 근무의 최대 15%.",
+      "why": "부품 공급사, 다른 사업장의 시험 설비 방문 등이 있을 수 있습니다 {추론}. 비율은 공고에 적혀 있습니다.[1]",
+      "how_far": "15%는 대략 한 달에 사흘 남짓입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position is very hands-on and requires one to be on their feet for extended periods of time, up to 4 hours at a time",
+      "short": "현장 일이 많아 한 번에 최대 4시간까지 서서 일해야 한다.",
+      "why": "책상 자리가 아니라 시험장·조립 라인에서 일하는 자리라는 뜻입니다.[1]",
+      "how_far": "수석 자리여도 직접 장비를 만지는 시간이 많다고 보고 지원합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Will often work side by side with our technicians and must be able to climb ladders, stoop, bend, crawl, and work in tight spaces",
+      "short": "기술자와 나란히 일하며 사다리 오르기·몸 숙이기·좁은 곳 작업을 해야 한다.",
+      "why": "시험장 배관·랙 아래·장비 안쪽을 직접 들여다봐야 하는 일이 있습니다.[1] {추론}",
+      "how_far": "신체 조건 줄입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "ITAR 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+      "why": "우주 장비 기술은 미국 수출 통제(ITAR) 대상이라 '미국인'에게만 접근이 허용됩니다.[24]",
+      "actually": {
+        "items": [
+          "ITAR 의 '미국인(U.S. person)'은 시민권자·영주권자·보호 대상(난민·망명자) 등을 뜻합니다.[24]",
+          "그 밖의 사람은 국무부 허가를 받아야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+        ]
+      },
+      "how_far": "한국 국적만 있으면 지원 자체가 어렵다고 봐야 합니다 {추론}.",
+      "refs": [24]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 문구.",
+      "why": "미국 회사 공고에 공통으로 붙는 문구입니다.[1]",
+      "how_far": "지원자가 따로 할 일은 없습니다.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "보훈·장애인 고용 계획을 보거나 지원·면접 편의를 요청하려면 회사 메일로 연락하라는 안내.",
+      "why": "고용 평등 안내의 일부입니다.[1]",
+      "how_far": "신체 조건 줄 때문에 편의가 필요하면 이 경로로 묻습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree or PhD in an engineering discipline",
+      "short": "공학 석사·박사면 더 좋다.",
+      "why": "수석 자리라 분석·실험 설계 능력을 학위로도 봅니다 {추론}. 같은 팀 1년 차 공고에는 없는 줄입니다.[2]",
+      "how_far": "우대 줄입니다. 10년 현장 경력이 있으면 학위보다 실적이 먼저 읽힙니다 {추론}.",
+      "refs": [2]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to mentor engineers and lead technical teams without relying solely on formal authority",
+      "short": "직책 권한에만 기대지 않고 엔지니어를 가르치고 기술 팀을 이끈 경험.",
+      "why": "공고 소개는 이 자리가 엔지니어를 멘토링하고 팀의 기술 기준을 세운다고 적었습니다.[1] 수석(Principal)은 보통 관리자가 아니라 기술로 이끄는 자리입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**기술 기준** — 시험 설계 검토, 한계값 정하는 방식, 코드·도면 검토 기준 {추론}.",
+          "**공식 권한 없이** — 다른 팀(설계·생산)을 근거와 데이터로 설득하는 일 {추론}."
+        ]
+      },
+      "how_far": "최소선은 후배가 혼자 시험대를 맡게 키운 사례나, 다른 팀이 내 제안으로 설계를 바꾼 사례 하나를 말할 수 있는 것입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated experience working in a highly adaptive and iterative environment",
+      "short": "계획이 자주 바뀌고 빠르게 고쳐 가는 환경에서 일해 본 경험.",
+      "why": "스타민드는 새로 시작한 사업이고, 랙 설계 공고는 문제를 '같은 날' 다음 판에 반영한다고 적을 정도로 빠르게 돕니다.[3]",
+      "how_far": "우대 줄입니다. 설계 변경이 잦은 시제품·스타트업 경험이 여기에 맞습니다 {추론}.",
+      "refs": [3]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with integration and testing of propulsion, thermal, electrical and/or structural systems",
+      "short": "추진·열·전기·구조 계통 중 하나 이상을 통합·시험해 본 경험.",
+      "why": "연산 탑재체는 전기(전원), 열(액체 냉각), 구조(발사 하중)가 함께 걸립니다.[4] 우주 장비 시험 기준도 이 계통들을 함께 다룹니다.[22]",
+      "actually": {
+        "items": [
+          "**열** — 냉각판 온도, 냉각수 유량·압력 강하 {추론}.",
+          "**전기** — 전원 켜기 순서, 전력 소모, 절연 {추론}.",
+          "**구조** — 진동·충격 시험.[22]",
+          "**추진** — 연산 탑재체와 직접 관계는 적지만 압력 유체 시험 경험이 겹칩니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 한 계통이라도 통합 시험을 처음부터 끝까지 맡아 본 경험이면 됩니다 {추론}.",
+      "refs": [4, 22],
+      "study": ["smc016"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience transitioning products from design to manufacturing and test validation, and scaling to high volume as part of a cross-functional team",
+      "short": "설계에서 양산·시험 검증으로 넘기고, 여러 팀과 함께 대량 생산으로 키워 본 경험.",
+      "why": "스타민드 연산 조직은 설계와 생산 라인을 함께 맡고 '첫 스케치부터 생산 속도까지'를 한 사람이 끌고 가게 합니다.[3]",
+      "how_far": "우대 줄입니다. 신제품 도입(NPI)부터 양산까지 겪은 제품 하나를 숫자(수율·속도 변화)로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [3],
+      "study": ["oconnor-test"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in NX/CATIA/SolidWorks or any industry standard CAD design tools",
+      "short": "NX·CATIA·SolidWorks 같은 3D CAD 를 능숙하게 쓰는 것.",
+      "why": "고정구·공구를 직접 설계하는 자리라 CAD 가 필요합니다.[1] 같은 조직 랙 설계 공고도 SolidWorks·Creo·NX 를 적었습니다.[3]",
+      "how_far": "우대 줄입니다. 도구 종류보다 '공장이 그대로 만들 수 있는 도면'을 낸 경험이 중요합니다.[3] 무료로 연습하려면 웹 CAD(Onshape) 학습 과정이 있습니다.[28]",
+      "refs": [1, 3, 28],
+      "study": ["onshape"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with process qualifications",
+      "short": "공정 인증 — 이 공정이 늘 같은 품질을 낸다는 것을 증거로 보인 경험.",
+      "why": "공정 인증(process qualification)은 설계한 공정이 실제 생산 규모에서 반복해서 같은 결과를 낸다는 것을 확인하는 단계입니다.[20] 공개 지침은 의약품용이지만 단계 구조는 제조 일반에 쓰입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**설비 인증** — 시험 장비가 설치·작동 조건대로 되는지 확인 {추론}.",
+          "**공정 성능 확인** — 목표 속도로 여러 번 돌려 결과가 흔들리지 않는지 봅니다.[20]",
+          "**공급사 부품** — 자동차 업계 PPAP 처럼 견적한 속도로 실제 생산해 보이는 방식도 있습니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄이며 원문 공고에서는 우대 목록에 있습니다. 최소선은 공정 인증 계획서(무엇을, 몇 번, 어떤 기준으로)를 써 보는 것입니다 {추론}.",
+      "refs": [20],
+      "study": ["fda-pv"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to design tooling for high-volume manufacturing",
+      "short": "대량 생산용 공구·고정구를 설계할 수 있는 능력.",
+      "why": "같은 회사 시험 팀들은 지그·고정구를 직접 만듭니다.[9] 대량 생산에서는 공구가 몇 초를 줄이느냐가 하루 생산량을 바꿉니다 {추론}.",
+      "actually": {
+        "items": [
+          "**반복성** — 누가 끼워도 같은 자리에 물리게 하는 기준 핀·멈춤면 {추론}.",
+          "**수명** — 수천 번 쓰는 접점·나사·패킹의 마모 {추론}.",
+          "**실수 방지** — 거꾸로 끼울 수 없게 모양을 다르게 하는 것 {추론}."
+        ]
+      },
+      "how_far": "이 공고의 수집 자료에서는 자격 칸에 섞여 들어왔지만 원문 공고에서는 우대 목록입니다.[1] 최소선은 CAD 로 고정구 하나를 설계해 만든 결과입니다 {추론}.",
+      "refs": [1, 9],
+      "study": ["onshape"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated experience implementing automation into test processes",
+      "short": "시험 과정에 자동화를 넣어 본 실적.",
+      "why": "같은 스타민드 전기 시험 팀은 계측기와 시험 장비를 파이썬으로 자동화합니다.[8] 공개 도구로는 NI 데이터 수집 장치를 파이썬으로 다루는 공식 라이브러리와 시험 순서 틀(OpenHTF)이 있습니다.[29][18]",
+      "actually": {
+        "items": [
+          "**측정 자동화** — 압력·온도·전압을 프로그램이 읽고 한계와 비교 {추론}.",
+          "**순서 자동화** — 전원 켜기 → 부하 → 측정 → 판정 → 기록을 한 번에.[18]",
+          "**기록 자동화** — 결과가 제조 시스템에 바로 올라가게 {추론}."
+        ]
+      },
+      "level": {
+        "basic": "파이썬으로 장치 값을 읽어 CSV 에 쓴다.",
+        "work": "시험 단계·한계를 설정으로 빼고, 결과를 판정해 보고서를 만든다.",
+        "team": "여러 시험대·제조 시스템과 연결되는 시험 체계(공고에 구체 도구 이름은 없다)."
+      },
+      "how_far": "원문 공고에서는 우대 목록입니다.[1] 손 시험을 자동화해 시간을 몇 % 줄였는지 숫자로 말할 수 있으면 충분합니다 {추론}.",
+      "refs": [1, 8, 18, 29],
+      "study": ["openhtf", "nidaqmx"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience working with and defining requirements for ERP, MRP, and MES systems",
+      "short": "ERP·MRP·MES 같은 제조 정보 시스템을 써 보고 요구 사항을 정의해 본 경험.",
+      "why": "스페이스X 는 Warp Drive 라는 자체 ERP 를 쓰고, 스타링크용으로 별도 MES(제조 실행 시스템)를 만들었다고 밝혔습니다.[7] 시험 결과·부적합·부품 위치가 이 시스템에 남습니다.[7]",
+      "actually": {
+        "intro": "제조 정보 시스템은 층으로 나뉩니다.[19]",
+        "items": [
+          "**ERP(전사 자원 관리)** — 구매·재고·재무. 공장 위의 층입니다.[19]",
+          "**MRP(자재 소요 계획)** — 만들 수량에서 필요한 부품 수량·시점을 계산 {추론}.",
+          "**MES(제조 실행 시스템)** — 작업 지시, 공정별 진행, 시험 결과, 불량 기록. 공장 현장 바로 위 층입니다.[19]",
+          "**요구 사항 정의** — 시험 엔지니어는 'MES 가 이 시험 결과를 받아 불합격품을 다음 공정으로 못 보내게 해 달라' 같은 요구를 소프트웨어 팀에 냅니다 {추론}. 스페이스X 소프트웨어 팀은 라인 옆에서 이런 요구를 직접 듣습니다.[7]"
+        ]
+      },
+      "how_far": "원문 공고에서는 우대 목록입니다.[1] 시스템을 만들 필요는 없고, 시험 데이터가 어떤 항목으로 MES 에 들어가야 하는지 표로 정의할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 7, 19],
+      "study": ["so-spacex", "isa95"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge and experience with testing of pressurized fluid/gas systems",
+      "short": "압력이 걸린 액체·가스 계통(냉각 회로 등)을 시험해 본 지식과 경험.",
+      "why": "스타민드 위성은 이중 펌프 액체 회로와 110m² 액체 방열판으로 열을 뺍니다.[4] 같은 조직 랙 설계도 냉각판·매니폴드·빠른 분리 이음·누설 감지를 다룹니다.[3] 냉각 회로가 새면 연산 장비가 망가지므로 누설·내압 시험이 필수입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**압력 강하 시험** — 회로에 공기·질소를 채우고 일정 시간 동안 압력이 얼마나 떨어지는지로 누설량을 계산합니다.[13]",
+          "**헬륨 누설 시험** — 더 작은 누설을 찾을 때 헬륨을 추적 가스로 씁니다.[15]",
+          "**내압 시험** — 운전 압력보다 높게 걸어 버티는지 확인. 지상 압력 계통 안전 기준을 따릅니다.[14]",
+          "**안전** — 압축 가스는 저장 에너지가 커서 시험 구역·보호 장치를 따로 둡니다.[14] {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "압력 강하로 누설량 계산 (가상 숫자)",
+          "body": "부피 500cc 냉각 회로에서 30초 동안 0.02psi 가 떨어지면 누설량은 약 1.36sccm(표준 상태 분당 cc)입니다. 한계를 2.0sccm 으로 두면 합격입니다. 식은 이상 기체 가정의 제조사 공개 식입니다.[13]",
+          "lang": "python",
+          "code": "V, dP, t = 500.0, 0.02, 30.0   # cc, psi, s\nlr = V * dP * 60 / (t * 14.7)\nprint(f\"leak = {lr:.2f} sccm (limit 2.0 -> {'PASS' if lr <= 2.0 else 'FAIL'})\")",
+          "output": "leak = 1.36 sccm (limit 2.0 -> PASS)"
+        }
+      ],
+      "how_far": "원문 공고에서는 우대 목록입니다.[1] 최소선은 압력 강하·헬륨 누설 시험의 차이와 한계값을 정하는 방식, 압력 시험의 안전 조치를 설명할 수 있는 것입니다.[13][14][15]",
+      "refs": [1, 3, 4, 13, 14, 15],
+      "study": ["nasa-pvs", "pfeiffer-he"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with instrumentation and data acquisition",
+      "short": "센서·계측기를 달고 데이터 수집 장치(DAQ)로 값을 받아 본 경험.",
+      "why": "압력·온도·유량·전압을 동시에 재야 냉각·전원 시험이 됩니다 {추론}. 데이터 수집은 센서가 물리 현상을 전기 신호로 바꾸고 장치가 그 신호를 숫자로 읽는 일입니다.[16]",
+      "actually": {
+        "items": [
+          "**센서 고르기** — 압력 센서는 절대·게이지·차압 방식이 있고 측정 대상에 맞춰 고릅니다.[17]",
+          "**신호** — 공장에서는 4~20mA 전류 신호를 많이 쓰고, 4mA 를 0 으로 두어 선이 끊기면 바로 알 수 있습니다 {추론}.",
+          "**잡음·접지** — 접지 루프·샘플링 속도가 측정값을 흔듭니다.[16]",
+          "**파이썬** — NI 장치는 공식 파이썬 라이브러리로 읽습니다.[29]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "4~20mA 압력 센서 값을 psi 로 바꾸기 (가상 0~100psi 센서)",
+          "body": "4mA 가 0psi, 20mA 가 100psi 인 센서입니다. 3.8mA 밑은 측정 범위를 벗어난 것으로 보고 선 끊김을 의심합니다 {추론}.",
+          "lang": "python",
+          "code": "def ma_to_psi(ma, full=100.0):\n    return (ma - 4.0) / 16.0 * full\nfor ma in (4.0, 12.0, 15.2, 3.1):\n    if ma < 3.8:\n        print(f\"{ma:5.1f} mA -> sensor fault (open loop?)\")\n    else:\n        print(f\"{ma:5.1f} mA -> {ma_to_psi(ma):6.1f} psi\")",
+          "output": "  4.0 mA ->    0.0 psi\n 12.0 mA ->   50.0 psi\n 15.2 mA ->   70.0 psi\n  3.1 mA -> sensor fault (open loop?)"
+        }
+      ],
+      "how_far": "원문 공고에서는 우대 목록입니다.[1] 최소선은 센서 → 신호 → DAQ → 파이썬 기록까지 한 줄을 직접 꾸며 본 경험입니다 {추론}.",
+      "refs": [1, 16, 17, 29],
+      "study": ["ni-meas", "nidaqmx"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "공장 라인에서 시험 공정을 처음부터 짜고 숫자로 개선해 온 사람[1]",
+      "고정구 설계(CAD)·압력 유체 시험·데이터 수집을 다 해 본 현장형 시험 엔지니어[1]",
+      "권한보다 데이터로 다른 팀을 움직여 본 사람[1]",
+      "AI 데이터센터 하드웨어(액체 냉각 랙 등)를 양산으로 키워 본 사람[3]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][24]",
+      "제조·시험 현장 10년 이상이 기본 자격이다 — 경력이 짧으면 1년 차 자리가 따로 있다[1][2]",
+      "연장·주말 근무와 현장 체력 조건이 있다[1]",
+      "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    {"q": "시험 한 번이 75분인데 라인 택트가 30분입니다. 시험을 어떻게 배치하겠어요?", "a": "업무 '조립 라인에 시험 넣기'와 '속도 지표'.[12]"},
+    {"q": "냉각 회로 압력 강하 시험에서 합격률이 갑자기 떨어졌습니다. 제품 문제인지 시험 장비 문제인지 어떻게 가리겠어요?", "a": "업무 '부적합 원인 찾기'와 우대 '압력 유체 시험'.[13][21]"},
+    {"q": "시험 결과를 MES 에 어떤 항목으로 넘기도록 요구하겠어요?", "a": "우대 'ERP·MRP·MES 요구 사항 정의'.[7][19]"},
+    {"q": "설계 팀에게 '시험하기 쉬운 설계'를 요청해 바꾼 사례를 말해 주세요.", "a": "업무 '기계 설계 팀과 시험 최적화' {추론}."},
+    {"q": "공정 인증 계획에 무엇을 넣겠어요?", "a": "우대 '공정 인증'.[20]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX Careers · Principal Test Engineer, Compute Payload (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8905802002?gh_jid=8905802002", "kind": "posting", "date": "2026-10-21 게시 · 12-12 갱신", "note": "그린하우스 공개 API 로 원문 확인(2026-12-16) — 스타민드·연산 탑재체 팀 소개, 업무 8줄·자격 2줄·우대 12줄·추가 조건 5줄·ITAR. 근무지 Bastrop, TX. 연봉·복지 칸 없음. 우리 수집본은 우대 6줄을 자격 칸에 섞어 담았다"},
+    {"n": 2, "title": "SpaceX Careers · Test Engineer, Compute Payload (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8851669002?gh_jid=8851669002", "kind": "posting", "date": "2026-09-29 게시", "note": "같은 팀 1년 차 자리(API 로 확인) — 업무 7줄이 같고 '자동 시험 시스템' 줄이 없다, 기본 자격 경력 1년+"},
+    {"n": 3, "title": "SpaceX Careers · Rack Design Engineer (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8895441002", "kind": "posting", "date": "2026-10", "note": "스타민드 연산 팀 = 연산 구조·데이터센터 네트워크·랙·자체 컴퓨터 설계·그 생산 라인. 냉각판·매니폴드·CDU·빠른 분리 이음·누설 감지, 고정구·초도품·증산, 문제를 같은 날 다음 판에 반영, SolidWorks·Creo·NX"},
+    {"n": 4, "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space", "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html", "kind": "news", "date": "2026-07-11", "note": "스타민드 사이트 인용 — 최대 백만 대 규모, AI1 평균 120kW·최대 150kW 연산, 약 600km 궤도, 110m² 액체 방열판과 이중 펌프 회로, 레이저 링크"},
+    {"n": 7, "title": "Stack Overflow Blog · Building the software that helps build SpaceX", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "kind": "company", "date": "2021-05-13", "note": "스페이스X Application Software 매니저 인터뷰 — 자체 ERP Warp Drive(구매·작업 지시·품질 누락·변경 관리), 스타링크용 별도 MES, 팀이 라인 옆으로 옮겨 라인 근무를 돌아가며 해 봄"},
+    {"n": 8, "title": "SpaceX Careers · Electrical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002", "kind": "posting", "date": "2026-10-08", "note": "같은 배스트롭 스타민드 조직의 전기 시험 자리 — 파이썬 시험 자동화, 설계 엔지니어에게 피드백, 연장·주말 근무"},
+    {"n": 9, "title": "SpaceX Careers · Hardware Test Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8565090002?gh_jid=8565090002", "kind": "posting", "date": "2026-05-27", "note": "같은 회사 시험 팀 — 시험 랙·패널·지그·배선·기판을 직접 설계·제작(같은 회사 다른 풀이에서 확인)"},
+    {"n": 10, "title": "SpaceX Careers · Lead Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8653850002?gh_jid=8653850002", "kind": "posting", "date": "2026-12", "note": "호손 — 위성 제조 시설·공정을 개발·확장하는 팀 리드, 기본급 Lead $155,000~$215,000, 보상·복지 문단"},
+    {"n": 11, "title": "SpaceX Careers · Principal Optical Engineer (Starfall)", "url": "https://boards.greenhouse.io/spacex/jobs/8748880002?gh_jid=8748880002", "kind": "posting", "date": "2026", "note": "호손 하드웨어 수석 자리 — 기본급 $190,000~$285,000(우리 수집본에서 확인)"},
+    {"n": 12, "title": "Lean Enterprise Institute · Takt Time", "url": "https://www.lean.org/lexicon-terms/takt-time/", "kind": "reference", "note": "택트 = 가용 생산 시간 ÷ 수요(예: 480분·240개 → 2분)"},
+    {"n": 13, "title": "Cincinnati Test Systems · Leak Rate Calculator & Formula", "url": "https://cincinnati-test.com/leak-rate-calculator", "kind": "reference", "note": "압력 강하 누설량 식 LR = V·ΔP·60 / (t·14.7), 이상 기체 기반(제조사 자료)"},
+    {"n": 14, "title": "NASA-STD-8719.17 · NASA Requirements for Ground-Based Pressure Vessels and Pressurized Systems", "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917", "kind": "reference", "note": "지상 압력 용기·가압 계통 안전 기준(공개)"},
+    {"n": 15, "title": "Pfeiffer Vacuum Know-how Book · Leak detection with helium", "url": "https://know-how-book.pfeiffer-vacuum.com/en/leak-detection/application-notes/leak-detection-with-helium/index.html", "kind": "reference", "note": "헬륨을 추적 가스로 쓰는 누설 탐지"},
+    {"n": 16, "title": "NI · Measurement Fundamentals", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "kind": "reference", "note": "데이터 수집 = 센서가 현상을 전기 신호로, 장치가 숫자로 — 접지 루프·잡음·샘플링"},
+    {"n": 17, "title": "NI · Measuring Pressure with Bridge-Based and Other Pressure Sensors", "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-pressure-with-bridge-based-and-other-pressure-sensors.html", "kind": "reference", "note": "절대·게이지·차압 센서와 방식 비교"},
+    {"n": 18, "title": "google/openhtf — The open-source hardware testing framework", "url": "https://github.com/google/openhtf", "kind": "reference", "note": "하드웨어 시험을 단계·측정값·한계로 짜는 파이썬 틀"},
+    {"n": 19, "title": "OPC Foundation · OPC UA for ISA-95, 4.2.3 ISA-95", "url": "https://reference.opcfoundation.org/specs/OPC-10030/4.2.3", "kind": "reference", "note": "ISA-95(IEC 62264) 층 구조 — 현장 제어 1~2층, MES 3층, ERP 4층"},
+    {"n": 20, "title": "FDA · Process Validation: General Principles and Practices (2011)", "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/process-validation-general-principles-and-practices", "kind": "reference", "date": "2011-01", "note": "공정 밸리데이션 3단계(공정 설계 → 공정 인증 → 지속 확인). 2단계 공정 인증 = 상업 규모에서 재현성 확인(검색 결과로 확인)"},
+    {"n": 21, "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "kind": "reference", "date": "2014", "note": "우주 업계 원인 조사 절차 — 그럴듯한 원인으로 바로 뛰어드는 것이 함정"},
+    {"n": 22, "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "kind": "reference", "date": "2014-09-05", "note": "개발·인증 시험과 인수 시험, 진동·열 등 환경 시험의 공개 기준"},
+    {"n": 23, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "검증 계획·방법(시험·분석·검사·시연)"},
+    {"n": 24, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의"},
+    {"n": 25, "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)", "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619", "kind": "reference", "date": "2026-08-12", "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(페이지 응답 확인, 같은 회사 다른 풀이와 같은 출처)"},
+    {"n": 26, "title": "Patrick D. T. O'Connor · Test Engineering: A Concise Guide to Cost-effective Design, Development and Manufacture (Wiley, 2001)", "url": "https://www.wiley-vch.de/en/areas-interest/engineering/test-engineering-978-0-471-49882-7", "kind": "reference", "date": "2001", "note": "시험은 비용이 아니라 가치를 더하는 과정 — 개발 시험·제조 시험·데이터 분석·관리, 개발·생산 시험 계획 예시(출판사 소개·목차로 확인)"},
+    {"n": 28, "title": "Onshape Learning Center", "url": "https://learn.onshape.com/", "kind": "reference", "note": "무료 웹 CAD 학습 과정"},
+    {"n": 29, "title": "nidaqmx Python 문서", "url": "https://nidaqmx-python.readthedocs.io/en/latest/", "kind": "reference", "note": "NI 데이터 수집 장치를 파이썬으로 읽고 쓰는 공식 라이브러리"},
+    {"n": 30, "title": "SpaceX · Starmind", "url": "https://www.spacex.com/starmind", "kind": "company", "note": "회사 스타민드 페이지(응답 200 확인, 본문은 스크립트로 그려져 직접 못 읽음 — 내용은 [4] 의 인용으로 확인)"}
+  ],
+  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 연산 탑재체의 시험 방식·한계값·시험장 구성을 공개한 자료가 없습니다. 회사 근거는 이 공고, 같은 팀 1년 차 공고, 같은 연산 조직의 랙 설계 공고, 스타민드 사이트를 옮긴 기사, 스페이스X 제조 소프트웨어 팀 인터뷰입니다. 누설 시험·공정 인증·제조 시스템 층·원인 조사는 공개 문서로 '보통 이런 것'을 보였고, 예제 숫자는 모두 가상입니다. 우리 수집본은 원문의 우대 6줄(공정 인증~데이터 수집)을 자격 칸에 섞어 담았는데, 여기서는 원문대로 우대로 적었습니다. 텍사스 공고라 연봉이 없어 같은 회사 캘리포니아 공고의 값을 참고로 실었습니다.",
+  "resources": [
+    {"id": "oconnor-test", "title": "Test Engineering: A Concise Guide to Cost-effective Design, Development and Manufacture", "by": "Patrick D. T. O'Connor · Wiley · 2001", "kind": "book", "url": "https://www.wiley-vch.de/en/areas-interest/engineering/test-engineering-978-0-471-49882-7", "lang": "en", "free": false, "level": "실무", "why": "개발 시험과 제조 시험을 한 권으로. 업무 '시험 공정 설계'·'개발 시험 이끌기'의 뼈대와 시험 계획 예시."},
+    {"id": "the-goal", "title": "더 골 (The Goal)", "by": "엘리 골드랫 · 동양북스 · 2019 개정판", "kind": "book", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%94%20%EA%B3%A8%20%EA%B3%A8%EB%93%9C%EB%9E%AB", "lang": "ko", "free": false, "level": "입문", "why": "공장 병목을 찾는 제약 이론을 소설로. 업무 '속도·비용·품질 지표'와 시험이 병목일 때 무엇부터 볼지."},
+    {"id": "lean-takt", "title": "Takt Time (Lean Lexicon)", "by": "Lean Enterprise Institute", "kind": "doc", "url": "https://www.lean.org/lexicon-terms/takt-time/", "lang": "en", "free": true, "level": "입문", "why": "택트 계산 한 쪽. 시험대 수를 라인 박자에 맞추는 첫 계산."},
+    {"id": "openhtf", "title": "OpenHTF", "by": "Google · 오픈소스", "kind": "doc", "url": "https://github.com/google/openhtf", "lang": "en", "free": true, "level": "실무", "why": "시험 단계·측정·한계·기록을 파이썬으로 짜는 틀. 업무 '자동 시험 시스템'의 소프트웨어 쪽을 직접 만들어 볼 때."},
+    {"id": "nidaqmx", "title": "nidaqmx Python 문서", "by": "NI", "kind": "doc", "url": "https://nidaqmx-python.readthedocs.io/en/latest/", "lang": "en", "free": true, "level": "실무", "why": "데이터 수집 장치를 파이썬으로. 우대 '계측·데이터 수집'과 '시험 자동화'."},
+    {"id": "ni-meas", "title": "Measurement Fundamentals", "by": "NI", "kind": "doc", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "lang": "en", "free": true, "level": "입문", "why": "센서·신호·접지·샘플링 기초. 압력·온도를 바르게 재는 출발점."},
+    {"id": "nasa-pvs", "title": "NASA-STD-8719.17 Ground-Based Pressure Vessels and Pressurized Systems", "by": "NASA", "kind": "doc", "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917", "lang": "en", "free": true, "level": "심화", "why": "압력 계통 시험장의 안전 기준. 우대 '압력 유체 시험'과 업무 '시험장 관리'."},
+    {"id": "pfeiffer-he", "title": "Leak detection with helium (Know-how Book)", "by": "Pfeiffer Vacuum", "kind": "doc", "url": "https://know-how-book.pfeiffer-vacuum.com/en/leak-detection/application-notes/leak-detection-with-helium/index.html", "lang": "en", "free": true, "level": "실무", "why": "작은 누설을 찾는 헬륨 시험의 원리. 냉각 회로 누설 시험 방식을 고를 때."},
+    {"id": "so-spacex", "title": "Building the software that helps build SpaceX", "by": "Stack Overflow Blog · 2021", "kind": "doc", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "lang": "en", "free": true, "level": "입문", "why": "회사가 직접 말한 ERP·MES 구조. 우대 'ERP·MRP·MES 요구 사항'을 이 회사 맥락으로."},
+    {"id": "isa95", "title": "OPC UA for ISA-95 · 4.2.3 ISA-95", "by": "OPC Foundation", "kind": "doc", "url": "https://reference.opcfoundation.org/specs/OPC-10030/4.2.3", "lang": "en", "free": true, "level": "실무", "why": "ERP·MES·현장 제어의 층 구조. 시험 데이터가 어느 층으로 가는지 정할 때."},
+    {"id": "fda-pv", "title": "Process Validation: General Principles and Practices", "by": "U.S. FDA · 2011", "kind": "doc", "url": "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/process-validation-general-principles-and-practices", "lang": "en", "free": true, "level": "실무", "why": "공정 설계 → 공정 인증 → 지속 확인 3단계. 우대 '공정 인증' 계획서의 틀(의약품용이지만 구조는 일반)."},
+    {"id": "aero-rca", "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "by": "The Aerospace Corporation · 2014", "kind": "doc", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "lang": "en", "free": true, "level": "실무", "why": "우주 업계 원인 조사 절차. 업무 '부적합 근본 원인'."},
+    {"id": "smc016", "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles", "by": "미 공군 우주미사일체계센터 · 2014", "kind": "doc", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "lang": "en", "free": true, "level": "심화", "why": "개발·인증·인수 시험과 환경 시험의 공개 기준. 업무 '개발 시험 이끌기'와 우대 '계통 통합 시험'."},
+    {"id": "nasa-seh", "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "by": "NASA · 2016", "kind": "doc", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "lang": "en", "free": true, "level": "실무", "why": "검증 계획과 중간 목표 잡는 법. 증산 단계별 개발 시험 계획."},
+    {"id": "onshape", "title": "Onshape Learning Center", "by": "PTC Onshape", "kind": "course", "url": "https://learn.onshape.com/", "lang": "en", "free": true, "level": "입문", "why": "무료 웹 CAD 과정. 우대 'CAD'와 '대량 생산 공구 설계'를 직접 연습할 때."}
+  ],
+  "study_path": [
+    {"title": "지원 가능한지부터", "time": "하루", "goal": "ITAR 신분 조건과 '현장 10년' 줄이 나에게 어떤 뜻인지 판단한다.", "task": "자격 줄을 신분·학력·경력·근무 조건 네 칸으로 나눠 내 상황을 적고, 경력이 모자라면 같은 팀 1년 차 공고와 견줘 어디서 시작할지 적는다.", "resources": ["so-spacex"]},
+    {"title": "라인과 지표", "time": "2주", "goal": "택트·병목·누적 수율로 시험이 라인에 맞는지 계산한다.", "task": "가상 조립 라인(공정 5개, 시험 2개)의 하루 수요·시간·합격률을 정하고, 시험대 수·병목·하루 재작업 대수를 계산하는 스프레드시트를 만든다.", "resources": ["lean-takt", "the-goal", "oconnor-test"]},
+    {"title": "압력 시험과 데이터 수집", "time": "3~4주", "goal": "누설 시험 방식을 고르고, 센서 값을 받아 판정까지 자동으로 한다.", "task": "가상 냉각 회로(부피·운전 압력)에 대해 압력 강하·헬륨 시험 중 무엇을 쓸지 근거를 쓰고, 4~20mA 압력 센서 값(가짜 데이터)을 읽어 누설량을 계산·판정·CSV 기록하는 파이썬 스크립트를 만든다.", "resources": ["ni-meas", "nidaqmx", "pfeiffer-he", "nasa-pvs"]},
+    {"title": "자동 시험 체계와 MES", "time": "3주", "goal": "시험 순서·판정·기록이 도는 틀을 만들고, 결과를 제조 시스템에 넘길 항목을 정의한다.", "task": "OpenHTF 로 '전원 켜기 → 누설 → 온도' 세 단계 시험을 가짜 장비로 돌리고, 결과를 MES 에 넘길 필드 표(일련번호·단계·값·한계·판정)를 쓴다. 고정구 하나를 Onshape 로 그려 본다.", "resources": ["openhtf", "isa95", "onshape"]},
+    {"title": "공정 인증과 원인 조사", "time": "2주", "goal": "공정 인증 계획을 쓰고, 부적합 하나의 원인 조사 보고서를 쓴다.", "task": "위 시험 공정의 인증 계획(반복 횟수·통과 기준)을 쓰고, 가상의 누설 불합격 급증 사례로 '현상 → 가설 → 증거 → 원인 → 시정' 보고서 한 장을 쓴다.", "resources": ["fda-pv", "aero-rca", "smc016", "nasa-seh"]}
+  ],
+  "pay": {
+    "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 **캘리포니아 하드웨어 수석·리드 자리는 기본급 연 15만 5천~28만 5천 달러**를 적었다",
+    "rows": [
+      {"label": "같은 회사 Lead Integration & Test Engineer (Starshield)", "value": "연 $155,000 ~ $215,000", "basis": "공고 · 2026년", "peer": true, "note": "캘리포니아 호손 기본급. 위성 제조 시설·공정을 개발·확장하는 팀 리드라 일이 가장 비슷하다 [10]"},
+      {"label": "같은 회사 Principal Optical Engineer (Starfall)", "value": "연 $190,000 ~ $285,000", "basis": "공고 · 2026년", "peer": true, "note": "호손 하드웨어 수석(Principal) 자리 — 직무가 달라 등급 참고만 [11]"}
+    ],
+    "how": "텍사스 공고에는 급여 범위가 없고, 같은 회사 캘리포니아 공고에는 있다 [1][10] — 주마다 공고 급여 기재 규정이 달라서로 보인다 {추론}. 위 값은 근무지·직무가 다른 자리의 기본급이라 배스트롭 수석 시험 엔지니어의 기본급과 같다고 볼 수 없다 {추론}. 스페이스X 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [10]."
+  },
+  "benefits": {
+    "items": [
+      {"name": "의료", "detail": "종합 의료·안과·치과 보험"},
+      {"name": "퇴직 연금", "detail": "401(k) 가입"},
+      {"name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "육아", "detail": "유급 육아 휴직"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 규정의 유급 병가"},
+      {"name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"},
+      {"name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택"}
+    ],
+    "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 리드 공고의 보상·복지 문단을 옮겼다 [10] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 배스트롭(Bastrop) 사업장",
+    "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+    "postal": "78602",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽 배스트롭 카운티 {추론}",
+    "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [25]. 스타민드 연산 탑재체 팀의 실제 건물은 면접 때 확인한다 {추론}."
+  }
+}
