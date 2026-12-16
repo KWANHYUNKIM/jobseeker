@@ -1,0 +1,1258 @@
+{
+ "id": "spacex-software-engineer-simulation-flight-systems",
+ "company": "SpaceX",
+ "role": "Software Engineer - Simulation & Flight Systems",
+ "team": "Special Programs — 모든 비행 시스템의 차세대 기술을 탐색·검증하는 시뮬레이션·비행 소프트웨어 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8735368002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "비행 시스템이 보내는 데이터를 **실시간으로 받아 나르는 고성능 모듈**과, 모든 기체의 **고충실도 시뮬레이션·비행 소프트웨어**를 만드는 자리입니다.[1] 시제품으로 새 설계가 되는지 숫자로 재고, 시험 자동화·CI/CD 에도 손을 댑니다.[1]",
+  "env": "캘리포니아 호손의 Special Programs 팀입니다.[1] 같은 이름의 풀스택 공고가 화면·앱 쪽이라면,[6] 이 공고는 C++·Rust·Go 로 짜는 **시스템 쪽**입니다.[1] 회사는 비행 코드를 컨테이너 안 물리 시뮬레이션과 실물 비행 컴퓨터(HITL)에서 겹겹이 시험합니다.[4][9] 입사 뒤 **미국 최고 기밀(Top Secret) 인가**를 받아 유지해야 합니다.[1]",
+  "oneline": "항공우주 경험은 필요 없다고 공고가 직접 적은 **시스템 언어(C++·Rust·Go) + 실시간 스트리밍** 자리입니다.[1] 기술 문은 학위+1년 또는 실무 3년이지만, 실제 문턱은 ITAR 신분과 최고 기밀 인가 — 미국 시민이 아니면 사실상 지원이 어렵습니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Rapidly develop prototypes that prove key design concepts and quantify technical constraints",
+   "short": "새 설계 아이디어가 되는지 빨리 만들어 보고, 한계(속도·용량·지연)를 숫자로 재는 일.",
+   "why": "공고는 이 팀이 차세대 기술을 탐색·검증하는 소프트웨어를 만든다고 적었습니다.[1] 같은 팀 C++ 인가 공고와 차량 시뮬레이션 공고에도 같은 문장이 있어,[5][8] 스페이스X 시뮬레이션 쪽 공통 업무로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**되나 안 되나** — 새 센서·통신 방식을 시뮬레이션에 넣어 비행 소프트웨어가 제 시간 안에 처리하는지 본다 {추론}.",
+     "**숫자로 재기** — 비행 컴퓨터 제어 주기는 10Hz·50Hz, 텔레메트리는 20~100ms 마다 나온다고 했다.[3] 처리 시간이 그 주기 안에 드는지가 흔한 제약이다 {추론}.",
+     "**버릴 코드** — 시제품은 개념 증명이 목적이라 빠르게 만들고, 살아남은 것만 제대로 다시 짓는다 {추론}."
+    ]
+   },
+   "study": [
+    "flame-graphs"
+   ],
+   "how_far": "어떤 개념을 증명할지는 엔지니어링 팀이 정하고, 개발자는 **며칠~몇 주 안에 돌아가는 것을 내놓고 측정 결과를 표로** 보이면 됩니다 {추론}. 면접에서 '시제품으로 무엇을 재서 무엇을 결정했나' 한 사례를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    8
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop high-performance modules for real-time flight systems data streaming",
+   "short": "비행 시스템이 쏟아내는 데이터를 끊김 없이 실시간으로 받아 나르고 푸는 빠른 모듈을 만드는 일.",
+   "why": "공고는 이 팀이 '처리량 높은 분산 시스템'을 만든다고 적었습니다.[1] 같은 팀 C++ 인가 공고도 실시간 비행 데이터 스트리밍을 업무로 둡니다.[5] 드래곤 소프트웨어 리드는 텔레메트리(기체가 보내는 상태 값)가 20~100ms 마다 오는 키·값 흐름이라고 설명했습니다.[3]",
+   "actually": {
+    "intro": "팀의 스트리밍 구조는 공개되지 않았습니다. 회사 인터뷰와 우주 업계 공개 표준으로 '보통 이런 것'을 봅니다.",
+    "items": [
+     "**이진 패킷 풀기** — 우주 기관 공동 표준(CCSDS)의 우주 패킷은 6바이트 머리에 발신처 번호(APID)·순번·길이를 담는다.[14] 스페이스X 가 이 꼴을 쓰는지는 공개되지 않았다 {추론}.",
+     "**잃은 것 찾기** — 순번이 건너뛰면 도중에 잃은 것이다. 순번 칸이 14비트라 16383 다음은 0 으로 돌아간다.[14]",
+     "**여러 곳에 나누기** — 같은 흐름을 화면·저장·자동 판정이 동시에 읽는다. Kafka 같은 공개 도구는 기록을 주제별로 쌓아 소비자마다 제 위치에서 읽게 한다.[41]",
+     "**밀리지 않기** — 받는 쪽이 느리면 버퍼가 차서 지연이 쌓인다. 스레드·락·원자 연산으로 받는 일과 푸는 일을 나눈다.[21] {추론}",
+     "**같은 흐름을 시험에서도** — 회사는 컨테이너 안 물리 시뮬레이션과 실물 비행 하드웨어(HITL)에서 같은 코드를 시험한다고 했다.[4] 스트리밍 모듈도 두 쪽에서 같은 자료를 받게 된다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "우주 패킷 머리 읽고 잃은 패킷 세기 (값은 가상, 직접 돌린 출력)",
+     "body": "CCSDS 우주 패킷 꼴로 5개를 만들고, 순번 1·2번을 잃었다고 칩니다. 14비트 순번이 16383 에서 0 으로 넘어가는 것은 잃은 게 아닙니다.",
+     "lang": "python",
+     "code": "import struct\n\n# 예1: CCSDS 우주 패킷 머리(6바이트)를 읽고 순번 끊김 찾기\ndef make(apid, seq, payload):\n    w1 = (0 << 13) | (0 << 12) | (0 << 11) | apid      # 판·종류·보조머리 없음·APID(11비트)\n    w2 = (0b11 << 14) | seq                                # 쪼개지지 않은 패킷 · 순번(14비트)\n    return struct.pack(\">HHH\", w1, w2, len(payload) - 1) + payload\n\nseqs = (16382, 16383, 0, 3, 4)                           # 1·2번은 오는 길에 잃었다고 치자\nstream = b\"\".join(make(0x064, s, struct.pack(\">f\", 1200.0 + 2.5 * i)) for i, s in enumerate(seqs))\npos, last = 0, None\nwhile pos < len(stream):\n    w1, w2, ln = struct.unpack_from(\">HHH\", stream, pos)\n    apid, seq = w1 & 0x7FF, w2 & 0x3FFF\n    (alt,) = struct.unpack_from(\">f\", stream, pos + 6)\n    if last is not None:\n        lost = (seq - last - 1) % 16384                     # 14비트라 16383 다음은 0\n        if lost:\n            print(f\"  ! APID {apid:#x}: 순번 {last} 다음 {seq} — {lost}개 잃음\")\n    print(f\"APID {apid:#x} seq {seq:5d} alt {alt:.1f}\")\n    last, pos = seq, pos + 6 + ln + 1\n# APID 0x64 seq 16382 alt 1200.0\n# APID 0x64 seq 16383 alt 1202.5\n# APID 0x64 seq     0 alt 1205.0\n#   ! APID 0x64: 순번 0 다음 3 — 2개 잃음\n# APID 0x64 seq     3 alt 1207.5\n# APID 0x64 seq     4 alt 1210.0"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "비행 데이터 한 흐름이 지나가는 길 — 이 자리는 받기부터 {추론}[3][14][41]",
+     "steps": [
+      "비행 컴퓨터·시뮬레이터가 보냄",
+      "받기(소켓·버퍼)",
+      "풀기(이진 → 값)",
+      "잃음·지연 확인",
+      "나누기(화면·저장·판정)",
+      "저장·다시 보기"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "level": {
+    "basic": "소켓으로 바이트를 받아 struct·비트 연산으로 머리 풀기",
+    "work": "생산자·소비자 스레드와 버퍼, 순번으로 손실·순서 뒤바뀜 찾기, 처리량·지연 측정",
+    "team": "초당 수만 건을 복사 줄이며 풀고 여러 소비자에게 나누기, 시뮬레이터·실물 양쪽 입력을 같은 모듈로"
+   },
+   "study": [
+    "ccsds-spp",
+    "cpp-pro",
+    "ddia",
+    "wiki-kafka"
+   ],
+   "how_far": "데이터 형식과 비행 쪽 송신부는 비행 소프트웨어 팀이 정할 가능성이 높고 {추론}, 이 자리는 **받고·풀고·나누고·저장하는 쪽을 빠르고 잃지 않게** 만드는 것으로 읽힙니다 {추론}. 최소선은 C++·Rust·Go 중 하나로 소켓에서 이진 자료를 읽어 풀고, 초당 몇 건을 몇 ms 지연으로 처리하는지 재 본 경험입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    14,
+    21,
+    41
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute to test automation processes and CI/CD infrastructure",
+   "short": "코드가 바뀔 때마다 자동으로 빌드·시험이 돌게 하는 틀(CI/CD)과 시험 자동화를 같이 만드는 일.",
+   "why": "스페이스X 비행 코드는 사내 CI 'Gauntlet' 에서 HOOTL 시뮬레이션부터 실물 비행 컴퓨터 위 HITL 시험까지 통과해야 기체로 갑니다.[9] 회사 CI 조직은 한 달 약 100만 빌드를 일꾼 기계 약 550대로 돌리고, 귀한 HITL 시험대의 대기열은 HTCondor 로 관리한다고 했습니다(2021년).[2][28]",
+   "actually": {
+    "items": [
+     "**층 나누기** — 빠른 단위 시험을 많이, 느린 시뮬레이션·HITL 시험은 적게 둔다.[26]",
+     "**깨지면 바로** — 자주 합치고 매번 자동 빌드·시험하고, 깨진 빌드는 먼저 고친다.[27]",
+     "**귀한 자원 나눠 쓰기** — 시험대는 몇 대뿐이라 대기열·우선순위로 배정한다.[2][28]",
+     "**흔들리는 시험 가르기** — 같은 커밋을 다시 돌려 결과가 바뀌면 코드가 아니라 시험·환경 문제를 의심한다 {추론}."
+    ]
+   },
+   "study": [
+    "fowler-ci",
+    "test-pyramid",
+    "practical-testing",
+    "so-test"
+   ],
+   "how_far": "CI 플랫폼 자체는 Gauntlet 팀이 맡고,[9] 이 자리는 **내 팀 코드의 시험을 그 위에 올리고 흔들리지 않게** 만드는 데 '기여'하는 것으로 읽힙니다 {추론}. 최소선은 파이프라인을 직접 짜고 깨졌을 때 고쳐 본 경험입니다 {추론}.",
+   "refs": [
+    2,
+    9,
+    26,
+    27,
+    28
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and maintain high-fidelity simulation and flight software for all vehicles",
+   "short": "모든 기체를 실물처럼 흉내 내는 시뮬레이션과, 실제로 기체에 올라가는 비행 소프트웨어를 만들고 지키는 일.",
+   "why": "공고는 이 자리가 시뮬레이션 앱만이 아니라 중요한 제어·비행 시스템 소프트웨어에도 기여한다고 적었습니다.[1] 회사는 2020년에 하드웨어·소프트웨어를 엮은 시뮬레이션 시험이 800만 시간을 넘었다고 밝힌 것으로 보도됐습니다.[11] 차량 시뮬레이션 공고는 모든 기체의 실시간 고충실도 시뮬레이션을 C++ 로 만든다고 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**고충실도** — 실물과 얼마나 같게 움직이나. 물리 모델의 정밀도, 센서 잡음·지연, 계산 간격이 정한다 {추론}.",
+     "**실시간** — 실물 제어기를 물린 시험에서는 시뮬레이터가 실제 시계와 같은 속도로 환경을 흉내 내야 한다.[12]",
+     "**에뮬레이션** — 비행 컴퓨터를 소프트웨어로 흉내 내 실물 없이 비행 소프트웨어를 그대로 돌린다. QEMU 같은 공개 도구가 같은 일을 한다.[13]",
+     "**비행 소프트웨어** — 드래곤 화면 개발자도 기체 코드를 C++ 로 쓰게 교차 훈련한다고 보도됐다.[4] 시뮬레이션 쪽 개발자가 비행 코드에 손대는 것이 낯선 일이 아니다 {추론}.",
+     "**시험대** — 호손의 드래곤 항전 시험대에서 우주정거장 비행 전체를 땅에서 흉내 냈다.[10]"
+    ]
+   },
+   "study": [
+    "ni-hil",
+    "so-test",
+    "infoq-js"
+   ],
+   "how_far": "물리 모델의 식과 비행 알고리즘은 분야 엔지니어가 정하는 경우가 많고, 이 자리는 그것이 **정확하고 빠르고 재현되게 돌아가는 소프트웨어**를 맡는다고 읽힙니다 {추론}. 공고는 항공우주 경험이 없어도 된다고 적었습니다.[1] 최소선은 고정 간격 시뮬레이션 루프를 짜고 간격에 따른 오차·실시간 여부를 설명할 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    8,
+    10,
+    11,
+    12,
+    13
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Continually raise the bar for excellence through improving the reliability, performance, and scalability of our simulation and flight platforms",
+   "short": "시뮬레이션·비행 플랫폼이 덜 죽고, 더 빨리 돌고, 더 많은 일을 동시에 감당하게 계속 고치는 일.",
+   "why": "회사 CI 는 한 달 약 100만 빌드를 돌린다고 했습니다(2021년).[2] 실행이 그만큼 많으면 한 번의 느림·실패가 수많은 엔지니어를 기다리게 합니다 {추론}. 차량 시뮬레이션 공고와 같은 팀 풀스택 공고에도 같은 줄이 있습니다.[6][8]",
+   "actually": {
+    "items": [
+     "**신뢰성** — 가끔만 실패하는 실행을 가려내고, 일꾼 기계가 죽어도 실행이 다시 걸리게 한다.[2]",
+     "**성능** — 느린 곳을 먼저 잰다. 플레임 그래프는 어느 함수가 CPU 를 쓰는지 한 장으로 보여 준다.[25]",
+     "**확장** — 실행을 여러 기계에 나눠 대기열로 돌린다.[2][28]",
+     "**목표 정하기** — '스트림 지연 99%가 50ms 안' 처럼 목표를 숫자로 두고 잰다.[29] {추론}"
+    ]
+   },
+   "study": [
+    "flame-graphs",
+    "sre-slo"
+   ],
+   "how_far": "최소선은 내가 만든 서비스의 느린 곳을 **측정으로 찾고**, 고친 뒤 얼마나 나아졌는지 숫자로 보인 경험입니다 {추론}.",
+   "refs": [
+    2,
+    6,
+    8,
+    25,
+    28,
+    29
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with engineers and customers to design and deliver new features that dramatically improve system capabilities and performance",
+   "short": "엔지니어·고객 곁에서 필요를 듣고, 시스템을 크게 낫게 하는 기능을 설계해 내놓는 일.",
+   "why": "공고는 이 시스템을 '한계를 밀어붙이는 엔지니어들'이 쓴다고 적었습니다.[1] 회사 CI 조직도 사용자가 같은 건물의 엔지니어라 바로 피드백을 받는다고 했습니다.[2] '고객'이 누구인지는 공고에 없지만, Special Programs 가 기밀 사업을 하는 팀이라 정부 쪽 고객일 수 있습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**옆자리 관찰** — 엔지니어가 스트림 결과를 손으로 옮기고 있다면 그 단계를 시스템에 넣는다 {추론}.",
+     "**작게 자주** — 기능을 작게 내보내고 바로 써 보게 해서 고친다 {추론}.",
+     "**잘 됐는지 재기** — 처리량·지연·클릭 수 같은 숫자로 '능력·성능 향상'을 보인다 {추론}."
+    ]
+   },
+   "how_far": "요구를 받아 적는 데서 끝나지 않고 **문제를 다시 정의해 더 나은 방법을 제안**하는 것까지가 기대로 읽힙니다 {추론}. 면접용으로 '사용자 피드백으로 기능을 바꾼 사례' 하나를 준비합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, math, or science discipline and 1+ years of experience in software development; or 3+ years of professional experience building software in lieu of a degree",
+   "short": "컴퓨터과학·공학·수학·과학 학사 + 개발 1년, 또는 학위 없이 실무 개발 3년.",
+   "why": "같은 팀 풀스택 공고와 같은 문턱입니다.[6] 같은 팀 HITL 인가 공고는 학위만 적어,[7] 이 공고가 학위 없는 사람에게 열린 쪽입니다.",
+   "how_far": "자격 조건입니다. 학위가 없으면 '실무 3년'을 이력서에서 회사·기간·만든 것으로 분명히 보입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Professional experience with systems programming languages such as C++, Rust, or Go",
+   "short": "C++·Rust·Go 같은 '시스템 언어' 하나로 실무를 해 본 경험 — 파이썬만으로는 부족하다.",
+   "why": "스페이스X 비행 소프트웨어는 초창기부터 C++ 가 중심이라고 했습니다.[3] 같은 팀 C++ 인가 공고는 최신 C++ 1년을 자격으로 둡니다.[5] 업무의 '실시간 스트리밍 고성능 모듈'은 메모리·스레드를 직접 다루는 언어가 필요한 일입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**C++** — 비행 코드의 주 언어.[3] 표준 라이브러리에 스레드·뮤텍스·원자 연산이 있다.[21]",
+     "**Rust** — 소유권 규칙으로 메모리 오류·데이터 경쟁을 컴파일 때 막는다.[19]",
+     "**Go** — 고루틴·채널로 동시 처리를 쉽게 짠다. 데이터를 받아 나르는 서버 쪽에 흔하다.[20] {추론}",
+     "**교차 훈련** — 드래곤 팀은 화면 개발자에게도 C++ 를 쓰게 했다고 보도됐다.[4]"
+    ]
+   },
+   "level": {
+    "basic": "포인터/참조·소유권, 표준 컨테이너, 빌드(CMake·cargo·go build)",
+    "work": "스레드·채널·락으로 동시 처리, 이진 자료 다루기, 프로파일러로 병목 찾기",
+    "team": "복사 줄이기·메모리 배치로 실시간 처리량 맞추기, 비행 쪽 C++ 코드 읽고 고치기"
+   },
+   "study": [
+    "cpp-pro",
+    "rust-book-ko",
+    "go-tour"
+   ],
+   "how_far": "셋 다 할 필요는 없고 하나로 '실무'를 했으면 됩니다.[1] 비행 쪽 코드와 맞닿을 일이 많아 C++ 가 가장 무난하고 {추론}, Rust·Go 는 이 공고가 함께 열어 둔 길입니다.[1]",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    19,
+    20,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+   "short": "입사 뒤 미국 최고 기밀(Top Secret) 인가를 받아 계속 유지하는 것이 고용 조건이라는 뜻.",
+   "why": "인가는 개인이 따는 자격증이 아니라 고용주가 정부에 조사를 요청하는 것이고, 최고 기밀 조사(Tier 5)는 SF-86 질문서로 시작합니다.[31] 받은 뒤에도 최고 기밀·Q 보유자는 적어도 5년마다 재조사를 받습니다.[30]",
+   "how_far": "공부로 채우는 줄이 아닙니다 — 신원 조사를 통과할 이력(국적·해외 접촉·재정·법 기록)이 필요합니다 {추론}. 한국 국적만 가진 지원자에게는 사실상 닫힌 문입니다 {추론}.",
+   "refs": [
+    1,
+    30,
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "While the clearance may not be immediately necessary upon hire, we encourage you to initiate the application process promptly upon accepting this offer.",
+   "short": "입사 첫날부터 필요하진 않을 수 있지만, 합격을 받아들이면 바로 인가 신청을 시작하라는 권고.",
+   "why": "공고가 추가 요건 칸에 적은 권고입니다.[1] 조사는 질문서 제출부터 시작하므로[31] 일찍 시작할수록 기밀 업무에 빨리 들어갈 수 있습니다 {추론}.",
+   "how_far": "합격 뒤 질문서에 적을 주소·직장·해외 여행·가족 정보를 미리 정리해 두는 정도가 준비입니다 {추론}.",
+   "refs": [
+    1,
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Your ability to secure the necessary clearance is essential for fulfilling key responsibilities of the role.",
+   "short": "인가를 받아야 이 자리의 핵심 업무를 할 수 있다는 뜻.",
+   "why": "공고는 인가가 핵심 업무의 전제라고 밝혔습니다.[1] 어떤 기밀 사업인지는 공개되지 않았습니다 {추론}.",
+   "how_far": "능력 요건이 아니라 자격 조건입니다 {추론}.",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Should you be unable to obtain it, SpaceX reserves the right to modify or terminate your employment to align with operational needs.",
+   "short": "인가를 못 받으면 회사가 업무를 바꾸거나 고용을 끝낼 수 있다는 조건.",
+   "why": "인가가 핵심 업무의 전제이기 때문에 붙은 조건입니다.[1] 같은 팀의 다른 소프트웨어 공고들도 지금은 같은 인가 문단을 달고 있습니다.[5][6][7]",
+   "how_far": "지원 전에 이 위험을 받아들일지 스스로 정합니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Note that an active clearance may provide the opportunity for you to work on sensitive SpaceX missions; if so, you will be subject to pre-employment drug and random drug and alcohol test",
+   "short": "인가가 있으면 민감한 임무에 들어갈 수 있고, 그때는 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+   "why": "공고 원문의 안내입니다.[1] 국방부 계약 회사는 민감한 직위 직원에게 약물 검사를 하는 프로그램을 두어야 하고,[34] 인가 판정 기준(SEAD 4)에도 약물 사용이 한 항목으로 들어 있습니다.[33] 공고는 인가를 가진 사람이 기밀 사업에 정식 투입되면 기본급의 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[1]",
+   "how_far": "능력 요건이 아니라 받아들일 근무 조건입니다 {추론}.",
+   "refs": [
+    1,
+    33,
+    34
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to work extended hours and weekends when necessary to support proposal or critical project timelines",
+   "short": "제안서 마감이나 중요한 일정 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "'제안서(proposal)'라는 말은 이 팀이 정부 사업 제안에도 관여한다는 뜻으로 읽힙니다 {추론}. 같은 팀 다른 공고에도 같은 줄이 있습니다.[1][7]",
+   "how_far": "늘 그렇다는 게 아니라 '필요할 때'입니다.[1] 근무 방식에 대한 동의 조건입니다 {추론}.",
+   "refs": [
+    1,
+    7
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다.",
+   "why": "로켓·우주 기술은 미국 국제무기거래규정(ITAR)의 통제 대상이라, 그 기술 자료를 볼 수 있는 '미국인'의 범위가 법으로 정해져 있습니다.[35] 공고는 그 범위를 그대로 옮겼습니다.[1]",
+   "how_far": "한국 국적만 있다면 국무부 허가가 필요한데, 최고 기밀 인가까지 함께 요구되는 이 자리는 사실상 미국 시민 대상입니다 {추론}.",
+   "refs": [
+    1,
+    35
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+   "why": "미국 연방 계약 회사는 고용 평등과 참전 군인·장애인 적극 고용 의무를 집니다.[36] 스페이스X 공고마다 붙는 안내 문단입니다 {추론}.",
+   "how_far": "지원자가 준비할 것은 없습니다 {추론}.",
+   "refs": [
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+   "why": "연방 계약 회사의 적극 고용 의무에 따른 안내입니다.[36]",
+   "how_far": "장애 등으로 면접 방식 조정이 필요할 때 쓰는 연락 통로입니다 {추론}.",
+   "refs": [
+    36
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong software design and development skills",
+   "short": "남이 고치기 쉬운 구조로 설계하고 끝까지 만들어 내는 기본기.",
+   "why": "같은 Special Programs 공고들에 모두 있는 팀 공통 우대 줄입니다.[5][6][7] 이 팀 시스템은 시뮬레이터·실물·여러 기체로 대상이 계속 늘어서 바꿔 끼우기 쉬운 구조가 중요합니다 {추론}.",
+   "study": [
+    "swe-google"
+   ],
+   "how_far": "면접에서 내가 만든 시스템의 구조(나눈 이유·바꾼 이유)를 그림 한 장으로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    5,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data streaming and real-time data processing",
+   "short": "끝없이 들어오는 데이터를 쌓아 두지 않고 들어오는 대로 처리해 본 경험.",
+   "why": "업무 둘째 줄 '실시간 비행 데이터 스트리밍'과 짝입니다.[1] 텔레메트리는 20~100ms 마다 계속 들어옵니다.[3]",
+   "actually": {
+    "items": [
+     "**흐름 처리** — 들어오는 기록마다 바로 계산(이동 평균·문턱 넘김 알림)한다 {추론}.",
+     "**로그처럼 쌓기** — 기록을 순서대로 쌓아 두면 여러 소비자가 각자 읽은 위치를 기억하며 따라 읽고, 늦게 온 소비자도 처음부터 다시 읽을 수 있다.[41]",
+     "**실시간의 뜻** — 웹의 '실시간'은 빠르다는 뜻이지만, 비행 쪽은 정해진 주기 안에 반드시 끝난다는 뜻이다.[3] {추론}"
+    ]
+   },
+   "study": [
+    "ddia",
+    "wiki-kafka"
+   ],
+   "how_far": "한 번 모아 처리(배치)와 흐름 처리의 차이, 늦게·두 번·순서 바꿔 오는 자료를 어떻게 다룰지 말할 수 있으면 됩니다 {추론}. Kafka 같은 도구를 써 봤다면 좋지만, 이 팀이 무엇을 쓰는지는 공개되지 않았습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    41
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data serialization formats such as JSON, YAML, XML, or Protobuf",
+   "short": "값을 주고받을 꼴로 바꾸는 형식(JSON·YAML·XML·Protobuf)을 골라 써 본 경험.",
+   "why": "스트리밍·설정·화면 연동마다 자료를 바이트로 바꿔야 합니다 {추론}. JSON 은 글자로 된 가벼운 교환 형식이고,[17] YAML 은 사람이 읽기 쉬운 형식으로 JSON 을 부분 집합으로 품습니다.[18] Protobuf 는 JSON 과 비슷한 일을 더 작고 빠르게 하는 이진 형식입니다.[15]",
+   "actually": {
+    "items": [
+     "**설정 파일** — 시뮬레이션 시나리오·기체 설정은 사람이 고치므로 YAML·JSON 이 흔하다 {추론}.",
+     "**고속 흐름** — Protobuf 는 필드 이름 대신 번호와 가변 길이 정수로 적어 작다.[16]",
+     "**앞뒤 호환** — Protobuf 는 새 필드를 더해도 옛 코드가 모르는 필드를 건너뛰고 읽는다.[15]",
+     "**XML** — 오래된 장비·표준 문서에서 아직 만난다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 값을 JSON 과 Protobuf 와이어 형식으로 (직접 돌린 출력)",
+     "body": "Protobuf 공식 문서의 예(필드 1 에 150 → 08 96 01)를 손으로 인코딩해 봅니다. 텔레메트리 한 줄(가상 값)을 50Hz 로 하루 보내면 크기 차이가 4배 가까이 납니다.",
+     "lang": "python",
+     "code": "import json\ndef varint(n):\n    out = bytearray()\n    while True:\n        b = n & 0x7F\n        n >>= 7\n        out.append(b | (0x80 if n else 0))\n        if not n:\n            return bytes(out)\n\ndef field_varint(num, val):\n    return varint((num << 3) | 0) + varint(val)            # 꼬리 3비트 0 = 가변 길이 정수\n\nmsg = {\"id\": 150}\nj = json.dumps(msg, separators=(\",\", \":\")).encode()\np = field_varint(1, 150)\nprint(\"JSON    \", j, len(j), \"bytes\")\nprint(\"protobuf\", p.hex(\" \"), len(p), \"bytes\")\nframe = {\"seq\": 9001, \"alt_cm\": 12345678, \"vel_cms\": 31000}\nj = json.dumps(frame, separators=(\",\", \":\")).encode()\np = field_varint(1, 9001) + field_varint(2, 12345678) + field_varint(3, 31000)\nprint(f\"텔레메트리 한 줄: JSON {len(j)} bytes / protobuf {len(p)} bytes, 50Hz 하루 JSON {len(j)*50*86400/1e6:.0f} MB vs {len(p)*50*86400/1e6:.0f} MB\")\n# JSON     b'{\"id\":150}' 10 bytes\n# protobuf 08 96 01 3 bytes\n# 텔레메트리 한 줄: JSON 46 bytes / protobuf 12 bytes, 50Hz 하루 JSON 199 MB vs 52 MB"
+    }
+   ],
+   "study": [
+    "protobuf-docs"
+   ],
+   "how_far": "형식 이름보다 **언제 무엇을 고르나**(사람이 읽을 설정은 YAML, 화면 API 는 JSON, 대량 실시간 흐름은 이진)와, 필드를 더해도 옛 프로그램이 안 깨지게 하는 법을 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience delivering robust and scalable software applications",
+   "short": "죽지 않고, 사용량이 늘어도 버티는 소프트웨어를 실제로 내놓아 본 경험.",
+   "why": "공고는 이 팀의 소프트웨어가 '임무에 결정적'이라고 적었습니다.[1] 회사 CI 는 일꾼 기계를 계속 다시 짓고 하드웨어를 더하며 규모를 키워 왔다고 했습니다.[2]",
+   "study": [
+    "sre-slo"
+   ],
+   "how_far": "'delivering' 이 핵심입니다 — 남이 매일 쓰는 소프트웨어를 배포하고, 장애를 겪고, 고친 경험이면 됩니다 {추론}. 목표를 숫자(가용성·지연)로 두고 재 본 적이 있으면 더 좋습니다.[29] {추론}",
+   "refs": [
+    1,
+    2,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Python, Java, or C#",
+   "short": "시스템 언어 말고 도구·서버를 빨리 만드는 언어(파이썬·자바·C#) 하나를 써 본 경험.",
+   "why": "회사 CI 조직은 시험 실행·빌드 조율·웹 서버를 파이썬으로 쓴다고 했습니다.[2] 고성능 모듈은 C++·Rust·Go, 둘레의 도구·분석은 이런 언어로 나뉘는 구성으로 보입니다 {추론}.",
+   "study": [
+    "jump2py",
+    "csharp-tour"
+   ],
+   "how_far": "하나면 됩니다. 시험 쪽 주 언어가 파이썬이라 파이썬이 가장 무난합니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with containerized solutions such as Docker and Kubernetes",
+   "short": "Docker 로 실행 환경을 상자째 묶고 Kubernetes 로 여러 대에 띄워 본 경험.",
+   "why": "회사 CI 조직은 빌드마다 일회용 Docker 컨테이너를 쓰고 Kubernetes 도 조금 쓴다고 했습니다.[2] 드래곤 팀은 컨테이너 안에서 물리 시뮬레이션 전체를 붙인 통합 시험을 돌린다고 보도됐습니다.[4]",
+   "actually": {
+    "items": [
+     "**시뮬레이션을 상자로** — 시뮬레이터 + 비행 소프트웨어를 이미지 하나로 묶으면 여러 대에서 동시에 돌릴 수 있다.[4][22] {추론}",
+     "**깨끗한 빌드** — 빌드마다 새 컨테이너로 시작해 이전 흔적이 결과를 흔들지 않게.[2]",
+     "**서비스 운영** — 스트림을 받고 나누는 서버들을 Kubernetes 에 배포한다 {추론}.[23]"
+    ]
+   },
+   "study": [
+    "docker-book",
+    "k8s-book"
+   ],
+   "how_far": "Dockerfile 을 쓰고 여러 서비스를 함께 띄워 본 정도가 최소선입니다 {추론}.",
+   "refs": [
+    2,
+    4,
+    22,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational databases (SQL, PostgreSQL, MySQL, or Oracle)",
+   "short": "시험·실행 기록을 담는 관계형 DB(PostgreSQL 등)를 설계하고 SQL 로 다뤄 본 경험.",
+   "why": "회사 CI 플랫폼은 PostgreSQL 을 중심으로 빌드 정보·시험 결과를 둔다고 했습니다.[2] 이 공고에서는 자격이 아니라 우대 칸입니다.[1]",
+   "level": {
+    "basic": "JOIN·GROUP BY·인덱스",
+    "work": "실행 기록 표 설계(실행·판·시각), 집계로 실패율·지연 분포 보기",
+    "team": "쌓이는 시계열 자료를 시간 범위로 나눠 두고 느린 쿼리를 EXPLAIN 으로 고치기"
+   },
+   "study": [
+    "pg-explain"
+   ],
+   "how_far": "실행·결과 표를 설계하고, 느린 쿼리를 실행계획(EXPLAIN — DB 가 쿼리를 어떤 순서로 돌릴지 보여 주는 것)으로 찾아 고칠 수 있으면 됩니다.[24] {추론}",
+   "refs": [
+    1,
+    2,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong skills in debugging, performance optimization, data throughput analysis, and unit testing",
+   "short": "버그 찾기·속도 개선·데이터가 초당 얼마나 오가는지 재기·단위 시험을 잘하는 사람.",
+   "why": "업무의 고성능 스트리밍 모듈과 바로 이어지는 줄입니다.[1] 같은 팀 C++·HITL 공고에도 같은 줄이 있습니다.[5][7]",
+   "actually": {
+    "items": [
+     "**처리량 분석** — 기대한 초당 패킷 수와 실제 받은 수, 잃은 순번을 견준다(업무 둘째 줄 예시).[3] {추론}",
+     "**성능 개선** — 어디서 시간이 드는지 프로파일로 먼저 잰다.[25]",
+     "**단위 시험** — 패킷 풀기·판정 함수 같은 작은 조각을 시험대 없이 빠르게 시험한다.[26]"
+    ]
+   },
+   "study": [
+    "flame-graphs",
+    "test-pyramid",
+    "practical-testing"
+   ],
+   "how_far": "느린 프로그램을 재고 → 원인을 찾고 → 고친 뒤 다시 잰 사례를 숫자로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    7,
+    25,
+    26
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong creative and innovative problem-solving skills",
+   "short": "정해진 답이 없는 문제를 새 방법으로 풀어 내는 힘.",
+   "why": "공고는 이 팀에 창의적이고 질 높은 해법이 필요한 어려운 문제가 많다고 적었습니다.[1] 같은 팀 공고들에 모두 있는 공통 줄입니다.[5][6]",
+   "how_far": "면접에서 남들이 손대지 못한 문제를 어떻게 다르게 풀었는지 한 사례를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment by quickly adapting to changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서 빨리 방향을 바꿔도 일을 잘 해내는 능력.",
+   "why": "이 팀은 시제품으로 설계 개념을 빠르게 증명하는 일을 업무로 둡니다.[1][5] 시제품 단계에서는 시험할 대상과 기준이 자주 바뀐다고 보는 것이 자연스럽습니다 {추론}.",
+   "how_far": "요구가 중간에 바뀐 프로젝트에서 무엇을 버리고 무엇을 지켰는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance, or the ability and willingness to obtain one",
+   "short": "최고 기밀·TS/SCI·에너지부 Q 인가가 이미 있거나, 받을 수 있고 받을 뜻이 있으면 좋다.",
+   "why": "이미 있으면 입사 뒤 조사 기간 없이 바로 기밀 사업에 들어갈 수 있습니다 {추론}. SCI 는 등급이 아니라 최고 기밀 위에 얹는 별도 통제 체계이고,[32] 에너지부 Q 는 최고 기밀과 같은 수준으로 인정됩니다.[30] 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 2만 달러)를 더 받습니다.[1]",
+   "how_far": "우대 칸이지만 '받을 수 있음'은 자격 칸의 고용 조건과 같습니다.[1] 혼자 준비할 수 있는 줄이 아닙니다 {추론}.",
+   "refs": [
+    1,
+    30,
+    32
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "C++·Rust·Go 로 빠른 데이터 처리 코드를 짜는 게 즐겁고, 그 코드가 로켓 데이터를 나르는 걸 보고 싶은 사람[1][3]",
+   "처리량·지연을 숫자로 재고 줄이는 데 보람을 느끼는 사람[1]",
+   "우주 경험 없이 비행 소프트웨어 가까이 가고 싶은 사람 — 공고가 직접 '필요 없다'고 적었다[1]",
+   "학위는 없지만 실무 3년이 있는 시스템 개발자 — 같은 팀 HITL 공고와 달리 길이 열려 있다[1][7]"
+  ],
+  "hard": [
+   "ITAR 신분 + 최고 기밀 인가 — 미국 시민이 아니면 사실상 지원이 어렵다[1][35]",
+   "인가를 못 받으면 업무 조정이나 해고까지 될 수 있다[1]",
+   "제안서·중요 일정 때 긴 시간·주말 근무가 있다[1]",
+   "파이썬·웹만 해 본 사람에게는 '시스템 언어 실무' 자격이 높다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "초당 2만 개 패킷이 오는데 처리 스레드가 가끔 멈칫해 버퍼가 찹니다. 무엇을 재고, 무엇을 버리고, 무엇을 지키겠어요?",
+   "a": "업무② — 받기·풀기 분리, 손실은 순번으로 세서 보고.[3][14][21]"
+  },
+  {
+   "q": "순번 칸이 14비트입니다. 16383 다음에 0 이 오면 잃은 건가요? 3 이 오면요?",
+   "a": "업무② 예시 — 나머지 연산으로 감싸 돌기 처리.[14]"
+  },
+  {
+   "q": "텔레메트리를 JSON 에서 Protobuf 로 바꾸자는 제안이 나왔습니다. 얻는 것과 잃는 것은?",
+   "a": "우대 '직렬화' — 크기·속도 대 사람이 읽기, 앞뒤 호환.[15][16]"
+  },
+  {
+   "q": "시뮬레이션 계산 간격을 줄이면 정확해지지만 실시간을 못 맞춥니다. 어떻게 정하겠어요?",
+   "a": "업무④ — 충실도와 실시간의 거래.[8][12]"
+  },
+  {
+   "q": "어떤 통합 시험이 열 번에 한 번 실패합니다. 코드 문제인지 환경 문제인지 어떻게 가리겠어요?",
+   "a": "업무③ — 같은 커밋 다시 돌려 비교.[2][27]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · Software Engineer - Simulation & Flight Systems",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8735368002?gh_jid=8735368002",
+   "kind": "posting",
+   "note": "그린하우스 원문(영문, Greenhouse 공개 API 로 2026-12-12 갱신본 확인) — Special Programs, 설계~제작~시험~운영 전 과정의 고성능 앱, 처리량 높은 분산 시스템, 비행·제어 소프트웨어 기여, 항공우주 경험 불필요, 업무 6·자격 2(+인가·약물·근무·ITAR·고용 안내)·우대 11줄, 연봉 L1 $125k~160k·L2 $145k~195k, 인가 수당(기본급 10%, 연 최대 2만 달러), 보상·복지 문구"
+  },
+  {
+   "n": 2,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "note": "스페이스X Software Delivery Engineering 인터뷰 — HITL 시험대가 CI 에 연결, HTCondor 기반 CI 월 약 100만 빌드·일꾼 약 550대, 시험 텔레메트리로 그래프·판정하는 웹 서비스, PostgreSQL, 파이썬(시험 실행·빌드 조율·웹 서버)·C/C++, 일회용 Docker·약간의 Kubernetes(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 3,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — C++ 가 초창기부터 중심, 제어 주기 10Hz·50Hz, 텔레메트리는 20~100ms 마다 키·값(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "InfoQ · JavaScript Reaches the Final Frontier: Space",
+   "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/",
+   "kind": "news",
+   "note": "드래곤 승무원 화면은 Chromium·웹 컴포넌트, 화면 개발자도 기체 코드를 C++ 로 쓰게 교차 훈련, 시험은 단위 → 컨테이너 안 물리 시뮬레이션 통합 → 비행 하드웨어 HITL(회사 엔지니어 발언 인용 보도, 같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX Careers · Software Engineer, C++ - Top Secret Clearance",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943827002?gh_jid=8943827002",
+   "kind": "posting",
+   "note": "같은 Special Programs 의 인가 공고(2026-12-16 열려 있음 확인) — 팀 소개가 이 공고와 같다, 시제품·실시간 비행 데이터 스트리밍·시험 자동화와 CI/CD, 최신 C++ 1년, 연봉 L1 $125k~160k·L2 $145k~195k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX Careers · Full Stack Software Engineer - Simulation & Flight Systems",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8731959002?gh_jid=8731959002",
+   "kind": "posting",
+   "note": "같은 팀·같은 이름의 풀스택 공고 — 시뮬레이터·에뮬레이터·비행 소프트웨어를 엮는 풀스택 앱, React·Lit SPA 1년, 학위 또는 실무 3년, 연봉 L1 $125k~160k·L2 $145k~195k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX Careers · Software Engineer, HITL - Top Secret Clearance",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8749210002?gh_jid=8749210002",
+   "kind": "posting",
+   "note": "같은 Special Programs 인가 공고 — HITL/HOOTL 자동 시험과 시험 관리 풀스택, 학위만(실무 경력 대체 없음), 연봉 L1 $125k~160k·L2 $145k~195k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX Careers · Simulation Software Engineer (Vehicle Engineering)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8829312002?gh_jid=8829312002",
+   "kind": "posting",
+   "note": "차량 엔지니어링 Simulations 팀 — 모든 기체의 실시간 고충실도 시뮬레이션(C++), 유체·전자·다물체 물리, 시제품·신뢰성·사용자 협업 줄이 이 공고와 거의 같다(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Careers · Full Stack Software Engineer (CI/CD)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8987261002?gh_jid=8987261002",
+   "kind": "posting",
+   "note": "사내 CI 'Gauntlet' 팀 — 비행 코드가 HOOTL 시뮬레이션부터 실제 비행 컴퓨터 위 HITL 시험까지 통과해야 기체로 간다, 연봉 L1 $135k~160k·L2 $155k~195k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 10,
+   "title": "NASA Commercial Crew Blog · Crew Dragon Simulated Flight Ensures Hardware, Software are Ready for Missions",
+   "url": "https://blogs.nasa.gov/commercialcrew/?p=1495",
+   "kind": "reference",
+   "note": "스페이스X 가 호손 드래곤 항전 시험대에서 우주정거장 비행을 흉내 냄(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "Wccftech · SpaceX Conducted Staggering Eight Million Hours Of Dragon & Falcon 9 Simulation Tests",
+   "url": "https://wccftech.com/spacex-dragon-falcon-9-testing/amp/",
+   "kind": "news",
+   "note": "2020-10 브리핑에서 회사 관계자가 하드웨어·소프트웨어를 엮은 시뮬레이션 시험이 800만 시간을 넘었다고 말했다는 보도(회사 원문 기록은 못 찾음, 같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "NI · What Is Hardware-in-the-Loop (HIL)?",
+   "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html",
+   "kind": "reference",
+   "note": "실제 제어기를 물리 환경을 흉내 내는 실시간 컴퓨터에 물려 시험"
+  },
+  {
+   "n": 13,
+   "title": "QEMU Documentation · About QEMU",
+   "url": "https://www.qemu.org/docs/master/about/index.html",
+   "kind": "reference",
+   "note": "공개 기계 에뮬레이터 — 한 CPU 용 프로그램을 다른 CPU 에서 돌리거나 기계 전체를 흉내 냄"
+  },
+  {
+   "n": 14,
+   "title": "CCSDS 133.0-B-2 · Space Packet Protocol (Blue Book)",
+   "url": "https://public.ccsds.org/Pubs/133x0b2e2.pdf",
+   "kind": "reference",
+   "note": "우주 기관 공동 표준 — 6바이트 머리(판·종류·APID 11비트·순번 플래그·순번 14비트·자료 길이) 뒤에 자료가 붙는 우주 패킷. 스페이스X 가 이 꼴을 쓰는지는 공개되지 않음"
+  },
+  {
+   "n": 15,
+   "title": "Protocol Buffers Documentation · Overview",
+   "url": "https://protobuf.dev/overview/",
+   "kind": "reference",
+   "note": "언어·플랫폼 중립의 구조화 자료 직렬화 — JSON 과 비슷하나 더 작고 빠름, .proto 정의에서 여러 언어 코드 생성, 필드 추가에 앞뒤 호환"
+  },
+  {
+   "n": 16,
+   "title": "Protocol Buffers Documentation · Encoding",
+   "url": "https://protobuf.dev/programming-guides/encoding/",
+   "kind": "reference",
+   "note": "와이어 형식 — 필드 번호와 형식을 묶은 태그 + 가변 길이 정수(varint), 필드 1 에 150 → 08 96 01"
+  },
+  {
+   "n": 17,
+   "title": "RFC 8259 · The JavaScript Object Notation (JSON) Data Interchange Format",
+   "url": "https://www.rfc-editor.org/rfc/rfc8259",
+   "kind": "reference",
+   "note": "JSON 표준 — 글자로 된 가벼운 자료 교환 형식"
+  },
+  {
+   "n": 18,
+   "title": "YAML Ain't Markup Language · revision 1.2.2",
+   "url": "https://yaml.org/spec/1.2.2/",
+   "kind": "reference",
+   "note": "사람이 읽기 쉬운 자료 직렬화 언어 명세, JSON 은 YAML 1.2 의 부분 집합"
+  },
+  {
+   "n": 19,
+   "title": "The Rust Programming Language (한국어 번역)",
+   "url": "https://doc.rust-kr.org/",
+   "kind": "reference",
+   "note": "소유권·빌림으로 메모리 안전을 컴파일 때 검사하는 시스템 언어의 공식 입문서 번역"
+  },
+  {
+   "n": 20,
+   "title": "Go · A Tour of Go",
+   "url": "https://go.dev/tour/",
+   "kind": "reference",
+   "note": "Go 공식 둘러보기 — 고루틴·채널로 동시 처리"
+  },
+  {
+   "n": 21,
+   "title": "cppreference · Concurrency support library",
+   "url": "https://en.cppreference.com/w/cpp/thread",
+   "kind": "reference",
+   "note": "C++ 표준의 스레드·뮤텍스·원자 연산·조건 변수"
+  },
+  {
+   "n": 22,
+   "title": "Docker Docs · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Kubernetes · 개념",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "PostgreSQL · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Brendan Gregg · Flame Graphs",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "kind": "reference",
+   "note": "프로파일 결과를 한 장으로 보는 법"
+  },
+  {
+   "n": 26,
+   "title": "Martin Fowler (Ham Vocke) · The Practical Test Pyramid",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "kind": "reference",
+   "note": "작은 단위 시험을 많이, 느린 통합·끝단 시험은 적게"
+  },
+  {
+   "n": 27,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 매번 자동 빌드·시험, 깨진 빌드는 즉시 고치기"
+  },
+  {
+   "n": 28,
+   "title": "HTCondor Manual",
+   "url": "https://htcondor.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "작업 제출·대기열·자원 짝 맞추기"
+  },
+  {
+   "n": 29,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "서비스 목표를 지표·목표값으로 정하고 재는 법"
+  },
+  {
+   "n": 30,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "note": "Q 는 최고 기밀과 같게 인정, 최고 기밀·Q 보유자 적어도 5년마다 재조사(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 31,
+   "title": "DCSA · Case Types & Forms",
+   "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+   "kind": "reference",
+   "note": "최고 기밀 조사(Tier 5)는 SF-86 질문서로 시작(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Sensitive compartmented information",
+   "url": "https://en.wikipedia.org/wiki/Sensitive_compartmented_information",
+   "kind": "reference",
+   "note": "SCI 는 등급이 아니라 통제 체계"
+  },
+  {
+   "n": 33,
+   "title": "ODNI · SEAD 4 National Security Adjudicative Guidelines (DOE 게시본)",
+   "url": "https://www.energy.gov/sites/prod/files/2018/02/f48/SEAD4_20170608.pdf",
+   "kind": "reference",
+   "note": "인가 판정 13개 기준 — 기준 H 가 약물"
+  },
+  {
+   "n": 34,
+   "title": "eCFR · DFARS 252.223-7004 Drug-Free Work Force",
+   "url": "https://www.ecfr.gov/current/title-48/chapter-2/subchapter-H/part-252/subpart-252.2/section-252.223-7004",
+   "kind": "reference",
+   "note": "국방부 계약 회사의 약물 없는 직장 프로그램"
+  },
+  {
+   "n": 35,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference",
+   "note": "ITAR 의 '미국인' 정의"
+  },
+  {
+   "n": 36,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference",
+   "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무"
+  },
+  {
+   "n": 37,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 38,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 39,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "note": "2026년 증권 신고서 — 회사 주소를 텍사스 스타베이스로 적음(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 40,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리가 주 연구개발·생산 단지"
+  },
+  {
+   "n": 41,
+   "title": "Apache Kafka · Introduction",
+   "url": "https://kafka.apache.org/intro",
+   "kind": "reference",
+   "note": "이벤트 스트리밍 — 기록을 주제(토픽)별로 쌓고 여러 소비자가 각자 위치에서 읽는다"
+  }
+ ],
+ "caveat": "스페이스X 는 Special Programs 의 스트리밍 구조, 데이터 형식, 쓰는 도구를 공개하지 않았습니다. 회사 근거는 이 공고, 같은 팀 C++·HITL·풀스택 공고, 차량 시뮬레이션·CI 팀 공고, 2021년 Stack Overflow 블로그 인터뷰, 2020년 InfoQ 보도(회사 엔지니어 발언 인용)뿐이고 도구 구성은 그 시점 것입니다. 우주 패킷(CCSDS)·Protobuf·Kafka 는 우주 업계·공개 문서로 '보통 이런 것'을 보인 것이지 이 팀이 쓴다는 근거가 아닙니다. 800만 시간 숫자는 회사 원문이 아니라 보도 인용입니다. 예제의 숫자는 모두 가상이고 직접 돌린 출력입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다.",
+ "resources": [
+  {
+   "id": "so-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "스페이스X CI 조직 인터뷰. 시뮬레이션·HITL 시험이 CI 에 어떻게 물려 있고 무슨 도구로 돌리는지 — 업무 셋째 줄의 회사 쪽 그림."
+  },
+  {
+   "id": "infoq-js",
+   "title": "JavaScript Reaches the Final Frontier: Space",
+   "by": "InfoQ · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/",
+   "why": "드래곤 소프트웨어의 시험 층(단위 → 컨테이너 시뮬레이션 → HITL)과 C++ 교차 훈련. 업무 넷째 줄 '시뮬레이션과 비행 소프트웨어'의 바탕."
+  },
+  {
+   "id": "ccsds-spp",
+   "title": "Space Packet Protocol (CCSDS 133.0-B-2)",
+   "by": "CCSDS",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://public.ccsds.org/Pubs/133x0b2e2.pdf",
+   "why": "우주 업계 공통의 텔레메트리 패킷 꼴. 업무 둘째 줄 '비행 데이터 스트리밍'에서 이진 머리를 푸는 연습 재료(스페이스X 사용 여부는 공개 안 됨)."
+  },
+  {
+   "id": "cpp-pro",
+   "title": "전문가를 위한 C++",
+   "by": "마크 그레고리 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://product.kyobobook.co.kr/detail/S000201305611",
+   "why": "최신 C++ 를 실무 깊이로 다루는 번역서. 자격 '시스템 언어 실무'와 업무 '고성능 모듈'을 C++ 로 채울 때 — 동시성·성능 장을 먼저."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language 한국어 번역",
+   "by": "Rust 커뮤니티",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.rust-kr.org/",
+   "why": "Rust 공식 입문서의 무료 번역. 자격 줄의 Rust 길을 택할 때 소유권·동시성 장까지."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "고루틴·채널로 흐름을 받아 나르는 코드를 손으로 짜 본다. 자격 줄의 Go 길."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "부호화(직렬화)·스트림 처리·신뢰성 장이 우대 '스트리밍·직렬화·견고하고 확장 가능한'을 한 권으로 묶는다."
+  },
+  {
+   "id": "wiki-kafka",
+   "title": "아파치 카프카 애플리케이션 프로그래밍",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kafka",
+   "why": "기록을 쌓고 여러 소비자가 따라 읽는 흐름 처리의 기본을 명령과 출력으로. 우대 '데이터 스트리밍'."
+  },
+  {
+   "id": "protobuf-docs",
+   "title": "Protocol Buffers Documentation",
+   "by": "Google · protobuf.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://protobuf.dev/overview/",
+   "why": "개요 → 언어 안내 → 인코딩 순으로. 우대 '직렬화 형식'에서 이진 형식과 앞뒤 호환을 설명할 바탕."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "무료 한국어 파이썬 입문서. 우대 '파이썬·자바·C#'의 첫걸음이자 시험·분석 도구용."
+  },
+  {
+   "id": "csharp-tour",
+   "title": "C# 언어 둘러보기",
+   "by": "Microsoft Learn(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://learn.microsoft.com/ko-kr/dotnet/csharp/tour-of-csharp/",
+   "why": "C# 쪽 길을 택할 때 공식 한국어 첫 문서."
+  },
+  {
+   "id": "docker-book",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "실제로 친 명령과 출력으로 컨테이너를 익힌다. 우대 'Docker'."
+  },
+  {
+   "id": "k8s-book",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/kubernetes",
+   "why": "여러 대에 서비스를 띄우고 문제를 읽는 법. 우대 'Kubernetes'."
+  },
+  {
+   "id": "pg-explain",
+   "title": "Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "쌓이는 실행 기록 표에서 느린 쿼리를 실행계획으로 고치기. 우대 '관계형 DB'."
+  },
+  {
+   "id": "flame-graphs",
+   "title": "Flame Graphs",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.brendangregg.com/flamegraphs.html",
+   "why": "어디서 시간이 드는지 한 장으로 보기. 업무 '시제품 한계 재기'·'성능 개선'과 우대 '성능 최적화'."
+  },
+  {
+   "id": "sre-slo",
+   "title": "Service Level Objectives (Site Reliability Engineering 4장)",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "why": "'잘 돈다'를 지연·가용성 숫자로 정하는 법. 업무 다섯째 줄 신뢰성·성능 개선의 기준."
+  },
+  {
+   "id": "test-pyramid",
+   "title": "The Practical Test Pyramid",
+   "by": "Ham Vocke · martinfowler.com",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+   "why": "단위·통합·끝단 시험을 어떤 비율로 둘지. 업무 셋째 줄과 우대 '단위 시험'."
+  },
+  {
+   "id": "practical-testing",
+   "title": "Practical Testing — 실용적인 테스트 가이드",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/practical-testing",
+   "why": "실제로 돌린 시험 결과(빨간 막대 포함)로 시험 짜는 법. 우대 '단위 시험'."
+  },
+  {
+   "id": "fowler-ci",
+   "title": "Continuous Integration",
+   "by": "Martin Fowler",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "why": "CI 의 원칙을 한 글로. 업무 셋째 줄 'CI/CD 기반'의 기준."
+  },
+  {
+   "id": "ni-hil",
+   "title": "What Is Hardware-in-the-Loop (HIL)?",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en/solutions/transportation/hardware-in-the-loop/what-is-hardware-in-the-loop-.html",
+   "why": "실시간 시뮬레이터에 실물 제어기를 물리는 시험이 무엇인지. 업무 넷째 줄 '고충실도 시뮬레이션'이 왜 실시간이어야 하는지."
+  },
+  {
+   "id": "swe-google",
+   "title": "구글 엔지니어는 이렇게 일한다 (Software Engineering at Google)",
+   "by": "타이터스 윈터스 외 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B5%AC%EA%B8%80%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%8A%94%20%EC%9D%B4%EB%A0%87%EA%B2%8C%20%EC%9D%BC%ED%95%9C%EB%8B%A4",
+   "why": "큰 조직의 설계·시험·CI 를 어떻게 굴리나. 우대 '설계·개발 기본기'."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "지원 가능한지부터",
+   "time": "하루",
+   "goal": "ITAR 신분과 최고 기밀 인가 조건이 나에게 어떤 뜻인지 판단한다.",
+   "task": "자격 줄을 '신분·인가·학위/경력·기술' 네 칸으로 나눠 내 상황을 적는다. 학위가 없다면 실무 3년을 회사·기간·만든 것으로 정리한다.",
+   "resources": [
+    "so-test"
+   ]
+  },
+  {
+   "title": "시스템 언어 하나 잡기",
+   "time": "3~4주",
+   "goal": "C++·Rust·Go 중 하나로 스레드 둘(받기·풀기)이 버퍼로 이어진 프로그램을 짠다.",
+   "task": "가상 텔레메트리 생성기(초당 1만 건)와 소비자를 만들고, 버퍼가 차면 무엇을 버릴지 정한 뒤 처리량·지연을 잰다.",
+   "resources": [
+    "cpp-pro",
+    "rust-book-ko",
+    "go-tour"
+   ]
+  },
+  {
+   "title": "이진 패킷과 직렬화",
+   "time": "2주",
+   "goal": "이진 머리를 풀고, 같은 자료를 JSON·Protobuf 로 바꿔 크기·속도를 견준다.",
+   "task": "CCSDS 꼴의 가상 패킷을 UDP 로 보내고 받아 순번으로 손실을 세는 프로그램을 만든다. 같은 값을 JSON·Protobuf 로 직렬화해 크기와 초당 처리 건수를 표로 낸다.",
+   "resources": [
+    "ccsds-spp",
+    "protobuf-docs",
+    "ddia"
+   ]
+  },
+  {
+   "title": "흐름을 나누고 쌓기",
+   "time": "2~3주",
+   "goal": "한 흐름을 화면·저장·판정 셋이 따로 읽게 하고, 실행 기록을 DB 에 남긴다.",
+   "task": "Kafka(또는 단순 큐)에 패킷을 쌓고 소비자 셋(이동 평균 화면·PostgreSQL 저장·문턱 알림)을 붙인다. 소비자 하나를 멈췄다 다시 켜도 놓친 기록을 따라 읽는지 확인한다.",
+   "resources": [
+    "wiki-kafka",
+    "pg-explain",
+    "docker-book"
+   ]
+  },
+  {
+   "title": "시험·CI 와 성능 다듬기",
+   "time": "2~3주",
+   "goal": "커밋마다 단위 시험과 '시뮬레이션 입력 재생' 시험이 돌고, 처리량 회귀를 잡는다.",
+   "task": "패킷 풀기 단위 시험과 녹화한 흐름을 다시 흘려 보는 통합 시험을 CI 에 건다. 플레임 그래프로 병목 하나를 찾아 고치고 전후 처리량을 숫자로 남긴다.",
+   "resources": [
+    "fowler-ci",
+    "test-pyramid",
+    "practical-testing",
+    "flame-graphs",
+    "sre-slo"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **연 12만 5천~19만 5천 달러**(두 등급)가 적혀 있다 — 같은 팀 소프트웨어 공고와 같은 범위이고, 인가 보유자가 기밀 사업에 들어가면 기본급 10%(연 최대 2만 달러)가 더 붙는다",
+  "rows": [
+   {
+    "label": "공고 표기 연봉 · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "공고 표기 연봉 · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 위 등급 [1]"
+   },
+   {
+    "label": "인가 수당",
+    "value": "기본급의 10% (연 최대 $20,000)",
+    "basis": "공고 · 2026년",
+    "note": "유효한 인가를 가진 사람이 기밀 사업에 정식 투입된 뒤부터 [1]"
+   },
+   {
+    "label": "같은 팀 Software Engineer, C++ - TS",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $125k~160k, L2 $145k~195k — 이 공고와 같다 [5]"
+   },
+   {
+    "label": "같은 팀 Full Stack Software Engineer - Simulation & Flight Systems",
+    "value": "연 $125,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "화면 쪽 같은 이름 공고도 범위가 같다 [6]"
+   },
+   {
+    "label": "회사 CI 팀 Full Stack Software Engineer (CI/CD)",
+    "value": "연 $135,000 ~ $195,000 (Level 1~2)",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "L1 $135k~160k, L2 $155k~195k — Gauntlet 팀 [9]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [37]. 표의 금액은 기본급뿐이고, 공고는 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 세금·물가·보험이 달라 한국 연봉과 바로 견주지 않는다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "의료",
+    "detail": "종합 의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k) 가입"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "인가 수당",
+    "detail": "인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 2만 달러)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스 가능, 각종 할인·혜택"
+   }
+  ],
+  "note": "공고의 보상·복지 칸을 옮겼다(2026-12-12 갱신본) [1]. 같은 팀 다른 공고에도 같은 문구가 있다 [5][6]. 금액·매칭 비율은 공고에 없다."
+ },
+ "location": {
+  "name": "SpaceX 호손 단지",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [40]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [38]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [39]. 드래곤 항전 시험대도 호손에 있다 [10]."
+ }
+}
