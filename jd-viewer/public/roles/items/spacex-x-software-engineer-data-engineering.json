@@ -1,0 +1,1076 @@
+{
+  "id": "spacex-x-software-engineer-data-engineering",
+  "company": "SpaceX",
+  "role": "Software Engineer, Data Engineering",
+  "team": "SpaceXSI · X 제품 엔지니어링(데이터 엔지니어링)",
+  "jobs": [
+    "ats-greenhouse:spacex:8946069002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "X 의 좋아요·노출·답글 같은 **사용자 행동 이벤트(하루 수십억 건)** 를 받아 실시간·배치로 세고, 다른 팀이 믿고 쓰는 공용 표와 도구를 만들며, **그 숫자가 맞는지 끝까지 책임집니다**.[1]",
+    "env": "실시간·배치 파이프라인 수백 개가 도는 분산 데이터 플랫폼이고, 팀은 '사내 스타트업처럼' 문제를 처음부터 끝까지 가집니다.[1] 도구는 BigQuery·Trino·ClickHouse·Flink·Kafka·Spark/Scalding 이고[1], X 는 Twitter 시절부터 자체 데이터센터와 Google Cloud 를 같이 써 왔습니다.[2][5] 회사는 2026년 2월 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 입니다.[9]",
+    "oneline": "**숫자를 만드는 파이프라인 + 그 숫자가 맞다는 증거**를 같이 만드는 소프트웨어 엔지니어. 경력 3년부터, 데이터 경력은 우대."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, build, and operate production-grade realtime and batch pipelines that ingest, process, validate, and deliver data powering user-behavior insights and product decisions",
+      "short": "좋아요·노출 같은 사용자 행동 이벤트를 받아 거르고 세어 분석 표로 보내는 실시간·배치 파이프라인을 만들고 운영하는 일.",
+      "why": "공고는 이 팀이 **하루 수십억 이벤트를 처리하는 실시간·배치 파이프라인 수백 개**를 돌린다고 적었습니다.[1] X 는 Twitter 시절부터 이 일을 공개해 왔습니다 — 하루 약 4,000억 이벤트를 실시간으로 처리하고, 그 집계가 광고 매출 서비스가 노출·참여 숫자를 가져가는 '기준 원본'이라고 썼습니다.[2] 숫자가 틀리면 광고비 청구와 제품 판단이 같이 틀리기 때문에 '만든다'뿐 아니라 '운영한다(operate)'가 같이 붙어 있습니다.",
+      "actually": {
+        "intro": "X(옛 Twitter)가 직접 공개한 구조입니다. 지금 팀이 같은 도구를 쓰는지는 공고에 다 적혀 있지 않습니다.[1][2]",
+        "items": [
+          "**받기(ingest)** — 앱·서버가 남긴 행동 기록을 메시지 큐(Kafka — 이벤트를 순서대로 쌓아 두고 여러 소비자가 읽게 하는 시스템)로 모은다. X 는 클라이언트·서버 이벤트를 합친 사용자 행동 스트림 하나(UUA)를 만들어 제품·ML·마케팅 팀이 같이 쓰게 했다.[6]",
+          "**처리(process)** — 필드 이름 맞추기·형식 바꾸기 → 중복 지우기 → 키(트윗·사용자·시간 단위)별 집계. 2021년 X 는 이 과정을 Dataflow(구글의 스트림 처리 서비스) 위에서 돌렸다.[2]",
+          "**검증(validate)** — 중복 비율과 집계 결과를 따로 재는 파이프라인을 붙인다(업무 넷째 줄).[2]",
+          "**내보내기(deliver)** — 즉석 분석은 BigQuery, 화면·API 는 빠른 키-값 저장소(Bigtable)처럼 쓰는 곳에 맞춰 두 군데로 쓴다.[5]",
+          "**실시간과 배치를 같이 두는 이유** — 배치는 긴 기간 보고서에 단순하고 싸고, 스트리밍은 새 데이터를 몇 분·몇 초 안에 준다. X 는 로그 수집을 스트리밍 우선으로 바꾸면서도 과거 데이터용 배치 출구를 남겼다.[4]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "X 가 2021년에 공개한 참여 집계 흐름[2]",
+          "steps": [
+            "이벤트 이전기 · 필드 바꾸고 다시 Kafka 로",
+            "이벤트 처리기 · UUID 붙여 Pub/Sub 로(최소 한 번)",
+            "Dataflow · UUID 로 중복 제거",
+            "Dataflow · 키별 실시간 집계",
+            "Bigtable · 집계 저장",
+            "조회 서비스 · 광고·데이터 제품이 읽음"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "최소 한 번 전달이 만드는 중복과 UUID 중복 제거 (가상 데이터, 직접 돌린 출력)",
+          "body": "이벤트 1만 개 중 3% 쯤을 재전송으로 한 번 더 보냈습니다. 중복을 안 지우면 좋아요가 94건(약 2.7%) 부풉니다. X 가 이벤트마다 UUID 를 붙여 하류에서 지운 이유입니다.[2]",
+          "lang": "python",
+          "code": "seen = set(); dedup = []\nfor uid, action in raw:          # raw = 재전송이 섞인 이벤트\n    if uid in seen: continue     # 같은 UUID 는 한 번만\n    seen.add(uid); dedup.append((uid, action))\nprint('raw', len(raw), 'dedup', len(dedup),\n      'dup_rate', round((len(raw)-len(dedup))/len(raw)*100, 2), '%')\n# raw 10276 dedup 10000 dup_rate 2.69 %\n# like raw 3520 like dedup 3426   <- 중복을 안 지우면 좋아요가 94건 부푼다"
+        }
+      ],
+      "how_far": "처음부터 파이프라인 전체를 혼자 설계하라는 뜻은 아닙니다. 이미 수백 개가 돌고 있으므로 **기존 파이프라인 하나를 맡아 고치고, 새 것 하나를 처음부터 끝까지 띄우고, 깨졌을 때 다시 살리는 것**이 첫 몇 달의 최소선으로 보입니다. {추론}",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        6
+      ],
+      "study": [
+        "twitter-billions",
+        "fde-ko",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Create shared datasets, fact tables, and internal data products that let other teams analyze, debug, and improve product performance",
+      "short": "다른 팀이 각자 원본 로그를 뒤지지 않도록, 믿고 가져다 쓸 공용 표(사실 표)와 데이터 제품을 만들어 두는 일.",
+      "why": "공고 머리말은 이 팀이 제품 엔지니어링·알고리즘·법무·재무·영업까지 여러 팀을 돕는다고 적었습니다.[1] 팀마다 원본 로그에서 각자 숫자를 뽑으면 정의가 갈려 같은 '활성 사용자'가 회의마다 다르게 나옵니다 {추론}. X 의 실험 플랫폼도 사용자 × 시간별 지표 표를 먼저 만들어 실험 분석뿐 아니라 전체 지표 계산·즉석 코호트 분석에 같이 썼습니다.[3]",
+      "actually": {
+        "items": [
+          "**사실 표(fact table)** — '무슨 일이 일어났나'를 한 줄씩 쌓은 표. 먼저 한 줄이 무엇인지(결, grain — 예: 사용자 × 날짜 × 플랫폼)를 정하고, 숫자 열(노출 수·좋아요 수)과 차원 키(사용자·날짜·국가)를 붙인다.[25]",
+          "**공용 데이터셋** — X 의 실험 파이프라인 첫 단계 결과(사용자·시간별 지표)가 그대로 다른 분석의 재료가 됐다.[3]",
+          "**지표 정의를 한곳에** — X 실험 도구는 지표를 기본 제공·설정형·직접 가져오기 셋으로 나누고, 지표 묶음마다 소유 팀과 버전 기록을 뒀다. 비슷한 지표가 여럿 생겨 헷갈리는 문제도 스스로 적었다.[3]",
+          "**데이터 제품** — 표 하나가 아니라 '찾을 수 있고, 설명이 붙어 있고, 믿을 수 있는' 단위로 내놓는다는 생각. 데이터 메시 글이 이를 '제품으로서의 데이터'라고 부른다.[26]"
+        ]
+      },
+      "how_far": "어떤 표를 공용으로 만들지는 쓰는 팀과 같이 정합니다. 이 자리는 **결을 정하고, 열마다 뜻을 적고, 매일 같은 시각에 맞는 값이 들어오게** 하는 것까지 맡습니다. 면접에서는 '이 표의 한 줄은 무엇인가'를 먼저 말할 수 있으면 됩니다. {추론}",
+      "refs": [
+        1,
+        3,
+        25,
+        26
+      ],
+      "study": [
+        "kimball",
+        "dbt-tests"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Prototype and build tooling that automates and accelerates internal data workflows — backfills, dashboards, report generation, and self-serve access to data",
+      "short": "지난 날짜 다시 계산하기(백필)·대시보드·보고서·셀프 조회처럼 매번 손으로 하던 데이터 일을 도구로 만들어 빠르게 하는 일.",
+      "why": "공고는 이 팀이 '사내 스타트업처럼' 문제를 끝까지 가진다고 적었습니다.[1] 파이프라인이 수백 개면 로직을 고칠 때마다 지난 기간을 다시 계산해야 하고, 이를 손으로 하면 사람이 병목이 됩니다 {추론}. X 실험 플랫폼 팀도 스테이징에서 전체 파이프라인을 자동으로 돌려 결과와 카운터를 비교하는 장치를 만들었습니다.[3]",
+      "actually": {
+        "items": [
+          "**백필(backfill)** — 버그를 고쳤거나 새 열을 더했을 때 지난 날짜들을 다시 돌린다. 스케줄러(Airflow 등)는 날짜 범위를 주면 그 구간의 실행을 만들어 준다.[23]",
+          "**멱등성(idempotent — 몇 번 돌려도 결과가 같음)** — 백필의 핵심. 날짜 파티션을 통째로 지우고 다시 쓰면 재실행해도 숫자가 안 부푼다.[19][23]",
+          "**정기 보고서** — 정해진 주기로 SQL 을 돌려 결과를 표에 쌓는 기능(BigQuery 예약 쿼리)으로 손 보고서를 없앤다.[32]",
+          "**셀프 조회** — 다른 팀이 엔지니어를 거치지 않고 공용 표를 직접 조회하게 권한·문서·예제 쿼리를 깔아 둔다. {추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 날을 세 번 다시 돌리면 — 덧붙이기 vs 파티션 덮어쓰기 (가상 데이터, 직접 돌린 출력)",
+          "body": "재시도나 백필로 같은 날짜가 세 번 돌았을 때, 덧붙이기는 좋아요가 세 배(6,000)가 되고 덮어쓰기는 그대로(2,000)입니다.",
+          "lang": "python",
+          "code": "def run(day, mode):\n    data = [(day, 'ios', 900), (day, 'android', 1100)]\n    if mode == 'overwrite':\n        c.execute('delete from t where day=?', (day,))   # 그날 칸을 비우고\n    c.executemany('insert into t values (?,?,?)', data)   # 다시 채운다\nfor mode in ['append', 'overwrite']:\n    c.execute('delete from t')\n    for _ in range(3): run('2026-12-01', mode)            # 같은 날을 세 번 다시 돌림\n    print(mode, 'rows', q('select count(*) from t'), 'likes', q('select sum(likes) from t'))\n# append rows 6 likes 6000\n# overwrite rows 2 likes 2000"
+        }
+      ],
+      "how_far": "도구는 '프로토타입부터'라고 공고가 적었습니다.[1] 처음부터 큰 플랫폼보다 **반복되는 일 하나를 스크립트로 없애고, 쓰는 사람이 늘면 다듬는** 순서입니다. 최소선은 멱등한 백필 하나를 직접 설계해 본 경험입니다. {추론}",
+      "refs": [
+        1,
+        3,
+        19,
+        23,
+        32
+      ],
+      "study": [
+        "airflow-dagrun",
+        "fde-ko"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Own data correctness end to end: validate with output invariants, denominator reconciliation, and independent recomputation, and lead root-cause investigations when key metrics move unexpectedly",
+      "short": "숫자가 맞는지 끝까지 책임진다 — 늘 참이어야 할 규칙 검사, 분모 맞춰 보기, 다른 길로 다시 세기, 지표가 튀면 원인 찾기.",
+      "why": "X 의 참여 집계는 광고 매출 서비스의 기준 원본이라서 틀리면 돈이 틀립니다.[2] 그래서 X 는 새 스트리밍 파이프라인을 바꿔 끼울 때 **두 단계로 검증**했다고 공개했습니다 — 중복 제거 전후의 중복률을 BigQuery 에서 계속 재고, 옛 배치 결과와 모든 키의 숫자를 대조해 95% 넘게 정확히 일치했으며, 남은 차이는 옛 배치가 버린 늦은 이벤트 때문이었다고 밝혔습니다.[2] 공고의 세 낱말이 바로 이런 일입니다.",
+      "actually": {
+        "items": [
+          "**출력 불변식(output invariants)** — 결과가 늘 지켜야 할 규칙. 예: (날짜, 플랫폼)마다 한 줄, 개수는 음수가 아님, 좋아요 수 ≤ 노출 수. dbt 의 unique·not_null 검사가 이런 규칙을 SQL 로 건다.[24]",
+          "**분모 맞추기(denominator reconciliation)** — 비율의 아래쪽 숫자(활성 사용자 수 등)가 표마다 같은지 본다. 플랫폼별 합이 전체와 다르면 어딘가 중복이나 누락이 있다. {추론}",
+          "**다른 길로 다시 세기(independent recomputation)** — 같은 숫자를 다른 코드·다른 엔진으로 다시 계산해 대조한다. X 는 스트림 결과와 배치 결과를 모든 키에 대해 맞춰 봤다.[2]",
+          "**늦은 이벤트** — 두 계산이 어긋나는 흔한 이유. 이벤트가 일어난 시각과 도착한 시각이 다르고, 창을 언제 닫느냐에 따라 숫자가 갈린다.[14]",
+          "**지표가 튀었을 때** — 진짜 사용자 행동 변화인지, 로깅·파이프라인·구성 변화인지 먼저 가른다. 실험 분야 책은 '믿기 어려운 결과는 대개 틀린 결과'라는 태도로 데이터 품질부터 의심하라고 권한다.[33]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "지표가 갑자기 움직였을 때 보는 순서 {추론}",
+          "steps": [
+            "파이프라인 · 이번 회차가 다 돌았나, 늦거나 빠진 파티션은",
+            "원본 · 이벤트 건수·중복률이 평소와 같은가",
+            "정의 · 로깅·지표 정의·코드 배포가 바뀌었나",
+            "구성 · 플랫폼·국가별로 나눠 어디서 움직였나",
+            "진짜 변화 · 제품 변경·외부 사건과 시점 맞추기"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "불변식 검사와 분모 맞추기 (가상 데이터, SQLite, 직접 돌린 출력)",
+          "body": "활성 사용자는 1,000명인데 사실 표의 플랫폼별 DAU 합은 1,333명입니다. 불변식 검사가 web 파티션이 두 번 들어간 것을 잡습니다.",
+          "lang": "python",
+          "code": "total = q(\"select count(distinct user_id) from active where day='2026-12-01'\")\nsum_fact = q(\"select sum(dau) from fact_daily where day='2026-12-01'\")\nprint('denominator check: users', total, 'vs sum(dau)', sum_fact,\n      '->', 'OK' if total == sum_fact else 'MISMATCH')\nfor r in c.execute(\"\"\"select platform, count(*) n from fact_daily\n                      group by day, platform having n > 1\"\"\"):\n    print('invariant: one row per (day,platform) violated ->', r)\n# denominator check: users 1000 vs sum(dau) 1333 -> MISMATCH\n# invariant: one row per (day,platform) violated -> ('web', 2)"
+        },
+        {
+          "title": "다른 길로 다시 세기 — 늦은 이벤트를 버리는 배치 vs 받는 스트림 (가상 데이터, 직접 돌린 출력)",
+          "body": "5% 가 90분 늦게 도착하게 했습니다. 10분 창 여섯 개 모두에서 스트림이 4~5% 많습니다. X 가 대조에서 본 '배치가 늦은 이벤트를 버려서 생긴 차이'를 작게 흉내 낸 것입니다.[2]",
+          "lang": "python",
+          "code": "# 사건 5,000개, 5% 는 90분 늦게 도착. 배치는 60분 뒤 창을 닫고 늦은 것을 버린다\nbatch  = Counter(m // 10 for m, d in evs if d < 60)\nstream = Counter(m // 10 for m, d in evs)       # 늦은 것도 받는 스트림\nfor k in sorted(stream):\n    print(f'win {k*10:02d}-{k*10+9:02d} stream {stream[k]} batch {batch[k]} diff {stream[k]-batch[k]}')\n# win 00-09 stream 789 batch 754 diff 35\n# win 10-19 stream 853 batch 809 diff 44\n# win 20-29 stream 903 batch 864 diff 39\n# win 30-39 stream 825 batch 783 diff 42\n# win 40-49 stream 801 batch 765 diff 36\n# win 50-59 stream 829 batch 791 diff 38"
+        },
+        {
+          "title": "모든 플랫폼이 그대로인데 전체가 떨어진다 — 구성 변화 (가상 숫자, 직접 돌린 출력)",
+          "body": "플랫폼별 참여율은 하나도 안 변했는데 참여율이 낮은 android 사용자가 늘어 전체가 4.3% → 4.25% 로 내려갑니다. 원인 조사에서 먼저 나눠 보는 이유입니다.",
+          "lang": "python",
+          "code": "last = {'ios': (400000, .050), 'android': (500000, .040), 'web': (100000, .030)}\nthis = {'ios': (400000, .050), 'android': (700000, .040), 'web': (100000, .030)}\ndef overall(d):\n    n = sum(v[0] for v in d.values()); return sum(v[0]*v[1] for v in d.values()) / n\nprint('overall last', round(overall(last)*100, 3), '% this', round(overall(this)*100, 3), '%')\n# overall last 4.3 % this 4.25 %\n# ios     share 0.4 -> 0.333  rate 0.05 -> 0.05\n# android share 0.5 -> 0.583  rate 0.04 -> 0.04\n# web     share 0.1 -> 0.083  rate 0.03 -> 0.03"
+        }
+      ],
+      "how_far": "검증 장치를 만드는 것과 **원인 조사를 이끄는 것(lead)** 까지가 이 자리 몫입니다.[1] 최소선은 파이프라인 하나에 불변식 검사 몇 개와 '다른 길로 다시 세기' 하나를 붙여 매일 돌게 하고, 숫자가 튀었을 때 어디서부터 볼지 순서를 말할 수 있는 것입니다. {추론}",
+      "refs": [
+        1,
+        2,
+        14,
+        24,
+        33
+      ],
+      "study": [
+        "twitter-billions",
+        "dbt-tests",
+        "kohavi"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Move fluidly across query engines and frameworks (e.g., BigQuery, Trino, Clickhouse for analytics; Flink, Kafka, Spark/Scalding for streaming and batch), choosing the right tool and adapting quickly to new infrastructure and environments",
+      "short": "BigQuery·Trino·ClickHouse(조회)와 Flink·Kafka·Spark/Scalding(처리)을 오가며 일마다 맞는 도구를 고르는 일.",
+      "why": "공고가 이름을 일곱 개나 적은 건 이 팀 데이터가 여러 곳에 걸쳐 있기 때문입니다.[1] Scalding 은 Twitter 가 직접 만든 Scala 배치 라이브러리이고[7], X 는 Twitter 시절부터 자체 데이터센터의 Hadoop·Kafka 와 Google Cloud 의 Pub/Sub·Dataflow·BigQuery 를 같이 써 왔습니다.[2][5] 2026년 SpaceX 가 xAI(X 포함)를 인수하면서 인프라가 또 바뀌는 중이라 '새 환경에 빨리 적응'이 같이 적혀 있습니다.[9] {추론}",
+      "actually": {
+        "items": [
+          "**BigQuery** — 서버를 직접 관리하지 않는 분석용 웨어하우스. 큰 표를 SQL 로 훑는 즉석 분석에 쓴다.[18] X 는 광고 참여 데이터를 즉석 질의용으로 여기에 실었다.[5]",
+          "**Trino** — 데이터를 옮기지 않고 여러 저장소(HDFS·객체 저장소·DB)를 한 SQL 로 조회하는 엔진.[20]",
+          "**ClickHouse** — 열 지향 분석 DB. 정렬 키 순서로 저장해 '최근 1시간 국가별 노출' 같은 조회를 빠르게 돌려준다.[21][22]",
+          "**Kafka** — 이벤트를 쌓아 두는 로그. 전달 보장이 최대 한 번·최소 한 번·정확히 한 번으로 갈린다.[13]",
+          "**Flink** — 이벤트 시간·워터마크(이 시각까지의 이벤트는 다 왔다는 표시)·상태를 다루는 스트림 처리 엔진.[14][15]",
+          "**Spark / Scalding** — 큰 배치 처리. Spark 는 SQL·DataFrame, Scalding 은 Twitter 의 옛 Hadoop 파이프라인에서 쓰였고, Summingbird 가 같은 코드를 배치와 실시간으로 돌리게 했다.[7][8][17]",
+          "**도구 고르는 기준의 예** — 지연(초·분·시간), 정확성(늦은 이벤트를 받나), 비용(매번 다 훑나), 이미 데이터가 어디 있나. X 는 Beam·Dataflow 를 Flink·Kafka Streams 대신 고르며 정확히 한 번 처리와 배치·스트림 단일 모델을 이유로 들었다.[5][16]"
+        ]
+      },
+      "how_far": "일곱 개를 다 깊게 알 필요는 없습니다. **조회 엔진 하나(SQL 깊게) + 스트림 엔진 하나 + 배치 엔진 하나**를 실제로 써 보고, 나머지는 '언제 그걸 고르나'를 말할 수 있으면 됩니다. 면접에서는 고른 이유를 지연·정확성·비용으로 설명하는 게 핵심입니다. {추론}",
+      "refs": [
+        1,
+        2,
+        5,
+        7,
+        8,
+        9,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        20,
+        21,
+        22
+      ],
+      "study": [
+        "ddia-ko",
+        "kafka-ko",
+        "flink-time",
+        "spark-ko",
+        "trino-docs",
+        "clickhouse-mergetree",
+        "bigquery-intro"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Partner across product and business teams to surface where data gaps exist and prioritize the highest-impact opportunities for new data acquisition and improvement",
+      "short": "제품·사업 팀과 이야기해 '지금 데이터로는 답할 수 없는 질문'을 찾고, 무엇을 새로 모을지 순서를 정하는 일.",
+      "why": "머리말이 이 팀의 고객을 사용자와 사내 팀(제품·알고리즘·법무·재무·영업)으로 넓게 적었습니다.[1] X 의 사용자 행동 스트림은 공개 행동(좋아요·답글)과 암묵 행동(북마크·노출·영상 시청)을 담는데[6], 새 기능이 나오면 그 행동이 로그에 없거나 다른 이름으로 남아 질문에 답을 못 하는 빈칸이 생깁니다. {추론}",
+      "actually": {
+        "items": [
+          "**빈칸 찾기** — '이 질문에 답하려면 어떤 이벤트·필드가 필요한가'를 거꾸로 따라가 없는 것을 적는다. {추론}",
+          "**새로 모으기** — 앱·서버 쪽에 로깅을 더하도록 제품 팀에 요청하고, 이름·형식을 공용 스트림 규칙에 맞춘다.[6]",
+          "**우선순위** — 몇 팀이 쓰나, 어떤 결정(매출·안전·법무)에 걸리나, 모으는 비용은. {추론}",
+          "**실험과 연결** — X 의 실험 도구는 새 기능의 가설·추적 지표를 실험 생성 때 정하게 했다 — 빈칸이 실험 설계 단계에서 드러난다.[3]"
+        ]
+      },
+      "how_far": "무엇이 '가장 큰 효과'인지는 제품·사업 팀이 같이 정합니다. 이 자리는 **질문을 데이터 요구사항으로 바꾸고, 비용과 효과를 숫자로 내놓는 것**까지 맡습니다. {추론}",
+      "refs": [
+        1,
+        3,
+        6
+      ],
+      "study": [
+        "fde-ko",
+        "kohavi"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Iterate quickly on feedback, shipping the smallest useful increment with a strong bias toward efficient, accurate, and reliable solutions",
+      "short": "피드백을 받으면 바로 고쳐 '쓸모 있는 가장 작은 단위'로 자주 내놓되, 효율·정확·안정은 놓치지 않는 일.",
+      "why": "공고는 팀이 사내 스타트업처럼 돈다고 적었습니다.[1] 데이터 일에서 '작게 자주'는 큰 플랫폼을 다 짓기 전에 표 하나·검사 하나부터 내놓는다는 뜻입니다 {추론}. X 실험 플랫폼 팀은 회귀(전보다 나빠짐)를 막으려고 스테이징에서 전체 파이프라인을 돌려 결과와 성능 카운터를 같이 비교했습니다 — 빠르게 내도 정확성을 지키는 장치입니다.[3]",
+      "actually": {
+        "items": [
+          "**작은 첫 판** — 질문 하나에 답하는 표 하나를 먼저 내고, 쓰는 사람 말을 듣고 열을 더한다. {추론}",
+          "**효율** — X 는 Scalding 직렬화를 바꿔 실험 파이프라인 계산 시간을 30% 줄였다. 하루 수천억 이벤트에서는 작은 비효율이 큰 비용이다.[3]",
+          "**정확·안정** — 배포 전 스테이징 대조, 운영 중 카운터·경보(안 돌았거나 너무 오래 돌 때).[3]"
+        ]
+      },
+      "how_far": "속도와 정확성 중 하나를 고르라는 뜻이 아닙니다. **검사가 붙은 작은 변경을 자주** 내는 습관이 최소선입니다. {추론}",
+      "refs": [
+        1,
+        3
+      ],
+      "study": [
+        "fde-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of professional software engineering experience",
+      "short": "회사에서 소프트웨어를 만든 경력 3년 이상 — '데이터 엔지니어' 경력일 필요는 없다.",
+      "why": "제목이 'Data Engineer' 가 아니라 **'Software Engineer, Data Engineering'** 입니다.[1] 자격요건은 소프트웨어 경력만 요구하고, 데이터 엔지니어링 경험은 우대사항으로 따로 뒀습니다.[1] 같은 회사의 데이터 시각화 자리는 1년부터, 마케팅 데이터 엔지니어는 5년부터라 이 자리는 그 사이입니다.[10][11]",
+      "actually": {
+        "items": [
+          "백엔드·인프라 개발자가 데이터 쪽으로 옮기는 경로가 열린 자리로 읽힌다. {추론}",
+          "경력 기간보다 '운영 중인 시스템을 맡아 본 경험'이 면접에서 더 무게가 있을 가능성이 크다 — 공고가 '운영'과 '끝까지 소유'를 거듭 적었다.[1] {추론}"
+        ]
+      },
+      "how_far": "3년은 문턱이고, 그 3년 동안 **배포·장애·데이터 정합성**을 직접 겪었는지가 실제 기준일 것입니다. {추론}",
+      "refs": [
+        1,
+        10,
+        11
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with Python, Rust, Scala, Go or Java, and data pipeline toolings and distributed systems",
+      "short": "Python·Rust·Scala·Go·Java 중 하나 이상과 파이프라인 도구, 분산 시스템을 써 본 경험.",
+      "why": "이 팀의 도구가 언어를 가로지릅니다 — Scalding·Spark·Flink 는 JVM(Scala·Java) 위에서 돌고, X 가 공개한 사용자 행동 스트림 코드도 Scala 입니다.[6][7] '또는(or)'이라서 한 언어를 깊게 쓰면 됩니다.[1]",
+      "actually": {
+        "items": [
+          "**파이프라인 도구** — 스케줄러(Airflow 등), 처리 엔진(Spark·Flink·Beam), 메시지 큐(Kafka).[13][16][23]",
+          "**분산 시스템** — 여러 대에 나눠 돌 때 생기는 문제: 일부 실패·재시도로 인한 중복, 순서 뒤바뀜, 파티션 쏠림.[13] 아래 '수준' 칸 참고."
+        ]
+      },
+      "level": {
+        "basic": "한 언어로 파일·JSON 을 읽어 집계하고 테스트를 붙인다 · SQL GROUP BY·JOIN",
+        "work": "Spark/Beam 으로 파티션된 데이터를 처리 · Kafka 소비자 그룹·오프셋 · 재시도해도 결과가 같은 작업 짜기",
+        "team": "하루 수십억 이벤트에서 쏠린 키·늦은 이벤트·중복을 다루기 · JVM 파이프라인(Scala) 읽고 고치기 · 성능 프로파일링[1][2][3]"
+      },
+      "how_far": "Python 만 깊게 써 왔다면 Scala/Java 코드를 읽을 수 있을 만큼은 준비하는 편이 안전합니다 — 기존 파이프라인이 JVM 위에 많을 가능성이 큽니다. {추론}",
+      "refs": [
+        1,
+        6,
+        7,
+        13,
+        16,
+        23
+      ],
+      "study": [
+        "ddia-ko",
+        "spark-ko",
+        "kafka-ko",
+        "beam-guide"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[27] 그래서 X 의 데이터 자리처럼 로켓과 무관한 곳에도 회사 공통 문구가 붙습니다.[1]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+      "refs": [
+        1,
+        27
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[28]",
+      "refs": [
+        28
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[29]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [
+        1,
+        29
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Software engineering experience in data engineering or distributed systems",
+      "short": "데이터 엔지니어링이나 분산 시스템 쪽에서 개발해 본 경험이 있으면 더 좋다.",
+      "why": "자격요건이 일반 소프트웨어 경력이라, 우대사항에서 데이터·분산 경험을 따로 가산합니다.[1] 이 팀 일의 큰 몫이 '여러 대에 나눠 도는 처리가 숫자를 틀리지 않게' 하는 것이라 분산 시스템 경험이 바로 쓰입니다.[2]",
+      "actually": {
+        "items": [
+          "데이터 파이프라인을 운영해 본 경험 — 재처리·백필·지연 경보를 겪어 본 것.[23]",
+          "데이터가 아니어도 분산 시스템(큐·캐시·샤딩된 DB)을 운영해 본 경험 — 최소 한 번 전달·중복·순서 문제는 같은 문제다.[13]"
+        ]
+      },
+      "how_far": "둘 중 하나면 됩니다(or).[1] 분산 시스템 경험만 있다면 '그 경험이 데이터 정합성에 어떻게 이어지나'를 예로 설명할 수 있게 준비합니다. {추론}",
+      "refs": [
+        1,
+        2,
+        13,
+        23
+      ],
+      "study": [
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of realtime and batch data processing tools such as Spark/Kafka/Flink/SQL and various storage systems in RMDBs/NoSQL",
+      "short": "Spark·Kafka·Flink·SQL 같은 실시간·배치 처리 도구와 관계형·NoSQL 저장소를 고루 아는 것.",
+      "why": "업무 다섯째 줄의 도구 목록과 겹칩니다.[1] 저장소는 X 의 공개 구조에서도 여럿입니다 — 집계는 Bigtable(키-값), 분석은 BigQuery, 옛 구조에서는 자체 분산 저장소 Manhattan 과 Redis 기반 캐시 Nighthawk 를 썼습니다.[2][5]",
+      "actually": {
+        "items": [
+          "**SQL** — 모든 조회 엔진의 공통어. 윈도우 함수·조인 순서·파티션 걸러내기까지.[19]",
+          "**관계형(RDBMS)** — 트랜잭션·제약 조건이 필요한 기준 데이터. {추론}",
+          "**NoSQL(키-값·열 계열)** — 키로 바로 읽는 집계 값 서빙. X 는 대시보드·API 용 집계를 Bigtable 에 두고 P99 지연을 2초 넘던 것에서 300ms 로 줄였다.[5]",
+          "**실시간 vs 배치** — 같은 계산을 어느 쪽에서 할지는 지연·정확성·비용으로 고른다.[4][5]"
+        ]
+      },
+      "level": {
+        "basic": "JOIN·GROUP BY·HAVING · NULL 처리 · 날짜 파티션 조건",
+        "work": "윈도우 함수(LAG·누적 합·순위) · 중복 행 원인 찾기 · 실행 계획 읽기",
+        "team": "수십억 행에서 파티션을 타는 쿼리 · 스트림 결과와 배치 결과를 키 단위로 대조하는 SQL[2]"
+      },
+      "how_far": "Spark·Kafka·Flink 를 다 써 볼 필요는 없고, **SQL 은 깊게** 해야 합니다 — 검증·원인 조사 모두 SQL 로 하게 됩니다. {추론}",
+      "refs": [
+        1,
+        2,
+        4,
+        5,
+        19
+      ],
+      "study": [
+        "kafka-ko",
+        "flink-time",
+        "spark-ko",
+        "streaming-systems"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience solving large scale problems and comfortable doing incremental quality work while building brand new systems to enable future quality improvements",
+      "short": "큰 규모 문제를 풀어 봤고, 새 시스템을 짓는 동시에 지금 시스템의 품질을 조금씩 고치는 일도 편하게 하는 것.",
+      "why": "X 의 2021년 작업이 그대로 이 모양이었습니다 — 옛 람다 구조(배치 + 실시간)를 돌리며 숫자를 지키는 동안, 새 스트리밍 구조를 따로 짓고, 두 결과를 대조한 뒤 넘어갔습니다.[2] 옛 구조에서는 실시간 처리가 밀리면 컨테이너를 재시작해야 했고 그때 이벤트가 사라져 집계가 틀어졌습니다.[2]",
+      "actually": {
+        "items": [
+          "**지금 시스템 고치기(incremental)** — 경보 하나·검사 하나·느린 단계 하나씩. {추론}",
+          "**새 시스템 짓기** — 옆에 새로 세우고 같은 입력으로 같이 돌려 숫자를 대조한 뒤 바꿔 끼운다.[2]",
+          "**왜 '미래 품질'인가** — 새 구조가 늦은 이벤트를 받고 배치를 없애서, 이후의 정확도 개선이 가능해졌다.[2]"
+        ]
+      },
+      "how_far": "면접에서는 **옛 것과 새 것을 같이 돌리며 옮긴 경험**을 숫자(몇 %가 맞았고, 남은 차이는 왜였나)로 말할 수 있으면 가장 좋습니다. {추론}",
+      "refs": [
+        2
+      ],
+      "study": [
+        "twitter-billions",
+        "ddia-ko"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Proven records of interpreting product requirements into engineering implementation plans, and effectively communicating with different groups (AI, product, marketing/sales and engineering)",
+      "short": "제품 요구를 구현 계획으로 바꿔 본 실적과, AI·제품·마케팅/영업·엔지니어링 팀과 말이 통하는 능력.",
+      "why": "머리말에 이 팀의 사내 고객이 제품 엔지니어링·알고리즘·법무·재무·영업으로 적혀 있습니다.[1] 회사는 AI 모델(Grok)과 X 를 한 회사로 묶었으므로 AI 팀도 데이터를 받는 쪽입니다.[1][9] X 의 사용자 행동 스트림도 제품·ML·마케팅 팀이 같이 쓰는 것으로 소개됐습니다.[6]",
+      "actually": {
+        "items": [
+          "**요구 → 계획** — '주간 크리에이터 성장 보고서가 필요하다'를 필요한 이벤트·결(grain)·갱신 주기·검증 규칙·일정으로 나눠 적는다. {추론}",
+          "**팀마다 다른 말** — AI 팀은 학습용 데이터·라벨, 제품 팀은 실험 지표, 마케팅·영업은 캠페인·고객 단위 숫자를 원한다. 같은 이벤트를 다른 결로 내놓게 된다. {추론}",
+          "**정의를 문서로** — X 실험 도구는 지표 묶음마다 소유자·버전 기록을 두어 팀 사이의 정의 다툼을 줄였다.[3]"
+        ]
+      },
+      "how_far": "면접에서는 **모호한 요구를 받아 질문을 되묻고 범위를 줄여 낸 사례** 하나를 준비합니다. {추론}",
+      "refs": [
+        1,
+        3,
+        6,
+        9
+      ],
+      "study": [
+        "fde-ko"
+      ]
+    }
+  ],
+  "fit": {
+    "good": [
+      "'이 숫자 진짜 맞아?'를 먼저 묻고 다른 길로 다시 세어 보는 사람",
+      "백엔드·분산 시스템을 해 오다 데이터 쪽으로 넓히고 싶은 사람",
+      "반복되는 손일을 도구로 없애는 걸 좋아하는 사람",
+      "제품·영업·AI 팀의 모호한 요구를 표 설계로 바꾸는 대화를 즐기는 사람"
+    ],
+    "hard": [
+      "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][27]",
+      "도구가 일곱 개 넘게 섞여 있고 인수 뒤 인프라가 바뀌는 중이라 익힐 것이 많다[1][9] {추론}",
+      "광고 매출 숫자의 기준 원본과 닿아 있어 틀렸을 때 부담이 크다[2]",
+      "'끝까지 소유'라 운영·장애 대응이 개발과 같이 온다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "Kafka 에서 최소 한 번 전달로 이벤트가 들어옵니다. 집계 숫자가 부풀지 않게 하려면요?",
+      "a": "이벤트 UUID 와 중복 제거 창, 창 크기와 정확도의 맞바꿈.[2][13]"
+    },
+    {
+      "q": "새 스트리밍 파이프라인으로 옮기려 합니다. 옛 배치와 숫자가 4% 다릅니다. 어떻게 하나요?",
+      "a": "모든 키 대조, 차이의 원인(늦은 이벤트·중복·정의) 분류, 어느 쪽이 맞는지 근거.[2][14]"
+    },
+    {
+      "q": "어제부터 참여율이 0.05%p 떨어졌습니다. 무엇부터 보나요?",
+      "a": "파이프라인 완료·원본 건수 → 정의·배포 변경 → 플랫폼·국가별 분해(구성 변화) → 진짜 변화.[33]"
+    },
+    {
+      "q": "로직을 고쳐 지난 90일을 다시 계산해야 합니다. 어떻게 안전하게 하나요?",
+      "a": "날짜 파티션 덮어쓰기(멱등), 작은 구간 먼저, 전후 대조.[19][23]"
+    },
+    {
+      "q": "'최근 1시간 국가별 노출'과 '지난 1년 코호트 잔존'은 각각 어떤 엔진에 맡기나요?",
+      "a": "지연·데이터 크기·비용 기준으로 ClickHouse 와 웨어하우스·Trino.[18][20][21]"
+    },
+    {
+      "q": "법무 팀과 제품 팀이 '활성 사용자'를 다르게 셉니다. 어떻게 하나요?",
+      "a": "정의를 한곳에, 소유자·버전 기록, 두 정의를 이름을 달리해 둘 다 내기.[3]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX 채용 · Software Engineer, Data Engineering (X) (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946069002?gh_jid=8946069002",
+      "kind": "posting",
+      "date": "2026-11-30 게시 · 2026-12-12 갱신 · 2026-12-16 조회",
+      "note": "X 제품 엔지니어링 팀 · 하루 수십억 이벤트·실시간/배치 파이프라인 수백 개 · '사내 스타트업처럼' · 경력 3년 · 기본급 $140,000~$225,000 · 복리후생 문단"
+    },
+    {
+      "n": 2,
+      "title": "X Engineering(옛 Twitter Engineering) · Processing billions of events in real time at Twitter",
+      "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2021/processing-billions-of-events-in-real-time-at-twitter-",
+      "kind": "company",
+      "date": "2021-10-22",
+      "note": "하루 약 4,000억 이벤트 · 람다(Scalding 배치 + Heron 실시간) → 카파(Kafka → Pub/Sub → Dataflow 중복 제거·집계 → Bigtable) · 중복률을 BigQuery 로 계속 재고, 옛 배치 결과와 모든 키를 대조해 95% 넘게 정확히 일치 · 차이는 배치가 버린 늦은 이벤트. 회사 사이트가 자동 조회를 막아 web.archive.org 사본(2024-03-31)으로 읽음"
+    },
+    {
+      "n": 3,
+      "title": "X Engineering · Twitter experimentation: technical overview",
+      "url": "https://blog.x.com/engineering/en_us/a/2015/twitter-experimentation-technical-overview",
+      "kind": "company",
+      "date": "2015-11-06",
+      "note": "실험 도구 DDG · Scalding 파이프라인 3단계(사용자·시간별 지표 → 실험별 → 전체) · 지표 3종(기본 제공·설정·직접 가져오기)·지표 묶음 소유자 · 스테이징에서 전체 파이프라인을 돌려 결과와 Hadoop 카운터 비교 · OrderedSerialization 로 계산 시간 30% 절감. archive.org 사본으로 읽음"
+    },
+    {
+      "n": 4,
+      "title": "X Engineering · Twitter Sparrow tackles data storage challenges of scale",
+      "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2022/twitter-sparrow-tackles-data-storage-challenges-of-scale",
+      "kind": "company",
+      "date": "2022-06-28",
+      "note": "로그 수집을 배치에서 스트리밍으로 — 몇 시간 걸리던 새 데이터를 분·초 단위로 · 이벤트 수집기 → Kafka/Pub/Sub → Beam·Dataflow → BigQuery·GCS · 하루 수조 이벤트·수백 PB. archive.org 사본으로 읽음"
+    },
+    {
+      "n": 5,
+      "title": "Google Cloud 블로그 · Modernizing Twitter's ad engagement analytics platform",
+      "url": "https://cloud.google.com/blog/products/data-analytics/modernizing-twitters-ad-engagement-analytics-platform",
+      "kind": "company",
+      "date": "2020-03-19",
+      "note": "Twitter 수익 데이터 플랫폼 팀의 Steve Niemitz 공저 · Scalding 배치 → BigQuery(즉석 질의)·Bigtable(대시보드) · Beam on Dataflow 를 Flink·Kafka Streams 대신 고른 이유 · 초당 집계 300만 건 넘음 · P99 2초 → 300ms"
+    },
+    {
+      "n": 6,
+      "title": "X · the-algorithm 저장소 · Unified User Actions (UUA) README",
+      "url": "https://github.com/twitter/the-algorithm/tree/main/unified_user_actions",
+      "kind": "company",
+      "date": "2023 공개 · 2026-12-16 조회",
+      "note": "제품·ML·마케팅 팀이 쓰는 사용자 행동 실시간 스트림 하나 — 클라이언트·서버 이벤트를 합쳐 Kafka 로, HDFS·Pub/Sub·GCS·BigQuery 로 복제 · 공개 행동(좋아요·리포스트·답글)과 암묵 행동(북마크·노출·영상 시청)"
+    },
+    {
+      "n": 7,
+      "title": "Twitter · Scalding (GitHub)",
+      "url": "https://github.com/twitter/scalding",
+      "kind": "company",
+      "date": "2026-12-16 조회",
+      "note": "Twitter 가 만든 Scala 배치 라이브러리 — Hadoop MapReduce 위에서 도는 파이프라인"
+    },
+    {
+      "n": 8,
+      "title": "Twitter · Summingbird (GitHub)",
+      "url": "https://github.com/twitter/summingbird",
+      "kind": "company",
+      "date": "2026-12-16 조회",
+      "note": "같은 코드를 배치(Scalding)와 실시간(Storm)으로 돌리는 라이브러리 — 옛 람다 구조의 바탕"
+    },
+    {
+      "n": 9,
+      "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+      "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+      "kind": "news",
+      "date": "2026-02-02",
+      "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수 — 같은 회사 다른 풀이에서 쓴 출처"
+    },
+    {
+      "n": 10,
+      "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "같은 X 의 BI 플랫폼 자리 · 경력 1년부터 · 기본급 $100,000~$198,000"
+    },
+    {
+      "n": 11,
+      "title": "SpaceX 채용 · Data Engineer, Marketing",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8946048002",
+      "kind": "posting",
+      "date": "2026-12 수집",
+      "note": "SpaceXSI 중앙 Data 팀 · 경력 5년 · 샌프란시스코 · 기본급 $220,000~$275,000"
+    },
+    {
+      "n": 12,
+      "title": "SpaceX 채용 · Software Engineer, Infrastructure (Palo Alto, CA)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8966709002?gh_jid=8966709002",
+      "kind": "posting",
+      "date": "2026-12-01 게시",
+      "note": "X 와 같이 쓰는 SpaceXSI 플랫폼 · 경력 2년 · 기본급 $140,000~$225,000"
+    },
+    {
+      "n": 13,
+      "title": "Apache Kafka 문서 · Message Delivery Semantics",
+      "url": "https://kafka.apache.org/documentation/#semantics",
+      "kind": "reference",
+      "note": "최대 한 번·최소 한 번·정확히 한 번 · 멱등 프로듀서·트랜잭션"
+    },
+    {
+      "n": 14,
+      "title": "Apache Flink 문서 · Timely Stream Processing",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "kind": "reference",
+      "note": "이벤트 시간과 처리 시간 · 워터마크 · 늦은 데이터"
+    },
+    {
+      "n": 15,
+      "title": "Apache Flink 문서 · Windows",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/dev/datastream/operators/windows/",
+      "kind": "reference",
+      "note": "고정·슬라이딩·세션 창 · allowed lateness"
+    },
+    {
+      "n": 16,
+      "title": "Apache Beam 문서 · Programming Guide",
+      "url": "https://beam.apache.org/documentation/programming-guide/",
+      "kind": "reference",
+      "note": "배치와 스트리밍을 한 모델로 · 창·트리거"
+    },
+    {
+      "n": 17,
+      "title": "Apache Spark 문서 · Spark SQL, DataFrames and Datasets Guide",
+      "url": "https://spark.apache.org/docs/latest/sql-programming-guide.html",
+      "kind": "reference"
+    },
+    {
+      "n": 18,
+      "title": "Google Cloud 문서 · BigQuery overview",
+      "url": "https://cloud.google.com/bigquery/docs/introduction",
+      "kind": "reference",
+      "note": "서버를 관리하지 않는 분석용 데이터 웨어하우스"
+    },
+    {
+      "n": 19,
+      "title": "Google Cloud 문서 · Introduction to partitioned tables (BigQuery)",
+      "url": "https://cloud.google.com/bigquery/docs/partitioned-tables",
+      "kind": "reference",
+      "note": "날짜 파티션 · 파티션 단위 덮어쓰기·읽는 양 줄이기"
+    },
+    {
+      "n": 20,
+      "title": "Trino 문서 · Use cases",
+      "url": "https://trino.io/docs/current/overview/use-cases.html",
+      "kind": "reference",
+      "note": "여러 저장소를 한 SQL 로 · 데이터를 옮기지 않고 조회"
+    },
+    {
+      "n": 21,
+      "title": "ClickHouse 문서 · What is ClickHouse?",
+      "url": "https://clickhouse.com/docs/intro",
+      "kind": "reference",
+      "note": "열 지향 실시간 분석 DB"
+    },
+    {
+      "n": 22,
+      "title": "ClickHouse 문서 · MergeTree",
+      "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+      "kind": "reference",
+      "note": "정렬 키·파티션·부분 병합"
+    },
+    {
+      "n": 23,
+      "title": "Apache Airflow 문서 · DAG Runs (Catchup · Backfill)",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "kind": "reference",
+      "note": "지난 날짜를 다시 돌리기 · 멱등한 작업"
+    },
+    {
+      "n": 24,
+      "title": "dbt 문서 · Data tests",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "kind": "reference",
+      "note": "unique·not_null·관계 검사를 SQL 로"
+    },
+    {
+      "n": 25,
+      "title": "Kimball Group · Books (The Data Warehouse Toolkit)",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/",
+      "kind": "reference",
+      "note": "사실 표·차원 표 · 결(grain) 먼저 정하기"
+    },
+    {
+      "n": 26,
+      "title": "Zhamak Dehghani · Data Mesh Principles and Logical Architecture (martinfowler.com)",
+      "url": "https://martinfowler.com/articles/data-mesh-principles.html",
+      "kind": "reference",
+      "date": "2020-12-03",
+      "note": "데이터를 제품으로 — 찾을 수 있고, 믿을 수 있고, 설명이 붙은"
+    },
+    {
+      "n": 27,
+      "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+      "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+      "kind": "reference",
+      "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+    },
+    {
+      "n": 28,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference"
+    },
+    {
+      "n": 29,
+      "title": "U.S. DOL OFCCP · Section 503",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 회사의 장애인 고용 적극 조치"
+    },
+    {
+      "n": 30,
+      "title": "CB Insights · xAI 회사 정보",
+      "url": "https://www.cbinsights.com/company/xai",
+      "kind": "reference",
+      "date": "2026-12 조회",
+      "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+    },
+    {
+      "n": 31,
+      "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+      "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+      "kind": "news",
+      "date": "2025-10-30",
+      "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+    },
+    {
+      "n": 32,
+      "title": "Google Cloud 문서 · Scheduling queries (BigQuery)",
+      "url": "https://cloud.google.com/bigquery/docs/scheduling-queries",
+      "kind": "reference",
+      "note": "정해진 주기로 SQL 을 돌려 결과를 표에 쌓기"
+    },
+    {
+      "n": 33,
+      "title": "Ron Kohavi · Diane Tang · Ya Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+      "url": "https://www.cambridge.org/9781108724265",
+      "kind": "reference",
+      "note": "지표가 움직일 때 의심할 것 — 표본 비율 불일치·로깅 변경·구성 변화"
+    }
+  ],
+  "caveat": "회사 자신의 자료는 이 공고와 Twitter 시절(2015·2020·2021·2022)의 공개 엔지니어링 글, X 가 공개한 추천 코드 저장소입니다. 지금 SpaceXSI 의 X 데이터 팀이 같은 구조를 쓰는지는 공고에 적힌 도구 이름 말고는 확인되지 않았습니다. blog.x.com 은 자동 조회를 막아 web.archive.org 사본으로 읽었습니다. 도구 설명은 각 공식 문서로 '보통 이렇게 한다'를 보였고, 예제는 가상 데이터로 직접 돌린 것입니다.",
+  "resources": [
+    {
+      "id": "twitter-billions",
+      "title": "Processing billions of events in real time at Twitter",
+      "by": "Twitter Engineering · 2021",
+      "kind": "doc",
+      "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2021/processing-billions-of-events-in-real-time-at-twitter-",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이 팀이 물려받은 파이프라인의 공개 설명. 업무 첫 줄(실시간·배치)·넷째 줄(중복률·배치 대조 검증)·우대 셋째 줄(옛 것을 돌리며 새 것 짓기)을 회사 자신의 말로 본다."
+    },
+    {
+      "id": "twitter-ddg",
+      "title": "Twitter experimentation: technical overview",
+      "by": "Twitter Engineering · 2015",
+      "kind": "doc",
+      "url": "https://blog.x.com/engineering/en_us/a/2015/twitter-experimentation-technical-overview",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "공용 지표 표를 단계별로 쌓고 지표 정의에 소유자를 두는 법. 업무 둘째 줄(공용 데이터셋)과 우대 넷째 줄(팀 사이 정의)."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "복제·파티션·전달 보장·배치와 스트림을 한 권으로. 자격요건 '분산 시스템'과 업무 다섯째 줄의 도구를 고르는 기준."
+    },
+    {
+      "id": "fde-ko",
+      "title": "견고한 데이터 엔지니어링",
+      "by": "조 라이스 · 맷 하우슬리 · 한빛미디어 · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/-/9791169211222/",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "why": "수집·저장·변환·서빙의 전체 그림. 소프트웨어 개발자가 데이터 엔지니어링 쪽으로 넘어올 때 업무 첫·셋째 줄의 지도를 잡는다."
+    },
+    {
+      "id": "kafka-ko",
+      "title": "카프카 핵심 가이드 (개정증보판)",
+      "by": "그웬 샤피라 외 · 제이펍 · 2023",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%B4%ED%94%84%EC%B9%B4%20%ED%95%B5%EC%8B%AC%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "파티션·소비자 그룹·전달 보장. 이벤트 스트림을 받는 업무 첫 줄과 우대 둘째 줄의 Kafka."
+    },
+    {
+      "id": "kafka-book",
+      "title": "아파치 카프카 애플리케이션 프로그래밍",
+      "by": "우리 사이트의 책",
+      "kind": "internal",
+      "url": "/wiki/kafka",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "직접 친 명령과 오간 레코드로 Kafka 를 처음 손에 익힌다. '보냈다'와 '처리됐다' 사이의 차이가 중복 제거(업무 첫 줄)의 출발점."
+    },
+    {
+      "id": "streaming-systems",
+      "title": "Streaming Systems",
+      "by": "Tyler Akidau · Slava Chernyak · Reuven Lax · O'Reilly · 2018",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/streaming-systems/9781491983867/",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "why": "이벤트 시간·워터마크·늦은 데이터·정확히 한 번을 Beam/Dataflow 를 만든 사람들이 설명한다. X 가 쓴 Dataflow 구조와 업무 넷째 줄의 늦은 이벤트 차이를 이해하는 책."
+    },
+    {
+      "id": "flink-time",
+      "title": "Apache Flink 문서 · Timely Stream Processing",
+      "by": "Apache Flink 공식 문서",
+      "kind": "doc",
+      "url": "https://nightlies.apache.org/flink/flink-docs-stable/docs/concepts/time/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "이벤트 시간과 워터마크. 스트림과 배치 숫자가 왜 어긋나는지(업무 넷째 줄) 설명할 수 있게 된다."
+    },
+    {
+      "id": "beam-guide",
+      "title": "Apache Beam Programming Guide",
+      "by": "Apache Beam 공식 문서",
+      "kind": "doc",
+      "url": "https://beam.apache.org/documentation/programming-guide/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "배치와 스트리밍을 한 코드로. X 가 Dataflow 를 고른 이유(단일 모델)를 직접 확인한다."
+    },
+    {
+      "id": "spark-ko",
+      "title": "스파크 완벽 가이드",
+      "by": "빌 체임버스 · 마테이 자하리아 · 한빛미디어 · 2019",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8A%A4%ED%8C%8C%ED%81%AC%20%EC%99%84%EB%B2%BD%20%EA%B0%80%EC%9D%B4%EB%93%9C",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "why": "DataFrame·SQL·구조적 스트리밍. 업무 다섯째 줄의 Spark 와 대규모 배치 백필."
+    },
+    {
+      "id": "trino-docs",
+      "title": "Trino Documentation",
+      "by": "Trino 공식 문서",
+      "kind": "doc",
+      "url": "https://trino.io/docs/current/overview/use-cases.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "여러 저장소를 한 SQL 로 조회. 업무 다섯째 줄 조회 엔진 중 하나를 언제 고르는지."
+    },
+    {
+      "id": "clickhouse-mergetree",
+      "title": "ClickHouse 문서 · MergeTree",
+      "by": "ClickHouse 공식 문서",
+      "kind": "doc",
+      "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "정렬 키·파티션이 빠른 조회를 만드는 원리. 실시간 대시보드용 조회 엔진(업무 다섯째 줄)."
+    },
+    {
+      "id": "bigquery-intro",
+      "title": "BigQuery overview",
+      "by": "Google Cloud 공식 문서",
+      "kind": "doc",
+      "url": "https://cloud.google.com/bigquery/docs/introduction",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "X 가 즉석 분석·검증 대조에 쓴 웨어하우스. 파티션 표·예약 쿼리까지 업무 셋째·넷째 줄."
+    },
+    {
+      "id": "airflow-dagrun",
+      "title": "Airflow 문서 · DAG Runs",
+      "by": "Apache Airflow 공식 문서",
+      "kind": "doc",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dag-run.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "catchup·backfill 과 멱등한 작업. 업무 셋째 줄 백필 도구를 만들 때의 기본."
+    },
+    {
+      "id": "dbt-tests",
+      "title": "dbt Documentation · Data tests",
+      "by": "dbt Labs 공식 문서",
+      "kind": "doc",
+      "url": "https://docs.getdbt.com/docs/build/data-tests",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "unique·not_null·관계 검사를 SQL 로. 업무 넷째 줄 '출력 불변식'을 코드로 거는 가장 쉬운 방법."
+    },
+    {
+      "id": "kimball",
+      "title": "The Data Warehouse Toolkit (3판)",
+      "by": "Ralph Kimball · Margy Ross · Wiley · 2013",
+      "kind": "book",
+      "url": "https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/books/",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "사실 표·차원 표·결(grain). 업무 둘째 줄 '공용 사실 표'를 설계하는 기본서."
+    },
+    {
+      "id": "kohavi",
+      "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+      "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+      "kind": "book",
+      "url": "https://www.cambridge.org/9781108724265",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "why": "지표가 이상하게 움직일 때 데이터 품질부터 의심하는 법. 업무 넷째 줄 원인 조사와 여섯째 줄(빈칸 찾기)의 바탕."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "이벤트와 SQL 기본기",
+      "time": "2~3주",
+      "goal": "이벤트 로그에서 결을 정해 사실 표를 만들고, 윈도우 함수로 일별 지표를 뽑는다.",
+      "resources": [
+        "fde-ko",
+        "kimball",
+        "bigquery-intro"
+      ],
+      "task": "가상 앱 이벤트(사용자 2,000명 × 30일, 노출·좋아요·답글)를 만들어 '사용자 × 날짜 × 플랫폼' 사실 표와 DAU·참여율 표를 SQL 로 만든다."
+    },
+    {
+      "title": "중복·늦은 이벤트와 스트림 처리",
+      "time": "3주",
+      "goal": "최소 한 번 전달에서 생기는 중복을 지우고, 이벤트 시간 창과 워터마크로 늦은 이벤트를 다룬다.",
+      "resources": [
+        "kafka-book",
+        "kafka-ko",
+        "flink-time",
+        "beam-guide",
+        "streaming-systems"
+      ],
+      "task": "로컬 Kafka 에 1단계 이벤트를 3% 재전송·5% 지연을 섞어 흘리고, Flink 나 Beam 으로 UUID 중복 제거 + 10분 창 집계를 만든다. 지연 허용 시간을 0·30·120분으로 바꿔 숫자 차이를 표로 남긴다."
+    },
+    {
+      "title": "배치·백필과 멱등성",
+      "time": "2주",
+      "goal": "같은 날짜를 몇 번 다시 돌려도 결과가 같은 배치를 만들고, 날짜 범위를 주면 백필하는 도구를 만든다.",
+      "resources": [
+        "spark-ko",
+        "airflow-dagrun"
+      ],
+      "task": "Spark 로 1단계 사실 표를 날짜 파티션 덮어쓰기로 만들고, Airflow DAG 에 30일 백필을 걸어 두 번 돌려도 합계가 같은지 확인한다."
+    },
+    {
+      "title": "정합성 검증 장치",
+      "time": "2주",
+      "goal": "불변식 검사·분모 맞추기·다른 길로 다시 세기를 매일 돌게 붙이고, 어긋나면 원인을 좁힌다.",
+      "resources": [
+        "dbt-tests",
+        "twitter-billions",
+        "kohavi"
+      ],
+      "task": "2단계 스트림 결과와 3단계 배치 결과를 키 단위로 대조하는 SQL 과 dbt 검사 5개를 만들고, 일부러 파티션 중복·플랫폼 구성 변화를 넣어 어느 검사가 무엇을 잡는지 보고서 한 장으로 정리한다."
+    },
+    {
+      "title": "조회 엔진 고르기",
+      "time": "1~2주",
+      "goal": "같은 질의를 웨어하우스·분산 SQL·열 지향 DB 에서 돌려 지연·비용 차이를 말할 수 있다.",
+      "resources": [
+        "ddia-ko",
+        "trino-docs",
+        "clickhouse-mergetree",
+        "twitter-ddg"
+      ],
+      "task": "1단계 데이터를 ClickHouse(정렬 키 두 가지)와 DuckDB 나 Trino 에 올려 '최근 1시간 국가별 노출'·'30일 코호트 잔존' 두 쿼리의 시간을 재고, 언제 무엇을 고를지 한 문단으로 쓴다."
+    }
+  ],
+  "pay": {
+    "summary": "공고 표기 **기본급 $140,000~$225,000** — 주식·보너스는 따로, 수준은 사람마다 정한다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급(하한)",
+        "value": "$140,000",
+        "amount": 19250,
+        "basis": "공고 · 2026년",
+        "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+      },
+      {
+        "label": "공고 표기 기본급(상한)",
+        "value": "$225,000",
+        "amount": 30938,
+        "basis": "공고 · 2026년",
+        "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "같은 회사 Software Engineer, Infrastructure",
+        "value": "$140,000~$225,000",
+        "amount": 19250,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "경력 2년, 팰로앨토. 같은 범위. 막대는 하한 [12]"
+      },
+      {
+        "label": "같은 X Data Visualization Engineer",
+        "value": "$100,000~$198,000",
+        "amount": 13750,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "경력 1년부터, 팰로앨토. 막대는 하한 [10]"
+      },
+      {
+        "label": "같은 회사 Data Engineer, Marketing",
+        "value": "$220,000~$275,000",
+        "amount": 30250,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "경력 5년, 샌프란시스코. 막대는 하한 [11]"
+      }
+    ],
+    "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 경력 요구(3년)가 같은 회사 데이터 자리 가운데 중간이고 급여 범위도 그 사이에 있다 [10][11] {추론}. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "주식·장기 보상",
+        "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+      },
+      {
+        "name": "직원 주식 구매(ESPP)",
+        "detail": "회사 주식을 할인된 값에 살 수 있다"
+      },
+      {
+        "name": "건강보험",
+        "detail": "의료·안과·치과 보장"
+      },
+      {
+        "name": "퇴직연금",
+        "detail": "401(k) 제도"
+      },
+      {
+        "name": "보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+      },
+      {
+        "name": "그 밖",
+        "detail": "여러 할인과 혜택"
+      }
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 조회) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+    "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+    "postal": "94304",
+    "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+    "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [30], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [31]. X 데이터 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+  }
+}
