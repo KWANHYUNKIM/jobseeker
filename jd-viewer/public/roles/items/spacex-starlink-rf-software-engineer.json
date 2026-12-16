@@ -1,0 +1,1155 @@
+{
+ "id": "spacex-starlink-rf-software-engineer",
+ "company": "SpaceX",
+ "role": "RF 소프트웨어 엔지니어 — 스타링크",
+ "team": "Starlink RF · 배스트롭(텍사스)",
+ "jobs": [
+  "ats-greenhouse:spacex:8624761002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타링크 위성의 **RF(전파) 하드웨어** — 안테나·증폭기·필터·주파수 변환기 — 를 계측기로 재고 검증하는 **시험대와 자동화 코드**를 Python·C++ 로 만듭니다. 설계 검증 → 인증 → 양산 시험까지 같은 틀로 돌게 하는 것이 중심입니다.[1]",
+  "env": "스타링크 위성 한 대에는 Ku 대역 위상배열 안테나 다섯 개와 Ka·E 대역 안테나 세 개가 실립니다.[4] 팀은 RF·DSP(디지털 신호처리)·FPGA·하드웨어 엔지니어와 같이 일하고, 회사는 설계·생산을 모두 안에서 한다고 밝힙니다.[1] 근무지는 스타링크 단말 공장이 있는 배스트롭이고, 공고에 급여 칸이 없으며 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][23]",
+  "oneline": "웹·앱 개발이 아니라 **계측기를 코드로 부리는 RF 엔지니어** 자리입니다. 파이썬 실력과 함께 이득·P1dB·EVM·S 파라미터 같은 RF 측정 말을 알아야 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Drive program-level decisions on RF system designs",
+   "short": "위성 RF 구조를 어떻게 갈지 정하는 자리에 시험 데이터를 들고 들어가 결정을 이끈다.",
+   "why": "공고는 이 팀이 저궤도에서 통신과 원격 감지를 위한 RF 기능을 설계하고, 설계·시연에서 실제 운용까지 빠르게 반복한다고 소개합니다.[1] 빠르게 반복하려면 '이 설계로 간다/바꾼다'를 숫자로 빨리 정해야 하고, 그 숫자는 시험대에서 나옵니다. {추론}",
+   "actually": {
+    "intro": "RF 구조 결정에서 보통 다투는 것들입니다. 이 팀의 실제 결정 목록은 공개되지 않았습니다.",
+    "items": [
+     "**링크 예산** — 송신 출력·안테나 이득·거리 손실·수신 잡음을 더하고 빼서 신호가 남는지 계산한다. 같은 회사 규제 분석 공고도 링크 예산을 핵심 업무로 든다.[3][34]",
+     "**부품 고르기** — 증폭기 후보 셋을 재서 출력(P1dB)·효율(PAE)·선형성(ACLR·EVM)을 한 표로 비교한다.[9][10][13]",
+     "**여유(margin)** — 온도·양산 편차를 넣어도 규격을 지키는지. 시험대의 온도 시험 데이터가 근거다.[21]",
+     "**요구 사항에 사람 이름** — 회사 대표는 요구 사항마다 책임자 이름을 붙여야 따져 물을 수 있다고 말했다.[35]"
+    ]
+   },
+   "how_far": "결정은 RF 시스템 엔지니어·리드와 같이 합니다. 개발자 자리에서는 **'이 측정은 믿을 수 있다'를 증명한 데이터와 비교표**를 내놓는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    9,
+    10,
+    13,
+    21,
+    34,
+    35
+   ],
+   "study": [
+    "pozar",
+    "keysight-sa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Research novel solutions for unique large-scale satellite RF systems",
+   "short": "수천 대 위성이라는 규모에서만 생기는 RF 문제에 새 방법을 찾는다.",
+   "why": "스타링크는 세계에서 가장 큰 위성군을 설계·발사·운용한다고 공고에 적었습니다.[1] 위성 한 대에 위상배열 안테나가 여러 개고 위성끼리는 레이저로 잇습니다.[4] 부품 하나를 아끼거나 시험 시간을 줄인 효과가 위성 수만큼 곱해집니다. {추론}",
+   "actually": {
+    "items": [
+     "**위상배열 보정** — 소자 수백 개의 위상·이득 편차를 재고 표로 맞춘다(위상배열은 소자마다 위상을 바꿔 빔 방향을 전기적으로 돌린다).[4]",
+     "**대량 시험 시간 줄이기** — 한 번 연결로 여러 측정을 이어 하거나, 꼭 필요한 주파수 점만 재는 방법을 찾는다. {추론}",
+     "**전파 간섭** — 다른 위성·지상 시스템과 겹치지 않게. 같은 회사의 규제 분석 공고가 이 계산을 따로 맡는다.[3]"
+    ]
+   },
+   "how_far": "'연구'지만 논문이 아니라 **시험대에서 확인되는 해결책**입니다. 공고 소개 문장대로 설계·시연에서 운용까지 빨리 가는 것이 기준입니다.[1]",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "balanis"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build, validate, and automate RF test benches for full characterization of custom RF designs, often involving vector network analyzers (VNA), vector signal generators (VSG), vector signal analyzers (VSA), spectrum analyzers, load pulls, RF power meters, high-speed oscilloscopes, and other common lab equipment",
+   "short": "자체 설계한 RF 부품을 끝까지 재는 시험대를 짜고, 계측기를 코드로 묶어 자동으로 돌린다.",
+   "why": "회사가 설계·생산을 안에서 하니 남이 재 준 데이터시트가 없습니다.[1] 직접 만든 부품은 직접 재야 하고, 그 장비 목록이 이 줄입니다.",
+   "actually": {
+    "intro": "장비마다 재는 것입니다.",
+    "items": [
+     "**VNA(벡터 네트워크 분석기)** — 부품에 신호를 넣고 반사·통과를 크기와 위상으로 재 S 파라미터를 얻는다. 재기 전에 보정을 한다.[7][30]",
+     "**VSG·VSA(벡터 신호 발생기·분석기)** — 실제 통신처럼 변조한 신호를 넣고 나온 신호를 복조해 EVM 을 잰다.[10]",
+     "**스펙트럼 분석기** — 주파수별 전력. 옆 채널로 새는 전력(ACLR)·잡음·고조파를 본다.[8][9]",
+     "**로드풀(load pull)** — 증폭기 출력 쪽 임피던스를 튜너로 바꿔 가며 출력·이득·효율(PAE)이 가장 좋은 점을 찾는다.[11][12]",
+     "**전력계·고속 오실로스코프** — 정확한 절대 전력, 시간 축 파형(펄스·켜짐 시간).[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "S11 을 사람 말로 — 반사가 얼마나 되나",
+     "body": "VNA 가 준 S11(dB)을 반사 계수·VSWR·반사 전력 비율로 바꾼 것입니다(직접 돌린 출력). −10 dB 면 넣은 전력의 10% 가 돌아온다는 뜻입니다.[30]",
+     "lang": "python",
+     "code": "for s11_db in (-6, -10, -20):\n    g = 10 ** (s11_db / 20)            # 반사 계수 크기\n    vswr = (1 + g) / (1 - g)\n    print(f\"S11 {s11_db} dB -> |G|={g:.3f}, VSWR={vswr:.2f}, 반사 전력 {g*g*100:.1f}%\")\n\n# S11 -6 dB -> |G|=0.501, VSWR=3.01, 반사 전력 25.1%\n# S11 -10 dB -> |G|=0.316, VSWR=1.92, 반사 전력 10.0%\n# S11 -20 dB -> |G|=0.100, VSWR=1.22, 반사 전력 1.0%"
+    }
+   ],
+   "how_far": "장비를 모두 잘 다룰 필요는 없지만, **측정값이 틀렸을 때 장비 설정(분해능 대역폭·보정·케이블 손실) 탓인지 부품 탓인지 가를 줄** 알아야 합니다. 자동화는 그다음입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    30
+   ],
+   "study": [
+    "keysight-vna",
+    "keysight-sa",
+    "rs-loadpull",
+    "skrf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and build modular, scalable RF test infrastructure and test automation sequences in Python and C++ to support design validation, qualification, and production",
+   "short": "한 번 짠 시험 코드가 개발 → 인증 → 양산 시험대에서 장비만 바꿔 그대로 돌게 만든다.",
+   "why": "설계 검증·인증·양산은 같은 부품을 다른 목적으로 잽니다 — 인증은 설계가 규격을 견디는지, 양산(인수) 시험은 만든 물건에 불량이 없는지 봅니다.[22] 배스트롭 공장은 하루 1만 5천 대 단말을 만든다고 알려졌습니다.[31] 단계마다 코드를 새로 짜면 결과를 비교할 수 없습니다. {추론}",
+   "actually": {
+    "items": [
+     "**장비 추상화** — '신호를 내는 장비', '전력을 재는 장비'처럼 역할로 약속을 정하고, 제조사별 구현을 끼운다. 대부분의 계측기는 SCPI 라는 공통 명령 문법을 쓴다.[16][17]",
+     "**시퀀스** — 전원 켜기 → 보정 불러오기 → 주파수·전력 훑기 → 판정 → 저장을 단계로 나눠 조합한다. {추론}",
+     "**성능이 필요한 곳은 C++** — 같은 회사 RF 칩 소프트웨어 공고는 타이밍·처리량을 신경 쓴 저수준 드라이버 라이브러리를 C++·C 로 만든다.[2]",
+     "**데이터 남기기** — 측정 결과를 일련번호·장비·보정 이력과 함께 쌓아 양산 불량을 추적한다. SpaceX 는 공장 데이터를 자체 소프트웨어로 모은다고 회사 엔지니어가 설명했다.[6]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "장비를 갈아 끼울 수 있는 이득 훑기",
+     "body": "가짜 신호 발생기와 가짜 전력계(이득 15 dB, 출력 6 dBm 위에서 눌림)로 돌린 출력입니다. 진짜 장비는 같은 약속을 지키는 클래스를 PyVISA 로 만들어 끼우면 됩니다.[17]",
+     "lang": "python",
+     "code": "from abc import ABC, abstractmethod\n\nclass SignalSource(ABC):\n    @abstractmethod\n    def set_power(self, dbm: float): ...\n\nclass PowerSensor(ABC):\n    @abstractmethod\n    def read_dbm(self) -> float: ...\n\nclass FakeVSG(SignalSource):          # 실제 장비면 pyvisa 로 SCPI 를 보낸다\n    def __init__(self, log): self.log, self.p = log, None\n    def set_power(self, dbm):\n        self.p = dbm\n        self.log.append(f\"SOUR:POW {dbm}\")\n\nclass FakeMeter(PowerSensor):\n    def __init__(self, src): self.src = src\n    def read_dbm(self):\n        lin = self.src.p + 15\n        return lin if lin <= 6 else 6 + (lin - 6) * 0.3\n\ndef gain_sweep(src, meter, start, stop, step):\n    rows, p = [], start\n    while p <= stop:\n        src.set_power(p)\n        rows.append((p, round(meter.read_dbm(), 2)))\n        p += step\n    return rows\n\nlog = []\nvsg = FakeVSG(log)\nfor pin, pout in gain_sweep(vsg, FakeMeter(vsg), -14, -6, 2):\n    print(f\"Pin {pin:>4} dBm  Pout {pout:>5} dBm  이득 {pout - pin:.1f} dB\")\nprint(log)\n\n# Pin  -14 dBm  Pout     1 dBm  이득 15.0 dB\n# Pin  -12 dBm  Pout     3 dBm  이득 15.0 dB\n# Pin  -10 dBm  Pout     5 dBm  이득 15.0 dB\n# Pin   -8 dBm  Pout   6.3 dBm  이득 14.3 dB\n# Pin   -6 dBm  Pout   6.9 dBm  이득 12.9 dB\n# ['SOUR:POW -14', 'SOUR:POW -12', 'SOUR:POW -10', 'SOUR:POW -8', 'SOUR:POW -6']"
+    }
+   ],
+   "how_far": "공고의 기본 요건은 C/C++ **또는** Python 1년입니다.[1] 시퀀스·데이터 쪽은 Python, 속도가 필요한 드라이버는 C++ 로 나뉘는 것이 보통입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    6,
+    16,
+    17,
+    22,
+    31
+   ],
+   "study": [
+    "pyvisa",
+    "scpi",
+    "pytest-book",
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work in close collaboration with hardware, FPGA, DSP, and software engineers to design and validate RF systems",
+   "short": "RF 앞단만이 아니라 디지털 처리(FPGA·DSP)와 소프트웨어까지 엮인 시스템을 같이 검증한다.",
+   "why": "공고 소개에서 이 자리는 RF·DSP·소프트웨어·하드웨어 엔지니어와 실제 사용자와 함께 일합니다.[1] 위성 RF 신호는 안테나 → 증폭·변환 → 디지털로 바뀐 뒤 FPGA·DSP 에서 처리되므로, 문제는 경계에서 자주 생깁니다. {추론}",
+   "actually": {
+    "items": [
+     "**FPGA·칩 레지스터 설정** — 시험 중 디지털 쪽 설정(이득 단계·필터 계수)을 바꿔 가며 RF 출력을 잰다. 같은 회사 RF 칩 소프트웨어 공고는 칩을 처음 켜는 일과 FPGA 에뮬레이터 검증을 업무로 든다.[2]",
+     "**DSP 와 같은 숫자 쓰기** — EVM 은 복조된 심볼과 이상적인 심볼의 거리라, DSP 쪽 복조 결과와 계측기 결과를 맞춰 본다.[10][32]",
+     "**HIL(하드웨어를 넣은 시험)** — SpaceX 엔지니어들은 실제 하드웨어를 붙인 시험대에서 소프트웨어를 돌려 본다고 설명했다.[5]"
+    ]
+   },
+   "refs": [
+    1,
+    2,
+    5,
+    10,
+    32
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create electromagnetic simulation models of hardware to design and evaluate performance",
+   "short": "안테나·기판·외함을 전자기 시뮬레이터로 풀어 만들기 전에 성능을 미리 본다.",
+   "why": "고주파에서는 기판의 선 하나, 외함의 틈 하나가 성능을 바꿉니다. 만들고 재는 것보다 먼저 풀어 보는 것이 싸고 빠릅니다. {추론} 측정(시험대)과 시뮬레이션을 같은 사람이 하면 둘을 바로 맞대 볼 수 있습니다.",
+   "actually": {
+    "items": [
+     "**3D 전자기 시뮬레이터** — 업계 표준은 Ansys HFSS 같은 상용 도구다.[19] 무료로 연습하려면 시간 영역 계산(FDTD)을 하는 오픈소스 openEMS 가 있고 파이썬으로 모델을 짠다.[20]",
+     "**결과 맞대기** — 시뮬레이션이 낸 S 파라미터(Touchstone 파일)와 VNA 측정값을 같은 그래프에 겹친다. scikit-rf 가 이 파일을 읽고 그린다.[18]",
+     "**차이 따지기** — 둘이 다르면 재질 값·커넥터·보정 기준면 중 무엇이 틀렸는지 찾는다. {추론}"
+    ]
+   },
+   "how_far": "RF 설계 엔지니어만큼 깊을 필요는 없지만, **모델을 만들고 측정과 비교해 차이의 원인을 말할 수 있는** 수준이 이 줄의 뜻입니다. {추론}",
+   "refs": [
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "openems",
+    "hfss",
+    "skrf",
+    "balanis"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in electrical engineering or other engineering discipline",
+   "short": "전기·전자공학(또는 다른 공학) 학사 — 컴퓨터공학만으로도 되지만 RF 기초는 따로 채워야 한다.",
+   "why": "공고 이름은 소프트웨어지만 일의 절반이 RF 측정·해석입니다.[1] 같은 회사 RF 규제 분석 공고도 전기공학 등 공학 학사를 요구합니다.[3]",
+   "how_far": "'다른 공학'도 된다고 적혀 있습니다.[1] 전자기·회로·신호 과목을 듣지 않았다면 우대사항의 RF 개념 줄을 따로 공부해야 합니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "pozar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional development experience in C/C++ or Python",
+   "short": "C/C++ 나 Python 으로 1년 이상 실무 — 시험 자동화 코드를 혼자 짜고 고칠 수 있는 정도.",
+   "why": "업무의 시험 자동화 시퀀스가 Python·C++ 로 적혀 있습니다.[1] 같은 회사 RF 칩 소프트웨어 공고도 같은 1년 요건입니다.[2]",
+   "level": {
+    "basic": "함수·클래스·예외·파일 입출력, 리스트·딕셔너리",
+    "work": "패키지 구조, 로깅, 단위 시험(pytest), 장비 통신(PyVISA·소켓), 데이터 저장(CSV·DB)",
+    "team": "장비 추상화로 시험대를 갈아 끼우기, C++ 저수준 드라이버와 Python 시퀀스 잇기 {추론}"
+   },
+   "how_far": "'또는'이라 둘 중 하나만 깊으면 됩니다.[1] 1년이 짧은 대신 RF 측정 경험(다음 두 줄)이 같이 요구된다는 점이 이 자리의 특징입니다.",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "jump2py",
+    "pytest-book",
+    "pyvisa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional experience with radio test equipment such as spectrum analyzers, vector signal analyzers, vector signal generators, and network analyzers",
+   "short": "스펙트럼 분석기·VSA·VSG·VNA 를 실무에서 1년 이상 — 손으로 재 본 사람만 자동화를 맞게 짠다.",
+   "why": "계측기를 자동화하려면 사람이 손으로 하던 설정·보정·판독 순서를 정확히 알아야 합니다. {추론} 업무 3번 줄의 장비 목록이 이 장비들입니다.[1]",
+   "actually": {
+    "items": [
+     "**스펙트럼 분석기** — 분해능 대역폭(RBW)을 줄이면 잡음 바닥이 내려가지만 훑는 시간이 길어진다. 이 맞바꿈을 알아야 자동화 시간을 정한다.[8]",
+     "**VNA 보정** — 케이블·커넥터 영향을 빼는 보정을 하지 않으면 부품이 아니라 케이블을 잰 셈이 된다.[7]",
+     "**VSG·VSA** — 변조 신호를 만들고 복조해 EVM·ACLR 을 잰다.[9][10]"
+    ]
+   },
+   "how_far": "학교 실험실·인턴 경험만 있다면, 적어도 **보정을 하고 결과를 SCPI 로 꺼내 파이썬으로 그려 본** 경험을 만들어 둡니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "keysight-sa",
+    "keysight-vna",
+    "scpi"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of professional RF experience with antennas or communication systems",
+   "short": "안테나나 통신 시스템을 다룬 RF 실무 1년 — 무엇을 재는지 알아야 어떻게 잴지 정한다.",
+   "why": "이 팀이 만드는 것은 저궤도 통신·원격 감지용 RF 기능입니다.[1] 스타링크 위성은 Ku·Ka·E 대역 안테나를 함께 씁니다.[4]",
+   "actually": {
+    "items": [
+     "**안테나** — 이득·빔 패턴·편파, 위상배열의 빔 돌리기.[4]",
+     "**통신 시스템** — 링크 예산(거리 손실·잡음), 변조와 EVM, 대역 밖으로 새는 전력.[32][34]"
+    ]
+   },
+   "how_far": "안테나**나** 통신 시스템 — 둘 중 한쪽이면 됩니다.[1]",
+   "refs": [
+    1,
+    4,
+    32,
+    34
+   ],
+   "study": [
+    "balanis",
+    "pozar"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours and weekends as needed",
+   "short": "필요하면 연장·주말 근무를 해야 한다.",
+   "why": "같은 회사 RF 공고들에 같은 요건이 있습니다.[2][3] 시험이 생산·발사 일정에 묶여 있기 때문으로 보입니다. {추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 방산 관련 기술을 외국인에게 보여 주는 것도 수출로 봅니다.[23] 그래서 공고는 미국 시민·영주권자 등이거나 국무부 허가를 받을 수 있어야 한다고 적었습니다.[1]",
+   "how_far": "외국인에게 기술을 보여 주려면 국무부 방산 무역 통제국(DDTC)의 허가가 필요합니다.[24] 회사가 그 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    23,
+    24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구.",
+   "why": "미국 연방 계약 회사가 공고에 붙이는 평등 고용 문구입니다. 자격 요건이 아닙니다.[25]",
+   "refs": [
+    25
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "미국 연방 계약 회사는 참전 군인·장애인 고용 계획을 두게 되어 있어 공고에 연락처를 붙입니다.[25]",
+   "refs": [
+    25
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master's degree in electrical engineering or other engineering discipline",
+   "short": "전기공학 등 석사면 우대 — RF 회로·전자기 과목을 깊게 들었다는 신호.",
+   "why": "업무에 RF 시스템 결정과 전자기 시뮬레이션이 들어 있어서 대학원 수준의 RF 지식이 도움이 됩니다.[1] {추론}",
+   "how_far": "우대사항이라 없어도 지원할 수 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with testing both active and passive RF devices such as filters, amplifiers, mixers, and upconverters/downconverters",
+   "short": "전원이 필요한 능동 부품(증폭기·믹서)과 필요 없는 수동 부품(필터)을 둘 다 재 봤으면 좋다.",
+   "why": "위성 RF 체인은 필터 → 증폭기 → 믹서(주파수 변환) 순으로 이어지고, 부품 종류마다 재는 항목이 다릅니다. {추론}",
+   "actually": {
+    "items": [
+     "**수동(필터)** — VNA 로 S21(통과 손실)·S11(반사)·대역 밖 억제만 재면 된다. 입력 크기에 따라 결과가 거의 안 바뀐다.[7][30]",
+     "**능동(증폭기)** — 입력을 키우면 이득이 눌리므로 전력을 훑어 P1dB·PAE 를 잰다. 전원 전류도 같이 잰다.[13][14]",
+     "**믹서·주파수 변환기** — 입력과 출력의 주파수가 달라 일반 VNA 측정이 안 되고, 변환 손실·원치 않는 혼변조(IMD)를 따로 잰다.[15]",
+     "**VNA 하나로 여러 항목** — 증폭기는 VNA 로 S 파라미터·이득 압축·혼변조·진폭에 따른 위상 변화(AM-PM)까지 이어서 잴 수 있다.[33]"
+    ]
+   },
+   "refs": [
+    7,
+    13,
+    14,
+    15,
+    30,
+    33
+   ],
+   "study": [
+    "keysight-vna",
+    "adi-ip3",
+    "pozar"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with common RF concepts such as gain, linearity, P1dB, ACLR, EVM, PAE, S-parameters, and input/output matching",
+   "short": "이득·선형성·P1dB·ACLR·EVM·PAE·S 파라미터·정합 — 시험 결과표의 칸 이름을 알아야 한다.",
+   "why": "업무의 '전체 특성 측정'이 이 낱말들을 재는 일입니다.[1] 증폭기가 포화하고 왜곡되면 ACLR·EVM 이 나빠집니다.[9][10]",
+   "actually": {
+    "intro": "낱말마다 한 줄씩입니다.",
+    "items": [
+     "**이득(gain)** — 출력 dB − 입력 dB.",
+     "**P1dB** — 입력을 키워 이득이 작은 신호 때보다 1 dB 떨어지는 점. 증폭기가 포화로 들어서는 경계다.[14]",
+     "**PAE(전력 부가 효율)** — (출력 RF − 입력 RF) ÷ 직류 전원 전력. 입력 구동 전력까지 뺀 효율이다.[13]",
+     "**ACLR** — 내 채널 전력과 옆 채널로 샌 전력의 비. 이웃 사용자를 얼마나 방해하나.[9]",
+     "**EVM** — 받은 심볼이 이상적인 자리에서 얼마나 벗어났나(%).[10][32]",
+     "**S 파라미터** — 포트마다 들어간 파와 나온 파의 비. S11 반사, S21 통과.[30]",
+     "**입·출력 정합** — 부품 임피던스를 50Ω 같은 기준에 맞춰 반사를 줄이는 것. 로드풀은 최적 정합점을 찾는다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "전력 훑기 데이터에서 P1dB·PAE 뽑기",
+     "body": "가짜 측정값(작은 신호 이득 15 dB, 전원 3.3 V × 12 mA)으로 직접 돌린 출력입니다. 시험 코드가 매일 하는 계산입니다.[13][14]",
+     "lang": "python",
+     "code": "pin  = [-20, -18, -16, -14, -12, -10, -8, -6, -4, -2]      # dBm\npout = [ -5,  -3,  -1,   1,   3, 4.9, 6.6, 8.0, 9.0, 9.6]  # dBm\ngain = [o - i for i, o in zip(pin, pout)]\ng0 = gain[0]                                               # 15 dB\nfor i, o, g in zip(pin, pout, gain):\n    if g <= g0 - 1:\n        print(f\"P1dB: 입력 {i} dBm, 출력 {o} dBm (이득 {g:.1f} dB)\")\n        break\nmw = lambda dbm: 10 ** (dbm / 10)\npdc_mw = 3.3 * 0.012 * 1000                                 # 39.6 mW\npae = (mw(9.0) - mw(-4)) / pdc_mw * 100\nprint(f\"PAE @ Pin -4 dBm: {pae:.1f} %\")\n\n# P1dB: 입력 -6 dBm, 출력 8.0 dBm (이득 14.0 dB)\n# PAE @ Pin -4 dBm: 19.1 %"
+    },
+    {
+     "title": "EVM 계산 — QPSK 심볼 1,000개에 잡음",
+     "body": "이상적인 QPSK 심볼에 표준편차 0.05 의 잡음을 더해 오차 전력 ÷ 기준 전력의 제곱근을 구했습니다(직접 돌린 출력, seed 1).[32]",
+     "lang": "python",
+     "code": "import random, math\nrandom.seed(1)\nideal = [complex(x, y) / math.sqrt(2) for x in (-1, 1) for y in (-1, 1)] * 250\nmeas = [s + complex(random.gauss(0, 0.05), random.gauss(0, 0.05)) for s in ideal]\nerr = sum(abs(m - s) ** 2 for m, s in zip(meas, ideal)) / len(ideal)\nref = sum(abs(s) ** 2 for s in ideal) / len(ideal)\nevm = math.sqrt(err / ref) * 100\nprint(f\"EVM = {evm:.2f} %  ({20*math.log10(evm/100):.1f} dB)\")\n\n# EVM = 7.10 %  (-23.0 dB)"
+    }
+   ],
+   "how_far": "공식을 외우는 것보다 **어느 장비로 어떤 설정에서 재는지, 숫자가 나빠지면 무엇을 의심하는지**를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    9,
+    10,
+    11,
+    13,
+    14,
+    30,
+    32
+   ],
+   "study": [
+    "pozar",
+    "keysight-aclr",
+    "keysight-evm",
+    "rs-loadpull"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with software design principles, software architecture, design patterns, and unit/integration testing methodology",
+   "short": "시험 코드도 제품 코드처럼 — 구조를 나누고 패턴을 쓰고 단위·통합 시험을 붙인다.",
+   "why": "업무가 '모듈식·확장 가능한' 시험 인프라를 요구합니다.[1] 시험 코드가 틀리면 멀쩡한 부품을 버리거나 불량을 내보냅니다. {추론}",
+   "actually": {
+    "items": [
+     "**전략·어댑터 패턴** — 제조사가 다른 계측기를 같은 약속(인터페이스) 뒤에 숨긴다. 업무 4번 줄의 예시 코드가 이 모양이다.[29]",
+     "**단위 시험** — 가짜 장비로 판정 로직(P1dB 찾기·합격 기준)을 장비 없이 시험한다.[29]",
+     "**통합 시험** — 실제 장비가 붙은 시험대에서 시퀀스 전체를 돌린다. SpaceX 엔지니어들은 하드웨어를 붙인 시험과 CI 를 설명했다.[5]"
+    ]
+   },
+   "refs": [
+    1,
+    5,
+    29
+   ],
+   "study": [
+    "refactoring-guru",
+    "pytest-book",
+    "wiki-testing",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with environmental test methodologies and equipment such as thermal chambers and temperature forcing systems",
+   "short": "온도를 바꿔 가며 RF 성능을 재는 환경 시험 — 우주는 춥고 뜨거워서.",
+   "why": "인증 시험은 설계가 실제 환경을 견디는지 증명하는 단계입니다.[22] RF 부품의 이득·주파수는 온도에 따라 움직입니다. {추론}",
+   "actually": {
+    "items": [
+     "**열 챔버** — 상자 전체 온도를 바꾼다. 느리지만 시스템 단위로 시험한다. {추론}",
+     "**온도 강제 장치(temperature forcing)** — 부품 위에만 차고 뜨거운 공기를 불어 빠르게 온도를 바꾼다. 예를 들어 ThermoStream 류는 −80°C~+225°C 범위 모델이 있다.[21]",
+     "**자동화** — 온도를 설정 → 안정될 때까지 기다림 → RF 훑기 → 다음 온도를 시퀀스로 짠다. 온도 장비도 원격 명령을 받는다. {추론}"
+    ]
+   },
+   "refs": [
+    21,
+    22
+   ],
+   "study": [
+    "so-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in troubleshooting interactions between software and hardware, such as network devices and lab instrumentation",
+   "short": "'코드 탓이냐 장비 탓이냐'를 가르는 힘 — 연결이 끊기거나 값이 튀는 원인을 찾는다.",
+   "why": "계측기는 LAN·GPIB 같은 연결 위에서 SCPI 명령을 받습니다.[16] 시험 코드의 문제는 대개 통신 시간 초과·명령 순서·장비 상태처럼 경계에서 납니다. {추론}",
+   "actually": {
+    "items": [
+     "**시간 초과** — 훑기가 끝나기 전에 결과를 읽으면 실패한다. 작업 완료를 묻는 명령(*OPC?)으로 기다린다.[16]",
+     "**장비 상태** — 이전 시험이 남긴 설정 때문에 값이 다르다. 시작 때 초기화(*RST)하고 설정을 다시 건다.[16]",
+     "**연결** — 장비 주소·VISA 자원 이름·방화벽 문제. PyVISA 로 장비 목록을 찾아 본다.[17]"
+    ]
+   },
+   "refs": [
+    16,
+    17
+   ],
+   "study": [
+    "pyvisa",
+    "scpi",
+    "tlcl"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience using Windows and Linux operating systems",
+   "short": "계측기·제조사 도구는 윈도우, 자동화 서버는 리눅스 — 둘 다 다룰 줄 알면 좋다.",
+   "why": "공고의 기술 목록에 Linux 가 있고[1], 상용 시뮬레이터·계측기 도구는 윈도우판을 함께 둡니다. {추론}",
+   "how_far": "리눅스는 셸에서 파일·프로세스·로그를 다루는 정도면 출발선입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "tlcl"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with configuration management and version control software",
+   "short": "시험 코드·설정·보정 파일을 Git 으로 관리 — 어느 판으로 잰 결과인지 남기려고.",
+   "why": "양산 시험 결과는 '어떤 코드·설정으로 쟀나'가 남아야 나중에 불량을 추적할 수 있습니다. {추론} SpaceX 엔지니어들은 코드 변경이 CI 시험을 거친다고 설명했습니다.[5]",
+   "actually": {
+    "items": [
+     "**버전 관리** — 브랜치·리뷰·태그. 시험대에 올린 판을 태그로 남긴다.[28]",
+     "**구성 관리** — 장비 목록·보정 파일·합격 기준을 코드와 같이 판을 매긴다. {추론}"
+    ]
+   },
+   "refs": [
+    5,
+    28
+   ],
+   "study": [
+    "pro-git"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "계측기 앞에 앉아 숫자가 왜 이렇게 나오는지 파고드는 사람[1]",
+   "전자공학을 배웠고 파이썬으로 반복 작업을 없애는 게 즐거운 사람[1]",
+   "시뮬레이션과 측정을 맞대 보는 일을 좋아하는 사람[1]",
+   "HW·FPGA·DSP 엔지니어와 경계 문제를 같이 푸는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][23]",
+   "순수 소프트웨어 경력만으로는 어렵다 — RF 장비 1년·안테나/통신 1년이 기본 요건이다[1]",
+   "연장·주말 근무 요건이 있고 텍사스 공고라 급여 범위가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "증폭기 전력 훑기 데이터에서 P1dB 를 어떻게 찾나요? 이득이 처음부터 출렁이면요?",
+   "a": "작은 신호 이득 기준과 1 dB 떨어지는 점 — 기준을 여러 점 평균으로 잡는다.[14]"
+  },
+  {
+   "q": "VNA 측정값이 시뮬레이션과 3 dB 다릅니다. 무엇부터 보나요?",
+   "a": "보정·기준면·케이블 손실 → 재질 값 순서.[7][18]"
+  },
+  {
+   "q": "제조사가 다른 신호 발생기로 바꿔도 시험 코드가 그대로 돌게 하려면?",
+   "a": "장비 역할 인터페이스와 SCPI 차이를 숨기는 구현.[16][29]"
+  },
+  {
+   "q": "EVM 이 나빠졌습니다. 증폭기 탓인지 측정 장비 탓인지 어떻게 가르나요?",
+   "a": "증폭기를 빼고 장비끼리 직접 연결해 기준 EVM 을 먼저 잰다 — 잡음·IQ 불균형도 EVM 에 들어간다.[10]"
+  },
+  {
+   "q": "같은 시험을 −40°C·25°C·85°C 에서 자동으로 돌리는 시퀀스를 짜 보세요.",
+   "a": "온도 설정 → 안정 대기 → 훑기 → 저장, 실패하면 장비를 안전 상태로.[21][22]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · RF Software Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8624761002?gh_jid=8624761002",
+   "kind": "posting",
+   "note": "이 공고 — 배스트롭, 팀 소개(RF·DSP·SW·HW 엔지니어와 저궤도 통신·원격 감지 RF), 업무 6·자격 4·우대 8줄, 급여 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · RF Silicon Software Engineer (RFIC Engineering)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8856971002?gh_jid=8856971002",
+   "kind": "posting",
+   "note": "레드먼드 — RF 칩 첫 전원 켜기, C·C++ 저수준 드라이버, HIL·FPGA 에뮬레이터 검증, 레벨별 급여·복지 문구"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · RF Systems Analysis Engineer, Regulatory (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8691059002?gh_jid=8691059002",
+   "kind": "posting",
+   "note": "워싱턴 DC — 전파 간섭·링크 예산 시뮬레이션, 레벨별 급여"
+  },
+  {
+   "n": 4,
+   "title": "Starlink · Technology",
+   "url": "https://starlink.com/technology",
+   "kind": "company",
+   "note": "위성마다 Ku 위상배열 안테나 5개, Ka·E 이중 대역 안테나 3개, 레이저 위성 간 링크 3개(검색 결과로 확인)"
+  },
+  {
+   "n": 5,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 엔지니어 인터뷰 — 하드웨어를 붙인 시험·CI. 같은 회사 다른 풀이에서 읽은 글을 다시 씀"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "SpaceX 엔지니어 인터뷰 — 공장·시험 데이터를 모으는 자체 소프트웨어"
+  },
+  {
+   "n": 7,
+   "title": "Keysight · Understanding the Fundamental Principles of Vector Network Analysis (5965-7707)",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "kind": "reference",
+   "note": "VNA 원리와 보정"
+  },
+  {
+   "n": 8,
+   "title": "Keysight · Spectrum Analysis Basics (Application Note 150)",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "kind": "reference",
+   "note": "분해능 대역폭·잡음 바닥·훑기 시간"
+  },
+  {
+   "n": 9,
+   "title": "Keysight · Measuring ACLR Performance in LTE Transmitters (5990-5089)",
+   "url": "https://www.keysight.com/il/en/assets/7018-02397/application-notes/5990-5089.pdf",
+   "kind": "reference",
+   "note": "ACLR — 할당 채널 전력 대비 옆 채널 전력"
+  },
+  {
+   "n": 10,
+   "title": "Keysight · Power Amplifier EVM Measurement with PNA-X Series Network Analyzer",
+   "url": "https://www.keysight.com/us/en/assets/3123-1277/application-notes/Power-Amplifier-EVM-Measurement-with-PNA-X-Series-Network-Analyzer.pdf",
+   "kind": "reference",
+   "note": "VSA 복조 방식에서는 증폭기 왜곡 말고도 잡음·IQ 불균형이 EVM 에 들어간다(검색 결과로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Rohde & Schwarz · Amplifier characterization using load pull",
+   "url": "https://www.rohde-schwarz.com/in/_56279-922304.html",
+   "kind": "reference",
+   "note": "소스·로드 임피던스를 바꿔 이득·출력·PAE 최적화, VNA + 튜너 구성"
+  },
+  {
+   "n": 12,
+   "title": "Maury Microwave · A Beginner's Guide To All Things Load Pull / Impedance Tuning 101",
+   "url": "https://maurymw.com/resources/a-beginners-guide-to-all-things-load-pull-impedance-tuning-101",
+   "kind": "reference",
+   "note": "로드풀 입문(Microwaves & RF 2014-12 재게재)"
+  },
+  {
+   "n": 13,
+   "title": "Wikipedia · Power-added efficiency",
+   "url": "https://en.wikipedia.org/wiki/Power-added_efficiency",
+   "kind": "reference",
+   "note": "입력 구동 전력을 뺀 증폭기 효율"
+  },
+  {
+   "n": 14,
+   "title": "NI · Power-Added Efficiency Theory of Operation",
+   "url": "https://www.ni.com/docs/en-US/bundle/pulsed-rf-measurement-library/page/theory-of-operation.html",
+   "kind": "reference",
+   "note": "압축점 — 출력이 입력에 비례해 늘지 않는 포화 경계"
+  },
+  {
+   "n": 15,
+   "title": "Analog Devices · IP3 and Intermodulation Guide",
+   "url": "https://www.analog.com/en/resources/technical-articles/ip3-and-intermodulation-guide.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "IVI Foundation · SCPI(Standard Commands for Programmable Instruments)",
+   "url": "https://www.ivifoundation.org/About-IVI/scpi.html",
+   "kind": "reference",
+   "note": "컴퓨터와 계측기 사이 공통 명령 언어, IEEE-488.2 위, GPIB·LAN 등"
+  },
+  {
+   "n": 17,
+   "title": "PyVISA documentation",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "scikit-rf — Object Oriented RF Engineering",
+   "url": "https://scikit-rf.readthedocs.io",
+   "kind": "reference",
+   "note": "Touchstone(.s2p) 읽기·쓰기, S 파라미터 그리기, 보정"
+  },
+  {
+   "n": 19,
+   "title": "Ansys HFSS",
+   "url": "https://www.ansys.com/products/electronics/ansys-hfss",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "openEMS 문서 · Introduction",
+   "url": "https://openems.readthedocs.io/en/latest/intro.html",
+   "kind": "reference",
+   "note": "FDTD 기반 오픈소스 전자기 해석기, Python·Octave 인터페이스, GPLv3"
+  },
+  {
+   "n": 21,
+   "title": "inTEST Thermal Solutions · Temperature Forcing Systems (GlobalSpec 데이터시트)",
+   "url": "https://datasheets.globalspec.com/ds/6279/inTESTThermal",
+   "kind": "reference",
+   "note": "ThermoStream 온도 강제 장치 — 모델별 범위(예: ATS-645 −80~+225°C, 검색 결과로 확인)"
+  },
+  {
+   "n": 22,
+   "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+   "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+   "kind": "reference",
+   "date": "2014-09-05",
+   "note": "인증 시험(설계 검증)과 인수 시험(제작 불량 걸러 내기)"
+  },
+  {
+   "n": 23,
+   "title": "eCFR · 22 CFR Subchapter M (ITAR)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "미국 국무부 DDTC(방산 무역 통제국)",
+   "url": "https://www.pmddtc.state.gov/",
+   "kind": "reference",
+   "note": "ITAR 허가를 맡는 곳"
+  },
+  {
+   "n": 25,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Community Impact · SpaceX plans $20 million upgrade in Bastrop",
+   "url": "https://communityimpact.com/austin/bastrop-cedar-creek/development/2026/01/13/spacex-plans-20-million-upgrade-in-bastrop",
+   "kind": "news",
+   "date": "2026-01-13",
+   "note": "텍사스 면허규제국 신고 기준 시설 주소 858 FM 1209, Bastrop"
+  },
+  {
+   "n": 27,
+   "title": "RCW 49.58.110 · 워싱턴주 공고 급여 공개",
+   "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Pro Git (한국어판)",
+   "url": "https://git-scm.com/book/ko/v2",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Refactoring.Guru · 디자인 패턴",
+   "url": "https://refactoring.guru/ko/design-patterns",
+   "kind": "reference",
+   "note": "전략·어댑터 패턴"
+  },
+  {
+   "n": 30,
+   "title": "Wikipedia · Scattering parameters",
+   "url": "https://en.wikipedia.org/wiki/Scattering_parameters",
+   "kind": "reference",
+   "note": "S11·S21, 반사 계수·VSWR·반사 손실"
+  },
+  {
+   "n": 31,
+   "title": "Space.com · Watch how SpaceX makes 15,000 Starlink satellite internet kits a day",
+   "url": "https://www.space.com/space-exploration/tech/watch-how-spacex-makes-15-000-starlink-satellite-internet-kits-a-day-video",
+   "kind": "news",
+   "date": "2025-03",
+   "note": "회사 영상을 옮긴 기사 — 배스트롭 공장 하루 1만 5천 대. 같은 회사 다른 풀이의 확인을 다시 씀"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Error vector magnitude",
+   "url": "https://en.wikipedia.org/wiki/Error_vector_magnitude",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Rohde & Schwarz · Basic RF Amplifier Measurements using the R&S ZNB VNA (1EZ65)",
+   "url": "https://cdn.rohde-schwarz.com/pws/dl_downloads/dl_application/application_notes/1ez65/1EZ65.pdf",
+   "kind": "reference",
+   "note": "증폭기 선형·비선형 측정(S 파라미터, 혼변조·교차점, AM-PM)"
+  },
+  {
+   "n": 34,
+   "title": "Wikipedia · Link budget",
+   "url": "https://en.wikipedia.org/wiki/Link_budget",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021-08-04",
+   "note": "회사 대표 인터뷰 — 요구 사항에는 사람 이름. 같은 회사 다른 풀이에서 대본을 다 읽은 기록을 다시 씀(이번 회차에 새로 받지 않음)"
+  }
+ ],
+ "caveat": "스타링크 RF 시험 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 같은 회사 RF 공고 둘, 스타링크 기술 페이지, SpaceX 엔지니어 인터뷰 글입니다. 측정 항목(P1dB·PAE·ACLR·EVM·로드풀)과 장비 설명은 계측기 업체 자료와 공개 문서로 '보통 이런 것'을 보였고, 이 팀이 쓰는 장비·합격 기준·코드 구조는 확인하지 않았습니다. 급여는 배스트롭 공고에 없어 다른 근무지의 RF 공고 값을 비교로 실었습니다. 예시 코드는 모두 가짜 데이터로 직접 돌려 출력을 확인했습니다.",
+ "resources": [
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "SpaceX 엔지니어가 하드웨어를 붙인 시험과 CI 를 직접 설명한 글. 시험 자동화 업무의 회사 쪽 배경."
+  },
+  {
+   "id": "pozar",
+   "title": "Microwave Engineering (4판)",
+   "by": "David M. Pozar · Wiley · 2011",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=9780470631553",
+   "why": "S 파라미터·임피던스 정합·필터·증폭기·믹서·비선형 효과 — 우대사항 'RF 기본 개념'과 '능동·수동 부품' 줄이 이 책 차례에 들어 있다."
+  },
+  {
+   "id": "balanis",
+   "title": "Antenna Theory: Analysis and Design (4판)",
+   "by": "Constantine A. Balanis · Wiley · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.wiley.com/en-us/search?pq=9781118642061",
+   "why": "자격요건 '안테나 RF 경험'과 전자기 시뮬레이션 줄의 바탕. 배열 안테나와 측정 장을 먼저 본다."
+  },
+  {
+   "id": "keysight-vna",
+   "title": "Understanding the Fundamental Principles of Vector Network Analysis",
+   "by": "Keysight Technologies · 응용 노트 5965-7707",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.keysight.com/jp/ja/assets/7018-06841/application-notes/5965-7707.pdf",
+   "why": "VNA 로 S 파라미터를 재는 원리와 보정 — 자격요건 '네트워크 분석기' 줄의 첫걸음."
+  },
+  {
+   "id": "keysight-sa",
+   "title": "Spectrum Analysis Basics (Application Note 150)",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.keysight.com/us/en/assets/7018-06714/application-notes/5992-4113.pdf",
+   "why": "스펙트럼 분석기의 분해능 대역폭·잡음·훑기 시간 — 자동화 설정을 정할 때 무엇을 맞바꾸는지."
+  },
+  {
+   "id": "keysight-aclr",
+   "title": "Measuring ACLR Performance in LTE Transmitters",
+   "by": "Keysight · 응용 노트 5990-5089",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.keysight.com/il/en/assets/7018-02397/application-notes/5990-5089.pdf",
+   "why": "우대사항의 ACLR — 옆 채널 누설을 재는 설정과 오차 원인."
+  },
+  {
+   "id": "keysight-evm",
+   "title": "Power Amplifier EVM Measurement with PNA-X Series Network Analyzer",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.keysight.com/us/en/assets/3123-1277/application-notes/Power-Amplifier-EVM-Measurement-with-PNA-X-Series-Network-Analyzer.pdf",
+   "why": "증폭기 EVM 을 재는 두 방식과 측정 장비가 EVM 에 보태는 오차 — 'EVM' 우대 줄."
+  },
+  {
+   "id": "rs-loadpull",
+   "title": "Amplifier characterization using load pull",
+   "by": "Rohde & Schwarz",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rohde-schwarz.com/in/_56279-922304.html",
+   "why": "업무 장비 목록의 로드풀 — 튜너로 임피던스를 바꿔 이득·출력·PAE 를 찾는 구성."
+  },
+  {
+   "id": "adi-ip3",
+   "title": "IP3 and Intermodulation Guide",
+   "by": "Analog Devices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.analog.com/en/resources/technical-articles/ip3-and-intermodulation-guide.html",
+   "why": "믹서·증폭기의 혼변조와 선형성 — '능동 부품 시험'·'linearity' 우대 줄."
+  },
+  {
+   "id": "scpi",
+   "title": "SCPI-99 (Standard Commands for Programmable Instruments)",
+   "by": "IVI Foundation · 1999",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.ivifoundation.org/About-IVI/scpi.html",
+   "why": "계측기 명령 문법의 표준. 1권 '문법과 형식'만 읽어도 장비 설명서의 명령을 읽을 수 있다."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "업무 '파이썬 시험 자동화' — 분석기·발생기를 파이썬으로 부리는 첫걸음. 장비가 없어도 시뮬레이션 백엔드로 연습할 수 있다."
+  },
+  {
+   "id": "skrf",
+   "title": "scikit-rf",
+   "by": "scikit-rf 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://scikit-rf.readthedocs.io",
+   "why": "Touchstone 파일을 읽어 S 파라미터를 그리고 비교하는 파이썬 도구 — 측정과 시뮬레이션 맞대기."
+  },
+  {
+   "id": "openems",
+   "title": "openEMS",
+   "by": "openEMS 프로젝트 · GPLv3",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://openems.readthedocs.io/en/latest/intro.html",
+   "why": "업무 '전자기 시뮬레이션 모델' — 상용 라이선스 없이 파이썬으로 안테나·선로를 풀어 본다."
+  },
+  {
+   "id": "hfss",
+   "title": "Ansys HFSS",
+   "by": "Ansys",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.ansys.com/products/electronics/ansys-hfss",
+   "why": "업계 표준 3D 전자기 시뮬레이터. 학교 라이선스가 있으면 openEMS 로 푼 모델을 여기서 다시 풀어 비교한다."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "자격요건 'Python 실무 1년'의 바닥 — 함수·클래스·예외·파일."
+  },
+  {
+   "id": "pytest-book",
+   "title": "Python Testing with pytest (2판)",
+   "by": "Brian Okken · Pragmatic Bookshelf · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://pragprog.com/titles/bopytest2/python-testing-with-pytest-second-edition/",
+   "why": "픽스처로 가짜 장비를 끼워 판정 로직을 장비 없이 시험하는 법 — 우대 '단위·통합 시험' 줄."
+  },
+  {
+   "id": "refactoring-guru",
+   "title": "디자인 패턴",
+   "by": "Refactoring.Guru",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://refactoring.guru/ko/design-patterns",
+   "why": "전략·어댑터 패턴을 그림으로. 장비를 갈아 끼우는 시험 구조를 만드는 데 쓴다."
+  },
+  {
+   "id": "wiki-testing",
+   "title": "Practical Testing: 실용적인 테스트 가이드",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/practical-testing",
+   "why": "단위·통합 시험을 어떻게 나누고 쓰는지(예제는 자바지만 생각은 같다)."
+  },
+  {
+   "id": "swe-google",
+   "title": "Software Engineering at Google",
+   "by": "Titus Winters 외 · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://abseil.io/resources/swe-book",
+   "why": "시험 크기 나누기·대규모 시험 인프라 장 — '확장 가능한 시험 인프라' 업무 줄."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts · No Starch Press",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "why": "우대 '리눅스'·'네트워크 장비 문제 해결' — 시험대 PC 의 셸을 다루는 바닥. 저자 사이트에서 무료 PDF."
+  },
+  {
+   "id": "pro-git",
+   "title": "Pro Git (2판, 한국어)",
+   "by": "Scott Chacon · Ben Straub",
+   "kind": "book",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://git-scm.com/book/ko/v2",
+   "why": "우대 '버전 관리' — 브랜치·태그로 시험대에 올린 판을 남기는 법."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "RF 측정 말 익히기",
+   "time": "2~3주",
+   "goal": "이득·P1dB·PAE·ACLR·EVM·S 파라미터를 각각 어느 장비로 어떻게 재는지 설명할 수 있다.",
+   "resources": [
+    "pozar",
+    "keysight-vna",
+    "keysight-sa"
+   ],
+   "task": "우대사항 RF 개념 줄의 낱말 8개를 한 장짜리 표(정의·단위·재는 장비·나빠지면 의심할 것)로 만든다."
+  },
+  {
+   "title": "측정 데이터를 코드로 읽기",
+   "time": "2주",
+   "goal": "전력 훑기·S 파라미터 데이터를 파이썬으로 읽어 P1dB·PAE·반사 손실을 계산하고 그린다.",
+   "resources": [
+    "jump2py",
+    "skrf",
+    "keysight-aclr",
+    "keysight-evm"
+   ],
+   "task": "가짜 증폭기 전력 훑기 CSV 와 가짜 필터 .s2p 파일을 만들어 P1dB·PAE·S21 그래프와 합격/불합격 판정을 내는 스크립트를 짠다. QPSK 심볼에 잡음을 넣어 EVM 도 계산한다."
+  },
+  {
+   "title": "계측기를 코드로 부리기",
+   "time": "2~3주",
+   "goal": "SCPI 명령을 읽고, 장비를 역할별 인터페이스 뒤에 숨겨 시험 시퀀스를 짤 수 있다.",
+   "resources": [
+    "scpi",
+    "pyvisa",
+    "refactoring-guru"
+   ],
+   "task": "가짜 신호 발생기·전력계·온도 장치 클래스를 만들고, 온도 3점(−40·25·85°C) × 전력 훑기 시퀀스를 돌려 결과를 일련번호와 함께 SQLite 에 저장한다."
+  },
+  {
+   "title": "시험 코드를 제품처럼",
+   "time": "2주",
+   "goal": "가짜 장비로 단위 시험을, 실제 연결은 통합 시험으로 나누고 Git 으로 판을 관리한다.",
+   "resources": [
+    "pytest-book",
+    "wiki-testing",
+    "pro-git",
+    "so-testing"
+   ],
+   "task": "3단계 코드에 pytest 시험(판정 로직·시간 초과·장비 초기화)을 붙이고, 태그를 단 판으로 잰 결과만 저장되게 한다."
+  },
+  {
+   "title": "시뮬레이션과 측정 맞대기 (선택)",
+   "time": "계속",
+   "goal": "간단한 안테나·선로를 전자기 시뮬레이터로 풀고 결과를 측정값과 비교할 수 있다.",
+   "resources": [
+    "openems",
+    "balanis",
+    "hfss"
+   ],
+   "task": "openEMS 예제의 패치 안테나를 풀어 S11 을 .s2p 로 내보내고, 2단계 스크립트로 '측정값'(공진 주파수를 2% 옮긴 가짜 데이터)과 겹쳐 차이를 설명한다."
+  }
+ ],
+ "pay": {
+  "summary": "배스트롭 공고에는 급여 칸이 없다. 같은 회사 RF 소프트웨어·RF 분석 공고(다른 근무지)는 기본급 **연 $125,000~$200,000** 사이다",
+  "rows": [
+   {
+    "label": "같은 회사 RF Silicon Software Engineer, 레드먼드 — 레벨 1",
+    "value": "연 $125,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "RF 칩 소프트웨어, 기본 요건이 같은 C·C++·Python 1년 [2]"
+   },
+   {
+    "label": "같은 회사 RF Silicon Software Engineer, 레드먼드 — 레벨 2",
+    "value": "연 $145,000 ~ $200,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 두 번째 레벨 [2]"
+   },
+   {
+    "label": "같은 회사 RF Systems Analysis Engineer (Starlink), 워싱턴 DC — 레벨 1·2",
+    "value": "연 $125,000 ~ $160,000 / $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "스타링크 RF 간섭·링크 예산 분석 [3]"
+   },
+   {
+    "label": "주식·보너스",
+    "value": "금액 없음(대상일 수 있음)",
+    "basis": "공고 · 2026년",
+    "note": "장기 인센티브(주식·장기 현금)·재량 보너스·직원 주식 할인 구매 대상일 수 있다고만 적었다 [2]"
+   }
+  ],
+  "how": "레벨과 기본급은 지식·학력·경력으로 사람마다 정한다고 같은 회사 공고에 적혀 있다 [2]. 워싱턴주는 공고에 급여 범위를 적게 해서 레드먼드 공고에는 숫자가 있다 [27]. 배스트롭(텍사스) 공고에는 그 칸이 없어 이 자리의 실제 범위가 같은지는 알 수 없다 {추론}. SpaceX 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "장기 인센티브",
+    "detail": "회사 주식 또는 장기 현금 보상 대상일 수 있음"
+   },
+   {
+    "name": "보너스",
+    "detail": "재량 보너스 가능"
+   },
+   {
+    "name": "직원 주식 구매",
+    "detail": "Employee Stock Purchase Plan — 할인가로 주식 구매"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과 보험"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "장애·생명 보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아 휴직",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 병가"
+   }
+  ],
+  "note": "배스트롭 공고에는 복지 칸이 없다. 같은 회사 레드먼드 RF 칩 소프트웨어 공고의 '보상·복지' 칸을 옮겼다(2026-12) [2]. 레드먼드 통근 셔틀처럼 근무지에 묶인 항목은 뺐고, 텍사스 근무에 그대로 적용되는지는 지원 과정에서 확인한다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭 시설(스타링크 공장)",
+  "address": "858 FM 1209, Bastrop, TX, USA",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽, FM 1209 도로 [26]",
+  "note": "공고 근무지는 'Bastrop, TX' 다 [1]. 주소는 텍사스 면허규제국 신고를 옮긴 지역 언론 기사의 SpaceX 배스트롭 시설 주소다 [26]. RF 시험실이 이 건물 안인지는 공고에 없다 {추론}."
+ }
+}
