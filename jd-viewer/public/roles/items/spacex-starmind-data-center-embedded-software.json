@@ -9,7 +9,8 @@
   "ats-greenhouse:spacex:8676015002",
   "ats-greenhouse:spacex:8938556002",
   "ats-greenhouse:spacex:8938572002",
-  "ats-greenhouse:spacex:8568939002"
+  "ats-greenhouse:spacex:8568939002",
+  "ats-greenhouse:spacex:8962756002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -112,6 +113,46 @@
     "satnet-topology",
     "handley-latency",
     "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop highly reliable, real-time software that determines which beams (user, laser, gateway, etc) should be formed in order to provide the best possible user experience for our low-latency, high-bandwidth satellite-based global network.",
+   "short": "어느 위성이 어디(사용자·지상국·이웃 위성)로 빔을 쏠지 실시간으로 정하는 프로그램을 만든다.",
+   "why": "공고는 이 자리를 **빔 계획(Beam Planning) 소프트웨어·네트워크 소프트웨어 엔지니어**라고 부르고, 이미 쏘아 올린 하드웨어를 남김없이 쓰게 하는 것이 목표라고 적었습니다.[37] 스타링크 위성은 모두 레이저 단말을 달고 궤도 위에 서로 이어진 그물망을 이룹니다.[37] 위성 한 대는 빔으로 나뉘어 여러 단말을 받는데,[39] 쓸 수 있는 빔은 정해져 있고 사용자는 고르게 퍼져 있지 않습니다. 그래서 '어디에 빔을 줄까'가 곧 위성 용량을 어떻게 쓰느냐입니다 {추론}. 회사도 지연의 큰 원인으로 **위성과 사용자 사이 무선 구간의 스케줄링 지연**을 꼽고, 그것이 망 구조와 '빔 하나가 받는 사용자 수'에 달렸다고 적었습니다.[40] 같은 글은 사용자를 가장 낮은 지연의 인터넷 접속 지점에 배정하도록 계획 알고리즘을 다듬고, 조금이라도 짧은 경로를 고르게 알고리즘을 조정했다고 밝혔습니다.[40]",
+   "actually": {
+    "intro": "스페이스X 는 빔 계획 방식을 공개하지 않았습니다. 아래는 바깥 연구자들이 스타링크 단말로 직접 재서 거꾸로 짐작한 것으로 본 '보통 이런 일'입니다 — 회사가 확인한 설계가 아닙니다.[38][39]",
+    "items": [
+     "**빔 세 종류** — 사용자 빔(위성 → 집의 단말), 게이트웨이 빔(위성 → 지상국, Ka 대역), 레이저(위성 ↔ 위성).[37][39] 근처에 지상국이 없으면 레이저로 다른 위성까지 건너가 내려보냅니다('확장 bent-pipe', 굽은 관처럼 받아서 그대로 넘기는 길).[39]",
+     "**15초 시간표** — 측정 연구는 단말이 붙는 위성이 전 세계에서 동시에 **15초마다** 바뀌고, 매분 12·27·42·57초에 지연이 뚝 바뀐다고 적었습니다.[38] 다른 연구도 같은 15초 경계에서 지연·속도가 떨어지고 클라우드 게임이 20FPS 밑으로 내려가는 것을 쟀습니다.[39] 이 짐작이 맞다면 '실시간'은 다음 칸 계획을 늦지 않게 내놓는 일입니다 {추론}.",
+     "**두 겹 스케줄러** — 같은 연구는 전역 제어기가 단말과 위성을 짝짓고, 위성 안의 스케줄러(MAC, 매체 접근 제어)가 그 15초 안에서 단말마다 무선 프레임을 나눈다고 봤습니다.[38]",
+     "**무엇을 골랐나** — 고른 위성은 안 고른 위성보다 올려다보는 각도(앙각)가 중앙값으로 22.9° 높았고, 해가 비치는 위성을 72.3% 골랐고, 최근 쏜 위성일수록 잘 골랐습니다.[38] 연구자들은 제어기가 부하·지리 조건·위성 충전 상태 같은 것을 본다고 추정했습니다.[38]",
+     "**회사가 잰 숫자** — 중앙 지연 20ms 가 목표이고, 2024년 초 한 달 사이 미국 피크 시간 중앙 지연을 48.5ms 에서 33ms 로, 최악(p99)을 150ms 넘게에서 65ms 밑으로 줄였다고 밝혔습니다.[40] 빔 배치가 바뀌면 이 숫자가 바로 움직이므로, 계획 코드의 성적표가 됩니다 {추론}.",
+     "**사용자 경험** — 지연(가까운 지상국), 끊김(바꾸는 순간의 흔들림), 속도(붐비는 곳에 빔 몰아주기) 사이에서 고르는 일입니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "줄 선 순서대로 고르기 vs 전부 따져 보기 (직접 돌린 출력)",
+     "body": "위성 3대가 빔 하나씩, 지역 3곳에 하나씩 줍니다. 점수는 가상의 신호 품질입니다. 먼저 온 지역이 제일 좋은 위성을 가져가면(욕심쟁이, greedy) 합계 16, 모든 짝을 따져 보면 21 입니다. 실제 규모에서는 모든 짝을 볼 수 없어서 헝가리안 알고리즘·선형 계획 같은 최적화를 정해진 시간 안에 풉니다 {추론}.",
+     "lang": "python",
+     "code": "from itertools import permutations\ncells = [\"서울\", \"부산\", \"제주\"]\nsats = [\"S1\", \"S2\", \"S3\"]\n# 셀이 그 위성 빔을 받을 때의 품질 점수(가상, 높을수록 좋음)\nq = {\"서울\": {\"S1\": 9, \"S2\": 8, \"S3\": 1},\n     \"부산\": {\"S1\": 8, \"S2\": 2, \"S3\": 1},\n     \"제주\": {\"S1\": 7, \"S2\": 6, \"S3\": 5}}\nused, greedy = set(), {}\nfor c in cells:                      # 줄 선 순서대로 제일 좋은 남은 위성\n    s = max((s for s in sats if s not in used), key=lambda s: q[c][s])\n    greedy[c] = s; used.add(s)\nprint(\"욕심쟁이:\", greedy, \"합계\", sum(q[c][s] for c, s in greedy.items()))\nbest = max(permutations(sats), key=lambda p: sum(q[c][s] for c, s in zip(cells, p)))\nprint(\"전부 따져 본 최선:\", dict(zip(cells, best)), \"합계\", sum(q[c][s] for c, s in zip(cells, best)))\n# 욕심쟁이: {'서울': 'S1', '부산': 'S2', '제주': 'S3'} 합계 16\n# 전부 따져 본 최선: {'서울': 'S2', '부산': 'S1', '제주': 'S3'} 합계 21"
+    }
+   ],
+   "how_far": "궤도·안테나 성능·주파수 규칙 같은 제약은 위성·RF 쪽에서 정해지고, 이 자리는 그 제약 안에서 **정해진 시간 안에 빔 배치를 내놓는 코드**와 그것을 가상 장비·HIL·궤도 위에서 시험하는 도구를 맡습니다.[37] {추론} 최소선은 할당 문제(누구에게 무엇을 줄까)를 그래프·최적화로 세우고, 욕심쟁이 답과 최적 답의 차이를 재 보고, 시간 제한 안에 근사 답을 내는 C++ 코드를 짜 본 정도입니다 {추론}.",
+   "refs": [
+    37,
+    40,
+    38,
+    39,
+    34,
+    36
+   ],
+   "study": [
+    "starlink-scheduling",
+    "cvxbook",
+    "satnet-topology",
+    "cote-book"
    ]
   },
   {
@@ -335,6 +376,32 @@
    "study": [
     "effective-modern-cpp",
     "mastering-embedded-linux"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in assembly, C, or C++.",
+   "short": "빔 계획 코드는 정해진 시간 안에 답해야 하는 실시간 코드라 C/C++(필요하면 어셈블리)로 짜서.",
+   "why": "이 공고가 꼽은 언어는 어셈블리·C·C++ 셋뿐이고 파이썬은 없습니다.[37] 업무 첫 줄이 '실시간' 빔 결정이고, 우대 줄도 자원이 빠듯한 고성능 계산을 꼽았습니다.[37] 메모리와 시간을 직접 다루는 언어가 필요한 이유입니다 {추론}.",
+   "level": {
+    "basic": "포인터·메모리·구조체, 배열·해시 표·우선순위 큐를 직접 써 본 것, 컴파일·링크 과정",
+    "work": "C++ 표준 라이브러리 컨테이너·알고리즘, RAII·이동 의미론, 프로파일러로 느린 곳 찾기, 단위 테스트",
+    "team": "실행 중 동적 할당을 피하는 코드, 캐시를 생각한 데이터 배치, 마감 시간 안에 끝나는지 최악 시간 재기 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**C++** — 할당·경로 계산의 핵심. 그래프·우선순위 큐·행렬을 다루는 코드 {추론}.",
+     "**C** — 위성·지상 장비의 낮은 층과 맞닿는 부분 {추론}.",
+     "**어셈블리** — 새로 쓰기보다 컴파일러가 만든 기계어를 읽어 느린 곳·멈춘 곳을 찾을 때 {추론}."
+    ]
+   },
+   "how_far": "공고는 '개발 경험'만 요구하고, 학위 대신 인턴을 포함한 경력 2년도 받습니다.[37] 학교·개인 프로젝트로 C++ 로 그래프 알고리즘(최단 경로·매칭)을 짜고 실행 시간을 재 본 정도가 최소선입니다 {추론}.",
+   "refs": [
+    37
+   ],
+   "study": [
+    "effective-modern-cpp",
+    "cote-book"
    ]
   },
   {
@@ -1106,6 +1173,38 @@
    "kind": "reference",
    "date": "2004",
    "note": "케임브리지 대학 출판부 책, 출판사 허락으로 저자 페이지에서 PDF 공개 — 볼록 최적화의 표준 교재"
+  },
+  {
+   "n": 37,
+   "title": "SpaceX Careers · Software Engineer, Low Latency Computing (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962756002?gh_jid=8962756002",
+   "kind": "posting",
+   "date": "2026-12 조회",
+   "note": "레드먼드(사무소 목록에 팰로앨토도) · 부서 Starlink Network Engineering — 본문은 이 자리를 '빔 계획(Beam Planning) 소프트웨어·네트워크 소프트웨어 엔지니어'로 부르고 이미 올린 하드웨어를 남김없이 쓰는 것이 목표라고 적음, 모든 위성이 레이저 단말로 궤도 위 그물망을 이룸, 사용자·레이저·게이트웨이 빔, 언어는 어셈블리·C·C++, 연봉 L1 $135k~160k·L2 $155k~185k(공고 API 원문)"
+  },
+  {
+   "n": 38,
+   "title": "Tanveer · Puchol · Singh · Bianchi · Nithyanand · Making Sense of Constellations: Methodologies for Understanding Starlink's Scheduling Algorithms (arXiv 2307.00402)",
+   "url": "https://arxiv.org/abs/2307.00402",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "아이오와대 등 — 단말 4대로 잰 결과로 '전역 제어기가 15초마다 단말↔위성을 짝짓고(매분 12·27·42·57초), 위성 안 MAC 스케줄러가 그 칸 안에서 흐름을 나눈다'고 추정. 고른 위성은 앙각 중앙값이 22.9° 높고, 해 비치는 위성을 72.3% 고르고, 최근 쏜 위성일수록 잘 고름. 무작위 숲 모델 top-5 정확도 65%. 스페이스X 가 확인한 설계가 아니라 바깥 측정"
+  },
+  {
+   "n": 39,
+   "title": "Mohan et al. · A Multifaceted Look at Starlink Performance (ACM Web Conference 2024, arXiv 2310.09242)",
+   "url": "https://arxiv.org/abs/2310.09242",
+   "kind": "reference",
+   "date": "2024-05",
+   "note": "전 세계에서 동시에 맞춰진 15초 재구성 경계에서 지연·처리량이 떨어지고 클라우드 게임 프레임이 20FPS 밑으로 내려감, 위성은 빔으로 나뉘어 여러 단말을 받음, 지상국까지 Ka 대역, 레이저 위성 간 링크로 먼 지상국까지 건너가는 '확장 bent-pipe'"
+  },
+  {
+   "n": 40,
+   "title": "Starlink · Improving Starlink's Latency (회사 문서 PDF)",
+   "url": "https://api.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024-03",
+   "note": "중앙 지연 20ms 를 목표로, 미국 피크 시간 중앙 48.5→33ms·최악(p99) 150ms 넘게→65ms 밑. 단말 수백만 대가 15초마다 지연을 보고. 지연의 원인: 빛의 전파(편도 1.8~3.6ms, 레이저 링크를 타면 늘어남)·지상국→PoP 지상망('계획 알고리즘'과 게이트웨이 위치 최적화)·**위성↔사용자 무선 구간 스케줄링 지연(망 토폴로지와 빔 하나가 받는 사용자 수에 달림)**·불필요한 처리·버퍼. 알고리즘이 조금이라도 짧은 경로를 고르게 조정, 연초 이후 위성 소프트웨어 빌드 193개"
   }
  ],
  "resources": [
@@ -1328,6 +1427,28 @@
    "level": "실무",
    "url": "https://discovery.ucl.ac.uk/id/eprint/10062262/",
    "why": "계속 바뀌는 위성망에서 경로를 고르는 법과 왜 우주 경로가 빠를 수 있는지 — 업무 첫 줄의 '사용자 경험 최대화'를 지연으로 읽는 바탕."
+  },
+  {
+   "id": "starlink-scheduling",
+   "title": "Making Sense of Constellations (arXiv 2307.00402)",
+   "by": "Hammas Bin Tanveer 외 · 아이오와대 등 · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2307.00402",
+   "why": "업무의 '어떤 빔을 만들까'를 바깥에서 잰 유일한 단서 — 15초 시간표, 전역 제어기와 위성 안 스케줄러, 어떤 위성이 골리나를 숫자로 본다."
+  },
+  {
+   "id": "cote-book",
+   "title": "이것이 취업을 위한 코딩 테스트다 with 파이썬",
+   "by": "나동빈 · 한빛미디어 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%EA%B2%83%EC%9D%B4%20%EC%B7%A8%EC%97%85%EC%9D%84%20%EC%9C%84%ED%95%9C%20%EC%BD%94%EB%94%A9%20%ED%85%8C%EC%8A%A4%ED%8A%B8%EB%8B%A4",
+   "why": "그리디·최단 경로·그래프 탐색을 한국어로 처음 잡는 책. 빔 할당 예의 '욕심쟁이 vs 최적'과 우대 줄의 그래프 이론 입문용 — 예제를 C++ 로 옮겨 풀어 본다."
   }
  ],
  "study_path": [
@@ -1455,6 +1576,20 @@
     "basis": "공고 · 2026년",
     "peer": true,
     "note": "같은 공고의 위 등급 [31]"
+   },
+   {
+    "label": "같은 회사 Software Engineer, Low Latency Computing (Starlink) · Level 1",
+    "value": "연 $135,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "워싱턴주 레드먼드 — 이 풀이에 묶인 빔 계획 공고 [37]"
+   },
+   {
+    "label": "같은 회사 Software Engineer, Low Latency Computing (Starlink) · Level 2",
+    "value": "연 $155,000 ~ $185,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [37]"
    }
   ],
   "how": "텍사스 배스트롭 공고에는 급여 범위가 없다 [1]. 위 값은 근무지·직무가 다른 같은 회사 소프트웨어 자리의 기본급이라 이 자리와 같다고 볼 수 없다 {추론}. 스페이스X 공고는 등급과 기본급을 지식·기술·학력·경력으로 사람마다 정하고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [18]."
