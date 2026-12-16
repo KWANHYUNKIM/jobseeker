@@ -1,0 +1,971 @@
+{
+ "id": "spacex-raptor-cpp-additive-manufacturing",
+ "company": "SpaceX",
+ "role": "C++ 소프트웨어 엔지니어 — 금속 3D 프린터 제어",
+ "team": "Raptor 금속 적층 제조 장비 소프트웨어 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8598038002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Raptor 엔진 부품을 찍는 **금속 3D 프린터(레이저 분말 베드 용융)의 두뇌** — 레이저·거울 제어, 센서 데이터 수집, 층별 출력 논리, 찍는 도중의 감시 — 를 C++ 로 만드는 자리입니다.[1] 같은 장비의 실시간 제어기를 맡는 FPGA 엔지니어가 같은 팀에 있습니다.[2]",
+  "env": "호손(캘리포니아) Raptor 조직, 리눅스·CI/CD 환경입니다.[1] 공개 연구용 장비(NIST AMMT)는 레이저 출력·위치를 10µs 마다 바꾸고 멜트풀을 초당 2만 장 찍는데,[7] 이 자리가 다루는 일의 빠르기를 짐작하게 합니다 {추론}.",
+  "oneline": "**웹이 아니라 기계를 움직이는 C++.** 실시간·하드웨어 연동이 중심이고, 학위 없이 C++ 실무 4년으로도 지원할 수 있지만 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Architect and develop high-performance C++ software for production-scale manufacturing systems",
+   "short": "로켓 엔진 부품을 찍어 내는 금속 3D 프린터를 '공장에서 하루 종일' 돌리는 C++ 프로그램을 설계하고 만드는 일.",
+   "why": "공고 소개는 이 팀이 Raptor 엔진용 **금속 적층 제조(3D 프린팅) 장비의 핵심 실시간 소프트웨어**를 만들고, 제어·데이터 수집·출력 논리(build logic)·현장 감시를 맡는다고 적었습니다.[1] 같은 팀 FPGA 공고도 같은 장비의 실시간 제어기를 만든다고 적었습니다.[2] SpaceX 는 2014년에도 SuperDraco 연소실을 금속 3D 프린터로 사내에서 설계·제작했고,[4] 2024년 공개한 Raptor 3 는 바깥에 붙던 유로를 몸체 안으로 넣는 등 겉모습을 크게 단순화했는데 업계지는 이 단순화에 금속 프린팅이 쓰였다고 봅니다.[6]",
+   "actually": {
+    "intro": "레이저 분말 베드 용융(LPBF — 얇게 깐 금속 가루를 레이저로 한 층씩 녹여 쌓는 방식) 장비의 소프트웨어는 보통 이렇게 나뉩니다. NIST 가 공개한 연구용 장비의 짜임이고, SpaceX 장비가 이대로인지는 공개되지 않았습니다.[7][9]",
+    "items": [
+     "**출력 논리(build logic)** — 3D 모델을 층으로 자르고, 층마다 레이저가 지나갈 길(윤곽선·채우기 선)과 출력·속도를 정한다.[9]",
+     "**스캔 명령 만들기** — 길을 10µs(10만 분의 1초)마다의 위치·출력 명령으로 잘게 쪼갠다. NIST 장비는 이 명령을 XY2-100 이라는 디지털 규격으로 거울(갈바노 스캐너)과 레이저에 보낸다.[9]",
+     "**층 반복** — 가루 깔기(리코터) → 레이저 → 바닥 내리기를 수천 번 되풀이한다. 한 부품이 며칠 걸린다 {추론}.",
+     "**감시·기록** — 층마다 표면 측정과 멜트풀(녹은 쇳물 웅덩이) 신호를 받아 저장하고 이상을 찾는다.[7]",
+     "**생산 규모** — 연구용 한 대가 아니라 여러 대가 생산 일정에 맞춰 도는 것이 공고가 말한 'production-scale' 이다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 층에 명령이 몇 개 나가나 (설명용 숫자)",
+     "body": "가로세로 20mm 사각형을 0.1mm 간격으로 채우고, 레이저가 1,000mm/s 로 움직이며, 명령을 10µs 마다 하나씩 보낸다고 놓았습니다. 한 층에 4초, 명령 40만 개입니다 — 이 명령이 하나도 늦거나 빠지면 안 되는 것이 '실시간'의 뜻입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "side, hatch, v, dt = 20.0, 0.1, 1000.0, 10e-6   # mm, mm, mm/s, s\nlines = int(side / hatch)\nlength = lines * side\nt = length / v\nprint(f\"줄 {lines}개, 총 {length:.0f} mm, {t:.1f} 초, 명령 {t/dt:,.0f} 개\")\n# 줄 200개, 총 4000 mm, 4.0 초, 명령 400,000 개"
+    }
+   ],
+   "how_far": "무엇을 찍을지(부품 설계)와 재료 조건은 설계·재료 엔지니어가 정합니다. 이 자리는 **장비가 그 명령을 빠르고 틀리지 않게, 며칠씩 멈추지 않고 실행하게** 하는 소프트웨어 구조를 맡습니다 {추론}. 최소선은 '한 층을 찍는 일'을 명령 만들기 → 실시간 실행 → 데이터 기록으로 나눠 그릴 수 있는 정도입니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    4,
+    6,
+    7,
+    9
+   ],
+   "study": [
+    "nist-ammt",
+    "nist-path",
+    "cpp-pro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement real-time control software, data acquisition pipelines, and monitoring algorithms",
+   "short": "레이저·거울을 정해진 시각에 움직이는 제어, 센서 값을 빠짐없이 모으는 길, 이상을 찾는 계산을 만드는 일.",
+   "why": "공고 소개가 맡을 칸으로 제어·데이터 수집·현장 감시(in-situ monitoring)를 꼽았습니다.[1] 금속 프린팅은 한 층의 작은 결함(구멍·덜 녹음)이 엔진 부품 전체를 못 쓰게 만들 수 있어 찍는 도중에 보는 것이 중요합니다 {추론}. NASA 의 LPBF 우주 부품 표준도 장비 보정과 공정 관리를 따로 요구합니다.[10]",
+   "actually": {
+    "intro": "NIST 연구용 LPBF 장비(AMMT)가 공개한 수치입니다 — 이 정도 빠르기의 일이라는 감을 잡는 용도입니다.[7][8]",
+    "items": [
+     "**제어 주기** — 레이저 출력과 위치를 10µs 마다 바꾼다.[7]",
+     "**데이터 수집** — 멜트풀을 초당 2만 장 찍는 고속 카메라 영상을 실시간으로 흘려보내고, 레이저 위치·출력 명령과 시각을 맞춰 저장한다.[7]",
+     "**층 단위 측정** — 층마다 가루를 깐 뒤와 녹인 뒤 표면 높이를 재 가루 두께를 본다.[7]",
+     "**되먹임 제어** — 다음 판은 FPGA 가 처리한 멜트풀 영상으로 레이저 출력을 바꾸며 100µs 안 응답을 목표로 한다.[8] 같은 SpaceX 팀이 FPGA 엔지니어를 따로 뽑는 것과 맞닿는다.[2]",
+     "**감시 알고리즘** — 신호가 평소 범위를 벗어난 자리를 층·좌표로 기록해 나중에 CT·검사 결과와 맞춰 본다 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "한 층에서 데이터가 흐르는 길 (NIST 장비 기준[7][9], SpaceX 구조는 비공개)",
+     "steps": [
+      "출력 파일 · 층별 길·출력",
+      "실시간 제어기 · 10µs 명령",
+      "레이저·거울",
+      "센서·카메라",
+      "수집 · 시각 맞춰 저장",
+      "감시 계산 · 경보"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "examples": [
+    {
+     "title": "멜트풀 밝기가 튀는 곳 찾기 (설명용 숫자)",
+     "body": "10µs 마다 밝기를 받는다고 놓고, 3200번째부터 30개(0.3ms) 동안 밝기를 15 올렸습니다. 직전 500개의 평균·표준편차로 5배 넘게 벗어나면 경보를 냅니다. 30개 중 앞쪽 9개만 잡혔습니다 — 튄 값이 기준 창에 섞이면 기준이 따라 올라가 뒤를 놓친다는 것이 실제 감시 코드에서 고민할 점입니다 {추론}. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nsig = 100 + rng.normal(0, 2.0, 5000)\nsig[3200:3230] += 15\nw, flags = 500, []\nfor i in range(w, sig.size):\n    win = sig[i-w:i]\n    if (sig[i] - win.mean()) / win.std() > 5:\n        flags.append(i)\nprint(f\"경보 {len(flags)}건, 처음 {flags[0]} 마지막 {flags[-1]}\")\n# 경보 9건, 처음 3200 마지막 3212"
+    }
+   ],
+   "how_far": "어떤 신호가 '이상'인지의 기준은 재료·공정 엔지니어와 같이 정합니다 {추론}. 이 자리는 **신호를 늦지 않게 받고, 레이저 위치·출력과 시각을 맞춰 저장하고, 정해진 계산을 시간 안에 돌리는 것**까지 책임집니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    7,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "nist-ammt",
+    "cpp-concurrency",
+    "kernel-rt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with controls, automation, and hardware engineers to integrate software with motion systems, sensors, and laser hardware",
+   "short": "모터·센서·레이저를 만드는 엔지니어와 붙어 앉아, 소프트웨어가 그 장치들을 실제로 움직이게 잇는 일.",
+   "why": "같은 팀 FPGA 공고에도 이 줄이 그대로 있어, 소프트웨어·FPGA·제어·하드웨어가 한 장비를 같이 만드는 팀임을 알 수 있습니다.[2] SpaceX 는 사내 소프트웨어 개발자가 조립 라인 옆에서 공장 시스템을 만든다고 2021년 인터뷰에서 말했습니다 — 다른 팀 이야기입니다.[11]",
+   "actually": {
+    "items": [
+     "**운동 계통(motion)** — 가루를 까는 리코터, 바닥판을 내리는 축, 거울 두 장(갈바노 스캐너). 축 제어기에 위치·속도 명령을 보낸다 {추론}.",
+     "**레이저** — 켜고 끄는 시각과 출력 명령을 거울 움직임에 맞춘다. NIST 는 출력 파일을 거울·레이저 명령으로 바꿔 함께 보내는 짜임을 공개했다.[9]",
+     "**센서** — 산소 농도(녹는 금속이 타지 않게 비활성 기체를 채운다), 온도, 카메라·광 다이오드 {추론}.",
+     "**시각 맞추기** — 같은 순간의 일을 서로 다른 장치의 시계로 기록하므로, 시각을 맞추는 일이 통합의 큰 몫이다. NIST 장비도 감시 데이터를 레이저 명령과 시각 맞춰 저장한다.[7]"
+    ]
+   },
+   "how_far": "장치를 고르고 배선하는 것은 하드웨어·자동화 엔지니어 몫입니다. 이 자리는 **장치 설명서의 통신 규격을 읽고 드라이버·인터페이스를 짜고, 실물 앞에서 신호를 같이 재며 고치는 것**까지입니다 {추론}.",
+   "refs": [
+    2,
+    7,
+    9,
+    11
+   ],
+   "study": [
+    "making-embedded",
+    "nist-path"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Continuously improve system reliability, speed, and quality through elegant software solutions",
+   "short": "장비가 덜 멈추고, 더 빨리 찍고, 더 좋은 부품이 나오도록 소프트웨어를 계속 고치는 일.",
+   "why": "공고는 이 팀의 일이 '생산 속도와 품질에 바로 영향을 준다'고 소개했습니다.[1] 프린터 한 대가 멈추면 그 부품을 기다리는 엔진 생산이 늦어집니다 {추론}.",
+   "actually": {
+    "items": [
+     "**신뢰성** — 며칠 걸리는 출력 도중 프로그램이 죽으면 부품을 버린다. 그래서 죽지 않는 구조, 죽어도 이어 찍는 구조가 필요하다 {추론}. SpaceX 비행 소프트웨어 팀도 프로세스를 죽이지 않고 버티는 쪽을 원칙으로 말했다 — 다른 팀 이야기다.[13]",
+     "**속도** — 거울이 멈췄다 도는 지연, 레이저를 켜고 끄는 지연을 줄이는 경로 순서와 명령 다듬기. NIST 논문이 레이저·거울의 움직임을 고려한 출력·속도 명령을 다룬다.[9]",
+     "**품질** — 같은 조건으로 다시 찍으면 같은 결과가 나오게 명령·설정을 판으로 관리한다 {추론}. NASA 표준은 승인된 공정 조건을 묶어 관리하게 한다.[10]",
+     "**지표** — 2013년 SpaceX 항전 리드는 지표를 코드 판과 함께 저장하고 실패마다 새 지표를 더한다고 발표했다 — 다른 팀 이야기다.[14]"
+    ]
+   },
+   "how_far": "한 번 크게 고치는 것보다 **멈춘 원인을 기록에서 찾아 하나씩 없애는 일**이 중심입니다 {추론}. 숫자(가동률, 층당 시간, 불량률)로 전후를 보여 줄 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    10,
+    13,
+    14
+   ],
+   "study": [
+    "gtest",
+    "real-time-cpp"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in design reviews, code reviews, and architecture discussions to maintain exceptional code quality and best practices",
+   "short": "설계·코드를 서로 검토하며 품질 기준을 지키는 일 — 장비를 움직이는 코드라 한 줄 실수가 비싸다.",
+   "why": "SpaceX 는 티켓을 맡은 엔지니어가 재현·수정·리뷰·병합 뒤 시험 확인까지 책임지고, 자체 CI 에서 한 달 약 100만 번 빌드를 돌린다고 2021년에 말했습니다 — 다른 팀 이야기입니다.[12]",
+   "actually": {
+    "items": [
+     "**실시간 경로 규칙** — 제어 주기 안에서 메모리를 새로 잡거나 잠금을 오래 쥐지 않는다. 비행체 C++ 규칙(록히드 마틴)은 초기화 뒤 동적 할당을 금지한다 — 다른 회사 규칙이다.[24]",
+     "**설계 검토** — 스레드 구성, 데이터가 지나는 큐, 실패했을 때의 동작을 그림으로 놓고 본다 {추론}.",
+     "**시험** — 장비 없이 돌릴 수 있는 가짜 장치(시뮬레이터)로 단위 시험을 붙인다 {추론}."
+    ]
+   },
+   "how_far": "리뷰에서 '왜 이렇게 짰나'를 설명하고, 남의 코드에서 경쟁 상태·객체 수명·실시간 경로의 메모리 할당 같은 위험을 짚을 수 있으면 됩니다 {추론}.",
+   "refs": [
+    12,
+    24
+   ],
+   "study": [
+    "gtest",
+    "emcpp-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide first-principles solutions to production engineering challenges, rapidly iterating from concept to deployed software",
+   "short": "생산 현장 문제를 남의 방식 흉내 대신 원리부터 따져 풀고, 아이디어를 빠르게 장비에 올려 보는 일.",
+   "why": "'제1원리(first principles)'는 남들이 하는 방식이 아니라 물리·비용의 기본부터 다시 따지라는 뜻으로 SpaceX 공고에 자주 나오는 말입니다 {추론}. 머스크는 2024년 Raptor 3 를 공개하며 SpaceX 의 금속 3D 프린팅 기술이 세계에서 가장 앞섰다는 점이 잘 알려지지 않았다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**예** — 층당 시간이 길면 '레이저가 실제로 녹이는 시간'과 '거울 이동·기다림'을 나눠 재고, 줄일 수 있는 쪽부터 손댄다 {추론}.",
+     "**빠른 배포** — 장비에 새 판을 올리고, 문제가 생기면 바로 이전 판으로 돌아갈 수 있게 해 둔다 {추론}.",
+     "**사내 기술** — SpaceX 는 2024년 금속 프린터 회사 Velo3D 의 기술을 사내 운영에 쓰는 비독점 라이선스를 샀다(라이선스 500만 달러 + 지원 300만 달러).[5] 남의 장비를 그대로 쓰기보다 소프트웨어를 직접 고쳐 쓰는 방향으로 보인다 {추론}."
+    ]
+   },
+   "how_far": "장비 설계를 바꾸는 결정은 팀이 같이 합니다. 이 자리는 **문제를 숫자로 재고, 작게 고쳐 바로 장비에서 시험하고, 되면 퍼뜨리는 주기**를 빠르게 돌리는 것입니다 {추론}.",
+   "refs": [
+    5,
+    6
+   ],
+   "study": [
+    "nist-ammt"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or related STEM discipline and 2+ years of professional software development experience; OR 4+ years of professional C++ development experience in lieu of a degree",
+   "short": "이공계 학사 + 실무 개발 2년, 또는 학위 없이 C++ 실무 4년 — 학위가 없어도 길이 열려 있다.",
+   "why": "같은 팀 FPGA 공고도 같은 문장입니다(전공에 전기공학이 들어갈 뿐).[2] 학위 대신 경력을 받아 주는 길은 같은 Raptor 조직의 SRE 공고에도 있습니다.[3]",
+   "how_far": "'professional'은 회사에서 남이 쓰는 코드를 만든 경력입니다. 학위 없이 4년 길로 가려면 그 4년이 **C++** 이어야 한다는 점이 다릅니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong experience writing production-grade, high-performance C++ code",
+   "short": "실제 장비·서비스에서 도는, 빠르고 안 죽는 C++ 을 짜 본 경험이 많아야 한다.",
+   "why": "장비 제어·데이터 수집이 10µs 단위로 돌아가는 일이라[7] 언어가 메모리와 시간을 직접 다룰 수 있어야 합니다 {추론}. SpaceX 드래곤 비행 소프트웨어도 대부분 C++ 이라고 2021년 인터뷰에서 말했습니다 — 다른 팀 이야기입니다.[13]",
+   "actually": {
+    "items": [
+     "**production-grade** — 시험이 붙고, 로그가 남고, 오류를 삼키지 않고, 며칠을 돌아도 메모리가 늘지 않는 코드 {추론}.",
+     "**high-performance** — 데이터 배치(캐시)·복사 줄이기·잠금 없는 큐로 카메라 영상 같은 큰 데이터를 늦지 않게 넘기기 {추론}.",
+     "**실시간과 빠름은 다르다** — 평균이 빠른 것보다 '가장 늦은 한 번'이 기한 안인 것이 중요하다. 리눅스 실시간 기능(PREEMPT_RT)은 6.12 부터 본체에 들어갔다.[15]"
+    ]
+   },
+   "level": {
+    "basic": "클래스·RAII(객체 수명으로 자원 정리)·스마트 포인터·STL 컨테이너·참조와 값",
+    "work": "이동 의미론·템플릿·std::thread/atomic·프로파일러로 병목 찾기·정의되지 않은 동작 피하기",
+    "team": "제어 주기 안에서 할당·잠금 없이 짜기, 스레드 사이 큐, 며칠 도는 프로그램의 메모리 누수 0 {추론}"
+   },
+   "how_far": "면접에서는 보통 직접 짠 코드의 성능 문제를 어떻게 재고 고쳤는지를 묻습니다 {추론}. 수치(지연·처리량의 전후)를 가져가면 좋습니다 {추론}.",
+   "refs": [
+    7,
+    13,
+    15
+   ],
+   "study": [
+    "emcpp-ko",
+    "cpp-pro",
+    "cpp-concurrency",
+    "real-time-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with modern CI/CD tools and Linux environments",
+   "short": "코드를 올리면 자동으로 빌드·시험·배포되는 도구(CI/CD)와 리눅스에서 일해 본 경험.",
+   "why": "SpaceX 는 자체 CI 에서 한 달 약 100만 번 빌드를 돌린다고 했습니다.[12] 2013년 발표에서 SpaceX 항전 리드는 팰컨·드래곤의 비행 컴퓨터가 리눅스이고, 커널 판을 골라 고정한 뒤 지연을 시험한다고 말했습니다 — 다른 팀 이야기입니다.[14]",
+   "actually": {
+    "items": [
+     "**빌드** — CMake 로 여러 장비·운영체제 판을 빌드한다.[27]",
+     "**시험** — 장비 없이 도는 단위 시험을 매 커밋마다 {추론}.",
+     "**배포** — 공장 장비에 새 판을 올리고 되돌리는 절차 {추론}.",
+     "**리눅스** — 실시간 스레드 우선순위, CPU 고정, gdb·perf 로 원인 찾기.[15]"
+    ]
+   },
+   "how_far": "CI 파이프라인을 처음부터 짓는 것보다, **C++ 프로젝트에 빌드·시험을 자동으로 거는 설정을 쓸 줄 알고, 리눅스에서 디버거·성능 도구를 다룰 줄 아는 것**이 최소선입니다 {추론}.",
+   "refs": [
+    12,
+    14,
+    15,
+    27
+   ],
+   "study": [
+    "cmake-docs",
+    "gtest",
+    "kernel-rt"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+   "short": "미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다 — 로켓 기술이 수출 통제 대상이라서.",
+   "why": "미국 무기 수출 규정(ITAR)은 통제 기술 자료를 미국 안에 있는 외국인에게 보여 주는 것도 수출로 봅니다.[17] 로켓 엔진 부품의 제조 공정은 그 대상이라 지원 자격을 막습니다 {추론}.",
+   "how_far": "한국 국적만 있다면 현실적으로 지원이 어렵습니다. 허가를 받을 수 있으면 된다고 공고가 열어 두었지만 회사가 신청할지는 공고에 없습니다.[1]",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[18]",
+   "refs": [
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[19]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with real-time or embedded systems development",
+   "short": "정해진 시간 안에 반드시 끝나야 하는 프로그램이나, 장치 안에 들어가는 프로그램을 짜 본 경험.",
+   "why": "공개 연구용 장비는 레이저·거울 명령을 10µs 마다 바꿉니다.[7] 명령이 늦으면 레이저가 한 자리에 오래 머물러 쇳물이 과열되거나 덜 녹은 자리가 생깁니다 {추론}.",
+   "actually": {
+    "items": [
+     "**경성 vs 연성 실시간** — 기한을 넘기면 실패인지(경성), 조금 나빠질 뿐인지(연성) 나눈다.[16]",
+     "**누가 기한을 지키나** — 10µs 명령 자체는 FPGA·전용 보드가 내보내고, CPU 쪽 C++ 은 그보다 앞서 명령을 채워 두는 일을 맡는 짜임이 흔하다 {추론}. 같은 팀에 FPGA 자리가 따로 있다.[2]",
+     "**임베디드** — 메모리가 작고 운영체제가 없거나 얇은 장치에서 하드웨어 레지스터를 직접 다룬다.[16]"
+    ]
+   },
+   "how_far": "'실시간 운영체제 위에서 주기 작업을 짜고 흔들림(지터)을 재 본 경험' 하나면 이야기할 거리가 됩니다 {추론}. 내 PC 리눅스의 최악 지연을 재 보는 것부터 시작할 수 있습니다.[15]",
+   "refs": [
+    2,
+    7,
+    15,
+    16
+   ],
+   "study": [
+    "real-time-cpp",
+    "making-embedded",
+    "kernel-rt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with libraries such as QT, Boost, VTK, CUDA, or build tools like CMake",
+   "short": "화면(Qt), 범용 부품(Boost), 3D 시각화(VTK), GPU 계산(CUDA), 빌드(CMake) 중 써 본 것이 있으면 좋다.",
+   "why": "공고가 이름을 든 도구들은 각자 쓰임이 있습니다. 장비 조작 화면, 층별 결과 보기, 카메라 영상 같은 큰 데이터의 빠른 계산이 이 팀의 일(제어·데이터 수집·감시)에 들어 있습니다.[1] 어디에 어떻게 쓰는지는 공개되지 않았습니다 {추론}.",
+   "actually": {
+    "intro": "이 장비에 쓰일 만한 곳입니다 — 쓰임은 모두 {추론} 이고, 도구 설명은 각 공식 문서입니다.",
+    "items": [
+     "**Qt** — 장비 운전자 화면(출력 시작·멈춤, 층 진행, 경보). 여러 운영체제에서 도는 C++ 화면 도구다.[25]",
+     "**VTK** — 층을 쌓은 3D 모양 위에 감시 신호를 색으로 칠해 결함 자리를 보여 주기. 과학 데이터 3D 시각화 라이브러리다.[26]",
+     "**CUDA** — 초당 수만 장 카메라 영상을 GPU 로 바로 처리.[28]",
+     "**Boost** — 네트워크·자료구조 같은 C++ 표준 밖 부품 모음.[29]",
+     "**CMake** — 위 라이브러리들을 엮어 여러 판으로 빌드.[27]"
+    ]
+   },
+   "how_far": "다섯 개를 다 알 필요는 없습니다. **CMake 로 외부 라이브러리 하나를 엮은 작은 프로젝트**를 직접 짜 본 정도면 이야기가 됩니다 {추론}.",
+   "refs": [
+    1,
+    25,
+    26,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "qt-docs",
+    "vtk-docs",
+    "cuda-guide",
+    "cmake-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with microcontrollers, FPGAs, or hardware-software integration",
+   "short": "마이크로컨트롤러·FPGA 를 다뤄 봤거나, 소프트웨어를 실제 하드웨어에 붙여 본 경험.",
+   "why": "같은 팀이 FPGA 엔지니어를 따로 뽑고, 그 공고는 SpaceX 가 설계한 하드웨어의 펌웨어와 이더넷·UDP 패킷 처리, 제어 알고리즘을 적었습니다.[2] C++ 쪽은 그 FPGA 와 데이터를 주고받는 반대편입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**경계 정하기** — 무엇을 FPGA 가(마이크로초 단위 명령·신호 처리), 무엇을 CPU 가(경로 계산·기록·화면) 맡을지 나눈다 {추론}.",
+     "**데이터 주고받기** — FPGA 가 보내는 측정값을 받는 C++ 수신기. 같은 팀 FPGA 공고가 이더넷·IPv4·UDP·TCP 를 꼽았다.[2]",
+     "**보정** — 명령한 위치와 실제 빔 위치의 차이를 재서 고친다. NIST 는 거울 위치 보정과 빔 위치·출력 확인 방법을 연구로 냈다.[9]"
+    ]
+   },
+   "how_far": "FPGA 를 직접 설계할 필요는 없고, **FPGA·마이크로컨트롤러가 보낸 패킷을 C++ 로 받아 풀고, 타이밍 문제를 오실로스코프·로그로 같이 찾을 수 있는 정도**면 됩니다 {추론}.",
+   "refs": [
+    2,
+    9
+   ],
+   "study": [
+    "making-embedded"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in manufacturing systems, controls software, or additive manufacturing processes (laser powder bed fusion or similar)",
+   "short": "공장 설비·제어 소프트웨어나 금속 3D 프린팅(레이저 분말 베드 용융)을 해 본 배경이 있으면 좋다.",
+   "why": "이 팀의 장비가 금속 적층 제조 장비이고,[1] 같은 팀 FPGA 공고도 같은 줄을 우대로 적었습니다.[2] LPBF 는 깔린 금속 가루를 레이저로 녹여 한 층씩 굳히는 방식입니다.[23]",
+   "actually": {
+    "items": [
+     "**공정 변수** — 레이저 출력, 움직이는 속도, 채우기 선 간격, 층 두께. 넷을 묶은 '체적 에너지 밀도'가 흔히 쓰는 첫 지표다 {추론}.",
+     "**결함** — 에너지가 모자라면 덜 녹은 틈, 넘치면 쇳물이 깊게 파이며 생기는 구멍(키홀) {추론}. NIST 도 키홀 방식 연구를 과제로 적었다.[8]",
+     "**품질 관리** — NASA 는 LPBF 우주 부품용 표준(MSFC-STD-3716)에서 장비 보정과 승인된 공정 관리를 요구한다.[10]",
+     "**되먹임** — 이번 층 측정으로 다음 층의 레이저 출력을 고치는 층 단위 제어, 쇳물 영상으로 바로 고치는 즉시 제어.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "체적 에너지 밀도와 출력 되먹임 (설명용 숫자)",
+     "body": "첫째 줄은 출력 285W·속도 960mm/s·간격 0.11mm·층 0.04mm 일 때의 에너지 밀도입니다. 아래는 1.5ms 뒤 가루가 두꺼워져 같은 출력에 덜 밝아지는 상황에서, 출력을 고정한 경우와 멜트풀 밝기로 출력을 고치는 PI 제어를 비교했습니다(밝기는 출력에 비례하고 200µs 늦게 따라간다고 놓음). 숫자는 가정이고 어떤 장비의 값도 아닙니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "P, v, h, layer = 285.0, 960.0, 0.11, 0.04\nprint(f\"체적 에너지 밀도 {P/(v*h*layer):.1f} J/mm^3\")\n\ntau, dt, target = 200e-6, 10e-6, 150.0\ndef run(kp, ki, P0=300.0, steps=300):\n    y, integ, out = 0.0, 0.0, []\n    for k in range(steps):\n        g = 0.5 if k < 150 else 0.4\n        e = target - y\n        integ += e * dt\n        P = P0 if kp == 0 else min(max(kp * e + ki * integ, 0.0), 400.0)\n        y += dt / tau * (g * P - y)\n        out.append(y)\n    return out\nfor name, kp, ki in [(\"출력 고정 300 W\", 0, 0), (\"PI 제어\", 2.0, 20000.0)]:\n    o = run(kp, ki)\n    print(f\"{name}: 1.5ms {o[149]:.1f} → 3ms {o[299]:.1f} (목표 {target:.0f})\")\n# 체적 에너지 밀도 67.5 J/mm^3\n# 출력 고정 300 W: 1.5ms 149.9 → 3ms 120.0 (목표 150)\n# PI 제어: 1.5ms 150.0 → 3ms 150.0 (목표 150)"
+    }
+   ],
+   "how_far": "공정 전문가가 될 필요는 없지만 **레이저 출력·속도·채우기 간격·층 두께가 쇳물에 들어가는 열을 정한다**는 정도의 말은 통해야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    8,
+    10,
+    23
+   ],
+   "study": [
+    "msfc-3716",
+    "nist-ammt",
+    "astrom-murray"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "C++ 로 장치·센서·모터를 직접 움직여 본 사람[1]",
+   "평균 속도보다 '가장 늦은 한 번'을 신경 쓰는 사람[7]",
+   "실물 장비 옆에서 오실로스코프·로그를 보며 디버깅하는 게 즐거운 사람 {추론}",
+   "3D 프린팅·공장 자동화에 관심이 있는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][17]",
+   "호손 근무다 — 원격 근무 이야기는 공고에 없다[1]",
+   "웹·앱 서버만 해 온 사람에게는 실시간·하드웨어 쪽이 낯설다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "10µs 마다 레이저 명령이 나가야 합니다. CPU 쪽 C++ 과 FPGA 쪽에 일을 어떻게 나누겠어요?",
+   "a": "실시간 제어와 하드웨어 연동 줄.[2][7]"
+  },
+  {
+   "q": "초당 2만 장 들어오는 카메라 영상을 놓치지 않고 저장·처리하려면 스레드와 큐를 어떻게 짜겠어요?",
+   "a": "데이터 수집 파이프라인 줄.[7]"
+  },
+  {
+   "q": "며칠 걸리는 출력 도중 프로그램이 죽었습니다. 어떻게 해야 부품을 버리지 않나요?",
+   "a": "신뢰성 개선 줄 {추론}"
+  },
+  {
+   "q": "제어 주기 안에서 new 나 mutex 를 쓰면 왜 문제가 되나요?",
+   "a": "실시간 C++ 규칙.[15][24]"
+  },
+  {
+   "q": "멜트풀이 갑자기 밝아졌습니다. 진짜 결함인지 센서 잡음인지 어떻게 가르나요?",
+   "a": "감시 알고리즘 줄.[7][8]"
+  }
+ ],
+ "resources": [
+  {
+   "id": "nist-ammt",
+   "title": "Additive Manufacturing Metrology Testbed (AMMT)",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/el/ammt",
+   "why": "공개된 LPBF 장비가 무엇을 몇 µs 마다 하는지(레이저 출력·위치 10µs, 멜트풀 초당 2만 장) 한 쪽에 정리돼 있다. 업무 ①②의 감을 잡는 첫 자료."
+  },
+  {
+   "id": "nist-path",
+   "title": "Laser Path Planning and Power Control Strategies for Powder Bed Fusion Systems",
+   "by": "Ho Yeung 외 · NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nist.gov/publications/laser-path-planning-and-power-control-strategies-powder-bed-fusion-systems",
+   "why": "출력 파일을 XY2-100 명령으로 바꿔 거울·레이저에 보내는 짜임 — 업무 ①과 우대 '하드웨어 연동'에서 C++ 이 맡을 칸이 보인다."
+  },
+  {
+   "id": "msfc-3716",
+   "title": "MSFC-STD-3716 · Standard for Additively Manufactured Spaceflight Hardware by Laser Powder Bed Fusion in Metals",
+   "by": "NASA Marshall Space Flight Center · 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/msfc/msfc-std-3716",
+   "why": "우주 부품을 LPBF 로 만들 때 장비 보정·공정 관리를 무엇까지 요구하나. 우대 '적층 제조' 줄에서 '품질'이 무슨 뜻인지."
+  },
+  {
+   "id": "emcpp-ko",
+   "title": "이펙티브 모던 C++",
+   "by": "스콧 마이어스 · 류광 옮김 · 인사이트 · 2015",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%EB%AA%A8%EB%8D%98%20C%2B%2B",
+   "why": "이동 의미론·스마트 포인터·람다·동시성 API 를 '어떻게 써야 안전한가'로. 자격 '실무 C++' 줄의 기본기."
+  },
+  {
+   "id": "cpp-pro",
+   "title": "전문가를 위한 C++",
+   "by": "마크 그레고리 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://product.kyobobook.co.kr/detail/S000201305611",
+   "why": "C++ 전체를 한국어로 훑는 두꺼운 참고서. 설계·메모리·성능·시험 장이 업무 ①과 자격 줄에 맞는다."
+  },
+  {
+   "id": "cpp-concurrency",
+   "title": "C++ Concurrency in Action (2판)",
+   "by": "Anthony Williams · Manning · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.manning.com/books/c-plus-plus-concurrency-in-action-second-edition",
+   "why": "스레드·원자 연산·잠금 없는 자료구조. 카메라·센서 데이터를 스레드 사이로 늦지 않게 넘기는 업무 ②의 기초."
+  },
+  {
+   "id": "real-time-cpp",
+   "title": "Real-Time C++ (4판)",
+   "by": "Christopher Kormanyos · Springer · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "why": "마이크로컨트롤러에서 C++ 로 실시간 코드를 짜는 법 — 우대 '실시간·임베디드' 줄."
+  },
+  {
+   "id": "making-embedded",
+   "title": "Making Embedded Systems (2판)",
+   "by": "Elecia White · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.oreilly.com/library/view/making-embedded-systems/9781098151539/",
+   "why": "하드웨어 설명서 읽기·드라이버·인터럽트·디버깅을 소프트웨어 개발자 눈높이로. 업무 ③과 우대 '하드웨어 연동' 줄."
+  },
+  {
+   "id": "kernel-rt",
+   "title": "Linux kernel docs · Real-time preemption",
+   "by": "kernel.org",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/core-api/real-time/index.html",
+   "why": "리눅스에서 실시간 스레드가 어떻게 동작하나(PREEMPT_RT). 자격 '리눅스'와 우대 '실시간' 줄."
+  },
+  {
+   "id": "cmake-docs",
+   "title": "CMake Documentation",
+   "by": "Kitware",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cmake.org/cmake/help/latest/",
+   "why": "C++ 프로젝트 빌드와 외부 라이브러리 엮기 — 우대 '도구' 줄과 자격 'CI' 줄."
+  },
+  {
+   "id": "gtest",
+   "title": "GoogleTest Primer",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/googletest/primer.html",
+   "why": "C++ 단위 시험의 기본. 장비 없이 도는 시험을 붙이는 업무 ④⑤."
+  },
+  {
+   "id": "qt-docs",
+   "title": "Qt Documentation",
+   "by": "The Qt Company",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://doc.qt.io/",
+   "why": "장비 운전자 화면을 C++ 로 만드는 도구. 우대 '라이브러리' 줄."
+  },
+  {
+   "id": "vtk-docs",
+   "title": "VTK Documentation",
+   "by": "Kitware",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.vtk.org/",
+   "why": "층별 감시 신호를 3D 모양에 칠해 보는 과학 시각화 라이브러리. 우대 '라이브러리' 줄."
+  },
+  {
+   "id": "cuda-guide",
+   "title": "CUDA C++ Programming Guide",
+   "by": "NVIDIA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html",
+   "why": "카메라 영상 같은 큰 데이터를 GPU 로 처리하는 법. 우대 '라이브러리' 줄."
+  },
+  {
+   "id": "astrom-murray",
+   "title": "Feedback Systems: An Introduction for Scientists and Engineers (2판)",
+   "by": "Karl J. Åström · Richard M. Murray · Princeton University Press",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://fbswiki.org/",
+   "why": "PI·PID 와 안정성을 무료로. 멜트풀 신호로 레이저 출력을 고치는 되먹임(우대 '제어 소프트웨어')의 바탕."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "1. 장비가 무엇을 하는지 알기",
+   "time": "1주",
+   "goal": "LPBF 장비의 한 층 주기(가루 깔기 → 레이저 → 내리기)와 명령·데이터의 흐름을 그림으로 설명할 수 있다.",
+   "task": "NIST AMMT 자료를 읽고, 위 풀이의 '한 층 데이터 흐름'을 내 말로 다시 그린다. 20mm 사각형 한 층의 명령 수를 속도·간격을 바꿔 가며 표로 만든다.",
+   "resources": [
+    "nist-ammt",
+    "nist-path",
+    "msfc-3716"
+   ]
+  },
+  {
+   "title": "2. 실무 C++ 다지기",
+   "time": "4~6주",
+   "goal": "RAII·이동·스마트 포인터·스레드를 써서 메모리가 새지 않는 다중 스레드 프로그램을 짠다.",
+   "task": "가상 센서 스레드가 10µs 마다 값을 넣고 기록 스레드가 파일로 쓰는 프로그램을 잠금 없는 원형 큐로 짠다. 1시간 돌려 놓친 값 0개·메모리 증가 0 을 확인한다.",
+   "resources": [
+    "cpp-pro",
+    "emcpp-ko",
+    "cpp-concurrency"
+   ]
+  },
+  {
+   "title": "3. 실시간과 하드웨어",
+   "time": "3~4주",
+   "goal": "리눅스에서 주기 작업의 최악 지연을 재고 줄일 수 있고, 장치 패킷을 C++ 로 받아 풀 수 있다.",
+   "task": "내 PC 리눅스에서 주기 스레드의 지연을 재고 실시간 우선순위·CPU 고정 전후를 비교한다. 마이크로컨트롤러 보드가 UDP 로 보내는 가짜 측정값을 C++ 로 받아 시각을 맞춰 저장한다.",
+   "resources": [
+    "kernel-rt",
+    "real-time-cpp",
+    "making-embedded"
+   ]
+  },
+  {
+   "title": "4. 빌드·시험·화면",
+   "time": "2~3주",
+   "goal": "CMake 프로젝트에 단위 시험과 CI 를 걸고, 결과를 화면으로 보여 준다.",
+   "task": "2·3단계 코드를 CMake 로 묶고 GoogleTest 를 매 커밋마다 돌린다. Qt 로 진행 층·경보를 보여 주는 작은 운전 화면을, VTK 로 층별 신호를 3D 점구름으로 칠한 화면을 만든다.",
+   "resources": [
+    "cmake-docs",
+    "gtest",
+    "qt-docs",
+    "vtk-docs"
+   ]
+  },
+  {
+   "title": "5. 감시와 되먹임 (선택)",
+   "time": "계속",
+   "goal": "멜트풀 신호의 이상을 찾고, 신호로 레이저 출력을 고치는 제어를 시뮬레이션으로 보일 수 있다.",
+   "task": "풀이의 이상 감지·PI 예시를 C++ 로 옮기고, GPU(CUDA)로 영상 프레임의 평균 밝기를 구하는 단계를 붙인다. 이득을 바꿨을 때의 응답 차이를 보고서로 남긴다.",
+   "resources": [
+    "astrom-murray",
+    "cuda-guide",
+    "nist-ammt"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level I $120,000~$145,000 · Level II $140,000~$170,000** — 같은 팀 FPGA 공고보다 하한이 $5,000 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level I(하한~상한)",
+    "value": "$120,000 ~ $145,000",
+    "amount": 16500,
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 Level II(하한~상한)",
+    "value": "$140,000 ~ $170,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "다음 단계. 막대는 하한 [1]"
+   },
+   {
+    "label": "같은 팀 FPGA Engineer (Raptor) · L1",
+    "value": "L1 $125,000 ~ $160,000 · L2 $145,000 ~ $195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 적층 제조 장비의 실시간 제어기를 만드는 자리. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "Site Reliability Engineer (Raptor) · L1",
+    "value": "L1 $125,000 ~ $150,000 · L2 $145,000 ~ $175,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 Raptor 조직의 소프트웨어 자리. 막대는 L1 하한 [3]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·스톡옵션·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있습니다 [20]. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다. 같은 팀 FPGA 자리보다 범위가 조금 낮게 적혀 있는데, 이유는 공고에 없습니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 정책에 따른 유급 병가(법 기준 이상)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [22]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [21]. 공고 근무지는 'Hawthorne, CA'다 [1]. 장비가 놓인 공장이 이 단지 안인지는 공고에 없다 {추론}."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, C++ (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8598038002?gh_jid=8598038002",
+   "kind": "posting",
+   "date": "2026-12-13 처음 수집",
+   "note": "우리 수집본으로 읽음 — 팀 소개(Raptor 엔진용 금속 적층 제조 장비의 핵심 실시간 소프트웨어, 제어·데이터 수집·출력 논리·현장 감시), 업무 6·자격 3·우대 4, Level I $120k~145k · Level II $140k~170k, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · FPGA Engineer (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8963020002",
+   "kind": "posting",
+   "date": "2026-12 수집본",
+   "note": "같은 팀 — 금속 적층 제조 장비의 실시간 제어기, SpaceX 설계 하드웨어 펌웨어, Xilinx SoC·이더넷/UDP 패킷 처리·제어 알고리즘·LPBF 우대, L1 $125k~160k · L2 $145k~195k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8633999002",
+   "kind": "posting",
+   "date": "2026-12-12 수집",
+   "note": "같은 Raptor 조직 — 학위 대신 경력 길, L1 $125k~150k · L2 $145k~175k(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 4,
+   "title": "Digital Engineering · SpaceX Tests 3D Printed SuperDraco Thruster",
+   "url": "https://www.digitalengineering247.com/article/spacex-tests-3d-printed-superdraco-thruster",
+   "kind": "news",
+   "date": "2014",
+   "note": "SpaceX 발표를 옮긴 기사 — SuperDraco 연소실을 인코넬로 금속 레이저 소결(DMLS) 출력, 사내 설계·제작, 전 추력 연소 시험(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 5,
+   "title": "SEC EDGAR · Velo3D, Inc. Form 8-K (2024-09-12) — SpaceX 와의 IP License and Support Services Agreement",
+   "url": "https://www.sec.gov/Archives/edgar/data/1825079/000095017024106206/vldx-20240912.htm",
+   "kind": "reference",
+   "date": "2024-09",
+   "note": "SpaceX 에 사내 운영용 비독점·로열티 없는 라이선스, 라이선스료 500만 달러 + 지원 서비스 300만 달러(검색 결과의 공시 발췌로 확인)"
+  },
+  {
+   "n": 6,
+   "title": "TCT Magazine · SpaceX simplifies Raptor rocket engine – was it 3D printed?",
+   "url": "https://www.tctmagazine.com/additive-manufacturing-3d-printing-news/spacex-simplifies-raptor-rocket-engine-was-it-3d-printed-additive-manufacturing/",
+   "kind": "news",
+   "date": "2024-08",
+   "note": "Raptor 3 공개 — 2차 유로·재생 냉각을 몸체 안으로, 머스크가 X 에 SpaceX 의 금속 3D 프린팅이 세계에서 가장 앞섰다고 씀, 어떤 공정·장비인지는 밝히지 않음(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 7,
+   "title": "NIST · Additive Manufacturing Metrology Testbed (AMMT)",
+   "url": "https://www.nist.gov/el/ammt",
+   "kind": "reference",
+   "date": "2025-06 갱신",
+   "note": "다른 기관의 연구용 LPBF 장비 — 레이저 1,000W 두 대, 출력·위치 10µs 마다 갱신, 멜트풀 초당 2만 장 실시간 전송, 층마다 표면 측정, 감시 데이터를 명령과 시각 맞춰 저장"
+  },
+  {
+   "n": 8,
+   "title": "NIST · Advanced Machines, Monitoring, and Control for Additive Manufacturing",
+   "url": "https://www.nist.gov/programs-projects/advanced-machines-monitoring-and-control-additive-manufacturing",
+   "kind": "reference",
+   "date": "2026-05 갱신",
+   "note": "AMMT 2.0 — FPGA 로 처리한 멜트풀 영상으로 레이저 출력을 고치는 즉시 제어(100µs 안 응답), 층 단위 앞먹임 제어, 키홀 방식 연구"
+  },
+  {
+   "n": 9,
+   "title": "NIST · Laser Path Planning and Power Control Strategies for Powder Bed Fusion Systems (Yeung 외)",
+   "url": "https://www.nist.gov/publications/laser-path-planning-and-power-control-strategies-powder-bed-fusion-systems",
+   "kind": "reference",
+   "note": "출력 G-code 를 XY2-100(명령당 최대 100kHz) 명령으로 바꿔 거울·레이저에 보내는 짜임, 상용 장비도 비슷하나 경로·포장 소프트웨어는 비공개. 같은 연구진의 거울 보정·빔 동기 확인 연구(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "NASA · MSFC-STD-3716 Standard for Additively Manufactured Spaceflight Hardware by Laser Powder Bed Fusion in Metals",
+   "url": "https://standards.nasa.gov/standard/msfc/msfc-std-3716",
+   "kind": "reference",
+   "date": "2017-10",
+   "note": "금속 LPBF 우주 부품의 틀 — 짝 문서 MSFC-SPEC-3717 이 장비 보정·인력 교육·승인 공정을 다룸. NASA 의무 표준은 아님(검색 결과 요약으로 확인)"
+  },
+  {
+   "n": 11,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 인터뷰 — 사내 공장 소프트웨어, 조립 라인 옆 자리(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "책임 엔지니어(재현→수정→리뷰→병합 뒤 시험), 자체 CI 월 약 100만 빌드(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 13,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX rockets and starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — 대부분 C++, 프로세스를 죽이지 않기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 14,
+   "title": "LWN.net · ELC: SpaceX lessons learned",
+   "url": "https://lwn.net/Articles/540368/",
+   "kind": "news",
+   "date": "2013-03-06",
+   "note": "당시 항전 비행 소프트웨어 리드 발표 보도 — 비행 제어 리눅스, 커널 고정·지연 시험, 지표를 코드 판과 함께 저장(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 15,
+   "title": "Linux kernel docs · Real-time preemption",
+   "url": "https://docs.kernel.org/core-api/real-time/index.html",
+   "kind": "reference",
+   "note": "PREEMPT_RT — 6.12 부터 본체에 합쳐짐(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 16,
+   "title": "Christopher Kormanyos · Real-Time C++, 4th Edition (Springer)",
+   "url": "https://www.springer.com/978-3-662-62995-6",
+   "kind": "reference",
+   "date": "2021",
+   "note": "마이크로컨트롤러 실시간 C++"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 20,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 21,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 22,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 23,
+   "title": "Wikipedia · Selective laser melting",
+   "url": "https://en.wikipedia.org/wiki/Selective_laser_melting",
+   "kind": "reference",
+   "note": "레이저 분말 베드 용융 — 가루를 층으로 깔고 레이저로 녹여 쌓는 방식"
+  },
+  {
+   "n": 24,
+   "title": "Joint Strike Fighter Air Vehicle C++ Coding Standards",
+   "url": "https://www.stroustrup.com/JSF-AV-rules.pdf",
+   "kind": "reference",
+   "date": "2005",
+   "note": "다른 회사(록히드 마틴) 비행체 C++ 규칙 — 초기화 뒤 동적 할당 금지 등(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 25,
+   "title": "Qt Documentation",
+   "url": "https://doc.qt.io/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "VTK Documentation",
+   "url": "https://docs.vtk.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "CMake Documentation",
+   "url": "https://cmake.org/cmake/help/latest/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "NVIDIA · CUDA C++ Programming Guide",
+   "url": "https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Boost C++ Libraries",
+   "url": "https://www.boost.org/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "이 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 팀 FPGA 공고, 2014년 SuperDraco 프린팅 보도, 2024년 Raptor 3 공개 때 머스크의 글을 옮긴 기사, Velo3D 공시(SpaceX 가 산 라이선스), 2013·2021년 다른 SpaceX 소프트웨어 팀 인터뷰입니다. 장비 안의 짜임(10µs 명령·XY2-100·멜트풀 카메라)은 NIST 가 공개한 연구용 장비로 '보통 이런 것'을 보였고, SpaceX 장비가 그대로인지는 공개되지 않았습니다. 업계지 몇 곳은 접속이 막혀 검색 결과 요약으로 확인했습니다. 예시 숫자(출력·속도·간격·밝기)는 모두 설명용 가정이고 코드는 직접 돌렸습니다."
+}
