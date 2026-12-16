@@ -1,0 +1,800 @@
+{
+ "id": "spacex-xai-network-software-services",
+ "company": "SpaceX",
+ "role": "Software Engineer, Network Software & Services",
+ "team": "SpaceXSI(옛 xAI) · Network Software and Services for AI(nssAI)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946101002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 학습시키는 슈퍼컴퓨터 **Colossus** 의 GPU 네트워크를 사람 대신 **설치·설정·감시·자동 복구**하는 소프트웨어를 만드는 자리입니다. 쓰는 사람은 회사 안의 네트워크 엔지니어입니다.[1][4]",
+  "env": "GPU 수십만 장을 잇는 이더넷 망(NVIDIA Spectrum-X)이고, 2024년 외부 방문기로는 서버마다 GPU 8장, GPU 마다 400GbE 네트워크 카드가 붙습니다.[6] 이 망의 장비는 수만 대 단위입니다.[1][2][5] 손으로 한 대씩 만지는 것이 불가능한 크기라 '자동화 먼저'가 팀의 원칙입니다.[1]",
+  "oneline": "네트워크를 **코드로 다루는 백엔드 개발자**를 찾는 공고. 라우팅 알고리즘을 짜는 자리(같은 회사 C++ 공고)와 달리, 장비 수만 대를 관리하는 도구·서비스·지표가 주 무대입니다.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Building software and tools with extensive metrics coverage for some of the world’s largest GPU supercomputing network fabrics used for AI training and serving customer inference queries",
+   "short": "GPU 수십만 장을 잇는 망에서 모든 링크·스위치의 숫자를 빠짐없이 모으고 보여 주는 도구를 만드는 일.",
+   "why": "공고는 이 팀이 지표 수집·설정·무인 설치(zero-touch provisioning)·감시·자동 복구까지 네트워크 관리 전부를 맡는다고 적었습니다.[1] Colossus 는 GPU 20만 장 규모이고 모든 Grok 모델이 여기서 학습합니다.[4] NVIDIA 는 이 망이 세 층 스위치 구조에서 데이터 처리량 95% 를 유지했다고 발표했습니다(일반 이더넷이면 약 60%라는 것은 NVIDIA 의 주장).[5] 학습은 GPU 수천 장이 한꺼번에 주고받아 **링크 하나가 느려지면 전체가 기다립니다** — 그래서 지표의 빈틈이 곧 장애를 못 보는 자리가 됩니다.[10]",
+   "actually": {
+    "items": [
+     "**지표(metrics)** — 포트별 송수신 바이트·오류(CRC)·버려진 패킷·혼잡 신호 같은 숫자를 시간 순서로 모은다. 감시의 기본은 지연·트래픽·오류·포화 네 가지다.[11]",
+     "**스트리밍 수집** — 장비에 몇 분마다 묻는(SNMP 폴링) 대신, 장비가 값을 밀어 보내게 구독한다. 표준 예가 gNMI 의 Subscribe(값이 바뀔 때마다·일정 간격마다).[8]",
+     "**저장·질의** — 시계열 데이터베이스(Prometheus 같은 것)에 넣고, '지난 5분 사용률 상위 링크'처럼 묻는다.[15]",
+     "**쏠림 찾기** — 같은 스위치의 상향 링크 여러 개 중 일부만 꽉 차면 경로 나누기(ECMP)가 고르지 않다는 뜻. AI 학습 망에서 자주 보는 문제다.[10]",
+     "**학습·추론 둘 다** — 공고는 학습 망과 고객 추론 요청을 처리하는 망을 함께 적었다. 추론 쪽은 응답 시간이 고객에게 바로 보인다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "카운터 두 번 읽어 사용률·쏠림 계산하기",
+     "body": "인터페이스 카운터는 '지금까지 보낸 바이트 합계'라서 두 번 읽은 차이를 시간으로 나눠야 속도가 됩니다. 400G 상향 링크 4개 중 2개만 80% 인 경우입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "speed_gbps = 400\nt0 = {\"Ethernet1\": 9_000_000_000_000, \"Ethernet2\": 9_100_000_000_000, \"Ethernet3\": 8_900_000_000_000, \"Ethernet4\": 9_050_000_000_000}\nt1 = {\"Ethernet1\": 10_200_000_000_000, \"Ethernet2\": 9_400_000_000_000, \"Ethernet3\": 10_100_000_000_000, \"Ethernet4\": 9_350_000_000_000}\ndt = 30\nutil = {}\nfor p in t0:\n    gbps = (t1[p] - t0[p]) * 8 / dt / 1e9\n    util[p] = gbps / speed_gbps * 100\n    print(f\"{p}: {gbps:6.1f} Gbps  {util[p]:5.1f}%\")\navg = sum(util.values()) / len(util)\nworst = max(util, key=util.get)\nprint(f\"평균 {avg:.1f}%  최대 {worst} {util[worst]:.1f}%  쏠림 {util[worst]/avg:.2f}배\")\n# Ethernet1:  320.0 Gbps   80.0%\n# Ethernet2:   80.0 Gbps   20.0%\n# Ethernet3:  320.0 Gbps   80.0%\n# Ethernet4:   80.0 Gbps   20.0%\n# 평균 50.0%  최대 Ethernet1 80.0%  쏠림 1.60배"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "스위치 숫자가 경보·자동 복구가 되기까지",
+     "steps": [
+      "장비 · 스위치·NIC 가 카운터를 쌓는다",
+      "수집 · gNMI 구독·SNMP 로 값을 받는다",
+      "저장 · 시계열 DB 에 넣는다",
+      "질의·대시보드 · 사용률·오류·쏠림을 계산해 보여 준다",
+      "경보 · 기준을 넘으면 사람을 부른다",
+      "자동 복구 · 정해진 조치(포트 내리기·우회)를 코드가 한다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "어떤 숫자가 문제인지 판단하는 것은 네트워크 엔지니어와 같이 정합니다 {추론}. 개발자는 **빠짐없이·늦지 않게 모으고, 수만 대에서도 버티는 수집기와 저장 구조**를 맡습니다 {추론}. 최소선은 Prometheus 로 리눅스 장비 몇 대의 인터페이스 지표를 모아 사용률 대시보드와 경보 하나를 만들어 본 경험.",
+   "refs": [
+    1,
+    4,
+    5,
+    8,
+    10,
+    11,
+    15
+   ],
+   "study": [
+    "prometheus-docs",
+    "gnmi-spec",
+    "sre-book",
+    "meta-roce"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement IaC best practices, enhancing deployment pipelines, and ensuring robust, secure service delivery across our production environments",
+   "short": "네트워크 설정과 서비스를 코드(IaC)로 관리하고, 검토·단계 배포가 붙은 배포 길을 다듬는 일.",
+   "why": "장비가 수만 대면 손으로 고친 설정은 반드시 어긋납니다 {추론}. 페이스북은 운영자의 의도를 모델로 적어 두고, 그 모델에서 수만 대 장비의 설정을 만들어 단계적으로 배포하는 시스템(Robotron)을 공개했습니다 — 큰 사고를 막으려고 작은 단계부터 넓힌다고 적었습니다.[9] 같은 회사 C++ 네트워크 공고도 CI 와 철저한 시험·감시를 거친 배포를 요구합니다.[2]",
+   "actually": {
+    "items": [
+     "**IaC(Infrastructure as Code)** — 서버·망 설정을 코드 파일로 두고 git 으로 검토·이력을 관리한다. Terraform 이 대표 도구다.[13]",
+     "**의도 → 설정 생성** — '이 leaf 는 spine 4개와 BGP 로 붙는다' 같은 의도만 적고, 장비별 설정 문장은 템플릿이 만든다.[9][14]",
+     "**미리 보기(diff)** — 실제 장비 설정과 만들어진 설정의 차이를 먼저 보여 주고, 사람이 승인한 뒤 반영한다.[13]",
+     "**단계 배포** — 일부 장비부터 넣고 지표를 본 뒤 넓힌다. 실패율이 기준을 넘으면 멈춘다.[9]",
+     "**안전한 전달(secure)** — 배포 자격 증명을 코드에 두지 않고, 누가 무엇을 바꿨는지 남긴다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "의도에서 설정 만들고 실제와 차이 보기",
+     "body": "leaf-07 은 spine 4개·MTU 9216 이어야 하는데, 실제 설정은 spine 3개·MTU 1500 인 경우입니다. 같은 의도로 두 번 만들면 결과가 같아야(멱등) 안전합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import difflib\nintent = {\"leaf-07\": {\"asn\": 65107, \"uplinks\": [\"spine-1\", \"spine-2\", \"spine-3\", \"spine-4\"], \"mtu\": 9216}}\ndef render(name, d):\n    out = [f\"hostname {name}\", f\"router bgp {d['asn']}\"]\n    out += [f\"  neighbor {s} remote-as 65000\" for s in d[\"uplinks\"]]\n    out += [f\"interface default mtu {d['mtu']}\"]\n    return out\nrunning = [\"hostname leaf-07\", \"router bgp 65107\", \"  neighbor spine-1 remote-as 65000\",\n           \"  neighbor spine-2 remote-as 65000\", \"  neighbor spine-3 remote-as 65000\", \"interface default mtu 1500\"]\nwant = render(\"leaf-07\", intent[\"leaf-07\"])\ndiff = list(difflib.unified_diff(running, want, \"running\", \"intended\", lineterm=\"\", n=0))\nprint(\"\\n\".join(diff) if diff else \"변경 없음\")\nprint(\"두 번째 실행:\", \"변경 없음\" if want == render(\"leaf-07\", intent[\"leaf-07\"]) else \"?\")\n# --- running\n# +++ intended\n# @@ -6 +6,2 @@\n# -interface default mtu 1500\n# +  neighbor spine-4 remote-as 65000\n# +interface default mtu 9216\n# 두 번째 실행: 변경 없음"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "설정 한 줄이 수만 대에 닿기까지",
+     "steps": [
+      "의도 · 네트워크 엔지니어가 모델(어느 장비가 무엇과 붙나)을 고친다",
+      "생성 · 템플릿이 장비별 설정을 만든다",
+      "검토 · git 리뷰와 실제 설정과의 차이(diff)를 본다",
+      "시험 · 가상 장비·실험실에서 먼저 넣어 본다",
+      "단계 배포 · 1% → 10% → 전체, 지표가 나빠지면 멈춘다",
+      "확인 · 지표로 반영 결과를 본다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "'best practices' 를 새로 발명하기보다 **검토·미리 보기·단계 배포·되돌리기가 빠짐없이 붙은 길**을 만드는 것이 핵심입니다 {추론}. 최소선은 Terraform 이나 Ansible 로 무언가를 만들고, CI 에서 plan(미리 보기)을 띄워 리뷰한 뒤 적용해 본 경험.[13]",
+   "refs": [
+    2,
+    9,
+    13,
+    14
+   ],
+   "study": [
+    "tf-iac-ko",
+    "terraform-docs",
+    "netprog-book",
+    "robotron"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in an engineering or STEM discipline",
+   "short": "공학이나 이공계(STEM) 학사. 컴퓨터공학이 아니어도 된다는 뜻.",
+   "why": "같은 회사 네트워크 소프트웨어 공고들도 학사를 기본 조건으로 둡니다. C++ 네트워크 공고는 학위 대신 2년 경력을 받아 주기도 합니다.[2]",
+   "how_far": "전공보다 아래 '3년 넘는 네트워크 소프트웨어 경력'이 실제 거름망입니다 {추론}.",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of professional experience in software engineering, building and operating network software, services, or infrastructure (e.g., network automation, monitoring, or distributed systems)",
+   "short": "네트워크 자동화·감시·분산 시스템 같은 소프트웨어를 만들고 직접 운영해 본 3년 이상 경력.",
+   "why": "이 팀은 만든 도구를 직접 운영 환경에서 돌리고 고칩니다.[1] 그래서 '만들어 본' 것과 함께 '운영해 본(operating)' 경력을 같이 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**네트워크 자동화** — 설정 생성·배포, 장비 목록(인벤토리) 관리, 무인 설치 도구를 만든 경험.[14]",
+     "**감시(monitoring)** — 지표 수집기·경보·대시보드를 만들고 장애 때 그걸로 원인을 찾아 본 경험.[11]",
+     "**분산 시스템** — 여러 대가 나눠 일하는 서비스(큐·수집기·API)를 만들고, 일부가 죽어도 버티게 해 본 경험 {추론}."
+    ]
+   },
+   "how_far": "괄호 안 셋은 '예'입니다 — 셋 중 하나라도 실무로 깊게 했다면 맞습니다 {추론}. 경력 중 **실제 장애를 겪고 고친 이야기**를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "level": {
+    "basic": "Python·Go 같은 언어로 API 서버·수집기를 만들 수 있다",
+    "work": "운영 중인 서비스의 지표·경보·배포를 직접 맡아 봤다",
+    "team": "장비 수천~수만 대를 다루는 자동화·감시 시스템을 설계·운영해 봤다"
+   },
+   "refs": [
+    1,
+    11,
+    14
+   ],
+   "study": [
+    "netprog-book",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[17] 그래서 AI 인프라 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [
+    1,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[18]",
+   "refs": [
+    18
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[19]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    19
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep experience collaborating with network engineers daily using extensive knowledge of network topologies, physical and logical, and network protocols",
+   "short": "네트워크 엔지니어와 매일 같은 말로 일할 만큼 망 구조(물리·논리)와 프로토콜을 아는 것.",
+   "why": "이 팀의 고객은 회사 안의 네트워크 개발 엔지니어입니다.[1] 도구를 만들려면 그들이 말하는 'spine 3번 아래 leaf 쪽 BGP 세션이 흔들린다'를 바로 알아들어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**물리 구조** — 어느 스위치의 몇 번 포트가 어느 장비와 광케이블로 이어졌나. GPU 망은 leaf(서버 바로 위)·spine(그 위)·그 위 층으로 쌓는 fat-tree 꼴이 흔하다.[16][10]",
+     "**논리 구조** — 그 위에 얹는 경로 정보. 큰 데이터센터는 층마다 BGP 로 경로를 주고받는 설계를 많이 쓴다.[22]",
+     "**AI 학습 망의 프로토콜** — GPU 끼리 메모리를 직접 주고받는 RDMA 를 이더넷 위에서 돌리는 RoCEv2, 막힘을 막는 흐름 제어(PFC)·혼잡 제어.[10]",
+     "**크기 감 잡기** — 포트 k 개짜리 스위치로 만든 3층 fat-tree 는 서버 포트를 최대 k³/4 개 잇는다.[16]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스위치 포트 수로 망 크기 가늠하기",
+     "body": "2층(leaf-spine)은 k²/2, 3층 fat-tree 는 k³/4 포트까지 막힘 없이 이을 수 있습니다. GPU 10만 장이면 64포트 스위치로는 3층이 필요하다는 계산입니다(직접 돌린 출력, 실제 Colossus 구성은 공개되지 않음).",
+     "lang": "python",
+     "code": "for k in (64, 128):\n    two = k * k // 2\n    three = k ** 3 // 4\n    print(f\"{k}포트 스위치: 2층 leaf-spine 최대 {two:,} 포트, 3층 fat-tree 최대 {three:,} 포트\")\ngpus = 100_000\nk = 64\nleaves = -(-gpus // (k // 2))\nprint(f\"GPU {gpus:,}장 ÷ leaf 당 아래쪽 {k//2}포트 = leaf 스위치 {leaves:,}대\")\n# 64포트 스위치: 2층 leaf-spine 최대 2,048 포트, 3층 fat-tree 최대 65,536 포트\n# 128포트 스위치: 2층 leaf-spine 최대 8,192 포트, 3층 fat-tree 최대 524,288 포트\n# GPU 100,000장 ÷ leaf 당 아래쪽 32포트 = leaf 스위치 3,125대"
+    }
+   ],
+   "how_far": "라우팅을 설계하는 깊이까지는 아니어도, **토폴로지 그림을 보고 장애가 어디까지 번지나를 따질 수** 있어야 합니다 {추론}. 최소선은 BGP·ECMP·LLDP(이웃 장비 알아내기)·RDMA 가 각각 무슨 일을 하는지 설명할 수 있는 것.",
+   "refs": [
+    1,
+    10,
+    16,
+    22
+   ],
+   "study": [
+    "net-intro-ko",
+    "rfc7938",
+    "al-fares",
+    "meta-roce"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expert knowledge and proven history with designing scalable and reliable software from the ground up that can build and orchestrate tens of thousands of network devices at lightning speeds",
+   "short": "장비 수만 대를 빠르게 설치·설정하는 시스템을 처음부터 설계해 본 경험.",
+   "why": "공고가 적은 무인 설치(zero-touch provisioning)는 새 스위치를 랙에 꽂고 전원만 넣으면 스스로 이미지·설정을 받아 오게 하는 방식입니다.[1][7] Colossus 는 122일 만에 세우고 92일 만에 두 배로 키웠다고 회사가 밝혔습니다 — 그 속도면 장비 설치도 사람 손으로는 따라가지 못합니다.[4]",
+   "actually": {
+    "items": [
+     "**무인 설치** — 공장 초기 상태의 장비가 망에 붙으면 부팅 이미지·초기 설정·스크립트를 안전하게 받아 온다(IETF 표준 SZTP 는 이 과정의 위조 방지를 다룬다).[7]",
+     "**동시 처리** — 수만 대에 한 대씩 보내면 몇 시간이 걸린다. 동시에 수백~수천 대씩 보내되 상한을 둔다.",
+     "**단계 확대·멈춤** — 앞 단계 실패율이 기준을 넘으면 자동으로 멈춘다.[9]",
+     "**모델 기반** — 장비 목록·연결·역할을 한 저장소에 두고 거기서 모든 작업을 만든다(페이스북 FBNet·Robotron).[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "2만 대에 동시 상한을 두고 단계별로 넣기",
+     "body": "한 대에 0.05초 걸린다고 가정하면 한 대씩은 1,000초, 동시 1,000대씩이면 1초 남짓입니다. 1% → 10% → 전체로 넓히며 실패율 1% 를 넘으면 멈춥니다(직접 돌린 출력, 실패 장비는 가정).",
+     "lang": "python",
+     "code": "import asyncio, time\nN, LAT, LIMIT = 20_000, 0.05, 1000\nasync def push(dev, sem):\n    async with sem:\n        await asyncio.sleep(LAT)\n        return dev % 997 != 0\nasync def main():\n    sem = asyncio.Semaphore(LIMIT)\n    done, fails = 0, 0\n    t = time.perf_counter()\n    for frac in (0.01, 0.10, 1.0):\n        upto = int(N * frac)\n        res = await asyncio.gather(*(push(d, sem) for d in range(done, upto)))\n        fails += res.count(False)\n        rate = fails / upto\n        print(f\"{frac:>4.0%} 단계까지 {upto:,}대, 실패 {fails}대({rate:.2%})\")\n        if rate > 0.01:\n            print(\"실패율 1% 초과 — 멈춤\"); break\n        done = upto\n    print(f\"걸린 시간 {time.perf_counter()-t:.1f}초 (한 대씩이면 {N*LAT:,.0f}초)\")\nasyncio.run(main())\n#   1% 단계까지 200대, 실패 1대(0.50%)\n#  10% 단계까지 2,000대, 실패 3대(0.15%)\n# 100% 단계까지 20,000대, 실패 21대(0.10%)\n# 걸린 시간 1.4초 (한 대씩이면 1,000초)"
+    }
+   ],
+   "how_far": "'from the ground up' — 남이 만든 도구를 쓴 경험보다 **처음부터 설계해 본 경험**을 묻습니다 {추론}. 최소선은 가상 스위치(컨테이너 랩) 수십 대에 설정을 동시에 넣고, 실패 처리·재시도·되돌리기까지 붙여 본 작은 시스템.",
+   "refs": [
+    1,
+    4,
+    7,
+    9
+   ],
+   "study": [
+    "robotron",
+    "rfc8572",
+    "netprog-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to thrive in ambiguity, creating metrics that will help prioritize the focus of the team and your own",
+   "short": "할 일이 정해지지 않은 상태에서 '무엇부터 할지' 정할 숫자를 스스로 만드는 능력.",
+   "why": "자동화할 일은 끝이 없어서, 어느 장애·어느 수작업이 가장 비싼지 숫자로 보여야 순서가 정해집니다 {추론}. 구글 SRE 는 목표 신뢰도(SLO)와 남은 실패 허용량(error budget)으로 '기능을 더할지, 안정화할지'를 정하라고 권합니다.[12]",
+   "actually": {
+    "items": [
+     "**영향 × 빈도** — 장애 종류마다 '몇 번 × GPU 몇 장에 영향'을 곱해 줄 세운다(아래 예).",
+     "**수작업 시간** — 사람이 손으로 한 작업을 횟수·시간으로 세면 자동화 순서가 나온다 {추론}.",
+     "**SLO** — '학습 작업이 망 때문에 멈춘 시간 월 0.1% 이하' 같은 목표를 두고 남은 허용량을 본다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "장애를 GPU 영향으로 줄 세우기",
+     "body": "가장 자주 나는 CRC 오류가 아니라, 덜 나도 GPU 를 많이 멈추는 PFC 폭주가 맨 위로 옵니다(숫자는 가정, 직접 돌린 출력).",
+     "lang": "python",
+     "code": "issues = [\n    (\"광 모듈 CRC 오류\", 38, 2),\n    (\"스위치 펌웨어 재부팅\", 3, 512),\n    (\"설정 누락 MTU 1500\", 6, 64),\n    (\"PFC 일시정지 폭주\", 11, 256),\n]\nrows = [(n, c * g, c, g) for n, c, g in issues]\nfor n, gh, c, g in sorted(rows, key=lambda r: -r[1]):\n    print(f\"{n:<16} 주당 {c:>3}회 × GPU {g:>5}장 = {gh:>7,.0f} GPU·회\")\n# PFC 일시정지 폭주      주당  11회 × GPU   256장 =   2,816 GPU·회\n# 스위치 펌웨어 재부팅      주당   3회 × GPU   512장 =   1,536 GPU·회\n# 설정 누락 MTU 1500   주당   6회 × GPU    64장 =     384 GPU·회\n# 광 모듈 CRC 오류      주당  38회 × GPU     2장 =      76 GPU·회"
+    }
+   ],
+   "how_far": "숫자를 만드는 데서 끝나지 않고 **그 숫자로 팀의 다음 일을 설득**하는 것까지입니다 {추론}. 면접에서는 '무엇을 재서 무엇을 먼저 했고 결과가 어땠나'를 한 사례로 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    12
+   ],
+   "study": [
+    "sre-workbook-slo"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "백엔드 개발자인데 네트워크 장비·패킷 얘기가 재미있는 사람",
+   "같은 일을 두 번 손으로 하면 스크립트부터 짜는 사람",
+   "대시보드의 숫자 하나가 틀리면 끝까지 수집 경로를 따라가 보는 사람",
+   "네트워크 엔지니어를 '고객'으로 두고 도구를 만드는 것이 즐거운 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][17]",
+   "망 지식과 대규모 소프트웨어 설계를 둘 다 요구한다[1]",
+   "회사가 대면 근무를 우선한다고 밝혔다[4]",
+   "팀의 기술 발표·글이 공개되지 않아 쓰는 도구를 미리 알 수 없다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "스위치 5만 대의 인터페이스 지표를 10초 간격으로 모으려면 수집기를 어떻게 나누겠습니까?",
+   "a": "구독(gNMI) 대 폴링, 수집기 샤딩, 수집 누락 자체를 경보로.[8][11]"
+  },
+  {
+   "q": "상향 링크 넷 중 둘만 꽉 찹니다. 무엇을 의심하고 어떤 지표로 확인하나요?",
+   "a": "ECMP 해시 쏠림, 흐름 수가 적은 AI 트래픽의 특성.[10]"
+  },
+  {
+   "q": "설정 변경이 1% 장비에서 실패율 3% 를 냈습니다. 배포 시스템은 무엇을 해야 하나요?",
+   "a": "자동 멈춤, 되돌리기, 실패 장비 모음과 원인 분류.[9]"
+  },
+  {
+   "q": "새 스위치 1,000대가 랙에 들어왔습니다. 사람 손 없이 서비스에 넣기까지의 단계를 설명해 보세요.",
+   "a": "DHCP·이미지·초기 설정·검증, 위조 장비 막기.[7]"
+  },
+  {
+   "q": "팀이 무엇부터 자동화해야 할지 정하는 숫자를 하나 만든다면?",
+   "a": "영향 × 빈도, 수작업 시간, SLO 와 error budget.[12]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Network Software & Services (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946101002?gh_jid=8946101002",
+   "kind": "posting",
+   "date": "2026-12-16 조회",
+   "note": "nssAI 팀 — 지표 수집·설정·무인 설치·감시·자동 복구, 자동화 우선 · 기본급 $180,000~$330,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer, Network (C++) (Seattle, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8955825002?gh_jid=8955825002",
+   "kind": "posting",
+   "date": "2026-12-16 조회",
+   "note": "Colossus Networking 팀 — GPU 수십만 장 데이터센터 망, 라우팅·트래픽 엔지니어링, 스위치 위 실시간 소프트웨어, CI 배포 · 학사 또는 2년 경력 · $140,000~$225,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Network Operations Engineer (SpaceXSI/Starlink) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959339002?gh_jid=8959339002",
+   "kind": "posting",
+   "date": "2026-12-16 조회",
+   "note": "스타링크망과 슈퍼컴퓨터 데이터센터 망 운영, 24시간 당번, Python·Bash 자동화 · $127,000~$152,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "멤피스 122일 건설 · 92일 만에 GPU 20만 장으로 두 배 · 모든 Grok 모델 학습 · 대면 근무 우선 · 사무실 팰로앨토·시애틀·멤피스·런던 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 5,
+   "title": "NVIDIA Newsroom · NVIDIA Ethernet Networking Accelerates World’s Largest AI Supercomputer, Built by xAI",
+   "url": "https://nvidianews.nvidia.com/news/spectrum-x-ethernet-networking-xai-colossus",
+   "kind": "news",
+   "date": "2024-10-28",
+   "note": "Colossus 가 Spectrum-X 이더넷 사용 · 세 층 망에서 흐름 충돌로 인한 지연·손실 없음, 처리량 95%(일반 이더넷 약 60% 는 NVIDIA 주장) · SN5600 스위치·BlueField-3 SuperNIC"
+  },
+  {
+   "n": 6,
+   "title": "ServeTheHome · Inside the 100K GPU xAI Colossus Cluster that Supermicro Helped Build",
+   "url": "https://www.servethehome.com/inside-100000-nvidia-gpu-xai-colossus-cluster-supermicro-helped-build-for-elon-musk/",
+   "kind": "news",
+   "date": "2024-10",
+   "note": "서버마다 GPU 8장, GPU 마다 400GbE NIC — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "RFC 8572 · Secure Zero Touch Provisioning (SZTP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8572",
+   "kind": "reference",
+   "date": "2019-04",
+   "note": "공장 초기 상태 장비가 사람 손 없이 부팅 이미지·초기 설정·스크립트를 안전하게 받는 방법"
+  },
+  {
+   "n": 8,
+   "title": "OpenConfig · gRPC Network Management Interface (gNMI) Specification",
+   "url": "https://www.openconfig.net/docs/gnmi/gnmi-specification",
+   "kind": "reference",
+   "note": "설정 조회·변경과 장비 → 수집기 텔레메트리 스트림, Subscribe 의 Once·Poll·Stream(값 바뀔 때·주기)"
+  },
+  {
+   "n": 9,
+   "title": "Meta Engineering · Robotron: Top-down network management at Facebook scale",
+   "url": "https://engineering.fb.com/2016/08/24/data-center-engineering/robotron-top-down-network-management-at-scale/",
+   "kind": "reference",
+   "date": "2016-08-24",
+   "note": "SIGCOMM 2016 · 의도 모델(FBNet)에서 수만 대 장비 설정 생성·배포·감시, 작은 단계부터 넓히는 배포"
+  },
+  {
+   "n": 10,
+   "title": "Meta Engineering · RoCE networks for distributed AI training at scale",
+   "url": "https://engineering.fb.com/2024/08/05/data-center-engineering/roce-network-distributed-ai-training-at-scale/",
+   "kind": "reference",
+   "date": "2024-08-05",
+   "note": "SIGCOMM 2024 논문 'RDMA over Ethernet for Distributed AI Training at Meta Scale' 요약 · RoCEv2·전용 백엔드망·토폴로지·라우팅·혼잡 제어·운영"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Workbook · Chapter 2 Implementing SLOs",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "kind": "reference",
+   "note": "SLO 와 error budget(100% − SLO), 예산으로 일의 순서를 정하는 정책"
+  },
+  {
+   "n": 13,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference",
+   "note": "코드로 인프라 정의, plan 으로 미리 보기 후 apply"
+  },
+  {
+   "n": 14,
+   "title": "Network Programmability and Automation, 2nd Edition (O'Reilly)",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "kind": "reference",
+   "date": "2023-08",
+   "note": "Oswalt·Adell·Lowe·Edelman — Linux·Python·Go·API·Git·템플릿·CI 로 망 자동화"
+  },
+  {
+   "n": 15,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference",
+   "note": "시계열 지표 수집·질의(PromQL)·경보"
+  },
+  {
+   "n": 16,
+   "title": "Al-Fares, Loukissas, Vahdat · A Scalable, Commodity Data Center Network Architecture (SIGCOMM 2008)",
+   "url": "http://ccr.sigcomm.org/online/files/p63-alfares.pdf",
+   "kind": "reference",
+   "date": "2008",
+   "note": "k 포트 스위치로 만든 fat-tree 가 k³/4 호스트를 막힘 없이 잇는다"
+  },
+  {
+   "n": 17,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 18,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 20,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 21,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 22,
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "kind": "reference",
+   "date": "2016-08",
+   "note": "Clos(leaf-spine) 구조에서 층마다 eBGP 로 경로를 주고받는 설계"
+  },
+  {
+   "n": 23,
+   "title": "SpaceX 채용 · Infrastructure Security Engineer, Bare Metal & Platform (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8956991002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 SpaceXSI 인프라 자리 · 기본급 $100,000~$198,000 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "SpaceXSI(옛 xAI) nssAI 팀의 기술 발표·블로그는 찾지 못했습니다. 회사 자료는 이 공고, 같은 회사 네트워크 소프트웨어·운영 공고, Colossus 소개 페이지, NVIDIA 의 Colossus 네트워크 발표입니다. 지표 수집·무인 설치·IaC·우선순위 숫자의 구체적 방법은 페이스북(Robotron)·메타(RoCE 논문)·구글 SRE·IETF·OpenConfig 같은 공개 문서로 \"보통 이런 것\"을 보였습니다. 예시의 장비 수·실패율·장애 횟수는 가정입니다.",
+ "resources": [
+  {
+   "id": "colossus",
+   "title": "Colossus",
+   "by": "SpaceXSI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://x.ai/colossus",
+   "why": "이 팀이 다룰 망이 얼마나 큰지(GPU 20만 장, 건설 속도) — 지원 전에 한 번 본다."
+  },
+  {
+   "id": "net-intro-ko",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 외",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "우대 첫 줄 '토폴로지·프로토콜'의 바탕 — 스위치·라우팅·이중화를 한국어로 처음부터."
+  },
+  {
+   "id": "netprog-book",
+   "title": "Network Programmability and Automation, 2nd Edition",
+   "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "why": "자격 '네트워크 자동화 경력'과 업무 'IaC' — Python·템플릿·API·Git·CI 로 망 설정을 다루는 법을 한 권에."
+  },
+  {
+   "id": "tf-iac-ko",
+   "title": "테라폼으로 시작하는 IaC",
+   "by": "김민수 · 김재준 · 이규석 · 이유종 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005244020",
+   "why": "업무 'IaC 모범 사례' — 코드로 인프라를 정의하고 plan·apply·상태 관리를 한국어로 익힌다."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform documentation",
+   "by": "HashiCorp",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "업무 '배포 파이프라인' — 모듈·상태·plan 을 CI 에 붙일 때 찾아보는 원본."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus Authors",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "업무 '지표 커버리지' — 지표를 모으고 PromQL 로 사용률·오류율을 계산하고 경보를 거는 기본기."
+  },
+  {
+   "id": "gnmi-spec",
+   "title": "gNMI Specification",
+   "by": "OpenConfig",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.openconfig.net/docs/gnmi/gnmi-specification",
+   "why": "업무 '지표 수집' — 수만 대 스위치에서 값을 구독으로 받는 표준. 수집기를 직접 짤 때 읽는다."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016(온라인 무료)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "자격 '서비스 운영 경력'의 언어 — 감시·경보·장애 대응·자동화를 구글이 어떻게 하는지."
+  },
+  {
+   "id": "sre-workbook-slo",
+   "title": "The Site Reliability Workbook · Implementing SLOs",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/implementing-slos/",
+   "why": "우대 '우선순위를 정할 지표 만들기' — SLO 와 error budget 으로 일의 순서를 정하는 법."
+  },
+  {
+   "id": "robotron",
+   "title": "Robotron: Top-down Network Management at Facebook Scale",
+   "by": "Sung · Tie · Wong · Zeng · SIGCOMM 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://research.facebook.com/file/4091898730929788/robotron_top-down_network_management_at_facebook_scale.pdf",
+   "why": "우대 '수만 대 장비를 만들고 다루는 시스템' 그 자체의 공개 사례 — 모델·설정 생성·배포·감시."
+  },
+  {
+   "id": "meta-roce",
+   "title": "RDMA over Ethernet for Distributed AI Training at Meta Scale",
+   "by": "Gangidi 외 · Meta · SIGCOMM 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/wp-content/uploads/2024/08/sigcomm24-final246.pdf",
+   "why": "업무 'GPU 슈퍼컴퓨팅 망' — AI 학습 망의 구조·혼잡·운영 문제를 실제 운영 회사가 쓴 글."
+  },
+  {
+   "id": "rfc7938",
+   "title": "RFC 7938 · Use of BGP for Routing in Large-Scale Data Centers",
+   "by": "IETF · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc7938",
+   "why": "우대 '논리 토폴로지·프로토콜' — leaf-spine 에 BGP 를 쓰는 이유와 꼴."
+  },
+  {
+   "id": "al-fares",
+   "title": "A Scalable, Commodity Data Center Network Architecture",
+   "by": "Al-Fares · Loukissas · Vahdat · SIGCOMM 2008",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "http://ccr.sigcomm.org/online/files/p63-alfares.pdf",
+   "why": "우대 '물리 토폴로지' — fat-tree 크기 계산(k³/4)의 원전."
+  },
+  {
+   "id": "rfc8572",
+   "title": "RFC 8572 · Secure Zero Touch Provisioning (SZTP)",
+   "by": "IETF · 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.rfc-editor.org/rfc/rfc8572",
+   "why": "공고 소개의 '무인 설치' — 새 장비가 스스로 설정을 받아 오게 하는 과정과 위조 방지."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "망을 말로 설명하기",
+   "time": "2~3주",
+   "goal": "leaf-spine 그림을 그리고 BGP·ECMP·LLDP·MTU 가 각각 무슨 일을 하는지 설명할 수 있다.",
+   "resources": [
+    "net-intro-ko",
+    "rfc7938",
+    "al-fares"
+   ],
+   "task": "containerlab 같은 가상 랩에 leaf 4대·spine 2대를 띄우고 eBGP 로 잇는다. 링크 하나를 내렸을 때 경로가 어떻게 바뀌는지 기록하고, 위 예제처럼 포트 수로 망 크기를 계산해 본다."
+  },
+  {
+   "title": "숫자 모으기",
+   "time": "2~3주",
+   "goal": "가상 랩 장비의 인터페이스 지표를 모아 사용률·오류·쏠림 대시보드와 경보를 만든다.",
+   "resources": [
+    "prometheus-docs",
+    "gnmi-spec",
+    "sre-book"
+   ],
+   "task": "1단계 랩에 수집기를 붙여 Prometheus 에 넣고, 사용률 상위 링크·쏠림 배수·수집 누락 장비 수를 Grafana 에 그린다. 수집기를 일부러 끄면 경보가 울리게 한다."
+  },
+  {
+   "title": "설정을 코드로",
+   "time": "2~3주",
+   "goal": "의도(YAML)에서 장비 설정을 만들고, 실제와의 차이를 CI 에서 보여 준 뒤 반영한다.",
+   "resources": [
+    "netprog-book",
+    "tf-iac-ko",
+    "terraform-docs"
+   ],
+   "task": "장비 목록·연결을 YAML 로 적고 Jinja 템플릿으로 설정을 만든다. GitHub Actions 에서 diff 를 PR 댓글로 띄우고, 승인되면 랩에 넣는다. 같은 입력으로 두 번 돌려 변경 없음이 나오는지 확인한다."
+  },
+  {
+   "title": "수천 대를 한 번에",
+   "time": "3~4주",
+   "goal": "동시 상한·단계 확대·자동 멈춤·되돌리기가 붙은 배포 도구를 만든다.",
+   "resources": [
+    "robotron",
+    "rfc8572"
+   ],
+   "task": "가짜 장비 서버 1만 개(asyncio)로 위 예제를 키워, 실패율이 기준을 넘으면 멈추고 이미 바꾼 장비를 되돌리게 만든다. 걸린 시간과 실패 장비 목록을 보고서로 남긴다."
+  },
+  {
+   "title": "AI 망과 우선순위",
+   "time": "2주 + 계속",
+   "goal": "RoCE·PFC·혼잡 제어가 학습 속도에 왜 중요한지 설명하고, 장애를 영향 순으로 줄 세우는 지표를 만든다.",
+   "resources": [
+    "meta-roce",
+    "sre-workbook-slo",
+    "colossus"
+   ],
+   "task": "메타 RoCE 논문을 읽고 장애 유형 표를 만든다. 2단계 대시보드에 '장애 × 영향 GPU 수' 순위와 월 SLO 남은 허용량 칸을 더한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $180,000~$330,000** 이 적혀 있다 — 주식·보너스는 따로, 수준은 사람마다 정한다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$180,000",
+    "amount": 24750,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 공고 원문. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$330,000",
+    "amount": 45375,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Software Engineer, Network (C++)",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Colossus 망 라우팅·스위치 소프트웨어, 시애틀. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Network Operations Engineer (SpaceXSI/Starlink)",
+    "value": "$127,000~$152,000",
+    "amount": 17463,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "슈퍼컴퓨터 망 운영·당번, 팰로앨토, 신입 환영. 막대는 하한 [3]"
+   },
+   {
+    "label": "같은 회사 Infrastructure Security Engineer, Bare Metal",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 SpaceXSI 인프라, 팰로앨토. 막대는 하한 [23]"
+   }
+  ],
+  "how": "기본급만 적혀 있고, 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적었다 [1]. 같은 회사 네트워크 공고 중 범위가 가장 높아, 경력 3년 이상을 넘어 시니어까지 열어 둔 자리로 보인다 {추론}. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 조회) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [21], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [20]. 이 팀이 어느 건물에 앉는지, 멤피스 데이터센터에 얼마나 가는지는 확인되지 않았다 {추론}."
+ }
+}
