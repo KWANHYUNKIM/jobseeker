@@ -6,7 +6,10 @@
  "jobs": [
   "ats-greenhouse:spacex:8871006002",
   "ats-greenhouse:spacex:8696080002",
-  "ats-greenhouse:spacex:8676015002"
+  "ats-greenhouse:spacex:8676015002",
+  "ats-greenhouse:spacex:8938556002",
+  "ats-greenhouse:spacex:8938572002",
+  "ats-greenhouse:spacex:8568939002"
  ],
  "researched_at": "2026-12-10",
  "tldr": {
@@ -72,6 +75,43 @@
     "mastering-embedded-linux",
     "tcpip-socket",
     "kernel-rt"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop highly reliable, real-time software that plans and executes network topology for our satellite-based global network to cnnect mobile phones and maximize user experience",
+   "short": "위성끼리·위성과 지상을 어떤 선으로 이을지 계속 다시 짜고 그대로 바꾸는 프로그램을 만든다.",
+   "why": "스타링크 모바일은 평범한 LTE 휴대폰에 위성으로 문자·음성·데이터를 주는 망이고, 회사는 이를 위해 위성 수백 개를 빠르게 올리겠다고 적었습니다.[31] 이 위성들은 LTE 기지국 모뎀(eNodeB)을 싣고 궤도 위 기지국처럼 동작하며, 레이저로 기존 스타링크 위성망에 붙습니다(레이저 백홀).[32] 2025년 9월에는 직접 연결용 주파수를 사 들이며 다음 세대 위성의 용량을 1세대보다 100배 넘게 늘리겠다고 밝혔습니다.[33] 위성은 쉬지 않고 움직이니 '누가 누구와 이어져 있나'(토폴로지)가 몇 분마다 바뀌고, 그 연결을 미리 계획해 제때 바꾸는 일이 이 자리입니다.[31][34]",
+   "actually": {
+    "intro": "스페이스X 내부 설계는 공개되지 않았습니다. 아래는 스타링크 공개 설계를 다룬 논문들로 본 '보통 이런 일'입니다.[34][35]",
+    "items": [
+     "**토폴로지(topology, 연결 모양)** — 위성마다 레이저 단말 수가 정해져 있어 이웃 몇 개와만 이을 수 있습니다. 어느 이웃과 이을지 고르는 것이 설계 문제이고, 연구는 반복 무늬로 짝지어 연결 바꾸기를 줄이면서 지연을 거의 최소로 둘 수 있다고 보였습니다.[34]",
+     "**계획(plan)** — 궤도는 미리 계산되므로 몇 분 뒤 어느 위성이 보일지·멀어질지 압니다. 그래서 연결 표를 시간표처럼 미리 만들어 둡니다 {추론}.",
+     "**실행(execute)** — 계획한 시각에 레이저를 끊고 새로 맞추고, 그동안 다른 길로 데이터를 돌립니다. 정해진 시각을 놓치면 통화가 끊기므로 '실시간'이 요구됩니다 {추론}.",
+     "**경로(routing)** — 휴대폰 위 위성에서 지상국까지 가장 빠른 길. 진공 속 레이저는 유리 광섬유보다 빛이 약 47% 빨라, 먼 거리에서는 우주 경로가 지상 광섬유보다 빠를 수도 있습니다.[35]",
+     "**사용자 경험 최대화** — 지연·끊김·용량 사이에서 고르는 일. 바쁜 지역에 위성 자원을 더 몰아주는 식의 결정 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "레이저가 끊기면 길을 다시 찾는다 (직접 돌린 출력)",
+     "body": "위성 6개가 고리로 이어지고 S0–S3 은 지름길(지연 11)로도 이어져 있습니다. S0 위 휴대폰에서 S3 위 지상국까지 다익스트라(가장 짧은 길 찾기)로 길을 고르고, 레이저가 하나씩 끊길 때 다시 고릅니다. 숫자는 가상의 지연(ms)입니다.",
+     "lang": "python",
+     "code": "import heapq\nms = {(\"S0\",\"S1\"):4,(\"S1\",\"S2\"):4,(\"S2\",\"S3\"):4,(\"S3\",\"S4\"):4,\n      (\"S4\",\"S5\"):4,(\"S5\",\"S0\"):4,(\"S0\",\"S3\"):11}\ndef graph(edges):\n    g = {}\n    for (a,b),w in edges.items():\n        g.setdefault(a,[]).append((b,w)); g.setdefault(b,[]).append((a,w))\n    return g\ndef dijkstra(g, src, dst):\n    dist, prev, pq = {src:0}, {}, [(0,src)]\n    while pq:\n        d,u = heapq.heappop(pq)\n        if u == dst: break\n        if d > dist[u]: continue\n        for v,w in g[u]:\n            if d+w < dist.get(v, 1e9):\n                dist[v], prev[v] = d+w, u\n                heapq.heappush(pq,(d+w,v))\n    path=[dst]\n    while path[-1]!=src: path.append(prev[path[-1]])\n    return dist[dst], path[::-1]\nprint(\"평소:\", dijkstra(graph(ms),\"S0\",\"S3\"))\ndel ms[(\"S0\",\"S3\")]\nprint(\"S0-S3 레이저 끊김:\", dijkstra(graph(ms),\"S0\",\"S3\"))\ndel ms[(\"S1\",\"S2\")]\nprint(\"S1-S2 도 끊김:\", dijkstra(graph(ms),\"S0\",\"S3\"))\n# 평소: (11, ['S0', 'S3'])\n# S0-S3 레이저 끊김: (12, ['S0', 'S1', 'S2', 'S3'])\n# S1-S2 도 끊김: (12, ['S0', 'S5', 'S4', 'S3'])"
+    }
+   ],
+   "how_far": "궤도·주파수·레이저 단말 같은 물리 조건은 위성·RF 엔지니어가 정합니다 {추론}. 이 자리는 그 조건 위에서 **연결 계획을 계산하고, 정해진 시각에 틀림없이 바꾸고, 결과를 재서 다시 고치는 코드**를 맡습니다.[31] 신입 수준이면 그래프로 망을 표현하고 최단 경로·재경로를 계산해, 시간에 따라 바뀌는 연결 표를 시뮬레이션해 본 정도가 출발점입니다 {추론}.",
+   "refs": [
+    31,
+    32,
+    33,
+    34,
+    35
+   ],
+   "study": [
+    "satnet-topology",
+    "handley-latency",
+    "ddia"
    ]
   },
   {
@@ -299,6 +339,31 @@
   },
   {
    "section": "qualification",
+   "quote": "Development experience in Python, C, or C++",
+   "short": "파이썬·C·C++ 중 하나로 프로그램을 만들어 본 경험 — 셋 중 하나면 된다.",
+   "why": "공고가 '또는'으로 셋을 열어 두었고, 이 공고 기술 칸에도 C++·파이썬이 잡혔습니다.[31] 같은 공고가 실시간 망 소프트웨어와 함께 개발·분석·시험 도구를 업무로 적어서, 성능이 중요한 쪽과 도구 쪽 언어가 둘 다 쓰일 수 있습니다.[31] {추론}",
+   "level": {
+    "basic": "언어 하나로 자료구조(배열·해시·힙)를 골라 쓰고, 그래프 알고리즘 하나를 직접 짤 수 있다 {추론}",
+    "work": "C++ 이면 메모리·동시성·성능 측정, 파이썬이면 분석·시각화 도구와 시험 자동화 {추론}",
+    "team": "계획은 시간 안에 끝나야 하므로 계산이 무거운 부분은 C/C++, 실험·분석은 파이썬으로 나누는 감각 {추론}"
+   },
+   "actually": {
+    "items": [
+     "**C/C++** — 정해진 시각에 연결을 바꾸는 실행 코드처럼 지연이 중요한 곳 {추론}.",
+     "**Python** — 실험 결과를 모아 그래프로 보고, 가상 하드웨어·HIL 시험을 돌리는 도구(업무 셋째 줄) {추론}."
+    ]
+   },
+   "how_far": "자격 줄은 '개발 경험'만 묻습니다.[31] 셋 중 하나를 깊게 — 위 예처럼 그래프를 만들고 최단 경로를 계산하는 프로그램을 직접 짜 보고, 다른 하나는 읽을 수 있는 정도면 출발선입니다 {추론}.",
+   "refs": [
+    31
+   ],
+   "study": [
+    "python-tutorial",
+    "effective-modern-cpp"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Professional development experience in C, C++, Python, C# or another object oriented language (internship experience is applicable).",
    "short": "C·C++·파이썬·C# 같은 언어로 '일로서' 개발해 본 경험 — 인턴도 친다.",
    "why": "이 자리는 팀이 정해지지 않은 채 뽑는 스타링크 소프트웨어 신입이라, 언어를 하나로 못 박지 않고 여러 언어를 열어 두었습니다.[24] 팀 후보가 펌웨어부터 웹·모바일, 도구·인프라까지 넓기 때문입니다.[24]",
@@ -397,6 +462,17 @@
     2,
     18,
     24
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and/or weekends as needed",
+   "short": "필요할 때 연장 근무나 주말 근무 중 하나 이상을 할 수 있어야 한다는 조건.",
+   "why": "스페이스X 공고에 공통으로 붙는 조건이고, 이 공고는 '추가 요건' 칸에 따로 적었습니다.[31][18] 스타링크 모바일은 위성 수백 개를 빠르게 올리는 사업이라 발사·출시 전후에 일이 몰릴 수 있습니다.[31] {추론}",
+   "how_far": "조건 줄입니다. 'and/or' 라서 연장과 주말 중 무엇이 잦은지는 팀마다 다릅니다 — 면접에서 발사·출시 주기와 당직 방식을 물어보는 편이 좋습니다 {추론}.",
+   "refs": [
+    31,
+    18
    ]
   },
   {
@@ -590,6 +666,38 @@
   },
   {
    "section": "preference",
+   "quote": "Knowledgeable in network topology, numerical optimization techniques, graph theoretic approaches, or convex optimization",
+   "short": "망을 그래프로 보고, 최적의 연결·자원 배분을 수학 최적화로 계산할 줄 알면 우대.",
+   "why": "업무 첫 줄이 위성망의 토폴로지를 '계획'하는 일이라, 무엇을 '가장 좋게' 할지 수식으로 세우고 푸는 능력이 직접 쓰입니다.[31] 위성 연결 설계 연구도 이 문제를 그래프와 최적화로 다룹니다.[34]",
+   "actually": {
+    "items": [
+     "**그래프 이론** — 위성·지상국을 점, 레이저·전파 연결을 선으로 놓으면 최단 경로·우회로·병목을 계산할 수 있습니다(업무 줄의 예) {추론}.",
+     "**네트워크 토폴로지** — 위성마다 레이저 수가 제한된 채 누구와 이을지 고르는 문제. 지연과 처리량을 같이 따집니다.[34]",
+     "**수치 최적화** — 목표(지연 합 최소·처리량 최대)와 제약(레이저 수·용량)을 식으로 쓰고 컴퓨터로 답을 찾는 것 {추론}.",
+     "**볼록 최적화(convex optimization)** — 목표와 제약이 '볼록'이면 지역 최적이 곧 전체 최적이라 믿고 빠르게 풀 수 있는 문제 부류.[36] 용량을 여러 칸에 나눠 주는 문제가 흔한 예입니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "총량 최대 vs 공정한 배분 (직접 돌린 출력)",
+     "body": "빔 하나의 자원 30 을 휴대폰 1·2·3 대가 있는 세 칸에 나눕니다. 총량만 최대로 하면 신호 좋은 A칸이 다 가져가 B·C칸은 0 입니다. '휴대폰 수 × log(받는 자원)'의 합을 최대로 하는 비례 공정 배분은 볼록 최적화 문제이고, 이 단순한 경우 답은 휴대폰 수에 비례합니다 — 총량은 215 로 줄지만 아무도 0 이 아닙니다. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "C = 30\nw = {\"A칸\":1, \"B칸\":2, \"C칸\":3}      # 칸마다 휴대폰 수\nrate = {\"A칸\":12, \"B칸\":8, \"C칸\":5}  # 자원 1단위로 나르는 양\nbest = max(rate, key=rate.get)\nx1 = {k:(C if k==best else 0) for k in w}\nx2 = {k: C*w[k]/sum(w.values()) for k in w}\nfor name,x in ((\"총량 최대\",x1),(\"비례 공정\",x2)):\n    tot = sum(rate[k]*x[k] for k in w)\n    print(name, {k:round(v,1) for k,v in x.items()}, \"총 나르는 양\", round(tot,1))\n# 총량 최대 {'A칸': 30, 'B칸': 0, 'C칸': 0} 총 나르는 양 360\n# 비례 공정 {'A칸': 5.0, 'B칸': 10.0, 'C칸': 15.0} 총 나르는 양 215.0"
+    }
+   ],
+   "how_far": "우대 줄이고 '넷 중 하나'입니다.[31] 그래프 알고리즘(최단 경로·최대 흐름)을 짜 보고, 작은 배분 문제를 목표·제약으로 써서 라이브러리(예: 선형계획 풀이기)로 풀어 본 정도면 충분히 이야기할 거리가 됩니다 {추론}.",
+   "refs": [
+    31,
+    34,
+    36
+   ],
+   "study": [
+    "cvxbook",
+    "satnet-topology"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals.",
    "short": "문제를 새롭게 풀고, 분석력이 뛰어나고, 공학 기초가 탄탄한 사람.",
    "why": "열·전기·광학 엔지니어와 같이 일하니 소프트웨어 밖의 기초(전력·열)도 읽어야 합니다.[1] 스타민드 위성 하나가 평균 120kW·최대 150kW 를 연산에 쓴다고 알려져 전력·열 숫자가 늘 따라옵니다.[4]",
@@ -643,6 +751,29 @@
    "study": [
     "tcpip-socket",
     "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with distributed systems and internet services",
+   "short": "여러 기계가 나눠 맡아 도는 시스템과 인터넷 서비스를 만들어 본 경험이면 우대.",
+   "why": "위성 수백 개와 지상국이 하나의 망으로 움직이고, 연결 계획은 그 모두에 나뉘어 전달·실행돼야 합니다.[31][32] 같은 회사 스타링크 백엔드 공고도 분산 시스템으로 사람 없이 도는 임무 시스템을 만든다고 적었습니다.[19]",
+   "actually": {
+    "items": [
+     "**계획 나눠 주기** — 지상에서 만든 연결 표를 위성마다 보내고, 받았는지·어느 판을 들고 있는지 확인합니다 {추론}.",
+     "**부분 장애** — 일부 위성이 표를 못 받았을 때 옛 표와 새 표가 섞여도 망이 끊기지 않게 하는 것 {추론}.",
+     "**인터넷 서비스** — 휴대폰 문자·음성·데이터가 결국 통신사·인터넷으로 나가므로, 서비스 쪽 API·관측(로그·지표)도 맞닿습니다.[31][32] {추론}"
+    ]
+   },
+   "how_far": "우대 줄입니다. 두 대 이상이 통신하는 서비스를 만들어 타임아웃·재시도·판 번호로 고장 경우를 다뤄 본 경험이면 됩니다 {추론}.",
+   "refs": [
+    31,
+    32,
+    19
+   ],
+   "study": [
+    "ddia",
+    "tlpi"
    ]
   },
   {
@@ -928,6 +1059,53 @@
    "url": "https://www.qemu.org/docs/master/about/index.html",
    "kind": "reference",
    "note": "범용 오픈소스 기계 에뮬레이터·가상화 — 시스템 에뮬레이션은 기계 전체를 가상으로 만들어 그 위에 운영체제를 돌린다"
+  },
+  {
+   "n": 31,
+   "title": "SpaceX Careers · Software Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8568939002?gh_jid=8568939002",
+   "kind": "posting",
+   "date": "2026-12 조회",
+   "note": "레드먼드 — 스타링크 모바일(LTE 휴대폰 직접 연결) 팀 소개, 위성 수백 개를 빠르게 올린다, 망 토폴로지를 계획·실행하는 실시간 소프트웨어, 연봉 L1 $125k~145k·L2 $145k~175k, 레드먼드 통근 셔틀(우리 수집 원문)"
+  },
+  {
+   "n": 32,
+   "title": "Starlink · Direct to Cell",
+   "url": "https://www.starlink.com/business/direct-to-cell",
+   "kind": "company",
+   "note": "위성에 eNodeB(LTE 기지국 모뎀)를 싣고 궤도의 기지국처럼 동작, 휴대폰은 하드웨어·앱을 바꾸지 않는다, 레이저 백홀로 기존 스타링크 위성망에 붙는다"
+  },
+  {
+   "n": 33,
+   "title": "TechCrunch · SpaceX strikes $17B deal to buy EchoStar's spectrum for Starlink's direct-to-phone service",
+   "url": "https://techcrunch.com/2025/09/08/spacex-strikes-17b-deal-to-buy-echostars-spectrum-for-starlinks-direct-to-phone-service/",
+   "kind": "news",
+   "date": "2025-09-08",
+   "note": "AWS-4·H 블록 주파수 인수, 다음 세대 직접 연결 위성은 1세대보다 용량 100배 넘게 목표, 당시 직접 연결 위성 600기 넘게 궤도에 있다고 밝힘(검색 결과로 확인)"
+  },
+  {
+   "n": 34,
+   "title": "Bhattacherjee & Singla · Network topology design at 27,000 km/hour (CoNEXT 2019)",
+   "url": "https://satnetwork.github.io",
+   "kind": "reference",
+   "date": "2019-12",
+   "note": "ETH 취리히 — 위성 간 레이저 연결을 어떻게 짝지을지(토폴로지), 반복 무늬(motif)로 연결 바꾸기를 줄이면서 지연은 거의 최소·처리량은 기존 방식의 약 2배. 스타링크·카이퍼 공개 설계로 평가 — 스페이스X 방식이라는 뜻 아님"
+  },
+  {
+   "n": 35,
+   "title": "Mark Handley · Delay is Not an Option: Low Latency Routing in Space (HotNets 2018)",
+   "url": "https://discovery.ucl.ac.uk/id/eprint/10062262/",
+   "kind": "reference",
+   "date": "2018-11",
+   "note": "UCL — FCC 신청 자료로 스타링크 위성망을 시뮬레이션, 진공 속 레이저는 유리 광섬유보다 빛이 약 47% 빨라 장거리에서 지상 광섬유보다 지연이 낮을 수 있다, 경로가 계속 바뀌는 망의 라우팅"
+  },
+  {
+   "n": 36,
+   "title": "Boyd & Vandenberghe · Convex Optimization",
+   "url": "https://web.stanford.edu/~boyd/cvxbook/",
+   "kind": "reference",
+   "date": "2004",
+   "note": "케임브리지 대학 출판부 책, 출판사 허락으로 저자 페이지에서 PDF 공개 — 볼록 최적화의 표준 교재"
   }
  ],
  "resources": [
@@ -1117,6 +1295,39 @@
    "level": "실무",
    "url": "https://www.qemu.org/docs/master/",
    "why": "도구 줄의 '가상 하드웨어 환경' — 다른 CPU 의 보드를 PC 위에 가상으로 띄워 펌웨어를 돌려 보는 법. ARM 보드 하나를 띄워 리눅스를 부팅해 보는 것부터."
+  },
+  {
+   "id": "cvxbook",
+   "title": "Convex Optimization",
+   "by": "Stephen Boyd · Lieven Vandenberghe · Cambridge University Press · 2004",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://web.stanford.edu/~boyd/cvxbook/",
+   "why": "우대 줄의 '볼록 최적화' — 문제를 볼록 꼴로 세우는 법과 왜 잘 풀리는지. 출판사 허락으로 저자 페이지에서 PDF 를 무료로 받는다."
+  },
+  {
+   "id": "satnet-topology",
+   "title": "Network topology design at 27,000 km/hour (CoNEXT 2019)",
+   "by": "Debopam Bhattacherjee · Ankit Singla (ETH Zürich)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://satnetwork.github.io",
+   "why": "업무 첫 줄의 '위성망 토폴로지 계획'이 실제로 어떤 문제인지 — 레이저 수 제한, 움직이는 위성, 지연과 처리량의 맞바꿈을 스타링크 공개 설계로 보여 준다."
+  },
+  {
+   "id": "handley-latency",
+   "title": "Delay is Not an Option: Low Latency Routing in Space (HotNets 2018)",
+   "by": "Mark Handley (UCL)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://discovery.ucl.ac.uk/id/eprint/10062262/",
+   "why": "계속 바뀌는 위성망에서 경로를 고르는 법과 왜 우주 경로가 빠를 수 있는지 — 업무 첫 줄의 '사용자 경험 최대화'를 지연으로 읽는 바탕."
   }
  ],
  "study_path": [
@@ -1173,6 +1384,17 @@
     "kernel-rt",
     "mastering-embedded-linux"
    ]
+  },
+  {
+   "title": "위성망 토폴로지와 최적화 (스타링크 모바일 공고)",
+   "time": "3~4주",
+   "goal": "움직이는 위성망을 그래프로 놓고 연결 계획·재경로·자원 배분을 계산한다.",
+   "task": "가상의 위성 12개가 원 궤도를 돌며 1분마다 보이는 이웃이 바뀌는 시뮬레이션을 만들고, 매분 최단 경로를 다시 계산해 지연 그래프를 그린다. 이어 빔 자원 배분을 총량 최대와 비례 공정 두 방식으로 풀어 비교한다.",
+   "resources": [
+    "satnet-topology",
+    "handley-latency",
+    "cvxbook"
+   ]
   }
  ],
  "pay": {
@@ -1219,6 +1441,20 @@
     "basis": "공고 · 2026년",
     "peer": true,
     "note": "같은 공고의 위 등급 [19]"
+   },
+   {
+    "label": "같은 회사 Software Engineer (Starlink Mobile) · Level 1",
+    "value": "연 $125,000 ~ $145,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "워싱턴주 레드먼드 — 이 풀이에 묶인 스타링크 모바일 공고 [31]"
+   },
+   {
+    "label": "같은 회사 Software Engineer (Starlink Mobile) · Level 2",
+    "value": "연 $145,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [31]"
    }
   ],
   "how": "텍사스 배스트롭 공고에는 급여 범위가 없다 [1]. 위 값은 근무지·직무가 다른 같은 회사 소프트웨어 자리의 기본급이라 이 자리와 같다고 볼 수 없다 {추론}. 스페이스X 공고는 등급과 기본급을 지식·기술·학력·경력으로 사람마다 정하고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [18]."
