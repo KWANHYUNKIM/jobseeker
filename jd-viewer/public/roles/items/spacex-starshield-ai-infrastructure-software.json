@@ -8,7 +8,8 @@
   "ats-greenhouse:spacex:8807783002",
   "ats-greenhouse:spacex:8597455002",
   "ats-greenhouse:spacex:8573281002",
-  "ats-greenhouse:spacex:8573251002"
+  "ats-greenhouse:spacex:8573251002",
+  "ats-greenhouse:spacex:8573279002"
  ],
  "researched_at": "2026-12-16",
  "updated_at": "2026-12-16",
@@ -595,6 +596,81 @@
    ]
   },
   {
+   "section": "task",
+   "quote": "Provide fast and comprehensive software validation, including virtualized, hardware-in-the-loop, and on-orbit test platforms",
+   "short": "소프트웨어를 가상 환경·실제 하드웨어를 붙인 시험대·궤도 위 위성에서 빠르고 빠짐없이 시험하게 하는 일.",
+   "why": "위성 소프트웨어는 한번 잘못 나가면 손으로 고치러 갈 수 없습니다. {추론} 같은 조직의 시험 자동화 공고는 HIL(hardware-in-the-loop — 진짜 하드웨어를 시험 컴퓨터에 붙여 돌리는 시험)과 가상 하드웨어 모의 양쪽에서 시험을 돌리는 소프트웨어를 업무로 적었습니다.[73] 회사 발표는 위성 갱신을 먼저 몇 대(카나리)에 내보내고 넓혀 가서, 200번 넘는 갱신 동안 갱신 실패로 잃은 위성이 없다고 했습니다.[70] 갱신도 잦습니다 — 2020년에는 모든 위성의 소프트웨어를 대개 주 1회 갈아 끼웠다고 스타링크 소프트웨어 책임자가 말했습니다.[71] 그만큼 시험이 빨라야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**가상 시험** — 위성 컴퓨터를 가상 머신·에뮬레이터(QEMU 류)로 흉내 내어 수백 개를 한꺼번에 돌립니다. 가장 싸고 빠른 단계입니다.[74] {추론}",
+     "**HIL 시험대** — 실제 비행 컴퓨터·장치를 시험 장비에 붙여, 진짜 하드웨어에서 소프트웨어가 도는지 봅니다. 대수가 적어 줄을 세워 써야 합니다.[73]",
+     "**궤도 위 시험** — 생산 라인에서 나온 위성과 이미 떠 있는 위성 몇 대에 먼저 올려 봅니다.[72][70]",
+     "**이 자리의 몫** — 시험 자체를 쓰기보다 이 세 층에 시험을 나눠 돌리고, 결과를 모으고, 시험대가 늘 살아 있게 하는 '시험 인프라'입니다. {추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "스타링크 소프트웨어가 위성에 오르기까지(회사 발표·같은 조직 공고로 재구성)",
+     "steps": [
+      "커밋 · 개발자가 코드를 올린다",
+      "가상 시험 · 가상 머신·에뮬레이터에서 많이·빨리",
+      "HIL 시험 · 진짜 비행 하드웨어를 붙인 시험대에서",
+      "궤도 위 카나리 · 위성 몇 대에 먼저 올려 본다",
+      "단계적 배포 · 문제없으면 전체로 넓힌다"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "위성 비행 소프트웨어 자체를 알 필요는 없고, 시험 작업을 여러 환경에 나눠 돌리는 CI 와 가상 머신·장비 풀 관리를 할 줄 알면 됩니다.[73] {추론} 최소선은 QEMU 로 띄운 가상 머신에서 시험을 자동으로 돌리고 결과를 CI 에 올려 본 경험입니다. {추론}",
+   "refs": [
+    73,
+    70,
+    74,
+    72,
+    71
+   ],
+   "study": [
+    "starlink-ota-paper",
+    "qemu-docs",
+    "gha-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitoring and data analysis in support of a continuous integration and release system",
+   "short": "CI·릴리스 시스템이 잘 도는지 지켜보고, 쌓인 시험·빌드 기록을 분석하는 일.",
+   "why": "시험이 가상·HIL·궤도 위로 나뉘면 기록이 많아지고, 기록을 읽어야 어디가 느리고 무엇이 자주 깨지는지 압니다.[73][70] {추론} 같은 조직 시험 자동화 공고도 시험 데이터를 분석해 합격 여부를 가리는 알고리즘을 업무로 적었습니다.[73]",
+   "actually": {
+    "items": [
+     "**파이프라인 지표** — 빌드 시간·대기열 길이·성공률을 Prometheus 같은 시계열 DB 로 모아 경보를 겁니다.[27]",
+     "**들쭉날쭉한 시험 찾기** — 같은 커밋에서 통과와 실패가 섞이는 시험(flaky)을 '진짜 실패'와 갈라 냅니다. {추론}",
+     "**전달 지표** — 커밋에서 배포까지 걸린 시간·배포 빈도·실패율을 셉니다(DORA 지표).[67]",
+     "**릴리스 판정** — 카나리 위성의 지표를 보고 다음 단계로 넓힐지 멈출지 정합니다.[70][31] {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 커밋에서 결과가 갈리면 들쭉날쭉한 시험",
+     "body": "커밋·시험·결과 기록을 묶어, 같은 커밋에서 통과·실패가 섞인 시험과 늘 실패하는 시험을 가릅니다(직접 돌린 출력: 들쭉날쭉: ['test_handover'] / 진짜 실패: ['test_boot_hil']). {추론}",
+     "lang": "python",
+     "code": "# CI 기록에서 '같은 커밋인데 결과가 갈린' 시험 = 들쭉날쭉한(flaky) 시험 찾기\nruns = [  # (커밋, 시험, 결과)\n    (\"a1\", \"test_link_budget\", \"pass\"), (\"a1\", \"test_link_budget\", \"pass\"),\n    (\"a1\", \"test_handover\", \"fail\"),    (\"a1\", \"test_handover\", \"pass\"),\n    (\"b2\", \"test_handover\", \"pass\"),    (\"b2\", \"test_handover\", \"fail\"),\n    (\"b2\", \"test_boot_hil\", \"fail\"),    (\"b2\", \"test_boot_hil\", \"fail\"),\n]\nfrom collections import defaultdict\nseen = defaultdict(set)\nfor commit, test, result in runs:\n    seen[(commit, test)].add(result)\nflaky = sorted({t for (c, t), r in seen.items() if len(r) > 1})\nbroken = sorted({t for (c, t), r in seen.items() if r == {\"fail\"}})\nprint(\"들쭉날쭉:\", flaky)\nprint(\"진짜 실패:\", broken)"
+    }
+   ],
+   "how_far": "파이썬·SQL 로 CI 기록을 모아 표·그래프로 보이고, 이상하면 경보가 가게 하는 정도가 출발선입니다.[27] {추론}",
+   "refs": [
+    73,
+    70,
+    27,
+    67,
+    31
+   ],
+   "study": [
+    "prometheus-docs",
+    "dora-metrics",
+    "sre-book"
+   ]
+  },
+  {
    "section": "qualification",
    "quote": "Bachelor’s degree in computer science, information systems/IT, or an engineering discipline and 1+ years of professional experience in site reliability engineering or DevOps; OR 3+ years of professional experience in site reliability engineering or DevOps in lieu of a degree",
    "short": "컴퓨터·IT·공학 학사 + SRE·DevOps 경력 1년, 또는 학위 없이 그 경력 3년.",
@@ -846,6 +922,33 @@
    "refs": [
     1,
     44
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, information systems/IT, or an engineering discipline and 1+ years of professional experience in systems administration, site reliability engineering, or DevOps; OR 3+ years of professional experience in systems administration, site reliability engineering, or DevOps in lieu of a degree",
+   "short": "컴퓨터·정보·공학 학사 + 시스템 관리·SRE·데브옵스 1년, 또는 학위 없이 그 경력 3년.",
+   "why": "같은 회사의 다른 인프라 공고와 같은 학위·경력 줄입니다 — 학위가 없어도 경력 3년으로 갈음합니다.[1][59][69] 경력은 '시스템 관리·SRE·데브옵스'로 적어, 개발만 한 경력보다 서버를 운영해 본 경력을 봅니다. {추론}",
+   "how_far": "1년은 신입에 가까운 문턱입니다 — 인턴·학내 서버 운영·개인 클러스터는 경력으로 세지 않을 수 있으니, 실제로 운영한 시스템과 겪은 장애를 이력서에 구체적으로 적는 편이 낫습니다. {추론}",
+   "refs": [
+    1,
+    59,
+    69
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in Python, C++ or C",
+   "short": "파이썬·C++·C 중 하나로 프로그램을 만들어 본 경험.",
+   "why": "스타실드 공고는 같은 줄에 Go 를 적었고, 이 공고는 C 를 적었습니다.[1][69] 스타링크는 위성·지상 소프트웨어를 만드는 회사라 C·C++ 로 된 코드를 빌드·시험하는 도구를 맡을 일이 많다고 볼 수 있습니다.[72] {추론}",
+   "how_far": "'스크립트'와 따로 '개발 경험'을 적었으므로, 시험이 붙은 작은 프로그램을 끝까지 만들어 본 경험을 보는 것으로 읽힙니다. {추론} 셋 중 하나면 됩니다.[69]",
+   "refs": [
+    1,
+    69,
+    72
+   ],
+   "study": [
+    "pip-docs"
    ]
   },
   {
@@ -1184,6 +1287,101 @@
     1,
     41
    ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of virtualization and hypervisor technologies",
+   "short": "가상화와 하이퍼바이저(한 컴퓨터에서 여러 가상 머신을 돌리는 바닥 소프트웨어)를 잘 아는 것.",
+   "why": "이 공고는 시험 플랫폼 중 하나로 가상 시험을 적었습니다.[69] 같은 조직 공고도 가상 하드웨어 모의에서 시험을 돌린다고 적었습니다.[73]",
+   "actually": {
+    "items": [
+     "**KVM·QEMU** — 리눅스에서 QEMU 는 KVM 을 가속기로 써서 가상 머신을 빠르게 돌리고, KVM 없이는 다른 CPU 를 흉내(에뮬레이션)도 냅니다.[74]",
+     "**시험용 가상 머신 풀** — 시험마다 깨끗한 가상 머신을 띄웠다 지우는 일을 자동화합니다. {추론}",
+     "**쿠버네티스 위 가상 머신** — KubeVirt 로 컨테이너와 가상 머신을 한 클러스터에서 다룰 수도 있습니다.[22]"
+    ]
+   },
+   "how_far": "가상 머신을 명령으로 만들고 지우고, 왜 느린지(CPU·메모리·디스크 중 어디인지) 볼 줄 알면 우대 수준입니다. {추론}",
+   "refs": [
+    69,
+    73,
+    74,
+    22
+   ],
+   "study": [
+    "qemu-docs",
+    "kubevirt-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of relevant technologies, such as:",
+   "short": "아래 두 줄(빌드 시스템, 리눅스·Docker·쿠버네티스)의 머리말이다.",
+   "why": "공고가 우대 기술 묶음을 머리말 한 줄 + 아래 두 줄로 나눠 적었습니다.[69] 내용은 바로 밑 두 줄에 있습니다.",
+   "refs": [
+    69
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bazel or other build systems",
+   "short": "Bazel 같은 빌드 시스템을 아는 것.",
+   "why": "이 자리가 개발·배포 도구를 만드는 일을 맡으므로, 빌드 시스템이 매일 만지는 도구입니다.[69] Bazel 은 바뀐 것만 다시 빌드·시험해 큰 저장소를 빠르게 다룹니다.[33] 'other build systems' 라고 했으니 Make 등도 됩니다.[34]",
+   "how_far": "위 Bazel·Makefile 줄과 같은 수준 — 빌드 파일을 읽고 고치고, 빌드가 왜 느린지·왜 다시 도는지 따라가 볼 수 있으면 됩니다. {추론}",
+   "refs": [
+    69,
+    33,
+    34
+   ],
+   "study": [
+    "bazel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Linux, Docker, Kubernetes, or similar technologies",
+   "short": "리눅스·Docker·쿠버네티스 같은 기술을 깊이 아는 것.",
+   "why": "자격 줄의 리눅스·컨테이너를 넘어 **깊이** 아는 것을 우대합니다.[69] 이 자리는 쿠버네티스 환경을 맡는다고 소개했습니다.[69]",
+   "actually": {
+    "items": [
+     "**리눅스** — 프로세스·파일시스템·네트워크를 명령으로 살피고, 부팅 순서를 따라갑니다.[37]",
+     "**Docker** — 이미지 층·캐시를 이해해 이미지를 작고 빠르게 만듭니다.[64]",
+     "**쿠버네티스** — 쓰는 것을 넘어 클러스터를 세우고 판을 올립니다.[20]"
+    ]
+   },
+   "how_far": "위 쿠버네티스 관리 줄과 같습니다 — 클러스터를 직접 세우고 올리고, 안 뜨는 파드의 원인을 노드 리눅스까지 내려가 찾을 수 있으면 됩니다. {추론}",
+   "refs": [
+    69,
+    37,
+    64,
+    20
+   ],
+   "study": [
+    "tlcl",
+    "docker-docs",
+    "k8s-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of databases and data modeling",
+   "short": "데이터베이스와 데이터 모델링(무엇을 어떤 표·관계로 저장할지 정하기)을 아는 것.",
+   "why": "이 공고는 DB 를 '만들고 관리'한다고 적었고, CI·릴리스 기록 분석도 업무에 있습니다.[69] 시험 결과·빌드 기록을 잘 담아야 뒤에 빨리 찾고 셀 수 있습니다. {추론} 스타실드 공고는 같은 줄을 '분산 DB'로 적었는데 이 공고는 분산을 빼고 넓게 적었습니다.[1][69]",
+   "actually": {
+    "items": [
+     "**표 나누기** — 예: '커밋'·'시험'·'실행 결과'를 따로 두고 키로 잇습니다. {추론}",
+     "**찾는 길 내기** — 자주 묻는 조건(시험 이름·날짜)에 인덱스를 답니다. {추론}",
+     "**복제·정족수** — 여러 대에 나눠 두면 쓰기·읽기를 몇 대에서 확인해야 맞는지 정해야 합니다.[52]"
+    ]
+   },
+   "how_far": "테이블을 정규화해 설계하고 SQL 로 원하는 숫자를 뽑을 수 있으면 됩니다. {추론}",
+   "refs": [
+    69,
+    1,
+    52
+   ],
+   "study": [
+    "ddia-ko"
+   ]
   }
  ],
  "resources": [
@@ -1492,6 +1690,28 @@
    "free": true,
    "level": "실무",
    "why": "업무 '개발 속도를 높이는 개선' 줄 — 빨라졌다는 것을 무엇으로 재나(배포 빈도·리드 타임·실패율·복구 시간)."
+  },
+  {
+   "id": "starlink-ota-paper",
+   "title": "Over-The-Vacuum Update – Starlink's Approach for Reliably Upgrading Software on Thousands of Satellites",
+   "by": "SmallSat Conference 2023",
+   "kind": "doc",
+   "url": "https://digitalcommons.usu.edu/smallsat/2023/all2023/72",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "시험·배포 줄 — 회사 사람들이 직접 쓴 위성 소프트웨어 갱신 방식(카나리·단계적 배포). 이 팀 시험 체계의 끝이 어디인지 보인다."
+  },
+  {
+   "id": "qemu-docs",
+   "title": "QEMU documentation",
+   "by": "QEMU 프로젝트",
+   "kind": "doc",
+   "url": "https://www.qemu.org/docs/master/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "우대 가상화·하이퍼바이저 줄과 가상 시험 줄 — 가상 머신과 다른 CPU 흉내(에뮬레이션)를 직접 돌려 본다."
   }
  ],
  "study_path": [
@@ -1627,6 +1847,14 @@
     "peer": true,
     "basis": "공고 · 2026년",
     "note": "학사 + 5년 또는 7년, 하드웨어 생애 전체를 맡는 시니어판. 같은 Level 3 인 스타실드 시니어보다 상한이 낮고 인가 수당이 없다. 막대는 하한 [63][3]"
+   },
+   {
+    "label": "스타링크 Software Infrastructure Engineer (레드먼드)",
+    "value": "$125,000~$175,000 (L1 $125k~150k · L2 $145k~175k)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "쿠버네티스 플랫폼 스타링크판과 범위가 같다. 인가 수당 없음 [69]. 막대는 하한"
    }
   ],
   "how": "워싱턴 DC 는 2024-06-30 부터 모든 공고에 예상 최저·최고 급여를 적게 한다 — 그래서 숫자가 있다 [47]. L1·L2 범위가 겹치므로 등급은 면접 결과로 정해진다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 같은 조직의 SRE·네트워크 공고도 같은 범위다 [4][5]. 회사 평균 급여 공시는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
@@ -2201,6 +2429,53 @@
    "url": "https://sre.google/workbook/canarying-releases/",
    "kind": "reference",
    "note": "변경을 일부에만 먼저 내보내 지표를 견주는 카나리 배포"
+  },
+  {
+   "n": 69,
+   "title": "SpaceX 채용 · Software Infrastructure Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8573279002?gh_jid=8573279002",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "스타링크 소프트웨어·네트워크 인프라 공고 — 12-16 이 풀이에 키를 붙였다. 이 자리가 데브옵스·SRE·쿠버네티스 환경을 두루 맡는다고 적었다. 쿠버네티스 플랫폼 공고와 겹치는 줄 밖에 새 줄은 '사내 연산 자원 자동화'·'개발·배포 도구 만들기'·'가상·HIL·궤도 위 시험'·'CI·릴리스 감시와 데이터 분석'·'DB·소프트웨어 라이브러리'·'개발 속도'와 우대 가상화·빌드·DB 모델링. 기본급 L1 $125k~150k·L2 $145k~175k, 시애틀–레드먼드 셔틀"
+  },
+  {
+   "n": 70,
+   "title": "SmallSat 2023 · Over-The-Vacuum Update – Starlink's Approach for Reliably Upgrading Software on Thousands of Satellites",
+   "url": "https://digitalcommons.usu.edu/smallsat/2023/all2023/72",
+   "kind": "company",
+   "date": "2023-08-07",
+   "note": "스타링크 엔지니어들의 학회 발표 — 땅 위 대규모 연산 시스템의 방식(카나리 시험·단계적 배포)을 위성 소프트웨어 갱신에 가져왔고, 이 체계로 200번 넘게 갱신하는 동안 갱신 실패로 잃은 위성이 없다(검색 결과로 확인, 본문 PDF 는 못 읽었다)"
+  },
+  {
+   "n": 71,
+   "title": "Via Satellite · SpaceX Software Lead Reveals Starlink Details in Reddit AMA",
+   "url": "https://www.satellitetoday.com/technology/2020/06/08/spacex-software-lead-reveals-starlink-details-in-reddit-ama/",
+   "kind": "news",
+   "date": "2020-06-08",
+   "note": "스타링크 소프트웨어 책임자의 질의응답을 옮긴 기사 — 당시 모든 위성의 소프트웨어를 대개 주 1회 갱신했다(2020년 숫자, Reddit 원문은 robots 로 쓰지 않는다)"
+  },
+  {
+   "n": 72,
+   "title": "Stack Overflow Blog · Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "스타링크 소프트웨어 엔지니어들과의 인터뷰 글 — 소프트웨어 개발자가 생산 현장에 같이 있고, 생산 라인에서 나오는 위성으로 소프트웨어를 시험한다(검색 결과로 확인)"
+  },
+  {
+   "n": 73,
+   "title": "SpaceX 채용 · Software Engineer, Hardware Test & Automation (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8565155002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "그린하우스 API 로 12-16 확인 — 위성 하드웨어 시험 자동화 팀. 파이썬 시험·자동화 소프트웨어, 비행 하드웨어·시험 장비와 대화하는 코드, HIL 과 가상 하드웨어 모의 양쪽에서 시험을 돌리는 소프트웨어, 시험 데이터로 합격 판정하는 알고리즘"
+  },
+  {
+   "n": 74,
+   "title": "QEMU · About QEMU",
+   "url": "https://www.qemu.org/docs/master/about/",
+   "kind": "reference",
+   "note": "공개 기계 에뮬레이터·가상화 도구 — 리눅스에서는 KVM 을 가속기로 쓴다(검색 결과로 확인)"
   }
  ],
  "caveat": "스타실드 인프라 팀의 발표·블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 조직 공고(시니어·SRE·네트워크), 회사 로비 등록, 그리고 SpaceX 의 GPU 임대·국방부 협약 보도입니다. 기밀 데이터센터의 위치·규모·고객은 공개되지 않았고, '바깥 고객'이 누구인지도 공고에 없습니다 — 해당 문장은 {추론} 으로 표시했습니다. 쿠버네티스·GPU·스토리지 운영은 각 공식 문서와 구글 SRE 책, 메타 Llama 3 보고로 '보통 이런 일'을 보였습니다. 같은 조직 쿠버네티스 플랫폼 SRE 공고[53]·국방부 협약 목록[50]은 참고로만 달았습니다. 스타링크 시니어 하드웨어·인프라 SRE 공고[63]의 새 줄(하드웨어 생애·개발 속도·가상화)도 같은 방식으로 공식 문서로 '보통 이런 일'을 보였고, 스타링크 인프라 팀 자체 발표는 찾지 못했습니다."
