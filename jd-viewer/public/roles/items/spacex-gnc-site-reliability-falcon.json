@@ -1,0 +1,1378 @@
+{
+ "id": "spacex-gnc-site-reliability-falcon",
+ "company": "SpaceX",
+ "role": "GNC 사이트 신뢰성 엔지니어",
+ "team": "팔컨 GNC(유도·항법·제어) 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8944232002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "팔컨 로켓의 궤도를 설계하고 시뮬레이션하는 GNC 팀이 쓰는 **사내 도구 — 몬테카를로 시뮬레이션·CI·분석 파이프라인·웹 앱** — 이 늘 돌고 커져도 버티게 운영하고 고칩니다.[1]",
+  "env": "클라우드가 아니라 **사내 서버와 회사 공용 HPC 클러스터(CPU 수만 개)** 위에서, 리눅스·파이썬으로 일합니다.[1][2]",
+  "oneline": "로켓 엔지니어의 계산 공장을 지키는 SRE. 운영 반, 파이썬 개발 반입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Deploy, upgrade, operate, and scale a suite of mission-critical GNC products and services",
+   "short": "궤도 설계·시뮬레이션·분석에 쓰는 GNC 팀의 자체 도구와 서비스를 설치·업그레이드·운영하고 늘리는 일.",
+   "why": "공고는 이 '제품'이 무엇인지 적었습니다 — 사내 서비스, HPC 클러스터 위 대규모 몬테카를로(무작위로 조건을 바꿔 수천 번 돌리는) 시뮬레이션, 자동 데이터 분석 파이프라인, 로켓·시뮬레이션 소프트웨어의 지속적 통합(CI), 분석 인프라, 기체 설정 검증 도구입니다.[1] 같은 팔컨 GNC 팀은 이 도구로 발사마다 궤도를 설계하고 흩어짐(분산) 분석을 해 비행 상수를 정하고, 발사 날 관제실 콘솔까지 지킵니다.[3] 그래서 '미션 크리티컬'입니다.",
+   "actually": {
+    "items": [
+     "**몬테카를로 실행 서비스** — 같은 비행을 바람·추력·질량 같은 값을 흩뜨려 수천 번 돌리는 작업을 클러스터에 넣고 결과를 모은다.[1][4] 엔진 팀도 비행 몬테카를로에 쓸 엔진 모델을 따로 관리한다.[5] SpaceX 착륙 책임 엔지니어는 착륙 정밀도를 '99% 확률로 내릴 타원'으로 잰다고 썼는데, 이런 확률은 많은 회차를 돌려야 나온다.[7] {추론}",
+     "**CI** — 비행 소프트웨어와 시뮬레이터가 바뀔 때마다 빌드·시험을 자동으로 돌리는 시스템.[1][6]",
+     "**자동 분석 파이프라인** — 시뮬레이션·비행 데이터를 받아 정해진 그래프와 판정을 내는 작업.[1]",
+     "**기체 설정 검증 도구** — 발사 전에 기체에 들어갈 설정값이 맞는지 확인하는 도구.[1]",
+     "**업그레이드** — 운영체제·파이썬·라이브러리를 올리면서 결과가 바뀌지 않는지 확인한다. {추론}"
+    ]
+   },
+   "how_far": "도구를 만드는 사람은 GNC 소프트웨어 엔지니어이고, 이 자리는 **그 도구가 늘 돌고, 커져도 버티게** 하는 쪽입니다.[1] 처음부터 모든 도구를 아는 것이 아니라 하나씩 맡아 '설치 → 업그레이드 → 장애 대응'을 혼자 할 수 있게 되는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    5,
+    6,
+    7
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provision and maintain virtual and physical servers",
+   "short": "가상 서버(VM)와 실제 서버를 새로 만들어 쓸 수 있게 준비하고, 고장·노후를 관리하는 일.",
+   "why": "GNC 팀은 사내 서버(온프레미스)에서 서비스를 돌립니다.[1] 같은 회사 HPC SRE 공고는 노드 생애주기 — 운영체제 이미지·펌웨어·설정 관리·커널과 드라이버 — 를 코드로 관리한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**설치 자동화** — 네트워크 부팅(PXE)과 자동 설치 파일(Kickstart)로 운영체제를 깐다.[29]",
+     "**설정 관리** — 설치 뒤 사용자·패키지·마운트를 Ansible 같은 도구로 맞춘다.[14]",
+     "**VM** — 하이퍼바이저 위에 웹 서비스용 가상 서버를 만들고 자원(CPU·메모리)을 나눈다.[23]",
+     "**교체** — 디스크·메모리 고장, 펌웨어 업데이트, 보증이 끝난 장비 정리. {추론}"
+    ]
+   },
+   "how_far": "서버를 손으로 하나씩 깔지 않고 **이미지와 설정 코드로 똑같이 찍어 내는** 것이 기준입니다.[2] 랙에 장비를 꽂는 일은 데이터센터·IT 쪽과 나눌 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    2,
+    29
+   ],
+   "study": [
+    "rhel-kickstart",
+    "ansible-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with SpaceX HPC team to monitor and maintain an HPC cluster consisting of tens of thousands of CPUs.",
+   "short": "회사 공용 슈퍼컴퓨터(CPU 수만 개)에서 GNC 작업이 잘 도는지 HPC 팀과 같이 지켜보고 고치는 일.",
+   "why": "SpaceX HPC 는 기체·구조 시뮬레이션, 머신러닝, AI 추론에 쓰는 회사 공용 계산 플랫폼이고, 모든 프로그램을 지원합니다.[2] GNC 의 몬테카를로 시뮬레이션이 이 클러스터에서 돕니다.[1] 다른 GNC 팀 공고도 분산 몬테카를로를 병렬로 돌리는 인프라를 따로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**배치 스케줄러** — 수천 개 작업을 대기열에 넣고 빈 노드에 나눠 준다. SpaceX HPC SRE 공고는 Slurm·PBS·LSF 를 예로 들었다(몰라도 가르친다고 적었다).[2]",
+     "**작업 배열** — 같은 시뮬레이션을 번호만 바꿔 수천 번 넣는 기능. 번호마다 다른 난수 씨앗을 준다.[13]",
+     "**사용자 쪽 신호** — 노드 상태뿐 아니라 '내 작업이 언제 끝나나' 같은 작업 단위 지표도 만든다.[2]",
+     "**저장소** — 결과 파일이 쌓이는 공유 파일시스템의 용량·속도도 같이 본다.[2]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "몬테카를로 5,000회가 클러스터에서 얼마나 걸리나",
+     "body": "1회 12분·4코어짜리 시뮬레이션 5,000회는 총 4,000코어·시간입니다. 빈 코어 수에 따라 끝나는 시간이 열 배 차이 납니다 — 직접 돌린 출력. 숫자는 가상입니다.",
+     "lang": "python",
+     "code": "import math\nruns, min_per_run, cores_per_run = 5000, 12, 4\nfor free_cores in (2000, 8000, 20000):\n    parallel = free_cores // cores_per_run\n    waves = math.ceil(runs / parallel)\n    print(free_cores, parallel, waves, waves * min_per_run)\n# 2000 500 10 120\n# 8000 2000 3 36\n# 20000 5000 1 12"
+    }
+   ],
+   "how_far": "클러스터 자체(설계·설치)는 HPC 시스템 엔지니어 몫입니다.[2] 이 자리는 **GNC 사용자 쪽에서 본 건강** — 작업이 대기열에서 얼마나 기다리나, 왜 실패하나, 어느 노드가 자주 죽나 — 을 보고 HPC 팀에 알리거나 고치는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    13
+   ],
+   "study": [
+    "slurm-docs",
+    "use-method"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Closely collaborate with GNC software engineers to create highly operable and maintainable products",
+   "short": "GNC 개발자가 만든 도구가 운영하기 쉬운 모양(로그·지표·배포·설정)이 되도록 같이 설계하는 일.",
+   "why": "구글 SRE 책은 운영 부담을 줄이는 가장 좋은 때가 설계 단계라고 설명합니다.[9] 같은 회사 HPC SRE 공고도 '운영 가능하고 유지 가능한 인프라'를 위해 모든 분야 엔지니어와 협업한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**지표·로그 넣기** — 서비스가 요청 수·오류·지연을 내보내게 한다.[10]",
+     "**설정을 코드 밖으로** — 경로·서버 주소를 하드코딩하지 않게 한다. {추론}",
+     "**상태 확인 주소** — 서비스가 살아 있는지 물을 수 있는 health 주소. {추론}",
+     "**문서와 런북** — 장애 때 누가 봐도 따라 할 순서. {추론}"
+    ]
+   },
+   "how_far": "GNC 알고리즘을 이해할 필요는 없지만, 그들의 코드가 **어디서 실패하고 무엇을 남겨야 고칠 수 있는지**는 같이 정합니다. {추론}",
+   "refs": [
+    2,
+    9
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitoring and incident response for web applications and services",
+   "short": "웹 서비스가 느려지거나 죽으면 먼저 알고, 대응하고, 다시 안 나게 하는 일.",
+   "why": "GNC 도구 중 상당수는 웹 앱입니다(업무 11·12줄).[1] 구글 SRE 책은 감시의 핵심 신호를 지연·트래픽·오류·포화 네 가지로 듭니다.[10]",
+   "actually": {
+    "items": [
+     "**네 가지 신호** — 지연·트래픽·오류·포화를 대시보드로.[10]",
+     "**경보 규칙** — 'CPU 높음'이 아니라 '사용자가 실패를 본다'에 건다.[10]",
+     "**수집** — Prometheus 같은 도구로 숫자를 모으고 경보를 보낸다.[27]",
+     "**대응** — 원인보다 복구 먼저(되돌리기·재시작), 원인은 나중에. {추론}",
+     "**목표 정하기** — 가용성 목표(SLO)를 정하면 '얼마까지 멈춰도 되나'(오류 예산)가 나오고, 경보·배포 속도를 그 예산에 맞춘다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가용성 목표와 한 달 오류 예산",
+     "body": "목표에 9 하나를 더할 때마다 허용 정지 시간이 10분의 1로 줄어듭니다[11] — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "for slo in (0.99, 0.999, 0.9999):\n    print(f\"SLO {slo:.2%}: 30일에 {30 * 24 * 60 * (1 - slo):.1f}분\")\n# SLO 99.00%: 30일에 432.0분\n# SLO 99.90%: 30일에 43.2분\n# SLO 99.99%: 30일에 4.3분"
+    }
+   ],
+   "how_far": "경보는 사람이 **지금 뭔가 해야 할 때만** 울리게 하는 것이 기준입니다.[10] 이 공고에는 당직(on-call) 문장이 없지만 같은 회사 HPC SRE 는 당직 순번이 있다고 적었습니다.[2] 이 팀도 그런지는 면접에서 묻습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    10,
+    11,
+    27
+   ],
+   "study": [
+    "prometheus-docs",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage the underlying computational infrastructure of GNC in collaboration with IT stakeholders",
+   "short": "GNC 가 쓰는 서버·저장소·네트워크를 회사 IT 와 나눠 맡아 관리하는 일.",
+   "why": "GNC 계산 인프라는 GNC 혼자 갖지 않고 IT 와 같이 관리합니다.[1] 계정·네트워크·보안 정책은 IT 의 규칙을 따를 가능성이 큽니다. {추론}",
+   "how_far": "**누가 무엇을 맡는지** 경계를 아는 것이 일의 절반입니다 — GNC 쪽 요구를 IT 에 정확히 요청하고, IT 변경이 GNC 도구를 깨지 않는지 확인합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engage in and improve the whole lifecycle of services from whiteboard to operational",
+   "short": "화이트보드 스케치부터 운영 중인 서비스까지, 서비스의 전 과정에 끼어 더 낫게 만드는 일.",
+   "why": "구글 SRE 책은 SRE 가 설계 검토부터 출시·운영·폐기까지 서비스 전 과정에 참여한다고 설명합니다.[9][12]",
+   "actually": {
+    "items": [
+     "**설계** — 용량·장애 시나리오·배포 방식을 미리 묻는다.[12]",
+     "**출시** — 단계적 배포와 되돌리기 계획.[12]",
+     "**운영** — 지표·경보·런북.[10]",
+     "**폐기** — 안 쓰는 도구를 정리해 관리할 것을 줄인다. {추론}"
+    ]
+   },
+   "how_far": "운영만 넘겨받는 자리가 아니라 **설계 회의에서 '이건 운영하기 어렵다'고 말하는** 자리입니다. {추론}",
+   "refs": [
+    9,
+    12
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Make data-driven recommendations for future hardware purchases",
+   "short": "사용량 숫자로 '다음엔 어떤 서버·GPU 를 얼마나 사야 하나'를 근거 있게 제안하는 일.",
+   "why": "같은 회사 HPC SRE 공고는 회사 전체 사용자와 함께 용량 계획을 세워 '내일의 계산·저장소' 그림을 구체적으로 만든다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**사용률과 포화** — CPU·메모리·디스크·네트워크마다 얼마나 쓰고 얼마나 줄 서는지(USE 방법).[26]",
+     "**대기 시간** — 몬테카를로 작업이 대기열에서 몇 분 기다리나(위 계산 예처럼 코어 수가 끝나는 시간을 바꾼다). {추론}",
+     "**추세** — 발사 횟수·시뮬레이션 횟수가 늘면 필요한 코어·시간이 어떻게 늘까. {추론}",
+     "**선택지 비교** — CPU 노드 대 GPU 노드, 사는 것 대 빌려 쓰는 것. {추론}"
+    ]
+   },
+   "how_far": "결정은 관리자·IT 가 하고, 이 자리는 **사용률·대기 시간·성장 추세 같은 숫자와 선택지**를 냅니다. {추론}",
+   "refs": [
+    2,
+    26
+   ],
+   "study": [
+    "use-method",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Practice sustainable incident response and postmortems",
+   "short": "장애 대응을 사람이 지치지 않게 하고, 장애마다 '누구 탓'이 아닌 사후 보고서를 남기는 일.",
+   "why": "같은 회사 HPC SRE 공고는 '지속 가능한 장애 대응과 비난 없는 사후 분석'을 같은 말로 적었습니다.[2] 구글 SRE 책은 사후 보고서에 영향·원인·조치·재발 방지 항목을 쓰고, 사람을 탓하지 않는다고 설명합니다.[8]",
+   "actually": {
+    "items": [
+     "**사후 보고서** — 무슨 일, 영향, 타임라인, 원인, 조치 항목(담당자·기한).[8]",
+     "**비난 없음** — 사람이 아니라 '왜 그 실수가 가능했나'를 고친다.[8]",
+     "**당직 부담** — 한 번의 당직에 처리할 사건 수를 제한하고, 넘으면 원인을 고친다.[41]"
+    ]
+   },
+   "how_far": "작은 팀에서 한 사람이 매번 밤에 불려 나가면 오래 못 갑니다. 당직 부담을 정해진 한도 안에 두는 것이 '지속 가능'의 뜻입니다.[41]",
+   "refs": [
+    2,
+    8,
+    41
+   ],
+   "study": [
+    "sre-book-ko",
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide end-user support to GNC engineering for products by becoming an expert on analysis applications and support users in troubleshooting and pointing to features",
+   "short": "GNC 엔지니어가 분석 도구를 쓰다 막히면 돕는 일 — 그러려면 도구를 누구보다 잘 알아야 한다.",
+   "why": "사용자는 궤도·제어를 하는 엔지니어이고, 그들이 쓰는 분석 앱은 사내 도구입니다.[1][3] 같은 회사 HPC SRE 공고도 '노드가 응답하나'가 아니라 '사용자가 일을 끝낼 수 있나'를 신경 쓰라고 적었습니다.[2]",
+   "how_far": "도구 사용법·오류 메시지 읽기·'이 기능이 이미 있다'고 알려 주기까지가 범위입니다.[1] 반복되는 질문은 문서나 도구 개선으로 없앱니다. {추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Configure automated deployment pipelines for web apps",
+   "short": "웹 앱 코드가 바뀌면 시험·빌드·배포가 자동으로 이어지게 파이프라인을 짜는 일.",
+   "why": "같은 GNC 계열의 스타링크 백엔드 공고도 CI·릴리스 시스템 안에서 소프트웨어를 배포한다고 적었습니다.[6] 구글 SRE 책은 같은 소스에서 언제나 같은 결과물이 나오는 자동 빌드·배포를 릴리스 엔지니어링의 원칙으로 듭니다.[12]",
+   "flows": [
+    {
+     "caption": "웹 앱 배포 파이프라인의 보통 모양 {추론}[12]",
+     "steps": [
+      "커밋 · 코드 올림",
+      "시험 · 단위·통합 시험",
+      "빌드 · 컨테이너 이미지",
+      "배포 · 시험 서버 → 운영",
+      "확인 · 지표 보고 되돌리기 결정"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "도구는 공고에 없습니다. GitHub Actions[39]·GitLab CI 같은 것 하나로 '커밋 → 시험 → 이미지 → 배포 → 되돌리기'를 직접 짜 본 정도가 최소선입니다. {추론}",
+   "refs": [
+    6,
+    12,
+    39
+   ],
+   "study": [
+    "gha-docs",
+    "docker-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop or improve GNC web apps and tools for better usability, maintainability, and robustness",
+   "short": "GNC 웹 앱과 도구를 직접 고쳐 쓰기 편하고, 고치기 쉽고, 덜 망가지게 만드는 일.",
+   "why": "공고 소개 문장은 '운영과 소프트웨어 개발을 둘 다 하는 사람'을 찾습니다.[1] 같은 회사 HPC SRE 공고도 시간을 운영과 '그 일을 줄이는 소프트웨어 작성'에 나눈다고 적었습니다.[2]",
+   "how_far": "운영자이면서 **파이썬 웹 개발자**입니다 — 자격요건의 '파이썬 기반 개발 프레임워크'가 이 줄과 이어집니다.[1] Django 같은 프레임워크는 관리 화면·인증·DB 연결을 기본으로 줘서 사내 도구를 빨리 만들 수 있습니다.[40]",
+   "refs": [
+    1,
+    2,
+    40
+   ],
+   "study": [
+    "django-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Demo and document new software changes such as operating system upgrades, shared filesystem changes, or major tool rollouts",
+   "short": "운영체제 업그레이드·공유 파일시스템 변경 같은 큰 변경을 사용자에게 보여 주고 문서로 남기는 일.",
+   "why": "공고가 예로 든 변경은 운영체제 업그레이드, 공유 파일시스템 변경, 큰 도구 교체입니다.[1] 이런 변경은 모든 GNC 엔지니어의 일하는 방식을 바꿉니다. {추론}",
+   "how_far": "무엇이 바뀌고, 사용자는 무엇을 해야 하고, 문제가 생기면 어떻게 되돌리나를 **짧게 시연하고 적는** 것까지입니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Focus on performance bottlenecks and performance improvement techniques",
+   "short": "시뮬레이션·웹 앱·서버가 느린 진짜 이유(병목)를 찾아 고치는 일.",
+   "why": "몬테카를로 수천 회가 빨리 끝나야 궤도 설계를 빨리 돌립니다.[3][4] 다른 GNC 팀 공고는 프로파일링·병렬화·성능 최적화를 시뮬레이션 인프라의 일로 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**USE 방법** — 자원마다 사용률·포화·오류를 차례로 본다.[26]",
+     "**프로파일링** — 파이썬 코드가 시간을 어디서 쓰는지 잰다.[4]",
+     "**입출력** — 공유 파일시스템에 작은 파일 수천 개를 쓰면 느려진다. {추론}",
+     "**DB·웹** — 느린 쿼리, 캐시 없는 반복 계산. {추론}"
+    ]
+   },
+   "how_far": "추측이 아니라 **측정으로** 병목을 찾는 순서를 아는 것이 기준입니다.[26]",
+   "refs": [
+    3,
+    4,
+    26
+   ],
+   "study": [
+    "use-method",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, information systems/IT, engineering, math, or scientific discipline and 2+ years of software development experience OR 4+ years of professional experience building software with site reliability or DevOps in lieu of a degree",
+   "short": "컴퓨터·공학·수학 학사 + 개발 2년, 또는 학위 없이 SRE·DevOps 개발 4년.",
+   "why": "학위가 없어도 경력으로 대신할 수 있게 열어 두었습니다.[1] 같은 회사 HPC SRE 공고는 학위 대신 운영 경력 2년을 받습니다 — 이 자리는 개발 경력을 더 봅니다.[2]",
+   "how_far": "'개발 경험'이라 운영만 한 경력보다 **코드를 짜 본 경력**이 중요합니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with Linux operating systems",
+   "short": "리눅스 서버를 1년 넘게 다뤄 봤어야 한다 — 서버·클러스터가 다 리눅스라서.",
+   "why": "같은 회사 HPC SRE 공고는 운영 환경 리눅스 2년을 기본으로 요구합니다.[2] 이 공고는 1년이 기본, 2년이 우대입니다.[1]",
+   "level": {
+    "basic": "파일·권한·프로세스·패키지 설치·systemd 서비스 켜고 끄기",
+    "work": "journalctl 로그 읽기·디스크/메모리 확인·네트워크 확인(ss, ip)·cron·셸 스크립트",
+    "team": "커널·드라이버 업그레이드 영향, 공유 파일시스템 마운트, 성능 도구로 병목 찾기[2][26]"
+   },
+   "how_far": "명령 몇 개가 아니라 **서비스가 왜 안 뜨는지 로그·프로세스·디스크·네트워크를 보고 찾을 수 있는** 정도입니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "tlcl",
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of experience with Python and Python based development frameworks",
+   "short": "파이썬과 파이썬 웹 프레임워크를 1년 넘게 써 봤어야 한다 — 도구와 자동화가 파이썬이라서.",
+   "why": "GNC 엔지니어 공고 자체가 C++ 과 파이썬을 요구하고 자동화 도구를 만든다고 적었습니다.[3] 이 자리는 그 도구와 웹 앱을 고치고 자동화 스크립트를 짭니다.[1]",
+   "level": {
+    "basic": "함수·자료구조·예외·파일 읽고 쓰기·subprocess",
+    "work": "웹 프레임워크 하나·패키지 관리(pip·가상환경)·시험 작성",
+    "team": "운영 자동화 스크립트, 시뮬레이션 결과 분석 앱 유지보수 {추론}"
+   },
+   "how_far": "프레임워크 이름은 공고에 없습니다. Django·Flask 같은 것 하나로 작은 웹 앱을 만들어 배포해 본 정도가 최소선입니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "django-docs",
+    "pip-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "An active clearance may provide the opportunity for you to work on sensitive SpaceX missions; if so, you will be subject to pre-employment drug and random drug and alcohol testing",
+   "short": "보안 인가가 있으면 민감한 임무에 들어갈 수 있고, 그때는 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+   "why": "SpaceX 는 정부 임무도 맡아 일부 일에 인가가 필요합니다.[1] 이 공고는 인가를 필수가 아니라 우대(받을 의향)로 둡니다.[1]",
+   "how_far": "안내 줄입니다. 인가가 없어도 지원할 수 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willing to work extended hours and weekends when needed to meet critical deadlines",
+   "short": "마감이 급하면 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "SpaceX 공고에 공통으로 붙는 추가 요건이고, 같은 팔컨 GNC 엔지니어 공고에도 있습니다.[1][3] 발사 일정에 맞춰 도구가 꼭 돌아야 하는 때가 있습니다. {추론}",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 팀의 실제 근무 패턴을 묻습니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "로켓 기술은 국무부 수출 규제(ITAR)를 받고, 미국 안의 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 이 자리는 팔컨 궤도·시뮬레이션 데이터를 다루는 도구를 직접 운영합니다.[1] {추론}",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[31]",
+   "refs": [
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[32]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of systems administration, site reliability engineering, or DevOps experience",
+   "short": "시스템 관리·SRE·DevOps 실무 2년이면 우대 — 바로 운영을 맡길 수 있어서.",
+   "why": "업무의 대부분이 운영(배포·감시·장애·서버)입니다.[1] 같은 회사 HPC SRE 공고도 같은 경력 2년을 우대합니다.[2]",
+   "how_far": "직함보다 **실제로 운영해 본 시스템과 장애 경험**을 이력서에 적습니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of experience with Python and Python-based development frameworks",
+   "short": "파이썬 2년이면 우대 — 자동화와 웹 앱 개발을 혼자 맡길 수 있어서.",
+   "why": "자격요건 1년에서 한 단계 올린 줄입니다.[1] GNC 엔지니어도 파이썬으로 도구를 만들어, 그 코드를 읽고 고칠 일이 많습니다.[3] {추론}",
+   "how_far": "남의 파이썬 도구를 읽고, 시험을 붙이고, 패키지로 배포할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "pip-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "2+ years of Linux experience",
+   "short": "리눅스 2년이면 우대 — 운영체제 업그레이드 같은 큰 변경을 맡길 수 있어서.",
+   "why": "업무 13줄이 운영체제 업그레이드·공유 파일시스템 변경을 예로 듭니다.[1]",
+   "how_far": "한 번이라도 서버 여러 대의 운영체제 판을 올려 보고 깨진 것을 고쳐 본 경험이 있으면 좋습니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "tlcl"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise with Docker, Vagrant, and Kubernetes or similar technologies",
+   "short": "Docker·Vagrant·Kubernetes 같은 컨테이너·가상 개발환경 도구를 잘 다루면 우대.",
+   "why": "웹 앱 배포(업무 11줄)는 보통 컨테이너 이미지로 합니다.[17] Vagrant 는 설정 파일 하나로 같은 개발용 VM 을 찍어 내는 도구이고,[18] Kubernetes 는 컨테이너를 여러 서버에 나눠 띄우고 되살리는 도구입니다.[19] 같은 회사 HPC SRE 공고도 사내 쿠버네티스 운영을 우대합니다.[2]",
+   "actually": {
+    "items": [
+     "**Docker** — 앱과 라이브러리를 이미지 하나로 묶어 어디서나 같게 돈다.[17]",
+     "**Vagrant** — 개발·시험용 VM 을 파일 하나로 만들고 지운다.[18]",
+     "**Kubernetes** — 원하는 상태(몇 개 띄울지)를 적으면 맞춰 준다.[19]"
+    ]
+   },
+   "how_far": "Kubernetes 는 **사내 서버 위에 직접 운영**하는 경우라 클라우드 관리형보다 신경 쓸 것(네트워크·저장소·업그레이드)이 많습니다.[2] {추론}",
+   "refs": [
+    2,
+    17,
+    18,
+    19
+   ],
+   "study": [
+    "docker-docs",
+    "k8s-docs",
+    "vagrant-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Extensive Experience with configuration management tools such as Ansible, Puppet, Terraform",
+   "short": "Ansible·Puppet·Terraform 같은 설정 관리·코드형 인프라 도구를 많이 써 봤으면 우대.",
+   "why": "서버 수십·수백 대를 손으로 맞추면 서로 달라집니다. 같은 회사 HPC SRE 공고는 노드 생애주기를 코드형 인프라로 관리한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**Ansible** — SSH 로 서버에 접속해 '이 패키지가 깔려 있어야 한다'를 맞춘다. 에이전트가 필요 없다.[14]",
+     "**Puppet** — 서버마다 에이전트가 주기적으로 원하는 상태로 되돌린다.[16]",
+     "**Terraform** — VM·네트워크 같은 자원을 만들고 지우는 계획을 코드로 쓴다.[15]"
+    ]
+   },
+   "how_far": "셋을 다 알 필요는 없고, **하나로 서버 상태를 코드에 적고 다시 돌려도 같은 결과(멱등)** 가 나오게 해 본 경험이 핵심입니다.[14]",
+   "refs": [
+    2,
+    14,
+    15,
+    16
+   ],
+   "study": [
+    "ansible-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with build systems (Make, Bazel / Pants / Buck, Gradle) and package management tools (pip, npm)",
+   "short": "빌드 도구(Make·Bazel·Gradle)와 패키지 관리(pip·npm)를 다뤄 봤으면 우대 — CI 를 맡기려고.",
+   "why": "업무가 로켓·시뮬레이션 소프트웨어의 CI 를 포함합니다.[1] CI 가 느리거나 깨지면 빌드 도구 설정부터 봐야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**Make** — 파일 의존 관계를 적고 바뀐 것만 다시 만든다.[21]",
+     "**Bazel** — 큰 저장소에서 바뀐 부분만 정확히 다시 빌드·시험하고 결과를 캐시한다.[20]",
+     "**pip·npm** — 파이썬·자바스크립트 패키지를 버전에 맞춰 설치한다. 판을 고정하지 않으면 어제 되던 빌드가 깨진다.[22]"
+    ]
+   },
+   "how_far": "도구마다 깊이 알 필요는 없고 **'무엇을 다시 빌드할지'를 정하는 원리**(의존성·캐시)를 이해하면 됩니다.[20][21]",
+   "refs": [
+    1,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "bazel-docs",
+    "pip-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of virtualization and hypervisor technologies",
+   "short": "가상화와 하이퍼바이저(한 서버를 여러 VM 으로 나누는 기술)를 잘 이해하면 우대.",
+   "why": "업무 2줄의 '가상 서버'가 하이퍼바이저 위에서 돕니다.[1] 리눅스에서는 커널의 KVM 과 관리 도구(libvirt)가 흔한 조합입니다.[23]",
+   "how_far": "VM 을 만들고, CPU·메모리를 얼마나 나눌지 정하고, 성능이 왜 떨어지는지(과다 할당) 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "rhel-virt"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of databases and data modeling",
+   "short": "데이터베이스와 데이터 모델링을 이해하면 우대 — 웹 앱과 분석 도구가 DB 위에 있어서.",
+   "why": "GNC 웹 앱·분석 파이프라인은 결과를 어딘가에 저장해야 합니다.[1] 어떤 DB 인지는 공고에 없습니다. {추론}",
+   "how_far": "표를 어떻게 나누고(정규화) 어떤 열로 찾는지(인덱스) 정하고, 느린 쿼리를 찾는 정도면 됩니다.[28] {추론}",
+   "refs": [
+    1,
+    28
+   ],
+   "study": [
+    "pg-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with automatically managing dozens or hundreds of servers",
+   "short": "서버 수십~수백 대를 자동으로 관리해 본 경험이 있으면 우대.",
+   "why": "GNC 서비스 서버에 HPC 노드까지 대수가 많아 손으로는 못 맞춥니다.[1][2]",
+   "flows": [
+    {
+     "caption": "서버 한 대가 서비스에 들어가는 보통 흐름 {추론}[2][29]",
+     "steps": [
+      "자동 설치 · PXE + Kickstart",
+      "설정 관리 · Ansible 로 맞춤",
+      "감시 등록 · 지표·경보",
+      "투입 · 스케줄러나 서비스에 넣기"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "자동 설치 + 설정 관리 + 감시를 엮어 **새 서버 한 대를 사람 손 없이 서비스에 넣는** 흐름을 만들어 봤으면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    14,
+    29
+   ],
+   "study": [
+    "ansible-docs",
+    "rhel-kickstart"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong networking knowledge of TCP/IP",
+   "short": "TCP/IP 네트워크를 깊이 알면 우대 — '느리다·안 붙는다' 원인의 상당수가 네트워크라서.",
+   "why": "웹 서비스·공유 파일시스템·클러스터 노드 사이 통신이 모두 네트워크를 탑니다.[1] TCP 는 연결 수립·재전송·흐름 제어를 하는 규약입니다.[24]",
+   "how_far": "포트·방화벽·DNS·연결 상태(ss)를 보고 '어디서 막혔나'를 가를 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "tcp-rfc"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience scaling web applications and optimizing applications for performance",
+   "short": "웹 앱을 키우고 성능을 끌어올려 본 경험이 있으면 우대.",
+   "why": "업무 1·14줄이 '키우기'와 '병목'입니다.[1] 사용자 수는 사내 엔지니어라 적지만, 무거운 분석 요청이 많을 수 있습니다. {추론}",
+   "how_far": "응답 시간을 재고, 느린 요청을 찾아 캐시·쿼리·작업 분리(무거운 일은 뒤에서)로 줄여 본 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    10
+   ],
+   "study": [
+    "sys-perf"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with managing on-prem infrastructure, including direct experience managing GPU fleets",
+   "short": "사내 서버를 직접 관리해 봤고, 특히 GPU 서버 무리를 다뤄 봤으면 우대.",
+   "why": "SpaceX HPC 는 머신러닝·AI 추론에도 쓰입니다.[2] GPU 는 드라이버·온도·메모리 오류처럼 CPU 서버에 없는 관리 거리가 있습니다.[25]",
+   "how_far": "GPU 상태를 모으고(NVIDIA DCGM 같은 도구) 고장 난 카드를 골라내는 정도를 해 봤으면 됩니다.[25] {추론}",
+   "refs": [
+    2,
+    25
+   ],
+   "study": [
+    "dcgm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high-performance computing systems or large-scale data analysis systems",
+   "short": "HPC 나 대용량 데이터 분석 시스템을 다뤄 봤으면 우대 — 몬테카를로와 분석 파이프라인 때문에.",
+   "why": "GNC 의 몬테카를로와 자동 분석 파이프라인이 이 둘입니다.[1] 같은 회사 HPC SRE 공고는 HPC 를 몰라도 가르친다고 적었습니다.[2]",
+   "how_far": "배치 스케줄러에 작업 배열을 넣고 결과를 모아 본 경험이면 충분합니다.[13] {추론}",
+   "refs": [
+    1,
+    2,
+    13
+   ],
+   "study": [
+    "slurm-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Must be comfortable working with mission-critical and sensitive systems, with a sense of urgency appropriate to the responsibilities",
+   "short": "발사에 직결된 민감한 시스템을 다루니, 급한 일엔 그만큼 서두를 수 있어야 한다.",
+   "why": "팔컨 GNC 팀은 발사 날 관제실 콘솔까지 지킵니다.[3] 그 도구가 멈추면 발사 일정에 닿을 수 있습니다. {추론}",
+   "how_far": "'모든 일을 급하게'가 아니라 **일의 무게에 맞는 속도** — 공고 문구 그대로 '책임에 맞는 긴급함'입니다.[1]",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability and willingness to obtain a Top Secret clearance",
+   "short": "미국 최고 기밀(Top Secret) 보안 인가를 받을 수 있고 받을 의향이 있으면 우대.",
+   "why": "SpaceX 는 국가 안보 임무도 맡아 일부 일에 인가가 필요합니다.[1] 미국 에너지부는 최고 기밀 수준 인가를 적어도 5년마다 다시 조사한다고 설명합니다.[33]",
+   "how_far": "개인이 혼자 준비할 수 있는 자격이 아니라 고용주가 신청해 주는 것입니다. {추론} 우대 줄이므로 없어도 지원할 수 있습니다.[1]",
+   "refs": [
+    1,
+    33
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "운영과 개발을 둘 다 하고 싶은 사람 — 공고가 '넓은 기술'을 원한다[1]",
+   "사용자가 바로 옆 엔지니어라 반응을 직접 듣고 싶은 사람[1]",
+   "반복 작업을 코드로 지우는 게 즐거운 사람[2]",
+   "로켓 발사에 닿아 있는 일을 하고 싶은 사람[3]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][30]",
+   "마감이 급하면 늦게까지·주말에도 일한다[1]",
+   "서버·HPC·웹 앱·지원까지 맡는 범위가 넓다[1]",
+   "사내 서버라 클라우드 관리형 서비스에 기대기 어렵다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "몬테카를로 5,000회가 평소 30분이면 끝나는데 오늘은 3시간 걸렸어요. 어디부터 보겠어요?",
+   "a": "대기열·노드 수·저장소·코드 변경을 차례로 가르는 능력 — 이 팀의 핵심 제품이다.[1][2]"
+  },
+  {
+   "q": "서버 100대의 운영체제를 올려야 해요. 어떻게 나눠서 하고, 깨지면 어떻게 되돌리나요?",
+   "a": "업무 13줄이 직접 든 예.[1]"
+  },
+  {
+   "q": "최근 장애 하나를 사후 보고서 형식으로 말해 보세요.",
+   "a": "비난 없는 사후 분석을 업무로 적었다.[1][8]"
+  },
+  {
+   "q": "다음 해에 CPU 노드를 더 살지 GPU 노드를 살지 어떤 숫자로 정하겠어요?",
+   "a": "데이터에 근거한 구매 제안이 업무 8줄.[1][2]"
+  },
+  {
+   "q": "Ansible 플레이북을 두 번 돌렸는데 두 번째에도 'changed'가 나와요. 무엇이 문제인가요?",
+   "a": "멱등성 — 설정 관리 우대 줄의 핵심.[14]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Site Reliability Engineer, GNC (Falcon) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8944232002?gh_jid=8944232002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "GNC 팀 소개(몬테카를로·HPC·CI·분석 파이프라인·설정 검증 도구), 업무 14줄·자격·우대 15줄, 기본급 L1·L2, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Site Reliability Engineer (High Performance Computing) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8831632002",
+   "kind": "posting",
+   "note": "회사 공용 HPC 플랫폼 · 당직·비난 없는 사후 분석 · 노드 생애주기 IaC · 용량 계획 · Slurm/PBS/LSF 는 가르친다 · 기본급 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · GNC Engineer (Falcon) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8937245002",
+   "kind": "posting",
+   "note": "궤도 설계·최적화·분산 분석 · 비행 상수 · 관제실 콘솔 · 자동화 도구 개발 · C++·파이썬"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Software Engineer, C++ Simulations (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8682197002",
+   "kind": "posting",
+   "note": "스타링크 GNC — 사내 동역학 시뮬레이터, 분산 몬테카를로 병렬화·HITL·프로파일링·CI"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Software Engineer, Propulsion Simulation & Data Analysis (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8581299002",
+   "kind": "posting",
+   "note": "통합 기체 시뮬레이션·비행 몬테카를로 분석에 쓰는 엔진 모델"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Backend Software Engineer, GNC (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8753321002",
+   "kind": "posting",
+   "note": "CI·릴리스 시스템 안의 배포·시험 실행·데이터 분석"
+  },
+  {
+   "n": 7,
+   "title": "Lars Blackmore · Autonomous Precision Landing of Space Rockets (NAE Frontiers of Engineering 2016)",
+   "url": "https://www.nap.edu/read/23659/chapter/10",
+   "kind": "company",
+   "date": "2017",
+   "note": "SpaceX 착륙 책임 엔지니어의 글 — 착륙 정밀도는 99% 확률로 내릴 타원(landing ellipse)으로 잰다"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Book · Embracing Risk",
+   "url": "https://sre.google/sre-book/embracing-risk/",
+   "kind": "reference",
+   "note": "가용성 목표와 오류 예산"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Slurm · Job Array Support",
+   "url": "https://slurm.schedmd.com/job_array.html",
+   "kind": "reference"
+  },
+  {
+   "n": 14,
+   "title": "Ansible documentation",
+   "url": "https://docs.ansible.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Puppet documentation (Puppet 8)",
+   "url": "https://www.puppet.com/docs/puppet/8/puppet_index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Docker · What is Docker?",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "HashiCorp · Vagrant documentation",
+   "url": "https://developer.hashicorp.com/vagrant/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Kubernetes · Overview",
+   "url": "https://kubernetes.io/docs/concepts/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Bazel · Intro to Bazel",
+   "url": "https://bazel.build/about/intro",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "GNU Make Manual",
+   "url": "https://www.gnu.org/software/make/manual/make.html",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "pip documentation",
+   "url": "https://pip.pypa.io/en/stable/",
+   "kind": "reference",
+   "note": "npm 은 https://docs.npmjs.com/"
+  },
+  {
+   "n": 23,
+   "title": "Red Hat · Configuring and managing virtualization (RHEL 9)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "kind": "reference",
+   "note": "KVM·libvirt"
+  },
+  {
+   "n": 24,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 상태·진단·오류 감시"
+  },
+  {
+   "n": 26,
+   "title": "Brendan Gregg · The USE Method",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "kind": "reference",
+   "note": "사용률·포화·오류"
+  },
+  {
+   "n": 27,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "PostgreSQL documentation · Data Definition",
+   "url": "https://www.postgresql.org/docs/current/ddl.html",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Red Hat · Automatically installing RHEL (Kickstart)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automatically_installing_rhel/index",
+   "kind": "reference",
+   "note": "Kickstart 파일 · 네트워크(PXE) 설치"
+  },
+  {
+   "n": 30,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 31,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 33,
+   "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+   "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+   "kind": "reference",
+   "date": "2026-03-05",
+   "note": "Q·최고 기밀은 적어도 5년마다 재조사 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 34,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 35,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+   "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+   "kind": "company",
+   "date": "2026-06",
+   "note": "회사 주소 1 Rocket Road, Starbase, TX 78521"
+  },
+  {
+   "n": 36,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"
+  },
+  {
+   "n": 37,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 38,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Application Software) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8929638002",
+   "kind": "posting",
+   "note": "같은 단지 SRE — 기본급 L1 $125k~160k·L2 $145k~195k"
+  },
+  {
+   "n": 39,
+   "title": "GitHub Docs · Understanding GitHub Actions",
+   "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "Django documentation",
+   "url": "https://docs.djangoproject.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "GNC 팀 내부 도구의 구조·클러스터 사양·스케줄러 종류는 공개되지 않았습니다. 이 공고와 같은 회사의 다른 공고(HPC SRE·GNC 엔지니어·시뮬레이션)로 확인되는 것만 회사 근거로 쓰고, 나머지는 구글 SRE 책과 각 도구 공식 문서로 '보통 이런 일'을 보였습니다. 이 팀에 당직이 있는지는 공고에 없습니다.",
+ "resources": [
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "업무 1·4·7·9줄의 말(수고 줄이기·사후 분석·서비스 전 과정)이 모두 이 책에서 왔다. 구글 SRE 책의 한국어판."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "번역서와 같은 책의 원문. 감시·당직·사후 분석·릴리스 장을 필요할 때 바로 찾아 읽는다."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts",
+   "kind": "book",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "자격요건의 리눅스 1년을 채우는 기본기 — 셸·권한·프로세스·스크립트."
+  },
+  {
+   "id": "sys-perf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "url": "https://www.brendangregg.com/systems-performance-2nd-edition-book.html",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "업무 8·14줄(병목 찾기·장비 구매 근거). 2장 방법론(USE)과 부록 리눅스 점검표부터."
+  },
+  {
+   "id": "use-method",
+   "title": "The USE Method",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "url": "https://www.brendangregg.com/usemethod.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자원마다 사용률·포화·오류를 보는 순서 — 병목 찾기와 용량 계획의 출발점."
+  },
+  {
+   "id": "slurm-docs",
+   "title": "Slurm · Job Array Support",
+   "by": "SchedMD 공식 문서",
+   "kind": "doc",
+   "url": "https://slurm.schedmd.com/job_array.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "몬테카를로 수천 회를 번호만 바꿔 넣는 방법. 업무 3줄과 우대 HPC 줄."
+  },
+  {
+   "id": "ansible-docs",
+   "title": "Ansible documentation",
+   "by": "Ansible 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.ansible.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "우대 설정 관리 줄 — 서버 수십 대를 같은 상태로 맞추는 플레이북."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "VM·네트워크를 코드로 만들고 지우는 법. 우대 코드형 인프라 줄."
+  },
+  {
+   "id": "rhel-kickstart",
+   "title": "Automatically installing RHEL (Kickstart)",
+   "by": "Red Hat 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automatically_installing_rhel/index",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 2줄 — 실제 서버에 운영체제를 사람 손 없이 까는 법."
+  },
+  {
+   "id": "rhel-virt",
+   "title": "Configuring and managing virtualization (RHEL 9)",
+   "by": "Red Hat 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/configuring_and_managing_virtualization/index",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "우대 하이퍼바이저 줄 — KVM·libvirt 로 VM 을 만들고 자원을 나누는 법."
+  },
+  {
+   "id": "docker-docs",
+   "title": "Docker 공식 문서 · Get started",
+   "by": "Docker",
+   "kind": "doc",
+   "url": "https://docs.docker.com/get-started/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "웹 앱을 이미지로 묶어 배포 파이프라인(업무 11줄)에 태우는 기본."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "Kubernetes 문서(한국어)",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "url": "https://kubernetes.io/ko/docs/home/",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "why": "우대 컨테이너 줄 — 개념(파드·디플로이먼트·서비스)부터 한국어로."
+  },
+  {
+   "id": "vagrant-docs",
+   "title": "Vagrant documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "url": "https://developer.hashicorp.com/vagrant/docs",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "시험용 VM 을 파일 하나로 띄우고 지우기 — 설정 관리 연습 환경으로도 쓴다."
+  },
+  {
+   "id": "bazel-docs",
+   "title": "Bazel · Intro to Bazel",
+   "by": "Bazel 공식 문서",
+   "kind": "doc",
+   "url": "https://bazel.build/about/intro",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 빌드 도구 줄 — 바뀐 것만 다시 빌드·시험하는 원리."
+  },
+  {
+   "id": "pip-docs",
+   "title": "Python Packaging User Guide",
+   "by": "PyPA",
+   "kind": "doc",
+   "url": "https://packaging.python.org/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "파이썬 도구를 패키지로 만들고 판을 고정하는 법 — 우대 패키지 관리 줄과 파이썬 2년 줄."
+  },
+  {
+   "id": "django-docs",
+   "title": "Django documentation",
+   "by": "Django 공식 문서",
+   "kind": "doc",
+   "url": "https://docs.djangoproject.com/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "자격요건의 '파이썬 기반 개발 프레임워크' — 작은 사내 웹 앱을 만들어 보는 데 쓴다."
+  },
+  {
+   "id": "gha-docs",
+   "title": "Understanding GitHub Actions",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "url": "https://docs.github.com/en/actions/about-github-actions/understanding-github-actions",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "업무 11줄 배포 파이프라인을 직접 짜 보는 가장 쉬운 도구."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "업무 5줄 감시 — 지표 수집과 경보 규칙."
+  },
+  {
+   "id": "pg-docs",
+   "title": "PostgreSQL documentation",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "우대 DB·데이터 모델링 줄 — 표 설계·인덱스·EXPLAIN."
+  },
+  {
+   "id": "tcp-rfc",
+   "title": "RFC 9293 · Transmission Control Protocol",
+   "by": "IETF · 2022",
+   "kind": "doc",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 TCP/IP 줄 — 연결·재전송·흐름 제어의 원문. 필요한 절만."
+  },
+  {
+   "id": "dcgm-docs",
+   "title": "NVIDIA DCGM User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "우대 GPU 서버 줄 — GPU 상태·오류를 모으고 진단하는 도구."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스와 파이썬 기본기",
+   "time": "3~4주",
+   "goal": "리눅스 서버에서 서비스를 띄우고, 안 뜨면 로그로 원인을 찾고, 파이썬으로 반복 작업을 스크립트로 만든다.",
+   "resources": [
+    "tlcl",
+    "django-docs"
+   ],
+   "task": "VM 하나에 Django 로 '가상 시뮬레이션 결과 목록' 웹 앱을 만들어 systemd 서비스로 띄우고, 일부러 포트를 바꿔 깨뜨린 뒤 journalctl 로 찾아 고친다."
+  },
+  {
+   "title": "서버를 코드로",
+   "time": "2~3주",
+   "goal": "서버 여러 대를 같은 상태로 만들고 다시 돌려도 같은 결과가 나오게 한다.",
+   "resources": [
+    "vagrant-docs",
+    "ansible-docs",
+    "terraform-docs",
+    "rhel-kickstart"
+   ],
+   "task": "Vagrant 로 VM 3대를 띄우고 Ansible 플레이북 하나로 사용자·패키지·웹 앱을 깐다. 두 번 돌려 '바뀐 것 없음'이 나오는지 확인한다."
+  },
+  {
+   "title": "배포와 감시",
+   "time": "2~3주",
+   "goal": "코드가 바뀌면 시험·이미지·배포가 자동으로 이어지고, 서비스의 네 가지 신호가 대시보드에 뜬다.",
+   "resources": [
+    "docker-docs",
+    "gha-docs",
+    "prometheus-docs",
+    "k8s-docs"
+   ],
+   "task": "1단계 앱을 Docker 이미지로 만들고 GitHub Actions 로 시험 → 이미지 → 배포를 잇는다. Prometheus 로 오류율 경보를 걸고, 일부러 오류를 내 경보와 되돌리기까지 해 본다."
+  },
+  {
+   "title": "장애와 사후 분석",
+   "time": "1~2주",
+   "goal": "장애를 비난 없는 사후 보고서로 쓰고, 가용성 목표(SLO)로 경보를 정한다.",
+   "resources": [
+    "sre-book-ko",
+    "sre-book"
+   ],
+   "task": "3단계에서 낸 장애로 사후 보고서(영향·타임라인·원인·조치 항목)를 한 장 쓴다. SLO 99.9% 면 30일에 43.2분까지 멈춰도 된다는 계산으로 경보 기준을 정한다."
+  },
+  {
+   "title": "HPC 와 성능 (선택)",
+   "time": "계속",
+   "goal": "배치 스케줄러에 몬테카를로를 넣고, 병목을 측정으로 찾고, 장비 구매 근거를 숫자로 낸다.",
+   "resources": [
+    "slurm-docs",
+    "use-method",
+    "sys-perf",
+    "dcgm-docs"
+   ],
+   "task": "VM 몇 대에 Slurm 을 깔아 난수 씨앗만 다른 가상 시뮬레이션 1,000개를 작업 배열로 넣고, 노드 수를 바꿔 끝나는 시간과 대기 시간을 표로 만든다. 그 표로 '노드를 몇 대 더 사야 하나'를 한 쪽 제안서로 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **L1 $125,000~$160,000 · L2 $145,000~$195,000** — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 L1(하한)",
+    "value": "$125,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "note": "수준(level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L1(상한)",
+    "value": "$160,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "L1 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(하한)",
+    "value": "$145,000",
+    "amount": 19938,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "공고 표기 기본급 L2(상한)",
+    "value": "$195,000",
+    "amount": 26813,
+    "basis": "공고 · 2026년",
+    "note": "L2 범위 [1]"
+   },
+   {
+    "label": "같은 회사 Site Reliability Engineer (HPC)",
+    "value": "$125,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 호손 단지 HPC SRE, L1·L2 범위가 이 공고와 같다. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 GNC Engineer (Falcon)",
+    "value": "$125,000~$195,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "이 자리가 지원하는 팔컨 GNC 엔지니어도 같은 범위. 막대는 하한 [3]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있다 [37]. L1·L2 범위가 겹치므로 수준은 면접 결과로 정해진다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 같은 단지의 다른 SRE 공고도 같은 범위다 [38]. 회사 평균 급여 공시는 찾지 못해 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [36]",
+  "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [34]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스로 적었다 [35]."
+ }
+}
