@@ -5,7 +5,8 @@
  "team": "Starlink Operations Software 팀 — 레드먼드(WA)",
  "jobs": [
   "ats-greenhouse:spacex:8948754002",
-  "ats-greenhouse:spacex:8722645002"
+  "ats-greenhouse:spacex:8722645002",
+  "ats-greenhouse:spacex:8948735002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -95,6 +96,59 @@
   },
   {
    "section": "task",
+   "quote": "Design, build, and operate a highly reliable alerting pipeline capable of ingesting, processing, storing and distributing alerts in real-time",
+   "short": "위성망 어디서 문제가 나든 경보를 받아 거르고 저장해 맞는 사람에게 바로 보내는 길을, 멈추지 않게 만들고 운영한다.",
+   "why": "Starlink 망 어디서든 문제가 생기면 엔지니어와 운영자가 기대는 것이 경보 시스템이고, Alerts 팀이 그 시스템 전체를 맡는다고 공고가 적었습니다.[35] 경보가 빠르고 정확하게 맞는 사람에게 가야 그 사람이 문제를 이해하고 고칠 수 있고, 위성 100만 대·사용자 수억 명 규모로 운영을 키울 때도 이 길이 버텨야 한다고 했습니다.[35] 같은 조직의 위성 운영 공고는 운영자가 실시간 경보에 대응한다고 적었습니다.[4]",
+   "actually": {
+    "intro": "회사가 파이프라인 구조를 공개하지 않아, 공고의 네 동사(받기·처리·저장·배포)와 널리 쓰는 경보 도구의 설계로 보인 '보통 이런 것'입니다.",
+    "items": [
+     "**받기(ingest)** — 위성·지상국·네트워크 장비·서비스가 보내는 경보를 한 입구로 모은다. SpaceX 는 Starlink 텔레메트리 저장소에 Kafka 를 쓴다고 말했다.[5] 경보 입구도 비슷한 메시지 큐일 가능성이 크다.{추론}",
+     "**처리(process)** — 같은 경보를 한 건으로 합치고(중복 제거), 비슷한 것을 한 통으로 묶고(grouping), 원인 경보가 울리면 딸린 경보는 따로 깨우지 않는다(억제·inhibition).[36]",
+     "**저장(store)** — 언제 울리고 누가 확인했고 언제 풀렸는지 이력을 남긴다. 회고와 '이 경보가 너무 자주 우나' 판단의 재료다.[13]{추론}",
+     "**배포(distribute)** — 경보 종류·대상별 경로(routing)를 따라 당직자 호출·메신저·화면으로 보낸다. 점검 중에는 묵음(silence)을 건다.[36]",
+     "**신뢰성** — 경보 시스템이 죽으면 아무도 깨지 못한다. 그래서 경보 서버 자체를 여러 대로 두고 상태를 서로 맞춘다.[36] 경보 길 자체가 살아 있는지 확인하는 장치도 따로 둔다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "지상국 하나가 끊겼을 때 — 2,401건을 1번 호출로",
+     "body": "지상국 GS-03 이 끊겨 그 밑 위성 400대가 10초마다 같은 경보를 1분 동안 보낸다고 가정했습니다(가상 데이터, 직접 돌린 출력). 중복 제거 → 묶기 → 억제를 거치면 사람은 원인 경보 하나로만 깨어납니다. 실제 팀의 규칙은 공개되지 않았습니다.{추론}",
+     "lang": "python",
+     "code": "from collections import defaultdict\nraw = []\nfor t in range(0, 60, 10):\n    for i in range(400):\n        raw.append({\"t\": t, \"sat\": f\"SAT-{i:04d}\", \"gs\": \"GS-03\", \"name\": \"LINK_LOST\"})\nraw.append({\"t\": 5, \"sat\": \"GS-03\", \"gs\": \"GS-03\", \"name\": \"GS_DOWN\"})\nprint(f\"들어온 경보: {len(raw):,}건\")\n\n# 1) 중복 제거 — (대상, 경보 이름)이 같으면 한 건\nuniq = {(a[\"sat\"], a[\"name\"]): a for a in raw}\nprint(f\"중복 제거 뒤: {len(uniq):,}건\")\n\n# 2) 묶기 — (지상국, 경보 이름)으로 알림 한 통\ngroups = defaultdict(list)\nfor a in uniq.values():\n    groups[(a[\"gs\"], a[\"name\"])].append(a[\"sat\"])\nprint(f\"묶은 뒤: {len(groups)}통\")\n\n# 3) 억제 — 지상국이 죽었으면 그 밑 LINK_LOST 는 따로 깨우지 않는다\ndown = {gs for (gs, name) in groups if name == \"GS_DOWN\"}\npages = [k for k in groups if not (k[1] == \"LINK_LOST\" and k[0] in down)]\nfor k in pages:\n    print(\"당직 호출:\", k)\nprint(f\"사람을 깨운 횟수: {len(pages)}번\")\n\n# 들어온 경보: 2,401건\n# 중복 제거 뒤: 401건\n# 묶은 뒤: 2통\n# 당직 호출: ('GS-03', 'GS_DOWN')\n# 사람을 깨운 횟수: 1번"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "경보 한 건이 사람에게 닿기까지 — 공고의 네 동사로 그린 보통의 구조{추론}",
+     "steps": [
+      "발생 · 위성·지상국·네트워크 장비·서비스가 이상을 낸다(위성·네트워크 팀 몫)",
+      "받기 · 메시지 큐로 한 입구에 모은다",
+      "처리 · 중복 제거·묶기·억제·우선순위",
+      "저장 · 울림·확인·해제 이력",
+      "배포 · 경로별로 당직 호출·메신저·운영 화면"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "**경보 한 건이 들어와서 사람 손에 닿기까지의 길 전체**가 이 팀 몫입니다.[35] 무엇을 경보로 삼을지(문턱값)는 위성·네트워크 팀과 같이 정하고, 개발자는 그 규칙이 빠르고 틀림없이 돌게 하는 쪽입니다.{추론} 신입(Level 1)이라면 경보를 받아 묶고 보내는 서비스 하나를 맡아, 장애 때도 경보가 빠지지 않는 것을 시험으로 보이는 정도가 최소선입니다.{추론} 경보는 원인보다 **증상**(사용자가 실제로 겪는 문제)을 기준으로 거는 편이 낫다는 것이 일반 지침입니다.[12]",
+   "refs": [
+    4,
+    5,
+    12,
+    13,
+    35,
+    36
+   ],
+   "study": [
+    "alertmanager-docs",
+    "sre-book-ko",
+    "alarm-guide",
+    "kafka-book",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Collaborate with other engineers on architecture, design, and code reviews",
    "short": "설계 문서·설계 회의·코드 리뷰에 같이 참여해 의견을 내고 받는다.",
    "why": "SpaceX 소프트웨어 조직은 리뷰와 자동 시험을 통과해야 코드를 합치고, 고친 사람이 병합 뒤 검증까지 책임진다고 말했습니다.[7] 선임(Level 3) 자리라 리뷰에서 기준을 세우는 몫이 큽니다.[1]{추론}",
@@ -145,6 +199,30 @@
    "study": [
     "so-blog-build",
     "krug"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with satellite and network teams to understand real mission needs and translate them into elegant technical solutions",
+   "short": "경보를 보내는 쪽인 위성·네트워크 팀과 붙어서, 무엇을 언제 누구에게 알려야 하는지 정해 시스템으로 만든다.",
+   "why": "경보는 위성·네트워크 쪽에서 생기고 그 팀 엔지니어가 받아서 고칩니다 — 공고는 문제가 생기면 깨어나야 할 사람만 깨우는 것이 이 팀의 일이라고 적었습니다.[35] 위성 소프트웨어는 매주 몇 대에 먼저 올리고 넓혀 가므로, 배포 중 이상을 빨리 알리는 것도 그 팀들이 바라는 일입니다.[6]{추론}",
+   "actually": {
+    "items": [
+     "**경보 정의 같이 쓰기** — 어떤 값이 얼마 넘게 얼마 동안 이어지면 울리나, 누구에게 가나를 그 팀과 표로 정한다.{추론}",
+     "**시끄러운 경보 줄이기** — 너무 자주 울리는데 할 일이 없는 경보는 운영자를 지치게 한다. 공정 산업 지침은 평소 10분에 1건 밑을 목표로 둔다.[11]",
+     "**셀프서비스** — 각 팀이 직접 경보 규칙을 올리고 시험해 볼 수 있는 틀을 만들면 Alerts 팀이 병목이 되지 않는다.{추론}"
+    ]
+   },
+   "how_far": "위성·네트워크 지식은 그 팀이 갖고 있습니다. 개발자는 **그 사람들이 '이럴 때 깨워 달라'고 한 것을 틀림없이 실행되는 규칙으로 바꾸고, 소음이 많으면 숫자로 보여 줄** 수 있으면 됩니다.[11]{추론}",
+   "refs": [
+    6,
+    11,
+    35
+   ],
+   "study": [
+    "alarm-guide",
+    "sre-book-ko",
+    "so-blog-isp"
    ]
   },
   {
@@ -319,6 +397,27 @@
   },
   {
    "section": "preference",
+   "quote": "Programming experience in C#, Java, or similar languages",
+   "short": "C#·Java 같은 정적 타입 언어로 서버를 짜 본 경험 — SpaceX 사내 앱은 C#·.NET 을 오래 써 왔다.",
+   "why": "SpaceX 사내 앱 팀은 C#·AngularJS·SQL Server 로 시작했고, Starlink 텔레메트리 저장소를 .NET 5 로 만들었다고 말했습니다.[5] Kafka·HBase·HDFS 는 Java 생태계에서 나온 도구라 Java 도 같이 적었을 것입니다.[37][38]{추론}",
+   "level": {
+    "basic": "C# 이나 Java 로 웹 API 하나와 단위 시험",
+    "work": "async/await·스레드·컬렉션 성능, 메시지 큐 소비자 작성",
+    "team": "초당 많은 경보를 받아 묶고 보내는 서비스를 끊김 없이 돌리기"
+   },
+   "how_far": "둘 중 하나를 깊게 알면 다른 하나는 금방 읽습니다.{추론} 이 자리에서는 **동시에 들어오는 메시지를 안전하게 처리하는 코드**(비동기·스레드)를 써 본 경험이 문법보다 중요합니다.{추론} C# 의 비동기(async/await)는 공식 설명서에 한국어로 정리돼 있습니다.[40]",
+   "refs": [
+    5,
+    37,
+    38,
+    40
+   ],
+   "study": [
+    "csharp-docs"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience with PostgreSQL, CockroachDB, or similar relational database technologies",
    "short": "PostgreSQL·CockroachDB(여러 서버에 나눠 담는 PostgreSQL 호환 DB) 같은 관계형 DB 경험.",
    "why": "SpaceX 사내 앱 팀은 SQL Server 에서 PostgreSQL 로 옮겨 왔다고 말했습니다.[5] CockroachDB 는 데이터를 여러 노드에 복제해 노드가 죽어도 버티고, PostgreSQL 과 같은 SQL 을 쓰는 분산 DB 입니다.[20]",
@@ -349,6 +448,42 @@
   },
   {
    "section": "preference",
+   "quote": "Experience designing, building, and optimizing large-scale distributed (Kafka, HBase, HDFS) systems for transmitting, processing and querying high-volume data",
+   "short": "Kafka(나르기)·HBase(빠른 조회)·HDFS(큰 저장)로 대량 데이터를 나르고 처리하고 조회하는 시스템을 만들어 본 경험.",
+   "why": "SpaceX 는 Starlink 텔레메트리 저장소를 .NET 5·Kafka·HBase·HDFS·Docker·Kubernetes 로 만들었고, 아주 큰 텔레메트리 용도까지 옆으로 늘릴 수 있게 설계했다고 말했습니다.[5] 공고의 세 도구가 그대로 겹쳐서, 경보도 같은 데이터 기반 위에 있을 가능성이 큽니다.{추론}",
+   "actually": {
+    "items": [
+     "**Kafka — 나르기(transmitting)** — 이벤트를 토픽에 쓰고, 토픽은 여러 파티션으로 나뉘어 여러 서버에 흩어진다. 같은 키는 같은 파티션에 들어가 그 안에서 순서가 지켜진다.[37]",
+     "**복제·보관** — 파티션을 보통 세 벌 복제하고, 읽어도 지우지 않고 정한 기간만큼 둔다 — 소비자가 죽었다 살아나도 이어서 읽는다.[37]",
+     "**HBase — 조회(querying)** — 큰 데이터에서 한 행을 바로 읽고 쓰는 저장소로, HDFS 위에서 돈다.[38] '이 위성의 지난 한 시간 경보'처럼 키로 찾는 조회에 맞는다.{추론}",
+     "**HDFS — 큰 저장** — 큰 파일을 블록으로 나눠 여러 대에 복제해 두고, 한 번 쓰고 여러 번 읽는 데 맞춘 파일 시스템이다.[39]",
+     "**최적화(optimizing)** — 파티션 수·키 고르기·배치 크기·HBase 행 키 설계로 한쪽 서버에만 몰리는 것을 막는다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "같은 위성의 경보는 같은 파티션으로",
+     "body": "울림(RAISE)·확인(ACK)·해제(CLEAR)가 섞이면 해제된 경보가 다시 울리는 것처럼 보일 수 있습니다. 위성 id 를 키로 주면 한 위성의 기록은 한 파티션에 순서대로 쌓입니다.[37] Kafka 의 실제 기본 분배는 murmur2 해시이고 여기서는 crc32 로 흉내 냈습니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import zlib\nP = 6\ndef part(key): return zlib.crc32(key.encode()) % P\nevents = [(\"SAT-0042\", \"RAISE\"), (\"SAT-0042\", \"ACK\"), (\"SAT-0042\", \"CLEAR\"),\n          (\"SAT-0107\", \"RAISE\"), (\"SAT-0107\", \"CLEAR\")]\nfor key, ev in events:\n    print(f\"{key} {ev:5} -> 파티션 {part(key)}\")\n\n# SAT-0042 RAISE -> 파티션 5\n# SAT-0042 ACK   -> 파티션 5\n# SAT-0042 CLEAR -> 파티션 5\n# SAT-0107 RAISE -> 파티션 1\n# SAT-0107 CLEAR -> 파티션 1"
+    }
+   ],
+   "how_far": "우대 사항이라 셋 다 운영해 봤을 필요는 없습니다.{추론} **Kafka 하나로 키·파티션·소비자 그룹을 설계해 순서와 중복을 직접 다뤄 본 것**이 가장 가까운 준비입니다.[37]{추론} HBase·HDFS 는 왜 쓰는지(실시간 조회 vs 큰 저장)를 말할 수 있으면 됩니다.[38][39]",
+   "refs": [
+    5,
+    37,
+    38,
+    39
+   ],
+   "study": [
+    "kafka-book",
+    "kafka-intro",
+    "hbase-hdfs-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Production experience with infrastructure tools such as Docker and Kubernetes",
    "short": "Docker 로 묶고 Kubernetes 로 실제 운영에 내보내 본 경험.",
    "why": "SpaceX 사내 앱 팀은 컨테이너·Kubernetes 로 옮겨 왔고, Starlink 텔레메트리 저장소도 Docker·Kubernetes 위에 있다고 말했습니다.[5]",
@@ -357,6 +492,23 @@
     5,
     21,
     22
+   ],
+   "study": [
+    "docker-book",
+    "k8s-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with Kubernetes and containerized deployments",
+   "short": "앱을 컨테이너로 묶어 Kubernetes 에 직접 배포·운영해 본 경험.",
+   "why": "Starlink 텔레메트리 저장소가 Docker·Kubernetes 위에 있고, 사내 앱 팀도 컨테이너·마이크로서비스로 옮겨 왔다고 말했습니다.[5] 공고는 개발자가 만든 소프트웨어의 운영까지 책임진다고 적었습니다.[35]",
+   "how_far": "**내 서비스의 이미지·배포 설정을 직접 쓰고, 여러 벌을 띄워 하나가 죽어도 경보가 계속 흐르게 하고, 죽은 파드의 로그를 읽어 고치는 것**까지입니다.[22][35]{추론}",
+   "refs": [
+    5,
+    21,
+    22,
+    35
    ],
    "study": [
     "docker-book",
@@ -377,6 +529,34 @@
    "study": [
     "so-blog-test",
     "practical-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of Linux, version control, testing, CI/CD, deployment, and monitoring systems",
+   "short": "Linux 서버 다루기, git, 시험, CI/CD 배포, 모니터링을 실무에서 써 본 정도로 안다.",
+   "why": "공고는 개발자가 개발·시험·운영 지원까지 소프트웨어의 전 주기를 맡는다고 적었습니다.[35] SpaceX 는 한 달에 100만 번쯤 CI 빌드를 돌리고[7], Starlink 소프트웨어는 매주 단계적으로 배포합니다.[6]",
+   "actually": {
+    "items": [
+     "**Linux** — 당직 때 서버에 들어가 프로세스·디스크·로그를 보고 원인을 찾는다.[41]{추론}",
+     "**시험·CI/CD** — 작은 변경을 자주 합치고, 깨진 빌드는 바로 고친다.[33]",
+     "**모니터링** — 이 팀은 남의 경보를 나르는 팀이라 **경보 시스템 자신의 지연·누락을 재는 지표**가 특히 중요하다.{추론} 증상 중심으로 지표를 고른다.[12]"
+    ]
+   },
+   "how_far": "각각을 깊게 알 필요는 없고 **혼자 서비스를 만들어 배포하고, 문제가 생기면 로그와 지표로 찾아 고칠 수 있는 정도**면 됩니다.[12][33]{추론}",
+   "refs": [
+    6,
+    7,
+    12,
+    33,
+    35,
+    41
+   ],
+   "study": [
+    "tlcl",
+    "practical-testing",
+    "so-blog-test",
+    "sre-book-ko"
    ]
   },
   {
@@ -724,6 +904,54 @@
    "kind": "posting",
    "date": "2026-12-15 수집",
    "note": "다른 조직의 선임 풀스택 — Level 3 $165,000~$265,000"
+  },
+  {
+   "n": 35,
+   "title": "SpaceX 채용 · Software Engineer, Alerts (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8948735002?gh_jid=8948735002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "우리 수집본으로 읽음 — Alerts 팀 소개(경보 시스템 전체를 맡음, 위성 100만 대+·사용자 수억 명 규모로 키울 준비, 깨워야 할 때만 깨우기, 개발·시험·운영 전 주기 책임)·업무 5·자격 1+추가 2·우대 4, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000"
+  },
+  {
+   "n": 36,
+   "title": "Prometheus 문서 · Alertmanager",
+   "url": "https://prometheus.io/docs/alerting/latest/alertmanager/",
+   "kind": "reference",
+   "note": "중복 제거·묶기(grouping)·경로(routing)·억제(inhibition)·묵음(silence)·여러 대 고가용성"
+  },
+  {
+   "n": 37,
+   "title": "Apache Kafka · Introduction",
+   "url": "https://kafka.apache.org/intro",
+   "kind": "reference",
+   "note": "토픽·파티션(같은 키 = 같은 파티션, 그 안에서 순서 보장)·복제(보통 3)·읽어도 지우지 않고 보관 기간만큼 둔다"
+  },
+  {
+   "n": 38,
+   "title": "Apache HBase",
+   "url": "https://hbase.apache.org/",
+   "kind": "reference",
+   "note": "큰 데이터에 실시간 임의 읽기·쓰기가 필요할 때 쓰는 분산 저장소, HDFS 위에서 돈다"
+  },
+  {
+   "n": 39,
+   "title": "Apache Hadoop · HDFS Architecture",
+   "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+   "kind": "reference",
+   "note": "큰 파일을 블록으로 나눠 여러 대에 복제, 한 번 쓰고 여러 번 읽는 모델"
+  },
+  {
+   "n": 40,
+   "title": "Microsoft Learn · C# 설명서",
+   "url": "https://learn.microsoft.com/ko-kr/dotnet/csharp/",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "The Linux Command Line (William Shotts, 무료 공개판)",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "kind": "reference"
   }
  ],
  "caveat": "이 팀의 내부 구조(화면 구성, 명령 경로, DB 구성, 전송 방식)는 공개되지 않았습니다. 회사 근거는 이 공고·같은 팀 Level 1~2 공고·예전 Constellation Tools 공고(제3자 게시판 사본)·같은 조직 위성 운영 공고·2021년 Stack Overflow 인터뷰 세 편·2020년 Dragon 화면 문답 기사입니다. 인터뷰는 4~5년 전이라 지금 기술과 다를 수 있습니다. 안전 장치·경보 관리는 공정 산업 지침과 업계 일반 방법으로 '보통 이런 것'을 보였고 예제 숫자는 가상입니다. 회사 발표 영상은 찾지 못했습니다.",
@@ -958,6 +1186,72 @@
    "level": "입문",
    "url": "https://google.github.io/eng-practices/review/",
    "why": "리뷰에서 무엇을 보고 언제 승인하나 — 업무 셋째 줄."
+  },
+  {
+   "id": "alertmanager-docs",
+   "title": "Alertmanager",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://prometheus.io/docs/alerting/latest/alertmanager/",
+   "why": "업무 첫 줄 '경보 파이프라인' — 중복 제거·묶기·억제·묵음이 왜 필요한지 널리 쓰는 도구의 설계로 본다."
+  },
+  {
+   "id": "kafka-book",
+   "title": "아파치 카프카 애플리케이션 프로그래밍 (우리 사이트 책)",
+   "by": "우리 서가",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kafka",
+   "why": "우대 Kafka 줄 — 토픽·파티션·키·소비자 그룹을 실제 명령과 레코드로. 경보의 순서·중복을 손으로 확인한다."
+  },
+  {
+   "id": "kafka-intro",
+   "title": "Apache Kafka · Introduction",
+   "by": "Apache Kafka 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kafka.apache.org/intro",
+   "why": "같은 키 = 같은 파티션 = 순서 보장, 복제·보관 기간 — 경보를 잃지 않고 나르는 바탕."
+  },
+  {
+   "id": "hbase-hdfs-docs",
+   "title": "HDFS Architecture",
+   "by": "Apache Hadoop 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://hadoop.apache.org/docs/stable/hadoop-project-dist/hadoop-hdfs/HdfsDesign.html",
+   "why": "우대 HBase·HDFS 줄 — 블록·복제·한 번 쓰고 여러 번 읽기. HBase 가 그 위에 실시간 읽기·쓰기를 얹는 이유를 이해한다."
+  },
+  {
+   "id": "csharp-docs",
+   "title": "C# 설명서",
+   "by": "Microsoft Learn (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/ko-kr/dotnet/csharp/",
+   "why": "우대 C# 줄 — SpaceX 텔레메트리 저장소가 .NET 위에 있다. async/await·LINQ 까지."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts · 무료 공개판",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "why": "우대 Linux 줄 — 셸·프로세스·로그 읽기. 당직 때 서버에 들어가 원인을 찾는 기본기."
   }
  ],
  "study_path": [
