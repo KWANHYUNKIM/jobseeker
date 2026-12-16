@@ -1,0 +1,1082 @@
+{
+ "id": "spacex-starlink-operations-software-sr-full-stack",
+ "company": "SpaceX",
+ "role": "선임 풀스택 소프트웨어 엔지니어 · 운영 소프트웨어",
+ "team": "Starlink Operations Software 팀 — 레드먼드(WA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8948754002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 위성과 지상 장비 **수천 대에 명령을 보내고 상태를 지켜보는 운영 도구**(웹 화면 + 백엔드)를 만듭니다. 쓰는 사람은 운영·엔지니어링·신뢰성 팀입니다.[1]",
+  "env": "같은 조직이 다루는 위성은 1만 대가 넘고[4] 위성 소프트웨어는 매주 단계적으로 배포됩니다.[6] 기술은 Angular·React + Python + PostgreSQL·CockroachDB + Docker·Kubernetes 쪽이고[1], 밤·주말 당직이 있으며 ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "운영자가 **덜 지치고 실수하기 어렵게** 만드는 풀스택 자리. 화면 감각과 안전 장치 설계가 핵심이고, 경력 5년(학위 없으면 7년) 선임입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop well-architected, highly reliable, responsive, and performant web applications to command, control, and monitor thousands of assets",
+   "short": "위성·지상 장비 수천 대에 명령을 보내고 상태를 지켜보는 웹 앱을, 멈추지 않고 빠르게 만든다.",
+   "why": "이 팀은 Starlink 위성과 지상 장비 전부를 안전하게 운영하는 화면과 백엔드를 만들고, 운영·엔지니어링·신뢰성 팀이 그 도구에 기댄다고 공고가 적었습니다.[1] 같은 Redmond 조직의 위성 운영 공고는 위성이 1만 대가 넘고, 운영자가 명령을 보내고 경보에 실시간으로 대응한다고 적었습니다.[4] 2021년 SpaceX 사내 앱 팀은 위성군 운영자용 시스템과 새 텔레메트리(위성이 내려보내는 상태 값) 저장소를 따로 만들었다고 말했습니다.[5]",
+   "actually": {
+    "intro": "회사가 화면 구조를 공개하지 않아, 공고 문장과 업계 일반 방식으로 보인 '보통 이런 것'입니다.",
+    "items": [
+     "**명령(command)** — 위성 여러 대를 골라 같은 명령을 보내는 화면. 대상 고르기 → 미리보기 → 확인 → 묶음 전송 → 결과 추적 순서.{추론}",
+     "**제어(control)** — 모드 바꾸기·소프트웨어 배포처럼 상태를 바꾸는 작업. Starlink 위성 소프트웨어는 매주 몇 대에 먼저 올려 보고 문제가 없으면 나머지로 넓힌다.[6]",
+     "**감시(monitor)** — 수천 대의 최신 상태를 한 화면에 보이고, 이상한 것만 위로 올린다.{추론}",
+     "**규모** — 같은 조직 공고가 위성 1만 대 넘게, 사용자 1,200만 명 넘게라고 적었다.[4] 충돌 회피 기동만 여섯 달에 20만 번이 넘고[9], 같은 운영 조직은 다른 위성 운영자에게 충돌 선별 서비스까지 연다.[10]",
+     "**응답성** — 매번 전체를 다시 받지 않고 바뀐 것만 밀어 준다(아래 예).{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1만 대 상태 — 전부 보내기 vs 바뀐 것만",
+     "body": "1초 동안 120대만 바뀌었다고 가정하고 화면으로 보낼 데이터 크기를 쟀습니다(직접 돌린 출력, 가상 데이터). 실제 팀의 전송 방식은 공개되지 않았습니다.{추론}",
+     "lang": "python",
+     "code": "import json, random\nrandom.seed(1)\n# 위성 10,000대의 상태 — 매초 전부 보내기 vs 바뀐 것만 보내기\nstate = {f\"SAT-{i:05d}\": {\"mode\": \"NOMINAL\", \"batt\": 80, \"alerts\": 0} for i in range(10000)}\nfull = json.dumps(state)\nchanged = {}\nfor k in random.sample(list(state), 120):          # 1초 동안 120대만 바뀌었다고 가정\n    state[k][\"batt\"] -= 1\n    changed[k] = {\"batt\": state[k][\"batt\"]}\ndelta = json.dumps(changed)\nprint(f\"전체 스냅숏: {len(full):,} 바이트\")\nprint(f\"바뀐 것만:   {len(delta):,} 바이트 ({len(delta)/len(full):.1%})\")\n\n# 전체 스냅숏: 590,000 바이트\n# 바뀐 것만:   3,240 바이트 (0.5%)"
+    }
+   ],
+   "how_far": "**한 화면이 수천 행을 보여도 버벅이지 않고, 서버가 한 대 죽어도 운영자가 명령을 못 보내는 일이 없게** 하는 것까지입니다.{추론} 위성 비행 소프트웨어(C++)는 다른 팀 몫이고[6], 이 자리는 웹 앱과 그 백엔드입니다.[1]",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    9
+   ],
+   "study": [
+    "so-blog-build",
+    "so-blog-isp",
+    "ddia",
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create aesthetic and easy-to-use user interfaces that reduce the operational load of operators and maintain high guardrails for safety",
+   "short": "운영자가 덜 지치고 실수하기 어렵게 — 보기 좋고 쉬운 화면에 위험한 명령은 막는 장치를 단다.",
+   "why": "공고는 운영자의 부담을 줄이고 **안전 장치(guardrail)를 높게** 유지하라고 적었습니다.[1] 같은 조직 공고는 '효율적인 운영자 수'로 최고의 신뢰성을 내겠다고 적어, 한 사람이 볼 위성 수가 많습니다.[4] 예전 공고는 운영자 옆에 정기적으로 앉아 직접 피드백을 받는다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**미리보기와 제외** — 명령 전에 '몇 대가, 무엇이 바뀌나'를 보이고, 회피 기동 중이거나 상태가 오래 안 온 위성은 자동으로 뺀다(아래 예).{추론}",
+     "**큰 일은 한 번 더** — 대상이 많으면 숫자를 직접 다시 치게 하는 식으로 확인을 어렵게 만든다.{추론}",
+     "**경보 줄이기** — 공정 산업 지침(EEMUA 191)은 평소 경보를 10분에 1건 밑으로, 큰 이상 직후 10분에 10건 밑으로 두라고 하고, 경보의 약 80%는 낮은 등급이어야 높은 등급이 묻히지 않는다고 본다.[11]",
+     "**SpaceX 가 다른 곳에서 쓴 방식** — Dragon 우주선 화면은 웹 기술(Chromium·JavaScript)로 만들었지만, 결정적인 조작은 화면 아래 물리 버튼으로도 할 수 있게 두었다.[8]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "명령 전 안전 장치 — 미리보기·제외·묶음·재확인",
+     "body": "가상 위성 1,200대 중 한 궤도면 800대에 명령을 보내기 전 점검입니다(직접 돌린 출력). 규칙과 숫자는 가상이며 회사 규칙이 아닙니다.{추론}",
+     "lang": "python",
+     "code": "# 명령 보내기 전 안전 장치(guardrail) — 가상 위성 목록, 가상 규칙\nsats = [{\"id\": f\"SAT-{i:04d}\", \"shell\": \"53deg\" if i % 3 else \"70deg\",\n         \"maneuvering\": i % 97 == 0, \"stale_min\": 45 if i % 250 == 0 else 1}\n        for i in range(1, 1201)]\n\nMAX_BATCH = 500          # 한 번에 보낼 수 있는 최대 대수\nCONFIRM_OVER = 50        # 이보다 많으면 대상 수를 다시 입력받는다\n\ndef preview(targets, command):\n    blocked = [s[\"id\"] for s in targets if s[\"maneuvering\"]]\n    stale = [s[\"id\"] for s in targets if s[\"stale_min\"] > 30]\n    ok = [s for s in targets if not s[\"maneuvering\"] and s[\"stale_min\"] <= 30]\n    print(f\"명령: {command} / 고른 대수 {len(targets)}\")\n    print(f\"  회피 기동 중이라 제외: {len(blocked)}  예) {blocked[:2]}\")\n    print(f\"  상태가 30분 넘게 안 옴: {len(stale)}  예) {stale[:2]}\")\n    batches = [ok[i:i + MAX_BATCH] for i in range(0, len(ok), MAX_BATCH)]\n    print(f\"  보낼 대수 {len(ok)} → {len(batches)}묶음 {[len(b) for b in batches]}\")\n    if len(ok) > CONFIRM_OVER:\n        print(f\"  {CONFIRM_OVER}대 초과: 대상 수 '{len(ok)}'를 직접 입력해야 보낸다\")\n\npreview([s for s in sats if s[\"shell\"] == \"53deg\"], \"reboot_payload\")\n\n# 명령: reboot_payload / 고른 대수 800\n#   회피 기동 중이라 제외: 8  예) ['SAT-0097', 'SAT-0194']\n#   상태가 30분 넘게 안 옴: 3  예) ['SAT-0250', 'SAT-0500']\n#   보낼 대수 789 → 2묶음 [500, 289]\n#   50대 초과: 대상 수 '789'를 직접 입력해야 보낸다"
+    },
+    {
+     "title": "경보 홍수 찾기",
+     "body": "가상 경보 시각을 10분 칸으로 세어 EEMUA 기준(10분에 10건)을 넘는 칸을 표시했습니다(직접 돌린 출력). 평균만 보면 1.7건이라 괜찮아 보여도 한 칸이 13건입니다.[11]",
+     "lang": "python",
+     "code": "from collections import Counter\n# 가상 경보 시각(분). 평소엔 드문드문, 62~68분에 한꺼번에 쏟아진다\nalarms = [3, 17, 25, 41, 55] + [62, 62, 63, 63, 63, 64, 64, 65, 65, 66, 66, 67, 68] + [90, 105]\nper10 = Counter(m // 10 for m in alarms)\nfor w in range(12):\n    n = per10.get(w, 0)\n    flag = \"  ← 홍수(10분에 10건 넘음)\" if n > 10 else \"\"\n    print(f\"{w*10:3d}~{w*10+9:3d}분: {n:2d}건{flag}\")\nprint(f\"평균: 10분에 {len(alarms)/12:.1f}건\")\n\n#  50~ 59분:  1건\n#  60~ 69분: 13건  ← 홍수(10분에 10건 넘음)\n#  70~ 79분:  0건\n# ...\n# 평균: 10분에 1.7건"
+    }
+   ],
+   "how_far": "무엇이 위험한 명령인지는 운영·위성 엔지니어가 정합니다.{추론} 개발자는 **그 규칙을 화면에서 빠져나갈 수 없게 만들고, 운영자가 실제로 어디서 헤매는지 옆에서 보고 고치는 것**까지 맡습니다.[3]",
+   "refs": [
+    1,
+    3,
+    4,
+    8,
+    11
+   ],
+   "study": [
+    "krug",
+    "react-docs",
+    "angular-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with other engineers on architecture, design, and code reviews",
+   "short": "설계 문서·설계 회의·코드 리뷰에 같이 참여해 의견을 내고 받는다.",
+   "why": "SpaceX 소프트웨어 조직은 리뷰와 자동 시험을 통과해야 코드를 합치고, 고친 사람이 병합 뒤 검증까지 책임진다고 말했습니다.[7] 선임(Level 3) 자리라 리뷰에서 기준을 세우는 몫이 큽니다.[1]{추론}",
+   "how_far": "리뷰는 반대가 아니라 **대안과 비용을 같이 적는 것**입니다.{추론} 구글 지침은 완벽하지 않아도 코드베이스 건강을 낫게 하면 승인하라고 합니다.[14]",
+   "refs": [
+    1,
+    7,
+    14
+   ],
+   "study": [
+    "google-cr",
+    "swe-google"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain highest standards of excellence, never settle for the status quo",
+   "short": "지금 잘 돌아도 더 낫게 — 품질 기준을 스스로 높게 잡는 태도.",
+   "why": "이 도구가 위성 운영 안전에 직접 닿는다고 공고가 적었습니다.[1] 위성 소프트웨어는 매주 배포되고[6] 운영 도구도 그 속도를 따라가야 합니다.{추론}",
+   "how_far": "태도 문장이라 면접에서는 **스스로 기준을 올려 고친 구체 사례**(느린 화면을 몇 초에서 몇 초로, 장애 회고 뒤 무엇을 바꿨나)로 확인됩니다.{추론} 회고는 누구 탓이 아니라 무엇이 실수를 가능하게 했는지 적는 방식이 일반적입니다.[13]",
+   "refs": [
+    1,
+    6,
+    13
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with operations teams to understand real mission needs and translate them into elegant technical solutions",
+   "short": "운영팀 옆에서 실제로 무엇이 필요한지 듣고, 그걸 단순한 기능으로 바꾼다.",
+   "why": "예전 Constellation Tools 공고는 운영자 옆에 정기적으로 앉아 피드백을 받는다고 적었고[3], SpaceX 사내 앱 팀은 사용자 가까이 있으려고 자리를 조립 라인 옆으로 옮겼습니다.[5] 같은 조직의 다른 운영 공고는 개발자가 교대로 당직(on-call)을 서며 직접 위성에 명령을 보낸다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "운영자가 손으로 하는 반복(같은 명령을 위성마다 따로 보내기)을 센다 — 자동화 후보.{추론}",
+     "경보 하나를 받고 원인을 찾기까지 몇 화면을 오가는지 센다 — 화면 합치기 후보.{추론}",
+     "'요청한 기능'이 아니라 '그 기능으로 줄이려는 시간·실수'를 적어 둔다.{추론}"
+    ]
+   },
+   "how_far": "요구사항 문서를 받아 만드는 자리가 아닙니다.{추론} **운영 용어(궤도면·모드·경보 등급)를 배워 운영자와 같은 말로 이야기하는 것**이 최소선입니다.[3][4]{추론}",
+   "refs": [
+    3,
+    4,
+    5
+   ],
+   "study": [
+    "so-blog-build",
+    "krug"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Deep dive into business problems, find efficient solutions and apply first principles thinking",
+   "short": "업무 문제를 끝까지 파고들어, 관행 대신 기본 원리부터 따져 가장 단순한 해법을 찾는다.",
+   "why": "같은 조직의 위성 운영 공고도 가정에 도전하고 복잡한 문제에 단순한 해법을 찾으라고 적었습니다.[4] SpaceX 사내 앱 팀은 엔지니어가 문제 정의부터 끝까지 맡는다고 말했습니다.[5]",
+   "how_far": "'제1원리'는 면접에서 **\"원래 그렇게 해서\"가 아니라 숫자로 따져 고른 사례**로 보입니다(예: 폴링 주기를 1초에서 10초로 늘려도 되는가를 상태 변화 빈도로 계산).{추론}",
+   "refs": [
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, engineering, or a STEM discipline and 5+ years of experience building full-stack software; OR 7+ years of professional experience building full-stack software in lieu of a degree (internship experience is applicable)",
+   "short": "컴퓨터·공학·STEM 학사 + 풀스택 5년, 또는 학위 없이 풀스택 7년(인턴 포함) — 선임(Level 3) 자리.",
+   "why": "공고 급여 칸은 Level 3 한 칸만 적혀 있습니다.[1] 같은 팀의 같은 업무 공고(제목에 Sr. 없음)는 학위 + 1년 또는 3년으로, Level 1~2 급여를 적었습니다.[2]",
+   "how_far": "연수가 모자라면 같은 팀의 Level 1~2 공고[2]가 따로 있습니다. 인턴 경력도 연수에 넣어 준다고 적었습니다.[1]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of experience in full stack development, software engineering, data engineering, or data science",
+   "short": "풀스택만이 아니라 소프트웨어·데이터 엔지니어링·데이터 과학 경력도 5년에 들어간다.",
+   "why": "운영 도구는 화면만큼 텔레메트리 데이터를 다룹니다. SpaceX 는 Starlink 텔레메트리 저장소를 Kafka·HBase 위에 따로 만들었습니다.[5] 데이터 경력을 인정하는 이유로 보입니다.{추론}",
+   "how_far": "데이터 쪽 출신이면 **화면 하나를 끝까지 만들어 배포해 본 경험**을, 프론트 출신이면 **시계열 데이터를 모으고 질의해 본 경험**을 보태면 균형이 맞습니다.{추론}",
+   "refs": [
+    5
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed",
+   "short": "일이 몰리면 야근·주말 근무가 있다는 조건.",
+   "why": "SpaceX 공고 대부분에 들어가는 문장이고, 이 팀도 같습니다.[1][2] 예전 Constellation Tools 공고는 '임무에 결정적인 마감'이 있을 때라고 적었습니다.[3]",
+   "how_far": "협상 대상이 아니라 조건입니다.{추론} 미국 화이트칼라 정규직은 초과근무 수당 대상이 아닌 경우가 많으니 처우 협의 때 확인합니다.{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work on an \"on-call\" basis at night and on weekends",
+   "short": "밤·주말 당직(on-call) — 내 도구가 멈추면 쉬는 날에도 내가 고친다.",
+   "why": "운영자가 이 도구로 위성을 다루므로 도구가 멈추면 운영이 멈춥니다.[1] 예전 Constellation Tools 공고는 한 번에 일주일씩 돌아가는 당직이라고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**알림 기준** — 원인(CPU 높음)보다 사용자가 겪는 증상(명령 화면 오류율·지연)으로 깨운다.[12]",
+     "**대응 순서** — 먼저 되돌리고(rollback), 원인은 그다음에.{추론}",
+     "**회고** — 같은 일로 다시 깨지 않게 고칠 일을 남긴다.[13]"
+    ]
+   },
+   "how_far": "**내 서비스의 알림을 직접 정하고, 새벽에 받은 알림을 혼자 판단해 되돌릴 수 있는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    13
+   ],
+   "study": [
+    "sre-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)는 미국 안에서도 외국인에게 기술 자료를 보여 주는 것을 수출로 봅니다.[27] 위성 명령·제어 도구는 그 자료를 매일 다룹니다.[1]",
+   "how_far": "그 밖에는 미국 국무부 허가를 받을 수 있어야 합니다.[1] 회사가 그 절차를 밟아 줄지는 공고에 없습니다.{추론}",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지합니다.[28]",
+   "refs": [
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획 열람과 면접 편의 요청 창구 안내 — 요건이 아니다.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 해서 연락처를 붙입니다.[29]",
+   "how_far": "면접에 편의가 필요하면 공고에 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Frontend experience in Angular, React, or a similar JavaScript framework",
+   "short": "Angular·React 같은 프레임워크로 화면을 만들어 본 경험 — SpaceX 사내 앱은 Angular 를 오래 써 왔다.",
+   "why": "SpaceX 사내 앱 팀은 AngularJS 에서 Angular 로 옮겨 왔다고 말했습니다.[5] Dragon 우주선 화면도 웹 기술로 만들었고, Starship 지상 소프트웨어가 같은 기술 묶음을 쓴다고 엔지니어가 말했습니다.[8]",
+   "actually": {
+    "items": [
+     "**긴 목록** — 수천 행은 보이는 줄만 그리는 가상 스크롤(virtualization)로 그린다.[17]",
+     "**상태 관리** — 서버에서 밀려오는 변경을 한곳에서 받아 필요한 칸만 다시 그린다.[15][16]",
+     "**재사용 부품** — 위성 상태 배지·명령 확인 창을 부품으로 만들어 모든 화면이 같은 규칙을 따르게 한다.{추론}"
+    ]
+   },
+   "how_far": "둘 중 하나를 깊게 알면 됩니다.{추론} **실시간으로 바뀌는 수천 행 표를 끊김 없이 보여 주는 화면**을 만들어 봤다면 충분합니다.{추론}",
+   "refs": [
+    5,
+    8,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "angular-docs",
+    "react-docs",
+    "deep-dive-js",
+    "webdev-virtual"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Python or similar object-oriented language",
+   "short": "Python 같은 객체지향 언어로 서버를 짜 본 경험.",
+   "why": "이 팀 공고는 Python 을 먼저 적었습니다.[1] 예전 같은 조직 공고는 Python·C#·.NET·Go·Scala·Java 를 같이 적어 언어 하나로 정해진 팀은 아닙니다.[3]",
+   "level": {
+    "basic": "Python 으로 웹 API 하나와 시험 작성",
+    "work": "비동기 처리·타입 힌트·패키지 구조·프로파일링",
+    "team": "수천 대 상태를 다루는 API 의 응답 시간을 재고 줄이기"
+   },
+   "how_far": "하나를 깊게, 나머지는 읽고 고칠 정도면 됩니다.{추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "py-profile"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with PostgreSQL, CockroachDB, or similar relational database technologies",
+   "short": "PostgreSQL·CockroachDB(여러 서버에 나눠 담는 PostgreSQL 호환 DB) 같은 관계형 DB 경험.",
+   "why": "SpaceX 사내 앱 팀은 SQL Server 에서 PostgreSQL 로 옮겨 왔다고 말했습니다.[5] CockroachDB 는 데이터를 여러 노드에 복제해 노드가 죽어도 버티고, PostgreSQL 과 같은 SQL 을 쓰는 분산 DB 입니다.[20]",
+   "level": {
+    "basic": "JOIN·GROUP BY·인덱스",
+    "work": "윈도우 함수로 '장비별 최신 상태' 뽑기·EXPLAIN 읽기",
+    "team": "분산 DB 의 트랜잭션 재시도·지연을 고려한 표 설계"
+   },
+   "examples": [
+    {
+     "title": "위성마다 가장 최근 상태 한 줄",
+     "body": "상태 기록 표에서 위성별 최신 행만 뽑는 쿼리입니다. 실행은 SQLite 로 했고(직접 돌린 출력), 같은 SQL 이 PostgreSQL 에서도 됩니다. 느리면 EXPLAIN 으로 (sat, ts) 인덱스를 타는지 봅니다.[19]",
+     "lang": "python",
+     "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE telemetry(sat TEXT, ts TEXT, mode TEXT, batt INT);\nINSERT INTO telemetry VALUES\n ('SAT-1','2026-12-16T09:00','NOMINAL',81),('SAT-1','2026-12-16T09:05','NOMINAL',80),\n ('SAT-2','2026-12-16T09:01','SAFE',40),  ('SAT-2','2026-12-16T09:06','NOMINAL',42),\n ('SAT-3','2026-12-16T08:10','NOMINAL',77);\n\"\"\")\nq = \"\"\"\nSELECT sat, ts, mode, batt FROM (\n  SELECT *, ROW_NUMBER() OVER (PARTITION BY sat ORDER BY ts DESC) AS rn\n  FROM telemetry) WHERE rn = 1 ORDER BY sat\n\"\"\"\nfor row in db.execute(q):\n    print(row)\n\n# ('SAT-1', '2026-12-16T09:05', 'NOMINAL', 80)\n# ('SAT-2', '2026-12-16T09:06', 'NOMINAL', 42)\n# ('SAT-3', '2026-12-16T08:10', 'NOMINAL', 77)"
+    }
+   ],
+   "how_far": "DB 관리자 수준은 필요 없습니다.{추론} **장비 × 시간 데이터를 담는 표를 설계하고, 느린 쿼리를 실행 계획으로 찾아 고치는 것**이 최소선입니다.[19]",
+   "refs": [
+    5,
+    19,
+    20
+   ],
+   "study": [
+    "pg-explain",
+    "crdb-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Production experience with infrastructure tools such as Docker and Kubernetes",
+   "short": "Docker 로 묶고 Kubernetes 로 실제 운영에 내보내 본 경험.",
+   "why": "SpaceX 사내 앱 팀은 컨테이너·Kubernetes 로 옮겨 왔고, Starlink 텔레메트리 저장소도 Docker·Kubernetes 위에 있다고 말했습니다.[5]",
+   "how_far": "클러스터 운영은 다른 팀일 수 있습니다.{추론} **내 앱의 Dockerfile·배포 설정을 직접 쓰고, 죽은 파드의 로그를 읽어 고치는 것**이 최소선입니다.[21][22]",
+   "refs": [
+    5,
+    21,
+    22
+   ],
+   "study": [
+    "docker-book",
+    "k8s-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with version control, continuous integration, and continuous delivery systems",
+   "short": "git 과 CI(합칠 때마다 자동 빌드·시험)·CD(자동 배포)를 써 본 경험.",
+   "why": "SpaceX 는 한 달에 100만 번쯤 CI 빌드를 돌린다고 말했고[7], Starlink 소프트웨어는 마스터에 자주 합치고 매주 함대 배포를 한다고 말했습니다.[6]",
+   "how_far": "**작은 변경을 자주 합치고, 시험이 깨지면 바로 고치고, 배포를 단계적으로 넓히고 되돌리는 흐름**을 몸으로 아는 정도면 됩니다.[6][33]",
+   "refs": [
+    6,
+    7,
+    33
+   ],
+   "study": [
+    "so-blog-test",
+    "practical-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in profiling and improving application performance",
+   "short": "느린 곳을 재서 찾고 고치는 능력 — 화면(브라우저)과 서버(Python·DB) 양쪽.",
+   "why": "업무 첫 줄이 '반응이 빠르고 성능 좋은' 앱입니다.[1] 수천 대 상태를 그리는 화면은 느려지기 쉽습니다.{추론}",
+   "actually": {
+    "items": [
+     "**브라우저** — 개발자 도구 성능 탭으로 긴 작업·다시 그리기를 찾는다.[18]",
+     "**Python** — cProfile 로 함수별 시간을 본다.[32]",
+     "**DB** — EXPLAIN ANALYZE 로 실제 실행 시간을 본다.[19]",
+     "**전송** — 전체 대신 바뀐 것만 보낸다(업무 첫 줄 예).{추론}"
+    ]
+   },
+   "how_far": "감으로 고치지 않고 **고치기 전후 숫자를 남기는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    18,
+    19,
+    32
+   ],
+   "study": [
+    "devtools-perf",
+    "py-profile",
+    "pg-explain"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with build systems (Make, Bazel/Pants/Buck, Gradle) and package management tools (pip, npm)",
+   "short": "Make·Bazel 같은 빌드 도구와 pip·npm 패키지 관리자를 다뤄 본 경험.",
+   "why": "Make 는 파일 사이 의존을 따라 바뀐 것만 다시 만들고[24], Bazel 은 여러 언어가 섞인 큰 저장소를 캐시로 빠르게 빌드하는 도구입니다.[23] 이 팀은 Python 서버와 JavaScript 화면을 같이 다뤄 pip·npm 을 둘 다 씁니다.[1][25][26]",
+   "how_far": "빌드 시스템을 새로 세울 일은 드뭅니다.{추론} **의존성 판을 고정하고, 깨진 빌드를 고치고, 공통 코드를 패키지로 내보내는 것**이 최소선입니다.{추론}",
+   "refs": [
+    1,
+    23,
+    24,
+    25,
+    26
+   ],
+   "study": [
+    "bazel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong attention to detail",
+   "short": "꼼꼼함 — 명령 한 번이 위성 수백 대에 닿으니 작은 실수가 크다.",
+   "why": "이 팀 도구는 위성 운영 안전에 직접 닿는다고 공고가 적었습니다.[1] 위성 소프트웨어 팀도 몇 대에 먼저 시험한 뒤 넓힌다고 말했습니다.[6]",
+   "how_far": "면접·과제에서 **경계값(0대·전부·중복 선택·시간대)을 스스로 시험에 넣는 습관**으로 드러납니다.{추론}",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "practical-testing"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A drive to deliver exceptional operations tools and willingness to own all outcomes",
+   "short": "운영 도구를 잘 만들고 싶은 마음, 그리고 결과 전부를 내가 책임지는 태도.",
+   "why": "SpaceX 는 고친 엔지니어가 재현부터 병합 뒤 검증까지 책임지는 방식을 말해 왔습니다.[7] 예전 공고도 당직까지 개발자가 맡았습니다.[3]",
+   "how_far": "**내가 만든 도구를 쓰는 사람이 무엇을 덜 하게 됐는지 숫자로 말할 수 있는 것**이 좋은 증거입니다.{추론}",
+   "refs": [
+    3,
+    7
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "내 화면을 쓰는 사람 옆에 앉아 그 사람의 일을 줄이는 게 즐거운 사람[3]",
+   "실시간 데이터가 많은 화면(관제·트레이딩·모니터링)을 만들어 본 사람{추론}",
+   "'이 버튼을 누르면 무엇이 잘못될 수 있나'부터 생각하는 사람[1]"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][27]",
+   "밤·주말 당직과 연장 근무가 조건이다[1][3]",
+   "운영 용어(궤도면·모드·경보 등급)를 입사 뒤 빨리 익혀야 한다[4]{추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "위성 800대에 같은 명령을 보내는 화면을 설계해 보세요. 무엇을 막고 무엇을 보여 주나요?",
+   "a": "업무 둘째 줄 — 안전 장치를 높게.[1]"
+  },
+  {
+   "q": "1만 대 상태를 매초 갱신하는 표가 느립니다. 어디부터 재겠어요?",
+   "a": "업무 첫 줄과 우대 성능 줄.[1]"
+  },
+  {
+   "q": "경보가 10분에 13건 쏟아질 때 운영자 화면은 어떻게 달라져야 하나요?",
+   "a": "경보 홍수 — 운영자 부담 줄이기.[11]"
+  },
+  {
+   "q": "같은 명령 요청이 네트워크 재시도로 두 번 들어오면?",
+   "a": "멱등성 — 명령 백엔드의 기본.{추론}"
+  },
+  {
+   "q": "새벽에 명령 화면 오류율 알림을 받았습니다. 첫 10분에 무엇을 하나요?",
+   "a": "자격요건 on-call 줄 — 되돌리기 먼저.[12][13]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Sr. Full Stack Software Engineer, Operations Software (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8948754002?gh_jid=8948754002",
+   "kind": "posting",
+   "date": "2026-12-16 수집",
+   "note": "우리 수집본으로 읽음 — 팀 소개(Starlink 위성·지상 장비 운영 도구의 화면·백엔드)·업무 6·자격 2+추가 2·우대 9, Level 3 기본급 $165,000~$270,000, 복리후생 문단, ITAR"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Full Stack Software Engineer, Operations Software (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8722645002?gh_jid=8722645002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 팀·같은 업무 문장 — 학위 + 1년 또는 3년, Level 1 $125,000~$165,000 · Level 2 $145,000~$200,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용(Thrive Capital 게시판 사본) · Full Stack Software Engineer, Constellation Tools (Starlink)",
+   "url": "https://jobs.thrivecap.com/companies/spacex/jobs/66983488-full-stack-software-engineer-constellation-tools-starlink",
+   "kind": "posting",
+   "date": "6개월 넘은 마감 공고",
+   "note": "예전 팀 이름으로 보임 — 위성·지상 장비를 명령·제어·감시하는 웹 UI·백엔드, 운영자 옆에 정기적으로 앉아 피드백, 한 주씩 도는 당직, Level I $125,000~$145,000 · Level II $145,000~$175,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Satellite On-Orbit Operations Software Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8706537002?gh_jid=8706537002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 Redmond Starlink 운영 조직 — 위성 1만 대+, 사용자 1,200만+, 명령·실시간 경보 대응, 효율적인 운영자 수, 교대 당직, 기체 상태·명령·궤도 이탈·이상 분류용 지상 소프트웨어"
+  },
+  {
+   "n": 5,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05-13",
+   "note": "Application Software 매니저 인터뷰 — AngularJS → Angular, SQL Server → PostgreSQL, 컨테이너·Kubernetes, 위성군 운영자 시스템·텔레메트리 저장소(.NET 5·Kafka·HBase·HDFS·Kubernetes), 조립 라인 옆 자리"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "Starlink 소프트웨어 리드 인터뷰 — 위성·지상 C++, 자주 병합, 매주 함대 배포(몇 대 → 기하급수, 되돌리기), CI 안의 전체 망 시뮬레이션"
+  },
+  {
+   "n": 7,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "책임 엔지니어(재현→수정→시험→리뷰→병합 뒤 검증), 한 달 약 100만 번 CI 빌드"
+  },
+  {
+   "n": 8,
+   "title": "InfoQ · JavaScript Reaches the Final Frontier: Space",
+   "url": "https://www.infoq.com/news/2020/06/javascript-spacex-dragon/",
+   "kind": "news",
+   "date": "2020-06-30",
+   "note": "SpaceX 엔지니어 공개 문답 인용 — Dragon 화면은 Chromium·JavaScript·웹 컴포넌트, 비행 소프트웨어는 화면 밖, 결정적 조작은 물리 버튼으로도, Starship 지상 소프트웨어가 같은 기술 묶음"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX Gen 1·Gen 2 반기 보고서 (FCC 제출, 2025-12-01~2026-05-31)",
+   "url": "https://api-prod.fcc.gov/icfs-attachment/exp/api/v1/bff0244acfb947505791bf252f851ce6",
+   "kind": "company",
+   "date": "2026-07-01",
+   "note": "회피 기동 65,137 + 142,015회(여섯 달)"
+  },
+  {
+   "n": 10,
+   "title": "Starlink Space Safety Docs · Overview",
+   "url": "https://space-safety.starlink.com/docs/index.html",
+   "kind": "company",
+   "note": "Starlink 의 공개 우주 안전 서비스 — 운영 조직이 바깥에 연 도구의 예"
+  },
+  {
+   "n": 11,
+   "title": "ABB · IChemE 웨비나 · Alarm Management – A Practical Guide",
+   "url": "https://www.icheme.org/media/16019/icheme-alarm-management-practical-guide-06_05_2021.pdf",
+   "kind": "reference",
+   "date": "2021-05-06",
+   "note": "15쪽 IEC 62682·EEMUA 191 지표(평소 10분에 1건 밑, 이상 직후 10분에 10건 밑, 선반에 올린 경보 30개 밑), 24쪽 우선순위 피라미드(약 80/15/5%) — 공정 산업의 경보 관리 지침"
+  },
+  {
+   "n": 12,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "증상 기준 알림"
+  },
+  {
+   "n": 13,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "탓하지 않는 회고"
+  },
+  {
+   "n": 14,
+   "title": "Google Engineering Practices · Code Review Developer Guide",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "코드베이스 건강이 나아지면 승인"
+  },
+  {
+   "n": 15,
+   "title": "React 공식 문서(한국어)",
+   "url": "https://ko.react.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Angular Documentation",
+   "url": "https://angular.dev/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "web.dev · Virtualize large lists with react-window",
+   "url": "https://web.dev/articles/virtualize-long-lists-react-window",
+   "kind": "reference",
+   "note": "보이는 줄만 그리기"
+  },
+  {
+   "n": 18,
+   "title": "Chrome DevTools · Performance panel",
+   "url": "https://developer.chrome.com/docs/devtools/performance",
+   "kind": "reference",
+   "note": "브라우저 성능 기록·분석"
+  },
+  {
+   "n": 19,
+   "title": "PostgreSQL 문서 · Using EXPLAIN",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "kind": "reference",
+   "note": "실행 계획·EXPLAIN ANALYZE"
+  },
+  {
+   "n": 20,
+   "title": "CockroachDB 문서 · Architecture Overview",
+   "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+   "kind": "reference",
+   "note": "복제·노드 장애 생존, PostgreSQL 호환 SQL"
+  },
+  {
+   "n": 21,
+   "title": "Docker Docs · Get started",
+   "url": "https://docs.docker.com/get-started/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Kubernetes · 개념(Concepts)",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Bazel · Intro to Bazel",
+   "url": "https://bazel.build/about/intro",
+   "kind": "reference",
+   "note": "여러 언어·큰 저장소의 캐시 빌드"
+  },
+  {
+   "n": 24,
+   "title": "GNU Make Manual",
+   "url": "https://www.gnu.org/software/make/manual/make.html",
+   "kind": "reference",
+   "note": "의존 관계를 따라 바뀐 것만 다시 만들기"
+  },
+  {
+   "n": 25,
+   "title": "pip documentation",
+   "url": "https://pip.pypa.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "npm Docs",
+   "url": "https://docs.npmjs.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 28,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 30,
+   "title": "Washington L&I · Equal Pay and Opportunities Act",
+   "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"
+  },
+  {
+   "n": 31,
+   "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND",
+   "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352",
+   "kind": "reference",
+   "note": "22630 NE Marketplace Dr, Redmond WA 98053"
+  },
+  {
+   "n": 32,
+   "title": "Python 문서 · 파이썬 프로파일러",
+   "url": "https://docs.python.org/ko/3/library/profile.html",
+   "kind": "reference",
+   "note": "cProfile"
+  },
+  {
+   "n": 33,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference",
+   "note": "자주 합치고 깨진 빌드는 바로 고치기"
+  },
+  {
+   "n": 34,
+   "title": "SpaceX 채용 · Sr. Full Stack Software Engineer (Components - Software Tools) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8974674002?gh_jid=8974674002",
+   "kind": "posting",
+   "date": "2026-12-15 수집",
+   "note": "다른 조직의 선임 풀스택 — Level 3 $165,000~$265,000"
+  }
+ ],
+ "caveat": "이 팀의 내부 구조(화면 구성, 명령 경로, DB 구성, 전송 방식)는 공개되지 않았습니다. 회사 근거는 이 공고·같은 팀 Level 1~2 공고·예전 Constellation Tools 공고(제3자 게시판 사본)·같은 조직 위성 운영 공고·2021년 Stack Overflow 인터뷰 세 편·2020년 Dragon 화면 문답 기사입니다. 인터뷰는 4~5년 전이라 지금 기술과 다를 수 있습니다. 안전 장치·경보 관리는 공정 산업 지침과 업계 일반 방법으로 '보통 이런 것'을 보였고 예제 숫자는 가상입니다. 회사 발표 영상은 찾지 못했습니다.",
+ "resources": [
+  {
+   "id": "so-blog-build",
+   "title": "Building the software that helps build SpaceX",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "why": "SpaceX 사내 앱 팀의 기술(Angular·PostgreSQL·Kubernetes)과 위성군 운영자 시스템·텔레메트리 저장소 이야기 — 지원 전에 읽는다."
+  },
+  {
+   "id": "so-blog-isp",
+   "title": "Network protocols in orbit: Building a space-based ISP",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "why": "Starlink 위성 소프트웨어를 매주 몇 대 → 전체로 넓혀 배포하는 방식. 운영 도구가 받쳐야 하는 흐름."
+  },
+  {
+   "id": "so-blog-test",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "책임 엔지니어 방식과 CI 규모 — 우대 CI/CD 줄과 '결과 전부를 책임' 줄의 회사 쪽 설명."
+  },
+  {
+   "id": "krug",
+   "title": "사용자를 생각하게 하지 마!",
+   "by": "스티브 크룩",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9A%A9%EC%9E%90%EB%A5%BC%20%EC%83%9D%EA%B0%81%ED%95%98%EA%B2%8C%20%ED%95%98%EC%A7%80%20%EB%A7%88",
+   "why": "업무 둘째 줄 '쉬운 화면' — 사용자가 고민하지 않게 만드는 기본과, 사용자 옆에서 직접 보는 간단한 사용성 시험."
+  },
+  {
+   "id": "alarm-guide",
+   "title": "Alarm Management – A Practical Guide",
+   "by": "ABB · IChemE 웨비나 · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.icheme.org/media/16019/icheme-alarm-management-practical-guide-06_05_2021.pdf",
+   "why": "경보를 몇 건까지 두어야 운영자가 감당하나 — EEMUA 191·IEC 62682 지표와 우선순위 피라미드. 감시 화면 설계의 숫자 기준."
+  },
+  {
+   "id": "react-docs",
+   "title": "React 공식 문서",
+   "by": "react.dev (한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://ko.react.dev/",
+   "why": "상태 관리·다시 그리기 — 실시간 상태 화면의 기본."
+  },
+  {
+   "id": "angular-docs",
+   "title": "Angular Documentation",
+   "by": "Angular 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://angular.dev/overview",
+   "why": "SpaceX 사내 앱이 써 온 프레임워크. 컴포넌트·시그널·변경 감지."
+  },
+  {
+   "id": "deep-dive-js",
+   "title": "모던 자바스크립트 Deep Dive",
+   "by": "이웅모",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ridibooks.com/books/1160000024",
+   "why": "프레임워크 밑의 자바스크립트(비동기·이벤트 루프) — 화면이 왜 멈추는지 이해하는 바탕."
+  },
+  {
+   "id": "webdev-virtual",
+   "title": "Virtualize large lists with react-window",
+   "by": "web.dev",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://web.dev/articles/virtualize-long-lists-react-window",
+   "why": "수천 행 목록을 보이는 줄만 그려 빠르게 — 우대 프론트엔드 줄."
+  },
+  {
+   "id": "devtools-perf",
+   "title": "Performance panel",
+   "by": "Chrome DevTools 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.chrome.com/docs/devtools/performance",
+   "why": "우대 성능 줄 — 브라우저에서 느린 곳을 재는 법."
+  },
+  {
+   "id": "py-profile",
+   "title": "파이썬 프로파일러",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.python.org/ko/3/library/profile.html",
+   "why": "cProfile 로 서버 쪽 느린 함수를 찾는다 — 우대 Python·성능 줄."
+  },
+  {
+   "id": "pg-explain",
+   "title": "Using EXPLAIN",
+   "by": "PostgreSQL 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.postgresql.org/docs/current/using-explain.html",
+   "why": "실행 계획 읽기 — 장비 × 시간 표의 느린 쿼리 찾기."
+  },
+  {
+   "id": "crdb-docs",
+   "title": "Architecture Overview",
+   "by": "CockroachDB 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.cockroachlabs.com/docs/stable/architecture/overview",
+   "why": "공고가 이름을 댄 분산 DB — 복제·장애 생존·트랜잭션이 PostgreSQL 과 어디서 다른가."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·분산 트랜잭션·스트림 — 수천 대 상태를 믿을 만하게 모으고 보여 주는 백엔드의 바탕."
+  },
+  {
+   "id": "docker-book",
+   "title": "개발자를 위한 도커",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "우대 Docker 줄 — 실제로 친 명령과 출력으로 이미지 만들기부터."
+  },
+  {
+   "id": "k8s-book",
+   "title": "쿠버네티스 입문",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/kubernetes",
+   "why": "우대 Kubernetes 줄 — Pending·CrashLoopBackOff 읽기."
+  },
+  {
+   "id": "bazel-docs",
+   "title": "Intro to Bazel",
+   "by": "Bazel 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://bazel.build/about/intro",
+   "why": "우대 빌드 시스템 줄 — 여러 언어가 섞인 저장소를 캐시로 빌드하는 방식."
+  },
+  {
+   "id": "practical-testing",
+   "title": "Practical Testing — 실용적인 테스트 가이드",
+   "by": "우리 사이트의 책",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "/wiki/practical-testing",
+   "why": "꼼꼼함·CI 줄 — 경계값을 시험에 넣는 습관."
+  },
+  {
+   "id": "sre-book-ko",
+   "title": "사이트 신뢰성 엔지니어링",
+   "by": "벳시 베이어 외 · 제이펍 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%ED%8A%B8%20%EC%8B%A0%EB%A2%B0%EC%84%B1%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "why": "당직·알림·회고 — 자격요건 on-call 줄과 '멈추지 않는 앱' 업무 줄."
+  },
+  {
+   "id": "swe-google",
+   "title": "구글 엔지니어는 이렇게 일한다",
+   "by": "타이터스 윈터스 외 · 한빛미디어 · 2022",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942639",
+   "why": "코드 리뷰·설계 문서·시험 문화 — 선임으로 리뷰에 목소리를 내는 법."
+  },
+  {
+   "id": "google-cr",
+   "title": "Code Review Developer Guide",
+   "by": "Google Engineering Practices",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰에서 무엇을 보고 언제 승인하나 — 업무 셋째 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "이 팀이 하는 일 알기",
+   "time": "1주",
+   "goal": "Starlink 운영(명령·제어·감시)과 매주 배포, 이 팀 도구가 어디에 끼는지 말로 설명할 수 있다.",
+   "resources": [
+    "so-blog-build",
+    "so-blog-isp",
+    "so-blog-test",
+    "alarm-guide"
+   ],
+   "task": "가상 위성 1,000대의 하루(배포 1번·경보 30건·명령 5번)를 시간표로 쓰고, 운영자가 각 순간에 볼 화면을 종이에 그린다."
+  },
+  {
+   "title": "실시간 감시 화면",
+   "time": "3~4주",
+   "goal": "수천 행이 매초 바뀌어도 버벅이지 않는 상태 화면을 만든다.",
+   "resources": [
+    "angular-docs",
+    "react-docs",
+    "deep-dive-js",
+    "webdev-virtual",
+    "devtools-perf"
+   ],
+   "task": "가상 위성 1만 대의 상태를 WebSocket 으로 '바뀐 것만' 밀어 주고, 가상 스크롤 표와 이상한 것만 위로 올리는 필터를 붙인다. 성능 탭으로 전후를 잰다."
+  },
+  {
+   "title": "명령 백엔드와 안전 장치",
+   "time": "2~3주",
+   "goal": "명령 미리보기·제외 규칙·묶음 전송·결과 추적을 하는 API 와 표를 만든다.",
+   "resources": [
+    "pg-explain",
+    "crdb-docs",
+    "ddia",
+    "py-profile",
+    "krug"
+   ],
+   "task": "업무 둘째 줄 예시를 Python API + PostgreSQL 로 옮기고, 명령·대상·결과 표를 설계한다. 같은 명령이 두 번 와도 한 번만 실행되게 하고, '위성별 최신 상태' 쿼리를 EXPLAIN 으로 확인한다."
+  },
+  {
+   "title": "배포·당직",
+   "time": "2주~계속",
+   "goal": "앱을 컨테이너로 띄우고, 증상 기준 알림과 되돌리기 절차를 갖춘다.",
+   "resources": [
+    "docker-book",
+    "k8s-book",
+    "bazel-docs",
+    "practical-testing",
+    "sre-book-ko"
+   ],
+   "task": "2·3단계 앱을 Kubernetes 에 올리고 CI 에서 시험을 돌린다. 명령 API 오류율 알림 하나, 되돌리기 절차 한 장, 가상 장애 회고 한 장을 쓴다."
+  },
+  {
+   "title": "선임의 일",
+   "time": "계속",
+   "goal": "설계 문서로 팀을 설득하고, 리뷰에서 대안과 비용을 낸다.",
+   "resources": [
+    "swe-google",
+    "google-cr"
+   ],
+   "task": "3단계 명령 백엔드의 설계 문서(목표·대안 둘·고른 이유·위험)를 한 장으로 쓰고, 스스로 쓴 PR 하나를 리뷰 지침대로 다시 검토한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **Level 3 연 $165,000~$270,000** 이 적혀 있다 — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 Level 3",
+    "value": "연 $165,000 ~ $270,000",
+    "amount": 22688,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+   },
+   {
+    "label": "같은 팀 Full Stack(선임 아님) Level 1~2 · 레드먼드",
+    "value": "연 $125,000 ~ $200,000 (등급 둘)",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Level 1 $125,000~$165,000, Level 2 $145,000~$200,000 [2]"
+   },
+   {
+    "label": "다른 조직 선임 풀스택(Components - Software Tools) Level 3 · 호손",
+    "value": "연 $165,000 ~ $265,000",
+    "amount": 22688,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "하한은 같고 상한이 $5,000 낮다 [34]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "주식 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 '있다'고 적었다 [1]"
+   }
+  ],
+  "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[30] 회사 전체 평균 급여는 공시에서 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)"
+   },
+   {
+    "name": "통근 셔틀",
+    "detail": "시애틀 일부 지점 ↔ 레드먼드 사무실 왕복, 월~금"
+   },
+   {
+    "name": "그 밖",
+    "detail": "재량 보너스, 각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12 수집) [1]. 받을 수 '있다'로 적힌 항목은 직급·조건에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+  "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+  "postal": "98053",
+  "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+  "near": "시애틀에서 회사 셔틀로 오간다 [1]",
+  "note": "공고 근무지는 'Redmond, WA'다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [31]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+ }
+}
