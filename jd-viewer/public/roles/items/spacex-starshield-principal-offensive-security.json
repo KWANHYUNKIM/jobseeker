@@ -1,0 +1,1329 @@
+{
+  "id": "spacex-starshield-principal-offensive-security",
+  "company": "SpaceX",
+  "role": "Principal Offensive Security Engineer (Starshield)",
+  "team": "Starshield Software Engineering — 스타실드 망의 사이버 방어를 만들고 계속 공격해 시험하는 팀을 새로 키우고 이끄는 자리",
+  "jobs": [
+    "ats-greenhouse:spacex:8821415002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "정부용 위성망 스타실드(Starshield)를 **직접 공격해 보며 지키는 보안 엔지니어 팀의 대장**입니다 — 팀을 꾸려 이끌고, 위협을 살펴 대책을 세우고, 레드팀 훈련(우리 편이 공격자 역할을 맡아 실제로 뚫어 보는 연습)과 사내 버그 헌트로 숨은 취약점을 찾고, 침입 탐지·대응을 더 낫게 만듭니다.[1]",
+    "env": "캘리포니아 호손에서 일하고, 같은 공고가 워싱턴 DC 사무실에도 걸려 있습니다.[1] 스타실드는 우주의 센서, 지상 수신기, 데이터 처리, 사용자를 잇는 메시 네트워크까지 회사가 다 만들고 운영하는 미국 정부 위성망이라고 공고가 소개하고,[1] 회사 소개 페이지는 스타링크 기술과 발사 능력을 바탕으로 한 국가 안보 사업이라고 설명합니다.[6]회사 다른 보안 공고는 스페이스X 가 기술을 훔치거나 임무를 방해하려는 정교한 공격자의 표적이라고 적었습니다.[2]",
+    "oneline": "보안 실무 7~10년 이상에 사람을 이끌어 본 사람을 찾는 **최상위(Level 3) 자리**입니다 — 기본급 연 22만 5천~34만 달러.[1] 다만 최고 기밀(Top Secret) 인가를 받아 유지하는 것이 고용 조건이라 미국 시민권이 사실상 전제입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead a team of cybersecurity engineers. This team's priority is to be prepared for immediate response to any active threat against our systems.",
+      "short": "보안 엔지니어 팀을 이끌고, 지금 들어오는 공격에 언제든 바로 대응할 수 있는 팀으로 만드는 일.",
+      "why": "공고 머리말은 이 자리를 '스타실드 망의 사이버 방어를 만들고 계속 시험하는 팀을 키우고 이끄는' 엔지니어라고 적었고, 손을 직접 쓰는 자리라고 못 박았습니다.[1] 위성망은 실제로 공격받습니다 — 2022년 2월 24일 비아샛의 KA-SAT 망은 잘못 설정된 VPN 장비로 들어온 공격자가 관리망을 건너가 정상 관리 명령으로 수만 대의 모뎀을 한꺼번에 망에서 떨어뜨렸습니다.[11]",
+      "actually": {
+        "intro": "'바로 대응할 준비'는 보통 이런 것들로 만듭니다 {추론}.",
+        "items": [
+          "**역할 미리 정하기** — 사고가 나면 지휘(전체 상황을 쥔 사람)·조치(시스템을 실제로 만지는 사람)·연락(위와 옆에 알리는 사람)·기록을 나눕니다. 구글은 사고 중에는 조치 담당만 시스템을 바꾸게 하고, 지휘자가 살아 있는 사고 문서를 계속 고쳐 쓰게 합니다.[19]",
+          "**당번과 연락망** — 밤·주말에도 누가 받을지 정해 둡니다. 공고가 연장·주말 근무를 조건으로 건 이유와 맞닿습니다.[1]",
+          "**대응 절차서(플레이북)** — '관리 계정 탈취 의심', '지상국 장비 이상 명령' 같은 상황마다 첫 30분에 할 일을 적어 둡니다 {추론}.",
+          "**훈련** — 절차서는 써 보기 전엔 맞는지 모릅니다. 레드팀 훈련이 곧 대응 연습이 되도록 짭니다(다음 줄).[1]"
+        ]
+      },
+      "how_far": "팀 규모·채용은 위 관리자와 같이 정합니다 {추론}. 이 자리의 최소선은 팀원이 각자 무엇을 맡고, 사고가 나면 누가 무엇을 하는지 문서로 정해져 있고, 그대로 한 번 이상 연습해 본 상태를 만드는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        11,
+        19
+      ],
+      "study": [
+        "sre-incidents",
+        "manager-ko",
+        "nist-61"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Implement Starshield's cyber defense strategy.",
+      "short": "위협 흐름을 계속 살펴 스타실드에 맞는 대책을 세우고, 레드팀 훈련으로 구멍도 찾고 실전 대응도 연습하는 일.",
+      "why": "같은 회사 스타링크 보안 글은 '우리 엔지니어는 늘 우리 시스템을 해킹하려 한다'고 적었습니다.[8] 위성 통신은 국가 배후 공격의 표적이 됐고, 미국 CISA·FBI 는 위성 통신 회사와 고객에게 인증 강화·최소 권한·위성 링크 출입 트래픽 감시를 권했습니다 — 그 공격은 뒤에 러시아 정부 배후로 지목됐습니다.[12]",
+      "actually": {
+        "items": [
+          "**위협 지형 보기** — 위성 시스템을 노린 공격 기법은 에어로스페이스 코퍼레이션의 공개 표 SPARTA 가 우주선·지상 부분으로 나눠 정리해 두었습니다. MITRE ATT&CK 처럼 전술 아래 기법을 늘어놓은 꼴입니다.[13][14]",
+          "**대책 만들기** — 위협 하나마다 '막기·찾기·되돌리기' 대책을 짝지어 둡니다 {추론}. 비아샛 사례라면 관리망 접속 장비의 설정 점검, 관리망 안 이동 감시, 대량 관리 명령 제한이 그 짝입니다.[11]",
+          "**레드팀 훈련** — 침투 시험은 계획 → 정보 수집·발견 → 공격 → 보고 단계로 갑니다.[15] 레드팀은 여기에 '들키지 않고 목표까지 가 보기'를 더해, 방어팀이 알아채는지까지 봅니다.[22]",
+          "**퍼플팀으로 연습** — 공격팀과 방어팀이 한방에서 기법 하나씩 실행하고 '막혔나·경보가 울렸나'를 바로 맞춰 보는 방식도 있습니다.[16] 기법별 작은 재현 시험 모음(Atomic Red Team)을 씁니다.[17]",
+          "**실제 결과의 예** — CISA 레드팀은 한 대형 기반시설 기관에서 평가 기간 내내 들키지 않았고, 비밀번호를 바꾸라 했더니 마지막 글자만 바꾼 것을 찾았습니다. 반대로 서비스 계정 비밀번호는 강해서 옆 이동을 늦췄습니다.[22]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "레드팀 훈련 한 바퀴(보통 이런 모양 — NIST·CISA 공개 자료 기준)[15][22]",
+          "steps": [
+            "규칙 정하기 · 범위·금지 행동·중단 신호, 운영 시스템을 멈추지 않게",
+            "정보 수집 · 공격자 눈으로 노출된 것 세기",
+            "공격 · 목표(예: 관리망)까지 가 보기",
+            "탐지 대조 · 방어팀이 무엇을 언제 봤나",
+            "보고·고침 · 구멍과 탐지 빈칸을 주인 팀에 넘기고 다시 시험"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "훈련 결과 표 — 기법별로 막혔나·울렸나",
+          "body": "가상 훈련 기록입니다. 기법 다섯 개 중 셋은 막히거나 경보가 울렸고, '정상 계정으로 로그인(T1078)'과 '다른 통로로 빼내기(T1048)'는 아무도 못 봤습니다 — 다음 할 일은 이 두 빈칸입니다. 경보까지 걸린 시간의 가운데 값(42분)도 같이 봅니다.[14][16]",
+          "lang": "python",
+          "code": "runs = [  # (ATT&CK technique, blocked, alerted, minutes to alert)\n    (\"T1190 exploit public app\", False, True, 42),\n    (\"T1078 valid accounts\", False, False, None),\n    (\"T1021 remote services\", False, True, 180),\n    (\"T1059 command interpreter\", True, True, 3),\n    (\"T1048 exfil alt protocol\", False, False, None),\n]\nseen = [r for r in runs if r[1] or r[2]]\nprint(f\"detected or blocked: {len(seen)}/{len(runs)}\")\nfor t, blk, al, m in runs:\n    state = \"blocked\" if blk else (\"alert\" if al else \"MISSED\")\n    print(f\"  {t:28s} {state:7s} {'' if m is None else str(m) + ' min'}\")\ntimes = sorted(m for _, _, al, m in runs if al and m is not None)\nprint(\"median minutes to alert:\", times[len(times) // 2])\n# detected or blocked: 3/5\n#   T1190 exploit public app     alert   42 min\n#   T1078 valid accounts         MISSED\n#   T1021 remote services        alert   180 min\n#   T1059 command interpreter    blocked 3 min\n#   T1048 exfil alt protocol     MISSED\n# median minutes to alert: 42"
+        }
+      ],
+      "how_far": "전략의 큰 틀(무엇을 가장 지켜야 하나)은 사업·보안 책임자가 정하고, 이 자리는 그것을 위협별 대책과 훈련 일정으로 바꿔 실행합니다 {추론}. 최소선은 위협 목록을 공개 기법 표(ATT&CK·SPARTA) 이름으로 적고, 훈련마다 '막힘·탐지·놓침' 표와 고칠 일을 남기는 것입니다 {추론}.",
+      "refs": [
+        8,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        22
+      ],
+      "study": [
+        "sparta",
+        "attack",
+        "nist-115",
+        "ptef",
+        "atomic",
+        "cisa-satcom",
+        "cisa-redteam",
+        "redteam-guide"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Lead vulnerability discovery efforts across Starshield.",
+      "short": "스타실드 전체의 취약점 찾기를 이끌고, 사내 버그 헌트를 열고, AI 같은 새 도구로 찾기와 고치기를 빠르게 하는 일.",
+      "why": "스타실드는 정부용이라 바깥 연구자에게 열린 바운티로 시험받기 어렵습니다 {추론}. 반면 같은 회사 스타링크는 2020년부터 Bugcrowd 공개 바운티로 바깥 연구자의 제보 267건에 보상했습니다(평균 $2,406).[9][10] 바깥 눈이 닿지 않는 곳은 안에서 찾아야 하므로 '사내 버그 헌트'가 업무에 들어 있다고 볼 수 있습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**사내 버그 헌트** — 정해진 기간에 팀(또는 다른 팀 엔지니어까지)이 정해진 범위를 마음대로 뜯어보고, 찾은 것을 심각도로 매겨 상을 주는 행사입니다 {추론}. 범위·금지 행동·보상 규칙은 공개 바운티 설명서가 좋은 본보기입니다.[9]",
+          "**어디를 볼까** — 스타링크 글은 시스템이 우주의 임베디드 리눅스, 지상의 장비, 분산 서비스, 앱, 웹사이트까지 걸쳐 있다고 했습니다. 공격자가 단말을 손에 넣는다고 가정하고 그 뒤의 겹을 시험합니다.[8]",
+          "**AI 로 찾기** — 구글 Project Zero 의 Big Sleep 은 LLM 에이전트로 SQLite 의 실제 취약점을 찾았고,[26] DARPA AI 사이버 챌린지 결승에서는 자율 시스템들이 심어 둔 취약점 54개를 찾아 43개를 고쳤습니다.[25]",
+          "**AI 로 고치기** — 구글 딥마인드 CodeMender 는 원인을 찾고 패치가 다른 것을 깨지 않는지 검증한 뒤, 사람 검토를 거쳐 반년 동안 오픈소스에 72개 보안 수정을 올렸습니다.[27]",
+          "**호기심 문화** — 정해진 점검표 밖을 파 보게 시간을 주고, 찾은 사람을 드러내 칭찬합니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 범위·규칙·심각도 기준이 적힌 버그 헌트를 한 번 열어 끝까지(제보 → 판정 → 고침 → 재시험) 돌려 보는 것입니다 {추론}. AI 도구는 찾은 것을 사람이 재현해 확인하고, 고친 것은 시험으로 검증하는 단계를 꼭 둡니다.[27]",
+      "refs": [
+        8,
+        9,
+        10,
+        25,
+        26,
+        27
+      ],
+      "study": [
+        "spacex-bugcrowd",
+        "sl-researchers",
+        "bughunting",
+        "bigsleep",
+        "aixcc",
+        "codemender"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Drive improvements into our incident discovery and response.",
+      "short": "침입 시도를 더 빨리 알아채고 대응하도록, 탐지 시스템을 만드는 팀과 같이 고쳐 나가는 일.",
+      "why": "공격을 해 본 팀은 '무엇이 안 보였나'를 가장 잘 압니다 {추론}. 회사 블루팀 공고도 방어팀이 공격자 흉내(adversary emulation)에 참여해 탐지 빈칸을 찾는다고 적었습니다.[2] CISA 레드팀 보고서도 평가 기관이 들키지 않은 이유를 탐지 쪽 빈칸에서 찾았습니다.[22]",
+      "actually": {
+        "items": [
+          "**빈칸 넘기기** — 훈련에서 놓친 기법마다 '어떤 기록이 있었으면 잡았나'를 적어 탐지 팀에 넘깁니다 {추론}.",
+          "**재시험** — 탐지 팀이 규칙을 더하면 같은 기법을 다시 실행해 울리는지 봅니다.[16][17]",
+          "**대응 절차 고치기** — 사고 대응 지침(NIST SP 800-61 3판)은 대응을 사이버보안 틀(CSF 2.0)의 탐지·대응·복구와 묶어, 사고 뒤 배운 것을 다시 준비 단계로 돌리라고 권합니다.[18]",
+          "**숫자로 보기** — 탐지까지 걸린 시간, 놓친 기법 수가 훈련마다 줄어드나 봅니다 {추론}.",
+          "**사후 검토** — 누구 탓을 하지 않고 원인과 재발 방지 조치를 남기는 문서를 씁니다.[20]"
+        ]
+      },
+      "how_far": "탐지 시스템을 만드는 것은 다른 팀 몫이고, 이 팀은 '공격자 눈으로 본 빈칸'과 재시험 결과를 대는 쪽입니다.[1] 최소선은 빈칸 목록이 탐지 팀 일감으로 들어가고, 고쳐졌는지 재시험으로 닫는 흐름을 만드는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        16,
+        17,
+        18,
+        20,
+        22
+      ],
+      "study": [
+        "nist-61",
+        "ptef",
+        "atomic",
+        "sre-postmortem",
+        "gcih"
+      ]
+    },
+    {
+      "section": "task",
+      "quote": "Work across teams to get results. This team will collaborate closely with the engineers implementing security features into our systems, as well as the team developing our internal incident discovery tools.",
+      "short": "보안 기능을 만드는 엔지니어, 탐지 도구를 만드는 팀과 붙어 일해 실제로 고쳐지게 만드는 일.",
+      "why": "공격 팀은 구멍을 찾지만 고치는 것은 그 시스템의 주인 팀입니다 {추론}. 같은 스타실드 보안 소프트웨어 공고는 다른 팀과의 좋은 관계를 '성공에 가장 중요한 것'이라고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**보안 기능 팀과** — 찾은 구멍이 설계 문제면 보안 기능(암호·인증·보안 부팅 등)을 만드는 엔지니어와 고칠 방향을 같이 정합니다.[5]",
+          "**탐지 도구 팀과** — 위 줄의 빈칸 넘기기·재시험.[1]",
+          "**받아들여지게 쓰기** — '얼마나 위험한가'를 근거로 대야 일정에 들어갑니다. 스타링크는 제보를 볼 때 대상(단말인가, 위성·중앙 서비스 같은 공유 시설인가)·필요한 접근·얻는 접근·규모·지속성을 따진다고 밝혔습니다.[8]"
+        ]
+      },
+      "how_far": "고칠지·언제 고칠지는 주인 팀과 그 위 책임자가 정합니다 {추론}. 이 자리는 재현 방법·영향·가장 싼 고침을 같이 내고, 고쳐질 때까지 따라가 다시 시험합니다 {추론}.",
+      "refs": [
+        1,
+        5,
+        8
+      ],
+      "study": [
+        "sl-researchers",
+        "manager-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in computer science, computer engineering, computer security, or a similar field, and 7+ years of professional experience in cybersecurity for active production systems; OR 10+ years of experience in cybersecurity for active production systems.",
+      "short": "컴퓨터 관련 학사에 운영 중인 시스템의 보안 실무 7년 이상, 또는 학위 없이 10년 이상.",
+      "why": "팀을 새로 키워 이끄는 최상위(Level 3) 자리라 연수가 높습니다.[1] 같은 스타실드의 시니어 AI 보안 공고는 학사 + 개발 5년(또는 보안 개발 7년)입니다.[4]",
+      "actually": {
+        "items": [
+          "**학위 길** — 컴퓨터과학·컴퓨터공학·컴퓨터 보안 또는 비슷한 전공 학사 + 7년.[1]",
+          "**경력 길** — 학위 없이 10년.[1]",
+          "**'운영 중인 시스템'** — 연구실·시험장이 아니라 실제로 돌고 있는 시스템을 지킨 경력을 셉니다.[1] 사고를 실제로 겪어 본 사람을 원한다는 뜻으로 읽힙니다 {추론}."
+        ]
+      },
+      "how_far": "둘 중 하나면 됩니다(공고가 'OR'로 이었습니다).[1] 이력서에는 지킨 시스템의 규모와 직접 대응한 사고를 앞에 둡니다 {추론}.",
+      "refs": [
+        1,
+        4
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience leading a team of direct reports.",
+      "short": "직속 부하 직원을 둔 팀을 이끌어 본 경험.",
+      "why": "업무 첫 줄이 보안 엔지니어 팀을 이끄는 것이고, 공고는 이 팀을 '키우고' 이끈다고 적었습니다 — 채용과 성장까지 맡는다는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "**직속(direct reports)** — 과제만 같이 한 사이가 아니라 평가·면담·채용을 맡은 관계입니다 {추론}.",
+          "**하는 일** — 일대일 면담, 일 나누기, 채용 면접, 성과 평가, 사고 중 지휘 {추론}. 개발자가 관리자로 옮겨 가며 겪는 일을 직책별로 정리한 책이 있습니다(자료 참고)."
+        ]
+      },
+      "how_far": "인원 수는 적혀 있지 않습니다.[1] 우대 줄의 '3~5명 기술 과제 이끌기'와 견주면, 작은 팀을 직접 맡아 본 정도가 최소선으로 보입니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "manager-ko"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience in implementing systems for adversary detection and incident response.",
+      "short": "공격자를 찾아내는 탐지 시스템과 사고 대응 체계를 직접 만들어 본 경험.",
+      "why": "이 팀의 우선순위가 실제 공격에 바로 대응하는 것이고,[1] 같은 스타실드 보안 공고도 침해 대응과 공격자 탐지를 핵심 기술로 꼽았습니다.[5]",
+      "actually": {
+        "items": [
+          "**탐지** — 로그·네트워크 흐름을 모으고, 공격 기법별 규칙을 쓰고, 경보를 분석가에게 보내는 흐름 {추론}. 회사 블루팀 공고는 탐지 자동화, 위험한 시스템 주인과 빈칸 찾기, 수상한 행동 조사를 업무로 적었습니다.[2]",
+          "**대응** — 확인 → 막기(격리) → 없애기 → 되살리기 → 배우기. 사고 대응 지침이 이 흐름을 조직의 보안 관리와 묶어 설명합니다.[18]",
+          "**'구현'** — 규칙을 써 본 것이 아니라 수집·탐지·대응 흐름을 만들어 돌려 본 경험을 묻습니다.[1]"
+        ]
+      },
+      "how_far": "최소선은 자기가 만든 탐지·대응 흐름 하나를 '무엇을 모으고, 무엇을 잡고, 울리면 누가 무엇을 하나'로 설명하고, 그것이 실제 사고나 훈련에서 어떻게 됐는지 말할 수 있는 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        5,
+        18
+      ],
+      "study": [
+        "nist-61",
+        "attack",
+        "gcih",
+        "sre-incidents"
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work extended hours and weekends as needed.",
+      "short": "필요하면 연장·주말 근무를 할 의향이 있어야 한다는 조건.",
+      "why": "이 팀의 우선순위가 실제 공격에 바로 대응하는 것이라,[1] 공격이 오는 시간에 맞춰 일해야 합니다 {추론}. 같은 스타실드 보안 공고들에도 같은 조건이 있습니다.[3][5]",
+      "actually": {
+        "items": [
+          "실제 침입 대응, 발사·운영 일정에 맞춘 훈련이 겹치면 시간 밖 일이 생길 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "조건 줄입니다. 당번 방식과 평소·몰리는 시기의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+      "refs": [
+        1,
+        3,
+        5
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position requires successfully obtaining and maintaining a Top Secret Security Clearance as a condition of employment.",
+      "short": "입사 뒤 최고 기밀(Top Secret) 인가를 받아 유지해야 하고, 못 받으면 업무가 바뀌거나 고용이 끝날 수 있다는 조건.",
+      "why": "공고는 스타실드가 미국 정부에 중요한 첩보·국가 안보 데이터를 전 세계 어디서나 바로 전하는 망이라고 적었습니다.[1] 스타실드가 미국 정찰국(NRO)과 계약한 위성망을 만든다는 보도도 있습니다.[7]",
+      "actually": {
+        "items": [
+          "**지금 없어도 된다** — 입사 때 꼭 필요하지는 않지만 제안을 받아들이면 바로 신청을 시작하라고 적었습니다.[1]",
+          "**절차** — 최고 기밀 인가는 보통 'Tier 5' 신원 조사를 거치고, 지원자는 SF-86 이라는 긴 신원 질문서를 씁니다.[30]",
+          "**유지** — 정기 재조사를 받습니다. 미국 에너지부는 최고 기밀 수준 인가를 적어도 5년마다 다시 조사한다고 설명합니다.[29]",
+          "**못 받으면** — 업무 변경이나 고용 종료가 있을 수 있다고 공고가 밝혔습니다.[1]"
+        ]
+      },
+      "how_far": "공부로 채우는 줄이 아닙니다 — 회사가 신청해 주고, 신원 조사를 통과할 이력(국적·해외 접촉·재정·법 위반 기록 등)이 필요합니다 {추론}. 한국 국적만 가진 지원자에게는 사실상 닫힌 문입니다 {추론}.",
+      "refs": [
+        1,
+        7,
+        29,
+        30
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+      "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[31]",
+      "actually": {
+        "items": [
+          "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+          "**겹치는 조건** — 이 자리는 최고 기밀 인가도 받아야 해서, ITAR 만 통과하는 영주권자도 인가 단계에서 막힐 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "준비로 채울 수 있는 줄이 아닙니다. 지원 전에 내 신분이 여기에 해당하는지부터 봅니다 {추론}.",
+      "refs": [
+        1,
+        31
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+      "why": "미국 연방 고용 차별 금지법을 따르는 표준 문구입니다.[32]",
+      "actually": {
+        "items": [
+          "지원 자격이 아니라 회사의 약속입니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [
+        1,
+        32
+      ]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용에 적극 조치를 할 의무가 있습니다.[33]",
+      "actually": {
+        "items": [
+          "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [
+        1,
+        33
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Expertise in computer networks and large-scale distributed compute platforms.",
+      "short": "컴퓨터 네트워크와 큰 분산 컴퓨팅 플랫폼을 깊이 아는 것.",
+      "why": "스타실드는 우주 센서·지상 수신기·데이터 처리·메시 네트워크로 이뤄진 망입니다.[1] 같은 회사 스타링크는 백만 대가 넘는 리눅스 장비에 대략 매주 새 소프트웨어를 내보낸다고 밝혔습니다 — 공격 대상도 그만큼 넓고 흩어져 있습니다.[8]",
+      "actually": {
+        "items": [
+          "**네트워크** — 관리망과 사용자 망이 어떻게 나뉘고, 어디서 건너갈 수 있나. 비아샛 공격은 VPN 장비 하나로 관리망에 들어가 옆으로 건너갔습니다.[11]",
+          "**분산 플랫폼** — 수많은 노드에 같은 명령·갱신을 내보내는 관리 시스템은 공격자에게도 한 번에 많은 장비를 건드리는 길이 됩니다.[11]",
+          "**최소 권한 설계 읽기** — 스타링크는 위성이 암호화된 사용자 트래픽만 보고, 단말 하나가 다른 단말의 경로를 못 바꾸게 설계했다고 적었습니다. 공격자는 이런 경계가 정말 지켜지는지를 시험합니다.[8]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 망 그림 한 장을 놓고 '어디가 신뢰 경계이고, 어디서 넘어갈 수 있나'를 설명하는 것입니다 {추론}.",
+      "refs": [
+        1,
+        8,
+        11
+      ],
+      "study": [
+        "network-ko",
+        "sl-researchers",
+        "cisa-satcom",
+        "bsrs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience leading a team of 3-5 engineers on a technical project in cybersecurity.",
+      "short": "보안 기술 과제에서 엔지니어 3~5명을 이끌어 본 경험.",
+      "why": "자격 줄의 '직속 부하를 둔 팀'과 달리, 이 줄은 기술 과제 하나를 이끈 경험을 묻습니다.[1] 레드팀 훈련 한 번이 보통 이런 크기의 과제입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**과제 리드** — 범위 정하기, 일 나누기, 매일 진행 맞추기, 결과 보고서 내기 {추론}.",
+          "**보안 과제의 예** — 레드팀 훈련, 버그 헌트, 탐지 시스템 구축, 사고 대응 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 면접에서 '몇 명과 무엇을 언제까지, 무엇이 나왔나'를 숫자로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1
+      ],
+      "study": [
+        "manager-ko",
+        "redteam-guide"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Expertise in vulnerability discovery and triage.",
+      "short": "취약점을 찾아내고, 찾은 것의 심각도와 고칠 순서를 가려내는 능력.",
+      "why": "업무에 스타실드 전체의 취약점 찾기와 사내 버그 헌트가 있습니다.[1] 찾은 것이 많아지면 무엇부터 고칠지 가려야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**찾기** — 코드 읽기, 퍼징(무작위 입력 넣기), 역공학, 설정 점검 {추론}.",
+          "**재현** — 판정 전에 직접 다시 일으켜 봅니다. 스타링크 바운티는 AI 로 만든 저품질 제보를 거절한다고 적었습니다.[9]",
+          "**심각도** — 공통 점수 체계 CVSS 로 0~10 점을 매기고,[23] 제보 유형별 기본 우선순위표(Bugcrowd VRT, P1~P5)를 함께 봅니다.[24]",
+          "**회사 기준** — 스타링크는 대상·필요한 접근·얻는 접근·규모·지속성 다섯 가지로 영향을 잰다고 밝혔습니다.[8]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "스타링크의 다섯 기준으로 순서 매기기",
+          "body": "가상 취약점 네 개와 가상 가중치입니다. 공유 시설(게이트웨이)을 인터넷에서 뚫어 다른 사용자까지 닿는 B4 가 맨 위, 단말을 뜯어 전압을 흔들어야 하는 B1 은 맨 아래입니다 — 스타링크가 실제 보안 부팅 우회 연구를 두고 '물리적 접근이 필요해 영향이 단말 하나로 묶인다'고 설명한 것과 같은 방향입니다.[8] 가중치 숫자는 우리가 정한 것입니다 {추론}.",
+          "lang": "python",
+          "code": "W = {\"target\": {\"terminal\": 1, \"shared\": 3},\n     \"access\": {\"physical\": 0, \"local\": 1, \"internet\": 3},\n     \"gained\": {\"info\": 1, \"device\": 2, \"other_users\": 3},\n     \"scale\": {\"one\": 0, \"many\": 2},\n     \"persist\": {\"no\": 0, \"yes\": 1}}\nbugs = [\n    (\"B1 glitch boot bypass\", \"terminal\", \"physical\", \"device\", \"one\", \"yes\"),\n    (\"B2 web IDOR on portal\", \"shared\", \"internet\", \"info\", \"many\", \"no\"),\n    (\"B3 LAN cmd injection\", \"terminal\", \"local\", \"device\", \"many\", \"no\"),\n    (\"B4 gateway auth bypass\", \"shared\", \"internet\", \"other_users\", \"many\", \"yes\"),\n]\ndef score(b):\n    _, t, a, g, s, p = b\n    return W[\"target\"][t] + W[\"access\"][a] + W[\"gained\"][g] + W[\"scale\"][s] + W[\"persist\"][p]\nfor b in sorted(bugs, key=score, reverse=True):\n    print(f\"{score(b):2d}  {b[0]}\")\n# 12  B4 gateway auth bypass\n#  9  B2 web IDOR on portal\n#  6  B3 LAN cmd injection\n#  4  B1 glitch boot bypass"
+        }
+      ],
+      "how_far": "우대 줄이지만 업무의 중심입니다 {추론}. 최소선은 직접 찾은 취약점을 재현 절차·CVSS 점수·영향 설명과 함께 보고해 본 것이고, 공개 바운티 제보나 CVE 가 있으면 좋은 증거가 됩니다 {추론}.",
+      "refs": [
+        1,
+        8,
+        9,
+        23,
+        24
+      ],
+      "study": [
+        "cvss",
+        "vrt",
+        "spacex-bugcrowd",
+        "bughunting",
+        "reversing-core",
+        "psa"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in continuity of operations planning.",
+      "short": "공격·장애가 나도 핵심 임무가 멈추지 않게 미리 계획해 둔 경험(COOP).",
+      "why": "정부 고객에게 첩보·국가 안보 데이터를 늘 전해야 하는 망이라,[1] 공격을 받는 중에도 계속 돌아야 합니다 {추론}. 비아샛 공격은 모뎀을 망에서 떨어뜨렸고 되살리는 데 새 모뎀 수만 대를 보내야 했습니다.[11]",
+      "actually": {
+        "items": [
+          "**업무 영향 분석** — 어떤 기능이 몇 시간 멈추면 안 되는지, 무엇에 기대는지 먼저 셉니다. NIST 의 비상 계획 지침이 이 분석으로 시작합니다.[21]",
+          "**대체 수단** — 주 시스템이 무너지면 쓸 예비 경로·예비 장소·수동 절차 {추론}.",
+          "**복구 순서** — 무엇부터 살리고, 깨끗한지 어떻게 확인하나 {추론}.",
+          "**시험** — 계획은 훈련으로 시험하고 고칩니다.[21] 레드팀 훈련 시나리오에 '관리망을 뺏겼을 때 계속 운영하기'를 넣을 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 시스템 하나의 '멈추면 안 되는 기능 · 허용 정지 시간 · 대체 수단 · 복구 순서'를 한 장에 정리해 본 것입니다 {추론}.",
+      "refs": [
+        1,
+        11,
+        21
+      ],
+      "study": [
+        "nist-34",
+        "bsrs"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with performing Blue Team or Red Team assessments.",
+      "short": "방어 쪽(블루팀) 또는 공격 쪽(레드팀) 보안 평가를 직접 해 본 경험.",
+      "why": "업무에 레드팀 훈련이 있고,[1] 회사 블루팀 공고도 공격자 흉내로 탐지 빈칸을 찾는다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**레드팀 평가** — 정해진 목표까지 들키지 않고 가 보고, 무엇이 막았고 무엇이 못 막았나를 보고합니다.[22]",
+          "**블루팀 평가** — 방어 쪽에서 설정·로그·탐지 범위를 점검하고, 공격 흉내에 탐지가 울리는지 확인합니다.[2]",
+          "**연습 무대** — 위성 시스템을 대상으로 한 공개 보안 대회(Hack-A-Sat)도 있습니다.[34]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 평가 한 번의 범위·규칙·결과 표·고침 제안을 보고서로 써 본 것입니다 {추론}.",
+      "refs": [
+        1,
+        2,
+        22,
+        34
+      ],
+      "study": [
+        "nist-115",
+        "redteam-guide",
+        "atomic",
+        "cisa-redteam",
+        "oscp",
+        "hackasat"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to communicate technical concepts clearly to nontechnical audiences.",
+      "short": "기술을 모르는 사람에게도 기술 내용을 분명하게 전하는 힘.",
+      "why": "정부 고객·사업 책임자는 '어떤 취약점인가'보다 '임무에 무슨 일이 생기나, 무엇을 정해야 하나'를 듣고 싶어 합니다 {추론}. 사고 중에도 연락 담당이 정해진 간격으로 상황을 알리는 것이 대응의 한 역할입니다.[19]",
+      "actually": {
+        "items": [
+          "**한 줄 결론 먼저** — '무엇이 위험하고, 무엇을 정해야 하나'를 맨 앞에 {추론}.",
+          "**사고 중 보고** — 정해진 간격으로 현재 상태·다음 조치·필요한 결정을 알립니다.[19]",
+          "**사후 보고** — 탓하지 않고 원인과 재발 방지를 씁니다.[20]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 훈련 결과 한 건을 기술 모르는 관리자가 한 쪽만 읽고 결정할 수 있게 쓰는 것입니다 {추론}.",
+      "refs": [
+        19,
+        20
+      ],
+      "study": [
+        "sre-incidents",
+        "sre-postmortem"
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to deal with ambiguity and to learn new technologies quickly.",
+      "short": "정해진 답이 없는 상황을 견디고, 새 기술을 빨리 익히는 힘.",
+      "why": "업무가 '끝없는 탐색'과 최신 도구(AI 포함)를 쓰는 것을 요구합니다.[1] 위성·지상국·메시 네트워크까지 걸친 시스템이라 처음 보는 기술이 계속 나옵니다 {추론}.",
+      "actually": {
+        "items": [
+          "**처음 보는 장비 뜯어보기** — 문서가 없으면 펌웨어를 풀어 읽습니다. 바깥 연구자가 스타링크 단말을 분석한 공개 자료가 그런 예입니다.[8]",
+          "**새 도구 붙이기** — AI 취약점 찾기 도구가 빠르게 바뀝니다.[25][26]"
+        ]
+      },
+      "how_far": "면접에서 처음 보는 기술을 짧은 기간에 익혀 결과를 낸 경험을 하나 말할 수 있으면 됩니다 {추론}.",
+      "refs": [
+        1,
+        8,
+        25,
+        26
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Advanced degree in a technical or engineering discipline.",
+      "short": "기술·공학 분야의 석사 이상 학위.",
+      "why": "자격 줄은 학사로 충분하고, 이 줄은 우대입니다.[1]",
+      "actually": {
+        "items": [
+          "보안·네트워크·임베디드 쪽 연구 경험이 취약점 찾기에 쓰일 수 있다는 정도의 가산점으로 보입니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 학위가 없다면 공개 취약점 제보·발표가 같은 역할을 합니다 {추론}.",
+      "refs": [
+        1
+      ]
+    },
+    {
+      "section": "preference",
+      "quote": "Active Top Secret, Top Secret SCI, or DOE Level Q clearance.",
+      "short": "이미 유효한 최고 기밀·최고 기밀 SCI·에너지부 Q 인가가 있으면 우대.",
+      "why": "인가 신청에는 시간이 걸리므로, 이미 가진 사람은 바로 기밀 업무에 들어갈 수 있습니다 {추론}. 공고는 인가를 가진 사람이 기밀 사업에 정식 투입되면 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**SCI** — 최고 기밀 중에서도 따로 구분해 관리하는 정보에 접근하는 추가 자격입니다 {추론}.",
+          "**DOE Q** — 미국 에너지부의 인가로, 최고 기밀과 같은 수준입니다.[29]",
+          "**자격과의 관계** — 자격 줄은 '입사 뒤 받아 유지'이고, 이 줄은 '이미 가진 것'입니다.[1]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 개인이 준비로 채울 수 없고, 군·정부·방산 경력에서 따라오는 것입니다 {추론}.",
+      "refs": [
+        1,
+        29
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "sl-researchers",
+      "title": "Starlink Welcomes Security Researchers (Bring on the Bugs)",
+      "by": "Starlink · 2022",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+      "why": "같은 회사가 직접 쓴 보안 원칙(다층 방어·보안 부팅·장비 신원·최소 권한)과 취약점 영향을 재는 다섯 기준. 업무 '취약점 찾기'와 우대 '판정'의 회사 기준."
+    },
+    {
+      "id": "spacex-bugcrowd",
+      "title": "SpaceX/Starlink 버그 바운티 설명서",
+      "by": "SpaceX · Bugcrowd",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://bugcrowd.com/engagements/spacex",
+      "why": "범위·금지 행동·보상 규칙이 실제로 어떻게 적히나. 업무 '사내 버그 헌트'의 규칙서를 쓸 때 본보기."
+    },
+    {
+      "id": "sparta",
+      "title": "SPARTA — Space Attack Research and Tactic Analysis",
+      "by": "The Aerospace Corporation",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sparta.aerospace.org/",
+      "why": "우주선·지상 부분을 노린 공격 전술·기법과 대책을 ATT&CK 꼴로 정리한 공개 표. 업무 '위협 지형 보기'의 출발점."
+    },
+    {
+      "id": "attack",
+      "title": "MITRE ATT&CK",
+      "by": "MITRE",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://attack.mitre.org/",
+      "why": "공격 행동을 전술·기법으로 이름 붙이는 공통 사전. 레드팀 계획과 탐지 빈칸 보고에 같은 말을 쓴다."
+    },
+    {
+      "id": "cisa-satcom",
+      "title": "Strengthening Cybersecurity of SATCOM Network Providers and Customers (AA22-076A)",
+      "by": "CISA · FBI · 2022",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.cisa.gov/uscert/ncas/alerts/aa22-076a",
+      "why": "위성 통신 회사가 받은 실제 위협과 권고(인증·최소 권한·위성 링크 감시). 업무 '스타실드 맞춤 대책'의 바탕."
+    },
+    {
+      "id": "nist-115",
+      "title": "Technical Guide to Information Security Testing and Assessment (NIST SP 800-115)",
+      "by": "NIST · 2008",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "why": "침투 시험의 계획·발견·공격·보고 단계. 업무 '레드팀 훈련'의 규칙과 보고서 꼴."
+    },
+    {
+      "id": "cisa-redteam",
+      "title": "CISA Red Team Shares Key Findings to Improve Monitoring and Hardening of Networks (AA23-059A)",
+      "by": "CISA · 2023",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://cisa.gov/news-events/cybersecurity-advisories/aa23-059a",
+      "why": "실제 레드팀 평가의 진행과 '무엇이 막았고 무엇을 놓쳤나'. 훈련 보고서를 어떻게 쓰는지 보는 본보기."
+    },
+    {
+      "id": "ptef",
+      "title": "Purple Team Exercise Framework",
+      "by": "SCYTHE",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://github.com/scythe-io/purple-team-exercise-framework",
+      "why": "공격팀·방어팀이 같이 기법을 돌리고 맞춰 보는 연습의 계획·실행·교훈 단계. 업무 '탐지·대응 개선'."
+    },
+    {
+      "id": "atomic",
+      "title": "Atomic Red Team",
+      "by": "Red Canary",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "why": "ATT&CK 기법마다 작은 재현 시험. 탐지가 울리는지 재시험할 때 바로 쓴다."
+    },
+    {
+      "id": "redteam-guide",
+      "title": "Red Team Development and Operations — Red Team Guide",
+      "by": "Joe Vest · James Tubberville",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://redteam.guide/",
+      "why": "레드팀을 꾸리고 규칙(교전 규칙)·계획·보고를 운영하는 법. 업무 '팀을 이끌며 레드팀 훈련 돌리기'."
+    },
+    {
+      "id": "nist-61",
+      "title": "Incident Response Recommendations and Considerations for Cybersecurity Risk Management (NIST SP 800-61 Rev. 3)",
+      "by": "NIST · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "why": "사고 대응을 조직의 보안 관리(CSF 2.0)와 묶어 설명하는 미국 정부 기준. 자격 '탐지·대응 체계 구현'."
+    },
+    {
+      "id": "sre-incidents",
+      "title": "Managing Incidents (Site Reliability Engineering 14장)",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "why": "사고 중 지휘·조치·연락·계획 역할 나누기와 살아 있는 사고 문서. 업무 '바로 대응할 팀 만들기'."
+    },
+    {
+      "id": "sre-postmortem",
+      "title": "Postmortem Culture: Learning from Failure (Site Reliability Engineering 15장)",
+      "by": "Google",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "why": "탓하지 않는 사후 검토. 훈련·사고 뒤 배운 것을 남기는 글쓰기."
+    },
+    {
+      "id": "nist-34",
+      "title": "Contingency Planning Guide for Federal Information Systems (NIST SP 800-34 Rev. 1)",
+      "by": "NIST · 2010",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "why": "업무 영향 분석부터 비상 계획 시험까지. 우대 '운영 연속성 계획'."
+    },
+    {
+      "id": "cvss",
+      "title": "CVSS v4.0 Calculator",
+      "by": "FIRST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.first.org/cvss/calculator/4.0",
+      "why": "취약점 심각도를 0~10 점으로 매기는 공통 기준. 우대 '취약점 판정'."
+    },
+    {
+      "id": "vrt",
+      "title": "Vulnerability Rating Taxonomy (VRT)",
+      "by": "Bugcrowd",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://bugcrowd.com/vulnerability-rating-taxonomy",
+      "why": "제보 유형별 기본 우선순위 P1~P5. 사내 버그 헌트의 판정 기준을 만들 때."
+    },
+    {
+      "id": "bughunting",
+      "title": "Real-World Bug Hunting",
+      "by": "Peter Yaworski · No Starch Press · 2019",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://nostarch.com/bughunting",
+      "why": "실제 바운티 제보를 유형별로 풀어 본 책. 업무 '버그 헌트'에서 팀원이 무엇을 찾나."
+    },
+    {
+      "id": "reversing-core",
+      "title": "리버싱 핵심원리",
+      "by": "이승원 · 인사이트",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A6%AC%EB%B2%84%EC%8B%B1%20%ED%95%B5%EC%8B%AC%EC%9B%90%EB%A6%AC",
+      "why": "실행 파일을 뜯어 읽는 역공학 기초. 문서 없는 장비·펌웨어에서 취약점을 찾을 때의 바탕."
+    },
+    {
+      "id": "psa",
+      "title": "Web Security Academy",
+      "by": "PortSwigger",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://portswigger.net/web-security",
+      "why": "취약점 종류별 무료 실습. 찾기·재현·판정을 손으로 연습한다."
+    },
+    {
+      "id": "bigsleep",
+      "title": "From Naptime to Big Sleep: Using Large Language Models To Catch Vulnerabilities In Real-World Code",
+      "by": "Google Project Zero · 2024",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html",
+      "why": "LLM 에이전트가 실제 코드에서 취약점을 찾은 과정. 업무 'AI 로 찾기 빠르게'."
+    },
+    {
+      "id": "aixcc",
+      "title": "AI Cyber Challenge (AIxCC) 결승 결과",
+      "by": "DARPA · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://darpa.mil/news/2025/aixcc-results",
+      "why": "자율 시스템이 취약점을 찾고 고친 공개 대회 결과. AI 도구가 어디까지 왔는지."
+    },
+    {
+      "id": "codemender",
+      "title": "Introducing CodeMender: an AI agent for code security",
+      "by": "Google DeepMind · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://deepmind.google/discover/blog/introducing-codemender-an-ai-agent-for-code-security/",
+      "why": "원인 찾기 → 패치 → 검증 → 사람 검토. 업무 'AI 로 고치기 빠르게'의 검증 단계."
+    },
+    {
+      "id": "gcih",
+      "title": "GIAC Certified Incident Handler (GCIH)",
+      "by": "GIAC",
+      "kind": "course",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.giac.org/certifications/certified-incident-handler-gcih/",
+      "why": "사고 처리와 흔한 공격 기법을 묻는 자격. 자격 '탐지·대응' 경험을 증명하는 한 방법."
+    },
+    {
+      "id": "oscp",
+      "title": "PEN-200 / OSCP",
+      "by": "OffSec",
+      "kind": "course",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.offsec.com/courses/pen-200/",
+      "why": "실습형 침투 시험 자격. 우대 '레드팀 평가'의 손 기술."
+    },
+    {
+      "id": "hackasat",
+      "title": "Hack-A-Sat",
+      "by": "Hack-A-Sat",
+      "kind": "course",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://www.hackasat.com/",
+      "why": "위성 시스템을 대상으로 한 공개 보안 대회(CTF). 우주 쪽 공격 연습 무대."
+    },
+    {
+      "id": "manager-ko",
+      "title": "개발 7년차, 매니저 1일차",
+      "by": "카미유 푸르니에 · 권원상·한민주 옮김 · 한빛미디어",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+      "why": "사수·팀장·CTO 까지 직책별 관리 기술. 자격 '직속 팀 이끌기'와 우대 '3~5명 과제 이끌기'."
+    },
+    {
+      "id": "network-ko",
+      "title": "IT 엔지니어를 위한 네트워크 입문",
+      "by": "고재성 외",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "입문",
+      "url": "https://ridibooks.com/books/754029945",
+      "why": "망 나누기·라우팅·VPN·방화벽의 기초. 우대 '컴퓨터 네트워크'에서 신뢰 경계를 읽는 눈."
+    },
+    {
+      "id": "bsrs",
+      "title": "Building Secure and Reliable Systems",
+      "by": "Google · O'Reilly · 2020",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/books/building-secure-reliable-systems/",
+      "why": "보안과 신뢰성을 같이 설계하고 사고·복구까지 운영하는 법(무료 공개). 우대 '분산 플랫폼'과 '운영 연속성'."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 신분 조건·최고 기밀 인가 조건·경력 연수가 나에게 어떤 뜻인지 판단한다.",
+      "task": "공고 자격 줄을 '신분·인가·학력/연수·리더 경험' 네 칸으로 나눠 내 상황을 적고, 같은 스타실드 보안 공고들(신입·시니어)과 문턱을 표로 견준다.",
+      "resources": [
+        "sl-researchers"
+      ]
+    },
+    {
+      "title": "위성망 위협 지형 그리기",
+      "time": "1~2주",
+      "goal": "위성망을 노린 공격을 공개 기법 표의 이름으로 설명하고, 위협마다 대책을 짝짓는다.",
+      "task": "가상 위성망(위성·지상국·관리망·사용자 단말)을 그림 한 장으로 그리고, 비아샛 사례와 CISA 권고를 보며 위협 10개를 SPARTA·ATT&CK 기법 이름으로 적은 뒤 '막기·찾기·되돌리기' 대책을 붙인다.",
+      "resources": [
+        "sparta",
+        "attack",
+        "cisa-satcom",
+        "network-ko"
+      ]
+    },
+    {
+      "title": "레드팀 훈련 한 바퀴",
+      "time": "3~4주",
+      "goal": "규칙을 정한 훈련을 돌리고, 기법별 '막힘·탐지·놓침' 표와 보고서를 낸다.",
+      "task": "가상 머신 두세 대로 작은 실습망을 만들고 로그 수집을 켠 뒤, 교전 규칙을 쓰고 Atomic Red Team 시험 10개를 돌린다. 기법 × 결과 표·경보까지 걸린 시간·고칠 일을 담은 보고서를 쓴다.",
+      "resources": [
+        "nist-115",
+        "redteam-guide",
+        "atomic",
+        "ptef",
+        "cisa-redteam",
+        "oscp"
+      ]
+    },
+    {
+      "title": "버그 헌트 열고 판정하기",
+      "time": "2~3주",
+      "goal": "버그 헌트 규칙서를 쓰고, 제보를 재현·점수·순서로 판정한다.",
+      "task": "스타링크 바운티 설명서를 본떠 가상 사내 버그 헌트 규칙서(범위·금지 행동·보상)를 쓴다. 웹 실습에서 찾은 취약점 몇 개와 가상 제보를 섞어 CVSS·VRT·스타링크 다섯 기준으로 판정 표를 만들고, AI 도구로 하나를 고친 뒤 시험으로 검증한다.",
+      "resources": [
+        "spacex-bugcrowd",
+        "vrt",
+        "cvss",
+        "psa",
+        "bughunting",
+        "bigsleep",
+        "codemender"
+      ]
+    },
+    {
+      "title": "대응 팀과 연속성 계획",
+      "time": "2주",
+      "goal": "사고 역할·절차서·연속성 계획을 갖춘 팀 운영안을 만든다.",
+      "task": "4단계 훈련 결과를 바탕으로 사고 역할표(지휘·조치·연락·기록), '관리망 탈취 의심' 첫 30분 절차서, 가상 지상국의 업무 영향 분석과 복구 순서를 쓰고, 훈련 한 번을 기술 모르는 관리자용 한 쪽 보고로 정리한다.",
+      "resources": [
+        "sre-incidents",
+        "sre-postmortem",
+        "nist-61",
+        "nist-34",
+        "manager-ko",
+        "gcih",
+        "bsrs"
+      ]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **Level 3 한 등급, 연 22만 5천~34만 달러**가 적혀 있다 — 인가를 가진 사람이 기밀 사업에 들어가면 10%(연 최대 2만 달러)를 더 받는다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉 · Level 3",
+        "value": "연 $225,000 ~ $340,000",
+        "basis": "공고 · 2026년",
+        "note": "기본급. 등급과 기본급은 지식·학력·경력으로 정한다고 적었다 [1]"
+      },
+      {
+        "label": "보안 인가 수당",
+        "value": "기본급의 10%, 연 최대 $20,000",
+        "basis": "공고 · 2026년",
+        "note": "유효한 인가를 가진 사람이 기밀 사업에 정식 투입될 때 [1]"
+      },
+      {
+        "label": "같은 사업 Sr. AI Security Software Engineer (Starshield)",
+        "value": "연 $170,000 ~ $265,000 (Level 3)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "학사 + 5년 또는 학위 없이 7년 [4]"
+      },
+      {
+        "label": "같은 사업 Security Software Engineer (Starshield)",
+        "value": "연 $130,000 ~ $195,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "L1 $130k~160k, L2 $150k~195k [5]"
+      },
+      {
+        "label": "같은 회사 Security Engineer (Blue Team)",
+        "value": "연 $130,000 ~ $180,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "보안 운영 부서 · L1 $130k~155k, L2 $150k~180k [2]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [28]. 같은 Level 3 이라도 이 자리의 하한은 같은 스타실드 시니어 AI 보안 자리보다 5만 5천 달러 높다 [1][4] — '프린시펄'은 팀을 이끄는 최상위 기술직이라는 뜻으로 읽힌다 {추론}. 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 회사 전체 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {
+        "name": "의료",
+        "detail": "종합 의료·안과·치과 보험"
+      },
+      {
+        "name": "퇴직 연금",
+        "detail": "401(k) 가입"
+      },
+      {
+        "name": "장애·생명 보험",
+        "detail": "단기·장기 장애 보험, 생명 보험"
+      },
+      {
+        "name": "육아",
+        "detail": "유급 육아 휴직"
+      },
+      {
+        "name": "휴가",
+        "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 법 기준 이상의 유급 병가"
+      },
+      {
+        "name": "주식",
+        "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"
+      },
+      {
+        "name": "인가 수당",
+        "detail": "유효한 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)"
+      },
+      {
+        "name": "그 밖",
+        "detail": "재량 보너스 가능, 각종 할인·혜택"
+      }
+    ],
+    "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다. 같은 회사 다른 보안 공고에도 같은 문구가 있다 [2][5]."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [37]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [35]. 공고 근무지는 'Hawthorne, CA'이고 채용 시스템의 사무실 칸에는 워싱턴 DC 도 함께 적혀 있다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [36]."
+  },
+  "fit": {
+    "good": [
+      "남의 시스템이 아니라 우리 시스템을 계속 뚫어 보며 지키는 일이 즐거운 사람[1][8]",
+      "공격과 방어를 둘 다 해 봤고, 그 사이를 잇는 팀을 만들고 싶은 사람[1][2]",
+      "취약점 찾기에 AI 도구를 먼저 써 보는 사람[1]",
+      "직접 손을 쓰면서 3~5명을 이끄는 일을 원하는 사람[1]"
+    ],
+    "hard": [
+      "최고 기밀 인가를 받아 유지하는 것이 고용 조건이다 — 미국 시민권이 사실상 전제다[1][30]",
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][31]",
+      "보안 실무 7년(학위 없으면 10년)과 직속 팀을 이끈 경험이 필수다[1]",
+      "실제 공격에 바로 대응해야 해서 연장·주말 근무 조건이 있다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "스타실드 지상국 관리망이 뚫렸다는 경보가 새벽에 왔습니다. 첫 30분에 팀을 어떻게 움직이겠어요?",
+      "a": "업무 '바로 대응할 팀'과 자격 '사고 대응 체계'.[1][19]"
+    },
+    {
+      "q": "레드팀 훈련의 교전 규칙에 무엇을 넣겠어요? 운영 중인 위성망을 멈추지 않으려면요?",
+      "a": "업무 '레드팀 훈련'.[1][15]"
+    },
+    {
+      "q": "버그 헌트에서 50건이 들어왔습니다. 무엇부터 고치게 하겠어요?",
+      "a": "우대 '취약점 판정'과 스타링크의 다섯 기준.[8][23]"
+    },
+    {
+      "q": "훈련에서 방어팀이 정상 계정 로그인을 끝까지 못 봤습니다. 탐지 팀과 무엇을 하겠어요?",
+      "a": "업무 '탐지·대응 개선'.[1][16][22]"
+    },
+    {
+      "q": "관리 시스템이 공격자 손에 넘어가도 임무를 계속하려면 무엇을 미리 준비하겠어요?",
+      "a": "우대 '운영 연속성 계획'과 비아샛 사례.[11][21]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "SpaceX Careers · Principal Offensive Security Engineer (Starshield)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8821415002?gh_jid=8821415002",
+      "kind": "posting",
+      "date": "2026-09-18",
+      "note": "그린하우스 원문(영문, API 로 12-16 확인 — 12-12 갱신). 부서 Starshield Software Engineering, 사무실 Hawthorne·Washington DC. 팀을 키우고 이끄는 손을 쓰는 자리, 업무 5·자격 3+조건·우대 9, Level 3 $225k~340k, 인가 수당 10%(최대 $20k), ITAR"
+    },
+    {
+      "n": 2,
+      "title": "SpaceX Careers · Security Engineer (Blue Team)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8611223002",
+      "kind": "posting",
+      "date": "2026-06-26",
+      "note": "API 로 12-16 확인 — 보안 운영 부서, 정교한 공격자의 표적, 탐지 자동화·빈칸 찾기·공격자 흉내 참여, L1 $130k~155k·L2 $150k~180k"
+    },
+    {
+      "n": 3,
+      "title": "SpaceX Careers · AI Security Software Engineer (Starshield)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8880556002",
+      "kind": "posting",
+      "date": "2026-10-08",
+      "note": "같은 사업 AI 보안 — 연장·주말 근무 조건 같음(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 4,
+      "title": "SpaceX Careers · Sr. AI Security Software Engineer (Starshield)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8880628002",
+      "kind": "posting",
+      "date": "2026-11-02",
+      "note": "학사 + 5년 또는 학위 없이 7년, Level 3 $170k~265k(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 5,
+      "title": "SpaceX Careers · Security Software Engineer (Starshield)",
+      "url": "https://boards.greenhouse.io/spacex/jobs/8795658002",
+      "kind": "posting",
+      "date": "2026-09-10",
+      "note": "응용 암호·네트워크·OS 보안·보안 부팅·침해 대응과 공격자 탐지, 다른 팀과의 관계를 '성공에 가장 중요', L1 $130k~160k·L2 $150k~195k(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 6,
+      "title": "SpaceX · Starshield — Supporting National Security",
+      "url": "https://www.spacex.com/starshield",
+      "kind": "company",
+      "note": "스타링크 기술과 발사 능력으로 정부 고객에 지구 관측·통신·탑재체 호스팅(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 7,
+      "title": "Reuters · Musk's SpaceX is building spy satellite network for US intelligence agency, sources say (KSL 전재)",
+      "url": "https://www.ksl.com/article/50952595",
+      "kind": "news",
+      "date": "2024-03-16",
+      "note": "스타실드가 2021년 정찰국(NRO)과 18억 달러 계약으로 기밀 위성망을 만든다는 익명 소식통 보도 — NRO 는 논평 거부"
+    },
+    {
+      "n": 8,
+      "title": "Starlink · Starlink Welcomes Security Researchers (Bring on the Bugs)",
+      "url": "https://api.starlink.com/public-files/StarlinkWelcomesSecurityResearchersBringOnTheBugs.pdf",
+      "kind": "company",
+      "date": "2022-08",
+      "note": "12-16 PDF 직접 읽음 — 다층 방어, 보안 부팅, 백만 대 넘는 리눅스 장비에 대략 매주 배포, 장비 신원, 최소 권한(위성은 암호화된 트래픽만 봄), '우리 엔지니어는 늘 우리 시스템을 해킹하려 한다', 영향 판단 다섯 기준(대상·필요 접근·얻는 접근·규모·지속성), Wouters 의 보안 부팅 우회는 물리 접근 필요"
+    },
+    {
+      "n": 9,
+      "title": "Bugcrowd · SpaceX/Starlink 버그 바운티 프로그램 설명(brief)",
+      "url": "https://bugcrowd.com/engagements/spacex",
+      "kind": "company",
+      "date": "2026-08-31 판",
+      "note": "범위·제외 목록, 위성에서 공격 연결 금지, AI 로 만든 저품질 제보 거절, 보상 규칙(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 10,
+      "title": "Bugcrowd · SpaceX/Starlink 프로그램 통계·공지",
+      "url": "https://bugcrowd.com/engagements/spacex/announcements",
+      "kind": "company",
+      "date": "2026-12-16 조회",
+      "note": "보상한 취약점 267건, 평균 $2,406, 2020-10 시작(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 11,
+      "title": "Viasat · KA-SAT Network cyber attack overview",
+      "url": "https://news.viasat.com/blog/corporate/ka-sat-network-cyber-attack-overview",
+      "kind": "reference",
+      "date": "2022-03",
+      "note": "다른 회사 사례 — 2022-02-24 03:02 UTC, 잘못 설정된 VPN 장비로 관리망 진입 → 옆 이동 → 정상 관리 명령으로 모뎀 플래시 덮어씀, 수만 대가 망에서 떨어짐, 교체 모뎀 수만 대 발송"
+    },
+    {
+      "n": 12,
+      "title": "CISA · FBI · Strengthening Cybersecurity of SATCOM Network Providers and Customers (AA22-076A)",
+      "url": "https://www.cisa.gov/uscert/ncas/alerts/aa22-076a",
+      "kind": "reference",
+      "date": "2022-03-17",
+      "note": "위성 통신 회사·고객 대상 권고 — 인증 강화, 최소 권한, 위성 링크 출입 트래픽 감시. 2022-05 갱신에서 러시아 정부 배후로 지목(검색 결과로 확인, 페이지는 자동 접속이 막혀 직접 못 읽었다)"
+    },
+    {
+      "n": 13,
+      "title": "The Aerospace Corporation · SPARTA (Space Attack Research and Tactic Analysis)",
+      "url": "https://sparta.aerospace.org/",
+      "kind": "reference",
+      "note": "우주선·지상 부분을 노린 공격 전술·기법·대책의 공개 표, ATT&CK 꼴, NIST SP 800-53 과 교차 참조(검색 결과로 확인)"
+    },
+    {
+      "n": 14,
+      "title": "MITRE ATT&CK",
+      "url": "https://attack.mitre.org/",
+      "kind": "reference",
+      "note": "공격 전술·기법 지식 베이스 — T1190·T1078·T1021·T1059·T1048 등"
+    },
+    {
+      "n": 15,
+      "title": "NIST SP 800-115 · Technical Guide to Information Security Testing and Assessment",
+      "url": "https://csrc.nist.gov/pubs/sp/800/115/final",
+      "kind": "reference",
+      "date": "2008-09",
+      "note": "침투 시험의 계획·발견·공격·보고 단계"
+    },
+    {
+      "n": 16,
+      "title": "SCYTHE · Purple Team Exercise Framework (PTEF)",
+      "url": "https://github.com/scythe-io/purple-team-exercise-framework",
+      "kind": "reference",
+      "note": "공격·방어팀이 함께 기법을 실행하고 탐지를 맞춰 보는 연습의 계획·실행·교훈"
+    },
+    {
+      "n": 17,
+      "title": "Red Canary · Atomic Red Team",
+      "url": "https://github.com/redcanaryco/atomic-red-team",
+      "kind": "reference",
+      "note": "ATT&CK 기법마다 작은 재현 시험"
+    },
+    {
+      "n": 18,
+      "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations and Considerations for Cybersecurity Risk Management",
+      "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+      "kind": "reference",
+      "date": "2025-04",
+      "note": "사고 대응을 CSF 2.0 기능(탐지·대응·복구 등)과 묶고, 배운 것을 다시 준비로 돌림"
+    },
+    {
+      "n": 19,
+      "title": "Google SRE Book · Managing Incidents",
+      "url": "https://sre.google/sre-book/managing-incidents/",
+      "kind": "reference",
+      "note": "12-16 직접 읽음 — 사고 지휘 체계, 지휘·조치·연락·계획 역할, 사고 중에는 조치 팀만 시스템을 바꿈, 지휘자가 살아 있는 사고 문서 유지, 연락 담당이 정기 공지"
+    },
+    {
+      "n": 20,
+      "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+      "url": "https://sre.google/sre-book/postmortem-culture/",
+      "kind": "reference",
+      "note": "탓하지 않는 사후 검토 · 근본 원인과 재발 방지 조치"
+    },
+    {
+      "n": 21,
+      "title": "NIST SP 800-34 Rev. 1 · Contingency Planning Guide for Federal Information Systems",
+      "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "kind": "reference",
+      "date": "2010-05 (2010-11 갱신)",
+      "note": "업무 영향 분석 → 비상 계획 → 시험·훈련, 운영 연속성(COOP) 계획과의 관계(검색 결과로 확인)"
+    },
+    {
+      "n": 22,
+      "title": "CISA · CISA Red Team Shares Key Findings to Improve Monitoring and Hardening of Networks (AA23-059A)",
+      "url": "https://cisa.gov/news-events/cybersecurity-advisories/aa23-059a",
+      "kind": "reference",
+      "date": "2023-02-28",
+      "note": "2022년 한 대형 기반시설 기관 레드팀 평가 — 평가 기간 내내 들키지 않음, 비밀번호 변경 때 마지막 글자만 바뀜, 서비스 계정 비밀번호가 강해 옆 이동이 늦어짐(검색 결과로 확인)"
+    },
+    {
+      "n": 23,
+      "title": "FIRST · CVSS v4.0 Specification",
+      "url": "https://www.first.org/cvss/v4.0/specification-document",
+      "kind": "reference",
+      "date": "2023",
+      "note": "기본·위협·환경·보충 지표, 0~10 점"
+    },
+    {
+      "n": 24,
+      "title": "Bugcrowd · Vulnerability Rating Taxonomy (VRT)",
+      "url": "https://bugcrowd.com/vulnerability-rating-taxonomy",
+      "kind": "reference",
+      "note": "제보 유형별 기본 우선순위 P1~P5"
+    },
+    {
+      "n": 25,
+      "title": "DARPA · AI Cyber Challenge (AIxCC) results",
+      "url": "https://darpa.mil/news/2025/aixcc-results",
+      "kind": "reference",
+      "date": "2025-08",
+      "note": "결승에서 심은 취약점 54개 발견·43개 패치, 실제 오픈소스 취약점 18개 발견(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 26,
+      "title": "Google Project Zero · From Naptime to Big Sleep",
+      "url": "https://googleprojectzero.blogspot.com/2024/10/from-naptime-to-big-sleep.html",
+      "kind": "reference",
+      "date": "2024-10",
+      "note": "LLM 에이전트가 SQLite 에서 실제 취약점을 찾음"
+    },
+    {
+      "n": 27,
+      "title": "Google DeepMind · Introducing CodeMender: an AI agent for code security",
+      "url": "https://deepmind.google/discover/blog/introducing-codemender-an-ai-agent-for-code-security/",
+      "kind": "reference",
+      "date": "2025-10-06",
+      "note": "원인 찾기·변경 검증, 6개월간 오픈소스에 보안 수정 72개, 모든 패치는 사람 검토 뒤 제출(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 28,
+      "title": "California Labor Code § 432.3",
+      "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+      "kind": "reference",
+      "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+    },
+    {
+      "n": 29,
+      "title": "U.S. Department of Energy · Departmental Personnel Security FAQ",
+      "url": "https://www.energy.gov/ehss/departmental-personnel-security-faqs",
+      "kind": "reference",
+      "date": "2026-03-05",
+      "note": "Q 는 최고 기밀과 같은 수준, Q·최고 기밀은 적어도 5년마다 재조사"
+    },
+    {
+      "n": 30,
+      "title": "DCSA · Case Types & Forms",
+      "url": "https://www.dcsa.mil/Personnel-Vetting/Background-Investigations-for-Security-HR-Professionals/Start-a-Background-Investigation/Case-Types-Forms",
+      "kind": "reference",
+      "note": "Tier 5 조사(최고 기밀 등 고민감 직위)에는 SF-86 질문서"
+    },
+    {
+      "n": 31,
+      "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+      "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+      "kind": "reference",
+      "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등"
+    },
+    {
+      "n": 32,
+      "title": "EEOC · Prohibited Employment Policies/Practices",
+      "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+      "kind": "reference",
+      "note": "인종·피부색·종교·성별·출신국·나이·장애 등에 따른 고용 차별 금지"
+    },
+    {
+      "n": 33,
+      "title": "U.S. DOL OFCCP · Section 503 of the Rehabilitation Act",
+      "url": "https://www.dol.gov/agencies/ofccp/section-503",
+      "kind": "reference",
+      "note": "연방 계약 업체의 장애인 차별 금지·적극 고용 의무"
+    },
+    {
+      "n": 34,
+      "title": "Hack-A-Sat · Space Cybersecurity CTF",
+      "url": "https://www.hackasat.com/",
+      "kind": "reference",
+      "note": "위성 시스템을 대상으로 한 공개 보안 대회(12-16 접속 확인)"
+    },
+    {
+      "n": 35,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+      "kind": "company",
+      "date": "2022",
+      "note": "주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 36,
+      "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A",
+      "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm",
+      "kind": "company",
+      "date": "2026-06",
+      "note": "주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)"
+    },
+    {
+      "n": 37,
+      "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+      "url": "https://clui.org/ludb/site/space-x-headquarters",
+      "kind": "reference",
+      "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지"
+    }
+  ],
+  "caveat": "스페이스X 는 스타실드 공격 보안 팀의 구조·훈련 방식·도구를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 회사의 보안 공고들, 스타링크 보안 글(2022)과 버그 바운티 자료뿐이고, 스타실드가 정찰국 위성망을 만든다는 내용은 익명 소식통 보도입니다. 레드팀 훈련·사고 대응·연속성 계획의 구체 내용은 NIST·CISA·Google SRE·에어로스페이스 코퍼레이션의 공개 자료와 다른 회사(비아샛)의 사고 보고로 '보통 이런 것'을 보였습니다. 예제의 기록·가중치는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었습니다. 팀 발표 영상은 찾지 못해 받은 영상이 없습니다."
+}
