@@ -1,0 +1,1080 @@
+{
+ "id": "spacex-starship-launch-test-fluids",
+ "company": "SpaceX",
+ "role": "Launch & Test Engineer, Fluids (Starship)",
+ "team": "Starship Launch & Test · 플로리다 발사장 유체 계통",
+ "jobs": [
+  "ats-greenhouse:spacex:8842822002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "스타십 발사대에 추진제를 대는 **배관·탱크·밸브(유체 계통)**를 설계하고, 직접 짓게 하고, 켜서 고치는 자리입니다. 분당 수만 갤런의 극저온 액체(액체산소·액체메탄)와 초당 수십 파운드의 고압 가스를 다룬다고 공고가 적었습니다.[1]",
+  "env": "근무지는 플로리다 케이프커내버럴입니다.[1] 그곳의 스타십 발사장은 케네디 우주센터 LC-39A(액체산소·메탄·질소 저장소, 공기분리장치, 물막이 연못이 들어간다)[6]와 공군 기지 안의 SLC-37(연 76회 발사 허가)[7]입니다. 공군 신원 조사·ITAR 요건이 있습니다.[1]",
+  "oneline": "책상보다 **발사대 위에서** 일하는 기계·화공 엔지니어 자리입니다 — 손 계산으로 배관을 잡고, 그날 만들고, 그날 켭니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Analyze, design, and build systems that support critical rocket launches and testing",
+   "short": "발사·시험에 쓰는 추진제·가스 배관 계통을 계산하고, 그리고, 직접 짓게 하는 일.",
+   "why": "스타십은 액체산소(LOX)와 액체메탄(LCH4)으로 나는데, 이걸 발사대에서 만들고·쌓고·로켓까지 보내는 시설이 모두 이 팀 일입니다.[6] 공고는 이 팀이 \"세계에서 가장 강한 로켓을 쏘는 유체·기계 계통\"을 설계·제작·가동·개량·유지한다고 적었습니다.[1]",
+   "actually": {
+    "intro": "LC-39A 최종 환경영향평가(EIS, 연방 정부가 시설 계획을 심사한 문서)에 적힌 발사장 유체 시설입니다.[6]",
+    "items": [
+     "**추진제 저장소(farm)** — 액체산소 저장소, 메탄 저장소, 액체질소 저장소, 기화 설비(액체를 가스로 바꾸는 곳).",
+     "**추진제 만들기** — 공기를 식혀 산소·질소로 나누는 **공기분리장치(ASU)**, 천연가스에서 불순물을 빼고 식혀 액체로 만드는 **메탄 액화기**.",
+     "**물막이(deluge)** — 엔진 점화 5초 전부터 발사대 철판에 물을 뿌려 열·소음을 막는 계통. 물의 약 92%가 증발한다.",
+     "**정화용 질소** — 계통을 비울 때 쓰는 1만 갤런짜리 액체질소 탱크.",
+     "**시험** — 발사마다 정지 연소 시험(static fire)이 부스터·우주선 한 번씩 붙는다."
+    ]
+   },
+   "how_far": "\"analyze\"는 대개 손 계산과 간단한 모델이고, 정밀 해석(FEA·CFD)은 우대사항으로 따로 적혀 있습니다.[1] 신입~1년 차는 계통 하나의 일부(배관 한 구간, 밸브 묶음 하나)를 맡는 것부터입니다. {추론}",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "faa-eis-39a",
+    "flynn-cryo"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Cradle-to-grave project ownership through hosting design reviews, project decision justification, equipment procurement, and coordination and assistance of the construction of your ideas",
+   "short": "설계 검토 주관부터 부품 구매·시공 감독까지, 내 프로젝트를 처음부터 끝까지 내가 책임진다.",
+   "why": "이 회사는 같은 문장을 스타베이스 유체 계통 공고와 플로리다 추진제 생산 선임 공고에도 그대로 씁니다 — 발사 엔지니어의 기본 일하는 방식이라는 뜻입니다.[2][4] 설계자와 구매·시공 담당이 나뉘지 않아서 한 사람이 처음부터 끝까지 끌고 가야 일이 빨리 돕니다. {추론}",
+   "actually": {
+    "items": [
+     "**설계 검토(design review)** — 배관도·계산서·부품 목록을 들고 동료·운영팀 앞에서 \"왜 이렇게 했나\"를 설명하고 지적을 받는다.",
+     "**결정 근거(justification)** — 관 지름·재질·밸브 종류를 고른 이유를 비용·일정·안전으로 적는다.",
+     "**구매(procurement)** — 극저온 밸브·펌프·탱크처럼 납기가 긴 부품을 먼저 주문한다. 공급사와 사양을 맞춘다.",
+     "**시공 조율** — 배관공·용접공과 현장에서 도면을 맞추고 바뀐 것을 반영한다. 플로리다 스타십 발사장에는 배관 용접공·용접 검사원 자리가 따로 열려 있다.[1]"
+    ]
+   },
+   "how_far": "\"주관\"이라고 혼자 정하는 건 아닙니다. 계산서·도면·구매 사양서를 다른 사람이 따라 읽을 수 있게 만들고, 검토에서 나온 지적을 끝까지 닫는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design modular hardware capable of being manufactured at volume for future launch sites across the world",
+   "short": "발사장이 여러 곳으로 늘어나니, 한 번 설계한 장비를 여러 벌 찍어 낼 수 있게 표준 모듈로 만든다.",
+   "why": "스타십 발사장은 텍사스 스타베이스 말고도 플로리다에만 두 곳(LC-39A, SLC-37)이 추진되고 있습니다.[6][7] 같은 회사의 추진제 생산 공고도 \"모든 스타십 발사장·착륙장·시험장·생산 시설\"에 넣을 설비를 말합니다.[4]",
+   "actually": {
+    "items": [
+     "**밸브 묶음(skid)** — 밸브·센서·배관을 한 철골 틀에 미리 짜 공장에서 시험한 뒤 트럭으로 옮긴다.",
+     "**같은 부품 쓰기** — 관 규격·이음·밸브 종류를 줄여 예비품과 교육을 공통으로 만든다.",
+     "**현장 차이만 따로** — 바닥 높이·연결 위치처럼 발사장마다 다른 부분을 모듈 밖으로 뺀다. {추론}"
+    ]
+   },
+   "how_far": "처음부터 표준을 새로 만드는 자리는 아닙니다. 이미 있는 모듈을 다른 발사장에 맞게 고치며 \"왜 이 부분만 바뀌나\"를 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    4,
+    6,
+    7
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Apply interdisciplinary engineering skills in fields of system-level process design and initial sizing, detailed pressurized fluid and thermal analysis, structural engineering, materials and component selection and cost/schedule optimization",
+   "short": "관 지름·탱크 크기 잡기, 압력·열 계산, 구조, 재질·부품 고르기, 비용·일정까지 한 사람이 엮는다.",
+   "why": "발사대 유체 계통은 유체역학(얼마나 흐르나), 열(극저온 액체가 얼마나 끓어 없어지나), 구조(배관이 수축·진동을 견디나), 재료(산소와 만나 타지 않나)가 한꺼번에 걸립니다.[1][14] 공고 첫머리의 \"분당 수만 갤런의 극저온 액체, 초당 수십 파운드의 고압 가스\"가 그 크기입니다.[1]",
+   "actually": {
+    "items": [
+     "**초기 크기 잡기(sizing)** — 필요한 유량에서 관 지름·펌프·탱크 부피를 정한다(아래 예시: 분당 1만 갤런의 LOX = 초당 약 720kg).",
+     "**압력 두께** — 배관 규격 ASME B31.3 의 식으로 관 벽 두께를 정한다.[11]",
+     "**열** — 극저온 배관의 단열, 식힘(chilldown) 동안 끓어 나오는 가스, 저장 탱크의 증발 손실. {추론}",
+     "**구조** — 상온 → −183°C 로 식을 때 줄어드는 길이, 지지대·신축 이음. {추론}",
+     "**재료·부품** — 극저온에서 깨지지 않는 스테인리스·알루미늄, 산소와 닿아도 불붙지 않는 밀봉재.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "분당 1만 갤런의 액체산소는 초당 몇 kg인가",
+     "body": "LOX 밀도는 끓는점 근처에서 약 1,141kg/m³입니다.[17] 직접 돌린 출력: `LOX 10,000 gpm = 631 L/s = 720 kg/s`. 공고의 \"분당 수만 갤런\"은 초당 수 톤이 흐른다는 뜻입니다.",
+     "lang": "python",
+     "code": "GAL = 3.785411784e-3   # m^3\nrho_lox = 1141.0       # kg/m^3\nq = 10_000 * GAL / 60  # m^3/s\nprint(f\"LOX 10,000 gpm = {q*1000:.0f} L/s = {q*rho_lox:.0f} kg/s\")"
+    }
+   ],
+   "how_far": "각 분야를 전문가처럼 깊이 하라는 게 아니라 **손 계산으로 처음 크기를 맞게 잡고**, 깊은 해석이 필요한 곳을 알아보는 수준입니다. 우대사항에 \"단순한 손 계산으로 설계를 검증\"이 따로 있습니다.[1]",
+   "refs": [
+    1,
+    11,
+    14,
+    17
+   ],
+   "study": [
+    "crane-tp410",
+    "flynn-cryo",
+    "nist-webbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work directly with technicians and support groups to build your designs, and fix real-world problems on the fly",
+   "short": "기술자 옆에서 내 설계를 같이 짓고, 현장에서 안 맞는 것은 그 자리에서 고친다.",
+   "why": "공고는 \"설계하고, 만들고, 설치하는 것이 같은 날\"일 수 있다고 적었습니다.[1] 신입 공고도 기술자와 직접 짓고·가동하고·고치는 일을 업무로 듭니다.[3]",
+   "actually": {
+    "items": [
+     "도면과 현장이 다를 때(지지대 위치, 다른 배관과 부딪힘) 그 자리에서 경로를 바꾸고 도면을 고친다.",
+     "용접·조립 순서를 기술자와 정하고, 끝난 구간의 압력 시험을 같이 한다.",
+     "같은 팀의 팰컨 발사대 자리는 \"숙련된 기술자를 지휘해 점검·정비·개량을 수행한다\"고 적었다.[5]"
+    ]
+   },
+   "how_far": "기술자에게 지시하는 사람이 아니라 같이 일하는 사람입니다. 공구 이름·용접 기호·관 이음 종류를 알아듣는 것이 최소선입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    5
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain a tight feedback loop with the launch operations team to rapidly alter plans as necessary to meet tight deadlines",
+   "short": "발사 운영팀과 계속 말을 맞춰, 일정이 바뀌면 계획을 바로 바꾼다.",
+   "why": "발사 운영팀은 실제로 추진제를 넣고 발사를 돌리는 사람들이고, 같은 플로리다에 스타십 발사 운영 엔지니어 자리가 따로 있습니다.[1] 설계팀이 만든 장비를 운영팀이 쓰니, 운영에서 나온 문제가 다음 설계로 바로 돌아가야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "시험·발사 뒤 운영팀이 겪은 문제(밸브 늦게 열림, 얼음 맺힘)를 받아 다음 작업 목록 맨 위에 올린다. {추론}",
+     "발사 일정이 당겨지면 큰 개량은 미루고 그 발사에 꼭 필요한 것만 먼저 한다. {추론}"
+    ]
+   },
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Activate and troubleshoot equipment to achieve design objectives and iterate system maintenance strategies to reduce future downtime",
+   "short": "새 장비를 처음 켜서(가동) 설계대로 도는지 보고, 고장이 덜 나게 정비 방식을 고쳐 간다.",
+   "why": "가동(activation)은 새 계통에 처음 압력·유체를 넣어 설계대로 도는지 확인하는 단계입니다. 신입 공고는 시험 계획, 실시간 운영 지원, 시험 뒤 데이터 검토를 업무로 들고[3], 팰컨 발사대 자리는 발사 뒤 데이터 검토를 자동·수동으로 한다고 적었습니다.[5]",
+   "actually": {
+    "intro": "보통 이런 순서입니다 — 압력 계통 기준(NASA-STD-8719.17)이 요구하는 시험·인증의 흐름과 같습니다.[13]",
+    "items": [
+     "**청결 확인** — 산소 계통은 기름·먼지가 남으면 불이 나므로 세척을 확인한다.[14]",
+     "**압력 시험** — 설계 압력보다 높게 올려 새거나 변형되지 않는지 본다.",
+     "**누설 확인** — 압력을 걸어 두고 떨어지는지 본다(온도 보정이 필요하다 — 아래 '시험·데이터' 줄 예시).",
+     "**식힘·첫 흐름** — 액체질소로 먼저 식히고 흘려 본 뒤 실제 추진제로.",
+     "**정비 전략** — 자주 고장 나는 밸브는 교체 주기를 앞당기거나 설계를 바꾼다."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "새 유체 계통을 켜는 흐름(일반적 순서){추론}[13]",
+     "steps": [
+      "설계·검토 · 계산서와 도면",
+      "제작·설치 · 기술자와 같이",
+      "청결·압력 시험 · 새지 않나",
+      "가동 · 질소로 식히고 흘려 보기",
+      "운영·정비 · 고장 기록으로 개선"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "refs": [
+    3,
+    5,
+    13,
+    14
+   ],
+   "study": [
+    "nasa-pvs",
+    "nasa-o2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on approach to tackling daily field projects necessary to keep the company launching rockets",
+   "short": "매일 발사대 현장의 작은 일들을 손으로 직접 해결해 발사가 멈추지 않게 한다.",
+   "why": "공고는 이 자리를 \"현실 그 자체인(real-as-it-gets)\" 엔지니어링이라고 소개합니다.[1] 신입 공고도 발사 횟수를 늘리고 재정비 시간을 줄일 기회를 찾는 것을 업무로 듭니다.[3]",
+   "how_far": "사무실 설계직이 아닙니다. 현장에서 하루 대부분을 보내는 날이 많다고 생각하는 편이 맞습니다. {추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in mechanical engineering, chemical engineering, aerospace engineering, or other engineering discipline",
+   "short": "기계·화공·항공 등 공학 학사 — 유체·열·재료를 배운 사람이면 된다.",
+   "why": "업무가 유체역학·열전달·구조·재료를 다 씁니다.[1] 화공이 들어간 건 공기분리·메탄 액화 같은 공정 설비가 발사장 안에 있기 때문으로 보입니다.[6] {추론}",
+   "how_far": "\"그 밖의 공학\"도 받으니 전공 이름보다 유체·열 과목을 들었는지가 중요합니다. {추론}",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "mitx-thermofluids"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of hands-on build or design experience (internship, club, and competition team experience qualifies)",
+   "short": "직접 만들거나 설계해 본 1년 — 인턴·동아리·대회 팀 경험도 인정한다.",
+   "why": "공고가 학생 로켓·자작 자동차 같은 대회 팀 경험을 명시적으로 인정합니다.[1] 회사가 보고 싶은 건 학위가 아니라 \"하드웨어를 손으로 만들어 본 적이 있나\"입니다. {추론}",
+   "how_far": "이력서에 무엇을 맡아 무엇을 만들었고, 무엇이 실패해 어떻게 고쳤는지가 들어가야 합니다. 특히 압력·유체를 다뤄 본 경험(액체 로켓 엔진 시험대, 유압 장치)이 가장 가깝습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to respond to emergencies to support priority projects, missions, and launches",
+   "short": "급한 발사·임무가 생기면 근무 시간 밖에도 불려 나올 수 있어야 한다.",
+   "why": "발사 직전·정지 연소 시험 중 문제가 생기면 그 계통 담당 엔지니어가 있어야 합니다. 스타십 발사는 낮·밤 모두 계획돼 있습니다(EIS 는 연 44회 중 절반을 밤으로 가정).[6]",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to pass Air Force background check for Cape Canaveral",
+   "short": "케이프커내버럴 우주군 기지에 드나들려면 기지 출입 신원 조사를 통과해야 한다.",
+   "why": "SLC-37 은 케이프커내버럴 우주군 기지(CCSFS) 안에 있고, 그 땅의 사용 허가는 공군부가 냈습니다.[7] CCSFS 와 패트릭 기지는 일반인에게 닫힌 공군부 시설이라 계약자도 출입증을 받아야 합니다.[15]",
+   "actually": {
+    "items": [
+     "회사 쪽 출입 담당자가 45 보안대대에 출입증을 신청하고, 처리에 약 3 근무일이 걸린다.[15]",
+     "출입 시스템(DBIDS)에 등록되고, 신청서에 요구한 정보를 안 내면 출입증이 거부될 수 있다.[15]"
+    ]
+   },
+   "how_far": "보안 등급 비밀 취급 인가(clearance)와는 다른, 기지 출입용 조사입니다. 어떤 기록이 걸리는지는 기지 출입 결격 기준을 직접 봐야 합니다. {추론}",
+   "refs": [
+    7,
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours and weekends as needed; flexibility is required",
+   "short": "필요하면 야근·주말 근무 — 발사 일정에 맞춰 근무 시간이 움직인다.",
+   "why": "발사 운영팀과 맞춰 빡빡한 마감을 맞추는 것이 업무에 있습니다.[1] 같은 회사 다른 시험 자리들도 같은 요건을 적습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work in extreme outdoor environments when needed – heat, cold, wind, rain, etc.",
+   "short": "플로리다 해안 발사대 밖에서 더위·비·바람을 맞으며 일할 수 있어야 한다.",
+   "why": "발사대는 플로리다 바닷가 노천이고, 환경영향평가는 발사장 물이 바로 옆 바나나강·습지로 흘러가지 않게 막는 연못을 따로 계획했습니다.[6] 극저온 배관 옆은 추운 곳이기도 합니다. {추론}",
+   "how_far": "미국 산업안전청(OSHA)은 고열 작업에 물·그늘·휴식을 요구하는 기준을 둡니다 — 회사가 보호구와 휴식을 정하고, 일하는 사람은 그 규칙을 지키는 몫입니다. {추론}",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work in an environment requiring exposure to fumes, odors, and noise",
+   "short": "가스 냄새·용접 연기·큰 소음이 있는 곳에서 일한다.",
+   "why": "발사장에서는 천연가스를 처리하고, 계통을 비울 때 가스를 내보내며, 용접이 늘 있습니다.[6] 엔진 시험·발사의 소음은 EIS 가 따로 분석할 만큼 큽니다.[6]",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Working conditions may be in tight quarters and physical dexterity is required",
+   "short": "배관 사이 좁은 틈에서 손을 써야 하는 일이 있다.",
+   "why": "밸브 묶음·탱크 아래·발사대 구조물 안은 좁고, 피팅을 조이거나 센서를 다는 일은 손으로 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to perform job duties that require standing, kneeling, crouching, twisting upper body, working in cramped positions in small openings, and climbing hand over hand",
+   "short": "서고·무릎 꿇고·웅크리고·사다리를 손으로 잡고 오르는 몸 쓰는 일이 있다.",
+   "why": "현장 가동·고장 수리 때 엔지니어가 직접 계통에 다가가야 해서입니다.[1] 미국 장애인법상 '필수 직무'를 공고에 적어 두는 관행이기도 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift heavy objects up to 25 lbs. unassisted",
+   "short": "약 11kg까지 혼자 들 수 있어야 한다 — 공구·작은 밸브·센서 무게.",
+   "why": "25파운드는 약 11.3kg입니다. 같은 회사 배터리 시험 자리(약 23kg)보다 낮습니다 — 무거운 배관은 기술자·장비가 들고, 엔지니어는 공구·부품을 듭니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work on ladders, lifts, and at elevated heights (up to 300 feet) with proper personal protective equipment (PPE)",
+   "short": "보호구를 차고 최대 약 91m 높이(발사 타워)에서 일할 수 있어야 한다.",
+   "why": "LC-39A 에는 발사 타워와 별도의 캐치 타워가 들어섭니다.[6] 타워 위로도 추진제·가스 배관이 올라가니 높은 곳 작업이 생깁니다. {추론}",
+   "actually": {
+    "items": [
+     "미국 산업안전 규정은 높이 작업에 추락 방지 장비(안전대·난간)를 두게 한다.[20]",
+     "사다리·고소 작업대 사용은 회사 교육을 받은 뒤 한다. {추론}"
+    ]
+   },
+   "how_far": "고소공포가 있으면 맞지 않는 자리입니다. 장비 사용 교육은 들어와서 받습니다. {추론}",
+   "refs": [
+    6,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "로켓 기술은 수출 통제(ITAR) 대상이라 미국 시민·영주권자·난민·망명자만 지원할 수 있다.",
+   "why": "ITAR(미국 국제무기거래규정)는 군사·우주 기술 자료를 외국인에게 보여 주는 것도 '수출'로 봅니다. 규정이 정한 '미국인'은 영주권자와 법이 보호하는 개인(시민·난민·망명자 등)입니다.[16]",
+   "how_far": "한국 국적만 있으면 사실상 지원할 수 없습니다. 국무부 허가를 받을 '자격'이 있으면 된다고 적었지만 회사가 그 허가를 받아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    16
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 고용 평등 고지 — 요건이 아니다.",
+   "why": "미국 연방 계약 기업이 공고에 붙이는 표준 문구입니다. 같은 회사 모든 공고에 같은 문장이 붙습니다.[1][2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·퇴역 군인 고용 계획을 보거나 면접 편의(통역 등)가 필요하면 이 메일로 요청한다.",
+   "why": "연방 계약 기업의 적극적 고용 계획 공개 의무에 따른 안내입니다. 지원 요건이 아닙니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work independently as well as part of a team, take initiative, and communicate effectively",
+   "short": "시키기 전에 먼저 움직이고, 혼자도 팀으로도 일하며, 말과 글로 분명히 전한다.",
+   "why": "처음부터 끝까지 내 프로젝트를 책임지는 구조라, 기다리는 사람은 일이 멈춥니다.[1] 스타베이스 유체 계통 공고는 \"비현실적으로 보이는 문제를 혼자 평가해 답을 낸다\"를 업무에 넣었습니다.[2]",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to rapidly change roles/responsibilities while maintaining a high sense of urgency in a high-paced, challenging work environment",
+   "short": "오늘 설계하다 내일 현장 수리로 — 역할이 자주 바뀌어도 급한 일의 속도를 유지한다.",
+   "why": "같은 사람이 설계·구매·시공·가동·운영 지원을 오갑니다.[1] 공고는 이 자리를 \"공격적 속도, 계속 바뀌는\" 환경이라고 소개합니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Willingness to perform other related duties for the purpose of ensuring an efficient and effective work environment",
+   "short": "직무 설명에 없는 관련 일도 맡을 수 있다는 뜻 — 현장 정리·도움 요청 등.",
+   "why": "작은 팀이 넓은 계통을 맡으니 경계가 흐립니다. 미국 공고에서 흔한 '기타 관련 업무' 문구이기도 합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with quick-thinking and problem solving in stressful situations",
+   "short": "발사 카운트다운처럼 시간에 쫓기는 순간에 침착하게 원인을 찾아 본 경험.",
+   "why": "발사를 취소(scrub)하면 추진제를 빼고 다시 넣어야 하고, 도로 통제도 그만큼 길어집니다.[6] 카운트다운 중 계통 문제를 빨리 판단해야 하는 이유입니다. {추론}",
+   "how_far": "면접에서는 \"시간이 없는데 장비가 안 될 때 무엇부터 봤나\"를 구체적으로 묻는 경우가 많습니다. 대회 팀의 시험·발사 당일 경험도 좋은 답이 됩니다. {추론}",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience solving challenges posed by short deadlines",
+   "short": "짧은 마감 안에 쓸 만한 답을 낸 경험 — 완벽보다 제때.",
+   "why": "운영팀과 빡빡한 마감에 맞춰 계획을 바꾸는 것이 업무에 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong fundamental intuition of fluid and/or structural/mechanical systems",
+   "short": "계산 전에 \"이 관이면 이 정도 흐르겠다, 이 지지대면 휘겠다\"를 감으로 맞힌다.",
+   "why": "현장에서 바로 고쳐야 할 때는 해석을 돌릴 시간이 없습니다.[1] 감은 기본 법칙(질량·에너지 보존, 압력 강하, 후프 응력)을 몸에 익혀야 생깁니다. {추론}",
+   "actually": {
+    "items": [
+     "관 지름을 반으로 줄이면 같은 유량에서 속도는 4배, 마찰 손실은 대략 그보다 훨씬 커진다.[18]",
+     "얇은 원통의 원둘레 방향 응력(후프 응력)은 압력 × 반지름 ÷ 두께 — 큰 탱크일수록 같은 압력에 두꺼워야 한다.",
+     "가스는 압력비가 일정 이상이면 구멍에서 '막힌 흐름(choked)'이 돼 하류 압력과 상관없이 유량이 정해진다."
+    ]
+   },
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "crane-tp410",
+    "mitx-thermofluids"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creativity to imagine and design for reliability, efficiency, and maintainability from scratch",
+   "short": "백지에서 고장 덜 나고, 효율 좋고, 고치기 쉬운 장비를 떠올려 그린다.",
+   "why": "이 팀은 정비 방식을 바꿔 다음 고장 시간을 줄이는 것까지 맡습니다.[1] 처음 설계에서 정비 손이 닿게 그리면 나중 시간이 줄어듭니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "General hands-on experience; machining, welding, and other fabrication techniques is a plus",
+   "short": "선반·밀링·용접을 해 봤으면 좋다 — 내가 그린 것을 어떻게 만드는지 알아서.",
+   "why": "만들 수 없는 도면은 현장에서 되돌아옵니다. 플로리다 스타십 발사 장비는 회사 안의 배관·구조 용접공과 용접 검사원이 만듭니다.[1]",
+   "how_far": "직접 용접 자격까지 필요한 건 아닙니다. 용접 기호를 읽고 \"이 이음은 현장에서 용접하기 어렵다\"를 아는 수준이면 충분합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with instrumentation, testing, data review and analysis, verification against an analytical model",
+   "short": "센서를 달아 시험하고, 나온 데이터를 계산 모델과 맞춰 보는 경험.",
+   "why": "신입 공고는 시험 계획·실시간 지원·시험 뒤 데이터 검토를 업무로 듭니다.[3] 팰컨 발사대 자리도 발사 뒤 데이터 검토를 자기 계통에 대해 직접 합니다.[5]",
+   "actually": {
+    "items": [
+     "**계측** — 압력계·온도계(극저온용)·유량계·밸브 위치 센서를 어디 달지 정한다.",
+     "**모델과 비교** — 계산한 압력 강하·식는 시간과 실측을 겹쳐 보고 차이를 설명한다.",
+     "**보정** — 기체 압력은 온도로 크게 변하므로 누설 판정 전에 온도를 보정한다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "압력이 떨어졌는데 새는 걸까, 식은 걸까",
+     "body": "질소를 채운 시험 구간이 한 시간 뒤 30psi 떨어졌지만, 이상기체식(PV = mRT)으로 질량을 다시 세면 거의 그대로입니다 — 새는 게 아니라 밤이 돼 식은 것입니다. 직접 돌린 출력: `압력만 보면 30 psi 떨어짐, 온도 보정하면 질량 변화 -0.020 kg (-0.017%)`. {추론}",
+     "lang": "python",
+     "code": "R = 296.8            # 질소 J/(kg K)\nV = 0.5              # m^3\np1, T1 = 3000.0, 295.0\np2, T2 = 2970.0, 292.0\nm1 = p1 * 6894.757 * V / (R * T1)\nm2 = p2 * 6894.757 * V / (R * T2)\nprint(f\"압력만 보면 {p1-p2:.0f} psi 떨어짐, 온도 보정하면 질량 변화 {m1-m2:+.3f} kg ({(m1-m2)/m1*100:+.3f}%)\")"
+    }
+   ],
+   "refs": [
+    3,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "3+ years of mechanical, fluids, or thermal design experience in an industrial setting or equivalent",
+   "short": "산업 현장(플랜트·가스·반도체 설비 등)에서 기계·유체·열 설계 3년 이상이면 더 좋다.",
+   "why": "발사장의 공기분리장치·메탄 액화기·저장 탱크는 산업 가스 플랜트와 같은 종류의 설비입니다.[6] 그래서 산업 가스·LNG·석유화학 설비 경험이 그대로 통합니다. {추론}",
+   "how_far": "필수는 1년(대회 팀 포함)이고 3년은 우대입니다.[1] 신입이라면 스타베이스의 신입 공고가 더 맞을 수 있습니다.[3]",
+   "refs": [
+    1,
+    3,
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high pressure and cryogenic fluid systems and components",
+   "short": "고압 가스와 극저온 액체(액체산소·메탄·질소) 계통·부품을 다뤄 본 경험.",
+   "why": "이 팀이 다루는 유체가 바로 그것입니다 — 분당 수만 갤런의 극저온 액체, 초당 수십 파운드의 고압 가스.[1] 발사장에는 LOX·메탄·액체질소 저장소가 모두 들어갑니다.[6]",
+   "actually": {
+    "items": [
+     "**극저온** — 액체산소 약 −183°C, 액체질소 약 −196°C. 상온 부품은 깨지고, 단열이 없으면 끓어 없어진다.[17]",
+     "**산소 위험** — 고압 산소 안에서는 금속·밀봉재도 탈 수 있어 재료·청결·밸브 여는 속도를 따로 관리한다.[14]",
+     "**고압 가스** — 가스는 압축돼 있어 같은 압력의 액체보다 터질 때 에너지가 훨씬 크다. 압력 용기 기준이 이를 다룬다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1인치 구멍으로 나가는 질소는 초당 몇 파운드인가",
+     "body": "막힌 흐름 식으로 1,000psia·상온 질소를 계산하면 약 14파운드/초입니다(유량계수 0.8 가정, 이상기체 근사). 공고의 \"초당 수십 파운드\"가 이 정도 구멍 몇 개 크기라는 감이 잡힙니다. 직접 돌린 출력: `N2 1000 psia, 1 in 오리피스: 6.49 kg/s = 14.3 lb/s`.",
+     "lang": "python",
+     "code": "import math\nk, R = 1.4, 296.8\nP0 = 1000 * 6894.757\nT0 = 293.0\nA = math.pi * 0.0254**2 / 4\nCd = 0.8\nmdot = Cd * A * P0 * math.sqrt(k / (R * T0)) * (2 / (k + 1)) ** ((k + 1) / (2 * (k - 1)))\nprint(f\"N2 1000 psia, 1 in 오리피스: {mdot:.2f} kg/s = {mdot*2.20462:.1f} lb/s\")"
+    }
+   ],
+   "refs": [
+    1,
+    6,
+    13,
+    14,
+    17
+   ],
+   "study": [
+    "flynn-cryo",
+    "nasa-o2",
+    "nasa-pvs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience producing drawings for fabrication",
+   "short": "기술자가 보고 그대로 만들 수 있는 제작 도면(치수·공차·용접 기호)을 그려 본 경험.",
+   "why": "이 자리는 설계한 것을 그날 만들기도 합니다.[1] 배관은 보통 배관 계장도(P&ID, 밸브·센서 연결을 그린 계통도)와 배관 조립도(아이소메트릭)로 나뉩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Collaborative team player, eager to find the best solution while balancing cost and schedule",
+   "short": "비용·일정과 저울질하며 팀이 가장 좋은 답을 찾게 돕는 사람.",
+   "why": "비용·일정 최적화가 업무 문장에 들어 있습니다.[1] 발사장 장비는 여러 발사장에 찍어 내야 하니 한 벌 비용이 곱해집니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Acute attention to detail, ability to see interactions with other systems to avoid problems",
+   "short": "작은 것까지 보고, 내 계통이 옆 계통(전기·구조·다른 배관)과 부딪치는 곳을 미리 찾는다.",
+   "why": "발사장에는 추진제·물막이·전력·제어가 한데 얽혀 있습니다.[6] 예를 들어 물막이 물이 극저온 배관에 닿으면 얼거나, 배관이 식어 줄면서 옆 지지대를 당길 수 있습니다. {추론}",
+   "refs": [
+    6
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Intermediate skill level using CAD (NX a plus)",
+   "short": "3D CAD를 중급으로 — 회사가 쓰는 Siemens NX 면 더 좋다.",
+   "why": "NX 는 지멘스의 설계·해석 통합 CAD 입니다.[19] 같은 회사 기계 자리들도 NX 를 우대로 적습니다. {추론}",
+   "how_far": "SolidWorks·CATIA 를 쓸 줄 알면 NX 는 들어와서 익히는 수준입니다. 중급이란 조립품·도면을 혼자 만들고 고칠 수 있는 정도입니다. {추론}",
+   "refs": [
+    19
+   ],
+   "study": [
+    "nx-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to verify designs with simplified hand calculations; experience in FEA or CFD is a plus",
+   "short": "손 계산으로 설계가 맞는지 먼저 검산하고, 필요하면 FEA(구조)·CFD(유동) 해석까지.",
+   "why": "현장에서 바로 고쳐야 하는 일이 많아 손 계산이 먼저입니다.[1] FEA(유한요소해석)·CFD(전산유체역학)는 손 계산으로 안 되는 복잡한 곳에만 씁니다. {추론}",
+   "actually": {
+    "items": [
+     "배관 두께는 B31.3 식 한 줄로 먼저 잡는다(아래 예시).[11]",
+     "결과는 후프 응력 식(압력 × 반지름 ÷ 두께)으로 한 번 더 검산한다.",
+     "탱크·압력 용기는 ASME 보일러·압력용기 코드 8부 1편이 기준이다(15psig 넘는 용기).[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "4인치 배관의 최소 두께 — B31.3 식으로 손 계산",
+     "body": "식 t = PD / 2(SEW + PY) 입니다.[11] 허용 응력 S 는 예시값이고 실제로는 코드의 재질·온도표에서 찾습니다. 직접 돌린 출력: `압력 두께 t = 0.0401 in, 공차 반영 0.0459 in -> Sch 10S(0.120 in)로 충분` / `Sch 10S 후프 응력 = 5,325 psi (허용 16,700 psi)`.",
+     "lang": "python",
+     "code": "P, D = 300.0, 4.5          # psig, in(NPS 4 바깥지름)\nS, E, W, Y = 16_700.0, 1.0, 1.0, 0.4   # S 는 예시값\nt = P * D / (2 * (S * E * W + P * Y))\nprint(f\"압력 두께 t = {t:.4f} in, 공차 반영 {t/0.875:.4f} in -> Sch 10S(0.120 in)로 충분\")\nr = (D - 2 * 0.120) / 2\nprint(f\"Sch 10S 후프 응력 = {P*r/0.120:,.0f} psi (허용 {S:,.0f} psi)\")"
+    }
+   ],
+   "refs": [
+    1,
+    11,
+    12
+   ],
+   "study": [
+    "asme-b313",
+    "moss-pv"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "American Society of Mechanical Engineers (ASME) piping and pressure vessel design experience",
+   "short": "미국기계학회(ASME) 배관(B31.3)·압력 용기(BPVC 8부) 기준으로 설계해 본 경험.",
+   "why": "발사장 지상 설비는 대개 산업 기준을 따릅니다. NASA 땅(LC-39A)의 지상 압력 계통은 NASA 압력 계통 기준이 ASME 같은 국가 기준과 함께 적용됩니다.[13]",
+   "level": {
+    "basic": "B31.3 두께 식·압력 시험 압력 계산, 배관 등급(스케줄) 읽기",
+    "work": "재질·온도별 허용 응력 찾기, 이음·밸브 압력 등급(class) 고르기, 극저온 재질 인성 요건",
+    "team": "NASA·공군 시설 안의 압력 계통 인증 서류를 만들어 설명하기 — 팰컨 발사대 자리가 정부 기관에 인증 자료를 발표한다[5]"
+   },
+   "refs": [
+    5,
+    11,
+    12,
+    13
+   ],
+   "study": [
+    "asme-b313",
+    "asme-bpvc8",
+    "moss-pv",
+    "nasa-pvs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative and passionate approach to addressing opportunities and challenges, and an enthusiastic, self-motivated, positive can-do attitude",
+   "short": "어려운 문제를 기회로 보고, 스스로 동기를 찾아 \"해 보자\"로 덤비는 태도.",
+   "why": "공고 첫머리가 \"야심 있는 사람을 위한\" 자리라고 말합니다.[1] 면접에서 이 태도는 실제로 끝까지 해낸 프로젝트 이야기로 보여 주는 편이 낫습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent written and verbal communication skills",
+   "short": "설계 검토·구매 사양서·운영팀 인계를 말과 글로 분명하게.",
+   "why": "설계 검토 주관과 결정 근거 쓰기가 업무에 들어 있습니다.[1] 팰컨 발사대 자리는 정부 기관 앞에서 인증 자료를 발표하기도 합니다.[5]",
+   "refs": [
+    1,
+    5
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "대회 팀에서 엔진 시험대·압력 장치를 직접 만들어 본 사람[1]",
+   "설계와 현장 일을 같이 하고 싶은 기계·화공 엔지니어[1][3]",
+   "손 계산으로 먼저 감을 잡는 사람[1]",
+   "가스 플랜트·LNG·반도체 설비 배관을 해 본 사람 {추론}"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][16]",
+   "공군 기지 출입 신원 조사를 통과해야 한다[1][15]",
+   "야간·주말·비상 호출, 노천·91m 높이 작업이 요건에 있다[1]",
+   "플로리다 공고라 급여 범위가 공고에 없다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "분당 1만 갤런의 액체산소를 보내려면 관 지름을 어떻게 잡겠어요?",
+   "a": "질량 유량 → 허용 유속 → 지름, 그리고 압력 강하 검산.[17][18]"
+  },
+  {
+   "q": "4인치 배관의 최소 두께를 손으로 계산해 보세요.",
+   "a": "B31.3 식과 후프 응력 검산.[11]"
+  },
+  {
+   "q": "산소 계통에 일반 밸브·윤활유를 쓰면 왜 안 되나요?",
+   "a": "산소 속 연소와 재료·청결 관리.[14]"
+  },
+  {
+   "q": "압력 유지 시험에서 압력이 떨어졌습니다. 새는 건지 어떻게 판단하나요?",
+   "a": "온도 보정한 질량 비교.[13]"
+  },
+  {
+   "q": "상온 배관에 액체질소를 처음 흘리면 무슨 일이 생기나요?",
+   "a": "식힘 동안의 끓음, 수축, 압력 급등.[17]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Launch & Test Engineer, Fluids (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8842822002?gh_jid=8842822002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "케이프커내버럴 근무. 급여 범위 칸 없음. 같은 날 공고 목록에서 같은 발사장의 배관 용접공·용접 검사원·발사 운영 엔지니어 자리를 확인"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Launch Engineer, Fluid Systems (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8935948002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "스타베이스 — 같은 업무 문장 + '비현실적으로 보이는 문제를 혼자 평가'"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · New Graduate Engineer, Launch & Test (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8578087002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 팀 신입 공고 — 타워·발사대·유체 계통·시험대, 시험 뒤 데이터 검토"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Sr. Launch Engineer, Stage 0 Propellant Generation (Starship)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8622341002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "케이프커내버럴 — 모든 스타십 발사장에 넣을 극저온 추진제 생산 설비"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Launch Pad Engineer, Fluid Systems",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8912649002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "케이프커내버럴 팰컨 발사대 — 기술자 지휘, 발사 뒤 데이터 검토, 정부 기관에 인증 자료 발표"
+  },
+  {
+   "n": 6,
+   "title": "FAA · Starship-Super Heavy LC-39A 최종 환경영향평가 요약본",
+   "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS_Executive-Summary.pdf",
+   "kind": "reference",
+   "date": "2026-01",
+   "note": "SpaceX 가 낸 계획을 정부가 심사한 문서 — 시설 표(LOX·메탄·질소 저장소, ASU, 액화기, 물막이 연못), 트럭 대수, 물막이 연 5천만 갤런, 연 44회 발사"
+  },
+  {
+   "n": 7,
+   "title": "Federal Register · SLC-37 Starship 환경영향평가 결정 기록(ROD) 공고",
+   "url": "https://public-inspection.federalregister.gov/2025-23314.pdf",
+   "kind": "reference",
+   "date": "2025-11",
+   "note": "공군부 — SLC-37 재개발, 연 76회 발사·152회 착륙 허가(FAA 공역 분석 뒤)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Launch Pad Engineer, Fluid Systems (Falcon 9)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8924273002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "반덴버그(캘리포니아) — 급여 범위·복지 문단이 있다"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Launch Engineer, Ground Support Equipment (Falcon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8675103002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "반덴버그 — 급여 범위"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8605143002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "호손 — 급여 범위"
+  },
+  {
+   "n": 11,
+   "title": "ASME B31.3 Process Piping (2022) 차례",
+   "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf",
+   "kind": "reference",
+   "note": "304.1.2 곧은 관 압력 설계식 t = PD/2(SEW+PY)"
+  },
+  {
+   "n": 12,
+   "title": "ASME BPVC Section VIII Division 1 — 압력 용기 제작 규칙",
+   "url": "https://asme.org/codes-standards/find-codes-standards/bpvc-viii-1-bpvc-section-viii-rules-construction-pressure-vessels-division-1",
+   "kind": "reference",
+   "note": "15psig 넘는 압력 용기의 설계·제작·검사·시험"
+  },
+  {
+   "n": 13,
+   "title": "NASA-STD-8719.17D · 지상 압력 용기·압력 계통 기준",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/D/NASA-STD-871917D.pdf",
+   "kind": "reference",
+   "date": "2023",
+   "note": "NASA 땅의 계약자·입주사 계통에도 적용될 수 있다. 국가 기준(ASME 등)과 함께 쓴다"
+  },
+  {
+   "n": 14,
+   "title": "NASA NSS 1740.15 · 산소·산소 계통 안전 기준",
+   "url": "https://ntrs.nasa.gov/citations/19960021046",
+   "kind": "reference",
+   "date": "1996",
+   "note": "재료 적합성·설계·세척. 지금은 폐지되고 ASTM 매뉴얼로 넘어갔다는 목록이 있다 — 원리 설명용"
+  },
+  {
+   "n": 15,
+   "title": "45 보안대대 · 출입증 신청서(CCSFS·패트릭·반덴버그)",
+   "url": "https://www.patrick.spaceforce.mil/Portals/14/45%20SFS%20CREDENTIAL%20REQUEST%20FORM.pdf",
+   "kind": "reference",
+   "note": "처리 약 3 근무일, DBIDS 출입, 정보 미제출 시 거부 가능. CCSFS·패트릭은 비공개 공군부 시설"
+  },
+  {
+   "n": 16,
+   "title": "22 CFR 120.62 · ITAR '미국인(U.S. person)' 정의",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "NIST Chemistry WebBook · 유체 열물성",
+   "url": "https://webbook.nist.gov/chemistry/fluid/",
+   "kind": "reference",
+   "note": "산소·질소·메탄의 끓는점·밀도"
+  },
+  {
+   "n": 18,
+   "title": "Crane · Technical Paper 410 (Flow of Fluids)",
+   "url": "https://cranecpe.com/brand/tp410/",
+   "kind": "reference",
+   "note": "배관·밸브·이음의 압력 손실 계산 핸드북(1942년부터)"
+  },
+  {
+   "n": 19,
+   "title": "Siemens · NX",
+   "url": "https://plm.sw.siemens.com/en-US/nx/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "OSHA 1910.28 · 추락 방지 의무",
+   "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.28",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행) — 같은 회사 다른 풀이에서 가져옴"
+  }
+ ],
+ "caveat": "SpaceX 스타십 발사 팀이 직접 낸 글·발표는 찾지 못했습니다(회사 사이트는 자바스크립트로만 그려져 읽지 못했다). 회사 쪽 근거는 이 공고와 같은 팀·같은 발사장의 다른 공고, 그리고 SpaceX 가 낸 계획을 정부가 심사한 환경영향평가 문서입니다. 배관 두께·누설 시험·산소 안전은 ASME·NASA 공개 기준으로 '보통 이런 것'을 보였고, 이 팀이 실제로 쓰는 절차인지는 확인하지 않았습니다. 예시 계산의 허용 응력·유량계수는 예시값입니다.",
+ "resources": [
+  {
+   "id": "faa-eis-39a",
+   "title": "Starship-Super Heavy LC-39A Final EIS — Executive Summary",
+   "by": "FAA · 2026",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship_ksc/SpaceX-SSH-LC-39A-Final-EIS_Executive-Summary.pdf",
+   "why": "일하게 될 발사장에 무엇이 들어서나(저장소·공기분리장치·액화기·물막이)를 숫자로. 면접 전에 시설 표와 추진제 생산 절만 읽어도 업무 그림이 잡힌다."
+  },
+  {
+   "id": "mitx-thermofluids",
+   "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics",
+   "by": "MITx",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics",
+   "why": "MIT 2.005 앞부분을 옮긴 무료 강의. 유체·열 감(우대 '유체 직관')의 바탕인 열역학과 정역학을 다시 다진다."
+  },
+  {
+   "id": "crane-tp410",
+   "title": "Flow of Fluids Through Valves, Fittings and Pipe (TP-410)",
+   "by": "Crane Co.",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://cranecpe.com/brand/tp410/",
+   "why": "관 지름 잡기와 압력 손실 손 계산의 표준 핸드북. 업무④의 '초기 크기 잡기'와 손 계산 검증에 바로 쓴다."
+  },
+  {
+   "id": "flynn-cryo",
+   "title": "Cryogenic Engineering, Revised and Expanded (2판)",
+   "by": "Thomas M. Flynn · CRC Press",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.routledge.com/Cryogenic-Engineering-Revised-and-Expanded/Flynn/p/book/9780367578169",
+   "why": "극저온 유체 물성·액화·단열·계측·안전을 한 권에. 우대 '극저온 계통 경험'이 없을 때 액화·단열·안전 장부터 읽는다."
+  },
+  {
+   "id": "nist-webbook",
+   "title": "NIST Chemistry WebBook — Thermophysical Properties of Fluid Systems",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://webbook.nist.gov/chemistry/fluid/",
+   "why": "산소·질소·메탄의 온도·압력별 밀도·끓는점을 바로 찾는다. 손 계산에 넣을 물성값의 출처."
+  },
+  {
+   "id": "asme-b313",
+   "title": "ASME B31.3 Process Piping",
+   "by": "ASME",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf",
+   "why": "우대 'ASME 배관 설계'의 원문. 차례로 구조를 익히고, 압력 설계(304)·극저온 재질 인성·압력 시험 장을 먼저 본다."
+  },
+  {
+   "id": "asme-bpvc8",
+   "title": "BPVC Section VIII — Rules for Construction of Pressure Vessels, Division 1",
+   "by": "ASME",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://asme.org/codes-standards/find-codes-standards/bpvc-viii-1-bpvc-section-viii-rules-construction-pressure-vessels-division-1",
+   "why": "우대 'ASME 압력 용기 설계'의 원문. 탱크·축압기를 직접 설계할 때 필요하다."
+  },
+  {
+   "id": "moss-pv",
+   "title": "Pressure Vessel Design Manual (4판)",
+   "by": "Dennis R. Moss · Michael M. Basic · Butterworth-Heinemann · 2012",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shop.elsevier.com/books/pressure-vessel-design-manual/moss/978-0-12-387000-1",
+   "why": "코드 식을 실제 설계 절차와 예제로 풀어 준다. 플랜지·지지대·국부 하중처럼 코드만 봐서는 막히는 곳에."
+  },
+  {
+   "id": "nasa-pvs",
+   "title": "NASA-STD-8719.17D — Ground-Based Pressure Vessels and Pressurized Systems",
+   "by": "NASA · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/D/NASA-STD-871917D.pdf",
+   "why": "NASA 땅(LC-39A)의 지상 압력 계통이 어떤 인증·시험·기록을 거치는지. 업무⑦ 가동·정비와 ASME 경험 줄에."
+  },
+  {
+   "id": "nasa-o2",
+   "title": "Safety Standard for Oxygen and Oxygen Systems (NSS 1740.15)",
+   "by": "NASA · 1996",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://ntrs.nasa.gov/citations/19960021046",
+   "why": "산소 계통에서 재료·청결·밸브 여는 속도를 왜 따로 관리하나. 폐지된 기준이지만 원리 설명이 쉽다 — 최신 요건은 ASTM 매뉴얼로 확인."
+  },
+  {
+   "id": "nx-docs",
+   "title": "Siemens NX",
+   "by": "Siemens",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://plm.sw.siemens.com/en-US/nx/",
+   "why": "우대 'NX'. 제품 소개와 학습 자료 입구 — 다른 CAD 를 쓰던 사람이 무엇이 다른지 훑는다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "일터 그림 잡기",
+   "time": "1주",
+   "goal": "스타십 발사장의 유체 시설(저장소·ASU·액화기·물막이)과 그 사이 흐름을 말로 설명할 수 있다.",
+   "resources": [
+    "faa-eis-39a",
+    "nist-webbook"
+   ],
+   "task": "EIS 시설 표를 보고 LOX·메탄·질소·물이 어디서 와서 어디로 가는지 한 장짜리 블록도(P&ID 흉내)를 그린다. 각 액체의 끓는점·밀도를 WebBook 에서 찾아 옆에 적는다."
+  },
+  {
+   "title": "유체·열 손 계산",
+   "time": "2~3주",
+   "goal": "유량에서 관 지름·압력 손실을 손으로 잡고, 가스의 막힌 흐름을 계산할 수 있다.",
+   "resources": [
+    "mitx-thermofluids",
+    "crane-tp410"
+   ],
+   "task": "가상의 LOX 이송 라인(분당 5천 갤런, 길이 100m, 엘보 6개)의 관 지름 세 후보를 놓고 압력 손실을 스프레드시트나 파이썬으로 비교한다. 질소 정화 라인의 오리피스 크기도 정한다."
+  },
+  {
+   "title": "배관·압력 용기 기준",
+   "time": "2~3주",
+   "goal": "B31.3 식으로 배관 두께를, 후프 응력으로 검산을, 시험 압력을 계산할 수 있다.",
+   "resources": [
+    "asme-b313",
+    "moss-pv",
+    "asme-bpvc8"
+   ],
+   "task": "2단계 라인의 설계 압력·온도를 정하고 재질(스테인리스)·스케줄·이음 등급을 골라 계산서 한 장을 쓴다. 왜 그 재질인지(극저온 인성) 한 줄 근거를 붙인다."
+  },
+  {
+   "title": "극저온·산소 안전과 가동",
+   "time": "2주",
+   "goal": "식힘·청결·압력 시험·누설 판정 순서로 새 계통을 켜는 절차를 쓸 수 있다.",
+   "resources": [
+    "flynn-cryo",
+    "nasa-o2",
+    "nasa-pvs"
+   ],
+   "task": "3단계 라인의 가동 절차서(체크리스트)를 쓴다 — 세척 확인, 질소 압력 시험, 온도 보정 누설 판정 코드, 액체질소 식힘, 첫 흐름. 각 단계에 '멈추는 조건'을 적는다."
+  },
+  {
+   "title": "도면·CAD (선택)",
+   "time": "계속",
+   "goal": "설계한 라인을 3D 로 그리고 제작 도면을 뽑을 수 있다.",
+   "resources": [
+    "nx-docs"
+   ],
+   "task": "3~4단계 라인을 CAD 로 그려 배관 조립도(아이소메트릭) 한 장과 밸브 묶음 틀(skid) 도면 한 장을 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(플로리다)에는 급여 범위가 없다. 같은 회사 캘리포니아 유체 자리 공고는 기본급 **L1 연 $100,000~$117,500 · L2 연 $115,000~$140,000** 이다",
+  "rows": [
+   {
+    "label": "같은 회사 Launch Pad Engineer, Fluid Systems (Falcon 9) L1",
+    "value": "연 $100,000 ~ $117,500",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "반덴버그(캘리포니아) 발사대 유체 계통 자리. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [8]"
+   },
+   {
+    "label": "같은 회사 Launch Pad Engineer, Fluid Systems (Falcon 9) L2",
+    "value": "연 $115,000 ~ $140,000",
+    "amount": 15813,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 단계 [8]"
+   },
+   {
+    "label": "같은 회사 Launch Engineer, Ground Support Equipment (Falcon)",
+    "value": "L1 연 $100,000 ~ $130,000 · L2 연 $115,000 ~ $160,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "반덴버그 지상 지원 장비 발사 엔지니어 [9]"
+   },
+   {
+    "label": "같은 회사 Propulsion Fluids Analyst (Raptor)",
+    "value": "L1 연 $100,000 ~ $117,500 · L2 연 $115,000 ~ $140,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손 엔진 유체 해석 자리 [10]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [8]"
+   }
+  ],
+  "how": "캘리포니아 법은 직원 15명 이상 회사가 공고에 급여 범위를 적게 하지만 [21], 플로리다 공고인 이 자리에는 범위가 없다 [1]. 같은 회사의 발사·유체 자리는 L1 하한이 모두 $100,000 이다 [8][9][10]. 공고들은 단계와 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [8]. 플로리다의 실제 범위가 캘리포니아와 같은지는 모른다 — 물가가 달라 다를 수 있다 {추론}. 회사 전체 평균 급여 공시는 찾지 못했다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 유급 병가 적립(법의 요건 이상)"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식 구매",
+    "detail": "직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고에는 복지 문단이 없어, 같은 회사 발사대 유체 계통 공고(반덴버그, 2026년)의 '보상과 복지' 문단을 옮겼다 [8]. 플로리다 근무에도 같은지는 공고로 확인하지 못했다. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 플로리다 스타십 발사장 — 케네디 우주센터 LC-39A · 케이프커내버럴 우주군 기지 SLC-37",
+  "address": "Launch Complex 39A, Kennedy Space Center, Florida, USA (발사장에는 공개된 거리 주소가 없다)",
+  "map_url": "https://map.naver.com/p/search/Launch%20Complex%2039A%20Kennedy%20Space%20Center",
+  "near": "메리트섬 동쪽 대서양 해안 {추론}",
+  "note": "공고 근무지 표기는 'Cape Canaveral, FL' 이다 [1]. 스타십을 쏠 플로리다 발사장은 LC-39A(케네디 우주센터)[6]와 SLC-37(우주군 기지, 공군 신원 조사 요건과 이어진다)[7]이다. 사무실 주소는 공개 자료에서 찾지 못했고, 이 자리가 두 발사장 중 어디에 주로 있는지는 공고에 없다 {추론}."
+ },
+ "updated_at": "2026-12-16"
+}
