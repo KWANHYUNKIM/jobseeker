@@ -1,0 +1,838 @@
+{
+  "id": "spacex-starshield-lead-avionics-integration-test",
+  "company": "SpaceX",
+  "role": "Lead Avionics Integration & Test Engineer (Starshield)",
+  "team": "Starshield 생산 — 위성을 개발·생산·인증하는 데 쓰는 하드웨어 시험 시스템을 설계·개발·유지하는 팀의 한 갈래를 이끄는 리드",
+  "jobs": [
+    "ats-greenhouse:spacex:8818984002"
+  ],
+  "researched_at": "2026-12-16",
+  "updated_at": "2026-12-16",
+  "tldr": {
+    "what": "정부 고객용 위성 사업 스타실드(Starshield)에서 **위성 부품을 검사하는 시험 시스템을 만드는 팀의 리드**입니다 — 직접 보고하는 팀원들이 전기·RF(무선)·소프트웨어로 시험 장비를 만들게 이끌고, 요구 사항 검토부터 공장 통합까지 시험 개발 전체를 책임지며, 파이썬으로 시험을 자동화합니다.[1]",
+    "env": "캘리포니아 호손 단지입니다.[1] 스타실드는 스타링크 기술과 발사 능력으로 정부에 지구 관측·통신·탑재체 호스팅을 제공하는 사업입니다.[1][6] 같은 단지의 '항전 시험 리드' 공고는 업무 11줄이 이 공고와 똑같아서, 두 리드가 같은 일의 다른 갈래를 맡는 것으로 보입니다.[2] {추론}",
+    "oneline": "코드를 짜는 자리이기도 하지만 핵심은 **사람과 시험 체계를 이끄는 자리**입니다. 문을 여는 것은 시험·하드웨어 경력 2년과 리드 경험 1년, 그리고 ITAR(미국 수출 통제) 신분 조건입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Provide strong technical leadership with a focus on continuous improvement.",
+      "short": "기술적으로 팀의 방향을 잡고, 시험 방식을 계속 더 낫게 고쳐 가는 일.",
+      "why": "공고 소개는 이 리드가 직접 보고하는 팀원들을 키워 위성 부품을 빠르고 철저하게 검증하는 해법을 만들게 한다고 적었습니다.[1] 회사 대표는 공개 인터뷰에서 '모두가 수석 엔지니어여야 한다'며, 전체를 알아야 자기 부분의 잘못된 최적화를 알아챈다고 했습니다.[7]",
+      "actually": {
+        "items": [
+          "**기술 판단** — 시험 장비 설계안을 검토하고 '이 방식이면 생산 속도를 따라가나'를 따집니다 {추론}.",
+          "**계속 고치기** — 회사 대표가 말한 순서는 요구 사항을 덜 어리석게 → 지우기 → 단순화 → 주기 단축 → 자동화입니다.[7] 시험 단계에도 같은 순서를 적용할 수 있습니다 {추론}.",
+          "**숫자로 보기** — 장비당 시험 시간, 시험 장비 고장률, 재시험 비율을 정기적으로 봅니다 {추론}."
+        ]
+      },
+      "how_far": "리드의 최소선은 '이번 분기에 무엇을 바꿨고 그래서 숫자가 어떻게 달라졌나'를 팀 단위로 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 7],
+      "study": ["starbase-tour", "managers-path"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage projects and delegate responsibilities effectively to complete work on time.",
+      "short": "여러 시험 장비 프로젝트를 관리하고, 팀원에게 일을 나눠 맡겨 제때 끝내는 일.",
+      "why": "개발 일정이 빠르고 팀이 이전에 풀지 못한 문제를 다뤄야 한다고 공고가 적었습니다.[1] 리드 혼자 다 만들면 팀의 처리량이 리드 한 사람에 묶입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**나눠 맡기기** — 시험 장비 하나를 하드웨어(배선·지그)·소프트웨어(시험 순서)·검증으로 나누고 각각 한 사람 이름을 붙입니다 {추론}.",
+          "**일정** — 생산 쪽이 그 시험대를 언제부터 쓰는지에서 거꾸로 날짜를 잡습니다 {추론}.",
+          "**같은 단지의 예** — 시험 소프트웨어 리드 공고는 계획을 세우고 중간 목표를 관리하며 검토 회의로 생산에 넘길 시험 시스템의 신뢰성을 확인한다고 적었습니다.[3]"
+        ]
+      },
+      "how_far": "최소선은 팀의 진행 중인 일 목록(누가·언제까지·막힌 것)을 늘 최신으로 두고, 늦어질 일을 먼저 알리는 것입니다 {추론}.",
+      "refs": [1, 3],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "task",
+      "quote": "Determine team goals to effectively implement testing solutions.",
+      "short": "시험 해법을 잘 만들어 내도록 팀의 목표를 정하는 일.",
+      "why": "목표가 없으면 팀원마다 다른 것을 최적화합니다 {추론}. 같은 단지 스타실드 리드 공고들도 팀 목표 설정을 업무로 적었습니다 — 소프트웨어 리드는 그 목표를 '소프트웨어 유지 부담 줄이기'로 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**목표의 꼴** — '새 부품 시험대를 몇 월까지 생산에 넘기기', '시험 장비 탓 재시험 비율 절반으로'처럼 숫자와 날짜가 있는 것 {추론}.",
+          "**생산량에 맞추기** — 같은 회사 스타링크 공장은 2025-12~2026-04 평균 주당 약 70기를 만들었다고 증권 신고서를 인용한 보도가 전합니다.[8] 시험 목표는 이런 생산 속도를 따라가야 합니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 분기 목표 3~5개를 정하고 팀원 각자의 일이 어느 목표에 닿는지 연결해 보이는 것입니다 {추론}.",
+      "refs": [2, 3, 8],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and enforce processes to standardize test system deliverable expectations.",
+      "short": "시험 시스템을 넘길 때 무엇을 갖춰야 하는지 기준을 정하고 지키게 하는 일.",
+      "why": "시험 시스템마다 문서·코드·검증 수준이 다르면 생산 현장에서 쓰는 사람이 매번 다르게 다뤄야 합니다 {추론}. 시험은 비행 전 마지막 방어선이라 같은 단지 소프트웨어 리드 공고는 생산에 넘기기 전 검토 회의를 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**넘김 목록** — 요구 사항 대응표, 배선도, 시험 코드 저장소, 한계표와 그 근거, 운영 절차, 장비 자체 검증 기록 {추론}.",
+          "**형상 관리** — 넘긴 시험 시스템이 어느 도면·어느 코드 버전인지 남깁니다. NASA 시스템 공학 핸드북은 형상 관리를 관리 과정의 하나로 다룹니다.[11]",
+          "**지키게 하기** — 목록을 못 채우면 생산 투입을 미루는 관문을 둡니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 한 장짜리 '시험 시스템 넘김 체크리스트'를 만들고 실제로 그 목록으로 검토해 보는 것입니다 {추론}.",
+      "refs": [3, 11],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop highly reliable autonomous test systems.",
+      "short": "사람이 지켜보지 않아도 혼자 돌아가고 잘 멈추지 않는 시험 시스템을 만드는 일.",
+      "why": "위성을 많이 만들수록 사람이 시험대마다 붙어 있을 수 없습니다 {추론}. 시험 장비가 잘못 멈추면 멀쩡한 위성이 기다리고, 잘못 통과시키면 불량이 우주로 갑니다 {추론}.",
+      "actually": {
+        "items": [
+          "**스스로 판단** — 측정 → 한계 판정 → 다음 단계 진행·중단을 코드가 정합니다 {추론}.",
+          "**고장에 강하게** — 계측기가 잠깐 응답하지 않으면 정해진 횟수만 다시 묻고, 그래도 안 되면 사람을 부릅니다 {추론}.",
+          "**기록** — 왜 멈췄는지가 남아야 나중에 원인을 찾습니다 {추론}.",
+          "**스페이스X 의 방식** — 회사 소프트웨어 엔지니어는 인터뷰에서 자체 CI 와 실제 하드웨어를 엮은 시험을 설명했습니다.[15]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "계측기 응답이 없을 때 정해진 만큼만 다시 묻기",
+          "body": "가상 장비가 처음 두 번 응답하지 않는 경우입니다. 끝없이 기다리지 않고, 다 실패하면 사람을 부르는 것이 '자율'의 기본입니다.",
+          "lang": "python",
+          "code": "import time\n\ndef query(attempt):\n    # 가상 장비: 처음 두 번은 응답이 없다\n    if attempt < 3:\n        raise TimeoutError(\"no response\")\n    return 28.0\n\ndef with_retry(fn, tries=4, wait=0.01):\n    for i in range(1, tries + 1):\n        try:\n            return fn(i), i\n        except TimeoutError as e:\n            print(f\"시도 {i}: {e} -> 재시도\")\n            time.sleep(wait)\n    raise RuntimeError(\"장비 응답 없음 - 사람 호출\")\n\nvalue, n = with_retry(query)\nprint(f\"값 {value} (시도 {n}번째)\")\n# 시도 1: no response -> 재시도\n# 시도 2: no response -> 재시도\n# 값 28.0 (시도 3번째)"
+        }
+      ],
+      "how_far": "최소선은 밤새 돌려도 사람 손 없이 끝나고, 멈추면 이유가 기록에 남는 시험 순서 하나입니다 {추론}.",
+      "refs": [15],
+      "study": ["pyvisa", "so-space-testing"]
+    },
+    {
+      "section": "task",
+      "quote": "Own all aspects of test development, including requirements evaluation, system development, subsystem testing, and factory integration.",
+      "short": "요구 사항 검토부터 시험 장비 개발, 부분 시험, 공장에 설치하기까지 시험 개발 전부를 책임지는 일.",
+      "why": "시험 장비를 누가 처음부터 끝까지 책임지느냐가 흐려지면 공장 설치 단계에서 문제가 떠돕니다 {추론}. 우주 시험 기준은 인증 시험(설계 확인)과 인수 시험(비행 장비 제작 불량 거르기)을 나누는데, 생산 시험대는 주로 인수 시험을 돌립니다.[9] {추론}",
+      "actually": {
+        "items": [
+          "**요구 사항 검토** — 부품의 요구 사항 하나하나를 '무엇으로 어떻게 재나'로 바꿉니다. NASA 핸드북은 시험·분석·검사·시연 중 하나로 검증 방법을 정하라고 합니다.[11]",
+          "**시스템 개발** — 전원·계측기·배선·지그·소프트웨어를 묶어 시험대를 만듭니다.[1]",
+          "**부분 시험** — 시험대 자체를 기준 장비로 먼저 확인합니다 {추론}.",
+          "**공장 통합** — 생산 라인에 설치하고 작업자가 쓰도록 넘깁니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "요구 사항마다 시험이 붙어 있나 확인",
+          "body": "가상 요구 4개 중 하나에 시험이 없는 것을 찾아냅니다. 요구 사항 검토의 가장 작은 꼴입니다.",
+          "lang": "python",
+          "code": "reqs = {\"R1\": \"버스 전압 27~29.5V\", \"R2\": \"대기 전류 0.65A 이하\",\n        \"R3\": \"명령 응답 100ms 안\", \"R4\": \"통신 재연결 3초 안\"}\ntests = {\"t_bus_voltage\": [\"R1\"], \"t_idle_current\": [\"R2\"], \"t_cmd_latency\": [\"R3\"]}\ncovered = {r for rs in tests.values() for r in rs}\nfor r, text in reqs.items():\n    print(r, text, \"->\", \"시험 있음\" if r in covered else \"시험 없음\")\n# R1 버스 전압 27~29.5V -> 시험 있음\n# R2 대기 전류 0.65A 이하 -> 시험 있음\n# R3 명령 응답 100ms 안 -> 시험 있음\n# R4 통신 재연결 3초 안 -> 시험 없음"
+        }
+      ],
+      "flows": [
+        {
+          "caption": "시험 장비 하나가 생산에 들어가기까지(보통 이런 순서 {추론})",
+          "steps": [
+            "부품 설계 · 설계 팀이 요구 사항을 냄",
+            "요구 사항 검토 · 무엇을 어떻게 잴지 정함",
+            "시험대 개발 · 전원·계측·배선·소프트웨어",
+            "부분 시험 · 시험대를 기준 장비로 확인",
+            "공장 통합 · 라인 설치·작업자 교육",
+            "유지 · 설계가 바뀌면 시험도 바꿈"
+          ],
+          "mine_from": 1
+        }
+      ],
+      "how_far": "최소선은 요구 사항 → 시험 항목 → 결과 기록이 한 줄로 이어지는 대응표를 갖고, 빈칸이 없게 지키는 것입니다 {추론}.",
+      "refs": [1, 9, 11],
+      "study": ["nasa-seh", "smc016"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with teams, lead projects, and continuously drive improvement in hardware testing.",
+      "short": "여러 팀과 함께 프로젝트를 이끌고, 하드웨어 시험 방식을 계속 개선하는 일.",
+      "why": "시험에서 걸린 문제의 원인은 설계·제작·시험 장비 어디에나 있어서 한 팀이 닫을 수 없습니다 {추론}. 같은 스타실드 통합·시험 비리드 공고도 기계·전기 설계, 품질, 생산 팀과 함께 시험 문제를 푼다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**개선의 예** — 손으로 하던 연결 확인을 자동화, 오래 걸리는 단계를 병렬로, 쓸모없어진 중간 검사를 빼기 {추론}.",
+          "**지우기** — 회사 대표는 원인을 다 찾은 뒤에도 남겨 둔 중간 검사가 라인 속도를 잡아먹고 멀쩡한 부품까지 떨어뜨린 예를 들었습니다.[7]"
+        ]
+      },
+      "how_far": "최소선은 개선 하나마다 '전·후 시험 시간이나 오판 비율'을 숫자로 남기는 것입니다 {추론}.",
+      "refs": [5, 7],
+      "study": ["starbase-tour"]
+    },
+    {
+      "section": "task",
+      "quote": "Create modular, reusable software in Python to automate manufacturing processes and tests.",
+      "short": "생산 공정과 시험을 자동화하는 파이썬 코드를 부품처럼 갈아 끼워 다시 쓸 수 있게 짜는 일.",
+      "why": "부품 종류마다 시험 코드를 처음부터 짜면 고칠 곳이 부품 수만큼 늘어납니다 {추론}. 같은 단지 시험 소프트웨어 리드 공고는 팀 목표를 '소프트웨어 유지 부담 줄이기'로 적었고, 파이썬 모듈식·재사용 코드를 업무로 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**장비 감싸기** — 전원 공급기·멀티미터를 같은 꼴의 클래스로 감싸면 제조사가 바뀌어도 시험 순서는 그대로입니다 {추론}. 계측기 조종은 보통 PyVISA 로 합니다.[12]",
+          "**시험 단계 함수** — '측정하고 한계로 판정'을 한 함수로 두고 부품마다 한계표만 바꿉니다 {추론}.",
+          "**클래스** — 공통 부분은 부모 클래스, 장비별 차이는 자식 클래스에서 다시 정의합니다.[17]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "장비를 같은 꼴로 감싸 시험 단계를 다시 쓰기",
+          "body": "가상 전원 공급기 두 대에 같은 시험 단계를 돌립니다. 장비가 늘어도 step_measure 는 고치지 않습니다.",
+          "lang": "python",
+          "code": "class Instrument:\n    def __init__(self, name): self.name = name\n    def read(self, what): raise NotImplementedError\n\nclass FakePSU(Instrument):\n    def __init__(self, name, volts): super().__init__(name); self.v = volts\n    def read(self, what): return {\"volt\": self.v, \"amp\": 0.52}[what]\n\ndef step_measure(inst, what, lo, hi):\n    v = inst.read(what)\n    return (what, v, \"PASS\" if lo <= v <= hi else \"FAIL\")\n\n# 같은 시험 단계를 다른 장비·다른 한계로 다시 쓴다\nfor psu in (FakePSU(\"bench-A\", 28.1), FakePSU(\"bench-B\", 26.4)):\n    print(psu.name, step_measure(psu, \"volt\", 27.0, 29.5))\n# bench-A ('volt', 28.1, 'PASS')\n# bench-B ('volt', 26.4, 'FAIL')"
+        }
+      ],
+      "level": {
+        "basic": "함수·클래스로 장비와 시험 단계를 나누고, CSV 로 결과를 남기는 정도",
+        "work": "실제 계측기를 PyVISA 로 조종하고, 장비·시험 단계·한계표를 따로 바꿀 수 있게 짜는 정도",
+        "team": "여러 시험대가 같이 쓰는 라이브러리를 설계하고 팀원 코드를 검토하는 정도 {추론}"
+      },
+      "how_far": "리드라도 이 줄은 손으로 하는 일입니다 — 남이 짠 시험 코드를 읽고 구조를 바로잡을 수 있어야 합니다 {추론}.",
+      "refs": [3, 12, 17],
+      "study": ["jump2py", "py-classes", "pyvisa"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate directly with the design and manufacturing engineers to validate flight hardware.",
+      "short": "설계·제조 엔지니어와 직접 붙어 실제로 날아갈 장비가 제대로 만들어졌는지 확인하는 일.",
+      "why": "시험 결과가 기준을 벗어나면 장비가 나쁜지, 설계가 빡빡한지, 시험이 틀렸는지를 설계·제조와 같이 가려야 합니다 {추론}. 근본 원인을 찾을 때 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정이라고 우주 업계 가이드는 적었습니다.[10]",
+      "actually": {
+        "items": [
+          "**설계와** — 한계값의 근거를 묻고, 측정이 어려운 요구는 바꿔 달라고 합니다 {추론}.",
+          "**제조와** — 시험 실패가 특정 공정·작업자·부품 묶음에 몰리는지 함께 봅니다 {추론}.",
+          "**원인 조사** — 가능한 원인을 펼치고 근거로 하나씩 지웁니다.[10]"
+        ]
+      },
+      "how_far": "최소선은 실패 하나를 '증상·조건·데이터·가설'로 정리해 다른 팀이 바로 판단하게 넘기는 것입니다 {추론}.",
+      "refs": [10],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "task",
+      "quote": "Actively maintain tests that support rapid design iteration of flight hardware and software.",
+      "short": "비행 장비의 설계·소프트웨어가 자주 바뀌어도 시험이 따라가도록 계속 손보는 일.",
+      "why": "공고는 개발 일정이 빠르다고 적었습니다.[1] 설계가 바뀌었는데 시험이 그대로면, 시험이 새 설계를 불량으로 떨어뜨리거나 새 결함을 놓칩니다 {추론}.",
+      "actually": {
+        "items": [
+          "**한계표 갱신** — 설계 변경에 맞춰 한계값을 바꾸고 근거와 적용 시작 일련번호를 남깁니다 {추론}.",
+          "**회귀 시험** — 시험 코드를 고칠 때마다 정답을 아는 경우들로 판정이 그대로인지 확인합니다. pytest 의 매개변수화가 그 도구입니다.[13]",
+          "**같은 팀의 예** — 비리드 공고는 지속 통합 회귀 시험 체계를 만들고 지키는 일을 적었습니다.[5]"
+        ]
+      },
+      "how_far": "최소선은 시험 코드 저장소에 경계값 시험이 붙어 있고, 코드를 올릴 때마다 자동으로 도는 것입니다 {추론}.",
+      "refs": [1, 5, 13],
+      "study": ["pytest-param"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop test infrastructure that enables scaling to large numbers of devices under test.",
+      "short": "시험할 장비(DUT)가 수십·수백 대로 늘어도 버티는 시험 기반을 만드는 일.",
+      "why": "스타링크 공장은 주당 약 70기를 만든다고 보도됐습니다.[8] 스타실드는 스타링크 기술을 바탕으로 한 사업이라[6] 위성 한 대가 아니라 같은 부품 여러 개를 줄지어 시험합니다 {추론}. DUT(device under test)는 시험 중인 장비를 뜻합니다.",
+      "actually": {
+        "items": [
+          "**동시에 여러 대** — 시험대 슬롯 수만큼 장비를 같이 돌리고 장비별로 따로 판정합니다 {추론}.",
+          "**기다림이 많은 일** — 계측기 응답을 기다리는 시간이 길어서 비동기 처리(asyncio)로 여러 대를 한 프로그램에서 돌릴 수 있습니다.[18]",
+          "**시험 코드 자체도** — 회귀 시험이 많아지면 pytest-xdist 로 여러 CPU 에 나눠 돌립니다.[14]",
+          "**결과 모으기** — 일련번호별 결과를 한곳에 모아 실패가 몰리는 곳을 봅니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "슬롯 8개 시험대로 50대 돌리기",
+          "body": "가상 장비 50대를 동시에 8대씩만 시험합니다. 세마포어가 시험대 슬롯 수 역할을 합니다.",
+          "lang": "python",
+          "code": "import asyncio, random\nrandom.seed(7)\n\nasync def test_dut(sn):\n    await asyncio.sleep(random.uniform(0.01, 0.03))  # 장비 응답 기다림(가상)\n    return sn, \"FAIL\" if sn % 17 == 0 else \"PASS\"\n\nasync def main(n, limit):\n    sem = asyncio.Semaphore(limit)  # 시험대 슬롯 수\n    async def run(sn):\n        async with sem:\n            return await test_dut(sn)\n    res = await asyncio.gather(*(run(sn) for sn in range(1, n + 1)))\n    fails = [sn for sn, r in res if r == \"FAIL\"]\n    print(f\"{n}대 시험, 슬롯 {limit}개 -> 실패 {len(fails)}대: {fails}\")\n\nasyncio.run(main(50, 8))\n# 50대 시험, 슬롯 8개 -> 실패 2대: [17, 34]"
+        }
+      ],
+      "how_far": "최소선은 장비 한 대용 시험 순서를 고치지 않고 N 대로 늘릴 수 있는 구조와, 장비별 결과를 한 표로 모으는 것입니다 {추론}.",
+      "refs": [6, 8, 14, 18],
+      "study": ["py-asyncio", "pytest-xdist"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in electrical engineering, physics or another engineering discipline.",
+      "short": "전기공학·물리학이나 다른 공학 분야의 학사 학위.",
+      "why": "전기 시험 장비를 이끌려면 회로·측정의 기초가 필요해서입니다 {추론}. 공고 소개는 팀이 전기·RF·소프트웨어 해법을 만든다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**'다른 공학'** — 전기·물리 밖의 공학 전공도 받습니다.[1] 같은 단지 시험 소프트웨어 리드 공고는 컴퓨터과학도 적었습니다.[3]"
+        ]
+      },
+      "how_far": "공학 학사면 문은 열립니다.[1] 전기 전공이 아니라면 회로·측정 기초를 따로 보여 줄 거리가 있으면 좋습니다 {추론}.",
+      "refs": [1, 3],
+      "study": ["aoe", "ni-meas"]
+    },
+    {
+      "section": "qualification",
+      "quote": "2+ years of professional experience in testing or hardware development.",
+      "short": "시험이나 하드웨어 개발 현업 경력 2년 이상.",
+      "why": "리드는 팀원이 만든 시험 장비를 검토해야 해서 직접 해 본 경력이 필요합니다 {추론}. 같은 단지 항전 시험 리드 공고는 이 줄을 '항공우주·자동차·항공기·선박 조립품의 설계·제작 경력'으로 적었는데, 이 공고는 '시험 또는 하드웨어 개발'로 적었습니다.[1][2]",
+      "actually": {
+        "items": [
+          "**인정될 만한 경력** — 전자 장비 시험 엔지니어, 생산 시험 자동화, 하드웨어 설계 {추론}.",
+          "**소프트웨어 출신** — 하드웨어 시험 자동화 경력이면 '시험' 쪽으로 설명할 여지가 있습니다. 웹·앱 경력만으로는 어렵습니다 {추론}."
+        ]
+      },
+      "how_far": "2년은 최소선이고, 우대 줄은 5년 이상의 설계·제작 경험을 적었습니다.[1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of leadership experience leading teams, projects or people.",
+      "short": "팀·프로젝트·사람 중 하나를 이끈 경험 1년 이상.",
+      "why": "이 자리는 직접 보고하는 팀원을 둔 리드입니다.[1] 공고는 팀·프로젝트·사람 중 하나면 된다고 적어, 정식 관리자 직함이 아니어도 프로젝트를 이끈 경험을 받습니다.[1]",
+      "actually": {
+        "items": [
+          "**프로젝트 리드** — 여러 사람이 참여한 시험 장비 하나를 끝까지 책임진 경험 {추론}.",
+          "**사람 리드** — 신입을 맡아 가르치고 일을 나눠 준 경험 {추론}.",
+          "**관리의 단계** — 사수·기술 리드·팀장으로 갈수록 무엇이 달라지는지는 관리자 경로를 다룬 책이 단계별로 정리합니다.[19]"
+        ]
+      },
+      "how_far": "최소선은 '내가 이끈 일 하나'를 사람 수·기간·결과 숫자로 말할 수 있는 것입니다 {추론}.",
+      "refs": [1, 19],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be available to work extended hours as needed to support mission-critical objectives.",
+      "short": "임무에 꼭 필요한 일정이 있으면 연장 근무를 할 수 있어야 한다는 조건.",
+      "why": "발사·납품 일정이 정해지면 시험이 그 뒤로 밀릴 수 없어서로 보입니다 {추론}. 같은 팀 비리드 공고에도 연장·주말 근무 조건이 있습니다.[5]",
+      "actually": {
+        "items": [
+          "리드는 시험 장비가 멈춘 날 결정을 내려야 하는 사람이라 연장 근무가 더 잦을 수 있습니다 {추론}."
+        ]
+      },
+      "how_far": "조건 줄입니다. 일정이 몰리는 시기와 평소의 차이를 면접에서 물어보는 편이 좋습니다 {추론}.",
+      "refs": [5]
+    },
+    {
+      "section": "qualification",
+      "quote": "An active clearance may provide the opportunity for you to work on sensitive SpaceX missions; if so, you will be subject to pre-employment drug and random drug and alcohol testing.",
+      "short": "보안 인가가 있으면 민감한 임무에 참여할 수 있고, 그 경우 입사 전·불시 약물·알코올 검사를 받는다는 안내.",
+      "why": "스타실드는 국가 안보 사업이라[6] 기밀 임무에 들어가는 사람에게 조건이 붙습니다.[1] 공고는 인가를 가진 사람이 기밀 사업에 정식 투입되면 기본급의 10%(연 최대 2만 달러)를 더 준다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**필수 아님** — 이 공고는 인가를 자격 조건으로 두지 않았습니다.[1]",
+          "**검사** — 민감 임무에 들어가면 입사 전 약물 검사와 불시 약물·알코올 검사를 받습니다.[1]"
+        ]
+      },
+      "how_far": "안내 줄입니다. 인가가 없어도 지원할 수 있습니다.[1]",
+      "refs": [1, 6]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+      "why": "우주·방산 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[22]",
+      "actually": {
+        "items": [
+          "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+          "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+        ]
+      },
+      "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+      "refs": [1, 22]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+      "why": "미국 연방 정부와 계약하는 회사는 고용 평등·적극 고용 의무를 집니다.[27]",
+      "actually": {
+        "items": [
+          "지원 자격이 아니라 회사의 약속입니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [1, 27]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+      "why": "연방 계약 회사의 참전 군인·장애인 적극 고용 의무에 따른 안내입니다.[27]",
+      "actually": {
+        "items": [
+          "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다.[1]"
+        ]
+      },
+      "how_far": "준비할 것은 없습니다.",
+      "refs": [1, 27]
+    },
+    {
+      "section": "preference",
+      "quote": "5+ years of professional design and/or hands-on manufacturing experience.",
+      "short": "설계나 손으로 만드는 제작 현업 경력 5년 이상이면 우대.",
+      "why": "필수는 2년이고 5년은 우대입니다.[1] 회사 대표는 생산 체계를 만드는 데 드는 노력이 제품 설계보다 10~100배 크다고 말했습니다 — 실제로 만들어 본 경력을 무겁게 보는 이유로 읽힙니다.[7] {추론}",
+      "actually": {
+        "items": [
+          "**설계** — 전자 장비·시험 장비를 설계한 경력 {추론}.",
+          "**제작** — 생산 라인에서 직접 조립·시험·재작업을 다뤄 본 경력 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 5년이 안 되면 맡았던 장비의 수·규모로 깊이를 보이면 됩니다 {추론}.",
+      "refs": [1, 7]
+    },
+    {
+      "section": "preference",
+      "quote": "3+ years of prior leadership experience leading teams, projects or people.",
+      "short": "팀·프로젝트·사람을 이끈 경험이 3년 이상이면 우대.",
+      "why": "필수 1년보다 긴 리드 경험을 우대합니다.[1] 같은 스타실드 통합·시험 리드 공고도 3년 이상을 우대로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "**3년이면 보이는 것** — 사람을 뽑고, 키우고, 성과가 낮은 사람과 이야기하고, 떠나는 사람을 대신한 경험 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 이끈 기간보다 이끈 결과(팀이 낸 숫자)를 먼저 말하는 편이 낫습니다 {추론}.",
+      "refs": [1, 4],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "preference",
+      "quote": "Master's degree in engineering or related discipline.",
+      "short": "공학이나 관련 분야 석사 학위가 있으면 우대.",
+      "why": "필수는 학사이고 석사는 우대입니다.[1] 같은 팀 비리드 공고와 같은 단지 통합·시험 리드 공고도 공학 석사를 우대로 적었습니다.[4][5]",
+      "actually": {
+        "items": [
+          "공고는 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적었습니다.[1]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 석사가 없으면 현업 경력으로 같은 깊이를 보이면 됩니다 {추론}.",
+      "refs": [1, 4, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience leading a team of diverse individuals.",
+      "short": "배경·전공·경력이 서로 다른 사람들로 이뤄진 팀을 이끈 경험.",
+      "why": "이 팀은 전기·RF·소프트웨어 해법을 같이 만듭니다.[1] 전공이 다른 사람들은 같은 문제를 다른 말로 설명하므로, 리드가 그 사이를 이어야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**다른 전공 잇기** — 전기 엔지니어의 '잡음'과 소프트웨어 엔지니어의 '간헐 실패'가 같은 문제일 때 한 표에 모읍니다 {추론}.",
+          "**같은 문장** — 같은 단지 항전 시험 리드·시험 소프트웨어 리드 공고에도 이 줄이 있습니다.[2][3]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 서로 다른 전공의 팀원과 한 결과물을 낸 사례 하나면 이야기할 거리가 됩니다 {추론}.",
+      "refs": [1, 2, 3],
+      "study": ["managers-path"]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent communication and organizational skills both written and verbal.",
+      "short": "글과 말로 잘 전달하고, 일을 잘 정리·조직하는 능력.",
+      "why": "리드는 설계·제조 엔지니어와 직접 협업하고 팀 목표와 넘김 기준을 정합니다 — 모두 글과 말로 하는 일입니다.[1]",
+      "actually": {
+        "items": [
+          "**글** — 시험 계획, 넘김 기준, 실패 조사 요약 {추론}.",
+          "**말** — 생산 쪽에 '이 장비는 오늘 못 넘긴다'를 근거와 함께 알리기 {추론}.",
+          "**정리** — 진행 중인 여러 시험 장비 프로젝트의 상태를 한눈에 {추론}."
+        ]
+      },
+      "how_far": "최소선은 실패 하나를 한 쪽 요약(무슨 일·영향·원인·다음 할 일)으로 쓰는 것입니다 {추론}.",
+      "refs": [1],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "preference",
+      "quote": "Thorough knowledge of electrical systems.",
+      "short": "전원·배선·신호 같은 전기 계통을 깊이 아는 것.",
+      "why": "이 팀의 시험 장비는 위성 부품에 전기를 넣고 재는 장비입니다.[1] 시험이 이상할 때 장비 불량인지 측정 잘못인지 가르려면 전기를 알아야 합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**전원** — 전압·전류·돌입 전류·보호 회로 {추론}.",
+          "**측정** — 접지 루프·잡음·샘플링 같은 측정 기초는 데이터 수집 장비 회사가 정리한 입문 자료가 있습니다.[16]",
+          "**회로 읽기** — 회로도에서 신호가 어디를 지나는지 따라갑니다 {추론}. 실제 회로 위주의 교과서로 「The Art of Electronics」가 널리 쓰입니다.[28]"
+        ]
+      },
+      "how_far": "우대 줄이지만 팀원의 설계를 검토하려면 사실상 필요합니다 {추론}.",
+      "refs": [1, 16, 28],
+      "study": ["aoe", "ni-meas"]
+    },
+    {
+      "section": "preference",
+      "quote": "Thorough knowledge of computer architecture and networks.",
+      "short": "컴퓨터 구조(CPU·메모리·버스)와 네트워크를 깊이 아는 것.",
+      "why": "시험 장비는 컴퓨터가 계측기·시험 대상과 USB·이더넷 등으로 대화하는 체계입니다 {추론}. 같은 단지 시험 소프트웨어 리드 공고는 GPIB·USB·VISA·TCP/IP·VLAN·CAN·SPI·I2C 같은 인터페이스 지식을 우대로 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**컴퓨터 구조** — 시험 대상 보드의 프로세서·메모리·버스가 어떻게 이어지는지 알아야 어느 시험이 무엇을 건드리는지 압니다 {추론}. 대표 교과서는 패터슨·헤네시의 「Computer Organization and Design」입니다.[20]",
+          "**네트워크** — 시험대 여러 대와 계측기가 이더넷·VLAN 으로 묶이면 주소·대역폭·끊김이 시험 실패로 보입니다 {추론}. 계층별 입문은 쿠로즈·로스의 「Computer Networking」입니다.[21]",
+          "**계측기 연결** — PyVISA 는 GPIB·RS232·USB·이더넷 계측기를 같은 방식으로 다룹니다.[12]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 '시험이 멈췄는데 네트워크 탓인가 장비 탓인가'를 패킷·로그로 가를 수 있는 것입니다 {추론}.",
+      "refs": [3, 12, 20, 21],
+      "study": ["patterson-hennessy", "kurose-ross", "pyvisa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Creative approach to problem solving, exceptional analytical skills and engineering fundamentals.",
+      "short": "문제를 새로운 방식으로 풀고, 분석을 잘하며, 공학 기초가 탄탄한 것.",
+      "why": "공고는 팀이 이전에 풀지 못했거나 알려지지 않은 문제를 빠르게 파고들어야 한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**분석** — 시험 데이터에서 실패가 특정 조건에 몰리는지 찾습니다 {추론}.",
+          "**기초** — 측정값이 이상할 때 '물리적으로 말이 되나'부터 따집니다 {추론}.",
+          "**함정** — 첫 가설에 매달리지 않습니다. 원인 조사 가이드가 경계하는 것입니다.[10]"
+        ]
+      },
+      "how_far": "면접에서 '정답이 없던 문제를 어떻게 좁혔나'를 숫자와 함께 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 10],
+      "study": ["aero-rca"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience developing, debugging, and deploying electrical test systems that have been used in real-world applications/projects.",
+      "short": "실제 현장에서 쓰인 전기 시험 시스템을 만들고, 고치고, 배치해 본 경험.",
+      "why": "이 자리의 일 그 자체입니다 — 위성 하드웨어를 개발·생산·인증하는 시험 시스템을 설계·개발·유지합니다.[1]",
+      "actually": {
+        "items": [
+          "**만들기** — 전원·계측·배선·소프트웨어를 묶은 시험대 {추론}.",
+          "**고치기** — 시험대가 엉뚱한 실패를 낼 때 장비 쪽 원인을 찾기 {추론}.",
+          "**배치** — 생산 라인에 설치하고 작업자가 쓰게 넘기기 {추론}.",
+          "**같은 회사의 예** — 같은 팀 비리드 공고는 위성 시험용 전기 지상 지원 장비 설계·검증을 업무로 적었습니다.[5]"
+        ]
+      },
+      "how_far": "우대 줄입니다. 연구실·학생 팀에서 만든 시험 장비라도 '실제로 누가 몇 번 썼나'를 말할 수 있으면 이야기할 거리가 됩니다 {추론}.",
+      "refs": [1, 5],
+      "study": ["ni-meas", "pyvisa"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements.",
+      "short": "요구 사항이 자주 바뀌는 환경에서도 흔들리지 않고 일하는 능력.",
+      "why": "공고는 요구가 계속 바뀌는 여러 분야가 섞인 환경이라고 적었습니다.[1] 회사 대표는 요구 사항을 먼저 의심하고 지우라고 말했습니다 — 바뀌는 것이 기본값인 회사입니다.[7]",
+      "actually": {
+        "items": [
+          "**바뀌어도 버티는 구조** — 한계표·시험 순서를 코드와 떼어 두면 요구가 바뀌어도 고칠 곳이 적습니다 {추론}.",
+          "**우선순위 다시 잡기** — 새 요구가 들어오면 지금 하던 일 중 무엇을 미룰지 팀에 분명히 알립니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 요구가 중간에 바뀐 프로젝트를 어떻게 끝냈는지 구체적으로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 7]
+    }
+  ],
+  "resources": [
+    {
+      "id": "starbase-tour",
+      "title": "Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+      "by": "Everyday Astronaut · 2021",
+      "kind": "video",
+      "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "회사 대표가 직접 말한 5단계(요구 사항 의심 → 지우기 → 단순화 → 주기 단축 → 자동화). 업무 '계속 개선'과 '시험 방식 개선'의 회사 기준."
+    },
+    {
+      "id": "managers-path",
+      "title": "개발 7년차, 매니저 1일차 (원서 The Manager's Path)",
+      "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+      "kind": "book",
+      "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+      "lang": "ko",
+      "level": "실무",
+      "why": "사수·기술 리드·팀장으로 갈수록 할 일이 어떻게 바뀌나. 자격 '리드 경험 1년'과 업무 '일 나눠 맡기기·팀 목표'를 처음 잡을 때."
+    },
+    {
+      "id": "nasa-seh",
+      "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)",
+      "by": "NASA · 2016",
+      "kind": "doc",
+      "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "요구 사항마다 검증 방법을 정하는 법과 형상 관리. 업무 '요구 사항 검토부터 공장 통합까지'와 '넘김 기준 표준화'."
+    },
+    {
+      "id": "smc016",
+      "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+      "by": "미 공군 우주미사일체계센터 · 2014",
+      "kind": "doc",
+      "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "인증 시험과 인수 시험이 무엇을 가르는지 정의한 공개 기준. 생산 시험대가 어느 시험을 돌리는지 이해할 때."
+    },
+    {
+      "id": "aero-rca",
+      "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)",
+      "by": "The Aerospace Corporation · 2014",
+      "kind": "doc",
+      "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "우주 업계용 근본 원인 조사 가이드. 업무 '설계·제조와 비행 장비 검증'과 우대 '분석 능력'."
+    },
+    {
+      "id": "jump2py",
+      "title": "점프 투 파이썬",
+      "by": "박응용 · 위키독스",
+      "kind": "book",
+      "url": "https://wikidocs.net/book/1",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 업무 '파이썬 자동화'의 첫걸음."
+    },
+    {
+      "id": "py-classes",
+      "title": "파이썬 자습서 9. 클래스",
+      "by": "Python 공식 문서(한국어)",
+      "kind": "doc",
+      "url": "https://docs.python.org/ko/3/tutorial/classes.html",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "why": "클래스·상속·메서드 재정의. 업무 '모듈식·재사용 파이썬'에서 장비를 같은 꼴로 감쌀 때."
+    },
+    {
+      "id": "py-asyncio",
+      "title": "asyncio — 비동기 I/O",
+      "by": "Python 공식 문서(한국어)",
+      "kind": "doc",
+      "url": "https://docs.python.org/ko/3/library/asyncio.html",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "why": "기다림이 긴 장비 여러 대를 한 프로그램에서 돌리는 법. 업무 '많은 DUT 로 늘리기'."
+    },
+    {
+      "id": "pyvisa",
+      "title": "PyVISA: Control your instruments with Python",
+      "by": "PyVISA 프로젝트",
+      "kind": "doc",
+      "url": "https://pyvisa.readthedocs.io/en/latest/",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 업무 '자율 시험 시스템'과 '재사용 시험 코드'."
+    },
+    {
+      "id": "pytest-param",
+      "title": "How to parametrize fixtures and test functions (pytest 문서)",
+      "by": "pytest 프로젝트",
+      "kind": "doc",
+      "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "한 시험 함수를 여러 입력으로 돌리는 법. 업무 '빠른 설계 반복을 따라가는 시험 유지'의 회귀 시험."
+    },
+    {
+      "id": "pytest-xdist",
+      "title": "pytest-xdist — Running tests across multiple CPUs",
+      "by": "pytest-dev",
+      "kind": "doc",
+      "url": "https://pytest-xdist.readthedocs.io/en/stable/distribution.html",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "why": "시험이 많아지면 여러 CPU 에 나눠 돌리기. 업무 '많은 DUT 로 늘리기'의 소프트웨어 쪽."
+    },
+    {
+      "id": "so-space-testing",
+      "title": "Testing software so it's reliable enough for space",
+      "by": "Stack Overflow Blog · 2021",
+      "kind": "doc",
+      "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "스페이스X 소프트웨어 엔지니어가 말한 자체 CI·실제 하드웨어를 엮은 시험. 업무 '자율 시험 시스템'의 회사 쪽 그림."
+    },
+    {
+      "id": "ni-meas",
+      "title": "Measurement Fundamentals",
+      "by": "NI",
+      "kind": "doc",
+      "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "접지 루프·잡음·샘플링 같은 측정 기초. 우대 '전기 계통 지식'과 '전기 시험 시스템 경험'."
+    },
+    {
+      "id": "aoe",
+      "title": "The Art of Electronics (3rd ed.)",
+      "by": "Paul Horowitz · Winfield Hill · Cambridge University Press · 2015",
+      "kind": "book",
+      "url": "https://www.cambridge.org/9780521809269",
+      "lang": "en",
+      "level": "실무",
+      "why": "전원·신호·잡음·접지를 실제 회로로. 우대 '전기 계통을 깊이'와, 전기 전공이 아닌 사람이 자격 '공학 학사'의 바탕을 채울 때."
+    },
+    {
+      "id": "patterson-hennessy",
+      "title": "Computer Organization and Design RISC-V Edition (2nd ed.)",
+      "by": "David A. Patterson · John L. Hennessy · Morgan Kaufmann(Elsevier) · 2020",
+      "kind": "book",
+      "url": "https://shop.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6",
+      "lang": "en",
+      "level": "실무",
+      "why": "프로세서·메모리·입출력이 어떻게 이어지나. 우대 '컴퓨터 구조를 깊이'."
+    },
+    {
+      "id": "kurose-ross",
+      "title": "Computer Networking: A Top-Down Approach (8th ed.)",
+      "by": "James F. Kurose · Keith W. Ross · Pearson · 2020",
+      "kind": "book",
+      "url": "https://www.pearson.com/en-us/subject-catalog/p/computer-networking/P200000003334/9780135928615",
+      "lang": "en",
+      "level": "실무",
+      "why": "응용에서 링크까지 계층별 네트워크. 우대 '네트워크를 깊이'와 시험대·계측기가 이더넷으로 묶일 때의 문제."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 신분 조건과 경력(시험·하드웨어 2년, 리드 1년)이 나에게 맞는지 판단한다.",
+      "task": "공고의 자격 줄을 '신분·학력·시험 경력·리드 경험' 네 칸으로 나눠 내 상황을 적고, 리드 경험은 사람 수·기간·결과 숫자로 한 줄씩 써 본다.",
+      "resources": ["managers-path"]
+    },
+    {
+      "title": "재사용되는 시험 코드",
+      "time": "2~3주",
+      "goal": "장비·시험 단계·한계표를 따로 바꿀 수 있는 파이썬 시험 라이브러리를 만든다.",
+      "task": "가상 전원 공급기·멀티미터 클래스를 같은 꼴로 감싸고, '측정 → 한계 판정 → CSV 기록' 단계를 함수로 둔다. 한계표는 따로 파일로 두고, 장비가 응답하지 않으면 정해진 만큼만 다시 묻게 한다.",
+      "resources": ["jump2py", "py-classes", "pyvisa", "ni-meas"]
+    },
+    {
+      "title": "많은 장비로 늘리기",
+      "time": "1~2주",
+      "goal": "한 대용 시험 순서를 고치지 않고 수십 대로 늘리고, 시험 코드 자체를 자동으로 검사한다.",
+      "task": "asyncio 로 가상 장비 50대를 슬롯 8개 시험대에서 돌려 일련번호별 결과표를 만든다. 판정 함수에 경계값 시험 20개를 pytest 매개변수화로 붙이고 xdist 로 나눠 돌린다.",
+      "resources": ["py-asyncio", "pytest-param", "pytest-xdist", "so-space-testing"]
+    },
+    {
+      "title": "요구 사항에서 공장까지",
+      "time": "2~3주",
+      "goal": "가상 부품 하나의 요구 사항 대응표와 시험 장비 넘김 기준을 쓴다.",
+      "task": "가상 위성 부품의 요구 사항 10개를 놓고 검증 방법(시험·분석·검사·시연)과 시험 항목을 대응시키고 빈칸을 찾는다. 그 시험대를 생산에 넘길 때의 체크리스트(문서·코드 버전·한계 근거·장비 자체 검증)를 한 장으로 만든다.",
+      "resources": ["nasa-seh", "smc016"]
+    },
+    {
+      "title": "팀을 이끄는 쪽",
+      "time": "2주",
+      "goal": "팀 목표를 숫자로 세우고, 실패 하나를 원인까지 좁힌 요약을 쓴다.",
+      "task": "가상의 시험팀(4명) 분기 목표 3개와 사람별 담당을 표로 만든다. 가상 시험 실패 하나를 고장 원인 후보 → 지운 근거 → 남은 원인 → 다음 할 일로 한 쪽에 쓴다. 회사 대표의 5단계로 시험 단계 하나를 지울 수 있는지 따져 본다.",
+      "resources": ["managers-path", "aero-rca", "starbase-tour", "aoe", "patterson-hennessy", "kurose-ross"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **연 16만 5천~23만 달러**(리드 등급 하나)가 적혀 있다 — 같은 단지 항전 시험 리드와 같고, 같은 팀 비리드 자리(11만 5천~17만 달러)보다 높다",
+    "rows": [
+      {
+        "label": "공고 표기 연봉 · Lead",
+        "value": "연 $165,000 ~ $230,000",
+        "basis": "공고 · 2026년",
+        "note": "호손 근무 기준 기본급. 등급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+      },
+      {
+        "label": "보안 인가 수당",
+        "value": "기본급의 10%, 연 최대 $20,000",
+        "basis": "공고 · 2026년",
+        "note": "유효한 인가를 가진 사람이 기밀 사업에 정식 투입될 때 [1]"
+      },
+      {
+        "label": "같은 단지 Lead Avionics Test Engineer (Starshield)",
+        "value": "연 $165,000 ~ $230,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "업무 11줄이 이 공고와 같은 부품 시험 리드 [2]"
+      },
+      {
+        "label": "같은 단지 Lead Software Engineer, Components Test (Starshield)",
+        "value": "연 $165,000 ~ $265,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "시험 소프트웨어 리드 [3]"
+      },
+      {
+        "label": "같은 단지 Lead Integration & Test Engineer (Starshield)",
+        "value": "연 $155,000 ~ $215,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "위성 제조 시설·공정 쪽 통합·시험 리드 [4]"
+      },
+      {
+        "label": "같은 팀 Avionics Integration & Test Engineer (Starshield) · 비리드",
+        "value": "연 $115,000 ~ $170,000 (Level 1~2)",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "L1 $115k~140k, L2 $135k~170k [5]"
+      }
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다(2023년부터) — 그래서 숫자가 있다 [23]. 공고는 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 스페이스X 전 직원 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 회사 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법 기준 이상)" },
+      { "name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "인가 수당", "detail": "유효한 인가 보유자가 기밀 사업에 투입되면 기본급 10%(연 최대 $20,000)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다. 같은 단지 다른 공고에도 같은 문구가 있다 [5]."
+  },
+  "location": {
+    "name": "SpaceX 호손 단지",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [26]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [24]. 공고 근무지는 'Hawthorne, CA'다 [1]. 2026년 증권 신고서는 회사 주소를 텍사스 스타베이스(1 Rocket Road, Starbase, TX 78521)로 적었다 [25]."
+  },
+  "fit": {
+    "good": [
+      "시험 장비를 직접 만들어 본 뒤 이제 그런 장비를 만드는 사람들을 이끌고 싶은 사람[1]",
+      "전기와 파이썬을 둘 다 다루며 '손 안 대도 도는 시험'을 만드는 데서 보람을 느끼는 사람[1]",
+      "같은 시험을 수십·수백 대로 늘리는 규모 문제가 재미있는 사람[1][8]",
+      "요구 사항을 의심하고 필요 없는 단계를 지우는 방식이 맞는 사람[7]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][22]",
+      "시험·하드웨어 경력 2년과 리드 경험 1년이 필수라 신입·순수 소프트웨어 경력으로는 문이 좁다[1]",
+      "연장 근무 조건이 있다[1]",
+      "개발 일정이 빠르고 요구가 자주 바뀐다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "시험대가 밤사이 계측기 응답 없음으로 세 번 멈췄습니다. 시험 시스템을 어떻게 바꾸겠어요?", "a": "업무 '신뢰성 높은 자율 시험 시스템'.[1][15]" },
+    { "q": "시험할 부품이 주당 10개에서 200개로 늘어납니다. 시험 기반에서 무엇부터 바꾸겠어요?", "a": "업무 '많은 DUT 로 늘리기'.[1][8]" },
+    { "q": "팀원이 만든 시험 장비를 생산에 넘기기 전에 무엇을 확인하겠어요?", "a": "업무 '넘김 기준 표준화'와 '요구 사항 검토부터 공장 통합까지'.[1][11]" },
+    { "q": "설계가 바뀌어 시험 한계값 절반이 맞지 않게 됐습니다. 팀 일을 어떻게 다시 나누겠어요?", "a": "업무 '일 나눠 맡기기'와 '빠른 설계 반복을 따라가는 시험'.[1]" },
+    { "q": "이끈 팀이나 프로젝트 하나를 사람 수·기간·결과 숫자로 말해 주세요.", "a": "자격 '리드 경험 1년'과 우대 '3년 이상'.[1]" }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX Careers · Lead Avionics Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8818984002?gh_jid=8818984002", "kind": "posting", "date": "2026-12-12", "note": "그린하우스 원문(영문, API 로 읽음, 2026-12-12 갱신) — 위성을 개발·생산·인증하는 하드웨어 시험 시스템 팀의 한 갈래를 이끄는 리드, 직접 보고하는 팀원이 전기·RF·소프트웨어 해법을 만듦, 업무 11줄·자격 3줄·우대 10줄·추가 조건, 연봉 $165k~230k, 인가 수당 10%(최대 $20k), 보상·복지 문구, ITAR" },
+    { "n": 2, "title": "SpaceX Careers · Lead Avionics Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8788215002?gh_jid=8788215002", "kind": "posting", "date": "2026-12-12", "note": "같은 단지 스타실드 부품 시험 팀 리드 — 업무 11줄이 이 공고와 같음, 자격은 항공우주·자동차·항공기·선박 조립품 설계·제작 2년, 우대 '다양한 팀 이끌기', 연봉 $165k~230k(API 로 읽음)" },
+    { "n": 3, "title": "SpaceX Careers · Lead Software Engineer, Components Test (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8827702002?gh_jid=8827702002", "kind": "posting", "date": "2026-12-12", "note": "같은 단지 시험 소프트웨어 리드 — 시험은 비행 전 마지막 방어선, 팀 목표 '소프트웨어 유지 부담 줄이기', 모듈식·재사용 파이썬, 계획·중간 목표·검토 회의로 생산에 넘김, GPIB·USB·VISA·TCP/IP·VLAN·CAN·SPI·I2C 우대, 컴퓨터과학 학사 인정, 연봉 $165k~265k(API 로 읽음)" },
+    { "n": 4, "title": "SpaceX Careers · Lead Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8653850002?gh_jid=8653850002", "kind": "posting", "note": "같은 단지 위성 제조 시설·공정 쪽 통합·시험 리드 — 리드 경험 3년 이상·공학 석사 우대, 연봉 $155k~215k(같은 회사 다른 풀이에서 확인한 값)" },
+    { "n": 5, "title": "SpaceX Careers · Avionics Integration & Test Engineer (Starshield)", "url": "https://boards.greenhouse.io/spacex/jobs/8945224002?gh_jid=8945224002", "kind": "posting", "note": "같은 스타실드 통합·시험 비리드 자리 — 전기 지상 지원 장비 설계·검증, 설계·품질·생산 팀과 협업, 지속 통합 회귀 시험, 연장·주말 근무, 공학 석사 우대, 연봉 L1 $115k~140k·L2 $135k~170k, 같은 복지 문구(같은 회사 다른 풀이에서 확인한 값)" },
+    { "n": 6, "title": "SpaceX · Starshield — Supporting National Security", "url": "https://www.spacex.com/starshield", "kind": "company", "note": "스타링크 기술과 발사 능력을 바탕으로 정부 고객을 위한 지구 관측·통신·탑재체 호스팅. 이 공고 소개 문단도 같은 설명" },
+    { "n": 7, "title": "Everyday Astronaut · Starbase Tour with Elon Musk [PART 1 // Summer 2021]", "url": "https://www.youtube.com/watch?v=t705r8ICkRw", "kind": "company", "date": "2021", "note": "회사 대표 인터뷰 — 제조 체계 설계가 제품 설계보다 10~100배 노력, 5단계(요구 사항 덜 어리석게·지우기·단순화·주기 단축·자동화), 모두가 수석 엔지니어, 양산에서 남겨 둔 중간 검사의 해(같은 회사 다른 풀이에서 자막 전부를 읽고 정리한 내용을 가져옴)" },
+    { "n": 8, "title": "GeekWire · SpaceX is churning out 70 Starlink satellites a week in Redmond", "url": "https://www.geekwire.com/2026/spacex-is-churning-out-70-starlink-satellites-a-week-in-redmond-and-other-tidbits-from-its-ipo-filing/", "kind": "news", "date": "2026", "note": "증권 신고서(S-1) 기준 레드먼드 공장이 2025-12~2026-04 평균 주당 약 70기 생산(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 9, "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "kind": "reference", "date": "2014-09-05", "note": "인증 시험(설계 검증)과 인수 시험(비행 장비 제작 불량 걸러 내기)" },
+    { "n": 10, "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "kind": "reference", "date": "2014", "note": "근본 원인 = 없앴다면 재발을 막았을 원인, 그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정" },
+    { "n": 11, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "요구 사항 검증 방법(시험·분석·검사·시연), 형상 관리, 접점 관리" },
+    { "n": 12, "title": "PyVISA documentation", "url": "https://pyvisa.readthedocs.io/en/latest/", "kind": "reference", "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종하는 VISA 래퍼" },
+    { "n": 13, "title": "pytest · How to parametrize fixtures and test functions", "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html", "kind": "reference", "note": "@pytest.mark.parametrize 로 한 시험 함수를 여러 입력으로 돌림" },
+    { "n": 14, "title": "pytest-xdist · Running tests across multiple CPUs", "url": "https://pytest-xdist.readthedocs.io/en/stable/distribution.html", "kind": "reference", "note": "-n auto 로 CPU 마다 작업자를 띄워 시험을 나눠 돌림, --dist 로 나누는 방식 선택" },
+    { "n": 15, "title": "Stack Overflow Blog · Testing software so it's reliable enough for space", "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/", "kind": "company", "date": "2021-05-11", "note": "스페이스X 소프트웨어 엔지니어 인터뷰 — 자체 CI, 파이썬, 실제 하드웨어를 엮은 시험(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 16, "title": "NI · Measurement Fundamentals", "url": "https://www.ni.com/en/shop/data-acquisition/measurement-fundamentals.html", "kind": "reference", "note": "DAQ 로 전압·전류·온도를 잼, 접지 루프·잡음·샘플링·절연" },
+    { "n": 17, "title": "Python 자습서 · 9. 클래스", "url": "https://docs.python.org/ko/3/tutorial/classes.html", "kind": "reference", "note": "클래스·상속·메서드 재정의" },
+    { "n": 18, "title": "Python 문서 · asyncio — 비동기 I/O", "url": "https://docs.python.org/ko/3/library/asyncio.html", "kind": "reference", "note": "async/await 로 동시에 여러 I/O 작업을 돌리는 표준 라이브러리, Semaphore 로 동시 실행 수 제한" },
+    { "n": 19, "title": "한빛미디어 · 개발 7년차, 매니저 1일차 (카미유 푸르니에, 원서 The Manager's Path)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423", "kind": "reference", "date": "2020", "note": "사수·멘토·팀장·CTO 까지 직책별 관리 기술(서점 소개로 확인)" },
+    { "n": 20, "title": "Elsevier · Computer Organization and Design RISC-V Edition, 2nd ed. (Patterson · Hennessy)", "url": "https://shop.elsevier.com/books/computer-organization-and-design-risc-v-edition/patterson/978-0-12-820331-6", "kind": "reference", "date": "2020-12", "note": "컴퓨터 구조 교과서, 2판에 병렬성·도메인 특화 구조 추가(출판사 페이지 검색 결과로 확인)" },
+    { "n": 21, "title": "Pearson · Computer Networking: A Top-Down Approach, 8th ed. (Kurose · Ross)", "url": "https://www.pearson.com/en-us/subject-catalog/p/computer-networking/P200000003334/9780135928615", "kind": "reference", "date": "2020-07", "note": "하향식·계층별 네트워크 교과서, 8판에 SDN·4G/5G(출판사 페이지 검색 결과로 확인)" },
+    { "n": 22, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의 — 영주권자, 보호 대상자 등" },
+    { "n": 23, "title": "California Labor Code § 432.3", "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)" },
+    { "n": 24, "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D", "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html", "kind": "company", "date": "2022", "note": "증권 발행 신고 — 주소 1 Rocket Road, Hawthorne, California 90250(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 25, "title": "SEC EDGAR · Space Exploration Technologies Corp. S-1/A", "url": "https://sec.gov/Archives/edgar/data/1181412/000162828026040364/spaceexplorationtechnologib.htm", "kind": "company", "date": "2026-06", "note": "증권 신고서 정정 — 주소 1 Rocket Road, Starbase, TX 78521(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 26, "title": "The Center for Land Use Interpretation · Space X Headquarters, California", "url": "https://clui.org/ludb/site/space-x-headquarters", "kind": "reference", "note": "호손 공항 동쪽 끝 건물 무리가 스페이스X 의 주 연구개발·생산 단지" },
+    { "n": 27, "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference", "note": "연방 계약 회사의 고용 평등·적극 고용(참전 군인·장애인) 의무(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 28, "title": "Cambridge University Press · The Art of Electronics, 3rd ed. (Horowitz · Hill)", "url": "https://www.cambridge.org/9780521809269", "kind": "reference", "date": "2015", "note": "실제 회로 위주의 전자 공학 교과서" }
+  ],
+  "caveat": "스페이스X 는 스타실드 시험 시스템의 구조·한계값·시험 코드를 공개하지 않았습니다. 회사 근거는 이 공고와 같은 단지 스타실드 공고 넷, 스타실드 소개 페이지, 회사 대표의 공개 인터뷰(다른 풀이에서 자막을 읽은 것), 회사 엔지니어 인터뷰뿐이고, 요구 사항 검증·인수 시험·원인 조사의 구체 내용은 NASA·미 공군·에어로스페이스 코퍼레이션의 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드의 숫자(전압·장비 수·실패 회차)는 모두 가상입니다. 미국 공고라 연봉은 공고의 기본급만 실었고, 회사 전체 평균 급여 공시는 찾지 못했습니다."
+}
