@@ -1,0 +1,974 @@
+{
+ "id": "spacex-x-ads-serving-software-engineer",
+ "company": "SpaceX",
+ "role": "Software Engineer, Ads Serving",
+ "team": "SpaceXSI · X Ads",
+ "jobs": [
+  "ats-greenhouse:spacex:8967956002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 매출의 대부분이 지나가는 **광고 서빙 백엔드** — 광고 한 칸을 고르고(서빙)·값을 매기고(경매)·예산을 나눠 쓰고(페이싱)·노출과 클릭을 세어 청구하는(이벤트·과금) 서버와 인프라를 만들고 운영합니다.[1]",
+  "env": "X 는 2026년 4월부터 광고 플랫폼을 새로 지어 단계적으로 내놓고 있고[5][6][7], 회사는 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 입니다.[4] 기술 목록은 Go·Python·Rust·C++·Java·Scala 입니다.[1]",
+  "oneline": "**광고 경험보다 '빠르고 안 죽는 서버'를 운영해 본 힘을 보는 경력 2년+ 백엔드 자리.** 같은 팀의 Ads Product 자리[2]가 화면·기능 쪽이라면 여기는 서빙·돈 계산 쪽입니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and operate backend services and infrastructure across the X Ads Platform",
+   "short": "X 광고 플랫폼 아래의 백엔드 서버와 인프라를 설계하고 만들고, 직접 운영까지 하는 일.",
+   "why": "공고는 이 자리가 X 매출의 대부분에 직접 닿는 핵심 백엔드·인프라를 맡는다고 적었고, 그 플랫폼을 새 인프라와 AI 를 가운데 두고 **다시 짓는 중**이라고 했습니다.[1] X 는 2026년 4월 새 광고 관리 도구와 검색·순위 시스템을 내놓으며 전체 플랫폼을 그해 안에 바꾸겠다고 했습니다.[5][7]",
+   "actually": {
+    "intro": "트위터 시절 공개된 글로 본 광고 백엔드의 덩어리입니다(지금 구조는 공개되지 않았다).",
+    "items": [
+     "**광고 서버** — 광고 요청 하나를 받아 후보를 고르고 점수를 매겨 돌려준다. 2020년 글은 이 거대한 한 덩어리(모놀리스)를 제품별 팀이 나눠 맡는 구조로 쪼갰다고 했다.[13]",
+     "**요청 흐름** — 광고 요청이 AdMixer 라는 앞단을 거치고, 광고 서버는 여러 조각(샤드)으로 나뉘어 동시에 계산해 요청 종류에 따라 200~500ms 목표 안에 답한다고 소개됐다(검색 요약으로 확인).[13]",
+     "**지출 집계** — 광고를 내보내기 전에 캠페인 예산을 확인하고, 데이터센터마다 지출 파이프라인 사본을 통째로 둔다(검색 요약).[12]",
+     "**페이싱 서비스** — 예산을 시간에 맞춰 나눠 쓰는 계산을 광고 서버에서 떼어 따로 돌린다.[11]"
+    ]
+   },
+   "how_far": "새 서비스를 처음부터 설계하는 일과, 이미 돌고 있는 서비스의 배포·지표·장애를 맡는 일이 함께 옵니다. 'operate' 가 들어간 만큼 장애 당번(온콜)을 설 것으로 보입니다. {추론}",
+   "refs": [1, 5, 7, 11, 12, 13],
+   "study": ["ddia-ko", "sre-book"]
+  },
+  {
+   "section": "task",
+   "quote": "Work on systems related to ad serving, real-time bidding and auctions, pacing and budgeting, and data pipelines for ads events, attribution, and billing",
+   "short": "광고 고르기·실시간 경매·예산 나눠 쓰기·노출 기록과 청구까지, 광고비가 오가는 길 전체.",
+   "why": "공고가 적은 다섯 칸은 광고 한 건이 돈이 되기까지 지나가는 순서 그대로입니다.[1] 이 칸들은 모두 같은 돈 숫자를 나눠 쓰기 때문에 한 칸이 틀리면 광고주 청구가 틀립니다. {추론}",
+   "flows": [
+    {
+     "caption": "광고 한 건이 청구서가 되기까지 — 공개 자료로 본 보통의 흐름[11][12][17][18][27]",
+     "steps": [
+      "요청 · 사용자가 타임라인을 연다",
+      "후보 · 타기팅에 맞는 광고를 추린다",
+      "점수 · 클릭·전환 확률을 예측한다",
+      "경매 · 입찰가 × 확률로 줄 세우고 값을 정한다",
+      "예산·페이싱 확인 · 이 캠페인이 지금 더 써도 되나",
+      "노출·클릭 이벤트 · 기록을 큐에 쌓는다",
+      "기여(어트리뷰션) · 구매가 어느 광고 덕인지 잇는다",
+      "과금 · 중복을 빼고 광고주 지출에 더한다"
+     ],
+     "mine_from": 3
+    }
+   ],
+   "actually": {
+    "items": [
+     "**실시간 입찰(RTB)** — 업계 표준 OpenRTB 에서는 거래소가 입찰 요청을 보내며 '몇 ms 안에 답하라'(tmax)를 적고, 경매 방식(1등 가격 / 2등 가격)을 함께 알린다.[18]",
+     "**이긴 것 ≠ 청구할 것** — 같은 표준은 낙찰 알림(nurl)과 과금 알림(burl)을 따로 둔다. 낙찰은 광고가 실제로 보였다는 뜻이 아니고, 과금은 '보였다' 같은 조건을 채웠을 때 부른다.[18]",
+     "**페이싱** — 트위터 페이싱 서비스는 10초마다 캠페인 지출과 예산으로 페이싱 값을 다시 계산했다.[11] 링크드인도 예산이 있는 광고주에게 '보이는 대로 다 내보내기'가 나쁘다는 것을 실험으로 보였다.[24] 하루 예산을 시간에 맞춰 쓰는 속도를 학습으로 맞추는 방법도 공개돼 있다.[25]",
+     "**기여** — X 는 광고 클릭 ID(twclid)·해시한 이메일로 광고주 사이트의 구매를 광고에 잇고, 픽셀과 API 로 두 번 온 전환은 conversion_id 로 하나로 합친다.[10]",
+     "**과금 파이프라인** — 클릭·노출 로그를 큐에 쌓고 중복을 지운 뒤 분 단위로 세고, 하루 단위 재계산과 맞춰 본다.[27]"
+    ]
+   },
+   "how_far": "공고는 광고 경험이 깊지 않아도 된다고 했습니다.[1] 처음엔 한 칸(예: 페이싱 서비스·이벤트 파이프라인)을 맡아 앞뒤 칸과 어떤 숫자를 주고받는지 아는 정도면 됩니다. {추론}",
+   "refs": [1, 10, 11, 12, 17, 18, 24, 25, 27],
+   "study": ["openrtb", "x-ads-api", "linkedin-pacing", "sdi2-ko"]
+  },
+  {
+   "section": "task",
+   "quote": "Build and scale low-latency, high-QPS distributed services, including storage, reliability, and observability",
+   "short": "초당 요청이 아주 많은데도 몇십~몇백 ms 안에 답하는 분산 서버를, 저장·안정성·관찰까지 포함해 만드는 일.",
+   "why": "광고는 사용자가 피드를 여는 그 응답 안에 들어가야 합니다. 트위터 광고 서버는 요청 종류별로 200~500ms 목표를 두고 샤드를 동시에 돌렸다고 소개됐고[13], 노출 기록 저장소는 초당 수백만 건 쓰기를 받도록 다시 지었다고 했습니다(검색 요약).[14]",
+   "actually": {
+    "items": [
+     "**QPS(초당 요청 수)와 꼬리 지연** — 평균이 아니라 가장 느린 1%(p99)가 문제다. 한 요청이 서버 여러 대를 거치면 그중 하나만 느려도 전체가 느려진다.[19]",
+     "**저장** — 광고마다 '이 사람에게 이미 몇 번 보였나'(노출 빈도) 같은 값을 아주 빨리 읽고 써야 한다. 트위터는 이 노출 기록 저장 구조를 10년 만에 다시 설계했다.[14]",
+     "**안정성** — 2016년 글은 지연이 커지면 광고 품질을 조금 낮추는 손잡이(quality factor)로 응답 시간과 성공률을 목표 안에 붙잡았다고 소개됐다(검색 요약).[15]",
+     "**관찰(observability)** — 지연·트래픽·오류·포화 네 가지 신호를 먼저 본다(구글 SRE 의 '네 가지 황금 신호').[22] 요청 하나가 어느 서비스에서 시간을 썼는지는 분산 추적으로 본다.[35]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "꼬리 지연 — 서버 하나는 1% 만 느려도, 100대를 거치면 63% 가 느리다",
+     "body": "광고 요청이 후보·점수·예산 서버 여러 대를 동시에 부르면, 각각은 드물게 느려도 '그중 하나라도 느릴' 확률이 빠르게 커집니다. Dean·Barroso 가 든 예와 같은 계산입니다.[19] (직접 돌린 출력)",
+     "lang": "python",
+     "code": "# 꼬리 지연: 한 요청이 서버 N대를 거치고, 각 서버가 1% 확률로 느리면\nfor n in (1, 10, 100):\n    p = 1 - 0.99 ** n\n    print(f\"서버 {n:>3}대에 묻기 -> 느린 응답을 만날 확률 {p:.0%}\")\n# 출력:\n# 서버   1대에 묻기 -> 느린 응답을 만날 확률 1%\n# 서버  10대에 묻기 -> 느린 응답을 만날 확률 10%\n# 서버 100대에 묻기 -> 느린 응답을 만날 확률 63%"
+    }
+   ],
+   "how_far": "면접에서는 '이 서비스의 p99 가 두 배가 되면 어디부터 보나'를 지표·추적으로 설명할 수 있으면 됩니다. 실제 일은 이미 있는 서비스의 지연을 재고 줄이는 것부터일 것입니다. {추론}",
+   "refs": [13, 14, 15, 19, 22, 35],
+   "study": ["tail-at-scale", "sre-book", "otel-docs"]
+  },
+  {
+   "section": "task",
+   "quote": "Use SpaceXSI's infrastructure and AI capabilities to improve the performance and reliability of advertising systems",
+   "short": "Grok 을 만든 회사의 연산 인프라와 모델을 광고 서버에 끌어와, 더 빠르고 덜 멈추게 만드는 일.",
+   "why": "SpaceXSI 는 SpaceX 가 Grok 과 X 를 가진 xAI 를 인수해 생긴 조직이고[4], 공고는 '연산이 더 좋은 모델을, 모델이 더 쓸모 있는 제품을' 만드는 순환을 회사 방향으로 적었습니다.[1] X 는 새 광고 플랫폼이 최신 xAI 모델로 타기팅과 성과를 높인다고 밝혔습니다.[7]",
+   "actually": {
+    "items": [
+     "**모델을 서빙 경로에 올리기** — X 가 공개한 피드 순위 코드는 Grok-1 의 트랜스포머를 옮겨 온 모델로 행동 확률을 예측하고 Rust 로 서빙한다. 마지막 섞기 단계가 게시물 사이에 광고를 끼워 넣는다.[8]",
+     "**무거운 계산을 미리 하기** — 트위터 광고 순위(SplitNet)는 사용자 임베딩을 후보 고르기와 동시에 계산하고 광고 임베딩은 미리 캐시해 지연을 늘리지 않았다고 소개됐다.[16]",
+     "**점수 다시 쓰기** — 트위터 광고 팀 논문(TwERC)은 순위 단계 점수를 캐시해 후보 고르기에 다시 써서 매출을 1.38% 올렸다.[17]",
+     "**'성능'의 두 뜻** — 공고의 performance 는 광고 효과와 서버 속도 둘 다로 읽힌다. 이 자리는 'reliability' 와 같이 적혀 서버 쪽에 무게가 있다. {추론}"
+    ]
+   },
+   "how_far": "모델을 학습시키는 일은 AI 조직 몫이고, 이 자리는 **모델 호출이 지연 예산 안에 들어오게** 배치·캐시·물러서기(모델이 늦으면 가벼운 점수로 채우기)를 설계하는 쪽입니다. {추론}",
+   "refs": [1, 4, 7, 8, 16, 17],
+   "study": ["x-algorithm", "twerc", "ml-sys"]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate closely with engineers, product leads, and cross-functional partners to deliver production-ready systems",
+   "short": "제품 리드·광고 영업·재무·데이터 쪽과 맞춰, 실제 트래픽을 받아도 되는 시스템으로 내놓는 일.",
+   "why": "서빙 쪽 변경은 광고주가 받는 청구액과 보고서 숫자를 바로 바꿉니다. {추론} 같은 팀의 Ads Product 자리가 광고주 화면과 기능을 맡으므로[2], 이 자리는 그 기능이 기대는 서버 쪽을 맞춰 주는 상대가 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**제품 쪽** — 새 입찰 방식·목표(예: 목표 단가)를 서빙 경로가 지킬 수 있나. X Ads API 는 목표 단가를 평균 20% 안에서 맞추는 선택을 광고주에게 준다.[9]",
+     "**재무·청구** — 과금 기준(노출·클릭·조회)과 숫자 세는 법을 바꾸면 청구액이 바뀐다.[18]",
+     "**'production-ready'** — 지표·알림·되돌리기 절차·용량 계획이 붙어 있어야 실제 트래픽을 받는다.[22]"
+    ]
+   },
+   "how_far": "기획서를 쓰는 자리는 아닙니다. '이 변경이 지연과 청구에 무슨 영향을 주나'를 숫자로 말할 수 있으면 됩니다. {추론}",
+   "refs": [2, 9, 18, 22]
+  },
+  {
+   "section": "task",
+   "quote": "Learn quickly, take ownership, and operate in a fast-moving environment where high-quality execution matters",
+   "short": "빨리 배우고, 맡은 서비스를 끝까지 책임지고, 빠르게 바뀌는 중에도 돈 계산은 틀리지 말라는 뜻.",
+   "why": "공고는 '기울기가 높은(high-slope)' — 지금 실력보다 배우는 속도가 빠른 — 백엔드 엔지니어를 찾는다고 적었습니다.[1] 검색·순위 업데이트가 계속 굴러가며 나온다는 보도가 있습니다.[7]",
+   "actually": {
+    "items": [
+     "**빠름과 품질의 줄다리기** — 서빙 변경은 일부 트래픽에만 켜고 숫자를 확인한 뒤 넓히는 것이 보통이다(온라인 실험).[36]",
+     "**운영 책임** — 트위터 페이싱 서비스 팀은 2년 동안 사람 손으로 고친 적이 없었다고 했다 — 장애 대비를 미리 설계에 넣은 결과다.[11]"
+    ]
+   },
+   "how_far": "첫 몇 달 안에 낯선 서빙 코드에서 작은 변경을 혼자 배포·감시까지 해내는 것이 기준선일 것입니다. {추론}",
+   "refs": [1, 7, 11, 36],
+   "study": ["kohavi"]
+  },
+  {
+   "section": "task",
+   "quote": "Debug, maintain, and improve production systems that serve real traffic and drive significant business impact",
+   "short": "실제 트래픽과 매출이 걸린 운영 서버의 문제를 찾고, 지키고, 더 낫게 만드는 일.",
+   "why": "이 팀의 시스템은 X 매출의 대부분에 직접 닿습니다.[1] 2026년 X 광고 매출 추정은 약 24억 6천만 달러(eMarketer)입니다.[5] 서빙이 몇 분 멈추면 그만큼의 노출이 그대로 사라집니다. {추론}",
+   "actually": {
+    "items": [
+     "**예산 넘침** — 지출 숫자가 늦게 들어오면 광고 서버는 예산이 남은 줄 알고 계속 내보낸다(아래 예시). 트위터가 지출 파이프라인을 데이터센터마다 통째로 둔 것도 이 숫자를 늦지 않게 하려는 것으로 보인다. {추론}[12]",
+     "**두 번 세기** — 같은 이벤트가 재전송되면 한 번만 청구해야 한다. 메시지 큐(카프카 등)는 '정확히 한 번' 처리를 따로 설정해야 보장된다.[23]",
+     "**늦게 오는 전환** — 광고를 본 며칠 뒤 구매가 들어오면 '오늘 전환 감소'가 진짜인지 덜 들어온 것인지 가려야 한다.[29]",
+     "**한쪽 데이터센터 장애** — 트위터 페이싱 서비스는 데이터센터마다 하나씩 돌고, 다른 센터로 넘기는 복제는 사람이 켜게 해 두었다(2년에 한 번 썼다).[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예산 확인 — 지출 집계가 늦으면 예산을 넘겨 내보낸다",
+     "body": "하루 예산 100달러, 노출 1건 0.5달러(가상)인 캠페인. 광고 서버가 아는 지출이 실제보다 40건 늦으면 20달러, 200건 늦으면 100달러를 더 씁니다. 넘친 돈은 보통 광고주에게 청구하지 못하고 회사가 떠안습니다. {추론} (직접 돌린 출력)",
+     "lang": "python",
+     "code": "# 예산 확인: 광고 서버는 내보내기 전에 남은 예산을 본다 — 지출 숫자가 늦으면 넘친다\nbudget = 100.00\nprice = 0.50                    # 노출 1건 값(가상)\nfor lag in (0, 40, 200):        # 지출 집계가 몇 건 늦게 반영되나\n    served = 0\n    while True:\n        counted = max(0, served - lag) * price   # 서버가 아는 지출\n        if counted + price > budget:\n            break\n        served += 1\n    print(f\"집계 지연 {lag:>3}건 -> 내보낸 {served}건, 실제 지출 ${served*price:.2f} (초과 ${served*price-budget:.2f})\")\n# 출력:\n# 집계 지연   0건 -> 내보낸 200건, 실제 지출 $100.00 (초과 $0.00)\n# 집계 지연  40건 -> 내보낸 240건, 실제 지출 $120.00 (초과 $20.00)\n# 집계 지연 200건 -> 내보낸 400건, 실제 지출 $200.00 (초과 $100.00)"
+    }
+   ],
+   "how_far": "로그·지표·추적을 읽어 '어느 서비스의 어느 숫자가 언제부터' 틀렸는지 좁히는 능력이 요구될 것입니다. {추론}",
+   "refs": [1, 5, 11, 12, 23, 29],
+   "study": ["sre-book", "kafka-docs", "sdi2-ko"]
+  },
+  {
+   "section": "qualification",
+   "quote": "2+ years of experience building software through internships, projects, research, open-source work, startups, or full-time roles",
+   "short": "소프트웨어를 만들어 본 경험 2년 — 인턴·프로젝트·연구·오픈소스도 쳐 준다. 주니어 자리.",
+   "why": "같은 X 광고 팀의 Ads Product 자리는 1년부터 받는데[2], 이 자리는 2년입니다.[1] 운영 중인 서빙 시스템을 맡기 때문에 한 해를 더 본 것으로 읽힙니다. {추론}",
+   "how_far": "회사 경력이 아니어도 됩니다. 다만 '실제로 누가 쓰는 서버를 돌려 봤다'는 증거(배포한 서비스·운영 경험·머지된 오픈소스)가 2년어치 있으면 좋습니다. {추론}",
+   "refs": [1, 2]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 그래서 X 광고처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [1, 30]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[31]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [1, 31]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[32]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [1, 32]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong software engineering fundamentals",
+   "short": "자료구조·동시성·네트워크·저장 같은 기본기. 광고 지식보다 먼저 본다.",
+   "why": "공고는 광고 경험이 깊지 않아도 된다고 적었습니다.[1] 그 대신 서빙 서버의 일은 기본기가 그대로 성능과 돈으로 이어집니다. {추론}",
+   "actually": {
+    "intro": "광고 서빙에서 기본기가 쓰이는 자리입니다.",
+    "items": [
+     "**해시로 나누기** — 트위터 페이싱 서비스는 광고 계정 id 의 해시로 캠페인을 24개 조각에 나눴고, 조각끼리는 서로 말하지 않는다.[11]",
+     "**합의·리더 선출** — 조각마다 3대를 띄우고 ZooKeeper 로 리더를 뽑아 리더만 값을 저장한다. 1~2대가 죽어도 버틴다.[11]",
+     "**동시성** — 여러 서비스를 한꺼번에 부르고 기한 안에 모은다.[20]",
+     "**돈은 정수로** — X Ads API 는 금액을 '마이크로'(1달러 = 1,000,000) 정수로 주고받는다. 소수점 오차를 없애려는 것이다.[9]"
+    ]
+   },
+   "how_far": "코딩 면접 수준의 자료구조·알고리즘에 더해, 해시 나누기·복제·리더 선출이 왜 필요한지 말로 설명하는 정도입니다. {추론}",
+   "refs": [1, 9, 11, 20],
+   "study": ["ddia-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to write clean, maintainable code and learn new codebases quickly",
+   "short": "남이 읽기 쉬운 코드를 쓰고, 처음 보는 큰 서빙 코드베이스에 빨리 적응하는 능력.",
+   "why": "트위터 광고 서버는 거대한 한 덩어리를 쪼개 온 역사가 있고[13], 공고는 그 플랫폼을 '다시 짓고 바꾸는' 중이라고 적었습니다.[1] 옛 코드와 새 코드를 함께 읽어야 할 것입니다. {추론}",
+   "actually": {
+    "items": [
+     "연습: X 가 공개한 추천 코드(x-algorithm)를 받아 요청이 들어와 후보 → 점수 → 섞기(광고 끼워 넣기)로 나가는 길을 따라가 본다.[8]"
+    ]
+   },
+   "how_far": "낯선 저장소에서 하루 이틀 안에 '요청이 들어와 응답이 나가기까지'를 그림으로 그릴 수 있으면 충분합니다. {추론}",
+   "refs": [1, 8, 13],
+   "study": ["x-algorithm"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong problem-solving skills and comfort working through ambiguity",
+   "short": "원인이 하나로 정해지지 않은 문제(숫자가 왜 틀렸나)를 스스로 쪼개 푸는 힘.",
+   "why": "X 는 새 광고 플랫폼의 범위를 자세히 밝히지 않았고 기능이 순차적으로 바뀐다는 보도가 있습니다.[7] 서빙 쪽 문제는 대개 '어제부터 지출이 이상하다'처럼 증상으로 옵니다. {추론}",
+   "actually": {
+    "items": [
+     "예: '한 캠페인이 예산을 20% 넘겼다' → 지출 집계가 늦었나[12], 이벤트가 두 번 들어왔나[23], 데이터센터 한쪽이 끊겼나[11]로 쪼갠다. {추론}"
+    ]
+   },
+   "refs": [7, 11, 12, 23]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building backend services, distributed systems, or data pipelines",
+   "short": "백엔드 서비스·분산 시스템·데이터 파이프라인 중 하나라도 만들어 봤으면 좋다 — 'or' 이다.",
+   "why": "이 세 가지가 그대로 업무의 세 덩어리 — 광고 서버, 서빙·페이싱의 분산 구조, 이벤트·과금 파이프라인 — 입니다.[1][11][27]",
+   "actually": {
+    "items": [
+     "**백엔드 서비스** — 광고 요청을 받아 답하는 서버.[13]",
+     "**분산 시스템** — 샤드·복제·리더 선출로 버티는 페이싱 서비스.[11]",
+     "**데이터 파이프라인** — 클릭·노출을 큐 → 중복 제거 → 분 단위 집계 → 대조로 세는 길.[27]"
+    ]
+   },
+   "how_far": "셋 중 하나를 실제 사용자가 있는 환경에서 해 본 경험 하나를 깊게 말할 수 있으면 됩니다. {추론}",
+   "refs": [1, 11, 13, 27],
+   "study": ["ddia-ko", "sdi2-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "A bias toward action: you like shipping, operating systems in production, and improving quickly",
+   "short": "오래 다듬기보다 내보내고, 운영하면서 보이는 숫자로 빨리 고치는 성향.",
+   "why": "새 광고 스택은 새 기능을 정기적으로 내놓도록 설계됐다고 했고[5], 공고는 운영(operating)을 좋아하는 사람을 따로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "작게 바꾸기 → 일부 트래픽에만 켜기 → 지연·오류·지출 숫자 보기 → 넓히기.[36][22]"
+    ]
+   },
+   "refs": [1, 5, 22, 36],
+   "study": ["kohavi"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ownership mindset and willingness to take responsibility for meaningful parts of the stack",
+   "short": "스택의 한 덩어리(예: 페이싱 서비스)를 '내 것'으로 맡아 장애까지 책임지려는 태도.",
+   "why": "공고는 작고 빠른 팀에서 엔지니어가 실제 주인 역할을 맡는다고 적었습니다.[1] 트위터 페이싱처럼 서비스 하나가 따로 떨어져 나와 있으면 그 주인이 분명해집니다.[11]",
+   "how_far": "서비스 하나의 설계·배포·지표·장애 대응·용량 계획까지 혼자 맡는 정도입니다. {추론}",
+   "refs": [1, 11]
+  },
+  {
+   "section": "preference",
+   "quote": "Interest in low-latency systems, high-throughput services, reliability, or observability",
+   "short": "빠른 응답·많은 처리량·안 죽는 서버·잘 보이는 서버 중 하나에 진지한 관심.",
+   "why": "업무 ③ 줄과 같은 네 낱말입니다.[1] 관심을 '내가 직접 재 본 숫자'로 보여 주면 가장 설득력 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**저지연** — 평균이 아니라 p99 를 재고, 느린 1% 를 줄이는 기법(예비 요청 보내기 등)을 안다.[19]",
+     "**고처리량** — 부하 도구로 초당 요청을 올리며 어디서 막히는지 본다. {추론}",
+     "**안정성** — 넘치는 요청 일부를 일부러 버리고, 재시도가 폭주하지 않게 막는다.[21]",
+     "**관찰** — 지연·트래픽·오류·포화 지표와 분산 추적.[22][35]"
+    ]
+   },
+   "refs": [1, 19, 21, 22, 35],
+   "study": ["tail-at-scale", "otel-docs", "sre-book"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with ads, real-time bidding, auctions, serving, pacing, recommendations, search, or ranking systems",
+   "short": "광고·실시간 입찰·경매·서빙·페이싱·추천·검색·순위 중 하나라도 해 봤으면 좋다.",
+   "why": "모두 '많은 후보 중 무엇을 먼저 보이나'를 짧은 시간에 푸는 시스템이라 광고 서빙으로 바로 옮겨 쓸 수 있습니다. {추론} 트위터 광고 후보 고르기도 추천과 같은 '후보 → 순위' 구조입니다.[17]",
+   "examples": [
+    {
+     "title": "1등 가격과 2등 가격 — 같은 입찰에도 내는 돈이 다르다",
+     "body": "OpenRTB 는 입찰 요청에 경매 방식(at: 1 = 1등 가격, 2 = 2등 가격)을 적습니다.[18] 같은 광고 셋을 두 방식으로 돌리면 이긴 쪽이 내는 돈이 다릅니다. 입찰가 × 예측 클릭률로 줄 세우는 2등 가격 경매가 검색 광고의 고전입니다.[26] 숫자는 가상입니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "# 같은 입찰을 1등 가격·2등 가격 경매로 — 노출 1,000회당 기대값(eCPM)으로 줄 세운다\nads = [(\"A\", 2.00, 0.010), (\"B\", 1.00, 0.030), (\"C\", 3.00, 0.005)]  # (광고, 클릭당 입찰 $, 예측 클릭률)\nr = sorted(ads, key=lambda a: a[1] * a[2], reverse=True)\nw, s = r[0], r[1]\nprint(\"승자\", w[0])\nprint(f\"1등 가격: 클릭당 ${w[1]:.2f}\")\nprint(f\"2등 가격: 클릭당 ${s[1]*s[2]/w[2] + 0.01:.2f}\")\n# 출력:\n# 승자 B\n# 1등 가격: 클릭당 $1.00\n# 2등 가격: 클릭당 $0.68"
+    }
+   ],
+   "refs": [17, 18, 26],
+   "study": ["openrtb", "gsp", "linkedin-pacing", "twerc"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working with large-scale backend systems or data processing pipelines",
+   "short": "큰 트래픽 서버나 매일 대량 데이터를 처리하는 파이프라인을 다뤄 본 경험.",
+   "why": "광고 노출·클릭·전환은 쏟아지는 이벤트이고, 그것이 곧 광고주 보고서와 청구서가 됩니다.[27] 트위터는 노출 기록을 초당 수백만 건 쓰는 저장소를 따로 지었습니다(검색 요약).[14]",
+   "flows": [
+    {
+     "caption": "클릭이 청구서가 되기까지 — 보통의 구조[23][27]",
+     "steps": [
+      "수집 · 노출·클릭 로그를 메시지 큐에",
+      "중복 제거 · 같은 이벤트 id 는 한 번만",
+      "집계 · 캠페인별·분별로 센다(스트림 처리)",
+      "저장 · 조회용 DB 와 지출 숫자에",
+      "대조 · 하루 단위 재계산과 맞춘다"
+     ]
+    }
+   ],
+   "examples": [
+    {
+     "title": "재전송된 과금 이벤트 — 그냥 더하면 청구가 부푼다",
+     "body": "네트워크 재시도로 같은 이벤트(e2)가 두 번 오면, id 로 걸러야 캠페인 c1 청구가 2.06달러가 아니라 1.35달러가 됩니다. 실제 시스템은 이 '본 적 있는 id' 를 저장소나 큐의 트랜잭션으로 지킵니다.[23] (직접 돌린 출력)",
+     "lang": "python",
+     "code": "# 과금 이벤트 중복 제거: 같은 노출이 재전송돼도 한 번만 청구\nevents = [  # (이벤트 id, 캠페인, 금액 마이크로)\n    (\"e1\", \"c1\", 640_000), (\"e2\", \"c1\", 710_000),\n    (\"e2\", \"c1\", 710_000),  # 네트워크 재시도로 같은 이벤트가 또 옴\n    (\"e3\", \"c2\", 500_000),\n]\nnaive, seen, spend = {}, set(), {}\nfor eid, camp, amt in events:\n    naive[camp] = naive.get(camp, 0) + amt\n    if eid in seen:\n        continue\n    seen.add(eid)\n    spend[camp] = spend.get(camp, 0) + amt\nfor c in sorted(spend):\n    print(f\"{c}: 그냥 더하면 ${naive[c]/1e6:.2f}, 중복 빼면 ${spend[c]/1e6:.2f}\")\n# 출력:\n# c1: 그냥 더하면 $2.06, 중복 빼면 $1.35\n# c2: 그냥 더하면 $0.50, 중복 빼면 $0.50"
+    }
+   ],
+   "refs": [14, 23, 27],
+   "study": ["sdi2-ko", "kafka-docs", "ddia-ko"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Golang, Python, Rust, C++, Java, Scala",
+   "short": "광고 서빙 스택에 쓰이는 언어 목록 — 다 알 필요 없고 하나를 깊게.",
+   "why": "공고가 기술로 이 여섯을 적었습니다.[1] X 가 공개한 피드 순위 코드는 서빙이 Rust, 학습이 Python(JAX)입니다.[8] 옛 트위터 서버가 JVM(Scala·Java) 중심이었던 흔적이 목록에 남은 것으로 보입니다. {추론}",
+   "level": {
+    "basic": "목록 중 한 언어로 HTTP·gRPC 서버를 만들고 테스트를 쓴다",
+    "work": "Go·Rust·C++ 로 여러 서비스를 동시에 부르고 기한·오류를 다룬다 · 프로파일러로 느린 곳을 찾는다",
+    "team": "Rust 서빙 코드(공개된 x-algorithm 같은)를 읽고 고친다 · 메모리 할당·잠금 경합까지 보며 p99 를 줄인다"
+   },
+   "actually": {
+    "items": [
+     "**Go** — 고루틴으로 여러 서비스를 동시에 부르고 기한(deadline)을 아래로 넘긴다.[20]",
+     "**Rust·C++** — 메모리를 직접 다뤄 지연이 고른 서빙 경로. {추론}",
+     "**Python** — 모델 학습과 분석, 운영 도구.[8]"
+    ]
+   },
+   "refs": [1, 8, 20],
+   "study": ["go-tour", "rust-book", "grpc-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with storage systems, streaming/event pipelines, or production reliability and observability",
+   "short": "저장 시스템·스트리밍 이벤트 파이프라인·운영 안정성과 관찰 중 하나라도 깊이 해 봤으면 좋다.",
+   "why": "업무 ③ 이 storage·reliability·observability 를, 업무 ② 가 이벤트 파이프라인을 적었습니다.[1] 트위터는 노출 기록 저장소를 다시 짓고[14] 지출 파이프라인을 데이터센터마다 두었습니다.[12]",
+   "actually": {
+    "items": [
+     "**저장** — 빠른 키-값 저장소, 복제와 파티션, 일관성 선택(최신 값을 꼭 읽어야 하나).[28]",
+     "**스트리밍** — 큐에 쌓인 이벤트를 '정확히 한 번' 처리하기(멱등 생산자·트랜잭션).[23]",
+     "**운영** — 과부하 때 요청 버리기·재시도 제한[21], 네 가지 황금 신호와 알림.[22]"
+    ]
+   },
+   "refs": [1, 12, 14, 21, 22, 23, 28],
+   "study": ["ddia-ko", "kafka-docs", "sre-book", "otel-docs"]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior startup, research, internship, or high-impact project experience",
+   "short": "작은 팀에서 큰 몫을 해 본 경험 — 스타트업·연구·인턴·임팩트 있는 프로젝트 중 하나.",
+   "why": "공고는 작고 빠른 팀이라고 적었습니다.[1] 무엇을 했는지보다 '내가 만든 것이 어떤 숫자(지연·처리량·비용·매출)를 바꿨나'를 말할 수 있는 경험을 찾는 줄로 읽힙니다. {추론}",
+   "how_far": "이력서 줄마다 결과 숫자 하나씩 — 예: 'p99 120ms → 45ms', '하루 이벤트 3억 건 처리'. {추론}",
+   "refs": [1]
+  }
+ ],
+ "fit": {
+  "good": [
+   "p99 지연·처리량처럼 숫자로 판정 나는 서버 일을 좋아하는 사람[1]",
+   "돈이 오가는 계산(예산·과금)을 틀리지 않게 만드는 데서 재미를 느끼는 사람",
+   "광고는 몰라도 분산 시스템·스트리밍을 운영해 본 2~4년 차 백엔드 엔지니어[1]",
+   "Grok 같은 모델을 지연 예산 안에 서빙 경로에 올려 보고 싶은 사람[1][7]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][30]",
+   "매출이 걸린 운영 서버라 장애 당번 부담이 있을 수 있다 {추론}",
+   "플랫폼을 다시 짓는 중이라 옛 시스템과 새 시스템을 같이 다뤄야 할 수 있다[1][13] {추론}",
+   "X 광고 단가가 떨어지는 흐름이라 성과 압박이 클 수 있다[7] {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "광고 서버가 후보·점수·예산 서비스를 동시에 부르는데 p99 가 두 배가 됐습니다. 무엇부터 보나요?",
+   "a": "꼬리 지연·분산 추적·네 가지 황금 신호 — 업무③.[19][22][35]"
+  },
+  {
+   "q": "캠페인 수백만 개의 페이싱 값을 10초마다 다시 계산해야 합니다. 한 대로 안 되면 어떻게 나누고, 한 대가 죽으면?",
+   "a": "해시 샤딩·복제·리더 선출 — 트위터 페이싱 서비스 사례.[11]"
+  },
+  {
+   "q": "지출 집계가 몇 분 늦게 반영되면 무슨 일이 생기고, 어떻게 줄이나요?",
+   "a": "예산 넘침 — 업무⑦ 예시.[12]"
+  },
+  {
+   "q": "같은 노출 이벤트가 두 번 들어와도 한 번만 청구되게 하려면?",
+   "a": "이벤트 id 중복 제거·정확히 한 번 처리 — 우대 '대규모 백엔드' 줄 예시.[23][27]"
+  },
+  {
+   "q": "낙찰(win)과 과금(billing)을 왜 따로 알리나요?",
+   "a": "OpenRTB 의 nurl·burl 구분 — 업무②.[18]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Ads Serving (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8967956002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · X Ads · 경력 2년(인턴 포함) · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 X 광고 팀의 제품 쪽 자리 · 경력 1년 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "note": "같은 X 의 선임 백엔드 · 경력 5년 · $180,000~$330,000"
+  },
+  {
+   "n": 4,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 5,
+   "title": "TechCrunch · X announces a rebuilt ad platform powered by AI",
+   "url": "https://techcrunch.com/2026/04/30/x-announces-a-rebuilt-ad-platform-powered-by-ai",
+   "kind": "news",
+   "date": "2026-04-30",
+   "note": "단계적 출시 · 새 기능을 정기적으로 내도록 설계 · eMarketer 광고 매출 추정 2026 $24.6억"
+  },
+  {
+   "n": 6,
+   "title": "PPC Land · X rebuilds its entire ad platform from scratch",
+   "url": "https://ppc.land/x-rebuilds-its-entire-ad-platform-from-scratch-in-a-20-year-first/",
+   "kind": "news",
+   "date": "2026-05-01",
+   "note": "새 Ads Manager · 세 기둥(단순함·통제·AI 성과)"
+  },
+  {
+   "n": 7,
+   "title": "Digiday · X upgrades its ad platform in long overdue overhaul",
+   "url": "https://digiday.com/marketing/x-upgrades-its-ad-platform-in-long-overdue-overhaul/",
+   "kind": "news",
+   "date": "2026-04-30",
+   "note": "검색·순위 순차 업데이트 · 전체는 연내 · xAI 모델로 타기팅 · CPM 하락 집계"
+  },
+  {
+   "n": 8,
+   "title": "xai-org/x-algorithm — X For You 피드 추천 코드",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "kind": "company",
+   "date": "2026",
+   "note": "Apache-2.0 · Grok-1 트랜스포머 기반 행동 확률 예측 · Rust 서빙·JAX 학습 · 섞기 단계에서 광고 끼워 넣기"
+  },
+  {
+   "n": 9,
+   "title": "X Developer Platform · X Ads API — Campaign management",
+   "url": "https://docs.x.com/x-ads-api/campaign-management",
+   "kind": "company",
+   "note": "마이크로 단위 금액 · 고르게/빨리 쓰기 · 목표 단가 평균 20% 안"
+  },
+  {
+   "n": 10,
+   "title": "X Developer Platform · X Ads API — Conversion API for Web",
+   "url": "https://docs.x.com/x-ads-api/measurement/web-conversions",
+   "kind": "company",
+   "note": "twclid·해시 이메일 · conversion_id 로 픽셀과 중복 제거"
+  },
+  {
+   "n": 11,
+   "title": "InfoQ · Building Resiliency into the Twitter Ad Pacing Service",
+   "url": "https://www.infoq.com/news/2022/04/ad-service-resiliency-twitter",
+   "kind": "news",
+   "date": "2022-04-20",
+   "note": "트위터 2021 엔지니어링 글 요약 · 광고 서버에서 떼어 낸 페이싱 서비스 · 10초마다 재계산 · 계정 id 해시 24샤드 · 샤드당 3대 ZooKeeper 리더 선출 · 데이터센터마다 하나 · 2년간 수동 개입 없음"
+  },
+  {
+   "n": 12,
+   "title": "X Engineering · How we fortified Twitter's real-time ad spend architecture",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2020/how_we_fortified_twitters_real_time_ad_spend_architecture",
+   "kind": "company",
+   "date": "2020",
+   "note": "광고를 내보내기 전 캠페인 예산 확인 · 데이터센터마다 지출 파이프라인 전체 사본 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 13,
+   "title": "X Engineering · Building Twitter's ad platform architecture for the future",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2020/building-twitters-ad-platform-architecture-for-the-future",
+   "kind": "company",
+   "date": "2020",
+   "note": "광고 서버 모놀리스를 제품별로 분리 · AdMixer · 샤드 병렬 계산 · 요청 종류별 200~500ms 목표 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 14,
+   "title": "X Engineering · Storing and retrieving millions of ad impressions per second",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2021/storing-and-retrieving-millions-of-ad-impressions-per-second",
+   "kind": "company",
+   "date": "2021",
+   "note": "노출 기록 저장소 재설계 · 초당 수백만 건 쓰기 · 약 10년 된 설계 교체 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 15,
+   "title": "Twitter Engineering · Resilient ad serving at Twitter scale",
+   "url": "https://blog.x.com/2016/resilient-ad-serving-at-twitter-scale",
+   "kind": "company",
+   "date": "2016",
+   "note": "광고 서버의 매칭·점수·서빙 · 지연과 광고 품질을 맞바꾸는 quality factor 손잡이 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 16,
+   "title": "X Engineering · SplitNet architecture for ad candidate ranking",
+   "url": "https://blog.x.com/engineering/en_us/topics/infrastructure/2019/splitnet-architecture-for-ad-candidate-ranking",
+   "kind": "company",
+   "date": "2019",
+   "note": "사용자 임베딩을 후보 고르기와 병렬로 계산 · 광고 임베딩 미리 캐시 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 17,
+   "title": "Cai 외 · TwERC: High Performance Ensembled Candidate Generation for Ads Recommendation at Twitter (arXiv)",
+   "url": "https://arxiv.org/abs/2302.13915",
+   "kind": "company",
+   "date": "2023-02",
+   "note": "트위터 광고 팀 · 후보 생성 재설계 · 순위 점수 캐시 재사용 매출 +1.38%"
+  },
+  {
+   "n": 18,
+   "title": "IAB Tech Lab · OpenRTB 2.6 명세",
+   "url": "https://github.com/InteractiveAdvertisingBureau/openrtb2.x/blob/develop/2.6.md",
+   "kind": "reference",
+   "note": "3.2.1 BidRequest: tmax(입찰 응답 최대 ms) · at(1 = 1등 가격, 2 = 2등 가격, 기본 2) · 4.2.3 Bid: price(CPM) · nurl(낙찰 알림 — 노출·과금을 뜻하지 않음) · burl(과금 알림)"
+  },
+  {
+   "n": 19,
+   "title": "Dean · Barroso · The Tail at Scale (Communications of the ACM 56, 2013)",
+   "url": "https://research.google/pubs/pub40801/",
+   "kind": "reference",
+   "date": "2013",
+   "note": "부품이 가끔 느려도 전체가 예측 가능하게 답하는 '꼬리 지연에 강한' 시스템"
+  },
+  {
+   "n": 20,
+   "title": "gRPC 문서 · Deadlines",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "kind": "reference",
+   "note": "호출마다 기한 · 아래 서비스로 전파"
+  },
+  {
+   "n": 21,
+   "title": "Google SRE 책 · Handling Overload",
+   "url": "https://sre.google/sre-book/handling-overload/",
+   "kind": "reference",
+   "date": "2016"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE 책 · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "date": "2016",
+   "note": "네 가지 황금 신호(지연·트래픽·오류·포화)"
+  },
+  {
+   "n": 23,
+   "title": "Apache Kafka 문서 · Message Delivery Semantics",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "kind": "reference",
+   "note": "최대 한 번·최소 한 번·정확히 한 번 · 멱등 생산자·트랜잭션"
+  },
+  {
+   "n": 24,
+   "title": "Agarwal · Ghosh · Wei · You · Budget Pacing for Targeted Online Advertisements at LinkedIn (KDD 2014)",
+   "url": "https://doi.org/10.1145/2623330.2623366",
+   "kind": "reference",
+   "date": "2014",
+   "note": "예산이 있는 광고주에게 탐욕적 서빙은 나쁨 · 전체 공급 패턴을 아는 페이싱 · 링크드인 실험"
+  },
+  {
+   "n": 25,
+   "title": "Xu 외 · Smart Pacing for Effective Online Ad Campaign Optimization (KDD 2015, arXiv)",
+   "url": "https://arxiv.org/abs/1506.05851",
+   "kind": "reference",
+   "date": "2015"
+  },
+  {
+   "n": 26,
+   "title": "Edelman · Ostrovsky · Schwarz · Internet Advertising and the Generalized Second-Price Auction (AER 2007)",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "kind": "reference",
+   "date": "2007"
+  },
+  {
+   "n": 27,
+   "title": "ByteByteGo · Ad Click Event Aggregation (System Design Interview Vol. 2 의 장)",
+   "url": "https://bytebytego.com/courses/system-design-interview/ad-click-event-aggregation",
+   "kind": "reference",
+   "date": "2022",
+   "note": "클릭 수집 → 큐 → 중복 제거·집계 → 조회 DB · 일괄 재계산 대조"
+  },
+  {
+   "n": 28,
+   "title": "Martin Kleppmann · Designing Data-Intensive Applications (O'Reilly, 2017)",
+   "url": "https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/",
+   "kind": "reference",
+   "date": "2017"
+  },
+  {
+   "n": 29,
+   "title": "X Engineering · Improving engagement on digital ads with delayed feedback",
+   "url": "https://blog.x.com/engineering/en_us/topics/insights/2019/improving-engagement-on-digital-ads-with-delayed-feedback",
+   "kind": "company",
+   "date": "2019",
+   "note": "늦게 도착하는 광고 반응 문제 — 본문 403, 검색 요약으로만 확인"
+  },
+  {
+   "n": 30,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 31,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 33,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 34,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 임차"
+  },
+  {
+   "n": 35,
+   "title": "OpenTelemetry 문서 · Observability primer",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "kind": "reference",
+   "note": "로그·지표·추적 · 분산 추적의 스팬"
+  },
+  {
+   "n": 36,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020"
+  }
+ ],
+ "caveat": "X 광고 서빙 팀의 최근 발표·기술 글은 찾지 못했습니다. 트위터 엔지니어링 블로그의 광고 서빙 글(2016~2021)은 본문이 막혀(403) 검색 요약으로만 확인했고, 페이싱 서비스는 그 글을 요약한 InfoQ 기사로 읽었습니다. 이 글들은 인수 전 트위터의 구조이고 지금 다시 짓는 플랫폼과 같다는 보장은 없습니다. 경매·페이싱 공식은 공개되지 않아 OpenRTB 표준과 다른 회사 논문으로 '보통 이런 구조'를 보였습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84",
+   "why": "복제·파티션·리더 선출·스트림 처리·정확히 한 번 — 페이싱 서비스와 과금 파이프라인(업무①②⑦)이 기대는 원리를 한 권으로. 원서는 출처 [28]."
+  },
+  {
+   "id": "sdi2-ko",
+   "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초 2",
+   "by": "알렉스 쉬 · 샨 람 · 인사이트",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88%202",
+   "why": "'광고 클릭 이벤트 집계' 장이 큐·중복 제거·분 단위 집계·재계산 대조를 면접 꼴로 정리한다. 업무②⑦의 과금 파이프라인 설계 연습."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "과부하 다루기·연쇄 장애·모니터링·온콜. 'operate' 가 붙은 업무①⑦의 기본기. 'Monitoring Distributed Systems'·'Handling Overload' 장부터."
+  },
+  {
+   "id": "tail-at-scale",
+   "title": "The Tail at Scale",
+   "by": "Jeffrey Dean · Luiz André Barroso · CACM · 2013",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://research.google/pubs/pub40801/",
+   "why": "여러 서버에 동시에 묻는 서비스에서 느린 1% 가 왜 전체를 느리게 하고 어떻게 줄이는지. 업무③ 저지연·높은 QPS 의 고전, 짧다."
+  },
+  {
+   "id": "openrtb",
+   "title": "OpenRTB 2.6 명세",
+   "by": "IAB Tech Lab",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/InteractiveAdvertisingBureau/openrtb2.x/blob/develop/2.6.md",
+   "why": "실시간 입찰의 요청·응답 모양, 응답 기한(tmax), 경매 방식, 낙찰·과금 알림. 업무②의 '실시간 입찰·경매' 낱말을 표준 문서로."
+  },
+  {
+   "id": "linkedin-pacing",
+   "title": "Budget Pacing for Targeted Online Advertisements at LinkedIn",
+   "by": "Agarwal · Ghosh · Wei · You · KDD 2014",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1145/2623330.2623366",
+   "why": "예산이 있는 광고주에게 왜 페이싱이 필요하고 실제 서비스에서 어떻게 넣었는지. 업무②의 pacing and budgeting."
+  },
+  {
+   "id": "kafka-docs",
+   "title": "Apache Kafka 문서 — Design · Message Delivery Semantics",
+   "by": "Apache Kafka",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kafka.apache.org/documentation/#semantics",
+   "why": "이벤트를 한 번만 세는 법(멱등 생산자·트랜잭션). 과금 이벤트 파이프라인과 우대 '스트리밍' 줄."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 문서 — Observability primer",
+   "by": "OpenTelemetry",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+   "why": "로그·지표·추적의 차이와 분산 추적. 업무③의 observability 를 손으로 붙여 볼 때 시작점."
+  },
+  {
+   "id": "grpc-docs",
+   "title": "gRPC 문서 — Deadlines",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://grpc.io/docs/guides/deadlines/",
+   "why": "서비스 사이 호출에 기한을 걸고 아래로 전파하는 법. 지연 예산을 지키는 서빙 서버의 기본."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "공고 언어 중 백엔드 서버에 가장 빨리 손에 붙는 것. 고루틴·채널로 여러 서비스를 동시에 부르는 연습까지."
+  },
+  {
+   "id": "rust-book",
+   "title": "The Rust Programming Language",
+   "by": "Steve Klabnik · Carol Nichols · Rust 공식",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://doc.rust-lang.org/book/",
+   "why": "X 가 공개한 순위 서빙 코드가 Rust 다. 소유권·비동기까지 읽으면 그 코드를 따라갈 수 있다."
+  },
+  {
+   "id": "x-ads-api",
+   "title": "X Ads API 문서 — Campaign management · Measurement",
+   "by": "X Developer Platform",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.x.com/x-ads-api/campaign-management",
+   "why": "캠페인·예산·입찰·전환 측정이 X 에서 실제로 어떤 모양인지. 서빙 서버가 받는 입력의 바탕 그림."
+  },
+  {
+   "id": "x-algorithm",
+   "title": "xai-org/x-algorithm (README 와 코드)",
+   "by": "X · Apache-2.0",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://github.com/xai-org/x-algorithm",
+   "why": "X 가 스스로 공개한 피드 순위 서빙 코드(Rust). 광고가 끼는 자리와 모델 서빙 구조를 회사 코드로 본다(업무④·우대 낯선 코드베이스)."
+  },
+  {
+   "id": "twerc",
+   "title": "TwERC: High Performance Ensembled Candidate Generation for Ads Recommendation at Twitter",
+   "by": "Cai 외 · arXiv · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://arxiv.org/abs/2302.13915",
+   "why": "트위터 광고 팀이 후보 고르기를 어떻게 다시 지었고 점수 캐시로 무엇을 얻었는지. 광고 서빙의 앞단을 회사 사람 글로."
+  },
+  {
+   "id": "gsp",
+   "title": "Internet Advertising and the Generalized Second-Price Auction",
+   "by": "Edelman · Ostrovsky · Schwarz · AER 2007",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.97.1.242",
+   "why": "광고 경매에서 2등 가격이 왜 쓰이고 입찰자가 어떻게 움직이는지. 경매 예시의 이론 배경."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "서빙 변경을 일부 트래픽에만 켜고 숫자로 판단하는 법. '빠르게 내보내되 품질 지키기' 줄의 교과서."
+  },
+  {
+   "id": "ml-sys",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "why": "모델을 서빙 경로에 올리고 지연·비용·감시를 다루는 법. 업무④(AI 로 광고 시스템 개선)를 엔지니어 눈으로."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "광고비가 지나가는 길 그리기",
+   "time": "1주",
+   "goal": "요청 → 후보 → 점수 → 경매 → 예산 확인 → 이벤트 → 기여 → 과금 여덟 단계를 단계마다 입력·출력으로 설명한다.",
+   "resources": ["openrtb", "x-ads-api", "twerc"],
+   "task": "가상 캠페인 5개(예산·입찰가)와 광고 요청 하나로 업무② 의 여덟 단계를 손으로 따라가며 단계마다 오가는 값을 표로 적는다. OpenRTB 입찰 요청 JSON 하나를 직접 써 본다(tmax·at 포함)."
+  },
+  {
+   "title": "지연 예산을 지키는 서빙 서버",
+   "time": "2~3주",
+   "goal": "여러 서비스를 동시에 부르고 기한 안에 답하며, 느린 곳이 있으면 물러서는 서버를 만들고 p99 를 잰다.",
+   "resources": ["go-tour", "grpc-docs", "tail-at-scale", "rust-book"],
+   "task": "Go 로 gRPC 광고 서버를 만든다 — 후보·점수·예산 서비스 3개를 동시에 부르고 50ms 기한을 건다. 점수 서비스에 1% 확률로 200ms 지연을 넣고 p50·p99 를 잰 뒤, 예비 요청(hedged request)이나 가벼운 점수로 물러서기를 넣어 p99 가 얼마나 줄었는지 비교한다."
+  },
+  {
+   "title": "페이싱 서비스를 나누고 버티게",
+   "time": "2주",
+   "goal": "캠페인을 해시로 나눠 주기적으로 페이싱 값을 계산하고, 한 대가 죽어도 리더가 넘어가게 만든다.",
+   "resources": ["ddia-ko", "linkedin-pacing"],
+   "task": "가상 캠페인 10만 개를 계정 id 해시로 8조각에 나누고, 조각마다 10초 주기로 '계획 대비 지출' 로 참가 확률을 계산한다. 조각마다 3개 프로세스를 띄우고 etcd 나 ZooKeeper 로 리더를 뽑아, 리더를 죽였을 때 몇 초 만에 다른 프로세스가 이어받는지 잰다."
+  },
+  {
+   "title": "한 번만 세는 과금 파이프라인",
+   "time": "2주",
+   "goal": "재전송·늦게 오는 이벤트가 섞여도 캠페인별 지출을 정확히 센다.",
+   "resources": ["sdi2-ko", "kafka-docs", "ddia-ko"],
+   "task": "가상 노출·클릭 이벤트 100만 건(재전송 1%, 몇 분 늦게 오는 것 포함)을 카프카에 넣고 이벤트 id 로 중복을 지우며 분 단위로 집계한다. 하루치 일괄 재계산과 결과가 같은지 대조하는 검사와, 지출 반영 지연(초)을 지표로 붙인다."
+  },
+  {
+   "title": "보이게 만들고 조금씩 내보내기",
+   "time": "계속",
+   "goal": "네 가지 황금 신호와 분산 추적으로 문제를 좁히고, 변경을 일부 트래픽에만 켜서 판단한다.",
+   "resources": ["sre-book", "otel-docs", "kohavi", "ml-sys"],
+   "task": "2단계 서버에 OpenTelemetry 로 지표·추적을 붙여 '어느 서비스에서 시간이 갔나'를 한 화면에 그린다. 새 점수 로직을 트래픽 10% 에만 켜고 지연·오류·지출 숫자를 비교하는 짧은 보고서를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000** — 같은 팀 Ads Product(경력 1년)와 같은 범위, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 X 광고 팀의 Software Engineer, Ads Product",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 1년 자리, 팰로앨토. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 X 의 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "경력 5년 이상 선임 백엔드. 막대는 하한 [3]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. 요구 경력이 1년인 Ads Product 와 범위가 같아 [2], 경력 2년은 범위 안 어디에 놓이느냐로 갈릴 것으로 보인다 {추론}. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+   {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+   {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+   {"name": "퇴직연금", "detail": "401(k) 제도"},
+   {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+   {"name": "병가", "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"},
+   {"name": "그 밖", "detail": "여러 할인과 혜택"}
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [33], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [34]. X 광고 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
