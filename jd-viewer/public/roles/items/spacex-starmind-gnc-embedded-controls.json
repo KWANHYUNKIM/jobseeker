@@ -1,0 +1,894 @@
+{
+ "id": "spacex-starmind-gnc-embedded-controls",
+ "company": "SpaceX",
+ "role": "GNC 엔지니어 — 임베디드 제어 (AI 위성 스타민드)",
+ "team": "Starmind GNC 팀 — 우주 태양광으로 AI 연산을 돌리는 위성의 자세·지향·추진 제어 · 텍사스 배스트롭 · 부서 칸 'Mesh Optical'",
+ "jobs": [
+  "ats-greenhouse:spacex:8677846002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "날개 폭 70m 짜리 AI 위성이 해를 보고·자세를 지키고·레이저와 안테나를 정확히 겨누고·홀 추력기를 켜도록 하는 **제어 법칙과 상태 추정기**를 설계하고, 그걸 **C++ 비행 코드로 직접 넣어 궤도에서 운영**하는 자리입니다.[1][3]",
+  "env": "스페이스X 가 스타링크 운영 경험으로 만드는 새 위성군 '스타민드'(우주 태양광 → AI 연산) 조직이고, 근무지는 위성 공장이 있는 텍사스 배스트롭입니다.[1][3][27] 첫 시제품은 2027년 초로 보도됐고, 스페이스X 는 2026년 2월 xAI 를 합병하며 우주 데이터센터 계획을 밝혔습니다.[3][30]",
+  "oneline": "제어 이론(상태 공간·주파수 영역·칼만 필터)과 **임베디드 C++** 를 둘 다 하는 사람 자리. 분석만 하는 자리가 아니라고 공고가 못박았고, 미국 시민·영주권자 등만 지원 가능(ITAR)."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, analysis, implementation of electromechanical control systems such as solar array actuators, antenna gimbals, and high bandwidth active optics.",
+   "short": "모터로 움직이는 부품 — 태양전지판 구동기·안테나 짐벌·빠른 광학 거울 — 의 제어기를 설계부터 코드까지 맡는 일.",
+   "why": "스타민드 위성은 날개를 다 펴면 폭이 약 70m 이고, 결과를 레이저 링크로 옆 위성에 넘긴다고 보도됐습니다.[3] 해에서 전력을 받으려면 태양전지판을 해로 돌려야 하고, 레이저를 이으려면 빛줄기를 아주 작은 각도까지 겨눠야 합니다. 공고는 이 세 가지(태양전지판 구동기·안테나 짐벌·고대역 능동 광학)를 첫 업무로 꼽았고, 이 자리의 부서 칸은 'Mesh Optical'(레이저 그물망 쪽)입니다.[1]",
+   "actually": {
+    "intro": "스타민드 내부 설계는 공개되지 않아, 스타링크 공개 자료와 NASA 레이저 통신 자료로 '보통 이런 것'을 보입니다.",
+    "items": [
+     "**태양전지판 구동기** — 판을 해 쪽으로 계속 돌리는 모터 제어. 스타링크 2세대는 밤낮 경계(terminator)를 지날 때 판의 얇은 옆면을 지구 쪽으로 돌려 반사광을 줄이는데, 그만큼 전력이 약 25% 준다고 회사가 밝혔다 — 제어 목표가 '최대 전력' 하나가 아니다.[7] 스타민드는 태양 동기 궤도에서 98% 시간 해를 보고 판에서 약 210kW 를 낸다고 보도됐다.[4]",
+     "**궤도 올리기 중엔 다르게** — 궤도를 올리는 동안은 전력을 최대로, 공기 저항은 최소로 해야 해서 판을 비켜 돌릴 수 없다고 적었다. 운영 단계마다 지향 규칙이 바뀐다.[7]",
+     "**안테나 짐벌** — 두 축으로 도는 받침대에 안테나를 얹어 지상국·다른 위성을 따라가게 한다. 큰 각도를 맡는 것은 짐벌이다.[17]",
+     "**고대역 능동 광학** — 레이저 단말은 큰 각도는 짐벌, 작고 빠른 흔들림은 빠른 조향 거울(FSM)이 맡는 겹겹 구조를 쓴다.[17] NASA 의 ILLUMA-T 단말은 겹친 추적 고리로 1각초 아래 지향을 유지한다.[16]",
+     "**'고대역'의 뜻** — 한 레이저 통신 연구는 위성 안 광경로 흔들림을 1Hz~1kHz 구간에서 400 나노라디안 RMS 아래로 묶는 요구를 다뤘고, 시험한 거울은 200Hz 대역에서 공진에 막혔다.[18] 제어 대역(얼마나 빠른 흔들림까지 잡나)이 수백 Hz 급이라는 뜻이다."
+    ]
+   },
+   "how_far": "판·짐벌·거울의 기계 설계는 기계·광학 엔지니어가 하고, 이 자리는 **모터·센서 모델 → 제어 법칙 → 펌웨어 코드 → 시험·궤도 운영**의 줄을 맡습니다.[1] 최소선은 모터 하나를 PID·상태 공간으로 제어하고 보드 선도로 대역·여유를 설명하는 것입니다 {추론}.",
+   "refs": [1, 3, 7, 16, 17, 18],
+   "study": ["fbs-murray", "brunton-bootcamp", "spacex-brightness"]
+  },
+  {
+   "section": "task",
+   "quote": "Design, analysis, implementation of satellite attitude control and momentum management systems.",
+   "short": "위성 몸체가 원하는 쪽을 보게 하고, 반작용 휠에 쌓이는 회전량을 주기적으로 비워 주는 일.",
+   "why": "위성은 반작용 휠(안에서 도는 바퀴)을 돌려 그 반대로 몸을 돌립니다. 그런데 바깥의 작은 힘(중력 기울기·태양 빛 압력·공기 저항)이 계속 밀면 휠 회전이 쌓여 한계에 닿고, 그때는 자기 토커(지구 자기장을 미는 전자석)나 추력기로 회전량을 버려야 합니다.[12] 날개가 70m 인 스타민드 위성은 이런 바깥 힘을 받는 면이 넓습니다 {추론}[3].",
+   "actually": {
+    "items": [
+     "**자세 결정 → 제어** — 별 추적기·자이로로 지금 자세를 알고, 목표 자세와의 차이로 휠 토크를 정한다. NASA 소형 위성 자료는 별 추적기 지향 지식을 8각초 수준으로 적었다.[12]",
+     "**휠 회전량 관리** — 정상 운전에선 휠이 바깥과 회전량을 주고받지 않으니 바깥 힘이 쌓이면 휠 속도가 오른다. 자기 토커나 추력기로 '비운다'(desaturation).[12]",
+     "**자세 모드** — 해 보기·지구 보기·궤도 올리기 자세·충돌 회피 연소 자세처럼 운영 단계마다 다른 목표. 스타링크는 충돌 회피·궤도 유지 연소 때 밝기 완화 자세를 못 지킨다고 적었다.[7]",
+     "**자율 운영** — 스타링크는 자율 충돌 회피를 쓰고 NASA CARA 가 그 시스템을 믿을 만하다고 평가했다고 회사가 밝혔다.[6] 1년(2025-06~2026-05) 동안 회피 기동이 35만 번을 넘었다는 보도도 있다.[9] 사람이 기동마다 손대지 않는다는 뜻이다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "휠이 얼마 만에 차나, 자기 토커로 비울 수 있나 (가상 숫자)",
+     "body": "바깥 힘 토크 0.0001 N·m 가 한 방향으로 계속 밀고 휠 용량이 4 N·m·s 라면 약 11시간 만에 휠이 찹니다. 자기 토커 15 A·m² × 저궤도 자기장 약 30 µT 이면 최대 4.5×10⁻⁴ N·m — 바깥 힘의 4.5배라 비울 여유가 있습니다(직접 돌린 출력). 실제 값은 NASA 표의 범위 안에서 골랐을 뿐 스타민드 값이 아닙니다.[12]",
+     "lang": "python",
+     "code": "tau = 1e-4      # N*m, constant disturbance torque (made-up)\nH_max = 4.0     # N*m*s, wheel momentum capacity (made-up)\nt_sat = H_max / tau\nprint(f\"wheel saturates after {t_sat:.0f} s = {t_sat/3600:.1f} h\")\nm, B = 15.0, 30e-6   # A*m^2 magnetorquer, T field in LEO\nprint(f\"magnetorquer max torque {m*B:.1e} N*m -> dump margin x{m*B/tau:.1f}\")\n# wheel saturates after 40000 s = 11.1 h\n# magnetorquer max torque 4.5e-04 N*m -> dump margin x4.5"
+    }
+   ],
+   "how_far": "자세 제어 구조(어떤 휠·몇 개·어떤 모드)는 팀이 같이 정하고, 이 자리는 그중 제어 법칙·회전량 관리 논리를 **설계·분석하고 비행 코드까지** 넣습니다.[1] 최소선은 강체 자세 방정식(오일러 방정식·쿼터니언)으로 휠 제어 시뮬레이션을 짜 보는 것입니다 {추론}.",
+   "refs": [1, 3, 6, 7, 9, 12],
+   "study": ["nasa-soa-gnc", "markley-crassidis", "coursera-schaub"]
+  },
+  {
+   "section": "task",
+   "quote": "Design, analysis, implementation of fluid and power system controls for the Starlink hall thrusters.",
+   "short": "스타링크용 홀 추력기에 가스를 얼마 넣고 전력을 어떻게 걸지 제어하는 논리를 만든다.",
+   "why": "스타링크 V2 Mini 는 아르곤을 쓰는 홀 추력기를 달았고, 회사는 1세대보다 추력 2.4배·비추력(연료 효율) 1.5배라고 밝혔습니다 — 우주에서 아르곤 홀 추력기를 처음 쓴 사례였습니다.[8] 공고는 스타민드 위성도 이 '스타링크 홀 추력기'의 유체·전력 제어를 맡는다고 적었습니다.[1] 위성은 낮은 궤도에 내려진 뒤 스스로 궤도를 올리고, 수명이 끝나면 추진으로 내려옵니다.[6]",
+   "actually": {
+    "intro": "홀 추력기의 일반 구조(교과서)로 본 제어 대상입니다. 스페이스X 의 실제 제어 구조는 공개되지 않았습니다.[19]",
+    "items": [
+     "**유체 쪽** — 고압 탱크 → 압력 조절 → 유량 조절기 → 양극·음극으로 가스를 나눠 보낸다. 유량 밸브를 어느 압력·온도에서 얼마 열지가 제어 대상이다.[19]",
+     "**전력 쪽** — 전력 처리 장치(PPU)가 방전 전압·자석 코일·음극 가열·점화를 맡는다. 추력은 대체로 가스 유량과 방전 전력으로 정해진다.[19]",
+     "**두 고리가 엮인다** — 방전 전류가 가스 유량에 따라 바뀌니 '목표 전류가 되도록 유량을 조절'하는 식의 고리가 흔하다.[19] 켜기·끄기·점화 실패 재시도 같은 순서 논리도 이 자리 몫이다 {추론}.",
+     "**전력 예산과 묶임** — 연소 중엔 몇 kW 를 쓰니 태양전지판·배터리·연산 부하와 나눠 써야 한다 {추론}."
+    ]
+   },
+   "how_far": "추력기 하드웨어는 추진 팀이 만들고, 이 자리는 그 하드웨어를 **안정적으로 켜고 원하는 추력에 묶어 두는 제어·순서 논리**를 설계하고 코드로 넣습니다.[1] 최소선은 홀 추력기의 동작 원리와 유량·전류·추력 관계를 설명할 수 있는 것입니다 {추론}.",
+   "refs": [1, 6, 8, 19],
+   "study": ["goebel-katz"]
+  },
+  {
+   "section": "task",
+   "quote": "Optimal state estimation as applied to mechanical alignment and attitude determination.",
+   "short": "센서들이 서로 얼마나 비뚤게 붙었는지와 지금 자세를, 잡음 섞인 측정에서 가장 그럴듯하게 추정하는 일.",
+   "why": "레이저·안테나를 정확히 겨누려면 위성 자세만이 아니라 '별 추적기와 광학 장치가 서로 몇 각초 비뚤게 붙었나'까지 알아야 합니다. 공고는 이 둘을 '최적 상태 추정'으로 푼다고 적었습니다.[1] 우주선 자세 추정의 표준은 쿼터니언(자세를 네 숫자로 나타내는 법) 기반 칼만 필터이고, 그 원조 논문은 1982년 NASA 쪽 연구입니다.[14]",
+   "actually": {
+    "items": [
+     "**자세 결정** — 자이로(빠르지만 서서히 틀어짐)와 별 추적기(느리지만 정확)를 칼만 필터로 섞어, 자세와 **자이로 바이어스**를 함께 추정한다.[14][15]",
+     "**정렬 추정** — 장착 오차(비뚤어짐)를 추정할 상태에 더해 넣어, 여러 자세에서 본 측정으로 조금씩 알아낸다.[15] 발사 진동·열 변형으로 지상에서 잰 값이 궤도에서 달라질 수 있다 {추론}.",
+     "**최적의 뜻** — 측정 잡음·모델 잡음의 크기를 알 때 오차 분산이 가장 작은 추정이다.[15]"
+    ]
+   },
+   "how_far": "필터 구조는 팀이 고르지만, 잡음 모델을 정하고 필터를 조정해 **궤도 데이터에서 정말 수렴하는지** 확인하는 것까지가 이 자리입니다 {추론}. 최소선은 1축 자이로+별 추적기 칼만 필터를 직접 짜서 바이어스를 잡아 보는 것(우대사항 줄의 예시).",
+   "refs": [1, 14, 15],
+   "study": ["markley-crassidis", "lefferts-1982", "kim-kalman"]
+  },
+  {
+   "section": "task",
+   "quote": "Hardware performance specification and sizing, support for hardware iteration and firmware bringup, design qualification, automated production screening, and performance monitoring in the fleet.",
+   "short": "부품 크기·성능을 정하는 것부터 첫 펌웨어 띄우기·인증·공장 자동 선별·궤도 위 수천 대 감시까지 따라간다.",
+   "why": "스타민드 팀은 비행 컴퓨터·전원부터 맞춤 연산 장비까지 거의 모든 것을 직접 만든다고 같은 조직 공고가 적었습니다.[2] 직접 만드는 부품이니 '휠 얼마짜리·모터 토크 얼마'를 정하는 일부터 GNC 엔지니어에게 옵니다. 스타링크는 위성 수천 대를 운영하며 신뢰도 약 99%를 밝혔고, 첫 점검을 통과 못한 위성은 낮은 궤도에서 바로 내린다고 적었습니다.[6]",
+   "actually": {
+    "items": [
+     "**규격·크기 정하기** — 바깥 힘·기동 속도로 휠 용량·모터 토크·센서 정밀도를 계산해 부품 규격으로 적는다(자세 제어 줄의 예시가 그 첫 계산).[12]",
+     "**펌웨어 띄우기** — 새 보드에서 모터·엔코더·센서가 처음 움직이게 하고 제어 고리를 닫아 본다 {추론}.",
+     "**설계 인증** — 진동·열·수명 시험에서 성능이 규격 안에 있는지 확인한다 {추론}.",
+     "**공장 자동 선별** — 생산 라인에서 모든 부품에 같은 자동 시험을 걸어 불량을 거른다. 같은 조직의 자동화 공고는 연산 장비 조립·통합·시험 라인 전체를 다룬다.[2]",
+     "**궤도 위 감시** — 수천 대에서 오는 원격 측정으로 '휠 마찰이 늘어나는 위성', '거울 오차가 커지는 위성'을 찾는다. 스타링크는 FCC 에 정기 상태 보고를 내는 유일한 운영자라고 적었다.[6]"
+    ]
+   },
+   "how_far": "한 부품의 일생 — 숫자 정하기 → 첫 동작 → 시험 → 양산 → 궤도 — 을 끝까지 맡는다는 줄입니다.[1] 신입은 이 중 시험 자동화나 원격 측정 분석 도구부터 붙는 경우가 많습니다 {추론}.",
+   "refs": [1, 2, 6, 12],
+   "study": ["nasa-soa-gnc", "so-testing"]
+  },
+  {
+   "section": "task",
+   "quote": "Development and maintenance of high fidelity simulations using C++, python, matlab, integration of those simulations into collaborative analysis tools.",
+   "short": "위성·센서·모터를 실물처럼 흉내 내는 시뮬레이션을 C++·파이썬·MATLAB 으로 만들고 팀이 같이 쓰는 도구에 붙인다.",
+   "why": "궤도의 위성은 고칠 수 없으니 제어 법칙은 땅에서 시뮬레이션으로 먼저 검증합니다. 같은 스타민드 조직의 소프트웨어 공고는 가상 하드웨어·실물 연결 시험(HIL)·궤도 위 시험을 업무로 적었습니다.[29] 회사는 실물 비행 컴퓨터를 시뮬레이션에 연결해 시험하는 HITL 시험대를 씁니다.[11]",
+   "actually": {
+    "items": [
+     "**고충실도의 뜻** — 강체만이 아니라 날개 휨·센서 잡음·모터 마찰·연산 지연까지 넣은 모델. 우대사항의 '유연체 동역학' 줄과 이어진다.[13]",
+     "**언어 셋** — 비행 코드와 같은 C++ 로 빠른 시뮬레이션, 파이썬으로 분석·자동화, MATLAB 으로 제어 설계(보드 선도·근궤적).[1]",
+     "**같이 쓰는 도구** — 다른 팀이 '이 날개 강성이면 지향 오차가 얼마?'를 직접 돌려 볼 수 있게 시뮬레이션을 분석 도구에 붙인다 {추론}."
+    ]
+   },
+   "how_far": "제어를 설계한 사람이 그 시뮬레이션도 유지합니다.[1] 최소선은 자세 동역학+제어기+센서 잡음을 하나의 시간 적분 루프로 짜 보는 것입니다 {추론}.",
+   "refs": [1, 11, 13, 29],
+   "study": ["brunton-bootcamp", "so-testing"]
+  },
+  {
+   "section": "task",
+   "quote": "Implementation, validation, unit testing, and deployment of production software (C++) pertinent to the systems described above.",
+   "short": "위 제어·추정 알고리즘을 실제 위성에서 도는 C++ 코드로 쓰고, 단위 시험을 붙여 배포까지 한다.",
+   "why": "공고 첫머리는 이 자리가 분석만 하는 자리가 아니라 비행 소프트웨어 구현과 궤도 위 운영까지 책임진다고 적었습니다.[1] 회사 비행 코드는 대부분 C++ 이고 정해진 주기로 입력 → 계산 → 출력을 되풀이하며(드래곤은 초당 10번)[10], 모든 변경은 자동 시험과 HITL 을 거칩니다.[11]",
+   "actually": {
+    "items": [
+     "**구현** — MATLAB 으로 설계한 제어기를 정해진 주기 안에 끝나는 C++ 로 옮긴다. 동적 메모리 할당·예외를 피하는 식의 제약이 흔하다 {추론}.",
+     "**검증** — 시뮬레이션 결과와 비행 코드 결과가 같은 입력에 같은 출력을 내는지 맞춘다 {추론}.",
+     "**단위 시험** — 필터 한 단계·제어 법칙 한 번 계산마다 시험을 붙인다. 회사는 CI 로 매달 약 100만 번 빌드한다고 밝혔다.[11]",
+     "**배포** — 궤도의 위성에 새 빌드를 올린다. 스타링크는 위성 소프트웨어를 수시로 바꿔 올린다.[11]"
+    ]
+   },
+   "how_far": "알고리즘 담당자가 코드까지 쓰는 '처음 짠 사람이 끝까지' 구조입니다.[1][11] 최소선은 C++ 로 고정 주기 제어 루프와 그 단위 시험을 짜 본 경험입니다 {추론}.",
+   "refs": [1, 10, 11],
+   "study": ["real-time-cpp", "so-dragon", "so-testing"]
+  },
+  {
+   "section": "task",
+   "quote": "Provide engineering and data review support for hardware development, network level performance monitoring.",
+   "short": "하드웨어 시험 데이터를 같이 검토하고, 위성망 전체 성능에 지향·자세 문제가 섞였는지 본다.",
+   "why": "스타민드 위성은 연산 결과를 레이저 링크로 서로 넘기고 스타링크를 통해 땅으로 내립니다.[3] 위성 하나가 조금 덜 정확히 겨누면 망 전체의 처리량이 떨어지니, 망 수준 성능 지표에서 GNC 원인을 찾아내는 일이 필요합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**데이터 검토** — 하드웨어 팀의 시험 결과(모터 토크 곡선·거울 응답)를 제어 쪽 눈으로 보고 규격 충족 여부를 말한다 {추론}.",
+     "**망 수준 감시** — 레이저 링크 끊김·재연결 시간을 자세 오차·거울 오차와 맞대어 본다 {추론}. 회사는 위성 위치·속도 예측과 그 불확실성을 다른 운영자와 공유한다.[6]"
+    ]
+   },
+   "how_far": "주 업무가 아니라 '지원'입니다.[1] 원격 측정을 파이썬으로 모아 그래프·통계로 이상을 찾는 정도면 됩니다 {추론}.",
+   "refs": [1, 3, 6],
+   "study": ["so-testing"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in aerospace, physics or an engineering discipline.",
+   "short": "항공우주·물리·공학 계열 학사 학위가 필요하다는 조건.",
+   "why": "공고는 동역학과 폐루프 제어 전문성을 바탕으로 정밀 지향을 이루는 자리라고 소개했습니다.[1] 제어·동역학 과목을 배우는 학과를 적은 것입니다. 같은 회사 스타폴 GNC 공고는 컴퓨터공학도 넣었지만 이 공고에는 없습니다.[1]",
+   "how_far": "학위 대신 경력을 받는다는 문구는 없습니다.[1] 컴퓨터공학 전공이라면 제어공학·동역학 과목이나 그에 맞는 프로젝트를 보여 줄 거리가 필요합니다 {추론}.",
+   "refs": [1],
+   "study": ["fbs-murray", "coursera-schaub"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Software development experience in C++.",
+   "short": "제어 알고리즘을 실제 비행 코드로 넣어야 해서 C++ 개발 경험이 필수.",
+   "why": "업무 일곱째 줄이 C++ 비행 코드의 구현·시험·배포입니다.[1] 회사 비행 소프트웨어는 대부분 C++ 입니다.[10]",
+   "level": {
+    "basic": "클래스·참조·템플릿 기초 · 고정 크기 배열 · 단위 시험",
+    "work": "동적 할당 없는 실시간 코드 · 고정 주기 루프 · 수치 계산(행렬·쿼터니언) 라이브러리",
+    "team": "펌웨어 위의 제어 코드 · 하드웨어 레지스터·인터럽트 · HITL 에서 도는 비행 코드"
+   },
+   "how_far": "'경험'이라 전문가 수준까지는 아니지만, 우대사항에 '임베디드 C++ 강한 전문성'이 따로 있습니다.[1] 최소선은 제어 루프 하나를 C++ 로 짜고 시험을 붙여 본 것입니다 {추론}.",
+   "refs": [1, 10],
+   "study": ["real-time-cpp", "so-dragon"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with design and analysis of closed loop control systems.",
+   "short": "측정값을 보고 출력을 고치는 '피드백 제어'를 설계·분석해 본 경험이 필요하다는 뜻.",
+   "why": "업무 여덟 줄 중 세 줄이 제어 시스템의 '설계·분석·구현'으로 시작합니다.[1] 폐루프(closed loop)는 결과를 다시 재어 입력을 고치는 구조이고, 안정성·응답 속도·잡음 민감도를 함께 따지는 것이 설계입니다.[20]",
+   "actually": {
+    "items": [
+     "**설계** — 목표(얼마나 빨리, 얼마나 정확히)를 정하고 PID·상태 피드백 같은 제어기 계수를 고른다.[20]",
+     "**분석** — 계단 응답·보드 선도로 이득 여유·위상 여유를 재서 '조금 틀려도 안 무너지나'를 본다.[20]"
+    ]
+   },
+   "how_far": "수업 프로젝트(드론·도립 진자·모터 속도 제어)라도 직접 설계하고 실물에 돌려 본 경험이면 출발선입니다 {추론}. 깊이는 우대사항의 '선형 제어 분석·설계' 줄이 정합니다.[1]",
+   "refs": [1, 20],
+   "study": ["fbs-murray", "brunton-bootcamp"]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "발사·첫 운영 같은 중요한 일정 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "공고의 추가 요건 칸에 따로 적혀 있습니다.[1] 스타민드는 첫 시제품을 2027년 초로 잡은 새 사업입니다.[3]",
+   "how_far": "능력이 아니라 근무 조건입니다. 지원 전에 받아들일 수 있는지 스스로 정합니다 {추론}.",
+   "refs": [1, 3]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "우주선 자세 제어·추진 기술은 미국 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다. 규제가 말하는 '미국인'의 정의가 공고의 네 가지입니다.[21]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+   "refs": [1, 21]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[22]",
+   "how_far": "지원 자격이 아니라 안내입니다 {추론}.",
+   "refs": [22]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[23]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [1, 23]
+  },
+  {
+   "section": "preference",
+   "quote": "Master's degree or PhD in physics or an engineering discipline.",
+   "short": "제어·추정 이론을 깊게 다뤄 본 석사·박사면 더 좋다는 뜻.",
+   "why": "우대사항의 나머지 줄(상태 공간·주파수 영역·유연체·칼만·정보 필터)은 대학원 제어·추정 과목의 차례와 거의 겹칩니다.[1][15]",
+   "how_far": "필수는 아닙니다.[1] 학사라면 대학원 교재 수준(아래 공부 자료의 심화 책)을 프로젝트로 보여 주면 대신할 수 있습니다 {추론}.",
+   "refs": [1, 15],
+   "study": ["markley-crassidis"]
+  },
+  {
+   "section": "preference",
+   "quote": "Very strong expertise and demonstrated project or professional experience in linear closed loop controls analysis and design, including state space and frequency domain methods.",
+   "short": "상태 공간(행렬로 보는 법)과 주파수 영역(보드 선도로 보는 법) 둘 다로 선형 제어를 설계해 본 실적.",
+   "why": "공고가 '매우 강한'과 '입증된'을 함께 붙인 유일한 줄입니다.[1] 상태 공간은 LQR·칼만 필터처럼 여러 입출력을 한 번에 다루고, 주파수 영역은 이득·위상 여유와 유연체 공진을 눈으로 봅니다 — 둘은 서로를 보완합니다.[20]",
+   "actually": {
+    "items": [
+     "**상태 공간** — 모델을 행렬(A·B·C·D)로 쓰고 극 배치·LQR 로 이득을 정한다. 가제어성·가관측성을 따진다.[20]",
+     "**주파수 영역** — 보드·나이퀴스트 선도로 대역·여유를 읽고, 공진 근처에 노치 필터를 넣는다.[20]",
+     "**'입증된'** — 실물(또는 HIL)에서 돌린 결과로 보여 달라는 뜻이다 {추론}."
+    ]
+   },
+   "how_far": "이 줄이 이 자리의 중심 능력입니다 {추론}. 면접에서 '이 시스템의 위상 여유가 왜 이만큼인가'를 계산으로 말할 수 있는 수준을 목표로 합니다 {추론}.",
+   "refs": [1, 20],
+   "study": ["fbs-murray", "brunton-bootcamp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with flexible body dynamics and reduced finite element models thereof in the context of closed loop control systems analysis.",
+   "short": "휘는 날개·구조물을 제어 모델에 넣는 법 — 유한요소 모델을 몇 개의 진동 모드로 줄여 쓰는 경험.",
+   "why": "날개 폭 약 70m 위성은 날개가 낮은 진동수로 휩니다 {추론}[3]. 제어기가 너무 빠르면 이 휨 모드를 건드려 진동이 커지거나 발산합니다. NASA 는 1969년에 이미 '구조 유연성이 우주선 제어계에 미치는 영향'을 설계 기준서로 냈습니다.[13]",
+   "actually": {
+    "items": [
+     "**축소 모델** — 구조 해석의 유한요소 모델(수만 자유도)에서 제어에 중요한 몇 개 진동 모드만 남겨 상태 공간에 넣는다.[13]",
+     "**대역 분리** — 제어 대역을 첫 휨 모드보다 충분히 낮게 잡거나, 노치 필터로 그 진동수를 피한다.[13][20]",
+     "**센서·구동기 위치** — 같은 자리(collocated)면 안정이 쉽고, 떨어져 있으면 위상이 뒤집혀 어려워진다.[13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "날개를 무시하고 짠 제어기 — 대역을 올리면 발산한다 (가상 숫자)",
+     "body": "몸체(200)와 날개(800 kg·m²)를 비틀림 스프링으로 이어 첫 휨 모드를 0.2Hz 로 두고, '전체가 한 덩어리'라고 가정한 PD 제어기(10Hz 루프, 한 주기 지연)로 1도 돌립니다. 대역 0.02·0.1Hz 는 날개 오차가 사라지지만 0.2Hz 는 남고 0.3Hz 는 발산합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import math\nJ1, J2, f_mode = 200.0, 800.0, 0.2\nw = 2*math.pi*f_mode\nk = w*w*J1*J2/(J1+J2); c = 2*0.005*w*J1*J2/(J1+J2)\n\ndef run(f_bw, T=300.0, dt=0.1, sub=100):\n    wb = 2*math.pi*f_bw; Jt = J1 + J2\n    Kp, Kd = Jt*wb*wb, 2*0.7*Jt*wb      # rigid-body PD\n    q1 = q2 = v1 = v2 = 0.0; tgt = math.radians(1.0)\n    u_prev, h, peak = 0.0, dt/sub, 0.0\n    for n in range(int(T/dt)):\n        u = Kp*(tgt-q1) - Kd*v1         # sensor on hub\n        for _ in range(sub):\n            tq = k*(q2-q1) + c*(v2-v1)\n            v1 += (u_prev+tq)/J1*h; v2 += -tq/J2*h\n            q1 += v1*h; q2 += v2*h\n        u_prev = u                      # one-step delay\n        if n*dt > T-60: peak = max(peak, abs(q2-tgt))\n    return math.degrees(peak)\n\nfor f in (0.02, 0.1, 0.2, 0.3):\n    e = run(f)\n    print(f\"bandwidth {f:4.2f} Hz: wing error in last 60 s = \"\n          f\"{'DIVERGED' if e > 1e3 else f'{e:.1e} deg'}\")\n# bandwidth 0.02 Hz: wing error in last 60 s = 7.8e-10 deg\n# bandwidth 0.10 Hz: wing error in last 60 s = 6.9e-08 deg\n# bandwidth 0.20 Hz: wing error in last 60 s = 1.7e-02 deg\n# bandwidth 0.30 Hz: wing error in last 60 s = DIVERGED"
+    }
+   ],
+   "how_far": "유한요소 해석 자체는 구조 팀 몫이고, 이 자리는 그 결과(모드 진동수·모드 형상)를 받아 **제어 모델에 넣고 안정성을 따지는** 쪽입니다 {추론}.",
+   "refs": [3, 13, 20],
+   "study": ["sp8016", "fbs-murray"]
+  },
+  {
+   "section": "preference",
+   "quote": "Expertise in state estimation, kalman filters, information filters, etc.",
+   "short": "잡음 섞인 센서 값으로 상태를 추정하는 칼만 필터·정보 필터를 깊게 다룰 줄 아는 사람.",
+   "why": "업무 넷째 줄(정렬·자세 추정)의 도구입니다.[1] 정보 필터는 칼만 필터를 공분산의 역행렬('정보')로 쓴 꼴이라 여러 센서를 **더하기만으로** 합칠 수 있어, 센서가 많을 때 편합니다.[15]",
+   "examples": [
+    {
+     "title": "1축 자이로 바이어스 추정 — 칼만 필터 (가상 숫자)",
+     "body": "10Hz 자이로에 0.01°/s 바이어스가 있고, 1Hz 별 추적기(5각초)로 고칩니다. 10초 만에 바이어스를 0.0101°/s 로 잡고 각도 오차는 수 각초에 머뭅니다(직접 돌린 출력). 실제 우주선은 이걸 3축 쿼터니언으로 한 꼴입니다.[14]",
+     "lang": "python",
+     "code": "import math, random\nrandom.seed(1)\ndt, sig_g = 0.1, math.radians(0.001)\nsig_st = math.radians(5/3600)\ntrue_bias = math.radians(0.01)\na, b = 0.0, 0.0\nP = [[1e-4, 0.0], [0.0, 1e-6]]\ntheta = 0.0\nfor k in range(1, 601):\n    theta += 0.002*dt\n    gyro = 0.002 + true_bias + random.gauss(0, sig_g)\n    a += (gyro - b)*dt                          # predict\n    p00 = P[0][0] - 2*dt*P[0][1] + dt*dt*P[1][1] + (sig_g*dt)**2\n    p01 = P[0][1] - dt*P[1][1]\n    P = [[p00, p01], [p01, P[1][1]]]\n    if k % 10 == 0:                             # star tracker\n        z = theta + random.gauss(0, sig_st)\n        S = P[0][0] + sig_st**2\n        k0, k1 = P[0][0]/S, P[0][1]/S\n        r = z - a\n        a, b = a + k0*r, b + k1*r\n        P = [[(1-k0)*P[0][0], (1-k0)*P[0][1]],\n             [(1-k0)*P[0][1], P[1][1] - k1*P[0][1]]]\n    if k in (10, 100, 300, 600):\n        print(f\"t={k*dt:5.1f}s  bias {math.degrees(b):.5f} deg/s  \"\n              f\"angle err {math.degrees(a-theta)*3600:6.2f} arcsec\")\n# t=  1.0s  bias 0.00009 deg/s  angle err   2.73 arcsec\n# t= 10.0s  bias 0.01011 deg/s  angle err  -4.43 arcsec\n# t= 30.0s  bias 0.01012 deg/s  angle err   1.72 arcsec\n# t= 60.0s  bias 0.01003 deg/s  angle err  -3.45 arcsec"
+    },
+    {
+     "title": "정보 필터 — 두 센서를 '정보'로 더한다",
+     "body": "별 추적기 둘이 102각초(σ10)·98각초(σ5)를 읽으면 정보는 1/10² + 1/5² = 0.05. 합친 값은 (102/100 + 98/25)/0.05 = **98.8각초**, σ = 1/√0.05 ≈ **4.47각초** — 둘 중 좋은 센서보다도 조금 낫습니다(직접 계산).[15]"
+    }
+   ],
+   "how_far": "식을 외우기보다 **잡음 크기(Q·R)를 어떻게 정하고, 필터가 틀렸을 때 어떻게 알아채나**(잔차 검사)를 말할 수 있어야 합니다 {추론}.",
+   "refs": [1, 14, 15],
+   "study": ["kim-kalman", "mw-kalman", "markley-crassidis", "lefferts-1982"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong expertise in embedded C++, ideally in the context of electromechanical control systems firmware.",
+   "short": "모터·센서를 직접 다루는 펌웨어 위에서 C++ 를 잘 쓰는 사람이면 더 좋다는 뜻.",
+   "why": "첫 업무가 구동기·짐벌·광학 같은 전기기계 장치 제어이고, 펌웨어 띄우기도 업무에 있습니다.[1] 스타민드 조직은 비행 컴퓨터부터 직접 만듭니다.[2]",
+   "actually": {
+    "items": [
+     "**고정 주기** — 모터 전류 고리는 kHz 급, 위치 고리는 그보다 느리게 — 주기마다 반드시 끝나야 한다 {추론}.",
+     "**하드웨어 가까이** — 엔코더·ADC·PWM 레지스터, 인터럽트, DMA 를 다룬다 {추론}.",
+     "**C++ 를 안전하게** — 템플릿·constexpr 로 실행 비용 없이 추상화하고 힙 할당을 피하는 식. 마이크로컨트롤러용 C++ 교재가 이 방식을 다룬다.[31]"
+    ]
+   },
+   "how_far": "'ideally'(이상적으로는)라 필수는 아닙니다.[1] 최소선은 마이크로컨트롤러 보드에서 모터 하나를 C++ 로 위치 제어해 본 것입니다 {추론}.",
+   "refs": [1, 2, 31],
+   "study": ["real-time-cpp"]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of classical rigid body dynamics, orbital mechanics, modeling and simulation thereof.",
+   "short": "강체 회전 운동과 궤도역학을 이해하고 그걸 시뮬레이션으로 짤 수 있는 사람.",
+   "why": "자세 제어는 강체 회전(오일러 방정식), 회전량 관리·추진은 궤도역학 위에 있습니다.[12] 스타링크 위성은 낮은 궤도에 내려진 뒤 스스로 궤도를 올리고 600km 아래에서 운영됩니다.[6]",
+   "actually": {
+    "items": [
+     "**강체** — 관성 텐서·오일러 방정식·쿼터니언 운동학. 휠을 넣으면 몸체+휠의 전체 회전량이 보존된다.[15]",
+     "**궤도** — 두 몸 문제·궤도 요소·공기 저항으로 인한 궤도 감쇠. 공기 저항 때문에 낮은 궤도에서는 추력기 연료를 더 쓴다고 회사가 적었다.[7]",
+     "**바깥 힘 모델** — 중력 기울기·태양 빛 압력·공기 저항 토크 — 회전량 관리의 입력이다.[12]"
+    ]
+   },
+   "how_far": "교과서 수준(아래 공부 자료)을 코드로 옮겨 볼 수 있으면 됩니다 {추론}.",
+   "refs": [6, 7, 12, 15],
+   "study": ["curtis", "coursera-schaub"]
+  },
+  {
+   "section": "preference",
+   "quote": "Direct experience with spacecraft operations and flight software development, testing, and deployment.",
+   "short": "우주선을 실제로 운영하고 비행 소프트웨어를 시험·배포해 본 경험이면 더 좋다는 뜻.",
+   "why": "공고는 이 자리가 결국 자기 기능을 우주에 배포하고 운영한다고 적었습니다.[1] 스타링크는 자율 충돌 회피·추진 궤도 이탈 같은 운영을 수천 대에 하고 있습니다.[6]",
+   "how_far": "큐브샛 학생 프로젝트·대학 위성 팀 경험도 '운영'에 들어갑니다 {추론}. 없다면 HITL 이나 시뮬레이터 위에서 '배포 → 원격 측정 확인 → 되돌리기'를 해 본 경험으로 대신합니다 {추론}.",
+   "refs": [1, 6],
+   "study": ["so-testing"]
+  },
+  {
+   "section": "preference",
+   "quote": "Capable of identifying and solving complex problems in a self-directed manner.",
+   "short": "누가 일을 쪼개 주지 않아도 문제를 스스로 찾아 끝까지 푸는 사람.",
+   "why": "이 자리는 설계 결정·시뮬레이션·비행 코드·운영을 한 사람이 이어 맡습니다.[1] 회사는 한 사람이 자기 코드의 시험까지 책임지는 방식을 밝혔습니다.[11]",
+   "how_far": "면접에서 '누가 시키지 않았는데 찾아서 고친 문제' 사례로 보여 줍니다 {추론}.",
+   "refs": [1, 11]
+  },
+  {
+   "section": "preference",
+   "quote": "Passion for advancing the commercial space industry.",
+   "short": "민간 우주 산업을 앞으로 밀고 싶은 마음 — 지원 동기를 보는 줄.",
+   "why": "스타민드는 스타링크보다 약 100배 큰 위성군을 목표로 한다고 보도된 새 사업입니다.[5]",
+   "how_far": "스타민드·스타링크가 왜 우주에서 연산을 하려 하는지 자기 말로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [5]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work in a fast paced, autonomously driven, and demanding start-up atmosphere.",
+   "short": "빠르고 요구가 많은 스타트업식 분위기에서 스스로 움직일 수 있는 사람.",
+   "why": "스타민드는 2026년 6월에 이름이 붙고 첫 시제품을 2027년 초로 잡은, 막 시작한 조직입니다.[3][5]",
+   "how_far": "근무 방식에 대한 줄입니다. 긴 시간 근무 조건과 함께 보고 판단합니다 {추론}.",
+   "refs": [3, 5]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication skills both written and verbal.",
+   "short": "기계·광학·추진·소프트웨어 팀과 숫자로 말이 통해야 해서.",
+   "why": "이 자리는 부품 규격을 정해 하드웨어 팀에 넘기고, 그 팀의 시험 데이터를 검토합니다.[1]",
+   "how_far": "'이 휠 크기면 왜 충분한가'를 한 쪽짜리 글과 그래프로 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [1]
+  }
+ ],
+ "fit": {
+  "good": [
+   "제어 이론을 종이에서 끝내지 않고 모터·보드에 직접 돌려 보는 게 즐거운 사람[1]",
+   "MATLAB 설계와 C++ 펌웨어 사이를 오가며 둘 다 하고 싶은 사람[1]",
+   "새 위성을 처음부터 같이 만들고 싶은 사람 — 첫 시제품이 2027년 초로 보도됐다[3]",
+   "수천 대 위성 데이터에서 작은 이상을 찾아내는 일이 궁금한 사람[6]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[21]",
+   "필요하면 긴 시간·주말 근무가 조건이다[1]",
+   "제어·추정 이론이 깊어야 한다 — 우대사항 대부분이 대학원 과목이다[1]",
+   "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "반작용 휠만으로 자세를 계속 지킬 수 없는 이유는? 회전량은 어떻게 버리나요?",
+   "a": "바깥 힘이 휠에 회전량을 쌓는다 — 자기 토커·추력기로 비운다.[12]"
+  },
+  {
+   "q": "날개 첫 휨 모드가 0.2Hz 일 때 자세 제어 대역을 어디에 두겠어요? 더 빨라야 한다면?",
+   "a": "대역 분리·노치 필터·센서 위치.[13]"
+  },
+  {
+   "q": "자이로와 별 추적기를 어떻게 섞나요? 별 추적기가 몇 분 끊기면?",
+   "a": "칼만 필터로 바이어스까지 추정 — 끊기면 공분산이 커진다.[14]"
+  },
+  {
+   "q": "레이저 단말에서 짐벌과 빠른 조향 거울은 각각 무엇을 맡나요?",
+   "a": "큰 각도와 작고 빠른 흔들림의 겹겹 구조.[17]"
+  },
+  {
+   "q": "태양전지판을 해에서 일부러 비켜 돌리면 무엇을 얻고 무엇을 잃나요?",
+   "a": "스타링크의 밝기 완화 — 전력 약 25% 손해.[7]"
+  },
+  {
+   "q": "MATLAB 으로 설계한 제어기를 비행 C++ 로 옮길 때 무엇을 확인하나요?",
+   "a": "고정 주기·같은 입력 같은 출력·단위 시험·HITL.[10][11]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX Careers · GNC Engineer - Embedded Controls, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8677846002?gh_jid=8677846002",
+   "kind": "posting",
+   "date": "2026-12-12",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 2026-08-04 게시, 12-12 갱신, 배스트롭, 부서 칸 'Mesh Optical'. 팀 소개·업무 8·자격 3(+근무·ITAR·고용 안내)·우대 11줄. 연봉·복지 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX Careers · Automation and Controls Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8727884002?gh_jid=8727884002",
+   "kind": "posting",
+   "note": "같은 스타민드 조직 — 비행 컴퓨터·전원부터 맞춤 연산 전자 장비까지 거의 모두 직접 개발, 연산 장비 조립·통합·시험 라인(우리 수집 원문)"
+  },
+  {
+   "n": 3,
+   "title": "Notebookcheck · SpaceX lists AI1 satellite cooling specs for Starmind data center in space",
+   "url": "https://www.notebookcheck.net/SpaceX-lists-AI1-satellite-cooling-specs-for-Starmind-data-center-in-space.1340218.0.html",
+   "kind": "news",
+   "date": "2026-07-11",
+   "note": "스페이스X 스타민드 페이지 인용 — 높이 20m·날개 폭 약 70m, 고도 약 600km, 평균 120kW·최대 150kW 연산, 액체 방열판 110m², 레이저 링크로 결과 전달 후 스타링크로 내림, 첫 시제품 2027년 초. 회사 페이지는 522 오류로 직접 못 읽음"
+  },
+  {
+   "n": 4,
+   "title": "Engadget · SpaceX to use NVIDIA GPUs for its Starmind project",
+   "url": "https://engadget.com/2243934/spacex-use-nvidia-gpu-for-starmind-project",
+   "kind": "news",
+   "date": "2026-08-25",
+   "note": "태양전지판 210kW, 태양 동기 궤도에서 98% 시간 해를 봄, 위성당 엔비디아 칩 약 72개, 스타십 필요 — 연산 숫자는 [3]과 다르게 보도"
+  },
+  {
+   "n": 5,
+   "title": "Space.com · Another 'Star' is born: SpaceX names AI megaconstellation 'Starmind'",
+   "url": "https://www.space.com/space-exploration/launches-spacecraft/another-star-is-born-spacex-names-ai-megaconstellation-starmind",
+   "kind": "news",
+   "date": "2026-06-25",
+   "note": "6월 23일 이름 확정, 계획대로면 지금 스타링크의 약 100배"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Second Generation Starlink Satellites (PDF)",
+   "url": "https://starlink.com/public-files/Gen2StarlinkSatellites.pdf",
+   "kind": "company",
+   "date": "2023",
+   "note": "신뢰도 약 99%, 600km 아래 운영, 400km 아래 투입 후 점검 실패 시 곧바로 내림, 위치·속도 예측과 불확실성 공유, FCC 정기 상태 보고, 자율 충돌 회피(NASA CARA 검토), 추진 궤도 이탈 — 전문 읽음"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Brightness Mitigation Best Practices for Satellite Operators (PDF)",
+   "url": "https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf",
+   "kind": "company",
+   "note": "2세대는 밤낮 경계에서 태양전지판 옆면을 지구 쪽으로(terminator tracking) — 전력 약 25% 손해, 궤도 올리기 중엔 비켜 돌릴 수 없음, 충돌 회피·궤도 유지 연소 때 더 밝음, 낮은 궤도는 공기 저항으로 추력기 연료를 더 씀 — 전문 읽음"
+  },
+  {
+   "n": 8,
+   "title": "TechCrunch · SpaceX's acquisition of Swarm is paying off with new Starlink thrusters",
+   "url": "https://techcrunch.com/2023/03/03/spacexs-acquisition-of-swarm-is-paying-off-with-new-starlink-thrusters",
+   "kind": "news",
+   "date": "2023-03-03",
+   "note": "V2 Mini 아르곤 홀 추력기 — 1세대 대비 추력 2.4배·비추력 1.5배, 우주에서 처음 쓴 아르곤 홀 추력기(회사 발표 인용, 검색 결과로 확인)"
+  },
+  {
+   "n": 9,
+   "title": "Space.com · Every SpaceX Starlink satellite has to dodge a collision almost weekly",
+   "url": "https://space.com/space-exploration/satellites/every-spacex-starlink-satellite-has-to-dodge-a-collision-almost-weekly-and-experts-fear-the-worst",
+   "kind": "news",
+   "date": "2026",
+   "note": "FCC 반기 보고 인용 — 2025-06~2026-05 회피 기동 35만 5천 번 넘음, 자율 충돌 회피(검색 결과로 확인)"
+  },
+  {
+   "n": 10,
+   "title": "Stack Overflow Blog · Don't push that button: Exploring the software that flies SpaceX starships",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "kind": "company",
+   "date": "2021-05-10",
+   "note": "드래곤 소프트웨어 리드 인터뷰 — C++, 10Hz 제어 주기(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 11,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "CI 월 약 100만 빌드, HITL, 책임 엔지니어 방식, 스타링크 소프트웨어 갱신(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 12,
+   "title": "NASA · State-of-the-Art of Small Spacecraft Technology — Guidance, Navigation and Control",
+   "url": "https://www.nasa.gov/smallsat-institute/sst-soa/guidance-navigation-and-control",
+   "kind": "reference",
+   "note": "반작용 휠·자기 토커·별 추적기(지향 지식 8각초) 표, 휠 회전량은 자기 토커·추력기로 비움(2021판 표, 검색 결과로 확인) — 소형 위성 일반 자료, 스타민드 값 아님"
+  },
+  {
+   "n": 13,
+   "title": "NASA SP-8016 · Effects of Structural Flexibility on Spacecraft Control Systems (1969)",
+   "url": "https://ntrs.nasa.gov/citations/19690027652",
+   "kind": "reference",
+   "date": "1969-04-01",
+   "note": "우주선 안정·제어계에 대한 구조 유연성 영향의 설계·시험 기준"
+  },
+  {
+   "n": 14,
+   "title": "Lefferts · Markley · Shuster · Kalman Filtering for Spacecraft Attitude Estimation (JGCD 5(5), 1982)",
+   "url": "https://doi.org/10.2514/3.56190",
+   "kind": "reference",
+   "date": "1982-09",
+   "note": "쿼터니언 기반 우주선 자세 칼만 필터의 원조 논문 — 미국 정부 저작물"
+  },
+  {
+   "n": 15,
+   "title": "Markley · Crassidis · Fundamentals of Spacecraft Attitude Determination and Control (Springer, 2014)",
+   "url": "https://doi.org/10.1007/978-1-4939-0802-8",
+   "kind": "reference",
+   "note": "자세 운동학·동역학, 센서·구동기, 정적 자세 결정, 필터링, 자세 제어 — 교재 차례로 확인"
+  },
+  {
+   "n": 16,
+   "title": "NASA NTRS · ILLUMA-T optomechanical design (SPIE Optomechanics 2021)",
+   "url": "https://ntrs.nasa.gov/api/citations/20210017961/downloads/Gillmer_SPIE%20Optomechanics_20210706%20%5Brevised%5D.pdf",
+   "kind": "reference",
+   "note": "저궤도 레이저 통신 단말 — 겹친 추적 고리로 1각초 아래 지향, 넓은 짐벌 범위(검색 결과로 확인) — 다른 기관 단말"
+  },
+  {
+   "n": 17,
+   "title": "NASA Technology Transfer · Steering Mirror assisted laser fine pointing (GSC-TOPS-193)",
+   "url": "https://technology.nasa.gov/patent/GSC-TOPS-193",
+   "kind": "reference",
+   "note": "짐벌은 큰 각도, 빠른 조향 거울은 작고 빠른 흔들림(검색 결과로 확인)"
+  },
+  {
+   "n": 18,
+   "title": "MIT DSpace · Control of a fast steering mirror for laser-based satellite communication",
+   "url": "https://dspace.mit.edu/handle/1721.1/35672",
+   "kind": "reference",
+   "note": "위성 광경로 흔들림 1Hz~1kHz 에서 400 나노라디안 RMS 이하 요구, 시험한 거울은 200Hz 대역(검색 결과로 확인)"
+  },
+  {
+   "n": 19,
+   "title": "JPL Electric Propulsion Lab · Books — Goebel · Katz, Fundamentals of Electric Propulsion: Ion and Hall Thrusters",
+   "url": "https://www.jpl.nasa.gov/go/epl/publications/books/",
+   "kind": "reference",
+   "note": "JPL 우주 과학·기술 총서(Wiley, 2008 · 2판 2023) — 홀 추력기·음극·추진제 공급·전력 처리의 교과서"
+  },
+  {
+   "n": 20,
+   "title": "Åström · Murray · Feedback Systems (2판, Princeton University Press)",
+   "url": "https://fbsbook.org",
+   "kind": "reference",
+   "note": "피드백 제어 교재 — 상태 공간·주파수 영역·강건성, 출판사 허락으로 웹 공개"
+  },
+  {
+   "n": 21,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "SpaceX Careers · GNC Engineer (Falcon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8937245002",
+   "kind": "posting",
+   "note": "호손 — 연봉 L1 $125k~160k·L2 $145k~195k, 보상·복지 문단(우리 수집 원문)"
+  },
+  {
+   "n": 25,
+   "title": "SpaceX Careers · GNC Engineer (Dragon)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8933642002",
+   "kind": "posting",
+   "note": "호손 — 연봉 L1 $125k~160k·L2 $145k~195k(우리 수집 원문)"
+  },
+  {
+   "n": 26,
+   "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)",
+   "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619",
+   "kind": "reference",
+   "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(같은 회사 다른 풀이에서 재사용)"
+  },
+  {
+   "n": 27,
+   "title": "Tom's Hardware · SpaceX unveils 11 million square foot Gigasat factory",
+   "url": "https://www.tomshardware.com/tech-industry/big-tech/spacex-unveils-11-million-square-foot-gigasat-factory-a-new-manufacturing-facility-for-space-based-data-centers-aims-for-1-gw-year-of-space-ai-compute-by-late-2027-from-its-satellites",
+   "kind": "news",
+   "note": "배스트롭 기가샛 공장, 2027년 말까지 연 1GW 우주 AI 연산 목표(같은 회사 다른 풀이에서 재사용)"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위(2023-01-01 시행)"
+  },
+  {
+   "n": 29,
+   "title": "SpaceX Careers · Software Engineer, AI Satellites (Starmind)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8676015002?gh_jid=8676015002",
+   "kind": "posting",
+   "note": "배스트롭 스타민드 위성 소프트웨어 — 가상 하드웨어·HIL·궤도 위 시험, 부서 칸 'Mesh Optical'(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 30,
+   "title": "TechCrunch · Elon Musk's SpaceX officially acquires xAI, with plan to build data centers in space",
+   "url": "https://techcrunch.com/2026/02/02/elon-musk-spacex-acquires-xai-data-centers-space-merger/",
+   "kind": "news",
+   "date": "2026-02-02",
+   "note": "합병과 우주 데이터센터 계획(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 31,
+   "title": "Kormanyos · Real-Time C++: Efficient Object-Oriented and Template Microcontroller Programming (Springer)",
+   "url": "https://link.springer.com/book/10.1007/978-3-662-62996-3",
+   "kind": "reference",
+   "note": "마이크로컨트롤러용 C++ — 템플릿·constexpr·고정 메모리"
+  }
+ ],
+ "caveat": "스타민드는 2026년에 이름이 붙은 새 사업이라 GNC 팀이 직접 한 발표·글은 찾지 못했고, 받은 영상이 없습니다. 회사 근거는 이 공고, 같은 조직 공고, 스타링크 공개 문서(2세대 위성·밝기 완화)와 보도뿐이며, 스타민드 공식 페이지는 오류(522)로 직접 읽지 못해 보도의 인용을 썼습니다 — 보도마다 연산·방열판 숫자가 다릅니다. 태양전지판·짐벌·레이저 거울·홀 추력기의 제어 구조와 휠·센서 사양은 공개되지 않아 NASA·MIT·JPL 교재와 공개 문서로 '보통 이런 것'을 보였습니다. 예제 코드는 직접 돌린 작은 흉내이고 숫자는 모두 가상입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "fbs-murray",
+   "title": "Feedback Systems: An Introduction for Scientists and Engineers (2판)",
+   "by": "Karl J. Åström · Richard M. Murray · Princeton University Press · 2021",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://fbsbook.org",
+   "why": "피드백 제어를 상태 공간과 주파수 영역 둘 다로 — 자격 '폐루프 제어 설계·분석'과 우대 '상태 공간·주파수 영역' 줄의 바탕. 출판사 허락으로 웹에서 읽을 수 있다."
+  },
+  {
+   "id": "brunton-bootcamp",
+   "title": "Control Bootcamp (유튜브 재생목록)",
+   "by": "Steve Brunton · University of Washington",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/playlist?list=PLMrJAkhIeNNR20Mz-VpzgfQs5zrYi085m",
+   "why": "가제어성·가관측성·LQR·칼만 필터·LQG 를 MATLAB 예제와 함께 짧은 영상으로 — 제어 이론을 처음 정리할 때."
+  },
+  {
+   "id": "kim-kalman",
+   "title": "칼만 필터는 어렵지 않아",
+   "by": "김성필",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%B9%BC%EB%A7%8C%20%ED%95%84%ED%84%B0%EB%8A%94%20%EC%96%B4%EB%A0%B5%EC%A7%80%20%EC%95%8A%EC%95%84",
+   "why": "평균·이동 평균·저역 필터에서 칼만 필터·확장 칼만 필터까지 MATLAB 예제로 — 우대 '상태 추정·칼만 필터' 줄의 한국어 첫 책."
+  },
+  {
+   "id": "mw-kalman",
+   "title": "Understanding Kalman Filters (영상 시리즈)",
+   "by": "MathWorks",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kr.mathworks.com/videos/series/understanding-kalman-filters.html",
+   "why": "칼만 필터가 왜 필요한지, 예측·보정 두 단계, 비선형으로 넓히기를 그림으로 — 수식 전에 감 잡기."
+  },
+  {
+   "id": "markley-crassidis",
+   "title": "Fundamentals of Spacecraft Attitude Determination and Control",
+   "by": "F. Landis Markley · John L. Crassidis · Springer · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.1007/978-1-4939-0802-8",
+   "why": "쿼터니언·자세 동역학·센서와 구동기·자세 결정·필터링·자세 제어를 한 권에 — 업무 '자세 제어·정렬과 자세 추정' 줄의 표준 교재."
+  },
+  {
+   "id": "lefferts-1982",
+   "title": "Kalman Filtering for Spacecraft Attitude Estimation",
+   "by": "Lefferts · Markley · Shuster · JGCD · 1982",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://doi.org/10.2514/3.56190",
+   "why": "자이로 바이어스와 쿼터니언을 함께 추정하는 우주선 자세 필터의 원조 — 위 1축 예시를 3축으로 넓힌 꼴을 볼 때."
+  },
+  {
+   "id": "coursera-schaub",
+   "title": "Spacecraft Dynamics and Control (Specialization)",
+   "by": "Hanspeter Schaub · University of Colorado Boulder · Coursera",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.coursera.org/specializations/spacecraft-dynamics-control",
+   "why": "자세 운동학·강체 동역학·비선형 자세 제어 — 학과가 달라 자세 제어를 처음 채울 때."
+  },
+  {
+   "id": "curtis",
+   "title": "Orbital Mechanics for Engineering Students (4판)",
+   "by": "Howard D. Curtis · Elsevier(Butterworth-Heinemann)",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://shop.elsevier.com/books/orbital-mechanics-for-engineering-students/curtis/978-0-12-824025-0",
+   "why": "두 몸 문제·궤도 변환·강체 동역학 장까지 MATLAB 예제와 함께 — 우대 '강체 동역학·궤도역학' 줄."
+  },
+  {
+   "id": "nasa-soa-gnc",
+   "title": "State-of-the-Art of Small Spacecraft Technology — GNC 장",
+   "by": "NASA Small Spacecraft Systems Virtual Institute",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nasa.gov/smallsat-institute/sst-soa/guidance-navigation-and-control",
+   "why": "반작용 휠·자기 토커·별 추적기 같은 부품이 실제로 어느 정도 성능인지 표로 — 업무 '규격·크기 정하기' 감 잡기."
+  },
+  {
+   "id": "sp8016",
+   "title": "NASA SP-8016 · Effects of Structural Flexibility on Spacecraft Control Systems",
+   "by": "NASA · 1969",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ntrs.nasa.gov/citations/19690027652",
+   "why": "휘는 구조물이 자세 제어를 어떻게 흔드는지의 설계 기준 — 우대 '유연체 동역학' 줄."
+  },
+  {
+   "id": "goebel-katz",
+   "title": "Fundamentals of Electric Propulsion (2판)",
+   "by": "Dan M. Goebel · Ira Katz · Ioannis G. Mikellides · Wiley · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.jpl.nasa.gov/go/epl/publications/books/",
+   "why": "홀 추력기·음극·추진제 공급·전력 처리 — 업무 '홀 추력기 유체·전력 제어' 줄에서 무엇을 제어하는지 알기 위해 필요한 장만."
+  },
+  {
+   "id": "real-time-cpp",
+   "title": "Real-Time C++: Efficient Object-Oriented and Template Microcontroller Programming",
+   "by": "Christopher Kormanyos · Springer",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://link.springer.com/book/10.1007/978-3-662-62996-3",
+   "why": "마이크로컨트롤러에서 C++ 를 힙·예외 없이 빠르게 쓰는 법 — 자격 'C++'와 우대 '임베디드 C++ 펌웨어' 줄."
+  },
+  {
+   "id": "so-dragon",
+   "title": "Don't push that button: Exploring the software that flies SpaceX starships",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/10/dont-push-that-button-exploring-the-software-that-flies-spacex-starships/",
+   "why": "이 회사 비행 코드가 어떻게 도나(C++·고정 주기) — '비행 C++ 구현' 업무를 읽기 전에."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "CI·HITL·자동 판정 — 시뮬레이션·단위 시험·배포·생산 선별 업무가 이 회사에서 어떤 모습인지."
+  },
+  {
+   "id": "spacex-brightness",
+   "title": "Brightness Mitigation Best Practices for Satellite Operators",
+   "by": "SpaceX",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://api.starlink.com/public-files/BrightnessMitigationBestPracticesSatelliteOperators.pdf",
+   "why": "태양전지판 지향 규칙이 운영 단계마다 어떻게 바뀌고 전력을 얼마 잃는지 회사가 직접 쓴 글 — 업무 '태양전지판 구동기' 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "피드백 제어 다시 세우기",
+   "time": "3~4주",
+   "goal": "PID·상태 피드백을 설계하고 보드 선도로 이득·위상 여유를 읽을 수 있다.",
+   "resources": ["fbs-murray", "brunton-bootcamp"],
+   "task": "DC 모터 모델(전기·기계 두 식)을 만들고 위치 PID 와 LQR 을 각각 설계한다. 둘의 계단 응답과 보드 선도를 나란히 그리고 위상 여유를 비교한다."
+  },
+  {
+   "title": "칼만 필터",
+   "time": "2~3주",
+   "goal": "자이로와 별 추적기를 섞어 자세와 바이어스를 추정하고, 잔차로 필터 이상을 알아챈다.",
+   "resources": ["kim-kalman", "mw-kalman", "lefferts-1982"],
+   "task": "위 1축 예시를 고쳐 별 추적기가 5분 끊기는 구간을 넣고 공분산이 커졌다 줄어드는 모습을 그린다. 같은 데이터를 정보 필터 꼴로 다시 짜 결과가 같은지 확인한다."
+  },
+  {
+   "title": "우주선 자세 동역학과 회전량 관리",
+   "time": "3~4주",
+   "goal": "3축 쿼터니언 자세 시뮬레이터에서 휠 제어와 자기 토커 회전량 비우기를 돌릴 수 있다.",
+   "resources": ["coursera-schaub", "markley-crassidis", "nasa-soa-gnc", "curtis"],
+   "task": "강체+휠 3개 시뮬레이터를 파이썬으로 짜고, 일정한 바깥 토크를 넣어 휠이 차는 시간을 재고, 자기 토커(m×B) 비우기 논리를 붙여 휠 속도가 한계 아래에 머무는지 본다."
+  },
+  {
+   "title": "유연체와 대역",
+   "time": "2주",
+   "goal": "휨 모드가 있는 모델에서 제어 대역을 어디에 둘지 근거를 들어 정한다.",
+   "resources": ["sp8016", "fbs-murray"],
+   "task": "위 날개 예시에 노치 필터를 넣어 0.3Hz 대역에서도 발산하지 않게 고쳐 본다. 센서를 날개 끝으로 옮기면 무엇이 달라지는지 비교한다."
+  },
+  {
+   "title": "임베디드 C++ 로 옮기기",
+   "time": "계속",
+   "goal": "1단계 제어기를 마이크로컨트롤러 C++ 로 옮기고 단위 시험·시뮬레이션 대조를 붙인다.",
+   "resources": ["real-time-cpp", "so-dragon", "so-testing", "goebel-katz", "spacex-brightness"],
+   "task": "보드(또는 QEMU 같은 에뮬레이터) 위에서 고정 주기 모터 위치 제어를 힙 할당 없이 짜고, 같은 입력을 파이썬 시뮬레이션과 C++ 코드에 넣어 출력이 같은지 자동으로 비교하는 시험을 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고에는 연봉이 없다(텍사스) — 같은 회사 GNC 엔지니어 공고(캘리포니아 호손)는 **Level 1 연 12만 5천 달러부터** 적었다",
+  "rows": [
+   {
+    "label": "같은 회사 GNC Engineer (Falcon) · Level 1",
+    "value": "연 $125,000 ~ $160,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "캘리포니아 호손 근무 기준 기본급 [24]"
+   },
+   {
+    "label": "같은 회사 GNC Engineer (Falcon) · Level 2",
+    "value": "연 $145,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 공고의 위 등급 [24]"
+   },
+   {
+    "label": "같은 회사 GNC Engineer (Dragon) · Level 1~2",
+    "value": "연 $125,000 ~ $195,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "호손 드래곤 GNC — 등급별 숫자가 팰컨과 같다 [25]"
+   }
+  ],
+  "how": "텍사스 배스트롭 공고에는 급여 범위가 없다 [1]. 캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 호손 공고에는 숫자가 있다 [28]. 위 값은 근무지·직무가 다른 같은 회사 GNC 자리의 기본급이라 이 자리와 같다고 볼 수 없다 {추론}. 스페이스X 공고는 등급과 기본급을 지식·기술·학력·경력으로 사람마다 정하고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적는다 [24]."
+ },
+ "benefits": {
+  "items": [
+   {"name": "의료", "detail": "종합 의료·안과·치과 보험"},
+   {"name": "퇴직 연금", "detail": "401(k) 가입"},
+   {"name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+   {"name": "육아", "detail": "유급 육아 휴직"},
+   {"name": "휴가", "detail": "유급 휴가 3주 적립 등"},
+   {"name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"},
+   {"name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택"}
+  ],
+  "note": "이 공고에는 복지 칸이 없다 [1]. 같은 회사 호손 GNC Engineer (Falcon) 공고의 보상·복지 문단을 옮겼다 [24] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 배스트롭(Bastrop) 사업장",
+  "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+  "postal": "78602",
+  "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+  "near": "오스틴 동쪽 배스트롭 카운티 — 기가샛 위성 공장이 있는 곳 [27]",
+  "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [26]. 스타민드 GNC 팀의 실제 건물은 면접 때 확인한다 {추론}."
+ }
+}
