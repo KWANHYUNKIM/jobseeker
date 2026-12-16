@@ -1,0 +1,613 @@
+{
+  "id": "spacex-starmind-optical-test-engineer",
+  "company": "SpaceX",
+  "role": "Optical Test Engineer, AI Satellites (Starmind)",
+  "team": "Starmind(AI 위성) 광학 시험 — 위성끼리·위성과 스타링크를 잇는 레이저 통신 장비 같은 광학 비행 하드웨어를 재는 장비를 만들고 운용하는 자리",
+  "jobs": [
+    "ats-greenhouse:spacex:8931042002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "우주에서 태양광으로 AI 연산을 돌리는 위성 무리 스타민드(Starmind)의 **광학 비행 하드웨어를 재는 시험 장비**를 설계·제작·운용하고, 대량 생산에 맞게 시험 절차와 데이터 수집을 자동화하는 자리입니다.[1] 스타민드 위성은 서로, 그리고 스타링크와 레이저로 연결된다고 소개됐습니다.[5]",
+    "env": "텍사스 배스트롭(Bastrop) 공장, 100% 출근입니다.[1] 같은 문장의 공고가 스타링크의 우주 레이저 시험 팀(레드먼드)에도 있어서, 하는 일이 거의 같다는 것을 견줘 볼 수 있습니다.[2] 스타링크 레이저는 2024년 기준 약 9,000개가 궤도에서 돌고 있었습니다.[7]",
+    "oneline": "소프트웨어 개발 자리가 아니라 **광학·레이저 실험실 경험을 가진 시험 엔지니어 자리**입니다. 파이썬·C/C++ 는 계측기를 자동화하는 도구로 우대 줄에 있고, 문을 여는 것은 물리·공학 학사와 광학 실험 1년(학부 연구실·학생 프로젝트 인정), 그리고 ITAR(미국 수출 통제) 신분 조건입니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, build, and operate optical metrology and test systems",
+      "short": "빛의 세기·모양·방향·파장을 재는 광학 계측·시험 장비를 직접 설계하고 만들어 돌리는 일.",
+      "why": "공고는 이 자리의 핵심을 '광학 비행 하드웨어를 검증하는 광학 계측 장비를 설계·제작·운용하는 것'으로 적었습니다.[1] 스타링크 쪽 같은 공고는 그 대상을 우주 레이저 장비와 영상 장비·송수신기로 밝혔습니다.[2]",
+      "actually": {
+        "intro": "레이저 통신 장비라면 보통 이런 값을 잽니다 — 공개 표준(CCSDS 우주 광통신 물리 계층)이 송신기에 요구하는 항목을 예로 듭니다.[8]",
+        "items": [
+          "**광 출력** — 파워미터로 송신 세기를 잽니다. 세기는 보통 dBm(1mW 를 0 으로 둔 로그 단위)으로 씁니다 {추론}.",
+          "**파장·선폭** — CCSDS 표준은 C 밴드(약 1530~1567nm) 송신기의 중심 주파수 오차를 ±10GHz 안, 변조된 선폭을 6.25GHz 미만으로 정했습니다.[8]",
+          "**편광** — 같은 표준은 편광을 쓸 때 편광 소광비(원하는 편광 대 그 반대 편광의 세기 비)가 10dB 보다 커야 한다고 적었습니다.[8]",
+          "**타이밍** — 펄스 시각의 흔들림(지터)이 슬롯 폭의 10% 보다 작아야 한다는 조항도 있습니다.[8]",
+          "**빔 모양·방향** — 빔의 크기·퍼짐·향하는 방향을 카메라나 간섭계로 봅니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 측정 하나(예: 광 출력)를 '어떤 장비로, 어떤 순서로, 어떤 한계로 판정하나'까지 설계해 실제로 돌려 본 경험입니다 {추론}. 시험대 전체 설계는 팀 안에서 배웁니다.",
+      "refs": [1, 2, 8],
+      "study": ["ccsds-optical", "hecht"]
+    },
+    {
+      "section": "task",
+      "quote": "Use test data to troubleshoot issues with optical flight hardware",
+      "short": "시험 데이터를 보고 비행용 광학 장비에서 생긴 문제의 원인을 찾는 일.",
+      "why": "시험은 불량을 거르는 데서 끝나지 않고 왜 떨어졌는지를 찾아야 다음 장비가 덜 떨어집니다 {추론}. 우주 업계 원인 조사 지침은 그럴듯한 원인으로 바로 뛰어드는 것을 큰 함정으로 꼽습니다.[16]",
+      "actually": {
+        "items": [
+          "**출력이 낮다** — 레이저 자체, 광섬유 연결부의 먼지·손상, 정렬 어긋남, 파워미터 설정(파장 보정값) 중 무엇인지 하나씩 지웁니다 {추론}. 광섬유 연결부는 연결할 때마다 끝면을 검사·청소하라는 것이 광섬유 협회의 시험 절차입니다.[13]",
+          "**날짜·부품 묶음으로 나누기** — 실패가 특정 날·라인·부품 묶음에 몰리는지 봅니다 {추론}.",
+          "**한계 근처 값** — 합격했어도 한계에 붙은 값이 늘면 설계·공정 여유가 줄었다는 신호입니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 시험 결과 표에서 실패 항목 순위를 만들고, 가설 하나를 측정으로 확인하거나 지운 기록을 남기는 것입니다 {추론}.",
+      "refs": [13, 16],
+      "study": ["aero-rca", "foa-guide"]
+    },
+    {
+      "section": "task",
+      "quote": "Automate optical test equipment and data collection",
+      "short": "광학 계측기 조작과 측정값 기록을 프로그램으로 자동화하는 일.",
+      "why": "공고는 대량 생산 제품의 시험 절차와 데이터 수집을 자동화해야 한다고 적었습니다.[1] 스타민드는 첫 시제품 위성을 2027년 초에 올리고 그해 안에 대량 생산을 노린다고 소개됐습니다.[5] 같은 공장 신입 공고는 시험 팀이 하루 수만 대를 시험하는 자동 시험 장비를 만든다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "**계측기 조종** — 파워미터·광원·이동 스테이지에 명령을 보내고 값을 읽습니다. PyVISA 는 GPIB·USB·이더넷 계측기를 파이썬으로 조종하는 라이브러리입니다.[19]",
+          "**정렬 훑기** — 스테이지를 조금씩 옮기며 세기를 재 가장 센 자리를 찾습니다(아래 예) {추론}.",
+          "**기록** — 장비 일련번호·시각·측정값·판정을 파일이나 DB 에 남깁니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "스테이지를 옮기며 결합 세기를 재고 가장 좋은 자리를 판정하기",
+          "body": "가상 파워미터(위치에 따라 세기가 종 모양으로 변함)로 0~24µm 를 4µm 간격으로 훑어 CSV 로 남기고, 가장 센 자리가 한계(0dBm) 이상인지 봅니다(직접 돌린 출력). 실제 장비라면 클래스 안쪽만 PyVISA 명령으로 바꿉니다[19].",
+          "lang": "python",
+          "code": "import math, csv, io\n\nclass FakePowerMeter:\n    def __init__(self, peak_mw=1.20, best_um=12.0, width_um=8.0):\n        self.peak, self.best, self.width, self.pos = peak_mw, best_um, width_um, 0.0\n    def move_to(self, um): self.pos = um\n    def read_mw(self):\n        return round(self.peak * math.exp(-((self.pos - self.best) / self.width) ** 2), 4)\n\ndef dbm(mw): return 10 * math.log10(mw)\n\npm = FakePowerMeter(); rows = []\nfor um in range(0, 25, 4):\n    pm.move_to(um); p = pm.read_mw()\n    rows.append((um, p, round(dbm(p), 2)))\nbest = max(rows, key=lambda r: r[1])\nbuf = io.StringIO(); w = csv.writer(buf)\nw.writerow([\"pos_um\", \"mW\", \"dBm\"]); w.writerows(rows)\nprint(buf.getvalue().strip())\nprint(f\"best pos {best[0]} um, {best[2]} dBm -> {'PASS' if best[2] >= 0.0 else 'FAIL'}\")\n# pos_um,mW,dBm\n# 0,0.1265,-8.98\n# 4,0.4415,-3.55\n# 8,0.9346,-0.29\n# 12,1.2,0.79\n# 16,0.9346,-0.29\n# 20,0.4415,-3.55\n# 24,0.1265,-8.98\n# best pos 12 um, 0.79 dBm -> PASS"
+        }
+      ],
+      "level": {
+        "basic": "측정 결과 파일을 읽어 한계 판정을 하는 파이썬 스크립트",
+        "work": "계측기 두세 대(광원·파워미터·스테이지)를 한 시험 순서로 묶고 결과를 자동으로 남기는 정도",
+        "team": "여러 시험대가 같은 계측기 드라이버·시험 순서·기록 코드를 나눠 쓰게 설계하는 정도 {추론}"
+      },
+      "how_far": "최소선은 계측기 하나를 파이썬으로 조종해 값을 읽고, 판정과 CSV 기록까지 자동으로 만드는 스크립트입니다 {추론}.",
+      "refs": [1, 3, 5, 19],
+      "study": ["pyvisa", "jump2py"]
+    },
+    {
+      "section": "task",
+      "quote": "Instruct technicians on operation of test equipment",
+      "short": "생산 라인 기술자에게 시험 장비 쓰는 법을 가르치는 일.",
+      "why": "공고는 광학 시험·계측 장비 운용을 다른 팀원에게 가르치는 것을 이 자리의 일로 적었습니다.[1] 시험대를 만든 사람이 매일 돌리는 사람과 다르기 때문입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**절차서** — 장비 켜기·정렬 확인·청소·측정·판정·기록 순서를 그림과 함께 적습니다 {추론}.",
+          "**안전** — 레이저 장비라 보호 안경·빔 경로 관리 같은 안전 수칙이 같이 들어갑니다 {추론}.",
+          "**자주 틀리는 곳** — 기술자가 실수하기 쉬운 단계(커넥터 청소 빼먹기 등)는 프로그램이 막도록 바꿉니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 처음 보는 사람이 혼자 따라 할 수 있는 한 쪽짜리 절차서를 써 본 경험입니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Inform optical flight hardware designs to enable efficient test operations",
+      "short": "광학 장비를 설계할 때부터 시험하기 쉽게 만들도록 설계 팀에 의견을 주는 일.",
+      "why": "공고는 이 자리가 설계·생산 팀과 가까이 붙어 일한다고 적었습니다.[1] 시험할 자리가 없는 설계는 생산에서 시험 시간을 늘립니다 {추론}.",
+      "actually": {
+        "items": [
+          "**측정할 길 남기기** — 내부 빛을 잴 수 있는 시험용 광 출구나 감시용 광검출기 자리를 요청합니다 {추론}.",
+          "**고정 기준면** — 시험 지그에 꽂을 때 매번 같은 자리에 앉도록 기준면·맞춤 핀을 요청합니다 {추론}.",
+          "**전자 신호** — 장비가 스스로 보고하는 상태 값(온도·출력 감시값)을 시험에서 읽게 해 달라고 요청합니다 {추론}."
+        ]
+      },
+      "how_far": "설계 검토 때 '이건 시험에서 어떻게 재나?'를 구체적으로 물을 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Apply optics and photonics knowledge to laser communication system trades and component development, including design, analysis, and validation",
+      "short": "광학·광자공학 지식으로 레이저 통신 장비의 선택지를 견주고 부품 설계·분석·검증에 참여하는 일.",
+      "why": "스타민드 위성은 서로, 그리고 스타링크와 레이저 링크로 결과를 주고받는다고 소개됐습니다.[5] 스페이스X 엔지니어는 2024년 학회에서 스타링크 레이저 링크가 약 9,000개, 99% 넘는 연결 유지, 5,400km 넘게 떨어진 위성끼리의 연결을 보고했습니다.[6][7]",
+      "actually": {
+        "intro": "트레이드(trade)는 선택지를 숫자로 견주는 일입니다 — 예를 들어 렌즈 구경이 빔 퍼짐을 어떻게 바꾸나.",
+        "items": [
+          "**빔 퍼짐** — 레이저 빔은 멀리 갈수록 넓어지고, 시작 크기가 클수록 덜 퍼집니다(가우시안 빔). 광학 교과서가 다루는 기본 계산입니다.[11]",
+          "**파장 선택** — 공개 표준은 우주 광통신 송신기에 1550nm 근처 C 밴드와 1064nm 근처를 정해 두었습니다.[8]",
+          "**출력 대 거리** — 받는 쪽에 닿는 세기가 오류 없이 읽을 만큼인지 손실을 더해 따집니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "구경을 키우면 5,400km 밖에서 빔이 얼마나 좁아지나",
+          "body": "1550nm 가우시안 빔의 퍼짐각 θ = λ/(πw₀) 로 계산했습니다(w₀ = 시작 빔 반지름). 시작 크기를 두 배로 하면 먼 곳의 빔도 절반이 됩니다 — 대신 렌즈가 커지고 겨누기가 어려워집니다 {추론}. 숫자는 가상입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\nlam, L = 1550e-9, 5400e3\nfor w0 in (0.005, 0.010, 0.020):\n    th = lam / (math.pi * w0)\n    w = w0 * math.sqrt(1 + (L * th / w0) ** 2)\n    print(f\"w0 {w0*1000:4.0f} mm -> half-angle {th*1e6:5.1f} urad, beam radius at 5400 km {w:6.1f} m\")\n# w0    5 mm -> half-angle  98.7 urad, beam radius at 5400 km  532.9 m\n# w0   10 mm -> half-angle  49.3 urad, beam radius at 5400 km  266.4 m\n# w0   20 mm -> half-angle  24.7 urad, beam radius at 5400 km  133.2 m"
+        }
+      ],
+      "how_far": "최소선은 빔 퍼짐·손실 같은 기본 계산으로 두 선택지를 숫자로 견줘 설명하는 것입니다 {추론}. 시스템 구조를 정하는 일은 선임·설계 팀 몫이고, 이 자리는 시험 데이터로 그 계산을 확인합니다 {추론}.",
+      "refs": [5, 6, 7, 8, 11],
+      "study": ["hecht", "ccsds-optical"]
+    },
+    {
+      "section": "task",
+      "quote": "Participate in validation testing, including performance characterization, lot acceptance testing, design qualification testing and reliability testing",
+      "short": "성능 측정·부품 묶음 합격 시험·설계 인증 시험·신뢰성 시험 같은 검증 시험에 참여하는 일.",
+      "why": "우주 장비 시험 기준은 설계가 맞는지 확인하는 인증 시험과 비행 장비의 제작 불량을 거르는 인수 시험을 나눕니다.[14] 이 줄은 그 각각을 맡는다는 뜻입니다.[1]",
+      "actually": {
+        "items": [
+          "**성능 특성화** — 온도·전류를 바꿔 가며 출력·파장이 어떻게 변하는지 곡선을 그립니다 {추론}.",
+          "**부품 묶음 합격(LAT)** — 한 번에 들어온 부품 묶음에서 몇 개를 뽑아 시험하고 묶음 전체를 받을지 정합니다 {추론}.",
+          "**설계 인증** — 실제보다 센 열·진동·진공 조건을 겪게 해 설계 여유를 확인합니다.[14][15]",
+          "**신뢰성** — 오래 켜 두며 출력이 줄어드는 속도를 봅니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "몇 개를 뽑아 보면 나쁜 묶음을 걸러 낼까",
+          "body": "'뽑은 n 개가 모두 합격하면 묶음을 받는다'는 규칙에서, 묶음의 불량률별로 그 묶음이 통과할 확률 (1−p)ⁿ 을 계산했습니다. 10 개만 보면 불량 10% 묶음도 3분의 1이 통과합니다 — 표본 수를 정하는 것이 시험 계획의 일입니다 {추론}(직접 돌린 출력).",
+          "lang": "python",
+          "code": "for p in (0.01, 0.05, 0.10):\n    for n in (10, 30):\n        print(f\"defect {p:4.0%} n={n:2d} -> accept {(1-p)**n:5.1%}\")\n# defect   1% n=10 -> accept 90.4%\n# defect   1% n=30 -> accept 74.0%\n# defect   5% n=10 -> accept 59.9%\n# defect   5% n=30 -> accept 21.5%\n# defect  10% n=10 -> accept 34.9%\n# defect  10% n=30 -> accept  4.2%"
+        }
+      ],
+      "how_far": "최소선은 네 시험이 각각 무엇을 확인하려는 것인지 설명하고, 그중 하나(예: 성능 특성화)의 데이터를 직접 모아 그래프로 보인 경험입니다 {추론}.",
+      "refs": [1, 14, 15],
+      "study": ["smc016", "gevs"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop test plans and maintain design specifications and capabilities data",
+      "short": "시험 계획서를 쓰고, 설계 사양과 장비가 실제로 낼 수 있는 성능 자료를 최신으로 관리하는 일.",
+      "why": "요구 사항마다 시험·분석·검사·시연 중 무엇으로 확인할지 정하는 것이 검증 계획의 기본입니다.[17]",
+      "actually": {
+        "items": [
+          "**시험 계획서** — 시험 항목·조건·장비·한계·표본 수·순서·기록 방식 {추론}.",
+          "**사양** — 설계가 약속한 값(예: 출력 몇 dBm 이상) {추론}.",
+          "**역량 자료(capabilities)** — 실제 생산품이 내는 값의 분포. 사양과 견줘 여유가 얼마인지 보여 줍니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 측정 항목 10개 정도의 시험 계획 표를 한계·근거와 함께 써 보는 것입니다 {추론}.",
+      "refs": [17],
+      "study": ["nasa-seh"]
+    },
+    {
+      "section": "task",
+      "quote": "Design test fixtures for engineering and production tests",
+      "short": "개발 시험과 생산 시험에서 장비를 정확히 같은 자리에 붙잡는 시험 지그를 설계하는 일.",
+      "why": "광학 측정은 몇 µm·몇 µrad 만 어긋나도 값이 바뀌어서, 매번 같은 자리에 앉히는 지그가 측정 반복성을 정합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**개발용** — 여러 조건을 바꿔 볼 수 있게 조정 나사가 많은 지그 {추론}.",
+          "**생산용** — 조정 없이 꽂기만 하면 되는 지그 — 빠르고 사람마다 차이가 없어야 합니다 {추론}.",
+          "**도구** — 3D CAD 로 설계해 가공·3D 프린팅합니다. FreeCAD 는 무료 공개 3D CAD 입니다.[23]"
+        ]
+      },
+      "how_far": "최소선은 간단한 고정 지그를 CAD 로 그려 만들어 보고, 다시 꽂을 때마다 측정값이 얼마나 흔들리는지 잰 경험입니다 {추론}.",
+      "refs": [23],
+      "study": ["freecad", "hecht"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop production procedures and processes and manage the transition of parts and assemblies from development to high-rate production",
+      "short": "생산 절차를 만들고, 개발 단계 부품·조립품을 빠른 대량 생산으로 넘기는 과정을 관리하는 일.",
+      "why": "스타민드는 첫 시제품 다음 해 안에 대량 생산을 목표로 한다고 소개됐습니다.[5] 같은 문장이 스타링크 레이저 시험 공고에도 있습니다 — 스타링크 위성도 대량 생산되기 때문입니다.[2]",
+      "actually": {
+        "items": [
+          "**개발 → 생산** — 엔지니어가 손으로 하던 정렬·측정을 기술자가 정해진 순서로 하게 바꿉니다 {추론}.",
+          "**공정 수치** — 한 대당 시험 시간, 합격률, 재작업률을 재서 병목을 찾습니다 {추론}."
+        ]
+      },
+      "how_far": "최소선은 '한 대 시험에 몇 분, 하루 몇 대'를 계산해 시험대가 몇 개 필요한지 말할 수 있는 것입니다 {추론}.",
+      "refs": [2, 5]
+    },
+    {
+      "section": "task",
+      "quote": "Execute design for manufacturability changes to enhance production efficiency",
+      "short": "만들기 쉽게 설계를 바꿔(DFM) 생산 효율을 올리는 변경을 실제로 해내는 일.",
+      "why": "DFM(design for manufacturability)은 같은 성능을 더 빠르고 싸고 덜 틀리게 만들 수 있게 설계를 바꾸는 것입니다 {추론}. 시험 데이터가 어디서 시간과 불량이 나오는지 보여 줍니다 {추론}.",
+      "actually": {
+        "items": [
+          "**예** — 정렬 단계를 줄이는 기준면 추가, 자주 깨지는 부품 고정 방식 변경, 시험 시간을 줄이는 측정 순서 변경 {추론}.",
+          "**실행** — 변경안 → 시제품 시험 → 생산 문서 갱신까지 끌고 갑니다 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '바꾼 것 하나와 그 효과(시간·불량률)'를 숫자로 말할 수 있으면 됩니다 {추론}.",
+      "refs": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in physics or an engineering discipline",
+      "short": "물리학 또는 공학 분야 학사 학위.",
+      "why": "빛을 다루는 측정이라 물리 기초가 필요해서로 보입니다 {추론}. 물리와 '공학 분야'를 함께 받으므로 전공 문은 넓습니다.[1]",
+      "how_far": "물리·공학 학사면 됩니다.[1] 광학을 따로 배우지 않았다면 기하·파동 광학 기초를 다져 두는 편이 좋습니다 {추론}.",
+      "refs": [1],
+      "study": ["hecht"]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of hands-on laboratory or work experience in optics, photonics, or laser technology (university lab, student project, or internship experience qualifies)",
+      "short": "광학·광자공학·레이저 분야에서 손으로 해 본 실험·실무 경험 1년 이상(학부 연구실·학생 프로젝트·인턴 인정).",
+      "why": "이 자리는 첫날부터 광학 장비를 정렬하고 재는 일이라 해 본 경험을 봅니다 {추론}. 같은 문장의 스타링크 공고는 2년을 요구했는데 이 공고는 1년입니다 — 문턱이 더 낮습니다.[1][2]",
+      "how_far": "학부 연구실에서 광학 테이블 위 실험을 1년 했거나, 학생 팀에서 레이저·광센서 장치를 만들어 본 경험이면 이 줄을 채울 수 있습니다.[1]",
+      "refs": [1, 2],
+      "study": ["hecht", "foa-guide"]
+    },
+    {
+      "section": "qualification",
+      "quote": "This position is 100% onsite and requires relocation to the Austin-Bastrop area if not already local – remote or hybrid work not considered",
+      "short": "재택·혼합 근무 없이 매일 출근하는 자리라, 오스틴–배스트롭 근처가 아니면 이사해야 한다는 조건.",
+      "why": "광학 시험대와 비행 하드웨어 앞에서 일하는 자리라 원격이 안 되는 것으로 보입니다 {추론}. 회사는 배스트롭을 회사에서 가장 빨리 크는 사업장으로 소개했습니다.[3]",
+      "actually": {
+        "items": [
+          "**출근지** — 공고 근무지는 Bastrop, TX 하나입니다.[1]",
+          "**이사 비용** — 회사가 대 주는지는 이 공고에 없습니다.[1] 제안 단계에서 물어볼 항목입니다 {추론}."
+        ]
+      },
+      "how_far": "조건 줄입니다. 지원 전에 텍사스로 옮길 수 있는지 스스로 정해 두면 됩니다 {추론}.",
+      "refs": [1, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work extended hours or weekends as needed for mission critical deadlines",
+      "short": "임무 일정이 급할 때 연장·주말 근무를 할 수 있어야 한다는 조건.",
+      "why": "첫 시제품 위성이 2027년 초 발사 예정이라 일정이 빠듯합니다.[5] 같은 회사 시험 공고에 공통으로 붙는 조건입니다.[2][4]",
+      "how_far": "조건 줄입니다. 일정이 몰리는 시기와 평소의 차이를 면접에서 물어보면 됩니다 {추론}.",
+      "refs": [2, 4, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to lift heavy objects, up to 25Ibs. unassisted",
+      "short": "약 11kg(25파운드)까지는 혼자 들 수 있어야 한다는 조건.",
+      "why": "시험 지그·계측기·광학 부품 상자를 옮기는 일이 있어서로 보입니다 {추론}. 스타링크 쪽 같은 공고에도 같은 조건이 있습니다.[2]",
+      "how_far": "조건 줄입니다. 준비할 것은 없습니다 {추론}.",
+      "refs": [2]
+    },
+    {
+      "section": "qualification",
+      "quote": "Some travel may occasionally be required",
+      "short": "가끔 출장이 있을 수 있다는 조건.",
+      "why": "공고는 출장지·빈도를 적지 않았습니다.[1] 레이저 장비 시험 팀이 레드먼드에도 있어 그쪽과 시험 방식을 맞출 일이 생길 수 있습니다 {추론}.",
+      "how_far": "조건 줄입니다. 출장이 주로 어디로, 얼마나 자주인지 면접에서 물어보면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 통제(ITAR) 때문에 미국 시민·영주권자·난민·망명자이거나 국무부 허가를 받을 수 있어야 한다는 조건.",
+      "why": "우주 기술은 ITAR(국제 무기 거래 규정)로 외국인에게 넘기는 것이 통제됩니다. 이 규정의 '미국인' 정의에 영주권자와 보호 대상자가 들어갑니다.[18]",
+      "actually": {
+        "items": [
+          "**해당하면** — 미국 시민·국민, 영주권자, 난민, 망명자입니다.[1]",
+          "**아니면** — 국무부 허가를 받을 수 있어야 하는데, 회사가 그 절차를 밟아 줄지는 공고에 없습니다 {추론}."
+        ]
+      },
+      "how_far": "한국 국적만 가진 지원자는 사실상 이 줄에서 막힙니다 {추론}. 준비로 채울 수 있는 줄이 아닙니다.",
+      "refs": [1, 18]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "능력과 자격으로만 뽑고 인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 안내.",
+      "why": "미국 회사 공고에 붙는 표준 고용 평등 문구입니다 {추론}.",
+      "how_far": "지원 자격이 아니라 회사의 약속입니다. 준비할 것은 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "참전 군인·장애인 적극 고용 계획을 보거나 지원·면접에 편의 조정이 필요하면 회사 안내 주소로 연락하라는 안내.",
+      "why": "미국 정부 사업을 하는 회사가 공개하는 고용 안내입니다 {추론}.",
+      "how_far": "면접 장소·방식에 조정이 필요하면 이 주소로 요청합니다. 준비할 것은 없습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Master's degree or PhD in physics or an engineering discipline",
+      "short": "물리·공학 석사나 박사 학위가 있으면 우대.",
+      "why": "레이저 통신 트레이드·부품 분석처럼 이론이 깊은 업무 줄이 있어서로 보입니다 {추론}. 필수는 학사입니다.[1]",
+      "how_far": "우대 줄입니다. 학위가 없으면 직접 만든 시험대와 측정 결과로 같은 깊이를 보이면 됩니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "4+ years of hands-on laboratory or work experience in optics, photonics, laser technology (university lab, student project, or internship experience qualifies)",
+      "short": "광학·광자공학·레이저 실험·실무 경험 4년 이상이면 우대(연구실·학생 프로젝트·인턴 인정).",
+      "why": "필수 1년의 위 단계입니다 — 석·박사 연구실 기간도 셀 수 있게 적었습니다.[1]",
+      "how_far": "우대 줄입니다. 석사 과정 실험 2년 + 학부 연구실 2년처럼 더해 셀 수 있습니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience with optical test equipment (power meters, interferometers, laser sources, etc.)",
+      "short": "파워미터·간섭계·레이저 광원 같은 광학 시험 장비를 직접 다뤄 본 경험.",
+      "why": "이 자리의 손발입니다 — 첫 업무 줄이 광학 계측 장비를 만들고 돌리는 일입니다.[1]",
+      "actually": {
+        "items": [
+          "**파워미터** — 빛의 세기를 W 나 dBm 으로 잽니다. 파장마다 검출기 감도가 달라 측정 파장을 맞춰야 합니다 {추론}.",
+          "**간섭계** — 두 빛을 겹쳐 생기는 무늬로 렌즈·거울 표면의 굴곡을 파장의 일부 크기까지 잽니다. 광학 교과서가 원리를 다룹니다.[11]",
+          "**레이저 광원** — 기준 빛을 쏘아 수신기·광섬유·부품의 손실을 잽니다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "mW 와 dBm, 손실 dB",
+          "body": "광학 시험 데이터는 대부분 dBm·dB 로 적습니다. 10mW 가 들어가 7.6mW 가 나오면 손실은 약 1.19dB 입니다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\ndef dbm(mw): return 10 * math.log10(mw)\npin, pout = 10.0, 7.6\nprint(f\"in {dbm(pin):.2f} dBm, out {dbm(pout):.2f} dBm, loss {dbm(pin)-dbm(pout):.2f} dB\")\n# in 10.00 dBm, out 8.81 dBm, loss 1.19 dB"
+        }
+      ],
+      "how_far": "최소선은 파워미터·광원으로 광섬유 하나의 손실을 재고, 간섭계가 무엇을 재는지 설명할 수 있는 것입니다 {추론}.",
+      "refs": [1, 11],
+      "study": ["hecht", "foa-guide"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency with optical analysis tools such as ZEMAX",
+      "short": "ZEMAX 같은 광학 설계·해석 프로그램을 능숙하게 쓰는 것.",
+      "why": "Zemax OpticStudio 는 영상·조명·레이저 광학계를 설계·해석하는 도구입니다.[9] 공차 분석 기능으로 '부품이 이만큼 어긋나도 성능이 버티나'를 계산해 제조 가능성을 봅니다.[10]",
+      "actually": {
+        "items": [
+          "**시험과의 연결** — 시험에서 나온 값이 설계 모델과 다르면, 모델에 어긋남을 넣어 같은 값이 나오는지 봐서 원인을 좁힙니다 {추론}.",
+          "**지그 설계** — 시험용 광학계(빔 확대기·집광 렌즈)를 직접 설계할 때 씁니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 최소선은 렌즈 두세 장짜리 계를 그려 초점·빔 크기를 보고, 공차 분석을 한 번 돌려 본 경험입니다 {추론}.",
+      "refs": [9, 10],
+      "study": ["zemax"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of and experience in lasers, photodiodes, fiber optics, optical alignment/troubleshooting techniques, and signal integrity principles",
+      "short": "레이저·광검출기(포토다이오드)·광섬유·광 정렬과 문제 찾기, 그리고 신호 무결성을 알고 다뤄 본 경험.",
+      "why": "레이저 통신 장비는 레이저(보내는 쪽)·포토다이오드(받는 쪽)·광섬유·정렬된 광학계, 그리고 빠른 전기 신호가 한 몸이라서입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**광섬유** — 연결부·융착부마다 손실이 생겨, 더해서 손실 예산을 만듭니다.[13]",
+          "**정렬** — 빔을 광섬유 코어나 검출기에 맞추는 일. 위 자동화 예처럼 훑어 가장 센 자리를 찾습니다 {추론}.",
+          "**신호 무결성** — 빠른 전기 신호가 기판 배선에서 반사·잡음으로 망가지지 않게 하는 원리입니다. 보가틴의 책이 이 주제의 입문서입니다.[12]"
+        ]
+      },
+      "how_far": "최소선은 광섬유 손실 예산을 계산하고, 정렬로 결합 효율을 올려 본 경험, 그리고 고속 신호가 왜 망가지는지 설명할 수 있는 것입니다 {추론}.",
+      "refs": [12, 13],
+      "study": ["foa-guide", "bogatin", "hecht"]
+    },
+    {
+      "section": "preference",
+      "quote": "Knowledge of and experience in digital communication protocols, test and measurement, and troubleshooting",
+      "short": "디지털 통신 규약과 그 시험·측정·문제 찾기를 알고 해 본 경험.",
+      "why": "레이저 링크도 결국 비트를 나르는 통신이라 '빛이 닿았나'뿐 아니라 '비트가 맞게 왔나'를 재야 합니다 {추론}. 공개 우주 광통신 표준도 빛의 켜짐·꺼짐으로 비트를 싣는 방식과 타이밍 조건을 정했습니다.[8]",
+      "actually": {
+        "items": [
+          "**비트 오류율(BER)** — 보낸 비트 중 틀리게 받은 비율. 알려진 무작위 비트열을 보내고 받은 것과 견줍니다 {추론}.",
+          "**Q 값** — 받은 신호의 1 과 0 이 잡음에 견줘 얼마나 떨어져 있나. 가우스 잡음이면 BER 과 바로 이어집니다(아래 예) {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "Q 값과 비트 오류율",
+          "body": "가우스 잡음을 가정한 BER ≈ ½·erfc(Q/√2) 계산입니다. Q 가 6 에서 7 로 조금 오르면 오류율은 1,000 배 가까이 줄어듭니다 {추론}(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import math\nfor q in (3, 6, 7):\n    print(f\"Q={q} -> BER={0.5*math.erfc(q/math.sqrt(2)):.1e}\")\n# Q=3 -> BER=1.3e-03\n# Q=6 -> BER=9.9e-10\n# Q=7 -> BER=1.3e-12"
+        }
+      ],
+      "how_far": "최소선은 BER 이 무엇이고 어떻게 재는지, 받은 세기가 줄면 BER 이 어떻게 변하는지 설명하는 것입니다 {추론}.",
+      "refs": [8],
+      "study": ["ccsds-optical", "bogatin"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing and building custom optical assemblies",
+      "short": "맞춤 광학 조립품(렌즈·거울·광섬유를 붙잡은 장치)을 직접 설계하고 만들어 본 경험.",
+      "why": "시판 장비로 안 되는 측정이 있으면 시험용 광학계를 직접 짜야 해서로 보입니다 {추론}. 렌즈 조합의 초점·배율 계산은 광학 교과서의 기하 광학 부분이 다룹니다.[11]",
+      "how_far": "최소선은 광학 테이블 위에 렌즈·거울로 빔 확대기나 집광계를 꾸며 정렬해 본 경험입니다 {추론}.",
+      "refs": [11],
+      "study": ["hecht", "zemax"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience designing, developing, or testing space qualified hardware",
+      "short": "우주 환경을 견디도록 인증된 하드웨어를 설계·개발·시험해 본 경험.",
+      "why": "우주 장비는 발사 진동과 궤도의 진공·온도 변화를 땅에서 먼저 겪게 하는 시험을 거칩니다.[14][15] 스타민드는 지상 데이터센터용 고성능 칩을 우주에서 돌리는데, 방사선이 오류와 누적 열화를 늘릴 수 있다는 지적이 있습니다.[24]",
+      "actually": {
+        "items": [
+          "**환경 시험** — 진동·열 순환·열진공. NASA 고다드의 GEVS 가 탑재체의 환경 검증 지침입니다.[15]",
+          "**인증과 인수** — 설계 확인용 인증 시험과 비행품의 제작 불량을 거르는 인수 시험이 따로 있습니다.[14]",
+          "**광학에서 특히** — 열로 부품이 늘고 줄면 정렬이 틀어지므로 온도를 바꿔 가며 정렬 유지를 봅니다 {추론}."
+        ]
+      },
+      "how_far": "우대 줄입니다. 큐브샛 같은 학생 위성 팀 경험이나, 환경 시험이 무엇을 끌어내려는지 설명할 수 있으면 좋습니다 {추론}.",
+      "refs": [14, 15, 24],
+      "study": ["gevs", "smc016"]
+    },
+    {
+      "section": "preference",
+      "quote": "Basic proficiency in CAD and knowledge of mechanical engineering fundamentals",
+      "short": "CAD 기본기와 기계공학 기초(재료·고정·열 변형) 지식.",
+      "why": "업무에 시험 지그 설계가 있습니다.[1] 광학 정렬은 기구의 강성과 열 변형에 좌우되기 때문입니다 {추론}.",
+      "how_far": "최소선은 부품 하나를 CAD 로 그려 도면을 내고, 나사·핀으로 위치를 잡는 원리를 설명하는 것입니다 {추론}. FreeCAD 로 무료로 연습할 수 있습니다.[23]",
+      "refs": [1, 23],
+      "study": ["freecad"]
+    },
+    {
+      "section": "preference",
+      "quote": "Proficiency in programming languages (Python, C/C++) and software version control",
+      "short": "파이썬·C/C++ 를 잘 다루고, Git 같은 버전 관리로 코드를 관리하는 능력.",
+      "why": "업무의 시험 자동화가 코드입니다.[1] 시험대 코드는 여러 사람이 고치고 생산에서 돌기 때문에 어느 판으로 시험했는지 남아야 합니다 {추론}.",
+      "level": {
+        "basic": "파이썬으로 측정 파일을 읽어 판정·그래프, Git 으로 커밋·브랜치",
+        "work": "PyVISA 로 계측기 여러 대를 묶은 시험 순서, C/C++ 로 간단한 장비 제어 코드, 코드 검토를 거친 병합",
+        "team": "시험 소프트웨어 판과 시험 결과를 묶어 추적하는 정도 {추론}"
+      },
+      "how_far": "파이썬은 사실상 필요하고, C/C++ 는 읽고 고칠 수 있으면 충분해 보입니다 {추론}. Git 은 공식 책 한국어판으로 배울 수 있습니다.[20]",
+      "refs": [1, 20],
+      "study": ["jump2py", "pyvisa", "pro-git"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong sense of accountability and integrity",
+      "short": "맡은 일을 끝까지 책임지고, 결과를 정직하게 보고하는 태도.",
+      "why": "시험 엔지니어가 '합격'이라고 적은 장비가 우주로 갑니다 {추론}. 시험 결과를 보기 좋게 고치지 않는 것이 이 자리의 기본입니다 {추론}.",
+      "how_far": "면접에서 불리한 시험 결과를 그대로 보고하고 처리한 예를 말할 수 있으면 됩니다 {추론}.",
+      "refs": []
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work in a fast paced, autonomously driven, and demanding atmosphere",
+      "short": "빠르고 요구가 높은 환경에서 스스로 일을 찾아 움직이는 능력.",
+      "why": "새 사업(스타민드)의 첫 시제품 일정이 2027년 초라 빠르게 움직여야 합니다.[5] 같은 회사 공고에 공통으로 붙는 문장입니다.[2]",
+      "how_far": "면접에서 지시 없이 문제를 찾아 끝낸 예를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [2, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent written and verbal communication skills",
+      "short": "글과 말로 분명하게 전달하는 능력.",
+      "why": "업무에 기술자 교육, 설계 팀에 의견 주기, 시험 계획서 쓰기가 있습니다.[1]",
+      "how_far": "시험 결과 한 쪽 요약(무엇을 쟀고, 무엇이 나왔고, 무엇을 바꾸자는지)을 쓸 수 있으면 됩니다 {추론}.",
+      "refs": [1]
+    }
+  ],
+  "fit": {
+    "good": [
+      "광학 테이블 위에서 빔을 정렬하고 재는 것이 즐거운 사람[1]",
+      "코드가 화면이 아니라 계측기와 레이저 장비를 움직이는 것을 보고 싶은 사람[1]",
+      "우주 레이저 통신 같은 큰 시스템의 첫 대량 생산에 끼고 싶은 사람[5][7]",
+      "학부 연구실·학생 프로젝트 경험을 경력으로 인정받고 싶은 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자·난민·망명자가 아니면 지원이 어렵다[1][18]",
+      "100% 출근, 텍사스 배스트롭 이사, 연장·주말 근무 조건이 있다[1]",
+      "소프트웨어 경력만으로는 '광학·레이저 실험 1년' 줄을 채우기 어렵다[1]",
+      "텍사스 공고라 연봉이 적혀 있지 않다[1]"
+    ]
+  },
+  "interview": [
+    { "q": "레이저 모듈 출력이 사양보다 1dB 낮게 나왔습니다. 장비 불량인지 시험대 문제인지 어떻게 가리겠어요?", "a": "업무 '시험 데이터로 문제 찾기'.[13][16]" },
+    { "q": "생산 라인에서 하루 수백 대의 광 출력·파장을 재야 합니다. 시험 순서와 자동화를 어떻게 짜겠어요?", "a": "업무 '광학 시험 장비 자동화'.[3][19]" },
+    { "q": "부품 묶음 합격 시험에서 몇 개를 뽑아 보겠어요? 그 숫자는 어떻게 정하나요?", "a": "업무 '부품 묶음 합격 시험'과 '시험 계획' {추론}." },
+    { "q": "구경을 두 배로 키우면 멀리서 빔은 어떻게 변하고, 대가는 무엇인가요?", "a": "업무 '레이저 통신 트레이드'.[11]" },
+    { "q": "받는 쪽 세기가 3dB 줄면 비트 오류율에 무슨 일이 생기나요?", "a": "우대 '디지털 통신 시험'.[8]" }
+  ],
+  "sources": [
+    { "n": 1, "title": "SpaceX Careers · Optical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8931042002?gh_jid=8931042002", "kind": "posting", "date": "2026-11-08", "note": "그린하우스 원문(영문, 공개 API 로 확인) — 스타민드 소개, 업무 11줄·자격 2줄·우대 13줄·추가 조건 4줄·ITAR, 근무지 Bastrop, TX. 연봉·복지 칸 없음" },
+    { "n": 2, "title": "SpaceX Careers · Optical Test Engineer (Integration & Test)", "url": "https://boards.greenhouse.io/spacex/jobs/8605055002?gh_jid=8605055002", "kind": "posting", "date": "2026-06-25", "note": "레드먼드 스타링크 우주 레이저 시험 팀 — 우주 레이저와 영상 장비·송수신기를 검증하는 장비를 만든다. 업무 11줄이 이 공고와 같고 경험 요건은 2년. 연봉 L1 $100k~117.5k·L2 $115k~140k, 보상·복지 문구" },
+    { "n": 3, "title": "SpaceX Careers · New Graduate Engineer, Electrical - '26/'27 (Starlink/Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8930370002?gh_jid=8930370002", "kind": "posting", "date": "2026-12-07", "note": "배스트롭 = 회사에서 가장 빨리 크는 사업장, 시험 팀은 하루 수만 대를 시험하는 자동 시험 장비(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 4, "title": "SpaceX Careers · Electrical Test Engineer, AI Satellites (Starmind)", "url": "https://boards.greenhouse.io/spacex/jobs/8857314002?gh_jid=8857314002", "kind": "posting", "date": "2026-10-08", "note": "같은 공장·같은 사업의 전기 시험 자리 — 같은 연장·주말 조건(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 5, "title": "Notebookcheck · SpaceX names its AI Orbital Data Center satellite constellation", "url": "https://www.notebookcheck.net/SpaceX-names-its-AI-satellite-constellation.1328148.0.html", "kind": "news", "date": "2026", "note": "머스크 발표 인용 — AI 위성끼리, 그리고 스타링크와 레이저 링크로 연결, 땅으로는 안테나나 레이저. AI1 평균 120kW·최대 150kW, 약 600km. 첫 AI1 시제품 2027년 초, 그해 말 대량 생산(Gigasat 시설)" },
+    { "n": 6, "title": "SPIE Proceedings 12877 · Achieving ≳99% link uptime on a fleet of 100G space laser inter-satellite links in LEO (Brashears, SpaceX)", "url": "https://ebooks.spiedigitallibrary.org/conference-proceedings-of-spie/12877/1287702/Achieving-99-link-uptime-on-a-fleet-of-100G-space/10.1117/12.3005057.full", "kind": "company", "date": "2024-03", "note": "스페이스X 엔지니어의 Photonics West 2024 논문 — 100G 위성 간 레이저 링크 무리의 99% 넘는 가동(제목·초록 검색 결과로 확인, 본문은 유료)" },
+    { "n": 7, "title": "Hackaday · Starlink's Inter-Satellite Laser Links Are Setting New Record With 42 Million GB Per Day", "url": "https://hackaday.com/2024/02/05/starlinks-inter-satellite-laser-links-are-setting-new-record-with-42-million-gb-per-day/", "kind": "news", "date": "2024-02-05", "note": "위 발표 보도 — 레이저 약 9,000개, 하루 약 42PB, 5,400km 넘는 링크, 경로를 밀리초 안에 바꿈(검색 결과로 확인)" },
+    { "n": 8, "title": "CCSDS 141.0-B-1 · Optical Communications Physical Layer (Blue Book)", "url": "https://public.ccsds.org/Pubs/141x0b1.pdf", "kind": "reference", "date": "2019-08", "note": "다른 기관(우주 데이터 표준 협의체) — C 밴드 1530~1567nm, 중심 주파수 ±10GHz, 선폭 6.25GHz 미만, 편광 소광비 10dB 초과, 켜짐·꺼짐 변조, 지터 슬롯의 10% 미만, 1064nm 근처 비컨" },
+    { "n": 9, "title": "Ansys Zemax OpticStudio", "url": "https://www.ansys.com/products/optics/ansys-zemax-opticstudio", "kind": "reference", "note": "영상·조명·레이저 광학 설계 도구(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 10, "title": "Ansys Optics Help Center · System Tolerancing", "url": "https://optics.ansys.com/hc/en-us/sections/42618690504467-System-Tolerancing", "kind": "reference", "note": "OpticStudio 공차 분석 — 제조 가능성 확인(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 11, "title": "Pearson · Optics, 5th edition (Eugene Hecht)", "url": "https://www.pearson.com/en-us/subject-catalog/p/optics/P200000006793/9780137526420", "kind": "reference", "note": "기하·파동 광학, 간섭, 회절, 레이저 빔의 표준 교과서(상품 페이지 확인)" },
+    { "n": 12, "title": "Pearson · Signal and Power Integrity - Simplified, 3rd edition (Eric Bogatin)", "url": "https://www.pearson.com/en-us/subject-catalog/p/signal-and-power-integrity-simplified/P200000000140/9780137582266", "kind": "reference", "note": "신호·전원 무결성 입문(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 13, "title": "The Fiber Optic Association · Calculating Fiber Optic Loss Budgets", "url": "https://www.thefoa.org/tech/lossbudg.htm", "kind": "reference", "note": "커넥터·융착·광섬유 손실을 더한 손실 예산. 연결 때마다 끝면 검사·청소(OFSTP-14 쪽, 같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 14, "title": "SMC-S-016 (2014) Test Requirements for Launch, Upper-Stage, and Space Vehicles", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "kind": "reference", "date": "2014-09-05", "note": "인증 시험과 인수 시험(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 15, "title": "NASA Standards · GSFC-STD-7000B General Environmental Verification Standard (GEVS)", "url": "https://standards.nasa.gov/node/791", "kind": "reference", "note": "탑재체·부품의 환경 검증(기계·열·EMC) 지침(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 16, "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "kind": "reference", "date": "2014", "note": "그럴듯한 원인으로 바로 뛰어드는 것이 큰 함정(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 17, "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "kind": "reference", "date": "2016", "note": "검증 방법(시험·분석·검사·시연)" },
+    { "n": 18, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference", "note": "ITAR 의 '미국인' 정의" },
+    { "n": 19, "title": "PyVISA documentation", "url": "https://pyvisa.readthedocs.io/en/latest/", "kind": "reference", "note": "GPIB·RS232·USB·이더넷 계측기를 파이썬으로 조종" },
+    { "n": 20, "title": "Pro Git 2판 (한국어)", "url": "https://git-scm.com/book/ko/v2", "kind": "reference", "note": "Git 공식 책의 한국어판(페이지 확인)" },
+    { "n": 21, "title": "Texas Department of Licensing and Regulation · TABS 2026027619 (SpaceX, 858 FM 1209)", "url": "https://www.tdlr.texas.gov/TABS/Projects/TABS2026027619", "kind": "reference", "date": "2026-08-12", "note": "텍사스 주 건축 접근성 등록 — 소유주 SpaceX, 시설 주소 858 FM 1209, Bastrop(같은 회사 다른 풀이에서 가져옴)" },
+    { "n": 22, "title": "Washington RCW 49.58.110 — Pay transparency", "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110", "kind": "reference", "note": "워싱턴주 공고의 급여 범위 기재 의무" },
+    { "n": 23, "title": "FreeCAD", "url": "https://www.freecad.org/", "kind": "reference", "note": "무료 공개 3D CAD(페이지 확인)" },
+    { "n": 24, "title": "Engadget · SpaceX to use NVIDIA GPUs for its Starmind project — Here's what they'll face in space", "url": "https://engadget.com/2243934/spacex-use-nvidia-gpu-for-starmind-project", "kind": "news", "date": "2026", "note": "방사선으로 인한 데이터 오류·누적 열화 지적(같은 회사 다른 풀이에서 가져옴)" }
+  ],
+  "caveat": "스타민드는 2026년에 발표된 새 사업이라 회사가 광학 시험 방식·장비·한계값을 공개한 자료가 없습니다. 회사 근거는 이 공고, 업무 문장이 같은 스타링크 우주 레이저 시험 공고, 같은 공장의 다른 공고, 스타링크 레이저에 관한 스페이스X 엔지니어의 2024년 학회 발표(보도와 논문 제목으로 확인)와 스타민드 소개 기사뿐입니다(스타민드 공식 페이지는 서버 오류로 직접 못 읽었고, 발표 영상은 찾지 못했습니다). 측정 항목·시험 종류는 CCSDS·NASA·미 공군 기준 같은 공개 문서로 '보통 이런 것'을 보였습니다. 예제 숫자는 모두 가상입니다. 텍사스 공고라 연봉이 없어 같은 문장의 레드먼드 공고 값을 참고로 실었습니다.",
+  "resources": [
+    { "id": "hecht", "title": "Optics, 5th edition", "by": "Eugene Hecht · Pearson", "kind": "book", "url": "https://www.pearson.com/en-us/subject-catalog/p/optics/P200000006793/9780137526420", "lang": "en", "free": false, "level": "실무", "why": "간섭·회절·가우시안 빔·편광까지 광학의 바탕. 학력·경험 줄과 '간섭계·정렬·레이저' 우대 줄을 받치는 교과서." },
+    { "id": "ccsds-optical", "title": "CCSDS 141.0-B-1 Optical Communications Physical Layer", "by": "CCSDS · 2019", "kind": "doc", "url": "https://public.ccsds.org/Pubs/141x0b1.pdf", "lang": "en", "free": true, "level": "심화", "why": "우주 레이저 송신기가 지켜야 할 파장·선폭·편광·지터 숫자를 공개한 29쪽짜리 표준. '무엇을 재야 하나'를 시험 항목으로 바꿔 볼 수 있다." },
+    { "id": "foa-guide", "title": "FOA Reference Guide to Fiber Optics", "by": "The Fiber Optic Association", "kind": "doc", "url": "https://www.thefoa.org/FOArgfo.html", "lang": "en", "free": true, "level": "입문", "why": "광섬유·커넥터·손실 예산·파워미터 시험을 무료로. 우대 '광섬유·광학 시험 장비'." },
+    { "id": "zemax", "title": "Ansys Optics Help Center · System Tolerancing", "by": "Ansys", "kind": "doc", "url": "https://optics.ansys.com/hc/en-us/sections/42618690504467-System-Tolerancing", "lang": "en", "free": true, "level": "실무", "why": "OpticStudio 공차 분석 설명. 우대 'ZEMAX 같은 광학 해석 도구'와 시험값을 모델로 설명하는 일." },
+    { "id": "bogatin", "title": "Signal and Power Integrity - Simplified, 3rd edition", "by": "Eric Bogatin · Pearson", "kind": "book", "url": "https://www.pearson.com/en-us/subject-catalog/p/signal-and-power-integrity-simplified/P200000000140/9780137582266", "lang": "en", "free": false, "level": "실무", "why": "고속 신호가 왜 망가지는지. 우대 '신호 무결성'과 '디지털 통신 시험'." },
+    { "id": "pyvisa", "title": "PyVISA: Control your instruments with Python", "by": "PyVISA 프로젝트", "kind": "doc", "url": "https://pyvisa.readthedocs.io/en/latest/", "lang": "en", "free": true, "level": "실무", "why": "계측기를 파이썬으로 조종하는 표준 라이브러리. 업무 '광학 시험 장비·데이터 수집 자동화'." },
+    { "id": "jump2py", "title": "점프 투 파이썬", "by": "박응용 · 위키독스", "kind": "book", "url": "https://wikidocs.net/book/1", "lang": "ko", "free": true, "level": "입문", "why": "파이썬을 처음 하는 사람을 위한 무료 한국어 책. 우대 '파이썬'의 첫걸음." },
+    { "id": "pro-git", "title": "Pro Git 2판", "by": "Scott Chacon · Ben Straub", "kind": "book", "url": "https://git-scm.com/book/ko/v2", "lang": "ko", "free": true, "level": "입문", "why": "Git 공식 책 한국어판. 우대 '소프트웨어 버전 관리'." },
+    { "id": "freecad", "title": "FreeCAD", "by": "FreeCAD 프로젝트", "kind": "doc", "url": "https://www.freecad.org/", "lang": "en", "free": true, "level": "입문", "why": "무료 3D CAD. 업무 '시험 지그 설계'와 우대 'CAD 기본기'를 연습할 때." },
+    { "id": "smc016", "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles", "by": "미 공군 우주미사일체계센터 · 2014", "kind": "doc", "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/", "lang": "en", "free": true, "level": "심화", "why": "인증 시험과 인수 시험의 공개 기준. 업무 '설계 인증·신뢰성 시험'." },
+    { "id": "gevs", "title": "GSFC-STD-7000B General Environmental Verification Standard (GEVS)", "by": "NASA 고다드", "kind": "doc", "url": "https://standards.nasa.gov/node/791", "lang": "en", "free": true, "level": "심화", "why": "진동·열·열진공 같은 환경 검증 지침. 우대 '우주 인증 하드웨어'." },
+    { "id": "aero-rca", "title": "Root Cause Investigation Best Practices Guide (TOR-2014-02163)", "by": "The Aerospace Corporation · 2014", "kind": "doc", "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf", "lang": "en", "free": true, "level": "실무", "why": "우주 업계용 원인 조사 절차. 업무 '시험 데이터로 문제 찾기'." },
+    { "id": "nasa-seh", "title": "NASA Systems Engineering Handbook (NASA/SP-2016-6105 Rev 2)", "by": "NASA · 2016", "kind": "doc", "url": "https://www.nasa.gov/sites/default/files/atoms/files/nasa_systems_engineering_handbook_0.pdf", "lang": "en", "free": true, "level": "실무", "why": "요구 사항 검증 방법. 업무 '시험 계획서·사양 관리'." }
+  ],
+  "study_path": [
+    {
+      "title": "지원 가능한지부터",
+      "time": "하루",
+      "goal": "ITAR 신분 조건과 학력·광학 경험 줄이 나에게 어떤 뜻인지 판단한다.",
+      "task": "자격 줄을 '신분·학력·광학 경험·근무 조건' 네 칸으로 나눠 내 상황을 적고, 광학 경험 1년을 무엇(연구실·학생 프로젝트·인턴)으로 채울지 적는다.",
+      "resources": ["smc016"]
+    },
+    {
+      "title": "광학과 레이저 기초",
+      "time": "3~4주",
+      "goal": "가우시안 빔 퍼짐, 간섭, 편광을 계산하고 설명한다.",
+      "task": "구경·파장을 바꿔 가며 먼 거리의 빔 크기를 계산하는 파이썬 표를 만들고, 간섭계 무늬 하나가 몇 nm 의 높이 차인지 손으로 계산해 본다.",
+      "resources": ["hecht"]
+    },
+    {
+      "title": "광섬유와 광 측정",
+      "time": "2~3주",
+      "goal": "손실 예산을 세우고, 파워미터로 손실을 재는 절차를 설명한다.",
+      "task": "가상의 레이저 → 광섬유 → 커넥터 2개 → 검출기 경로의 손실 예산 표를 dB 로 만들고, 측정값과 견줘 어느 부분이 의심스러운지 적는다.",
+      "resources": ["foa-guide", "ccsds-optical"]
+    },
+    {
+      "title": "파이썬 시험 자동화",
+      "time": "2~3주",
+      "goal": "가짜 계측기 클래스로 정렬 훑기 → 판정 → CSV 기록을 한 스크립트로 돌린다.",
+      "task": "가짜 파워미터·스테이지 클래스를 만들고 위치를 훑어 가장 센 자리를 찾은 뒤, 한계 판정과 결과 CSV 를 남긴다. Git 저장소에 올려 커밋 기록을 남긴다.",
+      "resources": ["jump2py", "pyvisa", "pro-git"]
+    },
+    {
+      "title": "검증 시험과 원인 조사",
+      "time": "2~3주",
+      "goal": "인증·인수·부품 묶음 합격 시험을 구분하고, 시험 계획과 원인 조사 보고서를 쓴다.",
+      "task": "가상 레이저 모듈 하나의 시험 계획 표(항목·조건·한계·표본 수)를 쓰고, 표본 수에 따른 합격 확률을 계산한 뒤, 가상의 열 순환 실패 하나로 원인 조사 한 쪽을 쓴다.",
+      "resources": ["nasa-seh", "gevs", "aero-rca"]
+    }
+  ],
+  "pay": {
+    "summary": "이 공고에는 연봉이 없다(텍사스) — 업무 문장이 같은 **레드먼드 스타링크 광학 시험 엔지니어 공고는 연 10만~14만 달러**를 적었다",
+    "rows": [
+      {
+        "label": "같은 회사 Optical Test Engineer (Integration & Test) · Level 1",
+        "value": "연 $100,000 ~ $117,500",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "워싱턴주 레드먼드 근무 기준 기본급. 업무 11줄이 이 공고와 같고, 경험 요건은 2년 이상 [2]"
+      },
+      {
+        "label": "같은 회사 Optical Test Engineer (Integration & Test) · Level 2",
+        "value": "연 $115,000 ~ $140,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 위 등급 [2]"
+      }
+    ],
+    "how": "텍사스는 공고에 급여를 적을 의무가 없어 이 공고에는 숫자가 없다 [1] {추론}. 워싱턴주는 공고에 급여 범위를 적게 해서 레드먼드 공고에만 숫자가 있다 [22]. 위 값은 근무지가 다른 같은 직무의 기본급이라 배스트롭 기본급과 같다고 볼 수 없다 {추론}. 등급과 기본급은 지식·학력·경험에 따라 사람마다 정하고, 기본급 외에 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고 적었다 [2]."
+  },
+  "benefits": {
+    "items": [
+      { "name": "의료", "detail": "종합 의료·안과·치과 보험" },
+      { "name": "퇴직 연금", "detail": "401(k) 가입" },
+      { "name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴직" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상" },
+      { "name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)" },
+      { "name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택" }
+    ],
+    "note": "이 공고에는 복지 칸이 없다 [1]. 같은 직무 레드먼드 공고의 보상·복지 문구를 옮겼다(레드먼드 셔틀·워싱턴주 병가 조항은 뺐다) [2] — 배스트롭에 같은 조건이 적용되는지는 공고로 확인할 수 없다 {추론}."
+  },
+  "location": {
+    "name": "SpaceX 배스트롭(Bastrop) 사업장",
+    "address": "858 FM 1209, Bastrop, Texas 78602, USA",
+    "postal": "78602",
+    "map_url": "https://map.naver.com/p/search/858%20FM%201209%20Bastrop%20TX",
+    "near": "오스틴 동쪽 배스트롭 카운티 — 스타링크 단말 공장이 있는 단지 {추론}",
+    "note": "공고 근무지는 'Bastrop, TX'다 [1]. 주소는 텍사스 주 건축 접근성 등록에 SpaceX 시설로 올라온 주소다 [21]. 스타민드 팀의 실제 건물은 면접 때 확인한다 {추론}."
+  }
+}
