@@ -1,0 +1,687 @@
+{
+  "id": "spacex-starlink-enterprise-product-network-engineer",
+  "company": "SpaceX",
+  "role": "네트워크 엔지니어 (Starlink 기업 제품 개발)",
+  "team": "Starlink Enterprise Products — Aviation·Transit·Community·Private Networking 을 만드는 팀 · 워싱턴주 레드먼드",
+  "jobs": [
+    "ats-greenhouse:spacex:8943806002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "기업·통신사가 **이미 운영하는 망 구조 그대로** Starlink 우주망을 받아들일 수 있게, 접점(어떤 규약·주소·연결 방식으로 붙나)을 정하고 그 **기업용 네트워크 제품**을 끝까지 내놓는 자리입니다.[1] 같은 팀은 항공기 인터넷(Aviation)·통신사용 상위 인터넷(Transit)·단말 하나를 나눠 쓰는 마을망(Community)·기업 전용망(Private Networking)을 만든다고 밝혔습니다.[2]",
+    "env": "Starlink 는 2025년 12월 기준 고객 800만 이상·150개 넘는 나라, 세계 중앙 지연 약 26ms 입니다.[8] PeeringDB 기록상 데이터센터 약 65곳·인터넷 교환점 약 81곳에 연결돼 있습니다.[10] 팀에는 프로젝트 매니저가 없고 엔지니어가 결과를 직접 책임진다고 적었습니다.[2]",
+    "oneline": "장비를 깔고 고치는 운영직이 아니라 **'고객 망과 우주망 사이의 규약·접점'을 정의하는 제품 개발형 네트워크 엔지니어** — 연 $125,000~$200,000(등급 둘), 경력 1년(학생 과제 인정)부터, 국내외 출장·장시간 근무, 미국 시민·영주권자 등만(ITAR)."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design enterprise network products that leverage the Starlink space network to unlock new capabilities for Earth-based networks.",
+      "short": "Starlink 우주망을 써서 지상의 기업망이 전에는 못 하던 일을 하게 하는 네트워크 제품을 설계하는 일.",
+      "why": "공고는 이 자리의 임무를 '라우터·스위치·연산 장비를 궤도에 올리는 SpaceX 의 능력을 살려 지상망에서 우주 인프라의 효과를 키우는 것'이라고 적었습니다.[1] 같은 팀 소프트웨어 공고는 이 팀이 Aviation·Transit·Community·Private Networking 같은 기업 제품을 만들고 '아직 말할 수 없는 제품 몇 개'가 더 있다고 밝혔습니다.[2]",
+      "actually": {
+        "intro": "지금 공개된 같은 팀 제품으로 보면 '지상망이 못 하던 일'은 이런 것입니다.",
+        "items": [
+          "**Transit** — 게이트웨이 설비를 고객 상품으로 바꿔 외딴 지역 통신사에 수 Gbps(설비 공고는 최대 20Gbps)의 상위 인터넷을 준다.[2][3]",
+          "**Community** — 단말 하나를 여러 가입자가 나눠 써서 비용을 낮춘다.[2]",
+          "**Private Networking** — 기업에 '우주 기반 네트워킹 제품'을 준다고만 공개돼 있다.[2] 협력사 사례로는 호주 Vocus 가 시드니·퍼스에 Starlink 와 사설 피어링 지점을 두고 2계층(Layer 2)으로 이어, 원격 현장 데이터가 공중 인터넷을 거치지 않고 회사 망으로 들어가게 했다(2025-06).[6]",
+          "지상망이 끊겨도 영향을 덜 받는 **예비 경로** — SpaceX 는 2025년 스페인·포르투갈 정전 때 Starlink 사용량이 35% 늘었다고 발표했다.[8]"
+        ]
+      },
+      "how_far": "제품의 큰 방향은 팀이 정합니다.[2] 이 자리는 **네트워크 쪽 설계 — 무엇을 어떤 규약으로 어디까지 보장하나 — 를 맡는 사람**입니다 {추론}. Level 1 이라면 정해진 제품 하나의 한 기능(예: 고정 주소, 사설 연결 한 방식)부터 맡는다고 보면 됩니다 {추론}.",
+      "refs": [1, 2, 3, 6, 8],
+      "study": ["itu-deck", "starlink-latency"]
+    },
+    {
+      "section": "task",
+      "quote": "Define the protocols, interfaces, and product capabilities that let customers adopt space infrastructure from the architectures they already operate.",
+      "short": "고객이 지금 쓰는 망 구조를 바꾸지 않고 Starlink 를 붙이게 할 규약·접점·기능을 정하는 일.",
+      "why": "기업은 이미 주소 계획·라우팅·보안 정책을 갖고 있어서, 붙이려면 그것부터 다 바꿔야 하는 제품은 받아들이기 어렵습니다 {추론}. Vocus 는 Starlink 연결의 장점으로 '본사와 같은 보안 정책과 사설 주소를 원격 현장에 그대로 쓸 수 있다'는 점을 들었습니다.[6]",
+      "actually": {
+        "intro": "'규약·접점'은 보통 이런 선택들입니다.",
+        "items": [
+          "**몇 계층에서 넘기나** — 2계층(이더넷 그대로, 고객이 자기 주소를 그대로 씀)인가 3계층(IP 경로를 BGP 로 주고받음)인가.[6][17] {추론}",
+          "**주소** — 기본 IPv4 는 CGNAT(여럿이 공인 주소 하나를 나눠 씀)이고 IPv6 는 /56 을 받는다.[11] 고정·공인 주소가 필요한 고객에게 무엇을 줄지 정한다 {추론}.",
+          "**경로 교환** — 고객 라우터와 BGP 를 맺어 고객 대역을 알리는 방식. Community Gateway 고객은 Starlink(AS14593)를 BGP 상위 망으로 삼는다.[13][17]",
+          "**터널·암호화** — 고객 IPsec VPN 을 그대로 통과시킬지. Community Gateway 안내서에는 '큰 IPsec 터널 하나는 지원하지 않는다'는 조건이 따로 있다.[12]",
+          "**클라우드 연결** — 공중 인터넷 대신 클라우드 회사와 직접 잇는 전용 연결(예: AWS Direct Connect) 같은 기존 방식과 어떻게 맞출지.[27] {추론}"
+        ]
+      },
+      "how_far": "이 줄이 이 자리의 핵심입니다.[1] 새 규약을 발명하는 것이 아니라 **표준(BGP·IPsec·IPv6·이더넷) 중 무엇을 어떤 조건으로 지원할지 문서로 정하는 일**입니다 {추론}. 최소선은 고객 망 그림을 받아 '어느 지점에서 어떤 규약으로 붙나'를 그릴 수 있는 것입니다 {추론}.",
+      "refs": [1, 6, 11, 12, 13, 17, 27],
+      "study": ["starlink-ipv6", "speedcast-cg", "rfc4271"]
+    },
+    {
+      "section": "task",
+      "quote": "Be the technical authority on customer needs. Understand how customer networks are designed, constrained, bought, and run.",
+      "short": "고객 망이 어떻게 설계·제약·구매·운영되는지 알고, 고객 요구에 대해 기술적으로 가장 잘 아는 사람이 되는 일.",
+      "why": "팀에 프로젝트 매니저가 없어서 고객 요구를 제품으로 가져오는 몫이 엔지니어에게 있습니다.[2] 같은 그룹 Community Gateway 공고도 고객 요구를 하드웨어·소프트웨어·사업팀과 제품 요구사항으로 바꾸는 일을 적었습니다.[4]",
+      "actually": {
+        "intro": "공고의 네 동사가 각각 다른 질문입니다 {추론}.",
+        "items": [
+          "**설계(designed)** — 본사·지점을 어떻게 잇나(MPLS·SD-WAN·인터넷 VPN), 주 회선과 예비 회선은 무엇인가. SD-WAN 은 여러 회선 위에 덮개망을 얹는 방식이고 업계 표준은 덮개와 밑 회선을 나눠 정의한다.[35]",
+          "**제약(constrained)** — 보안 규정상 공중 인터넷을 못 지나는가, 고정 주소가 필수인가, 터널 크기가 큰가.[6][12]",
+          "**구매(bought)** — 통신사·재판매사를 거쳐 사는가, 직접 사는가. Starlink 연결을 묶어 파는 협력사(Vocus·Cambium 같은 회사)가 있다.[6][7]",
+          "**운영(run)** — 고객이 어떤 관리 화면에서 무엇을 보나. Cambium 은 자기 관리 도구에서 Starlink 안테나 정렬·지연·처리량을 보고 원격 재부팅하는 연동을 2025-10 에 발표했다.[7]"
+        ]
+      },
+      "how_far": "고객 회의에서 **'왜 그렇게 짰나'를 묻고 제약을 끌어내는 대화**까지입니다 {추론}. 신입이면 기업망 한 곳(학교·회사·실습)의 구조를 그림 한 장과 제약 목록으로 설명할 수 있으면 출발선입니다 {추론}.",
+      "refs": [2, 4, 6, 7, 12, 35],
+      "study": ["mef70", "net-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Work with customers to test and iterate in real-world environments. Incorporate what you learn back into the product.",
+      "short": "실제 고객 현장에서 같이 시험하고 고치며, 배운 것을 제품에 다시 넣는 일.",
+      "why": "실험실에서는 고객의 오래된 방화벽·특이한 주소 계획·큰 터널 같은 조건이 다 나오지 않습니다 {추론}. Community Gateway 트랜짓도 2025년 1월 나우루·르완다 같은 첫 고객의 경로가 하나씩 옮겨 가는 모습이 BGP 기록에 남았습니다 — 현장 고객부터 붙여 가며 넓힌 제품입니다.[13]",
+      "actually": {
+        "items": [
+          "초기 고객 몇 곳에 먼저 켜고(얼리 릴리스), 문제를 모아 다음 판에 고친다 — Vocus 도 정부기관·광산·정수장에서 '초기 출시'로 먼저 쓰게 했다고 밝혔다.[6]",
+          "현장에서 나온 문제를 '제품 결함'과 '연동 제약'으로 나눠, 앞의 것은 고치고 뒤의 것은 안내서·요구사항으로 넘긴다 — 우대사항의 마지막 기술 줄과 같은 말이다.[1]",
+          "SpaceX 는 수백만 대 라우터에서 15초마다 익명 측정값을 모은다고 발표했다 — 현장 시험의 숫자 근거가 된다.[8]"
+        ]
+      },
+      "how_far": "고객 앞에서 **무엇을 시험하고 성공을 무엇으로 볼지 미리 정하고**, 끝나면 결과를 제품 요구사항으로 적는 것까지입니다 {추론}.",
+      "refs": [1, 6, 8, 13],
+      "study": ["kentik-cg"]
+    },
+    {
+      "section": "task",
+      "quote": "Coordinate hardware, software, network, and business teams to define and build the specialized pieces required for customers to adopt the product.",
+      "short": "고객이 제품을 쓰려면 필요한 특수 부품을 하드웨어·소프트웨어·망·사업팀과 함께 정하고 만들게 하는 일.",
+      "why": "같은 팀 소프트웨어 엔지니어는 'OS 드라이버부터 분산 명령 시스템, 사용자 화면까지' 넘나든다고 적었고, 설비 엔지니어는 새 시장을 위한 하드웨어·전력 설계를 맡습니다.[2][3] 네트워크 요구를 이 사람들에게 정확히 넘기는 자리가 필요합니다 {추론}.",
+      "actually": {
+        "items": [
+          "**하드웨어** — 고객 장비와 붙일 포트·단말 형태·설치 방식 {추론}.",
+          "**소프트웨어** — 고객이 볼 상태 화면·API, 주소 배정·경로 설정 자동화.[2] {추론}",
+          "**망** — PoP(Starlink 망이 인터넷과 만나는 지점, 게이트웨이 다음 단계[9])·피어링 쪽 설정. 같은 그룹 Network Engineer(Starlink) 공고가 맡는 영역이다.[5]",
+          "**사업** — 가격·계약 단위(대역폭·주소 개수)를 어떻게 팔지 {추론}."
+        ]
+      },
+      "how_far": "직접 다 만드는 것이 아니라 **각 팀이 무엇을 언제까지 만들어야 하는지 근거와 함께 정리하고 끝까지 따라가는 몫**입니다 {추론}.",
+      "refs": [2, 3, 5, 9]
+    },
+    {
+      "section": "task",
+      "quote": "Drive the work you own to release. Hold a high bar for designs that are robust and maintainable and keep the path to shipment as short as that bar allows.",
+      "short": "맡은 일을 출시까지 끌고 간다 — 튼튼하고 고치기 쉬운 설계를 지키되 출시까지의 길은 최대한 짧게.",
+      "why": "같은 팀은 프로젝트 매니저 없이 엔지니어가 결과를 직접 책임진다고 적었습니다.[2] 2025년 7월 Starlink 전 세계 장애는 핵심망을 돌리는 내부 소프트웨어 서비스 고장에서 왔다고 회사가 밝혔습니다 — 빠르게 내되 튼튼해야 하는 이유입니다.[15]",
+      "actually": {
+        "items": [
+          "**튼튼함(robust)** — 한 장비·회선이 죽어도 고객 연결이 살아 있게 이중화하고, 되돌릴 길을 둔다 {추론}.",
+          "**고치기 쉬움(maintainable)** — 고객마다 다른 손설정 대신 같은 틀로 찍어 내게 한다 {추론}.",
+          "**짧은 길** — 처음부터 모든 기능을 넣지 않고, 첫 고객에게 필요한 최소 기능으로 먼저 내고 넓힌다 {추론}."
+        ]
+      },
+      "how_far": "'내가 맡은 기능이 언제, 어떤 조건이면 출시인가'를 스스로 정하고 막힌 곳을 먼저 알리는 것이 최소선입니다 {추론}.",
+      "refs": [2, 15]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in an engineering or STEM discipline.",
+      "short": "공학 또는 STEM(과학·기술·공학·수학) 전공 학사.",
+      "why": "기본 자격의 첫 줄입니다.[1] 같은 그룹 Network Engineer(Starlink)·Community Gateway 공고는 학위 대신 실무 2년도 받는데, 이 공고에는 그 대체 조건이 없습니다.[1][4][5]",
+      "actually": {
+        "items": [
+          "전공이 컴퓨터·전자·통신이 아니어도 STEM 이면 된다(수학·물리 등).[1]"
+        ]
+      },
+      "how_far": "학위가 필수입니다.[1] 전공 이름보다 아래 '망 경험 1년'을 무엇으로 채우느냐가 차이를 만듭니다 {추론}.",
+      "refs": [1, 4, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of networking experience designing or deploying enterprise network solutions and/or cloud and web-scale networks (inclusive of student/capstone projects).",
+      "short": "기업망이나 클라우드급 망을 설계·구축해 본 경험 1년 이상 — 학생 프로젝트·졸업 과제도 인정.",
+      "why": "Level 1 자리의 최소 경력이고, 학생 과제까지 센다고 명시해 졸업 직후 지원을 열어 둔 줄입니다.[1] 같은 그룹 Network Engineer(Starlink) 공고는 '배포'만 적었는데 이 공고는 **'설계 또는 배포'**라고 적었습니다.[1][5]",
+      "actually": {
+        "items": [
+          "**기업망** — 사무실·공장·학교의 유선·무선·방화벽·지점 연결 {추론}.",
+          "**클라우드·웹 스케일 망** — 데이터센터·클라우드의 가상 망(VPC)·대형 서비스 망 {추론}.",
+          "졸업 과제라면 '가상 라우터로 다지점 기업망을 설계하고 BGP·VPN 으로 잇고 장애를 일으켜 봤다' 같은 결과물이 이야깃거리가 된다 {추론}."
+        ]
+      },
+      "how_far": "1년이 '실무 1년'일 필요는 없지만, **직접 설계한 망을 그림과 숫자로 설명**할 수 있어야 합니다 {추론}.",
+      "refs": [1, 5],
+      "study": ["net-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willingness to travel domestically and internationally in support of customer site design and activations.",
+      "short": "고객 현장 설계와 개통을 위해 미국 안팎으로 출장 갈 수 있어야 한다.",
+      "why": "제품을 '실제 고객 환경에서 시험하고 고친다'는 업무 줄이 있습니다.[1] 같은 팀 설비 엔지니어 공고에도 같은 문장이 있습니다 — 팀 공통 조건입니다.[3]",
+      "actually": {
+        "items": [
+          "고객 현장에서 첫 연결을 켜고(activation) 고객 망과 붙는지 확인한다.[1][3]",
+          "출장 비율은 공고에 적혀 있지 않다.[1]"
+        ]
+      },
+      "how_far": "조건입니다.[1] 여권과 해외 출장이 가능한 생활 사정이면 됩니다 {추론}.",
+      "refs": [1, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Must be willing to work long hours and occasional weekends when necessary to support critical project timelines.",
+      "short": "중요한 일정이 걸리면 오래, 가끔 주말에도 일할 수 있어야 한다.",
+      "why": "같은 팀 공고들에도 같은 결의 문장이 있어 팀·회사 공통 조건입니다.[2][3]",
+      "actually": {
+        "items": [
+          "당직(on-call) 순번은 이 공고에 적혀 있지 않다 — 운영형인 Network Engineer(Starlink) 공고에는 있다.[1][5]",
+          "연봉제 자리라 초과근무 수당은 공고에 없다.[1]"
+        ]
+      },
+      "how_far": "조건입니다.[1] 면접에서 출시 전후 근무 강도를 물어볼 만합니다 {추론}.",
+      "refs": [1, 2, 3, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원 가능(또는 국무부 허가).",
+      "why": "SpaceX 의 사업은 ITAR(국제 무기 거래 규정)와 EAR 을 받는다고 투자설명서가 적었습니다.[16] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주면 수출로 봅니다(간주 수출).[28]",
+      "actually": {
+        "items": [
+          "ITAR 의 '미국인' 은 시민권자만이 아니라 영주권자와 법이 정한 보호 대상자까지다.[28]",
+          "한국 국적으로 취업 비자만 있으면 이 공고에는 보통 지원할 수 없다 {추론}."
+        ]
+      },
+      "how_far": "한국에서 지원하는 개발자에게 **가장 큰 관문**입니다 {추론}. 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+      "refs": [1, 16, 28]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 '균등 고용' 회사라는 문장.",
+      "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[29]",
+      "how_far": "지원자가 채울 요건이 아닙니다.[1] 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[28] {추론}",
+      "refs": [1, 28, 29]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "요건이 아니라 안내 — 장애 등으로 면접에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+      "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있고[30], SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[16]",
+      "how_far": "지원자가 채울 요건이 아닙니다. 맞춤 조정을 물을 창구가 있다는 안내입니다.[1]",
+      "refs": [1, 16, 30]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience organizing and focusing contributions from other technical experts and specialists to produce a cohesive deliverable.",
+      "short": "여러 분야 전문가의 기여를 모아 한 덩어리 결과물로 묶어 본 경험.",
+      "why": "업무에 하드웨어·소프트웨어·망·사업팀을 묶어 고객용 부품을 만드는 줄이 있고, 팀에 프로젝트 매니저가 없습니다.[1][2]",
+      "actually": {
+        "items": [
+          "각 전문가에게 '무엇을, 왜, 언제까지'를 한 문서로 맞추고, 서로 부딪히는 요구(예: 하드웨어 전력 한도 대 망 성능 목표)를 먼저 드러낸다 {추론}.",
+          "회의 결과를 결정 기록으로 남겨 나중에 같은 논의를 되풀이하지 않게 한다 {추론}."
+        ]
+      },
+      "how_far": "우대입니다. 팀 과제에서 남의 결과물을 모아 하나로 낸 이야기 하나면 됩니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience defining system architecture or product requirements for networking systems.",
+      "short": "네트워크 시스템의 구조나 제품 요구사항을 직접 정의해 본 경험.",
+      "why": "업무의 '규약·접점·기능을 정의한다'를 해 본 사람이라는 뜻입니다.[1] 같은 그룹 Community Gateway 공고에도 제품 요구사항을 정의하는 줄이 있습니다.[4]",
+      "actually": {
+        "intro": "네트워크 제품 요구사항 한 장은 보통 이런 칸을 갖습니다 {추론}.",
+        "items": [
+          "**문제** — 어떤 고객이 무엇을 못 하나(예: '원격 현장이 공중 인터넷을 못 지난다').[6]",
+          "**범위** — 지원하는 규약·주소·대역폭과 지원하지 않는 것(예: 큰 단일 IPsec 터널).[12]",
+          "**측정 가능한 목표** — 지연·가용성·개통 시간 같은 숫자. SpaceX 가 공개한 목표는 세계 중앙 지연 20ms·10번째 백분위 가동률 99.9% 이상이다.[8]",
+          "**실패 때 동작** — 회선이 끊기면 무엇이 어디로 넘어가나 {추론}."
+        ]
+      },
+      "how_far": "우대입니다. 내가 만든 망의 '요구사항·설계 결정·버린 대안'을 한 쪽짜리로 쓸 수 있으면 됩니다 {추론}.",
+      "refs": [1, 4, 6, 8, 12],
+      "study": ["inspired-ko"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience in software engineering, or working directly with software engineering teams.",
+      "short": "직접 소프트웨어를 만들어 봤거나, 소프트웨어 팀과 붙어 일해 본 경험.",
+      "why": "같은 팀 소프트웨어 엔지니어가 고객용 화면·백엔드·OS 드라이버까지 맡습니다 — 네트워크 제품이 결국 소프트웨어로 만들어진다는 뜻입니다.[2] 2025년 7월 전 세계 장애도 내부 소프트웨어 서비스 고장이었습니다.[15]",
+      "actually": {
+        "items": [
+          "망 요구를 소프트웨어 팀이 바로 구현할 수 있는 말(API 입력·출력, 상태 값)로 적는다 {추론}.",
+          "재현 절차·캡처·로그를 붙인 버그 보고를 쓴다 {추론}.",
+          "Python 으로 장비·API 상태를 모으는 작은 도구를 직접 짠다 — 망 자동화 책이 다루는 범위다.[2] {추론}"
+        ]
+      },
+      "how_far": "'or' 라 둘 중 하나면 됩니다.[1] 코드 리뷰·설계 회의에서 대화가 되는 정도면 충분합니다 {추론}.",
+      "refs": [1, 2, 15],
+      "study": ["npa-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience at an early-stage technology startup or on a program that scaled rapidly.",
+      "short": "초기 스타트업이나 빠르게 커진 프로그램에서 일해 본 경험.",
+      "why": "Community Gateway 는 2025년 한 해에만 13곳이 새로 생겨 9개 나라 20곳이 됐습니다.[14] 이 팀의 제품 일부는 '아직 말할 수 없는' 단계라고 적었습니다 — 만들면서 정하는 단계입니다.[2]",
+      "how_far": "정해진 절차가 없을 때 스스로 정해 문서로 남기고, 규모가 커질 때 손작업을 줄인 경험이면 됩니다 {추론}.",
+      "refs": [2, 14]
+    },
+    {
+      "section": "preference",
+      "quote": "Mastery of core networking concepts from layer 1 through layer 3 and of protocols such as IPv4, IPv6, DHCP, NAT, NTP, and IPsec VPN.",
+      "short": "케이블부터 IP 까지(1~3계층)와 IPv4·IPv6·DHCP·NAT·NTP·IPsec VPN 을 완전히 아는 것.",
+      "why": "Starlink 단말은 DHCPv4 로 주소 하나와 IPv6 /56 대역을 받고, IPv4 는 기본이 CGNAT 입니다.[11] 같은 그룹 Community Gateway 공고는 같은 목록을 '이해'로 적었는데, 이 공고는 **'통달(Mastery)'**이라고 적었습니다.[1][4]",
+      "actually": {
+        "items": [
+          "**1~3계층** — 1계층(전기·광 신호), 2계층(같은 망 안 이더넷 전달), 3계층(망 사이 IP 전달). 인터넷 호스트 기준 문서가 계층별 요구를 정리한다.[36]",
+          "**DHCP** — 장비가 켜질 때 주소·게이트웨이·DNS 를 자동으로 받는 규약.[22]",
+          "**NAT · CGNAT** — 사설 주소를 공인 주소로 바꿔 내보낸다. 통신사 규모로 하면 100.64.0.0/10 공유 대역을 쓴다.[21][25]",
+          "**IPv6** — 128비트 주소라 /56 하나에 /64 망 256개가 들어가 NAT 없이 현장마다 망을 나눠 줄 수 있다.[23]",
+          "**NTP** — 장비 시계 맞추기. 고객 캡처와 우리 텔레메트리의 시각을 맞대려면 필요하다.[24]",
+          "**IPsec VPN** — 패킷을 암호화해 터널로 묶는다.[18] 주소 변환 장비를 지나면 ESP 를 UDP 4500 에 한 번 더 싸서 보낸다(NAT-T).[19]",
+          "**겹쳐 쓴 머리말이 크기를 줄인다** — 터널을 씌우면 바깥 머리말만큼 안쪽 패킷이 작아져야 하고, 이걸 놓치면 큰 패킷만 사라지는 문제가 생긴다.[34]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "CGNAT 뒤에서 IPsec 을 쓰면 TCP 한 조각이 얼마나 줄어드나 (직접 돌린 출력)",
+          "body": "1500 바이트 회선에 ESP 터널(AES-GCM: IV 8바이트·무결성 값 16바이트[20])을 씌우고, CGNAT 때문에 NAT-T(UDP 8바이트[19])가 붙을 때 안쪽 최대 크기와 TCP MSS 를 계산합니다. 실제 고객 장비의 설정과 Starlink 경로의 MTU 는 공개되지 않았습니다 — 계산 원리만 보입니다.",
+          "lang": "python",
+          "code": "def outer_len(inner, nat_t):\n    esp_body = inner + 2                      # 안쪽 패킷 + 패딩 길이·다음 헤더 2바이트\n    esp_body += (-esp_body) % 4               # 4바이트 경계로 채움\n    hdr = 20 + (8 if nat_t else 0) + 8 + 8    # 바깥 IPv4 + UDP 4500 + ESP 헤더 + IV\n    return hdr + esp_body + 16                # + 무결성 값(ICV)\n\nfor nat_t in (False, True):\n    inner = max(n for n in range(576, 1501) if outer_len(n, nat_t) <= 1500)\n    print(f\"NAT-T {'있음' if nat_t else '없음'}: 안쪽 최대 {inner}B → TCP MSS {inner - 40}B (터널 없을 때 1460B)\")",
+          "output": "NAT-T 없음: 안쪽 최대 1446B → TCP MSS 1406B (터널 없을 때 1460B)\nNAT-T 있음: 안쪽 최대 1438B → TCP MSS 1398B (터널 없을 때 1460B)"
+        }
+      ],
+      "how_far": "우대지만 '통달'이라 면접의 중심이 될 줄입니다 {추론}. 주소를 손으로 나누고, 각 규약이 패킷 캡처에서 어떻게 보이는지, 터널이 왜 MTU 를 줄이는지 설명할 수 있어야 합니다 {추론}.",
+      "refs": [1, 4, 11, 18, 19, 20, 21, 22, 23, 24, 25, 34, 36],
+      "study": ["net-ko", "starlink-ipv6", "rfc4301"]
+    },
+    {
+      "section": "preference",
+      "quote": "Understanding of backhaul, cloud, and ISP networking technologies such as dedicated interconnects, peering, and BGP.",
+      "short": "백홀·클라우드 전용 연결·피어링·BGP 처럼 통신사·클라우드끼리 트래픽을 넘기는 기술을 아는 것.",
+      "why": "기업 고객의 트래픽은 결국 클라우드·통신사 망으로 가야 합니다 {추론}. Starlink 는 PeeringDB 에 피어링 정책을 '열림'으로 공개했고 데이터센터 약 65곳·교환점 약 81곳에 연결돼 있습니다.[10] Vocus 는 Starlink 와 **사설 피어링 지점**을 두어 공중 인터넷을 거치지 않게 했습니다.[6]",
+      "actually": {
+        "items": [
+          "**백홀** — 현장에서 모은 트래픽을 큰 망까지 실어 나르는 굵은 줄. Transit 제품은 이것을 위성으로 대신한다.[3] {추론}",
+          "**전용 연결(dedicated interconnect)** — 인터넷 대신 클라우드 회사와 직접 잇는 회선(예: AWS Direct Connect).[27]",
+          "**피어링** — 두 망이 서로의 고객 트래픽을 직접 주고받는 연결. 공개 교환점에서 하거나(공개) 두 회사만 따로 잇는다(사설).[6][10]",
+          "**BGP** — 망(AS)끼리 '이 주소로 가려면 나에게 보내라'를 주고받는 규약. 표준은 RFC 4271.[17]"
+        ]
+      },
+      "how_far": "BGP 세션을 올리고 받은·보낸 경로를 확인하며, '공중 인터넷 / 사설 피어링 / 전용 연결' 세 길의 차이를 고객에게 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [3, 6, 10, 17, 27],
+      "study": ["halabi-routing", "rfc4271", "peeringdb-starlink"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to validate a design in a live network, including reading packet captures and hardware telemetry to separate a product defect from an integration constraint.",
+      "short": "실제 망에서 설계를 검증하고, 패킷 캡처와 장비 텔레메트리로 '제품 결함인지 연동 제약인지' 가르는 능력.",
+      "why": "현장 시험에서 문제가 나오면 고칠 쪽이 다릅니다 — 제품 결함은 팀이 고치고, 연동 제약(예: 큰 단일 IPsec 터널 미지원[12])은 고객 설정이나 안내서로 풉니다 {추론}. Starlink 는 라우터에서 15초마다 측정값을 모은다고 밝혔습니다.[8]",
+      "actually": {
+        "intro": "보통 이런 순서입니다 {추론}.",
+        "items": [
+          "**캡처 받기** — 고객 쪽에서 Wireshark·tcpdump 로 문제 시각의 패킷을 받고, 필터로 해당 흐름만 남긴다.[26]",
+          "**시각 맞추기** — 캡처와 단말 텔레메트리의 시계 차이를 재서 맞춘다(NTP 가 어긋나면 여기서 막힌다).[24]",
+          "**겹치는지 보기** — 재전송·지연 튐이 위성 구간 끊김과 같은 시각인가.",
+          "**안 겹치면** — 큰 패킷만 사라지는지(MTU·터널 문제[34]), 한 흐름만 느린지(단일 터널)를 본다.[12]",
+          "**결론** — '제품 결함 / 연동 제약 / 고객 망 문제' 중 하나로 적고 근거 그래프를 붙인다."
+        ]
+      },
+      "examples": [
+        {
+          "title": "재전송 시각과 텔레메트리 끊김 구간 맞대기 (가상 값, 직접 돌린 출력)",
+          "body": "캡처에서 뽑은 재전송 시각을 텔레메트리의 끊김 구간과 겹쳐 봅니다. 시계 차이 0.3초를 먼저 보정합니다. 숫자는 모두 가상입니다.",
+          "lang": "python",
+          "code": "retrans = [12.4, 12.9, 13.1, 47.0, 47.2, 47.3, 47.9, 88.6]      # 초, 캡처 기준\noutages = [(12.0, 13.5), (88.0, 89.0)]                           # 초, 텔레메트리 기준\nclock_skew = 0.3                                                 # 두 시계 차이(텔레메트리가 0.3초 빠름)\n\ndef in_outage(t):\n    return any(s <= t + clock_skew <= e for s, e in outages)\n\nhit = [t for t in retrans if in_outage(t)]\nmiss = [t for t in retrans if not in_outage(t)]\nprint(f\"재전송 {len(retrans)}건 중 위성 구간 끊김과 겹침 {len(hit)}건: {hit}\")\nprint(f\"끊김 없이 생긴 재전송 {len(miss)}건: {miss} → 고객 망·터널 쪽부터 본다\")",
+          "output": "재전송 8건 중 위성 구간 끊김과 겹침 4건: [12.4, 12.9, 13.1, 88.6]\n끊김 없이 생긴 재전송 4건: [47.0, 47.2, 47.3, 47.9] → 고객 망·터널 쪽부터 본다"
+        }
+      ],
+      "how_far": "Wireshark 로 TCP 재전송·왕복 시간·조각난 패킷을 읽을 수 있으면 출발선입니다 {추론}. 텔레메트리 도구는 입사 후 배웁니다 {추론}.",
+      "refs": [8, 12, 24, 26, 34],
+      "study": ["wireshark-guide", "packet-book"]
+    },
+    {
+      "section": "preference",
+      "quote": "Excellent written and verbal communication.",
+      "short": "글과 말로 잘 전달하는 능력.",
+      "why": "이 자리는 고객·영업·하드웨어·소프트웨어 팀 사이에서 요구사항과 설계를 문서로 정하는 일이 중심입니다.[1] 팀에 프로젝트 매니저가 없어 그 문서를 엔지니어가 씁니다.[2]",
+      "actually": {
+        "items": [
+          "고객에게는 '되는 것·안 되는 것·대안'을 짧게, 팀에는 근거(캡처·숫자)를 붙여 길게 쓴다 {추론}.",
+          "공개 숫자만 약속한다 — 회사가 공개한 지연·가용성 목표가 있다.[8] {추론}"
+        ]
+      },
+      "how_far": "우대입니다. 내가 설계한 망을 비전문가에게 5분 안에 설명하는 연습이면 됩니다 {추론}.",
+      "refs": [1, 2, 8]
+    }
+  ],
+  "resources": [
+    {
+      "id": "itu-deck",
+      "title": "Starlink Performance & Reliability (ITU 워크숍 발표)",
+      "by": "SpaceX · 2025-12-04",
+      "kind": "doc",
+      "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "SpaceX 가 직접 낸 품질 지표와 지상망 예비 경로 사례. 제품 요구사항에 넣을 수 있는 공개 숫자(지연·가동률)를 회사 말로 본다."
+    },
+    {
+      "id": "starlink-latency",
+      "title": "Improving Starlink's Latency",
+      "by": "Starlink · 2024",
+      "kind": "doc",
+      "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "단말 → 위성 → 게이트웨이 → PoP → 인터넷의 흐름과 지연 요인을 회사가 설명한 문서. 고객 망과 어디서 만나는지 그림을 잡는다."
+    },
+    {
+      "id": "starlink-ipv6",
+      "title": "Starlink 지원 문서 — IPv6·공인 IP",
+      "by": "Starlink",
+      "kind": "doc",
+      "url": "https://starlink.com/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "가입자가 받는 주소(DHCPv4 + IPv6 /56, 기본 CGNAT). 기업 고객의 '고정 주소가 되나'라는 첫 질문의 출발점."
+    },
+    {
+      "id": "speedcast-cg",
+      "title": "Speedcast · Starlink Community Gateway 안내서",
+      "by": "Speedcast · 2025-03",
+      "kind": "doc",
+      "url": "https://speedcast.com/wp-content/uploads/2022/09/Speedcast_Starlink_Community_Gateway-Brochure.pdf",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "같은 팀 제품의 접점(공인 주소 크기·BGP·단일 IPsec 터널 제한)이 두 쪽에 정리돼 있다. '규약·접점을 정한다'가 문서로 어떻게 보이는지 본다."
+    },
+    {
+      "id": "kentik-cg",
+      "title": "Starlink Enters Transit Market With Community Gateways",
+      "by": "Doug Madory · Kentik · 2025-03",
+      "kind": "doc",
+      "url": "https://www.kentik.com/blog/starlink-enters-transit-market-with-community-gateways/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "같은 팀 제품이 첫 고객부터 BGP 기록으로 어떻게 넓어졌는지 보여 준다. '현장에서 시험하고 고친다'의 실제 사례."
+    },
+    {
+      "id": "peeringdb-starlink",
+      "title": "PeeringDB · SpaceX Starlink (AS14593)",
+      "by": "PeeringDB",
+      "kind": "doc",
+      "url": "https://www.peeringdb.com/net/18747",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "Starlink 의 피어링 정책·연결 시설·교환점. 피어링·전용 연결 우대 줄의 실제 대상 목록."
+    },
+    {
+      "id": "net-ko",
+      "title": "IT 엔지니어를 위한 네트워크 입문",
+      "kind": "book",
+      "url": "https://ridibooks.com/books/754029945",
+      "lang": "ko",
+      "level": "입문",
+      "why": "스위치·라우터·이중화·IP 주소를 실무 눈높이로 설명하는 한국어 책(저자 고재성). 1~3계층·DHCP·NAT 줄의 기초와 기업망 구조."
+    },
+    {
+      "id": "rfc4301",
+      "title": "RFC 4301 — Security Architecture for the Internet Protocol",
+      "by": "IETF · 2005",
+      "kind": "doc",
+      "url": "https://www.rfc-editor.org/rfc/rfc4301",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "IPsec 의 구조. 터널이 바깥에서 한 흐름으로 보이는 이유와 머리말이 MTU 를 줄이는 이유를 이해해 연동 제약을 설명한다."
+    },
+    {
+      "id": "halabi-routing",
+      "title": "Internet Routing Architectures (2판)",
+      "by": "Sam Halabi · Cisco Press · 2000",
+      "kind": "book",
+      "url": "https://www.ciscopress.com/store/internet-routing-architectures-9781578702336",
+      "lang": "en",
+      "level": "실무",
+      "why": "BGP 로 통신사끼리 잇는 법(피어링·경로 정책·다중 연결)을 다룬 고전. 백홀·피어링·BGP 우대 줄의 깊이를 채운다."
+    },
+    {
+      "id": "rfc4271",
+      "title": "RFC 4271 — A Border Gateway Protocol 4 (BGP-4)",
+      "by": "IETF · 2006",
+      "kind": "doc",
+      "url": "https://www.rfc-editor.org/rfc/rfc4271",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "why": "BGP 의 원본 표준. 고객과 BGP 로 붙는 접점을 정할 때 경로 선택 순서를 정확히 말하는 기준."
+    },
+    {
+      "id": "mef70",
+      "title": "MEF 70.1 · SD-WAN Service Attributes and Service Framework",
+      "by": "MEF(Mplify) · 2021",
+      "kind": "doc",
+      "url": "https://www.mplify.net/resources/mef-70-1-sd-wan-service-attributes-and-service-framework/",
+      "lang": "en",
+      "level": "실무",
+      "why": "SD-WAN 서비스와 밑의 회선을 나눠 정의한 업계 표준. 고객 기업망이 Starlink 를 '밑 회선 하나'로 넣을 때 쓰는 말을 맞춘다."
+    },
+    {
+      "id": "wireshark-guide",
+      "title": "Wireshark User's Guide",
+      "by": "Wireshark 공식 문서",
+      "kind": "doc",
+      "url": "https://www.wireshark.org/docs/wsug_html_chunked/",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "why": "캡처 받기·필터·흐름 따라가기·시간 기준 바꾸기. 패킷 캡처로 설계를 검증하는 우대 줄의 도구."
+    },
+    {
+      "id": "packet-book",
+      "title": "실전 패킷 분석 (와이어샤크를 활용한 네트워크 문제 해결)",
+      "by": "크리스 샌더스 · 에이콘출판",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EC%A0%84%20%ED%8C%A8%ED%82%B7%20%EB%B6%84%EC%84%9D",
+      "lang": "ko",
+      "level": "실무",
+      "why": "느린 망·재전송·끊김을 캡처로 진단하는 사례 중심 번역서. 제품 결함과 연동 제약을 가르는 연습."
+    },
+    {
+      "id": "npa-book",
+      "title": "Network Programmability and Automation (2판)",
+      "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023",
+      "kind": "book",
+      "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+      "lang": "en",
+      "level": "실무",
+      "why": "Linux·Python·API·Git 으로 망 장비를 다루는 법. 소프트웨어 팀과 같은 말로 일하는 우대 줄을 채운다."
+    },
+    {
+      "id": "inspired-ko",
+      "title": "인스파이어드 (INSPIRED)",
+      "by": "마티 케이건",
+      "kind": "book",
+      "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B8%EC%8A%A4%ED%8C%8C%EC%9D%B4%EC%96%B4%EB%93%9C",
+      "lang": "ko",
+      "level": "입문",
+      "why": "고객 문제에서 출발해 제품을 정의하고 빠르게 검증하는 법을 다룬 제품 개발 책의 번역본. '제품 요구사항 정의'·'고객과 시험하고 고친다' 줄의 일하는 방식을 익힌다."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "Starlink 와 같은 팀 제품 그림 그리기",
+      "time": "1주",
+      "goal": "단말 → 위성 → 게이트웨이 → PoP → 인터넷 흐름과, Transit·Community·Private Networking 이 고객 망과 어디서 만나는지 설명할 수 있다.",
+      "task": "지연 문서·ITU 발표·Community Gateway 안내서를 읽고, 세 제품의 '고객 망과 만나는 지점·규약·주소'를 한 표와 그림 한 장으로 정리한다.",
+      "resources": ["starlink-latency", "itu-deck", "speedcast-cg", "kentik-cg"]
+    },
+    {
+      "title": "1~3계층과 주소·터널 기본기",
+      "time": "3~4주",
+      "goal": "IPv4·IPv6 서브넷을 나누고, DHCP·NAT·NTP·IPsec 이 캡처에서 어떻게 보이는지, 터널이 MTU 를 얼마나 줄이는지 계산할 수 있다.",
+      "task": "가상 라우터 두 대 사이에 NAT 장비를 두고 IPsec 터널을 세운 뒤, 큰 ping 으로 MTU 한계를 찾아 계산값(NAT-T 있을 때 MSS 1398B 등)과 비교한 보고서를 쓴다.",
+      "resources": ["net-ko", "starlink-ipv6", "rfc4301"]
+    },
+    {
+      "title": "피어링·BGP·전용 연결",
+      "time": "3주",
+      "goal": "BGP 세션을 맺고, 공중 인터넷·사설 피어링·전용 연결의 차이를 고객 망 그림으로 설명할 수 있다.",
+      "task": "가상 '고객 기업'·'Starlink 역할'·'클라우드' 세 망을 BGP 로 잇고, 고객 대역을 사설 연결로만 내보내도록 경로 필터를 건 전후 경로 표를 비교한다.",
+      "resources": ["halabi-routing", "rfc4271", "peeringdb-starlink", "mef70"]
+    },
+    {
+      "title": "현장 검증 — 캡처로 결함과 제약 가르기",
+      "time": "2주",
+      "goal": "재전송·지연 튐을 캡처에서 찾고, 장비 쪽 기록과 시각을 맞춰 원인을 분류할 수 있다.",
+      "task": "위 실습 망에서 링크를 잠깐 끊는 장애와 MTU 를 줄이는 장애를 각각 일으켜 캡처를 받고, 가상 텔레메트리 로그와 맞대 '제품 결함 / 연동 제약' 판정서를 쓴다.",
+      "resources": ["wireshark-guide", "packet-book"]
+    },
+    {
+      "title": "제품 요구사항 한 장 쓰기",
+      "time": "1~2주",
+      "goal": "고객 문제에서 출발해 지원 범위·숫자 목표·실패 동작이 있는 네트워크 제품 요구사항을 쓸 수 있다.",
+      "task": "가상 고객 '원격 광산 20곳, 본사 사설 주소 유지, 공중 인터넷 금지'를 위한 Starlink 연결 제품 요구사항(문제·범위·안 하는 것·목표 숫자·장애 때 동작)과 Python 으로 만든 주소 배정 표를 함께 낸다.",
+      "resources": ["inspired-ko", "npa-book"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 기본급 **Level 1 연 $125,000~$165,000**, **Level 2 연 $145,000~$200,000** 이 적혀 있다 — 주식·보너스는 따로",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 Level 1",
+        "value": "연 $125,000 ~ $165,000",
+        "amount": 17188,
+        "basis": "공고 · 2026년",
+        "note": "막대는 하한을 원화(1달러 1,375원 가정)로 바꾼 길이 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 Level 2",
+        "value": "연 $145,000 ~ $200,000",
+        "amount": 19938,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 다음 등급 [1]"
+      },
+      {
+        "label": "같은 팀 Software Engineer (Starlink Enterprise Products) · 레드먼드",
+        "value": "연 $125,000 ~ $200,000 (등급 둘)",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "같은 팀 소프트웨어 엔지니어 — 범위가 이 공고와 같다 [2]"
+      },
+      {
+        "label": "같은 팀 Infrastructure Engineer (Enterprise Products) · 레드먼드",
+        "value": "연 $105,000 ~ $175,000 (등급 둘)",
+        "amount": 14438,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "Transit 설비·현장 설계 엔지니어 — Level 1 $105,000~$145,000, Level 2 $120,000~$175,000 [3]"
+      },
+      {
+        "label": "같은 그룹 Network Engineer (Starlink · Community Gateway) · 레드먼드",
+        "value": "연 $125,000 ~ $200,000 (등급 둘)",
+        "amount": 17188,
+        "peer": true,
+        "basis": "공고 · 2026년",
+        "note": "운영·고객 연동형 네트워크 엔지니어 공고 두 건, 범위가 같다 [4][5]"
+      }
+    ],
+    "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 워싱턴주는 직원 15명 이상 회사 공고에 급여 범위와 복리후생 개요를 적게 해서 금액이 나와 있습니다.[31] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[16]"
+  },
+  "benefits": {
+    "items": [
+      {"name": "장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"},
+      {"name": "병가", "detail": "워싱턴주 직원은 주법·연방법에 따라 유급 병가를 적립"},
+      {"name": "통근 셔틀", "detail": "시애틀 몇 곳에서 레드먼드 사무실까지 월~금 왕복 셔틀"}
+    ],
+    "note": "모두 이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 같은 문단이 레드먼드의 다른 공고에도 있다 [2][4]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 (Starlink) — 이 공고 근무지",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "note": "레드먼드 사업장 주소는 워싱턴주 생태부 시설 기록이다 [32]. 공고 근무지는 'Redmond, WA' 이고 시애틀에서 레드먼드 사무실로 통근 셔틀이 다닌다 [1]. 회사 등록 본사는 1 Rocket Road, Starbase, TX 78521 이다 [33]."
+  },
+  "fit": {
+    "good": [
+      "망을 운영하기보다 '고객이 어떻게 붙게 할지'를 설계하고 문서로 정하는 것이 재미있는 사람[1]",
+      "고객·영업·하드웨어·소프트웨어 팀 사이에서 기술 창구가 되는 것이 편한 사람[1][2]",
+      "패킷 캡처를 읽고 원인을 근거로 말하는 것을 좋아하는 사람[1]",
+      "졸업 과제·학생 프로젝트로 망을 설계해 본 신입 — 학생 과제를 경력으로 센다[1]",
+      "미국 시민권·영주권(또는 난민·망명 지위)이 있는 사람[1][28]"
+    ],
+    "hard": [
+      "미국 시민·영주권자 등만 지원할 수 있어 한국 국적만으로는 보통 어렵다[1][28] {추론}",
+      "국내외 고객 현장 출장과 장시간·주말 근무가 조건이다[1]",
+      "학사 학위가 필수다 — 같은 그룹 다른 네트워크 공고와 달리 실무 경력으로 대신할 수 없다[1][5]",
+      "정해진 절차·프로젝트 매니저 없이 스스로 일을 정해야 한다[2]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "원격 현장 20곳을 가진 기업이 본사 사설 주소를 그대로 쓰고 싶어 합니다. Starlink 를 어떤 계층·규약으로 붙이는 제품을 제안하겠어요?",
+      "a": "규약·접점 정의 업무 — 기본 CGNAT 주소와 협력사의 2계층 사설 연결 사례.[1][6][11]"
+    },
+    {
+      "q": "고객이 'Starlink 로 바꾸고 VPN 안의 큰 파일 전송만 멈춘다'고 합니다. 어디부터 보겠어요?",
+      "a": "1~3계층·IPsec 통달과 캡처로 결함·제약 가르기 우대 — 터널 머리말·MTU.[1][19][34]"
+    },
+    {
+      "q": "현장 시험에서 나온 문제가 제품 결함인지 연동 제약인지 어떤 증거로 가르겠어요?",
+      "a": "실제 망 검증 우대사항.[1][8][12]"
+    },
+    {
+      "q": "공중 인터넷·사설 피어링·클라우드 전용 연결의 차이를 고객 보안 담당자에게 설명해 보세요.",
+      "a": "백홀·클라우드·ISP 기술 우대사항.[1][6][10][27]"
+    },
+    {
+      "q": "망 제품의 요구사항 문서에 꼭 넣어야 할 숫자는 무엇이고, 회사가 공개한 숫자 중 무엇을 쓸 수 있나요?",
+      "a": "시스템 구조·제품 요구사항 정의 우대사항 — 공개된 지연·가동률 목표.[1][8]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Network Engineer (Enterprise Product Development)", "url": "https://boards.greenhouse.io/spacex/jobs/8943806002", "kind": "posting", "date": "2026-12-08 수집", "note": "레드먼드 · 'Starship of networks' · 업무 6줄 · 기본 자격 2줄 + 출장·장시간 근무 · 우대 8줄 · Level 1~2 연봉 범위 · 복리후생 · ITAR"},
+    {"n": 2, "title": "SpaceX 채용 · Software Engineer (Starlink Enterprise Products)", "url": "https://boards.greenhouse.io/spacex/jobs/8968037002", "kind": "posting", "date": "2026-12-14 수집", "note": "Enterprise Products 팀 — Aviation(연 1,000만 명 이상 탑승객)·Transit·Community·Private Networking 과 공개 못 한 제품, OS 드라이버~분산 명령 시스템~화면, 프로젝트 매니저 없음 · Level 1~2 $125,000~$200,000. Transit·High-Throughput Networking 공고(8968045002·8968048002)도 같은 팀 소개"},
+    {"n": 3, "title": "SpaceX 채용 · Infrastructure Engineer (Enterprise Products)", "url": "https://boards.greenhouse.io/spacex/jobs/8927289002", "kind": "posting", "date": "2026-12-07 수집", "note": "Starlink Transit 최대 20Gbps IP 트랜짓 · 외딴 고객 현장 설계·개통 · 국내외 출장·장시간 근무 · Level 1 $105,000~$145,000, Level 2 $120,000~$175,000"},
+    {"n": 4, "title": "SpaceX 채용 · Network Engineer (Starlink Community Gateway)", "url": "https://boards.greenhouse.io/spacex/jobs/8927070002", "kind": "posting", "date": "2026-11-02 게시", "note": "같은 1~3계층·프로토콜 목록을 '이해'로, 학위 대신 실무 2년 인정, 제품 요구사항 정의"},
+    {"n": 5, "title": "SpaceX 채용 · Network Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8784089002", "kind": "posting", "date": "2026-12-08 수집", "note": "PoP·피어링 운영형 — 당직 순번, 학위 대신 실무 2년 인정, 같은 연봉 범위"},
+    {"n": 6, "title": "Vocus · Australian first private highway over Starlink", "url": "https://www.vocus.com.au/news/australian-first-private-highway-over-starlink", "kind": "news", "date": "2025-06-17", "note": "Starlink 협력사 발표 — 호주 첫 Starlink 2계층 연동, 시드니·퍼스 사설 피어링 지점, 데이터가 공중 인터넷 대신 Vocus 망으로, 본사와 같은 보안 정책·사설 주소, 고정 IP 는 예정, 정부·광산·정수장 초기 출시. SpaceX 의 말은 없다"},
+    {"n": 7, "title": "Cambium Networks · Integrates with Starlink for Enterprise-Grade Service Delivery", "url": "https://www.cambiumnetworks.com/blog/cambium-networks-integrates-with-starlink-for-enterprise-grade-service-delivery/", "kind": "news", "date": "2025-10-29", "note": "장비 회사 발표 — SD-WAN 장비에 Starlink 회선 여러 개 묶기·예비 전환, 관리 화면에서 안테나 정렬·지연·처리량·원격 재부팅"},
+    {"n": 8, "title": "SpaceX · Starlink Performance & Reliability (ITU 워크숍 발표)", "url": "https://www.itu.int/en/ITU-T/Workshops-and-Seminars/qos/20251204/Documents/David%20Goldman.pdf", "kind": "company", "date": "2025-12-04", "note": "고객 800만 이상·150개 넘는 나라, 라우터에서 15초마다 측정, 세계 중앙 지연 약 26ms·목표 20ms, 10번째 백분위 가동률 99.9% 이상, 스페인·포르투갈 정전 때 사용량 35% 증가"},
+    {"n": 9, "title": "Improving Starlink's Latency", "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf", "kind": "company", "date": "2024", "note": "지연 요인 중 게이트웨이→PoP 지상 구간"},
+    {"n": 10, "title": "PeeringDB · SpaceX Starlink (AS14593)", "url": "https://www.peeringdb.com/net/18747", "kind": "company", "date": "2026-12-16 확인", "note": "Starlink 가 직접 관리하는 기록 — 피어링 정책 Open, 시설 약 65곳·IX 약 81곳"},
+    {"n": 11, "title": "Starlink 지원 문서 · IPv6 와 공인 IP", "url": "https://starlink.com/support/article/1192f3ef-2a17-31d9-261a-a59d215629f4", "kind": "company", "date": "2026-12-16 검색 확인", "note": "단말마다 DHCPv4 주소 하나 + IPv6 /56 위임, IPv4 기본 CGNAT, 공인 IPv4 는 일부 요금제 선택 사항"},
+    {"n": 12, "title": "Speedcast · Starlink Community Gateway 안내서", "url": "https://speedcast.com/wp-content/uploads/2022/09/Speedcast_Starlink_Community_Gateway-Brochure.pdf", "kind": "reference", "date": "2025-03", "note": "Starlink 협력사 안내서 — 공인 IPv4 최대 /24·IPv6 /56, BGP, 큰 단일 IPsec 터널 미지원"},
+    {"n": 13, "title": "Kentik Blog · Starlink Enters Transit Market With Community Gateways (Doug Madory)", "url": "https://www.kentik.com/blog/starlink-enters-transit-market-with-community-gateways/", "kind": "reference", "date": "2025-03", "note": "BGP 관측 — 2025-01 나우루·르완다 등 첫 트랜짓 고객 경로가 AS14593 으로 옮겨 감"},
+    {"n": 14, "title": "Starlink Progress Report 2025", "url": "https://starlink.com/public-files/starlinkProgressReport_2025.pdf", "kind": "company", "date": "2025", "note": "2025년 Community Gateway 13곳 새로, 9개 나라 20곳"},
+    {"n": 15, "title": "ISPreview · Starlink says global broadband outage caused by internal software failure", "url": "https://www.ispreview.co.uk/index.php/2025/07/starlink-says-global-broadband-outage-caused-by-internal-software-failure.html", "kind": "news", "date": "2025-07", "note": "Starlink 엔지니어링 부사장 — 핵심망을 운영하는 내부 소프트웨어 서비스 장애, 약 2.5시간"},
+    {"n": 16, "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm", "kind": "company", "date": "2026-06-12", "note": "정부·기업 고객, ITAR/EAR, 직원 평균 급여 없음"},
+    {"n": 17, "title": "RFC 4271 · A Border Gateway Protocol 4 (BGP-4)", "url": "https://www.rfc-editor.org/rfc/rfc4271", "kind": "reference", "date": "2006"},
+    {"n": 18, "title": "RFC 4301 · Security Architecture for the Internet Protocol", "url": "https://www.rfc-editor.org/rfc/rfc4301", "kind": "reference", "date": "2005"},
+    {"n": 19, "title": "RFC 3948 · UDP Encapsulation of IPsec ESP Packets", "url": "https://www.rfc-editor.org/rfc/rfc3948", "kind": "reference", "date": "2005", "note": "NAT 를 지날 때 ESP 를 UDP(포트 4500)에 싸는 방식 — UDP 머리말 8바이트"},
+    {"n": 20, "title": "RFC 4106 · The Use of Galois/Counter Mode (GCM) in IPsec ESP", "url": "https://www.rfc-editor.org/rfc/rfc4106", "kind": "reference", "date": "2005", "note": "IV 8바이트, 무결성 값 16바이트(선택에 따라 8·12)"},
+    {"n": 21, "title": "RFC 6598 · IANA-Reserved IPv4 Prefix for Shared Address Space", "url": "https://www.rfc-editor.org/rfc/rfc6598", "kind": "reference", "date": "2012", "note": "100.64.0.0/10 — 통신사 CGN 용 공유 주소"},
+    {"n": 22, "title": "RFC 2131 · Dynamic Host Configuration Protocol", "url": "https://www.rfc-editor.org/rfc/rfc2131", "kind": "reference", "date": "1997"},
+    {"n": 23, "title": "RFC 8200 · Internet Protocol, Version 6 (IPv6) Specification", "url": "https://www.rfc-editor.org/rfc/rfc8200", "kind": "reference", "date": "2017"},
+    {"n": 24, "title": "RFC 5905 · Network Time Protocol Version 4", "url": "https://www.rfc-editor.org/rfc/rfc5905", "kind": "reference", "date": "2010"},
+    {"n": 25, "title": "RFC 3022 · Traditional IP Network Address Translator (Traditional NAT)", "url": "https://www.rfc-editor.org/rfc/rfc3022", "kind": "reference", "date": "2001"},
+    {"n": 26, "title": "Wireshark User's Guide", "url": "https://www.wireshark.org/docs/wsug_html_chunked/", "kind": "reference"},
+    {"n": 27, "title": "AWS Direct Connect 사용 설명서", "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html", "kind": "reference", "note": "클라우드 전용 연결의 예 — Starlink 가 지원한다는 뜻 아님"},
+    {"n": 28, "title": "eCFR · 22 CFR Part 120 (ITAR 정의)", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120", "kind": "reference", "note": "미국인·외국인 정의, 간주 수출"},
+    {"n": 29, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 30, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치 의무"},
+    {"n": 31, "title": "Washington L&I · Equal Pay and Opportunities Act", "url": "https://lni.wa.gov/workers-rights/wages/equal-pay-opportunities-act/", "kind": "reference", "note": "직원 15명 이상 회사 공고에 급여 범위·복리후생 개요 표기"},
+    {"n": 32, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053"},
+    {"n": 33, "title": "SEC EDGAR · Space Exploration Technologies Corp (CIK 0001181412)", "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001181412", "kind": "company", "note": "등록 주소 1 Rocket Road, Starbase, TX 78521"},
+    {"n": 34, "title": "RFC 4459 · MTU and Fragmentation Issues with In-the-Network Tunneling", "url": "https://www.rfc-editor.org/rfc/rfc4459", "kind": "reference", "date": "2006", "note": "터널 머리말 때문에 생기는 MTU·조각화 문제와 대처"},
+    {"n": 35, "title": "MEF 70.1 · SD-WAN Service Attributes and Service Framework", "url": "https://www.mplify.net/resources/mef-70-1-sd-wan-service-attributes-and-service-framework/", "kind": "reference", "note": "SD-WAN 서비스와 밑의 회선(underlay)을 구분한 업계 표준. 70.2 로 개정됨"},
+    {"n": 36, "title": "RFC 1122 · Requirements for Internet Hosts — Communication Layers", "url": "https://www.rfc-editor.org/rfc/rfc1122", "kind": "reference", "date": "1989", "note": "링크·IP·전송 계층별 호스트 요구사항"}
+  ],
+  "caveat": "SpaceX 는 Starlink 기업 제품(특히 Private Networking)의 접점·규약·내부 구조를 공개하지 않았습니다. 회사 근거는 이 공고·같은 팀과 같은 그룹의 다른 공고·투자설명서·지연 문서·ITU 발표·진행 보고서·PeeringDB 기록이고, 기업 연동의 실제 모습은 협력사(Vocus·Cambium·Speedcast) 발표로 보였습니다 — 그 회사들의 말이지 SpaceX 의 말이 아닙니다. 규약 설명은 국제 표준(RFC·MEF)으로 '보통 이런 것'을 보였습니다. 예제 숫자와 주소는 모두 가상입니다. 회사 발표 영상은 찾지 못했습니다."
+}
