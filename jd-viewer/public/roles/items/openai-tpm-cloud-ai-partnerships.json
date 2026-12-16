@@ -1,0 +1,462 @@
+{
+  "id": "openai-tpm-cloud-ai-partnerships",
+  "company": "OpenAI",
+  "role": "Technical Program Manager, Cloud AI Partnerships",
+  "team": "Technical Program Management 부서 · Product & Platform · 클라우드 파트너 출시",
+  "jobs": [
+    "ats-ashby:OpenAI:db993e24-ce4f-4f55-9187-403726bcb957"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "OpenAI 모델과 기능을 **남의 클라우드**(Microsoft Azure·AWS Bedrock·Google Cloud·Oracle 등) 안에서 고객이 쓸 수 있게 내보내는 일을, OpenAI 안의 여러 팀과 파트너 회사 엔지니어 조직 사이에서 **처음부터 출시 뒤까지 끌고 가는** 자리입니다.[1]",
+    "env": "2026-04-27 Microsoft 와 계약을 고쳐 Azure 독점이 풀렸고(새 제품은 여전히 Azure 먼저), OpenAI 는 모든 제품을 어느 클라우드 고객에게나 낼 수 있게 됐습니다.[3][4] 그 뒤 AWS Bedrock(2026-04, 한정 미리보기)·Oracle Marketplace(2026-06)·Google Cloud(2026-10)가 차례로 열렸습니다.[5][6][8] 파트너마다 배포 방식·지역·청구·안전 필터·퇴역 일정이 다릅니다.[7][9][10][11]",
+    "oneline": "코드를 쓰는 자리가 아니라 **두 회사가 한 출시 일정에 같이 서명하게 만드는** 기술 PM. '목표일'과 '믿을 수 있는 출시 계획'을 가를 줄 알아야 합니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Lead end-to-end execution for major cloud partner programs spanning model deployment, product integration, operational readiness, launch follow-through, and partner-platform adoption.",
+      "short": "큰 클라우드 파트너 한 곳의 프로그램을 모델 배포부터 출시 뒤 쓰임새까지 끝까지 끌고 가는 일.",
+      "why": "OpenAI 모델이 파트너 클라우드에 나가는 길이 1년 사이 하나에서 여럿이 됐습니다 — Azure 독점이 2026-04 에 풀렸고[3], 바로 다음 날 AWS Bedrock 에 GPT-5.5·Codex·관리형 에이전트가 한정 미리보기로 열렸습니다.[5] Google Cloud 는 2026-10 에 Model Garden(모델 진열대)으로 들어갔습니다.[6] 길이 늘면 같은 일을 파트너마다 다시 맞춰야 하므로 '한 파트너 = 한 프로그램'을 끝까지 쥘 사람이 필요합니다 {추론}.",
+      "actually": {
+        "intro": "공고가 꼽은 다섯 칸을 실제 일로 풀면 이렇습니다.",
+        "items": [
+          "**모델 배포** — 파트너 지역·배포 형태(예: Azure 의 Global Standard·Data Zone·Provisioned)에 모델을 올리는 순서를 정한다.[9]",
+          "**제품 통합** — 파트너 쪽에서 어떤 API 로 부르나를 맞춘다. Google Cloud 의 OpenAI 모델은 Responses API 하나로만 부른다.[7]",
+          "**운영 준비** — 장애 연락망·당직·용량을 출시 전에 갖춘다.[1][19]",
+          "**출시 뒤 마무리** — 오류율·지연이 안정될 때까지 따라가고 남은 일을 닫는다.[1]",
+          "**파트너 플랫폼 쓰임새** — 고객이 실제로 파트너 길로 쓰기 시작하는지(약정 차감·청구 연동 포함) 본다.[5][8]"
+        ]
+      },
+      "how_far": "무엇을 낼지는 제휴·제품 리더가, 어떻게 만들지는 엔지니어가 정합니다. TPM 은 **누가 언제 무엇을 끝내야 출시가 되나**를 한 장으로 쥐고 끝까지 닫습니다 {추론}.",
+      "refs": [1, 3, 5, 6, 7, 8, 9, 19],
+      "study": ["oa-msft-next", "oa-aws", "sre-launch"]
+    },
+    {
+      "section": "task",
+      "quote": "Own integrated technical roadmaps across OpenAI and partner teams, including milestones, dependencies, risks, resourcing needs, and the sequencing required to land joint commitments.",
+      "short": "OpenAI·파트너 두 회사의 일정·의존성·위험·인력을 한 로드맵에 엮어 약속한 날을 지키게 하는 일.",
+      "why": "두 회사 로드맵은 따로 돌기 쉽습니다. 예를 들어 Azure 는 새 모델을 Global Standard → Global Provisioned → Data Zone → 지역 배포 순으로 넓히고, 지역 배포는 날짜를 보장하지 않습니다.[9] OpenAI 쪽 출시일만 보고 '모든 지역 동시'를 약속하면 어긋납니다 {추론}.",
+      "actually": {
+        "items": [
+          "**이정표** — 계약 조건 합의, 파트너 엔드포인트 구현, 용량 배정, 시험, 공동 출시 판정.{추론}",
+          "**의존성** — 어느 일이 끝나야 다음 일이 시작되나. 가장 긴 길(크리티컬 패스)이 출시일을 정한다.",
+          "**위험** — GPU 용량이 늦게 들어옴, 안전 필터가 파트너 쪽과 다름 같은 것.[11][13]",
+          "**인력** — 양쪽 엔지니어가 그 주에 실제로 붙을 수 있나.{추론}",
+          "**순서** — 어느 파트너·어느 지역을 먼저 열지. 계약상 새 제품은 원칙적으로 Azure 먼저다.[3]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "출시 일감에서 가장 긴 길 찾기",
+          "body": "숫자는 가상입니다. 직접 돌린 출력입니다. GPU 배정(20일)이 가장 오래 걸리는 일 같아 보여도, 출시일을 정하는 것은 '계약 합의 → 엔드포인트 구현 → 시험 → 판정' 33일 길입니다 — 이 길의 일이 하루 늦으면 출시가 하루 늦습니다.",
+          "lang": "python",
+          "code": "tasks = {  # 이름: (걸리는 날, 먼저 끝나야 하는 일)\n    \"계약·데이터 조건 합의\": (10, []),\n    \"파트너 쪽 엔드포인트 구현\": (15, [\"계약·데이터 조건 합의\"]),\n    \"용량(GPU) 배정\": (20, []),\n    \"안전 필터 맞추기\": (8, [\"계약·데이터 조건 합의\"]),\n    \"부하·품질 시험\": (7, [\"파트너 쪽 엔드포인트 구현\", \"용량(GPU) 배정\"]),\n    \"공동 go/no-go\": (1, [\"부하·품질 시험\", \"안전 필터 맞추기\"]),\n}\nfinish, prev = {}, {}\ndef end(t):\n    if t not in finish:\n        d, deps = tasks[t]\n        start = max((end(p) for p in deps), default=0)\n        prev[t] = max(deps, key=end) if deps else None\n        finish[t] = start + d\n    return finish[t]\nlast = max(tasks, key=end)\npath, t = [], last\nwhile t:\n    path.append(t); t = prev[t]\nprint(\"최소 일수:\", finish[last])\nprint(\" → \".join(reversed(path)))\n# 최소 일수: 33\n# 계약·데이터 조건 합의 → 파트너 쪽 엔드포인트 구현 → 부하·품질 시험 → 공동 go/no-go"
+        }
+      ],
+      "how_far": "로드맵 도구는 무엇이든 됩니다. 중요한 건 **양쪽이 같은 판을 본다**는 것과, 가장 긴 길을 늘 알고 있는 것입니다 {추론}.",
+      "refs": [3, 9, 11, 13],
+      "study": ["berkun", "azure-deploy"]
+    },
+    {
+      "section": "task",
+      "quote": "Own launch readiness across cloud partner platforms, including readiness checklists, blocker tracking, joint go/no-go reviews, and post-launch stability follow-through.",
+      "short": "출시 점검표·막힌 일 추적·두 회사 공동 출시 판정·출시 뒤 안정화까지 '나가도 되나'를 책임지는 일.",
+      "why": "구글 SRE 책은 출시를 전담하는 조정 엔지니어(LCE)가 **점검표**로 출시를 걸러 사고를 줄였다고 적습니다.[19] 파트너 출시는 점검표가 두 회사 것이라 항목마다 '누구 담당'을 붙여야 합니다 {추론}. 출시 뒤에도 일이 남습니다 — OpenAI 장애 보고서에는 라우팅 설정 하나가 작은 용량에 트래픽을 몰아 약 40분 오류가 난 일이 있습니다.[17]",
+      "actually": {
+        "items": [
+          "**점검표** — 품질 평가 통과·지역별 엔드포인트·용량 여유·안전 필터·사고 연락망·청구 연동.[11][19]",
+          "**막힌 일 추적** — 출시를 막는 항목과 출시 뒤 해도 되는 항목을 가른다.{추론}",
+          "**공동 go/no-go** — 두 회사 담당자가 한 자리에서 '나간다/안 나간다'를 정하고 기록한다.[1]",
+          "**출시 뒤 안정화** — 단계적으로 열고(카나리) 오류율·지연을 비교해 되돌릴지 정한다.[18][21]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "공동 go/no-go 를 기계적으로 판정하기",
+          "body": "항목은 가상입니다. 직접 돌린 출력입니다. 막는 항목이 하나라도 열려 있으면 no-go 이고, 블로그 초안처럼 막지 않는 항목은 출시 뒤로 미룹니다.",
+          "lang": "python",
+          "code": "checklist = [  # (항목, 담당, 상태, 출시를 막나)\n    (\"모델 품질 평가 통과\",        \"OpenAI\",  \"done\", True),\n    (\"파트너 지역별 엔드포인트 배포\", \"Partner\", \"done\", True),\n    (\"용량: 예상 최대치 x1.5 확보\",  \"공동\",    \"open\", True),\n    (\"안전 필터·남용 감시 연결\",     \"공동\",    \"done\", True),\n    (\"사고 연락망·당직 교환\",        \"공동\",    \"done\", True),\n    (\"가격표·청구 연동\",            \"Partner\", \"done\", True),\n    (\"출시 블로그 초안\",            \"OpenAI\",  \"open\", False),\n]\nblockers = [(n, o) for n, o, s, b in checklist if b and s != \"done\"]\nnonblock = [n for n, o, s, b in checklist if not b and s != \"done\"]\nprint(\"결정:\", \"NO-GO\" if blockers else \"GO\")\nfor n, o in blockers:\n    print(\" 막는 항목:\", n, \"| 담당:\", o)\nprint(\" 출시 뒤 마감 가능:\", \", \".join(nonblock) or \"없음\")\n# 결정: NO-GO\n#  막는 항목: 용량: 예상 최대치 x1.5 확보 | 담당: 공동\n#  출시 뒤 마감 가능: 출시 블로그 초안"
+        }
+      ],
+      "how_far": "점검표 항목의 **기준값**(오류율 몇 %면 되돌리나)은 엔지니어·SRE 가 정합니다. TPM 은 항목이 빠지지 않게 하고, 판정 자리를 열고, 결정과 이유를 남깁니다.[19] {추론}",
+      "refs": [1, 11, 17, 18, 19, 21],
+      "study": ["sre-launch", "sre-canary"]
+    },
+    {
+      "section": "task",
+      "quote": "Act as a primary technical interface to partner engineering organizations, helping own the shared roadmap and day-to-day coordination on deployment, capacity, incidents, and open engineering issues.",
+      "short": "파트너 엔지니어 조직의 첫 기술 창구가 되어 배포·용량·장애·미결 기술 문제를 매일 맞추는 일.",
+      "why": "파트너 길마다 '누가 돌리나'가 다릅니다. AWS 길은 고객 데이터를 Amazon Bedrock 이 처리하고[5], Google Cloud 길은 구글 주소로 부르며[7], Azure 는 Microsoft 가 배포 형태·지역·퇴역을 관리합니다.[9][10] 장애가 나면 어느 회사 엔지니어가 먼저 움직일지 미리 정해 두지 않으면 시간이 샙니다 {추론}.",
+      "actually": {
+        "items": [
+          "**배포** — 새 모델 판을 파트너 쪽에 언제·어느 지역에 올릴지 맞춘다.[9]",
+          "**용량** — 파트너 쪽 GPU 와 OpenAI 쪽 GPU 중 어디서 도는지, 수요가 몰리면 어디를 늘리나.[13][16]",
+          "**장애** — 두 회사 당직 연락처, 누가 지휘하나, 고객에게 누가 알리나.[20]",
+          "**미결 문제** — 한쪽 버그가 다른 쪽 일을 막을 때 목록으로 쥐고 닫는다.{추론}"
+        ]
+      },
+      "how_far": "기술 답을 직접 내는 자리가 아니라 **맞는 엔지니어를 맞는 자리에 앉히는** 자리입니다. 다만 파트너 엔지니어가 하는 말(지역·쿼터·지연)을 그 자리에서 알아들어야 신뢰를 얻습니다 {추론}.",
+      "refs": [5, 7, 9, 10, 13, 16, 20],
+      "study": ["sre-incident", "gcp-openai"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive alignment across engineering, infrastructure, product, safety, security, legal, finance, and go-to-market teams so joint deliverables are well-scoped, sequenced, and executable.",
+      "short": "엔지니어·인프라·제품·안전·보안·법무·재무·영업 여덟 팀이 같은 범위와 순서에 동의하게 만드는 일.",
+      "why": "파트너 출시는 기술만의 일이 아닙니다. 계약이 '새 제품은 Azure 먼저'를 정하고[3], 청구는 파트너 쪽 약정에서 빠지며[5][8], 안전 필터는 파트너가 따로 겁니다.[11] 법무·재무·안전이 늦게 들어오면 다 만든 것을 다시 뜯습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**안전·보안** — 파트너 쪽 기본 콘텐츠 필터와 OpenAI 쪽 남용 감시가 겹치거나 빈다.[11][14]",
+          "**법무** — 데이터 처리 위치·보관 기간 같은 조건이 계약과 맞나.[9][30]",
+          "**재무** — 약정 차감·매출 배분이 어떻게 잡히나. Microsoft 와의 매출 배분은 2030 년까지 상한을 두고 이어진다.[3]",
+          "**영업(GTM)** — 어느 고객부터 열지, 미리보기 대상은 누구인지.[5][6]"
+        ]
+      },
+      "how_far": "여덟 팀 결정을 대신 내리지 않습니다. **결정이 필요한 질문을 일찍, 정확히 묻는 것**까지가 TPM 몫입니다 {추론}.",
+      "refs": [3, 5, 6, 8, 9, 11, 14, 30],
+      "study": ["azure-safety", "oa-msft-next"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide clear, transparent reporting on program status, issues, risks, and decisions required for senior leaders and stakeholders.",
+      "short": "프로그램 상태·문제·위험·임원이 내려야 할 결정을 숨김없이 짧게 보고하는 일.",
+      "why": "이 자리는 OpenAI 와 파트너 양쪽 고위 리더와 일한다고 공고가 적었습니다.[1] 임원 보고의 핵심은 '지금 무엇을 정해 주셔야 하나'입니다 — 같은 부서 다른 TPM 공고들도 리더 보고와 결정 요청을 업무로 적었습니다.[12][15]",
+      "actually": {
+        "items": [
+          "**한 장 상태판** — 이정표마다 초록·노랑·빨강과 그 이유 한 줄.{추론}",
+          "**위험** — 일어날 가능성·영향·대응·담당.{추론}",
+          "**결정 요청** — 선택지 둘셋과 각자의 대가(날짜·범위·위험).[12]",
+          "**투명성** — 빨강을 노랑으로 칠하지 않는다. 나쁜 소식은 일찍.{추론}"
+        ]
+      },
+      "how_far": "보고서는 길 필요가 없습니다. 읽는 사람이 **1분 안에 무엇을 정해야 하는지** 알면 됩니다 {추론}.",
+      "refs": [1, 12, 15],
+      "study": ["berkun"]
+    },
+    {
+      "section": "task",
+      "quote": "Convert open issues into prioritized plans that both OpenAI and partner teams can commit to, with clear owners, workbacks, and closure paths.",
+      "short": "흩어진 미결 문제를 두 회사가 약속할 수 있는 우선순위 계획(담당·역산 일정·닫는 조건)으로 바꾸는 일.",
+      "why": "미결 문제는 담당이 없으면 회의마다 다시 나옵니다 {추론}. 공고가 콕 집은 '워크백(workback)'은 출시일에서 거꾸로 세어 각 일의 마감을 정하는 일정표입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**우선순위** — 출시를 막나, 고객 영향이 큰가, 몇 팀이 걸렸나로 줄 세운다.{추론}",
+          "**담당** — 문제마다 이름 하나(팀이 아니라 사람).{추론}",
+          "**워크백** — 출시일 D 에서 D-7 시험 끝, D-14 엔드포인트 끝 식으로 거꾸로 센다.{추론}",
+          "**닫는 길** — '무엇이 확인되면 닫힌다'를 미리 적는다(예: 지연 p95 가 기준 안).[21]"
+        ]
+      },
+      "how_far": "계획에 두 회사 담당자가 **둘 다 이름을 올리게** 하는 데까지가 일입니다. 한쪽만 동의한 계획은 계획이 아닙니다 {추론}.",
+      "refs": [21],
+      "study": ["berkun", "sre-canary"]
+    },
+    {
+      "section": "task",
+      "quote": "Help build repeatable and efficient development and launch pipelines for OpenAI models on partner platforms.",
+      "short": "새 모델이 나올 때마다 파트너 클라우드에 다시 손으로 하지 않도록 반복되는 출시 길을 만드는 일.",
+      "why": "모델은 계속 나오고 옛 모델은 퇴역합니다. Azure 는 정식 모델을 18개월 주기로 돌리고(12개월에 신규 사용 중단, 18개월에 퇴역), 대체 모델은 퇴역 약 90일 전부터 시험할 수 있게 둡니다.[10] 파트너 넷이 이런 주기를 각자 돌리면, 출시를 한 번씩 손으로 맞춰서는 감당이 안 됩니다 {추론}.",
+      "actually": {
+        "items": [
+          "**출시 틀** — 매 모델 같은 점검표·같은 판정 자리·같은 순서로.[19]",
+          "**자동화** — 평가·배포·카나리 비교를 사람 대신 도구가 돌게 엔지니어와 정한다.[18][21]",
+          "**퇴역 맞추기** — 옛 모델 종료일과 새 모델 열림을 같이 계획한다. Azure 퇴역 날짜는 늘릴 수 없다.[10]",
+          "**측정** — 출시마다 걸린 일수·막힌 항목을 모아 다음 출시를 줄인다.[22]"
+        ]
+      },
+      "how_far": "파이프라인 코드는 엔지니어가 씁니다. TPM 은 **어디가 매번 손으로 반복되는지** 찾아 자동화 일감으로 만들고, 출시 소요 일수가 줄었는지 숫자로 봅니다 {추론}.",
+      "refs": [10, 18, 19, 21, 22],
+      "study": ["azure-retire", "dora", "sre-canary"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring substantial technical program management leadership across infrastructure, platform, or large-scale engineering work, with a track record of owning complex programs end to end.",
+      "short": "인프라·플랫폼·대규모 엔지니어링에서 복잡한 프로그램을 끝까지 맡아 낸 TPM 경력.",
+      "why": "같은 TPM 부서 공고들이 모두 '처음부터 끝까지 맡은 실적'을 첫 요건으로 둡니다.[12][14] 이 공고는 연차를 적지 않았지만 기본급 범위가 $207K~$445K 로 넓어 여러 직급을 같이 뽑는 것으로 보입니다.[2] {추론}",
+      "how_far": "이력서에는 **무엇을 맡았고, 몇 팀이 엮였고, 결과가 숫자로 무엇이었나**를 적습니다(예: 4개 팀·10주·출시 뒤 장애 0건) {추론}.",
+      "refs": [2, 12, 14],
+      "study": ["berkun", "sre-launch"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have led complex partner-facing programs where success required tight coordination across company boundaries, clear operating rhythms, and sustained follow-through.",
+      "short": "회사 경계를 넘는 파트너 프로그램을 정해진 회의 주기와 끈질긴 후속 조치로 이끈 경험.",
+      "why": "이 자리의 상대는 다른 회사 엔지니어 조직입니다.[1] 회사 안에서는 상사가 정리해 주지만, 회사 사이에는 계약과 **정해진 회의 주기(operating rhythm)**밖에 없습니다 {추론}.",
+      "actually": {
+        "items": [
+          "**주기** — 매주 공동 기술 회의, 격주 임원 점검, 출시 주에는 매일 짧게.{추론}",
+          "**공동 기록** — 두 회사가 같이 보는 미결 목록·결정 기록.{추론}",
+          "**후속 조치** — 회의에서 정한 일이 다음 회의 전에 닫혔나 확인.{추론}"
+        ]
+      },
+      "how_far": "대형 클라우드·SI·하드웨어 납품처와 공동 출시를 해 본 경험이 그대로 이어집니다 {추론}.",
+      "refs": [1],
+      "study": ["berkun"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Understand cloud architectures, AI/ML deployment, model serving, and the practical integration challenges of bringing advanced AI systems to production.",
+      "short": "클라우드 구조·모델 배포·모델 서빙을 알고, 실제 운영에 붙일 때 막히는 지점을 아는 것.",
+      "why": "파트너 출시에서 막히는 곳은 대개 기술의 이음매입니다 — 지역별 데이터 처리 위치[9], 쿼터·예약 용량[9], 부르는 API 의 차이[7], 퇴역 일정[10]. OpenAI 함대 팀은 ChatGPT 서빙의 최소 단위를 쿠버네티스(컨테이너를 여러 서버에 나눠 돌리는 관리 시스템) 포드 묶음인 '엔진'으로 다루고, 여러 클라우드 GPU 를 같은 모양으로 다룬다고 발표했습니다.[16]",
+      "actually": {
+        "items": [
+          "**지역·데이터 위치** — Azure 의 Global 은 어느 지역에서나, Data Zone 은 미국·EU·아시아태평양 안에서만 처리한다.[9]",
+          "**용량 방식** — 쓴 만큼(토큰당) 대 예약 용량(PTU, 처리량 보장).[9]",
+          "**서빙** — 프리필(입력 읽기)·디코드(토큰 생성), 배치 크기와 지연의 맞바꿈.[23]",
+          "**API 차이** — 같은 모델이라도 파트너 길에서 되는 기능이 다를 수 있다.[7]"
+        ]
+      },
+      "level": {
+        "basic": "클라우드 지역·가용 영역·쿼터, 쓴 만큼 대 예약 용량을 설명할 수 있다.",
+        "work": "모델 서빙의 지연(첫 토큰까지 시간)·처리량이 무엇에 달렸는지 엔지니어와 이야기할 수 있다.",
+        "team": "파트너 네 곳의 배포 형태·지역·퇴역 규칙 차이를 표로 쥐고 출시 계획에 반영한다."
+      },
+      "how_far": "서버를 직접 짤 필요는 없지만, 엔지니어가 '이 지역엔 예약 용량이 없다'고 할 때 **그게 일정에 무엇을 뜻하는지** 바로 계산할 수 있어야 합니다 {추론}.",
+      "refs": [7, 9, 10, 16, 23],
+      "study": ["azure-deploy", "vllm", "mlsys-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Direct experience with major cloud or AI platforms, including how models are integrated, launched, and onboarded for customers.",
+      "short": "대형 클라우드·AI 플랫폼에서 모델이 붙고, 출시되고, 고객이 쓰기 시작하는 과정을 직접 겪어 본 것.",
+      "why": "고객이 파트너 길로 OpenAI 를 쓰기 시작하는 과정은 파트너마다 다릅니다. Google Cloud 는 신청 검토가 있는 제한 GA(Limited GA)이고[7], AWS 는 한정 미리보기이며 사용액을 AWS 약정에서 차감할 수 있고[5], Oracle 은 Marketplace 로 사서 미국에서만 엽니다.[8]",
+      "actually": {
+        "items": [
+          "**통합** — 파트너 콘솔·SDK·권한 체계 안에 모델을 넣는다.[5][7]",
+          "**출시 단계** — 비공개 미리보기 → 한정 공개 → 정식(GA).[5][7]",
+          "**고객 시작(온보딩)** — 신청·승인, 쿼터 받기, 첫 호출까지의 단계.[7][9]"
+        ]
+      },
+      "how_far": "Azure·AWS·GCP 어느 한 곳에서 '모델(또는 관리형 서비스)을 출시해 본' 경험이면 출발점이 됩니다 {추론}.",
+      "refs": [5, 7, 8, 9],
+      "study": ["gcp-openai", "oa-aws"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Familiarity with how foundation models are integrated, packaged, launched, and operated through partner platforms or marketplaces.",
+      "short": "기반 모델이 파트너 플랫폼·마켓플레이스에서 어떻게 묶여 팔리고 운영되는지 아는 것.",
+      "why": "같은 모델이 '어디서 사고, 누가 돌리고, 누가 세나'가 길마다 다릅니다. Oracle 은 Oracle 로 사고 OpenAI 가 돌리며[8], Snowflake·Databricks 는 자기 플랫폼 안에서 OpenAI 모델을 제공하는 다년 제휴를 맺었습니다.[24][25]",
+      "actually": {
+        "items": [
+          "**묶음(packaging)** — 모델 판·지원 기능·지역·가격 단위를 파트너 상품으로 정한다.[9]",
+          "**마켓플레이스** — 고객이 기존 클라우드 약정으로 산다.[5][8]",
+          "**운영** — 퇴역·자동 업그레이드 같은 수명 관리. Azure 는 Standard 계열만 자동 업그레이드하고 예약(Provisioned) 배포는 손으로 옮겨야 한다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "지역별 확보 용량이 출시 첫 주 수요를 버티나",
+          "body": "숫자는 가상입니다. 직접 돌린 출력입니다. 최대 수요에 30% 여유를 얹어 보면 EU 지역이 68% 로 모자랍니다 — 출시 전에 용량을 늘리거나 EU 를 늦게 여는 선택을 임원에게 올려야 합니다.",
+          "lang": "python",
+          "code": "demand_peak = {\"us\": 9_000_000, \"eu\": 4_500_000, \"apac\": 2_000_000}  # 분당 토큰(가상)\ncapacity    = {\"us\": 12_000_000, \"eu\": 4_000_000, \"apac\": 3_500_000}\nHEADROOM = 1.3  # 최대치보다 30% 여유를 요구\nfor z in demand_peak:\n    need = demand_peak[z] * HEADROOM\n    ratio = capacity[z] / need\n    mark = \"OK\" if ratio >= 1 else \"부족\"\n    print(f\"{z:5s} 필요 {need/1e6:5.2f}M  확보 {capacity[z]/1e6:5.2f}M  {ratio:4.0%}  {mark}\")\n# us    필요 11.70M  확보 12.00M  103%  OK\n# eu    필요  5.85M  확보  4.00M   68%  부족\n# apac  필요  2.60M  확보  3.50M  135%  OK"
+        }
+      ],
+      "how_far": "우대 성격의 줄입니다. 마켓플레이스 상품을 직접 올려 보지 않았어도 파트너 공식 문서로 **길마다 다른 점을 표로 말할 수 있으면** 충분합니다 {추론}.",
+      "refs": [5, 8, 9, 10, 24, 25],
+      "study": ["azure-retire", "oa-oracle"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with inference systems, model serving, accelerator-backed infrastructure, or distributed systems.",
+      "short": "추론 시스템·모델 서빙·GPU 같은 가속기 인프라·분산 시스템 중 하나를 다뤄 본 경험.",
+      "why": "파트너 출시의 위험 대부분이 용량과 서빙입니다. 같은 부서의 Compute Infrastructure TPM 공고는 'GPU 가 언제 어디로 들어와 언제 쓸 수 있게 되나'를 맡는다고 적었고[13], Model Deployment & Capacity TPM 공고는 수요 예측·용량 배정과 모델 출시를 잇는다고 적었습니다.[12] 2025-11 AWS 와 맺은 7년 380억 달러 컴퓨팅 계약처럼 파트너가 GPU 공급자이기도 합니다.[26]",
+      "actually": {
+        "items": [
+          "**추론 지표** — 첫 토큰까지 시간·토큰 사이 시간·처리량.[23]",
+          "**가속기** — GPU 세대·랙 단위 묶음(예: GB200 NVL72)에 따라 배치·정비 단위가 달라진다.[16]",
+          "**분산 시스템** — 한 지역 장애가 다른 지역으로 번지지 않게 나눈다.[17]"
+        ]
+      },
+      "how_far": "넷 중 **하나**면 된다고 적었습니다('or'). 추론을 몰라도 대규모 분산 시스템 운영 경험이 있으면 출발점입니다 {추론}.",
+      "refs": [12, 13, 16, 17, 23, 26],
+      "study": ["vllm", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can balance strategic priorities with rapid, high-quality execution in fast-moving environments.",
+      "short": "큰 방향을 지키면서도 빠르게, 그러나 품질을 놓치지 않고 실행하는 균형 감각.",
+      "why": "파트너 길이 2026 한 해에만 세 곳(AWS 4월·Oracle 6월·Google 10월) 새로 열렸습니다.[5][6][8] 하나를 서두르다 다른 파트너와의 약속을 놓치면 전략이 흔들립니다 {추론}.",
+      "how_far": "면접에서는 '이번 주 급한 일 때문에 전략 과제를 미룬 적이 있나, 무엇을 기준으로 정했나'를 사례로 말할 수 있어야 합니다 {추론}.",
+      "refs": [5, 6, 8],
+      "study": ["berkun"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communicate crisply with engineers, executives, and external partners, and can create alignment without direct authority.",
+      "short": "엔지니어·임원·외부 파트너에게 짧고 분명하게 말하고, 지시 권한 없이 합의를 만드는 힘.",
+      "why": "TPM 은 엔지니어의 상사가 아니고, 파트너 회사 사람에게는 더더욱 지시할 수 없습니다.[1] 설득의 재료는 근거·숫자·상대의 이익뿐입니다 {추론}.",
+      "actually": {
+        "items": [
+          "**엔지니어에게** — 기술 용어 그대로, 결정이 필요한 맞바꿈만.{추론}",
+          "**임원에게** — 결론과 요청부터, 세부는 뒤로.{추론}",
+          "**파트너에게** — 상대 회사의 목표(약정 소진·고객 확보)와 우리 목표가 겹치는 곳에서 시작.[5][8] {추론}"
+        ]
+      },
+      "how_far": "영어로 일합니다. 한 쪽짜리 상태 보고와 회의록을 영어로 쓰는 연습이 바로 도움이 됩니다 {추론}.",
+      "refs": [1, 5, 8],
+      "study": ["berkun"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Thrive in ambiguous, scaling environments and can bring order to complex cross-functional work without losing pace.",
+      "short": "정해진 게 없고 빠르게 커지는 환경에서, 속도를 잃지 않으면서 여러 팀 일에 질서를 세우는 것.",
+      "why": "파트너 출시 규칙 자체가 바뀌는 중입니다 — Microsoft 계약이 2026-04 에 다시 쓰였고[3], 파트너 문서도 수시로 바뀝니다(Azure 퇴역 문서는 2026-12-16 에 갱신).[10] 절차가 다 정해지기를 기다릴 수 없는 자리입니다 {추론}.",
+      "how_far": "'처음 하는 일에 최소한의 틀(점검표·주기·결정 기록)을 먼저 깔고, 쓰면서 고친' 경험을 보여 주면 됩니다 {추론}.",
+      "refs": [3, 10],
+      "study": ["sre-launch"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Exercise strong judgment on risk, sequencing, and the difference between a target date and a credible launch plan.",
+      "short": "위험·순서를 판단하고, '목표일'과 '믿을 수 있는 출시 계획'의 차이를 아는 것.",
+      "why": "목표일은 바람이고, 믿을 수 있는 계획은 가장 긴 길·여유·위험 대응이 다 들어간 날짜입니다 {추론}. OpenAI 는 2025-04 에 모델 업데이트를 내보냈다가 문제를 보고 약 하루 만에 되돌린 뒤, 행동 문제를 출시 차단 조건으로 넣고 시험 단계를 늘렸다고 공개했습니다.[18]",
+      "actually": {
+        "items": [
+          "**믿을 수 있는 계획** — 가장 긴 길이 보이고, 각 일에 담당과 근거 있는 기간이 있다.{추론}",
+          "**여유** — 용량·시험처럼 늦어지기 쉬운 일 뒤에 버퍼.{추론}",
+          "**순서** — 위험이 큰 지역·고객은 나중에, 작게 먼저 열어 본다(카나리).[21]",
+          "**되돌릴 길** — 문제가 나면 무엇을 기준으로 누가 되돌리나.[18]"
+        ]
+      },
+      "how_far": "날짜를 물으면 날짜 하나가 아니라 **'이 조건이면 이날, 이 위험이 터지면 이날'**로 답할 수 있어야 합니다 {추론}.",
+      "refs": [18, 21],
+      "study": ["sre-canary", "berkun"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Care about OpenAI's mission and about expanding responsible access to advanced AI systems.",
+      "short": "OpenAI 사명과, 강한 AI 를 책임 있게 더 많은 곳에 닿게 하는 일에 관심이 있는 것.",
+      "why": "이 자리의 목표 문장이 '파트너 환경에 책임 있게, 대규모로' 모델을 가져가는 것입니다.[1] 파트너 클라우드는 OpenAI 와 직접 계약하기 어려운 회사(기존 클라우드 약정·규제 때문에)가 OpenAI 를 쓰는 길입니다.[5][8] {추론}",
+      "how_far": "'책임 있게'의 실물은 파트너 쪽 안전 필터·남용 감시를 출시 점검표에 넣는 일입니다.[11][14] {추론}",
+      "refs": [1, 5, 8, 11, 14],
+      "study": ["azure-safety"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "클라우드·인프라 회사에서 다른 회사와 공동 출시를 끝까지 해 본 TPM[1]",
+      "점검표·결정 기록·주간 상태판을 꾸준히 지키는 사람[19]",
+      "엔지니어 출신이라 지역·쿼터·지연 이야기를 바로 알아듣는 사람[9]",
+      "'안 된다'를 날짜와 대가로 말하는 게 편한 사람[1]"
+    ],
+    "hard": [
+      "직접 코드를 쓰는 일은 거의 없고 회의·문서·조율이 중심이다 {추론}",
+      "권한 없이 두 회사 사람들을 움직여야 한다[1]",
+      "파트너 규칙·계약이 해마다 바뀌어 지난 출시 방식이 그대로 안 통한다[3][10]",
+      "샌프란시스코 주 3일 출근 — 원격 자리가 아니다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "파트너 출시 3주 전, 파트너 쪽에서 EU 지역 용량이 절반밖에 안 된다고 합니다. 무엇을 하겠어요?",
+      "a": "지역별 순차 출시·여유 계산·임원에게 선택지 제시 — 데이터 존별 처리 위치 규칙을 아는지 본다.[9]"
+    },
+    {
+      "q": "같은 모델을 Azure·Bedrock·Google Cloud 에 낼 때 무엇이 다르고, 무엇을 공통 틀로 만들겠어요?",
+      "a": "배포 형태·API·청구·미리보기 단계 차이와 반복 출시 파이프라인 줄.[5][7][9]"
+    },
+    {
+      "q": "목표일과 믿을 수 있는 출시 계획의 차이를 예로 설명해 주세요.",
+      "a": "공고가 직접 적은 판단력 요건 — 가장 긴 길·버퍼·되돌릴 길.[1][18]"
+    },
+    {
+      "q": "출시 첫날 파트너 쪽 오류율이 올라갑니다. 첫 30분에 누가 무엇을 하나요?",
+      "a": "공동 사고 대응의 역할 나누기·되돌림 기준.[17][20]"
+    },
+    {
+      "q": "파트너 쪽 모델 퇴역 일정이 OpenAI 새 모델 출시보다 먼저 옵니다. 고객은 어떻게 옮기나요?",
+      "a": "Azure 18개월 주기·자동 업그레이드 범위·예약 배포는 수동 이전.[10]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용(Ashby) · Technical Program Manager, Cloud AI Partnerships", "url": "https://jobs.ashbyhq.com/openai/db993e24-ce4f-4f55-9187-403726bcb957", "kind": "posting", "date": "2026-08-17", "note": "팀 소개·역할·업무·이런 사람·근무 형태(샌프란시스코 주 3일 출근·이사 지원). 2026-12-07 수집"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-16", "note": "이 공고와 같은 부서·비교 TPM 공고의 기본급 범위 — 2026-12-16 확인"},
+    {"n": 3, "title": "OpenAI · The next phase of the Microsoft partnership", "url": "https://openai.com/index/next-phase-of-microsoft-partnership/", "kind": "company", "date": "2026-04-27", "note": "Azure 는 주 클라우드·새 제품 Azure 먼저(지원 못 하면 예외), 모든 제품 어느 클라우드에나, IP 라이선스 2032 년까지 비독점, 매출 배분 2030 년까지 상한"},
+    {"n": 4, "title": "Microsoft 공식 블로그 · The next phase of the Microsoft-OpenAI partnership", "url": "https://blogs.microsoft.com/blog/2026/04/27/the-next-phase-of-the-microsoft-openai-partnership/", "kind": "reference", "date": "2026-04-27", "note": "제휴 상대(Microsoft)의 같은 발표"},
+    {"n": 5, "title": "OpenAI · OpenAI on AWS", "url": "https://openai.com/index/openai-on-aws/", "kind": "company", "date": "2026-04-28", "note": "Bedrock 의 GPT-5.5·Codex·관리형 에이전트 한정 미리보기, AWS 청구·약정 차감, 데이터는 Bedrock 이 처리"},
+    {"n": 6, "title": "OpenAI · OpenAI models are coming to Google Cloud", "url": "https://openai.com/index/openai-models-google-cloud/", "kind": "company", "date": "2026-10-21", "note": "같은 회사 풀이 openai-partner-aie-google-cloud 에서 확인"},
+    {"n": 7, "title": "Google Cloud 문서 · OpenAI 파트너 모델", "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai", "kind": "reference", "note": "Limited GA·신청 검토·Responses API 만 지원 (같은 회사 풀이에서 2026-12 확인)"},
+    {"n": 8, "title": "OpenAI · Access OpenAI models and Codex through your Oracle cloud commitment", "url": "https://openai.com/index/openai-on-oracle-cloud/", "kind": "company", "date": "2026-06-10", "note": "Oracle Marketplace 구매·미국만 (같은 회사 풀이 openai-partner-aie-oracle-cloud-isv 에서 확인)"},
+    {"n": 9, "title": "Microsoft Learn · Deployment types for Microsoft Foundry Models", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types", "kind": "reference", "date": "2026-08-12", "note": "Global·Data Zone·지역 처리 위치, 토큰당 대 예약 PTU, Batch 50% 할인, 새 모델이 열리는 순서"},
+    {"n": 10, "title": "Microsoft Learn · Azure OpenAI model deprecations and retirements", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements", "kind": "reference", "date": "2026-12-16", "note": "정식 모델 18개월 주기·대체 모델 90일 전 시험·자동 업그레이드 범위·날짜 연장 불가"},
+    {"n": 11, "title": "Microsoft Learn · Default safety policies (Azure OpenAI in Foundry)", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/default-safety-policies", "kind": "reference", "note": "파트너 클라우드에 걸리는 기본 필터 (같은 회사 풀이 openai-tpm-ai-safety-safeguards 에서 확인)"},
+    {"n": 12, "title": "OpenAI 채용 · Technical Program Manager, Model Deployment & Capacity", "url": "https://jobs.ashbyhq.com/openai/58c28108-5bc6-449d-8461-9274f5abd7e6", "kind": "posting", "date": "2026-09-02", "note": "같은 TPM 부서 — 수요 예측·용량 배정과 모델 출시를 잇는 자리, $207K–$445K"},
+    {"n": 13, "title": "OpenAI 채용 · Technical Program Manager, Compute Infrastructure", "url": "https://jobs.ashbyhq.com/openai/8fb1615c-34bf-47c4-a1d1-b7b2f836bbd3", "kind": "posting", "date": "2026-11-05", "note": "같은 TPM 부서 — GPU 공급 신호(언제 어디로 들어와 언제 쓸 수 있나)·클라우드 사업자와 협업, $207K–$285K"},
+    {"n": 14, "title": "OpenAI 채용 · Technical Program Manager, AI Safety & Safeguards", "url": "https://jobs.ashbyhq.com/openai/3a05c5d7-fdd9-4e0e-823a-2ae08b59958b", "kind": "posting", "date": "2026-08-18", "note": "같은 TPM 부서 — 클라우드 환경까지 포함한 안전장치 출시 준비"},
+    {"n": 15, "title": "OpenAI 채용 · Technical Program Manager, Global Programs — Applied AI Engineering", "url": "https://jobs.ashbyhq.com/openai/cd3c9c99-9527-4ba2-bea7-9f8f4892bc62", "kind": "posting", "date": "2026-09-28", "note": "영업 조직(Technical Success) 쪽 TPM — 이정표·의존성·위험·리더 보고, $251K–$280K"},
+    {"n": 16, "title": "Google Cloud Next 2026 · How OpenAI builds Kubernetes GPU clusters (발표 영상)", "url": "https://www.youtube.com/watch?v=ZqO-LoZeQTs", "kind": "company", "date": "2026-04", "note": "OpenAI 함대(fleet) 팀 발표 — 같은 회사 풀이 openai-model-deployment-chatgpt-london 에서 자막을 전부 읽어 확인한 내용을 다시 씀(엔진 = 포드 묶음, 여러 클라우드 GPU, GB200 NVL72 랙 단위)"},
+    {"n": 17, "title": "OpenAI Status · Elevated errors affecting ChatGPT (2026-07-14 장애 보고서)", "url": "https://status.openai.com/incidents/01KXHH1BJ9BS0FVE2MGEJ9FZ5M/write-up", "kind": "company", "date": "2026-07", "note": "라우팅 설정이 작은 용량에 트래픽을 몰아 약 40분 — 같은 회사 풀이에서 확인"},
+    {"n": 18, "title": "OpenAI · Expanding on what we missed with sycophancy", "url": "https://openai.com/index/expanding-on-sycophancy/", "kind": "company", "date": "2025-05-02", "note": "모델 업데이트 절차·약 24시간 만의 되돌림·출시 차단 조건 추가"},
+    {"n": 19, "title": "Google SRE Book · 27장 Reliable Product Launches at Scale", "url": "https://sre.google/sre-book/reliable-product-launches/", "kind": "reference", "note": "다른 회사 — 출시 조정 엔지니어(LCE)와 출시 점검표"},
+    {"n": 20, "title": "Google SRE Book · 14장 Managing Incidents", "url": "https://sre.google/sre-book/managing-incidents/", "kind": "reference", "note": "다른 회사 — 사고 때 역할 나누기"},
+    {"n": 21, "title": "Google SRE Workbook · Canarying Releases", "url": "https://sre.google/workbook/canarying-releases/", "kind": "reference", "note": "다른 회사 — 작게 먼저 열고 비교해 되돌리기"},
+    {"n": 22, "title": "DORA (DevOps Research and Assessment)", "url": "https://dora.dev/", "kind": "reference", "note": "소프트웨어 전달 지표"},
+    {"n": 23, "title": "vLLM 공식 문서", "url": "https://docs.vllm.ai/", "kind": "reference", "note": "다른 곳의 공개 서빙 엔진 — 프리필·디코드, 배치와 지연"},
+    {"n": 24, "title": "OpenAI · Snowflake 제휴 발표", "url": "https://openai.com/index/snowflake-partnership/", "kind": "company", "date": "2026-02-02", "note": "2억 달러 다년 제휴 (같은 회사 풀이에서 확인)"},
+    {"n": 25, "title": "Databricks 보도자료 · Databricks and OpenAI launch groundbreaking partnership", "url": "https://www.databricks.com/company/newsroom/press-releases/databricks-and-openai-launch-groundbreaking-partnership-bring", "kind": "reference", "date": "2025-09-25", "note": "1억 달러 다년 제휴 (같은 회사 풀이에서 확인)"},
+    {"n": 26, "title": "OpenAI · AWS and OpenAI announce multi-year strategic partnership", "url": "https://openai.com/index/aws-and-openai-partnership/", "kind": "company", "date": "2025-11-03", "note": "380억 달러·7년 컴퓨팅 계약 (같은 회사 풀이에서 확인)"},
+    {"n": 27, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "캘리포니아 급여 범위 공개 의무"},
+    {"n": 28, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+    {"n": 29, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+    {"n": 30, "title": "OpenAI 문서 · Your data(데이터 통제)", "url": "https://developers.openai.com/api/docs/guides/your-data", "kind": "company", "note": "학습 미사용·남용 감시 기록·보관 (같은 회사 풀이에서 확인)"}
+  ],
+  "caveat": "이 팀의 내부 로드맵·점검표·파트너별 계약 조건은 공개되지 않았습니다. OpenAI 자신의 발표(Microsoft 계약 변경·AWS·Google Cloud·Oracle 출시 글)와 같은 TPM 부서 공고 네 건으로 일을 보였고, 파트너 쪽 배포 형태·퇴역 규칙은 Microsoft·Google 공식 문서로, 출시·사고 절차는 구글 SRE 책으로 '보통 이런 것'을 보였습니다. 파트너 길의 상태(미리보기·제한 GA)는 몇 달 단위로 바뀝니다 — 2026-12-16 기준입니다. OpenAI TPM 이 직접 한 발표 영상은 찾지 못했습니다. 코드 예시의 숫자는 가상입니다.",
+  "resources": [
+    {"id": "oa-msft-next", "title": "The next phase of the Microsoft partnership", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/next-phase-of-microsoft-partnership/", "why": "파트너 출시의 판을 정하는 계약 조건(Azure 먼저·모든 클라우드 허용) — 업무 '순서·여러 팀 합의' 줄의 배경."},
+    {"id": "oa-aws", "title": "OpenAI on AWS", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/openai-on-aws/", "why": "한 파트너 출시가 고객에게 어떤 모양(미리보기·청구·데이터 처리)으로 나가는지 실물로 본다."},
+    {"id": "gcp-openai", "title": "OpenAI partner models (Gemini Enterprise Agent Platform)", "by": "Google Cloud 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/partner-models/openai", "why": "파트너 쪽 온보딩 단계(신청·제한 GA·지원 API) — '모델이 붙고 고객이 쓰기 시작하는 과정' 요건."},
+    {"id": "oa-oracle", "title": "Access OpenAI models and Codex through your Oracle cloud commitment", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/openai-on-oracle-cloud/", "why": "마켓플레이스·약정 차감으로 파는 길 — '마켓플레이스로 묶여 팔린다' 줄의 실물."},
+    {"id": "azure-deploy", "title": "Deployment types for Microsoft Foundry Models", "by": "Microsoft Learn", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types", "why": "지역·데이터 존·예약 용량별로 모델이 열리는 순서 — 로드맵·용량 계획에 바로 쓰는 표."},
+    {"id": "azure-retire", "title": "Azure OpenAI model deprecations and retirements", "by": "Microsoft Learn", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/model-retirements", "why": "모델 수명 주기·자동 업그레이드 범위 — '반복되는 출시 파이프라인'이 왜 필요한지 보여 준다."},
+    {"id": "azure-safety", "title": "Default safety policies (Azure OpenAI in Foundry)", "by": "Microsoft Learn", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://learn.microsoft.com/en-us/azure/foundry/openai/concepts/default-safety-policies", "why": "파트너 쪽에 따로 걸리는 안전 필터 — 출시 점검표의 안전·보안 칸."},
+    {"id": "sre-launch", "title": "Site Reliability Engineering — 27장 Reliable Product Launches at Scale", "by": "Google · O'Reilly · 2016 (무료 공개판)", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/reliable-product-launches/", "why": "출시 조정 전담 역할과 점검표 — 이 공고 '출시 준비·go/no-go' 줄의 교과서."},
+    {"id": "sre-incident", "title": "Site Reliability Engineering — 14장 Managing Incidents", "by": "Google · O'Reilly · 2016 (무료 공개판)", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/managing-incidents/", "why": "사고 때 지휘·소통·운영 역할 나누기 — 파트너와 장애 대응을 맞추는 줄."},
+    {"id": "sre-canary", "title": "The Site Reliability Workbook — Canarying Releases", "by": "Google · O'Reilly · 2018 (무료 공개판)", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/workbook/canarying-releases/", "why": "작게 열고 비교해 되돌리는 법 — '출시 뒤 안정화'와 '믿을 수 있는 출시 계획' 요건."},
+    {"id": "berkun", "title": "Making Things Happen: Mastering Project Management", "by": "Scott Berkun · O'Reilly · 2008", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.oreilly.com/library/view/making-things-happen/9780596517717/", "why": "일정·결정·권한 없이 이끄는 법 — 로드맵·보고·합의 줄의 기본서."},
+    {"id": "dora", "title": "DORA — 소프트웨어 전달 지표", "by": "DORA (Google Cloud)", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://dora.dev/", "why": "출시 리드타임·변경 실패율 — 반복 출시 파이프라인이 나아졌는지 재는 말."},
+    {"id": "vllm", "title": "vLLM 공식 문서", "by": "vLLM 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://docs.vllm.ai/", "why": "모델 서빙의 프리필·디코드·배치를 직접 돌려 본다 — '추론 시스템·모델 서빙' 요건."},
+    {"id": "mlsys-ko", "title": "머신러닝 시스템 설계", "by": "칩 후옌", "kind": "book", "lang": "ko", "free": false, "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%A8%B8%EC%8B%A0%EB%9F%AC%EB%8B%9D%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EC%B9%A9%20%ED%9B%84%EC%98%8C", "why": "모델을 운영에 붙일 때 생기는 문제(배포·감시·수명) — 'AI 를 운영으로 가져가는 어려움' 요건."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "복제·장애·지역 분산의 맞바꿈 — '분산 시스템' 요건. 1부와 복제 장만 먼저."}
+  ],
+  "study_path": [
+    {"title": "파트너 길 네 개를 표로", "time": "1주", "goal": "Azure·AWS·Google Cloud·Oracle 에서 OpenAI 모델이 어떻게 팔리고 돌아가는지 한 표로 설명한다.", "resources": ["oa-msft-next", "oa-aws", "gcp-openai", "oa-oracle"], "task": "네 길을 행으로, '출시 단계·사는 방법·누가 돌리나·데이터 처리·부르는 API'를 열로 한 표를 만든다. 빈칸은 '모름'으로 남기고 그 칸을 확인할 질문을 적는다."},
+    {"title": "파트너 쪽 운영 규칙 읽기", "time": "1주", "goal": "배포 형태·지역 처리 위치·퇴역 주기가 출시 일정에 무엇을 뜻하는지 계산한다.", "resources": ["azure-deploy", "azure-retire", "azure-safety"], "task": "가상의 새 모델이 Global Standard 에 오늘 열렸다고 두고, EU 데이터 존 고객이 쓰게 되기까지의 단계와 옛 모델 퇴역 일정을 한 타임라인으로 그린다."},
+    {"title": "출시 점검표와 판정 자리", "time": "1~2주", "goal": "두 회사 공동 점검표·go/no-go·사고 연락망을 한 벌 만든다.", "resources": ["sre-launch", "sre-incident", "sre-canary"], "task": "가상의 '파트너 클라우드 신규 모델 출시'에 대해 담당 회사가 붙은 점검표 15항목(막는 항목 표시), 첫 30분 사고 대응 역할표, 카나리 단계 3개와 되돌림 기준을 만든다."},
+    {"title": "로드맵과 믿을 수 있는 날짜", "time": "1~2주", "goal": "의존성에서 가장 긴 길을 찾고, 목표일 대신 조건부 날짜로 말한다.", "resources": ["berkun", "dora"], "task": "일감 12개짜리 가상 로드맵을 만들어 가장 긴 길을 코드로 계산하고, 한 장짜리 주간 상태 보고(초록·노랑·빨강·결정 요청)를 영어로 쓴다."},
+    {"title": "서빙과 용량 감각 (선택)", "time": "계속", "goal": "지연·처리량·용량 여유를 엔지니어와 같은 말로 이야기한다.", "resources": ["vllm", "mlsys-ko", "ddia-ko"], "task": "작은 공개 모델을 vLLM 으로 띄워 동시 요청 수를 바꿔 가며 첫 토큰까지 시간과 처리량을 재고, 그 숫자로 '분당 토큰 수요 대 확보 용량' 표를 만든다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $207K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 TPM 부서의 다른 공고 여럿과 같은 범위이고, 범위가 넓어 여러 직급을 같이 뽑는 것으로 보인다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $207,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "TPM, Model Deployment & Capacity", "value": "연 $207,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 TPM 부서 [2][12]"},
+      {"label": "TPM, AI Safety & Safeguards", "value": "연 $207,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 TPM 부서 [2][14]"},
+      {"label": "TPM, Compute Infrastructure", "value": "연 $207,000 ~ $285,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 TPM 부서, 상한이 낮다 [2][13]"},
+      {"label": "TPM, Global Programs — Applied AI Engineering", "value": "연 $251,000 ~ $280,000", "basis": "공고 · 2026년", "peer": true, "note": "영업 조직 쪽 TPM [2][15]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [27]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+      {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+      {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+      {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+      {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+      {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"},
+      {"name": "이사 지원", "detail": "새로 합류하는 직원에게 이사(relocation) 지원 — 이 공고 본문"}
+    ],
+    "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 풀이 openai-tpm-ai-safety-safeguards 출처 재사용) [28]. 이사 지원은 이 공고 본문에 적혀 있다 [1]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "note": "공고 근무지는 'San Francisco'이고 주 3일 사무실 출근(하이브리드)이다 [1]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [29]. 팀 자리가 본사와 다를 수 있다 {추론}."
+  }
+}
