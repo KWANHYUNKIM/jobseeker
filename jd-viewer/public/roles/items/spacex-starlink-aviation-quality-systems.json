@@ -1,0 +1,466 @@
+{
+  "id": "spacex-starlink-aviation-quality-systems",
+  "company": "SpaceX",
+  "role": "Quality Systems Engineer",
+  "team": "Starlink Aviation — 비행기에 다는 스타링크 장비의 품질 경영 시스템과 FAA 적합성(Woodinville, WA)",
+  "jobs": [
+    "ats-greenhouse:spacex:8973368002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "비행기에 다는 스타링크 안테나·배선 키트를 만들고 설치하는 조직의 **품질 경영 시스템**(절차·기록·감사로 '늘 같은 품질'을 보증하는 틀)을 만들고 지키는 엔지니어입니다. 내부 감사를 계획·실시하고, 부적합을 시정 조치로 닫고, FAA 가 요구하는 하드웨어·설치 적합성 확인을 돕습니다.[1]",
+    "env": "기준은 ISO 9001·AS9100(항공우주 품질 규격)과 FAA 의 항공 제품 인증 규정 14 CFR Part 21 입니다.[1] 스타링크는 기종별 FAA 추가 형식 증명(STC)을 받아 여객기·업무용 제트기에 장비를 달고 있고,[4][16][17] 설치 전에 STC 와 부품 제작 승인(PMA)이 있어야 한다고 고객에게 안내합니다.[5] 2026년 중반 기준 항공사 41곳·항공기 7천 대 이상이 설치했거나 계약했다는 보도가 있습니다.[26]",
+    "oneline": "코드를 짜는 자리가 아니라, **'우리가 정한 대로 만들고 설치했다'는 것을 감사와 기록으로 증명하는** 자리. SQL·Tableau 는 그 증거를 숫자로 보이는 도구입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develops and maintains the quality management system for Starlink Aviation.",
+      "short": "항공용 스타링크 조직이 일하는 절차·기록·책임의 틀(품질 경영 시스템)을 만들고 고쳐 나가는 일.",
+      "why": "공고는 이 자리가 품질 경영 시스템을 계속 개선하고 AS9100 과 FAA Part 21 절차를 지키는지 확인한다고 적었습니다.[1] FAA 의 생산 승인을 가진 회사는 설계 자료 관리부터 내부 감사·품질 누출(quality escape)까지 15가지 항목을 글로 적은 품질 시스템을 갖춰야 합니다(14 CFR 21.137).[6] 설치 전에 PMA 가 필요하다는 스타링크 안내를 보면 이 규정이 이 조직에 걸린다고 볼 수 있습니다.[5] {추론}",
+      "actually": {
+        "intro": "품질 경영 시스템은 보통 문서 몇 층과 그것을 돌리는 기록으로 이뤄집니다.",
+        "items": [
+          "**품질 매뉴얼** — 조직 범위와 각 규정 조항을 어느 절차가 맡는지 잇는 표. 21.137 의 항목(설계 자료·문서·공급사·공정·검사·측정 장비·부적합·시정 조치·보관·기록·내부 감사·현장 피드백·품질 누출·출하 서류)이 빠짐없이 걸려 있어야 한다.[6][7]",
+          "**절차서·작업 지시서** — 키트 조립·배선 하네스 제작·설치 검사를 누가 어떤 순서로 하는지.[2][6]",
+          "**기록** — 검사 결과, 교정 기록, 교육 이수, 부적합 보고서. FAA 는 기록 관리를 별도 항목으로 본다.[6]",
+          "**지표** — 감사 지적 건수, 시정 조치 기한 준수율, 불량률. 경영 검토 자료가 된다 {추론}."
+        ]
+      },
+      "how_far": "틀의 큰 방향은 품질 책임자가 정하고, 이 자리는 절차서를 쓰고 고치며 실제 일과 문서가 어긋나지 않게 유지하는 데서 시작합니다 {추론}. 최소선은 21.137 의 항목을 보고 '우리 절차서 어디에 있나'를 바로 찾는 것입니다.[6]",
+      "refs": [1, 2, 5, 6, 7],
+      "study": ["cfr-21-137", "ac-21-43a", "as9100d"]
+    },
+    {
+      "section": "task",
+      "quote": "Provides management system training and guidance to SpaceX management, departments and internal customers to build, implement and improve policy, procedures and systems that meet SpaceX business objectives and assure compliance to Customer requirements and industry standards.",
+      "short": "관리자·각 부서에 '규격을 지키면서 일하는 법'을 가르치고 절차를 같이 만들어 주는 일.",
+      "why": "품질 시스템은 품질팀 혼자 지키는 것이 아니라 생산·구매·설치 부서가 매일 따르는 절차입니다. 공고는 이 자리가 경영진·부서·내부 고객에게 교육과 안내를 한다고 적었습니다.[1] 스타링크 항공 쪽은 시험·통합 엔지니어가 부적합 원인 조사를 같이 하는 구조라 부서 사이 공통 언어가 필요합니다.[2]",
+      "actually": {
+        "items": [
+          "새 절차가 생기면 해당 부서용 짧은 교육(왜 바뀌었나·무엇을 기록하나)을 만든다 {추론}.",
+          "부서가 새 공정을 만들 때 '이건 FAA 승인 설계 자료를 바꾸는 일인가'를 같이 따져 본다 — 승인된 설계 자료만 쓰게 하는 것이 21.137(a) 다.[6]",
+          "교육 이수 기록을 남긴다 — 감사 때 '그 사람이 절차를 배웠나'를 보는 증거 {추론}.",
+          "고객 요구(항공사·업무용 제트기 운항사)가 절차에 들어갔는지 확인한다.[1]"
+        ]
+      },
+      "how_far": "강사처럼 말을 잘하는 것보다, 규격 문장을 그 부서 일의 말로 바꿔 주는 것이 핵심입니다 {추론}.",
+      "refs": [1, 2, 6],
+      "study": ["as9100d", "kpc-ia"]
+    },
+    {
+      "section": "task",
+      "quote": "Assesses SpaceX Starlink Aviation business processes, systems and products through internal audit program to assure compliance to customer requirements, SpaceX procedures and policies and ISO 9001 / AS9100 standards.",
+      "short": "1년치 내부 감사 계획을 세우고, 절차대로 일하는지 직접 가서 확인하는 일.",
+      "why": "내부 감사는 FAA 품질 시스템의 한 항목이고(21.137 내부 감사),[6] FAA 지침도 내부 감사 프로그램의 종류와 요소를 따로 한 장으로 설명합니다.[7] 공고는 기준을 고객 요구·회사 절차·ISO 9001/AS9100 셋으로 적었습니다.[1]",
+      "actually": {
+        "intro": "감사 방법의 국제 지침은 ISO 19011 입니다. 2018년 판은 위험이 큰 곳을 더 자주·깊게 보라는 '위험 기반' 계획을 강조합니다.[12]",
+        "items": [
+          "**연간 감사 계획** — 공정마다 위험(새 공정인가·지난 지적이 있었나·FAA 관심이 큰가)을 매겨 감사 횟수를 정한다.[12]",
+          "**점검표** — 규격 조항·회사 절차를 질문으로 바꾼 것(예: '설치 검사 기록에 검사자 서명과 날짜가 있나').[12]",
+          "**현장 확인** — 기록을 표본으로 뽑아 보고, 작업자에게 절차를 묻고, 실제 작업을 본다 {추론}.",
+          "**보고서** — 지적(부적합)·관찰·잘한 점. 지적마다 근거 조항과 증거를 단다.[12]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "내부 감사 한 바퀴",
+          "steps": [
+            "계획 · 위험으로 대상·주기 정하기",
+            "준비 · 점검표·표본 기록 고르기",
+            "실시 · 기록 확인·면담·현장 관찰",
+            "보고 · 지적과 증거, 근거 조항",
+            "후속 · 시정 조치 요청과 효과 확인"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "처음에는 선임이 만든 계획으로 감사에 참여하고, 감사원 교육·자격을 갖추면 직접 계획하고 이끄는 쪽으로 갑니다 {추론}.",
+      "refs": [1, 6, 7, 12],
+      "study": ["iso19011", "ac-21-43a", "kpc-ia"]
+    },
+    {
+      "section": "task",
+      "quote": "Utilizes corrective and preventive action process to correct compliance non-conformances and drive improvement of the management system.",
+      "short": "감사에서 나온 어긋남을 원인까지 찾아 고치고, 다시 안 생기게 하는 시정 조치(CAPA)를 돌리는 일.",
+      "why": "부적합 관리와 시정·예방 조치는 FAA 품질 시스템의 별도 항목입니다.[6] 고쳤다고 끝이 아니라 원인을 없앴는지 확인해야 같은 지적이 다음 감사에 또 나오지 않습니다.[18]",
+      "actually": {
+        "items": [
+          "**임시 차단** — 문제 있는 키트·기록이 더 나가지 않게 막는다(8D 의 D3).[18]",
+          "**근본 원인** — 5 Why·피시본(원인 갈래 그림)으로 '사람 실수'에서 멈추지 않고 절차·교육·도구의 빈틈까지 내려간다.[19]",
+          "**영구 대책과 효과 확인** — 절차를 고치고, 몇 달 뒤 같은 지적이 줄었는지 숫자로 본다.[18]",
+          "**품질 누출** — 이미 출하된 제품의 부적합은 공급사·고객 통보까지 이어질 수 있다. FAA 규정은 품질 누출을 따로 다룬다.[6]"
+        ]
+      },
+      "how_far": "원인 분석은 담당 엔지니어와 같이 하고, 이 자리는 절차가 제대로 돌았는지·기한을 지켰는지·효과가 있었는지를 끝까지 따라가 닫습니다.[2] {추론}",
+      "refs": [2, 6, 18, 19],
+      "study": ["asq-8d", "asq-cqa"]
+    },
+    {
+      "section": "task",
+      "quote": "Initiates change request of management system procedures, policies and internal audit checklist and leads implementation efforts.",
+      "short": "절차서·감사 점검표를 바꿀 필요가 생기면 변경 요청을 올리고, 바뀐 대로 일하게 될 때까지 끌고 가는 일.",
+      "why": "품질 문서는 바꿀 때도 정해진 절차를 따라야 합니다 — 문서와 그 변경을 관리하는 절차가 21.137 의 문서 관리 항목입니다.[6] 승인되지 않은 옛 판 절차로 일하면 그 자체가 감사 지적이 됩니다 {추론}.",
+      "actually": {
+        "items": [
+          "변경 요청서 — 무엇을·왜(감사 지적, 규정 개정, 공정 변경)·영향받는 부서.[6]",
+          "검토·승인 — 관련 부서장과 품질 책임자의 서명 {추론}.",
+          "판 관리 — 새 판 배포, 옛 판 회수, 바뀐 부분 교육.[6]",
+          "점검표 갱신 — 절차가 바뀌면 다음 감사의 질문도 바뀐다 {추론}."
+        ]
+      },
+      "how_far": "문서를 고치는 것보다 '바뀐 대로 실제로 하고 있나'를 확인하는 데까지가 이 줄의 끝입니다 {추론}.",
+      "refs": [6],
+      "study": ["cfr-21-137", "as9100d"]
+    },
+    {
+      "section": "task",
+      "quote": "Supports internal audits, vendor/supplier audits, and audits from external parties.",
+      "short": "우리 감사뿐 아니라 부품 공급사 감사, 인증기관·FAA·고객이 우리를 보러 오는 감사까지 돕는 일.",
+      "why": "부품을 밖에서 사 오면 그 품질도 우리 책임이라 공급사 관리가 FAA 품질 시스템의 한 항목입니다.[6] 규정은 공급사가 이미 넘긴 부품의 부적합을 알게 되면 승인 보유자에게 알리게 하라고 요구합니다.[6] 외부 감사는 인증기관·FAA·고객이 옵니다 {추론}.",
+      "actually": {
+        "items": [
+          "**공급사 감사** — 공급사 현장에 가서 그쪽 품질 시스템과 우리 주문 조건을 본다. 출장 50% 조건과 이어진다.[1]",
+          "**외부 감사 대응** — 증거 자료를 미리 모으고, 감사 중 질문에 맞는 기록을 바로 찾아 준다 {추론}.",
+          "**지적 대응** — 외부 감사 지적도 같은 시정 조치 절차로 닫는다.[6]"
+        ]
+      },
+      "how_far": "외부 감사의 대표 응대는 선임이 하고, 이 자리는 자료 준비·지적 후속 관리부터 맡는 것이 보통입니다 {추론}.",
+      "refs": [1, 6],
+      "study": ["iso19011", "ac-21-43a"]
+    },
+    {
+      "section": "task",
+      "quote": "Supports FAA hardware and installation conformities.",
+      "short": "FAA 인증 시험 전에 '시험할 장비와 설치가 승인 도면 그대로인가'를 확인하는 적합성 검사를 돕는 일.",
+      "why": "STC(이미 인증된 비행기에 장비를 더하는 FAA 승인)를 받으려면 시험에 쓰는 부품과 설치가 설계 자료와 같은지 FAA 또는 위임받은 사람이 확인합니다 — 이것이 적합성 검사(conformity)입니다.[8][10] 스타링크는 A320·737-800 등 기종별 STC 번호를 공개했고,[4] FAA 의 적합성 계획 양식은 전기 배선 설치에 설치 적합성을 꼭 요구한다고 적었습니다.[8]",
+      "actually": {
+        "items": [
+          "**적합성 진술서(FAA Form 8130-9)** — 부품을 만들거나 조립한 쪽이 '설계대로 만들었다'고 서명하는 서류. 확인하는 위임자가 아니라 만든 쪽이 서명한다.[8][9]",
+          "**하드웨어 적합성** — 안테나·전원·배선 하네스가 도면·부품 번호·판 번호와 맞는지, 검사 기록이 있는지.[8][10]",
+          "**설치 적합성** — 비행기에 단 상태(고정·배선 경로·접지)가 설치 도면과 같은지.[8]",
+          "**기록과 꼬리표** — 검사는 적합성 검사 기록(8100-1)에 남고, 맞지 않은 점은 닫기 전에 처리해야 한다. 합격한 부품에는 감항 승인 꼬리표(8130-3)가 붙을 수 있다.[10]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "적합성 준비 점검표(가상)",
+          "body": "① 부품 번호·판 번호가 도면 목록과 같은가 ② 제작 검사 기록·교정된 측정 장비로 쟀나 ③ 8130-9 에 제작 책임자 서명 ④ 설계와 다른 점(편차)이 있으면 승인된 처리 결과가 붙어 있나 ⑤ 설치 사진·배선 경로가 설치 도면과 같은가. 하나라도 빠지면 FAA 측 검사관이 '불만족'으로 적고 다시 해야 한다.[8][10] {추론}"
+        }
+      ],
+      "how_far": "적합성 판정은 FAA 나 위임받은 검사원이 합니다. 이 자리는 그 전에 서류·하드웨어를 맞춰 두고, 검사 당일 증거를 내는 쪽입니다.[8][10]",
+      "refs": [4, 8, 9, 10, 16, 17],
+      "study": ["faa-conformity", "cfr-21-137"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor degree in an engineering or STEM discipline.",
+      "short": "공학이나 과학·기술·수학 계열 학사면 된다는 뜻 — 품질 전공일 필요는 없다.",
+      "why": "도면·전기 배선·시험 데이터를 읽고 감사해야 해서 공학적 바탕을 요구합니다.[1] 같은 Woodinville 의 시험·통합 자리도 공학 학사를 요구합니다.[2]",
+      "how_far": "전공보다 제조·시험 경험(다음 줄)이 실제 차이를 만듭니다 {추론}.",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "1+ years of experience in mechanical or electrical product design, testing, or manufacturing (internship or extracurricular experience is applicable.)",
+      "short": "기계·전기 제품을 설계·시험·제조해 본 경험 1년 — 인턴이나 동아리 프로젝트도 인정한다.",
+      "why": "감사원이 공정을 모르면 기록만 보고 '서명이 있다'에서 멈춥니다. 공고는 제조 공정에 대한 깊은 이해를 우대사항에도 따로 적었습니다.[1]",
+      "how_far": "학생 로켓·드론·전자 키트 동아리에서 '도면 → 제작 → 시험 → 불량 고침'을 한 번 끝까지 돌린 경험이면 이 줄을 채울 수 있습니다.[1] {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Ability to work extended hours and weekends as needed.",
+      "short": "인증·감사 일정 앞에서는 긴 시간·주말에도 일할 수 있어야 한다는 조건.",
+      "why": "공고의 추가 요건 칸에 따로 적혀 있습니다.[1] 적합성 검사와 외부 감사는 날짜가 잡히면 그 앞에 준비가 몰립니다 {추론}.",
+      "how_far": "능력이 아니라 근무 조건입니다. 지원 전에 받아들일 수 있는지 스스로 정합니다 {추론}.",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Willing to travel up to 50% time.",
+      "short": "근무 시간의 절반까지 출장 — 공급사 감사와 비행기 설치 현장 때문.",
+      "why": "공고 업무에 공급사 감사와 FAA 설치 적합성이 있습니다.[1] 설치는 비행기가 있는 곳(항공사 정비 기지·개조 업체)에서 하므로 품질 담당이 가야 합니다 {추론}.",
+      "how_far": "같은 조직의 시험·통합 자리는 출장을 25%까지로 적었습니다 — 이 자리가 두 배입니다.[2][1]",
+      "refs": [1, 2]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+      "why": "미국 국무부 수출 규제(ITAR)는 미국 안에서 외국인에게 통제 기술 자료를 보여 주는 것도 수출로 칩니다. 규제가 말하는 '미국인'의 정의가 공고의 네 가지입니다.[23]",
+      "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다 {추론}.",
+      "refs": [23]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+      "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[24]",
+      "refs": [24]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "장애인·참전 군인 고용 계획 열람과 면접 편의 요청 창구를 알리는 안내 문구.",
+      "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[25]",
+      "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+      "refs": [1, 25]
+    },
+    {
+      "section": "preference",
+      "quote": "Thorough knowledge and experience with AS9100 and FAA Part 21.",
+      "short": "항공우주 품질 규격 AS9100 과 FAA 항공 제품 인증 규정 Part 21 을 깊이 알고 써 본 사람을 원한다.",
+      "why": "공고는 이 자리가 AS9100 과 Part 21 절차를 지키는지 확인한다고 적었습니다.[1] AS9100 은 ISO 9001 에 항공·우주·방위 요건을 더한 규격이고,[11] Part 21 은 설계 승인(STC)·부품 제작 승인(PMA)·생산 품질 시스템을 정합니다.[6][27]",
+      "actually": {
+        "items": [
+          "**AS9100 이 ISO 9001 에 더한 것** — 형상 관리(어느 판의 설계로 만들었나), 위조 부품 방지, 제품 안전, 최초 제품 검사 등 {추론}.",
+          "**Part 21 의 세 갈래** — STC(설계 변경 승인), PMA(남의 비행기에 팔 부품을 만들 승인), 생산 품질 시스템(21.137).[6][27]",
+          "**스타링크에 걸린 부분** — 스타링크 안내는 설치 전 STC 와 PMA 가 필요하다고 적었다.[5]"
+        ]
+      },
+      "how_far": "AS9100 원문은 유료(SAE)입니다.[11] 무료로는 Part 21 원문과 FAA 지침(AC 21-43A)부터 읽고, AS9100 은 ISO 9001 해설로 뼈대를 익히는 길이 있습니다.[6][7] {추론}",
+      "refs": [1, 5, 6, 7, 11, 27],
+      "study": ["as9100d", "cfr-21-137", "ac-21-43a"]
+    },
+    {
+      "section": "preference",
+      "quote": "ASQ-CQA-RAB certified lead auditor or training with hands on implementation and assessment experience.",
+      "short": "ASQ 공인 품질 감사원(CQA)이나 선임 심사원 자격, 또는 그 교육과 실제 감사 경험이 있으면 좋다.",
+      "why": "내부 감사를 이끄는 자리라 감사원 자격이 바로 쓸모 있습니다.[1] 'RAB' 는 심사원 인증 기관 RABQSA 로, 지금 이름은 Exemplar Global 입니다.[14]",
+      "actually": {
+        "items": [
+          "**ASQ CQA** — 미국품질협회의 감사원 시험. 지식 체계 분야의 실무 경력 8년을 요구하고(학위가 일부를 줄여 준다), 컴퓨터 시험 165문항, 핸드북을 들고 들어가는 오픈북이다.[13]",
+          "**선임 심사원(lead auditor) 교육** — 보통 5일 과정으로 ISO 19011 감사 방법을 배운다 {추론}. 국내에도 ISO 9001 내부심사원 과정이 있다.[29]"
+        ]
+      },
+      "how_far": "1년차 지원자가 CQA 경력 요건을 채우기는 어렵습니다 — 공고도 '또는 교육과 실제 경험'을 열어 두었습니다.[1][13] 내부심사원 교육 수료부터가 현실적인 출발입니다 {추론}.",
+      "refs": [1, 13, 14, 29],
+      "study": ["asq-cqa", "kpc-ia", "iso19011"]
+    },
+    {
+      "section": "preference",
+      "quote": "Intimate knowledge of manufacturing processes and associated products and/or the ability to quickly work towards achieving this.",
+      "short": "감사할 제품의 제조 공정을 잘 알거나, 빨리 배울 수 있는 사람이면 좋다.",
+      "why": "스타링크는 안테나·라우터·전원 장치를 회사 안에서 설계·제조한다고 공고에 적었습니다.[1] 항공용은 여기에 배선 하네스·설치 키트가 붙고, 같은 조직의 시험 자리는 복합재·항전 장비 통합을 우대합니다.[2]",
+      "actually": {
+        "items": [
+          "**배선 하네스** — 전선 자르기·피복 벗기기·단자 압착·검사. 설치 적합성의 핵심이 배선이다.[8]",
+          "**전자 조립** — 기판 조립·납땜·기능 시험 {추론}.",
+          "**기계·복합재** — 안테나 덮개(레이돔)·고정 브래킷 {추론}.",
+          "**시험** — 전기·네트워크 통합 시험과 합격·불합격 판정.[2]"
+        ]
+      },
+      "how_far": "모든 공정을 손으로 할 필요는 없고, 공정마다 '어디서 불량이 생기고 무엇을 기록해야 하나'를 아는 수준이면 감사를 할 수 있습니다 {추론}.",
+      "refs": [1, 2, 8]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with quality tools including root cause and corrective action, QMS and process auditing and statistical analysis of quality metrics.",
+      "short": "근본 원인 분석·시정 조치, 품질 시스템·공정 감사, 품질 지표의 통계 분석을 해 본 사람을 원한다.",
+      "why": "앞의 업무 줄(감사·시정 조치·지표 분석)을 그대로 도구 이름으로 다시 적은 줄입니다.[1] 공고 소개도 감사·QMS 데이터를 재고 분석한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**원인 분석 도구** — 5 Why, 피시본, 8D.[18][19]",
+          "**통계** — 불량률이 우연한 흔들림인지 진짜 변화인지 가르는 관리도(p-관리도 등).[30]",
+          "**감사 지표** — 지적 건수·반복 지적·시정 조치 기한 준수율 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "p-관리도로 '이번 주 불량이 이상한가' 보기",
+          "body": "주마다 설치 키트 40개를 검사한 가상 불량 수 [2,1,3,2,9,1]. 평균 불량률 7.5%, 3시그마 관리 상한 20.0% — 5주차(22.5%)만 상한을 넘어 원인을 찾을 대상이 된다. 나머지 주의 오르내림은 우연한 흔들림으로 본다.[30]",
+          "lang": "python",
+          "code": "import math\nd = [2, 1, 3, 2, 9, 1]  # 주별 불량 수, 매주 40개 검사\np = sum(d) / (40 * len(d))\nucl = p + 3 * math.sqrt(p * (1 - p) / 40)\nprint(f\"p-bar {p:.3f}, UCL {ucl:.3f}\")\nfor w, x in enumerate(d, 1):\n    print(w, f\"{x/40:.3f}\", \"OUT\" if x / 40 > ucl else \"\")\n# p-bar 0.075, UCL 0.200\n# 5 0.225 OUT"
+        }
+      ],
+      "how_far": "통계는 관리도·파레토(많은 순 정렬)·간단한 비율 비교면 충분히 시작할 수 있습니다 {추론}.",
+      "refs": [1, 18, 19, 30],
+      "study": ["asq-8d", "nist-spc"]
+    },
+    {
+      "section": "preference",
+      "quote": "Working knowledge of SQL – ability to construct and/or maintain Tableau metrics.",
+      "short": "SQL 로 감사·불량 데이터를 뽑아 Tableau 대시보드의 지표를 만들고 고칠 수 있으면 좋다.",
+      "why": "공고는 감사·QMS 데이터를 재고 분석해 개선을 이끈다고 적었습니다.[1] 지적·시정 조치가 시스템에 쌓이면 지표는 SQL 로 뽑는 것이 빠릅니다 {추론}.",
+      "level": {
+        "basic": "SELECT·WHERE·GROUP BY·COUNT·조건부 합계로 영역별 지적 건수를 센다.",
+        "work": "기한 지난 미결 시정 조치, 월별 추세, 반복 지적을 뽑아 Tableau 데이터 원본으로 건다.",
+        "team": "회사 시스템의 표 구조를 알고 지표 정의(무엇을 '기한 내'로 치나)를 문서로 고정한다 {추론}."
+      },
+      "examples": [
+        {
+          "title": "영역별 감사 지적 · 기한 내 종결 · 기한 지난 미결",
+          "body": "가상 지적 5건. 설치 영역은 2건 중 1건이 기한을 넘겨 아직 열려 있다 — 경영 검토에서 먼저 볼 줄이다.",
+          "lang": "sql",
+          "code": "select area,\n       count(*) as findings,\n       sum(closed is not null and closed <= due) as on_time,\n       sum(closed is null and due < '2026-12-16') as overdue_open\nfrom finding group by area order by findings desc, area;\n-- ('installation', 2, 1, 1)\n-- ('supplier', 2, 1, 0)\n-- ('training', 1, 1, 0)"
+        }
+      ],
+      "how_far": "대시보드를 새로 설계하기보다 '있는 지표를 유지·수정'할 수 있으면 이 줄을 채웁니다.[1] Tableau 는 공식 무료 교육 영상으로 데이터 원본 연결부터 익힐 수 있습니다.[28]",
+      "refs": [1, 28],
+      "study": ["tableau-training", "nist-spc"]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong technical writing skills, ability to communicate effectively with management, technical teams and all organizations in the business, and strong problem-solving skills.",
+      "short": "절차서·감사 보고서를 잘 쓰고, 경영진부터 현장까지 말이 통하는 사람을 원한다.",
+      "why": "이 자리의 결과물 대부분이 절차서·점검표·감사 보고서·시정 조치 기록입니다.[1] 감사 지적은 근거 조항과 증거가 분명해야 받아들여집니다.[12]",
+      "actually": {
+        "items": [
+          "지적 문장 = 요구(조항) + 발견한 사실(증거) + 어긋남. 감정·추측은 뺀다.[12]",
+          "경영진용 요약은 숫자 한 줄(예: 기한 지난 시정 조치 3건)과 요청 한 줄 {추론}."
+        ]
+      },
+      "refs": [1, 12],
+      "study": ["iso19011"]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work independently with a strong work ethic, be innovative, detail oriented, possess initiative, be positive, and be people oriented.",
+      "short": "혼자서도 일을 끌고 가고, 꼼꼼하며, 사람을 상대하는 일을 즐기는 사람을 원한다.",
+      "why": "감사는 남의 일을 확인하는 일이라 꼼꼼함과 함께 상대가 방어적이 되지 않게 하는 태도가 필요합니다 {추론}. 출장이 절반이라 혼자 현장 판단을 할 일도 많습니다.[1]",
+      "refs": [1]
+    }
+  ],
+  "fit": {
+    "good": [
+      "제조·시험을 해 봤고, 그 과정을 기록과 절차로 정리하는 데서 보람을 느끼는 사람[1]",
+      "규정 문장을 '우리 현장에서는 무엇을 보면 되나'로 바꾸는 일이 맞는 사람[6][12]",
+      "출장이 잦아도 공급사·설치 현장을 직접 보는 것이 좋은 사람[1]",
+      "SQL 로 숫자를 뽑아 설득하는 데 익숙한 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자가 아니면 사실상 지원이 어렵다[23]",
+      "코드를 짜는 자리가 아니다 — 개발자에게는 경력 방향이 바뀌는 선택이다 {추론}",
+      "출장 최대 50%, 긴 시간·주말 근무가 조건이다[1]",
+      "AS9100 원문은 유료라 혼자 공부할 때 문턱이 있다[11]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "FAA 생산 품질 시스템(21.137)의 항목 중 세 가지를 들고, 각각 무엇을 보면 지켜졌는지 말해 보세요.",
+      "a": "업무 첫 줄의 근거 조항 — 설계 자료·부적합·내부 감사 등 15항목.[6]"
+    },
+    {
+      "q": "적합성 진술서(8130-9)는 누가 서명하나요? 검사관이 서명하면 안 되는 이유는?",
+      "a": "만든 쪽이 '설계대로 만들었다'고 책임지는 서류이고, 확인은 별도.[8][9]"
+    },
+    {
+      "q": "같은 감사 지적이 두 번 나왔습니다. 시정 조치 어디가 잘못됐을까요?",
+      "a": "원인 분석이 사람 실수에서 멈췄거나 효과 확인을 안 함 — 8D·5 Why.[18][19]"
+    },
+    {
+      "q": "연간 내부 감사 계획에서 어떤 공정을 더 자주 보겠습니까?",
+      "a": "ISO 19011 의 위험 기반 계획 — 새 공정·지난 지적·인증 관심.[12]"
+    },
+    {
+      "q": "기한 지난 미결 시정 조치를 영역별로 세는 SQL 을 써 보세요.",
+      "a": "SQL·Tableau 우대사항을 그대로 확인하는 질문.[1]"
+    }
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX Careers · Quality Systems Engineer (Starlink Aviation)", "url": "https://boards.greenhouse.io/spacex/jobs/8973368002?gh_jid=8973368002", "kind": "posting", "date": "2026-12-10 처음 봄", "note": "Woodinville, WA. 역할 소개(AS9100·FAA Part 21, 감사·QMS 데이터 분석)·업무 7·자격 2(+근무·출장·ITAR·고용 안내)·우대 7줄, Level 1·2 급여, 보상·복지 문단"},
+    {"n": 2, "title": "SpaceX Careers · Integration & Test Engineer (Starlink Aviation)", "url": "https://boards.greenhouse.io/spacex/jobs/8629248002?gh_jid=8629248002", "kind": "posting", "date": "2026-12-07 처음 봄", "note": "우리 수집본으로 원문 확인 — 같은 Woodinville 조직. 기업 항공 고객, 부적합 원인 조사, 복합재·항전 통합, 출장 25%, Level 1 $100k~117.5k·Level 2 $115k~140k"},
+    {"n": 3, "title": "SpaceX Careers · Software Engineer (Starlink Aviation)", "url": "https://boards.greenhouse.io/spacex/jobs/8968043002?gh_jid=8968043002", "kind": "posting", "date": "2026-12-14 처음 봄", "note": "우리 수집본으로 원문 확인 — Starlink Enterprise Products 팀, 항공 승객 연 1천만 명 이상, Redmond. Level 1 $125k~165k·Level 2 $145k~200k"},
+    {"n": 4, "title": "Starlink 도움말 · 항공기 기종별 인증(STC) 목록", "url": "https://starlink.com/support/article/9c43bea7-0645-5854-6842-dabb0def8a94", "kind": "company", "note": "A320 ST09939AC, 737-800 ST09945AC 등 기종별 FAA STC 번호와 개발 중 기종 — 페이지가 스크립트로 그려져 검색 결과로 확인(판마다 목록이 다르다)"},
+    {"n": 5, "title": "Starlink 도움말 · 항공기 설치 전 필요한 승인", "url": "https://starlink.com/support/article/cd21adac-827c-f186-4275-e66e5d419c06", "kind": "company", "note": "설치 전에 STC 와 FAA 부품 제작 승인(PMA)이 필요 — 검색 결과로 확인"},
+    {"n": 6, "title": "14 CFR § 21.137 — Quality system", "url": "https://www.law.cornell.edu/cfr/text/14/21.137", "kind": "reference", "note": "(a) 설계 자료 관리 ~ (o) 출하 서류: 문서·공급사·공정·검사·측정 장비·부적합·시정/예방 조치·기록·내부 감사·현장 피드백·품질 누출"},
+    {"n": 7, "title": "FAA AC 21-43A · Production Under 14 CFR Part 21, Subparts F, G, K, and O", "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_21-43A.pdf", "kind": "reference", "date": "2015-10-01", "note": "품질 시스템 항목 해설, 5장 내부 감사 프로그램(종류·요소)"},
+    {"n": 8, "title": "FAA · Conformity Inspection Plan (Rev D) 양식", "url": "https://www.faa.gov/sites/faa.gov/files/aircraft/air_cert/design_approvals/dah/conformity_inspection_plan_revD.pdf", "kind": "reference", "note": "8130-9 는 제작·조립 책임자가 서명, 21.53·21.33, 모든 전기 배선 설치에 설치 적합성 요구"},
+    {"n": 9, "title": "FAA Form 8130-9 · Statement of Conformity", "url": "https://www.faa.gov/documentLibrary/media/Form/FAA_8130-9.pdf", "kind": "reference", "note": "현행 07/25 판"},
+    {"n": 10, "title": "FAA · Initial Conformity Training Standard", "url": "https://www.faa.gov/sites/faa.gov/files/other_visit/aviation_industry/designees_delegations/delegated_organizations/Initial_Conformity_Training_Standard.pdf", "kind": "reference", "note": "8100-1 적합성 검사 기록, 불만족 사항은 닫기 전 처리, 8130-3 꼬리표"},
+    {"n": 11, "title": "SAE · AS9100D Quality Management Systems — Requirements for Aviation, Space and Defense Organizations", "url": "https://www.sae.org/standards/content/as9100d/", "kind": "reference", "note": "유료 규격"},
+    {"n": 12, "title": "BSI · ISO 19011:2018 Guidelines for auditing management systems", "url": "https://knowledge.bsigroup.com/products/guidelines-for-auditing-management-systems", "kind": "reference", "note": "2018년 판 — 감사 원칙에 위험 기반 접근 추가, 감사 프로그램 위험(5.3)·수립(5.4)"},
+    {"n": 13, "title": "ASQ · Certified Quality Auditor (CQA) Fact Sheet", "url": "https://asq.org/cert/resource/pdf/certification/FactSheets/CQA%20Fact%20Sheet.pdf", "kind": "reference", "note": "실무 경력 8년(학위로 일부 감면), 컴퓨터 시험 165문항(채점 150), 오픈북 — 검색 결과로 확인"},
+    {"n": 14, "title": "Exemplar Global (Formerly RABQSA International)", "url": "https://www.exemplarglobal.org/", "kind": "reference", "note": "RABQSA 의 지금 이름, 심사원 인증 기관"},
+    {"n": 15, "title": "SpaceDaily · SpaceX Achieves International Quality Standard", "url": "https://www.spacewar.com/reports/SpaceX_Achieves_International_Quality_Standard.html", "kind": "news", "note": "초창기 ISO 9001:2000 인증(NSF-ISR 추천), AS9100 추가 계획 — 오래된 기사, 지금의 스타링크 항공 인증 여부는 아님"},
+    {"n": 16, "title": "AIN · Gulfstream First OEM To Receive Starlink STC", "url": "https://www.ainonline.com/aviation-news/business-aviation/2024-10-28/gulfstream-first-oem-receive-starlink-stc", "kind": "news", "date": "2024-10-28", "note": "G650/650ER 에 스타링크 설치 STC — 기체 제작사가 STC 를 받은 사례"},
+    {"n": 17, "title": "SatNews · United's FAA certification for Starlink aircraft", "url": "https://satnews.com/2025/04/01/uniteds-faa-certification-for-starlink-aircraft-with-first-commercial-flight-for-may-2025/", "kind": "news", "date": "2025-04-01", "note": "유나이티드 지역 항공기 스타링크 FAA 인증"},
+    {"n": 18, "title": "ASQ · What is 8D? Eight Disciplines Problem Solving", "url": "https://asq.org/quality-resources/eight-disciplines-8d", "kind": "reference", "note": "D0~D8, 임시 차단과 영구 대책"},
+    {"n": 19, "title": "ASQ · Fishbone Diagram", "url": "https://asq.org/quality-resources/fishbone", "kind": "reference", "note": "원인 후보를 갈래별로 나누는 도구"},
+    {"n": 20, "title": "Washington State Legislature · RCW 49.58.110", "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110", "kind": "reference", "note": "직원 15명 이상 고용주는 워싱턴주 공고마다 급여 범위와 복리후생 개요를 적는다"},
+    {"n": 21, "title": "The Registry · SpaceX leases nearly 200,000 SF at industrial facility in Woodinville", "url": "https://news.theregistryps.com/spacex-leases-nearly-200000-sqft-at-industrial-facility-in-woodinville/", "kind": "news", "date": "2025-04-28", "note": "스타링크 위성 부문이 LogistiCenter at Woodinville A동 197,552 제곱피트 임차(Puget Sound Business Journal 인용)"},
+    {"n": 22, "title": "CommercialCafe · LogistiCenter at Woodinville", "url": "https://www.commercialcafe.com/commercial-property/us/wa/woodinville/logisticenter-at-woodinville", "kind": "reference", "note": "단지 주소 7720 West Bostian Road, Woodinville, WA 98072 — 검색 결과로 확인"},
+    {"n": 23, "title": "22 CFR § 120.62 — U.S. person (ITAR)", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference"},
+    {"n": 24, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 25, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference"},
+    {"n": 26, "title": "Advanced Television · Starlink now aboard 41 airlines", "url": "https://www.advanced-television.com/2026/06/17/starlink-now-aboard-41-airlines/", "kind": "news", "date": "2026-06-17", "note": "항공사 41곳, 설치·계약 항공기 7천 대 이상 — 검색 결과로 확인"},
+    {"n": 27, "title": "FAA · Parts Manufacturer Approval (PMA) — Design Approval", "url": "https://www.faa.gov/aircraft/air_cert/design_approvals/pma/pma_des", "kind": "reference", "note": "남의 비행기에 팔 부품을 만들려면 PMA 필요 — 검색 결과로 확인"},
+    {"n": 28, "title": "Tableau · Free Training Videos", "url": "https://www.tableau.com/learn/training", "kind": "reference"},
+    {"n": 29, "title": "한국생산성본부 · ISO 9001:2015 내부심사원 양성 과정", "url": "https://www.kpc.or.kr/PTWED003_dtil_view.do?ecno=47373", "kind": "reference", "note": "내부심사 개요·심사 계획·체크리스트 작성 실습 — 검색 결과로 확인"},
+    {"n": 30, "title": "NIST/SEMATECH e-Handbook of Statistical Methods · Proportions Control Charts (p-chart)", "url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm", "kind": "reference"}
+  ],
+  "caveat": "회사는 스타링크 항공의 품질 매뉴얼·감사 기록·인증서를 공개하지 않습니다. 그래서 업무 줄은 FAA 규정(14 CFR Part 21)·FAA 양식과 지침, ISO 19011 로 '보통 이렇게 한다'를 보였고, 회사 자신의 말은 이 공고와 같은 조직의 다른 공고, 스타링크 도움말(STC·PMA 안내)이 전부입니다. 스타링크 도움말 두 쪽은 스크립트로 그려져 직접 읽지 못하고 검색 결과로 확인했으며, 목록은 판마다 다릅니다. 지금 스타링크 항공 조직이 AS9100 인증서나 FAA 생산 승인을 직접 갖고 있는지는 확인하지 못했습니다(초창기 ISO 9001 기사[15]는 오래된 것). Woodinville 주소는 회사가 아니라 임차 보도와 부동산 목록의 단지 주소입니다. 예시 숫자는 모두 가상입니다.",
+  "resources": [
+    {"id": "cfr-21-137", "title": "14 CFR § 21.137 — Quality system", "by": "미 연방 규정 · Cornell LII", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://www.law.cornell.edu/cfr/text/14/21.137", "why": "품질 경영 시스템 업무와 'FAA Part 21' 우대사항의 뼈대 — 15개 항목을 우리 절차서와 잇는 연습의 기준표."},
+    {"id": "ac-21-43a", "title": "AC 21-43A — Production Under 14 CFR Part 21, Subparts F, G, K, and O", "by": "FAA · 2015", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_21-43A.pdf", "why": "21.137 각 항목을 FAA 가 어떻게 읽는지, 5장의 내부 감사 프로그램 — 감사 계획·공급사 감사 업무."},
+    {"id": "faa-conformity", "title": "Conformity Inspection Plan (Rev D) · Form 8130-9 Statement of Conformity", "by": "FAA", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.faa.gov/sites/faa.gov/files/aircraft/air_cert/design_approvals/dah/conformity_inspection_plan_revD.pdf", "why": "'FAA 하드웨어·설치 적합성' 업무에서 실제로 채우는 양식과 누가 서명하는지."},
+    {"id": "as9100d", "title": "AS9100D Quality Management Systems — Requirements for Aviation, Space and Defense Organizations", "by": "SAE International", "kind": "doc", "lang": "en", "free": false, "level": "실무", "url": "https://www.sae.org/standards/content/as9100d/", "why": "감사 기준 자체 — ISO 9001 에 더해진 항공우주 요건(형상 관리·위조 부품·제품 안전)을 원문으로."},
+    {"id": "iso19011", "title": "ISO 19011:2018 Guidelines for auditing management systems", "by": "ISO · BSI 판매", "kind": "doc", "lang": "en", "free": false, "level": "실무", "url": "https://knowledge.bsigroup.com/products/guidelines-for-auditing-management-systems", "why": "내부·공급사 감사를 계획하고 지적을 쓰는 국제 지침 — 감사 업무와 기술 글쓰기 우대사항."},
+    {"id": "kpc-ia", "title": "ISO 9001:2015 내부심사원 양성 과정", "by": "한국생산성본부", "kind": "course", "lang": "ko", "free": false, "level": "입문", "url": "https://www.kpc.or.kr/PTWED003_dtil_view.do?ecno=47373", "why": "한국어로 감사 계획·점검표 작성을 실습 — 'lead auditor 교육' 우대사항의 첫걸음."},
+    {"id": "asq-cqa", "title": "ASQ Certified Quality Auditor (CQA) Fact Sheet · Candidate Handbook", "by": "ASQ", "kind": "doc", "lang": "en", "free": true, "level": "심화", "url": "https://asq.org/cert/resource/pdf/certification/FactSheets/CQA%20Fact%20Sheet.pdf", "why": "공고가 이름을 댄 자격의 요건·시험 범위 — 장기 경력 계획용."},
+    {"id": "asq-8d", "title": "What is 8D? Eight Disciplines Problem Solving", "by": "ASQ", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://asq.org/quality-resources/eight-disciplines-8d", "why": "시정 조치(CAPA) 업무와 근본 원인 분석 우대사항 — 임시 차단부터 효과 확인까지 순서."},
+    {"id": "nist-spc", "title": "NIST/SEMATECH e-Handbook of Statistical Methods — Process or Product Monitoring and Control", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.itl.nist.gov/div898/handbook/pmc/section3/pmc332.htm", "why": "품질 지표 통계 분석 우대사항 — p-관리도 등 관리도 계산을 공식 예제로."},
+    {"id": "tableau-training", "title": "Tableau Free Training Videos", "by": "Tableau", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://www.tableau.com/learn/training", "why": "SQL·Tableau 지표 우대사항 — 데이터 원본 연결과 대시보드 수정."}
+  ],
+  "study_path": [
+    {
+      "title": "규정의 뼈대 잡기",
+      "time": "1~2주",
+      "goal": "21.137 의 15개 항목과 STC·PMA·적합성이 무엇인지 설명할 수 있다.",
+      "task": "가상 '항공용 안테나 키트 회사'를 정하고, 21.137 항목마다 필요한 절차서 이름을 한 줄씩 적은 표를 만든다.",
+      "resources": ["cfr-21-137", "ac-21-43a"]
+    },
+    {
+      "title": "감사하는 법",
+      "time": "2~3주",
+      "goal": "위험 기반 연간 감사 계획과 점검표, 근거·증거가 분명한 지적 문장을 쓴다.",
+      "task": "가상 하네스 제작 공정의 점검표 15문항을 만들고, 가상 기록 10장을 감사해 지적 2건을 '요구 + 사실 + 어긋남' 형식으로 쓴다.",
+      "resources": ["iso19011", "kpc-ia", "as9100d"]
+    },
+    {
+      "title": "시정 조치와 적합성",
+      "time": "2주",
+      "goal": "8D 로 지적을 닫고, 적합성 검사 전에 무엇을 맞춰 둘지 안다.",
+      "task": "위 지적 하나를 8D 보고서로 닫고, 가상 설치 키트의 적합성 준비 점검표(부품·판 번호·8130-9·편차 처리)를 만든다.",
+      "resources": ["asq-8d", "faa-conformity"]
+    },
+    {
+      "title": "지표를 숫자로",
+      "time": "2주",
+      "goal": "SQL 로 감사·시정 조치 지표를 뽑고 관리도와 대시보드로 보인다.",
+      "task": "가상 지적·불량 표를 SQLite 로 만들어 영역별 기한 준수율과 주별 p-관리도를 계산하고 Tableau Public 대시보드 한 장을 만든다.",
+      "resources": ["nist-spc", "tableau-training"]
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **연 10만~16만 5천 달러**(두 등급)가 적혀 있다 — 같은 조직 시험·통합 자리보다 조금 높고, 소프트웨어 자리보다 낮다",
+    "rows": [
+      {"label": "공고 표기 연봉 · Level 1", "value": "연 $100,000 ~ $135,000", "basis": "공고 · 2026년", "note": "기본급. 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"},
+      {"label": "공고 표기 연봉 · Level 2", "value": "연 $115,000 ~ $165,000", "basis": "공고 · 2026년", "note": "같은 공고의 위 등급 [1]"},
+      {"label": "같은 조직 Integration & Test Engineer (Starlink Aviation)", "value": "연 $100,000 ~ $140,000 (Level 1~2)", "basis": "공고 · 2026년", "peer": true, "note": "같은 Woodinville 시험·통합 자리 [2]"},
+      {"label": "같은 팀 Software Engineer (Starlink Aviation)", "value": "연 $125,000 ~ $200,000 (Level 1~2)", "basis": "공고 · 2026년", "peer": true, "note": "Starlink Enterprise Products 팀, Redmond [3]"}
+    ],
+    "how": "워싱턴주는 직원 15명 이상 회사가 공고마다 급여 범위와 복지 개요를 적게 한다 — 그래서 숫자가 있다 [20]. 공고는 기본급 외에 회사 주식·장기 현금 보상, 재량 보너스, 직원 주식 할인 구매를 받을 수 '있다'고만 적었다 [1]. 회사 전체 평균 급여 같은 공시 숫자는 찾지 못했고, 한국 연봉과는 나라·기준이 달라 비교하지 않았다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      {"name": "의료", "detail": "종합 의료·안과·치과 보험"},
+      {"name": "퇴직 연금", "detail": "401(k) 가입"},
+      {"name": "장애·생명 보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "육아", "detail": "유급 육아 휴직"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법 기준 이상)"},
+      {"name": "주식", "detail": "장기 보상(회사 주식·장기 현금) 대상일 수 있음, 직원 주식 할인 구매(ESPP)"},
+      {"name": "그 밖", "detail": "재량 보너스 가능, 각종 할인·혜택"}
+    ],
+    "note": "공고의 보상·복지 칸을 옮겼다 [1]. 금액·매칭 비율은 공고에 없다."
+  },
+  "location": {
+    "name": "SpaceX 스타링크 Woodinville 시설(LogistiCenter at Woodinville)",
+    "address": "7720 West Bostian Road, Woodinville, WA 98072, USA",
+    "postal": "98072",
+    "map_url": "https://map.naver.com/p/search/7720%20West%20Bostian%20Road%20Woodinville%20WA",
+    "near": "시애틀 북동쪽 교외, 스타링크 본거지 레드먼드에서 북쪽 [21][3]",
+    "note": "공고 근무지는 'Woodinville, WA' 다 [1]. 2025년 스타링크 위성 부문이 LogistiCenter at Woodinville A동을 임차했다는 보도가 있고 [21], 주소는 부동산 목록의 단지 주소다 [22]. 회사가 이 주소를 직접 밝힌 자료는 찾지 못했다."
+  }
+}
