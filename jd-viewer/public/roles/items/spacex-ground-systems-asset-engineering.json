@@ -1,0 +1,621 @@
+{
+  "id": "spacex-ground-systems-asset-engineering",
+  "company": "SpaceX",
+  "role": "Ground Systems Engineer, Asset Engineering",
+  "team": "호손 Asset Engineering · 추진계 부품 시험에 극저온·고압 유체를 대는 지상 설비",
+  "jobs": ["ats-greenhouse:spacex:8931372002"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타십 엔진 부품(밸브·조절기·작동기)을 비행과 비슷한 조건으로 시험하려면 액체질소·고압 가스·물이 끊김 없이 들어와야 합니다. 그 **공급 설비(지상 유체 계통)**를 계산하고, 짓게 하고, 켜고, 고쳐 가며 쓰는 담당 엔지니어 자리입니다.[1]",
+    "env": "근무지는 캘리포니아 호손 본사입니다.[1] 같은 건물의 Raptor 부품 시험 팀은 극저온·고압 조건에서 압력·내압·누설·기능·열·진동 시험을 돌리고,[2] 부품 시험 조직은 개발·인증·생산 수락 시험까지 맡습니다.[3] 이 자리는 그 시험들의 '물 대는 쪽'입니다 {추론}. ITAR 요건이 있습니다.[1]",
+    "oneline": "시험대 뒤에서 **탱크·배관·압축기·밸브**를 책임지는 설비 담당자 — 계산서도 쓰고, 기술자 옆에서 렌치도 듭니다.[1]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Serve as the responsible engineer for one or multiple fluids ground systems including compressible, incompressible, and/or cryogenic fluid systems.",
+      "short": "가스(압축성)·액체(비압축성)·극저온 계통 중 하나 이상을 '내 것'으로 맡는 담당 엔지니어.",
+      "why": "공고는 이 자리가 여러 프로그램에 걸친 **계통 단위의 극저온·고압 설비**를 설계·제작·통합·유지하는 책임자라고 적었습니다.[1] 호손의 부품 시험은 고압 유체·가스와 극저온 조건을 쓰므로[2] 그 원료를 대는 계통마다 주인이 필요합니다 {추론}.",
+      "actually": {
+        "intro": "'책임 엔지니어(RE)'는 그 계통에 대해 묻는 첫 사람이라는 뜻입니다. 계통 종류별로 다루는 것이 다릅니다.",
+        "items": [
+          "**압축성 계통** — 고압 질소·헬륨·공기 저장 용기 묶음(bottle bank), 압축기, 조절기, 안전밸브. 압력이 바뀌면 밀도가 바뀌어 계산이 기체 법칙을 따른다.[15]",
+          "**비압축성 계통** — 냉각수·작동유·물. 밀도가 거의 그대로라 펌프 양정과 관 마찰 손실로 계산한다.[16]",
+          "**극저온 계통** — 액체질소(-196°C) 같은 액체를 담는 진공 단열 탱크와 배관. 식히는 동안 끓어오르고, 줄어들고, 남은 열로 계속 증발한다.[15]",
+          "계통의 P&ID(배관·계장 도면), 운전 절차, 정비 기록, 변경 이력이 모두 이 사람 이름으로 남는다 {추론}."
+        ]
+      },
+      "examples": [
+        {
+          "title": "액체질소 탱크 하나로 시험을 몇 번 하나",
+          "body": "끓는점 근처 액체질소 밀도 약 806kg/m³, 20°C·1기압 질소 가스 밀도 약 1.165kg/m³ 로 계산했습니다(NIST 값).[15] 직접 돌린 출력: `LN2 6,000 gal (90%) = 16,476 kg -> GN2 14,142 m3(20C,1atm)  test 2 lb/s x 10 min = 544 kg -> 30.3 tests`. 액체 1이 가스 약 690이 되는 셈이라, 시험이 몰리면 탱크 채우는 트럭 일정이 곧 시험 일정이 됩니다 {추론}.",
+          "lang": "python",
+          "code": "GAL=3.785411784e-3; LB=0.45359237\nm=6000*GAL*0.9*806.0          # 90% 사용, kg\nuse=2*LB*600                   # 2 lb/s 로 10분\nprint(f\"LN2 6,000 gal (90%) = {m:,.0f} kg -> GN2 {m/1.165:,.0f} m3(20C,1atm)  test 2 lb/s x 10 min = {use:,.0f} kg -> {m/use:.1f} tests\")"
+        }
+      ],
+      "how_far": "처음에는 계통 하나(예: 질소 공급 한 줄)의 주인이 되는 것부터입니다 {추론}. 공고는 '하나 또는 여럿'이라 적어 숙련에 따라 넓어집니다.[1] 최소선: 내 계통의 도면을 보지 않고 그릴 수 있고, 어디를 잠그면 무엇이 멈추는지 말할 수 있어야 합니다 {추론}.",
+      "refs": [1, 2, 15, 16],
+      "study": ["cengel-fluids", "flynn-cryo", "nist-webbook"]
+    },
+    {
+      "section": "task",
+      "quote": "Use knowledge of heat transfer, thermodynamics, fluids dynamics, controls, and instrumentation to analyze, design and document new and existing production systems.",
+      "short": "열전달·열역학·유체·제어·계측으로 설비를 계산하고 설계하고 문서로 남기는 일.",
+      "why": "공고 머리말은 이 설비가 **정밀한 용량 분석**으로 높은 에너지·많은 물량의 시험을 거의 끊김 없이 버티도록 계산돼야 한다고 적었습니다.[1] 같은 회사 생산 유체 팀도 손 계산으로 크기를 잡고 시험으로 증명하라고 요구합니다.[5]",
+      "actually": {
+        "items": [
+          "**용량 계산** — 시험 한 번에 가스가 몇 kg 들고, 저장 용기 묶음이 압력을 몇 psi까지 떨어뜨리며 버티나(아래 예시).",
+          "**관 크기·압력 손실** — 유량에서 관 지름을 고르고 밸브·엘보 손실을 더한다(Crane TP-410 방식).[16]",
+          "**막힌 흐름(choked flow)** — 가스가 좁은 구멍을 지날 때 하류 압력이 상류의 약 0.53배 밑이면 유량이 더 늘지 않는다. 오리피스 크기로 유량을 정하는 데 쓴다.",
+          "**열전달** — 극저온 배관의 열 유입으로 생기는 증발량, 식히는(chilldown) 데 드는 액체 양.[15]",
+          "**계측** — 압력 변환기·열전대·유량계를 어디에 달지, 제어 루프에 무엇을 되먹일지.[6]",
+          "**문서** — P&ID, 계산서, 운전 절차서, 고장 모드 분석.[5]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "1m³ 질소 용기 묶음은 2 lb/s 를 몇 초 버티나",
+          "body": "이상기체·등온으로 단순화했습니다(고압에서는 실제 기체 보정이 필요해 NIST 표로 확인한다).[15] 직접 돌린 출력: `1 m3 bank 6000->4500 psi usable 119 kg = 131 s at 2 lb/s` · `6000->3000 psi usable 238 kg = 262 s`. 하류 조절기가 높은 공급 압력을 요구할수록 쓸 수 있는 가스가 줄어듭니다.",
+          "lang": "python",
+          "code": "PSI=6894.757; LB=0.45359237; R=296.8; T=293.15; V=1.0\nfor p1,p2 in [(6000,4500),(6000,3000)]:\n    dm=(p1-p2)*PSI*V/(R*T)\n    print(f\"1 m3 bank {p1}->{p2} psi usable {dm:,.0f} kg = {dm/LB/2:,.0f} s at 2 lb/s\")"
+        },
+        {
+          "title": "0.25인치 오리피스로 나가는 질소",
+          "body": "상류 3,000psia, 유량계수 0.8 로 막힌 흐름 식을 썼습니다. 직접 돌린 출력: `N2 3,000 psia, 0.25in orifice Cd0.8 choked: 1.22 kg/s = 2.68 lb/s ; critical ratio 0.528`. 구멍 하나 크기로 시험대에 가는 유량의 상한이 정해집니다.",
+          "lang": "python",
+          "code": "import math\ng=1.4; R=296.8; T=293.15; p0=3000*6894.757\nA=math.pi*(0.25*0.0254)**2/4\nm=0.8*A*p0*math.sqrt(g/(R*T))*(2/(g+1))**((g+1)/(2*(g-1)))\nprint(f\"{m:.2f} kg/s = {m/0.45359237:.2f} lb/s ; critical ratio {(2/(g+1))**(g/(g-1)):.3f}\")"
+        }
+      ],
+      "level": {
+        "basic": "이상기체 식, 베르누이·마찰 손실, 막힌 흐름, 열전도·대류의 손 계산",
+        "work": "실제 기체 물성(NIST), 밸브 유량계수(Cv), 조절기 압력 강하, 극저온 식힘 계산을 계산서로 남기기",
+        "team": "시험 일정 전체를 놓고 '이 설비가 동시에 몇 개 시험대를 먹일 수 있나'를 숫자로 답하기 — 공고의 용량 분석[1]"
+      },
+      "how_far": "정밀 해석(CFD)보다 **손 계산과 스프레드시트·파이썬 수준의 모델**이 주력입니다 — 같은 회사 시험대·생산 유체 공고가 손 계산으로 검증하고 FEA·CFD 는 '있으면 좋다'로 적었습니다.[4][5]",
+      "refs": [1, 4, 5, 6, 15, 16],
+      "study": ["cengel-fluids", "cengel-thermo", "crane-tp410", "mitx-thermofluids"]
+    },
+    {
+      "section": "task",
+      "quote": "Manage interdisciplinary teams to design, build, activate, and maintain fluids engineering projects from requirements definition through obsolescence.",
+      "short": "요구사항부터 폐기까지 — 여러 분야 사람을 모아 설비 프로젝트를 끝까지 끌고 가는 일.",
+      "why": "같은 회사 생산 유체 팀은 담당자가 문제 정의부터 설계 검토·고장 모드 분석·3D 모델·제작 지시·시험·정비 계획·인계까지 맡는다고 적었습니다.[5] 시험대 설계·제작 팀도 '요람에서 무덤까지' 소유를 요구합니다.[4]",
+      "flows": [
+        {
+          "caption": "설비 한 건의 일생(같은 회사 유체 팀 공고들에서 모은 단계)[4][5]",
+          "steps": [
+            "요구사항 · 시험 팀이 언제·얼마나·몇 psi 가 필요한지 받는다",
+            "설계 · 손 계산, P&ID, 부품 선정, 설계 검토",
+            "구매·제작 · 긴 납기 부품 먼저 주문, 기술자와 배관·용접",
+            "가동(activation) · 세척, 압력 시험, 누설 확인, 첫 흐름",
+            "운영·정비 · 고장 대응, 예방 정비, 개량",
+            "단종(obsolescence) · 부품 단종·용량 부족 때 교체 계획"
+          ],
+          "mine_from": 0
+        }
+      ],
+      "actually": {
+        "items": [
+          "전기·제어(PLC) 엔지니어, 배관·용접 기술자, 구매, 안전 담당과 일정·범위를 맞춘다.[5][7]",
+          "설계 검토를 열어 결정 이유를 남긴다.[4]",
+          "직접 부하 직원을 두는 관리자가 아니라 프로젝트를 이끄는 역할로 읽힌다 {추론}."
+        ]
+      },
+      "how_far": "신입~L1 은 작은 개량 건 하나를 처음부터 끝까지 끌고 가 보는 것이 출발점입니다 {추론}. 우대사항의 '기술자·엔지니어 팀을 이끈 경험'이 이 줄의 높은 쪽 끝입니다.[1]",
+      "refs": [1, 4, 5, 7],
+      "study": ["asme-b313"]
+    },
+    {
+      "section": "task",
+      "quote": "Identify, design, and implement fluids system upgrades, including changes to components, system, software, and process – driving continuous improvement.",
+      "short": "부품·계통·소프트웨어·절차 어느 쪽이든 설비를 고쳐 더 빠르고 덜 멈추게 만드는 일.",
+      "why": "부품 시험 쪽은 시험 속도를 높이고 반복 가능하게 하려고 장비·자동화를 계속 고친다고 적었습니다.[2] 시험 물량이 늘면 공급 설비가 병목이 되므로 개량이 상시 업무가 됩니다 {추론}.",
+      "actually": {
+        "items": [
+          "**부품** — 자주 새는 밸브 시트 재질 바꾸기, 조절기 용량 키우기.",
+          "**계통** — 저장 용기 묶음을 늘리거나 두 줄로 나눠 한쪽을 정비하는 동안 다른 쪽으로 공급.",
+          "**소프트웨어** — PLC 로직에 자동 전환·경보 추가(제어 팀과 함께).[7]",
+          "**절차** — 가동 체크리스트를 줄이거나 순서를 바꿔 준비 시간 단축.",
+          "개량 전후를 숫자(멈춘 시간, 준비 시간, 가스 소모)로 비교한다 {추론}."
+        ]
+      },
+      "how_far": "무엇을 고칠지 스스로 찾는 것까지가 이 줄입니다('Identify').[1] 최소선은 고장 기록을 모아 가장 자주 멈추는 곳 하나를 골라 고치고, 효과를 숫자로 보이는 것입니다 {추론}.",
+      "refs": [1, 2, 7],
+      "study": ["tia-portal"]
+    },
+    {
+      "section": "task",
+      "quote": "Collaborate with and develop relationships with production/build teams to anticipate fluids system needs and provide recommendations on process design for manufacturability.",
+      "short": "생산 팀이 무엇을 언제 필요로 할지 미리 알아내고, 만들기 쉬운 공정을 같이 짜는 일.",
+      "why": "공고는 시험 캠페인에 '실패 없이' 필요한 것을 대는 공급 계통이 있어야 한다고 적었습니다.[1] 생산 속도가 바뀌면 가스·액체 수요도 바뀌므로 미리 알아야 설비를 늘릴 시간이 생깁니다 {추론}.",
+      "actually": {
+        "items": [
+          "생산 일정(엔진 대수·부품 수)을 가스·액체 소모량으로 바꿔 보는 표를 만든다 {추론}.",
+          "새 시험대·새 공정이 생기기 전에 연결 지점, 압력, 청결 등급을 미리 합의한다.",
+          "공정 설계 조언 — 예: 매번 손으로 여닫는 퍼지(purge) 작업을 고정 배관·자동 밸브로 바꾸자고 제안.",
+          "같은 호손 부품 시험 팀은 필요한 자산·도구를 '일찍 요청'하라고 적었다 — 반대편에서 그 요청을 받는 자리다.[2]"
+        ]
+      },
+      "how_far": "생산 팀 회의에 들어가 다음 분기 수요를 숫자로 받아 오는 데까지입니다 {추론}.",
+      "refs": [1, 2],
+      "study": []
+    },
+    {
+      "section": "task",
+      "quote": "Work alongside and assist a skilled technician workforce in providing day-to-day ground systems support including testing, troubleshooting, maintenance, repair, and upgrades.",
+      "short": "숙련 기술자들과 매일 현장에서 시험·고장 찾기·정비·수리를 같이 하는 일.",
+      "why": "같은 호손 설비 쪽 기술자 공고는 '서비스가 계획 없이 멈추는 일이 0'이 되도록 예방 정비 지침을 만든다고 적었습니다.[8] 엔지니어는 그 기술자들과 나란히 일하며 판단을 돕습니다.[1]",
+      "actually": {
+        "items": [
+          "아침에 계통 상태(압력·액위·경보) 확인, 그날 시험에 필요한 공급 확인 {추론}.",
+          "고장 찾기 — 압력이 안 올라오면 조절기·필터 막힘·밸브 위치를 순서대로 좁힌다.",
+          "정비 — 기술자가 쓰는 작업 지시서·예방 정비 절차를 쓰고 고친다.[8]",
+          "작업 티켓을 열고 닫는 회사 시스템을 쓴다.[8]"
+        ]
+      },
+      "how_far": "직접 공구를 들기도 하지만, 엔지니어의 몫은 **원인 판단과 절차**입니다 {추론}. 최소선: 도면을 들고 기술자와 같은 자리에서 '어디를 잠그고 무엇을 확인할지'를 말할 수 있어야 합니다.",
+      "refs": [1, 8],
+      "study": ["nasa-pvs"]
+    },
+    {
+      "section": "task",
+      "quote": "Provide expertise, insight, and recommendations on pressurized components and safe operation of pressure systems to multiple teams across the company.",
+      "short": "회사 안 여러 팀에 압력 부품과 압력 계통을 안전하게 쓰는 법을 조언하는 사내 전문가 역할.",
+      "why": "부품 시험 팀은 에너지가 크고 위험한 시험을 늘 안전 규칙대로 돌려야 한다고 적었습니다.[2][3] 압력 계통의 안전 기준(배관 B31.3, 압력 용기 BPVC VIII, NASA 지상 압력 계통 기준)은 따로 공부가 필요한 영역이라 사내에 기준을 아는 사람이 필요합니다.[11][12][13]",
+      "actually": {
+        "items": [
+          "다른 팀이 만든 시험 장치의 설계 압력·안전밸브·배관 등급을 검토한다 {추론}.",
+          "**안전밸브(PRV) 크기** — 막힌 출구·화재 같은 경우에 넘치는 압력을 빼낼 만큼 큰지 계산(API 520 이 정유 쪽 표준 절차).[17]",
+          "**압력 시험 방법 고르기** — 물로 하는 수압 시험과 가스로 하는 공기압 시험은 위험이 크게 다르다(아래 예시). B31.3 은 두 시험을 따로 정한다.[11]",
+          "**산소·극저온 주의** — 산소 계통은 재질·청결을 따로 관리한다.[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 용기라도 가스로 시험하면 저장 에너지가 수백 배",
+          "body": "0.1m³ 용기를 설계 1,000psi 의 1.1배 질소와 1.5배 물로 채웠을 때 저장 에너지를 비교했습니다(가스는 단열 팽창, 물은 압축률로 계산). 직접 돌린 출력: `pneumatic 1,100 psi 0.1 m3: 1,346 kJ (~0.32 kg TNT) ; hydro 1,500 psi: 2.43 kJ ; ratio 554x`. 압력이 더 낮은 쪽이 훨씬 위험한 이유입니다.",
+          "lang": "python",
+          "code": "g=1.4; PSI=6894.757; pa=101325; V=0.1\npp=1100*PSI; ph=1500*PSI\nE_gas=pp*V/(g-1)*(1-(pa/(pp+pa))**((g-1)/g))\nE_w=ph**2*V/(2*2.2e9)\nprint(f\"pneumatic: {E_gas/1e3:,.0f} kJ ; hydro: {E_w/1e3:.2f} kJ ; ratio {E_gas/E_w:,.0f}x\")"
+        }
+      ],
+      "level": {
+        "basic": "설계 압력·최대 허용 압력(MAWP)·시험 압력의 차이, 안전밸브 설정",
+        "work": "B31.3 두께 식, BPVC VIII 용기 확인, 안전밸브 크기 계산, 저장 에너지로 차폐 거리 판단",
+        "team": "회사 여러 팀이 '이거 몇 psi 까지 돼요?'라고 물으러 오는 사람 — 공고의 사내 조언[1]"
+      },
+      "how_far": "기준 원문을 외우는 것이 아니라 **어느 기준의 어느 절을 봐야 하는지 알고 계산을 확인할 수 있는 수준**입니다 {추론}. 이 회사가 내부에서 쓰는 압력 안전 절차 이름은 공개 자료에서 찾지 못했습니다.",
+      "refs": [1, 2, 3, 11, 12, 13, 14, 17],
+      "study": ["asme-b313", "asme-bpvc8", "nasa-pvs", "api-520", "moss-pv"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor's degree in mechanical, chemical, or aerospace engineering",
+      "short": "기계·화공·항공 학사 — 유체·열을 정식으로 배운 전공이 필수.",
+      "why": "업무가 열전달·열역학·유체역학으로 설비를 계산하는 일이라[1] 이 세 전공이 그 과목을 필수로 배웁니다 {추론}. 같은 회사 시험대 설계 공고도 같은 세 전공을 먼저 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "열역학 · 유체역학 · 열전달 · 제어공학 · 재료역학 — 이 자리 계산의 바탕.",
+          "화공은 공정 설계·물질 수지, 기계는 배관·구조, 항공은 압축성 유동이 강점이 된다 {추론}."
+        ]
+      },
+      "how_far": "전공 이름보다 위 과목을 들었는지가 실질입니다 {추론}. 다른 전공이면 이 공고의 필수 조건을 못 채웁니다.[1]",
+      "refs": [1, 4],
+      "study": ["cengel-fluids", "cengel-thermo"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Experience with fluid dynamics, thermodynamics and/or process engineering",
+      "short": "유체역학·열역학·공정 설계 중 하나 이상을 실제로 써 본 경험.",
+      "why": "공고가 요구하는 용량 분석과 설비 설계가 이 세 분야로 이루어집니다.[1] 같은 회사 생산 유체 팀은 학생 프로젝트·인턴 경험도 인정한다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "학생 로켓·액체 엔진 동아리의 공급 계통 설계 {추론}.",
+          "화학 공장·반도체 공장의 가스·냉각수 설비 인턴 {추론}.",
+          "연구실의 열교환기·유동 실험 장치 제작 {추론}."
+        ]
+      },
+      "how_far": "면접에서 '내가 계산한 숫자 하나가 실제와 얼마나 맞았나'를 말할 수 있으면 충분한 출발선입니다 {추론}.",
+      "refs": [1, 5],
+      "study": ["mitx-thermofluids", "crane-tp410"]
+    },
+    {
+      "section": "qualification",
+      "quote": "General physical fitness is required for some work areas, hardware typically is built in tight quarters and physical dexterity is required, also the ability to lift heavy objects",
+      "short": "좁은 곳에서 손을 쓰고, 11kg(25파운드) 넘는 물건을 들 수 있는 체력.",
+      "why": "설비는 대개 좁은 공간에 지어지고 현장 지원이 매일 업무에 들어 있어서입니다.[1] 같은 호손 부품 시험 공고도 좁은 곳에서 굽히고 기어야 한다고 적었습니다.[3]",
+      "actually": {
+        "items": [
+          "25파운드 = 약 11.3kg — 작은 밸브 묶음, 고압 호스 뭉치, 가스 실린더를 옮기는 정도.",
+          "밸브 묶음(skid) 아래·배관 틈에서 피팅을 확인하는 일 {추론}."
+        ]
+      },
+      "how_far": "요건 자체입니다. 장애가 있으면 면접 과정의 합리적 편의를 회사에 요청할 수 있다고 공고가 적었습니다.[1]",
+      "refs": [1, 3],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Schedule varies depending on site operational needs, flexibility required",
+      "short": "시험 일정에 따라 근무 시간이 바뀐다 — 저녁·주말 대응을 각오.",
+      "why": "공고는 설비가 시험 캠페인을 '거의 끊김 없이' 받쳐야 한다고 적었습니다.[1] 같은 호손 설비 엔지니어·제어 엔지니어 공고도 필요하면 연장 근무·주말 근무를 요건으로 둡니다.[6][7]",
+      "actually": {
+        "items": [
+          "시험이 몰리는 주에는 이른 아침 가동·늦은 마감 {추론}.",
+          "설비가 멈추면 시험이 멈추므로 고장 때 호출 {추론}."
+        ]
+      },
+      "how_far": "교대 근무 공고는 아닙니다 — '현장 사정에 따라'입니다.[1] 얼마나 자주인지는 면접에서 묻는 것이 좋습니다 {추론}.",
+      "refs": [1, 6, 7],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national",
+      "short": "ITAR 때문에 미국 시민·영주권자·난민·망명자(또는 국무부 허가)만 지원 가능.",
+      "why": "로켓 추진 기술은 미국 수출 통제(ITAR) 대상이라, 미국 안이라도 외국인에게 기술 자료를 보여 주는 것이 수출로 취급됩니다.[22]",
+      "actually": {
+        "items": [
+          "공고가 적은 네 부류 — 시민·국민, 영주권자, 난민, 망명자 — 가 ITAR 의 '미국인'이다.[22]",
+          "그 밖에는 국무부 허가를 받을 수 있어야 한다고 적었다.[1]"
+        ]
+      },
+      "how_far": "한국 국적만으로는 지원 단계에서 걸립니다. 회사가 허가를 대신 받아 주는지는 공고에 없습니다 {추론}.",
+      "refs": [1, 22],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer",
+      "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 고용 평등 문구.",
+      "why": "미국 연방법이 이런 이유로 채용을 차별하는 것을 금지합니다.[23]",
+      "actually": {
+        "items": [
+          "공고는 능력·자격으로만 뽑는다고 적었다.[1]",
+          "지원자가 따로 준비할 것은 없다."
+        ]
+      },
+      "how_far": "자격 요건이 아니라 회사의 약속입니다.",
+      "refs": [1, 23],
+      "study": []
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities",
+      "short": "참전 군인·장애인 적극 고용 계획을 보고 싶거나 면접 편의가 필요하면 회사에 메일로 요청.",
+      "why": "연방 정부와 계약하는 회사는 장애인 고용 적극 조치 계획을 두어야 합니다.[24]",
+      "actually": {
+        "items": [
+          "공고 끝의 회사 메일 주소로 계획 사본·면접 편의를 요청한다.[1]"
+        ]
+      },
+      "how_far": "자격 요건이 아닙니다. 필요한 사람만 씁니다.",
+      "refs": [1, 24],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Strong desire and ability to learn quickly, adapt and innovate",
+      "short": "새 계통·새 기준을 빨리 익히고 바뀐 요구에 맞춰 설계를 고치는 태도.",
+      "why": "같은 회사 시험대 팀은 시험 일정에 맞춰 계획을 빠르게 바꾸고 설계한 장비가 그날 지어진다고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "어제 없던 시험 조건(더 높은 압력, 새 유체)이 오늘 요청으로 들어온다 {추론}.",
+          "처음 보는 부품의 사양서를 하루 안에 읽고 판단해야 한다 {추론}."
+        ]
+      },
+      "how_far": "면접에서는 짧은 시간에 처음 배운 것을 실제로 쓴 사례 하나를 묻는 경우가 많습니다 {추론}.",
+      "refs": [4],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Advanced degree in mechanical, aerospace or chemical engineering",
+      "short": "기계·항공·화공 석사 이상이면 우대 — 필수 아님.",
+      "why": "열·유체 해석을 더 깊게 다룬 사람이 용량 분석·극저온 설계에 바로 들어갈 수 있어서로 보입니다 {추론}. 같은 호손 설비 기계 엔지니어 공고도 석사를 우대로 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "열전달·극저온·압축성 유동 연구 경험이 직접 쓰인다 {추론}.",
+          "학위가 단계(Level) 배정에 반영될 수 있다 — 공고는 단계·기본급을 학력 등으로 정한다고 적었다.[1]"
+        ]
+      },
+      "how_far": "학사만으로도 지원 가능합니다.[1]",
+      "refs": [1, 6],
+      "study": ["flynn-cryo"]
+    },
+    {
+      "section": "preference",
+      "quote": "5+ years of hands-on experience working with cryogenic fluid systems in a professional setting or outside the classroom project team",
+      "short": "극저온 유체 계통을 직접 다뤄 본 5년 — 직장 또는 수업 밖 팀 프로젝트.",
+      "why": "이 자리의 핵심 설비가 극저온·고압 인프라이기 때문입니다.[1] 극저온은 식힘 중 끓음, 수축, 열 유입에 의한 증발 같은 상온에 없는 문제가 있습니다.[15]",
+      "actually": {
+        "items": [
+          "진공 단열 탱크·배관 운용, 액위·압력 관리.",
+          "식힘(chilldown) 절차 — 상온 배관에 액체를 처음 넣을 때 끓어오르며 압력이 튄다.",
+          "열 유입 → 증발량 → 안전밸브로 빠지는 가스 관리(아래 예시).",
+          "'수업 밖 팀 프로젝트'도 인정한다고 적어 학생 액체 로켓 팀 경험이 들어간다.[1]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "배관 100m 의 열 유입이 하루에 날리는 액체질소",
+          "body": "액체질소 증발 잠열 약 199kJ/kg 로 계산했습니다.[15] 직접 돌린 출력: `heat leak 1.0 W/m x 100 m = 100 W -> LN2 boil-off 43 kg/day` · `10.0 W/m x 100 m = 1000 W -> 434 kg/day`. 단열이 나빠진 배관 한 줄이 하루 수백 kg 을 날립니다 — 진공 단열이 왜 중요한지 숫자로 보입니다.",
+          "lang": "python",
+          "code": "hfg=199e3\nfor wpm,L in [(1.0,100),(10.0,100)]:\n    q=wpm*L\n    print(f\"{wpm} W/m x {L} m = {q:.0f} W -> {q/hfg*86400:,.0f} kg/day\")"
+        }
+      ],
+      "how_far": "우대 조건이라 5년이 없어도 지원할 수 있습니다.[1] 신입이면 학생 팀에서 액체질소를 실제로 다뤄 본 경험과 그때 겪은 문제를 숫자로 말할 수 있으면 좋습니다 {추론}.",
+      "refs": [1, 15],
+      "study": ["flynn-cryo", "nist-webbook"]
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated expertise designing and operating fluid systems",
+      "short": "유체 계통을 설계만이 아니라 직접 운영까지 해 본 경험.",
+      "why": "이 자리는 설계부터 가동·유지까지 맡습니다.[1] 같은 회사 시험대 팀도 장비를 운영하며 배운 것을 다시 설계에 넣으라고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "설계 때 정한 숫자(유량·압력)가 운영에서 맞았는지 비교해 본 경험.",
+          "운영하며 고친 설계 — 밸브 위치, 배수 지점, 계측 위치 {추론}."
+        ]
+      },
+      "how_far": "'설계했다'와 '돌려 봤다' 두 가지를 같은 장치로 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1, 4],
+      "study": ["crane-tp410"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience using and troubleshooting control systems for remote operations and instrumentation feedback",
+      "short": "원격으로 밸브를 조작하고 센서 값을 되먹임 받는 제어 계통을 써 보고 고쳐 본 경험.",
+      "why": "고압·극저온 계통은 사람이 가까이 가지 않고 원격으로 조작하는 것이 기본입니다 {추론}. 호손 설비 제어 팀은 생산·핵심 설비 관리를 위한 자동 제어를 처음부터 설계한다고 적었습니다.[7]",
+      "actually": {
+        "items": [
+          "제어실 화면(HMI)에서 밸브를 열고 압력 변환기 값이 따라오는지 본다.",
+          "값이 이상하면 센서 고장인지 실제 상태인지 가른다 — 같은 지점의 두 센서 비교 등 {추론}.",
+          "되먹임 제어 — 조절 밸브로 압력을 목표값에 맞추는 루프."
+        ]
+      },
+      "how_far": "제어 로직을 직접 짜는 것은 다음 줄(PLC)이고, 여기는 **쓰고 고장을 가르는** 수준입니다.[1]",
+      "refs": [1, 7],
+      "study": ["tia-portal"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience testing and operating with or around hazardous systems (high pressure, high energy, hazardous gases & fluids, etc.",
+      "short": "고압·고에너지·위험 가스 근처에서 시험·운전해 본 경험.",
+      "why": "이 설비가 높은 에너지의 시험을 받치고,[1] 호손 부품 시험 팀은 위험한 장치를 안전 규칙대로 운영하라고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "가압 중에는 정해진 거리 밖에서 원격으로만 조작 {추론}.",
+          "산소·불활성 가스 — 질소가 새면 산소 결핍, 산소가 새면 화재 위험.[14]",
+          "압력 시험 전 저장 에너지 계산으로 위험 구역을 정한다(업무 7번째 줄 예시)."
+        ]
+      },
+      "how_far": "안전 규칙을 '지켜 본' 경험이 출발선이고, 규칙을 '만들어 본' 경험이면 강점입니다 {추론}.",
+      "refs": [1, 2, 14],
+      "study": ["nasa-o2", "nasa-pvs"]
+    },
+    {
+      "section": "preference",
+      "quote": "PLC programming experience – Siemens preferred",
+      "short": "설비를 자동으로 돌리는 PLC 프로그램을 짜 본 경험 — 지멘스면 더 좋다.",
+      "why": "호손 설비 제어 팀이 지멘스 TIA Portal 로 PLC 를 짠다고 적었습니다.[7] 생산 유체 팀도 운전·제어 방식을 정하고 자동화 팀과 감시·제어를 넣으라고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**PLC** — 공장 설비를 제어하는 산업용 컴퓨터. 언어는 IEC 61131-3 표준(래더·구조화 텍스트 등)을 따른다.[18]",
+          "**TIA Portal** — 지멘스 PLC·화면(HMI)을 짜는 통합 도구.[19]",
+          "연동(interlock) — 배출 밸브가 닫혀 있고 압력이 한도 밑일 때만 가압 밸브를 열게 하는 로직(아래 예시)."
+        ]
+      },
+      "examples": [
+        {
+          "title": "가압 밸브 연동을 파이썬으로 흉내 내기",
+          "body": "래더의 직렬 접점은 AND 와 같습니다. 직접 돌린 출력: `(True, 1500, False) -> OPEN 허용` · `(False, 1500, False) -> 막음` · `(True, 2800, False) -> 막음` · `(True, 1500, True) -> 막음`. 실제 PLC 에서는 같은 식을 래더나 구조화 텍스트로 씁니다.[18]",
+          "lang": "python",
+          "code": "MAWP = 3000\ndef press_valve_permit(vent_closed, p, estop):\n    return vent_closed and p < 0.9 * MAWP and not estop\nfor case in [(True,1500,False),(False,1500,False),(True,2800,False),(True,1500,True)]:\n    print(case, '->', 'OPEN 허용' if press_valve_permit(*case) else '막음')"
+        }
+      ],
+      "how_far": "우대 조건입니다. 제어 전담 팀이 따로 있어[7] 이 자리는 **로직을 읽고 요구사항을 정확히 적어 주는 수준**이면 일이 됩니다 {추론}.",
+      "refs": [5, 7, 18, 19],
+      "study": ["iec-61131", "tia-portal"]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience using CAD capability for 3D modeling (NX, SolidWorks)",
+      "short": "NX·SolidWorks 로 배관·밸브 묶음을 3D 로 그려 본 경험.",
+      "why": "같은 회사 유체 공고들이 3D 모델·제작 도면을 담당자 일로 적었고,[5] 호손 설비 기계 엔지니어 공고도 NX 를 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "**NX** — 지멘스의 CAD/CAM 도구. 회사 공고들에 가장 자주 나온다.[20]",
+          "**SolidWorks** — 다쏘시스템의 3D CAD.[21]",
+          "밸브 묶음(skid) 배치, 배관 경로, 정비 공간 확인, 제작 도면."
+        ]
+      },
+      "how_far": "부품 하나를 그리는 수준보다 **조립품과 제작 도면**까지 뽑을 수 있으면 됩니다 {추론}.",
+      "refs": [5, 6, 20, 21],
+      "study": ["nx-docs", "solidworks"]
+    },
+    {
+      "section": "preference",
+      "quote": "Able to work well in an integrated collaborative team environment including daily interactions with technicians, engineers, and manager",
+      "short": "기술자·엔지니어·관리자와 매일 부딪히며 일하는 협업.",
+      "why": "업무 줄들이 기술자와 현장 지원, 여러 분야 팀 이끌기, 생산 팀과의 관계를 모두 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "아침 현장 회의에서 그날 작업 순서 합의 {추론}.",
+          "기술자가 찾은 문제를 설계 변경으로 바꿔 돌려주기."
+        ]
+      },
+      "how_far": "기술자의 의견을 받아 설계를 고친 사례 하나를 말할 수 있으면 됩니다 {추론}.",
+      "refs": [1],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Able to prioritize and execute tasks in a high-pressure, fast paced environment",
+      "short": "급한 일이 겹칠 때 무엇부터 할지 정하고 해내는 능력.",
+      "why": "설비가 멈추면 그 설비를 쓰는 시험이 모두 멈춥니다 {추론}. 같은 회사 시험대 팀도 짧은 마감과 긴장된 상황에서의 판단을 우대로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "고장 대응 vs 진행 중인 개량 프로젝트 — 시험 일정에 주는 영향으로 순서를 정한다 {추론}.",
+          "긴 납기 부품은 먼저 주문한다 {추론}."
+        ]
+      },
+      "how_far": "우선순위를 정한 기준을 말로 설명할 수 있으면 됩니다 {추론}.",
+      "refs": [4],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Self-motivated and directed with keen attention to detail",
+      "short": "시키지 않아도 움직이고, 피팅 하나·숫자 하나를 놓치지 않는 꼼꼼함.",
+      "why": "고압 계통에서는 작은 실수(잘못된 등급의 피팅, 단위 착오)가 큰 사고가 됩니다 — 업무 7번째 줄의 저장 에너지 예시처럼 {추론}. 같은 회사 시험대 팀도 세부와 다른 계통과의 상호작용을 보라고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "psi·psig·psia, gal·L, lb·kg 단위를 계산서마다 표기 {추론}.",
+          "도면과 실제 설치가 같은지 현장에서 확인 {추론}."
+        ]
+      },
+      "how_far": "자기 계산을 남이 검산할 수 있게 쓰는 습관이 최소선입니다 {추론}.",
+      "refs": [4],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Passion for advancing the commercial space industry and human spaceflight",
+      "short": "상업 우주·유인 우주 비행을 앞당기는 일에 대한 열정.",
+      "why": "회사는 사람이 화성에서 살 수 있게 하는 것을 목표로 적었고,[1] 부품 시험 쪽은 기체가 상업·유인 궤도 비행에 가까워질수록 시험 기준을 더 엄격히 한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "지원 동기 질문에서 이 설비가 어떤 비행 하드웨어 시험으로 이어지는지 말할 수 있으면 좋다 {추론}."
+        ]
+      },
+      "how_far": "태도 항목입니다. 우주 동아리·대회 경험이 있으면 그것으로 보입니다 {추론}.",
+      "refs": [1, 2],
+      "study": []
+    },
+    {
+      "section": "preference",
+      "quote": "Demonstrated ability to lead a multidisciplinary team of technicians and engineers",
+      "short": "기술자와 여러 분야 엔지니어로 된 팀을 이끌어 본 경험.",
+      "why": "업무 세 번째 줄이 여러 분야 팀을 이끌어 설비 프로젝트를 끝내는 일입니다.[1] 호손 부품 시험 공고도 직책 없이 동료를 조율하는 '비공식 리더십'을 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "역할 나누기, 날짜 정하기, 막힌 곳 풀기.",
+          "학생 팀의 계통 리드, 현장 프로젝트의 작업 반장 경험도 여기에 든다 {추론}."
+        ]
+      },
+      "how_far": "직책이 없어도 일정을 정하고 끝까지 책임진 경험이면 됩니다 {추론}.",
+      "refs": [1, 2],
+      "study": []
+    }
+  ],
+  "fit": {
+    "good": [
+      "학생 액체 로켓 팀에서 공급 계통(질소·액체산소)을 만들어 본 사람[1]",
+      "반도체·화학 공장 가스·냉각수 설비를 맡아 본 화공·기계 엔지니어 {추론}",
+      "손 계산으로 먼저 감을 잡고, 현장에서 직접 확인하고 싶은 사람[4][5]",
+      "PLC 를 조금이라도 다뤄 본 유체 엔지니어[7]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][22]",
+      "현장 사정에 따라 근무 시간이 바뀌고 체력 요건이 있다[1]",
+      "책상 해석만 하고 싶은 사람에게는 현장 비중이 크다[1]"
+    ]
+  },
+  "interview": [
+    {"q": "1m³ 질소 용기 묶음이 6,000psi 에서 시작할 때 2 lb/s 시험을 몇 초 버티나요?", "a": "이상기체로 쓸 수 있는 질량을 내고, 조절기 최소 공급 압력과 실제 기체 보정을 말하는지 본다.[1][15]"},
+    {"q": "압력 시험을 물로 할지 질소로 할지 어떻게 정하나요?", "a": "저장 에너지 차이와 B31.3 의 두 시험 방법.[11]"},
+    {"q": "상온 배관에 액체질소를 처음 흘리면 무슨 일이 생기나요?", "a": "식힘 동안의 끓음·압력 급등·수축, 열 유입에 의한 증발.[15]"},
+    {"q": "안전밸브 크기는 무엇을 기준으로 정하나요?", "a": "넘칠 수 있는 최악의 유량(막힌 출구·화재·조절기 고장)과 API 520 식 절차.[17]"},
+    {"q": "압력 변환기 값이 갑자기 0 이 됐습니다. 실제 압력이 빠진 건지 어떻게 가르나요?", "a": "원격 운전과 계측 되먹임 경험을 본다 — 다른 센서·유량·밸브 상태와 대조.[1][7]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "SpaceX 채용 · Ground Systems Engineer, Asset Engineering (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8931372002?gh_jid=8931372002", "kind": "posting", "date": "2026-11-04 게시 · 2026-12-16 수집", "note": "Greenhouse 공개 API 로 원문 확인 — 급여 범위·복지 문단 있음. 수집 데이터의 우대 칸에서 빠진 PLC 줄은 원문에 있다"},
+    {"n": 2, "title": "SpaceX 채용 · Propulsion Test Engineer (Raptor Components) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8900987002", "kind": "posting", "date": "2026-10-19 게시", "note": "Raptor 밸브·조절기·작동기 등 제어 부품을 극저온·고압 조건에서 압력·내압·누설·기능·열·진동 시험. 필요한 자산·도구를 일찍 요청, 비공식 리더십"},
+    {"n": 3, "title": "SpaceX 채용 · Test Engineer, Propulsion Components (Starship) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8716101002", "kind": "posting", "date": "2026-08-14 게시", "note": "부품 시험 조직 — 개발·인증·생산 수락 시험·고장 조사, 위험한 시험의 안전 운영. L1 $100k~130k · L2 $115k~160k"},
+    {"n": 4, "title": "SpaceX 채용 · Test Stand Design & Build Engineer (Structures/Fluid Systems) (McGregor, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8817336002", "kind": "posting", "date": "2026-09-17 게시", "note": "엔진·기체 시험대의 유체·기계 계통 — 분당 수천 갤런 극저온, 초당 수십 파운드 고압 가스, 손 계산 검증, ASME 배관·압력 용기"},
+    {"n": 5, "title": "SpaceX 채용 · Fluid Systems Engineer, Production (Starship) (Starbase, TX)", "url": "https://boards.greenhouse.io/spacex/jobs/8906243002", "kind": "posting", "date": "2026-10-21 게시", "note": "생산 유체 팀 — 손 계산으로 크기 잡고 시험으로 증명, 설계 검토·고장 모드 분석·운전 개념·3D·인계, 자동화 팀과 제어"},
+    {"n": 6, "title": "SpaceX 채용 · Mechanical Engineer (Facilities) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8910221002", "kind": "posting", "date": "2026-10-27 게시", "note": "본사 HVAC·압축 공기·배관 등 유체 계통 전문가. 석사·NX 우대, 연장·주말 근무. L1 $100k~130k · L2 $115k~160k"},
+    {"n": 7, "title": "SpaceX 채용 · Automation & Controls Engineer (Facilities) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8911675002", "kind": "posting", "date": "2026-10-26 게시", "note": "생산·핵심 설비 관리용 제어 계통을 처음부터. 지멘스 TIA Portal·Beckhoff PLC, HMI·SCADA. L1 $100k~130k · L2 $115k~160k"},
+    {"n": 8, "title": "SpaceX 채용 · Compressed Air Technician (Facilities) (Hawthorne, CA)", "url": "https://boards.greenhouse.io/spacex/jobs/8605112002", "kind": "posting", "date": "2026-06-23 게시", "note": "핵심 인프라 팀 — 계획 없는 서비스 중단 0 을 위한 예방 정비 지침, 작업 티켓"},
+    {"n": 9, "title": "SpaceX 채용 · Propulsion Fluids Analyst (Raptor Systems Engineering)", "url": "https://boards.greenhouse.io/spacex/jobs/8605143002", "kind": "posting", "date": "2026-12", "note": "호손 — L1 $100,000~$117,500 · L2 $115,000~$140,000(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 10, "title": "NASASpaceFlight · New Raptor Factory under construction at SpaceX McGregor amid continued engine testing", "url": "https://www.nasaspaceflight.com/2021/09/raptor-factor-testing-mcgregor/", "kind": "news", "date": "2021-09", "note": "Raptor 를 호손에서 조립해 맥그레거로 옮겨 시험해 왔다는 보도. 원문은 403 이라 검색 요약으로 확인"},
+    {"n": 11, "title": "ASME B31.3 Process Piping (2022) 차례", "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf", "kind": "reference", "note": "304.1.2 곧은 관 압력 설계, 345 누설 시험(수압·공기압 따로)"},
+    {"n": 12, "title": "ASME BPVC Section VIII Division 1 — 압력 용기 제작 규칙", "url": "https://asme.org/codes-standards/find-codes-standards/bpvc-viii-1-bpvc-section-viii-rules-construction-pressure-vessels-division-1", "kind": "reference"},
+    {"n": 13, "title": "NASA-STD-8719.17D · 지상 압력 용기·압력 계통 기준", "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/D/NASA-STD-871917D.pdf", "kind": "reference", "date": "2023"},
+    {"n": 14, "title": "NASA NSS 1740.15 · 산소·산소 계통 안전 기준", "url": "https://ntrs.nasa.gov/citations/19960021046", "kind": "reference", "date": "1996", "note": "재료 적합성·설계·세척(원리 설명용)"},
+    {"n": 15, "title": "NIST Chemistry WebBook · 유체 열물성", "url": "https://webbook.nist.gov/chemistry/fluid/", "kind": "reference", "note": "질소의 밀도·증발 잠열·실제 기체 물성"},
+    {"n": 16, "title": "Crane · Technical Paper 410 (Flow of Fluids)", "url": "https://cranecpe.com/brand/tp410/", "kind": "reference", "note": "배관·밸브·이음의 압력 손실 계산 핸드북"},
+    {"n": 17, "title": "API 520 Part I: 10th Edition — Sizing, Selection, and Installation of Pressure-Relieving Devices", "url": "https://api.org/products-and-services/standards/important-standards-announcements/520parti", "kind": "reference", "note": "정유 설비 안전밸브 크기·선정 절차"},
+    {"n": 18, "title": "IEC 61131-3:2013 · Programmable controllers — Part 3: Programming languages", "url": "https://webstore.iec.ch/en/publication/4552", "kind": "reference"},
+    {"n": 19, "title": "Siemens · Totally Integrated Automation Portal", "url": "https://www.siemens.com/global/en/products/automation/industry-software/automation-software/tia-portal.html", "kind": "reference"},
+    {"n": 20, "title": "Siemens · NX", "url": "https://plm.sw.siemens.com/en-US/nx/", "kind": "reference"},
+    {"n": 21, "title": "Dassault Systèmes · SOLIDWORKS", "url": "https://www.3ds.com/products/solidworks", "kind": "reference"},
+    {"n": 22, "title": "22 CFR 120.62 · ITAR '미국인(U.S. person)' 정의", "url": "https://www.law.cornell.edu/cfr/text/22/120.62", "kind": "reference"},
+    {"n": 23, "title": "EEOC · Prohibited Employment Policies/Practices", "url": "https://www.eeoc.gov/prohibited-employment-policiespractices", "kind": "reference"},
+    {"n": 24, "title": "U.S. DOL OFCCP · Section 503", "url": "https://www.dol.gov/agencies/ofccp/section-503", "kind": "reference", "note": "연방 계약 회사의 장애인 고용 적극 조치"},
+    {"n": 25, "title": "California Labor Code § 432.3", "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3", "kind": "reference", "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 26, "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D", "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html", "kind": "company", "date": "2022", "note": "주소 1 Rocket Road, Hawthorne(같은 회사 다른 풀이에서 가져옴)"},
+    {"n": 27, "title": "The Center for Land Use Interpretation · Space X Headquarters, California", "url": "https://clui.org/ludb/site/space-x-headquarters", "kind": "reference", "note": "호손 공항 동쪽 끝 건물 무리(같은 회사 다른 풀이에서 가져옴)"}
+  ],
+  "caveat": "Asset Engineering 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 호손의 부품 시험·설비 공고, 그리고 다른 사업장의 유체 계통 공고입니다. 이 설비가 호손의 어느 시험(Raptor 부품·스타십 부품)을 주로 먹이는지는 공고가 '여러 프로그램'이라고만 적어 확인하지 못했습니다. Raptor 를 호손에서 조립해 맥그레거에서 시험해 왔다는 보도[10]는 2021년 것이라 지금 나뉨과 다를 수 있습니다. 압력·극저온 안전은 ASME·NASA·API 공개 기준으로 '보통 이런 것'을 보였고 이 팀의 내부 절차인지는 확인하지 않았습니다. 예시 계산의 용기 크기·유량·열 유입은 예시값입니다.",
+  "resources": [
+    {"id": "cengel-fluids", "title": "유체역학 (Fluid Mechanics: Fundamentals and Applications 번역)", "by": "Yunus A. Çengel · John M. Cimbala · 김내현 외 공역 · McGraw-Hill Korea · 2006", "kind": "book", "lang": "ko", "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=Cengel%20%EC%9C%A0%EC%B2%B4%EC%97%AD%ED%95%99", "why": "필수 요건 '유체역학 경험'의 바탕 — 관 마찰 손실·압축성 유동(막힌 흐름)을 한국어로 다시 다진다. 서점 검색 링크(현재 판은 확인 못 함)."},
+    {"id": "cengel-thermo", "title": "열역학 (Thermodynamics: An Engineering Approach 번역, 8판)", "by": "Yunus A. Çengel · Michael A. Boles · McGraw-Hill Education Korea · 2016", "kind": "book", "lang": "ko", "level": "입문", "url": "https://search.kyobobook.co.kr/search?keyword=Cengel%20%EC%97%B4%EC%97%AD%ED%95%99", "why": "용량 분석에 쓰는 기체 상태식·에너지 수지·상변화를 정리한다. 서점 검색 링크."},
+    {"id": "mitx-thermofluids", "title": "Thermal-Fluids Engineering 1: Basics of Thermodynamics and Hydrostatics", "by": "MITx", "kind": "course", "lang": "en", "free": true, "level": "입문", "url": "https://openlearning.mit.edu/courses-programs/mitx-courses/thermal-fluids-engineering-1-basics-thermodynamics-and-hydrostatics", "why": "MIT 2.005 앞부분의 무료 강의 — 열·유체 감을 문제 풀이로 다시 잡는다."},
+    {"id": "crane-tp410", "title": "Flow of Fluids Through Valves, Fittings and Pipe (TP-410)", "by": "Crane Co.", "kind": "book", "lang": "en", "level": "실무", "url": "https://cranecpe.com/brand/tp410/", "why": "업무 둘째 줄의 관 크기·압력 손실 계산 — 밸브·이음 손실계수 표를 실무에서 그대로 쓴다."},
+    {"id": "flynn-cryo", "title": "Cryogenic Engineering, Revised and Expanded (2판)", "by": "Thomas M. Flynn · CRC Press", "kind": "book", "lang": "en", "level": "심화", "url": "https://www.routledge.com/Cryogenic-Engineering-Revised-and-Expanded/Flynn/p/book/9780367578169", "why": "우대 '극저온 계통 5년'에 가까워지는 길 — 단열·열 유입·저장·이송·안전을 한 권으로."},
+    {"id": "nist-webbook", "title": "NIST Chemistry WebBook — Thermophysical Properties of Fluid Systems", "by": "NIST", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://webbook.nist.gov/chemistry/fluid/", "why": "질소·산소·헬륨의 실제 기체 물성 — 고압 용량 계산을 이상기체에서 실제 값으로 바로잡는다."},
+    {"id": "asme-b313", "title": "ASME B31.3 Process Piping", "by": "ASME", "kind": "doc", "lang": "en", "level": "실무", "url": "https://www.asme.org/getmedia/2d6bec7b-1177-4ee1-82ea-e5d5a86abab7/B31-3_2022_ToC.pdf", "why": "배관 두께·재질·누설 시험의 기준 — 사내 압력 계통 조언(업무 마지막 줄)의 바탕. 링크는 차례(본문은 유료)."},
+    {"id": "asme-bpvc8", "title": "BPVC Section VIII — Rules for Construction of Pressure Vessels, Division 1", "by": "ASME", "kind": "doc", "lang": "en", "level": "심화", "url": "https://asme.org/codes-standards/find-codes-standards/bpvc-viii-1-bpvc-section-viii-rules-construction-pressure-vessels-division-1", "why": "저장 용기·탱크의 설계·검사 기준 — 압력 부품 조언에서 용기 쪽."},
+    {"id": "moss-pv", "title": "Pressure Vessel Design Manual (4판)", "by": "Dennis R. Moss · Michael M. Basic · Butterworth-Heinemann · 2012", "kind": "book", "lang": "en", "level": "심화", "url": "https://shop.elsevier.com/books/pressure-vessel-design-manual/moss/978-0-12-387000-1", "why": "BPVC 를 손 계산 절차로 풀어 둔 책 — 용기 검토를 직접 해 볼 때."},
+    {"id": "nasa-pvs", "title": "NASA-STD-8719.17D — Ground-Based Pressure Vessels and Pressurized Systems", "by": "NASA · 2023", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://standards.nasa.gov/sites/default/files/standards/NASA/D/NASA-STD-871917D.pdf", "why": "지상 압력 계통을 인증·관리하는 방법 — 우주 쪽 지상 설비가 압력 안전을 어떻게 문서로 다루는지 본보기."},
+    {"id": "nasa-o2", "title": "Safety Standard for Oxygen and Oxygen Systems (NSS 1740.15)", "by": "NASA · 1996", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://ntrs.nasa.gov/citations/19960021046", "why": "우대 '위험 가스' — 산소 계통의 재질·청결·설계 원리."},
+    {"id": "api-520", "title": "API 520 Part I — Sizing, Selection, and Installation of Pressure-Relieving Devices (10판)", "by": "American Petroleum Institute", "kind": "doc", "lang": "en", "level": "심화", "url": "https://api.org/products-and-services/standards/important-standards-announcements/520parti", "why": "안전밸브 크기 계산 절차 — 압력 계통 조언에서 가장 자주 묻는 질문에 답하는 기준(유료)."},
+    {"id": "iec-61131", "title": "IEC 61131-3:2013 Programmable controllers — Part 3: Programming languages", "by": "IEC", "kind": "doc", "lang": "en", "level": "실무", "url": "https://webstore.iec.ch/en/publication/4552", "why": "우대 'PLC 프로그래밍' — 래더·구조화 텍스트 등 PLC 언어의 표준(유료)."},
+    {"id": "tia-portal", "title": "Totally Integrated Automation Portal (TIA Portal)", "by": "Siemens", "kind": "doc", "lang": "en", "level": "실무", "url": "https://www.siemens.com/global/en/products/automation/industry-software/automation-software/tia-portal.html", "why": "'지멘스 우대'의 그 도구 — 호손 설비 제어 팀이 쓰는 PLC·HMI 통합 개발 환경."},
+    {"id": "nx-docs", "title": "Siemens NX", "by": "Siemens", "kind": "doc", "lang": "en", "level": "실무", "url": "https://plm.sw.siemens.com/en-US/nx/", "why": "우대 CAD 의 첫째 — 회사 기계·유체 공고에 가장 자주 나오는 도구."},
+    {"id": "solidworks", "title": "SOLIDWORKS", "by": "Dassault Systèmes", "kind": "doc", "lang": "en", "level": "입문", "url": "https://www.3ds.com/products/solidworks", "why": "우대 CAD 의 둘째 — 학생판으로 배관 조립품·도면 연습을 시작하기 쉽다."}
+  ],
+  "study_path": [
+    {"title": "열·유체 손 계산 다지기", "time": "2~3주", "goal": "기체 용량·관 압력 손실·막힌 흐름을 손으로 계산할 수 있다.", "resources": ["cengel-fluids", "cengel-thermo", "mitx-thermofluids"], "task": "가상의 시험대가 질소 2 lb/s 를 10분 쓴다고 놓고, 용기 묶음 크기·조절기 최소 압력·공급 배관 지름을 스프레드시트나 파이썬으로 정한다. 이상기체 결과를 NIST 실제 기체 값으로 다시 계산해 차이를 적는다."},
+    {"title": "배관·밸브 실무 계산", "time": "2주", "goal": "밸브·이음이 섞인 실제 경로의 압력 손실과 오리피스 크기를 정할 수 있다.", "resources": ["crane-tp410", "nist-webbook"], "task": "1단계 공급 계통의 P&ID 를 그리고(용기 → 필터 → 조절기 → 차단 밸브 → 오리피스 → 시험대), 각 부품의 손실을 TP-410 방식으로 더한 계산서 한 장을 쓴다."},
+    {"title": "압력 안전 기준", "time": "2~3주", "goal": "배관 두께·시험 압력·안전밸브 크기를 기준 절차대로 확인할 수 있다.", "resources": ["asme-b313", "nasa-pvs", "api-520", "moss-pv"], "task": "2단계 계통의 설계 압력을 정하고 B31.3 식으로 배관 두께를 확인한 뒤, 수압·공기압 시험의 저장 에너지를 계산해 어느 쪽으로 시험할지 근거를 적는다. 조절기 고장 때 넘치는 유량으로 안전밸브 크기를 잡아 본다."},
+    {"title": "극저온 다루기", "time": "2주", "goal": "열 유입·증발량·식힘 절차를 설명하고 숫자로 보일 수 있다.", "resources": ["flynn-cryo", "nasa-o2"], "task": "액체질소 탱크에서 시험대까지 50m 배관을 놓고 단열 방식별 열 유입과 하루 증발량, 처음 식힐 때 드는 액체 양을 계산한다. 식힘 → 가압 → 첫 흐름 가동 체크리스트를 쓴다."},
+    {"title": "제어와 CAD (선택)", "time": "계속", "goal": "연동 로직을 요구사항으로 적고, 밸브 묶음을 3D 로 그릴 수 있다.", "resources": ["iec-61131", "tia-portal", "nx-docs", "solidworks"], "task": "3단계 계통의 가압·배출 연동 조건을 표로 정리하고 파이썬이나 PLC 시뮬레이터로 흉내 낸다. 밸브 묶음을 CAD 로 그려 정비 공간이 나오는지 확인한다."}
+  ],
+  "pay": {
+    "summary": "공고 표기 기본급 **Level 1 $105,000~$140,000 · Level 2 $120,000~$170,000** — 같은 호손 설비·부품 시험 엔지니어 자리보다 하한이 $5,000 높다",
+    "rows": [
+      {"label": "공고 표기 기본급 Level 1(하한~상한)", "value": "$105,000 ~ $140,000", "amount": 14438, "basis": "공고 · 2026년", "note": "단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다. 막대는 하한을 1달러 1,375원으로 바꾼 길이 [1]"},
+      {"label": "공고 표기 기본급 Level 2(하한~상한)", "value": "$120,000 ~ $170,000", "amount": 16500, "basis": "공고 · 2026년", "note": "다음 단계. 막대는 하한 [1]"},
+      {"label": "같은 회사 Mechanical Engineer (Facilities) · 호손", "value": "L1 $100,000 ~ $130,000 · L2 $115,000 ~ $160,000", "amount": 13750, "peer": true, "basis": "공고 · 2026년", "note": "본사 HVAC·압축 공기·배관 유체 계통 자리. 막대는 L1 하한 [6]"},
+      {"label": "같은 회사 Automation & Controls Engineer (Facilities) · 호손", "value": "L1 $100,000 ~ $130,000 · L2 $115,000 ~ $160,000", "amount": 13750, "peer": true, "basis": "공고 · 2026년", "note": "같은 본사 설비 제어 자리. 막대는 L1 하한 [7]"},
+      {"label": "같은 회사 Test Engineer, Propulsion Components (Starship) · 호손", "value": "L1 $100,000 ~ $130,000 · L2 $115,000 ~ $160,000", "amount": 13750, "peer": true, "basis": "공고 · 2026년", "note": "이 설비를 쓰는 쪽인 부품 시험 자리. 막대는 L1 하한 [3]"},
+      {"label": "같은 회사 Propulsion Fluids Analyst (Raptor) · 호손", "value": "L1 $100,000 ~ $117,500 · L2 $115,000 ~ $140,000", "amount": 13750, "peer": true, "basis": "공고 · 2026년", "note": "엔진 유체 해석 자리. 막대는 L1 하한 [9]"},
+      {"label": "주식·장기 보상", "value": "금액 없음", "basis": "공고 · 2026년", "note": "회사 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적었다 [1]"}
+    ],
+    "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 범위가 공개돼 있습니다 [25]. 같은 호손의 설비·부품 시험 엔지니어 자리는 L1 하한이 $100,000 이고[3][6][7], 이 자리는 $105,000 입니다 [1]. 우대 조건에 극저온 5년·팀 이끌기가 있어 경력자를 염두에 둔 범위로 보입니다 {추론}. 회사 전체 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "주식·장기 보상", "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"},
+      {"name": "직원 주식 구매(ESPP)", "detail": "회사 주식을 할인된 값에 살 수 있다"},
+      {"name": "건강보험", "detail": "의료·안과·치과 보장"},
+      {"name": "퇴직연금", "detail": "401(k) 제도"},
+      {"name": "보험", "detail": "단기·장기 장애 보험, 생명 보험"},
+      {"name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직, 회사 정책에 따른 유급 병가"},
+      {"name": "그 밖", "detail": "여러 할인과 혜택"}
+    ],
+    "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-16 Greenhouse API 로 확인) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+  },
+  "location": {
+    "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+    "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+    "postal": "90250",
+    "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+    "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [27]",
+    "note": "주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [26]. 공고 근무지는 'Hawthorne, CA'다 [1]. 이 설비가 본사 건물 안 어디에 있는지는 공개 자료에 없다 {추론}."
+  },
+  "updated_at": "2026-12-16"
+}
