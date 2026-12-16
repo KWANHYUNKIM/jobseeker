@@ -1,0 +1,1084 @@
+{
+ "id": "spacex-security-detection-engineering",
+ "company": "SpaceX",
+ "role": "Security Engineer (Detection Engineering)",
+ "team": "보안 운영 · 블루팀(탐지 엔지니어링)",
+ "jobs": [
+  "ats-greenhouse:spacex:8959556002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "SpaceX 보안관제센터(SOC)가 **무엇을 잡을지 정하는 탐지 규칙·자동화·로그 파이프라인**을 만들고, 위험한 시스템에서 안 보이는 빈칸을 찾아 메우는 블루팀 엔지니어입니다.[1]",
+  "env": "회사는 첨단 기술을 노리는 정교한 공격자의 표적이라고 스스로 적었고[1], 같은 블루팀의 다른 공고는 이 환경이 로켓 발사와 우주선 조종에 쓰인다고 했습니다.[2] 직접 만든 도구를 쿠버네티스에서 멈추지 않게 운영하는 일도 따라옵니다.[1]",
+  "oneline": "경보를 '받는' 분석가가 아니라 경보를 '만드는' 개발자. 코딩·로그·공격 기법 지식이 같이 필요합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Build and improve existing security detection mechanisms and automation frameworks that directly drive what the Security Operations Center detects.",
+   "short": "보안관제센터(SOC)가 '무엇을 잡을지'를 정하는 탐지 규칙과 그 규칙을 돌리는 자동화를 만들고 고치는 일.",
+   "why": "공고는 SpaceX 가 첨단 기술을 노리는 정교한 공격자의 표적이라고 적고, 이 자리를 보안 운영 블루팀(방어 팀)에서 공격자를 잡을 도구와 데이터 전달 장치를 만드는 사람으로 소개합니다.[1] 같은 내용의 블루팀 공고(호손·레드먼드)는 이 환경이 **로켓을 쏘고 우주선을 조종하는 데 쓰인다**고 덧붙였습니다.[2][4]",
+   "actually": {
+    "intro": "공고 소개 문단이 예로 든 일과, 탐지 엔지니어링에서 보통 하는 일입니다.",
+    "items": [
+     "**탐지 규칙** — SIEM(로그를 모아 규칙으로 공격을 찾는 시스템)에 '이런 로그 조합이면 경보'를 쓴다. 제품에 매이지 않는 Sigma 형식으로 쓰고 제품 문법으로 바꾸는 방식이 흔하다.[11]",
+     "**규칙 문서** — 규칙마다 목표·ATT&CK 기법 번호·사각지대·오탐·검증 방법을 적는다. Palantir 가 공개한 ADS 틀이 이 칸들을 정해 두었다.[10][9]",
+     "**분류 시간 줄이기** — 경보가 뜨면 계정 정보·자산 담당자·과거 경보를 자동으로 붙여 사람이 볼 시간을 줄인다. 공고가 '분류 시간을 낮추는 자동화'를 직접 예로 들었다.[1]",
+     "**데이터 붙이기** — 새 데이터셋을 끌어오거나 기존 로그를 보강하는 서비스.[1]",
+     "**도구가 안 죽게** — 직접 만든 탐지 도구가 멈추면 그동안 아무것도 못 잡는다. 공고는 '최대 가동 시간'을 위한 회복력을 따로 적었다.[1]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "탐지 하나가 경보가 되어 처리되기까지(SpecterOps 의 '충실도 깔때기')[34]",
+     "steps": [
+      "수집 · 로그를 모은다",
+      "탐지 · 규칙이 후보를 고른다",
+      "분류 · 진짜 같은가 가린다",
+      "조사 · 무슨 일이 있었나",
+      "대응 · 막고 고친다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "경보를 처리하는 사람(분석가)보다 **경보를 만드는 장치**를 만드는 쪽입니다. 규칙 하나를 '쓰고 끝'이 아니라 시험하고, 오탐을 줄이고, 문서로 남겨 SOC 가 믿고 쓰게 하는 데까지입니다. {추론} 탐지를 요구 → 개발 → 시험 → 운영의 수명 주기로 다루는 실무서도 같은 순서를 씁니다.[33]",
+   "refs": [
+    1,
+    2,
+    4,
+    9,
+    10,
+    11,
+    33,
+    34
+   ],
+   "study": [
+    "ptde",
+    "ads",
+    "sigma",
+    "attack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Engage with relevant owners of high-risk systems and services to identify and prioritize detection gaps.",
+   "short": "위험이 큰 시스템의 담당자를 찾아가 '여기서 무슨 일이 나면 우리가 볼 수 있나'를 따지고, 안 보이는 곳부터 순서를 매기는 일.",
+   "why": "탐지 규칙은 로그가 들어와야 돕니다. 시스템마다 어떤 로그를 남기는지는 그 시스템 담당자가 압니다. 미국·호주 등 정부 기관 공동 지침은 **중요 자산부터 로그 정책을 세우고** 중앙에서 모아 상관 분석하라고 권합니다.[35]",
+   "actually": {
+    "items": [
+     "**위험한 시스템 고르기** — 공격자가 노릴 기술 자료가 있는 곳, 장악되면 다른 곳까지 가는 곳(빌드·인증·원격 접속). {추론}",
+     "**빈칸 표** — 시스템 × 필요한 로그(로그인·프로세스 실행·네트워크·DNS) 표에 지금 들어오는 것을 표시한다(아래 예).",
+     "**기법 기준 빈칸** — ATT&CK 기법마다 어떤 데이터 소스가 있어야 보이는지 정리돼 있어, '이 기법은 이 로그가 없어 못 본다'로 말할 수 있다.[9][27]",
+     "**순서 매기기** — 위험 × 빠진 로그 수 같은 간단한 점수로 먼저 할 일을 고른다. 실제 가중치는 팀마다 다르다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "탐지 빈칸 표에 점수 매기기",
+     "body": "가상 시스템 넷. 위험도(1~3) × 빠진 로그 수로 줄을 세웁니다(직접 돌린 출력). 점수 규칙은 설명용 예시입니다. {추론}",
+     "lang": "python",
+     "code": "# 탐지 빈칸 표 — 중요 시스템 × 꼭 필요한 로그\nneed = {\"process\": \"프로세스 실행\", \"auth\": \"로그인\", \"net\": \"네트워크 연결\", \"dns\": \"DNS 질의\"}\nsystems = {  # 시스템: (위험도 1~3, 지금 SIEM에 들어오는 로그)\n    \"빌드 서버\": (3, {\"auth\", \"process\"}),\n    \"설계 파일 저장소\": (3, {\"auth\"}),\n    \"사내 위키\": (1, {\"auth\", \"net\", \"dns\"}),\n    \"VPN 게이트웨이\": (2, {\"auth\", \"net\"}),\n}\nrows = []\nfor name, (risk, have) in systems.items():\n    missing = [need[k] for k in need if k not in have]\n    rows.append((risk * len(missing), name, risk, missing))\nfor score, name, risk, missing in sorted(rows, reverse=True):\n    print(f\"{score:2}점  {name}  위험 {risk}  빠진 로그: {', '.join(missing) or '없음'}\")\n#  9점  설계 파일 저장소  위험 3  빠진 로그: 프로세스 실행, 네트워크 연결, DNS 질의\n#  6점  빌드 서버  위험 3  빠진 로그: 네트워크 연결, DNS 질의\n#  4점  VPN 게이트웨이  위험 2  빠진 로그: 프로세스 실행, DNS 질의\n#  1점  사내 위키  위험 1  빠진 로그: 프로세스 실행"
+    }
+   ],
+   "how_far": "로그를 켜는 결정과 작업은 시스템 담당자가 하고, 이 자리는 **왜 그 로그가 필요한지 설명하고 우선순위를 정해 요청하는** 쪽입니다. 남의 팀을 설득하는 일이라 기술만큼 말이 중요합니다. {추론}",
+   "refs": [
+    9,
+    27,
+    35
+   ],
+   "study": [
+    "cisa-logging",
+    "attack"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Investigate anomalous or suspicious behavior in the environment as it is identified in the detection engineering process.",
+   "short": "규칙을 만들고 시험하다 이상한 움직임이 보이면, 그게 진짜 공격인지 직접 파고드는 일.",
+   "why": "새 규칙을 과거 로그에 돌려 보면 처음 보는 행동이 걸립니다. 공고는 그때 그 행동을 조사하는 것까지 이 자리의 일로 적었고, 사고가 나면 블루팀의 대응과 빈칸 메우기를 돕는다고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "**오탐인가** — 배포 스크립트·관리 도구가 공격처럼 보이는 일이 많다. 누가, 언제부터, 왜 하는지 담당자에게 묻는다.",
+     "**진짜면** — 같은 계정·같은 장비의 앞뒤 로그를 시간순으로 엮고 사고 대응 절차로 넘긴다. NIST 800-61 이 이 흐름의 기준이다.[12]",
+     "**규칙에 되먹이기** — 오탐이면 예외를 이유와 함께 규칙 문서의 '오탐' 칸에 적는다.[10]"
+    ]
+   },
+   "how_far": "본격적인 사고 대응을 혼자 이끄는 자리는 아니고, 탐지 과정에서 걸린 것을 '진짜/아님'으로 가려 넘기는 데까지로 읽힙니다. {추론}",
+   "refs": [
+    1,
+    10,
+    12
+   ],
+   "study": [
+    "nist-61",
+    "ptde"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in adversary emulation activities to identify detection gaps in the environment.",
+   "short": "실제 공격자가 쓰는 기법을 우리 환경에서 흉내 내 보고, 경보가 안 뜨는 빈칸을 찾는 일.",
+   "why": "규칙이 있다고 잡히는 것은 아닙니다. 기법을 실제로 실행해 봐야 로그가 남는지, 규칙이 맞는지 알 수 있습니다. 같은 블루팀 공고들도 같은 줄을 둡니다.[2][4]",
+   "actually": {
+    "items": [
+     "**작은 시험** — Atomic Red Team 처럼 ATT&CK 기법 하나씩을 짧게 실행하는 공개 시험 모음을 돌린다.[16]",
+     "**흐름 시험** — MITRE CALDERA 같은 도구로 여러 기법을 이어 공격자처럼 움직여 본다.[17]",
+     "**결과 표** — 기법 × (경보/로그만 남음/안 보임)을 적고, '안 보임'은 빈칸 목록으로(아래 예).[9]",
+     "**레드팀과 같이** — 공격을 맡는 팀이 실행하고 이 자리는 화면에서 무엇이 보였나를 기록하는 방식이 흔하다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "흉내 낸 기법을 규칙에 넣어 빈칸 찾기",
+     "body": "가상 규칙 둘과 흉내 낸 기법 셋. 4732 는 Windows 의 '보안 그룹에 구성원 추가' 이벤트[20], 10 은 Sysmon 의 '다른 프로세스 메모리 접근' 이벤트입니다[19]. LSASS(로그인 정보를 쥔 Windows 프로세스) 덤프는 자격 증명 탈취 기법입니다[18](직접 돌린 출력).",
+     "lang": "python",
+     "code": "# 규칙이 실제로 잡는지 시험 — 공격 흉내 결과를 규칙에 넣어 본다\nrules = {\n    \"R1 관리자 그룹 추가\": lambda e: e[\"event\"] == 4732 and e.get(\"group\") == \"Administrators\",\n    \"R2 LSASS 메모리 접근\": lambda e: e[\"event\"] == 10 and e.get(\"target\", \"\").lower().endswith(\"lsass.exe\"),\n}\nemulated = [  # (ATT&CK 기법, 흉내 낸 행동이 남긴 이벤트)\n    (\"T1098 계정 조작\", {\"event\": 4732, \"group\": \"Administrators\"}),\n    (\"T1003.001 LSASS 덤프\", {\"event\": 10, \"target\": \"C:\\\\Windows\\\\System32\\\\lsass.exe\"}),\n    (\"T1053.005 예약 작업\", {\"event\": 4698, \"task\": \"\\\\Updater\"}),\n]\nfor tech, ev in emulated:\n    hit = [n for n, r in rules.items() if r(ev)]\n    print(f\"{tech} -> {'탐지: ' + hit[0] if hit else '빈칸 (맞는 규칙 없음)'}\")\n# T1098 계정 조작 -> 탐지: R1 관리자 그룹 추가\n# T1003.001 LSASS 덤프 -> 탐지: R2 LSASS 메모리 접근\n# T1053.005 예약 작업 -> 빈칸 (맞는 규칙 없음)"
+    }
+   ],
+   "how_far": "공격 도구를 직접 개발할 필요는 없고, 공개 시험 모음을 안전하게 돌리고 결과를 빈칸 목록과 새 규칙으로 바꾸는 데까지입니다. 실제 환경에서 돌리는 범위·시간은 사전에 승인받습니다. {추론}",
+   "refs": [
+    2,
+    4,
+    9,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "atomic",
+    "caldera",
+    "attack"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in security engineering, computer science, cyber security, engineering, math, or other STEM discipline; OR 2+ years of professional experience in incident response, security operations, or security engineering role and high school diploma or equivalency certificate in lieu of a degree.",
+   "short": "보안·컴퓨터·공학·수학 등 이공계 학사, 또는 학위 대신 고졸 + 사고 대응·보안관제·보안 엔지니어링 경력 2년.",
+   "why": "같은 회사 블루팀 공고들과 같은 문턱입니다.[2][4] 같은 회사 기밀망 IT 보안 공고는 학위 대신 4년을 요구해[5], 이 자리가 더 낮은 쪽입니다.",
+   "how_far": "학위가 있으면 이 줄은 끝입니다. 신입도 지원할 수 있는 문장이라, 실제 차이는 다음 줄의 코딩과 우대사항에서 납니다. {추론}",
+   "refs": [
+    2,
+    4,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with any modern programming language, including but not limited to: Python, Go, C++, Rust.",
+   "short": "Python·Go·C++·Rust 중 하나로 실제 프로그램을 짜 본 경험 — 탐지 도구와 데이터 파이프라인을 직접 만들기 때문.",
+   "why": "공고가 이 자리의 산출물을 '도구와 데이터 전달 장치', '새 데이터셋을 끌어오는 서비스'라고 적었습니다.[1] 스크립트 몇 줄이 아니라 계속 도는 서비스를 만든다는 뜻입니다. {추론}",
+   "level": {
+    "basic": "로그 파일·JSON 을 읽어 걸러 내고 표로 낸다",
+    "work": "API 에서 데이터를 받아 정규화해 SIEM 에 넣는 서비스를 테스트와 함께 쓴다",
+    "team": "그 서비스를 쿠버네티스에서 멈추지 않게 운영하고, 규칙을 코드처럼 검토·배포한다"
+   },
+   "actually": {
+    "items": [
+     "**파싱** — 제각각인 로그를 정규식·JSON 으로 읽는다(우대 'ETL' 줄의 예).",
+     "**API 붙이기** — 자산 목록·계정 정보·위협 정보를 받아 경보에 붙인다.[1]",
+     "**규칙을 코드로** — 규칙 파일을 저장소에 두고, 바꿀 때 자동 시험을 돌린다. {추론}"
+    ]
+   },
+   "how_far": "언어는 아무거나 됩니다. 면접에서 '로그를 받아 무엇을 만들었나'를 코드로 설명할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ptde"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to work extended hours and weekends as needed.",
+   "short": "필요하면 야근·주말 근무도 한다는 조건 — 사고와 공격은 근무 시간을 가리지 않아서.",
+   "why": "같은 회사 보안 공고 대부분에 같은 줄이 있습니다.[2][5] 사고 대응을 돕는 자리라 사고가 나면 시간이 길어집니다.[1] {추론}",
+   "refs": [
+    1,
+    2,
+    5
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite; remote or hybrid work will not be considered.",
+   "short": "팰로앨토 사무실 출근이 필수이고 재택·혼합 근무는 안 된다는 조건.",
+   "why": "공고 근무지는 팰로앨토입니다.[1] 같은 블루팀 공고들도 '완전 출근'을 적었습니다.[2][4]",
+   "refs": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Travel may be required; occasionally visit other SpaceX locations.",
+   "short": "가끔 다른 SpaceX 사업장으로 출장 갈 수 있다는 조건.",
+   "why": "같은 블루팀이 호손·레드먼드에도 사람을 뽑고 있어[2][3][4] 여러 곳에 흩어진 팀입니다. 이 줄은 팰로앨토 공고에만 있습니다.[1]",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[30] 보안 담당자는 그 기술 자료가 담긴 시스템의 로그를 매일 봅니다. {추론}",
+   "how_far": "국무부 허가를 받는 길이 적혀 있지만 회사가 신청해야 하는 일이라, 한국 국적자는 사실상 영주권이 먼저입니다. {추론}",
+   "refs": [
+    30
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[31]",
+   "refs": [
+    31
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[32] SpaceX 매출의 약 5분의 1이 연방 정부에서 나옵니다.[6]",
+   "how_far": "지원 자격이 아니라 안내입니다.[1]",
+   "refs": [
+    1,
+    6,
+    32
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience performing Incident Response related tasks or being a part of a role directly contributing to a CSIRT team.",
+   "short": "보안 사고 대응을 직접 해 봤거나, 사고 대응팀(CSIRT)에 기여하는 자리에 있어 본 경험.",
+   "why": "탐지를 만드는 사람이 사고를 겪어 봐야 '그때 무엇이 보였으면 좋았나'를 압니다. 공고도 사고 뒤 빈칸 메우기를 이 자리의 일로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**CSIRT** — 사고를 받아 분류·대응·조율하는 팀. FIRST 의 CSIRT 서비스 틀이 사고 관리·정보 분석 같은 서비스 칸을 정리해 두었다.[29]",
+     "**흐름** — 준비 → 탐지·분석 → 격리·제거·복구 → 사후 개선. NIST 800-61 Rev.3 은 이를 CSF 2.0 기능에 맞춰 다시 묶었다.[12]",
+     "**탐지로 돌아오기** — 사후 보고서의 '언제 알았어야 했나'가 새 규칙의 출발점이 된다. {추론}"
+    ]
+   },
+   "how_far": "경험이 없다면 공개 사고 보고서 하나를 골라 시간순으로 다시 쓰고, 단계마다 '어떤 로그로 잡을 수 있었나'를 적어 보는 것이 대신할 수 있는 연습입니다. {추론}",
+   "refs": [
+    1,
+    12,
+    29
+   ],
+   "study": [
+    "nist-61",
+    "redblue-ko"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building Extract, Transform, and Load (ETL) pipelines from diverse systems to optimize logging formats for threat detection.",
+   "short": "여러 시스템의 제각각인 로그를 뽑아(E) 같은 모양으로 바꿔(T) 탐지 저장소에 넣는(L) 파이프라인을 만들어 본 경험.",
+   "why": "공고가 '새 데이터셋을 끌어오거나 기존 것을 보강하는 서비스'를 일로 적었습니다.[1] Windows 와 Linux 가 같은 로그인을 다른 모양으로 남겨서, 칸 이름을 맞추지 않으면 규칙을 시스템마다 따로 써야 합니다. {추론}",
+   "actually": {
+    "items": [
+     "**뽑기(E)** — 에이전트·syslog·클라우드 API·SaaS 감사 로그에서 받는다.",
+     "**바꾸기(T)** — 사용자·IP·결과 같은 칸 이름을 공통 스키마로 맞춘다. 공개 스키마로 OCSF·Elastic ECS 가 있다(아래 예).[14][15]",
+     "**보강** — IP 에 자산 담당자, 계정에 부서를 붙인다.[1]",
+     "**싣기(L)** — 시간을 하나의 기준(UTC)으로, 저장 기간과 무결성을 지킨다. 정부 공동 지침이 중앙 수집·안전한 저장·무결성을 꼽았다.[35][13]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "Windows 로그인과 Linux SSH 로그인을 같은 칸으로",
+     "body": "4624 는 Windows 로그온 성공 이벤트입니다. 가상 로그 두 줄을 같은 다섯 칸으로 바꿉니다(직접 돌린 출력). 이렇게 맞추면 '같은 사람이 같은 IP 에서' 규칙 하나로 두 시스템을 봅니다.",
+     "lang": "python",
+     "code": "# 공통 칸으로 바꾸기(ETL의 T) — 서로 다른 두 로그를 같은 모양으로\nimport json, re\nwin = '{\"EventID\": 4624, \"TimeCreated\": \"2026-12-16T01:02:03Z\", \"TargetUserName\": \"Park\", \"IpAddress\": \"10.9.1.50\"}'\nlinux = \"Dec 16 01:05:09 build01 sshd[812]: Accepted publickey for park from 10.9.1.50 port 52114 ssh2\"\n\ndef from_windows(raw):\n    e = json.loads(raw)\n    return {\"user\": e[\"TargetUserName\"].lower(), \"src_ip\": e[\"IpAddress\"],\n            \"outcome\": \"success\" if e[\"EventID\"] == 4624 else \"failure\", \"source\": \"windows\"}\n\nSSH = re.compile(r\"sshd\\[\\d+\\]: (?P<res>Accepted|Failed) \\S+ for (?P<user>\\S+) from (?P<ip>\\S+)\")\ndef from_linux(raw):\n    m = SSH.search(raw)\n    host = raw.split()[3]\n    return {\"user\": m[\"user\"].lower(), \"src_ip\": m[\"ip\"],\n            \"outcome\": \"success\" if m[\"res\"] == \"Accepted\" else \"failure\", \"source\": \"linux:\" + host}\n\nfor row in (from_windows(win), from_linux(linux)):\n    print(row)\n# {'user': 'park', 'src_ip': '10.9.1.50', 'outcome': 'success', 'source': 'windows'}\n# {'user': 'park', 'src_ip': '10.9.1.50', 'outcome': 'success', 'source': 'linux:build01'}"
+    }
+   ],
+   "how_far": "빅데이터 플랫폼을 짓는 게 아니라, 탐지에 필요한 칸이 빠짐없이·같은 이름으로·늦지 않게 들어오게 만드는 데까지입니다. 로그가 끊기면 알아채는 감시도 포함입니다. {추론}",
+   "refs": [
+    1,
+    13,
+    14,
+    15,
+    35
+   ],
+   "study": [
+    "ocsf",
+    "ecs",
+    "cisa-logging"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Demonstrated ability to support and manage services in a Kubernetes (k8s) environment, ensuring high availability and reliability through monitoring, alerting, and infrastructure automation.",
+   "short": "탐지 도구를 쿠버네티스 위에서 운영하며, 감시·경보·자동화로 멈추지 않게 지켜 본 경험.",
+   "why": "공고는 직접 만든 도구의 회복력과 **최대 가동 시간**을 따로 적었습니다 — 도구가 멈춘 동안은 공격을 못 봅니다.[1]",
+   "actually": {
+    "items": [
+     "**스스로 살아나기** — 쿠버네티스는 상태 검사(liveness·readiness)에 실패한 컨테이너를 다시 띄우고 트래픽에서 뺀다.[21]",
+     "**감시·경보** — Prometheus 로 처리량·지연·오류를 재고 경보를 건다.[22] 무엇을 잴지는 SRE 의 '네 가지 황금 신호'(지연·트래픽·오류·포화)가 기준이 된다.[23]",
+     "**탐지만의 감시** — '로그가 30분째 안 들어온다'도 경보다. 조용한 것이 정상인지 고장인지 가려야 한다. {추론}",
+     "**자동화** — 배포·설정을 코드로 두어 같은 상태로 다시 만들 수 있게. {추론}"
+    ]
+   },
+   "how_far": "클러스터를 처음부터 짓는 자리가 아니라, 그 위에 내 서비스를 올리고 장애 때 원인을 찾아 고칠 수 있는 수준입니다. {추론}",
+   "refs": [
+    1,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "k8s-probes",
+    "prometheus",
+    "sre-monitoring"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of traditional Security Operations environments and response procedures, including modern security information and event management (SIEM) systems.",
+   "short": "보안관제(SOC)가 일하는 방식과 대응 절차, 그리고 요즘 SIEM 이 어떻게 생겼는지 아는 것.",
+   "why": "이 자리의 고객이 SOC 입니다 — 공고 첫 업무가 'SOC 가 무엇을 탐지하나'를 만드는 일입니다.[1]",
+   "actually": {
+    "items": [
+     "**SOC 의 하루** — 경보 대기열을 분류하고, 확인되면 사고로 올린다. 경보가 너무 많으면 진짜를 놓친다.",
+     "**SIEM** — 로그 수집·검색·상관 규칙·경보·사례 관리. 무엇을 얼마나 남기고 어떻게 보호할지는 NIST 800-92 가 기본서다.[13]",
+     "**절차서(플레이북)** — 경보 종류마다 무엇을 확인하고 누구에게 넘기나. 규칙 문서의 '대응' 칸과 이어진다.[10]"
+    ]
+   },
+   "how_far": "특정 제품을 다룰 줄 아는 것보다, 분석가 입장에서 '이 경보를 받으면 뭘 하라는 거지?'가 생기지 않게 규칙을 쓰는 감각이 중요합니다. {추론}",
+   "refs": [
+    1,
+    10,
+    13
+   ],
+   "study": [
+    "wazuh",
+    "nist-92"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of common Red Team and Adversarial attack trends and techniques, and the evidence sources needed to investigate.",
+   "short": "레드팀·실제 공격자가 즐겨 쓰는 기법과, 그 기법이 어떤 흔적(로그)을 남기는지 아는 것.",
+   "why": "공격 흉내 내기(업무 넷째 줄)에 참여하려면 레드팀이 무엇을 할지 알아야 합니다.[1] 정부 공동 지침은 정상 관리 도구를 악용하는 '자급자족(LOTL)' 기법을 잡는 데 로그를 맞추라고 했습니다.[35]",
+   "actually": {
+    "items": [
+     "**기법** — 자격 증명 탈취(LSASS 덤프)·예약 작업으로 머물기·관리자 그룹 추가 같은 ATT&CK 기법.[9][18]",
+     "**흔적** — ATT&CK 은 기법마다 '이 데이터 소스에서 보인다'를 적어 둔다(프로세스 생성·명령줄·그룹 변경 등).[27]",
+     "**LOTL** — PowerShell·WMI 처럼 원래 있는 도구라 '도구 이름'이 아니라 '평소와 다른 사용'으로 잡아야 한다.[35]"
+    ]
+   },
+   "how_far": "공격을 직접 성공시킬 수준은 아니어도, 기법 하나를 들으면 '어느 로그의 어느 칸에 남는다'를 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    9,
+    18,
+    27,
+    35
+   ],
+   "study": [
+    "attack",
+    "atomic"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of common attack trends or techniques, and the evidence sources needed to investigate.",
+   "short": "요즘 흔한 공격 흐름과, 조사할 때 어떤 증거를 어디서 찾는지 아는 것.",
+   "why": "앞 줄이 레드팀 기법이라면 이 줄은 실제 사고에서 많이 보이는 흐름입니다.[1] 탐지 과정에서 걸린 이상 행동을 조사하는 업무 셋째 줄에 쓰입니다.[1]",
+   "actually": {
+    "items": [
+     "**흔한 흐름** — 피싱·비밀번호 뿌리기로 첫 계정 → 권한 올리기 → 옆으로 이동 → 자료 빼내기. ATT&CK 의 전술 순서와 같다.[9]",
+     "**증거가 있는 곳** — 로그인 기록, 프로세스 실행·명령줄, 네트워크·DNS, 클라우드 감사 로그.[27][13]",
+     "**증거 보존** — 장비를 끄기 전에 무엇을 먼저 남길지 사고 대응 기준이 다룬다.[12]"
+    ]
+   },
+   "how_far": "공개 사고 보고서를 읽고 '이 단계는 이 로그로 보였겠다'를 짝지을 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    1,
+    9,
+    12,
+    13,
+    27
+   ],
+   "study": [
+    "attack",
+    "nist-61"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with enterprise security controls and best practices for Windows, Linux, and/or macOS systems.",
+   "short": "Windows·Linux·macOS 회사 장비에 거는 보안 설정과 권장 기준을 아는 것.",
+   "why": "탐지 규칙은 장비에 감사 설정이 켜져 있어야 돕니다. 어떤 통제가 걸려 있는지 알아야 '무엇이 정상인가'도 압니다. {추론}",
+   "actually": {
+    "items": [
+     "**Windows** — 마이크로소프트 보안 기준선(그룹 정책 묶음), 감사 정책, Sysmon 같은 추가 기록.[26][19]",
+     "**Linux** — CIS 기준의 SSH·감사(auditd) 설정.[24]",
+     "**macOS** — 애플 플랫폼 보안 안내서의 보호 기능(Gatekeeper·SIP 등).[25]"
+    ]
+   },
+   "how_far": "설정을 직접 운영하는 쪽은 IT 팀이고, 이 자리는 '이 설정이 꺼져 있으면 이 기법을 못 본다'를 아는 데까지입니다. {추론}",
+   "refs": [
+    19,
+    24,
+    25,
+    26
+   ],
+   "study": [
+    "cis-benchmarks",
+    "ms-baselines"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "로그를 뒤져 '이게 왜 여기 있지'를 끝까지 파는 사람",
+   "보안 일을 코드로 자동화하는 게 즐거운 사람[1]",
+   "공격 기법을 직접 재현해 보고 싶은 사람[1]",
+   "다른 팀을 찾아가 로그를 켜 달라고 설득할 수 있는 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자 등이 아니면 지원이 사실상 어렵다[1][30]",
+   "완전 출근에 야근·주말 근무가 적혀 있다[1]",
+   "SpaceX 보안팀의 공개 발표·블로그가 없어 내부 도구·구성을 미리 알 수 없다"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 탐지 규칙 하나를 운영에 올리기 전에 무엇을 확인하나요?",
+   "a": "ADS 틀의 칸 — 사각지대·오탐·검증(공격 흉내로 실제 잡히는지).[10][16]"
+  },
+  {
+   "q": "중요 시스템 다섯 곳 중 어디부터 로그를 붙이겠어요? 기준은요?",
+   "a": "업무 둘째 줄 — 위험도와 빠진 데이터 소스로 순서 매기기.[27][35]"
+  },
+  {
+   "q": "LSASS 덤프는 어떤 로그로 잡나요? 정상 프로그램이 같은 일을 하면요?",
+   "a": "Sysmon 프로세스 접근 이벤트와 예외 관리.[18][19]"
+  },
+  {
+   "q": "Windows 와 Linux 로그인 로그를 한 규칙으로 보려면 무엇을 해야 하나요?",
+   "a": "공통 스키마로 정규화 — ETL 우대 줄.[14][15]"
+  },
+  {
+   "q": "어떤 로그 소스가 한 시간째 조용합니다. 공격이 없는 건가요, 고장인가요?",
+   "a": "파이프라인 감시 — 쿠버네티스 우대 줄.[21][22]"
+  }
+ ],
+ "caveat": "SpaceX 보안팀의 기술 블로그·컨퍼런스 발표는 찾지 못했습니다. 회사 자료는 이 공고(Greenhouse 공개 API 원문, 급여·복리후생 문단 포함)와 거의 같은 문장의 블루팀·탐지 엔지니어링 공고(호손·레드먼드), 투자설명서입니다. 규칙 문서·공격 흉내·로그 정규화·운영 감시는 MITRE·Palantir·NIST·CISA·쿠버네티스의 공개 문서로 '보통 이런 것'을 보였고, SpaceX 가 실제로 쓰는 SIEM·도구는 공개되지 않았습니다. 2026-12-16 조회 기준입니다.",
+ "resources": [
+  {
+   "id": "ptde",
+   "title": "Practical Threat Detection Engineering",
+   "kind": "book",
+   "url": "https://www.packtpub.com/product/practical-detection-engineering/9781801076715",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "탐지를 요구 → 개발 → 시험 → 운영 순서로 만드는 책. 업무 첫 줄과 공격 흉내로 검증하는 넷째 줄을 한 흐름으로 익힌다.",
+   "by": "Megan Roddie·Jason Deyalsingh·Gary J. Katz · Packt · 2023"
+  },
+  {
+   "id": "ptde-ko",
+   "title": "실전 위협 탐지 엔지니어링",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%8B%A4%EC%A0%84%20%EC%9C%84%ED%98%91%20%ED%83%90%EC%A7%80%20%EC%97%94%EC%A7%80%EB%8B%88%EC%96%B4%EB%A7%81",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "탐지 규칙을 설계·개발·검증하는 실습서를 한국어로. 위 원서와 같은 주제를 한국어로 먼저 읽고 싶을 때.",
+   "by": "에이콘출판 · 2026"
+  },
+  {
+   "id": "ads",
+   "title": "Alerting and Detection Strategy Framework",
+   "kind": "doc",
+   "url": "https://github.com/palantir/alerting-detection-strategy-framework",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "규칙 하나를 어떤 칸으로 문서화하나(목표·사각지대·오탐·검증). 첫 규칙부터 이 틀로 쓰면 면접에서 그대로 보여 줄 수 있다.",
+   "by": "Palantir"
+  },
+  {
+   "id": "sigma",
+   "title": "Sigma — Generic Signature Format for SIEM Systems",
+   "kind": "doc",
+   "url": "https://github.com/SigmaHQ/sigma",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "공개 규칙 수천 개를 읽으며 '좋은 규칙'의 모양을 익히고, 내 규칙을 같은 형식으로 쓴다.",
+   "by": "SigmaHQ"
+  },
+  {
+   "id": "attack",
+   "title": "MITRE ATT&CK",
+   "kind": "doc",
+   "url": "https://attack.mitre.org/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "기법·데이터 소스의 공용어. 빈칸 표·공격 흉내 결과·규칙 문서에 모두 기법 번호를 단다.",
+   "by": "MITRE"
+  },
+  {
+   "id": "atomic",
+   "title": "Atomic Red Team",
+   "kind": "doc",
+   "url": "https://github.com/redcanaryco/atomic-red-team",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "기법 하나씩 짧게 실행하는 공개 시험. 랩에서 돌려 내 규칙이 잡는지 확인한다(공격 흉내 줄).",
+   "by": "Red Canary"
+  },
+  {
+   "id": "caldera",
+   "title": "MITRE CALDERA",
+   "kind": "doc",
+   "url": "https://caldera.mitre.org/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "여러 기법을 이어 공격자처럼 움직이는 자동화. 단일 시험 다음 단계.",
+   "by": "MITRE"
+  },
+  {
+   "id": "cisa-logging",
+   "title": "Best Practices for Event Logging and Threat Detection",
+   "kind": "doc",
+   "url": "https://www.cisa.gov/resources-tools/resources/best-practices-event-logging-and-threat-detection",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무엇을 남기고 어디로 모아 어떻게 지키나 — 빈칸 찾기와 ETL 줄의 정부 공동 기준.",
+   "by": "ASD·CISA·FBI·NSA 외 · 2024"
+  },
+  {
+   "id": "ocsf",
+   "title": "Open Cybersecurity Schema Framework",
+   "kind": "doc",
+   "url": "https://ocsf.io/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "로그를 공통 칸으로 바꿀 때 쓰는 공개 스키마. ETL 우대 줄.",
+   "by": "OCSF"
+  },
+  {
+   "id": "ecs",
+   "title": "Elastic Common Schema Reference",
+   "kind": "doc",
+   "url": "https://www.elastic.co/guide/en/ecs/current/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "user.name·source.ip 같은 칸 이름 규칙. 정규화 연습의 기준표.",
+   "by": "Elastic"
+  },
+  {
+   "id": "wazuh",
+   "title": "Wazuh documentation",
+   "kind": "doc",
+   "url": "https://documentation.wazuh.com/current/index.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "집에서 직접 설치하는 무료 SIEM. 로그 수집·규칙·경보를 손으로 돌려 본다.",
+   "by": "Wazuh"
+  },
+  {
+   "id": "nist-92",
+   "title": "Guide to Computer Security Log Management (NIST SP 800-92)",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "로그 관리의 기본서. SIEM 우대 줄.",
+   "by": "NIST · 2006"
+  },
+  {
+   "id": "nist-61",
+   "title": "Incident Response Recommendations (NIST SP 800-61 Rev. 3)",
+   "kind": "doc",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "사고 대응 흐름의 기준. 조사 업무 줄과 CSIRT 우대 줄.",
+   "by": "NIST · 2025"
+  },
+  {
+   "id": "k8s-probes",
+   "title": "Configure Liveness, Readiness and Startup Probes",
+   "kind": "doc",
+   "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "내 탐지 서비스가 멈추면 쿠버네티스가 알아서 살리게 하는 설정. 쿠버네티스 우대 줄.",
+   "by": "Kubernetes"
+  },
+  {
+   "id": "prometheus",
+   "title": "Prometheus documentation",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "처리량·지연·오류를 재고 경보 거는 법.",
+   "by": "Prometheus"
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Monitoring Distributed Systems (Site Reliability Engineering 6장)",
+   "kind": "doc",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "무엇을 재고 언제 사람을 깨우나. '로그가 안 들어온다' 경보를 설계할 때 기준.",
+   "by": "Google"
+  },
+  {
+   "id": "cis-benchmarks",
+   "title": "CIS Benchmarks",
+   "kind": "doc",
+   "url": "https://www.cisecurity.org/cis-benchmarks",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "OS 별 안전 설정 기준. 감사 설정이 무엇을 남기나 확인할 때.",
+   "by": "Center for Internet Security"
+  },
+  {
+   "id": "ms-baselines",
+   "title": "Windows security baselines",
+   "kind": "doc",
+   "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "마이크로소프트가 권하는 Windows 보안 설정 묶음.",
+   "by": "Microsoft Learn"
+  },
+  {
+   "id": "redblue-ko",
+   "title": "사이버 보안 레드팀 및 블루팀 전략",
+   "kind": "book",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%82%AC%EC%9D%B4%EB%B2%84%20%EB%B3%B4%EC%95%88%20%EB%A0%88%EB%93%9C%ED%8C%80%20%EB%B8%94%EB%A3%A8%ED%8C%80%20%EC%A0%84%EB%9E%B5",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "공격 흐름과 방어(탐지·대응)를 한국어로 한 권에. 블루팀이 무엇을 하는 팀인지 처음 잡기.",
+   "by": "유리 디오게네스·에르달 오즈카야 · 최만균 옮김 · acorn+PACKT · 2019"
+  }
+ ],
+ "study_path": [
+  {
+   "title": "공격 기법과 흔적의 공용어",
+   "time": "1~2주",
+   "goal": "ATT&CK 기법 하나를 들으면 어느 로그에 무엇이 남는지 말할 수 있다.",
+   "resources": [
+    "attack",
+    "redblue-ko",
+    "cisa-logging"
+   ],
+   "task": "자격 증명 탈취·예약 작업·관리자 그룹 추가 등 기법 10개를 골라 기법 × 데이터 소스 × 남는 이벤트 번호 표를 만든다."
+  },
+  {
+   "title": "집에 SIEM 세우기",
+   "time": "2~3주",
+   "goal": "Windows·Linux 로그를 한곳에 모으고 검색·경보를 걸 수 있다.",
+   "resources": [
+    "wazuh",
+    "nist-92",
+    "ms-baselines",
+    "cis-benchmarks"
+   ],
+   "task": "가상 머신 셋(Windows·Linux·SIEM)에 Wazuh 와 Sysmon 을 깔고, 감사 설정을 켠 전후로 같은 행동이 남기는 로그 수를 비교한다."
+  },
+  {
+   "title": "규칙을 쓰고 시험하기",
+   "time": "3~4주",
+   "goal": "규칙을 ADS 틀로 문서화하고, 공격 흉내로 잡히는지 증명할 수 있다.",
+   "resources": [
+    "ads",
+    "sigma",
+    "atomic",
+    "ptde",
+    "ptde-ko"
+   ],
+   "task": "Atomic Red Team 시험 10개를 돌려 기법 × (경보/로그만/안 보임) 표를 만들고, 안 보인 셋에 Sigma 규칙과 ADS 문서를 써서 다시 돌린다."
+  },
+  {
+   "title": "로그 파이프라인 만들기",
+   "time": "2~3주",
+   "goal": "서로 다른 로그를 공통 칸으로 바꾸고 보강해 싣는 서비스를 만든다.",
+   "resources": [
+    "ocsf",
+    "ecs",
+    "cisa-logging"
+   ],
+   "task": "Python 이나 Go 로 Windows 이벤트·SSH 로그·가상 클라우드 감사 로그를 받아 ECS 칸으로 바꾸고, IP 에 가상 자산 담당자를 붙여 SIEM 에 싣는다. 단위 시험 포함."
+  },
+  {
+   "title": "멈추지 않게 운영하기 (선택)",
+   "time": "계속",
+   "goal": "탐지 서비스를 쿠버네티스에 올리고 끊기면 알 수 있다.",
+   "resources": [
+    "k8s-probes",
+    "prometheus",
+    "sre-monitoring",
+    "caldera"
+   ],
+   "task": "4단계 서비스를 kind 같은 로컬 클러스터에 올려 상태 검사·처리량 지표·'10분간 로그 0건' 경보를 걸고, 일부러 죽여 다시 살아나는지 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 Level 1 $140,000~$175,000 · Level 2 $160,000~$210,000**(팰로앨토) — 같은 블루팀의 호손·레드먼드 공고보다 범위가 높다",
+  "rows": [
+   {
+    "label": "이 공고 · Level 1",
+    "value": "$140,000~$175,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "기본급. 수준과 금액은 지식·기술·학력·경력으로 사람마다 정한다. 막대는 하한, 1달러 1,375원 가정 [1]"
+   },
+   {
+    "label": "이 공고 · Level 2",
+    "value": "$160,000~$210,000",
+    "amount": 22000,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "같은 제목 레드먼드 공고",
+    "value": "L1 $130,000~$155,000 · L2 $150,000~$180,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 업무 문장, 워싱턴주 레드먼드. 막대는 Level 1 하한 [3]"
+   },
+   {
+    "label": "같은 블루팀 호손 공고",
+    "value": "L1 $130,000~$155,000 · L2 $150,000~$180,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "Security Engineer (Blue Team). 막대는 Level 1 하한 [2]"
+   },
+   {
+    "label": "같은 회사 기밀망 IT 보안 공고",
+    "value": "L1 $130,000~$160,000 · L2 $150,000~$195,000",
+    "amount": 17875,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "TS/SCI 인가 필수, 호손. 막대는 Level 1 하한 [5]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 해서 숫자가 있습니다[28]. 같은 일을 적은 공고끼리도 팰로앨토가 하한 $10,000 높은데, 지역 물가 차이로 보입니다 {추론}. 기본급 위에 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다'고만 적혀 금액을 알 수 없습니다[1]. 투자설명서에 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았습니다[6]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-11-24 게시, 2026-12-12 갱신) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceX 팰로앨토 사무실(옛 xAI) — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [7], 같은 길 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [8]. 이 팀이 그 건물에 앉는지는 확인되지 않았다 {추론}."
+ },
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Security Engineer (Detection Engineering) (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959556002",
+   "kind": "posting",
+   "date": "2026-11-24 게시 · 2026-12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 블루팀 소개·업무·요건·급여 L1 $140,000~$175,000, L2 $160,000~$210,000·복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Security Engineer (Blue Team) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8611223002",
+   "kind": "posting",
+   "date": "2026-06-26 게시",
+   "note": "업무·요건이 거의 같다 · '로켓을 쏘고 우주선을 조종하는 환경' · 급여 L1 $130,000~$155,000, L2 $150,000~$180,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Security Engineer (Detection Engineering) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8650242002",
+   "kind": "posting",
+   "date": "2026-07-24 게시",
+   "note": "같은 제목 레드먼드(스타링크 쪽) 공고 · 급여 L1 $130,000~$155,000, L2 $150,000~$180,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Security Engineer (Blue Team) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8611050002",
+   "kind": "posting",
+   "date": "2026-06-26 게시",
+   "note": "같은 블루팀 레드먼드 공고"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · IT Security Engineer - Top Secret Clearance (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784792002",
+   "kind": "posting",
+   "date": "2026-09-04 게시",
+   "note": "기밀망 IT 보안 — 학위 대신 4년 · 급여 L1 $130,000~$160,000(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 6,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "2025년 매출의 약 5분의 1이 연방 정부 · 직원 평균 급여 없음(같은 회사 다른 풀이에서 가져옴)"
+  },
+  {
+   "n": 7,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 8,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 9,
+   "title": "MITRE ATT&CK",
+   "url": "https://attack.mitre.org/",
+   "kind": "reference",
+   "note": "공격 전술·기법 공용 목록"
+  },
+  {
+   "n": 10,
+   "title": "Palantir · Alerting and Detection Strategy (ADS) Framework",
+   "url": "https://github.com/palantir/alerting-detection-strategy-framework",
+   "kind": "reference",
+   "note": "규칙 문서 칸 — 목표·분류(ATT&CK)·전략 요약·기술 맥락·사각지대와 가정·오탐·검증·우선순위·대응"
+  },
+  {
+   "n": 11,
+   "title": "SigmaHQ · Sigma",
+   "url": "https://github.com/SigmaHQ/sigma",
+   "kind": "reference",
+   "note": "제품에 매이지 않는 탐지 규칙 형식"
+  },
+  {
+   "n": 12,
+   "title": "NIST SP 800-61 Rev. 3 · Incident Response Recommendations",
+   "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+   "kind": "reference",
+   "date": "2025-04",
+   "note": "사고 대응을 CSF 2.0 기능에 맞춰 정리"
+  },
+  {
+   "n": 13,
+   "title": "NIST SP 800-92 · Guide to Computer Security Log Management",
+   "url": "https://csrc.nist.gov/pubs/sp/800/92/final",
+   "kind": "reference",
+   "date": "2006-09"
+  },
+  {
+   "n": 14,
+   "title": "OCSF · Open Cybersecurity Schema Framework",
+   "url": "https://ocsf.io/",
+   "kind": "reference",
+   "note": "보안 이벤트 공통 스키마"
+  },
+  {
+   "n": 15,
+   "title": "Elastic Common Schema (ECS) Reference",
+   "url": "https://www.elastic.co/guide/en/ecs/current/index.html",
+   "kind": "reference",
+   "note": "로그 칸 이름 공통 규칙"
+  },
+  {
+   "n": 16,
+   "title": "Red Canary · Atomic Red Team",
+   "url": "https://github.com/redcanaryco/atomic-red-team",
+   "kind": "reference",
+   "note": "ATT&CK 기법별 작은 시험 모음"
+  },
+  {
+   "n": 17,
+   "title": "MITRE CALDERA",
+   "url": "https://caldera.mitre.org/",
+   "kind": "reference",
+   "note": "공격자 흉내 자동화 플랫폼"
+  },
+  {
+   "n": 18,
+   "title": "MITRE ATT&CK · T1003.001 LSASS Memory",
+   "url": "https://attack.mitre.org/techniques/T1003/001/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Microsoft Learn · Sysmon",
+   "url": "https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon",
+   "kind": "reference",
+   "note": "이벤트 10 ProcessAccess 등"
+  },
+  {
+   "n": 20,
+   "title": "Microsoft Learn · 4732(S): A member was added to a security-enabled local group",
+   "url": "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4732",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Kubernetes · Configure Liveness, Readiness and Startup Probes",
+   "url": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호"
+  },
+  {
+   "n": 24,
+   "title": "CIS Benchmarks",
+   "url": "https://www.cisecurity.org/cis-benchmarks",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Apple Platform Security",
+   "url": "https://support.apple.com/guide/security/welcome/web",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Microsoft Learn · Windows security baselines",
+   "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "MITRE ATT&CK · Data Sources",
+   "url": "https://attack.mitre.org/datasources/",
+   "kind": "reference",
+   "note": "기법이 어느 데이터에서 보이나"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code § 432.3",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적어야 함(2023-01-01 시행)"
+  },
+  {
+   "n": 29,
+   "title": "FIRST · CSIRT Services Framework v2.1",
+   "url": "https://www.first.org/standards/frameworks/csirts/csirt_services_framework_v2.1",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 31,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 33,
+   "title": "Packt · Practical Threat Detection Engineering",
+   "url": "https://www.packtpub.com/product/practical-detection-engineering/9781801076715",
+   "kind": "reference",
+   "date": "2023-07",
+   "note": "Megan Roddie·Jason Deyalsingh·Gary J. Katz"
+  },
+  {
+   "n": 34,
+   "title": "SpecterOps · Introducing the Funnel of Fidelity",
+   "url": "https://specterops.io/blog/2019/11/20/introducing-the-funnel-of-fidelity/",
+   "kind": "reference",
+   "date": "2019-11-20",
+   "note": "수집 → 탐지 → 분류 → 조사 → 대응"
+  },
+  {
+   "n": 35,
+   "title": "CISA 외 · Best Practices for Event Logging and Threat Detection",
+   "url": "https://www.cisa.gov/resources-tools/resources/best-practices-event-logging-and-threat-detection",
+   "kind": "reference",
+   "date": "2024-08",
+   "note": "호주 ASD 주도·미국 CISA·FBI·NSA 공동 — 로그 정책·중앙 수집과 상관 분석·안전한 저장과 무결성·탐지 전략, LOTL 기법 중심"
+  }
+ ]
+}
