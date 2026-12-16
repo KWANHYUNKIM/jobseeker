@@ -1,0 +1,567 @@
+{
+  "id": "openai-ads-manager-swe",
+  "company": "OpenAI",
+  "role": "Software Engineer, Ads Manager",
+  "team": "Monetization 팀 — 광고주가 캠페인을 만들고 재는 Ads Manager(광고 관리자)",
+  "jobs": ["ats-ashby:OpenAI:5a4eed17-29d5-41cb-856e-09bfdaffe017"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "ChatGPT 에 광고를 내는 회사들이 쓰는 **광고 관리자 화면(Ads Manager)과 광고 API** 를 만드는 자리입니다. 캠페인 만들기·예산·입찰·타기팅부터, 광고를 보고 물건을 샀는지 알려 주는 **전환 API·픽셀**, 성과 보고서, 대행사·애드테크 회사와의 연동까지가 범위입니다.[1][5]",
+    "env": "ChatGPT 광고는 2026-02 미국 시험으로 시작해 2026-05 셀프서브 Ads Manager 베타를 열었고[4][5], 2026-08 연환산 매출 10억 달러·광고주 수만 곳에 이르렀습니다.[6] 공개 개발 문서에 Advertiser API(`api.ads.openai.com/v1` — 캠페인·광고 그룹·광고·보고서)와 Conversions API·픽셀이 이미 올라와 있습니다.[10][11][12] 기술은 **Python/FastAPI + TypeScript/React** 이고[1], 기본급은 연 $347K~$445K(시애틀)입니다.[2]",
+    "oneline": "**광고주(외부 고객)가 쓰는 제품을 화면부터 API·이벤트 수집까지 혼자 끝까지 만드는 풀스택 개발자**. 광고를 어디에 띄울지 고르는 쪽(노출·랭킹)이 아니라, 광고주가 돈을 맡기고 결과를 확인하는 쪽입니다.[1][5]"
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Design, build, and scale Ads Manager, the core UI platform for advertisers to create, manage, measure, and optimize campaigns.",
+      "short": "광고주가 캠페인을 만들고·고치고·성과를 보고·개선하는 광고 관리자 화면을 짓고 키운다.",
+      "why": "OpenAI 는 2026-05 셀프서브 Ads Manager 베타를 열어 광고주가 가입·결제 수단 등록·예산·입찰·속도(pacing) 설정·광고 올리기·캠페인 운영·성과 보기를 한 곳에서 하게 했습니다.[5] 이 화면이 작은 회사까지 광고주로 받아들이는 입구가 됐고, 2026-08 기준 SMB(중소 광고주)가 매출의 상당한 몫이라고 밝혔습니다.[6]",
+      "actually": {
+        "intro": "공개 문서에서 확인되는 Ads Manager 의 칸들입니다.",
+        "items": [
+          "**캠페인 만들기** — 목표·예산·입찰 방식(CPM 노출당·CPC 클릭당·전환 최적화)을 고른다.[5][6][13]",
+          "**광고 그룹·광고** — 캠페인 아래 광고 그룹, 그 아래 광고. 광고 소재(문구·이미지)는 광고에 붙고 이미지는 먼저 올린다.[10]",
+          "**타기팅** — 상품 피드, 플랫폼·지역, 맞춤 잠재고객(custom audience).[6]",
+          "**성과 보기** — 노출·클릭·비용·CTR·CPC·CPA·ROAS 를 일별로, 나라·기기·플랫폼별로 쪼개 본다.[14]",
+          "**AI 도우미** — 2026-09 부터 랜딩 페이지와 목표로 문구·이미지 초안을 제안하고, ChatGPT 안에서 말로 캠페인을 만들고 고치는 플러그인도 생겼다.[7]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "광고주 한 명이 Ads Manager 에서 지나가는 길[5][13][14]",
+          "steps": ["가입 · 결제 수단 등록", "캠페인 · 목표·예산·입찰", "광고 그룹 · 타기팅", "광고 · 문구·이미지 올리기", "검토 · 정책 통과", "노출 · 클릭 · 전환", "보고서 · 성과 보고 고치기"],
+          "mine_from": 0
+        }
+      ],
+      "how_far": "어떤 기능을 넣을지는 제품·디자인이 같이 정합니다.[1] 개발자는 **화면·API·데이터 모델을 같은 사람이 끝까지** 맡습니다 — 공고가 '전체 기술 스택에 걸쳐' 일한다고 적었습니다.[1] 검토(정책 통과)와 노출은 다른 팀(Ads Integrity·광고 서빙)의 몫이라 그 앞뒤 연결 지점까지입니다.[18] {추론}",
+      "refs": [1, 5, 6, 7, 10, 13, 14, 18],
+      "study": ["oa-ads-api", "meta-marketing-api", "react-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop advertiser-facing APIs and tools that enable programmatic campaign creation, management, targeting, delivery, measurement, and optimization.",
+      "short": "화면 대신 코드로 캠페인을 만들고 고치고 성과를 가져가는 광고주용 API 를 만든다.",
+      "why": "대행사와 기술 파트너는 수백 개 캠페인을 손으로 만들지 않습니다. OpenAI 는 Dentsu·Omnicom·Publicis·WPP 같은 대행사와 Adobe·Criteo·StackAdapt 같은 기술 파트너가 예산·입찰·소재를 돕는다고 밝혔고[5], 2026-08 엔 기술·측정 파트너가 50곳을 넘었습니다.[6] 이들이 붙는 길이 Advertiser API 입니다.[10]",
+      "actually": {
+        "intro": "OpenAI 가 공개한 Advertiser API 의 모양입니다.[10]",
+        "items": [
+          "**주소·인증** — `https://api.ads.openai.com/v1/...`, 광고 계정 하나에 묶인 API 키를 `Authorization: Bearer` 로 보낸다. 키는 Ads Manager 설정 화면에서 만든다.[10]",
+          "**자원** — 광고 계정·캠페인·광고 그룹·광고·맞춤 잠재고객·상품 피드·이미지 올리기·전환·감사 기록(audit log)·샌드박스.[10]",
+          "**호출 한도** — 엔드포인트마다 분당 600회, 전체 분당 1,200회(광고 계정·IP 마다), 대량 작업 만들기는 10초에 10회.[10]",
+          "**다시 보내도 한 번만** — 만들기 요청에 `Idempotency-Key` 머리글을 붙이고, 재시도 땐 같은 키를 쓴다.[10]",
+          "**돈 단위** — 캠페인 예산은 micros(1,000,000 = 계정 통화 1단위)로 적는다.[13]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "같은 키로 재시도하면 캠페인이 하나만 생긴다 (서버 흉내)",
+          "body": "만들기 요청이 시간 초과로 끝나면 클라이언트는 성공했는지 모릅니다. 같은 Idempotency-Key 로 다시 보내면 서버가 첫 결과를 돌려주고, 새 키로 보내면 캠페인이 둘 생깁니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "import uuid\nstore, created = {}, []\n\ndef create_campaign(body, key):\n    if key in store:            # 같은 키 → 첫 결과 그대로\n        return store[key]\n    cid = f\"cmp_{len(created) + 1}\"\n    created.append(cid)\n    store[key] = cid\n    return cid\n\nk = str(uuid.uuid4())\nprint(\"1차 요청:\", create_campaign({\"name\": \"겨울 세일\"}, k))\nprint(\"시간 초과 뒤 같은 키로 재시도:\", create_campaign({\"name\": \"겨울 세일\"}, k))\nprint(\"새 키(실수):\", create_campaign({\"name\": \"겨울 세일\"}, str(uuid.uuid4())))\nprint(\"만들어진 캠페인:\", created)",
+          "output": "1차 요청: cmp_1\n시간 초과 뒤 같은 키로 재시도: cmp_1\n새 키(실수): cmp_2\n만들어진 캠페인: ['cmp_1', 'cmp_2']"
+        }
+      ],
+      "how_far": "API 를 쓰는 쪽(대행사·파트너)이 **재시도·한도 초과·일부 실패**를 다룰 수 있게 규칙을 정하고 문서로 남기는 데까지입니다. {추론} 구글 광고 API 는 여러 작업 중 일부만 실패해도 나머지를 반영하는 '부분 실패' 모드와, 실제로 반영하지 않고 검사만 하는 모드를 둡니다[23][24] — OpenAI 전환 API 에도 `validate_only` 가 있습니다.[11]",
+      "refs": [5, 6, 10, 11, 13, 23, 24],
+      "study": ["oa-ads-api", "google-ads-api", "fastapi-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Build conversion APIs, pixels, insights, and measurement tooling that help advertisers understand and improve campaign performance.",
+      "short": "광고를 본 사람이 실제로 샀는지 알려 주는 전환 API·픽셀과 성과 보고 도구를 만든다.",
+      "why": "광고주는 '이 광고비로 무엇을 얻었나'를 알아야 다시 돈을 씁니다. OpenAI 는 2026-05 Conversions API 와 픽셀 측정을 냈고[5], 2026-10 엔 귀속 기간 설정·1일 노출 귀속·이벤트 품질 점수와 측정 파트너 연동을 더했습니다.[8][9] 2026-08 엔 CPC 와 결과 최적화 입찰이 캠페인 대부분이 됐다고 밝혔는데[6], 결과로 입찰하려면 전환 신호가 있어야 합니다.[13]",
+      "actually": {
+        "intro": "OpenAI 개발 문서가 밝힌 측정 장치입니다.",
+        "items": [
+          "**픽셀** — 광고주 사이트 `<head>` 에 넣는 스크립트(`oaiq`). 랜딩 주소의 `oppref` 값을 1자 쿠키에 30일 담고, `order_created`·`lead_created` 같은 표준 이벤트를 보낸다.[12]",
+          "**Conversions API** — 광고주 서버가 `bzr.openai.com/v1/events` 로 직접 보낸다. 한 번에 1,000건까지, 하나라도 틀리면 묶음 전체가 거절, 7일보다 오래된 이벤트는 거절.[11]",
+          "**중복 막기** — 브라우저(픽셀)와 서버가 같은 구매를 둘 다 보내면 픽셀 ID·이벤트 이름·이벤트 ID 가 같은 것 중 먼저 온 것만 센다.[11]",
+          "**귀속** — 클릭 뒤 정해진 기간(7·14·30일) 또는 노출 뒤 1일 안의 전환을 광고 덕으로 센다. 둘 다 맞으면 클릭이 이긴다.[11][14]",
+          "**보고서** — 광고 계정·캠페인·광고 그룹·광고 단위 insights 엔드포인트. 노출·클릭은 몇 분 안에, 전환은 하루 이상 걸린다.[14]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "전환 한 건이 보고서에 오르기까지[11][12][14]",
+          "steps": ["ChatGPT 광고 클릭 · 랜딩 주소에 oppref", "픽셀이 쿠키에 담기 · 30일", "구매 · 픽셀과 서버가 같은 이벤트 ID 로 전송", "중복 제거 · 먼저 온 것만", "귀속 · 클릭 창 / 노출 1일", "insights · 캠페인별 전환·CPA·ROAS"],
+          "mine_from": 0
+        }
+      ],
+      "examples": [
+        {
+          "title": "픽셀과 서버가 같은 구매를 보냈을 때 (OpenAI 문서의 규칙을 흉내)",
+          "body": "키는 (픽셀 ID, 이벤트 이름, 이벤트 ID) 이고 먼저 온 것만 셉니다.[11] 이벤트 이름이 다르면 같은 ID 라도 다른 이벤트입니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "events = [\n    (\"browser\", \"px_1\", \"order_created\", \"ORD-1001\"),\n    (\"server\",  \"px_1\", \"order_created\", \"ORD-1001\"),\n    (\"server\",  \"px_1\", \"order_created\", \"ORD-1002\"),\n    (\"browser\", \"px_1\", \"lead_created\",  \"ORD-1001\"),\n]\nseen = set()\nfor src, pid, name, eid in events:\n    key = (pid, name, eid)\n    if key in seen:\n        print(src, name, eid, \"-> 무시(중복)\")\n    else:\n        seen.add(key)\n        print(src, name, eid, \"-> 집계\")",
+          "output": "browser order_created ORD-1001 -> 집계\nserver order_created ORD-1001 -> 무시(중복)\nserver order_created ORD-1002 -> 집계\nbrowser lead_created ORD-1001 -> 집계"
+        },
+        {
+          "title": "클릭 귀속 기간을 바꾸면 같은 구매가 다르게 잡힌다 (날짜는 가상)",
+          "body": "구매 20일 전 클릭과 23시간 전 노출이 있습니다. 클릭 창 30일이면 클릭 덕, 7일이면 클릭은 창 밖이라 1일 노출 귀속으로 넘어갑니다. OpenAI 는 이 설정이 보고서의 귀속만 바꾸고 최적화 방식은 바꾸지 않는다고 밝혔습니다.[9] 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "from datetime import datetime, timedelta\nconv = datetime(2026, 12, 10, 12, 0)\ntouches = [(\"view\", datetime(2026, 12, 9, 13, 0)),\n           (\"click\", datetime(2026, 11, 20, 9, 0))]\n\ndef attribute(conv, touches, click_days=30, view_days=1):\n    ok = lambda t, d: timedelta(0) <= conv - t <= timedelta(days=d)\n    clicks = [t for k, t in touches if k == \"click\" and ok(t, click_days)]\n    if clicks:\n        return \"클릭 귀속\", max(clicks)\n    views = [t for k, t in touches if k == \"view\" and ok(t, view_days)]\n    if views:\n        return \"노출 귀속\", max(views)\n    return \"귀속 없음\", None\n\nfor cw in (30, 7):\n    print(f\"클릭 창 {cw}일:\", attribute(conv, touches, click_days=cw))",
+          "output": "클릭 창 30일: ('클릭 귀속', datetime.datetime(2026, 11, 20, 9, 0))\n클릭 창 7일: ('노출 귀속', datetime.datetime(2026, 12, 9, 13, 0))"
+        }
+      ],
+      "how_far": "귀속 규칙(기간·우선순위)은 제품·측정 담당이 정합니다. {추론} 개발자는 **이벤트를 하나도 잃지 않고 두 번 세지 않게 받고, 규칙대로 붙여, 늦게 와도 보고서가 맞게** 만드는 데까지입니다. 도움말은 받았다는 것과 광고에 귀속됐다는 것은 다르고, 귀속된 전환은 24~48시간 걸릴 수 있다고 안내합니다.[15]",
+      "refs": [5, 6, 8, 9, 11, 12, 13, 14, 15],
+      "study": ["oa-capi", "meta-capi", "sysdesign2-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Create self-serve workflows that help small and mid-sized advertisers launch and optimize campaigns with clarity and confidence.",
+      "short": "광고를 처음 내 보는 작은 회사도 혼자 캠페인을 만들고 고칠 수 있게 흐름을 짠다.",
+      "why": "Ads Manager 가 SMB 에게 문을 열었고 지금은 매출의 상당한 몫이라고 OpenAI 가 밝혔습니다.[6] 같은 광고 조직의 SMB 마케팅 공고는 '웹 방문 → 가입 → 첫 캠페인'까지의 여정을 따로 맡는 자리를 두었습니다.[20] 작은 회사는 담당자도, 광고 대행사도 없어서 화면이 곧 안내서입니다. {추론}",
+      "actually": {
+        "intro": "셀프서브 흐름에서 막히기 쉬운 자리들입니다.",
+        "items": [
+          "**첫 캠페인까지의 단계 줄이기** — 웹사이트 주소나 짧은 설명만으로 캠페인 초안을 만들어 주는 기능(2026-09 공개).[7]",
+          "**문구·이미지 초안** — 랜딩 페이지와 목표로 제안하고, 광고주가 검토한 뒤에만 쓴다.[7]",
+          "**판매 채널 연동** — Shopify 상점은 앱으로 상품을 가져오고, HubSpot 은 광고로 받은 잠재고객을 이어 받는다.[7]",
+          "**나라 조건** — 광고를 내고 돈을 내는 법인이 셀프서브 가능 국가에 있어야 한다.[16]",
+          "**전환 설정 도우미** — 픽셀 설치가 됐는지, 이벤트가 들어오는지 확인하는 화면. 도움말은 태그 관리자의 '실행됨' 표시만으로는 전송을 보장하지 않는다고 적었다.[15]"
+        ]
+      },
+      "how_far": "흐름의 설계는 제품·디자인과 같이 하고, 개발자는 **중간에 나갔다 와도 이어지는 초안 저장·검증 메시지·되돌리기**를 화면과 서버 양쪽에서 맞춥니다. {추론} '확신(confidence)'은 '이 설정이면 대략 얼마가 쓰이고 무엇을 얻나'를 미리 보여 주는 쪽으로 읽힙니다. {추론}",
+      "refs": [6, 7, 15, 16, 20],
+      "study": ["oa-ads-api", "react-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Build enterprise-grade integrations for large advertisers, agencies, and external ad-tech platforms that manage and serve campaigns at scale.",
+      "short": "큰 광고주·대행사·외부 광고 플랫폼이 자기 도구에서 ChatGPT 광고를 대량으로 굴리게 연동한다.",
+      "why": "공고는 큰 광고주·대행사·애드테크 파트너가 자기 구매 플랫폼이나 중개 시스템으로 캠페인을 운영한다고 적었습니다.[1] OpenAI 는 대행사 4곳·기술 파트너 5곳을 첫 파트너로 밝혔고[5], 측정 쪽엔 Hightouch·LiveRamp(전환 데이터 보내기), AppsFlyer·Adjust·Branch(앱 귀속) 등이 붙었습니다.[8]",
+      "actually": {
+        "intro": "'기업용 연동'이 뜻하는 것들입니다.",
+        "items": [
+          "**대량 작업** — 캠페인 수백 개를 한 번에. OpenAI API 는 대량 작업(bulk job) 만들기를 따로 두고 한도를 10초 10회로 잡았다.[10]",
+          "**여러 계정 관리** — 대행사 한 곳이 광고주 여럿의 계정을 다룬다. OpenAI API 키는 광고 계정마다 묶인다.[10]",
+          "**측정 파트너 연동** — 파트너가 광고주 대신 전환을 보낼 때 어떤 연동에서 왔는지 `integration_source` 로 적는다.[11]",
+          "**변경 기록** — 누가 언제 무엇을 바꿨나(audit log).[10]",
+          "**다른 플랫폼의 관례** — 구글 광고 API 는 요청 하나가 한 고객 계정만 대상으로 하고, 같은 자원을 동시에 고치면 충돌 오류를 낸다(잠금 없음).[24]"
+        ]
+      },
+      "how_far": "누구와 연동할지는 사업(GTM) 쪽이 정합니다.[1] 개발자는 **파트너가 우리 API 를 믿고 쓸 수 있게** — 버전·변경 공지·샌드박스·한도·오류 의미를 지키는 데까지입니다. OpenAI 는 API 변경 이력(changelog)과 샌드박스를 공개 문서에 둡니다.[10] {추론}",
+      "refs": [1, 5, 8, 10, 11, 24],
+      "study": ["oa-ads-api", "google-ads-api"]
+    },
+    {
+      "section": "task",
+      "quote": "Architect distributed systems and services with strong reliability, usability, privacy, and performance guarantees.",
+      "short": "광고주 돈과 사용자 개인정보가 걸린 서비스를 안 멈추고, 빠르고, 새지 않게 설계한다.",
+      "why": "OpenAI 는 광고주가 대화·기록·기억·개인 정보를 볼 수 없고 노출·클릭 같은 집계만 본다고 약속했습니다.[3][4] 동시에 광고주 서버에서 오는 전환 데이터에는 이메일·전화 같은 개인정보가 들어 있어, 문서가 SHA-256 해시로만 받게 정해 두었습니다.[11]",
+      "actually": {
+        "intro": "네 가지 보장이 이 자리에서 뜻하는 것입니다.",
+        "items": [
+          "**안정성** — 전환 수집이 잠깐 멈추면 그 시간의 성과가 사라진다. 재시도 땐 원래 이벤트 ID·시각으로 다시 보내라고 안내한다.[15]",
+          "**개인정보** — 이메일은 공백 빼고 소문자, 전화는 기호·앞자리 + 와 0 을 빼고 SHA-256. IP·사용자 에이전트는 해시하지 않는다.[11]",
+          "**동의** — 픽셀은 동의가 거부되면 아무 신호도 보내지 않고 쿠키도 지운다.[12]",
+          "**성능** — 보고서는 데이터가 많아 기간·단위·쪼개기 조합을 제한한다(요약 2,000줄 넘으면 413).[14]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "개인정보를 해시하기 전에 모양을 맞춘다 (OpenAI 문서의 정규화 규칙)",
+          "body": "대소문자·공백이 다르면 해시가 완전히 달라져 같은 사람으로 맞춰지지 않습니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "import hashlib, re\n\ndef norm_email(s):\n    return s.strip().lower()\n\ndef norm_phone(s):\n    d = re.sub(r\"[\\s().\\-]\", \"\", s).lstrip(\"+\").lstrip(\"0\")\n    assert d.isdigit() and 8 <= len(d) <= 15, d\n    return d\n\ndef sha(s):\n    return hashlib.sha256(s.encode(\"utf-8\")).hexdigest()\n\nfor raw in [\"  Kim.Dev@Example.COM \", \"kim.dev@example.com\"]:\n    print(repr(raw), \"->\", sha(norm_email(raw))[:16] + \"...\")\nprint(\"+1 (415) 555-2671 ->\", norm_phone(\"+1 (415) 555-2671\"))",
+          "output": "'  Kim.Dev@Example.COM ' -> 9802d59afb9bef97...\n'kim.dev@example.com' -> 9802d59afb9bef97...\n+1 (415) 555-2671 -> 14155552671"
+        }
+      ],
+      "how_far": "개인정보 원칙은 회사·법무가 정합니다.[3] 개발자는 **원칙이 코드에서 깨지지 않게** — 해시 안 된 값이 로그에 남지 않게, 집계 보고서에 개인이 드러나지 않게 설계하는 데까지입니다. {추론}",
+      "refs": [3, 4, 11, 12, 14, 15],
+      "study": ["ddia-ko", "sre-book", "oa-capi"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner closely with Product, Design, Research, and Go-To-Market teams to translate advertiser needs into high-quality technical solutions.",
+      "short": "제품·디자인·연구·영업(GTM) 팀과 붙어 광고주가 원하는 것을 기술로 바꾼다.",
+      "why": "팀 소개 문단이 이 팀을 엔지니어링·제품·연구·디자인이 섞인 새 조직이라고 적었습니다.[1] 광고는 Ads Solutions 팀과 파트너를 통해 40개 넘는 나라에서 팔리고 있어[6], 영업이 듣는 광고주 요구가 곧 개발 일감이 됩니다. {추론}",
+      "actually": {
+        "intro": "팀마다 가져오는 요구입니다. {추론}",
+        "items": [
+          "**GTM(영업·파트너)** — '대행사가 수백 개 캠페인을 한 번에 올리고 싶다', '이 측정 파트너와 연결해 달라'.",
+          "**제품·디자인** — 첫 캠페인까지 몇 단계인가, 오류 메시지를 광고주가 이해하나.",
+          "**연구** — 광고 문구를 대화 맥락에 맞게 바꾸는 AI 기능 같은 것. OpenAI 는 이를 선택형으로 내놓았다.[7]",
+          "**측정** — 결과 최적화 입찰이 늘면서 전환 신호 품질이 중요해졌다.[6][9]"
+        ]
+      },
+      "how_far": "요구를 그대로 받는 게 아니라 '이 요구를 API 로 열면 다른 광고주에게도 어떤 일이 생기나'까지 따져 설계안을 내는 데까지입니다. {추론}",
+      "refs": [1, 6, 7, 9],
+      "study": ["oa-ads-api"]
+    },
+    {
+      "section": "task",
+      "quote": "Drive 0→1 product development through rapid prototyping, experimentation, and iterative deployment.",
+      "short": "정해진 것 없는 새 제품을 빨리 만들어 보고, 실험하고, 고쳐 내는 방식으로 끌고 간다.",
+      "why": "ChatGPT 광고는 2026 년 한 해에 CPM 시험(2월) → 셀프서브·CPC(5월) → 여러 나라 셀프서브(8월) → AI 캠페인 도구·Shopify·HubSpot(9월) → 이미지 광고·측정 연동(10월)으로 바뀌었습니다.[4][5][6][7][8] 팀 소개도 빠른 시제품·실험·단계 배포로 움직인다고 적었습니다.[1]",
+      "actually": {
+        "intro": "실제 출시 순서가 '0→1' 의 모습입니다.",
+        "items": [
+          "**최소판부터** — 첫 시험은 CPM 만 있었고, OpenAI 는 이를 수요를 알아보는 첫 수단이라고 설명했다.[5]",
+          "**조금씩 열기** — Ads Manager 를 더 많은 회사에 차례로 연다고 밝혔다.[5]",
+          "**베타 표시** — 시각 광고 형식은 일부 광고주와 미국에서 먼저 시험했다.[8]",
+          "**측정은 '초기'로** — 증분 실험 연동을 아직 초기라고 적었다.[8]"
+        ]
+      },
+      "how_far": "기능 하나를 **기능 플래그로 일부 광고주에게만 켜고, 지표를 보고, 넓히거나 되돌리는** 흐름을 혼자 돌릴 수 있으면 됩니다. {추론}",
+      "refs": [1, 4, 5, 6, 7, 8],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "task",
+      "quote": "Contribute to technical strategy, propose new directions, and help shape the roadmap for OpenAI’s advertiser platform.",
+      "short": "광고주 플랫폼이 앞으로 무엇을 만들지, 어떤 구조로 갈지를 같이 정한다.",
+      "why": "광고 형식이 대화 안 광고 → 이미지 생성 중 광고 → 광고주가 만든 상담 에이전트(Sponsored Agents)로 늘고 있습니다.[7][8] 형식이 늘 때마다 광고주 쪽 화면·API·보고서가 같이 바뀌어야 합니다. {추론}",
+      "actually": {
+        "intro": "로드맵에 오를 만한 거리입니다. {추론}",
+        "items": [
+          "**새 형식 받아들이기** — 이미지 광고·Sponsored Agents 의 소재와 성과를 같은 캠페인 구조에 담을까.[7][8]",
+          "**측정 넓히기** — 앱 설치·오프라인 매장·전화 같은 전환 출처는 이미 API 에 칸이 있다.[11]",
+          "**AI 가 대신 운영** — ChatGPT 안의 Ads Manager 플러그인처럼 말로 캠페인을 고치는 길.[7]",
+          "**나라 넓히기** — 나라마다 통화·세금·규제가 다르다.[16]"
+        ]
+      },
+      "how_far": "7년 이상 경력자 자리라 설계 문서를 쓰고 다른 팀과 합의하는 것까지 기대합니다.[1] {추론}",
+      "refs": [1, 7, 8, 11, 16],
+      "study": ["ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Maintain high engineering rigor through strong testing, documentation, observability, and operational best practices.",
+      "short": "테스트·문서·관측·운영 습관을 지켜, 광고주 돈이 걸린 시스템을 믿을 수 있게 한다.",
+      "why": "광고주는 이 시스템에 예산을 맡기고 그 숫자로 다음 예산을 정합니다. 문서 쪽에서도 OpenAI 는 API 변경 이력·샌드박스·검사만 하는 모드를 공개해 두었습니다.[10][11]",
+      "actually": {
+        "intro": "이 자리에서 엄격함이 붙는 곳입니다.",
+        "items": [
+          "**돈 계산 테스트** — micros 단위 예산을 float 로 계산하면 한 단위가 어긋난다(아래 예).[13]",
+          "**문서** — 외부 개발자가 읽는 API 문서와 변경 이력.[10]",
+          "**관측** — 전환 수신이 갑자기 줄면 알림. 최근 15분 이벤트 표본을 보는 API 가 있다.[13]",
+          "**운영** — 당직·장애 검토·사후 검토.[33]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "예산을 micros 로 바꿀 때 float 를 쓰면",
+          "body": "OpenAI 는 캠페인 예산을 micros(1,000,000 = 통화 1단위)로 받습니다.[13] $8.2 를 float 로 곱해 자르면 8,199,999 가 됩니다. 직접 돌린 출력입니다.",
+          "lang": "python",
+          "code": "from decimal import Decimal\n\ndef to_micros(amount: str) -> int:\n    return int(Decimal(amount) * 1_000_000)\n\nprint(to_micros(\"50.25\"))\nprint(int(8.2 * 1_000_000), to_micros(\"8.2\"))",
+          "output": "50250000\n8199999 8200000"
+        }
+      ],
+      "how_far": "새 기능마다 테스트·문서·대시보드·알림을 같이 내는 것을 기본으로 여기는 정도입니다. {추론}",
+      "refs": [10, 11, 13, 33],
+      "study": ["sre-book", "py-decimal"]
+    },
+    {
+      "section": "task",
+      "quote": "Uphold the highest levels of safety, privacy, fairness, and policy compliance across all advertiser-facing systems.",
+      "short": "광고주가 쓰는 모든 기능이 안전·개인정보·공정·광고 정책을 어기지 않게 만든다.",
+      "why": "OpenAI 광고 원칙은 답변이 광고에 영향받지 않고, 대화는 광고주에게 비공개이며, 18세 미만과 건강·정치 같은 민감 주제에는 광고를 붙이지 않는다는 것입니다.[3][4] 광고 정책은 광고주·소재·노출 자리 세 겹으로 검토합니다.[17]",
+      "actually": {
+        "intro": "광고주 쪽 시스템에서 이 원칙이 걸리는 자리입니다.",
+        "items": [
+          "**타기팅 제한** — 민감 주제·미성년자 쪽으로 광고를 몰 수 있는 설정을 아예 열지 않는다.[4] {추론}",
+          "**보고서 제한** — 광고주는 집계만, 개별 대화는 못 본다.[4][6]",
+          "**제출 검사** — 광고를 올릴 때 정책 검토를 거치게 하고 거절 이유를 보여 준다.[17] {추론}",
+          "**브랜드 안전** — 광고주가 피하고 싶은 문구(Negative Phrases)를 정할 수 있다.[8]"
+        ]
+      },
+      "how_far": "정책 판정 자체는 Ads Integrity 팀이 만듭니다.[18] 이 자리는 **광고주 화면과 API 가 그 판정을 우회할 길을 만들지 않게** 하는 데까지입니다. {추론}",
+      "refs": [3, 4, 6, 8, 17, 18],
+      "study": ["oa-ad-policies"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have 7+ years of experience building high-scale consumer, enterprise, marketplace, or ads-related systems.",
+      "short": "큰 서비스(소비자·기업용·마켓플레이스·광고)를 만든 경력 7년 이상.",
+      "why": "공고가 연차를 7년 이상으로 적었고, 광고만이 아니라 소비자 서비스·기업용·마켓플레이스도 인정합니다.[1] 기본급 범위도 같은 광고 조직의 무결성 개발자 공고보다 높습니다.[2]",
+      "actually": {
+        "intro": "한국에서 비슷한 경력은 이런 곳입니다. {추론}",
+        "items": [
+          "**광고 플랫폼** — 포털·메신저·커머스의 광고주 센터·광고 API.",
+          "**마켓플레이스** — 판매자 센터(상품 등록·정산·판매 보고서). 광고주 센터와 구조가 닮았다.",
+          "**기업용 SaaS** — 외부 고객이 쓰는 관리 화면과 공개 API.",
+          "**대규모 소비자 서비스** — 하루 수백만 이벤트를 받는 수집·집계."
+        ]
+      },
+      "how_far": "연차보다 **외부 고객이 쓰는 큰 시스템을 처음부터 운영까지 맡아 본 경험**이 핵심입니다. 면접에서 규모(요청 수·고객 수)와 장애 경험을 숫자로 말할 수 있어야 합니다. {추론}",
+      "refs": [1, 2],
+      "study": ["ddia-ko", "sysdesign2-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have a track record of architecting and delivering complex distributed systems, APIs, or advertiser-facing platforms.",
+      "short": "복잡한 분산 시스템·API·광고주용 플랫폼을 설계하고 끝까지 내본 실적.",
+      "why": "업무 줄의 절반이 외부에 여는 API(캠페인 API·전환 API)와 그 뒤의 분산 시스템입니다.[1] OpenAI 가 공개한 API 만 봐도 호출 한도·멱등 키·대량 작업·감사 기록이 다 들어 있습니다.[10]",
+      "actually": {
+        "intro": "'외부에 여는 API' 를 만들어 봤다는 것은 이런 것을 겪었다는 뜻입니다. {추론}",
+        "items": [
+          "**한번 열면 못 바꾼다** — 필드 이름·뜻을 바꾸면 파트너 코드가 깨진다. 그래서 버전과 변경 이력이 필요하다.[10]",
+          "**재시도와 중복** — 네트워크가 끊기면 같은 요청이 두 번 온다(멱등 키).[10]",
+          "**한도** — 한 파트너가 몰아치면 다른 광고주가 느려진다. 구글은 토큰 버킷 방식이라 정확한 한도가 부하에 따라 변하고, 지수 백오프 + 지터를 권한다.[25]",
+          "**일부만 실패** — 묶음 요청 중 몇 건만 틀렸을 때 어떻게 돌려줄까.[11][24]"
+        ]
+      },
+      "how_far": "직접 설계한 API 하나를 '누가 쓰나 → 자원 구조 → 오류·재시도 규칙 → 버전 관리' 순서로 설명할 수 있으면 됩니다. {추론}",
+      "refs": [1, 10, 11, 24, 25],
+      "study": ["google-api-design", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have experience building in Python / FastAPI and TypeScript / React.",
+      "short": "서버는 Python·FastAPI, 화면은 TypeScript·React 로 만들어 본 경험.",
+      "why": "공고가 두 스택을 이름으로 적었습니다.[1] 한 사람이 화면과 API 를 같이 맡는 자리라 둘 다 필요합니다.[1]",
+      "level": {
+        "basic": "FastAPI 라우터·Pydantic 모델·의존성 주입 / React 컴포넌트·상태·폼 / TypeScript 타입",
+        "work": "비동기(async) 엔드포인트·DB 트랜잭션·백그라운드 작업 / 큰 표·필터·차트 화면 / API 응답 타입을 화면과 서버가 같이 쓰기",
+        "team": "외부 공개 API(인증·한도·멱등 키·버전) / 광고주 수만 명이 쓰는 관리 화면의 성능·접근성"
+      },
+      "actually": {
+        "intro": "이 자리에서 두 스택이 만나는 곳입니다.",
+        "items": [
+          "**API 스키마 공유** — FastAPI 는 Pydantic 모델로 OpenAPI 문서를 자동으로 만든다. 이를 TypeScript 타입으로 바꿔 화면에서 쓰면 서버·화면이 어긋나지 않는다.[26] {추론}",
+          "**폼 검증** — 예산·날짜·타기팅 같은 입력을 화면과 서버 양쪽에서 같은 규칙으로. {추론}",
+          "**보고서 화면** — 일별·나라별로 쪼갠 지표 표와 차트.[14]"
+        ]
+      },
+      "how_far": "둘 중 하나가 약하면 다른 하나로 메울 수 있다는 걸 보여 주면 됩니다 — 예를 들어 FastAPI 로 작은 캠페인 API 를 만들고 React 화면을 붙인 개인 프로젝트. {추론}",
+      "refs": [1, 14, 26],
+      "study": ["fastapi-ko", "react-ko", "effective-ts"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are excited by building both intuitive UI workflows and robust backend systems for external customers.",
+      "short": "외부 고객이 쓰는 쉬운 화면과 튼튼한 서버를 둘 다 만드는 게 즐거운 사람.",
+      "why": "광고주는 회사 밖 사람입니다. 셀프서브 SMB 는 화면으로, 대행사·파트너는 API 로 들어옵니다.[1][5]",
+      "actually": {
+        "intro": "외부 고객용이라 달라지는 점입니다. {추론}",
+        "items": [
+          "**설명 없이 써야 한다** — 내부 도구와 달리 옆자리에 물어볼 사람이 없다.",
+          "**돈이 걸린다** — 예산 설정 실수는 광고주 돈 손실로 이어진다.",
+          "**지원 문의** — 화면이 헷갈리면 지원팀 문의가 는다. OpenAI 는 전환 문제 해결 도움말을 따로 두었다.[15]"
+        ]
+      },
+      "how_far": "판단 기준은 없습니다. 지난 일에서 외부 사용자의 불편을 고친 예를 말할 수 있으면 됩니다. {추론}",
+      "refs": [1, 5, 15],
+      "study": ["react-ko", "fastapi-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have strong product intuition and enjoy translating advertiser needs into clear, reliable, and scalable product experiences.",
+      "short": "광고주가 무엇을 원하는지 알아채고, 그걸 분명하고 믿을 수 있는 기능으로 바꾸는 감각.",
+      "why": "광고주가 가장 원하는 것은 '광고비 대비 성과'입니다. OpenAI 가 측정 글에서 내세운 것도 파트너가 잰 CPA·증분 주문·신규 고객 비율 같은 숫자였습니다.[8][9]",
+      "actually": {
+        "intro": "광고주 요구를 기능으로 바꾼 공개 예입니다.",
+        "items": [
+          "'내 기준으로 성과를 보고 싶다' → 귀속 기간 선택·1일 노출 귀속 설정.[9]",
+          "'내 브랜드가 이상한 대화 옆에 뜨면 곤란하다' → Negative Phrases.[8]",
+          "'이미 쓰는 도구에서 하고 싶다' → Shopify 앱·HubSpot 연동·ChatGPT 안 플러그인.[7]",
+          "'전환 신호가 잘 들어오나 모르겠다' → 이벤트 품질 점수.[9]"
+        ]
+      },
+      "how_far": "면접에서 '광고주가 X 를 원한다'를 받으면 누가 왜 원하는지, 무엇을 재면 성공인지부터 묻는 습관이면 됩니다. {추론}",
+      "refs": [7, 8, 9],
+      "study": ["oa-capi"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are comfortable navigating ambiguous product spaces and contributing to technical roadmaps and long-term direction.",
+      "short": "답이 정해지지 않은 제품 영역에서도 방향을 잡고 긴 기술 로드맵에 의견을 낸다.",
+      "why": "ChatGPT 광고는 대화 안에 광고를 넣는 새 형식이라 따라 할 선례가 적습니다.[3][4] 몇 달마다 형식·측정·나라가 바뀌었습니다.[5][6][8]",
+      "actually": {
+        "intro": "모호함이 실제로 나타나는 모습입니다. {추론}",
+        "items": [
+          "**캠페인 구조** — 검색 광고처럼 키워드가 없고 대화 맥락으로 붙는데, 광고주에게 무엇을 고르게 할까.[4]",
+          "**측정 기준** — 대화 뒤 구매는 언제까지 광고 덕인가. OpenAI 는 노출 귀속 전환의 52.7% 가 노출 한 시간 안에 일어났다는 초기 분석을 냈다.[9]",
+          "**우선순위** — 셀프서브 기능과 대기업 연동 중 무엇을 먼저."
+        ]
+      },
+      "how_far": "정해진 명세 없이 스스로 문제를 정의해 끝낸 일 하나를 '문제 → 선택지 → 고른 이유 → 결과'로 말할 수 있으면 됩니다. {추론}",
+      "refs": [3, 4, 5, 6, 8, 9],
+      "study": ["sre-book"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Thrive in 0→1 environments where systems, architecture, and user experiences must be defined from scratch.",
+      "short": "시스템·구조·사용 경험을 백지에서 정해야 하는 새 제품 환경을 즐기는 사람.",
+      "why": "팀 소개는 이 팀이 새로 꾸려진 조직이고 처음부터 짓는 환경(greenfield)이라고 적었습니다.[1] 셀프서브 Ads Manager 도 2026-05 에 베타로 처음 나왔습니다.[5]",
+      "actually": {
+        "intro": "새 영역의 좋은 점과 힘든 점입니다. {추론}",
+        "items": [
+          "**좋은 점** — 데이터 모델·API 모양을 처음부터 고른다.",
+          "**힘든 점** — 기능이 빨리 바뀌어 만든 것을 자주 고친다(측정·형식이 몇 달마다 늘었다).[8][9]",
+          "**힘든 점** — 이미 외부에 연 API 는 쉽게 못 바꿔서 처음 설계의 무게가 크다.[10]"
+        ]
+      },
+      "how_far": "지원 동기에서 '왜 성숙한 시스템이 아니라 새 영역인가'를 자기 경험으로 말할 수 있으면 됩니다. {추론}",
+      "refs": [1, 5, 8, 9, 10],
+      "study": ["google-api-design"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Communicate clearly, think holistically, and make decisions rooted in both user needs and long-term sustainability.",
+      "short": "분명하게 말하고, 전체를 보고, 당장의 요구와 오래 버틸 구조를 함께 따져 결정한다.",
+      "why": "광고 원칙의 하나가 '사용 시간을 늘리려고 최적화하지 않는다'는 장기 가치입니다.[3] 광고주 요구(더 많은 데이터)와 사용자 약속(대화 비공개)이 부딪칠 때 고르는 일이 이 자리에서 생깁니다.[4] {추론}",
+      "actually": {
+        "intro": "'사용자'가 둘이라 균형이 필요합니다. {추론}",
+        "items": [
+          "**광고주** — 더 자세한 성과 보고를 원한다.",
+          "**ChatGPT 사용자** — 광고주가 내 대화를 보지 않길 원한다. 그래서 보고서는 집계만 준다.[4]",
+          "**오래 버틸 구조** — 지금 편한 지름길(예: 개별 이벤트를 보고서에 그대로)이 나중의 약속 위반이 되지 않게."
+        ]
+      },
+      "how_far": "기술 결정을 비개발자(영업·제품)에게 숫자와 예로 설명해 본 경험이면 됩니다. {추론}",
+      "refs": [3, 4],
+      "study": ["oa-testing-ads"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are motivated by building privacy-preserving, safe, and user-first monetization systems.",
+      "short": "개인정보를 지키고 사용자를 먼저 두는 방식으로 돈을 버는 시스템을 만들고 싶은 사람.",
+      "why": "팀의 사명이 사용자 우선·개인정보 보호형 수익화 제품을 만드는 것이라고 적혀 있습니다.[1] OpenAI 는 사용자가 광고를 닫고, 왜 떴는지 보고, 광고 데이터를 한 번에 지우고, 개인화를 끌 수 있게 했습니다.[4]",
+      "actually": {
+        "intro": "광고주 쪽 시스템에서 '개인정보 보호형'이 뜻하는 것입니다.",
+        "items": [
+          "**해시로만 받기** — 전환 API 는 이메일·전화·이름을 SHA-256 해시로만 받는다.[11]",
+          "**한 사람당 값 3개까지** — 이메일·전화 목록은 3개를 넘으면 거절한다.[11]",
+          "**동의 존중** — 픽셀은 동의 거부 시 신호를 안 보내고 막힌 이벤트를 나중에 다시 보내지도 않는다.[12]",
+          "**집계만 보고** — 광고주 보고서에 개별 대화는 없다.[4]"
+        ]
+      },
+      "how_far": "판단 기준은 없습니다. '이 기능이 사용자 약속을 어기지 않나'를 설계 단계에서 스스로 묻는 습관을 보여 주면 됩니다. {추론}",
+      "refs": [1, 4, 11, 12],
+      "study": ["oa-testing-ads", "oa-capi"]
+    },
+    {
+      "section": "preference",
+      "quote": "Bonus: Have experience with ads managers, campaign management systems, advertiser APIs, conversion APIs, pixels, measurement systems, marketplaces, or enterprise ad-tech integrations.",
+      "short": "광고 관리자·캠페인 시스템·광고 API·전환 API·픽셀·측정·애드테크 연동 경험은 덤.",
+      "why": "공고가 '덤(Bonus)'으로 적었습니다.[1] 이 낱말들은 다른 광고 플랫폼에도 같은 이름으로 있어서, 경험이 있으면 바로 옮겨 쓸 수 있습니다. {추론}",
+      "actually": {
+        "intro": "다른 플랫폼에서 같은 것이 어떻게 생겼나 — OpenAI 와 견줘 봅니다.",
+        "items": [
+          "**캠페인 구조** — 메타는 캠페인(목표) → 광고 세트(예산·일정·입찰·타기팅) → 광고(소재)[27], 구글은 고객 계정 → 캠페인 → 광고 그룹 → 광고[23], OpenAI 는 캠페인 → 광고 그룹 → 광고.[10]",
+          "**전환 API** — 메타도 서버 이벤트를 픽셀과 나란히 보내라고 권하고[21], 같은 이벤트는 event_id + 이벤트 이름이 같을 때 48시간 안에 온 것을 먼저 온 쪽으로 합친다.[22]",
+          "**해시 규칙** — 메타도 이메일은 공백 빼고 소문자, 전화는 국가번호 포함 숫자만으로 SHA-256.[28]",
+          "**호출 한도** — 구글 광고 API 는 계정·프로젝트마다 초당·분당 한도가 있고 넘으면 `RESOURCE_TEMPORARILY_EXHAUSTED`.[25]"
+        ]
+      },
+      "how_far": "광고 경험이 없으면 OpenAI 광고 API 문서를 끝까지 읽고 샌드박스 수준의 작은 연동(캠페인 만들기 → 가상 전환 보내기 → 보고서 읽기)을 직접 그려 보면 이 줄의 낱말을 말할 수 있게 됩니다. {추론}",
+      "refs": [1, 10, 21, 22, 23, 25, 27, 28],
+      "study": ["meta-capi", "meta-marketing-api", "google-ads-api"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "판매자 센터·광고주 센터·기업용 관리 화면처럼 '외부 고객이 돈을 맡기는' 제품을 화면부터 API 까지 만들어 본 사람[1]",
+      "공개 API 를 열어 파트너가 쓰게 하고, 재시도·한도·버전 문제를 겪어 본 사람[10]",
+      "이벤트 수집·중복 제거·집계로 숫자가 맞는지 끝까지 확인하는 게 즐거운 사람[11][14]",
+      "제품이 몇 달마다 바뀌는 새 영역을 즐기는 사람[1][5]"
+    ],
+    "hard": [
+      "경력 7년 이상 요건이 공고에 명시돼 있다[1]",
+      "근무지는 'Seattle (Remote)' 로 수집됐다 — OpenAI 의 시애틀권 사무실은 벨뷰에 있고, 원격·출근 조건은 지원 때 확인한다[2][29] {추론}",
+      "광고를 어디에 띄울지 고르는 랭킹·ML 을 하고 싶은 사람에게는 맞지 않는다 — 노출 결정은 OpenAI 광고 시스템이 한다고 밝혔다[5]"
+    ]
+  },
+  "interview": [
+    {"q": "대행사가 캠페인 500개를 만드는 묶음 요청을 보냈는데 3개가 틀렸습니다. 어떻게 응답하나요?", "a": "업무 '광고주 API' 줄 — 전부 거절(OpenAI 전환 API 방식)과 부분 실패(구글 방식)의 장단점.[11][24]"},
+    {"q": "캠페인 만들기 요청이 시간 초과됐습니다. 클라이언트는 다시 보내도 되나요?", "a": "멱등 키 — 같은 키면 하나만 생긴다.[10]"},
+    {"q": "광고주가 픽셀과 서버 둘 다로 구매를 보내서 전환이 두 배로 잡힌다고 문의합니다.", "a": "업무 '전환 API·픽셀' 줄 — 같은 이벤트 ID·이름으로 보내야 합친다.[11][22]"},
+    {"q": "클릭 귀속 기간을 30일에서 7일로 바꾸면 보고서와 입찰은 어떻게 달라지나요?", "a": "OpenAI 는 보고서 귀속만 바뀌고 최적화는 그대로라고 밝혔다.[9][14]"},
+    {"q": "광고주가 '어떤 대화에서 광고가 떴는지' 보고 싶다고 합니다.", "a": "광고주는 집계만 본다는 약속 — 대신 줄 수 있는 것(주제 단위 집계 등)을 제안.[4] {추론}"}
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Software Engineer, Ads Manager", "url": "https://jobs.ashbyhq.com/openai/5a4eed17-29d5-41cb-856e-09bfdaffe017", "kind": "posting", "date": "2026-12-06 수집", "note": "이 공고 — 팀 소개(Monetization)·역할·업무 11줄·이런 사람 9줄·덤 1줄"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-11", "note": "Ads Manager $347K~$445K(시애틀)·Shop/Feed Ads $347K~$445K·Ads Integrity $293K~$385K — 같은 회사 다른 풀이(Ads Integrity)가 이날 읽은 값. 이번 회차에는 파일이 10MB 를 넘어 다시 받지 못했다"},
+    {"n": 3, "title": "OpenAI · Our approach to advertising and expanding access to ChatGPT", "url": "https://openai.com/index/our-approach-to-advertising-and-expanding-access/", "kind": "company", "date": "2026-01-16", "note": "광고 원칙 — 답변 독립·대화 비공개·선택권·장기 가치"},
+    {"n": 4, "title": "OpenAI · Testing ads in ChatGPT", "url": "https://openai.com/index/testing-ads-in-chatgpt/", "kind": "company", "date": "2026-02-09 (03-26·05-07·08-11 갱신)", "note": "미국 시험, 나라 확대, 대화 맥락으로 붙임, 광고주는 집계만, 사용자 통제(닫기·이유 보기·지우기)"},
+    {"n": 5, "title": "OpenAI · New ways to buy ChatGPT ads", "url": "https://openai.com/index/new-ways-to-buy-chatgpt-ads", "kind": "company", "date": "2026-05-05", "note": "셀프서브 Ads Manager 베타, CPM → CPC, 예산·입찰·속도, 대행사·기술 파트너, 노출 결정은 OpenAI 광고 시스템"},
+    {"n": 6, "title": "OpenAI · A milestone in expanding access to AI (ChatGPT Ads)", "url": "https://openai.com/index/expanding-access-to-ai-with-chatgpt-ads/", "kind": "company", "date": "2026-08-31", "note": "연환산 10억 달러·광고주 수만·40개국 넘게·SMB 상당한 몫·CPC 와 결과 최적화 입찰이 대부분·상품 피드·지역 타기팅·맞춤 잠재고객·파트너 50곳 넘게"},
+    {"n": 7, "title": "OpenAI · Reimagining advertising with AI", "url": "https://openai.com/index/reimagining-advertising-with-ai/", "kind": "company", "date": "2026-09-16", "note": "ChatGPT 안 Ads Manager 플러그인, AI 문구·이미지 초안, HubSpot·Shopify 연동, Sponsored Agents"},
+    {"n": 8, "title": "OpenAI · Advertising designed for how people use AI (새 광고 형식과 측정)", "url": "https://openai.com/index/new-chatgpt-ads-format-and-measurement/", "kind": "company", "date": "2026-10-05", "note": "이미지 생성 중 광고, 데이터·귀속·증분 측정 파트너, Negative Phrases, 브랜드 안전 시험"},
+    {"n": 9, "title": "ChatGPT Ads 블로그 · More ways to measure", "url": "http://ads.openai.com/blog/more-ways-to-measure", "kind": "company", "date": "2026-10-05", "note": "이벤트 품질 점수, 클릭 귀속 기간 선택·1일 노출 귀속(보고서만 바뀜), 노출 귀속 전환 52.7% 가 한 시간 안"},
+    {"n": 10, "title": "OpenAI Ads 개발 문서 · API overview", "url": "https://developers.openai.com/ads/api-overview", "kind": "company", "date": "2026-12 확인", "note": "api.ads.openai.com/v1, 광고 계정 단위 키, 캠페인·광고 그룹·광고·잠재고객·피드·감사 기록·샌드박스, 분당 600/1,200, 대량 작업 10초 10회, Idempotency-Key"},
+    {"n": 11, "title": "OpenAI Ads 개발 문서 · Conversions API", "url": "https://developers.openai.com/ads/conversions-api", "kind": "company", "date": "2026-12 확인", "note": "bzr.openai.com/v1/events, 이벤트 종류·필드, SHA-256 해시·정규화, 목록 3개 한도, 묶음 1,000건·전체 거절, 7일, 픽셀과 중복 제거, validate_only, integration_source"},
+    {"n": 12, "title": "OpenAI Ads 개발 문서 · Measurement pixel", "url": "https://developers.openai.com/ads/measurement-pixel", "kind": "company", "date": "2026-12 확인", "note": "oaiq 스크립트, 표준 이벤트, oppref 쿠키 30일·obref 365일, 동의, CSP"},
+    {"n": 13, "title": "OpenAI Ads 개발 문서 · Conversion tracking", "url": "https://developers.openai.com/ads/conversion-tracking", "kind": "company", "date": "2026-12 확인", "note": "픽셀·이벤트 설정 만들기, 캠페인에 붙이기, 전환 입찰(bidding_type conversions), 예산 micros, 최근 15분 이벤트 표본"},
+    {"n": 14, "title": "OpenAI Ads 개발 문서 · Reporting", "url": "https://developers.openai.com/ads/reporting", "kind": "company", "date": "2026-12 확인", "note": "insights 엔드포인트, 지표(노출·클릭·비용·CTR·CPC·CPM·전환·CPA·ROAS), 귀속 7/14/30일·노출 0/1일, 쪼개기, 보관 기간, 신선도, 2,000줄 넘으면 413"},
+    {"n": 15, "title": "OpenAI 도움말 · Troubleshooting conversion tracking for ChatGPT ads", "url": "https://help.openai.com/en/articles/20001604-troubleshooting-conversion-tracking-for-chatgpt-ads", "kind": "company", "date": "2026-12 확인", "note": "원래 ID·시각으로 재시도, 받음 ≠ 귀속, 귀속 24~48시간, 태그 관리자 '실행됨' ≠ 전송"},
+    {"n": 16, "title": "OpenAI 도움말 · Ads Manager availability", "url": "https://help.openai.com/articles/20001245-ads-manager-availability", "kind": "company", "date": "2026-12 확인", "note": "셀프서브 가능 국가 — 광고·결제 법인이 목록 국가에 있어야"},
+    {"n": 17, "title": "OpenAI · Ad Policies", "url": "https://openai.com/policies/ad-policies/", "kind": "company", "date": "2026-12-09 (v1.8)", "note": "광고주·소재·노출 자리 세 겹 검토 — 같은 회사 다른 풀이(Ads Integrity)에서 읽은 것"},
+    {"n": 18, "title": "OpenAI 채용 · Software Engineer, Ads Integrity", "url": "https://jobs.ashbyhq.com/openai/596e543a-0ab9-471e-a1ff-40fd55c74fce", "kind": "posting", "date": "2026-09", "note": "같은 광고 조직의 무결성 자리 — 광고 플랫폼에 보호 장치를 처음부터 넣는다"},
+    {"n": 19, "title": "OpenAI 채용 · Software Engineer, Shop/Feed Ads", "url": "https://jobs.ashbyhq.com/openai/4d7145cf-ef4e-4a39-b1ef-b58e4e5c06d2", "kind": "posting", "date": "2026-10", "note": "같은 광고 조직의 개발 공고 — 급여 비교"},
+    {"n": 20, "title": "OpenAI 채용 · Growth Marketing Manager - Web & Organic, SMB Ads", "url": "https://jobs.ashbyhq.com/openai/9fac9e21-ee83-487a-a537-297a0666a85d", "kind": "posting", "date": "2026-09-14", "note": "SMB 광고 여정(웹 방문 → 가입 → 첫 캠페인) — 같은 회사 다른 풀이(SMB Ads Growth)에서 읽은 것"},
+    {"n": 21, "title": "Meta for Developers · Conversions API", "url": "https://developers.facebook.com/docs/marketing-api/conversions-api", "kind": "reference", "note": "다른 회사의 공개 문서 — 서버 이벤트를 픽셀과 나란히(중복 구성) 보내기"},
+    {"n": 22, "title": "Meta for Developers · Deduplicate Pixel and Server Events", "url": "https://developers.facebook.com/docs/marketing-api/conversions-api/deduplicate-pixel-and-server-events", "kind": "reference", "note": "event_id + 이벤트 이름, 첫 이벤트 뒤 48시간 안, 먼저 온 것을 남김"},
+    {"n": 23, "title": "Google Ads API · API structure", "url": "https://developers.google.com/google-ads/api/docs/concepts/api-structure", "kind": "reference", "note": "고객 계정 → 캠페인 → 광고 그룹 → 광고, validate_only, 동시 수정 충돌(잠금 없음)"},
+    {"n": 24, "title": "Google Ads API · Mutating overview", "url": "https://developers.google.com/google-ads/api/docs/mutating/overview", "kind": "reference", "note": "요청 하나에 고객 계정 하나, partial_failure 로 유효한 작업만 반영, 임시 음수 ID 로 부모·자식 함께 만들기"},
+    {"n": 25, "title": "Google Ads API · Rate limits", "url": "https://developers.google.com/google-ads/api/docs/best-practices/rate-limits", "kind": "reference", "note": "계정·프로젝트별 QPS·분당 한도, 토큰 버킷, RESOURCE_TEMPORARILY_EXHAUSTED, 지수 백오프 + 지터"},
+    {"n": 26, "title": "FastAPI 공식 문서 (한국어)", "url": "https://fastapi.tiangolo.com/ko/", "kind": "reference", "note": "Pydantic 모델로 OpenAPI 문서 자동 생성"},
+    {"n": 27, "title": "Meta for Developers · Marketing API (캠페인 구조)", "url": "https://developers.facebook.com/docs/marketing-api/campaign-structure", "kind": "reference", "note": "캠페인(목표) → 광고 세트(예산·일정·입찰·타기팅) → 광고(소재)"},
+    {"n": 28, "title": "Meta for Developers · Customer information parameters", "url": "https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/customer-information-parameters", "kind": "reference", "note": "SHA-256 해시가 필요한 칸, 이메일·전화 정규화, IP 는 해시하지 않음"},
+    {"n": 29, "title": "Downtown Bellevue Network · OpenAI Opens New Engineering Office in Downtown Bellevue", "url": "https://downtownbellevue.com/2026/03/06/openai-opens-new-engineering-office-downtown-bellevue/", "kind": "news", "date": "2026-03-06", "note": "City Center Plaza(555 110th Ave NE) 개소식 2026-03-05"},
+    {"n": 30, "title": "Washington State · RCW 49.58.110 (공고의 급여 표기)", "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=49.58.110", "kind": "reference", "note": "워싱턴주 — 직원 15명 이상 고용주는 공고에 급여 범위와 복리후생을 적는다(2023-01-01 시행)"},
+    {"n": 31, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+    {"n": 32, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+    {"n": 33, "title": "Google · Site Reliability Engineering (SRE 책, 무료 공개판)", "url": "https://sre.google/sre-book/table-of-contents/", "kind": "reference", "date": "2016", "note": "다른 곳의 공개 문서 — 모니터링·당직·사고 대응·사후 검토"}
+  ],
+  "caveat": "Ads Manager 팀의 내부 구조(서비스 나누기·데이터 저장·이벤트 처리 방식)는 공개되지 않았습니다. 회사 근거는 이 공고, OpenAI 의 광고 글 다섯 편과 광고 블로그, 그리고 **공개 개발 문서(Advertiser API·Conversions API·픽셀·보고서)와 도움말**입니다 — 이 팀이 만드는 제품의 겉모습이라 '실제로는' 칸의 주된 근거로 썼습니다. 캠페인 구조·중복 제거·해시·호출 한도의 '다른 곳은 어떻게' 는 메타·구글의 공개 문서로 보였고 문장마다 밝혔습니다. 이 팀의 발표 영상은 찾지 못했습니다. 급여는 같은 회사 다른 풀이가 2026-12-11 에 채용 게시판 API 에서 읽은 값입니다(이번 회차엔 파일이 커서 다시 받지 못함). 코드 예시의 숫자는 가상이고 직접 돌려 출력을 확인했습니다. 2026-12-16 기준.",
+  "resources": [
+    {"id": "oa-ads-api", "title": "OpenAI Ads API 문서 (API overview · Conversion tracking · Reporting)", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://developers.openai.com/ads/api-overview", "why": "이 자리가 만드는 제품 그 자체 — 캠페인 구조·인증·한도·멱등 키·보고서 지표를 지원 전에 끝까지 읽는다."},
+    {"id": "oa-capi", "title": "OpenAI Conversions API · Measurement pixel 문서", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.openai.com/ads/conversions-api", "why": "업무 '전환 API·픽셀' 줄 — 이벤트 필드·해시 규칙·중복 제거·동의 처리가 그대로 있다. 직접 가상 이벤트를 만들어 보며 읽는다."},
+    {"id": "oa-ad-policies", "title": "OpenAI Ad Policies", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/policies/ad-policies/", "why": "업무 '안전·개인정보·정책' 줄 — 광고주 화면이 지켜야 할 금지·제한 업종과 검토 단계."},
+    {"id": "oa-testing-ads", "title": "Testing ads in ChatGPT", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/testing-ads-in-chatgpt/", "why": "자격 '개인정보 보호형 수익화' 줄 — 광고주가 무엇을 못 보는지, 사용자가 무엇을 통제하는지의 약속."},
+    {"id": "meta-capi", "title": "Meta Conversions API 문서", "by": "Meta for Developers", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.facebook.com/docs/marketing-api/conversions-api", "why": "덤 '전환 API·픽셀' 줄 — 업계에서 가장 오래 쓰인 전환 API. OpenAI 문서와 나란히 읽으면 무엇이 업계 관례인지 보인다."},
+    {"id": "meta-marketing-api", "title": "Meta Marketing API 문서", "by": "Meta for Developers", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.facebook.com/docs/marketing-api/campaign-structure", "why": "업무 'Ads Manager' 와 덤 '캠페인 관리' 줄 — 캠페인·광고 세트·광고에 무엇을 두는지의 표준형."},
+    {"id": "google-ads-api", "title": "Google Ads API 문서 (구조 · 변경 요청 · 호출 한도)", "by": "Google for Developers", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.google.com/google-ads/api/docs/concepts/api-structure", "why": "업무 '광고주 API'·'기업 연동' 줄 — 부분 실패·검사만 하기·동시 수정·한도 초과 처리를 공개 API 가 어떻게 정했나."},
+    {"id": "google-api-design", "title": "API Design Guide", "by": "Google Cloud", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://cloud.google.com/apis/design", "why": "자격 '복잡한 API 설계' 줄 — 자원 중심 설계·이름 규칙·오류·버전 관리. 외부에 여는 API 의 기본기."},
+    {"id": "fastapi-ko", "title": "FastAPI 공식 문서 (한국어)", "by": "FastAPI", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://fastapi.tiangolo.com/ko/", "why": "자격 'Python / FastAPI' 줄 — 튜토리얼을 따라 Pydantic 모델·의존성·비동기 엔드포인트를 익힌다."},
+    {"id": "react-ko", "title": "React 공식 문서 (한국어)", "by": "React", "kind": "doc", "lang": "ko", "free": true, "level": "입문", "url": "https://ko.react.dev/learn", "why": "자격 'TypeScript / React' 줄 — 상태 관리·폼·효과를 공식 설명으로. 광고 만들기 같은 여러 단계 폼에 바로 쓰인다."},
+    {"id": "effective-ts", "title": "이펙티브 타입스크립트", "by": "댄 밴더캄 · 인사이트", "kind": "book", "lang": "ko", "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EC%9D%B4%ED%8E%99%ED%8B%B0%EB%B8%8C%20%ED%83%80%EC%9E%85%EC%8A%A4%ED%81%AC%EB%A6%BD%ED%8A%B8", "why": "자격 'TypeScript' 줄 — API 응답 타입을 화면에서 안전하게 다루는 습관."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "업무 '분산 시스템' 줄 — 이벤트 수집·중복·정확히 한 번·멱등성을 말로 설명하게 해 준다."},
+    {"id": "sysdesign2-ko", "title": "가상 면접 사례로 배우는 대규모 시스템 설계 기초 2", "by": "알렉스 쉬 · 샘 람", "kind": "book", "lang": "ko", "level": "실무", "url": "https://search.kyobobook.co.kr/search?keyword=%EA%B0%80%EC%83%81%20%EB%A9%B4%EC%A0%91%20%EC%82%AC%EB%A1%80%EB%A1%9C%20%EB%B0%B0%EC%9A%B0%EB%8A%94%20%EB%8C%80%EA%B7%9C%EB%AA%A8%20%EC%8B%9C%EC%8A%A4%ED%85%9C%20%EC%84%A4%EA%B3%84%20%EA%B8%B0%EC%B4%88%202", "why": "업무 '측정 도구' 줄 — 광고 클릭 이벤트 집계 장이 수집·중복 제거·늦게 온 이벤트·재집계를 면접 문제로 풀어 준다."},
+    {"id": "sre-book", "title": "Site Reliability Engineering (무료 공개판)", "by": "Google · O'Reilly · 2016", "kind": "book", "lang": "en", "free": true, "level": "실무", "url": "https://sre.google/sre-book/table-of-contents/", "why": "업무 '테스트·관측·운영' 줄 — 모니터링·당직·사후 검토·단계 배포."},
+    {"id": "py-decimal", "title": "decimal — 십진 고정소수점 및 부동소수점 산술", "by": "Python 공식 문서(한국어)", "kind": "doc", "lang": "ko", "free": true, "level": "실무", "url": "https://docs.python.org/ko/3/library/decimal.html", "why": "업무 '엄격함' 줄 — 예산·입찰가 같은 돈을 float 로 계산하지 않는 이유와 방법."}
+  ],
+  "study_path": [
+    {"title": "제품 읽기", "time": "1주", "goal": "ChatGPT 광고가 어떻게 사고팔리고, 광고주가 무엇을 보고 무엇을 못 보는지 설명할 수 있다.", "resources": ["oa-testing-ads", "oa-ads-api", "oa-ad-policies"], "task": "OpenAI 광고 글과 API 문서를 읽고 '캠페인 → 광고 그룹 → 광고 → 전환 → 보고서' 다섯 칸마다 필드와 제약(한도·단위·귀속 기간)을 표 하나로 정리한다."},
+    {"title": "캠페인 API 만들기", "time": "2~3주", "goal": "외부 고객이 쓸 만한 작은 캠페인 API 를 FastAPI 로 만든다.", "resources": ["fastapi-ko", "google-api-design", "google-ads-api", "py-decimal"], "task": "가상 광고 계정·캠페인·광고 그룹·광고 CRUD API 를 만들고, API 키 인증·분당 호출 한도·Idempotency-Key·묶음 요청의 부분 실패·예산 micros 검증을 넣는다. 같은 키 재시도가 캠페인을 하나만 만드는지 테스트한다."},
+    {"title": "광고주 화면 만들기", "time": "2주", "goal": "여러 단계 캠페인 만들기 화면과 성과 보고서 화면을 React 로 만든다.", "resources": ["react-ko", "effective-ts"], "task": "2단계 API 의 OpenAPI 문서로 TypeScript 타입을 만들어, 초안 저장이 되는 캠페인 만들기 폼과 일별·나라별 지표 표(노출·클릭·CTR·CPA)를 붙인다."},
+    {"title": "전환 수집과 귀속", "time": "2~3주", "goal": "픽셀과 서버에서 오는 전환을 중복 없이 받아 클릭·노출에 귀속하고 보고서에 반영한다.", "resources": ["oa-capi", "meta-capi", "sysdesign2-ko", "ddia-ko"], "task": "가상 클릭 1만 건·전환 2천 건을 만들고(일부는 픽셀·서버 양쪽에서 같은 ID 로), 이메일 해시 정규화 → 중복 제거 → 클릭 30일/노출 1일 귀속 → 캠페인별 CPA 집계를 만든다. 늦게 온 이벤트가 들어오면 지난 날짜 집계가 다시 맞춰지는지 확인한다."},
+    {"title": "운영 (선택)", "time": "1주", "goal": "전환 수신 이상을 알아채고 되돌릴 수 있다.", "resources": ["sre-book"], "task": "전환 수신량·거절률 대시보드와 '1시간 수신량이 지난주 같은 시각의 절반 밑'이면 울리는 알림을 붙이고, 가상 장애(해시 규칙 실수 배포)의 사후 검토를 한 쪽으로 쓴다."}
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $347K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 광고 조직의 무결성 개발자($293K~$385K)보다 높고 Shop/Feed Ads 개발자와 같다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $347,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉, 근무지 시애틀 [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "Software Engineer, Shop/Feed Ads", "value": "연 $347,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 광고 조직의 개발 공고 [2][19]"},
+      {"label": "Software Engineer, Ads Integrity", "value": "연 $293,000 ~ $385,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 광고 조직의 무결성 개발 공고(샌프란시스코) [2][18]"}
+    ],
+    "how": "워싱턴주는 직원 15명 이상 고용주가 공고에 급여 범위와 복리후생을 적게 한다 — 그래서 범위가 공개됐다 [30]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. 값은 2026-12-11 에 읽은 것이라 지금 공고와 다를 수 있다. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+      {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+      {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+      {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+      {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+      {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"}
+    ],
+    "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [31]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지(시애틀)·원격 여부에 따라 다를 수 있다 {추론}."
+  },
+  "location": {
+    "name": "OpenAI 시애틀권 사무실 (벨뷰 City Center Plaza)",
+    "address": "555 110th Ave NE, Bellevue, WA 98004, USA",
+    "postal": "98004",
+    "map_url": "https://map.naver.com/p/search/555%20110th%20Ave%20NE%20Bellevue%20WA",
+    "near": "벨뷰 도심, 마이크로소프트 레드먼드 본사와 가깝다 {추론}",
+    "note": "공고 근무지는 'Seattle (Remote)' 로 수집됐다 [1][2]. OpenAI 의 시애틀권 엔지니어링 사무실은 벨뷰 City Center Plaza 에 2026-03 문을 열었다 [29] — 이 자리가 그 사무실 소속인지 완전 원격인지는 공고에 적혀 있지 않다 {추론}. 본사는 1455 3rd Street, San Francisco, CA 94158 이다 [32]."
+  }
+}
