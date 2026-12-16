@@ -4,7 +4,8 @@
  "role": "보안 엔지니어 · 호스트 신뢰 보증(Host Assurance)",
  "team": "Security · Host Assurance",
  "jobs": [
-  "ats-ashby:OpenAI:c7ac8c42-5718-492b-9e6e-bb6a05ee917a"
+  "ats-ashby:OpenAI:c7ac8c42-5718-492b-9e6e-bb6a05ee917a",
+  "ats-ashby:OpenAI:0b9e565a-ae5f-40fc-8350-b59f71f76df1"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -38,6 +39,35 @@
     "google-infra-design",
     "rfc9334",
     "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build, and operate components of the Host Assurance platform that establish trust in both bare-metal & VM hosts before they are eligible for production use.",
+   "short": "새 서버든 가상 머신이든, '믿어도 되는 기계'로 확인된 뒤에야 일을 받게 하는 관문을 만든다.",
+   "why": "새 공고는 팀 소개를 '베어메탈과 VM 을 믿을 수 있는 토대로 만드는 팀'으로 바꾸고, 업무 첫 줄에도 VM 호스트를 더했습니다.[30] 같은 팀의 이전 공고는 베어메탈만 적었습니다.[1] OpenAI 는 2026년 4월, 미국 10GW 목표를 1년여 만에 넘겼다고 밝혔고[6] 그 컴퓨팅은 자기 데이터센터만이 아니라 OCI 같은 클라우드 위에도 있습니다.[6] 남의 클라우드에서 빌린 기계는 대부분 VM 이라 같은 기준으로 확인할 길이 필요합니다 {추론}.",
+   "actually": {
+    "intro": "VM 쪽 확인이 '보통 이런 것'인지는 같은 일을 공개한 Google Cloud 문서로 봅니다.[31]",
+    "items": [
+     "**베어메탈** — 진짜 TPM·BMC·펌웨어부터 측정한다(기존 업무 1의 풀이와 같다).[10]",
+     "**VM** — 하이퍼바이저가 VM 마다 가상 TPM(vTPM)을 붙이고, 펌웨어·부트로더·커널을 읽을 때마다 해시를 PCR 에 쌓는다(측정 부팅).[31]",
+     "**기준값과 대조** — 첫 부팅 측정을 기준값으로 저장하고, 이후 부팅마다 초기·후기 부팅을 각각 통과/실패로 판정한다. 실패에 알림을 걸 수 있다.[31]",
+     "**믿음의 차이** — VM 의 vTPM 은 결국 그 하이퍼바이저를 믿는 것이라, 클라우드 사업자까지 빼고 싶으면 기밀 컴퓨팅(증명을 하드웨어가 서명)으로 간다.[8]"
+    ]
+   },
+   "how_far": "두 환경을 같은 '자격 있음/없음' 판정으로 묶는 몇 칸 — 예를 들어 VM 증명 결과를 베어메탈과 같은 정책 엔진에 넣는 일 — 을 맡는 자리로 읽힙니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    8,
+    10,
+    30,
+    31
+   ],
+   "study": [
+    "shielded-vm",
+    "google-infra-design",
+    "rfc9334"
    ]
   },
   {
@@ -218,6 +248,97 @@
   },
   {
    "section": "task",
+   "quote": "Own software components through implementation, operational readiness, launch, and ongoing operation.",
+   "short": "만든 서비스를 구현에서 끝내지 않고, 출시 준비·출시·그 뒤 운영까지 끝까지 맡는다.",
+   "why": "팀 소개는 이 팀이 만든 시스템이 OpenAI 인프라 투자의 '핵심 경로'에 놓인다고 적었습니다.[30] 관문 서비스가 멈추면 새 기계가 하나도 들어오지 못하고, 잘못 통과시키면 보안 사고가 납니다 {추론}. 그래서 만드는 사람이 운영 준비까지 책임지게 한 것으로 보입니다 {추론}.",
+   "how_far": "자기 서비스 몇 개의 주인이 되는 자리입니다 — 문제가 나면 그 서비스의 첫 연락처가 됩니다 {추론}.",
+   "refs": [
+    30
+   ],
+   "study": [
+    "sre-launch"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Define readiness criteria, validate behavior under load and failure, establish monitoring and actionable alerts, plan staged rollouts and tested recovery procedures, and maintain runbooks.",
+   "short": "출시 전 점검 기준, 부하·장애 시험, 꼭 필요한 알림, 단계 배포, 연습해 둔 복구 절차, 대응 문서를 만든다.",
+   "why": "관문 서비스가 멈추면 새 기계가 하나도 들어오지 못하고, 잘못 통과시키면 보안 사고가 납니다 {추론}. 공고가 늘어놓은 낱말은 Google SRE 책의 출시·모니터링 장과 거의 그대로 겹칩니다.[32][33][35]",
+   "actually": {
+    "intro": "공고가 늘어놓은 낱말은 Google SRE 책의 출시·모니터링 장과 거의 1:1 로 대응합니다.[32][33][35]",
+    "items": [
+     "**준비 기준(readiness criteria)** — '출시해도 되나'를 묻는 점검표. 질문마다 지난 출시에서 실제로 난 문제가 근거여야 한다.[33]",
+     "**부하·장애 시험** — 새 서버 수천 대가 한꺼번에 가입하는 날, 증명 서비스나 CA 가 느려지는 날을 미리 만들어 본다 {추론}.",
+     "**행동할 수 있는 알림** — 사람을 깨우는 알림은 사람의 판단이 필요한 것만. 기계적으로 대응하면 되는 것이면 알림이 아니라 자동화 대상이다.[32] 지연·트래픽·오류·포화의 네 신호부터 본다.[32]",
+     "**단계 배포** — 몇 대 → 데이터센터 하나 → 전체로 넓히며 단계마다 지켜보고, 검증이 실패하면 자동으로 되돌린다.[33] 일부에만 정해진 시간 동안 내보내고 평가로 계속 여부를 정하는 것이 카나리다.[35]",
+     "**시험한 복구 절차·런북** — 'CA 키를 바꿔야 하면', '증명 기준값이 대량으로 틀어졌으면' 무엇을 누르는지를 적고, 실제로 연습해 둔다 {추론}."
+    ]
+   },
+   "how_far": "자기 서비스의 대시보드·알림·런북을 처음부터 만들고, 배포를 단계로 나눠 설계할 수 있으면 됩니다. 조직 전체의 출시 절차를 만드는 일은 아닙니다 {추론}.",
+   "refs": [
+    30,
+    32,
+    33,
+    35
+   ],
+   "study": [
+    "sre-launch",
+    "sre-monitoring",
+    "sre-canary",
+    "bsrs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Use production experience to improve reliability and reduce operational burden.",
+   "short": "운영하며 겪은 일을 근거로 시스템을 더 튼튼하게, 손이 덜 가게 고친다.",
+   "why": "Google SRE 는 운영 일을 시간의 50% 이하로 묶고 나머지를 그 운영을 줄이는 엔지니어링에 쓰게 합니다.[34] 사람이 기계적으로 대응하면 되는 호출은 호출이 아니라 자동화할 일로 봅니다.[32]",
+   "actually": {
+    "items": [
+     "**반복 호출 없애기** — 같은 알림이 매주 울리면 원인을 고치거나 자동 복구로 바꾼다.[32]",
+     "**사후 검토의 조치 항목** — 사고마다 나온 재발 방지 일을 실제로 끝낸다.[23]",
+     "**이 팀의 예** — 손으로 하던 기계 재등록·인증서 재발급을 자동 경로로 바꾸기 {추론}."
+    ]
+   },
+   "how_far": "자기 당직에서 나온 문제를 일감으로 만들어 줄여 본 경험을 숫자로 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    23,
+    32,
+    34
+   ],
+   "study": [
+    "sre-monitoring",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in production support via oncall rotation.",
+   "short": "돌아가며 당직을 선다 — 자기 팀 서비스에 문제가 나면 연락을 받고 대응한다.",
+   "why": "보안 엔지니어 공고는 사고 대응 '참여'까지만 적었는데[1] 이 공고는 당직 순번을 업무로 따로 적었습니다.[30] 만드는 사람이 운영도 하는 팀이라는 뜻입니다 {추론}.",
+   "actually": {
+    "intro": "OpenAI 의 당직 방식은 공개되지 않았습니다. Google SRE 책이 밝힌 기준이 '보통 이런 것'입니다.[34]",
+    "items": [
+     "**양의 상한** — 운영 일은 시간의 50% 이하, 그중 당직은 25% 이하로 잡는다.[34]",
+     "**사고 수** — 사고 하나에 후속 작업이 6시간쯤 들어서 12시간 근무당 2건 이하를 목표로 한다.[34]",
+     "**응답 시간** — 사용자에게 바로 보이는 서비스는 5분, 덜 급한 것은 30분 안에 응답하는 식으로 서비스마다 정한다.[34]",
+     "**이 팀에서 올 만한 호출** — 가입이 대량으로 막힘, 인증서 갱신 실패, 증명 서비스 지연 {추론}."
+    ]
+   },
+   "how_far": "호출을 받고 영향 범위를 확인해 완화(되돌리기·우회)하고, 다음 날 사후 검토를 쓰는 데까지가 기본입니다.[23][34]",
+   "refs": [
+    1,
+    23,
+    30,
+    34
+   ],
+   "study": [
+    "sre-oncall",
+    "sre-postmortem"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Contribute code, reviews, operational improvements, and design guidance for foundational trust services that must be dependable at scale.",
    "short": "신뢰 서비스의 코드·리뷰·운영 개선·설계 조언 — 손으로 짜는 자리이고 멈추면 안 되는 서비스다.",
    "why": "공고는 이 자리를 '깊이 손을 쓰는(hands-on) 엔지니어링 역할'이라고 불렀습니다.[1] 인증서 발급·증명 서비스가 멈추면 새 서버도, 인증서를 갱신해야 하는 기존 서버도 영향을 받습니다 {추론}.",
@@ -322,6 +443,60 @@
   },
   {
    "section": "qualification",
+   "quote": "Bring depth in distributed systems, backend or platform engineering, operating systems, or infrastructure security.",
+   "short": "분산 시스템·백엔드·플랫폼·운영체제·인프라 보안 중 하나를 깊게 알아야 한다.",
+   "why": "이 공고는 분산 시스템·백엔드·OS 를 자격의 앞에 두었습니다.[30] 보안 전문가보다 운영 시스템을 잘 짓는 소프트웨어 엔지니어를 찾는 자리로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**분산 시스템** — 수천 대가 동시에 가입하고 인증서를 갱신할 때의 부하·재시도·멱등성 {추론}.",
+     "**백엔드·플랫폼** — 발급·증명 API 와 그 뒤의 저장소·큐를 설계하고 운영하는 일 {추론}.",
+     "**운영체제** — 부팅 순서·커널·systemd·TPM 장치 같은 호스트 쪽 소프트웨어를 읽는 힘. 측정 부팅은 펌웨어·부트로더·커널을 차례로 측정한다.[31]",
+     "**인프라 보안** — 기계 신분과 서비스 간 상호 인증을 다룬 경험.[10][16]"
+    ]
+   },
+   "how_far": "고른 분야 하나는 '왜 이렇게 설계했나'까지 답할 수 있어야 합니다 {추론}.",
+   "refs": [
+    10,
+    16,
+    30,
+    31
+   ],
+   "study": [
+    "bsrs",
+    "spire-concepts",
+    "google-infra-design"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with PKI, HSMs, machine identity, attestation, secure boot, or hardware security is valuable but not required.",
+   "short": "인증서 체계(PKI)·HSM·기계 신분·원격 증명·보안 부팅·하드웨어 보안 경험은 있으면 좋고, 없어도 된다.",
+   "why": "같은 팀 보안 엔지니어 공고는 이 분야 중 하나의 '깊은 전문성'을 자격으로 걸었습니다.[1] 이 공고는 같은 목록을 '있으면 좋음'으로 내렸습니다.[30] 바로 다음 줄이 부팅·펌웨어 신뢰 장치를 일하면서 '배운다'고 적었습니다.[30]",
+   "actually": {
+    "items": [
+     "**PKI** — 사설 CA 와 X.509 인증서 발급·폐기.[21]",
+     "**HSM** — 키를 밖으로 꺼내지 않고 서명하는 장비, PKCS #11 같은 표준 인터페이스로 부른다.[28]",
+     "**원격 증명** — 증거를 만드는 쪽과 판정하는 쪽을 나누는 RATS 구조.[13]",
+     "**보안 부팅** — 서명된 펌웨어·부트로더만 돌게 하는 장치.[31]"
+    ]
+   },
+   "how_far": "없어도 되지만, 하나라도 직접 만져 본 흔적(사설 CA 를 세워 본 일, TPM 이 붙은 VM 으로 증명을 돌려 본 일)이 있으면 다른 지원자와 갈립니다 {추론}.",
+   "refs": [
+    1,
+    13,
+    21,
+    28,
+    30,
+    31
+   ],
+   "study": [
+    "bulletproof-tls",
+    "rfc9334",
+    "tpm-spec"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Have deep expertise in at least one relevant domain such as PKI, HSMs, machine identity, applied cryptography, secure boot, firmware or hardware security, host attestation, or low-level platform security.",
    "short": "PKI·HSM·기계 신분·암호·보안 부팅·펌웨어·증명 중 하나는 깊게 — 전부가 아니라 하나.",
    "why": "공고는 '최소 하나'라고 적었습니다.[1] 위 업무 줄들이 이 낱말들로 이뤄져 있어, 하나를 깊게 알면 나머지와의 경계가 보입니다 {추론}.",
@@ -366,6 +541,41 @@
   },
   {
    "section": "qualification",
+   "quote": "Can reason across services, APIs, and host software, and learn the boot, firmware, and hardware trust mechanisms relevant to your work. Apply sound judgment to trust boundaries, correctness, and safe failure behavior.",
+   "short": "서비스·API·호스트 소프트웨어를 넘나들며 생각하고, 부팅·펌웨어 신뢰 장치는 일하면서 배운다. 무엇을 믿고, 고장 나면 어느 쪽으로 멈출지 판단한다.",
+   "why": "역할 소개는 소프트웨어와 호스트 시스템의 경계를 넘나들고 낯선 층을 배우는 힘을 성공 조건으로 적었습니다.[30] 신뢰 경계는 공고의 팀 소개에도 나옵니다 — 하드웨어와 클라우드 규모 오케스트레이션 사이입니다.[30]",
+   "actually": {
+    "items": [
+     "**신뢰 경계** — '이 값은 누가 만들었고, 거짓일 수 있나'를 묻는 선. 호스트가 스스로 보낸 부품 목록은 증거가 아니고, 하드웨어 키로 서명된 측정값은 증거다.[10][13]",
+     "**배워야 할 층** — 부팅 첫 명령의 무결성, 제조 때 등록된 공개키, 펌웨어 보안 버전 번호 같은 장치.[11]",
+     "**안전한 실패** — 공격자가 없으면 전원이 나갈 때 문이 열리는 쪽(fail safe)이 맞고, 공격자가 있으면 잠기는 쪽(fail secure)이 맞다. 둘을 가르는 것은 공격자가 있느냐다.[36]",
+     "**관문의 경우** — 증명 서비스가 답을 못 주면 기계를 들이지 않고 보류한다. 대신 그 보류가 전체 증설을 멈추지 않게 재시도·알림을 붙인다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "답을 못 받으면 '통과'가 아니라 '보류'",
+     "body": "관문 판정을 세 갈래로 나눈 작은 예입니다. 검증 통과는 ADMIT, 검증 실패는 QUARANTINE, 검증 서비스가 시간 초과면 HOLD 를 냅니다. 직접 돌린 출력은 good ADMIT / bad QUARANTINE / verifier-down HOLD. 예외를 삼키고 True 를 돌려주는 코드가 가장 흔한 실수입니다 {추론}.",
+     "lang": "python",
+     "code": "def admit(host, verify):\n    try:\n        ok = verify(host)\n    except TimeoutError:\n        return \"HOLD\"          # 모르면 들이지 않는다 — 대신 다시 묻는다\n    return \"ADMIT\" if ok else \"QUARANTINE\"\n\n\ndef good(h):\n    return True\n\n\ndef bad(h):\n    return False\n\n\ndef down(h):\n    raise TimeoutError\n\n\nfor name, v in [(\"good\", good), (\"bad\", bad), (\"verifier-down\", down)]:\n    print(name, admit(\"host-1\", v))\n# good ADMIT\n# bad QUARANTINE\n# verifier-down HOLD"
+    }
+   ],
+   "how_far": "면접에서 '이 서비스가 죽으면 무엇이 열리고 무엇이 막히나'를 그림으로 답할 수 있으면 됩니다 {추론}. 펌웨어를 직접 쓰는 자리는 아닙니다 — 공고는 '배운다'고 적었습니다.[30]",
+   "refs": [
+    10,
+    11,
+    13,
+    30,
+    36
+   ],
+   "study": [
+    "bsrs",
+    "titan",
+    "shostack-tm"
+   ]
+  },
+  {
+   "section": "qualification",
    "quote": "Can write production quality code and reason clearly about failure modes, operational safety, and long-term maintainability.",
    "short": "운영에 올라갈 코드를 쓰고, '이게 어떻게 망가지나'를 먼저 따질 수 있어야 한다.",
    "why": "신뢰 서비스의 실패는 두 방향입니다 — 막아야 할 기계를 통과시키거나, 정상 기계를 대량으로 막거나. 둘 다 사고입니다 {추론}. 같은 팀 공고는 부하·실패 시험과 단계적 배포를 요구했습니다.[3]",
@@ -376,6 +586,53 @@
    ],
    "study": [
     "bsrs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience writing production quality code and ability to reason clearly about failure modes, operational safety, and long-term maintainability.",
+   "short": "운영에 올라갈 코드를 써 본 경험이 있고, '이게 어떻게 망가지나'를 먼저 따질 수 있어야 한다.",
+   "why": "보안 엔지니어 공고의 같은 뜻 줄은 '쓸 수 있다'였고[1] 이 공고는 '써 본 경험'으로 적었습니다.[30] 신뢰 서비스의 실패는 막아야 할 기계를 통과시키거나 정상 기계를 대량으로 막는 두 방향이고, 둘 다 사고입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**실패 모드 목록** — 시간 초과, 부분 실패, 재시도 폭주, 시계 어긋남(인증서 유효기간), 키 교체 중의 두 버전 공존 {추론}.",
+     "**운영 안전** — 바꾸기 전에 되돌리는 길이 있는가, 한 번에 다 바꾸지 않는가.[33]",
+     "**오래 유지하기** — 남이 읽고 고칠 수 있는 단순한 설계가 보안에도 낫다는 것이 BSRS 의 주장이다.[24]"
+    ]
+   },
+   "how_far": "코드 리뷰에서 실패 경로를 먼저 보는 습관과, 자기가 낸 장애 하나를 원인부터 재발 방지까지 설명할 수 있는 경험이 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    30,
+    33
+   ],
+   "study": [
+    "bsrs",
+    "sre-launch"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have experience supporting critical production systems at scale, such as being on-call.",
+   "short": "규모 있는 핵심 운영 시스템을 지원해 본 경험 — 예를 들면 당직을 서 본 경험이 필요하다.",
+   "why": "이 공고는 업무에 당직 순번을 적었고[30] 자격에서도 그 경험을 물었습니다.[30] 첫날부터 당직에 들어갈 수 있는 사람을 찾는다는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**보여 줄 것** — 받아 본 호출의 종류, 걸린 시간, 그 뒤에 줄인 호출 수.[34]",
+     "**좋은 당직 문화의 신호** — 호출이 많으면 그 자체를 고칠 일로 보고, 사람을 탓하지 않는 사후 검토를 쓴다.[23][34]",
+     "**규모** — 서버 수천 대·초당 수천 요청처럼 한 사람이 눈으로 다 볼 수 없는 시스템 {추론}."
+    ]
+   },
+   "how_far": "당직 경험이 없다면, 자기 서비스에 알림과 런북을 붙이고 장애를 직접 처리한 경험으로 대신 설명할 수 있습니다 {추론}.",
+   "refs": [
+    23,
+    30,
+    34
+   ],
+   "study": [
+    "sre-oncall",
+    "sre-postmortem"
    ]
   },
   {
@@ -682,6 +939,55 @@
    "kind": "company",
    "date": "2021-01",
    "note": "연구용 쿠버네티스 클러스터 운영 경험"
+  },
+  {
+   "n": 30,
+   "title": "Ashby · Software Engineer, Host Assurance (새 공고, 수집 원본)",
+   "url": "https://jobs.ashbyhq.com/openai/0b9e565a-ae5f-40fc-8350-b59f71f76df1",
+   "kind": "posting",
+   "note": "베어메탈과 VM 둘 다, 운영 준비·당직, PKI·HSM 경험은 '있으면 좋음'"
+  },
+  {
+   "n": 31,
+   "title": "Google Cloud · Shielded VM overview",
+   "url": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm",
+   "kind": "reference",
+   "note": "VM 마다 가상 TPM, 측정 부팅, 첫 부팅을 기준값으로 삼는 무결성 감시"
+  },
+  {
+   "n": 32,
+   "title": "Google SRE Book 6장 · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "호출(page)은 사람이 판단해야 할 때만, 네 가지 황금 신호"
+  },
+  {
+   "n": 33,
+   "title": "Google SRE Book 27장 · Reliable Product Launches at Scale",
+   "url": "https://sre.google/sre-book/reliable-product-launches/",
+   "kind": "reference",
+   "note": "출시 점검표, 몇 대 → 데이터센터 하나 → 전체로 넓히는 단계 배포"
+  },
+  {
+   "n": 34,
+   "title": "Google SRE Book 11장 · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference",
+   "note": "운영 일 50% 이하, 당직 25% 이하, 12시간 근무당 사고 2건 이하"
+  },
+  {
+   "n": 35,
+   "title": "Google SRE Workbook 16장 · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "note": "일부에만, 정해진 시간 동안 내보내고 평가로 계속 여부를 정한다"
+  },
+  {
+   "n": 36,
+   "title": "Building Secure and Reliable Systems 1장 · The Intersection of Security and Reliability",
+   "url": "https://google.github.io/building-secure-and-reliable-systems/raw/ch01.html",
+   "kind": "reference",
+   "note": "정전 때 열리는 문(fail safe)과 잠기는 문(fail secure) — 차이는 공격자가 있느냐"
   }
  ],
  "caveat": "OpenAI Host Assurance 팀의 내부 구조(어떤 TPM·증명 서비스·CA 를 쓰는지)는 공개되지 않았고 팀 발표도 찾지 못했습니다. 그래서 공고 두 건(보안·소프트웨어)과 회사의 인프라 발표를 근거로, 같은 일을 공개한 Google·NVIDIA 문서와 공개 표준(TCG·IETF·NIST·SPIFFE)으로 '보통 이런 것'을 보였습니다. 코드 예시는 개념을 보이는 축소판입니다.",
@@ -872,6 +1178,61 @@
    "level": "실무",
    "url": "https://www.wiley.com/en-us/Threat+Modeling%3A+Designing+for+Security-p-9781118809990",
    "why": "무엇부터 막을지 위험 순서로 정하는 법 — '엄격함과 실용의 균형' 요건."
+  },
+  {
+   "id": "shielded-vm",
+   "title": "Shielded VM overview",
+   "by": "Google Cloud 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.cloud.google.com/compute/shielded-vm/docs/shielded-vm",
+   "why": "VM 에서는 신뢰의 뿌리가 가상 TPM 이 된다 — 새 공고 업무 1 의 'VM 호스트' 쪽을 짧게."
+  },
+  {
+   "id": "sre-monitoring",
+   "title": "Monitoring Distributed Systems",
+   "by": "Google SRE Book 6장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "why": "어떤 알림이 사람을 깨워야 하나 — '행동할 수 있는 알림'의 기준."
+  },
+  {
+   "id": "sre-launch",
+   "title": "Reliable Product Launches at Scale",
+   "by": "Google SRE Book 27장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/reliable-product-launches/",
+   "why": "출시 점검표와 단계 배포 — 운영 준비 기준을 어떻게 적나."
+  },
+  {
+   "id": "sre-canary",
+   "title": "Canarying Releases",
+   "by": "Google SRE Workbook 16장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "why": "일부에만 먼저 내보내고 지표로 계속 여부를 정하는 법."
+  },
+  {
+   "id": "sre-oncall",
+   "title": "Being On-Call",
+   "by": "Google SRE Book 11장",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "why": "당직의 양을 어떻게 제한하고, 호출을 받으면 무엇을 하나."
   }
  ],
  "study_path": [
@@ -1020,5 +1381,6 @@
   "postal": "94158",
   "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
   "note": "공고 근무지는 '샌프란시스코 우선, 주 3일 출근'이다 [1]. 주소는 회사 법률 문서(데이터 처리 부속서)에 적힌 회사 주소다 [25]. 팀 자리가 이 건물과 다를 수 있다 {추론}."
- }
+ },
+ "updated_at": "2026-12-16"
 }
