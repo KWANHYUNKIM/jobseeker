@@ -1,0 +1,477 @@
+{
+  "id": "openai-physical-engineering-founding-swe",
+  "company": "OpenAI",
+  "role": "Founding Software Engineer, Physical Engineering",
+  "team": "Physical Engineering (Enterprise Verticals 조직 안)",
+  "jobs": ["ats-ashby:OpenAI:2c646ef9-6f93-4124-9d51-964d2c5aa783"],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "기계·전기 엔지니어가 **설계(CAD)·해석(시뮬레이션)** 일을 AI 와 같이 하게 해 주는 제품을 처음부터 만드는 풀스택 자리입니다. ChatGPT 안의 화면과, 엔지니어가 이미 쓰는 설계 프로그램에 붙는 연결(플러그인·API)이 둘 다 일감입니다.[1]",
+    "env": "팀은 OpenAI 의 산업별 조직(Enterprise Verticals) 안에 막 생긴 작은 창립 팀입니다.[1] 2026-11 OpenAI 는 사내 하드웨어 팀이 Codex·ChatGPT 로 CAD 모델·제작 도면·시뮬레이션 설정을 하고 있고, 마쓰다(공기저항·충돌 해석)·칩 가나시 레이싱(3D 스캔 → 편집 가능한 CAD)과 시험을 시작했다고 밝혔습니다.[3] 같은 팀의 디자이너·현장 배치 엔지니어(FDE)·배치 리드 공고가 2026-11~12 에 같이 열렸습니다.[4][5][6]",
+    "oneline": "**전문가용 설계 도구를 잘 아는 '창업자형' 풀스택 개발자**. 고객 엔지니어 옆에서 문제를 고르고, 시제품을 만들고, 출시 뒤 품질까지 책임집니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Build and ship full-stack AI products that help mechanical and electrical engineers work through design and simulation tasks.",
+      "short": "기계·전기 엔지니어의 설계·해석 일을 돕는 AI 제품을 화면부터 서버까지 만들어 내보낸다.",
+      "why": "팀 소개는 첫 대상이 기계·전기 공학이고, ChatGPT 안의 경험과 설계 프로그램 연동을 함께 만든다고 적었습니다.[1] OpenAI 는 사내 하드웨어 팀이 이미 CAD 모델 수정·제작 도면·시뮬레이션 설정·설계 검토에 Codex·ChatGPT 를 쓰고, 그 사용량(토큰)이 2월 이후 23배 늘었다고 밝혔습니다.[3]",
+      "actually": {
+        "intro": "OpenAI 가 공개한 사례가 이 제품이 다룰 일의 모양을 보여 줍니다.",
+        "items": [
+          "**3D 모델 → 2D 제작 도면** — 공장에 넘길 치수·공차가 적힌 도면을 만드는 일.[3]",
+          "**3D 스캔 → 편집 가능한 CAD** — 원래 설계 파일이 없는 부품을 다시 살리는 일(칩 가나시 레이싱 시험).[3]",
+          "**모양을 여러 개 만들어 해석** — 자동차 앞모양 후보를 바꿔 가며 공기 흐름을 시뮬레이션하고 좋은 것을 고르는 일(마쓰다 시험).[3]",
+          "**회로 기판(PCB) 설계** — 부품 고르기부터 기판 배치, 공장에 보낼 거버(Gerber, 기판 제작 파일)까지.[3]",
+          "**설계 검토** — 도면과 사양서가 서로 어긋난 곳을 찾아 이슈로 바꾸는 일.[3]"
+        ]
+      },
+      "how_far": "모델 자체를 학습시키는 것은 연구 팀이고, 이 자리는 모델을 **엔지니어가 매일 쓰는 제품**으로 만드는 쪽입니다.[1] 기계·전기 공학 학위는 요건에 없습니다 — 다만 '처짐·공차·해석' 같은 말이 무슨 뜻인지 알아듣는 정도는 필요합니다. {추론}",
+      "examples": [
+        {
+          "title": "엔지니어가 확인하는 계산 하나 — 외팔보 처짐",
+          "body": "알루미늄 받침대(팔 길이 150 mm, 폭 20 mm)에 200 N 이 걸릴 때 끝이 얼마나 처지나. 식은 δ = F·L³ / (3·E·I) 입니다.[23] 두께를 5 → 8 mm 로 바꾸면 처짐이 약 4분의 1 로 줄어듭니다 — 두께의 세제곱이 들어가기 때문입니다. AI 가 '두께를 늘리세요'라고 말할 때 이 숫자를 같이 보여 주는 것이 이 제품의 일입니다. {추론}",
+          "lang": "python",
+          "code": "F, L, E = 200.0, 0.15, 69e9   # N, m, Pa(알루미늄 6061)\nb, h = 0.02, 0.005\nI = b * h**3 / 12\nprint(f\"I = {I:.3e} m^4, 처짐 = {F*L**3/(3*E*I)*1000:.2f} mm\")\nh2 = 0.008\nprint(f\"두께 8 mm 로 바꾸면 처짐 = {F*L**3/(3*E*(b*h2**3/12))*1000:.2f} mm\")",
+          "output": "I = 2.083e-10 m^4, 처짐 = 15.65 mm\n두께 8 mm 로 바꾸면 처짐 = 3.82 mm"
+        }
+      ],
+      "refs": [1, 3, 23],
+      "study": ["oa-physical"]
+    },
+    {
+      "section": "task",
+      "quote": "Own projects from customer discovery and prototyping through production deployment and iteration.",
+      "short": "고객 문제 찾기 → 시제품 → 운영 배포 → 고치기까지 한 사람이 끝까지 맡는다.",
+      "why": "팀은 '만들어 보고, 사용자 손에 쥐여 주고, 피드백으로 다음을 정하는' 방식으로 일한다고 적었습니다.[1] 같은 팀의 배치 리드 공고도 0→1 시제품을 MVP(최소 기능 제품)를 거쳐 규모로 키운다고 적었습니다.[6]",
+      "actually": {
+        "items": [
+          "고객 엔지니어의 하루를 따라가며 어디서 시간이 새는지 적는다(예: 스캔 데이터를 손으로 다시 그리는 시간).[3]",
+          "일주일 안에 돌아가는 시제품을 만들어 보여 준다 — 사내 장치 시험은 두 사람이 일주일 안에 설계를 끝냈다.[3]",
+          "쓸 만하면 로그인·권한·로그·오류 처리를 붙여 운영으로 올린다. {추론}",
+          "출시 뒤 실제 사용 기록과 고객 말을 보고 다음 판을 정한다.[1]"
+        ]
+      },
+      "how_far": "제품 관리자(PM)가 따로 정해 주기를 기다리는 자리가 아닙니다 — 무엇을 만들지도 이 사람의 몫입니다.[1] 최소선은 '혼자 기획·구현·배포·운영을 한 바퀴 돌려 본 경험'입니다. {추론}",
+      "refs": [1, 3, 6],
+      "study": ["mom-test", "inspired-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Create intuitive interfaces that help users understand, inspect, and refine complex engineering outputs.",
+      "short": "AI 가 낸 설계·해석 결과를 엔지니어가 들여다보고 고칠 수 있는 화면을 만든다.",
+      "why": "OpenAI 는 모델 결과를 엔지니어가 정확성과 제작 가능성 면에서 늘 다시 검토한다고 밝혔고, 사내 장치 시험에서도 모델이 공장의 제작 한계·공차·조립 세부를 일관되게 챙기지 못해 여러 번 고쳐야 했다고 적었습니다.[3] 그래서 '결과를 믿게 하는 화면'이 아니라 '결과를 확인하게 하는 화면'이 필요합니다. {추론}",
+      "actually": {
+        "items": [
+          "3D 모델을 브라우저에서 돌려 보고 바뀐 면만 색으로 보여 주기(three.js 같은 WebGL 도구).[18]",
+          "AI 가 바꾼 치수 목록을 '전 → 후'로 나란히 보여 주고 하나씩 승인·거절하기. {추론}",
+          "해석 결과(응력·온도 분포)를 색 지도로 겹쳐 보여 주기. {추론}",
+          "AI 가 그 답을 낸 근거(어떤 식·어떤 입력)를 펼쳐 보게 하기. {추론}"
+        ]
+      },
+      "how_far": "같은 팀의 첫 제품 디자이너가 화면 설계를 같이 맡습니다.[4] 개발자는 그 설계를 **무겁고 복잡한 데이터에서도 빠르게 돌게** 만드는 쪽입니다 — 수십만 면짜리 모델을 끊기지 않게 그리는 것 같은 일. {추론}",
+      "refs": [3, 4, 18],
+      "study": ["threejs"]
+    },
+    {
+      "section": "task",
+      "quote": "Develop backend services, APIs, plugins, and integrations that connect OpenAI models with engineering software.",
+      "short": "OpenAI 모델과 CAD·회로 설계 프로그램을 잇는 서버·API·플러그인을 만든다.",
+      "why": "팀은 ChatGPT 안의 경험과 함께 설계 프로그램 연동을 만든다고 적었고, 디자이너 공고는 그 대상으로 CAD·eCAD(전자 회로 설계)·CAE(해석)·시뮬레이션 도구를 들었습니다.[1][4] OpenAI 는 ChatGPT 에 외부 앱을 붙이는 Apps SDK 를 MCP(모델과 도구를 잇는 공개 규약) 위에 만들어 공개했습니다.[7][8][16]",
+      "actually": {
+        "intro": "설계 프로그램 쪽도 AI 에 문을 열고 있습니다 — 공개 문서로 본 '보통 이런 연결'입니다.",
+        "items": [
+          "**Autodesk Fusion** — 클라우드에서 Fusion 을 띄워 AI 에이전트가 설계·가공 작업을 하게 하는 MCP 서버(공개 베타, 동시 세션 2개·최대 1시간 제한).[9]",
+          "**Onshape** — 자체 모델링 언어(FeatureScript)를 AI 가 쓰게 하는 MCP 서버.[10]",
+          "**KiCad** — 실행 중인 회로 기판 편집기에 바깥 프로그램이 붙는 IPC API 와 공식 파이썬 바인딩(9.0 부터, 지금은 PCB 편집기만).[11]",
+          "**ChatGPT 앱** — MCP 서버가 도구와 화면 조각을 돌려주면 ChatGPT 가 대화 안에 그린다.[8]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "대화에서 설계 프로그램까지 — 한 요청의 길 {추론}",
+          "steps": ["엔지니어가 ChatGPT 에 '이 브래킷 두께를 처짐 5 mm 안으로'라고 말한다", "모델이 우리 MCP 서버의 도구(치수 읽기·바꾸기·해석 돌리기)를 고른다", "서버가 CAD 쪽 API 로 모델을 열고 값을 바꾼다", "해석 결과·바뀐 치수를 화면 조각으로 돌려준다", "엔지니어가 확인하고 승인한다"]
+        }
+      ],
+      "how_far": "설계 프로그램 회사의 API 는 제각각이고 자주 바뀝니다(Fusion 은 '동작이 바뀔 수 있다'고 미리 적었습니다).[9] 그래서 프로그램마다 얇은 어댑터를 두고 공통 도구 모양을 지키는 설계가 이 자리의 몫입니다. {추론}",
+      "refs": [1, 4, 7, 8, 9, 10, 11],
+      "study": ["apps-sdk", "mcp-spec", "fusion-mcp", "kicad-ipc"]
+    },
+    {
+      "section": "task",
+      "quote": "Work directly with customers to understand engineering constraints, identify valuable applications, and translate specific needs into broadly useful products.",
+      "short": "고객 엔지니어의 제약을 직접 듣고, 한 회사의 요구를 여러 회사가 쓸 제품으로 바꾼다.",
+      "why": "팀은 고객과 직접 일하는 작은 창립 팀이라고 적었습니다.[1] 현장 배치 엔지니어(FDE)가 고객사 안에서 맞춤 시스템을 만들고 '되풀이되는 패턴'을 도구로 정리한다면,[5] 이 자리는 그 패턴을 모두가 쓰는 제품으로 바꾸는 쪽입니다. {추론}",
+      "actually": {
+        "items": [
+          "엔지니어링의 '제약'은 공장의 제작 한계·공차·조립 순서 같은 것입니다 — OpenAI 장치 시험에서 모델이 놓친 바로 그 부분입니다.[3]",
+          "마쓰다는 성능을 높이면서 디자인과 비용을 같이 저울질한다고 했습니다 — 정답이 하나가 아닌 문제입니다.[3]",
+          "'우리 회사 도면 양식에 맞춰 달라'를 '양식을 설정으로 받는 기능'으로 바꾸는 식의 일반화. {추론}"
+        ]
+      },
+      "how_far": "고객 미팅에서 질문하는 법(그들의 과거 행동을 묻고, 의견을 묻지 않기)이 필요합니다.[20] 고객사 계약·영업은 배치 리드와 영업 담당이 맡습니다.[6]",
+      "refs": [1, 3, 5, 6, 20],
+      "study": ["mom-test"]
+    },
+    {
+      "section": "task",
+      "quote": "Partner with research, design, platform, and forward deployed engineering teams to bring emerging AI capabilities into practical workflows.",
+      "short": "연구·디자인·플랫폼·현장 배치 팀과 같이, 새 모델 능력을 실제 업무 흐름에 넣는다.",
+      "why": "OpenAI 는 마쓰다 시험을 연구 팀과 현장 배치 엔지니어링 팀이 같이 한다고 밝혔고, 협력사를 모아 모델 학습과 쓸 만한 사용처를 정하겠다고 적었습니다.[3] FDE 공고는 현장에서 본 '모델이 잘하는 곳·못하는 곳'을 연구·제품 팀에 돌려주는 것을 일로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "연구 팀이 새 모델을 내면 우리 평가 문제로 먼저 돌려 보고, 어느 작업을 제품에 넣을지 정한다.[3]",
+          "현장 팀이 고객사에서 만든 연결 코드를 받아 공통 부품으로 다듬는다.[5]",
+          "플랫폼 팀(인증·과금·배포 기반)의 기존 부품을 써서 새로 만들 것을 줄인다. {추론}"
+        ]
+      },
+      "how_far": "모델 학습 코드를 직접 고치는 일은 아닙니다.[1] 연구 팀이 쓸 수 있게 '현장에서 실패한 예'를 정리해 넘기는 것까지가 몫입니다. {추론}",
+      "refs": [1, 3, 5]
+    },
+    {
+      "section": "task",
+      "quote": "Evaluate quality and reliability, using customer feedback and product evidence to understand whether we’re improving how engineers work.",
+      "short": "AI 결과가 맞는지·엔지니어 일이 실제로 나아졌는지 평가 문제와 사용 기록으로 잰다.",
+      "why": "OpenAI 는 BenchCAD 2.0(3D 부품·조립품 다시 만들기, 회로 기판 연결 찾기를 보는 평가)에서 새 내부 모델이 평균 0.875, GPT-6 Astra 가 0.594 였다고 밝히면서도 설계는 엔지니어링의 일부일 뿐이라 '초기 증거'라고 적었습니다.[3] 같은 팀 FDE 공고도 평가를 만들어 무엇을 낼지 정한다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**정답 대조 평가** — 부품 치수·구멍 개수처럼 정답이 있는 것은 공차 안에서 맞는지 자동으로 센다.[12]",
+          "**엔지니어 판정** — 정답이 하나가 아닌 설계안은 엔지니어가 '그대로 쓸 수 있다/고쳐야 한다/못 쓴다'로 매긴다.[3]",
+          "**제품 지표** — 결과를 수정 없이 받아들인 비율, 도면 한 장에 걸린 시간 같은 숫자.[22]",
+          "새 모델·새 프롬프트를 내기 전에 같은 평가를 다시 돌려 나빠진 곳이 없는지 본다.[12]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "공차 안에서 치수 대조 — 그리고 부동소수 함정",
+          "body": "정답 3개 중 1개만 통과했습니다. p2 의 폭 25.1 은 사람 눈에는 공차 0.1 '경계 안'이지만, 컴퓨터에서 25.1−25.0 은 0.10000000000000142 라 실패로 셌습니다. 공차 비교는 `math.isclose` 처럼 오차 여유를 두거나 정수(마이크로미터 단위)로 바꿔 해야 합니다.[24] 평가가 틀리면 모델이 아니라 채점기를 고치게 됩니다. {추론}",
+          "lang": "python",
+          "code": "gold = {\"p1\": {\"hole_d\": 6.0, \"width\": 40.0, \"holes\": 4},\n        \"p2\": {\"hole_d\": 3.2, \"width\": 25.0, \"holes\": 2},\n        \"p3\": {\"hole_d\": 8.0, \"width\": 60.0, \"holes\": 6}}\npred = {\"p1\": {\"hole_d\": 6.05, \"width\": 40.0, \"holes\": 4},\n        \"p2\": {\"hole_d\": 3.5,  \"width\": 25.1, \"holes\": 2},\n        \"p3\": {\"hole_d\": 8.0,  \"width\": 60.0, \"holes\": 5}}\nTOL = 0.1  # mm\n\ndef check(g, p):\n    bad = []\n    for k, v in g.items():\n        if isinstance(v, int):\n            if p[k] != v:\n                bad.append(f\"{k} {p[k]}≠{v}\")\n        elif abs(p[k] - v) > TOL:\n            bad.append(f\"{k} {p[k]}≠{v}±{TOL}\")\n    return bad\n\nok = 0\nfor pid in gold:\n    bad = check(gold[pid], pred[pid])\n    ok += not bad\n    print(pid, \"통과\" if not bad else \"실패: \" + \", \".join(bad))\nprint(f\"통과율 {ok}/{len(gold)} = {ok/len(gold):.3f}\")",
+          "output": "p1 통과\np2 실패: hole_d 3.5≠3.2±0.1, width 25.1≠25.0±0.1\np3 실패: holes 5≠6\n통과율 1/3 = 0.333"
+        }
+      ],
+      "how_far": "평가 체계 전체를 혼자 세우라는 뜻은 아니지만, 제품에 넣는 기능마다 '무엇으로 좋아졌다고 말할 것인가'를 먼저 정하는 것은 이 자리의 몫입니다. {추론}",
+      "refs": [3, 5, 12, 22, 24],
+      "study": ["oa-evals", "kohavi"]
+    },
+    {
+      "section": "task",
+      "quote": "Help establish the technical foundations and engineering practices of a growing team.",
+      "short": "막 생긴 팀의 기술 뼈대(구조·코드 규칙·배포 방식)를 처음 세운다.",
+      "why": "공고는 이 자리가 새 분야의 제품·기술 기반을 정의하고, 무엇을 만들지와 팀이 어떤 모습이 될지에 큰 영향을 준다고 적었습니다.[1] 디자이너 공고도 '첫 디자이너'로 디자인 방식 자체를 세운다고 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "저장소 구조, 설계 프로그램 어댑터의 공통 모양, 테스트·평가를 CI(자동 검사)에 넣는 방식 정하기. {추론}",
+          "고객 설계 파일 같은 민감한 데이터를 어디에 얼마나 두는지 정하기. {추론}",
+          "다음에 올 사람이 하루 만에 개발 환경을 띄울 수 있게 문서·스크립트 남기기. {추론}"
+        ]
+      },
+      "how_far": "회사 공통 기반(인증·배포 플랫폼)은 이미 있으니 그 위에서 이 팀만의 규칙을 정하는 범위입니다. {추론}",
+      "refs": [1, 4]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have independently built and shipped substantial software products, with ownership across frontend and backend systems.",
+      "short": "화면과 서버를 둘 다 혼자 책임지고 실제 제품을 내본 경험이 있어야 한다.",
+      "why": "공고는 화면·서버·연동을 넘나들며 일한다고 적었고,[1] 같은 팀 FDE 공고도 프론트엔드·백엔드 운영 수준 코드를 Python·JavaScript 등으로 쓰는 것을 요건에 넣었습니다.[5]",
+      "actually": {
+        "items": [
+          "사용자가 실제로 쓰는 제품(사이드 프로젝트도 사용자가 있으면 된다)을 설계부터 운영까지 맡아 본 경험. {추론}",
+          "프론트엔드(React·TypeScript 류)와 백엔드(Python 류) 둘 다 — FDE 공고가 Python·JavaScript 를 예로 들었다.[5]",
+          "'substantial' 은 데모가 아니라 오류·느림·데이터 이전을 겪어 본 크기라는 뜻으로 읽힌다. {추론}",
+          "큰 설계 파일·오래 걸리는 해석 작업을 다루려면 저장·대기열·재시도 같은 서버 기본기가 필요하다.[21]"
+        ]
+      },
+      "how_far": "연차는 적혀 있지 않습니다.[1] 기본급 범위(아래 연봉)가 OpenAI 의 다른 시니어 풀스택 공고와 같거나 높아 경험 많은 개발자를 찾는 것으로 보입니다. {추론}",
+      "level": {
+        "basic": "한쪽(화면 또는 서버)을 혼자 만들어 배포해 봤다",
+        "work": "둘 다 만들고, 운영 중 장애·성능 문제를 직접 고쳐 봤다",
+        "team": "전문가용 도구처럼 데이터가 무겁고 복잡한 제품을 처음부터 끝까지 맡아 봤다"
+      },
+      "refs": [1, 5],
+      "study": ["ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring strong product instincts and UI judgment, especially for tools that make complex work easier to understand and perform.",
+      "short": "복잡한 일을 쉽게 보이게 하는 화면 감각 — 무엇을 보여 주고 무엇을 숨길지 고르는 힘.",
+      "why": "엔지니어가 AI 결과를 검토해야 하는 구조라서[3] 화면이 곧 '검토가 쉬운가'를 정합니다. 디자이너 공고는 사용자 신뢰를 높은 기준으로 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "AI 가 바꾼 것 중 위험한 것(강도·공차에 영향)만 먼저 보이게 고르기. {추론}",
+          "전문가가 이미 익숙한 용어·단위(mm, N, MPa)를 그대로 쓰기. {추론}",
+          "한 번에 다 바꾸지 않고 되돌릴 수 있게 단계로 나누기. {추론}"
+        ]
+      },
+      "how_far": "디자이너가 따로 있지만 창립 팀이라 개발자도 화면 결정을 많이 합니다.[1][4] 무엇을 만들지 고객과 함께 시험해 정하는 '제품 발견' 방식이 이 감각의 기본입니다.[19] 포트폴리오로 '복잡한 걸 단순하게 만든' 화면 하나를 설명할 수 있으면 좋습니다. {추론}",
+      "refs": [1, 3, 4],
+      "study": ["inspired-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enjoy working directly with users and translating their needs into thoughtful product and technical decisions.",
+      "short": "사용자를 직접 만나 그들의 요구를 제품·기술 결정으로 바꾸는 걸 즐겨야 한다.",
+      "why": "이 팀은 고객과 직접 일하고, 사용자 피드백으로 다음 단계를 정합니다.[1] 마쓰다·칩 가나시 레이싱처럼 이름이 공개된 협력사도 있습니다.[3]",
+      "actually": {
+        "items": [
+          "고객사 엔지니어와 화상 회의·현장 방문으로 작업을 같이 본다. {추론}",
+          "'이 기능 원하세요?' 대신 '지난번 도면 수정에 몇 시간 걸렸나요?'를 묻는다.[20]",
+          "들은 요구를 '지금 만든다/나중에/안 만든다'로 나누고 이유를 남긴다. {추론}"
+        ]
+      },
+      "how_far": "영어로 고객과 직접 말할 수 있어야 합니다(근무지 미국). {추론}",
+      "refs": [1, 3, 20],
+      "study": ["mom-test"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can turn an ambiguous opportunity into a clear starting point and a working product.",
+      "short": "'AI 가 설계를 도울 수 있겠다' 같은 흐린 기회를 첫 작업과 돌아가는 제품으로 바꾼다.",
+      "why": "공고는 불완전한 정보로 결정하는 데 익숙해야 한다고 적었습니다.[1] OpenAI 스스로도 이 협력이 '오늘 모델이 할 수 있는 일과 고쳐야 할 일'을 찾는 초기 단계라고 밝혔습니다.[3]",
+      "actually": {
+        "items": [
+          "넓은 주제(기계 설계 전체)에서 좁은 첫 문제(스캔 → CAD 하나)를 고른다 — 공개된 시험들도 이렇게 좁다.[3]",
+          "'성공'을 숫자로 먼저 적는다(예: 도면 한 장 시간 절반). {추론}",
+          "일주일짜리 시제품으로 가설을 확인하고 버릴지 키울지 정한다. {추론}"
+        ]
+      },
+      "how_far": "면접에서 '정해진 게 없던 일을 어떻게 시작했나'를 묻는다고 보고 사례 하나를 준비합니다. {추론}",
+      "refs": [1, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "Move quickly, make pragmatic tradeoffs, and stay accountable for quality after launch.",
+      "short": "빨리 내되 무엇을 포기했는지 알고, 출시 뒤 품질까지 책임진다.",
+      "why": "같은 팀 배치 리드 공고는 마일스톤을 지키는 것을 성공 척도로 적었고,[6] 이 공고는 출시 뒤 품질 책임을 따로 적었습니다.[1] 설계 결과가 틀리면 실제 부품이 잘못 만들어질 수 있어 '빨리'와 '정확히'의 줄다리기가 큽니다. {추론}",
+      "actually": {
+        "items": [
+          "처음엔 한 설계 프로그램만 지원하고 나머지는 미룬다. {추론}",
+          "AI 가 확신이 낮은 답은 자동 적용하지 않고 사람 확인으로 돌린다. {추론}",
+          "출시 뒤 평가 점수·오류율을 지켜보고 나빠지면 되돌린다.[12]"
+        ]
+      },
+      "how_far": "'빨리'는 품질 검사를 건너뛴다는 뜻이 아닙니다 — 무엇을 일부러 안 했는지 적어 두는 것까지가 최소선입니다. {추론}",
+      "refs": [1, 6, 12],
+      "study": ["oa-evals"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Learn unfamiliar tools and domains quickly and communicate clearly across disciplines.",
+      "short": "CAD·해석처럼 낯선 도구와 분야를 빨리 익히고, 기계·전기·연구 사람과 말이 통해야 한다.",
+      "why": "고객은 기계·전기 엔지니어이고 협업은 연구·디자인·FDE 와 합니다.[1] 디자이너 공고도 '좋은 결정을 할 만큼의 기술 깊이'를 낯선 분야에서 쌓을 것을 요구했습니다.[4]",
+      "actually": {
+        "items": [
+          "CAD 의 기본 개념(스케치 → 돌출 → 구멍 같은 '특징' 쌓기, 매개변수)을 직접 써 보며 익힌다.[25]",
+          "회로 기판 설계 흐름(회로도 → 배치 → 제작 파일)을 따라가 본다.[11]",
+          "엔지니어의 용어로 질문하고, 개발 결정을 엔지니어가 알아듣는 말로 설명한다. {추론}"
+        ]
+      },
+      "how_far": "전문가 수준까지는 아니어도 무료 도구(CadQuery·KiCad)로 부품 하나·기판 하나를 직접 만들어 보면 대화가 달라집니다. {추론}",
+      "refs": [1, 4, 11, 25],
+      "study": ["cadquery", "kicad-ipc"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are excited about applying frontier AI to the design and development of physical products.",
+      "short": "최신 AI 를 '손에 잡히는 물건'을 만드는 일에 쓰는 데 진심으로 흥미가 있어야 한다.",
+      "why": "OpenAI 는 사내에서 GPT-6 Astra 로 Codex 와 대화하는 장치를 설계해 일주일 안에 설계, 한 달 안에 시제품을 받았다고 밝혔습니다.[3] 이 팀은 그런 경험을 고객에게 넓히는 자리입니다.[1]",
+      "actually": {
+        "items": [
+          "직접 무언가(3D 프린팅·키보드·로봇)를 만들어 본 경험이 대화 소재가 된다. {추론}",
+          "AI 가 물리 세계에서 틀리는 방식(공차·조립 순서를 놓침)을 알고 그걸 흥미롭게 여기는 태도.[3]"
+        ]
+      },
+      "how_far": "자기소개·면접에서 '왜 이 분야인가'에 구체적인 경험으로 답할 수 있으면 됩니다. {추론}",
+      "refs": [1, 3],
+      "study": ["oa-physical"]
+    },
+    {
+      "section": "preference",
+      "quote": "PARTICULARLY RELEVANT EXPERIENCE",
+      "short": "아래 다섯 줄은 '있으면 특히 반가운 경험' — 필수 요건이 아니라 우대다.",
+      "why": "공고는 '이런 사람이면 잘 맞는다'(자격) 다음에 이 머리말을 따로 두고 다섯 경험을 적었습니다.[1] 본문에서도 CAD·CAE·시뮬레이션 소프트웨어를 만든 사람을 특히 찾는다고 한 번 더 말했습니다.[1]",
+      "how_far": "다섯 가지를 다 갖출 필요는 없습니다. 하나라도 구체적인 결과물로 보여 줄 수 있으면 지원서에서 가장 앞에 둡니다. {추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Building CAD, CAE, simulation, electrical design, or related professional software.",
+      "short": "CAD·해석·시뮬레이션·회로 설계 같은 전문가용 소프트웨어를 만들어 본 경험이면 크게 앞선다.",
+      "why": "공고 본문이 CAD·CAE·시뮬레이션 등 설계 소프트웨어를 만든 사람을 특히 찾는다고 따로 적었습니다.[1] 디자이너 공고는 칩 설계·제조 소프트웨어까지 범위를 넓혔습니다.[4]",
+      "actually": {
+        "items": [
+          "**CAD** — 3D 형상을 만드는 도구(예: Fusion·Onshape). 형상 커널(면·모서리를 계산하는 엔진)과 매개변수 이력이 핵심.[9][10]",
+          "**CAE·시뮬레이션** — 만든 형상에 하중·열·공기를 걸어 결과를 계산하는 도구(유한요소 해석 등).[3]",
+          "**전기 설계(eCAD)** — 회로도·기판 배치 도구(예: KiCad).[11]",
+          "회사 안에서 이런 도구의 플러그인·자동화 스크립트를 만든 경험도 같은 줄로 읽힌다. {추론}"
+        ]
+      },
+      "how_far": "우대 사항이라 없어도 지원은 됩니다. 없으면 오픈소스 도구로 작은 확장(예: KiCad 플러그인, CadQuery 로 매개변수 부품)을 만들어 보여 주는 것이 가장 가까운 대체입니다. {추론}",
+      "refs": [1, 3, 4, 9, 10, 11],
+      "study": ["cadquery", "kicad-ipc"]
+    },
+    {
+      "section": "preference",
+      "quote": "Developing interactive tools for visual, spatial, or technically complex workflows.",
+      "short": "3D 보기·도면·대시보드처럼 시각·공간을 다루는 대화형 도구를 만든 경험.",
+      "why": "디자이너 공고는 '시각·공간적이고 기술적으로 복잡한 일'을 위한 새 상호작용을 시제품으로 만든다고 적었습니다.[4] 개발자는 그것을 실제로 돌게 만듭니다. {추론}",
+      "actually": {
+        "items": [
+          "브라우저 3D 보기(회전·단면 자르기·면 고르기) — WebGL 위의 three.js 등.[18]",
+          "도면 위에 주석·치수 표시를 겹치기. {추론}",
+          "지도·노드 그래프·타임라인처럼 데이터가 많은 화면을 끊기지 않게 그리기. {추론}"
+        ]
+      },
+      "how_far": "3D 경험이 없다면 three.js 로 STL(3D 프린팅용 형상 파일) 하나를 열어 돌려 보고 면을 클릭해 정보를 띄우는 데까지 해 보면 이 줄을 말할 거리가 생깁니다. {추론}",
+      "refs": [4, 18],
+      "study": ["threejs"]
+    },
+    {
+      "section": "preference",
+      "quote": "Connecting engineering tools through APIs, plugins, or extensions.",
+      "short": "설계 도구를 API·플러그인·확장 기능으로 서로 이어 본 경험.",
+      "why": "업무 줄의 '플러그인·연동'과 같은 이야기입니다.[1] 설계 도구 회사들이 MCP 서버·IPC API 를 열고 있어 연결할 자리가 늘었습니다.[9][10][11]",
+      "actually": {
+        "items": [
+          "Fusion·Onshape 의 MCP 서버로 AI 에이전트가 설계를 바꾸게 하기.[9][10]",
+          "KiCad 공식 파이썬 바인딩으로 기판의 부품 목록을 읽어 오기 — KiCad 가 실행 중이어야 한다.[11]",
+          "ChatGPT 앱(Apps SDK)으로 이 도구들을 대화 안에서 부르게 하기.[8]"
+        ]
+      },
+      "how_far": "인증(OAuth)·세션 제한·버전 차이 같은 귀찮은 부분을 다뤄 봤다는 이야기가 있으면 좋습니다 — Fusion 공개 베타만 해도 세션 수·시간 제한이 있습니다.[9]",
+      "refs": [1, 8, 9, 10, 11],
+      "study": ["fusion-mcp", "kicad-ipc", "apps-sdk"]
+    },
+    {
+      "section": "preference",
+      "quote": "Building AI-powered applications and evaluating their usefulness and reliability.",
+      "short": "LLM 으로 앱을 만들고, 그게 정말 쓸모 있고 믿을 만한지 평가까지 해 본 경험.",
+      "why": "업무 줄에 품질·신뢰도 평가가 있고,[1] FDE 공고는 모델의 행동이 제품 경험에 어떻게 영향을 주는지 아는 것을 요건으로 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "도구 호출(function calling)로 모델이 외부 프로그램을 부르게 한 경험.[8]",
+          "정답 세트를 만들어 프롬프트·모델을 바꿀 때마다 점수를 비교한 경험.[12]",
+          "모델이 틀릴 때 사용자가 알아챌 수 있게 한 장치(확신도·근거 표시). {추론}"
+        ]
+      },
+      "how_far": "'챗봇을 붙였다'에서 끝나지 않고 '몇 %가 맞았고 무엇을 고쳐 몇 %로 올렸다'를 말할 수 있으면 이 줄을 채운 것입니다. {추론}",
+      "refs": [1, 5, 8, 12],
+      "study": ["oa-evals"]
+    },
+    {
+      "section": "preference",
+      "quote": "Taking a product from concept to production as a founder or early engineer.",
+      "short": "창업자나 초기 멤버로 아이디어부터 운영 제품까지 가 본 경험.",
+      "why": "이 팀은 OpenAI 안의 작은 창립 팀이고, 이 자리 이름부터 'Founding'입니다.[1] 디자이너 공고도 창업자 같은 태도를 적었습니다.[4]",
+      "actually": {
+        "items": [
+          "스타트업 초기 1~10번째 엔지니어로 제품을 처음 낸 경험. {추론}",
+          "큰 회사 안에서 새 제품을 0→1 로 띄운 경험도 같은 줄로 읽힌다. {추론}"
+        ]
+      },
+      "how_far": "창업 경험이 꼭 필요하진 않습니다(우대). 대신 '처음이라 정해진 게 없던' 상황에서 내린 결정과 그 결과를 이야기할 수 있어야 합니다. {추론}",
+      "refs": [1, 4]
+    }
+  ],
+  "fit": {
+    "good": [
+      "CAD·해석·회로 설계 같은 전문가용 소프트웨어를 만들어 본 풀스택 개발자[1]",
+      "고객을 직접 만나 문제를 고르는 걸 즐기는 초기 스타트업형 개발자[1]",
+      "3D·도면처럼 무거운 시각 데이터를 화면에 그려 본 사람[4]",
+      "LLM 앱을 평가 숫자로 개선해 본 사람[5]"
+    ],
+    "hard": [
+      "근무지는 샌프란시스코다. 수집된 표기는 'San Francisco (Remote)'이고 채용 게시판은 하이브리드로 표시한다 — 실제 원격 범위는 지원 때 확인한다[1][2]",
+      "할 일이 정해져 있지 않다 — 무엇을 만들지부터 정하는 자리다[1]",
+      "모델 연구 자리가 아니다 — 모델은 연구 팀이 만들고 이 자리는 제품을 만든다[1]"
+    ]
+  },
+  "interview": [
+    {"q": "AI 가 브래킷 두께를 바꾸자고 제안했습니다. 엔지니어가 그 제안을 믿고 받아들이게 하려면 화면에 무엇을 보여 주겠습니까?", "a": "업무 '들여다보고 고치는 화면' 줄 — 전후 치수, 처짐 계산 근거, 되돌리기.[3]"},
+    {"q": "Fusion·Onshape·KiCad 세 도구를 다 지원해야 합니다. 첫 판은 어떻게 설계하나요?", "a": "업무 '플러그인·연동' 줄 — 공통 도구 모양 + 도구별 어댑터, 한 도구부터.[9][10][11]"},
+    {"q": "새 모델이 나왔습니다. 제품에 넣어도 되는지 무엇으로 판단하나요?", "a": "업무 '품질·신뢰도 평가' 줄 — 정답 대조 평가와 엔지니어 판정, 기존 판과 비교.[3][12]"},
+    {"q": "한 고객사가 자기네 도면 양식을 그대로 지원해 달라고 합니다. 어떻게 하겠습니까?", "a": "업무 '한 회사의 요구를 모두의 제품으로' 줄.[1][5]"},
+    {"q": "정해진 것이 거의 없던 프로젝트를 시작한 경험을 말해 주세요. 첫 주에 무엇을 했나요?", "a": "자격 '흐린 기회를 첫 작업으로' 줄.[1]"}
+  ],
+  "sources": [
+    {"n": 1, "title": "OpenAI 채용 · Founding Software Engineer, Physical Engineering", "url": "https://jobs.ashbyhq.com/openai/2c646ef9-6f93-4124-9d51-964d2c5aa783", "kind": "posting", "date": "2026-10-26", "note": "팀 소개·업무·요건·우대, 수집된 근무지 'San Francisco (Remote)'"},
+    {"n": 2, "title": "OpenAI 채용 게시판 API · 급여 칸", "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true", "kind": "posting", "date": "2026-12-16", "note": "이 공고 기본급 $347K–$445K·주식 제공, 근무 형태 Hybrid, 같은 팀 공고들의 범위"},
+    {"n": 3, "title": "OpenAI · Accelerating engineering for the physical world", "url": "https://openai.com/index/accelerating-engineering-for-the-physical-world/", "kind": "company", "date": "2026-11-03", "note": "사내 하드웨어 팀의 CAD·도면·해석 사용, 토큰 23배, Astra 장치 시험과 한계, 칩 가나시 레이싱·마쓰다 시험, BenchCAD 2.0"},
+    {"n": 4, "title": "OpenAI 채용 · Product Designer, Physical Engineering", "url": "https://jobs.ashbyhq.com/openai/8e754a28-926e-40f9-b33d-6e2b838ef5dd", "kind": "posting", "date": "2026-11-12", "note": "같은 팀 첫 디자이너 — CAD·eCAD·CAE 연동, 시각·공간 상호작용"},
+    {"n": 5, "title": "OpenAI 채용 · Forward Deployed Engineer (FDE), Physical Engineering - NYC", "url": "https://jobs.ashbyhq.com/openai/d2389bb3-5c37-46cb-b171-855193b7f149", "kind": "posting", "date": "2026-12-14", "note": "같은 팀 현장 배치 엔지니어 — 평가, 패턴 정리, Python·JavaScript"},
+    {"n": 6, "title": "OpenAI 채용 · Deployment Lead, Physical Engineering", "url": "https://jobs.ashbyhq.com/openai/29410903-8d6f-45d1-8434-5067ed3213d8", "kind": "posting", "date": "2026-12-14", "note": "같은 팀 배치 리드 — 0→1 시제품·MVP, 마일스톤"},
+    {"n": 7, "title": "OpenAI · Introducing apps in ChatGPT and the new Apps SDK", "url": "https://openai.com/index/introducing-apps-in-chatgpt/", "kind": "company", "date": "2025-10-06", "note": "ChatGPT 안의 앱, MCP 위의 Apps SDK"},
+    {"n": 8, "title": "OpenAI Apps SDK · MCP Apps in ChatGPT", "url": "https://developers.openai.com/apps-sdk/mcp-apps-in-chatgpt", "kind": "company", "note": "MCP 서버가 도구·화면 조각을 돌려주고 ChatGPT 가 그리는 방식"},
+    {"n": 9, "title": "Autodesk · Fusion Compute MCP", "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-compute-mcp/", "kind": "reference", "date": "2026", "note": "클라우드 Fusion 을 AI 에이전트에 여는 MCP 서버, 공개 베타 제한"},
+    {"n": 10, "title": "Onshape · CAD integration with AI: FeatureScript API", "url": "https://www.onshape.com/en/blog/cad-integration-ai-featurescript-api", "kind": "reference", "note": "FeatureScript MCP 서버"},
+    {"n": 11, "title": "KiCad · IPC API", "url": "https://dev-docs.kicad.org/en/apis-and-binding/ipc-api", "kind": "reference", "note": "9.0 부터의 바깥 프로그램 연결, 공식 파이썬 바인딩, PCB 편집기만"},
+    {"n": 12, "title": "OpenAI API 문서 · Evals", "url": "https://developers.openai.com/api/docs/guides/evals", "kind": "company", "note": "정답 세트로 모델 출력을 채점하는 방법"},
+    {"n": 13, "title": "California Labor Commissioner · Pay Transparency", "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm", "kind": "reference", "note": "캘리포니아 급여 범위 공개 의무"},
+    {"n": 14, "title": "OpenAI · Careers (복리후생)", "url": "https://openai.com/careers/", "kind": "company", "date": "2026-12"},
+    {"n": 15, "title": "OpenAI · Terms of Use (회사 주소)", "url": "https://openai.com/policies/terms-of-use/", "kind": "company", "date": "2026-01-01"},
+    {"n": 16, "title": "Model Context Protocol · Specification", "url": "https://modelcontextprotocol.io/", "kind": "reference", "note": "모델과 도구를 잇는 공개 규약"},
+    {"n": 17, "title": "OpenAI 채용 · Full Stack Software Engineer, ChatGPT ImageGen", "url": "https://jobs.ashbyhq.com/openai/6b47238e-025a-4350-b270-2f3564002fcc", "kind": "posting", "date": "2026", "note": "같은 회사 풀스택 공고 — 급여 비교"},
+    {"n": 18, "title": "three.js · Documentation", "url": "https://threejs.org/docs/", "kind": "reference", "note": "브라우저 3D(WebGL) 라이브러리"},
+    {"n": 19, "title": "인스파이어드 (개정판)", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000006337874", "kind": "reference", "date": "2024", "note": "마티 케이건 지음, 황진수 옮김, 제이펍"},
+    {"n": 20, "title": "The Mom Test", "url": "https://www.momtestbook.com/", "kind": "reference", "date": "2013", "note": "Rob Fitzpatrick — 고객 인터뷰에서 과거 행동을 묻는 법"},
+    {"n": 21, "title": "데이터 중심 애플리케이션 설계", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "kind": "reference", "date": "2018", "note": "마틴 클레프만, 위키북스"},
+    {"n": 22, "title": "Trustworthy Online Controlled Experiments", "url": "https://www.cambridge.org/universitypress/subjects/computer-science/knowledge-management-databases-and-data-mining/trustworthy-online-controlled-experiments-practical-guide-b-testing", "kind": "reference", "date": "2020", "note": "Kohavi·Tang·Xu, Cambridge University Press"},
+    {"n": 23, "title": "Wikipedia · Deflection (engineering)", "url": "https://en.wikipedia.org/wiki/Deflection_(engineering)", "kind": "reference", "note": "외팔보 끝 처짐 식"},
+    {"n": 24, "title": "Python 문서 · math.isclose", "url": "https://docs.python.org/3/library/math.html#math.isclose", "kind": "reference", "note": "부동소수 비교의 오차 여유"},
+    {"n": 25, "title": "CadQuery · Documentation", "url": "https://cadquery.readthedocs.io/", "kind": "reference", "note": "파이썬으로 매개변수 3D 부품을 만드는 오픈소스 CAD 라이브러리"}
+  ],
+  "caveat": "팀 내부 구조·사용 중인 설계 프로그램 목록은 공개되지 않았다. 연동 대상 예시(Fusion·Onshape·KiCad)는 각 회사의 공개 문서로 본 '보통 이런 연결'이지 OpenAI 가 이것들과 일한다고 밝힌 것이 아니다. BenchCAD 2.0 점수는 OpenAI 자신의 발표다.[3]",
+  "resources": [
+    {"id": "oa-physical", "title": "Accelerating engineering for the physical world", "by": "OpenAI · 2026", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://openai.com/index/accelerating-engineering-for-the-physical-world/", "why": "업무 첫 줄 — 이 팀이 다룰 일(도면·스캔→CAD·해석·기판)과 모델이 아직 놓치는 곳을 회사 자신의 말로 본다."},
+    {"id": "apps-sdk", "title": "Apps SDK 문서", "by": "OpenAI", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.openai.com/apps-sdk/mcp-apps-in-chatgpt", "why": "업무 '플러그인·연동' 줄 — ChatGPT 안에 도구와 화면 조각을 붙이는 공식 방법."},
+    {"id": "mcp-spec", "title": "Model Context Protocol", "by": "modelcontextprotocol.io", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://modelcontextprotocol.io/", "why": "설계 도구 회사들이 AI 에 문을 여는 공통 규약 — 서버·도구·자원 개념을 익힌다."},
+    {"id": "fusion-mcp", "title": "Fusion Compute MCP", "by": "Autodesk", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://www.autodesk.com/products/fusion-360/blog/fusion-compute-mcp/", "why": "우대 '설계 도구 연결' 줄 — 상용 CAD 가 AI 에이전트에 무엇을 열고 어떤 제한을 두는지 본다."},
+    {"id": "kicad-ipc", "title": "KiCad IPC API · kicad-python", "by": "KiCad", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://dev-docs.kicad.org/en/apis-and-binding/ipc-api", "why": "전기 설계 도구를 바깥 프로그램에서 읽고 고치는 무료 실습장 — 기판 플러그인 하나를 만들어 볼 수 있다."},
+    {"id": "cadquery", "title": "CadQuery", "by": "CadQuery 프로젝트", "kind": "doc", "lang": "en", "free": true, "level": "입문", "url": "https://cadquery.readthedocs.io/", "why": "자격 '낯선 분야를 빨리' 줄 — 코드로 스케치·돌출·구멍을 쌓아 매개변수 CAD 개념을 손으로 익힌다."},
+    {"id": "threejs", "title": "three.js 문서", "by": "three.js", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://threejs.org/docs/", "why": "업무 '들여다보는 화면'·우대 '시각·공간 도구' 줄 — 브라우저에서 3D 모델을 돌리고 면을 고르는 화면을 만든다."},
+    {"id": "oa-evals", "title": "Evals 가이드", "by": "OpenAI API 문서", "kind": "doc", "lang": "en", "free": true, "level": "실무", "url": "https://developers.openai.com/api/docs/guides/evals", "why": "업무 '품질·신뢰도 평가' 줄 — 정답 세트로 모델 출력을 채점하고 판끼리 비교하는 틀."},
+    {"id": "inspired-ko", "title": "인스파이어드 (개정판)", "by": "마티 케이건 · 제이펍 · 2024", "kind": "book", "lang": "ko", "free": false, "level": "입문", "url": "https://ebook-product.kyobobook.co.kr/dig/epd/sam/E000006337874", "why": "자격 '제품 감각' 줄 — 무엇을 만들지 고객과 함께 정하는 제품 발견(discovery)의 기본."},
+    {"id": "mom-test", "title": "The Mom Test", "by": "Rob Fitzpatrick · 2013", "kind": "book", "lang": "en", "free": false, "level": "입문", "url": "https://www.momtestbook.com/", "why": "업무 '고객과 직접' 줄 — 고객 엔지니어에게 의견이 아니라 지난 행동을 묻는 질문법."},
+    {"id": "ddia-ko", "title": "데이터 중심 애플리케이션 설계", "by": "마틴 클레프만 · 위키북스 · 2018", "kind": "book", "lang": "ko", "free": false, "level": "심화", "url": "https://search.kyobobook.co.kr/search?keyword=%EB%8D%B0%EC%9D%B4%ED%84%B0%20%EC%A4%91%EC%8B%AC%20%EC%95%A0%ED%94%8C%EB%A6%AC%EC%BC%80%EC%9D%B4%EC%85%98%20%EC%84%A4%EA%B3%84", "why": "자격 '화면·서버 둘 다' 줄 — 큰 설계 파일·긴 해석 작업을 다루는 서버의 저장·대기열 감각."},
+    {"id": "kohavi", "title": "Trustworthy Online Controlled Experiments", "by": "Kohavi·Tang·Xu · Cambridge University Press · 2020", "kind": "book", "lang": "en", "free": false, "level": "심화", "url": "https://www.cambridge.org/universitypress/subjects/computer-science/knowledge-management-databases-and-data-mining/trustworthy-online-controlled-experiments-practical-guide-b-testing", "why": "업무 '엔지니어 일이 나아졌나' 줄 — 제품 지표와 실험을 믿을 만하게 설계하는 법."}
+  ],
+  "study_path": [
+    {"title": "분야 읽기", "time": "1주", "goal": "이 팀이 다룰 일과 모델의 현재 한계를 설명할 수 있다.", "resources": ["oa-physical", "inspired-ko"], "task": "OpenAI 발표와 같은 팀 공고 넷을 읽고 '작업(도면·스캔→CAD·해석·기판) / 누가 검토하나 / 모델이 놓친 것'을 표 하나로 정리한다."},
+    {"title": "CAD·회로 손으로 만져 보기", "time": "1~2주", "goal": "매개변수 부품 하나, 기판 하나를 직접 만든다.", "resources": ["cadquery", "kicad-ipc"], "task": "CadQuery 로 두께·구멍 지름을 바꿀 수 있는 브래킷을 만들고, 처짐 식으로 두께별 처짐 표를 뽑는다. KiCad 로 LED 기판 하나를 그리고 파이썬으로 부품 목록을 읽는다."},
+    {"title": "도구 연결", "time": "2주", "goal": "대화에서 CAD 매개변수를 바꾸는 MCP 서버를 만든다.", "resources": ["mcp-spec", "apps-sdk", "fusion-mcp"], "task": "'두께 읽기·바꾸기·처짐 계산' 세 도구를 가진 MCP 서버를 만들고, ChatGPT 개발자 모드나 다른 MCP 클라이언트에서 '처짐 5 mm 안으로' 요청을 끝까지 돌린다."},
+    {"title": "검토 화면", "time": "2주", "goal": "AI 가 바꾼 결과를 3D 와 전후 표로 보여 주고 승인·되돌리기를 붙인다.", "resources": ["threejs", "ddia-ko"], "task": "STL 을 불러 돌려 보는 화면에 바뀐 치수 목록·승인 버튼·되돌리기를 붙인다. 해석은 가짜 10초 작업으로 대기열에 넣고 상태를 보여 준다."},
+    {"title": "평가 (선택)", "time": "1~2주", "goal": "정답 세트로 결과를 채점하고 판끼리 비교한다.", "resources": ["oa-evals", "kohavi", "mom-test"], "task": "가상 부품 20개의 정답 치수를 만들고 공차 채점기(math.isclose)로 프롬프트 두 판을 비교한다. 가상 고객 인터뷰 질문지 10개도 써 본다."}
+  ],
+  "pay": {
+    "summary": "공고에 **미국 기본급 연 $347K ~ $445K** 와 **주식 제공**이 적혀 있다 — 같은 회사 ChatGPT ImageGen 풀스택 공고와 같은 범위다",
+    "rows": [
+      {"label": "공고 표기 기본급 (하한)", "value": "연 $347,000", "basis": "공고 · 2026년", "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"},
+      {"label": "공고 표기 기본급 (상한)", "value": "연 $445,000", "basis": "공고 · 2026년", "note": "같은 칸의 상한. 주식(equity)은 '제공'으로만 적고 금액은 없다 [2]"},
+      {"label": "Forward Deployed Engineer, Physical Engineering", "value": "연 $302,000 ~ $335,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 팀 현장 배치 엔지니어, 2026-12 게시 [2][5]"},
+      {"label": "Product Designer, Physical Engineering", "value": "연 $245,000 ~ $310,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 팀 첫 디자이너, 2026-11 게시 [2][4]"},
+      {"label": "Full Stack Software Engineer, ChatGPT ImageGen", "value": "연 $347,000 ~ $445,000", "basis": "공고 · 2026년", "peer": true, "note": "같은 회사 풀스택 공고 [2][17]"}
+    ],
+    "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [13]. 기본급만이고 주식은 따로라, 실제 총보상은 이보다 크다 {추론}. 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다."
+  },
+  "benefits": {
+    "items": [
+      {"name": "출산 휴가", "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "육아 휴가", "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"},
+      {"name": "난임·가족 계획", "detail": "난임 치료·가족 계획 보장"},
+      {"name": "보험", "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"},
+      {"name": "마음 건강", "detail": "정신 건강 지원, 본인·가족 코칭 6회"},
+      {"name": "배움", "detail": "연간 학습·성장 지원금, 국내 학회 예산"},
+      {"name": "퇴직연금", "detail": "회사 후원 퇴직 연금"},
+      {"name": "식사", "detail": "아침·점심·저녁 매일 제공"},
+      {"name": "휴가", "detail": "넉넉한 유급 휴가(일수 표기 없음)"}
+    ],
+    "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [14]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "note": "공고 근무지는 'San Francisco (Remote)'로 수집됐고 채용 게시판은 하이브리드로 표시한다 [1][2]. 주소는 OpenAI 이용약관에 적힌 회사 주소다 [15]."
+  }
+}
