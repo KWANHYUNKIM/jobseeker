@@ -1,0 +1,1049 @@
+{
+ "id": "spacex-starlink-mobile-wireless-validation",
+ "company": "SpaceX",
+ "role": "무선 검증 소프트웨어 엔지니어 — 스타링크 모바일",
+ "team": "Starlink Mobile(위성-휴대폰 직접 통신) 프로그램 · 무선 검증",
+ "jobs": [
+  "ats-greenhouse:spacex:8943817002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "위성이 평범한 LTE 휴대폰에 바로 문자·음성·데이터를 보내는 **스타링크 모바일** 망의 셀룰러 소프트웨어를, 진짜 휴대폰·무선 계측기·위성 장비를 묶은 **시험대(HIL)와 자동 시험·CI/CD** 로 검증하는 자리입니다.[1] 위성은 초속 7.7km로 움직이는 '하늘의 기지국'이라 도플러(주파수 밀림)·지연·위성 간 넘겨주기가 지상망보다 훨씬 까다롭고, 시험대는 그 조건을 땅 위에서 흉내 내야 합니다.[2]",
+  "env": "소프트웨어·RF(무선)·하드웨어 팀과 같이 원인을 찾습니다.[1] 근무지는 미국 캘리포니아주 팰로앨토이고, ITAR(미국 방산 수출 규정) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][26]",
+  "oneline": "무선을 몰라도 되는(공고가 '도움은 되지만 필수 아님'이라 적음) **시험 자동화·CI·하드웨어 조종** 개발자 자리. 학위 대신 경력 2년도 받습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Develop CI/CD frameworks and automated tests for cellular features, network performance, and stress testing",
+   "short": "셀룰러 기능·망 성능·부하 시험을 코드가 바뀔 때마다 자동으로 돌리는 CI/CD 틀과 시험을 만드는 일.",
+   "why": "SpaceX 소프트웨어 전달 팀은 CI 를 직접 만들어 운영하고, 한 달에 약 100만 번 빌드를 돌리며, 시험 실행은 파이썬으로 짜고, 장비 텔레메트리를 자동 판정해 보고서를 낸다고 소개했습니다.[5] 스타링크는 위성·지상 소프트웨어를 매주 함대에 배포하고[6], 2024년 초 몇 달 동안만 위성 소프트웨어 빌드 193개를 배포·시험했습니다.[7] 스타링크 모바일 위성은 그 위에 LTE 모뎀을 싣고 '하늘의 기지국'으로 일하므로[2], 셀룰러 소프트웨어도 같은 속도로 검증해야 합니다. {추론}",
+   "actually": {
+    "intro": "셀룰러 쪽에 맞추면 보통 이런 시험이 CI 에 걸립니다. 이 팀의 실제 시험 목록은 공개되지 않았습니다. {추론}",
+    "items": [
+     "**기능** — 망 접속(attach), 문자 보내고 받기, 통화 연결, 데이터 세션 열기. 회사는 문자 다음으로 영상통화·IoT 데이터 시험을 거쳤다고 밝혔다.[3]",
+     "**망 성능** — 처리량·지연·접속 성공률을 재서 지난 빌드와 비교한다. {추론}",
+     "**부하(stress)** — 한 빔에 단말 수천 대가 한꺼번에 붙거나 문자가 몰릴 때. 허리케인 때 첫날에만 단말 2만 7천 대가 붙고 몇 주 동안 문자 25만 건이 오갔다.[4]",
+     "**CI/CD 틀** — 코드가 합쳐지면 빌드 → 가상 시험 → HIL 시험 → 보고서까지 자동으로 흐른다. 자주 합치고 매번 자동 시험으로 확인하는 것이 CI 의 뜻이다.[18]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "셀룰러 소프트웨어 변경이 위성에 가기까지 (일반적인 흐름) {추론}",
+     "steps": [
+      "개발자가 코드를 합친다",
+      "빌드 · 단위 시험",
+      "가상 환경 시험 · 망 흉내",
+      "HIL 시험대 · 진짜 휴대폰·계측기·위성 장비",
+      "부하·회귀 시험 · 결과 보고서",
+      "몇 대에 먼저 배포 → 넓힘"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "어떤 기능을 무엇으로 합격시킬지는 셀룰러 개발자와 같이 정하고, 이 자리는 그 시험을 **사람 손 없이 매번 같은 조건으로 돌고 결과를 믿을 수 있게** 만드는 데까지 맡습니다.[1] {추론}",
+   "study": [
+    "so-testing",
+    "cd-book",
+    "wiki-testing"
+   ],
+   "refs": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    18
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Automate cell phones and wireless test equipment to simulate conditions found across the Starlink Mobile network",
+   "short": "진짜 휴대폰과 무선 계측기를 코드로 조종해, 위성에서 생기는 조건(도플러·지연·약한 신호)을 실험실에서 만드는 일.",
+   "why": "회사는 지상 기지국은 멈춰 있지만 위성은 사용자에 대해 엄청난 속도로 움직여서, 위성 간 넘겨주기와 **도플러 이동·시간 지연**을 감당해야 한다고 적었습니다.[2] 휴대폰은 송신 출력이 최대 0.2W 로 약하고 안테나 이득도 낮습니다.[2] 회사가 '개조하지 않은 휴대폰'에 서비스한다고 했으므로[2][3], 시험도 시중 휴대폰 그대로 해야 합니다. {추론}",
+   "actually": {
+    "intro": "휴대폰과 계측기를 조종하는 공개된 방법들입니다. 이 팀이 어떤 장비를 쓰는지는 공개되지 않았습니다.",
+    "items": [
+     "**안드로이드 휴대폰** — adb(안드로이드 디버그 브리지)로 앱을 깔고, 셸 명령을 보내고, 활동 관리자(am)로 화면·앱을 움직인다.[11]",
+     "**모뎀 명령(AT 명령)** — 3GPP TS 27.007 이 정한 명령으로 비행기 모드 켜고 끄기(+CFUN), 통신사 고르기(+COPS), 신호 세기 읽기(+CSQ)를 한다.[12]",
+     "**망 흉내 장비** — 계측기 회사 Keysight 는 개조하지 않은 휴대폰을 위성 망 조건으로 시험할 때, 망 에뮬레이터가 기지국을 흉내 내면서 지연·도플러를 다루고 채널 에뮬레이터가 궤도를 따라 바뀌는 채널을 만든다고 설명한다.[13][14]",
+     "**계측기 조종** — 신호 발생기·스펙트럼 분석기 같은 장비는 PyVISA 같은 라이브러리로 GPIB·USB·이더넷 너머에서 파이썬으로 조종한다.[21]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "AT+CSQ 응답을 dBm 으로 바꾸기 (직접 돌린 출력)",
+     "body": "TS 27.007 의 신호 세기 값(0~31, 99=모름)을 dBm 으로 바꿉니다. 0 은 -113dBm 이하, 31 은 -51dBm 이상, 그 사이는 2dB 씩입니다.[12] 시험 스크립트는 이런 값을 읽어 '신호가 약할 때도 문자가 가는가'를 판정합니다. {추론}",
+     "lang": "python",
+     "code": "def csq_to_dbm(line):\n    rssi, ber = map(int, line.split(\":\")[1].split(\",\"))\n    if rssi == 99:\n        return None          # 99 = 모름(측정 안 됨)\n    return -113 + 2 * rssi   # 0 -> -113 dBm 이하, 31 -> -51 dBm 이상\n\nfor resp in [\"+CSQ: 31,99\", \"+CSQ: 14,99\", \"+CSQ: 2,99\", \"+CSQ: 99,99\"]:\n    print(f\"{resp:12s} -> {csq_to_dbm(resp)} dBm\")\n# +CSQ: 31,99  -> -51 dBm\n# +CSQ: 14,99  -> -85 dBm\n# +CSQ: 2,99   -> -109 dBm\n# +CSQ: 99,99  -> None dBm"
+    },
+    {
+     "title": "위성이면 도플러·지연이 얼마나 커지나 (직접 돌린 출력)",
+     "body": "도플러 이동은 (다가오는 속도 ÷ 빛의 속도) × 반송파 주파수입니다.[32] 1.9GHz 에서 계산했고, 실제 다가오는 속도 성분은 고도각에 따라 7.7km/s 보다 작습니다. LTE 부반송파 간격(15kHz)의 몇 배인지 같이 찍었습니다 — 보정하지 않으면 휴대폰이 신호를 못 잡는 이유입니다. {추론} 3GPP 는 Release 17 에서 처음으로 위성 직접 접속을 표준에 넣었고, 단말이 위성 궤도와 자기 위치로 시간·주파수를 미리 보정하게 했습니다.[15] 스타링크 모바일은 개조 안 한 LTE 휴대폰을 상대하므로 그 보정을 위성 쪽이 맡아야 합니다.[2] {추론}",
+     "lang": "python",
+     "code": "c = 299_792_458\nf = 1.9e9  # 1.9 GHz 반송파\nfor v_r in (7700, 5000, 2000, 0):  # 단말 쪽으로 다가오는 속도 성분(m/s)\n    fd = v_r / c * f\n    print(f\"radial={v_r:5d} m/s  doppler={fd/1e3:5.1f} kHz  = {fd/15e3:3.1f} x LTE subcarrier(15 kHz)\")\nd = 550e3\nprint(f\"one-way delay at {d/1e3:.0f} km: {d/c*1e3:.2f} ms ; terrestrial 10 km: {10e3/c*1e6:.1f} us\")\n# radial= 7700 m/s  doppler= 48.8 kHz  = 3.3 x LTE subcarrier(15 kHz)\n# radial= 5000 m/s  doppler= 31.7 kHz  = 2.1 x LTE subcarrier(15 kHz)\n# radial= 2000 m/s  doppler= 12.7 kHz  = 0.8 x LTE subcarrier(15 kHz)\n# radial=    0 m/s  doppler=  0.0 kHz  = 0.0 x LTE subcarrier(15 kHz)\n# one-way delay at 550 km: 1.83 ms ; terrestrial 10 km: 33.4 us"
+    }
+   ],
+   "how_far": "도플러·지연을 어떻게 보정할지는 셀룰러·RF 개발자가 설계합니다. 이 자리는 **그 조건을 시험대에서 숫자로 정확히 다시 만들고, 휴대폰 여러 대를 동시에 같은 순서로 움직이는 코드**를 맡습니다.[1] {추론}",
+   "study": [
+    "adb-doc",
+    "etsi-27007",
+    "keysight-ntn",
+    "pyvisa"
+   ],
+   "refs": [
+    2,
+    3,
+    11,
+    12,
+    13,
+    14,
+    15,
+    21,
+    32
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, integrate, and operate satellite and cellular hardware-in-the-loop testbeds used for development and regression testing",
+   "short": "진짜 위성·셀룰러 장비에 개발 중인 소프트웨어를 올려 돌려 보는 시험대(HIL)를 설계하고, 짓고, 매일 돌아가게 지키는 일.",
+   "why": "HIL(hardware-in-the-loop)은 진짜 장비에 소프트웨어를 올리고 나머지 세계는 시뮬레이터로 흉내 내는 시험입니다.[16] SpaceX 는 맞춤 제작한 HIL 시험대('히틀')를 CI 가 줄 세워 쓰게 한다고 했고[5], 스타링크는 CI 안에서 전체 망 시뮬레이션도 돌린다고 했습니다.[6] 같은 회사 스타링크 시험 공고들도 HIL 시험대를 짓고, 떨어진 시험이 시험대 탓인지 버그 탓인지 가르는 일을 적었습니다.[8][9]",
+   "actually": {
+    "items": [
+     "**설계** — 어떤 진짜 장비(위성 LTE 모뎀·안테나 쪽 기판, 휴대폰)를 넣고 어떤 것을 흉내 낼지 정한다. 공고는 '위성과 셀룰러' 하드웨어를 같이 묶는다고 적었다.[1]",
+     "**연결(integrate)** — RF 신호는 전파를 공기 중에 쏘지 않고 케이블·감쇠기·차폐 상자로 이어, 신호 세기를 코드로 바꿀 수 있게 한다. {추론}",
+     "**운영** — 장비 펌웨어 판·케이블 상태·휴대폰 배터리처럼 시험 결과를 흔드는 것을 관리하고, 시험대가 고장 나면 빨리 되살린다. {추론}",
+     "**두 쓰임** — 개발자가 그때그때 빌려 쓰는 '개발용'과, 밤마다 같은 시험을 돌려 전보다 나빠졌는지 보는 '회귀 시험용'.[1]"
+    ]
+   },
+   "how_far": "기판 설계·RF 회로는 하드웨어 엔지니어 몫이고, 이 자리는 그 장비를 **시험 가능한 한 벌로 묶고, 코드로 예약·초기화·실행·수거되게** 하는 쪽입니다.[5][9] {추론}",
+   "study": [
+    "so-testing",
+    "hil-wiki",
+    "keysight-ntn"
+   ],
+   "refs": [
+    1,
+    5,
+    6,
+    8,
+    9,
+    16
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Root-cause failures across software, RF, and hardware with cross-functional teams",
+   "short": "시험이 떨어졌을 때 원인이 소프트웨어인지, 무선(RF)인지, 하드웨어인지 여러 팀과 같이 끝까지 찾아내는 일.",
+   "why": "SpaceX 는 문제를 맡은 엔지니어가 먼저 재현하고, 고치고, 다음 CI 실행이 통과하는지까지 책임진다고 했습니다.[5] 위성 휴대폰 망은 소프트웨어(모뎀 코드)·RF(신호·간섭)·하드웨어(기판·케이블)가 한 줄로 엮여, 증상 하나에 원인이 셋 중 어디든 있을 수 있습니다. {추론}",
+   "actually": {
+    "items": [
+     "**먼저 나누기** — 같은 시험이 다른 시험대에서도 떨어지나? 떨어지면 코드 쪽, 한 시험대에서만이면 장비 쪽일 가능성이 크다. {추론}",
+     "**기록 잇기** — 휴대폰 로그·모뎀 로그·계측기 측정값을 같은 시각으로 맞춰 본다. {추론}",
+     "**계측기로 확인** — 스펙트럼 분석기로 신호가 정말 그 주파수·세기로 나갔는지 본다.[22]",
+     "**정리** — 원인·영향·재발 방지를 남 탓 없이 적는 사후 검토. 구글 SRE 책이 이 방식을 정리했다.[20]"
+    ]
+   },
+   "how_far": "모든 분야를 다 알 필요는 없고, **어느 팀에 넘겨야 하는지 근거(로그·측정값)를 들고 가는 것**까지가 최소선입니다. {추론}",
+   "study": [
+    "keysight-sa",
+    "sre-postmortem"
+   ],
+   "refs": [
+    5,
+    20,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Improve test coverage, cycle time, and testbed reliability",
+   "short": "시험이 덮는 범위는 넓히고, 한 바퀴 도는 시간은 줄이고, 시험대가 괜히 실패하지 않게 만드는 일.",
+   "why": "HIL 시험대는 맞춤 제작이라 수가 적고 비싸서[5], 같은 수의 시험대로 더 많이 시험하는 것이 곧 개발 속도입니다. {추론} 구글은 시험의 약 16% 가 어느 정도 흔들리는(같은 코드에서 통과·실패가 섞이는) 시험이라고 밝혔습니다.[17] 시험대가 흔들리면 개발자가 결과를 안 믿게 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**범위(coverage)** — 기능 × 조건(신호 세기·도플러·지연·단말 기종) 조합 중 아직 안 도는 칸을 찾아 채운다. {추론}",
+     "**도는 시간(cycle time)** — 긴 시험부터 비어 있는 시험대에 나눠 준다. SpaceX 는 HTCondor 로 시험대 작업을 줄 세운다고 했다.[5]",
+     "**신뢰도** — 같은 시험을 여러 번 돌려 '흔들림'과 '진짜 고장'을 가르고, 흔들리는 것은 따로 모아 고친다.[17]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "흔들리는 시험 가르기 (직접 돌린 출력)",
+     "body": "같은 빌드에서 10번 돌린 결과(P 통과·F 실패)로 나눕니다. 숫자는 가짜입니다.",
+     "lang": "python",
+     "code": "runs = {\"sms_send_receive\":    \"PPPPPPPPPP\",\n        \"attach_after_reboot\": \"PPFPPFPPPP\",\n        \"voice_call_setup\":    \"FFFFFFFFFF\",\n        \"data_throughput\":     \"PPPPPPPPPF\"}\nfor t, r in runs.items():\n    p = r.count(\"P\") / len(r)\n    kind = \"pass\" if p == 1 else \"broken\" if p == 0 else \"flaky\"\n    print(f\"{t:20s} pass={p:4.0%} -> {kind}\")\n# sms_send_receive     pass=100% -> pass\n# attach_after_reboot  pass= 80% -> flaky\n# voice_call_setup     pass=  0% -> broken\n# data_throughput      pass= 90% -> flaky"
+    },
+    {
+     "title": "시험대 수에 따라 한 바퀴 시간이 어떻게 줄어드나 (직접 돌린 출력)",
+     "body": "긴 시험부터 가장 한가한 시험대에 주는 단순한 방식입니다. 시험 이름·분은 가짜입니다.",
+     "lang": "python",
+     "code": "import heapq\ntests = {\"stress_1000_sms\": 50, \"handover_sweep\": 40, \"attach_matrix\": 30,\n         \"voice_mo_mt\": 20, \"data_ftp\": 15, \"reboot_attach\": 10, \"sms_basic\": 5}  # 분\nfor n in (1, 2, 3):\n    beds = [(0, i) for i in range(n)]\n    for name, m in sorted(tests.items(), key=lambda x: -x[1]):\n        load, i = heapq.heappop(beds)\n        heapq.heappush(beds, (load + m, i))\n    print(f\"testbeds={n}  cycle={max(b[0] for b in beds)} min\")\n# testbeds=1  cycle=170 min\n# testbeds=2  cycle=85 min\n# testbeds=3  cycle=60 min"
+    }
+   ],
+   "how_far": "숫자로 말하는 것이 기준입니다 — '흔들림 몇 %에서 몇 %로', '한 바퀴 몇 분에서 몇 분으로'. {추론}",
+   "study": [
+    "flaky-google",
+    "htcondor",
+    "swe-google"
+   ],
+   "refs": [
+    5,
+    17
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Participate in and lead architecture, design, and code reviews",
+   "short": "시험 시스템의 구조·설계·코드 리뷰에 참여하고, 때로는 이끄는 일.",
+   "why": "시험 틀은 여러 개발자가 매일 쓰는 공용 도구라 한 사람 마음대로 바꾸면 모두가 멈춥니다. {추론} 같은 회사 스타링크 C++ 공고도 설계·코드 리뷰를 업무로 적었습니다.[8]",
+   "actually": {
+    "items": [
+     "**구조** — 시험 코드가 장비 종류를 몰라도 되게 '휴대폰'·'계측기' 같은 공통 인터페이스 뒤에 숨길지. {추론}",
+     "**코드 리뷰** — 구글 공개 지침은 완벽한 코드가 아니라 **코드 건강을 낫게 하느냐**를 승인 기준으로 둔다.[19]"
+    ]
+   },
+   "how_far": "'이끈다(lead)'는 직급보다 역할입니다 — 내가 만든 시험 틀의 설계 문서를 쓰고 리뷰를 받는 사람부터 시작합니다. {추론}",
+   "study": [
+    "eng-review",
+    "swe-google"
+   ],
+   "refs": [
+    8,
+    19
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or a science discipline; OR 2+ years of professional software development experience in lieu of a degree",
+   "short": "컴퓨터·공학·수학·자연과학 학사, 또는 학위 대신 소프트웨어 개발 실무 2년 이상.",
+   "why": "공고가 학위와 경력 중 하나만 있으면 된다고 적었습니다.[1] 같은 회사 스타링크 시험 공고도 학위 없이 경력으로 대신하는 길을 열어 두었습니다.[8]",
+   "how_far": "학위가 없다면 '실제 장비·운영에서 돌아간 소프트웨어' 2년을 무엇을 어떻게 만들었는지로 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Development experience in Python, C, or C++",
+   "short": "Python·C·C++ 중 하나로 개발해 본 경험 — 시험 도구는 대개 파이썬, 시험 대상은 C++.",
+   "why": "SpaceX 는 시험 실행과 빌드 조율을 파이썬으로 짠다고 했고[5], 스타링크 소프트웨어는 위성·지상 거의 모두 C++ 라고 했습니다.[6] 공고의 기술 칸에도 C++·Python·Linux 가 걸려 있습니다.[1]",
+   "level": {
+    "basic": "파이썬으로 장비에 명령을 보내고, 응답을 읽어 통과·실패를 판정하는 스크립트를 짠다.",
+    "work": "시험 틀을 패키지로 나누고, 장비별 차이를 인터페이스 뒤에 숨기고, 시간 초과·재시도·로그를 제대로 다룬다.",
+    "team": "시험 대상인 C++ 모뎀 코드의 로그·스택을 읽어 버그 위치를 좁힐 정도. 공개된 팀 기준은 없다.[6] {추론}"
+   },
+   "study": [
+    "jump2py",
+    "pytest-book"
+   ],
+   "refs": [
+    1,
+    5,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 시민·영주권자·난민·망명자만 — 한국 국적만으로는 사실상 지원이 어렵다.",
+   "why": "ITAR(미국 국제무기거래규정)의 '미국인' 정의에 시민·영주권자·보호 대상자가 들어가고, 그 밖의 사람에게 통제 기술을 보여 주려면 허가가 필요합니다.[26] SpaceX 가 ITU 에 낸 스타링크 모바일 발표 자료에도 미국 수출 통제 표시가 붙어 있습니다.[4]",
+   "how_far": "한국에서 지원한다면 이 줄이 가장 먼저 걸립니다. 회사가 국무부 허가 절차를 밟아 줄지는 공고에 없습니다. {추론}",
+   "refs": [
+    4,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이 같은 이유로 차별하지 않는다는 미국 공고의 정해진 문구 — 요건이 아니다.",
+   "why": "미국 정부와 계약하는 회사는 노동부(OFCCP)에 대해 평등 고용 의무를 지고, 그래서 공고에 이 문구를 붙입니다.[27]",
+   "refs": [
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "참전 군인·장애인 고용 계획을 보거나 면접 편의를 요청할 연락처 — 요건이 아니다.",
+   "why": "연방 계약 회사는 참전 군인·장애인 적극 고용 계획을 두어야 해서 공고에 연락처를 붙입니다.[27]",
+   "refs": [
+    27
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Shipped software on real hardware or in production (test systems, robotics, automotive, manufacturing, or similar)",
+   "short": "진짜 장비 위나 실제 운영에서 돌아간 소프트웨어를 내놓아 본 경험 — 시험 장비·로봇·자동차·공장 등.",
+   "why": "시험대 소프트웨어는 케이블이 빠지고, 장비가 멈추고, 휴대폰이 재부팅되는 세상에서 돕니다. {추론} SpaceX 는 엔지니어가 만든 것의 개발·시험·운영까지 끝까지 맡는다고 했습니다.[5] 공고가 로봇·자동차·제조를 예로 든 것은 우주 경험이 없어도 된다는 뜻으로 읽힙니다.[1] {추론}",
+   "how_far": "'장비가 이상하게 굴 때 내 코드가 어떻게 버텼나'를 사례 하나로 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    5
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Built test frameworks, CI/CD pipelines, and hardware-in-the-loop or production test systems",
+   "short": "시험 틀·CI/CD 파이프라인·HIL 이나 생산 시험 시스템을 직접 만들어 본 경험.",
+   "why": "업무 첫 줄과 셋째 줄이 그대로 이것입니다.[1] SpaceX 는 소프트웨어를 생산 라인에서 나와 궤도로 가는 위성에서 시험하기도 한다고 했습니다 — 생산 시험과 소프트웨어 시험이 이어져 있습니다.[6]",
+   "actually": {
+    "items": [
+     "**시험 틀** — pytest 같은 도구 위에 장비 준비(fixture)·조건 조합(parametrize)·결과 기록을 얹는다.[23]",
+     "**파이프라인** — 합치기 → 빌드 → 시험 → 보고를 자동으로. 배포 파이프라인 개념의 원전은 『Continuous Delivery』다.[18]",
+     "**생산 시험** — 공장에서 나오는 기판·완제품마다 같은 측정을 돌려 합격을 가른다. {추론}"
+    ]
+   },
+   "study": [
+    "pytest-book",
+    "cd-book",
+    "so-testing"
+   ],
+   "refs": [
+    1,
+    6,
+    18,
+    23
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Created software that drives test instruments or hardware, and have used oscilloscopes, multimeters, and spectrum analyzers to debug issues",
+   "short": "계측기·장비를 코드로 조종해 봤고, 오실로스코프·멀티미터·스펙트럼 분석기로 문제를 찾아 본 경험.",
+   "why": "셀룰러 시험은 결국 무선 신호를 재는 일이라 계측기가 시험대의 절반입니다. {추론} 오실로스코프는 시간에 따른 전압 모양을, 스펙트럼 분석기는 주파수마다의 신호 세기를 보여 줍니다.[22][24]",
+   "actually": {
+    "items": [
+     "**코드로 조종** — PyVISA 로 계측기에 SCPI 같은 문자 명령을 보내고 측정값을 받는다.[21]",
+     "**멀티미터** — 전원이 제대로 들어오는지, 케이블이 끊겼는지.",
+     "**오실로스코프** — 리셋 신호·전원 출렁임처럼 짧게 일어나는 전기 문제.[24]",
+     "**스펙트럼 분석기** — 신호가 맞는 주파수·세기로 나가는지, 엉뚱한 간섭이 있는지.[22]"
+    ]
+   },
+   "how_far": "계측기 원리를 깊이 알 필요는 없고, **어떤 증상에 어떤 계측기를 대야 하는지**와 측정값을 코드로 받아 판정하는 것까지면 됩니다. {추론}",
+   "study": [
+    "pyvisa",
+    "keysight-sa",
+    "tek-scope"
+   ],
+   "refs": [
+    21,
+    22,
+    24
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Linux, IP networking, containers, and databases",
+   "short": "리눅스·IP 네트워크·컨테이너·데이터베이스를 써 본 경험 — 시험대가 돌아가는 바닥.",
+   "why": "스타링크는 차량 전반의 임베디드 리눅스 컴퓨터에서 소프트웨어를 돌립니다.[6] SpaceX CI 는 일회용 도커 컨테이너로 작업을 돌리고 결과를 PostgreSQL 에 쌓는다고 했습니다.[5] 스타링크 모바일 데이터는 스타링크 망을 지나 협력 통신사의 코어망으로 갑니다 — 결국 IP 망입니다.[2]",
+   "actually": {
+    "items": [
+     "**리눅스** — 시험 서버·장비에 접속해 로그를 보고, 서비스를 다시 띄운다.",
+     "**IP 네트워킹** — 휴대폰 데이터 시험 경로를 따라가며 어디서 막혔는지 본다. 리눅스 netem 으로 지연·손실을 일부러 넣어 위성 구간을 흉내 낼 수 있다.[31]",
+     "**컨테이너** — 시험 실행 환경을 매번 깨끗하게.[5][25]",
+     "**데이터베이스** — 시험 결과를 쌓아 빌드끼리 비교한다.[5]"
+    ]
+   },
+   "study": [
+    "tlcl",
+    "kurose",
+    "wiki-docker"
+   ],
+   "refs": [
+    2,
+    5,
+    6,
+    25,
+    31
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cellular or RF familiarity is helpful, not required",
+   "short": "셀룰러·무선을 알면 좋지만 필수는 아니다 — 들어가서 배워도 되는 자리.",
+   "why": "공고가 직접 '필수 아님'이라고 적었습니다.[1] 다만 시험 대상이 LTE 망이므로 접속·넘겨주기·신호 세기 같은 말은 빨리 익혀야 합니다. {추론} 회사는 2세대부터 3GPP 5G NTN(위성 표준)과 2GHz 위성 대역으로 가겠다고 밝혔습니다 — 배울 표준이 계속 늘어납니다.[4][30]",
+   "how_far": "입사 전에는 LTE 가 어떻게 접속하고 데이터를 나르는지 큰 그림(입문서 몇 장) 정도면 충분합니다. {추론}",
+   "study": [
+    "cox-lte",
+    "starlink-dtc"
+   ],
+   "refs": [
+    1,
+    4,
+    30
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Creative approach to problem solving, exceptional analytical skills, and engineering fundamentals",
+   "short": "문제를 새롭게 푸는 힘, 뛰어난 분석력, 공학 기본기.",
+   "why": "위성 휴대폰 망은 회사 표현으로 'LTE 가 가능한 물리의 끝자락'에 맞춰 설계됐고[2], 그만큼 시험 조건도 교과서에 없는 경우가 많습니다. {추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 일을 굴릴 수 있는 것.",
+   "why": "스타링크 모바일은 2024년 1월 첫 문자 → 2025년 초 상용 문자 → 데이터·IoT 로 넓혀 왔고[2][3], 2025년 9월 새 주파수를 사들이고 2세대 위성 계획을 내놓았습니다.[4][30] 시험해야 할 기능도 같이 바뀝니다. {추론}",
+   "refs": [
+    2,
+    3,
+    4,
+    30
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "코드로 진짜 장비(휴대폰·계측기·기판)를 움직이는 게 즐거운 사람[1]",
+   "'왜 떨어졌나'를 소프트웨어·무선·하드웨어 어디든 따라가 보는 사람[1]",
+   "로봇·자동차·공장 시험 소프트웨어 경험을 우주·통신으로 옮기고 싶은 사람[1]",
+   "무선은 몰라도 배울 생각이 있는 시험 자동화 개발자[1]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][26]",
+   "실험실 장비를 직접 만지는 시간이 많다 — 화면 앞 코딩만 하는 자리가 아니다[1]",
+   "셀룰러 용어(접속·넘겨주기·신호 세기)를 빨리 익혀야 한다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "HIL 시험이 하룻밤 사이 20% 떨어졌습니다. 코드 탓인지 시험대 탓인지 어떻게 가르겠어요?",
+   "a": "다른 시험대에서 재현, 기록 잇기, 흔들림 비율 — 원인 찾기 줄.[5][17]"
+  },
+  {
+   "q": "위성 구간의 도플러와 지연을 실험실 시험대에서 어떻게 만들겠어요?",
+   "a": "망 에뮬레이터·채널 에뮬레이터·netem — 휴대폰·계측기 자동화 줄.[13][14][31]"
+  },
+  {
+   "q": "휴대폰 10대로 문자 부하 시험을 만든다면 무엇을 재고 무엇을 합격 기준으로 삼겠어요?",
+   "a": "CI/CD·부하 시험 줄 — 성공률·지연·재시도.[1][4]"
+  },
+  {
+   "q": "시험대 3대로 한 바퀴 3시간 걸리는 시험을 1시간으로 줄이려면?",
+   "a": "도는 시간 줄 — 긴 시험 먼저 나누기, 흔들리는 시험 걷어내기.[5][17]"
+  },
+  {
+   "q": "계측기를 파이썬으로 조종해 본 적이 있나요? 측정값이 가끔 튀면 어떻게 하죠?",
+   "a": "계측기 우대 줄 — PyVISA·시간 초과·재측정.[21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Wireless Validation (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8943817002?gh_jid=8943817002",
+   "kind": "posting",
+   "note": "우리 수집본(2026-12-16)으로 원문 읽음 — 프로그램 소개·업무 6·기본 자격 2·우대 7, L1 $135,000~175,000 · L2 $155,000~210,000, 보상·복지, ITAR. 근무지 Palo Alto, CA"
+  },
+  {
+   "n": 2,
+   "title": "Starlink · Direct to Cell first text update",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "kind": "company",
+   "date": "2024-01",
+   "note": "PDF 전문 확인 — 2024-01-08 첫 문자, 위성 이동에 따른 넘겨주기·도플러·시간 지연, 휴대폰 최대 0.2W, 2.7m×2.3m 위상배열·자체 칩, 초속 7.7km, 위성마다 LTE 모뎀(하늘의 기지국), 레이저 백홀·스타링크 코어 → 통신사 코어, 1.6~2.7GHz, 'LTE 가 가능한 물리의 끝자락'"
+  },
+  {
+   "n": 3,
+   "title": "Starlink · Direct to Cell service now available",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_SERVICE_FEB_25.pdf",
+   "kind": "company",
+   "date": "2025-02",
+   "note": "PDF 전문 확인 — 미국·뉴질랜드 상용 문자, 위성 400기 넘게, 통신사와 망 통합·엄격한 시험, 첫 문자 시험·X/WhatsApp 영상통화·CAT-1 IoT 데이터 시험. 날짜는 파일 이름 기준"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX · Starlink Direct to Cell — ITU D2D Episode (발표 자료)",
+   "url": "https://www.itu.int/space-connect/wp-content/uploads/sites/66/2026/02/4_Udrivolf-Pica_SpaceX-1.pdf",
+   "kind": "company",
+   "date": "2026-02",
+   "note": "PDF 전문 확인 — DTC 위성 650기·연결 사용자 1,300만+·12개국, 5MHz 상·하향, 문자·IoT·가벼운 데이터, 허리케인 때 첫날 단말 2만 7천·문자 25만 건, 2GHz MSS·3GPP NR NTN·사용자당 최대 150Mbps. 미국 수출 통제 표시"
+  },
+  {
+   "n": 5,
+   "title": "Stack Overflow Blog · Testing software so it's reliable enough for space",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "SpaceX 소프트웨어 전달 팀 인터뷰 — 자체 CI·HTCondor 로 HITL 줄 세우기·월 100만 빌드·파이썬 시험 실행·일회용 도커·PostgreSQL·텔레메트리 자동 판정·맡은 엔지니어가 재현(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 6,
+   "title": "Stack Overflow Blog · Network protocols in orbit: Building a space-based ISP",
+   "url": "https://stackoverflow.blog/2021/05/11/building-a-space-based-isp/",
+   "kind": "company",
+   "date": "2021-05-11",
+   "note": "스타링크 소프트웨어 리드 인터뷰 — C++·임베디드 리눅스·매주 배포·CI 안의 전체 망 시뮬레이션·생산 라인 위성 시험(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 7,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "note": "그해 초부터 위성 193·게이트웨이 75·단말 222·와이파이 57개 빌드 배포·시험(같은 회사 다른 풀이에서 읽은 내용)"
+  },
+  {
+   "n": 8,
+   "title": "SpaceX 채용 · Automation and Test Engineer, Satellites (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8676210002?gh_jid=8676210002",
+   "kind": "posting",
+   "note": "Redmond, WA — 같은 스타링크 소프트웨어 시험 계열, HITL·가상 환경, L1 $125,000~165,000 · L2 $145,000~200,000(같은 회사 다른 풀이에서 확인한 값)"
+  },
+  {
+   "n": 9,
+   "title": "SpaceX 채용 · Software Development Test Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8675233002?gh_jid=8675233002",
+   "kind": "posting",
+   "note": "Bastrop, TX — 스타링크 소프트웨어 CI 용 HITL 시험대, 떨어진 시험이 시험대 탓인지 버그인지 가르기(같은 회사 다른 풀이에서 확인)"
+  },
+  {
+   "n": 10,
+   "title": "SpaceX 채용 · Data Engineer (Starlink Mobile)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8694609002?gh_jid=8694609002",
+   "kind": "posting",
+   "note": "같은 프로그램 — L1 $125,000~165,000 · L2 $145,000~200,000(같은 회사 다른 풀이에서 확인한 값)"
+  },
+  {
+   "n": 11,
+   "title": "Android Developers · Android Debug Bridge (adb)",
+   "url": "https://developer.android.com/tools/adb",
+   "kind": "reference",
+   "note": "기기와 통신하는 명령줄 도구 — 앱 설치, 셸 명령, 활동 관리자(am)로 액티비티 시작·강제 종료"
+  },
+  {
+   "n": 12,
+   "title": "3GPP TS 27.007 (ETSI TS 127 007) · AT command set for User Equipment",
+   "url": "https://www.etsi.org/deliver/etsi_ts/127000_127099/127007/",
+   "kind": "reference",
+   "note": "단말 제어 AT 명령 — +CFUN(단말 기능)·+COPS(통신사 선택)·+CSQ(신호 세기). 최신 V19.6.0(2026-03)"
+  },
+  {
+   "n": 13,
+   "title": "Keysight · How to Test a NTN Unmodified Device",
+   "url": "https://go.keysight.com/hk/en/solutions/test-a-ntn-unmodified-device.html",
+   "kind": "reference",
+   "note": "계측기 회사 자료 — 위성 기능 없는 LTE·5G 단말을 시험할 때 망 에뮬레이터가 지연·도플러를 다루는 기지국을 흉내, 채널 에뮬레이터로 궤도 채널"
+  },
+  {
+   "n": 14,
+   "title": "Keysight · 5G Non-Terrestrial Network End-to-End Testing (응용 노트)",
+   "url": "https://www.keysight.com/au/en/assets/3124-1275/application-notes/5G-Non-Terrestrial-Network-End-to-End-Testing.pdf.html",
+   "kind": "reference",
+   "note": "망 에뮬레이터·채널 에뮬레이터·단말 에뮬레이터·무선 분석기로 짠 끝에서 끝까지 위성 망 시험대(검색 요약으로 확인)"
+  },
+  {
+   "n": 15,
+   "title": "arXiv · A Brief Overview of Non-Terrestrial Networks (Updated 2026)",
+   "url": "https://arxiv.org/pdf/2611.25984",
+   "kind": "reference",
+   "note": "3GPP Release 17 이 처음으로 위성 직접 접속을 표준화, 단말이 GNSS 위치와 위성 궤도 정보로 시간·주파수를 미리 보정(검색 요약으로 확인)"
+  },
+  {
+   "n": 16,
+   "title": "Wikipedia · Hardware-in-the-loop simulation",
+   "url": "https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Google Testing Blog · Flaky Tests at Google and How We Mitigate Them",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "kind": "reference",
+   "note": "시험의 약 16% 가 어느 정도 흔들림"
+  },
+  {
+   "n": 18,
+   "title": "Martin Fowler · Continuous Integration",
+   "url": "https://martinfowler.com/articles/continuousIntegration.html",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Google Engineering Practices · Code Review",
+   "url": "https://google.github.io/eng-practices/review/",
+   "kind": "reference",
+   "note": "리뷰 기준은 완벽이 아니라 코드 건강을 낫게 하느냐"
+  },
+  {
+   "n": 20,
+   "title": "Google SRE Book · Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "PyVISA documentation",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "GPIB·USB·이더넷 계측기를 파이썬으로 조종"
+  },
+  {
+   "n": 22,
+   "title": "Keysight · Spectrum Analysis Basics (Application Note 150)",
+   "url": "https://www.keysight.com/us/en/assets/7018-01953/application-notes/5952-0292.pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "pytest · How to parametrize fixtures and test functions",
+   "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Tektronix · XYZs of Oscilloscopes Primer",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Docker 문서 · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "22 CFR § 120.62 — U.S. person (ITAR)",
+   "url": "https://www.law.cornell.edu/cfr/text/22/120.62",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "미국 노동부 OFCCP · 연방 계약자 평등 고용 의무",
+   "url": "https://www.dol.gov/agencies/ofccp",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code § 432.3 (급여 범위 공개)",
+   "url": "https://law.justia.com/codes/california/code-lab/division-2/part-1/chapter-3/article-3/section-432-3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위(pay scale)를 적는다 — 2023-01-01 시행(SB 1162)"
+  },
+  {
+   "n": 29,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 30,
+   "title": "TechCrunch · SpaceX strikes $17B deal to buy EchoStar's spectrum for Starlink's direct-to-phone service",
+   "url": "https://techcrunch.com/2025/09/08/spacex-strikes-17b-deal-to-buy-echostars-spectrum-for-starlinks-direct-to-phone-service/",
+   "kind": "news",
+   "date": "2025-09-08"
+  },
+  {
+   "n": 31,
+   "title": "Linux man-pages · tc-netem(8)",
+   "url": "https://man7.org/linux/man-pages/man8/tc-netem.8.html",
+   "kind": "reference",
+   "note": "나가는 패킷에 지연·손실·중복·순서 바뀜을 넣는 리눅스 망 흉내 기능"
+  },
+  {
+   "n": 32,
+   "title": "Wikipedia · Doppler effect",
+   "url": "https://en.wikipedia.org/wiki/Doppler_effect",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Built In SF · Partnerships Manager (Starlink Mobile) — SpaceX",
+   "url": "https://www.builtinsf.com/job/partnerships-manager-starlink-mobile/9965221",
+   "kind": "posting",
+   "note": "같은 프로그램의 다른 공고 — 근무지 Palo Alto, CA(검색 결과로 확인)"
+  }
+ ],
+ "caveat": "스타링크 모바일 무선 검증 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고, 스타링크의 Direct to Cell 공식 PDF 두 건과 ITU 발표 자료, 2021년 SpaceX 소프트웨어 팀 인터뷰 두 건, 같은 회사 스타링크 시험 공고들입니다. 휴대폰·계측기 자동화(adb·AT 명령·망/채널 에뮬레이터)와 3GPP 위성 표준은 공개 문서로 '보통 이런 것'을 보였고, 이 팀이 실제로 쓰는 장비·도구는 확인하지 않았습니다. 팰로앨토 사무실의 정확한 건물도 확인하지 못했습니다.",
+ "resources": [
+  {
+   "id": "starlink-dtc",
+   "title": "Direct to Cell first text update",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://starlink.com/public-files/DIRECT_TO_CELL_FIRST_TEXT_UPDATE.pdf",
+   "why": "세 쪽짜리 회사 글. 위성이 왜 도플러·지연·넘겨주기로 어려운지, 망이 어떻게 이어지는지 — 시험대가 무엇을 흉내 내야 하는지의 출발점."
+  },
+  {
+   "id": "so-testing",
+   "title": "Testing software so it's reliable enough for space",
+   "by": "Stack Overflow Blog · 2021",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://stackoverflow.blog/2021/05/11/testing-software-so-its-reliable-enough-for-space/",
+   "why": "SpaceX 가 CI·HITL 시험대를 어떻게 굴리는지 회사 사람 말로. CI/CD·HIL 업무의 배경."
+  },
+  {
+   "id": "cox-lte",
+   "title": "An Introduction to LTE (2판)",
+   "by": "Christopher Cox · Wiley · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.wiley-vch.de/en/areas-interest/engineering/an-introduction-to-lte-lte-lte-advanced-sae-volte-and-4g-mobile-communications-978-1-118-81803-9",
+   "why": "LTE 접속·넘겨주기·음성(VoLTE)을 한 권에. '셀룰러를 알면 좋다' 우대사항과 시험 항목 이름을 알아듣기 위해 앞쪽 장부터."
+  },
+  {
+   "id": "adb-doc",
+   "title": "Android Debug Bridge (adb)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/tools/adb?hl=ko",
+   "why": "휴대폰을 코드로 조종하는 기본 도구(한국어). '휴대폰 자동화' 업무의 첫 단계."
+  },
+  {
+   "id": "etsi-27007",
+   "title": "3GPP TS 27.007 — AT command set for User Equipment",
+   "by": "3GPP · ETSI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.etsi.org/deliver/etsi_ts/127000_127099/127007/",
+   "why": "모뎀에 직접 보내는 명령의 원문. +CFUN·+COPS·+CSQ 장만 먼저 — 접속·신호 세기 시험을 짤 때 쓴다."
+  },
+  {
+   "id": "keysight-ntn",
+   "title": "How to Test a NTN Unmodified Device",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://go.keysight.com/hk/en/solutions/test-a-ntn-unmodified-device.html",
+   "why": "개조 안 한 휴대폰을 위성 조건으로 시험하는 실험실 구성. 계측기 회사 자료라 제품 홍보가 섞인 것을 감안해 구조만 본다."
+  },
+  {
+   "id": "pyvisa",
+   "title": "PyVISA: Control your instruments with Python",
+   "by": "PyVISA 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://pyvisa.readthedocs.io/en/latest/",
+   "why": "계측기를 파이썬으로 조종하는 표준 방법. '계측기를 움직이는 소프트웨어' 우대사항을 위해."
+  },
+  {
+   "id": "keysight-sa",
+   "title": "Spectrum Analysis Basics (Application Note 150)",
+   "by": "Keysight",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.keysight.com/us/en/assets/7018-01953/application-notes/5952-0292.pdf",
+   "why": "스펙트럼 분석기가 무엇을 보여 주는지. RF 쪽 원인 찾기에 필요한 최소한."
+  },
+  {
+   "id": "tek-scope",
+   "title": "XYZs of Oscilloscopes Primer",
+   "by": "Tektronix",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.tek.com/en/documents/primer/xyzs-oscilloscopes-primer",
+   "why": "오실로스코프 기초. 하드웨어 쪽 증상을 직접 확인하는 법."
+  },
+  {
+   "id": "jump2py",
+   "title": "점프 투 파이썬",
+   "by": "박응용 · 위키독스",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://wikidocs.net/book/1",
+   "why": "파이썬이 처음이라면 여기서. 시험 스크립트의 바탕."
+  },
+  {
+   "id": "pytest-book",
+   "title": "Python Testing with pytest (2판)",
+   "by": "Brian Okken · Pragmatic Bookshelf · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://pragprog.com/titles/bopytest2/python-testing-with-pytest-second-edition/",
+   "why": "fixture(장비 준비)·parametrize(조건 조합)·플러그인 — 시험 틀을 만드는 데 쓰는 기능을 차례로."
+  },
+  {
+   "id": "cd-book",
+   "title": "Continuous Delivery",
+   "by": "Jez Humble · David Farley · Addison-Wesley · 2010",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://martinfowler.com/books/continuousDelivery.html",
+   "why": "배포 파이프라인·자동 시험의 원전. CI/CD 틀을 설계하는 업무를 위해."
+  },
+  {
+   "id": "flaky-google",
+   "title": "Flaky Tests at Google and How We Mitigate Them",
+   "by": "Google Testing Blog · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://testing.googleblog.com/2016/05/flaky-tests-at-google-and-how-we.html",
+   "why": "흔들리는 시험이 얼마나 흔하고 어떻게 다루나. '시험대 신뢰도' 업무를 위해."
+  },
+  {
+   "id": "htcondor",
+   "title": "HTCondor Manual",
+   "by": "University of Wisconsin–Madison",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://htcondor.readthedocs.io/en/latest/",
+   "why": "SpaceX 가 HITL 작업을 줄 세운다고 한 도구. 시험대 예약·우선순위 개념만 훑는다."
+  },
+  {
+   "id": "swe-google",
+   "title": "Software Engineering at Google",
+   "by": "Titus Winters 외 · O'Reilly · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://abseil.io/resources/swe-book",
+   "why": "시험 크기·흔들림·코드 리뷰 장. 시험 틀을 여러 사람이 쓰게 만드는 법(무료 공개본)."
+  },
+  {
+   "id": "eng-review",
+   "title": "Google Engineering Practices — Code Review",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://google.github.io/eng-practices/review/",
+   "why": "리뷰할 때 무엇을 보고 어떻게 말하나. 리뷰를 이끄는 업무를 위해."
+  },
+  {
+   "id": "sre-postmortem",
+   "title": "Postmortem Culture: Learning from Failure",
+   "by": "Google SRE Book",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "why": "원인을 찾은 뒤 남 탓 없이 정리하는 법. 여러 팀과 원인을 찾는 업무를 위해."
+  },
+  {
+   "id": "tlcl",
+   "title": "The Linux Command Line",
+   "by": "William Shotts",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://linuxcommand.org/tlcl.php",
+   "why": "리눅스 셸 기본기(무료 공개본). 시험 서버에서 로그 보고 서비스 다루기."
+  },
+  {
+   "id": "kurose",
+   "title": "Computer Networking: A Top-Down Approach",
+   "by": "James Kurose · Keith Ross · Pearson",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.pearson.com/en-us/subject-catalog/p/computer-networking-a-top-down-approach/P200000003334",
+   "why": "IP·TCP/UDP 와 무선·이동 통신 장. 'IP 네트워킹' 우대사항과 휴대폰 데이터 경로를 따라가기 위해."
+  },
+  {
+   "id": "wiki-docker",
+   "title": "개발자를 위한 도커",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/docker",
+   "why": "컨테이너를 실제 명령과 출력으로. 시험 환경을 매번 깨끗하게 띄우는 법."
+  },
+  {
+   "id": "wiki-testing",
+   "title": "Practical Testing: 실용적인 테스트 가이드",
+   "kind": "internal",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "/wiki/practical-testing",
+   "why": "시험을 왜·어떻게 나누고 짜는지 한국어로. 자동 시험 업무의 기본기."
+  },
+  {
+   "id": "hil-wiki",
+   "title": "Hardware-in-the-loop simulation",
+   "by": "Wikipedia",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://en.wikipedia.org/wiki/Hardware-in-the-loop_simulation",
+   "why": "HIL 이 무엇이고 왜 쓰는지 짧게. HIL 시험대 업무의 용어 정리."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "위성 휴대폰 망과 LTE 큰 그림",
+   "time": "1~2주",
+   "goal": "위성이 하늘의 기지국이 될 때 무엇이 어려운지(도플러·지연·넘겨주기·약한 휴대폰 출력)를 말로 설명할 수 있다.",
+   "task": "스타링크 PDF 를 읽고, 위 풀이의 도플러 계산을 고도각별 속도 성분으로 바꿔 표로 다시 만든다. LTE 접속 순서를 그림 한 장으로 그린다.",
+   "resources": [
+    "starlink-dtc",
+    "cox-lte"
+   ]
+  },
+  {
+   "title": "파이썬 시험 틀",
+   "time": "2~3주",
+   "goal": "fixture·parametrize 로 '조건 × 기능' 조합 시험을 짜고 결과를 표로 남긴다.",
+   "task": "가짜 휴대폰 클래스(도플러·지연을 받아 문자 성공 여부를 내는)를 만들고, pytest 로 조건 조합 20개를 돌려 통과·실패 보고서를 만든다.",
+   "resources": [
+    "jump2py",
+    "pytest-book",
+    "wiki-testing"
+   ]
+  },
+  {
+   "title": "진짜 장비 조종",
+   "time": "2~3주",
+   "goal": "안드로이드 휴대폰과 모뎀을 코드로 움직이고, 계측기 하나를 파이썬으로 읽는다.",
+   "task": "집에 있는 안드로이드 폰으로 adb 를 써서 비행기 모드 켜고 끄기 → 다시 망에 붙는 데 걸린 시간을 10번 재는 스크립트를 짠다. 계측기가 없으면 PyVISA 의 가짜 장비(pyvisa-sim)로 측정 흐름을 만든다.",
+   "resources": [
+    "adb-doc",
+    "etsi-27007",
+    "pyvisa"
+   ]
+  },
+  {
+   "title": "CI 와 시험대 운영",
+   "time": "2~3주",
+   "goal": "코드가 바뀌면 시험이 자동으로 돌고, 흔들리는 시험을 따로 모으고, 한 바퀴 시간을 잰다.",
+   "task": "2단계 시험을 GitHub Actions 같은 CI 에 걸고 도커 안에서 돌린다. 같은 시험을 10번 돌려 흔들림 비율을 기록하고, 시험을 둘로 나눠 병렬로 돌려 시간을 비교한다. netem 으로 지연·손실을 넣은 망에서 데이터 시험을 한 번 돌린다.",
+   "resources": [
+    "cd-book",
+    "flaky-google",
+    "wiki-docker",
+    "tlcl"
+   ]
+  },
+  {
+   "title": "RF 계측과 원인 찾기 (선택)",
+   "time": "계속",
+   "goal": "스펙트럼 분석기·오실로스코프가 무엇을 보여 주는지 알고, 원인 찾기 결과를 사후 검토 문서로 쓴다.",
+   "task": "4단계에서 일부러 넣은 실패 하나를 골라 원인·영향·재발 방지를 한 장 사후 검토로 쓴다.",
+   "resources": [
+    "keysight-sa",
+    "tek-scope",
+    "keysight-ntn",
+    "sre-postmortem"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급이 적혀 있다 — 1단계 **연 $135,000 ~ $175,000**, 2단계 **연 $155,000 ~ $210,000**. 주식·보너스는 따로다",
+  "rows": [
+   {
+    "label": "Level 1 기본급",
+    "value": "연 $135,000 ~ $175,000",
+    "basis": "공고 · 2026년",
+    "note": "단계와 기본급은 지식·기술·학력·경력에 따라 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "Level 2 기본급",
+    "value": "연 $155,000 ~ $210,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 2단계 범위 [1]"
+   },
+   {
+    "label": "주식·장기 보상",
+    "value": "금액 없음",
+    "basis": "공고 · 2026년",
+    "note": "회사 주식이나 장기 현금 보상, 재량 보너스, 직원 주식 할인 구매 대상이 될 수 있다고만 적었다 [1]"
+   },
+   {
+    "label": "스타링크 위성 시험 자동화 (레드먼드)",
+    "value": "L1 $125,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 회사 Automation and Test Engineer, Satellites 공고의 1단계 [8]"
+   },
+   {
+    "label": "스타링크 모바일 데이터 엔지니어 (레드먼드)",
+    "value": "L1 $125,000 ~ $165,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 프로그램 데이터 엔지니어 공고의 1단계 [10]"
+   }
+  ],
+  "how": "캘리포니아주는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 숫자가 있다 [28]. 이 숫자는 기본급이고 주식·보너스는 금액 없이 따로 적혀 있다 [1]. 같은 회사 레드먼드 공고보다 범위가 높은데, 근무지(팰로앨토) 차이인지 직무 차이인지는 공고에 없다 {추론}. 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "은퇴 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 적립 — 법의 적립·이월·사용 기준 이상"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴직"
+   },
+   {
+    "name": "주식",
+    "detail": "장기 보상(주식·장기 현금) 대상 가능, 직원 주식 구매 제도(ESPP)로 할인 구매"
+   },
+   {
+    "name": "기타",
+    "detail": "여러 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복지' 칸에 적힌 것만 옮겼다 [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 팰로앨토 사무실 (Palo Alto, California)",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto%20CA",
+  "near": "스탠퍼드 리서치 파크 안 Page Mill Road {추론}",
+  "note": "공고에는 도시(Palo Alto, CA)만 있다 [1]. 같은 프로그램의 다른 공고도 팰로앨토 근무다 [33]. 주소는 같은 회사 다른 풀이들이 쓴 팰로앨토 사무실 주소(집계 사이트의 옛 xAI 본사 주소)다 [29]. 무선 시험실이 그 건물에 있는지는 확인하지 못했으니 면접 때 확인한다 {추론}."
+ }
+}
