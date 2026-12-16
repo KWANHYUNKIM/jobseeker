@@ -1,0 +1,1070 @@
+{
+ "id": "openai-model-experimentation-platform-em",
+ "company": "OpenAI",
+ "role": "Engineering Manager, Model Experimentation Platform (모델 실험 플랫폼 팀장)",
+ "team": "Applied AI Engineering · Model Experimentation Platform",
+ "jobs": [
+  "ats-ashby:OpenAI:37ee9010-079f-4932-9fc9-45cd9372b6dd"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "새 모델·프롬프트·하네스·도구를 **초기 검증 → 사내 시험 → 소수 사용자 실험 → 측정**까지 한 길로 돌리는 사내 실험 플랫폼 팀을 이끕니다.[1] ChatGPT·Codex·Voice 의 모델 업데이트가 이 길을 지나갑니다.[1][4]",
+  "env": "연구와 제품 사이에 있는 Applied AI Engineering 조직, 샌프란시스코입니다.[1][2] 2025년 4월 GPT-4o 업데이트를 되돌린 뒤 OpenAI 가 약속한 배포 절차 개선(행동을 출시 차단 조건으로, 알파 단계, 평가·A/B 개선)이 이 팀의 일감과 겹칩니다.[4] {추론}",
+  "oneline": "**'모델을 바꿨더니 사용자 경험이 어떻게 됐나'를 빠르고 안전하게 답하는 장치를 만드는 손 쓰는 팀장** {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Lead, grow, and develop the engineering team responsible for OpenAI’s model experimentation platform.",
+   "short": "모델을 바꿔 보고 재고 내보내는 사내 플랫폼 팀을 이끌고, 사람을 뽑고 키우는 일.",
+   "why": "팀 소개는 이 팀이 연구(Research)와 제품(Product) 사이에 앉아 ChatGPT·Codex·Voice 와 새 제품에 쓰일 모델을 빠르게 실험·평가·배포하게 하는 인프라를 만든다고 적었습니다.[1] 채용 페이지는 소속을 'Applied AI Engineering'(제품 쪽 엔지니어링 조직)으로 적었습니다.[2] 같은 조직에 실험 인프라(Statsig) 매니저 공고가 따로 있어, 이 자리는 그중 '모델' 쪽 실험을 맡는 팀으로 읽힙니다.[15][16] {추론} OpenAI 는 2025년 9월 실험 플랫폼 Statsig 를 사들이며 그 플랫폼이 이미 자기들의 빠른 출시와 학습에 중심 역할을 했다고 적었습니다.[5]",
+   "actually": {
+    "items": [
+     "**팀이 맡는 범위** — 모델·하네스(harness, 모델에 지시문·도구·대화 흐름을 붙여 제품처럼 돌게 하는 바깥 틀) 설정부터 초기 검증, 사내 시험, 대규모 실험과 측정까지 한 줄기 전체.[1]",
+     "**같은 조직의 이웃** — 기능 플래그·실험 엔진(Statsig) 인프라 팀과 제품 팀은 따로 있다.[15][16] 이 팀은 그 위에서 '모델 바꾸기'를 실험 단위로 만드는 쪽이다 {추론}.",
+     "**사람 일** — 뽑기·코칭·평가·기술 리더 키우기가 자격 줄에 따로 있다.[1]"
+    ]
+   },
+   "how_far": "'Lead, grow, and develop' — 이끄는 것과 키우는 것 둘 다입니다.[1] 팀 크기는 공고에 없습니다.[1] 면접에서는 내가 이끈 팀의 크기·채용 수·키운 리더를 숫자로 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5,
+    15,
+    16
+   ],
+   "study": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the technical strategy, architecture, and roadmap for model experimentation infrastructure across OpenAI’s product ecosystem.",
+   "short": "여러 제품에 걸친 모델 실험 인프라의 기술 방향·구조·로드맵을 책임지는 일.",
+   "why": "이 팀의 시스템은 OpenAI 의 모델 개발·배포 '결정적 경로(critical path)' 위에 있다고 공고가 적었습니다 — 이 플랫폼이 멈추거나 틀리면 모델 출시가 멈추거나 틀립니다.[1] 대상 제품이 ChatGPT·Codex·Voice·새 제품으로 여럿이라, 제품마다 따로 만들지 않고 하나의 플랫폼으로 묶는 방향을 정하는 사람이 필요합니다.[1]",
+   "actually": {
+    "items": [
+     "**구조 결정의 예** — 실험 설정을 어디에 두나(설정 서버 vs 코드), 오프라인 평가와 온라인 A/B 를 한 결과 화면에서 잇나, 제품마다 다른 하네스를 어떻게 같은 틀로 감싸나 {추론}.",
+     "**로드맵의 예** — 2025년 4월 GPT-4o 업데이트를 되돌린 뒤 OpenAI 는 배포 절차에 opt-in 알파 단계, 행동(아첨·환각 등)을 출시 차단 조건으로 다루기, 오프라인 평가·A/B 개선을 넣겠다고 밝혔다.[4] 이런 약속이 플랫폼 로드맵 항목이 된다 {추론}.",
+     "**문서로 남기기** — 대안·장단점·하지 않을 것을 적은 설계 문서가 보통의 방식이다.[24]"
+    ]
+   },
+   "how_far": "매니저가 모든 설계를 직접 하지는 않지만, 1년 로드맵과 그 이유를 한 장으로 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    24
+   ],
+   "study": [
+    "design-docs",
+    "kohavi-toce"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and scale a unified, self-service experimentation platform spanning model configurations, prompts, harnesses, tools, and product features.",
+   "short": "모델 설정·프롬프트·하네스·도구·제품 기능을 엔지니어가 혼자 실험할 수 있는 하나의 플랫폼을 만드는 일.",
+   "why": "공고는 이 역할의 핵심을 '통합 실험 하네스와 제어부(control plane)' — 엔지니어가 남의 도움 없이 모델 경험을 설정·시험·평가·검증하는 장치 — 로 적었습니다.[1] 지금 AI 제품의 품질은 모델 가중치만이 아니라 지시문·도구·하네스에 따라 갈립니다 — OpenAI 는 Codex 의 에이전트 루프와 하네스를 따로 글로 설명했습니다.[11][12]",
+   "actually": {
+    "intro": "실험 단위가 '기능 하나'에서 '모델 경험 한 벌'로 커집니다.",
+    "items": [
+     "**설정 한 벌** — 모델 이름·지시문(system prompt) 버전·온도 같은 파라미터·켤 도구 목록을 버전 붙은 설정으로 묶는다. Statsig 의 에이전트 실험 기능은 이것을 코드 배포 없이 런타임에 받아 가는 설정으로 둔다.[6]",
+     "**하네스** — 같은 모델이라도 지시문 조립·도구 호출·대화 압축 방식이 바뀌면 결과가 달라진다. Codex 글은 지시문을 어떻게 쌓고 캐시가 언제 빗나가는지까지 설명했다.[11]",
+     "**셀프서비스** — 엔지니어가 플랫폼 팀에 부탁하지 않고 새 버전을 만들고, 대상(직원·알파·5%)을 정하고, 결과를 본다 {추론}.",
+     "**한 번에 하나만 바꾸기** — 프롬프트를 시험할 때는 모델·온도를 고정하라는 것이 실무 권고다.[7]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "모델·프롬프트·도구를 한 벌로 묶은 설정과 대상 정하기 (직접 돌린 출력)",
+     "body": "직원과 알파 신청자에게는 규칙으로 새 버전을 먼저 주고, 나머지는 해시로 5% 만 나눕니다. 같은 사람은 어느 서버에서나 같은 버전을 받습니다. 모양만 보인 것이고 OpenAI 의 실제 설정 형식은 공개되지 않았습니다 {추론}.",
+     "lang": "python",
+     "code": "import hashlib\n# one experiment config = model + prompt version + harness/tools; users get a version by hash\nCONFIG = {\n    \"name\": \"chat_default\",\n    \"versions\": {\n        \"v12\": {\"model\": \"model-a\", \"prompt\": \"sys-v12\", \"tools\": [\"search\"]},\n        \"v13\": {\"model\": \"model-b\", \"prompt\": \"sys-v13\", \"tools\": [\"search\", \"memory\"]},\n    },\n    \"rules\": [(\"employee\", \"v13\"), (\"alpha_opt_in\", \"v13\")],  # internal / alpha first\n    \"experiment\": {\"v12\": 95, \"v13\": 5},                    # then 5% of everyone else\n}\ndef resolve(user, cfg=CONFIG):\n    for flag, ver in cfg[\"rules\"]:\n        if user.get(flag):\n            return ver, \"rule:\" + flag\n    b = int(hashlib.sha256((cfg[\"name\"] + user[\"id\"]).encode()).hexdigest()[:8], 16) % 100\n    acc = 0\n    for ver, pct in cfg[\"experiment\"].items():\n        acc += pct\n        if b < acc:\n            return ver, \"bucket:\" + str(b)\nusers = [{\"id\": \"u1\", \"employee\": True}, {\"id\": \"u2\", \"alpha_opt_in\": True}] + [{\"id\": f\"u{i}\"} for i in range(3, 20003)]\nfor u in users[:4]:\n    v, why = resolve(u)\n    print(u[\"id\"], v, why, CONFIG[\"versions\"][v])\nshare = sum(resolve(u)[0] == \"v13\" for u in users[2:]) / len(users[2:])\nprint(f\"v13 share among regular users: {share:.2%}\")\n\n# u1 v13 rule:employee {'model': 'model-b', 'prompt': 'sys-v13', 'tools': ['search', 'memory']}\n# u2 v13 rule:alpha_opt_in {'model': 'model-b', 'prompt': 'sys-v13', 'tools': ['search', 'memory']}\n# u3 v12 bucket:68 {'model': 'model-a', 'prompt': 'sys-v12', 'tools': ['search']}\n# u4 v12 bucket:72 {'model': 'model-a', 'prompt': 'sys-v12', 'tools': ['search']}\n# v13 share among regular users: 4.94%"
+    }
+   ],
+   "how_far": "플랫폼이 '모델 실험을 대신 해 주는 팀'이 되면 실패입니다 — 제품 팀이 스스로 돌릴 수 있게 하는 것이 'self-service' 의 뜻입니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    7,
+    11,
+    12
+   ],
+   "study": [
+    "statsig-agent-exp",
+    "codex-loop",
+    "statsig-llm-ab"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop infrastructure that manages the end-to-end experimentation lifecycle, from early model validation and internal testing to controlled production experiments and measurement.",
+   "short": "새 모델이 초기 검증 → 사내 시험 → 통제된 운영 실험 → 측정을 거치는 전 과정을 관리하는 인프라를 만드는 일.",
+   "why": "OpenAI 는 ChatGPT 모델 업데이트가 거치는 단계를 직접 공개했습니다 — 오프라인 평가, 전문가의 직접 써 보기(spot check), 안전 평가, 소수 사용자 A/B 시험, 그리고 출시 결정.[4] 2025년 4월 업데이트는 이 단계를 다 거치고도 아첨(sycophancy) 문제로 나흘 만에 되돌렸고, OpenAI 는 'A/B 시험에 그 문제를 볼 신호가 없었다'고 적었습니다.[3][4]",
+   "actually": {
+    "items": [
+     "**초기 검증** — 정해 둔 데이터셋(수학·코딩·대화·성격·쓸모)으로 점수를 잰다.[4]",
+     "**사내 시험** — 사내 전문가가 직접 써 본다. 2025년 4월에는 몇몇이 '어딘가 이상하다'고 했지만 출시했고, OpenAI 는 그 결정을 잘못이라고 적었다.[4]",
+     "**통제된 운영 실험** — 소수 사용자에게만 내보내 좋아요·싫어요, 나란히 비교, 사용 패턴을 본다.[4] 일부에 먼저 내보내고 지표로 넓힐지 정하는 것은 카나리 출시와 같은 생각이다.[22]",
+     "**되돌리기** — 4월 24일 시작·25일 완료된 출시를 28일에 되돌리기 시작했고 약 24시간 걸렸다.[4] 되돌리는 길도 플랫폼이 쥐어야 한다 {추론}."
+    ]
+   },
+   "flows": [
+    {
+     "caption": "모델 업데이트 한 번이 지나가는 길 (OpenAI 가 공개한 단계[4])",
+     "steps": [
+      "후보 모델 · 작은 학습 변경을 합친 한 벌",
+      "오프라인 평가 · 수학·코딩·대화·성격 데이터셋",
+      "전문가 점검 · 사내에서 직접 써 보기",
+      "안전 평가 · 출시 차단 조건",
+      "소수 A/B · 좋아요·나란히 비교·사용 패턴",
+      "출시 결정 · 넓히기 또는 멈추기",
+      "감시·되돌리기 · 이상하면 이전 모델로"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "how_far": "단계마다 무엇을 기록하고, 어느 숫자가 다음 단계를 막는지를 플랫폼이 강제하게 만드는 것이 이 줄입니다 {추론}.",
+   "refs": [
+    3,
+    4,
+    22
+   ],
+   "study": [
+    "oai-sycophancy",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Scale the data pipelines, evaluation frameworks, and statistical measurement systems used to assess model behavior and product quality.",
+   "short": "모델 행동과 제품 품질을 재는 데이터 파이프라인·평가 틀·통계 측정 시스템을 키우는 일.",
+   "why": "모델 업데이트의 출시 판단은 평가 점수와 A/B 숫자에 기대므로, 이 둘을 만드는 시스템이 틀리거나 느리면 판단이 틀립니다.[4] OpenAI 는 되돌린 뒤 '오프라인 평가와 A/B 시험을 빨리 개선하겠다'고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**데이터 파이프라인** — 노출(누가 어느 버전을 봤나)과 반응(좋아요·재생성·대화 길이)을 모은다. 같은 OpenAI 의 Statsig 는 하루 1조 건 넘는 이벤트를 받는 수집 파이프라인을 글로 남겼다.[17]",
+     "**평가 틀** — 입력 데이터셋과 채점 기준(정답 비교·코드 채점·모델 채점)을 정해 두고, 바꿀 때마다 같은 세트로 다시 잰다.[8] OpenAI 는 골든셋(정답을 붙인 대표 예)과 오류 분석으로 평가를 목표 지표처럼 쓰라고 권한다.[13]",
+     "**통계 측정** — 실험 전 데이터로 분산을 줄이는 CUPED[18], 중간에 자주 들여다봐도 거짓 양성이 늘지 않게 보정하는 순차 검정[19]처럼 같은 표본으로 더 작은 차이를 믿을 만하게 잰다.",
+     "**신뢰성 점검** — 50:50 으로 나눴는데 숫자가 어긋나는 표본 비율 불일치(SRM) 같은 점검이 결과보다 먼저다.[20]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "작은 차이를 보려면 사용자가 얼마나 필요한가 (직접 돌린 출력)",
+     "body": "좋아요 비율이 60% 인 제품에서 2%p 차이는 한쪽에 약 9천 명이면 보이지만, 0.1%p 는 한쪽에 약 376만 명이 필요합니다(양측 5%, 검정력 80%). 차이가 작을수록 표본이 제곱으로 늘어서, 분산을 줄이는 통계 기법과 큰 수집 파이프라인이 같이 필요합니다.[18] 숫자는 예시입니다 {추론}.",
+     "lang": "python",
+     "code": "import math\n# users per arm to detect a change in thumbs-up rate (two-sided alpha=0.05, power=0.8)\ndef n_per_arm(p, lift_pp):\n    p2 = p + lift_pp / 100\n    z_a, z_b = 1.96, 0.84\n    var = p * (1 - p) + p2 * (1 - p2)\n    return math.ceil((z_a + z_b) ** 2 * var / (p2 - p) ** 2)\nfor lift in (2.0, 0.5, 0.1):\n    print(f\"thumbs-up 60% -> +{lift}pp : {n_per_arm(0.60, lift):>12,} users per arm\")\n\n# thumbs-up 60% -> +2.0pp :        9,322 users per arm\n# thumbs-up 60% -> +0.5pp :      150,207 users per arm\n# thumbs-up 60% -> +0.1pp :    3,761,625 users per arm"
+    }
+   ],
+   "how_far": "매니저가 통계식을 직접 고르지는 않아도 '이 실험은 몇 명이 며칠 필요한가'를 묻고, 플랫폼이 그 답을 자동으로 보여 주게 만드는 수준이 필요합니다 {추론}.",
+   "refs": [
+    4,
+    8,
+    13,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "oai-evals",
+    "kohavi-toce",
+    "statsig-ingest"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner closely with Research to ensure product configurations are executed reliably.",
+   "short": "연구 조직이 고른 모델·설정이 제품에서 그대로, 믿을 만하게 돌도록 연구 쪽과 붙어 일하는 일.",
+   "why": "팀 비전은 '제품 실험과 연구 평가를 잇는 플랫폼'입니다.[1] 연구가 만든 후보 모델은 학습 단계에서 여러 작은 변경을 합친 한 벌이고[4], 제품에 붙을 때는 지시문·도구·하네스가 더해집니다.[11] 연구에서 본 결과와 제품에서 도는 설정이 어긋나면 평가가 의미를 잃습니다 {추론}.",
+   "actually": {
+    "items": [
+     "**어긋남의 예** — 연구 평가는 지시문 A 로 했는데 제품은 지시문 B 로 나간다, 도구 목록이 다르다, 캐시·압축 설정이 다르다 {추론}.",
+     "**지키는 장치** — 설정을 버전으로 고정하고, 평가에 쓴 설정 id 와 제품에 나간 설정 id 가 같은지 기록으로 대조한다 {추론}.",
+     "**행동 기준** — OpenAI 는 모델이 따라야 할 행동을 Model Spec 으로 공개했고, 되돌린 뒤 Model Spec 준수를 재는 평가를 늘리겠다고 했다.[4][25]"
+    ]
+   },
+   "how_far": "연구 결과를 판단하는 것이 아니라, 연구가 정한 것이 **틀림없이 그대로 실행되게** 하는 쪽입니다.[1] {추론}",
+   "refs": [
+    1,
+    4,
+    11,
+    25
+   ],
+   "study": [
+    "oai-sycophancy",
+    "model-spec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build automated guardrails, configuration management, observability, and validation mechanisms that enable safe and rapid experimentation at scale.",
+   "short": "자동 안전장치·설정 관리·관측·검증 장치를 만들어 많은 실험을 빠르고 안전하게 돌리게 하는 일.",
+   "why": "2025년 4월 사례에서 OpenAI 는 평가와 A/B 가 좋아 보여도 질적 신호만으로 출시를 막을 수 있어야 한다고 했고, 아첨 평가를 배포 절차에 넣었습니다.[4] 사람이 매번 판단하지 않아도 막히는 자동 관문이 이 줄의 '가드레일'입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**자동 관문** — 평균 점수가 올라도 '막는 항목'(안전·아첨 등)이 떨어지면 다음 단계로 못 간다.[4]",
+     "**설정 관리** — 설정을 코드처럼 검토·검증하고 단계적으로 퍼뜨리는 구조는 페이스북의 설정 관리 논문이 고전이다.[21]",
+     "**관측** — 에이전트 실행은 모델 호출·도구 호출·가드레일·넘김을 기록(trace)으로 남겨 어느 단계가 나빠졌는지 찾는다.[9][10]",
+     "**지표 기준** — 지연·오류율 같은 목표치(SLO)를 정하고 카나리가 그 선을 넘으면 멈춘다.[22][23]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "평균은 올랐는데 출시를 막는 관문 (직접 돌린 출력)",
+     "body": "후보의 평균 점수는 0.860 → 0.862 로 올랐지만 아첨 항목이 0.90 → 0.84 로 허용폭(0.02)보다 많이 떨어져 막힙니다. 2025년 4월 사례의 교훈 — 평균이 좋아도 특정 행동은 따로 막는다 — 을 옮긴 장난감 예이고, 항목과 숫자는 지어낸 것입니다.[4] {추론}",
+     "lang": "python",
+     "code": "# offline eval gate: a candidate config must not regress any blocking category\nbaseline  = {\"math\": 0.81, \"coding\": 0.74, \"chat\": 0.88, \"safety\": 0.97, \"sycophancy\": 0.90}\ncandidate = {\"math\": 0.83, \"coding\": 0.77, \"chat\": 0.90, \"safety\": 0.97, \"sycophancy\": 0.84}\nblocking = {\"safety\": 0.00, \"sycophancy\": 0.02}   # allowed drop per blocking category\n\navg = lambda d: sum(d.values()) / len(d)\nprint(f\"average score  baseline={avg(baseline):.3f} candidate={avg(candidate):.3f}\")\nfails = [k for k, tol in blocking.items() if baseline[k] - candidate[k] > tol]\nfor k in baseline:\n    print(f\"  {k:<10} {baseline[k]:.2f} -> {candidate[k]:.2f}  {'BLOCK' if k in fails else ''}\")\nprint(\"decision:\", \"do not ship\" if fails else \"go to A/B test\")\n\n# average score  baseline=0.860 candidate=0.862\n#   math       0.81 -> 0.83\n#   coding     0.74 -> 0.77\n#   chat       0.88 -> 0.90\n#   safety     0.97 -> 0.97\n#   sycophancy 0.90 -> 0.84  BLOCK\n# decision: do not ship"
+    }
+   ],
+   "how_far": "관문이 너무 많으면 실험이 느려지고, 너무 적으면 사고가 납니다. 어떤 항목을 '막는 항목'으로 둘지는 연구·안전 팀과 정하고, 플랫폼은 그 결정을 자동으로 지키게 합니다 {추론}.",
+   "refs": [
+    4,
+    9,
+    10,
+    21,
+    22,
+    23
+   ],
+   "study": [
+    "oai-sycophancy",
+    "fb-config",
+    "oai-agent-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish the foundational infrastructure for agent experimentation, deployment, and continuous improvement.",
+   "short": "에이전트(여러 단계를 스스로 도는 AI)를 실험하고 배포하고 계속 고쳐 가는 기반 인프라를 처음 세우는 일.",
+   "why": "Codex 처럼 몇 분에서 몇 시간씩 도구를 부르며 일하는 에이전트는 답 하나가 아니라 과정 전체가 품질입니다.[11][12] 에이전트 평가는 최종 답과 중간 행동을 같이 보고 바꾸기 전후 기록을 비교하라고 OpenAI 문서가 권합니다.[9]",
+   "actually": {
+    "items": [
+     "**실험 단위** — 모델 + 하네스(지시문 조립·도구·루프 규칙) 한 벌. 에이전트 = 모델 + 하네스로 보는 것이 일반적인 정의다.[14]",
+     "**평가** — 과제를 여러 번 시도해 성공률을 잰다. 한 번이라도 성공(pass@k)과 매번 성공(pass^k)은 다른 숫자다.[14]",
+     "**기록** — 실행마다 span(한 단계의 시작·끝·부모)을 남겨 실패 단계를 찾는다.[10]",
+     "**온라인 평가** — 운영 트래픽 일부를 표본으로 채점한다. 운영에는 정답이 없으니 각 답을 혼자 채점하는 평가기를 쓴다.[6]"
+    ]
+   },
+   "how_far": "'foundational'(기초) — 아직 다 갖춰진 것이 아니라 처음 세우는 단계입니다.[1] 무엇을 단위로 실험하고 무엇을 기록할지 정하는 것이 첫 일입니다 {추론}.",
+   "refs": [
+    6,
+    9,
+    10,
+    11,
+    12,
+    14
+   ],
+   "study": [
+    "oai-agent-evals",
+    "anthropic-agent-evals",
+    "codex-loop"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain a high technical bar through hands-on engineering contributions, technical mentorship, and architectural leadership.",
+   "short": "직접 코드에 기여하고, 기술 멘토링을 하고, 설계를 이끌어 팀의 기술 수준을 높게 지키는 일.",
+   "why": "공고는 이 자리를 '직접 손대는(hands-on) 엔지니어링 리더'라고 두 번 적었습니다 — 기술 개발에 직접 기여하고 설계 결정을 이끄는 데 편해야 한다고 했습니다.[1]",
+   "actually": {
+    "items": [
+     "**직접 기여의 예** — 실험 설정 SDK 의 핵심 경로, 평가 실행기의 성능 문제, 설계 리뷰 문서 {추론}.",
+     "**멘토링** — 설계 문서를 같이 고치고, 사람을 탓하지 않는 장애 회고로 배우게 한다.[24][26]"
+    ]
+   },
+   "how_far": "코드 기여가 매니저 일을 밀어내면 안 됩니다 — 결정적 경로가 아닌 작은 일을 맡아 기술 감각을 유지하는 매니저가 많습니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    26
+   ],
+   "study": [
+    "design-docs",
+    "mgr-path-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Proven experience leading and developing engineering teams responsible for experimentation platforms, ML infrastructure, developer platforms, or large-scale distributed systems.",
+   "short": "실험 플랫폼·ML 인프라·개발자 플랫폼·대규모 분산 시스템 중 하나를 맡은 팀을 이끈 검증된 경험.",
+   "why": "업무 첫 줄(팀 이끌기)과 플랫폼 줄을 해 봤느냐는 질문입니다.[1] 넷 중 **하나**면 됩니다(or).[1]",
+   "level": {
+    "basic": "플랫폼·인프라 팀(4~8명)을 1~2년 이끌었다",
+    "work": "여러 팀이 쓰는 플랫폼 팀을 이끌며 채용·성과 관리를 했다",
+    "team": "회사 모든 모델 출시가 지나가는 실험 플랫폼 팀[1]"
+   },
+   "how_far": "햇수는 공고에 없습니다.[1] 같은 조직의 실험 인프라 매니저 공고와 기본급 범위가 같아 비슷한 수준을 보는 것으로 짐작됩니다.[15] {추론}",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience architecting, building, and scaling end-to-end platforms adopted by multiple engineering teams.",
+   "short": "여러 엔지니어링 팀이 실제로 가져다 쓴 플랫폼을 처음부터 끝까지 설계·구축·확장해 본 경험.",
+   "why": "이 플랫폼의 사용자는 ChatGPT·Codex·Voice 등 여러 제품 팀입니다.[1] '만들었다'보다 '여러 팀이 채택했다(adopted)'가 핵심 낱말입니다.[1]",
+   "actually": {
+    "items": [
+     "**채택을 보여 주는 숫자** — 쓰는 팀 수, 월 실험 수, 플랫폼 없이 하던 일 대비 줄어든 시간 {추론}.",
+     "**채택을 막는 것** — 붙이기 어려운 SDK, 느린 결과, 믿을 수 없는 숫자. 이걸 줄인 경험을 말할 수 있어야 한다 {추론}."
+    ]
+   },
+   "how_far": "end-to-end — 설계만, 운영만이 아니라 처음 만들기부터 여러 팀으로 넓히기까지입니다.[1]",
+   "refs": [
+    1,
+    6
+   ],
+   "study": [
+    "elegant-puzzle",
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong technical depth in experimentation systems, distributed infrastructure, data pipelines, evaluation frameworks, or statistical measurement.",
+   "short": "실험 시스템·분산 인프라·데이터 파이프라인·평가 틀·통계 측정 중 하나 이상에 깊은 기술력.",
+   "why": "업무의 '데이터 파이프라인·평가 틀·통계 측정' 줄과 짝입니다.[1] 다섯 가지 중 하나 이상(or)입니다.[1]",
+   "actually": {
+    "items": [
+     "**실험 시스템** — 배정 해시·노출 기록·SRM 점검.[20]",
+     "**데이터 파이프라인** — 중복 제거·지연 도착·대량 수집 비용.[17]",
+     "**평가 틀** — 데이터셋·채점기·재실행 비교.[8]",
+     "**통계 측정** — 분산 줄이기(CUPED)와 여러 번 들여다보기 보정.[18]"
+    ]
+   },
+   "level": {
+    "basic": "A/B 테스트 결과를 읽고 SRM·검정력 같은 점검을 설명할 수 있다",
+    "work": "실험 배정·수집·분석 중 한 부분을 설계·운영했다",
+    "team": "모델 행동까지 재는 평가 + 운영 실험 통계[1][4]"
+   },
+   "how_far": "다섯 개를 다 깊게 알 필요는 없고, 하나를 깊게 + 나머지를 대화할 수 있을 만큼이 현실적인 선입니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    17,
+    18,
+    20
+   ],
+   "study": [
+    "kohavi-toce",
+    "ddia-ko",
+    "oai-evals"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience building reliable, self-service developer tooling that abstracts infrastructure complexity and accelerates engineering velocity.",
+   "short": "인프라의 복잡함을 감춰 엔지니어가 스스로 빨리 쓰게 하는 믿을 만한 개발자 도구를 만든 경험.",
+   "why": "업무의 '셀프서비스 플랫폼' 줄을 해 봤느냐는 질문입니다.[1] 연구·제품 엔지니어가 수집·통계·배포의 속을 몰라도 실험을 돌릴 수 있어야 합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**감추는 것의 예** — 엔지니어는 '새 프롬프트 버전, 직원 먼저, 그다음 5%'만 정하고, 배정·수집·평가 실행은 플랫폼이 한다.[6]",
+     "**믿을 만함** — 설정을 잘못 넣으면 퍼지기 전에 검증에서 막힌다. 페이스북은 설정 변경을 코드 리뷰·자동 검증·단계 배포로 다뤘다.[21]"
+    ]
+   },
+   "how_far": "'reliable' 이 같이 붙어 있습니다 — 빠르기만 하고 가끔 틀리는 도구는 실험 플랫폼에서 쓸 수 없습니다.[1] {추론}",
+   "refs": [
+    1,
+    6,
+    21
+   ],
+   "study": [
+    "statsig-agent-exp",
+    "fb-config"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A strong understanding of production experimentation, configuration management, A/B testing, or model evaluation methodologies.",
+   "short": "운영 환경 실험·설정 관리·A/B 테스트·모델 평가 방법 중 하나 이상을 잘 아는 것.",
+   "why": "제품 쪽(A/B)과 연구 쪽(모델 평가)을 잇는 팀이라 두 언어를 다 알아야 대화가 됩니다.[1] OpenAI 의 배포 절차가 두 가지를 차례로 씁니다.[4]",
+   "actually": {
+    "items": [
+     "**A/B 테스트** — 무작위로 나누고, 한 사용자는 실험 내내 한 버전만 보게 하고, 지연·참여·품질·요청당 비용을 같이 본다.[7]",
+     "**모델 평가** — 고정 데이터셋으로 바꾸기 전후 점수를 비교한다.[8]",
+     "**둘의 차이** — 평가는 빠르고 싸지만 실제 사용자 반응의 대리 지표이고, A/B 는 진짜 반응이지만 느리고 보지 못하는 신호가 있다. 2025년 4월 사례가 그 빈틈을 보였다.[4]"
+    ]
+   },
+   "how_far": "or 로 이어진 줄입니다.[1] 하나를 깊게 알고 나머지 셋의 낱말을 쓸 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    7,
+    8,
+    20
+   ],
+   "study": [
+    "kohavi-toce",
+    "oai-evals",
+    "statsig-llm-ab"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "The ability to operate as a hands-on technical leader, contribute directly to complex engineering problems, and guide architectural decisions.",
+   "short": "직접 손대는 기술 리더로서 어려운 문제에 기여하고 설계 결정을 이끌 수 있는 능력.",
+   "why": "업무의 '높은 기술 수준' 줄과 짝입니다.[1] 공고 소개도 이 자리를 hands-on 리더십 자리라고 밝혔습니다.[1]",
+   "how_far": "면접에서 최근 직접 쓴 코드나 이끈 설계 결정을 하나 들어, 대안과 고른 이유를 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    24
+   ],
+   "study": [
+    "design-docs"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A track record of partnering across Engineering, Research, Data Science, and Product to deliver complex, cross-functional initiatives.",
+   "short": "엔지니어링·연구·데이터 과학·제품 조직과 함께 여러 조직이 걸친 큰 일을 끝내 본 기록.",
+   "why": "이 팀은 연구와 제품 사이에 있고[1], 실험 결과는 데이터 과학의 통계와 제품 결정으로 이어집니다 {추론}. 2025년 4월 사례는 출시 결정이 평가·전문가 의견·A/B 숫자를 함께 놓고 내려진다는 것을 보였습니다.[4]",
+   "actually": {
+    "items": [
+     "**연구** — 후보 모델과 평가 기준.[4]",
+     "**데이터 과학** — 지표 정의·통계 방법·결과 해석 {추론}.",
+     "**제품** — 무엇을 성공으로 볼지, 언제 내보낼지 {추론}."
+    ]
+   },
+   "how_far": "'track record' — 결과로 끝난 일을 이야기해야 합니다 {추론}.",
+   "refs": [
+    1,
+    4
+   ],
+   "study": [
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong people leadership skills, including hiring, coaching, performance management, and developing technical leaders.",
+   "short": "채용·코칭·성과 관리·기술 리더 키우기를 포함한 사람 이끌기 능력.",
+   "why": "업무 첫 줄(팀을 키우고 발전시킨다)의 사람 쪽입니다.[1]",
+   "actually": {
+    "items": [
+     "**채용** — 평가·분산 시스템·통계를 다 아는 사람은 드물어, 팀 구성을 조합으로 짠다 {추론}.",
+     "**성과 관리** — 기대치를 미리 적고 자주 피드백한다 {추론}.",
+     "**문화** — 장애 뒤 사람을 탓하지 않는 회고.[26]"
+    ]
+   },
+   "how_far": "키운 사람이 지금 무엇을 맡고 있는지까지 말할 수 있으면 강합니다 {추론}.",
+   "refs": [
+    1,
+    26
+   ],
+   "study": [
+    "mgr-path-ko",
+    "elegant-puzzle"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing, evaluating, or deploying large language models and agentic systems is a plus.",
+   "short": "LLM·에이전트를 만들거나 평가하거나 배포해 본 경험이 있으면 더 좋다.",
+   "why": "실험 대상이 모델·프롬프트·하네스·도구라서[1], 그것을 직접 다뤄 본 사람은 실험 단위와 평가 함정을 빨리 이해합니다 {추론}. 공고가 '에이전트 실험' 기반을 업무로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**평가해 본 경험** — 정답셋을 만들고, 모델 채점기를 사람 판정과 맞춰 보고, 바꿀 때마다 다시 잰 일.[8][14]",
+     "**배포해 본 경험** — 지시문·도구·모델 버전을 바꿔 내보내고 되돌려 본 일 {추론}.",
+     "**에이전트** — 도구를 부르며 여러 단계를 도는 루프와 그 기록을 읽어 본 일.[11]"
+    ]
+   },
+   "how_far": "우대(plus)입니다.[1] 없어도 지원할 수 있지만, 작은 에이전트라도 평가 세트를 만들어 본 경험은 면접에서 말이 됩니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    11,
+    14
+   ],
+   "study": [
+    "anthropic-agent-evals",
+    "oai-evals",
+    "codex-loop"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "실험 플랫폼·ML 인프라·개발자 플랫폼 팀을 이끌어 본 매니저[1]",
+   "A/B 통계와 모델 평가 둘 다에 말이 통하는 사람[1][4]",
+   "여전히 코드와 설계에 직접 손대고 싶은 매니저[1]",
+   "LLM·에이전트를 평가하거나 배포해 본 사람[1]"
+  ],
+  "hard": [
+   "사람 관리 경험이 없는 실무 엔지니어 — 매니저 자리다[1]",
+   "손을 떼고 조직 운영만 하고 싶은 사람 — hands-on 을 두 번 적었다[1]",
+   "통계·평가에 관심 없이 인프라만 보고 싶은 사람[1]",
+   "샌프란시스코 근무가 전제다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "평가 점수와 A/B 결과는 좋은데 사내 전문가 몇 명이 '이상하다'고 합니다. 플랫폼은 이 신호를 어떻게 다뤄야 할까요?",
+   "a": "2025년 4월 사례와 가드레일 업무 줄.[1][4]"
+  },
+  {
+   "q": "모델·프롬프트·도구를 한 벌로 묶은 실험 설정을 설계해 보세요. 연구 평가에 쓴 설정과 제품에 나간 설정이 같은지 어떻게 보장하나요?",
+   "a": "통합 플랫폼·연구 협업 줄.[1][6]"
+  },
+  {
+   "q": "좋아요 비율 0.1%p 차이를 보고 싶다는 요청이 왔습니다. 몇 명·며칠이 필요하고 어떻게 줄이겠어요?",
+   "a": "통계 측정 업무 줄.[1][18]"
+  },
+  {
+   "q": "몇 시간씩 도구를 부르는 에이전트를 실험하려면 무엇을 단위로 삼고 무엇을 기록해야 하나요?",
+   "a": "에이전트 실험 기반 줄.[1][9][14]"
+  },
+  {
+   "q": "여러 팀이 실제로 가져다 쓴 플랫폼을 만든 경험을 말해 보세요. 채택을 막던 것은 무엇이었나요?",
+   "a": "end-to-end 플랫폼 자격 줄.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Model Experimentation Platform",
+   "url": "https://jobs.ashbyhq.com/openai/37ee9010-079f-4932-9fc9-45cd9372b6dd",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "이 공고 — 팀 소개(연구와 제품 사이, ChatGPT·Codex·Voice), 통합 실험 하네스·제어부, hands-on 리더, 업무·이런 사람"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 · Engineering Manager, Model Experimentation Platform",
+   "url": "https://openai.com/careers/engineering-manager-model-experimentation-platform-san-francisco/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 공고의 회사 채용 페이지 — Applied AI Engineering · San Francisco, 기본급 $401K~$445K + 주식, 복지 목록"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI · Sycophancy in GPT-4o: what happened and what we're doing about it",
+   "url": "https://openai.com/index/sycophancy-in-gpt-4o/",
+   "kind": "company",
+   "date": "2025-04-29",
+   "note": "GPT-4o 업데이트 되돌림 발표, 주간 사용자 5억 명"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI · Expanding on what we missed with sycophancy",
+   "url": "https://openai.com/index/expanding-on-sycophancy/",
+   "kind": "company",
+   "date": "2025-05-02",
+   "note": "모델 업데이트 배포 절차(오프라인 평가·전문가 점검·안전 평가·소수 A/B·출시 결정), 4/24~25 출시·4/28 되돌림 약 24시간, 바꾼 점(행동을 출시 차단으로, opt-in 알파, 평가·A/B 개선, 아첨 평가 추가)"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Vijaye Raji to become CTO of Applications with acquisition of Statsig",
+   "url": "https://openai.com/index/vijaye-raji-to-become-cto-of-applications-with-acquisition-of-statsig/",
+   "kind": "company",
+   "date": "2025-09-02",
+   "note": "Statsig 는 OpenAI 를 포함한 A/B·기능 플래그 플랫폼, Applications 조직의 실험을 빠르게"
+  },
+  {
+   "n": 6,
+   "title": "Statsig 문서 · Agent Experimentation Overview",
+   "url": "https://docs.statsig.com/ai-evals/overview",
+   "kind": "company",
+   "note": "모델·지시문·파라미터를 버전 붙은 설정으로, 오프라인 평가(데이터셋)·온라인 평가(운영 표본), 대상 규칙·실험, 0~1 평가기(LLM 채점·코드·문자열·유사도)"
+  },
+  {
+   "n": 7,
+   "title": "Statsig 블로그 · Beyond prompts: A data-driven approach to LLM optimization",
+   "url": "https://statsig.com/blog/llm-optimization-online-experimentation",
+   "kind": "company",
+   "date": "2025-03-04",
+   "note": "프롬프트·모델·온도 A/B, 한 번에 하나만, 5% 부터, 지연·참여·품질·요청당 비용, 한 사용자 한 버전"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI API 문서 · Evals",
+   "url": "https://developers.openai.com/api/docs/guides/evals",
+   "kind": "company",
+   "note": "데이터셋과 채점 기준으로 모델·지시문을 재기"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI API 문서 · Evaluate agent workflows",
+   "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+   "kind": "company",
+   "note": "기록(trace)으로 실패 진단, 최종 답·중간 행동 점검, 같은 기록으로 바꾸기 전후 비교"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI Agents SDK 문서 · Tracing",
+   "url": "https://openai.github.io/openai-agents-python/tracing/",
+   "kind": "company",
+   "note": "trace_id, span 의 started_at·ended_at·parent_id"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · Unrolling the Codex agent loop (Michael Bolin)",
+   "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+   "kind": "company",
+   "date": "2026-01-23",
+   "note": "에이전트 루프·지시문 조립·프롬프트 캐시가 빗나가는 원인·압축"
+  },
+  {
+   "n": 12,
+   "title": "OpenAI · Harness engineering: leveraging Codex in an agent-first world (Ryan Lopopolo)",
+   "url": "https://openai.com/index/harness-engineering/",
+   "kind": "company",
+   "date": "2026-02-11",
+   "note": "하네스로 에이전트가 오래 일하게 하기"
+  },
+  {
+   "n": 13,
+   "title": "OpenAI · How evals drive the next chapter in AI for businesses",
+   "url": "https://openai.com/index/evals-drive-next-chapter-of-ai/",
+   "kind": "company",
+   "date": "2025-11-19",
+   "note": "골든셋·오류 분석·평가를 목표 지표처럼"
+  },
+  {
+   "n": 14,
+   "title": "Anthropic Engineering · Demystifying evals for AI agents",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "kind": "reference",
+   "date": "2026-01-09",
+   "note": "다른 회사 글 — 과제·시도·채점기·기록, 에이전트 = 모델 + 하네스, pass@k 와 pass^k"
+  },
+  {
+   "n": 15,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Infrastructure - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/ffabb49d-c6cd-42c0-829f-d058ff314d47",
+   "kind": "posting",
+   "date": "2026-12-10",
+   "note": "같은 Applied AI Engineering 의 Statsig 인프라 매니저 공고 — 시애틀, 기본급 $401K~$445K"
+  },
+  {
+   "n": 16,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Core Experimentation (Statsig Product)",
+   "url": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
+   "kind": "posting",
+   "date": "2026-07-10",
+   "note": "같은 실험 조직의 제품 엔지니어링 매니저 공고 — $510K~$536K"
+  },
+  {
+   "n": 17,
+   "title": "Statsig 블로그 · How Statsig streams 1 trillion events a day",
+   "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+   "kind": "company",
+   "date": "2024-10-10",
+   "note": "수집기 → 중복 제거·배치 → 라우팅, 1년 새 20배"
+  },
+  {
+   "n": 18,
+   "title": "Statsig 문서 · CUPED",
+   "url": "https://docs.statsig.com/experiments/statistical-methods/methodologies/cuped",
+   "kind": "company",
+   "date": "2025-09-18",
+   "note": "실험 전 데이터로 분산 줄이기"
+  },
+  {
+   "n": 19,
+   "title": "Statsig 문서 · Sequential Testing",
+   "url": "https://docs.statsig.com/experiments/advanced-setup/sequential-testing",
+   "kind": "company",
+   "note": "들여다보기가 거짓 양성을 늘린다, mSPRT 보정"
+  },
+  {
+   "n": 20,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 대조 실험 실무서 — 신뢰성 점검(SRM 등)"
+  },
+  {
+   "n": 21,
+   "title": "Tang et al. · Holistic Configuration Management at Facebook (SOSP 2015)",
+   "url": "https://dl.acm.org/doi/10.1145/2815400.2815401",
+   "kind": "reference",
+   "date": "2015",
+   "note": "설정을 코드처럼 검토·검증·단계 배포"
+  },
+  {
+   "n": 22,
+   "title": "Google SRE Workbook · Canarying Releases",
+   "url": "https://sre.google/workbook/canarying-releases/",
+   "kind": "reference",
+   "date": "2018",
+   "note": "일부에 먼저 내보내고 지표로 판단"
+  },
+  {
+   "n": 23,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "Malte Ubl · Design Docs at Google",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "OpenAI · Introducing the Model Spec",
+   "url": "https://openai.com/index/introducing-the-model-spec/",
+   "kind": "company",
+   "date": "2024-05-08",
+   "note": "모델이 따를 목표·규칙·기본 행동"
+  },
+  {
+   "n": 26,
+   "title": "Google SRE Book · Postmortem Culture",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 28,
+   "title": "California Labor Code §432.3 · 공고의 급여 범위 공개",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 29,
+   "title": "Statsig 블로그 · Statsig + Amplitude: The drop on Phase 1",
+   "url": "https://statsig.com/blog/statsig-amplitude-phase-1",
+   "kind": "news",
+   "date": "2026-06-17",
+   "note": "바깥 Statsig 플랫폼은 Amplitude 쪽이 맡고 원래 팀은 OpenAI 에 남음"
+  }
+ ],
+ "caveat": "이 팀의 내부 구조(설정 형식·평가 실행기·통계 방법)는 공개되지 않았습니다. 배포 단계는 OpenAI 가 2025년 4~5월 GPT-4o 되돌림을 설명한 글[3][4]에 기대고, 설정·평가의 모양은 OpenAI 가 사들인 Statsig 의 공개 문서[6][7]와 다른 곳의 공개 문서로 '보통 이런 것'을 보였습니다. 이 팀이 Statsig 위에서 도는지는 공고에 없습니다 {추론}. 2026년 6월 Statsig 글에 따르면 바깥 고객용 Statsig 는 Amplitude 쪽이 맡고 원래 팀은 OpenAI 에 남았습니다.[29] 팀 자체의 발표 영상은 찾지 못해 받은 영상이 없습니다.",
+ "resources": [
+  {
+   "id": "oai-sycophancy",
+   "title": "Expanding on what we missed with sycophancy",
+   "by": "OpenAI · 2025",
+   "kind": "doc",
+   "url": "https://openai.com/index/expanding-on-sycophancy/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 떠받칠 모델 배포 절차를 회사가 직접 설명한 글. 수명 주기·가드레일 업무 줄의 출발점."
+  },
+  {
+   "id": "statsig-agent-exp",
+   "title": "Agent Experimentation Overview",
+   "by": "Statsig 문서",
+   "kind": "doc",
+   "url": "https://docs.statsig.com/ai-evals/overview",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "모델·지시문을 버전 설정으로 묶고 오프라인·온라인 평가와 대상 규칙으로 실험하는 구조 — 통합 셀프서비스 플랫폼 줄의 모양을 본다."
+  },
+  {
+   "id": "statsig-llm-ab",
+   "title": "Beyond prompts: A data-driven approach to LLM optimization",
+   "by": "Statsig 블로그 · 2025",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/llm-optimization-online-experimentation",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "프롬프트·모델 A/B 를 설계할 때 지킬 것(한 번에 하나, 작은 비율부터, 비용·지연 같이 보기)."
+  },
+  {
+   "id": "codex-loop",
+   "title": "Unrolling the Codex agent loop",
+   "by": "OpenAI · 2026",
+   "kind": "doc",
+   "url": "https://openai.com/index/unrolling-the-codex-agent-loop/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "'하네스'가 무엇이고 무엇이 결과를 바꾸는지 — 하네스·도구까지 실험 단위로 삼는 이유."
+  },
+  {
+   "id": "oai-evals",
+   "title": "OpenAI API 문서 · Evals",
+   "by": "OpenAI",
+   "kind": "doc",
+   "url": "https://developers.openai.com/api/docs/guides/evals",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "데이터셋·채점 기준으로 모델과 지시문을 재는 기본 — 평가 틀 업무·우대 줄."
+  },
+  {
+   "id": "oai-agent-evals",
+   "title": "Evaluate agent workflows",
+   "by": "OpenAI API 문서",
+   "kind": "doc",
+   "url": "https://developers.openai.com/api/docs/guides/agent-evals",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트 기록으로 실패 단계를 찾고 바꾸기 전후를 비교 — 에이전트 실험 기반 줄."
+  },
+  {
+   "id": "anthropic-agent-evals",
+   "title": "Demystifying evals for AI agents",
+   "by": "Anthropic Engineering · 2026",
+   "kind": "doc",
+   "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "과제·시도·채점기·기록과 pass@k·pass^k — 에이전트 평가를 설계할 낱말."
+  },
+  {
+   "id": "kohavi-toce",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "url": "https://www.cambridge.org/9781108724265",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "배정·노출·SRM·지표 설계 — 통계 측정과 A/B 자격 줄의 기본서."
+  },
+  {
+   "id": "statsig-ingest",
+   "title": "How Statsig streams 1 trillion events a day",
+   "by": "Statsig 블로그 · 2024",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "같은 회사 실험 조직의 수집 파이프라인 — 데이터 파이프라인 업무 줄."
+  },
+  {
+   "id": "fb-config",
+   "title": "Holistic Configuration Management at Facebook",
+   "by": "Chunqiang Tang 외 · SOSP 2015",
+   "kind": "doc",
+   "url": "https://dl.acm.org/doi/10.1145/2815400.2815401",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "설정을 코드처럼 검토·검증·단계 배포 — 설정 관리·검증 장치 줄."
+  },
+  {
+   "id": "model-spec",
+   "title": "OpenAI Model Spec",
+   "by": "OpenAI",
+   "kind": "doc",
+   "url": "https://model-spec.openai.com/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "모델 행동 기준 — 연구와 맞출 '무엇을 막는 항목으로 둘까'의 바탕."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook",
+   "by": "Google · O'Reilly · 2018(온라인 무료)",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "카나리 출시·SLO — 통제된 운영 실험과 자동 멈춤."
+  },
+  {
+   "id": "design-docs",
+   "title": "Design Docs at Google",
+   "by": "Malte Ubl",
+   "kind": "doc",
+   "url": "https://www.industrialempathy.com/posts/design-docs-at-google/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "대안·장단점을 적는 설계 문서 — 기술 전략·설계 리더십 줄."
+  },
+  {
+   "id": "mgr-path-ko",
+   "title": "개발 7년차, 매니저 1일차",
+   "by": "카미유 푸르니에 · 한빛미디어 · 2020",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000002942423",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "why": "채용·코칭·리더 키우기 — 사람 이끌기 자격 줄."
+  },
+  {
+   "id": "elegant-puzzle",
+   "title": "An Elegant Puzzle: Systems of Engineering Management",
+   "by": "Will Larson · Stripe Press · 2019",
+   "kind": "book",
+   "url": "https://press.stripe.com/an-elegant-puzzle",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "플랫폼 팀 크기·계획·여러 조직과의 일 — 채택되는 플랫폼과 조직 간 협업 줄."
+  },
+  {
+   "id": "ddia-ko",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스 · 2018",
+   "kind": "book",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "스트림·일관성·전달 보장 — 분산 인프라·데이터 파이프라인 깊이."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "OpenAI 가 모델을 내보내는 길 읽기",
+   "time": "1주",
+   "goal": "오프라인 평가 → 전문가 점검 → 안전 평가 → 소수 A/B → 출시 결정의 단계와 각 단계가 놓치는 것을 설명한다.",
+   "task": "되돌림 글 두 편을 읽고, 단계마다 '무엇을 재나 · 무엇을 못 보나 · 다음 단계를 막는 조건'을 표 한 장으로 만든다.",
+   "resources": [
+    "oai-sycophancy",
+    "model-spec"
+   ]
+  },
+  {
+   "title": "모델 경험 한 벌을 설정으로",
+   "time": "2주",
+   "goal": "모델·지시문·도구를 버전 붙은 설정으로 묶고 대상 규칙으로 나눠 줄 수 있다.",
+   "task": "가상 사용자 2만 명에 직원·알파 규칙과 5% 해시 배정을 붙인 설정 해석기를 만들고(위 예시를 넓혀서), 설정 id 를 노출 기록에 남긴다.",
+   "resources": [
+    "statsig-agent-exp",
+    "codex-loop",
+    "fb-config"
+   ]
+  },
+  {
+   "title": "평가 틀과 출시 관문",
+   "time": "2주",
+   "goal": "고정 데이터셋으로 두 버전을 재고, 막는 항목이 떨어지면 자동으로 멈추게 한다.",
+   "task": "가상 질문 200개(항목 5개)와 규칙 채점기로 두 지시문 버전을 비교하고, 항목별 허용폭 관문을 붙여 '평균은 올랐는데 막힌' 경우를 재현한다.",
+   "resources": [
+    "oai-evals",
+    "anthropic-agent-evals"
+   ]
+  },
+  {
+   "title": "운영 실험 통계",
+   "time": "2~3주",
+   "goal": "필요 표본·SRM·분산 줄이기·여러 번 들여다보기 보정을 설명하고 계산한다.",
+   "task": "가상 좋아요 데이터로 표본 크기 계산, SRM 점검, 실험 전 값으로 CUPED 보정을 해 보고 분산이 얼마나 줄었는지 적는다.",
+   "resources": [
+    "kohavi-toce",
+    "statsig-llm-ab"
+   ]
+  },
+  {
+   "title": "플랫폼 팀을 이끄는 법",
+   "time": "계속",
+   "goal": "여러 팀이 쓰는 플랫폼의 로드맵·채택 지표·채용 계획을 문서로 갖춘다.",
+   "task": "가상 8명 팀의 1년 로드맵(설계 문서 한 장), 채택 지표 표, 채용 계획을 쓴다.",
+   "resources": [
+    "design-docs",
+    "elegant-puzzle",
+    "mgr-path-ko"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $401K ~ $445K + 주식**이 적혀 있다 — 같은 조직의 실험 인프라 매니저와 같고, Statsig 제품 쪽 매니저($510K~$536K)보다 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $401,000",
+    "amount": 58546,
+    "basis": "공고 · 2026년",
+    "note": "회사 채용 페이지 표기. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $445,000",
+    "amount": 64970,
+    "basis": "공고 · 2026년",
+    "note": "주식과 자격이 되는 직원의 성과 보너스는 따로라고 적었다 [2]"
+   },
+   {
+    "label": "Engineering Manager, Infrastructure - Core Experimentation",
+    "value": "연 $401,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 조직의 Statsig 인프라 매니저 공고(시애틀) [15]"
+   },
+   {
+    "label": "Engineering Manager, Core Experimentation (Statsig Product)",
+    "value": "연 $510,000 ~ $536,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 실험 조직의 제품 엔지니어링 매니저 공고 [16]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 고용주가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [28]. 기본급은 근무 지역·경력에 따라 달라질 수 있다고 채용 페이지가 적었다 [2]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·성과급",
+    "detail": "주식과 자격이 되는 직원의 성과 보너스"
+   },
+   {
+    "name": "보험",
+    "detail": "본인·가족 의료·치과·안과 보험, HSA 회사 적립, 회사 부담 기본 생명·장애 보장"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 FSA·통근 계좌"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭"
+   },
+   {
+    "name": "육아·간병 휴가",
+    "detail": "출산 부모 최대 24주·그 밖의 부모 20주 유급, 의료·간병 휴가 최대 8주"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직 유연 PTO(비면제직 연 15일까지), 유급 공휴일 13일 이상과 회사 일괄 휴무"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원"
+   },
+   {
+    "name": "학습",
+    "detail": "연간 학습 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사와 식사 크레딧"
+   },
+   {
+    "name": "이주",
+    "detail": "이주 지원"
+   },
+   {
+    "name": "그 밖의 과세 복지",
+    "detail": "기부 매칭·웰니스 지원금 같은 것이 붙을 수 있다"
+   }
+  ],
+  "note": "이 공고의 회사 채용 페이지 복지 목록이다(2026년, 미국 근무자 기준) [2]. 지원 페이지 본문에는 복지 목록이 없다 [1]."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "채용 페이지의 근무지는 샌프란시스코다 [2]. 수집된 근무지 표기는 'San Francisco (Remote)' 였다. 주소는 OpenAI 이용약관에 적힌 회사 주소이고 [27], 이 팀이 꼭 그 건물인지는 공고에 없다 {추론}."
+ }
+}
