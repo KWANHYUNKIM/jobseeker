@@ -1,0 +1,1364 @@
+{
+ "id": "spacex-starlink-principal-wifi-software",
+ "company": "SpaceX",
+ "role": "Principal Wi-Fi Software Engineer",
+ "team": "Starlink 소비자 제품 · Wi-Fi 소프트웨어 · 팰로앨토(CA)",
+ "jobs": [
+  "ats-greenhouse:spacex:8564810002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Starlink 접시와 함께 오는 **Wi-Fi 공유기**(그리고 메시 노드)의 소프트웨어를 책임지는 선임 자리입니다.[1][10] 공유기 안은 OpenWrt 기반 리눅스이고, 그 위의 제어 프로그램은 Go 로 쓰여 있습니다.[7][8][9] 이 자리는 그 **로드맵을 정하고, 커널 수준 성능과 메시 성능을 올리고, 배포·시험 도구를 만들고, 후배를 키웁니다**.[1]",
+  "env": "1세대 Qualcomm IPQ806x·2세대 MediaTek MT7629·3세대 Wi-Fi 6 트라이밴드 4×4 공유기가 이미 수백만 집에 깔려 있고[8][9][10], 회사는 그 공유기들에서 15초마다 지연을 모으며 한 해 Wi-Fi 빌드를 57번 내보냈습니다.[6] 기본급 $210,000~$300,000, 연장·주말 근무 조건, ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1]",
+  "oneline": "같은 업무 문장으로 1년·5년·10년 경력 자리를 따로 뽑습니다.[1][2][3] 이 자리의 차이는 **리눅스 커널·Wi-Fi 칩 드라이버 깊이까지 내려가 숫자로 방향을 정하고 팀을 끌고 가는 몫**입니다.{추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Drive the Wi-Fi software and roadmap for our Wi-Fi products, used by the majority of Starlink users around the world",
+   "short": "대부분의 Starlink 사용자가 쓰는 공유기 Wi-Fi 소프트웨어의 방향 — 무엇을 언제 고칠지 — 를 정하고 끌고 가는 일.",
+   "why": "Starlink 키트에는 접시와 함께 Wi-Fi 공유기가 들어가고, 공고도 이 제품을 \"대부분의 Starlink 사용자가 쓰는 것\"이라고 적었습니다.[1] 회사가 직접 쓴 지연 문서는 망 전체 개선 가운데 하나로 **공유기 Wi-Fi 지연을 줄인 일**을 꼽았고, 그해 Wi-Fi 소프트웨어 빌드만 **57번** 배포·시험했다고 밝혔습니다.[6] 위성을 아무리 고쳐도 마지막 몇 미터(집 안 Wi-Fi)가 느리면 사용자는 느리다고 느낍니다.{추론}",
+   "actually": {
+    "intro": "회사가 공개한 자료로 본 \"Wi-Fi 제품\"의 범위입니다.",
+    "items": [
+     "**세대가 여럿** — 1세대 공유기는 Qualcomm IPQ806x 칩 위의 Qualcomm SDK(OpenWrt 기반)[8], 2세대는 MediaTek MT7629 칩 위의 MediaTek SDK(역시 OpenWrt 기반)[9], 3세대는 Wi-Fi 6 · 트라이밴드 · 4×4 MU-MIMO(여러 기기에 동시에 보내기) · 기기 235대까지입니다.[10] 로드맵은 이미 팔린 여러 세대를 같이 업데이트하며 끌고 가는 일입니다.{추론}",
+     "**소프트웨어 층** — 회사 오픈소스 고지는 \"WiFi Platform\" 을 Linux·OpenWrt 로, \"WiFi Control\" 을 Go 와 gRPC·protobuf 로 적었습니다.[7] 아래는 리눅스 커널·드라이버, 위는 SpaceX 가 Go 로 쓴 제어 프로그램이라는 뜻입니다.{추론}",
+     "**고칠 것의 순서** — 지연 줄이기(fq_codel 도입)[6], 메시로 이을 수 있는 기기 범위(Router Mini·2세대·3세대끼리, 1세대는 안 됨)[11][12], 보안 방식(3세대 사양서는 WPA2)[10] 같은 항목 중 무엇을 먼저 할지 정하는 것.",
+     "**측정이 근거** — 회사는 수백만 공유기에서 15초마다 익명 지연 값을 모아 중앙값(p50)과 최악값(p99)을 보고, 사용이 몰리는 저녁 6~9시를 따로 봅니다.[6] 로드맵의 우선순위도 이런 숫자로 설득합니다.{추론}"
+    ]
+   },
+   "how_far": "\"Principal\" 은 이 팀 기술직의 가장 높은 단계입니다. 같은 업무 문장으로 경력 1년 이상(Wi-Fi Software Engineer)과 5년 이상(Sr.)도 뽑는데 이 자리만 10년 이상입니다.[1][2][3] 로드맵을 \"끌고 간다\"는 건 기능을 혼자 만드는 것보다 **무엇을 먼저 할지를 숫자로 설득하고 여러 팀(RF·회로·앱·망)과 맞추는 몫**입니다.{추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "starlink-latency",
+    "starlink-wifi-src"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Debug and optimize kernel-level system performance",
+   "short": "공유기 안 리눅스 커널에서 패킷이 어디서 막히고 CPU 를 어디에 쓰는지 재서 고치는 일.",
+   "why": "공유기는 CPU·메모리가 작은 임베디드 기기라, 패킷 하나마다 커널이 쓰는 시간이 곧 속도와 지연입니다.{추론} 1세대 공유기의 공개 빌드 설정에는 Qualcomm 의 패킷 가속 커널 모듈(NSS — CPU 대신 전용 하드웨어가 패킷을 넘기는 장치)이 여러 개 켜져 있습니다.[8] 같은 회사 접시(사용자 단말) 쪽 오픈소스 고지에도 strace·trace-cmd·sysstat·ethtool·iperf3·tcpdump 같은 진단 도구가 실려 있습니다.[7]",
+   "actually": {
+    "intro": "리눅스에서 망 성능을 잴 때 보통 쓰는 방법입니다. SpaceX 의 내부 방식은 공개되지 않았습니다.",
+    "items": [
+     "**CPU 표본 뜨기** — perf 로 어떤 커널 함수가 CPU 를 먹는지 표본을 떠서 순위를 본다.[32]",
+     "**함수 추적** — ftrace 로 패킷이 지나가는 커널 함수의 호출 순서와 걸린 시간을 찍는다.[33]",
+     "**코어에 나누기** — 받은 패킷 처리를 여러 CPU 코어에 나누는 RSS·RPS·XPS 설정.[30]",
+     "**몰릴 때 묶어 받기(NAPI)** — 패킷이 쏟아지면 인터럽트를 끄고 한 번에 정해진 개수(budget)씩 폴링으로 받는다.[31]",
+     "**고친 전후 비교** — iperf3 로 유선·무선 구간 처리량을 재서 바꾸기 전과 비교한다.[36]"
+    ]
+   },
+   "how_far": "\"어디가 느린가\"를 짐작이 아니라 **측정으로 보여 주는 것**이 최소선입니다.[34] Principal 이면 칩 회사 드라이버 안까지 들어가 원인을 짚고, 칩 회사에 고칠 곳을 재현 자료와 함께 요구할 수 있어야 합니다.{추론}",
+   "refs": [
+    7,
+    8,
+    30,
+    31,
+    32,
+    33,
+    34,
+    36
+   ],
+   "study": [
+    "gregg-sysperf",
+    "gregg-perf",
+    "rosen-lkn"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with our RF and EE engineers to improving our testing procedures for both software and hardware",
+   "short": "안테나·전파(RF)·회로(EE) 엔지니어와 함께 공유기 하드웨어·소프트웨어 시험 절차를 낫게 만드는 일.",
+   "why": "Wi-Fi 문제는 처음엔 소프트웨어 버그인지, 안테나·회로 문제인지 구분이 안 됩니다.{추론} 같은 회사 Wi-Fi 신뢰성 엔지니어 공고는 고장 난 Wi-Fi 기판을 원격 측정(telemetry)·로그 분석과 손으로 하는 디버깅으로 근본 원인까지 찾고, 고객 하드웨어(접시·공유기·전원)의 성능과 신뢰성을 재는 도구를 만든다고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**같은 조건 만들기** — 전파를 막는 차폐 상자 안에서 감쇠기로 거리를 흉내 내며 처리량을 재면 매번 같은 조건이 된다.{추론}",
+     "**처리량-거리 곡선** — 신호를 단계별로 약하게 하며 iperf3 처리량을 기록해 두면, 기판·안테나가 바뀌었을 때 어디서 꺾이는지 비교된다.[36]{추론}",
+     "**부하 아래 지연** — Flent 는 업로드·다운로드를 꽉 채운 채 지연을 같이 재는 시험(RRUL)을 돌리고 그래프로 남긴다.[37]",
+     "**현장 숫자와 잇기** — 회사는 수백만 공유기에서 15초마다 지연을 모은다.[6] 실험실 결과가 현장 숫자와 같은 방향인지 맞춰 보는 것도 시험 절차다.{추론}"
+    ]
+   },
+   "how_far": "안테나 패턴·링크 예산 같은 RF 계산은 RF 엔지니어 몫입니다. 소프트웨어 쪽은 시험을 **자동으로, 같은 조건에서, 결과가 쌓이게** 만드는 것입니다.{추론}",
+   "refs": [
+    4,
+    6,
+    36,
+    37
+   ],
+   "study": [
+    "flent-doc",
+    "iperf-doc"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Mentor software engineers and building a great work culture",
+   "short": "후배 소프트웨어 엔지니어를 가르치고, 팀이 일하는 방식을 만드는 일.",
+   "why": "같은 업무 문장으로 경력 1년 이상 엔지니어도 뽑습니다.[3] Principal 은 그들이 커널·Wi-Fi 를 익히게 돕는 자리입니다.{추론} SpaceX 소프트웨어 관리자는 인터뷰에서 엔지니어가 문제를 정의하는 것부터 해결까지 맡는다고 말했습니다.[13]",
+   "how_far": "코드 리뷰, 디버깅을 같이 하며 \"어떻게 원인을 좁혔나\"를 보여 주기, 설계 문서를 남기는 습관 만들기가 보통의 범위입니다.{추론}",
+   "refs": [
+    3,
+    13
+   ],
+   "study": []
+  },
+  {
+   "section": "task",
+   "quote": "Improve our Wi-Fi mesh performance",
+   "short": "공유기 여러 대를 이어 집 전체를 덮는 메시에서 속도와 끊김을 줄이는 일.",
+   "why": "Starlink 는 Router Mini·2세대·3세대 공유기를 서로 메시로 잇게 했고(1세대는 안 됨), 다른 회사 메시 제품과는 섞이지 않는다고 적었습니다.[10][12] 회사 안내서는 노드를 방 한두 개 간격으로 두고 **모든 노드를 본 공유기에 직접 붙이라**고 하며, 줄줄이 이은 노드는 성능이 낮고 3대를 넘으면 메시 성능이 떨어진다고 적었습니다.[11] 지금 제품이 가진 이 한계가 곧 이 업무의 목록입니다.{추론}",
+   "actually": {
+    "items": [
+     "**백홀(노드끼리 잇는 길)** — 무선으로 잇거나 이더넷 선으로 잇는다. 회사는 유선 연결을 가장 좋다고 권한다.[11][12]",
+     "**연결 모양** — 앱이 노드끼리 어떻게 붙었는지 보여 준다.[11] 줄줄이 붙은 노드를 본 공유기 직결로 바꾸거나 사용자에게 옮기라고 알려 주는 판단이 소프트웨어 몫이다.{추론}",
+     "**기기 넘기기(steering)** — 휴대폰이 먼 공유기에 매달려 있으면 가까운 쪽으로 옮기게 유도한다. 표준으로는 Wi-Fi Alliance 의 EasyMesh 가 여러 AP 가 한 망처럼 일하며 기기를 가장 좋은 AP 로 안내하는 방식을 정의한다.[16] Starlink 가 어떤 방식을 쓰는지는 공개되지 않았다.",
+     "**채널 나누기** — 노드마다 채널·대역을 정해 서로 간섭을 줄인다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "줄줄이 이으면 왜 느려지나 (가상 숫자)",
+     "body": "같은 채널 하나로 받기와 넘기기를 번갈아 하면 구간마다 전파 시간을 나눠 써서 대략 구간 수만큼 나뉩니다{추론}. 회사가 \"모든 노드를 본 공유기에 직접\"이라고 권하는 이유를 숫자로 본 것입니다[11]. 직접 돌린 출력: 1홉 약 400 · 2홉 약 200 · 3홉 약 133 Mbps.",
+     "lang": "python",
+     "code": "# 무선 메시: 중계 노드를 줄줄이 이으면 왜 느려지나 (가상 숫자)\n# 같은 채널 하나로 받기와 넘기기를 번갈아 하면, 홉마다 전파 시간을 나눠 써서 대략 절반이 된다.\nlink = 400  # Mbps, 한 구간이 혼자 쓸 때\nfor hops in (1, 2, 3):\n    print(f'{hops}홉: 약 {link / hops:.0f} Mbps (같은 채널을 {hops}구간이 나눠 쓸 때)')\nprint('전용 백홀 대역이 따로 있으면 이 손실이 줄어든다')"
+    }
+   ],
+   "how_far": "메시의 큰 방식은 이미 정해진 제품이고, 이 자리는 **처리량·끊김·로밍 시간을 재서 숫자를 올리는** 쪽입니다.{추론}",
+   "refs": [
+    10,
+    11,
+    12,
+    16
+   ],
+   "study": [
+    "easymesh",
+    "gast-80211"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Invent new tools that enable more frequent and reliable software deployment, test execution, and data analysis as part of a continuous integration and release system",
+   "short": "펌웨어를 자주·안전하게 내보내고, 시험을 자동으로 돌리고, 결과를 분석하는 도구를 새로 만드는 일.",
+   "why": "회사는 한 해 동안 Wi-Fi 소프트웨어 빌드 57번을 배포·시험했다고 적었습니다.[6] 2세대 공유기의 공개 코드에는 같은 결과가 나오게 막아 둔(hermetic) 도커 빌드 컨테이너, 날짜·커밋이 붙은 결과물, 공유기에서 `wifi_control --flash` 로 새 이미지를 올리는 절차가 적혀 있습니다.[9]",
+   "actually": {
+    "items": [
+     "**같은 빌드** — 도커 안에서 OpenWrt 이미지를 굽고, 결과물 이름에 날짜·커밋을 붙인다.[9]",
+     "**서명된 이미지** — 부트로더를 만들 때 FIT 이미지 서명용 인증서가 필요하다고 적었다.[9]",
+     "**조금씩 넓혀 배포** — 일부 기기에 먼저 내보내고 지표를 본 뒤 넓히고, 문제가 생기면 되돌리는 것이 보통의 출시 방식이다.[39]",
+     "**결과 분석** — 15초마다 모이는 현장 지연 값[6]을 펌웨어 판마다 나눠 비교하면 새 판이 나아졌는지 보인다.{추론}"
+    ]
+   },
+   "how_far": "이미 있는 CI 를 쓰는 사람이 아니라 **도구를 새로 만드는(invent)** 사람을 찾는 문장입니다.[1] 우대 사항의 Go·Python 과 이어집니다.[1][7]{추론}",
+   "refs": [
+    1,
+    6,
+    7,
+    9,
+    39
+   ],
+   "study": [
+    "sre-release",
+    "starlink-wifi-src"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, engineering, math, or STEM discipline and 10+ years of professional experience in software development; or 12+ years of professional experience in software development in lieu of degree",
+   "short": "컴퓨터·공학·수학 등 학사 + 소프트웨어 개발 10년 이상, 또는 학위 없이 12년 이상.",
+   "why": "SpaceX 공고는 학위와 \"학위 대신 경력\" 두 길을 같이 적습니다.[1] 같은 Wi-Fi 팀 공고의 경력 요건은 학사 기준 1년(Wi-Fi Software Engineer) → 5년(Sr.) → 10년(이 자리)이고, 학위가 없으면 각각 2년씩 더 요구합니다.[1][2][3]",
+   "how_far": "학위가 없어도 지원은 됩니다 — 경력 2년을 더 채우면 됩니다.[1] 경력이 모자라면 같은 팀의 Sr. 자리가 맞는 문입니다.[2]{추론}",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "8+ years development experience in C or C++",
+   "short": "C 나 C++ 로 8년 이상 — 커널·드라이버·hostapd 가 모두 C 로 쓰여 있어서.",
+   "why": "리눅스 커널과 드라이버는 C 로 쓰고[35], Wi-Fi 접속점을 만드는 hostapd 도 C 프로그램입니다.[17] 같은 팀의 Sr. 자리는 3년, Wi-Fi Software Engineer 는 1년을 요구합니다.[2][3]",
+   "level": {
+    "basic": "포인터 · 메모리 할당과 해제 · 구조체 · 비트 연산 · 엔디안",
+    "work": "리눅스 사용자 공간 데몬 · 소켓 · 멀티스레드 · gdb · valgrind",
+    "team": "커널 모듈·드라이버 C · 메모리 작은 임베디드에서 성능 맞추기 · 칩 회사 SDK 코드 읽고 고치기"
+   },
+   "how_far": "숫자보다 **커널·임베디드 C 를 오래, 깊게 다뤘나**를 보는 줄입니다.{추론}",
+   "refs": [
+    2,
+    3,
+    17,
+    35
+   ],
+   "study": [
+    "ldd3",
+    "rosen-lkn"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with the IEEE 802.11 wireless standard and with networking protocols (UDP, TCP/IP, etc.)",
+   "short": "Wi-Fi 표준(IEEE 802.11)과 TCP/IP·UDP 를 패킷 단위로 알아야 한다.",
+   "why": "Wi-Fi 는 IEEE 802.11 이라는 한 표준(지금 통합판은 802.11-2020)에 a/b/g/n/ac/ax 같은 개정이 쌓여 온 것입니다.[15] 3세대 공유기는 802.11 a/b/g/n/ac/ax 를 지원합니다.[10] 그 위로 사용자의 TCP·UDP 트래픽이 지나갑니다.",
+   "actually": {
+    "items": [
+     "**붙는 과정** — 찾기(beacon·probe) → 인증 → 연결(association) → WPA2/WPA3 키 교환 순서로 붙는다. 공유기 쪽에서 이걸 맡는 프로그램이 hostapd 다.[15][17]",
+     "**나눠 쓰는 매체** — Wi-Fi 는 한 번에 한 기기만 말하는 공유 매체라, 느린 기기 하나가 전파 시간을 오래 차지하면 빠른 기기까지 느려진다(802.11 성능 이상).[22]",
+     "**TCP 와 UDP** — TCP 는 손실·지연에 반응해 보내는 속도를 조절하고(혼잡 제어)[24], UDP 는 순서·재전송 없이 그대로 보낸다[23]. 게임·통화가 UDP 를 쓰는 이유다."
+    ]
+   },
+   "examples": [
+    {
+     "title": "느린 기기 하나가 모두를 끌어내린다 (가상 숫자)",
+     "body": "패킷 수를 똑같이 나누면 600 Mbps 노트북도 20 Mbps 휴대폰과 같은 속도가 됩니다. 전파 시간을 반씩 나누면(airtime fairness) 각자 제 속도의 절반을 얻습니다[22]. 직접 돌린 출력: 패킷 공평 → 둘 다 19.4 Mbps / 시간 공평 → 노트북 300 · 휴대폰 10 Mbps.",
+     "lang": "python",
+     "code": "# 802.11 성능 이상(performance anomaly) — 느린 기기 하나가 빠른 기기까지 끌어내린다\n# 가상 숫자: 노트북은 600 Mbps, 마당 끝 휴대폰은 20 Mbps 로 붙어 있다.\nfast, slow = 600, 20\n\n# 패킷 개수를 똑같이 나누면(옛 방식) 1비트 보내는 데 드는 시간이 느린 쪽이 30배 길다\nper_bit = 1 / fast + 1 / slow\neach = 1 / per_bit\nprint(f'패킷 공평: 둘 다 {each:.1f} Mbps')\n\n# 전파 시간(airtime)을 반씩 나누면\nprint(f'시간 공평: 노트북 {fast / 2:.0f} Mbps, 휴대폰 {slow / 2:.0f} Mbps')"
+    }
+   ],
+   "how_far": "무선 패킷 캡처(Wireshark + 모니터 모드)로 잡은 관리 프레임을 읽고 \"왜 연결이 끊겼나\"를 말할 수 있는 수준이 기본선입니다.{추론}",
+   "refs": [
+    10,
+    15,
+    17,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "gast-80211",
+    "cwna",
+    "ieee-80211"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience working on embedded software for networking equipment",
+   "short": "공유기·스위치 같은 망 장비 안에서 도는 소프트웨어를 만들어 본 경험.",
+   "why": "Starlink 공유기는 OpenWrt 기반 임베디드 리눅스입니다 — 회사 오픈소스 고지와 1·2세대 공개 소스가 그렇게 보여 줍니다.[7][8][9]",
+   "actually": {
+    "items": [
+     "**크로스 컴파일** — PC 에서 공유기 칩(ARM)용으로 빌드하는 툴체인과 OpenWrt 의 Makefile 빌드 체계.[8][9]",
+     "**칩 회사 SDK 위에서** — 1세대는 Qualcomm SDK(QSDK), 2세대는 MediaTek SDK 를 바탕으로 했다.[8][9]",
+     "**플래시 이미지** — 2세대 빌드는 업그레이드용 이미지와 NAND 플래시 통째 이미지를 따로 만든다.[9]",
+     "**작은 자원** — 메모리·플래시가 작아 패키지를 고르고 줄인다.{추론}"
+    ]
+   },
+   "how_far": "OpenWrt 같은 임베디드 리눅스 이미지를 직접 굽고, 기기에 올리고, 시리얼 콘솔로 부팅 문제를 잡아 본 경험이 최소선입니다.{추론}",
+   "refs": [
+    7,
+    8,
+    9
+   ],
+   "study": [
+    "openwrt-dev",
+    "starlink-wifi-src"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to work extended hours and weekends when needed",
+   "short": "필요하면 늦게까지·주말에도 일할 수 있어야 한다.",
+   "why": "SpaceX 의 같은 팀 공고 모두에 같은 조건이 붙어 있습니다.[2][3] 수백만 대에 나가는 펌웨어 배포·장애가 주말을 가리지 않기 때문입니다.{추론}",
+   "how_far": "조건이지 협상 항목이 아닙니다.[1]",
+   "refs": [
+    1,
+    2,
+    3
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규정(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다(또는 국무부 허가).",
+   "why": "SpaceX 투자설명서는 사업이 미국 수출 통제법(ITAR·EAR)을 받는다고 밝힙니다.[14] ITAR 에서는 미국 **안에서라도** 외국인에게 통제 기술 자료를 보여 주는 것을 \"수출\"로 봅니다(간주 수출).[40]",
+   "actually": {
+    "items": [
+     "ITAR 의 \"미국인(U.S. person)\"은 영주권자와 법이 정한 보호 대상자를 포함한다 — 시민권만이 아니다.[40]",
+     "한국 국적으로 미국 취업 비자만 있으면 보통 이 공고에는 지원할 수 없다.{추론}"
+    ]
+   },
+   "how_far": "한국에서 이 공고를 보는 개발자에게는 **이 줄이 가장 큰 관문**입니다.{추론} 국무부 허가 길이 적혀 있지만 회사가 그 허가를 받아 줄지는 공개되지 않았습니다.[1]",
+   "refs": [
+    1,
+    14,
+    40
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "요건이 아니라 안내 — 인종·성별·나이·장애 등으로 차별하지 않는 \"균등 고용\" 회사라는 문장.",
+   "why": "미국 연방법은 인종·피부색·종교·성별·출신 국가·나이·장애 등을 이유로 한 고용 차별을 금지하고, 미국 회사 공고 끝에 이 문장이 붙는 것이 보통입니다.[41]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1] 바로 위 ITAR 줄의 국적 조건은 차별이 아니라 수출 법규에서 온 것입니다.[40]{추론}",
+   "refs": [
+    1,
+    40,
+    41
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "요건이 아니라 안내 — 장애가 있어 면접 등에 맞춤 조정이 필요하면 회사에 요청할 수 있다.",
+   "why": "연방 정부와 계약하는 회사는 장애인·참전 군인 고용을 위한 적극적 고용 계획을 두게 돼 있습니다.[42] SpaceX 는 미국 정부와 큰 계약을 맺고 있습니다.[14]",
+   "how_far": "지원자가 채울 요건이 아닙니다.[1]",
+   "refs": [
+    1,
+    14,
+    42
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with networking kernel modules and drivers",
+   "short": "리눅스 Wi-Fi·망 드라이버와 커널 모듈을 직접 고쳐 본 경험.",
+   "why": "1세대 공유기의 공개 빌드에는 Qualcomm Wi-Fi 드라이버(qca-wifi)와 패킷 가속 커널 모듈들이 들어 있고, 소스 트리에는 리눅스 공용 Wi-Fi 층(mac80211)과 MediaTek 드라이버(mt76) 패키지도 있습니다.[8] 커널 성능을 고치는 업무(위 둘째 줄)가 결국 이 코드 안에서 일어납니다.{추론}",
+   "actually": {
+    "items": [
+     "**두 갈래 드라이버** — 프레임 처리를 커널 공용 코드(mac80211)에 맡기는 드라이버와, 칩 펌웨어가 그 일을 하는(FullMAC) 드라이버가 있다. 둘 다 cfg80211 로 설정을 받는다.[18][19]",
+     "**칩 회사 SDK 드라이버** — 업스트림 리눅스와 따로 노는 경우가 많아, 고칠 때 칩 회사 코드를 직접 읽어야 한다.{추론}"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "리눅스에서 Wi-Fi 설정이 내려가는 길[18][19]",
+     "steps": [
+      "hostapd · 사용자 공간 프로그램",
+      "nl80211 · 넷링크 메시지",
+      "cfg80211 · 커널 설정 API",
+      "mac80211 · 프레임 처리 공통 코드",
+      "드라이버 · 칩마다 다름",
+      "Wi-Fi 칩 펌웨어"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "업스트림 커널에 패치를 낸 경험이면 가장 좋고, 아니어도 칩 SDK 드라이버의 버그를 printk·ftrace 로 좁혀 본 경험이면 말이 됩니다.{추론}",
+   "refs": [
+    8,
+    18,
+    19
+   ],
+   "study": [
+    "kernel-80211",
+    "ldd3"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong fundamental knowledge of networks, embedded systems, math, and physics",
+   "short": "망·임베디드에 더해, 전파가 거리·벽에 따라 어떻게 약해지는지 계산할 수학·물리 기초.",
+   "why": "같은 회사 무선 소프트웨어 공고는 잡음 지수·링크 예산·비선형성 같은 RF 기초를 우대합니다.[5] Wi-Fi 소프트웨어의 결정(채널·대역·로밍 문턱)도 결국 신호 세기 숫자로 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**dB 셈** — 신호 세기는 dBm 으로 적고, 3dB 차이는 약 두 배, 10dB 는 열 배다.[47]{추론}",
+     "**거리와 주파수** — 빈 공간에서도 거리가 두 배면 약 6dB 줄고, 같은 거리면 5GHz 가 2.4GHz 보다 더 줄어든다.[47]",
+     "**신호 대 잡음비 → 속도** — 신호가 잡음보다 충분히 커야 촘촘한 변조(한 번에 더 많은 비트)를 쓸 수 있다.[15]{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "2.4GHz 와 5GHz 의 빈 공간 손실",
+     "body": "자유 공간 손실 식[47]으로 계산한 것입니다. 벽·가구는 빠진 값이라 실제로는 더 줄어듭니다{추론}. 직접 돌린 출력: 2437 MHz → 5m 54.2 · 10m 60.2 · 20m 66.2 dB / 5200 MHz → 5m 60.7 · 10m 66.8 · 20m 72.8 dB.",
+     "lang": "python",
+     "code": "import math\ndef fspl(d_m, f_mhz):  # 자유 공간 손실(dB), 거리 km·주파수 MHz 꼴의 표준 식\n    return 20*math.log10(d_m/1000) + 20*math.log10(f_mhz) + 32.44\nfor f in (2437, 5200):\n    print(f, 'MHz:', ' / '.join(f'{d}m {fspl(d, f):.1f}dB' for d in (5, 10, 20)))"
+    }
+   ],
+   "how_far": "RF 설계를 하는 자리가 아닙니다. RF 엔지니어의 말(dB·SNR·간섭)을 알아듣고 소프트웨어 결정에 쓸 수 있는 수준입니다.{추론}",
+   "refs": [
+    5,
+    15,
+    47
+   ],
+   "study": [
+    "cwna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid communication and leadership skills",
+   "short": "여러 팀을 설득하고 후배를 이끄는 말과 글.",
+   "why": "업무에 로드맵 주도·RF·회로 엔지니어와 협업·멘토링이 모두 들어 있습니다.[1]",
+   "how_far": "측정 숫자로 결정을 설명하는 짧은 설계 문서를 쓰고, 다른 팀이 납득하게 발표할 수 있으면 됩니다.{추론}",
+   "refs": [
+    1
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience testing Wi-Fi for Performance or Stability",
+   "short": "Wi-Fi 속도·지연·끊김을 재고 오래 돌려 보는 시험을 해 본 경험.",
+   "why": "회사는 Wi-Fi 공유기에 능동 큐 관리(fq_codel)를 넣어, 한 사람이 큰 파일을 받는 동안 다른 사람의 게임 지연이 영향받지 않게 했다고 적었습니다.[6] 이런 주장을 증명하는 것이 성능 시험입니다.{추론}",
+   "actually": {
+    "items": [
+     "**부하 아래 지연** — Flent 의 RRUL 처럼 업·다운로드를 꽉 채운 채 지연을 같이 잰다.[37]",
+     "**흐름마다 줄 세우기** — fq_codel 은 흐름(연결)마다 따로 줄을 세우고 번갈아 내보내며, 줄에 오래 머문 패킷은 버려 지연을 낮춘다.[21]",
+     "**느린 기기 섞기** — 리눅스 Wi-Fi 층에 큐 관리와 전파 시간 공평 스케줄러를 넣은 연구는 부하 아래 지연을 10배쯤 줄였다고 보고했다.[22] 리눅스 Wi-Fi 지연을 줄이는 공개 프로젝트(Make-Wifi-Fast)의 기록도 같이 볼 만하다.[38]",
+     "**오래 돌리기** — 며칠 동안 붙었다 떨어지기를 반복해 메모리 누수·드라이버 멈춤을 찾는다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 줄 대기열 vs 흐름별 대기열 — 게임 패킷이 기다린 시간",
+     "body": "다운로드가 패킷 200개를 먼저 밀어 넣은 직후 게임 패킷이 온 상황을, 1ms 에 1개씩 내보낸다는 가상 조건으로 흉내 냈습니다. fq_codel 의 \"흐름마다 줄\"만 따라 한 것이고 실제 알고리즘은 더 복잡합니다[21]. 직접 돌린 출력: 한 줄 대기열 201 ms / 흐름별 대기열 2 ms.",
+     "lang": "python",
+     "code": "# 한 줄 대기열(FIFO) vs 흐름별 대기열(fq_codel 의 '흐름마다 줄'만 흉내) — 게임 패킷이 얼마나 기다리나\n# 무선 구간이 1ms 에 패킷 1개를 내보낸다고 가정. 다운로드가 패킷 200개를 한꺼번에 밀어 넣은 직후 게임 패킷 1개가 온다.\nfrom collections import deque\n\ndef fifo(bulk, game_at):\n    q = deque(['bulk'] * bulk)\n    q.insert(game_at, 'game')\n    for t, p in enumerate(q, start=1):\n        if p == 'game':\n            return t\n\ndef per_flow(bulk):\n    flows = {'bulk': deque(['bulk'] * bulk), 'game': deque(['game'])}\n    t = 0\n    while True:  # 흐름을 번갈아 한 개씩(라운드 로빈)\n        for name in ('bulk', 'game'):\n            if flows[name]:\n                t += 1\n                if flows[name].popleft() == 'game':\n                    return t\n\nprint('한 줄 대기열  :', fifo(200, 200), 'ms')\nprint('흐름별 대기열 :', per_flow(200), 'ms')"
+    }
+   ],
+   "how_far": "\"빨라졌다\"를 그래프와 반복 측정으로 보여 줄 수 있으면 됩니다. 처리량만이 아니라 **부하 아래 지연**을 같이 잰다는 점이 이 회사의 관심과 맞습니다.[6]{추론}",
+   "refs": [
+    6,
+    21,
+    22,
+    37
+   ],
+   "study": [
+    "flent-doc",
+    "ending-anomaly",
+    "rfc8290"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep understanding of testing, continuous integration, build, deployment & continuous monitoring",
+   "short": "시험 → 빌드 → 배포 → 현장 감시가 한 바퀴로 이어지게 만드는 이해.",
+   "why": "업무 마지막 줄(배포·시험·데이터 분석 도구)과 같은 이야기입니다.[1] 회사는 수백만 공유기에서 15초마다 지연을 모으고, 한 해 Wi-Fi 빌드 57번을 배포·시험했습니다.[6]",
+   "actually": {
+    "items": [
+     "**빌드 재현성** — 누가 언제 빌드해도 같은 이미지가 나오게.[9]",
+     "**실기기 자동 시험** — 시험대에 공유기를 꽂아 두고 새 빌드마다 올려서 처리량·지연·연결을 자동으로 잰다.{추론}",
+     "**조금씩 배포와 되돌리기** — 소수에 먼저 내보내고 지표가 나빠지면 멈춘다.[39]",
+     "**현장 감시** — 판별 현장 지표를 대시보드와 경보로.[6]{추론}"
+    ]
+   },
+   "refs": [
+    1,
+    6,
+    9,
+    39
+   ],
+   "study": [
+    "sre-release"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of DHCP, IPv4, IPv6, Linux bridge, network stack internals",
+   "short": "공유기가 집 안 기기에 주소를 나눠 주고(DHCP·IPv6), 유선·무선을 한 망으로 묶는(브리지) 방식.",
+   "why": "1세대 공유기의 공개 빌드 설정에는 dnsmasq(DHCPv6 포함)·odhcpd·odhcp6c 가 켜져 있습니다 — 집 안에 IPv4·IPv6 주소를 나눠 주고 위에서 IPv6 주소 묶음을 받아 오는 프로그램들입니다.[8]",
+   "actually": {
+    "items": [
+     "**DHCPv4** — 찾기 → 제안 → 요청 →확인 네 단계로 주소를 빌려준다.[27]",
+     "**IPv6 두 갈래** — 라우터 광고를 보고 기기가 스스로 주소를 만드는 SLAAC[29], DHCPv6 로 받는 방식[28]. 통신사에서 주소 묶음(prefix)을 받아 집 안에 나눠 주는 위임도 DHCPv6 로 한다.[28]",
+     "**리눅스 브리지** — 유선 포트와 Wi-Fi 인터페이스를 한 L2 망으로 묶어 같은 서브넷처럼 만든다.[20] 메시 노드의 백홀도 보통 이 브리지에 붙는다.{추론}",
+     "**IPv4 와 IPv6** — 주소 길이가 32비트와 128비트로 다르고 헤더 구조도 다르다.[25][26]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "MAC 주소로 IPv6 주소 만들기(EUI-64)",
+     "body": "SLAAC 의 한 방법입니다 — 앞 64비트는 라우터가 알려 준 묶음, 뒤 64비트는 MAC 주소 가운데에 ff:fe 를 끼우고 한 비트를 뒤집어 만듭니다[29][48]. MAC 은 가상 값입니다. 직접 돌린 출력: 2001:db8:1:2:7624:9fff:fe12:3456.",
+     "lang": "python",
+     "code": "# MAC 주소로 IPv6 주소 만들기(EUI-64 → SLAAC) — 기기가 DHCP 없이 주소를 정하는 한 가지 방법\nimport ipaddress\n\ndef eui64_addr(prefix, mac):\n    b = bytearray(int(x, 16) for x in mac.split(':'))\n    b[0] ^= 0x02                      # 7번째 비트(U/L) 뒤집기\n    iid = bytes(b[:3]) + b'\\xff\\xfe' + bytes(b[3:])\n    net = ipaddress.IPv6Network(prefix)\n    return net[int.from_bytes(iid, 'big')]\n\nprint(eui64_addr('2001:db8:1:2::/64', '74:24:9f:12:34:56'))"
+    }
+   ],
+   "refs": [
+    8,
+    20,
+    25,
+    26,
+    27,
+    28,
+    29,
+    48
+   ],
+   "study": [
+    "kernel-bridge",
+    "nw-1pct"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience driving cross-team projects",
+   "short": "여러 팀이 걸린 일을 처음부터 끝까지 끌고 간 경험.",
+   "why": "공유기 하나에 앱(설정 화면)·접시 소프트웨어·RF·회로·제조 시험·고객 지원이 걸려 있습니다.[4][10]{추론} 같은 회사 신뢰성 팀 공고도 엔지니어링·생산·시험·품질·공급망·고객 경험 팀과 함께 일한다고 적었습니다.[4]",
+   "refs": [
+    4,
+    10
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with security issues associated with distributed systems and internet services",
+   "short": "인터넷에 붙은 수백만 기기를 원격으로 관리할 때 생기는 보안 문제를 아는 경험.",
+   "why": "공유기는 집 안과 인터넷 사이의 문이고, Starlink 공유기는 원격 제어 프로그램(Go·gRPC)과 원격 업데이트를 가집니다.[7][9] 한 기기의 약점은 수백만 대의 약점이 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**서명된 펌웨어** — 부트로더용 FIT 이미지는 서명 인증서가 있어야 만든다.[9]",
+     "**무선 인증** — WPA2·WPA3 가 무선 구간의 인증·암호화를 정한다.[46] 3세대 사양서는 WPA2 를 적었다.[10] 공유기 쪽은 hostapd 가 이 인증을 맡는다.[17]",
+     "**원격 제어 통로** — gRPC 같은 원격 호출 통로는 누가 부를 수 있는지(인증·권한)를 따로 막아야 한다.{추론}"
+    ]
+   },
+   "refs": [
+    7,
+    9,
+    10,
+    17,
+    46
+   ],
+   "study": [
+    "hostapd-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Golang and Python",
+   "short": "공유기 제어 프로그램은 Go, 시험·분석 도구는 Python 이라서.",
+   "why": "회사 오픈소스 고지는 \"WiFi Control\" 을 Go 와 gRPC·protobuf·prometheus procfs·DNS 라이브러리로 적었습니다.[7] 2세대 공개 코드는 SpaceX 가 만든 앱(wifi_control)이 따로 저장소에 있고 공개하지 않았다고 밝혔습니다.[9] 같은 회사 Wi-Fi 신뢰성 공고는 Python/R 데이터 분석을 요구합니다.[4]",
+   "how_far": "Go 는 공유기 위 제어 프로그램을 읽고 고칠 수 있는 정도, Python 은 시험 자동화·로그 분석 스크립트를 쓰는 정도가 보통입니다.{추론} Go 가 처음이면 공식 투어부터 봅니다.[45]",
+   "refs": [
+    4,
+    7,
+    9
+   ],
+   "study": [
+    "go-tour",
+    "grpc-go"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with hostAP",
+   "short": "리눅스 공유기를 Wi-Fi 접속점(AP)으로 만드는 표준 프로그램 hostapd 를 다뤄 본 경험.",
+   "why": "hostapd 는 리눅스에서 접속점(AP) 역할과 WPA/WPA2/WPA3·802.1X 인증을 맡는 사용자 공간 프로그램입니다.[17] 1세대 공유기 공개 소스에는 hostapd 패키지와 Qualcomm 판 hostapd 명령 도구(qca-hostapd-cli)가 들어 있습니다.[8]",
+   "actually": {
+    "items": [
+     "**설정 파일** — SSID·채널·보안 방식을 설정 파일로 정한다.[17]",
+     "**커널과 말하기** — hostapd 는 nl80211 으로 커널 Wi-Fi 층에 명령을 내린다.[17][19]",
+     "**운영 명령** — hostapd_cli 로 붙은 기기를 보고 내보내는 등 실행 중에 조정한다.[17]"
+    ]
+   },
+   "how_far": "라즈베리파이 같은 리눅스 보드를 hostapd 로 AP 로 만들어 WPA2 로 휴대폰을 붙여 본 정도가 입문, 칩 회사가 고친 hostapd 와 업스트림의 차이를 읽어 본 정도가 이 자리 수준입니다.{추론}",
+   "refs": [
+    8,
+    17,
+    19
+   ],
+   "study": [
+    "hostapd-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Ability to work effectively in a dynamic environment with changing needs and requirements",
+   "short": "요구가 자주 바뀌는 환경에서도 일을 굴릴 수 있는 사람.",
+   "why": "SpaceX 공고 대부분에 붙는 문장입니다.[2][5] 한 해 Wi-Fi 빌드 57번처럼 내보내는 주기가 짧습니다.[6]",
+   "refs": [
+    2,
+    5,
+    6
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Wi-Fi chipsets",
+   "short": "Qualcomm·MediaTek 같은 Wi-Fi 칩과 그 회사 SDK 를 다뤄 본 경험.",
+   "why": "1세대 공유기는 Qualcomm IPQ806x 와 그 SDK(QSDK)[8], 2세대는 MediaTek MT7629 와 MediaTek SDK 위에 있습니다.[9] 3세대의 칩은 공개 자료에서 확인하지 못했습니다.",
+   "how_far": "칩 회사 드라이버·펌웨어 버그를 재현 자료와 함께 칩 회사에 보내고, 고쳐질 때까지 우회책을 만드는 일입니다.{추론}",
+   "refs": [
+    8,
+    9
+   ],
+   "study": [
+    "starlink-wifi-src"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "집 안 Wi-Fi 가 왜 느린지 끝까지 파고드는 사람 — 회사가 부하 아래 지연을 공개적으로 줄여 온 곳이다[6]",
+   "OpenWrt·hostapd·리눅스 Wi-Fi 드라이버를 직접 고쳐 본 공유기·AP 업계 출신[1][8]",
+   "시험·배포 도구를 직접 만드는 걸 좋아하는 사람[1]"
+  ],
+  "hard": [
+   "ITAR — 미국 시민·영주권자 등이 아니면 사실상 지원이 막힌다[1][40]",
+   "경력 10년 이상·C/C++ 8년 이상 — 같은 팀 Sr.(5년)·일반(1년) 자리가 따로 있다[1][2][3]",
+   "연장·주말 근무가 조건이다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "한 사람이 큰 파일을 받는 동안 다른 사람의 게임 지연이 튄다면, 공유기 어디부터 보겠어요?",
+   "a": "큐 관리(fq_codel)와 Wi-Fi 층 큐 — 회사가 실제로 고친 부분.[6][21][22]"
+  },
+  {
+   "q": "메시 노드 세 대를 줄줄이 이은 집에서 끝 방이 느려요. 무엇을 재고 어떻게 바꾸겠어요?",
+   "a": "홉 수·백홀 방식·노드 배치 — 회사 안내서의 권고.[11]"
+  },
+  {
+   "q": "느린 기기 하나 때문에 모두가 느려지는 이유와, AP 쪽에서 할 수 있는 일은요?",
+   "a": "802.11 성능 이상과 전파 시간 공평 스케줄러.[22]"
+  },
+  {
+   "q": "공유기 처리량이 기대보다 30% 낮아요. 커널에서 어떻게 원인을 좁히겠어요?",
+   "a": "perf·ftrace·코어 분산·가속 모듈 확인.[8][30][32][33]"
+  },
+  {
+   "q": "수백만 대에 나가는 펌웨어를 일주일에 한 번 안전하게 내보내려면 무엇이 필요하죠?",
+   "a": "재현 빌드·서명·조금씩 배포·현장 지표 비교.[6][9][39]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Principal Wi-Fi Software Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8564810002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Greenhouse 공개 API 로 원문 확인(12-12 갱신) — 팰로앨토, 업무 6·기본 자격 4·우대 12, 기본급 $210,000~$300,000, 보상과 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Sr. Wi-Fi Software Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8716131002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팰로앨토(바스트롭에도 같은 글) — 업무 문장이 같고 학사 5년·C/C++ 3년, 기본급 $175,000~$270,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Wi-Fi Software Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8715832002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "팰로앨토 — 업무 문장이 같고 학사 1년·C/C++ 1년, Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Wi-Fi Engineer, Hardware Reliability (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932736002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Starlink 신뢰성 팀 — 고장 난 Wi-Fi 기판의 원격 측정·로그 분석·근본 원인, 고객 하드웨어(접시·공유기·전원) 성능·신뢰성 도구, 사내 베타, Python/R"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Sr. Wireless Software Engineer (Starlink)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966213002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "위성 통신망 물리·MAC 층 — 잡음 지수·링크 예산·비선형성 우대, Sr. Software Engineer $170,000~$235,000"
+  },
+  {
+   "n": 6,
+   "title": "Starlink · Improving Starlink's Latency",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "kind": "company",
+   "date": "2024",
+   "note": "공유기에서 15초마다 익명 지연 측정·p50/p99·저녁 6~9시, Wi-Fi 공유기에 fq_codel 추가, 그해 Wi-Fi 소프트웨어 빌드 57번"
+  },
+  {
+   "n": 7,
+   "title": "Starlink · Open Source Components License Notices",
+   "url": "https://api.starlink.com/public-files/Starlink-Open-Source-Components-License-Notices.pdf",
+   "kind": "company",
+   "date": "2024-12-11",
+   "note": "\"WiFi Platform\" = Linux·OpenWrt·OpenWrt 패키지, \"WiFi Control\" = Go·gRPC·protobuf·prometheus procfs·miekg dns, 사용자 단말 쪽 진단 도구 목록"
+  },
+  {
+   "n": 8,
+   "title": "GitHub · SpaceExplorationTechnologies/starlink-wifi",
+   "url": "https://github.com/SpaceExplorationTechnologies/starlink-wifi",
+   "kind": "company",
+   "date": "2021-10",
+   "note": "SpaceX 가 공개한 1세대 공유기 GPL 소스 — OpenWrt 트리, qca 폴더, 설정 spacex_openwrt.config(TARGET ipq806x QSDK, qca-wifi·NSS 모듈, qca-hostapd-cli, dnsmasq-dhcpv6·odhcpd·odhcp6c), package/network/services/hostapd, package/kernel/mac80211·mt76"
+  },
+  {
+   "n": 9,
+   "title": "GitHub · starlink-wifi-gen2 (2세대 공유기 GPLv2 공개본 README)",
+   "url": "https://github.com/olegkutkov/starlink-wifi-gen2",
+   "kind": "reference",
+   "date": "2022-04",
+   "note": "제3자가 옮겨 둔 SpaceX 의 GPL 공개본 — 듀얼밴드 3×3 802.11ac, MT7629, MediaTek SDK(OpenWrt 기반), SpaceX 앱은 payload 저장소에 두고 미공개, 도커 빌드 컨테이너, wifi_control --flash, FIT 서명 인증서"
+  },
+  {
+   "n": 10,
+   "title": "Starlink · Gen 3 Router Specifications (Standard Kits)",
+   "url": "https://starlink.com/public-files/Gen3RouterSpecificationsStandard.pdf",
+   "kind": "company",
+   "note": "802.11 a/b/g/n/ac/ax · Wi-Fi 6 · 트라이밴드 4×4 MU-MIMO · WPA2 · 기기 235대 · 2·3세대 메시 노드와 호환, 다른 회사 메시와 비호환"
+  },
+  {
+   "n": 11,
+   "title": "Starlink · Gen 3 Router Setup Guide (Mesh)",
+   "url": "https://starlink.com/public-files/Gen3_Router_Setup_Guide_Mesh.pdf",
+   "kind": "company",
+   "date": "2023-09",
+   "note": "방 한두 개 간격, 모든 노드를 본 공유기에 직접, 줄줄이 이은 노드는 성능 낮음, 3대 넘으면 메시 성능 저하, 앱의 Wi-Fi 스캐너·연결 모양 보기, 유선 메시"
+  },
+  {
+   "n": 12,
+   "title": "Starlink · Router Mini Install Guide",
+   "url": "https://starlink.com/public-files/installation_guide_router_mini.pdf",
+   "kind": "company",
+   "note": "유선 연결 권장, 1세대 공유기를 뺀 Starlink 시스템과 유선·무선 메시"
+  },
+  {
+   "n": 13,
+   "title": "Stack Overflow Blog · Building the software that helps build SpaceX",
+   "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/",
+   "kind": "company",
+   "date": "2021-05",
+   "note": "SpaceX 소프트웨어 팀 관리자 인터뷰 — 엔지니어가 문제 정의부터 해결까지 맡는 구조"
+  },
+  {
+   "n": 14,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026",
+   "note": "ITAR/EAR · 정부 계약 · 직원 평균 급여 없음 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 15,
+   "title": "IEEE 802.11-2020 · Wireless LAN MAC and PHY Specifications",
+   "url": "https://standards.ieee.org/ieee/802.11/7028/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Wi-Fi Alliance · Wi-Fi EasyMesh",
+   "url": "https://www.wi-fi.org/discover-wi-fi/wi-fi-easymesh",
+   "kind": "reference",
+   "note": "여러 AP 가 한 망처럼 일하며 기기를 가장 좋은 AP 로 안내하는 표준 방식"
+  },
+  {
+   "n": 17,
+   "title": "hostapd: IEEE 802.11 AP, IEEE 802.1X/WPA/WPA2/WPA3/EAP/RADIUS Authenticator",
+   "url": "https://w1.fi/hostapd/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Linux Kernel Documentation · mac80211 subsystem",
+   "url": "https://docs.kernel.org/driver-api/80211/mac80211.html",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Linux Kernel Documentation · cfg80211 subsystem",
+   "url": "https://docs.kernel.org/driver-api/80211/cfg80211.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "Linux Kernel Documentation · Ethernet Bridging",
+   "url": "https://docs.kernel.org/networking/bridge.html",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "RFC 8290 · The Flow Queue CoDel Packet Scheduler and AQM Algorithm",
+   "url": "https://www.rfc-editor.org/rfc/rfc8290",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "USENIX ATC 2017 · Ending the Anomaly: Achieving Low Latency and Airtime Fairness in WiFi",
+   "url": "https://www.usenix.org/conference/atc17/technical-sessions/presentation/hoilan-jorgesen",
+   "kind": "reference",
+   "date": "2017",
+   "note": "Høiland-Jørgensen 외 — 리눅스 Wi-Fi 층의 큐 관리 + 전파 시간 공평 스케줄러, 부하 아래 지연 10배 감소"
+  },
+  {
+   "n": 23,
+   "title": "RFC 768 · User Datagram Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc768",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "RFC 9293 · Transmission Control Protocol (TCP)",
+   "url": "https://www.rfc-editor.org/rfc/rfc9293",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "RFC 791 · Internet Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc791",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "RFC 8200 · IPv6 Specification",
+   "url": "https://www.rfc-editor.org/rfc/rfc8200",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "RFC 2131 · Dynamic Host Configuration Protocol",
+   "url": "https://www.rfc-editor.org/rfc/rfc2131",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "RFC 8415 · DHCP for IPv6 (DHCPv6)",
+   "url": "https://www.rfc-editor.org/rfc/rfc8415",
+   "kind": "reference",
+   "note": "주소 받기와 prefix 위임"
+  },
+  {
+   "n": 29,
+   "title": "RFC 4862 · IPv6 Stateless Address Autoconfiguration",
+   "url": "https://www.rfc-editor.org/rfc/rfc4862",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Linux Kernel Documentation · Scaling in the Linux Networking Stack",
+   "url": "https://docs.kernel.org/networking/scaling.html",
+   "kind": "reference",
+   "note": "RSS · RPS · RFS · XPS"
+  },
+  {
+   "n": 31,
+   "title": "Linux Kernel Documentation · NAPI",
+   "url": "https://docs.kernel.org/networking/napi.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "Brendan Gregg · Linux perf Examples",
+   "url": "https://www.brendangregg.com/perf.html",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Linux Kernel Documentation · ftrace — Function Tracer",
+   "url": "https://docs.kernel.org/trace/ftrace.html",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Systems Performance, 2nd Edition (Brendan Gregg)",
+   "url": "https://www.informit.com/store/systems-performance-9780136820154",
+   "kind": "reference",
+   "date": "2020",
+   "note": "측정으로 병목을 찾는 방법론"
+  },
+  {
+   "n": 35,
+   "title": "Linux Device Drivers, Third Edition",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "kind": "reference",
+   "date": "2005",
+   "note": "Corbet·Rubini·Kroah-Hartman, LWN 무료 공개"
+  },
+  {
+   "n": 36,
+   "title": "iPerf — TCP, UDP and SCTP bandwidth measurement tool",
+   "url": "https://iperf.fr/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "Flent: The FLExible Network Tester",
+   "url": "https://flent.org/",
+   "kind": "reference",
+   "note": "RRUL 등 부하 아래 지연 시험"
+  },
+  {
+   "n": 38,
+   "title": "Bufferbloat.net · Make-Wifi-Fast Project",
+   "url": "https://www.bufferbloat.net/projects/make-wifi-fast/wiki/",
+   "kind": "reference",
+   "note": "리눅스 Wi-Fi 지연 개선 프로젝트"
+  },
+  {
+   "n": 39,
+   "title": "Google SRE Book · Release Engineering",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 간주 수출"
+  },
+  {
+   "n": 41,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "1450 Page Mill Road, Palo Alto — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 44,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 회사 공고에 급여 범위 표기"
+  },
+  {
+   "n": 45,
+   "title": "A Tour of Go",
+   "url": "https://go.dev/tour/",
+   "kind": "reference"
+  },
+  {
+   "n": 46,
+   "title": "Wi-Fi Alliance · Security (WPA2/WPA3)",
+   "url": "https://www.wi-fi.org/discover-wi-fi/security",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "Wikipedia · Free-space path loss",
+   "url": "https://en.wikipedia.org/wiki/Free-space_path_loss",
+   "kind": "reference",
+   "note": "거리·주파수에 따른 자유 공간 손실 식(dB)"
+  },
+  {
+   "n": 48,
+   "title": "RFC 4291 · IP Version 6 Addressing Architecture",
+   "url": "https://www.rfc-editor.org/rfc/rfc4291",
+   "kind": "reference",
+   "note": "부록 A — MAC 주소로 수정 EUI-64 인터페이스 ID 만들기"
+  }
+ ],
+ "caveat": "SpaceX 는 Starlink Wi-Fi 팀의 기술 블로그·발표를 내지 않았습니다. 회사 근거는 이 공고와 같은 팀 Sr.·일반 공고, Wi-Fi 신뢰성 공고, 회사가 쓴 지연 문서(2024)·오픈소스 고지(2024-12)·공유기 사양서와 메시 안내서, SpaceX 가 공개한 1세대 공유기 GPL 소스(2021)와 2세대 공개본 README(제3자 사본, 2022)입니다. 3세대 공유기의 칩·메시 방식·SpaceX 자체 제어 프로그램의 내부는 공개되지 않아, 리눅스 커널 문서·IETF RFC·Wi-Fi Alliance·논문으로 \"보통 이런 것\"을 보였고 예제 숫자는 모두 가상입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "starlink-latency",
+   "title": "Improving Starlink's Latency",
+   "by": "Starlink · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.starlink.com/public-files/StarlinkLatency.pdf",
+   "why": "회사가 쓴 3쪽 문서. 공유기에 fq_codel 을 넣은 이유와 회사가 무엇을 재는지(p50·p99·피크 시간) — 업무 첫 줄과 시험 줄의 \"왜\"가 들어 있다."
+  },
+  {
+   "id": "starlink-wifi-src",
+   "title": "SpaceExplorationTechnologies/starlink-wifi",
+   "by": "SpaceX · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/SpaceExplorationTechnologies/starlink-wifi",
+   "why": "1세대 공유기의 실제 OpenWrt 트리와 빌드 설정. 어떤 칩 SDK·드라이버·DHCP·hostapd 가 들어가는지 직접 볼 수 있다."
+  },
+  {
+   "id": "gast-80211",
+   "title": "802.11 Wireless Networks: The Definitive Guide (2판)",
+   "by": "Matthew Gast · O'Reilly · 2005",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/80211-wireless-networks/0596100523/",
+   "why": "802.11 의 프레임·연결 과정·전력 관리·보안을 프로토콜 수준으로. 오래된 판이라 Wi-Fi 6 는 아래 표준 문서·CWNA 로 보충."
+  },
+  {
+   "id": "cwna",
+   "title": "CWNA Certified Wireless Network Administrator Study Guide (CWNA-108, 6판)",
+   "by": "David D. Coleman · David A. Westcott · Wiley",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.wiley.com/en-us/CWNA+Certified+Wireless+Network+Administrator+Study+Guide%3A+Exam+CWNA-109%2C+6th+Edition-p-9781119734505",
+   "why": "RF 기초(dB·SNR·안테나)부터 802.11ax 까지 한 권으로. \"수학·물리 기초\" 우대 줄과 802.11 요건의 입문."
+  },
+  {
+   "id": "ieee-80211",
+   "title": "IEEE 802.11-2020",
+   "by": "IEEE",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://standards.ieee.org/ieee/802.11/7028/",
+   "why": "모든 Wi-Fi 동작의 원문. 처음부터 읽는 책이 아니라 패킷 캡처에서 모르는 필드를 찾아보는 사전으로 쓴다."
+  },
+  {
+   "id": "hostapd-docs",
+   "title": "hostapd (w1.fi)",
+   "by": "Jouni Malinen · 공식 사이트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://w1.fi/hostapd/",
+   "why": "hostAP 우대 줄 그대로. 소스·예시 설정 파일·hostapd_cli 를 받아 리눅스 보드를 AP 로 만들어 본다."
+  },
+  {
+   "id": "kernel-80211",
+   "title": "Linux Kernel Documentation · 802.11 (cfg80211 · mac80211)",
+   "by": "리눅스 커널 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.kernel.org/driver-api/80211/mac80211.html",
+   "why": "드라이버·커널 모듈 우대 줄의 지도. 사용자 공간 → nl80211 → cfg80211 → mac80211 → 드라이버로 설정이 내려가는 길."
+  },
+  {
+   "id": "kernel-bridge",
+   "title": "Linux Kernel Documentation · Ethernet Bridging",
+   "by": "리눅스 커널 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.kernel.org/networking/bridge.html",
+   "why": "Linux bridge 우대 줄. 유선 포트와 Wi-Fi 를 한 망으로 묶는 구조와 STP·VLAN 필터링."
+  },
+  {
+   "id": "rosen-lkn",
+   "title": "Linux Kernel Networking: Implementation and Theory",
+   "by": "Rami Rosen · Apress · 2014",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://link.springer.com/book/10.1007/978-1-4302-6197-1",
+   "why": "리눅스 커널 망 스택(IPv4·IPv6·넷링크·무선 장)을 코드 수준으로. \"network stack internals\" 와 커널 성능 업무의 바탕."
+  },
+  {
+   "id": "ldd3",
+   "title": "Linux Device Drivers, Third Edition",
+   "by": "Jonathan Corbet · Alessandro Rubini · Greg Kroah-Hartman · O'Reilly · 2005",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://lwn.net/Kernel/LDD3/",
+   "why": "커널 모듈·드라이버 C 의 기본기(모듈·메모리·인터럽트·망 드라이버 장). 커널 2.6 기준이라 API 는 최신 문서로 확인."
+  },
+  {
+   "id": "gregg-sysperf",
+   "title": "Systems Performance (2판)",
+   "by": "Brendan Gregg · Addison-Wesley · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.informit.com/store/systems-performance-9780136820154",
+   "why": "\"커널 수준 성능을 디버깅·최적화\" 업무의 방법론 — CPU·메모리·망을 무엇으로 어떤 순서로 재는가."
+  },
+  {
+   "id": "gregg-perf",
+   "title": "Linux perf Examples",
+   "by": "Brendan Gregg",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.brendangregg.com/perf.html",
+   "why": "perf 명령 모음과 플레임 그래프. 책보다 먼저 손으로 따라 해 보기 좋다."
+  },
+  {
+   "id": "ending-anomaly",
+   "title": "Ending the Anomaly: Achieving Low Latency and Airtime Fairness in WiFi",
+   "by": "Høiland-Jørgensen 외 · USENIX ATC 2017",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/atc17/technical-sessions/presentation/hoilan-jorgesen",
+   "why": "리눅스 Wi-Fi 층에 fq_codel 식 큐와 전파 시간 공평 스케줄러를 넣은 논문. 회사가 공유기에 fq_codel 을 넣은 배경을 가장 깊게 설명한다."
+  },
+  {
+   "id": "rfc8290",
+   "title": "RFC 8290 · FQ-CoDel",
+   "by": "IETF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.rfc-editor.org/rfc/rfc8290",
+   "why": "fq_codel 의 정의 — 흐름마다 줄, 오래 머문 패킷 버리기. 지연 시험을 설계할 때 무엇을 재야 하는지 알게 된다."
+  },
+  {
+   "id": "flent-doc",
+   "title": "Flent: The FLExible Network Tester",
+   "by": "공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://flent.org/",
+   "why": "Wi-Fi 성능 시험 우대 줄. RRUL 시험으로 부하 아래 지연을 재고 그래프로 남긴다."
+  },
+  {
+   "id": "iperf-doc",
+   "title": "iPerf",
+   "by": "공식 사이트",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://iperf.fr/",
+   "why": "처리량 측정의 기본 도구. Starlink 사용자 단말에도 iperf3 가 들어 있다(오픈소스 고지)."
+  },
+  {
+   "id": "easymesh",
+   "title": "Wi-Fi EasyMesh",
+   "by": "Wi-Fi Alliance",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.wi-fi.org/discover-wi-fi/wi-fi-easymesh",
+   "why": "메시 업무 줄. 여러 AP 가 한 망처럼 일하는 표준 방식이 무엇을 정의하는지(기기 안내·구조 변경) 큰 그림을 잡는다."
+  },
+  {
+   "id": "openwrt-dev",
+   "title": "OpenWrt Developer Guide",
+   "by": "OpenWrt 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://openwrt.org/docs/guide-developer/start",
+   "why": "임베디드 망 장비 요건. 빌드 시스템·패키지 만들기·이미지 굽기 — Starlink 공유기가 바로 이 위에 있다."
+  },
+  {
+   "id": "go-tour",
+   "title": "A Tour of Go",
+   "by": "Go 공식",
+   "kind": "course",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://go.dev/tour/",
+   "why": "Golang 우대 줄. 공유기 제어 프로그램이 Go 다."
+  },
+  {
+   "id": "grpc-go",
+   "title": "gRPC · Quick start (Go)",
+   "by": "gRPC 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://grpc.io/docs/languages/go/quickstart/",
+   "why": "회사 오픈소스 고지의 \"WiFi Control\" 이 gRPC·protobuf 를 쓴다. 원격 제어 API 의 생김새를 익힌다."
+  },
+  {
+   "id": "sre-release",
+   "title": "Google SRE Book · Release Engineering",
+   "by": "Google",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/release-engineering/",
+   "why": "배포·시험 도구 업무와 CI 우대 줄. 재현 가능한 빌드·조금씩 배포·되돌리기의 원칙."
+  },
+  {
+   "id": "nw-1pct",
+   "title": "성공과 실패를 결정하는 1%의 네트워크 원리",
+   "by": "",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%84%B1%EA%B3%B5%EA%B3%BC%20%EC%8B%A4%ED%8C%A8%EB%A5%BC%20%EA%B2%B0%EC%A0%95%ED%95%98%EB%8A%94%201%25%EC%9D%98%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%81%AC%20%EC%9B%90%EB%A6%AC",
+   "why": "브라우저에서 서버까지 패킷이 가는 길(DHCP·ARP·라우팅·TCP)을 한국어로 한 번에. 망 기초가 비어 있다면 이것부터."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Starlink 공유기를 그림으로",
+   "time": "1주",
+   "goal": "Starlink 공유기의 칩·OS·제어 프로그램·메시 구조와, 회사가 무엇을 재는지 설명할 수 있다.",
+   "resources": [
+    "starlink-latency",
+    "starlink-wifi-src",
+    "easymesh"
+   ],
+   "task": "1세대 공개 소스의 spacex_openwrt.config 에서 Wi-Fi·DHCP·가속 관련 패키지만 골라 표로 만들고, 각 패키지가 위 풀이의 어느 공고 줄과 이어지는지 한 줄씩 적는다."
+  },
+  {
+   "title": "802.11 과 망 기초",
+   "time": "3~4주",
+   "goal": "패킷 캡처에서 Wi-Fi 붙는 과정·DHCP·IPv6 주소 받기를 읽고 설명할 수 있다.",
+   "resources": [
+    "nw-1pct",
+    "cwna",
+    "gast-80211",
+    "ieee-80211"
+   ],
+   "task": "노트북 Wi-Fi 를 끊었다 다시 붙이며 캡처를 떠서, beacon → 인증 → 연결 → 4단계 키 교환 → DHCP 네 단계 → (있으면) IPv6 라우터 광고를 시간 순서표로 만든다."
+  },
+  {
+   "title": "리눅스 보드를 공유기로",
+   "time": "3~4주",
+   "goal": "OpenWrt 이미지를 굽고 hostapd 로 AP 를 띄우고 브리지로 유선·무선을 묶을 수 있다.",
+   "resources": [
+    "openwrt-dev",
+    "hostapd-docs",
+    "kernel-bridge",
+    "kernel-80211"
+   ],
+   "task": "라즈베리파이 같은 보드에 OpenWrt(또는 데비안 + hostapd)를 올려 WPA2 AP 를 만들고, 유선 포트와 브리지로 묶어 DHCP·IPv6 를 내준다. 설정을 하나씩 바꾸며 hostapd 로그를 읽는다."
+  },
+  {
+   "title": "재고, 줄이고, 증명하기",
+   "time": "3~4주",
+   "goal": "부하 아래 지연과 커널 CPU 사용을 재고, 큐 설정을 바꿔 좋아진 것을 숫자로 보일 수 있다.",
+   "resources": [
+    "iperf-doc",
+    "flent-doc",
+    "rfc8290",
+    "ending-anomaly",
+    "gregg-perf",
+    "gregg-sysperf"
+   ],
+   "task": "3단계 공유기에서 Flent RRUL 을 기본 큐(pfifo)와 fq_codel 로 각각 돌려 지연 그래프를 비교하고, 같은 시간 동안 perf 로 커널 CPU 상위 함수를 뽑아 한 쪽 보고서로 쓴다."
+  },
+  {
+   "title": "도구로 만들기 (선택)",
+   "time": "계속",
+   "goal": "빌드 → 실기기 시험 → 결과 비교를 자동으로 도는 작은 파이프라인을 만든다.",
+   "resources": [
+    "sre-release",
+    "go-tour",
+    "grpc-go",
+    "ldd3",
+    "rosen-lkn"
+   ],
+   "task": "도커로 OpenWrt 이미지를 굽고, 보드에 올리고, iperf3·ping 을 돌려 결과를 판별로 쌓는 Python 스크립트를 만든다. 보드 상태를 알려 주는 작은 Go gRPC 서버를 하나 붙여 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 기본급 **연 $210,000~$300,000**(Wi-Fi Software Engineer/Principal)이 적혀 있다 — 같은 팀 Sr. 는 $175,000~$270,000, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "연 $210,000",
+    "amount": 28875,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 공고 원문. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "연 $300,000",
+    "amount": 41250,
+    "basis": "공고 · 2026년",
+    "note": "실제 등급과 기본급은 직무 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 팀 Sr. Wi-Fi Software Engineer · 팰로앨토",
+    "value": "$175,000~$270,000",
+    "amount": 24063,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 업무 문장, 학사 5년. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 팀 Wi-Fi Software Engineer · 팰로앨토",
+    "value": "Level 1 $135,000~$175,000 · Level 2 $155,000~$210,000",
+    "amount": 18563,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 업무 문장, 학사 1년. 막대는 Level 1 하한 [3]"
+   },
+   {
+    "label": "같은 회사 Sr. Wireless Software Engineer (Starlink) · 팰로앨토",
+    "value": "$170,000~$235,000",
+    "amount": 23375,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "위성 통신망 물리·MAC 층 소프트웨어 선임. 막대는 하한 [5]"
+   },
+   {
+    "label": "기본급 밖의 보상",
+    "value": "회사 주식·스톡옵션 또는 장기 현금 보상 · 재량 보너스 · 직원 주식 할인 구매",
+    "basis": "공고 · 2026년",
+    "note": "받을 수 \"있다\"고만 적혀 금액이 없다 [1]"
+   }
+  ],
+  "how": "같은 Wi-Fi 팀이 경력 단계마다 따로 공고를 내서 기본급 사다리가 그대로 보입니다 — 1년 이상 $135,000 부터, 이 자리 상한 $300,000 까지.[1][2][3] 캘리포니아는 직원 15명 이상 회사 공고에 급여 범위를 적게 해서 금액이 나와 있습니다.[44] 회사 전체 평균 급여는 투자설명서에 없어 싣지 않았습니다.[14]"
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식·스톡옵션 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강 보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직 연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "육아",
+    "detail": "유급 육아 휴가"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 회사 정책에 따른 유급 병가(법정 기준 이상)"
+   },
+   {
+    "name": "그 밖",
+    "detail": "각종 할인·혜택"
+   }
+  ],
+  "note": "이 공고의 보상·복리후생 문단을 옮겼다(2026-12 확인) [1]. 받을 수 \"있다\"로 적힌 항목은 등급·조건에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 같은 회사 다른 풀이가 쓴 팰로앨토 사무실 주소(집계 사이트 값)다 [43]. 이 팀이 그 건물에 앉는지는 확인되지 않았다 {추론}. 같은 팀 Sr.·일반 자리는 텍사스 바스트롭에도 올라와 있다 [2][3]."
+ }
+}
