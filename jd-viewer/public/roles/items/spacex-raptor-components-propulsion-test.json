@@ -1,0 +1,1285 @@
+{
+ "id": "spacex-raptor-components-propulsion-test",
+ "company": "SpaceX",
+ "role": "Propulsion Test Engineer (Raptor Components)",
+ "team": "Raptor Components 팀 — 랩터 엔진의 밸브·조절기·구동기·점화 장치·센서(호손)",
+ "jobs": [
+  "ats-greenhouse:spacex:8900987002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "랩터 엔진을 움직이는 **작은 부품들** — 밸브, 압력 조절기, 구동기(액추에이터), 점화 장치, 센서 — 을 고압·극저온·진동 속에서 **직접 시험해 합격·불합격을 정하는** 자리입니다.[1] 시험 계획·절차·합격 기준을 쓰고, 시험대와 지그를 만들고, 고장이 나면 원인 조사를 이끕니다.[1]",
+  "env": "주로 호손 공장에서 일하고, 시험장·발사장에도 갑니다(출장 10%).[1] ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있습니다.[1][27]",
+  "oneline": "코드를 짜는 자리가 아니라 **시험을 설계하고 손으로 돌리는 엔지니어** 자리 — 다만 시험 자동화를 Python 으로 하는 사람을 우대합니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own component test plans, procedures, campaigns, and pass/fail criteria from development through qualification. Question requirements, recommend improvements to test to maximize learning rate, and simplify and automate what remains.",
+   "short": "부품 하나의 시험을 처음부터 인증까지 맡아, 무엇을 어떻게 재고 어디서 떨어뜨릴지 정한다.",
+   "why": "랩터 부품은 극한의 열·압력·진동에서 단순하고, 만들기 쉽고, 믿을 만해야 한다고 팀 소개가 적었습니다.[1] 그걸 숫자로 증명하는 사람이 이 자리입니다. 뒷문장 '요건을 의심하고 → 단순화하고 → 자동화한다'는 회사 대표가 공개 인터뷰에서 말한 일하는 순서(요건을 덜 어리석게 → 지우기 → 단순화 → 주기 단축 → 자동화)와 같은 순서입니다.[8]",
+   "actually": {
+    "intro": "같은 회사 부품 시험 조직의 공고와 공개 기준에서 본 '보통 이런 것'입니다.[2][9][10]",
+    "items": [
+     "**시험 계획** — 이 부품이 무엇을 견뎌야 하나(압력·온도·진동·작동 횟수)를 요건에서 뽑아 시험 순서로 짠다.",
+     "**절차서** — 기술자가 그대로 따라 하는 단계별 문서. 밸브를 여는 순서, 압력을 올리는 속도, 멈추는 조건까지.",
+     "**합격 기준** — '누설 ○ sccm 이하', '응답 시간 ○ ms 이하'처럼 숫자로 쓴다.",
+     "**캠페인** — 같은 부품 여러 개를 여러 조건으로 돌리는 묶음. 개발 → 인증 → 생산 인수 → 고장 조사로 이어진다.[2]",
+     "**배움의 속도** — 한 번 시험으로 가장 많이 알 수 있게 순서를 고르고, 반복되는 시험은 자동화한다.[1][8]"
+    ]
+   },
+   "how_far": "요건 자체는 부품 책임 엔지니어가 냅니다.[1] 이 자리는 그 요건을 **시험으로 바꾸고, 필요하면 '이 요건 왜 있나요?'를 묻는 사람**입니다.[8] 신입이면 부품 하나의 계획·절차·기준을 혼자 쓸 수 있는 정도가 출발선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    8,
+    9,
+    10
+   ],
+   "study": [
+    "gevs",
+    "aerospace-tr",
+    "starbase-tour"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on execution of pressure, proof, leak, functional, thermal, and vibration testing on Raptor control components and avionics, including high-pressure fluids and gases and cryogenic conditions.",
+   "short": "압력·보증 압력·누설·작동·온도·진동 시험을 직접 돌린다. 고압가스와 극저온이라 안전이 먼저다.",
+   "why": "랩터는 액체산소와 메탄을 태우는 엔진이라[4] 부품이 극저온 추진제와 고압가스를 다룹니다. 회사도 비행 보고서에서 '시험보다 몇 배 센 진동'이 추진 계통 하드웨어에 응력을 줘 누설로 이어졌다고 밝혔습니다 — 시험 환경이 실제보다 약하면 시험이 거짓말을 합니다.[5]",
+   "actually": {
+    "intro": "우주 비행 압력 계통 공개 기준이 정한 시험의 뜻입니다.[9]",
+    "items": [
+     "**보증 압력(proof) 시험** — 최대 예상 작동 압력(MEOP)에 정해진 배수를 곱한 압력을 걸어, 비뚤어짐·손상·누설·기능 상실이 없어야 한다. 만든 것마다 하는 인수 시험이다.[9]",
+     "**누설 시험** — MEOP 에서. 실제 쓰는 유체로 하거나, 시험 기체와 실제 유체의 차이를 보수적으로 환산해 허용치를 줄인다. 온도에 민감한 밸브 밀봉은 가장 차갑고 뜨거운 조건에서.[9]",
+     "**작동 시험** — 밸브가 명령대로 열리고 닫히는지, 조절기가 규격대로 압력을 맞추는지.[9]",
+     "**순서** — 비행 계통은 보증 압력 → MEOP 누설 → 작동 시험 순으로 통과해야 쓴다.[9]",
+     "**진동** — 공개 기준의 부품 인증 진동은 20~2000Hz 임의 진동, 전체 14.1 Grms 같은 곡선을 쓴다.[10][11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "왜 보증 압력 시험은 되도록 물로 하나 — 쌓이는 에너지 비교",
+     "body": "같은 1리터 부품을 300bar 로 올릴 때 질소와 물에 쌓이는 에너지를 NIST 연구소 안전 문서의 식(기체는 단열 팽창, 액체는 압축률)으로 계산했습니다.[12] 그 문서는 1,356J·16,270J 을 넘으면 검토 단계를 올립니다.[12] 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "p = 300e5 + 1.013e5        # 절대 압력, Pa\npa = 1.013e5\nV = 1.0e-3                 # m3\nk = 1.4                    # 질소·공기\nE_gas = p * V / (k - 1) * (1 - (pa / p) ** ((k - 1) / k))   # 단열 팽창\nbeta = 1 / 2.2e9           # 물의 압축률(1/체적 탄성 계수), 1/Pa\nE_water = 0.5 * beta * (300e5) ** 2 * V\nfor name, E in ((\"질소\", E_gas), (\"물\", E_water)):\n    tag = \"검토 위원회\" if E > 16270 else (\"담당자 검토\" if E > 1356 else \"최소 요건\")\n    print(f\"{name} {E:>9,.0f} J → NIST NCNR 기준: {tag}\")\nprint(f\"기체가 물의 {E_gas / E_water:.0f}배\")\n# 질소    60,464 J → NIST NCNR 기준: 검토 위원회\n# 물       205 J → NIST NCNR 기준: 최소 요건\n# 기체가 물의 296배"
+    }
+   ],
+   "how_far": "안전 규칙(차폐·원격 조작·출입 통제)은 회사 시험 조직의 것을 따릅니다.[2] 이 자리는 **그 규칙을 지키며 손으로 시험을 돌리고, 모든 시험을 규칙대로 하게 만드는 사람**입니다.[1] 압력 기체에 쌓인 에너지를 계산해 위험을 말로 설명할 수 있으면 출발선입니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    5,
+    9,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "aerospace-tr",
+    "nist-ncnr",
+    "nasa-pvs",
+    "gevs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Propose which tests to run, and with which priority. Request the assets and tools needed early. Plan ahead, survey needs, pull test requests. Coordinate peers through informal leadership.",
+   "short": "무슨 시험을 먼저 할지 정하고, 장비·부품을 미리 챙기고, 직함 없이 동료를 이끌어 날짜를 지킨다.",
+   "why": "시험대는 하나인데 시험을 원하는 부품은 많습니다. 회사는 비행 실패 원인을 맥그리거 시험장에서 재현하고 고친 설계를 다시 시험하는 식으로 다음 비행 일정에 맞춰 왔습니다 — 시험 순서가 곧 일정입니다.[6][7]",
+   "actually": {
+    "items": [
+     "**우선순위** — 비행에 먼저 쓰일 부품, 실패하면 일정을 가장 많이 늦출 시험부터. {추론}",
+     "**미리 요청** — 시험 부품·센서·지그·시험대 시간을 몇 주 앞서 잡는다.[1]",
+     "**시험 요청 끌어오기** — 기다리지 않고 설계자에게 '다음에 무엇을 시험해야 하나'를 먼저 묻는다.[1]",
+     "**비공식 리더십** — 팀장이 아니어도 기술자·다른 엔지니어에게 맡을 일을 나눠 주고 날짜를 정한다.[1]"
+    ]
+   },
+   "how_far": "부품 책임 엔지니어와 시험 조직 사이에서 **시험 일정을 쥔 사람**입니다.[1] 신입이면 자기 캠페인의 장비 목록과 일정표를 먼저 만들어 오는 정도가 기대치일 것입니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7
+   ],
+   "study": [
+    "nasa-se-hb"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build, and improve test tooling, fixtures, ground support equipment, and automated test systems so tests are fast, repeatable, and safe. Use CAD, schematics, analysis, and fabrication where the setup needs them.",
+   "short": "시험용 지그·지상 장비·자동 시험대를 직접 설계해 만들고, 결과와 장비 한계를 기록으로 남긴다.",
+   "why": "같은 회사 부품 시험 조직은 '비행 하드웨어를 빠르고 믿을 수 있게 만들기 위한 자동 시험 시스템'을 직접 개발하고, 그러려면 CAD·해석·제작·물류까지 해야 한다고 적었습니다.[2] 기성품 시험 장비로는 랩터 부품의 압력·온도·형상을 맞출 수 없기 때문입니다. {추론}",
+   "actually": {
+    "items": [
+     "**지그·고정구** — 부품을 시험대에 같은 자리·같은 힘으로 물리는 틀. 매번 같아야 결과를 비교할 수 있다.",
+     "**지상 지원 장비(GSE)** — 가스 공급 패널, 압력 조절·배기 밸브, 극저온 공급 라인 같은 시험 쪽 배관. 유체 회로도로 그린다.[19]",
+     "**자동 시험 시스템** — 센서를 읽고 밸브를 열고 합격 기준과 비교하는 일을 프로그램으로.[22]",
+     "**장비 한계** — '이 시험대는 ○ bar·○ ℃ 까지'처럼 시험대가 볼 수 있는 범위를 같이 적어 넘긴다.[1]",
+     "**보관용 문서** — 나중에 고장이 나면 이 기록으로 조사한다. 그래서 '보관용(archival)'이다.[1][24]"
+    ]
+   },
+   "how_far": "기계 설계 전공자 수준의 CAD·도면·간단한 구조 계산이면 됩니다. 이 자리는 비행 부품이 아니라 **시험 쪽 장비**를 설계합니다.[1] 그 장비도 고압을 다루므로 지상 압력 계통 기준을 지켜야 합니다.[13]",
+   "refs": [
+    1,
+    2,
+    13,
+    19,
+    22,
+    24
+   ],
+   "study": [
+    "nasa-pvs",
+    "iso1219",
+    "roark",
+    "nidaqmx"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Write procedures and train technicians and engineers so checkouts run with little overhead.",
+   "short": "누가 해도 같은 결과가 나오게 절차서를 쓰고, 기술자·엔지니어를 가르친다.",
+   "why": "같은 회사 부품 시험 공고도 '복잡한 시험 시스템의 공정과 운용을 사람들에게 교육'하는 일을 업무로 적었습니다.[2] 시험이 엔지니어 한 사람 손에만 있으면 그 사람이 병목이 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**단계마다 한 동작** — '밸브 V-3 열기 → PT-2 가 ○ bar 인지 확인 → 기록'.",
+     "**멈춤 조건** — 어떤 값이 나오면 멈추고 누구를 부르나.",
+     "**점검(checkout)** — 시험 전에 센서·밸브·배관이 제대로 붙었는지 확인하는 짧은 순서.",
+     "**교육** — 처음 몇 번은 함께 돌리고, 이후엔 기술자 혼자 돌린다. {추론}"
+    ]
+   },
+   "how_far": "글을 짧고 정확하게 쓰는 능력이 핵심입니다. 우대사항의 '설계·제작·시험·공급사와의 글·말 소통' 줄과 같은 능력입니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "nasa-se-hb"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Be the instrumentation and measurement expert on the component team. Select sensors, read fluid and electrical schematics and engineering drawings, and judge data quality before a result is reported.",
+   "short": "센서를 고르고 회로도·도면을 읽고, 보고 전에 '이 데이터 믿어도 되나'를 판단하는 측정 담당.",
+   "why": "같은 회사 부품 시험 공고의 첫 업무가 '비행 하드웨어 개발 팀의 계측·시험 전문가 역할'입니다.[2] 잘못 붙은 센서 하나로 멀쩡한 부품이 불합격하거나, 나쁜 부품이 합격합니다. {추론}",
+   "actually": {
+    "items": [
+     "**압력 센서 고르기** — 절대(진공 기준)·게이지(대기 기준)·차압(다른 지점 기준) 중 무엇을 잴지, 측정 범위, 응답 속도. 박막 스트레인 게이지형은 고압(700MPa 까지)에, 압전형은 폭발처럼 아주 빠른 변화에 쓴다.[16]",
+     "**온도 센서** — 열전대·RTD·서미스터의 범위와 정확도 차이. 극저온에서는 고르는 기준이 달라진다.[17]",
+     "**샘플링 속도** — 재려는 가장 빠른 변화의 두 배보다 빨리 재야 원래 모양을 잃지 않는다.[34]",
+     "**불확도** — 센서 오차·교정 오차를 합쳐 '±얼마'인지 말한다. 합격선 근처면 이 값이 판정을 바꾼다.[18]",
+     "**데이터 품질** — 두 센서가 갈라지거나, 값이 똑같이 멈춰 있거나, 갑자기 튀면 보고 전에 확인한다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "결과를 보고하기 전에 — 두 압력 센서가 맞는지 확인",
+     "body": "같은 매니폴드에 붙은 압력 센서 둘(가상의 값)을 비교했습니다. 4초부터 한 센서가 287.5bar 에 멈춰 있습니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import statistics as st\npt1 = [100.2, 150.1, 200.3, 250.0, 300.2, 300.1, 300.0, 299.9, 300.1, 300.0]\npt2 = [100.0, 150.3, 200.1, 250.2, 287.5, 287.5, 287.5, 287.5, 287.5, 287.5]\nfull_scale = 500.0          # 센서 측정 범위, bar\ntol = 0.01 * full_scale     # 두 센서 차이 허용(가상의 기준: 범위의 1%)\n\ndef flat(xs, n=4):\n    \"\"\"n번 넘게 똑같은 값이 이어지면 '멈춘 센서' 의심\"\"\"\n    run = best = 1\n    for a, b in zip(xs, xs[1:]):\n        run = run + 1 if a == b else 1\n        best = max(best, run)\n    return best > n\n\ndiff = [abs(a - b) for a, b in zip(pt1, pt2)]\nprint(\"최대 차이\", round(max(diff), 1), \"bar · 허용\", tol)\nprint(\"PT-1 멈춤?\", flat(pt1), \"· PT-2 멈춤?\", flat(pt2))\nprint(\"PT-1 마지막 6초 흔들림(표준편차)\", round(st.pstdev(pt1[4:]), 3))\nfirst_bad = next(i for i, d in enumerate(diff) if d > tol)\nprint(f\"{first_bad}초부터 두 센서가 갈라짐 → 결과 보고 전에 PT-2 확인\")\n# 최대 차이 12.7 bar · 허용 5.0\n# PT-1 멈춤? False · PT-2 멈춤? True\n# PT-1 마지막 6초 흔들림(표준편차) 0.096\n# 4초부터 두 센서가 갈라짐 → 결과 보고 전에 PT-2 확인"
+    }
+   ],
+   "how_far": "센서를 '아무거나 붙이는' 게 아니라 **이 측정에 왜 이 센서인지 설명할 수 있는** 수준입니다. 회로도·배관도·도면은 기호를 읽고 시험 배치로 옮길 수 있으면 됩니다.[19][20][21]",
+   "refs": [
+    2,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    34
+   ],
+   "study": [
+    "ni-pressure",
+    "ni-temp",
+    "nist-tn1297",
+    "iso1219",
+    "asme-y145"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Set the standard for rigorous component qualification and acceptance testing and increase scrutiny as the vehicle program matures toward commercial and crewed orbital missions.",
+   "short": "인증·인수 시험의 기준을 세우고, 상업·유인 비행이 다가올수록 더 엄하게 본다.",
+   "why": "인증 시험은 '설계가 규격을 만족한다'를, 인수 시험은 '만든 이 한 개가 제대로 만들어졌다'를 보이는 것입니다.[9] 회사는 스타십 우주선의 압력 용기(COPV) 손상 뒤 사용 압력을 낮추고 인수 기준과 새 비파괴 검사를 더했다고 밝혔습니다 — 프로그램이 커질수록 기준이 조여지는 실제 예입니다.[7]",
+   "actually": {
+    "items": [
+     "**인증(qualification)** — 설계가 여유를 두고 견디는지. 실제보다 센 수준·더 긴 시간·더 많은 횟수로 몇 개만.[9][10]",
+     "**인수(acceptance)** — 만든 것마다. 제작·재료·품질 결함을 거르는 '체'다.[9]",
+     "**조이기** — 예전에 넘어갔던 작은 이상도 기록·조사, 합격선 다시 보기, 비파괴 검사 추가.[7]",
+     "**실제 환경과 맞추기** — 비행 중 진동이 시험보다 몇 배 셌던 일이 있었다. 시험 수준을 비행 데이터로 다시 맞춘다.[5]"
+    ]
+   },
+   "how_far": "기준을 혼자 정하는 게 아니라, 부품 책임 엔지니어와 함께 **'이 기준으로 충분한가'를 데이터로 주장하는 사람**입니다.[1] 개발·인증·인수의 차이를 예와 함께 말할 수 있으면 면접 출발선입니다. {추론}",
+   "refs": [
+    1,
+    5,
+    7,
+    9,
+    10
+   ],
+   "study": [
+    "gevs",
+    "aerospace-tr",
+    "smc016"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead root-cause investigations that arise in development, production, test, integration, and launch.",
+   "short": "어디서 고장이 나든 진짜 원인을 찾고, 절차·설계·공급사까지 고쳐 다시 안 나게 한다.",
+   "why": "회사는 8번째 비행에서 랩터 한 대의 하드웨어 고장이 추진제 혼합·점화로 이어졌다고 밝혔고, 맥그리거에서 100번 넘는 긴 연소 시험으로 원인을 좁혔습니다.[6] 9번째 비행의 가압 디퓨저 고장도 시험장에서 재현한 뒤 재설계하고 수명 10배를 확인했습니다.[7] 부품 고장 조사가 비행 일정을 결정합니다.",
+   "actually": {
+    "intro": "우주업계 공개 원인 조사 지침의 순서입니다.[23][24]",
+    "items": [
+     "**초기 조치** — 부품·데이터·사진을 그대로 보존. 손대기 전에 기록.[23]",
+     "**원인 후보** — 생선뼈 그림으로 사람·장비·재료·방법·환경 갈래를 나누고, '왜'를 거듭 묻는다.[23]",
+     "**증명** — 그럴듯한 원인으로 바로 뛰어드는 게 가장 큰 함정. 재현 시험으로 확인한다.[23]",
+     "**시정 조치** — 절차를 고칠 일인지, 설계·제작·공급사를 고칠 일인지 가른다.[1]",
+     "**반복되면 넘긴다** — 같은 고장이 또 나면 담당 팀에 닫는 데 필요한 데이터를 들고 간다.[1]"
+    ]
+   },
+   "how_far": "조사를 '이끈다'고 했지만 신입이면 자기 시험에서 나온 이상부터 맡을 것입니다. {추론} 핵심은 **추측이 아니라 데이터로 원인을 좁히는 습관**입니다.[23]",
+   "refs": [
+    1,
+    6,
+    7,
+    23,
+    24
+   ],
+   "study": [
+    "aero-rci",
+    "nasa-hdbk-873918"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in engineering discipline or physics.",
+   "short": "공학 계열이나 물리학 학사. 기계·항공이 가장 가깝지만 전기·화공도 된다.",
+   "why": "공고는 공학 어느 전공이든, 또는 물리학이면 된다고 적었습니다.[1] 같은 회사 부품 시험 조직도 같은 학위 조건입니다.[2] 시험 일이 기계·유체·전기·제어를 다 건드리기 때문입니다.[2]",
+   "how_far": "전공보다 **유체·고체역학·전기 기초를 실제 하드웨어에 써 봤나**가 더 중요합니다(우대사항 여러 줄이 그것).[1] 석사는 우대입니다.[1]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "sutton-rpe",
+    "kr-liquid-rocket"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "1+ years of hands-on experience with mechanical, fluid, or electrical systems through professional work, internships, project or research teams, or a combination of these.",
+   "short": "기계·유체·전기 장치를 손으로 다뤄 본 1년. 학생 로켓 팀·연구실·인턴도 합쳐서 센다.",
+   "why": "공고가 직장·인턴·프로젝트 팀·연구 팀 경험을 합쳐 1년이면 된다고 적었습니다.[1] 같은 회사 신입 랩터 공고도 하드웨어를 직접 만들어 본 경험을 우대합니다.[3] 시험대를 직접 만들고 돌리는 자리라서입니다.[1]",
+   "how_far": "'손으로(hands-on)'가 핵심입니다. 해석만 한 것보다 **배관을 조이고, 센서를 붙이고, 압력을 올려 본** 경험이 맞습니다.[1] 학생 로켓 팀의 엔진 시험대·가압 계통이 가장 가까운 예입니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "huzel-huang",
+    "nidaqmx"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "10% travel in support of hardware testing and launch operations.",
+   "short": "열흘에 하루꼴로 시험장·발사장에 간다.",
+   "why": "랩터 엔진 연소 시험은 텍사스 맥그리거에서 하고[6], 스타십 발사는 텍사스 스타베이스에서 합니다.[4] 부품 시험의 대부분은 호손 공장이지만 시험장·발사장에서도 한다고 팀 소개가 적었습니다.[1]",
+   "how_far": "출장 비율만 적혀 있고 기간은 없습니다.[1] 고장 조사가 시험장에서 나면 길어질 수 있습니다. {추론}",
+   "refs": [
+    1,
+    4,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to work extended hours and weekends as needed.",
+   "short": "시험 일정이 몰리면 밤늦게·주말에도 일한다.",
+   "why": "시험은 시험대 시간·부품 도착·비행 일정에 묶여 있어 정해진 근무 시간에 끝나지 않을 때가 있습니다. {추론} 같은 회사 부품 시험 공고도 유연 근무·간혹 주말 지원을 적었습니다.[2]",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 팀의 보통 주를 묻는 것이 좋습니다. {추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Able to stoop, bend, crawl, and maneuver in tight spaces as needed to set up and run tests.",
+   "short": "시험대 아래로 기거나 좁은 곳에 들어가 배관·센서를 붙일 수 있어야 한다.",
+   "why": "시험 배치를 직접 꾸리는 자리라 몸을 써야 합니다.[1] 같은 회사 부품 시험 공고에도 같은 줄이 있습니다.[2]",
+   "how_far": "몸이 들어가는 밀폐 공간이 '허가가 필요한 밀폐 공간'에 해당하면 미국 산업안전 규칙(진입 허가·감시인)이 따로 적용됩니다.[26] 장애가 있으면 회사에 합리적 편의를 요청할 수 있다고 공고가 적었습니다.[1]",
+   "refs": [
+    1,
+    2,
+    26
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "로켓 기술은 수출 통제 대상이라 미국 시민·영주권자·난민·망명자만(또는 국무부 허가).",
+   "why": "ITAR(국제 무기 거래 규정)는 미국 안에서 외국인에게 통제 기술 자료를 보여 주는 것도 수출로 봅니다.[27] 랩터 부품 설계·시험 자료가 거기에 해당합니다. {추론}",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 하는데, 공고는 '받을 자격이 있으면'이라고만 적었습니다.[1] 실제로 허가를 받아 주는지는 공고에 없습니다. {추론}",
+   "refs": [
+    1,
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 법정 문구.",
+   "why": "미국 연방법은 이런 이유로 채용에서 차별하는 것을 금지합니다.[28] 요건이 아니라 회사의 약속입니다.",
+   "how_far": "지원자가 할 일은 없습니다.",
+   "refs": [
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 적극 채용 계획을 보거나 면접 편의가 필요하면 이 메일로.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용에 적극 조치를 하고 계획을 갖춰야 합니다.[29]",
+   "how_far": "몸을 쓰는 요건(기기·좁은 곳)에 편의가 필요하면 여기로 묻습니다.[1]",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on pressure testing, proof testing, or leak testing of fluid or gas hardware.",
+   "short": "압력·보증 압력·누설 시험을 손으로 해 본 사람. 이 자리 일의 한가운데다.",
+   "why": "업무 둘째 줄의 시험 목록 맨 앞이 압력·보증 압력·누설입니다.[1] 공개 기준도 비행 압력 계통은 보증 압력 → 누설 → 작동 순으로 통과해야 쓴다고 정합니다.[9]",
+   "actually": {
+    "items": [
+     "**압력 강하법** — 잠가 두고 압력이 얼마나 떨어지나로 누설량을 계산한다. 부피·압력 강하·시간으로 sccm(분당 표준 ㎤)을 낸다.[14]",
+     "**헬륨 누설 탐지** — 헬륨을 넣고 질량 분석기로 새는 헬륨을 잡는다. 표준 누설로 장비를 먼저 교정한다.[15]",
+     "**온도 보정** — 고압 기체는 온도가 조금만 바뀌어도 압력이 따라 바뀐다. 보정하지 않으면 멀쩡한 부품이 불합격한다(아래 예).",
+     "**보증 압력 유지** — 정해진 압력에서 정해진 시간 유지한 뒤 변형·누설을 본다.[9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "압력 강하 누설 — 온도 0.1도가 판정을 바꾼다",
+     "body": "250㎤ 공간을 약 3,000psi 로 잠가 10분 뒤 압력이 1.8psi 떨어졌고 온도도 0.1도 내렸습니다(가상의 값). 누설 식은 시험 장비 제조사 자료[14], 온도 보정은 이상 기체 식입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "V_cc = 250.0               # 시험 공간 부피, cm3\nt_s = 600.0\np0, T0 = 3014.7, 295.15    # 시작: 절대 압력 psia, 온도 K\np1, T1 = 3012.9, 295.05    # 끝 — 온도가 0.1도 내려갔다\nlimit_sccm = 1.5           # 합격 기준(가상의 값)\n\nraw = p0 - p1                         # 온도를 무시한 압력 강하\np1_at_T0 = p1 * T0 / T1               # 끝 압력을 시작 온도로 되돌림(이상 기체)\nreal = p0 - p1_at_T0\nlr = lambda dp: V_cc * dp * 60 / (t_s * 14.7)\nfor name, dp in ((\"온도 무시\", raw), (\"온도 보정\", real)):\n    r = lr(dp)\n    print(f\"{name}: ΔP {dp:.2f} psi → {r:.3f} sccm  {'합격' if r <= limit_sccm else '불합격'}\")\n# 온도 무시: ΔP 1.80 psi → 3.061 sccm  불합격\n# 온도 보정: ΔP 0.78 psi → 1.325 sccm  합격"
+    }
+   ],
+   "how_far": "학생 팀에서 가압 계통을 물로 보증 시험하고 비눗물·압력 강하로 누설을 확인해 봤다면 출발선입니다. {추론} 면접에서는 '왜 그 압력·그 시간인가'를 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    9,
+    14,
+    15
+   ],
+   "study": [
+    "pfeiffer-leak",
+    "cts-leak",
+    "aerospace-tr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience designing, documenting, building, and operating test tooling, fixtures, ground support equipment, or other test equipment.",
+   "short": "시험 장비를 설계·문서화·제작·운용까지 한 바퀴 돌려 본 사람.",
+   "why": "업무 넷째 줄 그대로입니다 — 지그·지상 장비·자동 시험대를 직접 만든다.[1] 같은 회사 부품 시험 조직은 그래서 CAD·해석·제작·프로젝트 관리를 다 해야 한다고 적었습니다.[2]",
+   "how_far": "규모보다 **한 사람이 처음부터 끝까지** 해 봤는지가 중요합니다. 도면을 남기고 다른 사람이 그 장비를 돌릴 수 있게 문서를 썼으면 좋습니다. {추론}",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "nasa-pvs",
+    "roark"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience writing test plans and procedures, setting pass/fail criteria, and making go/no-go calls.",
+   "short": "시험 계획·절차를 쓰고 합격선을 정하고, '진행/중단'을 직접 결정해 본 사람.",
+   "why": "팀 소개가 '분명한 진행 또는 중단 판정을 내린다'고 적었습니다.[1] 판정은 시험 결과를 받는 쪽이 아니라 이 자리가 냅니다.[1]",
+   "actually": {
+    "items": [
+     "**합격선** — 요건 숫자 + 측정 불확도를 고려한 여유. 측정값이 합격선에 붙어 있으면 불확도가 판정을 바꾼다.[18]",
+     "**중단 기준** — 시험 중에 이 값이 넘으면 즉시 멈춘다. 미리 적어 둔다.",
+     "**판정 기록** — 왜 진행했나/멈췄나를 데이터와 함께 남긴다.[24]"
+    ]
+   },
+   "how_far": "학생 팀 시험에서 '오늘은 쏘지 않는다'를 데이터로 결정해 본 경험이 좋은 예입니다. {추론}",
+   "refs": [
+    1,
+    18,
+    24
+   ],
+   "study": [
+    "nist-tn1297",
+    "gevs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with high-pressure fluids, cryogenics, valves, regulators, actuators, or other propulsion components.",
+   "short": "고압 유체·극저온·밸브·조절기·구동기 같은 추진 부품을 다뤄 본 사람.",
+   "why": "이 팀이 맡는 부품 목록 그 자체입니다 — 밸브·조절기·구동기·점화 장치·센서.[1] 랩터는 액체산소와 액체메탄을 쓰므로 부품이 극저온에서 움직여야 합니다.[4]",
+   "actually": {
+    "items": [
+     "**극저온** — 액체질소는 기체가 되면 부피가 약 694배로 불어난다. 좁은 곳에서 새면 산소를 밀어내고, 잠긴 배관에서는 압력이 치솟는다.[25]",
+     "**밸브 밀봉** — 상온에서 괜찮던 밀봉이 극저온에서 수축해 샐 수 있다. 그래서 공개 기준은 가장 차갑고 뜨거운 조건에서 밀봉 누설을 재게 한다.[9]",
+     "**조절기** — 입구 압력이 변해도 출구를 일정하게. 잠김(lockup) 압력과 응답을 잰다.[9]",
+     "**구동기** — 명령을 받고 밸브를 얼마나 빨리, 정확히 움직이나.[9]"
+    ]
+   },
+   "how_far": "모두 해 봤을 필요는 없습니다('또는'). 하나라도 **실제로 다뤄 위험과 측정 방법을 아는** 사람이 맞습니다. {추론}",
+   "refs": [
+    1,
+    4,
+    9,
+    25
+   ],
+   "study": [
+    "huzel-huang",
+    "sutton-rpe",
+    "nist-webbook",
+    "crane-tp410"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with test instrumentation and control, and with reading and interpreting fluid schematics, electrical schematics, and engineering drawings.",
+   "short": "계측·제어 장비를 다뤄 봤고, 배관도·전기 회로도·도면을 읽을 수 있는 사람.",
+   "why": "업무 여섯째 줄(계측·측정 전문가)의 경험판입니다.[1] 시험 배치는 배관도로, 센서·밸브 배선은 회로도로, 부품 치수·공차는 도면으로 주고받습니다.[19][20][21]",
+   "actually": {
+    "items": [
+     "**배관도** — 밸브·조절기·체크 밸브·압력 센서 기호와 흐름 방향. 국제 기호는 ISO 1219-1 이다.[19]",
+     "**전기 회로도** — 전원·릴레이·센서 배선 기호(IEEE 315).[20]",
+     "**도면** — 치수와 기하 공차(ASME Y14.5). 지그를 만들거나 부품을 물릴 때 필요하다.[21]",
+     "**제어** — 데이터 수집 장치로 센서를 읽고 디지털 출력으로 밸브를 연다.[22]"
+    ]
+   },
+   "how_far": "기호를 외우는 것보다 **배관도 한 장을 보고 시험 순서(어느 밸브를 언제 여나)를 말할 수 있으면** 됩니다. {추론}",
+   "refs": [
+    1,
+    19,
+    20,
+    21,
+    22
+   ],
+   "study": [
+    "iso1219",
+    "asme-y145",
+    "ni-pressure"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience developing test software or automation in Python or a similar language.",
+   "short": "Python 등으로 시험 소프트웨어·자동화를 짜 본 사람. 센서 읽기·밸브 조작·판정까지.",
+   "why": "업무 첫 줄이 '남은 것은 단순화하고 자동화한다'로 끝나고[1], 같은 회사 부품 시험 조직은 비행 하드웨어 생산에 필요한 자동 시험 시스템을 직접 개발합니다.[2] 생산 인수 시험은 같은 시험을 부품마다 되풀이하므로 사람이 손으로 하면 느리고 틀립니다. {추론}",
+   "actually": {
+    "items": [
+     "**데이터 수집** — DAQ 장치 채널을 Python 으로 읽고 쓴다(NI 는 공식 Python 라이브러리를 낸다).[22]",
+     "**시퀀스** — 가압 → 유지 → 판정 → 배기를 정해진 순서로, 중단 조건을 계속 보며.",
+     "**판정과 보고** — 합격선과 비교해 결과 파일·그래프를 자동으로 남긴다.",
+     "**데이터 검사** — 위 예처럼 센서 멈춤·갈라짐을 먼저 거른다."
+    ]
+   },
+   "level": {
+    "basic": "변수·반복·함수 · 파일 읽고 쓰기(CSV) · 리스트·딕셔너리",
+    "work": "장비 라이브러리(nidaqmx 등)로 읽고 쓰기 · 상태에 따라 순서 진행 · 예외 처리로 안전하게 멈추기 · 그래프",
+    "team": "안전 중단을 소프트웨어가 놓치지 않게 설계 · 생산 시험을 여러 부품에 같은 결과로 반복 · 결과 기록 남기기 {추론}"
+   },
+   "how_far": "소프트웨어 엔지니어 수준이 아니라 **자기 시험을 자동으로 돌리고 결과를 판정하는 스크립트**를 짤 수 있으면 됩니다. {추론} 공고는 'Python 또는 비슷한 언어'라고 했습니다.[1]",
+   "refs": [
+    1,
+    2,
+    22
+   ],
+   "study": [
+    "py-tutorial",
+    "nidaqmx"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting anomaly and failure investigations on hardware.",
+   "short": "하드웨어 이상·고장 조사를 도와 본 사람.",
+   "why": "업무 마지막 줄(원인 조사를 이끈다)의 경험판입니다.[1] 회사의 비행 보고서마다 고장 원인을 지상 시험으로 재현하는 과정이 나옵니다.[6][7]",
+   "how_far": "이끈 경험이 아니라 '도운' 경험이면 됩니다.[1] 데이터를 모으고, 재현 시험을 돌리고, 원인 후보를 지워 나간 이야기를 할 수 있으면 좋습니다. {추론}",
+   "refs": [
+    1,
+    6,
+    7
+   ],
+   "study": [
+    "aero-rci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of fluid systems, solid mechanics, and/or electrical systems, including electro-mechanical devices such as valves, regulators, actuators, and sensors.",
+   "short": "유체·고체역학·전기 기초로 밸브·조절기·구동기·센서가 왜 그렇게 움직이는지 아는 사람.",
+   "why": "시험 결과를 읽으려면 부품이 어떻게 동작해야 하는지 알아야 합니다. 같은 회사 부품 시험 조직은 전기·기계·유체·제어를 다 알아야 한다고 적었습니다.[2]",
+   "actually": {
+    "items": [
+     "**유체** — 관·밸브에서 압력이 얼마나 떨어지나, 유량 계수. 시험 배관 크기를 정할 때 쓴다. {추론}",
+     "**고체역학** — 압력을 받는 관·몸체의 응력, 보증 압력에서 변형되지 않는지.[9]",
+     "**전기** — 솔레노이드 밸브 코일 전류, 센서 브리지 회로.[16][35]"
+    ]
+   },
+   "how_far": "'및/또는'이라 셋 다 깊을 필요는 없습니다.[1] 대학 기초 과목을 시험 데이터 해석에 쓸 수 있는 수준이면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    9,
+    16,
+    35
+   ],
+   "study": [
+    "crane-tp410",
+    "roark",
+    "ni-strain"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong written and verbal communication with design, build, test, and supplier teams.",
+   "short": "설계·제작·시험·공급사 사람들과 글·말로 정확히 주고받는 능력.",
+   "why": "이 자리는 부품·전장 책임 엔지니어, 공급사, 제조, 부품 시험 조직과 함께 일합니다.[1] 시험 결과를 '보관용 문서'로 넘기고, 반복 고장을 담당 팀에 데이터와 함께 넘깁니다.[1]",
+   "how_far": "한 장짜리 시험 보고서에 '무엇을, 왜, 결과, 판정, 다음 할 일'을 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "nasa-se-hb"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Master’s degree or additional professional experience in mechanical or aerospace engineering.",
+   "short": "기계·항공 석사나 그만큼의 추가 경력이 있으면 더 좋다.",
+   "why": "공고는 Level 1·Level 2 두 단계의 기본급 범위를 적었습니다.[1] 단계와 기본급은 지식·기술·학력·경력으로 정한다고 했으므로, 석사·경력은 단계에 영향을 줄 수 있습니다.[1]",
+   "how_far": "필수가 아닌 우대입니다. 학사 + 학생 팀 하드웨어 경험으로도 기본 요건은 채웁니다.[1]",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "학생 로켓 팀에서 가압 계통·엔진 시험대를 직접 만들고 돌려 본 사람[1]",
+   "센서 값을 그대로 믿지 않고 먼저 의심하는 사람[1]",
+   "책상보다 시험대 앞이 편한 기계·항공·전기 전공자[1]",
+   "반복 작업을 보면 Python 으로 자동화하고 싶어지는 사람[1][2]"
+  ],
+  "hard": [
+   "ITAR 때문에 미국 시민·영주권자·난민·망명자만 지원할 수 있다[1][27]",
+   "고압가스·극저온을 직접 다루는 위험한 일이다[1][12]",
+   "연장·주말 근무와 시험장·발사장 출장이 있다[1]",
+   "소프트웨어 개발 자리가 아니다 — 코드는 시험을 위한 도구다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "보증 압력 시험과 누설 시험은 무엇이 다르고, 왜 그 순서인가요?",
+   "a": "구조가 견디나 대 밀봉이 막나. 공개 기준은 보증 압력 → MEOP 누설 → 작동 순.[9]"
+  },
+  {
+   "q": "같은 부품을 질소로 보증 시험하면 안 되나요?",
+   "a": "기체에 쌓이는 에너지가 물보다 수백 배 — 위험 평가와 차폐.[12]"
+  },
+  {
+   "q": "압력 강하 누설 시험이 불합격인데 부품이 멀쩡할 수 있나요?",
+   "a": "온도 변화, 센서 오차, 시험 쪽 이음 누설부터 확인.[14][18]"
+  },
+  {
+   "q": "두 압력 센서 값이 다르면 어느 쪽을 믿나요?",
+   "a": "교정 기록, 응답 모양, 멈춘 값, 세 번째 기준으로 확인.[16][18]"
+  },
+  {
+   "q": "같은 밸브가 시험장에서 두 번 샜습니다. 무엇을 하나요?",
+   "a": "부품·데이터 보존 → 원인 후보 → 재현 → 설계·제작·공급사로 데이터와 함께.[1][23]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Propulsion Test Engineer (Raptor Components) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8900987002?gh_jid=8900987002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "Greenhouse 공개 API 로 원문 확인(12-12 갱신) — 팀 소개·업무 8·자격 2·우대 10·추가 요건 3, 기본급 Level 1·2, 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Test Engineer, Propulsion Components (Starship) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8716101002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "부품 시험 조직 소개 — 개발 → 인증 → 생산 인수 → 고장 조사, 자동 시험 시스템 개발, 위험 시험 안전, 랩터의 고압 유체·밸브·터보펌프·인젝터. 기본급 L1 $100k~130k · L2 $115k~160k"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · New Graduate Engineer, Propulsion (Raptor) (Hawthorne, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957363002",
+   "kind": "posting",
+   "note": "랩터 신입 — 하드웨어 제작 경험 우대, 기본급 Level 1 $100,000~$130,000(다른 풀이에서 확인한 기록)"
+  },
+  {
+   "n": 4,
+   "title": "Wikipedia · SpaceX Raptor",
+   "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor",
+   "kind": "reference",
+   "note": "전유량 다단 연소, 액체산소·메탄, 맥그리거 시험, 스타십·슈퍼헤비에 쓰임"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX · New Year. New Ship. New Lessons. (7번째 비행 보고서)",
+   "url": "https://www.spacex.com/updates#flight-7-report",
+   "kind": "company",
+   "date": "2025-02-24",
+   "note": "시험보다 몇 배 센 진동 → 추진 계통 하드웨어 응력 → 누설(같은 회사 다른 풀이에서 읽은 기록)"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Fly. Learn. Repeat. (8번째 비행 보고서)",
+   "url": "https://www.spacex.com/updates#flight-8-report",
+   "kind": "company",
+   "date": "2025-05-22",
+   "note": "중앙 랩터 하드웨어 고장 → 추진제 혼합·점화. 맥그리거 장시간 연소 100회 넘게(다른 풀이에서 읽은 기록)"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX · Flight 9 and Ship 36 Report",
+   "url": "https://www.spacex.com/updates#flight-9-report",
+   "kind": "company",
+   "date": "2025-08-15",
+   "note": "가압 디퓨저 고장 재현·재설계·수명 10배 검증, Ship 36 COPV 손상 → 압력 낮춤·인수 기준·새 비파괴 검사(다른 풀이에서 읽은 기록)"
+  },
+  {
+   "n": 8,
+   "title": "Everyday Astronaut · Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "kind": "company",
+   "date": "2021-08-04",
+   "note": "회사 대표 인터뷰 — 5단계(요구 사항 덜 어리석게·지우기·단순화·주기 단축·자동화). 다른 풀이에서 대본을 다 읽은 기록을 다시 씀(이번 회차에 새로 받지 않음)"
+  },
+  {
+   "n": 9,
+   "title": "The Aerospace Corporation · TR-RS-2023-00005 Design and Test Requirements for Space Flight Pressurized Systems",
+   "url": "https://aerospace.org/sites/default/files/2025-04/TR-RS-2023-00005%20-%20Design%20and%20Test%20Requirements%20for%20Space%20Flight%20Pressurized%20Systems.pdf",
+   "kind": "reference",
+   "date": "2023",
+   "note": "공개 배포. 정의(MEOP·보증 압력·인수·인증), 4.4 시험 요건 — 보증 압력 → MEOP 누설 → 작동 순, 누설 시험 유체, 밀봉은 온도 끝에서, 조절기·밸브 기능 확인. 이번 회차에 PDF 를 읽음"
+  },
+  {
+   "n": 10,
+   "title": "NASA GSFC-STD-7000 · General Environmental Verification Standard (GEVS)",
+   "url": "https://standards.nasa.gov/standard/GSFC/GSFC-STD-7000",
+   "kind": "reference",
+   "note": "개발·인증·인수 시험 수준"
+  },
+  {
+   "n": 11,
+   "title": "Vibration Research · GEVS 부품 임의 진동 시험 예",
+   "url": "https://vibrationresearch.com/?p=20548",
+   "kind": "reference",
+   "note": "GSFC-STD-7000B 표 2.4-3 곡선 재현(20~2000Hz, 14.1 Grms)"
+  },
+  {
+   "n": 12,
+   "title": "NIST NCNR · Pressure Vessel Stored Energy Limit Calculation",
+   "url": "https://www.nist.gov/document/ncnr-pressure-vessel-stored-energy-limit-calculationpdf",
+   "kind": "reference",
+   "note": "기체 단열 팽창 에너지 식, 액체는 ½·압축률·P²·V, 기준 1,356J·16,270J. 이번 회차에 PDF 를 읽음"
+  },
+  {
+   "n": 13,
+   "title": "NASA-STD-8719.17 · NASA Requirements for Ground-Based Pressure Vessels and Pressurized Systems",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917",
+   "kind": "reference",
+   "note": "지상 압력 용기·가압 계통 기준"
+  },
+  {
+   "n": 14,
+   "title": "Cincinnati Test Systems · Leak Rate Calculator & Formula",
+   "url": "https://cincinnati-test.com/leak-rate-calculator",
+   "kind": "reference",
+   "note": "압력 강하 누설량 LR = V·ΔP·60 / (t·14.7), V ㎤·ΔP psi·t 초 → 분당 표준 ㎤(제조사 자료)"
+  },
+  {
+   "n": 15,
+   "title": "Pfeiffer Vacuum Know-how Book · Leak detection with helium",
+   "url": "https://know-how-book.pfeiffer-vacuum.com/en/leak-detection/application-notes/leak-detection-with-helium/index.html",
+   "kind": "reference",
+   "note": "헬륨 누설 탐지, 표준 누설로 교정"
+  },
+  {
+   "n": 16,
+   "title": "NI · Measuring Pressure with Bridge-Based and Other Pressure Sensors",
+   "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-pressure-with-bridge-based-and-other-pressure-sensors.html",
+   "kind": "reference",
+   "note": "절대·게이지·차압, 박막 스트레인 게이지형 700MPa 까지, 압전형은 아주 빠른 변화, 비조절형 브리지는 여기·증폭·보정 필요"
+  },
+  {
+   "n": 17,
+   "title": "NI · 열전쌍, RTD, 써미스터로 온도 측정하기",
+   "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "NIST Technical Note 1297 · Guidelines for Evaluating and Expressing the Uncertainty of NIST Measurement Results",
+   "url": "https://www.nist.gov/pml/nist-technical-note-1297",
+   "kind": "reference",
+   "note": "A형·B형 평가, 합성 표준 불확도, 확장 불확도 k=2"
+  },
+  {
+   "n": 19,
+   "title": "ISO 1219-1:2012 · Fluid power systems and components — Graphical symbols and circuit diagrams",
+   "url": "https://www.iso.org/standard/60184.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "IEEE 315-1975 · Graphic Symbols for Electrical and Electronics Diagrams",
+   "url": "https://standards.ieee.org/ieee/315/515",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "ASME · Y14.5-2018 Dimensioning and Tolerancing",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing/2018/pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "nidaqmx Python 문서",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "kind": "reference",
+   "note": "NI 데이터 수집 장치를 Python 으로 읽고 쓰는 공식 라이브러리"
+  },
+  {
+   "n": 23,
+   "title": "The Aerospace Corporation · Root Cause Investigation Best Practices Guide (MAIW 2014)",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "kind": "reference",
+   "date": "2014-05",
+   "note": "초기 조치·원인 분석·시정 조치, 5 Whys·생선뼈·고장 나무, 그럴듯한 원인으로 건너뛰기가 큰 함정"
+  },
+  {
+   "n": 24,
+   "title": "NASA-HDBK-8739.18 · Procedural Handbook for Problems, Nonconformances, and Anomalies",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873918",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "University of Nevada, Reno EHS · 화학 위생 계획 8장 — 극저온 액체와 압축 가스",
+   "url": "https://www.unr.edu/ehs/policies-manuals/chemical-hygiene-plan/chapter-8",
+   "kind": "reference",
+   "note": "액체질소 팽창비 1:694"
+  },
+  {
+   "n": 26,
+   "title": "eCFR · 29 CFR 1910.146 Permit-required confined spaces",
+   "url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-XVII/part-1910/subpart-J/section-1910.146",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 28,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 30,
+   "title": "California Labor Code § 432.3",
+   "url": "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=LAB&sectionNum=432.3",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위를 적는다"
+  },
+  {
+   "n": 31,
+   "title": "SEC EDGAR · Space Exploration Technologies Corp. Form D",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001181412/000118141222000001/0001181412-22-000001-index.html",
+   "kind": "company",
+   "date": "2022",
+   "note": "주소 1 Rocket Road, Hawthorne, California 90250"
+  },
+  {
+   "n": 32,
+   "title": "The Center for Land Use Interpretation · Space X Headquarters, California",
+   "url": "https://clui.org/ludb/site/space-x-headquarters",
+   "kind": "reference",
+   "note": "호손 공항 동쪽 끝 건물 무리 — 주 연구개발·생산 단지"
+  },
+  {
+   "n": 33,
+   "title": "미국 노동통계국 · Occupational Outlook Handbook — Aerospace Engineers",
+   "url": "https://www.bls.gov/ooh/architecture-and-engineering/aerospace-engineers.htm",
+   "kind": "reference",
+   "note": "2024년 5월 중앙값 $134,830"
+  },
+  {
+   "n": 34,
+   "title": "Wikipedia · Nyquist–Shannon sampling theorem",
+   "url": "https://en.wikipedia.org/wiki/Nyquist%E2%80%93Shannon_sampling_theorem",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "NI · Measuring Strain with Strain Gages",
+   "url": "https://www.ni.com/white-paper/document/tut-7130",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "Raptor Components 팀 자체의 발표·글은 찾지 못했습니다. 회사 근거는 이 공고, 같은 회사 부품 시험 조직 공고, 회사의 비행 보고서이고, 시험 방법·기준은 우주업계 공개 기준(Aerospace Corporation·NASA)과 측정 장비 제조사 자료로 '보통 이런 것'을 보였습니다. 'firespin' 같은 회사 내부 부품 이름은 공개 설명이 없어 풀지 않았습니다. 예시 숫자는 모두 가상의 값입니다.",
+ "resources": [
+  {
+   "id": "starbase-tour",
+   "title": "Starbase Tour with Elon Musk [PART 1 // Summer 2021]",
+   "by": "Everyday Astronaut · YouTube",
+   "kind": "video",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.youtube.com/watch?v=t705r8ICkRw",
+   "why": "업무 첫 줄 '요건을 의심하고 단순화·자동화'가 어디서 왔는지 회사 대표의 말로 듣는다."
+  },
+  {
+   "id": "aerospace-tr",
+   "title": "TR-RS-2023-00005 Design and Test Requirements for Space Flight Pressurized Systems",
+   "by": "The Aerospace Corporation · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aerospace.org/sites/default/files/2025-04/TR-RS-2023-00005%20-%20Design%20and%20Test%20Requirements%20for%20Space%20Flight%20Pressurized%20Systems.pdf",
+   "why": "보증 압력·누설·작동 시험의 순서와 뜻, MEOP 정의가 30쪽 남짓에 있다. 업무 둘째 줄과 우대 첫 줄의 교과서."
+  },
+  {
+   "id": "gevs",
+   "title": "GSFC-STD-7000 General Environmental Verification Standard (GEVS)",
+   "by": "NASA Goddard",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/standard/GSFC/GSFC-STD-7000",
+   "why": "개발·인증·인수 시험의 수준 차이와 진동·열 시험 조건. '인증·인수 기준을 세운다' 줄."
+  },
+  {
+   "id": "smc016",
+   "title": "SMC-S-016 — Test Requirements for Launch, Upper-Stage, and Space Vehicles",
+   "by": "미 공군 우주미사일체계센터 · 2014",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://everyspec.com/USAF/USAF-SMC/SMC-S-016_05SEP2014_51608/",
+   "why": "발사체 부품의 인증·인수 시험 종류와 수준. 시험 계획서에 무엇을 적어야 하나."
+  },
+  {
+   "id": "nist-ncnr",
+   "title": "NCNR Pressure Vessel Stored Energy Limit Calculation",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/document/ncnr-pressure-vessel-stored-energy-limit-calculationpdf",
+   "why": "두 쪽. 압력 기체·액체에 쌓인 에너지 식과 타이어·가스통 비교표. 위험 시험을 숫자로 설명하는 첫걸음."
+  },
+  {
+   "id": "nasa-pvs",
+   "title": "NASA-STD-8719.17 NASA Requirements for Ground-Based Pressure Vessels and Pressurized Systems",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-STD-871917",
+   "why": "시험장 쪽 압력 장비(지상 지원 장비)를 어떻게 인증하고 점검하는지. 시험 장비 설계 줄."
+  },
+  {
+   "id": "pfeiffer-leak",
+   "title": "Leak Detection Compendium",
+   "by": "Pfeiffer Vacuum",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://webportal.pfeiffer-vacuum.com/api/empolis/resource/environment/project1_p/documents/pfeifferSharepointProd/10398-leak-detection-compendium-pfeiffer-vacuum.pdf",
+   "why": "누설 단위·압력 상승법·헬륨 탐지를 한 권으로. 누설 시험 우대 줄."
+  },
+  {
+   "id": "cts-leak",
+   "title": "Leak Rate Calculator & Formula",
+   "by": "Cincinnati Test Systems",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cincinnati-test.com/leak-rate-calculator",
+   "why": "압력 강하를 누설량으로 바꾸는 식 한 줄. 예시 코드의 출발점."
+  },
+  {
+   "id": "ni-pressure",
+   "title": "Measuring Pressure with Bridge-Based and Other Pressure Sensors",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-pressure-with-bridge-based-and-other-pressure-sensors.html",
+   "why": "압력 센서 종류와 고르는 법, 신호 조절. '센서를 고른다' 줄."
+  },
+  {
+   "id": "ni-temp",
+   "title": "열전쌍, RTD, 써미스터로 온도 측정하기",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/ko/shop/data-acquisition/sensor-fundamentals/measuring-temperature-with-thermocouples-rtds-and-thermistors.html",
+   "why": "온도 센서를 한국어로. 온도 시험과 누설 시험 온도 보정의 기초."
+  },
+  {
+   "id": "ni-strain",
+   "title": "Measuring Strain with Strain Gages",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.ni.com/white-paper/document/tut-7130",
+   "why": "스트레인 게이지와 브리지 회로 — 압력 센서 속 원리이자 구조 시험 측정."
+  },
+  {
+   "id": "nist-tn1297",
+   "title": "NIST Technical Note 1297 — Uncertainty of Measurement Results",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.nist.gov/pml/nist-technical-note-1297",
+   "why": "측정값에 '±얼마'를 붙이는 법. 합격선 근처의 판정을 설명하려면 필요하다."
+  },
+  {
+   "id": "iso1219",
+   "title": "ISO 1219-1 Fluid power — Graphical symbols and circuit diagrams",
+   "by": "ISO · 2012",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.iso.org/standard/60184.html",
+   "why": "배관도 기호의 국제 표준. 유료라 표준 미리보기·교재로 기호를 익힌다."
+  },
+  {
+   "id": "asme-y145",
+   "title": "ASME Y14.5-2018 Dimensioning and Tolerancing",
+   "by": "ASME · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.asme.org/codes-standards/find-codes-standards/y14-5-dimensioning-tolerancing/2018/pdf",
+   "why": "도면의 치수·기하 공차 기호 원본. 지그 도면을 그리고 읽을 때."
+  },
+  {
+   "id": "nidaqmx",
+   "title": "nidaqmx Python 문서",
+   "by": "NI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://nidaqmx-python.readthedocs.io/en/latest/",
+   "why": "센서 채널을 Python 으로 읽고 밸브·릴레이를 켜는 공식 예제. 시험 자동화 우대 줄."
+  },
+  {
+   "id": "py-tutorial",
+   "title": "Python 자습서",
+   "by": "Python 공식 문서(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.python.org/ko/3/tutorial/",
+   "why": "시험 스크립트에 필요한 문법(함수·파일·예외 처리)을 한국어로."
+  },
+  {
+   "id": "aero-rci",
+   "title": "Root Cause Investigation Best Practices Guide (MAIW 2014 발표)",
+   "by": "The Aerospace Corporation",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://aerospace.org/sites/default/files/maiw/TOR-2014-02163.pdf",
+   "why": "우주업계 원인 조사 순서와 기법(5 Whys·생선뼈·고장 나무). 원인 조사 업무 줄."
+  },
+  {
+   "id": "nasa-hdbk-873918",
+   "title": "NASA-HDBK-8739.18 — Problems, Nonconformances, and Anomalies",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://standards.nasa.gov/standard/NASA/NASA-HDBK-873918",
+   "why": "이상·부적합을 보고하고 처리하는 절차. 시정 조치를 '닫는' 법."
+  },
+  {
+   "id": "nasa-se-hb",
+   "title": "NASA Systems Engineering Handbook",
+   "by": "NASA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nasa.gov/reference/systems-engineering-handbook/",
+   "why": "요건 → 검증 계획 → 시험 → 기록의 흐름. 시험 계획·절차서·일정 줄의 바탕."
+  },
+  {
+   "id": "sutton-rpe",
+   "title": "Rocket Propulsion Elements (9th ed.)",
+   "by": "George P. Sutton · Oscar Biblarz · Wiley · 2016",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/Rocket+Propulsion+Elements%2C+9th+Edition-p-9781118753651",
+   "why": "액체 로켓의 밸브·조절기·가압 계통·엔진 시험을 다루는 표준 교과서. 추진 부품 우대 줄."
+  },
+  {
+   "id": "huzel-huang",
+   "title": "Modern Engineering for Design of Liquid-Propellant Rocket Engines",
+   "by": "Dieter K. Huzel · David H. Huang · AIAA · 1992",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://mitpressbookstore.mit.edu/book/9781563470134",
+   "why": "밸브·조절기·가압 계통 설계를 손 계산으로. 부품이 어떻게 동작해야 하는지 알고 시험하려면."
+  },
+  {
+   "id": "kr-liquid-rocket",
+   "title": "액체로켓엔진",
+   "by": "김철웅 · 경문사 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%95%A1%EC%B2%B4%EB%A1%9C%EC%BC%93%EC%97%94%EC%A7%84%20%EA%B9%80%EC%B2%A0%EC%9B%85",
+   "why": "액체 로켓 엔진과 추진제 공급 계통을 한국어로 먼저 잡는다."
+  },
+  {
+   "id": "nist-webbook",
+   "title": "NIST Chemistry WebBook — Thermophysical Properties of Fluid Systems",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://webbook.nist.gov/chemistry/fluid/",
+   "why": "질소·헬륨·산소·메탄의 밀도·끓는점을 찾아 시험 계산에 넣는다."
+  },
+  {
+   "id": "crane-tp410",
+   "title": "Flow of Fluids Through Valves, Fittings and Pipe (TP-410)",
+   "by": "Crane Co.",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://cranecpe.com/brand/tp410/",
+   "why": "밸브·관의 압력 손실과 유량 계수 손 계산. 시험 배관을 꾸릴 때."
+  },
+  {
+   "id": "roark",
+   "title": "Roark's Formulas for Stress and Strain (9판)",
+   "by": "Richard G. Budynas · Ali M. Sadegh · McGraw-Hill · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.mheducation.com/highered/mhp/product/roark-s-formulas-stress-strain-9e.html",
+   "why": "지그·압력 부품의 응력을 공식으로 빠르게. 시험 장비 설계 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "추진 부품과 시험의 뜻",
+   "time": "2주",
+   "goal": "밸브·조절기·구동기가 무엇을 하는지, 보증 압력·누설·작동·인증·인수 시험이 각각 무엇을 증명하는지 말로 설명할 수 있다.",
+   "resources": [
+    "kr-liquid-rocket",
+    "aerospace-tr",
+    "gevs",
+    "starbase-tour"
+   ],
+   "task": "가상의 헬륨 조절기 하나를 정하고(입구 300bar → 출구 30bar), 개발·인증·인수 시험 목록을 표로 만든다. 시험마다 '무엇을 증명하나'를 한 줄씩 쓴다."
+  },
+  {
+   "title": "안전과 에너지",
+   "time": "1주",
+   "goal": "시험 압력·부피로 쌓인 에너지를 계산하고, 물/기체 중 무엇으로 시험할지 근거를 댈 수 있다.",
+   "resources": [
+    "nist-ncnr",
+    "nasa-pvs",
+    "nist-webbook"
+   ],
+   "task": "1단계 조절기의 시험 공간 부피를 가정해 질소·헬륨·물로 보증 시험할 때의 에너지를 파이썬으로 계산하고, 차폐·원격 조작 같은 안전 조치를 한 장으로 적는다."
+  },
+  {
+   "title": "센서와 데이터 품질",
+   "time": "2~3주",
+   "goal": "시험에 맞는 압력·온도 센서를 고르고, 측정 불확도와 데이터 이상(멈춤·갈라짐·튐)을 잡을 수 있다.",
+   "resources": [
+    "ni-pressure",
+    "ni-temp",
+    "ni-strain",
+    "nist-tn1297"
+   ],
+   "task": "조절기 시험의 센서 목록(종류·범위·샘플링 속도)을 정하고, 가상 시험 데이터 CSV 에 멈춘 센서·튀는 값을 일부러 넣은 뒤 이를 찾아내는 검사 스크립트를 만든다."
+  },
+  {
+   "title": "시험 자동화",
+   "time": "2~3주",
+   "goal": "가압 → 유지 → 판정 → 배기를 Python 으로 순서대로 돌리고 중단 조건과 결과 기록을 남길 수 있다.",
+   "resources": [
+    "py-tutorial",
+    "nidaqmx",
+    "cts-leak",
+    "pfeiffer-leak"
+   ],
+   "task": "실제 장비 없이 압력이 시간에 따라 떨어지는 가짜 센서 클래스를 만들고, 압력 강하 누설 시험 시퀀스(온도 보정 포함)를 돌려 합격/불합격과 그래프를 파일로 남긴다. 과압이면 즉시 멈추게 한다."
+  },
+  {
+   "title": "계획서·절차서·원인 조사",
+   "time": "2주",
+   "goal": "시험 계획서·절차서를 쓰고, 불합격이 나면 원인 조사 보고서를 쓸 수 있다.",
+   "resources": [
+    "nasa-se-hb",
+    "iso1219",
+    "aero-rci",
+    "nasa-hdbk-873918"
+   ],
+   "task": "조절기 시험의 배관도(기호 사용)와 단계별 절차서를 쓰고, 4단계에서 일부러 낸 불합격을 생선뼈 그림 → 재현 시험 계획 → 시정 조치까지 한 장 보고서로 정리한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 기본급 **Level 1 연 $100,000~$130,000 · Level 2 연 $115,000~$160,000** — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 Level 1",
+    "value": "연 $100,000 ~ $130,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "이 공고 Level 2",
+    "value": "연 $115,000 ~ $160,000",
+    "amount": 15813,
+    "basis": "공고 · 2026년",
+    "note": "막대는 하한 [1]"
+   },
+   {
+    "label": "Test Engineer, Propulsion Components (Starship) · 호손",
+    "value": "L1 연 $100,000 ~ $130,000 · L2 연 $115,000 ~ $160,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사 부품 시험 조직, 같은 범위. 막대는 L1 하한 [2]"
+   },
+   {
+    "label": "New Graduate Engineer, Propulsion (Raptor) · 호손",
+    "value": "L1 연 $100,000 ~ $130,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 엔진 신입 자리 [3]"
+   },
+   {
+    "label": "미국 항공우주 엔지니어 중앙값",
+    "value": "연 $134,830",
+    "amount": 18539,
+    "peer": true,
+    "basis": "미국 노동통계국(BLS) · 2024년 5월",
+    "note": "회사·지역·경력이 섞인 전국 값. 신입 초봉이 아니다. 막대는 1달러 1,375원 가정 [33]"
+   }
+  ],
+  "how": "캘리포니아 법이 직원 15명 이상 회사에 공고의 급여 범위를 적게 해서 숫자가 있다 [30]. 실제 단계와 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었고, 두 단계 범위가 겹친다 [1]. 기본급 외에 주식·장기 현금 보상·재량 보너스·직원 주식 할인 구매 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 비상장사라 회사 평균 급여 공시는 없고, BLS 중앙값은 경력이 섞인 전국 값이다 [33]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상, 재량 보너스 대상이 될 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k)"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 연 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아 휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12-12 갱신본) [1]. 금액·회사 부담 비율은 적혀 있지 않다."
+ },
+ "location": {
+  "name": "SpaceX 호손 사업장 (Hawthorne, 캘리포니아)",
+  "address": "1 Rocket Road, Hawthorne, California 90250, USA",
+  "postal": "90250",
+  "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Hawthorne%20CA",
+  "near": "호손 공항 동쪽 끝의 건물 무리 — 회사의 주 연구개발·생산 단지다 [32]",
+  "note": "공고 근무지는 'Hawthorne, CA'이고 주로 공장에서 일한다고 적었다 [1]. 주소는 회사가 SEC 에 낸 증권 발행 신고(Form D)의 주소다 [31]. 시험 자리가 단지 안 어느 건물인지는 확인하지 않았다 {추론}."
+ }
+}
