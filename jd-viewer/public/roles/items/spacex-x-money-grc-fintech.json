@@ -1,0 +1,1690 @@
+{
+ "id": "spacex-x-money-grc-fintech",
+ "company": "SpaceX",
+ "role": "Security Engineer, GRC Fintech & Financial Services",
+ "team": "SpaceXSI · 보안 GRC 팀 (X Money 규제 담당)",
+ "jobs": [
+  "ats-greenhouse:spacex:8946179002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "X 앱 안의 송금·결제·예금 서비스 **X Money** 가 카드 업계 기준(PCI DSS)과 미국 금융 규제(뉴욕 NYDFS·연방 FFIEC)를 지키고 있다는 것을 **사람 손이 아니라 코드와 자동 검사로** 늘 증명하게 만드는 자리입니다.[1]",
+  "env": "같은 날 GRC 공고가 넷(금융·연방·AI 거버넌스·영업 지원) 올라왔고 모두 Vanta 를 GRC 도구로 적었습니다.[1][3][4] X Money 는 2026년 7월 미국 전역으로 열렸고 뉴욕 송금업 면허는 신청만 접수된 상태입니다.[8][9]",
+  "oneline": "규정을 읽는 사람이 아니라 **규정을 검사 코드·통제·증거로 바꾸는 보안 엔지니어**. 감사인과 개발자 사이의 통역사이기도 합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Own and evolve financial services and payments compliance posture across PCI DSS, NYDFS (including 23 NYCRR 500), FFIEC guidance, and related banking/fintech regulatory expectations supporting X Money across relevant jurisdictions",
+   "short": "X Money 가 카드 기준·뉴욕 규제·연방 은행 감독 기준을 지금 얼마나 지키는지 책임지고 끌어올리는 일.",
+   "why": "X Money 는 송금·카드·예금을 다루는 서비스이고, 투자설명서는 결제 면허 취득과 자금세탁 방지·송금 법률을 주요 위험으로 적었습니다.[6] 2026년 7월 기준 41개 주와 DC 면허가 있지만 뉴욕은 없었고[8], 뉴욕 금융감독청(NYDFS) 주간 공보에 X Payments LLC 의 송금업 면허 신청 접수가 올라왔습니다.[9] 뉴욕 면허를 받으면 NYDFS 사이버보안 규정(23 NYCRR 500)의 적용 대상이 됩니다.[11]",
+   "actually": {
+    "intro": "세 기준이 각각 무엇을 요구하나 — 회사가 어떻게 나눠 맡는지는 공개되지 않았습니다.",
+    "items": [
+     "**PCI DSS**(카드 결제 업계 보안 기준) — 카드번호를 저장·처리·전송하는 모든 시스템에 12개 요구사항. 2024년 v4.0.1 이 나왔고, 새 요구사항 64개 중 51개가 2025-03-31부터 의무가 됐다.[16][17]",
+     "**23 NYCRR 500**(뉴욕 사이버보안 규정) — 해마다 4월 15일까지 대표와 CISO(최고정보보호책임자)가 서명한 준수 확인서 또는 미준수 인정서를 낸다. 사고는 판단 후 72시간, 랜섬 지급은 24시간 안에 신고.[12]",
+     "**FFIEC**(미국 은행 감독기관 협의체) — 은행 검사관이 보는 IT 검사 지침서. 자가진단 도구 CAT 는 2025-08-31에 내려가고 NIST CSF 2.0 등을 쓰라고 안내했다.[14][15]",
+     "**주마다 다른 송금업 규제** — 면허를 주별로 받으니 요구도 주별로 쌓인다.[8][33]"
+    ]
+   },
+   "how_far": "어떤 규제를 받을지는 법무·준법팀이 정합니다. 이 자리는 **그 규제가 요구하는 통제가 실제로 돌아가는지**를 맡습니다 — 「우리는 무엇을 지키고 있고 무엇이 비어 있나」를 표 하나로 답할 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    6,
+    8,
+    9,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    33
+   ],
+   "study": [
+    "pci-dss",
+    "nydfs-500",
+    "ffiec-handbook"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and maintain Compliance-as-Code capabilities — policy-as-code, automated control validation, continuous evidence collection, and monitoring integrated into CI/CD — so audit readiness scales with the business rather than depending on manual, point-in-time checks",
+   "short": "규정을 검사 코드로 바꿔 배포할 때마다 자동으로 돌리고, 감사 증거도 저절로 쌓이게 만드는 일.",
+   "why": "공고 첫 문단이 이 팀의 목표를 「신뢰를 자동화하는 시스템」, 통제를 나중에 붙이지 않고 플랫폼에 설계해 넣는 것이라고 적었습니다.[1] 같은 날 올라온 AI 거버넌스 GRC 공고도 같은 문장으로 체크리스트를 공학적 보증으로 바꾸라고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "**정책을 코드로** — 「CDE(카드 데이터 환경) 저장소는 암호화」 같은 규칙을 OPA(오픈 정책 엔진)의 Rego 나 Conftest 로 적어, 인프라 설정 파일이 올라올 때 검사한다.[22][23] 정책을 코드로 다루는 방법 전반은 O'Reilly 의 Policy as Code 가 정리했다.[51]",
+     "**클라우드 자동 점검** — AWS Security Hub 는 PCI DSS v4.0.1 에 맞춘 검사 묶음을 켜기만 하면 계정 전체를 계속 본다.[24]",
+     "**증거 자동 수집** — 검사 결과를 시각·자원·통제 번호와 함께 남겨, 감사 때 캡처를 다시 찍지 않는다.",
+     "**통제 목록을 기계가 읽는 형식으로** — NIST 의 OSCAL 은 통제·구현·평가 결과를 JSON·XML 로 주고받게 한다.[25]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "통제 두 개를 코드로 — 실패하면 배포를 멈춘다",
+     "body": "가상의 자원 세 개를 검사해 실패만 증거로 남깁니다(직접 돌린 출력). 실제로는 같은 규칙을 OPA·Conftest·Security Hub 로 겁니다.[22][24] 통제 이름은 PCI DSS 요구사항을 줄여 붙인 것입니다.[16]",
+     "lang": "python",
+     "code": "resources = [\n    {\"id\": \"s3://card-vault\", \"tags\": {\"pci\": \"cde\"}, \"encrypted\": True,  \"public\": False},\n    {\"id\": \"s3://exports\",    \"tags\": {\"pci\": \"cde\"}, \"encrypted\": False, \"public\": False},\n    {\"id\": \"s3://marketing\",  \"tags\": {},             \"encrypted\": False, \"public\": True},\n]\nCONTROLS = {\n    \"PCI-3.5 저장 카드번호 암호화\": lambda r: r[\"tags\"].get(\"pci\") != \"cde\" or r[\"encrypted\"],\n    \"PCI-1.4 CDE 는 공개 금지\":     lambda r: r[\"tags\"].get(\"pci\") != \"cde\" or not r[\"public\"],\n}\nevidence = [{\"control\": n, \"resource\": r[\"id\"], \"pass\": rule(r)}\n            for n, rule in CONTROLS.items() for r in resources]\nfails = [e for e in evidence if not e[\"pass\"]]\nprint(fails)\nprint(f\"{len(evidence)}건 검사, 실패 {len(fails)}건 -> 배포 {'중단' if fails else '통과'}\")\n# [{'control': 'PCI-3.5 저장 카드번호 암호화', 'resource': 's3://exports', 'pass': False}]\n# 6건 검사, 실패 1건 -> 배포 중단"
+    }
+   ],
+   "how_far": "규칙을 고르는 것(무엇이 통제인가)은 GRC 쪽 일이고, 검사를 CI/CD 에 거는 것은 플랫폼 팀과 같이 합니다. 최소선은 **규정 문장 하나를 검사 하나로 바꾸고, 그 결과가 감사 증거가 되게** 하는 것입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    16,
+    22,
+    23,
+    24,
+    25,
+    51
+   ],
+   "study": [
+    "policy-as-code",
+    "opa-docs",
+    "aws-sechub-pci"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate and extend GRC platforms (e.g., Vanta) as the backbone for control mapping, evidence management, and continuous compliance;\nintegrate with cloud, identity, logging, and engineering systems to reduce administrative bottlenecks",
+   "short": "Vanta 같은 GRC 도구에 클라우드·계정·로그를 이어, 통제와 증거를 한곳에서 늘 최신으로 보게 하는 일.",
+   "why": "SpaceXSI 의 GRC 공고 넷 중 셋(금융·AI 거버넌스·영업 지원)이 Vanta 를 이름으로 적었습니다.[1][3][4] AI 거버넌스 공고는 Vanta 를 통제·증거·감사 준비의 정본 기록 시스템이라고 불렀습니다.[3]",
+   "actually": {
+    "items": [
+     "Vanta 는 400개 넘는 도구에서 데이터를 끌어와 **매시간 자동 검사**를 돌리고, 결과를 감사 증거로 모은다고 소개한다.[21]",
+     "**통제 매핑** — 한 통제(예: 퇴사자 계정 24시간 안 회수)를 SOC 2·ISO 27001·PCI DSS 의 여러 항목에 한 번에 잇는다.[21]",
+     "**연동** — 클라우드(AWS·GCP), 계정(SSO), 로그, 이슈 트래커를 잇고, 자동 검사가 없는 곳은 API 로 직접 붙인다.[21]",
+     "Vanta 지원 목록에 PCI DSS·NYDFS 같은 금융 규정이 기본으로 다 있지는 않아, 사용자 정의 프레임워크로 만드는 일이 생긴다. {추론}"
+    ]
+   },
+   "how_far": "도구 구매·계약은 회사가 정했습니다. 이 자리는 **도구가 못 보는 곳을 API·스크립트로 이어 붙이는** 쪽이라, 도구 사용법보다 클라우드·계정 체계를 아는 것이 중요합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    21
+   ],
+   "study": [
+    "vanta-help",
+    "aws-sechub-pci"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Architects and Engineering Leads to bake compliance and privacy requirements;\ntranslate complex regulatory obligations into concrete technical implementations and auditor-ready narratives without slowing development",
+   "short": "규정 문장을 설계 단계에서 개발자가 바로 만들 수 있는 요구사항으로 바꾸고, 감사인이 읽을 설명문도 쓰는 일.",
+   "why": "공고는 통제를 나중에 붙이지 말고 플랫폼에 설계해 넣으라고 했습니다.[1] AI 거버넌스 공고도 설계 검토 초기에 규정을 넣고, 감사인을 만족시키는 통제 설명문을 쓰라고 같은 요구를 했습니다.[3]",
+   "actually": {
+    "items": [
+     "**규정 → 요구사항** — 「접속하는 모든 사람에 MFA」(NYDFS 500.12, 2025-11부터 전원)를 「관리 콘솔·VPN·고객 로그인 모두 피싱에 강한 인증」 같은 설계 조건으로 바꾼다.[13]",
+     "**통제 설명문(narrative)** — 「무엇을, 어떤 시스템이, 얼마나 자주, 누가 확인하는가」를 한 문단으로. 감사인은 이 문단과 증거를 맞춰 본다.[28]",
+     "**개인정보** — 고객 데이터를 어디에 얼마나 두는지 설계 때 정해야 삭제 요청(CCPA)·열람 요청에 답할 수 있다.[31]"
+    ]
+   },
+   "how_far": "결정은 아키텍트·개발 리드가 합니다. 이 자리는 **선택지마다 어떤 규정 부담이 생기는지 미리 알려 주는** 수준이면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    13,
+    28,
+    31
+   ],
+   "study": [
+    "nydfs-500",
+    "soc2"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, implement, and validate technical controls relevant to fintech environments (cardholder data environment scoping and segmentation,\naccess control, logging, encryption, change management, vulnerability management) — not just document them",
+   "short": "카드 데이터 구역을 나누고, 권한·로그·암호화·변경·취약점 관리를 직접 만들고 시험하는 일 — 문서로만 끝내지 않는다.",
+   "why": "공고가 끝에 「문서로만이 아니라」를 붙였습니다.[1] 자격요건도 PCI DSS 를 읽기만 한 것이 아니라 통제를 구현·운영해 본 경험을 요구합니다.[1]",
+   "actually": {
+    "intro": "PCI SSC 의 범위 지정·망 분리 지침이 말하는 방식입니다.[18]",
+    "items": [
+     "**범위 정하기(scoping)** — 시스템을 CDE · CDE 에 연결된 것(connected-to) · 범위 밖 셋으로 나눈다. CDE 기준에 하나라도 걸리면 CDE 다.[18]",
+     "**망 분리(segmentation)** — 범위 밖 시스템이 CDE 에 닿을 길이 없게 막고, 그 통제를 최소 연 1회 검증한다. 서비스 제공자는 6개월마다 침투 시험으로 분리를 확인한다.[18]",
+     "**토큰화** — 카드번호 대신 의미 없는 대체값을 쓰면 카드번호를 들고 있는 시스템 수가 줄어 범위가 작아진다. 원래 값으로 되돌리는 일은 정해진 토큰 시스템 안에서만.[19]",
+     "**로그·암호화·변경·취약점** — 같은 일이 NYDFS(암호화·감사 기록·취약점 점검)와 FTC 안전장치 규정(암호화·MFA·연 1회 침투 시험·6개월마다 취약점 평가)에도 겹쳐 있다.[11][32]"
+    ]
+   },
+   "flows": [
+    {
+     "caption": "범위 지정 순서 — PCI SSC 지침의 분류[18]",
+     "steps": [
+      "카드번호가 지나가는 길 그리기",
+      "시스템마다 CDE / 연결됨 / 범위 밖",
+      "토큰화·망 분리로 범위 줄이기",
+      "분리가 실제로 막히는지 시험"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "망 장비 설정은 네트워크 팀이 하지만 **어디까지가 범위인지 정하고, 분리가 정말 막히는지 시험 결과로 확인하는 것**은 이 자리 몫입니다. {추론}",
+   "refs": [
+    1,
+    11,
+    18,
+    19,
+    32
+   ],
+   "study": [
+    "pci-scoping",
+    "pci-token",
+    "seaman-pci"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Operate the cybersecurity and compliance risk register — identify, quantify, and track risks, distinguishing theoretical gaps from meaningful business and regulatory risk",
+   "short": "위험 목록(등록부)을 운영하며, 각 위험을 돈·확률로 재서 진짜 위험과 서류상 빈칸을 가르는 일.",
+   "why": "공고는 이론상의 빈칸과 의미 있는 사업·규제 위험을 구분하라고 했고[1], 같은 팀 AI 거버넌스 공고도 「보여 주기식 준법(compliance theater)」과 진짜 위험을 가르라고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "**등록부 한 줄** — 위험 설명·자산·담당자·가능성·영향·대응(줄임·받아들임·넘김·피함)·기한. NIST IR 8286 이 사이버 위험 등록부를 회사 전체 위험 관리에 잇는 방법을 설명한다.[27]",
+     "**재기(quantify)** — NIST SP 800-30 은 가능성과 영향을 단계로 평가하는 절차를 준다.[26] 돈으로 재려면 한 번 손실 × 1년 발생 횟수(ALE) 같은 계산을 쓴다.[50]",
+     "**규제 위험은 따로** — 기술적으로 작아도 규정 문구 위반은 감독 기관 지적으로 이어질 수 있어 별도 칸을 둔다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "세 위험을 연간 예상 손실로 줄 세우기 (가상 숫자)",
+     "body": "숫자를 넣어 보면 「문구 위반」보다 「MFA 예외」가 먼저입니다(직접 돌린 출력). 실제 숫자는 사고 이력·업계 통계로 추정합니다.[50]",
+     "lang": "python",
+     "code": "risks = [\n    (\"로그 보관 90일 미달(규정 문구 위반)\",      20_000,    0.5),\n    (\"CDE 관리자 계정 MFA 예외 3개\",          2_000_000, 0.1),\n    (\"결제 API 키가 CI 로그에 노출될 수 있음\", 500_000,   0.2),\n]\nfor name, sle, aro in sorted(risks, key=lambda r: -r[1] * r[2]):\n    print(f\"{name:<28} ALE = ${sle * aro:>9,.0f}\")\n# CDE 관리자 계정 MFA 예외 3개         ALE = $  200,000\n# 결제 API 키가 CI 로그에 노출될 수 있음    ALE = $  100,000\n# 로그 보관 90일 미달(규정 문구 위반)       ALE = $   10,000"
+    }
+   ],
+   "how_far": "위험을 받아들일지는 경영진이 정합니다. 이 자리는 **같은 잣대로 재서 순서를 세우고, 누가 언제까지 무엇을 하는지 끝까지 따라가는** 일을 합니다. {추론}",
+   "refs": [
+    1,
+    3,
+    26,
+    27,
+    50
+   ],
+   "study": [
+    "nist-800-30",
+    "nist-ir-8286",
+    "hubbard"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Lead risk assessments and compliance reviews for new products, payment flows, features, vendors, and architectural changes that affect the regulated attack surface",
+   "short": "새 상품·결제 흐름·기능·외부 업체·구조 변경이 규제 대상 영역을 넓히는지 미리 따져 보는 일.",
+   "why": "X Money 는 송금에서 시작해 카드·급여 입금·청구서 결제·이자 예금으로 기능이 빠르게 늘고 있습니다.[7][8][53] 새 기능마다 범위 안 시스템과 지켜야 할 규정이 바뀝니다. {추론}",
+   "actually": {
+    "items": [
+     "**새 결제 흐름** — 카드번호가 새 시스템을 지나가면 그 시스템이 PCI 범위에 들어온다.[18]",
+     "**외부 업체** — NYDFS 는 제3자 서비스 제공자 정책(500.11)을 요구한다.[11] 같은 회사 TPRM(협력사 위험 관리) 공고는 업체를 위험 등급으로 나누고 SOC 2 보고서의 예외·사용자 측 통제(CUEC)까지 읽으라고 했다.[5]",
+     "**AI 기능** — NYDFS 는 AI 로 만든 딥페이크 사회공학과 대량 개인정보 노출을 위험으로 꼽았다(새 의무는 아니고 기존 규정 적용 안내).[13]"
+    ]
+   },
+   "how_far": "검토 요청이 오면 1~2주 안에 「무엇이 바뀌고, 어떤 통제가 추가로 필요한가」를 문서로 답하는 수준. 출시 여부는 제품·법무가 정합니다. {추론}",
+   "refs": [
+    5,
+    7,
+    8,
+    11,
+    13,
+    18,
+    53
+   ],
+   "study": [
+    "nist-800-30",
+    "pci-scoping",
+    "nydfs-ai"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own and cultivate relationships with external auditors, assessors (e.g., QSAs where applicable), and regulators;\nserve as the bridge between auditors and internal teams so requests are reasonable, clear, and relevant to our stack",
+   "short": "외부 감사인·PCI 평가자(QSA)·감독 기관의 창구가 되어, 요청을 우리 시스템에 맞게 통역하고 조율하는 일.",
+   "why": "같은 문장이 AI 거버넌스 공고에도 그대로 있어 GRC 팀 공통의 역할입니다.[1][3] PCI 평가는 PCI SSC 가 자격을 준 평가자(QSA)가 합니다.[20]",
+   "actually": {
+    "items": [
+     "**QSA** — PCI SSC 가 인정한 회사 소속 평가자가 현장 평가를 하고 준수 보고서(ROC)를 쓴다.[20]",
+     "**SOC 2 감사인** — 공인회계사(CPA) 법인이 통제 설계와 일정 기간의 운영을 본다.[28]",
+     "**감독 기관** — 주 금융 당국의 검사, NYDFS 의 연례 확인서 같은 제출물.[12]",
+     "**통역** — 「모든 서버 스크린샷」 같은 요청을 「설정 관리 도구의 정책 출력 한 장」으로 바꿔 제안한다. {추론}"
+    ]
+   },
+   "how_far": "증거를 직접 꺼내 줄 수 있을 만큼 우리 시스템을 알아야 합니다. 감사인과 싸우는 게 아니라 **요청 범위를 합리적으로 좁히는** 것이 일입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    12,
+    20,
+    28
+   ],
+   "study": [
+    "soc2",
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop, maintain, and continuously improve policies, standards, and procedures aligned to PCI, NYDFS, FFIEC, privacy laws, and complementary frameworks (e.g., SOC 2, ISO 27001) where they overlap",
+   "short": "여러 규정이 겹치는 부분을 한 벌의 정책·표준·절차로 묶어 쓰고, 바뀔 때마다 고치는 일.",
+   "why": "PCI·NYDFS·FFIEC·SOC 2·ISO 27001 은 접근 통제·로그·암호화처럼 겹치는 항목이 많습니다.[16][11][28][29] 규정마다 문서를 따로 쓰면 같은 통제가 서로 다르게 적힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**정책**(무엇을 왜) → **표준**(구체 기준, 예: 비밀번호 길이) → **절차**(누가 어떻게). 셋을 나눠야 고칠 때 범위가 작다.",
+     "NYDFS 는 사이버보안 정책을 문서로 두고 해마다 승인받게 한다.[11]",
+     "**한 통제, 여러 규정** — 통제 하나에 PCI·NYDFS·SOC 2·ISO 항목 번호를 같이 단 표를 둔다(공통 통제 프레임워크). GRC 도구가 이 매핑을 돕는다.[21]"
+    ]
+   },
+   "how_far": "법무가 법 해석을 하고, 이 자리는 **그 해석을 운영 가능한 문장으로 쓰고 실제 통제와 어긋나지 않게 유지**합니다. {추론}",
+   "refs": [
+    11,
+    16,
+    21,
+    28,
+    29
+   ],
+   "study": [
+    "iso27001",
+    "soc2",
+    "nydfs-500"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Champion pragmatic governance — prioritize issues that represent real security or business risk over checkbox compliance",
+   "short": "체크리스트 채우기보다 실제로 돈·고객·면허를 잃을 위험부터 고치자고 팀을 이끄는 일.",
+   "why": "공고 첫 문단이 GRC 는 사업을 돕기 위해 있다고 하고, 엄격함과 빠른 성장 속도의 균형을 요구했습니다.[1] 같은 팀 AI 거버넌스 공고는 통제를 강요만 하지 말고 왜 있는지 가르치라고 했습니다.[3]",
+   "actually": {
+    "items": [
+     "위험 등록부 순서(업무⑥)대로 고친다 — 서류 빈칸은 뒤로.[1]",
+     "통제를 개발자 흐름(코드 리뷰·CI)에 넣어 「보안 승인 대기」 자체를 줄인다.[1][3]",
+     "예외를 허락할 때는 이유·담당자·만료일을 남긴다 — 같은 회사 TPRM 공고가 위험 수용에 요구한 방식이다.[5]"
+    ]
+   },
+   "how_far": "「이건 안 해도 됩니다」라고 근거를 들어 말할 수 있어야 합니다. 그 근거가 위험 등록부와 규정 해석입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    5
+   ],
+   "study": [
+    "hubbard",
+    "nist-ir-8286"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, information security, cybersecurity, or in an engineering/STEM discipline",
+   "short": "컴퓨터공학·정보보호·이공계 학사. 같은 팀 GRC 공고 넷의 공통 조건이다.",
+   "why": "SpaceXSI 의 GRC 공고 넷 모두 같은 학력 문장을 둡니다.[1][3][4] 경영·법학 전공이 흔한 GRC 직무에서 공학 전공을 요구하는 것은 통제를 직접 만드는 자리라서입니다. {추론}",
+   "actually": {
+    "items": [
+     "같은 팀 영업 지원 GRC 공고도 컴퓨터공학·정보보호·이공계 학사를 적었다.[4]",
+     "업무②⑤가 코드·클라우드 설정을 직접 다루는 일이라 전공보다 그 능력을 보는 문장이다. {추론}"
+    ]
+   },
+   "how_far": "학위는 최소선입니다. 전공이 달라도 업무②의 검사 코드를 짜 본 기록이 있으면 설명할 거리가 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience in GRC, security compliance, or technology audit roles in fintech, banking, payments, or other heavily regulated financial environments",
+   "short": "핀테크·은행·결제 같은 규제 심한 금융 환경에서 GRC·보안 준법·IT 감사 3년 이상.",
+   "why": "다른 GRC 공고는 금융 경험을 요구하지 않습니다 — 이 공고만 금융 환경을 못박았습니다.[1][3] 금융 규제는 감독 기관 검사·주별 면허처럼 일반 SaaS 인증에 없는 절차가 있습니다.[8][12]",
+   "actually": {
+    "items": [
+     "**GRC** — 정책·위험·통제·감사 대응을 운영.",
+     "**보안 준법(security compliance)** — PCI·SOC 2 같은 인증을 받고 유지.",
+     "**IT 감사(technology audit)** — 회계법인·내부감사에서 통제를 시험하는 쪽. 감사인의 눈을 이미 가진 경력으로 본다. {추론}"
+    ]
+   },
+   "how_far": "3년은 연차보다 **한 번 이상 감사·평가 주기를 처음부터 끝까지 겪어 봤나**의 표시로 읽힙니다. {추론}",
+   "refs": [
+    1,
+    3,
+    8,
+    12
+   ],
+   "study": [
+    "cisa",
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Hands-on experience with PCI DSS and at least one of NYDFS (23 NYCRR 500) or FFIEC cybersecurity/IT examination guidance — including implementing or operating controls, not only reading the requirements",
+   "short": "PCI DSS 는 필수, 뉴욕 규정이나 FFIEC 중 하나 이상 — 요구사항을 읽은 게 아니라 통제를 만들고 돌려 본 경험.",
+   "why": "업무①의 세 기준이 그대로 자격요건이 됐습니다.[1] 「읽기만 한 것이 아니라」는 업무⑤의 「문서로만이 아니라」와 같은 뜻입니다.[1]",
+   "actually": {
+    "items": [
+     "**PCI DSS 실무** — 범위 문서·망 분리 시험·로그 보관·분기 취약점 스캔·연례 평가를 돌려 본 경험.[16][18]",
+     "**NYDFS** — 연례 위험 평가·4월 15일 확인서·72시간 사고 신고 절차를 운영.[12]",
+     "**FFIEC** — 은행 검사 지침서(정보보안·운영 등) 기준으로 검사를 받아 본 경험.[15] CAT 는 2025년 8월에 내려가 지금은 NIST CSF 2.0 등으로 자가진단한다.[14][44]"
+    ]
+   },
+   "how_far": "면접에서 「그 통제를 어떻게 만들었고 무엇으로 증명했나」를 한 가지 이상 구체적으로 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    12,
+    14,
+    15,
+    16,
+    18,
+    44
+   ],
+   "study": [
+    "pci-dss",
+    "nydfs-500",
+    "ffiec-handbook",
+    "nist-csf"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받고, 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[45] 그래서 X Money 처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "actually": {
+    "items": [
+     "국무부 허가를 받을 수 있으면 예외가 되지만, 회사가 그 절차를 밟아 줄지는 공고에 없다.[1]"
+    ]
+   },
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    45
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[46]",
+   "actually": {
+    "items": [
+     "지원 자격이 아니라 회사의 약속을 적은 문장이다.[46]"
+    ]
+   },
+   "how_far": "지원자가 준비할 것은 없습니다.",
+   "refs": [
+    46
+   ],
+   "study": []
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[47]",
+   "actually": {
+    "items": [
+     "면접 편의(예: 시간 연장·통역)가 필요하면 적힌 주소로 요청한다.[1]"
+    ]
+   },
+   "how_far": "지원 자격이 아니라 안내입니다.",
+   "refs": [
+    1,
+    47
+   ],
+   "study": []
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Compliance-as-Code practices and GRC automation tooling (e.g., Vanta, or similar), with a bias toward continuous monitoring and reducing manual evidence collection",
+   "short": "규정을 코드로 검사하고 Vanta 같은 도구로 증거를 자동으로 모아 본 경험 — 업무②③ 그대로.",
+   "why": "업무②③을 이미 해 본 사람을 우대한다는 뜻입니다.[1] AI 거버넌스 공고는 같은 줄에 Vanta·Drata 를 함께 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**연속 감시** — 1년에 한 번 표본을 보는 대신 매시간 검사한다(Vanta 의 소개).[21]",
+     "**수작업 줄이기** — 감사 때마다 화면 캡처를 모으던 일을 API 수집으로 바꾼다.[21]",
+     "**오픈소스 대안** — OPA·Conftest 로 정책 검사, AWS Security Hub 로 클라우드 점검.[22][23][24]"
+    ]
+   },
+   "how_far": "특정 도구 경험보다 **「이 증거를 사람 손 없이 모으려면 어디서 무엇을 읽으면 되나」를 설계해 본 경험**이 핵심입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    21,
+    22,
+    23,
+    24
+   ],
+   "study": [
+    "vanta-help",
+    "policy-as-code",
+    "conftest"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Technical fluency sufficient to speak the language of engineering, cloud (AWS/GCP/Azure), and security architecture, and to anticipate how design decisions impact risk and compliance",
+   "short": "개발자·클라우드·보안 구조의 말을 알아들어, 설계 결정이 위험·규제에 어떤 영향을 줄지 미리 아는 것.",
+   "why": "업무④처럼 설계 회의에 들어가야 하는 자리입니다.[1] 데이터 세트의 기술 태그도 AWS·Azure·GCP 셋입니다.[1]",
+   "actually": {
+    "items": [
+     "「새 서비스가 카드 처리 VPC 와 피어링하겠다」→ 그 서비스가 connected-to 로 PCI 범위에 들어온다고 바로 알아챈다.[18]",
+     "「로그를 다른 리전에 복제」→ 개인정보 국외 이전(GDPR)과 보관 기간 문제를 떠올린다.[30]",
+     "클라우드 3사 모두 보안 기준 문서가 있다 — AWS Security Hub 의 PCI 검사 묶음이 그 예다.[24]"
+    ]
+   },
+   "how_far": "직접 인프라를 운영할 정도는 아니어도, **IAM·네트워크·키 관리 개념을 개발자와 같은 말로 이야기할** 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    18,
+    24,
+    30
+   ],
+   "study": [
+    "aws-sechub-pci",
+    "pci-scoping"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with security compliance, GRC engineering, or technology audit-related experience in fintech or financial services",
+   "short": "핀테크·금융에서 보안 준법·GRC 엔지니어링·IT 감사를 해 본 경험 — 자격요건 ②를 더 깊게.",
+   "why": "자격요건은 3년 이상의 금융 환경 경험이고, 이 줄은 그중에서도 **엔지니어링 쪽** GRC 경험을 따로 우대합니다.[1]",
+   "actually": {
+    "items": [
+     "**GRC 엔지니어링** — 통제를 코드·자동화로 만드는 쪽(업무②).[1]",
+     "**IT 감사** — 회계법인·내부감사에서 금융사 IT 통제를 시험한 쪽. FFIEC 지침서가 그 기준이 된다.[15]"
+    ]
+   },
+   "how_far": "자격요건 ②와 겹치므로, 이력서에 **금융 환경에서 만든 자동화 하나**를 구체적으로 적는 것이 차이를 만듭니다. {추론}",
+   "refs": [
+    1,
+    15
+   ],
+   "study": [
+    "ffiec-handbook",
+    "cisa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience implementing technical controls (e.g., IAM, logging and monitoring, encryption, network segmentation, infrastructure hardening) and integrating compliance checks into CI/CD pipelines",
+   "short": "권한·로그·암호화·망 분리·서버 강화 같은 통제를 직접 만들고, 규정 검사를 CI/CD 에 끼워 본 경험.",
+   "why": "업무②⑤의 경험을 우대합니다.[1] 연방 GRC 공고에도 같은 문장이 있어 SpaceXSI GRC 팀이 공통으로 원하는 능력입니다.[1]",
+   "actually": {
+    "items": [
+     "**IAM** — 최소 권한, 퇴사자 계정 회수, 관리자 MFA(NYDFS 는 2025-11부터 모든 사용자 MFA).[13]",
+     "**로그·감시** — CDE 접근 기록을 남기고 보관 기간을 지키며 이상을 알린다.[16]",
+     "**암호화** — 저장·전송 중 고객 정보 암호화(FTC 안전장치 규정·NYDFS 공통).[11][32]",
+     "**강화(hardening)** — 기본 계정·불필요한 서비스 제거, 기준 설정을 코드로 관리.",
+     "**CI/CD 검사** — 업무② 예시처럼 실패하면 배포를 멈춘다.[22][23]"
+    ]
+   },
+   "how_far": "모든 통제를 혼자 만들 필요는 없고, **한두 개를 처음부터 만들어 감사까지 통과시켜 본** 이야기가 있으면 충분합니다. {추론}",
+   "refs": [
+    1,
+    11,
+    13,
+    16,
+    22,
+    23,
+    32
+   ],
+   "study": [
+    "opa-docs",
+    "conftest",
+    "aws-sechub-pci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience supporting SOC 2 and/or ISO 27001 programs alongside fintech-specific obligations",
+   "short": "금융 규제와 함께 SOC 2·ISO 27001 인증도 같이 운영해 본 경험.",
+   "why": "기업 고객은 금융 규제와 별개로 SOC 2 보고서나 ISO 27001 인증서를 요구합니다. 같은 팀 영업 지원 GRC 공고가 SOC 2·ISO 27001·ISO 42001 을 고객 답변과 일관되게 유지하라고 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**SOC 2** — 공인회계사가 보안·가용성 등 기준에 대해 통제를 감사한 보고서. Type II 는 일정 기간 운영까지 본다.[28]",
+     "**ISO 27001** — 정보보호 관리체계 국제 인증.[29]",
+     "**겹치는 부분 재사용** — 접근 통제·변경 관리 증거 하나를 SOC 2·ISO·PCI 에 같이 쓴다.[21]"
+    ]
+   },
+   "how_far": "인증 하나를 처음 받거나 갱신 감사를 맡아 본 경험이 있으면 됩니다. {추론}",
+   "refs": [
+    4,
+    21,
+    28,
+    29
+   ],
+   "study": [
+    "soc2",
+    "iso27001"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with payment ecosystems, cardholder data environments, tokenization, or similar PCI-scoped architectures",
+   "short": "카드 결제 생태계·카드 데이터 환경·토큰화처럼 PCI 범위에 드는 구조를 다뤄 본 경험.",
+   "why": "X Money 는 Visa 카드를 내고 송금·결제를 처리합니다.[7][8] 카드번호가 어디를 지나가는지가 PCI 범위를 정합니다.[18]",
+   "actually": {
+    "items": [
+     "**결제 생태계** — 카드 회원·가맹점·매입사·카드 브랜드(Visa)·발급사가 어떻게 돈과 데이터를 주고받는지.",
+     "**토큰화** — 카드번호를 대체값으로 바꾸고, 되돌리는 열쇠는 토큰 시스템 밖으로 내보내지 않는다.[19]",
+     "**범위 줄이기** — 토큰화와 망 분리로 카드번호를 만지는 시스템 수를 줄인다.[18][19]"
+    ]
+   },
+   "how_far": "카드번호가 지나가는 길을 그리고 **어디가 범위 안인지 근거를 들어 말할 수 있는** 수준이면 됩니다. {추론}",
+   "refs": [
+    7,
+    8,
+    18,
+    19
+   ],
+   "study": [
+    "pci-token",
+    "pci-scoping",
+    "seaman-pci"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Working knowledge of data privacy frameworks including GDPR and CCPA/CPRA, and experience partnering with Legal or Privacy",
+   "short": "유럽 GDPR·캘리포니아 CCPA/CPRA 개인정보 규정을 알고, 법무·개인정보 팀과 일해 본 경험.",
+   "why": "공고 첫 문단이 GDPR·CCPA 에 능숙한 사람을 원한다고 적었습니다.[1] 회사 본거지인 캘리포니아의 CCPA 는 소비자에게 알 권리·삭제 요청 권리 등을 줍니다.[31]",
+   "actually": {
+    "items": [
+     "**GDPR** — 처리 근거, 정보주체 권리, 국외 이전, 위반 시 72시간 신고.[30]",
+     "**CCPA/CPRA** — 캘리포니아 소비자의 알 권리·삭제·판매 거부 권리.[31]",
+     "**GLBA** — 금융 회사의 고객 정보 보호(FTC 안전장치 규정)와 겹친다.[32]"
+    ]
+   },
+   "how_far": "법 해석은 법무가 합니다. 이 자리는 **삭제 요청이 오면 어느 시스템에서 무엇을 지워야 하는지** 기술로 답하는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    30,
+    31,
+    32
+   ],
+   "study": [
+    "cipp",
+    "gdpr"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with additional financial regulatory regimes (e.g., GLBA, BSA/AML technology controls, state money-transmitter expectations, or international banking rules in the EU, UK, or other markets, e.g DORA) is valuable",
+   "short": "고객정보 보호법(GLBA)·자금세탁 방지(BSA/AML)·주별 송금업·유럽 DORA 같은 다른 금융 규제도 아는 것.",
+   "why": "투자설명서는 자금세탁 방지·송금·전자 이체 법률을 위험으로 적었고[6], X Payments 는 FinCEN(재무부 금융범죄단속반)에 등록하고 주마다 송금업 면허를 받습니다.[10][33] 해외로 넓히면 유럽 규제가 붙습니다. {추론}",
+   "actually": {
+    "items": [
+     "**GLBA** — FTC 안전장치 규정: 고객 정보 암호화·MFA·지속 감시가 없으면 연 1회 침투 시험과 6개월마다 취약점 평가.[32]",
+     "**BSA/AML 기술 통제** — 송금업자(MSB)는 FinCEN 에 등록하고 거래 감시·보고 체계를 둔다. 이 자리는 그 시스템의 접근·로그·변경 통제 쪽.[33]",
+     "**주별 송금업** — 2026년 7월 기준 41개 주 + DC 면허, 뉴욕은 신청 접수 상태.[8][9]",
+     "**DORA** — EU 금융회사의 디지털 운영 회복력 규정(Regulation (EU) 2022/2554). ICT 위험 관리·사고 보고·외부 ICT 업체 관리.[34]"
+    ]
+   },
+   "how_far": "전부 알 필요는 없고 「우대」입니다. 각 규제가 **기술 통제에 무엇을 요구하는지** 한 줄씩 말할 수 있으면 충분합니다. {추론}",
+   "refs": [
+    6,
+    8,
+    9,
+    10,
+    32,
+    33,
+    34
+   ],
+   "study": [
+    "dora",
+    "nydfs-500"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience enabling enterprise sales through trust centers, vendor questionnaires, and customer security reviews",
+   "short": "Trust Center·고객 보안 설문·보안 검토로 기업 고객 영업을 도와 본 경험.",
+   "why": "같은 팀에 이 일을 전담하는 영업 지원 GRC 공고가 따로 있습니다 — SIG·CAIQ 같은 설문과 Trust Center 자료를 맡습니다.[4] 회사는 trust.x.ai 에 Trust Center 를 두고 있습니다.[52]",
+   "actually": {
+    "items": [
+     "**보안 설문** — Shared Assessments 의 SIG, 클라우드보안연합(CSA)의 CAIQ 가 대표 형식이다.[35][36]",
+     "**Trust Center** — 인증서·보고서·정책을 고객이 직접 내려받게 하는 공개 페이지. Vanta 도 통과한 통제를 Trust Center 에 실시간으로 보여 주는 기능을 판다.[21]",
+     "**금융 고객** — 은행·카드사 고객은 PCI 준수 증명(AOC)과 NYDFS 제3자 요구를 함께 묻는다. {추론}"
+    ]
+   },
+   "how_far": "영업 지원 GRC 공고와 일을 나눌 것이라, 이 자리는 **금융 규제 질문에 근거 있는 답을 써 주는** 쪽입니다. {추론}",
+   "refs": [
+    4,
+    21,
+    35,
+    36,
+    52
+   ],
+   "study": [
+    "caiq",
+    "sig"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ability to operate a risk register and apply judgment in gray areas — focusing on outcomes over optics",
+   "short": "위험 등록부를 운영하고, 규정이 애매한 곳에서 보여 주기보다 결과를 보고 판단해 본 경험.",
+   "why": "업무⑥⑩과 같은 이야기입니다.[1] 규정 문장이 우리 구조에 딱 맞지 않는 회색 지대는 늘 생깁니다. {추론}",
+   "actually": {
+    "items": [
+     "**대체 통제** — 요구사항을 그대로 못 지키면 같은 위험을 다른 방법으로 줄이고 근거를 남긴다.[5]",
+     "**위험 수용** — 이유·담당자·만료일을 적어 둔다.[5]",
+     "**잣대 맞추기** — 가능성·영향을 같은 기준으로 재야 서로 다른 위험을 비교할 수 있다.[26][27]"
+    ]
+   },
+   "how_far": "「이 판단을 왜 했고 무엇이 바뀌면 다시 보나」를 적어 둔 경험이면 면접 이야기가 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    26,
+    27
+   ],
+   "study": [
+    "hubbard",
+    "nist-800-30"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exceptional analytical, problem-solving, organizational, and project management skills, with the ability to take compliance programs from conception to assessment-ready launch",
+   "short": "준법 프로그램을 기획부터 평가 받을 수 있는 상태까지 혼자 끌고 가는 분석·정리·일정 관리 능력.",
+   "why": "X Money 는 서비스가 생긴 지 얼마 안 돼 프로그램을 새로 세우는 단계입니다.[6][8] 연방 GRC 공고에도 같은 문장이 있습니다.[1]",
+   "actually": {
+    "items": [
+     "**범위 정하기** → **빈칸 분석(gap assessment)** → **고치기** → **증거 쌓기** → **사전 점검** → **평가**. AI 거버넌스 공고가 같은 순서를 적었다.[3]",
+     "PCI 는 범위가 바뀔 때마다 다시 정한다 — 새 결제 기능이 붙을 때마다 이 순서가 다시 돈다.[18]"
+    ]
+   },
+   "how_far": "프로그램 하나를 끝까지 끌고 간 이야기(무엇이 비었고, 몇 달 걸렸고, 평가 결과는)가 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    6,
+    8,
+    18
+   ],
+   "study": [
+    "pci-dss",
+    "pci-scoping"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Excellent communication and stakeholder management skills — able to explain regulatory and privacy requirements to engineers, legal, sales, and executives in plain language",
+   "short": "규제·개인정보 요구를 개발자·법무·영업·경영진에게 각자 알아듣는 말로 설명하는 능력.",
+   "why": "업무④⑧처럼 감사인·개발자·법무 사이를 잇는 자리라서입니다.[1] 영업 지원 GRC 공고도 우리 보안 수준을 부풀리지 않고 정직하게 설명하라고 했습니다.[4]",
+   "actually": {
+    "items": [
+     "**개발자에게** — 규정 번호 말고 「이 설정을 바꾸면 된다」.",
+     "**경영진에게** — 「이걸 안 하면 면허·벌금·고객에 무엇이 생기나」를 숫자로.[26]",
+     "**영업에게** — 고객 질문에 쓸 수 있는 정확한 답변문.[4]"
+    ]
+   },
+   "how_far": "같은 내용을 청중에 따라 세 가지 길이로 쓸 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    4,
+    26
+   ],
+   "study": [
+    "hubbard"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Certifications such as CISSP, CISA, CISM, CRISC, PCIP, CIPP/US, CIPP/E, or similar",
+   "short": "보안(CISSP)·감사(CISA)·관리(CISM)·위험(CRISC)·PCI(PCIP)·개인정보(CIPP) 자격증.",
+   "why": "자격증은 이 일의 각 갈래를 공부했다는 표시입니다. 이 공고는 우대 사항으로만 둡니다.[1]",
+   "actually": {
+    "items": [
+     "**CISSP**(ISC2) — 보안 전반, 경력 요건이 있다.[37]",
+     "**CISA**(ISACA) — IT 감사. 감사인의 눈을 기른다.[38]",
+     "**CISM**(ISACA) — 보안 관리·거버넌스.[39]",
+     "**CRISC**(ISACA) — IT 위험 관리.[40]",
+     "**PCIP**(PCI SSC) — PCI DSS 개인 자격.[41]",
+     "**CIPP/US·CIPP/E**(IAPP) — 미국·유럽 개인정보 법.[42]"
+    ]
+   },
+   "how_far": "하나만 고른다면 이 공고의 중심인 PCI 를 바로 증명하는 PCIP, 감사 대응 쪽이면 CISA 가 가깝습니다. {추론}",
+   "refs": [
+    1,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42
+   ],
+   "study": [
+    "pcip",
+    "cisa",
+    "crisc",
+    "cissp",
+    "cipp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with emerging AI-related financial services expectations or securing AI features in a regulated fintech product",
+   "short": "금융 감독 기관의 AI 관련 새 기대를 알거나, 규제받는 핀테크 제품의 AI 기능을 지켜 본 경험.",
+   "why": "SpaceXSI 는 Grok 모델과 X 를 함께 운영하고[1], NYDFS 는 2024년 10월 AI 가 만드는 사이버 위험 안내문을 냈습니다(새 의무는 아니고 기존 규정 적용 안내).[13] 같은 팀 AI 거버넌스 GRC 공고는 NIST AI RMF·ISO 42001·EU AI Act 를 다룹니다.[3]",
+   "actually": {
+    "items": [
+     "**NYDFS 가 꼽은 위험** — AI 딥페이크 사회공학, AI 로 강해진 공격, 대량 개인정보 노출, 제3자 의존.[13]",
+     "**NYDFS 권고** — 음성·영상 인증 대신 피싱에 강한 인증, 해마다 사회공학 교육.[13]",
+     "**NIST AI RMF** — AI 위험을 거버넌스·매핑·측정·관리 네 기능으로 다룬다.[43]",
+     "**금융 AI 기능 예** — 송금 도우미 챗봇이 프롬프트 조작으로 이체를 시도하지 않게 권한을 나눈다. {추론}"
+    ]
+   },
+   "how_far": "「우대」입니다. AI 기능이 고객 돈·개인정보에 닿는 길을 그리고 **어떤 기존 통제가 거기에도 걸려야 하는지** 말할 수 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    3,
+    13,
+    43
+   ],
+   "study": [
+    "nydfs-ai",
+    "nist-ai-rmf"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "규정 문장을 보면 「이걸 어떻게 자동으로 확인하지?」가 먼저 떠오르는 사람",
+   "감사인과 개발자 사이에서 양쪽 말을 다 알아듣는 사람[1]",
+   "카드 결제·송금처럼 돈이 오가는 시스템의 범위를 그려 본 사람[1][18]",
+   "체크리스트보다 실제 위험 순서로 일하고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][45]",
+   "자격요건이 금융 환경 경력 3년 + PCI 실무 — 금융 경험이 없으면 불리하다[1]",
+   "주마다 면허를 받는 사업이라 규제가 계속 늘어난다(뉴욕 면허 심사 중)[8][9]",
+   "새 서비스의 프로그램을 처음부터 세우는 단계라 정해진 틀이 적다 {추론}"
+  ]
+ },
+ "interview": [
+  {
+   "q": "새 마케팅 서버가 카드 처리 VPC 와 같은 서브넷에 있습니다. PCI 범위에 들어가나요?",
+   "a": "CDE·connected-to·범위 밖 분류와, 막는 통제를 연 1회 검증하는 부분.[18]"
+  },
+  {
+   "q": "「모든 CDE 저장소는 암호화」를 배포 때마다 자동으로 확인하려면?",
+   "a": "정책을 코드로 적고 CI 에서 실패 시 배포를 멈추며 결과를 증거로 남기기.[22][23]"
+  },
+  {
+   "q": "위험 등록부의 열 개 항목을 어떤 순서로 고치겠어요?",
+   "a": "같은 잣대(가능성·영향, 가능하면 금액)로 재서 줄 세우기.[26][50]"
+  },
+  {
+   "q": "뉴욕 면허를 받으면 보안 쪽에서 무엇이 새로 생기나요?",
+   "a": "4월 15일 연례 확인서, 72시간 사고 신고, 전원 MFA, 자산 목록.[12][13]"
+  },
+  {
+   "q": "QSA 가 모든 서버의 설정 스크린샷을 달라고 합니다. 어떻게 하겠어요?",
+   "a": "요청의 목적을 확인하고 자동 수집된 증거로 바꿔 제안하기.[20][21]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Security Engineer, GRC Fintech & Financial Services (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946179002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 팀 소개·업무·요건·급여·복리후생"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · 같은 제목 뉴욕·워싱턴 DC 공고",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8955949002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "본문·급여 범위 같음. DC 는 8955951002"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Security Engineer, GRC Frameworks & AI Governance",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946181002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 팀 — Compliance-as-Code · Vanta(Drata) · SOC 2·NIST·ISO 42001·EU AI Act · compliance theater"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Security Engineer, GRC Sales",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946026002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 팀 — 고객 보안 설문(SIG·CAIQ)·Trust Center·Vanta, 급여 $100,000~$198,000"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Sr. Security Analyst, Third Party Risk Management",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8954967002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "업체 위험 등급·SOC 2 예외·CUEC·위험 수용(이유·담당·만료일), 급여 $132,000~$228,000"
+  },
+  {
+   "n": 6,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "Money 제품·결제 면허 · 자금세탁 방지·송금·전자 이체 법률 위험 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "TechCrunch · X taps William Shatner to give out invites to X Money",
+   "url": "https://techcrunch.com/2026/03/04/x-taps-william-shatner-to-give-out-invites-to-its-payments-service-x-money/",
+   "kind": "news",
+   "date": "2026-03-04",
+   "note": "외부 베타 · Visa 카드 · Cross River Bank 예금"
+  },
+  {
+   "n": 8,
+   "title": "Tech Times · X Money Goes Nationwide",
+   "url": "https://www.techtimes.com/articles/321772/20260728/x-money-goes-nationwide-backed-bank-fdic-has-twice-cited-unsafe-practices.htm",
+   "kind": "news",
+   "date": "2026-07-28",
+   "note": "미국 Premium 전체 · X Payments LLC 41개 주 + DC 면허, 뉴욕·매사추세츠 없음 · 송금·카드·급여 입금·청구서"
+  },
+  {
+   "n": 9,
+   "title": "NYDFS Weekly Bulletin (2026-07-03)",
+   "url": "https://www.dfs.ny.gov/reports-and-publications/weekly-bulletins/wb20260703",
+   "kind": "reference",
+   "date": "2026-07-03",
+   "note": "X Payments LLC(Palo Alto) 송금업 면허 신청 접수(2026-07-02) — 접수 기록일 뿐 결정 아님. 검색 결과 요약으로 확인, 본문은 자동 접근 차단"
+  },
+  {
+   "n": 10,
+   "title": "NY Senate · Letter to Department of Financial Services on X Money",
+   "url": "https://www.nysenate.gov/newsroom/press-releases/2025/brad-hoylman-sigal/letter-department-financial-services-x-money",
+   "kind": "news",
+   "date": "2025-05",
+   "note": "당시 X 는 40개 주 + DC 면허와 FinCEN 등록, 뉴욕 없음"
+  },
+  {
+   "n": 11,
+   "title": "NYDFS · Cybersecurity Resource Center (23 NYCRR 500)",
+   "url": "https://www.dfs.ny.gov/industry_guidance/cybersecurity",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "적용 대상 = 은행·보험·금융서비스법에 따른 면허·등록 등을 가진(가져야 하는) 개인·조직 · 등급별 적용 조항"
+  },
+  {
+   "n": 12,
+   "title": "NYDFS · Cybersecurity submissions (500.17)",
+   "url": "https://www.dfs.ny.gov/cybersecurity/submissions",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "4월 15일 준수 확인서/미준수 인정서(대표·CISO 서명) · 사고 72시간 · 랜섬 지급 24시간 · 근거 문서 5년 보관"
+  },
+  {
+   "n": 13,
+   "title": "NYDFS Industry Letter · Cybersecurity Risks Arising from Artificial Intelligence",
+   "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20241016-cyber-risks-ai-and-strategies-combat-related-risks",
+   "kind": "reference",
+   "date": "2024-10-16",
+   "note": "새 의무 아님 · 위험 넷 · 2025-11부터 모든 사용자 MFA·전체 자산 목록"
+  },
+  {
+   "n": 14,
+   "title": "FDIC FIL · Sunset of the FFIEC Cybersecurity Assessment Tool",
+   "url": "https://www.fdic.gov/news/financial-institution-letters/2024/sunset-ffiec-cybersecurity-assessment-tool",
+   "kind": "reference",
+   "date": "2024-08",
+   "note": "CAT 를 2025-08-31에 내림 · NIST CSF 2.0·CISA CPG 등 권장"
+  },
+  {
+   "n": 15,
+   "title": "FFIEC IT Examination Handbook InfoBase",
+   "url": "https://ithandbook.ffiec.gov/",
+   "kind": "reference",
+   "note": "은행 IT 검사 지침서(정보보안 등 소책자)"
+  },
+  {
+   "n": 16,
+   "title": "PCI Security Standards Council · PCI DSS",
+   "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
+   "kind": "reference",
+   "note": "v4.0.1 — 문서 보관함에서 원문"
+  },
+  {
+   "n": 17,
+   "title": "PCI SSC Blog · Now is the time to adopt the future-dated requirements of PCI DSS v4.x",
+   "url": "https://blog.pcisecuritystandards.org/now-is-the-time-for-organizations-to-adopt-the-future-dated-requirements-of-pci-dss-v4-x",
+   "kind": "reference",
+   "note": "v3.2.1 은 2024-03-31 폐기 · 새 요구 64개 중 51개가 2025-03-31부터"
+  },
+  {
+   "n": 18,
+   "title": "PCI SSC · Guidance for PCI DSS Scoping and Network Segmentation",
+   "url": "https://www.pcisecuritystandards.org/documents/Guidance-PCI-DSS-Scoping-and-Segmentation_v1.pdf",
+   "kind": "reference",
+   "date": "2016-12",
+   "note": "CDE / connected-to / 범위 밖 분류 · 분리 통제 연 1회 검증 · 서비스 제공자 6개월 침투 시험"
+  },
+  {
+   "n": 19,
+   "title": "PCI SSC · PCI DSS Tokenization Guidelines",
+   "url": "https://www.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf",
+   "kind": "reference",
+   "date": "2011-08",
+   "note": "토큰화로 카드번호 보관 줄여 범위 축소 · 토큰화·역토큰화는 정해진 시스템 안에서만"
+  },
+  {
+   "n": 20,
+   "title": "PCI SSC · Qualified Security Assessors",
+   "url": "https://www.pcisecuritystandards.org/assessors_and_solutions/qualified_security_assessors/",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "Vanta · Automated compliance",
+   "url": "https://www.vanta.com/products/automated-compliance",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "매시간 자동 검사 · 400개 넘는 연동 · 증거 수집 · Trust Center 에 통과 통제 표시 — 회사 소개 문구"
+  },
+  {
+   "n": 22,
+   "title": "Open Policy Agent documentation",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "Rego 로 정책 작성"
+  },
+  {
+   "n": 23,
+   "title": "Conftest",
+   "url": "https://www.conftest.dev/",
+   "kind": "reference",
+   "note": "설정 파일(Terraform·Kubernetes 등)을 OPA 정책으로 검사"
+  },
+  {
+   "n": 24,
+   "title": "AWS Security Hub · PCI DSS in Security Hub CSPM",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html",
+   "kind": "reference",
+   "note": "PCI DSS v3.2.1·v4.0.1 검사 묶음, v4.0.1 권장"
+  },
+  {
+   "n": 25,
+   "title": "NIST · OSCAL (Open Security Controls Assessment Language)",
+   "url": "https://pages.nist.gov/OSCAL/",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "NIST SP 800-30 Rev. 1 · Guide for Conducting Risk Assessments",
+   "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+   "kind": "reference",
+   "date": "2012-09"
+  },
+  {
+   "n": 27,
+   "title": "NIST IR 8286 · Integrating Cybersecurity and Enterprise Risk Management",
+   "url": "https://csrc.nist.gov/pubs/ir/8286/final",
+   "kind": "reference",
+   "date": "2020-10",
+   "note": "사이버 위험 등록부"
+  },
+  {
+   "n": 28,
+   "title": "AICPA & CIMA · SOC suite of services",
+   "url": "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "ISO/IEC 27001 · Information security management systems",
+   "url": "https://www.iso.org/standard/27001",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "EUR-Lex · Regulation (EU) 2016/679 (GDPR)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "California OAG · California Consumer Privacy Act (CCPA)",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "kind": "reference",
+   "note": "알 권리·삭제 요청 권리 등"
+  },
+  {
+   "n": 32,
+   "title": "eCFR · 16 CFR Part 314 (FTC Safeguards Rule, GLBA)",
+   "url": "https://www.ecfr.gov/current/title-16/chapter-I/subchapter-C/part-314",
+   "kind": "reference",
+   "note": "314.4 — 암호화 · MFA · 지속 감시가 없으면 연 1회 침투 시험·6개월마다 취약점 평가"
+  },
+  {
+   "n": 33,
+   "title": "FinCEN · Money Services Business (MSB) registration",
+   "url": "https://www.fincen.gov/money-services-business-definition",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "EUR-Lex · Regulation (EU) 2022/2554 (DORA)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+   "kind": "reference",
+   "note": "디지털 운영 회복력 — ICT 위험·사고 보고·외부 ICT 업체"
+  },
+  {
+   "n": 35,
+   "title": "Cloud Security Alliance · STAR Level 1 Security Questionnaire (CAIQ v4.1)",
+   "url": "https://cloudsecurityalliance.org/artifacts/star-level-1-security-questionnaire-caiq-v4",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Shared Assessments · SIG",
+   "url": "https://sharedassessments.org/sig/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "ISC2 · CISSP",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "ISACA · CISA",
+   "url": "https://www.isaca.org/credentialing/cisa",
+   "kind": "reference"
+  },
+  {
+   "n": 39,
+   "title": "ISACA · CISM",
+   "url": "https://www.isaca.org/credentialing/cism",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "ISACA · CRISC",
+   "url": "https://www.isaca.org/credentialing/crisc",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "PCI SSC · PCI Professional (PCIP)",
+   "url": "https://www.pcisecuritystandards.org/program_training_and_qualification/pci_professional_qualification/",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "IAPP · CIPP certification",
+   "url": "https://iapp.org/certify/cipp/",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "NIST · AI Risk Management Framework",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "kind": "reference"
+  },
+  {
+   "n": 44,
+   "title": "NIST · Cybersecurity Framework",
+   "url": "https://www.nist.gov/cyberframework",
+   "kind": "reference",
+   "note": "CSF 2.0"
+  },
+  {
+   "n": 45,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 46,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 47,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 48,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 49,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 50,
+   "title": "How to Measure Anything in Cybersecurity Risk (2판)",
+   "url": "https://www.wiley.com/en-us/How+to+Measure+Anything+in+Cybersecurity+Risk%2C+2nd+Edition-p-9781119892304",
+   "kind": "reference",
+   "note": "Douglas W. Hubbard · Richard Seiersen · Wiley — 위험을 확률·금액으로 재기"
+  },
+  {
+   "n": 51,
+   "title": "Policy as Code: Improving Cloud Native Security",
+   "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "Jimmy Ray · O'Reilly — OPA·Kubernetes·IaC·공급망"
+  },
+  {
+   "n": 52,
+   "title": "xAI Trust Center",
+   "url": "https://trust.x.ai",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "페이지 존재 확인 — 내용은 스크립트로 그려져 목록을 읽지 못함"
+  },
+  {
+   "n": 53,
+   "title": "X Money 소개 페이지",
+   "url": "https://money.x.com",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "이자(최대 6.00% APY)·캐시백·FDIC 보장 안내, 미국 일부 사용자에게 순차 제공"
+  },
+  {
+   "n": 54,
+   "title": "SpaceX 채용 · Sr. Software Engineer, X Money",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957074002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "X Money 백엔드 선임, 급여 $180,000~$330,000 — 같은 회사 다른 풀이에서 확인한 값"
+  }
+ ],
+ "caveat": "X Money 보안·GRC 팀의 발표나 기술 블로그는 찾지 못했습니다. 회사 자료는 공고 다섯과 투자설명서·X Money 소개 페이지이고, PCI 범위 지정·정책 코드·위험 등록부의 구체 방법은 PCI SSC·NIST·NYDFS 등 공개 기준으로 「보통 이런 것」을 보였습니다. 뉴욕 면허는 2026년 7월 신청 접수 기록까지만 확인했고 이후 결과는 확인하지 못했습니다. xAI Trust Center 는 내용을 읽지 못해 어떤 인증을 가졌는지 싣지 않았습니다.",
+ "resources": [
+  {
+   "id": "pci-dss",
+   "title": "PCI DSS v4.0.1 (원문과 요약 변경 문서)",
+   "by": "PCI Security Standards Council",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pcisecuritystandards.org/document_library/",
+   "why": "업무①⑤와 자격요건 ③의 바로 그 기준. 요구사항마다 목적·시험 방법이 붙어 있어 감사인이 무엇을 볼지 미리 안다."
+  },
+  {
+   "id": "pci-scoping",
+   "title": "Guidance for PCI DSS Scoping and Network Segmentation",
+   "by": "PCI SSC · 2016",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pcisecuritystandards.org/documents/Guidance-PCI-DSS-Scoping-and-Segmentation_v1.pdf",
+   "why": "CDE·connected-to·범위 밖 분류와 공유 서비스 예시. 업무⑤의 「범위 정하기와 망 분리」를 그림으로 배운다."
+  },
+  {
+   "id": "pci-token",
+   "title": "PCI DSS Tokenization Guidelines",
+   "by": "PCI SSC · 2011",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pcisecuritystandards.org/documents/Tokenization_Guidelines_Info_Supplement.pdf",
+   "why": "토큰화가 범위를 어떻게 줄이고, 무엇은 여전히 범위 안인지. 우대 ⑥."
+  },
+  {
+   "id": "seaman-pci",
+   "title": "PCI DSS: An Integrated Data Security Standard Guide",
+   "by": "Jim Seaman · Apress · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://link.springer.com/book/10.1007/978-1-4842-5808-8",
+   "why": "PCI DSS 를 회사 보안 체계에 녹이는 법을 실무자 시각으로. v3.2.1 시절 책이라 v4.x 변경은 원문으로 보충한다."
+  },
+  {
+   "id": "nydfs-500",
+   "title": "NYDFS Cybersecurity Resource Center (23 NYCRR 500)",
+   "by": "New York State Department of Financial Services",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.dfs.ny.gov/industry_guidance/cybersecurity",
+   "why": "규정 원문·등급별 적용 조항·제출 절차·FAQ 가 한곳에. 자격요건 ③의 NYDFS 쪽."
+  },
+  {
+   "id": "nydfs-ai",
+   "title": "Industry Letter · Cybersecurity Risks Arising from Artificial Intelligence",
+   "by": "NYDFS · 2024-10-16",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.dfs.ny.gov/industry-guidance/industry-letters/il20241016-cyber-risks-ai-and-strategies-combat-related-risks",
+   "why": "감독 기관이 AI 위험을 기존 규정에 어떻게 겹쳐 보는지. 우대 마지막 줄."
+  },
+  {
+   "id": "ffiec-handbook",
+   "title": "FFIEC IT Examination Handbook",
+   "by": "FFIEC",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://ithandbook.ffiec.gov/",
+   "why": "은행 검사관이 보는 정보보안·운영 소책자. 감사·검사를 받는 쪽의 질문 목록으로 읽는다."
+  },
+  {
+   "id": "nist-csf",
+   "title": "NIST Cybersecurity Framework 2.0",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/cyberframework",
+   "why": "FFIEC CAT 가 내려간 뒤 권장된 틀. 보안 프로그램 전체를 여섯 기능으로 정리한다."
+  },
+  {
+   "id": "policy-as-code",
+   "title": "Policy as Code: Improving Cloud Native Security",
+   "by": "Jimmy Ray · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/policy-as-code/9781098139179/",
+   "why": "OPA 부터 IaC·Kubernetes·공급망까지 정책을 코드로 다루는 법. 업무②의 중심 책."
+  },
+  {
+   "id": "opa-docs",
+   "title": "Open Policy Agent documentation",
+   "by": "OPA (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "Rego 문법과 정책 시험. 업무② 예시를 실제 도구로 옮길 때."
+  },
+  {
+   "id": "conftest",
+   "title": "Conftest",
+   "by": "Open Policy Agent",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.conftest.dev/",
+   "why": "Terraform·Kubernetes 파일을 CI 에서 정책으로 검사하는 가장 짧은 길."
+  },
+  {
+   "id": "aws-sechub-pci",
+   "title": "PCI DSS in Security Hub CSPM",
+   "by": "AWS 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/pci-standard.html",
+   "why": "PCI 요구사항이 클라우드 설정 검사 몇 개로 바뀌는지 목록으로 본다."
+  },
+  {
+   "id": "vanta-help",
+   "title": "Vanta Help Center",
+   "by": "Vanta",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://help.vanta.com/",
+   "why": "통제·테스트·증거·연동이 도구 안에서 어떻게 이어지는지. 업무③."
+  },
+  {
+   "id": "nist-800-30",
+   "title": "NIST SP 800-30 Rev. 1 · Guide for Conducting Risk Assessments",
+   "by": "NIST · 2012",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/30/r1/final",
+   "why": "위협·취약점·가능성·영향으로 위험을 평가하는 표준 절차. 업무⑥⑦."
+  },
+  {
+   "id": "nist-ir-8286",
+   "title": "NIST IR 8286 · Integrating Cybersecurity and Enterprise Risk Management",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/ir/8286/final",
+   "why": "사이버 위험 등록부를 어떻게 적고 회사 전체 위험에 올리는지. 업무⑥."
+  },
+  {
+   "id": "hubbard",
+   "title": "How to Measure Anything in Cybersecurity Risk (2판)",
+   "by": "Douglas W. Hubbard · Richard Seiersen · Wiley · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.wiley.com/en-us/How+to+Measure+Anything+in+Cybersecurity+Risk%2C+2nd+Edition-p-9781119892304",
+   "why": "높음·중간·낮음 대신 확률과 금액으로 재는 법. 「진짜 위험과 서류상 빈칸 가르기」의 근거를 만든다."
+  },
+  {
+   "id": "soc2",
+   "title": "SOC suite of services (SOC 2)",
+   "by": "AICPA & CIMA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.aicpa-cima.com/topic/audit-assurance/audit-and-assurance-greater-than-soc-2",
+   "why": "SOC 2 가 무엇을 감사하고 Type I·II 가 어떻게 다른지. 우대 ⑤."
+  },
+  {
+   "id": "iso27001",
+   "title": "ISO/IEC 27001",
+   "by": "ISO",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.iso.org/standard/27001",
+   "why": "정보보호 관리체계 인증의 기준. 정책·위험 평가·내부 감사의 뼈대."
+  },
+  {
+   "id": "gdpr",
+   "title": "GDPR 원문 (Regulation (EU) 2016/679)",
+   "by": "EUR-Lex",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "why": "처리 근거·정보주체 권리·위반 신고 조항을 직접 찾아 읽는다. 우대 ⑦."
+  },
+  {
+   "id": "dora",
+   "title": "DORA 원문 (Regulation (EU) 2022/2554)",
+   "by": "EUR-Lex",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://eur-lex.europa.eu/eli/reg/2022/2554/oj",
+   "why": "유럽 금융회사의 ICT 위험·사고 보고·외부 업체 요구. 우대 ⑧."
+  },
+  {
+   "id": "caiq",
+   "title": "CAIQ v4.1 (STAR Level 1)",
+   "by": "Cloud Security Alliance",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://cloudsecurityalliance.org/artifacts/star-level-1-security-questionnaire-caiq-v4",
+   "why": "고객이 실제로 보내오는 보안 설문의 한 형식. 직접 채워 보면 우리 통제의 빈칸이 보인다."
+  },
+  {
+   "id": "sig",
+   "title": "SIG (Standardized Information Gathering)",
+   "by": "Shared Assessments",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://sharedassessments.org/sig/",
+   "why": "금융권이 많이 쓰는 협력사 보안 설문. 우대 ⑨."
+  },
+  {
+   "id": "pcip",
+   "title": "PCI Professional (PCIP)",
+   "by": "PCI SSC",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.pcisecuritystandards.org/program_training_and_qualification/pci_professional_qualification/",
+   "why": "PCI DSS 를 체계적으로 공부했다는 개인 자격. 이 공고의 중심과 가장 가깝다."
+  },
+  {
+   "id": "cisa",
+   "title": "CISA (Certified Information Systems Auditor)",
+   "by": "ISACA",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.isaca.org/credentialing/cisa",
+   "why": "IT 감사인의 관점과 용어. 감사 대응(업무⑧)에 바로 쓰인다."
+  },
+  {
+   "id": "crisc",
+   "title": "CRISC",
+   "by": "ISACA",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.isaca.org/credentialing/crisc",
+   "why": "IT 위험 식별·평가·대응. 업무⑥ 위험 등록부 쪽."
+  },
+  {
+   "id": "cissp",
+   "title": "CISSP",
+   "by": "ISC2",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.isc2.org/certifications/cissp",
+   "why": "보안 전 영역을 넓게. 경력 요건이 있어 경력자용이다."
+  },
+  {
+   "id": "cipp",
+   "title": "CIPP/US · CIPP/E",
+   "by": "IAPP",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://iapp.org/certify/cipp/",
+   "why": "미국·유럽 개인정보 법을 정리해 준다. 법무·개인정보 팀과 같은 말을 쓰게 된다."
+  },
+  {
+   "id": "nist-ai-rmf",
+   "title": "NIST AI Risk Management Framework",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+   "why": "AI 위험을 기존 위험 관리에 잇는 틀. 같은 팀 AI 거버넌스 공고와도 겹친다."
+  },
+  {
+   "id": "fsec",
+   "title": "금융보안원",
+   "by": "금융보안원",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.fsec.or.kr/",
+   "why": "국내 금융 보안 규제·가이드 자료. 미국 규정을 한국 금융권 방식과 견주며 읽으면 낱말이 빨리 붙는다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "세 규정의 지도 그리기",
+   "time": "1~2주",
+   "goal": "PCI DSS·NYDFS 500·FFIEC 가 각각 누구에게 무엇을 요구하는지 한 장으로 설명할 수 있다.",
+   "resources": [
+    "pci-dss",
+    "nydfs-500",
+    "nist-csf",
+    "fsec"
+   ],
+   "task": "가상의 송금 앱 하나를 정하고, 세 규정의 요구를 접근 통제·로그·암호화·사고 신고·위험 평가 다섯 칸 표로 겹쳐 적는다."
+  },
+  {
+   "title": "카드 데이터 범위 정하기",
+   "time": "2주",
+   "goal": "카드번호가 지나가는 길을 그리고 시스템을 CDE·connected-to·범위 밖으로 나눌 수 있다.",
+   "resources": [
+    "pci-scoping",
+    "pci-token",
+    "seaman-pci"
+   ],
+   "task": "가상 결제 구조(앱·API·결제 대행·로그 서버·관리자 PC) 그림에서 범위를 나누고, 토큰화를 넣으면 어떤 시스템이 빠지는지 전후를 비교한다."
+  },
+  {
+   "title": "규정을 검사 코드로",
+   "time": "2~4주",
+   "goal": "통제 하나를 정책 코드로 만들어 CI 에서 돌리고 결과를 증거 파일로 남긴다.",
+   "resources": [
+    "policy-as-code",
+    "opa-docs",
+    "conftest",
+    "aws-sechub-pci"
+   ],
+   "task": "Terraform 예제(암호화 안 된 버킷 하나 포함)를 만들고 Conftest 정책 두 개로 GitHub Actions 에서 막아 본다. 검사 결과를 날짜·통제 번호와 함께 JSON 으로 쌓는다."
+  },
+  {
+   "title": "위험 등록부와 감사 대응",
+   "time": "2주",
+   "goal": "위험을 같은 잣대로 재서 줄 세우고, 통제 하나의 설명문과 증거 묶음을 만든다.",
+   "resources": [
+    "nist-800-30",
+    "nist-ir-8286",
+    "hubbard",
+    "soc2"
+   ],
+   "task": "1~3단계에서 찾은 빈칸 열 개로 위험 등록부를 만들고 금액으로 줄 세운다. 그중 한 통제에 대해 감사인용 설명문 한 문단과 증거 목록을 쓴다."
+  },
+  {
+   "title": "자격·확장 (선택)",
+   "time": "계속",
+   "goal": "PCI 나 감사 쪽 자격으로 공부를 정리하고, 개인정보·AI·유럽 규제까지 넓힌다.",
+   "resources": [
+    "pcip",
+    "cisa",
+    "cipp",
+    "nydfs-ai",
+    "dora",
+    "caiq"
+   ],
+   "task": "CAIQ 설문을 가상 송금 앱 기준으로 채워 보고, 답할 수 없는 문항을 위험 등록부에 더한다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $100,000~$198,000** 이 적혀 있다(팰로앨토·뉴욕·DC 같음) — 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "이 공고 기본급(하한)",
+    "value": "$100,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 공고. 같은 제목 뉴욕·DC 공고도 같은 범위다. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1][2]"
+   },
+   {
+    "label": "이 공고 기본급(상한)",
+    "value": "$198,000",
+    "amount": 27225,
+    "basis": "공고 · 2026년",
+    "note": "수준(level)과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 팀 Security Engineer, GRC Sales",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 날 올라온 GRC 공고, 같은 범위. 막대는 하한 [4]"
+   },
+   {
+    "label": "같은 회사 Sr. Security Analyst, TPRM",
+    "value": "$132,000~$228,000",
+    "amount": 18150,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "중·선임 협력사 위험 관리. 막대는 하한 [5]"
+   },
+   {
+    "label": "같은 서비스 Sr. Software Engineer, X Money",
+    "value": "$180,000~$330,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X Money 백엔드 선임. 막대는 하한 [54]"
+   }
+  ],
+  "how": "공고에 적힌 기본급 범위다 [1]. 범위가 두 배 가까이 넓어 수준에 따라 크게 갈린다 [1]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [6]. 원화 막대는 환율 가정이라 실제 수령액과 다르다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-11 게시) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [48], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [49]. 같은 제목 공고가 뉴욕·워싱턴 DC 에도 있다 [2]. 이 팀이 어느 건물에 앉는지는 확인되지 않았다 {추론}."
+ }
+}
