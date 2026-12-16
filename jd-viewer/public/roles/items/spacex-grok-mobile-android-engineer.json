@@ -1,0 +1,969 @@
+{
+ "id": "spacex-grok-mobile-android-engineer",
+ "company": "SpaceX",
+ "role": "모바일 안드로이드 엔지니어",
+ "team": "SpaceXSI(옛 xAI) · Grok 앱",
+ "jobs": [
+  "ats-greenhouse:spacex:8946348002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 의 **안드로이드 앱** — 채팅 답이 흘러나오는 화면, 음성 대화, 이미지·영상 만들기(Imagine) — 을 만드는 작은 팀에서 화면·애니메이션·속도·실험까지 맡습니다.[1][7]",
+  "env": "회사는 SpaceX 가 xAI(Grok·X)를 인수해 생긴 SpaceXSI 이고[4], 앱은 2025년 3월 안드로이드에 나와 미국 구글 플레이 1위를 찍었습니다.[5][6] 필수 기술은 **Kotlin · Jetpack Compose · Coroutines · Flow** 하나뿐입니다.[1]",
+  "oneline": "**제품 감각이 있는 컴포즈 장인** 자리. 화면 한 칸·한 프레임을 다듬고, 실험 숫자로 고친 걸 증명합니다."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Craft delightful, intuitive user experiences that redefine how people interact with the app",
+   "short": "AI 와 대화하는 화면을 \"설명서 없이도 쓰이게\" 만드는 일 — 채팅·음성·이미지 만들기 흐름을 설계부터 같이 짠다.",
+   "why": "공고는 이 팀의 목표를 \"사용자에게 주는 효과로 따져 가장 가치 있는 AI 앱\"이라고 적었습니다.[1] Grok 앱은 채팅만이 아니라 음성 대화(Voice)·이미지·영상 만들기(Imagine)를 한 앱에 담고 있어[7], 기능 사이를 오가는 흐름이 곧 사용 경험입니다.",
+   "actually": {
+    "intro": "AI 채팅 앱에서 '쓰기 쉬운 화면'은 보통 이런 문제입니다. 회사가 화면 설계 원칙을 공개하지 않아 일반 사례로 보입니다. {추론}",
+    "items": [
+     "**답이 흘러나오는 채팅** — 서버가 글자를 조각(토큰)으로 계속 보내므로[8] 첫 글자가 빨리 뜨고, 길어지는 답을 따라 스크롤이 자연스럽게 내려가야 한다.",
+     "**멈추기·다시 만들기·이어 쓰기** — 답이 길거나 틀리면 바로 끊고 다시 묻는 버튼을 어디에 둘지.",
+     "**음성 ↔ 글자 전환** — 말로 묻다가 화면으로 넘어와도 대화가 이어져야 한다.[7]",
+     "**오래 걸리는 작업 기다리기** — 이미지·영상 만들기는 몇 초 이상 걸려서 진행 표시·백그라운드 알림이 필요하다.[7]",
+     "**실패 화면** — 네트워크가 끊기거나 요청이 거절될 때 무엇을 보여 줄지."
+    ]
+   },
+   "how_far": "디자이너가 시안을 그리지만, 공고는 \"경험을 만든다(craft)\"를 엔지니어 업무 첫 줄에 뒀습니다.[1] 시안대로 옮기는 것을 넘어 **어색한 흐름을 먼저 지적하고 대안을 내는 것**까지가 기대치입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ],
+   "study": [
+    "compose-docs-ko",
+    "nowinandroid"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Obsess over every pixel, animation, and interaction, ensuring the experience feels magical and seamless",
+   "short": "간격 1픽셀, 애니메이션 한 프레임, 손가락 반응 하나까지 다듬어 '끊김 없이' 느끼게 하는 일.",
+   "why": "화면은 1초에 60번(60Hz 기준 한 장에 약 16ms) 새로 그려지고, 이 시간을 넘긴 프레임은 '느린 렌더링'으로 집계됩니다.[29] 애니메이션이 매끄러운지는 결국 프레임마다 할 일을 얼마나 줄였느냐입니다.",
+   "actually": {
+    "intro": "컴포즈는 한 프레임을 **구성(무엇을 그릴지) → 배치(크기·위치) → 그리기** 세 단계로 만듭니다.[9]",
+    "items": [
+     "**바뀌는 값은 늦게 읽기** — 스크롤 위치처럼 매 프레임 바뀌는 값을 구성 단계에서 읽으면 세 단계를 다 다시 돈다. 람다로 넘겨 배치·그리기 단계에서 읽게 한다.[9]",
+     "**람다형 수정자** — `Modifier.offset { … }` 는 위치만 다시 잡고, `graphicsLayer { … }` 안에서 읽은 값은 그리기만 다시 한다.[10]",
+     "**애니메이션 중 계산 빼기** — 컴포저블 안 코드는 애니메이션 프레임마다 다시 돌 수 있으니 계산은 밖으로 뺀다.[9]",
+     "**손가락 반응** — 누름 효과·스와이프·햅틱이 손 움직임을 바로 따라가야 한다. {추론}"
+    ]
+   },
+   "how_far": "\"집착\"은 디자이너 시안과 실제 화면을 나란히 놓고 어긋남을 스스로 찾는 수준입니다. 최소선은 **Layout Inspector 로 다시 그려지는 횟수(recomposition count)를 보고 필요 없는 다시 그리기를 없앨 줄 아는 것**입니다. {추론}",
+   "refs": [
+    9,
+    10,
+    29
+   ],
+   "study": [
+    "compose-phases",
+    "compose-internals-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build blazing-fast, highly performant systems where every millisecond counts",
+   "short": "앱 켜는 시간·첫 글자가 뜨는 시간·스크롤 끊김을 밀리초 단위로 재고 줄이는 일.",
+   "why": "구글 플레이는 앱 시작이 콜드 5초·웜 2초·핫 1.5초를 넘으면 '지나치게 느리다'고 개발자 콘솔에 경고하고[13], 공식 성능 안내는 콜드 시작 목표를 그보다 훨씬 짧게 잡습니다.[13] 컴포즈는 기기에 미리 깔린 코드가 아니라 앱이 싣고 가는 라이브러리라서 첫 실행 때 해석·컴파일 비용이 듭니다.[11]",
+   "actually": {
+    "items": [
+     "**베이스라인 프로필** — 자주 쓰는 경로(시작 → 채팅 열기)를 미리 컴파일해 두게 하는 목록. 공식 안내는 Macrobenchmark 로 만들고 효과를 재 보라고 한다.[11] Trello 는 시작 시간을 25% 줄였다고 발표했다.[12]",
+     "**시작 경로 다이어트** — 첫 화면에 필요 없는 초기화(분석 도구·광고 SDK 등)를 뒤로 미룬다. {추론}",
+     "**스트리밍 답 그리기** — 토큰이 올 때마다 화면을 다시 그리지 않고 한 프레임에 한 번 모아서 그린다(아래 예).",
+     "**긴 대화 목록** — LazyColumn 에 안정적인 key 를 주고, 컴포즈 1.9~1.10 의 미리 불러오기(prefetch) 개선은 직접 재 보고 쓴다.[12]",
+     "**현장 측정** — 실험실 숫자뿐 아니라 실제 사용자 기기의 시작 시간·느린 프레임을 모은다.[12][14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "토큰마다 그리기 vs 프레임마다 모아 그리기 (가상 숫자, 직접 돌린 출력)",
+     "body": "답이 10초 동안 흘러올 때 화면을 다시 그리는 횟수입니다. 화면은 1초에 60장만 보여 주므로 그 이상 그리는 것은 버려지는 일입니다.[29] 출력: `초당 200토큰 10초: 토큰마다 2000번 / 프레임마다 600번`, `초당 500토큰 10초: 토큰마다 5000번 / 프레임마다 600번`.",
+     "lang": "python",
+     "code": "frame = 1 / 60\nfor tps in (200, 500):\n    arrivals = [i / tps for i in range(tps * 10)]\n    per_frame = len({int(t // frame) for t in arrivals})\n    print(f\"초당 {tps}토큰 10초: 토큰마다 {len(arrivals)}번 / 프레임마다 {per_frame}번\")"
+    }
+   ],
+   "how_far": "\"모든 밀리초\"는 감으로 빠르게가 아니라 **재고 → 고치고 → 다시 재는** 습관입니다. Macrobenchmark·Perfetto 추적으로 시작 시간을 재고 베이스라인 프로필을 붙여 본 경험이 최소선입니다.[11] {추론}",
+   "refs": [
+    8,
+    11,
+    12,
+    13,
+    14,
+    29
+   ],
+   "study": [
+    "baseline-profiles",
+    "launch-time",
+    "android-vitals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Drive technical and product decisions, collaborating with designers, backend, iOS, and web engineers",
+   "short": "\"무엇을 만들까\"와 \"어떻게 만들까\"를 정하는 자리에 끼어 디자이너·서버·iOS·웹과 같이 결정하는 일.",
+   "why": "Grok 은 안드로이드·iOS·웹에 같은 기능이 나가는 제품이라[7] 한 기능을 내려면 서버 응답 형식, iOS 와 맞출 동작, 디자인을 함께 정해야 합니다. 공고는 이 팀을 '작고 영향이 큰 팀'이라고 소개했습니다.[1]",
+   "actually": {
+    "intro": "보통 이런 결정입니다. {추론}",
+    "items": [
+     "**서버와 계약** — 스트리밍 답을 어떤 조각 단위로 받을지, 끊기면 어디서부터 다시 받을지.[8]",
+     "**플랫폼 차이** — iOS 에서 되는 동작이 안드로이드에서 어색하면(뒤로 가기·알림 권한) 어떻게 맞출지.",
+     "**출시 방식** — 기능 플래그로 일부에게만 켜고 실험 뒤 전체에 켤지.",
+     "**기술 부채** — 새 기능보다 시작 속도를 먼저 고칠지."
+    ]
+   },
+   "how_far": "결정을 '이끈다(drive)'이므로 받은 일을 하는 것을 넘어 **선택지와 그 대가를 글로 정리해 먼저 제안**하는 것이 기대치입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    8
+   ],
+   "study": [
+    "android-arch"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own the quality of the products you build - including running a/b tests, finding issues, and proactively making improvements",
+   "short": "내가 낸 기능은 출시 뒤에도 내 것 — A/B 실험으로 효과를 재고, 오류를 찾고, 먼저 고친다.",
+   "why": "구글 플레이는 사용자가 겪은 강제 종료 비율이 1.09%, 응답 없음(ANR) 비율이 0.47% 를 넘으면 앱을 덜 노출합니다.[14] 품질이 곧 다운로드입니다. 또 공고는 실험(A/B)을 엔지니어 업무로 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**A/B 실험** — 사용자를 무작위로 둘로 나눠 한쪽에만 새 화면을 보여 주고, 재방문·대화 수 같은 지표를 비교한다.[17]",
+     "**실험이 믿을 만한지 확인** — 두 그룹 인원 비율이 설계와 다르면(표본 비율 불일치) 결과를 버린다.[17]",
+     "**강제 종료·ANR 감시** — 출시 뒤 기기·OS 버전별 비율을 보고, 특정 기종에서 8% 를 넘으면 그 기종에서 노출이 줄 수 있다.[14]",
+     "**단계 출시** — 일부 사용자에게만 먼저 내보내고 지표가 나빠지면 멈춘다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "1%p 차이가 진짜인가 — 인원에 따라 답이 다르다 (가상 숫자, 직접 돌린 출력)",
+     "body": "7일 재방문율 A 40% vs B 41%. 그룹당 2만 명이면 z=2.04, p≈0.042 로 우연이라 보기 어렵지만, 2천 명이면 z=0.64, p≈0.52 로 아무것도 말할 수 없습니다. 출력: `(40.0, 41.0, 2.04, 0.0416)`, `(40.0, 41.0, 0.64, 0.5195)`.[17]",
+     "lang": "python",
+     "code": "from math import sqrt, erf\n\ndef ztest(c1, n1, c2, n2):\n    p1, p2 = c1 / n1, c2 / n2\n    p = (c1 + c2) / (n1 + n2)\n    se = sqrt(p * (1 - p) * (1 / n1 + 1 / n2))\n    z = (p2 - p1) / se\n    pval = 2 * (1 - 0.5 * (1 + erf(abs(z) / sqrt(2))))\n    return round(p1 * 100, 2), round(p2 * 100, 2), round(z, 2), round(pval, 4)\n\nprint(ztest(8000, 20000, 8200, 20000))\nprint(ztest(800, 2000, 820, 2000))"
+    }
+   ],
+   "how_far": "실험 플랫폼·통계 엔진은 데이터 팀 몫일 가능성이 큽니다. 개발자는 **실험 플래그를 코드에 심고, 무엇을 잴지 정하고, 결과를 읽어 다음 결정을 내리는** 데까지입니다. {추론}",
+   "refs": [
+    1,
+    14,
+    17
+   ],
+   "study": [
+    "kohavi",
+    "android-vitals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Be proactive in finding ways to improve the app - from user feedback and from your own daily experience on the app",
+   "short": "앱을 매일 직접 쓰고 리뷰·피드백을 읽어 '누가 시키기 전에' 고칠 거리를 찾는 일.",
+   "why": "앱 스토어 리뷰에는 음성 모드가 검색을 못 하게 되거나 Imagine 이 멈춘다는 불만이 실제로 올라옵니다.[7] 공고는 이런 문제를 자기 사용 경험에서도 찾으라고 적었습니다.[1]",
+   "actually": {
+    "intro": "보통 이렇게 찾습니다. {추론}",
+    "items": [
+     "구글 플레이 리뷰·별점이 갑자기 떨어진 버전을 찾아 그 버전의 변경을 거꾸로 본다.",
+     "느린 네트워크·저사양 기기로 직접 써 보며 답답한 순간을 적는다.",
+     "찾은 문제를 '얼마나 많은 사람이 겪나(지표)'로 크기를 잰 뒤 고칠 순서를 정한다.[17]"
+    ]
+   },
+   "how_far": "고칠 거리를 찾는 데서 끝나지 않고 **작게 고쳐 실험으로 효과를 확인**하는 데까지가 한 바퀴입니다. {추론}",
+   "refs": [
+    1,
+    7,
+    17
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with Kotlin, Jetpack Compose, Coroutines and Flow",
+   "short": "요즘 안드로이드의 표준 조합 — 화면은 Compose, 비동기는 Coroutines, 바뀌는 데이터 흐름은 Flow — 을 실무로 써 봤어야 한다.",
+   "why": "필수 요건은 이 한 줄뿐입니다.[1] xAI 의 안드로이드 채용 보도도 Kotlin·Compose·반응형 프로그래밍을 공통 요건으로 꼽았고, 면접은 전화 → 코딩 과제 → 기술 면접 두 번 → 팀 인사 순이라고 전했습니다.[2] 스트리밍 답은 '계속 흘러오는 값'이라 Flow 와 잘 맞습니다.[8][16]",
+   "level": {
+    "basic": "Kotlin 기본(널 안정성·데이터 클래스·확장 함수) · Compose 로 목록·입력 화면 · suspend 함수와 launch",
+    "work": "ViewModel 에서 StateFlow 로 화면 상태 내보내기 · collectAsStateWithLifecycle · 구조화된 동시성과 취소 · 단방향 데이터 흐름",
+    "team": "끝없이 오는 스트림을 끊김 없이 그리기 · 재구성 횟수 줄이기 · 취소·재시도·배압 처리 · 성능 측정"
+   },
+   "actually": {
+    "items": [
+     "**화면 상태 하나로 모으기** — ViewModel 이 `StateFlow<UiState>` 를 내보내고 화면은 그것만 그린다(단방향 데이터 흐름).[27]",
+     "**수명주기에 맞춰 모으기** — 컴포즈에서는 `collectAsStateWithLifecycle` 로 모아 화면이 안 보이면 멈춘다.[15]",
+     "**5초 여유** — `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 초깃값)` 은 화면 회전처럼 잠깐 사라졌다 돌아올 때 위 흐름을 다시 시작하지 않게 5초를 기다린다.[15]",
+     "**StateFlow 와 SharedFlow 구분** — 마지막 값을 늘 들고 있는 상태(StateFlow)와 한 번 보내고 마는 이벤트(SharedFlow)를 나눈다.[16]",
+     "**취소** — 사용자가 '멈춤'을 누르면 답을 받던 코루틴을 취소하고 연결을 닫는다. {추론}"
+    ]
+   },
+   "how_far": "면접에 **실시간 Compose 코딩**과 외부 API 를 쓰는 과제가 있다는 보도가 있으니[2], API 를 불러 목록을 그리고 로딩·오류·새로 고침 상태를 Flow 로 다루는 작은 앱을 막힘없이 짤 수 있어야 합니다. {추론} 구글이 이 조합으로 만든 본보기 앱(Now in Android)이 비교할 기준점입니다.[28]",
+   "refs": [
+    1,
+    2,
+    8,
+    15,
+    16,
+    27,
+    28
+   ],
+   "study": [
+    "coroutines-lifecycle",
+    "stateflow-docs",
+    "kotlin-coroutines-book",
+    "nowinandroid"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[20] 그래서 Grok 앱처럼 로켓과 무관한 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    20
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[21]",
+   "how_far": "지원 자격이 아니라 회사의 약속입니다.[1]",
+   "refs": [
+    1,
+    21
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[22]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    22
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Very strong product sense – you spot problems in a live product and turn them into solutions that move the business forward",
+   "short": "쓰고 있는 앱에서 문제를 짚어 내고, 그걸 '사업 숫자를 움직이는' 해결책으로 바꾸는 감각.",
+   "why": "이 팀은 앱을 '사용자에게 주는 효과'로 평가받는다고 공고에 적었고[1], xAI 안드로이드 채용 보도도 제품 감각을 기술과 나란히 요건으로 꼽았습니다.[2]",
+   "actually": {
+    "intro": "면접·포트폴리오에서 보통 이렇게 드러납니다. {추론}",
+    "items": [
+     "\"이 화면에서 사람들이 왜 나가는가\"를 가설로 세우고 지표로 확인한 경험.",
+     "작은 변경(버튼 위치·첫 화면 문구)으로 숫자가 바뀐 사례를 전·후 숫자로 말하기.",
+     "Grok 앱을 직접 써 보고 고칠 점 세 가지와 그 이유를 말할 수 있기."
+    ]
+   },
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "kohavi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "A proven track record of delivering projects in production apps",
+   "short": "스토어에 실제로 나간 앱에서 기능을 끝까지 내 본 이력 — 토이 프로젝트가 아니라.",
+   "why": "출시된 앱은 기기 수천 종, 느린 네트워크, 강제 종료 지표[14] 같은 문제를 같이 겪습니다. 이 자리는 그 앱을 매주 바꾸는 일입니다.[1]",
+   "how_far": "회사 앱이 아니어도 개인이 스토어에 올리고 사용자를 받아 본 앱이면 근거가 됩니다. 출시 후 고친 버그·지표를 말할 수 있어야 합니다. {추론}",
+   "refs": [
+    1,
+    14
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in the Android stack and tooling (Android Studio, Gradle, etc.)",
+   "short": "코드만이 아니라 빌드(Gradle)·프로파일러·디버거 같은 도구를 깊이 다뤄 막힐 때 스스로 뚫는 힘.",
+   "why": "큰 앱은 빌드 시간이 개발 속도를 좌우합니다. 안드로이드 공식 안내는 구성 캐시·빌드 분석기 등으로 빌드를 빠르게 하는 방법을 따로 정리해 뒀습니다.[18]",
+   "actually": {
+    "items": [
+     "**빌드 빠르게** — 구성 캐시, 빌드 분석기로 느린 작업 찾기, 모듈 나누기.[18]",
+     "**성능 도구** — Android Studio 프로파일러·Layout Inspector 로 메모리·재구성 확인.[9]",
+     "**릴리스 빌드** — R8 축소·난독화, 베이스라인 프로필을 빌드에 넣기.[11]"
+    ]
+   },
+   "refs": [
+    9,
+    11,
+    18
+   ],
+   "study": [
+    "build-speed"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience beyond Android, such as iOS, web or backend development",
+   "short": "안드로이드 밖(iOS·웹·서버)도 알아 다른 팀과 같은 말로 결정할 수 있으면 좋다.",
+   "why": "업무 넷째 줄이 디자이너·서버·iOS·웹과 함께 결정하는 일입니다.[1] 스트리밍 답의 형식처럼 서버를 알아야 정할 수 있는 것이 많습니다.[8]",
+   "actually": {
+    "intro": "이런 데 쓰입니다. {추론}",
+    "items": [
+     "서버 API 가 앱에 불편하면 대안 형식을 직접 제안한다.",
+     "iOS 와 같은 로직을 공유하는 방법(Kotlin Multiplatform 등)을 검토할 때 판단 근거가 된다.[19]"
+    ]
+   },
+   "refs": [
+    1,
+    8,
+    19
+   ],
+   "study": [
+    "kmp-docs",
+    "xai-streaming"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understands analytics and data, and uses metrics to measure impact and guide product decisions",
+   "short": "기능의 효과를 지표로 재고, 다음에 무엇을 만들지 숫자로 정하는 습관.",
+   "why": "업무 다섯째 줄이 A/B 실험입니다.[1] 실험은 무엇을 잴지(지표) 정하는 데서 시작합니다.[17]",
+   "actually": {
+    "items": [
+     "**목표 지표와 안전 지표** — 대화 수가 늘어도 강제 종료가 늘면 안 된다. 실험엔 지켜야 할 지표(가드레일)를 같이 둔다.[17]",
+     "**이벤트 설계** — 화면 열림·답 받기 시작·멈춤 버튼 같은 사건을 어떤 이름·속성으로 남길지. {추론}",
+     "**인원이 충분한가** — 위 A/B 예처럼 표본이 작으면 차이를 말할 수 없다.[17]"
+    ]
+   },
+   "refs": [
+    1,
+    17
+   ],
+   "study": [
+    "kohavi"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Solid understanding of the Android platform: its strengths, limitations and trade-offs",
+   "short": "안드로이드가 잘하는 것·못 하는 것(백그라운드 제한·기기 다양성·수명주기)을 알고 설계에 반영하는 이해.",
+   "why": "음성 대화나 오래 걸리는 영상 만들기는 앱이 화면 뒤로 갔을 때도 이어져야 하는데[7], 안드로이드는 배터리 때문에 백그라운드 작업을 제한합니다. {추론}",
+   "actually": {
+    "intro": "보통 이런 판단입니다. {추론}",
+    "items": [
+     "**수명주기** — 화면이 회전·뒤로 가도 대화 상태가 살아 있게(ViewModel·저장 상태).[15]",
+     "**백그라운드 일** — 이미지 만들기 결과를 기다리는 동안 앱이 꺼져도 알림으로 받을지.",
+     "**기기 다양성** — 메모리 적은 기기, 큰 화면·접는 폰에서 레이아웃.",
+     "**메인 스레드** — 메인 스레드를 오래 잡으면 ANR 이 되고 이는 스토어 노출에 영향을 준다.[14]"
+    ]
+   },
+   "refs": [
+    7,
+    14,
+    15
+   ],
+   "study": [
+    "android-arch",
+    "android-vitals"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience working on large-scale production apps with millions of daily active users",
+   "short": "하루 수백만 명이 쓰는 앱에서 일해 본 경험 — 0.1% 의 버그도 수천 명이라는 감각.",
+   "why": "Grok 앱은 안드로이드 출시 직후 미국 구글 플레이 1위에 올랐고[6], 스토어 목록의 내려받기 수는 1억 회 이상으로 표시됩니다(검색 요약으로 확인).[7] 이 규모에서는 0.47% 의 ANR 기준도 많은 사람입니다.[14]",
+   "how_far": "규모 자체보다 **단계 출시·기능 플래그·현장 지표 감시**를 몸으로 해 봤는지가 핵심입니다. {추론}",
+   "refs": [
+    6,
+    7,
+    14
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong ownership. You take problems from idea to release and see them through",
+   "short": "아이디어부터 출시·출시 뒤까지 한 사람이 끝까지 책임지는 태도.",
+   "why": "공고는 이 팀이 '그때그때 가장 중요한 제품·기술 문제'를 맡는다고 적었습니다.[1] 작은 팀이라 넘겨받을 사람이 적습니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Works autonomously and knows when to pull others in",
+   "short": "혼자 알아서 하되, 막히면 언제 도움을 청할지 아는 판단력.",
+   "why": "작고 영향이 큰 팀이라는 소개처럼[1] 일일이 지시받기보다 스스로 움직이는 방식입니다. 서버·iOS 와 얽힌 결정은 혼자 정하면 안 됩니다(업무 넷째 줄).[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Clear communicator who can explain trade-offs and decisions to engineers, designers and product partners",
+   "short": "\"이렇게 하면 빠르지만 저게 안 된다\"를 개발자·디자이너·기획자에게 각자 알아듣게 설명하는 힘.",
+   "why": "디자이너가 원하는 애니메이션이 저사양 기기에서 프레임을 떨어뜨리면[29] 그 대가를 숫자로 설명하고 대안을 내야 합니다. {추론}",
+   "refs": [
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "High craft bar – builds intuitive, delightful user experiences and optimizes for performance, stability and reliability",
+   "short": "보기 좋은 화면과 빠르고 안 죽는 앱, 두 가지를 다 높게 맞추는 기준.",
+   "why": "업무 첫 세 줄(경험·픽셀·속도)과 다섯째 줄(품질)을 한 문장으로 모은 것입니다.[1] 안정성은 플레이 스토어의 강제 종료·ANR 기준으로 바로 드러납니다.[14]",
+   "refs": [
+    1,
+    14
+   ],
+   "study": [
+    "compose-phases",
+    "android-vitals"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "앱을 쓰다 어색한 애니메이션 한 프레임이 거슬리는 사람[1]",
+   "Compose 로 화면을 짜는 게 즐겁고 성능 숫자를 재 보는 걸 좋아하는 사람",
+   "AI 채팅·음성·이미지 기능을 수억 명 규모 앱에서 다뤄 보고 싶은 사람[6][7]",
+   "기획·디자인 결정에도 목소리를 내고 싶은 사람[1]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][20]",
+   "\"그때그때 가장 중요한 문제\"를 맡는 자리라 우선순위가 자주 바뀔 수 있다[1] {추론}",
+   "작은 팀이라 넘겨받을 사람이 적고 출시 뒤 품질도 직접 책임진다[1] {추론}",
+   "면접에 실시간 Compose 코딩이 있다는 보도가 있다[2]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "답이 초당 수백 토큰으로 흘러올 때 채팅 화면을 어떻게 그리겠어요? 사용자가 멈춤을 누르면요?",
+   "a": "Flow 로 받고 프레임 단위로 모아 그리기, 코루틴 취소 — 업무③과 필수 요건.[8][16]"
+  },
+  {
+   "q": "스크롤 위치에 따라 헤더가 흐려지는 효과를 만들 때 상태를 어디서 읽어야 하나요?",
+   "a": "구성 단계가 아니라 그리기 단계에서 — 람다형 수정자·graphicsLayer.[9][10]"
+  },
+  {
+   "q": "앱 콜드 시작이 느려졌다는 보고가 왔어요. 무엇부터 재고 어떻게 줄이겠어요?",
+   "a": "Macrobenchmark·베이스라인 프로필·시작 경로 정리.[11][13]"
+  },
+  {
+   "q": "새 화면 A/B 실험에서 재방문율이 1%p 올랐습니다. 출시해도 될까요?",
+   "a": "표본 크기·유의성·가드레일 지표·표본 비율 확인.[17]"
+  },
+  {
+   "q": "stateIn 에 WhileSubscribed(5000) 을 주는 이유는요?",
+   "a": "화면 회전처럼 잠깐 사라질 때 위 흐름을 다시 시작하지 않으려고.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Mobile Android Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946348002",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "SpaceXSI · Grok 앱 · 기본급 $140,000~$225,000 · 복리후생 문단"
+  },
+  {
+   "n": 2,
+   "title": "Let's Data Science · xAI Seeks Android Engineers To Build Grok",
+   "url": "https://letsdatascience.com/news/xai-seeks-android-engineers-to-build-grok-809b9803",
+   "kind": "news",
+   "date": "2025-12-20",
+   "note": "런던·뉴욕·팰로앨토·샌프란시스코 · Kotlin·Compose·반응형 · 전화 15분 → 코딩 과제 → 기술 면접 2회 → 팀 인사"
+  },
+  {
+   "n": 3,
+   "title": "Built In · Mobile Android Engineer (Grok) — xAI",
+   "url": "https://builtin.com/job/mobile-android-engineer-grok/7139018",
+   "kind": "posting",
+   "note": "같은 내용의 옛 xAI 이름 공고 · 2026-12-07 내려감 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 4,
+   "title": "KSL(Reuters) · SpaceX acquires xAI in record-setting deal",
+   "url": "https://www.ksl.com/article/51442147/spacex-acquires-xai-in-record-setting-deal-as-musk-looks-to-unify-ai-and-space-ambitions",
+   "kind": "news",
+   "date": "2026-02",
+   "note": "Grok 과 X 를 가진 xAI 를 SpaceX 가 인수"
+  },
+  {
+   "n": 5,
+   "title": "Product Hunt · Grok for Android",
+   "url": "https://www.producthunt.com/products/grok-for-android/launches",
+   "kind": "reference",
+   "date": "2025-03-27",
+   "note": "안드로이드 출시일 — 2월은 사전 등록"
+  },
+  {
+   "n": 6,
+   "title": "LatestLY · Grok Becomes Number 1 App on Google Play Store in US After Wider Android Rollout",
+   "url": "https://www.latestly.com/socially/technology/grok-becomes-number-1-app-on-google-play-store-in-us-after-wider-android-rollout-6740945.html",
+   "kind": "news",
+   "date": "2025",
+   "note": "머스크의 X 게시물을 옮긴 보도 — 독립 집계 아님"
+  },
+  {
+   "n": 7,
+   "title": "Google Play · Grok",
+   "url": "https://play.google.com/store/apps/details?id=ai.x.grok",
+   "kind": "company",
+   "note": "Imagine(이미지·영상)·Voice 모드 · 내려받기 1억+ · 2026-09 갱신 · 리뷰의 음성·Imagine 불만 — 페이지 본문을 직접 못 읽어 검색 요약으로 확인"
+  },
+  {
+   "n": 8,
+   "title": "xAI Docs · Streaming",
+   "url": "https://docs.x.ai/developers/model-capabilities/text/streaming",
+   "kind": "company",
+   "note": "Grok API 의 스트리밍 응답 · 추론 모델은 요청 시간 제한을 늘리라는 안내"
+  },
+  {
+   "n": 9,
+   "title": "Android Developers · Compose phases and performance",
+   "url": "https://developer.android.com/develop/ui/compose/performance/phases",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Android Developers · Modifier breakdown by phase",
+   "url": "https://developer.android.com/develop/ui/compose/performance/modifier-phases",
+   "kind": "reference"
+  },
+  {
+   "n": 11,
+   "title": "Android Developers · Baseline Profiles (Compose)",
+   "url": "https://developer.android.com/develop/ui/compose/performance/baseline-profiles",
+   "kind": "reference"
+  },
+  {
+   "n": 12,
+   "title": "Android Developers Blog · Deeper Performance Considerations",
+   "url": "https://android-developers.googleblog.com/2025/11/deeper-performance-considerations.html",
+   "kind": "reference",
+   "date": "2025-11-19",
+   "note": "Trello 시작 25% 단축 · 컴포즈 1.9~1.10 prefetch·pausable composition · 현장 측정"
+  },
+  {
+   "n": 13,
+   "title": "Android Developers · App startup time",
+   "url": "https://developer.android.com/topic/performance/launch-time",
+   "kind": "reference",
+   "note": "콜드 5초·웜 2초·핫 1.5초 이상이면 지나침"
+  },
+  {
+   "n": 14,
+   "title": "Android Developers Blog · Raising the bar on technical quality on Google Play",
+   "url": "https://android-developers.googleblog.com/2022/10/raising-bar-on-technical-quality-on-google-play.html",
+   "kind": "reference",
+   "date": "2022-10",
+   "note": "사용자 체감 강제 종료 1.09% · ANR 0.47% · 기종별 8%"
+  },
+  {
+   "n": 15,
+   "title": "Android Developers · Use Kotlin coroutines with lifecycle-aware components",
+   "url": "https://developer.android.com/topic/libraries/architecture/coroutines",
+   "kind": "reference",
+   "note": "stateIn + WhileSubscribed(5_000) · collectAsStateWithLifecycle"
+  },
+  {
+   "n": 16,
+   "title": "Android Developers · StateFlow and SharedFlow",
+   "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments (Cambridge University Press, 2020)",
+   "url": "https://www.cambridge.org/9781108724265",
+   "kind": "reference",
+   "date": "2020"
+  },
+  {
+   "n": 18,
+   "title": "Android Developers · Optimize your build speed",
+   "url": "https://developer.android.com/build/optimize-your-build",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "Kotlin 문서 · Kotlin Multiplatform",
+   "url": "https://kotlinlang.org/docs/multiplatform.html",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 21,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 23,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차"
+  },
+  {
+   "n": 24,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값"
+  },
+  {
+   "n": 25,
+   "title": "SpaceX 채용 · Software Engineer, Ads Product (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946067002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 X 광고 자리 · 기본급 $140,000~$225,000"
+  },
+  {
+   "n": 26,
+   "title": "SpaceX 채용 · Data Visualization Engineer (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946222002",
+   "kind": "posting",
+   "note": "같은 SpaceXSI 의 X 자리 · 기본급 $100,000~$198,000"
+  },
+  {
+   "n": 27,
+   "title": "Android Developers · Guide to app architecture",
+   "url": "https://developer.android.com/topic/architecture",
+   "kind": "reference",
+   "note": "UI 레이어·단방향 데이터 흐름"
+  },
+  {
+   "n": 28,
+   "title": "GitHub · android/nowinandroid",
+   "url": "https://github.com/android/nowinandroid",
+   "kind": "reference",
+   "note": "구글이 Kotlin·Compose·Flow 로 만든 본보기 앱"
+  },
+  {
+   "n": 29,
+   "title": "Android Developers · Slow rendering",
+   "url": "https://developer.android.com/topic/performance/vitals/render",
+   "kind": "reference",
+   "note": "60Hz 에서 한 프레임 약 16ms · 넘기면 느린 프레임"
+  }
+ ],
+ "caveat": "Grok 안드로이드 팀의 기술 발표·블로그 글은 찾지 못해, 앱이 내부에서 어떻게 만들어졌는지(스트리밍 처리·구조·실험 도구)는 안드로이드 공식 문서와 xAI API 문서로 '보통 이런 것'을 보였습니다. 구글 플레이 페이지는 본문을 직접 읽지 못해 내려받기 수·기능은 검색 요약으로만 확인했습니다. 코드 예시의 숫자는 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "compose-docs-ko",
+   "title": "Jetpack Compose 문서",
+   "by": "Android Developers(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://developer.android.com/develop/ui/compose/documentation?hl=ko",
+   "why": "필수 요건의 Compose 를 처음부터. 상태·레이아웃·애니메이션·목록 장을 차례로 본다."
+  },
+  {
+   "id": "compose-phases",
+   "title": "Compose phases and performance",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/develop/ui/compose/performance/phases",
+   "why": "업무② '픽셀·애니메이션 집착'의 기술 바탕 — 어떤 값을 어느 단계에서 읽어야 다시 그리기가 줄어드는지."
+  },
+  {
+   "id": "baseline-profiles",
+   "title": "Baseline Profiles (Compose)",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/develop/ui/compose/performance/baseline-profiles",
+   "why": "업무③ '모든 밀리초' — 시작 시간과 첫 화면을 줄이는 가장 효과 큰 방법과 재는 법."
+  },
+  {
+   "id": "launch-time",
+   "title": "App startup time",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/performance/launch-time",
+   "why": "콜드·웜·핫 시작의 차이와 측정 지표(TTID·TTFD). 성능 면접 질문의 기본."
+  },
+  {
+   "id": "android-vitals",
+   "title": "Android vitals",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/performance/vitals",
+   "why": "업무⑤ '품질 책임'의 잣대 — 강제 종료·ANR·느린 프레임을 플레이 스토어가 어떻게 재고 벌하는지."
+  },
+  {
+   "id": "coroutines-lifecycle",
+   "title": "Use Kotlin coroutines with lifecycle-aware components",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/libraries/architecture/coroutines",
+   "why": "필수 요건의 Coroutines·Flow 를 화면 수명주기와 묶는 공식 방식(viewModelScope·stateIn·collectAsStateWithLifecycle)."
+  },
+  {
+   "id": "stateflow-docs",
+   "title": "StateFlow 및 SharedFlow",
+   "by": "Android Developers(한국어)",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/kotlin/flow/stateflow-and-sharedflow?hl=ko",
+   "why": "상태와 일회성 이벤트를 어떻게 나누나 — Flow 요건 면접의 단골."
+  },
+  {
+   "id": "kotlin-coroutines-book",
+   "title": "Kotlin Coroutines: Deep Dive",
+   "by": "Marcin Moskała · Leanpub",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://leanpub.com/coroutines",
+   "why": "구조화된 동시성·취소·예외·Flow 내부까지. 스트리밍 답을 끊고 다시 받는 코드를 자신 있게 짜려면."
+  },
+  {
+   "id": "compose-internals-ko",
+   "title": "Jetpack Compose Internals (한국어판)",
+   "by": "Jorge Castillo · Leanpub",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://leanpub.com/composeinternalskor",
+   "why": "컴포즈 컴파일러·런타임이 다시 그리기를 어떻게 정하나. '왜 이 화면이 자꾸 다시 그려지나'를 설명할 수 있게 된다."
+  },
+  {
+   "id": "nowinandroid",
+   "title": "Now in Android",
+   "by": "Google · GitHub",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://github.com/android/nowinandroid",
+   "why": "Kotlin·Compose·Coroutines·Flow·모듈 나누기·베이스라인 프로필을 한 앱에 모은 공식 본보기 코드."
+  },
+  {
+   "id": "android-arch",
+   "title": "Guide to app architecture",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/topic/architecture",
+   "why": "UI 상태·단방향 데이터 흐름·레이어 나누기. 서버·iOS 와 결정할 때 쓸 공통 말."
+  },
+  {
+   "id": "build-speed",
+   "title": "Optimize your build speed",
+   "by": "Android Developers",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.android.com/build/optimize-your-build",
+   "why": "우대 'Gradle 깊이' — 빌드 분석기·구성 캐시로 느린 빌드를 찾고 고치는 법."
+  },
+  {
+   "id": "kmp-docs",
+   "title": "Kotlin Multiplatform",
+   "by": "Kotlin 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://kotlinlang.org/docs/multiplatform.html",
+   "why": "우대 '안드로이드 밖 경험' — Kotlin 으로 iOS·서버와 코드를 나누는 방법의 감 잡기."
+  },
+  {
+   "id": "xai-streaming",
+   "title": "xAI Docs · Streaming",
+   "by": "xAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.x.ai/developers/model-capabilities/text/streaming",
+   "why": "Grok 답이 조각으로 흘러오는 방식. 앱 쪽에서 받는 코드를 직접 짜 볼 때 기준."
+  },
+  {
+   "id": "kohavi",
+   "title": "Trustworthy Online Controlled Experiments",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.cambridge.org/9781108724265",
+   "why": "업무⑤ A/B 실험과 우대 '지표로 판단' — 지표 고르기·가드레일·표본 비율 불일치를 실제 회사 사례로. 한국어판 1장은 저자 사이트에 공개돼 있다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "Compose 와 Flow 기본기",
+   "time": "2~3주",
+   "goal": "API 를 불러 목록을 그리고 로딩·오류·새로 고침 상태를 StateFlow 하나로 다룬다.",
+   "resources": [
+    "compose-docs-ko",
+    "coroutines-lifecycle",
+    "stateflow-docs",
+    "android-arch"
+   ],
+   "task": "공개 API(또는 가짜 JSON 서버)로 목록·상세 두 화면 앱을 만든다. ViewModel 이 UiState 를 내보내고 화면은 collectAsStateWithLifecycle 로만 그린다. 면접의 실시간 코딩처럼 1시간 안에 다시 짜 본다."
+  },
+  {
+   "title": "흘러오는 답 그리기",
+   "time": "1~2주",
+   "goal": "끝없이 오는 문자 스트림을 끊김 없이 그리고, 멈춤·다시 시도·연결 끊김을 처리한다.",
+   "resources": [
+    "kotlin-coroutines-book",
+    "xai-streaming"
+   ],
+   "task": "글자를 초당 200개씩 내보내는 가짜 Flow 를 만들고 채팅 화면에 붙인다. 토큰마다 그릴 때와 프레임마다 모아 그릴 때의 재구성 횟수를 Layout Inspector 로 비교하고, 멈춤 버튼으로 코루틴을 취소한다."
+  },
+  {
+   "title": "프레임과 시작 시간 재기",
+   "time": "2주",
+   "goal": "느린 프레임과 콜드 시작 시간을 재고, 원인을 고쳐 숫자로 보인다.",
+   "resources": [
+    "compose-phases",
+    "compose-internals-ko",
+    "baseline-profiles",
+    "launch-time"
+   ],
+   "task": "2단계 앱에 스크롤에 따라 흐려지는 헤더를 넣고, 상태를 구성 단계에서 읽을 때와 graphicsLayer 안에서 읽을 때를 비교한다. Macrobenchmark 로 콜드 시작을 재고 베이스라인 프로필을 붙여 전·후 숫자를 표로 남긴다."
+  },
+  {
+   "title": "출시 품질과 실험",
+   "time": "1~2주",
+   "goal": "강제 종료·ANR 기준을 알고, A/B 실험 결과를 읽어 출시 여부를 판단한다.",
+   "resources": [
+    "android-vitals",
+    "kohavi",
+    "build-speed"
+   ],
+   "task": "가상 실험 데이터(그룹당 2천 명·2만 명)로 위 z-검정을 돌려 결론이 어떻게 갈리는지 적고, 가드레일 지표(강제 종료율)가 나빠진 경우의 판단을 한 쪽으로 쓴다. 빌드 분석기로 내 앱의 느린 빌드 작업 하나를 찾는다."
+  },
+  {
+   "title": "안드로이드 밖으로 (선택)",
+   "time": "계속",
+   "goal": "서버·iOS 와 공유할 로직을 Kotlin Multiplatform 으로 나눠 볼 수 있다.",
+   "resources": [
+    "kmp-docs",
+    "nowinandroid"
+   ],
+   "task": "2단계의 스트림 파서를 공용 모듈로 빼고 안드로이드와 데스크톱(JVM)에서 같이 돌려 본다."
+  }
+ ],
+ "pay": {
+  "summary": "공고 표기 **기본급 $140,000~$225,000**(팰로앨토) — 같은 SpaceXSI 의 X 광고 엔지니어와 같은 범위, 주식·보너스는 따로",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$140,000",
+    "amount": 19250,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 근무. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$225,000",
+    "amount": 30938,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Software Engineer, Ads Product",
+    "value": "$140,000~$225,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X 광고 자리, 팰로앨토. 막대는 하한 [25]"
+   },
+   {
+    "label": "같은 SpaceXSI 의 Data Visualization Engineer",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "X 의 경력 1년 자리, 팰로앨토. 막대는 하한 [26]"
+   }
+  ],
+  "how": "급여 범위는 공고 원문 그대로다 [1]. 옛 xAI 이름으로 올라왔던 같은 공고도 같은 범위였다 [3]. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없다 [1]. SpaceX 는 직원 평균 급여 공시가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-12 수집) [1]. 주식·보너스는 '대상이 될 수 있다'고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [24], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [23]. Grok 앱 팀이 어느 건물인지는 확인되지 않았다 {추론}."
+ }
+}
