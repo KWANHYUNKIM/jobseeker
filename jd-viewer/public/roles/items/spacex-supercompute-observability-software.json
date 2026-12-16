@@ -1,0 +1,1217 @@
+{
+ "id": "spacex-supercompute-observability-software",
+ "company": "SpaceX",
+ "role": "슈퍼컴퓨터 관측(Observability) 소프트웨어 엔지니어",
+ "team": "SpaceXSI(옛 xAI) · 멤피스 Colossus 슈퍼컴퓨터 관측 소프트웨어 팀",
+ "jobs": [
+  "ats-greenhouse:spacex:8962672002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 학습시키는 멤피스 GPU 슈퍼컴퓨터(Colossus)를 **'지금 어디가 아프고, 곧 어디가 아플지'** 보이게 만드는 소프트웨어 — 수집 파이프라인·API·대시보드·예측 경보·노드 수리 흐름 — 를 만들고 당직까지 맡습니다. 목표 숫자는 GPU 가동률입니다.[1][2]",
+  "env": "GPU 20만 장 규모의 늘 켜진 클러스터,[5] 서버 지표에 더해 전력·냉각 설비 데이터까지 한 화면에 모읍니다.[1][4] 처음 3개월은 멤피스 현장 상주입니다.[1]",
+  "oneline": "운영자 옆자리에서 만드는 풀스택 개발자. 화면 하나가 GPU 몇 장을 살리느냐로 평가받습니다. {추론}"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and operate multi-service production systems (UI, APIs, data pipelines, auth, and on-call) to enable reliability, uptime monitoring, predictive alerting, upgrade/change/risk management, and site-wide impact assessments",
+   "short": "화면·API·데이터 파이프라인·로그인·당직까지 갖춘 여러 서비스를 직접 만들고 운영해, 가동률 감시·예측 경보·변경 관리·영향 평가를 하게 하는 일.",
+   "why": "팀 소개는 이 팀이 슈퍼컴퓨터를 **자동으로 예측하고 감시하고 빠르게 대응하는** 소프트웨어를 만들어 노드 수리를 빠르게 하고 GPU 가동률을 올린다고 적었습니다.[1] 같은 멤피스 SRE 관리자 공고는 가동률 99% 넘게를 목표로 적었습니다.[2] 남이 만든 감시 도구를 쓰는 자리가 아니라 **그 도구를 만드는 자리**입니다.[1]",
+   "actually": {
+    "items": [
+     "**수집 파이프라인** — GPU 지표(온도·전력·오류)를 노드마다 모아 시계열 저장소에 넣는다. NVIDIA 는 GPU 지표를 Prometheus 형식으로 내보내는 도구를 공개한다.[20][12]",
+     "**API** — '이 랙의 노드 상태', '이 작업이 쓰는 GPU' 같은 질문에 답하는 서비스. {추론}",
+     "**예측 경보** — 지표의 추세로 '곧 문턱을 넘는다'를 미리 울린다. Prometheus 에는 추세를 선형으로 늘려 보는 함수(predict_linear)가 있다.[13]",
+     "**변경·위험 관리** — 펌웨어·드라이버 업그레이드를 어느 랙부터 할지, 몇 대를 동시에 빼도 되는지 계산한다. {추론}",
+     "**영향 평가** — 냉각 장치나 전원 하나가 멈추면 어떤 학습 작업이 몇 노드를 잃는지 미리 보여 준다.[1][4] {추론}",
+     "**인증(auth)·당직** — 운영 도구도 누가 무엇을 바꿨는지 남겨야 하고, 만든 사람이 장애 때 깨어난다.[1][9]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "추세로 '몇 분 뒤 문턱'을 미리 알기",
+     "body": "가상의 GPU 온도 기록 7개(5분 간격)에 직선을 맞춰 85도까지 남은 시간을 구합니다. Prometheus 의 predict_linear 도 같은 단순 선형 회귀를 씁니다[13] — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "temps = [(0, 71.0), (5, 72.1), (10, 73.0), (15, 74.2), (20, 75.1), (25, 76.0), (30, 77.2)]\nn = len(temps)\nmx = sum(t for t, _ in temps) / n\nmy = sum(v for _, v in temps) / n\nslope = sum((t - mx) * (v - my) for t, v in temps) / sum((t - mx) ** 2 for t, _ in temps)\nicept = my - slope * mx\nlimit = 85.0\neta = (limit - icept) / slope - temps[-1][0]\nprint(f\"기울기 {slope:.3f}도/분, {limit}도까지 약 {eta:.0f}분 남음\")\n# 기울기 0.204도/분, 85.0도까지 약 39분 남음"
+    },
+    {
+     "title": "냉각 장치 하나가 멈추면 누가 다치나",
+     "body": "랙→냉각 장치(CDU), 노드→랙, 작업→노드 표를 이어 붙인 가상 예입니다. 실제로는 이 표들이 자산 DB·스케줄러·시설 데이터에서 옵니다 {추론} — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "rack_cdu = {\"r01\": \"cdu-A\", \"r02\": \"cdu-A\", \"r03\": \"cdu-B\", \"r04\": \"cdu-B\"}\nnode_rack = {\"n001\": \"r01\", \"n002\": \"r01\", \"n003\": \"r02\", \"n004\": \"r03\", \"n005\": \"r04\"}\njob_nodes = {\"pretrain-7\": [\"n001\", \"n002\", \"n004\"], \"eval-3\": [\"n003\"], \"rl-12\": [\"n005\"]}\ntarget = \"cdu-A\"\nfor job, ns in job_nodes.items():\n    hit = [x for x in ns if rack_cdu[node_rack[x]] == target]\n    if hit:\n        print(f\"{target} 정지 -> {job}: {len(hit)}/{len(ns)} 노드 영향 {hit}\")\n# cdu-A 정지 -> pretrain-7: 2/3 노드 영향 ['n001', 'n002']\n# cdu-A 정지 -> eval-3: 1/1 노드 영향 ['n003']"
+    }
+   ],
+   "flows": [
+    {
+     "caption": "이 팀이 만드는 시스템의 흐름 {추론}[1][12][20]",
+     "steps": [
+      "수집 · GPU·노드·시설 지표를 모은다",
+      "저장 · 시계열·분석 DB 에 쌓는다",
+      "판단 · 경보·예측·상태 계산",
+      "보여 주기 · API·대시보드",
+      "조치 · 노드 격리·수리 요청 자동화"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "how_far": "괄호 안 다섯 가지(UI·API·파이프라인·인증·당직)를 **한 사람이 다 해 본다**는 뜻으로 읽힙니다.[1] {추론} 최소선은 작은 서비스 하나를 처음부터 배포·운영까지 혼자 해 본 경험입니다. 예측 모델을 깊게 짤 필요는 없고, 추세·문턱·이력 같은 단순한 방법부터 맞게 쓰는 것이 먼저입니다.[13][11] {추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    9,
+    11,
+    12,
+    13,
+    20
+   ],
+   "study": [
+    "sre-book",
+    "observability-hanbit",
+    "prometheus-docs",
+    "dcgm-exporter"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design, build, and operate predictive and analytical tools that inform better design and operations of future and current supercompute centers",
+   "short": "쌓인 운영 데이터를 분석해 지금 센터의 운영과 다음 센터의 설계를 더 낫게 만드는 도구를 만드는 일.",
+   "why": "회사는 Colossus 를 122일 만에 짓고 92일 만에 GPU 20만 장으로 두 배로 키웠다고 밝혔고,[5] 멤피스 일대에 시설을 계속 늘린다고 발표했습니다.[6] 다음 센터를 지을 때 '무엇이 자주 고장 났나'가 설계 입력이 됩니다. {추론}",
+   "actually": {
+    "items": [
+     "**고장 통계** — 부품·랙·냉각 구역별 고장률. Meta 는 GPU 1만 6천여 장 학습 54일 동안 예상 못 한 중단 419번 중 약 78% 가 하드웨어였다고 보고했다 — 이런 표를 자기 센터 데이터로 만든다.[7]",
+     "**용량 계획** — 전력·냉각 여유가 얼마 남았는지, 새 랙을 어디에 둘지. 공고가 대시보드 사용자로 '용량 계획 담당'을 적었다.[1]",
+     "**설비 상관 분석** — 냉각수 온도와 GPU 오류가 같이 움직이나. {추론}[4]"
+    ]
+   },
+   "how_far": "결론을 내리는 사람은 시설·설계 팀이고, 이 자리는 **그들이 질문을 던지면 데이터로 답이 나오는 도구**를 만드는 것까지입니다.[1] {추론} 최소선은 SQL 로 기간·구역별 집계를 하고 그 결과를 차트로 보이는 것입니다. {추론}",
+   "refs": [
+    1,
+    4,
+    5,
+    6,
+    7
+   ],
+   "study": [
+    "llama3-paper",
+    "clickhouse-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop frontend visualizations, interactive dashboards, and UI components that present processed data in clear, real-time views for operators, capacity planners, and engineering stakeholders",
+   "short": "운영자·용량 계획 담당·엔지니어가 처리된 데이터를 실시간으로 한눈에 보는 화면과 대시보드를 프론트엔드로 만드는 일.",
+   "why": "같은 사건을 보더라도 현장 기술자는 '어느 노드를 뽑나', 용량 담당은 '전력이 얼마 남았나'를 봅니다 — 공고가 보는 사람 셋을 따로 적은 이유입니다.[1] 우대사항도 React·Angular 로 '중요한 운영용 화면'을 만든 경험을 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**홀 지도** — 랙 배치도 위에 노드 상태를 색으로. {추론}",
+     "**노드 상세** — GPU 8장의 온도·오류 이력·수리 기록을 한 쪽에. {추론}[21]",
+     "**실시간 갱신** — 몇 초마다 다시 그려도 화면이 버벅이지 않게(웹소켓·폴링, 데이터 줄이기). {추론}",
+     "**기성 도구와의 구분** — 일반 지표 그래프는 Grafana 로 충분하고, 수리 흐름처럼 버튼을 눌러 상태를 바꾸는 화면은 직접 만든다.[14] {추론}"
+    ]
+   },
+   "how_far": "디자이너 없이 **개발자가 쓸 만한 운영 화면을 직접 만드는** 수준을 원한다고 읽힙니다. {추론} React 공식 학습서의 상태·효과(useEffect)를 다루고, 수천 개 칸을 빠르게 그릴 수 있으면 됩니다.[23] {추론}",
+   "level": {
+    "basic": "React 컴포넌트·상태로 표와 차트를 그리고, API 를 불러 주기적으로 갱신",
+    "work": "수천 노드를 한 화면에 그려도 느리지 않게(가상 스크롤·묶어 그리기), 필터·드릴다운",
+    "team": "운영자 옆에서 바로 고쳐 배포하는 빠른 반복 — 화면 하나를 하루 안에 바꾸기 {추론}"
+   },
+   "refs": [
+    1,
+    14,
+    21,
+    23
+   ],
+   "study": [
+    "react-learn",
+    "grafana-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work day to day with your users, in person, to rapidly incorporate feedback and process improvements that improve GPU uptime",
+   "short": "사용자(현장 운영자·기술자) 옆에서 매일 직접 만나 의견을 받아 바로 고치고, 일하는 방식을 고쳐 GPU 가동률을 올리는 일.",
+   "why": "자격요건이 처음 3개월 멤피스 현장 상주를 조건으로 건 이유입니다 — '시스템을 배우려고'라고 적었습니다.[1] 팀 소개도 엔지니어와 기술자의 일상을 빠르게 하고 자동화하는 인프라를 만든다고 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**옆에서 보기** — 기술자가 노드 하나를 고치는 동안 몇 번 화면을 바꾸고 무엇을 손으로 적는지 본다. {추론}",
+     "**작게 바로 고치기** — 그날 받은 불편 하나를 그날 배포한다. {추론}",
+     "**손일 없애기** — 반복되는 손 작업을 '수고(toil)'로 보고 도구로 옮긴다.[35]"
+    ]
+   },
+   "how_far": "요구사항 문서를 기다리는 자리가 아닙니다. **사용자가 무엇 때문에 느린지 직접 찾아내고**, 고친 결과를 수리 시간·가동률 숫자로 보이는 것까지입니다.[1][35] {추론}",
+   "refs": [
+    1,
+    35
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Programming experience in Python, Rust, C++, or Java",
+   "short": "Python·Rust·C++·Java 중 하나로 프로그램을 짜 본 경험 — 넷 중 하나면 된다.",
+   "why": "수집기·API·분석 도구를 직접 짜는 자리라 서버 쪽 언어 하나는 있어야 합니다.[1] 같은 멤피스 IT 인프라 SRE 공고도 Python 자동화를 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**Python** — 분석·자동화·API 서버에 가장 흔하다. {추론}",
+     "**Rust·C++** — 노드마다 도는 수집기처럼 가볍고 빨라야 하는 곳. Rust 는 메모리 안전을 컴파일러가 확인한다.[34]",
+     "**Java** — 큰 백엔드 서비스. {추론}"
+    ]
+   },
+   "how_far": "'경험'만 요구하고 연차는 우대사항(3년 이상)에 있습니다.[1] 넷 중 하나로 **서비스를 하나 만들어 운영해 본** 수준이면 됩니다. {추론}",
+   "level": {
+    "basic": "한 언어로 파일·네트워크를 다루고, 테스트를 쓴다",
+    "work": "API 서버나 데이터 수집기를 만들어 배포·운영",
+    "team": "노드 수만 대에서 도는 수집기처럼 자원을 아껴 짜기 {추론}"
+   },
+   "refs": [
+    1,
+    3,
+    34
+   ],
+   "study": [
+    "rust-book-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience working with Postgres, MySQL, MongoDB, DynamoDB, or other database management systems",
+   "short": "Postgres·MySQL·MongoDB·DynamoDB 같은 데이터베이스를 써 본 경험.",
+   "why": "노드 상태·수리 기록·자산 목록처럼 **틀리면 안 되는 운영 데이터**는 시계열 저장소가 아니라 일반 DB 에 둡니다.[24] {추론} 우대사항이 '잘못된 상태가 현실에 영향을 주는 시스템'을 따로 적은 것과 이어집니다.[1]",
+   "actually": {
+    "items": [
+     "**표 설계** — 노드·랙·부품·수리 요청을 표로 나누고 잇는다. {추론}",
+     "**동시 변경** — 두 사람이 같은 노드 상태를 동시에 바꾸지 못하게 잠금·트랜잭션을 쓴다.[25]",
+     "**조회 속도** — 자주 묻는 질문(이 랙의 고장 노드)에 색인을 단다.[24]"
+    ]
+   },
+   "how_far": "DB 를 운영(설치·복제)하는 것보다 **스키마를 짜고 트랜잭션을 맞게 쓰는** 개발자 쪽 경험이 기본선입니다.[1][25] {추론}",
+   "level": {
+    "basic": "SELECT·JOIN·GROUP BY 로 집계, 색인 개념",
+    "work": "트랜잭션·잠금으로 동시 변경 막기, 실행 계획 읽기",
+    "team": "수리 흐름의 상태 변경을 DB 수준에서 틀릴 수 없게 설계 {추론}"
+   },
+   "refs": [
+    1,
+    24,
+    25
+   ],
+   "study": [
+    "postgres-docs",
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work extended hours or weekends as needed for mission-critical deadlines",
+   "short": "중요한 마감 때는 늦게까지·주말에도 일할 수 있어야 한다는 조건.",
+   "why": "SpaceX 공고에 공통으로 붙는 줄이고,[1][2][3] 이 자리는 업무 첫 줄에 당직(on-call)이 들어 있습니다.[1]",
+   "how_far": "얼마나 자주인지는 공고에 없습니다.[1] 면접에서 당직 순번과 밤에 깨는 빈도를 묻는 것이 좋습니다.[9] {추론}",
+   "refs": [
+    1,
+    2,
+    3,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to work 3 months on-site full-time at the supercompute center (currently Memphis) to learn the system, then potential option (based on performance) to work full-time from another SpaceX site (ideally Hawthorne) with up to 50% travel to supercompute centers indefinitely",
+   "short": "처음 3개월은 멤피스 슈퍼컴퓨터 현장에 상주, 그 뒤 성과에 따라 호손 같은 다른 사이트로 옮길 수 있지만 최대 절반은 계속 출장.",
+   "why": "시스템과 사용자를 현장에서 배우라는 조건입니다(업무 4번 줄의 '직접 만나서').[1] 회사는 멤피스와 미시시피 사우스헤이븐 쪽 시설을 함께 운영한다고 발표해 출장지가 하나가 아닙니다.[6]",
+   "how_far": "옮기는 것은 '가능성'이고 성과에 달렸다고 적었습니다 — 멤피스에 계속 있을 각오가 필요합니다.[1] 옮겨도 근무 시간의 최대 50% 를 출장으로 쓸 수 있습니다.[1]",
+   "refs": [
+    1,
+    6
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓 기술로 국무부 수출 규제(ITAR)를 받고, 미국 안의 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[36] 회사 공고에 공통으로 붙는 줄입니다.[1][2]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가가 필요해 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    2,
+    36
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[37]",
+   "refs": [
+    37
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[38]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    38
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Super Intelligence (SI) driven software development practices",
+   "short": "AI(코딩 에이전트 등)를 개발 과정 깊숙이 써서 일하는 방식에 익숙하면 우대.",
+   "why": "공고 첫머리는 이 조직이 Grok 모델과 함께 코딩 도구 Grok Build 까지 만든다고 소개합니다.[1] 자기 회사 모델로 자기 도구를 만드는 조직이라 개발자에게도 그 방식을 기대한다고 읽힙니다. {추론}",
+   "actually": {
+    "items": [
+     "**코드 생성·검토** — 수집기·화면 코드를 AI 로 빠르게 쓰고 사람이 검토한다. {추론}",
+     "**테스트로 묶기** — AI 가 쓴 코드가 맞는지는 테스트와 타입 검사로 확인한다. {추론}",
+     "**운영 분석** — 로그·사건 기록을 AI 로 요약해 원인 후보를 좁힌다. {추론}"
+    ]
+   },
+   "how_far": "공고에 구체 도구는 없습니다.[1] 면접에서 **AI 로 무엇을 빨리 만들었고, 틀린 출력을 어떻게 잡았는지** 예를 들 수 있으면 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proven ownership of correctness-sensitive systems - state machines, workflows, or operational data where inaccurate state has real-world impact",
+   "short": "상태가 틀리면 현실에 사고가 나는 시스템(상태 기계·작업 흐름·운영 데이터)을 맡아 본 경험이면 우대.",
+   "why": "노드 상태가 틀리면 고장 난 노드에 학습 작업이 들어가거나, 수리 중인 노드가 '정상'으로 보입니다. {추론} 팀 소개가 말한 '노드 수리를 빠르게'는 노드가 정상 → 의심 → 격리 → 수리 → 검증 → 복귀를 오가는 흐름입니다.[1] {추론}",
+   "actually": {
+    "items": [
+     "**허용된 전이만** — 수리 중에서 검증을 건너뛰고 바로 정상으로 갈 수 없게.[25] {추론}",
+     "**기록으로 상태 만들기** — 상태를 덮어쓰지 않고 바뀐 일을 차례로 쌓아 두면 '언제 누가 바꿨나'를 되짚을 수 있다(이벤트 소싱).[26]",
+     "**동시성** — 자동화와 사람이 같은 노드를 동시에 바꿀 때 하나만 이긴다.[25]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "노드 수리 상태 기계 — 허용 안 된 전이는 거부",
+     "body": "상태 이름과 전이는 가상의 예입니다 {추론}. 수리 중 노드를 검증 없이 정상으로 돌리려 하면 막힙니다 — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "ALLOWED = {\n    \"healthy\": {\"suspect\"},\n    \"suspect\": {\"healthy\", \"drained\"},\n    \"drained\": {\"in_repair\"},\n    \"in_repair\": {\"validating\"},\n    \"validating\": {\"healthy\", \"in_repair\"},\n}\ndef move(state, to):\n    if to not in ALLOWED[state]:\n        raise ValueError(f\"{state} -> {to} 금지\")\n    return to\ns = \"healthy\"\nfor to in [\"suspect\", \"drained\", \"in_repair\", \"validating\", \"healthy\"]:\n    s = move(s, to)\n    print(\"ok\", s)\ntry:\n    move(\"in_repair\", \"healthy\")\nexcept ValueError as e:\n    print(\"거부:\", e)\n# ok suspect\n# ok drained\n# ok in_repair\n# ok validating\n# ok healthy\n# 거부: in_repair -> healthy 금지"
+    }
+   ],
+   "how_far": "'맡았다(ownership)'가 핵심입니다 — 상태가 틀어진 사건을 직접 겪고, 원인을 찾고, **다시 틀어질 수 없게 구조를 바꾼** 이야기가 있으면 됩니다.[1] {추론}",
+   "refs": [
+    1,
+    25,
+    26
+   ],
+   "study": [
+    "ddia",
+    "postgres-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience collaborating with cross-functional teams",
+   "short": "다른 분야 팀(시설 운영·AI 연구·설비)과 함께 일해 본 경험이면 우대.",
+   "why": "팀 소개는 데이터센터 운영·AI 연구·시설 인프라 팀과 가까이 일한다고 적었습니다.[1] 멤피스에는 냉각·전력을 맡는 시설 운영 팀[4]과 SRE 조직[2]이 따로 있습니다.",
+   "how_far": "같은 숫자(예: 냉각 경보)를 시설 팀과 연구 팀이 서로 다르게 읽을 때 **둘이 같이 쓰는 화면·정의를 만들어 본** 경험이면 됩니다. {추론}",
+   "refs": [
+    1,
+    2,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Bachelor's degree in computer science, engineering, math, or a STEM discipline and 3+ years of professional software development experience; OR 5+ years of professional software development experience in lieu of a degree",
+   "short": "컴퓨터·공학·수학 등 이공계 학사 + 개발 3년 이상, 또는 학위 없이 개발 5년 이상이면 우대.",
+   "why": "필수가 아니라 우대사항에 있습니다 — 경력이 짧아도 지원은 됩니다.[1] 학위가 없으면 경력 2년을 더 봅니다.[1]",
+   "how_far": "연차보다 위 업무 줄(여러 서비스를 만들고 운영)을 해 본 증거가 중요합니다. {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building or operating large-scale observability, telemetry, or real-time analytics systems",
+   "short": "대규모 관측·원격 측정(텔레메트리)·실시간 분석 시스템을 만들거나 운영해 본 경험이면 우대.",
+   "why": "이 팀이 만드는 것이 바로 그것입니다.[1] 관측 가능성(observability)은 시스템 밖에서 지표·로그·추적을 보고 안에서 무슨 일이 나는지 알아내는 능력을 말합니다.[18] 구글 SRE 책은 지연·트래픽·오류·포화(네 가지 황금 신호)를 먼저 재라고 설명합니다.[8]",
+   "actually": {
+    "items": [
+     "**규모** — GPU 20만 장 × 지표 수십 개 × 몇 초 간격이면 초당 수백만 점이 들어온다.[5] {추론}",
+     "**카디널리티** — 라벨 조합(노드×GPU×지표)이 너무 많으면 시계열 저장소가 무너진다. 그래서 라벨을 아껴 쓴다.[12] {추론}",
+     "**실시간 분석** — 들어오는 데이터를 바로 집계해 화면과 경보에 쓴다. {추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "노드 상태별로 센 GPU 가동률",
+     "body": "가상의 노드 수(노드당 GPU 8장)로 '쓸 수 있는 GPU 비율'을 셉니다. 사용자(학습 팀)가 느끼는 지표를 재라는 SRE 책의 권고를 숫자로 옮긴 것입니다[10] — 직접 돌린 출력.",
+     "lang": "python",
+     "code": "nodes = {\"healthy\": 1210, \"suspect\": 14, \"drained\": 9, \"in_repair\": 21, \"validating\": 6}\ngpn = 8\ntotal = sum(nodes.values()) * gpn\nusable = nodes[\"healthy\"] * gpn\nprint(f\"전체 GPU {total:,}장, 쓸 수 있는 GPU {usable:,}장, 가동률 {usable/total:.2%}\")\n# 전체 GPU 10,080장, 쓸 수 있는 GPU 9,680장, 가동률 96.03%"
+    }
+   ],
+   "how_far": "'대규모'의 기준은 공고에 없습니다.[1] 수집 → 저장 → 경보 → 화면을 한 번이라도 끝까지 만들어 운영했고, 데이터가 늘어 막힌 곳을 고친 경험이 있으면 됩니다. {추론}",
+   "refs": [
+    1,
+    5,
+    8,
+    10,
+    12,
+    18
+   ],
+   "study": [
+    "observability-hanbit",
+    "sre-book",
+    "otel-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with time-series or analytical databases (Prometheus/VictoriaMetrics, ClickHouse, InfluxDB) and streaming or high-volume telemetry pipelines",
+   "short": "시계열·분석용 DB(Prometheus·VictoriaMetrics·ClickHouse·InfluxDB)와 대용량 텔레메트리 파이프라인을 다뤄 본 경험이면 우대.",
+   "why": "지표는 '시각 + 값' 이 끝없이 쌓이는 데이터라 일반 DB 보다 시계열 저장소가 맞습니다.[12][17] 오래 쌓인 이력을 이리저리 자르는 분석(업무 2번 줄)에는 열 단위로 저장하는 분석 DB 가 맞습니다.[16] {추론}",
+   "actually": {
+    "items": [
+     "**Prometheus** — 대상에서 지표를 긁어 와 저장하고 PromQL 로 묻는다.[12]",
+     "**VictoriaMetrics** — Prometheus 와 호환되면서 큰 규모·장기 보관을 노리는 시계열 DB.[15]",
+     "**ClickHouse** — 열 단위 분석 DB. 수리 기록·이벤트 수십억 줄을 빠르게 집계.[16]",
+     "**InfluxDB** — 또 다른 시계열 DB.[17]",
+     "**파이프라인** — 노드 수집기 → 중간 버퍼 → 저장. 잠깐 저장소가 멈춰도 데이터가 사라지지 않게. {추론}"
+    ]
+   },
+   "how_far": "넷 다 알 필요는 없습니다(목록에 '/'와 ','). **하나를 깊게** — 라벨 설계, 보관 기간, 다운샘플링(오래된 데이터를 굵게 줄이기) — 이면 됩니다.[12][15] {추론}",
+   "level": {
+    "basic": "PromQL 로 rate·sum by·문턱 경보 쓰기",
+    "work": "라벨 수(카디널리티) 관리, 장기 보관·다운샘플링, ClickHouse 집계 쿼리",
+    "team": "초당 수백만 점 규모에서 수집 누락 없이 버티게 설계 {추론}"
+   },
+   "refs": [
+    12,
+    15,
+    16,
+    17
+   ],
+   "study": [
+    "prometheus-docs",
+    "prom-up-running",
+    "victoriametrics-docs",
+    "clickhouse-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building observability dashboards and alerting with Grafana, New Relic, Splunk, or similar",
+   "short": "Grafana·New Relic·Splunk 같은 도구로 관측 대시보드와 경보를 만들어 본 경험이면 우대.",
+   "why": "모든 화면을 직접 만들 필요는 없습니다 — 일반 지표는 기성 대시보드 도구로 빨리 띄웁니다.[14] {추론} 구글 SRE 책은 경보가 사람이 **지금 무언가 해야 할 때만** 울려야 한다고 설명합니다.[8]",
+   "actually": {
+    "items": [
+     "**대시보드** — 홀·랙·노드 단계로 내려가는 화면.[14]",
+     "**경보 규칙** — 문턱·지속 시간·묶기. Grafana 는 경보 규칙과 알림 경로를 함께 관리한다.[14]",
+     "**SLO 경보** — 오류 예산을 태우는 속도로 울리면 헛경보가 준다.[11]"
+    ]
+   },
+   "how_far": "경보마다 '울리면 누가 무엇을 하나'가 정해져 있고, 조치 없는 경보를 없애 본 경험이면 됩니다.[8][11] {추론}",
+   "refs": [
+    8,
+    11,
+    14
+   ],
+   "study": [
+    "grafana-docs",
+    "sre-workbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Frontend experience with React, Angular, or a comparable JavaScript framework, building intuitive UIs for critical operations",
+   "short": "React·Angular 같은 자바스크립트 프레임워크로 중요한 운영용 화면을 쉽게 만들어 본 경험이면 우대.",
+   "why": "업무 3번 줄(대시보드·UI 컴포넌트)을 직접 맡기 때문입니다.[1] '운영용'이라 예쁜 것보다 **잘못 누를 수 없는** 화면이 중요합니다 — 노드를 빼는 버튼이 있는 화면입니다. {추론}",
+   "how_far": "React 공식 학습서 수준의 컴포넌트·상태 관리를 하고,[23] 위험한 동작에는 확인·되돌리기를 다는 습관이면 됩니다. {추론}",
+   "level": {
+    "basic": "컴포넌트·props·state 로 표·폼 만들기",
+    "work": "서버 데이터 캐시·주기 갱신, 큰 표 성능",
+    "team": "운영자가 실수로 노드 수백 대를 빼지 못하게 하는 화면 설계 {추론}"
+   },
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "react-learn"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience operating services on cloud or on-prem infrastructure with Docker/Kubernetes in production and automated CI/CD deploys (ArgoCD, GitHub Actions, etc.)",
+   "short": "Docker·쿠버네티스로 서비스를 실제 운영하고, ArgoCD·GitHub Actions 같은 CI/CD 로 자동 배포해 본 경험이면 우대.",
+   "why": "업무 4번 줄처럼 사용자 의견을 '빠르게' 넣으려면 배포가 자동이어야 합니다.[1] 슈퍼컴퓨터 센터는 자기 서버(on-prem)라서 클라우드 관리형 서비스 대신 직접 올립니다. {추론}",
+   "actually": {
+    "items": [
+     "**컨테이너** — 수집기·API·화면을 이미지로 묶는다.[30]",
+     "**쿠버네티스** — 여러 서비스를 띄우고 죽으면 다시 살린다.[29]",
+     "**CI** — 커밋마다 GitHub Actions 로 테스트·이미지 빌드.[28]",
+     "**CD** — ArgoCD 가 Git 에 적힌 상태와 클러스터를 맞춘다(GitOps).[27]"
+    ]
+   },
+   "how_far": "쿠버네티스 클러스터 자체를 운영할 필요는 없고, **내 서비스를 올리고 고장 나면 원인을 찾는** 수준이면 됩니다.[29] {추론}",
+   "refs": [
+    1,
+    27,
+    28,
+    29,
+    30
+   ],
+   "study": [
+    "k8s-docs",
+    "internal-k8s-book",
+    "argocd-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with HPC or supercomputing environments (schedulers such as Slurm, GPU/accelerator telemetry, high-speed fabrics, or parallel filesystems)",
+   "short": "HPC·슈퍼컴퓨터 환경(Slurm 같은 작업 스케줄러, GPU 지표, 고속 네트워크, 병렬 파일시스템)을 겪어 본 경험이면 우대.",
+   "why": "관측 대상이 곧 이것들입니다. 학습 작업은 스케줄러가 노드에 나눠 주고,[22] GPU 는 DCGM 으로 상태를 내보내며,[19] 고장은 XID 번호로 기록됩니다.[21] 대규모 학습은 GPU 하나만 멈춰도 작업 전체가 체크포인트로 되돌아갑니다.[7]",
+   "actually": {
+    "items": [
+     "**스케줄러** — Slurm 에서 노드를 '빼 두기(drain)' 하면 새 작업이 안 들어간다 — 수리 흐름의 첫 단계.[22]",
+     "**GPU 지표** — 온도·전력·ECC 메모리 오류·XID.[19][21]",
+     "**고속 네트워크** — GPU 서버끼리 잇는 링크가 흔들리면 학습 전체가 느려진다. {추론}[7]",
+     "**병렬 파일시스템** — 체크포인트를 쓰고 읽는 저장소. {추론}"
+    ]
+   },
+   "how_far": "직접 운영해 보지 않았어도 **각 층이 어떤 지표를 내고 어떤 고장이 나는지** 말할 수 있으면 출발선입니다.[19][21][22] {추론}",
+   "refs": [
+    7,
+    19,
+    21,
+    22
+   ],
+   "study": [
+    "slurm-docs",
+    "dcgm-exporter",
+    "llama3-paper"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience integrating with industrial/OT data sources (SCADA platforms such as Ignition, tag historians, Modbus/OPC-UA) or power/cooling infrastructure telemetry",
+   "short": "공장·설비 쪽 데이터(Ignition 같은 SCADA, 태그 히스토리안, Modbus·OPC-UA)나 전력·냉각 설비 지표를 붙여 본 경험이면 우대.",
+   "why": "GPU 가 멈추는 원인은 서버만이 아닙니다 — 같은 멤피스 시설 공고는 냉동기·펌프·냉각탑·냉각수 분배 장치(CDU)를 이중화로 운영한다고 적었습니다.[4] 팀 소개도 '사이트 전체' 신뢰성과 시설 인프라 팀과의 협업을 적었습니다.[1] 그래서 설비 데이터를 서버 지표 옆에 붙여야 합니다.",
+   "actually": {
+    "items": [
+     "**SCADA** — 설비를 감시·제어하는 시스템. Ignition 은 그런 산업용 플랫폼의 하나다.[31]",
+     "**태그 히스토리안** — 설비 센서값(태그)을 시간순으로 쌓아 두는 저장소.[31]",
+     "**Modbus** — 레지스터 번호로 값을 읽고 쓰는 오래된 산업 통신 규약.[33]",
+     "**OPC-UA** — 설비 데이터를 이름·형식과 함께 주고받는 산업 표준.[32]",
+     "**붙이기** — 냉각 구역·전원 계통을 랙 번호와 이어야 '이 냉각 장치가 어느 GPU 를 식히나'를 안다.[4] {추론}"
+    ]
+   },
+   "how_far": "설비 제어는 시설 팀 몫이고, 이 자리는 **읽기 전용으로 데이터를 받아 서버 지표와 잇는** 쪽입니다. {추론} 설비 쪽 시간 축·단위·태그 이름을 서버 쪽과 맞추는 것이 실제 일의 대부분일 가능성이 큽니다. {추론}",
+   "refs": [
+    1,
+    4,
+    31,
+    32,
+    33
+   ],
+   "study": [
+    "ignition-docs",
+    "modbus-spec"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "백엔드·데이터·화면을 혼자 끝까지 만드는 풀스택 개발자[1]",
+   "사용자 옆에 앉아 바로 고쳐 배포하는 것이 즐거운 사람[1]",
+   "GPU·설비 같은 실제 기계의 데이터를 다뤄 보고 싶은 사람[1][4]",
+   "세계 최대급 AI 클러스터의 운영 데이터를 보고 싶은 사람[5]"
+  ],
+  "hard": [
+   "미국 시민·영주권자 등만 지원할 수 있다(ITAR)[1][36]",
+   "처음 3개월 멤피스 상주, 그 뒤에도 최대 50% 출장이다[1]",
+   "당직과 연장·주말 근무가 조건이다[1]",
+   "테네시 공고라 급여 범위가 적혀 있지 않다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "GPU 온도가 천천히 오르는 노드를 '곧 고장'으로 미리 잡는 경보를 어떻게 만들겠어요? 헛경보는 어떻게 줄이죠?",
+   "a": "예측 경보가 업무 첫 줄이다 — 추세·지속 시간·SLO 소모 속도를 섞는지 본다.[1][11][13]"
+  },
+  {
+   "q": "수리 자동화와 기술자가 같은 노드 상태를 동시에 바꿨어요. 어떻게 막겠어요?",
+   "a": "'잘못된 상태가 현실에 영향을 주는 시스템' 우대 줄 — 상태 기계·트랜잭션·이력 기록.[1][25][26]"
+  },
+  {
+   "q": "노드 2만 대의 GPU 지표를 10초마다 모은다면 라벨을 어떻게 설계하겠어요?",
+   "a": "시계열 DB·대용량 파이프라인 우대 줄 — 카디널리티를 아는지 본다.[1][12]"
+  },
+  {
+   "q": "냉각 장치 하나를 점검으로 멈추려 해요. 어떤 학습 작업이 영향을 받는지 어떻게 보여 주겠어요?",
+   "a": "사이트 전체 영향 평가와 OT 데이터 연결이 업무·우대 줄이다.[1][4]"
+  },
+  {
+   "q": "현장 기술자가 '대시보드가 느리고 원하는 게 없다'고 해요. 첫 주에 무엇을 하겠어요?",
+   "a": "사용자와 매일 직접 만나 빠르게 고치는 것이 업무 4번 줄이다.[1]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Software Engineer, Observability (Supercompute) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962672002?gh_jid=8962672002",
+   "kind": "posting",
+   "date": "2026-12-14 처음 수집",
+   "note": "팀 소개(예측·감시·대응, 노드 수리 속도, GPU 가동률, 데이터센터 운영·AI 연구·시설 팀과 협업), 업무 4·자격 7·우대 11. 급여·복리후생 칸 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Manager, Supercomputer Site Reliability Engineering (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8962640002?gh_jid=8962640002",
+   "kind": "posting",
+   "date": "2026-12-08 처음 수집",
+   "note": "같은 슈퍼컴퓨터 SRE 조직 — 가동률 99% 넘게·시설 탓 손실 0"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · Site Reliability Engineer (Infrastructure, Virtualization, & Compute) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8931114002",
+   "kind": "posting",
+   "date": "2026-12-12 처음 수집",
+   "note": "서버 사양·가상화·저장소·Python 자동화"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · Lead Operations Engineer, Data Center Facilities (SpaceXSI) (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8950833002",
+   "kind": "posting",
+   "date": "2026-12-08 처음 수집",
+   "note": "냉동기·펌프·냉각탑·CDU, N+1·2N 이중화"
+  },
+  {
+   "n": 5,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "122일 만에 건설, 92일 만에 GPU 20만 장으로 두 배 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX · Memphis Local Impact Report",
+   "url": "https://content.spacex.com/cms-assets/sites-assets/Memphis-Local-Impact-Report.pdf",
+   "kind": "company",
+   "date": "2026",
+   "note": "멤피스·사우스헤이븐 시설 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 7,
+   "title": "The Llama 3 Herd of Models (Meta, 3장 인프라·신뢰성)",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "kind": "reference",
+   "date": "2024-07",
+   "note": "H100 16,384장 54일 동안 예상 못 한 중단 419번, 약 78% 하드웨어"
+  },
+  {
+   "n": 8,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "네 가지 황금 신호, 조치 가능한 경보"
+  },
+  {
+   "n": 9,
+   "title": "Google SRE Book · Being On-Call",
+   "url": "https://sre.google/sre-book/being-on-call/",
+   "kind": "reference"
+  },
+  {
+   "n": 10,
+   "title": "Google SRE Book · Service Level Objectives",
+   "url": "https://sre.google/sre-book/service-level-objectives/",
+   "kind": "reference",
+   "note": "사용자가 느끼는 지표(SLI)와 목표(SLO)"
+  },
+  {
+   "n": 11,
+   "title": "Google SRE Workbook · Alerting on SLOs",
+   "url": "https://sre.google/workbook/alerting-on-slos/",
+   "kind": "reference",
+   "note": "오류 예산 소모 속도 경보"
+  },
+  {
+   "n": 12,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "Prometheus · Query functions (predict_linear)",
+   "url": "https://prometheus.io/docs/prometheus/latest/querying/functions/",
+   "kind": "reference",
+   "note": "단순 선형 회귀로 시계열 값을 앞으로 늘려 보는 함수"
+  },
+  {
+   "n": 14,
+   "title": "Grafana 문서 · Alerting",
+   "url": "https://grafana.com/docs/grafana/latest/alerting/",
+   "kind": "reference"
+  },
+  {
+   "n": 15,
+   "title": "VictoriaMetrics 문서",
+   "url": "https://docs.victoriametrics.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "ClickHouse 문서",
+   "url": "https://clickhouse.com/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "InfluxData 문서 (InfluxDB)",
+   "url": "https://docs.influxdata.com/",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "OpenTelemetry · What is OpenTelemetry?",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "kind": "reference",
+   "note": "지표·로그·추적과 관측 가능성"
+  },
+  {
+   "n": 19,
+   "title": "NVIDIA · DCGM User Guide",
+   "url": "https://docs.nvidia.com/datacenter/dcgm/latest/user-guide/index.html",
+   "kind": "reference",
+   "note": "GPU 상태 감시·진단"
+  },
+  {
+   "n": 20,
+   "title": "NVIDIA · dcgm-exporter (GitHub)",
+   "url": "https://github.com/NVIDIA/dcgm-exporter",
+   "kind": "reference",
+   "note": "GPU 지표를 Prometheus 형식으로 내보내는 공개 도구"
+  },
+  {
+   "n": 21,
+   "title": "NVIDIA · Xid Errors",
+   "url": "https://docs.nvidia.com/deploy/xid-errors/index.html",
+   "kind": "reference",
+   "note": "GPU 오류 번호와 가능한 원인"
+  },
+  {
+   "n": 22,
+   "title": "Slurm Workload Manager · Overview",
+   "url": "https://slurm.schedmd.com/overview.html",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "React · Learn",
+   "url": "https://react.dev/learn",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "PostgreSQL 문서",
+   "url": "https://www.postgresql.org/docs/current/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "PostgreSQL 문서 · Explicit Locking",
+   "url": "https://www.postgresql.org/docs/current/explicit-locking.html",
+   "kind": "reference",
+   "note": "행 잠금(SELECT … FOR UPDATE)으로 동시 변경 막기"
+  },
+  {
+   "n": 26,
+   "title": "Martin Fowler · Event Sourcing",
+   "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+   "kind": "reference",
+   "note": "상태 변경을 이벤트로 차례로 쌓아 되짚기"
+  },
+  {
+   "n": 27,
+   "title": "Argo CD 문서",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "GitHub Docs · GitHub Actions",
+   "url": "https://docs.github.com/en/actions",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "Kubernetes 문서 · Concepts",
+   "url": "https://kubernetes.io/docs/concepts/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "Docker 문서 · Docker overview",
+   "url": "https://docs.docker.com/get-started/docker-overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Inductive Automation · Ignition",
+   "url": "https://inductiveautomation.com/ignition/",
+   "kind": "reference",
+   "note": "산업용 SCADA·HMI 플랫폼, 태그 히스토리안"
+  },
+  {
+   "n": 32,
+   "title": "OPC Foundation · OPC Unified Architecture",
+   "url": "https://opcfoundation.org/about/opc-technologies/opc-ua/",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "Modbus Organization · MODBUS Application Protocol Specification V1.1b3",
+   "url": "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "The Rust Programming Language (한국어 번역)",
+   "url": "https://doc.rust-kr.org/",
+   "kind": "reference"
+  },
+  {
+   "n": 35,
+   "title": "Google SRE Book · Eliminating Toil",
+   "url": "https://sre.google/sre-book/eliminating-toil/",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 37,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 38,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 39,
+   "title": "SpaceX 채용 · Site Reliability Engineer, Observability (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959037002?gh_jid=8959037002",
+   "kind": "posting",
+   "date": "2026-12 수집",
+   "note": "같은 회사의 관측 자리 · Level 1 $140,000~$165,000, Level 2 $160,000~$200,000 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 40,
+   "title": "SpaceX 채용 · Lead Software Engineer, X Chat (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8966454002",
+   "kind": "posting",
+   "date": "2026-12-08 수집",
+   "note": "SpaceXSI 리드 엔지니어 $180,000~$390,000 · 복리후생 문단"
+  },
+  {
+   "n": 41,
+   "title": "CoStar · xAI 의 옛 일렉트로룩스 공장 임차(3231 Paul R. Lowry Road)",
+   "url": "https://www.costar.com/article/7380752/xai-lease-of-delta-industrial-park",
+   "kind": "news",
+   "note": "Colossus I 주소 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 42,
+   "title": "SpaceXSI · Our commitment (Memphis)",
+   "url": "https://x.ai/memphis/our-commitment",
+   "kind": "company",
+   "note": "옛 일렉트로룩스 공장 자리 — 같은 회사 다른 풀이에서 쓴 출처"
+  }
+ ],
+ "caveat": "SpaceXSI 슈퍼컴퓨터 관측 팀의 실제 도구·구조·데이터 규모는 공개되지 않았습니다. 이 공고와 같은 멤피스 공고 3건(SRE 관리자·IT 인프라 SRE·시설 운영), 회사 발표(Colossus 페이지·멤피스 보고서)만 회사 근거로 썼고, 수집·저장·경보·상태 관리는 각 도구의 공식 문서와 구글 SRE 책, 고장 빈도는 Meta 의 Llama 3 보고서로 '보통 이런 것'을 보였습니다. 코드 예시의 숫자·상태 이름은 모두 가상입니다.",
+ "resources": [
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering (온라인 무료판)",
+   "by": "Google · O'Reilly · 2016",
+   "kind": "book",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "감시·당직·SLO·수고 줄이기 장이 업무 1·4번 줄의 바탕이다. 한국어판은 『사이트 신뢰성 엔지니어링』(제이펍)."
+  },
+  {
+   "id": "sre-workbook",
+   "title": "The Site Reliability Workbook (온라인 무료판)",
+   "by": "Google · O'Reilly · 2018",
+   "kind": "book",
+   "url": "https://sre.google/workbook/table-of-contents/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "SLO 경보를 실제로 거는 예제 — 예측 경보·경보 우대 줄에서 헛경보를 줄이는 법."
+  },
+  {
+   "id": "observability-hanbit",
+   "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+   "by": "채리티 메이저스·리즈 퐁존스·조지 미란다 · 노승헌 옮김 · 한빛미디어, 2024",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/debeuobseu-enjinieoreul-wihan/9791169212519/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "관측 가능성이 '지표를 모으는 것' 이상인 이유와 큰 규모에서 데이터를 다루는 법 — 대규모 관측 시스템 우대 줄의 바탕."
+  },
+  {
+   "id": "prom-up-running",
+   "title": "Prometheus: Up & Running (2판)",
+   "by": "Julien Pivotto · Brian Brazil · O'Reilly, 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/prometheus-up/9781098131135/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "수집·PromQL·경보·익스포터 작성까지 — 시계열 DB 우대 줄의 Prometheus 를 깊게 판다."
+  },
+  {
+   "id": "prometheus-docs",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지표 모델·PromQL·predict_linear — 예측 경보를 손으로 해 본다."
+  },
+  {
+   "id": "victoriametrics-docs",
+   "title": "VictoriaMetrics 문서",
+   "by": "VictoriaMetrics",
+   "kind": "doc",
+   "url": "https://docs.victoriametrics.com/",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "Prometheus 호환 장기 보관·큰 규모 — 우대 줄에 이름이 같이 적힌 도구."
+  },
+  {
+   "id": "clickhouse-docs",
+   "title": "ClickHouse 문서",
+   "by": "ClickHouse",
+   "kind": "doc",
+   "url": "https://clickhouse.com/docs",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "수리 기록·이벤트 수십억 줄을 집계하는 분석 DB — 업무 2번 줄의 분석 도구."
+  },
+  {
+   "id": "otel-docs",
+   "title": "OpenTelemetry 문서",
+   "by": "OpenTelemetry 프로젝트(CNCF)",
+   "kind": "doc",
+   "url": "https://opentelemetry.io/docs/what-is-opentelemetry/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "지표·로그·추적을 어떻게 나누고 보내나 — 텔레메트리 파이프라인의 공통 말."
+  },
+  {
+   "id": "grafana-docs",
+   "title": "Grafana documentation",
+   "by": "Grafana Labs",
+   "kind": "doc",
+   "url": "https://grafana.com/docs/grafana/latest/",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "대시보드·경보 우대 줄 — 기성 도구로 빨리 띄우는 법."
+  },
+  {
+   "id": "dcgm-exporter",
+   "title": "NVIDIA dcgm-exporter",
+   "by": "NVIDIA · GitHub",
+   "kind": "doc",
+   "url": "https://github.com/NVIDIA/dcgm-exporter",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "GPU 지표가 실제로 어떤 이름·라벨로 나오는지 — 수집 파이프라인의 첫 칸."
+  },
+  {
+   "id": "slurm-docs",
+   "title": "Slurm Workload Manager 문서",
+   "by": "SchedMD",
+   "kind": "doc",
+   "url": "https://slurm.schedmd.com/overview.html",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "HPC 우대 줄 — 노드 drain·작업 배치가 수리 흐름과 어떻게 이어지나."
+  },
+  {
+   "id": "llama3-paper",
+   "title": "The Llama 3 Herd of Models (3장 인프라·신뢰성)",
+   "by": "Meta · 2024",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2407.21783",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "대규모 GPU 학습에서 무엇이 얼마나 자주 고장 나나 — 예측·분석 도구가 다룰 실제 숫자."
+  },
+  {
+   "id": "react-learn",
+   "title": "React 공식 학습서 (Learn React)",
+   "by": "React 공식 문서",
+   "kind": "doc",
+   "url": "https://react.dev/learn",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "업무 3번 줄과 프론트엔드 우대 줄 — 컴포넌트·상태·효과로 운영 화면을 만든다."
+  },
+  {
+   "id": "postgres-docs",
+   "title": "PostgreSQL 문서",
+   "by": "PostgreSQL Global Development Group",
+   "kind": "doc",
+   "url": "https://www.postgresql.org/docs/current/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "DB 자격요건과 '틀리면 안 되는 상태' 우대 줄 — 트랜잭션·행 잠금."
+  },
+  {
+   "id": "ddia",
+   "title": "Designing Data-Intensive Applications",
+   "by": "Martin Kleppmann · O'Reilly, 2017",
+   "kind": "book",
+   "url": "https://dataintensive.net/",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "why": "트랜잭션·이벤트 로그·스트림 처리 장이 상태 정확성과 텔레메트리 파이프라인 줄을 함께 받친다."
+  },
+  {
+   "id": "rust-book-ko",
+   "title": "The Rust Programming Language (한국어 번역)",
+   "by": "Steve Klabnik · Carol Nichols · 한국 러스트 사용자 그룹 번역",
+   "kind": "book",
+   "url": "https://doc.rust-kr.org/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "언어 자격요건 중 Rust — 노드마다 도는 가벼운 수집기를 짤 때."
+  },
+  {
+   "id": "k8s-docs",
+   "title": "쿠버네티스 공식 문서(한국어)",
+   "by": "Kubernetes 프로젝트",
+   "kind": "doc",
+   "url": "https://kubernetes.io/ko/docs/concepts/",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "Docker/Kubernetes 운영 우대 줄 — 내 서비스를 올리고 고장 원인을 찾는다."
+  },
+  {
+   "id": "internal-k8s-book",
+   "title": "쿠버네티스 입문 (우리 사이트 책)",
+   "kind": "internal",
+   "url": "/wiki/kubernetes",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "why": "Pending·CrashLoopBackOff 를 읽는 법 — 배포한 서비스가 안 뜰 때."
+  },
+  {
+   "id": "argocd-docs",
+   "title": "Argo CD 문서",
+   "by": "Argo 프로젝트",
+   "kind": "doc",
+   "url": "https://argo-cd.readthedocs.io/en/stable/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "CI/CD 우대 줄의 ArgoCD — Git 에 적은 상태로 배포를 맞추는 GitOps."
+  },
+  {
+   "id": "ignition-docs",
+   "title": "Ignition (Inductive Automation)",
+   "by": "Inductive Automation",
+   "kind": "doc",
+   "url": "https://inductiveautomation.com/ignition/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "OT 우대 줄의 Ignition — SCADA·태그 히스토리안이 무엇을 주는지."
+  },
+  {
+   "id": "modbus-spec",
+   "title": "MODBUS Application Protocol Specification V1.1b3",
+   "by": "Modbus Organization",
+   "kind": "doc",
+   "url": "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "OT 우대 줄의 Modbus — 레지스터로 설비 값을 읽는 방식."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "감시의 기본기 — 지표·경보·SLO",
+   "time": "2~3주",
+   "goal": "사용자가 느끼는 지표(쓸 수 있는 GPU 비율)를 정하고, 조치 가능한 경보와 추세 경보를 걸 수 있다.",
+   "resources": [
+    "sre-book",
+    "sre-workbook",
+    "prometheus-docs"
+   ],
+   "task": "가상 노드 100대의 온도·오류를 내보내는 작은 스크립트와 Prometheus 를 띄워, 문턱 경보·predict_linear 추세 경보·SLO 소모 속도 경보를 하나씩 걸고 일부러 값을 올려 몇 분 만에 울리는지 잰다."
+  },
+  {
+   "title": "GPU 클러스터 데이터 알기",
+   "time": "2주",
+   "goal": "GPU 지표·오류 번호·스케줄러 상태가 무엇을 뜻하고 어떻게 이어지는지 말할 수 있다.",
+   "resources": [
+    "dcgm-exporter",
+    "slurm-docs",
+    "llama3-paper"
+   ],
+   "task": "dcgm-exporter 지표 이름표를 보고 가상의 수리 기록 500줄(노드·XID·시각)을 만들어, 부품별 고장률과 '되풀이 고장 노드' 표를 Python 으로 뽑는다."
+  },
+  {
+   "title": "틀릴 수 없는 상태 저장",
+   "time": "2주",
+   "goal": "노드 수리 흐름을 상태 기계로 짜고, 동시 변경을 DB 에서 막는다.",
+   "resources": [
+    "postgres-docs",
+    "ddia"
+   ],
+   "task": "PostgreSQL 에 노드·상태 변경 이력 표를 만들고, 허용된 전이만 받는 API 를 짠다. 두 요청이 같은 노드를 동시에 바꾸게 하는 테스트를 써서 행 잠금으로 하나만 성공하는지 확인한다."
+  },
+  {
+   "title": "운영 화면과 배포",
+   "time": "3주",
+   "goal": "수천 노드를 한 화면에 그리는 대시보드를 만들고 자동 배포한다.",
+   "resources": [
+    "react-learn",
+    "grafana-docs",
+    "k8s-docs",
+    "argocd-docs"
+   ],
+   "task": "React 로 가상 홀 지도(랙 100개 × 노드 20대)를 그려 상태별 색과 노드 상세 화면을 만들고, GitHub Actions 로 이미지를 빌드해 로컬 쿠버네티스에 올린다. 같은 지표는 Grafana 대시보드로도 띄워 둘을 비교한다."
+  },
+  {
+   "title": "설비 데이터 붙이기",
+   "time": "1~2주",
+   "goal": "냉각·전력 같은 설비 데이터를 랙·노드와 이어 영향 평가를 할 수 있다.",
+   "resources": [
+    "ignition-docs",
+    "modbus-spec",
+    "clickhouse-docs"
+   ],
+   "task": "가상의 냉각 장치 4대 온도(1분 간격)를 만들어 랙 매핑 표와 ClickHouse 에 넣고, '냉각 장치 X 를 멈추면 영향받는 작업·GPU 수'를 답하는 쿼리와 화면을 만든다."
+  }
+ ],
+ "pay": {
+  "summary": "이 테네시 공고에는 금액이 없다 — 같은 회사 비교 공고: 레드먼드 Starlink 관측 SRE **Level 1 연 14만~16만 5천 달러, Level 2 연 16만~20만 달러**",
+  "rows": [
+   {
+    "label": "이 공고 (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "공고 원문에 급여·복리후생 칸이 없다 [1]"
+   },
+   {
+    "label": "Site Reliability Engineer, Observability (Starlink) · 레드먼드 Level 1",
+    "value": "연 $140,000 ~ $165,000",
+    "amount": 19250,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 회사의 관측 자리(Starlink 조직, 워싱턴주). 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [39]"
+   },
+   {
+    "label": "Site Reliability Engineer, Observability (Starlink) · 레드먼드 Level 2",
+    "value": "연 $160,000 ~ $200,000",
+    "amount": 22000,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 두 번째 등급. 막대는 하한 [39]"
+   },
+   {
+    "label": "Lead Software Engineer, X Chat · 팰로앨토 (SpaceXSI)",
+    "value": "연 $180,000 ~ $390,000",
+    "amount": 24750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 SpaceXSI 조직의 리드급 공고. 직군·등급이 달라 참고만. 막대는 하한 [40]"
+   }
+  ],
+  "how": "SpaceX 공고는 실제 등급과 기본급을 지식·기술·학력·경력으로 사람마다 정한다고 적습니다 [39]. 이 멤피스 공고에는 금액이 없어 다른 주·조직의 같은 회사 공고를 비교로 실었습니다 — 테네시 근무의 실제 제안은 다를 수 있습니다 {추론}. 기본급 밖에 주식·장기 현금 보상·재량 보너스 대상이 될 수 있다고만 적혀 금액은 없습니다 [39][40]. 회사 평균 급여 공시는 찾지 못해 싣지 않았습니다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 멤피스 공고에는 복리후생 문단이 없어, 같은 회사 SpaceXSI 공고(팰로앨토, 2026-12 수집)의 문단을 옮겼다 [40]. 멤피스에도 똑같이 적용되는지는 공고로 확인되지 않는다 {추론}."
+ },
+ "location": {
+  "name": "SpaceXSI Colossus I (멤피스)",
+  "address": "3231 Paul R. Lowry Road, Memphis, TN, USA",
+  "map_url": "https://map.naver.com/p/search/3231%20Paul%20R.%20Lowry%20Road%20Memphis%20TN",
+  "near": "옛 일렉트로룩스 공장 자리, 남부 멤피스 [42]",
+  "note": "공고 근무지는 'Memphis, TN' 과 '슈퍼컴퓨터 센터(현재 멤피스)'뿐이다 [1]. 주소는 멤피스의 대표 시설인 Colossus I 건물(CoStar 보도)이다 [41]. 3개월 뒤 옮기면 호손 사이트가 될 수 있다 [1]. 실제 자리가 Colossus II 나 미시시피 쪽 시설일 수도 있다 [6] {추론}."
+ }
+}
