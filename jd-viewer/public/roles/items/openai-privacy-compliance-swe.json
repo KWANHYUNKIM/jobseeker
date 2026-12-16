@@ -1,0 +1,1071 @@
+{
+ "id": "openai-privacy-compliance-swe",
+ "company": "OpenAI",
+ "role": "Software Engineer - Privacy & Compliance",
+ "team": "Applied AI · Applied AI Infrastructure",
+ "jobs": [
+  "ats-ashby:OpenAI:23b158fe-709e-4bf5-856c-d10953d32f60"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "ChatGPT·API 의 **사용자 데이터 약속**(학습 미사용·보관 기간·삭제·무보관·데이터 지역)을 서버가 실제로 지키게 만드는 백엔드 자리입니다 — 권한 검사, 삭제·보존 작업, 감사 기록.[1][5][6]",
+  "env": "OpenAI 의 Applied AI 조직에 있고[2], 보안 조직의 개인정보 엔지니어링 팀과 별개 공고입니다.[3] 법무·보안·준수 팀과 붙어 일하고, 소송 보존 명령처럼 **삭제 약속과 법적 의무가 부딪히는** 상황도 회사가 공개적으로 겪었습니다.[7][8]",
+  "oneline": "권한·삭제·감사를 '모든 팀이 쓰는 부품'으로 만드는 개인정보 백엔드. 실무 5년 이상, 기본급 연 $230K~$385K + 주식.[1][2]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design, build, and operate backend services that enforce policy-driven data access, lifecycle controls, and privacy protections.",
+   "short": "'누가 어떤 데이터를 언제까지 볼 수 있나'를 규칙(정책)으로 정하고, 그 규칙을 실제로 막고 지우는 서버를 만들어 운영하는 일.",
+   "why": "OpenAI 는 고객에게 데이터 약속을 공개해 두었습니다 — 업무용 데이터는 기본으로 학습에 안 쓰고, 저장 데이터는 AES-256 으로 암호화하며, 자격이 되는 조직은 보관 기간을 정할 수 있다고 적었습니다.[5] API 쪽은 남용 감시 기록을 최대 30일 두고, 승인된 고객은 **무보관(ZDR, Zero Data Retention)** 을 고를 수 있습니다.[6] 이런 약속은 문서가 아니라 서버가 지켜야 하는 규칙이고, 이 자리가 그 서버를 만듭니다. 공고 첫머리도 '개인정보를 강제하고 준수를 자동화하는 백엔드'라고 적었습니다.[1]",
+   "actually": {
+    "intro": "회사가 공개한 약속을 코드로 옮기면 보통 이런 모양이 됩니다.",
+    "items": [
+     "**접근(access)** — 요청마다 '이 사람·서비스가 이 목적으로 이 데이터를 봐도 되나'를 정책으로 판단한다. 법적 보존 데이터는 '작고 감사받는 법무·보안 팀만' 볼 수 있다고 회사가 밝혔다.[7]",
+     "**수명(lifecycle)** — 지운 대화는 보통 30일 안에 영구 삭제된다는 약속[7], 고객별 보관 기간 설정[5]을 실제 삭제 작업으로 돌린다.",
+     "**예외** — 소송 때문에 지우면 안 되는 데이터(법적 보존, legal hold)를 삭제 대상에서 빼고 따로 잠근다.[7]",
+     "**보호** — 저장 암호화, 고객이 키를 쥐는 암호화(EKM)[5], 고객이 고른 지역에만 저장(데이터 상주)[9]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "보관 기한 넘은 행 고르기 — 법적 보존은 뺀다 (가짜 데이터)",
+     "body": "삭제한 지 30일이 지난 행만 지우고, 보존 표시가 붙은 c3 는 90일이 지났어도 남깁니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "DAY = 86400\nnow = 1_800_000_000\nrows = [\n    {\"id\": \"c1\", \"deleted_at\": now - 40 * DAY, \"hold\": False},\n    {\"id\": \"c2\", \"deleted_at\": now - 10 * DAY, \"hold\": False},\n    {\"id\": \"c3\", \"deleted_at\": now - 90 * DAY, \"hold\": True},\n    {\"id\": \"c4\", \"deleted_at\": None, \"hold\": False},\n]\nRETENTION_DAYS = 30\npurge = [r[\"id\"] for r in rows\n         if r[\"deleted_at\"] and now - r[\"deleted_at\"] > RETENTION_DAYS * DAY and not r[\"hold\"]]\nprint(\"지울 것:\", purge)\nprint(\"보존 때문에 남김:\", [r[\"id\"] for r in rows if r[\"hold\"]])",
+     "output": "지울 것: ['c1']\n보존 때문에 남김: ['c3']"
+    }
+   ],
+   "how_far": "보관 기간·예외의 **숫자와 범위는 법무·준수 팀이 정합니다**.[1] 개발자는 그 결정을 빠짐없이·되돌릴 수 있게 실행하는 서비스를 맡습니다 {추론}. 최소선은 '삭제 요청 → 모든 저장소에서 지움 → 지웠다는 증거'를 한 흐름으로 설계해 본 경험입니다 {추론}.",
+   "flows": [
+    {
+     "caption": "삭제 요청 한 건이 지나가는 길(일반적인 모양)",
+     "steps": [
+      "요청 · 사용자가 대화 삭제 또는 계정 삭제",
+      "보존 확인 · 법적 보존 대상이면 잠그고 멈춤",
+      "기한 대기 · 정책이 정한 날수(예: 30일)",
+      "삭제 실행 · DB·검색 색인·캐시·분석 사본에서 지움",
+      "증거 · 언제 무엇을 지웠는지 감사 기록"
+     ],
+     "mine_from": 1
+    }
+   ],
+   "refs": [
+    1,
+    5,
+    6,
+    7,
+    9
+   ],
+   "study": [
+    "oa-business-data",
+    "oa-your-data",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop distributed authorization and identity-aware enforcement mechanisms integrated directly into data services and control planes.",
+   "short": "권한 검사를 서비스 입구 한 곳이 아니라 데이터 서비스 안에 심어, 누가 부르든 같은 규칙으로 막히게 하는 일.",
+   "why": "OpenAI 의 데이터는 ChatGPT·API·분석·연구 시스템에 퍼져 있고[3], 고객은 프로젝트 단위로 ZDR·데이터 지역을 고릅니다.[6][9] 한 곳에서만 검사하면 다른 길로 데이터가 샙니다 — Meta 도 서버 한 곳에서 검사하던 첫 방식이 실패했다고 공개 발표했습니다.[15]",
+   "actually": {
+    "items": [
+     "**분산 권한(distributed authorization)** — 수많은 서비스가 같은 권한 답을 빠르게 얻게 하는 중앙 권한 서비스. 구글 Zanzibar 는 '객체–관계–사용자' 튜플을 저장해 초당 수백만 건 검사를 답한다.[12]",
+     "**신원 인식(identity-aware)** — 요청에 '누가(사람·서비스·에이전트), 어느 조직·프로젝트의'라는 신원을 실어 끝까지 전달하고, 데이터 서비스가 그 신원으로 판단한다 {추론}.",
+     "**컨트롤 플레인(control plane, 설정·관리 쪽 시스템)** — 프로젝트를 만들 때 지역·보관 설정을 정하고 나중에 못 바꾸게 하는 것처럼[9], 관리 API 단계에서 규칙을 박는다.",
+     "**정책 엔진** — 규칙을 코드에서 떼어 OPA·Cedar 같은 엔진에 맡기고 서비스는 '허용?'만 묻는다.[13][27]"
+    ]
+   },
+   "how_far": "권한 모델(누가 무엇을)은 보안·제품과 같이 정하고, 개발자는 **지연 시간과 일관성**을 책임집니다 {추론}. 예: 권한을 뺏은 직후 옛 캐시로 허용되는 '새 적(new enemy)' 문제를 Zanzibar 는 일관성 토큰으로 막았습니다.[12] 이 정도 트레이드오프를 설명할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    3,
+    6,
+    9,
+    12,
+    13,
+    15,
+    27
+   ],
+   "study": [
+    "zanzibar",
+    "opa-docs",
+    "cedar-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Implement auditability, policy hooks, and enforcement observability to ensure compliance is continuously verifiable.",
+   "short": "모든 허용·거부를 기록하고 지표로 보이게 해서, '규칙을 지키고 있다'를 언제든 숫자로 증명할 수 있게 하는 일.",
+   "why": "OpenAI 는 기업 고객에게 바꿀 수 없는 덧붙이기 전용(append-only) 준수 기록을 Compliance API 로 줍니다.[11] 회사 스스로도 SOC 2 Type 2·ISO/IEC 27001 에 맞춘다고 밝혔고[5], 이런 심사는 '지켰다는 증거'를 요구합니다 {추론}. 같은 회사 개인정보 공고도 측정 가능한 통제·관측을 운영 책임으로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**감사 기록(audit log)** — 누가·언제·무엇을·어떤 목적으로·결과(허용/거부). 바꾸지 못하게 쌓는다.[11]",
+     "**정책 훅(policy hook)** — 데이터를 읽거나 내보내기 직전에 반드시 지나가는 검사 자리. 새 서비스가 붙어도 훅을 거치게 한다 {추론}.",
+     "**강제 관측(enforcement observability)** — 거부 비율, 정책 버전별 결정 수, 기한 넘었는데 안 지워진 행 수 같은 지표와 알림 {추론}.",
+     "**계속 확인** — 1년에 한 번 심사 직전에 모으는 게 아니라, 지표가 늘 '지킴'을 보여 준다(공고의 continuously).[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "목적까지 묻는 접근 검사와 감사 기록 (가짜 규칙)",
+     "body": "같은 분석가(lee)라도 원문 대화는 거부, 집계 데이터는 허용됩니다. 허용·거부 모두 기록에 남습니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "import json\n\nPOLICY = {\n    # (역할, 데이터 등급) -> 허용 목적\n    (\"support_agent\", \"user_content\"): {\"support_ticket\"},\n    (\"analyst\", \"user_content\"): set(),           # 분석가는 원문 못 봄\n    (\"analyst\", \"aggregated\"): {\"product_metrics\"},\n}\nAUDIT = []\n\ndef check(principal, role, data_class, purpose, resource):\n    allowed = purpose in POLICY.get((role, data_class), set())\n    AUDIT.append({\"who\": principal, \"role\": role, \"res\": resource,\n                  \"class\": data_class, \"purpose\": purpose,\n                  \"decision\": \"allow\" if allowed else \"deny\"})\n    return allowed\n\nprint(check(\"kim\", \"support_agent\", \"user_content\", \"support_ticket\", \"conv/42\"))\nprint(check(\"lee\", \"analyst\", \"user_content\", \"product_metrics\", \"conv/42\"))\nprint(check(\"lee\", \"analyst\", \"aggregated\", \"product_metrics\", \"daily_active\"))\nfor a in AUDIT:\n    print(json.dumps(a, ensure_ascii=False))",
+     "output": "True\nFalse\nTrue\n{\"who\": \"kim\", \"role\": \"support_agent\", \"res\": \"conv/42\", \"class\": \"user_content\", \"purpose\": \"support_ticket\", \"decision\": \"allow\"}\n{\"who\": \"lee\", \"role\": \"analyst\", \"res\": \"conv/42\", \"class\": \"user_content\", \"purpose\": \"product_metrics\", \"decision\": \"deny\"}\n{\"who\": \"lee\", \"role\": \"analyst\", \"res\": \"daily_active\", \"class\": \"aggregated\", \"purpose\": \"product_metrics\", \"decision\": \"allow\"}"
+    }
+   ],
+   "how_far": "어떤 증거가 심사에 필요한지는 준수 팀이 정합니다 {추론}. 개발자는 기록이 **빠지지 않고·위조되지 않고·검색되는** 것까지 맡습니다. 기록 자체에 개인정보를 너무 많이 담지 않는 것도 같이 챙깁니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    5,
+    11
+   ],
+   "study": [
+    "oa-business-data",
+    "nist-privacy"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner with Security, Legal, and Compliance to convert privacy requirements into scalable technical designs and developer-friendly APIs.",
+   "short": "법무·보안이 말로 정한 개인정보 요건을, 다른 개발자가 쉽게 쓰는 API 와 설계로 바꾸는 일.",
+   "why": "공고가 이 자리를 법무·보안·제품 사이에 '설계에 개인정보 보호를 심는(privacy-by-design)' 자리라고 적었습니다.[1] 같은 회사 개인정보 팀 소개도 '정책과 신뢰 약속을 오래 가는 구조와 강제 가능한 통제로 옮긴다'고 했습니다.[3] GDPR 25조는 이를 '설계 단계와 기본값에서의 데이터 보호'로 의무화합니다.[17][18]",
+   "actually": {
+    "intro": "말로 된 요건이 API 로 바뀌는 예입니다.",
+    "items": [
+     "'삭제 요청은 정해진 기간 안에 처리' → `DeleteUserData(user_id)` 하나만 부르면 모든 저장소에 퍼지는 API {추론}.",
+     "'EU 고객 데이터는 EU 안에' → 프로젝트를 만들 때 지역을 고르고 나중에 못 바꾸게 하는 설정.[9]",
+     "'목적 밖 사용 금지' → 데이터에 목적 태그를 달고 처리할 때 검사(Meta 의 Policy Zones 방식).[14]",
+     "'법적 요청에 필요한 만큼만' → 승인 단계·최소 권한·감사 기록이 있는 조회 도구(같은 회사 Lawful Access 공고).[4]"
+    ]
+   },
+   "how_far": "법 해석은 법무가 합니다. 개발자는 '이 문장을 시스템으로 옮기면 이런 선택지와 비용이 있다'를 설명하고 고르는 데 참여합니다 {추론}. 최소선은 GDPR·CCPA 의 핵심 권리(열람·삭제·처리 제한)를 시스템 요건 문장으로 바꿔 보는 것입니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    9,
+    14,
+    17,
+    18
+   ],
+   "study": [
+    "edpb-pbd",
+    "meta-pai"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Harden data platforms and backend services through schema-level controls and data handling constraints by default.",
+   "short": "테이블 칸(스키마)마다 민감도 표시를 달아, 표시 없거나 민감한 칸은 기본으로 못 나가게 막는 일.",
+   "why": "'기본값으로' 보호하는 것은 GDPR 25조 2항의 요구입니다.[17] 같은 회사 개인정보 팀은 데이터 목록·분류·계보(lineage)를 일의 첫 줄에 적었습니다.[3] 사람이 매번 조심하는 방식은 서비스 수가 늘면 버티지 못합니다 {추론}.",
+   "actually": {
+    "items": [
+     "**칸 태그** — 스키마 정의에 `user_content`·`pseudonymous`(가명)·`metadata` 같은 등급을 단다 {추론}.",
+     "**태그 없으면 거부** — 새 칸을 만들 때 등급을 안 달면 배포가 막히거나 분석으로 안 나간다(아래 예시).",
+     "**계보 추적** — 태그가 복사·가공된 테이블로 따라간다. Meta 는 계보로 데이터 흐름을 찾아 정책을 퍼뜨린다고 공개했다.[16]",
+     "**취급 제약** — 원문 칸은 로그에 안 찍힘, 내보낼 때 가명 처리 등 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "태그로 정하는 분석용 컬럼 (가짜 스키마)",
+     "body": "원문(text)과 태그를 빠뜨린 email 은 자동으로 빠집니다. '모르면 막는다'가 기본값 보호입니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "SCHEMA = {\"conversations\": {\"id\": \"public_id\", \"user_id\": \"pseudonymous\",\n                            \"text\": \"user_content\", \"created_at\": \"metadata\",\n                            \"email\": None}}  # 태그 누락\nALLOWED_FOR_ANALYTICS = {\"public_id\", \"pseudonymous\", \"metadata\"}\n\ndef analytics_columns(table):\n    cols, blocked = [], []\n    for c, tag in SCHEMA[table].items():\n        (cols if tag in ALLOWED_FOR_ANALYTICS else blocked).append((c, tag))\n    return cols, blocked\n\nok, no = analytics_columns(\"conversations\")\nprint(\"SELECT\", \", \".join(c for c, _ in ok), \"FROM conversations\")\nprint(\"막힘:\", no)",
+     "output": "SELECT id, user_id, created_at FROM conversations\n막힘: [('text', 'user_content'), ('email', None)]"
+    }
+   ],
+   "how_far": "등급 체계는 개인정보·보안 팀과 같이 정합니다 {추론}. 개발자는 태그 누락을 CI·스키마 마이그레이션 단계에서 잡는 도구까지 맡습니다 {추론}.",
+   "refs": [
+    3,
+    16,
+    17
+   ],
+   "study": [
+    "meta-pai",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with infrastructure teams to ensure consistent enforcement across systems while minimizing duplicated implementations.",
+   "short": "팀마다 권한·삭제를 따로 짜지 않게, 인프라 팀과 공통 부품 하나로 모든 시스템에 같은 규칙을 거는 일.",
+   "why": "같은 회사 개인정보 팀은 팀들에게 '분명하고 믿을 만한 기본 부품(primitives)'을 주는 것을 목표로 적었습니다.[3] Meta 도 시스템마다 점검을 붙이던 방식은 수십 개 시스템에 걸친 요건에서 확장되지 않았다고 밝혔습니다.[14]",
+   "actually": {
+    "items": [
+     "DB 접근 계층·RPC 미들웨어·데이터 파이프라인 프레임워크에 검사를 한 번만 넣는다 {추론}.",
+     "같은 정책을 온라인 요청과 배치 작업이 똑같이 해석하게 한다 — Meta 는 배치 시스템용 Policy Zones 를 따로 설명했다.[15]",
+     "여러 팀이 각자 만든 삭제 스크립트를 공통 삭제 서비스로 옮기는 이전 작업 {추론}."
+    ]
+   },
+   "how_far": "인프라 팀이 플랫폼을, 이 자리가 정책 부분을 맡는 식으로 나뉩니다 {추론}. 개발자는 '중복 구현이 몇 개, 옮기면 무엇이 줄어든다'를 근거로 설득할 수 있어야 합니다 {추론}.",
+   "refs": [
+    3,
+    14,
+    15
+   ],
+   "study": [
+    "meta-pai",
+    "ddia"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Contribute patterns, libraries, and education that elevate trustworthy data access patterns across the organization.",
+   "short": "다른 개발자가 '안전한 방법이 제일 쉬운 방법'이 되도록 라이브러리·가이드·교육을 만드는 일.",
+   "why": "공고가 '개발자 친화적 API'를 따로 적었고[1], 같은 회사 개인정보 팀도 정책에 맞는 처리를 '기본값'으로 만드는 것을 목표로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**라이브러리** — `with purpose(\"support_ticket\"):` 처럼 목적을 선언하면 검사·감사가 자동으로 붙는 SDK {추론}.",
+     "**패턴 문서** — 새 서비스가 사용자 데이터를 저장할 때 따라야 할 체크리스트(태그·보관·삭제 연결) {추론}.",
+     "**교육** — 설계 리뷰에서 개인정보 관점 질문 목록. LINDDUN 같은 개인정보 위협 모델링 틀을 쓰기도 한다 {추론}."
+    ]
+   },
+   "how_far": "강의를 맡는 자리는 아닙니다. 만든 부품의 사용법을 문서·예제로 남기고, 도입 팀의 질문에 답하는 정도가 최소선입니다 {추론}.",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "nist-privacy",
+    "data-privacy-runbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "5+ years of industry experience building and operating backend or infrastructure systems in production.",
+   "short": "실제 서비스에서 백엔드·인프라를 만들고 운영(장애 대응까지)한 경력 5년 이상.",
+   "why": "이 자리는 서비스를 '설계·구축·운영'까지 맡습니다.[1] 권한·삭제 시스템은 틀리면 데이터가 새거나 지워지지 말아야 할 것이 지워지므로, 운영 경험을 먼저 봅니다 {추론}.",
+   "actually": {
+    "items": [
+     "온콜(당번)로 장애를 받아 본 경험, 사후 분석을 써 본 경험 {추론}.",
+     "데이터 이전(migration)을 무중단으로 해 본 경험 — 같은 팀 계열 공고가 이전·예외 처리를 운영 책임으로 적었다.[3]"
+    ]
+   },
+   "how_far": "연수보다 '내가 운영한 시스템이 어떻게 망가졌고 무엇을 고쳤나'를 말할 수 있는지가 핵심입니다 {추론}. 같은 회사 비슷한 개인정보 공고들도 운영·사고 대응을 요건으로 적었습니다.[3][4]",
+   "refs": [
+    1,
+    3,
+    4
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Strong software engineering fundamentals, with fluency in at least one major programming language (e.g., Python, Go, Rust, C++, Java).",
+   "short": "Python·Go·Rust·C++·Java 중 하나를 능숙하게 쓰고, 자료구조·동시성·테스트 같은 기본기가 탄탄하면 된다.",
+   "why": "공고가 언어를 하나로 정하지 않았습니다.[1] 권한 검사는 모든 요청 경로에 끼므로 빠르고 틀리지 않는 코드가 기본입니다 {추론}.",
+   "actually": {
+    "items": [
+     "캐시·동시 요청이 있는 서버 코드에서 경쟁 조건 없이 짜기 {추론}.",
+     "정책 판단 함수에 경계 사례 테스트(빈 역할, 만료된 권한, 태그 누락)를 촘촘히 다는 것 {추론}."
+    ]
+   },
+   "level": {
+    "basic": "한 언어로 웹 서버·DB 접근을 짠다.",
+    "work": "동시성·캐시·재시도를 이해하고 테스트로 증명한다.",
+    "team": "모든 요청 경로에 끼는 검사 코드를 지연 시간 예산 안에서 짠다 {추론}."
+   },
+   "how_far": "어떤 언어든 하나를 깊게. 면접은 보통 언어보다 설계·정확성을 봅니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "ddia"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience with distributed authorization, RBAC/ACL systems, encryption-based access, or policy engines.",
+   "short": "역할 기반 권한(RBAC)·접근 목록(ACL)·암호화로 막는 접근·정책 엔진 중 하나라도 실제로 만들어 본 경험.",
+   "why": "업무 둘째 줄이 분산 권한 강제입니다.[1] OpenAI 는 고객 키로 암호화(EKM)[5]와 고객이 키를 쥐는 저장(Private Safety Processing)[10]도 공개했습니다 — 암호화가 곧 접근 통제가 되는 경우입니다.",
+   "actually": {
+    "items": [
+     "**RBAC**(역할에 권한을 묶음) — '지원 상담원은 원문 열람' 같은 규칙.",
+     "**ACL**(자원마다 허용 목록) — 문서·프로젝트마다 누가 볼 수 있나.",
+     "**ABAC**(속성 기반) — 지역·목적·데이터 등급 같은 속성 조합으로 판단. NIST 안내서가 정의를 준다.[21]",
+     "**암호화 기반 접근** — 사용자·고객별 키로 암호화하고 키 접근을 통제. 키를 지우면 백업 속 사본까지 못 읽는다(crypto-shredding).[22]",
+     "**정책 엔진** — OPA(Rego)·Cedar 처럼 규칙을 코드 밖에서 관리.[13][27]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "사용자별 키 지우기로 삭제하기 (가짜 데이터, cryptography 라이브러리)",
+     "body": "백업에 암호문(120바이트)이 그대로 있어도 키가 없으니 읽을 수 없습니다. 다른 사용자는 영향이 없습니다. 직접 돌린 출력입니다.",
+     "lang": "python",
+     "code": "# 사용자별 키로 암호화 → 키를 지우면 백업 속 사본까지 못 읽는다(crypto-shredding). 가짜 데이터.\nfrom cryptography.fernet import Fernet, InvalidToken\n\nkeys = {\"u1\": Fernet.generate_key(), \"u2\": Fernet.generate_key()}\nstore = {u: Fernet(k).encrypt(f\"{u} 의 대화 기록\".encode()) for u, k in keys.items()}\nbackup = dict(store)  # 백업에도 암호문이 복사돼 있다\n\ndef read(u):\n    try:\n        return Fernet(keys[u]).decrypt(backup[u]).decode()\n    except KeyError:\n        return \"키 없음 → 읽을 수 없음\"\n    except InvalidToken:\n        return \"복호화 실패\"\n\nprint(\"삭제 전 u1:\", read(\"u1\"))\ndel keys[\"u1\"]          # 삭제 요청: 데이터 대신 키를 지운다\nprint(\"삭제 후 u1:\", read(\"u1\"))\nprint(\"u2 는 그대로:\", read(\"u2\"))\nprint(\"백업에 남은 암호문 길이:\", len(backup[\"u1\"]))",
+     "output": "삭제 전 u1: u1 의 대화 기록\n삭제 후 u1: 키 없음 → 읽을 수 없음\nu2 는 그대로: u2 의 대화 기록\n백업에 남은 암호문 길이: 120"
+    }
+   ],
+   "how_far": "넷 다가 아니라 '**or**' — 하나를 깊게 해 봤으면 됩니다.[1] 키 관리 자체(HSM·키 교체)는 보안 팀 영역일 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    5,
+    10,
+    13,
+    21,
+    22,
+    27
+   ],
+   "study": [
+    "zanzibar",
+    "nist-abac",
+    "rwc-ko",
+    "gcp-envelope"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Familiarity with global privacy regulations and their architectural implications.",
+   "short": "GDPR·CCPA 같은 각국 개인정보 법이 시스템 구조에 무엇을 요구하는지(삭제·지역·목적 제한) 알고 있다.",
+   "why": "OpenAI 는 GDPR·CCPA 준수를 돕는다고 밝혔고[5], 유럽에 이어 2026-01 한국·일본·영국 등으로 저장 지역 선택을 넓혔습니다.[9] 법마다 요구가 달라 구조가 달라집니다 {추론}.",
+   "actually": {
+    "intro": "법 조항이 구조로 바뀌는 대표 예입니다.",
+    "items": [
+     "**삭제권**(GDPR 17조, CCPA) → 모든 사본을 찾아 지우는 삭제 파이프라인.[17][19]",
+     "**목적 제한·보관 제한**(GDPR 5조) → 목적 태그, 보관 기한 작업.[17]",
+     "**설계·기본값 보호**(GDPR 25조) → 태그 없으면 막는 기본값.[17][18]",
+     "**국외 이전** → 지역별 저장·처리(데이터 상주).[9] 한국 개인정보 보호법에도 국외 이전 조항이 있다.[20]",
+     "**법적 요청과 충돌** — 삭제 약속과 법원 보존 명령이 부딪힐 수 있다. OpenAI 는 NYT 소송에서 이 충돌을 공개적으로 다퉜다.[7][8]"
+    ]
+   },
+   "how_far": "변호사 수준이 아니라 '이 조항이면 시스템에 무엇이 필요하다'를 연결하는 수준입니다 {추론}. 공고도 'familiarity(익숙함)'로 적었습니다.[1]",
+   "refs": [
+    1,
+    5,
+    7,
+    8,
+    9,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "gdpr",
+    "edpb-pbd",
+    "pipa"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to influence and collaborate with teams across legal, compliance, product, and engineering.",
+   "short": "법무·준수·제품·개발 팀 사이에서 말을 옮기고, 권한 없이도 다른 팀이 바꾸게 만드는 능력.",
+   "why": "개인정보 규칙은 이 팀 코드만으로 끝나지 않고 모든 제품 팀이 따라야 합니다. 같은 회사 개인정보 팀 공고는 '공식 권한 없이 영향력을 행사'하는 것을 요건으로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "법무에게: '이 문장을 이렇게 구현하면 이런 예외가 남는다'를 보여 주고 결정을 받는다 {추론}.",
+     "제품 팀에게: 바꿔야 하는 이유와 드는 일, 도와줄 부품을 같이 가져간다 {추론}.",
+     "결정 권한(누가 정하나)을 문서로 정리 — 같은 회사 공고가 'decision rights 정의'를 적었다.[3]"
+    ]
+   },
+   "how_far": "다른 팀이 내 부품을 도입하게 만든 사례 하나를 숫자(도입 팀 수, 줄어든 중복)로 말할 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    3
+   ],
+   "study": [
+    "data-privacy-runbook"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "A bias toward practical, impactful solutions that balance privacy protections with product needs.",
+   "short": "개인정보를 완벽히 막는 것보다, 제품이 굴러가면서 지킬 것은 지키는 현실적인 해법을 고르는 성향.",
+   "why": "공고가 '사용자 데이터를 지키면서 혁신을 가능하게'라고 적었습니다.[1] 회사도 보존 명령 건에서 표본 안 대상 검색 같은 개인정보 보호형 대안을 냈다고 밝혔습니다 — 다 막거나 다 주는 것 사이의 선택입니다.[8]",
+   "actually": {
+    "items": [
+     "분석팀이 원문을 원할 때: 원문 대신 집계·가명 데이터로 같은 질문에 답하게 한다 {추론}.",
+     "안전 검토가 필요한데 무보관을 약속했을 때: OpenAI 는 직원이 내용을 보지 않는 자동 안전 검토(Private Safety Processing)를 만들었다.[10]",
+     "새 기능 출시를 막는 대신 위험이 낮은 범위부터 열고 통제를 붙여 넓힌다 {추론}."
+    ]
+   },
+   "how_far": "면접에서 '무엇을 포기하고 무엇을 지켰나'를 구체적으로 묻는다고 보면 됩니다 {추론}.",
+   "refs": [
+    1,
+    8,
+    10
+   ],
+   "study": [
+    "oa-your-data"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with cloud platforms (e.g., Azure, AWS, GCP) and large-scale data systems.",
+   "short": "Azure·AWS·GCP 중 하나와 큰 데이터 시스템(데이터 웨어하우스·스트리밍)을 다뤄 본 경험.",
+   "why": "OpenAI 의 데이터는 여러 저장소·지역에 걸치고[9], 삭제·권한은 그 전부에 닿아야 합니다 {추론}. 공고가 클라우드 셋을 예로 들었습니다.[1]",
+   "actually": {
+    "items": [
+     "클라우드 IAM·KMS(키 관리 서비스)로 서비스 계정 권한과 암호화 키를 관리 {추론}.",
+     "봉투 암호화(envelope encryption) — 데이터 키를 키 관리 서비스의 키로 다시 감싼다.[22]",
+     "데이터 웨어하우스의 칸 단위 권한·마스킹 {추론}."
+    ]
+   },
+   "how_far": "셋 중 하나를 실무로 알면 나머지는 개념이 같습니다 {추론}.",
+   "refs": [
+    1,
+    9,
+    22
+   ],
+   "study": [
+    "gcp-envelope"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Background in security engineering, privacy engineering, or data governance.",
+   "short": "보안 엔지니어링·개인정보 엔지니어링·데이터 거버넌스(데이터 목록·분류·관리 체계) 중 하나의 경력.",
+   "why": "같은 회사의 개인정보 엔지니어링 팀은 보안 조직에 있고 데이터 거버넌스 전반을 맡습니다.[3] 이 자리는 Applied AI 조직이라[2] 그 팀과 맞물려 일할 것으로 보입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**보안** — 위협 모델링, 최소 권한, 비밀 관리.",
+     "**개인정보** — 데이터 지도·삭제·동의·목적 제한.[3]",
+     "**거버넌스** — 데이터 소유자·분류·계보 카탈로그.[3][16]"
+    ]
+   },
+   "how_far": "우대사항이라 없어도 지원 가능합니다. 백엔드 경력자라면 NIST 개인정보 프레임워크[28] 정도로 용어를 맞춰 두면 좋습니다 {추론}.",
+   "refs": [
+    2,
+    3,
+    16,
+    28
+   ],
+   "study": [
+    "nist-privacy",
+    "data-privacy-runbook"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with control-plane or metadata-driven enforcement systems.",
+   "short": "설정·관리 쪽(컨트롤 플레인)이나 데이터에 붙은 메타데이터(태그)를 보고 자동으로 규칙을 거는 시스템을 만들어 본 경험.",
+   "why": "업무 줄에 컨트롤 플레인 강제와 스키마 단위 통제가 있습니다.[1] Meta 는 데이터에 목적 라벨을 달고 처리 순간에 흐름을 검사하는 방식을 공개했습니다.[14][15]",
+   "actually": {
+    "items": [
+     "카탈로그에 '이 테이블 = 사용자 원문, 보관 30일'을 적으면 삭제 작업·접근 정책이 자동으로 생긴다 {추론}.",
+     "라벨이 데이터와 함께 다음 단계로 흐르고, 허용되지 않은 곳으로 가면 막힌다(정보 흐름 통제).[14]",
+     "프로젝트 설정(지역·ZDR)이 데이터 경로를 바꾼다.[6][9]"
+    ]
+   },
+   "how_far": "직접 만들어 본 적이 없다면, 쿠버네티스 어드미션 컨트롤러처럼 '설정 단계에서 거부'하는 경험도 같은 개념으로 설명할 수 있습니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    9,
+    14,
+    15
+   ],
+   "study": [
+    "meta-pai",
+    "opa-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Exposure to data platforms or ML infrastructure.",
+   "short": "데이터 플랫폼이나 머신러닝 학습·서빙 인프라를 가까이서 본 경험.",
+   "why": "OpenAI 에서 사용자 데이터가 모델 학습에 쓰이느냐는 약속의 핵심입니다 — 업무 데이터는 기본으로 학습에 안 쓰고, API 도 고객이 동의할 때만 씁니다.[5][6] 이 경계는 데이터 파이프라인·학습 인프라에서 지켜집니다 {추론}.",
+   "actually": {
+    "items": [
+     "학습용 데이터셋을 만들 때 '학습 제외' 표시가 붙은 데이터를 빼는 필터 {추론}.",
+     "평가·분석용 사본의 보관 기한과 삭제 전파 {추론}.",
+     "같은 회사 개인정보 팀은 연구 시스템까지 데이터 목록 범위에 넣었다.[3]"
+    ]
+   },
+   "how_far": "ML 모델을 만들 줄 알 필요는 없고, 데이터가 학습 파이프라인 어디를 지나는지 알면 됩니다 {추론}.",
+   "refs": [
+    3,
+    5,
+    6
+   ],
+   "study": [
+    "oa-your-data"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Prior experience in a regulated or highly sensitive data environment.",
+   "short": "금융·의료·공공처럼 규제가 센 곳이나 아주 민감한 데이터를 다룬 경험.",
+   "why": "OpenAI 의 기업 준수 도구는 금융·의료 같은 규제 업종을 겨냥해 나왔고 FINRA·HIPAA·GDPR 요건을 돕는다고 밝혔습니다.[11] 법적 요청에 응하는 데이터 조회도 같은 회사 개인정보 팀의 일입니다.[4]",
+   "actually": {
+    "items": [
+     "접근 승인·정기 권한 검토·접속 기록 보관 같은 통제를 일상으로 운영해 본 것 {추론}.",
+     "한국이라면 전자금융·ISMS-P 인증 환경의 접근 통제·접속기록 경험이 이에 해당한다 {추론}."
+    ]
+   },
+   "how_far": "어느 나라 규제든 '심사관에게 증거를 내 본' 경험이면 통합니다 {추론}.",
+   "refs": [
+    4,
+    11
+   ],
+   "study": [
+    "pipa"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "권한 서비스·삭제 파이프라인·감사 로그 중 하나를 운영까지 해 본 백엔드 개발자[1]",
+   "금융·의료·공공 등 규제 환경에서 접근 통제를 다뤄 본 사람[1][11]",
+   "법무·보안과 말을 맞춰 요건을 설계로 바꾼 경험이 있는 사람[1][3]",
+   "다른 팀이 쓰는 공통 라이브러리·플랫폼을 만들어 본 사람[1]"
+  ],
+  "hard": [
+   "눈에 띄는 기능이 아니다 — 잘하면 아무 일도 안 일어난 것처럼 보인다 {추론}",
+   "법 해석이 바뀌거나 소송이 생기면 요구가 갑자기 바뀔 수 있다[7][8]",
+   "근무지는 샌프란시스코다. 근무 형태는 공고에 없다[1][2]",
+   "ML 모델을 만드는 자리가 아니다 — 데이터 경계를 지키는 자리다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "사용자가 계정을 지웠습니다. DB·검색 색인·분석 사본·백업에서 30일 안에 지워졌다는 것을 어떻게 증명하겠습니까?",
+   "a": "업무 '수명 통제'·'감사' 줄 — 삭제 전파 + 남은 사본 검사 + 기록.[3][7]"
+  },
+  {
+   "q": "권한을 뺏은 직후 캐시 때문에 몇 초간 옛 권한으로 허용되는 문제를 어떻게 막겠습니까?",
+   "a": "업무 '분산 권한' 줄 — Zanzibar 의 일관성 토큰처럼 판단 시점을 맞춘다.[12]"
+  },
+  {
+   "q": "삭제를 약속한 데이터에 법원 보존 명령이 걸렸습니다. 시스템에서 무엇을 바꾸나요?",
+   "a": "법적 보존 표시로 삭제에서 빼고, 접근을 작은 감사받는 팀으로 좁힌다.[7]"
+  },
+  {
+   "q": "분석팀이 사용자 원문 대화로 지표를 만들고 싶어 합니다. 어떻게 답하겠습니까?",
+   "a": "자격 '균형' 줄 — 집계·가명 데이터나 태그 기반 뷰로 같은 질문에 답하게 한다.[1][3]"
+  },
+  {
+   "q": "새 서비스가 사용자 데이터를 저장하기 시작했는데 아무도 몰랐습니다. 다음엔 어떻게 자동으로 알게 하겠습니까?",
+   "a": "업무 '스키마 통제' 줄 — 태그 없으면 막는 기본값과 계보 추적.[3][16]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Software Engineer - Privacy & Compliance",
+   "url": "https://jobs.ashbyhq.com/openai/23b158fe-709e-4bf5-856c-d10953d32f60",
+   "kind": "posting",
+   "date": "2025-10-17 게시",
+   "note": "업무·요건·우대. 조직 Applied AI · 팀 Applied AI Infrastructure, 근무지 San Francisco"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 게시판 API · 급여 칸",
+   "url": "https://api.ashbyhq.com/posting-api/job-board/openai?includeCompensation=true",
+   "kind": "posting",
+   "date": "2026-12-16",
+   "note": "이 공고 기본급 $230K–$385K·주식 제공, 개인정보 관련 다른 공고 범위"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용 · Software Engineer, Privacy Engineering",
+   "url": "https://jobs.ashbyhq.com/openai/07153f7c-7e8b-4283-a879-cb07a224e083",
+   "kind": "posting",
+   "date": "2026-07-15 게시",
+   "note": "보안 조직의 개인정보 엔지니어링 팀 소개 — 데이터 목록·분류·계보·보관·삭제·접근·목적 통제·감사, 하이브리드·이주 지원"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용 · Software Engineer, Privacy Engineering (Lawful Access)",
+   "url": "https://jobs.ashbyhq.com/openai/e99105f1-0a15-4f25-9538-60312568f835",
+   "kind": "posting",
+   "date": "2026-10-21 게시",
+   "note": "법적 데이터 요청 처리 — 최소 권한·승인 단계·출처·감사 기록·데이터 최소화"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI · Business data privacy, security, and compliance",
+   "url": "https://openai.com/business-data/",
+   "kind": "company",
+   "date": "2026",
+   "note": "업무 데이터 학습 미사용 기본값, AES-256·TLS 1.2+, EKM, 보관 기간 설정, GDPR·CCPA, SOC 2 Type 2·ISO 27001"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI API 문서 · Data controls in the OpenAI platform (Your data)",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "kind": "company",
+   "note": "남용 감시 기록 최대 30일, ZDR·수정된 남용 감시(승인 필요, 조직·프로젝트 단위), 데이터 지역, 동의 없으면 학습 미사용"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · How we're responding to The New York Times' data demands in order to protect user privacy",
+   "url": "https://openai.com/index/response-to-nyt-data-demands/",
+   "kind": "company",
+   "date": "2025-06",
+   "note": "지운 대화는 보통 30일 안에 삭제, 보존 명령 데이터는 별도 법적 보존으로 잠그고 작고 감사받는 법무·보안 팀만 접근"
+  },
+  {
+   "n": 8,
+   "title": "OpenAI · Fighting the New York Times' invasion of user privacy",
+   "url": "https://openai.com/index/fighting-nyt-user-privacy-invasion/",
+   "kind": "company",
+   "date": "2025-11",
+   "note": "대화 2천만 건 요구, 표본 안 대상 검색 등 개인정보 보호형 대안 제시"
+  },
+  {
+   "n": 9,
+   "title": "OpenAI · Introducing data residency in Europe",
+   "url": "https://openai.com/index/introducing-data-residency-in-europe/",
+   "kind": "company",
+   "date": "2025-02-05 (2026-01-16 갱신)",
+   "note": "API 는 새 프로젝트 만들 때 지역 선택·이후 변경 불가, 2026-01 갱신으로 한국·일본·영국 등 저장 지역 확대"
+  },
+  {
+   "n": 10,
+   "title": "OpenAI · Our commitment to zero data retention (Private Safety Processing)",
+   "url": "https://openai.com/index/our-commitment-to-zero-data-retention",
+   "kind": "company",
+   "date": "2026-08-19",
+   "note": "직원이 내용을 보지 않는 자동 안전 검토, 고객이 키를 쥐는 저장"
+  },
+  {
+   "n": 11,
+   "title": "OpenAI · New compliance and administrative tools for ChatGPT Enterprise / Compliance API 도움말",
+   "url": "https://openai.com/index/new-tools-for-chatgpt-enterprise",
+   "kind": "company",
+   "note": "eDiscovery·DLP 연동, 금융·의료 등 규제 업종, 덧붙이기 전용 준수 기록(도움말 9261474)"
+  },
+  {
+   "n": 12,
+   "title": "Pang 외 · Zanzibar: Google's Consistent, Global Authorization System",
+   "url": "https://www.usenix.org/conference/atc19/presentation/pang",
+   "kind": "reference",
+   "date": "USENIX ATC 2019",
+   "note": "관계 튜플 기반 전역 권한 서비스, 새 적(new enemy) 문제와 일관성 토큰"
+  },
+  {
+   "n": 13,
+   "title": "Open Policy Agent 문서",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "kind": "reference",
+   "note": "정책을 코드에서 떼어 Rego 로 판단"
+  },
+  {
+   "n": 14,
+   "title": "Meta Engineering · Privacy Aware Infrastructure: purpose limitation",
+   "url": "https://engineering.fb.com/2024/08/27/security/privacy-aware-infrastructure-purpose-limitation-meta/",
+   "kind": "reference",
+   "date": "2024-08-27",
+   "note": "데이터에 목적 라벨, 처리 순간 흐름 검사(Policy Zones), 시스템별 점검은 확장 실패"
+  },
+  {
+   "n": 15,
+   "title": "Meta Engineering · Policy Zones for purpose limitation in batch processing systems / PEPR 2025 발표",
+   "url": "https://engineering.fb.com/2025/07/23/security/policy-zones-meta-purpose-limitation-batch-processing-systems/",
+   "kind": "reference",
+   "date": "2025-07-23",
+   "note": "배치 시스템 적용, PEPR 발표에서 서버 한 곳 검사 등 실패한 시도 회고"
+  },
+  {
+   "n": 16,
+   "title": "Meta Engineering · How Meta discovers data flows via lineage at scale",
+   "url": "https://engineering.fb.com/2025/01/22/security/how-meta-discovers-data-flows-via-lineage-at-scale/",
+   "kind": "reference",
+   "date": "2025-01-22",
+   "note": "데이터 계보로 흐름 찾기"
+  },
+  {
+   "n": 17,
+   "title": "GDPR (Regulation (EU) 2016/679)",
+   "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "kind": "reference",
+   "note": "5조 원칙, 17조 삭제권, 25조 설계·기본값 보호"
+  },
+  {
+   "n": 18,
+   "title": "EDPB Guidelines 4/2019 on Article 25 Data Protection by Design and by Default",
+   "url": "https://edpb.europa.eu/sites/default/files/consultation/edpb_guidelines_201904_dataprotection_by_design_and_by_default.pdf",
+   "kind": "reference",
+   "date": "2020-10 (2.0판)",
+   "note": "기본값은 목적에 필요한 만큼만"
+  },
+  {
+   "n": 19,
+   "title": "California Consumer Privacy Act (CCPA)",
+   "url": "https://oag.ca.gov/privacy/ccpa",
+   "kind": "reference",
+   "note": "캘리포니아 소비자 권리 — 삭제·열람 등"
+  },
+  {
+   "n": 20,
+   "title": "개인정보 보호법",
+   "url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8%EB%B2%95",
+   "kind": "reference",
+   "note": "국가법령정보센터 — 국외 이전 조항 포함"
+  },
+  {
+   "n": 21,
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "kind": "reference",
+   "note": "속성 기반 접근 통제 정의"
+  },
+  {
+   "n": 22,
+   "title": "Google Cloud KMS · Envelope encryption",
+   "url": "https://cloud.google.com/kms/docs/envelope-encryption",
+   "kind": "reference",
+   "note": "데이터 키를 키 암호화 키로 감싸는 방식"
+  },
+  {
+   "n": 23,
+   "title": "OpenAI · Careers (복리후생)",
+   "url": "https://openai.com/careers/",
+   "kind": "company",
+   "date": "2026-12"
+  },
+  {
+   "n": 24,
+   "title": "OpenAI · Terms of Use (회사 주소)",
+   "url": "https://openai.com/policies/terms-of-use/",
+   "kind": "company",
+   "date": "2026-01-01"
+  },
+  {
+   "n": 25,
+   "title": "California Labor Commissioner · Pay Transparency",
+   "url": "https://www.dir.ca.gov/dlse/Pay-Transparency.htm",
+   "kind": "reference",
+   "note": "캘리포니아 급여 범위 공개 의무"
+  },
+  {
+   "n": 26,
+   "title": "OpenAI 채용 · Research Engineer, Privacy",
+   "url": "https://jobs.ashbyhq.com/openai/cc434f5b-dc0b-42fd-97ec-e0171545c6e9",
+   "kind": "posting",
+   "date": "2026-07-14 게시",
+   "note": "보안 조직 개인정보 연구 엔지니어 — 급여 비교"
+  },
+  {
+   "n": 27,
+   "title": "Cedar Policy Language 문서",
+   "url": "https://docs.cedarpolicy.com/",
+   "kind": "reference",
+   "note": "AWS 가 공개한 정책 언어"
+  },
+  {
+   "n": 28,
+   "title": "NIST Privacy Framework",
+   "url": "https://www.nist.gov/privacy-framework",
+   "kind": "reference",
+   "note": "개인정보 위험 관리 틀"
+  }
+ ],
+ "caveat": "이 공고의 팀(Applied AI Infrastructure)이 자기 시스템을 설명한 엔지니어링 발표·글은 찾지 못했습니다. 회사 근거는 OpenAI 의 공개 데이터 약속(업무 데이터·API 데이터 통제·데이터 지역·무보관), NYT 소송 관련 회사 글, 같은 회사 개인정보 엔지니어링 공고 둘입니다. 권한·스키마 통제·메타데이터 강제의 구체적인 모양은 Google Zanzibar 논문·Meta 엔지니어링 블로그·GDPR·EDPB 안내서로 '보통 이런 것'을 보였습니다. 공고 게시일은 2025-10-17 로 오래됐습니다. 예시 코드의 데이터는 가짜입니다. 2026-12-16 기준.",
+ "resources": [
+  {
+   "id": "oa-business-data",
+   "title": "Business data privacy, security, and compliance",
+   "by": "OpenAI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://openai.com/business-data/",
+   "why": "이 팀이 코드로 지켜야 하는 회사의 공개 약속(학습 미사용·암호화·보관 기간·EKM). 지원 전에 꼭 읽는다."
+  },
+  {
+   "id": "oa-your-data",
+   "title": "Data controls in the OpenAI platform",
+   "by": "OpenAI API 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://developers.openai.com/api/docs/guides/your-data",
+   "why": "ZDR·남용 감시 30일·엔드포인트별 보관·데이터 지역 — 업무 첫 줄 '수명 통제'의 실제 모양."
+  },
+  {
+   "id": "zanzibar",
+   "title": "Zanzibar: Google's Consistent, Global Authorization System",
+   "by": "Ruoming Pang 외 · USENIX ATC 2019",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://www.usenix.org/conference/atc19/presentation/pang",
+   "why": "분산 권한의 대표 설계. 업무 둘째 줄과 자격 '분산 권한' 줄의 면접 단골 소재."
+  },
+  {
+   "id": "opa-docs",
+   "title": "Open Policy Agent Documentation",
+   "by": "OPA (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.openpolicyagent.org/docs/latest/",
+   "why": "정책 엔진을 직접 써 보는 가장 쉬운 길. 정책 훅·컨트롤 플레인 강제 연습."
+  },
+  {
+   "id": "cedar-docs",
+   "title": "Cedar Policy Language Reference",
+   "by": "Cedar 프로젝트(AWS 공개)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.cedarpolicy.com/",
+   "why": "RBAC·ABAC 를 한 언어로 적고 검증하는 정책 엔진. OPA 와 견줘 보면 설계 선택지가 보인다."
+  },
+  {
+   "id": "nist-abac",
+   "title": "NIST SP 800-162 · Guide to Attribute Based Access Control",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/162/upd2/final",
+   "why": "RBAC 를 넘어 목적·지역·등급 같은 속성으로 판단하는 모델의 정의."
+  },
+  {
+   "id": "meta-pai",
+   "title": "Privacy Aware Infrastructure: purpose limitation at Meta",
+   "by": "Meta Engineering · 2024",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://engineering.fb.com/2024/08/27/security/privacy-aware-infrastructure-purpose-limitation-meta/",
+   "why": "메타데이터(목적 라벨)로 강제하는 대규모 사례. 스키마 통제·메타데이터 기반 강제 줄의 '보통 이런 것'."
+  },
+  {
+   "id": "edpb-pbd",
+   "title": "Guidelines 4/2019 on Article 25 Data Protection by Design and by Default",
+   "by": "EDPB",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://edpb.europa.eu/sites/default/files/consultation/edpb_guidelines_201904_dataprotection_by_design_and_by_default.pdf",
+   "why": "'기본값 보호'가 법적으로 무엇을 뜻하는지. 법무와 같은 말을 쓰게 해 준다."
+  },
+  {
+   "id": "gdpr",
+   "title": "GDPR (EU 2016/679)",
+   "by": "EUR-Lex",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+   "why": "5·17·25조만 먼저 읽는다 — 보관 제한·삭제권·설계 보호가 시스템 요건으로 바뀐다."
+  },
+  {
+   "id": "pipa",
+   "title": "개인정보 보호법",
+   "by": "국가법령정보센터",
+   "kind": "doc",
+   "lang": "ko",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EA%B0%9C%EC%9D%B8%EC%A0%95%EB%B3%B4%EB%B3%B4%ED%98%B8%EB%B2%95",
+   "why": "한국어로 먼저 익히는 개인정보 법의 뼈대(파기·국외 이전·안전 조치). GDPR 과 견주면 '각국 법' 요건이 잡힌다."
+  },
+  {
+   "id": "nist-privacy",
+   "title": "NIST Privacy Framework",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/privacy-framework",
+   "why": "개인정보 위험을 식별·통제·소통하는 틀. 법무·준수 팀과 공통 용어를 맞추는 데 쓴다."
+  },
+  {
+   "id": "gcp-envelope",
+   "title": "Envelope encryption",
+   "by": "Google Cloud KMS 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://cloud.google.com/kms/docs/envelope-encryption",
+   "why": "암호화 기반 접근·키 지우기 삭제의 바탕. 자격 '암호화 기반 접근' 줄."
+  },
+  {
+   "id": "rwc-ko",
+   "title": "리얼월드 암호학",
+   "by": "데이비드 웡 · 임지순 옮김 · 제이펍 · 2023",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005150418",
+   "why": "대칭 암호·키 관리·인증 암호화를 실무 관점으로. 암호화로 접근을 통제하려면 필요한 만큼의 암호학."
+  },
+  {
+   "id": "ddia",
+   "title": "데이터 중심 애플리케이션 설계",
+   "by": "마틴 클레프만 · 위키북스",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "심화",
+   "url": "https://wikibook.co.kr/data-intensive-applications/",
+   "why": "복제·파생 데이터·일관성 — 삭제가 모든 사본에 퍼지게 하고 권한 캐시를 다루는 바탕."
+  },
+  {
+   "id": "data-privacy-runbook",
+   "title": "Data Privacy: A runbook for engineers",
+   "by": "Nishant Bhajaria · Manning · 2022",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.manning.com/books/data-privacy",
+   "why": "엔지니어 관점의 개인정보 프로그램(데이터 분류·삭제·동의·조직 설득). 협업·교육 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "약속 읽기",
+   "time": "1주",
+   "goal": "OpenAI 가 공개한 데이터 약속과 그것이 요구하는 시스템 기능을 표로 말할 수 있다.",
+   "resources": [
+    "oa-business-data",
+    "oa-your-data",
+    "gdpr",
+    "pipa"
+   ],
+   "task": "회사 공개 문서와 GDPR 5·17·25조를 읽고 '약속 / 필요한 기능(삭제·보존·지역·권한) / 증거'를 한 표로 만든다."
+  },
+  {
+   "title": "권한 서비스",
+   "time": "2주",
+   "goal": "역할·목적·데이터 등급으로 판단하는 작은 권한 서비스를 만들고 감사 기록을 남긴다.",
+   "resources": [
+    "opa-docs",
+    "cedar-docs",
+    "nist-abac",
+    "zanzibar"
+   ],
+   "task": "가상 서비스 둘(지원 도구·분석)에 OPA 를 붙여 같은 정책으로 막고, 모든 결정을 덧붙이기 전용 로그에 쌓아 거부율 대시보드를 그린다."
+  },
+  {
+   "title": "삭제 파이프라인",
+   "time": "2주",
+   "goal": "삭제 요청이 DB·검색 색인·분석 사본까지 퍼지고, 보존 예외와 증거를 갖춘 흐름을 만든다.",
+   "resources": [
+    "ddia",
+    "gcp-envelope",
+    "rwc-ko"
+   ],
+   "task": "가상 사용자 100명 데이터를 세 저장소에 두고, 30일 기한 삭제·법적 보존 제외·사용자별 키 지우기를 구현해 '남은 사본 0'을 검사하는 테스트를 쓴다."
+  },
+  {
+   "title": "기본값 보호",
+   "time": "1~2주",
+   "goal": "스키마 태그로 민감 칸을 기본 차단하고, 태그 누락을 CI 에서 잡는다.",
+   "resources": [
+    "meta-pai",
+    "edpb-pbd"
+   ],
+   "task": "테이블 정의에 등급 태그를 달고, 태그 없는 칸이 생기면 마이그레이션을 실패시키는 검사기와 분석용 뷰 자동 생성기를 만든다."
+  },
+  {
+   "title": "협업 연습 (선택)",
+   "time": "계속",
+   "goal": "법 문장을 설계 선택지로 바꿔 설명하는 한 쪽 문서를 쓴다.",
+   "resources": [
+    "data-privacy-runbook",
+    "nist-privacy"
+   ],
+   "task": "'EU 사용자 데이터는 EU 에서만 처리' 요건을 세 가지 구현안(비용·위험·예외)으로 나눠 법무에게 보낼 문서를 쓴다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **미국 기본급 연 $230K ~ $385K** 와 **주식 제공**이 적혀 있다 — 같은 회사 개인정보 엔지니어링 공고($230K~$325K)보다 위쪽이 넓다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $230,000",
+    "basis": "공고 · 2026년",
+    "note": "채용 게시판의 급여 칸, 미국 달러·연봉 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $385,000",
+    "basis": "공고 · 2026년",
+    "note": "같은 칸의 상한. 주식은 '제공'으로만 적고 금액은 없다 [2]"
+   },
+   {
+    "label": "Software Engineer, Privacy Engineering",
+    "value": "연 $230,000 ~ $325,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "보안 조직 개인정보 엔지니어링 팀 [2][3]"
+   },
+   {
+    "label": "Software Engineer, Privacy Engineering (Lawful Access)",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 법적 요청 처리 [2][4]"
+   },
+   {
+    "label": "Research Engineer, Privacy",
+    "value": "연 $380,000 ~ $500,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "보안 조직 개인정보 연구 [2][26]"
+   }
+  ],
+  "how": "캘리포니아는 직원 15명 이상 회사가 공고에 급여 범위를 적게 한다 — 그래서 범위가 공개됐다 [25]. 기본급만이고 주식은 따로라 실제 총보상은 이보다 크다 {추론}. OpenAI 는 비상장사라 공시된 평균 급여가 없고, 한국 원화 연봉과는 세금·생활비가 달라 나란히 놓지 않았다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "출산 휴가",
+    "detail": "출산한 부모 24주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "육아 휴가",
+    "detail": "그 밖의 부모 20주 유급, 복귀 뒤 최대 4주 재택"
+   },
+   {
+    "name": "난임·가족 계획",
+    "detail": "난임 치료·가족 계획 보장"
+   },
+   {
+    "name": "보험",
+    "detail": "생명보험·상해 사망/장해(AD&D)·출장 여행자 보험"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원, 본인·가족 코칭 6회"
+   },
+   {
+    "name": "배움",
+    "detail": "연간 학습·성장 지원금, 국내 학회 예산"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "회사 후원 퇴직 연금"
+   },
+   {
+    "name": "식사",
+    "detail": "아침·점심·저녁 매일 제공"
+   },
+   {
+    "name": "휴가",
+    "detail": "넉넉한 유급 휴가(일수 표기 없음)"
+   }
+  ],
+  "note": "OpenAI 채용 페이지의 복리후생 목록이다(2026-12 확인, 같은 회사 다른 풀이와 같은 출처) [23]. 금액·일수가 적히지 않은 항목은 비웠다. 근무지·고용 형태에 따라 다를 수 있다 {추론}."
+ },
+ "location": {
+  "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+  "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+  "postal": "94158",
+  "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+  "note": "공고 근무지는 'San Francisco'이고 근무 형태는 적혀 있지 않다 [1][2]. 같은 회사 개인정보 엔지니어링 공고는 하이브리드·이주 지원이라고 적었다 [3]. 주소는 OpenAI 이용약관의 회사 주소다 [24] — 팀 자리가 이 건물인지는 공고에 없다 {추론}."
+ }
+}
