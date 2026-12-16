@@ -1,0 +1,993 @@
+{
+  "id": "spacex-starlink-lead-supplier-development",
+  "company": "SpaceX",
+  "role": "공급사 개발 엔지니어 리드 — 스타링크",
+  "team": "Starlink Supplier Development Engineering",
+  "jobs": [
+    "ats-greenhouse:spacex:8589950002"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "스타링크 위성과 지상국(게이트웨이)에 들어가는 **전자 부품을 만드는 바깥 공급사**를 키우는 엔지니어 팀을 이끄는 자리입니다. 공급사가 부품을 양산해도 된다는 승인(PPAP)을 내리고, 불량이 나면 원인을 찾아 막고, 공급사 공장의 병목·수율을 함께 고칩니다.[1] 같은 팀의 다른 공고들은 이 일을 부품 종류별(회로 기판 조립·실리콘 패키지·케이블)로 나눠 맡고 있습니다.[2][3][4]",
+    "env": "레드먼드(워싱턴주) 근무이고 출장이 최대 60%입니다.[1] 레드먼드에는 2021년부터 스타링크 위성 개발·제조 본거지로 보도된 시설이 있습니다.[9] 회사는 2024년 진행 보고서에서 위성을 자체 생산한다고 밝혔습니다.[10] ITAR(미국 수출 통제 규정) 때문에 미국 시민·영주권자 등만 지원할 수 있습니다.[1][40]",
+    "oneline": "소프트웨어 자리가 아니라 **공급사 품질·제조를 관리하는 팀장** 자리입니다. 개발자에게 닿는 곳은 우대사항의 **SQL·Tableau·ERP 데이터** — 불량·납기 숫자를 직접 뽑아 어느 공급사부터 고칠지 정하는 일입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Develop a team responsible for the development of high-performing suppliers for Starlink Satellite and Gateway products. Ensuring reliability, cost, and delivery requirements to industrialize electronics hardware",
+      "short": "스타링크 위성·지상국 전자 부품 공급사를 키우는 팀을 만들고, 신뢰성·원가·납기를 지키게 하는 일.",
+      "why": "공고 소개 문단은 스타링크가 '새로운 종류의 공급망'을 요구한다고 적었습니다 — 설계가 빠르게 바뀌는데도 높은 품질을 상업용 물량으로 내야 한다는 뜻입니다.[1] 같은 팀 공고들은 부품마다 공급 연속성과 품질·원가·납기·생산 능력 지표를 맡는다고 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**공급사 개발 엔지니어(SDE)** — 공급사 한 곳 한 곳을 맡아 공정·품질을 끌어올리는 사람. 이 자리는 그 사람들을 이끄는 리드다.[1][2]",
+          "**산업화(industrialize)** — 시제품 몇 개를 만들던 공정을 하루 수천 개를 같은 품질로 내는 공정으로 바꾸는 것.{추론}",
+          "**품목 나누기** — 같은 팀 공고는 회로 기판 조립(PCBA)·광부품, 맞춤 반도체 패키지, 케이블·하네스를 따로 뽑는다.[2][3][4]",
+          "**세 숫자** — 신뢰성(불량률·고장), 원가(부품 단가), 납기(제때 온 비율)를 공급사마다 표로 본다.[5]"
+        ]
+      },
+      "how_far": "부품을 설계하거나 직접 사 오는 사람은 아닙니다 — 설계는 설계팀이, 가격·계약은 구매팀이 맡고, 이 팀은 '그 공급사가 그 부품을 그 물량으로 제대로 만들 수 있나'를 책임집니다.[2][7]",
+      "refs": [1, 2, 3, 4, 5, 7]
+    },
+    {
+      "section": "task",
+      "quote": "Work closely with supply chain, engineering, design, operations & production to maintain consistency in supply chain policies and processes across the organization",
+      "short": "구매·설계·생산 팀과 붙어 일하며 공급망 규칙과 절차가 팀마다 갈리지 않게 맞추는 일.",
+      "why": "같은 팀 공고들은 이 자리를 구매·설계·생산·공급사 사이의 연락 창구라고 적었습니다.[2][3] 공급사 하나에 여러 팀이 서로 다른 요구를 하면 공급사는 무엇을 먼저 지켜야 할지 모릅니다.{추론}",
+      "actually": {
+        "items": [
+          "**한 가지 승인 기준** — 어느 팀이 새 부품을 들여와도 같은 양산 승인(PPAP) 서류를 받는다.[12]",
+          "**한 가지 불량 처리 절차** — 불량 신고·격리·처분이 공장마다 다르지 않게 한다.[17]",
+          "**한 시스템** — SpaceX 는 공급망·구매·재고·품질을 사내 ERP(Warp Drive) 하나에서 다룬다고 소개했다.[8]"
+        ]
+      },
+      "how_far": "규칙을 혼자 만들지는 않습니다 — 각 팀이 쓰는 절차를 모아 서로 어긋나는 곳을 찾고, 합의한 한 벌로 정리해 교육하는 데까지입니다.{추론}",
+      "refs": [2, 3, 8, 12, 17]
+    },
+    {
+      "section": "task",
+      "quote": "Lead a team of engineers to execute the following responsibilities:",
+      "short": "아래 일들을 직접 다 하기보다, 엔지니어 팀을 이끌어 해내게 하는 자리라는 뜻.",
+      "why": "공고는 아래 다섯 묶음(신뢰성·제조·공급사 관리·절차 개선·리더십)을 '팀을 이끌어' 해낸다고 적었습니다.[1] 같은 팀의 일반 공급사 개발 엔지니어 공고는 같은 일을 한 사람이 부품 하나에 대해 하는 것으로 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**일감 나누기** — 공급사·부품별로 담당 엔지니어를 정한다.{추론}",
+          "**검토** — 팀원이 받은 승인 서류·8D 보고서를 마지막으로 본다.{추론}",
+          "**모자란 곳 메우기** — 문제가 큰 공급사에는 리드가 직접 간다.{추론}"
+        ]
+      },
+      "how_far": "자격요건은 경력 3년 이상입니다[1] — 같은 회사의 공급사 개발 '매니저' 공고는 8년 이상을 요구하므로[7], 이 자리는 매니저 아래의 실무 리드로 읽힙니다.{추론}",
+      "refs": [1, 2, 7]
+    },
+    {
+      "section": "task",
+      "quote": "Reliability",
+      "short": "아래 일곱 줄은 '부품이 제대로 오게 하는 일' 묶음이라는 소제목.",
+      "why": "공고는 업무를 다섯 묶음으로 나눴고 그 첫째가 신뢰성입니다.[1] 양산 승인·품질 데이터 분석·불량 처리·공급사 감사가 여기 들어갑니다.[1]",
+      "actually": {
+        "items": [
+          "**들어오기 전** — 양산 승인(PPAP)으로 공정이 믿을 만한지 본다.[12]",
+          "**들어온 뒤** — 입고 검사·불량 처리(MRB)·원인 분석(8D)으로 새는 곳을 막는다.[16]",
+          "**정기 점검** — 공급사 감사로 계속 지키는지 본다.[35]"
+        ]
+      },
+      "refs": [1, 12, 16, 35]
+    },
+    {
+      "section": "task",
+      "quote": "Implement production part approval plan (PPAP) for hardware production qualification",
+      "short": "공급사가 양산해도 된다는 증거 묶음(PPAP)을 받아 검토하고 승인하는 절차를 굴리는 일.",
+      "why": "같은 팀 공고들은 '양산 물량을 내기 위해' 선정된 공급사와 PPAP 를 시행하고 감시한다고 적었습니다.[2][3] PPAP 는 공급사의 공정이 고객 요구를 지키는 부품을 견적한 속도로 꾸준히 낼 수 있다는 증거를 모으는 표준 절차입니다.[12][13]",
+      "actually": {
+        "intro": "자동차 업계 단체(AIAG)가 만든 표준 서류 묶음입니다 — 보통 18가지 요소를 모으고, 맨 앞에 공급사가 서명한 요약서(PSW)를 붙입니다.[12]",
+        "items": [
+          "**설계 기록** — 도면의 모든 치수에 번호(풍선)를 달아 측정 결과와 하나씩 짝을 짓는다.[12]",
+          "**공정 흐름도·PFMEA·관리 계획서** — 공정 단계마다 '무엇이 잘못될 수 있나'와 '어떻게 잡나'를 적는다.[12][15]",
+          "**측정 시스템 분석(MSA)** — 그 치수를 재는 게이지가 믿을 만한지(같은 걸 여러 번 재면 얼마나 흔들리나).[19]",
+          "**치수 결과** — 보통 시료 6개 이상의 모든 치수를 '합격/불합격'으로 표에 적는다.[12]",
+          "**공정 능력** — 중요한 치수가 규격 안에 넉넉히 들어오는지 Cpk 로 본다.[18]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "부품 하나가 양산 승인을 받기까지 (보통 이런 순서)",
+          "steps": [
+            "설계 확정 · 도면·사양을 공급사에 넘긴다",
+            "공정 설계 · 공급사가 흐름도·PFMEA·관리 계획서를 쓴다",
+            "시험 생산 · 양산 설비로 첫 물량을 만든다",
+            "측정·시험 · 치수·성능·측정 시스템을 확인한다",
+            "PPAP 제출 · PSW 와 18요소 묶음을 낸다",
+            "검토·승인 · 고객(SpaceX) 이 서명하면 양산 출하"
+          ],
+          "mine_from": 4
+        }
+      ],
+      "how_far": "서류를 만드는 건 공급사입니다 — 이 팀은 무엇을 낼지(제출 수준) 정하고, 받은 묶음이 진짜인지 따져 승인·반려하는 쪽입니다.[12] 업계 표준을 그대로 쓰는지 SpaceX 식으로 줄였는지는 공개되지 않았습니다.{추론}",
+      "study": ["aiag-ppap", "aiag-fmea"],
+      "refs": [2, 3, 12, 13, 15, 18, 19]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze supplier quality data, and partner with supplier development engineers to drive supplier improvements and manufacturing development program execution",
+      "short": "공급사별 불량·납기 데이터를 분석하고, 담당 엔지니어와 함께 개선 과제를 끝까지 밀어붙이는 일.",
+      "why": "같은 팀 공고는 공급사의 품질·납기 지표에서 추세를 보고 구조적인 틈과 근본 원인을 짚어 개선 계획을 세운다고 적었습니다.[2] SMT 공급사 개발 공고는 공급사 성적표(scorecard)와 핵심 지표를 만들어 관리한다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**DPPM** — 받은 부품 100만 개당 불량 개수. 공급사끼리 견줄 때 쓰는 공통 단위다.[3]",
+          "**정시 납품률** — 약속한 날에 온 주문의 비율.{추론}",
+          "**추세** — 한 달 치만 보지 않고 주별로 그려 나빠지는 공급사를 먼저 찾는다.[2]",
+          "**파레토** — 불량 종류를 많은 순으로 세워 위 몇 개부터 고친다.[23]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "공급사별 DPPM 계산 (직접 돌린 출력)",
+          "body": "입고 수량과 불량 수량은 설명용 가짜 숫자입니다. 불량 '개수'로는 C 가 많아 보여도, 받은 양으로 나누면 B 가 가장 나쁩니다.",
+          "lang": "python",
+          "code": "lots = {\"supplier A\": (52000, 37), \"supplier B\": (8000, 22), \"supplier C\": (120000, 30)}\nfor s, (recv, rej) in lots.items():\n    print(f\"{s}: {rej/recv*1e6:,.0f} DPPM\")\ntot_r = sum(r for r, _ in lots.values()); tot_j = sum(j for _, j in lots.values())\nprint(f\"total: {tot_j/tot_r*1e6:,.0f} DPPM\")\n# supplier A: 712 DPPM\n# supplier B: 2,750 DPPM\n# supplier C: 250 DPPM\n# total: 494 DPPM"
+        }
+      ],
+      "how_far": "숫자를 뽑는 데서 끝나지 않습니다 — '어느 공급사의 어느 불량을 이번 분기에 몇까지 줄인다'는 과제로 바꾸고 담당 엔지니어가 끝내게 챙기는 데까지입니다.[2]{추론}",
+      "study": ["sqlite-window", "lss-toolbook"],
+      "refs": [2, 3, 5, 23]
+    },
+    {
+      "section": "task",
+      "quote": "Create, improve, and implement supplier quality and manufacturing processes",
+      "short": "공급사가 지켜야 할 품질 요구와 제조 절차를 만들고 고쳐서 실제로 적용하는 일.",
+      "why": "같은 팀 공고들은 개발(NPI)·양산 단계마다 공급사가 지킬 기술·품질 요구사항을 만들고 정의한다고 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**품질 요구서** — 공급사가 지킬 검사 기준·기록 보관·변경 통보 의무를 적은 문서.{추론}",
+          "**업계 기준 끌어오기** — 전자 조립품은 IPC-A-610(납땜·조립 합격 기준)을 많이 쓴다. SMT 공고도 이 기준을 적었다.[5][33]",
+          "**항공우주 품질 경영** — 업계는 AS9100 같은 품질 경영 표준을 공급사 자격으로 보기도 한다.[36]"
+        ]
+      },
+      "how_far": "모든 공급사에 같은 서류를 들이밀지 않습니다 — 부품의 위험도에 따라 요구 수준을 나눠 정하는 쪽입니다.{추론}",
+      "study": ["ipc-a-610"],
+      "refs": [2, 3, 5, 33, 36]
+    },
+    {
+      "section": "task",
+      "quote": "Review and understand supplier issues, and recommend the appropriate actions",
+      "short": "공급사에서 올라온 문제를 읽고 이해한 뒤, 무엇을 해야 할지 권고하는 일.",
+      "why": "같은 팀 공고는 공급사 품질 문제의 해결을 근본 원인 분석으로 이끈다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**문제 갈래 나누기** — 설계 문제인가, 공급사 공정 문제인가, 운송·보관 문제인가.{추론}",
+          "**당장 할 일** — 출하 보류·선별 검사·대체 공급사 물량 늘리기.{추론}",
+          "**길게 할 일** — 공정 변경·설계 변경·검사 추가.[16]"
+        ]
+      },
+      "how_far": "권고까지가 이 줄의 몫입니다 — 설계를 바꿀지는 설계팀이, 계약을 바꿀지는 구매팀이 정합니다.{추론}",
+      "refs": [2, 16]
+    },
+    {
+      "section": "task",
+      "quote": "Work closely with receiving, receiving inspection, supplier quality engineer, and assurance in purging suspect/non-conforming material from inventory and throughout the organization",
+      "short": "불량 의심 부품을 창고·생산 라인에서 모두 찾아 빼내도록 입고·검사·품질팀과 움직이는 일.",
+      "why": "공급사 부품에 문제가 확인되면 이미 들어와 있는 같은 로트(같이 만든 묶음)도 의심 대상입니다.{추론} 같은 회사 레드먼드 공급사 품질 공고가 따로 있어 입고 쪽 품질은 그 사람들과 나눠 맡습니다.[6]",
+      "actually": {
+        "items": [
+          "**로트 찾기** — 문제 로트 번호로 창고·라인·조립 완료품에 어디 들어갔는지 추적한다.[34]",
+          "**격리** — 찾은 부품에 표시를 붙여 쓰지 못하게 따로 둔다.[17]",
+          "**완료품** — 이미 조립된 위성 부품에 들어갔다면 재작업 여부를 정한다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "문제 로트가 어디에 들어갔나 찾는 SQL (설명용 표)",
+          "body": "표 이름과 칸은 지어낸 것입니다. 추적성(traceability)이 있으면 '이 로트가 들어간 조립품'을 질의 한 번으로 찾을 수 있습니다.[34]",
+          "lang": "sql",
+          "code": "-- 문제 로트 L-2291 이 들어간 상위 조립품과 지금 위치\nSELECT a.serial, a.assembly_pn, a.location\nFROM install i\nJOIN assembly a ON a.serial = i.parent_serial\nWHERE i.child_lot = 'L-2291';"
+        }
+      ],
+      "how_far": "직접 창고를 뒤지지는 않습니다 — 어느 로트를 뺄지 정하고, 빠짐없이 빠졌는지 확인하는 데까지입니다.{추론}",
+      "refs": [6, 17, 34]
+    },
+    {
+      "section": "task",
+      "quote": "Coordinate and participate in issue creation in localized material review (MRB), root cause, failure analysis, and corrective action (8D); utilize various analysis tools and make corrective action and containment recommendations",
+      "short": "불량 부품을 어떻게 처분할지 정하는 회의(MRB)와 8D 원인 분석을 꾸리고 대책을 권고하는 일.",
+      "why": "공고는 불량 처리 회의(MRB)·근본 원인·고장 분석·시정 조치(8D)를 함께 굴린다고 적었습니다.[1] 8D 는 불량을 팀으로 풀 때 쓰는 8단계 절차로, 임시 차단과 영구 대책을 나눠 적습니다.[16]",
+      "actually": {
+        "intro": "MRB(Material Review Board)는 규격에 안 맞는 부품을 '그대로 쓴다·고쳐 쓴다·재작업·반품·폐기' 중 무엇으로 할지 정하는 회의입니다.{추론}",
+        "items": [
+          "**D3 임시 차단(containment)** — 원인을 찾기 전에 더 새지 않게 막는다(선별 검사·출하 보류).[16]",
+          "**D4 근본 원인** — 왜 생겼고 왜 못 잡았는지 둘 다 찾는다. 물고기 뼈 그림(Ishikawa)·5 Why 를 쓴다.[24]",
+          "**D5~D6 영구 대책** — 공정·검사를 바꾸고 효과를 확인한다.[16]",
+          "**D7 재발 방지** — 같은 공정을 쓰는 다른 부품에도 퍼뜨린다(CAPA).[17]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "8D 의 단계 (ASQ 정리)",
+          "steps": [
+            "D0 · 준비",
+            "D1 · 팀 꾸리기",
+            "D2 · 문제 서술",
+            "D3 · 임시 차단",
+            "D4 · 근본 원인",
+            "D5 · 영구 대책 고르기",
+            "D6 · 대책 적용·확인",
+            "D7 · 재발 방지",
+            "D8 · 팀 인정"
+          ]
+        }
+      ],
+      "how_far": "고장 분석 실험(단면 절단·X선 등)은 신뢰성·재료 팀이 하는 경우가 많습니다 — 이 자리는 회의를 꾸리고 공급사의 8D 보고서가 정말 원인을 짚었는지 반박하는 쪽입니다.{추론}",
+      "study": ["asq-8d"],
+      "refs": [1, 16, 17, 24]
+    },
+    {
+      "section": "task",
+      "quote": "Oversee and be accountable for supplier audits to ensure their ability to meet part performance, delivery, and reliability expectations.",
+      "short": "공급사 공장을 직접 감사해 성능·납기·신뢰성 기대를 지킬 수 있는지 확인하는 책임을 지는 일.",
+      "why": "같은 팀 공고들은 새 공급사를 찾고 감사해 받아들이는 일을 적었습니다.[2][3] 출장이 최대 60%인 것도 이 때문입니다.[1]",
+      "actually": {
+        "items": [
+          "**공정 감사** — 공장에 가서 절차서대로 일하는지, 관리 계획서의 검사가 실제로 되는지 본다.[35]",
+          "**시스템 감사** — 교정 기록·교육 기록·변경 관리가 있는지 본다.[35]",
+          "**결과** — 지적 사항을 적고 공급사가 고칠 날짜를 받는다.{추론}"
+        ]
+      },
+      "how_far": "감사 결과를 근거로 '이 공급사에 물량을 늘려도 되나'를 구매팀에 말할 수 있어야 합니다.[2]{추론}",
+      "refs": [1, 2, 3, 35]
+    },
+    {
+      "section": "task",
+      "quote": "Manufacturing and Industrialization:",
+      "short": "아래 네 줄은 '공급사 공정을 양산에 맞게 만드는 일' 묶음이라는 소제목.",
+      "why": "공고의 두 번째 묶음입니다 — 공정 이해·DFM 피드백·공정 지표·병목 개선이 들어갑니다.[1]",
+      "actually": {
+        "items": [
+          "**설계 쪽으로** — 만들기 어려운 설계를 설계팀에 알린다(DFM).[21]",
+          "**공급사 쪽으로** — 공급사 공장의 병목·수율을 고친다.[22]"
+        ]
+      },
+      "refs": [1, 21, 22]
+    },
+    {
+      "section": "task",
+      "quote": "Understand production processes and how purchased parts integrate into higher level assemblies",
+      "short": "산 부품이 우리 공장의 어느 상위 조립품에 어떻게 들어가는지까지 공정을 이해하는 일.",
+      "why": "같은 팀 공고는 설계·연구·신뢰성·재료·제조 엔지니어와 일해 부품·조립·측정의 설계 의도를 깊이 알아야 한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**부품표(BOM)를 따라가기** — 이 부품이 어느 보드·어느 모듈·어느 위성 부분에 들어가나.{추론}",
+          "**중요 치수 알기** — 상위 조립에서 맞물리는 면·전기 특성이 무엇이라 공급사에 그 값을 엄하게 요구하는지.[12]",
+          "**전자 부품** — 기판 위에 부품을 얹고(SMT) 납땜해 조립품이 된다.[30][31]"
+        ]
+      },
+      "how_far": "모든 공정의 전문가일 필요는 없습니다 — 공급사의 공정 하나가 우리 조립품의 어떤 불량으로 이어지는지 말할 수 있을 만큼입니다.{추론}",
+      "refs": [2, 12, 30, 31]
+    },
+    {
+      "section": "task",
+      "quote": "Conduct and implement Design for Manufacturing (DFM) feedback into our designs",
+      "short": "만들기 쉬운 설계(DFM) 관점의 의견을 모아 우리 설계에 실제로 반영되게 하는 일.",
+      "why": "공급사가 만들기 어려운 설계는 수율이 낮고 비쌉니다.[21] SMT 공급사 개발 공고는 설계·제조·품질 팀과 DFM·DFA 의견을 공급사 공정에 넣는다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**전자 기판** — 부품 간격이 너무 좁아 납땜이 붙는(브리징) 자리, 열이 고르게 안 가는 패드.[21]{추론}",
+          "**부품 수 줄이기** — 조립 단계가 줄면 불량이 날 곳도 준다.[20]",
+          "**공차 풀기** — 기능에 상관없는 치수를 너무 엄하게 잡지 않는다.[21]"
+        ]
+      },
+      "how_far": "설계를 직접 고치지는 않습니다 — 공급사 의견과 불량 데이터를 근거로 설계팀이 바꿀 이유를 만드는 데까지입니다.{추론}",
+      "study": ["dfma-book"],
+      "refs": [5, 20, 21]
+    },
+    {
+      "section": "task",
+      "quote": "Develop, analyze, and present process metrics to encourage design for manufacturability, quality, and supply chain improvements",
+      "short": "공정 지표를 만들고 분석해 발표하고, 그 숫자로 설계·품질·공급망 개선을 끌어내는 일.",
+      "why": "같은 팀 공고는 공급사 품질·납기 지표에서 추세와 구조적 틈을 찾는다고 적었습니다.[2] SMT 공고는 공급사 성적표와 핵심 지표를 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**수율** — 한 번에 합격한 비율. 단계마다 곱하면 전체 일발 수율(RTY)이 된다.[26]",
+          "**DPMO** — 불량 기회 100만 번당 불량 수.[37]",
+          "**공정 능력 Cpk** — 규격 대비 흩어짐과 치우침.[18]",
+          "**발표** — 숫자 한 장 + '그래서 설계를 이렇게 바꾸자' 한 줄.{추론}"
+        ]
+      },
+      "how_far": "지표는 우대사항의 SQL·Tableau 와 이어집니다[1] — 숫자를 손으로 모으지 않고 질의와 대시보드로 매주 같은 방식으로 내는 데까지가 실무선입니다.{추론}",
+      "study": ["tableau-pareto", "nist-spc"],
+      "refs": [1, 2, 5, 18, 26, 37]
+    },
+    {
+      "section": "task",
+      "quote": "Analyze and improve supplier processes for bottlenecks, yield, and rate limiters to meet throughput targets",
+      "short": "공급사 공정의 병목·수율·속도 제한을 찾아 고쳐 목표 생산량을 맞추는 일.",
+      "why": "같은 팀 공고는 공급사에 원가를 없애고 사이클 시간을 줄이고 수율을 높이는 쪽으로 제조 방법 의견을 준다고 적었습니다.[2] 가장 느린 단계가 전체 생산량을 정합니다.[22]",
+      "actually": {
+        "items": [
+          "**병목** — 시간당 능력이 가장 작은 단계.[22]",
+          "**수율 곱하기** — 각 단계를 지나며 빠지는 불량을 빼야 '합격품' 생산량이 나온다.[26]",
+          "**능력 늘리기** — 병목 단계에 설비를 더하거나 불량을 줄인다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "공급사 라인의 병목과 합격품 생산량 (직접 돌린 출력)",
+          "body": "단계별 시간당 능력·라인 수·수율은 설명용 가짜 숫자입니다. 병목(ICT 시험)의 능력에 일발 수율을 곱하면 교대당 합격품이 1,634개로, 목표 1,500개를 겨우 넘습니다.",
+          "lang": "python",
+          "code": "steps = [  # name, units/hour per line, lines, yield\n    (\"SMT\", 120, 2, 0.97), (\"reflow+AOI\", 260, 1, 0.99),\n    (\"ICT test\", 90, 2, 0.95), (\"conformal coat\", 200, 1, 0.995)]\nneed = 1500  # good boards per 10h shift\nrty = 1.0\nfor name, uph, n, y in steps:\n    rty *= y\n    print(f\"{name:15s} cap={uph*n*10:5d}/shift\")\ncap = min(uph * n * 10 for _, uph, n, _ in steps)\nlim = min(steps, key=lambda s: s[1] * s[2])[0]\nprint(f\"RTY={rty:.3f} limiter={lim} good/shift={cap*rty:.0f} need={need}\")\n# SMT             cap= 2400/shift\n# reflow+AOI      cap= 2600/shift\n# ICT test        cap= 1800/shift\n# conformal coat  cap= 2000/shift\n# RTY=0.908 limiter=ICT test good/shift=1634 need=1500"
+        }
+      ],
+      "how_far": "공급사 공정을 대신 돌리지는 않습니다 — 병목과 수율 숫자를 받아 같이 분석하고, 어떤 대책이 목표를 맞추는지 합의하는 데까지입니다.{추론}",
+      "study": ["learning-to-see"],
+      "refs": [2, 22, 26]
+    },
+    {
+      "section": "task",
+      "quote": "Supplier Management:",
+      "short": "아래 세 줄은 '공급사 일정과 과제를 관리하는 일' 묶음이라는 소제목.",
+      "why": "공고의 세 번째 묶음입니다 — 공급사 과제 우선순위, 새 부품 도입 일정, 양산 준비를 챙깁니다.[1]",
+      "actually": {
+        "items": [
+          "**우선순위** — 어느 공급사의 어느 과제부터.[1]",
+          "**도입 일정** — 새 부품이 언제 승인되어 언제 물량이 오나.[1]"
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Manage supplier workflow and projects to ensure priorities are aligned with business needs",
+      "short": "공급사와 하는 과제들을 관리해, 회사가 지금 가장 급한 것부터 하도록 맞추는 일.",
+      "why": "공급사 쪽 엔지니어도 사람 수가 정해져 있어 우리 과제 중 무엇을 먼저 할지 정해 줘야 합니다.{추론} 같은 팀 공고는 공급사와 정기 소통 창구를 세워 중요한 공급망을 관리한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**과제 목록** — 공급사별 진행 과제·담당·마감을 한 표로.{추론}",
+          "**정기 회의** — 주간 회의로 막힌 것을 푼다.[2]",
+          "**바꾸기** — 생산 계획이 바뀌면 과제 순서도 바꾼다.{추론}"
+        ]
+      },
+      "refs": [2]
+    },
+    {
+      "section": "task",
+      "quote": "Develop schedules and plans to bring up new parts and processes in the supply chain, and support supplier execution against timeline",
+      "short": "새 부품·새 공정을 공급망에 올리는 일정과 계획을 짜고, 공급사가 그 일정을 지키게 돕는 일.",
+      "why": "같은 팀 공고들은 개발(NPI)부터 양산까지 공급사의 요구사항을 정한다고 적었고[2], SMT 공고는 시제품에서 양산으로 넘어가는 과정을 지원한다고 적었습니다.[5]",
+      "actually": {
+        "items": [
+          "**거꾸로 짜기** — 우리 조립 라인이 부품을 써야 하는 날부터 승인·시험 생산·설비 도입 날짜를 거꾸로 정한다.{추론}",
+          "**업계 틀** — 자동차 업계는 이 과정을 APQP(사전 제품 품질 계획) 단계로 나눈다.[14]",
+          "**긴 납기 품목** — 설비·원자재가 오래 걸리는 것은 먼저 주문하게 한다.{추론}"
+        ]
+      },
+      "how_far": "일정표를 만드는 것으로 끝나지 않습니다 — 공급사가 밀릴 조짐을 미리 알아채고 대책(사람 파견·대체 공급사)을 내는 데까지입니다.{추론}",
+      "refs": [2, 5, 14]
+    },
+    {
+      "section": "task",
+      "quote": "Lead, track, and improve supplier manufacturing process development and launch readiness for new products and design changes",
+      "short": "새 제품·설계 변경 때 공급사 공정이 양산 시작 준비가 됐는지 이끌고 추적하는 일.",
+      "why": "스타링크는 설계가 빠르게 바뀌는 상태로 물량을 내야 한다고 공고가 적었습니다.[1] 설계가 바뀌면 공급사 공정도 다시 확인해야 합니다.[12]",
+      "actually": {
+        "items": [
+          "**준비 점검표** — 설비·치공구·작업자 교육·검사·자재가 다 됐나.{추론}",
+          "**설계 변경** — 바뀐 도면이 공급사에 갔고, 옛 도면 부품이 섞이지 않게 됐나.[12]",
+          "**재승인** — 변경 크기에 따라 PPAP 를 다시 받는다.[12]"
+        ]
+      },
+      "refs": [1, 12]
+    },
+    {
+      "section": "task",
+      "quote": "Process Improvement:",
+      "short": "아래 한 줄은 '우리 쪽 업무 절차를 고치는 일' 묶음이라는 소제목.",
+      "why": "공고의 네 번째 묶음입니다 — 공급사 공정이 아니라 입고 검사·불량 관리·추적성 같은 회사 안쪽 절차를 고칩니다.[1]",
+      "actually": {
+        "items": [
+          "**안쪽 절차** — 입고 검사, 불량 부품 처리, 조립, 추적성.[1]"
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Develop, implement, and continuously improve business processes needed for receiving inspection operations, nonconforming hardware management, manufacturing and assembly, product traceability, and other critical business/production systems",
+      "short": "입고 검사·불량 부품 관리·추적성 같은 업무 절차를 만들고 계속 고치는 일.",
+      "why": "부품이 들어오는 길목의 절차가 엉성하면 불량이 조립까지 갑니다.{추론} SpaceX 는 공급망·재고·품질·작업 지시를 사내 ERP 에서 다룬다고 소개했습니다 — 절차가 바뀌면 시스템의 흐름도 바뀝니다.[8]",
+      "actually": {
+        "items": [
+          "**입고 검사** — 어느 부품을 전수·표본·무검사로 받을지 공급사 실적으로 정한다.{추론}",
+          "**불량 관리** — 불량 신고서(NCR)가 열리고 닫히기까지의 단계와 담당.[17]",
+          "**추적성** — 어떤 로트·일련번호가 어디 들어갔는지 기록이 끊기지 않게.[34]"
+        ]
+      },
+      "how_far": "시스템을 직접 개발하지는 않습니다 — 어떤 칸과 단계가 필요한지 정해 소프트웨어 팀에 요구하는 쪽입니다.[8]{추론}",
+      "refs": [8, 17, 34]
+    },
+    {
+      "section": "task",
+      "quote": "Leadership:",
+      "short": "아래 다섯 줄은 '팀과 조직을 이끄는 일' 묶음이라는 소제목.",
+      "why": "공고의 다섯 번째 묶음입니다 — 문제 해결 계획·다른 팀과의 관계·장기 계획·교육·팀원 육성이 들어갑니다.[1]",
+      "actually": {
+        "items": [
+          "**안으로** — 팀원 육성·교육.[1]",
+          "**밖으로** — 다른 팀·현장 리더십과 장기 계획.[1]"
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "task",
+      "quote": "Create and implement action plans to rectify localized and systemic breakdowns with engineering, design, operations, maintenance, and leadership",
+      "short": "한 곳의 문제든 구조적 문제든, 여러 팀과 고칠 계획을 세우고 실행하는 일.",
+      "why": "같은 팀 공고는 공급사 지표에서 구조적인 성능 틈과 근본 원인을 찾는다고 적었습니다.[2] 한 공급사 문제가 여러 공급사에 걸친 절차 문제일 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**한 곳 문제** — 한 공급사·한 부품의 불량 → 8D 로.[16]",
+          "**구조 문제** — 여러 공급사가 같은 실수를 하면 우리 요구서·도면 쪽을 의심한다.{추론}",
+          "**실행 계획** — 할 일·담당·날짜·확인 방법을 한 장에.[17]"
+        ]
+      },
+      "refs": [2, 16, 17]
+    },
+    {
+      "section": "task",
+      "quote": "Build relationships with cross-functional groups to identify, reduce, and ultimately eliminate impacts from vendor defects",
+      "short": "여러 팀과 관계를 쌓아 공급사 불량이 생산에 주는 피해를 줄이고 결국 없애는 일.",
+      "why": "같은 팀 공고는 구매·설계·생산·공급사 사이의 연락 창구로 품질 문제를 풀고 기술 지원을 한다고 적었습니다.[2]",
+      "actually": {
+        "items": [
+          "**생산팀** — 불량이 라인을 몇 시간 멈췄는지 숫자로 받는다.{추론}",
+          "**설계팀** — 설계 쪽 원인이면 같이 바꾼다.[21]",
+          "**구매팀** — 반복되는 공급사는 물량 조정을 논의한다.{추론}"
+        ]
+      },
+      "refs": [2, 21]
+    },
+    {
+      "section": "task",
+      "quote": "Work with site leadership to develop future business models, establish road map and measures, and execute long-term strategic plans",
+      "short": "현장 리더십과 앞으로의 공급 방식·로드맵·지표를 정하고 장기 계획을 실행하는 일.",
+      "why": "스타링크는 위성과 단말을 자체 생산하며 규모를 키우고 있습니다.[10] 공급사를 몇 곳 둘지, 어떤 부품을 안에서 만들지 같은 장기 판단이 필요합니다.{추론}",
+      "actually": {
+        "items": [
+          "**공급사 수** — 한 부품에 공급사를 둘 둘지(위험 분산) 하나로 몰지.{추론}",
+          "**지표 정하기** — 내년에 공급사 DPPM 을 어디까지 내릴지.{추론}",
+          "**만들까 살까** — 안에서 만들지 밖에서 살지 숫자로 견준다.{추론}"
+        ]
+      },
+      "refs": [10]
+    },
+    {
+      "section": "task",
+      "quote": "Provide training on quality policies and techniques throughout the organization",
+      "short": "회사 곳곳에 품질 규칙과 기법(8D·파레토·PPAP 등)을 가르치는 일.",
+      "why": "같은 절차를 여러 팀이 같은 방식으로 써야 공급사도 헷갈리지 않습니다.{추론} 공고는 공급망 규칙과 절차의 일관성을 첫머리 업무로 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**짧은 교육** — 8D 쓰는 법, 불량 신고서 쓰는 법.[16]",
+          "**현장 교육** — 입고 검사자에게 합격 기준 보는 법.[33]{추론}"
+        ]
+      },
+      "refs": [1, 16, 33]
+    },
+    {
+      "section": "task",
+      "quote": "Develop and mentor a team of engineers in a fast paced, dynamic environment",
+      "short": "빠르게 바뀌는 환경에서 팀원 엔지니어를 키우고 이끄는 일.",
+      "why": "공고는 이 자리에 검증된 리더십과 기술 역량이 함께 필요하다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**함께 가기** — 처음 맡는 공급사 감사에 같이 간다.{추론}",
+          "**보고서 검토** — 팀원의 8D·승인 판단을 같이 따진다.{추론}"
+        ]
+      },
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bachelor’s degree in an engineering discipline",
+      "short": "공학 계열 학사 — 전공은 묻지 않는다.",
+      "why": "공고는 '공학 분야'라고만 적었습니다.[1] 같은 팀 공고들도 같은 문장을 썼습니다.[2][3]",
+      "refs": [1, 2, 3]
+    },
+    {
+      "section": "qualification",
+      "quote": "3+ years of experience in an engineering, supply chain or quality role",
+      "short": "엔지니어링·공급망·품질 직무 경력 3년 이상.",
+      "why": "리드 자리라 일반 공급사 개발 엔지니어 공고(우대 3년 이상)보다 요건이 위에 있습니다.[1][2] 공급사 개발 매니저 공고는 8년 이상을 요구합니다.[7]",
+      "how_far": "세 갈래 중 하나면 됩니다 — 제조 엔지니어, 구매·공급망, 품질 중 어디서 왔든 3년.[1]",
+      "refs": [1, 2, 7]
+    },
+    {
+      "section": "qualification",
+      "quote": "Position may involve long hours and weekend work as needed",
+      "short": "필요하면 긴 근무와 주말 근무가 있을 수 있다.",
+      "why": "공고 추가 요건에 적힌 조건입니다.[1] 공급사 문제로 생산이 멈추면 주말에도 대응해야 할 수 있습니다.{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Position may involve up to 60% travel",
+      "short": "출장이 최대 60% — 일주일에 사나흘을 공급사 현장에 있을 수 있다.",
+      "why": "공급사 감사·양산 준비는 공급사 공장에서 합니다.[1] SMT 공급사 개발 공고는 '전 세계 공급사'에 최대 50% 출장을 적었습니다.[5]",
+      "refs": [1, 5]
+    },
+    {
+      "section": "qualification",
+      "quote": "Position is based in Redmond, WA and requires being onsite",
+      "short": "워싱턴주 레드먼드 상주 근무 — 재택 자리가 아니다.",
+      "why": "공고 근무지는 레드먼드이고 출근이 필요합니다.[1] 레드먼드에는 스타링크 위성 개발·제조 시설이 있습니다.[9]",
+      "refs": [1, 9]
+    },
+    {
+      "section": "qualification",
+      "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+      "short": "ITAR 때문에 미국 시민·영주권자·난민·망명자 또는 국무부 허가를 받을 수 있는 사람만.",
+      "why": "ITAR(국제 무기 거래 규정)는 방산·우주 관련 기술 자료를 외국인에게 넘기는 것을 통제합니다.[40] 한국 국적자는 국무부 허가를 따로 받지 않는 한 지원하기 어렵습니다.{추론}",
+      "refs": [40]
+    },
+    {
+      "section": "qualification",
+      "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+      "short": "평등 고용 문구 — 능력·자격으로만 뽑는다는 법적 고지.",
+      "why": "미국 연방 정부와 계약하는 회사는 평등 고용 의무를 집니다.[41]",
+      "refs": [41]
+    },
+    {
+      "section": "qualification",
+      "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+      "short": "재향군인·장애인 적극 고용 계획을 보거나 면접 편의가 필요하면 회사 메일로 연락하라는 안내.",
+      "why": "연방 계약 회사는 재향군인·장애인 적극 고용 계획을 두고 요청하면 보여 줘야 합니다.[41]",
+      "refs": [41]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with PCB fabrication, SMT, advanced packaging, electronics manufacturing, and qualification",
+      "short": "회로 기판 제작·표면 실장(SMT)·첨단 패키징 같은 전자 제조와 그 품질 인증 경험.",
+      "why": "이 팀이 맡는 부품이 전자 하드웨어입니다.[1] 같은 팀 공고는 기판 조립, 반도체 패키지 기판·조립 공정 승인을 따로 적었습니다.[2][3]",
+      "actually": {
+        "items": [
+          "**PCB 제작** — 동박을 붙인 판에 회로를 새기고 층을 쌓아 빈 기판을 만든다.[31]",
+          "**SMT** — 땜납 크림을 찍고 부품을 얹은 뒤 오븐(리플로)으로 녹여 붙이고 자동 광학 검사(AOI)로 본다.[5][30]",
+          "**첨단 패키징** — 반도체 칩 여러 개를 한 덩어리로 묶어 붙이는 기술.[32]",
+          "**인증(qualification)** — 온도·진동 같은 시험을 거쳐 '이 공정의 부품을 써도 된다'고 정하는 것.[2]"
+        ]
+      },
+      "how_far": "셋 다 깊을 필요는 없습니다 — 한 갈래(예: SMT)를 현장에서 해 봤고, 나머지는 공정 단계와 흔한 불량을 말할 수 있으면 대화가 됩니다.{추론}",
+      "study": ["ipc-a-610"],
+      "refs": [1, 2, 3, 5, 30, 31, 32]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with PPAP (Production Part Approval Process)",
+      "short": "양산 부품 승인 절차(PPAP)를 실제로 받아 보거나 내 본 경험.",
+      "why": "업무 첫 줄이 PPAP 시행입니다.[1] PPAP 는 자동차 업계 단체 AIAG 가 만든 표준이라 자동차 부품 업계 경력자가 이미 익숙합니다.[12][13]",
+      "how_far": "18요소의 이름을 외우는 것보다 '이 묶음에서 무엇이 빠지면 위험한가'를 말할 수 있는 게 실무선입니다.{추론}",
+      "study": ["aiag-ppap"],
+      "refs": [1, 12, 13]
+    },
+    {
+      "section": "preference",
+      "quote": "Master’s degree in engineering or business",
+      "short": "공학 또는 경영학 석사 — 필수는 아니다.",
+      "why": "공급사 관리는 기술 판단과 원가·계약 판단이 섞인 일이라 두 갈래 석사를 모두 적은 것으로 읽힙니다.{추론} 같은 팀 공고는 공학 또는 공급망 고급 학위를 우대했습니다.[4]",
+      "refs": [4]
+    },
+    {
+      "section": "preference",
+      "quote": "Lean Manufacturing, Six Sigma, or similar training/experience",
+      "short": "낭비를 줄이는 린 생산, 흩어짐을 줄이는 식스 시그마 교육이나 경험.",
+      "why": "SMT 공급사 개발 공고도 SPC·식스 시그마·린 경험을 우대했습니다.[5] 린은 흐름의 낭비를, 식스 시그마는 공정의 흩어짐을 줄이는 방법입니다.[25][26]",
+      "actually": {
+        "items": [
+          "**린** — 기다림·재고·재작업 같은 낭비를 찾아 없앤다.[25]",
+          "**식스 시그마** — 정의·측정·분석·개선·관리(DMAIC) 순서로 불량을 줄인다.[26]",
+          "**자격증** — 그린벨트·블랙벨트가 흔하지만 공고는 '교육이나 경험'이라고만 적었다.[1]"
+        ]
+      },
+      "study": ["lss-toolbook", "learning-to-see"],
+      "refs": [1, 5, 25, 26]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with capacity modeling, process mapping, and fault analysis",
+      "short": "공정 능력 모델링, 공정 흐름 그리기, 고장 원인 분석을 해 본 경험.",
+      "why": "업무에 공급사 병목·속도 제한을 찾아 생산 목표를 맞추는 일이 있습니다.[1] 공정 흐름도는 PPAP 서류에도 들어갑니다.[12]",
+      "actually": {
+        "items": [
+          "**능력 모델** — 단계별 속도·라인 수·수율로 하루 합격품을 계산한다(위 병목 예제).[22]",
+          "**공정 지도** — 단계·대기·재고를 그려 낭비를 찾는다(가치 흐름도).[27]",
+          "**고장 분석** — FMEA 로 고장 모드를 미리 세거나, 일어난 고장을 거꾸로 따진다.[15]"
+        ]
+      },
+      "how_far": "스프레드시트나 파이썬으로 '라인 하나를 더하면 언제 목표를 맞추나'를 답할 수 있으면 됩니다.{추론}",
+      "study": ["learning-to-see", "aiag-fmea"],
+      "refs": [1, 12, 15, 22, 27]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Pareto analysis, root cause, and corrective actions",
+      "short": "불량을 많은 순으로 세우는 파레토 분석, 근본 원인 찾기, 시정 조치 경험.",
+      "why": "업무에 8D 와 시정·차단 조치 권고가 있습니다.[1] 파레토 그림은 원인을 큰 순서로 세워 '몇 개 원인이 대부분'인지 보이게 합니다.[23]",
+      "examples": [
+        {
+          "title": "불량 기록으로 파레토 누적 비율 뽑기 — SQLite (직접 돌린 출력)",
+          "body": "불량 기록은 가짜입니다. 윈도우 함수로 누적 비율을 내면 '납땜 기포(solder void)' 하나가 62%, 둘을 합치면 87%라서 이 둘부터 고칩니다.[23][38]",
+          "lang": "python",
+          "code": "import sqlite3\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"create table ncr(supplier text, defect text, qty int)\")\ndb.executemany(\"insert into ncr values (?,?,?)\", [\n    (\"A\", \"solder void\", 42), (\"A\", \"tombstone\", 9), (\"B\", \"solder void\", 18),\n    (\"B\", \"wrong label\", 6), (\"C\", \"bridging\", 25), (\"C\", \"solder void\", 11), (\"A\", \"bridging\", 4)])\nq = \"\"\"\nselect defect, sum(qty) n,\n       round(100.0*sum(sum(qty)) over (order by sum(qty) desc) / sum(sum(qty)) over (), 1) cum_pct\nfrom ncr group by defect order by n desc\"\"\"\nfor r in db.execute(q):\n    print(r)\n# ('solder void', 71, 61.7)\n# ('bridging', 29, 87.0)\n# ('tombstone', 9, 94.8)\n# ('wrong label', 6, 100.0)"
+        }
+      ],
+      "study": ["asq-8d", "sqlite-window"],
+      "refs": [1, 23, 38]
+    },
+    {
+      "section": "preference",
+      "quote": "Experience with Enterprise Resource Planning and Material Resource Planning systems and software",
+      "short": "ERP(회사 자원 관리)와 MRP(자재 소요 계획) 시스템을 써 본 경험.",
+      "why": "SpaceX 는 공급망·구매·재고·작업 지시·품질을 사내에서 만든 ERP(Warp Drive) 로 다룬다고 소개했습니다.[8] MRP 는 생산 계획과 부품표로 '무엇을 언제 얼마나 사야 하나'를 계산합니다.[28]",
+      "actually": {
+        "items": [
+          "**MRP 계산** — 필요량 − 재고 − 들어올 주문 = 새로 살 양, 그리고 납기만큼 앞당긴 주문일.[28]",
+          "**ERP 안의 품질** — 불량 신고·격리·입고 검사 결과가 같은 시스템에 남는다.[8][29]"
+        ]
+      },
+      "how_far": "특정 제품(SAP 등) 경험을 적지 않았습니다 — 사내 시스템이라 들어가서 배우는 것이고, 화면 뒤의 데이터 흐름을 이해하면 됩니다.[8]{추론}",
+      "refs": [8, 28, 29]
+    },
+    {
+      "section": "preference",
+      "quote": "Hands-on experience with electromechanical manufacturing techniques, processes, and equipment",
+      "short": "전기·기계가 섞인 제품의 제조 기법·공정·장비를 직접 다뤄 본 경험.",
+      "why": "같은 팀 공고들은 기판 조립뿐 아니라 케이블·커넥터·하네스 공급사도 맡습니다.[4] 현장 장비를 알아야 공급사의 설명이 맞는지 따질 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**전자 조립 장비** — 스크린 프린터·부품 장착기·리플로 오븐·검사기.[5]",
+          "**하네스** — 전선 자르기·압착·커넥터 조립.[4]"
+        ]
+      },
+      "refs": [4, 5]
+    },
+    {
+      "section": "preference",
+      "quote": "Basic proficiency with SQL, Tableau, and other database structures",
+      "short": "SQL 로 데이터를 뽑고 Tableau 로 그릴 줄 아는 기본기 — 개발자에게 닿는 줄.",
+      "why": "공급사 품질·납기 데이터를 분석하고 공정 지표를 발표하는 업무가 있습니다.[1] 품질·재고 기록은 사내 ERP 에 쌓입니다.[8]",
+      "actually": {
+        "items": [
+          "**집계** — 공급사·불량 종류·주별로 GROUP BY.[38]",
+          "**누적 비율** — 윈도우 함수로 파레토 누적 %.[38]",
+          "**대시보드** — Tableau 의 파레토 차트를 공급사 성적표로.[39]",
+          "**조인** — 불량 기록 × 입고 기록 × 공급사 표.{추론}"
+        ]
+      },
+      "level": {
+        "basic": "SELECT·WHERE·GROUP BY·JOIN 으로 공급사별 불량 수를 낸다.",
+        "work": "윈도우 함수로 누적 비율·주별 추세를 한 질의에서 낸다.",
+        "team": "같은 질의를 Tableau 에 붙여 매주 같은 성적표가 저절로 나오게 한다.{추론}"
+      },
+      "how_far": "'기본 능숙'이라고 적었습니다[1] — 데이터 엔지니어 수준이 아니라 내가 볼 숫자를 내가 뽑는 수준입니다.{추론}",
+      "study": ["sqlite-window", "sql-levelup", "tableau-pareto"],
+      "refs": [1, 8, 38, 39]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to work in a fast-paced, cross-functional environment, both independently and with a team",
+      "short": "빠르게 돌아가는 환경에서 여러 팀과, 혼자서도 같이도 일하는 능력.",
+      "why": "같은 팀 공고는 이 자리를 여러 부서를 잇는 눈에 띄는 자리라고 적었습니다.[2]",
+      "refs": [2]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to quickly and efficiently learn new skills on-the-job",
+      "short": "일하면서 새 기술을 빨리 배우는 능력.",
+      "why": "설계가 빠르게 바뀌는 제품이라 부품·공정도 계속 바뀝니다.[1]{추론}",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Ability to identify and maintain priorities for tasks and projects",
+      "short": "할 일과 과제의 우선순위를 정하고 지키는 능력.",
+      "why": "업무에 공급사 과제 우선순위를 회사 필요에 맞추는 일이 있습니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "preference",
+      "quote": "Strong communication and technical skills",
+      "short": "말·글로 잘 전하는 능력과 기술 역량.",
+      "why": "공고는 리더십과 기술 역량을 함께 요구한다고 적었습니다.[1] 공급사·설계·생산에 같은 문제를 각자 말로 설명해야 합니다.{추론}",
+      "refs": [1]
+    }
+  ],
+  "fit": {
+    "good": [
+      "전자 부품 공장이나 자동차 부품 업계에서 PPAP·8D 를 직접 굴려 본 사람[1][12]",
+      "공급사 공장에 가서 공정을 보고 숫자로 따지는 걸 좋아하는 사람[1][2]",
+      "SQL 로 불량·납기 데이터를 직접 뽑아 판단하는 사람[1]",
+      "엔지니어 몇 명을 이끌어 본 사람[1]"
+    ],
+    "hard": [
+      "ITAR 때문에 미국 시민·영주권자 등만 지원할 수 있다[1][40]",
+      "소프트웨어 개발 자리가 아니다 — 엔지니어링·공급망·품질 경력 3년이 기본 요건이다[1]",
+      "출장이 최대 60%이고 긴 근무·주말 근무가 있을 수 있다[1]",
+      "레드먼드 상주 근무다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "PPAP 묶음에서 가장 먼저 의심해 보는 서류는 무엇인가요?",
+      "a": "관리 계획서가 PFMEA 를 따라가는지, 치수 결과가 도면 풍선과 다 짝이 맞는지.[12]"
+    },
+    {
+      "q": "공급사 8D 보고서의 근본 원인이 '작업자 실수'라면 받아들이겠어요?",
+      "a": "왜 생겼나와 왜 못 잡았나를 둘 다 묻는 8D 의 D4.[16]"
+    },
+    {
+      "q": "불량 개수는 C 공급사가 제일 많은데 DPPM 은 B 가 제일 나쁩니다. 어디부터 가겠어요?",
+      "a": "받은 양으로 나눈 비율과 우리 생산에 미친 영향.[3][23]"
+    },
+    {
+      "q": "공급사 라인의 목표 생산량이 안 나옵니다. 무엇부터 보겠어요?",
+      "a": "병목 단계의 능력과 단계별 수율의 곱.[22][26]"
+    },
+    {
+      "q": "문제 로트가 이미 조립품에 들어갔으면 어떻게 찾고 빼겠어요?",
+      "a": "로트 추적성과 격리·처분(MRB).[1][34]"
+    }
+  ],
+  "resources": [
+    {
+      "id": "aiag-ppap",
+      "title": "Production Part Approval Process (PPAP) 4th Edition",
+      "by": "AIAG",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.aiag.org/quality/automotive-core-tools/ppap",
+      "why": "PPAP 업무 줄과 우대사항의 원전 — 18요소와 제출 수준, PSW 양식을 그대로 본다."
+    },
+    {
+      "id": "aiag-fmea",
+      "title": "AIAG & VDA FMEA Handbook",
+      "by": "AIAG · VDA · 2019",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://aiag.org/FMEA",
+      "why": "PPAP 안의 PFMEA 와 고장 분석 우대사항을 위해 — 고장 모드를 심각도·발생도·검출도로 세는 법."
+    },
+    {
+      "id": "asq-8d",
+      "title": "What is 8D? Eight Disciplines Problem Solving",
+      "by": "ASQ",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://asq.org/quality-resources/eight-disciplines-8d",
+      "why": "MRB·근본 원인·8D 업무 줄과 시정 조치 우대사항을 위해 — 8단계와 보고서 양식."
+    },
+    {
+      "id": "nist-spc",
+      "title": "NIST/SEMATECH e-Handbook of Statistical Methods — 6장 Process or Product Monitoring and Control",
+      "by": "NIST",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm",
+      "why": "공정 지표·공정 능력 줄을 위해 — 관리도와 Cp·Cpk 를 무료로, 예제 숫자와 함께."
+    },
+    {
+      "id": "dfma-book",
+      "title": "Product Design for Manufacture and Assembly (3판)",
+      "by": "Geoffrey Boothroyd · Peter Dewhurst · Winston Knight · CRC Press · 2010",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271",
+      "why": "DFM 피드백 업무 줄을 위해 — 부품 수·조립 시간으로 설계를 점수 매기는 법."
+    },
+    {
+      "id": "lss-toolbook",
+      "title": "The Lean Six Sigma Pocket Toolbook",
+      "by": "Michael L. George · John Maxey · David Rowlands · Malcolm Upton · McGraw-Hill · 2005",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.mheducation.com/highered/product/lean-six-sigma-pocket-toolbook-quick-reference-guide-nearly-100-tools-improving-quality-speed-george-maxey/9780071441193.html",
+      "why": "린·식스 시그마 우대사항을 위해 — 파레토·물고기 뼈·공정 지도·관리도 같은 도구를 한 장씩 찾아 쓴다."
+    },
+    {
+      "id": "learning-to-see",
+      "title": "Learning to See",
+      "by": "Mike Rother · John Shook · Lean Enterprise Institute",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "입문",
+      "url": "https://www.lean.org/store/book/learning-to-see/",
+      "why": "공정 지도·병목 우대사항을 위해 — 가치 흐름도를 그려 대기와 재고를 찾는 법을 예제 공장 하나로 따라 한다."
+    },
+    {
+      "id": "ipc-a-610",
+      "title": "IPC-A-610 Acceptability of Electronic Assemblies",
+      "by": "IPC",
+      "kind": "doc",
+      "lang": "en",
+      "free": false,
+      "level": "실무",
+      "url": "https://shop.ipc.org/ipc-a-610",
+      "why": "전자 제조 우대사항과 공급사 품질 요구서 줄을 위해 — 납땜·조립의 합격·불합격 그림 기준."
+    },
+    {
+      "id": "sqlite-window",
+      "title": "SQLite Window Functions",
+      "by": "SQLite 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://www.sqlite.org/windowfunctions.html",
+      "why": "SQL 우대사항을 위해 — 설치 없이 파이썬 sqlite3 로 파레토 누적 비율·주별 추세를 연습한다."
+    },
+    {
+      "id": "sql-levelup",
+      "title": "SQL 레벨업",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://search.kyobobook.co.kr/search?keyword=SQL%20%EB%A0%88%EB%B2%A8%EC%97%85",
+      "why": "SQL 우대사항을 위해 — CASE·윈도우 함수로 집계를 한 번에 하는 법을 한국어로."
+    },
+    {
+      "id": "tableau-pareto",
+      "title": "Build a Pareto Chart (Tableau 도움말)",
+      "by": "Tableau",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://help.tableau.com/current/pro/desktop/en-us/pareto.htm",
+      "why": "Tableau 우대사항과 공정 지표 발표 줄을 위해 — 불량 파레토를 대시보드로 만드는 단계."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "공급사 품질 말 익히기",
+      "time": "1~2주",
+      "goal": "PPAP·PSW·MRB·8D·DPPM·Cpk 가 무엇인지 작은 숫자로 설명할 수 있다.",
+      "resources": ["aiag-ppap", "asq-8d", "nist-spc"],
+      "task": "가상의 전자 부품 하나를 정하고, PPAP 18요소 중 내가 검토할 항목 표(무엇을 보고 무엇이면 반려하나)를 한 장으로 만든다."
+    },
+    {
+      "title": "전자 제조 공정 알기",
+      "time": "2~3주",
+      "goal": "PCB 제작·SMT·패키징의 단계와 흔한 불량을 말하고, 그 불량을 막는 설계 의견을 낼 수 있다.",
+      "resources": ["ipc-a-610", "dfma-book"],
+      "task": "SMT 라인 단계(인쇄·장착·리플로·AOI)마다 흔한 불량 2개씩을 적은 PFMEA 표를 쓰고, 설계 쪽에서 막을 수 있는 것에 표시한다."
+    },
+    {
+      "title": "병목과 개선",
+      "time": "2주",
+      "goal": "공급사 라인의 능력 모델을 만들고 린·식스 시그마 도구로 개선안을 고를 수 있다.",
+      "resources": ["learning-to-see", "lss-toolbook"],
+      "task": "가상의 4단계 라인(단계별 속도·라인 수·수율)으로 교대당 합격품을 계산하는 파이썬 스크립트를 만들고, 목표를 맞추는 대안 두 개를 비교한다."
+    },
+    {
+      "title": "SQL·Tableau 로 공급사 성적표",
+      "time": "2~3주",
+      "goal": "불량·입고 기록에서 공급사별 DPPM·파레토·주별 추세를 질의 한 번으로 뽑아 대시보드로 낼 수 있다.",
+      "resources": ["sqlite-window", "sql-levelup", "tableau-pareto"],
+      "task": "가상의 입고 기록 2,000건·불량 기록 300건을 SQLite 에 넣고, 공급사별 DPPM 과 불량 파레토를 뽑아 Tableau Public 으로 성적표 한 장을 만든다."
+    }
+  ],
+  "pay": {
+    "summary": "이 공고는 Level 3 기본급 **연 13만 5천~19만 달러** — 같은 레드먼드 팀의 일반 공급사 개발 엔지니어(Level 1~2, 10만~16만 5천 달러)보다 한 단계 위다",
+    "rows": [
+      {
+        "label": "이 공고 · Level 3 (Redmond, WA)",
+        "value": "연 $135,000 ~ $190,000",
+        "basis": "공고 · 2026년",
+        "note": "공고 보상 문단의 기본급 범위 [1]"
+      },
+      {
+        "label": "Supplier Development Engineer, PCBA (Starlink) · 레드먼드 Level 1",
+        "value": "연 $100,000 ~ $135,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 팀의 일반 공급사 개발 엔지니어 [2]"
+      },
+      {
+        "label": "Supplier Development Engineer, PCBA (Starlink) · 레드먼드 Level 2",
+        "value": "연 $115,000 ~ $165,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 공고의 다음 단계 — 실리콘·패키징, 하네스 공고도 같은 범위 [2][3][4]"
+      },
+      {
+        "label": "Supplier Quality Specialist (Starlink) · 레드먼드 Level 1~2",
+        "value": "연 $95,000 ~ $140,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "Level 1 $95,000~$115,000, Level 2 $115,000~$140,000 — 입고·공급사 품질 쪽 [6]"
+      },
+      {
+        "label": "기본급 밖의 보상",
+        "value": "주식 또는 장기 현금 보상·재량 보너스·직원 주식 할인 구매",
+        "basis": "공고 · 2026년",
+        "note": "받을 수 '있다'고 적었다 [1]"
+      }
+    ],
+    "how": "SpaceX 공고는 직급(Level)마다 범위를 적고, 실제 직급과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 썼습니다.[1] 이 공고는 Level 3 만 적었고, 같은 팀 일반 엔지니어 공고는 Level 1~2 를 적었습니다.[2] 한국 회사 연봉과는 나라·세금·기준이 달라 비교하지 않았습니다."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강 보험", "detail": "의료·안과·치과" },
+      { "name": "퇴직 연금", "detail": "401(k)" },
+      { "name": "보험", "detail": "단기·장기 장애 보험, 생명 보험" },
+      { "name": "육아", "detail": "유급 육아 휴가" },
+      { "name": "휴가", "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 워싱턴주 법에 따른 유급 병가" },
+      { "name": "주식", "detail": "장기 보상(회사 주식 또는 장기 현금), 직원 주식 할인 구매(ESPP)" },
+      { "name": "통근", "detail": "시애틀 몇 곳 ↔ 레드먼드 사무실 회사 셔틀(월~금)" },
+      { "name": "그 밖", "detail": "재량 보너스, 각종 할인·혜택" }
+    ],
+    "note": "이 공고(2026-12 갱신)의 보상·복리후생 문단을 옮겼다 [1]. 워싱턴주 근무자 기준이다."
+  },
+  "location": {
+    "name": "SpaceX 레드먼드 사업장 (Redmond, Washington)",
+    "address": "22630 NE Marketplace Dr, Redmond, WA 98053, USA",
+    "postal": "98053",
+    "map_url": "https://map.naver.com/p/search/22630%20NE%20Marketplace%20Dr%20Redmond%20WA",
+    "near": "시애틀 몇 곳에서 회사 셔틀이 오간다 [1]",
+    "note": "공고 근무지는 'Redmond, WA' 상주다 [1]. 주소는 워싱턴주 생태부 시설 기록의 SpaceX 레드먼드 사업장 주소다 [11]. 레드먼드 리지 시설은 2021년 스타링크 위성 개발·제조 본거지로 보도됐다 [9]. 레드먼드에는 SpaceX 건물이 여러 곳이라 이 팀 자리가 이 주소인지는 확인하지 않았다 {추론}."
+  },
+  "sources": [
+    { "n": 1, "title": "SpaceX 채용 · Lead Supplier Development Engineer (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8589950002?gh_jid=8589950002", "kind": "posting", "date": "2026-12-16 확인", "note": "그린하우스 API 로 확인(2026-06-16 게시, 12-12 갱신). Redmond, WA. 업무 다섯 묶음·자격·우대 13·추가 조건, Level 3 $135k~190k, 보상·복지, 레드먼드 셔틀" },
+    { "n": 2, "title": "SpaceX 채용 · Supplier Development Engineer, PCBA (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8834213002?gh_jid=8834213002", "kind": "posting", "date": "2026-09-23 게시", "note": "레드먼드 — 광부품·광 조립품 공급 연속성, 공급사 감사·온보딩, PPAP, 품질·납기 지표 추세, SPC 내부 책임. Level 1 $100k~135k·Level 2 $115k~165k" },
+    { "n": 3, "title": "SpaceX 채용 · Supplier Development Engineer, Silicon & Packaging (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8834217002?gh_jid=8834217002", "kind": "posting", "date": "2026-09-23 게시", "note": "레드먼드 — 맞춤 반도체·패키지, 패키지 기판·조립 공정 승인, DPPM·FIT·MTTF 기준. 같은 급여 범위" },
+    { "n": 4, "title": "SpaceX 채용 · Supplier Development Engineer, Harnessing (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8834233002?gh_jid=8834233002", "kind": "posting", "date": "2026-09-23 게시", "note": "레드먼드 — 케이블·커넥터·하네스, 공학·공급망 고급 학위 우대. 같은 급여 범위" },
+    { "n": 5, "title": "SpaceX 채용 · Supplier Development Engineer, SMT (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8802686002?gh_jid=8802686002", "kind": "posting", "date": "2026-09-14 게시", "note": "배스트럽 — 전 세계 공급사 SMT·PCBA, 땜납 인쇄·장착·리플로·AOI, PFMEA·DOE·SPC·DPMO, 성적표·KPI, IPC-A-610·J-STD-001, 출장 50%, 공급사 개발 팀 리드에게 보고" },
+    { "n": 6, "title": "SpaceX 채용 · Supplier Quality Specialist (Starlink)", "url": "https://boards.greenhouse.io/spacex/jobs/8979470002?gh_jid=8979470002", "kind": "posting", "date": "2026-12", "note": "레드먼드 — Level 1 $95k~115k·Level 2 $115k~140k" },
+    { "n": 7, "title": "SpaceX 채용 · Manager, Supplier Development Engineering (Starship)", "url": "https://boards.greenhouse.io/spacex/jobs/8928945002?gh_jid=8928945002", "kind": "posting", "date": "2026-12", "note": "스타베이스 — 공학 학사, 구매·계약·자재 계획·공급망 등 경력 8년 이상" },
+    { "n": 8, "title": "Stack Overflow Blog · Building the software that helps build SpaceX", "url": "https://stackoverflow.blog/2021/05/13/building-the-software-that-helps-build-spacex/", "kind": "company", "date": "2021-05-13", "note": "Application Software 매니저 인터뷰 — 사내 ERP(Warp Drive)가 공급망·조달·재고·작업 지시·품질을 다룬다" },
+    { "n": 9, "title": "GeekWire · SpaceX leases new 125,000-square-foot complex in Seattle area as Starlink operation grows", "url": "https://www.geekwire.com/2021/spacex-leases-new-125000-square-foot-complex-seattle-area-starlink-satellite-operation-grows/", "kind": "news", "date": "2021", "note": "레드먼드 리지 시설이 스타링크 위성 개발·제조의 본거지" },
+    { "n": 10, "title": "Starlink · 2024 Progress Report", "url": "https://www.starlink.com/public-files/starlinkProgressReport_2024.pdf", "kind": "company", "date": "2024", "note": "위성·단말 자체 생산과 규모 확대" },
+    { "n": 11, "title": "워싱턴주 생태부 시설 기록 · SPACE EXPLORATION TECHNOLOGIES REDMOND", "url": "https://apps.ecology.wa.gov/facilitysite/FacilitySite/FacilitySiteReport/100002352", "kind": "reference", "note": "22630 NE Marketplace Dr, Redmond WA 98053" },
+    { "n": 12, "title": "Wikipedia · Production part approval process", "url": "https://en.wikipedia.org/wiki/Production_part_approval_process", "kind": "reference", "note": "AIAG 표준, 18요소, PSW, 치수 결과는 보통 시료 6개 이상" },
+    { "n": 13, "title": "AIAG · Quality Core Tools — PPAP", "url": "https://www.aiag.org/quality/automotive-core-tools/ppap", "kind": "reference", "note": "APQP·PPAP·FMEA·MSA·SPC 핵심 도구 묶음" },
+    { "n": 14, "title": "Wikipedia · Advanced product quality planning", "url": "https://en.wikipedia.org/wiki/Advanced_product_quality_planning", "kind": "reference" },
+    { "n": 15, "title": "AIAG · FMEA (AIAG & VDA FMEA Handbook)", "url": "https://aiag.org/FMEA", "kind": "reference", "note": "2019 통합 핸드북 — DFMEA·PFMEA" },
+    { "n": 16, "title": "ASQ · What is 8D? Eight Disciplines Problem Solving", "url": "https://asq.org/quality-resources/eight-disciplines-8d", "kind": "reference", "note": "D0~D8, 임시 차단과 영구 대책" },
+    { "n": 17, "title": "Wikipedia · Corrective and preventive action", "url": "https://en.wikipedia.org/wiki/Corrective_and_preventive_action", "kind": "reference" },
+    { "n": 18, "title": "NIST/SEMATECH e-Handbook · 6.1.6 What is Process Capability?", "url": "https://itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm", "kind": "reference", "note": "Cp·Cpk 정의" },
+    { "n": 19, "title": "Wikipedia · Measurement system analysis", "url": "https://en.wikipedia.org/wiki/Measurement_system_analysis", "kind": "reference" },
+    { "n": 20, "title": "Boothroyd · Dewhurst · Knight · Product Design for Manufacture and Assembly (3판)", "url": "https://www.routledge.com/Product-Design-for-Manufacture-and-Assembly/Boothroyd-Dewhurst-Knight/p/book/9781420089271", "kind": "reference", "date": "2010" },
+    { "n": 21, "title": "Wikipedia · Design for manufacturability", "url": "https://en.wikipedia.org/wiki/Design_for_manufacturability", "kind": "reference", "note": "전자 기판 DFM 포함" },
+    { "n": 22, "title": "Wikipedia · Bottleneck (production)", "url": "https://en.wikipedia.org/wiki/Bottleneck_(production)", "kind": "reference" },
+    { "n": 23, "title": "Wikipedia · Pareto chart", "url": "https://en.wikipedia.org/wiki/Pareto_chart", "kind": "reference" },
+    { "n": 24, "title": "Wikipedia · Ishikawa diagram", "url": "https://en.wikipedia.org/wiki/Ishikawa_diagram", "kind": "reference" },
+    { "n": 25, "title": "Wikipedia · Lean manufacturing", "url": "https://en.wikipedia.org/wiki/Lean_manufacturing", "kind": "reference" },
+    { "n": 26, "title": "Wikipedia · Six Sigma", "url": "https://en.wikipedia.org/wiki/Six_Sigma", "kind": "reference", "note": "DMAIC, 일발 수율(RTY)" },
+    { "n": 27, "title": "Wikipedia · Value-stream mapping", "url": "https://en.wikipedia.org/wiki/Value-stream_mapping", "kind": "reference" },
+    { "n": 28, "title": "Wikipedia · Material requirements planning", "url": "https://en.wikipedia.org/wiki/Material_requirements_planning", "kind": "reference" },
+    { "n": 29, "title": "Wikipedia · Enterprise resource planning", "url": "https://en.wikipedia.org/wiki/Enterprise_resource_planning", "kind": "reference" },
+    { "n": 30, "title": "Wikipedia · Surface-mount technology", "url": "https://en.wikipedia.org/wiki/Surface-mount_technology", "kind": "reference" },
+    { "n": 31, "title": "Wikipedia · Printed circuit board manufacturing", "url": "https://en.wikipedia.org/wiki/Printed_circuit_board_manufacturing", "kind": "reference" },
+    { "n": 32, "title": "Wikipedia · Advanced packaging (semiconductors)", "url": "https://en.wikipedia.org/wiki/Advanced_packaging_(semiconductors)", "kind": "reference" },
+    { "n": 33, "title": "IPC · IPC-A-610 Acceptability of Electronic Assemblies", "url": "https://shop.ipc.org/ipc-a-610", "kind": "reference" },
+    { "n": 34, "title": "Wikipedia · Traceability", "url": "https://en.wikipedia.org/wiki/Traceability", "kind": "reference" },
+    { "n": 35, "title": "Wikipedia · Quality audit", "url": "https://en.wikipedia.org/wiki/Quality_audit", "kind": "reference" },
+    { "n": 36, "title": "Wikipedia · AS9100", "url": "https://en.wikipedia.org/wiki/AS9100", "kind": "reference", "note": "항공우주 품질 경영 표준" },
+    { "n": 37, "title": "Wikipedia · Defects per million opportunities", "url": "https://en.wikipedia.org/wiki/Defects_per_million_opportunities", "kind": "reference" },
+    { "n": 38, "title": "SQLite · Window Functions", "url": "https://www.sqlite.org/windowfunctions.html", "kind": "reference" },
+    { "n": 39, "title": "Tableau 도움말 · Build a Pareto Chart", "url": "https://help.tableau.com/current/pro/desktop/en-us/pareto.htm", "kind": "reference" },
+    { "n": 40, "title": "eCFR · 22 CFR Subchapter M — International Traffic in Arms Regulations", "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M", "kind": "reference" },
+    { "n": 41, "title": "U.S. Department of Labor · OFCCP", "url": "https://www.dol.gov/agencies/ofccp", "kind": "reference", "note": "연방 계약 회사의 평등 고용·재향군인·장애인 의무" }
+  ],
+  "caveat": "SpaceX 공급사 개발 팀이 직접 낸 글·발표는 찾지 못했습니다. 회사 쪽 근거는 이 공고와 같은 팀(레드먼드·배스트럽)의 다른 공급사 개발·품질 공고, 스타링크 진행 보고서, 사내 ERP 를 다룬 인터뷰입니다. PPAP·8D·FMEA·SPC·DFM·린·식스 시그마·MRP 는 업계 표준과 공개 문서로 '보통 이런 것'을 보였고, 이 팀이 실제로 어떤 양식·기준값을 쓰는지는 확인하지 않았습니다. MRB 의 처분 갈래 설명은 업계 관행을 정리한 추론입니다. 예제 숫자와 표 이름은 모두 가상입니다."
+}
