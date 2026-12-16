@@ -4,7 +4,8 @@
  "role": "IT 무선 네트워크 엔지니어",
  "team": "IT Networking 팀 · 스타베이스",
  "jobs": [
-  "ats-greenhouse:spacex:8859575002"
+  "ats-greenhouse:spacex:8859575002",
+  "ats-greenhouse:spacex:8924353002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -81,6 +82,29 @@
   },
   {
    "section": "task",
+   "quote": "Work closely with the network infrastructure team to ensure access points are deployed in desired locations and to our standards.",
+   "short": "케이블·설치를 맡는 인프라 팀과 붙어서, AP가 설계한 자리에 사내 표준대로 달렸는지 챙기는 일.",
+   "why": "이 공고는 무선망을 회사 **모든 사업장**에 걸쳐 관리하는 네트워크 엔지니어링 팀 자리라고 밝혔습니다.[30] 선임 공고는 설치가 설계와 맞도록 인프라 팀과 일하고, AP 위치·안테나·RF 표준을 이 자리가 정한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**표준을 정하는 쪽** — 선임은 설치 기준(모델·높이·안테나·SSID 규칙)을 만드는 쪽이고, 인프라 팀은 그 기준대로 단다.[3] {추론}",
+     "**설치 후 검수** — AP가 컨트롤러에 붙고 맞는 사이트·RF 설정(태그)을 받았는지 확인한다.[6]",
+     "**준공 도면** — 실제로 달린 자리를 as-built 도면에 다시 남긴다.[3]",
+     "**어긋남 판단** — 구조물 때문에 자리를 옮겼다면 신호 지도를 다시 돌려 괜찮은지 정한다 {추론}."
+    ]
+   },
+   "how_far": "선임 자리라면 한 현장을 검수하는 데서 끝나지 않고, 다른 사업장 인프라 팀도 따를 수 있는 **설치 표준을 문서로 만드는** 데까지가 몫입니다.[3] {추론}",
+   "refs": [
+    3,
+    6,
+    30
+   ],
+   "study": [
+    "c9800-bp"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Perform wireless surveys to identify coverage gaps and performance concerns, and implement remediation.",
    "short": "현장을 걸으며 신호를 재서 약한 곳·느린 곳을 찾고, AP 추가·이동·설정 변경으로 고치는 일.",
    "why": "예측 설계는 가정이라 실제 건물에서 재야 맞는지 압니다.[14][15] 선임 공고는 '측정 결과를 설계 변경과 개선으로 바꾸는' 경험을 우대로 적었습니다.[3]",
@@ -107,6 +131,32 @@
     8,
     14,
     15
+   ],
+   "study": [
+    "ekahau-ecse",
+    "cwna-guide"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform wireless surveys to identify coverage gaps/performance concerns and implement remediation efforts.",
+   "short": "현장에서 신호를 재서 안 터지는 곳·느린 곳을 찾고, AP 추가·이동·설정 변경으로 고치는 일.",
+   "why": "설계는 가정이라 실제 건물에서 재 봐야 맞는지 압니다.[14][15] 선임 공고는 측정 결과를 설계 변경과 개선 작업으로 바꾸는 경험을 우대로 적었고[3], 이 공고도 측정과 '개선 작업 실행'을 한 줄에 묶었습니다.[30]",
+   "actually": {
+    "items": [
+     "**측정** — 측정기(예: Ekahau Sidekick 2)를 달고 도면 위를 걸으며 여러 대역을 동시에 잰다.[15]",
+     "**판정** — 구역 어디서나 -67dBm 이상 셀이 있는지가 흔한 기준선이다.[8]",
+     "**성능 문제** — 신호는 센데 느린 곳은 같은 채널 이웃 AP·간섭·단말 몰림이 원인인 경우가 많다 {추론}.",
+     "**고치기** — AP 추가·이동, 송신 세기·채널 조정, 안테나 교체를 하고 다시 재서 확인한다 {추론}."
+    ]
+   },
+   "how_far": "측정 → 원인 → 고칠 안 → 재측정까지 혼자 돌리고, 결과를 무선 담당이 아닌 사람에게 설명할 수 있으면 됩니다.[3]",
+   "refs": [
+    3,
+    8,
+    14,
+    15,
+    30
    ],
    "study": [
     "ekahau-ecse",
@@ -219,6 +269,32 @@
   },
   {
    "section": "task",
+   "quote": "Monitor wireless network health using in-house and 3rd party tools.",
+   "short": "사내에서 만든 도구와 상용 관리 도구로 무선망 상태(꺼진 AP·접속 실패·혼잡)를 늘 지켜보는 일.",
+   "why": "선임 공고는 사내·업체 도구로 상태를 보고 개선을 이끌며, 점검·보고 같은 반복 일을 자동화한다고 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**상용 도구** — Catalyst Center(옛 DNA Center)가 단말·망 건강 점수와 원인 후보를 보여 준다.[9]",
+     "**사내 도구** — 컨트롤러 값을 SNMP로 모아 그래프·경보를 만드는 식이다.[23]",
+     "**자동 조정 감시** — RRM이 채널·세기를 바꾼 결과도 지켜볼 대상이다.[6][10]",
+     "**보는 값** — 꺼진 AP 수, 접속 실패율, 채널 사용률, AP당 단말 수 {추론}."
+    ]
+   },
+   "how_far": "화면을 보는 데서 그치지 않고 '어떤 경보가 오면 무엇을 한다'를 정해 두는 것까지가 몫입니다.[3]",
+   "refs": [
+    3,
+    6,
+    9,
+    10,
+    23
+   ],
+   "study": [
+    "catalyst-center",
+    "snmp-exporter"
+   ]
+  },
+  {
+   "section": "task",
    "quote": "Create and maintain documentation of wireless networks.",
    "short": "무선 설계·표준·실제 설치 상태를 문서로 남기고 바뀔 때마다 고치는 일.",
    "why": "공고 머리말이 '일을 문서로 남길 줄 아는' 사람을 원한다고 적었고[1], 선임 공고는 설계·표준·as-built 문서를 모든 사이트에 대해 유지한다고 밝혔습니다.[3]",
@@ -240,6 +316,29 @@
    ]
   },
   {
+   "section": "task",
+   "quote": "Create and maintain proper documentation of our wireless networks across all sites.",
+   "short": "모든 사업장의 무선 설계·표준·실제 설치 상태를 문서로 남기고, 바뀔 때마다 고치는 일.",
+   "why": "이 팀은 회사 전 사업장의 무선망을 맡는다고 공고 머리말이 밝혔고, 문서로 일을 남길 줄 아는 사람을 원한다고 적었습니다.[30] 선임 공고는 설계·표준·as-built 문서를 모든 사이트에 대해 유지한다고 썼습니다.[3]",
+   "actually": {
+    "items": [
+     "**설계 문서** — 예측 지도, AP 목록, 채널·세기 계획 {추론}.",
+     "**표준** — SSID 이름 규칙, 장비 모델·설치 기준.[3]",
+     "**as-built** — 실제로 달린 자리와 측정 결과.[3]",
+     "**장비 목록** — AP·컨트롤러를 어느 사이트 어느 자리에 두었는지 한곳(예: NetBox)에 둔다.[24]"
+    ]
+   },
+   "how_far": "다른 사업장 엔지니어가 문서만 보고 같은 품질로 깔고 고칠 수 있으면 충분합니다 {추론}.",
+   "refs": [
+    3,
+    24,
+    30
+   ],
+   "study": [
+    "netbox"
+   ]
+  },
+  {
    "section": "qualification",
    "quote": "Bachelor's degree in electrical engineering, computer engineering, or other STEM discipline and 3+ years of professional network engineering experience; OR 5+ years of professional network engineering experience and high school diploma or equivalency certificate in lieu of a degree.",
    "short": "전기·컴퓨터공학 등 이공계 학사 + 네트워크 실무 3년, 또는 학위 없이 실무 5년.",
@@ -254,6 +353,25 @@
    "refs": [
     1,
     4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor’s degree in computer science, computer engineering, or other engineering discipline and 5+ of years professional network engineering experience; OR 7+ years of professional network engineering experience in lieu of a degree.",
+   "short": "컴퓨터과학·컴퓨터공학 등 공학 학사 + 네트워크 실무 5년, 또는 학위 없이 실무 7년.",
+   "why": "선임(Sr.) 자리라 일반 공고(학사 3년·학위 없이 5년)보다 2년씩 높습니다.[1][30] 다른 사업장 선임 공고도 같은 연수를 적었습니다.[4]",
+   "actually": {
+    "items": [
+     "**전공** — 컴퓨터과학·컴퓨터공학 또는 다른 공학 전공을 받는다.[30]",
+     "**학위 대신 경력** — 학위가 없으면 실무 7년으로 갈음한다고 명시했다.[30]",
+     "**경력의 범위** — '네트워크 엔지니어링' 경력이라 무선만이 아니라 스위치·라우팅 경력도 센다고 읽힌다 {추론}."
+    ]
+   },
+   "how_far": "연수보다 '몇 사이트·몇 대 규모 무선을 설계부터 운영까지 맡았나'를 숫자로 쓰는 게 선임 지원서의 핵심입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    30
    ]
   },
   {
@@ -398,6 +516,43 @@
   },
   {
    "section": "preference",
+   "quote": "Expert understanding of wireless/RF technologies.",
+   "short": "와이파이 규격(802.11)과 전파(RF)를 '전문가 수준'으로 아는 것 — 왜 안 터지는지를 숫자로 설명할 수 있는 정도.",
+   "why": "일반 공고의 '이해'가 선임 공고에서는 '전문가 수준 이해'로 바뀌었습니다.[1][3] 선임 공고는 그 내용을 802.11과 RF, Wi-Fi 6/6E(7이면 더 좋음), 2.4/5/6GHz 설계, 용량 계획, 로밍, 고밀도·반사 심한 환경으로 풀어 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**규격** — 802.11 표준 묶음과[18] 그 상품 이름(Wi-Fi 6 = 802.11ax).[19]",
+     "**전파 손실** — 거리·주파수에 따른 자유공간 손실과 벽·금속 감쇠.[17]",
+     "**6GHz** — 넓은 새 대역이지만 셀이 작고 규제 조건이 따로 있다.[20]",
+     "**신호 대 잡음** — 신호 세기만이 아니라 잡음 바닥과의 차이(SNR)가 실제 속도를 정한다 {추론}.",
+     "**반사 환경** — 금속이 많은 공장·발사대는 다중 경로가 심하다.[3]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "신호 세기와 SNR 함께 보기",
+     "body": "단말이 받은 세기(RSSI)에서 잡음 바닥을 빼면 SNR입니다. 판정은 -67dBm 기준선으로만 했고[8], 숫자는 가정입니다.\n\n출력(직접 돌림):\n노트북 RSSI -62dBm  SNR 30dB  목표 이상\n스캐너 RSSI -70dBm  SNR 22dB  목표 미달\n태블릿 RSSI -66dBm  SNR 26dB  목표 이상",
+     "lang": "python",
+     "code": "rssi = {'노트북': -62, '스캐너': -70, '태블릿': -66}   # 단말이 받은 신호(dBm)\nnoise = -92                                        # 그 자리 잡음 바닥(dBm)\nfor k, v in rssi.items():\n    print(f'{k} RSSI {v}dBm  SNR {v - noise}dB  ' + ('목표 이상' if v >= -67 else '목표 미달'))"
+    }
+   ],
+   "how_far": "선임이라면 '이 하이베이에서 왜 스캐너만 끊기나'를 손실·반사·간섭·단말 특성으로 가설을 세우고 측정으로 가려낼 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    8,
+    17,
+    18,
+    19,
+    20
+   ],
+   "study": [
+    "cwna-guide",
+    "wireless-remodel"
+   ]
+  },
+  {
+   "section": "preference",
    "quote": "Experience with CBRS deployments.",
    "short": "미국의 공유 주파수 대역 CBRS로 사설 LTE·5G를 깔아 본 경험.",
    "why": "선임 공고는 와이파이가 맞지 않는 곳 — 이동·거리·예측 가능성·전파 환경이 문제인 곳 — 에 CBRS·사설 LTE·사설 5G를 설계·운영한다고 적었습니다.[3]",
@@ -419,6 +574,34 @@
    ],
    "study": [
     "fcc-cbrs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands on experience with the following:",
+   "short": "아래에 적힌 도구들(시스코 컨트롤러·DNA Center·Ekahau·모니터링·문서·리눅스/윈도우)을 '직접 만져 본' 경험.",
+   "why": "이 줄은 머리말이고, 바로 아래 여섯 줄이 그 목록입니다.[30] 일반 공고는 같은 목록을 '경험' 정도로 적었는데 선임 공고는 '직접 다뤄 본' 경험이라고 못박았습니다.[1][30]",
+   "actually": {
+    "items": [
+     "**무선 컨트롤러** — 시스코 Catalyst 9800 같은 WLC 설정·업그레이드.[6]",
+     "**관리 도구** — Cisco DNA Center(지금 이름 Catalyst Center).[9]",
+     "**설계·측정** — Ekahau 설계 프로그램과 측정기.[14][15]",
+     "**운영 기반** — 모니터링 도구·문서 도구·리눅스/윈도우 서버 관리 {추론}."
+    ]
+   },
+   "how_far": "'써 봤다'보다 '이 도구로 무엇을 바꿨나'(예: 업그레이드 몇 회, 측정 후 AP 몇 대 이동)를 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    6,
+    9,
+    14,
+    15,
+    30
+   ],
+   "study": [
+    "c9800-bp",
+    "catalyst-center",
+    "ekahau-ecse"
    ]
   },
   {
@@ -571,6 +754,31 @@
     16,
     21,
     22
+   ],
+   "study": [
+    "ccna",
+    "cwna-cert"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry standard certifications such as CCNA, CCNP, or CCIE.",
+   "short": "시스코 네트워크 자격증 CCNA(입문)·CCNP(전문)·CCIE(최상위) 같은 업계 표준 자격.",
+   "why": "필수가 아니라 우대입니다.[30] 다른 선임 공고는 무선 쪽으로 CWNA·CWSP·CWNE·Ekahau ECSE·CCNP Enterprise(무선)·CCIE Wireless까지 꼽았습니다.[3]",
+   "actually": {
+    "items": [
+     "**CCNA** — 시스코 입문 단계, 네트워크 기초 전반.[22]",
+     "**CWNA** — 특정 회사에 묶이지 않는 무선 관리자 자격.[21]",
+     "**ECSE** — Ekahau 설계·측정 자격.[16]"
+    ]
+   },
+   "how_far": "선임 자리라면 CCNA만으로는 차별점이 약하고, CCNP급 또는 무선 전문 자격(CWNA 이상·ECSE)을 함께 보이는 편이 자연스럽습니다 {추론}.",
+   "refs": [
+    3,
+    16,
+    21,
+    22,
+    30
    ],
    "study": [
     "ccna",
@@ -808,6 +1016,13 @@
    "url": "https://www.cisco.com/c/en/us/support/docs/wireless/catalyst-9800-l-wireless-controller/222935-upgrade-9800-in-n-1-setup-with-ap-site.html",
    "kind": "reference",
    "note": "사이트 태그 단위로 AP를 차례로 올리고 안정성을 본 뒤 다음 사이트로"
+  },
+  {
+   "n": 30,
+   "title": "SpaceX 채용 · Sr. IT Wireless Network Engineer (Memphis, TN)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8924353002",
+   "kind": "posting",
+   "note": "멤피스 선임 자리 — 회사 전 사업장 무선 담당 네트워크 엔지니어링 팀, 학사 5년+/학위 없이 7년+, '다음을 직접 다뤄 본 경험' 아래 시스코 WLC·DNA Center·Ekahau·모니터링·문서·리눅스/윈도우, 급여 칸 없음"
   }
  ],
  "caveat": "스페이스X IT 무선 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고와 같은 직군 무선 공고들(멤피스 같은 직함, 호손·스타베이스 선임 — 2026-12 그린하우스)이고, 특히 호손 선임 공고가 장비(Catalyst 9800·Catalyst Center·ISE·Ekahau)와 환경(공장·발사대·임시 현장)을 자세히 적어 그것을 '같은 팀이 하는 일'로 썼습니다. 측정 기준·업그레이드 방식·CBRS 규칙은 시스코·FCC·ITU·Ekahau 공개 문서로 '보통 이런 것'을 보였습니다. 스타베이스 무선망의 실제 대수·구조는 공개되지 않았습니다.",
@@ -1010,6 +1225,12 @@
     "note": "공고 원문에 급여 칸이 없다 [1]"
    },
    {
+    "label": "Sr. IT Wireless Network Engineer (Memphis, TN)",
+    "value": "표기 없음",
+    "basis": "공고 · 2026년",
+    "note": "같은 직군 선임 공고지만 테네시 공고에는 급여 칸이 없다 [30]"
+   },
+   {
     "label": "같은 직군 Sr. IT Wireless Network Engineer · Level 3 (호손)",
     "value": "$155,000~$215,000",
     "amount": 21313,
@@ -1070,5 +1291,6 @@
   "postal": "78521",
   "map_url": "https://map.naver.com/p/search/1%20Rocket%20Road%20Starbase%20TX",
   "note": "공고 근무지가 Starbase, TX 이고 [1], 주소는 SEC 에 등록된 회사 주소다 [5]. 공고에 건물 주소는 따로 없다."
- }
+ },
+ "updated_at": "2026-12-16"
 }
