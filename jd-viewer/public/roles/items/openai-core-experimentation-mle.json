@@ -1,0 +1,1192 @@
+{
+ "id": "openai-core-experimentation-mle",
+ "company": "OpenAI",
+ "role": "Machine Learning Engineer, Core Experimentation (실험 플랫폼 ML 엔지니어)",
+ "team": "Applied AI Engineering · Core Experimentation(Statsig)",
+ "jobs": [
+  "ats-ashby:OpenAI:9d4d2727-27f3-4a63-857c-a96466130645"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "OpenAI 의 실험·출시 플랫폼 **Statsig** 위에, 지난 실험을 찾아 읽고 가설을 내는 **생성형 인사이트**와 실험 전에 효과·위험을 재는 **예측형 실험**을 처음부터 만듭니다.[1][12] ChatGPT·Codex 등 OpenAI 제품 팀이 무엇을 시험하고 내보낼지 정할 때 씁니다.[1]",
+  "env": "워싱턴주 벨뷰 대면 근무, 2025년 인수된 Statsig 팀이 OpenAI 사내 플랫폼을 맡은 뒤의 0→1 역할입니다.[1][7][9] 원인 확인은 끝까지 실제 실험이 하고, ML 은 무엇을 시험할지 고르고 결과를 읽는 쪽입니다.[1]",
+  "oneline": "**ML 이 내는 답을 '그럴듯함'이 아니라 '추적되고 보정된 근거'로 만드는 자리** — 통계와 ML 의 경계를 지키는 일이 절반입니다 {추론}."
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Set and execute the technical roadmap for Generative Insights and Predictive Experimentation, from early prototypes through production adoption.",
+   "short": "실험 결과를 AI 로 읽어 주는 갈래와, 켜기 전에 결과를 미리 재 보는 갈래의 길을 정하고 끝까지 끌고 가는 일",
+   "why": "공고는 이 자리를 'ML 로 움직이는 실험·인사이트 기능의 기술 방향을 이끄는 사람'으로, 일은 처음부터 만드는 0→1 로 적었습니다.[1] 이 팀은 OpenAI 가 2025년 9월 사들인 실험·기능 출시 회사 Statsig 이고[7], 2026년 5월 바깥 고객은 Amplitude 가 넘겨받아 원래 팀은 OpenAI 사내 플랫폼을 맡습니다.[8][9] Statsig 는 2026년 1월 실험 요약·가설 조언·자연어 실험 검색을 이미 내놓았고[12], 이 공고의 두 이름(Generative Insights · Predictive Experimentation)은 그 다음 단계를 사내용으로 키우는 일로 보입니다 {추론}.",
+   "actually": {
+    "intro": "두 갈래를 회사 글과 공고로 풀면 이렇습니다.",
+    "items": [
+     "**Generative Insights**(생성형 인사이트) — 지난 실험을 찾아 읽고, 요약하고, 다음에 해 볼 가설을 근거와 함께 내놓는 쪽.[1] Statsig 의 AI 실험 요약·자연어 검색·가설 조언이 바깥 제품판이었습니다.[12]",
+     "**Predictive Experimentation**(예측형 실험) — 실험을 다 돌리기 전에 효과 크기·영향받을 사용자층·나빠질 위험을 범위와 함께 미리 재는 쪽.[1]",
+     "단계는 공고에 '초기 시제품에서 운영 채택까지'로 적혔습니다.[1] 보통은 몇 팀과 시범 → 지표로 쓸모 확인 → 사내 표준 기능 순으로 넓힙니다 {추론}.",
+     "순서 정하기 — 데이터가 이미 쌓인 '지난 실험 찾기·요약'이 먼저 쓸모를 보이기 쉽고, 예측은 백테스트(지난 실험으로 맞혀 보기)가 쌓여야 믿을 수 있습니다 {추론}.",
+     "성공의 잣대는 모델 점수가 아니라 '더 나은 결정'입니다 — 자격 첫 줄이 그렇게 적었습니다.[1]"
+    ]
+   },
+   "how_far": "로드맵을 혼자 정하지 않습니다 — 제품·데이터 과학·연구 팀과 같이 일한다고 공고에 적혀 있습니다.[1] 개발자가 맡는 몫은 '무엇을 먼저 만들고, 무엇으로 성공을 잴지'를 기술 문서로 내놓고 그 순서대로 실제로 띄우는 것입니다 {추론}.",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    12
+   ],
+   "study": [
+    "statsig-ai",
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build cross-experiment learning systems that retrieve and synthesize historical experiments, detect recurring effects and segment behavior, reanalyze prior results when data or methods improve, and generate hypotheses with clear evidence and provenance.",
+   "short": "지난 실험 수천 건을 찾아 묶어 읽고, 되풀이되는 효과·사용자층별 차이·새 가설을 근거와 함께 내놓는 시스템",
+   "why": "실험을 많이 돌리는 회사는 실험 한 건의 결론보다 여러 실험을 모아 보는 데서 더 배웁니다 — Statsig 는 2024년 이를 '실험 플라이휠'이라 부르며 실험 간 분석(메타 분석) 화면과 지식 창고를 내놓았습니다.[13] 문서에는 실험 타임라인·지식 은행·지표별 영향 실험 목록·지표 상관·지표가 얼마나 잘 움직이나를 보는 화면이 있습니다.[14] 2026년 글은 코드·기능 플래그·실험·지표를 잇는 지식 그래프를 앞으로 할 일로 적었습니다.[12]",
+   "actually": {
+    "intro": "공고의 동사 다섯 개를 일로 바꾸면:",
+    "items": [
+     "**찾기(retrieve)** — '온보딩 문구를 바꾼 실험'을 물으면 비슷한 지난 실험을 실험 정보(팀·기간·지표)와 글 임베딩으로 같이 찾는다. Statsig 의 자연어 실험 검색이 이런 모양입니다.[12]",
+     "**되풀이되는 효과 찾기** — 같은 종류의 변경이 같은 지표를 몇 번이나 움직였나 센다. Statsig 의 '지표 영향' 화면은 실험 중 몇 건이 지표를 1%·10% 움직였는지 보여 줍니다.[14]",
+     "**사용자층별 행동** — 새 사용자·국가·기기 별로 효과가 갈린 경우를 모은다 {추론}.",
+     "**다시 분석하기** — 분산 줄이기 같은 방법이 나아지면(예: CUPED[15]) 지난 실험을 새 방법으로 다시 계산해 결론이 바뀌는지 본다.[1]",
+     "**가설 내놓기** — '다음엔 이걸 해 보라'에 어느 실험 id·지표·기간에서 나온 말인지 꼬리표(provenance, 출처 추적)를 붙인다.[1]",
+     "넷플릭스는 지난 A/B 시험 여러 건으로 빨리 재는 대리 지표와 본 지표의 관계를 배우는 방법을 공개했습니다 — 실험 간 학습의 공개된 예입니다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "가설 한 건에 붙는 근거 꼬리표 (모양 예)",
+     "body": "가설: '가입 첫 화면에서 선택지를 줄이면 7일 잔존이 오른다'. 근거: 비슷한 지난 실험 4건(실험 id·기간·지표 이름), 그중 3건 같은 방향·1건 효과 없음, 신규 사용자에서만 보였음, 계산 방법 판(CUPED 적용 여부)·데이터 스냅숏 날짜. 확신: 낮음 — 실험을 권함. 이 꼴은 설명용이고 OpenAI 의 실제 형식은 공개되지 않았습니다 {추론}."
+    }
+   ],
+   "how_far": "'그럴듯한 요약'으로 끝나면 안 됩니다 — 공고는 어려운 점을 '그럴듯한 답이 아니라 추적되고 보정된 답'이라 적었습니다.[1] 최소선은 모든 문장이 원래 실험으로 거슬러 올라가 확인되는 것입니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    13,
+    14,
+    15,
+    22
+   ],
+   "study": [
+    "statsig-meta",
+    "statsig-ai",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop predictive models and simulation workflows, including simulation-based evaluation approaches, to estimate likely impact, affected segments, regression risk, and uncertainty before a full live experiment.",
+   "short": "실험을 다 켜기 전에 효과 크기·영향받을 사용자층·나빠질 위험을 불확실성 범위와 함께 미리 재 보는 일",
+   "why": "실험 하나에는 트래픽과 몇 주의 시간이 듭니다. 공고는 이 자리가 '어떤 아이디어를 실제로 시험할 가치가 있는지' 고르는 것을 돕는다고 적었고, 동시에 '원인 확인은 여전히 실제 실험이 한다'고 못 박았습니다.[1] 그래서 예측은 실험을 대신하는 것이 아니라 실험할 순서를 고르고 위험한 것을 미리 걸러 내는 데 쓰입니다 {추론}.",
+   "actually": {
+    "intro": "보통 이런 재료로 만듭니다.",
+    "items": [
+     "**지난 실험에서 배운 기대치** — 비슷한 변경이 대개 얼마나 움직였나를 사전 분포(미리 가진 믿음)로 쓴다. 지난 실험들로 효과들 사이의 관계를 배우는 연구가 공개돼 있습니다.[22]",
+     "**재생(replay) 데이터로 오프라인 평가** — 이미 쌓인 로그를 다시 돌려 새 정책이었으면 어땠을지 추정한다. 뉴스 추천에서 무작위로 모은 로그로 치우침 없이 오프라인 평가하는 방법이 고전입니다.[26]",
+     "**시뮬레이션 기반 평가** — 효과를 알고 있는 가짜 실험을 만들어 예측 방법이 그 효과를 맞히는지 먼저 시험한다 {추론}.",
+     "**사용자층·회귀 위험** — 전체 평균은 같아도 특정 층(새 사용자·특정 국가)에서 지표가 떨어질 확률을 따로 낸다.[1]",
+     "**불확실성** — 점 하나가 아니라 범위로 낸다. 범위를 보증하는 방법으로 컨포멀 예측(지난 오차로 구간 폭을 정하는 방법)이 있습니다.[24]"
+    ]
+   },
+   "how_far": "예측이 실험 결과를 대신해 출시를 결정하면 안 됩니다 — 공고가 경계를 분명히 했습니다.[1] 개발자 몫은 예측을 내고, 그 예측이 지난번에 얼마나 맞았는지를 같이 보여 주는 데까지입니다 {추론}.",
+   "refs": [
+    1,
+    22,
+    24,
+    26
+   ],
+   "study": [
+    "li-offline-eval",
+    "conformal-intro",
+    "kohavi-en"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create high-quality datasets and feature or retrieval pipelines from exposures, events, metrics, experiment metadata, and replay data, with strong lineage, freshness, privacy, and data-quality controls.",
+   "short": "노출·이벤트·지표·실험 정보·재생 데이터를 모아 출처·신선도·개인정보·품질이 관리되는 학습·검색 재료로 만드는 일",
+   "why": "재료가 큽니다 — Statsig 는 2024년 하루 1조 건 넘는 이벤트를 받고[10], 2025년 하루 100PB 넘게 처리한다고 썼습니다.[11] 같은 팀에는 데이터 엔지니어 공고가 따로 있어[6], 이 자리는 그 위에서 ML 이 쓸 데이터셋·특징(feature)·검색 색인을 만드는 쪽입니다 {추론}. 공고는 '개인정보가 보호된 제품·실험 데이터'에서 배운다고 적었습니다.[1]",
+   "actually": {
+    "intro": "다섯 재료와 네 가지 관리:",
+    "items": [
+     "**노출(exposure)** — 누가 언제 어느 실험의 어느 쪽을 봤나. 실험 분석의 출발점입니다.[20]",
+     "**이벤트·지표** — 노출 뒤의 행동과 그것을 센 값. **실험 정보** — 가설·기간·대상·결정(출시/폐기)·메모. **재생 데이터** — 오프라인 평가에 다시 돌릴 로그.[1]",
+     "**계보(lineage)** — 어떤 데이터셋이 어느 작업에서 어떤 원천으로 만들어졌나를 남긴다. OpenLineage 같은 공개 규격이 이것을 기록합니다.[27]",
+     "**신선도** — 오늘 실험 결과가 몇 시간 늦게 들어오는지 재고 늦으면 막는다 {추론}.",
+     "**품질 점검** — 실험군 비율이 설계와 어긋나는 SRM(표본 비율 불일치)처럼 데이터가 틀렸다는 신호를 먼저 거른다.[20] 지표를 많이 보면 우연히 유의한 것이 생긴다는 점도 Statsig 문서가 경고합니다.[17]",
+     "**개인정보** — 사람 단위 로그를 그대로 모델에 넣지 않고 모아 센 값·권한 범위 안에서 쓴다 {추론}."
+    ]
+   },
+   "how_far": "원천 수집 파이프라인은 데이터·인프라 쪽 몫이고[6], 이 자리는 'ML 이 믿고 쓸 수 있는 한 겹'을 책임집니다 {추론}. 최소선: 모델이 낸 답마다 어느 데이터에서 나왔는지 되짚을 수 있어야 합니다.[1]",
+   "refs": [
+    1,
+    6,
+    10,
+    11,
+    17,
+    20,
+    27
+   ],
+   "study": [
+    "huyen-ko",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Establish rigorous evaluation through offline benchmarks, backtests, calibration, drift monitoring, prediction-to-outcome comparisons, and explicit failure or abstention behavior.",
+   "short": "지난 실험으로 미리 맞혀 보고, 말한 확신이 실제와 맞는지 재고, 근거가 약하면 '모르겠다'고 답하게 만드는 일",
+   "why": "공고는 '불확실성을 드러내고, 지난 결과로 백테스트하고, 예측과 실제 실험 결과를 비교하고, 틀린 데서 배우고, 근거가 약하면 답하지 않는다'고 적었습니다.[1] 제품 결정에 영향을 주는 숫자라 틀린 확신이 제일 위험합니다 {추론}.",
+   "actually": {
+    "intro": "평가 도구 여섯 개:",
+    "items": [
+     "**오프라인 벤치마크** — 정답을 아는 질문 묶음으로 요약·검색·예측을 채점한다. OpenAI 도 평가(eval)를 먼저 만들라고 안내합니다.[30]",
+     "**백테스트** — 결과가 이미 나온 지난 실험의 답을 가리고 예측해 본다.[1]",
+     "**보정(calibration)** — '80% 확신'이라 한 것들 중 실제로 80% 가 맞았나. 현대 신경망은 자주 너무 자신만만하다는 연구가 있습니다.[23] scikit-learn 문서가 확인 그림(신뢰도 곡선)과 고치는 법을 보여 줍니다.[25]",
+     "**드리프트 감시** — 제품·사용자가 바뀌어 예측이 점점 틀어지는지 본다.[1]",
+     "**예측 대 실제** — 예측 뒤 실험이 끝나면 둘을 자동으로 맞대 기록한다.[1]",
+     "**기권** — 범위가 0 을 걸치면 방향을 말하지 않는다. 범위를 정직하게 잡으면 기권이 많아집니다(아래 예).[24]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "범위를 정직하게 잡으면 — 백테스트와 기권 (직접 돌린 출력)",
+     "body": "가상 지난 실험 200건. 예측 오차가 큰 모델에서 ±0.8% 범위는 실제 효과를 64% 만 담았고, ±1.6% 로 넓혀야 96% 를 담았습니다. 그 범위로 '0 을 걸치면 기권'을 하면 80% 를 기권하고, 답한 20% 는 방향을 다 맞혔습니다. 숫자는 가상이고, 요점은 보정과 기권이 서로 묶여 있다는 것입니다.",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(2)\nk = 200                                    # 200 past experiments\ntrue = rng.normal(0.0, 1.0, k)             # measured effect (%)\npred = true + rng.normal(0, 0.8, k)        # model prediction\nfor w in (0.8, 1.6):                       # half-width of the interval\n    cover = np.mean(np.abs(true - pred) <= w)\n    print(f\"+-{w}% interval contains the real effect: {cover:.2f}\")\nw = 1.6\nabstain = (pred - w < 0) & (pred + w > 0)  # interval straddles 0 -> \"don't know\"\nok = np.mean(np.sign(pred[~abstain]) == np.sign(true[~abstain]))\nprint(f\"abstain {abstain.mean():.2f}, direction right when answering {ok:.2f}\")\n\n# +-0.8% interval contains the real effect: 0.64\n# +-1.6% interval contains the real effect: 0.96\n# abstain 0.80, direction right when answering 1.00"
+    }
+   ],
+   "how_far": "공고가 이 목록을 '엄격한 평가 체계를 세운다'로 묶었습니다 — 평가를 남이 해 주지 않습니다.[1] 최소선은 내놓는 기능마다 백테스트 표와 보정 그림이 붙어 있는 것입니다 {추론}.",
+   "refs": [
+    1,
+    23,
+    24,
+    25,
+    30
+   ],
+   "study": [
+    "calibration-guo",
+    "sklearn-calib",
+    "conformal-intro",
+    "openai-evals"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Turn models into durable product, API, and agent workflows that move from an insight to experiment design, approval-gated action, and measured learning.",
+   "short": "모델을 화면·API·에이전트 흐름에 넣어 인사이트 → 실험 설계 → 승인 뒤 실행 → 결과 학습까지 잇는 일",
+   "why": "Statsig 에는 이미 AI 에이전트가 실험·기능 플래그·지표를 읽고(권한이 있으면 쓰는) MCP 서버가 있습니다.[18] 가설 조언·오래된 플래그 정리 PR 자동 생성처럼 '행동까지 가는' 기능도 냈습니다.[12] 공고는 행동 앞에 승인 관문을 두고, 자동화가 강해져도 검토·권한·승인의 경계를 지킨다고 적었습니다.[1]",
+   "flows": [
+    {
+     "caption": "인사이트가 실험이 되기까지 {추론}",
+     "steps": [
+      "찾기 · 비슷한 지난 실험과 지표 흐름을 모은다",
+      "인사이트 · 되풀이되는 효과와 근거를 요약한다",
+      "가설·설계 · 대상·지표·필요 표본 크기를 제안한다",
+      "승인 · 사람이 보고 승인해야 다음으로 간다",
+      "실행 · 실험을 만들고 켠다(권한 범위 안에서)",
+      "측정 · 결과를 재고 예측과 맞댄다",
+      "학습 · 맞힘·틀림을 다음 예측에 되먹인다"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "intro": "보통 이렇게 만듭니다.",
+    "items": [
+     "**API** — 다른 팀의 도구·노트북이 부를 수 있는 '비슷한 실험 찾기'·'효과 예측' 엔드포인트 {추론}.",
+     "**에이전트 도구** — Codex 같은 에이전트가 쓸 도구로 감싼다. Statsig MCP 는 기본 도구 18개를 주고 쓰기 도구는 쓰기 권한 키가 있어야 씁니다.[18]",
+     "**승인 관문** — 실험 생성·출시 같은 되돌리기 어려운 행동은 사람 승인 뒤에만 실행한다. OpenAI 의 에이전트 문서가 이런 사람 검토 단계를 안내합니다.[28][29]",
+     "**측정된 학습** — 결과가 나오면 예측과 맞대 기록한다.[1]"
+    ]
+   },
+   "how_far": "실험을 켜고 끄는 결정 권한은 팀과 사람에게 남습니다.[1] 개발자는 흐름 전체를 만들되, 어느 단계에서 사람이 멈춰 세울 수 있는지를 설계의 첫 줄로 둡니다 {추론}.",
+   "refs": [
+    1,
+    12,
+    18,
+    28,
+    29
+   ],
+   "study": [
+    "agents-hitl",
+    "statsig-ai"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Partner deeply with data science and product teams on experiment design, causal inference, sequential decision-making, variance reduction, and the boundary between prediction and causal evidence.",
+   "short": "데이터 과학자와 실험 설계·인과 추론·중간에 보기·분산 줄이기를 같이 다루고, 예측과 인과 증거의 경계를 지키는 일",
+   "why": "실험 플랫폼의 통계는 데이터 과학자들이 다뤄 온 영역이고, ML 이 끼어들 자리는 그 통계를 해치지 않아야 합니다.[1] Statsig 는 분산 줄이기(CUPED 등)를 모든 실험에 자동으로 걸고 있습니다.[15][16]",
+   "actually": {
+    "intro": "공고의 낱말들:",
+    "items": [
+     "**실험 설계** — 무엇을 무작위로 나누고, 어떤 지표로, 얼마 동안 재나.[20]",
+     "**인과 추론** — '이 변경 때문에' 지표가 움직였다고 말할 수 있는 조건을 따진다.[20]",
+     "**순차적 결정(sequential decision-making)** — 결과를 중간에 들여다보며 멈출지 정하는 일. 보통 p값은 '한 번만 본다'는 전제라 자꾸 들여다보면 가짜 양성이 늘고, 언제 멈춰도 유효한 p값을 만드는 방법이 공개돼 있습니다.[21]",
+     "**분산 줄이기** — 실험 전 행동으로 실험 뒤 지표의 잡음을 덜어낸다. CUPED 는 2013년 마이크로소프트 논문에서 나왔고[19], Statsig 는 사용자마다 노출 전 7일을 쓰며 그 자료가 없는 사람은 층을 나눠 보정합니다.[15]",
+     "**예측과 인과의 경계** — 모델이 '오를 것 같다'고 한 것은 실험 순서를 고르는 데 쓰고, 원인 확인은 실험이 한다.[1]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "CUPED — 같은 실험, 더 좁은 오차 (직접 돌린 출력)",
+     "body": "가상 사용자 2만 명, 진짜 효과 0.3. 실험 전 7일 사용량으로 보정했더니 표준오차가 0.098 → 0.056 으로 줄었습니다. 같은 정밀도라면 사용자가 훨씬 덜 듭니다. 보정 공식은 논문[19]의 기본형이고, Statsig 의 실제 구현(층 나누기 등)은 더 복잡합니다.[15]",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(0)\nn = 20000\npre = rng.gamma(2, 5, n)                    # usage in the 7 days before exposure\ngrp = rng.integers(0, 2, n)                 # 0=control, 1=test\npost = 0.8*pre + rng.normal(0, 4, n) + 0.3*grp   # true effect 0.3\ntheta = np.cov(pre, post)[0, 1] / pre.var()\nadj = post - theta*(pre - pre.mean())\nfor name, y in [(\"raw\", post), (\"CUPED\", adj)]:\n    d = y[grp == 1].mean() - y[grp == 0].mean()\n    se = np.sqrt(y[grp == 1].var()/(grp == 1).sum() + y[grp == 0].var()/(grp == 0).sum())\n    print(f\"{name:5s} effect {d:.3f}  std.err {se:.3f}\")\n\n# raw   effect 0.369  std.err 0.098\n# CUPED effect 0.265  std.err 0.056"
+    }
+   ],
+   "how_far": "통계 방법을 새로 발명하라는 줄이 아닙니다 — 데이터 과학·제품 팀과 '깊이 함께' 일한다고 적혔습니다.[1] 최소선: CUPED·순차 검정이 왜 있는지 설명하고, 내 ML 기능이 그것을 건너뛰게 만들지 않는 것 {추론}.",
+   "refs": [
+    1,
+    15,
+    16,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "cuped-paper",
+    "statsig-cuped-docs",
+    "always-valid",
+    "kohavi-ko"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build reliable services and intuitive workflows so sophisticated ML capabilities are understandable and useful to teams making high-stakes product decisions.",
+   "short": "어려운 ML 결과를 큰 제품 결정을 내리는 팀이 이해하고 믿고 쓰도록 안정된 서비스와 쉬운 화면을 만드는 일",
+   "why": "쓰는 사람은 ChatGPT·Codex·모델 측정·소비자 제품·성장·기업 구독·개발자 제품 팀입니다.[1] 이들이 출시를 정하는 자리에서 쓰므로, 맞는 숫자라도 읽기 어렵거나 가끔 멈추면 안 씁니다 {추론}.",
+   "actually": {
+    "intro": "보통 이런 것들입니다.",
+    "items": [
+     "점 하나 대신 범위, 그리고 '지난번 이런 예측이 얼마나 맞았나'를 같이 보여 준다 {추론}.",
+     "문장마다 근거 실험으로 가는 링크 — Statsig 의 AI 요약이 실험의 요약 탭 안에서 결과와 나란히 뜨는 것도 같은 생각입니다.[12]",
+     "예측 서비스가 늦거나 죽어도 실험 플랫폼 본체는 그대로 돈다(ML 은 곁가지) {추론}.",
+     "첫 판은 단순하게 — 구글의 'ML 규칙'은 처음엔 단순한 모델과 탄탄한 파이프라인부터라고 권합니다.[31]"
+    ]
+   },
+   "how_far": "화면 디자인을 혼자 다 하지 않습니다 — 같은 조직에 제품 엔지니어링 팀이 따로 있습니다.[4] ML 엔지니어 몫은 결과를 어떤 단위·범위·근거로 내보낼지 정하는 것입니다 {추론}.",
+   "refs": [
+    1,
+    4,
+    12,
+    31
+   ],
+   "study": [
+    "rules-of-ml"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide technical leadership across engineering, product, data science, and research partners, and raise the bar for production ML quality across the platform.",
+   "short": "엔지니어·제품·데이터 과학·연구와 기술 방향을 맞추고, 플랫폼 전체의 운영 ML 품질 기준을 끌어올리는 일",
+   "why": "이 자리는 0→1 기능의 기술 책임자이고, 플랫폼 전체의 ML 품질 기준을 끌어올리는 역할까지 맡습니다.[1] 연봉 범위($437K~$485K)가 같은 팀 인프라 매니저($401K~$445K)보다 높게 적혀[2][3], 시니어 이상 개인 기여자 자리로 보입니다 {추론}.",
+   "actually": {
+    "intro": "보통 이런 일입니다.",
+    "items": [
+     "설계 문서로 대안과 버린 것을 남기고 여러 팀의 동의를 받는다 {추론}.",
+     "'이 정도 백테스트·보정 없이는 내보내지 않는다' 같은 출시 기준을 정한다.[1]",
+     "연구 쪽 새 모델·방법을 제품에 넣을지 판단한다 {추론}.",
+     "다른 엔지니어의 ML 코드·평가를 리뷰하고 기준을 문서로 만든다 {추론}."
+    ]
+   },
+   "how_far": "사람 관리 자리는 아닙니다 — 같은 조직에 매니저 공고가 따로 있습니다.[3][4] 최소선: 다른 팀이 따라 쓰는 평가 기준 하나를 만들어 퍼뜨린 경험 {추론}.",
+   "refs": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "study": [
+    "huyen-ko",
+    "rules-of-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have led ambiguous 0-to-1 production ML products where success was measured by better real-world decisions, not only offline model metrics.",
+   "short": "정답 없는 처음부터 ML 제품을 운영까지 이끌고, 오프라인 점수가 아니라 실제 결정이 나아졌는지로 평가받아 본 경험",
+   "why": "공고가 이 일의 어려운 점을 '그럴듯한 답이 아니라 실제 제품 결정에 영향을 줄 만큼 믿을 수 있는 답'이라 적었습니다.[1] 그래서 모델 점수만 올려 본 경험보다, 쓰는 사람의 결정이 바뀐 것을 재 본 경험을 봅니다 {추론}.",
+   "actually": {
+    "intro": "이력서에서 보통 이렇게 갈립니다 {추론}.",
+    "items": [
+     "약함: '분류 모델 AUC 를 0.82 → 0.85 로 올림'",
+     "강함: '이 모델로 실험 후보를 골라 실험 수는 30% 줄고 성공 실험 비율은 올랐다 — 이렇게 쟀다'",
+     "0→1: 요구가 흐린 상태에서 문제를 정의하고, 첫 판을 내고, 쓰는 팀을 붙인 이야기"
+    ]
+   },
+   "how_far": "'이끌었다(led)'가 조건입니다.[1] 팀원 하나로 참여한 것이 아니라 방향을 정한 경험을 묻습니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong hands-on experience across the ML lifecycle: dataset design, training or adaptation, evaluation, deployment, monitoring, and iteration.",
+   "short": "데이터 설계 → 학습·적응 → 평가 → 배포 → 감시 → 개선, ML 의 한 바퀴 전부를 손으로 돌려 본 경험",
+   "why": "0→1 자리라 데이터부터 배포 뒤 감시까지 나눠 맡을 사람이 따로 없습니다.[1] 칩 후옌의 책도 ML 시스템 개발을 한 번에 끝나지 않고 계속 도는 순환으로 설명합니다.[34]",
+   "level": {
+    "basic": "데이터셋을 나누고 모델 하나를 학습·평가해 결과를 보고한다",
+    "work": "모델을 서비스로 배포하고 입력 분포 변화를 감시하며 다시 학습한다",
+    "team": "LLM 을 쓰는 검색·요약과 효과 예측 모델을 같이 돌리며, 평가셋 자체를 설계하고 예측 대 실제를 자동으로 되먹인다[1]"
+   },
+   "actually": {
+    "intro": "'학습 또는 적응(adaptation)'이라 쓴 점이 눈에 띕니다.",
+    "items": [
+     "적응 — 바닥부터 학습하지 않고 기존 모델(LLM 포함)을 미세 조정·프롬프트·검색 결합으로 맞춰 쓰는 일 {추론}.",
+     "평가 — 오프라인 벤치마크·백테스트·보정(앞 업무 줄).[1]",
+     "감시 — 드리프트와 예측 대 실제.[1]"
+    ]
+   },
+   "how_far": "모든 단계를 최고 수준으로 할 필요는 없지만 한 바퀴를 직접 닫아 본 이야기가 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    34
+   ],
+   "study": [
+    "huyen-ko",
+    "rules-of-ml"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bring depth in one or more of LLM and retrieval systems, ranking or recommendation, forecasting or anomaly detection, causal ML or experiment analysis, or simulation. You do not need to have done all of them.",
+   "short": "LLM·검색, 랭킹·추천, 예측·이상 탐지, 인과 ML·실험 분석, 시뮬레이션 중 하나 이상에 깊이 — 다 할 필요는 없다",
+   "why": "공고가 다섯 분야를 늘어놓고 '모두 해 봤을 필요는 없다'고 적었습니다.[1] 업무 줄마다 쓰는 분야가 다르기 때문입니다 {추론}.",
+   "actually": {
+    "intro": "분야와 업무 줄을 이으면 {추론}:",
+    "items": [
+     "**LLM·검색** → 지난 실험 찾기·요약·가설(생성형 인사이트).",
+     "**랭킹·추천** → 시험해 볼 아이디어의 순서 매기기.",
+     "**예측·이상 탐지** → 지표 흐름의 이상, 회귀 위험 감지.",
+     "**인과 ML·실험 분석** → 사용자층별 효과, 분산 줄이기, 예측과 인과의 경계.[15][20]",
+     "**시뮬레이션** → 실험 전 효과 추정, 방법 자체의 시험.[26]"
+    ]
+   },
+   "how_far": "하나를 깊게, 나머지는 대화할 수 있을 만큼 {추론}. 면접에서는 내 깊은 분야가 위 업무 중 어디에 가장 먼저 쓰이는지 말할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    15,
+    20,
+    26
+   ],
+   "study": [
+    "kohavi-ko",
+    "li-offline-eval"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have strong software engineering fundamentals and can build high-quality production systems in Python while working comfortably across data, backend, and platform boundaries.",
+   "short": "파이썬으로 운영 품질 시스템을 짜고, 데이터·백엔드·플랫폼 경계를 넘나들 만큼의 소프트웨어 기본기",
+   "why": "모델만 넘기면 끝나는 자리가 아니라 서비스·API·에이전트 흐름까지 만듭니다.[1] Statsig 는 원래 SDK·수집 파이프라인 같은 무거운 엔지니어링 위에 서 있습니다.[10][11]",
+   "level": {
+    "basic": "파이썬으로 테스트가 있는 패키지·작은 API 를 만든다",
+    "work": "데이터 파이프라인 작업·백엔드 서비스·배포를 직접 다루고 장애를 고친다",
+    "team": "하루 1조 이벤트 급 실험 데이터 위에서 ML 서비스와 데이터 작업을 같이 운영한다[10][11]"
+   },
+   "actually": {
+    "intro": "경계를 넘는다는 것:",
+    "items": [
+     "데이터 — SQL·분산 처리로 특징·평가셋을 만든다 {추론}.",
+     "백엔드 — 예측·검색을 서비스로 띄우고 지연·가용성을 맞춘다 {추론}.",
+     "플랫폼 — 실험 플랫폼의 API·권한 체계 안에서 동작하게 붙인다 {추론}."
+    ]
+   },
+   "how_far": "파이썬이 중심입니다.[1] 수집본 기술 칸에 Go 가 보이지만 공고 본문에는 Go 요구가 없습니다 {추론}.",
+   "refs": [
+    1,
+    10,
+    11
+   ],
+   "study": [
+    "huyen-ko"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Have a strong grounding in machine learning, statistics, computer science, or a related field through formal study or equivalent practical experience.",
+   "short": "ML·통계·컴퓨터과학 바탕 — 학위든, 그만한 실무 경험이든",
+   "why": "통계(실험)와 ML(예측)이 만나는 자리라 둘 다의 기본 말을 알아야 합니다.[1] 공고는 정식 학업 또는 그에 맞먹는 실무 경험이라고 적어 학위를 못 박지 않았습니다.[1]",
+   "actually": {
+    "intro": "보통 기대하는 바탕 {추론}:",
+    "items": [
+     "확률·통계 — 분포, 추정, 가설 검정, 신뢰 구간.",
+     "ML — 일반화, 과적합, 평가 지표, 보정.[23]",
+     "컴퓨터과학 — 자료 구조·시스템 기본."
+    ]
+   },
+   "how_far": "학위가 없으면 실무 결과물(운영한 ML 시스템·공개 글)이 같은 무게를 져야 합니다 {추론}.",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "kohavi-ko",
+    "calibration-guo"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Understand experimentation and statistical reasoning, especially why predictive accuracy is not the same as causal validity.",
+   "short": "실험과 통계적 추론을 알고, 잘 맞히는 예측이 곧 원인 증명은 아니라는 점을 이해할 것",
+   "why": "이 팀의 존재 이유가 '증거로 결정하기'입니다.[1] 관찰 데이터에서 잘 맞히는 모델은 원인이 아닌 상관을 배울 수 있고, 그것을 출시 판단에 쓰면 틀린 결정을 냅니다 — 그래서 무작위 대조 실험을 씁니다.[20]",
+   "actually": {
+    "intro": "흔한 함정:",
+    "items": [
+     "**교란(confounding)** — 원래 열심히 쓰는 사람이 새 기능도 더 쓰고 잔존도 높다. 기능 사용과 잔존이 같이 움직여도 기능 때문이 아니다(아래 예).[20]",
+     "**선택 편향** — 실험에 들어온 사람만 보고 전체를 말한다.[20]",
+     "**대리 지표** — 빨리 움직이는 지표가 본 지표와 늘 같이 가는지는 지난 실험으로 따로 확인해야 한다.[22]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "예측은 맞지만 원인은 아닌 경우 (직접 돌린 출력)",
+     "body": "가상 사용자 10만 명. 기능 X 의 진짜 효과는 0 으로 두고, 원래 열심히 쓰는 사람이 X 도 더 쓰게 했습니다. 관찰 데이터에서는 X 사용자의 잔존이 0.64 대 0.46 으로 높아 'X 사용'이 잔존을 잘 예측하지만, 무작위로 X 를 켠 실험에서는 0.52 대 0.52 — 효과가 없습니다.",
+     "lang": "python",
+     "code": "import numpy as np\nrng = np.random.default_rng(1)\nn = 100000\nheavy = rng.random(n) < 0.3                         # already-engaged users\nuses_x = rng.random(n) < np.where(heavy, 0.7, 0.2)  # they adopt feature X more\nret = rng.random(n) < np.where(heavy, 0.8, 0.4)     # retention depends only on heavy (X effect = 0)\nprint(f\"observed: X users {ret[uses_x].mean():.2f} / non-users {ret[~uses_x].mean():.2f}\")\ng = rng.integers(0, 2, n).astype(bool)              # randomly turn X on\nret2 = rng.random(n) < np.where(heavy, 0.8, 0.4)\nprint(f\"A/B     : X on {ret2[g].mean():.2f} / X off {ret2[~g].mean():.2f}\")\n\n# observed: X users 0.64 / non-users 0.46\n# A/B     : X on 0.52 / X off 0.52"
+    }
+   ],
+   "how_far": "공고가 '특히'라고 강조한 줄입니다.[1] 면접에서 이런 예를 내 경험으로 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    20,
+    22
+   ],
+   "study": [
+    "kohavi-ko",
+    "kohavi-en"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Treat calibration, uncertainty, provenance, privacy, and human review as product requirements, not cleanup work.",
+   "short": "확신 정도·불확실성·근거 추적·개인정보·사람 검토를 뒷정리가 아니라 처음부터 제품 기능으로 다룰 것",
+   "why": "공고 본문이 '각 인사이트와 예측을 추적 가능하고, 보정되고, 쓸모 있고, 안전하게 만드는 것'을 어려운 점으로 꼽았습니다.[1] 나중에 붙이면 이미 쓰는 팀이 잘못된 확신에 익숙해진 뒤입니다 {추론}.",
+   "actually": {
+    "intro": "각각을 '기능'으로 만들면 {추론}:",
+    "items": [
+     "**보정** — 출시 전 신뢰도 곡선을 확인하고, 틀어지면 다시 맞춘다.[25]",
+     "**불확실성** — 화면·API 응답에 범위가 기본으로 들어간다.[24]",
+     "**근거 추적** — 응답마다 실험 id·데이터 스냅숏·방법 판.",
+     "**개인정보** — 권한 없는 팀의 실험 데이터가 검색 결과에 섞이지 않게 접근 제어를 검색 단계에 건다.",
+     "**사람 검토** — 되돌리기 어려운 행동 앞의 승인 단계.[28]"
+    ]
+   },
+   "how_far": "설계 문서의 '요구 사항' 칸에 이 다섯이 처음부터 적혀 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    24,
+    25,
+    28
+   ],
+   "study": [
+    "sklearn-calib",
+    "conformal-intro",
+    "agents-hitl"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Can translate ambiguous partner questions into a product and technical roadmap, and work well with product, data science, research, and infrastructure partners.",
+   "short": "협업 팀의 막연한 질문을 제품·기술 로드맵으로 바꾸고, 제품·데이터 과학·연구·인프라와 잘 일할 것",
+   "why": "쓰는 팀이 여럿이고(ChatGPT·Codex·모델 측정·성장 등) 각 팀의 학습·결정 문제를 회사 전체가 쓰는 플랫폼 기능으로 바꾸는 것이 이 자리의 일입니다.[1]",
+   "actually": {
+    "intro": "예 {추론}:",
+    "items": [
+     "질문: '우리 온보딩 실험은 왜 매번 효과가 없지?' → 기능: 같은 영역 지난 실험 묶어 보기 + 지표 민감도 보기.",
+     "질문: '이 실험을 다 돌려야 해?' → 기능: 효과 범위 예측 + 필요 표본 크기 제안.",
+     "한 팀만 위한 해결이 아니라 다른 팀도 쓰게 일반화한다.[1]"
+    ]
+   },
+   "how_far": "질문을 받아 적는 데서 멈추지 않고 '무엇을 먼저, 무엇은 안 한다'까지 정합니다 {추론}.",
+   "refs": [
+    1
+   ],
+   "study": [
+    "statsig-meta"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Enjoy building for internal power users and agents, and can make sophisticated ML capabilities feel clear and actionable.",
+   "short": "사내 숙련 사용자와 AI 에이전트가 쓸 도구를 즐겨 만들고, 어려운 ML 기능을 분명하고 바로 쓸 수 있게 할 것",
+   "why": "쓰는 사람이 사내 데이터 과학자·엔지니어 같은 숙련 사용자와 에이전트입니다.[1] Statsig 는 이미 Codex·ChatGPT 등에서 붙는 MCP 서버를 내놓았습니다.[18]",
+   "actually": {
+    "intro": "두 사용자의 차이 {추론}:",
+    "items": [
+     "**숙련 사용자** — 숫자의 계산 근거와 원 데이터까지 내려가 보기를 원한다.",
+     "**에이전트** — 도구 이름·입력·출력이 분명하고, 실패·기권을 구조화된 값으로 돌려받아야 잘못 이어 가지 않는다.",
+     "둘 다에게 '바로 할 수 있는 다음 행동'(실험 만들기·지표 추가)을 같이 준다."
+    ]
+   },
+   "how_far": "화면만, 혹은 API 만 만드는 것이 아니라 사람과 에이전트 둘 다를 처음부터 사용자로 둡니다 {추론}.",
+   "refs": [
+    1,
+    18
+   ],
+   "study": [
+    "agents-hitl"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Value in-person collaboration and want to help shape a growing Bellevue-based team.",
+   "short": "벨뷰 사무실에서 모여 일하는 방식을 좋아하고, 커 가는 팀을 같이 꾸리고 싶을 것",
+   "why": "공고 근무지 칸이 '워싱턴주 벨뷰, 팀은 대면으로 일한다'고 적었습니다.[1][2] 같은 팀 인프라 실무 공고는 벨뷰 사무실 주 3일 출근을 적었습니다.[5]",
+   "actually": {
+    "intro": "알아 둘 것:",
+    "items": [
+     "벨뷰는 시애틀 동쪽 도시입니다. 우리 수집본의 근무지는 '시애틀(원격)'로 찍혀 있지만 본문은 벨뷰 대면 근무입니다.[1]",
+     "OpenAI 는 2026년 3월 벨뷰 시내에 새 엔지니어링 사무실을 열었습니다.[32]",
+     "'커 가는 팀을 꾸린다' — 채용 면접·팀 문화 만들기에 시간을 쓰게 됩니다 {추론}."
+    ]
+   },
+   "how_far": "원격 근무를 원하면 맞지 않습니다.[1] 미국 근무 자격(비자) 지원 여부는 공고에 적혀 있지 않습니다 {추론}.",
+   "refs": [
+    1,
+    2,
+    5,
+    32
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "실험 분석·인과 ML 과 LLM·검색 중 하나를 깊게 해 본 ML 엔지니어[1]",
+   "모델을 배포하고 '예측 대 실제'를 재며 고쳐 본 사람[1]",
+   "보정·불확실성·기권을 제품 기능으로 만들어 본 사람[1][24]",
+   "사내 도구·에이전트 도구를 만드는 것을 즐기는 사람[1][18]"
+  ],
+  "hard": [
+   "오프라인 점수만 올려 본 연구형 경력 — 실제 결정이 나아졌는지를 묻는다[1]",
+   "A/B 실험·통계적 추론을 다뤄 본 적이 없으면 업무 절반이 낯설다[1][20]",
+   "벨뷰 대면 근무가 전제다(원격 아님)[1]",
+   "인수 뒤 조직이 움직이는 중이라 역할 범위가 바뀔 수 있다[8][9]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "관찰 데이터에서 '기능 X 사용자'의 잔존이 높게 나왔습니다. 이걸로 X 를 출시해도 될까요? 무엇을 확인하겠어요?",
+   "a": "예측과 인과의 경계 자격 줄.[1][20]"
+  },
+  {
+   "q": "실험 전에 효과를 예측하는 모델의 백테스트를 설계해 보세요. 미래 정보가 새는 것을 어떻게 막고, 언제 기권하게 하겠어요?",
+   "a": "평가·기권 업무 줄.[1][24]"
+  },
+  {
+   "q": "'80% 확신'이라 한 예측이 실제로는 55% 만 맞았습니다. 어떻게 알아내고 고치겠어요?",
+   "a": "보정 업무·자격 줄.[1][23][25]"
+  },
+  {
+   "q": "지난 실험 요약 기능이 근거와 다른 문장을 썼습니다. 어떻게 막고 어떻게 재겠어요?",
+   "a": "근거 추적·생성형 인사이트 줄.[1][12]"
+  },
+  {
+   "q": "에이전트가 실험을 만들고 켤 수 있게 하려 합니다. 어디에 사람 승인을 두겠어요?",
+   "a": "승인 관문·에이전트 업무 줄.[1][18][28]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "OpenAI 채용(Ashby) · Machine Learning Engineer, Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/9d4d2727-27f3-4a63-857c-a96466130645",
+   "kind": "posting",
+   "date": "2026-09-24",
+   "note": "이 공고 — 팀(Statsig)·역할 소개, 업무 9줄·이런 사람 10줄, 벨뷰 대면 근무. 2026-12-16 읽음"
+  },
+  {
+   "n": 2,
+   "title": "OpenAI 채용 · Machine Learning Engineer, Core Experimentation",
+   "url": "https://openai.com/careers/machine-learning-engineer-core-experimentation-seattle/",
+   "kind": "posting",
+   "date": "2026-12",
+   "note": "같은 공고의 회사 채용 페이지 — Applied AI Engineering, 기본급 $437K~$485K+주식, 복지 목록"
+  },
+  {
+   "n": 3,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Infrastructure - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/ffabb49d-c6cd-42c0-829f-d058ff314d47",
+   "kind": "posting",
+   "date": "2026-12-10",
+   "note": "같은 팀 인프라 매니저 공고 — $401K~$445K"
+  },
+  {
+   "n": 4,
+   "title": "OpenAI 채용(Ashby) · Engineering Manager, Core Experimentation (Statsig Product)",
+   "url": "https://jobs.ashbyhq.com/openai/eda0d516-94bd-4257-9679-aded0d709fba",
+   "kind": "posting",
+   "date": "2026-07-10",
+   "note": "같은 Statsig 조직 제품 엔지니어링 매니저 — $510K~$536K"
+  },
+  {
+   "n": 5,
+   "title": "OpenAI 채용(Ashby) · Software Engineer, Infrastructure - Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/823a05bf-33fb-4d94-9dd8-571723d27b1a",
+   "kind": "posting",
+   "date": "2026-03-17",
+   "note": "같은 팀 인프라 실무 — 벨뷰 사무실 주 3일, $347K~$385K"
+  },
+  {
+   "n": 6,
+   "title": "OpenAI 채용(Ashby) · Data Engineer, Core Experimentation",
+   "url": "https://jobs.ashbyhq.com/openai/2796d32a-9f7c-4008-a2c5-50dd53b0f2fe",
+   "kind": "posting",
+   "date": "2026-10-06",
+   "note": "같은 팀 데이터 엔지니어 — $347K~$385K"
+  },
+  {
+   "n": 7,
+   "title": "OpenAI · Vijaye Raji to become CTO of Applications with acquisition of Statsig",
+   "url": "https://openai.com/index/vijaye-raji-to-become-cto-of-applications-with-acquisition-of-statsig/",
+   "kind": "company",
+   "date": "2025-09-02",
+   "note": "Statsig 인수 발표"
+  },
+  {
+   "n": 8,
+   "title": "Amplitude · Amplitude and Statsig Partnership",
+   "url": "https://www.amplitude.com/blog/amplitude-and-statsig-partnership",
+   "kind": "news",
+   "date": "2026-05-05",
+   "note": "바깥 Statsig 고객·플랫폼을 Amplitude 가 넘겨받음"
+  },
+  {
+   "n": 9,
+   "title": "Statsig 블로그 · Statsig + Amplitude: The drop on Phase 1",
+   "url": "https://statsig.com/blog/statsig-amplitude-phase-1",
+   "kind": "company",
+   "date": "2026-06-17",
+   "note": "원래 팀은 OpenAI 에 남음"
+  },
+  {
+   "n": 10,
+   "title": "Statsig 블로그 · How Statsig streams 1 trillion events a day",
+   "url": "https://statsig.com/blog/how-statsig-streams-1-trillion-events-a-day",
+   "kind": "company",
+   "date": "2024-10-10",
+   "note": "하루 1조 이벤트 수집"
+  },
+  {
+   "n": 11,
+   "title": "Statsig 블로그 · How Statsig's data platform processes hundreds of petabytes daily",
+   "url": "https://statsig.com/blog/statsig-data-platform-process-petabytes-daily",
+   "kind": "company",
+   "date": "2025-02-12",
+   "note": "하루 100PB+ 처리"
+  },
+  {
+   "n": 12,
+   "title": "Statsig 블로그 · How we're making Statsig smarter with AI",
+   "url": "https://statsig.com/blog/statsig-ai-features",
+   "kind": "company",
+   "date": "2026-01-21",
+   "note": "가설 조언, AI 실험 요약(요약 탭·PDF), 자연어 실험 검색(웨어하우스 네이티브 베타), 오래된 플래그 정리 PR, 지식 그래프(예정)"
+  },
+  {
+   "n": 13,
+   "title": "Statsig 블로그 · Introducing experimental meta-analysis and the knowledge base",
+   "url": "https://statsig.com/blog/experimental-meta-analysis-and-knowledge-base",
+   "kind": "company",
+   "date": "2024-10-09",
+   "note": "실험 플라이휠 — 타임라인·지표 상관·지표 영향·지식 창고"
+  },
+  {
+   "n": 14,
+   "title": "Statsig 문서 · Meta-analysis",
+   "url": "https://docs.statsig.com/experiments/exploring-results/meta-analysis",
+   "kind": "company",
+   "note": "Insights 화면: Experiment Timelines·Knowledge Bank·Metric Insights·Metric Correlations·Metric Impacts"
+  },
+  {
+   "n": 15,
+   "title": "Statsig 문서 · CUPED",
+   "url": "https://docs.statsig.com/experiments/statistical-methods/methodologies/cuped",
+   "kind": "company",
+   "date": "2025-09-18",
+   "note": "노출 전 7일(사용자마다), 자료 없는 사용자는 층 나누기, 비율 지표 확장"
+  },
+  {
+   "n": 16,
+   "title": "Statsig 문서 · Variance Reduction",
+   "url": "https://docs.statsig.com/experiments/statistical-methods/variance-reduction",
+   "kind": "company",
+   "date": "2025-09-18",
+   "note": "CUPED(모든 실험 자동)·CURE·윈저화·층화 표본"
+  },
+  {
+   "n": 17,
+   "title": "Statsig 문서 · Best Practices and Avoiding False Positives",
+   "url": "https://docs.statsig.com/experiments/interpreting-results/best-practices",
+   "kind": "company",
+   "note": "지표를 많이 보면 우연한 유의가 생긴다"
+  },
+  {
+   "n": 18,
+   "title": "Statsig 문서 · MCP",
+   "url": "https://docs.statsig.com/integrations/mcp",
+   "kind": "company",
+   "note": "실험·게이트·지표를 에이전트에 붙이는 MCP 서버 — Codex·ChatGPT 등 설정 안내, OAuth, 기본 도구 18개, 쓰기는 쓰기 권한 키"
+  },
+  {
+   "n": 19,
+   "title": "Deng · Xu · Kohavi · Walker · Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data (WSDM 2013)",
+   "url": "https://exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
+   "kind": "reference",
+   "date": "2013",
+   "note": "CUPED 원 논문(마이크로소프트)"
+  },
+  {
+   "n": 20,
+   "title": "Kohavi · Tang · Xu · Trustworthy Online Controlled Experiments",
+   "url": "https://experimentguide.com/",
+   "kind": "reference",
+   "date": "2020",
+   "note": "온라인 대조 실험 실무서 — 노출·SRM·인과"
+  },
+  {
+   "n": 21,
+   "title": "Johari · Pekelis · Walsh · Always Valid Inference: Bringing Sequential Analysis to A/B Testing",
+   "url": "https://arxiv.org/abs/1512.04922",
+   "kind": "reference",
+   "date": "2015",
+   "note": "중간에 들여다봐도 유효한 p값"
+  },
+  {
+   "n": 22,
+   "title": "Bibaut 외 · Learning the Covariance of Treatment Effects Across Many Weak Experiments (KDD 2024)",
+   "url": "https://arxiv.org/abs/2402.17637",
+   "kind": "reference",
+   "date": "2024",
+   "note": "넷플릭스 — 지난 A/B 시험으로 대리 지표와 본 지표의 관계 학습"
+  },
+  {
+   "n": 23,
+   "title": "Guo 외 · On Calibration of Modern Neural Networks (ICML 2017)",
+   "url": "https://arxiv.org/abs/1706.04599",
+   "kind": "reference",
+   "date": "2017",
+   "note": "현대 신경망은 과신하는 경향"
+  },
+  {
+   "n": 24,
+   "title": "Angelopoulos · Bates · A Gentle Introduction to Conformal Prediction",
+   "url": "https://arxiv.org/abs/2107.07511",
+   "kind": "reference",
+   "date": "2021",
+   "note": "보증된 예측 구간"
+  },
+  {
+   "n": 25,
+   "title": "scikit-learn · Probability calibration",
+   "url": "https://scikit-learn.org/stable/modules/calibration.html",
+   "kind": "reference",
+   "note": "신뢰도 곡선·보정 방법"
+  },
+  {
+   "n": 26,
+   "title": "Li 외 · Unbiased Offline Evaluation of Contextual-bandit-based News Article Recommendation (WSDM 2011)",
+   "url": "https://arxiv.org/abs/1003.5956",
+   "kind": "reference",
+   "date": "2011",
+   "note": "무작위 로그 재생으로 오프라인 평가"
+  },
+  {
+   "n": 27,
+   "title": "OpenLineage · About OpenLineage",
+   "url": "https://openlineage.io/docs/",
+   "kind": "reference",
+   "note": "데이터 계보 공개 규격"
+  },
+  {
+   "n": 28,
+   "title": "OpenAI API 문서 · Guardrails and human review",
+   "url": "https://developers.openai.com/api/docs/guides/agents/guardrails-approvals",
+   "kind": "company",
+   "note": "에이전트 행동 앞의 사람 검토"
+  },
+  {
+   "n": 29,
+   "title": "OpenAI Agents SDK · Human-in-the-loop",
+   "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+   "kind": "company",
+   "note": "도구 실행 승인"
+  },
+  {
+   "n": 30,
+   "title": "OpenAI API 문서 · Evals",
+   "url": "https://developers.openai.com/api/docs/guides/evals",
+   "kind": "company",
+   "note": "평가 만들기 안내"
+  },
+  {
+   "n": 31,
+   "title": "Google · Rules of Machine Learning",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "kind": "reference",
+   "note": "단순한 첫 모델, 탄탄한 파이프라인"
+  },
+  {
+   "n": 32,
+   "title": "Downtown Bellevue Network · OpenAI Opens New Engineering Office in Downtown Bellevue",
+   "url": "https://downtownbellevue.com/2026/03/06/openai-opens-new-engineering-office-downtown-bellevue/",
+   "kind": "news",
+   "date": "2026-03-06",
+   "note": "City Center Plaza, 555 110th Avenue NE"
+  },
+  {
+   "n": 33,
+   "title": "Washington RCW 49.58.110 · 공고의 급여 범위 공개",
+   "url": "https://app.leg.wa.gov/rcw/default.aspx?cite=49.58.110",
+   "kind": "reference",
+   "note": "직원 15명 이상 고용주는 공고에 급여 범위·복지 요약"
+  },
+  {
+   "n": 34,
+   "title": "칩 후옌 · 머신러닝 시스템 설계 (한빛미디어, 2023)",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "kind": "reference",
+   "date": "2023",
+   "note": "ML 시스템 개발은 순환 — 배포 뒤 감시·갱신"
+  }
+ ],
+ "caveat": "이 팀의 ML 기능이 OpenAI 안에서 지금 어떤 모델·데이터 위에 도는지는 공개되지 않았습니다. 구조 설명은 Statsig 가 바깥 제품으로 낸 AI 기능·메타 분석 글과 문서(2024~2026)에 기대고, 예측·평가 방법은 다른 곳의 공개 논문으로 '보통 이런 것'을 보였습니다. 팀 자체 발표 영상은 찾지 못했습니다. 2026년 5월 바깥 Statsig 제품은 Amplitude 가 맡게 되어 이 공고의 Statsig 는 OpenAI 사내 플랫폼을 가리킨다고 보았습니다 {추론}.",
+ "resources": [
+  {
+   "id": "kohavi-ko",
+   "title": "A/B 테스트: 신뢰할 수 있는 온라인 종합 대조 실험",
+   "by": "론 코하비 · 다이앤 탕 · 야 쉬 · 에이콘출판",
+   "kind": "book",
+   "url": "https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000005201885",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "실험 설계·SRM·분산 줄이기·인과의 기본. '실험과 통계적 추론' 자격 줄과 데이터 과학자와 같이 일하는 업무 줄의 말이 생긴다."
+  },
+  {
+   "id": "kohavi-en",
+   "title": "Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+   "by": "Ron Kohavi · Diane Tang · Ya Xu · Cambridge University Press · 2020",
+   "kind": "book",
+   "url": "https://experimentguide.com/",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "why": "위 책의 원서. 저자 사이트에 장별 자료가 있다."
+  },
+  {
+   "id": "huyen-ko",
+   "title": "머신러닝 시스템 설계",
+   "by": "칩 후옌 · 한빛미디어 · 2023",
+   "kind": "book",
+   "url": "https://www.oreilly.com/library/view/meosinreoning-siseutem-seolgye/9791169210850/",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "why": "데이터 설계부터 배포·감시·재학습까지 — 'ML 한 바퀴' 자격 줄과 데이터셋·드리프트 업무 줄."
+  },
+  {
+   "id": "statsig-ai",
+   "title": "How we're making Statsig smarter with AI",
+   "by": "Statsig 블로그 · 2026",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/statsig-ai-features",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "이 팀이 바깥 제품으로 먼저 낸 AI 기능(요약·검색·가설 조언). 생성형 인사이트가 어디서 출발하는지."
+  },
+  {
+   "id": "statsig-meta",
+   "title": "Introducing experimental meta-analysis and the knowledge base",
+   "by": "Statsig 블로그 · 2024",
+   "kind": "doc",
+   "url": "https://statsig.com/blog/experimental-meta-analysis-and-knowledge-base",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "실험 간 학습을 Statsig 가 화면으로 어떻게 보여 줬나 — 교차 실험 학습 업무 줄의 출발점."
+  },
+  {
+   "id": "cuped-paper",
+   "title": "Improving the Sensitivity of Online Controlled Experiments by Utilizing Pre-Experiment Data",
+   "by": "Deng · Xu · Kohavi · Walker · WSDM 2013",
+   "kind": "doc",
+   "url": "https://exp-platform.com/Documents/2013-02-CUPED-ImprovingSensitivityOfControlledExperiments.pdf",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "분산 줄이기(CUPED)의 원 논문. '분산 줄이기' 낱말과 다시 분석하기 업무 줄."
+  },
+  {
+   "id": "statsig-cuped-docs",
+   "title": "Statsig 문서 · CUPED",
+   "by": "Statsig",
+   "kind": "doc",
+   "url": "https://docs.statsig.com/experiments/statistical-methods/methodologies/cuped",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "이 플랫폼이 CUPED 를 실제로 어떻게 거는지(7일 창·층 나누기)."
+  },
+  {
+   "id": "always-valid",
+   "title": "Always Valid Inference: Bringing Sequential Analysis to A/B Testing",
+   "by": "Johari · Pekelis · Walsh · arXiv 2015",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1512.04922",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "중간에 들여다보는 실험의 통계 — '순차적 결정' 낱말."
+  },
+  {
+   "id": "calibration-guo",
+   "title": "On Calibration of Modern Neural Networks",
+   "by": "Guo 외 · ICML 2017",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1706.04599",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "보정이 왜 필요한지, 온도 조절 같은 간단한 고치는 법. 평가 업무 줄."
+  },
+  {
+   "id": "sklearn-calib",
+   "title": "scikit-learn · Probability calibration",
+   "by": "scikit-learn",
+   "kind": "doc",
+   "url": "https://scikit-learn.org/stable/modules/calibration.html",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "신뢰도 곡선을 직접 그려 보는 가장 빠른 길."
+  },
+  {
+   "id": "conformal-intro",
+   "title": "A Gentle Introduction to Conformal Prediction and Distribution-Free Uncertainty Quantification",
+   "by": "Angelopoulos · Bates · arXiv 2021",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/2107.07511",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "예측에 범위를 붙이고 기권 규칙을 만드는 방법. 불확실성·기권 줄."
+  },
+  {
+   "id": "li-offline-eval",
+   "title": "Unbiased Offline Evaluation of Contextual-bandit-based News Article Recommendation Algorithms",
+   "by": "Li 외 · WSDM 2011",
+   "kind": "doc",
+   "url": "https://arxiv.org/abs/1003.5956",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "why": "로그 재생으로 새 정책을 오프라인 평가하는 고전. 재생 데이터·시뮬레이션 줄."
+  },
+  {
+   "id": "rules-of-ml",
+   "title": "Rules of Machine Learning",
+   "by": "Google",
+   "kind": "doc",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "운영 ML 의 첫 판을 어떻게 세우나 — 서비스·품질 기준 줄."
+  },
+  {
+   "id": "openai-evals",
+   "title": "OpenAI API 문서 · Evals",
+   "by": "OpenAI",
+   "kind": "doc",
+   "url": "https://developers.openai.com/api/docs/guides/evals",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "why": "LLM 요약·검색의 오프라인 벤치마크를 만드는 법."
+  },
+  {
+   "id": "agents-hitl",
+   "title": "OpenAI Agents SDK · Human-in-the-loop",
+   "by": "OpenAI",
+   "kind": "doc",
+   "url": "https://openai.github.io/openai-agents-python/human_in_the_loop/",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "why": "에이전트 행동 앞에 승인을 거는 코드 모양 — 승인 관문 업무 줄."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "실험을 읽는 말 익히기",
+   "time": "2~3주",
+   "goal": "노출·SRM·CUPED·중간에 보기의 함정을 설명하고 계산할 수 있다.",
+   "task": "가상 사용자 2만 명으로 A/B 실험을 만들고, CUPED 전후 표준오차와 SRM 점검(일부러 한쪽 노출 2% 누락)을 직접 확인한다.",
+   "resources": [
+    "kohavi-ko",
+    "cuped-paper",
+    "statsig-cuped-docs"
+   ]
+  },
+  {
+   "title": "예측 ≠ 인과",
+   "time": "1주",
+   "goal": "관찰 데이터에서 잘 맞는 신호가 실험에서는 효과 없음을 보여 줄 수 있다.",
+   "task": "교란이 있는 가상 데이터로 '기능 사용 → 잔존' 예측 모델을 만들고, 같은 기능을 무작위로 켠 실험 결과와 나란히 비교하는 한 장짜리 보고서를 쓴다.",
+   "resources": [
+    "kohavi-en",
+    "always-valid"
+   ]
+  },
+  {
+   "title": "지난 실험 찾기·요약 시스템",
+   "time": "3주",
+   "goal": "근거 꼬리표가 붙은 실험 검색·요약을 만든다.",
+   "task": "가상 실험 300건(제목·가설·지표·결과·결정)을 만들어 임베딩 + 메타데이터 필터 검색을 붙이고, 요약 문장마다 실험 id 를 달게 한 뒤 정답 질문 30개로 채점한다.",
+   "resources": [
+    "statsig-meta",
+    "statsig-ai",
+    "openai-evals"
+   ]
+  },
+  {
+   "title": "효과 예측과 정직한 범위",
+   "time": "3주",
+   "goal": "백테스트·보정·기권 규칙이 붙은 효과 예측기를 만든다.",
+   "task": "가상 지난 실험 500건으로 효과 크기 예측 모델을 학습하고, 시간 순 백테스트·신뢰도 곡선·컨포멀 구간·'0 을 걸치면 기권' 규칙을 붙여 기권률과 방향 적중률 표를 낸다.",
+   "resources": [
+    "calibration-guo",
+    "sklearn-calib",
+    "conformal-intro",
+    "li-offline-eval"
+   ]
+  },
+  {
+   "title": "승인 관문이 있는 에이전트 흐름",
+   "time": "2주",
+   "goal": "인사이트에서 실험 생성까지 사람 승인을 거쳐 가는 흐름을 만든다.",
+   "task": "'가설 제안 → 표본 크기 계산 → 승인 대기 → 가짜 실험 API 호출 → 결과와 예측 맞대기'를 에이전트 도구로 묶고, 승인 거절·기권이 다음 단계로 새지 않는지 시험을 쓴다.",
+   "resources": [
+    "agents-hitl",
+    "huyen-ko",
+    "rules-of-ml"
+   ]
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 연 $437K ~ $485K + 주식**이 적혀 있다 — 같은 팀 인프라 매니저보다 높고, 같은 조직 제품 쪽 매니저보다 낮다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급 (하한)",
+    "value": "연 $437,000",
+    "amount": 63802,
+    "basis": "공고 · 2026년",
+    "note": "회사 채용 페이지. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [2]"
+   },
+   {
+    "label": "공고 표기 기본급 (상한)",
+    "value": "연 $485,000",
+    "amount": 70810,
+    "basis": "공고 · 2026년",
+    "note": "주식은 따로다 [2]"
+   },
+   {
+    "label": "Engineering Manager, Infrastructure - Core Experimentation",
+    "value": "연 $401,000 ~ $445,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 인프라 매니저 [3]"
+   },
+   {
+    "label": "Engineering Manager, Core Experimentation (Statsig 제품 쪽)",
+    "value": "연 $510,000 ~ $536,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 Statsig 조직 제품 엔지니어링 매니저 [4]"
+   },
+   {
+    "label": "Software Engineer, Infrastructure - Core Experimentation",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 인프라 실무 [5]"
+   },
+   {
+    "label": "Data Engineer, Core Experimentation",
+    "value": "연 $347,000 ~ $385,000",
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "같은 팀 데이터 엔지니어 [6]"
+   }
+  ],
+  "how": "워싱턴주는 직원 15명 이상 고용주가 공고에 급여 범위를 적게 해서 숫자가 공개됐다 [33]. 이 자리가 인프라 매니저보다 높게 적힌 이유는 공고에 없다 — 시니어 이상 개인 기여자 직급일 수 있다 {추론}. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식",
+    "detail": "기본급과 별도의 주식"
+   },
+   {
+    "name": "보험",
+    "detail": "본인·가족 의료·치과·안과 보험, HSA 회사 적립, 회사 부담 기본 생명·장애 보장"
+   },
+   {
+    "name": "세전 계좌",
+    "detail": "의료 FSA·부양가족 FSA·통근 세전 계좌"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k), 회사 매칭"
+   },
+   {
+    "name": "육아·간병 휴가",
+    "detail": "출산 부모 최대 24주·그 밖의 부모 20주 유급, 의료·간병 휴가 최대 8주"
+   },
+   {
+    "name": "휴가",
+    "detail": "면제직 유연 PTO(비면제직 연 15일까지), 유급 공휴일 13일 이상과 회사 일괄 휴무, 병가"
+   },
+   {
+    "name": "마음 건강",
+    "detail": "정신 건강 지원"
+   },
+   {
+    "name": "학습",
+    "detail": "연간 학습·성장 지원금"
+   },
+   {
+    "name": "식사",
+    "detail": "사무실 매일 식사"
+   },
+   {
+    "name": "이주",
+    "detail": "이주 지원"
+   },
+   {
+    "name": "그 밖의 과세 복지",
+    "detail": "기부 매칭·웰니스 지원금 같은 것"
+   }
+  ],
+  "note": "이 공고의 회사 채용 페이지 복지 목록이다(2026년 12월 읽음, 미국 근무자 기준) [2]. 지원 페이지 본문에는 복지 목록이 없다 [1]."
+ },
+ "location": {
+  "name": "OpenAI 벨뷰 사무실 (City Center Plaza)",
+  "address": "555 110th Avenue NE, Bellevue, WA, USA",
+  "map_url": "https://map.naver.com/p/search/555%20110th%20Avenue%20NE%20Bellevue%20WA",
+  "near": "벨뷰 시내 {추론}",
+  "note": "공고 본문은 '워싱턴주 벨뷰, 대면 근무'다 [1][2]. 벨뷰 사무실 주소는 지역 매체 보도에서 왔고 [32], 이 자리가 꼭 그 건물인지는 공고에 없다 {추론}."
+ }
+}
