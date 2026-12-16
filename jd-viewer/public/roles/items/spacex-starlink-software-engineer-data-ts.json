@@ -5,7 +5,9 @@
  "team": "스타링크 소프트웨어 — 데이터. 같은 업무 틀의 인가 없는 공고('Software Engineer, Data (Starlink)')가 같은 날 따로 올라와 있다",
  "jobs": [
   "ats-greenhouse:spacex:8640537002",
-  "ats-greenhouse:spacex:8631217002"
+  "ats-greenhouse:spacex:8631217002",
+  "ats-greenhouse:spacex:8656465002",
+  "ats-greenhouse:spacex:8746439002"
  ],
  "researched_at": "2026-12-16",
  "tldr": {
@@ -64,6 +66,56 @@
     "fode-ko",
     "kafka-semantics",
     "wiki-kafka"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop a highly reliable and scalable enterprise data platform empowering users to ingest, process, store, and query at petabyte-scale",
+   "short": "사내 누구나 데이터를 넣고·다듬고·쌓고·꺼내 보게 하는, 페타바이트 규모의 공용 데이터 플랫폼을 만든다.",
+   "why": "같은 회사 데이터 공고가 '파이프라인'을 만든다고 적은 자리에[1], 이 레드먼드 공고는 '사용자가 직접' 받기·처리·저장·조회를 하게 하는 **플랫폼**이라고 적었습니다[3]. 이 회사 소프트웨어 조직은 스타링크 원격 측정 저장소를 서버를 더 붙여 키우는 방식으로 따로 만들었다고 밝혔습니다[4]. 페타바이트(1,000TB)는 한 대의 DB 로는 담을 수 없는 크기라, 처음부터 나눠 담고 나눠 읽는 구조가 필요합니다 {추론}.",
+   "flows": [
+    {
+     "caption": "파이프라인 한 줄과 플랫폼의 차이 — 플랫폼은 네 칸을 남이 쓰게 연다 {추론}[3][4]",
+     "steps": [
+      "받기(ingest) · 새 원천을 설정만으로 붙이게 하는 입구",
+      "처리(process) · 사용자가 올린 변환 작업을 돌려 주는 실행 환경",
+      "저장(store) · 파티션·형식·보관 기간이 정해진 공용 레이크",
+      "조회(query) · SQL·대시보드로 필요한 조각만 읽게 하기",
+      "운영 · 권한·비용·장애 감시"
+     ],
+     "mine_from": 0
+    }
+   ],
+   "actually": {
+    "intro": "이 팀 플랫폼의 내부는 공개되지 않았습니다. 아래는 회사가 밝힌 것과 같은 일을 하는 도구의 공식 문서로 본 '보통 이런 일'입니다.",
+    "items": [
+     "**사용자가 스스로 붙인다** — 공고가 'empowering users' 라고 적었듯[3], 새 데이터마다 플랫폼 팀이 코드를 짜는 대신 설정·양식으로 원천을 등록하게 합니다 {추론}.",
+     "**나눠 담기(파티션)** — 날짜처럼 자주 거르는 열로 파일을 나눠 두면 질문이 필요한 조각만 읽습니다. 값 종류가 너무 많은 열로 나누면 작은 파일이 쏟아져 오히려 느려집니다[37].",
+     "**되돌릴 수 있게** — 여럿이 같은 레이크에 쓰면 잘못 넣은 데이터가 생깁니다. Delta Lake 같은 표 형식이 트랜잭션과 과거 판 조회로 이를 되돌리게 합니다[19].",
+     "**데이터 늪 피하기** — 회사는 필요한 최소한만 모으고 분석한 뒤 다시 고친다고 했습니다[4]. 누구나 넣을 수 있는 플랫폼일수록 무엇을 언제까지 보관하는지 규칙이 필요합니다 {추론}."
+    ]
+   },
+   "examples": [
+    {
+     "title": "1PB 를 다 읽지 않게 — 날짜 파티션",
+     "body": "가정: 하루 3TB 씩 1년 쌓인 기록에서 '지난 7일' 만 묻습니다. 날짜로 나눠 두면 읽는 양이 1.9% 로 줄고, 초당 1GB 일꾼 200대 기준 91분이 2분 안으로 줍니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "TB_PER_DAY, DAYS = 3, 365\ntotal_tb = TB_PER_DAY * DAYS\nprint(\"전체 크기       :\", total_tb, \"TB\")\nno_part = total_tb                 # 날짜로 안 나눴으면 전부 훑는다\nby_date = TB_PER_DAY * 7           # 날짜 파티션이면 7일 치만 읽는다\nprint(\"파티션 없음 읽기:\", no_part, \"TB\")\nprint(\"날짜 파티션 읽기:\", by_date, \"TB\", f\"({by_date/no_part:.1%})\")\nspeed_tb_s = 200 * 1 / 1000        # 초당 1GB 일꾼 200대\nprint(\"걸리는 시간     :\", round(no_part / speed_tb_s / 60, 1), \"분 →\", round(by_date / speed_tb_s / 60, 2), \"분\")\n\n# 전체 크기       : 1095 TB\n# 파티션 없음 읽기: 1095 TB\n# 날짜 파티션 읽기: 21 TB (1.9%)\n# 걸리는 시간     : 91.2 분 → 1.75 분"
+    }
+   ],
+   "how_far": "플랫폼 전체 설계는 선임이 정하고, 경력 1년 자리라면 **받기·처리·저장·조회 중 한 칸을 맡아 다른 팀이 혼자서도 쓰게 만드는 것**이 최소선입니다 {추론}. 면접에서는 '내 파이프라인'과 '남이 쓰는 플랫폼'의 차이(설정으로 붙이기·권한·보관 규칙)를 말할 수 있으면 좋습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    19,
+    37
+   ],
+   "study": [
+    "so-blog",
+    "fode-ko",
+    "ddia-ko",
+    "delta-best"
    ]
   },
   {
@@ -128,6 +180,30 @@
    ],
    "study": [
     "so-blog",
+    "angular-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create new functionality and end-to-end data pipelines that improve how the business at SpaceX operates",
+   "short": "원천에서 화면까지 데이터 흐름 한 줄을 처음부터 끝까지 만들어 회사 일을 덜 손 가게 한다.",
+   "why": "이 회사 응용 소프트웨어 조직은 사내 ERP 'Warp Drive'와 스타링크 생산 관리·위성 운영 시스템을 직접 만든다고 했습니다[4]. 이 공고는 그 위에 '새 기능'과 **처음부터 끝까지(end-to-end)** 이어진 파이프라인을 만든다고 적었고[3], 직무 이름도 '풀스택'입니다[3].",
+   "actually": {
+    "items": [
+     "**끝에서 끝까지** — 원천 시스템에서 데이터를 받아 다듬고 저장한 뒤 사람이 보는 화면·경보까지 한 사람이 잇는 일입니다 {추론}.",
+     "**회사 일 예시** — 부품이 지금 어디 있는지, 설계 변경이 어디까지 퍼졌는지 보여 주는 사내 앱을 회사가 예로 들었습니다[4].",
+     "**같은 기술 묶음** — 사내 앱은 Angular·C#/.NET·PostgreSQL 로 옮기는 중이라고 했습니다[4]. 공고 우대 줄의 언어·화면 도구와 겹칩니다[3]."
+    ]
+   },
+   "how_far": "작은 흐름 하나(원천 → 표 → API → 화면)를 혼자 끝까지 이어 보고, 어디서 데이터가 빠지거나 두 번 들어가는지 확인한 경험이면 최소선입니다 {추론}.",
+   "refs": [
+    3,
+    4
+   ],
+   "study": [
+    "so-blog",
+    "fode-ko",
     "angular-docs",
     "react-docs"
    ]
@@ -403,6 +479,27 @@
    "section": "preference",
    "quote": "Programming experience in Scala, Java, C#, Python, Go or similar languages",
    "short": "스칼라·자바·C#·파이썬·Go 중 하나 이상으로 실제 프로그램을 짜 본 경험 — 이 공고는 JVM 언어를 앞에 둔다.",
+   "why": "같은 회사의 다른 데이터 공고는 파이썬을 맨 앞에 적었는데[1], 이 플랫폼 공고는 스칼라·자바를 앞에 두었습니다[3]. Spark·Flink·Kafka 는 자바 가상 머신(JVM) 위에서 돌고 스칼라·자바 API 가 기본이라[17], 플랫폼 쪽 코드를 고치려면 JVM 언어를 읽어야 할 일이 많다는 뜻으로 읽힙니다 {추론}. 사내 앱 쪽은 C#·.NET 이 중심이었습니다[4].",
+   "level": {
+    "basic": "한 언어로 파일·HTTP·DB 읽고 쓰기, 자료구조, 예외 처리",
+    "work": "스칼라나 자바로 Spark 작업 하나 + 파이썬으로 데이터 다듬기",
+    "team": "JVM 위 처리 엔진 코드와 C#·.NET 사내 서비스를 함께 읽고 고치기 {추론}"
+   },
+   "how_far": "'or similar' 라 하나를 깊게 하면 됩니다. 다만 플랫폼 자리이니 **JVM 언어 하나는 읽을 수 있게** 해 두는 편이 낫습니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    17
+   ],
+   "study": [
+    "spark-guide"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Programming experience in Scala, Java, C#, Python, Go or similar languages",
+   "short": "스칼라·자바·C#·파이썬·Go 중 하나 이상으로 실제 프로그램을 짜 본 경험 — 이 공고는 JVM 언어를 앞에 둔다.",
    "why": "같은 팀 다른 공고와 언어 목록은 같고 순서만 스칼라·자바가 앞으로 왔습니다[1][2]. 이 공고가 플랫폼 쪽이라 Spark·Flink·Kafka 처럼 자바 가상 머신(JVM) 위에서 도는 도구를 다룰 일이 많다는 뜻으로 읽힙니다 {추론}. 사내 업무 시스템은 C#·.NET 이 중심이었습니다[4].",
    "level": {
     "basic": "한 언어로 파일·HTTP·DB 읽고 쓰기, 자료구조, 예외 처리",
@@ -453,6 +550,42 @@
     "kafka-guide-ko",
     "kafka-semantics",
     "spark-ss",
+    "flink-time"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience optimizing in-stream, big data processing and analytics frameworks like Apache Kafka, Spark, Flink, or similar",
+   "short": "Kafka·Spark·Flink 를 써 본 것을 넘어, 느린 작업을 찾아 빠르게 고쳐 본 경험.",
+   "why": "같은 회사 다른 공고는 이 도구로 '일해 본' 경험을 적었는데[1], 이 플랫폼 공고는 '최적화' 경험이라고 적었습니다[3]. 페타바이트 규모에서는 작업 하나가 느려지면 그 위의 모든 사용자가 기다리기 때문입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**쏠림(skew)** — 한 키에 데이터가 몰리면 그 칸을 맡은 일꾼 하나가 끝날 때까지 전체가 기다립니다. 쏠린 키에 무작위 꼬리(소금)를 붙여 흩는 방법이 흔합니다(아래 예) {추론}.",
+     "**Spark 가 대신 해 주는 것** — 적응형 쿼리 실행(AQE)이 실행 중에 셔플 칸을 합치고 쏠린 조인 칸을 나눕니다. 작은 표는 모든 일꾼에 통째로 보내(브로드캐스트) 셔플을 없앱니다[36].",
+     "**Kafka 쪽** — 파티션 수가 동시에 읽을 수 있는 소비자 수의 상한이고, 중복을 막는 전달 보장 설정에 따라 속도와 안전이 맞바뀝니다[15].",
+     "**늦은 기록 기다리기** — 워터마크를 길게 잡으면 정확하지만 상태가 커지고 결과가 늦습니다[16]."
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 지상국에 몰린 기록 — 소금으로 흩기",
+     "body": "가상 기록 10만 건 중 6만 건이 지상국 하나(gw-01)입니다. 키로 8칸에 나누면 한 칸이 6만5천 건을 떠안고, 그 키에만 0~7 꼬리를 붙이면 가장 큰 칸이 1만3천여 건으로 줍니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import random\nfrom collections import Counter\nrandom.seed(1)\nkeys = [\"gw-01\"] * 60000 + [f\"gw-{i:02d}\" for i in range(2, 42) for _ in range(1000)]\nP = 8\ndef part(k): return sum(map(ord, k)) % P   # 키로 칸(파티션) 정하기\nload = Counter(part(k) for k in keys)\nprint(\"소금 없이  칸별 건수:\", [load[p] for p in range(P)], \"→ 가장 큰 칸\", max(load.values()))\nsalted = Counter(part(k + f\"#{random.randrange(8)}\") if k == \"gw-01\" else part(k) for k in keys)\nprint(\"소금 붙인 칸별 건수:\", [salted[p] for p in range(P)], \"→ 가장 큰 칸\", max(salted.values()))\n\n# 소금 없이  칸별 건수: [5000, 4000, 4000, 4000, 65000, 6000, 6000, 6000] → 가장 큰 칸 65000\n# 소금 붙인 칸별 건수: [12341, 11534, 11483, 11416, 12482, 13674, 13517, 13553] → 가장 큰 칸 13674"
+    }
+   ],
+   "how_far": "Spark UI 같은 화면에서 **가장 오래 걸린 단계와 칸을 찾고, 원인(쏠림·셔플·작은 파일)을 하나 고쳐 전후 시간을 숫자로 말할 수 있으면** 우대 줄을 채웁니다 {추론}. 소금으로 흩은 뒤에는 꼬리를 떼고 한 번 더 합쳐야 한다는 점도 설명할 수 있어야 합니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    15,
+    16,
+    36
+   ],
+   "study": [
+    "spark-tuning",
+    "spark-guide",
+    "kafka-guide-ko",
     "flink-time"
    ]
   },
@@ -549,6 +682,42 @@
    "section": "preference",
    "quote": "Experience with relational and non-relational databases, data lakes e.g. Hive, Delta Lake, PostgreSQL, CockroachDB or similar",
    "short": "관계형 DB·NoSQL·데이터 레이크를 써 보고, 일에 맞는 저장소를 고를 줄 아는 것.",
+   "why": "같은 회사 다른 공고와 같은 줄인데 HBase 만 빠졌습니다[1][3]. 회사는 원격 측정을 HBase·HDFS 에, 사내 앱은 PostgreSQL 로 옮긴다고 했습니다[4]. 플랫폼 공고에서 레이크(Hive·Delta Lake)와 관계형 DB 가 남은 것은 '조회'를 SQL 로 열어 주는 쪽에 무게가 있다는 뜻으로 읽힙니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Hive** — 분산 저장소의 페타바이트 데이터를 SQL 로 분석하는 데이터 웨어하우스[20].",
+     "**Delta Lake** — 레이크 파일 위에 트랜잭션·과거 판 조회를 얹습니다[19]. 파티션 열은 자주 거르는 열로 고릅니다[37].",
+     "**PostgreSQL** — 사내 앱의 기본 관계형 DB. 플랫폼의 작업 목록·권한 같은 '설정 데이터'도 보통 여기 둡니다 {추론}[34].",
+     "**CockroachDB** — PostgreSQL 과 비슷한 SQL 을 여러 서버에 나눠 쓰는 분산 DB[21]."
+    ]
+   },
+   "level": {
+    "basic": "JOIN · GROUP BY · 인덱스가 왜 빠른가",
+    "work": "윈도우 함수 · 레이크 표의 파티션 열 고르기 · 작은 파일 합치기",
+    "team": "업무용 DB(관계형)와 분석용 레이크를 나눠 두고 둘을 맞추기 {추론}"
+   },
+   "how_far": "**관계형 하나 + 레이크 표 형식 하나**를 써 보고, 같은 질문을 왜 한쪽에서 묻는지 말할 수 있으면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    4,
+    19,
+    20,
+    21,
+    34,
+    37
+   ],
+   "study": [
+    "ddia-ko",
+    "pg-window",
+    "delta-docs",
+    "delta-best"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with relational and non-relational databases, data lakes e.g. Hive, Delta Lake, PostgreSQL, CockroachDB or similar",
+   "short": "관계형 DB·NoSQL·데이터 레이크를 써 보고, 일에 맞는 저장소를 고를 줄 아는 것.",
    "why": "같은 팀 다른 공고의 줄에서 HBase 만 빠졌습니다[1][2]. 이 회사는 원격 측정을 HBase·HDFS 에, 사내 앱은 PostgreSQL 로 옮기는 중이라고 했습니다[4]. 플랫폼 공고라 레이크(Hive·Delta Lake) 쪽 무게가 더 큽니다 {추론}.",
    "actually": {
     "items": [
@@ -600,6 +769,31 @@
     22,
     23,
     24,
+    25
+   ],
+   "study": [
+    "grafana-docs",
+    "metabase-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with data exploration tools like Grafana, Metabase, PowerBI or similar",
+   "short": "쌓은 데이터를 대시보드로 열어 보고, 플랫폼 사용자가 스스로 보게 해 본 경험.",
+   "why": "같은 회사 다른 공고와 같은 줄에서 Jupyter 만 빠졌습니다[1][3]. 남은 셋은 모두 대시보드·보고서 도구라, 플랫폼 위 데이터를 **사용자가 스스로 꺼내 보게** 하는 쪽입니다 {추론}.",
+   "actually": {
+    "items": [
+     "**Grafana** — 시간에 따른 지표 대시보드와 경보. 플랫폼 자체의 지연·실패 감시에도 씁니다[22].",
+     "**Metabase** — SQL 을 모르는 사람도 질문을 만들어 보는 사내 BI 도구[23].",
+     "**Power BI** — 마이크로소프트의 보고서·대시보드 도구[25]."
+    ]
+   },
+   "how_far": "도구 이름보다 **레이크의 표 하나를 대시보드 도구에 붙이고, 느린 질문을 미리 집계한 표로 바꿔 본** 경험이면 됩니다 {추론}.",
+   "refs": [
+    1,
+    3,
+    22,
+    23,
     25
    ],
    "study": [
@@ -670,6 +864,31 @@
    "how_far": "'Some' 이라 화면 전문가일 필요는 없습니다. **표·필터·그래프가 있는 화면 하나**를 API 에 붙여 본 정도면 됩니다 {추론}.",
    "refs": [
     1,
+    4,
+    32,
+    33
+   ],
+   "study": [
+    "angular-docs",
+    "react-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Frontend experience in Angular, React, or similar JavaScript frameworks",
+   "short": "Angular·React 로 데이터를 보여 주는 화면을 만들어 본 경험 — 풀스택 자리라 '조금'이 빠졌다.",
+   "why": "같은 회사 다른 데이터 공고는 'Some front-end experience' 라고 적었지만[1], 이 공고는 직무 이름이 풀스택이고 '조금'이라는 말 없이 적었습니다[3]. 회사 사내 앱의 새 화면은 Angular 로 만든다고 했습니다[4].",
+   "actually": {
+    "items": [
+     "**플랫폼의 얼굴** — 사용자가 데이터를 등록하고 작업 상태를 보는 관리 화면이 필요합니다 {추론}.",
+     "**Angular** — 컴포넌트·라우팅·폼·HTTP 호출을 한 묶음으로 주는 웹 프레임워크[32].",
+     "**React** — 화면을 컴포넌트로 쪼개 상태에 따라 다시 그리는 라이브러리[33]."
+    ]
+   },
+   "how_far": "표·필터·그래프·폼이 있는 화면을 API 에 붙여 **혼자 배포까지** 해 본 정도면 됩니다 {추론}. 큰 페이지를 빠르게 그리는 법(페이지 나누기·가상 스크롤)까지 말할 수 있으면 더 좋습니다 {추론}.",
+   "refs": [
+    1,
+    3,
     4,
     32,
     33
@@ -1030,6 +1249,35 @@
    "url": "https://docs.delta.io/latest/optimizations-oss.html",
    "kind": "reference",
    "note": "작은 파일 합치기(compaction)·데이터 건너뛰기·Z-Order"
+  },
+  {
+   "n": 36,
+   "title": "Apache Spark · Performance Tuning (Spark SQL)",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "kind": "reference",
+   "note": "적응형 쿼리 실행(AQE) — 셔플 칸 합치기·쏠린 조인 나누기, 브로드캐스트 조인 문턱"
+  },
+  {
+   "n": 37,
+   "title": "Delta Lake 문서 · Best practices",
+   "url": "https://docs.delta.io/latest/best-practices.html",
+   "kind": "reference",
+   "note": "파티션 열 고르기(날짜처럼 자주 거르는 열, 값 종류가 너무 많은 열은 피함)·작은 파일 합치기"
+  },
+  {
+   "n": 36,
+   "title": "SpaceX Careers · Full Stack Software Engineer, Data (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8656465002?gh_jid=8656465002",
+   "kind": "posting",
+   "date": "2026-12-05",
+   "note": "같은 업무 틀의 레드먼드 풀스택 공고. 업무 첫 줄을 '사용자가 페타바이트 규모로 받고·처리하고·저장하고·조회하는 사내 데이터 플랫폼'으로 적었다"
+  },
+  {
+   "n": 37,
+   "title": "Apache Spark · Performance Tuning (Spark SQL)",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "kind": "reference",
+   "note": "캐시·셔플 파티션 수·적응형 쿼리 실행(AQE) — 파티션 합치기·쏠린 조인(skew join) 쪼개기"
   }
  ],
  "caveat": "스페이스X 는 이 데이터 팀의 구성·도구·다루는 기밀 데이터를 공개하지 않았고, 팀 발표 영상도 찾지 못해 받은 영상이 없습니다. 회사 근거는 이 공고와 같은 틀의 인가 없는 공고·레드먼드 공고, 그리고 2021년 Stack Overflow 블로그의 스페이스X 응용 소프트웨어 조직 인터뷰입니다 — 5년 전 글이라 지금 기술 묶음은 달라졌을 수 있습니다. 흐르는 데이터 처리·저장소·통계의 구체적 방법은 Kafka·Flink·Spark·HBase·Delta Lake 공식 문서와 NIST 통계 안내서로 '보통 이런 것'을 보였습니다. 예제의 기록·숫자는 가상이고, 용량 어림의 기록 빈도·크기는 가정입니다.",
@@ -1341,6 +1589,28 @@
    "level": "실무",
    "url": "https://docs.delta.io/latest/optimizations-oss.html",
    "why": "페타바이트 데이터 플랫폼 줄을 위해 — 작은 파일 합치기·데이터 건너뛰기로 '덜 읽게' 만드는 법을 익힌다."
+  },
+  {
+   "id": "spark-tuning",
+   "title": "Performance Tuning",
+   "by": "Apache Spark 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://spark.apache.org/docs/latest/sql-performance-tuning.html",
+   "why": "우대 줄의 '최적화' — 셔플 칸 수, 쏠린 조인(skew) 나누기, 작은 표 브로드캐스트를 공식 설정 이름으로 익힌다."
+  },
+  {
+   "id": "delta-best",
+   "title": "Delta Lake Best practices",
+   "by": "Delta Lake 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.delta.io/latest/best-practices.html",
+   "why": "페타바이트 규모로 '조회'하게 하는 첫걸음 — 어떤 열로 파티션을 나누고 작은 파일을 어떻게 합치나."
   }
  ],
  "study_path": [
@@ -1457,6 +1727,14 @@
     "basis": "공고 · 2026년",
     "peer": true,
     "note": "같은 회사 다른 인가 자리. 막대는 하한 [35]"
+   },
+   {
+    "label": "같은 틀 풀스택 데이터 공고 (레드먼드, 2026-12)",
+    "value": "L1 $125,000~$165,000 · L2 $145,000~$200,000",
+    "amount": 17188,
+    "basis": "공고 · 2026년",
+    "peer": true,
+    "note": "Full Stack Software Engineer, Data (Starlink). 막대는 L1 하한 [36]"
    }
   ],
   "how": "캘리포니아는 직원 15명 이상 고용주에게 공고에 급여 범위를 적게 한다 [12]. 기본급 외에 주식·장기 현금 보상·재량 보너스 대상이 될 수 '있다'고만 적혀 금액은 없다 [1]. 이 공고에는 다른 기밀 자리 공고에 있는 '인가 수당' 문구가 없어서 [1][35], 인가가 기본급 범위를 올려 주지는 않는다 — 수당이 따로 있는지는 처우 때 확인한다 {추론}. 스페이스X 전 직원 평균 급여 공시는 찾지 못했고, 한국 회사 연봉과는 기준이 달라 견주지 않았다."
