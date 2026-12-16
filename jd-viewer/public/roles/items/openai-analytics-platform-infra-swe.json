@@ -1,0 +1,939 @@
+{
+  "id": "openai-analytics-platform-infra-swe",
+  "company": "OpenAI",
+  "role": "Software Engineer, Infrastructure - Analytics Platform",
+  "team": "Platform Analytics · 연구 분석 플랫폼(Neptune)",
+  "jobs": [
+    "ats-ashby:OpenAI:e44bfa94-0b82-4d0c-b224-02155b76eea9"
+  ],
+  "researched_at": "2026-12-16",
+  "tldr": {
+    "what": "OpenAI 연구자들이 학습 중인 모델의 지표(손실·정확도 곡선)와 샘플·트레이스·평가 결과를 **받아 쌓고 빨리 찾아 보여 주는 시스템**을 만들고 운영합니다. 공고는 CacheHouse 같은 플랫폼 하나를 설계부터 사용자 정착까지 맡을 사람을 찾는다고 적었습니다.[1]",
+    "env": "중심 도구는 OpenAI가 2025년 12월 인수를 발표한 실험 추적 도구 Neptune입니다.[3] 사전학습·후속 학습·강화학습의 지표를 받아 보여 주고, 연구자 수백 명이 매일 실험을 비교하는 데 씁니다.[1] 같은 회사 로그 플랫폼은 하루 페타바이트를 ClickHouse(열 단위로 저장하는 분석용 DB)에 넣는다고 발표했습니다.[6][7]",
+    "oneline": "연구자용 '실험 계기판'의 엔진을 만드는 인프라 개발자. 화면보다 **수집·저장 배치·질의 속도·장애**를 자료구조 수준까지 내려가 다루는 자리입니다."
+  },
+  "lines": [
+    {
+      "section": "task",
+      "quote": "Own critical systems across architecture, implementation, integrations, deployment, monitoring, adoption, and whatever else is required to make them useful.",
+      "short": "시스템 하나를 설계·구현·배포·감시에 '연구자가 실제로 쓰게 되기'까지 통째로 맡는 일.",
+      "why": "공고는 CacheHouse 같은 플랫폼을 맡아 기술 방향·데이터 모델·저장 구조를 정하고, 연구 대시보드 여러 개에 붙이고, 엔지니어 한두 명을 이끄는 것을 예로 들었습니다.[1] 팀은 연구마다 따로 만들어 주는 컨설팅 팀이 아니라 공통 기반을 만드는 팀이라고 밝혔습니다.[1]",
+      "actually": {
+        "intro": "'끝까지 맡는다'는 보통 이런 단계를 뜻합니다. 내부 절차는 공개되지 않았습니다.{추론}",
+        "items": [
+          "**문제 정하기** — 연구자가 무엇을 못 하고 있나(예: 실험 수천 개 비교가 느리다)를 한 문장으로 적는다.{추론}",
+          "**설계 문서** — 데이터 모델·저장 형식·질의 경로와 버린 대안을 적고 검토를 받는다.{추론}",
+          "**연동** — 기존 대시보드·API·학습 코드의 기록 라이브러리에 붙인다. Neptune도 학습 코드가 파이썬 SDK로 지표를 보내는 구조다.[4]",
+          "**배포·감시** — 단계적으로 켜고, 지연·오류·적재 밀림을 지표로 본다.[24]",
+          "**정착(adoption)** — 실제로 몇 팀이 옮겨 왔나, 옛 경로를 언제 끄나까지가 일이다.{추론}"
+        ]
+      },
+      "how_far": "무엇을 만들지는 연구자 요구에서 나오지만, **어떻게 만들고 언제 '됐다'고 볼지는 이 자리가 정합니다**.[1] 경력직 자리라 '큰 일을 이끄는 법'을 여기서 배우는 것이 아니라고 공고가 못 박았습니다.[1]",
+      "refs": [1, 4, 24],
+      "study": ["sre-book", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Design, build, and operate the ingestion, storage, retrieval, and query systems behind research analytics at OpenAI.",
+      "short": "지표를 받고(수집)·쌓고(저장)·꺼내고(조회)·묻는(질의) 네 겹을 만들고 돌리는 일.",
+      "why": "Neptune은 학습에서 나온 지표를 대량으로 받아 저장하고 질의·시각화하는 시스템이고, 연구자 수백 명이 매일 씁니다.[1] OpenAI는 인수 발표에서 Neptune을 학습 스택 깊이 넣어 모델이 배우는 과정을 더 잘 보려 한다고 밝혔습니다.[3]",
+      "actually": {
+        "items": [
+          "**수집** — 학습 작업 수천 개가 단계(step)마다 지표를 보낸다. Neptune SDK는 지표를 step 번호와 함께 기록하고, 여러 프로세스가 한 실행(run)에 같이 쓸 수 있다.[4]",
+          "**저장** — 열 단위 저장 DB에 정렬 키(예: 실행 → 지표 이름 → step)를 정해 넣는다. ClickHouse의 MergeTree는 정렬 키 순서로 데이터를 묶어 저장한다.[13]",
+          "**조회** — '실행 A의 손실 곡선' 같은 좁은 조회는 정렬 키와 건너뛰기 인덱스로 읽을 블록을 줄인다.[8]",
+          "**질의** — '실험 300개의 마지막 정확도를 설정값별로 묶기' 같은 넓은 집계는 미리 계산(구체화 뷰)해 둘 수 있다.[12]",
+          "**보관 등급** — OpenAI 로그 플랫폼은 질의의 80%가 최근 이틀 데이터라 그것만 디스크에 두고 나머지는 블롭 저장소로 보낸다고 발표했습니다.[7]"
+        ]
+      },
+      "flows": [
+        {
+          "caption": "지표 한 점이 화면에 뜨기까지 — 이 자리는 전 구간을 맡는다[1]",
+          "steps": ["학습 코드 SDK", "수집 API·버퍼", "열 저장 DB(디스크)", "오래된 것은 블롭 저장소", "질의 서버·캐시", "대시보드·에이전트"]
+        }
+      ],
+      "mine_from": 1,
+      "how_far": "네 겹 모두 이 팀 몫입니다.[1] 학습 코드 자체나 GPU 클러스터는 다른 팀이 맡고, 여기서는 **그 코드가 부르는 기록 라이브러리와 그 뒤**를 맡는다고 보는 것이 자연스럽습니다.{추론}",
+      "refs": [1, 3, 4, 7, 8, 12, 13],
+      "study": ["openai-neptune", "ddia-ko", "ch-mergetree"]
+    },
+    {
+      "section": "task",
+      "quote": "Build platforms for analyzing both structured metrics and unstructured research data, including samples, traces, evaluation results, and model-behavior data.",
+      "short": "숫자 지표뿐 아니라 모델 출력 샘플·트레이스·평가 결과 같은 '글 덩어리'도 분석하게 만든다.",
+      "why": "공고는 팀 범위가 지표보다 넓어서 샘플·트레이스·평가 결과를 대시보드·API·에이전트로 분석하게 돕는다고 적었습니다.[1] 연구자가 묻는 것은 숫자가 왜 그렇게 나왔나이므로 숫자와 그 숫자를 만든 출력이 이어져야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**구조화 지표** — (실행, step, 이름, 값) 네 칸. 줄 수는 많지만 모양이 일정하다.{추론}",
+          "**샘플** — 같은 질문에 모델이 낸 답 글. 길이가 제각각이고 글 검색이 필요하다.{추론}",
+          "**트레이스** — 한 번의 처리 안에서 일어난 단계들의 나무. OpenAI Agents SDK의 트레이스는 trace_id 아래 시작·끝 시각과 부모 id를 가진 span(구간)들로 이뤄진다.[17]",
+          "**평가 결과** — 평가 묶음마다 문항별 채점. OpenAI의 공개 평가 도구 evals는 평가를 데이터(JSON)와 설정(YAML)으로 적는다.[18]",
+          "**잇기** — 지표 곡선의 한 점을 누르면 그 step의 샘플·평가 문항으로 내려가게 같은 키(실행·step)를 공유한다.{추론}"
+        ]
+      },
+      "how_far": "모양이 다른 데이터를 한 저장소에 억지로 넣을지, 따로 두고 키로 이을지가 이 줄의 핵심 판단입니다.{추론} 평가 문항을 만드는 일은 연구자 몫이고, 개발자는 **결과를 싣고 찾게 하는 부분**을 맡습니다.{추론}",
+      "refs": [1, 17, 18],
+      "study": ["agents-tracing", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Reason below typical service abstractions about algorithms, data structures, concurrency, storage layout, distributed systems, query performance, and failure modes.",
+      "short": "API 한 겹 아래 — 자료구조·동시성·디스크 배치·장애 모양까지 내려가 원인을 따지는 일.",
+      "why": "OpenAI 로그 플랫폼 엔지니어는 2025년 3월 이미지 생성 출시 날 로그가 하룻밤에 50% 늘어 CPU 여유가 사라졌을 때, ClickHouse를 직접 프로파일링해 CPU 시간의 절반 넘게가 블룸 필터(값이 '확실히 없음'을 빠르게 알려 주는 비트 배열) 만들기에 쓰인다는 것을 찾았다고 발표했습니다.[7] 원인은 넣을 때마다 배열 크기로 나누는 나눗셈 한 줄이었고, 곱셈과 비트 시프트로 바꿔 CPU 사용을 약 40% 줄인 뒤 오픈소스에 올렸다고 합니다.[6][7]",
+      "actually": {
+        "items": [
+          "**알고리즘·자료구조** — 블룸 필터의 비트 수·해시 수가 거짓 양성(없는데 있다고 하는 비율)을 정한다. ClickHouse는 거짓 양성률 기본값을 0.025로 둔다.[8]",
+          "**CPU 명령 수준** — 같은 수로 계속 나눈다면 미리 '마법의 수'를 구해 곱셈+시프트로 바꿀 수 있다. libdivide는 이 방식이 하드웨어 나눗셈보다 최대 10배쯤 빠르다고 밝힌다.[15]",
+          "**저장 배치** — 정렬 키가 질의 모양과 맞지 않으면 인덱스가 있어도 블록 대부분을 읽는다.[8]",
+          "**분산** — 질의를 모든 샤드로 보내는 방식은 샤드가 늘수록 한계가 온다. OpenAI 발표도 이것을 다음 과제로 꼽았다.[7][11]",
+          "**장애 모양** — 메모리 부족 오류, 복제 지연이 같이 나타났다.[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "나눗셈을 곱셈+시프트로 — 결과가 정말 같은가",
+          "body": "배열 크기(가상 1,000,003)로 나누는 대신 미리 구한 수를 곱하고 오른쪽으로 민다. 32비트 해시 백만 개에서 몫·나머지가 하나도 안 틀렸다(직접 돌린 출력). 실제 ClickHouse 수정 코드와 같은 코드가 아니라 원리만 보인다.{추론}",
+          "lang": "python",
+          "code": "import math, random\nd = 1_000_003                      # bit array size (made up)\ns = 32 + math.ceil(math.log2(d))\nm = -(-(1 << s) // d)              # magic number, computed once\nrandom.seed(7)\nbad = 0\nfor _ in range(1_000_000):\n    h = random.getrandbits(32)\n    q = (h * m) >> s               # multiply + shift instead of divide\n    if q != h // d or h - q * d != h % d:\n        bad += 1\nprint(\"shift\", s, \"magic\", m)\nprint(\"mismatches in 1,000,000 hashes:\", bad)",
+          "output": "shift 52 magic 4503586117\nmismatches in 1,000,000 hashes: 0"
+        }
+      ],
+      "how_far": "모든 것을 직접 짤 필요는 없지만, **느린 곳을 프로파일러로 찾아 그 이유를 자료구조·명령 수준에서 설명**할 수 있어야 합니다.[1][7] 프로파일 결과를 읽는 기본 도구는 플레임 그래프(넓을수록 CPU를 오래 쓴 함수)입니다.[20]",
+      "level": {
+        "basic": "해시·비트 배열·나눗셈 비용을 말로 설명한다",
+        "work": "perf·플레임 그래프로 병목 함수를 찾고 고쳐 전후를 잰다",
+        "team": "오픈소스 DB 코드까지 내려가 고치고 상류에 올린다[7]"
+      },
+      "refs": [1, 6, 7, 8, 11, 15, 20],
+      "study": ["openai-clickhouse-talk", "sysperf", "database-internals"]
+    },
+    {
+      "section": "task",
+      "quote": "Make architectural tradeoffs across ingestion-time processing, data models, storage formats, indexing, query execution, caching, and visualization performance.",
+      "short": "넣을 때 미리 계산할지, 물을 때 계산할지 — 저장·인덱스·캐시·그래프 속도를 저울질하는 일.",
+      "why": "OpenAI 로그 팀은 인덱스를 질의를 빠르게 하는 것은 켜고 적재를 느리게 하는 것은 끌 수 있는 유연함을 ClickHouse를 고른 이유로 들었습니다.[6][7] 같은 저울질이 연구 지표 플랫폼에도 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**적재 시점 처리** — 구체화 뷰는 들어오는 블록마다 질의를 돌려 결과 표에 쌓는 '방아쇠'다. 문서 예시는 질의가 0.133초에서 0.004초로 줄었다.[12] 대신 적재가 무거워진다.{추론}",
+          "**인덱스** — 블룸 필터 인덱스는 거짓 양성률을 낮출수록 비트가 늘어 저장·적재 비용이 커진다.[8]",
+          "**캐시** — 자주 여는 대시보드 결과를 저장해 둔다. 공고가 말한 CacheHouse가 무엇인지는 공개되지 않았다.{추론}",
+          "**시각화 성능** — 점 백만 개짜리 곡선을 브라우저에 그대로 보내지 않고 구간마다 줄여 보낸다. 줄이는 방법에 따라 튀는 점이 사라질 수 있다.{추론}"
+        ]
+      },
+      "examples": [
+        {
+          "title": "블룸 필터 — 비트를 얼마나 쓰면 얼마나 덜 틀리나",
+          "body": "한 블록 32,768줄(그래뉼 4개 × 8,192줄)에 값마다 비트를 몇 개 줄지 바꿔 본 표준 공식 계산. 비트를 두 배로 늘리면 거짓 양성이 수십 배 준다(직접 돌린 출력). 그래뉼 크기는 ClickHouse 문서의 예시 값이다.[8]",
+          "lang": "python",
+          "code": "import math\ndef fp(bits, k, n):\n    return (1 - math.exp(-k * n / bits)) ** k\nn = 8192 * 4\nfor bpi in (4, 8, 10, 16):\n    bits = bpi * n\n    k = max(1, round(bits / n * math.log(2)))\n    print(f\"{bpi:>2} bits/item  k={k}  false positive {fp(bits, k, n):.3%}\")",
+          "output": " 4 bits/item  k=3  false positive 14.689%\n 8 bits/item  k=6  false positive 2.158%\n10 bits/item  k=7  false positive 0.819%\n16 bits/item  k=11  false positive 0.046%"
+        },
+        {
+          "title": "점 백만 개를 천 개로 — 튀는 점을 지키나",
+          "body": "가상의 손실 곡선에 한 점짜리 급등(9.5)을 넣었다. 천 번째마다 하나 고르면 급등이 사라지고, 구간마다 최솟값·최댓값을 보내면(2,000점) 남는다(직접 돌린 출력). 연구자는 바로 그 급등을 보려고 곡선을 연다.{추론}",
+          "lang": "python",
+          "code": "import math, random\nrandom.seed(1)\nN = 1_000_000\nys = [3.0 * math.exp(-i / 200_000) + random.gauss(0, 0.02) for i in range(N)]\nys[640_123] = 9.5                   # one loss spike\ndef bucket_minmax(ys, buckets):\n    size = len(ys) // buckets\n    return [(min(ys[b*size:(b+1)*size]), max(ys[b*size:(b+1)*size])) for b in range(buckets)]\nnth = ys[:: N // 1000]\nmm = bucket_minmax(ys, 1000)\nprint(\"points sent: every_nth\", len(nth), \"| min/max\", 2 * len(mm))\nprint(\"spike visible? every_nth:\", max(nth) > 5, \"| min/max:\", max(hi for _, hi in mm) > 5)",
+          "output": "points sent: every_nth 1000 | min/max 2000\nspike visible? every_nth: False | min/max: True"
+        }
+      ],
+      "how_far": "정답이 정해진 선택이 아니라, **'이 질의가 몇 번 오고 얼마나 빨라야 하나'를 숫자로 대고 고른 이유를 설계 문서에 남기는 것**까지가 일입니다.{추론}",
+      "refs": [6, 7, 8, 12],
+      "study": ["ch-skip-index", "ch-mv", "ddia-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Work directly with researchers to understand what they are trying to learn, ask the right questions, and challenge a requested solution when a simpler or more effective approach exists.",
+      "short": "연구자가 '이 기능 만들어 줘' 하면, 진짜 알고 싶은 게 뭔지 묻고 더 쉬운 길을 제안하는 일.",
+      "why": "공고는 사용자가 실제로 이루려는 것과 제안된 기능을 가려내라고 적었습니다.[1] Neptune이 OpenAI와 함께 만든 것도 연구자가 실행 수천 개를 비교하고 층(layer)별 지표를 보며 문제를 찾게 하는 도구였습니다.[3]",
+      "actually": {
+        "intro": "가상의 대화 예입니다.{추론}",
+        "items": [
+          "**요청** — '실험 500개 손실 곡선을 한 화면에 다 그려 주세요.'",
+          "**되묻기** — '무엇을 찾으려고요?' → '학습률이 큰 실험만 중간에 튀는지 보고 싶어요.'",
+          "**더 쉬운 답** — 곡선 500개 대신 '급등이 있었던 실행'을 학습률별로 세는 표 하나와, 누르면 그 곡선만 여는 화면.",
+          "**Neptune의 fork** — 실행을 어느 step에서 갈라 새 실행으로 이어 갈 수 있어 '같은 실험의 다른 갈래'를 비교한다.[5] 연구자 질문이 이런 구조를 요구하는지 먼저 확인한다.{추론}"
+        ]
+      },
+      "how_far": "연구 질문 자체를 정하는 것은 연구자입니다. 개발자는 **그 질문을 데이터 모델과 화면으로 옮기는 방법**에서 반대 의견을 낼 수 있어야 합니다.[1]",
+      "refs": [1, 3, 5],
+      "study": ["openai-neptune"]
+    },
+    {
+      "section": "task",
+      "quote": "Recognize when several teams are solving the same problem and turn those patterns into shared infrastructure, APIs, platform components, or agent-driven workflows.",
+      "short": "여러 팀이 같은 문제를 따로 풀고 있으면, 그걸 공통 API·부품·에이전트 흐름으로 묶는 일.",
+      "why": "공고는 연구마다 따로 만들어 주지 않고 반복되는 문제를 여러 팀이 쓰는 기반으로 바꾸는 것이 팀의 방식이라고 적었습니다.[1] OpenAI 사내 데이터 에이전트 글은 사내 사용자 수천 명이 자연어로 데이터를 묻게 한 공통 도구를 소개했습니다.[23]",
+      "actually": {
+        "items": [
+          "**반복 찾기** — 세 팀이 각자 '평가 결과를 실행별로 모아 비교하는 스크립트'를 쓰고 있다면 공통 API 후보다.{추론}",
+          "**공통 부품** — 기록 SDK, 질의 API, 대시보드 부품처럼 한 번 만들어 여러 팀이 쓰는 것.{추론}",
+          "**에이전트 흐름** — SQL을 쓰는 DB는 AI 모델·에이전트도 다룰 수 있어 관측 도구에 에이전트를 붙이기 쉽다고 OpenAI 로그 팀이 말했다.[7] 사내 데이터 에이전트는 표 설명·계보·과거 질의를 맥락으로 쓴다.[23]"
+        ]
+      },
+      "how_far": "무엇을 공통으로 뺄지는 이 자리의 판단이 큽니다.[1] 다만 공고가 따로 경고하듯 **모든 일을 플랫폼 재작성으로 키우지 않는 것**도 같은 판단입니다.[1]",
+      "refs": [1, 7, 23],
+      "study": ["openai-data-agent", "agents-tracing"]
+    },
+    {
+      "section": "task",
+      "quote": "Write code, investigate production issues, make realistic estimates, guide other engineers, and think through testing, rollout, observability, and rollback.",
+      "short": "직접 코드 짜고, 장애 파고, 일정 어림하고, 후배 이끌고, 테스트·배포·되돌리기까지 챙기는 일.",
+      "why": "공고는 이 자리가 엔지니어 한두 명을 이끌면서도 직접 손을 쓰는 경력 엔지니어라고 적었습니다.[1] 연구자 수백 명이 매일 쓰는 시스템이라 잘못 배포하면 연구 전체가 멈춥니다.[1]",
+      "actually": {
+        "items": [
+          "**단계적 배포** — 일부 사용자·일부 샤드에 먼저 켜고 지표를 본 뒤 넓힌다.[24]",
+          "**되돌리기** — 저장 형식을 바꾸는 배포는 옛 형식으로 다시 읽을 수 있어야 되돌릴 수 있다.{추론}",
+          "**관측** — 적재 지연·질의 지연·오류율·복제 지연을 본다. OpenAI 로그 팀은 장애 때 서비스·클러스터·컨테이너별로 로그를 나눠 어디를 줄일지 찾았다.[7]",
+          "**장애 대응** — 질의 전용 복제본을 하나 더 띄워 비싼 질의가 적재를 방해하지 않게 했다.[7]",
+          "**어림** — '이 기능 두 주'를 말하려면 데이터 크기·질의량을 먼저 잰다.{추론}"
+        ]
+      },
+      "how_far": "운영까지 이 자리 몫입니다.[1] 대기 순번(on-call) 여부는 공고에 없습니다.{추론}",
+      "refs": [1, 7, 24],
+      "study": ["sre-book", "obs-ko"]
+    },
+    {
+      "section": "task",
+      "quote": "Keep solutions as simple as the problem allows. Introduce complexity only when correctness, scale, latency, or reliability genuinely require it, and address the largest bottleneck first.",
+      "short": "필요한 만큼만 복잡하게 — 정확성·규모·지연·안정성이 요구할 때만, 가장 큰 병목부터.",
+      "why": "OpenAI 로그 팀의 장애 대응이 좋은 예입니다 — 큰 재설계가 아니라 프로파일에서 가장 위에 뜬 함수 하나의 한 줄을 고쳐 CPU를 약 40% 줄였습니다.[7]",
+      "actually": {
+        "items": [
+          "**먼저 잰다** — 어디서 시간이 가는지 프로파일로 본다. 플레임 그래프에서 가장 넓은 칸이 먼저다.[20]",
+          "**가장 큰 것 하나** — CPU의 절반 넘게를 먹는 함수가 있으면 나머지는 나중이다.[7]",
+          "**복잡함의 값** — 새 캐시 층·새 저장소는 운영할 것이 하나 더 는다는 뜻이다.{추론}",
+          "**복잡해도 될 때** — 지금 구조로는 정확한 답이 안 나오거나, 규모·지연 목표를 숫자로 못 맞출 때.[1]"
+        ]
+      },
+      "how_far": "면접에서 '왜 더 단순한 방법을 안 썼나'에 숫자로 답할 수 있으면 됩니다.{추론}",
+      "refs": [1, 7, 20],
+      "study": ["openai-clickhouse-talk", "sysperf"]
+    },
+    {
+      "section": "task",
+      "quote": "WHY THIS WORK MATTERS",
+      "short": "분석이 느리거나 새 질문을 못 담으면 연구도 같이 느려진다 — 이 팀 일이 그 속도를 정한다.",
+      "why": "공고는 연구자가 학습·평가 전반에서 모델 품질과 행동을 믿을 만하게 이해해야 하고, 분석이 느리거나 멈추면 연구도 느려진다고 적었습니다.[1] 지연·안정성·재사용 기능의 개선은 연구자 수백 명에게 겹겹이 돌아간다고 했습니다.[1]",
+      "actually": {
+        "items": [
+          "**원재료 → 이해** — 지표·샘플·트레이스·모델 출력에서 쓸 만한 결론으로 가는 길을 짧게 만든다.[1]",
+          "**곱해지는 효과** — 대시보드 한 화면이 5초 빨라지면 하루 수백 명 × 수십 번이 빨라진다.{추론}"
+        ]
+      },
+      "how_far": "공고 맨 끝의 설명 단락입니다. 요건이 아니라 이 자리가 왜 있는지를 밝힌 것입니다.[1]",
+      "refs": [1]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have owned a critical distributed system or research platform end to end and can explain how you took it from an ambiguous problem to reliable production adoption.",
+      "short": "모호한 문제에서 시작해 실제로 쓰이는 분산 시스템을 끝까지 맡아 본 경험과 그 이야기.",
+      "why": "공고는 배울 것이 OpenAI의 기술 스택과 연구 문제여야지, 복잡한 일을 이끄는 법이어서는 안 된다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**이야기의 뼈대** — 처음 문제(누가 무엇을 못 했나) → 고른 설계와 버린 대안 → 첫 배포에서 깨진 것 → 사용자가 늘어난 숫자.{추론}",
+          "**'신뢰할 수 있는'의 증거** — 가용성·지연 목표와 실제 값, 장애 뒤 고친 것.{추론}"
+        ]
+      },
+      "how_far": "회사 규모는 상관없지만 **본인이 설계 결정을 내린 시스템**이어야 합니다.{추론} 사내 연구 플랫폼도 공고가 '연구 플랫폼'이라고 같이 적었습니다.[1]",
+      "refs": [1],
+      "study": ["ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have experience with high performing programing languages (Rust or C++), including performance profiling, concurrency, async execution, memory behavior, serialization, I/O, networking, and failure analysis.",
+      "short": "Rust 나 C++ 로 성능을 재고·동시성·비동기·메모리·직렬화·입출력까지 다뤄 본 경험.",
+      "why": "ClickHouse는 C++로 쓰였고, OpenAI 로그 팀은 그 C++ 코드를 직접 고쳐 장애를 넘겼습니다.[6][7] 수집 서버처럼 초당 많은 요청을 받는 부분은 메모리·동시성을 직접 다루는 언어가 유리합니다.{추론}",
+      "actually": {
+        "items": [
+          "**프로파일링** — perf로 샘플을 뜨고 플레임 그래프로 본다.[20]",
+          "**비동기 실행** — Rust에서는 보통 Tokio 런타임을 쓴다. 크기가 정해진 채널은 꽉 차면 보내는 쪽이 기다린다.[16]",
+          "**메모리 동작** — 버퍼가 끝없이 커지지 않게 상한을 둔다. Tokio 문서는 상한 없는 대기열이 결국 메모리를 다 쓴다고 경고한다.[16]",
+          "**직렬화·입출력** — 지표 묶음을 어떤 형식으로 보내고 디스크에 어떻게 쓰나가 처리량을 정한다.{추론}"
+        ]
+      },
+      "how_far": "둘 중 하나면 됩니다(공고는 'Rust 또는 C++').[1] 문법보다 **'왜 느린지 재서 설명'**하는 경험이 요건의 중심입니다.[1]",
+      "level": {
+        "basic": "소유권·참조(Rust) 또는 RAII·스마트 포인터(C++)를 설명한다",
+        "work": "비동기 서버를 만들고 프로파일러로 병목을 찾아 고쳐 본다",
+        "team": "DB 엔진 같은 큰 C++/Rust 코드베이스에서 성능 수정을 낸다[7]"
+      },
+      "refs": [1, 6, 7, 16, 20],
+      "study": ["rust-book-ko", "tokio-tutorial", "rust-perf-book", "rust-atomics"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring deep expertise in at least one relevant area such as distributed databases, storage engines, analytics systems, telemetry, logging, search, ingestion, or query execution.",
+      "short": "분산 DB·저장 엔진·분석 시스템·로그·검색·수집·질의 실행 중 하나는 깊게 아는 사람.",
+      "why": "이 팀의 일이 수집·저장·조회·질의 네 겹이고[1], 그중 어느 한 겹이라도 깊게 알아야 나머지를 같은 깊이로 따라갈 수 있습니다.{추론}",
+      "actually": {
+        "items": [
+          "**저장 엔진** — 정렬된 묶음을 쓰고 뒤에서 합치는(merge) 구조. ClickHouse MergeTree가 그런 예다.[13]",
+          "**분석 시스템** — 열 단위 저장, 건너뛰기 인덱스.[8]",
+          "**로그·텔레메트리** — OpenAI 로그 팀은 모든 머신의 Fluent Bit이 컨테이너 로그를 ClickHouse로 보낸다고 발표했다.[7]",
+          "**질의 실행** — 분산 표는 질의를 샤드마다 보내고 결과를 합친다.[11]"
+        ]
+      },
+      "how_far": "'최소 하나'라고 적었습니다.[1] 전부가 아니라 **하나를 내부 구조까지** 설명할 수 있으면 됩니다.[1]",
+      "refs": [1, 7, 8, 11, 13],
+      "study": ["database-internals", "ddia-ko"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Can reason carefully about partitioning, replication, consistency, retries, backpressure, event lineage, duplicate or delayed data, overload, migrations, and failure isolation.",
+      "short": "샤드 나누기·복제·일관성·재시도·역압·중복/지연 데이터·과부하·이관·장애 격리를 따지는 힘.",
+      "why": "OpenAI 로그 클러스터는 샤드 90개 × 복제 2개로 돌았고, 과부하 때 복제 지연과 메모리 부족이 같이 왔습니다.[7] 학습 작업이 재시도하면 같은 지표가 두 번 오고, 네트워크가 늦으면 순서가 뒤바뀝니다.{추론}",
+      "actually": {
+        "items": [
+          "**샤드 나누기(partitioning)** — 샤드 키가 없으면 분산 표의 SELECT는 모든 샤드로 간다.[11] '한 실행의 곡선'을 한 샤드에서 끝내려면 실행 id로 나눈다.{추론}",
+          "**재시도와 중복** — ClickHouse는 같은 블록이 다시 오면 해시로 알아보고 버린다.[10] 정렬 키가 같은 줄을 합치는 ReplacingMergeTree는 합칠 때만 중복을 지우므로 FINAL 없이 세면 중복이 보인다.[9]",
+          "**역압(backpressure)** — 받는 쪽이 느리면 보내는 쪽을 늦춘다. 크기 정한 대기열이 기본 수단이다.[16]",
+          "**작은 쓰기 묶기** — 비동기 삽입은 작은 삽입을 메모리에 모았다가 크기·시간 문턱에서 한 번에 쓴다. 문서는 쓰기 완료를 기다리지 않는 설정을 '매우 위험'하다고 적었다.[14]",
+          "**장애 격리** — 비싼 질의 전용 복제본을 따로 둬 적재를 지킨다.[7]"
+        ]
+      },
+      "examples": [
+        {
+          "title": "샤드 키 — 한 실행을 물을 때 몇 샤드를 깨우나",
+          "body": "가상 실행 2,000개를 샤드 90개에 실행 id 해시로 나눴다. 실행 하나를 물으면 샤드 1개만, 키가 없으면 90개 전부를 깨운다. 해시로 나눠도 샤드마다 7~39개로 고르지 않다는 것도 보인다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "import zlib\nSHARDS = 90\nruns = [f\"run-{i}\" for i in range(2000)]\ndef shard_of(run_id):\n    return zlib.crc32(run_id.encode()) % SHARDS\nprint(\"shard key = run_id  -> shards touched:\", 1, \"(shard\", shard_of(\"run-1234\"), \")\")\nprint(\"no usable shard key -> shards touched:\", SHARDS)\ncounts = [0] * SHARDS\nfor r in runs:\n    counts[shard_of(r)] += 1\nprint(\"runs per shard  min\", min(counts), \"max\", max(counts), \"avg\", round(len(runs) / SHARDS, 1))",
+          "output": "shard key = run_id  -> shards touched: 1 (shard 64 )\nno usable shard key -> shards touched: 90\nruns per shard  min 7 max 39 avg 22.2"
+        },
+        {
+          "title": "재시도 중복과 늦게 온 점",
+          "body": "같은 묶음이 재시도로 두 번 오고, step 102가 103보다 늦게 왔다. 쓰기 id로 한 번만 받고 step으로 정렬하면 4줄이 순서대로 남는다(직접 돌린 출력).",
+          "lang": "python",
+          "code": "rows = [\n    (\"run-7\", 100, \"loss\", 2.31, \"w1\"),\n    (\"run-7\", 101, \"loss\", 2.29, \"w2\"),\n    (\"run-7\", 101, \"loss\", 2.29, \"w2\"),   # retried\n    (\"run-7\", 103, \"loss\", 2.20, \"w4\"),\n    (\"run-7\", 102, \"loss\", 2.25, \"w3\"),   # late\n]\nseen, clean = set(), {}\nfor run, step, metric, val, wid in rows:\n    if wid in seen:\n        continue\n    seen.add(wid)\n    clean[(run, step, metric)] = val\nprint(\"rows stored naively:\", len(rows))\nprint(\"after dedup:\", len(clean))\nprint(\"ordered by step:\", [k[1] for k in sorted(clean)])",
+          "output": "rows stored naively: 5\nafter dedup: 4\nordered by step: [100, 101, 102, 103]"
+        },
+        {
+          "title": "역압 — 대기열에 상한을 두면",
+          "body": "학습 쪽이 지표 묶음 200개를 빠르게 내보내고 저장 쪽이 느릴 때, 상한 없는 대기열은 200개가 다 메모리에 쌓이고 상한 16이면 16개에서 멈춘다(보내는 쪽이 기다린다, 직접 돌린 출력).",
+          "lang": "python",
+          "code": "import asyncio\nasync def main(maxsize):\n    q = asyncio.Queue(maxsize=maxsize)\n    peak = 0\n    async def producer():\n        nonlocal peak\n        for i in range(200):\n            await q.put(i)            # blocks when full\n            peak = max(peak, q.qsize())\n        await q.put(None)\n    async def consumer():\n        while (x := await q.get()) is not None:\n            await asyncio.sleep(0.002)\n    await asyncio.gather(producer(), consumer())\n    label = \"unbounded\" if maxsize == 0 else f\"bounded({maxsize})\"\n    print(f\"{label:<12} peak queued in memory: {peak:>3}\")\nasyncio.run(main(0))\nasyncio.run(main(16))",
+          "output": "unbounded    peak queued in memory: 200\nbounded(16)  peak queued in memory:  16"
+        }
+      ],
+      "how_far": "열 가지를 다 겪어 볼 필요는 없지만, 면접에서 **'재시도하면 몇 줄이 남나', '한 샤드가 죽으면 무엇이 안 보이나'**를 그려서 답할 수 있어야 합니다.{추론}",
+      "refs": [7, 9, 10, 11, 14, 16],
+      "study": ["ddia-ko", "ch-dedup", "tokio-tutorial"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have experience with ClickHouse or similar OLAP, columnar, time-series, or high-throughput analytical systems. Direct ClickHouse experience is helpful but not required.",
+      "short": "ClickHouse 나 비슷한 열 저장 분석 DB·시계열 DB 경험 — ClickHouse 자체는 있으면 좋은 정도.",
+      "why": "OpenAI는 ClickHouse를 오픈소스라 코드를 직접 볼 수 있고, 수평 확장이 되고, 인덱스를 켜고 끌 수 있고, SQL이라 에이전트도 쓸 수 있어서 골랐다고 밝혔습니다.[6][7]",
+      "actually": {
+        "items": [
+          "**OLAP(분석 처리)** — 많은 줄을 몇 개 칸만 읽어 집계한다. 열 단위 저장이 유리하다.{추론}",
+          "**MergeTree** — 정렬 키 순으로 쓰고 뒤에서 합친다. TTL 규칙으로 오래된 부분을 다른 디스크·볼륨으로 옮길 수 있다.[13]",
+          "**건너뛰기 인덱스** — 블록마다 요약을 둬 '여기에는 없다'를 빨리 안다.[8]",
+          "**국내 사례** — 토스증권은 ClickHouse로 랭킹 서비스 구조를 바꾼 경험을 발표했다.[25]"
+        ]
+      },
+      "how_far": "ClickHouse는 필수가 아닙니다.[1] Druid·Pinot·시계열 DB 등 **열 저장 분석 DB 하나의 정렬·인덱스·합치기를 설명**할 수 있으면 됩니다.{추론}",
+      "refs": [1, 6, 7, 8, 13, 25],
+      "study": ["ch-mergetree", "ch-skip-index", "toss-clickhouse"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Bring strong computer science fundamentals and algorithmic reasoning. Competitive-programming experience is welcome but not required.",
+      "short": "자료구조·알고리즘 기본기 — 경시 프로그래밍 경력은 환영하지만 필수는 아님.",
+      "why": "블룸 필터 한 줄이 CPU 절반을 먹는 것을 알아본 것도, 나눗셈을 곱셈으로 바꾼 것도 기본기에서 나왔습니다.[7]",
+      "actually": {
+        "items": [
+          "**확률적 자료구조** — 블룸 필터 거짓 양성 계산.[8]",
+          "**비용 감각** — 나눗셈 명령이 덧셈·비트 연산보다 훨씬 느리다는 것.[7][15]",
+          "**해시·정렬·병합** — 저장 엔진의 기본 동작이다.[13]"
+        ]
+      },
+      "how_far": "대회 실력이 아니라 **실제 시스템에서 복잡도·상수 비용을 따지는 힘**이 요건입니다.[1]",
+      "refs": [1, 7, 8, 13, 15],
+      "study": ["database-internals"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Already use coding agents regularly and have opinions about how AI tools change software development, product interfaces, and engineering leverage.",
+      "short": "코딩 에이전트를 이미 일상으로 쓰고, AI 도구가 개발 방식을 어떻게 바꾸는지 자기 의견이 있는 사람.",
+      "why": "OpenAI는 사내 보안·제품·프론트엔드·API·인프라 팀이 Codex를 써서 낯선 코드를 읽고, 여러 파일을 고치고, 반복되는 비싼 DB 호출을 찾는다고 밝혔습니다.[19] 이 팀도 분석을 점점 에이전트 흐름으로 제공한다고 적었습니다.[1]",
+      "actually": {
+        "items": [
+          "**개발 도구로서** — 장애 때 데이터 흐름을 따라가고, 큰 모듈을 쪼개고 테스트를 만든다.[19]",
+          "**제품 화면으로서** — 연구자가 대시보드 대신 에이전트에게 '어제 실험 중 손실이 튄 것'을 묻는다. 사내 데이터 에이전트가 그런 예다.[23]",
+          "**의견** — 어디서 맡기고 어디서 사람이 확인해야 하나를 자기 경험으로 말한다.{추론}"
+        ]
+      },
+      "how_far": "면접에서 '최근 에이전트로 한 일과 안 된 일'을 구체적으로 말할 수 있으면 됩니다.{추론}",
+      "refs": [1, 19, 23],
+      "study": ["openai-codex", "openai-data-agent"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Enjoy working directly with researchers and other highly technical users: understanding their constraints, debugging ambiguous problems, explaining tradeoffs, and closing the loop after shipping.",
+      "short": "연구자 같은 깐깐한 사용자와 직접 일하고, 배포 뒤 '잘 쓰고 있나'까지 확인하는 걸 즐기는 사람.",
+      "why": "팀은 연구자와 직접 일해 반복되는 문제를 찾아낸다고 밝혔습니다.[1] 사용자가 기술자라 '왜 이렇게 만들었나'에 근거를 대야 합니다.{추론}",
+      "actually": {
+        "items": [
+          "**제약 이해** — 실험 마감·GPU 예산·이미 쓰던 스크립트.{추론}",
+          "**모호한 문제** — '그래프가 이상해요'가 적재 지연인지, 줄이기(다운샘플)인지, 학습 버그인지 가린다.{추론}",
+          "**고리 닫기** — 배포 뒤 쓰는 사람에게 다시 묻고 사용량을 본다.{추론}"
+        ]
+      },
+      "how_far": "고객 응대 경험이 아니라 **기술 사용자와 설계 결정을 주고받은 경험**이 맞습니다.{추론}",
+      "refs": [1],
+      "study": ["openai-neptune"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Have the judgment to focus on the largest practical bottleneck rather than expanding every project into a complete platform rewrite.",
+      "short": "모든 일을 플랫폼 전면 재작성으로 키우지 않고, 지금 가장 큰 병목 하나에 집중하는 판단력.",
+      "why": "주요업무의 '가장 큰 병목부터'와 같은 말입니다.[1] OpenAI 로그 팀도 장애 때 재작성이 아니라 질의 복제본 추가·샘플링·한 줄 수정으로 넘겼습니다.[7]",
+      "actually": {
+        "items": [
+          "**재작성의 유혹** — '처음부터 다시 짜면 깔끔할 텐데'.{추론}",
+          "**현실** — 그동안 사용자는 옛 시스템을 쓰고, 두 벌을 운영한다.{추론}",
+          "**대안** — 가장 큰 병목 하나를 잡고 다시 잰다.[7]"
+        ]
+      },
+      "how_far": "면접에서 '하지 않기로 한 일'과 그 이유를 말할 수 있으면 됩니다.{추론}",
+      "refs": [1, 7],
+      "study": ["openai-clickhouse-talk"]
+    },
+    {
+      "section": "qualification",
+      "quote": "Are a strong engineer first. Clear communication and business judgment are non-negotiable, but your credibility comes from building and operating systems that work.",
+      "short": "말보다 먼저 '돌아가는 시스템을 만들고 운영해 본' 엔지니어 — 소통·판단은 기본값.",
+      "why": "공고는 직접 손을 쓰는 경력 엔지니어를 찾는다고 적었고, 신뢰는 실제로 돌아가는 시스템에서 나온다고 했습니다.[1]",
+      "actually": {
+        "items": [
+          "**증거** — 내가 만든 시스템의 사용자 수·지연·장애 기록.{추론}",
+          "**소통** — 설계 문서와 장애 회고를 남이 읽고 따라갈 수 있게 쓴다.{추론}"
+        ]
+      },
+      "how_far": "관리자 경로가 아니라 **개인 기여자(IC)로서의 경력**을 보는 줄입니다.{추론}",
+      "refs": [1],
+      "study": ["sre-book"]
+    }
+  ],
+  "fit": {
+    "good": [
+      "느린 질의를 보면 실행 계획과 프로파일부터 여는 사람[7]",
+      "연구자가 원하는 '진짜 질문'을 캐는 게 재미있는 사람[1]",
+      "Rust·C++로 성능을 잰 경험이 있는 데이터 인프라 개발자[1]",
+      "새로 짓기보다 가장 큰 병목 하나를 먼저 잡는 사람[1]"
+    ],
+    "hard": [
+      "신입·주니어 자리가 아니다 — 큰 시스템을 이끈 경험이 이미 있어야 한다고 공고가 밝혔다[1]",
+      "샌프란시스코 근무 — 우리 수집본에는 원격(Remote)으로 왔지만 회사 채용 페이지에는 원격 조건이 적혀 있지 않다[1][2]",
+      "모델을 만드는 연구 자리가 아니다 — 연구자를 돕는 인프라다[1]"
+    ]
+  },
+  "interview": [
+    {
+      "q": "학습 작업 수천 개가 step마다 지표를 보냅니다. 저장 정렬 키와 샤드 키를 어떻게 잡겠어요?",
+      "a": "업무② 수집·저장과 자격④ 샤드 나누기.[1][11][13]"
+    },
+    {
+      "q": "재시도로 같은 지표가 두 번 오고 순서가 뒤바뀌면, 곡선에 무엇이 보이고 어떻게 막나요?",
+      "a": "자격④ 중복·지연 데이터 — 삽입 중복 제거와 ReplacingMergeTree.[9][10]"
+    },
+    {
+      "q": "적재 CPU가 갑자기 꽉 찼습니다. 처음 한 시간에 무엇을 하겠어요?",
+      "a": "업무④·⑧ — 질의 전용 복제본, 샘플링, 프로파일링.[7]"
+    },
+    {
+      "q": "점 백만 개짜리 손실 곡선을 대시보드에 빨리 그리려면?",
+      "a": "업무⑤ 시각화 성능 — 줄이되 튀는 점을 지키는 방법.{추론}"
+    },
+    {
+      "q": "세 팀이 각자 평가 결과 비교 스크립트를 씁니다. 공통으로 뺄까요, 그냥 둘까요?",
+      "a": "업무⑦ 공통 기반과 자격⑨ 재작성으로 키우지 않는 판단.[1]"
+    }
+  ],
+  "sources": [
+    {
+      "n": 1,
+      "title": "OpenAI 채용 · Software Engineer, Infrastructure - Analytics Platform",
+      "url": "https://openai.com/careers/software-engineer-infrastructure-analytics-platform-san-francisco/",
+      "kind": "posting",
+      "date": "2026-12",
+      "note": "Platform Analytics 팀 · San Francisco — 팀 소개(Neptune, CacheHouse)·업무·자격·급여 $266K~$445K + 주식·이주 지원"
+    },
+    {
+      "n": 2,
+      "title": "OpenAI 채용(Ashby) · Software Engineer, Infrastructure - Analytics Platform",
+      "url": "https://jobs.ashbyhq.com/openai/e44bfa94-0b82-4d0c-b224-02155b76eea9",
+      "kind": "posting",
+      "note": "같은 공고의 지원 페이지. 우리 수집본의 근무지는 'San Francisco (Remote)'"
+    },
+    {
+      "n": 3,
+      "title": "OpenAI · OpenAI to acquire Neptune",
+      "url": "https://openai.com/index/openai-to-acquire-neptune/",
+      "kind": "company",
+      "date": "2025-12-03",
+      "note": "실험 추적·학습 감시 도구, 실행 수천 개 비교·층별 지표 분석, 학습 스택에 깊이 통합(수석 과학자 Jakub Pachocki 발언)"
+    },
+    {
+      "n": 4,
+      "title": "neptune.ai 문서 · About",
+      "url": "https://docs.neptune.ai/about",
+      "kind": "reference",
+      "note": "기초 모델 학습 감시용 실험 추적기, SDK 로 step 별 지표 기록, 여러 프로세스가 한 실행에 기록. 문서 첫 화면에 인수 뒤 2026-03-05 서비스 종료 안내"
+    },
+    {
+      "n": 5,
+      "title": "neptune.ai 문서 · Forking",
+      "url": "https://docs.neptune.ai/forking",
+      "kind": "reference",
+      "note": "부모 실행의 특정 step 까지 지표·설정을 물려받는 새 실행"
+    },
+    {
+      "n": 6,
+      "title": "ClickHouse 블로그 · Why OpenAI chose ClickHouse for petabyte-scale observability",
+      "url": "https://clickhouse.com/blog/why-openai-uses-clickhouse-for-petabyte-scale-observability",
+      "kind": "news",
+      "date": "2025-06-30",
+      "note": "OpenAI 엔지니어링 매니저 Akshay Nanavati 발표 정리 — 하루 페타바이트 로그, 월 20%+ 증가, 블룸 필터 수정으로 CPU 약 40% 감소"
+    },
+    {
+      "n": 7,
+      "title": "ClickHouse Open House · OpenAI 발표 — 페타바이트 로그와 블룸 필터 CPU 40% 줄이기",
+      "url": "https://www.youtube.com/watch?v=yIVz0NKwQvA",
+      "kind": "company",
+      "date": "2025",
+      "note": "OpenAI 엔지니어 두 명의 11분 발표(자막 전부 읽음) — Fluent Bit → ClickHouse 90 샤드 × 복제 2, 질의 80%가 최근 이틀, 2025-03-25 로그 50% 급증, 질의 전용 복제본·샘플링, 나눗셈 → 곱셈+시프트, 모든 샤드로 퍼지는 질의가 다음 과제, 에이전트 연동"
+    },
+    {
+      "n": 8,
+      "title": "ClickHouse 문서 · Understanding data skipping indexes",
+      "url": "https://clickhouse.com/docs/optimize/skipping-indexes",
+      "kind": "reference",
+      "note": "bloom_filter 거짓 양성률 기본 0.025, 그래뉼 8192 × GRANULARITY 4 = 32768줄"
+    },
+    {
+      "n": 9,
+      "title": "ClickHouse 문서 · ReplacingMergeTree",
+      "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/replacingmergetree",
+      "kind": "reference",
+      "note": "중복 제거는 합칠 때만, FINAL"
+    },
+    {
+      "n": 10,
+      "title": "ClickHouse 문서 · Deduplicating inserts on retries",
+      "url": "https://clickhouse.com/docs/guides/developer/deduplicating-inserts-on-retries",
+      "kind": "reference",
+      "note": "블록 해시(block_id)로 재시도 블록을 버림, insert_deduplication_token"
+    },
+    {
+      "n": 11,
+      "title": "ClickHouse 문서 · Distributed table engine",
+      "url": "https://clickhouse.com/docs/engines/table-engines/special/distributed",
+      "kind": "reference",
+      "note": "SELECT 는 모든 샤드로, 샤드 키"
+    },
+    {
+      "n": 12,
+      "title": "ClickHouse 문서 · Incremental materialized view",
+      "url": "https://clickhouse.com/docs/materialized-view/incremental-materialized-view",
+      "kind": "reference",
+      "note": "삽입 블록마다 도는 방아쇠, 0.133초 → 0.004초 예시"
+    },
+    {
+      "n": 13,
+      "title": "ClickHouse 문서 · MergeTree table engine",
+      "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+      "kind": "reference",
+      "note": "정렬 키, TTL ... TO DISK / TO VOLUME"
+    },
+    {
+      "n": 14,
+      "title": "ClickHouse 문서 · Asynchronous inserts (async_insert)",
+      "url": "https://clickhouse.com/docs/optimize/asynchronous-inserts",
+      "kind": "reference",
+      "note": "작은 삽입을 메모리에 모아 크기·시간·개수 문턱에서 씀, wait_for_async_insert=0 은 매우 위험"
+    },
+    {
+      "n": 15,
+      "title": "libdivide · optimized integer division",
+      "url": "https://libdivide.com/",
+      "kind": "reference",
+      "note": "상수 나눗셈을 곱셈+시프트로 — 2의 거듭제곱이 아니면 최대 약 10배"
+    },
+    {
+      "n": 16,
+      "title": "Tokio 튜토리얼 · Channels",
+      "url": "https://tokio.rs/tokio/tutorial/channels",
+      "kind": "reference",
+      "note": "mpsc::channel(32), 꽉 차면 send 가 기다림, 상한 없는 대기열은 메모리를 다 씀"
+    },
+    {
+      "n": 17,
+      "title": "OpenAI Agents SDK 문서 · Tracing",
+      "url": "https://openai.github.io/openai-agents-python/tracing/",
+      "kind": "reference",
+      "note": "trace_id, span 의 started_at·ended_at·parent_id"
+    },
+    {
+      "n": 18,
+      "title": "openai/evals (GitHub)",
+      "url": "https://github.com/openai/evals",
+      "kind": "reference",
+      "note": "평가를 JSON 데이터 + YAML 설정으로"
+    },
+    {
+      "n": 19,
+      "title": "OpenAI · How OpenAI uses Codex",
+      "url": "https://openai.com/business/guides-and-resources/how-openai-uses-codex/",
+      "kind": "company",
+      "date": "2026-01-14",
+      "note": "보안·제품·프론트엔드·API·인프라 팀 사용 — 낯선 코드 읽기·장애 때 흐름 추적, 다중 파일 리팩터링·테스트, 반복되는 비싼 DB 호출 찾기"
+    },
+    {
+      "n": 20,
+      "title": "Brendan Gregg · Flame Graphs",
+      "url": "https://www.brendangregg.com/flamegraphs.html",
+      "kind": "reference"
+    },
+    {
+      "n": 21,
+      "title": "OpenAI Careers · Benefits",
+      "url": "https://openai.com/careers/",
+      "kind": "company",
+      "note": "공식 복지 목록"
+    },
+    {
+      "n": 22,
+      "title": "CoStar · OpenAI, 미션베이 우버 사옥(1455·1515 3rd Street) 대형 전대차",
+      "url": "https://www.costar.com/article/1226862331/openai-signs-one-of-san-franciscos-largest-office-leases-in-more-than-half-a-decade",
+      "kind": "news",
+      "date": "2023"
+    },
+    {
+      "n": 23,
+      "title": "OpenAI · Inside OpenAI's in-house data agent",
+      "url": "https://openai.com/index/inside-our-in-house-data-agent/",
+      "kind": "company",
+      "date": "2026-01-29",
+      "note": "사내 사용자 수천 명, 표 설명·계보·과거 질의를 맥락으로 쓰는 데이터 에이전트"
+    },
+    {
+      "n": 24,
+      "title": "Google SRE Book (Site Reliability Engineering)",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "kind": "reference",
+      "note": "단계적 배포·감시·장애 대응"
+    },
+    {
+      "n": 25,
+      "title": "SLASH 24 · ClickHouse로 토스증권 랭킹 서비스 구조 개선하기",
+      "url": "https://www.youtube.com/watch?v=8P2OL7cwFEU",
+      "kind": "reference",
+      "note": "국내 ClickHouse 사용 사례(토스증권 Data Engineer 발표)"
+    },
+    {
+      "n": 26,
+      "title": "OpenAI 채용 · Data Engineer, Capacity Analysis & Tooling",
+      "url": "https://openai.com/careers/data-engineer-capacity-analysis-and-tooling-san-francisco/",
+      "kind": "posting",
+      "note": "같은 회사 데이터 인프라 공고 — 급여 범위 비교용"
+    }
+  ],
+  "caveat": "Platform Analytics 팀의 내부 구조(CacheHouse 가 무엇인지, Neptune 이 OpenAI 안에서 어떤 저장소 위에 있는지)는 공개되지 않았습니다. 회사 근거는 이 공고, Neptune 인수 발표(2025-12), OpenAI 로그 팀의 ClickHouse 발표(2025, 다른 팀의 로그 플랫폼 이야기), Codex·데이터 에이전트 글이고, 나머지는 ClickHouse·Tokio·libdivide 등 공식 문서로 '보통 이런 일'을 보였습니다. Neptune 외부 서비스는 인수 뒤 2026-03-05 종료 안내가 붙어 있습니다. 예시의 숫자는 모두 가상입니다. 공고 끝 'WHY THIS WORK MATTERS' 아래 두 문단은 제목 줄 풀이에 우리 말로 담았습니다.",
+  "resources": [
+    {
+      "id": "openai-neptune",
+      "title": "OpenAI to acquire Neptune",
+      "by": "OpenAI · 2025",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/openai-to-acquire-neptune/",
+      "why": "이 팀의 중심 도구가 무엇을 위해 들어왔는지 회사가 직접 쓴 글. 업무②·⑥의 배경으로 지원 전에 먼저 읽는다."
+    },
+    {
+      "id": "openai-clickhouse-talk",
+      "title": "ClickHouse Open House · OpenAI 로그 플랫폼 발표 (11분)",
+      "by": "OpenAI 엔지니어 · ClickHouse 유튜브 · 2025",
+      "kind": "video",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.youtube.com/watch?v=yIVz0NKwQvA",
+      "why": "같은 회사 엔지니어가 프로파일 → 한 줄 수정 → 상류 반영까지 보여 준다. 업무④ '추상화 아래로'와 업무⑨ '가장 큰 병목부터'의 실제 예."
+    },
+    {
+      "id": "ddia-ko",
+      "title": "데이터 중심 애플리케이션 설계",
+      "by": "마틴 클레프만 · 위키북스",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://wikibook.co.kr/data-intensive-applications/",
+      "why": "샤드 나누기·복제·일관성·재시도·스트림을 한 권에. 자격④의 열 가지 낱말 대부분이 이 책의 장 이름이다."
+    },
+    {
+      "id": "database-internals",
+      "title": "Database Internals",
+      "by": "Alex Petrov · O'Reilly · 2019",
+      "kind": "book",
+      "lang": "en",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.oreilly.com/library/view/database-internals/9781492040330/",
+      "why": "저장 엔진(정렬 묶음·합치기)과 분산 합의를 내부 구조로 설명한다. 자격③ '하나를 깊게'를 채우는 책."
+    },
+    {
+      "id": "ch-mergetree",
+      "title": "ClickHouse 문서 · MergeTree",
+      "by": "ClickHouse 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://clickhouse.com/docs/engines/table-engines/mergetree-family/mergetree",
+      "why": "정렬 키·파티션·TTL 이동을 정확히 안다. 업무②와 자격⑤의 기본."
+    },
+    {
+      "id": "ch-skip-index",
+      "title": "ClickHouse 문서 · Understanding data skipping indexes",
+      "by": "ClickHouse 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://clickhouse.com/docs/optimize/skipping-indexes",
+      "why": "블룸 필터 인덱스가 언제 듣고 언제 안 듣는지. 업무④·⑤의 블룸 필터 이야기를 직접 재 본다."
+    },
+    {
+      "id": "ch-mv",
+      "title": "ClickHouse 문서 · Incremental materialized view",
+      "by": "ClickHouse 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://clickhouse.com/docs/materialized-view/incremental-materialized-view",
+      "why": "넣을 때 미리 계산하는 방법. 업무⑤의 '적재 시점 처리' 저울질."
+    },
+    {
+      "id": "ch-dedup",
+      "title": "ClickHouse 문서 · Deduplicating inserts on retries",
+      "by": "ClickHouse 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://clickhouse.com/docs/guides/developer/deduplicating-inserts-on-retries",
+      "why": "재시도 중복을 DB가 어디까지 막아 주나. 자격④ '중복·지연 데이터'."
+    },
+    {
+      "id": "toss-clickhouse",
+      "title": "SLASH 24 · ClickHouse로 토스증권 랭킹 서비스 구조 개선하기",
+      "by": "토스증권 Data Engineer · 17분",
+      "kind": "video",
+      "lang": "ko",
+      "free": true,
+      "level": "실무",
+      "url": "https://www.youtube.com/watch?v=8P2OL7cwFEU",
+      "why": "한국어로 듣는 ClickHouse 실무 사례. 자격⑤를 처음 시작할 때."
+    },
+    {
+      "id": "rust-book-ko",
+      "title": "The Rust Programming Language 한국어 번역",
+      "by": "Rust 커뮤니티",
+      "kind": "doc",
+      "lang": "ko",
+      "free": true,
+      "level": "입문",
+      "url": "https://doc.rust-kr.org/",
+      "why": "자격② Rust 쪽을 고른다면 첫 책. 소유권·동시성 장까지."
+    },
+    {
+      "id": "tokio-tutorial",
+      "title": "Tokio Tutorial",
+      "by": "Tokio 프로젝트",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://tokio.rs/tokio/tutorial",
+      "why": "비동기 서버와 크기 정한 채널(역압). 자격②의 async와 자격④의 backpressure를 손으로."
+    },
+    {
+      "id": "rust-perf-book",
+      "title": "The Rust Performance Book",
+      "by": "Nicholas Nethercote",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://nnethercote.github.io/perf-book/",
+      "why": "Rust 프로파일링·메모리 할당·직렬화 비용 줄이기. 자격②의 '성능 프로파일링'."
+    },
+    {
+      "id": "rust-atomics",
+      "title": "Rust Atomics and Locks",
+      "by": "Mara Bos · O'Reilly · 2023 (저자 사이트에서 무료 공개)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "심화",
+      "url": "https://mara.nl/atomics/",
+      "why": "원자 연산·메모리 순서·락을 바닥부터. 자격②의 '동시성·메모리 동작'."
+    },
+    {
+      "id": "sysperf",
+      "title": "시스템 성능 분석과 최적화",
+      "by": "브렌던 그레그 · 오현석·서형국 옮김 · 위키북스 · 2015",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "심화",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=71353228",
+      "why": "CPU·메모리·디스크·네트워크를 재는 방법론과 플레임 그래프의 저자 책. 업무④·⑨의 '먼저 잰다'."
+    },
+    {
+      "id": "obs-ko",
+      "title": "데브옵스 엔지니어를 위한 실전 관찰 가능성 엔지니어링",
+      "by": "채리티 메이저 · 리즈 퐁 존스 · 조지 미란다 · 노승헌 옮김 · 한빛미디어 · 2024",
+      "kind": "book",
+      "lang": "ko",
+      "free": false,
+      "level": "실무",
+      "url": "https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=340536001",
+      "why": "고카디널리티 이벤트·트레이스를 어떻게 쌓고 묻나. 업무③·⑧과, 이 팀이 만드는 것이 곧 관측 도구라는 점에서."
+    },
+    {
+      "id": "sre-book",
+      "title": "Site Reliability Engineering (구글 SRE 책)",
+      "by": "Google · 웹 무료(한국어판: 사이트 신뢰성 엔지니어링 · 제이펍 · 2018)",
+      "kind": "book",
+      "lang": "en",
+      "free": true,
+      "level": "실무",
+      "url": "https://sre.google/sre-book/table-of-contents/",
+      "why": "단계적 배포·되돌리기·장애 대응. 업무①·⑧의 운영 몫."
+    },
+    {
+      "id": "agents-tracing",
+      "title": "OpenAI Agents SDK · Tracing",
+      "by": "OpenAI 공식 문서",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.github.io/openai-agents-python/tracing/",
+      "why": "트레이스·span 이 어떤 모양의 데이터인지. 업무③ '트레이스 분석'의 입력을 미리 본다."
+    },
+    {
+      "id": "openai-data-agent",
+      "title": "Inside OpenAI's in-house data agent",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/index/inside-our-in-house-data-agent/",
+      "why": "같은 회사가 데이터 위에 에이전트를 얹은 방식. 업무⑦ '에이전트 흐름'의 회사 예."
+    },
+    {
+      "id": "openai-codex",
+      "title": "How OpenAI uses Codex",
+      "by": "OpenAI · 2026",
+      "kind": "doc",
+      "lang": "en",
+      "free": true,
+      "level": "입문",
+      "url": "https://openai.com/business/guides-and-resources/how-openai-uses-codex/",
+      "why": "사내 엔지니어가 코딩 에이전트를 어디에 쓰는지. 자격⑦ 면접 답을 준비할 때 비교 기준."
+    }
+  ],
+  "study_path": [
+    {
+      "title": "이 팀이 무엇을 보는지 읽기",
+      "time": "1주",
+      "goal": "Neptune이 다루는 데이터(실행·step·지표·fork)와 OpenAI 로그 플랫폼의 구조를 그림 한 장으로 설명할 수 있다.",
+      "resources": ["openai-neptune", "openai-clickhouse-talk", "agents-tracing"],
+      "task": "가상의 학습 실행 3개(그중 하나는 step 500에서 fork)의 지표·샘플·평가 결과를 어떤 표에 어떤 키로 담을지 그린다."
+    },
+    {
+      "title": "열 저장 분석 DB 손에 익히기",
+      "time": "2~3주",
+      "goal": "정렬 키·건너뛰기 인덱스·구체화 뷰·TTL을 골라 쓰고, 고른 이유를 질의 시간으로 보인다.",
+      "resources": ["ch-mergetree", "ch-skip-index", "ch-mv", "toss-clickhouse"],
+      "task": "로컬 ClickHouse에 가상 지표 1억 줄(실행 2천 × 지표 50 × step 1천)을 넣고, 정렬 키 두 가지와 블룸 필터 유무로 '한 실행의 곡선' 질의 시간과 읽은 줄 수를 비교한다."
+    },
+    {
+      "title": "분산과 지저분한 데이터",
+      "time": "3~4주",
+      "goal": "샤드 키·복제·재시도 중복·늦게 온 데이터를 그림과 숫자로 설명한다.",
+      "resources": ["ddia-ko", "ch-dedup", "database-internals"],
+      "task": "같은 묶음을 일부러 두 번 보내고 순서를 섞는 가상 수집기를 만들어, 삽입 중복 제거·ReplacingMergeTree·FINAL 각각에서 남는 줄 수를 표로 적는다."
+    },
+    {
+      "title": "Rust(또는 C++)로 수집 서버와 성능 재기",
+      "time": "4~6주",
+      "goal": "비동기 수집 서버를 만들고 역압을 걸고, 프로파일로 가장 큰 병목 하나를 고쳐 전후를 잰다.",
+      "resources": ["rust-book-ko", "tokio-tutorial", "rust-perf-book", "rust-atomics", "sysperf"],
+      "task": "Tokio로 지표 묶음을 받아 크기 정한 채널을 거쳐 ClickHouse에 묶어 쓰는 서버를 만들고, 부하를 걸어 플레임 그래프로 가장 넓은 칸을 찾아 고친 뒤 처리량 전후를 적는다."
+    },
+    {
+      "title": "운영과 면접 이야기 만들기",
+      "time": "1~2주",
+      "goal": "단계적 배포·되돌리기 계획과 '하지 않기로 한 일'을 포함한 시스템 이야기를 5분에 말한다.",
+      "resources": ["sre-book", "obs-ko", "openai-codex", "openai-data-agent"],
+      "task": "4단계 서버의 저장 형식을 바꾸는 배포 계획(일부 켜기·감시 지표·되돌리기)을 한 쪽으로 쓰고, 이 과정에서 코딩 에이전트에 맡긴 일과 직접 고친 일을 나눠 적는다."
+    }
+  ],
+  "pay": {
+    "summary": "공고에 **기본급 연 $266K ~ $445K + 주식**이 적혀 있다 — 경력직 범위다",
+    "rows": [
+      {
+        "label": "공고 표기 기본급 (하한)",
+        "value": "연 $266,000",
+        "amount": 38836,
+        "basis": "공고 · 2026년",
+        "note": "OpenAI 채용 페이지의 이 공고. 만원 막대는 $1 = 1,460원으로 환산한 참고값이다 [1]"
+      },
+      {
+        "label": "공고 표기 기본급 (상한)",
+        "value": "연 $445,000",
+        "amount": 64970,
+        "basis": "공고 · 2026년",
+        "note": "같은 공고의 범위 상한. 주식은 금액 없이 따로 적었고, 대상자에게 성과 보너스가 있다고 적었다 [1]"
+      },
+      {
+        "label": "같은 회사 Data Engineer, Capacity Analysis & Tooling 공고",
+        "value": "연 $266,000 ~ $385,000",
+        "basis": "공고 · 2026년",
+        "peer": true,
+        "note": "같은 회사 데이터 인프라 쪽 공고의 범위 [26]"
+      }
+    ],
+    "how": "공고의 급여 범위는 기본급이고 주식은 따로다 [1]. 원화 막대는 환율을 곱한 참고값일 뿐 국내 연봉과 같은 기준이 아니다 {추론}."
+  },
+  "benefits": {
+    "items": [
+      { "name": "건강", "detail": "근무 지역에 맞춘 건강·웰빙 보험, 정신 건강 지원" },
+      { "name": "출산·육아 휴가", "detail": "출산한 부모 24주 유급, 그 밖의 부모 20주 유급 — 휴가 뒤 최대 4주 재택" },
+      { "name": "가족", "detail": "생명·상해 보험, 난임 치료·가족계획 지원" },
+      { "name": "휴가", "detail": "넉넉한 유급 휴가(일수는 적혀 있지 않음)" },
+      { "name": "퇴직", "detail": "회사 후원 퇴직연금" },
+      { "name": "성장", "detail": "연간 학습·성장 지원금" },
+      { "name": "식사", "detail": "매일 아침·점심·저녁" },
+      { "name": "이주", "detail": "대상 직원에게 이주 지원" }
+    ],
+    "note": "OpenAI 채용 페이지의 회사 전체 복지 목록이다 [21]. 이주 지원은 이 공고 페이지에도 적혀 있다 [1]. 금액이 적힌 항목은 없다."
+  },
+  "location": {
+    "name": "OpenAI 본사 (샌프란시스코 미션베이)",
+    "address": "1455 3rd Street, San Francisco, CA 94158, USA",
+    "postal": "94158",
+    "map_url": "https://map.naver.com/p/search/1455%203rd%20Street%20San%20Francisco%20CA%2094158",
+    "near": "미션베이 — 칼트레인 4th & King 역에서 남쪽 {추론}",
+    "note": "공고 근무지는 샌프란시스코다 [1]. 우리 수집본에는 'San Francisco (Remote)'로 왔지만 채용 페이지에는 원격·출근 조건이 적혀 있지 않다 [1][2]. 주소는 OpenAI 가 우버의 미션베이 사옥을 빌렸다는 보도의 주소이고 [22], 이 자리가 이 건물인지는 공고에 없다 {추론}."
+  }
+}
