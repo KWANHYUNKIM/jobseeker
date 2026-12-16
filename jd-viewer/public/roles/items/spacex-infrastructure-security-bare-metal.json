@@ -1,0 +1,1582 @@
+{
+ "id": "spacex-infrastructure-security-bare-metal",
+ "company": "SpaceX",
+ "role": "Infrastructure Security Engineer, Bare Metal & Platform",
+ "team": "SpaceXSI(옛 xAI) · 인프라 보안",
+ "jobs": [
+  "ats-greenhouse:spacex:8956991002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "Grok 을 학습시키는 슈퍼컴퓨터 **Colossus** 와 X·X Money 를 돌리는 서버를 **맨 아래 금속(펌웨어·BMC)부터 쿠버네티스까지** 단단하게 만들고 지키는 자리입니다.[1][3]",
+  "env": "클라우드만 쓰는 회사가 아니라 **직접 산 서버·직접 깐 네트워크**(데이터센터·코로케이션)에 공개 클라우드를 이어 붙인 하이브리드입니다. 도구는 Puppet·Terraform·Python·GitHub Actions 입니다.[1]",
+  "oneline": "\"클라우드 보안\" 이 아니라 **서버를 손으로 만져 본 보안 엔지니어**를 찾는 공고. 공고가 직접 '클라우드만 해 본 이력서는 아니다' 라고 적었습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement secure bare-metal and private-cloud architectures (servers, storage, out-of-band management, BIOS/UEFI/BMC firmware posture)",
+   "short": "운영체제 밑 — 서버 펌웨어와 원격 관리 칩(BMC)까지 포함해 안전한 서버·저장소 구조를 짜는 일.",
+   "why": "SpaceXSI 는 Grok 모델을 모두 멤피스의 Colossus 에서 학습시키고, 20만 GPU 로 키운 뒤 100만 GPU 를 향해 사람을 뽑는다고 밝혔습니다.[3] 이 서버들은 클라우드 회사가 아니라 회사가 직접 깐 장비라서 펌웨어·관리 칩의 안전도 회사 몫입니다.[1] 한 보도에 따르면 Colossus 는 GPU 8장짜리 4U 서버 8대를 한 랙(64 GPU)으로 묶은 수냉식 서버로 지어졌습니다.[4]",
+   "actually": {
+    "intro": "보통 이런 것을 정합니다. SpaceXSI 의 실제 설계는 공개되지 않았습니다.",
+    "items": [
+     "**대역 외 관리(out-of-band)** — 서버마다 붙은 BMC(전원·콘솔을 원격으로 다루는 작은 컴퓨터)를 서비스망과 떼어 **관리 전용망**에만 둔다.{추론}",
+     "**펌웨어 상태(posture)** — BIOS/UEFI·BMC 펌웨어 버전과 설정을 장비마다 모아, 기준에서 벗어난 서버를 찾는다. NIST 는 펌웨어를 '보호·탐지·복구' 세 갈래로 지키라고 권한다.[7]",
+     "**저장소** — 디스크 암호화, 폐기할 디스크의 데이터 지우기, 학습 데이터·체크포인트가 있는 저장소의 접근 범위.{추론}",
+     "**프라이빗 클라우드** — 그 위에 가상 머신·쿠버네티스를 얹을 때 누가 어느 층을 만질 수 있나를 나눈다.[48]"
+    ]
+   },
+   "how_far": "랙 배치·전력·냉각은 데이터센터 팀 몫입니다. 이 자리는 **\"이 서버는 어떤 상태여야 안전한가\"를 기준으로 쓰고, 그 기준이 수만 대에 실제로 깔리게** 만드는 쪽입니다. {추론}",
+   "refs": [
+    1,
+    3,
+    4,
+    7,
+    48
+   ],
+   "study": [
+    "colossus",
+    "nist-193",
+    "redfish"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Harden physical and virtual fleets: OS baselines (Linux/Windows), CIS benchmarks, patch and vulnerability management, and secure boot / measured boot where applicable",
+   "short": "실제 서버·가상 서버 전부를 같은 보안 기준으로 맞추고, 패치를 제때 깔고, 부팅이 조작되지 않았는지 확인하는 일.",
+   "why": "장비가 수만 대면 한 대만 설정이 어긋나도 그게 입구가 됩니다. 그래서 '기준(baseline)'을 글로 정하고 기계가 검사하게 합니다.[10] 공고는 리눅스와 윈도우를 둘 다 적었습니다.[1]",
+   "actually": {
+    "items": [
+     "**CIS 벤치마크** — 운영체제·제품별로 '이 설정은 이렇게' 를 모은 합의 기준. 예: SSH 로 root 직접 로그인 금지, 비밀번호 로그인 끄기.[10]",
+     "**패치 관리** — NIST 는 패치를 '예방 정비' 로 보고, 어느 장비를 얼마나 빨리 고칠지 미리 정한 계획대로 돌리라고 한다.[11]",
+     "**취약점 관리** — 스캐너 결과를 장비 목록과 맞춰, 실제로 공격에 쓰이는 취약점(CISA KEV 목록 같은 것)부터 고친다.[8]",
+     "**보안 부팅(secure boot)** — 서명된 부트로더·커널만 뜨게 한다. **측정 부팅(measured boot)** — 부팅 단계마다 값을 TPM 칩에 기록해 나중에 '조작 없이 떴나' 를 증명한다.[12]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "SSH 설정을 기준과 대조하기",
+     "body": "CIS 류 기준 검사의 가장 작은 꼴입니다. 실제로는 OpenSCAP·Puppet 이 수만 대에 같은 일을 합니다(직접 돌린 출력: 앞의 두 줄 FAIL, 마지막 OK).",
+     "lang": "python",
+     "code": "sshd_config = \"\"\"\nPermitRootLogin yes\nPasswordAuthentication yes\nX11Forwarding no\n\"\"\"\nbaseline = {\"permitrootlogin\": \"no\", \"passwordauthentication\": \"no\", \"x11forwarding\": \"no\"}\nseen = {}\nfor line in sshd_config.splitlines():\n    line = line.strip()\n    if line and not line.startswith(\"#\"):\n        k, v = line.split(None, 1)\n        seen[k.lower()] = v.lower()\nfor k, want in baseline.items():\n    got = seen.get(k, \"(없음)\")\n    print((\"OK  \" if got == want else \"FAIL\"), k, \"=\", got, \"기준:\", want)\n# FAIL permitrootlogin = yes 기준: no\n# FAIL passwordauthentication = yes 기준: no\n# OK   x11forwarding = no 기준: no"
+    }
+   ],
+   "how_far": "\"where applicable\" — GPU 서버처럼 보안 부팅이 드라이버와 부딪치는 곳은 예외를 문서로 남기는 판단까지 맡습니다. {추론} 최소선은 리눅스 하나를 CIS 기준대로 직접 굳혀 보고, 왜 그 설정인지 말할 수 있는 것.",
+   "refs": [
+    1,
+    8,
+    10,
+    11,
+    12
+   ],
+   "study": [
+    "cis-bench",
+    "nist-40"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Hands-on firmware, BMC/iDRAC/iLO, PXE/Kickstart provisioning, and hardware lifecycle security",
+   "short": "펌웨어 올리기, 원격 관리 칩(BMC — Dell 은 iDRAC, HPE 는 iLO) 다루기, 네트워크로 OS 자동 설치하기를 직접 하는 일.",
+   "why": "BMC 는 OS 가 꺼져 있어도 서버를 켜고 끄고 콘솔을 볼 수 있어서, 뚫리면 서버 전체를 잃습니다. 2025년 6월 미국 CISA 는 AMI MegaRAC BMC 의 인증 우회 취약점(CVE-2024-54085, CVSS 4.0 기준 10.0)을 '실제 공격에 쓰이는 취약점' 목록에 올렸습니다.[8]",
+   "actually": {
+    "items": [
+     "**BMC** — 기본 계정 바꾸기, 쓰지 않는 기능(IPMI over LAN 등) 끄기, 관리망 분리, 펌웨어 올리기. 요즘 BMC 는 Redfish(웹 API 표준)로 다룬다.[8][9]",
+     "**PXE/Kickstart** — 새 서버가 네트워크로 부팅해 설치 이미지를 받고, Kickstart 답안 파일대로 OS 가 자동으로 깔린다. 이 이미지·답안 파일이 조작되면 처음부터 오염된 서버가 나온다.[13]",
+     "**하드웨어 생애 주기** — 들여올 때(펌웨어 검증) → 쓰는 동안(업데이트) → 수리·반품·폐기 때(디스크 지우기, BMC 설정·인증서 초기화).[7]"
+    ]
+   },
+   "how_far": "공고가 'Hands-on' 이라 적었습니다 — 이 일을 다른 팀에 맡기고 검토만 하는 자리가 아닙니다.[1] 최소선은 BMC 웹 화면·Redfish 로 펌웨어 버전을 읽고, PXE 로 OS 를 한 번 자동 설치해 본 경험. {추론}",
+   "refs": [
+    1,
+    7,
+    8,
+    9,
+    13
+   ],
+   "study": [
+    "redfish",
+    "nist-193",
+    "rootkits"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build and secure network foundations: segmentation, load balancers, DNS, PKI, NAC, and IDS/IPS on real hardware",
+   "short": "네트워크를 구역으로 나누고, 이름풀이(DNS)·인증서(PKI)·접속 통제(NAC)·침입 탐지(IDS/IPS)를 실제 장비에 까는 일.",
+   "why": "클라우드에서는 보안 그룹 몇 줄이면 될 일을, 직접 깐 데이터센터에서는 스위치·방화벽·로드밸런서 장비로 합니다. 공고가 굳이 'on real hardware' 라고 적은 이유입니다.[1]",
+   "actually": {
+    "items": [
+     "**구역 나누기(segmentation)** — 서비스망·관리(BMC)망·저장망·학습 GPU 망을 나누고, 구역 사이에는 필요한 포트만 연다.{추론}",
+     "**PKI** — 서버·서비스끼리 주고받는 인증서(X.509)를 발급·갱신·폐기하는 체계. 만료 하나로 서비스가 멈출 수 있다.[51]",
+     "**NAC** — 아무 장비나 랜선을 꽂는다고 망에 붙지 못하게 하는 통제.{추론}",
+     "**IDS/IPS** — 오가는 패킷을 보고 이상한 흐름을 알리거나(IDS) 막는다(IPS). Zeek 같은 오픈소스가 있다.[55]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "방화벽 규칙이 관리망을 열어 두지 않았나",
+     "body": "관리망(10.10.0.0/24)에는 점프 서버만 붙어야 하는데, /23 으로 넓게 적은 규칙이 서버망 전체에 IPMI 포트(623)를 열어 버린 경우입니다(직접 돌린 출력: 두 번째 규칙만 위반).",
+     "lang": "python",
+     "code": "import ipaddress\nbmc_net = ipaddress.ip_network(\"10.10.0.0/24\")\nrules = [\n    (\"10.20.0.0/16\", \"10.30.0.0/16\", 443),\n    (\"10.20.0.0/16\", \"10.10.0.0/23\", 623),\n    (\"10.99.0.0/28\", \"10.10.0.0/24\", 443),\n]\nallowed_src = [ipaddress.ip_network(\"10.99.0.0/28\")]\nfor src, dst, port in rules:\n    s, d = ipaddress.ip_network(src), ipaddress.ip_network(dst)\n    if d.overlaps(bmc_net) and not any(s.subnet_of(a) for a in allowed_src):\n        print(\"위반:\", src, \"->\", dst, \"port\", port)\n# 위반: 10.20.0.0/16 -> 10.10.0.0/23 port 623"
+    }
+   ],
+   "how_far": "네트워크 엔지니어처럼 라우팅을 설계하는 깊이까지는 아니어도, **설정을 읽고 \"이 규칙이면 어디서 어디로 갈 수 있나\"를 따질 수 있어야** 합니다. {추론}",
+   "refs": [
+    1,
+    51,
+    55
+   ],
+   "study": [
+    "zt-book",
+    "nist-207"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own hybrid connectivity between on-premises and cloud (site-to-site VPN, Direct Connect / Interconnect / ExpressRoute, SD-WAN, zero-trust access)",
+   "short": "자체 데이터센터와 공개 클라우드(AWS·구글·애저)를 잇는 길 전부를 책임지는 일.",
+   "why": "공고는 이 팀이 데이터센터·코로케이션·하이브리드 환경을 지킨다고 적었습니다.[1] 두 세계를 잇는 길은 한쪽이 뚫리면 다른 쪽으로 건너가는 다리가 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**사이트 간 VPN** — 인터넷 위에 암호화 터널(IPsec)을 뚫어 두 망을 잇는다.[53]",
+     "**전용선** — Direct Connect(AWS)·Interconnect(구글)·ExpressRoute(애저)는 인터넷을 거치지 않는 전용 연결. 이름만 다르고 하는 일은 같다.[15][16][17]",
+     "**SD-WAN** — 여러 회선을 소프트웨어로 묶어 사무실·지점을 잇는다.{추론}",
+     "**제로 트러스트 접근** — '회사망 안이면 믿는다' 를 버리고 요청마다 사람·기기를 확인한다.[14]"
+    ]
+   },
+   "how_far": "'Own' 이라 적혔습니다 — 연결의 설계·변경·사고 대응까지 이 자리가 주인입니다.[1] 최소선은 VPN 터널 하나를 직접 세우고, 어느 경로로 무엇이 흐르는지 그릴 수 있는 것. {추론}",
+   "refs": [
+    1,
+    14,
+    15,
+    16,
+    17,
+    53
+   ],
+   "study": [
+    "nist-207",
+    "zt-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Manage identities and privileged access across Active Directory / LDAP / Kerberos and cloud IAM (federation, SAML/OIDC, PAM)",
+   "short": "사내 계정(AD·LDAP·Kerberos)과 클라우드 계정을 하나로 잇고, 관리자 권한을 따로 엄격하게 다루는 일.",
+   "why": "서버 수만 대에 사람·서비스가 로그인하는 길이 곧 공격 경로입니다. AD 의 서비스 계정 티켓을 훔쳐 비밀번호를 푸는 Kerberoasting 은 MITRE ATT&CK 에 기법으로 올라 있습니다.[19]",
+   "actually": {
+    "items": [
+     "**AD/LDAP/Kerberos** — 사내 계정 저장소와 티켓 기반 로그인.[18] 마이크로소프트는 관리자 계정을 줄이고 등급을 나누라고 권한다.[21]",
+     "**연동(federation)** — 사내 계정으로 클라우드에 로그인하게 SAML·OIDC 로 잇는다. 퇴사자 계정을 한 곳에서 끄면 모두 꺼진다.[20]",
+     "**PAM(특권 접근 관리)** — root·도메인 관리자 같은 권한을 필요할 때만 빌려 쓰고 기록을 남긴다.{추론}"
+    ]
+   },
+   "how_far": "계정 시스템을 새로 짓기보다 **누가 무엇에 접근할 수 있는지 보이게 하고 줄이는 것**이 핵심입니다. {추론}",
+   "refs": [
+    18,
+    19,
+    20,
+    21
+   ],
+   "study": [
+    "ms-ad-sec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Assist with security assessments and audits of physical, on-premises, and hybrid infrastructure",
+   "short": "외부 감사·내부 점검이 들어오면 실제 장비·망의 상태를 보여 주고, 지적 사항을 고치는 일을 돕는다.",
+   "why": "같은 인프라 위에서 X Money 같은 결제 서비스도 돈다고 공고가 적었습니다.[1] 결제 회사는 규제 기관과 카드 업계 기준(PCI DSS)에 맞춰 정기 점검을 받습니다.[23]",
+   "how_far": "'Assist' — 감사를 이끄는 건 GRC(규정 준수) 팀이고, 이 자리는 증거(설정·로그·장비 목록)를 내고 기술 질문에 답합니다. {추론}",
+   "refs": [
+    1,
+    23
+   ],
+   "study": [
+    "nist-csf"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor and remediate infrastructure to comply with regulations and best practices (e.g., PCI, NIST CSF, GDPR, HIPAA)",
+   "short": "카드(PCI)·미국 표준(NIST CSF)·유럽 개인정보(GDPR)·의료(HIPAA) 기준에 맞는지 늘 지켜보고 어긋나면 고치는 일.",
+   "why": "SpaceX 투자설명서는 X 의 Money 제품이 결제 면허를 받았다고 적었고[5], X Money 는 2026년 7월 미국 Premium 구독자 전체로 열렸습니다.[6] 결제 데이터가 지나는 서버는 PCI DSS 범위에 들어갑니다.[23]",
+   "actually": {
+    "items": [
+     "**NIST CSF 2.0** — 다스리기·식별·보호·탐지·대응·복구 여섯 기능으로 보안 활동을 나눠 보는 틀.[22]",
+     "**PCI DSS** — 카드 데이터를 다루는 망을 나누고 접근·로그·취약점 점검을 요구한다.[23]",
+     "**GDPR 32조** — 위험에 맞는 기술·관리 조치(암호화 등)를 요구한다.[24] **HIPAA 보안 규칙** — 전자 의료 정보에 대한 보호 조치.[25]",
+     "**지켜보기** — 기준을 규칙(코드)으로 바꿔 매일 검사하고 어긋난 서버를 고친다.{추론}"
+    ]
+   },
+   "how_far": "법 해석은 법무·GRC 가 합니다. 개발자는 **\"이 조항 = 이 설정 = 이 검사\" 로 옮겨 놓고 자동으로 확인**하게 만듭니다. {추론}",
+   "refs": [
+    5,
+    6,
+    22,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "nist-csf",
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and implement secure container and Kubernetes standards on bare metal and private cloud (not only managed EKS/GKE/AKS), including RBAC, network policy, and secrets",
+   "short": "클라우드가 대신 관리해 주는 쿠버네티스가 아니라, 직접 깐 쿠버네티스의 권한·네트워크·비밀값 규칙을 정하고 까는 일.",
+   "why": "같은 회사의 쿠버네티스 보안 공고는 이 팀이 X 와 SpaceXSI 를 돌리는 플랫폼을 지키며, 정책 문서보다 **실제로 동작하는 통제와 도구**를 우선한다고 적었습니다.[2] 직접 깐 클러스터는 클라우드가 대신 막아 주던 것까지 스스로 막아야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**RBAC** — 누가 어떤 자원에 무엇을 할 수 있나. `*` 권한, 모든 비밀값을 읽는 권한을 찾아 줄인다.[27]",
+     "**네트워크 정책** — 기본값은 모든 파드끼리 통신 허용이다. 정책을 써도 그걸 지원하는 네트워크 플러그인이 없으면 효과가 없다.[26]",
+     "**비밀값(Secret)** — 기본값으로는 etcd 에 암호화 없이 저장된다. 저장 암호화를 따로 켜야 한다.[28]",
+     "**파드 보안 기준** — privileged·hostPath 같은 위험한 설정을 막는 세 단계(Privileged·Baseline·Restricted).[29]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "너무 넓은 권한 찾기",
+     "body": "실제로는 클러스터의 Role 들을 읽어 같은 검사를 합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "roles = {\n    \"ci-deployer\": [{\"verbs\": [\"get\", \"list\", \"create\", \"update\"], \"resources\": [\"deployments\"]}],\n    \"debug-tool\":  [{\"verbs\": [\"*\"], \"resources\": [\"*\"]}],\n    \"log-reader\":  [{\"verbs\": [\"get\"], \"resources\": [\"pods/log\"]}],\n    \"secret-sync\": [{\"verbs\": [\"get\", \"list\"], \"resources\": [\"secrets\"]}],\n}\nfor name, rules_ in roles.items():\n    for r in rules_:\n        if \"*\" in r[\"verbs\"] or \"*\" in r[\"resources\"]:\n            print(\"너무 넓음:\", name, r)\n        elif \"secrets\" in r[\"resources\"] and {\"list\", \"watch\"} & set(r[\"verbs\"]):\n            print(\"비밀값 전부 읽기:\", name, r)\n# 너무 넓음: debug-tool {'verbs': ['*'], 'resources': ['*']}\n# 비밀값 전부 읽기: secret-sync {'verbs': ['get', 'list'], 'resources': ['secrets']}"
+    }
+   ],
+   "how_far": "'standards' — 클러스터 하나를 고치는 게 아니라 **모든 클러스터가 따를 기준**을 만들고 강제하는 일입니다. 최소선은 kubeadm 같은 도구로 직접 클러스터를 세우고 위 네 가지를 켜 본 경험. {추론}",
+   "refs": [
+    2,
+    26,
+    27,
+    28,
+    29
+   ],
+   "study": [
+    "k8s-sec-docs",
+    "nsa-k8s",
+    "container-sec"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain Infrastructure as Code and configuration management—especially Puppet—with embedded security controls for physical and virtual fleets",
+   "short": "서버 설정을 손이 아니라 코드(특히 Puppet)로 관리하고, 그 코드 안에 보안 설정을 넣어 두는 일.",
+   "why": "수만 대를 사람이 하나씩 고칠 수는 없습니다. Puppet 은 '서버가 이래야 한다' 를 선언해 두면 에이전트가 주기적으로 그 상태로 되돌리는 도구입니다.[31] 공고는 Puppet 을 업무·우대 두 곳에서 굳이 짚었습니다.[1]",
+   "actually": {
+    "items": [
+     "**보안 설정을 모듈로** — SSH·감사 로그·커널 설정을 Puppet 모듈 하나로 만들어 모든 서버에 같이 깐다.[31]",
+     "**어긋남 되돌리기** — 누가 손으로 바꾼 설정을 다음 실행에서 원래대로 돌리고, 그 사실을 보고한다.[31]",
+     "**Terraform 과 나누기** — Terraform 은 자원(서버·망)을 만들고, Puppet 은 만들어진 서버 안을 맞춘다.[32]"
+    ]
+   },
+   "how_far": "Puppet 은 국내에서 드문 편이라 Ansible·Chef 경험이 있다면 \"선언형 설정 관리\"라는 같은 생각으로 설명하는 것이 현실적입니다. {추론}",
+   "refs": [
+    1,
+    31,
+    32
+   ],
+   "study": [
+    "puppet-docs",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Collaborate with development teams so security best practices are integrated into CI/CD pipelines",
+   "short": "개발팀의 빌드·배포 흐름 안에 보안 검사가 자연스럽게 들어가도록 같이 만드는 일.",
+   "why": "공고는 보안이 '나중에 덧대는 것' 이 아니라 '만들고 돌리는 방식 안에' 있게 하겠다고 적었습니다.[1]",
+   "how_far": "검사 도구를 넣는 것보다 **개발자가 끄지 않고 쓰게 만드는 것**이 어려운 부분입니다 — 오탐을 줄이고 고치는 법까지 알려 줍니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "gha-hardening"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Secure and enhance CI/CD pipelines; integrate and maintain code and image scanning platforms",
+   "short": "빌드·배포 파이프라인 자체를 지키고, 코드와 컨테이너 이미지를 자동으로 검사하는 도구를 붙여 운영하는 일.",
+   "why": "파이프라인은 운영 서버에 코드를 넣을 수 있는 권한을 가져서, 뚫리면 공격자가 원하는 코드를 배포할 수 있습니다.[33]",
+   "actually": {
+    "items": [
+     "**파이프라인 지키기** — 토큰 권한 최소화, 외부 입력이 스크립트에 섞이는 주입 막기, 외부 액션은 커밋 해시로 고정.[33]",
+     "**이미지 검사** — Trivy 같은 도구로 컨테이너 이미지의 알려진 취약점·잘못된 설정을 찾는다.[34]",
+     "**빌드 출처** — 이 이미지가 어느 코드에서 어떻게 만들어졌는지 증명을 남긴다(SLSA).[52]"
+    ]
+   },
+   "how_far": "GitHub Actions 하나로 이미지를 빌드하고 Trivy 검사가 실패하면 배포가 멈추게 만들어 볼 수 있으면 최소선입니다. {추론}",
+   "refs": [
+    33,
+    34,
+    52
+   ],
+   "study": [
+    "gha-hardening",
+    "trivy"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Monitor and respond to security events and incidents spanning bare metal, network devices, hosts, and hybrid cloud",
+   "short": "서버·네트워크 장비·클라우드에서 올라오는 보안 경보를 보고, 사고가 나면 직접 대응하는 일.",
+   "why": "이 자리는 인프라를 짓는 사람이 지키기까지 하는 구조입니다 — 공고가 업무 끝까지 '스스로 찾아 고친다' 를 반복합니다.[1]",
+   "how_far": "24시간 관제(SOC)는 따로 있을 수 있지만, 금속·네트워크 층의 사고는 그 층을 아는 이 자리가 불려 갑니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "wazuh"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Maintain SIEM data pipelines that ingest on-premises network, host, and cloud telemetry for reliable alerting",
+   "short": "네트워크·서버·클라우드 로그를 한곳(SIEM)에 모으는 수집 길을 끊기지 않게 운영하는 일.",
+   "why": "경보는 로그가 제대로 들어와야 울립니다. 수집이 조용히 끊기면 '아무 일 없음' 과 '아무것도 못 봄' 이 구별되지 않습니다.{추론} 공고는 SIEM 예로 Wazuh 를 들었습니다.[1][35]",
+   "examples": [
+    {
+     "title": "SSH 실패 로그로 경보 만들기",
+     "body": "SIEM 규칙의 가장 작은 꼴입니다(직접 돌린 출력: 3번 실패한 IP 만 경보).",
+     "lang": "python",
+     "code": "from collections import Counter\nlog = \"\"\"Dec 14 03:01:02 gpu-node-17 sshd[811]: Failed password for root from 203.0.113.9 port 50122 ssh2\nDec 14 03:01:04 gpu-node-17 sshd[811]: Failed password for root from 203.0.113.9 port 50124 ssh2\nDec 14 03:01:07 gpu-node-17 sshd[811]: Failed password for invalid user admin from 203.0.113.9 port 50126 ssh2\nDec 14 03:02:11 gpu-node-17 sshd[902]: Accepted publickey for deploy from 10.99.0.5 port 40100 ssh2\nDec 14 03:05:30 gpu-node-18 sshd[455]: Failed password for root from 198.51.100.7 port 61000 ssh2\"\"\"\nfails = Counter(l.split(\" from \")[1].split()[0] for l in log.splitlines() if \"Failed password\" in l)\nfor ip, n in fails.items():\n    print(ip, n, \"회 실패\", \"-> 경보\" if n >= 3 else \"\")\n# 203.0.113.9 3 회 실패 -> 경보\n# 198.51.100.7 1 회 실패"
+    }
+   ],
+   "how_far": "'reliable' 이 핵심 낱말입니다 — 수집량이 갑자기 줄면 그것 자체를 경보로 만드는 것까지. {추론}",
+   "refs": [
+    1,
+    35
+   ],
+   "study": [
+    "wazuh"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Build, deploy, and maintain security operations infrastructure using Python, Terraform, and Puppet",
+   "short": "보안 도구들이 돌 서버·수집기·스캐너 자체를 Python·Terraform·Puppet 으로 짓고 운영하는 일.",
+   "why": "같은 회사의 다른 인프라 보안 공고도 보안 서비스가 돌 온프레미스 쿠버네티스를 직접 짓고 운영하는 일을 적었습니다.[2] 보안 도구도 결국 운영해야 할 시스템입니다.{추론}",
+   "how_far": "보안 도구를 '사서 켜는' 수준이 아니라 **코드로 다시 세울 수 있게** 만드는 것. {추론}",
+   "refs": [
+    2
+   ],
+   "study": [
+    "terraform-docs",
+    "puppet-docs"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop dashboards and alerts from security metrics across physical and platform layers",
+   "short": "패치율·기준 위반 서버 수·펌웨어 버전 분포 같은 보안 숫자를 대시보드와 경보로 만드는 일.",
+   "why": "공고는 관측 도구로 Prometheus·Grafana·Karma 를 들었습니다.[1] Prometheus 는 숫자를 시간별로 모으고 규칙으로 경보를 만드는 도구이고[36], Karma 는 그 경보들을 모아 보여 주는 화면입니다.[37]",
+   "how_far": "숫자가 많을수록 안 봅니다. 구글 SRE 책은 경보는 사람이 바로 행동해야 하는 것만 울리라고 권합니다.[50]",
+   "refs": [
+    1,
+    36,
+    37,
+    50
+   ],
+   "study": [
+    "prometheus"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and maintain infrastructure security policies, standards, and procedures from metal through platform",
+   "short": "금속(서버)부터 플랫폼까지 \"어떻게 해야 안전한가\"를 정책·기준·절차 문서로 쓰고 고쳐 나가는 일.",
+   "why": "기준이 글로 있어야 감사에 답하고, 자동 검사의 근거가 됩니다.[22]",
+   "how_far": "같은 회사의 쿠버네티스 보안 공고는 정책 문서보다 실제 통제를 우선한다고 했습니다[2] — 문서는 **자동 검사로 이어지는 만큼만** 의미가 있다고 보면 됩니다. {추론}",
+   "refs": [
+    2,
+    22
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Own security projects end to end: identify issues and implement solutions",
+   "short": "문제를 찾는 것에서 끝내지 않고, 고치는 코드·설정까지 직접 끝내는 일.",
+   "why": "같은 회사 보안 공고는 '문제를 보고만 하지 않고 고침과 도구로 바꾼다' 고 적었습니다.[2]",
+   "how_far": "면접에서 \"찾아서 고친 것\" 하나를 처음부터 끝까지 설명할 수 있어야 합니다. {추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Stay current with emerging threats and mitigations for bare-metal, firmware, network, and hybrid-cloud infrastructure",
+   "short": "펌웨어·BMC·네트워크 장비에서 새로 나오는 공격과 대응을 계속 따라가는 일.",
+   "why": "펌웨어·BMC 취약점은 OS 패치로 안 고쳐지고, 실제 공격에 쓰이기도 합니다.[8] GPU 컨테이너 도구에서도 탈출 취약점(CVE-2024-0132)이 나왔습니다.[38]",
+   "how_far": "CISA KEV 목록·장비 회사 보안 공지를 주기적으로 읽고, 우리 장비 목록과 맞춰 보는 습관. {추론}",
+   "refs": [
+    8,
+    38
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in computer science, cybersecurity, or other scientific discipline",
+   "short": "컴퓨터공학·보안·이공계 학사. 미국 채용 공고의 기본 조건이다.",
+   "why": "같은 회사의 다른 보안 공고도 같은 학위 조건을 둡니다.[2]",
+   "how_far": "전공보다 아래 경력·경험 조건이 실제 거름망입니다. {추론}",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "3+ years of experience in infrastructure security, platform security, or other hands-on security roles",
+   "short": "인프라·플랫폼 보안 같은 '손으로 하는' 보안 일 3년 이상.",
+   "why": "공고 전체가 'hands-on' 을 반복합니다 — 정책·감사만 해 온 경력은 맞지 않습니다.[1]",
+   "how_far": "급여 범위가 $100,000~$198,000 로 넓어, 3년차부터 선임 가까이까지 한 공고로 뽑는 것으로 보입니다.[1] {추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience securing bare-metal, data-center, or private-cloud environments (not cloud-only resumes)",
+   "short": "직접 깐 서버·데이터센터를 지켜 본 경험. 공고가 '클라우드만 해 본 이력서는 아니다' 라고 못 박았다.",
+   "why": "Colossus 는 회사가 직접 지은 데이터센터이고[3], 이 자리는 그 금속 층부터 지킵니다.[1]",
+   "how_far": "이력서에 서버 대수·장비 종류·직접 한 일(펌웨어·BMC·PXE)이 숫자로 보여야 합니다. {추론}",
+   "refs": [
+    1,
+    3
+   ],
+   "study": [
+    "nist-193",
+    "cis-bench"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Experience securing AI/ML and GPU workloads on bare metal or hybrid infrastructure",
+   "short": "GPU 서버에서 도는 AI 학습·추론 작업을 지켜 본 경험.",
+   "why": "SpaceXSI 는 Grok 을 GPU 20만 장 규모의 Colossus 에서 학습시킵니다.[3] GPU 를 컨테이너에 붙이는 NVIDIA Container Toolkit 에서 컨테이너가 호스트로 탈출하는 취약점(CVE-2024-0132)이 2024년에 나왔고, 1.16.2 에서 고쳐졌습니다.[38]",
+   "actually": {
+    "items": [
+     "**GPU 드라이버·툴킷 패치** — GPU 스택은 커널 드라이버·컨테이너 툴킷·GPU Operator 가 겹쳐 있어 패치할 곳이 많다.[38]",
+     "**나눠 쓰기** — 한 GPU 를 여러 작업이 나눠 쓰면(MIG 등) 작업 사이 격리가 중요해진다.[39]",
+     "**학습 데이터·체크포인트** — 모델 가중치와 학습 데이터 저장소는 그 자체가 지켜야 할 자산이다.{추론}"
+    ]
+   },
+   "how_far": "GPU 클러스터 경험이 없다면, 집 GPU 한 장으로 NVIDIA Container Toolkit 을 깔고 컨테이너에서 GPU 가 어떻게 보이는지 확인해 보는 것부터. {추론}",
+   "refs": [
+    3,
+    38,
+    39
+   ],
+   "study": [
+    "mig",
+    "container-sec"
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Located in the SF Bay Area, Austin, New York, Palo Alto, or Seattle, or willing to relocate to a US office",
+   "short": "샌프란시스코 만 지역·오스틴·뉴욕·팰로앨토·시애틀에 살거나 미국 사무실로 옮길 수 있어야 한다.",
+   "why": "SpaceXSI 는 대면 근무를 우선한다고 밝혔습니다.[3]",
+   "how_far": "원격 근무 자리가 아닙니다. {추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[43] 그래서 AI 인프라 자리에도 회사 공통 문구가 붙습니다.[1]",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다. {추론}",
+   "refs": [
+    1,
+    43
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[44]",
+   "refs": [
+    44
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[45]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    45
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on experience with firmware, BMC/iDRAC/iLO, PXE/Kickstart provisioning, and hardware lifecycle security",
+   "short": "업무 셋째 줄과 같은 내용 — 그 일을 이미 해 본 사람이면 더 좋다는 뜻.",
+   "why": "업무와 우대에 같은 문장이 두 번 나옵니다.[1] 이 팀이 가장 구하기 어렵다고 보는 경험으로 읽힙니다. {추론}",
+   "how_far": "BMC 펌웨어를 대량으로 올려 보거나, PXE 설치 이미지를 서명·검증해 본 경험이면 이력서 첫 줄감입니다. {추론}",
+   "refs": [
+    1
+   ],
+   "study": [
+    "redfish",
+    "rootkits"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong proficiency with Puppet for configuration management and fleet hardening in production",
+   "short": "운영 중인 서버 무리를 Puppet 으로 굳혀 본 실력.",
+   "why": "업무에서도 '특히 Puppet' 이라고 짚었습니다.[1][31]",
+   "how_far": "모듈을 직접 쓰고, Puppet 실행이 실패한 서버를 찾아 고쳐 본 수준. {추론}",
+   "refs": [
+    1,
+    31
+   ],
+   "study": [
+    "puppet-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong understanding of network security concepts and protocols, including hands-on work with firewalls, segmentation, and hybrid connectivity",
+   "short": "방화벽·망 분리·하이브리드 연결을 손으로 다뤄 본 네트워크 보안 실력.",
+   "why": "업무의 네트워크 기반·하이브리드 연결 두 줄을 받치는 우대입니다.[1] 같은 회사에는 방화벽·VPN·IDS/IPS 를 운영하는 네트워크 보안 공고가 따로 있습니다.[54]",
+   "how_far": "TCP/IP·라우팅·NAT·IPsec 을 그림으로 설명하고, 방화벽 규칙을 읽어 구멍을 찾을 수 있는 정도. {추론}",
+   "refs": [
+    1,
+    54
+   ],
+   "study": [
+    "zt-book"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with hybrid identity (AD/LDAP or similar) integrated or federated with cloud IAM",
+   "short": "사내 계정(AD/LDAP)을 클라우드 계정과 이어 본 경험.",
+   "why": "업무의 계정·특권 접근 줄과 같은 내용입니다.[1][20]",
+   "refs": [
+    1,
+    20
+   ],
+   "study": [
+    "ms-ad-sec"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with Infrastructure as Code (e.g., Terraform) applied to physical or VM fleets",
+   "short": "Terraform 같은 코드형 인프라를 클라우드가 아니라 실제 서버·가상 머신에 써 본 경험.",
+   "why": "Terraform 은 클라우드뿐 아니라 가상화 플랫폼·네트워크 장비도 '공급자(provider)' 로 다룰 수 있습니다.[32]",
+   "how_far": "클라우드 리소스만 만들어 본 Terraform 경험과 구별해 적는 것이 좋습니다 — 이 공고가 '클라우드만' 을 경계합니다.[1] {추론}",
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with languages (e.g., Python, Bash and Golang) for automation and tool development",
+   "short": "자동화·도구를 Python·Bash·Go 로 직접 짜 본 경험.",
+   "why": "공고의 기술 목록에 Python·Golang 이 있습니다.[1] 위 풀이의 예제들(기준 검사·규칙 검사·로그 경보)이 이 언어로 하는 일의 작은 꼴입니다.{추론}",
+   "level": {
+    "basic": "파일·로그 읽기, 정규식, HTTP API 부르기, JSON 다루기",
+    "work": "수천 대에 병렬로 묻기, 실패 재시도, 결과를 대시보드로 내보내기",
+    "team": "Redfish·쿠버네티스 API 를 부르는 사내 보안 도구를 테스트까지 갖춰 운영"
+   },
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with containerization and Kubernetes security implications, including on-premises or bare-metal clusters",
+   "short": "컨테이너와 쿠버네티스가 보안에 무엇을 바꾸는지 아는 것, 특히 직접 깐 클러스터에서.",
+   "why": "업무의 쿠버네티스 기준 줄을 받칩니다.[1] 같은 회사 쿠버네티스 보안 공고는 컨테이너 탈출·권한 상승·작업 간 이동을 공격자처럼 점검한다고 적었습니다.[2]",
+   "refs": [
+    1,
+    2
+   ],
+   "study": [
+    "container-sec",
+    "nsa-k8s"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Familiarity with regulatory compliance requirements (e.g., GDPR, HIPAA, PCI DSS, NIST CSF)",
+   "short": "유럽 개인정보·의료·카드·미국 보안 틀 같은 규제 요구를 알고 있는 것.",
+   "why": "업무의 규정 준수 줄과 같습니다.[22][23][24][25]",
+   "how_far": "'Familiarity' — 조항을 외우기보다, 각 기준이 서버에 무엇을 요구하는지(암호화·로그·망 분리) 연결할 수 있으면 됩니다. {추론}",
+   "refs": [
+    22,
+    23,
+    24,
+    25
+   ],
+   "study": [
+    "nist-csf",
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience in banking, money transmission, P2P payments, or similarly regulated financial platforms",
+   "short": "은행·송금·개인 간 결제 같은 규제 받는 금융 서비스에서 일해 본 경험.",
+   "why": "이 인프라 위에 X Money(송금·결제)가 돕니다.[1] X Money 는 주마다 송금 면허를 받아 2026년 7월 미국 Premium 구독자 전체로 열렸습니다.[6]",
+   "how_far": "금융 경험이 없다면 PCI DSS 가 망 분리·로그·접근 통제에 무엇을 요구하는지 정리해 두는 것이 대안입니다.[23] {추론}",
+   "refs": [
+    1,
+    6,
+    23
+   ],
+   "study": [
+    "pci-dss"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Proactive mindset with strong ownership, critical thinking, and problem-solving skills",
+   "short": "시키기 전에 문제를 찾고, 끝까지 책임지는 태도.",
+   "why": "업무의 '끝에서 끝까지 맡는다' 줄과 같은 뜻입니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise operating and securing physical server fleets, colo, or private cloud (VMware, OpenStack, Proxmox, Nutanix, or similar)",
+   "short": "실제 서버 무리·코로케이션·사내 클라우드(VMware·OpenStack·Proxmox·Nutanix)를 운영하고 지켜 본 깊은 경험.",
+   "why": "자격요건의 '클라우드만은 아니다' 를 더 깊게 요구하는 줄입니다.[1] OpenStack 은 보안 가이드를 공개해 두었습니다.[48]",
+   "how_far": "Proxmox 는 무료로 깔 수 있어 집 서버 한 대로 가상화 층의 권한·망 분리를 연습할 수 있습니다. {추론}",
+   "refs": [
+    1,
+    48
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Relevant security certifications (e.g., CCSP, CSSK, OSCP, network or cloud security specialty)",
+   "short": "클라우드 보안(CCSP·CCSK)·침투 시험(OSCP)·네트워크/클라우드 보안 자격증.",
+   "why": "CCSP 는 ISC2 의 클라우드 보안 자격[41], OSCP 는 OffSec 의 실습형 침투 시험 자격입니다.[40] 공고의 'CSSK' 는 CSA 의 클라우드 보안 지식 자격 CCSK 를 잘못 적은 것으로 보입니다.[42] {추론}",
+   "how_far": "'e.g.' 와 우대 줄이라 없어도 됩니다. 이 공고가 손으로 하는 경험을 앞세우는 만큼, 실습형인 OSCP 가 결이 맞습니다. {추론}",
+   "refs": [
+    40,
+    41,
+    42
+   ],
+   "study": [
+    "oscp"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Strong proficiency with Python and Terraform on production fleets",
+   "short": "운영 중인 장비에 Python·Terraform 을 써 본 실력.",
+   "why": "업무의 보안 운영 인프라 줄과 같습니다.[1][32]",
+   "refs": [
+    1,
+    32
+   ],
+   "study": [
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Deep expertise in Kubernetes and container security on bare metal or private cloud",
+   "short": "직접 깐 쿠버네티스·컨테이너 보안의 깊은 실력.",
+   "why": "같은 회사에 쿠버네티스 보안만 맡는 공고가 따로 있을 만큼 큰 영역입니다.[2]",
+   "how_far": "CIS 쿠버네티스 기준을 점검하는 kube-bench 결과를 읽고 고쳐 본 경험이 출발점입니다.[49] 직접 깐 클러스터의 점검 목록으로는 NSA·CISA 의 굳히기 지침이 공개돼 있습니다.[30]",
+   "refs": [
+    2,
+    30,
+    49
+   ],
+   "study": [
+    "nsa-k8s",
+    "k8s-sec-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with multi-cloud and cloud-to-on-prem security",
+   "short": "여러 클라우드, 그리고 클라우드와 자체 데이터센터 사이의 보안 경험.",
+   "why": "업무의 하이브리드 연결 줄이 AWS·구글·애저 전용선을 모두 적었습니다.[1][15][16][17]",
+   "refs": [
+    1,
+    15,
+    16,
+    17
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Knowledge of CI/CD best practices and tools; hands-on GitHub Actions or equivalent",
+   "short": "CI/CD 를 알고 GitHub Actions 같은 도구를 손으로 써 본 것.",
+   "why": "공고의 기술 목록에 GitHub Actions 가 있습니다.[1] GitHub 은 Actions 보안 수칙(토큰 최소 권한·주입 막기)을 공개해 두었습니다.[33]",
+   "refs": [
+    1,
+    33
+   ],
+   "study": [
+    "gha-hardening"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience with observability and security operations tooling (e.g., Prometheus, Grafana, CloudWatch, Karma; SIEM platforms such as Wazuh)",
+   "short": "관측 도구(Prometheus·Grafana·CloudWatch·Karma)와 보안 관제 도구(Wazuh 같은 SIEM) 경험.",
+   "why": "업무의 대시보드·SIEM 줄을 받치는 도구 이름들입니다.[1] Wazuh 는 오픈소스 보안 플랫폼으로 서버 에이전트가 로그·무결성·취약점 정보를 모읍니다.[35]",
+   "how_far": "Prometheus + Grafana 로 대시보드 하나, Wazuh 에이전트 몇 대로 경보 하나를 직접 만들어 보면 면접에서 말할 거리가 생깁니다. {추론}",
+   "refs": [
+    1,
+    35,
+    36,
+    37
+   ],
+   "study": [
+    "prometheus",
+    "wazuh"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Experience building custom security tools or integrations",
+   "short": "사서 쓰는 도구로 안 될 때 보안 도구나 연동을 직접 만들어 본 경험.",
+   "why": "같은 회사 쿠버네티스 보안 공고는 발견을 '오래가는 고침과 도구' 로 바꾼다고 적었습니다.[2]",
+   "refs": [
+    2
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Interest in leveraging AI for infrastructure security monitoring and automation",
+   "short": "AI 로 인프라 보안 관제·자동화를 해 보는 데 관심.",
+   "why": "SpaceXSI 는 Grok 을 만드는 회사입니다.[3] 자기 모델을 자기 보안 업무에 쓰는 시도로 읽힙니다. {추론}",
+   "refs": [
+    3
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Contributions to open-source infrastructure or security projects",
+   "short": "인프라·보안 오픈소스에 기여한 경험.",
+   "why": "공고가 든 도구(Puppet·Terraform·Kubernetes·Prometheus·Wazuh)가 대부분 오픈소스입니다.[1]",
+   "how_far": "큰 기여가 아니어도, 쓰던 도구의 버그 하나를 고쳐 올린 기록이 코드를 읽을 줄 안다는 증거가 됩니다. {추론}",
+   "refs": [
+    1
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "랙 앞에서 서버를 켜 보고, BMC 화면을 열어 본 사람",
+   "클라우드 콘솔보다 설정 파일·패킷이 편한 사람",
+   "한 대를 고치는 것보다 수만 대가 같은 상태가 되게 만드는 데서 보람을 느끼는 사람",
+   "찾는 것에서 끝내지 않고 고치는 코드까지 쓰는 사람[1][2]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[1][43]",
+   "펌웨어부터 쿠버네티스·규정 준수까지 범위가 매우 넓다[1]",
+   "대면 근무가 우선이다[3]",
+   "Puppet 처럼 국내에서 드문 도구를 콕 집었다[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "서버의 BMC 가 인터넷에서 보인다는 제보가 왔습니다. 처음 한 시간에 무엇을 하나요?",
+   "a": "관리망 분리, 실제 공격에 쓰인 BMC 취약점 사례.[8]"
+  },
+  {
+   "q": "보안 부팅과 측정 부팅은 무엇이 다른가요?",
+   "a": "막는 것과 기록해 증명하는 것.[12]"
+  },
+  {
+   "q": "쿠버네티스를 직접 깔면 관리형(EKS·GKE)보다 무엇을 더 챙겨야 하나요?",
+   "a": "etcd 비밀값 암호화, 네트워크 플러그인, 컨트롤 플레인 보안.[26][28]"
+  },
+  {
+   "q": "GPU 컨테이너가 호스트로 탈출할 수 있다면 어떻게 막고, 어떻게 알아채나요?",
+   "a": "NVIDIA Container Toolkit 취약점과 신뢰 못 할 이미지.[38]"
+  },
+  {
+   "q": "수만 대 중 SSH 기준을 어긴 서버를 어떻게 찾고 되돌리나요?",
+   "a": "CIS 기준 + Puppet 의 어긋남 되돌리기.[10][31]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · Infrastructure Security Engineer, Bare Metal & Platform (Palo Alto, CA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8956991002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 기본급 범위·복리후생 문단 포함"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · Security Engineer, Kubernetes (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8957284002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "X 와 SpaceXSI 플랫폼 · 정책 문서보다 통제와 도구 · 컨테이너 탈출·권한 상승 점검 · 기본급 $100,000~$198,000"
+  },
+  {
+   "n": 3,
+   "title": "SpaceXSI · Colossus",
+   "url": "https://x.ai/colossus",
+   "kind": "company",
+   "date": "2026-12-16 조회",
+   "note": "멤피스 122일 건설 · 92일 만에 GPU 20만 장으로 두 배 · 모든 Grok 모델 학습 · 100만 GPU 를 향해 채용 · 대면 근무 우선 · 사무실 팰로앨토·시애틀·멤피스·런던"
+  },
+  {
+   "n": 4,
+   "title": "ServeTheHome · Inside the 100K GPU xAI Colossus Cluster that Supermicro Helped Build",
+   "url": "https://www.servethehome.com/inside-100000-nvidia-gpu-xai-colossus-cluster-supermicro-helped-build-for-elon-musk/",
+   "kind": "news",
+   "date": "2024-10",
+   "note": "Supermicro 4U 수냉 서버(H100 8장) × 8 = 랙당 64 GPU, 랙 8개 = 512 GPU 묶음"
+  },
+  {
+   "n": 5,
+   "title": "Space Exploration Technologies Corp. 투자설명서 (Form 424B4)",
+   "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm",
+   "kind": "company",
+   "date": "2026-06-12",
+   "note": "Money 제품 2025-11 베타 · 결제 면허 취득 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 6,
+   "title": "Tech Times · X Money Goes Nationwide",
+   "url": "https://www.techtimes.com/articles/321772/20260728/x-money-goes-nationwide-backed-bank-fdic-has-twice-cited-unsafe-practices.htm",
+   "kind": "news",
+   "date": "2026-07-28",
+   "note": "2026-07-27 미국 Premium 전체 · X Payments LLC 41개 주 + DC 송금 면허"
+  },
+  {
+   "n": 7,
+   "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "kind": "reference",
+   "date": "2018-05",
+   "note": "펌웨어 보호·탐지·복구"
+  },
+  {
+   "n": 8,
+   "title": "NVD · CVE-2024-54085 (AMI MegaRAC SPx BMC 인증 우회)",
+   "url": "https://nvd.nist.gov/vuln/detail/CVE-2024-54085",
+   "kind": "reference",
+   "date": "2026-12-16 조회",
+   "note": "Redfish Host Interface 를 통한 원격 인증 우회 · CVSS 4.0 10.0 · CISA KEV 등재 2025-06-25"
+  },
+  {
+   "n": 9,
+   "title": "DMTF · Redfish",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "kind": "reference",
+   "note": "서버 원격 관리 표준 API"
+  },
+  {
+   "n": 10,
+   "title": "CIS Benchmarks",
+   "url": "https://www.cisecurity.org/cis-benchmarks",
+   "kind": "reference",
+   "note": "제품별 합의 기반 설정 기준"
+  },
+  {
+   "n": 11,
+   "title": "NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning",
+   "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+   "kind": "reference",
+   "date": "2022-04",
+   "note": "패치를 예방 정비로"
+  },
+  {
+   "n": 12,
+   "title": "Microsoft Learn · Secure Boot and Trusted Boot",
+   "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/system-security/trusted-boot",
+   "kind": "reference",
+   "note": "보안 부팅과 측정 부팅(TPM 에 기록) — 리눅스 쪽은 커널 TPM 문서 https://www.kernel.org/doc/html/latest/security/tpm/index.html"
+  },
+  {
+   "n": 13,
+   "title": "Red Hat · Automatically installing RHEL (Kickstart)",
+   "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/automatically_installing_rhel/index",
+   "kind": "reference",
+   "note": "Kickstart 파일 · 네트워크(PXE) 설치"
+  },
+  {
+   "n": 14,
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "kind": "reference",
+   "date": "2020-08"
+  },
+  {
+   "n": 15,
+   "title": "AWS · What is AWS Direct Connect?",
+   "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html",
+   "kind": "reference"
+  },
+  {
+   "n": 16,
+   "title": "Google Cloud · Cloud Interconnect overview",
+   "url": "https://cloud.google.com/network-connectivity/docs/interconnect/concepts/overview",
+   "kind": "reference"
+  },
+  {
+   "n": 17,
+   "title": "Microsoft Learn · Azure ExpressRoute overview",
+   "url": "https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "MIT Kerberos",
+   "url": "https://web.mit.edu/kerberos/",
+   "kind": "reference"
+  },
+  {
+   "n": 19,
+   "title": "MITRE ATT&CK · T1558.003 Kerberoasting",
+   "url": "https://attack.mitre.org/techniques/T1558/003/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "OpenID Connect Core 1.0",
+   "url": "https://openid.net/specs/openid-connect-core-1_0.html",
+   "kind": "reference",
+   "note": "SAML 2.0 은 https://docs.oasis-open.org/security/saml/v2.0/saml-core-2.0-os.pdf"
+  },
+  {
+   "n": 21,
+   "title": "Microsoft Learn · Best practices for securing Active Directory",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "NIST · Cybersecurity Framework (CSF 2.0)",
+   "url": "https://www.nist.gov/cyberframework",
+   "kind": "reference",
+   "note": "Govern·Identify·Protect·Detect·Respond·Recover"
+  },
+  {
+   "n": 23,
+   "title": "PCI Security Standards Council · PCI DSS",
+   "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
+   "kind": "reference"
+  },
+  {
+   "n": 24,
+   "title": "GDPR Art. 32 · Security of processing",
+   "url": "https://gdpr-info.eu/art-32-gdpr/",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "HHS · The Security Rule (HIPAA)",
+   "url": "https://www.hhs.gov/hipaa/for-professionals/security/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Kubernetes · Network Policies",
+   "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+   "kind": "reference",
+   "note": "기본값은 격리 없음 · 지원 플러그인이 없으면 효과 없음"
+  },
+  {
+   "n": 27,
+   "title": "Kubernetes · Using RBAC Authorization",
+   "url": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/",
+   "kind": "reference"
+  },
+  {
+   "n": 28,
+   "title": "Kubernetes · Encrypting Confidential Data at Rest",
+   "url": "https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/",
+   "kind": "reference",
+   "note": "기본값으로 API 서버는 etcd 에 암호화 없이 저장"
+  },
+  {
+   "n": 29,
+   "title": "Kubernetes · Pod Security Standards",
+   "url": "https://kubernetes.io/docs/concepts/security/pod-security-standards/",
+   "kind": "reference"
+  },
+  {
+   "n": 30,
+   "title": "NSA·CISA · Kubernetes Hardening Guidance v1.2",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "kind": "reference",
+   "date": "2022-08"
+  },
+  {
+   "n": 31,
+   "title": "Puppet documentation (Puppet 8)",
+   "url": "https://www.puppet.com/docs/puppet/8/puppet_index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 32,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 33,
+   "title": "GitHub Docs · Security hardening for GitHub Actions",
+   "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+   "kind": "reference"
+  },
+  {
+   "n": 34,
+   "title": "Trivy",
+   "url": "https://trivy.dev/",
+   "kind": "reference",
+   "note": "컨테이너 이미지·IaC 검사 오픈소스"
+  },
+  {
+   "n": 35,
+   "title": "Wazuh documentation",
+   "url": "https://documentation.wazuh.com/current/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 36,
+   "title": "Prometheus · Overview",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "kind": "reference"
+  },
+  {
+   "n": 37,
+   "title": "prymitive/karma",
+   "url": "https://github.com/prymitive/karma",
+   "kind": "reference",
+   "note": "Prometheus Alertmanager 경보 대시보드"
+  },
+  {
+   "n": 38,
+   "title": "Wiz Research · Critical NVIDIA AI Vulnerability Affecting Containers Using NVIDIA GPUs",
+   "url": "https://www.wiz.io/blog/wiz-research-critical-nvidia-ai-vulnerability",
+   "kind": "reference",
+   "date": "2024-09-26",
+   "note": "CVE-2024-0132 · Container Toolkit 1.16.1 이하·GPU Operator 24.6.1 이하 · 1.16.2/24.6.2 에서 고침 · 제목에 클라우드 환경 35% 넘게 해당"
+  },
+  {
+   "n": 39,
+   "title": "NVIDIA · Multi-Instance GPU User Guide",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 40,
+   "title": "OffSec · PEN-200 / OSCP",
+   "url": "https://www.offsec.com/courses/pen-200/",
+   "kind": "reference"
+  },
+  {
+   "n": 41,
+   "title": "ISC2 · CCSP",
+   "url": "https://www.isc2.org/certifications/ccsp",
+   "kind": "reference"
+  },
+  {
+   "n": 42,
+   "title": "Cloud Security Alliance · CCSK",
+   "url": "https://cloudsecurityalliance.org/education/ccsk",
+   "kind": "reference"
+  },
+  {
+   "n": 43,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 44,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 45,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 46,
+   "title": "The Real Deal · Elon Musk's xAI expands in Palo Alto with big office lease",
+   "url": "https://therealdeal.com/san-francisco/2025/10/30/elon-musks-xai-expands-in-palo-alto-with-big-office-lease",
+   "kind": "news",
+   "date": "2025-10-30",
+   "note": "1510 Page Mill Road 10만 제곱피트 넘게 임차 — 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 47,
+   "title": "CB Insights · xAI 회사 정보",
+   "url": "https://www.cbinsights.com/company/xai",
+   "kind": "reference",
+   "date": "2026-12 조회",
+   "note": "본사 주소 1450 Page Mill Road, Palo Alto, CA 94304 — 집계 사이트 값, 같은 회사 다른 풀이에서 쓴 출처"
+  },
+  {
+   "n": 48,
+   "title": "OpenStack Security Guide",
+   "url": "https://docs.openstack.org/security-guide/",
+   "kind": "reference"
+  },
+  {
+   "n": 49,
+   "title": "aquasecurity/kube-bench",
+   "url": "https://github.com/aquasecurity/kube-bench",
+   "kind": "reference",
+   "note": "CIS Kubernetes Benchmark 점검 도구"
+  },
+  {
+   "n": 50,
+   "title": "Google SRE Book · Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference"
+  },
+  {
+   "n": 51,
+   "title": "RFC 5280 · Internet X.509 PKI Certificate and CRL Profile",
+   "url": "https://www.rfc-editor.org/rfc/rfc5280",
+   "kind": "reference"
+  },
+  {
+   "n": 52,
+   "title": "SLSA · Security levels",
+   "url": "https://slsa.dev/spec/v1.0/levels",
+   "kind": "reference"
+  },
+  {
+   "n": 53,
+   "title": "RFC 4301 · Security Architecture for the Internet Protocol (IPsec)",
+   "url": "https://www.rfc-editor.org/rfc/rfc4301",
+   "kind": "reference"
+  },
+  {
+   "n": 54,
+   "title": "SpaceX 채용 · Network Security Engineer (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959589002",
+   "kind": "posting",
+   "date": "2026-11-24 게시",
+   "note": "방화벽·VPN·IDS/IPS 운영 · 위협 모델링"
+  },
+  {
+   "n": 55,
+   "title": "Zeek",
+   "url": "https://zeek.org/",
+   "kind": "reference",
+   "note": "오픈소스 네트워크 보안 감시 도구"
+  },
+  {
+   "n": 56,
+   "title": "SpaceX 채용 · Sr. Application Security Engineer",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8946203002",
+   "kind": "posting",
+   "date": "2026-11-30 게시",
+   "note": "같은 회사 선임 보안 자리 — 기본급 $152,000~$258,000(같은 회사 다른 풀이에서 확인)"
+  }
+ ],
+ "caveat": "SpaceXSI(옛 xAI) 인프라 보안팀의 발표·기술 블로그는 찾지 못했습니다. 회사 자료는 이 공고와 같은 회사의 다른 보안 공고, Colossus 소개 페이지, 투자설명서이고, Colossus 서버 구성은 2024년 외부 매체 방문기입니다. 펌웨어·BMC·쿠버네티스·규정 준수의 구체적 방법은 NIST·CIS·쿠버네티스 공식 문서 같은 공개 기준으로 \"보통 이런 것\"을 보였습니다.",
+ "resources": [
+  {
+   "id": "colossus",
+   "title": "Colossus",
+   "by": "SpaceXSI",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://x.ai/colossus",
+   "why": "이 자리가 지킬 금속이 얼마나 큰지(GPU 20만 장, 100만 장 목표) — 지원 전에 한 번 본다."
+  },
+  {
+   "id": "nist-193",
+   "title": "NIST SP 800-193 · Platform Firmware Resiliency Guidelines",
+   "by": "NIST · 2018",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://csrc.nist.gov/pubs/sp/800/193/final",
+   "why": "업무 1·3 줄(펌웨어 상태·하드웨어 생애 주기)의 뼈대 — 펌웨어를 보호·탐지·복구로 나눠 생각하는 법."
+  },
+  {
+   "id": "redfish",
+   "title": "Redfish",
+   "by": "DMTF",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.dmtf.org/standards/redfish",
+   "why": "BMC 를 코드로 다루는 표준 API. 펌웨어 버전·설정을 수만 대에서 모으는 도구를 만들 때 바닥."
+  },
+  {
+   "id": "rootkits",
+   "title": "Rootkits and Bootkits",
+   "by": "Alex Matrosov · Eugene Rodionov · Sergey Bratus · No Starch Press · 2019",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://nostarch.com/rootkits",
+   "why": "부팅 과정과 UEFI 펌웨어가 어떻게 공격받고 보안 부팅이 무엇을 막는지 — 금속 층 위협을 공격자 눈으로."
+  },
+  {
+   "id": "cis-bench",
+   "title": "CIS Benchmarks",
+   "by": "Center for Internet Security",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.cisecurity.org/cis-benchmarks",
+   "why": "업무 2 줄의 'CIS benchmarks' 원본. 리눅스 하나를 골라 항목대로 굳혀 보는 연습 교재."
+  },
+  {
+   "id": "nist-40",
+   "title": "NIST SP 800-40 Rev. 4 · Guide to Enterprise Patch Management Planning",
+   "by": "NIST · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/40/r4/final",
+   "why": "패치·취약점 관리를 계획으로 짜는 법 — 장비 무리가 클 때 무엇부터 고칠지."
+  },
+  {
+   "id": "nist-207",
+   "title": "NIST SP 800-207 · Zero Trust Architecture",
+   "by": "NIST · 2020",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+   "why": "업무 5 줄의 'zero-trust access' 정의와 구성 요소."
+  },
+  {
+   "id": "zt-book",
+   "title": "Zero Trust Networks (2판)",
+   "by": "Razi Rais · Christina Morillo · Evan Gilman · Doug Barth · O'Reilly · 2024",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/search/?q=Zero%20Trust%20Networks",
+   "why": "망 분리·기기 신뢰·사용자 신뢰를 실제 네트워크 설계로 옮기는 책 — 업무 4·5 줄."
+  },
+  {
+   "id": "ms-ad-sec",
+   "title": "Best practices for securing Active Directory",
+   "by": "Microsoft Learn",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory",
+   "why": "업무 6 줄 — 관리자 계정 줄이기와 특권 접근 나누기의 기본."
+  },
+  {
+   "id": "nist-csf",
+   "title": "NIST Cybersecurity Framework 2.0",
+   "by": "NIST",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.nist.gov/cyberframework",
+   "why": "규정 준수 줄에 나오는 틀. 여섯 기능으로 보안 활동 전체를 한 장에 놓는 법."
+  },
+  {
+   "id": "pci-dss",
+   "title": "PCI DSS",
+   "by": "PCI Security Standards Council",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.pcisecuritystandards.org/standards/pci-dss/",
+   "why": "X Money 같은 결제 서비스가 도는 서버에 무엇이 요구되나(망 분리·로그·접근 통제)."
+  },
+  {
+   "id": "k8s-sec-docs",
+   "title": "Kubernetes Security 개념 문서",
+   "by": "Kubernetes 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://kubernetes.io/docs/concepts/security/",
+   "why": "RBAC·네트워크 정책·비밀값 암호화·파드 보안 기준 — 업무 9 줄 네 가지의 정확한 정의."
+  },
+  {
+   "id": "nsa-k8s",
+   "title": "Kubernetes Hardening Guidance v1.2",
+   "by": "NSA · CISA · 2022",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://media.defense.gov/2022/Aug/29/2003066362/-1/-1/0/CTR_KUBERNETES_HARDENING_GUIDANCE_1.2_20220829.PDF",
+   "why": "직접 깐 클러스터를 굳히는 점검 목록 — 관리형이 대신해 주던 것까지."
+  },
+  {
+   "id": "container-sec",
+   "title": "컨테이너 보안",
+   "by": "리즈 라이스 · 류광 옮김 · 한빛미디어",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "실무",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%EC%BB%A8%ED%85%8C%EC%9D%B4%EB%84%88%20%EB%B3%B4%EC%95%88",
+   "why": "컨테이너가 리눅스 네임스페이스·cgroup 으로 어떻게 만들어지고 어디로 탈출하나 — 한국어로 읽는 출발점."
+  },
+  {
+   "id": "mig",
+   "title": "Multi-Instance GPU User Guide",
+   "by": "NVIDIA",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "심화",
+   "url": "https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html",
+   "why": "GPU 한 장을 여러 작업이 나눠 쓸 때의 격리 — AI/ML·GPU 요건."
+  },
+  {
+   "id": "puppet-docs",
+   "title": "Puppet documentation",
+   "by": "Puppet 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://www.puppet.com/docs/puppet/8/puppet_index.html",
+   "why": "이 공고가 콕 집은 도구. 매니페스트·모듈·에이전트 실행 흐름을 익힌다."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "자원 만들기와 상태 관리. 클라우드 밖(가상화·네트워크) 공급자까지 본다."
+  },
+  {
+   "id": "gha-hardening",
+   "title": "Security hardening for GitHub Actions",
+   "by": "GitHub Docs",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions",
+   "why": "업무 11·12 줄 — 파이프라인 자체를 지키는 수칙."
+  },
+  {
+   "id": "trivy",
+   "title": "Trivy",
+   "by": "Aqua Security · 오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://trivy.dev/",
+   "why": "이미지 검사를 파이프라인에 붙이는 가장 쉬운 출발점."
+  },
+  {
+   "id": "wazuh",
+   "title": "Wazuh documentation",
+   "by": "Wazuh 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://documentation.wazuh.com/current/index.html",
+   "why": "공고가 예로 든 SIEM. 에이전트로 로그를 모으고 규칙으로 경보를 만드는 흐름을 직접 해 본다."
+  },
+  {
+   "id": "prometheus",
+   "title": "Prometheus documentation",
+   "by": "Prometheus 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://prometheus.io/docs/introduction/overview/",
+   "why": "보안 숫자를 시간별로 모으고 경보 규칙을 쓰는 법 — 대시보드·경보 줄."
+  },
+  {
+   "id": "oscp",
+   "title": "PEN-200 (OSCP)",
+   "by": "OffSec",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.offsec.com/courses/pen-200/",
+   "why": "우대 자격증 중 실습형. 공격자처럼 망·서버를 넘어가 보는 경험이 방어 설계의 눈이 된다."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "리눅스 한 대를 기준대로 굳히기",
+   "time": "2~3주",
+   "goal": "CIS 기준으로 리눅스 서버 하나를 굳히고, 항목마다 왜 그런지 설명할 수 있다.",
+   "resources": [
+    "cis-bench",
+    "nist-40"
+   ],
+   "task": "가상 머신에 리눅스를 깔고 CIS 기준 20개 항목을 골라 적용한 뒤, 위 예제처럼 설정을 기준과 대조하는 스크립트를 짜서 전/후 결과를 남긴다."
+  },
+  {
+   "title": "금속 층 — 펌웨어·BMC·자동 설치",
+   "time": "2~4주",
+   "goal": "BMC 를 관리망에 두고 Redfish 로 펌웨어 정보를 읽으며, PXE 로 OS 를 자동 설치할 수 있다.",
+   "resources": [
+    "nist-193",
+    "redfish",
+    "rootkits"
+   ],
+   "task": "중고 서버 한 대(또는 Redfish 모의 서버)로 펌웨어 버전을 읽는 Python 스크립트를 만들고, 가상 머신 두 대로 PXE + Kickstart 자동 설치를 세운다. 관리망·서비스망을 나눈 구성도를 그린다."
+  },
+  {
+   "title": "코드로 굳히기 — Puppet·Terraform",
+   "time": "2~3주",
+   "goal": "1단계 기준을 Puppet 모듈로 만들어 여러 대에 깔고, 손으로 바꾼 설정이 되돌아오는 걸 확인한다.",
+   "resources": [
+    "puppet-docs",
+    "terraform-docs"
+   ],
+   "task": "Terraform 으로 가상 머신 3대를 만들고 Puppet 으로 SSH·감사 로그 기준을 깐다. 한 대의 설정을 일부러 바꾼 뒤 다음 실행에서 돌아오는지 기록한다."
+  },
+  {
+   "title": "직접 깐 쿠버네티스 지키기",
+   "time": "3~4주",
+   "goal": "관리형이 아닌 클러스터에서 RBAC·네트워크 정책·비밀값 암호화·파드 보안 기준을 켜고 점검할 수 있다.",
+   "resources": [
+    "k8s-sec-docs",
+    "nsa-k8s",
+    "container-sec",
+    "gha-hardening",
+    "trivy"
+   ],
+   "task": "kubeadm 으로 클러스터를 세우고 네 가지를 켠다. kube-bench 결과를 고치고, GitHub Actions 로 이미지를 빌드해 Trivy 검사가 실패하면 배포가 멈추게 만든다."
+  },
+  {
+   "title": "보고 대응하기",
+   "time": "2주 + 계속",
+   "goal": "서버·클러스터 로그를 SIEM 에 모으고, 보안 숫자 대시보드와 경보를 만든다.",
+   "resources": [
+    "wazuh",
+    "prometheus",
+    "nist-csf",
+    "oscp"
+   ],
+   "task": "Wazuh 에이전트를 앞 단계 서버에 깔아 SSH 실패 경보를 만들고, Prometheus + Grafana 로 '기준 위반 서버 수·패치 안 된 서버 수' 대시보드를 그린다. 수집이 끊기면 울리는 경보도 하나 붙인다."
+  }
+ ],
+ "pay": {
+  "summary": "공고에 **기본급 $100,000~$198,000** 이 적혀 있다 — 주식·보너스는 따로, 수준은 사람마다 정한다",
+  "rows": [
+   {
+    "label": "공고 표기 기본급(하한)",
+    "value": "$100,000",
+    "amount": 13750,
+    "basis": "공고 · 2026년",
+    "note": "팰로앨토 공고 원문. 막대는 1달러 1,375원 가정으로 바꾼 길이 [1]"
+   },
+   {
+    "label": "공고 표기 기본급(상한)",
+    "value": "$198,000",
+    "amount": 27225,
+    "basis": "공고 · 2026년",
+    "note": "수준과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [1]"
+   },
+   {
+    "label": "같은 회사 Security Engineer, Kubernetes",
+    "value": "$100,000~$198,000",
+    "amount": 13750,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 플랫폼을 지키는 쿠버네티스 보안 자리, 워싱턴 DC. 막대는 하한 [2]"
+   },
+   {
+    "label": "같은 회사 Sr. Application Security Engineer",
+    "value": "$152,000~$258,000",
+    "amount": 20900,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "선임 보안 자리. 막대는 하한 [56]"
+   }
+  ],
+  "how": "기본급만 적혀 있고, 주식·장기 현금 보상·재량 보너스는 '대상이 될 수 있다' 고만 적었다 [1]. 범위가 두 배 가까이 넓어 수준에 따라 크게 갈린다 [1]. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다 [5]."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "병가",
+    "detail": "회사 정책에 따라 법정 기준 이상으로 유급 병가 적립"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고의 '보상과 복리후생' 문단이다(2026-11 게시) [1]. 주식·보너스는 '대상이 될 수 있다' 고만 적혀 금액이 없다 [1]."
+ },
+ "location": {
+  "name": "SpaceXSI(옛 xAI) 팰로앨토 사무실 — 공고 근무지 Palo Alto, CA",
+  "address": "1450 Page Mill Road, Palo Alto, CA 94304, USA",
+  "postal": "94304",
+  "map_url": "https://map.naver.com/p/search/1450%20Page%20Mill%20Road%20Palo%20Alto",
+  "note": "공고에는 도시(Palo Alto)만 있다 [1]. 주소는 회사 정보 집계 사이트의 xAI 본사 주소이고 [47], 같은 길의 1510 Page Mill Road 도 xAI 가 크게 임차했다는 보도가 있다 [46]. 이 팀이 어느 건물에 앉는지, 멤피스 데이터센터에 얼마나 가는지는 확인되지 않았다 {추론}."
+ }
+}
