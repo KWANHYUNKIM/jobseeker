@@ -1,0 +1,1211 @@
+{
+ "id": "spacex-ot-network-engineer",
+ "company": "SpaceX",
+ "role": "OT Network Engineer",
+ "team": "IT Network Engineering · 산업·OT 네트워크",
+ "jobs": [
+  "ats-greenhouse:spacex:8934043002",
+  "ats-greenhouse:spacex:8859652002"
+ ],
+ "researched_at": "2026-12-16",
+ "tldr": {
+  "what": "로켓·위성을 만들고 시험하고 쏘는 현장의 **공장·시험대·발사장 네트워크(OT 망)**를 설계하고, 끊기지 않게 운영하는 자리입니다.[1] 새로 짓는 데이터센터 현장의 망도 맡습니다.[1]",
+  "env": "사무실 망이 아니라 PLC(공장 기계를 움직이는 산업용 컴퓨터)·센서·시험 장비가 붙는 망입니다. 장비는 Cisco·Arista·Juniper 스위치와 광 다중화(WDM), 도구는 Python·Ansible·Terraform 입니다.[1] 같은 글의 공고가 Starbase(발사장 도시)에도 올라와 있습니다.[2]",
+  "oneline": "**\"코드도 쓰는 현장 네트워크 엔지니어\"** — 광케이블 구간 손실 계산부터 설정 자동화, 발사 날 당직까지 한 사람이 맡습니다.[1]"
+ },
+ "lines": [
+  {
+   "section": "task",
+   "quote": "Design and implement highly available networks, balancing routing and redundancy for production, test, and site requirements.",
+   "short": "생산·시험·현장 운영망이 장비 하나, 케이블 하나 끊겨도 멈추지 않게 경로를 두 겹으로 짜는 일.",
+   "why": "이 팀의 망은 로켓·우주선·위성의 설계·제조·발사를 받칩니다.[1] 같은 조직의 다른 공고는 이 팀이 데이터센터·공장·물류창고·추진제 생산 시설·발사대까지 새로 짓는다고 적었습니다.[3] 시험 중에 망이 끊기면 데이터를 잃고 시험을 다시 해야 합니다.{추론}",
+   "actually": {
+    "intro": "보통 이런 것을 정합니다. SpaceX 의 실제 구성은 공개되지 않았습니다.",
+    "items": [
+     "**게이트웨이 이중화** — 기본 게이트웨이(망 밖으로 나가는 문) 장비를 두 대 두고 한 대가 죽으면 다른 대가 같은 주소를 넘겨받게 한다. 표준 방식이 VRRP(가상 라우터 이중화 규약)다.[12]",
+     "**경로 이중화** — 위로 올라가는 회선을 두 개, 그것도 **서로 다른 땅길**로 깐다. 같은 관로에 두 줄을 넣으면 굴착기 한 번에 둘 다 끊긴다.{추론}",
+     "**라우팅** — 어느 경로가 기본이고 어느 경로가 예비인지, 고장 때 몇 초 안에 넘어가야 하는지를 정한다.{추론}",
+     "**균형(balancing)** — 이중화를 늘리면 비용·복잡도가 같이 는다. 발사·시험망처럼 꼭 필요한 곳과 사무 지원망을 나눠 등급을 다르게 둔다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "한 줄과 두 줄의 차이",
+     "body": "회선 하나의 가용도를 99.9% 로 가정하고, 서로 다른 길로 두 줄을 깔았을 때(둘 중 하나만 살아도 됨) 1년 중 끊기는 시간을 셉니다(직접 돌린 출력). 실제로는 두 줄이 같이 끊기는 공통 원인(같은 관로·같은 전원) 때문에 이만큼 좋아지지 않습니다.{추론}",
+     "lang": "python",
+     "code": "a = 0.999\ntwo = 1 - (1 - a) ** 2\nfor name, v in [(\"한 줄\", a), (\"두 줄\", two)]:\n    print(f\"{name} 가용도 {v*100:.4f}%  1년 끊김 {(1-v)*365*24*60:.1f}분\")\n# 한 줄 가용도 99.9000%  1년 끊김 525.6분\n# 두 줄 가용도 99.9999%  1년 끊김 0.5분"
+    }
+   ],
+   "how_far": "어느 시설이 얼마나 중요한지(시험·생산 일정)는 현장 팀이 정합니다. 이 자리는 **그 요구를 장비·경로·전환 시간으로 바꾸고, 실제로 넘어가는지 시험해 보이는** 쪽입니다.{추론} 최소선은 VRRP 와 이중 업링크를 실습 장비나 가상 랩에서 세우고 한쪽을 뽑아 보는 것.",
+   "refs": [
+    1,
+    3,
+    12
+   ],
+   "study": [
+    "net-intro",
+    "hooni"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Design and validate resilient, scalable multi-site OT network topologies for critical facilities.",
+   "short": "여러 현장(발사장·공장·새 시설)의 OT 망 구조를 같은 틀로 그리고, 커져도 버티는지 검증하는 일.",
+   "why": "같은 글의 공고가 텍사스 College Station 과 Starbase 두 곳에 올라와 있고[1][2], 같은 팀 계열 공고는 Bastrop 에도 있습니다.[4] 현장마다 망 구조가 제각각이면 장애 대응·확장이 매번 새 일이 됩니다.{추론}",
+   "actually": {
+    "items": [
+     "**층 나누기** — 미국 NIST 의 OT 보안 지침은 현장 기기·제어기·감시(HMI)·현장 운영·기업망을 층으로 나눠 보는 구조(흔히 '퍼듀 모델')를 소개한다.[10]",
+     "**구역과 통로** — 국제 표준 IEC 62443 은 같은 보안 요구를 가진 장비를 한 '구역(zone)'으로 묶고, 구역 사이 통신은 정해진 '통로(conduit)'로만 다니게 한다.[11]",
+     "**확장성** — 새 현장이 붙을 때 주소 대역·VLAN 번호·라우팅 규칙을 그대로 복사해 쓸 수 있게 표준 설계를 만든다.{추론}",
+     "**검증** — 설계를 실제 장비에 깔기 전에 랩이나 설정 분석 도구로 '이 구성이면 어디서 어디로 갈 수 있나'를 확인한다.[18]"
+    ]
+   },
+   "how_far": "망 하나를 잘 만드는 것보다 **다음 현장에서도 똑같이 찍어 낼 수 있는 설계 표준**을 남기는 것이 'scalable' 의 뜻입니다.{추론}",
+   "refs": [
+    1,
+    2,
+    4,
+    10,
+    11,
+    18
+   ],
+   "study": [
+    "nist-82",
+    "isa-62443"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Evaluate, procure, and deploy network hardware: switches, firewalls, multiplexing, and SD-WAN appliances.",
+   "short": "스위치·방화벽·광 다중화 장비·SD-WAN 장비를 고르고, 사고, 현장에 까는 일까지.",
+   "why": "같은 팀 계열 Bastrop 공고도 스위치·무선 AP·UPS·PDU 를 직접 사서 설정하고 설치한다고 적었습니다.[4] 장비를 고르는 사람이 깔고 운영까지 하는 구조입니다.{추론}",
+   "actually": {
+    "items": [
+     "**스위치** — 데이터센터급(Cisco·Arista·Juniper)과 공장 바닥에 붙는 산업용 스위치를 같이 다룬다.[1]",
+     "**다중화(multiplexing)** — 광섬유 한 가닥에 여러 파장(색)의 빛을 실어 회선 여러 개를 보내는 WDM 장비. 파장 간격은 ITU-T 표준 격자를 따른다.[13]",
+     "**방화벽** — OT 구역과 기업망 사이 통로에 둔다.[10]",
+     "**SD-WAN** — 멀리 떨어진 현장들을 여러 회선(전용선·인터넷·위성)으로 묶고 소프트웨어로 경로를 고르는 장비.{추론}",
+     "**평가** — 납기, 같은 기종으로 맞출 수 있나(예비 부품), 자동화 API 가 있나, 온도·먼지 조건을 견디나.{추론}"
+    ]
+   },
+   "how_far": "구매 계약은 구매팀이 하지만, **무엇을 왜 사는지 비교표를 쓰고 책임지는 것**은 이 자리입니다.{추론}",
+   "refs": [
+    1,
+    4,
+    10,
+    13
+   ],
+   "study": [
+    "hooni",
+    "foa"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Develop and contribute to network automation tooling, including configuration analysis and scalable deployment.",
+   "short": "장비 설정을 사람이 한 대씩 치지 않고 코드로 만들고, 잘못된 설정을 자동으로 찾는 도구를 짜는 일.",
+   "why": "공고의 기술 목록에 Python·Ansible·Terraform 이 있습니다.[1] 현장이 늘수록 스위치 수가 늘어, 손으로 설정하면 실수가 쌓입니다.{추론}",
+   "actually": {
+    "items": [
+     "**배포 자동화** — Ansible 은 네트워크 장비에 SSH·API 로 붙어 같은 설정을 여러 대에 밀어 넣는다.[17]",
+     "**설정 분석** — 저장해 둔 설정 파일을 읽어 '이 포트는 규칙에 맞나', '이 ACL 이면 이 장비에 닿나'를 따진다. Batfish 같은 오픈소스가 설정만으로 망 동작을 계산해 준다.[18]",
+     "**템플릿** — 현장 표준 설계(위 둘째 줄)를 템플릿으로 만들고, 현장마다 다른 값(주소·VLAN)만 바꿔 찍는다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "스위치 설정에서 규칙 어긴 포트 찾기",
+     "body": "제어 장비(PLC·HMI)는 VLAN 230 에만 있어야 하고, 모든 포트에 port-security 가 있어야 한다는 가상 규칙으로 설정 파일을 읽습니다(직접 돌린 출력). 실무에서는 수백 대의 백업 설정에 같은 검사를 돌립니다.",
+     "lang": "python",
+     "code": "cfg = \"\"\"interface Gi1/0/1\n description PLC-CELL-3\n switchport access vlan 230\n switchport port-security\ninterface Gi1/0/2\n description HMI-CELL-3\n switchport access vlan 110\ninterface Gi1/0/3\n description PLC-CELL-4\n switchport access vlan 230\n\"\"\"\nports, cur = {}, None\nfor line in cfg.splitlines():\n    if line.startswith(\"interface \"):\n        cur = line.split()[1]\n        ports[cur] = {\"vlan\": None, \"ps\": False, \"desc\": \"\"}\n    elif \"access vlan\" in line:\n        ports[cur][\"vlan\"] = int(line.split()[-1])\n    elif line.strip() == \"switchport port-security\":\n        ports[cur][\"ps\"] = True\n    elif \"description\" in line:\n        ports[cur][\"desc\"] = line.split(None, 1)[1]\nfor p, v in ports.items():\n    probs = []\n    if v[\"desc\"].startswith((\"PLC\", \"HMI\")) and v[\"vlan\"] != 230:\n        probs.append(f\"제어 장비인데 VLAN {v['vlan']}\")\n    if not v[\"ps\"]:\n        probs.append(\"port-security 없음\")\n    print(p, v[\"desc\"], \"-> \" + \", \".join(probs) if probs else \"OK\")\n# Gi1/0/1 PLC-CELL-3 OK\n# Gi1/0/2 HMI-CELL-3 -> 제어 장비인데 VLAN 110, port-security 없음\n# Gi1/0/3 PLC-CELL-4 -> port-security 없음"
+    }
+   ],
+   "how_far": "'contribute' — 혼자 새 도구를 다 짓기보다 **팀이 쓰는 자동화 저장소에 기능을 더하고 리뷰를 받는** 수준이 기본입니다.{추론}",
+   "level": {
+    "basic": "설정 파일을 읽어 규칙 위반을 찾는 Python 스크립트, Ansible 플레이북 하나로 여러 장비에 같은 설정 넣기",
+    "work": "템플릿(Jinja2)으로 현장 설정 생성, 바꾸기 전후 차이 보기, Git 으로 리뷰",
+    "team": "현장 표준 설계 전체를 코드로 두고, 배포 전 설정 분석(Batfish 류)을 자동으로 돌리는 수준"
+   },
+   "refs": [
+    1,
+    17,
+    18
+   ],
+   "study": [
+    "npa",
+    "ansible-net",
+    "batfish"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Plan and coordinate network outage windows with stakeholders for software updates, hardware refreshes, and maintenance.",
+   "short": "장비 펌웨어 올리기·교체처럼 망을 잠시 끊어야 하는 작업을, 현장 일정과 맞춰 계획하고 알리는 일.",
+   "why": "공장·시험대는 쉬지 않고 돌아서, 망을 끊는 시간은 현장 팀과 협의해야 합니다.{추론} 같은 팀 계열 Bastrop 공고에도 같은 문장이 있습니다.[4]",
+   "actually": {
+    "items": [
+     "**작업 계획서** — 무엇을 바꾸나, 몇 분 끊기나, 어느 장비가 영향을 받나, 잘못되면 어떻게 되돌리나(롤백).{추론}",
+     "**일정 맞추기** — 시험·생산 일정이 없는 시간을 현장 담당자와 고른다. 발사 캠페인 기간은 피한다.{추론}",
+     "**작업 뒤 확인** — 끝나면 미리 정한 확인 목록(링크 상태·라우팅·주요 장비 응답)을 돌려 정상임을 알린다.{추론}"
+    ]
+   },
+   "how_far": "기술보다 **소통**이 큰 줄입니다 — 공고 소개도 '좋은 소통가'와 티켓 시스템에 기록하는 습관을 적었습니다.[1]",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Troubleshoot and resolve network issues. Publish root-cause analysis and host retrospective reviews.",
+   "short": "망 장애를 고치고 끝내지 않고, 왜 났는지(근본 원인)를 글로 써서 공개하고 되돌아보는 회의를 여는 일.",
+   "why": "같은 장애가 다시 나지 않게 하려면 원인과 고칠 일을 기록해야 합니다. 구글 SRE 책은 사람 탓을 하지 않는 장애 회고(blameless postmortem)를 권합니다.[15]",
+   "actually": {
+    "items": [
+     "**문제 해결** — OSI 아래층부터(케이블·광 레벨 → 링크 → VLAN → 라우팅 → 응용) 하나씩 지워 간다.[24]",
+     "**근본 원인 분석(RCA)** — 시간 순서, 영향 범위, 직접 원인, 왜 미리 못 막았나, 고칠 일과 담당자.[15]",
+     "**회고 회의** — 관련 팀을 모아 문서를 같이 읽고 고칠 일을 정한다.[15]"
+    ]
+   },
+   "how_far": "'host' — 회고를 **주최**하는 자리입니다. 장애 문서를 직접 쓰고 회의를 이끄는 것까지 기대합니다.[1]",
+   "refs": [
+    1,
+    15,
+    24
+   ],
+   "study": [
+    "sre-book",
+    "net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Provide networking support during launch and test campaigns, including on-call or real-time support as the networking responsible engineer.",
+   "short": "발사·시험 기간에 네트워크 책임 엔지니어로 현장 대기하거나 당직을 서는 일.",
+   "why": "이 망이 받치는 것이 로켓·우주선의 시험과 발사입니다.[1] 같은 글의 공고가 발사장인 Starbase 에도 올라와 있습니다.[2]",
+   "actually": {
+    "items": [
+     "**캠페인 전** — 변경 동결(그 기간엔 설정을 안 바꾼다), 예비 장비·회선 점검.{추론}",
+     "**캠페인 중** — 실시간으로 링크·트래픽을 보고, 문제가 나면 바로 판단해 고친다.{추론}",
+     "**책임 엔지니어(responsible engineer)** — 네트워크 쪽 판단을 한 사람이 맡아 답한다는 뜻.{추론}"
+    ]
+   },
+   "how_far": "자격요건의 24시간 당직·연장 근무와 이어지는 줄입니다.[1] 발사 일정은 날씨 등으로 자주 바뀌어 근무 시간이 불규칙할 수 있습니다.{추론}",
+   "refs": [
+    1,
+    2
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Tune network monitoring for operational telemetry and issue detection before impact.",
+   "short": "망 상태 숫자(트래픽·오류·온도)를 모으는 감시를 다듬어, 현장이 멈추기 전에 이상을 먼저 잡는 일.",
+   "why": "'impact 전에' 잡으려면 경보가 적고 정확해야 합니다. 구글 SRE 책은 경보는 사람이 바로 행동할 것만 울리고, 증상과 원인을 나눠 보라고 권합니다.[16]",
+   "actually": {
+    "items": [
+     "**수집** — SNMP·스트리밍 텔레메트리로 포트 트래픽·오류 카운터·광 수신 세기·장비 온도를 모은다.[4]",
+     "**문턱 다듬기** — 너무 자주 울리는 경보는 끄고, 서서히 나빠지는 신호(오류 증가·광 세기 하락)를 잡는다.[16]",
+     "**운영 텔레메트리** — 시험 장비가 보내는 데이터 흐름이 평소보다 줄었는지도 본다.{추론}"
+    ]
+   },
+   "examples": [
+    {
+     "title": "오류 카운터로 '나빠지는 중' 잡기",
+     "body": "스위치 포트의 입력 오류 누적값을 5분마다 읽고, 분당 증가량이 20을 넘으면 경보를 냅니다(가상 숫자, 직접 돌린 출력). 링크가 끊기기 전에 커넥터 오염·광 모듈 노화를 의심할 수 있습니다.{추론}",
+     "lang": "python",
+     "code": "samples = [(0, 120), (5, 121), (10, 121), (15, 160), (20, 410), (25, 980)]\nfor (t0, c0), (t1, c1) in zip(samples, samples[1:]):\n    rate = (c1 - c0) / (t1 - t0)\n    flag = \"  <- 경보\" if rate > 20 else \"\"\n    print(f\"{t0:>2}~{t1:>2}분 오류 {rate:6.1f}/분{flag}\")\n#  0~ 5분 오류    0.2/분\n#  5~10분 오류    0.0/분\n# 10~15분 오류    7.8/분\n# 15~20분 오류   50.0/분  <- 경보\n# 20~25분 오류  114.0/분  <- 경보"
+    }
+   ],
+   "how_far": "감시 도구를 새로 들이기보다 **있는 도구의 문턱과 대상을 고치는(tune)** 일입니다.{추론}",
+   "refs": [
+    4,
+    16
+   ],
+   "study": [
+    "sre-book"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Create and update network documentation: architecture overviews, design drawings, and operational procedures.",
+   "short": "망 전체 그림·설계도·운영 절차서를 쓰고, 바뀔 때마다 고쳐 두는 일.",
+   "why": "공고 소개는 일을 티켓 시스템에 기록하는 사람을 찾는다고 적었습니다.[1] 같은 조직은 광케이블 경로도·준공도(as-built)를 따로 맡는 자리까지 둡니다.[3]",
+   "actually": {
+    "items": [
+     "**구조 개요** — 현장마다 한 장으로 보는 망 그림.{추론}",
+     "**설계도** — 랙 배치, 포트 연결표, 광 경로.[3]",
+     "**운영 절차** — 장비 교체·장애 때 따라 할 순서. 당직자가 새벽에 보고 따라 할 수 있어야 한다.{추론}"
+    ]
+   },
+   "how_far": "새로 쓰는 것보다 **고친 것을 문서에 바로 반영하는 습관**이 더 중요합니다.{추론}",
+   "refs": [
+    1,
+    3
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Work with cross-functional teams on network designs, including failure modes and redundancy.",
+   "short": "설비·제어·시험 팀과 같이 망 설계를 보며 '무엇이 고장 나면 무엇이 멈추나'를 따지는 일.",
+   "why": "OT 망은 기계 안전·생산과 바로 이어져서, NIST 지침은 OT 에서는 성능·신뢰성·안전 요구가 일반 IT 와 다르다고 짚습니다.[10]",
+   "actually": {
+    "items": [
+     "**고장 모드** — 스위치 하나, 전원 하나, 광 경로 하나가 죽을 때 어떤 장비가 고립되는지 표로 만든다.{추론}",
+     "**이중화 요구 받기** — 제어 팀이 '이 PLC 는 끊기면 안전 정지' 같은 요구를 주면 망 설계에 반영한다.{추론}"
+    ]
+   },
+   "how_far": "제어 로직은 제어 엔지니어 몫이고, 이 자리는 **망이 그 요구를 견디게** 만드는 쪽입니다.{추론}",
+   "refs": [
+    10
+   ],
+   "study": [
+    "nist-82"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Perform job walks with customers, vendors, and contractors to gather requirements and create implementation plans.",
+   "short": "현장을 직접 걸으며 사용 부서·업체·시공사와 필요한 것을 듣고, 설치 계획을 세우는 일.",
+   "why": "같은 팀 계열 Bastrop 공고에도 같은 문장이 있습니다.[4] 같은 조직은 현장 조사로 받은 표시를 최종 도면으로 옮기는 일도 따로 적었습니다.[3]",
+   "actually": {
+    "items": [
+     "**보는 것** — 통신실(IDF) 자리, 랙 공간, 전원·냉방, 관로 경로, 장비가 놓일 곳의 거리.[4]",
+     "**듣는 것** — 몇 대가 붙나, 어떤 트래픽(제어·영상·데이터)이냐, 언제까지 필요하냐.{추론}",
+     "**남기는 것** — 자재 목록, 공사 순서, 일정, 업체에 맡길 범위.{추론}"
+    ]
+   },
+   "how_far": "현장 근무가 필수인 이유 중 하나입니다.[1]",
+   "refs": [
+    1,
+    3,
+    4
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Segment industrial networks from campus and corporate networks. Maintain controls-network segmentation.",
+   "short": "공장 기계가 붙은 산업망을 사무실·회사 망과 떼어 놓고, 그 분리가 계속 지켜지게 관리하는 일.",
+   "why": "사무실 PC 가 감염돼도 공장 기계까지 번지지 않게 하려는 것입니다. NIST 지침은 OT 와 기업망 사이에 중간 구역(DMZ)을 두고 방화벽으로 나누라고 권합니다.[10]",
+   "actually": {
+    "items": [
+     "**구역 나누기** — 기업망 / 산업 DMZ / 생산 셀 / 제어망을 VLAN·VRF·방화벽으로 나눈다.[10][11]",
+     "**통로만 열기** — 구역 사이에는 필요한 통신(예: 데이터 수집 서버 → 기업망)만 허용한다.[11]",
+     "**유지(maintain)** — 누가 급하다고 열어 둔 규칙, 잘못 꽂은 포트를 찾아 되돌린다. 위 자동화 예시가 그 일이다.{추론}"
+    ]
+   },
+   "how_far": "같은 회사에는 기업망 방화벽·IDS 를 맡는 네트워크 보안 자리가 따로 있습니다.[5] 이 자리는 **산업망 쪽 분리 설계와 유지**에 무게가 있습니다.{추론}",
+   "refs": [
+    5,
+    10,
+    11
+   ],
+   "study": [
+    "nist-82",
+    "isa-62443"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Author system and network architecture drawings, IP/VLAN schemes, and data flow diagrams.",
+   "short": "망 구조도, IP 주소·VLAN 번호 배정표, 어떤 데이터가 어디서 어디로 가는지 그림을 직접 그리는 일.",
+   "why": "구역을 나누고(위 줄) 자동화하려면(넷째 줄) 주소·VLAN 규칙이 먼저 정해져 있어야 합니다.{추론} 사설 주소 대역은 RFC 1918 이 정합니다.[30]",
+   "actually": {
+    "items": [
+     "**IP/VLAN 계획** — 현장 하나에 큰 대역을 주고, 구역마다 필요한 크기로 잘라 VLAN 번호와 짝짓는다.[30]",
+     "**데이터 흐름도** — 'PLC → 수집 서버 → DMZ → 기업망 대시보드' 처럼 흐름을 그려, 방화벽 규칙의 근거로 쓴다.[11]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "현장 대역을 구역별 VLAN 으로 자르기",
+     "body": "가상 현장 대역 10.40.0.0/16 에서 구역마다 크기를 달리해 차례로 배정합니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "import ipaddress\nzones = [(\"기업망(사무실)\", 110, 22), (\"생산 OT 셀\", 210, 24), (\"시험대 OT\", 220, 24), (\"제어망(PLC)\", 230, 25), (\"스위치 관리\", 900, 26)]\nstart = ipaddress.ip_address(\"10.40.0.0\")\nfor name, vlan, pfx in zones:\n    net = ipaddress.ip_network(f\"{start}/{pfx}\")\n    print(f\"VLAN {vlan:<4} {str(net):<15} 호스트 {net.num_addresses-2:>4}  게이트웨이 {net[1]}  {name}\")\n    start = net.broadcast_address + 1\n# VLAN 110  10.40.0.0/22    호스트 1022  게이트웨이 10.40.0.1  기업망(사무실)\n# VLAN 210  10.40.4.0/24    호스트  254  게이트웨이 10.40.4.1  생산 OT 셀\n# VLAN 220  10.40.5.0/24    호스트  254  게이트웨이 10.40.5.1  시험대 OT\n# VLAN 230  10.40.6.0/25    호스트  126  게이트웨이 10.40.6.1  제어망(PLC)\n# VLAN 900  10.40.6.128/26  호스트   62  게이트웨이 10.40.6.129  스위치 관리"
+    }
+   ],
+   "how_far": "그림 도구보다 **다른 사람이 그 그림만 보고 설정을 칠 수 있을 만큼 정확한가**가 기준입니다.{추론}",
+   "refs": [
+    11,
+    30
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "task",
+   "quote": "Support on-site deployment, physical network cutovers, and new site commissioning.",
+   "short": "새 장비를 현장에 설치하고, 옛 망에서 새 망으로 케이블을 옮겨 꽂고(전환), 새 시설을 가동 준비시키는 일.",
+   "why": "공고는 새로 짓는 데이터센터 현장의 망도 맡는다고 적었습니다.[1] 근무지 College Station 근처 Grimes County 에는 SpaceX 가 2026년 8월 발표한 반도체 공장(Terafab)이 들어섭니다.[8][9] 이 공고가 그 현장 것인지는 공고에 없습니다.{추론}",
+   "actually": {
+    "items": [
+     "**전환(cutover)** — 정해진 시간에 옛 장비의 케이블을 새 장비로 옮기고, 미리 짠 확인 목록을 돌린다. 안 되면 바로 되돌린다.{추론}",
+     "**새 시설 가동(commissioning)** — 광 구간 시험, 장비 설정, 감시 등록, 문서·준공도 정리까지 끝내야 '가동'이다.[3]"
+    ]
+   },
+   "how_far": "자격요건의 35파운드(약 16kg) 들기·현장 근무와 이어지는 줄입니다 — 손으로 장비를 옮기고 꽂는 일이 포함됩니다.[1]",
+   "refs": [
+    1,
+    3,
+    8,
+    9
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Bachelor's degree in electrical engineering, computer engineering, or other STEM discipline and 3+ years of professional network engineering experience; OR 5+ years of professional network engineering experience and high school diploma or equivalency certificate in lieu of a degree.",
+   "short": "전기·컴퓨터공학 등 이공계 학사 + 네트워크 실무 3년, 또는 학위 없이 네트워크 실무 5년.",
+   "why": "같은 팀 계열 Bastrop 네트워크 공고도 똑같은 조건을 둡니다.[4] 학위 대신 경력 2년을 더 쳐 주는 구조입니다.[1]",
+   "how_far": "'professional network engineering' — 서버 관리 중 망도 조금 만진 경력보다 **스위치·라우터를 직접 설계·운영한 경력**으로 읽힙니다.{추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "This role requires you to be onsite. Hybrid or remote work will not be considered.",
+   "short": "현장 근무만 된다. 재택·혼합 근무는 안 된다.",
+   "why": "장비를 직접 깔고 현장을 걸으며 요구를 듣는 일이 업무에 들어 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Must be willing to work extended hours and weekends as needed.",
+   "short": "필요하면 야근·주말 근무를 해야 한다.",
+   "why": "망을 끊는 작업은 현장이 쉬는 시간에 하고, 발사·시험 캠페인은 일정이 정해져 있지 않습니다.[1]{추론}",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to lift heavy objects up to 35 lbs. unassisted.",
+   "short": "35파운드(약 16kg)까지 혼자 들 수 있어야 한다.",
+   "why": "스위치·광 장비·케이블 묶음을 랙에 직접 올리는 일이 업무에 있습니다.[1]",
+   "refs": [
+    1
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Ability to provide 24x7 on-call support in emergency situations and participate in an after-hours on-call rotation.",
+   "short": "비상 때 24시간 당직, 평소에는 근무 시간 밖 당직 순번에 들어간다.",
+   "why": "발사·시험 기간 실시간 지원과 장애 대응이 업무에 있습니다.[1]",
+   "how_far": "당직 때 혼자 판단할 수 있으려면 위 운영 절차 문서가 잘 돼 있어야 합니다.[15]",
+   "refs": [
+    1,
+    15
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Willingness to occasionally travel to other sites to support new company initiatives.",
+   "short": "새 사업을 도우러 가끔 다른 현장으로 출장 갈 수 있어야 한다.",
+   "why": "같은 글의 공고가 Starbase 와 College Station 두 곳에 있고[1][2], 같은 조직은 텍사스 여러 곳에 시설을 짓고 있습니다.[3][8]",
+   "refs": [
+    1,
+    2,
+    3,
+    8
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "To conform to U.S. Government export regulations, applicant must be a (i) U.S. citizen or national, (ii) U.S. lawful, permanent resident (aka green card holder), (iii) Refugee under 8 U.S.C. § 1157, or (iv) Asylee under 8 U.S.C. § 1158, or be eligible to obtain the required authorizations from the U.S. Department of State. Learn more about the ITAR here.",
+   "short": "미국 수출 규제(ITAR) 때문에 미국 시민·영주권자·난민·망명자만 뽑는다는 뜻.",
+   "why": "SpaceX 는 로켓·위성 기술을 다뤄 국무부 수출 규제(ITAR)를 받습니다. 미국 안에서 외국인에게 기술 자료를 보여 주는 것도 수출로 칩니다.[27] 시험·발사 데이터가 지나는 망이라 이 자리에도 붙습니다.{추론}",
+   "how_far": "한국 국적자는 영주권이 없으면 국무부 허가를 받아야 해서 사실상 지원이 어렵습니다.{추론}",
+   "refs": [
+    27
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "SpaceX is an Equal Opportunity Employer; employment with SpaceX is governed on the basis of merit, competence and qualifications and will not be influenced in any manner by race, color, religion, gender, national origin/ethnicity, veteran status, disability status, age, sexual orientation, gender identity, marital status, mental or physical disability or any other legally protected status.",
+   "short": "인종·성별·나이·장애 등으로 차별하지 않는다는 미국 법정 고용 평등 문구.",
+   "why": "미국 연방법은 이런 특성에 따른 채용 차별을 금지하고, 회사는 공고에 이를 밝힙니다.[28]",
+   "refs": [
+    28
+   ]
+  },
+  {
+   "section": "qualification",
+   "quote": "Applicants wishing to view a copy of SpaceX’s Affirmative Action Plan for veterans and individuals with disabilities, or applicants requiring reasonable accommodation to the application/interview process should reach out to EEOCompliance@spacex.com.",
+   "short": "장애인·참전 군인 고용 계획 열람, 면접 편의 요청 창구를 알리는 안내 문구.",
+   "why": "연방 정부와 계약한 회사는 장애인 고용을 위한 적극 조치 계획을 둬야 합니다.[29]",
+   "how_far": "지원 자격이 아니라 안내입니다. 면접에 편의가 필요하면 적힌 주소로 요청합니다.[1]",
+   "refs": [
+    1,
+    29
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industrial, utility, or operational technology network engineering experience.",
+   "short": "공장·전력·수도 같은 산업 현장(OT)의 네트워크를 다뤄 본 경험.",
+   "why": "OT 망은 사무실 망과 우선순위가 다릅니다 — NIST 지침은 OT 에서는 가용성·안전이 먼저이고, 장비 수명이 길어 패치·재부팅이 어렵다고 설명합니다.[10]",
+   "how_far": "OT 경험이 없다면 NIST SP 800-82 로 IT 와 OT 가 무엇이 다른지 정리해 두고, 면접에서 그 차이를 자기 경험에 비춰 말할 수 있으면 출발선입니다.{추론}",
+   "refs": [
+    10
+   ],
+   "study": [
+    "nist-82"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Understanding of the OSI model and network standards.",
+   "short": "네트워크를 7개 층(OSI)으로 나눠 이해하고, 표준 규약을 아는 것.",
+   "why": "OSI 참조 모델은 ISO 표준입니다.[24] 같은 팀 계열 Bastrop 공고와 네트워크 보안 공고도 같은 요건을 적었습니다.[4][5] 장애를 아래층부터 지워 가는 공통 언어입니다.{추론}",
+   "how_far": "외우기보다 **'이 증상은 몇 층 문제인가'를 말할 수 있는 것**이 기준입니다.{추론}",
+   "refs": [
+    4,
+    5,
+    24
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Cisco, Arista, and Juniper data center-class switches.",
+   "short": "Cisco·Arista·Juniper 의 데이터센터급 스위치를 다뤄 본 경험.",
+   "why": "같은 팀 계열 Bastrop 공고도 Cisco Catalyst·Juniper·Arista 를 적었습니다.[4] 세 회사 장비가 섞여 있는 망으로 읽힙니다.{추론}",
+   "how_far": "세 회사 명령어는 비슷한 듯 다릅니다. 한 회사(보통 Cisco)를 깊게 하고 나머지는 같은 일을 어떻게 치는지 비교표를 만들어 두면 됩니다.{추론}",
+   "refs": [
+    4
+   ],
+   "study": [
+    "hooni",
+    "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Wave Division Multiplexing (WDM) and fiber optics infrastructure.",
+   "short": "광섬유 한 가닥에 여러 파장을 실어 보내는 WDM 과 광케이블 설비를 아는 것.",
+   "why": "넓은 현장(발사장·공장 단지)을 잇는 데는 광케이블이 쓰이고, 관로를 새로 파는 대신 WDM 으로 한 가닥에 여러 회선을 싣습니다.{추론} 같은 조직은 광케이블 경로 설계와 손실 계산만 맡는 자리를 College Station 에 따로 뽑습니다.[3]",
+   "actually": {
+    "items": [
+     "**파장 격자** — DWDM 은 ITU-T G.694.1 의 주파수 격자(193.1 THz 기준, 100·50 GHz 간격 등)에 채널을 놓는다.[13]",
+     "**손실 예산** — 거리 × km 당 감쇠 + 커넥터·융착 접속 손실 + 여유가 광 모듈이 견디는 값 안에 들어와야 한다.[14]"
+    ]
+   },
+   "examples": [
+    {
+     "title": "DWDM 채널 번호 → 파장",
+     "body": "193.1 THz 에서 100 GHz 씩 옮긴 채널의 파장을 셉니다(직접 돌린 출력).",
+     "lang": "python",
+     "code": "c = 299_792_458\nfor n in [0, 1, -1]:\n    f = 193.1e12 + n * 100e9\n    print(f\"n={n:+d}  {f/1e12:.1f} THz -> {c/f*1e9:.2f} nm\")\n# n=+0  193.1 THz -> 1552.52 nm\n# n=+1  193.2 THz -> 1551.72 nm\n# n=-1  193.0 THz -> 1553.33 nm"
+    },
+    {
+     "title": "광 구간 손실 예산",
+     "body": "6 km 단일 모드 구간, 커넥터 4개, 융착 6곳, 여유 3 dB 를 가정하고 모듈 허용치 8.2 dB 와 견줍니다(가정 숫자, 직접 돌린 출력: 0.5 dB 모자람). 감쇠·접속 손실의 흔한 값은 FOA 자료를 따랐습니다.[14]",
+     "lang": "python",
+     "code": "km, per_km = 6.0, 0.35\nconn, per_conn = 4, 0.75\nsplice, per_splice = 6, 0.1\nmargin = 3.0\nloss = km*per_km + conn*per_conn + splice*per_splice\nbudget = 8.2\nprint(f\"예상 손실 {loss:.2f} dB + 여유 {margin} = {loss+margin:.2f} dB / 모듈 허용 {budget} dB\")\nprint(\"통과\" if loss + margin <= budget else \"부족\")\n# 예상 손실 5.70 dB + 여유 3.0 = 8.70 dB / 모듈 허용 8.2 dB\n# 부족"
+    }
+   ],
+   "how_far": "광 모듈 종류(SR·LR·ER)와 손실 예산을 직접 계산하고, OTDR 결과를 읽을 수 있으면 충분히 앞서 있습니다.{추론}",
+   "refs": [
+    3,
+    13,
+    14
+   ],
+   "study": [
+    "foa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Enterprise and media protocols.",
+   "short": "회사 망의 기본 규약(DNS·DHCP·SNMP·LLDP 등)과 영상·방송용 규약을 아는 것.",
+   "why": "같은 팀 계열 Bastrop 공고는 이 자리에 DNS·DHCP·SNMP·IP helper·ARP·CDP·LLDP 를 적었습니다.[4] 'media' 가 무엇인지는 공고에 없지만, 시험·발사 영상을 IP 망으로 보내는 방송 표준으로 SMPTE ST 2110 이 있습니다.[23]{추론}",
+   "actually": {
+    "items": [
+     "**enterprise** — 주소 받기(DHCP), 이름 풀기(DNS), 장비 감시(SNMP), 이웃 장비 알기(LLDP·CDP).[4]",
+     "**media** — 영상·음성을 IP 로 보낼 때는 멀티캐스트·정밀 시각 맞추기(PTP)·QoS 가 같이 따라온다.[23]"
+    ]
+   },
+   "how_far": "enterprise 쪽은 필수에 가깝고, media 쪽은 해 봤으면 가산점으로 보입니다.{추론}",
+   "refs": [
+    4,
+    23
+   ],
+   "study": [
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Switch port security features, network segmentation, QoS, multicast, and redundancy protocols.",
+   "short": "포트 보안·망 분리·트래픽 우선순위(QoS)·멀티캐스트·이중화 규약을 설정해 본 것.",
+   "why": "업무의 분리·이중화 줄을 스위치에서 실제로 구현하는 기능들입니다.[1]",
+   "actually": {
+    "items": [
+     "**포트 보안** — 포트에 붙을 수 있는 장비(MAC)를 제한한다. Bastrop 공고에도 있다.[4]",
+     "**QoS** — 제어·음성 트래픽을 먼저 보낸다. IETF 는 서비스 등급별 표시값 짝을 권고로 냈다.[21]",
+     "**멀티캐스트** — 같은 데이터(영상·센서 값)를 여러 수신자에게 한 번에. 수신자는 IGMP 로 가입한다.[22]",
+     "**이중화 규약** — VRRP 같은 게이트웨이 이중화, 링크 묶음, 루프 막기.[12]"
+    ]
+   },
+   "refs": [
+    1,
+    4,
+    12,
+    21,
+    22
+   ],
+   "study": [
+    "hooni",
+    "ccna"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Network monitoring tools and layer-1 testing tools.",
+   "short": "망 감시 도구, 그리고 케이블·광 구간을 직접 재는 1계층 시험 장비를 다뤄 본 것.",
+   "why": "같은 조직은 광 구간 손실 계산을 업무로 적었고[3], 새 시설을 가동하려면 구간 시험 결과가 있어야 합니다.{추론}",
+   "actually": {
+    "items": [
+     "**1계층 시험** — 광 파워 미터·광원으로 구간 손실을 재고, OTDR 로 어디서 손실이 큰지(접속·꺾임) 찾는다.[14]",
+     "**감시 도구** — SNMP 기반 감시와 사내·외부 도구를 같이 쓴다.[4]"
+    ]
+   },
+   "refs": [
+    3,
+    4,
+    14
+   ],
+   "study": [
+    "foa"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Scripting (Bash, PowerShell, Python) and automation frameworks (Terraform, Ansible).",
+   "short": "Bash·PowerShell·Python 스크립트와 Terraform·Ansible 같은 자동화 도구를 쓸 줄 아는 것.",
+   "why": "업무의 자동화 도구 줄을 받치는 기술입니다.[1] Ansible 은 네트워크 장비용 모듈을 공식으로 제공하고[17], Terraform 은 장비·서비스를 코드로 만드는 도구입니다.[20]",
+   "level": {
+    "basic": "설정 백업을 모으는 스크립트, Ansible 로 여러 스위치에 같은 명령 넣기",
+    "work": "템플릿으로 설정 생성, 바꾸기 전 차이 확인, 실패하면 멈추는 플레이북",
+    "team": "현장 표준을 코드로 두고 Git 리뷰를 거쳐 배포(아래 GitOps 줄)"
+   },
+   "refs": [
+    1,
+    17,
+    20
+   ],
+   "study": [
+    "npa",
+    "ansible-net",
+    "terraform-docs"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Linux and Windows system administration.",
+   "short": "리눅스·윈도우 서버를 관리할 줄 아는 것.",
+   "why": "같은 팀 계열 Bastrop 공고도 같은 요건을 둡니다.[4] 감시 서버·자동화 서버·현장 PC 를 직접 다룰 일이 생깁니다.{추론} 윈도우 쪽 자동화는 PowerShell 로 합니다.[31]",
+   "refs": [
+    4,
+    31
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "GitOps and infrastructure as code, as a user and as a contributor.",
+   "short": "설정을 Git 에 코드로 두고 그것으로 배포하는 방식(GitOps)을, 쓰기도 하고 만들기도 해 본 것.",
+   "why": "OpenGitOps 원칙은 원하는 상태를 선언형으로 버전 관리 저장소에 두고, 자동으로 끌어와 맞추라고 정리합니다.[19]",
+   "how_far": "'as a contributor' — 남이 만든 파이프라인을 쓰기만 한 것이 아니라 **그 저장소에 코드를 넣어 본 경험**을 묻습니다.[1]",
+   "refs": [
+    1,
+    19
+   ],
+   "study": [
+    "gitops"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Layer 2 and Layer 3 design, deployment, and troubleshooting in latency-sensitive or industrial environments.",
+   "short": "지연에 민감하거나 산업 현장인 곳에서 2계층(스위칭)·3계층(라우팅)을 설계·설치·문제 해결한 경험.",
+   "why": "제어 통신은 늦게 도착하면 틀린 것과 같아서 OT 망은 지연·흔들림 요구가 엄격합니다.[10]",
+   "how_far": "어느 장애가 2계층(루프·VLAN)인지 3계층(경로)인지 빨리 가르는 실력이 핵심입니다.{추론}",
+   "refs": [
+    10
+   ],
+   "study": [
+    "hooni",
+    "net-intro"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Functional experience with multiple network vendors in production or lab environments.",
+   "short": "여러 회사 장비를 운영 환경이나 실습 환경에서 다뤄 본 경험.",
+   "why": "이 팀의 장비는 Cisco·Arista·Juniper 가 섞여 있습니다.[1][4]",
+   "how_far": "'lab' 도 인정합니다 — 가상 장비 이미지로 두 회사 장비를 이어 본 실습이면 시작이 됩니다.[1]{추론}",
+   "refs": [
+    1,
+    4
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Hands-on configuration of managed industrial switches and routers.",
+   "short": "공장용(산업용) 관리형 스위치·라우터를 직접 설정해 본 경험.",
+   "why": "공장 바닥·시험대 옆에는 데이터센터용이 아닌 산업용 장비가 놓입니다. NIST 지침은 OT 망 장비가 일반 IT 와 다른 환경·요구를 가진다고 설명합니다.[10]",
+   "how_far": "산업용 스위치는 온도·진동·먼지에 견디게 만든 장비이고, 설정 개념은 일반 스위치와 같습니다(VLAN·포트 보안·이중화 고리).{추론}",
+   "refs": [
+    10
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Real-time systems, industrial control networks, or OT environments in aerospace, defense, energy, oil and gas, or similar high-reliability industries.",
+   "short": "항공우주·국방·에너지·석유가스처럼 고신뢰가 필요한 산업의 실시간·제어망 경험.",
+   "why": "그런 산업은 IEC 62443 같은 산업 제어 보안 표준을 공통으로 씁니다.[11] 같은 조직의 광케이블 공고도 석유가스 산업 시설 경험을 우대합니다.[3]",
+   "how_far": "국내라면 발전소·반도체·자동차 공장·방산 현장 망 경험이 같은 결입니다.{추론}",
+   "refs": [
+    3,
+    11
+   ],
+   "study": [
+    "isa-62443"
+   ]
+  },
+  {
+   "section": "preference",
+   "quote": "Industry-standard certifications such as CCNA, CCNP, JNCIS, or JNCIP.",
+   "short": "Cisco(CCNA·CCNP)·Juniper(JNCIS·JNCIP) 네트워크 자격증.",
+   "why": "CCNA 는 Cisco 의 입문 네트워크 자격[25], JNCIS-ENT 는 Juniper 의 기업망 라우팅·스위칭 중급 자격입니다.[26] 같은 팀 계열 Bastrop 공고도 같은 목록을 적었습니다.[4]",
+   "how_far": "우대 줄이라 없어도 됩니다. 경력이 짧다면 CCNA 가 기본기를 보여 주는 가장 빠른 길입니다.{추론}",
+   "refs": [
+    4,
+    25,
+    26
+   ],
+   "study": [
+    "ccna"
+   ]
+  }
+ ],
+ "fit": {
+  "good": [
+   "랙에 장비를 올리고 광케이블을 꽂는 일을 즐기는 네트워크 엔지니어[1]",
+   "같은 설정을 두 번 치면 스크립트를 짜고 싶어지는 사람[1]",
+   "장애가 나면 글로 남기고 회고를 여는 데 익숙한 사람[15]",
+   "공장·발전소처럼 '끊기면 안 되는' 현장 망을 다뤄 본 사람[10]"
+  ],
+  "hard": [
+   "ITAR 문구 때문에 미국 시민·영주권자가 아니면 지원이 사실상 어렵다[27]",
+   "현장 근무만 되고, 24시간 당직·주말 근무가 있다[1]",
+   "광 설비부터 자동화 코드, 산업 보안 분리까지 범위가 넓다[1]",
+   "공고에 급여가 적혀 있지 않다(텍사스 공고)[1]"
+  ]
+ },
+ "interview": [
+  {
+   "q": "공장 PLC 망과 사무실 망을 어떻게 나누고, 둘 사이에 꼭 필요한 데이터는 어떻게 오가게 하나요?",
+   "a": "OT 분리 설계의 기본 — DMZ·구역·통로.[10][11]"
+  },
+  {
+   "q": "6 km 광 구간에 커넥터 4개, 융착 6곳이면 어떤 모듈을 써야 하나요?",
+   "a": "손실 예산 계산을 손으로 할 수 있나.[14]"
+  },
+  {
+   "q": "발사 2시간 전에 시험대 스위치 업링크 하나가 오류를 뿜기 시작합니다. 무엇부터 하나요?",
+   "a": "변경 동결 중 판단, 이중화 경로 확인, 1계층부터 지워 가기.[1][16]"
+  },
+  {
+   "q": "수백 대 스위치 설정에서 규칙을 어긴 포트를 어떻게 찾나요?",
+   "a": "설정 분석 자동화 경험.[17][18]"
+  },
+  {
+   "q": "최근에 겪은 망 장애 하나를 근본 원인 분석 문서 형식으로 설명해 주세요.",
+   "a": "RCA·회고를 직접 써 본 사람인가.[15]"
+  }
+ ],
+ "sources": [
+  {
+   "n": 1,
+   "title": "SpaceX 채용 · OT Network Engineer (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8934043002",
+   "kind": "posting",
+   "date": "2026-11-09 게시 · 12-12 갱신",
+   "note": "Greenhouse 공개 API 로 원문 확인 — 팀 소개·업무 14줄·자격·우대 15줄·추가 요건(운전면허 포함). 급여·복리후생 문단 없음"
+  },
+  {
+   "n": 2,
+   "title": "SpaceX 채용 · IT Network Engineer (OT) (Starbase, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8859652002",
+   "kind": "posting",
+   "date": "2026-10-01 게시",
+   "note": "제목만 다르고 본문이 이 공고와 한 글자도 다르지 않다(API 로 대조)"
+  },
+  {
+   "n": 3,
+   "title": "SpaceX 채용 · IT Network Infrastructure Engineer, Outside Plant (College Station, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8932628002",
+   "kind": "posting",
+   "date": "2026-11-05 게시",
+   "note": "IT Network Infrastructure Engineering 팀이 Starbase 의 데이터센터·공장·물류창고·추진제 시설·발사대를 짓는다 · 광 경로도·준공도·손실 예산 · 석유가스 시설 우대"
+  },
+  {
+   "n": 4,
+   "title": "SpaceX 채용 · IT Network Engineer (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8969479002",
+   "kind": "posting",
+   "date": "2026-12-03 게시",
+   "note": "같은 IT 네트워크 조직 · 장비 구매·설치·IDF · 현장 걷기·작업 시간 조율 · Catalyst·Juniper·Arista, DNS·DHCP·SNMP·LLDP, 포트 보안, 같은 학위·자격증 조건"
+  },
+  {
+   "n": 5,
+   "title": "SpaceX 채용 · Network Security Engineer (Bastrop, TX)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8959589002",
+   "kind": "posting",
+   "date": "2026-11-24 게시",
+   "note": "기업망 방화벽(Palo Alto·Juniper)·IDS/IPS·NAC·VPN 운영 — OSI 모델 요건"
+  },
+  {
+   "n": 6,
+   "title": "SpaceX 채용 · Network Engineer (Starlink) (Redmond, WA)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8784089002",
+   "kind": "posting",
+   "date": "2026-09-10 게시",
+   "note": "레벨 1 $125,000~$165,000 · 레벨 2 $145,000~$200,000 · 보상과 복리후생 문단"
+  },
+  {
+   "n": 7,
+   "title": "SpaceX 채용 · Network Engineer, AI Infrastructure (Starshield) (Washington, DC)",
+   "url": "https://boards.greenhouse.io/spacex/jobs/8808182002",
+   "kind": "posting",
+   "date": "2026-09-14 게시",
+   "note": "레벨 1 $125,000~$160,000 · 레벨 2 $145,000~$195,000"
+  },
+  {
+   "n": 8,
+   "title": "Office of the Texas Governor · Governor Abbott Announces SpaceX Expansion In Grimes County",
+   "url": "https://gov.texas.gov/news/post/governor-abbott-announces-spacex-expansion-in-grimes-county",
+   "kind": "news",
+   "date": "2026-08-06",
+   "note": "Grimes County 수직 통합 반도체 공장(Terafab 1단계) · 168억 달러 이상 · 일자리 3,000개 · 1억 제곱피트"
+  },
+  {
+   "n": 9,
+   "title": "KBTX · Gov. Abbott confirms SpaceX expansion in Grimes County",
+   "url": "https://www.kbtx.com/2026/08/06/gov-abbott-confirms-spacex-expansion-grimes-county/",
+   "kind": "news",
+   "date": "2026-08-06",
+   "note": "Brazos 지역 방송 — 부지 Gibbons Creek(Grimes County)"
+  },
+  {
+   "n": 10,
+   "title": "NIST SP 800-82 Rev. 3 · Guide to Operational Technology (OT) Security",
+   "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+   "kind": "reference",
+   "date": "2023-09",
+   "note": "OT 의 성능·신뢰성·안전 요구, 전형적 구조, 망 분리·DMZ 권고"
+  },
+  {
+   "n": 11,
+   "title": "ISA · ISA/IEC 62443 Series of Standards",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards",
+   "kind": "reference",
+   "note": "산업 자동화·제어 시스템 보안 — 구역(zone)과 통로(conduit)"
+  },
+  {
+   "n": 12,
+   "title": "RFC 5798 · Virtual Router Redundancy Protocol (VRRP) Version 3",
+   "url": "https://www.rfc-editor.org/rfc/rfc5798",
+   "kind": "reference"
+  },
+  {
+   "n": 13,
+   "title": "ITU-T G.694.1 · Spectral grids for WDM applications: DWDM frequency grid",
+   "url": "https://www.itu.int/rec/T-REC-G.694.1",
+   "kind": "reference",
+   "note": "193.1 THz 기준 주파수 격자"
+  },
+  {
+   "n": 14,
+   "title": "The Fiber Optic Association · Fiber Optic Network Link Loss Budget",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "kind": "reference",
+   "note": "구간 감쇠·커넥터·접속 손실로 예산을 세는 법, OTDR·손실 시험"
+  },
+  {
+   "n": 15,
+   "title": "Google · Site Reliability Engineering — Postmortem Culture: Learning from Failure",
+   "url": "https://sre.google/sre-book/postmortem-culture/",
+   "kind": "reference",
+   "note": "사람 탓하지 않는 장애 회고"
+  },
+  {
+   "n": 16,
+   "title": "Google · Site Reliability Engineering — Monitoring Distributed Systems",
+   "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+   "kind": "reference",
+   "note": "증상과 원인, 행동할 수 있는 경보"
+  },
+  {
+   "n": 17,
+   "title": "Ansible · Network Automation (Getting Started)",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 18,
+   "title": "Batfish",
+   "url": "https://batfish.org/",
+   "kind": "reference",
+   "note": "장비 설정만으로 망 동작을 계산·검증하는 오픈소스"
+  },
+  {
+   "n": 19,
+   "title": "OpenGitOps · GitOps Principles",
+   "url": "https://opengitops.dev/",
+   "kind": "reference"
+  },
+  {
+   "n": 20,
+   "title": "HashiCorp · Terraform documentation",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "kind": "reference"
+  },
+  {
+   "n": 21,
+   "title": "RFC 4594 · Configuration Guidelines for DiffServ Service Classes",
+   "url": "https://www.rfc-editor.org/rfc/rfc4594",
+   "kind": "reference"
+  },
+  {
+   "n": 22,
+   "title": "RFC 3376 · Internet Group Management Protocol, Version 3",
+   "url": "https://www.rfc-editor.org/rfc/rfc3376",
+   "kind": "reference"
+  },
+  {
+   "n": 23,
+   "title": "SMPTE · ST 2110 (Professional Media Over Managed IP Networks)",
+   "url": "https://www.smpte.org/standards/st2110",
+   "kind": "reference",
+   "note": "영상·음성을 IP 망으로 — 멀티캐스트·PTP 시각 동기"
+  },
+  {
+   "n": 24,
+   "title": "ISO/IEC 7498-1 · OSI Basic Reference Model",
+   "url": "https://www.iso.org/standard/20269.html",
+   "kind": "reference"
+  },
+  {
+   "n": 25,
+   "title": "Cisco · CCNA certification",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "kind": "reference"
+  },
+  {
+   "n": 26,
+   "title": "Juniper · JNCIS-ENT (Enterprise Routing and Switching, Specialist)",
+   "url": "https://www.juniper.net/us/en/training/certification/tracks/enterprise-routing-switching/jncis-ent.html",
+   "kind": "reference"
+  },
+  {
+   "n": 27,
+   "title": "eCFR · 22 CFR Part 120 (ITAR 정의)",
+   "url": "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+   "kind": "reference",
+   "note": "미국인(영주권자·보호 대상자) 정의, 미국 안 외국인에게 기술 자료를 주는 것도 수출"
+  },
+  {
+   "n": 28,
+   "title": "EEOC · Prohibited Employment Policies/Practices",
+   "url": "https://www.eeoc.gov/prohibited-employment-policiespractices",
+   "kind": "reference"
+  },
+  {
+   "n": 29,
+   "title": "U.S. DOL OFCCP · Section 503",
+   "url": "https://www.dol.gov/agencies/ofccp/section-503",
+   "kind": "reference",
+   "note": "연방 계약 회사의 장애인 고용 적극 조치"
+  },
+  {
+   "n": 30,
+   "title": "RFC 1918 · Address Allocation for Private Internets",
+   "url": "https://www.rfc-editor.org/rfc/rfc1918",
+   "kind": "reference"
+  },
+  {
+   "n": 31,
+   "title": "Microsoft Learn · PowerShell documentation",
+   "url": "https://learn.microsoft.com/en-us/powershell/",
+   "kind": "reference"
+  }
+ ],
+ "caveat": "SpaceX IT 네트워크 팀의 발표·기술 블로그는 찾지 못했습니다. 회사 근거는 이 공고, 본문이 같은 Starbase 공고, 같은 조직의 다른 네트워크 공고(College Station·Bastrop·Redmond·DC), 텍사스 주지사실의 Terafab 발표입니다. 이 공고가 Terafab 현장 것인지는 확인되지 않았습니다. OT 망 분리·이중화·광 설비·자동화의 구체 방법은 NIST·IEC·ITU·IETF 표준과 공개 문서로 '보통 이런 것'을 보였고, 예제 숫자는 모두 가상입니다. 급여·복리후생은 다른 주의 같은 회사 네트워크 공고에서 옮긴 것입니다.",
+ "resources": [
+  {
+   "id": "net-intro",
+   "title": "IT 엔지니어를 위한 네트워크 입문",
+   "by": "고재성 · 2020",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://ridibooks.com/books/754029945",
+   "why": "OSI 층·VLAN·라우팅·이중화·DNS/DHCP 를 한국어로 처음부터 — 우대의 OSI·enterprise 규약 줄과 업무 1·13 줄의 바닥."
+  },
+  {
+   "id": "hooni",
+   "title": "후니의 쉽게 쓴 시스코 네트워킹",
+   "by": "진강훈 · 성안당",
+   "kind": "book",
+   "lang": "ko",
+   "free": false,
+   "level": "입문",
+   "url": "https://search.kyobobook.co.kr/search?keyword=%ED%9B%84%EB%8B%88%EC%9D%98%20%EC%89%BD%EA%B2%8C%20%EC%93%B4%20%EC%8B%9C%EC%8A%A4%EC%BD%94%20%EB%84%A4%ED%8A%B8%EC%9B%8C%ED%82%B9",
+   "why": "Cisco 스위치·라우터 설정을 한국어로 익히는 오래된 입문서 — 스위치 기능(포트 보안·이중화·VLAN) 줄과 CCNA 준비."
+  },
+  {
+   "id": "ccna",
+   "title": "CCNA",
+   "by": "Cisco",
+   "kind": "course",
+   "lang": "en",
+   "free": false,
+   "level": "입문",
+   "url": "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/index.html",
+   "why": "우대 자격증 줄 그대로. 스위칭·라우팅·기본 보안·자동화 기초를 시험 범위로 정리해 준다."
+  },
+  {
+   "id": "nist-82",
+   "title": "NIST SP 800-82 Rev. 3 · Guide to Operational Technology (OT) Security",
+   "by": "NIST · 2023",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://csrc.nist.gov/pubs/sp/800/82/r3/final",
+   "why": "OT 가 IT 와 무엇이 다른지, 산업망을 어떻게 층으로 나누고 DMZ 를 두는지 — 업무 2·12 줄과 OT 경험 우대 줄의 교과서."
+  },
+  {
+   "id": "isa-62443",
+   "title": "ISA/IEC 62443 Series of Standards",
+   "by": "ISA · IEC",
+   "kind": "doc",
+   "lang": "en",
+   "free": false,
+   "level": "심화",
+   "url": "https://www.isa.org/standards-and-publications/isa-standards/isa-iec-62443-series-of-standards",
+   "why": "구역·통로 개념으로 산업망 분리를 설계하는 국제 표준 — 고신뢰 산업 경험 우대 줄의 공통 언어."
+  },
+  {
+   "id": "foa",
+   "title": "Fiber Optic Network Link Loss Budget",
+   "by": "The Fiber Optic Association",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://www.thefoa.org/tech/lossbudg.htm",
+   "why": "광 구간 손실 예산 계산과 시험 방법 — WDM·광 설비, 1계층 시험 장비 줄."
+  },
+  {
+   "id": "npa",
+   "title": "Network Programmability and Automation (2판)",
+   "by": "Matt Oswalt · Christian Adell · Scott S. Lowe · Jason Edelman · O'Reilly · 2023",
+   "kind": "book",
+   "lang": "en",
+   "free": false,
+   "level": "실무",
+   "url": "https://www.oreilly.com/library/view/network-programmability-and/9781098110826/",
+   "why": "네트워크 엔지니어가 Python·Ansible·Git·템플릿으로 설정을 다루는 법을 한 권으로 — 자동화 도구 줄과 GitOps 줄."
+  },
+  {
+   "id": "ansible-net",
+   "title": "Ansible Network Automation · Getting Started",
+   "by": "Ansible 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://docs.ansible.com/ansible/latest/network/getting_started/index.html",
+   "why": "여러 회사 스위치에 같은 설정을 밀어 넣는 첫 플레이북 — 업무 4 줄."
+  },
+  {
+   "id": "batfish",
+   "title": "Batfish",
+   "by": "오픈소스",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://batfish.org/",
+   "why": "장비에 깔기 전에 설정 파일만으로 '어디서 어디로 가나'를 검증 — 업무 2·4 줄의 설정 분석."
+  },
+  {
+   "id": "terraform-docs",
+   "title": "Terraform documentation",
+   "by": "HashiCorp 공식 문서",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://developer.hashicorp.com/terraform/docs",
+   "why": "공고가 적은 자동화 틀. 네트워크·장비 공급자(provider)로 자원을 코드로 만드는 법."
+  },
+  {
+   "id": "gitops",
+   "title": "OpenGitOps Principles",
+   "by": "OpenGitOps (CNCF)",
+   "kind": "doc",
+   "lang": "en",
+   "free": true,
+   "level": "입문",
+   "url": "https://opengitops.dev/",
+   "why": "GitOps 네 원칙(선언형·버전 관리·자동으로 끌어오기·계속 맞추기) — GitOps 우대 줄의 정의."
+  },
+  {
+   "id": "sre-book",
+   "title": "Site Reliability Engineering",
+   "by": "Google · O'Reilly · 2016 (무료 공개)",
+   "kind": "book",
+   "lang": "en",
+   "free": true,
+   "level": "실무",
+   "url": "https://sre.google/sre-book/table-of-contents/",
+   "why": "감시 문턱 다듬기와 장애 회고 쓰는 법 — 업무 6·8 줄과 당직 요건."
+  }
+ ],
+ "study_path": [
+  {
+   "title": "망의 바닥 — OSI·VLAN·라우팅",
+   "time": "3~4주",
+   "goal": "VLAN 으로 구역을 나누고, 구역 사이를 라우팅하고, 장애를 층별로 가를 수 있다.",
+   "resources": [
+    "net-intro",
+    "hooni",
+    "ccna"
+   ],
+   "task": "가상 랩(시뮬레이터·가상 장비 이미지)에 스위치 3대·라우터 2대로 기업망·생산망·제어망을 VLAN 으로 나누고, 위 IP/VLAN 예제처럼 주소표를 먼저 짠 뒤 그대로 설정한다."
+  },
+  {
+   "title": "끊기지 않게 — 이중화와 QoS·멀티캐스트",
+   "time": "2~3주",
+   "goal": "게이트웨이·업링크를 이중화하고, 한쪽을 끊었을 때 몇 초 만에 넘어가는지 재서 말할 수 있다.",
+   "resources": [
+    "hooni",
+    "net-intro"
+   ],
+   "task": "1단계 랩에 VRRP 와 이중 업링크를 더하고, 연속 ping 을 띄운 채 링크를 하나씩 끊어 잃은 패킷 수를 표로 남긴다. 제어 트래픽에 QoS 표시를 붙여 본다."
+  },
+  {
+   "title": "OT 를 OT 답게 — 분리 설계",
+   "time": "2~3주",
+   "goal": "기업망·산업 DMZ·생산 셀·제어망을 구역과 통로로 그리고, 방화벽 규칙의 근거를 데이터 흐름도로 댈 수 있다.",
+   "resources": [
+    "nist-82",
+    "isa-62443"
+   ],
+   "task": "가상 공장(조립 셀 2개·시험대 1개)의 데이터 흐름도를 그리고 구역마다 허용 통신 표를 만든다. 1단계 랩에 그 표대로 ACL 을 넣고, 사무실 PC 에서 PLC 대역으로 가는 길이 막히는지 확인한다."
+  },
+  {
+   "title": "광 설비와 1계층",
+   "time": "1~2주",
+   "goal": "광 구간 손실 예산을 손으로 계산하고, 알맞은 광 모듈을 고를 수 있다.",
+   "resources": [
+    "foa"
+   ],
+   "task": "위 손실 예산 예제를 바꿔 가며 거리·커넥터 수에 따라 SR/LR/ER 중 무엇을 써야 하는지 표를 만든다. DWDM 채널 번호 ↔ 파장 표도 만들어 본다."
+  },
+  {
+   "title": "코드로 — 자동화·설정 분석·GitOps",
+   "time": "3~4주 + 계속",
+   "goal": "현장 표준 설정을 Git 에 두고, 리뷰를 거쳐 자동으로 배포하고, 배포 전에 규칙 위반을 잡는다.",
+   "resources": [
+    "npa",
+    "ansible-net",
+    "batfish",
+    "terraform-docs",
+    "gitops",
+    "sre-book"
+   ],
+   "task": "1~3단계 랩 설정을 템플릿 + 현장 값 파일로 바꾸고 Ansible 로 배포한다. 위 설정 분석 예제를 Git 저장소의 자동 검사로 붙여 규칙을 어긴 변경은 합쳐지지 않게 한다. 일부러 낸 장애 하나로 근본 원인 분석 문서를 써 본다."
+  }
+ ],
+ "pay": {
+  "summary": "이 공고(텍사스)에는 급여가 없다 — 같은 회사 다른 주 네트워크 엔지니어 공고는 **레벨 1 기본급 $125,000 안팎부터**",
+  "rows": [
+   {
+    "label": "같은 회사 Network Engineer (Starlink) · 레벨 1",
+    "value": "$125,000~$165,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "워싱턴주 Redmond 공고. 막대는 하한을 1달러 1,375원 가정으로 바꾼 길이 [6]"
+   },
+   {
+    "label": "같은 회사 Network Engineer (Starlink) · 레벨 2",
+    "value": "$145,000~$200,000",
+    "amount": 19938,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "같은 공고의 둘째 레벨. 막대는 하한 [6]"
+   },
+   {
+    "label": "같은 회사 Network Engineer, AI Infrastructure (Starshield) · 레벨 1",
+    "value": "$125,000~$160,000",
+    "amount": 17188,
+    "peer": true,
+    "basis": "공고 · 2026년",
+    "note": "워싱턴 DC 공고, 레벨 2 는 $145,000~$195,000. 막대는 레벨 1 하한 [7]"
+   }
+  ],
+  "how": "이 공고와 본문이 같은 Starbase 공고 모두 급여 문단이 없다 [1][2]. 비교 줄은 급여 공개 의무가 있는 주의 같은 회사 네트워크 공고이고, 하는 일(Starlink 지상망·Starshield 데이터센터망)이 이 자리와 다르다 [6][7]. 레벨과 기본급은 지식·기술·학력·경력으로 사람마다 정한다고 적었다 [6]. 텍사스는 생활비가 달라 그대로 옮겨 읽지 않는다 {추론}. SpaceX 투자설명서에는 직원 평균 급여가 없어 회사 평균 줄은 싣지 않았다."
+ },
+ "benefits": {
+  "items": [
+   {
+    "name": "주식·장기 보상",
+    "detail": "회사 주식 또는 장기 현금 보상 대상이 될 수 있고, 재량 보너스가 있을 수 있다"
+   },
+   {
+    "name": "직원 주식 구매(ESPP)",
+    "detail": "회사 주식을 할인된 값에 살 수 있다"
+   },
+   {
+    "name": "건강보험",
+    "detail": "의료·안과·치과 보장"
+   },
+   {
+    "name": "퇴직연금",
+    "detail": "401(k) 제도"
+   },
+   {
+    "name": "보험",
+    "detail": "단기·장기 장애 보험, 생명 보험"
+   },
+   {
+    "name": "휴가",
+    "detail": "유급 휴가 3주 적립, 유급 공휴일 연 10일 이상, 유급 육아휴직"
+   },
+   {
+    "name": "그 밖",
+    "detail": "여러 할인과 혜택"
+   }
+  ],
+  "note": "이 공고에는 복리후생 문단이 없다 [1]. 위 목록은 같은 회사 Redmond 네트워크 엔지니어 공고의 '보상과 복리후생' 문단(2026-09 게시)이고 [6], 병가 규정처럼 주마다 다른 줄은 뺐다. 텍사스 근무에도 같게 적용되는지는 공고에 없다 {추론}."
+ },
+ "location": {
+  "name": "SpaceX College Station 근무지 (Texas)",
+  "address": "College Station, Texas, USA (공고에 건물 주소 없음)",
+  "map_url": "https://map.naver.com/p/search/College%20Station%20TX",
+  "near": "텍사스 A&M 대학이 있는 도시 · 이웃 Grimes County 에 Terafab 부지",
+  "note": "공고 근무지는 'College Station, TX' 뿐이다 [1]. 같은 도시에 광케이블 설계 공고도 있다 [3]. SpaceX 는 2026년 8월 이웃 Grimes County 의 Gibbons Creek 부지에 반도체 공장(Terafab)을 짓는다고 발표했지만 [8][9], 이 자리가 그곳에서 일하는지는 확인되지 않았다 {추론}. 본문이 같은 공고가 Starbase(1 Rocket Road, Starbase, TX)에도 있다 [2]."
+ }
+}
